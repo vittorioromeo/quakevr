@@ -1,0 +1,9 @@
+# screens_mg3: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". screens (ROUND28): shot out whole (data/screens.txt).
+title Dawn of the Machine, map3: red computer screens to shoot
+campaign mg3
+map map3
+start -86 2112 -102 0
+god
+notarget
+give "Shotgun" main
+cmd give s 100

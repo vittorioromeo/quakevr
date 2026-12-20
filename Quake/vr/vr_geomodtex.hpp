@@ -51,6 +51,20 @@ bool                      setPaint(const char* texture, int w, int h, const za::
 // A test's own file read (at the next load) and written from now on (a literal: kept by its pointer); null: the game's.
 void usePaintFile(const char* file);
 
+// screens: the computer screens shot out, each whole (shootlights): areas of a texture from bezel to bezel, by hand and
+// approved by him one by one (Misc/quakevr/apply_screen_verdicts.py). Kept in quakevr/data/screens.txt, a line a
+// picture:
+//   <texture> <w> <h> <*|picture> <x0,y0,x1,y1[,corner]>...
+// texture: an animation's +0/-0 prefix left out, every frame of that size; picture: the 64-bit FNV-1a of its w x h
+// texels, where maps have different pictures of that name and size (*: any). An area: x1, y1 not included, its corners
+// cut diagonally by that many texels.
+struct ScreenArea
+{
+    int x0{0}, y0{0}, x1{0}, y1{0}, corner{0};
+};
+// The areas of `texture` (its w x h texels at `px`); false none. Main thread.
+[[nodiscard]] bool screensOf(const char* texture, int w, int h, const za::U8* px, za::Vector<ScreenArea>& out);
+
 // `texture`'s marks (an animation's "+0"/"-0" prefix skipped; any case). Any thread: the table is fixed-size, a mark
 // changed in place.
 [[nodiscard]] Marks marksOf(const char* texture);

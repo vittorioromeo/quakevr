@@ -536,6 +536,7 @@ inline constexpr Page pages[] = {
     // vrtutorial's settings room panels (func_vr_worldui; vr_menu_pages.inc): shown in the world only, linked from no page.
     {"Turning and Looking", pageTutorialTurning, pageLocomotionSettings, LevelStandard},
     {"Moving", pageTutorialMoving, pageLocomotionSettings, LevelStandard},
+    {"Force Grab Practice", pageTutorialForceGrab, pageForceGrab, LevelStandard},                 // (gripgrab)
     {"Keys: Moving and Fighting", pageTutorialKeysMoving, pageLocomotionSettings, LevelStandard}, // (tutbinds)
     {"Keys: Hands and More", pageTutorialKeysHands, pageLocomotionSettings, LevelStandard},
     // vrtutorial's pool, firing range and darkness lesson (tutpanels): their buttons' settings and a few more.
@@ -739,6 +740,7 @@ consteval PageRef::PageRef(PageFn build) : index(pageNumberOf(build))
     constexpr PageRef worldPages[] =
         {pageTutorialTurning,
          pageTutorialMoving,
+         pageTutorialForceGrab,
          pageTutorialKeysMoving,
          pageTutorialKeysHands,
          pageTutorialSwimming,

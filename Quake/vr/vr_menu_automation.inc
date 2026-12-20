@@ -594,8 +594,12 @@ za::Vector<Item> pageDebugAutomation()
                   "relit, the shimmer shows) - and what taking the last one cost. \"off\" and \"on\" hide and show it."),
         command("Step Into The Hub's Portal", "vr_gate_step go changelevel start")
             .help("In the hub, from anywhere: the way through its portal into the chosen campaign - the picture growing "
-                  "over the view (violet in a headset, or with no picture), kept while the map loads, dissolving into "
-                  "it. vr_gate_step: where it is now; developer 1 prints its times."),
+                  "over the view (violet with no picture), kept while the map loads, dissolving into it. vr_gate_step: "
+                  "where it is now; developer 1 prints its times."),
+        command("Leave This Level Through The Fade", "vr_gate_step go changelevel e1m2")
+            .help("From any map without the hub's portal: the way an exit takes to the next level (Entrance to The "
+                  "Slipgate Complex's second map here) - the portal's rim and sparks opening over a fade to black, kept "
+                  "while the map loads, fading up from it."),
         command("Make The Missing Campaigns' Pictures", "vr_gate_pictures missing")
             .help("vr_gate_pictures missing: as Graphics > Relighting's Make Every Campaign's Picture, but only those not "
                   "there yet, or of a map that looks different now (what Setup does). vr_gate_pictures <campaign>: one "

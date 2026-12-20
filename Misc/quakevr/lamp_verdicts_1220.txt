@@ -1,0 +1,2 @@
+# lamp verdicts 2: <texture> <correct|wrong|repaint> [# note]   (his answer about a texture of the screens' review, 2026-12-20)
+comp3_5 correct # the hazard-stripe section should not break, but the little red parts on it should, as lights

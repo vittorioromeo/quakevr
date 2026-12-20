@@ -844,6 +844,21 @@ void frame()
     othersFrame(dt, now);
 }
 
+void leaves(const glm::vec3& at, const float speed, double& last, const double now)
+{
+    if (now < last)
+    {
+        last = 0.0;
+    }
+    if (!sourceOn(Kind::Rustle, Source::Hand) || speed < za::max(vr_grass_sound_hand_speed.value, 1.f) ||
+        now - last < za::max(static_cast<double>(vr_grass_sound_gap.value), 0.1) * 2.0)
+    {
+        return;
+    }
+    last = now;
+    emit(Kind::Rustle, Source::Hand, at, 1.f, speed, handVolume(speed, 1.f));
+}
+
 int rustles(const bool hands)
 {
     return st.counts.n[static_cast<int>(Kind::Rustle)][static_cast<int>(hands ? Source::Hand : Source::Player)];

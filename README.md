@@ -87,7 +87,7 @@ The first start runs **VR Calibration**, which measures your height and body, th
 |--------|--------|
 | Left stick | Move |
 | Right stick | Turn |
-| Trigger | Fire / Curl index finger / Begin force grab |
+| Trigger | Fire / Curl index finger / Begin force grab (or the grip: *Force Grab Button*) |
 | Grip | Grab / Hold / Climb |
 | A/X | Jump |
 | B/Y | Eject magazine |
@@ -175,7 +175,7 @@ them all, and each page's *Reset This Page* puts its settings back. [docs/SETTIN
 - **Everything is physical:** thrown weapons, boxes, crates, rocks, explosive boxes you can stack and stand on, wall
   torches you take off the wall, gibs and heads, all rigid bodies with true-scale gravity. Throws are read from your
   hand as in Half-Life: Alyx and feel the same at any frame rate.
-- **Force grab:** point, pull the trigger, flick your wrist, and catch.
+- **Force grab:** point, pull the trigger (or squeeze the grip: *Force Grab Button*), flick your wrist, and catch.
 - **Gore you can tune:** blood on walls, you, your weapons and props (water washes it off), sticking and dripping gibs,
   small gibs and brain chunks, wounds, beheading, head pops and limb gore.
 - **Fire and lightning:** flames spread over monsters, corpses and crates and smoulder out; lightning leaves arcs,

@@ -510,7 +510,8 @@ QVR_TUNABLE(vr_forcegrab_fx_along, "1") // units: the effect's start moved from 
 QVR_TUNABLE(vr_forcegrab_fx_out, "0.6") // units: and out of the palm's surface, on its side (negative: into the hand)
 QVR_TUNABLE(vr_forcegrab_distance, "260") // units objects can be pulled from (forcegrab3, 2026-12-17: was 200),
 QVR_TUNABLE(vr_forcegrab_cone, "22") // degrees off where the hand points (forcegrab3: was 15; a sighted point at arm's length is ~28 off the arm's line)
-QVR_TUNABLE(vr_forcegrab_palm, "1") // an open hand (grip not held) aims with its palm too: the way the palm faces (forcegrab3; 0: the pointing line only)
+QVR_TUNABLE(vr_forcegrab_lenient_least, "0.5") // the least and
+QVR_TUNABLE(vr_forcegrab_lenient_most, "2") // the most of a player's vr_forcegrab_leniency the server takes (the two above times it; the menu's slider ends there too)
 QVR_TUNABLE(vr_forcegrab_flat_distance, "200") // flat-screen play's force grab (it aims by the view): units objects can be pulled from (forcegrab3 kept flat play's at the old 200)
 QVR_TUNABLE(vr_forcegrab_flat_cone, "15") // and degrees off the view's middle (kept at the old 15)
 QVR_TUNABLE(vr_forcegrab_flick_speed, "1.0") // m/s back or up the hand flicks to pull,
@@ -3239,6 +3240,18 @@ QVR_TUNABLE(vr_flat_gun_ahead_slide, "0") // the held weapon in a slide: moved t
 QVR_TUNABLE(vr_flat_gun_down_slide, "0") // the held weapon in a slide: moved this far down (units, -30..30; positive is lower)
 QVR_TUNABLE(vr_flat_gun_out_slide, "0") // the held weapon in a slide: moved this far out at the holding hand's side (units, -30..30)
 QVR_TUNABLE(vr_flat_slide_gun_roll, "0") // the held weapon in a slide: rolled this far about its bore, its top out to its hand's side (degrees, -45..45), by the slide's share; its shots stay on the crosshair
+QVR_TUNABLE(vr_flat_slide_arms_turn, "1") // the slide: the arms and guns tilted with the shoulders of the leant-back trunk (sideways, with the view off the slide's way), this share of it (0..1; 0: as crouched)
+QVR_TUNABLE(vr_flat_slide_arms_lean, "0.1") // the slide: ... and this share of the chest's lean back (0..1; more: the guns rise to the face)
+QVR_TUNABLE(vr_flat_slide_arms_move, "0.4") // the slide: ... and this share of the shoulders' own move, from the crouched body's place to the leant-back one's (0..1)
+QVR_TUNABLE(vr_flat_slide_one_up, "0") // the slide, without a weapon in each hand: a hand at most this far above its place in a slide straight ahead, in the view (units, 0..10)
+QVR_TUNABLE(vr_flat_slide_one_down, "0") // ... and below it
+QVR_TUNABLE(vr_flat_slide_one_in, "0.5") // ... and nearer the view's middle
+QVR_TUNABLE(vr_flat_slide_one_out, "0.5") // ... and further out to its hand's side
+QVR_TUNABLE(vr_flat_slide_one_near, "0") // ... and nearer the eye
+QVR_TUNABLE(vr_flat_slide_two_up, "3.25") // the slide, a weapon in each hand: the higher one at most this far above its place in a slide straight ahead, in the view; both move down together (units, 0..20)
+QVR_TUNABLE(vr_flat_slide_two_in, "1") // ... nearer the view's middle; both move to its side
+QVR_TUNABLE(vr_flat_slide_two_near, "0.5") // ... and nearer the eye; both move ahead
+QVR_TUNABLE(vr_flat_slide_gun_tilt, "0.5") // the slide: the held weapon rolled about its bore by this share of the shoulders' tilt (0..1); its shots stay on the crosshair
 QVR_TUNABLE(vr_flat_slide_neck_back, "7") // the slide: how far behind the eye the leant-back trunk hangs from (units, 0..20): the chest under the view, the legs in front seen past it
 QVR_TUNABLE(vr_flat_slide_body_time, "0.2") // the slide: seconds the body and the view take into the slide pose and out of it
 QVR_TUNABLE(vr_flat_slide_leg_reach, "0.993") // the slide: the legs out in front reach this share of their length from hip to foot, the foot on the floor (0.85..1; 1: dead straight, less bends the knees up)
@@ -4074,6 +4087,8 @@ QVR_TUNABLE(vr_wind_grass, "2.4") // radians: how far the strongest gust bends t
 QVR_TUNABLE(vr_wind_moss, "1.6") // how far out it blows the hanging moss (a share of its length)
 QVR_TUNABLE(vr_wind_trees, "1.1") // how far it swings a tree's boughs (a share of their length)
 QVR_TUNABLE(vr_wind_trees_calm, "0.02") // ... and how far they nod in a map's steady wind
+QVR_TUNABLE(vr_wind_flames, "0.8") // how far the strongest gust bends a flame under the open sky (vr_flamewobble.cpp: sideways units a unit up)
+QVR_TUNABLE(vr_wind_flames_calm, "0.03") // ... and a map's steady wind 1
 QVR_TUNABLE(vr_wind_rain, "1.5") // units: how much further across a drop goes for each unit down in it
 QVR_TUNABLE(vr_wind_dust, "45") // units/s: how fast it carries dust, embers and steam
 QVR_TUNABLE(vr_wind_volume, "0.5") // how loud the wind is at a map's windsound 1
@@ -4097,6 +4112,16 @@ QVR_TUNABLE(vr_moss_cut_speed, "80") // units/s: a blade moving slower than this
 QVR_TUNABLE(vr_moss_burn, "1") // 1: explosions and flames burn the strands near them (the burn stays)
 QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands this near it
 QVR_TUNABLE(vr_moss_burn_flame, "28") // units: a flame (burning bodies and crates, torches, fireballs) burns the strands this near its top
+QVR_TUNABLE(vr_tree_touch, "1") // the trees' boughs (the hub's pines) pushed, cut and burnt as the grass is (vr_treeboughs.cpp); 0: they only sway
+QVR_TUNABLE(vr_tree_spring, "2.2") // swings a second: how quickly a pushed bough springs back (a long one slower)
+QVR_TUNABLE(vr_tree_damping, "0.2") // how soon its swinging dies (1: none, straight back)
+QVR_TUNABLE(vr_tree_blast, "1") // how hard blasts and shots near a tree shake its boughs (times; 0: not)
+QVR_TUNABLE(vr_tree_burn, "1") // flames and blasts set the needles alight (a fire stays on its tree)
+QVR_TUNABLE(vr_tree_burn_blast, "70") // units: an explosion sets the needles this near it alight
+QVR_TUNABLE(vr_tree_burn_flame, "14") // units: a flame sets the needles this near its tip alight (times its size)
+QVR_TUNABLE(vr_tree_burn_spread, "30") // units a second: how fast the fire goes along a bough (the grass's: vr_grass_burn_spread)
+QVR_TUNABLE(vr_tree_burn_smoke, "3") // a burning tree's smoke and embers, times the grass's (1: as the grass's, thin and unlit)
+QVR_TUNABLE(vr_tree_burn_time, "4.5") // seconds a patch of needles is alight
 QVR_TUNABLE(vr_moss_fire_far, "1") // a burning strand seen from far off: its whole length alight (as the fire before burnall), times; nearer than vr_moss_fire_far_start only the fire's line, glowing edges and embers (0: those at any distance)
 QVR_TUNABLE(vr_moss_fire_far_start, "60") // units from the eye: where the far look begins to come in
 QVR_TUNABLE(vr_moss_fire_far_full, "120") // ... and where it is all in
@@ -4302,7 +4327,9 @@ QVR_TUNABLE(vr_shootlights_hit_volume, "1") // ... a hit's glass clink: its volu
 QVR_TUNABLE(vr_shootlights_break_volume, "1") // ... a break's smash: its volume (0-1)
 QVR_TUNABLE(vr_shootlights_loose, "32") // ... a lamp with nothing solid behind it (a fixture's drawn shell): broken by what goes through it and stops within this many units behind it -- a nail, a thrown thing, a blow (a bullet: anywhere on its way)
 QVR_TUNABLE(vr_shootlights_near, "8") // ... a hit on a light texture between its lamps (no lamp texel there) breaks the nearest lamp on that face within this many texels (0: only a hit on a lamp)
+QVR_TUNABLE(vr_shootlights_screen_sparks, "14") // ... a computer screen (screens.txt) breaking: its electric sparks
+QVR_TUNABLE(vr_shootlights_screen_reach, "40") // ... the light entities this near in front of a screen go out with it (a lamp: vr_shootlights_reach; a room's light is seldom its screens')
 QVR_TUNABLE(vr_shootlights_attenuation, "0.6") // ... the glass sounds' attenuation (Quake's: 1 normal, 0.5 heard twice as far)
-QVR_TUNABLE(vr_gate_transition, "1") // stepping into the hub's portal (vr_gatetransition.cpp): where it leads grows over the view (violet in a headset), stays over the load and dissolves into the map (0: the load's own screen)
+QVR_TUNABLE(vr_gate_transition, "1") // from one level to the next (vr_gatetransition.cpp): through the hub's portal where it leads grows over the view, stays over the load and dissolves into the map; any other way out, the portal's rim over a fade to black (0: the load's own screen)
 QVR_TUNABLE(vr_gate_transition_in, "0.45") // ... s until the view is covered: the load begins then
 QVR_TUNABLE(vr_gate_transition_out, "0.55") // ... s it takes to dissolve into the map

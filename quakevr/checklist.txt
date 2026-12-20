@@ -32,6 +32,29 @@ Flat-screen or VR: In the settings hut, stand outside a wall that hides a menu p
 Flat-screen: In splitscreen in the hub's hut, stand back to back with player 2: both walls show their menu panels, each kept up to date. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
 Flat-screen: On the main menu and in Options, the key bindings box at the bottom left has slightly larger letters and covers nothing. {tags:flatscreen,menus} {test:vrstart_panels}
 Flat-screen: In splitscreen in the hub's hut, player 2 can shoot while player 1 points at a menu panel: his shot is fired and player 1's panel is not clicked. {tags:flatscreen,splitscreen,menus} {test:vrstart_panels}
+Flat-screen or VR: Walk into a level's exit: the violet rim opens ahead with its sound, the view fades to black and the level's results come up from it. Leave them: the same again into the next level. {tags:vr,flatscreen,graphics} {test:e1m1_fresh}
+Flat-screen or VR: Press the hub's Tutorial button: the rim opens, the view goes black and the tutorial comes up from it. {tags:vr,flatscreen,graphics} {test:hub_start_test}
+VR: At a pine in the hub, push your hand through a low bough: it gives way and swings back. {tags:vr,graphics} {test:hub_start}
+Flat-screen: Walk into a pine's low boughs: they part round you, rustle, and swing back. {tags:flatscreen,graphics} {test:hub_start}
+Flat-screen or VR: Swing a sword or axe through a pine bough: what is past the cut falls in bits. {tags:weapons,graphics} {test:hub_start}
+Flat-screen or VR: Fire a rocket into the ground by a pine: the boughs near it shake or catch fire. {tags:weapons,graphics} {test:hub_start}
+Flat-screen or VR: Hold a torch or the lighter to a pine bough: flames run along it and up the tree, with smoke and crackling, and in about 15 seconds the tree is bare and black. {tags:weapons,graphics} {test:hub_start}
+Flat-screen or VR: Let one pine burn out: the pines beside it stay green. {tags:weapons,graphics} {test:hub_start}
+Flat-screen or VR: Save beside a cut and burnt pine, then load: it is as you left it. Start the hub again: every pine is whole. {tags:graphics} {test:hub_start}
+Flat-screen or VR: In the hub, wait for a gust of wind (every 6 to 16 seconds) beside the braziers at the terrace. Their flames and the torches' should lean the way the grass leans, then rise again, with their foot staying in the bowl. In a calm they only waver a little. {tags:flatscreen,vr,graphics} {test:hub_start}
+Flat-screen or VR: In the hub, take a torch off its post and stand in a gust. Its flame should bend with the wind. Walk in under a roof and it should ease upright within a second, without a jump. {tags:flatscreen,vr,graphics} {test:hub_torch}
+Flat-screen or VR: Shoot a computer screen: the whole screen goes dark and cracks, with glass and sparks; a hit on its frame does nothing. {tags:weapons} {test:screens_mg3}
+Flat-screen or VR: The dark monitor on the slipgate wall breaks as one piece too. {tags:weapons} {test:screens_start}
+VR: Set Force Grab Button to Grip (Advanced Settings > Carrying and Throwing > Force Grab). Point an empty hand at something far, squeeze the grip, flick your hand up: it flies to you. Keep the grip squeezed, or squeeze again as it arrives: you catch it. {tags:vr,quest,weapons} {test:vrtutorial}
+VR: With Force Grab Button on Grip, squeeze at a holster, a ledge, a thing in reach or your flashlight: that is gripped, and nothing far away comes flying. {tags:vr,quest,weapons} {test:vrtutorial}
+VR: With Force Grab Button on Grip, close your fist pointing at a far rock, draw it straight back and punch: the rock stays. Flick the same hand up and it flies to you. {tags:vr,quest,weapons} {test:vrtutorial}
+VR: Force Grab Aim: with Finger, only what your fingers point at lights up; with Palm, only what your open palm faces. {tags:vr,quest,weapons} {test:vrtutorial}
+VR: Force Grab Leniency: at 0.50 only near things you aim at closely light up; at 2.00 far ones and ones well off your aim do too. {tags:vr,quest,weapons} {test:vrtutorial}
+VR: The tutorial's settings room has a Force Grab panel, a board and two tables of rocks on its right side. Change the settings there and pull the rocks; a rock you throw away comes back. {tags:vr,quest,weapons} {test:vrtutorial}
+VR: In the hub's hut, the Body and Immersion panel has the three Force Grab settings, and all its rows are easy to read. {tags:vr,quest} {test:vrstart}
+Flat-screen: With a gun in each hand, the guns tilt with your shoulders in a slide. Turn the view to either side of the slide: the gun on the lower shoulder is the lower one (it was the higher one before), and each gun stays on its own side of the crosshair. {tags:flatscreen,weapons} {test:flat_slide_back}
+Flat-screen: With one gun, an axe or a torch, a slide keeps it near its usual place on the screen and only rolls it with your shoulders. It should not cover the crosshair or leave the screen. {tags:flatscreen,weapons} {test:flat_slide_back}
+Flat-screen: In splitscreen or multiplayer, the other player's chest now turns toward his view while he slides, with his arms on it (it stayed square to the slide, off his arms). {tags:flatscreen,multiplayer,splitscreen} {test:split_coop}
 
 [Start here: the desktop window's frame rate]
 
@@ -41,7 +64,7 @@ Flat-screen or VR: Look for the chosen campaign's ray from the pier and from the
 Flat-screen or VR: Use the four screens of the settings hut: every row is easy to read and to pick. {tags:vr,flatscreen,menus} {test:vrstart_panels}
 
 [2. Hub: the portal]
-VR: Press a campaign and step into the arch: the view fades into the portal's violet, holds it while the map loads and clears into the new place. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
+VR: Step into the arch once it shows its campaign's place, your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and turns into the map without a jump. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
 
 [3. Hub: scenery and weather]
 Flat-screen or VR: Judge the hub's ground away from the fires: dark cobbles with deep relief, nothing pale or glinting. {tags:vr,flatscreen,graphics} {test:hub_start_test}

@@ -124,6 +124,8 @@ extern "C"
     void VR_AmbWebsShot(const vec3_t from, const vec3_t to); // cl_tent.c: a beam's line tears the cobwebs it crosses
     void VR_MossBurn(const vec3_t pos,
                      float        scale); // cl_tent.c: an explosion burns the hanging moss near it (vr_amb_moss.cpp)
+    void VR_TreeBoughsBurn(const vec3_t pos,
+                           float        scale); // cl_tent.c: ... and sets the trees' boughs alight (vr_treeboughs.cpp)
     void VR_WaterView(int contents, int* waterwarp); // R_SetupView, after r_waterwarp: the liquids' look this view (the
                                                      // eye in `contents`); may turn the warp off
     void VR_DetailView(void); // R_SetupView: the detail textures' settings this view (frame data), their array on unit 12 (vr_detail.cpp)
@@ -491,7 +493,8 @@ extern "C"
     int  VR_GateTransitionBlending(void);      // V_UpdateBlend: the blend changes each frame
     void VR_GateTransitionBlend(float* blend); // V_CalcBlend: the violet over the view's blend (rgba)
     int  VR_GateTransitionDraws(void);         // ... whether it draws over this view
-    void VR_GateTransitionDraw(void); // R_RenderView, before VR_FlatLookApply: the picture over the window's view
+    void VR_GateTransitionDraw(void); // R_RenderView, before VR_FlatLookApply: the picture or the black over the window's view
+    float VR_GateTransitionOverlay(void); // SCR_UpdateScreen: how much of the intermission's 2D shows (1: all of it)
     void VR_PortalAddPVS(byte* pvs,
                          const float org[3]); // ... what is round the gates' destinations, sent (SV_WriteEntitiesToClient)
     float VR_EntityGlow(
@@ -735,6 +738,10 @@ extern "C"
     void VR_TreeSwayPrepare(void);
     void VR_TreeSwayVertex(const struct qmodel_s* m, int face, float* pin, float centre[3]);
     int  VR_TreeSwayOn(void);
+    // Any bough pushed, cut or burnt (vr_treeboughs.cpp): the cut-outs are drawn with GL_WorldBoughsProgram then, what
+    // it reads bound by VR_TreeBoughsBind (r_world.c).
+    int  VR_TreeBoughsLive(void);
+    void VR_TreeBoughsBind(void);
     int  VR_PBRNormal(struct gltexture_s*  base,
                       const char*          image,
                       const char*          shared,

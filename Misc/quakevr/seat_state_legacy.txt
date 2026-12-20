@@ -4077,6 +4077,10 @@ Quake/vr/vr_tracy.cpp|snapshotting 1
 Quake/vr/vr_tracy.cpp|sourceLock 1
 Quake/vr/vr_tracy.cpp|sources 1
 Quake/vr/vr_tracy.cpp|tail 1
+Quake/vr/vr_treeboughs.cpp|@cl 4
+Quake/vr/vr_treeboughs_test.cpp|@cl 7
+Quake/vr/vr_treeboughs_test.cpp|@cls 2
+Quake/vr/vr_treeboughs_test.cpp|@r_refdef 1
 Quake/vr/vr_treesway.cpp|@cl 1
 Quake/vr/vr_tunables.cpp|tunables 1
 Quake/vr/vr_twohand.cpp|@cl 10

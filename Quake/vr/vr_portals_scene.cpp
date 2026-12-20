@@ -119,7 +119,9 @@ glm::vec3 projectedPull(const GateSet&                                          
         }
         const float d0 = glm::dot(sd.normal, from) - sd.dist, d1 = glm::dot(sd.normal, image) - sd.dist;
         const float distance = glm::distance(from, image);
-        if (d0 < 0.f || d1 >= 0.f || distance >= best || distance > za::max(1.f, vr_forcegrab_distance.value) * 1.25f)
+        // (as far as the most lenient player's force grab reaches: vr_forcegrab_leniency)
+        if (d0 < 0.f || d1 >= 0.f || distance >= best ||
+            distance > za::max(1.f, vr_forcegrab_distance.value * vr_forcegrab_lenient_most.value) * 1.25f)
         {
             continue;
         }

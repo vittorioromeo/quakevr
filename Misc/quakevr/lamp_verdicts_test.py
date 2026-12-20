@@ -25,8 +25,10 @@ UNLIT_FACES = {("ad_tfuma", "bz2_5g"), ("ad_mountain", "bblight"), ("hip1m4", "c
 NOT_MAPS = re.compile(r"glass\d+")  # (Arcane Dimensions' glass pieces: brush models, the game does not spawn them)
 LANES = 4  # runs at once, each in its lane's game folder
 # his verdicts, and the pictures he gave them on
-ROWS = ("lamp_verdicts_1218.txt", "lamp_verdicts_1218_same.txt", "lamp_verdicts_rest_1218.txt", "lamp_verdicts_rest2_1218.txt")
+ROWS = ("lamp_verdicts_1218.txt", "lamp_verdicts_1218_same.txt", "lamp_verdicts_rest_1218.txt", "lamp_verdicts_rest2_1218.txt",
+        "lamp_verdicts_1220.txt")
 MASKS = ("lamp_verdicts_1218_masks.txt", "lamp_verdicts_rest_1218_masks.txt", "lamp_verdicts_rest2_1218_masks.txt")
+PAINTED_MASKS = "lamp_verdicts_1220_masks.txt"  # his words on lights the page did not show: their paint, to the texel
 TAKE = {"button_0": "wrong", "light_sf24": "light", "r_cruxluminis": "light"}  # (his words, the coordinator's brief)
 
 # his decision over his own rows (2026-12-18, after the review): "No button should break". Pictures of a button or a
@@ -107,6 +109,11 @@ def main(agent, dry, games):
             masks[k] = (n, "-", "-")
             if k[0] not in painted and texels == "0":
                 unpainted.add(k[0])
+    for line in open(HERE + "/" + PAINTED_MASKS, encoding="utf-8"):
+        if not line.startswith("# "):
+            n, h, _, _, texels, fnv = line.split()
+            t.check(n.lower() in painted, "%s painted in lamp_paint.txt" % n)
+            masks[(n.lower(), h)] = (n, texels, fnv)
     if unpainted:
         print("lamp_verdicts_test: lights still to be painted, no lamps until then: %s" % " ".join(sorted(unpainted)))
     lit = lambda low: low not in unpainted and verdicts.base(low) in marks and marks[verdicts.base(low)][1] == "1"

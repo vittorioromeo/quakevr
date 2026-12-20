@@ -30,6 +30,10 @@
 // - lampverdicts: his review of every map's lamp textures is in geomod_textures.txt (lightshoot 1 a light, 0 none). A
 //   light so marked with this frame unlit has its animation's first lit frame's lamps. Liquids, the sky and the map
 //   editors' textures (skip, clip, hint, trigger) are never lamps.
+// - screens: the computer screens of the textures in quakevr/data/screens.txt (geomodtex::screensOf), each one lamp from
+//   bezel to bezel whatever of it glows, on every frame of its animation: shot anywhere on its glass (its frame is no
+//   hit) all of it goes dark and cracked, with glass, its break's sound and electric sparks; a light right by it goes
+//   out. A wall's face split across one: its parts break as one. Saved and sent as the lamps are; a button's never.
 #pragma once
 
 #include <glm/vec3.hpp>
@@ -91,11 +95,13 @@ void brokenRects(za::Vector<DarkRect>& out);
 
 // The lamps a tile of texture `t` has (0: none), and whether a shot breaks them (its mark, or auto).
 [[nodiscard]] int  lampsOf(const ::texture_s* t);
-[[nodiscard]] bool shootable(const ::texture_s* t);
+[[nodiscard]] bool shootable(const ::texture_s* t, bool screens = true); // (false: its computer screens left out)
 // shootlights5 (Texture Tweaks > Paint Lamps): texture `t`'s lamp texels now (width x height, 1 a lamp's; painted or
 // found), and those found from its texels alone (its painted lamps left out).
 void lampMask(const ::texture_s* t, za::Vector<za::U8>& out);
 void foundMask(const ::texture_s* t, za::Vector<za::U8>& out);
+// screens: texture `t`'s computer screens (width x height: each texel's screen, 0 on; 255 none). Not in the masks above.
+void screenMask(const ::texture_s* t, za::Vector<za::U8>& out);
 
 // vr_shootlights_lamps [mend|aim]: the map's lamps, those broken; mend: every one whole again (server); aim: what
 // the player points at (Debug > World).

@@ -1710,7 +1710,8 @@ Climber climbers[MAX_SCOREBOARD];
     {
         return "a carried object";
     }
-    if (fieldFloatOr(ent, h == 1 ? f.mainhand_fglocked : f.offhand_fglocked, 0.f) != 0.f)
+    // (Locked on by the trigger: 1. By the hand's own grip, 2, a hold in its reach takes it: vr_forcegrab_button.)
+    if (fieldFloatOr(ent, h == 1 ? f.mainhand_fglocked : f.offhand_fglocked, 0.f) == 1.f)
     {
         return "a force grab locked on";
     }

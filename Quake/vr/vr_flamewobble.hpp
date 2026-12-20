@@ -12,6 +12,16 @@
 // the torch's own motion), the pyro's pilot light (its particles carried along); and the fire and smoke particles
 // near the fast hand are carried with the air it moves (particles::gust). id's whole torch model (progs/flame.mdl,
 // vr_walltorch 0: stick and flame in one) and candles are not leaned (their stick would lean too).
+//
+// The wind (Vittorio, 2026-12-20): on a map with a wind or gusts (vr_wind.hpp: the grass's, with Grass Wind), the same
+// springs lean the flames under the open sky the way it blows: the map's fires, the torches on their walls, held or
+// lying, the pilot light. A hint in the steady wind, vr_wind_flames in a gust; the gust of their own place, so they
+// bend with the grass beside them.
+// - Outdoors: five lines up from the flame, one straight and four aslant, three of them meeting the sky is the open.
+//   Looked at once for a flame that stays, again where it has been carried to (at most ten times a second, a few flames
+//   a frame), and eased: a torch carried through a door bends less and less. Under a roof: upright, as without a wind.
+// - AD's braziers and long torch are fire and bowl in one model, as id's whole torch: only their tongues of fire bend.
+// - Without a wind nothing here runs.
 
 #pragma once
 
@@ -41,6 +51,26 @@ void leanModel(const entity_t* e, float matrix[16]);
 
 // `e` swinging (leanModel would shear it). Reads only: the AO gather's workers ask it (vr_ao.cpp).
 [[nodiscard]] bool wobbling(const entity_t* e);
+
+// Whether this map's wind bends flames at all.
+[[nodiscard]] bool windy();
+// How far the wind leans `e`, a map's flame (sideways units a unit up; zero without a wind): its tongues of fire's.
+[[nodiscard]] glm::vec2 blown(const entity_t* e);
+
+// The flames the wind is asked for (vr_flame_wind_test.cpp).
+struct Blown
+{
+    glm::vec3 at{0.f};   // its middle
+    glm::vec2 lean{0.f}; // now
+    float     sky{0.f};  // the open sky over it where it was last looked at, 0..1
+    float     open{0.f}; // ... eased: how much of the wind it gets
+    bool      looked{false};
+    bool      stays{false}; // a map's own, never moved
+};
+[[nodiscard]] int   blownCount();
+[[nodiscard]] Blown blownAt(int i);
+[[nodiscard]] Blown blownSource(za::U32 key); // source()'s
+constexpr float     DOOR_TIME = 0.6f;         // seconds from the open to under a roof at the least
 
 // A new map, a disconnect.
 void clear();

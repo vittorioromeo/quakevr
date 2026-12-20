@@ -619,6 +619,9 @@ FLAT_BANNERS = {
                          "To run, hold " + K("+speed") + "."],
     "LESSON 2: BUTTONS": ["LESSON 2: BUTTONS", "", "Push the button beside the door.", "Walk into it, or touch it",
                           "with what you hold."],
+    "FORCE GRAB: TRY IT HERE": ["FORCE GRAB: TRY IT HERE", "", "Look at a rock on the near table", "and press " + GRAB +
+                                ":", "it flies to you.", "", "The far table needs some steps.", "",
+                                "DROP: " + DROP + " lets go of it."],
     "LESSON 3: JUMPING AND CLIMBING": ["LESSON 3: JUMPING AND CLIMBING", "", "JUMP: press " + JUMP + ".",
                                        "Jump the low barriers."],
     "MANTLE: {btn:grip}grip the fence's top,": ["MANTLE: jump at the fence, keep", "the jump held and look up a",
@@ -690,7 +693,7 @@ def with_flat(text, flat):
 # The world menu panels the tutorial may have: the engine draws each in a menu instance of its own and has 12
 # (Quake/vr/vr_menu.hpp menu::worldInstances; more are left out); the world UI tests add one here (vr_worldui.cpp
 # testPanel). tutbinds: it has 8 (Turning, Moving, the two keys panels, Controller Bindings, the pool's, the range's, the
-# darkness lesson's), vrmantle a ninth (room 3's Mantling): at most 11, so the tests' panel still fits; raise
+# darkness lesson's), vrmantle a ninth (room 3's Mantling), gripgrab a tenth: at most 11, so the tests' panel still fits; raise
 # worldInstances before going past that.
 WORLDUI_MAX_PANELS = 11
 
@@ -1272,6 +1275,19 @@ WORLDUI_MANTLE = "Mantling"   # (vrmantle: room 3's, vr_menu_pages.inc pageTutor
 WORLDUI_WEAPONS = "Weapon Settings"
 WORLDUI_TORCH = "Flashlight and Darkness"
 WORLDUI_PANEL_WIDTH = 112
+# The force grab's corner in the settings room (gripgrab, his note vrstart_2026-12-20_04-03-08: "on the right side of the
+# room that currently has nothing ... the force grab settings there in a separate screen and have a table with a bunch of
+# rocks or bricks ... and explain how the force grab works again"): a panel (vr_menu_pages.inc pageTutorialForceGrab) on
+# the south wall, its board beside it and two tables east of it, the first 9 m from where the panel is used (in reach as
+# made), the second 15 m (more leniency, or some steps). Off the way through (the arrows' line, y 704), and clear of the
+# tests' panel (1776 385: vr_worldui.cpp testPanel).
+WORLDUI_FORCEGRAB = "Force Grab Practice"
+FG_PANEL_X = 1660
+FG_BOARD_X = 1536
+# (x0 y0 x1 y1, what is on it; the far one beside the near one as seen from the panel, not behind it)
+FG_TABLES = ((1880, 396, 1920, 540, ("vr_rock1", "vr_brick1", "vr_rock3", "vr_brick2")),
+             (2040, 544, 2076, 612, ("vr_rock5", "vr_brick1")))
+FG_LAMP = 275   # (the near table's middle at the bake's most, about 1.9 times the grid's light alone; its dim end 2.6)
 
 
 # ---- Room 2: buttons. A vestibule (a closed door, a button beside it), then the settings room.
@@ -1316,6 +1332,24 @@ def build_room2():
                 width=WORLDUI_KEYS_WIDTH, menuheight=WORLDUI_KEYS_MENUHEIGHT, session="keyboard")
         ent("func_vr_worldui", WORLDUI_KEYS_X, 1023, WORLDUI_KEYS_Z, angle=270, page=WORLDUI_BINDINGS, clip="fit",
             width=WORLDUI_BINDINGS_WIDTH, session="controller")
+    # the force grab's corner (late: as the panels above)
+    with late():
+        ent("func_vr_worldui", FG_PANEL_X, 385, WORLDUI_PAIR_Z, angle=90, page=WORLDUI_FORCEGRAB, clip="fit",
+            width=WORLDUI_PAIR_WIDTH)
+        banner(N.join(["FORCE GRAB: TRY IT HERE", "", "{fg:Aim} a rock on a table", "until a green line joins it to",
+                       "your hand and it lights up.", "Hold the {fg:button},", "flick your hand up: it flies.",
+                       "{fg:catch}", "", "Set it up on the panel here.", "The far table needs more", "leniency, or some steps."]),
+               FG_BOARD_X, 388, 76, 90, "0.42")
+        for x0, y0, x1, y1, things in FG_TABLES:
+            table(out, x0, y0, x1, y1, 0, 32)
+            # (a lamp of the room's own kind over each: their props were hard to make out beside the bright boards)
+            ceiling_lamp(out, (x0 + x1) / 2, (y0 + y1) / 2, 256, w=32, d=64, value=FG_LAMP)
+            step = (y1 - y0) / len(things)
+            for i, mdl in enumerate(things):
+                # (each with a supply of its own: thrown away or fallen, another comes in its place)
+                at, model = (x0 + 16, y0 + step * (i + 0.5), 40), "progs/%s.mdl" % mdl
+                ent("vr_debris_piece", *at, model=model, angle=45 * i)
+                restock("vr_debris_piece", *at, distance=20, wait=4, model=model)
     arrows([(1520, 704), (1648, 704), (1776, 704), (1904, 704), (2032, 704), (2104, 704)], 0)
 
 
@@ -1530,15 +1564,15 @@ def build_room5():
                    "the table behind you.", "{btn:grip}Grip one and hold", "it to your body, or put it",
                    "in a holster: at your hips,", "over your shoulders."]), r["x1"] - 4, 1376, LOW + 150, 180, "0.55")
     # (right of the exit door, seen from the room: it covered the door)
-    banner(N.join(["GRAB: close your hand round it.", "", "FORCE GRAB: point at something far,",
-                   "hold the {btn:trigger}trigger and", "flick your hand back; {btn:grip}grip",
-                   "as it reaches you to catch it.", "", "COLLECT: put it in a holster,",
+    banner(N.join(["GRAB: close your hand round it.", "", "FORCE GRAB: {fg:aim}", "something far away,",
+                   "hold the {fg:button} and", "{fg:board}", "", "COLLECT: put it in a holster,",
                    "your pouch, or over your shoulder", "into your pack."]),
            r["x1"] - 4, 1056, LOW + 80, 180, "0.42")
     tip("t2_health", "You are hurt. Take a health kit:" + N + "{btn:grip}grip it, then hold it to your belly" + N +
         "or a holster.", 4544, 1380, LOW + 70, 200)
-    tip("t2_forcegrab", "Point at the kit on the shelf, hold" + N + "the {btn:trigger}trigger and flick your hand back:" + N +
-        "it flies to you. {btn:grip}Grip as it arrives.", 4880, 1400,
+    # ({fg:...}: the force grab's button and aim as he set them; vr_msgtokens.hpp)
+    tip("t2_forcegrab", "{fg:Aim} the kit on the shelf," + N + "hold the {fg:button} and flick your hand up:" + N +
+        "it flies to you. {fg:catch}", 4880, 1400,
         LOW + 76, 220)
     # where the fall lands: the wrist gadget
     with late():
@@ -2307,13 +2341,22 @@ def brush_bounds(b):
     return tuple(min(p[i] for p in pts) for i in range(3)), tuple(max(p[i] for p in pts) for i in range(3))
 
 
+# The force grab's tokens' longest words (Quake/vr/vr_msgtokens.cpp forceGrabWords), for a board's size.
+FG_WORDS = {"{fg:button}": "{btn:trigger}trigger", "{fg:catch}": "{btn:grip}Grip as it arrives.",
+            "{fg:board}": "flick your hand up; {btn:grip}grip" + N + "as it reaches you to catch it.",
+            "{fg:aim}": "turn your palm to", "{fg:Aim}": "Turn your palm to"}
+
+
 def banner_bounds(k):
     """A func_worldtext_banner's board as a flat box (vr_text3d.cpp's boards: 8 units a character at scale 1, 1.2
     characters of margin and bezel round the text; its longest page)."""
     sc = float(k.get("worldtext_scale", "1"))
     # (both wordings as pages, a key as long as most: a mouse button's icon (2 columns) and its words, 'Left Click')
     # (a controller button's icon: 2 columns)
-    text = re.sub(r"\{key:[^}]*\}", "  Left Click", k["worldtext"].replace("{flat}", "$"))
+    text = k["worldtext"]
+    for token, words in FG_WORDS.items():
+        text = text.replace(token, words)
+    text = re.sub(r"\{key:[^}]*\}", "  Left Click", text.replace("{flat}", "$"))
     text = re.sub(r"\{btn:[^}]*\}", "  ", text)
     pages = [pg.split(N) for pg in text.split("$")]
     cols = max(len(line) for pg in pages for line in pg)
