@@ -32,6 +32,7 @@
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
 #include "vr_climb.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_slide.hpp"
@@ -620,7 +621,17 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                 take.noGrabLeft = climb::regrabDelay; // (the server's climb lets go, or the mantle ends: its regrab delay)
             }
             const bool hangBefore = b.hang.on;
-            climb::replayTake(b, takeMem, take, in, units::metresToUnits());
+            take.noGrabLeft -= static_cast<float>(in.dt);
+            hull::bodyQueries().worldGrips(b, takeMem, take, in, units::metresToUnits());
+            if (b.hang.on && !hangBefore)
+            {
+                b.hang.minsZ        = take.minsZ;
+                b.hang.maxsXY[0]    = take.maxsX;
+                b.hang.maxsXY[1]    = take.maxsY;
+                b.hang.mantleTime   = take.mantleTime;
+                b.hang.mantleHeight = za::clamp(take.mantleHeight, 0.f, 40.f);
+                b.hang.mantleSlope  = za::clamp(take.mantleSlope, 0.f, 60.f);
+            }
             if (b.hang.on && !hangBefore && cp.fresh && vr_mp_watch.value != 0.f)
             {
                 Con_Printf("mp_predict_take: replay s=%u seq=%u z=%.2f\n", s, cp.seq, b.origin[2]);

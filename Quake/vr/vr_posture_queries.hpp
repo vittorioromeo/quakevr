@@ -4,6 +4,19 @@
 #include "vr_hull.hpp"
 #include "vr_slide_hosted.hpp"
 
+namespace qvr::pmove
+{
+struct Body;
+struct Input;
+} // namespace qvr::pmove
+namespace qvr::climb
+{
+struct TakeMemory;
+struct TakeRules;
+#ifdef QVR_SERVER_TU
+void worldGrips(pmove::Body&, TakeMemory&, const TakeRules&, const pmove::Input&, float metresToUnits);
+#endif
+} // namespace qvr::climb
 namespace qvr::hull
 {
 struct Posture
@@ -18,6 +31,9 @@ struct BodyQueries
     bool (*cast)(qmodel_t* world, qmodel_t* model, float width, float height, const float* start, const float* end, trace_t& trace);
     slide::Sample (*slideSample)(int seat);
     bool (*slideFlags)(int seat, bool& on, bool& airborne);
+    // Uses the same ledge search and grip construction as authoritative movement.
+    // The supplied body owns the trace provider, grip state and replay memory. No live player or slot lookup.
+    void (*worldGrips)(pmove::Body&, climb::TakeMemory&, const climb::TakeRules&, const pmove::Input&, float metresToUnits);
 };
 
 // Upper bits of the existing integer MOVESTATE stat. The top is only
