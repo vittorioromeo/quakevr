@@ -581,6 +581,25 @@ var tests = new List<(string Name, Action Body)>
         Eq(spec.WorkingDirectory, back.WorkingDirectory, "start in");
         Eq(spec.Description, back.Description, "description");
         Eq(spec.IconPath, back.IconPath, "icon");
+        // The icons: the two that play have their own when the package has them, the others the exe's.
+        var qvr = Path.Combine(dir, "qvr");
+        Directory.CreateDirectory(qvr);
+        string? IconOf(int i) => ShortcutPlanner.Plan(new ShortcutOptions { DesktopDir = dir, StartMenuDir = dir }, @"C:\Quake", qvr)[i].IconPath;
+        Eq(Path.Combine(qvr, "ironwail.exe"), IconOf(0), "a package without the icons: the exe's");
+        File.WriteAllText(Path.Combine(qvr, ShortcutPlanner.VrIcon), "ico");
+        File.WriteAllText(Path.Combine(qvr, ShortcutPlanner.FlatIcon), "ico");
+        Eq(Path.Combine(qvr, ShortcutPlanner.VrIcon), IconOf(0), "VR: the headset");
+        Eq(Path.Combine(qvr, ShortcutPlanner.FlatIcon), IconOf(1), "flat: the monitor");
+        Eq(Path.Combine(qvr, "ironwail.exe"), IconOf(6), "the bug report: the plain icon");
+        // Refreshed (an update that keeps the shortcuts): the flag and the icon; an icon of the player's own stays.
+        var kept = new ShortcutSpec(Path.Combine(dir, "Kept.lnk"), Path.Combine(qvr, "ironwail.exe"),
+            LaunchCommand.Arguments(@"C:\Quake", qvr, LaunchVariant.Flat), qvr, "flat", Path.Combine(qvr, "ironwail.exe"));
+        var mine = kept with { LinkPath = Path.Combine(dir, "MyIcon.lnk"), IconPath = @"C:\Mine\my.ico" };
+        ShellLink.Save(kept);
+        ShellLink.Save(mine);
+        ShortcutPlanner.Refresh([kept.LinkPath, mine.LinkPath], @"C:\Quake", qvr);
+        Eq(Path.Combine(qvr, ShortcutPlanner.FlatIcon), ShellLink.Load(kept.LinkPath).IconPath, "an old flat shortcut gets the monitor");
+        Eq(@"C:\Mine\my.ico", ShellLink.Load(mine.LinkPath).IconPath, "the player's own icon stays");
         // An update from the console keeps the shortcuts: one from before -vrmode gets it, the player's own stays.
         var own = spec with { LinkPath = Path.Combine(dir, "Mine.lnk"), Arguments = "-game quakevr -game mymod" };
         ShellLink.Save(spec with { Arguments = spec.Arguments.Replace(" -vrmode", "", StringComparison.Ordinal) });

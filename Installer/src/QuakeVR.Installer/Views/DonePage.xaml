@@ -26,11 +26,16 @@
             <StackPanel Orientation="Horizontal" Margin="0,24,0,0" Visibility="{Binding TargetPc, Converter={StaticResource BoolToVis}}">
                 <Button Style="{StaticResource AccentButton}" Command="{Binding LaunchVrCommand}" Padding="22,10">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE768;" Style="{StaticResource Glyph}" FontSize="13" Margin="0,0,10,0" />
+                        <Path Data="{StaticResource HeadsetMark}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="20" Height="16" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0" />
                         <TextBlock Text="Play in VR" />
                     </StackPanel>
                 </Button>
-                <Button Content="Play on the monitor" Style="{StaticResource GhostButton}" Command="{Binding LaunchFlatCommand}" Margin="10,0,0,0" Padding="18,10" Click="Button_Click" />
+                <Button Style="{StaticResource GhostButton}" Command="{Binding LaunchFlatCommand}" Margin="10,0,0,0" Padding="18,10" Click="Button_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Data="{StaticResource MonitorMark}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" Width="20" Height="16" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Text="Play on Flat Screen" />
+                    </StackPanel>
+                </Button>
                 <Button Content="Open the Quake VR folder" Style="{StaticResource LinkButton}" Command="{Binding OpenFolderCommand}" VerticalAlignment="Center" Margin="18,0,0,0" />
             </StackPanel>
 

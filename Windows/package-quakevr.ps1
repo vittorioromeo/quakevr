@@ -108,6 +108,8 @@ if ($DryRun) {
     if ($haveDlssModule) { "licenses/nvidia-dlss.txt" }
     "QuakeVR.bat"
     "QuakeVR Flat Screen.bat"
+    "QuakeVR-VR.ico"
+    "QuakeVR-Flat.ico"
     "README-QuakeVR.txt"
     "manifest.json"
     return
@@ -191,6 +193,9 @@ if ($haveEricw) {
 
 Set-Content -Encoding ascii (Join-Path $dist "QuakeVR.bat") "@echo off`r`nstart `"`" `"%~dp0ironwail.exe`" -game quakevr -vrmode %*`r`n"
 Set-Content -Encoding ascii (Join-Path $dist "QuakeVR Flat Screen.bat") "@echo off`r`nstart `"`" `"%~dp0ironwail.exe`" -game quakevr -flatscreenmode %*`r`n"
+
+# The shortcuts' icons (Misc/quakevr/make_mode_icons.py; Setup sets them).
+Copy-Item (Join-Path $PSScriptRoot "QuakeVR-VR.ico"), (Join-Path $PSScriptRoot "QuakeVR-Flat.ico") $dist
 
 Set-Content -Encoding ascii (Join-Path $dist "README-QuakeVR.txt") @"
 Quake VR (Ironwail + OpenXR)
