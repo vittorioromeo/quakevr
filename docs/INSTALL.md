@@ -102,12 +102,15 @@ original data. What changes:
      first start, which then relights them in the background). VisPatch's data (about 2.5 MB, from
      SourceForge) comes with it, for see-through water. See [Relit maps](#relit-maps-and-see-through-water).
    - **Shortcuts** on the desktop and in the Start menu, and "Quake VR UNLEASHED (Flat Screen)" beside them: the game
-     on your monitor with a mouse and keyboard, no headset (`-flatscreenmode`).
+     on your monitor with a mouse and keyboard, no headset (`-flatscreenmode`). The VR one has a small headset on its
+     icon, the flat one a monitor. Started any other way (a shortcut of your own, Steam without launch options), the
+     game asks *Play in VR* or *Play on Flat Screen*, and starts VR after 15 seconds without an answer. *Remember My
+     Choice* skips the question; Options > *Start Game In* changes it later.
    - **Package:** downloaded from the latest release by default. A `QuakeVR.zip` (or a `QuakeVR` folder) next to
      `QuakeVR-Setup.exe` is used instead, with no download at all; *Use a local package…* picks one.
 6. **Install:** the files are downloaded, checked and put in place; a failed or cancelled install changes nothing.
    If the Visual C++ runtime is missing or too old, Microsoft's is installed afterwards (one Windows permission prompt).
-7. **Play:** *Play in VR*, *Play on the monitor*, or open the folder. It also shows how to add QVR:U to Steam (so it
+7. **Play:** *Play in VR*, *Play on Flat Screen*, or open the folder. It also shows how to add QVR:U to Steam (so it
    appears in SteamVR's and Virtual Desktop's game lists): Steam > Games > Add a Non-Steam Game to My Library, pick the
    `ironwail.exe` it names, and paste the launch options it gives you into the shortcut's Properties.
 
@@ -259,7 +262,8 @@ Each release also has the package itself, `QuakeVR.zip`, for people who'd rather
 
 - Install the [Visual C++ runtime](#requirements) yourself if needed.
 - Unzip it **into your Quake folder**, so that `quakevr` sits next to `id1`, and run **`QuakeVR.bat`** (it runs
-  `ironwail.exe -game quakevr`; anything you add to its command line goes to the engine). Since 1.2 starting
+  `ironwail.exe -game quakevr -vrmode`; anything you add to its command line goes to the engine), or **`QuakeVR Flat
+  Screen.bat`** to play on your monitor). Since 1.2 starting
   `ironwail.exe` itself, or a shortcut of your own without `-game quakevr`, works the same: the game adds Quake VR's
   `quakevr` folder whenever it is missing from the command line (under a mod given with `-game <mod>`), and says so
   in every menu when it can't find it (a broken install: reinstall). Your settings, saves,
@@ -272,7 +276,7 @@ Each release also has the package itself, `QuakeVR.zip`, for people who'd rather
   Ironwail does, from Steam, GOG or Epic, and its own folder's `quakevr`.)
 - **Updating:** unzip the new package over the old one. Your settings, saves, relit maps and notes are kept.
 - **Uninstalling:** delete `quakevr`, `ironwail.exe`, `ironwail.pak`, `ironwail.pdb`, `QuakeVR.bat`,
-  `README-QuakeVR.txt`, `manifest.json` and the DLLs from the folder you unzipped it into. Check first that nothing
+  `QuakeVR Flat Screen.bat`, the two `.ico` files, `README-QuakeVR.txt`, `manifest.json` and the DLLs from the folder you unzipped it into. Check first that nothing
   else in that folder uses the DLLs.
 
 The package contains:
@@ -282,7 +286,8 @@ The package contains:
 | `ironwail.exe`, `ironwail.pak` | the engine, with QVR:U built in |
 | `ironwail.pdb` | the engine's debug symbols: a crash report names the functions on the stack only with it there |
 | `openxr_loader.dll`, `SDL2.dll` and the audio codec DLLs | libraries the engine needs |
-| `QuakeVR.bat` | the launcher: runs `ironwail.exe -game quakevr` |
+| `QuakeVR.bat`, `QuakeVR Flat Screen.bat` | the launchers: in VR (`-vrmode`), or on the flat screen (`-flatscreenmode`) |
+| `QuakeVR-VR.ico`, `QuakeVR-Flat.ico` | the shortcuts' icons (a headset, a monitor) |
 | `README-QuakeVR.txt` | a quick-start note |
 | `manifest.json` | every file's size and checksum, for the installer |
 | `quakevr\` | the game folder: QVR:U's QuakeC (`progs.dat`), models, sounds, textures, maps (hub, tutorial, firing range) and configs |

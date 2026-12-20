@@ -1651,6 +1651,10 @@ za::Vector<Item> pageDebugProfiling()
         command("Diagnostics Status", "vr_diagnostics_status")
             .help("vr_diagnostics_status: whether this run is in diagnostics mode, its folder and the messages so far."),
         row(opt::vr_diagnostics_xr_validation),
+        header("Startup (VR or flat screen)"),
+        command("Start Mode Status", "vr_startmode_status")
+            .help("vr_startmode_status: whether this start asked VR or flat screen, what it plays, and why VR didn't start. "
+                  "+vr_startmode_test 1 on the command line asks in a test run too."),
         header("Startup (OpenXR runtime)"),
         row(opt::vr_xr_guard),
         row(opt::vr_xr_api_layers),

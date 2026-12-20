@@ -23,9 +23,11 @@ enum class Step
 // The start's state: one for the game and its one headset, kept beside the backend (vr_main.cpp's State).
 struct StartMode
 {
-    Step   step        = Step::Undecided;
-    double askedAt     = 0.0;   // the question's first frame
-    double deadline    = 0.0;   // VR without an answer
+    Step   step     = Step::Undecided;
+    double askedAt  = 0.0;             // the question's first frame
+    double deadline = 0.0;             // VR without an answer (later than the countdown: stopped by input)
+    float  mouseX = 0.f, mouseY = 0.f; // where the mouse was (pointer)
+    bool   mouseSeen   = false;
     bool   startHeld   = false; // vr_startgame waits for the answer
     bool   failed      = false; // VR couldn't start: flat-screen play stands in for it
     bool   failurePage = false; // ... and the player hasn't answered its page yet
@@ -63,12 +65,13 @@ void vrFailed(bool openxr);
 
 // The pages (vr_menu_startmode.inc).
 [[nodiscard]] bool        asking();
-void                      touched(); // a key pressed at the question: the countdown starts again
+void                      touched(); // a key, a click or a pad's button at the question: the countdown stops
+void                      pointer(float x, float y); // the mouse at the question (moved: as touched)
 [[nodiscard]] const char* countdownLine();
 [[nodiscard]] const char* failureLine(int line);
 void                      playVr();
 void                      playFlat();
 void                      tryAgain();
-void                      back(); // Escape on either page
+[[nodiscard]] bool        back(); // Escape on either page; false: neither waits for an answer, Back as ever
 
 } // namespace qvr::startmode

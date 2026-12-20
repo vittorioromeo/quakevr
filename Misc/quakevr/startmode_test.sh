@@ -11,10 +11,12 @@
 #              and shoot, pickups walked over, the mouse by what the hands hold, a punch; a save and its load, a level change
 #   record     the Quake folder in Setup's record (install.json): there, absent, broken, without the folder, a folder gone
 #   again      Try VR Again: fails again (the page is back), then works (the fake headset): VR on, flat play off
+#   stop       the countdown stops at a key, a pad's button, a mouse moved; it doesn't by itself
+#   look       pictures of both pages (scratch/startmode/look_*.png): 1920x1080, and 640x480 (the narrowest menu canvas)
 # Prints PASS/FAIL, ends with `startmode: N passed, M failed`.
 AGENT=${1:?agent}
 shift
-CASES=" ${*:-ask flat none remember quiet record fail again} "
+CASES=" ${*:-ask flat none remember quiet record fail again stop look} "
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/startmode
 mkdir -p "$S"
@@ -23,7 +25,7 @@ ASK="+vr_startmode_test 1"
 FILTER="^Start: |^basedir record|^RECORD|^startmode:|^VR: started|^Flat-screen play|VR start failed|failed to start|flatitems: [0-9]+|FAIL|^sm_|\"vr_start_in\"|no VR backend|^melee event|Host_Error|ENGINE CRASH|flatscreen play:"
 want() { [[ "$CASES" == *" $1 "* ]]; }
 run() { # run <tag> <extra args> <quit on> <script>
-    bash $KIT/run.sh $AGENT -ExtraArgs "$2" -Script "$4" -QuitOn "$3" -Timeout 180 -Filter "$FILTER" > "$S/$1.log" 2>&1
+    bash $KIT/run.sh $AGENT -ExtraArgs "$2" -Script "$4" -QuitOn "$3" -Timeout 180 -Filter "$FILTER" ${OUT:+-Out "$OUT"} > "$S/$1.log" 2>&1
 }
 has() { check $(grep -aqE -- "$2" "$S/$1.log" && echo 1 || echo 0) "$1: $3"; }
 hasnot() { check $(grep -aqE -- "$2" "$S/$1.log" && echo 0 || echo 1) "$1: $3"; }
@@ -113,6 +115,24 @@ if want again; then
     has again "^startmode: reason: SteamVR found no headset" "the reason: no headset"
     check $(sed -n '/^sm_second/,/^sm_third/p' "$S/again.log" | grep -aq "^startmode: settled, flat play on, VR failed, page failure" && echo 1 || echo 0) "again: it fails again: the page is back"
     check $([ "$(sed -n '/^sm_third/,$p' "$S/again.log" | grep -ac "^startmode: settled, flat play off, VR on, page none")" = 2 ] && echo 1 || echo 0) "again: it works: VR on, flat play off, on a map too"
+fi
+if want stop; then
+    C="vr_startmode_status; wait5"
+    run stop "$ASK" "^sm_done" "wait20; $C; echo sm_key; vr_mock_key downarrow; $C; echo sm_pad; vr_startmode_seconds 15; wait1; vr_mock_key dpad_up; $C; echo sm_mouse; vr_mock_mouse window 40 40; wait2; vr_mock_mouse window 600 400; $C; echo sm_done"
+    has stop "^startmode: countdown: VR starts in 1[0-9] seconds" "the countdown runs"
+    for s in key pad mouse; do
+        n=$(sed -n "/^sm_$s/,/^sm_/p" "$S/stop.log" | grep -ac "^startmode: countdown: Choose where to play")
+        check $([ "$n" -ge 1 ] && echo 1 || echo 0) "stop: $s: the countdown stops"
+    done
+fi
+if want look; then
+    L="$NOVR; wait10; vr_startmode_status"
+    OUT="$S/look_q.png" run look_q "$ASK" "^sm_done" "vid_width 1920; vid_height 1080; vid_restart; wait30; vr_startmode_status; screenshot; wait3; echo sm_done"
+    OUT="$S/look_f.png" run look_f "$ASK -vrmode" "^sm_done" "vid_width 1920; vid_height 1080; vid_restart; $L; screenshot; wait3; echo sm_done"
+    OUT="$S/look_qs.png" run look_qs "$ASK" "^sm_done" "vid_width 640; vid_height 480; vid_restart; wait30; screenshot; wait3; echo sm_done"
+    OUT="$S/look_fs.png" run look_fs "$ASK -vrmode" "^sm_done" "vid_width 640; vid_height 480; vid_restart; $L; screenshot; wait3; echo sm_done"
+    has look_q "^startmode: asking.*page question" "the question for its picture"
+    has look_f "^startmode: settled, flat play on, VR failed, page failure" "VR Didn't Start for its picture"
 fi
 verdict
 exit $fail

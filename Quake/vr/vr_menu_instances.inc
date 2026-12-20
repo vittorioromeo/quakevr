@@ -4601,6 +4601,18 @@ void qvr::menu::openStartPage(bool failure)
     openFromAnywhere(startPage(failure));
 }
 
+bool qvr::menu::barePage()
+{
+    return startPageShown(false) || startPageShown(true);
+}
+
+const char* qvr::menu::startPageRowLabel()
+{
+    const auto& list = menuPages.built[ui().page];
+    const int   row  = ui().cursors[ui().page];
+    return row >= 0 && row < static_cast<int>(list.size()) && list[row].label ? list[row].label : "";
+}
+
 void qvr::menu::closeStartPage()
 {
     if (startPageShown(false) || startPageShown(true))

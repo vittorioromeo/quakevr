@@ -303,6 +303,10 @@ void typeIntoSearch(char ch);
 void               openStartPage(bool failure);
 [[nodiscard]] bool startPageShown(bool failure);
 void               closeStartPage();
+// Either shown: drawn alone, centred (no corner buttons, breadcrumb trail, filter panel, footer, help box, status).
+[[nodiscard]] bool barePage();
+// The label of the row selected on it ("": none; its explanation lines follow it).
+[[nodiscard]] const char* startPageRowLabel();
 
 // Map Library (the corner's Maps button, and Single Player > Map Library): the map browser page (vr_menu_maps.inc).
 void openMaps();

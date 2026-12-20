@@ -11,9 +11,16 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 
 ## Flags
 
+**The start's question** (VR or flat screen) is never asked by a dedicated server, on Android, with `-vrmode` or
+`-flatscreenmode`, a remembered choice (`vr_start_in` 1 or 2), `-ragtool`, `-bugreport`, `-prepare*`, `-evalcopy`,
+`-cmdinbox`, `-nostartmap`, `-foreignconfigs`, `-unattended`, `-hidemirror`, `-vrmock`, `+vr_backend`, `+vr_enabled`,
+`vr_enabled 0`, a backend other than OpenXR, or a test run (`QVR_TEST_BACKGROUND`, `QVR_TEST_HIDDEN`,
+`QVR_NO_ERROR_DIALOG`; `+vr_startmode_test 1` asks there too). Tested by `Misc/quakevr/startmode_test.sh`.
+
 | Flag | What it does | Who uses it |
 |---|---|---|
-| `-flatscreenmode` | Flat-screen mode: the VR gameplay on the desktop, no headset (vr_flatplay.cpp) | the installer's flat shortcut, README, ~180 tests |
+| `-vrmode` | Play in VR: the start asks nothing (vr_startmode.cpp). Without it or `-flatscreenmode` a start asks "VR or flat screen?" (VR after 15 s without an answer; Remember My Choice sets Options > Start Game In) | Setup's shortcuts, Play button and Steam launch options, `QuakeVR.bat`, the Linux launcher, qvr.ps1 |
+| `-flatscreenmode` | Flat-screen mode: the VR gameplay on the desktop, no headset (vr_flatplay.cpp); nothing asked, no VR runtime started. With `-vrmode` too: flat | the installer's flat shortcut, `QuakeVR Flat Screen.bat`, README, ~180 tests |
 | `-diagnostics` | Diagnostics mode for this run only (`vr_diagnostics 1` is the saved setting) | the diagnostics shortcut, INSTALL.md, xr_runtime_test.sh |
 | `-bugreport` | The bug report bundle (vr_runlogs.cpp) | the bug-report shortcut, docs |
 | `-hidemirror` | No desktop window, the game always "focused": a standalone headset's (the Steam Frame) | Steam Frame players, the Linux/WSL kit runs |

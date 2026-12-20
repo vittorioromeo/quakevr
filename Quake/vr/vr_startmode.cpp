@@ -41,7 +41,9 @@ namespace qvr::startmode
 namespace
 {
 
-constexpr double askedMost = 60.0; // (a mouse knocked about restarts the countdown: not for ever)
+// Input at the question stops its countdown; after this long without any, it runs again (someone who then put the
+// headset on is never kept waiting).
+constexpr double idleRestart = 60.0;
 
 // "+vr_startmode_test <n>" on the command line, read before the `+` commands apply: 1 the question and its pages in a
 // test run too, 2 the same and the wait for SteamVR stopped at once, as by Escape.
@@ -221,6 +223,10 @@ void test_f()
     {
         Con_Printf("startmode: reason: %s | %s\n", failureLine(0), failureLine(1));
     }
+    if (asking())
+    {
+        Con_Printf("startmode: countdown: %s\n", countdownLine());
+    }
 }
 
 void choose_f()
@@ -275,8 +281,22 @@ void touched()
 {
     if (asking())
     {
-        current().deadline = za::min(Sys_DoubleTime() + vr_startmode_seconds.value, current().askedAt + askedMost);
+        current().deadline = Sys_DoubleTime() + idleRestart + vr_startmode_seconds.value;
     }
+}
+
+void pointer(float x, float y)
+{
+    StartMode& s = current();
+    if (s.mouseSeen && (za::fabs(x - s.mouseX) > 3.f || za::fabs(y - s.mouseY) > 3.f))
+    {
+        touched();
+    }
+    if (!s.mouseSeen || za::fabs(x - s.mouseX) > 3.f || za::fabs(y - s.mouseY) > 3.f)
+    {
+        s.mouseX = x, s.mouseY = y;
+    }
+    s.mouseSeen = true;
 }
 
 void frame(bool loading)
@@ -364,6 +384,10 @@ bool waitStopped()
 const char* countdownLine()
 {
     const int left = za::max(0, static_cast<int>(ZA_MATH_CEIL(current().deadline - Sys_DoubleTime())));
+    if (left > static_cast<int>(vr_startmode_seconds.value))
+    {
+        return "Choose where to play."; // (stopped by input)
+    }
     q_snprintf(current().countdown, sizeof(current().countdown), "VR starts in %d second%s", left, left == 1 ? "" : "s");
     return current().countdown;
 }
@@ -410,12 +434,14 @@ void tryAgain()
     }
 }
 
-void back()
+bool back()
 {
     if (current().failurePage)
     {
         playFlat();
+        return true;
     }
+    return asking(); // (the question has no way back)
 }
 
 } // namespace qvr::startmode

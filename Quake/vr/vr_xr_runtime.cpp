@@ -2140,6 +2140,37 @@ const char* failureLine(int line)
 namespace
 {
 
+// Why VR didn't start and what to do, two lines each. Each fits the menu's 40 letters: VR Didn't Start shows them
+// whole, at any menu size.
+constexpr const char* failureReasons[][2] = {
+    {"No VR app was found on this PC.", "Install SteamVR or your headset's app."},
+    {"No headset is connected.", "Connect your headset in Virtual Desktop."},
+    {"SteamVR found no headset.", "Turn your headset on and connect it."},
+    {"No headset was found.", "Turn your headset on and connect it."},
+    {"Your VR app didn't start.", "Start it and connect your headset."},
+};
+static_assert(
+    []
+{
+    for (const auto& r : failureReasons)
+    {
+        for (const char* s : r)
+        {
+            int n = 0;
+            while (s[n])
+            {
+                n++;
+            }
+            if (n > 40)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}(),
+    "a reason longer than the menu's line");
+
 // Why VR didn't start and what to do, in two lines for the player.
 void explainFailure(const Plan& plan)
 {
@@ -2154,27 +2185,13 @@ void explainFailure(const Plan& plan)
         steam                    = steam || kind == XrRuntimeKind::SteamVR;
         other                    = other || (kind != XrRuntimeKind::VirtualDesktop && kind != XrRuntimeKind::SteamVR);
     }
-    za::String* says = xrRuntimeState.failure;
-    if (!any)
-    {
-        says[0] = "No VR app was found on this PC.";
-        says[1] = "Install SteamVR, Virtual Desktop or your headset's app.";
-    }
-    else if (vdxr && streamer)
-    {
-        says[0] = "No headset is connected to Virtual Desktop.";
-        says[1] = "Connect your headset in Virtual Desktop, then try again.";
-    }
-    else if (xrRuntimeState.noHeadset)
-    {
-        says[0] = steam && !other && !vdxr ? "SteamVR found no headset." : "No headset was found.";
-        says[1] = "Turn your headset on and connect it, then try again.";
-    }
-    else
-    {
-        says[0] = "Your VR app didn't start.";
-        says[1] = "Start it and connect your headset, then try again.";
-    }
+    const auto& reasons       = failureReasons;
+    const int   pick          = !any                       ? 0
+                                : vdxr && streamer         ? 1
+                                : xrRuntimeState.noHeadset ? (steam && !other && !vdxr ? 2 : 3)
+                                                           : 4;
+    xrRuntimeState.failure[0] = reasons[pick][0];
+    xrRuntimeState.failure[1] = reasons[pick][1];
 }
 
 } // namespace
