@@ -50,6 +50,7 @@ void IN_MockMouseMotion (int dx, int dy); // QVR: the tests' mouse (focus aside;
 // IN_PadSeat names (-1: none); vr_seat_test's mock pads (no controller, polled by IN_Commands as one)
 int IN_PadSeat (int k);
 void IN_MockPad (int k, qboolean on);
+void IN_HoldOverPads (void); // QVR: the pads' buttons pressed while the game waits for SteamVR: up for the game till let go
 void IN_MockPadButton (int k, int button, qboolean down);	// button: SDL_GameControllerButton
 void IN_MockPadAxes (int k, float lx, float ly, float rx, float ry);
 void IN_MockPadTriggers (int k, float left, float right);	// splitfix3: its analog triggers (0..1: K_LTRIGGER, K_RTRIGGER past the dead zone)

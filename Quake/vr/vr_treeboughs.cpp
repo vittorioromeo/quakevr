@@ -1263,11 +1263,10 @@ void frame(const SeatCtx& ctx)
                     heardAt = at;
                 }
             });
-            st.stats.bodyViews    = 1;
-            st.stats.bodiesShared = 0;
-            growth::visitBodies(ctx,
-                                NEAR_EYE,
-                                [&](const growth::Body& b)
+            // Every local seat's view: what only another seat sees pushes too, each body once.
+            const growth::SeatsVisit visit = growth::visitSeatsBodies(ctx,
+                                                                      NEAR_EYE,
+                                                                      [&](const growth::Body& b)
             {
                 if (push(b.foot, b.top, b.radius, b.velocity, dt) && glm::length(b.velocity) > heard)
                 {
@@ -1275,6 +1274,8 @@ void frame(const SeatCtx& ctx)
                     heardAt = glm::vec3{b.foot.x, b.foot.y, b.top};
                 }
             });
+            st.stats.bodyViews             = visit.views;
+            st.stats.bodiesShared          = visit.shared;
             if (heard > 0.f)
             {
                 grasssound::leaves(heardAt, heard, st.lastSound, now);

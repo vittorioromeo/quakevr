@@ -467,6 +467,7 @@ Quake/game/vr_armedgrunt_deathgun.cpp|deathgunStatsStorage SharedWorld The serve
 Quake/game/vr_armedgrunt_deathgun.cpp|agDyingShotStorage SharedWorld The active server callback flags its context.
 Quake/game/vr_armedgrunt_altammo.cpp|spawnOverride SharedWorld The server spawn callback borrows the current tool command selection.
 Quake/vr/vr_adtank.cpp|adtankScratch Scratch Reusable adtank buffers, released at map change.
+Quake/vr/vr_growthbodies.cpp|told Scratch visitSeatsBodies' told bodies: cleared at each visit, the one boughs simulation's.
 Quake/vr/vr_aliasprep.cpp|transformScratch Scratch Reusable alias transform ahead buffers, released at map change.
 Quake/vr/vr_ambient.cpp|gridAheadScratch Scratch Reusable light grid ahead buffers, released at map change.
 Quake/vr/vr_anchor_mesh.cpp|anchorCache Cache Anchors depend on model files and sockets.

@@ -313,6 +313,9 @@ extern "C"
         int key,
         int down); // Key_Event in the game: nonzero if the Survival Arena's perk cards took the key (1 .. their count)
     void VR_RagtoolOverlay(void); // V_RenderView, after R_RenderView: the debug lines over a flat view while the ragdoll tool runs
+    int VR_StartWaitTakes(const void* sdlEvent); // IN_SendKeyEvents, each SDL event first: nonzero when it is the
+                                                 // rest of a press made while the game waited for SteamVR (an
+                                                 // autorepeat, its release, a held key's text): the game skips it
     int VR_ImGuiEvent(const void* sdlEvent,
                       int quakeKey); // IN_SendKeyEvents, each SDL event first: nonzero when a flat-screen tool's ImGui
                                      // took it (vr_imgui.cpp; the game skips it). quakeKey: a key event's game key (-1

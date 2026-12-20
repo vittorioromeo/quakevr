@@ -38,6 +38,27 @@ mockbuttons / mockaxes when pad->mock), so the tests run the same with a control
 the plugged-in one, its stick at rest).
 ================
 */
+// QVR BEGIN: IN_HoldOverPads (Astra's review of next, follow-up 4)
+// While the game waits for SteamVR (vr_startmode.cpp): every pad's button that went down since the game last read it
+// is the wait's: up for the game till it is let go (IN_PadPoll), so neither half of that press reaches the game
+void IN_HoldOverPads (void)
+{
+	int k, i;
+	for (k = 0; k < MAX_JOYPADS; k++)
+	{
+		joypad_t *pad = &joy_pads[k];
+		if (!pad->controller && !pad->mock)
+			continue;
+		for (i = 0; i < SDL_CONTROLLER_BUTTON_MAX; i++)
+		{
+			const qboolean down = pad->mock ? pad->mockbuttons.buttondown[i] : SDL_GameControllerGetButton (pad->controller, (SDL_GameControllerButton)i);
+			if (down && !pad->buttonstate.buttondown[i])
+				pad->heldover[i] = true;
+		}
+	}
+}
+// QVR END
+
 void IN_MockPad (int k, qboolean on)
 {
 	joypad_t *pad;
