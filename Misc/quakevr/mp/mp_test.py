@@ -2727,6 +2727,7 @@ def stand_at(srv, inst, ent, at, yaw, tries=60):
     """put_at, the setpos sent again until the server takes it (a player it still holds until he spawned: refused)."""
     for _ in range(tries):
         inst.cmd("setpos %.1f %.1f %.1f 0 %.1f 0" % (at[0], at[1], at[2], yaw))
+        status(inst)  # (sent: a game still busy with its map takes its console lines later)
         got = org_of(status(srv), "mp_client", "slot", ent - 1)
         if got and math.hypot(got[0] - at[0], got[1] - at[1]) <= 4:
             return
@@ -2752,21 +2753,22 @@ def guestpanels(s, dedicated=False):
     locked under "The host chooses the run." and show what the host's teleporter would start with (STAT_QVR_NEXTRUN),
     in a campaign's form and the arena's; a click there changes nothing; his own picks stay in his settings and his
     config; the host's panel is as ever; after leaving, B's own panel is his again.
-    Co-op: the teleporter is a plain changelevel, the run's values those the hub's `map` set (the host's own panel
-    changed later changes nothing there: as it was). Arena Mode: the host's picks. `dedicated`: B alone on a dedicated
-    server takes the teleporter: the run has the server's values, none of his picks."""
+    Co-op (coopnextrun): the host's picks, clicked or set after the hub's map began: B's panel follows them, and the run
+    has them, B walking in, then the host, then both at once: one start, both in the run by their names.
+    vr_worldui 0 at the host: the run as it was, no screen. Arena Mode: the host's picks. `dedicated`: B alone on a
+    dedicated server takes the teleporter: the run has the server's values, none of his picks."""
     rows_named = {"glasscannon": "Glass Cannon (2x DMG)", "meleeonly": "Melee Only (no guns)",
                   "ironman": "Ironman (no saves)", "pickups": "Randomized Pickups", "enemycount": "Enemy Count"}
     a = s.server(dedicated=dedicated, flat=True, name="server" if dedicated else "A").start()
     b = s.client("B", flat=True).start()
     a.cmd("%svr_runpick_enemycount 1; coop 1; deathmatch 0; skill 1; map vrstart; vr_mp_status" % (
-        "" if dedicated else "disconnect; maxplayers 4; listen 1; "))
+        "" if dedicated else "name Ann; disconnect; maxplayers 4; listen 1; "))
     a.wait(r"mp_server: map=vrstart", 120, what="the server on vrstart")
     if not dedicated:
         a.wait(r"mp_event: .*joined map=vrstart", 120, what="A in the hub")
         a.cmd("god; notarget; setpos -1150 -330 176 0 90 0")  # (off the one start: B's spawn would telefrag him)
         before, _ = nextrun_rows(a, "the host's panel before B")
-    b.cmd("vr_runpick_glasscannon 1; vr_runpick_meleeonly 1; vr_runpick_ironman 1; vr_runpick_pickups 2; vr_runpick_style 1")
+    b.cmd("name Bob; vr_runpick_glasscannon 1; vr_runpick_meleeonly 1; vr_runpick_ironman 1; vr_runpick_pickups 2; vr_runpick_style 1")
     mine = cvars_of(b, NEXTRUN_PICKS)
     b.cmd(s.connect_cmd(b))
     _, jb = b.wait(r"mp_event: .*joined map=vrstart", 120, what="B in the hub")
@@ -2803,7 +2805,7 @@ def guestpanels(s, dedicated=False):
                 if any("pointing 1 panel %d" % num in l for l in g.lines[since:n]):
                     break
             since = g.mark()
-            g.cmd("+attack; -attack; +attack; -attack; vr_worldui_dump; vr_worldui_point off; echo mp_click_done")
+            g.cmd("+attack; -attack; vr_worldui_dump; vr_worldui_point off; echo mp_click_done")  # (one: two would switch it back)
             n, _ = g.wait(r"mp_click_done", 20, since, what)
             return next((l.strip() for l in g.lines[since:n] if l.startswith("WORLDUI panels")), "")
 
@@ -2815,6 +2817,71 @@ def guestpanels(s, dedicated=False):
         now, host_lines = nextrun_rows(a, "the host's panel with B there")
         s.check("the host's panel as before B came: his picks, unlocked, no line", now == before and not host_lines and
                 not any(locked for _, locked in now.values()), repr(now))
+
+        # (coopnextrun) the host's panel after the hub's map began: the run follows it
+        def in_hub(g, at):
+            """Both in the hub, off the one start; the server sees `g` at `at`."""
+            g.cmd("god; notarget")
+            stand_at(a, g, ents[g], at, 90)
+
+        def who():
+            """The players' names, as the server lists them."""
+            since = a.mark()
+            a.cmd("status; echo mp_who_done")
+            n, _ = a.wait(r"mp_who_done", 20, since, "the server's players")
+            return sorted(m.group(1) for m in (re.match(r"\s*#\d+\s+(.+?)\s+-?\d+\s+\d+:\d\d:\d\d", l) for l in a.lines[since:n]) if m)
+
+        def to_hub(label):
+            marks = {g: g.mark() for g in (a, b)}
+            a.cmd("changelevel vrstart")
+            for g in (a, b):
+                g.wait(r"mp_event: .*joined map=vrstart", 120, marks[g], "%s in the hub %s" % (g.name, label))
+            in_hub(a, (-1150, -330, 176))
+            in_hub(b, (-1250, -330, 176))
+
+        def takes(walkers, label, want, plain=False):
+            """`walkers` into the teleporter: the run on the campaign's start, with the values `want`."""
+            marks, names = {g: g.mark() for g in (a, b)}, who()
+            for g in walkers:
+                g.cmd("setpos %.1f %.1f %.1f 0 90 0" % HUB_PORTAL)
+            for g in (a, b):
+                if not wait_quietly(g, r"mp_event: .*joined map=start", 120, marks[g], "%s on the campaign's start" % g.name):
+                    raise StepFailed("%s: %s not on the campaign's start" % (label, g.name))
+            ran = run_values(a, "the server's run")
+            s.check("%s: the run is the host's panel's" % label if not plain else label, all(ran[k] == v for k, v in want.items()),
+                    "%r, want %r" % ({k: ran[k] for k in want}, want))
+            starts = [l for l in a.lines[marks[a]:] if "Run Setup: the portal starts the run" in l]
+            s.check("... %s start, both players in it as they were" % ("no" if plain else "one"), len(starts) == (0 if plain else 1) and
+                    who() == names == ["Ann", "Bob"] and not any("Run Setup: the portal" in l for l in b.lines[marks[b]:]),
+                    "%d starts; %r, %r in the hub" % (len(starts), who(), names))
+
+        ents = {a: 1, b: eb}
+        in_hub(b, (-1250, -330, 176))
+        clicked = click(a, "Glass Cannon (2x DMG)", "the host's click")
+        in_hub(a, (-1150, -330, 176))
+        s.check("the host clicks Glass Cannon", cvars_of(a, NEXTRUN_PICKS[:1]) == {NEXTRUN_PICKS[0]: "1"}, clicked)
+        a.cmd("vr_runpick_pickups 2")
+        rows, _ = nextrun_until(b, "B's panel", lambda r: r.get("Randomized Pickups", ("",))[0] == "Anything Goes")
+        s.check("B's panel follows: Glass Cannon and wild pickups, the host's panel and his the same",
+                rows.get("Glass Cannon (2x DMG)") == ("On", True) and rows.get("Randomized Pickups") == ("Anything Goes", True) and
+                {k: v[0] for k, v in rows.items()} == {k: v[0].replace("My Settings", "Host's Own")
+                                                       for k, v in nextrun_rows(a, "the host's panel")[0].items()}, repr(rows))
+        takes([b], "the guest walks in", {"glasscannon": "On", "pickups": "Anything Goes", "enemycount": "2x", "meleeonly": "Off",
+                                          "ironman": "Off"})
+        to_hub("again")
+        a.cmd("vr_runpick_glasscannon 0; vr_runpick_pickups 1; vr_runpick_meleeonly 1; vr_runpick_enemycount 0")
+        takes([a], "the host walks in", {"glasscannon": "Off", "pickups": "Balanced", "enemycount": "1x", "meleeonly": "On"})
+        to_hub("a third time")
+        a.cmd("vr_runpick_meleeonly 0; vr_runpick_pickups 0; vr_runpick_enemycount 2")
+        takes([a, b], "both walk in at once", {"glasscannon": "Off", "pickups": "Off", "enemycount": "3x", "meleeonly": "Off"})
+        to_hub("a fourth time")
+        a.cmd("vr_worldui 0; vr_runpick_glasscannon 1; vr_runpick_enemycount 0")
+        rows, _ = nextrun_until(b, "B's panel", lambda r: r.get("Enemy Count", ("",))[0] == "3x")
+        s.check("vr_worldui 0 at the host: B's panel shows the run as it is", rows.get("Enemy Count") == ("3x", True) and
+                rows.get("Glass Cannon (2x DMG)") == ("Off", True), repr(rows))
+        takes([b], "... the plain level change, the run as it was, no screen", {"glasscannon": "Off", "enemycount": "3x"}, plain=True)
+        a.cmd("vr_worldui 1")
+        to_hub("for the arena")
 
         # Arena Mode: the host's picks count
         a.cmd("vr_activestartpaknameidx 100; vr_runpick_glasscannon 1; vr_runpick_allelites 1")

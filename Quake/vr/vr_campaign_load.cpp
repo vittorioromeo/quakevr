@@ -4,6 +4,7 @@
 #include "vr_campaign_registry.hpp"
 #include "vr_clientworld.hpp"
 #include "vr_gamepaths.hpp"
+#include "vr_hubchoice.hpp"
 #include "vr_runsetup.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_svstatus.hpp"
@@ -258,6 +259,7 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     {
         return 1;
     }
+    const bool hubPortal = !ZA_STRCMP(map, "start") && qvr::hubmark::chosenHere() >= 0;
     if (VR_IsVrMap(map) && VR_ActiveCampaign() != 0)
     {
         Cbuf_InsertText(va("vr_campaign_hub %s\n", map));
@@ -268,8 +270,8 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     {
         requested = static_cast<int>(qvr::vr_activestartpaknameidx.value);
         // Arena Mode (hubmode), the teleporter touched with no Run Setup in between (vr_runsetup_ask 0, a co-op game:
-        // QC VR_Run_HubAsks): the arena with its choices as they are. Its guests come along (a changelevel); alone, as
-        // Select Campaign starts it.
+        // QC VR_Run_HubAsks; its campaign runs: portalStart): the arena with its choices as they are. Its guests come
+        // along (a changelevel); alone, as Select Campaign starts it.
         if (requested == VR_HUB_ARENA)
         {
             if (VR_IsVrMap(qvr::svstatus::local().mapName))
@@ -296,6 +298,10 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
                 if (realtime - hubSelection.get().lastAttempt > 2.0)
                 {
                     hubSelection.get().lastAttempt = realtime;
+                    if (hubPortal && (campaignAt(requested).checks.experimental || !VR_CampaignUnavailable(requested)))
+                    {
+                        qvr::runsetup::portalStart(true);
+                    }
                     // (the mods' lecterns, 6-8: Arcane Dimensions, Dwell, Quoth, experimental: their developer launch,
                     // as Select Campaign's rows after their notice; vrnotes1122c2)
                     Cbuf_InsertText(
@@ -325,5 +331,9 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     qvr::catalog::select(requested);
     publishCampaign(true);
     updateMapContext(map);
+    if (hubPortal)
+    {
+        qvr::runsetup::portalStart(false); // (co-op: the host's Next Run panel)
+    }
     return 1;
 }

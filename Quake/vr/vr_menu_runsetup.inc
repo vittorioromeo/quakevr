@@ -370,7 +370,7 @@ bool runSetupHubStale()
 // teleporter letting the player through). False: no panel here (vr_worldui 0, another map): the screen opens as before.
 bool runSetupHubStart()
 {
-    if (!worldui::showsPage(pageIndex(pageRunSetupHub)))
+    if (!menu::nextRunPanelShown())
     {
         return false;
     }

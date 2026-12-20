@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hub_mode_test.py <agent> [vr | flat]: the hub's choice of a mode (hubmode, ROUND28), pressed as a player would.
+"""hub_mode_test.py <agent> [vr | flat | split]: the hub's choice of a mode (hubmode, ROUND28), pressed as a player would.
 
 Driven through -cmdinbox (as hub_start_test.py), both runs at once, in two of the kit's lanes. The buttons' places are
 read from the map in the tree (quakevr/maps/vrstart.bsp).
@@ -11,6 +11,8 @@ read from the map in the tree (quakevr/maps/vrstart.bsp).
       greyed and dead, then VR again: as ever, and a hand on it: its map.
   flat (a button is pressed by walking up to it, the hand reaching): VR CALIBRATION is not reached for, and walking
       against it does nothing; the same walk at ARENA MODE selects it, at PLAY TUTORIAL starts its map.
+  split (coopnextrun; co-op, two seats): player 1's picks made at the panel after the hub's map began are the run's,
+      player 2 walking in, then player 1, then both at once: one start, both players in the run, their names kept.
 Ends "hub_mode_test: N passed, M failed".
 """
 import os
@@ -279,6 +281,66 @@ def play_flat(agent, tree, places, check):
     return g.end()
 
 
+def play_split(agent, tree, places, check):
+    g = Game(agent, tree, "split", 3, "-flatscreenmode -noudp")
+    qvrtest.wait_began(g.run, g.log_path, g.started)
+    if not check(g.wait_for("HM_READY", limit=200.0) is not None, "split: the hub loaded"):
+        return g.end()
+    picks = ("glasscannon", "pickups", "meleeonly", "enemycount")
+
+    def players(text):
+        return sorted(re.findall(r"#\d+\s+(.+?)\s+-?\d+\s+\d+:\d+:\d+", text))
+
+    def hub(values):
+        """The hub's map anew for both, then player 1's picks (vr_runpick_*), as clicked on the panel."""
+        g.do("map vrstart", r"Using protocol")
+        for _ in range(40):
+            text = g.do("wait10;status")
+            if len(players(text)) == 2 and re.search(r"map:\s+vrstart", text):
+                break
+        g.do("god;notarget;seat 2 god;vr_activestartpaknameidx 0;setpos -1150 -330 176 0 90 0;seat 2 setpos -1250 -330 176 0 90 0;"
+             "wait30;" + ";".join("vr_runpick_%s %d" % pv for pv in zip(picks, values)))
+        return players(g.do("wait10;status"))
+
+    def run(walk):
+        """Walked in -> (the log to the next map, the run's values, the players there, the map)."""
+        start = len(g.log())
+        text = g.do(walk, r"(?s)Using protocol|spawns with")
+        for _ in range(60):
+            now = g.do("wait10;status")
+            if len(players(now)) == 2 and not re.search(r"map:\s+vrstart", now):
+                break
+        text = g.log()[start:]
+        got = g.do("wait10;" + ";".join("vr_run_%s" % p for p in picks) + ";status")
+        values = tuple(int(float(v)) for p in picks for v in re.findall(r'"vr_run_%s" is "([^"]*)"' % p, got))
+        where = re.search(r"map:\s+(\w+)", got)
+        return text, values, players(got), where.group(1) if where else "?"
+
+    into = "setpos -1150 46 154 0 90 0"
+    g.do("disconnect;maxplayers 2;coop 1;deathmatch 0;skill 1;seat_mockpad 0 1;" +
+         ";".join("vr_runpick_%s 0" % p for p in picks) + ";map vrstart", r"Using protocol")
+    g.do("wait30;seat_join 0", r"seat 2")
+    for what, walk, values in (("player 2 walks in", "seat 2 " + into, (1, 2, 0, 1)),
+                               ("player 1 walks in", into, (0, 1, 1, 2)),
+                               ("both at once", into + ";seat 2 " + into, (1, 0, 0, 0))):
+        were = hub(values)
+        check(len(were) == 2, "split: both players in the hub (%s)" % were)
+        text, got, there, where = run(walk)
+        check(where == "start", "split: %s: the campaign's start map (%s)" % (what, where))
+        check(got == values, "split: ... the run as player 1's panel says (%s, the panel %s)" % (got, values))
+        check(there == were, "split: ... both players there by their names (%s, %s in the hub)" % (there, were))
+        check(text.count("Run Setup: the portal starts the run") == 1 and text.count("exited the level") >= 1,
+              "split: ... one start (%d)" % text.count("Run Setup: the portal starts the run"))
+    hub((0, 0, 0, 0))
+    text, _, _, _ = run(into)
+    hub((1, 0, 0, 0))
+    g.do("vr_worldui 0;wait10")
+    text, got, there, where = run("seat 2 " + into)
+    check(where == "start" and got == (0, 0, 0, 0) and len(there) == 2 and "Run Setup: the portal" not in text,
+          "split: no panel (vr_worldui 0): the plain level change, the run as it was, no screen (%s, %s)" % (where, got))
+    return g.end()
+
+
 def main():
     agent = sys.argv[1] if len(sys.argv) > 1 else "round25"
     only = sys.argv[2] if len(sys.argv) > 2 else ""
@@ -296,7 +358,7 @@ def main():
     if not check(any(t.startswith("vr_activestartpaknameidx 100;") for t in places),
                  "the tree's vrstart.bsp has ARENA MODE as a choice (compile it: maps/vrstart_gen.py --compile)"):
         return tally.verdict()
-    plays = [p for name, p in (("vr", play_vr), ("flat", play_flat)) if only in ("", name)]
+    plays = [p for name, p in (("vr", play_vr), ("flat", play_flat), ("split", play_split)) if only in ("", name)]
     threads = [threading.Thread(target=lambda p=p: check(p(agent, tree, places, check), "the game quit")) for p in plays]
     for t in threads:
         t.start()

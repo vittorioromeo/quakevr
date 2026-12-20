@@ -275,6 +275,7 @@
 #include "vr_rigdata.hpp"
 #include "vr_rigseq.hpp"
 #include "vr_rigstudio.hpp"
+#include "vr_run_choices.hpp"
 #include "vr_runsetup.hpp"
 #include "vr_arenadirector.hpp"
 #include "vr_waveeditor.hpp"
@@ -2815,6 +2816,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("maps_page", menu::mapsPage_f);
     Cmd_AddCommand("maps_page_pick", menu::mapsPagePick_f);
     Cmd_AddCommand("vr_runsetup", menu::runSetup_f);
+    runsetup::bindPanel(menu::nextRunPanelShown);
     Cmd_AddCommand("vr_runsetup_screen_test", menu::runSetupScreenTest_f);
     Cmd_AddCommand("vr_runlaunch_test", menu::runLaunchTest_f);
     Cmd_AddCommand("vr_continue_rows_test", menu::continueRowsTest_f);

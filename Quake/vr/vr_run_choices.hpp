@@ -34,4 +34,8 @@ struct LocalRun
 };
 void                          bind(const LocalRun& run);
 [[nodiscard]] const LocalRun& session();
+// Whether this game's own player (seat 1) has the Next Run panel in his map now: menu::nextRunPanelShown, bound once at
+// startup. A dedicated server binds none: false.
+void               bindPanel(bool (*shown)());
+[[nodiscard]] bool panelShown();
 } // namespace qvr::runsetup

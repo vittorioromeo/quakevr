@@ -17236,3 +17236,18 @@ His words: "let a burning tree light its surroundings". After pineleaves (the pi
 - **The test now** lets the torch go over the hub's widest level grass (`grass::landSpot`), not burnt yet, after the torch before has gone out (still
   alight 578 units off, it was counted in). Three checks for one: it lies there (under 48 units; 17 and 18 measured), it lights 4 to 40
   cells, and nothing after it is out. The held torch burns the grass it always did. The same test passes on the map before the recompile.
+
+## coopnextrun: in co-op the hub's teleporter follows the host's Next Run panel (branch agent/coopnextrun, 2026-12-20)
+
+- **His answer:** "Yes, follow the host's panel". **The fault in splitscreen too, confirmed:** each run had the picks from when the
+  hub's map began, not those made at the panel since (the new `hub_mode_test.py split`: 13/6 before, 19/0 now).
+- **Now** (`runsetup::portalStart`): as the teleporter's level change begins, the run is made the host's picks, in network and
+  splitscreen co-op, whoever walked in. No QC changed. It is still a changelevel, so everyone comes along with name and slot, and a map
+  has one level change: several players in the portal are one start.
+- **A campaign with folders of its own** (Dimension of the Past and later) starts by its `map` as before; the picks are set just before.
+- **The run's presets apply in co-op too** (Style, Gore, Armed Humanoids, Smarter AI), not its mutators alone.
+- **Unchanged:** no panel at the host (`vr_worldui 0`), a dedicated server, `vr_runsetup_ask 0` and deathmatch keep the plain level
+  change with the run as the hub's `map` set it, and no screen opens. Single player and Arena Mode as before.
+- **The guest's panel** (STAT_QVR_NEXTRUN) shows the host's picks in co-op now and follows his clicks; `QVR_NET_VERSION` 77.
+- **Tests:** `mp_test.py guestpanels` (24): the guest, the host, both at once, `vr_worldui 0`, then Arena Mode. Its click on a locked row was
+  two clicks, which would have undone each other on an unlocked one; it is one now.

@@ -995,6 +995,11 @@ void qvr::menu::mapsPagePick_f()
                mapPage.picked >= 0 ? "" : " (none: out of the list)");
 }
 
+bool qvr::menu::nextRunPanelShown()
+{
+    return worldui::showsPage(pageIndex(pageRunSetupHub));
+}
+
 // vr_runsetup [hub|newgame|arena]: the screen for that start (the hub's teleporter's; Arena Mode's past its notice;
 // tests and screenshots).
 void qvr::menu::runSetup_f()
