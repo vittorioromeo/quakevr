@@ -234,6 +234,7 @@ QVR_TUNABLE_SLIDER(vr_maps_fetch, "Maps Fetch", 0.0f, 2.0f, 0.1f, "%.1f", 0.0f, 
 QVR_TUNABLE_GROUP("World > Carved World's Explosions")
 QVR_TUNABLE_SLIDER(vr_geomod_blast_radius_min, "Crater Radius Min", 0.0f, 64.0f, 2.0f, "%.0f", 0.0f, 256.0f, "an explosion's crater: never smaller than this radius (units; smaller blasts: none)")
 QVR_TUNABLE_SLIDER(vr_geomod_blast_radius_max, "Crater Radius Max", 0.0f, 160.0f, 4.0f, "%.0f", 0.0f, 256.0f, "... nor bigger than this")
+QVR_TUNABLE_SLIDER(vr_geomod_grip, "Crater Grip", 0.0f, 0.7f, 0.05f, "%.2f", 0.0f, 1.0f, "the steepest slope you walk up in a hole you blasted, its normal's height (0.45: 63 degrees); the map's own slopes are always Quake's (0.7, 45 degrees); 0: holes too")
 QVR_TUNABLE_SLIDER(vr_geomod_blast_reserve, "Crater Brush Reserve", 0.0f, 512.0f, 16.0f, "%.0f", 0.0f, 1024.0f, "... carved only with this many brush slots free (vr_brush_budget_mb): a crater's 20-80 pieces never meet a full map half made")
 QVR_TUNABLE_SLIDER(vr_geomod_blast_ms, "Crater Build Budget", 0.0f, 10.0f, 0.25f, "%.2f ms", 0.0f, 100.0f, "a crater's brushes made at most this many milliseconds a frame (hidden until all are made, then shown at once)")
 QVR_TUNABLE_SLIDER(vr_geomod_protect_across, "Protection Through Wall", 0.0f, 128.0f, 4.0f, "%.0f units", 0.0f, 512.0f, "a protected door's, button's or gate's zone reaches this far through its wall (along it: the protection radius), so a wall facing it across a room stays breakable")

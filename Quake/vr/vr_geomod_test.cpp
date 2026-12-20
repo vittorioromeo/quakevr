@@ -71,6 +71,7 @@ extern "C" byte* SV_FatPVS(vec3_t org, qmodel_t* worldmodel); // (sv_main.c)
 #include "vr_geomodsmall_test.hpp"
 #include "vr_geomodents_test.hpp"
 #include "vr_geomodtrace_test.hpp"
+#include "vr_cratergrip_test.hpp"
 #include "vr_geomod_water.hpp"
 #include "vr_geomodphys_test.hpp"
 #include "vr_geomoddoors_test.hpp"
@@ -100,6 +101,7 @@ static void start(const View& source)
     geomodsmall::registerCommands();
     geomodents::registerCommands();
     geomodtrace::registerCommands();
+    cratergrip::registerCommands();
     geomodwater::registerTestCommands();
     geomodphys::registerCommands();
     geomoddoors::registerTestCommands();

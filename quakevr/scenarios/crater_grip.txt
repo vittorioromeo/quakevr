@@ -1,0 +1,13 @@
+# crater_grip: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". slopegrip: three fresh holes in the destruction yard's ground before you (a rocket's, a grenade's, a stick of dynamite's) and a rocket launcher for more: walk in and out (vr_geomod_grip; cratergrip_test.sh).
+title Walk out of blasted holes
+map vrdestruct
+god
+notarget
+cvar vr_geomod 1
+cvar vr_geomod_explosions 1
+cvar vr_geomod_protect 1
+cvar vr_geomod_insides 1
+give "Rocket Launcher" main
+cmd give r 100
+cmd vr_cratergrip_test scene r,g,d 200 170
+hint Three fresh holes are in the ground ahead. Walk down into each and straight out again, any way, without jumping: you get out and don't slip back. Dig more with the rocket launcher.

@@ -141,6 +141,21 @@ extern "C"
         struct edict_s* ent,
         float           forwardmove,
         float sidemove); // after SV_AirMove: lying down, the arms' crawl (vr_prone_crawl) and the stick's share of it
+    // SV_FlyMove, SV_WalkMove (slopegrip): what a player's move met that Quake's walkable limit (normal 0.7) refuses,
+    // if a carve made it (a blast's crater): VR_GRIP_STAND walkable all the same (vr_geomod_grip), VR_GRIP_STEP too
+    // steep but climbed as a step is; VR_GRIP_NONE anything else (the map's own slopes, monsters, no hole on the map).
+    enum
+    {
+        VR_GRIP_NONE  = 0,
+        VR_GRIP_STEP  = 1,
+        VR_GRIP_STAND = 2
+    };
+    int VR_CarvedGround(struct edict_s* ent, const trace_t* trace);
+    // SV_WalkMove: a step up from `from` that came down on a hole's face too steep to stand on is kept (the ground he
+    // can stand on is just ahead): he is on the ground there; and a move blocked by `met` that got nowhere in the air,
+    // held between a hole's faces, may step up.
+    int  VR_CarvedStepKept(struct edict_s* ent, const float* from, const trace_t* down);
+    int  VR_CarvedWedged(struct edict_s* ent, const float* from, const float* vel, const trace_t* met);
     void VR_GroundPlaneMet(struct edict_s* ent,
                            const float* normal); // SV_FlyMove, SV_WalkMove: a player met walkable floor (vr_slope_walk)
     void VR_GroundGravity(struct edict_s* ent, const float* before); // SV_Physics_Client, gravity added: on a walkable

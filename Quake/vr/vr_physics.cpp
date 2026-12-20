@@ -59,6 +59,10 @@
 #include "vr_agarmor.hpp"
 #include "vr_held.hpp"
 #include "vr_hull.hpp"
+#include "vr_brushes.hpp"
+#include "vr_geomod.hpp"
+#include "vr_geomod_net.hpp"
+#include "vr_map_resources.hpp"
 #include "vr_progs.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_move.hpp"
@@ -1794,6 +1798,47 @@ za::Array<GroundPlane, MAX_SCOREBOARD + 1> groundPlanes{};
 
 } // namespace
 
+extern "C" int VR_CarvedGround(edict_t* ent, const trace_t* trace)
+{
+    const float up = trace->plane.normal[2];
+    if (up <= 0.f || up > 0.7f || geomod::boxCount() == 0)
+    {
+        return VR_GRIP_NONE;
+    }
+    const int num = NUM_FOR_EDICT(ent);
+    const int met = trace->ent ? NUM_FOR_EDICT(trace->ent) : 0;
+    if (num < 1 || num > svs.maxclients || met <= 0 || static_cast<int>(trace->ent->v.solid) != SOLID_BSP)
+    {
+        return VR_GRIP_NONE; // (monsters walk as they did; a hole's faces are its pieces', not the world's)
+    }
+    float lo[3], hi[3];
+    if (!hull::moveBox(ent, ent->v.mins, ent->v.maxs, lo, hi))
+    {
+        VectorCopy(ent->v.mins, lo);
+        VectorCopy(ent->v.maxs, hi);
+    }
+    const int grip = geomodnet::carvedGround(mapresources::brushWorld(), trace->endpos, lo, hi, trace->plane.normal);
+    return grip != VR_GRIP_NONE && brushes::ofEntityAt(met, geom::vec(trace->endpos)) != 0 ? grip : VR_GRIP_NONE;
+}
+
+extern "C" int VR_CarvedStepKept(edict_t* ent, const float* from, const trace_t* down)
+{
+    if (VR_CarvedGround(ent, down) != VR_GRIP_STEP)
+    {
+        return 0;
+    }
+    const auto box = [&](const float* a, const float* b)
+    { return moveTrace(geom::vec(a), geom::vec(ent->v.mins), geom::vec(ent->v.maxs), geom::vec(b), MOVE_NORMAL, ent); };
+    const auto stands = [&](const trace_t& t)
+    { return t.plane.normal[2] > 0.7f || VR_CarvedGround(ent, &t) == VR_GRIP_STAND; };
+    return geomodnet::carvedStepKept(from, ent->v.origin, ent->v.velocity, VR_StepSize(18.f), box, stands);
+}
+
+extern "C" int VR_CarvedWedged(edict_t* ent, const float* from, const float* vel, const trace_t* met)
+{
+    return geomodnet::carvedWedged(from, ent->v.origin, vel) && VR_CarvedGround(ent, met) == VR_GRIP_STEP;
+}
+
 extern "C" void VR_GroundPlaneMet(edict_t* ent, const float* normal)
 {
     const int num = NUM_FOR_EDICT(ent);
@@ -1813,14 +1858,15 @@ extern "C" void VR_GroundPlaneMet(edict_t* ent, const float* normal)
 extern "C" void VR_GroundGravity(edict_t* ent, const float* before)
 {
     const int num = NUM_FOR_EDICT(ent);
-    if (!vr_slope_walk.value || num < 1 || num > svs.maxclients || num >= static_cast<int>(groundPlanes.size()) ||
+    if (num < 1 || num > svs.maxclients || num >= static_cast<int>(groundPlanes.size()) ||
         !(static_cast<int>(ent->v.flags) & FL_ONGROUND))
     {
         return;
     }
     const GroundPlane& g   = groundPlanes[num];
     const double       age = qcvm->time - g.time;
-    if (g.time < 0.0 || age < 0.0 || age > 0.1 || g.normal.z <= 0.7f || g.normal.z >= 0.9999f)
+    // (steeper than 0.7: a hole's slope he stands on, vr_geomod_grip -- always: Quake's friction alone can't hold him)
+    if (g.time < 0.0 || age < 0.0 || age > 0.1 || (!vr_slope_walk.value && g.normal.z > 0.7f) || g.normal.z >= 0.9999f)
     {
         return;
     }

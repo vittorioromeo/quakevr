@@ -2239,6 +2239,9 @@ Quake/vr/vr_geomodprotect_test.cpp|@SV_Move 1
 Quake/vr/vr_geomodprotect_test.cpp|@sv 5
 Quake/vr/vr_geomodsmall_test.cpp|@qcvm 1
 Quake/vr/vr_geomodsmall_test.cpp|@sv 1
+Quake/vr/vr_cratergrip_test.cpp|@SV_Move 2
+Quake/vr/vr_cratergrip_test.cpp|@qcvm 2
+Quake/vr/vr_cratergrip_test.cpp|@sv 5
 Quake/vr/vr_geomodtrace_test.cpp|@SV_Move 1
 Quake/vr/vr_geomodtrace_test.cpp|@qcvm 3
 Quake/vr/vr_geomodtrace_test.cpp|@sv 2
@@ -5033,6 +5036,7 @@ reviewed:Quake/vr/vr_geomodents_test.cpp|edgeNum 1
 reviewed:Quake/vr/vr_geomodents_test.cpp|lastDir 1
 reviewed:Quake/vr/vr_geomodents_test.cpp|lastGhosts 1
 reviewed:Quake/vr/vr_geomodents_test.cpp|lastPieces 1
+reviewed:Quake/vr/vr_cratergrip_test.cpp|test 1
 reviewed:Quake/vr/vr_geomodledge_test.cpp|ladderNum 1
 reviewed:Quake/vr/vr_geomodphys_test.cpp|st 1
 reviewed:Quake/vr/vr_geomodprotect_test.cpp|blasted 1

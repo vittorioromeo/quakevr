@@ -54,6 +54,7 @@ Tests:
              on it and his feet round it, hanging still and swinging, then off it
     geomodjoin (revmp) a save with 1331, 1332 and 4090 carved boxes loaded by the host: B and a late joiner C have them all
              and the next carve
+    cratergrip (slopegrip) the host blasts holes in vrdestruct's ground: B walks out of them, his prediction never snapping
     ropeanchor (geomodropes) ropes whose anchors the host carves away: B has them as the host does
     drill   (drillgun) the host bores an e1m1 wall with the drill: B replays the hole (the host's hash) and sees his
              drill boring (its debris thrown on B's client too)
@@ -9323,6 +9324,56 @@ def geomod(s):
     geomod_grass(s, srv, a, b, eb)
 
 
+CRATERGRIP_CORR_MOST = 4.0  # mp_cratergrip: B's prediction corrections climbing out of a crater at most, units
+
+
+def cratergrip(s):
+    """cratergrip (slopegrip): a listen host A blasts three holes in vrdestruct's ground (a rocket's, a grenade's, a
+    stick of dynamite's); remote B, put in each, walks out 4 ways by the stick alone, and his prediction climbs the
+    holes' steep faces as the server does: never a snap. (red) His own copy of him without the grip is corrected."""
+    srv, a, b, ea, eb = join(s, listen=True, lag=PREDICT_LAG, level="vrdestruct")
+    a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")
+    b.cmd("god; notarget")
+    since = a.mark()
+    a.cmd("vr_cratergrip_test scene r,g,d 200 170")
+    _, line = a.wait(r"cratergrip_scene: \d+ passed", 90, since, "the host's three holes")
+    s.check("the host blasts three holes in the ground", " 0 failed" in line, line)
+    spots = [tuple(float(v) for v in m) for m in
+             re.findall(r"cratergrip: hole at ([-\d.]+) ([-\d.]+) ([-\d.]+)", "\n".join(a.lines[since:]))][:3]
+    want, got = geomod_synced(s, a, [b])
+    s.check("B has the host's holes", got[0].get("hash") == want.get("hash") and len(spots) == 3, "host %s, B %s" % (want, got[0]))
+
+    def out(spot, yaw):
+        """B put in the hole walks out along `yaw` -> (how far he got, his prediction's report)."""
+        put_at(srv, b, eb, (spot[0], spot[1], spot[2] + 30.0), yaw)
+        b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled in the hole")
+        b.cmd("vr_mp_predict_report reset")
+        b.cmd("vr_mock_stick off 0 1")
+        far, rad = 0.0, math.radians(yaw)
+        for _ in range(60):  # (a definite end: 60 reports)
+            at = org_of(status(srv), "mp_client", "slot", eb - 1)
+            if at:
+                far = (at[0] - spot[0]) * math.cos(rad) + (at[1] - spot[1]) * math.sin(rad)
+                if far > 100.0:
+                    break
+        b.cmd("vr_mock_stick off 0 0")
+        return far, predict_report(b)
+
+    worst, ways = 0.0, []
+    for i, spot in enumerate(spots):
+        for yaw in (0, 90, 180, 270):
+            far, pr = out(spot, yaw)
+            worst = max(worst, float(pr.get("corr_max", 99)))
+            ways.append(far > 100.0)
+            s.note("hole %d, way %d: %.0f units, corrections at most %s" % (i, yaw, far, pr.get("corr_max")))
+    s.check("B walks out of the holes", sum(ways) >= len(ways) - 1 and len(ways) == 12, "%d of %d ways" % (sum(ways), len(ways)))
+    s.check("B's prediction never snaps on the holes' slopes (corrections under %.1f units)" % CRATERGRIP_CORR_MOST,
+            worst < CRATERGRIP_CORR_MOST, "at most %.2f" % worst)
+    b.cmd("vr_geomod_grip 0")
+    red = max(float(out(spot, yaw)[1].get("corr_max", 0)) for spot in spots for yaw in (0, 90, 180, 270))
+    s.check("(red) B predicting without the grip is corrected more", red > worst, "at most %.2f, with it %.2f" % (red, worst))
+
+
 GEOMODJOIN_BOXES = (1331, 1332, 4090)  # one record's boxes fitted a message to 1331; 4090: room for a live carve's
 
 
@@ -16025,6 +16076,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomodflood(s)
         elif test == "mp_geomodobsidian":
             geomodobsidian(s)
+        elif test == "mp_cratergrip":
+            cratergrip(s)
         elif test == "mp_geomodents":
             geomodents(s)
         elif test == "mp_geomodjoin":
@@ -16193,6 +16246,7 @@ SUITE = [
     ("mp_telecarve", ()),
     ("mp_geomodflood", ()),
     ("mp_geomodobsidian", ()),
+    ("mp_cratergrip", ()),
     ("mp_geomodents", ()),
     ("mp_geomodjoin", ()),
     ("mp_drill", ()),
@@ -16241,7 +16295,7 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "guestpanels", "guestpanels_dedicated", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "geomodskyhole", "grassfire", "mossfire", "treefire", "slide_grass"])
+    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "guestpanels", "guestpanels_dedicated", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "cratergrip", "geomodskyhole", "grassfire", "mossfire", "treefire", "slide_grass"])
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

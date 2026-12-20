@@ -313,6 +313,11 @@ struct Body
     {
         return false;
     }
+    // A carve's own face too steep for Quake's walk: stood on, or climbed as a step (VR_GRIP_*: VR_CarvedGround).
+    [[nodiscard]] virtual int carvedGround(const trace_t&)
+    {
+        return 0;
+    }
     // He met walkable floor (groundentity, the slope's record).
     virtual void floorMet(const trace_t&)
     {
