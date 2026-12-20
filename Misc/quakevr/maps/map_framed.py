@@ -105,7 +105,7 @@ def main():
             u0, v0 = round(min(us)), round(min(vs))
             got = (min(us) - u0, max(us) - u0, min(vs) - v0, max(vs) - v0)
             whole = [abs(lo) < EPS and round(hi) >= 1 and abs(hi - round(hi)) < EPS for lo, hi in (got[:2], got[2:])]
-            band = [abs(lo) < EPS and abs(hi - BANDS.get(tex, 0)) < EPS for lo, hi in (got[:2], got[2:])]
+            band = [tex in BANDS and abs(lo) < EPS and abs(hi - BANDS[tex]) < EPS for lo, hi in (got[:2], got[2:])]
             good = all(whole) or whole[0] and band[1] or band[0] and whole[1]
             total += 1
             wrong += not good

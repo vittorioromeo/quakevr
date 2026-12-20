@@ -1031,7 +1031,8 @@ static void R_FindStillBModels (const qmodel_t *world, byte *still)
 
 static qboolean R_IsStillBModel (const qmodel_t *world, const byte *still, const qmodel_t *m)
 {
-	return m->name[0] == '*' && still[CLAMP (0, atoi (m->name + 1), world->numsubmodels - 1)];
+	const int model = m->name[0] == '*' ? atoi (m->name + 1) : 0;
+	return model > 0 && model < world->numsubmodels && still[model];
 }
 
 // The commands the GPU's cull fills, from the first: the world's, then the still brush models'.
@@ -1068,7 +1069,7 @@ void GL_BuildBModelMarkBuffers (void)
 
 	// the commands the cull fills come first: the world's, then the still brush models'
 	still = (byte *) VR_HeapCalloc (q_max (world->numsubmodels, 1), 1);
-	stillmodels = (qmodel_t **) VR_HeapCalloc (q_max (world->numsubmodels, 1), sizeof (stillmodels[0]));
+	stillmodels = (qmodel_t **) VR_HeapCalloc (MAX_MODELS, sizeof (stillmodels[0]));
 	if (!still || !stillmodels)
 		Sys_Error ("GL_BuildBModelMarkBuffers: out of memory (%d submodels)", world->numsubmodels);
 	R_FindStillBModels (world, still);

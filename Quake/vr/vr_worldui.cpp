@@ -38,6 +38,7 @@
 #include "input.h"
 #include "vr_bodycal.hpp"
 #include "vr_floorcal.hpp"
+#include "vr_geomod.hpp"
 #include "vr_holstersetup.hpp"
 #include "vr_setup.hpp"
 #include "vr_flatfgrab.hpp"
@@ -171,7 +172,8 @@ struct Panel
     int                                                   arrowsCounted{0};
     double                                                arrowMs{0.0}; // (the faces' alone)
     // (idlecost) Found hidden behind a wall (seenFrom) with this look from this eye: not traced again until either
-    // changes (the eye by more than hiddenMoved).
+    // changes (the eye by more than hiddenMoved) or a carve opens the line of sight.
+    unsigned  hiddenCarve{0};
     unsigned  hiddenLook{0};
     glm::vec3 hiddenEye{1e9f};
     // A clipped panel's scroll (menu units down its page) and its range: its page's rows above and below the clip.
@@ -480,6 +482,8 @@ void destroyFaces(Panel& p)
 }
 
 // The map's panels, from its entities (each client's own: the server frees them).
+void faceTestEnd();
+
 void readMap()
 {
     const char* ents = cl.worldmodel ? cl.worldmodel->entities : nullptr;
@@ -487,6 +491,11 @@ void readMap()
     if (st.readFor == cl.worldmodel && st.readEnts == ents && !q_strcasecmp(st.readName, name))
     {
         return;
+    }
+    if (st.faceTest.step >= 0)
+    {
+        st.faceTest.tally.check(false, "worldui_face_test", "map changed during test");
+        faceTestEnd();
     }
     st.readFor  = cl.worldmodel;
     st.readEnts = ents;
@@ -1377,19 +1386,21 @@ void render()
             continue; // (its turn comes)
         }
         // (idlecost) A panel found hidden by a wall is not traced again every frame while nothing changed: only once
-        // its look or the eye (hiddenMoved) has.
-        const unsigned seenLook    = look ^ arrow;
-        const bool     hiddenStill = vr_worldui_cull.value != 0.f && seenLook == p.hiddenLook &&
-                                     glm::distance(eye, p.hiddenEye) < hiddenMoved;
-        const int      tracesWere  = idleStats.traces;
-        const bool     hidden      = p.drawn && (hiddenStill || !seenFrom(p, eye));
+        // its look, the carved world or the eye (hiddenMoved) has.
+        const unsigned carve    = geomod::version();
+        const unsigned seenLook = look ^ arrow;
+        const bool hiddenStill  = vr_worldui_cull.value != 0.f && seenLook == p.hiddenLook && carve == p.hiddenCarve &&
+                                  glm::distance(eye, p.hiddenEye) < hiddenMoved;
+        const int  tracesWere   = idleStats.traces;
+        const bool hidden       = p.drawn && (hiddenStill || !seenFrom(p, eye));
         idleStats.traces0 += i == 0 ? idleStats.traces - tracesWere : 0;
         if (hidden)
         {
             if (!hiddenStill)
             {
-                p.hiddenLook = seenLook;
-                p.hiddenEye  = eye;
+                p.hiddenCarve = carve;
+                p.hiddenLook  = seenLook;
+                p.hiddenEye   = eye;
             }
             continue;
         }
@@ -1411,6 +1422,12 @@ void render()
                                     : look != p.look ? (p.bindScreen ? RedrawReason::Pointer : RedrawReason::Menu)
                                     : stale          ? RedrawReason::Timer
                                                      : RedrawReason::Pointer;
+        if (!drawMenu(p, i, held, canvasWide))
+        {
+            p.drawn = false;
+            continue;
+        }
+
         p.redrawsBy[static_cast<int>(reason)]++;
         p.lookParts = parts;
         p.look      = look;
@@ -1420,11 +1437,6 @@ void render()
         st.nextPanel = others ? (i + 1) % count : st.nextPanel;
         idleStats.redrawn++;
         idleStats.redrawn0 += i == 0 ? 1 : 0;
-        if (!drawMenu(p, i, held, canvasWide))
-        {
-            continue;
-        }
-
         const double ms = (profile::nowSeconds() - began) * 1000.0;
         p.redrawMs += ms;
         p.redrawWorstMs = za::max(p.redrawWorstMs, ms);
@@ -3506,8 +3518,8 @@ void faceTestEnd()
         Cvar_Set(st.faceTest.setting->name, st.faceTest.was.cStr());
     }
     Cvar_SetValueQuick(&vr_worldui_refresh, st.faceTest.wasRefresh);
-    st.faceTest.step = -1;
     st.faceTest.tally.verdict("worldui_face_test");
+    st.faceTest = FaceTest{};
 }
 
 void faceTestFrame()
@@ -3771,7 +3783,10 @@ void faceTestFrame()
 void faceTest_f()
 {
     readMap();
-    st.faceTest            = FaceTest{};
+    if (st.faceTest.step >= 0)
+    {
+        return;
+    }
     st.faceTest.wasRefresh = vr_worldui_refresh.value;
     st.faceTest.step       = 0;
     st.mock[HAND_MAIN].on = st.mock[HAND_OFF].on = false;

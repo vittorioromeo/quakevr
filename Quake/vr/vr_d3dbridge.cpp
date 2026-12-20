@@ -518,13 +518,14 @@ void freeRecorder(Recorder& r)
     r = Recorder{};
 }
 
-void waitValue(Recorder& r, UINT64 v)
+bool waitValue(Recorder& r, UINT64 v)
 {
     if (r.fence->GetCompletedValue() < v)
     {
-        r.fence->SetEventOnCompletion(v, r.event);
-        WaitForSingleObject(r.event, 5000);
+        return SUCCEEDED(r.fence->SetEventOnCompletion(v, r.event)) &&
+               WaitForSingleObject(r.event, 5000) == WAIT_OBJECT_0 && r.fence->GetCompletedValue() >= v;
     }
+    return true;
 }
 
 [[nodiscard]] ID3D12GraphicsCommandList* record(Recorder& r)
@@ -534,7 +535,10 @@ void waitValue(Recorder& r, UINT64 v)
         return r.list;
     }
     r.cur = (r.cur + 1) % kAllocators;
-    waitValue(r, r.allocValue[r.cur]);
+    if (!waitValue(r, r.allocValue[r.cur]))
+    {
+        return nullptr; // The allocator and its descriptor slots can still be in use.
+    }
     if (FAILED(r.alloc[r.cur]->Reset()) || FAILED(r.list->Reset(r.alloc[r.cur], nullptr)))
     {
         return nullptr;
@@ -560,7 +564,7 @@ void waitValue(Recorder& r, UINT64 v)
     r.value++;
     r.allocValue[r.cur] = r.value;
     const bool ok       = SUCCEEDED(r.queue->Signal(r.fence, r.value));
-    if (&r == &bridge.thread)
+    if (ok && &r == &bridge.thread)
     {
         InterlockedExchange64(&bridge.presentSubmitted, static_cast<LONG64>(r.value));
     }
@@ -1283,14 +1287,18 @@ DWORD WINAPI presentThread(void*)
         {
             const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
             waitUntil(target, job.id);
-            last             = now(); // (not `target`: a wait cut short ends before it)
-            const HRESULT hr = presentImage(bridge.thread,
-                                            job.images[i],
-                                            job.interval,
-                                            job.ready,
-                                            i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal,
-                                            job.count > 1 ? kQueuedPairs : kQueuedAlone);
-            notePresented(bridge.thread, job.began);
+            last                  = now(); // (not `target`: a wait cut short ends before it)
+            const unsigned before = bridge.thread.timers.head;
+            const HRESULT  hr     = presentImage(bridge.thread,
+                                                 job.images[i],
+                                                 job.interval,
+                                                 job.ready,
+                                                 i < job.count - 1 ? Work::PresentGenerated : Work::PresentReal,
+                                                 job.count > 1 ? kQueuedPairs : kQueuedAlone);
+            if (bridge.thread.timers.head != before)
+            {
+                notePresented(bridge.thread, job.began);
+            }
             const double called = now() - last;
             EnterCriticalSection(&bridge.lock);
             bridge.times.callSeconds += called;
@@ -1753,8 +1761,8 @@ unsigned presentFrames(const Image* images, int count, int interval, double spac
 
 bool drawImage(Shared& target, const Image& image)
 {
-    ID3D12GraphicsCommandList* const list = makePainter() ? record(bridge.main) : nullptr;
-    if (!list || !target.d3d)
+    ID3D12GraphicsCommandList* const list = target.d3d && makePainter() ? record(bridge.main) : nullptr;
+    if (!list)
     {
         return false;
     }
@@ -1763,18 +1771,6 @@ bool drawImage(Shared& target, const Image& image)
     drawInto(bridge.main, texture, image);
     change(list, texture, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_COMMON);
     return execute(bridge.main);
-}
-
-bool jobDone(unsigned job)
-{
-    if (!bridge.threadHandle)
-    {
-        return true;
-    }
-    EnterCriticalSection(&bridge.lock);
-    const bool done = static_cast<int>(bridge.done - job) >= 0;
-    LeaveCriticalSection(&bridge.lock);
-    return done;
 }
 
 void waitJob(unsigned job)
@@ -1807,11 +1803,6 @@ long long cpuClockOffset()
         return 0;
     }
     return static_cast<long long>(static_cast<double>(cpu) * bridge.qpcPeriod * 1e9) - gpu;
-}
-
-bool threadRunning()
-{
-    return bridge.threadHandle != nullptr;
 }
 
 void idle()
@@ -2134,16 +2125,8 @@ bool drawImage(Shared&, const Image&)
 {
     return false;
 }
-bool jobDone(unsigned)
-{
-    return true;
-}
 void waitJob(unsigned)
 {
-}
-bool threadRunning()
-{
-    return false;
 }
 void idle()
 {

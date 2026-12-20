@@ -36,6 +36,7 @@
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -524,7 +525,13 @@ void sendPending()
 void restore(const Block& b)
 {
     za::Vector<unsigned>& t = dlightmapScratch.texels;
-    t.assign(static_cast<za::SizeT>(b.w) * static_cast<za::SizeT>(b.h), 0u);
+    // Keep the worker buffer at its high-water size. Only this block needs clearing.
+    const za::SizeT count = static_cast<za::SizeT>(b.w) * static_cast<za::SizeT>(b.h);
+    if (t.size() < count)
+    {
+        t.resize(count);
+    }
+    ZA_MEMSET(t.data(), 0, count * sizeof(unsigned));
     upload(b.x, b.y, b.w, b.h, t.data());
 }
 
@@ -600,9 +607,8 @@ void collectWorld(const mnode_t* node, const glm::vec3& c, float r, int light, z
 
 // A surface's light from its pairs' lights, packed into its own texels (quest90: run on the pool's threads: it writes
 // only `wk` and its own parts of the scratch's `reach`, `sums` and `texels`).
-void lightSurface(Work& wk, const Light* lights, bool darkplaces, float angle, float reachMode)
+void lightSurface(Work& wk, const msurface_t* s, const Light* lights, bool darkplaces, float angle, float reachMode)
 {
-    const msurface_t* s     = cl.worldmodel->surfaces + wk.surf;
     const glm::ivec2* first = dlightmapScratch.pairs.data() + wk.first;
     const glm::ivec2* last  = dlightmapScratch.pairs.data() + wk.last;
     const int         smax  = wk.w;
@@ -762,11 +768,12 @@ jobs::Site lightSite{"dynamic lightmap surfaces"}; // seat-shared: a parallelFor
 // their order here: the same texels as one after another).
 void lightPairs(const Light* lights, bool darkplaces, float angle)
 {
-    za::Vector<glm::ivec2>& pairs  = dlightmapScratch.pairs;
-    za::Vector<Work>&       works  = dlightmapScratch.works;
-    za::Vector<int>&        stamps = written.surfStamp;
-    const float             reach  = vr_gl_world_dlmap_reach.value;
-    int                     texels = 0;
+    za::Vector<glm::ivec2>& pairs    = dlightmapScratch.pairs;
+    const msurface_t*       surfaces = cl.worldmodel->surfaces;
+    za::Vector<Work>&       works    = dlightmapScratch.works;
+    za::Vector<int>&        stamps   = written.surfStamp;
+    const float             reach    = vr_gl_world_dlmap_reach.value;
+    int                     texels   = 0;
     works.clear();
     za::quickSort(pairs.begin(), pairs.end(), [](const glm::ivec2& p, const glm::ivec2& q) {
         return p.x != q.x ? p.x < q.x : p.y < q.y;
@@ -786,7 +793,7 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
             wk.first  = static_cast<int>(i);
             wk.last   = static_cast<int>(j);
             wk.texels = texels;
-            if (placeSurface(cl.worldmodel->surfaces + surf, wk))
+            if (placeSurface(surfaces + surf, wk))
             {
                 texels += wk.w * wk.h;
                 works.pushBack(wk);
@@ -816,7 +823,7 @@ void lightPairs(const Light* lights, bool darkplaces, float angle)
     {
         for (za::SizeT i = begin; i < end; i++)
         {
-            lightSurface(works[i], lights, darkplaces, angle, reach);
+            lightSurface(works[i], surfaces + works[i].surf, lights, darkplaces, angle, reach);
         }
     },
                       works.size() >= splitFrom);
@@ -955,12 +962,12 @@ void build(bool late)
             restore(b);
         }
     }
-    written.blocks.clear();
-    for (const Block& b : dlightmapScratch.keep)
+    written.blocks.swap(dlightmapScratch.keep);
+    if (!batching)
     {
-        written.blocks.pushBack(b);
+        noteUploads(); // Oversized atlases upload each block directly.
     }
-    if (!late)
+    else if (!late)
     {
         sendPending();
     }
