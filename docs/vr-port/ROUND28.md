@@ -16273,12 +16273,22 @@ dry". Kit scratch/hub/brief_rainwash.md, pictures scratch/hub/rainwash_sheet.png
   first, slower than water, clean while it rains, back once dry plus the delay, healed ones not, the switch. `open`, `dry`
   and `bloody` do one step of it. It finds its places with weathertest::openPlace and dryPlace, out of vr_weather_test.
 
-[Review 3 follow-up](ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
-
-Windows builds with and without PCH, dedicated server, both release checks and Android arm64 built. Contact regression 20/0 on both hosts, hit pose 45/0, seat fire and zones 8/0, split fire 7/0, map and portable flame 16/0, flat flame and torch/nails 6/0 each, audio carve 16/0, tank seats 1/0. Multiplayer checks covered both host types, both tanks, body, seats, lag compensation, body actions and disarm. The old build reproduced both stale fixtures before the pose and moss setup corrections. Live headset feel and cuts near uneven terrain remain manual checks.
-
 ## 2026-12-20 - Reduce client imports of the server and mixed host
 
 Windows development objects went from 860 direct imports to 695. Retired 165 active and 63 stale inventory entries. Shared frame state and network transport, static toolgun metadata and hold settings now have shared owners. The server registers its interactive fixtures and supplies synchronous seat test operations. No input, tick, simulation or packet changes.
 
 The normal, PCH and individual-file builds agree on the import count. Fixed include dependencies exposed by individual compilation. Mixed headset and desktop pickup now uses a real force grab. The panel test cycles through Liquid and the network firing test aims at the crate centre. Mock desktop input stages matched the previous build frame for frame. The old jump-kick easing failure remains reproducible on both builds.
+
+## hubtrial: the hub's five branches in one map (branch agent/hubtrial, 2026-12-20)
+
+hubgate, gusts, lightpines, rainwash and wetlook (their sections above) joined, played by the user and approved.
+
+- **The map** holds all their parts (vrstart_gen.py, the preset fast; 0 holes over 1,000,000 rays): vrstart.bsp 20.7 MB, 23.1 before.
+  hubgate's own build was 25.3 MB for its finer light grid only: the preset final makes it of 64-unit cells (2.6 MB), fast of 128 (0.34).
+- **The pines in the wind:** lightpines' boughs sway in gusts' wind: in a gust 10 % (flat) and 14 % (headset) of the pixels round them
+  change, 1 % in a calm. No moss over the name plates nor over the welcome board's words.
+- **weather_test** has both branches' steps: the gusts (step 20), then the wet ones. The rain map's slant is the same in both.
+- **The hub tests' first wait** (hub_start_test, hub_picture_test, hub_mode_test) begins at the game's start, not while run.sh stands in
+  line for a slot (qvrtest.wait_began).
+- **Known:** vr_embed_test 28 "the axe stays in it, held" fails on and off, on next too (kit NEXT_FAILS: 4 of 14 runs on next, 8 of 14
+  here): mostly the swing lands no blow on the lying corpse (closeswing, "Left").
