@@ -19,107 +19,33 @@ VR: Join as a guest. Grab one enemy with both hands, check the wrist gadget stay
 Flat-screen or VR: As a guest in the yard, compare the host's placed ladder and permanent prop labels with the toolgun out. Move the prop and check the label follows. {tags:vr,flatscreen,multiplayer,tools} {test:mp_coop_passive}
 
 [Start here: the desktop window's frame rate]
-VR: Options > Display and Graphics > Window Frame Rate When Not Focused on Automatic. Play in VR with the game window visible, then click another window on the desktop: the game window stays as smooth as before. {tags:vr,recording,graphics} {test:hub_start_test}
-VR: The same, judged in the headset: at the moment another window takes the focus, and after it, the headset stays smooth. {tags:vr,graphics} {test:hub_start_test}
-VR: Record the game window with OBS while OBS has the focus, then play the recording back: no drop to a few frames a second. {tags:vr,recording} {test:hub_start_test}
-VR: In NVIDIA Control Panel > Manage 3D Settings set Background Application Max Frame Rate to 30, play in VR and click another window: the headset stutters for under half a second, then stays smooth while the window runs a little under 30. Set it back to Off afterwards. {tags:vr,recording,graphics} {test:hub_start_test}
-VR: With that 30 limit still on and the window slowed, open Advanced Settings > Body and Display > Recording (Window View): it names the NVIDIA setting to change. {tags:vr,recording,menus} {test:hub_start_test}
 
 [1. Hub: arrival, signs and buttons]
-Flat-screen or VR: Read the welcome sign at the landing: it says what to press and where to step, and you can read it from where you arrive. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Look closely at the letters burnt into the signs and lecterns: thin, dark burnt wood with its grain, each letter a little different. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Read every campaign pillar's name by the light that is there, without your flashlight, QUOTH and ARENA MODE included. {tags:vr,flatscreen,graphics} {test:hub_start_test}
 Flat-screen or VR: Find a campaign you don't have: its name is worn and faint, and its button is black. {tags:vr,flatscreen,graphics,mods} {test:hub_start_test}
-Flat-screen or VR: Press a campaign: its button stays in and glows yellow, and the one chosen before comes back out. {tags:vr,flatscreen,graphics,menus} {test:vrstart_runpanel}
-Flat-screen or VR: Press a campaign and watch its pillar: a ray of light grows on it while the last one's dies down. Beside it, the ray doesn't glare. {tags:vr,flatscreen,graphics} {test:vrstart_runpanel}
 Flat-screen or VR: Look for the chosen campaign's ray from the pier and from the lookout tower: you can tell from there which one is chosen. {tags:vr,flatscreen,graphics} {test:vrstart_lookout}
-Flat-screen or VR: Press ARENA MODE: the Next Run panel changes to the arena's choices at once. Press a campaign: its own choices are back. {tags:vr,flatscreen,menus,arena} {test:vrstart_runpanel}
-Flat-screen or VR: Save in a campaign and come back to the hub: the board on CONTINUE's lectern names the new save (map, campaign, how long ago). {tags:vr,flatscreen,menus} {test:hub_start_test}
 Flat-screen or VR: Use the four screens of the settings hut: every row is easy to read and to pick. {tags:vr,flatscreen,menus} {test:vrstart_panels}
-Flat-screen or VR: Shoot one blue glass tube beside the hut's screens: only that tube breaks and goes dark, and its screen still works. {tags:vr,flatscreen,physics,graphics} {test:vrstart_panels}
-Flat-screen or VR: Look at the hut, the firing range, the lookout and the arch: no floating boards are left. {tags:vr,flatscreen,graphics} {test:vrstart_lookout}
 
 [2. Hub: the portal]
 VR: Press a campaign and step into the arch: the view fades into the portal's violet, holds it while the map loads and clears into the new place. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
-Flat-screen or VR: Lean or step from side to side before the arch: the place behind it has depth, its pillars shifting against what is further away. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Choose another campaign at the lecterns: the arch shows that campaign's first map, or a plain shimmer if its picture isn't made yet. {tags:vr,flatscreen,graphics,mods} {test:hub_start_test}
-Flat-screen or VR: In the Relighting page, choose Make Every Campaign's Picture and keep playing: the page counts the campaigns and the arch shows each place once it is made. {tags:vr,flatscreen,graphics,menus} {test:hub_start_test}
 
 [3. Hub: scenery and weather]
 Flat-screen or VR: Judge the hub's ground away from the fires: dark cobbles with deep relief, nothing pale or glinting. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Look across the lake: dark water with the moon on it, the cliffs fading into the haze one behind the other. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Walk among the pines and look up from under one, with and without the flashlight: full boughs, no gaps near the top, no two trees alike. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Watch the rain in the open: slanted streaks, small splashes on the ground and rings on the lake, the near and far rings alike. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Walk under the hut's roof: no drop falls there and the planks are dry, while you still see the rain outside. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Walk in and out of the hut and listen: soft rain in the open, a patter on the wood overhead inside, a smooth change between them. {tags:vr,flatscreen,audio} {test:hub_start_test}
-Flat-screen or VR: Stand under a pine in the rain: most of it is kept off you, with more drops towards the tree's edge. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Compare the rock, the bridge, the swamp stone and the paving in the rain: each has a believable mix of wet and dry. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Walk along the bridge in the rain: no light's reflection jumps in or out, and both far torches have theirs. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Take a torch off its post in the rain: its reflection goes with it, and none stays behind. {tags:vr,flatscreen,graphics} {test:hub_torch}
-Flat-screen or VR: Stand in the rain for ten seconds, then go under a roof: your hands and weapon get wet and drip, then dry in a few seconds. {tags:vr,flatscreen,graphics,weapons} {test:hub_start_test}
-Flat-screen or VR: Get bloody, then stand in the rain: the blood runs off your body, hands and weapon in streaks in about eight seconds. {tags:vr,flatscreen,graphics,body} {test:hub_start_test}
-Flat-screen or VR: Wait for a gust of wind (every 6 to 16 seconds): grass, boughs, dust and rain lean the same way, then settle. On the Quest the pines don't sway. {tags:vr,flatscreen,graphics} {test:hub_start_test}
-Flat-screen or VR: Listen to a gust in the open, then inside the hut: it matches what you see bend, and is weaker and duller inside. The sounds are stand-ins. {tags:vr,flatscreen,audio} {test:hub_start_test}
-Flat-screen or VR: Options > Display and Graphics > Rain off: rain, its sound and the wet ground all go. Turn it on again: all come back. {tags:vr,flatscreen,graphics,menus} {test:hub_start_test}
 
 [4. Hands, props and fire]
 VR: Point an open palm at a health kit, hold the trigger and flick back: it flies to you. {tags:vr,physics} {test:vrtutorial}
-VR: Pull the tutorial's shelf kit from further away and with a rougher aim: it is easy to catch, without picking things you didn't mean. {tags:vr,physics} {test:vrtutorial}
 VR: Slowly pass a rock from one hand to the other at the edge of reach: the fingers close around it or the grab misses. It never floats. {tags:vr,physics,body} {test:highlight_destruction}
-VR: Pass a torch between your hands at awkward angles and let go with either: no sudden jump, no fingers through it. {tags:vr,physics,body} {test:highlight_destruction}
-VR: Pick up a single dynamite stick, then a bundle: both rest steadily on the bench, and your grip looks right on each size. {tags:vr,physics,weapons} {test:highlight_destruction}
-VR: Light a dynamite fuse: it sags, frays and sizzles believably on the stick and on the bundle. {tags:vr,physics,graphics,audio} {test:highlight_destruction}
-VR: Open and light the lighter with a wrist flick, then with a trigger tap near the lid, in each hand: both work every time. {tags:vr,physics} {test:highlight_destruction}
-VR: Try to put the lighter out: a quick swipe leaves it lit. Covering the flame for a second, a strong breath or the river puts it out. {tags:vr,physics} {test:highlight_destruction}
 VR: Move the lighter in Holster Setup (it sits opposite the flashlight): it stays where you put it. {tags:vr,menus,body} {test:highlight_destruction}
-VR: Let go of the lighter near your belt and grip the lit-up flashlight as it flies home: you get the flashlight. {tags:vr,physics,body} {test:highlight_destruction}
-VR: Pass a lit torch near your other, empty hand: the burn warning comes from the hand the flame touches. {tags:vr,physics} {test:hub_torch}
-VR: Brush grass with a quick change of direction, then hover a prop just over it: it bends with your hand, and the hovering prop leaves it alone. {tags:vr,graphics,physics} {test:highlight_destruction}
-VR: Set off a blast in grass: it bends outward, then recovers, and the dust clears from your view. {tags:vr,graphics,physics} {test:highlight_destruction}
-VR: Click the right stick with your empty hand by a holster: you kick. Hold a gun still there and click: the holster is bound to it. {tags:vr,weapons} {test:holster_kick}
 
 [5. Grabbing enemies]
-VR: Lift the grunt by a leg, an arm and the torso: your grip stays on the part you grabbed as it twists to aim at you. {tags:vr,enemies,physics} {test:ragclear}
-VR: While the lifted grunt struggles and fires, yank its shotgun out with your free hand. {tags:vr,enemies,physics,weapons} {test:ragclear}
-VR: While the lifted grunt struggles and fires, knock its shotgun loose with a deliberate blow. {tags:vr,enemies,physics,weapons} {test:ragclear}
-VR: Lift the Rottweiler with one hand by a leg, the head or the body, then let go: it feels lighter than a fiend and gets back up. {tags:vr,enemies,physics} {test:ragdog}
-VR: Pull at the shotgun an armed grunt is holding: the arm that holds the gun stretches toward you, not the other one. {tags:vr,enemies,weapons} {test:agrunt_tug}
-VR: Knock an armed grunt down. As it gets up and its gun rises, follow the gun with your empty hand and grip: you take hold of it and can pull it away. {tags:vr,enemies,weapons} {test:agrunt_tug}
-VR: Drag a downed enemy by the wrist, hold still, then move again: the limb follows without a pause or a jump. {tags:vr,enemies,physics} {test:raggrab_limbs}
-VR: Save while you hold an armed enemy by the body, then load: it stands again. {tags:vr,enemies,physics} {test:raggrab_limbs}
 
 [6. Melee]
-VR: Move your weapon slowly up and down before a guarding grunt: the guard follows without twitching hands or jumps. {tags:vr,enemies,weapons} {test:agrunt_guard}
-VR: Thrust a sword straight into a standing grunt at normal speed: the blade stays in most of the time (about 7 in 10). {tags:vr,enemies,weapons} {test:meleeaudit_slash_sword_grunt}
-VR: Stab a grunt, wait about a second and step back with the grip held: the sword comes back with you. After a longer wait it stays in. {tags:vr,enemies,weapons} {test:meleedisarm_thrust_grunt}
 VR: Swing an axe edge first into a dead grunt on the floor from a step away: the axe stays stuck in the body. {tags:vr,enemies,weapons} {test:axe_corpse}
-Flat-screen or VR: Put a bayonet or a dagger on the shotgun and thrust it into a grunt: the blade stays in while you keep hold of the gun. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_bayonet}
 VR: Rocket jump past an ogre with the sword's edge out: your speed makes it cut. {tags:vr,enemies,weapons,physics} {test:agrunt_melee_arcs}
 VR: Walk, run and snap-turn into a grunt with the sword out: it may stick, but it never takes a limb off. {tags:vr,enemies,weapons,physics} {test:agrunt_melee_arcs}
-Flat-screen or VR: Let a grunt's sword hit you while your own is close to the swing (type god in the console first, to turn god mode off): one blow takes health once. {tags:vr,flatscreen,enemies} {test:dirparry}
-Flat-screen or VR: Shove an armed grunt once (kick in flat-screen): when it has its balance back, its free hand is on the gun again. {tags:vr,flatscreen,enemies} {test:stagger_grunt}
-Flat-screen or VR: Shove the armed enforcer once (kick in flat-screen): its free hand ends on the gun, not beside it. {tags:vr,flatscreen,enemies} {test:stagger_enforcer}
 
 [7. Weapons]
-VR: Start the fuelled drill with its cord: it catches within three full pulls. {tags:vr,weapons} {test:drill_range}
-Flat-screen or VR: Fire a burst rifle or a flare gun until it is dry: its amber screen counts down, then turns red with a big X. {tags:vr,flatscreen,weapons} {test:oneuse_screens}
-Flat-screen or VR: Run a chainsaw, a drill or an AD flamethrower: its amber screen shows the fuel left in percent, then a red X when empty. {tags:vr,flatscreen,weapons,ad} {test:oneuse_screens}
-Flat-screen or VR: Fire a one-use weapon dry, then pull the trigger again: it crackles, throws small arcs of lightning and smokes, each time. {tags:vr,flatscreen,weapons,audio} {test:oneuse_spent}
-VR: Run a chainsaw or drill out of fuel: the cord's handle drops out and hangs, swinging as you move. {tags:vr,weapons,physics} {test:oneuse_spent}
-VR: Pull the hanging cord of an empty chainsaw or drill: nothing starts, and a hard pull makes it slip from your hand. {tags:vr,weapons,physics} {test:oneuse_spent}
-Flat-screen or VR: Look at the burst rifle from the side: a solid steel block instead of a magazine, so it reads as one-use. {tags:vr,flatscreen,weapons,graphics} {test:oneuse_spent}
-VR: Flip the Crystal Lance twice with B or Y: the grip changes, no cell drops and the pouch count stays the same. {tags:vr,weapons,dwell} {test:lance_flip}
-VR: Throw an axe, knife or sword point first into a light: it breaks. {tags:vr,weapons,physics} {test:lamps_e1m1}
 
 [8. Movement and levels]
-VR: Standing, pull the turning stick straight down: you crouch (CROUCH lights on the wrist gadget). Pull it again: you stand up. {tags:vr,menus,body} {test:crouch_toggle_standing}
-VR: Crouch with the stick, then crouch for real and stand up: the stick crouch has let go. {tags:vr,body} {test:crouch_toggle_standing}
-VR: Run fast and pull the turning stick down: you slide instead of crouching. {tags:vr,body} {test:crouch_toggle_standing}
-VR: Die while crouched with the stick: you come back standing. {tags:vr,body} {test:crouch_toggle_standing}
-VR: Lean as you walk through the turning gate: the turn keeps your lean, with no second snap. {tags:vr,body} {test:portal_turn}
-Flat-screen or VR: Walk up, down and across the ramps: you never snag on the slope. {tags:vr,flatscreen,physics} {test:ramps}
-Flat-screen or VR: Switch the flashlight on and go to the next level: it starts switched off, where you wear it. {tags:vr,flatscreen,body} {test:flashlight_level_change}
-Flat-screen or VR: Save with the flashlight on and load: it is still on. {tags:vr,flatscreen,body} {test:flashlight_level_change}
 Flat-screen or VR: Play the tutorial's new steps (crouch, holsters, neck snap, one-use guns, flashlight, chainsaw, kick and stomp): each is clear and quick to finish. {tags:vr,flatscreen,menus} {test:tutorial_crouchtut}
 VR: With OBS running and the Spectator Camera off, look at your wrist gadget: one tip suggests the Spectator Camera. {tags:vr,recording,menus} {test:obs_spectator_tip}
 VR: Play three or four Survival Arena waves: no hitch as a wave starts, no grunt standing frozen, and the pacing feels right. {tags:vr,arena,enemies} {test:arena_run}
