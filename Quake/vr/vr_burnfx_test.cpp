@@ -771,7 +771,9 @@ void seatsFrame()
                           w1.drawn,
                           w0.alight,
                           w1.alight));
-            Cbuf_AddText("vr_moss_burn_here 2 40\nvr_amb_webs_burn_nearest all 1500\n");
+            // The hub layout changes. Ignite a strand the map actually grew, as the save test does.
+            seatsCheck(ambmoss::testDamage(1, 0) == 1, "ignited live moss");
+            Cbuf_AddText("vr_amb_webs_burn_nearest all 1500\n");
             seatsGo(SeatStep::Burning);
             return;
         case SeatStep::Burning:

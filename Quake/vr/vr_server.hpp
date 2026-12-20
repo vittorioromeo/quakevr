@@ -46,10 +46,13 @@ void onSpawnServerAfterLoad();
 // A bot's weapon in `hand` (0 off, 1 main) placed as every client draws it (view::placeHeld at its QC handpos, handrot;
 // its avatar sends this place): false none (an empty hand, a fist).
 [[nodiscard]] bool botHeld(struct edict_s* bot, int hand, view::HeldPlace& out);
+// Only offline play may refine contacts from the local view. A connected peer
+// makes all players, including the host, use the same server geometry.
+[[nodiscard]] bool localContacts();
 // (hitzones) What client slot `slot`'s body is drawn from, as his avatar sends it (writeAvatars: his head, his body's
 // yaw, his hands, from his entity's origin; his body's size, mpavatar::serverBody): his shots' shape
 // (vr_playerhit.cpp). False: no avatar (no move from him yet), or his body is id's ranger (his box is what is drawn).
-[[nodiscard]] bool avatarPose(int slot, playerhit::Pose& out);
+[[nodiscard]] bool avatarPose(int slot, playerhit::Pose& out, bool includeHidden = false);
 // (playerhitpose; the test vr_hitpose_test) Bot `slot`'s avatar body sent as a leaning player's: its lean held by
 // `leanHold` (0..1; a bot's is 0: its body under its head, its head out from its origin a step, not a lean). Slot -1: none.
 void testBotLean(int slot, float leanHold);

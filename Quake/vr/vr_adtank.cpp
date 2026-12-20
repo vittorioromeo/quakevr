@@ -1,6 +1,7 @@
 #include "vr_hose_geometry.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_svstatus.hpp"
+#include "vr_menu_server.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_modelmetadata.hpp"
 // vr_adtank.cpp -- see vr_adtank.hpp.
@@ -67,16 +68,16 @@ namespace qvr::adtank
 namespace
 {
 
-constexpr int           nodes      = 26;     // the hose's points (tank .. clip .. gun)
-constexpr int           clipNode   = 9;      // the one held at the hip's or shoulder's clip
-constexpr float         hoseRadius = 0.011f; // metres
+constexpr int           nodes      = 26;          // the hose's points (tank .. clip .. gun)
+constexpr int           clipNode   = 9;           // the one held at the hip's or shoulder's clip
+constexpr float         hoseRadius = hoseRadiusM; // metres
 const glm::vec3         keyLight   = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f});
 [[nodiscard]] glm::vec3 hoseColour(int variant)
 {
     return variant == adguns::Pyro ? glm::vec3{0.16f, 0.10f, 0.09f} : glm::vec3{0.09f, 0.15f, 0.09f};
 }
 
-constexpr int worldNodes = 22; // a world hose's points (the tank's outlet .. the gun's inlet; a flail's chain's: the ring .. the tip)
+constexpr int worldNodes = hoseNodes; // a world hose's points (the tank's outlet .. the gun's inlet; a flail's chain's: the ring .. the tip)
 constexpr int   worldHoseMax = 8;  // the world hoses drawn (the nearest pairs: the tanks' and the flails' lying about)
 constexpr int   flailVariant = -2; // a world line that is a flail's chain lying about (vr_flail.cpp's links)
 constexpr float flailChainRadius = 0.006f; // metres: its links lying on the floor (vr_flail.cpp's 1.1 cm wide)
@@ -104,6 +105,7 @@ struct Hose
     glm::vec3  lastOutlet{0.f}, lastInlet{0.f};
     int        still{0};
     int        seen{-1};
+    bool       networkCurve{false};
     bool       lying{false}; // a world hose between a gun and its tank lying about (a blade cuts it: crossHose)
     coil::Cord cord;
     // The draw's (built once a frame, uploaded once, drawn in both eyes; the mirror image's too).
@@ -973,10 +975,11 @@ void stepLine(Hose&              h,
               const coil::Style& style,
               const WornBody*    body)
 {
-    const float m2u  = units::metresToUnits();
-    const float rest = length / static_cast<float>(worldNodes - 1);
-    const bool fresh = !h.live || h.gun != gun || h.tank != tank || h.variant != variant ||
-                       h.p.size() != static_cast<za::SizeT>(worldNodes) ||
+    const float m2u          = units::metresToUnits();
+    const float rest         = length / static_cast<float>(worldNodes - 1);
+    const bool  networkCurve = h.lying && (!svstatus::local().active || !menuserver::allLocal());
+    const bool fresh = h.networkCurve != networkCurve || !h.live || h.gun != gun || h.tank != tank ||
+                       h.variant != variant || h.p.size() != static_cast<za::SizeT>(worldNodes) ||
                        glm::distance(outlet, h.lastOutlet) > 2.f * m2u || glm::distance(inlet, h.lastInlet) > 2.f * m2u;
     if (fresh)
     {
@@ -1004,12 +1007,20 @@ void stepLine(Hose&              h,
     h.gun            = gun;
     h.tank           = tank;
     h.length         = length;
+    h.networkCurve   = networkCurve;
     h.lastOutlet     = outlet;
     h.lastInlet      = inlet;
     const float dt = fresh ? 1.f / 90.f : static_cast<float>(za::clamp(vr_gametime - h.time, 1.0 / 500.0, 1.0 / 20.0));
     if ((!fresh && vr_gametime == h.time) || h.still > 90)
     {
         return; // (paused, or lying still: as it lies)
+    }
+    if (networkCurve)
+    {
+        tether(h.p.data(), outlet, inlet, length, radius * m2u, worldtrace::clientLine);
+        h.time = vr_gametime;
+        h.cord.shape(h.p.data(), h.p.size(), style);
+        return;
     }
     za::Vector<char>& pinned = adtankScratch.pinned;
     pinned.clear();
@@ -1523,51 +1534,22 @@ void setupStubs(const glm::vec3& eye)
 
 } // namespace
 
-static int crossDrawn(const TankState& localTank,
-                      int              tank,
-                      const glm::vec3& p0,
-                      const glm::vec3& p1,
-                      float            radius,
-                      glm::vec3&       at,
-                      float&           share)
-{
-
-    float best  = radius + hoseRadius * units::metresToUnits();
-    int   found = -2;
-    for (const Hose& h : localTank.worldHoses)
-    {
-        if (!h.live || !h.lying || h.tank != tank || h.p.size() < 2)
-        {
-            continue;
-        }
-        found             = found < 0 ? -1 : found;
-        const za::SizeT n = h.p.size();
-        for (za::SizeT k = 0; k + 1 < n; k++)
-        {
-            float s, t;
-            closestSegments(p0, p1, h.p[k], h.p[k + 1], s, t);
-            const glm::vec3 q = h.p[k] + (h.p[k + 1] - h.p[k]) * t;
-            const float     d = glm::distance(p0 + (p1 - p0) * s, q);
-            if (d < best)
-            {
-                best  = d;
-                found = 1;
-                at    = q;
-                share = (static_cast<float>(k) + t) / static_cast<float>(n - 1);
-            }
-        }
-    }
-    return found;
-}
-
-int crossLocalHoseImpl(int seatIndex, int tank, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
+int crossLocalHoseImpl(int seatIndex, int tank, int gun, const glm::vec3& p0, const glm::vec3& p1, float radius, glm::vec3& at, float& share)
 {
     int found = -2;
     // Remote moves use the server's tether. Only a loopback player has a local simulation.
     seat::forEachLocalSeat([&](const SeatCtx& ctx)
     {
         if (found == -2 && seatIndex == ctx.index())
-            found = crossDrawn(seat::part<TankState>(ctx.mutableSeat(), seat::Part::AdTank), tank, p0, p1, radius, at, share);
+        {
+            const auto& state = seat::part<TankState>(ctx.mutableSeat(), seat::Part::AdTank);
+            for (const Hose& h : state.worldHoses)
+                if (h.live && h.lying && h.tank == tank && h.gun == gun && h.p.size() == hoseNodes)
+                {
+                    found = crossLine(h.p.data(), p0, p1, radius + hoseRadius * units::metresToUnits(), at, share);
+                    break;
+                }
+        }
     });
     return found;
 }

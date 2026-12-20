@@ -9,6 +9,7 @@
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_agshot_view.hpp"
+#include "vr_audiocarve_probe.hpp"
 #include "vr_avatar.hpp"
 #include "vr_axestick_pose.hpp"
 #include "vr_box3d_diag_view.hpp"
@@ -66,6 +67,7 @@ namespace clientview
 {
 struct Hooks
 {
+    audio::CarveProbe audioCarve = nullptr;
     // Map loading panel progress
     int (*mapLoadingWanted)()                                                                    = nullptr;
     int (*mapLoadingFrame)(const char* heading, const char* detail, double done, double seconds) = nullptr;
@@ -205,29 +207,36 @@ struct Hooks
     float (*physicsviewScale)(int num)                                                                   = nullptr;
     bool (*physicsviewHeldVertices)(int h, const qmodel_s* model, za::FunctionRef<void(glm::vec3)> emit) = nullptr;
     physicsview::Head (*physicsviewHead)()                                                               = nullptr;
-    int (*adtankCrossLocalHose)(int              seatIndex,
-                                int              tank,
-                                const glm::vec3& p0,
-                                const glm::vec3& p1,
-                                float            radius,
-                                glm::vec3&       at,
-                                float&           share)                                                  = nullptr;
-    agshotmeasure::Observation (*agshotmeasureObserved)(int num, int prop)                               = nullptr;
-    bool (*armrunRunningArms)(int seat)                                                                  = nullptr;
-    bool (*armrunArmsInTurn)(int seat)                                                                   = nullptr;
-    void (*armrunNoteSwish)(int seat)                                                                    = nullptr;
-    bool (*localeffectsConnected)()                                                                      = nullptr;
-    glm::vec3 (*localeffectsRevolver)(int seat, int what, int entity, int part)                          = nullptr;
-    void (*localeffectsThrowAim)(int seat, int hand, const glm::vec3& at)                                = nullptr;
-    glm::vec3 (*localeffectsReleaseShift)(int seat, int hand)                                            = nullptr;
-    void (*localeffectsAnimation)(int seat, const char* event, int hand, const char* detail)             = nullptr;
-    selfcollide::FlameTouch (
-        *localeffectsMapTouch)(int seat, const glm::vec3& a, const glm::vec3& b, float radius, unsigned mask) = nullptr;
-    bool (*ragdollDrawnTugStretch)(int num, int hand, float& factor, float& gap, float& gapWithout)           = nullptr;
-    float (*bloodstreamBladeWoundAge)(int blade)                                                              = nullptr;
-    float (*gadgetPanelBoardRead)(const char* text, float x, float y, float w, float h, int what)             = nullptr;
-    int (*shockSurfaceDrawCount)()                                                                            = nullptr;
-    unsigned (*walltorchFlameOnYou)(int ent, glm::vec3& at, glm::vec3& out)                                   = nullptr;
+    int (*adtankCrossLocalHose)(
+        int              seatIndex,
+        int              tank,
+        int              gun,
+        const glm::vec3& p0,
+        const glm::vec3& p1,
+        float            radius,
+        glm::vec3&       at,
+        float&           share)                                                              = nullptr;
+    agshotmeasure::Observation (*agshotmeasureObserved)(int num, int prop)                   = nullptr;
+    bool (*armrunRunningArms)(int seat)                                                      = nullptr;
+    bool (*armrunArmsInTurn)(int seat)                                                       = nullptr;
+    void (*armrunNoteSwish)(int seat)                                                        = nullptr;
+    bool (*localeffectsConnected)()                                                          = nullptr;
+    glm::vec3 (*localeffectsRevolver)(int seat, int what, int entity, int part)              = nullptr;
+    void (*localeffectsThrowAim)(int seat, int hand, const glm::vec3& at)                    = nullptr;
+    glm::vec3 (*localeffectsReleaseShift)(int seat, int hand)                                = nullptr;
+    void (*localeffectsAnimation)(int seat, const char* event, int hand, const char* detail) = nullptr;
+    selfcollide::FlameTouch (*localeffectsFlameTouch)(
+        int              seat,
+        const glm::vec3& a,
+        const glm::vec3& b,
+        float            radius,
+        unsigned         mask,
+        int              hand,
+        int              torch)                                                                     = nullptr;
+    bool (*ragdollDrawnTugStretch)(int num, int hand, float& factor, float& gap, float& gapWithout) = nullptr;
+    float (*bloodstreamBladeWoundAge)(int blade)                                                    = nullptr;
+    float (*gadgetPanelBoardRead)(const char* text, float x, float y, float w, float h, int what)   = nullptr;
+    int (*shockSurfaceDrawCount)()                                                                  = nullptr;
 };
 
 void attach(const Hooks& hooks);

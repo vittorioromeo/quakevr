@@ -1,4 +1,7 @@
 #include "vr_playerhit_geometry.hpp"
+#include "tunables/vr_tunables_misc_h.hpp"
+#include "vr_selfcollide.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_avatar_skeleton.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "vr_hand.hpp"
@@ -110,10 +113,29 @@ void build(const Pose& p, const glm::vec3& origin, Shape& out)
     const glm::vec3 f{za::cos(yaw), za::sin(yaw), 0.f}, l{-f.y, f.x, 0.f}, up{0.f, 0.f, 1.f};
     const glm::vec3 eye    = origin + p.head;
     const float     floorZ = origin.z + p.floor;
-    const glm::vec3 neck   = eye - f * (neckBack * k) - up * (neckDown * k);
-    glm::vec3       pelvis = eye - f * (pelvisBack * k) - up * (pelvisDown * k);
+    // A prone trunk extends behind the eyes, not down through the floor.
+    // Shoulder placement matches the lying rig measured in vr_bot_pose.cpp.
+    const glm::vec3 neck = p.prone ? eye - (f * 0.152f + up * 0.185f) * k : eye - f * (neckBack * k) - up * (neckDown * k);
+    glm::vec3 pelvis = eye - f * (pelvisBack * k) - up * (pelvisDown * k);
     pelvis.z = za::max(pelvis.z, za::min(neck.z, floorZ + lowestPelvis * k)); // (crouched: no lower than a crouch)
-    out.n    = 0;
+    if (p.prone)
+    {
+        pelvis   = neck - f * ((pelvisDown - neckDown) * k);
+        pelvis.z = floorZ + 0.11f * k;
+    }
+    else if (p.lean > 0.f)
+    {
+        const glm::vec3 offset{p.head.x, p.head.y, 0.f};
+        const float     reach = glm::length(offset);
+        if (reach > 0.001f)
+        {
+            const float length = (pelvisDown - neckDown) * k;
+            const float side   = za::clamp(p.lean, 0.f, 1.f) * za::min(0.8f * reach, 0.7f * length);
+            pelvis -= offset * (side / reach);
+            pelvis.z = za::max(pelvis.z, neck.z - za::sqrt(length * length - side * side));
+        }
+    }
+    out.n          = 0;
     const auto add = [&](const glm::vec3& a, const glm::vec3& b, float r, int zone)
     { out.c[out.n++] = Capsule{a, b, r * k, zone}; };
     add(eye - f * (headBack * k) + up * (headUp * k), eye - f * (headBack * k) + up * (headUp * k), headRadius, VR_REGION_HEAD);
@@ -128,15 +150,96 @@ void build(const Pose& p, const glm::vec3& origin, Shape& out)
         add(elbow, hand, armRadius, VR_REGION_ARM);
         const glm::vec3 hip   = pelvis + l * (side * hipSide * k);
         glm::vec3       ankle = pelvis - f * (footBack * k) + l * (side * hipSide * k);
-        ankle.z               = floorZ + ankleUp * k;
+        if (p.prone)
+            ankle = hip - f * (legLength * k);
+        ankle.z = floorZ + ankleUp * k;
         if (glm::length(ankle - hip) > legLength * k)
         {
             ankle = hip + glm::normalize(ankle - hip) * (legLength * k); // (off the ground: his legs hang)
         }
-        const glm::vec3 knee = joint(hip, ankle, 0.5f * legLength * k, 0.5f * legLength * k, f);
+        const glm::vec3 knee = joint(hip, ankle, 0.5f * legLength * k, 0.5f * legLength * k, p.prone ? -up : f);
         add(hip, knee, legRadius, VR_REGION_LEG);
         add(knee, ankle, legRadius, VR_REGION_LEG);
     }
+    for (int h = 0; h < 2; ++h)
+    {
+        const glm::vec3 ankle = out.c[5 + 4 * h].b;
+        const glm::vec3 toe   = ankle + ((p.prone ? -f : f) * 0.15f - up * footRadius) * k;
+        add(ankle, toe, footRadius, VR_REGION_LEG);
+    }
+}
+
+selfcollide::FlameTouch flameContact(
+    const Pose&      pose,
+    const glm::vec3& origin,
+    const glm::vec3& a,
+    const glm::vec3& b,
+    float            radius,
+    int              hand,
+    unsigned         mask)
+{
+    using namespace selfcollide;
+    FlameTouch result;
+    Shape      shape;
+    build(pose, origin, shape);
+    float      best = 0.f;
+    const auto test = [&](const Capsule& c, unsigned bit)
+    {
+        if (!(mask & bit))
+            return;
+        float       s, t;
+        const float distance = geom::segmentsDistance(a, b, c.a, c.b, s, t);
+        const float depth    = radius + c.r - distance;
+        if (depth <= 0.f)
+            return;
+        result.parts |= bit;
+        // A holding hand alone can drop the torch, but never hides a burn elsewhere.
+        const bool hold = hand >= 0 && bit == TouchHoldHand;
+        if (depth <= best || (hold && result.deepest))
+            return;
+        const auto axis = c.a + (c.b - c.a) * t;
+        result.out      = geom::safeNormalize(a + (b - a) * s - axis);
+        result.at       = axis + result.out * c.r;
+        if (!hold)
+        {
+            best           = depth;
+            result.deepest = bit;
+        }
+    };
+    for (int h = 0; h < 2; ++h)
+    {
+        const bool first = h == (hand < 0 ? 0 : hand);
+        const int  base  = 2 + 4 * h;
+        if (pose.hasHand[h])
+        {
+            const auto p = origin + pose.hand[h];
+            test({p, p, 0.065f * pose.m2w, VR_REGION_ARM}, first ? TouchHoldHand : TouchOtherHand);
+        }
+        test(shape.c[base], first ? TouchHoldArm : TouchOtherArm);
+        // Keep the wrist end out of the palm sphere so an inverted torch can be dropped safely.
+        Capsule forearm = shape.c[base + 1];
+        if (pose.hasHand[h])
+        {
+            const glm::vec3 d      = forearm.a - forearm.b;
+            const float     length = glm::length(d);
+            if (length > 0.f)
+                forearm.b += d * za::min(1.f, 0.105f * pose.m2w / length);
+        }
+        test(forearm, first ? TouchHoldArm : TouchOtherArm);
+        test(shape.c[base + 2], TouchBody);
+        test(shape.c[base + 3], TouchBody);
+        test(shape.c[10 + h], TouchBody);
+    }
+    test(shape.c[1], TouchBody);
+    test(shape.c[0], TouchHead);
+    return result;
+}
+
+void applyTolerance(Shape& shape)
+{
+    const float fatten = za::max(0.f, vr_hit_player_fatten.value);
+    for (int i = 0; i < shape.n; ++i)
+        shape.c[i].r += fatten;
 }
 
 glm::vec3 headCentre(const avatar::Skeleton& k)

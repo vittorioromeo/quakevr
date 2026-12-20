@@ -1,6 +1,7 @@
 """Exercise dedicated initialization, command dispatch and shutdown without shipping game data."""
 from pathlib import Path
 import os
+import re
 import subprocess
 import struct
 import sys
@@ -17,6 +18,8 @@ def main(executable):
         directory = struct.pack("<56sii", b"gfx/palette.lmp", 12, len(palette))
         required = (b"vr_cache_info", b"vr_geomod_dump", b"vr_geomodx_dump", b"vr_scenario")
         commands = b"wait\n" + b"".join(b"cmdlist " + name + b"\n" for name in required)
+        if "--contacts" in sys.argv:
+            commands += b"vr_contact_test\n"
         commands += b"echo dedicated_smoke_ok\nquit\n"
         directory += struct.pack("<56sii", b"server.cfg", 12 + len(palette), len(commands))
         header = struct.pack("<4sii", b"PACK", 12 + len(palette) + len(commands), len(directory))
@@ -30,6 +33,8 @@ def main(executable):
             log += trace.read_bytes()
         if result.returncode or b'dedicated_smoke_ok' not in log:
             raise SystemExit(f"Dedicated smoke failed ({result.returncode}):\n{log[-1800:]!r}")
+        if "--contacts" in sys.argv and not re.search(rb"contacts: [1-9]\d* passed, 0 failed", log):
+            raise SystemExit(f"Contact regression failed:\n{log[-1800:]!r}")
         listed = {line.strip() for line in log.splitlines()}
         missing = [name.decode() for name in required if name not in listed]
         if missing:

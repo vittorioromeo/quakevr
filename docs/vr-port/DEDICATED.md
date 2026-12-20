@@ -28,3 +28,5 @@ The dedicated preset excludes `qvr_client`, `qvr_engine_client`, ImGui, Opus/RNN
 The Windows workflow also runs the regular executable with `-dedicated`. Both hosts must register
 `vr_cache_info`, `vr_geomod_dump`, `vr_geomodx_dump` and `vr_scenario` without attaching a local view.
 The dedicated import check requires the linked executable and llvm-readobj.
+
+With tests enabled, pass --contacts after the executable path to run the map-free player, torch and hose regressions. CI runs this on both Windows hosts.

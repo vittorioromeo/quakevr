@@ -118,8 +118,7 @@ void read()
         l.at     = glm::vec3{v.origin};
         l.colour = deeper(glm::vec3{v.colour}) * za::min(static_cast<float>(v.value) / 200.f, 1.5f);
         l.light  = i;
-        carvesupport::ItemView item;
-        l.torch = carvesupport::view(carvesupport::itemAt(v.origin), item) && item.wall && !isStatic(l.at);
+        l.torch = carvesupport::itemAt(v.origin) >= 0 && !isStatic(l.at); // (a standing flame is static too)
         state.lamps.pushBack(l);
     }
 }
