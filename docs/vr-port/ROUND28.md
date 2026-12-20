@@ -16839,3 +16839,29 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   the flashlight, the sheen, the shadows, the shafts and the grass's wind, each off, change nothing.
 - The patch was there with the old hub map too, with nearly as many pixels: the new one only tipped the percentile. The test now runs
   with the rain off.
+
+## astralights: the dynamic lights' texture and the views that read it (branch agent/astralights, 2026-12-20)
+
+Point 4 of the review of next. The texture (`vr_gl_world_dlmap`, vr_dlightmap.cpp) is the Quest's: a PC build reaches it only through the
+tunable `vr_gl_pc_forms`, which a release freezes at 0. All of it was shown on the PC that way; nothing was run on the headset.
+
+- **A light in another's place: real.** With as many lights, each within 4 units of the last one, the upload waited a frame whatever
+  their colour and radius: a red light replaced by a blue one was drawn red for one more frame. `replaced()`: 40 % of the radius or of
+  the brightest channel, and it is sent at once. A torch changes by up to 0.3 from one step to the next and still waits (quest90's gain).
+  `vr_gl_world_dlmap_rate` (36 on the Quest) held any change between its steps while the count was the same; a replaced light, or one
+  more than 64 units away, is now built at once there too. A light that only moves is held as before (his "36hz is acceptable").
+- **A door only one eye sees: real, for one player.** The texture took the doors and lifts in the frame's first view, after its frustum
+  had cut them. With the Quest 3's field of view (54 degrees outward, 43 inward), turning round beside e1m1's first door drew a door
+  without its light 36 times in 540 second views. Each later view now notes the doors a light reaches that the first one lacks, for
+  the next frame: 2 of 540, the one frame a door comes into the second eye alone. Building again in the middle of the frame would fix
+  that frame too, at the cost of an upload into a texture the first eye's draws still read. Only the doors a light reaches count now, so a far
+  door coming into view no longer makes a build.
+- **Splitscreen: real, but out of players' reach.** Each seat has its own lights (`cl_dlights`), the texture only the first drawn seat's:
+  the second seat's walls stayed dark under its own light. Splitscreen is flat play's or a PC host's desk seat, so no released build
+  shows it. With more than one seat in play the world now takes the lights' loop. A texture a seat would
+  only be worth its memory if splitscreen came to the Quest.
+- **Test:** `dlmapviews_test.sh` (8 checks; 4 of them fail without the fixes). Its commands: `vr_gl_world_dlmap_testlight` (a lasting
+  light), `vr_gl_world_dlmap_views` (counts the doors left unlit); `vr_gl_world_dlmap_probe` also prints what the texture itself holds.
+- With a map light's shadow or a portal's light in the view the world takes the loop anyway: a picture test of the texture needs the Standalone
+  preset.
+- One player's cost: not measured yet (an A/B alone on the machine is prepared).
