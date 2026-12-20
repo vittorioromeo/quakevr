@@ -846,8 +846,20 @@ int portalValues()
     {
         return packValues(arenaValue);
     }
-    const bool asks = coop.value == 0.f && deathmatch.value == 0.f && vr_runsetup_ask.value != 0.f;
-    return packValues(asks ? pickValue : activeValue);
+    const bool asks = deathmatch.value == 0.f && vr_runsetup_ask.value != 0.f;
+    return packValues(asks && (coop.value == 0.f || panelShown()) ? pickValue : activeValue);
+}
+
+void portalStart(bool mapNow)
+{
+    if (coop.value == 0.f || deathmatch.value != 0.f || vr_runsetup_ask.value == 0.f || !panelShown())
+    {
+        return;
+    }
+    const char* const chosen = summary(true, false);
+    Con_Printf("Run Setup: the portal starts the run as the Next Run panel says (%s)\n",
+               chosen[0] ? chosen : "the standard run");
+    start(mapNow);
 }
 
 void startArena()

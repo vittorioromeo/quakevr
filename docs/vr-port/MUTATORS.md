@@ -262,9 +262,12 @@ The run starts on the host's side alone (a guest's `vr_runpick_*` never reach it
 number (`runsetup::portalValues`, `packValues`; sent in the hub of a game with more than one player slot). From a host
 without it (beta 13) each row says "Host's choice". The guest's own picks are neither shown nor written; the Run Setup
 screen keeps them, as its Start leaves the host for a game of his own.
-**Co-op and deathmatch:** the teleporter is a plain changelevel (QC `VR_Run_HubAsks`), so a campaign's run has the
-`vr_run_*` set when the hub's `map` ran (`newGame()`), on a dedicated server too: what the host changes on his own panel
-after that does not count there. Arena Mode takes his picks in every mode. Test: mp_test.py guestpanels, guestpanels_dedicated.
+**Co-op, network and splitscreen:** whoever walks into the teleporter starts the run with the host's picks (player 1's in
+splitscreen) as his panel shows them at that moment. The teleporter stays a plain changelevel, which takes everyone along
+(QC `VR_Run_HubAsks` asks nothing in co-op); as it begins, `runsetup::portalStart` (from `VR_CanChangeCampaignMap`) makes
+the picks the run's. Where the host has no panel (`vr_worldui 0`, a dedicated server) and in deathmatch the run keeps the
+`vr_run_*` set when the hub's `map` ran (`newGame()`), and no Run Setup screen opens. Arena Mode takes the host's picks in
+every mode. Tests: mp_test.py guestpanels, guestpanels_dedicated; hub_mode_test.py split.
 
 ## Console and tests
 

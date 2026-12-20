@@ -28,7 +28,17 @@ namespace qvr::runsetup
 {
 namespace
 {
-seat::LocalSink<LocalRun> localRun;
+seat::LocalSink<LocalRun>   localRun;
+seat::LocalSink<bool (*)()> localPanel;
+} // namespace
+void bindPanel(bool (*shown)())
+{
+    localPanel.attach(shown);
+}
+bool panelShown()
+{
+    const auto* const shown = localPanel.get();
+    return shown && (*shown)();
 }
 void bind(const LocalRun& value)
 {

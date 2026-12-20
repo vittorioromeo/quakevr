@@ -295,6 +295,9 @@ void typeIntoSearch(char ch);
 // The flat gamepad's floating keyboard wanted for the filter panel's box (X, or the box clicked, shows it).
 [[nodiscard]] bool filterKeyboardWanted();
 
+// The Next Run panel stands in seat 1's map now (vrstart; a headset or a flat screen).
+[[nodiscard]] bool nextRunPanelShown();
+
 // Map Library (the corner's Maps button, and Single Player > Map Library): the map browser page (vr_menu_maps.inc).
 void openMaps();
 void mapsPage_f(); // maps_page [text]: the Map Library page, with the text typed in

@@ -121,10 +121,16 @@ void beforeMapLoad(bool loadingSave);
 
 
 // What the hub's teleporter would start the run with now, packed for the guests (STAT_QVR_NEXTRUN). Arena Mode: the
-// host's picks and the arena's own. A campaign: in co-op and deathmatch the teleporter is a plain changelevel (QC
-// VR_Run_HubAsks asks only outside both), so the run's values as they are, set when the hub's `map` ran; else the
-// host's picks.
+// host's picks and the arena's own. A campaign: the host's picks too, in co-op while his Next Run panel stands there
+// (portalStart); else (deathmatch, a dedicated server, no panel, vr_runsetup_ask 0) the run's values as they are, set
+// when the hub's `map` ran.
 [[nodiscard]] int portalValues();
+
+// The hub's teleporter in co-op, network or splitscreen, whoever walked in (VR_CanChangeCampaignMap, as its level
+// change begins: one a map, everyone taken along): the run made the host's picks, as his Next Run panel shows them.
+// Without that panel nothing: the run as it is, and never the Run Setup screen in the middle of a shared game. Outside
+// co-op the teleporter asks first (QC VR_Run_HubAsks). `mapNow`: start()'s.
+void portalStart(bool mapNow);
 
 // Choices packed into one positive number (never 0), and row `i`'s value out of it, -1 not known (nothing sent, a row
 // this protocol does not carry).
