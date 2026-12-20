@@ -16706,6 +16706,9 @@ turn within a launch, two launches. Views: start / gate / hills / pier / range /
   are the same, with no holes over a million rays.
   Pixels along the new cuts differ with MSAA on (a pixel crossed by a cut is shaded once for each face): 1.7 % of the west view over
   30 of 765 at 4x, 0.04 % with MSAA off. The count of lone bright or dark pixels doesn't change: no sparkles.
+  The grass tufts stand in other places: the same kind and density, but a tuft's place is hashed from its floor plane's number
+  in the map file (vr_grass.cpp, `planeIdx`), and a new bake numbers the planes anew: any new bake can move the grass. Blades on all textures 371,593 before, 369,674 now (-0.5 %); ground1_5 154,312 and 152,880, grass1_1 177,066 and
+  176,586. In a view full of grass that is most of the picture's change (24.7 % of the pixels by the Continue button).
 
 The new map on the headset, the boughs' cull and the lightmap's change in both, and the fixed foveation off (at 0.55 it costs 0.5-0.7 ms
 more than it saves; that it rests there by itself is not in this ship). Four launches in turn, old map -> new; the main thread is its p90:
@@ -16791,3 +16794,12 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   reflex 3/0, permdecal pass, e1m1 smoke. Failing the same way on plain next (NEXT_FAILS.md): flathdr_test.sh 4/1 (the hub's colour
   match) and the control of teleporter_edges' quake section.
 - All of it in a hidden window; his fullscreen one is not measured.
+
+## quest90: flathdr_test's colour match without the rain (branch agent/flathdrtest, 2026-12-20)
+
+- Case 4 (the hub's view, SDR against HDR) failed on next 4002a13a43 by one step of its 99th percentile (4, limit 3). The HDR picture
+  is right: the test takes its two pictures some frames apart, and with rain on a patch of wet ground changes between them,
+  paused too (up to 2 steps of red a frame). With `vr_rain 0` no pixel of that patch differs by 4 steps; the dynamic lights, the torches,
+  the flashlight, the sheen, the shadows, the shafts and the grass's wind, each off, change nothing.
+- The patch was there with the old hub map too, with nearly as many pixels: the new one only tipped the percentile. The test now runs
+  with the rain off.
