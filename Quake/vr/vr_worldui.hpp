@@ -39,7 +39,7 @@ void drawInEye(const hands::State& s);
 [[nodiscard]] bool button(int hand, posing::Button b, bool down);
 
 // +attack / -attack (cl_input.c, VR_WorldUiAttack): with the view's middle on a panel (flat), the menu's click
-// instead. True when taken.
+// instead. Player 1's only: another splitscreen player's fire is his shot. True when taken.
 [[nodiscard]] bool attack(bool down);
 
 // The mouse wheel in the game (Key_Event, VR_WorldUiKey): with the view's middle on a panel (flat), it scrolls the

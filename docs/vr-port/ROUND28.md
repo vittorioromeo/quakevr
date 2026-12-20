@@ -16839,3 +16839,25 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   the flashlight, the sheen, the shadows, the shafts and the grass's wind, each off, change nothing.
 - The patch was there with the old hub map too, with nearly as many pixels: the new one only tipped the percentile. The test now runs
   with the rain off.
+
+## perf1: Astra's points 2, 3 and 5: the bindings reminder, the menu panels in splitscreen, their memory (branch agent/astrapanels, 2026-12-20)
+
+- **2, the bindings reminder: real.** The front kick's row made it 22 rows, 7.53 menu units a letter in the box of 220 x 300 (the test's least
+  is 7.75). Two columns are no way out: they need some 370 units across, and the main menu leaves 225 left of its labels. The height
+  was what held it. The caps are 228 x 320 now (`vr_menu_bindpanel_max_width`, `_max_height`): 8.06, in one column, with room left over (up to 8.41
+  with no caps at all). Clear of the corner's buttons, OBS's row and the labels, on the main menu and Options. A 4:3 window has no room for
+  it, as before: left out.
+- **3, the menu panels in splitscreen: real.** Player 2, facing the hut's other wall, saw two bare boards: a panel was put in the scene and
+  drawn afresh only for player 1's view. Now for any player's (`allEyes`; hidden behind a wall: from every player who looks its way).
+  One player: the same single view, the same traces. `worldui_seats_test.sh` (`vr_worldui_seats_test`, also in the Debug menu): two players back to
+  back in the hut, then both facing one wall, whose other wall costs nothing: 7/2 before, 9/0 after.
+- **Player 2's lost shot: fixed.** While player 1 pointed at a panel, player 2's fire button clicked that panel and his shot was lost
+  (`worldui::attack` didn't ask whose press it was). A press, and a release, counts only from player 1 now; the same test shows it: 11/4 without, 15/0 with.
+- **Who may change the settings** is as it was: only player 1 points.
+  - Every player pointing: the pointers by seat (now two, by hand), `frame()` for each seat with its own hands or view, the wheel, the pad's
+    stick and the pointing hand's pose by seat, and a rule for two players on one panel (each panel's menu has one mouse; the rule for
+    two hands on one panel is there: who holds the click keeps it). The settings are the game's, the same for all.
+- **5, the panels' memory: no fault.** vrstart at the Quest's window shape (4128 x 2208: a canvas of 1914 x 1024), every panel scrolled, its rows clicked,
+  lists opened: at most 10.6 MB for all five panels on a flat screen (7.2 shown, 3.4 in three kept sizes) and 8.1 MB in the mock headset, mipmaps
+  counted. Under 16 MB: left as it is. `vr_worldui_dump` says it now ("WORLDUI memory": now, kept, the most at once). Not measured on the headset.
+- `vr_worldui_point scroll <rows>`: the wheel on the panel pointed at, for tests.
