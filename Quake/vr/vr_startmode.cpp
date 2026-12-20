@@ -21,6 +21,7 @@
 #include "keys.h"
 #include "screen.h"
 #include "vr_api_host.h"
+#include "vr_api_fs.h"
 #include "vr_api_runtime.h"
 
 #include "vr_cvars.hpp" // (vr_backend)
@@ -32,6 +33,7 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 #include <stdlib.h>
@@ -256,6 +258,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_startmode_status", test_f);
     Cmd_AddCommand("vr_startmode_choose", choose_f);
+    registerWaitTest();
 }
 
 bool waitsForAnswer()

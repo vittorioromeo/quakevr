@@ -59,6 +59,9 @@ void vrFailed(bool openxr);
 [[nodiscard]] bool waitForSteamVr(double waited, double most, bool headsetFound);
 // The player stopped it during this start: no other runtime is tried.
 [[nodiscard]] bool waitStopped();
+// vr_startmode_wait_test (vr_startmode_waittest.cpp): registered, and its step once a frame.
+void registerWaitTest();
+void waitTestFrame();
 
 // VR couldn't start and flat-screen play stands in for it (the menu's Try VR Again).
 [[nodiscard]] bool vrIsOff();

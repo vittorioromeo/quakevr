@@ -707,6 +707,8 @@ Quake/vr/vr_treeboughs.cpp|scene ClientScene The map's boughs pushed, cut and bu
 Quake/vr/vr_treeboughs.cpp|device Device The one GL context's texture of the boughs' cells.
 Quake/vr/vr_treeboughs.cpp|blazeScratch Scratch Each burning tree's cells summed for its light, anew each frame.
 Quake/vr/vr_treeboughs_test.cpp|theTest Device One test at a time, the local game's (it loads maps).
+Quake/vr/vr_splitbough_test.cpp|theTest Device One test at a time, the local splitscreen game's (it joins seat 2).
+Quake/vr/vr_startmode_waittest.cpp|theTest Device One test at a time: the window's input is one.
 Quake/host_state.c|host_parms NativeProcess Launch parameters.
 Quake/host_state.c|host_initialized NativeProcess Engine startup completion.
 Quake/host_state.c|host_frametime NativeProcess Host frame and tick clock shared by all seats.

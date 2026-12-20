@@ -1263,6 +1263,8 @@ void frame(const SeatCtx& ctx)
                     heardAt = at;
                 }
             });
+            st.stats.bodyViews    = 1;
+            st.stats.bodiesShared = 0;
             growth::visitBodies(ctx,
                                 NEAR_EYE,
                                 [&](const growth::Body& b)
