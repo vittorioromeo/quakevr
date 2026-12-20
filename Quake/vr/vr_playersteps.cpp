@@ -169,7 +169,7 @@ void playStep(PlayerstepsState& state, const avatar::Skeleton& k, int side, floa
     const glm::vec3 at = k.ankle[side] + glm::vec3{0.f, 0.f, soleLift - k.sole[side]};
     vec3_t          org{at.x, at.y, at.z};
     // (World, not the player: the view entity's sounds aren't placed. Any free channel, as the old one's.)
-    S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch());
+    S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch(state.pick));
 }
 
 // crawl2 (his words 2026-12-01: "crawling shouldn't make footstep sounds, but sliding sounds synchronized with the
@@ -202,7 +202,7 @@ void crawlSlides(PlayerstepsState& state, bool deep, const avatar::Skeleton& k)
             sfx_t* sfx = S_PrecacheSound(slideSounds[za::min(slideSoundCount - 1, static_cast<int>(t * slideSoundCount))]);
             const glm::vec3 at = 0.5f * (k.hip[half] + k.ankle[half]);
             vec3_t          org{at.x, at.y, za::min(at.z, k.ankle[half].z + soleLift - k.sole[half])};
-            S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch());
+            S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch(state.pick));
             r.slides[half]++;
             r.slideLate = za::max(r.slideLate, (shifted - static_cast<float>(half) * halfTurn) * (180.f / halfTurn));
         }

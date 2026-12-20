@@ -185,6 +185,8 @@ struct Slide
 // The server's state (the main thread): the precache indices, the props' sound state, this frame's hits and slides.
 struct PhyssoundState
 {
+    za::U32           pickState = 0xC2B2AE35u;
+    func_t            stealthFn{};
     Indices           impacts[materialCount][3];
     Indices           scrapes[materialCount];
     Indices           grabs[static_cast<int>(GrabKind::Count)];
@@ -265,7 +267,6 @@ void precacheSet(const Set& set, Indices& out)
 
 // One of a set's recordings at random, never the one played last: its precache index (0: none), its name in `name`.
 // The recordings' and pitches' picks (audible only): a stream of their own, not the C library's rand().
-za::U32 pickState = 0xC2B2AE35u;
 
 [[nodiscard]] int pick(const Set& set, Indices& ind, const char** name = nullptr)
 {
@@ -273,7 +274,7 @@ za::U32 pickState = 0xC2B2AE35u;
     {
         return 0;
     }
-    int k = set.count > 1 ? static_cast<int>(vrand::xorshift32(pickState) %
+    int k = set.count > 1 ? static_cast<int>(vrand::xorshift32(state.pickState) %
                                              static_cast<za::U32>(ind.last >= 0 ? set.count - 1 : set.count))
                           : 0;
     if (ind.last >= 0 && set.count > 1 && k >= ind.last)
@@ -304,13 +305,6 @@ bool emit(int ent, int channel, int index, float volume, float attenuation, cons
     }
     VR_BroadcastMessageEnd(); // a boundary (vr_server.cpp)
     return true;
-}
-
-// A random playback rate within vr_snd_pitch_jitter percent of 1 (the impacts: one recording less alike each time).
-[[nodiscard]] float jitter()
-{
-    const float pct = za::clamp(vr_snd_pitch_jitter.value, 0.f, 25.f);
-    return 1.f + (vrand::xorshift01(pickState) * 2.f - 1.f) * pct * 0.01f;
 }
 
 // What entity `ent` plays on `channel` stopped (svc_stopsound: an entity under 8192).
@@ -381,49 +375,6 @@ void stopScrape(int num, Body& b, const char* why)
 
 // ---- The texture under a point (the grab's hold)
 
-// The first surface of brush model `m` the segment from `start` to `end` (the model's space) crosses where its
-// texture's extents hold the crossing (RecursiveLightPoint's walk, gl_rlight.c, without the lightmaps).
-const msurface_t* surfaceAlong(const qmodel_t* m, const mnode_t* node, const glm::vec3& start, const glm::vec3& end, int depth)
-{
-    while (node && node->contents >= 0 && depth < 256)
-    {
-        const mplane_t* p = node->plane;
-        const glm::vec3 n{p->normal[0], p->normal[1], p->normal[2]};
-        const float     front = glm::dot(start, n) - p->dist;
-        const float     back  = glm::dot(end, n) - p->dist;
-        if ((back < 0.f) == (front < 0.f))
-        {
-            node = node->children[front < 0.f];
-            continue;
-        }
-        const glm::vec3 mid = start + (end - start) * (front / (front - back));
-        if (const msurface_t* s = surfaceAlong(m, node->children[front < 0.f], start, mid, depth + 1))
-        {
-            return s;
-        }
-        const msurface_t* surf = m->surfaces + node->firstsurface;
-        for (unsigned int i = 0; i < node->numsurfaces; i++, surf++)
-        {
-            if (!surf->texinfo || surf->texinfo->texnum < 0 || surf->texinfo->texnum >= m->numtextures ||
-                !m->textures[surf->texinfo->texnum])
-            {
-                continue;
-            }
-            const float* v0 = surf->texinfo->vecs[0];
-            const float* v1 = surf->texinfo->vecs[1];
-            const int ds = static_cast<int>(mid.x * v0[0] + mid.y * v0[1] + mid.z * v0[2] + v0[3]) - surf->texturemins[0];
-            const int dt = static_cast<int>(mid.x * v1[0] + mid.y * v1[1] + mid.z * v1[2] + v1[3]) - surf->texturemins[1];
-            if (ds >= 0 && dt >= 0 && ds <= surf->extents[0] && dt <= surf->extents[1])
-            {
-                return surf;
-            }
-        }
-        node = node->children[front >= 0.f];
-        return surfaceAlong(m, node, mid, end, depth + 1);
-    }
-    return nullptr;
-}
-
 // The texture's name under the hold at `at` (world) on `ent`'s brush model (nullptr: the world's), "" if none found.
 [[nodiscard]] const char* textureUnder(const glm::vec3& at, edict_t* ent)
 {
@@ -434,9 +385,8 @@ const msurface_t* surfaceAlong(const qmodel_t* m, const mnode_t* node, const glm
         return "";
     }
     const glm::vec3 local = ent ? at - geom::vec(ent->v.origin) : at;
-    const mnode_t*  head  = m->nodes + m->hulls[0].firstclipnode;
     // Down onto the top (the hold is on it, a little in from the lip); else in towards the face under the lip.
-    const msurface_t* s = surfaceAlong(m, head, local + glm::vec3{0.f, 0.f, 4.f}, local - glm::vec3{0.f, 0.f, 12.f}, 0);
+    const msurface_t* s = physsound::surfaceOnSegment(m, local + glm::vec3{0.f, 0.f, 4.f}, local - glm::vec3{0.f, 0.f, 12.f});
     return s ? m->textures[s->texinfo->texnum]->name : "";
 }
 
@@ -458,49 +408,6 @@ const msurface_t* surfaceAlong(const qmodel_t* m, const mnode_t* node, const glm
 namespace qvr::physsound
 {
 
-const msurface_t* surfaceOnSegment(const qmodel_t* m, const glm::vec3& start, const glm::vec3& end)
-{
-    if (!m || m->type != mod_brush || !m->nodes || !m->surfaces)
-    {
-        return nullptr;
-    }
-    return surfaceAlong(m, m->nodes + m->hulls[0].firstclipnode, start, end, 0);
-}
-
-Material materialOfTexture(const char* texture)
-{
-    switch (blastcarve::materialOf(texture))
-    {
-        case blastcarve::Material::Wood:
-            return Material::Wood;
-        case blastcarve::Material::Metal:
-            return Material::Metal;
-        case blastcarve::Material::Brick:
-            return Material::Brick;
-        case blastcarve::Material::Dirt:
-            return Material::Dirt;
-        case blastcarve::Material::Stone:
-        case blastcarve::Material::Rock:
-            return Material::Stone;
-        case blastcarve::Material::Unknown:
-        case blastcarve::Material::Count:
-            break;
-    }
-    switch (debris::materialOf(texture))
-    {
-        case debris::Material::Wood:
-            return Material::Wood;
-        case debris::Material::Metal:
-            return Material::Metal;
-        case debris::Material::Brick:
-            return Material::Brick;
-        case debris::Material::Natural:
-            return Material::Dirt;
-        default:
-            return Material::Stone;
-    }
-}
-
 const char* breakSound(Material material, const glm::vec3& at, float volume)
 {
     const int m = static_cast<int>(material);
@@ -510,7 +417,7 @@ const char* breakSound(Material material, const glm::vec3& at, float volume)
         return "";
     }
     const char* name = "";
-    return emit(0, 0, pick(impactSets[m][2], state.impacts[m][2], &name), volume, 1.f, at, jitter()) ? name : "";
+    return emit(0, 0, pick(impactSets[m][2], state.impacts[m][2], &name), volume, 1.f, at, jitterPitch()) ? name : "";
 }
 
 Material materialOf(edict_t* ent, const qmodel_t* model)
@@ -624,6 +531,7 @@ const char* materialName(Material m)
 
 void precache()
 {
+    state.stealthFn = progs::bindings().isVrProgs ? progs::findFunction("VR_Stealth_PropNoise") : 0;
     state.bodies.clear();
     state.scraping.clear();
     state.hits.clear();
@@ -677,7 +585,7 @@ bool emitSound(int ent, int channel, int index, float volume, float attenuation,
 
 float jitterPitch()
 {
-    return jitter();
+    return jitterPitch(state.pickState);
 }
 
 void hit(int num, Material material, float mass, float speed, const glm::vec3& at, bool body)
@@ -727,20 +635,11 @@ void slide(int num, Material material, float mass, float slip, float press, cons
     }
 }
 
-// The QC's VR_Stealth_PropNoise, looked up once per progs loaded.
-const dprograms_t* stealthFnProgs = nullptr;
-func_t             stealthFn      = 0;
-
 // A played knock is a noise the monsters may hear (QC vr_stealth.qc VR_Stealth_PropNoise; the stealth AI): the QC
 // globals it may clobber put back after (as vr_box3d.cpp's QcCallGuard).
 void stealthNoise(int num, float volume)
 {
-    if (stealthFnProgs != qcvm->progs)
-    {
-        stealthFnProgs = qcvm->progs;
-        stealthFn      = progs::findFunction("VR_Stealth_PropNoise");
-    }
-    const func_t fn = stealthFn;
+    const func_t fn = state.stealthFn;
     if (!fn || vr_ai_enhanced.value == 0.f || vr_stealth_noise.value == 0.f)
     {
         return;
@@ -834,7 +733,7 @@ void frameEnd()
         const char* name        = "";
         const int   index       = pick(impactSets[m][w], state.impacts[m][w], &name);
         const float attenuation = h.volume > 0.35f ? 1.f : 1.5f;
-        if (!emit(h.num, 0, index, h.volume, attenuation, h.at, jitter()))
+        if (!emit(h.num, 0, index, h.volume, attenuation, h.at, jitterPitch()))
         {
             continue;
         }
@@ -1000,26 +899,30 @@ const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& nor
     if (wall)
     {
         // (impacts) A wall jump's: the sole's short dull impact on a hard wall; on wood or metal its knock, lighter.
-        played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume, 1.f, at, jitter()) ? 1 : 0;
+        played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume, 1.f, at, jitterPitch()) ? 1 : 0;
         if (kind != GrabKind::Stone)
         {
             const int mat = static_cast<int>(kind == GrabKind::Wood ? Material::Wood : Material::Metal);
-            played += emit(0, 0, pick(impactSets[mat][1], state.impacts[mat][1]), volume * 0.5f, 1.f, at, jitter()) ? 1 : 0;
+            played += emit(0, 0, pick(impactSets[mat][1], state.impacts[mat][1]), volume * 0.5f, 1.f, at, jitterPitch())
+                          ? 1
+                          : 0;
         }
     }
     else
     {
         // (walljump3) A stomp's: the boot planted hard, and under it the material's heavy knock (wood, metal) or a
         // heavy step's thud (stone), from the world at the contact: always solid.
-        played += emit(0, 0, pick(plantSet, state.plants), volume, 1.f, at, jitter()) ? 1 : 0;
+        played += emit(0, 0, pick(plantSet, state.plants), volume, 1.f, at, jitterPitch()) ? 1 : 0;
         if (kind == GrabKind::Stone)
         {
-            played += emit(0, 0, pick(thudSet, state.thuds), volume * 0.8f, 1.f, at, jitter()) ? 1 : 0;
+            played += emit(0, 0, pick(thudSet, state.thuds), volume * 0.8f, 1.f, at, jitterPitch()) ? 1 : 0;
         }
         else
         {
             const int mat = static_cast<int>(kind == GrabKind::Wood ? Material::Wood : Material::Metal);
-            played += emit(0, 0, pick(impactSets[mat][2], state.impacts[mat][2]), volume * 0.8f, 1.f, at, jitter()) ? 1 : 0;
+            played += emit(0, 0, pick(impactSets[mat][2], state.impacts[mat][2]), volume * 0.8f, 1.f, at, jitterPitch())
+                          ? 1
+                          : 0;
         }
     }
     const char* name = kind == GrabKind::Wood ? "wood" : kind == GrabKind::Metal ? "metal" : "stone";
@@ -1058,11 +961,11 @@ const char* wallKickOff(edict_t* player, const glm::vec3& at, edict_t* target, f
     const qmodel_t* m     = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
     const bool      prop  = box3d::isBox3DProp(NUM_FOR_EDICT(target));
     const Material  mat   = prop ? materialOf(target, m) : Material::Soft;
-    played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume * (prop ? 0.8f : 0.6f), 1.f, at, jitter()) ? 1 : 0;
+    played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume * (prop ? 0.8f : 0.6f), 1.f, at, jitterPitch()) ? 1 : 0;
     if (mat != Material::None)
     {
         const int k = static_cast<int>(mat);
-        played += emit(0, 0, pick(impactSets[k][1], state.impacts[k][1]), volume * 0.6f, 1.f, at, jitter()) ? 1 : 0;
+        played += emit(0, 0, pick(impactSets[k][1], state.impacts[k][1]), volume * 0.6f, 1.f, at, jitterPitch()) ? 1 : 0;
     }
     const char* name = prop ? materialName(mat) : "body";
     if (debug())
@@ -1119,7 +1022,7 @@ const char* stomp(edict_t* player, const glm::vec3& at, edict_t* target, edict_t
     {
         return "";
     }
-    played += emit(0, 0, pick(impactSets[k][2], state.impacts[k][2]), volume, 1.f, at, jitter()) ? 1 : 0;
+    played += emit(0, 0, pick(impactSets[k][2], state.impacts[k][2]), volume, 1.f, at, jitterPitch()) ? 1 : 0;
     if (debug())
     {
         Con_Printf("physsound: %.2f %d stomps on %d (%s): %s, volume %.2f, %d sounds\n",
@@ -1170,7 +1073,7 @@ void ropeCut(int rope, const glm::vec3& at)
     {
         return;
     }
-    (void)ropeEmit(rope, ropeCutSet, state.ropeCuts, za::min(volume, 1.f), at, jitter());
+    (void)ropeEmit(rope, ropeCutSet, state.ropeCuts, za::min(volume, 1.f), at, jitterPitch());
 }
 
 void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial material)
@@ -1193,8 +1096,8 @@ void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial mater
     const int     soft   = static_cast<int>(Material::Soft);
     constexpr int medium = 1;
     const bool made = material != RopeMaterial::Rope
-                          ? ropeEmit(rope, grabSets[k], state.grabs[k], volume, at, jitter())
-                          : ropeEmit(rope, impactSets[soft][medium], state.impacts[soft][medium], volume, at, jitter());
+                          ? ropeEmit(rope, grabSets[k], state.grabs[k], volume, at, jitterPitch())
+                          : ropeEmit(rope, impactSets[soft][medium], state.impacts[soft][medium], volume, at, jitterPitch());
     if (made)
     {
         b.ropeGrabNext = qcvm->time + ropeGap;
@@ -1228,7 +1131,7 @@ bool ropeSlideGrain(edict_t* player, int rope, RopeMaterial material)
     const int       k    = static_cast<int>(m);
     const char*     name = "";
     const glm::vec3 at{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
-    if (!emit(NUM_FOR_EDICT(player), ropeSlideChannel, pick(scrapeSets[k], state.scrapes[k], &name), volume, 1.f, at, jitter()))
+    if (!emit(NUM_FOR_EDICT(player), ropeSlideChannel, pick(scrapeSets[k], state.scrapes[k], &name), volume, 1.f, at, jitterPitch()))
     {
         return false;
     }
@@ -1269,7 +1172,7 @@ void chainMoves(int rope, const glm::vec3& at, float speed, float jostle)
     const float   fast  = za::clamp((jostle - knock) / (3.f * knock), 0.f, 1.f);
     constexpr int light = 0; // (the light knocks: a link's)
     const int     m     = static_cast<int>(Material::Metal);
-    if (ropeEmit(rope, impactSets[m][light], state.impacts[m][light], volume * (0.33f + 0.67f * fast), at, jitter()))
+    if (ropeEmit(rope, impactSets[m][light], state.impacts[m][light], volume * (0.33f + 0.67f * fast), at, jitterPitch()))
     {
         b.ropeNext = qcvm->time + 0.6 - 0.35 * fast;
         b.ropeClinks++;

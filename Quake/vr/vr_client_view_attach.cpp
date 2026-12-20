@@ -113,10 +113,6 @@ namespace carvesupport
 {
 void applyToSeatsImpl(const qmodel_s* world, za::U32 grid, za::U32 serial, za::Vector<Item>& items);
 }
-namespace carvedecor
-{
-bool supportGoneImpl(const glm::vec3& root, const glm::vec3& into, float depth);
-}
 namespace rigstudio
 {
 glm::vec3 strikeQueryImpl(int ent);
@@ -341,7 +337,6 @@ void attachAll()
     h.carveviewBore              = carveview::boreImpl;
     h.carveviewRubbleFx          = carveview::rubbleFxImpl;
     h.carvesupportApplyToSeats   = carvesupport::applyToSeatsImpl;
-    h.carvedecorSupportGone      = carvedecor::supportGoneImpl;
     h.rigstudioStrikeQuery       = rigstudio::strikeQueryImpl;
     h.rigstudioQcHold            = rigstudio::qcHoldImpl;
     h.posestudioQcHold           = posestudio::qcHoldImpl;

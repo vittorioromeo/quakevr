@@ -22,7 +22,7 @@ bool boxesMeet(const glm::vec3& lo, const glm::vec3& hi)
     return any;
 }
 
-bool supportGoneImpl(const glm::vec3& root, const glm::vec3& into, float depth)
+bool supportGone(const glm::vec3& root, const glm::vec3& into, float depth)
 {
     if (!boxesMeet(root, root))
     {

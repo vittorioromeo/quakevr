@@ -20,6 +20,16 @@ struct Item
     int       soundVolume{-1}; // its ambient sound's volume while silenced (-1: not silenced)
 };
 
+// The server consumes each transition once, even when a client refreshed first.
+struct Changes
+{
+    za::Vector<Item> items;
+    int              burning{-1};
+};
+#ifndef QVR_CLIENT_TU
+Changes* takeChanges();
+void     report(int spots);
+#endif
 void applyToSeats(const qmodel_s* world, za::U32 grid, za::U32 serial, za::Vector<Item>& items);
 enum class StaticFlame
 {
