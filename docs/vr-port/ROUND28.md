@@ -16751,4 +16751,15 @@ frame generation 2x, hidden window. Frame ms, beta 12 / beta 13 / fix:
   14.09 -> 11.53. Below the ceiling the same (e1m1 at 120 and 60 fps, 6.3 and 10.9 ms; shared machine, an earlier build of the fix).
 - **Without frame generation** as beta 13 (p50 within 0.01 ms, p95 within 0.08).
 - **Not at beta 12's level**: the hub's worst frames (arch 12.97 ms against 7.61, pines 10.24 against 7.65) and the arch's p99.
+  - The arch's frames of 8.3 ms (its p99): the GPU needs all of the two refreshes a frame has there (5.5 of 5.56 ms). In a trace
+    such a frame's generated image was finished 0.1 ms after its refresh and waited for the next one. It came about every 8
+    frames for a while, 5 times in 999 frames; with 9 % more pixels 16 times. Beta 12 is slower there (6.1 ms) and not at the
+    ceiling. Only a cheaper frame helps.
+  - The one worst frame of each run (10 to 13 ms in the hub) lies outside `vr_dlssfg_bench`'s own frames, whose worst is 8.5 in the
+    arch and 6.1 in the pines. Most likely it is that bench printing its results while `vr_bench` still counts: the run's most heap
+    allocations in one frame (245) fit it. Not proven: without that bench the worst was 8.4 ms in one run, 15.1 in another, and
+    other games disturbed the last two.
+- **Tests** on the branch merged with next 4002a13a43: dlssfg_test.sh 9/0, presented images 0 pixels wrong (6 cases), d3dfail 10/0,
+  reflex 3/0, permdecal pass, e1m1 smoke. Failing the same way on plain next (NEXT_FAILS.md): flathdr_test.sh 4/1 (the hub's colour
+  match) and the control of teleporter_edges' quake section.
 - All of it in a hidden window; his fullscreen one is not measured.
