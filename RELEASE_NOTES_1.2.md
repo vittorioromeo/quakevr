@@ -1,4 +1,4 @@
-<!-- DRAFT 1.2.0 | Updated through beta 12, 2026-12-20. Confirm the final protocol and release build before publishing. -->
+<!-- DRAFT 1.2.0 | Updated through beta 13, 2026-12-20. Confirm the final protocol and release build before publishing. -->
 
 **Quake VR: UNLEASHED 1.2.0** brings back online co-op and deathmatch, adds local splitscreen for up to four players, and runs standalone on Meta Quest. You can tear open Quake’s levels, drag a struggling enemy off balance, and play Dwell and Quoth alongside Arcane Dimensions. For the changes in each preview, see the [beta release notes](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md). Report bugs through Options > Create Bug Report and attach the ZIP.
 
@@ -6,7 +6,7 @@
 
 ## Before you update
 
-- **Multiplayer requires matching versions.** Update the host and all clients together. Beta 12 uses network version 76.
+- **Multiplayer requires matching versions.** Update the host and all clients together. Beta 13 uses network version 77.
 - **Mods that bring their own progs.dat don't run** (the game code is built into the engine now). Arcane Dimensions, Quoth and Dwell are unaffected.
 - **On the Quest**, players coming from beta 1 or beta 2 must uninstall the old app once, and back up their saves first. Later betas update normally.
 - Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an old default move to the new one, and values you changed stay yours.
