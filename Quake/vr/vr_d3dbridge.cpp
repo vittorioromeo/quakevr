@@ -203,6 +203,7 @@ struct Bridge
     // the present thread
     HANDLE             threadHandle = nullptr;
     HANDLE             beatTimer    = nullptr; // the present thread's high-resolution waitable timer (nullptr: Sleep's)
+    HANDLE             aheadEvent   = nullptr; // set as each job's images are made: one behind this beat is waiting
     CRITICAL_SECTION   lock{};
     CONDITION_VARIABLE changed{};
     Job                jobs[kJobs];
@@ -1144,16 +1145,29 @@ void compareImages()
     Con_Printf("d3dbridge_check: %dx%d, %d pixels differ\n", w, h, differ);
 }
 
+// The images of the job after `job` are made already
+[[nodiscard]] bool nextMade(unsigned job)
+{
+    EnterCriticalSection(&bridge.lock);
+    const bool made = bridge.submitted != job && bridge.ready->GetCompletedValue() >= bridge.jobs[(job + 1) % kJobs].ready;
+    LeaveCriticalSection(&bridge.lock);
+    return made;
+}
+
 // The present thread: each job's images presented in order, evenly spaced. Its waits on its own high-resolution
 // waitable timer, to 0.3 ms before the time, then a spin: Sleep wakes on the system timer's ticks, 15.6 ms apart while
 // Windows 11 ignores the process's 1 ms timer resolution (its window covered or hidden; vr_sleep.cpp), longer than
 // the beat (fgperf).
-void waitUntil(double t)
+// The beat's wait, in `job`. Cut short once the GPU has made the next job's images: the beat is then longer than the
+// frames are, and the main thread would wait on it for its image sets (after a slow stretch it did for about 25 frames,
+// each as long as the beat the last ones had set). With the GPU the limit the next images come a whole frame after
+// these, the beat's waits are over by then.
+void waitUntil(double t, unsigned job)
 {
     for (;;)
     {
         const double left = t - now();
-        if (left <= 0.0)
+        if (left <= 0.0 || nextMade(job))
         {
             return;
         }
@@ -1163,7 +1177,8 @@ void waitUntil(double t)
             due.QuadPart = -static_cast<LONGLONG>((left - 0.0003) * 1e7); // (relative, 100 ns units)
             if (SetWaitableTimer(bridge.beatTimer, &due, 0, nullptr, nullptr, FALSE))
             {
-                WaitForSingleObject(bridge.beatTimer, 100);
+                const HANDLE either[2] = {bridge.beatTimer, bridge.aheadEvent};
+                WaitForMultipleObjects(bridge.aheadEvent ? 2 : 1, either, FALSE, 100);
                 continue;
             }
         }
@@ -1208,8 +1223,8 @@ DWORD WINAPI presentThread(void*)
         for (int i = 0; i < job.count; i++)
         {
             const double target = last + (i == 0 ? 0.5 : 1.0) * job.spacing;
-            waitUntil(target);
-            last                 = q_max(now(), target);
+            waitUntil(target, job.id);
+            last                 = now(); // (not `target`: a wait cut short ends before it)
             const HRESULT hr     = presentImage(bridge.thread,
                                                 job.images[i],
                                                 job.interval,
@@ -1628,10 +1643,14 @@ unsigned presentFrames(const Image* images, int count, int interval, double spac
     if (!bridge.threadHandle)
     {
         // (the main thread's presents were on the same present recorder and queue: the thread's follow in order)
-        bridge.beatTimer    = CreateWaitableTimerExW(nullptr,
-                                                     nullptr,
-                                                     0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
-                                                     TIMER_ALL_ACCESS);
+        bridge.beatTimer = CreateWaitableTimerExW(nullptr,
+                                                  nullptr,
+                                                  0x00000002 /* CREATE_WAITABLE_TIMER_HIGH_RESOLUTION */,
+                                                  TIMER_ALL_ACCESS);
+        if (!bridge.aheadEvent)
+        {
+            bridge.aheadEvent = CreateEventW(nullptr, FALSE, FALSE, nullptr);
+        }
         bridge.threadHandle = CreateThread(nullptr, 0, presentThread, nullptr, 0, nullptr);
         if (!bridge.threadHandle)
         {
@@ -1655,7 +1674,11 @@ unsigned presentFrames(const Image* images, int count, int interval, double spac
     job.interval = interval;
     job.spacing  = spacing;
     job.ready    = markReady(); // (the caller handed the images over: unlockForD3D)
-    job.id       = ++bridge.submitted;
+    if (bridge.aheadEvent)
+    {
+        bridge.ready->SetEventOnCompletion(job.ready, bridge.aheadEvent);
+    }
+    job.id = ++bridge.submitted;
     WakeAllConditionVariable(&bridge.changed);
     const bool threadFailed = bridge.threadFailed;
     LeaveCriticalSection(&bridge.lock);

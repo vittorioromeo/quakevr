@@ -117,7 +117,8 @@ struct Bench
 {
     int      left            = 0; // frames to go (0: none)
     int      total           = 0;
-    int      warmup          = 0;     // frames left out first (the map's start, NGX's first frames)
+    int      warmup          = 0; // frames left out first (the map's start, NGX's first frames)
+    int      slowMs          = 0; // the last 40 of those made this much longer (a slow stretch just before the clock)
     bool     started         = false; // (the clock starts at the first present after the command)
     double   start           = 0.0;
     unsigned presentsAtStart = 0;
@@ -167,7 +168,8 @@ struct Fg
     bool              generated    = false; // the last present had generated frames (the FPS counter's multiplier)
     bool              reset        = true;
     double            lastTime     = 0.0;
-    double            interval     = 1.0 / 60.0; // the real frames' (smoothed)
+    double            times[5]     = {}; // the last real frames' intervals, in turn (0: none yet)
+    unsigned          timesIn      = 0;
     unsigned          fgFrames     = 0;
     unsigned          paused       = 0;
     unsigned          fails        = 0;
@@ -731,6 +733,28 @@ int multiplier()
     return wanted() ? 1 + za::clamp(static_cast<int>(vr_flat_dlss_fg.value), 1, fg.maxCount) : 1;
 }
 
+// The real frames' interval, the beat's: the median of the last ones, so that one long frame doesn't stretch it and a
+// slow stretch's end shows within three frames (the mean it was took about 25).
+[[nodiscard]] double frameInterval()
+{
+    const int n = static_cast<int>(q_min(fg.timesIn, 5u));
+    if (n == 0)
+    {
+        return 1.0 / 60.0;
+    }
+    double sorted[5];
+    for (int i = 0; i < n; i++)
+    {
+        int at = i;
+        for (; at > 0 && sorted[at - 1] > fg.times[i]; at--)
+        {
+            sorted[at] = sorted[at - 1];
+        }
+        sorted[at] = fg.times[i];
+    }
+    return sorted[n / 2];
+}
+
 bool present(int interval)
 {
 #ifdef QVR_DLSSFG
@@ -831,10 +855,10 @@ bool present(int interval)
     const double dt  = now - fg.lastTime;
     if (!fg.reset && dt > 0.0 && dt < 0.1)
     {
-        fg.interval = 0.8 * fg.interval + 0.2 * dt;
+        fg.times[fg.timesIn++ % 5] = dt;
     }
     fg.lastTime = now;
-    s.job       = d3dbridge::presentFrames(images, count + 1, interval, fg.interval / (count + 1));
+    s.job       = d3dbridge::presentFrames(images, count + 1, interval, frameInterval() / (count + 1));
     fg.reset    = false;
     fg.cur      = (fg.cur + 1) % kSets;
     fg.fgFrames++;
@@ -1025,6 +1049,10 @@ void benchPresent(double presentSeconds)
     const double now = Sys_DoubleTime();
     if (b.warmup > 0)
     {
+        if (b.slowMs > 0 && b.warmup <= 40)
+        {
+            Sys_Sleep(static_cast<unsigned long>(b.slowMs));
+        }
         b.warmup--;
         return;
     }
@@ -1078,7 +1106,8 @@ void benchPresent(double presentSeconds)
 
 void registerCommands()
 {
-    // vr_dlssfg_bench <frames>: that many frames timed on the clock (run it with vr_fixed_frames 0), then its line
+    // vr_dlssfg_bench <frames> [slow ms]: that many frames timed on the clock (run it with vr_fixed_frames 0), then its
+    // line; with a second number the 40 frames before them are slowed by it (does the beat recover?)
     Cmd_AddCommand("vr_dlssfg_bench",
                    []
     {
@@ -1086,6 +1115,7 @@ void registerCommands()
         fg.bench.total  = Cmd_Argc() > 1 ? q_max(30, atoi(Cmd_Argv(1))) : 600;
         fg.bench.left   = fg.bench.total;
         fg.bench.warmup = 90;
+        fg.bench.slowMs = Cmd_Argc() > 2 ? CLAMP(0, atoi(Cmd_Argv(2)), 90) : 0;
     });
     Cmd_AddCommand("vr_dlssfg_stats", [] { Con_Printf("%s\n", statusLine()); });
     // vr_dlssfg_shot: the next generated frame written with its real frame and HUD-less copy (dlssfg_*.png)
