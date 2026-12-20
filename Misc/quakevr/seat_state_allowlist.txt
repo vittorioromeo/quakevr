@@ -522,6 +522,7 @@ Quake/vr/vr_findradius.cpp|lists Scratch Reusable findradius buffers, released a
 Quake/vr/vr_findradius.cpp|movers Cache The server maintains one moving entity set.
 Quake/vr/vr_findradius.cpp|mayMove Cache Mover lookup accelerates server queries for every player.
 Quake/vr/vr_fireparticles.cpp|emitters Cache Emission state belongs to scene fire sources.
+Quake/vr/vr_flame_wind_test.cpp|scene ClientScene The flame wind test's run, one for all local views, gone with its map.
 Quake/vr/vr_flamewobble.cpp|springs Cache A spring is keyed by the flame source.
 Quake/vr/vr_flashlight.cpp|flashlightScratch Scratch Reusable flashlight buffers, released at map change.
 Quake/vr/vr_flatholster.cpp|bodyScratch Scratch Reusable holster menu body buffers, released at map change.

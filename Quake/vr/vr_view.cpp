@@ -7724,7 +7724,10 @@ extern "C" void VR_SetupViewEntities()
         geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
         geomodwater::addToScene(ctx.client().worldmodel != nullptr, ctx.client().time); // the floods (vr_geomod_water.cpp)
         fireparticles::frame();
-        flamewobble::frame(); // flames stirred by a fast hand (vr_flamewobble.cpp)
+        {
+            QVR_PROFILE("flame wobble");
+            flamewobble::frame(); // flames stirred by a fast hand, bent by the wind (vr_flamewobble.cpp)
+        }
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
         goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
         grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)

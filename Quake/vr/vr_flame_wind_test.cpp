@@ -5,7 +5,6 @@
 #include "q_stdinc.h"
 #include "q_types.h"
 #include "q_defs.h"
-#include "client.h"
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
@@ -20,9 +19,11 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
+#include "vr_client_scene.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weather.hpp"
+#include "vr_weather_test.hpp"
 #include "vr_wind.hpp"
 
 namespace qvr::flamewindtest
@@ -32,6 +33,7 @@ namespace
 
 constexpr const char* testName = "flame_wind_test";
 constexpr za::U32     carried  = 0x2fffeu; // the carried flame's key: a torch's, of no entity
+constexpr za::U32     indoor   = 0x2fffdu; // ... and of one that stands under a roof
 constexpr float       walk     = 3.f;      // seconds it is carried for
 constexpr int         longest  = 3000;     // frames waited for anything
 
@@ -47,41 +49,47 @@ struct Watched
 
 struct Test
 {
+    bool                asked{false};
     int                 step{0}, frames{0};
     testkit::Tally      tally;
     weather::Weather    before;
     za::Vector<Watched> flames;
-    glm::vec3           from{0.f}, to{0.f};
+    glm::vec3           from{0.f}, to{0.f};                // the carried one's way: from the open to under a roof
+    bool                roofed{false};                     // such a place found
     double              now{0.0}, started{0.0}, last{0.0}; // the game's clock this frame, as it set out, the last frame
     float               openWas{0.f}, openFirst{0.f}, drop{0.f}, jump{0.f};
     glm::vec2           leanWas{0.f};
     int                 gusts{0};
 };
-Test test; // seat-shared: one test at a time
+mem::ClientScene<Test> scene{"flame wind test"}; // one at a time, gone with its map
+[[nodiscard]] Test&    test()
+{
+    return scene.get();
+}
 
 void next()
 {
-    ++test.step;
-    test.frames = 0;
+    ++test().step;
+    test().frames = 0;
 }
 
 void check(const bool ok, const char* what)
 {
-    test.tally.check(ok, testName, what);
+    test().tally.check(ok, testName, what);
 }
 
 void finish()
 {
-    weather::set(test.before);
-    test.tally.verdict(testName);
-    test.step = 0;
+    weather::set(test().before);
+    test().tally.verdict(testName);
+    test().step = 0;
 }
 
 // Every flame that stays, once the sky over all of them is known.
 [[nodiscard]] bool found()
 {
     const int n = flamewobble::blownCount();
-    test.flames.clear();
+    test().flames.clear();
     for (int i = 0; i < n; ++i)
     {
         const flamewobble::Blown b = flamewobble::blownAt(i);
@@ -92,9 +100,9 @@ void finish()
         Watched w;
         w.at  = b.at;
         w.sky = b.sky;
-        test.flames.pushBack(w);
+        test().flames.pushBack(w);
     }
-    return n > 0;
+    return n > (test().roofed ? 1 : 0);
 }
 
 void watch()
@@ -102,7 +110,7 @@ void watch()
     for (int i = 0; i < flamewobble::blownCount(); ++i)
     {
         const flamewobble::Blown b = flamewobble::blownAt(i);
-        for (Watched& w : test.flames)
+        for (Watched& w : test().flames)
         {
             if (glm::distance(w.at, b.at) > 1.f)
             {
@@ -113,12 +121,12 @@ void watch()
             if (glm::length(gust) > w.gust)
             {
                 w.gust     = glm::length(gust);
-                w.gustTime = test.now;
+                w.gustTime = test().now;
             }
             if (lean > w.lean)
             {
                 w.lean     = lean;
-                w.leanTime = test.now;
+                w.leanTime = test().now;
                 w.along    = glm::length(gust) > 0.05f ? glm::dot(b.lean, gust) / (lean * glm::length(gust)) : 1.f;
             }
             break;
@@ -131,7 +139,7 @@ void watched()
     int    open = 0, closed = 0;
     float  least = 1e9f, most = 0.f, indoors = 0.f, along = 1.f;
     double late = 0.0;
-    for (const Watched& w : test.flames)
+    for (const Watched& w : test().flames)
     {
         if (w.sky <= 0.f)
         {
@@ -150,7 +158,7 @@ void watched()
     Con_Printf(
         "flame_wind_test: %d flames: %d in the open leant %.2f to %.2f in the gust (its way %.2f, %.2f s off its "
         "top), %d under a roof %.3f at the most\n",
-        static_cast<int>(test.flames.size()),
+        static_cast<int>(test().flames.size()),
         open,
         static_cast<double>(open > 0 ? least : 0.f),
         static_cast<double>(most),
@@ -168,13 +176,14 @@ void watched()
 
 void test_f()
 {
-    if (!cl.worldmodel || cls.state != ca_connected || test.step != 0)
-    {
-        Con_Printf("flame_wind_test: on a map, once at a time\n");
-        return;
-    }
-    test        = Test{};
-    test.before = weather::now();
+    test().asked = true; // (from the next frame on a map)
+}
+
+void start()
+{
+    test()        = Test{};
+    test().before = weather::now();
+    test().roofed = weathertest::dryPlace(test().to); // (by the rain's map: before this weather, which has none)
     weather::Weather w;
     w.wind = 2.f;
     w.gust = 0.6f;
@@ -186,47 +195,45 @@ void test_f()
 
 void frame()
 {
-    if (test.step == 0)
+    if (test().asked)
+    {
+        start();
+    }
+    if (test().step == 0)
     {
         return;
     }
-    if (!cl.worldmodel || cls.state != ca_connected)
+    if (test().roofed && test().step < 3)
     {
-        check(false, "the map gone");
-        finish();
-        return;
+        static_cast<void>(flamewobble::source(indoor, test().to - glm::vec3{0.f, 0.f, 10.f}, 20.f, -1));
     }
-    const int f = test.frames++;
-    test.now    = cl.time;
-    switch (test.step)
+    const int f = test().frames++;
+    test().now  = gusts::clock();
+    switch (test().step)
     {
         case 1:
             if (f > 60 && found())
             {
-                test.gusts = gusts::count();
+                test().gusts = gusts::count();
                 gusts::blowNow();
                 next();
             }
             break;
         case 2:
             watch();
-            if (gusts::count() > test.gusts &&
-                test.now > gusts::gust(0).start + static_cast<double>(gusts::gust(0).length) + 1.5)
+            if (gusts::count() > test().gusts &&
+                test().now > gusts::gust(0).start + static_cast<double>(gusts::gust(0).length) + 1.5)
             {
                 watched();
-                const Watched *open = nullptr, *closed = nullptr;
-                for (const Watched& w : test.flames)
+                for (const Watched& w : test().flames)
                 {
-                    open   = w.sky >= 1.f ? &w : open;
-                    closed = w.sky <= 0.f ? &w : closed;
+                    test().from = w.sky >= 1.f ? w.at : test().from;
                 }
-                if (!open || !closed)
+                if (test().tally.failed > 0)
                 {
                     finish();
                     return;
                 }
-                test.from = open->at;
-                test.to   = closed->at;
                 gusts::blowNow();
                 next();
             }
@@ -235,38 +242,38 @@ void frame()
         {
             if (f == 0)
             {
-                test.started = test.now + 1.0;
+                test().started = test().now + 1.0;
             }
-            const float t = za::clamp(static_cast<float>(test.now - test.started) / walk, 0.f, 1.f);
+            const float t = za::clamp(static_cast<float>(test().now - test().started) / walk, 0.f, 1.f);
             static_cast<void>(
-                flamewobble::source(carried, glm::mix(test.from, test.to, t) - glm::vec3{0.f, 0.f, 10.f}, 20.f, -1));
+                flamewobble::source(carried, glm::mix(test().from, test().to, t) - glm::vec3{0.f, 0.f, 10.f}, 20.f, -1));
             const flamewobble::Blown b  = flamewobble::blownSource(carried);
-            const float              dt = static_cast<float>(test.now - test.last);
-            if (b.looked && test.openFirst == 0.f)
+            const float              dt = static_cast<float>(test().now - test().last);
+            if (b.looked && test().openFirst == 0.f)
             {
-                test.openFirst = b.open;
+                test().openFirst = b.open;
             }
             else if (b.looked && dt > 0.f)
             {
-                test.drop = za::max(test.drop, za::max(b.open - test.openWas, test.openWas - b.open) / dt);
-                test.jump = za::max(test.jump, glm::distance(b.lean, test.leanWas));
+                test().drop = za::max(test().drop, za::max(b.open - test().openWas, test().openWas - b.open) / dt);
+                test().jump = za::max(test().jump, glm::distance(b.lean, test().leanWas));
             }
-            test.openWas = b.open;
-            test.leanWas = b.lean;
-            test.last    = test.now;
-            if (test.now > test.started + static_cast<double>(walk) + 2.5)
+            test().openWas = b.open;
+            test().leanWas = b.lean;
+            test().last    = test().now;
+            if (test().now > test().started + static_cast<double>(walk) + 2.5)
             {
                 Con_Printf(
                     "flame_wind_test: carried under a roof: the wind on it %.2f to %.2f, at most %.2f of it a second, "
                     "its lean %.3f a frame at the most, %.3f at the end\n",
-                    static_cast<double>(test.openFirst),
+                    static_cast<double>(test().openFirst),
                     static_cast<double>(b.open),
-                    static_cast<double>(test.drop),
-                    static_cast<double>(test.jump),
+                    static_cast<double>(test().drop),
+                    static_cast<double>(test().jump),
                     static_cast<double>(glm::length(b.lean)));
-                check(test.openFirst > 0.99f && b.open == 0.f, "carried in: the wind on it all, then none");
-                check(test.drop > 0.f && test.drop < 1.1f / flamewobble::DOOR_TIME, "... eased");
-                check(test.jump < 0.08f, "... no jump");
+                check(test().openFirst > 0.99f && b.open == 0.f, "carried in: the wind on it all, then none");
+                check(test().drop > 0.f && test().drop < 1.1f / flamewobble::DOOR_TIME, "... eased");
+                check(test().jump < 0.08f, "... no jump");
                 check(glm::length(b.lean) < 0.01f, "... upright in there");
                 weather::set(weather::Weather{});
                 next();
@@ -284,7 +291,7 @@ void frame()
             finish();
             break;
     }
-    if (test.step != 0 && test.frames > longest)
+    if (test().step != 0 && test().frames > longest)
     {
         check(false, "stuck");
         finish();

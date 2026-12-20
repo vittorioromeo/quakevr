@@ -7,6 +7,6 @@ namespace qvr::flamewindtest
 {
 
 void registerCommands();
-void frame(); // once a host frame, after the gusts' (vr_weather.cpp)
+void frame(); // once a host frame on a map, after the gusts' (vr_weather.cpp)
 
 } // namespace qvr::flamewindtest
