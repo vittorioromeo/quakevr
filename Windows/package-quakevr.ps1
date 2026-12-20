@@ -107,6 +107,7 @@ if ($DryRun) {
     $licenseFiles.Keys | ForEach-Object { "licenses/$_" }
     if ($haveDlssModule) { "licenses/nvidia-dlss.txt" }
     "QuakeVR.bat"
+    "QuakeVR Flat Screen.bat"
     "README-QuakeVR.txt"
     "manifest.json"
     return
@@ -188,7 +189,8 @@ if ($haveEricw) {
     Write-Warning "ericw-tools not found in $ericw (QVR_ERICW_TOOLS): the package has no light.exe, so the in-game relighting needs the player's own (vr_relight_tool)"
 }
 
-Set-Content -Encoding ascii (Join-Path $dist "QuakeVR.bat") "@echo off`r`nstart `"`" `"%~dp0ironwail.exe`" -game quakevr %*`r`n"
+Set-Content -Encoding ascii (Join-Path $dist "QuakeVR.bat") "@echo off`r`nstart `"`" `"%~dp0ironwail.exe`" -game quakevr -vrmode %*`r`n"
+Set-Content -Encoding ascii (Join-Path $dist "QuakeVR Flat Screen.bat") "@echo off`r`nstart `"`" `"%~dp0ironwail.exe`" -game quakevr -flatscreenmode %*`r`n"
 
 Set-Content -Encoding ascii (Join-Path $dist "README-QuakeVR.txt") @"
 Quake VR (Ironwail + OpenXR)
@@ -198,9 +200,10 @@ it tells the game where Quake is. The steps below are for the zip.
 
 1. Copy everything here into your Quake folder (the one containing id1). Scourge of Armagon
    (hipnotic) and Dissolution of Eternity (rogue) are used automatically if installed.
-2. Start your OpenXR runtime (SteamVR, Oculus, Virtual Desktop...) and put the headset on.
-3. Run QuakeVR.bat (or ironwail.exe: a shortcut of your own to it works too; mods go after it
-   as -game <mod>).
+2. In VR: connect your headset (SteamVR, Virtual Desktop, Link...), then run QuakeVR.bat.
+   Without a headset: run "QuakeVR Flat Screen.bat".
+3. Mods go after either as -game <mod>. A shortcut of your own to ironwail.exe works too: with
+   neither -vrmode nor -flatscreenmode on it, the game asks, and can remember your answer.
 
 If the game crashes, it writes a crash report in quakevr\crash (a .txt and a .dmp; its message
 names them): please attach both to the bug report, with the build named at the bottom of VR Settings
@@ -208,7 +211,7 @@ names them): please attach both to the bug report, with the build named at the b
 
 Options > VR Settings has the comfort, body, weapon and display settings. The controller
 buttons are ordinary keys (RTRIGGER, LSHOULDER, ABUTTON...) that can be rebound in
-Options > Key Setup or with "bind" in the console. "vr_enabled 0" plays on the monitor.
+Options > Key Setup or with "bind" in the console.
 
 Optional: relit maps and see-through water. id Software's maps can't be distributed, so
 you relight your own copy once, with quakevr\tools\relight_maps.py (Python 3) and

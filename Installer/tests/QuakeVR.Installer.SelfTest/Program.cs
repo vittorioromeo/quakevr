@@ -537,12 +537,19 @@ var tests = new List<(string Name, Action Body)>
     }),
     ("launch arguments and shortcut plan", () =>
     {
-        Eq("-basedir \"C:\\Games\\Quake\" -basedir \"C:\\Users\\p\\QuakeVR\" -game quakevr",
+        Eq("-basedir \"C:\\Games\\Quake\" -basedir \"C:\\Users\\p\\QuakeVR\" -game quakevr -vrmode",
             LaunchCommand.Arguments(@"C:\Games\Quake\", @"C:\Users\p\QuakeVR", LaunchVariant.Vr), "vr (trailing backslash dropped)");
         True(LaunchCommand.Arguments("a", "b", LaunchVariant.Flat).EndsWith(" -flatscreenmode"), "flat");
-        True(LaunchCommand.Arguments("a", "b", LaunchVariant.Log).EndsWith(" -condebug"), "log");
-        True(LaunchCommand.Arguments("a", "b", LaunchVariant.Diagnostics).EndsWith(" -diagnostics"), "diagnostics");
-        True(LaunchCommand.Arguments("a", "b", LaunchVariant.BugReport).EndsWith(" -bugreport"), "bug report");
+        True(LaunchCommand.Arguments("a", "b", LaunchVariant.Log).EndsWith(" -vrmode -condebug"), "log");
+        True(LaunchCommand.Arguments("a", "b", LaunchVariant.Diagnostics).EndsWith(" -vrmode -diagnostics"), "diagnostics");
+        True(LaunchCommand.Arguments("a", "b", LaunchVariant.BugReport).EndsWith(" quakevr -bugreport"), "bug report");
+        // A shortcut from before -vrmode, upgraded; the player's own arguments, the flat one and a new one left alone.
+        const string before = "-basedir \"a\" -basedir \"b\" -game quakevr";
+        Eq(before + " -vrmode", LaunchCommand.Upgraded(before, "a", "b"), "old VR shortcut");
+        Eq(before + " -vrmode -condebug", LaunchCommand.Upgraded(before + " -condebug", "a", "b"), "old log shortcut");
+        True(LaunchCommand.Upgraded(before + " -game ad", "a", "b") is null, "the player's own arguments stay");
+        True(LaunchCommand.Upgraded(before + " -flatscreenmode", "a", "b") is null, "the flat shortcut stays");
+        True(LaunchCommand.Upgraded(before + " -vrmode", "a", "b") is null, "a new one stays");
         var all = ShortcutPlanner.Plan(new ShortcutOptions { DesktopDir = @"T:\Desk", StartMenuDir = @"T:\Prog" }, @"Q:\Quake", @"T:\QVR");
         Eq(8, all.Count, "desktop VR + flat, 6 in the Start menu");
         Eq(@"T:\Prog\Quake VR UNLEASHED\Quake VR UNLEASHED (diagnostics).lnk", all[5].LinkPath, "diagnostics in the Start menu");
@@ -574,6 +581,13 @@ var tests = new List<(string Name, Action Body)>
         Eq(spec.WorkingDirectory, back.WorkingDirectory, "start in");
         Eq(spec.Description, back.Description, "description");
         Eq(spec.IconPath, back.IconPath, "icon");
+        // An update from the console keeps the shortcuts: one from before -vrmode gets it, the player's own stays.
+        var own = spec with { LinkPath = Path.Combine(dir, "Mine.lnk"), Arguments = "-game quakevr -game mymod" };
+        ShellLink.Save(spec with { Arguments = spec.Arguments.Replace(" -vrmode", "", StringComparison.Ordinal) });
+        ShellLink.Save(own);
+        ShortcutPlanner.Refresh([spec.LinkPath, own.LinkPath, Path.Combine(dir, "gone.lnk")], @"C:\Quake", @"C:\QVR");
+        Eq(spec.Arguments, ShellLink.Load(spec.LinkPath).Arguments, "an old shortcut says -vrmode after an update");
+        Eq(own.Arguments, ShellLink.Load(own.LinkPath).Arguments, "the player's own arguments stay");
     }),
     ("shortcuts of the old letter case are renamed (Unleashed -> UNLEASHED)", () =>
     {

@@ -78,4 +78,24 @@ public static class ShortcutPlanner
         }
         return list;
     }
+
+    /// <summary>An update that keeps the shortcuts as they are: the ones an older Setup wrote say VR now.</summary>
+    public static void Refresh(IEnumerable<string> links, string quakeDir, string qvrDir)
+    {
+        foreach (var link in links.Where(File.Exists))
+        {
+            try
+            {
+                var spec = ShellLink.Load(link);
+                if (PathUtil.IsInside(spec.TargetPath, qvrDir) && LaunchCommand.Upgraded(spec.Arguments, quakeDir, qvrDir) is { } args)
+                {
+                    ShellLink.Save(spec with { Arguments = args });
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+            {
+                // (it stays as it was: the game asks, and can remember the answer)
+            }
+        }
+    }
 }

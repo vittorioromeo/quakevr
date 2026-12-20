@@ -8,3 +8,8 @@ Icon=io.github.vittorioromeo.QuakeVR
 Terminal=false
 Categories=Game;ActionGame;
 Keywords=quake;vr;virtual reality;openxr;shooter;
+Actions=flat;
+
+[Desktop Action flat]
+Name=Play on Flat Screen
+Exec=quakevr --flat

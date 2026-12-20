@@ -435,6 +435,7 @@ public sealed class InstallEngine
             if (keepShortcuts)
             {
                 record.Shortcuts.AddRange(old!.Shortcuts);
+                ShortcutPlanner.Refresh(old.Shortcuts, quakeDir, target);
             }
             else
             {
