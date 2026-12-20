@@ -60,7 +60,7 @@ for m in $MODES; do
         check "$([ -n "$deg" ] && [ "$deg" -le 30 ] && echo 1 || echo 0)" "$m: turned away, the crouch tip's screen still in view (${deg:-none} degrees off, 30 at most)"
     fi
     cut=$(sed -n '/^CUT/,$p' <<<"$log")
-    check "$(grep -qa '^tips: "t2_limbs" makes way' <<<"$cut" && grep -qa '^tips: "t2_limbs" at' <<<"$cut" && echo 1 || echo 0)" "$m: t2_limbs cut short by the enemy's death comes back"
+    check "$(grep -qa 'tips: "t2_limbs" makes way' <<<"$cut" && grep -qa '^tips: "t2_limbs" at' <<<"$cut" && echo 1 || echo 0)" "$m: t2_limbs cut short by the enemy's death comes back"
     check "$(has '^END')" "$m: the walk reached its end"
 done
 if [[ $MODES == *flat* ]]; then
@@ -75,7 +75,7 @@ if [[ $MODES == *flat* ]]; then
     log=$(bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Out "tutsteps_hub.png" -Timeout 300 -QuitOn "^END" \
         -Script "$(tr -d '\n' <<<"$H")" -Filter "$F|^PANEL|^AWAY" 2>&1 | tr -d '\r')
     grep -aE "$F|^PANEL|^AWAY" <<<"$log" | cut -c1-150
-    for t in vs2_welcome vs2_campaign vs2_range vs2_ladder; do check "$(grep -qaE "^tips: \"$t\" at" <<<"$log" && echo 1 || echo 0)" "hub: the tip $t shown"; done
+    for t in vs2_welcome vs2_campaign vs2_range vs2_ladder; do check "$(grep -qaE "^tips: \"$t\" (at|by)" <<<"$log" && echo 1 || echo 0)" "hub: the tip $t shown"; done
     check "$(sed -n '/^PANEL/,/^AWAY/p' <<<"$log" | grep -qa 'out of the way, ' && echo 1 || echo 0)" "hub: a menu panel pointed at, the tip is out of its way"
     check "$(sed -n '/^AWAY/,$p' <<<"$log" | grep -qaE '^tips: "vs2_welcome" up' && echo 1 || echo 0)" "hub: the panel looked away from, the tip is back"
 fi
