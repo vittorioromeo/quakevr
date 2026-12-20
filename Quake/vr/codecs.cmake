@@ -40,3 +40,19 @@ add_library(PkgConfig::PC_MPG123 ALIAS qvr_mpg123)
 set(PC_MPG123_FOUND TRUE)
 list(APPEND QVR_CODEC_INCLUDES "${QVR_MPG123_DIR}/include")
 list(APPEND QVR_CODEC_DLLS_GONE "libmpg123-0.dll")
+
+# libogg 1.3.6 (external/ogg/README.md) and opusfile 0.12 (external/opusfile/README.md) on the tree's Opus (vr.cmake's
+# qvr_opus, voice chat's): snd_opus.c
+add_library(qvr_ogg STATIC "${QVR_CODEC_DIR}/ogg/src/framing.c" "${QVR_CODEC_DIR}/ogg/src/bitwise.c")
+target_include_directories(qvr_ogg PUBLIC "${QVR_CODEC_DIR}/ogg/include")
+qvr_codec_library(qvr_ogg)
+add_library(qvr_opusfile STATIC "${QVR_CODEC_DIR}/opusfile/src/opusfile.c" "${QVR_CODEC_DIR}/opusfile/src/info.c"
+	"${QVR_CODEC_DIR}/opusfile/src/internal.c" "${QVR_CODEC_DIR}/opusfile/src/stream.c")
+target_include_directories(qvr_opusfile PUBLIC "${QVR_CODEC_DIR}/opusfile/include")
+target_compile_definitions(qvr_opusfile PRIVATE OP_HAVE_LRINTF)
+target_link_libraries(qvr_opusfile PUBLIC qvr_ogg qvr_opus)
+qvr_codec_library(qvr_opusfile)
+add_library(PkgConfig::PC_OPUSFILE ALIAS qvr_opusfile)
+set(PC_OPUSFILE_FOUND TRUE)
+list(APPEND QVR_CODEC_INCLUDES "${QVR_CODEC_DIR}/opusfile/include" "${QVR_CODEC_DIR}/ogg/include")
+list(APPEND QVR_CODEC_DLLS_GONE "libopusfile-0.dll" "libopus-0.dll")
