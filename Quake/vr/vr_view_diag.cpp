@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_view_diag.cpp -- the view's debug and test commands: model reload, grasp dump, bench and sweep, the ragdoll hand
 // probe, hotspot fit and checks, anchorWhere, the posing checks, dumpView.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
@@ -702,7 +703,7 @@ void ragdollHandProbe_f()
             continue;
         }
         const char*     name = hand == HAND_MAIN ? "main" : "off";
-        const float     lag  = observations::reach(CL_SeatIndex(), hand);
+        const float     lag  = qvr::localpose::host().view.reach(CL_SeatIndex(), hand);
         const LimbEase& e    = limbEase()[hand];
         Con_Printf(
             "ragdoll hand %s: edict %d part %d; the limb's held point %.1f cm from the hand (the spring's lag and sag); "
@@ -851,7 +852,7 @@ void agruntWeaponProbe_f()
     }
     const float cm = 100.f / units::metresToUnits();
     int         n = 0, undrawn = 0;
-    observations::weapons([&](const observations::Weapon& item)
+    qvr::localpose::host().view.weapons([&](const observations::Weapon& item)
     {
         const int i = item.num;
         if (i >= cl.num_entities)

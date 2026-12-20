@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_armourstudio.cpp -- see vr_armourstudio.hpp (the Armour Studio).
 
 #include "vr_seat_dispatch.hpp"
@@ -371,7 +372,7 @@ void syncFields()
 
 void freeSubject()
 {
-    hosted::clear(st.owner);
+    qvr::localpose::host().armour.clear(st.owner);
     st.subject     = 0;
     st.subjectKind = -1;
     agarmor::studioView(st.owner, 0, 1.f, 0, false);
@@ -394,7 +395,7 @@ void spawnSubject()
     {
         return;
     }
-    const int num = hosted::spawn(st.owner, qcKind, beast, st.placement);
+    const int num = qvr::localpose::host().armour.spawn(st.owner, qcKind, beast, st.placement);
     st.subject    = num;
     q_strlcpy(st.subjectMap, svstatus::local().mapOr(""), sizeof(st.subjectMap));
 
@@ -428,7 +429,7 @@ void keepSubject()
         return;
     }
     // (a new kind put there once you are in the level: a script's `map x; vr_armourstudio` asks before)
-    const bool ready = svstatus::local().active && cls.signon == SIGNONS && localmotion::activeEntity(st.owner) > 0;
+    const bool ready = svstatus::local().active && cls.signon == SIGNONS && localmotion::host().activeEntity(st.owner) > 0;
     if (ready && subjectNow() != st.subjectKind)
     {
         spawnSubject();
@@ -448,7 +449,7 @@ void keepSubject()
     }
     if (st.subject)
     {
-        hosted::pose(st.owner, st.subject, st.placement, anims);
+        qvr::localpose::host().armour.pose(st.owner, st.subject, st.placement, anims);
     }
     agarmor::studioView(st.owner,
                         st.subject,
@@ -773,7 +774,7 @@ void testStep3()
 {
     auto& t = test.tally;
     // (the map loaded again and the player in it)
-    if (!svstatus::local().active || cls.signon != SIGNONS || localmotion::activeEntity(st.owner) <= 0 ||
+    if (!svstatus::local().active || cls.signon != SIGNONS || localmotion::host().activeEntity(st.owner) <= 0 ||
         svstatus::local().mapTime < 1.0)
     {
         if (realtime - test.since > testStepMost * 3.0)
@@ -1030,7 +1031,7 @@ void beastTestFrame()
         return;
     }
     auto&      t      = bt.tally;
-    const bool exists = hosted::valid(st.subject);
+    const bool exists = qvr::localpose::host().armour.valid(st.subject);
     const int  dog    = beastTestDog - subjectBeasts;
     if (!exists)
     {
@@ -1065,7 +1066,8 @@ void beastTestFrame()
                         beastarmour::joins(dog, agarmor::ThighL) == beastarmour::joins(dog, agarmor::ThighR),
                     beastTestName,
                     "the left and right shoulders' (haunches') junctions join different pieces");
-            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck
+                j = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             Con_Printf("%s: cuirass's junction: %d vertices, its ends %.4f from its pieces, longest edge %.2f\n",
                        beastTestName,
                        j.verts,
@@ -1074,7 +1076,7 @@ void beastTestFrame()
             t.check(j.found && j.verts > 0 && j.endError < beastNear,
                     beastTestName,
                     "the cuirass's junction's ends not on its pieces");
-            hosted::plateWhere(st.subject, agarmor::Cuirass, 0, bt.origin0);
+            qvr::localpose::host().armour.plateWhere(st.subject, agarmor::Cuirass, 0, bt.origin0);
             for (int c = 0; c < 3; c++)
             {
                 bt.middle[c] = j.middle[c];
@@ -1090,13 +1092,13 @@ void beastTestFrame()
             {
                 return;
             }
-            t.check(hosted::cuirassGroup(st.subject) != 1 << agarmor::Cuirass,
+            t.check(qvr::localpose::host().armour.cuirassGroup(st.subject) != 1 << agarmor::Cuirass,
                     beastTestName,
                     "the rottweiler's cuirass group is the cuirass alone (the check proves nothing)");
             Con_Printf("%s: worn alone: %d piece drawn (its cuirass group %d)\n",
                        beastTestName,
                        beastarmour::drawnCount(),
-                       hosted::cuirassGroup(st.subject));
+                       qvr::localpose::host().armour.cuirassGroup(st.subject));
             Cvar_SetValueQuick(&vr_armourstudio_alone, 0.f);
             bt.step = 21;
             return;
@@ -1123,13 +1125,14 @@ void beastTestFrame()
                 return;
             }
             float now[3];
-            hosted::plateWhere(st.subject, agarmor::Cuirass, 0, now);
+            qvr::localpose::host().armour.plateWhere(st.subject, agarmor::Cuirass, 0, now);
             const float moved = za::sqrt(
                 (now[0] - bt.origin0[0]) * (now[0] - bt.origin0[0]) + (now[1] - bt.origin0[1]) * (now[1] - bt.origin0[1]) +
                 (now[2] - bt.origin0[2]) * (now[2] - bt.origin0[2]));
             Con_Printf("%s: the cuirass moved %.3f units\n", beastTestName, static_cast<double>(moved));
             t.check(za::abs(moved - 2.f) < 0.25f, beastTestName, "the cuirass did not move 2 units");
-            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck
+                j = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             t.check(j.found && j.endError < beastNear, beastTestName, "the cuirass's junction did not follow it");
             (void)beastarmour::pieceExtent(dog, agarmor::PauldronL, bt.lo, bt.hi);
             (void)beastarmour::pieceExtent(dog, agarmor::PauldronR, bt.loR, bt.hiR);
@@ -1302,7 +1305,8 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck
+                j = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             // (its middle ring dropped 2 at rest, carried by the pieces; the cuirass moved 2 forward meanwhile: the height alone)
             const float drop = bt.middle[2] - j.middle[2];
             Con_Printf("%s: the cuirass's junction's middle dropped %.3f\n", beastTestName, static_cast<double>(drop));
@@ -1349,10 +1353,11 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::ThighL, agarmor::allPieces);
+            const beastarmour::JunctionCheck
+                j = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::ThighL, agarmor::allPieces);
             Con_Printf("%s: frame %d: the left haunch's junction's ends %.4f from its pieces, longest edge %.2f, middle %.2f %.2f %.2f\n",
                        beastTestName,
-                       hosted::frame(st.subject),
+                       qvr::localpose::host().armour.frame(st.subject),
                        static_cast<double>(j.endError),
                        static_cast<double>(j.longestEdge),
                        static_cast<double>(j.middle[0]),
@@ -1378,7 +1383,7 @@ void beastTestFrame()
             t.check(moved > 0.2f, beastTestName, "the haunch's junction did not move with the run");
             // His ragdoll: killed where he stands.
             Cvar_SetValueQuick(&vr_armourstudio_anim, 0.f);
-            hosted::kill(st.owner, st.subject);
+            qvr::localpose::host().armour.kill(st.owner, st.subject);
             bt.animFrame = 0;
             bt.step      = 12;
             return;
@@ -1389,8 +1394,10 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, agarmor::ThighL, agarmor::allPieces);
-            const beastarmour::JunctionCheck c = hosted::checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
+            const beastarmour::JunctionCheck
+                j = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::ThighL, agarmor::allPieces);
+            const beastarmour::JunctionCheck
+                c = qvr::localpose::host().armour.checkJunction(st.subject, agarmor::Cuirass, agarmor::allPieces);
             Con_Printf("%s: ragdoll: the left haunch's junction's ends %.4f, longest edge %.2f; the cuirass's %.4f, %.2f\n",
                        beastTestName,
                        static_cast<double>(j.endError),
@@ -1499,10 +1506,10 @@ void beastTestFrame()
                     "the scrag's plate 8 not two parts (front, back) with his tail (or the rottweiler's split too)");
             glm::mat3 parent{1.f};
             glm::vec3 back{0.f};
-            t.check(hosted::partFrame(st.subject, 1 << 8, st.selPart, back, parent),
+            t.check(qvr::localpose::host().armour.partFrame(st.subject, 1 << 8, st.selPart, back, parent),
                     beastTestName,
                     "the scrag's back half not placed");
-            hosted::plateWhere(st.subject, 8, 0, bt.origin0);
+            qvr::localpose::host().armour.plateWhere(st.subject, 8, 0, bt.origin0);
             for (int c = 0; c < 3; c++)
             {
                 bt.middle[c] = back[c];
@@ -1531,9 +1538,9 @@ void beastTestFrame()
             }
             glm::mat3 parent{1.f};
             glm::vec3 back{0.f};
-            (void)hosted::partFrame(st.subject, 1 << 8, st.selPart, back, parent);
+            (void)qvr::localpose::host().armour.partFrame(st.subject, 1 << 8, st.selPart, back, parent);
             float front[3];
-            hosted::plateWhere(st.subject, 8, 0, front);
+            qvr::localpose::host().armour.plateWhere(st.subject, 8, 0, front);
             float moved = 0.f, still = 0.f;
             for (int c = 0; c < 3; c++)
             {
@@ -1587,8 +1594,8 @@ void beastTestFrame()
             {
                 return;
             }
-            bt.knee     = hosted::checkJunction(st.subject, ogreKneeL, ogreWorn);
-            bt.kneeR    = hosted::checkJunction(st.subject, ogreKneeL + 1, ogreWorn);
+            bt.knee     = qvr::localpose::host().armour.checkJunction(st.subject, ogreKneeL, ogreWorn);
+            bt.kneeR    = qvr::localpose::host().armour.checkJunction(st.subject, ogreKneeL + 1, ogreWorn);
             bt.kneeHash = beastarmour::leatherHash(ogre);
             Con_Printf(
                 "%s: the ogre's knees' leather: left %d vertices, %d columns, ends %.4f from its pieces, radii %.2f %.2f; right %d vertices, "
@@ -1623,8 +1630,8 @@ void beastTestFrame()
             {
                 return;
             }
-            const beastarmour::JunctionCheck j = hosted::checkJunction(st.subject, ogreKneeL, ogreWorn);
-            const beastarmour::JunctionCheck r = hosted::checkJunction(st.subject, ogreKneeL + 1, ogreWorn);
+            const beastarmour::JunctionCheck j = qvr::localpose::host().armour.checkJunction(st.subject, ogreKneeL, ogreWorn);
+            const beastarmour::JunctionCheck r = qvr::localpose::host().armour.checkJunction(st.subject, ogreKneeL + 1, ogreWorn);
             const float own = apart3(j.end[0], bt.knee.end[0]), joined = apart3(j.end[1], bt.knee.end[1]);
             const float size0 = j.endRadius[0] / za::max(bt.knee.endRadius[0], 1e-3f),
                         size1 = j.endRadius[1] / za::max(bt.knee.endRadius[1], 1e-3f);
@@ -1739,7 +1746,7 @@ void beastTestFrame()
 
 void beastTest_f()
 {
-    if (!svstatus::local().active || localmotion::activeEntity(st.owner) <= 0)
+    if (!svstatus::local().active || localmotion::host().activeEntity(st.owner) <= 0)
     {
         Con_Printf("%s: FAIL a map with you in it needed\n%s: 0 passed, 1 failed\n", beastTestName, beastTestName);
         return;
@@ -1823,7 +1830,7 @@ void spawnTestFrame()
     const char* model   = "";
     if (st.subject && svstatus::local().active)
     {
-        model = hosted::model(st.subject);
+        model = qvr::localpose::host().armour.model(st.subject);
     }
     if (!want)
     {
@@ -1903,7 +1910,7 @@ void init()
         }
         if (st.subject && svstatus::local().active)
         {
-            Con_Printf("armourstudio: subject frame %d\n", hosted::frame(st.subject));
+            Con_Printf("armourstudio: subject frame %d\n", qvr::localpose::host().armour.frame(st.subject));
         }
     });
     st.savedGen = st.ownGen = generation();

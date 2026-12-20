@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 // vr_posestudio.cpp -- the Pose Studio: see vr_posestudio.hpp.
 
 #include "vr_posestudio.hpp"
@@ -44,7 +46,7 @@
 #include "vr_menu.hpp"
 #include "vr_menuui.hpp"
 #include "vr_poselive.hpp"
-#include "vr_timescale_hosted.hpp"
+#include "vr_seat_observations.hpp"
 #include "vr_seat.hpp"
 #include "vr_text3d.hpp"
 #include "vr_units.hpp"
@@ -1971,7 +1973,7 @@ void dumpDone()
         path = va("%s/agrunt_poses_%s_%d.txt", dir.cStr(), files::timestamp(now).cStr(), i);
     }
     za::String poses;
-    agpose::dumpText(poses);
+    localpose::host().actors.dumpText(poses);
     (void)agoffgrip::dumpText(poses); // (riggrip: the off hand's hotspots)
     Con_Printf("%s", poses.cStr());
     za::String file =
@@ -3881,7 +3883,7 @@ void posestudioReport_f()
         ses.panelHand,
         ses.scrubHand,
         poselive::sticksTaken() ? 1 : 0,
-        timescale::studioMoveSpeedup(),
+        seatobs::fixture().studioRate(),
         ses.limited.part,
         ses.limited.why.cStr());
     if (!n)

@@ -312,8 +312,10 @@ bool findStage(int seat, Stage& st)
 
     return true;
 }
-int spawn(const char* name, bool armed, int weapon, int weapon2, const glm::vec3& at, const glm::vec3& angles)
+int spawn(int seat, const char* name, bool armed, int weapon, int weapon2, const glm::vec3& at, const glm::vec3& angles)
 {
+    if (!progs::loopbackPlayer(seat))
+        return 0;
     const progs::ServerVm  vm;
     const progs::ToolSpawn plain; // (monster_army the plain rigged grunt: the armed ones are monster_vr_*)
     edict_t*               e = armed ? box3d::spawnClass(name,

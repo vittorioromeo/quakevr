@@ -1,6 +1,11 @@
 // vr_permanent.cpp -- permanent entities (vr_permanent.hpp; docs/vr-port/TOOLGUN.md, "Permanent entities"): the
 // toolgun's spawns kept in a companion file for the map, spawned with it at every load; a save's own copies kept.
 
+#include "vr_geom.hpp"
+#include "vr_toolact_local.hpp"
+#include "vr_connection.hpp"
+#include "vr_protocol.hpp"
+#include "vr_setup_hosted.hpp"
 #include "vr_toolgun_catalog.hpp"
 #include "vr_toolgun_server.hpp"
 #include "vr_seat_observations.hpp"
@@ -1188,15 +1193,18 @@ void settleFrame()
 } // namespace
 
 // Each permanent entity's label point and entry, the toolgun in a hand (the listen server's edicts).
-void visitLabels(za::FunctionRef<void(const glm::vec3&, int)> f)
+static void visitLabels(mapui::Labels f, int start)
 {
     if (!sv.active || !permanentState.valid || permanentState.live.empty())
     {
         return;
     }
     const progs::ServerVm vm;
-    for (const Live& l : permanentState.live)
+    const int             count = static_cast<int>(permanentState.live.size());
+    const int             end   = start < 0 ? count : za::min(start + mapui::page, count);
+    for (int k = za::max(start, 0); k < end; k++)
     {
+        const auto& l = permanentState.live[k];
         if (l.num <= 0 || l.num >= qcvm->num_edicts)
         {
             continue;
@@ -1204,7 +1212,7 @@ void visitLabels(za::FunctionRef<void(const glm::vec3&, int)> f)
         edict_t* e = EDICT_NUM(l.num);
         if (!e->free)
         {
-            f(labelPoint(e), l.id);
+            f({l.num, l.id, labelPoint(e), geom::vec(e->v.origin)});
         }
     }
 }
@@ -1430,14 +1438,98 @@ void restoreAfterLoad()
     }
 }
 
+namespace
+{
+struct Subscription
+{
+    bool requested{};
+    int  button{}, label{}, count{}, known{};
+};
+seat::PerMapConnection<Subscription, seat::Replication::Authoritative> subscribers{"map label subscribers"};
+
+void subscribe()
+{
+    if (cmd_source != src_client || !host_client || !host_client->edict)
+        return;
+    const int slot = progs::clientSlot(host_client->edict);
+    if (slot >= 0 && slot < MAX_SCOREBOARD)
+        subscribers.get(slot).requested = true;
+}
+} // namespace
 void registerCommands()
 {
+    mapui::install({mapui::buttons, visitLabels, drawCheck});
+    Cmd_AddCommand_ClientCommand("vr_map_labels", subscribe);
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
     Cmd_AddCommand(testName, permanentTest_f);
     Cmd_AddCommand(loadTestName, loadTest_f);
 }
 
 } // namespace qvr::permanent
+
+namespace qvr::mapui
+{
+// At most one page per reliable send. Setup boards are fixed at rest.
+// A toolgun holder gets the permanent list only on changes. Entity updates
+// already carry the positions needed to follow a moving prop afterwards.
+void write(client_t& client, int slot)
+{
+    using namespace permanent;
+    auto& p   = subscribers.get(slot);
+    auto& msg = client.message;
+    if (!p.requested || msg.cursize + 4 + page * 48 + 512 > msg.maxsize)
+        return;
+    const auto point = [&](const glm::vec3& v)
+    {
+        for (int i = 0; i < 3; i++)
+            MSG_WriteFloat(&msg, v[i]);
+    };
+    if (p.button >= 0)
+    {
+        MSG_WriteByte(&msg, protocol::svc_quakevr);
+        MSG_WriteByte(&msg, protocol::QVR_SVC_BOARDS);
+        MSG_WriteByte(&msg, p.button == 0);
+        const int row = msg.cursize;
+        MSG_WriteByte(&msg, 0);
+        p.button = buttons(
+            [&](const Button& b)
+        {
+            MSG_WriteString(&msg, b.key);
+            point(b.at);
+            MSG_WriteFloat(&msg, b.yaw);
+            ++msg.data[row];
+        },
+            p.button);
+        return;
+    }
+    const int  count   = static_cast<int>(permanentState.live.size());
+    const bool changed = count != p.count || permanentState.known != p.known;
+    if ((!changed && p.label >= count) || !toolact::holdsToolgun(client.edict))
+        return;
+    if (changed)
+    {
+        p.label = 0;
+        p.count = count;
+        p.known = permanentState.known;
+    }
+    MSG_WriteByte(&msg, protocol::svc_quakevr);
+    MSG_WriteByte(&msg, protocol::QVR_SVC_PERMANENT);
+    MSG_WriteByte(&msg, p.label == 0);
+    const int row = msg.cursize;
+    MSG_WriteByte(&msg, 0);
+    visitLabels(
+        [&](const Label& l)
+    {
+        MSG_WriteShort(&msg, l.num);
+        MSG_WriteLong(&msg, l.id);
+        point(l.at);
+        point(l.origin);
+        ++msg.data[row];
+    },
+        p.label);
+    p.label += page;
+}
+} // namespace qvr::mapui
 
 // sv_main.c SV_SpawnServer: right after ED_LoadFromFile (the map's own entities), the companion file's.
 extern "C" void VR_Permanent_SpawnMap(void)

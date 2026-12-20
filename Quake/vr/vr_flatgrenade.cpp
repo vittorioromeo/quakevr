@@ -1,3 +1,5 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_hand_observations.hpp"
 // vr_flatgrenade.cpp -- flatscreen play's quick grenade and throw key as drawn (his words 2026-11-10, QC vr_flatgrenade.qc's
 // header; his ask 2026-11-23, the throw key; docs/vr-port/FLATPLAY.md, "The quick grenade", "The throw key").
 //
@@ -216,8 +218,8 @@ void flatgrenadeReport_f()
     // (A big prop dragged by its surface, a listen server's: each hand's prop and how far its held point is from the hand.)
     box3d::PropDragHold d[2];
     const auto          hostStatus = qvr::svstatus::local();
-    const bool          dragOff    = hostStatus.active && box3d::propDragHold(cl.viewentity, HAND_OFF, d[HAND_OFF]);
-    const bool          dragMain   = hostStatus.active && box3d::propDragHold(cl.viewentity, HAND_MAIN, d[HAND_MAIN]);
+    const bool dragOff = hostStatus.active && qvr::localpose::host().hands.drag(CL_SeatIndex(), HAND_OFF, d[HAND_OFF]);
+    const bool dragMain = hostStatus.active && qvr::localpose::host().hands.drag(CL_SeatIndex(), HAND_MAIN, d[HAND_MAIN]);
     if (dragOff || dragMain)
     {
         Con_Printf("flatgrab: drags off %d (%.1f u off the hand) main %d (%.1f u off the hand)\n",

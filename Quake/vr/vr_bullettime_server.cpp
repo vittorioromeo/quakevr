@@ -1,4 +1,4 @@
-#include "vr_bullettime_hosted.hpp"
+#include "vr_solo.hpp"
 #include "vr_progs.hpp"
 #include "vr_box3d.hpp"
 namespace qvr::bullettime
@@ -19,10 +19,6 @@ float* spentField()
     return meterField(progs::fields().vr_bullettime_spent);
 }
 } // namespace
-bool keepsMeter()
-{
-    return spentField() != nullptr;
-}
 bool readSpent(float& spent)
 {
     const auto* field = spentField();
@@ -48,25 +44,22 @@ float takeEarned()
     *field       = 0.f;
     return amount;
 }
-float skillLevel()
-{
-    return skill.value;
-}
-bool lastBlow(float& time)
+bool gesture(float& time, bool (&held)[2], bool includeBodies)
 {
     auto* player = meterPlayer();
     if (!player)
         return false;
     time = progs::fieldFloatOr(player, progs::fields().vr_blow_time, 0.f);
+    if (includeBodies && (!held[0] || !held[1]) && sv.qcvm.edicts)
+    {
+        const progs::ServerVm vm;
+        for (int h = 0; h < 2; ++h)
+            held[h] = held[h] || box3d::ragdollHeld(player, h) > 0;
+    }
     return true;
 }
-void includeRagdollHolds(bool (&held)[2])
-{
-    auto* player = meterPlayer();
-    if (!player || !sv.qcvm.edicts)
-        return;
-    const progs::ServerVm vm;
-    for (int h = 0; h < 2; ++h)
-        held[h] = held[h] || box3d::ragdollHeld(player, h) > 0;
-}
 } // namespace qvr::bullettime
+namespace qvr::solo
+{
+extern constexpr Meter meter{bullettime::readSpent, bullettime::writeSpent, bullettime::takeEarned, bullettime::gesture};
+}

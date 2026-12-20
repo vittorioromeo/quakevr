@@ -46,86 +46,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #endif
 // QVR END
 
-// QVR: process transport state and time moved to net_transport.c
+// QVR BEGIN: process transport state and time moved to net_transport.c
 static qboolean listening = false;
 #define dfunc net_drivers[net_driverlevel]
-
-
-/*
-===================
-NET_NewQSocket
-
-Called by drivers when a new communications endpoint is required
-The sequence and buffer fields will be filled in properly
-===================
-*/
-qsocket_t *NET_NewQSocket (void)
-{
-	qsocket_t	*sock;
-
-	if (net_freeSockets == NULL)
-		return NULL;
-
-	if (net_activeconnections >= svs.maxclients)
-		return NULL;
-
-	// get one from free list
-	sock = net_freeSockets;
-	net_freeSockets = sock->next;
-
-	// add it to active list
-	sock->next = net_activeSockets;
-	net_activeSockets = sock;
-
-	sock->disconnected = false;
-	sock->connecttime = net_time;
-	Q_strcpy (sock->address,"UNSET ADDRESS");
-	sock->driver = net_driverlevel;
-	sock->socket = 0;
-	// QVR BEGIN: Quake VR's qsocket_t fields reset (B13, B20, B23, B25, mpfix, the reliable window)
-	sock->qvrShared = false; // QVR: (B23)
-	sock->qvrHeard = true; // QVR: (mpfix A1) (false for a server's new client: net_dgrm.c's connect request)
-	sock->qvrClosing = false; // QVR: (mpfix A2)
-	memset (&sock->qvrIn, 0, sizeof (sock->qvrIn));
-	sock->driverdata = NULL;
-	sock->localSeat = -1;
-	sock->loopServer = false;
-	sock->canSend = true;
-	sock->sendNext = false;
-	sock->lastMessageTime = net_time;
-	sock->ackSequence = 0;
-	sock->sendSequence = 0;
-	sock->sendChunkBase = 0; // QVR
-	sock->reliableRtt = 0; // QVR (net_dgrm.c: the reliable window's resends)
-	sock->aheadAcks = 0;
-	sock->resendBackoff = 0;
-	sock->fastResent = false;
-	sock->qvrNetVersion = 0; // QVR
-	sock->qvrName[0] = 0; // QVR
-	sock->qvrKey[0] = 0; // QVR: (B25)
-	sock->qvrUnreliableRead = sock->qvrUnreliableSkipped = sock->qvrResent = 0; // QVR: (B13) the net HUD's
-	sock->qvrAcceptStale = 0; sock->qvrStaleRead = 0; // QVR: (B20) SV_ReadClientMessage opts in for a remote client
-	sock->qvrUnreliableSeen = 0; // QVR: (mpjitter)
-	sock->qvrBytesIn = sock->qvrBytesOut = 0;
-	sock->qvrUnreliableTime = net_time; // QVR: (review 2026-11-18, finding 2)
-	sock->qvrSeeded = false;
-	sock->qvrFirstOut = 0;
-	// QVR END
-	sock->unreliableSendSequence = 0;
-	sock->sendMessageLength = 0;
-	sock->receiveSequence = 0;
-	sock->unreliableReceiveSequence = 0;
-	sock->receiveMessageLength = 0;
-	memset (sock->chunkAcked, 0, sizeof (sock->chunkAcked)); // QVR (B13)
-	memset (sock->heldLength, 0, sizeof (sock->heldLength));
-
-	return sock;
-}
-
-// QVR: socket release and accessors moved to net_transport.c
-
-
-
+// QVR END: socket allocation, release and accessors live together in net_transport.c
 static void NET_Listen_f (void)
 {
 	if (Cmd_Argc () != 2)
@@ -242,9 +166,6 @@ qsocket_t *NET_CheckNewConnections (void)
 	return NULL;
 }
 // QVR: socket I/O moved to net_transport.c
-
-
-
 int NET_SendToAll (sizebuf_t *data, double blocktime)
 {
 	double		start;

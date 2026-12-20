@@ -1,5 +1,9 @@
+#include "vr_local_pose.hpp"
 #include "vr_grip.hpp"
-#include "vr_grip_measure.hpp"
+#include "vr_pose_hosts.hpp"
+#include "vr_svstatus.hpp"
+#include "vr_held_hosted.hpp"
+#include "vr_gripfit.hpp"
 #include "vr_held.hpp"
 #include "vr_handrig.hpp"
 #include "vr_seat.hpp"
@@ -34,7 +38,7 @@ void setHandFrame(int hand, const HandFrame& f)
         gs().frames[hand] = f;
         if (const int own = clientprefs::ownSlot(); own >= 0)
         {
-            setPlayerFrame(own, hand, f); // (hosting: into its own player's slot, as a remote player's message does)
+            clientprefs::localReceiver().frame(own, hand, f); // (hosting: into its own player's slot, as a remote player's message does)
         }
     }
 }
@@ -67,14 +71,13 @@ void setHandRig(int hand, const glm::mat4* rigToHand, const handrig::Pose& pose)
     if (rig.valid)
     {
         rig.rigToHand = *rigToHand;
-        (void)rigPointCount();
         for (int i = 0; i < rigFingers; ++i)
             rig.shift[i] = pose.shift[i];
     }
     else
         rig = PlayerRig{};
     if (const int own = clientprefs::ownSlot(); own >= 0)
-        setPlayerRig(own, hand, rig);
+        clientprefs::localReceiver().rig(own, hand, rig);
 }
 PlayerRig ownRig(int hand)
 {
@@ -85,7 +88,8 @@ bool drawnOverlap(int hand, DrawnOverlap& out)
     out           = {};
     const int num = held::heldEntity(hand);
     auto&     d   = grip::gs();
-    return num > 0 && view::drawnHandSurface(hand, d.points, &d.parts) && measureOverlap(num, d.points, d.parts, out);
+    return num > 0 && svstatus::local().active && view::drawnHandSurface(hand, d.points, &d.parts) &&
+           localpose::host().carry.overlap(num, d.points, d.parts, out);
 }
 void drawn_f()
 {

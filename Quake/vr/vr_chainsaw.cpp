@@ -1,6 +1,6 @@
 // vr_chainsaw.cpp -- see vr_chainsaw.hpp.
 
-#include "vr_chainsaw_save.hpp"
+#include "vr_solo.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
 #include "q_types.h"
@@ -518,13 +518,14 @@ void debugLog(const char* what, int hand, float ext, float speed)
 bool pulledOnce()
 {
     const auto ctx = seat::currentCtx({});
-    return readPull(ctx.index(), saws.get(ctx).pulledHere);
+    unsigned   pulled;
+    return solo::session().read(ctx.index(), solo::Gear::SawCord, pulled) ? pulled != 0 : saws.get(ctx).pulledHere;
 }
 void setPulled(bool pulled)
 {
     const auto ctx           = seat::currentCtx({});
     saws.get(ctx).pulledHere = pulled;
-    savePull(ctx.index(), pulled);
+    solo::session().write(ctx.index(), solo::Gear::SawCord, pulled);
 }
 
 // A dry cord's length out (world units): the handle's seat from the hole and a whole pull's distance.

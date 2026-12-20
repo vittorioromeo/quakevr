@@ -209,6 +209,12 @@ int posePouchItems(const ViewEntity& pouch,
 [[nodiscard]] bool handModel(const qmodel_t* model);
 // VrDrawnGear::model's model (1 the sheath, 2 the gadget, 3 its strap, 4 the grenade pouch, 5 the ammo pouch), or nullptr.
 [[nodiscard]] qmodel_t* gearModel(int index);
+enum class HolsterLayout
+{
+    Standing,
+    Seated,
+    Flat
+};
 // A holster's sheath and gun on another player's body (a bot's: no client drew them; syncfix), posed as yours are
 // (holsterOnBody, holsterOnBack): holster `holster` (body::Holster) at `pos`, the body's surface facing `out` there
 // with `surfaceUp` up along it, `pos` standing `clearance` out of it (body::HolsterPlate's; the shoulders' unused), the
@@ -221,6 +227,7 @@ qmodel_t* holsterOnOther(
     const glm::vec3& surfaceUp,
     float            clearance,
     float            yaw,
+    HolsterLayout    layout,
     const qmodel_t*  weapon,
     struct GearDraw& sheath,
     struct GearDraw& gun);

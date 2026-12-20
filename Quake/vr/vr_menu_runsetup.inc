@@ -99,15 +99,7 @@ void runSetupCloseMenu()
 void runSetupStart()
 {
     const runsetup::Launch launch = runSetup.launch;
-    if (launch == runsetup::Launch::Arena)
-    {
-        runsetup::startArena(); // (the arena's fixed choices; the picks untouched)
-    }
-    else
-    {
-        // (the hub's teleporter and the screen without a launch: the map comes later, the player's own changes stay)
-        runsetup::start(launch != runsetup::Launch::Hub && launch != runsetup::Launch::None);
-    }
+    runsetup::session().start(launch);
     runSetup.launch = runsetup::Launch::None;
     switch (launch)
     {

@@ -1804,7 +1804,7 @@ void IN_MouseMove(usercmd_t *cmd)
 	}
 	else
 	{
-		if ((CL_SeatInput()->strafe.state & 1) && noclip_anglehack) // QVR: splitscreen: the seat's
+		if ((CL_SeatInput()->strafe.state & 1) && CL_NoclipActive()) // QVR: splitscreen: the seat's
 			cmd->upmove -= m_forward.value * dmy;
 		else
 			cmd->forwardmove -= m_forward.value * dmy;

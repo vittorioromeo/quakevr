@@ -30,7 +30,7 @@ else
     echo "savecfg_test: FAIL the write was not on its job, or the files on disk do not hold the changes before quit"; FAIL=$((FAIL + 1))
 fi
 # The review file: the newest in the game folder's proposed_defaults, the changed menu setting with its row's path.
-DIR="$KIT/bases/$AGENT/qbase/quakevr/proposed_defaults"
+DIR="$KIT/bases/$AGENT/qbase${QVR_LANE:+.lane$QVR_LANE}/quakevr/proposed_defaults"
 NEWEST=$(ls -t "$DIR" 2>/dev/null | head -1)
 if echo "$OUT" | grep -q "^Saved [0-9]* settings* for review" && [ -n "$NEWEST" ] &&
     grep -q "^vr_autosave_slots \"$SLOTS\" // default \"3\", [^,]* > " "$DIR/$NEWEST"; then

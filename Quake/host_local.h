@@ -4,6 +4,8 @@
 
 typedef struct
 {
+	double (*frameInterval) (void);
+	int (*allowsInput) (int multiplayer);
 	const struct model_view_s *models;
 	const struct net_driver_s *loopback;
 	int count;

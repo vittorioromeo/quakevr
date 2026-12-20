@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 // vr_meleeroom.cpp -- the melee practice room's panel: see vr_meleeroom.hpp.
 
 #include "vr_meleeroom.hpp"
@@ -95,7 +97,7 @@ void info_f()
         return;
     }
     const int    n      = kindCount();
-    const Report report = roomReport();
+    const Report report = localpose::host().actors.roomReport();
     Con_Printf("meleeroom: %d monsters alive in %s\n", report.monsters, host.mapName);
     Con_Printf("meleeroom: %d enemies; chosen %s with %s; random enemy %d, random weapon %d; enemy edict %d\n",
                n,

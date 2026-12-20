@@ -150,6 +150,7 @@
 
 #include "vr_api_progs.h"
 #include "vr_climb.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
 #include "vr_avatar.hpp"
@@ -6874,9 +6875,8 @@ int qvr::climb::moveTake(edict_t* ent, pmove::Body& b, TakeRules& r, const pmove
     return took;
 }
 
-void qvr::climb::replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const pmove::Input& in, float metresToUnits)
+void qvr::climb::worldGrips(pmove::Body& b, TakeMemory& m, const TakeRules& r, const pmove::Input& in, float metresToUnits)
 {
-    r.noGrabLeft -= static_cast<float>(in.dt); // (the float frame time, as before B11b part 2)
     const VrMove move = takeMove(in, b.origin);
     const Seeker s{nullptr, &b, vec(b.origin), b.origin[2] + r.minsZ, metresToUnits};
     const bool   air = !(b.flags & FL_ONGROUND) && b.waterLevel < 2;
@@ -6906,14 +6906,8 @@ void qvr::climb::replayTake(pmove::Body& b, TakeMemory& m, TakeRules& r, const p
         supportTaken(g, t.push, move.hands[h].tracked.z);
         if (!b.hang.on)
         {
-            b.hang              = pmove::Hang{};
-            b.hang.on           = true;
-            b.hang.minsZ        = r.minsZ;
-            b.hang.maxsXY[0]    = r.maxsX;
-            b.hang.maxsXY[1]    = r.maxsY;
-            b.hang.mantleTime   = r.mantleTime;
-            b.hang.mantleHeight = za::clamp(r.mantleHeight, 0.f, 40.f);
-            b.hang.mantleSlope  = za::clamp(r.mantleSlope, 0.f, 60.f);
+            b.hang    = pmove::Hang{};
+            b.hang.on = true;
         }
         hangGripOf(g, b.hang.grips[h]);
     }

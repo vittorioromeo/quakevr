@@ -1,21 +1,9 @@
+#include "vr_deathview.hpp"
 #include "vr_avatar_hosted.hpp"
 #include "vr_progs.hpp"
-#include "vr_slide.hpp"
-#include "vr_ledges.hpp"
 #include "world.h"
 namespace qvr::avatarhost
 {
-bool sliding(int entity)
-{
-    if (!sv.active || entity <= 0)
-        return false;
-    const progs::ServerVm vm;
-    return qcvm && entity < qcvm->num_edicts && slide::onServer(EDICT_NUM(entity));
-}
-const ledges::Map* ledgeMap(int seat)
-{
-    return progs::loopbackPlayer(seat) && sv.worldmodel ? ledges::of(sv.worldmodel) : nullptr;
-}
 int clearField()
 {
     if (!sv.active)
@@ -66,4 +54,10 @@ int faceObserver(int seat, int other, float yaw)
     SV_LinkEdict(him, false);
     return progs::clientSlot(him);
 }
+extern constexpr Host operations{.deathDoll    = deathview::dollOf,
+                                 .contact      = playersteps::hosted,
+                                 .hull         = avatar::detail::probeHull,
+                                 .clearField   = clearField,
+                                 .place        = place,
+                                 .faceObserver = faceObserver};
 } // namespace qvr::avatarhost

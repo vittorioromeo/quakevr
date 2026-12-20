@@ -1,3 +1,4 @@
+#include "vr_geomod_replay.hpp"
 // vr_drillfx.cpp -- the drill's bit grinding a wall, as the client shows it (vr_drillfx.hpp; ROUND28 "drillfx").
 
 #include "vr_drill_material.hpp"
@@ -675,7 +676,7 @@ int grind(const Grinder& g, bool grinding, float dt)
     {
         s.texTime = cl.time;
         s.texAt   = b.at;
-        if (!geomod::textureAt(glm::dvec3{b.at}, glm::dvec3{b.nrm}, s.tex))
+        if (!geomodnet::runtime().textureAt(glm::dvec3{b.at}, glm::dvec3{b.nrm}, s.tex))
         {
             s.tex[0] = 0;
         }

@@ -26,7 +26,7 @@ static struct
 	int		spread;			// frames that ran fewer ticks than were due (host_fixedtick_spread)
 } tickstats;
 
-int host_tickcount; // seat-shared: the host's server ticks. QVR: vrfps: every server tick run since the start, never reset (vr_fpscap_test counts them)
+extern int host_tickcount; // seat-shared: the host's server ticks. QVR: vrfps: every server tick run since the start, never reset (vr_fpscap_test counts them)
 
 static void Host_TickStatsReset (void)
 {

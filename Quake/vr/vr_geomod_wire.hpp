@@ -112,26 +112,31 @@ struct Hash
     }
 };
 
-[[nodiscard]] inline za::U32 checksum(const za::Vector<brushes::Brush>& made, const za::Vector<int>& removed)
+inline int removedId(int id)
+{
+    return id;
+}
+inline int removedId(const brushes::Brush& b)
+{
+    return b.id;
+}
+template <class T>
+[[nodiscard]] inline za::U32 checksum(const za::Vector<brushes::Brush>& made, const za::Vector<T>& removed)
 {
     Hash h;
     for (const brushes::Brush& b : made)
     {
         h.brush(b);
     }
-    for (const int id : removed)
+    for (const auto& entry : removed)
     {
-        h.num(id);
+        h.num(removedId(entry));
     }
     return h.h;
 }
 } // namespace qvr::geomodnet::wire
 namespace qvr::geomodnet
 {
-void    registerSender();
-void    printSenderStats();
-int     recordedEdits();
-za::U32 doorHash(int body);
-bool    meetsPiecesSetting();
-void    setMeetsPieces(bool enabled);
+bool meetsPiecesSetting();
+void setMeetsPieces(bool enabled);
 } // namespace qvr::geomodnet

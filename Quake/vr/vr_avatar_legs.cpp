@@ -1,7 +1,8 @@
 // vr_avatar_legs.cpp -- the body's legs (see vr_avatar.hpp): their clock, walking, wading and swimming, standing
 //    steps, and the legs' IK. Moved out of vr_avatar.cpp; what they share is vr_avatar_internal.hpp.
 
-#include "vr_avatar_hosted.hpp"
+#include "vr_flatmove.hpp"
+#include "vr_flatplay.hpp"
 #include "q_types.h"
 #include "vr_trace_client.hpp"
 #include "vr_avatar.hpp"
@@ -254,18 +255,16 @@ namespace
 
 using geom::smooth01;
 
-// The body posed slides: its player's slide on the server (a listen game's, anyone's), or the drawn body more than half
-// into the slide's pose (a client of another server; the pose's ease out). No touchdowns then (no footprints, no steps).
+// Suppress the very first step of a slide too. The viewer already has this
+// player's authoritative slide bit or the local seat's predicted state.
 [[nodiscard]] bool slidingNow()
 {
-    auto&       bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
-    const auto* subject   = qvr::avatar::detail::activeSubject();
-    if (bodyPitch.sliding > 0.5f)
-    {
+    const auto& pitch = activeMotion().bodyPitch;
+    if (pitch.sliding > 0.5f)
         return true;
-    }
-    const int ent = subject ? subject->player : cl.viewentity;
-    return avatarhost::sliding(ent);
+    if (const auto* subject = activeSubject())
+        return subject->sliding;
+    return flatplay::active() ? flatmove::slidePose() : slide::headsetPose();
 }
 
 // The leg from the hip to the ankle, metres of the body.

@@ -1,4 +1,9 @@
 #pragma once
+struct sizebuf_s;
+namespace qvr::toolact
+{
+struct Action;
+}
 namespace qvr::toolgun
 {
 // The Armed Humanoid page (the panel's; QC vr_armedmon_ui.qc; docs/vr-port/ARMED_MONSTERS.md): the armed monsters'
@@ -7,6 +12,10 @@ namespace qvr::toolgun
 // (its left hand's: 0 none).
 namespace armed
 {
+void parseCatalogue();
+#ifdef QVR_SERVER_TU
+bool respond(const toolact::Action& a, sizebuf_s& msg, int slot);
+#endif
 void                      refresh();
 [[nodiscard]] int         generation(); // counts the lists' rebuilds
 [[nodiscard]] int         kindCount();

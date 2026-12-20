@@ -1,5 +1,5 @@
 #pragma once
-#include "vr_flatkick.hpp"
+#include "vr_flatkick_pose.hpp"
 
 namespace qvr::flatkick
 {
@@ -27,4 +27,24 @@ struct Marker
 };
 bool sampleMarker(DebugLook input, Marker& out);
 int  drawMarker(const Marker& marker);
+
+struct Host
+{
+    void (&sampleAim)(int seat, float yaw, float pitch, pose::Kick&);
+    Contact (&contact)(int seat, int actor, const glm::vec3& from, const glm::vec3& to, float radius);
+    int (&holdMeets)(int seat, float yaw, float aimRel, const VrKick&);
+    bool (&holdLanding)(int seat);
+    float (&groundBelow)(int seat, float& fall);
+    // Debug tools and the VR, desktop and split-seat tests.
+    bool (&ready)(int seat);
+    void (&testFrame)(const TestView&);
+    void (&testShots)(const TestView&);
+    void (&startKickTest)(int seat);
+    void (&startHitTest)(int seat);
+    void (&spotPrint)(const char*, DebugLook);
+    void (&aimHeights)(DebugLook);
+    bool (&sampleMarker)(DebugLook, Marker&);
+    const GameReport& (*lastKick)();
+    const StompReport& (*lastStomp)();
+};
 } // namespace qvr::flatkick

@@ -71,5 +71,6 @@ void init(); // commands
 
 namespace qvr::profile
 {
-void frame(const char* map, systems::Counts counts);
-}
+using Sample = void (*)(systems::Counts&);
+void initCapture(Sample sample);
+} // namespace qvr::profile

@@ -1,4 +1,5 @@
 #pragma once
+struct edict_s;
 namespace qvr::cheats
 {
 // What vr_scene_clean takes: the server's parts (QC VR_SCENE_*, vr_cheats.qc), then the client's.
@@ -15,10 +16,6 @@ enum : int
     All         = 127
 };
 
-struct Status
-{
-    bool god{}, noclip{}, notarget{}, fly{};
-};
-Status hostedStatus(int seat);
-void   clientParts(int bits, bool clear);
+int  playerBits(const edict_s* player);
+void clientParts(int bits, bool clear);
 } // namespace qvr::cheats

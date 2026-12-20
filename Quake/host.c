@@ -72,6 +72,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_game_caches.h"
 #include "vr/vr_svtickprof.h" // QVR: the server tick's profiler (vr_svtickprof)
 #include "vr/vr_api_host.h"
+#include "vr/vr_map_publish.h"
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_fs.h"
 #include "vr/vr_palette.h" // QVR: shared CPU palette
@@ -95,13 +96,12 @@ Memory is cleared / released when a server or client begins, not when they end.
 */
 
 // QVR: host_state.c owns the shared clock, launch parameters and settings.
-static double oldrealtime; // last frame run
+#include "host_session.h" // QVR: process clock and error recovery
 int		host_hunklevel;
 static int	host_hunklevel_base; // QVR: host_hunklevel at start-up (host_hunklevel: also over the item boxes kept, Host_KeepMapModels)
 
 client_t	*host_client;			// current client
-
-jmp_buf 	host_abortserver;
+// QVR: host_abortserver is in host_session.c
 
 // QVR BEGIN: tick policy (the clock and host_fixedtick are in host_state.c)
 // QVR: frames within this many seconds of a whole number of ticks run them with the frame's time spread over them (no
@@ -234,97 +234,13 @@ static void Map_Checks_f (cvar_t *var)
 	Con_SafePrintf ("%s overrides gl_zfix, r_oit, and r_alphasort\n", var->name);
 }
 
-/*
-================
-Host_EndGame
-================
-*/
-void Host_EndGame (const char *message, ...)
+// QVR BEGIN: leave VM context before the shared error path restores seats or shuts down.
+static void Host_UnwindGame (void)
 {
-	va_list		argptr;
-	char		string[1024];
-
-	va_start (argptr,message);
-	q_vsnprintf (string, sizeof(string), message, argptr);
-	va_end (argptr);
-	Con_DPrintf ("Host_EndGame: %s\n",string);
-
-	PR_SwitchQCVM(NULL);
-	VR_OnHostError (); // QVR: what the longjmp would leave open put back (vr/vr_hosterror.cpp)
-	// QVR BEGIN: only a local client has seats, demos and a display to restore.
-	const host_local_t *local = Host_LocalClient ();
-	if (local)
-		local->selectSeat (0);
-	if (sv.active)
-		Host_ShutdownServer (false);
-	if (!local)
-		Sys_Error ("Host_EndGame: %s\n", string);
-	NET_RestoreMessage ();
-	local->endGame (false);
-	// QVR END
-
-	Temp_FreeToMark (0); // QVR: (as Host_Error)
-	longjmp (host_abortserver, 1);
+	PR_SwitchQCVM (NULL);
+	VR_OnHostError ();
 }
-
-/*
-================
-Host_ReportError
-
-This shuts down both the client and server
-================
-*/
-void Host_ReportError (const char *error, ...)
-{
-	va_list		argptr;
-	char		string[1024];
-	static	qboolean inerror = false;
-
-	if (inerror)
-		Sys_Error ("Host_Error: recursively entered");
-	inerror = true;
-
-	PR_SwitchQCVM(NULL);
-	VR_OnHostError (); // QVR: what the longjmp would leave open put back (vr/vr_hosterror.cpp)
-	// QVR BEGIN: an error can interrupt any seat.
-	const host_local_t *local = Host_LocalClient ();
-	if (local)
-	{
-		local->selectSeat (0);
-		local->endLoading ();
-	}
-	// QVR END
-
-	va_start (argptr,error);
-	q_vsnprintf (string, sizeof(string), error, argptr);
-	va_end (argptr);
-	Con_Printf ("Host_Error: %s\n",string);
-	// QVR BEGIN: the Quest's game data from another version than the app: said again (vr_android.cpp)
-	VR_AndroidDataNote (); // QVR: the Quest's game data from another version than the app: said again (vr_android.cpp)
-	{
-		// QVR: where it came from (the caller's stack, symbols from ironwail.pdb; vr_crash.cpp)
-		char stack[1024];
-		if (VR_DescribeCallers (stack, sizeof (stack), 1, 10))
-			Con_Printf ("  from %s\n", stack);
-	}
-	// QVR END
-
-	if (sv.active)
-		Host_ShutdownServer (false);
-
-	// QVR BEGIN: dedicated hosts exit without touching a view.
-	if (!local)
-		Sys_Error ("Host_Error: %s\n", string);
-	NET_RestoreMessage ();
-	local->endGame (true);
-	// QVR END
-
-	inerror = false;
-
-	Temp_FreeToMark (0); // QVR: whatever held temporary lists (a touch's QuakeC that erred) is unwound
-	longjmp (host_abortserver, 1);
-}
-
+// QVR END
 // QVR BEGIN: a dedicated build has no local client. Listen servers still run the client in the same frame.
 static qboolean Host_HasClient (void)
 {
@@ -403,14 +319,7 @@ void Host_Callback_Notify (cvar_t *var)
 		SV_BroadcastPrintf ("\"%s\" changed to \"%s\"\n", var->name, var->string);
 }
 
-// QVR BEGIN: configuration files describe the local client, even while hosting.
-qboolean Host_WriteConfigurationToFile (const char *name)
-{
-	const host_local_t *local = Host_LocalClient ();
-	return local && local->writeConfig (name);
-}
-// QVR END
-
+// QVR: configuration writes live in host_session.c
 /*
 =======================
 Host_WriteConfig_f
@@ -486,40 +395,11 @@ void Host_InitLocal (void)
 	Cvar_RegisterVariable (&temp1);
 
 	Host_FindMaxClients ();
+	VR_InitHostInfo (); // QVR: live read-only menu fields
 }
 
 
-/*
-===============
-Host_WriteConfiguration
-
-Writes key bindings and archived cvars to engine config file
-QVR: and tunables.cfg. The one path for quit, a game change and the menu's Save Default (vr_propose_defaults: kept on
-disk right away, should the game crash). True when both are on disk as they are now (false: -noconfigwrite, the
-config not loaded, or a write failed; each prints why but -noconfigwrite).
-===============
-*/
-qboolean Host_WriteConfiguration (void) // QVR: whether the config was written
-{
-	const host_local_t *local = Host_LocalClient (); // QVR BEGIN: finish outstanding local writes before checking flags
-	if (local)
-		local->waitConfig (1);
-	// QVR END
-	// QVR BEGIN: a second copy of the game (the motion review's re-evaluation) leaves the config alone. -evalcopy implies
-	// -noconfigwrite: the copy is started with -evalcopy, so it never writes a config of its own (the line naming the
-	// implication is printed once, COM_CheckParmImplied).
-	if (COM_CheckParmImplied ("-noconfigwrite", "-evalcopy", "the evaluation's copy of the game never writes the config"))
-		return false;
-	if (config_not_loaded) // QVR: the saved config could not be run (Cmd_Exec_f): writing this game's defaults would lose it
-	{
-		Con_Printf ("Not writing %s: it was not loaded\n", CONFIG_NAME);
-		return false;
-	}
-	const qboolean config = Host_WriteConfigurationToFile (CONFIG_NAME);
-	const qboolean tunables = VR_TunablesWrite (); // QVR: tunables.cfg, the tuning constants set off their defaults (a development build)
-	return config && tunables;
-	// QVR END
-}
+// QVR: Host_WriteConfiguration moved to host_session.c
 
 
 /*
@@ -804,107 +684,7 @@ void Host_ClearMemory (void)
 #include "vr/iw/host_keepmapmodels.c" // QVR: the item boxes' brush models kept over map changes (moved out as it was)
 
 
-//==============================================================================
-//
-// Main thread APC queue
-//
-//==============================================================================
-
-typedef struct asyncproc_s
-{
-	void				(*func) (void *param);
-	void				*param;
-} asyncproc_t;
-
-typedef struct asyncqueue_s
-{
-	size_t				head;
-	size_t				tail;
-	size_t				capacity;
-	qboolean			teardown;
-	SDL_mutex			*mutex;
-	SDL_cond			*notfull;
-	asyncproc_t			*procs;
-} asyncqueue_t;
-
-static asyncqueue_t		async_queue;
-
-static void AsyncQueue_Init (asyncqueue_t *queue, size_t capacity)
-{
-	memset (queue, 0, sizeof (*queue));
-
-	if (!capacity)
-		capacity = 1024;
-	else
-		capacity = Q_nextPow2 (capacity);
-	queue->capacity = capacity;
-	capacity *= sizeof (queue->procs[0]);
-	queue->procs = (asyncproc_t *) VR_HeapMalloc (capacity); // QVR: the counted heap (vr_alloc_sites)
-	if (!queue->procs)
-		Sys_Error ("AsyncQueue_Init: malloc failed on %" SDL_PRIu64 " bytes", (uint64_t) capacity);
-
-	queue->mutex = SDL_CreateMutex ();
-	if (!queue->mutex)
-		Sys_Error ("AsyncQueue_Init: could not create mutex");
-
-	queue->notfull = SDL_CreateCond ();
-	if (!queue->notfull)
-		Sys_Error ("AsyncQueue_Init: could not create condition variable");
-}
-
-static void AsyncQueue_Push (asyncqueue_t *queue, void (*func) (void *param), void *param)
-{
-	asyncproc_t *proc;
-
-	if (!queue->mutex)
-		return;
-	SDL_LockMutex (queue->mutex);
-	while (!queue->teardown && queue->tail - queue->head >= queue->capacity)
-		SDL_CondWait (queue->notfull, queue->mutex);
-
-	if (!queue->teardown)
-	{
-		proc = &queue->procs[(queue->tail++) & (queue->capacity - 1)];
-		proc->func = func;
-		proc->param = param;
-	}
-
-	SDL_UnlockMutex (queue->mutex);
-}
-
-static void AsyncQueue_Drain (asyncqueue_t *queue)
-{
-	SDL_LockMutex (queue->mutex);
-	while (queue->head != queue->tail)
-	{
-		asyncproc_t *proc = &queue->procs[(queue->head++) & (queue->capacity - 1)];
-		proc->func (proc->param);
-		SDL_CondSignal (queue->notfull);
-	}
-	SDL_UnlockMutex (queue->mutex);
-}
-
-static void AsyncQueue_Destroy (asyncqueue_t *queue)
-{
-	if (!queue->mutex)
-		return;
-
-	SDL_LockMutex (queue->mutex);
-	queue->teardown = true;
-	SDL_UnlockMutex (queue->mutex);
-	SDL_CondBroadcast (queue->notfull);
-
-	AsyncQueue_Drain (queue);
-
-	SDL_DestroyCond (queue->notfull);
-	SDL_DestroyMutex (queue->mutex);
-	memset (queue, 0, sizeof (*queue));
-}
-
-void Host_InvokeOnMainThread (void (*func) (void *param), void *param)
-{
-	AsyncQueue_Push (&async_queue, func, param);
-}
+// QVR: asynchronous main-thread tasks live in host_queue.c
 
 //==============================================================================
 //
@@ -912,50 +692,7 @@ void Host_InvokeOnMainThread (void (*func) (void *param), void *param)
 //
 //==============================================================================
 
-/*
-===================
-Host_GetFrameInterval
-===================
-*/
-double Host_GetFrameInterval (void)
-{
-	// QVR BEGIN: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
-#ifdef QVR_DEDICATED
-	return host_maxfps.value ? 1.0 / CLAMP (10.f, host_maxfps.value, 1000.f) : 0.0;
-#else
-	if (!Host_HasClient ())
-		return host_maxfps.value ? 1.0 / CLAMP (10.f, host_maxfps.value, 1000.f) : 0.0;
-	if (VR_Unpaced ()) // QVR: a test run's fixed-step frames, as fast as they come (vr_mock_fast)
-		return 0.0;
-
-	if (VR_HeadsetUp ()) // QVR: the runtime paces a headset; host_maxfps (Frame Rate Limit) is the flat screen's only, never a cap on it (fpscap)
-		return 0.0;
-
-	// QVR END
-	if ((host_maxfps.value || cls.state == ca_disconnected) && !cls.timedemo)
-	{
-		float maxfps;
-		if (cls.state == ca_disconnected) // QVR: the runtime paces a headset
-		{
-			maxfps = vid.refreshrate ? vid.refreshrate : 60.f;
-			if (host_maxfps.value)
-				maxfps = q_min (maxfps, host_maxfps.value);
-			maxfps = CLAMP (10.f, maxfps, 1000.f);
-		}
-		else
-		{
-			maxfps = CLAMP (10.f, host_maxfps.value, 1000.f);
-		}
-
-		if (VR_ReflexPaces (1.0 / maxfps)) // QVR: NVIDIA Reflex's sleep mode limits the frames itself (vr/vr_reflex.cpp)
-			return 0.0;
-		return 1.0 / maxfps;
-	}
-
-	VR_ReflexPaces (0.0); // QVR: (no cap: Reflex's sleep mode none either)
-	return 0.0;
-#endif // QVR
-}
+// QVR: host_session.c owns frame pacing, with a client policy in cl_host.c
 
 /*
 ===================
@@ -965,8 +702,8 @@ Host_AdvanceTime
 static void Host_AdvanceTime (double dt)
 {
 	realtime += dt;
-	host_frametime = host_rawframetime = realtime - oldrealtime;
-	oldrealtime = realtime;
+	host_frametime = host_rawframetime = realtime - host_lastrealtime;
+	host_lastrealtime = realtime; // QVR: shared clock for capture and playback
 
 	//johnfitz -- host_timescale is more intuitive than host_framerate
 	if (host_timescale.value > 0)
@@ -1392,7 +1129,7 @@ void _Host_Frame (double time)
 	} // QVR: (the shader wait's skip above)
 
 // run async procs
-	VR_TRACY_DETAIL (1, "frame: async drain", AsyncQueue_Drain (&async_queue)); // QVR: (profiling builds: a zone)
+	VR_TRACY_DETAIL (1, "frame: async drain", Host_QueueDrain ()); // QVR: (profiling builds: a zone)
 
 	// QVR BEGIN: only a local client samples devices and waits on shaders.
 #ifndef QVR_DEDICATED
@@ -1727,6 +1464,15 @@ Host_Init
 */
 void Host_Init (void)
 {
+	// QVR BEGIN: bind same-thread session operations before any subsystem can fail.
+	const host_local_t *view = NULL;
+#ifndef QVR_DEDICATED
+	if (Host_HasClient ())
+		view = &cl_host;
+#endif
+	Host_BindSession ((host_session_t){view, Host_UnwindGame, Host_ShutdownServer, Host_ClearMemory, Host_ViewFrame,
+		{SV_DebugBoxes, SV_DebugClassnames}});
+	// QVR END
 	// QVR: no big block for the hunk any more (-heapsize, -minmemory: ignored): the hunk is the heap (archive/ROUND25.md, "nohunk")
 	// QVR BEGIN: attach local progress and diagnostics before the first load stage.
 #ifndef QVR_DEDICATED
@@ -1737,7 +1483,7 @@ void Host_Init (void)
 	// QVR END
 	VR_StepBegin ("filesystem (paks, game dirs)"); // QVR: the start-up trace (vr_startlog.cpp; this stage's VR_TimeMark ends it)
 	Memory_Init ();
-	AsyncQueue_Init (&async_queue, 1024);
+	Host_QueueInit (); // QVR: process main-thread queue
 	Cbuf_Init ();
 	Cmd_Init ();
 	LOG_Init (host_parms->basedir); // QVR: pass the directory alone
@@ -1950,7 +1696,7 @@ void Host_Shutdown(void)
 
 	Steam_Shutdown ();
 
-	AsyncQueue_Destroy (&async_queue);
+	Host_QueueDestroy (); // QVR: drain and release
 	VR_TimeQuitMark ("Steam, async queue"); // QVR
 
 	Host_ShutdownSave ();
@@ -2015,27 +1761,6 @@ void VR_HostClearPrints (void)
 	const host_local_t *local = Host_LocalClient ();
 	if (local)
 		local->clearPrints ();
-}
-int VR_HostAllowsInput (int multiplayer)
-{
-#ifdef QVR_DEDICATED
-    (void)multiplayer;
-    return true;
-#else
-    return isDedicated || (!VR_RuntimeMenuPause () && !VR_SeatMenusPause () &&
-        (multiplayer || key_dest == key_game || VR_MenuRunsGame ()));
-#endif
-}
-// QVR END
-
-// QVR BEGIN: the command buffer runs with or without a local client
-const host_local_t *Host_LocalClient (void)
-{
-#ifdef QVR_DEDICATED
-	return NULL;
-#else
-	return isDedicated ? NULL : &cl_host;
-#endif
 }
 // QVR END
 
