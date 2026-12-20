@@ -310,7 +310,6 @@ Quake/host.c|host_hunklevel 1
 Quake/host.c|host_hunklevel_base 1
 Quake/host.c|host_tickpace 1
 Quake/host_cmd.c|current_skill 1
-Quake/host_cmd.c|noclip_anglehack 1
 Quake/host_cmd.c|save_data 1
 Quake/image.c|loadfilename 1
 Quake/in_sdl.c|originalMouseSpeed 1

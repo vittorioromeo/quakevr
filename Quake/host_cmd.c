@@ -260,7 +260,7 @@ static void Host_Notarget_f (void)
 	//johnfitz
 }
 
-qboolean noclip_anglehack;
+// QVR: movement and cheat state are per player, reported by STAT_QVR_MOVESTATE.
 
 /*
 ==================
@@ -280,42 +280,16 @@ static void Host_Noclip_f (void)
 	if (SV_HeldUntilSpawned ()) // QVR
 		return;
 
-	//johnfitz -- allow user to explicitly set noclip to on or off
-	switch (Cmd_Argc())
+	// QVR BEGIN: toggle only this player. Both the local and remote views use the resulting movetype.
+	if (Cmd_Argc () > 2)
 	{
-	case 1:
-		if (sv_player->v.movetype != MOVETYPE_NOCLIP)
-		{
-			noclip_anglehack = true;
-			sv_player->v.movetype = MOVETYPE_NOCLIP;
-			SV_ClientPrintf ("noclip ON\n");
-		}
-		else
-		{
-			noclip_anglehack = false;
-			sv_player->v.movetype = MOVETYPE_WALK;
-			SV_ClientPrintf ("noclip OFF\n");
-		}
-		break;
-	case 2:
-		if (Q_atof(Cmd_Argv(1)))
-		{
-			noclip_anglehack = true;
-			sv_player->v.movetype = MOVETYPE_NOCLIP;
-			SV_ClientPrintf ("noclip ON\n");
-		}
-		else
-		{
-			noclip_anglehack = false;
-			sv_player->v.movetype = MOVETYPE_WALK;
-			SV_ClientPrintf ("noclip OFF\n");
-		}
-		break;
-	default:
-		Con_Printf("noclip [value] : toggle noclip mode. values: 0 = off, 1 = on\n");
-		break;
+		Con_Printf ("noclip [value] : toggle noclip mode. values: 0 = off, 1 = on\n");
+		return;
 	}
-	//johnfitz
+	const qboolean enabled = Cmd_Argc () == 1 ? sv_player->v.movetype != MOVETYPE_NOCLIP : Q_atof (Cmd_Argv (1)) != 0;
+	sv_player->v.movetype = enabled ? MOVETYPE_NOCLIP : MOVETYPE_WALK;
+	SV_ClientPrintf ("noclip %s\n", enabled ? "ON" : "OFF");
+	// QVR END
 }
 
 /*
@@ -387,7 +361,7 @@ static void Host_SetPos_f(void)
 
 	if (sv_player->v.movetype != MOVETYPE_NOCLIP)
 	{
-		noclip_anglehack = true;
+		// QVR: the new movetype also sets this player's flight controls.
 		sv_player->v.movetype = MOVETYPE_NOCLIP;
 		SV_ClientPrintf ("noclip ON\n");
 	}

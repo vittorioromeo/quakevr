@@ -2,36 +2,14 @@
 #include "vr_server.hpp"
 #include "vr_menu_server.hpp"
 #include "vr_progs.hpp"
-#include "Zancle/Base/Strcmp.hpp"
+#include "vr_cheats_scene.hpp"
 namespace qvr::menuserver
 {
 namespace
 {
-bool cheatEnabled(int seat, const char* command)
+int playerBits(int seat)
 {
-    const edict_t* player = progs::loopbackPlayer(seat);
-    if (!command || !player)
-    {
-        return false;
-    }
-    const int flags = static_cast<int>(player->v.flags);
-    if (!ZA_STRCMP(command, "god"))
-    {
-        return (flags & FL_GODMODE) != 0;
-    }
-    if (!ZA_STRCMP(command, "notarget"))
-    {
-        return (flags & FL_NOTARGET) != 0;
-    }
-    if (!ZA_STRCMP(command, "noclip"))
-    {
-        return static_cast<int>(player->v.movetype) == MOVETYPE_NOCLIP;
-    }
-    if (!ZA_STRCMP(command, "fly"))
-    {
-        return static_cast<int>(player->v.movetype) == MOVETYPE_FLY;
-    }
-    return false;
+    return cheats::playerBits(progs::loopbackPlayer(seat));
 }
 bool stationaryInput(int seatIndex)
 {
@@ -68,6 +46,6 @@ bool monsterHunting()
 } // namespace
 void registerQueries()
 {
-    bind({monsterHunting, cheatEnabled, stationaryInput, server::localContacts, progs::qcTestsPresent});
+    bind({monsterHunting, playerBits, stationaryInput, server::localContacts, progs::qcTestsPresent});
 }
 } // namespace qvr::menuserver

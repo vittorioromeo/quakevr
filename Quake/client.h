@@ -489,6 +489,7 @@ int VR_SeatPrefsExchanging (void);			// a seat's preferences being swapped in or
 int VR_SeatHueProbeOn (void);				// vr_seat_opts_test counts each tile's pixels by hue (SCR_SeatProbe's read-back)
 void VR_SeatHueProbe (const unsigned char *rgb, int w, int h); // ... the current seat's tile's view, read back
 void VR_SeatSeparators (void);			// splitview: the visor-styled lines between the seats' tiles (scr_splitlines; gl_screen.c, the window's 2D)
+qboolean CL_NoclipActive (void); // QVR: current seat, local or remote
 int VR_SeatMenusPause (void);				// scr_splitpause: a menu open (seat 1's full one or a seat menu) holds the local game
 void CL_SeatConnectLocal (void);			// the current seat (1-3) connects to the local server (cl_main.c)
 void CL_SeatDisconnect (void);				// the current seat (1-3) leaves its server, the game running on (cl_main.c)

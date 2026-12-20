@@ -1699,6 +1699,23 @@ def seat_matrix(s, listen):
                              "both players' calibrations reach the correct slots", tries=60)
     s.check("server and peers agree on both complete calibrations", True, "after %d reports" % count)
 
+    # Remote toggles must reach their own controls without changing the host's movement mode.
+    def noclip(client):
+        start = client.mark()
+        client.cmd("vr_cheats_status")
+        _, status = client.wait(r"vr_cheats_status: ", 10, start, "seat cheat status")
+        return "Noclip" in status
+
+    for enabled in (True, False):
+        b.cmd("noclip %d" % enabled)
+        for _ in range(40):
+            actual = noclip(b)
+            if actual == enabled:
+                break
+            time.sleep(0.05)
+        s.check("remote B sees noclip %d" % enabled, actual == enabled, str(actual))
+        s.check("A stays in walk mode when B changes noclip", not noclip(a), "B noclip %d" % enabled)
+
 
 def avatar(s):
     """B has A's avatar (QVR_SVC_AVATAR): his head and both drawn hands within 2 units of where the server has them from

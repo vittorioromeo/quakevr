@@ -129,8 +129,7 @@ void walk(int seat)
 {
     if (auto* p = progs::loopbackPlayer(seat); p && static_cast<int>(p->v.movetype) == static_cast<int>(MOVETYPE_NOCLIP))
     {
-        p->v.movetype    = static_cast<float>(MOVETYPE_WALK);
-        noclip_anglehack = false;
+        p->v.movetype = static_cast<float>(MOVETYPE_WALK);
     }
 }
 bool onRungs(int seat)

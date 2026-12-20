@@ -14,6 +14,7 @@
 
 #include "vr_map_resources.hpp"
 #include "vr_menu_server.hpp"
+#include "vr_cheats.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include <stddef.h>

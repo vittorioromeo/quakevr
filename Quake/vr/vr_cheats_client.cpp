@@ -21,6 +21,10 @@
 #include "Zancle/Base/Memset.hpp"
 
 #include "vr_cheats_scene.hpp"
+#include "vr_menu_server.hpp"
+#include "vr_protocol.hpp"
+#include "vr_map_authority.h"
+#include "Zancle/Base/Strcmp.hpp"
 #include "vr_seat_dispatch.hpp"
 namespace qvr::cheats
 {
@@ -83,6 +87,37 @@ void clientPartsImpl(int bits, bool clear)
                bits & Fires ? " smoke" : "");
 }
 
+// A listen player reads its own edict immediately. Each remote seat receives
+// its own movement and cheat bits through the existing stat delta.
+static int playerFlags(const SeatCtx& ctx)
+{
+    return VR_HostsWorld() ? menuserver::local().playerBits(ctx.index()) : ctx.client().stats[protocol::STAT_QVR_MOVESTATE];
+}
+
+static SeatCtx currentView()
+{
+    return seat::currentCtx({});
+}
+
+bool noclip(const SeatCtx& ctx)
+{
+    return (playerFlags(ctx) & protocol::moveStateNoclip) != 0;
+}
+bool enabled(const char* command)
+{
+    if (!command)
+        return false;
+    const int flags = playerFlags(currentView());
+    if (!ZA_STRCMP(command, "god"))
+        return (flags & protocol::moveStateGod) != 0;
+    if (!ZA_STRCMP(command, "noclip"))
+        return (flags & protocol::moveStateNoclip) != 0;
+    if (!ZA_STRCMP(command, "notarget"))
+        return (flags & protocol::moveStateNotarget) != 0;
+    if (!ZA_STRCMP(command, "fly"))
+        return (flags & protocol::moveStateFly) != 0;
+    return false;
+}
 const char* stateLine()
 {
     if (cls.state != ca_connected)
@@ -90,19 +125,23 @@ const char* stateLine()
         return "Not in a game.";
     }
 
-    const auto   ctx   = seat::currentCtx({});
-    const Status mode  = hostedStatus(ctx.index());
-    const int    items = ctx.client().items;
-    const char*  on    = va("%s%s%s%s%s%s%s%s",
-                            mode.god ? ", God" : "",
-                            mode.noclip ? ", Noclip" : "",
-                            mode.notarget ? ", Notarget" : "",
-                            mode.fly ? ", Fly" : "",
-                            items & IT_QUAD ? ", Quad" : "",
-                            items & IT_INVULNERABILITY ? ", Pentagram" : "",
-                            items & IT_INVISIBILITY ? ", Ring" : "",
-                            items & IT_SUIT ? ", Biosuit" : "");
+    const auto  ctx   = currentView();
+    const int   flags = playerFlags(ctx), items = ctx.client().items;
+    const char* on = va("%s%s%s%s%s%s%s%s",
+                        flags & protocol::moveStateGod ? ", God" : "",
+                        flags & protocol::moveStateNoclip ? ", Noclip" : "",
+                        flags & protocol::moveStateNotarget ? ", Notarget" : "",
+                        flags & protocol::moveStateFly ? ", Fly" : "",
+                        items & IT_QUAD ? ", Quad" : "",
+                        items & IT_INVULNERABILITY ? ", Pentagram" : "",
+                        items & IT_INVISIBILITY ? ", Ring" : "",
+                        items & IT_SUIT ? ", Biosuit" : "");
     return on[0] ? va("On: %s", on + 2) : "No cheats on.";
 }
 
 } // namespace qvr::cheats
+
+extern "C" qboolean CL_NoclipActive()
+{
+    return qvr::cheats::noclip(qvr::cheats::currentView());
+}

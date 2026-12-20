@@ -1,3 +1,4 @@
+#include "vr_cheats.hpp"
 // vr_input.cpp -- controller input: keys, locomotion, turning, haptics.
 //
 // Controller buttons are Quake keys, so everything they do comes from bindings (defaults in
@@ -2129,7 +2130,6 @@ void noclipFlyFinish()
     t.active         = false;
     Cvar_SetValueQuick(&vr_movement_mode, t.mode);
     seatobs::fixture().setNoclip(CL_SeatIndex(), false);
-    noclip_anglehack = false;
     t.tally.verdict("noclip fly test");
 }
 
@@ -2198,7 +2198,6 @@ void noclipFlyTick(float* forwardmove, float* sidemove, float* upmove)
     if (f == 0)
     {
         seatobs::fixture().setNoclip(CL_SeatIndex(), true);
-        noclip_anglehack = true;
         Cvar_SetValueQuick(&vr_movement_mode, c.input == 4 ? 0.f : 1.f);
         noclipFlyLookAt(c.pitch);
         if (c.input == 4)
@@ -2467,6 +2466,7 @@ void init()
     Cmd_AddCommand("vr_button_swap_test", buttonSwapTest_f);
     Cmd_AddCommand("vr_stick_line_test", stickLine_f);
     Cmd_AddCommand("vr_noclip_fly_test", noclipFly_f);
+    Cmd_AddCommand("vr_cheats_status", [] { Con_Printf("vr_cheats_status: %s\n", cheats::stateLine()); });
     Cmd_AddCommand("vr_move_report", moveReport_f);
     Cmd_AddCommand("vr_doubletap_test", doubleTapTest_f);
     armrun::init(); // vr_armrun_report, vr_armrun_test
@@ -3234,11 +3234,11 @@ namespace
 // server's SV_NoclipMove takes a tracked-hands client's move (a headset's, and the flatscreen mode's: QVR_BUTTON_HANDSTRACKED)
 // along the head's level yaw and its upmove doubled straight up (VR_NoclipAngles), so the flight's pitch is put here: a
 // push along `steer` (pitch, yaw) becomes its level part on forward and side and its rise on upmove, at half (the server
-// doubles it). The up and down keys (jump, crouch) keep going straight up and down. Local games only: Quake's own
-// noclip_anglehack, set by the noclip and setpos commands (a remote server's noclip flies level, up by the old upmove).
+// doubles it). The up and down keys (jump, crouch) keep going straight up and down.
+// Read this seat's authoritative movement mode, including on a remote connection.
 bool noclipFlies()
 {
-    return noclip_anglehack && svstatus::local().active && (qvr::vrActive() || qvr::flatplay::active());
+    return CL_NoclipActive() && (qvr::vrActive() || qvr::flatplay::active());
 }
 
 // The push `fwd`, `side` (any length: the speed is in them) along `steer`'s yaw and pitch, into the head's level frame.

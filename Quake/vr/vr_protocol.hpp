@@ -398,6 +398,11 @@ enum Stat : int
 };
 inline constexpr int moveStateSliding  = 1;
 inline constexpr int moveStateAirborne = 2;
+// Owner-only bits. Older peers ignore these, and never set them.
+inline constexpr int moveStateGod      = 4;
+inline constexpr int moveStateNoclip   = 8;
+inline constexpr int moveStateNotarget = 16;
+inline constexpr int moveStateFly      = 32;
 
 inline constexpr int numHolsters = 6;
 

@@ -2,6 +2,7 @@
 // remote client. The test map keeps the two players in each other's PVS.
 #ifndef QVR_NO_TESTS
     #include "vr_players_iter.hpp"
+    #include "vr_cheats.hpp"
     #include "console.h"
     #include "vr_seat_observations.hpp"
 
@@ -10,13 +11,15 @@ namespace qvr
 void seatMatrix_f()
 {
     seat::PerSeat<int, seat::Lifetime::Managed, seat::Replication::Local> owners;
-    int  mask = 0, views = 0, self = 0, local = 0, remote = 0, network = 0;
+    int  flying = 0, mask = 0, views = 0, self = 0, local = 0, remote = 0, network = 0;
     bool valid = true;
     seat::forEachLocalSeat([&](const SeatCtx& view)
     {
         const int bit = 1 << view.index();
         valid &= !(mask & bit);
         mask |= bit;
+        if (cheats::noclip(view))
+            flying |= bit;
         ++views;
         network += view.isRemoteClient();
         if (!view.isRemoteClient() && !seatobs::fixture().localHands(view.index(), view.viewEntity()))
@@ -61,14 +64,15 @@ void seatMatrix_f()
         valid &= mine == 1;
         self += mine;
     });
-    Con_Printf("seat_matrix: %s mask=%d views=%d self=%d local=%d remote=%d net=%d\n",
+    Con_Printf("seat_matrix: %s mask=%d views=%d self=%d local=%d remote=%d net=%d noclip=%d\n",
                valid && views ? "ok" : "FAIL",
                mask,
                views,
                self,
                local,
                remote,
-               network);
+               network,
+               flying);
 }
 } // namespace qvr
 #endif

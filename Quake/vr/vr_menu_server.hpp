@@ -5,7 +5,7 @@ namespace qvr::menuserver
 struct Queries
 {
     bool (*monsterHunting)();
-    bool (*cheatEnabled)(int seat, const char* command);
+    int (*playerBits)(int seat);
     bool (*stationaryInput)(int seat);
     bool (*allLocal)();
     bool (*qcTestsPresent)();

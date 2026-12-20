@@ -195,8 +195,8 @@ void V_DriftPitch (void)
 {
 	float		delta, move;
 
-	if (noclip_anglehack || !cl.onground || cls.demoplayback )
-	//FIXME: noclip_anglehack is set on the server, so in a nonlocal game this won't work.
+	if (CL_NoclipActive() || !cl.onground || cls.demoplayback ) // QVR: seat-local noclip
+
 	{
 		cl.driftmove = 0;
 		cl.pitchvel = 0;
@@ -903,8 +903,8 @@ static void V_CalcRefdef (seatview_t *sv) // QVR: splitscreen: the seat's view
 	// QVR END
 
 // smooth out stair step ups
-	if (!noclip_anglehack && cl.onground && ent->origin[2] - sv->stepz > 0) //johnfitz -- added exception for noclip // QVR: splitscreen: the seat's
-	//FIXME: noclip_anglehack is set on the server, so in a nonlocal game this won't work.
+	if (!CL_NoclipActive() && cl.onground && ent->origin[2] - sv->stepz > 0) //johnfitz -- added exception for noclip // QVR: splitscreen: the seat's // QVR: seat-local noclip
+
 	{
 		float steptime;
 
