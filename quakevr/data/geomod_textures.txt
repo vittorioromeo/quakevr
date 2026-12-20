@@ -366,7 +366,7 @@ sfloor4_2 material metal
 sfloor4_4 lightshoot 1
 shelf_jar4 lightshoot 0
 shoot7 lightshoot 0
-slip lightshoot 0
+slip lightshoot 1
 slip2 lightshoot 1
 Slip_TF lightshoot 0
 sliplite lightshoot 1
