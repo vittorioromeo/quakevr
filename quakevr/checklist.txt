@@ -16,7 +16,6 @@
 
 [New: not yet sorted]
 Flat-screen: In the hub, a green screen at the top of the view tells you how to walk, choose a campaign, take a gun and climb, one at a time, and gets out of the way when you point at a menu panel. {tags:flatscreen,menus} {test:hub_start_test}
-Flat-screen or VR: Watch the storm over the hub's lake: the clouds, the water and the open ground light up in two to four quick flickers, and some strikes show a bolt far off. {tags:flatscreen,vr,graphics} {test:vrstart_storm}
 Flat-screen or VR: Listen after a flash in the hub's storm: the nearer the strike, the sooner and harder the thunder; far ones are a long low rumble. {tags:flatscreen,vr,audio} {test:vrstart_storm}
 Flat-screen or VR: Stand under the settings hut's roof during the hub's storm: the flash lights what lies outside, not the room, and the thunder is duller. {tags:flatscreen,vr,graphics} {test:vrstart_storm}
 Flat-screen or VR: Set Lightning Flashes (beside Rain, Display and Graphics) to Soft, then Off, in the hub's storm: one slow dim glow a strike, then none; the thunder stays. {tags:flatscreen,vr,menus} {test:vrstart_storm}
