@@ -31,6 +31,9 @@ Flat-screen or VR: Start the game without -basedir from Setup's folder: no Remas
 Flat-screen or VR: Fire the burst rifle: each round has a full report with a low thump and a mechanical tick under the crack, and a short tail sized to the room, like the other guns, not a thin far-away crack. {tags:vr,flatscreen,weapons,enemies,audio} {test:oneuse_screens}
 Flat-screen or VR: The burst rifle hits a little harder: 7 damage a round, 21 a burst (was 6 and 18). Its row in Combat > Weapon Damage > Burst Rifle reads 7. {tags:vr,flatscreen,weapons,enemies} {test:oneuse_screens}
 Flat-screen or VR: Grunts' bursts at a few metres have the same thump under their crack as yours, and are clearly heard but still quieter than your own shotgun. {tags:vr,flatscreen,enemies,audio} {test:aihear_allies}
+Flat-screen or VR: Debug > Sound Mixer lists all 15 sound categories on one screen, one row each: M, S, P, a meter, the name and a dB slider. Fire a gun and the Guns meter jumps while the others stay still. {tags:vr,flatscreen,audio} {test:hub_start}
+Flat-screen or VR: In the Sound Mixer, pull Your Guns down to -12 dB and fire: your shots are clearly quieter, their room tail too, while monsters sound the same. Reset All puts everything back. {tags:vr,flatscreen,audio,weapons} {test:hub_start}
+Flat-screen or VR: In the Sound Mixer, click S on Monsters: only monster voices are heard (no guns, doors or ambience) until you click it again. Click M on Ambient: the map's hums and water go silent. {tags:vr,flatscreen,audio,enemies} {test:hub_start}
 
 [1. Hub: island and weather]
 
