@@ -83,6 +83,7 @@ struct Test
     int            mostAlight{0};
     float          light{0.f}, lightMost{0.f}, lightFirst{0.f}, lightJump{0.f}; // the trees' lights, summed
     float          lightLow{0.f}, lightHigh{0.f};                               // their height
+    float          lightLater{0.f}; // the saved fire's, a moment later unsaved
     int            alight{0};
 };
 mem::Device<Test>   theTest; // one test at a time, the local game's (it loads maps)
@@ -668,10 +669,13 @@ void testFrame()
             go(Step::MidSaving);
             return;
         case Step::MidSaving:
-            if (t.frames < 10 || Host_IsSaving())
+            // (it burns on meanwhile, its light rising: a loaded fire is a few frames on from its save, its light
+            // without the running one's lag behind it)
+            if (t.frames < 20 || Host_IsSaving())
             {
                 return;
             }
+            t.lightLater = litNow().sum;
             Cbuf_AddText("load tree_mid\n");
             go(Step::MidLoading);
             return;
@@ -685,8 +689,12 @@ void testFrame()
             const Lit l = litNow();
             check(za::fabs(static_cast<float>(s.alight - t.alight)) < static_cast<float>(t.alight) * 0.2f,
                   va("loaded in the middle of a fire: it burns on (%d cells alight, %d when saved)", s.alight, t.alight));
-            check(za::fabs(l.sum - t.light) < t.light * 0.3f,
-                  va("... and lights what is round it at once (%.2f, %.2f when saved)", l.sum, t.light));
+            // (a fifth to each side: the flicker)
+            check(t.light > 0.f && l.sum > t.light * 0.8f && l.sum < t.lightLater * 1.2f,
+                  va("... and lights what is round it at once (%.2f; %.2f when saved, %.2f a moment later)",
+                     l.sum,
+                     t.light,
+                     t.lightLater));
             fresh();
             check(blazes().empty(), "its trees as new: no fire to cast light");
             Cbuf_AddText("god 1\nnotarget 1\nnoclip 1\n");

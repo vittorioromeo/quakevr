@@ -562,8 +562,10 @@ bool touches(const entity_t* e, const glm::vec3& light, float radius)
 // Doors, lifts and platforms near the light.
 // With `itemsOnly`, only the brush models of items (ammo and health boxes, maps/b_*.bsp): they
 // move; the map's own doors and lifts are in its baked light already.
-void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, float radius, bool itemsOnly)
+// `cutouts`: the cut-out faces too (lighting::dlightPastCutouts' lights: not).
+void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, float radius, bool itemsOnly, bool cutouts = true)
 {
+    const int skipped = cutouts ? 0 : SURF_DRAWFENCE;
     brushCasters.clear();
     for (const BrushCandidate& c : candidates)
     {
@@ -598,8 +600,8 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
             const float     loZ = lp.z - radius, hiZ = lp.z + radius;
             for (int k = 0; k < e.model->nummodelsurfaces; k++, s++)
             {
-                if (hiX < s->mins[0] || loX > s->maxs[0] || hiY < s->mins[1] || loY > s->maxs[1] || hiZ < s->mins[2] ||
-                    loZ > s->maxs[2])
+                if ((s->flags & skipped) || hiX < s->mins[0] || loX > s->maxs[0] || hiY < s->mins[1] ||
+                    loY > s->maxs[1] || hiZ < s->mins[2] || loZ > s->maxs[2])
                 {
                     continue;
                 }
@@ -613,7 +615,10 @@ void collectBrushes(const BrushCandidates& candidates, const glm::vec3& light, f
         {
             for (int k = 0; k < e.model->nummodelsurfaces; k++, s++)
             {
-                addSurface(s);
+                if (!(s->flags & skipped))
+                {
+                    addSurface(s);
+                }
             }
         }
         if (indices.size() > first)
@@ -1520,8 +1525,9 @@ za::Array<Spot, MAX_DLIGHTS> spots;
 // light (its key and death time).
 struct NoShadow
 {
-    int   key = 0;
-    float die = -1.f;
+    int   key         = 0;
+    float die         = -1.f;
+    bool  cutoutsOnly = false; // (lighting::dlightPastCutouts: shadowed, but not by the cut-out faces)
 };
 za::Array<NoShadow, MAX_DLIGHTS> noShadows;
 za::Array<NoShadow, MAX_DLIGHTS> rigLights; // (lighting::dlightRig: the same key and death time; C4v)
@@ -1672,8 +1678,8 @@ void selectDlights(const SeatCtx& view, DlightSlots& slots, const glm::vec3& eye
         slot.distFade        = distanceFade(dist - l.radius);
         // Muzzle flashes are brief and right by the viewer's gun: last, if at all.
         const bool muzzle   = l.key == view.client().viewentity && l.die - view.client().time <= 0.11;
-        const bool eligible = !(noShadows[i].key == l.key && noShadows[i].die == l.die) && slot.distFade > 0.f &&
-                              !(muzzle && !vr_shadow_muzzleflash.value);
+        const bool eligible = !(noShadows[i].key == l.key && noShadows[i].die == l.die && !noShadows[i].cutoutsOnly) &&
+                              slot.distFade > 0.f && !(muzzle && !vr_shadow_muzzleflash.value);
         if (!eligible)
         {
             slot.wanted = false;
@@ -2913,7 +2919,7 @@ extern "C" void VR_RenderShadowMaps(void)
             const za::SizeT worldCount = indices.size();
             profile::begin("dlight brush casters", false);
             // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: an out-parameter the code fills (it does not follow it)
-            collectBrushes(candidates, center, reach, false);
+            collectBrushes(candidates, center, reach, false, !(noShadows[i].key == l.key && noShadows[i].die == l.die));
             profile::end();
             profile::begin("dlight alias casters", false);
             collectAliases(center,
@@ -3303,6 +3309,15 @@ void lighting::dlightNoShadow(const dlight_t* dl)
     if (index >= 0 && index < MAX_DLIGHTS)
     {
         noShadows[index] = NoShadow{dl->key, dl->die};
+    }
+}
+
+void lighting::dlightPastCutouts(const dlight_t* dl)
+{
+    const za::PtrDiffT index = dl - cl_dlights;
+    if (index >= 0 && index < MAX_DLIGHTS)
+    {
+        noShadows[index] = NoShadow{dl->key, dl->die, true};
     }
 }
 

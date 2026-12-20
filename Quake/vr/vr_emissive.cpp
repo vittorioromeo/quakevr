@@ -34,6 +34,7 @@
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
@@ -1356,14 +1357,16 @@ extern "C" void VR_TorchLights(void)
 namespace
 {
 // ---- Burning trees -----------------------------------------------------------------------------
-// A tree on fire (vr_treeboughs.cpp) lights the ground, the trunks and the things round it: two unshadowed lights,
+// A tree on fire (vr_treeboughs.cpp) lights the ground, the trunks and the things round it: two lights,
 // where the fire is on each side of its trunk, as strong as it burns there. The nearest vr_tree_burn_lights trees;
 // another tree's lights fade in as one's fade out. They flicker as a torch does, but slower and less (a big fire; light
 // over so much of the view must not pulse), the two sides each in its own time.
 
-constexpr Glow  treeFire{{3.f, 1.5f, 0.5f}, 1.f}; // (its reach: vr_tree_burn_light_reach)
-constexpr float treeLightDistance = 2200.f;       // none farther (fading out over the last quarter)
+constexpr Glow  treeFire{{1.9f, 0.95f, 0.32f}, 1.f}; // (its reach: vr_tree_burn_light_reach)
+constexpr float treeLightDistance = 2200.f;          // none farther (fading out over the last quarter)
 constexpr float treeFadeTime      = 0.8f;
+// Of its reach, where it casts no shadow (the Quest): it would shine through the walls of what stands near.
+constexpr float treeUnshadowedReach = 0.6f;
 constexpr float treeJustLit = 0.25f; // s: a fire this new has its light at once (a loaded game's; one just lit is dim)
 constexpr float treeFlicker = 0.12f; // brightness, at most to each side (mostly less)
 constexpr float treeFlickerSpeed = 0.5f; // of a torch's
@@ -1489,7 +1492,8 @@ void emissive::treeFireLights(const SeatCtx& ctx)
     const bool   anew = first || t != st.step;
     st.step           = t;
     const float scale = za::clamp(vr_tree_burn_light.value, 0.f, 8.f);
-    const float reach = za::clamp(vr_tree_burn_light_reach.value, 32.f, 2000.f);
+    const bool  cast  = vr_tree_burn_light_shadows.value != 0.f && vr_shadow_dlights.value > 0.f;
+    const float reach = za::clamp(vr_tree_burn_light_reach.value, 32.f, 2000.f) * (cast ? 1.f : treeUnshadowedReach);
     for (int i = 0; i < emissive::treeLightSlots; ++i)
     {
         TreeLight& l = st.lights[i];
@@ -1528,7 +1532,15 @@ void emissive::treeFireLights(const SeatCtx& ctx)
             dl->die = static_cast<float>(client.time + 0.1);
             // (Quake's falloff: the colour at most 1, the level in the reach, as the torches')
             const float quakes = vr_dlight_falloff.value != 0.f ? 1.f : za::sqrt(za::clamp(scale * l.level[k], 0.f, 2.f));
-            setGlow(dl, treeFire.color * (scale * l.level[k]), reach * (0.7f + 0.3f * za::min(l.level[k], 1.f)) * quakes, 0.f);
+            setGlow(dl,
+                    treeFire.color * (scale * l.level[k]),
+                    reach * (0.7f + 0.3f * za::min(l.level[k], 1.f)) * quakes,
+                    0.f,
+                    cast);
+            if (cast)
+            {
+                lighting::dlightPastCutouts(dl);
+            }
         }
     }
 }

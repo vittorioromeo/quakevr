@@ -4121,7 +4121,8 @@ QVR_TUNABLE(vr_tree_burn_blast, "70") // units: an explosion sets the needles th
 QVR_TUNABLE(vr_tree_burn_flame, "14") // units: a flame sets the needles this near its tip alight (times its size)
 QVR_TUNABLE(vr_tree_burn_spread, "30") // units a second: how fast the fire goes along a bough (the grass's: vr_grass_burn_spread)
 QVR_TUNABLE(vr_tree_burn_light, "1") // a burning tree lights what is round it: how brightly, times (0: it casts no light)
-QVR_TUNABLE(vr_tree_burn_light_reach, "460") // units: how far that light reaches with the fire at its height
+QVR_TUNABLE(vr_tree_burn_light_reach, "620") // units: how far that light reaches with the fire at its height
+QVR_TUNABLE(vr_tree_burn_light_shadows, "1") // that light casts shadows (with vr_shadow_dlights), or it shines through walls
 QVR_TUNABLE(vr_tree_burn_lights, "3") // how many burning trees cast light at once, two lights each: the nearest, fading over (0..4)
 QVR_TUNABLE(vr_tree_burn_smoke, "3") // a burning tree's smoke and embers, times the grass's (1: as the grass's, thin and unlit)
 QVR_TUNABLE(vr_tree_burn_time, "4.5") // seconds a patch of needles is alight

@@ -4057,6 +4057,7 @@ QVR_TUNABLE_SLIDER(vr_tree_burn_flame, "Trees: Flame Reach", 0.0f, 64.0f, 1.0f, 
 QVR_TUNABLE_SLIDER(vr_tree_burn_spread, "Trees: Fire's Speed", 2.0f, 200.0f, 2.0f, "%.0f u/s", 1.0f, 1000.0f, "How fast the fire goes along a bough.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_light, "Trees: Fire's Light", 0.0f, 4.0f, 0.1f, "%.1fx", 0.0f, 8.0f, "How brightly a burning tree lights what is round it.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_light_reach, "Trees: Fire's Light Reach", 100.0f, 1000.0f, 20.0f, "%.0f u", 32.0f, 2000.0f, "How far a burning tree's light reaches with the fire at its height.")
+QVR_TUNABLE_CYCLE(vr_tree_burn_light_shadows, "Trees: Fire's Shadows", "A burning tree's light casts shadows; without them it shines through walls. The needles cast none from it.", {0.0f, "Off"}, {1.0f, "On"})
 QVR_TUNABLE_SLIDER(vr_tree_burn_lights, "Trees: Lit at Once", 0.0f, 4.0f, 1.0f, "%.0f", 0.0f, 4.0f, "How many burning trees cast light at once: the nearest ones.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_smoke, "Trees: Fire's Smoke", 1.0f, 8.0f, 0.5f, "%.1fx", 1.0f, 8.0f, "How much a burning tree smokes and throws embers, against burning grass.")
 QVR_TUNABLE_SLIDER(vr_tree_burn_time, "Trees: Fire's Time", 0.5f, 15.0f, 0.5f, "%.1f s", 0.3f, 30.0f, "How long a patch of needles is alight.")
