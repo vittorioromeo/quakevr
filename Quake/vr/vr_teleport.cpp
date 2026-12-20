@@ -21,6 +21,7 @@
 // Every teleport in this mode is from the ground only (never in the air, hanging from a ledge or swimming: red), and
 // arrives standing still (VR_ClientTeleport: no walk's or shove's momentum carried through).
 
+#include "vr_seat_observations.hpp"
 #include "vr_teleport.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -342,8 +343,8 @@ struct BothRun
     {
         if (!both.here)
         {
-            teleportfixture::place(ctx.index(), {0.f, -288.f, 25.f}, 90.f, true);
-            *p = localmotion::hosted(ctx.index());
+            qvr::seatobs::fixture().teleportTests.place(ctx.index(), {0.f, -288.f, 25.f}, 90.f, true);
+            *p = localmotion::host().sample(ctx.index());
         }
     }
 
@@ -383,7 +384,7 @@ struct BothRun
     // frames, a settle), and gives up after bothPhaseFrames.
     void bothTick()
     {
-        auto  sample = localmotion::hosted(ctx.index()); // bothTick tests seat 0 only
+        auto  sample = localmotion::host().sample(ctx.index()); // bothTick tests seat 0 only
         auto* p      = sample.valid ? &sample : nullptr;
         if (!p)
         {
@@ -680,7 +681,7 @@ void playerBox(int seat, glm::vec3& lo, glm::vec3& hi)
 {
     lo                = {-16.f, -16.f, -24.f};
     hi                = {16.f, 16.f, 32.f};
-    const auto player = localmotion::hosted(seat);
+    const auto player = localmotion::host().sample(seat);
     if (player.valid && player.maxs.x - player.mins.x == 32.f && player.maxs.y - player.mins.y == 32.f)
     {
         lo = player.mins;

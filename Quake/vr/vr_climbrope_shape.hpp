@@ -14,6 +14,10 @@
 #include "vr_geom.hpp"
 namespace qvr::climbrope::shape
 {
+// (ropecut, his VR note 2026-12-05: a held cut rope "looks like it's a stick rather than a rope") degrees a carried
+// loose piece's first pieces either side of the fist may bend off its grip channel (they were laid along it, rigid)
+inline constexpr float carryBendMost = 60.f;
+
 
 [[nodiscard]] inline glm::vec3 vecOf(const float* v)
 {

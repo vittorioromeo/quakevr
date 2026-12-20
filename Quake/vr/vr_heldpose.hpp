@@ -120,10 +120,7 @@ void send(const SeatCtx& ctx);
 // and holster presses into its slot, as a remote player's messages put his (none while it is not connected).
 void publishOwn();
 // During signon the connecting view is not yet in the set of ready views.
-#ifndef QVR_NO_TESTS
-bool hasJoinPose(int slot);
-#endif
-void sendLocalOnJoin(int slot);
+bool sendLocalOnJoin(int slot);
 // Server, before each server frame (bots3): each bot's hands into its slot, its weapons as every client draws them
 // (server::botHeld: view::placeHeld's place, hotspots), in the hand's frame (placed on its hand now by the readers):
 // the players' disarm grab (QC VR_PDG_Gap's weaponhotspot) takes a bot's weapon where it is drawn.

@@ -1,3 +1,5 @@
+#include "vr_actor_tools.hpp"
+#include "vr_pose_hosts.hpp"
 #include "vr_meleeaudit_view.hpp"
 #include "console.h"
 #include "host.h"
@@ -342,7 +344,7 @@ void arms(const ArmsDrawn& drawn)
     bool      haveWorld = false;
 
     glm::vec3 origin, angles;
-    if (propPose(a, origin, angles) && a.prop < cl.num_entities)
+    if (localpose::host().actors.propPose(a, origin, angles) && a.prop < cl.num_entities)
     {
         const auto along = [](const float* origin, const float* angles, glm::vec3& at, glm::vec3& tip)
         {
@@ -456,7 +458,7 @@ void trailImpl(const glm::vec3& from, const glm::vec3& to)
 }
 void frame()
 {
-    auditFrame(seat::currentCtx({}).index(), cls.state == ca_connected);
+    localpose::host().actors.auditFrame(seat::currentCtx({}).index(), cls.state == ca_connected);
     if (aj.test && cl.time >= aj.testEnds)
     {
         armTestEnd();

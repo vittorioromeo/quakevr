@@ -1,5 +1,5 @@
 #include "vr_seat_dispatch.hpp"
-#include "vr_flashlight_save.hpp"
+#include "vr_solo.hpp"
 #include "q_types.h"
 #include "keys_seat.h"
 #include "vr_hand.hpp"
@@ -3667,7 +3667,7 @@ void saveState(bool levelChange)
     if (lamp.restorePending || ctx.client().intermission)
     {
         // Waited out (the state saved as the intermission began stays); an intermission's exit: that state, put out.
-        if (!levelChange || !loadLamp(ctx.index(), packed))
+        if (!levelChange || !solo::session().read(ctx.index(), solo::Gear::Lamp, packed))
             return;
         packed &= ~1u;
         if (headMode())
@@ -3682,14 +3682,14 @@ void saveState(bool levelChange)
                           (unsigned(lamp.overhead[0]) << 9) | (unsigned(lamp.overhead[1]) << 10) |
                           (unsigned(za::clamp(lamp.gunSlot + 1, 0, 255)) << 11);
     }
-    saveLamp(ctx.index(), packed);
+    solo::session().write(ctx.index(), solo::Gear::Lamp, packed);
 }
 
 void restoreState()
 {
     const auto ctx = seat::currentCtx({});
     unsigned   packed{};
-    if (!loadLamp(ctx.index(), packed))
+    if (!solo::session().read(ctx.index(), solo::Gear::Lamp, packed))
         return;
     auto&          lamp = seatLamp(ctx.mutableSeat()).st;
     const unsigned mode = (packed >> 1) & 7;

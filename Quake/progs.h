@@ -271,10 +271,11 @@ typedef struct qcvm_s
 	// QVR END
 } qcvm_t;
 
-// QVR: was the struct here: the save being written (savedata.h: its SDL_atomic_t keeps SDL out of progs.h's includers; includes-4)
+// QVR BEGIN: was the struct here: the save being written (savedata.h: its SDL_atomic_t keeps SDL out of progs.h's includers; includes-4)
 typedef struct savedata_s savedata_t;
 
-#define	SAVEGAME_VERSION		5
+#include "vr/vr_save_format.h" // version shared with the save browser
+// QVR END
 #define	SAVEGAME_VERSION_KEX	6
 
 #if !defined(__cplusplus) || (!defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)) // QVR BEGIN: server VM API

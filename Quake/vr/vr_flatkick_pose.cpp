@@ -6,6 +6,7 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Tan.hpp"
 #include <glm/trigonometric.hpp>
 
 namespace qvr::flatkick
@@ -112,6 +113,19 @@ float tiltedZ(float levelZ, float originZ, float bottom, float tiltPitch)
     const float dz     = za::clamp(levelZ + up - hip, -0.6f * pathReach, 0.9f * pathReach);
     const float turned = pathReach * za::sin(za::asin(dz / pathReach) - glm::radians(tiltPitch));
     return za::clamp(hip + za::clamp(turned, -0.6f * pathReach, 0.9f * pathReach) - up, bottom + aimFloor, bottom + aimMax());
+}
+
+float stompFromEye(float eye, float pitch)
+{
+    const float base  = za::clamp(vr_flat_kick_stomp_ahead.value, -16.f, 48.f);
+    const float share = za::clamp(vr_flat_kick_stomp_aim_share.value, 0.f, 1.f);
+    const float down  = geom::yawDelta(pitch, 0.f); // (degrees down +; 0..360 read as -180..180)
+    if (eye <= 0.f || share <= 0.f || down < 5.f)
+    {
+        return base; // (looking nearly level the crosshair meets no floor near)
+    }
+    const float cross = za::max(0.f, eye) / za::tan(glm::radians(za::min(down, 89.f)));
+    return za::clamp(base + share * (cross - base), -16.f, 48.f);
 }
 
 float ownAim(float originZ, float pitch)

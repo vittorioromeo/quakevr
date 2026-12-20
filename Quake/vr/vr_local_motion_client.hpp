@@ -9,7 +9,7 @@ namespace qvr::localmotion
 [[nodiscard]] inline Sample sample(const SeatCtx& ctx)
 {
     if (svstatus::local().active)
-        return hosted(ctx.index());
+        return host().sample(ctx.index());
     if (!ctx.hasWorld())
         return {};
     const auto& c = ctx.client();

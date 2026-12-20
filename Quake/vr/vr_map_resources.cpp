@@ -1,5 +1,6 @@
 #include "vr_map_resources.hpp"
 #include "vr_map_publish.h"
+#include "vr_host_status.h"
 #include "vr_replica_publish.hpp"
 #include "vr_map_authority.h"
 #include "vr_process.hpp"
@@ -32,16 +33,71 @@ struct HostWorld
 };
 struct Maps
 {
-    HostWorld       host;
-    Replica         remote;
-    qvr::mem::Reset reset{"map resources",
-                          qvr::mem::ResetEvent::ClientWorld,
-                          qvr::mem::ResetPhase::State,
-                          qvr::mem::Reset::ClearValue{},
-                          remote};
+    qvr::svstatus::Source info;
+    HostWorld             host;
+    Replica               remote;
+    qvr::mem::Reset       reset{"map resources",
+                                qvr::mem::ResetEvent::ClientWorld,
+                                qvr::mem::ResetPhase::State,
+                                qvr::mem::Reset::ClearValue{},
+                                remote};
 };
 qvr::mem::Process<Maps> maps;
 } // namespace
+
+namespace qvr::svstatus
+{
+void bind(const Source& source)
+{
+    maps.info = source;
+}
+const Queries& queries()
+{
+    return maps.info.details;
+}
+Status local()
+{
+    const Source& info   = maps.info;
+    const bool    active = info.active && *info.active;
+    return {active,
+            active && *info.paused,
+            VR_HostCapacity(),
+            info.time ? *info.time : 0.,
+            info.name,
+            active ? *info.edicts : 0,
+            info.noMonsters && *info.noMonsters};
+}
+bool Status::onMap(const char* name) const
+{
+    return active && !q_strcasecmp(mapName, name);
+}
+
+} // namespace qvr::svstatus
+
+extern "C" const vr_death_menu_t* VR_DeathMenu()
+{
+    return &maps.info.death;
+}
+extern "C" const char* VR_HostModelName()
+{
+    return maps.info.modelName;
+}
+extern "C" int VR_HostCapacity()
+{
+    return maps.info.capacity ? *maps.info.capacity : 0;
+}
+extern "C" int VR_HostCapacityLimit()
+{
+    return maps.info.limit ? *maps.info.limit : 0;
+}
+extern "C" const char* VR_HostMapName()
+{
+    return maps.info.name;
+}
+extern "C" int VR_HostHasSave()
+{
+    return maps.info.lastSave[0] != 0;
+}
 
 extern "C" void VR_SetHostWorld(qmodel_s* world, unsigned flags, int active)
 {
@@ -96,3 +152,13 @@ bool vrModels()
 }
 } // namespace mapresources
 } // namespace qvr
+
+extern "C" int VR_AllowLatePrecache()
+{
+    return maps.info.vrProgs && *maps.info.vrProgs;
+}
+
+extern "C" int VR_ArenaNoSave()
+{
+    return qvr::svstatus::local().onMap("vrarena");
+}

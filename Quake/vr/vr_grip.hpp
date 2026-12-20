@@ -135,6 +135,7 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 // The hand (0 off, 1 main) entity `num` was taken by (serverTake), -1 if none is kept for it.
 [[nodiscard]] int serverHand(int num);
 // Procedural grips, excluding manual poses, fixed placements and tiny pinches.
+[[nodiscard]] int  longAxis(const Prop& prop);
 [[nodiscard]] bool freeGrip(const Prop& prop);
 // Origin in the hand for a direct grip, on the local surface under the fingers.
 [[nodiscard]] glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& taken);

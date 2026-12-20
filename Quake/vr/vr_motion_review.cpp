@@ -1,7 +1,6 @@
 // vr_motion_review.cpp -- reviewing the motion takes: see vr_motion_review.hpp and docs/vr-port/MOTIONS.md
 // ("Reviewing failing takes").
 
-#include "vr_motion_target.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 #include "cvar_type.h"
@@ -1623,9 +1622,9 @@ void frame()
 void serverFrame()
 {
     if (ghost.active)
-        ghost.hasTarget = ghostTarget(ghost.ownerSeat,
-                                      ghost.monClass.empty() ? "vr_dummy" : ghost.monClass.cStr(),
-                                      ghost.target);
+        ghost.hasTarget = seatobs::fixture().ghostTarget(ghost.ownerSeat,
+                                                         ghost.monClass.empty() ? "vr_dummy" : ghost.monClass.cStr(),
+                                                         ghost.target);
 }
 
 void recordEval(const za::Vector<Verdict>& verdicts)

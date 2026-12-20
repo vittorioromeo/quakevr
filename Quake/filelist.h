@@ -94,11 +94,14 @@ extern "C"
     extern filelist_item_t* savelist;
     extern filelist_item_t* skylist;
 
-    void ExtraMaps_Init(void);
-    void Modlist_Init(void);
-    void DemoList_Init(void);
-    void SaveList_Init(void);
-    void SkyList_Init(void);
+    void     FileList_RegisterCommands(void);
+    void     SaveList_Add(const char* name);
+    void     ExtraMaps_Init(void);
+    void     Modlist_Init(void);
+    qboolean Modlist_IsInstalled(const char* game);
+    void     DemoList_Init(void);
+    void     SaveList_Init(void);
+    void     SkyList_Init(void);
 
     void ExtraMaps_Clear(void);
     void ExtraMaps_ShutDown(void);

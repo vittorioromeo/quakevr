@@ -1,3 +1,5 @@
+#include "vr_interactive_fixtures.hpp"
+#include "vr_drill_test_view.hpp"
 // vr_geomod_test.cpp -- the carved world's self-test and dump (vr_geomod.hpp; Misc/quakevr/geomod_test.sh).
 //
 // vr_geomod_test <phase>, on a stock map (e1m1), each phase ending on "geomod_<phase>: N passed, M failed":
@@ -88,7 +90,7 @@ namespace
 {
 const View* observations{}; // Static table owned by the interactive client.
 }
-void attach(const View& source)
+static void start(const View& source)
 {
     observations = &source;
     playerhit::registerPoseTests();
@@ -118,6 +120,12 @@ const View& view()
 }
 #endif
 } // namespace qvr::carveobs
+#ifdef QVR_INTERACTIVE_TEST_TU
+void qvr::interactive::registerTests()
+{
+    attach({carveobs::start, dazzletest::frame, dazzletest::shutdown, drill::probe::bore});
+}
+#endif
 
 namespace qvr::geomod
 {

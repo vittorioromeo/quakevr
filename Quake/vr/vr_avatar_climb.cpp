@@ -2,7 +2,6 @@
 //    by traces, the steps between them, the hanging legs, the logs. Moved out of vr_avatar.cpp; what they share
 //    is vr_avatar_internal.hpp.
 
-#include "vr_avatar_hosted.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
@@ -88,20 +87,14 @@ struct FootHit
     glm::vec3 normal{0.f};
 };
 
-// A point trace on the listen server (the world and brush models, the player passed through: another player's body his
-// own box); none without one (a client of another server has no world to trace: another's feet hang, as yours do).
+// The local server's exact trace, or the remote view's replica of the
+// carved level and moving brushes. Ignore the player being posed.
 [[nodiscard]] FootHit footTrace(const glm::vec3& a, const glm::vec3& z)
 {
     auto&       climbing = qvr::avatar::detail::activeMotion().climbing;
     const auto* subject  = qvr::avatar::detail::activeSubject();
     FootHit     h;
-    const auto  hit = worldtrace::hostedMove(CL_SeatIndex(),
-                                             a,
-                                             glm::vec3{0.f},
-                                             glm::vec3{0.f},
-                                             z,
-                                             MOVE_NOMONSTERS,
-                                             posingOther() ? subject->player : 0);
+    const auto hit = worldtrace::move(a, glm::vec3{0.f}, glm::vec3{0.f}, z, MOVE_NOMONSTERS, posingOther() ? subject->player : 0);
     if (!hit)
         return h;
     climbing.traces++;
@@ -115,7 +108,7 @@ struct FootHit
     // up to where the level stopped it.
     box3d::PropHit p;
     bool           inside = false;
-    if (!h.solid && vr_body_climb_feet_props.value != 0.f && box3d::propTrace(a, h.pos, p, inside))
+    if (!h.solid && vr_body_climb_feet_props.value != 0.f && worldtrace::footholdProp(a, h.pos, p, inside))
     {
         if (inside)
         {

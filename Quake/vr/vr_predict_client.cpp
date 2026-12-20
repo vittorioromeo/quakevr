@@ -32,10 +32,12 @@
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
 #include "vr_climb.hpp"
+#include "vr_posture_queries.hpp"
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "vr_slide.hpp"
 #include "cvars/vr_cvars_hull.hpp"
+#include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
@@ -250,7 +252,8 @@ struct ClientBody final : pmove::Body
 {
     const SeatCtx& ctx;
     ClientPredict& cp;
-    ClientBody(const SeatCtx& owner, ClientPredict& state) : ctx(owner), cp(state)
+    float          boxHeight;
+    ClientBody(const SeatCtx& owner, ClientPredict& state) : ctx(owner), cp(state), boxHeight(state.rules.boxHeight)
     {
     }
     MoveTrace traceLog{"cl"};
@@ -293,8 +296,7 @@ struct ClientBody final : pmove::Body
                 VectorCopy(end, tr.endpos);
             }
         }
-        else if (!narrow ||
-                 !hull::clientPlayerTrace(ctx.client().worldmodel, e.model, cp.hullWidth, cp.rules.boxHeight, s, t, tr))
+        else if (!narrow || !hull::clientPlayerTrace(ctx.client().worldmodel, e.model, cp.hullWidth, boxHeight, s, t, tr))
         {
             hull_t* h = &e.model->hulls[1];
             SV_RecursiveHullCheck(h, h->firstclipnode, 0.f, 1.f, s, t, &tr);
@@ -354,7 +356,7 @@ struct ClientBody final : pmove::Body
         best.fraction = 1.f;
         best.allsolid = true;
         VectorCopy(end, best.endpos);
-        if (!hull::clientPlayerTrace(ctx.client().worldmodel, ctx.client().worldmodel, cp.hullWidth, cp.rules.boxHeight, start, end, best))
+        if (!hull::clientPlayerTrace(ctx.client().worldmodel, ctx.client().worldmodel, cp.hullWidth, boxHeight, start, end, best))
         {
             hull_t* hull = &ctx.client().worldmodel->hulls[1];
             SV_RecursiveHullCheck(hull, hull->firstclipnode, 0.f, 1.f, const_cast<float*>(start), const_cast<float*>(end), &best);
@@ -362,8 +364,7 @@ struct ClientBody final : pmove::Body
         {
             // A carved world's crater (the replica of the server's: vr_geomod_net.cpp) with his box, as SV_Move meets it.
             const float half = (cp.hullWidth > 0.f ? cp.hullWidth : 32.f) * 0.5f;
-            const float lo[3]{-half, -half, -24.f},
-                hi[3]{half, half, -24.f + (cp.rules.boxHeight > 0.f ? cp.rules.boxHeight : 56.f)};
+            const float lo[3]{-half, -half, -24.f}, hi[3]{half, half, -24.f + (boxHeight > 0.f ? boxHeight : 56.f)};
             (void)geomodnet::clientTrace(start, lo, hi, end, best);
         }
         hit = 0;
@@ -393,8 +394,7 @@ struct ClientBody final : pmove::Body
         // (ropes8d) The poles' boxes (QC vr_pole_solid: no model, never sent), from the poles as sent: his box as the
         // server's moves meet boxes (hull::entBox: vr_hull_ent_width's default, vr_hull_width's; his crouched height).
         const float half = (cp.hullWidth > 0.f ? cp.hullWidth : 32.f) * 0.5f;
-        const float mins[3]{-half, -half, -24.f},
-            maxs[3]{half, half, -24.f + (cp.rules.boxHeight > 0.f ? cp.rules.boxHeight : 56.f)};
+        const float mins[3]{-half, -half, -24.f}, maxs[3]{half, half, -24.f + (boxHeight > 0.f ? boxHeight : 56.f)};
         if (climbrope::clientSolidTrace(start, mins, maxs, end, best))
         {
             hit = 0;
@@ -621,7 +621,17 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                 take.noGrabLeft = climb::regrabDelay; // (the server's climb lets go, or the mantle ends: its regrab delay)
             }
             const bool hangBefore = b.hang.on;
-            climb::replayTake(b, takeMem, take, in, units::metresToUnits());
+            take.noGrabLeft -= static_cast<float>(in.dt);
+            hull::bodyQueries().worldGrips(b, takeMem, take, in, units::metresToUnits());
+            if (b.hang.on && !hangBefore)
+            {
+                b.hang.minsZ        = take.minsZ;
+                b.hang.maxsXY[0]    = take.maxsX;
+                b.hang.maxsXY[1]    = take.maxsY;
+                b.hang.mantleTime   = take.mantleTime;
+                b.hang.mantleHeight = za::clamp(take.mantleHeight, 0.f, 40.f);
+                b.hang.mantleSlope  = za::clamp(take.mantleSlope, 0.f, 60.f);
+            }
             if (b.hang.on && !hangBefore && cp.fresh && vr_mp_watch.value != 0.f)
             {
                 Con_Printf("mp_predict_take: replay s=%u seq=%u z=%.2f\n", s, cp.seq, b.origin[2]);
@@ -1383,6 +1393,29 @@ void init()
 {
     Cmd_AddCommand("vr_mp_predict_report", report);
     Cmd_AddCommand("vr_mp_predict_probe", probe_f);
+}
+
+void playerSize(const SeatCtx& ctx, float& width, float& height)
+{
+    if (const auto* cp = seat::partIfMade<ClientPredict>(ctx.mutableSeat(), seat::Part::Predict); cp && cp->have)
+    {
+        width  = cp->hullWidth;
+        height = cp->rules.boxHeight;
+    }
+}
+
+bool crouchFits(const SeatCtx& ctx)
+{
+    auto* cp = seat::partIfMade<ClientPredict>(ctx.mutableSeat(), seat::Part::Predict);
+    if (!cp || !cp->have || !ctx.hasWorld())
+        return true;
+    const auto& hull = ctx.client().worldmodel->hulls[1];
+    const float h    = hull.clip_maxs[2] - hull.clip_mins[2];
+    ClientBody  body{ctx, *cp};
+    body.boxHeight = za::clamp(vr_crouch_height.value, 24.f, (h > 0.f ? h : 56.f) - 4.f);
+    // cp.origin and moverAt(time=0) are from the same authoritative tick.
+    const trace_t tr = body.trace(cp->origin, cp->origin);
+    return !tr.startsolid && !tr.allsolid;
 }
 
 bool ownSlide(bool& on, bool& airborne)

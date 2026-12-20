@@ -1,3 +1,5 @@
+#include "vr_world_probes.hpp"
+#include "vr_interactive_fixtures.hpp"
 
 #include "console.h"
 #include "cmd.h"
@@ -241,7 +243,7 @@ bool viewTest(testkit::Tally& t, const char* name, const char* phase, int& fxCar
                 decals::drillPitEnd(-9, true);
                 return true;
             }
-            bore(centre, normal);
+            interactive::tests().bore(centre, normal);
             return true;
         }
         // mp_drill, on the host and on a remote client: the pits the held spots were given here (your own bit's,
@@ -308,7 +310,7 @@ bool viewTest(testkit::Tally& t, const char* name, const char* phase, int& fxCar
         drillfx::Stats& f = drillfx::stats();
         if (!strcmp(phase, "fxreset"))
         {
-            fxCarves = blastcarve::stats().carved;
+            fxCarves = qvr::seatobs::fixture().world.carve.carved();
             f        = drillfx::Stats{};
             t.check(true, name, "the drill's effects' counts reset");
             t.verdict(name);
@@ -353,7 +355,7 @@ bool viewTest(testkit::Tally& t, const char* name, const char* phase, int& fxCar
         {
             // (the bore's own run: its carves' bursts; the rest is the held grind's, `fx`)
             t.check(f.bursts > 0 && f.burstMade > 0, name, "each carve burst out of the hole");
-            t.check(f.bursts == blastcarve::stats().carved - fxCarves, name, "one burst per committed bore");
+            t.check(f.bursts == qvr::seatobs::fixture().world.carve.carved() - fxCarves, name, "one burst per committed bore");
             t.verdict(name);
             return true;
         }

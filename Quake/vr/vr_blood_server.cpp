@@ -1,4 +1,3 @@
-#include "vr_damage_source.hpp"
 #include "vr_api_proto.h"
 #include "vr_protocol.hpp"
 #include "vr_progs.hpp"
@@ -22,18 +21,6 @@ const edict_t* neutralInflictor(const edict_t* player)
                : nullptr;
 }
 } // namespace
-bool hostedNeutralSource(int seat, int viewEntity, glm::vec3& centre)
-{
-    const auto* player = progs::loopbackPlayer(seat);
-    if (!player || progs::clientSlot(player) + 1 != viewEntity)
-        return false;
-    const auto* source = neutralInflictor(player);
-    if (!source)
-        return false;
-    for (int i = 0; i < 3; ++i)
-        centre[i] = source->v.origin[i] + 0.5f * (source->v.mins[i] + source->v.maxs[i]);
-    return true;
-}
 // The server's side: damage by the world, by the player himself or by what he owns (his missiles) says where its
 // blood comes from as his own origin (no direction), which a remote client can't tell from svc_damage's point (the
 // world's bounds' middle: a random side).

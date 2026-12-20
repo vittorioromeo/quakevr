@@ -1,3 +1,4 @@
+#include "vr_map_authority.h"
 #include "q_types.h"
 #include <string.h>
 #include <glm/vec3.hpp>
@@ -33,7 +34,7 @@
 #include "vr_files.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomod_water.hpp"
-#include "vr_geomod_water.hpp"
+#include "vr_geomod_replay.hpp"
 #include "vr_worldcells.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_hull.hpp"
@@ -625,13 +626,17 @@ bool hiddenFrom(const edict_t* ent, int slot)
 }
 
 
+namespace
+{
 int recordedEdits()
 {
     return static_cast<int>(server.history.size());
 }
-za::U32 doorHash(int body)
+DoorReport inspectDoors()
 {
-    Hash h;
+    const auto& stats = geomoddoors::stats();
+    const int   body  = stats.lastBody;
+    Hash        h;
     if (sv.active && body > 0 && body < sv.qcvm.num_edicts)
     {
         const progs::ServerVm vm;
@@ -639,7 +644,7 @@ za::U32 doorHash(int body)
         h.bytes(e->v.origin, sizeof(e->v.origin));
         h.bytes(e->v.angles, sizeof(e->v.angles));
     }
-    return h.h;
+    return {stats.blown + stats.fell, h.h};
 }
 void printSenderStats()
 {
@@ -661,8 +666,105 @@ void printSenderStats()
                    s.piecesHidden);
     }
 }
+
+// These operations use the same clipping and promotion code as local blasts.
+// A checksum mismatch is undone before the client requests the server's pieces.
+// A replay's pieces undone: those it made removed, those it removed made again (their ids), the boxes as before.
+void undo(const brushes::Journal& j, const za::Vector<glm::dvec3>& boxesBefore)
+{
+    if (VR_HostsWorld())
+        return;
+    brushes::setReplica(true);
+    for (za::SizeT i = j.made.size(); i > 0; --i)
+    {
+        (void)brushes::remove(j.made[i - 1].id);
+    }
+    for (const brushes::Brush& b : j.removed)
+    {
+        (void)brushes::create(b, b.id);
+    }
+    geomod::setBoxes(boxesBefore);
+    brushes::setReplica(false);
+}
+
+void takePieces(const Op& op, brushes::Journal& j)
+{
+    if (VR_HostsWorld())
+        return;
+    brushes::setReplica(true);
+    brushes::setJournal(&j);
+    for (const int id : op.removed)
+    {
+        (void)brushes::remove(id);
+    }
+    for (const brushes::Brush& b : op.made)
+    {
+        (void)brushes::create(b, b.id);
+    }
+    brushes::setJournal(nullptr);
+    brushes::setReplica(false);
+    if (op.kind == Kind::Loaded)
+    {
+        geomod::setBoxes(op.boxes);
+    }
+    else if (op.kind == Kind::Promote)
+    {
+        za::Vector<glm::dvec3> boxes = geomod::boxList();
+        boxes.pushBack(op.lo);
+        boxes.pushBack(op.hi);
+        geomod::setBoxes(boxes);
+    }
+}
+bool applyEdit(const Op& op, bool live, brushes::Journal& j)
+{
+    if (VR_HostsWorld())
+        return false;
+    j.ids   = op.ids;
+    bool ok = true;
+    brushes::setReplica(true);
+    brushes::setJournal(&j);
+    switch (op.kind)
+    {
+        case Kind::Promote:
+        {
+            geomod::PromoteStats st;
+            ok = geomod::promote(op.lo, op.hi, st);
+            break;
+        }
+        case Kind::Cut:
+        {
+            deform::WorldCarveStats st;
+            ok = deform::carveWorld(op.shape, 1, st, false, true, &op.facets) && st.made >= 0;
+            break;
+        }
+        case Kind::Merge:
+            (void)blastcarve::mergeIn(op.lo, op.hi);
+            break;
+        case Kind::CutMerge:
+        {
+            int made = 0;
+            ok       = hull::carvedWorldModel() != nullptr;
+            if (ok)
+            {
+                // (carveislands: the islands the cut takes away fall as this client's own debris, as its rubble)
+                (void)blastcarve::cutMergeIn(op.shape, op.facets, made, live);
+                ok = made >= 0;
+            }
+            break;
+        }
+        case Kind::Loaded:
+            break;
+    }
+    brushes::setJournal(nullptr);
+    brushes::setReplica(false);
+
+    return ok;
+}
+} // namespace
+
 void registerSender()
 {
+    bind({geomod::prepare, applyEdit, takePieces, undo, geomod::textureAt, inspectDoors, recordedEdits, printSenderStats});
     Cmd_AddCommand_ClientCommand("vr_geomod_replica", replica_f);
     Cmd_AddCommand_ClientCommand("vr_geomod_resend", resend_f);
 }

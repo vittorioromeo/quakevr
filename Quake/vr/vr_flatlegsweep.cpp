@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_flatlegsweep.cpp -- flatscreen play's crouched leg sweep (vr_flatlegsweep.hpp; sweepkick, his words 2026-12-01;
 // FLATPLAY.md, "The leg sweep"). The drawn sweep (the leg, the other leg, the trunk, the hands, the view) on its own
 // clock; the game told as the sweep starts (impulse 113: gameStart) and the same arc swept on the server's clock
@@ -163,7 +164,7 @@ void flatlegsweepReport_f()
         s.footSeen ? "at" : "unseen",
         s.footX,
         s.footY);
-    const GameReport r = reportFor(CL_SeatIndex());
+    const GameReport r = localpose::host().sweep.reportFor(CL_SeatIndex());
     Con_Printf(
         "flatlegsweep: game sweeps %d stamina %.1f (paid %.2f) met %d down %d; last %d: tier %d, %.0f kg, chance %.2f, damage %.1f, "
         "result %g, foot at %.0f deg\n",
@@ -187,7 +188,7 @@ void init()
 {
     Cmd_AddCommand("vr_flat_legsweep_now", now_f);                   // a sweep, the console's way (crouched or not)
     Cmd_AddCommand("vr_flat_legsweep_report", flatlegsweepReport_f); // Debug > Reports
-    Cmd_AddCommand("vr_flat_legsweep_test", [] { startTest(CL_SeatIndex()); }); // Debug > Tests
+    Cmd_AddCommand("vr_flat_legsweep_test", [] { localpose::host().sweep.startTest(CL_SeatIndex()); }); // Debug > Tests
 }
 
 bool wanted()
@@ -247,16 +248,16 @@ void press(const char* from)
 void frame(bool on)
 {
     Sweep&     s          = st();
-    const bool activeTest = testing(CL_SeatIndex());
+    const bool activeTest = localpose::host().sweep.testing(CL_SeatIndex());
     if (activeTest)
-        testFrame(cls.signon == SIGNONS, {s, flatkick::busy(), flatplay::crouchRatio()});
+        localpose::host().sweep.testFrame(cls.signon == SIGNONS, {s, flatkick::busy(), flatplay::crouchRatio()});
     if (!on)
     {
         s.running = false;
         return;
     }
     if (activeTest)
-        testShots(s);
+        localpose::host().sweep.testShots(s);
     if (!s.running)
     {
         return;

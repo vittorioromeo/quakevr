@@ -1,35 +1,16 @@
+#include "vr_ragtest.hpp"
 #include "net.h"
 #include "vr_server.hpp"
 #include "vr_menu_server.hpp"
 #include "vr_progs.hpp"
-#include "Zancle/Base/Strcmp.hpp"
+#include "vr_cheats_scene.hpp"
 namespace qvr::menuserver
 {
-bool cheatEnabled(int seat, const char* command)
+namespace
 {
-    const edict_t* player = progs::loopbackPlayer(seat);
-    if (!command || !player)
-    {
-        return false;
-    }
-    const int flags = static_cast<int>(player->v.flags);
-    if (!ZA_STRCMP(command, "god"))
-    {
-        return (flags & FL_GODMODE) != 0;
-    }
-    if (!ZA_STRCMP(command, "notarget"))
-    {
-        return (flags & FL_NOTARGET) != 0;
-    }
-    if (!ZA_STRCMP(command, "noclip"))
-    {
-        return static_cast<int>(player->v.movetype) == MOVETYPE_NOCLIP;
-    }
-    if (!ZA_STRCMP(command, "fly"))
-    {
-        return static_cast<int>(player->v.movetype) == MOVETYPE_FLY;
-    }
-    return false;
+int playerBits(int seat)
+{
+    return cheats::playerBits(progs::loopbackPlayer(seat));
 }
 bool stationaryInput(int seatIndex)
 {
@@ -39,23 +20,6 @@ bool stationaryInput(int seatIndex)
     const auto& cmd = svs.clients[slot].cmd;
     return cmd.forwardmove == 0.f && cmd.sidemove == 0.f;
 }
-bool allLocal()
-{
-    return server::localContacts();
-}
-bool deathmatchGame()
-{
-    return deathmatch.value != 0.f;
-}
-bool noMonsters()
-{
-    return sv.nomonsters;
-}
-bool qcTestsPresent()
-{
-    return progs::qcTestsPresent();
-}
-
 // Only the single player live preview queries this. A menu command can run outside any VM.
 bool monsterHunting()
 {
@@ -80,4 +44,9 @@ bool monsterHunting()
 }
 
 
+} // namespace
+void registerQueries()
+{
+    bind({monsterHunting, playerBits, stationaryInput, server::localContacts, progs::qcTestsPresent, ragtest::rowCount, ragtest::row});
+}
 } // namespace qvr::menuserver

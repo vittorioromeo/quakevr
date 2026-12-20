@@ -166,6 +166,8 @@ void               takeShot(unsigned sceneFbo, int width, int height);
 // vr_portals_info: the gates built for this map and where the local player's body is against them (Debug > Teleporters).
 void registerCommands();
 void registerViewCommands();
+void sendScenes(); // server frame, only for subscribed remote clients
+void parseScene(); // reliable QVR_SVC_PORTALS
 
 // Torch candidate views: source and visible gate destinations, using their own PVS and folded distance.
 void                prepareLightViews(const glm::vec3& eye);

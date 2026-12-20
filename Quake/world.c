@@ -101,80 +101,7 @@ cvar_t sv_perf_off = {"sv_perf_off", "0", CVAR_NONE};
 // QVR END
 
 
-int SV_HullPointContents (hull_t *hull, int num, vec3_t p);
-
-/*
-===============================================================================
-
-HULL BOXES
-
-===============================================================================
-*/
-
-
-static	hull_t		box_hull;
-static	mclipnode_t	box_clipnodes[6]; //johnfitz -- was dclipnode_t
-static	mplane_t	box_planes[6];
-
-/*
-===================
-SV_InitBoxHull
-
-Set up the planes and clipnodes so that the six floats of a bounding box
-can just be stored out and get a proper hull_t structure.
-===================
-*/
-void SV_InitBoxHull (void)
-{
-	int		i;
-	int		side;
-
-	box_hull.clipnodes = box_clipnodes;
-	box_hull.planes = box_planes;
-	box_hull.firstclipnode = 0;
-	box_hull.lastclipnode = 5;
-
-	for (i=0 ; i<6 ; i++)
-	{
-		box_clipnodes[i].planenum = i;
-
-		side = i&1;
-
-		box_clipnodes[i].children[side] = CONTENTS_EMPTY;
-		if (i != 5)
-			box_clipnodes[i].children[side^1] = i + 1;
-		else
-			box_clipnodes[i].children[side^1] = CONTENTS_SOLID;
-
-		box_planes[i].type = i>>1;
-		box_planes[i].normal[i>>1] = 1;
-	}
-
-}
-
-
-/*
-===================
-SV_HullForBox
-
-To keep everything totally uniform, bounding boxes are turned into small
-BSP trees instead of being compared directly.
-===================
-*/
-hull_t	*SV_HullForBox (vec3_t mins, vec3_t maxs)
-{
-	box_planes[0].dist = maxs[0];
-	box_planes[1].dist = mins[0];
-	box_planes[2].dist = maxs[1];
-	box_planes[3].dist = mins[1];
-	box_planes[4].dist = maxs[2];
-	box_planes[5].dist = mins[2];
-
-	return &box_hull;
-}
-
-
-
+// QVR: the shared box hull moved to world_hull.c
 /*
 ================
 SV_HullForEntity
@@ -321,10 +248,12 @@ void SV_ClearWorld (void)
 
 	memset (sv_areanodes, 0, sizeof(sv_areanodes));
 	sv_numareanodes = 0;
-	for (int i = 0; i < AREA_NODES; i++) // QVR: (their memory kept)
+	for (int i = 0; i < AREA_NODES; i++) // QVR BEGIN: (their memory kept)
 		sv_areaarrays[i].count = 0;
 	VR_FindRadius_Reset (); // QVR: nothing linked: findradius tests every edict until it is linked again
-	SV_CreateAreaNode (0, sv.worldmodel->mins, sv.worldmodel->maxs);
+	qmodel_t *world = sv.worldmodel; // QVR: bounds of this map
+	SV_CreateAreaNode (0, world->mins, world->maxs);
+	// QVR END
 }
 
 
@@ -666,48 +595,7 @@ static void SV_LinkEdictRun (edict_t *ent, qboolean touch_triggers) // QVR: was 
 
 
 
-/*
-===============================================================================
-
-POINT TESTING IN HULLS
-
-===============================================================================
-*/
-
-/*
-==================
-SV_HullPointContents
-
-==================
-*/
-int SV_HullPointContents (hull_t *hull, int num, vec3_t p)
-{
-	float		d;
-	mclipnode_t	*node; //johnfitz -- was dclipnode_t
-	mplane_t	*plane;
-
-	while (num >= 0)
-	{
-		if (num < hull->firstclipnode || num > hull->lastclipnode)
-			Sys_Error ("SV_HullPointContents: bad node number");
-
-		node = hull->clipnodes + num;
-		plane = hull->planes + node->planenum;
-
-		if (plane->type < 3)
-			d = p[plane->type] - plane->dist;
-		else
-			d = DoublePrecisionDotProduct (plane->normal, p) - plane->dist;
-		if (d < 0)
-			num = node->children[1];
-		else
-			num = node->children[0];
-	}
-
-	return num;
-}
-
-
+// QVR: point testing moved to world_hull.c
 /*
 ==================
 SV_PointContents
@@ -724,10 +612,11 @@ int SV_PointContents (vec3_t p)
 		return cont;
 	// QVR END
 
-	cont = SV_HullPointContents (&sv.worldmodel->hulls[0], 0, p);
+	qmodel_t *world = sv.worldmodel; // QVR: use the same model for contents and liquid lookup
+	cont = SV_HullPointContents (&world->hulls[0], 0, p);
 	if (cont <= CONTENTS_CURRENT_0 && cont >= CONTENTS_CURRENT_DOWN)
 		cont = CONTENTS_WATER;
-	return VR_LiquidContents (sv.worldmodel, p, cont); // QVR: was cont (a teleporter brush's water contents are not liquid)
+	return VR_LiquidContents (world, p, cont); // QVR: was cont (a teleporter brush's water contents are not liquid)
 }
 
 int SV_TruePointContents (vec3_t p)
@@ -757,187 +646,18 @@ edict_t	*SV_TestEntityPosition (edict_t *ent)
 }
 
 
-/*
-===============================================================================
-
-LINE TESTING IN HULLS
-
-===============================================================================
-*/
-
-#include "vr/iw/world_ftehull.c" // QVR: FTE's hull trace (SV_FteHullCheck: after vkQuake's Q1BSP_RecursiveHullTrace) (moved out as it was)
-
-// QVR BEGIN: FTE's trace or Quake's (SV_QuakeHullCheck below: this function's old body)
-/*
-==================
-SV_RecursiveHullCheck
-
-QVR: FTE's trace (above) for a whole move with sv_fte_hulltrace 1, else Quake's
-==================
-*/
-qboolean SV_RecursiveHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace)
+// QVR BEGIN: hull math shared by traces and local prediction, entity access stays here
+#include "world_hull.h"
+static void SV_HullTraceCompare_f (void)
 {
-	if (sv_fte_hulltrace.value && p1f == 0.f && p2f == 1.f)
-		return SV_FteHullCheck (hull, num, p1, p2, trace);
-	if (!SV_QuakeHullCheck (hull, num, p1f, p2f, p1, p2, trace))
-	{
-		// QVR: classic Quake's DIST_EPSILON backup can snag on a phantom internal split plane at fraction 0
-		// on sloped/narrow VR hull seams (e.g. vrstart ramp). Re-verify zero-fraction grazing hits with FTE's
-		// exact hull trace (only fires on the rare fraction==0 grazing case: zero hot-path overhead).
-		if (p1f == 0.f && p2f == 1.f && trace->fraction == 0.f && !trace->startsolid && !trace->allsolid)
-		{
-			memset (trace, 0, sizeof (*trace));
-			trace->fraction = 1.f;
-			trace->allsolid = true;
-			VectorCopy (p2, trace->endpos);
-			return SV_FteHullCheck (hull, num, p1, p2, trace);
-		}
-		return false;
-	}
-	return true;
+    SV_CompareHulls (sv.active ? sv.worldmodel : NULL);
 }
-
-/*
-==================
-SV_QuakeHullCheck (QVR: was SV_RecursiveHullCheck)
-
-==================
-*/
-static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace)
+void SV_HullTraceInit (void)
+{
+    Cvar_RegisterVariable (&sv_fte_hulltrace);
+    Cmd_AddCommand ("sv_hulltrace_compare", SV_HullTraceCompare_f);
+}
 // QVR END
-{
-	mclipnode_t	*node; //johnfitz -- was dclipnode_t
-	mplane_t	*plane;
-	float		t1, t2;
-	float		frac;
-	int			i;
-	vec3_t		mid;
-	int			side;
-	float		midf;
-
-// check for empty
-	if (num < 0)
-	{
-		if (num != CONTENTS_SOLID)
-		{
-			trace->allsolid = false;
-			if (num == CONTENTS_EMPTY)
-				trace->inopen = true;
-			else
-				trace->inwater = true;
-		}
-		else
-			trace->startsolid = true;
-		return true;		// empty
-	}
-
-	if (num < hull->firstclipnode || num > hull->lastclipnode)
-		Sys_Error ("SV_RecursiveHullCheck: bad node number");
-
-//
-// find the point distances
-//
-	node = hull->clipnodes + num;
-	plane = hull->planes + node->planenum;
-
-	if (plane->type < 3)
-	{
-		t1 = p1[plane->type] - plane->dist;
-		t2 = p2[plane->type] - plane->dist;
-	}
-	else
-	{
-		t1 = DoublePrecisionDotProduct (plane->normal, p1) - plane->dist;
-		t2 = DoublePrecisionDotProduct (plane->normal, p2) - plane->dist;
-	}
-
-#if 1
-	if (t1 >= 0 && t2 >= 0)
-		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-	if (t1 < 0 && t2 < 0)
-		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-#else
-	if ( (t1 >= DIST_EPSILON && t2 >= DIST_EPSILON) || (t2 > t1 && t1 >= 0) )
-		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-	if ( (t1 <= -DIST_EPSILON && t2 <= -DIST_EPSILON) || (t2 < t1 && t1 <= 0) )
-		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-#endif
-
-// put the crosspoint DIST_EPSILON pixels on the near side
-	if (t1 < 0)
-		frac = (t1 + DIST_EPSILON)/(t1-t2);
-	else
-		frac = (t1 - DIST_EPSILON)/(t1-t2);
-	if (frac < 0)
-		frac = 0;
-	if (frac > 1)
-		frac = 1;
-
-	midf = p1f + (p2f - p1f)*frac;
-	for (i=0 ; i<3 ; i++)
-		mid[i] = p1[i] + frac*(p2[i] - p1[i]);
-
-	side = (t1 < 0);
-
-// move up to the node
-	if (!SV_QuakeHullCheck (hull, node->children[side], p1f, midf, p1, mid, trace) ) // QVR: was SV_RecursiveHullCheck
-		return false;
-
-#ifdef PARANOID
-	if (SV_HullPointContents (sv_hullmodel, mid, node->children[side])
-	== CONTENTS_SOLID)
-	{
-		Con_Printf ("mid PointInHullSolid\n");
-		return false;
-	}
-#endif
-
-	if (SV_HullPointContents (hull, node->children[side^1], mid)
-	!= CONTENTS_SOLID)
-// go past the node
-		return SV_QuakeHullCheck (hull, node->children[side^1], midf, p2f, mid, p2, trace); // QVR: was SV_RecursiveHullCheck
-
-	if (trace->allsolid)
-		return false;		// never got out of the solid area
-
-//==================
-// the other side of the node is solid, this is the impact point
-//==================
-	if (!side)
-	{
-		VectorCopy (plane->normal, trace->plane.normal);
-		trace->plane.dist = plane->dist;
-	}
-	else
-	{
-		VectorSubtract (vec3_origin, plane->normal, trace->plane.normal);
-		trace->plane.dist = -plane->dist;
-	}
-
-	while (SV_HullPointContents (hull, hull->firstclipnode, mid)
-	== CONTENTS_SOLID)
-	{ // shouldn't really happen, but does occasionally
-		frac -= 0.1;
-		if (frac < 0)
-		{
-			trace->fraction = midf;
-			VectorCopy (mid, trace->endpos);
-			if (VR_OnMainThread ()) // QVR: the hull's traces also run on the game's thread pool (vr/vr_ledges.cpp)
-				Con_DPrintf ("backup past 0\n");
-			return false;
-		}
-		midf = p1f + (p2f - p1f)*frac;
-		for (i=0 ; i<3 ; i++)
-			mid[i] = p1[i] + frac*(p2[i] - p1[i]);
-	}
-
-	trace->fraction = midf;
-	VectorCopy (mid, trace->endpos);
-
-	return false;
-}
-
-#include "vr/iw/world_hullcompare.c" // QVR: sv_hulltrace_compare: the hull traces checked against each other (moved out as it was)
 
 /*
 ==================

@@ -1,6 +1,9 @@
+#include "vr_pose_hosts.hpp"
+#include "vr_armour_subject.hpp"
 // vr_rigstudio.cpp -- the Rig Studio: see vr_rigstudio.hpp (its mode, its scene, its camera's hook, the edits, undo and
 // redo, saving, the commands). The viewport is vr_rigstudio_view.cpp's, the windows vr_rigstudio_ui.cpp's.
 
+#include "vr_studio_world.hpp"
 #include "vr_rigstudio_grid.hpp"
 #include "vr_rigstudio_scene.hpp"
 #include "vr_svstatus.hpp"
@@ -114,15 +117,6 @@ namespace
 using geom::deg;
 
 
-// The model's frame groups (made with its geometry).
-struct Groups
-{
-    rigdata::AnimGroup g[maxGroups];
-    int                n{0};
-    const qmodel_t*    model{nullptr};
-};
-Groups groups;
-
 [[nodiscard]] bool inGame()
 {
     return svstatus::local().active && cls.state == ca_connected && cls.signon == SIGNONS;
@@ -175,10 +169,20 @@ void restoreSettings()
 
 namespace scene = qvr::rigstudio::scene;
 using scene::Census;
+bool hasSubject()
+{
+    const auto* local = qvr::studio::local();
+    return local && local->rig.valid(st.subject);
+}
+Census census()
+{
+    const auto* local = qvr::studio::local();
+    return local ? local->rig.census(st.subject) : Census{};
+}
 bool findStage()
 {
     scene::Stage sample;
-    if (!scene::findStage(st.ownerSeat, sample))
+    if (const auto* local = qvr::studio::local(); !local || !local->rig.findStage(st.ownerSeat, sample))
         return false;
     st.home         = sample.home;
     st.stage        = sample.stage;
@@ -216,7 +220,7 @@ DrawnPose drawnPose; // seat-shared: the Rig Studio's one subject (flat screen o
 // the studio's own hold on it dropped (its edits kept: they are the model's, not the entity's).
 void removeSubject()
 {
-    if (st.subject > 0 && rigstudio::grid::remove(st.subject, st.ownerSeat))
+    if (const auto* local = qvr::studio::local(); local && st.subject > 0 && local->grid.remove(st.subject, st.ownerSeat))
         Con_Printf("rigstudio: subject %d removed\n", st.subject);
     st.subject   = 0;
     st.note      = posestudio::Note{};
@@ -230,7 +234,16 @@ void makeSubject()
     (void)qolSweep(); // (rigposes: any stand-in an earlier studio or a save left in this map)
     const glm::vec3 at = st.stage + glm::vec3{0.f, 0.f, 25.f};
     const glm::vec3 angles{0.f, st.stageYaw, 0.f};
-    const int num = scene::spawn(st.choice.spawn, armedClass(st.choice.spawn), st.choice.weapon, st.choice.weapon2, at, angles);
+    const auto*     local = qvr::studio::local();
+    if (!local)
+        return;
+    const int num = local->rig.spawn(st.ownerSeat,
+                                     st.choice.spawn,
+                                     armedClass(st.choice.spawn),
+                                     st.choice.weapon,
+                                     st.choice.weapon2,
+                                     at,
+                                     angles);
     if (!num)
     {
         say(va("%s could not be spawned here", st.choice.spawn));
@@ -329,11 +342,10 @@ void takeModel(const qmodel_t* model)
     st.weightsGen = -1;
     st.docGen++;
     clearLive();
-    groups.n     = 0;
-    groups.model = model;
+    st.groupCount = 0;
     if (const aliashdr_t* hdr = hdrOf())
     {
-        groups.n = rigdata::animGroups(hdr, groups.g, maxGroups);
+        st.groupCount = rigdata::animGroups(hdr, st.groups, maxGroups);
     }
     if (st.rig)
     {
@@ -341,7 +353,7 @@ void takeModel(const qmodel_t* model)
                    model->name,
                    st.numBones,
                    st.rig->numVerts,
-                   groups.n,
+                   st.groupCount,
                    static_cast<int>(st.doc.seqs.size()));
     }
 }
@@ -355,7 +367,7 @@ void takeModel(const qmodel_t* model)
 
 void open_f()
 {
-    if (seat::devToolRefused("rigstudio"))
+    if (seat::devToolRefused("rigstudio") || !qvr::studio::canOpen("rigstudio"))
     {
         return;
     }
@@ -530,9 +542,9 @@ void source_f()
     }
     else if (!ZA_STRCMP(what, "anim") && Cmd_Argc() > 2)
     {
-        for (int i = 0; i < groups.n; i++)
+        for (int i = 0; i < st.groupCount; i++)
         {
-            if (!q_strcasecmp(groups.g[i].name, Cmd_Argv(2)))
+            if (!q_strcasecmp(st.groups[i].name, Cmd_Argv(2)))
             {
                 st.source = Source::Anim;
                 st.group  = i;
@@ -555,7 +567,7 @@ void source_f()
     Con_Printf("rigstudio: source %s\n",
                st.source == Source::Rest ? "rest"
                // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): Anim: group set with it, in range
-               : st.source == Source::Anim ? groups.g[st.group].name
+               : st.source == Source::Anim ? st.groups[st.group].name
                : curSeq()                  ? curSeq()->name.cStr()
                                            : "?");
 }
@@ -1075,7 +1087,8 @@ struct AimReading
             r.barrelOk    = true;
         }
     }
-    r.serverOk = scene::angle(st.note.prop, st.aim.at, r.server);
+    const auto* local = qvr::studio::local();
+    r.serverOk        = local && local->rig.angle(st.note.prop, st.aim.at, r.server);
     return r;
 }
 
@@ -1150,7 +1163,7 @@ void count_f()
         Con_Printf("rigstudio count: no server\n");
         return;
     }
-    const Census c = scene::census(st.subject);
+    const Census c = census();
     Con_Printf(
         "rigstudio count: edicts %d, monsters %d, weapons %d, records %d, tanks %d, subject %d (%s), owned by it %d "
         "(weapons %d, tanks %d, records %d)\n",
@@ -1240,7 +1253,7 @@ void subjectTestTick()
     }
     if (!stest.started)
     {
-        if (st.open && st.staged && scene::valid(st.subject))
+        if (st.open && st.staged && hasSubject())
         {
             stest.started = true;
             subjectStepStart();
@@ -1249,13 +1262,13 @@ void subjectTestTick()
     }
     const SubjectStep& s          = subjectSteps[stest.step];
     const bool         closedStep = s.action == 2;
-    const bool ready = closedStep ? !st.open : (st.open && st.staged && st.spawnAt < 0.0 && scene::valid(st.subject));
+    const bool         ready      = closedStep ? !st.open : (st.open && st.staged && st.spawnAt < 0.0 && hasSubject());
     if (!ready || ++stest.waitFrames < 8) // (8 frames: its weapons' first thinks, its tank made on its back)
     {
         return;
     }
-    const Census c             = scene::census(st.subject);
-    const bool   subj          = scene::valid(st.subject);
+    const Census c             = census();
+    const bool   subj          = hasSubject();
     const int    other         = c.used - (subj ? 1 + c.owned + c.mineR : 0);
     const int    otherMonsters = c.monsters - (subj ? 1 : 0);
     if (stest.baseOther < 0 || s.action == 1) // (a map loaded again: its own count, the next steps' base)
@@ -1322,7 +1335,7 @@ void armourTestTick()
     {
         return;
     }
-    const bool ready = st.open && st.staged && st.spawnAt < 0.0 && scene::valid(st.subject);
+    const bool ready = st.open && st.staged && st.spawnAt < 0.0 && hasSubject();
     if (!ready || ++armTest.waitFrames < 4) // (its spawn's own roll, its weapons' first thinks)
     {
         return;
@@ -1330,29 +1343,31 @@ void armourTestTick()
     armTest.waitFrames = 0;
     if (armTest.step == 0)
     {
-        armourCheck(agarmor::entityPieces(st.subject) == 0,
-                    va("%s spawned with the roll certain: bare (worn %d)", st.made.spawn, agarmor::entityPieces(st.subject)));
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == 0,
+                    va("%s spawned with the roll certain: bare (worn %d)",
+                       st.made.spawn,
+                       qvr::localpose::host().armour.pieces(st.subject)));
         int mask = 0;
         setArmour(3, mask);
-        armourCheck(agarmor::entityPieces(st.subject) == 0, "red, no pieces: none worn");
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == 0, "red, no pieces: none worn");
         for (int i = 0; i < agarmor::NumPieces; i++)
         {
             mask ^= 1 << i;
             setArmour(3, mask);
-            const int w = agarmor::entityPieces(st.subject);
+            const int w = qvr::localpose::host().armour.pieces(st.subject);
             armourCheck(w == mask, va("piece %d on: worn %d, wanted %d", i, w, mask));
         }
         for (int i = 0; i < agarmor::NumPieces; i++)
         {
             mask ^= 1 << i;
             setArmour(3, mask);
-            const int w = agarmor::entityPieces(st.subject);
+            const int w = qvr::localpose::host().armour.pieces(st.subject);
             armourCheck(w == mask, va("piece %d off: worn %d, wanted %d", i, w, mask));
         }
         setArmour(2, agarmor::allPieces);
-        armourCheck(agarmor::entityPieces(st.subject) == agarmor::allPieces, "yellow, All: all ten worn");
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == agarmor::allPieces, "yellow, All: all ten worn");
         setArmour(0, agarmor::allPieces);
-        armourCheck(agarmor::entityPieces(st.subject) == 0, "None: none worn");
+        armourCheck(qvr::localpose::host().armour.pieces(st.subject) == 0, "None: none worn");
         setArmour(2, agarmor::allPieces);
         q_strlcpy(st.choice.spawn, "monster_vr_enforcer", sizeof(st.choice.spawn));
         st.choice.weapon  = 16;
@@ -1361,7 +1376,7 @@ void armourTestTick()
         armTest.step = 1;
         return;
     }
-    const int w = agarmor::entityPieces(st.subject);
+    const int w = qvr::localpose::host().armour.pieces(st.subject);
     armourCheck(w == agarmor::allPieces && st.made.armour == 2,
                 va("the next subject (%s) keeps yellow, All (worn %d)", st.made.spawn, w));
     setArmour(0, agarmor::allPieces);
@@ -1624,9 +1639,9 @@ void aimTestTick()
         {
             return; // (the room and its subject still coming)
         }
-        for (int i = 0; i < groups.n; i++)
+        for (int i = 0; i < st.groupCount; i++)
         {
-            if (!q_strcasecmp(groups.g[i].name, atest.anim))
+            if (!q_strcasecmp(st.groups[i].name, atest.anim))
             {
                 st.source = Source::Anim;
                 st.group  = i;
@@ -2928,7 +2943,7 @@ void armour_f()
     Con_Printf("rigstudio armour: type %d, pieces %d (the subject wears %d)\n",
                st.choice.armour,
                st.choice.armourPieces,
-               st.subject > 0 ? agarmor::entityPieces(st.subject) : 0);
+               st.subject > 0 ? qvr::localpose::host().armour.pieces(st.subject) : 0);
 }
 
 void print_f()
@@ -3549,7 +3564,8 @@ void close()
     if (inGame())
     {
         removeSubject(); // (the studio's stand-in: never left in the map, unkillable, its AI let go)
-        scene::protect(st.ownerSeat, false);
+        if (const auto* local = qvr::studio::local())
+            local->rig.protect(st.ownerSeat, false);
     }
     st.subject = 0;
     st.staged  = false;
@@ -3562,12 +3578,12 @@ void close()
 
 int groupCount()
 {
-    return groups.n;
+    return st.groupCount;
 }
 
 const rigdata::AnimGroup& groupAt(int i)
 {
-    return groups.g[za::clamp(i, 0, za::max(groups.n - 1, 0))];
+    return st.groups[za::clamp(i, 0, za::max(st.groupCount - 1, 0))];
 }
 
 float timelineLength()
@@ -3575,7 +3591,7 @@ float timelineLength()
     switch (st.source)
     {
         case Source::Anim:
-            return groups.n ? static_cast<float>(groupAt(st.group).count) : 1.f;
+            return st.groupCount ? static_cast<float>(groupAt(st.group).count) : 1.f;
         case Source::Seq:
             return curSeq() ? static_cast<float>(curSeq()->length) : 1.f;
         default:
@@ -3594,7 +3610,7 @@ rigdata::Sequence* curSeq()
 
 rigdata::AnimOverride* curOverride(bool make)
 {
-    if (st.source != Source::Anim || groups.n == 0)
+    if (st.source != Source::Anim || st.groupCount == 0)
     {
         return nullptr;
     }
@@ -3869,7 +3885,7 @@ void evaluate(float frame, rigpose::Rigid* F, rigpose::Rigid* P, bool withLive)
     rigdata::restOf(rig, &st.doc, st.pivots, st.ends);
     int   p1 = 0, p2 = 0;
     float bl = 0.f;
-    if (st.source == Source::Anim && groups.n > 0)
+    if (st.source == Source::Anim && st.groupCount > 0)
     {
         const rigdata::AnimGroup& g  = groupAt(st.group);
         const int                 i1 = za::clamp(static_cast<int>(za::floor(frame)), 0, g.count - 1);
@@ -4422,8 +4438,9 @@ void serverFrame()
     {
         return; // (the room not loaded yet)
     }
-    st.wantMap = false;
-    if (!scene::protect(st.ownerSeat, true))
+    st.wantMap        = false;
+    const auto* local = qvr::studio::local();
+    if (!local || !local->rig.protect(st.ownerSeat, true))
         return;
     if (!st.staged)
     {
@@ -4436,14 +4453,14 @@ void serverFrame()
     {
         makeSubject();
     }
-    scene::hold(st.subject,
-                st.stageYaw,
-                armedClass(st.made.spawn),
-                st.aim.at,
-                st.aim.on,
-                dazzleShown(),
-                st.dazzleLive,
-                st.choice.bayonet);
+    local->rig.hold(st.subject,
+                    st.stageYaw,
+                    armedClass(st.made.spawn),
+                    st.aim.at,
+                    st.aim.on,
+                    dazzleShown(),
+                    st.dazzleLive,
+                    st.choice.bayonet);
     qolServerFrame(); // (the Compare grid: rigqol)
     strikeServerFrame();
     swingServerFrame(); // (Swing Keys: Play's tip trail)

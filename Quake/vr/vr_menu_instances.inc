@@ -1531,7 +1531,7 @@ struct RunLaunchTest
 {
     int            step{-1}; // -1: not running
     bool           launched{false};
-    int            spawns{0};        // runsetup::mapSpawns() at the launch
+    int            spawns{0};        // runsetup::session().report->spawns at the launch
     int            frames{0};        // waited for the map
     int            settled{0};       // frames since its player came in
     int            savedRun[64]{};   // the run saved (the Load step's)
@@ -1774,7 +1774,8 @@ void runLaunchPresetCheck(const char* what)
                   va("%s: the presets' settings as the run's Style, Gore and Armed Humanoids", what));
     const bool grunts = !strcmp(qvr::svstatus::local().mapName, "e1m1") &&
                         runsetup::activeValue(runsetup::find("enemyrandom")) == 0;
-    t.tally.check(runsetup::qcTest("VR_Run_PresetLaunchCheck", armedOn ? 1.f : 0.f, style == 1 ? 0.f : 1.f, grunts ? 1.f : 0.f),
+    t.tally.check(runsetup::session()
+                      .verify(runsetup::Check::Presets, armedOn ? 1.f : 0.f, style == 1 ? 0.f : 1.f, grunts ? 1.f : 0.f),
                   "runlaunch",
                   va("%s: the map spawned with them: grunts %s, reloading %s (VR_Run_PresetLaunchCheck)",
                      what,
@@ -1795,16 +1796,16 @@ void runLaunchCheck(const RunLaunchStep& s)
                          : s.way == RunLaunchWay::ConsoleRun ? t.expect[i]
                          : s.way == RunLaunchWay::Arena      ? runsetup::arenaValue(i)
                                                              : runsetup::pickValue(i);
-        if (runsetup::spawnedWith(i) != want || runsetup::activeValue(i) != want)
+        if (runsetup::session().report->value(i) != want || runsetup::activeValue(i) != want)
         {
             Con_Printf("runlaunch: %s: %s spawned with %d, %d now; the run's: %d\n",
                        what,
                        runsetup::at(i).id,
-                       runsetup::spawnedWith(i),
+                       runsetup::session().report->value(i),
                        runsetup::activeValue(i),
                        want);
         }
-        spawned = spawned && runsetup::spawnedWith(i) == want;
+        spawned = spawned && runsetup::session().report->value(i) == want;
         now     = now && runsetup::activeValue(i) == want;
     }
     t.tally.check(spawned, "runlaunch", va("%s: the map spawned with the run's choices", what));
@@ -1813,18 +1814,18 @@ void runLaunchCheck(const RunLaunchStep& s)
     const float w      = active("startgun") * 10.f + active("startmelee");
     const float gm     = active("glasscannon") + 2.f * active("meleeonly") + (s.loadout ? 4.f : 0.f);
     const float en     = active("enemycount") + 3.f * active("enemyrandom") + 9.f * active("pickups");
-    t.tally.check(runsetup::qcTest("VR_Run_LaunchCheck", w, gm, en),
+    t.tally.check(runsetup::session().verify(runsetup::Check::Loadout, w, gm, en),
                   "runlaunch",
                   va("%s: the game as they say (VR_Run_LaunchCheck)", what));
     runLaunchPresetCheck(what);
     const bool drift = &s == &runLaunchSteps[runLaunchDriftStep];
-    t.tally.check(runsetup::spawnPresetSets() == (drift ? 2 : 0),
+    t.tally.check(runsetup::session().report->presetSets == (drift ? 2 : 0),
                   "runlaunch",
                   va("%s: %s (%d set back)",
                      what,
                      drift ? "the two settings changed after its Start set back to the Start's before the map spawned"
                            : "no preset setting changed between its Start and the map's spawn",
-                     runsetup::spawnPresetSets()));
+                     runsetup::session().report->presetSets));
     if (s.save)
     {
         for (int i = 0; i < runsetup::count() && i < 64; i++)
@@ -1877,7 +1878,7 @@ void qvr::menu::runLaunchTestFrame()
             return;
         }
         t.launched = true;
-        t.spawns   = runsetup::mapSpawns();
+        t.spawns   = runsetup::session().report->spawns;
         t.frames   = 0;
         t.settled  = 0;
         runLaunchGo(s);
@@ -1890,11 +1891,11 @@ void qvr::menu::runLaunchTestFrame()
                       va("%s: timed out (sv %s, spawns %d)",
                          s.what,
                          qvr::svstatus::local().mapName,
-                         runsetup::mapSpawns() - t.spawns));
+                         runsetup::session().report->spawns - t.spawns));
         runLaunchEnd();
         return;
     }
-    if (runsetup::mapSpawns() == t.spawns || !qvr::svstatus::local().active ||
+    if (runsetup::session().report->spawns == t.spawns || !qvr::svstatus::local().active ||
         strcmp(qvr::svstatus::local().mapName, s.map) != 0 || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0)
     {
         return;
@@ -2006,7 +2007,7 @@ void qvr::menu::continueRowsTest_f()
     }
     if (!strcmp(phase, "save"))
     {
-        const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+        const auto player = qvr::localmotion::host().sample(CL_SeatIndex());
         const bool in     = cls.signon == SIGNONS && player.alive;
         if (!in)
         {
@@ -3744,7 +3745,7 @@ constexpr int       stopTestInputFrames = 3; // (the release: at the menu's firs
 constexpr int       stopTestMaxFrames   = 600; // (the give-up)
 [[nodiscard]] float stopTestSpeed()
 {
-    const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+    const auto player = qvr::localmotion::host().sample(CL_SeatIndex());
     return za::sqrt(player.velocity.x * player.velocity.x + player.velocity.y * player.velocity.y);
 }
 } // namespace
@@ -3775,7 +3776,7 @@ void qvr::menu::stopTest_f()
     }
     if (!strcmp(phase, "in"))
     {
-        const auto player = qvr::localmotion::hosted(CL_SeatIndex());
+        const auto player = qvr::localmotion::host().sample(CL_SeatIndex());
         if (!(cls.signon == SIGNONS && player.alive))
         {
             next("in");
@@ -3812,7 +3813,7 @@ void qvr::menu::stopTest_f()
         const bool runs = VR_MenuRunsGame() != 0;
         check(runs, "the game running on under it (live preview)");
         check(CL_MoveButtonsHeld() == 0, "no movement button held once it opened");
-        check(qvr::menuserver::stationaryInput(CL_SeatIndex()), "the server's move 0");
+        check(qvr::menuserver::local().stationaryInput(CL_SeatIndex()), "the server's move 0");
         t.frames = 0;
         next("rest");
         return;

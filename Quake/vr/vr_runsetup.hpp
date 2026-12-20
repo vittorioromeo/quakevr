@@ -2,7 +2,7 @@
 // archive/ROUND25.md, "runsetup").
 //
 // A run is a game from its start (New Game, the Map Library's Play, an Official Campaign, the hub's teleporter) to the
-// next. Its choices are one registry (vr_runsetup.cpp, `registry`): each an id, a label, its options, its default, a
+// next. Its choices are one registry (vr_run_choices.cpp, `registry`): each an id, a label, its options, its default, a
 // help line, its section on the Run Setup screen, and what it does:
 // - vr_runpick_<id> (saved in the config): the screen's choice, selected next time;
 // - vr_run_<id> (not in the config): the run's own, set from the pick when the run starts (start()), written into every
@@ -117,12 +117,8 @@ void newGame(const char* map);
 // VR_OnSpawnServerBeforeLoad, before a map's entities spawn: a map started (not a saved game) in a game begun without
 // the Run Setup's Start (a map from the console, `vr_run <id> <value>`) gets its run seed now, so its restarts and
 // changelevels keep one layout too; the run's values it spawns with are kept (spawnedWith: vr_runlaunch_test).
-void              beforeMapLoad(bool loadingSave);
-[[nodiscard]] int mapSpawns();        // maps begun so far
-[[nodiscard]] int spawnedWith(int i); // registry row i's value the last map spawned with
-[[nodiscard]] int spawnPresetSets();  // the presets' settings the last spawn set back to its Start's (0: none changed)
-// The server's QC check `name` with up to three floats: true when it answers non-zero (false: no such function).
-[[nodiscard]] bool qcTest(const char* name, float a, float b, float c);
+void beforeMapLoad(bool loadingSave);
+
 
 // The hub (a VR map, not a run): the mutators back to their defaults (the presets stay as they are).
 void endRun();

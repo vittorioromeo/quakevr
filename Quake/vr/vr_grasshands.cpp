@@ -1,6 +1,6 @@
 // vr_grasshands.cpp -- see vr_grasshands.hpp.
 
-#include "vr_scene_fixture.hpp"
+#include "vr_studio_world.hpp"
 #include "vr_grasshands.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -461,7 +461,8 @@ void handTo(const char* hand, const glm::vec3& p)
 // where +jump only drifts up).
 void launchPlayer(float up = 270.f)
 {
-    fixture::launchPlayer(CL_SeatIndex(), up);
+    if (const auto* local = qvr::studio::local())
+        local->checks.launchPlayer(CL_SeatIndex(), up);
 }
 
 // A check of a hand at a height over the floor: false, with a line saying so, where the mock could not put the hand

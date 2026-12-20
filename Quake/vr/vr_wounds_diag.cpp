@@ -1,3 +1,4 @@
+#include "vr_pose_hosts.hpp"
 // vr_wounds_diag.cpp -- the wounds' tests and reports: vr_wounds_test, vr_wounds_dump, vr_wounds_info, vr_gore_hands_test,
 // vr_wrist_blood_test, vr_gore_wash_test, vr_gore_hands_info and vr_gore_spatter_test.
 // Split from vr_wounds.cpp (a pure move); what they share is in vr_wounds_internal.hpp.
@@ -999,7 +1000,7 @@ void gibRestTest_f()
     seatBloodCounts(ctx.index(), spatters, hits);
     if (ZA_STRCMP(what, "spawn") == 0)
     {
-        spawnRestGib(ctx.index());
+        qvr::localpose::host().wounds.spawnRestGib(ctx.index());
         return;
     }
     if (ZA_STRCMP(what, "begin") == 0)

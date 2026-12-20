@@ -4,7 +4,10 @@
 #include "zone.h"
 #include "server.h"
 #include "gl_model.h"
+#include "vr_hull.hpp"
 #include "vr_hull_internal.hpp"
+#include "vr_box3d.hpp"
+#include "vr_nav.hpp"
 #include "vr_limbmodel.hpp"
 #include "vr_ragdoll.hpp"
 #include "Zancle/Algorithm/Find.hpp"
@@ -14,8 +17,21 @@
 #include "vr_api_content.h"
 namespace qvr::prepare
 {
-bool hullKey(char (&key)[24])
+namespace
 {
+void writeAllTrees()
+{
+    hull::setWriteEveryTree(true);
+}
+void finishMap()
+{
+    hull::finishLoads();
+    nav::finishBuilds();
+}
+bool finishHulls(char (&key)[24])
+{
+    hull::finishLoads(); // deferred world trees must be written before we enumerate the warm files
+
     if (!sv.active || !sv.worldmodel || sv.worldmodel->type != mod_brush)
         return false;
     q_snprintf(key, sizeof(key), "%016llx", static_cast<unsigned long long>(hull::detail::keyOf(sv.worldmodel)));
@@ -86,5 +102,11 @@ Precached precache(const za::Vector<za::String>& names, bool all)
         }
     }
     return p;
+}
+} // namespace
+void registerCacheJobs()
+{
+    static constexpr CacheJobs jobs{writeAllTrees, finishMap, finishHulls, box3d::gunPiecesCount, precache};
+    attach(jobs);
 }
 } // namespace qvr::prepare

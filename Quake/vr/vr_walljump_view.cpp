@@ -1,6 +1,7 @@
 // vr_walljump.cpp -- wall jumps (vr_walljump.hpp): the numbers, the bounce, the server's side of one (stamina, sounds,
 // his client told), the drawn foot's kick, and vr_walljump_test.
 
+#include "vr_seat_observations.hpp"
 #include "vr_walljump_effects.hpp"
 #include "vr_walljump.hpp"
 #include "q_types.h"
@@ -166,11 +167,14 @@ bool drawnHeight(int entity, float& z)
 
 void init()
 {
-    Cmd_AddCommand("vr_walljump_test", []() { startWallTest(CL_SeatIndex()); });               // Debug > Tests
-    Cmd_AddCommand("vr_walljump_ent_test", []() { startEntityTest(CL_SeatIndex()); });         // Debug > Tests
-    Cmd_AddCommand("vr_walljump_rest_test", []() { startRestTest(CL_SeatIndex()); });          // Debug > Tests
-    Cmd_AddCommand("vr_walljump_react_test", []() { reactTestStart(CL_SeatIndex(), false); }); // Debug > Tests
-    Cmd_AddCommand("vr_walljump_prop_test", []() { reactTestStart(CL_SeatIndex(), true); });   // Debug > Tests
+    Cmd_AddCommand("vr_walljump_test", []() { qvr::seatobs::fixture().jump.startWallTest(CL_SeatIndex()); }); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_ent_test", []() { qvr::seatobs::fixture().jump.startEntityTest(CL_SeatIndex()); }); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_rest_test",
+                   []() { qvr::seatobs::fixture().jump.startRestTest(CL_SeatIndex()); }); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_react_test",
+                   []() { qvr::seatobs::fixture().jump.reactTestStart(CL_SeatIndex(), false); }); // Debug > Tests
+    Cmd_AddCommand("vr_walljump_prop_test",
+                   []() { qvr::seatobs::fixture().jump.reactTestStart(CL_SeatIndex(), true); }); // Debug > Tests
 }
 
 
@@ -427,6 +431,7 @@ void testFrame()
     dustFrame(); // (walljumpdust: the puffs waiting for their foot; not a test's, but the frame's hook here)
 
     const auto& kick = seatKick();
-    hostedTests({CL_SeatIndex(), cls.signon == SIGNONS, cl.time - kick.at, kick.effects, legShare, probeFoot, drawnHeight});
+    qvr::seatobs::fixture().jump.hostedTests(
+        {CL_SeatIndex(), cls.signon == SIGNONS, cl.time - kick.at, kick.effects, legShare, probeFoot, drawnHeight});
 }
 } // namespace qvr::walljump

@@ -127,16 +127,6 @@ void registerCommands()
     Cmd_AddCommand("vr_stamina_set", set_f);
 }
 
-float speedScaleFor(float left)
-{
-    if (!vr_stamina_speed.value)
-    {
-        return 1.f;
-    }
-    const float least = za::clamp(vr_stamina_speed_min.value, 0.05f, 1.f);
-    return 1.f - (1.f - least) * weight::tiredShare(left);
-}
-
 } // namespace qvr::fatigue
 
 extern "C" cvar_t sv_maxspeed; // sv_user.c

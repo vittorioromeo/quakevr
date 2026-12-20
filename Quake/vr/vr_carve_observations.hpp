@@ -185,6 +185,5 @@ struct View
         int (&thrownCount)();
     } carve;
 };
-void        attach(const View& source);
 const View& view();
 } // namespace qvr::carveobs

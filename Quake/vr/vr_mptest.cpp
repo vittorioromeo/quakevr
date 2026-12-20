@@ -45,6 +45,7 @@
 #include "keys.h"
 #include "host.h"
 #include "vr_protocol.hpp"
+#include "vr_local_motion.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_api_host.h"
@@ -112,6 +113,7 @@ struct ScoreWatch
     Score slots[MAX_SCOREBOARD];
     int   intermission{0};
     bool  alive{true};
+    bool  shoving{};
 };
 // seat-shared: the MP tests' own
 ScoreWatch scoreWatch;
@@ -204,7 +206,14 @@ void watchScore()
         scoreWatch.intermission = cl.intermission;
         Con_Printf("mp_event: t=%lld intermission=%d\n", wallMs(), cl.intermission);
     }
-    const bool alive = cl.stats[STAT_HEALTH] > 0;
+    const auto& stats = cl.stats;
+    const int shove = (stats[qvr::protocol::STAT_QVR_MOVESTATE] >> qvr::localmotion::shoveShift) & qvr::localmotion::shoveMax;
+    if ((shove > 0) != scoreWatch.shoving)
+    {
+        scoreWatch.shoving = shove > 0;
+        Con_Printf("mp_shove: vignette=%d\n", shove);
+    }
+    const bool alive = stats[STAT_HEALTH] > 0;
     if (alive != scoreWatch.alive)
     {
         scoreWatch.alive    = alive;
@@ -492,7 +501,7 @@ void mptestStatus_f()
                qvr::netsnap::interpHolds());
     qvr::predict::report(); // (B8: our own walk predicted)
 
-    qvr::mptest::serverStatus();
+    qvr::svstatus::queries().multiplayer();
     if (!signedOn())
     {
         return;
@@ -716,7 +725,7 @@ void near_f()
 void lockstepStatus_f()
 {
 
-    qvr::mptest::lockstepStatus();
+    qvr::svstatus::queries().lockstep();
     if (qvr::netmove::clientUses())
     {
         const za::U32 pending = qvr::netmove::clientPending();

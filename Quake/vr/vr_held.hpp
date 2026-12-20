@@ -106,6 +106,10 @@ bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi);
 // the server's side: VR_WriteHeldPlaces). Drawn there from the first frame held, not taken from where the server had it
 // and this frame's hand (the network's delay apart).
 void parsePlaces();
+// QVR_SVC_SKEWER_LOAD follows parsePlaces only while a blade has a load.
+inline constexpr float  loadScale = 256.f;
+void                    parseSkewerLoad();
+[[nodiscard]] glm::vec3 skewerLoad(int hand);
 
 // Client side: a prop held in both hands (vr_carry2h.hpp) is drawn from both, and each hand on its grip on it: `pos`
 // and `angles`, the controller's pose of `hand`, are moved there (vr_view.cpp draws the hand from them); let go of, a

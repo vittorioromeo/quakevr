@@ -1,6 +1,6 @@
 // vr_amb_flies.cpp -- flies round corpses and gibs (ambwebs): vr_amb_flies.hpp says how.
 
-#include "vr_scene_fixture.hpp"
+#include "vr_studio_world.hpp"
 #include "vr_amb_flies.hpp"
 #include "vr_portals.hpp"
 #include "vr_amb_webs.hpp"
@@ -965,7 +965,9 @@ void testFrame()
         case Step::RemoveSpawn:
         {
             glm::vec3 at{0.f};
-            const int num = test.frames < 36 ? 0 : fixture::nearestMonster(CL_SeatIndex(), true, at);
+            const int num = test.frames < 36 || !qvr::studio::local()
+                                ? 0
+                                : qvr::studio::local()->checks.nearestMonster(CL_SeatIndex(), true, at);
             if (!num)
             {
                 return;
@@ -1005,7 +1007,9 @@ void testFrame()
         {
             // (its corpse once it lies still: its death frames played, before the flies' delay)
             glm::vec3 at{0.f};
-            const int num = test.frames < 72 ? 0 : fixture::nearestMonster(CL_SeatIndex(), false, at);
+            const int num = test.frames < 72 || !qvr::studio::local()
+                                ? 0
+                                : qvr::studio::local()->checks.nearestMonster(CL_SeatIndex(), false, at);
             if (!num)
             {
                 return;

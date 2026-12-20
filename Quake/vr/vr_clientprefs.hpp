@@ -36,7 +36,8 @@ namespace qvr::clientprefs
 
 // Client: this player's preferences up, when they changed (at most every vr_net_avatarcal_interval); from the move. And
 // his rig: each hand's fist as he poses it (held::fist; the server's held::fistOf for him), when it changed.
-void send(const SeatCtx& ctx);
+void               send(const SeatCtx& ctx);
+[[nodiscard]] bool wantsSkewerLoad(int slot);
 
 // Republish both hands when a new local connection receives a server slot.
 void joined(int localSeat, int slot);

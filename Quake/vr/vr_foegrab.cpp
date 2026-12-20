@@ -4195,6 +4195,8 @@ void qvr::foegrab::calcStats(edict_t* ent, int* statsi)
             statsi[first + i] = static_cast<int>(za::lround(at[i] * statScale));
         }
     }
+    if (bits == 3 && hd->holds[0].ent > 0 && hd->holds[0].ent == hd->holds[1].ent)
+        bits |= foeGrabSameEnemy;
     statsi[STAT_QVR_FOEGRAB] = bits;
 }
 

@@ -46,7 +46,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
+#include "vr_process.hpp"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strchr.hpp"
@@ -100,13 +100,10 @@ struct ContinueSave
     char   run[160]{};     // its run's summary ("Hard / Classic"; runsetup::saveSummary), "" when it says none
     int    coopPlayers{0}; // a coop save (format 2: vr_coopsave.cpp): the players in it; 0 a single player save
 };
-ContinueSave continueSave;
 
 // The Load Autosave menu's list (menu.c M_Autosaves, the death menu; vr_autosave_list): the loadable autosaves, newest
 // first (the main thread: read again at each opening).
 constexpr int maxAutosaves = 24;
-ContinueSave  autosaves[maxAutosaves];
-int           autosaveCount = 0;
 
 // What the last refresh read (the main thread): the candidate's path and time, so that the same file isn't read again
 // at every menu opening; and each file found by the directory walk.
@@ -116,16 +113,8 @@ struct ContinueScan
     time_t  when{0};
     za::U32 indexGeneration{0}; // the map index's then (a package's title, "map package <sha>" until it has arrived)
 };
-ContinueScan continueScanned;
 
-// The saves Continue passed over because their map package is not installed, already said in the console (each once,
-// not at every menu opening: was 16, and 45 such autosaves were said again at each refresh, twice as the hub spawned,
-// a redraw each on a flat screen: seconds of the start-up; startupfast). Said as one line per refresh (sayMissing): how
-// many, and their map packages; vr_continue_info names each.
-za::Vector<ContinueScan> warnedMissing;
-int  missingNew = 0;      // seat-shared: the saves folder is the process's; new this refresh (sayMissing)
-char missingNames[160]{}; // seat-shared: (as above) their map packages, each once
-
+// The menus and the hub read the same process-wide index on the main thread.
 struct Candidate
 {
     char   relname[MAX_QPATH];
@@ -133,9 +122,42 @@ struct Candidate
     time_t when;
 };
 
-constexpr int maxCandidates = 1024;      // (was 256: a folder of 269 saves had its last ones by name never offered)
-Candidate     candidates[maxCandidates]; // (the refresh's list: written before it is read, too big for the stack)
-int           candidateCount = 0;
+constexpr int maxCandidates = 1024; // (was 256: a folder of 269 saves had its last ones by name never offered)
+
+// Continue on the launch rows: each game's newest loadable autosave (a campaign's or a map package's), read again when
+// the page is built (VR_LaunchContinueRefresh; a file not changed since not read again: inspectAutosave), with the
+// row's text and help (kept with it: drawn every frame, the age read then).
+struct LaunchSave
+{
+    ContinueSave save;
+    char         label[192]{}; // "Continue (12 min ago): Hard / Classic"
+    char         title[48]{};  // "Continue (12 min ago)" (Select Campaign's row; its run on the line under it)
+    char         age[32]{};    // "12 min ago" (Select Campaign's Continue row: dim, after "Continue")
+    char         help[320]{};
+};
+constexpr int maxLaunchSaves = 64;
+
+struct SaveIndex
+{
+    ContinueSave continueSave;
+    ContinueScan continueScanned;
+    ContinueSave autosaves[maxAutosaves];
+    int          autosaveCount{}, autosaveHidden{};
+    // The saves Continue passed over because their map package is not installed, already said in the console (each
+    // once, not at every menu opening: was 16, and 45 such autosaves were said again at each refresh, twice as the hub
+    // spawned, a redraw each on a flat screen: seconds of the start-up; startupfast). Said as one line per refresh
+    // (sayMissing): how many, and their map packages; vr_continue_info names each.
+
+    za::Vector<ContinueScan> warnedMissing;
+    int                      missingNew{};
+    char                     missingNames[160]{};
+    Candidate  candidates[maxCandidates]; // (the refresh's list: written before it is read, too big for the stack)
+    int        candidateCount = 0;
+    LaunchSave launchSaves[maxLaunchSaves];
+    int        launchSaveCount = 0;
+};
+qvr::mem::Process<SaveIndex> saveIndex;
+
 
 void addCandidates(const char* subdir)
 {
@@ -150,11 +172,11 @@ void addCandidates(const char* subdir)
     }
     for (findfile_t* find = Sys_FindFirst(dir, "sav"); find; find = Sys_FindNext(find))
     {
-        if (find->attribs & FA_DIRECTORY || candidateCount >= maxCandidates)
+        if (find->attribs & FA_DIRECTORY || saveIndex.candidateCount >= maxCandidates)
         {
             continue;
         }
-        Candidate& c = candidates[candidateCount];
+        Candidate& c = saveIndex.candidates[saveIndex.candidateCount];
         char       base[MAX_QPATH];
         COM_StripExtension(find->name, base, sizeof(base));
         if (subdir[0])
@@ -171,7 +193,7 @@ void addCandidates(const char* subdir)
         {
             continue;
         }
-        ++candidateCount;
+        ++saveIndex.candidateCount;
     }
 }
 
@@ -355,7 +377,7 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
         (!testPackage[0] || q_strcasecmp(ctx.package, testPackage)))
     {
         bool warned = false;
-        for (const ContinueScan& w : warnedMissing)
+        for (const ContinueScan& w : saveIndex.warnedMissing)
         {
             warned = warned || (!ZA_STRCMP(w.path, c.path) && w.when == c.when);
         }
@@ -370,16 +392,16 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
             ContinueScan w;
             q_strlcpy(w.path, c.path, sizeof(w.path));
             w.when = c.when;
-            warnedMissing.pushBack(w);
-            ++missingNew;
+            saveIndex.warnedMissing.pushBack(w);
+            ++saveIndex.missingNew;
             const char* name = packageName(ctx);
-            if (!ZA_STRSTR(missingNames, name))
+            if (!ZA_STRSTR(saveIndex.missingNames, name))
             {
-                if (missingNames[0])
+                if (saveIndex.missingNames[0])
                 {
-                    q_strlcat(missingNames, ", ", sizeof(missingNames));
+                    q_strlcat(saveIndex.missingNames, ", ", sizeof(saveIndex.missingNames));
                 }
-                q_strlcat(missingNames, name, sizeof(missingNames));
+                q_strlcat(saveIndex.missingNames, name, sizeof(saveIndex.missingNames));
             }
         }
         return refused("its map package not installed");
@@ -404,15 +426,15 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
 // The saves passed over for the first time in this refresh (their map package not installed): one line for them all.
 void sayMissing()
 {
-    if (missingNew > 0)
+    if (saveIndex.missingNew > 0)
     {
         Con_Printf("Continue: %d save%s passed over: made in map packages not installed (%s; vr_continue_info names them)\n",
-                   missingNew,
-                   missingNew == 1 ? "" : "s",
-                   missingNames);
+                   saveIndex.missingNew,
+                   saveIndex.missingNew == 1 ? "" : "s",
+                   saveIndex.missingNames);
     }
-    missingNew      = 0;
-    missingNames[0] = 0;
+    saveIndex.missingNew      = 0;
+    saveIndex.missingNames[0] = 0;
 }
 
 void refreshSaves(bool verbose);
@@ -424,16 +446,17 @@ void refresh(bool verbose)
 
 void refreshSaves(bool verbose)
 {
-    candidateCount = 0;
+    saveIndex.candidateCount = 0;
     addCandidates("");
     addCandidates("autosave");
     // Newest first: the first one that would load is Continue's (the same file as last time: not read again).
-    for (int tried = 0; tried < candidateCount; ++tried)
+    for (int tried = 0; tried < saveIndex.candidateCount; ++tried)
     {
         int best = -1;
-        for (int i = 0; i < candidateCount; ++i)
+        for (int i = 0; i < saveIndex.candidateCount; ++i)
         {
-            if (candidates[i].when >= 0 && (best < 0 || candidates[i].when > candidates[best].when))
+            if (saveIndex.candidates[i].when >= 0 &&
+                (best < 0 || saveIndex.candidates[i].when > saveIndex.candidates[best].when))
             {
                 best = i;
             }
@@ -442,9 +465,10 @@ void refreshSaves(bool verbose)
         {
             break;
         }
-        Candidate& c = candidates[best];
-        if (continueSave.found && !ZA_STRCMP(c.path, continueScanned.path) && c.when == continueScanned.when &&
-            (!continueSave.package || continueScanned.indexGeneration == qvr::mapindex::generation()))
+        Candidate& c = saveIndex.candidates[best];
+        if (saveIndex.continueSave.found && !ZA_STRCMP(c.path, saveIndex.continueScanned.path) &&
+            c.when == saveIndex.continueScanned.when &&
+            (!saveIndex.continueSave.package || saveIndex.continueScanned.indexGeneration == qvr::mapindex::generation()))
         {
             if (verbose)
             {
@@ -455,10 +479,10 @@ void refreshSaves(bool verbose)
         ContinueSave found;
         if (inspect(c, found, verbose))
         {
-            continueSave = found;
-            q_strlcpy(continueScanned.path, c.path, sizeof(continueScanned.path));
-            continueScanned.when            = c.when;
-            continueScanned.indexGeneration = qvr::mapindex::generation();
+            saveIndex.continueSave = found;
+            q_strlcpy(saveIndex.continueScanned.path, c.path, sizeof(saveIndex.continueScanned.path));
+            saveIndex.continueScanned.when            = c.when;
+            saveIndex.continueScanned.indexGeneration = qvr::mapindex::generation();
             if (verbose)
             {
                 Con_Printf("continue: %s\n", c.relname);
@@ -471,19 +495,19 @@ void refreshSaves(bool verbose)
         }
         c.when = -1; // (tried)
     }
-    continueSave    = ContinueSave{};
-    continueScanned = ContinueScan{};
+    saveIndex.continueSave    = ContinueSave{};
+    saveIndex.continueScanned = ContinueScan{};
 }
 
 void publish()
 {
-    Cvar_SetROM("vr_continue_available", continueSave.found ? "1" : "0");
+    Cvar_SetROM("vr_continue_available", saveIndex.continueSave.found ? "1" : "0");
 }
 
 void continueCommand()
 {
     VR_ContinueRefresh();
-    if (!continueSave.found)
+    if (!saveIndex.continueSave.found)
     {
         Con_Printf("No saved game to continue.\n");
         return;
@@ -496,14 +520,18 @@ void continueInfo()
 {
     refresh(true);
     publish();
-    if (!continueSave.found)
+    if (!saveIndex.continueSave.found)
     {
         Con_Printf("Continue: none (no loadable save of a campaign's map in %s)\n", com_gamedir);
         return;
     }
     char title[96], detail[96];
     VR_ContinueDescribe(title, sizeof(title), detail, sizeof(detail));
-    Con_Printf("Continue: %s, %s: %s (campaign %d)\n", title, detail, continueSave.relname, continueSave.campaign);
+    Con_Printf("Continue: %s, %s: %s (campaign %d)\n",
+               title,
+               detail,
+               saveIndex.continueSave.relname,
+               saveIndex.continueSave.campaign);
 }
 
 // One save's line for vr_save_info.
@@ -543,13 +571,13 @@ void saveInfo()
         saveInfoLine(Cmd_Argv(1));
         return;
     }
-    candidateCount = 0;
+    saveIndex.candidateCount = 0;
     addCandidates("");
     addCandidates("autosave");
-    const int count = candidateCount; // (saveInfoLine doesn't walk the folders: the list stays)
+    const int count = saveIndex.candidateCount; // (saveInfoLine doesn't walk the folders: the list stays)
     for (int i = 0; i < count; ++i)
     {
-        saveInfoLine(candidates[i].relname);
+        saveInfoLine(saveIndex.candidates[i].relname);
     }
     Con_Printf("vr_save_info: %d saves in %s\n", count, com_gamedir);
 }
@@ -609,17 +637,16 @@ bool ofThisGame(const ContinueSave& s)
 
 // The loadable autosaves of autosave/ (not the relighting's own), newest first, at most maxAutosaves: this game's only
 // unless vr_autosave_list_all (autosaveHidden: the others').
-int  autosaveHidden = 0;
 void refreshAutosaves(bool verbose = false)
 {
-    autosaveCount  = 0;
-    autosaveHidden = 0;
-    candidateCount = 0;
+    saveIndex.autosaveCount  = 0;
+    saveIndex.autosaveHidden = 0;
+    saveIndex.candidateCount = 0;
     addCandidates("autosave");
     const bool all = qvr::vr_autosave_list_all.value != 0.f;
-    for (int i = 0; i < candidateCount; ++i)
+    for (int i = 0; i < saveIndex.candidateCount; ++i)
     {
-        const Candidate& c = candidates[i];
+        const Candidate& c = saveIndex.candidates[i];
         if (!ZA_STRCMP(c.relname, "autosave/relight"))
         {
             continue;
@@ -635,11 +662,11 @@ void refreshAutosaves(bool verbose = false)
         }
         if (!all && !ofThisGame(found))
         {
-            ++autosaveHidden;
+            ++saveIndex.autosaveHidden;
             continue;
         }
-        int at = autosaveCount;
-        while (at > 0 && autosaves[at - 1].when < found.when)
+        int at = saveIndex.autosaveCount;
+        while (at > 0 && saveIndex.autosaves[at - 1].when < found.when)
         {
             --at;
         }
@@ -647,12 +674,12 @@ void refreshAutosaves(bool verbose = false)
         {
             continue;
         }
-        for (int j = za::min(autosaveCount, maxAutosaves - 1); j > at; --j)
+        for (int j = za::min(saveIndex.autosaveCount, maxAutosaves - 1); j > at; --j)
         {
-            autosaves[j] = autosaves[j - 1];
+            saveIndex.autosaves[j] = saveIndex.autosaves[j - 1];
         }
-        autosaves[at] = found;
-        autosaveCount = za::min(autosaveCount + 1, maxAutosaves);
+        saveIndex.autosaves[at] = found;
+        saveIndex.autosaveCount = za::min(saveIndex.autosaveCount + 1, maxAutosaves);
     }
     sayMissing();
 }
@@ -729,18 +756,18 @@ void autosaveList()
     const double start = Sys_DoubleTime();
     refreshAutosaves(cold);
     const double ms = (Sys_DoubleTime() - start) * 1000.0;
-    for (int i = 0; i < autosaveCount; ++i)
+    for (int i = 0; i < saveIndex.autosaveCount; ++i)
     {
         char line1[96], line2[96];
-        describeAutosave(autosaves[i], line1, sizeof(line1), line2, sizeof(line2));
-        Con_Printf("autosave %d: %s | %s | %s\n", i + 1, autosaves[i].relname, line1, line2);
+        describeAutosave(saveIndex.autosaves[i], line1, sizeof(line1), line2, sizeof(line2));
+        Con_Printf("autosave %d: %s | %s | %s\n", i + 1, saveIndex.autosaves[i].relname, line1, line2);
     }
     Con_Printf(
         "vr_autosave_list: %d autosaves (%s), %d of other games not listed; read in %.2f ms (this game: campaign "
         "%d, package %s)\n",
-        autosaveCount,
+        saveIndex.autosaveCount,
         qvr::vr_autosave_list_all.value != 0.f ? "all games" : "this game's",
-        autosaveHidden,
+        saveIndex.autosaveHidden,
         ms,
         VR_ActiveCampaign(),
         qvr::mapinstall::active().size() ? qvr::mapinstall::active().cStr() : "none");
@@ -751,28 +778,14 @@ void autosaveLoad()
 {
     refreshAutosaves();
     const int n = Cmd_Argc() >= 2 ? Q_atoi(Cmd_Argv(1)) : 1;
-    if (n < 1 || n > autosaveCount)
+    if (n < 1 || n > saveIndex.autosaveCount)
     {
-        Con_Printf("vr_autosave_load: no autosave %d (%d of them)\n", n, autosaveCount);
+        Con_Printf("vr_autosave_load: no autosave %d (%d of them)\n", n, saveIndex.autosaveCount);
         return;
     }
     VR_AutosaveLoad(n - 1);
 }
 
-// Continue on the launch rows: each game's newest loadable autosave (a campaign's or a map package's), read again when
-// the page is built (VR_LaunchContinueRefresh; a file not changed since not read again: inspectAutosave), with the
-// row's text and help (kept with it: drawn every frame, the age read then).
-struct LaunchSave
-{
-    ContinueSave save;
-    char         label[192]{}; // "Continue (12 min ago): Hard / Classic"
-    char         title[48]{};  // "Continue (12 min ago)" (Select Campaign's row; its run on the line under it)
-    char         age[32]{};    // "12 min ago" (Select Campaign's Continue row: dim, after "Continue")
-    char         help[320]{};
-};
-constexpr int maxLaunchSaves = 64;
-LaunchSave    launchSaves[maxLaunchSaves];
-int           launchSaveCount = 0;
 
 // The game a save is of: its map package's sha256, else its campaign.
 bool sameGame(const ContinueSave& s, int campaign, const char* sha)
@@ -786,12 +799,12 @@ bool sameGame(const ContinueSave& s, int campaign, const char* sha)
 
 void refreshLaunchSaves()
 {
-    launchSaveCount = 0;
-    candidateCount  = 0;
+    saveIndex.launchSaveCount = 0;
+    saveIndex.candidateCount  = 0;
     addCandidates("autosave");
-    for (int i = 0; i < candidateCount; ++i)
+    for (int i = 0; i < saveIndex.candidateCount; ++i)
     {
-        const Candidate& c = candidates[i];
+        const Candidate& c = saveIndex.candidates[i];
         if (!ZA_STRCMP(c.relname, "autosave/relight"))
         {
             continue;
@@ -802,21 +815,21 @@ void refreshLaunchSaves()
             continue;
         } // (Continue: single player's only)
         int at = 0;
-        while (at < launchSaveCount && !sameGame(launchSaves[at].save, found.campaign, found.packageSha))
+        while (at < saveIndex.launchSaveCount && !sameGame(saveIndex.launchSaves[at].save, found.campaign, found.packageSha))
         {
             ++at;
         }
-        if (at == launchSaveCount)
+        if (at == saveIndex.launchSaveCount)
         {
-            if (launchSaveCount >= maxLaunchSaves)
+            if (saveIndex.launchSaveCount >= maxLaunchSaves)
             {
                 continue;
             }
-            launchSaves[launchSaveCount++].save = found;
+            saveIndex.launchSaves[saveIndex.launchSaveCount++].save = found;
         }
-        else if (found.when > launchSaves[at].save.when)
+        else if (found.when > saveIndex.launchSaves[at].save.when)
         {
-            launchSaves[at].save = found;
+            saveIndex.launchSaves[at].save = found;
         }
     }
     sayMissing();
@@ -824,11 +837,11 @@ void refreshLaunchSaves()
 
 LaunchSave* launchSave(int campaign, const char* sha)
 {
-    for (int i = 0; i < launchSaveCount; ++i)
+    for (int i = 0; i < saveIndex.launchSaveCount; ++i)
     {
-        if (sameGame(launchSaves[i].save, campaign, sha))
+        if (sameGame(saveIndex.launchSaves[i].save, campaign, sha))
         {
-            return &launchSaves[i];
+            return &saveIndex.launchSaves[i];
         }
     }
     return nullptr;
@@ -876,9 +889,9 @@ void loadNext(const char* relname)
 void continueRows()
 {
     refreshLaunchSaves();
-    for (int i = 0; i < launchSaveCount; ++i)
+    for (int i = 0; i < saveIndex.launchSaveCount; ++i)
     {
-        LaunchSave& l = launchSaves[i];
+        LaunchSave& l = saveIndex.launchSaves[i];
         describeLaunch(l);
         Con_Printf("continue row: %s %s: %s | %s\n",
                    l.save.packageSha[0] ? "package" : "campaign",
@@ -886,7 +899,7 @@ void continueRows()
                    l.label,
                    l.save.relname);
     }
-    Con_Printf("vr_continue_rows: %d games with an autosave\n", launchSaveCount);
+    Con_Printf("vr_continue_rows: %d games with an autosave\n", saveIndex.launchSaveCount);
 }
 
 } // namespace
@@ -1003,12 +1016,12 @@ extern "C" int VR_AutosaveAny(void)
 extern "C" int VR_AutosaveListRefresh(void)
 {
     refreshAutosaves();
-    return autosaveCount;
+    return saveIndex.autosaveCount;
 }
 
 extern "C" int VR_AutosaveListHidden(void)
 {
-    return autosaveHidden;
+    return saveIndex.autosaveHidden;
 }
 
 extern "C" void VR_AutosaveListScope(char* out, za::SizeT size)
@@ -1039,28 +1052,28 @@ extern "C" int VR_AutosaveListToggleAll(void)
 {
     Cvar_SetValueQuick(&qvr::vr_autosave_list_all, qvr::vr_autosave_list_all.value != 0.f ? 0.f : 1.f);
     refreshAutosaves();
-    return autosaveCount;
+    return saveIndex.autosaveCount;
 }
 
 extern "C" void VR_AutosaveDescribe(int i, char* line1, za::SizeT size1, char* line2, za::SizeT size2)
 {
     line1[0] = 0;
     line2[0] = 0;
-    if (i < 0 || i >= autosaveCount)
+    if (i < 0 || i >= saveIndex.autosaveCount)
     {
         return;
     }
-    describeAutosave(autosaves[i], line1, size1, line2, size2);
+    describeAutosave(saveIndex.autosaves[i], line1, size1, line2, size2);
 }
 
 extern "C" void VR_AutosaveLoad(int i)
 {
-    if (i < 0 || i >= autosaveCount)
+    if (i < 0 || i >= saveIndex.autosaveCount)
     {
         return;
     }
-    Con_Printf("Load Autosave: %s\n", autosaves[i].relname);
-    Cbuf_InsertText(va("load \"%s\"\n", autosaves[i].relname)); // (next, before any command queued)
+    Con_Printf("Load Autosave: %s\n", saveIndex.autosaves[i].relname);
+    Cbuf_InsertText(va("load \"%s\"\n", saveIndex.autosaves[i].relname)); // (next, before any command queued)
 }
 
 extern "C" int VR_SaveMenuLabel(const char* path, char* out, za::SizeT size)
@@ -1099,41 +1112,41 @@ extern "C" void VR_ContinueRefresh()
 
 extern "C" int VR_ContinueAvailable()
 {
-    return continueSave.found ? 1 : 0;
+    return saveIndex.continueSave.found ? 1 : 0;
 }
 
 extern "C" void VR_ContinueDescribe(char* title, za::SizeT titlesize, char* detail, za::SizeT detailsize)
 {
-    if (!continueSave.found)
+    if (!saveIndex.continueSave.found)
     {
         title[0]  = 0;
         detail[0] = 0;
         return;
     }
-    q_snprintf(title, titlesize, "%s (%s)", continueSave.title, continueSave.map);
+    q_snprintf(title, titlesize, "%s (%s)", saveIndex.continueSave.title, saveIndex.continueSave.map);
     time_t now;
     time(&now);
     char ago[64];
-    if (continueSave.when > now - 60)
+    if (saveIndex.continueSave.when > now - 60)
     {
         q_strlcpy(ago, "just now", sizeof(ago));
     }
     else
     {
-        COM_DescribeDuration(ago, sizeof(ago), difftime(now, continueSave.when));
+        COM_DescribeDuration(ago, sizeof(ago), difftime(now, saveIndex.continueSave.when));
         q_strlcat(ago, " ago", sizeof(ago));
     }
-    q_snprintf(detail, detailsize, "%s, %s", continueSave.context, ago);
+    q_snprintf(detail, detailsize, "%s, %s", saveIndex.continueSave.context, ago);
 }
 
 extern "C" void VR_ContinueStart()
 {
-    if (!continueSave.found)
+    if (!saveIndex.continueSave.found)
     {
         return;
     }
-    Con_Printf("Continue: %s\n", continueSave.relname);
-    loadNext(continueSave.relname);
+    Con_Printf("Continue: %s\n", saveIndex.continueSave.relname);
+    loadNext(saveIndex.continueSave.relname);
 }
 
 extern "C" void VR_RegisterContinue()

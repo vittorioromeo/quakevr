@@ -38,5 +38,13 @@ typedef struct
     qboolean (*matches)(int number, const char *classname);
 } debug_query_t;
 
+typedef struct
+{
+	void (*boxes) (const debug_query_t *query, debug_boxes_t *out);
+	void (*classnames) (int seat, const char *partial, void (*visit)(const char *,const char *));
+} debug_queries_t;
+const debug_queries_t *Host_DebugQueries (void);
+#if !defined(QVR_CLIENT_TU) && !defined(QVR_SHARED_TU)
 void SV_DebugBoxes (const debug_query_t *query, debug_boxes_t *out);
 void SV_DebugClassnames (int seat, const char *partial, void (*visit)(const char *,const char *));
+#endif

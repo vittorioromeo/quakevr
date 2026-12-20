@@ -166,7 +166,7 @@ static void R_ShowbboxesFilter_Completion_f (const char *partial)
 	if (*partial == '#')
 		R_CompleteLinked (partial, "#%d");
 	else
-		SV_DebugClassnames (CL_SeatIndex (), partial, R_CompleteClass);
+		Host_DebugQueries ()->classnames (CL_SeatIndex (), partial, R_CompleteClass); // QVR: local inspector
 }
 // QVR END
 

@@ -16,6 +16,7 @@
 // mock hands climb it hand over hand until the feet are vrOverDeck over the deck, then a jump looking east (the view's
 // way: vr_rope_jump_push) lands on the deck, no hold taken.
 
+#include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_flatmove_hosted.hpp"
@@ -125,7 +126,7 @@ void start_f()
         return;
     }
     const auto ctx = seat::currentCtx({});
-    const auto pl  = flatmove::probe::sample(ctx.index());
+    const auto pl  = qvr::seatobs::fixture().flatMove.sample(ctx.index());
     if (!pl)
     {
         return;
@@ -139,7 +140,7 @@ void start_f()
     }
     // The toolgun's rope placed on the ground under the beam's end: hung from the beam, down to the ground. (lookout2:
     // the beam on the doorway's lintel, 404 up: the default Length 256 hangs short of it, in the air; 352 reaches.)
-    const float     ground = flatmove::probe::floorAt(pl.seat, ropeX, ropeY, deckTop - 20.f);
+    const float     ground = qvr::seatobs::fixture().flatMove.floorAt(pl.seat, ropeX, ropeY, deckTop - 20.f);
     const glm::vec3 at{ropeX, ropeY, ground};
     st.lengthWas = vr_rope_spawn_length.value;
     Cvar_SetValueQuick(&vr_rope_spawn_length, 256.f);
@@ -158,7 +159,7 @@ void start_f()
              beamUnder,
              ground));
     check(g.end.z <= ground + 4.f, va("it reaches the ground: its end at %.1f, %.0f long", g.end.z, g.length));
-    if (!flatmove::probe::spawnRope(at))
+    if (!qvr::seatobs::fixture().flatMove.spawnRope(at))
     {
         check(false, "the rope not made");
         finish();
@@ -166,8 +167,8 @@ void start_f()
     }
     // West of it, facing it (east): on the ground. (VR: half a metre from it, where the play's hands meet it.)
     const float px = vr ? ropeX - 0.5f * units::metresToUnits() : ropeX - 40.f;
-    const float pz = flatmove::probe::floorAt(pl.seat, px, ropeY, beamUnder - 4.f) - pl.mins[2] + 1.f;
-    flatmove::probe::place(pl.seat, {px, ropeY, pz}, true);
+    const float pz = qvr::seatobs::fixture().flatMove.floorAt(pl.seat, px, ropeY, beamUnder - 4.f) - pl.mins[2] + 1.f;
+    qvr::seatobs::fixture().flatMove.place(pl.seat, {px, ropeY, pz}, true, false);
     if (vr)
     {
         hands::setServerYaw(0.f); // (the play space turned east, as a teleporter's angle turns it)
@@ -188,7 +189,7 @@ void frame()
     {
         return;
     }
-    const auto pl = flatmove::probe::sample(st.owner);
+    const auto pl = qvr::seatobs::fixture().flatMove.sample(st.owner);
     if (!pl || !svstatus::local().active)
     {
         return;

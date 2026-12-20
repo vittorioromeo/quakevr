@@ -34,7 +34,6 @@ Quake/gl_fog.c|@cl 4
 Quake/gl_fog.c|@localStatic 1
 Quake/gl_mesh.c|@cl 2
 Quake/gl_model.c|@localStatic 2
-Quake/gl_model.c|@sv 3
 Quake/gl_model_view.c|@loop:for(inti=0;i<seat->cstate.maxclients;i++) 1
 Quake/gl_refrag.c|@cl 8
 Quake/gl_refrag.c|@cl_numvisedicts 4
@@ -69,14 +68,14 @@ Quake/gl_texmgr.c|@cls 2
 Quake/gl_texmgr.c|@localStatic 6
 Quake/gl_vidsdl.c|@localStatic 3
 Quake/host.c|@cl 16
-Quake/host.c|@cls 14
-Quake/host.c|@localStatic 13
+Quake/host.c|@cls 11
+Quake/host.c|@localStatic 12
 Quake/host.c|@loop:for(i=active=0;i<cl.maxclients;i++) 1
 Quake/host.c|@qcvm 3
-Quake/host.c|@sv 23
-Quake/host_cmd.c|@localStatic 2
+Quake/host.c|@sv 21
+Quake/host_cmd.c|@localStatic 1
 Quake/host_cmd.c|@qcvm 15
-Quake/host_cmd.c|@sv 72
+Quake/host_cmd.c|@sv 71
 Quake/image.c|@localStatic 2
 Quake/in_sdl.c|@cl 39
 Quake/in_sdl.c|@cls 5
