@@ -573,10 +573,19 @@ extern "C" void VR_GateTransitionBlend(float* blend)
     blend[3] = all;
 }
 
+// Whether VR_GateTransitionDraw draws over this view (R_WarpScaleView's VR_FlatLookSource: the view then goes into the
+// window's target, where the picture is drawn over it before the look).
+extern "C" int VR_GateTransitionDraws(void)
+{
+    return gatetransition::st.phase != gatetransition::Phase::Idle && !gatetransition::st.violet &&
+                   !stereo::isRenderingEye() && !stereo::isStill() && !VR_PortalDrawing()
+               ? 1
+               : 0;
+}
+
 extern "C" void VR_GateTransitionDraw(void)
 {
-    if (gatetransition::st.phase == gatetransition::Phase::Idle || gatetransition::st.violet ||
-        stereo::isRenderingEye() || stereo::isStill() || VR_PortalDrawing())
+    if (!VR_GateTransitionDraws())
     {
         return;
     }

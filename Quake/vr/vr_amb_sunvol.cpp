@@ -27,7 +27,6 @@
 #include "vr_glutil.hpp"
 #include "vr_jobs.hpp"
 #include "vr_profile.hpp"
-#include "vr_reflex.hpp"
 
 namespace qvr::ambshafts::sunvol
 {
@@ -259,12 +258,11 @@ za::Span<const glm::ivec3> moteBricks()
     return {baked.bricks.data(), baked.bricks.size()};
 }
 
-// The cached shader is faster on the GPU. With Reflex the driver can instead add long waits
-// at simulation start. Keep its original timing by default. The depth-fetch path is unchanged.
+// The cached shader is faster on the GPU, with Reflex too (perf1220: 0.16 ms a frame in the hub at 3440x1441, with
+// frame generation and without). The depth-fetch path is unchanged.
 static bool useDustCache()
 {
-    const float mode = vr_amb_shafts_dust_cache.value;
-    return mode < 0.f ? !reflex::active() : mode > 0.f;
+    return vr_amb_shafts_dust_cache.value != 0.f;
 }
 
 // Evaluate AmbHash at integer lattice points once. Wrap signed cells around zero so the region

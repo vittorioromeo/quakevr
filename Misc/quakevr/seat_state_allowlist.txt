@@ -795,3 +795,4 @@ Quake/vr/vr_mapui.cpp|source LocalSink Immutable local map queries registered at
 Quake/vr/vr_setup_server.cpp|optionScreens SharedWorld Button placements belong to the server map. Views supply their own option values and visibility.
 Quake/vr/vr_permanent.cpp|subscribers PerMapConnection Per-connection map label opt-in and reliable paging cursor expire at map change or disconnect.
 Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tracking and controller glides to its active view.
+Quake/vr/vr_glutil.cpp|reserves Device Texture and framebuffer names not used yet and the target formats found complete, of the one GL context all views share.

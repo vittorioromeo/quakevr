@@ -94,8 +94,10 @@ public sealed record VcRuntimeInfo(Version? Installed, Version Required, IReadOn
 
 /// <summary>
 /// The Visual C++ 2015-2022 x64 runtime: the engine needs 14.44 or later (older than 14.40 crashes at start in
-/// MSVCP140.dll, docs/INSTALL.md). The game is built with the 14.44 toolset and the DLL C runtime (/MD): it imports
-/// MSVCP140.dll, VCRUNTIME140.dll and VCRUNTIME140_1.dll (and the Universal CRT's api-ms-win-crt-*, part of Windows 10
+/// MSVCP140.dll, docs/INSTALL.md). The game is built with the 14.52 toolset and the DLL C runtime (/MD): it imports
+/// MSVCP140.dll (_Mtx_lock, _Mtx_unlock, _Throw_Cpp_error), VCRUNTIME140.dll and VCRUNTIME140_1.dll, every function of them
+/// exported by 14.44.35211 too (beta 12's check, ROUND28 "beta12"; look again when the toolset changes: Microsoft asks for
+/// a runtime as new as the toolset) (and the Universal CRT's api-ms-win-crt-*, part of Windows 10
 /// and later). mimalloc (Quake/vr/vr_crtheap.c) only took the heap functions out of its imports; the DLLs are the same.
 /// The redistributable's registry key (Major/Minor/Bld) says what is installed; the DLLs in System32 are checked too
 /// (a key left by a broken uninstall, or DLLs older than the key).

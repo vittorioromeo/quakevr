@@ -3453,6 +3453,7 @@ extern "C" unsigned VR_SceneTarget(unsigned* color, unsigned* depth, int* sample
 // (and would keep the old one's memory).
 extern "C" void VR_NativeTextureDeleted(unsigned texnum)
 {
+    qvr::gfx::forgetLabel(GL_TEXTURE, texnum);
     if (texnum == 0)
     {
         return;

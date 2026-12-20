@@ -492,6 +492,7 @@ extern "C"
     int VR_GateTransitionFrame(void); // SCR_UpdateScreen: nonzero: the frame is not drawn (the load runs under the cover)
     int  VR_GateTransitionBlending(void);      // V_UpdateBlend: the blend changes each frame
     void VR_GateTransitionBlend(float* blend); // V_CalcBlend: the violet over the view's blend (rgba)
+    int  VR_GateTransitionDraws(void);         // ... whether it draws over this view
     void VR_GateTransitionDraw(void); // R_RenderView, before VR_FlatLookApply: the picture over the window's view
     void VR_PortalAddPVS(byte* pvs,
                          const float org[3]); // ... what is round the gates' destinations, sent (SV_WriteEntitiesToClient)
@@ -928,6 +929,10 @@ extern "C"
     void VR_FrameGenView(void);    // R_RenderView, after the flat look, before the visor HUD and crosshair: frame
                                    // generation's HUD-less copy (vr_dlssfg.cpp)
     int VR_DlssDrawn(void); // R_SceneDrawnSize: 1 when flat DLSS wrote this frame's view back at its full size (vr_dlss.cpp)
+    // R_WarpScaleView: flat DLSS's result where DLSS wrote it, and its framebuffer (0: the scene's colour holds it);
+    // ... copied into the scene's colour (vr_dlss.cpp)
+    unsigned VR_DlssOutput(unsigned* fbo);
+    void     VR_DlssSettle(void);
     int VR_FlatUpscaling(int srcw,
                          int srch,
                          int w,
@@ -950,8 +955,11 @@ extern "C"
     int VR_FlatLook(void); // flatscreen play's look (glow, grade, vignette) on: the post-process's target is needed (vr_flatlook.cpp)
     void VR_FlatHdrFrame(void); // GL_BeginRendering: flat-screen HDR output's choice for the frame, its float target (vr_flathdr.cpp)
     void VR_FlatHdrResolve(void); // GL_EndRendering, after the tools' windows: the float target's SDR picture into the back buffer
-    void VR_FlatLookApply(
-        void); // R_RenderView, after R_WarpScaleView: flatscreen play's look over the window's view, before the HUD (vr_flatlook.cpp)
+    // R_WarpScaleView: the framebuffer to draw the window's view into for the look to read, and its texture (0: the
+    // window's target as ever)
+    unsigned VR_FlatLookSource(unsigned* texture);
+    void     VR_FlatLookApply(unsigned texture); // R_RenderView, after R_WarpScaleView: flatscreen play's look over the
+                                                 // window's view, before the HUD (vr_flatlook.cpp)
     void VR_VisorSeatPanels(
         void); // splitscreen, seats in tiles: the current seat's visor panels' images, in its pass before its view (vr_visor.cpp)
     void VR_DrawVisor(unsigned framebuffer,

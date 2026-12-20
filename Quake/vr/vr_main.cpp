@@ -2442,6 +2442,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"gadget font", fontstyle::prepareGadget},    // 17-22 ms the hologram's first message (perf2)
     {"world fonts", fontstyle::prepareWorld},     // the first frame's boards and ammo screens (deeppc)
     {"gadget pictures", gadget::preparePictures}, // the wrist screen's 57 grey pictures (deeppc3: 1.3 ms, first frame)
+    {"menu emblems", menu::prepareIcons},         // 7 ms the hub panel's first change to Arena Mode (perf2)
 };
 } // namespace
 
@@ -2449,6 +2450,7 @@ extern "C" void VR_NewMap()
 {
     ++qvr::worldGen;
     qvr::gfx::reportFailures(); // (a shader program that failed at start-up: ENGINE ERROR, where the harnesses read)
+    qvr::gfx::topUpNames();     // (for the panels' targets made in play)
     rigdata::newMap();          // (the Rig Studio's files read again as each model is next drawn)
 
     // The prewarm (prewarmSteps).
