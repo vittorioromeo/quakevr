@@ -16381,5 +16381,9 @@ like the position of the hands/weapons doesn't take into account the torso/shoul
 - **Test:** `vr_flatslidehands_test` (in `flatslide_test.sh`; Debug > Tests "Flat Slide: Hands On The Chest"): two guns' hands against
   the shoulders' tilt (8 degrees), every gun's place on the screen, a free hand on its grip or off its shoulder, the shot on the point.
   Its first case per pair runs with the arms' tunables at 0: where the old pose had them.
+- **Other players and splitscreen:** his copy had his hands in the right place, but its chest stayed square to the slide: the turn
+  back to his view (`flatplay::trunkTwist`) was the local body's alone (his shoulders 34 degrees, the copy's 9). The copy now turns its
+  chest by the two yaws he already sends, his head's and his body's (`solveTorso`, vr_avatar.cpp). Nothing new is sent.
+  Tests: `seat_sync_test.sh <agent> flatslide`, `mp_test.py suite --only mp_slide_hands`.
 - **The super nailgun's shot** with its muzzle in a wall is 0.3 degrees off the crosshair's point, with the old pose as well: 0.15
   units at that wall. Not changed.

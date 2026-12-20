@@ -543,6 +543,7 @@ struct SlideSample
     bool      aims{false};
     float     shotDeg{0.f};
     float     depth{0.f}; // into a wall ahead (flatsight::wallDepth)
+    float     tilt{0.f};  // the drawn shoulders' line on the screen, degrees (+ the right one lower)
 };
 
 // (vr_flatslidehands_test's, below)
@@ -677,10 +678,18 @@ void slideSample(SlideSample (&out)[2])
     hands::angleVectors(aim, f, rt, u);
     const glm::vec3 view = flatplay::lastViewOrigin();
     const auto screen = [&](const glm::vec3& v) { return glm::vec3{glm::dot(v, rt), glm::dot(v, u), glm::dot(v, f)}; };
+    avatar::Skeleton k;
+    float            tilt = 0.f;
+    if (avatar::skeleton(k))
+    {
+        const glm::vec3 line = screen(k.shoulder[HAND_MAIN] - k.shoulder[HAND_OFF]);
+        tilt                 = glm::degrees(za::atan2(-line.y, line.x));
+    }
     for (int h = 0; h < HAND_COUNT; h++)
     {
         SlideSample& m = out[h];
         m              = SlideSample{};
+        m.tilt         = tilt;
         m.held         = flatplay::heldIn(h) >= 0 && !flatplay::meleeIn(h);
         if (!m.held)
         {
@@ -770,11 +779,25 @@ void slideJudge(const int (&p)[2])
             {
                 continue;
             }
-            const float off      = glm::distance(now.pose, was.pose);
-            const float drawnOff = glm::distance(now.drawn, was.drawn);
+            // (slidehands) Two guns tilt with the shoulders, and a slide that a wall turns off the view (e1m1's ramp ends at
+            // one) tilts those: the pair as crouched, rolled about its middle by what the drawn shoulders have tilted since.
+            const bool  pair     = t.s[0][1 - h].held;
+            const float rolled   = pair ? now.tilt - was.tilt : 0.f;
+            const auto  asTilted = [&](glm::vec3 SlideSample::* place)
+            {
+                const glm::vec3 mid = pair ? 0.5f * (was.*place + t.s[0][1 - h].*place) : was.*place;
+                const glm::vec3 arm = was.*place - mid;
+                const float     a   = glm::radians(rolled);
+                return mid +
+                       glm::vec3{arm.x * za::cos(a) + arm.y * za::sin(a), arm.y * za::cos(a) - arm.x * za::sin(a), arm.z};
+            };
+            const glm::vec3 wasPose  = asTilted(&SlideSample::pose);
+            const glm::vec3 wasDrawn = asTilted(&SlideSample::drawn);
+            const float     off      = glm::distance(now.pose, wasPose);
+            const float     drawnOff = glm::distance(now.drawn, wasDrawn);
             // (The drawn hand off the pose's, against the same crouched: the arm's hold pulls a crouched gun in too,
             // looking up or down.)
-            const float     apart = glm::distance(now.drawn - now.pose, was.drawn - was.pose);
+            const float     apart = glm::distance(now.drawn - now.pose, wasDrawn - wasPose);
             const glm::vec3 turn  = now.gun - was.gun;
             // (The roll: the pitch and yaw go with the crosshair's point, nearer from the slide's lower eye looking
             // down; the shot through it is checked below, so a gun pitched off by the body would fail there.)
@@ -790,7 +813,7 @@ void slideJudge(const int (&p)[2])
             }
             q_snprintf(line,
                        sizeof(line),
-                       "%d:%d p%.0f %s %s: off crouched %.2f, drawn %.2f, drawn off pose %.2f more, turned %.1f %.1f %.1f deg",
+                       "%d:%d p%.0f %s %s: off crouched %.2f, drawn %.2f, drawn off pose %.2f more, turned %.1f %.1f %.1f deg, shoulders %.1f",
                        p[0],
                        p[1],
                        pitch,
@@ -801,7 +824,8 @@ void slideJudge(const int (&p)[2])
                        apart,
                        turn.x,
                        turn.y,
-                       turn.z);
+                       turn.z,
+                       rolled);
             slideCheck(off < slideRigidMost && drawnOff < slideRigidMost && apart < slideDrawnMost && turnMost < slideTurnMost,
                        line);
             q_snprintf(line,

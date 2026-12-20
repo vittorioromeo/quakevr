@@ -3073,6 +3073,67 @@ def slide(s, flat=True):
             copy[0] >= SLIDE_SHARE and copy[1] < -1.0, "sliding %.2f, pitch %.1f; after %d reports" % (copy + (n,)))
 
 
+SLIDE_HANDS_AT = (-580.0, -440.0, 24.0)  # vrtesthall's long floor, open ahead and to the left (yaw 0)
+SLIDE_HANDS_RULES = "vr_flat_slide_friction 0; vr_flat_slide_end 5; vr_flat_slide_stamina 0"  # (a slide that lasts the reports)
+SLIDE_HANDS_APART = 3.0  # units a wrist of A's copy may be off B's own, off the head: a grip's width (the copy's place trails, not its pose)
+SLIDE_HANDS_TILT = 8.0   # degrees the line between the hands may tilt off the shoulders' (vr_flatslidehands_test's)
+
+
+def slide_hands(s):
+    """slidehands (2026-12-20): flat B, a shotgun in each hand, runs ahead and to the left and slides that way, 45
+    degrees off his view: his hands tilt with his shoulders, in his own body and in A's copy of it, and each wrist is in
+    the same place off the head in both. MP_SLIDE_SET: console commands for B first (the arms' settings at 0: the pose
+    before)."""
+    srv, a, b, ea, eb = join(s, flat="AB", level="vrtesthall")
+    srv.cmd(SLIDE_HANDS_RULES)
+    b.cmd("god; notarget; vr_flat_holsters 0; cl_alwaysrun 1; vr_stamina_speed 0; %s; %s" % (SLIDE_HANDS_RULES, os.environ.get("MP_SLIDE_SET", "")))
+    put_at(srv, a, ea, (SLIDE_HANDS_AT[0], SLIDE_HANDS_AT[1] - 50.0, SLIDE_HANDS_AT[2]), 0)
+    put_at(srv, b, eb, SLIDE_HANDS_AT, 0)
+    b.cmd("impulse 174")
+    b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest, the off gun")
+    b.cmd("impulse 154")
+    reports_until(s, [a], lambda ls: {1, 0} <= {k[0] for k in drawn_at(ls[0], eb) if k[1] == "weapon"}, "both of B's guns drawn at A", tries=60)
+    start = SLIDE_HANDS_AT
+    b.cmd("+forward; +moveleft")
+    for _ in range(80):
+        c = body_of(reports(s, [a])[0], "mp_body").get(eb)
+        if c and c["pelvis"][0] - start[0] >= 60.0:
+            break
+    b.cmd("+flatcrouch")
+
+    def tilt(body, joint):
+        line = [body[joint + "1"][i] - body[joint + "0"][i] for i in range(3)]
+        return math.degrees(math.atan2(-line[2], max(-line[1], 1e-3)))  # (B looks along +x: his right is -y)
+
+    rows = []
+    for _ in range(120):
+        la, lb = reports(s, [a, b])
+        c, o = body_of(la, "mp_body").get(eb), body_of(lb, "mp_body_own").get(eb)
+        full = c and o and c.get("sliding", [0])[0] >= 0.95 and o.get("sliding", [0])[0] >= 0.95
+        if full:
+            rows.append((c, o))
+        elif len(rows) > 3 or len(rows) >= 12:
+            break
+        if len(rows) >= 12:
+            break
+    b.cmd("-flatcrouch; -forward; -moveleft")
+    rows = rows[3:]  # (the hips' ease into the pose)
+    s.check("flat B slides off his view with two guns: his own body and A's copy in the full pose", len(rows) >= 3, "%d reports" % len(rows))
+    if len(rows) < 3:
+        return
+    mean = lambda v: sum(v) / len(v)
+    for k, who in ((1, "B's own hands"), (0, "A's copy's hands")):
+        hands, body = mean([tilt(r[k], "wrist") for r in rows]), mean([tilt(r[k], "shoulder") for r in rows])
+        s.check("%s tilt with his shoulders (within %g degrees)" % (who, SLIDE_HANDS_TILT),
+                abs(body) >= 8.0 and abs(hands - body) < SLIDE_HANDS_TILT, "hands %.1f, shoulders %.1f" % (hands, body))
+    for h, what in ((0, "off"), (1, "main")):
+        off = [mean([(r[0]["wrist%d" % h][i] - r[0]["head"][i]) - (r[1]["wrist%d" % h][i] - r[1]["head"][i]) for r in rows]) for i in range(3)]
+        apart = math.sqrt(sum(x * x for x in off))
+        s.metric("slide_hands_%s" % what, apart)
+        s.check("A's copy has B's %s hand where B's own body does (within %g units)" % (what, SLIDE_HANDS_APART), apart < SLIDE_HANDS_APART,
+                "%.2f apart (%.1f %.1f %.1f)" % ((apart,) + tuple(off)))
+
+
 # mp_slide_grass: e1m3's grassy lane (vr_grass_slide_test's: 448 units west from feet 619 -1206 -151). A stands at its
 # start, B 48 units on; B runs west and slides 64 units on.
 GRASS_LANE = (619.0, -1206.0, -127.0)  # (the lane's start, a player's origin)
@@ -15449,6 +15510,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             flatbody(s)
         elif test == "mp_slide":
             slide(s)
+        elif test == "mp_slide_hands":
+            slide_hands(s)
         elif test == "mp_slide_vr":
             slide(s, flat=False)
         elif test == "mp_slide_grass":
@@ -15689,6 +15752,7 @@ SUITE = [
     ("mp_flatbody", ()),
     ("mp_slide", ()),
     ("mp_sync", ()),
+    ("mp_slide_hands", ()),
     ("mp_slide_vr", ()),
     ("mp_slide_grass", ()),
     ("mp_grassfire", ()),
