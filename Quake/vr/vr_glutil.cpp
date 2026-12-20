@@ -823,8 +823,16 @@ struct CompleteFormat
     bool   depth{false};
 };
 
+struct LabelDue
+{
+    GLenum      kind{0};
+    GLuint      name{0};
+    const char* label{nullptr};
+};
+
 struct Reserves
 {
+    za::Vector<LabelDue>       labels;
     NameReserve                textures, framebuffers;
     za::Vector<CompleteFormat> complete;
 };
@@ -860,8 +868,36 @@ GLuint framebufferName()
     return reserves.framebuffers.take(genFramebuffers);
 }
 
+void labelLater(GLenum kind, GLuint name, const char* label)
+{
+    reserves.labels.pushBack({kind, name, label});
+}
+
+void writeLabels()
+{
+    for (const LabelDue& l : reserves.labels)
+    {
+        GL_ObjectLabelFunc(l.kind, l.name, -1, l.label);
+    }
+    reserves.labels.clear();
+}
+
+void forgetLabel(GLenum kind, GLuint name)
+{
+    za::SizeT kept = 0;
+    for (const LabelDue& l : reserves.labels)
+    {
+        if (l.kind != kind || l.name != name)
+        {
+            reserves.labels[kept++] = l;
+        }
+    }
+    reserves.labels.resize(kept);
+}
+
 void topUpNames()
 {
+    writeLabels();
     reserves.textures.topUp(genTextures);
     reserves.framebuffers.topUp(genFramebuffers);
 }
@@ -870,6 +906,7 @@ void RenderTarget::destroy()
 {
     if (fbo)
     {
+        forgetLabel(GL_FRAMEBUFFER, fbo);
         GL_DeleteFramebuffersFunc(1, &fbo);
     }
     if (tex)
@@ -956,13 +993,13 @@ bool RenderTarget::ensure(const int w, const int h, const RenderTargetFormat& fo
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_FUNC, GL_GEQUAL);
     }
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
-    GL_ObjectLabelFunc(GL_TEXTURE, tex, -1, name); // (vr_vram_report)
+    labelLater(GL_TEXTURE, tex, name); // (vr_vram_report)
 
     fbo = framebufferName();
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
     if (format.fboName)
     {
-        GL_ObjectLabelFunc(GL_FRAMEBUFFER, fbo, -1, format.fboName);
+        labelLater(GL_FRAMEBUFFER, fbo, format.fboName);
     }
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, format.depth ? GL_DEPTH_ATTACHMENT : GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, tex, 0);
     if (format.depth)

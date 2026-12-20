@@ -763,7 +763,7 @@ void makeTexture()
     }
     st.texture = gfx::textureName();
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, st.texture);
-    GL_ObjectLabelFunc(GL_TEXTURE, st.texture, -1, "gate picture");
+    gfx::labelLater(GL_TEXTURE, st.texture, "gate picture");
     GL_TexStorage2DFunc(GL_TEXTURE_2D, levels, GL_RGBA16F, pictureSize, pictureSize);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
