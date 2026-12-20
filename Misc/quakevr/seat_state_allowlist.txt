@@ -735,3 +735,5 @@ Quake/vr/vr_trace_binding.cpp|localTraces LocalSink Synchronous listen-host trac
 Quake/vr/vr_prefs_registry.cpp|registry Process Stable preference metadata and host pose receivers, independent of seats and maps.
 Quake/vr/vr_toolgun_roster.cpp|published ReplicatedMap One read-only toolgun roster per map, published by the local VM or received from the authoritative server.
 Quake/vr/vr_toolgun.cpp|nextArmedReply PerMapConnection Rate limit catalogue replies per toolgun holder, cleared on disconnect and on map changes.
+Quake/world_hull.c|box_scratch NativeProcess Main-thread temporary box hull reused by immediately completed traces.
+Quake/world_hull.c|vis_scratch NativeProcess Visibility buffer reused by sequential main-thread BSP queries.

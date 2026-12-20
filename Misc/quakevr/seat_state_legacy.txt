@@ -650,9 +650,6 @@ Quake/stb_image.h|stbi__unpremultiply_on_load_set 1
 Quake/stb_image.h|stbi__vertically_flip_on_load_global 1
 Quake/stb_image.h|stbi__vertically_flip_on_load_set 1
 Quake/steam.c|steamapi 1
-Quake/sv_main.c|fatbytes 1
-Quake/sv_main.c|fatpvs 1
-Quake/sv_main.c|fatpvs_capacity 1
 Quake/sv_main.c|localmodels 1
 Quake/sv_main.c|net_edict_bins 1
 Quake/sv_main.c|net_edict_dists 1
@@ -882,7 +879,6 @@ Quake/vr/iw/sv_phys_pushgrid.c|sv_pushgrid_missed 1
 Quake/vr/iw/view_setupview.c|@cl 2
 Quake/vr/iw/world_areaarray.c|sv_areaarrays 1
 Quake/vr/iw/world_clipqvr.c|@qcvm 3
-Quake/vr/iw/world_hullcompare.c|@sv 2
 Quake/vr/iw/zone_heap.c|mem_guard 1
 Quake/vr/iw/zone_heap.c|zone_count 1
 Quake/vr/iw/zone_heap.c|zone_live 1
@@ -1440,7 +1436,7 @@ Quake/vr/vr_brush_view.cpp|@cl 8
 Quake/vr/vr_brush_view.cpp|@cl_entities 3
 Quake/vr/vr_brush_view.cpp|@cls 2
 Quake/vr/vr_brushes.cpp|@qcvm 3
-Quake/vr/vr_brushes.cpp|@sv 44
+Quake/vr/vr_brushes.cpp|@sv 32
 Quake/vr/vr_brushes.cpp|registry 1
 Quake/vr/vr_brushes.cpp|saveState 1
 Quake/vr/vr_brushes_diag.cpp|@SV_Move 1
@@ -4484,9 +4480,6 @@ Quake/vr/vr_xr_stall.cpp|watch 1
 Quake/wad.c|wad_base 1
 Quake/wad.c|wad_lumps 1
 Quake/wad.c|wad_numlumps 1
-Quake/world.c|box_clipnodes 1
-Quake/world.c|box_hull 1
-Quake/world.c|box_planes 1
 Quake/world.c|sv_areanodes 1
 Quake/world.c|sv_numareanodes 1
 reviewed:Quake/cl_demo.c|cl_stalemessage 1

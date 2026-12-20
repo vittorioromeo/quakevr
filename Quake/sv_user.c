@@ -180,8 +180,7 @@ void SV_UserFriction (void)
 SV_Accelerate
 ==============
 */
-cvar_t	sv_maxspeed = {"sv_maxspeed", "320", CVAR_NOTIFY|CVAR_SERVERINFO};
-cvar_t	sv_accelerate = {"sv_accelerate", "10", CVAR_NONE};
+#include "vr/vr_movement_settings.h" // QVR: movement tuning shared with prediction
 void SV_Accelerate (float wishspeed, const vec3_t wishdir)
 {
 	int			i;
