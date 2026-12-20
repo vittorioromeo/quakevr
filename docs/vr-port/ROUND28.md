@@ -16746,6 +16746,19 @@ more than it saves; that it rests there by itself is not in this ship). Four lau
 | trees | 9.05 -> 7.13 | 7.64 -> 7.45 | 90 -> 90 |
 | hut | 10.52 -> 8.95 | 10.21 -> 9.61 | 83 -> 89 |
 
+**As a player gets it** (this table, not the one above, says what the hub runs at: the preset's defaults, foveation High, scale 0.9 with
+dynamic resolution, no recorder; next 121fcfa4be with the new map, before questprepass; one launch, 6 s a view):
+
+| view | 72 Hz (the default): fps, scale | 90 Hz: fps, scale |
+|---|---|---|
+| start | 72, 0.55-0.65 | 90, 0.55 |
+| gate | 72, 0.55-0.65 | 89 (lowest 83), 0.55 |
+| hills | 72, 0.55-0.65 | 85 (lowest 82), 0.55 |
+| pier | 72, 0.65 | 90, 0.55 |
+| range | 72, 0.65-0.80 | 90, 0.55 |
+| trees | 72, 0.70-0.80 | 90, 0.55 |
+| hut | 72, 0.55-0.70 | 90, 0.55 |
+
 On the PC (RTX 4090, three runs of each map, alone on the machine) the new map is no slower: flat 3440x1440 with DLAA 0.02-0.05 ms less GPU
 of 3.0-3.4, the mock headset 0.05-0.13 less of 2.0-2.9. The one p99 that rose is the mock headset's GPU at the hills, +0.08.
 
@@ -17052,3 +17065,40 @@ like the position of the hands/weapons doesn't take into account the torso/shoul
   lists opened: at most 10.6 MB for all five panels on a flat screen (7.2 shown, 3.4 in three kept sizes) and 8.1 MB in the mock headset, mipmaps
   counted. Under 16 MB: left as it is. `vr_worldui_dump` says it now ("WORLDUI memory": now, kept, the most at once). Not measured on the headset.
 - `vr_worldui_point scroll <rows>`: the wheel on the panel pointed at, for tests.
+
+## questprepass: the world's depth pre-pass left out on the Quest (branch agent/questprepass, 2026-12-20)
+
+The opaque world was drawn twice, its depth first, so that the costly shading runs once a pixel. On the Quest 3 that costs more than it
+saves in the hub. GPU median ms with it -> without, the new map, dynamic resolution on (0.55 at every view), 90 Hz, two launches:
+
+| start | gate | hills | pier | range | trees | hut |
+|---|---|---|---|---|---|---|
+| 10.37 -> 9.86 | 8.81 -> 8.51 | 11.49 -> 10.75 | 8.90 -> 8.75 | 9.40 -> 9.06 | 7.90 -> 7.26 | 9.46 -> 9.24 |
+
+- The hills go from 81 to 87 fps, their main thread's p90 from 9.18 to 8.93 ms. In the hut one launch showed no difference.
+- **In ordinary maps** it is a little cheaper too (90 Hz, two launches in opposite order, no fight; GPU ms with -> without):
+
+  | place | scale 0.55 | scale 0.9 |
+  |---|---|---|
+  | e1m1, the start | 4.14 -> 4.01 | 6.68 -> 6.50 |
+  | e1m1, the computer room | 4.76 -> 4.62 | 6.82 -> 6.68 |
+  | e1m1, the slime | 3.87 -> 3.78 | 5.62 -> 5.42 |
+  | e1m7, the lava | 3.80 -> 3.66 | 6.08 -> 5.43 |
+  | e1m2, the start | 5.20 -> 5.09 | 7.04 -> 6.90 |
+  | e2m1, the start | 4.22 -> 4.07 | 6.61 -> 6.42 |
+  | e4m1, the start | 4.85 -> 4.90 | 7.58 -> 7.61 |
+
+  QUEST_OPTIMISATIONS.md has older figures from a fight in e1m1: no clear gain at a fixed scale, 0.05-0.7 ms with dynamic resolution. Not
+  measured again in a fight.
+- **The PC keeps it:** without it the hub's GPU time rises by 0.21-0.95 ms flat (3440x1440, DLAA, RTX 4090) and 0.12-0.53 on the mock
+  headset, the hut the most; e1m1 is between -0.05 and +0.13.
+- **The same picture on the headset:** twelve scenes, the game paused, with it, again, without it, with it: the hub's seven views, three
+  with the grass on, two of e1m1. The unworn headset's pose trembles by about 0.01 units between two pictures, so single pixels on edges
+  differ anyway; by blocks of 12x12 pixels nothing differs more without the pass than between two pictures with it, and no bough, blade of
+  grass, shoreline or panel is missing or out of order to the eye. One blinking menu arrow is the hut's difference.
+- **Craters** (the pre-pass used to cut the world's own faces away in them) were compared on the PC only (ES profile, e1m1, three blasted
+  walls, two craters in view): no pixel differs at two walls, at the third no more than between two pictures with the pass.
+- The same comparison on the PC (ES profile): no pixel differs at the pier, the trees and e1m1's start; at the other five views no more than
+  between two pictures that both have it (the torches' flames).
+- With `vr_parallax_depth_write` on (off by default) the Quest still draws it: the shading's depths are bounded by the pass's.
+- Measured on the Quest 3 only.
