@@ -91,7 +91,8 @@ struct Image
 // The same drawing into a shared texture of the swapchain's format (the tests' look at what is presented).
 [[nodiscard]] bool drawImage(Shared& target, const Image& image);
 void               waitJob(unsigned job);
-// Every job presented and the GPU idle (before shared textures are freed).
+// Every job presented and the GPU idle (before shared textures are freed; one that doesn't get there in time fails the
+// bridge, and freeShared then keeps them).
 void idle();
 // splitfix: the bridge failed while its swapchain held the window (the device removed): the present thread ended and
 // the swapchain released and (d3dfail) GL moved to a new window (the old one, having held a flip swapchain, never
