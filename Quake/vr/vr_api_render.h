@@ -491,7 +491,8 @@ extern "C"
     int  VR_GateTransitionBlending(void);      // V_UpdateBlend: the blend changes each frame
     void VR_GateTransitionBlend(float* blend); // V_CalcBlend: the violet over the view's blend (rgba)
     int  VR_GateTransitionDraws(void);         // ... whether it draws over this view
-    void VR_GateTransitionDraw(void); // R_RenderView, before VR_FlatLookApply: the picture over the window's view
+    void VR_GateTransitionDraw(void); // R_RenderView, before VR_FlatLookApply: the picture or the black over the window's view
+    float VR_GateTransitionOverlay(void); // SCR_UpdateScreen: how much of the intermission's 2D shows (1: all of it)
     void VR_PortalAddPVS(byte* pvs,
                          const float org[3]); // ... what is round the gates' destinations, sent (SV_WriteEntitiesToClient)
     float VR_EntityGlow(

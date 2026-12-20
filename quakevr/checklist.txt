@@ -37,7 +37,7 @@ Flat-screen or VR: Look for the chosen campaign's ray from the pier and from the
 Flat-screen or VR: Use the four screens of the settings hut: every row is easy to read and to pick. {tags:vr,flatscreen,menus} {test:vrstart_panels}
 
 [2. Hub: the portal]
-VR: Press a campaign and step into the arch: the view fades into the portal's violet, holds it while the map loads and clears into the new place. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
+VR: Step into the arch once it shows its campaign's place, your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and turns into the map without a jump. Nothing moves or zooms. {tags:vr,graphics} {test:hub_start_test}
 
 [3. Hub: scenery and weather]
 Flat-screen or VR: Judge the hub's ground away from the fires: dark cobbles with deep relief, nothing pale or glinting. {tags:vr,flatscreen,graphics} {test:hub_start_test}

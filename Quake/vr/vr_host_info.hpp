@@ -33,6 +33,7 @@ struct Status
     const char*        mapName; // borrowed until the next map change
     int                edictCount;
     bool               noMonsters;
+    bool               changelevelIssued; // the game itself asked for the next level (PF_changelevel), not loaded yet
 };
 // The server's entities: in use, and of kinds that pile up in play.
 struct EdictCounts
