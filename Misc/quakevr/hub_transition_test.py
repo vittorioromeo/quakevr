@@ -157,7 +157,7 @@ def main():
         over("the intermission left", "e1m2")
         idle("the intermission left")
 
-        send("map start;wait60;vr_goto_exit 1 e2m1")
+        send("map start;wait60;vr_goto_exit 0 e2m1")
         stepped("an episode's gate", "changelevel e2m1")
         over("an episode's gate", "e2m1")
         idle("an episode's gate")

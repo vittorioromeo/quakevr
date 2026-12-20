@@ -98,6 +98,7 @@ struct State
     int       generation = -1;    // the hub's (worldGeneration)
     float     clock      = 0.f;   // the phase's, 0 to 1
     double    last       = 0.0;   // realtime of the last frame
+    double    stepped    = 0.0;   // realtime: the step
     double    began      = 0.0;   // Sys_DoubleTime: the step, the load's start
     double    loadBegan  = 0.0;
     float     held       = 0.f;     // s of frames without the map
@@ -158,7 +159,8 @@ void main()
     float away = acos(clamp(dot(eye, Gate.xyz), -1.0, 1.0));
     vec2 round_ = eye.xy - Gate.xy;
     float turn = atan(round_.y, round_.x);
-    float edge = Gate.w + 0.035 * sin(turn * 5.0 + Glow.w * 9.0) + 0.02 * sin(turn * 11.0 - Glow.w * 13.0);
+    float waves = Ahead.w > 0.0 ? 1.0 : clamp(Gate.w * 2.5, 0.0, 1.0); // (an exit's opens from a point: round at first)
+    float edge = Gate.w + waves * (0.035 * sin(turn * 5.0 + Glow.w * 9.0) + 0.02 * sin(turn * 11.0 - Glow.w * 13.0));
     float shown = 1.0 - smoothstep(edge - 0.10, edge, away);
     float rim = exp(-abs(away - edge) * 9.0);
 
@@ -305,6 +307,7 @@ void begin(Cover cover, const glm::vec3& gate, const glm::vec3& ahead, za::Strin
     st.asked                      = -1e9;
     st.generation                 = worldGeneration();
     st.last                       = realtime;
+    st.stepped                    = realtime;
     st.began                      = Sys_DoubleTime();
     st.held                       = 0.f;
     enter(Phase::Stepping);
@@ -345,7 +348,7 @@ void wait_f()
     st.idle      = 0;
     enter(Phase::Holding);
     Con_DPrintf("gate transition: covered %.2f s after the step (%s), the load starts: %s\n",
-                st.loadBegan - st.began,
+                realtime - st.stepped,
                 st.cover == Cover::Violet  ? "violet"
                 : st.cover == Cover::Black ? "black"
                                            : "the picture",
@@ -422,7 +425,7 @@ void command_f()
             }
             if (st.command.empty() && net().cstate.intermission) // (its first frame under the whole cover, however far it is)
             {
-                Con_DPrintf("gate transition: the intermission, %.2f s after the step\n", Sys_DoubleTime() - st.began);
+                Con_DPrintf("gate transition: the intermission, %.2f s after the step\n", realtime - st.stepped);
                 enter(Phase::Melting);
                 return false;
             }
@@ -558,8 +561,7 @@ void draw(View view)
     glm::vec3   head{0.f};
     if (st.eyes)
     {
-        const glm::vec3 from = stepping || leaving ? geom::vec(net().entities[net().cstate.viewentity].origin) +
-                                                         glm::vec3{0.f, 0.f, viewHeight}
+        const glm::vec3 from = stepping || leaving ? hands::current().playerOrigin + glm::vec3{0.f, 0.f, viewHeight}
                                                    : st.arrivalEye;
         const glm::vec3 off  = hands::rotateYaw(view.eye - from, -way);
         head = glm::vec3{off.x, -off.y, off.z} * za::min(1.f, farthestHead / za::max(glm::length(off), 1.f));
@@ -700,6 +702,10 @@ void drawEye(int eye, unsigned fbo, int x, int y, int width, int height)
     if (st.phase == Phase::Idle || st.cover == Cover::Violet || !s.valid)
     {
         return;
+    }
+    if (st.phase == Phase::Melting && st.whole <= coveredFrames) // (the player put in his place in the first frames)
+    {
+        st.arrivalEye = s.playerOrigin + glm::vec3{0.f, 0.f, viewHeight};
     }
     const Fov&       fov = frameState().eyes[eye].fov;
     const glm::vec3& a   = s.eyeAngles[eye];
