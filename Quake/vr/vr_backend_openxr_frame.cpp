@@ -87,6 +87,23 @@ void debugPose(TrackingState& tracking, FrameState& frame)
     }
 }
 
+// A pose the runtime doesn't track now (a controller asleep or switched off, a lost base station) has nothing in it
+// (OpenXR: not to be read without its valid bits; usually the tracking space's origin, on the floor): it stays where it
+// was last seen, at rest and still marked invalid, instead of the hand or the head jumping there and back.
+void keepLost(Pose& pose, Pose& last)
+{
+    if (pose.valid)
+    {
+        last = pose;
+        return;
+    }
+    if (last.valid)
+    {
+        pose.position    = last.position;
+        pose.orientation = last.orientation;
+    }
+}
+
 } // namespace
 
 bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
@@ -282,17 +299,15 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     frame.gaze = gazeSpace != XR_NULL_HANDLE ? locateGaze(time) : Pose{}; // (vr_foveated_gaze)
 
     tracking.head = locate(viewSpace, time);
-    if (tracking.head.valid)
-    {
-        lastHead = tracking.head;
-    }
+    keepLost(tracking.head, lastHead);
     for (int h = 0; h < HAND_COUNT; h++)
     {
-        const int side         = handSide(h);
-        tracking.hands[h]      = locate(handSpaces[side], time);
-        tracking.hands[h]      = toLegacyPose(tracking.hands[h], side);
+        const int side    = handSide(h);
+        tracking.hands[h] = locate(handSpaces[side], time);
+        tracking.hands[h] = toLegacyPose(tracking.hands[h], side);
+        keepLost(tracking.hands[h], lastHands[side]);
         tracking.gripInHand[h] = GripInRaw{};
-        if (tracking.hands[h].valid && controller[side] != Controller::Other)
+        if ((tracking.hands[h].valid || lastHands[side].valid) && controller[side] != Controller::Other)
         {
             tracking.gripInHand[h] = legacyGripInRaw(controller[side] == Controller::Touch, side);
         }
