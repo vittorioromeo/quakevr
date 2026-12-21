@@ -274,20 +274,21 @@ motor's loops: the client's, crossfaded and pitched by the bit's spin and load; 
 
 ### Burst rifle sounds (`quakevr/sound/vr/burst1..3.wav`)
 
-The grunts' burst rifles' rounds (archive/ROUND21.md, "The grunts' burst rifles"), from **The Free Firearm Sound Library** by
-Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney
-([OpenGameArt](https://opengameart.org/content/the-free-firearm-sound-library)), released under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (public domain: no attribution needed, credited here
-anyway). They replace the synthesised ones (2026-09-30). `Misc/quakevr/make_burst_sounds.py` cuts them from the
-downloaded library (not in the repository; the script's header has the link): mixed to mono, high-passed at 30 Hz,
-resampled to 22050 Hz 16-bit, faded, a burst of three brought to the loudness of Quake's shotgun blast, peaks rounded
-off under -1 dBFS.
+The burst rifle's rounds (a grunt's and yours; archive/ROUND21.md, "The grunts' burst rifles"), since 2026-12-21 from
+**Snake's Authentic Gun Sounds** by SnakeF8 ([itch.io](https://f8studios.itch.io/snakes-authentic-gun-sounds)): the
+page says "All sounds can be used commercially, and credit is not needed" and the author calls the packs public domain
+(credited here anyway; the download has no licence file). A 7.62x39 rifle's single shot recorded beside the shooter;
+they replace the AK-47 heard downrange from The Free Firearm Sound Library (CC0, `make_burst_sounds.py`, 2026-09-30 to
+2026-12-21). `Misc/quakevr/make_burst_alt_sounds.py` makes them from the downloaded file (not in the repository; the
+script's header has the link) as its "dry" set: mixed to mono, high-passed at 30 Hz, a +5 dB shelf under 160 Hz (the
+take is thin at the bottom), the first 0.12-0.14 s kept and faded (the room left to the gunfire layers' tail), resampled
+to 22050 Hz 16-bit, a burst of three brought to the loudness of Quake's shotgun blast, peaks rounded off under -1 dBFS.
 
-| Files | Source | Cut (s) |
+| Files | Source | Kept |
 |---|---|---|
-| `burst1.wav` | `AK-47/C_31P.wav`: an AK-47's single shot, outdoors | 0.335-0.835 |
-| `burst2.wav` | the same take's second shot | 4.398-4.898 |
-| `burst3.wav` | the second shot, 5% slower | 4.398-4.923 |
+| `burst1.wav` | `Isolated/7.62x39/WAV/762x39 Single Isolated WAV.wav` | 0.12 s from the onset |
+| `burst2.wav` | the same shot, 3% slower | 0.13 s |
+| `burst3.wav` | the same shot, 3% faster | 0.14 s |
 
 ### Player disarm sounds (`quakevr/sound/vr/disarm_clang.wav`, `disarm_sting.wav`)
 

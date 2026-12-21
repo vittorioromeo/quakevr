@@ -17820,3 +17820,48 @@ Tests (PC): vr_tree_test 33/0, split_bough_test 9/0, vr_shootlights_test 28/0, s
 vr_grass_sound_test 30/0, vr_grass_burn_test 25/0, head_wound_test 11/0, rain_wash_test 19/0, gib_rest_test 2/0,
 vr_gore_spatter_test 19/0, embedblood 16/0, elitefade 17/0, geomodtex 5/0, vr_rendertarget_test 8/0,
 vr_glsafe_judge_test 14/0, vr_gles_readback_test 1497/0; embed1108 23/1 (known, NEXT_FAILS.md).
+
+## burstsound: five candidates for the burst rifle's rounds, none shipped yet (branch agent/burstsound, 2026-12-21)
+
+His ask: other sounds for the burst rifle "with a bit more oomph". Today's rounds (vr/burst1..3.wav,
+make_burst_sounds.py) are an AK-47 recorded downrange: a crack and a thin blast, 4-7% under 200 Hz before the gunfire
+layers (vr_gunsfx.cpp adds the thump, so in game they are 65-69%). `Misc/quakevr/make_burst_alt_sounds.py <out> [id
+pak0]` makes five sets from what we have (no downloads), each leveled as today's (a burst's loudest 0.3 s at -8 dBFS,
+peaks under -1 dBFS): Near (today's from the shooter's side: the crack 6 dB down, a +10 dB shelf under 220 Hz, a little
+saturation), Synth (synthesised crack, band-passed bark, a falling-sine body 110 -> 50 Hz, a little room), Punch
+(today's with a +6 dB low shelf, a 4:1 2 ms compressor and a short 120 -> 60 Hz kick), Heavy (today's 25% slower,
++9 dB under 250 Hz, a 90 -> 45 Hz kick), id mix (today's crack over id's shotgun blast sped up 1.3x: A/B only; shipped
+it would be a layer made at load, vr_sndlayer.cpp, never a copy of id's sound).
+
+In game (vrtesthall, volume 1, after gunbalance and with his Sound Mixer values guns +4, enemy fire +3), each set over
+quakevr/sound/vr in turn: your burst's loudest 50 ms against your shotgun, VR / flat: now -2.8 / -1.9 dB, Near -1.3 /
+-1.1, Synth -1.3 / -1.3, Punch -1.9 / -1.1, Heavy -0.4 / -0.5, id mix -2.5 / -1.5. Under 200 Hz in VR: 69, 75, 90, 87,
+76, 75%. A grunt's burst at 3 m against your shotgun, VR: -2.2, -1.7, -1.6, -1.0, -1.0, -1.5 dB. Every peak reaches the
+limiter's ceiling, like the shotgun's. The fight's limiter in VR is at 66-70% for all (deepest -7 to -11 dB): his
+mixer values put back most of what gunbalance took off (27% there).
+
+The A/B page (kit scratch/gunsound_burst, one line each: a scene and the fight, VR and flat, matched on a grunt's idle
+at 8 m) and the question burst-sound. The pick ships as burst1..3.wav (SOUNDS_OURS.md row then), the generator stays.
+Tools (perf1 scratch, not committed): bs_runs.sh (swaps each set in, one VR and one flat game, puts today's back),
+bs_script.py (the captures), bs_page.py (page and table).
+
+### burstsound, round 3: Snake's 7.62x39 single, five variations (2026-12-21)
+
+He hears today's rounds as "downrange" (an AK-47 recorded there: the bullet's crack ahead of a thin blast) and picked
+a shooter-side take instead: Snake's Authentic Gun Sounds (SnakeF8, https://f8studios.itch.io/snakes-authentic-gun-sounds),
+`Isolated/7.62x39/WAV/762x39 Single Isolated WAV.wav`. Its terms on the page: "All sounds can be used commercially, and
+credit is not needed"; the author calls the packs public domain; the download has no licence file. A copy is in the
+kit's downloads/burst (with the pack's `AK Rack WAV.wav`), not in the repository.
+
+The take: 44.1 kHz 16-bit, both channels the same, 1.0 s. Not clipped (peak -4.2 dBFS, no flat tops or full-scale
+samples), no DC; thin at the bottom (7% under 200 Hz, 43% at 200-800 Hz). `make_burst_alt_sounds.py <folder> <out>`
+now makes five sets from it (round 1's sets came from the downrange AK and are dropped), each high-passed at 30 Hz with
+a +5 dB shelf under 160 Hz and leveled as today's: Plain (0.45 s, speeds 1.0/0.97/1.03), Dry (0.12 s), Body (+9 dB under
+180 Hz and a 90 -> 50 Hz kick), Snappy (10% higher, 0.25 s, +3 dB at 2-5 kHz), Clack (Plain with the AK's bolt home 55 ms
+after the blast, 12 dB down).
+
+In game as before (bs_runs.sh, volume 1, his Sound Mixer values): your burst's loudest 50 ms against your shotgun, VR /
+flat: now -2.8 / -1.5 dB, Plain -1.9 / -1.2, Dry -1.9 / -1.1, Body -1.0 / +0.4, Snappy -2.9 / -2.1, Clack -1.8 / -1.6;
+under 200 Hz in VR 69, 79, 78, 85, 77, 77%; a grunt's burst at 3 m against your shotgun, VR, -1.5 to -1.9 dB for all.
+Page: kit scratch/gunsound_burst3; question burst-sound-3 (burst-sound-2 closed). Whichever he picks ships as
+burst1..3.wav with a SOUNDS_OURS.md row (the source page, file and terms above) and a CREDITS.md line.
