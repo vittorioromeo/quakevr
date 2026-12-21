@@ -162,8 +162,9 @@ extern "C"
                                            // again if they came or went; the shader's clock (DecalClock)
     void VR_DecalCarveFrame(float out[4]); // R_SetupView: the carved decals' settings (DecalCarve: depth and rim
                                            // multipliers, steps, fade distance; x 0: off)
-    void VR_BloodSheenFrame(float out[4]); // R_SetupView: wet/glossy blood decal sheen (BloodSheen: min, max, dry, on)
-    void VR_BindDecals(void);      // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
+    float VR_BloodReliefFrame(void); // R_SetupView: how much blood follows the textures' relief (BloodInfo.y, 0 off)
+    void  VR_BloodSheenFrame(float out[4]); // R_SetupView: wet/glossy blood decal sheen (BloodSheen: min, max, dry, on)
+    void  VR_BindDecals(void);     // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
                                    // shader; the permanent decals' table (10) and atlas (unit 18)
     void VR_GeomodBoxesBind(void); // R_DrawBrushModels_Real: the carved world's boxes (vr/vr_geomod_draw.cpp): their
                                    // buffer on binding 11 (uploaded when they change), the solid world's shader
@@ -761,6 +762,8 @@ extern "C"
     // for this map's Puddles and the texture's own (its tweak's number).
     void VR_PuddleLevels(const byte* data, int n, float out[4]);
     void VR_PuddleCall(const float levels[4], int tweak, float out[4]);
+    // TexMgr_Upload32: a world normal map's heights (its RGBA texels, its size) kept in small for the CPU (vr/vr_surfheight.cpp).
+    void VR_KeepHeights(const struct gltexture_s* nm, const byte* data);
     int VR_PuddleHeights(void); // the NORMALMAP_ flags of a made map whose heights only the water reads (no parallax); 0 on the Quest
     int VR_PBRGeneratedFlags(
         const char* source); // TexMgr_LoadNormalMap: a new normal map's verified generated components (1 normal, 2 height)

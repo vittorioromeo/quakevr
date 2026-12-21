@@ -2082,11 +2082,13 @@ QVR_CVAR(vr_gore_mist_near, "0", CVAR_ARCHIVE)        // none made closer to the
 QVR_CVAR(vr_gore_mist_haze, "0", CVAR_ARCHIVE)        // lingering close-range blood mist haze on explosions, shotgun blasts and gibbing (0 off, 1 default on PC)
 QVR_CVAR(vr_gore_flow, "0", CVAR_ARCHIVE)             // dynamic blood pooling, gravity flow down slopes/walls, ledge-wrapping and branching rivulets (vr_bloodflow.cpp)
 QVR_CVAR(vr_gore_smear, "0", CVAR_ARCHIVE)            // smearing/dragging blood trails from corpses, gibs, bloody props, feet and sliding hands
+QVR_CVAR(vr_gore_relief, "0", CVAR_ARCHIVE)           // blood fills the grooves of the textures' relief first, thin on what stands out, and creeps along them (0 off..2; BloodRelief, vr_bloodflow.cpp)
 QVR_CVAR(vr_gore_sheen, "0", CVAR_ARCHIVE)            // wet/glossy specular sheen on blood decals in the world shader
 #else
 QVR_CVAR(vr_gore_mist_haze, "1", CVAR_ARCHIVE)        // lingering close-range blood mist haze on explosions, shotgun blasts and gibbing (0 off, 1 default on PC)
 QVR_CVAR(vr_gore_flow, "1", CVAR_ARCHIVE)             // dynamic blood pooling, gravity flow down slopes/walls, ledge-wrapping and branching rivulets (vr_bloodflow.cpp)
 QVR_CVAR(vr_gore_smear, "1", CVAR_ARCHIVE)            // smearing/dragging blood trails from corpses, gibs, bloody props, feet and sliding hands
+QVR_CVAR(vr_gore_relief, "1", CVAR_ARCHIVE)           // blood fills the grooves of the textures' relief first, thin on what stands out, and creeps along them (0 off..2; BloodRelief, vr_bloodflow.cpp)
 QVR_CVAR(vr_gore_sheen, "1", CVAR_ARCHIVE)            // wet/glossy specular sheen on blood decals in the world shader
 #endif
 QVR_CVAR(vr_gore_flow_max, "96", CVAR_ARCHIVE)        // max active crawling blood flow fronts (16..256)

@@ -496,7 +496,7 @@ typedef struct gpuframedata_s {
 	float	foam[3][4];		// QVR: the shoreline foam's look, each liquid's (vr/vr_water.cpp foamLook: 0 water, 1 lava, 2 slime): opacity (0 off), frequency, strength, unused
 	float	foamcolor[3][4];	// QVR: ... its colour (rgb); the w's: the moon's direction (vr_water.cpp moonGlint)
 	float	foambreath[3][4];	// QVR: ... its breathing: how much, how fast, how unevenly, unused
-	float	bloodinfo[4];	// QVR: blood in the liquids (vr/vr_water.cpp: vr_water_blood): how many clouds, unused
+	float	bloodinfo[4];	// QVR: blood in the liquids (vr/vr_water.cpp: vr_water_blood): how many clouds; how much the marks' blood follows the relief (VR_BloodReliefFrame); unused
 	float	bloodat[16][4];	// QVR: ... each's centre (xy), surface height (z), radius now (w)
 	float	bloodamp[4][4];	// QVR: ... each's strength now
 	float	sceneviewport[4];	// QVR: the scene's viewport in its targets' pixels (R_SceneViewport; vr/vr_water.cpp VR_WaterView): the refraction's and the scene distances' reads kept in it

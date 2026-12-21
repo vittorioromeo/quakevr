@@ -168,6 +168,7 @@
         header("Blood Flow and Propagation"),
         row(opt::vr_gore_flow),
         row(opt::vr_gore_flow_branch),
+        row(opt::vr_gore_relief),
         row(opt::vr_gore_flow_max).developer(),
         header("Blood Smearing"),
         row(opt::vr_gore_smear),

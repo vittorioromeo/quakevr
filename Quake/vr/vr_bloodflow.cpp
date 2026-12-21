@@ -10,6 +10,7 @@
 #include "vr_profile.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_random.hpp"
+#include "vr_surfheight.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_wounds.hpp"
 #include "cvars/vr_cvars_gore.hpp"
@@ -59,6 +60,11 @@ za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x9
 [[nodiscard]] float sizeMult()
 {
     return za::clamp(vr_gore_size.value, 0.25f, 4.f);
+}
+
+[[nodiscard]] const qmodel_t* world()
+{
+    return cl.worldmodel;
 }
 
 [[nodiscard]] int maxFronts()
@@ -457,6 +463,46 @@ void retireWithBead(FlowFront& f)
     f.active = false;
 }
 
+// bloodrelief: of the ways round `dir` (`stepLen` on), the one that keeps lowest in the texture's relief, a turn
+// weighed against it; on a wall never up it (`fall`: the way down, 0 on the level). `rel`: how high it lies there,
+// against the texture's average (-1..1, below 0 a groove).
+[[nodiscard]] glm::vec3 alongGrooves(
+    const surfheight::Face& face,
+    const FlowFront&        f,
+    const glm::vec3&        dir,
+    const glm::vec3&        fall,
+    float                   stepLen,
+    float                   strength,
+    float&                  rel)
+{
+    constexpr float turns[] = {0.f, 0.26f, -0.26f, 0.55f, -0.55f, 0.9f, -0.9f, 1.3f, -1.3f};
+    const bool      falls   = glm::length(fall) > 0.5f;
+    glm::vec3       best    = dir;
+    float           least   = 1e9f;
+    for (const float turn : turns)
+    {
+        const glm::vec3 way = turn == 0.f ? dir : rotateAround(dir, f.normal, turn);
+        if (falls && turn != 0.f && glm::dot(way, fall) < 0.12f)
+        {
+            continue;
+        }
+        float high = 0.f;
+        for (int k = 1; k <= 4; k++)
+        {
+            high += surfheight::heightAt(face, f.pos + way * (stepLen * 0.25f * static_cast<float>(k))) *
+                    (k == 4 ? 0.4f : 0.2f);
+        }
+        const float cost = high * 1.6f * strength + turn * turn * (falls ? 0.22f : 0.12f);
+        if (cost < least)
+        {
+            least = cost;
+            best  = way;
+            rel   = high - face.mean;
+        }
+    }
+    return best;
+}
+
 void stepFront(FlowFront& f)
 {
     if (!f.active || f.volume <= minFrontVolume || f.steps >= 96 || cl.time - f.born > 32.0)
@@ -495,7 +541,16 @@ void stepFront(FlowFront& f)
     // Step length scales with current width; flat floors ooze slowly in shorter lobes; slopes/walls run further.
     const float stepLen  = za::clamp(f.width * (onWall ? 0.85f : onSlope ? 0.72f : 0.40f), 2.5f, 11.5f);
     const float growTime = onWall ? 0.30f : onSlope ? 0.38f : 1.05f;
-    f.drawn              = f.drawn <= 0.f ? drawnWidth(f) : f.drawn + (drawnWidth(f) - f.drawn) * 0.4f;
+
+    // The texture's relief: it turns into the grooves, and goes further in them than over what stands out.
+    const float      relief = za::clamp(vr_gore_relief.value, 0.f, 2.f);
+    float            rel    = 0.f;
+    surfheight::Face face;
+    if (relief > 0.f && surfheight::faceAt(world(), f.pos, f.normal, face))
+    {
+        nextDir = alongGrooves(face, f, nextDir, slopeMag > 0.12f ? gravTan / slopeMag : glm::vec3{0.f}, stepLen, relief, rel);
+    }
+    f.drawn = f.drawn <= 0.f ? drawnWidth(f) : f.drawn + (drawnWidth(f) - f.drawn) * 0.4f;
 
     // Probe 1: Forward trace along the surface to catch obstacles, floors at bottom of walls, or concave corners.
     const glm::vec3 liftStart = f.pos + f.normal * 1.6f;
@@ -563,7 +618,7 @@ void stepFront(FlowFront& f)
             const float baseDrain = onWall    ? za::clamp(vr_gore_flow_wall_drain.value, 0.002f, 0.5f)
                                     : onSlope ? za::clamp(vr_gore_flow_slope_drain.value, 0.002f, 0.5f)
                                               : za::clamp(vr_gore_flow_flat_drain.value, 0.005f, 1.f);
-            const float drain     = baseDrain * (dist / 5.5f);
+            const float drain     = baseDrain * (dist / 5.5f) * za::clamp(1.f + rel * relief, 0.6f, 1.5f);
             const float nextVol   = f.volume - drain;
             const bool  ending    = nextVol <= minFrontVolume;
 
@@ -862,7 +917,7 @@ void testCmd()
 
 bool enabled()
 {
-    return vr_gore_flow.value != 0.f && gore::level() > 0 && vr_decals.value != 0.f && cl.worldmodel != nullptr;
+    return vr_gore_flow.value != 0.f && gore::level() > 0 && vr_decals.value != 0.f && world() != nullptr;
 }
 
 bool smearEnabled()

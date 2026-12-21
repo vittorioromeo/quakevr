@@ -4002,6 +4002,12 @@ extern "C" void VR_BloodSheenFrame(float out[4])
     out[3] = 1.f;
 }
 
+// R_SetupView: how much the blood follows the textures' relief (BloodInfo.y, BloodRelief in vr_glsl_world.h).
+extern "C" float VR_BloodReliefFrame(void)
+{
+    return za::clamp(vr_gore_relief.value, 0.f, 2.f);
+}
+
 // R_DrawBrushModels_Real: the marks (3), their grid (4) and the atlas (unit 14) for the world's shader.
 extern "C" void VR_BindDecals(void)
 {

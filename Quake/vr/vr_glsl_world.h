@@ -579,6 +579,38 @@
     "	return far > 0.0 ? mix(r, here, far) : r;\n"                                                                                        \
     "}\n"
 
+// the marks' blood in the textures' relief (after QVR_PERMDECAL_FUNCTIONS; twice: QVR_SAMPLER_TWINS)
+#define QVR_BLOODRELIEF_FUNCS                                                                                                        \
+    "// bloodrelief (vr_gore_relief, BloodInfo.y): blood on a texture with heights is a film of its own thickness: thicker in\n"     \
+    "// the grooves, thin to nearly nothing on what stands out of it, less so in a pool's deep middle. `m` the blood's (or any\n"    \
+    "// marks') multiplier; `film` how thick it is there, times (1: as it was). Only blood's red is changed, by as much as it\n"     \
+    "// is red, so that live blood and the same blood baked into the layer look alike. As blocky as the texture (PermDecalsLook).\n" \
+    "vec3 BloodRelief(QVR_S tex, vec3 m, vec2 uv, vec2 duvdx, vec2 duvdy, vec2 lq, vec2 tsize, out float film)\n"                    \
+    "{\n"                                                                                                                            \
+    "	film = 1.0;\n"                                                                                                                 \
+    "	float hi = max(m.g, m.b);\n"                                                                                                   \
+    "	float red = clamp((m.r - hi) * 6.0, 0.0, 1.0);\n"                                                                              \
+    "	if (BloodInfo.y <= 0.0 || red <= 0.0)\n"                                                                                       \
+    "		return m;\n"                                                                                                                  \
+    "	vec2 grid = vec2(0.0);\n"                                                                                                      \
+    "	if (Retro > 0)\n"                                                                                                              \
+    "	{\n"                                                                                                                           \
+    "		if (RetroP0.w > 0.0 && RetroFar < 1.0)\n"                                                                                     \
+    "			grid = RetroGrid;\n"                                                                                                         \
+    "	}\n"                                                                                                                           \
+    "	else if (PermDecals.x > 2.5 || (PermDecals.x > 1.5 && lq.x > 0.0 && all(lessThan(abs(tsize - lq), vec2(0.5)))))\n"             \
+    "		grid = tsize;\n"                                                                                                              \
+    "	vec2 span = (abs(duvdx) + abs(duvdy)) * grid;\n"                                                                               \
+    "	vec2 at = grid.x > 0.0 && max(span.x, span.y) < 1.0 ? (floor(uv * grid) + 0.5) / grid : uv;\n"                                 \
+    "	vec2 size = vec2(textureSize(tex, 0).xy);\n"                                                                                   \
+    "	float height = textureGrad(tex, QVR_UV(at), duvdx, duvdy).a;\n"                                                                \
+    "	float around = textureLod(tex, QVR_UV(uv), max(log2(max(size.x, size.y)) - 3.0, 0.0)).a; // (an eighth of the texture)\n"      \
+    "	float low = clamp((around - height) * 3.0, -1.0, 1.0);\n"                                                                      \
+    "	float deep = smoothstep(0.6, 0.97, 1.0 - hi);\n"                                                                               \
+    "	film = exp2(low * (low > 0.0 ? 0.85 : 1.7 - 0.95 * deep) * BloodInfo.y * red);\n"                                              \
+    "	return pow(max(m, vec3(1e-3)), vec3(film));\n"                                                                                 \
+    "}\n"
+
 // the world vertex shader's permanent decals (QVR_PERMDECAL_FUNCTIONS): their attribute and outputs
 #define QVR_WORLD_VS_PERMDECALS                                                                                                                                                          \
     "layout(location=6) in vec4 in_grime; // QVR: the permanent decals' layer (glvert_t.grime): the texel on its face, the face's first page, its pages (across + 4096 down; 0: none)\n" \
@@ -662,6 +694,11 @@
 "	}\n" \
 "	// Seamless liquid union: where live blood is present, min() with perm.rgb so live + baked blood never double-darkens.\n" \
 "	QVR_MP vec3 blood_union = mix(perm.rgb, min(live_bm, perm.rgb), step(0.001, live_bc));\n" \
+    "	vec3 blood_flat = blood_union; // (its surface lies level over the relief: the meniscus' thickness is this one's)\n" \
+    "	float blood_film = 1.0;\n" \
+    "#ifndef QVR_LITE_NOPARALLAX\n" \
+    "	blood_union = BloodRelief(NormalTex, blood_union, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy), blood_film);\n" \
+    "#endif\n" \
 "	QVR_MP vec3 total_marks = live_other * blood_union;\n" \
 "	result.rgb *= total_marks;\n" \
 "	fullbright *= total_marks;\n" \
@@ -674,8 +711,8 @@
 "	if (BloodSheen.w > 0.5)\n" \
 "	{\n" \
 "		float bc = max(live_bc, perm_bc);\n" \
-"		blood_thick = bc * smoothstep(0.05, 0.85, 1.0 - max(blood_union.g, blood_union.b));\n" \
-"		blood_wet = mix(BloodSheen.x, BloodSheen.y, clamp(live_bf, 0.0, 1.0)) * bc;\n" \
+"		blood_thick = bc * smoothstep(0.05, 0.85, 1.0 - max(blood_flat.g, blood_flat.b));\n" \
+"		blood_wet = mix(BloodSheen.x, BloodSheen.y, clamp(live_bf, 0.0, 1.0)) * bc * clamp(blood_film, 0.3, 1.2); // (what stands out of it is drier)\n" \
 "	}\n" \
 "#else\n" \
 "	const vec3 decal_mod = vec3(1.0);\n" \
@@ -694,6 +731,7 @@
     QVR_BOX_WOUNDS                                                                                                                          \
     QVR_DECAL_FUNCTIONS                                                                                                                     \
     QVR_PERMDECAL_FUNCTIONS                                                                                                                 \
+    QVR_SAMPLER_TWINS(QVR_BLOODRELIEF_FUNCS)                                                                                                \
     "// QVR: the screen derivatives of the baked light's brightness lum, for its bumps (BakedBump): the lightmap's slope\n"                 \
     "// here, from its luxels in full precision, times how its coordinates change across the screen. dFdx of the filtered\n"                \
     "// light itself was 0 between steps of the filter's 8-bit weights (1/256 of a luxel) and of the 8-bit light, and a\n"                  \

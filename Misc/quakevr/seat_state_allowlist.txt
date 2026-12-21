@@ -815,3 +815,4 @@ Quake/vr/vr_backend_mock.cpp|overrides Device A single mock headset supplies tra
 Quake/vr/vr_glutil.cpp|reserves Device Texture and framebuffer names not used yet and the target formats found complete, of the one GL context all views share.
 Quake/vr/vr_stumpjet.cpp|scene ClientScene The jets out of the map's stumps, one scene for all local views, gone with its map.
 Quake/vr/vr_gorestrands.cpp|scene ClientScene The strands off the map's gibs, one scene for all local views, gone with its map.
+Quake/vr/vr_surfheight.cpp|kept AssetCache The world's normal maps' heights in small, each made as its texture is uploaded.

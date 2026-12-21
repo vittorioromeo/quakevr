@@ -555,7 +555,7 @@ client local vr/vr_weaponwheel
 server authoritative vr/vr_weaponwheel_server
 client local vr/vr_coopmarkers
 server authoritative vr/vr_coopmarkers_server
-client local vr/vr_bloodflow vr/vr_bloodstream vr/vr_stumpjet vr/vr_gorestrands vr/vr_decals vr/vr_drips vr/vr_wounds vr/vr_wounds_diag
+client local vr/vr_bloodflow vr/vr_surfheight vr/vr_bloodstream vr/vr_stumpjet vr/vr_gorestrands vr/vr_decals vr/vr_drips vr/vr_wounds vr/vr_wounds_diag
 server authoritative vr/vr_decals_server vr/vr_wound_hosted
 client local vr/vr_goresound
 server authoritative vr/vr_goresound_server

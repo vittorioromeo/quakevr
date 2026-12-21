@@ -2118,6 +2118,7 @@ vr_blastmat_dirt|1|Materials|Dirt|Advanced Settings > World > Materials > Dirt
 @page|1|Gore - Dynamic Blood||Advanced Settings > Gore > Dynamic Blood
 vr_gore_flow|1|Gore - Dynamic Blood|Dynamic Blood Flow|Advanced Settings > Gore > Dynamic Blood > Dynamic Blood Flow
 vr_gore_flow_branch|1|Gore - Dynamic Blood|Flow Branching|Advanced Settings > Gore > Dynamic Blood > Flow Branching
+vr_gore_relief|1|Gore - Dynamic Blood|Blood Follows Relief|Advanced Settings > Gore > Dynamic Blood > Blood Follows Relief
 vr_gore_flow_max|2|Gore - Dynamic Blood|Max Active Flow Fronts|Advanced Settings > Gore > Dynamic Blood > Max Active Flow Fronts
 vr_gore_smear|1|Gore - Dynamic Blood|Blood Smearing|Advanced Settings > Gore > Dynamic Blood > Blood Smearing
 vr_gore_sheen|1|Gore - Dynamic Blood|Wet Blood Sheen|Advanced Settings > Gore > Dynamic Blood > Wet Blood Sheen

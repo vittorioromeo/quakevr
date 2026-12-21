@@ -1593,7 +1593,10 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 	if (normalmap && texmgr_tweak[glt - gltextures_base]) // QVR (textweaks): its relief's strength, in its slopes and heights
 		VR_TexTweakReliefBake (texmgr_tweak[glt - gltextures_base], (byte *) data, glt->width * glt->height, heights);
 	if (heights && !(normalmap_kind[glt - gltextures_base] & NORMALMAP_SKIN)) // QVR: the world's: how high water stands on it (the wet ground's puddles)
+	{
 		VR_PuddleLevels ((const byte *) data, glt->width * glt->height, normalmap_puddles[glt - gltextures_base]);
+		VR_KeepHeights (glt, (const byte *) data); // QVR (bloodrelief: in small, for the CPU; vr/vr_surfheight.cpp)
+	}
 	// QVR END
 
 	// upload

@@ -18150,3 +18150,21 @@ spraying out ... it needs a thicker stream of blood coming out".
   gibs) or after 1.5-4.5 s, springs back and drips. At most 40.
 
 Built with the source checks; not run: no test, the looks and the numbers are for the user's eye.
+
+## bloodrelief: blood follows the textures' relief (2026-12-22)
+
+The user: "Would it also be possible for blood pools and propagation to take the texture's relief into account without adding
+too much overhead?", then "Build both". `vr_gore_relief` (1; 0..2, 0 off and on the Quest); Gore > Dynamic Blood.
+
+- **The marks** (`BloodRelief`, vr_glsl_world.h, in the world's shader): blood's multiplier raised to a power by the height in the
+  normal map's alpha against its surroundings (an eighth of the texture): up to 1.8 in a groove, down to 0.3 on what stands out,
+  less in a pool's deep middle. Live and baked blood alike, by how red the multiplier is; scorches and chips are left alone. As
+  blocky as the texture where that is. Two texture reads, on pixels with blood only. Its wet sheen is less where it is thin.
+- **The flow** (`alongGrooves`, vr_bloodflow.cpp): each step looks at 9 ways, 4 heights each, and takes the lowest against how far
+  it turns; it drains 0.6 (groove) to 1.5 times. The heights: 64 x 64 bytes a world normal map, kept as it is uploaded
+  (`VR_KeepHeights`); the face under the front from the map's tree (vr_surfheight.cpp). At most 24 steps a frame, as before.
+- Limits: made heights are the texture's brightness (dark paint is a groove); nothing on carved walls' own faces, doors and lifts
+  for the flow (the marks' look follows the relief there too, where the permanent or the live marks are drawn); none without
+  normal maps.
+
+Built with the source checks; the built exe's world fragment shader compiled by the driver in 34 forms (no game run, no timing).
