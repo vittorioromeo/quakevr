@@ -34,6 +34,10 @@ Flat-screen: Your own gunshots, reloads and hand sounds play from the gun in you
 Flat-screen or VR: Start the game with a fresh config (or one that still had the old 0.7 volume): Options' Sound Volume shows 100%, and the game is clearly louder than before. A volume you set yourself (say 50%) stays as you set it after the update. {tags:vr,flatscreen,audio} {test:hub_start}
 Flat-screen or VR: Advanced Settings > World > Destructible World cycles Off, Normal, Unrestricted (no "Extreme"), and its help explains Unrestricted. The hub's Next Run panel and Run Setup's Destruction row say Unrestricted too, and typing "extreme" or "unrestricted" in the menu's search finds the row. {tags:vr,flatscreen} {test:hub_start}
 Flat-screen or VR: Host a co-op game on a map without its own weather and let a friend join: you both get the same random weather; his own Weather Effects Off turns it off for him alone. {tags:flatscreen,vr,multiplayer} {test:grass_cut_e1m3}
+Flat-screen: Turn on Graphics > Recording > Log Highlights: the whole window flashes white once with a beep, and no text is left over the picture. {tags:flatscreen,recording} {test:flat_trailer_tools}
+Flat-screen: With Log Highlights on, press Y right after a kill: nothing appears on the screen; turn the log off and the newest file in quakevr/highlights has a "mark" row. {tags:flatscreen,recording} {test:flat_trailer_tools}
+Flat-screen: Options > Controls lists "Mark this moment" under Quake bindings, on Y. {tags:flatscreen,menus,recording} {test:flat_trailer_tools}
+Flat-screen or VR: In third person (F10), run vr_appearance_random (or Player Appearance > Randomize) several times: the body shape, skin, gloves, bracers, pauldrons, armour plates, your colour and the voice change, and every look is a tidy one. {tags:flatscreen,vr,body,recording} {test:flat_trailer_tools}
 
 [1. Hub: island and weather]
 
