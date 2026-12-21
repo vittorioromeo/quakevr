@@ -41,6 +41,8 @@ bool press();
 [[nodiscard]] bool mocked();
 // Whether OBS records now (as last known).
 [[nodiscard]] bool recording();
+// Whether its recording is ending: OBS finishes the file, and still answers that it records.
+[[nodiscard]] bool stopping();
 // Each frame: keep (or stop keeping) a connection as while a menu is open (attempts every 5 s, test runs too).
 void stayConnected(bool on);
 // A connection attempt now (as vr_obs_connect).

@@ -9,8 +9,8 @@ Each --rec goes with the --log at the same place (and the --sync there: its sync
 "auto" by default: found by sync_detect.py, the flash or the beep). Moments are the log's rows (runs of them less
 than --merge-gap apart make one, scored by its best plus half the rest's); the best that fit --length are taken, each --pre seconds before its moment and
 --post after (at most --max-clip long), ordered by --order, and with --music each cut moved to the nearest beat
-(--cut-every beats apart at the least, or bars with --bars). A mark (the player's key) is pressed after what it marks:
-its moment is the --mark-late seconds up to the press.
+(--cut-every beats apart at the least, or bars with --bars). A mark (the player's key) is always in,
+whatever --length: from --mark-before seconds before the press (it comes after what it marks) to --mark-after after it.
 """
 
 import argparse
@@ -31,8 +31,8 @@ class Moment:
     def __init__(self, rec, events):
         self.rec = rec          # index into the recordings
         self.events = events    # [(video time, hl_log.Moment)]
-        # The clip is round the best one; a mark goes first (the player's own choice).
-        best = max(events, key=lambda e: (e[1].kind == "mark", e[1].score))
+        self.marked = any(m.kind == "mark" for _, m in events)
+        best = max(events, key=lambda e: e[1].score)
         self.peak = best[0]
         scores = sorted((m.score for _, m in events), reverse=True)
         self.score = scores[0] + 0.5 * sum(scores[1:])
@@ -51,24 +51,34 @@ def find_moments(rec, info, log, sync, a):
     kinds = set(a.kinds.split(",")) if a.kinds else None
     exclude = set(a.exclude.split(",")) if a.exclude else set()
     rows = []  # (its start in the recording, its end, the log's row)
+    marks = []  # the marks' clips: [start, end, the first press]
     for m in log:
         if m.kind == "sync" or m.kind in exclude or (kinds and m.kind not in kinds) or m.score < a.min_score:
             continue
         v = sync + m.t
         if 0.0 <= v <= info.duration:
             if m.kind == "mark":
-                rows.append((max(0.0, v - a.mark_late), v, m))
-            else:
-                rows.append((v, v + min(m.duration, a.max_clip), m))
+                lo, hi = max(0.0, v - a.mark_before), min(info.duration, v + a.mark_after)
+                if marks and lo <= marks[-1][1]:
+                    marks[-1][1] = hi  # (marks close together: one clip)
+                else:
+                    marks.append([lo, hi, v])
+            rows.append((v, v + min(m.duration, a.max_clip), m))
     rows.sort(key=lambda r: r[0])
-    groups = []  # [events, first moment's time, last one's end]
+    out = []
+    for lo, hi, press in marks:
+        mo = Moment(rec, [(v, m) for v, _, m in rows if lo <= v <= hi])
+        mo.start, mo.end, mo.peak = lo, hi, max(lo, press - 2.0)
+        out.append(mo)
+    groups = []  # [events, first moment's time, last one's end]: the game's own moments outside the marks' clips
     for v, end, m in rows:
+        if any(lo <= v <= hi for lo, hi, _ in marks):
+            continue
         if groups and v <= groups[-1][2] + a.merge_gap:
             groups[-1][0].append((v, m))
             groups[-1][2] = max(groups[-1][2], end)
         else:
             groups.append([[(v, m)], v, end])
-    out = []
     for events, first, last in groups:
         lo, hi = first - a.pre, last + a.post
         mo = Moment(rec, events)
@@ -77,6 +87,11 @@ def find_moments(rec, info, log, sync, a):
         start = max(lo, mo.peak - a.pre)
         end = min(hi, start + a.max_clip)
         start = max(0.0, min(start, end - a.min_clip))
+        for mark_lo, mark_hi, _ in marks:  # (nothing shown twice)
+            if mo.peak < mark_lo:
+                end = min(end, mark_lo)
+            else:
+                start = max(start, mark_hi)
         mo.start, mo.end = start, end
         if end - start >= a.min_clip:
             out.append(mo)
@@ -164,8 +179,9 @@ def main():
     p.add_argument("--length", type=float, default=60.0, help="the trailer's length, seconds (default 60)")
     p.add_argument("--pre", type=float, default=2.0, help="seconds before a moment (default 2)")
     p.add_argument("--post", type=float, default=1.5, help="seconds after it (or after its end) (default 1.5)")
-    p.add_argument("--mark-late", type=float, default=3.0,
-                   help="seconds before a mark's key press its moment starts: the key comes after the action (default 3)")
+    p.add_argument("--mark-before", type=float, default=7.0,
+                   help="a mark's clip: seconds before the key press, which comes after the action (default 7)")
+    p.add_argument("--mark-after", type=float, default=2.0, help="and seconds after it (default 2)")
     p.add_argument("--max-clip", type=float, default=5.0, help="the longest clip, seconds (default 5)")
     p.add_argument("--min-clip", type=float, default=1.0, help="the shortest, seconds (default 1)")
     p.add_argument("--max-stretch", type=float, default=1.5, help="seconds a clip may grow to reach a beat")
@@ -212,18 +228,23 @@ def main():
     if a.music:
         tl.music = (fcpxml.Asset(a.music, media.Info(a.music)), tl.frames(a.music_start), 0)
 
-    # The best that fit the length (snapping moves each cut half a beat or so; the weakest go until it fits).
+    # Every mark, then the best that fit the length (snapping moves each cut half a beat or so; the weakest go until it
+    # fits).
     chosen = []
     total = 0.0
-    for mo in sorted(moments, key=lambda m: -m.score):
-        if total + (mo.end - mo.start) <= a.length + a.min_clip:
+    for mo in sorted(moments, key=lambda m: (not m.marked, -m.score)):
+        if mo.marked or total + (mo.end - mo.start) <= a.length + a.min_clip:
             chosen.append(mo)
             total += mo.end - mo.start
     while True:
         plan = build(order(chosen, a.order), infos, tl, grid, a)
-        if tl.length() <= tl.frames(a.length * 1.05) or len(chosen) <= 1:
+        spare = [m for m in chosen if not m.marked]
+        if tl.length() <= tl.frames(a.length * 1.05) or len(chosen) <= 1 or not spare:
             break
-        chosen.remove(min(chosen, key=lambda m: m.score))
+        chosen.remove(min(spare, key=lambda m: m.score))
+    if tl.length() > tl.frames(a.length * 1.05):
+        print("note: the marks alone make %.1f s, more than --length %g: all are in"
+              % (tl.length() / float(fps), a.length))
     if tl.music:
         m, start, _ = tl.music
         room = int(Fraction(m.info.duration) * fps) - start
