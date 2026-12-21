@@ -2304,7 +2304,7 @@ void Con_DrawNotify (void)
 	int	i, x, v;
 	const char	*text;
 	float	alpha;
-	qboolean	onwrist = VR_NotifyOnWrist (); // QVR: the wrist gadget shows them instead
+	qboolean	onwrist = VR_NotifyOnWrist () || VR_RecordingClean (); // QVR: the wrist gadget shows them instead; recording mode: none
 
 	GL_SetCanvas (CANVAS_CONSOLE); //johnfitz
 	v = vid.conheight; //johnfitz

@@ -133,6 +133,7 @@
         open("Bullet Time's Look: Bullet Time", pageIndex(pageBulletTime)).help("Bullet time's look is on Combat > Bullet Time."),
         header("Highlight Markers"),
         row(opt::vr_highlights),
+        row(opt::vr_highlights_auto),
         command("Sync Mark Now", "vr_highlights_sync")
             .help("Another flash and beep in the running log (vr_highlights_sync): a recording started after the log."),
         command("Mark This Moment", "vr_highlight_mark")

@@ -24,6 +24,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "vr_files.hpp"
+#include "vr_obs.hpp"
 
 #include "Zancle/Algorithm/StableSort.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -100,6 +101,8 @@ struct FrameDump
 // The log (main thread).
 struct Session
 {
+    bool              recording    = false; // vr_highlights_auto: OBS records, as last seen
+    double            autoAt       = -1.0;  // ... realtime its log starts (-1: none waiting)
     bool              active       = false;
     double            syncRealtime = 0.0; // realtime at the sync mark: t 0
     double            syncGameTime = 0.0;
@@ -677,8 +680,37 @@ bool activeImpl()
     return session.active;
 }
 
+// vr_highlights_auto: a log a recording. A log already running (started before OBS) is closed for a new one, so that
+// its time 0 is a flash the recording has. A lost connection is not the recording's end.
+void followRecording()
+{
+    if (vr_highlights_auto.value == 0.f)
+    {
+        session.recording = false;
+        session.autoAt    = -1.0;
+        return;
+    }
+    const bool now = obs::ready() ? obs::recording() : session.recording;
+    if (now != session.recording)
+    {
+        session.recording = now;
+        session.autoAt = now ? realtime + 0.5 : -1.0; // (the first frames may not be in the file yet: the flash after them)
+        if (!now)
+        {
+            Cvar_SetValueQuick(&vr_highlights, 0.f);
+        }
+    }
+    if (session.autoAt >= 0.0 && realtime >= session.autoAt)
+    {
+        session.autoAt = -1.0;
+        Cvar_SetValueQuick(&vr_highlights, 0.f);
+        Cvar_SetValueQuick(&vr_highlights, 1.f);
+    }
+}
+
 void frame()
 {
+    followRecording();
     const double game = gameTime();
     if (clockHistory.count > 0)
     {

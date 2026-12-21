@@ -41,6 +41,8 @@ Flat-screen or VR: In third person (F10), run vr_appearance_random (or Player Ap
 Flat-screen or VR: open Debug > Cheats and Recording and press Infinite Stamina (right under God Mode; or type infstamina in the console): it says "Infinite stamina ON" and the page's top line lists Infinite Stamina; parry, shove, kick and strike the grunts as long as you like: the gadget's stamina row stays full, no tired gasp, your weapon is never knocked away and you never run slower. {tags:weapons,enemies} {test:agrunt_parry}
 Flat-screen or VR: with Infinite Stamina on, hang from vrclimb's walls and holds for a long while: the gadget never shows HANGING draining, the hands never tire, shake or slip off; press Infinite Stamina again ("Infinite stamina OFF") and a hang drains the row as before. {tags:vr,flatscreen} {test:climb_prop_mantle}
 Flat-screen or VR: Run vr_appearance_random (or Player Appearance > Randomize) several times in third person: about half the looks are feminine, always with the feminine body, hands and voice; the others have a lean, athletic or brawny body with the masculine hands and voice. Skin runs evenly from deep to light. {tags:flatscreen,vr,body,recording} {test:flat_trailer_tools}
+Flat-screen: With Graphics > Recording > Log With OBS's Recording on and OBS open, start a recording in OBS: a white flash and a beep about half a second in, Y marks moments, and the log is written as the recording stops (quakevr/highlights/, one log a recording). {tags:flatscreen,recording} {test:flat_trailer_tools}
+Flat-screen: With Recording Mode on and the visor off, type infstamina in the console and close it: no message at the top of the screen. {tags:flatscreen,recording} {test:flat_trailer_tools}
 
 [1. Hub: island and weather]
 

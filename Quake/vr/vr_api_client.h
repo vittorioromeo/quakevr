@@ -76,6 +76,7 @@ extern "C"
     void VR_PermanentLabelsDraw(void); // the seat's 2D pass, flatscreen: the toolgun's permanent entities' labels (vr_permanent.cpp)
 
     // Console (console.c).
+    int VR_RecordingClean(void); // nonzero in recording mode: no notify lines and no centre prints on the flat screen either
     int VR_NotifyOnWrist(void); // Con_DrawNotify: nonzero to leave the notify lines to the wrist gadget's log
     int VR_GameLineOnWrist(
         const char* text,

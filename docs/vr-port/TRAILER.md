@@ -27,6 +27,11 @@ and a 1 kHz beep (`vr_highlights_beep`, its volume). The log's times count from 
 is where the log's time 0 is. Started recording late? **Sync Mark Now** (`vr_highlights_sync`) makes another one
 (logged as a `sync` row at its time; the scripts' `--nth 2` finds the second flash).
 
+**By itself:** Log With OBS's Recording (`vr_highlights_auto 1`, saved; default 0) starts a log, with its sync mark,
+half a second after OBS starts recording and stops it with the recording, one log a recording, whether the recording
+was started from the game or in OBS (its WebSocket server on; `vr_obs_status`). A log already running is closed for
+the new one. Don't pause a recording: the log's times go on.
+
 Times are **real seconds** (the engine's `realtime`), so they stay right in slow motion and bullet time: they match a
 recording made at real speed. Each row also has the game's own clock (`game_time`, slowed in slow motion).
 

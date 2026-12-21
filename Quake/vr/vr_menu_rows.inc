@@ -17580,6 +17580,11 @@ QVR_TOGGLE_BYNAME(
     "headset, and a beep) to line the log up with the recording: start recording first. Turned off: the "
     "log's DaVinci Resolve markers are written. Files: quakevr/highlights/. Bindable: vr_highlights_start, "
     "vr_highlights_stop. Not saved.")
+QVR_TOGGLE_BYNAME(vr_highlights_auto,
+                  "Log With OBS's Recording",
+                  "On: Log Highlights starts by itself when OBS starts recording (the sync flash and beep half a second "
+                  "in) and stops with it, one log a recording. Needs OBS's WebSocket server on (OBS: Tools > WebSocket "
+                  "Server Settings). Off: you turn Log Highlights on and off yourself.")
 QVR_SLIDER_BYNAME(vr_highlights_flash, "Sync Flash", 0.f, 1.f, 0.05f, "%.2f s", noExt, "How long the sync mark's flash lasts over the window (0: none).")
 QVR_SLIDER_BYNAME(vr_highlights_beep,
                   "Sync Beep",
