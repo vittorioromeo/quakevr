@@ -263,18 +263,18 @@ void runSetupRow(za::Vector<Item>& items, int i, bool keepHeight = false)
 void runSetupRegistryRows(za::Vector<Item>& items, bool skillHalls, bool keepHeight = false);
 
 // World's Destruction (runpreset2, his words 2026-12-11): the destructible world itself (vr_geomod 0 Off, 1 Normal, 2
-// Extreme: no reinforced walls), the World > Destructible World row's setting, not a run's choice (kept as set, as that
-// row keeps it); after the run's World rows on the Run Setup screen and vrstart's Next Run panel.
+// Unrestricted: no reinforced walls), the World > Destructible World row's setting, not a run's choice (kept as set, as
+// that row keeps it); after the run's World rows on the Run Setup screen and vrstart's Next Run panel.
 [[nodiscard]] Item runSetupDestructionRow()
 {
     za::Vector<Choice> choices;
     choices.pushBack(Choice{0.f, "Off"});
     choices.pushBack(Choice{1.f, "Normal"});
-    choices.pushBack(Choice{2.f, "Extreme"});
+    choices.pushBack(Choice{2.f, "Unrestricted"});
     return cycle("Destruction", vr_geomod, ZA_MOVE(choices))
         .help(
             "The destructible world: Off (Quake's walls), Normal (walls break; doors, lifts and the way on stay "
-            "whole), Extreme (pretty much anything breaks, locked doors too). The World > Destructible World setting.");
+            "whole), Unrestricted (pretty much anything breaks, locked doors too). The World > Destructible World setting.");
 }
 
 // Arena Mode's rows (archive/ROUND25.md, "arenacamp"): Difficulty, Gore, Glass Cannon, Melee Only, All Elites (no

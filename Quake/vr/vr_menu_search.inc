@@ -500,6 +500,8 @@ void searchNoteRecent(int entry)
              {"vegetation", "vr_menu_grass"},
              {"vegetation", "vr_grass_quality"},
              {"destruction", "vr_geomod"},
+             {"unrestricted", "vr_geomod"},
+             {"extreme", "vr_geomod"}, // (volname: vr_geomod 2 was named Extreme until beta 14)
              {"destructible walls", "vr_geomod"},
              {"geomodding", "vr_geomod"},
              {"shootable lights", "vr_shootlights"},

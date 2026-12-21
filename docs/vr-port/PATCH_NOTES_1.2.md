@@ -681,7 +681,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - **Destruction Yard** (the destruction card's scene): see Experimental.
 - **Run Setup**: **Promote Humanoids** (Off, Rare, Common, Extreme): a map's grunt may become an enforcer, a knight or
   a death knight, likelier on harder difficulties, keeping the gun it spawned with; **Destruction** (Off, Normal,
-  Extreme) under World; a roomier Next Run panel.
+  Unrestricted) under World; a roomier Next Run panel.
 - **The hub's hut panels** are Moving and Turning, Graphics Quality, Body and Immersion and Advanced Graphics, each
   showing only the rows of the mode you play in (headset or flat screen). Advanced Graphics has Ambient Light, Light Contrast
   and Rain since beta 13.
@@ -765,7 +765,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 ## Experimental
 
 **Destructible world (Normal by default).** Explosions can reshape Quake's maps. Change the mode in
-Advanced Settings > World > Destructible World (Experimental) (Off, Normal, Extreme; `vr_geomod`), or for one run with
+Advanced Settings > World > Destructible World (Experimental) (Off, Normal, Unrestricted; `vr_geomod`), or for one run with
 Run Setup > World > Destruction. Off, the walls stay whole as in 1.1 (a saved game's craters still load). The quickest
 way in is the main menu's Update highlights panel: TRY IT OUT on its destruction card opens the **Destruction Yard**,
 with the setting on for that visit only. Expect rough edges.
@@ -807,7 +807,7 @@ with the setting on for that visit only. Expect rough edges.
   their way through blasted holes, and sound passes through a blown wall with the opened room's reverb.
 - **Progression protection.** In Normal, walls by key doors, secret doors, lifts, trains, buttons and the episode
   gates lose only their surface: under it is a reinforced core no blast breaks (Protect Progression, Protection
-  Radius). **Extreme** removes it, and locked and secret doors come off too. Digging outward never reaches the void:
+  Radius). **Unrestricted** (named Extreme up to beta 14) removes it, and locked and secret doors come off too. Digging outward never reaches the void:
   there is rock all around the map.
 - **Together and later.** Players who join, late ones too, see and walk the same craters, floods and door pieces, by
   the host's settings; a save keeps them.

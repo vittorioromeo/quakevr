@@ -2071,10 +2071,10 @@ za::Vector<Item> pageDebugTests()
             .help("vr_geomodprotect_test hug (geomodprotect2): the green armour room's wall by the secret door blasted "
                   "three times: it opens (no reinforced core); the secret door's own wall keeps its core. Leaves you "
                   "facing the opened wall. Ends on `geomodprotect_hug: N passed, M failed`."),
-        command("Test Extreme Destruction (e1m2)", "vr_geomod 2; map e1m2; wait15; god; vr_geomodprotect_test extreme")
-            .help("vr_geomodprotect_test extreme (geomodprotect2, Destructible World: Extreme): no reinforced concrete; "
+        command("Test Unrestricted Destruction (e1m2)", "vr_geomod 2; map e1m2; wait15; god; vr_geomodprotect_test extreme")
+            .help("vr_geomodprotect_test extreme (geomodprotect2, Destructible World: Unrestricted): no reinforced concrete; "
                   "the walls by a key door and a secret door blasted open; every key and secret door can be blown off. "
-                  "Sets Destructible World to Extreme. Ends on `geomodprotect_extreme: N passed, M failed`."),
+                  "Sets Destructible World to Unrestricted. Ends on `geomodprotect_extreme: N passed, M failed`."),
         command("Test Momentum Strikes (vrtesthall)", "map vrtesthall; wait60; god; notarget; vr_systems_test 95")
             .help("vr_systems_test 95 (VR, map vrtesthall): the sword held still; a real rocket jump carries it past a "
                   "grunt (cut down), a snap turn swings it into one (no blow), a 300-unit fall point down onto one (the "

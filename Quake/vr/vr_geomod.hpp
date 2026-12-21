@@ -121,12 +121,13 @@ void finishLoads();
 // the game as 1.1. The carved world's hooks (collision, PVS, the renderer's discard, Box3D, the shadows, the decor) are
 // driven by the boxes alone, so with none they cost nothing; a saved game's boxes are restored either way.
 [[nodiscard]] bool enabled();
-// Extreme (vr_geomod 2, geomodprotect2; his words 2026-12-11: "destroy pretty much anything, even locked doors. There
-// will be no reinforced concrete"): no protection zones (protectedZones empty whatever vr_geomod_protect says), and
-// doors that need a key and secret doors come off as the others (vr_geomoddoors.cpp). What stays: the bedrock round
-// the void (a carve never opens the map to the outside), the sky's walls, the lifts', trains' and buttons' own brush
-// models (movers, never carved), doors too small, too big or no upright panel (geomoddoors' rules). A rule (QVR_RULE):
-// a remote client replays the host's carves with the host's mode.
+// Unrestricted (vr_geomod 2, named Extreme until volname; geomodprotect2; his words 2026-12-11: "destroy pretty much
+// anything, even locked doors. There will be no reinforced concrete"): no protection zones (protectedZones empty
+// whatever vr_geomod_protect says), and doors that need a key and secret doors come off as the others
+// (vr_geomoddoors.cpp). What stays: the bedrock round the void (a carve never opens the map to the outside), the sky's
+// walls, the lifts', trains' and buttons' own brush models (movers, never carved), doors too small, too big or no
+// upright panel (geomoddoors' rules). A rule (QVR_RULE): a remote client replays the host's carves with the host's
+// mode.
 [[nodiscard]] bool extreme();
 // Whether the map's classification is made or on its way (prepare; the self-test's "nothing at map start" check).
 [[nodiscard]] bool classified();

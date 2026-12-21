@@ -84,7 +84,7 @@ static const char default_cfg[] =
 
 "gamma 0.95\n"
 "contrast 1.2\n"
-"volume 0.7\n"
+"volume 1\n" // QVR: was 0.7 (volname: his default 1.0; vr_cvars.cpp migration 232)
 "sensitivity 3\n"
 
 "viewsize 110\n"
