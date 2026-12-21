@@ -891,11 +891,6 @@ void setSession(int s)
     gen++;
 }
 
-const char* sessionLabel(int s)
-{
-    return s == 1 ? "Flat-screen" : s == 2 ? "VR" : "All";
-}
-
 int filteredCount()
 {
     int n = 0;

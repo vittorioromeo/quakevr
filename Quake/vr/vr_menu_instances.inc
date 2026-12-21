@@ -4203,18 +4203,6 @@ void qvr::menu::jumpToSettings()
     openFromAnywhere(PageMain);
 }
 
-// (The VR pages' Back stack started again: the main menu is the top, its Back the game.)
-void qvr::menu::jumpToMainMenu()
-{
-    if (m_state == m_main && key_dest == key_menu)
-    {
-        qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
-        return;
-    }
-    navReset();
-    M_Menu_Main_f();
-}
-
 void qvr::menu::jumpToRagtool()
 {
     const int target = pageIndex(pageRagtool);

@@ -47,7 +47,6 @@ extern "C"
 
     extern int vr_svprof_on;                     // the profiler runs (vr_svtickprof start)
     void       VR_SvProfPush(int slot);          // a part begins (nested parts' time is taken off its own)
-    void       VR_SvProfPushFn(int fnum);        // a server progs function or builtin begins
     void       VR_SvProfPop(void);               // the innermost part ends
     int        VR_SvProfNamed(const char* name); // a named part's slot (a string literal; -1: none left)
     void       VR_SvProfRegister(void);          // vr_svtickprof
