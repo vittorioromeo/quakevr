@@ -560,6 +560,9 @@ void mark_f()
         words += Cmd_Argv(i);
     }
     event("mark", score, "", words.cStr());
+    // In the console only (as the log's start and end): nothing over the recording.
+    Con_Printf("highlights: mark at %.1f s on %s\n", realtime - session.syncRealtime, mapName());
+    Con_ClearNotify();
 }
 
 void frameDumpEnd()
@@ -690,7 +693,8 @@ void followRecording()
         session.autoAt    = -1.0;
         return;
     }
-    const bool now = obs::ready() ? obs::recording() : session.recording;
+    // (Ending is over: OBS says it still records while it finishes the file, which started a stray log after each take.)
+    const bool now = obs::ready() ? obs::recording() && !obs::stopping() : session.recording;
     if (now != session.recording)
     {
         session.recording = now;

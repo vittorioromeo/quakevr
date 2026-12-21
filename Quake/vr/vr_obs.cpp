@@ -1470,6 +1470,11 @@ bool recording()
     return ready() && mainStatus.active;
 }
 
+bool stopping()
+{
+    return ready() && mainStatus.stopping;
+}
+
 // Clean recording (his note 2026-11-16: no Ghost Hands while OBS records; and the other things that never belong in a
 // take): while OBS records, or as if (vr_obsrec_as_if, the Debug page's test aid), each vr_obsrec_* option on.
 bool hides(Hide what)

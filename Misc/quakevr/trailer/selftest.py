@@ -86,13 +86,16 @@ def main():
     music_clip = spine[0].find("asset-clip")
     check(music_clip is not None and music_clip.get("lane") == "-1", "the music under the clips (lane -1)")
 
-    # A mark's clip is what came before the key press; the game's own moments keep their time.
+    # A mark's clip: mostly what came before the key press; the game's own moments keep their time, none shown twice.
     a = types.SimpleNamespace(kinds=None, exclude=None, min_score=0.0, max_clip=5.0, min_clip=1.0, merge_gap=1.0,
-                              pre=2.0, post=1.5, mark_late=3.0)
+                              pre=2.0, post=1.5, mark_before=7.0, mark_after=2.0)
     rows = [hl_log.Moment(t=19.5, kind="gib", score=9), hl_log.Moment(t=20, kind="mark", score=5),
+            hl_log.Moment(t=12.5, kind="gib", score=9), hl_log.Moment(t=24, kind="gib", score=9),
             hl_log.Moment(t=40, kind="kill", score=5)]
-    got = [(m.start, m.end) for m in rough_cut.find_moments(0, types.SimpleNamespace(duration=60.0), rows, SYNC, a)]
-    check(got == [(18.0, 23.0), (41.0, 44.5)], "a mark pressed at 23 s (a gib at 22.5) and a kill at 43 s: clips %s" % got)
+    got = [(m.start, m.end) for m in sorted(rough_cut.find_moments(0, types.SimpleNamespace(duration=60.0), rows, SYNC, a),
+                                           key=lambda m: m.start)]
+    check(got == [(13.5, 16.0), (16.0, 25.0), (25.0, 28.5), (41.0, 44.5)],
+          "a mark at 23 s, gibs at 15.5, 22.5 and 27, a kill at 43 s: clips %s" % got)
 
     print("selftest: %s" % ("all passed" if not failures else "%d FAILED" % failures))
     return 1 if failures else 0

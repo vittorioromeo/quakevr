@@ -109,8 +109,9 @@ python Misc/quakevr/trailer/rough_cut.py --rec take1.mp4 --log take1.csv --rec t
   than `--merge-gap` (1 s) apart make one moment (scored its best plus half the rest's).
 - Clips: `--pre` (2 s) before the moment, `--post` (1.5 s) after it (or after its end), at most `--max-clip` (5 s),
   at least `--min-clip` (1 s).
-- Marks (Y) are taken as pressed after the action: a mark's moment is the `--mark-late` (3 s) up to the press, so its
-  clip is the 5 s before it (with `--mark-late 5 --max-clip 7`, the 7 s before it). The game's own moments keep their time.
+- Marks (Y) are always in, even when they alone are longer than `--length`; the game's own moments fill the rest. A
+  mark is taken as pressed after the action: its clip runs from `--mark-before` (7 s) before the press to `--mark-after`
+  (2 s) after it, marks close together make one clip, and no footage is shown twice.
 - The best moments that fit `--length` (60 s) are taken, then ordered by `--order`: `hook` (default: the second best
   opens, the rest build up, the best last), `build` (weakest first), `chrono`, `score`.
 - With `--music`: the tempo and beats are found (`--bpm` if you know it), and each cut is moved to the nearest beat
