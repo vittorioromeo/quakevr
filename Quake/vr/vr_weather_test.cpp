@@ -14,6 +14,7 @@
 #include "console.h"
 #include "cvar.h"
 
+#include "Zancle/Base/Macros.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -24,10 +25,12 @@
 #include <glm/vec3.hpp>
 
 #include "cvars/vr_cvars_misc_r.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
 #include "vr_api_host.h"
 #include "vr_api_render.h"
 #include "vr_drips.hpp"
 #include "vr_geom.hpp"
+#include "vr_lightning.hpp"
 #include "vr_puddles.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
@@ -60,8 +63,17 @@ struct Roof
     float     thick{0.f};
 };
 
+// vr_weathermode_test's (below).
+struct ModeTest
+{
+    int            step{0};
+    float          players{1.f}, seed{0.f};
+    testkit::Tally tally;
+};
+
 struct Test
 {
+    ModeTest         mode; // (kept when vr_weather_test starts)
     int              step{0}, frames{0}, tries{0};
     testkit::Tally   tally;
     za::Vector<Roof> roofs;
@@ -77,6 +89,12 @@ struct Test
     double           started{0.0}, wetAt{0.0}; // cl.time put there; s until wet
 };
 Test test; // seat-shared: one test at a time
+
+// A map of one's own, fully in, not a demo's.
+[[nodiscard]] bool onMap()
+{
+    return cl.worldmodel && cls.signon == SIGNONS && !cls.demoplayback;
+}
 
 void next()
 {
@@ -654,7 +672,7 @@ void finish()
 
 void test_f()
 {
-    if (!cl.worldmodel || cls.signon != SIGNONS || cls.demoplayback)
+    if (!onMap())
     {
         Con_Printf("vr_weather_test: a map of your own first\n");
         testkit::Tally t;
@@ -662,7 +680,9 @@ void test_f()
         t.verdict(testName);
         return;
     }
-    test         = Test{};
+    ModeTest mode = ZA_MOVE(test.mode);
+    test          = Test{};
+    test.mode     = ZA_MOVE(mode);
     test.players = vr_rain.value;
     test.step    = 1;
     Cvar_SetValueQuick(&vr_rain, 1.f);
@@ -670,13 +690,19 @@ void test_f()
 
 } // namespace
 
+namespace
+{
+void modeFrame(); // (vr_weathermode_test, below)
+} // namespace
+
 void frame()
 {
+    modeFrame();
     if (test.step == 0)
     {
         return;
     }
-    if (!cl.worldmodel || cls.signon != SIGNONS)
+    if (!onMap())
     {
         check(false, "the map went");
         finish();
@@ -947,9 +973,224 @@ void frame()
     }
 }
 
+// vr_weathermode_test (weathermode, his request 2026-12-21): Weather Effects' four choices and the random weather's
+// seed, on the map loaded: the draw the same for the same seed and map, varied over seeds and maps (clear about a third);
+// on a map with weather of its own Authored + Random and Authored Only both give its own, Always Random a draw; on one
+// without, Authored + Random a draw (none in a test session without a seed) and Authored Only none; Off: no rain or
+// storm. `vr_weathermode_test report`: one "weathermode:" line of what is here (mp_test's weathermode compares them).
+namespace
+{
+
+constexpr const char* modeTestName = "weathermode_test";
+
+
+void modeCheck(const bool ok, const char* what)
+{
+    test.mode.tally.check(ok, modeTestName, what);
+}
+
+void modeReport()
+{
+    const weather::Weather& w = weather::now();
+    Con_Printf(
+        "weathermode: map=%s mode=%d random=%d name=%s seed=%u rain=%.2f wind=%.2f winddir=%.0f gust=%.2f "
+        "lightning=%.2f wet=%.2f puddles=%.2f raining=%d stormy=%d\n",
+        weather::map(),
+        static_cast<int>(vr_rain.value),
+        weather::randomNow() ? 1 : 0,
+        weather::randomNow() ? weather::randomName() : "-",
+        static_cast<unsigned>(weather::randomSeed()),
+        static_cast<double>(w.rain),
+        static_cast<double>(w.wind),
+        static_cast<double>(w.windDir),
+        static_cast<double>(w.gust),
+        static_cast<double>(w.lightning),
+        static_cast<double>(w.wet),
+        static_cast<double>(w.puddles),
+        weather::raining() ? 1 : 0,
+        lightning::stormy() ? 1 : 0);
+}
+
+// The draws alone: no map needed.
+void modeDraws()
+{
+    using weather::Weather;
+    Weather     a, b;
+    const char* na = weather::pick(4242u, "e1m3", a);
+    const char* nb = weather::pick(4242u, "e1m3", b);
+    modeCheck(na != nullptr && nb != nullptr && !strcmp(na, nb) && weather::same(a, b),
+              "the same seed and map: the same weather");
+    int           clear = 0, kinds = 0, storms = 0;
+    const char*   seen[16]{};
+    constexpr int SEEDS = 600;
+    for (int s = 1; s <= SEEDS; s++)
+    {
+        Weather     w;
+        const char* n = weather::pick(static_cast<za::U32>(s) * 7919u, "e1m3", w);
+        clear += n && !strcmp(n, "clear") && w.rain == 0.f && w.lightning == 0.f ? 1 : 0;
+        storms += w.lightning > 0.f ? 1 : 0;
+        bool known = false;
+        for (int k = 0; k < kinds; k++)
+        {
+            known = known || (n && !strcmp(seen[k], n));
+        }
+        if (n && !known && kinds < 16)
+        {
+            seen[kinds++] = n;
+        }
+    }
+    Con_Printf("weathermode_test: %d seeds on e1m3: %d kinds, %d clear, %d with a storm\n", SEEDS, kinds, clear, storms);
+    modeCheck(kinds >= 6, "other seeds: other kinds of weather (6 or more of the 7)");
+    modeCheck(clear > SEEDS / 4 && clear < SEEDS * 45 / 100, "clear about a third of the time");
+    modeCheck(storms > 0, "storms among them");
+    int differ = 0;
+    for (const char* m : {"e1m2", "e1m4", "e1m5", "e1m6", "e2m1", "e2m5", "e3m2", "e4m1", "start", "dm3"})
+    {
+        Weather w;
+        weather::pick(4242u, m, w);
+        differ += weather::same(w, a) ? 0 : 1;
+    }
+    modeCheck(differ >= 7, "the same seed, other maps: other weather");
+}
+
+void modeFinish()
+{
+    Cvar_SetValueQuick(&vr_rain, test.mode.players);
+    Cvar_SetValueQuick(&vr_weather_seed, test.mode.seed);
+    test.mode.step = 0;
+    test.mode.tally.verdict(modeTestName);
+}
+
+void modeTest_f()
+{
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "report"))
+    {
+        modeReport();
+        return;
+    }
+    if (!onMap())
+    {
+        testkit::Tally t;
+        t.check(false, modeTestName, "a map of your own first");
+        t.verdict(modeTestName);
+        return;
+    }
+    modeTest         = ModeTest{};
+    test.mode.players = vr_rain.value;
+    test.mode.seed    = vr_weather_seed.value;
+    test.mode.step    = 1;
+    modeDraws();
+}
+
+// Each step sets a choice, the next frame (weather::frame has picked again by then) looks.
+void modeFrame()
+{
+    if (test.mode.step == 0)
+    {
+        return;
+    }
+    if (!onMap())
+    {
+        modeCheck(false, "the map went");
+        modeFinish();
+        return;
+    }
+    const weather::Entry* own = weather::find(weather::campaign(), weather::map());
+    const weather::Entry* all = weather::find(weather::campaign(), "*");
+    const weather::Entry* e   = own ? own : all;
+    weather::Weather      drawn;
+    const za::U32         seed = 777u;
+    switch (test.mode.step++)
+    {
+        case 1:
+            Cvar_SetValueQuick(&vr_rain, 2.f);
+            break;
+        case 2:
+            modeReport();
+            modeCheck(!weather::randomNow() && (e ? weather::same(weather::now(), e->weather)
+                                                  : weather::same(weather::now(), weather::Weather{})),
+                      e ? "Authored Only: the map's own weather" : "Authored Only, no weather of its own: none");
+            Cvar_SetValueQuick(&vr_weather_seed, 0.f);
+            Cvar_SetValueQuick(&vr_rain, 1.f);
+            break;
+        case 3:
+            modeReport();
+            if (e)
+            {
+                modeCheck(!weather::randomNow() && weather::same(weather::now(), e->weather),
+                          "Authored + Random: the map's own weather wins");
+            }
+            else
+            {
+                modeCheck(!weather::randomNow() && weather::same(weather::now(), weather::Weather{}),
+                          "Authored + Random in a test session without a seed: none (the tests' maps as before)");
+            }
+            Cvar_SetValueQuick(&vr_weather_seed, static_cast<float>(seed));
+            break;
+        case 4:
+            modeReport();
+            weather::pick(seed, weather::map(), drawn);
+            if (e)
+            {
+                modeCheck(!weather::randomNow() && weather::same(weather::now(), e->weather),
+                          "Authored + Random with a seed: still the map's own");
+            }
+            else
+            {
+                modeCheck(weather::randomNow() && weather::randomSeed() == seed && weather::same(weather::now(), drawn),
+                          "Authored + Random, no weather of its own: the seed's draw");
+            }
+            Cvar_SetValueQuick(&vr_rain, 3.f);
+            break;
+        case 5:
+            modeReport();
+            weather::pick(seed, weather::map(), drawn);
+            modeCheck(weather::randomNow() && weather::same(weather::now(), drawn), "Always Random: the seed's draw");
+            Cvar_SetValueQuick(&vr_weather_seed, static_cast<float>(seed + 1u));
+            break;
+        case 6:
+            modeReport();
+            weather::pick(seed + 1u, weather::map(), drawn);
+            modeCheck(weather::randomNow() && weather::randomSeed() == seed + 1u && weather::same(weather::now(), drawn),
+                      "the server's seed changes: drawn again");
+            Cvar_SetValueQuick(&vr_weather_seed, static_cast<float>(seed));
+            break;
+        case 7:
+        {
+            // (a stormy draw: Off must take away its rain and its storm)
+            za::U32 stormy = 1u;
+            while (stormy < 5000u && (weather::pick(stormy, weather::map(), drawn), drawn.lightning <= 0.f))
+            {
+                stormy++;
+            }
+            Cvar_SetValueQuick(&vr_weather_seed, static_cast<float>(stormy));
+            break;
+        }
+        case 8:
+            modeReport();
+            modeCheck(weather::randomNow() && weather::now().lightning > 0.f && weather::raining() && lightning::stormy(),
+                      "a stormy draw: rain and storm");
+            Cvar_SetValueQuick(&vr_rain, 0.f);
+            break;
+        case 9:
+            modeReport();
+            modeCheck(!weather::randomNow() && !weather::raining() && !lightning::stormy() && !weather::mapWanted() &&
+                          weather::wetGate() == 0.f,
+                      "Off: no rain, wet look or storm");
+            modeFinish();
+            break;
+        default:
+            modeFinish();
+            break;
+    }
+}
+
+} // namespace
+
 void registerCommands()
 {
     Cmd_AddCommand("vr_weather_test", test_f);
+    Cmd_AddCommand("vr_weathermode_test", modeTest_f);
 }
 
 } // namespace qvr::weathertest

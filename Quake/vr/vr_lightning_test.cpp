@@ -320,7 +320,7 @@ void test_f()
     test().rain    = vr_rain.value;
     test().flashes = vr_storm_flashes.value;
     test().step    = 1;
-    Cvar_SetValueQuick(&vr_rain, 0.f); // (the storm alone: its map of the open sky is its own)
+    Cvar_SetValueQuick(&vr_rain, 2.f); // (Authored Only: the storm alone, no random rain; its map of the open sky is its own)
     Cvar_SetValueQuick(&vr_storm_flashes, 2.f);
 }
 

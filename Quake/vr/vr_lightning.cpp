@@ -25,6 +25,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec4.hpp>
 
+#include "cvars/vr_cvars_misc_r.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_api_render.h"
@@ -332,7 +333,7 @@ float boltShape(const Strike& s, const float t, const bool soft)
 
 bool stormy()
 {
-    return weather::now().lightning > 0.f;
+    return weather::now().lightning > 0.f && vr_rain.value != 0.f; // (Weather Effects Off: no storm, seen or heard)
 }
 
 bool wantsMap()

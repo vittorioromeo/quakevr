@@ -3209,7 +3209,8 @@ QVR_CVAR(vr_grass_sound_debug, "0", CVAR_NONE)               // 1: each grass so
 QVR_CVAR(vr_amb_shafts, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE) // light shafts: beams under sky openings, spot lights' cones, glows round torches and over lava (Low: the sky's only; High: also the dynamic lights')
 QVR_CVAR(vr_amb_motes, QVR_AMB_SHAFTS_DEFAULT, CVAR_ARCHIVE)  // dust motes drifting in the light (shafts, your torch's beam, round lamps), ash near fire, lava and after explosions
 #undef QVR_AMB_SHAFTS_DEFAULT
-QVR_CVAR(vr_rain, "1", CVAR_ARCHIVE) // rain on the maps that have it (quakevr/data/weather.txt, vr_weather.hpp), seen and heard: 0 off, 1 on
+QVR_CVAR(vr_rain, "1", CVAR_ARCHIVE) // Weather Effects (vr_weather.hpp): 1 Authored + Random (a map's own weather, quakevr/data/weather.txt; a map without any: random weather, data/weather_random.txt), 2 Authored Only, 3 Always Random (the file's ignored), 0 off: none seen or heard (an old config's 0/1: off / the default)
+QVR_CVAR(vr_weather_seed, "0", CVAR_NONE | QVR_RULE) // the random weather's seed (vr_weather.hpp): the server's map content seed (vr_srvrandom.hpp mapSeed), set at each map load and sent to its guests, so all in a game see the same; 0: the map's name alone
 QVR_CVAR(vr_storm_flashes, "2", CVAR_ARCHIVE) // the flashes of a map's storm (data/weather.txt, vr_lightning.hpp): 2 full, 1 soft (one slow dim swell, no flicker), 0 none; the thunder stays
 // cltidy7 (his ask 2026-12-05): Off on Quest standalone (mobile GPU headroom), All Lights elsewhere.
 #ifdef __ANDROID__
