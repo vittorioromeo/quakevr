@@ -19,6 +19,7 @@
 #include "vr_server.hpp"
 #include "vr_move.hpp"
 #include "vr_protocol.hpp"
+#include "vr_fatigue.hpp"
 #include "vr_api_progs.h"
 #include "vr_api_proto.h"
 #include "vr_api_phys.h"
@@ -284,7 +285,8 @@ int playerBits(const edict_s* p)
     return ((flags & FL_GODMODE) ? moveStateGod : 0) | ((flags & FL_NOTARGET) ? moveStateNotarget : 0) |
            (move == MOVETYPE_NOCLIP ? moveStateNoclip
             : move == MOVETYPE_FLY  ? moveStateFly
-                                    : 0);
+                                    : 0) |
+           (fatigue::infinite(p) ? moveStateStamina : 0);
 }
 } // namespace qvr::cheats
 

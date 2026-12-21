@@ -38,6 +38,8 @@ Flat-screen: Turn on Graphics > Recording > Log Highlights: the whole window fla
 Flat-screen: With Log Highlights on, press Y right after a kill: nothing appears on the screen; turn the log off and the newest file in quakevr/highlights has a "mark" row. {tags:flatscreen,recording} {test:flat_trailer_tools}
 Flat-screen: Options > Controls lists "Mark this moment" under Quake bindings, on Y. {tags:flatscreen,menus,recording} {test:flat_trailer_tools}
 Flat-screen or VR: In third person (F10), run vr_appearance_random (or Player Appearance > Randomize) several times: the body shape, skin, gloves, bracers, pauldrons, armour plates, your colour and the voice change, and every look is a tidy one. {tags:flatscreen,vr,body,recording} {test:flat_trailer_tools}
+Flat-screen or VR: open Debug > Cheats and Recording and press Infinite Stamina (right under God Mode; or type infstamina in the console): it says "Infinite stamina ON" and the page's top line lists Infinite Stamina; parry, shove, kick and strike the grunts as long as you like: the gadget's stamina row stays full, no tired gasp, your weapon is never knocked away and you never run slower. {tags:weapons,enemies} {test:agrunt_parry}
+Flat-screen or VR: with Infinite Stamina on, hang from vrclimb's walls and holds for a long while: the gadget never shows HANGING draining, the hands never tire, shake or slip off; press Infinite Stamina again ("Infinite stamina OFF") and a hang drains the row as before. {tags:vr,flatscreen} {test:climb_prop_mantle}
 
 [1. Hub: island and weather]
 

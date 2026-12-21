@@ -15,6 +15,10 @@
         info(cheatState),
         header("Cheats (single player and co-op)"),
         command("God Mode", "god").help("god: no damage taken. On, or off again."),
+        command("Infinite Stamina", "infstamina")
+            .help("infstamina: your stamina stays full: parries, shoves, blows, kicks, slides, wall jumps, the grapple's "
+                  "reel and climbing spend none, and you never get tired (no heavy hands, no slower running). On, or off "
+                  "again."),
         command("Noclip", "noclip")
             .help("noclip: fly through walls. In the headset the stick flies you as it walks you, level along your head's "
                   "way, up or down as the moving hand points (as swimming). Off again where you can stand."),

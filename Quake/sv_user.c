@@ -670,6 +670,8 @@ nextmsg:
 					ret = 1;
 				else if (q_strncasecmp(s, "god", 3) == 0)
 					ret = 1;
+				else if (q_strncasecmp(s, "infstamina", 10) == 0)
+					ret = 1; // QVR: infinite stamina, god's rules (host_cmd.c)
 				else if (q_strncasecmp(s, "notarget", 8) == 0)
 					ret = 1;
 				else if (q_strncasecmp(s, "fly", 3) == 0)

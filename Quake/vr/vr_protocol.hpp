@@ -415,6 +415,7 @@ inline constexpr int moveStateGod      = 4;
 inline constexpr int moveStateNoclip   = 8;
 inline constexpr int moveStateNotarget = 16;
 inline constexpr int moveStateFly      = 32;
+inline constexpr int moveStateStamina  = 64; // infstamina (vr_fatigue.cpp)
 
 inline constexpr int numHolsters = 6;
 
