@@ -318,6 +318,7 @@ struct NavClass
     int                       tilesX = 0, tilesY = 0;
     bool                      obsInit = false; // the marks there were when its mesh came made its first batch
     za::Vector<unsigned char> dirty;
+    bool                      anyDirty = false; // a tile was marked since the last batch looked at them
     za::Vector<za::Vector<unsigned char>> original;
     za::Vector<za::Vector<Link>>          originalLinks;
     za::Vector<za::Vector<int>>           obsBins, obsBrushBins;
@@ -2845,6 +2846,13 @@ bool obstacleOfBrush(const brushes::Brush& b, Obstacle& o)
     return true;
 }
 
+// Marks the class's tile for its next batch (startObstacleBatch).
+void markDirty(NavClass& c, int ti)
+{
+    c.dirty[static_cast<za::SizeT>(ti)] = 1;
+    c.anyDirty                          = true;
+}
+
 // The class's tiles an obstacle's outline reaches (with the tiles' border: the clearance round it reaches into them).
 // ... a flat box's (Quake's x, y lo..hi).
 template <typename F>
@@ -2879,7 +2887,7 @@ void dirtyFor(const Obstacle& o)
     {
         if (c.obsInit)
         {
-            obstacleTiles(c, o, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
+            obstacleTiles(c, o, [&c](int ti) { markDirty(c, ti); });
         }
     }
 }
@@ -2898,7 +2906,7 @@ void flagCarveTile(NavClass& c, int ti)
         ++navState.carve.touched;
     }
     c.carved[i] = 1;
-    c.dirty[i]  = 1;
+    markDirty(c, ti);
 }
 
 void dirtyCarve(const glm::vec2& lo, const glm::vec2& hi)
@@ -3446,6 +3454,11 @@ void applyObstacleBatch(NavClass& c, int ci)
 void startObstacleBatch(NavClass& c, int ci, double now)
 {
     c.obsTiles.clear();
+    if (!c.anyDirty) // (asked by every steer: the tiles only looked through when one was marked)
+    {
+        return;
+    }
+    c.anyDirty    = false;
     bool restored = false;
     for (za::SizeT ti = 0; ti < c.dirty.size(); ++ti)
     {
@@ -3584,12 +3597,12 @@ void pollObstacles(double now)
             {
                 if (p.marked)
                 {
-                    obstacleTiles(c, p.mark, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
+                    obstacleTiles(c, p.mark, [&c](int ti) { markDirty(c, ti); });
                 }
             }
             for (const BrushObstacle& bo : navState.brushObs)
             {
-                obstacleTiles(c, bo.mark, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
+                obstacleTiles(c, bo.mark, [&c](int ti) { markDirty(c, ti); });
             }
         }
         if (c.obsPending)
