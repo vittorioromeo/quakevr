@@ -635,6 +635,7 @@ QVR_CVAR(vr_recording_clean_map, "0", CVAR_NONE)
 // Highlight markers for trailers (vr_highlights.cpp; docs/vr-port/TRAILER.md): the game's cool moments logged in real
 // time from a sync mark to <game dir>/highlights/ (CSV as they happen; JSON and Resolve's marker EDL as the log stops).
 QVR_CVAR(vr_highlights, "0", CVAR_NONE)               // 1: logging (set: a new log and its sync mark; cleared: its JSON and EDL written). Not saved
+QVR_CVAR(vr_highlights_auto, "0", CVAR_ARCHIVE)       // 1: the log starts and stops with OBS's recording (one log a recording, its sync mark half a second in); OBS's connection is kept open for it (vr_obs)
 QVR_CVAR(vr_highlights_flash, "0.2", CVAR_ARCHIVE)    // the sync mark's white flash over the desktop window (never the headset): real seconds (0: none)
 QVR_CVAR(vr_highlights_beep, "1", CVAR_ARCHIVE)       // the sync mark's beep (vr/sync_beep.wav, 1 kHz): its volume (0: none)
 QVR_CVAR(vr_highlights_fps, "60", CVAR_ARCHIVE)       // the marker EDL's frame rate: the recording's (OBS's) and the Resolve timeline's

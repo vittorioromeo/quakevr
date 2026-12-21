@@ -461,7 +461,7 @@ static void SCR_CheckDrawCenterString (seathud_t *hud)
 
 	hud->centertime_off -= host_frametime; // QVR: splitscreen: the seat's HUD (seathud_t)
 
-	if (hud->centertime_off <= 0 && !cl.intermission) // QVR: splitscreen: the seat's HUD (seathud_t)
+	if ((hud->centertime_off <= 0 || VR_RecordingClean ()) && !cl.intermission) // QVR: splitscreen: the seat's HUD (seathud_t); recording mode: none
 		return;
 	if (!M_ForcedCenterPrint (NULL))
 	{

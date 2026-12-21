@@ -12,6 +12,7 @@ extern cvar_t vr_hit_player_shape;
 extern cvar_t vr_hit_tolerance_melee;
 extern cvar_t vr_hitmodel_cachestress;
 extern cvar_t vr_highlights;
+extern cvar_t vr_highlights_auto;
 extern cvar_t vr_highlights_flash;
 extern cvar_t vr_highlights_beep;
 extern cvar_t vr_highlights_fps;

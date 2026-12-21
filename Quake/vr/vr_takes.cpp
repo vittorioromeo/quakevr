@@ -1644,7 +1644,8 @@ void frame()
         session.replayActive = false;
     }
     wasReady = ready;
-    obs::stayConnected(vr_takes.value != 0.f && (session.open || pending != Pending::None));
+    obs::stayConnected((vr_takes.value != 0.f && (session.open || pending != Pending::None)) ||
+                       vr_highlights_auto.value != 0.f); // (it waits for a recording started in OBS)
     if (pending != Pending::None)
     {
         if (ready)

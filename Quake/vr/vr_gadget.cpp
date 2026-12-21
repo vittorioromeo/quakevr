@@ -2421,6 +2421,11 @@ extern "C" int VR_GameSound(int entnum, sfx_t* sfx)
 }
 
 // The notify lines go to the log over the wrist gadget (vr_notify_wrist 1), not the view's edge.
+extern "C" int VR_RecordingClean()
+{
+    return qvr::recordingClean();
+}
+
 extern "C" int VR_NotifyOnWrist()
 {
     using namespace qvr;
