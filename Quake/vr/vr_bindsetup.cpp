@@ -1729,6 +1729,7 @@ void bindTest_f()
         attack = attack || act.command == "+attack";
     }
     check(grab && attack, "the actions list has +grabmain and +attack");
+    check(ZA_STRCMP(actionName("vr_bullettime"), "vr_bullettime") != 0, "... and bullet time, by a name (bindlist.lst)");
     // the menu button is fixed
     const int menu = slotOf(Pic::Left, Btn::Menu);
     check(menu >= 0 && scr().slots[menu].key < 0, "the left menu button is fixed");

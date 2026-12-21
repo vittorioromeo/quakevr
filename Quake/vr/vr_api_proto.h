@@ -360,6 +360,11 @@ extern "C"
     int VR_ReliableBacklog(struct client_s* client,
                            int maysend); // SV_SendClientMessages, each client at the frame's end: 1 handled (its send
                                          // done here, or held), 0 the engine's own path
+    // The server info's message names every model of the map in one reliable message: a long session's broken doors'
+    // pieces outgrew it (no one could join any more). The names past VR_ModelNamesRoom bytes of it follow, before the
+    // signon's buffers, as late precaches (QVR_SVC_PRECACHE_MODEL).
+    int VR_ModelNamesRoom(const char* const* soundNames); // SV_SendServerinfo: the message's bytes the models' names may reach
+    int VR_SendModelNames(struct client_s* client); // SV_SendClientMessages, before the signon's buffers: nonzero once all went
     void VR_ReliableOverflowed(
         struct client_s* client); // SV_SendClientMessages: his stream overflowed: why printed, and told to him, before he is dropped
     int  VR_ReliableBacklogBytes(int slot);    // bytes waiting in that client's backlog

@@ -8968,6 +8968,28 @@ def geomodroom(s):
     s.check("C limits nobody's carving", int(slot(eb).get("carve_room", 0)) == room, "%s" % slot(eb))
 
 
+def doormodels(s):
+    """doormodels (2026-12-22): a listen host A has made 1500 models of broken doors' pieces: more names than the server
+    info's one message holds. Late joiner C comes in all the same, and has every one of them (the last too)."""
+    srv, a, b, ea, eb = join(s, listen=True)
+    a.cmd("god; notarget; vr_geomod 1")
+    for _ in range(3):  # (over frames, as a game makes them)
+        since = a.mark()
+        a.cmd("vr_geomoddoors fill 500")
+        _, line = a.wait(r"geomoddoors_fill: ", 60, since, "the host's pieces' models")
+        time.sleep(0.5)
+    s.check("the host makes 1500 pieces' models", "made=500 " in line, line.strip())
+    c = s.client("C").start()
+    c.cmd(s.connect_cmd(c))
+    c.wait(r"mp_event: .*joined map=e1m1", 60, what="C joined e1m1")
+    n = int(re.search(r"precached=(\d+)", line).group(1)) - 1
+    for inst in (b, c):
+        since = inst.mark()
+        inst.cmd("vr_geomod_doors_cl models")
+        _, got = inst.wait(r"geomoddoors_cl: models=", 20, since, "%s's models" % inst.name)
+        s.check("%s has every model the host has" % inst.name, "models=%d missing=0" % n in got, "host %d, %s" % (n, got.strip()))
+
+
 GEOMOD_WALK_CORR_MOST = 4.0  # mp_geomod: B's prediction corrections walking through the hole at most, units
 
 
@@ -9011,7 +9033,8 @@ def geomodents(s):
     """geomodents (2026-12-10, 'carve static brush entities ... Would be nice if this was possible'): a listen host A
     on e1m6 carves its func_wall *55 (vr_geomodents_test carve: its own pieces, the hole, drawn as the world); remote
     B, who replays the carve (vr_geomod_net.cpp) from his own copy of the map and of what he has seen of the wall,
-    ends with the host's pieces exactly (their hash: the entity's own group in it) and no fallback taken."""
+    ends with the host's pieces exactly (their hash: the entity's own group in it). The wall out of his sight, he was
+    never sent it: his replay of its promote lacks its pieces and takes the host's (one fallback)."""
     srv, a, b, ea, eb = join(s, listen=True, level="e1m6")
     a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")
     ok, line = geomod_verdict(s, a, "vr_geomodents_test carve 55", "geomodents_carve")
@@ -9021,6 +9044,49 @@ def geomodents(s):
     s.check("B's carved world is the host's (records and hash: the wall's pieces in their group)",
             got and got[0].get("hash") == want.get("hash") and got[0].get("records") == want.get("records") and
             int(want.get("pieces", 0)) > 0, "host %s, B %s" % (want, got))
+    before, was = want, (geomod_stats(b) or [{}])[0]
+    ok, line = geomod_verdict(s, a, "vr_geomodents_test remove 55", "geomodents_remove")
+    s.check("the host's carved wall removed (as QC removes one): its pieces go with it", ok, line)
+    want, got = geomod_synced(s, a, [b])
+    st = (geomod_stats(b) or [{}])[0]
+    s.check("they go on B too (the removal's record, no fallback of its own)",
+            int(want.get("records", 0)) > int(before.get("records", 0)) and
+            int(want.get("pieces", 0)) < int(before.get("pieces", 0)) and
+            all(got[0].get(k) == want.get(k) for k in ("records", "pieces", "hash")) and
+            st.get("mismatches") == was.get("mismatches") and st.get("lost") == "0",
+            "host %s (before %s), B %s, %s (before %s)" % (want, before, got, st, was))
+
+
+def geomodslow(s):
+    """geomodslow (2026-12-22): B's link silent both ways while the host writes him more than his stream holds and
+    carves e1m1 twice: the carves' records wait for him (none written past what he hasn't had: VR_ReliableBacklogBytes),
+    and once his link is back he has them all, replayed as the host made them, none asked for again."""
+    srv, a, b, ea, eb = join(s, listen=True)
+    a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")
+    b.cmd("god; notarget; vr_mp_client_timeout 60")
+    geomod_synced(s, a, [b])
+    since_b = b.mark()
+    b.proxy.blackout = b.proxy.blackout_up = True
+    a.cmd("; wait; ".join(["vr_net_reliable_test %d %d" % (eb, OVERFLOW_BIG)] * OVERFLOW_BIGS))
+    a.wait(r"vr_net_reliable_test: \d+ bytes to player %d" % eb, 10, 0, "the host's writes")
+    for cmd, name in (("vr_geomod_test find", "geomod_find"), ("vr_geomod_test carve", "geomod_carve"),
+                      ("vr_geomodx_test find", "geomodx_find"), ("vr_geomodx_test det1", "geomodx_det1")):
+        ok, line = geomod_verdict(s, a, cmd, name)
+        s.check("the host's %s with B's link silent" % name, ok, line)
+    held = reliable_stats(srv, eb)
+    slot = [x for x in geomod_stats(a) if x.get("slot") == str(eb - 1)]
+    sent, made = (int(x) for x in (slot[0]["records"] if slot else "0/0").split("/"))
+    s.check("the carves' records wait while B's stream is backed up", held.get("now", 0) > 0 and sent < made,
+            "%d of %d written, %s" % (sent, made, held))
+    b.proxy.blackout = b.proxy.blackout_up = False
+    b.wait(r"mp_reliable: %d bytes" % OVERFLOW_BIG, 30, since_b, "B's link back")
+    want, got = geomod_synced(s, a, [b])
+    st = (geomod_stats(b) or [{}])[0]
+    s.check("once it is back B has them all, as the host made them",
+            int(want.get("records", 0)) >= 2 and
+            all(got[0].get(k) == want.get(k) for k in ("records", "boxes", "pieces", "hash")) and
+            st.get("mismatches") == "0" and st.get("lost") == "0" and st.get("answers") == "0",
+            "host %s, B %s, %s" % (want, got, st))
 
 
 def drill(s):
@@ -16218,6 +16284,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomodflood(s)
         elif test == "mp_geomodroom":
             geomodroom(s)
+        elif test == "mp_geomodslow":
+            geomodslow(s)
+        elif test == "mp_doormodels":
+            doormodels(s)
         elif test == "mp_geomodobsidian":
             geomodobsidian(s)
         elif test == "mp_cratergrip":
@@ -16391,6 +16461,8 @@ SUITE = [
     ("mp_telecarve", ()),
     ("mp_geomodflood", ()),
     ("mp_geomodobsidian", ()),
+    ("mp_doormodels", ()),
+    ("mp_geomodslow", ()),
     ("mp_geomodroom", ()),
     ("mp_cratergrip", ()),
     ("mp_geomodents", ()),

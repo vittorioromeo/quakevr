@@ -3,6 +3,7 @@
 "+graboff" "Grab (off hand)"
 "+offhandattack" "Fire (off hand)"
 "vr_kick" "Kick"
+"vr_bullettime" "Bullet time (slow-mo)"
 "+flickreloadright" "Flick reload (right)"
 "+flickreloadleft" "Flick reload (left)"
 "+teleport" "Teleport"

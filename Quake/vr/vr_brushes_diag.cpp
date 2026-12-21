@@ -14,6 +14,7 @@
 #include "gl_model.h"
 #include "world.h"
 #include "Zancle/Base/Macros.hpp"
+#include "vr_api_render.h"
 #include "vr_engine_server.hpp"
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
@@ -280,6 +281,33 @@ void selftest_f()
         {
             Con_Printf("%s", text.cStr());
         }
+    }
+    {
+        // A prism of 16 faces, each of another texture: every face among the textures its slot draws.
+        Brush p = shape(Shape::Cylinder, slo, shi, 2, 1.0, 0, 1.0, 14, tex);
+        for (za::SizeT k = 0; k < p.faces.size(); k++)
+        {
+            const texture_t* t = textureAt(static_cast<int>(k) % za::max(textureCount(), 1));
+            q_strlcpy(p.faces[k].texture, t ? t->name : tex, sizeof(p.faces[k].texture));
+        }
+        Built built;
+        build(&p, built);
+        int undrawn = 0;
+        for (const msurface_t& s : built.surfaces)
+        {
+            bool drawn = false;
+            for (za::SizeT j = 0; j < built.used.size() && j < QVR_BRUSH_SLOT_CMDS; j++)
+            {
+                drawn = drawn || built.used[j] == s.texinfo->texnum;
+            }
+            undrawn += drawn ? 0 : 1;
+        }
+        check(invalid(p) == nullptr && textureCount() > QVR_BRUSH_SLOT_CMDS, "the many-textured prism: a valid brush");
+        check(undrawn == 0,
+              va("the many-textured prism: %d of %d faces not drawn (%d textures)",
+                 undrawn,
+                 static_cast<int>(built.surfaces.size()),
+                 static_cast<int>(built.textures.size())));
     }
     Con_Printf("brush selftest: %d brushes\n", static_cast<int>(samples.size()));
     tally.verdict("brush selftest");

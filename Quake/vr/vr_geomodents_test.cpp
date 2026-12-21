@@ -205,7 +205,8 @@ QVR_DEBUG_CMD void test_f()
     if (!sv.active || !progs::placementPlayer(Cmd_LocalSeat()) || !geomod::enabled() || !sv.worldmodel || sub <= 0 ||
         sub >= sv.worldmodel->numsubmodels)
     {
-        Con_Printf("vr_geomodents_test carve|ghost|untouched|after|nav|remove <submodel>: a game you host, vr_geomod 1\n");
+        Con_Printf(
+            "vr_geomodents_test carve|race|ghost|untouched|after|nav|remove <submodel>: a game you host, vr_geomod 1\n");
         t.check(false, name, "no hosted game with vr_geomod 1, or no such submodel");
         t.verdict(name);
         return;
@@ -298,6 +299,29 @@ QVR_DEBUG_CMD void test_f()
                        before.fraction);
             t.check(after.fraction < 1.f && za::abs(after.fraction - before.fraction) < 0.01f, name, what);
         }
+    }
+    else if (!strcmp(phase, "race"))
+    {
+        // (a blast asks whether an entity carves while another crater's pieces are being made on the pool: they read
+        // the same list of the static entities, which the asking made again in place)
+        probe(sub, 0.0, from, to, half);
+        const bool staged = geomod::stage(to - 40.0, to + 40.0);
+        t.check(staged, name, "a crater's promote under way");
+        int asked = 0, no = 0;
+        for (const double t0 = Sys_DoubleTime(); Sys_DoubleTime() - t0 < 0.3; ++asked)
+        {
+            no += geomod::carvableEntity(num) ? 0 : 1;
+        }
+        geomod::PromoteStats st;
+        bool                 ok = false;
+        while (!geomod::advance(1e9, st, ok))
+        {
+        }
+        geomod::entityPieces(sub, pieces, ghosts);
+        q_snprintf(what, sizeof(what), "asked %d times meanwhile, always carvable (%d no)", asked, no);
+        t.check(asked > 0 && no == 0, name, what);
+        q_snprintf(what, sizeof(what), "the entity's pieces are its own (%d, %d ghosts)", pieces, ghosts);
+        t.check(ok && pieces > 0 && ghosts == 0, name, what);
     }
     else if (!strcmp(phase, "ghost"))
     {

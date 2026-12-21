@@ -152,6 +152,10 @@ typedef struct client_s
 	qboolean		dropasap;			// has been told to go to another level
 	enum sendsignon_e	sendsignon;			// only valid before spawned
 	int				signonidx;
+	// QVR BEGIN: the models' names the server info had no room for, sent after it (VR_SendModelNames)
+	const char		**modelnames;		// the next one, in sv.model_precache; NULL: none, or all sent
+	int				modelnamesat;		// its index
+	// QVR END
 	qboolean		serverinfo_unsent;	// QVR: this level's svc_serverinfo is still in .message: a prespawn, spawn or
 										// begin read now was the client's reply to the level before (SV_SignonReplyStale)
 

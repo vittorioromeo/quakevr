@@ -6,14 +6,15 @@
 #include "client.h"
 #include "gl_model.h"
 #include "vr_testkit.hpp"
+#include "vr_brush_view.hpp"
 #include "vr_geomoddoors_frac.hpp"
 #include "vr_geomoddoors.hpp"
 namespace qvr::geomoddoors
 {
 namespace
 {
-// vr_geomod_doors_cl <model>: this client's entities drawing brush model <model> ("*5") in the last message: where
-// (the multiplayer test's: a remote client sees the door's body move and the door itself gone).
+// vr_geomod_doors_cl <model> | models: this client's entities drawing brush model <model> ("*5") in the last message:
+// where (the multiplayer test's: a remote client sees the door's body move and the door itself gone).
 QVR_DEBUG_CMD void doorsClient_f()
 {
     if (Cmd_Argc() < 2 || cls.state != ca_connected || !cl_entities)
@@ -23,6 +24,18 @@ QVR_DEBUG_CMD void doorsClient_f()
     }
     const char* name  = Cmd_Argv(1);
     int         drawn = 0;
+    if (!strcmp(name, "models"))
+    {
+        // vr_geomod_doors_cl models: how far this client's list of the server's models goes, and the gaps in it
+        int last = 0, held = 0;
+        for (int i = 1; i < MAX_MODELS; i++)
+        {
+            last = brushview::modelName(i) ? i : last;
+            held += brushview::modelName(i) ? 1 : 0;
+        }
+        Con_Printf("geomoddoors_cl: models=%d missing=%d\n", last, last - held);
+        return;
+    }
     for (int i = 1; i < cl.num_entities; i++)
     {
         const entity_t& e = cl_entities[i];

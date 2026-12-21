@@ -529,6 +529,8 @@ void SV_SendServerinfo (client_t *client)
 	const char		**s;
 	char			message[2048];
 	int				i; //johnfitz
+	const char		**sounds = sv.sound_precache; // QVR
+	const int		namesroom = VR_ModelNamesRoom (sounds); // QVR
 
 	MSG_WriteByte (&client->message, svc_print);
 	sprintf (message, "%c\nFITZQUAKE %1.2f SERVER (%i CRC)\n", 2, FITZQUAKE_VERSION, qcvm->crc); //johnfitz -- include fitzquake version
@@ -556,12 +558,15 @@ void SV_SendServerinfo (client_t *client)
 	MSG_WriteString (&client->message, PR_GetString(qcvm->edicts->v.message));
 
 	//johnfitz -- only send the first 256 model and sound precaches if protocol is 15
-	for (i = 1, s = sv.model_precache+1; *s; s++,i++)
+	// QVR: those there is no room for follow the message (VR_SendModelNames)
+	for (i = 1, s = sv.model_precache+1; *s && client->message.cursize + (int) strlen (*s) < namesroom; s++,i++)
 		if (sv.protocol != PROTOCOL_NETQUAKE || i < 256)
 			MSG_WriteString (&client->message, *s);
+	client->modelnames = *s ? s : NULL; // QVR
+	client->modelnamesat = i; // QVR
 	MSG_WriteByte (&client->message, 0);
 
-	for (i = 1, s = sv.sound_precache+1; *s; s++, i++)
+	for (i = 1, s = sounds+1; *s; s++, i++) // QVR: was sv.sound_precache
 		if (sv.protocol != PROTOCOL_NETQUAKE || i < 256)
 			MSG_WriteString (&client->message, *s);
 	MSG_WriteByte (&client->message, 0);
@@ -1606,7 +1611,7 @@ void SV_SendClientMessages (void)
 				// QVR END
 				continue;	// don't send out non-signon messages
 			}
-			if (host_client->sendsignon == PRESPAWN_SIGNONBUFS)
+			if (host_client->sendsignon == PRESPAWN_SIGNONBUFS && VR_SendModelNames (host_client)) // QVR: the models' names first
 			{
 				qboolean local = SV_IsLocalClient (host_client);
 				while (host_client->signonidx < sv.num_signon_buffers)

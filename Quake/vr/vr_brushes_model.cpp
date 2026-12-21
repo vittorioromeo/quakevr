@@ -25,6 +25,7 @@
 #include "vr_brushes.hpp"
 #include "vr_brushes_internal.hpp"
 #include "vr_geom.hpp"
+#include "vr_api_render.h"
 #include "vr_brush_materials.hpp"
 #include "vr_lightfixtures.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -510,6 +511,13 @@ bool buildTextures(const BrushBuild& bb, Built& out)
                 index = static_cast<int>(i);
             }
         }
+        // (a slot draws QVR_BRUSH_SLOT_CMDS textures: a face of one more takes one of theirs, its own kind's if there
+        // is one -- it was not drawn, a hole in the brush)
+        for (za::SizeT i = 0; index < 0 && out.textures.size() >= QVR_BRUSH_SLOT_CMDS && i < out.textures.size(); i++)
+        {
+            index = out.textures[i] && t && out.textures[i]->type == t->type ? static_cast<int>(i) : -1;
+        }
+        index = index < 0 && out.textures.size() >= QVR_BRUSH_SLOT_CMDS ? 0 : index;
         if (index < 0)
         {
             out.textures.pushBack(t);

@@ -5,6 +5,7 @@
 #include "vr_alloccount.h"
 #include "vr_api_runtime.h"
 #include "vr_brush_view.hpp"
+#include "vr_geomoddoors_frac.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -198,7 +199,8 @@ constexpr int serverInfoMargin = 16384;
         const bool brush = isBrushName(name);
         other += brush ? 0 : 1;
         registry.brushNames += brush ? 1 : 0;
-        names += brush ? 0 : static_cast<int>(ZA_STRLEN(name)) + 1;
+        // (a broken door's pieces' not counted: names that don't fit follow the message, VR_SendModelNames)
+        names += brush || geomoddoors::frac::isModel(name) ? 0 : static_cast<int>(ZA_STRLEN(name)) + 1;
     }
     for (int i = 1; sv.active && i < MAX_SOUNDS && sv.sound_precache[i]; i++)
     {

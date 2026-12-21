@@ -62,7 +62,18 @@ namespace
 constexpr za::U8 breakable = 0, bedrock = 1, skyKind = 2;
 
 // This map's carve (the server's world: emptied with it).
-struct State
+// geomodents: the static brush entities (refreshEntities: made on the main thread, read by promote's pool). By submodel
+// what carves take now (0 none, entSolid, entGhost) and its server edict (0: none, a static entity's);
+// [world brush - worldCount]: its submodel.
+struct EntityList
+{
+    za::Vector<za::U8>  entKind;
+    za::Vector<int>     entEdict;
+    za::Vector<za::U16> brushSub;
+    int                 worldCount = 0;
+};
+
+struct State : EntityList
 {
     za::Vector<za::U8> kind; // [world brush]: breakable, bedrock, skyKind; empty: not classified yet
     int                bedrockCount = 0, skyCount = 0;
@@ -73,15 +84,8 @@ struct State
     const qmodel_t*         zonesWorld  = nullptr;
     double                  zonesRadius = -1.0;
     double                  coreDepth   = 0.0;
-    // geomodents: the static brush entities (refreshEntities: made on the main thread, read by promote's pool). The
-    // lump's list for its world; by submodel what carves take now (0 none, entSolid, entGhost) and its server edict
-    // (0: none, a static entity's); [world brush - worldCount]: its submodel. The submodels whose pieces a live edict
-    // owns (serverFrame's check).
-    za::Vector<za::U8>  entKind;
-    za::Vector<int>     entEdict;
-    za::Vector<za::U16> brushSub;
-    int                 worldCount = 0;
-    za::Vector<int>     owned;
+    // geomodents: the submodels whose pieces a live edict owns (serverFrame's check).
+    za::Vector<int> owned;
 };
 State state; // seat-shared: the server's world carved (one world)
 
@@ -121,11 +125,8 @@ void reset()
     state.zonesWorld  = nullptr;
     state.zonesRadius = -1.0;
     carveIndex.lumpStatics.clear();
-    carveIndex.lumpWorld = nullptr;
-    state.entKind.clear();
-    state.entEdict.clear();
-    state.brushSub.clear();
-    state.worldCount = 0;
+    carveIndex.lumpWorld            = nullptr;
+    static_cast<EntityList&>(state) = EntityList{};
     state.owned.clear();
     ++carveIndex.version;
     hull::clearCarved(); // (the collision's carve emptied too: it needs no world, which may be gone)
@@ -277,27 +278,25 @@ constexpr double openAreaMin = 1.0; // (square units: a face with less open spac
 // geomodents: the static brush entities (vr_geomod.hpp, "Static brush entities").
 
 // The lump's static brush entities checked against the game now (main thread: before a promote's job, at setBoxes):
-// State::entKind, entEdict, brushSub. A server's: each one's edict as it spawned (solid as a func_wall, not as a
+// an EntityList. A server's: each one's edict as it spawned (solid as a func_wall, not as a
 // func_illusionary), or made static; a remote client's: an entity seen so, or a static entity of it.
-void refreshEntities()
+[[nodiscard]] EntityList readEntities()
 {
+    EntityList      out;
     const qmodel_t* w    = world();
     const int       subs = w ? za::max(w->numsubmodels, 0) : 0;
-    state.entKind.clear();
-    state.entKind.resize(static_cast<za::SizeT>(subs), 0);
-    state.entEdict.clear();
-    state.entEdict.resize(static_cast<za::SizeT>(subs), 0);
-    state.worldCount = hull::worldSolidCount();
-    state.brushSub.clear();
-    state.brushSub.resize(static_cast<za::SizeT>(za::max(0, hull::worldSolidTotal() - state.worldCount)), 0);
+    out.entKind.resize(static_cast<za::SizeT>(subs), 0);
+    out.entEdict.resize(static_cast<za::SizeT>(subs), 0);
+    out.worldCount = hull::worldSolidCount();
+    out.brushSub.resize(static_cast<za::SizeT>(za::max(0, hull::worldSolidTotal() - out.worldCount)), 0);
     if (!w)
     {
-        return;
+        return out;
     }
     ensureLumpStatics();
     if (carveIndex.lumpStatics.empty())
     {
-        return;
+        return out;
     }
     za::Vector<za::U8> seen(static_cast<za::SizeT>(subs), 0); // (entSolid, entGhost: as the game has it)
     const auto see = [&](const char* name, const float* origin, const float* angles, int frame, int alpha, za::U8 k)
@@ -320,9 +319,9 @@ void refreshEntities()
                 continue;
             }
             const int sub = subOfName(sv.models[idx]->name);
-            if (sub > 0 && sub < subs && state.entEdict[static_cast<za::SizeT>(sub)] == 0)
+            if (sub > 0 && sub < subs && out.entEdict[static_cast<za::SizeT>(sub)] == 0)
             {
-                state.entEdict[static_cast<za::SizeT>(sub)] = e;
+                out.entEdict[static_cast<za::SizeT>(sub)] = e;
             }
             const int solid = static_cast<int>(ed->v.solid);
             see(sv.models[idx]->name,
@@ -360,16 +359,23 @@ void refreshEntities()
         {
             continue;
         }
-        state.entKind[static_cast<za::SizeT>(se.model)] = k;
+        out.entKind[static_cast<za::SizeT>(se.model)] = k;
         for (int i = first; i < first + count; ++i)
         {
-            const za::SizeT at = static_cast<za::SizeT>(i - state.worldCount);
-            if (at < state.brushSub.size())
+            const za::SizeT at = static_cast<za::SizeT>(i - out.worldCount);
+            if (at < out.brushSub.size())
             {
-                state.brushSub[at] = static_cast<za::U16>(se.model);
+                out.brushSub[at] = static_cast<za::U16>(se.model);
             }
         }
     }
+    return out;
+}
+
+// The state's list made again: never while a staged promote's job reads it (stage and setBoxes drop that first).
+void refreshEntities()
+{
+    static_cast<EntityList&>(state) = readEntities();
 }
 
 // World brush i's model (0: the world's own; else the static brush entity's submodel, refreshEntities').
@@ -2211,12 +2217,13 @@ bool carvableEntity(int num)
     {
         return false;
     }
-    refreshEntities();
-    for (za::SizeT sub = 1; sub < state.entEdict.size(); ++sub)
+    // (as they are now, the state's left alone: a staged promote's job may be reading it)
+    const EntityList now = readEntities();
+    for (za::SizeT sub = 1; sub < now.entEdict.size(); ++sub)
     {
-        if (state.entEdict[sub] == num)
+        if (now.entEdict[sub] == num)
         {
-            return state.entKind[sub] != 0;
+            return now.entKind[sub] != 0;
         }
     }
     return false;

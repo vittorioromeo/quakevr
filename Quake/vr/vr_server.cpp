@@ -2256,6 +2256,41 @@ extern "C" int VR_ReliableBacklogBytes(int slot)
     return backlogBytes(slot);
 }
 
+extern "C" int VR_ModelNamesRoom(const char* const* soundNames)
+{
+    constexpr int othersMost = 4096; // (the map's title and package, the signon)
+    if (!vrProtocol())
+    {
+        return MAX_MSGLEN; // (Quake's clients know no late names: all in the one message, as Quake)
+    }
+    int sounds = 0;
+    for (int i = 1; i < MAX_SOUNDS && soundNames[i]; i++)
+    {
+        sounds += static_cast<int>(ZA_STRLEN(soundNames[i])) + 1;
+    }
+    return MAX_MSGLEN - othersMost - sounds;
+}
+
+extern "C" int VR_SendModelNames(client_t* client)
+{
+    sizebuf_t& m = client->message;
+    for (; client->modelnames && client->modelnamesat < MAX_MODELS && *client->modelnames;
+         client->modelnames++, client->modelnamesat++)
+    {
+        const char* name = *client->modelnames;
+        if (m.cursize + 4 + static_cast<int>(ZA_STRLEN(name)) + 1 > backlogSpillAt)
+        {
+            return 0; // (the rest once these went)
+        }
+        MSG_WriteByte(&m, svc_quakevr);
+        MSG_WriteByte(&m, QVR_SVC_PRECACHE_MODEL);
+        MSG_WriteShort(&m, client->modelnamesat);
+        MSG_WriteString(&m, name);
+    }
+    client->modelnames = nullptr;
+    return 1;
+}
+
 extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
 {
     const int slot = static_cast<int>(client - svs.clients);

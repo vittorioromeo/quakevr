@@ -835,7 +835,8 @@ void resetBodyEquipment()
         byMode(cycle("Activation", vr_menu_bullettime, bulletTimeChoices())
                    .help("What starts and stops bullet time (the world slowed while the gadget's TIME meter lasts). "
                          "Wrist Gadget: tap its screen hard with your other hand (or the butt of its gun). A thumbstick "
-                         "press: that press does only this (never its bound key), and the screen tap does nothing. More: "
+                         "press: that press does only this (never its bound key), and the screen tap does nothing. For any "
+                         "other button, bind Bullet Time in Controller Bindings: it works beside these. More: "
                          "Advanced Settings > Combat > Bullet Time."),
                keyRow("Activation", vr_flat_key_bullettime)
                    .help("The key that starts and stops bullet time on the desktop screen (the world slowed while the TIME "
