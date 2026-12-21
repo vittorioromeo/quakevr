@@ -237,6 +237,8 @@ void relatchForView();
 // Updated at most once per host frame; valid only while connected to a VR-protocol server (or demoViewOnly()).
 #if !defined(QVR_SERVER_TU) && !defined(QVR_SHARED_TU)
 [[nodiscard]] State& current();
+// The state as it stands, not updated: the last frame's until something asks for this one's (current()).
+[[nodiscard]] const State& lastPosed();
 #endif
 
 // A demo of another protocol (id's demo1-3) played on the Quest (or under -glescompat): the head placed for the eyes,

@@ -74,6 +74,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_geom.hpp"
 #include "vr_api_core.h"
+#include "vr_api_runtime.h"
 #include "vr_api_host.h"
 #include "vr_api_fs.h"
 
@@ -1351,9 +1352,15 @@ bool demoViewOnly()
     return cls.demoplayback && !(cl.protocolflags & PRFL_QUAKEVR) && (VR_Android() || VR_GLESCompat());
 }
 
+const State& lastPosed()
+{
+    return rig().state;
+}
+
 State& current()
 {
-    if (rig().stateFrame != host_framecount)
+    // Only the main thread poses them (its scratch, the client's state): a worker asking first gets the last pose.
+    if (rig().stateFrame != host_framecount && VR_OnMainThread())
     {
         rig().stateFrame = host_framecount;
         handsUpdate();
