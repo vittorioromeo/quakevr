@@ -1116,11 +1116,18 @@ int aaRowsState()
             "Advanced Settings > Graphics > Grass.");
 }
 
-// Rain (vr_weather.cpp): the Display page's and the hub's hut's.
+// Weather Effects (vr_weather.hpp; his request 2026-12-21): the Display page's and the hub's hut's.
 [[nodiscard]] Item rainRow()
 {
-    return toggle("Rain", "vr_rain")
-        .help("Rain on the maps that have it, seen and heard: it stops at roofs, so you can take shelter. Off: none.");
+    return cycle("Weather Effects",
+                 vr_rain,
+                 {{1.f, "Authored + Random"}, {2.f, "Authored Only"}, {3.f, "Always Random"}, {0.f, "Off"}})
+        .help(
+            "Rain, wind, wet ground and storms, seen and heard; the rain stops at roofs, so you can take shelter. "
+            "Authored + Random: a map's own weather, and random weather on maps without any. Authored Only: only "
+            "maps' own. Always Random: random weather on every map. The random weather follows the game's seed (the "
+            "crates' and barrels'): the same map, the same weather for everyone in the game. Off: no rain, wet ground or "
+            "storm.");
 }
 
 // Lightning Flashes (vr_lightning.cpp), beside Rain.

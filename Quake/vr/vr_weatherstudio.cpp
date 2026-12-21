@@ -460,13 +460,29 @@ void drawWindow()
     if (shown)
     {
         ImGui::Text("%s  (campaign: %s)", weather::map(), weather::campaign());
-        ImGui::TextDisabled("%s",
-                            weather::ownEntry()   ? "This map has weather of its own"
-                            : weather::hasEntry() ? "The whole campaign's weather"
-                                                  : "No weather set: clear, and everyone's own wind");
+        if (weather::randomNow())
+        {
+            ImGui::TextDisabled("Random weather: \"%s\" (seed %u); Save makes it this map's own",
+                                weather::randomName(),
+                                static_cast<unsigned>(weather::randomSeed()));
+        }
+        else
+        {
+            ImGui::TextDisabled("%s",
+                                weather::ownEntry()   ? "This map has weather of its own"
+                                : weather::hasEntry() ? "The whole campaign's weather"
+                                                      : "No weather set: clear, and everyone's own wind");
+        }
         if (vr_rain.value == 0.f)
         {
-            ImGui::TextWrapped("Rain is off in Options > Display and Graphics: nothing is drawn or heard.");
+            ImGui::TextWrapped(
+                "Weather Effects are off in Options > Display and Graphics: no rain or storm is drawn or heard.");
+        }
+        else if (vr_rain.value == 3.f)
+        {
+            ImGui::TextWrapped(
+                "Weather Effects are Always Random: Save writes this map's line, not used until "
+                "Authored + Random or Authored Only.");
         }
         saveRow();
         ImGui::Separator();

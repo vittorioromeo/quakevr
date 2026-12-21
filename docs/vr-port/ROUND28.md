@@ -17962,6 +17962,43 @@ back in the middle of the head with vr_snd_flat_hands 0, VR unchanged.
   code's names (geomod::extreme(), the protect test's `extreme` part) unchanged. Promote Humanoids' Extreme is another
   setting, left alone.
 
+## weathermode: Weather Effects, four choices, seeded random weather (branch agent/weathermode, 2026-12-21)
+
+His request: the Rain option becomes **Weather Effects** with four choices, and maps without weather of their own get
+random weather from the same seed as the crates and barrels, the same for everyone in a game.
+
+- **The setting** (Options > Display and Graphics, and the hub's hut): `vr_rain` kept (old configs: 0 Off, 1 the
+  default), now a cycle in the asked order: Authored + Random (1, default), Authored Only (2), Always Random (3), Off (0).
+  Authored + Random: a map's own line in weather.txt (or its campaign's) wins, else a random draw. Always Random ignores
+  the file. Off: no rain, wet look or storm, seen or heard: `lightning::stormy()` now gates on it too (before, Rain off
+  left a map's storm flashing and thundering). A map's own wind still blows with Off, as Rain off had it (weather_test
+  asserts it).
+- **The draw** (vr_weather.cpp `pick`): kinds in `quakevr/data/weather_random.txt`, each a chance (weights summing to
+  100) and a `lo..hi` range per weather.txt key: clear 34, damp 7 (wet ground, a breeze), windy 7, drizzle 15, rain 16,
+  storm 14 (rain, gusts, lightning), downpour 7; ranges taken from the authored lines' families. The kind and each value
+  come from one xoroshiro stream seeded by splitmix of (FNV of the map's name, the seed, a salt); values kept to a
+  hundredth (the same on every machine, and as the Studio writes them). 600 seeds on e1m3: all 7 kinds, 32% clear.
+- **The seed**: `vr_weather_seed`, a new non-archived QVR_RULE cvar the server sets at each map load to the map content
+  seed (`srvrandom::chooseMapSeed`/`restoreMapSeed`: the run's seed mixed, a saved game's, `vr_map_seed`, or fresh per
+  load outside a run), so the server-rules channel (QVR_SVC_RULES, with the spawn state) carries it to guests: no
+  protocol change, QVR_NET_VERSION 77. A beta-13 guest skips the unknown rule (draws from the map name alone). The client
+  re-picks when the seed or the choice changes (`weather::frame`), so a guest's draw follows the rule's arrival.
+- **A guest's choice**: Weather Effects is each player's own (not a rule): same defaults, same weather; his Off turns it
+  off for him alone; a different choice of his own (Authored Only vs Always Random) is his to see. Only the seed is the
+  host's.
+- **Tests' stability**: in a test session (`vr_backend mock`) the map seed is 0 unless `vr_map_seed`; there Authored +
+  Random draws nothing, so no existing test's picture or timing changes. Always Random still draws (map name alone).
+- **The Weather Studio** says "Random weather: <kind> (seed N)"; its Save keeps a drawn weather as the map's own line.
+  `vr_weather` prints the kind and seed.
+- **Indoor maps**: the draw only sets numbers; the rain map lets rain fall only under open sky (no sky: nothing made),
+  as for authored weather. Checked on e1m1 (sky) and e1m3.
+- **Tests**: `vr_weathermode_test` (vr_weather_test.cpp; `report` prints one `weathermode:` line, `open [yaw]` stands
+  you in the open for pictures): the same seed+map the same, seeds varied (kinds, clear share, storms), other maps
+  differ, Authored Only = the file, Authored + Random keeps a map's own / draws on one without, Always Random = the
+  seed's draw, a new seed re-picks, Off none. mp_test `mp_weathermode`: listen host with a map seed on e1m3, a VR guest
+  with another seed of his own: the same kind and values under Authored + Random and Always Random; his Off his alone;
+  his own seed back on leaving. `vr_lightning_test` now isolates its storm with Authored Only (2) instead of Rain off.
+- Cost: none new where no weather is drawn; a drawn rain costs what authored rain costs (the rain map bake at load).
 ## trailerflat: the trailer tools in flat play; Y marks the moment; Randomize covers every look; HDR checked (branch agent/trailerflat, 2026-12-21)
 
 His words: "Trailer mode is unnecessary, I will tweak the options myself. Please ensure that log highlights and the mark

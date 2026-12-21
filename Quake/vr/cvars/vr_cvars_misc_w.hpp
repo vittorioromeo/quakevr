@@ -46,6 +46,7 @@ extern cvar_t vr_wounds_debug;
 extern cvar_t vr_wounds_budget;
 extern cvar_t vr_wounds_budget_wait;
 extern cvar_t vr_wounds_splash_budget;
+extern cvar_t vr_weather_seed;
 extern cvar_t vr_waveeditor_width;
 extern cvar_t vr_waveeditor_distance;
 extern cvar_t vr_wofs_version;

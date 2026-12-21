@@ -45,6 +45,12 @@ Flat-screen or VR: The burst rifle's rounds (yours and the grunts') are a 7.62x3
 Flat-screen: Your own gunshots, reloads and hand sounds play from the gun in your hand, a little ahead and to the right, in the room's reverb, as in VR; before, they sat dry in the middle of your head. Turn and the shot stays with the gun. {tags:flatscreen,weapons,audio} {test:flat_crouch_guns}
 Flat-screen or VR: Start the game with a fresh config (or one that still had the old 0.7 volume): Options' Sound Volume shows 100%, and the game is clearly louder than before. A volume you set yourself (say 50%) stays as you set it after the update. {tags:vr,flatscreen,audio} {test:hub_start}
 Flat-screen or VR: Advanced Settings > World > Destructible World cycles Off, Normal, Unrestricted (no "Extreme"), and its help explains Unrestricted. The hub's Next Run panel and Run Setup's Destruction row say Unrestricted too, and typing "extreme" or "unrestricted" in the menu's search finds the row. {tags:vr,flatscreen} {test:hub_start}
+Flat-screen or VR: Open Options > Display and Graphics: the old Rain row is now Weather Effects, with four choices: Authored + Random, Authored Only, Always Random, Off. {tags:flatscreen,vr,menus} {test:vrstart}
+Flat-screen or VR: With Weather Effects on Authored + Random, play e1m3 (no weather of its own) a few times from a new game: sometimes a clear day, sometimes drizzle, rain, wind, or a storm with lightning. {tags:flatscreen,vr,graphics} {test:grass_cut_e1m3}
+Flat-screen or VR: With Weather Effects on Authored + Random, load e1m1: its own light rain falls as before, never a random one. {tags:flatscreen,vr,graphics} {test:e1m1_fresh}
+Flat-screen or VR: Set Weather Effects to Always Random on e1m1: its own rain gives way to random weather; back to Authored Only: its own rain again. {tags:flatscreen,vr,graphics,menus} {test:e1m1_fresh}
+Flat-screen or VR: Set Weather Effects to Off in the hub's storm: no rain, no wet ground, no flashes and no thunder. {tags:flatscreen,vr,graphics,audio} {test:vrstart_storm}
+Flat-screen or VR: Host a co-op game on a map without its own weather and let a friend join: you both get the same random weather; his own Weather Effects Off turns it off for him alone. {tags:flatscreen,vr,multiplayer} {test:grass_cut_e1m3}
 
 [1. Hub: island and weather]
 
