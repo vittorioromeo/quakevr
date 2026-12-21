@@ -35,6 +35,7 @@ Tests:
     campfollow (mpcampaign) a joining client plays the server's campaign (QVR_SVC_CAMPAIGN): rogue's client on a Quake
              start, Quake's on a Scourge of Armagon start (in place), Quoth's (left, switched, joined again), its own
              campaign back after each leave; a client lacking the campaign's data refused with what is missing.
+    weathermode (weathermode) the random weather: a guest draws the host's (its seed a server rule); his own Off his alone
     guestpanels, guestpanels_dedicated   a guest at vrstart's Next Run panel: locked, the host's choices shown, his own
              picks kept; whose values the run starts with, from a listen host and a dedicated server
     hubmode (hubmode) in the hub a coop guest sees the host's choice: the ray on its pillar, the Next Run panel's rows;
@@ -1192,6 +1193,64 @@ def hubmode(s):
     b.cmd("vr_activestartpaknameidx")
     _, own = b.wait(r'"vr_activestartpaknameidx" is "', 20, since, "B's own choice")
     s.check("B's own choice was another one all along", '"3"' in own, own.strip())
+    s.check("no Host_Error on either", a.find(r"Host_Error", 0) is None and b.find(r"Host_Error", 0) is None, "")
+
+
+def weathermode(s):
+    """(weathermode) The random weather in a mixed game: a listen host (A, flat) on e1m3 (no weather of its own) with a map
+    seed (vr_map_seed), B (VR) joins with another seed of his own: both draw the same kind with the same values from the
+    host's seed (vr_weather_seed, a server rule) under Authored + Random and under Always Random; B's own Off turns it off
+    for him alone; B leaves: his own seed back."""
+    a = s.server(dedicated=False, flat=True, name="A").start()
+    a.cmd("disconnect; maxplayers 4; listen 1; coop 1; deathmatch 0; skill 1; vr_map_seed 4243; vr_rain 1; map e1m3; "
+          "vr_mp_status")
+    a.wait(r"mp_server: map=e1m3", 120, what="the server on e1m3")
+    a.wait(r"mp_event: .*joined map=e1m3", 120, what="A on e1m3")
+    a.cmd("god; notarget")
+    b = s.client("B").start()
+    b.cmd("vr_weather_seed 99; vr_rain 1")
+
+    def report(g, what):
+        """g's "weathermode:" line -> {field: value}."""
+        since = g.mark()
+        g.cmd("vr_weathermode_test report")
+        _, line = g.wait(r"weathermode: map=", 20, since, what)
+        return dict(kv.split("=", 1) for kv in line.split("weathermode: ", 1)[1].split())
+
+    def same_weather(when, look=("random", "name", "seed", "rain", "wind", "winddir", "gust", "lightning", "wet", "puddles")):
+        ra, rb = report(a, "A's weather %s" % when), report(b, "B's weather %s" % when)
+        for _ in range(30):  # (B's next frame picks again after the rule arrives: a look or two)
+            if all(ra.get(k) == rb.get(k) for k in look):
+                break
+            rb = report(b, "B's weather %s" % when)
+        s.check("%s: a random draw from the host's seed" % when, ra.get("random") == "1" and ra.get("seed") == "4243",
+                str(ra))
+        s.check("%s: B has the host's weather" % when, all(ra.get(k) == rb.get(k) for k in look),
+                "A %s, B %s" % (ra, rb))
+        return ra, rb
+
+    since = b.mark()
+    b.cmd(s.connect_cmd(b))
+    b.wait(r"mp_event: .*joined map=e1m3", 120, since, "B on e1m3")
+    same_weather("B joined, Authored + Random")
+    a.cmd("vr_rain 3")
+    b.cmd("vr_rain 3")
+    same_weather("both Always Random")
+    b.cmd("vr_rain 0")
+    rb = {}
+    for _ in range(30):
+        rb = report(b, "B's weather, his own Off")
+        if rb.get("random") == "0":
+            break
+    ra = report(a, "A's weather, B's Off")
+    s.check("B's own Off: no rain or storm for him", rb.get("raining") == "0" and rb.get("stormy") == "0" and
+            rb.get("random") == "0", str(rb))
+    s.check("B's Off is his alone: the host keeps his", ra.get("random") == "1" and ra.get("seed") == "4243", str(ra))
+    b.cmd("disconnect")
+    since = b.mark()
+    b.cmd("vr_weather_seed")
+    _, own = b.wait(r'"vr_weather_seed" is "', 20, since, "B's own seed")
+    s.check("B left: his own seed back", '"99"' in own, own.strip())
     s.check("no Host_Error on either", a.find(r"Host_Error", 0) is None and b.find(r"Host_Error", 0) is None, "")
 
 
@@ -15888,6 +15947,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             grab(s)
         elif test == "mp_hubmode":
             hubmode(s)
+        elif test == "mp_weathermode":
+            weathermode(s)
         elif test in ("mp_guestpanels", "mp_guestpanels_dedicated"):
             guestpanels(s, dedicated=test.endswith("_dedicated"))
         elif test == "mp_campfollow":
@@ -16186,6 +16247,7 @@ SUITE = [
     ("mp_campaign_listen", ()),
     ("mp_campfollow", ()),
     ("mp_hubmode", ()),
+    ("mp_weathermode", ()),
     ("mp_guestpanels", ()),
     ("mp_guestpanels_dedicated", ()),
     ("mp_maplabels", ()),

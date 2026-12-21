@@ -25,6 +25,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
+#include "cvar.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_cvars.hpp"
 #include "Zancle/Chrono/Clock.hpp"
@@ -79,6 +80,16 @@ void mapSeedInfo_f()
                vr_fresh_map_seeds.string,
                vr_map_seed.string);
 }
+
+// The random weather's seed (vr_weather.hpp), a server rule: this map's content seed, so the same seed and map give the
+// same weather to every player in the game (vr_serverrules.cpp sends it with the spawn state).
+void publishWeatherSeed()
+{
+    if (static_cast<za::U32>(vr_weather_seed.value) != currentMapSeed)
+    {
+        Cvar_SetValueQuick(&vr_weather_seed, static_cast<float>(currentMapSeed));
+    }
+}
 } // namespace
 
 void chooseMapSeed(bool fromSave)
@@ -123,6 +134,7 @@ void chooseMapSeed(bool fromSave)
         mapSeedWhy     = "fresh";
     }
     Con_DPrintf("map seed %u (%s)\n", static_cast<unsigned>(currentMapSeed), mapSeedWhy);
+    publishWeatherSeed();
 }
 
 za::U32 freshSeed(za::U32 range)
@@ -139,6 +151,7 @@ void restoreMapSeed(za::U32 seed)
 {
     currentMapSeed = seed & 0xFFFFFFu;
     mapSeedWhy     = seed ? "the saved game's" : "the saved game's: none";
+    publishWeatherSeed();
 }
 
 za::U32 mapSeed()

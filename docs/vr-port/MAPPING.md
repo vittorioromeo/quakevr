@@ -265,6 +265,17 @@ has a slider for each key, shows what is sheltered, and writes the line with Sav
   show a bolt in the sky (0.5). `thunder`: how loud it is, times the usual (0: silent). A strike never hits anything.
 - A key left out is as usual. A map without a line (and without its campaign's) is exactly as before.
 
+**Random weather** (Options > Display and Graphics > **Weather Effects**, `vr_rain`): Authored + Random (1, the default)
+gives a map its line, and a map without one random weather; Authored Only (2) only the lines; Always Random (3) ignores
+the file; Off (0) no rain, wet ground or storm (a map's own wind still blows). The kinds are in
+`quakevr/data/weather_random.txt`: clear (a third of the time), damp, windy, drizzle, rain, storm and downpour, each a
+chance and a range for each key, with the keys above. A map draws one from its name and the server's seed
+(`vr_weather_seed`: the map content seed of `vr_srvrandom.hpp`, the crates' and barrels', a server rule its guests
+get): the same seed and map give everyone in the game the same weather, at every load; in a run the seed is the run's.
+A player's own Weather Effects choice is his (Off turns it off for him alone). `vr_weather` says which kind was drawn;
+the Weather Studio's Save keeps a drawn one as the map's own line. In a test session (`vr_backend mock`) without a map
+seed (`vr_map_seed`), Authored + Random draws none.
+
 **Trees that sway.** The cut-out (`{`) faces of a brush entity (func_illusionary, func_wall...) whose texture has bough,
 twig, branch, leaf, leaves, fern or foliage in its name sway in the map's wind. Give each bough a texture placement of its own:
 the faces that share one swing as one, about the vertex nearest the bottom edge of the picture (its foot, at the trunk).

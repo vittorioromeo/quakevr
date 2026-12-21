@@ -24,12 +24,17 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/StringView.hpp"
 
 #include "cvars/vr_cvars_misc_r.hpp"
+#include "vr_cvars.hpp" // (vr_backend, vr_weather_seed)
 #include "vr_api_content.h"
+#include "vr_surface_material.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_files.hpp"
 #include "vr_geom.hpp"
@@ -57,7 +62,8 @@ namespace qvr::weather
 namespace
 {
 
-constexpr float DEGREES = 3.14159265f / 180.f;
+constexpr float       DEGREES        = 3.14159265f / 180.f;
+constexpr const char* randomFileName = "data/weather_random.txt";
 
 // clang-format off
 constexpr Key keyTable[] = {
@@ -92,17 +98,35 @@ constexpr Key keyTable[] = {
 // clang-format on
 constexpr int keyCount = static_cast<int>(sizeof(keyTable) / sizeof(keyTable[0]));
 
+// A kind of random weather (data/weather_random.txt): its chance, and each key's range.
+struct Range
+{
+    const Key* key;
+    float      lo, hi;
+};
+struct Preset
+{
+    za::String        name;
+    int               chance{0};
+    za::Vector<Range> ranges;
+};
+
 struct State
 {
-    za::Vector<Entry> entries;
-    Weather           now;
-    bool              has{false}, own{false};
-    const char*       testFile{nullptr};
-    char              pathText[MAX_OSPATH]{};
-    glm::vec2         bakedSlope{0.f};
-    bool              baked{false}; // the rain map made for this map at bakedSlope (or tried: no sky)
-    double            slopeAt{0.0}; // realtime the slope wanted last changed
-    glm::vec2         slopeWanted{0.f};
+    za::Vector<Entry>  entries;
+    za::Vector<Preset> presets; // (read once: the shipped file)
+    bool               presetsRead{false};
+    Weather            now;
+    bool               has{false}, own{false};
+    bool               random{false}; // now: a random pick (pickSeed, picked), not the file's
+    za::U32            pickSeed{0};
+    za::String         picked;
+    const char*        testFile{nullptr};
+    char               pathText[MAX_OSPATH]{};
+    glm::vec2          bakedSlope{0.f};
+    bool               baked{false}; // the rain map made for this map at bakedSlope (or tried: no sky)
+    double             slopeAt{0.0}; // realtime the slope wanted last changed
+    glm::vec2          slopeWanted{0.f};
 };
 State state; // seat-shared: the map's weather
 
@@ -234,14 +258,98 @@ void load()
     return nullptr;
 }
 
-// What the file says of this map: its own line, else its campaign's.
+// "lo..hi" or one number -> the range (lo == hi), kept in the key's.
+[[nodiscard]] Range rangeOf(const Key& k, const char* text)
+{
+    const char* dots = strstr(text, "..");
+    float       lo   = static_cast<float>(atof(text));
+    float       hi   = dots ? static_cast<float>(atof(dots + 2)) : lo;
+    lo               = za::clamp(lo, k.lo, k.hi);
+    hi               = za::clamp(hi, k.lo, k.hi);
+    return Range{&k, za::min(lo, hi), za::max(lo, hi)};
+}
+
+void loadPresets()
+{
+    state.presetsRead = true;
+    state.presets.clear();
+    char* data = reinterpret_cast<char*>(COM_LoadMallocFile(randomFileName, nullptr));
+    if (!data)
+    {
+        Con_Printf("\x02%s: not found: no random weather\n", randomFileName);
+        return;
+    }
+    int lineNo = 0;
+    files::forLines(za::StringView{data},
+                    [&](const za::StringView line)
+    {
+        ++lineNo;
+        files::Words words{line};
+        Preset       p;
+        za::String   chance, key, value;
+        if (!words.next(p.name) || isComment(p.name.cStr()))
+        {
+            return;
+        }
+        if (!words.next(chance) || atoi(chance.cStr()) <= 0)
+        {
+            Con_Printf("\x02%s:%d: a line is <name> <chance> <key> <value or lo..hi> ...\n", randomFileName, lineNo);
+            return;
+        }
+        p.chance = atoi(chance.cStr());
+        while (words.next(key) && !isComment(key.cStr()))
+        {
+            const Key* known = nullptr;
+            for (const Key& k : keyTable)
+            {
+                known = !q_strcasecmp(k.name, key.cStr()) ? &k : known;
+            }
+            if (!words.next(value) || !known)
+            {
+                Con_Printf("\x02%s:%d: %s: %s\n", randomFileName, lineNo, key.cStr(), known ? "no value" : "not a key");
+                break;
+            }
+            p.ranges.pushBack(rangeOf(*known, value.cStr()));
+        }
+        state.presets.pushBack(ZA_MOVE(p));
+    });
+    free(data);
+}
+
+[[nodiscard]] int mode()
+{
+    return za::clamp(static_cast<int>(vr_rain.value), 0, 3);
+}
+
+[[nodiscard]] za::U32 seedHere()
+{
+    return static_cast<za::U32>(za::max(vr_weather_seed.value, 0.f));
+}
+
+// Whether this map's weather is a random pick: Always Random, or Authored + Random where the file has none (in a test
+// session without a map seed, none: its pictures and timings stay as they were).
+[[nodiscard]] bool wantsRandom(const bool authored)
+{
+    const int m = mode();
+    return m == 3 || (m == 1 && !authored && !(seedHere() == 0u && !q_strcasecmp(vr_backend.string, "mock")));
+}
+
+// The weather the file says of this map (its own line, else its campaign's), or the random pick the mode asks for.
 void apply()
 {
     const Entry* own = map()[0] ? find(campaign(), map()) : nullptr;
     const Entry* e   = own ? own : map()[0] ? find(campaign(), "*") : nullptr;
     state.own        = own != nullptr;
     state.has        = e != nullptr;
-    state.now        = e ? e->weather : Weather{};
+    state.random     = map()[0] && wantsRandom(state.has);
+    state.pickSeed   = seedHere();
+    state.picked.clear();
+    state.now = e && !state.random ? e->weather : Weather{};
+    if (state.random)
+    {
+        const char* name = pick(state.pickSeed, map(), state.now);
+        state.picked     = name ? name : "";
+    }
 }
 
 // The rain map made when it rains and none is there (the toggle turned on, the studio's first rain), or the rain falls
@@ -279,9 +387,10 @@ void print()
     Con_Printf("vr_weather: %s %s: %s\n",
                campaign(),
                map()[0] ? map() : "(no map)",
-               state.own   ? "its own line"
-               : state.has ? "its campaign's line"
-                           : "no line in the file");
+               state.random ? va("random: \"%s\" (seed %u)", state.picked.cStr(), static_cast<unsigned>(state.pickSeed))
+               : state.own  ? "its own line"
+               : state.has  ? "its campaign's line"
+                            : "no line in the file");
     for (const Key& k : keyTable)
     {
         Con_Printf("  %-8s %.4g\n", k.name, static_cast<double>(state.now.*(k.value)));
@@ -401,6 +510,60 @@ bool ownEntry()
     return state.own;
 }
 
+bool randomNow()
+{
+    return state.random;
+}
+
+const char* randomName()
+{
+    return state.random ? state.picked.cStr() : "";
+}
+
+za::U32 randomSeed()
+{
+    return state.pickSeed;
+}
+
+const char* pick(const za::U32 seed, const char* mapName, Weather& out)
+{
+    if (!state.presetsRead)
+    {
+        loadPresets();
+    }
+    int total = 0;
+    for (const Preset& p : state.presets)
+    {
+        total += p.chance;
+    }
+    out = Weather{};
+    if (total <= 0)
+    {
+        return nullptr;
+    }
+    // The map content seed's mix (vr_srvrandom.cpp, the crates'): the map's name, the seed, a salt of the weather's own.
+    za::U64 z = debris::hashString(mapName) ^ (static_cast<za::U64>(seed) * 0x9E3779B97F4A7C15ull) ^ 0x7765617468657221ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    za::FastNonCryptoRng rng{z ^ (z >> 31)};
+    int                  roll = rng.getI(0, total - 1);
+    for (const Preset& p : state.presets)
+    {
+        if ((roll -= p.chance) >= 0)
+        {
+            continue;
+        }
+        for (const Range& r : p.ranges)
+        {
+            // (to a hundredth: the same on every machine's float, and as the Studio writes it)
+            const float v       = r.lo + rng.getF(0.f, 1.f) * (r.hi - r.lo);
+            out.*(r.key->value) = za::clamp(za::round(v * 100.f) / 100.f, r.lo, r.hi);
+        }
+        return p.name.cStr();
+    }
+    return nullptr;
+}
+
 bool raining()
 {
     return vr_rain.value != 0.f && state.now.rain > 0.f && cl.worldmodel != nullptr;
@@ -502,6 +665,7 @@ bool forget(const bool wholeCampaign)
 void reload()
 {
     load();
+    loadPresets();
     apply();
 }
 
@@ -544,6 +708,12 @@ void frame()
     if (!here)
     {
         return;
+    }
+    // The Weather Effects choice changed, or the server's seed came (a guest gets it with the spawn state, after the
+    // map's load): the pick again. (Off and Authored Only keep what is here: the toggles of before never re-read it.)
+    if (wantsRandom(state.has) != state.random || (state.random && seedHere() != state.pickSeed))
+    {
+        apply();
     }
     const glm::vec3 head = geom::vec(r_refdef.vieworg);
     gusts::frame(glm::vec2{head});

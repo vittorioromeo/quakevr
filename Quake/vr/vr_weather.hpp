@@ -8,12 +8,19 @@
 //   writes the file. Without an entry: no rain, and the wind is everyone's own (Grass Wind) as before.
 // - The storm (`lightning`...): vr_lightning.cpp, vr_thundersound.cpp.
 // - The rain: vr_rain.cpp (drops and splashes), vr_rainmap.cpp (where it falls: shelter), vr_rainsound.cpp.
-// - Options > Display and Graphics > Rain (vr_rain): off draws and plays nothing, and keeps nothing.
-// - Cosmetic and each client's own: nothing on the network.
+// - Options > Display and Graphics > Weather Effects (vr_rain; his request 2026-12-21): 1 Authored + Random (a map's
+//   own weather, else a random one), 2 Authored Only, 3 Always Random (the file ignored), 0 Off: no rain, wet look or
+//   storm, seen or heard, and nothing kept for them (a map's own wind still blows, as Rain off had it).
+// - The random weather: a kind drawn from quakevr/data/weather_random.txt (clear, damp, windy, drizzle, rain, storm,
+//   downpour, each with its chance and ranges) by the map's name and the server's seed (vr_weather_seed: the map's
+//   content seed, vr_srvrandom.hpp, the crates' and barrels': a server rule, so every player of a game draws the same).
+//   In a test session (vr_backend mock) without a map seed, Authored + Random draws none.
+// - Cosmetic, drawn by each client: only the seed is the server's.
 #pragma once
 
 #include <glm/vec2.hpp>
 
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
@@ -75,6 +82,12 @@ void                         set(const Weather& w); // live, not written
 // Whether a line of the file applies to this map, and whether that is the map's own.
 [[nodiscard]] bool hasEntry();
 [[nodiscard]] bool ownEntry();
+// Whether now() is a random pick (Weather Effects), its kind's name ("" when not) and the seed it was drawn with.
+[[nodiscard]] bool        randomNow();
+[[nodiscard]] const char* randomName();
+[[nodiscard]] za::U32     randomSeed();
+// The random weather of `map` for `seed` into `out` -> its kind's name (nullptr: no kinds, `out` the usual).
+const char* pick(za::U32 seed, const char* map, Weather& out);
 // Whether it rains here: the toggle on, a map with rain.
 [[nodiscard]] bool raining();
 // Whether the wind is heard here: a map with a wind of its own or gusts (the rain's toggle is nothing to it).
