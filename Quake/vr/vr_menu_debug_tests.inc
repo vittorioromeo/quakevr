@@ -2250,6 +2250,13 @@ za::Vector<Item> pageDebugTests()
                   "comes out: drawn from the entrance only for a two-way gate (its exit is another gate's face), never "
                   "for a one-way exit in the open (start's by the start), then 'vr_portals_selfview_test: N passed, M "
                   "failed'. The Checklist has a Test scene at start's one-way exit to try it in the headset."),
+        command("Pull Through a Teleporter (Test)", "vr_portals_pulltest")
+            .help("vr_portals_pulltest: a gib made 64 units past the nearest teleporter you face, then force grabbed by your "
+                  "main hand through it: prints whether it could be taken, was the one chosen, and its flight time. The gib "
+                  "stays in the map. Point your main hand at the teleporter first."),
+        command("Reach Through a Teleporter (Test)", "vr_portals_reachtest")
+            .help("vr_portals_reachtest: your main hand as it reaches through a teleporter now: prints which one, where it "
+                  "comes out and whether its model is drawn on both sides. Hold it through one first."),
         command("Intermission Stats Shown", "vr_intermission_test")
             .help("vr_intermission_test [unplaced]: the menu's panel left behind you (as a hand or New Panel leaves it), "
                   "then you in the level's exit: the end of level's stats checked shown in front of your head (flat: "
