@@ -15195,7 +15195,7 @@ QVR_TOGGLE(vr_flat_crouch_swim,
            "C did before it crouched; off, they only crouch (vr_flat_crouch_swim).")
 QVR_TOGGLE(vr_flat_block_ads_reload,
            "Block Aim During Reload",
-           "Ignore new aim and zoom presses during a reload. Turn off to allow aiming to cancel the animation.")
+           "No aiming or zoom during a reload; hold the button and it aims as the reload ends. Off: aiming cancels the animation.")
 QVR_SLIDER(vr_flat_lighter_pitch,
            "Lighter Hand Pitch",
            -45.f,
