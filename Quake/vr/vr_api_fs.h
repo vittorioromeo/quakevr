@@ -184,8 +184,8 @@ extern "C"
                                                   // (rg32ui as rgba32ui, r8ui as r32ui, r8 as rgba8)
     int VR_GLESShaderError(
         const char* message); // -glescompat: a program's compile or link error printed and counted (vr_gles_report), 1; else 0
-    void VR_GLPolygonMode(
-        unsigned mode); // glPolygonMode on both faces; -glescompat: nothing (ES has no polygon modes: debug wireframes draw filled)
+    int VR_GLPolygonMode(
+        unsigned mode); // glPolygonMode on both faces, 1; -glescompat and ES: nothing, 0 (no polygon modes: wireframes draw filled)
     void VR_GLGetTexImage(unsigned target,
                           int      level,
                           unsigned format,

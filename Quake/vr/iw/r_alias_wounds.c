@@ -140,9 +140,11 @@ qboolean R_PaintAliasWounds (entity_t *e, int numsplats, const float *splats, in
 		if (surf != hdr && !VR_RangerHeadPaints (surf))
 			continue;
 		GL_DrawElementsInstancedFunc (GL_TRIANGLES, surf->numindexes, GL_UNSIGNED_SHORT, (void*)surf->eboofs, 1);
-		VR_GLPolygonMode (GL_LINE); // QVR: ES: none (filled)
-		GL_DrawElementsInstancedFunc (GL_TRIANGLES, surf->numindexes, GL_UNSIGNED_SHORT, (void*)surf->eboofs, 1);
-		VR_GLPolygonMode (GL_FILL);
+		if (VR_GLPolygonMode (GL_LINE)) // QVR: ES has no lines mode: there the same triangles again painted nothing new (astraquest)
+		{
+			GL_DrawElementsInstancedFunc (GL_TRIANGLES, surf->numindexes, GL_UNSIGNED_SHORT, (void*)surf->eboofs, 1);
+			VR_GLPolygonMode (GL_FILL);
+		}
 	}
 	return true;
 }

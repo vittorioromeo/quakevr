@@ -131,6 +131,7 @@ struct Bough
     glm::vec3           vel{0.f};
     bool                moving{false};
     za::UniquePtr<Grid> grid;
+    za::UniquePtr<Grid> ready; // its cells made at the load (prepare), untouched: `grid` when something first touches it
 };
 
 struct Tree
@@ -148,16 +149,18 @@ struct State
 {
     za::Vector<Bough>     boughs;
     za::Vector<Tree>      trees;
-    za::Vector<FaceOf>    faces;
-    za::Vector<int>       grids;   // the boughs with one
-    za::Vector<glm::vec4> numbers; // the uniform block
-    za::Vector<Blaze>     blazes;  // the trees burning now
+    za::Vector<FaceOf>    faces;     // by bough, in the map's order within each
+    za::Vector<int>       faceFirst; // bough i's faces: faces[faceFirst[i] .. faceFirst[i + 1])
+    za::Vector<int>       grids;     // the boughs with one
+    za::Vector<glm::vec4> numbers;   // the uniform block
+    za::Vector<Blaze>     blazes;    // the trees burning now
     float                 clock{0.f};
     double                last{-1.0}; // cl.time then
     float                 nextFlame{0.f};
     double                lastSound{0.0};
     glm::vec3             testAt{0.f}; // (testBody's)
     float                 testRadius{0.f};
+    za::SizeT             readyNext{0}; // makeReady's next bough (its cells made a little each frame after the load)
     Stats                 stats;
 };
 mem::ClientScene<State> scene{"trees' boughs touched"}; // the one map's trees, the same for every local view
@@ -314,31 +317,27 @@ struct FaceMap
     return static_cast<float>(n) / static_cast<float>(all);
 }
 
-Grid& gridOf(const int number)
+// A bough's cells as they are untouched: where each is, which have needles, their colour.
+[[nodiscard]] za::UniquePtr<Grid> makeGrid(const int number)
 {
-    Bough& b = state().boughs[static_cast<za::SizeT>(number)];
-    if (b.grid)
-    {
-        return *b.grid;
-    }
-    b.grid  = za::makeUnique<Grid>();
-    Grid& g = *b.grid;
+    const State&        st   = state();
+    const Bough&        b    = st.boughs[static_cast<za::SizeT>(number)];
+    za::UniquePtr<Grid> made = za::makeUnique<Grid>();
+    Grid&               g    = *made;
     for (int i = 0; i < CELLS; ++i)
     {
         g.at[i]  = b.root;
         g.lit[i] = 0.f;
         g.has[i] = g.cut[i] = g.fire[i] = g.done[i] = 0;
     }
-    state().grids.pushBack(number);
-    ++state().stats.touched;
 
     const qmodel_t&     m = *cl.worldmodel;
     za::Vector<FaceMap> maps;
     const texture_t*    tx = nullptr;
-    for (const FaceOf& of : state().faces)
+    for (int k = st.faceFirst[static_cast<za::SizeT>(number)]; k < st.faceFirst[static_cast<za::SizeT>(number) + 1]; ++k)
     {
-        const msurface_t& f = m.surfaces[of.face];
-        if (of.bough != number || f.numedges < 3 || f.numedges > 32)
+        const msurface_t& f = m.surfaces[st.faces[static_cast<za::SizeT>(k)].face];
+        if (f.numedges < 3 || f.numedges > 32)
         {
             continue;
         }
@@ -367,7 +366,7 @@ Grid& gridOf(const int number)
     }
     if (!tx)
     {
-        return g;
+        return made;
     }
     static constexpr glm::vec2 TRIES[] = {{0.5f, 0.5f}, {0.25f, 0.25f}, {0.75f, 0.25f}, {0.25f, 0.75f}, {0.75f, 0.75f}};
     const glm::vec2            size    = (b.uvHi - b.uvLo) / static_cast<float>(SIDE);
@@ -408,7 +407,47 @@ Grid& gridOf(const int number)
     {
         g.colour = sum / static_cast<float>(summed);
     }
-    return g;
+    return made;
+}
+
+// Every bough a tree may touch made ready, READY_MS of each frame's from the load on (the hub's 721: about 160 ms on
+// the Quest 3, so 1-2 s of frames): the first blast in a grove made a few dozen of them in its frame (astraquest: +4.5
+// ms there). One touched before its turn is made then, as before.
+constexpr double READY_MS = 0.5;
+void             makeReady()
+{
+    State& st = state();
+    if (st.readyNext >= st.boughs.size())
+    {
+        return;
+    }
+    const double t0 = Sys_DoubleTime();
+    double       t  = t0;
+    while (st.readyNext < st.boughs.size() && t - t0 < READY_MS * 0.001)
+    {
+        Bough& b = st.boughs[st.readyNext];
+        if (b.tree >= 0 && !b.grid && !b.ready)
+        {
+            b.ready = makeGrid(static_cast<int>(st.readyNext));
+            t       = Sys_DoubleTime();
+        }
+        ++st.readyNext;
+    }
+    st.stats.readyMs += (t - t0) * 1000.0;
+    ++st.stats.readyFrames;
+}
+
+Grid& gridOf(const int number)
+{
+    Bough& b = state().boughs[static_cast<za::SizeT>(number)];
+    if (b.grid)
+    {
+        return *b.grid;
+    }
+    b.grid = b.ready ? ZA_MOVE(b.ready) : makeGrid(number);
+    state().grids.pushBack(number);
+    ++state().stats.touched;
+    return *b.grid;
 }
 
 // ---- pushed ----------------------------------------------------------------------------------------------------------
@@ -1050,6 +1089,25 @@ void prepare()
             b.len              = za::max(b.len, glm::length(p - b.root));
         }
     }
+    // (by bough, in the map's order within each: a bough's faces looked at alone)
+    st.faceFirst.assign(static_cast<za::SizeT>(n) + 1, 0);
+    for (const FaceOf& of : st.faces)
+    {
+        ++st.faceFirst[static_cast<za::SizeT>(of.bough) + 1];
+    }
+    for (za::SizeT i = 1; i < st.faceFirst.size(); ++i)
+    {
+        st.faceFirst[i] += st.faceFirst[i - 1];
+    }
+    {
+        za::Vector<FaceOf> byBough(st.faces.size(), FaceOf{});
+        za::Vector<int>    next = st.faceFirst; // (each bough's next place)
+        for (const FaceOf& of : st.faces)
+        {
+            byBough[static_cast<za::SizeT>(next[static_cast<za::SizeT>(of.bough)]++)] = of;
+        }
+        st.faces = ZA_MOVE(byBough);
+    }
     findTrees();
     st.stats.boughs = n;
     st.stats.trees  = static_cast<int>(st.trees.size());
@@ -1071,6 +1129,7 @@ void prepare()
         R_PrewarmBoughPrograms(); // (made in play it stalls a frame)
         clearTiles();             // (likewise: up to 5 ms of the first touch's frame, waiting for the driver)
     }
+    st.readyNext = 0; // (the boughs' cells made from the next frames on: makeReady)
 }
 
 void shutdown()
@@ -1223,6 +1282,7 @@ void frame(const SeatCtx& ctx)
         st.blazes.clear();
         return;
     }
+    makeReady(); // (a little each frame after the load, until all are made)
     const double t0  = Sys_DoubleTime();
     const double now = ctx.client().time;
     const float  dt  = st.last < 0.0 || now < st.last ? 0.f : za::min(static_cast<float>(now - st.last), 0.1f);
@@ -1486,6 +1546,7 @@ void fresh()
     st.stats.boughs = boughs;
     st.stats.trees  = trees;
     gpu().ours      = false;
+    st.readyNext    = 0; // (made again over the next frames, as after the load)
 }
 
 int textureDiffers()

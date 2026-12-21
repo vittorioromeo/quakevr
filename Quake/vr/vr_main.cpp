@@ -2412,11 +2412,12 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"detail textures", detail::prepare},
     {"liquids", water::prepare},
     {"grass", grass::prepare},
-    {"moss", ambmoss::prepare},          // ambient: underside faces indexed at load (avoids 14 ms first-frame hitch)
-    {"ambient effects", ambfx::prepare}, // the embers, steam and drips sources (vr_amb_fx.cpp)
-    {"trees", treeboughs::prepare},      // the hub's pines: their boughs' boxes and shader (vr_treeboughs.cpp)
-    {"cobwebs", ambwebs::prepare},       // ambient: cobwebs placed (vr_amb_webs.cpp)
-    {"flies", ambflies::prepare},        // ambient: the flies' buzz (vr_amb_flies.cpp)
+    {"moss", ambmoss::prepare},            // ambient: underside faces indexed at load (avoids 14 ms first-frame hitch)
+    {"ambient effects", ambfx::prepare},   // the embers, steam and drips sources (vr_amb_fx.cpp)
+    {"trees", treeboughs::prepare},        // the hub's pines: their boughs' boxes and shader (vr_treeboughs.cpp)
+    {"grass sounds", grasssound::prepare}, // (the grass's and the boughs' rustles: the first one's frame loaded them)
+    {"cobwebs", ambwebs::prepare},         // ambient: cobwebs placed (vr_amb_webs.cpp)
+    {"flies", ambflies::prepare},          // ambient: the flies' buzz (vr_amb_flies.cpp)
     {"ambient light shafts", ambshafts::prepare},
     {"view models", view::prepareModels},
     {"torch", flashlight::prepare},

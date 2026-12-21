@@ -39,6 +39,7 @@
 #include "vr_random.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_api_render.h"
+#include "sys.h"
 #include "tunables/vr_tunables_shootlights.hpp"
 
 namespace qvr::shootlights
@@ -102,6 +103,9 @@ struct Client
     // shootlights6: the map's static brush models' places, by their number (cl_static_entities)
     za::Vector<Place> statics;
     int               staticCount{-1};
+    za::SizeT         aheadNext{0}; // makeAhead's next lamp, its time so far (ms)
+    double            aheadMs{0.0};
+    double            aheadBytes{0.0}; // (the pictures' size: makeAhead's report)
 };
 Client client;  // seat-shared: the one map's
 Counts counted; // seat-shared: since start-up (tests)
@@ -462,6 +466,7 @@ void makeLights()
     m.texture = l.texture;
     m.region  = l.region;
     m.tex     = gfx::createTexture(g.w, g.h, rgba.data(), false, "shootlights lamp");
+    client.aheadBytes += static_cast<double>(g.w) * g.h * 4.0;
     client.masks.pushBack(m);
     return m.tex;
 }
@@ -562,8 +567,46 @@ constexpr int crackPictures = 4; // a screen's broken pictures, its glass each t
     m.region  = l.region;
     m.crack   = which;
     m.tex     = gfx::createTexture(W, H, rgba.data(), false, "shootlights screen");
+    client.aheadBytes += static_cast<double>(W) * H * 4.0;
     client.masks.pushBack(m);
     return m.tex;
+}
+
+// Every lamp's dead glass and every screen's broken picture made ahead, AHEAD_MS of a frame's at a time from the load
+// on (each is the lamp's own, whenever it breaks): a blast breaking a room's screens made theirs in its frame
+// (astraquest: 3 ms more on the Quest 3, the first time only).
+constexpr double AHEAD_MS = 0.5;
+void             makeAhead()
+{
+    const za::Vector<Lamp>& lamps = client.world.lamps;
+    if (client.aheadNext >= lamps.size())
+    {
+        return;
+    }
+    const double t0 = Sys_DoubleTime();
+    double       t  = t0;
+    while (client.aheadNext < lamps.size() && t - t0 < AHEAD_MS * 0.001)
+    {
+        const Lamp&     l    = lamps[client.aheadNext++];
+        const za::SizeT made = client.masks.size();
+        (void)maskOf(l);
+        if (client.world.region(l).screen)
+        {
+            (void)crackedOf(l);
+        }
+        if (client.masks.size() != made)
+        {
+            t = Sys_DoubleTime();
+        }
+    }
+    client.aheadMs += (t - t0) * 1000.0;
+    if (client.aheadNext >= lamps.size())
+    {
+        Con_DPrintf("shootlights: %d pictures made ahead, %.1f ms in all, %.0f KB\n",
+                    static_cast<int>(client.masks.size()),
+                    client.aheadMs,
+                    client.aheadBytes / 1024.0);
+    }
 }
 
 // A flickering lamp's darkening (0 none .. 1 dark) `t` seconds after its hit (-1: done).
@@ -903,6 +946,10 @@ void parse()
 
 void draw()
 {
+    if (ensureClient()) // (the map's lamps found at its first frame: their pictures made ahead)
+    {
+        makeAhead();
+    }
     if (!worldNow() || (client.brokenCount == 0 && client.flickers.empty()) || !client.world.current(worldNow()))
     {
         return;

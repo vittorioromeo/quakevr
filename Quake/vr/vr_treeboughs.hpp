@@ -92,6 +92,8 @@ struct Stats
     int    bodyViews{0};             // the last step's bodies: the local seats' views they were taken from
     int    bodiesShared{0};          // ... and those passed over as told already (another seat's view had them)
     double lastMs{0.0}, mostMs{0.0}; // frame()
+    double readyMs{0.0};   // the boughs' cells made ahead of their first touch: the time, over this many frames
+    int    readyFrames{0}; // (makeReady, from the load or vr_tree_fresh on)
 };
 [[nodiscard]] const Stats& stats();
 
