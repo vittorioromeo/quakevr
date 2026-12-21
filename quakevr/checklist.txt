@@ -15,28 +15,16 @@
 # Session: Flat-screen
 
 [New: not yet sorted]
-Flat-screen: In the hub, a green screen at the top of the view tells you how to walk, choose a campaign, take a gun and climb, one at a time, and gets out of the way when you point at a menu panel. {tags:flatscreen,menus} {test:hub_start_test}
-Flat-screen or VR: Listen after a flash in the hub's storm: the nearer the strike, the sooner and harder the thunder; far ones are a long low rumble. {tags:flatscreen,vr,audio} {test:vrstart_storm}
-Flat-screen or VR: Stand under the settings hut's roof during the hub's storm: the flash lights what lies outside, not the room, and the thunder is duller. {tags:flatscreen,vr,graphics} {test:vrstart_storm}
-Flat-screen or VR: Set Lightning Flashes (beside Rain, Display and Graphics) to Soft, then Off, in the hub's storm: one slow dim glow a strike, then none; the thunder stays. {tags:flatscreen,vr,menus} {test:vrstart_storm}
-Flat-screen: Open the Weather Studio (Debug) in the hub's storm, press Strike Now and move the Storm sliders: each change shows at the next strike. {tags:flatscreen,menus} {test:vrstart_storm}
 VR: Walking out of a hole, your view rises smoothly, as on stairs: no shaking. {tags:vr,weapons} {test:crater_grip}
-Flat-screen or VR: Stay in the hub for two or three minutes: now and then the sky flickers far off over the mountains, with a low rumble some seconds later. {tags:flatscreen,vr,graphics,audio} {test:hub_start_test}
 Flat-screen or VR: Start ironwail.exe with neither -vrmode nor -flatscreenmode (a shortcut of your own, or Steam without launch options): a page asks "Where do you want to play?" with only the choice on screen, a headset on Play in VR and a monitor on Play on Flat Screen; with no answer VR starts after 15 seconds. {tags:vr,flatscreen} {test:hub_start_test}
 Flat-screen or VR: At that question, press a key or move the mouse: the countdown stops ("Choose where to play."). Tick Remember My Choice, pick one, restart: nothing is asked; Options > Start Game In changes it back. {tags:vr,flatscreen} {test:hub_start_test}
 Flat-screen: Start in VR with the headset off or SteamVR not installed: the game plays on the flat screen at once, and "VR didn't start" says why in bright letters, with Try VR Again; Options > Try VR Again works later, once the headset is on. {tags:vr,flatscreen} {test:hub_start_test}
 VR: With Virtual Desktop's Streamer running but the headset not connected, start with Auto: "No headset is connected." / "Connect your headset in Virtual Desktop.", and SteamVR is not started. With nothing running and SteamVR the only runtime, the game starts SteamVR itself and waits, with a panel you can stop with Escape. {tags:vr} {test:hub_start_test}
 Flat-screen or VR: Install with Setup: the desktop's two shortcuts show a small headset and a small monitor on the icon, and the Play page's two buttons have the same pictures; an older install updated from the console gets them too. {tags:installer} {test:hub_start_test}
 Flat-screen or VR: Start the game without -basedir from Setup's folder: no Remastered/Original question; it uses the Quake folder Setup recorded. {tags:installer} {test:hub_start_test}
-Flat-screen or VR: Fire the burst rifle: each round has a full report with a low thump and a mechanical tick under the crack, and a short tail sized to the room, like the other guns, not a thin far-away crack. {tags:vr,flatscreen,weapons,enemies,audio} {test:oneuse_screens}
-Flat-screen or VR: The burst rifle hits a little harder: 7 damage a round, 21 a burst (was 6 and 18). Its row in Combat > Weapon Damage > Burst Rifle reads 7. {tags:vr,flatscreen,weapons,enemies} {test:oneuse_screens}
-Flat-screen or VR: Grunts' bursts at a few metres have the same thump under their crack as yours, and are clearly heard but still quieter than your own shotgun. {tags:vr,flatscreen,enemies,audio} {test:aihear_allies}
-Flat-screen or VR: Debug > Sound Mixer lists all 15 sound categories on one screen, one row each: M, S, P, a meter, the name and a dB slider. Fire a gun and the Guns meter jumps while the others stay still. {tags:vr,flatscreen,audio} {test:hub_start}
 Flat-screen or VR: In the Sound Mixer, pull Your Guns down to -12 dB and fire: your shots are clearly quieter, their room tail too, while monsters sound the same. Reset All puts everything back. {tags:vr,flatscreen,audio,weapons} {test:hub_start}
 Flat-screen or VR: In the Sound Mixer, click S on Monsters: only monster voices are heard (no guns, doors or ambience) until you click it again. Click M on Ambient: the map's hums and water go silent. {tags:vr,flatscreen,audio,enemies} {test:hub_start}
 VR: Fire the shotgun and the super shotgun with a grunt firing at you a few metres off: your shots are clearly louder than his, full and punchy, not flattened; turn the volume up a little if the world seems quieter than before. {tags:vr,weapons,enemies,audio} {test:aihear_allies}
-Flat-screen: The same with the mouse: your shotgun clearly over a grunt's burst and an ogre's grenade, as in the original Quake. {tags:flatscreen,weapons,enemies,audio} {test:aihear_allies}
-Flat-screen or VR: In a busy fight (several grunts and an ogre) the mix no longer pumps: quiet sounds don't duck away each time you fire. {tags:vr,flatscreen,weapons,enemies,audio} {test:aihear_allies}
 Flat-screen or VR: with SteamVR closed, start the game in VR and, while "Starting SteamVR" waits, click the mouse and tap a few keys, then hold one key: when the wait ends (or you press Esc to stop it), nothing you pressed during the wait happens in the game, the held key does nothing until you press it again, and no menu opens by itself. {tags:vr,flatscreen} {test:hub_start_test}
 VR: Stand in the big flame by the hub's start and burn for a few seconds: no hitch every half second any more (the burn marks paint as before). {tags:quest,vr} {test:hub_start_test}
 VR: Throw a grenade into the hub's densest pines soon after arriving: no extra hitch the first time the boughs burn and rustle. {tags:quest,vr} {test:hub_start_test}
@@ -45,12 +33,11 @@ Flat-screen or VR: The burst rifle's rounds (yours and the grunts') are a 7.62x3
 Flat-screen: Your own gunshots, reloads and hand sounds play from the gun in your hand, a little ahead and to the right, in the room's reverb, as in VR; before, they sat dry in the middle of your head. Turn and the shot stays with the gun. {tags:flatscreen,weapons,audio} {test:flat_crouch_guns}
 Flat-screen or VR: Start the game with a fresh config (or one that still had the old 0.7 volume): Options' Sound Volume shows 100%, and the game is clearly louder than before. A volume you set yourself (say 50%) stays as you set it after the update. {tags:vr,flatscreen,audio} {test:hub_start}
 Flat-screen or VR: Advanced Settings > World > Destructible World cycles Off, Normal, Unrestricted (no "Extreme"), and its help explains Unrestricted. The hub's Next Run panel and Run Setup's Destruction row say Unrestricted too, and typing "extreme" or "unrestricted" in the menu's search finds the row. {tags:vr,flatscreen} {test:hub_start}
-Flat-screen or VR: Open Options > Display and Graphics: the old Rain row is now Weather Effects, with four choices: Authored + Random, Authored Only, Always Random, Off. {tags:flatscreen,vr,menus} {test:vrstart}
-Flat-screen or VR: With Weather Effects on Authored + Random, play e1m3 (no weather of its own) a few times from a new game: sometimes a clear day, sometimes drizzle, rain, wind, or a storm with lightning. {tags:flatscreen,vr,graphics} {test:grass_cut_e1m3}
-Flat-screen or VR: With Weather Effects on Authored + Random, load e1m1: its own light rain falls as before, never a random one. {tags:flatscreen,vr,graphics} {test:e1m1_fresh}
-Flat-screen or VR: Set Weather Effects to Always Random on e1m1: its own rain gives way to random weather; back to Authored Only: its own rain again. {tags:flatscreen,vr,graphics,menus} {test:e1m1_fresh}
-Flat-screen or VR: Set Weather Effects to Off in the hub's storm: no rain, no wet ground, no flashes and no thunder. {tags:flatscreen,vr,graphics,audio} {test:vrstart_storm}
 Flat-screen or VR: Host a co-op game on a map without its own weather and let a friend join: you both get the same random weather; his own Weather Effects Off turns it off for him alone. {tags:flatscreen,vr,multiplayer} {test:grass_cut_e1m3}
+Flat-screen: Turn on Graphics > Recording > Log Highlights: the whole window flashes white once with a beep, and no text is left over the picture. {tags:flatscreen,recording} {test:flat_trailer_tools}
+Flat-screen: With Log Highlights on, press Y right after a kill: nothing appears on the screen; turn the log off and the newest file in quakevr/highlights has a "mark" row. {tags:flatscreen,recording} {test:flat_trailer_tools}
+Flat-screen: Options > Controls lists "Mark this moment" under Quake bindings, on Y. {tags:flatscreen,menus,recording} {test:flat_trailer_tools}
+Flat-screen or VR: In third person (F10), run vr_appearance_random (or Player Appearance > Randomize) several times: the body shape, skin, gloves, bracers, pauldrons, armour plates, your colour and the voice change, and every look is a tidy one. {tags:flatscreen,vr,body,recording} {test:flat_trailer_tools}
 
 [1. Hub: island and weather]
 
@@ -77,16 +64,7 @@ Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels rig
 Flat-screen or VR: Break the lower of two stacked crates or barrels: the upper one falls at once. {tags:flatscreen,vr,physics} {test:e1m1_crates}
 
 [8. Liquids and teleporters]
-Flat-screen or VR: Pour a little water with the Toolgun on a big floor, then blast a crater in it: a small puddle drains into the crater. {tags:flatscreen,vr,physics,tools} {test:liquid_propagation}
 Flat-screen or VR: Pour lava with the Toolgun from high up: it throws glowing blobs and embers, not grey drops. {tags:flatscreen,vr,graphics,tools} {test:liquid_propagation}
-Flat-screen or VR: Blast the floors between two pools, one over the other: both fall to the lowest room, whichever floor goes first. {tags:flatscreen,vr,physics} {test:pools_stacked}
-Flat-screen or VR: Blast the floor at the pool's edge, then wade into the crater: there is water right up to the rock. {tags:flatscreen,vr,physics} {test:geoflood}
-Flat-screen or VR: Blast a crater at the pool's rim: the water is lit evenly across the old edge, with no straight darker line. {tags:flatscreen,vr,graphics} {test:geoflood}
-Flat-screen or VR: Blast a wall between start's water and lava rooms: a dark obsidian plug sets where they meet, with one modest puff of steam, and each liquid stays in its room. {tags:flatscreen,vr,physics,graphics} {test:start_obsidian}
-Flat-screen or VR: Blast the obsidian plug: it seals again with fresh steam, and nothing spills. {tags:flatscreen,vr,physics,graphics} {test:start_obsidian}
-Flat-screen or VR: Blast all round a teleporter: no water leaks from it, and the view through it stays. {tags:flatscreen,vr,graphics,physics} {test:telecarve}
-Flat-screen or VR: Walk into a blasted teleporter from its crater, then from the side: it takes you through, once. {tags:flatscreen,vr,physics} {test:telecarve}
-Flat-screen or VR: Blast the room a teleporter leads to and let a grunt chase you through: the rubble doesn't stop it. {tags:flatscreen,vr,enemies,physics} {test:telecarve}
 
 [9. Breakable lamps and screens]
 ## Any map

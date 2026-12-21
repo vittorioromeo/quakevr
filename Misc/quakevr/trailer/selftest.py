@@ -32,7 +32,7 @@ def main():
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
-    out = sys.argv[1]
+    out = os.path.abspath(sys.argv[1])  # (the scripts run from their own folder: a relative path given here)
     extra = sys.argv[2:]
     failures = 0
 

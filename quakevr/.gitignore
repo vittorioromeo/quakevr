@@ -76,9 +76,10 @@
 /brushes/
 /maps/brushbake_*
 /ironwail.cfg.*
-# What the engine writes for debugging and tests (vr_highlights, vr_portals_shot, vr_wounds, the traces' cvars,
+# What the engine writes for debugging and tests (vr_highlights, vr_framedump, vr_portals_shot, vr_wounds, the traces' cvars,
 # vr_decal_atlas, the grasp dump, -condebug)
 /highlights/
+/framedump/
 /portalshots/
 /wounds/
 /*_trace.txt

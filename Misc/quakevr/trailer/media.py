@@ -73,7 +73,14 @@ def audio(path, rate=22050, start=0.0, length=None):
 
 def brightness(path, start=0.0, length=None, width=64):
     """The video's frames' times and mean brightness (0..255, the luma of a small copy), from `start` seconds."""
-    times, values = [], []
+    times, values, _ = brightness_stats(path, start, length, width)
+    return times, values
+
+
+def brightness_stats(path, start=0.0, length=None, width=64):
+    """brightness()'s times and means, and each frame's spread (the luma's standard deviation: near 0 for a frame of
+    one colour, such as the sync flash)."""
+    times, values, spreads = [], [], []
     with av.open(path) as c:
         s = c.streams.video[0]
         s.thread_type = "AUTO"
@@ -91,4 +98,5 @@ def brightness(path, start=0.0, length=None, width=64):
             y = frame.reformat(width=width, height=h, format="gray").to_ndarray()
             times.append(t)
             values.append(float(y.mean()))
-    return np.array(times), np.array(values)
+            spreads.append(float(y.std()))
+    return np.array(times), np.array(values), np.array(spreads)

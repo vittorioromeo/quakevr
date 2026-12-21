@@ -1,0 +1,10 @@
+# flat_trailer_tools: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". trailerflat: e1m1's start in
+# god mode with the rocket launcher, for the flat-screen trailer's tools (TRAILER.md, "A flat-screen trailer"): Log
+# Highlights' flash, the Y key's mark, the random look in third person.
+title Flat-screen: the trailer's tools (highlights, Mark This Moment, Randomize)
+map e1m1
+god
+notarget
+give "Rocket Launcher" main
+cmd give r 50
+hint Play with -flatscreenmode. Turn on Log Highlights (Graphics > Recording): one white flash over the window and a beep. Press Y after a kill: nothing on screen. Press F10 (third person) and type vr_appearance_random in the console a few times: a new body, gloves, colours and voice each time.

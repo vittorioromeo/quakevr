@@ -910,6 +910,9 @@ za::Vector<Item> pageDebugLogging()
         row(opt::vr_debug_throw),
         row(opt::vr_debug_angvel),
         row(opt::vr_debug_highlights),
+        command("Frame Dump (60 s)", "vr_framedump 60 30")
+            .help("vr_framedump <seconds> [fps] [name]: the window's frames as framedump/<name>/NNNNN.jpg, for a "
+                  "recording without OBS (trailer/frames_to_video.py; TRAILER.md). vr_framedump 0 stops it."),
         row(opt::vr_debug_embed),
         row(opt::vr_debug_axestick),
         row(opt::vr_climb_debug),

@@ -1892,9 +1892,14 @@ void voiceNote(const char* base)
     Con_Printf("takes: voice note at %.2f s\n", t->marks.back().t);
 }
 
+// The recording keys, each set once (its version: vr_takes_keys below it) where the key is unbound. Version 2
+// (trailerflat): Y marks the moment (vr_highlight_mark), unless a key does already; every other F key and the mouse's
+// side buttons are flat play's or Quake's own (F7 and F8 are flat play's toolgun and fly camera, which win there).
 void defaultKeys()
 {
-    if (vr_takes_keys.value >= 1.f)
+    constexpr int version = 2;
+    const int     had     = static_cast<int>(vr_takes_keys.value);
+    if (had >= version)
     {
         return;
     }
@@ -1902,23 +1907,27 @@ void defaultKeys()
     {
         const char* key;
         const char* command;
+        int         since; // the version that set it
     };
-    static constexpr Key keys[] = {{"F7", "vr_take"},
-                                   {"F8", "vr_clip"},
-                                   {"HOME", "vr_take_in"},
-                                   {"PGUP", "vr_take_out"},
-                                   {"KP_END", "vr_take_keep"},
-                                   {"KP_DOWNARROW", "vr_take_maybe"},
-                                   {"KP_PGDN", "vr_take_reject"}};
+    static constexpr Key keys[] = {{"F7", "vr_take", 1},
+                                   {"F8", "vr_clip", 1},
+                                   {"HOME", "vr_take_in", 1},
+                                   {"PGUP", "vr_take_out", 1},
+                                   {"KP_END", "vr_take_keep", 1},
+                                   {"KP_DOWNARROW", "vr_take_maybe", 1},
+                                   {"KP_PGDN", "vr_take_reject", 1},
+                                   {"y", "vr_highlight_mark", 2}};
     for (const Key& k : keys)
     {
-        const int n = Key_StringToKeynum(k.key);
-        if (n >= 0 && (!Key_Seat()->bindings[n] || !Key_Seat()->bindings[n][0]))
+        const int n     = Key_StringToKeynum(k.key);
+        int       bound = -1;
+        if (k.since > had && n >= 0 && (!Key_Seat()->bindings[n] || !Key_Seat()->bindings[n][0]) &&
+            Key_GetKeysForCommand(k.command, &bound, 1, KDM_ANY) == 0)
         {
             Key_SetBinding(n, k.command);
         }
     }
-    Cvar_SetValueQuick(&vr_takes_keys, 1.f);
+    Cvar_SetValueQuick(&vr_takes_keys, static_cast<float>(version));
 }
 
 const char* statusLine()

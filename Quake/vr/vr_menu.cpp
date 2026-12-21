@@ -2232,14 +2232,17 @@ void resetHandOffsets()
     }
 }
 
-// Randomize (Player Appearance; vr_appearance_random): a new skin tone, gloves, nails and body shape, from the client's own rand()
-// (so each press differs). Only these settings: not the gloves' thickness, paint or relief, nor anything else.
-// Weights: gloves none 50 / fingerless 25 / full 25; nails on 50; the feminine body 25, feminine hands with it (else
-// 10), the feminine voice 90 with it (else 10); the colours below are picked by percent.
+// Randomize (Player Appearance; vr_appearance_random [seed], bindable): every look on the page (trailerflat): skin
+// tone, gloves (kind, colour, thickness, worn paint, Quake-style texels, relief), nails, the body shape (all four), the
+// hands' shape, the voice (its pitch and formants with the feminine one), bracers, armour plates, pauldrons (style,
+// size), clothes in your colour and the colour (kept in deathmatch: the team). Not the head (Detailed Head needs a
+// restart), the vest's shoulders, Motion or the ghost hands (VR's aids, not looks).
+// Weights: gloves none 50 / fingerless 25 / full 25; nails on 50; the feminine body 25 (lean 15, athletic 40, brawny
+// 20), feminine hands with it (else 10), the feminine voice 90 with it (else 10); the colours below are picked by percent.
+// What the other players see of you (the calibration's fields, mpavatar) is sent by itself on the change.
 // (The engine's rand() is never seeded, so the first press of every session would repeat: this has its own xorshift
 // state, seeded once from the real clock; in the tests a fixed seed: vr_appearance_random <seed>.)
 za::U32 randomState{0};
-int     randomOtherShape{1}; // the last body shape other than the feminine one Randomize saw (vr_body_build)
 
 [[nodiscard]] za::U32 randomNext()
 {
@@ -2338,14 +2341,10 @@ void randomAppearance()
         Cvar_SetValueQuick(&vr_nail_gloss, ZA_MATH_ROUNDF(randomRange(0.3f, 1.f) * 100.f) / 100.f);
     }
 
-    // The body shape (vr_body_build; rolled last, so a seed's rolls above stay as they were): feminine one time in
-    // four, else the last other shape you had this session (athletic if none).
-    const int shape = static_cast<int>(vr_body_build.value);
-    if (shape != 3)
-    {
-        randomOtherShape = shape;
-    }
-    const int newShape = randomPercent() < 25 ? 3 : randomOtherShape;
+    // The body shape (vr_body_build): feminine one time in four, else lean, athletic or brawny (trailerflat: every
+    // shape, for a trailer's variety; athletic the likeliest).
+    const int b        = randomPercent();
+    const int newShape = b < 25 ? 3 : (b < 40 ? 0 : (b < 80 ? 1 : 2));
     Cvar_SetValueQuick(&vr_body_build, static_cast<float>(newShape));
     Con_Printf("Randomized: body shape %d\n", newShape);
     // The hands' shape (vr_hand_shape; rolled after the body's, every press, so the rolls stay in step): the feminine
@@ -2356,7 +2355,63 @@ void randomAppearance()
     const int  v             = randomPercent();
     const bool feminineVoice = newShape == 3 ? v < 90 : v < 10;
     Cvar_SetValueQuick(&vr_voice, feminineVoice ? 1.f : 0.f);
-    Con_Printf("Randomized: %s voice\n", feminineVoice ? "feminine" : "masculine");
+    if (feminineVoice) // (its pitch and formants: round the shipped 4.5 and 17, on the sliders' steps)
+    {
+        Cvar_SetValueQuick(&vr_voice_pitch, ZA_MATH_ROUNDF(randomRange(3.5f, 6.f) * 2.f) / 2.f);
+        Cvar_SetValueQuick(&vr_voice_formant, ZA_MATH_ROUNDF(randomRange(12.f, 22.f)));
+    }
+    Con_Printf("Randomized: %s voice (pitch +%.1f, formants +%.0f%%)\n",
+               feminineVoice ? "feminine" : "masculine",
+               vr_voice_pitch.value,
+               vr_voice_formant.value);
+
+    // trailerflat: the rest of Player Appearance. The gloves' leather (when worn): thickness, worn paint, Quake-style
+    // texels, relief; the forearms (bracers or bare); the armour's look (plates, pauldrons: on, style, size); the
+    // clothes in your colour, and the colour itself (not in deathmatch: it is your team there).
+    if (gloves != 0)
+    {
+        Cvar_SetValueQuick(&vr_glove_thickness, ZA_MATH_ROUNDF(randomRange(1.f, 3.25f) * 4.f) / 4.f);
+        const bool worn = randomPercent() < 80;
+        Cvar_SetValueQuick(&vr_glove_paint, worn ? 1.f : 0.f);
+        Cvar_SetValueQuick(&vr_glove_retro, randomPercent() < 70 ? 1.f : 0.f);
+        Cvar_SetValueQuick(&vr_glove_relief, worn ? ZA_MATH_ROUNDF(randomRange(0.8f, 1.6f) * 10.f) / 10.f : 1.25f);
+    }
+    Cvar_SetValueQuick(&vr_body_bracers, randomPercent() < 50 ? 1.f : 0.f);
+    Cvar_SetValueQuick(&vr_player_plates, randomPercent() < 75 ? 1.f : 0.f);
+    const bool pauldrons = randomPercent() < 70;
+    Cvar_SetValueQuick(&vr_body_pauldrons, pauldrons ? 1.f : 0.f);
+    if (pauldrons)
+    {
+        const int p = randomPercent(); // 40 leather, 40 the armour's colour, 20 steel
+        Cvar_SetValueQuick(&vr_body_pauldron_style, p < 40 ? 0.f : (p < 80 ? 1.f : 2.f));
+        Cvar_SetValueQuick(&vr_body_pauldron_size, ZA_MATH_ROUNDF(randomRange(0.85f, 1.2f) * 20.f) / 20.f);
+    }
+    Cvar_SetValueQuick(&vr_player_clothes_colour, randomPercent() < 70 ? 1.f : 0.f);
+    const bool deathmatch = menuserver::deathmatchGame();
+    if (!deathmatch)
+    {
+        // Any hue, rich and mid-light (a marker, a name and clothes that read at a glance).
+        Cvar_SetValueQuick(&vr_player_hue, ZA_MATH_ROUNDF(randomRange(0.f, 359.f)));
+        Cvar_SetValueQuick(&vr_player_saturation, ZA_MATH_ROUNDF(randomRange(0.7f, 1.1f) * 100.f) / 100.f);
+        Cvar_SetValueQuick(&vr_player_lightness, ZA_MATH_ROUNDF(randomRange(0.4f, 0.6f) * 100.f) / 100.f);
+    }
+    Con_Printf(
+        "Randomized: bracers %s, plates %s, pauldrons %s (style %.0f size %.2f), clothes in colour %s, colour %s "
+        "(hue %.0f sat %.2f light %.2f), glove thickness %.2f paint %.0f retro %.0f relief %.1f\n",
+        vr_body_bracers.value != 0.f ? "on" : "off",
+        vr_player_plates.value != 0.f ? "on" : "off",
+        pauldrons ? "on" : "off",
+        vr_body_pauldron_style.value,
+        vr_body_pauldron_size.value,
+        vr_player_clothes_colour.value != 0.f ? "on" : "off",
+        deathmatch ? "kept (deathmatch)" : "new",
+        vr_player_hue.value,
+        vr_player_saturation.value,
+        vr_player_lightness.value,
+        vr_glove_thickness.value,
+        vr_glove_paint.value,
+        vr_glove_retro.value,
+        vr_glove_relief.value);
     static constexpr const char* glovesName[] = {"no gloves", "fingerless gloves", "full gloves"};
     Con_Printf(
         "Randomized: skin tone %.2f, %s (hue %.0f sat %.2f light %.2f), nails %s (hue %.0f sat %.2f light %.2f "
