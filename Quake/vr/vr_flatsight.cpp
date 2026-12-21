@@ -144,8 +144,9 @@ namespace
 // The state for the session (no function-local statics: CODE_STYLE.md).
 struct Sight
 {
-    bool ads{false};    // the ironsight is asked for (the right mouse button with one weapon held, vr_flat_aim)
-    bool keyWas{false}; // that button, as the ironsight's, last frame: a press edge
+    bool ads{false};       // the ironsight is asked for (the right mouse button with one weapon held, vr_flat_aim)
+    bool keyWas{false};    // that button, as the ironsight's, last frame: a press edge
+    bool keyWaits = false; // ... pressed in a reload that blocks the ironsight, held since: on as it ends
     int  toggles{0};
 
     double lastTime{-1e9};    // the eases below step once a frame (the pose is made several times a frame)
@@ -2256,11 +2257,19 @@ void freeOffWall(hands::State& s)
     return za::tan(glm::radians(refDrawn * 0.5f)) / za::tan(glm::radians(drawn * 0.5f));
 }
 
+// vr_flat_block_ads_reload: no ironsight while either hand's gun reloads.
+[[nodiscard]] bool reloadBlocksAds()
+{
+    return vr_flat_block_ads_reload.value != 0.f &&
+           (flatreload::busy(0) || flatreload::busy(1) || flatprocreload::busy(0) || flatprocreload::busy(1));
+}
+
 void setAds(bool on, const char* by)
 {
-    if (on && vr_flat_block_ads_reload.value &&
-        (flatreload::busy(0) || flatreload::busy(1) || flatprocreload::busy(0) || flatprocreload::busy(1)))
+    if (on && reloadBlocksAds())
+    {
         return;
+    }
     if (on == st().ads)
     {
         return;
@@ -2298,12 +2307,21 @@ void pollKey()
     {
         if (down && !st().keyWas)
         {
+            st().keyWaits = !st().ads && reloadBlocksAds();
             setAds(!st().ads, "right mouse button (toggle)");
         }
     }
     else if (down != st().keyWas)
     {
+        st().keyWaits = down && reloadBlocksAds();
         setAds(down, "right mouse button (held)");
+    }
+    // Pressed in a reload that blocks it and held on: the ironsight as the reload ends (the author's ask, 2026-12-21).
+    st().keyWaits = st().keyWaits && down;
+    if (st().keyWaits && !reloadBlocksAds())
+    {
+        st().keyWaits = false;
+        setAds(true, "right mouse button (held through a reload)");
     }
     st().keyWas = down;
 }
