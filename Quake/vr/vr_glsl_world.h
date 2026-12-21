@@ -77,7 +77,7 @@
     "	ivec2 it = t & 3;\n" QVR_BAYER4_GLSL                                                           \
     "	float d = (QVR_BAYER4(it) + 0.5) / 16.0;\n"                                                      \
     "	return vec4(step(0.2 + 0.24 * d, m.r), step(0.16 + 0.28 * d, m.g), step(0.06 + 0.4 * d, m.b),\n" \
-    "		(m.r > 0.82 ? 47. : m.r > 0.62 ? 63. : 87.) / 255.0);\n"                                        \
+    "		(m.r > 0.82 ? 29. : m.r > 0.62 ? 39. : 54.) / 255.0);\n"                                        \
     "}\n"
 
 // QVR: a held prop's blood (BoxWounds) on its texture, before its light: char, blood (as much as vr_wounds_blood_alpha

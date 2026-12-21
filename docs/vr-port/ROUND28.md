@@ -18108,3 +18108,10 @@ that hit the ground should.
 The user: still a bit too bright red beside the pools and flows. About 20% darker, the hue kept: the hit's and gibs' spurts and
 drops, the mist and haze, falling and body drips (0.42 -> 0.33 red), the clouds in water (0.32 -> 0.25; slime's as it was).
 Streams, pools and flows unchanged. Built only; no test run.
+
+## bodyblood: the blood on bodies and props darker (2026-12-21)
+
+The user's screenshot: a corpse's blood much brighter than the pool under it. The wound paint's reds (87, 63, 47 of 255; the
+models' light brightens them) are 0.62 of what they were (54, 39, 29): monsters, corpses, gibs, your hands and body, weapons,
+and box props (`BoxWounds`, the same numbers). The flesh dents: the bloody rim 0.63, the raw flesh about 0.7. The gibs' own
+skins and a severed limb's cut are as they were. Built only; no test run.

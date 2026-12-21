@@ -1223,9 +1223,9 @@ QVR_BAYER4_GLSL \
 "	// char: the skin's shading darkened and browned; the deepest near black (Quake's palette 16..17)\n" \
 "	vec3 charred = mix(vec3(0.26, 0.2, 0.15) * (0.35 + 0.9 * lum) * (0.8 + 0.4 * h), mix(vec3(15., 11., 7.), vec3(31., 23., 15.), h) / 255.0,\n" \
 "		soft > 0.0 ? smoothstep(0.66, 0.78, m.g) : step(0.7201, m.g));\n" \
-"	// blood: Quake's reds, as the body's painted wounds: as the monsters' own (palette 69..75): 69 in the middle, 71 round it, 74 at the tips and runs\n" \
-"	vec3 red = vec3(soft > 0.0 ? mix(mix(87., 63., smoothstep(0.58, 0.66, m.r)), 47., smoothstep(0.78, 0.86, m.r))\n" \
-"		: m.r > 0.82 ? 47. : m.r > 0.62 ? 63. : 87., 0., 0.) / 255.0;\n" \
+"	// blood: as dark as the pools on the floor (0.62 of Quake's reds 69, 71, 74, which it was): the darkest in the middle, the lightest at the tips and runs\n" \
+"	vec3 red = vec3(soft > 0.0 ? mix(mix(54., 39., smoothstep(0.58, 0.66, m.r)), 29., smoothstep(0.78, 0.86, m.r))\n" \
+"		: m.r > 0.82 ? 29. : m.r > 0.62 ? 39. : 54., 0., 0.) / 255.0;\n" \
 "	vec3 c = mix(skin, charred, w.burn);\n" \
 "	c = mix(c, red * (0.75 + 0.5 * lum), w.blood * instances[in_instance].WoundSide.w); // a little of the skin's shading through it; the skin itself as much as vr_wounds_blood_alpha leaves\n" \
 "	w.look = c; // (wet: darkened over the whole look after, QVR_ALIAS_FS_LIGHT)\n" \
@@ -1430,9 +1430,9 @@ QVR_DENT_FUNCTIONS \
 "vec3 DentFlesh(vec3 p, float t)\n" \
 "{\n" \
 "	float a = WoundNoise(p.xy * 2.3 + p.z * 0.73), b = WoundNoise(p.yz * 4.1 + p.x * 0.41 + 5.1);\n" \
-"	vec3 meat = mix(vec3(0.24, 0.035, 0.03), vec3(0.42, 0.11, 0.09), a);\n" \
-"	meat = mix(meat, vec3(0.55, 0.36, 0.27), smoothstep(0.8, 0.95, b) * 0.5);\n" \
-"	meat = mix(meat, vec3(0.5, 0.24, 0.19), smoothstep(0.5, 0.66, t) * 0.7); // the torn skin's pale lip\n" \
+"	vec3 meat = mix(vec3(0.17, 0.024, 0.02), vec3(0.3, 0.075, 0.06), a);\n" \
+"	meat = mix(meat, vec3(0.44, 0.28, 0.21), smoothstep(0.8, 0.95, b) * 0.5);\n" \
+"	meat = mix(meat, vec3(0.36, 0.16, 0.125), smoothstep(0.5, 0.66, t) * 0.7); // the torn skin's pale lip\n" \
 "	return mix(meat, vec3(0.06, 0.004, 0.004), (1.0 - smoothstep(0.0, 0.55, t)) * 0.85); // the hole's dark, bloody depth\n" \
 "}\n" \
 "// The normal n bent by a dent's bowl: its height (minus the depth) on screen through the rest pose's derivatives, onto\n" \
@@ -1735,7 +1735,7 @@ QVR_DENT_FUNCTIONS \
     "#endif\n"                                                                                                                                                                                                                              \
     "	if (dent.cover + dent.rim > 0.0)\n"                                                                                                                                                                                                   \
     "	{\n"                                                                                                                                                                                                                                  \
-    "		result.rgb = mix(result.rgb, vec3(0.3, 0.02, 0.02) * (0.7 + 0.6 * dot(result.rgb, vec3(0.3, 0.59, 0.11))), dent.rim * 0.85);\n"                                                                                                      \
+    "		result.rgb = mix(result.rgb, vec3(0.19, 0.012, 0.011) * (0.7 + 0.6 * dot(result.rgb, vec3(0.3, 0.59, 0.11))), dent.rim * 0.85);\n"                                                                                                   \
     "		result.rgb = mix(result.rgb, DentFlesh(in_restpos, dent.t), dent.cover);\n"                                                                                                                                                          \
     "		wounds.blood = max(wounds.blood, max(dent.cover, dent.rim));\n"                                                                                                                                                                      \
     "		wounds.gloss = max(wounds.gloss, 0.6 * dent.cover + 0.45 * dent.rim);\n"                                                                                                                                                             \
