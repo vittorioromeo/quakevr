@@ -69,6 +69,7 @@
 #include "vr_alloccount.hpp"
 #include "vr_audiobench.hpp"
 #include "vr_drillsound.hpp"
+#include "vr_flatplay.hpp"
 #include "vr_gunsfx.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
@@ -1560,9 +1561,19 @@ constexpr int chanWeapon2 = 5; // QC CHAN_WEAPON2: the off hand's gun
 // The hand of one of the player's hand channels: the weapon channels (QC VRGetGunChannel: CHAN_WEAPON the main hand,
 // CHAN_WEAPON2 the off hand; from the muzzle) and the hands' own (VRGetHandChannel: CHAN_HAND, CHAN_HAND2, protocol.h
 // SND_CHAN_HAND; any free one, from the hand: a parry, a reload, a holster). -1 for the player's other channels.
+//
+// flatownsound (his "Yes, do it", 2026-12-21): flat-screen play has hands too (vr_flatplay.cpp poses them, the drawn
+// gun and its muzzle), so there they play from it the same way, in the room's reverb (Features::reverbOwn), while the
+// spatial mixer runs for one listener (wanted(): not in splitscreen, nor with vr_snd_spatial off, where Quake's middle
+// of the head stays); vr_snd_flat_hands 0 keeps them there in flat-screen play too.
+bool handsHeard()
+{
+    return VR_IsActive() || (vr_snd_flat_hands.value != 0.f && flatplay::active() && detail::wanted());
+}
+
 int handOf(const channel_t* ch)
 {
-    if (vr_snd_hands.value == 0.f || ch->entnum != cl.viewentity || cl.viewentity <= 0 || !VR_IsActive())
+    if (vr_snd_hands.value == 0.f || ch->entnum != cl.viewentity || cl.viewentity <= 0 || !handsHeard())
     {
         return -1;
     }
@@ -1604,6 +1615,12 @@ float falloffScale()
 float spatialLevel()
 {
     return za::pow(10.f, za::clamp(vr_snd_spatial_level.value, -24.f, 12.f) / 20.f);
+}
+
+// vr_snd_flat_hands_level: the hands' voices' level in flat-screen play (handOf, flatownsound).
+float flatHandsLevel()
+{
+    return za::pow(10.f, za::clamp(vr_snd_flat_hands_level.value, -24.f, 12.f) / 20.f);
 }
 
 } // namespace
@@ -1838,7 +1855,11 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
     in.gain = static_cast<float>(ch->master_vol) * falloff * volume * ch->mixgain * // (soundmix: its category's gain)
               spatialLevel();
     in.attached = handOf(ch) >= 0;
-    in.pitch    = S_CHANPITCH(ch);
+    if (in.attached && !VR_IsActive())
+    {
+        in.gain *= flatHandsLevel(); // (flatownsound: flat play's hand voices against VR's, 0 dB by default)
+    }
+    in.pitch = S_CHANPITCH(ch);
     if (c < dynamicChannels && L.follow[c].active && vr_snd_follow.value != 0.f)
     {
         in.vel = L.follow[c].vel;
@@ -2075,6 +2096,7 @@ void init()
     Cmd_AddCommand("vr_snd_burst", burst_f);
     Cmd_AddCommand("vr_snd_play_dir", playDir_f);
     Cmd_AddCommand("vr_snd_play_own", playOwn_f);
+    Cmd_AddCommand("vr_snd_hands_test", handsTest_f);
     Cmd_AddCommand("vr_snd_dump", dump_f);
     Cmd_AddCommand("vr_snd_bench", bench_f);
     Cmd_AddCommand("vr_snd_wav_check", wavCheck_f);

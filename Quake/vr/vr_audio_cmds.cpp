@@ -492,6 +492,80 @@ void playOwn_f()
     S_StartSound(cl.viewentity, channel, sfx, cl_entities[cl.viewentity].origin, volume, 1.f);
 }
 
+// vr_snd_hands_test <peek|1|0|done> [what]: your shotgun's latest sound (vr_snd_play_own weapons/guncock.wav 1, on
+// your channel 1 as QC's sound() starts one) checked as played from the hand or not. `peek` (once a frame after the
+// sound starts: a voice starts at the next paints, and the run's frames outpace them) notes whether it has a spatial
+// voice now; 1 / 0 then checks that handOf finds its hand and a peek saw its voice (1), or neither (0: Quake's middle of
+// the head), a line each, and clears the peeks; `done` the verdict line, "snd_hands_test: N passed, M failed".
+// flatownsound: flat-screen play hears its own gun from the posed hand as VR does (vr_snd_flat_hands 1), as before
+// with 0; VR the same either way. Misc/quakevr/snd_hands_test.sh runs it flat and in VR.
+namespace
+{
+::qvr::testkit::Tally handsTally;
+
+// The shotgun's channel vr_snd_play_own started on an entity's channel 1 (-1: none).
+int handsTestChannel()
+{
+    int c = -1;
+    for (int i = 0; i < total_channels; i++)
+    {
+        if (snd_channels[i].sfx && snd_channels[i].entnum > 0 && snd_channels[i].entchannel == 1 &&
+            !ZA_STRCMP(snd_channels[i].sfx->name, "weapons/guncock.wav"))
+        {
+            c = i;
+        }
+    }
+    return c;
+}
+} // namespace
+
+void handsTest_f()
+{
+    const char* arg = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    if (!ZA_STRCMP(arg, "done"))
+    {
+        handsTally.verdict("snd_hands_test");
+        handsTally.reset();
+        if (live)
+        {
+            live->handsTestSeen = false;
+        }
+        return;
+    }
+    if (Cmd_Argc() < 2 || !shm)
+    {
+        Con_Printf("vr_snd_hands_test <peek|1|0|done> [what]: your shotgun's latest sound from the hand (1) or not (0)\n");
+        return;
+    }
+    const int c = handsTestChannel();
+    if (!ZA_STRCMP(arg, "peek"))
+    {
+        if (!live)
+        {
+            return;
+        }
+        live->handsTestSeen = live->handsTestSeen || (c >= 0 && live->voiceOf[c] >= 0);
+        return;
+    }
+    const bool  want = Q_atoi(arg) != 0;
+    const char* what = Cmd_Argc() > 2 ? Cmd_Argv(2) : "";
+    if (!handsTally.check(c >= 0, "snd_hands_test", "no shotgun sound on an entity's channel 1"))
+    {
+        return;
+    }
+    const channel_t* ch = &snd_channels[c];
+    float            at[3];
+    const int        hand   = VR_SndHandOf(ch, at);
+    const bool       voiced = live && live->handsTestSeen;
+    if (live)
+    {
+        live->handsTestSeen = false;
+    }
+    Con_Printf("snd_hands_test: %s: %s hand %d, %s\n", what, ch->sfx->name, hand, voiced ? "a spatial voice" : "not voiced");
+    handsTally.check((hand >= 0) == want, "snd_hands_test", want ? "not from the hand" : "from the hand");
+    handsTally.check(voiced == want, "snd_hands_test", want ? "no spatial voice" : "a spatial voice");
+}
+
 // Copies of a sound at once (vr_snd_burst <sample> [count] [distance] [spread] [volume]): ahead of the listener,
 // spread round a circle, all started this frame as explosive boxes blowing up together are (Quake's S_StartSound
 // offsets identical sounds started together a little). For the effects' bus's limiter (vr_snd_limiter).
