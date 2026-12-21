@@ -17759,7 +17759,7 @@ The review (`docs/vr-port/REVIEW_NEXT_A915.md`, merged from codex/review-a915 wi
 stepped in the first view, and took only that view's bodies. They now take every local seat's view on the same map,
 the first view's first, each body told once: an entity by its number (a static one past MAX_EDICTS), a physics body
 by the first eye within reach. One seat in play: unchanged (`visitBodies`). `vr_tree_info`'s Stats gained
-`bodyViews`/`bodiesShared`. The hanging moss still uses the first view only (its pushers are sorted by that eye).
+`bodyViews`/`bodiesShared`. The hanging moss needs no change: it gathers its pushers for each view it draws (its UBO per view).
 On the hub every seat's client has every entity (one open area): what differs between views there is the physics
 bodies near each eye (props with brush models, ragdoll limbs) and, on a map with vis, the entities.
 `split_bough_test.sh` (vr_splitbough_test.cpp): two seats on vrstart, seat 2 by the bough farthest from seat 1 (3076
@@ -17775,4 +17775,4 @@ kept back now or after the wait (`startmode::waitTakes`, `VR_StartWaitTakes` fir
 autorepeats dropped; a pad button pressed in it masked until let go (`IN_HoldOverPads`, the pads are polled). A key
 or button pressed before the wait keeps its release. Escape and a pad's B still stop the wait.
 `startmode_wait_test.sh` (vr_startmode_waittest.cpp), both endings (cancel, found): before, with the first version of the test (H and the pad's X, both owned or unseen in flat play: since Y and paddles), 6 passed 8 failed and 7 passed 7 failed;
-after 16/0 each. The analog triggers are not held over (a trigger pulled across the end of the wait arrives as a press).
+after 16/0 each. The analog triggers alike: one pulled past its press threshold in the wait is released for the game till let go (the test pulls the right one across the end: 17 checks each ending).

@@ -189,6 +189,7 @@ typedef struct joypad_s
 	qboolean			unseated;		// split11: it left its seat: drives none, its Start or A joins (IN_PadSetUnseated)
 	qboolean			joinheld;		// ... its Start or A held at the last look (a press joins once)
 	qboolean			heldover[SDL_CONTROLLER_BUTTON_MAX];	// QVR: pressed while the game waited for SteamVR: up for the game till let go (IN_HoldOverPads)
+	qboolean			heldtrigger[2];		// QVR: ... the same for the left and right triggers (released for the game till let go)
 	float				cursorfrac[2];	// split11: the look stick's motion of a flat-play cursor not yet a whole count
 } joypad_t;
 
@@ -1345,6 +1346,13 @@ static void IN_PadPoll (joypad_t *pad)
 	}
 	for (i = 0; i < SDL_CONTROLLER_AXIS_MAX; i++)
 		newaxisstate.axisvalue[i] = pad->mock ? pad->mockaxes.axisvalue[i] : SDL_GameControllerGetAxis(pad->controller, (SDL_GameControllerAxis)i) / 32768.0f;
+	for (i = 0; i < 2; i++) // QVR: a trigger pulled in the wait for SteamVR: the game's once let go (IN_HoldOverPads)
+	{
+		const int axis = i ? SDL_CONTROLLER_AXIS_TRIGGERRIGHT : SDL_CONTROLLER_AXIS_TRIGGERLEFT;
+		pad->heldtrigger[i] = pad->heldtrigger[i] && newaxisstate.axisvalue[axis] > joy_deadzone_trigger.value;
+		if (pad->heldtrigger[i])
+			newaxisstate.axisvalue[axis] = 0.f;
+	}
 
 	IN_PadEmit (pad, &newbuttons, &newaxisstate);
 

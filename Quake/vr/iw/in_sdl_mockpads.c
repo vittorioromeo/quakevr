@@ -55,6 +55,13 @@ void IN_HoldOverPads (void)
 			if (down && !pad->buttonstate.buttondown[i])
 				pad->heldover[i] = true;
 		}
+		for (i = 0; i < 2; i++) // the triggers past their press threshold (K_LTRIGGER, K_RTRIGGER) alike
+		{
+			const int axis = i ? SDL_CONTROLLER_AXIS_TRIGGERRIGHT : SDL_CONTROLLER_AXIS_TRIGGERLEFT;
+			const float now = pad->mock ? pad->mockaxes.axisvalue[axis] : SDL_GameControllerGetAxis (pad->controller, (SDL_GameControllerAxis)axis) / 32768.0f;
+			if (now > joy_deadzone_trigger.value && pad->axisstate.axisvalue[axis] <= joy_deadzone_trigger.value)
+				pad->heldtrigger[i] = true;
+		}
 	}
 }
 // QVR END
