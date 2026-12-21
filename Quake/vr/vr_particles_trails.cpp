@@ -722,7 +722,7 @@ void mist(const glm::vec3& org, const glm::vec3& dir, int count, bool wet)
     const float     life   = za::max(0.2f, vr_gore_mist_life.value);
     const float     speed  = za::max(0.f, vr_gore_mist_speed.value);
     const float     dark   = za::clamp(vr_gore_mist_dark.value, 0.f, 1.f);
-    const glm::vec3 colour = glm::vec3{0.36f, 0.018f, 0.013f} * (1.f - 0.75f * dark) * shadeAt(org);
+    const glm::vec3 colour = glm::vec3{0.285f, 0.014f, 0.010f} * (1.f - 0.75f * dark) * shadeAt(org);
     const float     len    = glm::length(dir);
     const glm::vec3 way    = len > 1e-3f ? dir / len : glm::vec3{0.f};
     // (In a liquid: slower, longer, sinking slowly, spreading less fast: soak's cloud.)

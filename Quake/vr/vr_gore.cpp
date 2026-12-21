@@ -103,7 +103,7 @@ lightcache_t dropLight{}; // dropColor's light lookup (the client's frame)
     lightcache_t& cache = dropLight;
     const float   light = cl.worldmodel ? static_cast<float>(ambient::lightPoint(p, cache)) : 110.f; // 128: full light
     const float   k     = za::clamp(za::max(light, 40.f) / 100.f, 0.4f, 1.4f);
-    return glm::min(glm::vec3{0.42f, 0.02f, 0.015f} * k, glm::vec3{1.f});
+    return glm::min(glm::vec3{0.33f, 0.015f, 0.011f} * k, glm::vec3{1.f});
 }
 
 [[nodiscard]] bool inLiquid(const glm::vec3& p)

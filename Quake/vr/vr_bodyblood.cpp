@@ -345,7 +345,7 @@ void draw(Emitter& emitter, const hands::State& s)
         return;
     }
     const float     k     = shade(emitter, s);
-    const glm::vec3 blood = glm::min(glm::vec3{0.42f, 0.02f, 0.015f} * k, glm::vec3{1.f});
+    const glm::vec3 blood = glm::min(glm::vec3{0.33f, 0.015f, 0.011f} * k, glm::vec3{1.f});
     const glm::vec4 solid{blood, 0.95f};
     const glm::vec4 faded{blood, 0.f};
 

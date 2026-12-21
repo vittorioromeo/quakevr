@@ -18102,3 +18102,9 @@ that hit the ground should.
 - **Brain chunks** left no blood at all (no trail flag on their models): drops, and a 0.6-size splat where they land
   (`VR_BrainChunkTrail`); no pool.
 - **Checked:** the build and its source checks only; no test run, as the user asked.
+
+## bloodtone: mist, particles and blood in water a little darker (2026-12-21)
+
+The user: still a bit too bright red beside the pools and flows. About 20% darker, the hue kept: the hit's and gibs' spurts and
+drops, the mist and haze, falling and body drips (0.42 -> 0.33 red), the clouds in water (0.32 -> 0.25; slime's as it was).
+Streams, pools and flows unchanged. Built only; no test run.

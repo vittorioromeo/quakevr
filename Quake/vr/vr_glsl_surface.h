@@ -814,7 +814,7 @@
     "	if (k <= 0.)\n"                                                                                                                                                                                        \
     "		return c;\n"                                                                                                                                                                                          \
     "	k = min(k * 0.75, 0.88) * (1.0 - smoothstep(1200.0, 2000.0, distance(pos, EyePos)));\n"                                                                                                                \
-    "	vec3 col = kind == 2u ? vec3(0.2, 0.09, 0.02) : vec3(0.32, 0.02, 0.015);\n"                                                                                                                            \
+    "	vec3 col = kind == 2u ? vec3(0.2, 0.09, 0.02) : vec3(0.25, 0.014, 0.01);\n"                                                                                                                            \
     "	return vec4(mix(c.rgb, col * min(b, 1.1), k), mix(c.a, 1.0, k));\n"                                                                                                                                    \
     "}\n"                                                                                                                                                                                                    \
     "\n"                                                                                                                                                                                                     \

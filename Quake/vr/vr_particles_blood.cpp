@@ -148,7 +148,7 @@ void blood(const glm::vec3& org, const glm::vec3& dir, int count)
         p.cell           = CellBlood;
         const float tone = vrand::range(rng, 0.72f, 1.05f) * shade;
         const float life = vrand::range(rng, 0.35f, 0.75f);
-        p.color          = glm::vec4{glm::min(glm::vec3{0.28f, 0.010f, 0.007f} * tone, glm::vec3{1.f}),
+        p.color          = glm::vec4{glm::min(glm::vec3{0.225f, 0.008f, 0.006f} * tone, glm::vec3{1.f}),
                                      vrand::range(rng, 0.84f, 0.96f)};
         p.die            = cl.time + life;
         p.scale          = vrand::range(rng, 1.0f, 2.2f);
@@ -175,7 +175,7 @@ void blood(const glm::vec3& org, const glm::vec3& dir, int count)
         p.cell           = CellDrop;
         const float tone = vrand::range(rng, 0.80f, 1.15f) * shade;
         const float life = vrand::range(rng, 0.25f, 0.65f);
-        p.color          = glm::vec4{glm::min(glm::vec3{0.34f, 0.012f, 0.009f} * tone, glm::vec3{1.f}),
+        p.color          = glm::vec4{glm::min(glm::vec3{0.270f, 0.010f, 0.007f} * tone, glm::vec3{1.f}),
                                      vrand::range(rng, 0.86f, 0.98f)};
         p.die            = cl.time + life;
         p.scale          = vrand::range(rng, 0.16f, 0.34f);
@@ -227,7 +227,7 @@ void bloodTrail(const glm::vec3& org, const glm::vec3& dir, int count, BloodFrom
         p.cell           = CellBlood;
         const float tone = vrand::range(rng, 0.72f, 1.0f) * shade;
         const float life = vrand::range(rng, 0.35f, 0.65f);
-        p.color          = glm::vec4{glm::min(glm::vec3{0.28f, 0.009f, 0.007f} * tone, glm::vec3{1.f}),
+        p.color          = glm::vec4{glm::min(glm::vec3{0.225f, 0.007f, 0.006f} * tone, glm::vec3{1.f}),
                                      vrand::range(rng, 0.74f, 0.92f)};
         p.die            = cl.time + life;
         p.scale          = vrand::range(rng, 0.9f, 1.6f);
@@ -255,7 +255,7 @@ void bloodTrail(const glm::vec3& org, const glm::vec3& dir, int count, BloodFrom
         p.cell           = CellDrop;
         const float tone = vrand::range(rng, 0.8f, 1.1f) * shade;
         const float life = vrand::range(rng, 0.4f, 0.85f);
-        p.color          = glm::vec4{glm::min(glm::vec3{0.34f, 0.012f, 0.009f} * tone, glm::vec3{1.f}),
+        p.color          = glm::vec4{glm::min(glm::vec3{0.270f, 0.010f, 0.007f} * tone, glm::vec3{1.f}),
                                      vrand::range(rng, 0.82f, 0.96f)};
         p.die            = cl.time + life;
         p.scale          = vrand::range(rng, 0.2f, 0.38f);
@@ -460,8 +460,8 @@ void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity,
     const float     dropsMult = za::clamp(vr_gore_mist_haze_drops.value, 0.f, 4.f);
     const float     dark      = za::clamp(vr_gore_mist_dark.value, 0.f, 1.f);
     const float     shade     = shadeAt(org);
-    const glm::vec3 coreC     = glm::vec3{0.32f, 0.014f, 0.010f} * (1.f - 0.65f * dark) * shade;
-    const glm::vec3 hazeC     = glm::vec3{0.26f, 0.011f, 0.008f} * (1.f - 0.70f * dark) * shade;
+    const glm::vec3 coreC     = glm::vec3{0.255f, 0.011f, 0.008f} * (1.f - 0.65f * dark) * shade;
+    const glm::vec3 hazeC     = glm::vec3{0.210f, 0.009f, 0.006f} * (1.f - 0.70f * dark) * shade;
     const float     len       = glm::length(dir);
     const glm::vec3 way       = len > 1e-3f ? dir / len : glm::vec3{0.f, 0.f, 1.f};
 
