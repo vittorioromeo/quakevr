@@ -1294,8 +1294,8 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         header("Random Look"), // (menurows, his words 2026-11-30 item 10: its own section, it randomizes more than the nails)
         action("Randomize", randomAppearance)
             .help("A new look at random: skin tone, gloves (none, fingerless or full; their colour, thickness and "
-                  "leather), painted nails and their colour, the body shape (any of the four), the hands' shape and the "
-                  "voice (mostly matching the body), bracers, armour plates, pauldrons (style and size), clothes in "
+                  "leather), painted nails and their colour, a feminine or a masculine look (half and half: body "
+                  "shape, hands and voice together), bracers, armour plates, pauldrons (style and size), clothes in "
                   "your colour and your colour (kept in deathmatch). The head and Motion stay. Press again for "
                   "another (bindable: vr_appearance_random)."),
         header("Armour Plates"),

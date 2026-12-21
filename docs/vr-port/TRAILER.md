@@ -276,10 +276,10 @@ play (the flash wasn't drawn in flat play before: fixed).
 - **Log Highlights:** `vr_highlights_start` / `vr_highlights_stop` (bind them, or Graphics > Recording). Its
   start and end lines go to the console only, not over the recording. Start OBS's recording first.
 - **A random look:** `vr_appearance_random` (Player Appearance > Randomize; bindable, e.g. `bind u
-  vr_appearance_random` for a new look between clips). It changes: skin tone, gloves (none, fingerless, full; colour,
-  thickness, worn leather, Quake-style texels, relief), nails and their colour, the body shape (lean, athletic, brawny
-  or feminine), the hands' shape and the voice (mostly matching the body; the feminine voice's pitch and formants
-  too), bracers, armour plates, pauldrons (style, size), clothes in your colour and the colour (kept in deathmatch: the
+  vr_appearance_random` for a new look between clips). It changes: skin tone (deep, brown, tan or light, a quarter each), gloves (none, fingerless, full; colour,
+  thickness, worn leather, Quake-style texels, relief), nails and their colour, a feminine or a masculine look, half and
+  half (the feminine body, hands and voice, its pitch and formants too; or a lean, athletic or brawny body with the
+  masculine hands and voice), bracers, armour plates, pauldrons (style, size), clothes in your colour and the colour (kept in deathmatch: the
   team). Not the head (Detailed Head needs a restart), the vest's shoulders, Motion or VR's ghost hands. Other players
   see it as they see the menu's changes (the avatar calibration is sent again on a change).
 - **No HUD:** `viewsize 120; crosshair 0; vr_crosshair 0; vr_flat_visor 0` (the dumps above were made so); third
