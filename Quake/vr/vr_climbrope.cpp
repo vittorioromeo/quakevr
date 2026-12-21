@@ -9892,11 +9892,3 @@ extern "C" void VR_ClimbRopeBeforeSave(void)
         saveShapes();
     }
 }
-
-namespace qvr::climbrope::observation
-{
-float carryAngle()
-{
-    return carryRigid ? 0.f : carryBendMost;
-}
-} // namespace qvr::climbrope::observation

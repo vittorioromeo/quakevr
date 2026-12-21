@@ -314,13 +314,6 @@ bool isPinned(int num)
     return toolPinned(num);
 }
 
-int unpinAll()
-{
-    const int n = static_cast<int>(toolRecords.pinned.size());
-    toolRecords.pinned.clear();
-    return n;
-}
-
 bool addToolJoint(int a, int b, ToolJoint kind, const glm::vec3& atA, const glm::vec3& atB, const glm::vec3& axis)
 {
     if (!world || a == b)
