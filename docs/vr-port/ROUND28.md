@@ -18121,3 +18121,12 @@ skins and a severed limb's cut are as they were. Built only; no test run.
 The user, flat, dragging a grunt's corpse by the grab key. The gore revamp's `clearDetachedHand` (72a29b9818: a hold the
 physics ends itself, stuck, slipped or past its push limit) emptied the hand slot but left its kind (2, a ragdoll), which the
 next VR_Hand_Check told and put right. Both are cleared now, as VR_Hand_Release and `releaseHandSlots` do. Built only; no test.
+
+## gibblast: a blast's gibs fly away from it, not up (2026-12-22)
+
+The user: a monster gibbed by an explosive box's blast threw its gibs upwards. `VelocityForDamage` took a direction only from
+an inflictor that moves; a box stands still, so its gibs got a random push of up to 100 sideways and 200-300 up, and vr_gore 2
+(`VR_Gore_Fling`) 150-250 more up. Now each victim of `T_RadiusDamage` (and AD's) is hurt within a `gibblast::Scope`
+(vr_gibblast.h: the blast's centre), and its gibs, head, limbs, armour plates and small gibs fly from that centre, 200-350 a
+second before the overkill's scale (x3 at most, was x10), with 60-120 of lift; no Fling lift; the small gibs' Up x0.4. A direct
+hit's gibs fly as before (along the rocket). Copper's own gib code (cu_meat.cpp) is unchanged. Built only; no test.

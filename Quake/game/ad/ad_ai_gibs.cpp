@@ -8,6 +8,7 @@
 #include "gview/ad/ad_ai_gibs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_gibblast.h"
 
 namespace
 {
@@ -322,6 +323,8 @@ glm::vec3 ad_DirectionForDamage (Ent self, float ad_gibforce)
 			// return ad_gvel;
 			return ad_gvel;
 		}
+		if (gibblast::velocity (self, ad_gvel))
+			return ad_gvel * 1.5f; // (gibblast: away from the blast, not from its enemy)
 		// ad_gvel = vectoangles(self.origin - self.enemy.origin);
 		ad_gvel = bi::vectoangles (self->origin - E (self->enemy)->origin);
 		// makevectors(ad_gvel);

@@ -5,6 +5,7 @@
 #include "vr_foegrab_notice.h"
 #include "decls/vr_carry.h"
 #include "decls/combat.h"
+#include "vr_gibblast.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
 #include "decls/vr.h"
@@ -7502,6 +7503,9 @@ glm::vec3 VR_Gore_Fling (glm::vec3 v)
 	float lvl, t0, t1;
 	// float lvl = cvar_hget(cvarh_vr_gore);
 	lvl = qbi::cvar_hget (G->cvarh_vr_gore);
+	// (gibblast: a blast's gibs harder too, but along their way from it, not up)
+	if (gibblast::active ())
+		return lvl >= 2.0f ? v * 1.3f : v;
 	// if(lvl >= 2)
 	if (lvl >= 2.0f)
 	{

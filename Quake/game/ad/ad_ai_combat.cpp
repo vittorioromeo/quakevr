@@ -12,6 +12,7 @@
 #include "gview/ad/ad_ai_combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_gibblast.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -1104,6 +1105,7 @@ void ad_T_RadiusDamage (Ent ad_inflictor, Ent ad_attacker, float ad_damage, Ent 
 									// if (ad_points > 0) ad_T_Damage (ad_head, ad_inflictor, ad_attacker, ad_points, ad_DAMSPLASH);
 									if (ad_points > 0.0f)
 									{
+										const gibblast::Scope gibScope (ad_imporg);
 										qc::ad_T_Damage (Ent (ad_head),
 										                 ad_inflictor,
 										                 ad_attacker,

@@ -18,6 +18,8 @@
 #include "gview/player.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_gibblast.h"
+#include "vr/vr_shared_world.hpp"
 
 namespace
 {
@@ -1883,6 +1885,53 @@ void PlayerDead (Ent self)
 	// };
 }
 
+} // namespace qc
+
+namespace gibblast
+{
+namespace
+{
+struct Blast
+{
+	glm::vec3 centre {0.0f};
+	float time = -1.0f; // (the time it hurts at: one left by an error's jump is no blast later)
+};
+qvr::seat::SharedWorld<Blast, qvr::seat::Replication::Authoritative> blastNow {"gib blast"};
+} // namespace
+
+Scope::Scope (const glm::vec3& centre) : oldCentre {blastNow.get ().centre}, oldTime {blastNow.get ().time}
+{
+	QCPP_VM ();
+	blastNow.get () = Blast {centre, G->time};
+}
+Scope::~Scope ()
+{
+	blastNow.get () = Blast {oldCentre, oldTime};
+}
+
+bool active ()
+{
+	QCPP_VM ();
+	return blastNow.get ().time == G->time;
+}
+
+bool velocity (Ent self, glm::vec3& v)
+{
+	const glm::vec3 away = self->origin - blastNow.get ().centre;
+	if (!active () || qbi::vlen (away) < 1.0f)
+		return false;
+	const glm::vec3 dir = qbi::normalize (away);
+	const float speed = 200.0f + 150.0f * qbi::random ();
+	v = dir * speed;
+	v.x += 60.0f * qc::crandom ();
+	v.y += 60.0f * qc::crandom ();
+	v.z = qbi::max_ (v.z, 0.0f) + 60.0f + 60.0f * qbi::random (); // (a little lift: an arc, not a slide)
+	return true;
+}
+} // namespace gibblast
+
+namespace qc
+{
 // player.qc:777
 glm::vec3 VelocityForDamage (Ent self, float dm)
 {
@@ -1890,9 +1939,14 @@ glm::vec3 VelocityForDamage (Ent self, float dm)
 	const FnFrame frame (fnum::VelocityForDamage);
 	float t3;
 	glm::vec3 v, v0;
+	// (gibblast: thrown by a blast, away from its centre: an explosive box stands still, and its gibs only went up)
+	const bool blast = gibblast::velocity (self, v);
 	// if(vlen(damage_inflictor.velocity)>0)
 	t3 = qbi::vlen (E (G->damage_inflictor)->velocity) > 0.0f;
-	if (QI (t3))
+	if (blast)
+	{
+	}
+	else if (QI (t3))
 	{
 		// v = 0.2 * damage_inflictor.velocity;
 		v = 0.200000003f * E (G->damage_inflictor)->velocity;
@@ -1936,7 +1990,7 @@ glm::vec3 VelocityForDamage (Ent self, float dm)
 	}
 	else
 	{
-		v = v * 10.0f;
+		v = v * (blast ? 3.0f : 10.0f); // (a blast's: 10 sent them over 2000 units a second)
 		// if(vr_gib_speed > 0)
 	}
 	if (G->vr_gib_speed > 0.0f)

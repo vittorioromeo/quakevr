@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "decls/vr_smallgibs.h"
 #include "decls/combat.h"
+#include "vr_gibblast.h"
 #include "decls/player.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_util.h"
@@ -9686,6 +9687,8 @@ void VR_SmallGib_Gibbed (Ent self, float dm)
 	speed = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_speed)) * m2u;
 	// float up = max(0, cvar_hget(cvarh_vr_smallgibs_up)) * m2u;
 	up = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_up)) * m2u;
+	if (gibblast::active ())
+		up *= 0.4f; // (gibblast: away from the blast rather than up)
 	// vector mid = (self.absmin + self.absmax) * 0.5;
 	mid = (self->absmin + self->absmax) * 0.5f;
 	// vector lo = self.absmin;

@@ -36,6 +36,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_dynamite.h"
+#include "vr_gibblast.h"
 #include "game_consts.h"
 #include "vr_dmgflags.h"
 #include "vr_radiuslist.h"
@@ -8217,6 +8218,7 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 						// victim was never hurt; one routed past T_DamageDeal (AD's) left it set for the next bullet,
 						// which then counted as a blast)
 						G->IsExplosionDamage = 1.0f;
+						const gibblast::Scope gibScope (inflictor->origin);
 						// if(VR_IsShambler(head))
 						t0 = qc::VR_IsShambler (Ent (head)) != 0.0f;
 						if (QI (t0))
