@@ -142,7 +142,7 @@ inline constexpr Tunable vr_soundmix_enemyfire{"vr_soundmix_enemyfire", "3", tun
 inline constexpr Tunable vr_soundmix_explosions{"vr_soundmix_explosions", "3", tunableValue("3")};
 inline constexpr Tunable vr_soundmix_impacts{"vr_soundmix_impacts", "0", tunableValue("0")};
 inline constexpr Tunable vr_soundmix_monsters{"vr_soundmix_monsters", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_body{"vr_soundmix_body", "0", tunableValue("0")};
+inline constexpr Tunable vr_soundmix_body{"vr_soundmix_body", "-1", tunableValue("-1")};
 inline constexpr Tunable vr_soundmix_handling{"vr_soundmix_handling", "-1", tunableValue("-1")};
 inline constexpr Tunable vr_soundmix_items{"vr_soundmix_items", "-1", tunableValue("-1")};
 inline constexpr Tunable vr_soundmix_world{"vr_soundmix_world", "-1.5", tunableValue("-1.5")};
