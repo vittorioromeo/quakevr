@@ -17866,6 +17866,39 @@ under 200 Hz in VR 69, 79, 78, 85, 77, 77%; a grunt's burst at 3 m against your 
 Page: kit scratch/gunsound_burst3; question burst-sound-3 (burst-sound-2 closed). Whichever he picks ships as
 burst1..3.wav with a SOUNDS_OURS.md row (the source page, file and terms above) and a CREDITS.md line.
 
+## flatownsound: flat play hears your own gun from the gun, in the room, as VR does (branch agent/flatownsound, 2026-12-21)
+
+His question: VR sounds more immersive than flat. Flat already ran the whole spatial mix (vr_snd_spatial 2) for the
+world, but `handOf()` (vr_audio.cpp) returned -1 outside a headset, so `eligible()` kept every sound of the player's own
+entity out of the voices: his gun, its layers and his hands' sounds went through Quake's mixer, dry, in the middle of
+the head (no HRTF, near field, occlusion, nor vr_snd_reverb_own's share of the room). His "Yes, do it".
+
+Now `handsHeard()`: VR as before, or flat-screen play (flatplay::active) while the spatial mixer is wanted for one
+listener (`detail::wanted()`: not in splitscreen, nor with vr_snd_spatial 0 or 1, where Quake's middle of the head
+stays). Flat play's own pose is used, no second one: hands::current() there is vr_flatplay.cpp's posed hands, the
+drawn gun's muzzle (`handSoundAt`): about 0.4 m ahead, a little right and down, turning with the view. What goes
+through handOf is the same as in VR: your weapon channels (QC CHAN_WEAPON, CHAN_WEAPON2, the drill's), and
+SND_CHAN_HAND / HAND2 (reloads, holsters, parries). Your other sounds (pain, jumps, landings, footsteps, pickups) stay in
+the middle of the head in both. Tunables: `vr_snd_flat_hands` (1; 0 as before) and `vr_snd_flat_hands_level` (0 dB,
+flat's hand voices against VR's).
+
+Measured (bs_script.py's captures, vrtesthall, volume 1, his mixer values; scratch fo_runs.sh / fo_report.py):
+
+| | flat before | flat new | VR |
+|---|---|---|---|
+| your shotgun, loudest 50 ms | -7.1 dBFS | -8.9 | -8.3 |
+| over a grunt's burst at 3 m | +2.6 dB | +1.1 | +1.6 |
+| your shotgun, RMS left / right | -15.6 / -15.6 dB | -19.9 / -15.3 | -18.1 / -15.0 |
+| its share from 150 ms on (the room) | 48% | 62% | 56% |
+| the fight's limiter | 43%, -4.5 dB | 68%, -7.6 dB | 70%, -7.5 dB |
+
+The near (right) ear hears the shot as loud as before; the far ear is shadowed, as in VR, so both ears' loudest 50 ms
+is 1.8 dB lower. A level tunable can't buy it back: now in the spatial bus, the shot meets its limiter (own shotgun 43% of
+the time, deepest -5.5 dB, against 12% and -1.3 before), and +2 dB came out 1.7 dB quieter still (-8.7 dB deep). Left
+at 0, as VR. Page: kit scratch/flatown (flat before, flat new, VR). Test: `vr_snd_hands_test` (vr_audio_cmds.cpp) via
+Misc/quakevr/snd_hands_test.sh: the shotgun on your channel 1 from the hand and a spatial voice in VR and flat; flat
+back in the middle of the head with vr_snd_flat_hands 0, VR unchanged.
+
 ## beta14, part A: the notes, and the network version (branch agent/beta14, 2026-12-21)
 
 - **Notes** from `git log v1.2.0-beta13..origin/next` (192 commits without merges, next at 61e8679e58) and QUEUE_LOG from quest90ship on:

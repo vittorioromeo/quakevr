@@ -51,6 +51,8 @@ QVR_TUNABLE(vr_box3d_float_rest, "768") // box3dpre: units; a prop floating calm
 // Sound > Other
 QVR_TUNABLE(vr_snd_hrtf_sofa, "") // an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)
 QVR_TUNABLE(vr_snd_limiter_release, "0.15") // s, the limiter's gain back up after a peak (0.02-1)
+QVR_TUNABLE(vr_snd_flat_hands, "1") // flat-screen play: your weapons' and hands' sounds from the posed hand (its muzzle), as a spatial voice in the room's reverb, as in VR (flatownsound, 2026-12-21; 0: Quake's middle of the head as before)
+QVR_TUNABLE(vr_snd_flat_hands_level, "0") // dB, those sounds' level in flat-screen play against VR's (flatownsound, 2026-12-21: 0, as VR; the near ear is as loud as before, the far one shadowed, and more only drives the limiter: +2 came out 1.7 dB quieter)
 QVR_TUNABLE(vr_snd_spatial_level, "-4.1") // dB, the spatial voices' level, direct and reverb (gunbalance, 2026-12-21: -4.1 takes vr_snd_hrtf_gain 2's boost over Quake's panning back out of the world, so your own gun keeps the mix's headroom; 0 as before)
 QVR_TUNABLE(vr_gunsfx_level, "-4.5") // dB, a shot with its gunfire layers (the shot, its thump, action and tail; yours and the monsters'): -4.5 as loud at its loudest as Quake's bare shot (gunbalance, 2026-12-21; 0 as before)
 

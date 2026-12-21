@@ -54,6 +54,8 @@ QVR_TUNABLE_SLIDER(vr_box3d_float_rest, "Far Floaters Rest Beyond", 0.0f, 2048.0
 QVR_TUNABLE_GROUP("Sound > Other")
 QVR_TUNABLE_TEXT(vr_snd_hrtf_sofa, "Snd Hrtf Sofa", "an HRTF of your own: a .sofa file in the game folder (empty: Steam Audio's)")
 QVR_TUNABLE_SLIDER(vr_snd_limiter_release, "Snd Limiter Release", 0.0f, 0.3f, 0.02f, "%.2f", 0.0f, 1.5f, "s, the limiter's gain back up after a peak (0.02-1)")
+QVR_TUNABLE_CYCLE(vr_snd_flat_hands, "Snd Flat Hands", "flat-screen play: your weapons' and hands' sounds from the posed hand, spatial, in the room's reverb", {0.0f, "Middle of the Head"}, {1.0f, "From the Hand"})
+QVR_TUNABLE_SLIDER(vr_snd_flat_hands_level, "Snd Flat Hands Level", -12.0f, 6.0f, 0.1f, "%.1f dB", -24.0f, 12.0f, "dB, those sounds' level in flat-screen play against VR's")
 QVR_TUNABLE_SLIDER(vr_snd_spatial_level, "Snd Spatial Level", -12.0f, 6.0f, 0.1f, "%.1f dB", -24.0f, 12.0f, "dB, the spatial voices' level, direct and reverb (-4.1: the world at Quake's level, your gun with headroom)")
 QVR_TUNABLE_SLIDER(vr_gunsfx_level, "Gunfire Level", -12.0f, 6.0f, 0.1f, "%.1f dB", -24.0f, 12.0f, "dB, a shot with its gunfire layers, yours and the monsters' (-4.5: as loud as Quake's bare shot)")
 
