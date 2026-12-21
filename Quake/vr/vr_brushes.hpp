@@ -267,6 +267,8 @@ bool                       remove(int id);
 // How many the map has room for at once (geomodcap): the budget's slots (vr_brush_budget_mb; the reserve grows to them
 // as brushes come) and the models' lists' room (an id a model).
 [[nodiscard]] int capacity();
+// ... the least a platform's own budget gives (a Quest's, on a map with light directions).
+[[nodiscard]] int smallestCapacity();
 // geomodcap: the reserve drawn from here now (0: none drawn here), the most it may grow to, the ids the models' lists
 // have room for, a slot's bytes, the lightmap's bytes, and the growths this map with their time (ms).
 struct ReserveStats

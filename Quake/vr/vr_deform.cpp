@@ -638,11 +638,11 @@ bool cutLists(CutWork& w)
     w.built.clear();
     w.swapSet = true;
     if (brushes::count() - static_cast<int>(w.swap.remove.size()) + static_cast<int>(w.swap.made.size()) >
-        brushes::capacity())
+        geomodnet::carveRoom())
     {
         Con_Printf("deform: not cut: its %d pieces do not fit (room for %d brushes: vr_brush_budget_mb)\n",
                    static_cast<int>(w.swap.made.size()),
-                   brushes::capacity());
+                   geomodnet::carveRoom());
         w.swapSet = false;
         return false;
     }

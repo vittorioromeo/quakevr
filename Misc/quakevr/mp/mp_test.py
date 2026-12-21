@@ -8893,6 +8893,81 @@ def geomodobsidian(s):
     same(c, "a late joiner")
 
 
+def geomodroom(s):
+    """geomodroom (2026-12-21): a listen host A carves e1m1 with clients of less brush room. B (a Quest's 96 MB): the
+    host's carving stays within his room, and his world is the host's when it is full. A record lost on B's way is
+    asked for and had. Resend requests over and over keep one answer at most. Late joiner C, with almost no room, stops
+    at the first record that does not fit: what he has made is whole (no hole into the void), and he limits nobody."""
+    srv, a, b, ea, eb = join(s, listen=True, b_first="vr_brush_budget_mb 96")
+    a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")
+    b.cmd("god; notarget")
+    ok, line = geomod_verdict(s, a, "vr_geomodx_test find", "geomodx_find")
+    s.check("the host finds e1m1's walls to blast", ok, line)
+
+    def slot(e):
+        return {int(f["slot"]): f for f in geomod_stats(a) if "slot" in f}.get(e - 1, {})
+
+    def same(inst, when):
+        want, got = geomod_synced(s, a, [inst])
+        s.check("%s: %s's carved world is the host's" % (when, inst.name),
+                all(got[0].get(k) == want.get(k) for k in ("records", "boxes", "pieces", "hash")),
+                "host %s, %s %s" % (want, inst.name, got[0]))
+
+    sb, rb = slot(eb), (geomod_stats(b) or [{}])[0]
+    s.check("the host's carving is limited to B's room", 0 < int(sb.get("carve_room", 0)) <= int(rb.get("room", 0)),
+            "host %s, B %s" % (sb, rb))
+    # A record lost on the way.
+    b.cmd("vr_geomod_net lose")
+    ok, line = geomod_verdict(s, a, "vr_geomodx_test det1", "geomodx_det1")
+    s.check("a scripted blast carves a crater on the host", ok, line)
+    same(b, "a record lost")
+    rb = (geomod_stats(b) or [{}])[0]
+    s.check("B noticed the lost record and asked for it", rb.get("lost") == "1" and rb.get("waiting") == "0", "%s" % rb)
+    # Requests over and over: one answer kept at most, none for a record he was not sent.
+    def answered(cmds):
+        """The bytes the host sends B for `cmds` (once two reads give the same)."""
+        before = last = int(slot(eb).get("bytes", 0))
+        b.cmd(cmds)
+        for _ in range(20):
+            time.sleep(0.2)
+            now = int(slot(eb).get("bytes", 0))
+            if now > before and now == last:
+                break
+            last = now
+        return last - before
+    one = answered("cmd vr_geomod_resend 1")
+    many = answered("; ".join(["cmd vr_geomod_resend 1"] * 40))
+    s.check("40 requests at once: not 40 answers", 0 < one <= many <= one * 8, "one %d bytes, 40 %d bytes" % (one, many))
+    same(b, "after the requests")
+    # B's room filled.
+    total, room = 0, int(slot(eb).get("carve_room", 0))
+    for _ in range(12):
+        geomod_verdict(s, a, "vr_geomodx_test capfill %d %d" % (total + 40, total), r"geomodx_capfill\w*")
+        total += 40
+        geomod_synced(s, a, [b])
+        if room - int(slot(eb).get("brushes", 0)) < 160:
+            break
+    sb = slot(eb)
+    s.note("%d blasts: %s" % (total, sb))
+    s.check("the host stopped at B's room", room - 160 <= int(sb.get("brushes", 0)) <= room and sb.get("full") == "0",
+            "%s" % sb)
+    same(b, "B's room full")
+    rb = (geomod_stats(b) or [{}])[0]
+    s.check("B followed all of it", rb.get("full") == "0", "%s" % rb)
+    # A late joiner with no room for what is carved.
+    c = s.client("C").start()
+    c.cmd("vr_brush_budget_mb 8")
+    since = c.mark()
+    c.cmd(s.connect_cmd(c))
+    c.wait(r"mp_event: .*joined map=e1m1", 120, what="C joined e1m1")
+    c.wait(r"carved more than there is room for here", 60, since, "C says he has no room")
+    rc = (geomod_stats(c) or [{}])[0]
+    s.check("C stopped at the record that did not fit", rc.get("full") == "1" and rc.get("held") == "0", "%s" % rc)
+    _, line = c.wait(r"geomodnet: record \d+ did not fit: ", 10, since, "what C did with it")
+    s.check("C put back what that record took (its world as it was: no hole into the void)", "the world as it was" in line, line)
+    s.check("C limits nobody's carving", int(slot(eb).get("carve_room", 0)) == room, "%s" % slot(eb))
+
+
 GEOMOD_WALK_CORR_MOST = 4.0  # mp_geomod: B's prediction corrections walking through the hole at most, units
 
 
@@ -9443,7 +9518,8 @@ def geomodjoin(s):
     boxes made up to each of GEOMODJOIN_BOXES (tiny ones in the first room's air: a much destroyed map's list, up to the
     4096 the game allows). B, connected, loads with him each time; a late joiner C comes into the last. Each has the
     host's every box and world piece (48 bytes a box: in one message the list stopped fitting at 1332, the records after
-    it never sent), and the host's next carve reaches them live."""
+    it never sent), and the host's next carve reaches them live. B asks for the first record over and over as the last
+    one comes: no answer inside its messages (the record was lost to the answer's, 2026-12-21)."""
     srv, a, b, ea, eb = join(s, listen=True)
     a.cmd("god; notarget; vr_geomod 1; vr_geomod_protect 0")
     b.cmd("god; notarget")
@@ -9468,6 +9544,9 @@ def geomodjoin(s):
         with open(os.path.join(os.path.dirname(path), name + ".sav"), "w", encoding="latin-1", newline="\n") as f:
             f.write(text[:at] + "".join(lines) + text[at:])
         since_a, since_b = a.mark(), b.mark()
+        if n == GEOMODJOIN_BOXES[-1]:
+            b.cmd("alias ask1 \"cmd vr_geomod_resend 0; wait\"; alias ask10 \"%s\"" % "; ".join(["ask1"] * 10))
+            b.cmd("; ".join(["ask10"] * 60))  # (a definite end: 600 frames)
         a.cmd("load %s" % name)
         a.wait(r"mp_event: .*joined map=e1m1", 120, since_a, "A in the game of %d boxes" % n)
         b.wait(r"mp_event: .*joined map=e1m1", 120, since_b, "B in the game of %d boxes" % n)
@@ -16137,6 +16216,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomodwater(s)
         elif test == "mp_geomodflood":
             geomodflood(s)
+        elif test == "mp_geomodroom":
+            geomodroom(s)
         elif test == "mp_geomodobsidian":
             geomodobsidian(s)
         elif test == "mp_cratergrip":
@@ -16310,6 +16391,7 @@ SUITE = [
     ("mp_telecarve", ()),
     ("mp_geomodflood", ()),
     ("mp_geomodobsidian", ()),
+    ("mp_geomodroom", ()),
     ("mp_cratergrip", ()),
     ("mp_geomodents", ()),
     ("mp_geomodjoin", ()),

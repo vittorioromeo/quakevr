@@ -649,6 +649,13 @@ crater in the map's own walls, floors and ceilings and in Path 1's chunk walls (
   the pieces come (removed ids, the pieces' doubles, the boxes). The PC's and the Quest's carve math is the same to
   the bit ("Cross-platform math" below); a dedicated server's carves still take it (its textures have no GL texture,
   so its pieces' looks are chosen otherwise). It works, with more bandwidth.
+  An answer is never sent inside another record's messages; the server keeps one answer at a time for a client, and
+  only for a record it was sent. A record that never came (a number skipped) is asked for the same way.
+- **Room.** A client says how many brushes it can hold (`vr_geomod_room <n>`: its `vr_brush_budget_mb`, a Quest's 96 MB
+  against a PC's 256). The server's carves stay within the least of them (`geomodnet::carveRoom`; never under a Quest's
+  default). A record that still does not fit (a late joiner on a much carved map) is put back whole, said on the
+  console, and that client (`vr_geomod_room 0`) follows no later carve: no hole into the void, but walls the server has
+  carved stay whole for it until the next map.
 - **Prediction.** `ClientBody::trace` and `line` (vr_predict.cpp) take `geomodnet::clientTrace` where it reaches a
   box: the map's brushes less the promoted ones (`VR_GeomodClipWorld`), then each piece's own planes (`brushes::clipBox`).
   `contents` takes `VR_GeomodPointContents`.

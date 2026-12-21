@@ -258,6 +258,8 @@ struct Slot
 {
     bool                           replica{false}; // it replays (it asked)
     bool                           live{false};    // Live sent (its history all written)
+    bool                           full{false};    // a record did not fit its brush budget: sent none after it
+    int                            room{0};        // the brushes it has room for (carveRoom; 0: not said)
     za::SizeT                      next{0};        // the record it is at ...
     za::SizeT                      part{0};        // ... and that record's message
     za::Vector<za::Vector<za::U8>> answers;        // pieces as they are it asked for (first)
@@ -327,15 +329,22 @@ void keep(Op& op, const brushes::Journal& j)
 }
 
 
+// The remote client whose command this is: its slot (-1: none, or no server here).
+[[nodiscard]] int asking()
+{
+    if (cmd_source != src_client || !sv.active || !host_client || SV_IsLocalClient(host_client))
+    {
+        return -1;
+    }
+    const int slot = static_cast<int>(host_client - svs.clients);
+    return slot >= 0 && slot < maxSlots ? slot : -1;
+}
+
 // vr_geomod_replica: a remote client replays the carves (its signon's ask): its records from the first.
 void replica_f()
 {
-    if (cmd_source != src_client || !sv.active || !host_client)
-    {
-        return;
-    }
-    const int slot = static_cast<int>(host_client - svs.clients);
-    if (slot < 0 || slot >= maxSlots || SV_IsLocalClient(host_client))
+    const int slot = asking();
+    if (slot < 0)
     {
         return;
     }
@@ -343,20 +352,44 @@ void replica_f()
     server.slots[slot].replica = true;
 }
 
-// vr_geomod_resend <record>: a replica's replay came out otherwise: that record's pieces as they are.
+// vr_geomod_room <brushes>: how many a replica can hold (after its vr_geomod_replica), no less than the smallest
+// platform's: a client cannot stop the others' carving. 0: a record did not fit: it keeps the world it has, is sent no
+// more of them and limits the carving no more.
+void room_f()
+{
+    const int slot = asking();
+    if (slot < 0 || !server.slots[slot].replica || Cmd_Argc() < 2)
+    {
+        return;
+    }
+    Slot&     s    = server.slots[slot];
+    const int room = Q_atoi(Cmd_Argv(1));
+    if (room > 0)
+    {
+        s.room = za::max(room, brushes::smallestCapacity() - floodSlots);
+        return;
+    }
+    s.full = true;
+    s.answers.clear();
+    Con_DPrintf("geomodnet: slot %d has no room for more carving: sent no more records\n", slot);
+}
+
+// vr_geomod_resend <record>: a replica's replay came out otherwise, or it never had that record: its pieces as they
+// are. One answer at a time (a replica waits for each), and only a record it was sent.
 void resend_f()
 {
-    if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() < 2)
+    const int slot = asking();
+    if (slot < 0 || Cmd_Argc() < 2)
     {
         return;
     }
-    const int       slot = static_cast<int>(host_client - svs.clients);
-    const za::SizeT seq  = static_cast<za::SizeT>(Q_atoi(Cmd_Argv(1)));
-    if (slot < 0 || slot >= maxSlots || !server.slots[slot].replica || seq >= server.history.size())
+    Slot&           s   = server.slots[slot];
+    const za::SizeT seq = static_cast<za::SizeT>(Q_atoi(Cmd_Argv(1)));
+    if (!s.replica || s.full || !s.answers.empty() || seq >= s.next || seq >= server.history.size())
     {
         return;
     }
-    encode(server.history[seq].op, true, true, server.slots[slot].answers);
+    encode(server.history[seq].op, true, true, s.answers);
     Con_DPrintf("geomodnet: record %d's pieces sent to slot %d as they are\n", static_cast<int>(seq), slot);
 }
 
@@ -530,7 +563,7 @@ void serverFrame()
             }
             continue;
         }
-        if (!s.replica)
+        if (!s.replica || VR_ReliableBacklogBytes(i) > 0) // (backed up: the rest once he has had what waits)
         {
             continue;
         }
@@ -560,11 +593,15 @@ void serverFrame()
             SZ_Write(&c->message, w.b.data(), static_cast<int>(w.b.size()));
             s.liquidSerial = liqSerial;
         }
+        if (s.full)
+        {
+            continue;
+        }
         int budget = frameBytes;
         while (budget > 0 && c->message.cursize < messageRoom)
         {
             const za::Vector<za::U8>* blob   = nullptr;
-            const bool                answer = !s.answers.empty();
+            const bool                answer = s.part == 0 && !s.answers.empty(); // (never inside a record's messages)
             if (answer)
             {
                 blob = &s.answers[0];
@@ -602,6 +639,21 @@ void serverFrame()
             }
         }
     }
+}
+
+int carveRoom()
+{
+    int       room = brushes::capacity();
+    const int n    = recordsHere() ? za::min(svs.maxclients, maxSlots) : 0;
+    for (int i = 0; i < n; ++i)
+    {
+        const Slot& s = server.slots[i];
+        if (svs.clients[i].active && s.replica && !s.full && s.room > 0)
+        {
+            room = za::min(room, s.room);
+        }
+    }
+    return room;
 }
 
 bool hiddenFrom(const edict_t* ent, int slot)
@@ -656,14 +708,20 @@ void printSenderStats()
         {
             continue;
         }
-        Con_Printf("geomodnet_stats: slot=%d replica=%d records=%d/%d bytes=%llu pieces_sent=%d pieces_held=%d\n",
-                   i,
-                   s.replica ? 1 : 0,
-                   s.records,
-                   static_cast<int>(server.history.size()),
-                   static_cast<unsigned long long>(s.bytes),
-                   s.piecesSent,
-                   s.piecesHidden);
+        Con_Printf(
+            "geomodnet_stats: slot=%d replica=%d records=%d/%d bytes=%llu pieces_sent=%d pieces_held=%d answers=%d full=%d "
+            "carve_room=%d brushes=%d\n",
+            i,
+            s.replica ? 1 : 0,
+            s.records,
+            static_cast<int>(server.history.size()),
+            static_cast<unsigned long long>(s.bytes),
+            s.piecesSent,
+            s.piecesHidden,
+            static_cast<int>(s.answers.size()),
+            s.full ? 1 : 0,
+            carveRoom(),
+            brushes::count());
     }
 }
 
@@ -687,22 +745,29 @@ void undo(const brushes::Journal& j, const za::Vector<glm::dvec3>& boxesBefore)
     brushes::setReplica(false);
 }
 
-void takePieces(const Op& op, brushes::Journal& j)
+// All of the record or none of it (false): a piece removed whose own found no room left a hole into the void.
+bool takePieces(const Op& op, brushes::Journal& j)
 {
     if (VR_HostsWorld())
-        return;
+        return false;
     brushes::setReplica(true);
     brushes::setJournal(&j);
     for (const int id : op.removed)
     {
         (void)brushes::remove(id);
     }
-    for (const brushes::Brush& b : op.made)
+    bool fits = true;
+    for (za::SizeT i = 0; i < op.made.size() && fits; ++i)
     {
-        (void)brushes::create(b, b.id);
+        fits = brushes::create(op.made[i], op.made[i].id) == op.made[i].id;
     }
     brushes::setJournal(nullptr);
     brushes::setReplica(false);
+    if (!fits)
+    {
+        undo(j, geomod::boxList());
+        return false;
+    }
     if (op.kind == Kind::Loaded)
     {
         geomod::setBoxes(op.boxes);
@@ -714,6 +779,7 @@ void takePieces(const Op& op, brushes::Journal& j)
         boxes.pushBack(op.hi);
         geomod::setBoxes(boxes);
     }
+    return true;
 }
 bool applyEdit(const Op& op, bool live, brushes::Journal& j)
 {
@@ -767,6 +833,7 @@ void registerSender()
     bind({geomod::prepare, applyEdit, takePieces, undo, geomod::textureAt, inspectDoors, recordedEdits, printSenderStats});
     Cmd_AddCommand_ClientCommand("vr_geomod_replica", replica_f);
     Cmd_AddCommand_ClientCommand("vr_geomod_resend", resend_f);
+    Cmd_AddCommand_ClientCommand("vr_geomod_room", room_f);
 }
 } // namespace qvr::geomodnet
 // ---------------------------------------------------------------------------------------------------------------------

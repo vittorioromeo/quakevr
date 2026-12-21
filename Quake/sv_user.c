@@ -757,6 +757,8 @@ nextmsg:
 					ret = 1; // QVR: a joining client replays the carved world's edits (vr_geomod_net.cpp)
 				else if (q_strncasecmp(s, "vr_geomod_resend ", 17) == 0)
 					ret = 1; // QVR: ... and asks for an edit's pieces as they are (its replay came out otherwise)
+				else if (q_strncasecmp(s, "vr_geomod_room ", 15) == 0)
+					ret = 1; // QVR: ... and says how many of its pieces it has room for
 				else if (q_strcasecmp(s, "vr_map_labels") == 0)
 					ret = 1; // QVR: per-map setup screens and toolgun labels
 				else if (q_strcasecmp(s, "vr_flail_view") == 0)

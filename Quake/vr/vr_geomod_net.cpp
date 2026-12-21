@@ -428,6 +428,9 @@ struct Replica
     bool                       receiving{false};
     int                        replayed{0}, mismatches{0}, answers{0}, loaded{0};
     bool                       forceMismatch{false};
+    bool                       forceLose{false};
+    int                        lost{0};     // records that never came, asked for
+    bool                       full{false}; // a record did not fit: the world kept as it was, none after it made
     bool                       live{false}; // the history all had (a late joiner throws no rubble for the old craters)
     za::U64                    bytes{0};
     za::Vector<entity_t>       ents;       // [brush id - 1]: its piece drawn
@@ -462,18 +465,42 @@ void throwRubble(const Rubble& r)
     rubble::spawn(r.texture, r.at, r.normal, r.radius, rubble::countFor(r.texture, r.radius), r.seed);
 }
 
+void tell(const char* command)
+{
+    auto& requests = cls.message;
+    MSG_WriteByte(&requests, clc_stringcmd);
+    MSG_WriteString(&requests, command);
+}
+
 void ask(za::U32 seq)
 {
-    MSG_WriteByte(&cls.message, clc_stringcmd);
-    MSG_WriteString(&cls.message, va("vr_geomod_resend %u", seq));
+    tell(va("vr_geomod_resend %u", seq));
 }
 
 // Pieces as they are: those the server removed gone, its pieces made with its ids, the boxes its (a promote's box with
-// them).
-void applyAsIs(const Op& op)
+// them). False: they do not fit this client's brush budget (nothing changed): the carving after them is not followed.
+bool applyAsIs(const Op& op)
 {
     brushes::Journal j;
-    runtime().pieces(op, j);
+    int              before = 0, after = 0;
+    const za::U32    was = worldHash(before);
+    if (!runtime().pieces(op, j))
+    {
+        const bool same = worldHash(after) == was;
+        Con_Printf("geomodnet: record %u did not fit: %s (%d pieces, %d before)\n",
+                   op.seq,
+                   same ? "the world as it was" : "the world CHANGED",
+                   after,
+                   before);
+        Con_Printf("This map is carved more than there is room for here (%d brushes: vr_brush_budget_mb): new holes are not shown.\n",
+                   brushes::capacity());
+        replica.full      = true;
+        replica.waiting   = false;
+        replica.waitDrill = false;
+        replica.held.clear();
+        tell("vr_geomod_room 0");
+        return false;
+    }
     if (op.kind == Kind::Loaded)
         ++replica.loaded;
     const za::U32 sum = checksum(j.made, j.removed);
@@ -488,6 +515,7 @@ void applyAsIs(const Op& op)
         sayDifference(op.seq, replica.mismatched, j.made); // (xplatmath: where this machine's replay parted)
         replica.mismatched.clear();
     }
+    return true;
 }
 
 // An edit made again here; its checksum not the server's: undone and its pieces asked for (the records after it wait).
@@ -532,14 +560,25 @@ void replay(const Op& op)
 
 void process(Op&& op)
 {
-    if (op.seq < replica.expect)
+    if (replica.full || op.seq < replica.expect)
     {
         return; // (had: another seat's copy)
+    }
+    if (op.seq > replica.expect)
+    {
+        Con_Printf("geomodnet: record %u never came (%u did): its pieces asked for\n", replica.expect, op.seq);
+        ++replica.lost;
+        replica.waiting   = true;
+        replica.waitDrill = false;
+        replica.waitSeq   = replica.expect;
+        replica.held.pushBack(static_cast<Op&&>(op));
+        ask(replica.waitSeq);
+        return;
     }
     replica.expect = op.seq + 1;
     if (op.asIs)
     {
-        applyAsIs(op);
+        (void)applyAsIs(op);
         return;
     }
     replay(op);
@@ -553,7 +592,11 @@ void handle(Op&& op)
         {
             return;
         }
-        applyAsIs(op);
+        if (!applyAsIs(op))
+        {
+            return;
+        }
+        replica.expect = op.seq + 1;
         if (replica.waitDrill)
         {
             throwRubble(op.rubble);
@@ -574,6 +617,11 @@ void handle(Op&& op)
         }
         return;
     }
+    if (replica.forceLose)
+    {
+        replica.forceLose = false; // (vr_geomod_net lose: the test's lost record)
+        return;
+    }
     if (replica.waiting)
     {
         // History queued behind a mismatch may only be processed after the live marker.
@@ -587,12 +635,13 @@ void handle(Op&& op)
     process(static_cast<Op&&>(op));
 }
 
-// vr_geomod_net <hash | stats | mismatch | predict 0/1>: the carved world's pieces' hash (the server's, a replica's),
-// the records sent and the world pieces sent or held back as entities (each slot's), a replica's replays; mismatch: the
-// next replay's checksum made wrong (the fallback's test); predict 0: a replica's prediction and traces meet the
-// compiled world (the test's red run); aim x y z yaw: this client's own aiming traces 256 along the yaw from x y z
-// (geomodcltrace: how far the map as compiled lets a line go, the teleport's box and the crosshair's point as they
-// trace it, a hand's line: worldtrace's, through the carved world).
+// vr_geomod_net <hash | stats | mismatch | lose | predict 0/1>: the carved world's pieces' hash (the server's, a
+// replica's), the records sent and the world pieces sent or held back as entities (each slot's), a replica's replays;
+// mismatch: the next replay's checksum made wrong (the fallback's test); lose: the next record dropped as if it never
+// came; predict 0: a replica's prediction and traces meet the compiled world (the test's red run); aim x y z yaw: this
+// client's own aiming traces 256 along the yaw from x y z (geomodcltrace: how far the map as compiled lets a line go,
+// the teleport's box and the crosshair's point as they trace it, a hand's line: worldtrace's, through the carved
+// world).
 QVR_DEBUG_CMD void net_f()
 {
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "stats";
@@ -639,6 +688,12 @@ QVR_DEBUG_CMD void net_f()
         Con_Printf("geomodnet: the next replay's checksum made wrong\n");
         return;
     }
+    if (!q_strcasecmp(what, "lose"))
+    {
+        replica.forceLose = true;
+        Con_Printf("geomodnet: the next record dropped\n");
+        return;
+    }
     if (!q_strcasecmp(what, "dump"))
     {
         dumpTo(Cmd_Argc() > 2 ? Cmd_Argv(2) : "geomod_dump.txt");
@@ -668,7 +723,7 @@ QVR_DEBUG_CMD void net_f()
     }
     Con_Printf(
         "geomodnet_stats: replica records=%u replayed=%d mismatches=%d answers=%d loaded=%d waiting=%d held=%d "
-        "bytes=%llu live=%d rubble=%d\n",
+        "bytes=%llu live=%d rubble=%d lost=%d full=%d room=%d\n",
         replica.expect,
         replica.replayed,
         replica.mismatches,
@@ -678,7 +733,10 @@ QVR_DEBUG_CMD void net_f()
         static_cast<int>(replica.held.size()),
         static_cast<unsigned long long>(replica.bytes),
         replica.live ? 1 : 0,
-        rubble::thrownCount());
+        rubble::thrownCount(),
+        replica.lost,
+        replica.full ? 1 : 0,
+        brushes::capacity());
 }
 
 } // namespace
@@ -806,6 +864,9 @@ void ask()
     auto& requests = cls.message;
     MSG_WriteByte(&requests, clc_stringcmd);
     MSG_WriteString(&requests, "vr_geomod_replica"); // (always: the server's vr_geomod decides whether it carves)
+    MSG_WriteByte(&requests, clc_stringcmd);
+    // (its room for the carving, less what its own floods' surfaces take from it)
+    MSG_WriteString(&requests, va("vr_geomod_room %d", za::max(brushes::capacity() - floodSlots, 1)));
     MSG_WriteByte(&requests, clc_stringcmd);
     MSG_WriteString(&requests, "vr_portal_replica");
     MSG_WriteByte(&requests, clc_stringcmd);

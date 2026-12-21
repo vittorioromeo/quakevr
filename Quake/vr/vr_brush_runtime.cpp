@@ -221,8 +221,9 @@ void aheadWait()
 
 // geomodcap: the budget a PC's or a Quest's brushes get (vr_brush_budget_mb 0), megabytes; the ids kept back from the
 // models' lists (the precache's, the known models') for the models a map precaches later.
+constexpr double budgetMbQuest = 96.0;
 #ifdef __ANDROID__
-constexpr double budgetMbDefault = 96.0;
+constexpr double budgetMbDefault = budgetMbQuest;
 #else
 constexpr double budgetMbDefault = 256.0;
 #endif
@@ -302,6 +303,11 @@ void freeSlot(int slot)
 int capacity()
 {
     return maxSlots();
+}
+
+int smallestCapacity()
+{
+    return static_cast<int>(budgetMbQuest * 1048576.0 / static_cast<double>(slotBytes(true)));
 }
 
 int takeRenderSlot()

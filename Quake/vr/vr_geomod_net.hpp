@@ -59,6 +59,9 @@ void noteLoaded();
 // Once a server frame (VR_ServerFrameEnd): the records each replaying client has not had written to its reliable
 // message (as much as fits; a late joiner's history over a few frames).
 void serverFrame();
+// The brushes a carve on this server may leave the map with: its own room, or the least of the clients' that replay
+// (a Quest's budget is smaller than a PC's).
+[[nodiscard]] int carveRoom();
 // Whether entity `ent` is a world piece not sent to client slot `slot` (it replays the carves).
 [[nodiscard]] bool hiddenFrom(const edict_t* ent, int slot);
 

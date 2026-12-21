@@ -32,6 +32,7 @@ constexpr int boxesEach   = 25;    // a Boxes message's boxes at most (48 bytes 
 constexpr int frameBytes  = 8000;  // written to a client's reliable message in a server frame at most ...
 constexpr int messageRoom = 16000; // ... and only while it holds less than this
 constexpr int maxSlots    = 16;    // (MAX_SCOREBOARD)
+constexpr int floodSlots  = 64;    // of a client's brush room, kept from the carving for its floods' surfaces
 
 struct Rubble
 {

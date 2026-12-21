@@ -1875,6 +1875,14 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
     const progs::ServerVm   vm; // (the brushes' entities spawn in the server's VM)
     const brushes::GameEdit edit;
     bool                    createdAny = false;
+    if (g.next == 0 && brushes::count() + static_cast<int>(g.made.size()) > geomodnet::carveRoom())
+    {
+        Con_Printf("geomod: not carved: the world's %d pieces there do not fit (room for %d brushes: vr_brush_budget_mb)\n",
+                   static_cast<int>(g.made.size()),
+                   geomodnet::carveRoom());
+        cancelStaged(true);
+        return true;
+    }
     // The pieces made hidden, a few a frame (the frame's budget), all or none (the map's room: vr_brush_budget_mb).
     while (g.next < g.made.size())
     {
@@ -2245,18 +2253,14 @@ void serverFrame()
             ++k;
             continue;
         }
-        // QC removed it (or took its model): its pieces go with it, recorded for the remote clients as a merge's edit
-        // over their bounds (their replay finds nothing to merge: the server's pieces taken as they are).
+        // QC removed it (or took its model): its pieces go with it, recorded for the remote clients as they are
+        // (no edit of the carved world a replay could make).
         za::Vector<int> ids;
-        glm::dvec3      lo{1e30}, hi{-1e30};
         brushes::forEach([&](const brushes::Brush& b)
         {
-            glm::dvec3 blo{}, bhi{};
-            if (entityPieceSub(b.group) == sub && brushes::bounds(b, blo, bhi))
+            if (entityPieceSub(b.group) == sub)
             {
                 ids.pushBack(b.id);
-                lo = glm::min(lo, blo);
-                hi = glm::max(hi, bhi);
             }
         });
         if (!ids.empty())
@@ -2267,7 +2271,7 @@ void serverFrame()
             {
                 (void)brushes::remove(id);
             }
-            rec.merge(lo, hi);
+            rec.pieces();
             ++carveIndex.version;
             Con_DPrintf("geomod: entity %d (*%d) removed: its %d pieces with it\n", num, sub, static_cast<int>(ids.size()));
         }

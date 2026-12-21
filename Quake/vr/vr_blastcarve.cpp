@@ -905,11 +905,11 @@ bool settleSwap(const deform::Carve& s, const za::Vector<deform::FacetPlane>& fa
     c.swapSet = true;
     // (all of the cut or none: a chunk removed whose pieces found no room left a hole into what is behind it -- deform's cutLists)
     if (brushes::count() - static_cast<int>(c.swap.remove.size()) + static_cast<int>(c.swap.made.size()) >
-        brushes::capacity())
+        geomodnet::carveRoom())
     {
         Con_Printf("deform: not cut: its %d pieces do not fit (room for %d brushes: vr_brush_budget_mb)\n",
                    static_cast<int>(c.swap.made.size()),
-                   brushes::capacity());
+                   geomodnet::carveRoom());
         c.swapSet = false;
         return false;
     }
@@ -1328,7 +1328,7 @@ void enqueue(Plan&& p, bool rubble)
 [[nodiscard]] bool roomFor()
 {
     const int reserve = za::max(0, static_cast<int>(vr_geomod_blast_reserve.value));
-    return brushes::capacity() - brushes::count() >= reserve && geomod::boxCount() < geomod::maxBoxes &&
+    return geomodnet::carveRoom() - brushes::count() >= reserve && geomod::boxCount() < geomod::maxBoxes &&
            static_cast<int>(state.queue.size() - state.head) < geomod::maxBoxes - geomod::boxCount();
 }
 

@@ -22,7 +22,7 @@ struct WorldOps
 {
     void (*prepare)();
     bool (*edit)(const wire::Op& op, bool live, brushes::Journal& changes);
-    void (*pieces)(const wire::Op& op, brushes::Journal& changes);
+    bool (*pieces)(const wire::Op& op, brushes::Journal& changes); // false: no room, nothing changed
     void (*undo)(const brushes::Journal& changes, const za::Vector<glm::dvec3>& previous);
     bool (*textureAt)(const glm::dvec3& point, const glm::dvec3& normal, char (&texture)[16]);
     DoorReport (*doors)();
