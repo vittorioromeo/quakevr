@@ -4,6 +4,7 @@
 #include "q_types.h"
 #include "client_seat.h"
 #include "vr_random.hpp"
+#include "vr_client.hpp"
 #include "vr_rig2.hpp"
 #include "vr_seat.hpp"
 #include "vr_api_render.h"
@@ -102,9 +103,29 @@ struct PoseScratch
 {
     float skin[maxBones * 12]{};
 };
-PoseScratch       poseScratch; // seat-shared: within one publish
-za::Vector<Drawn> drawn;
-za::U32           drawnSerial = 0; // publishDrawn's count (the main thread): each publish its own Drawn::serial
+PoseScratch poseScratch; // seat-shared: within one publish
+struct DrawnList
+{
+    za::Vector<Drawn> slots;
+    za::Vector<int>   at; // entity number -> its slot (whose num is another's: the slot given on)
+};
+DrawnList drawn;
+za::U32   drawnSerial = 0; // publishDrawn's count (the main thread): each publish its own Drawn::serial
+
+// Entity `num`'s slot (one at most: publishDrawn), else nullptr. By index: the renderer asks for every alias entity's
+// bones several times a view, and a slot is 2.5 KB.
+[[nodiscard]] Drawn* drawnOf(int num)
+{
+    const int at = num >= 0 && num < static_cast<int>(drawn.at.size()) ? drawn.at[static_cast<za::SizeT>(num)] : -1;
+    return at >= 0 && drawn.slots[static_cast<za::SizeT>(at)].num == num ? &drawn.slots[static_cast<za::SizeT>(at)] : nullptr;
+}
+
+// Client entity `e`'s slot while it is swapped for its skinned model (swapModels), else nullptr.
+[[nodiscard]] Drawn* swappedOf(const entity_t* e)
+{
+    Drawn* d = drawn.slots.empty() ? nullptr : drawnOf(client::entityNumber(e, cl_max_edicts));
+    return d && d->here().swapped && e->model == d->skinned ? d : nullptr;
+}
 
 // The generation each skinned model was made from (rebuilt when the rig's weights change: a reload)
 struct Made
@@ -183,31 +204,22 @@ bool unswapped(int num, entity_t& out)
         return false;
     }
     out = cl_entities[num];
-    for (const Drawn& d : drawn)
+    if (const Drawn* d = drawnOf(num); d && d->here().swapped && out.model == d->skinned)
     {
-        if (d.num == num && d.here().swapped && out.model == d.skinned)
-        {
-            out.model        = d.here().original;
-            out.previouspose = d.here().previousPose;
-            out.currentpose  = d.here().currentPose;
-            out.lerpstart    = d.here().lerpStart;
-            out.lerptime     = d.here().lerpTime;
-            out.lerpflags    = d.here().lerpFlags;
-        }
+        out.model        = d->here().original;
+        out.previouspose = d->here().previousPose;
+        out.currentpose  = d->here().currentPose;
+        out.lerpstart    = d->here().lerpStart;
+        out.lerptime     = d->here().lerpTime;
+        out.lerpflags    = d->here().lerpFlags;
     }
     return true;
 }
 
 bool drawnNow(int num)
 {
-    for (const Drawn& d : drawn)
-    {
-        if (d.num == num && d.frame == host_framecount)
-        {
-            return true;
-        }
-    }
-    return false;
+    const Drawn* d = drawnOf(num);
+    return d && d->frame == host_framecount;
 }
 
 // ---- Drawing ----
@@ -222,11 +234,7 @@ void publishDrawn(int                   entnum,
                   za::U32               hidden = 0,
                   const Stretches*      st     = nullptr)
 {
-    Drawn* d = nullptr;
-    for (Drawn& x : drawn)
-    {
-        d = x.num == entnum ? &x : d;
-    }
+    Drawn* d = drawnOf(entnum);
     if (d && !studio && d->studioFrame >= host_framecount - 1)
     {
         return; // (the Rig Studio's pose of its subject this frame or the last: its own)
@@ -234,19 +242,24 @@ void publishDrawn(int                   entnum,
     if (!d)
     {
         // (a slot drawn by nobody lately reused: the drawn entities' list stays as long as the most drawn at once)
-        for (Drawn& x : drawn)
+        for (Drawn& x : drawn.slots)
         {
             d = !d && x.frame < host_framecount - 2 && !x.anySwapped() ? &x : d;
         }
     }
     if (!d)
     {
-        drawn.pushBack(Drawn{});
-        d = &drawn.back();
+        drawn.slots.pushBack(Drawn{});
+        d = &drawn.slots.back();
     }
     if (d->num != entnum)
     {
         *d = Drawn{};
+        if (entnum >= static_cast<int>(drawn.at.size()))
+        {
+            drawn.at.resize(static_cast<za::SizeT>(entnum) + 1u, -1);
+        }
+        drawn.at[static_cast<za::SizeT>(entnum)] = static_cast<int>(d - drawn.slots.data());
     }
     const int oldBones = d->bones;
     ZA_MEMCPY(poseScratch.skin, d->skin, sizeof(d->skin));
@@ -304,16 +317,14 @@ void drawLive(int entnum, const qmodel_t* model, const rigpose::Rigid* F, int nu
 
 bool drawnBoneImpl(int num, int b, glm::quat& rot, glm::vec3& pos)
 {
-    for (const Drawn& d : drawn)
+    const Drawn* d = drawnOf(num);
+    if (!d || d->frame < host_framecount - 2 || b < 0 || b >= d->bones)
     {
-        if (d.num == num && d.frame >= host_framecount - 2 && b >= 0 && b < d.bones)
-        {
-            rot = d.F[b].rot;
-            pos = d.F[b].pos;
-            return true;
-        }
+        return false;
     }
-    return false;
+    rot = d->F[b].rot;
+    pos = d->F[b].pos;
+    return true;
 }
 
 qmodel_t* skinnedFor(const qmodel_t* model)
@@ -381,7 +392,7 @@ void swapModels()
         return;
     }
     restoreModels(); // split18: last frame's swaps put back, never dropped (see ragdoll::swapModels)
-    for (Drawn& d : drawn)
+    for (Drawn& d : drawn.slots)
     {
         d.here().swapped = false;
         if (d.frame < host_framecount - 2 || d.num <= 0 || d.num >= cl_max_edicts)
@@ -414,7 +425,7 @@ void swapModels()
 
 void restoreModels()
 {
-    for (Drawn& d : drawn)
+    for (Drawn& d : drawn.slots)
     {
         if (!d.here().swapped || d.num <= 0 || d.num >= cl_max_edicts)
         {
@@ -440,139 +451,121 @@ void restoreModels()
 
 int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
 {
-    if (!e || drawn.empty())
+    Drawn* d = swappedOf(e);
+    if (!d)
     {
         return 0;
     }
-    for (Drawn& d : drawn)
+    if (serial)
     {
-        if (d.here().swapped && e->model == d.skinned && e == &cl_entities[d.num])
-        {
-            if (serial)
-            {
-                *serial = d.poseSerial;
-            }
-            if (!matrices)
-            {
-                return d.bones;
-            }
-            *matrices = d.skin;
-            if (d.drawsFrame != host_framecount)
-            {
-                d.lastDraws  = d.drawsFrame == host_framecount - 1 ? d.draws : 0;
-                d.drawsFrame = host_framecount;
-                d.draws      = 0;
-            }
-            d.draws++;
-            return d.bones;
-        }
+        *serial = d->poseSerial;
     }
-    return 0;
+    if (!matrices)
+    {
+        return d->bones;
+    }
+    *matrices = d->skin;
+    if (d->drawsFrame != host_framecount)
+    {
+        d->lastDraws  = d->drawsFrame == host_framecount - 1 ? d->draws : 0;
+        d->drawsFrame = host_framecount;
+        d->draws      = 0;
+    }
+    d->draws++;
+    return d->bones;
 }
 
 bool liveKey(int num, za::U32& serial, int& generation)
 {
-    for (const Drawn& d : drawn) // (liveVertices's choice of its Drawn)
+    const Drawn* found = drawnOf(num);
+    if (!found || found->frame < host_framecount - 2 || !found->model || found->model->type != mod_alias ||
+        found->bones <= 0)
     {
-        if (d.num != num || d.frame < host_framecount - 2 || !d.model || d.model->type != mod_alias || d.bones <= 0)
-        {
-            continue;
-        }
-        const Rig* rig = rigFor(d.model);
-        serial         = d.serial;
-        generation     = rig ? rig->generation : -1;
-        return true;
+        return false;
     }
-    return false;
+    const Drawn& d   = *found;
+    const Rig*   rig = rigFor(d.model);
+    serial           = d.serial;
+    generation       = rig ? rig->generation : -1;
+    return true;
 }
 
 bool liveVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals)
 {
-    for (const Drawn& d : drawn)
+    const Drawn* found = drawnOf(num);
+    if (!found || found->frame < host_framecount - 2 || !found->model || found->model->type != mod_alias ||
+        found->bones <= 0)
     {
-        if (d.num != num || d.frame < host_framecount - 2 || !d.model || d.model->type != mod_alias || d.bones <= 0)
+        return false;
+    }
+    const Drawn& d   = *found;
+    const Rig*   rig = rigFor(d.model);
+    const auto*  sh  = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(d.model)));
+    if (!rig || !sh || sh->poseverttype != aliashdr_t::PV_QUAKE1 || !sh->vertexes || sh->numverts <= 0)
+    {
+        return false;
+    }
+    const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(sh) + sh->vertexes); // pose 0: rest
+    const auto place = [&](int bone, const glm::vec3& r)
+    {
+        const float* o = d.skin + za::clamp(bone, 0, d.bones - 1) * 12; // (3x4 rows, as the renderer's)
+        return glm::vec3{o[0] * r.x + o[1] * r.y + o[2] * r.z + o[3],
+                         o[4] * r.x + o[5] * r.y + o[6] * r.z + o[7],
+                         o[8] * r.x + o[9] * r.y + o[10] * r.z + o[11]};
+    };
+    // (a normal: the bone's linear part on the rest normal, blended as the place is; its length left to the caller)
+    const auto turn = [&](int bone, const glm::vec3& n)
+    {
+        const float* o = d.skin + za::clamp(bone, 0, d.bones - 1) * 12;
+        return glm::vec3{o[0] * n.x + o[1] * n.y + o[2] * n.z,
+                         o[4] * n.x + o[5] * n.y + o[6] * n.z,
+                         o[8] * n.x + o[9] * n.y + o[10] * n.z};
+    };
+    out.resize(static_cast<za::SizeT>(sh->numverts));
+    if (normals)
+    {
+        normals->resize(static_cast<za::SizeT>(sh->numverts));
+    }
+    for (int v = 0; v < sh->numverts; v++)
+    {
+        const trivertx_t& t = tv[v];
+        const glm::vec3   r{t.v[0] * sh->scale[0] + sh->scale_origin[0],
+                            t.v[1] * sh->scale[1] + sh->scale_origin[1],
+                            t.v[2] * sh->scale[2] + sh->scale_origin[2]};
+        const glm::vec3   rn{r_avertexnormals[t.lightnormalindex][0],
+                             r_avertexnormals[t.lightnormalindex][1],
+                             r_avertexnormals[t.lightnormalindex][2]};
+        const Weights* w = v < static_cast<int>(rig->weights.size()) ? &rig->weights[static_cast<za::SizeT>(v)] : nullptr;
+        glm::vec3 at{0.f}, n{0.f};
+        float     sum = 0.f;
+        for (int i = 0; w && i < w->n; i++)
         {
-            continue;
+            at += w->w[i] * place(w->bone[i], r);
+            n += w->w[i] * turn(w->bone[i], rn);
+            sum += w->w[i];
         }
-        const Rig*  rig = rigFor(d.model);
-        const auto* sh  = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(d.model)));
-        if (!rig || !sh || sh->poseverttype != aliashdr_t::PV_QUAKE1 || !sh->vertexes || sh->numverts <= 0)
-        {
-            return false;
-        }
-        const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(sh) + sh->vertexes); // pose 0: rest
-        const auto place = [&](int bone, const glm::vec3& r)
-        {
-            const float* o = d.skin + za::clamp(bone, 0, d.bones - 1) * 12; // (3x4 rows, as the renderer's)
-            return glm::vec3{o[0] * r.x + o[1] * r.y + o[2] * r.z + o[3],
-                             o[4] * r.x + o[5] * r.y + o[6] * r.z + o[7],
-                             o[8] * r.x + o[9] * r.y + o[10] * r.z + o[11]};
-        };
-        // (a normal: the bone's linear part on the rest normal, blended as the place is; its length left to the caller)
-        const auto turn = [&](int bone, const glm::vec3& n)
-        {
-            const float* o = d.skin + za::clamp(bone, 0, d.bones - 1) * 12;
-            return glm::vec3{o[0] * n.x + o[1] * n.y + o[2] * n.z,
-                             o[4] * n.x + o[5] * n.y + o[6] * n.z,
-                             o[8] * n.x + o[9] * n.y + o[10] * n.z};
-        };
-        out.resize(static_cast<za::SizeT>(sh->numverts));
+        out[static_cast<za::SizeT>(v)] = sum > 0.f ? at / sum : place(0, r); // (unweighted: bone 0, as its copy draws it)
         if (normals)
         {
-            normals->resize(static_cast<za::SizeT>(sh->numverts));
+            (*normals)[static_cast<za::SizeT>(v)] = sum > 0.f ? n / sum : turn(0, rn);
         }
-        for (int v = 0; v < sh->numverts; v++)
-        {
-            const trivertx_t& t = tv[v];
-            const glm::vec3   r{t.v[0] * sh->scale[0] + sh->scale_origin[0],
-                                t.v[1] * sh->scale[1] + sh->scale_origin[1],
-                                t.v[2] * sh->scale[2] + sh->scale_origin[2]};
-            const glm::vec3   rn{r_avertexnormals[t.lightnormalindex][0],
-                                 r_avertexnormals[t.lightnormalindex][1],
-                                 r_avertexnormals[t.lightnormalindex][2]};
-            const Weights* w = v < static_cast<int>(rig->weights.size()) ? &rig->weights[static_cast<za::SizeT>(v)] : nullptr;
-            glm::vec3 at{0.f}, n{0.f};
-            float     sum = 0.f;
-            for (int i = 0; w && i < w->n; i++)
-            {
-                at += w->w[i] * place(w->bone[i], r);
-                n += w->w[i] * turn(w->bone[i], rn);
-                sum += w->w[i];
-            }
-            out[static_cast<za::SizeT>(v)] = sum > 0.f ? at / sum : place(0, r); // (unweighted: bone 0, as its copy draws it)
-            if (normals)
-            {
-                (*normals)[static_cast<za::SizeT>(v)] = sum > 0.f ? n / sum : turn(0, rn);
-            }
-        }
-        return true;
     }
-    return false;
+    return true;
 }
 
 const qmodel_t* sourceModel(const entity_t* e)
 {
-    if (!e || drawn.empty() || !cl_entities)
-    {
-        return nullptr;
-    }
-    for (const Drawn& d : drawn)
-    {
-        if (d.here().swapped && e->model == d.skinned && e == &cl_entities[d.num])
-        {
-            return d.here().original;
-        }
-    }
-    return nullptr;
+    const Drawn* d = swappedOf(e);
+    return d ? d->here().original : nullptr;
 }
 
 const qmodel_t* studioPosedModel(const entity_t* e)
 {
-    if (!e || drawn.empty() || !cl_entities)
+    if (!e || drawn.slots.empty() || !cl_entities)
     {
         return nullptr;
     }
-    for (const Drawn& d : drawn)
+    for (const Drawn& d : drawn.slots)
     {
         if (e == &cl_entities[d.num] && d.studioFrame >= host_framecount - 1 && d.model &&
             (e->model == d.model || (d.here().swapped && e->model == d.skinned)))
@@ -626,11 +619,11 @@ void drawInfo()
                    n ? n->width : 0,
                    n ? n->height : 0);
     };
-    if (drawn.empty())
+    if (drawn.slots.empty())
     {
         Con_Printf("rig2 draw: nothing drawn on the authored rig\n");
     }
-    for (const Drawn& d : drawn)
+    for (const Drawn& d : drawn.slots)
     {
         Con_Printf("rig2 draw: entity %d, published frame %d (now %d), swapped %d, drawn %d times last frame\n",
                    d.num,
