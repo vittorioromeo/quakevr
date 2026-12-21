@@ -8644,7 +8644,7 @@ vr_rope_sleep|2|Debug - Tests|Idle Ropes Sleep|Advanced Settings > Debug > Tests
 |2|Debug - Tests|Test the Tarzan Swing (vrropesdemo)|Advanced Settings > Debug > Tests > Test the Tarzan Swing (vrropesdemo)
 |2|Debug - Tests|Test Blasted Rope Anchors (vrmantle)|Advanced Settings > Debug > Tests > Test Blasted Rope Anchors (vrmantle)
 |2|Debug - Tests|Test Protection Hugs Its Door (e1m1)|Advanced Settings > Debug > Tests > Test Protection Hugs Its Door (e1m1)
-|2|Debug - Tests|Test Extreme Destruction (e1m2)|Advanced Settings > Debug > Tests > Test Extreme Destruction (e1m2)
+|2|Debug - Tests|Test Unrestricted Destruction (e1m2)|Advanced Settings > Debug > Tests > Test Unrestricted Destruction (e1m2)
 |2|Debug - Tests|Test Momentum Strikes (vrtesthall)|Advanced Settings > Debug > Tests > Test Momentum Strikes (vrtesthall)
 |2|Debug - Tests|Test a Rope Swing's Strike (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Rope Swing's Strike (vrropesdemo)
 |2|Debug - Tests|Test a Chain's Link Spacing (vrropesdemo)|Advanced Settings > Debug > Tests > Test a Chain's Link Spacing (vrropesdemo)

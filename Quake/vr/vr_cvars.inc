@@ -2606,9 +2606,10 @@ QVR_CVAR(vr_explosion_debris_lights, "8", CVAR_ARCHIVE) // nearest glowing chunk
 // (the rows below), the map's brushes classified on the job pool at its start, the carve commands work; 0:
 // as 1.1 -- no carve, no classification, no carve traffic to remote clients, the carve commands refuse. A saved game's
 // craters are restored either way (its pieces are in the save; the world as it was saved).
-// 2: Extreme (geomodprotect2, 2026-12-11): as 1, and no reinforced core anywhere (vr_geomod_protect ignored), doors that
-// need a key and secret doors blown off as the others (vr_geomod.hpp extreme). A rule: a remote client replays the
-// host's carves with the host's mode (his own value kept and put back as he leaves).
+// 2: Unrestricted (geomodprotect2, 2026-12-11; named Extreme until volname): as 1, and no reinforced core anywhere
+// (vr_geomod_protect ignored), doors that need a key and secret doors blown off as the others (vr_geomod.hpp
+// extreme). A rule: a remote client replays the host's carves with the host's mode (his own value kept and put back
+// as he leaves).
 QVR_CVAR(vr_geomod, "1", CVAR_ARCHIVE | QVR_RULE)
 // questbugs, Debug: the carved world's groups (a cell's pieces as one entity) left out of the draws, bits, to measure
 // what they cost (VR_GroupDrawSkip): 1 the depth pre-pass, 2 those whose box meets no leaf the view's PVS holds, 4 every
@@ -2635,7 +2636,7 @@ QVR_CVAR(vr_geomod_rubble, "1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_geomod_rubble_amount, "1", CVAR_ARCHIVE | QVR_OWN)
 // geomoddoors (vr_geomoddoors.cpp), under vr_geomod: an unlocked door (no key, not a secret door) hit hard enough by a
 // blast, or whose frame was mostly carved away, comes off its hinges as a physics body; its targets fire as if opened.
-// 0: doors are never blown off. (vr_geomod 2, Extreme: keyed and secret doors too.)
+// 0: doors are never blown off. (vr_geomod 2, Unrestricted: keyed and secret doors too.)
 QVR_CVAR(vr_geomod_doors, "1", CVAR_ARCHIVE | QVR_RULE)
 // doorgrab (vr_geomoddoors.hpp): how heavy a broken door's pieces are, times this. At 1 a wooden piece the size of
 // a small crate weighs what the crate does (40 kg), a piece by its volume, metal 2x and stone 2.5x of wood. Live:
@@ -2653,7 +2654,7 @@ QVR_CVAR(vr_textweaks_file, "data/texture_tweaks.txt", CVAR_NONE)
 QVR_CVAR(vr_geomod_tex_file, "data/geomod_textures.txt", CVAR_NONE)
 // Protected progression (geomodprotect; vr_geomod.hpp "Protected progression"): around key doors, secret doors, lifts'
 // and trains' ways, buttons and the episode/boss gates (each box grown by the radius), the map's walls carve only to the
-// depth under their own surface; past it a reinforced steel core no blast cuts. 0 (or vr_geomod 2, Extreme): every
+// depth under their own surface; past it a reinforced steel core no blast cuts. 0 (or vr_geomod 2, Unrestricted): every
 // wall carves as anywhere else. (geomodprotect2: a door's, button's or gate's zone reaches only
 // vr_geomod_protect_across through its own wall: the radius runs along it, its frame.)
 QVR_CVAR(vr_geomod_protect, "1", CVAR_ARCHIVE | QVR_RULE) // (rules: a remote client replays the host's carves with the host's zones)

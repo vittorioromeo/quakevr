@@ -8,7 +8,7 @@
     return qvr::geomod::enabled() ? nullptr : "Turn on Destructible World (Experimental) above first.";
 }
 
-// The protection's switch (geomodprotect), greyed in Extreme too (geomodprotect2: nothing is protected there).
+// The protection's switch (geomodprotect), greyed in Unrestricted too (geomodprotect2: nothing is protected there).
 [[nodiscard]] const char* geomodDoorsOffWhy()
 {
     const char* why = geomodOffWhy();
@@ -18,7 +18,7 @@
 [[nodiscard]] const char* geomodProtectNoWhy()
 {
     const char* why = geomodOffWhy();
-    return why ? why : qvr::geomod::extreme() ? "Destructible World is Extreme: nothing is reinforced." : nullptr;
+    return why ? why : qvr::geomod::extreme() ? "Destructible World is Unrestricted: nothing is reinforced." : nullptr;
 }
 
 // The protection's radius and depth (geomodprotect), greyed while it is off too.

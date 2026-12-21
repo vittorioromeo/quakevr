@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "vr_config.hpp"
 extern "C" cvar_t r_lerpmodels; // r_alias.c, default migration 204
+extern "C" cvar_t sfxvolume;    // snd_dma.c ("volume"), default migration 232
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_tunables_api.hpp"
@@ -532,7 +533,10 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // vr_holster_mode are removed (retiredCvars drops an old config's line), so every config loads with the holsters.
 // 230: the new handheld props take slots 72 and 73. Move any models claimed there by an older config.
 // 231: reclaim the two slots if earlier player models still occupy them. Keep custom grips in the alternate slots.
-constexpr int configVersion = 231;
+// 232 (volname, his answer 2026-12-21: "Yes, default 1.0"): the menu's Sound Volume (Quake's `volume`) defaults to 1.0
+// instead of 0.7. An engine setting, written in every config whatever its value: a config still at the old 0.7 takes
+// 1.0 (older than 1.0.1 too: resetOldConfig keeps the engine settings), any other value is the player's and stays.
+constexpr int configVersion = 232;
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -1003,6 +1007,11 @@ void migrateConfig()
     if (from >= configVersion)
     {
         return;
+    }
+    if (from < 232 && sameValue(sfxvolume.string, "0.7"))
+    {
+        Con_DPrintf("VR: volume: new default %s (was 0.7)\n", sfxvolume.default_string);
+        Cvar_SetQuick(&sfxvolume, sfxvolume.default_string);
     }
     if (from < oldestMigrated)
     {

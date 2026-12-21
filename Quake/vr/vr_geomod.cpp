@@ -2034,7 +2034,7 @@ void protectProbe(const glm::dvec3& p)
 const za::Vector<ProtectZone>& protectedZones()
 {
     const qmodel_t* w      = world();
-    const double    radius = vr_geomod_protect.value != 0.f && !extreme() // (Extreme, vr_geomod 2: none)
+    const double    radius = vr_geomod_protect.value != 0.f && !extreme() // (Unrestricted, vr_geomod 2: none)
                                  ? za::max(0.0, static_cast<double>(vr_geomod_protect_radius.value))
                                  : -2.0; // (off: none)
     if (w != state.zonesWorld || radius != state.zonesRadius)

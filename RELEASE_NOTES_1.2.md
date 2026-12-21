@@ -13,7 +13,7 @@
 
 ## Highlights
 
-- **Destructible maps** start on Normal with protection around progression routes. Open the yard’s lights room roof to bring daylight inside, break into a river to flood a tunnel, or drag away a broken door. Try the drill, dynamite and pocket lighter in the Destruction Yard. Choose Off or Extreme under Advanced Settings > World.
+- **Destructible maps** start on Normal with protection around progression routes. Open the yard’s lights room roof to bring daylight inside, break into a river to flood a tunnel, or drag away a broken door. Try the drill, dynamite and pocket lighter in the Destruction Yard. Choose Off or Unrestricted under Advanced Settings > World.
 - **Living enemies fight for balance.** Grab a limb in VR, lift or drag the enemy and watch for a shove. A downed enemy can roll and aim. Sword, axe and hammer attacks have distinct warnings. The main menu’s Update highlights panel offers playable destruction, melee and ropes scenes.
 - **Movement and equipment.** A teleport preview shows where you will stand. Press a held weapon against a ledge to mantle. Body sway, steadier steps, holsters that follow the body and smoother handoffs make equipment easier to reach.
 - **Flat-screen HDR** works with DLSS Frame Generation. Windows Setup can retry texture relief generation on CPU after a graphics driver failure.
@@ -121,7 +121,7 @@
 - **The Quest version has known limits**: big close-up fights with many gibs and the largest maps can dip below 72 frames a second; tested on the Quest 3 only; the first start after installing or updating spends about 30 s on the loading panel.
 - **Dwell, Quoth and Arcane Dimensions** are experimental: expect bugs and balance changes.
 - Four-way splitscreen requires a flat screen. One desktop player can also join a headset player on the same PC.
-- **Destructible World remains experimental.** Extreme can open unintended routes. Some hand and weapon overlap remains possible on struggling enemies.
+- **Destructible World remains experimental.** Unrestricted can open unintended routes. Some hand and weapon overlap remains possible on struggling enemies.
 - The installer and the game are not code-signed, so Windows SmartScreen may warn you (More info > Run anyway).
 
 ## Notes
