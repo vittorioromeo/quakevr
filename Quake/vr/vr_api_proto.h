@@ -212,6 +212,9 @@ extern "C"
                              float       attenuation); // PF_sound: vr_debug_impacts prints it (vr_impacts.cpp)
     int VR_GibTrail(int ent, int zombie); // CL_RelinkEntities: a gib's blood (a trail, drops on the floor, splats where
                                           // it hits); nonzero if it drew the trail (not Quake's)
+    void VR_BrainChunkTrail(
+        int                    ent,
+        const struct qmodel_s* model); // CL_RelinkEntities, an entity without a trail of Quake's: a brain chunk's blood
     void VR_ExplosionDebrisTrail(int ent); // CL_RelinkEntities, an entity without a trail of Quake's: an explosion's
                                            // chunk's fire trail (vr_explosiondebris.cpp)
     int VR_GrenadeTrail(

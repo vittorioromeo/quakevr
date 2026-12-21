@@ -1774,8 +1774,8 @@ void drip(const glm::vec3& org)
 }
 
 // A gib struck the world between `from` and `to` (its last two positions from the server), going
-// at `oldVelocity`, turned by `change` (beyond gravity's): a splat where it hit, a spurt of blood.
-void splat(const glm::vec3& from, const glm::vec3& to, const glm::vec3& oldVelocity, const glm::vec3& change)
+// at `oldVelocity`, turned by `change` (beyond gravity's): a splat where it hit (times `scale`), a spurt of blood.
+void splat(const glm::vec3& from, const glm::vec3& to, const glm::vec3& oldVelocity, const glm::vec3& change, float scale)
 {
     const float strength = glm::length(change);
     const float reach    = glm::distance(from, to) + 16.f; // a gib's box is about this big
@@ -1788,12 +1788,12 @@ void splat(const glm::vec3& from, const glm::vec3& to, const glm::vec3& oldVeloc
         return;
     }
     // With the gore (vr_gore), a big splat, runs down a wall, drips from a ceiling.
-    if (!gore::gibImpact(where, normal, strength, oldVelocity))
+    if (!gore::gibImpact(where, normal, strength, oldVelocity, scale))
     {
         MarkOptions o;
         o.grow     = 0.15f;
         o.growFrom = 0.10f;
-        add(Blood, where, normal, za::clamp(16.f + strength * 0.03f, 16.f, 40.f), o);
+        add(Blood, where, normal, za::clamp(16.f + strength * 0.03f, 16.f, 40.f) * scale, o);
     }
 
     // Quake VR's blood (Quake's own with vr_particles 0).
@@ -3780,6 +3780,7 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     }
     const entity_t& e = cl_entities[ent];
     const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
+    const bool brain = modelmeta::has(e.model, modelmeta::Trait::GibBrain); // a brain chunk: small, a small gib's blood
     if (bloodflow::smearEnabled())
     {
         // (The same mover as the bloodflow scan's, as wide: one smear, not one of each.)
@@ -3801,7 +3802,8 @@ extern "C" int VR_GibTrail(int ent, int zombie)
         g.model     = e.model;
         g.origin    = o;
         g.msgTime   = e.msgtime;
-        g.dropsLeft = gibDrops;
+        g.dropsLeft = brain ? gibDrops / 4 : gibDrops;
+        g.pools     = brain ? 2 : 0; // (none under a brain chunk)
     }
 
     // A new position from the server: its velocity since the one before, and whether the world
@@ -3819,7 +3821,7 @@ extern "C" int VR_GibTrail(int ent, int zombie)
             if (glm::length(change) > gibSplatSpeed)
             {
                 g.splatTime = cl.time;
-                splat(p1, p0, g.velocity, change);
+                splat(p1, p0, g.velocity, change, brain ? 0.6f : 1.f);
             }
         }
         g.velocity = v;
@@ -3893,6 +3895,16 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     g.origin = o;
     g.seen   = cl.time;
     return ours;
+}
+
+// CL_RelinkEntities, an entity without a trail of Quake's: a brain chunk bleeds as a zombie's gib (its model has no
+// trail flag: until 2026-12-21 it landed without a mark).
+extern "C" void VR_BrainChunkTrail(int ent, const qmodel_t* m)
+{
+    if (m && m->type == mod_alias && qvr::modelmeta::has(m, qvr::modelmeta::Trait::GibBrain))
+    {
+        (void)VR_GibTrail(ent, 1);
+    }
 }
 
 using namespace qvr;

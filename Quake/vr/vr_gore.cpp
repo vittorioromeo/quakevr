@@ -122,7 +122,8 @@ struct Ray
     bool      big{};          // a burst's (splotches head on)
     float     aspect = 1.f;   // > 1: a back-splatter's thin streak (its length over its width), flying fast
     glm::vec3 axis{0.f};      // (a back-splatter's) the shot's line
-    bool      wet = false;    // let under water (vr_water_blood): slowed, short, its mark smaller and late
+    bool      wet  = false;   // let under water (vr_water_blood): slowed, short, its mark smaller and late
+    float     fall = 1e9f;    // meeting nothing, it falls to the floor only if it went no further than this to the side
 };
 
 constexpr za::SizeT maxRays      = 320;
@@ -320,7 +321,8 @@ void cast(const Ray& r)
     {
         flight *= f;
     }
-    else if (decals::trace(end, end - glm::vec3{0.f, 0.f, 256.f}, where, n, f) && n.z > 0.6f)
+    else if (glm::length(glm::vec2{end.x - r.from.x, end.y - r.from.y}) <= r.fall &&
+             decals::trace(end, end - glm::vec3{0.f, 0.f, 256.f}, where, n, f) && n.z > 0.6f)
     {
         // Nothing near that way: it falls to the floor at the end of its flight (a spray landing
         // with its momentum: drawn out along it).
@@ -521,11 +523,15 @@ void hit(const glm::vec3& org, const glm::vec3& dir, int damage, int kind, int l
     {
         Con_Printf("gore: hit for %d (kind %d): %d lines of blood\n", damage, kind, count);
     }
+    // A stump's pulse (QC VR_Decap_FountainThink: a blade's hit of 6, every 0.3 s) or a scratch: its blood is the
+    // stream seen; only what is right by it is marked, not the floor all round for as long as it pumps.
+    const bool  slight = kind == HitMelee && damage <= 6;
     const float spread = kind == HitPellets ? 0.45f : kind == HitRadial ? 1.1f : kind == HitMelee ? 0.5f : 0.3f;
     // Under water (vr_water_blood; one test a hit): the blood stops short, its marks smaller and late (Ray::wet).
     // Keep gunfire splatters closer to the struck enemy so they feel connected to the hit rather than flying across rooms.
     const bool  wet   = water::bloodInLiquid(org);
-    const float reach = za::min(68.f + damage * 1.05f, 132.f) * (lvl >= 2 ? 1.f : 0.8f) * (wet ? 0.35f : 1.f);
+    const float reach = (slight ? 40.f : za::min(68.f + damage * 1.05f, 132.f)) * (lvl >= 2 ? 1.f : 0.8f) *
+                        (wet ? 0.35f : 1.f);
     const float size  = za::clamp(24.f + damage * 1.05f, 24.f, 80.f) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
     for (int i = 0; i < count; i++)
     {
@@ -538,7 +544,8 @@ void hit(const glm::vec3& org, const glm::vec3& dir, int damage, int kind, int l
                             lvl >= 2 ? 0.35f : 0.1f,
                             lvl >= 2 ? 0.5f : 0.15f,
                             false};
-        ray.wet = wet;
+        ray.wet  = wet;
+        ray.fall = slight ? 0.f : 64.f; // (a splat far out on the floor, nothing seen flying there: out of nowhere)
         queue(ray);
     }
 
@@ -591,13 +598,14 @@ void hit(const glm::vec3& org, const glm::vec3& dir, int damage, int kind, int l
                                     org.z - 256.f,
                                     false);
         }
-        const int stainDrops = za::min(5, stochastic(2.5f * mult));
+        const int stainDrops = slight ? 0 : za::min(5, stochastic(2.5f * mult));
         for (int i = 0; i < stainDrops; i++)
         {
             const glm::vec3 r = glm::normalize(d + onSphere() * 0.85f + glm::vec3{0.f, 0.f, -0.3f});
             Ray ray{org, r, vrand::range(rng, 48.f, 128.f), vrand::range(rng, 3.5f, 8.5f) * sizeMult(), 0.f, 0.f, false};
             ray.aspect = vrand::range(rng, 1.5f, 3.2f);
             ray.axis   = d;
+            ray.fall   = 64.f;
             queue(ray);
         }
     }
@@ -658,12 +666,17 @@ void smash(const glm::vec3& org, const glm::vec3& dir, float size, float strengt
 
 void burst(const glm::vec3& org, const glm::vec3& dir, float size, int lvl)
 {
-    const float     scale = za::clamp(size, 0.7f, 2.f);
-    const float     mult  = za::clamp(vr_gore_spray.value, 0.f, 4.f);
-    const int       count = stochastic((lvl >= 2 ? 14.f : 5.f) * scale * mult);
+    const float scale = za::clamp(size, 0.7f, 2.f);
+    const float mult  = za::clamp(vr_gore_spray.value, 0.f, 4.f);
+    // Its lines of blood are not seen flying: they mark only what is close round it, at once, as many and as far as it
+    // is big (a stump's 0.4, a popped limb's 1, a gibbing's 2). Further off, the gibs and the chunks it throws leave
+    // their own splats where they land (VR_GibTrail). (Until 2026-12-21 170 units, 320 up, then down to the floor:
+    // splats out of nowhere, a second late.)
+    const float     own   = za::clamp(size, 0.3f, 2.f);
+    const int       count = stochastic((lvl >= 2 ? 14.f : 5.f) * own * mult);
     const glm::vec3 d     = glm::length(dir) > 0.1f ? glm::normalize(dir) : glm::vec3{0.f};
     const bool      wet   = water::bloodInLiquid(org); // (under water: short, smaller and late; Ray::wet)
-    const float     reach = (lvl >= 2 ? 170.f : 120.f) * (wet ? 0.3f : 1.f);
+    const float     reach = (40.f + 28.f * own) * (lvl >= 2 ? 1.f : 0.8f) * (wet ? 0.3f : 1.f);
     // Impactful lingering blood mist cloud on gibbing / gib bursts.
     particles::bloodMistBurst(org, d, scale * 1.15f, true);
     // Where the blow drives it (a gib thrown at a wall: that wall), a big splat first, dripping
@@ -673,21 +686,20 @@ void burst(const glm::vec3& org, const glm::vec3& dir, float size, int lvl)
         Ray ray{org,
                 d,
                 wet ? 32.f : 64.f,
-                vrand::range(rng, 56.f, 80.f) * za::sqrt(scale) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f),
+                vrand::range(rng, 56.f, 80.f) * za::sqrt(own) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f),
                 1.f,
                 lvl >= 2 ? 1.f : 0.3f,
                 true};
-        ray.wet = wet;
+        ray.wet  = wet;
+        ray.fall = 0.f;
         queue(ray);
     }
     for (int i = 0; i < count; i++)
     {
         glm::vec3 r;
-        float     range = reach;
         if (lvl >= 2 && i < count / 4 && !wet)
         {
-            r     = glm::vec3{0.f, 0.f, 1.f} + onSphere() * 0.5f; // up, onto the ceiling
-            range = 320.f;
+            r = glm::vec3{0.f, 0.f, 1.f} + onSphere() * 0.5f; // up, onto a low ceiling
         }
         else if (glm::dot(d, d) > 0.f && (i & 1))
         {
@@ -698,15 +710,16 @@ void burst(const glm::vec3& org, const glm::vec3& dir, float size, int lvl)
             r = onSphere();
             r.z *= 0.8f;
         }
-        const float s = vrand::range(rng, 32.f, 56.f) * za::sqrt(scale) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
+        const float s = vrand::range(rng, 32.f, 56.f) * za::sqrt(own) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
         Ray         ray{org,
                         glm::normalize(r),
-                        range * vrand::range(rng, 0.6f, 1.f),
+                        reach * vrand::range(rng, 0.6f, 1.f),
                         s,
                         lvl >= 2 ? 1.f : 0.4f,
                         lvl >= 2 ? 0.6f : 0.2f,
                         (i % 3) == 0};
-        ray.wet = wet;
+        ray.wet  = wet;
+        ray.fall = 0.f;
         queue(ray);
     }
 
@@ -878,7 +891,7 @@ void wallRun(const glm::vec3& where, const glm::vec3& normal, float width)
     streak(where, normal, width, 0.f);
 }
 
-bool gibImpact(const glm::vec3& where, const glm::vec3& normal, float strength, const glm::vec3& velocity)
+bool gibImpact(const glm::vec3& where, const glm::vec3& normal, float strength, const glm::vec3& velocity, float scale)
 {
     const int lvl = level();
     if (lvl <= 0)
@@ -886,7 +899,7 @@ bool gibImpact(const glm::vec3& where, const glm::vec3& normal, float strength, 
         return false;
     }
     goresound::gibHit(where, normal, strength); // (a wall's or a ceiling's wet slap)
-    const float size = za::clamp(24.f + strength * 0.05f, 24.f, 64.f) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
+    const float size = za::clamp(24.f + strength * 0.05f, 24.f, 64.f) * scale * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
     MarkOptions o;
     o.along    = velocity;
     o.grow     = 0.16f;

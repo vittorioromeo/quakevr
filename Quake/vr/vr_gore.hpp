@@ -42,8 +42,8 @@ bool event(const glm::vec3& org, const glm::vec3& dir, int preset, int count);
 [[nodiscard]] int level();
 
 // VR_GibTrail: a gib hit the world at `where` going at `velocity`, turned by `strength` units/s: a
-// big splat, a run down a wall, drips from a ceiling. False with vr_gore 0 (the old splat then).
-bool gibImpact(const glm::vec3& where, const glm::vec3& normal, float strength, const glm::vec3& velocity);
+// big splat (times `scale`), a run down a wall, drips from a ceiling. False with vr_gore 0 (the old splat then).
+bool gibImpact(const glm::vec3& where, const glm::vec3& normal, float strength, const glm::vec3& velocity, float scale = 1.f);
 
 // A run of blood down the wall from `where` (normal `normal`), `width` across, to the floor (vr_bloodstream.cpp: a
 // stream falling on a wall).

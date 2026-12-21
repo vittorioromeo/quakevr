@@ -18087,3 +18087,18 @@ The user's screenshots: a gap between a ledge's lip and the streak under it, and
   crawled along the underside); a delayed run's 32 s count from its start.
 - vr_gore_flow_ledge_branches also sets a pool's runs over one edge (1 + 2x it at most).
 - **Checked:** the build and its source checks only. No test run and no look taken, as the user asked; not timed.
+
+## popsplash: no splashes out of nowhere round a popped limb (2026-12-21)
+
+The user: popping limbs made splashes far off on the floor, late, with no trail or gib; only gibs, small gibs and brain chunks
+that hit the ground should.
+
+- **The burst** (`gore::burst`) threw 10-28 unseen lines of blood 170 units out (320 up, then down to the floor), shown up to a
+  second late; a stump's 0.4 was raised to 0.7. Now 40 + 28 x its size (51 a stump, 68 a limb, 96 a gibbing), no fall
+  to the floor, its count and splats by its own size. Gibbings too. The gibs mark the rest where they land, as before.
+- **The stump's pump** was a hidden blade's hit of 6 each 0.3 s, splats up to 74 and stains up to 128 units off: now 40 at most,
+  no fall, no stains (any blade's or fist's hit of 6 or less).
+- **Hits:** a spray's line that meets nothing falls to the floor only within 64 units. The back-splatter's streaks are as before.
+- **Brain chunks** left no blood at all (no trail flag on their models): drops, and a 0.6-size splat where they land
+  (`VR_BrainChunkTrail`); no pool.
+- **Checked:** the build and its source checks only; no test run, as the user asked.
