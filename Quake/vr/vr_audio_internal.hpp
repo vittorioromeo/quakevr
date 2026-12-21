@@ -186,7 +186,8 @@ struct Live
     int         reverbDiv{1}; // the reverb's rate divisor its simulation and mixer were made with (reverbDivWanted)
     float       simUpm{0.f};
 
-    za::Array<int, MAX_CHANNELS>              voiceOf{};
+    za::Array<int, MAX_CHANNELS> voiceOf{};
+    bool handsTestSeen{false}; // (vr_snd_hands_test: a peek saw the shotgun's voice since its last check)
     za::Array<int, Mixer::maxVoices>          channelOf{};
     za::Array<unsigned, Mixer::maxVoices>     serial{};
     za::Array<unsigned, Mixer::maxVoices>     guessSerial{}; // (the voice's sound its first guess is for)
@@ -267,6 +268,7 @@ void play_f();
 void dump_f();
 void playDir_f();
 void playOwn_f();
+void handsTest_f(); // (flatownsound) vr_snd_hands_test
 void burst_f();
 void benchFinish();
 void benchFrame();
