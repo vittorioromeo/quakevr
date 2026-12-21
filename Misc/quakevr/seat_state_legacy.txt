@@ -4712,6 +4712,7 @@ reviewed:Quake/vr/vr_armourstudio_gizmo.cpp|gz 1
 reviewed:Quake/vr/vr_armourstudio_gizmo.cpp|test 1
 reviewed:Quake/vr/vr_armrun.cpp|detector 1
 reviewed:Quake/vr/vr_armrun.cpp|test 1
+reviewed:Quake/vr/vr_audio.cpp|mixHands 1
 reviewed:Quake/vr/vr_audio.cpp|mixLane 1
 reviewed:Quake/vr/vr_audio.cpp|mixTrace 1
 reviewed:Quake/vr/vr_audio_cmds.cpp|precacheTest 1

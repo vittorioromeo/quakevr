@@ -1571,6 +1571,29 @@ bool handsHeard()
     return VR_IsActive() || (vr_snd_flat_hands.value != 0.f && flatplay::active() && detail::wanted());
 }
 
+// The hands as the sounds need them. The mix on its own thread reads the copy made as it is posted (VR_SndJobPost, the
+// main thread): hands::current() poses them when it is a frame's first asker, over the main thread's own poses of the
+// same frame (a crash on mge2m1, 2026-12-21: the flat gun's shape built by both).
+struct SoundHands
+{
+    bool      valid{false};
+    glm::vec3 pos[2]{};
+    glm::vec3 muzzle[2]{};
+    bool      muzzleValid[2]{false, false};
+};
+
+SoundHands mixHands; // seat-shared: the mix's (one mix), written with none posted
+
+SoundHands soundHandsFrom(const hands::State& hs)
+{
+    return {hs.valid, {hs.pos[0], hs.pos[1]}, {hs.muzzle[0], hs.muzzle[1]}, {hs.muzzleValid[0], hs.muzzleValid[1]}};
+}
+
+SoundHands soundHands()
+{
+    return VR_OnMainThread() ? soundHandsFrom(hands::current()) : mixHands;
+}
+
 int handOf(const channel_t* ch)
 {
     if (vr_snd_hands.value == 0.f || ch->entnum != cl.viewentity || cl.viewentity <= 0 || !handsHeard())
@@ -1582,7 +1605,7 @@ int handOf(const channel_t* ch)
     {
         return -1;
     }
-    if (!hands::current().valid)
+    if (!soundHands().valid)
     {
         return -1;
     }
@@ -1592,8 +1615,8 @@ int handOf(const channel_t* ch)
 // Where a hand channel's sound plays from: a weapon channel's from the muzzle (or the hand), a hand's own from the hand.
 glm::vec3 handSoundAt(const channel_t* ch, int hand)
 {
-    const hands::State& hs     = hands::current();
-    const bool          weapon = isWeaponChannel(ch->entchannel);
+    const SoundHands hs     = soundHands();
+    const bool       weapon = isWeaponChannel(ch->entchannel);
     if (!weapon || !hs.muzzleValid[hand])
     {
         return hs.pos[hand];
@@ -2814,6 +2837,7 @@ extern "C" int VR_SndJobPost(void (*fn)(void*))
     {
         mixLane = jobs::makeLane("qvr mix", jobs::waitedNice);
     }
+    mixHands = soundHandsFrom(hands::lastPosed()); // (as they stand: at most a frame old, never posed for the sound)
     mixTask.post(*mixLane, fn, nullptr);
     mixPosted = true;
     return 1;
