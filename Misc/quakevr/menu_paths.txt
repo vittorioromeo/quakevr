@@ -3,6 +3,8 @@
 |0|Options|Console|Options > Console
 |0|Options|Reset All to Defaults|Options > Reset All to Defaults
 |0|Options|Reset Controls and Every Setting|Options > Reset Controls and Every Setting
+vr_start_in|0|Options|Start Game In|Options > Start Game In
+|0|Options|Reset This Page|Options > Reset This Page
 @page|1|Advanced Settings||Advanced Settings
 |1|Advanced Settings|Run VR Calibration Again|Advanced Settings > Run VR Calibration Again
 @page|0|Options - Height and Hand Calibration||Options > Height and Hand Calibration
@@ -305,7 +307,8 @@ vr_amb_steam|0|Options - Display and Graphics|Steam|Options > Display and Graphi
 vr_amb_drips|0|Options - Display and Graphics|Drips|Options > Display and Graphics > Drips
 vr_amb_shafts|0|Options - Display and Graphics|Light Shafts|Options > Display and Graphics > Light Shafts
 vr_amb_motes|0|Options - Display and Graphics|Dust Motes|Options > Display and Graphics > Dust Motes
-vr_rain|0|Options - Display and Graphics|Rain|Options > Display and Graphics > Rain
+vr_rain|0|Options - Display and Graphics|Weather Effects|Options > Display and Graphics > Weather Effects
+vr_storm_flashes|0|Options - Display and Graphics|Lightning Flashes|Options > Display and Graphics > Lightning Flashes
 vr_amb_webs|0|Options - Display and Graphics|Cobwebs|Options > Display and Graphics > Cobwebs
 vr_amb_flies|0|Options - Display and Graphics|Flies|Options > Display and Graphics > Flies
 vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display and Graphics > Model FOV
@@ -3038,8 +3041,15 @@ vr_box3d_giveway_pass|2|Tunables|Door Pieces Give Way For|Advanced Settings > De
 vr_box3d_touch_speed|2|Tunables|Prop Touch Sweep From|Advanced Settings > Debug > Tunables > Prop Touch Sweep From
 vr_box3d_float_rest|2|Tunables|Far Floaters Rest Beyond|Advanced Settings > Debug > Tunables > Far Floaters Rest Beyond
 vr_snd_limiter_release|2|Tunables|Snd Limiter Release|Advanced Settings > Debug > Tunables > Snd Limiter Release
+vr_snd_flat_hands|2|Tunables|Snd Flat Hands|Advanced Settings > Debug > Tunables > Snd Flat Hands
+vr_snd_flat_hands_level|2|Tunables|Snd Flat Hands Level|Advanced Settings > Debug > Tunables > Snd Flat Hands Level
+vr_snd_spatial_level|2|Tunables|Snd Spatial Level|Advanced Settings > Debug > Tunables > Snd Spatial Level
+vr_gunsfx_level|2|Tunables|Gunfire Level|Advanced Settings > Debug > Tunables > Gunfire Level
 vr_xr_res_warn|2|Tunables|Xr Res Warn|Advanced Settings > Debug > Tunables > Xr Res Warn
 vr_xr_res_warn_mpx|2|Tunables|Xr Res Warn Mpx|Advanced Settings > Debug > Tunables > Xr Res Warn Mpx
+vr_xr_steamvr_cold|2|Tunables|SteamVR Start Wait|Advanced Settings > Debug > Tunables > SteamVR Start Wait
+vr_xr_steamvr_cold_headset|2|Tunables|SteamVR Headset Wait|Advanced Settings > Debug > Tunables > SteamVR Headset Wait
+vr_startmode_seconds|2|Tunables|Start Question Seconds|Advanced Settings > Debug > Tunables > Start Question Seconds
 vr_upscale_radius|2|Tunables|Upscale Radius|Advanced Settings > Debug > Tunables > Upscale Radius
 vr_upscale_sharpen_native|2|Tunables|Upscale Sharpen Native|Advanced Settings > Debug > Tunables > Upscale Sharpen Native
 vr_foveated_inner|2|Tunables|Foveated Inner|Advanced Settings > Debug > Tunables > Foveated Inner
@@ -6651,6 +6661,9 @@ vr_wind_flames_calm|2|Tunables|Wind: Flames|Advanced Settings > Debug > Tunables
 vr_wind_rain|2|Tunables|Gusts: Rain's Slant|Advanced Settings > Debug > Tunables > Gusts: Rain's Slant
 vr_wind_dust|2|Tunables|Gusts: Dust|Advanced Settings > Debug > Tunables > Gusts: Dust
 vr_wind_volume|2|Tunables|Sound: Volume|Advanced Settings > Debug > Tunables > Sound: Volume
+vr_storm_light|2|Tunables|Flash: Ground|Advanced Settings > Debug > Tunables > Flash: Ground
+vr_storm_sky|2|Tunables|Flash: Sky|Advanced Settings > Debug > Tunables > Flash: Sky
+vr_thunder_volume|2|Tunables|Thunder: Volume|Advanced Settings > Debug > Tunables > Thunder: Volume
 vr_moss_density|2|Tunables|Density|Advanced Settings > Debug > Tunables > Density
 vr_moss_length|2|Tunables|Length|Advanced Settings > Debug > Tunables > Length
 vr_moss_distance|2|Tunables|Distance|Advanced Settings > Debug > Tunables > Distance
@@ -6889,6 +6902,21 @@ vr_tips_flat_size|2|Tunables|Flat Tip Size|Advanced Settings > Debug > Tunables 
 vr_tips_flat_width|2|Tunables|Flat Tip Width|Advanced Settings > Debug > Tunables > Flat Tip Width
 vr_tips_flat_bottom|2|Tunables|Flat Tip Bottom|Advanced Settings > Debug > Tunables > Flat Tip Bottom
 vr_tips_flat_gap|2|Tunables|Flat Tip Gap|Advanced Settings > Debug > Tunables > Flat Tip Gap
+vr_soundmix_guns|2|Tunables|Your Guns|Advanced Settings > Debug > Tunables > Your Guns
+vr_soundmix_enemyfire|2|Tunables|Enemy Attacks|Advanced Settings > Debug > Tunables > Enemy Attacks
+vr_soundmix_explosions|2|Tunables|Explosions|Advanced Settings > Debug > Tunables > Explosions
+vr_soundmix_impacts|2|Tunables|Impacts and Gore|Advanced Settings > Debug > Tunables > Impacts and Gore
+vr_soundmix_monsters|2|Tunables|Monster Voices|Advanced Settings > Debug > Tunables > Monster Voices
+vr_soundmix_body|2|Tunables|Your Body|Advanced Settings > Debug > Tunables > Your Body
+vr_soundmix_handling|2|Tunables|Weapon Handling|Advanced Settings > Debug > Tunables > Weapon Handling
+vr_soundmix_items|2|Tunables|Items and Pickups|Advanced Settings > Debug > Tunables > Items and Pickups
+vr_soundmix_world|2|Tunables|World Mechanics|Advanced Settings > Debug > Tunables > World Mechanics
+vr_soundmix_ambient|2|Tunables|Ambient|Advanced Settings > Debug > Tunables > Ambient
+vr_soundmix_weather|2|Tunables|Weather|Advanced Settings > Debug > Tunables > Weather
+vr_soundmix_physics|2|Tunables|Physics Props|Advanced Settings > Debug > Tunables > Physics Props
+vr_soundmix_interface|2|Tunables|Interface|Advanced Settings > Debug > Tunables > Interface
+vr_soundmix_voice|2|Tunables|Voice Chat|Advanced Settings > Debug > Tunables > Voice Chat
+vr_soundmix_doom|2|Tunables|Wrist Doom|Advanced Settings > Debug > Tunables > Wrist Doom
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7075,6 +7103,24 @@ vr_temporal_debug|2|Debug - Views|Show Motion Vectors|Advanced Settings > Debug 
 vr_parallax_debug|2|Debug - Views|Show Parallax Depth|Advanced Settings > Debug > Views > Show Parallax Depth
 r_showbboxes|2|Debug - Views|Show Entity Boxes|Advanced Settings > Debug > Views > Show Entity Boxes
 |2|Debug - Views|Reset This Page|Advanced Settings > Debug > Views > Reset This Page
+@page|2|Sound Mixer||Advanced Settings > Debug > Sound Mixer
+|2|Sound Mixer|Reset All|Advanced Settings > Debug > Sound Mixer > Reset All
+vr_soundmix_guns|2|Sound Mixer|Guns|Advanced Settings > Debug > Sound Mixer > Guns
+vr_soundmix_enemyfire|2|Sound Mixer|Enemy Fire|Advanced Settings > Debug > Sound Mixer > Enemy Fire
+vr_soundmix_explosions|2|Sound Mixer|Explosions|Advanced Settings > Debug > Sound Mixer > Explosions
+vr_soundmix_impacts|2|Sound Mixer|Impacts|Advanced Settings > Debug > Sound Mixer > Impacts
+vr_soundmix_monsters|2|Sound Mixer|Monsters|Advanced Settings > Debug > Sound Mixer > Monsters
+vr_soundmix_body|2|Sound Mixer|Body|Advanced Settings > Debug > Sound Mixer > Body
+vr_soundmix_handling|2|Sound Mixer|Handling|Advanced Settings > Debug > Sound Mixer > Handling
+vr_soundmix_items|2|Sound Mixer|Items|Advanced Settings > Debug > Sound Mixer > Items
+vr_soundmix_world|2|Sound Mixer|World|Advanced Settings > Debug > Sound Mixer > World
+vr_soundmix_ambient|2|Sound Mixer|Ambient|Advanced Settings > Debug > Sound Mixer > Ambient
+vr_soundmix_weather|2|Sound Mixer|Weather|Advanced Settings > Debug > Sound Mixer > Weather
+vr_soundmix_physics|2|Sound Mixer|Physics|Advanced Settings > Debug > Sound Mixer > Physics
+vr_soundmix_interface|2|Sound Mixer|Interface|Advanced Settings > Debug > Sound Mixer > Interface
+vr_soundmix_voice|2|Sound Mixer|Voice Chat|Advanced Settings > Debug > Sound Mixer > Voice Chat
+vr_soundmix_doom|2|Sound Mixer|Doom|Advanced Settings > Debug > Sound Mixer > Doom
+|2|Sound Mixer|Reset This Page|Advanced Settings > Debug > Sound Mixer > Reset This Page
 @page|2|Debug - Grass||Advanced Settings > Debug > Grass
 vr_grass_grout_show|2|Debug - Grass|Grout Mask|Advanced Settings > Debug > Grass > Grout Mask
 |2|Debug - Grass|Test Texture Marks (start)|Advanced Settings > Debug > Grass > Test Texture Marks (start)
@@ -7431,6 +7477,7 @@ vr_diagnostics|2|Debug - Profiling and Memory|Diagnostics Mode|Advanced Settings
 |2|Debug - Profiling and Memory|Run Logs Status|Advanced Settings > Debug > Profiling and Memory > Run Logs Status
 |2|Debug - Profiling and Memory|Diagnostics Status|Advanced Settings > Debug > Profiling and Memory > Diagnostics Status
 vr_diagnostics_xr_validation|2|Debug - Profiling and Memory|OpenXR Validation Layer|Advanced Settings > Debug > Profiling and Memory > OpenXR Validation Layer
+|2|Debug - Profiling and Memory|Start Mode Status|Advanced Settings > Debug > Profiling and Memory > Start Mode Status
 vr_xr_guard|2|Debug - Profiling and Memory|Runtime Crash Guard|Advanced Settings > Debug > Profiling and Memory > Runtime Crash Guard
 vr_xr_api_layers|2|Debug - Profiling and Memory|OpenXR API Layers|Advanced Settings > Debug > Profiling and Memory > OpenXR API Layers
 vr_xr_skip_incompatible_layers|2|Debug - Profiling and Memory|Skip Incompatible API Layers|Advanced Settings > Debug > Profiling and Memory > Skip Incompatible API Layers
@@ -7477,6 +7524,8 @@ vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced S
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced Settings > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Texture Tweaks: Window Test|Advanced Settings > Debug > Reports > Texture Tweaks: Window Test
+|2|Debug - Reports|Strike Now|Advanced Settings > Debug > Reports > Strike Now
+|2|Debug - Reports|Lightning Test|Advanced Settings > Debug > Reports > Lightning Test
 |2|Debug - Reports|Weather Test|Advanced Settings > Debug > Reports > Weather Test
 |2|Debug - Reports|Wind: Gust Now|Advanced Settings > Debug > Reports > Wind: Gust Now
 |2|Debug - Reports|Rain: Info|Advanced Settings > Debug > Reports > Rain: Info

@@ -683,8 +683,8 @@ void test_f()
     ModeTest mode = ZA_MOVE(test.mode);
     test          = Test{};
     test.mode     = ZA_MOVE(mode);
-    test.players = vr_rain.value;
-    test.step    = 1;
+    test.players  = vr_rain.value;
+    test.step     = 1;
     Cvar_SetValueQuick(&vr_rain, 1.f);
 }
 
@@ -1068,6 +1068,21 @@ void modeTest_f()
         modeReport();
         return;
     }
+    glm::vec3 at;
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "open")) // (pictures: a place in the open, the rain map made)
+    {
+        const bool found = openPlace(at);
+        if (found)
+        {
+            Cbuf_InsertText(va("god 1;noclip 1;setpos %.1f %.1f %.1f -8 %s 0\n",
+                               static_cast<double>(at.x),
+                               static_cast<double>(at.y),
+                               static_cast<double>(at.z),
+                               Cmd_Argc() > 2 ? Cmd_Argv(2) : "0"));
+        }
+        Con_Printf("weathermode: %s\n", found ? "stood in the open" : "no place in the open here");
+        return;
+    }
     if (!onMap())
     {
         testkit::Tally t;
@@ -1075,7 +1090,7 @@ void modeTest_f()
         t.verdict(modeTestName);
         return;
     }
-    modeTest         = ModeTest{};
+    test.mode         = ModeTest{};
     test.mode.players = vr_rain.value;
     test.mode.seed    = vr_weather_seed.value;
     test.mode.step    = 1;
