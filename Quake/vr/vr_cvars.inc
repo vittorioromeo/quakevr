@@ -1831,7 +1831,7 @@ QVR_CVAR(vr_shoulder_holster_thresh, "7.5", CVAR_ARCHIVE)
 QVR_CVAR(vr_show_upper_holsters, "0", CVAR_NONE)
 QVR_CVAR(vr_upper_holster_offset_x, "-4.25", CVAR_ARCHIVE)
 QVR_CVAR(vr_upper_holster_offset_y, "7.5", CVAR_ARCHIVE)
-QVR_CVAR(vr_upper_holster_offset_z, "8.5", CVAR_ARCHIVE)
+QVR_CVAR(vr_upper_holster_offset_z, "7", CVAR_ARCHIVE)
 QVR_CVAR(vr_upper_holster_thresh, "5.9", CVAR_ARCHIVE)
 // Each pair's holstered guns drawn (1) or not (0; vr_view.cpp setupHolsters): not drawn anywhere (the eyes, the desktop
 // window, the body clone), their screens, buttons, magazines and lava glow with them; still taken and put away there as
@@ -2234,7 +2234,7 @@ QVR_CVAR(vr_flashlight_up, "0.2375", CVAR_ARCHIVE)         // up,
 QVR_CVAR(vr_flashlight_out, "-0.045", CVAR_ARCHIVE)        // and out (towards its side)
 QVR_CVAR(vr_flashlight_armor_forward, "0.03", CVAR_ARCHIVE) // (his, 2026-11-16) metres more forward on the belt while the armour's plates show on your body (they can pass through the torch); 0 off
 QVR_CVAR(vr_flashlight_side, "0", CVAR_ARCHIVE | QVR_OWN)       // the hip it hangs on: 0 the left, 1 the right (the place and turn above mirrored)
-QVR_CVAR(vr_flashlight_grab_range, "1", CVAR_ARCHIVE) // times how far from the torch a hand reaches it (lit, taken; 9 cm from its axis at 1), 0.25..4
+QVR_CVAR(vr_flashlight_grab_range, "0.65", CVAR_ARCHIVE) // times how far from the torch a hand reaches it (lit, taken; 9 cm from its axis at 1), 0.25..4
 QVR_CVAR(vr_flashlight_head_range, "1.5", CVAR_ARCHIVE) // times the head's zone's radius (vr_flashlight_head_zone_radius: clipping it on, taking it off), 0.25..4
 QVR_CVAR(vr_flashlight_gun_range, "1", CVAR_ARCHIVE)  // times the gun's zone's radius (vr_flashlight_gun_zone_radius: clipping it on with B/Y or on letting go), 0.25..4
 QVR_CVAR(vr_flashlight_auto_head, "1", CVAR_ARCHIVE)  // 1: the held torch let go in the head's zone clips on the head (no B/Y)
