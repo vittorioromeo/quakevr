@@ -39,7 +39,6 @@
 #include "vr_random.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_api_render.h"
-#include "vr_profile.h"
 #include "sys.h"
 #include "tunables/vr_tunables_shootlights.hpp"
 
@@ -106,7 +105,7 @@ struct Client
     int               staticCount{-1};
     za::SizeT         aheadNext{0}; // makeAhead's next lamp, its time so far (ms)
     double            aheadMs{0.0};
-    double            aheadBytes{0.0}; // AQPROBE
+    double            aheadBytes{0.0}; // (the pictures' size: makeAhead's report)
 };
 Client client;  // seat-shared: the one map's
 Counts counted; // seat-shared: since start-up (tests)
@@ -467,7 +466,7 @@ void makeLights()
     m.texture = l.texture;
     m.region  = l.region;
     m.tex     = gfx::createTexture(g.w, g.h, rgba.data(), false, "shootlights lamp");
-    client.aheadBytes += static_cast<double>(g.w) * g.h * 4.0; // AQPROBE
+    client.aheadBytes += static_cast<double>(g.w) * g.h * 4.0;
     client.masks.pushBack(m);
     return m.tex;
 }
@@ -568,7 +567,7 @@ constexpr int crackPictures = 4; // a screen's broken pictures, its glass each t
     m.region  = l.region;
     m.crack   = which;
     m.tex     = gfx::createTexture(W, H, rgba.data(), false, "shootlights screen");
-    client.aheadBytes += static_cast<double>(W) * H * 4.0; // AQPROBE
+    client.aheadBytes += static_cast<double>(W) * H * 4.0;
     client.masks.pushBack(m);
     return m.tex;
 }
@@ -588,13 +587,7 @@ void             makeAhead()
     double       t  = t0;
     while (client.aheadNext < lamps.size() && t - t0 < AHEAD_MS * 0.001)
     {
-        const Lamp& l = lamps[client.aheadNext++];
-        if (client.aheadNext % 50 == 0) // AQPROBE
-            Con_Printf("AQPROBE ahead %d of %d, %d pictures, %.1f ms\n",
-                       static_cast<int>(client.aheadNext),
-                       static_cast<int>(lamps.size()),
-                       static_cast<int>(client.masks.size()),
-                       client.aheadMs);
+        const Lamp&     l    = lamps[client.aheadNext++];
         const za::SizeT made = client.masks.size();
         (void)maskOf(l);
         if (client.world.region(l).screen)
@@ -609,10 +602,10 @@ void             makeAhead()
     client.aheadMs += (t - t0) * 1000.0;
     if (client.aheadNext >= lamps.size())
     {
-        Con_Printf("shootlights: %d pictures made ahead, %.1f ms in all, %.0f KB\n",
-                   static_cast<int>(client.masks.size()),
-                   client.aheadMs,
-                   client.aheadBytes / 1024.0);
+        Con_DPrintf("shootlights: %d pictures made ahead, %.1f ms in all, %.0f KB\n",
+                    static_cast<int>(client.masks.size()),
+                    client.aheadMs,
+                    client.aheadBytes / 1024.0);
     }
 }
 
@@ -993,11 +986,7 @@ void draw()
             return;
         }
         const bool         screen = client.world.region(l).screen && client.broken[static_cast<za::SizeT>(i)];
-        const double       aqT0   = Sys_DoubleTime();    // AQPROBE
-        const za::SizeT    aqM    = client.masks.size(); // AQPROBE
         const gfx::Texture tex    = screen ? crackedOf(l) : maskOf(l);
-        if (client.masks.size() != aqM) // AQPROBE
-            VR_PerfEvent(VR_PERF_WORK, (Sys_DoubleTime() - aqT0) * 1000.0, screen ? "aq screen image" : "aq lamp image");
         if (!tex)
         {
             return;

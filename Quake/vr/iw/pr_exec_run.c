@@ -120,21 +120,6 @@ static void PR_ExecuteProgramRun (func_t fnum)
 		PR_RunError ("%s: no C++ for it (a test function in a release build)", PR_GetString (qcvm->functions[fnum].s_name));
 }
 
-#ifdef __ANDROID__
-#include <sys/resource.h> // AQPROBE
-static long VR_AQMajorFaults (void) // AQPROBE: the process's pages read in from storage so far
-{
-	struct rusage ru;
-	getrusage (RUSAGE_SELF, &ru);
-	return ru.ru_majflt;
-}
-#else
-static long VR_AQMajorFaults (void) // AQPROBE
-{
-	return 0;
-}
-#endif
-
 // QVR: the profiler's "quakec" scope round the outermost call (vr_profile_report); with profiling off, one test.
 void PR_ExecuteProgram (func_t fnum)
 {
@@ -146,14 +131,10 @@ void PR_ExecuteProgram (func_t fnum)
 		VR_BroadcastQCRun ();
 	if ((vr_profile_on || VR_PerfRecording()) && !vr_profile_inqc) // QVR: profile, the perf recorder (the rest in PR_ExecuteProgramRun)
 	{
-		const double aq0 = Sys_DoubleTime (); // AQPROBE
-		const long aqF0 = VR_AQMajorFaults (); // AQPROBE
 		vr_profile_inqc = 1;
 		VR_ProfileBegin ("quakec");
 		PR_ExecuteProgramRun (fnum);
 		VR_ProfileEnd ();
-		if (Sys_DoubleTime () - aq0 > 0.002) // AQPROBE
-			Con_Printf ("AQPROBE qc %s %.2f ms, %ld major page faults\n", PR_GetString (vm->functions[fnum].s_name), (Sys_DoubleTime () - aq0) * 1000.0, VR_AQMajorFaults () - aqF0);
 		vr_profile_inqc = 0; // (a Host_Error jumping out leaves it set: VR_OnHostError clears it)
 	}
 	else

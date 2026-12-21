@@ -177,13 +177,27 @@ void clearSeatBlood(const bool gibs)
 }
 bool otherSeatNow = false; // seat-shared: painting for a seat 2-4's own player (otherSeats): its own body's pooled masks
 
+// A frame's paints of one mask, one thing, one kind of blood, drawn together (flushPaints): each paint's draw is the
+// whole model into its mask's layers, so a burning player's three flames a step were three times each mask's draws
+// (astraquest: up to +11 ms of the Quest's GPU every half second). The same marks: the shader keeps the most of the
+// splats it is given, the blending the most of what is there.
+struct PendingPaint
+{
+    int               layer{-1};
+    entity_t*         e{nullptr};
+    bool              other{false}; // (into the blood that isn't its own)
+    za::Vector<Splat> splats;
+};
+
 struct WoundScratch
 {
     za::Vector<Splat> splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
     za::Vector<Splat> blown;  // a blow's spatter put on the side of what struck (facingBlow)
-    auto              members()
+    za::Vector<PendingPaint> pending; // the frame's paints not drawn yet (flushPaints), and those being drawn
+    za::Vector<PendingPaint> drawing;
+    auto                     members()
     {
-        return mem::list(splats, blown);
+        return mem::list(splats, blown, pending, drawing);
     }
 };
 mem::Scratch<WoundScratch> woundsScratch{"wounds"};
@@ -447,6 +461,7 @@ namespace detail
 {
 void attach(GLenum target, int layer)
 {
+    flushPaints(); // (what is queued drawn first: a subtract, a wash, a read back after it)
     GL_FramebufferTextureLayerFunc(target, GL_COLOR_ATTACHMENT0, textureOf(layer), 0, layerIn(layer));
 }
 } // namespace detail
@@ -459,6 +474,7 @@ namespace detail
 {
 void attachBlood(GLenum target, int in)
 {
+    flushPaints();
     GL_FramebufferTextureLayerFunc(target, GL_COLOR_ATTACHMENT0, bloodArray, 0, bloodLayerOf(in));
 }
 } // namespace detail
@@ -468,6 +484,7 @@ namespace
 // (GL_DeleteNativeTexture: out of the engine's bound-texture cache too, as the names come back at once in ensureTexture.)
 void releaseTexture()
 {
+    woundsScratch.pending.clear(); // (their layers gone)
     if (array)
     {
         GL_DeleteNativeTexture(array);
@@ -598,6 +615,7 @@ void end()
     {
         return;
     }
+    flushPaints();
     painting = false;
     GL_BlendEquationFunc(GL_FUNC_ADD);
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_BACK | GLS_ATTRIBS(0));
@@ -756,6 +774,52 @@ void targetAs(const Mask& m, const entity_t* e, const entity_t* as)
 } // namespace
 namespace detail
 {
+// The frame's paints drawn (paint's PendingPaint): before anything else binds a mask (attach: a subtract, a wash, a
+// read back), a mask is freed or the frame's painting ends.
+void flushPaints()
+{
+    za::Vector<PendingPaint>& drawing = woundsScratch.drawing;
+    if (woundsScratch.pending.empty())
+    {
+        return;
+    }
+    drawing.swap(woundsScratch.pending); // (attach, called here: nothing left to draw first)
+    woundsScratch.pending.clear();
+    for (const PendingPaint& p : drawing)
+    {
+        int       in[2], side[2];
+        const int count = layersOf(p.layer, in, side);
+        entity_t* as[2];
+        const int drawn = drawnAs(p.e, as);
+        for (int k = 0; k < count;
+             k++) // (your body's: its left side and middle into its layer, its right side into the last)
+        {
+            target(in[k], masks[static_cast<za::SizeT>(p.layer)]);
+            if (p.other) // (blood that isn't yours: its own channel, healing leaves it)
+            {
+                attachBlood(GL_DRAW_FRAMEBUFFER, in[k]);
+            }
+            for (int d = 0; d < drawn; d++)
+            {
+                targetAs(masks[static_cast<za::SizeT>(p.layer)], p.e, as[d]);
+                for (za::SizeT i = 0; i < p.splats.size(); i += maxSplats)
+                {
+                    const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, p.splats.size() - i));
+                    GL_BlendEquationFunc(GL_MAX);
+                    paintModel(as[d], n, &p.splats[i].v[0].x, side[k]);
+                }
+            }
+        }
+    }
+    GL_BlendEquationFunc(GL_FUNC_ADD);
+    drawing.clear();
+}
+} // namespace detail
+namespace
+{
+} // namespace
+namespace detail
+{
 void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
 {
     if (splats.empty())
@@ -763,30 +827,23 @@ void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
         return;
     }
     begin();
-    int        in[2], side[2];
-    const int  count = layersOf(layer, in, side);
-    const bool other = foreign && hasOther(layer);
-    entity_t*  as[2];
-    const int  drawn = drawnAs(e, as);
-    for (int k = 0; k < count; k++) // (your body's: its left side and middle into its layer, its right side into the last)
+    const bool                other   = foreign && hasOther(layer);
+    za::Vector<PendingPaint>& pending = woundsScratch.pending;
+    PendingPaint*             to      = nullptr;
+    for (PendingPaint& p : pending)
     {
-        target(in[k], masks[static_cast<za::SizeT>(layer)]);
-        if (other) // (blood that isn't yours: its own channel, healing leaves it)
-        {
-            attachBlood(GL_DRAW_FRAMEBUFFER, in[k]);
-        }
-        for (int d = 0; d < drawn; d++)
-        {
-            targetAs(masks[static_cast<za::SizeT>(layer)], e, as[d]);
-            for (za::SizeT i = 0; i < splats.size(); i += maxSplats)
-            {
-                const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, splats.size() - i));
-                GL_BlendEquationFunc(GL_MAX);
-                paintModel(as[d], n, &splats[i].v[0].x, side[k]);
-            }
-        }
+        to = p.layer == layer && p.e == e && p.other == other ? &p : to;
     }
-    GL_BlendEquationFunc(GL_FUNC_ADD);
+    if (!to)
+    {
+        pending.emplaceBack();
+        to        = &pending.back();
+        to->layer = layer;
+        to->e     = e;
+        to->other = other;
+        to->splats.clear();
+    }
+    to->splats.insert(to->splats.end(), splats.data(), splats.data() + splats.size());
     masks[static_cast<za::SizeT>(layer)].painted = vr_gametime;
     for (const Splat& s : splats)
     {
@@ -890,6 +947,7 @@ constexpr float boxTexels = 2.5f; // a unit (the monsters' skins' about 2)
 
 void freeMask(int layer)
 {
+    flushPaints(); // (a queued paint reads its mask's size and model)
     Mask& m = masks[static_cast<za::SizeT>(layer)];
     if (m.ent)
     {
