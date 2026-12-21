@@ -1115,6 +1115,7 @@ QVR_DEBUG_CMD void test_f()
     {
         // (fluidprop) once settled (`pools` first): `poolcheck volume <v> <tol>` the floods' liquid that much;
         // `wet|dry x y z` a point liquid or not; `cascades <least> <most>` the waterfalls seen during `pools`; `cells <least> <most>`;
+        // `start <most>`: no surface eased from higher;
         // `level x y z0 z1 keep|below|above|same`: the surface over the column kept, or lower/higher/the same as kept.
         const PoolStats ps   = poolStats();
         const char*     what = Cmd_Argv(2);
@@ -1135,6 +1136,11 @@ QVR_DEBUG_CMD void test_f()
             t.check(ts.fallsMost >= atoi(Cmd_Argv(3)) && ts.fallsMost <= atoi(Cmd_Argv(4)),
                     name,
                     va("%d waterfalls seen, %s..%s wanted", ts.fallsMost, Cmd_Argv(3), Cmd_Argv(4)));
+        }
+        else if (!strcmp(what, "start") && Cmd_Argc() > 3)
+        {
+            const double top = stats().riseTop;
+            t.check(top <= atof(Cmd_Argv(3)), name, va("surfaces eased from %.0f at most, %s wanted", top, Cmd_Argv(3)));
         }
         else if (!strcmp(what, "cells") && Cmd_Argc() > 4)
         {

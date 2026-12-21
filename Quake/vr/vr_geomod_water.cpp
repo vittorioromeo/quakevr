@@ -11,6 +11,7 @@
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
+#include <glm/vector_relational.hpp>
 #include "common.h"
 #include "bspfile.h"
 #include "mathlib.h"
@@ -28,6 +29,7 @@
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -45,6 +47,7 @@
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_common.hpp"
+#include "vr_worldcells.hpp"
 #include "vr_geomod_water.hpp"
 
 namespace qvr::geomodwater
@@ -141,6 +144,7 @@ struct Job
     za::U32                injectSerial = 0;
     int                    boxCount     = 0;
     za::Vector<glm::dvec3> boxes;
+    za::Vector<glm::dvec3> wetBounds; // found: the boxes a liquid of the map meets, a cell's reach round them (lo, hi)
     za::Vector<Injection>  injections;
     Pieces                 boxp, pieces, promo; // the boxes; the world pieces; the promoted brushes (their faces)
     za::Vector<Source>     sources;             // state's at the gather, and those found (state's indices kept)
@@ -184,7 +188,8 @@ struct State : Scene
     za::U32                solvedInjectSerial = 0;
     int                    boxes              = 0;
     za::Vector<glm::dvec3> solvedBoxes;        // boxes accounted for by the current flood state
-    za::U64                floodBrushHash = 0; // hash of solid brushes overlapping existing floods
+    za::Vector<glm::dvec3> wetBounds;          // ... those a liquid of the map meets (Job::wetBounds)
+    za::U64                floodBrushHash = 0; // floodBrushHash() as the floods were applied
     // (floodsync) Whether the brushes changed while the floods were worked out: the hash, taken as they are applied,
     // has brushes in it those floods never met (worked out again then, whatever it says).
     bool                                           brushesMoved = false;
@@ -236,6 +241,7 @@ void reset()
     state.injectSerial       = 0;
     state.solvedInjectSerial = 0;
     state.solvedBoxes.clear();
+    state.wetBounds.clear();
     state.floodBrushHash = 0;
     state.brushesMoved   = false;
     state.sources.clear();
@@ -1288,6 +1294,8 @@ void solve(Job& j)
         if (liquidIn(world->nodes, boxes[k] - cell, boxes[k + 1] + cell))
         {
             wet.pushBack(static_cast<int>(k));
+            j.wetBounds.pushBack(boxes[k] - cell);
+            j.wetBounds.pushBack(boxes[k + 1] + cell);
         }
     }
     j.wetBoxes = static_cast<int>(wet.size());
@@ -1700,7 +1708,8 @@ void solve(Job& j)
             int                    baseSrc     = 0;
             int                    volume      = 0;
             int                    maxCapZ     = -(1 << 20);
-            double                 origLevel   = 0.0;
+            double                 origLevel   = 0.0;  // no higher than this (a pour in it: no such height)
+            double                 poolLevel   = -1e9; // the map's surface of its pools, the highest (none: a pour's)
             double                 eqLevel     = 0.0;
             bool                   isInjection = false;
             bool                   merged      = false;
@@ -1732,6 +1741,7 @@ void solve(Job& j)
             b.contents    = base.contents;
             b.baseSrc     = pi.baseSrc;
             b.origLevel   = base.level;
+            b.poolLevel   = base.level;
             b.carvedCells = ZA_MOVE(pi.carvedCells);
             for (const glm::ivec3& c : pi.cells)
             {
@@ -2180,6 +2190,7 @@ void solve(Job& j)
                         bd.volume += bs.volume;
                         bd.maxCapZ   = za::max(bd.maxCapZ, bs.maxCapZ);
                         bd.origLevel = za::max(bd.origLevel, bs.origLevel);
+                        bd.poolLevel = za::max(bd.poolLevel, bs.poolLevel);
                         bd.isInjection &= bs.isInjection;
                         for (const glm::ivec3& cc : bs.carvedCells)
                         {
@@ -2304,7 +2315,7 @@ void solve(Job& j)
                 }
                 if (!b.isInjection)
                 {
-                    topLevel = za::max(topLevel, b.origLevel);
+                    topLevel = za::max(topLevel, za::max(b.poolLevel, b.eqLevel));
                 }
                 else
                 {
@@ -2751,10 +2762,19 @@ void solve(Job& j)
                 fc.source    = static_cast<za::U16>(src);
                 fc.air       = true;
                 fc.fromPool  = wasPool;
-                fc.origLevel = wasPool ? static_cast<float>(b.origLevel) : 0.0f;
-                j.cells[k]   = fc;
-                j.lo         = glm::min(j.lo, glm::dvec3{c} * cell);
-                j.hi         = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
+                fc.origLevel = 0.0f;
+                if (wasPool)
+                {
+                    // (its own pool's surface: another pool, or a pour, may have joined the basin)
+                    const auto pit = cellToPool.find(k);
+                    fc.origLevel   = static_cast<float>(
+                        pit != cellToPool.end() && pit->second >= 0
+                            ? j.sources[static_cast<za::SizeT>(pools[static_cast<za::SizeT>(pit->second)].baseSrc)].level
+                            : b.poolLevel);
+                }
+                j.cells[k] = fc;
+                j.lo       = glm::min(j.lo, glm::dvec3{c} * cell);
+                j.hi       = glm::max(j.hi, (glm::dvec3{c} + 1.0) * cell);
             }
             // (fluidprop) The breaches' carved cells the water did not fill are dry (the filled took their body's
             // level above; before, every carved cell under eqLevel took eqSrc, the rest went).
@@ -2771,15 +2791,15 @@ void solve(Job& j)
             // If an upper promoted pool emptied completely into a lower basin (e.g. floor breach), emit a visual
             // DrainSheet so the upper water surface smoothly lowers to its floor instead of vanishing in 1 frame.
             if (!b.isInjection && b.poolMinZ < (1 << 19) && b.eqLevel < b.poolMinZ * cell + 0.5 &&
-                b.origLevel > b.poolMinZ * cell + 2.0 && b.poolLoXY.x <= b.poolHiXY.x)
+                base.level > b.poolMinZ * cell + 2.0 && b.poolLoXY.x <= b.poolHiXY.x)
             {
                 DrainSheet ds;
                 ds.w      = rect(b.poolLoXY.x * cell,
                                  b.poolLoXY.y * cell,
                                  (b.poolHiXY.x + 1) * cell,
                                  (b.poolHiXY.y + 1) * cell,
-                                 b.origLevel);
-                ds.zStart = b.origLevel;
+                                 base.level);
+                ds.zStart = base.level;
                 ds.zEnd   = b.poolMinZ * cell;
                 ds.source = eqSrc;
                 j.drainSheets.pushBack(ZA_MOVE(ds));
@@ -3021,10 +3041,42 @@ void solve(Job& j)
     j.ms = (Sys_DoubleTime() - t0) * 1000.0;
 }
 
-// Order-independent hash of solid runtime brushes overlapping [lo, hi] (includes face count + first plane dist so
-// reused brush IDs with the same rev still invalidate).
-[[nodiscard]] za::U64 solidBrushHashIn(const glm::dvec3& lo, const glm::dvec3& hi)
+[[nodiscard]] bool boxesOverlap(const glm::dvec3& aLo, const glm::dvec3& aHi, const glm::dvec3& bLo, const glm::dvec3& bHi)
 {
+    return aLo.x <= bHi.x && aHi.x >= bLo.x && aLo.y <= bHi.y && aHi.y >= bLo.y && aLo.z <= bHi.z && aHi.z >= bLo.z;
+}
+
+// Order-independent hash of the solid runtime brushes a flood could be changed by: those that meet the floods, or a
+// carved box the map's liquid meets (dry behind a brush that plugs it: flooded once the brush goes). Includes the face
+// count + first plane dist so reused brush IDs with the same rev still invalidate. 0: neither.
+[[nodiscard]] za::U64 floodBrushHash()
+{
+    za::Vector<glm::dvec3> where; // (lo, hi)
+    glm::dvec3             lo{1e30}, hi{-1e30};
+    const auto             add = [&](const glm::dvec3& a, const glm::dvec3& b)
+    {
+        where.pushBack(a);
+        where.pushBack(b);
+        lo = glm::min(lo, a);
+        hi = glm::max(hi, b);
+    };
+    if (!state.cells.empty())
+    {
+        add(state.lo - 2.0 * cell, state.hi + 2.0 * cell);
+    }
+    for (za::SizeT i = 0; i + 1 < state.wetBounds.size(); i += 2)
+    {
+        const glm::dvec3& a = state.wetBounds[i];
+        const glm::dvec3& b = state.wetBounds[i + 1];
+        if (state.cells.empty() || glm::any(glm::lessThan(a, where[0])) || glm::any(glm::greaterThan(b, where[1])))
+        {
+            add(a, b); // (else within the floods' bounds)
+        }
+    }
+    if (where.empty())
+    {
+        return 0;
+    }
     za::U64 h = 0;
     brushes::forEach([&](const brushes::Brush& b)
     {
@@ -3044,7 +3096,15 @@ void solve(Job& j)
         {
             return;
         }
-        if (blo.x > hi.x || bhi.x < lo.x || blo.y > hi.y || bhi.y < lo.y || blo.z > hi.z || bhi.z < lo.z)
+        bool meets = false;
+        if (boxesOverlap(blo, bhi, lo, hi))
+        {
+            for (za::SizeT i = 0; i < where.size() && !meets; i += 2)
+            {
+                meets = boxesOverlap(blo, bhi, where[i], where[i + 1]);
+            }
+        }
+        if (!meets)
         {
             return;
         }
@@ -3058,11 +3118,6 @@ void solve(Job& j)
         h += mix(k);
     });
     return h;
-}
-
-[[nodiscard]] bool boxesOverlap(const glm::dvec3& aLo, const glm::dvec3& aHi, const glm::dvec3& bLo, const glm::dvec3& bHi)
-{
-    return aLo.x <= bHi.x && aHi.x >= bLo.x && aLo.y <= bHi.y && aHi.y >= bLo.y && aLo.z <= bHi.z && aHi.z >= bLo.z;
 }
 
 // The job's lists taken from the carved world (main thread) and the job posted.
@@ -3650,7 +3705,8 @@ void apply(Job& j)
             state.pendingObsidian.pushBack(ob);
         }
     }
-    if (!j.consumedInject.empty() && j.injectSerial == state.injectSerial)
+    // (a remote client's pours are the host's list: less what set once the host sends it, never taken off twice)
+    if (VR_HostsWorld() && !j.consumedInject.empty() && j.injectSerial == state.injectSerial)
     {
         bool trimmed = false;
         for (za::SizeT ii = 0; ii < j.consumedInject.size() && ii < state.injections.size(); ++ii)
@@ -3681,8 +3737,9 @@ void apply(Job& j)
     state.solvedInjectSerial = j.injectSerial;
     state.boxes              = j.boxCount;
     state.solvedBoxes        = ZA_MOVE(j.boxes);
+    state.wetBounds          = ZA_MOVE(j.wetBounds);
     const double tBrushes    = Sys_DoubleTime();
-    state.floodBrushHash = !state.cells.empty() ? solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) : 0u;
+    state.floodBrushHash     = floodBrushHash();
     costAdd(CostStep::ApplyBrushes, (Sys_DoubleTime() - tBrushes) * 1000.0);
     state.brushesMoved = j.serial != brushes::editSerial();
     state.st.floods    = j.floods;
@@ -3735,6 +3792,10 @@ void updateFloods(bool carving)
     {
         return;
     }
+    if (!state.pendingObsidian.empty())
+    {
+        return; // (the obsidian of the last reaction made first, serverFrame: worked out without it, it set twice)
+    }
     const int boxes = floodsDisabled() ? 0 : geomod::boxCount();
     if (boxes == 0 && state.injections.empty())
     {
@@ -3756,8 +3817,7 @@ void updateFloods(bool carving)
     }
     // Skip full-map gather + async flood solve when the carve only added dry boxes disjoint from all existing floods
     // and no solid runtime brush inside existing floods changed.
-    if (state.world == world && state.solvedInjectSerial == state.injectSerial && !state.settle &&
-        state.pendingObsidian.empty() && state.injections.empty())
+    if (state.world == world && state.solvedInjectSerial == state.injectSerial && !state.settle && state.injections.empty())
     {
         const za::Vector<glm::dvec3>& boxList = geomod::boxList();
         bool                          prefix  = state.solvedBoxes.size() <= boxList.size();
@@ -3785,10 +3845,9 @@ void updateFloods(bool carving)
                     affects = true;
                 }
             }
-            if (!affects && !state.cells.empty())
+            if (!affects && (!state.cells.empty() || !state.wetBounds.empty()))
             {
-                affects = state.brushesMoved ||
-                          solidBrushHashIn(state.lo - 2.0 * cell, state.hi + 2.0 * cell) != state.floodBrushHash;
+                affects = state.brushesMoved || floodBrushHash() != state.floodBrushHash;
             }
             if (!affects)
             {
@@ -4207,6 +4266,62 @@ bool bounds(glm::vec3& lo, glm::vec3& hi)
     return true;
 }
 
+namespace
+{
+// Whether nothing that stops a liquid lies on the line a..b: the map's solid not carved open, a solid runtime brush.
+[[nodiscard]] bool openBetween(const glm::dvec3& a, const glm::dvec3& b)
+{
+    const qmodel_t* world = hull::carvedWorldModel();
+    if (!world)
+    {
+        return true;
+    }
+    const int steps = za::max(1, static_cast<int>(za::ceil(glm::length(b - a))));
+    for (int i = 0; i <= steps; ++i)
+    {
+        const glm::dvec3 p = a + (b - a) * (static_cast<double>(i) / steps);
+        int              c = 0;
+        if (compiledAt(world, p) == CONTENTS_SOLID && !(hull::carvedContents(glm::vec3{p}, c) && c == CONTENTS_EMPTY))
+        {
+            return false;
+        }
+    }
+    za::Vector<int> ids;
+    cells::listIn(cells::brushIndex(), glm::vec3{glm::min(a, b)}, glm::vec3{glm::max(a, b)}, ids);
+    for (const int id : ids)
+    {
+        const brushes::Brush* brush = brushes::find(id);
+        if (!brush || brush->faces.empty() || !stopsLiquid(*brush))
+        {
+            continue;
+        }
+        double in = 0.0, out = 1.0; // (the line's part inside every face)
+        for (const brushes::Face& f : brush->faces)
+        {
+            const double da = glm::dot(f.normal, a) - f.dist, db = glm::dot(f.normal, b) - f.dist;
+            if (da >= 0.0 && db >= 0.0)
+            {
+                in = 2.0;
+                break;
+            }
+            if (da > 0.0)
+            {
+                in = za::max(in, da / (da - db));
+            }
+            else if (db > 0.0)
+            {
+                out = za::min(out, da / (da - db));
+            }
+        }
+        if (in < out)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+} // namespace
+
 void inject(const glm::vec3& at, int contents, int volumeCells)
 {
     if (volumeCells <= 0)
@@ -4217,7 +4332,7 @@ void inject(const glm::vec3& at, int contents, int volumeCells)
     for (Injection& inj : state.injections)
     {
         if (inj.contents == contents && abs(inj.seed.x - c.x) <= 8 && abs(inj.seed.y - c.y) <= 8 &&
-            abs(inj.seed.z - c.z) <= 8)
+            abs(inj.seed.z - c.z) <= 8 && (inj.seed == c || openBetween(middleOf(inj.seed), glm::dvec3{at})))
         {
             inj.volume = za::min(inj.volume + volumeCells, 24000);
             state.injectSerial++;
@@ -4331,6 +4446,7 @@ Stats stats()
     for (const Rise& r : state.rises)
     {
         s.rising += !riseDone(r, realtime) ? 1 : 0;
+        s.riseTop = r.zStart < 1e29 ? za::max(s.riseTop, r.zStart) : s.riseTop;
     }
     s.obsidian       = state.obsidianMade;
     s.reactions      = state.reactions;

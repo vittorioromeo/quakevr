@@ -82,7 +82,8 @@ void serverFrame()
         za::Vector<Burst> bursts;
         // (floodsync) The remote clients get these pieces too: without them a client saw no obsidian, walked into it, and
         // his own flood ran through the hole it plugs (start's whole water room drained into the lava's, on his side only).
-        geomodnet::Recorder rec;
+        geomodnet::Recorder     rec;
+        const brushes::GameEdit edit;
         for (const ObsidianBox& ob : todo)
         {
             brushes::Brush b = brushes::box(ob.lo, ob.hi, tex);

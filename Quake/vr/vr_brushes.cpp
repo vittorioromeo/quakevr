@@ -122,10 +122,40 @@ struct SaveState
 };
 SaveState saveState;
 
+// The steps of the brush that has id `id` now, newest first (an id is the first free one: a Removed step ends them,
+// those before it are another brush's), each given to `fn`.
+template <typename Fn>
+void stepsOf(int id, Fn&& fn)
+{
+    for (za::SizeT i = registry.undo.size(); i > 0; --i)
+    {
+        UndoStep& s = registry.undo[i - 1];
+        if (s.id != id)
+        {
+            continue;
+        }
+        if (s.kind == UndoStep::Kind::Removed)
+        {
+            return;
+        }
+        fn(i - 1);
+    }
+}
+
 void recordUndo(UndoStep::Kind kind, int id, const Brush* before)
 {
     if (registry.undoing)
     {
+        return;
+    }
+    if (gameEditing())
+    {
+        // (a carve's: no step; a brush of the player's it takes goes with its steps, or they would undo whichever piece
+        // gets its id next)
+        if (kind == UndoStep::Kind::Removed)
+        {
+            stepsOf(id, [](za::SizeT i) { registry.undo.erase(registry.undo.begin() + static_cast<za::PtrDiffT>(i)); });
+        }
         return;
     }
     if (registry.undo.size() >= undoDepth)
@@ -1088,6 +1118,11 @@ bool undo()
         {
             const int id = create(s.before, s.id);
             ok           = id != 0;
+            if (ok && id != s.id)
+            {
+                // (its id taken since, by a carve's piece: its earlier steps are the new one's)
+                stepsOf(s.id, [id](za::SizeT i) { registry.undo[i].id = id; });
+            }
             Con_Printf("brush: undone: %d removed (back as %d)\n", s.id, id);
             break;
         }

@@ -403,6 +403,16 @@ struct GroupBatch
     GroupBatch(const GroupBatch&)            = delete;
     GroupBatch& operator=(const GroupBatch&) = delete;
 };
+// The game's own changes (a crater's pieces promoted, merged, cut; obsidian set): not the player's edits, so none of
+// vr_brush_undo's steps while one of these lives.
+struct GameEdit
+{
+    GameEdit();
+    ~GameEdit();
+    GameEdit(const GameEdit&)            = delete;
+    GameEdit& operator=(const GameEdit&) = delete;
+};
+[[nodiscard]] bool gameEditing();
 // carvefast: a crater's rebake marks held to its end (vr_blastcarve.cpp serverFrame). Its promote, merges and cut
 // each change brushes, and each change marks every brush within vr_brush_bake_reach to bake again: held, they are
 // marked once, when the crater is done (their bakes begun once, not begun again at each of its four changes). Off:

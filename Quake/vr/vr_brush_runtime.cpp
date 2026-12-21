@@ -142,6 +142,7 @@ struct Registry
     // made again at its end, not at each change), and the brush names (`*qvrbrush/`, `*qvrgroup/`) precached
     za::Vector<za::UniquePtr<qmodel_t>> spareModels;
     int                                 batch{0};
+    int                                 gameEdits{0}; // the GameEdits alive
     // geomoddraw: the boxes rebakeNear was given in a batch, as one (flushRebake at its end: each brush near a crater
     // marked once, not once a piece made or removed: a dense crater's hundreds walked for each)
     glm::vec3 rebakeLo{1.f}, rebakeHi{0.f};
@@ -170,6 +171,7 @@ struct Registry
                          stagedRevisions,
                          spareModels,
                          batch,
+                         gameEdits,
                          rebakeLo,
                          rebakeHi,
                          rebakeHeld,
@@ -1657,6 +1659,7 @@ int swapCommit(Swap& s)
     const bool       fresh = s.serial == editSerial() && !s.ids.empty();
     const AheadUse   use{s, fresh}; // (carvefast4: declared first: let go after the batch's end)
     const GroupBatch batch;         // (geomodcap2: the groups its removes and makes touch made again once, at its end)
+    const GameEdit   edit;          // (a carve's: not the player's to undo)
     for (const int id : s.remove)
     {
         (void)remove(id);
@@ -1886,6 +1889,21 @@ void flushRebake()
 }
 
 } // namespace
+
+GameEdit::GameEdit()
+{
+    registry.gameEdits++;
+}
+
+GameEdit::~GameEdit()
+{
+    registry.gameEdits--;
+}
+
+bool gameEditing()
+{
+    return registry.gameEdits > 0;
+}
 
 GroupBatch::GroupBatch()
 {

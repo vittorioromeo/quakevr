@@ -142,6 +142,7 @@ int dropLoaded(double maxVolume)
     if (!gone.empty())
     {
         const brushes::GroupBatch batch;
+        const brushes::GameEdit   edit;
         for (const int id : gone)
         {
             (void)brushes::remove(id);

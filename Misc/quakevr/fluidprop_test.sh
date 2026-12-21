@@ -14,6 +14,12 @@
 #   stacked12/21    -- vrgeomodwater's two pools one over the other and a dry basement: the lower let out, then the
 #                      upper, and the other way round: both in the basement, none hung at the lower one's old
 #                      surface (reviewrest)
+#   slab            -- a pour on a slab with an earlier one under it stays on it (it went to the one below, through it)
+#   join            -- a puddle joined by a breached pool: no surface eases from over the pool's own height
+#   unplug          -- a flooded crater plugged by a brush, the brush undone: flooded again (it stayed dry)
+#   undo            -- a brush made, a wall blasted, undo: the brush goes, not a piece of the crater; a brush blasted
+#                      away leaves no step that would take the piece that has its id now
+#   obsidian        -- water poured by start's lava: no obsidian box made twice
 set -u
 agent=$1
 MAP=vrliquidtest
@@ -25,7 +31,7 @@ T=vr_geomodwater_test
 scene() {
     local file=$1 script=$2
     bash "$KIT/run.sh" "$agent" -Script "vr_geomod 1;map $MAP;wait15;god;notarget;$script;wait3;toggleconsole;quit" \
-        -Filter "geomodwater|exit=|TIMEOUT|ERROR" -Timeout 300 > "$log/$file.log" 2>&1
+        -Filter "geomodwater|^brush: |: entity .* faces|exit=|TIMEOUT|ERROR" -Timeout 300 > "$log/$file.log" 2>&1
 }
 verdicts() { # every phase's verdict line in the scene's log passed, and there are at least $2
     local n bad
@@ -53,6 +59,28 @@ check "$(verdicts farhole 6)" "a small pour away from a crater stays a puddle wh
 
 scene level "$T carve -952 512 48 1 0 0;$T pools;$T poolcheck level -1100 512 -64 128 keep;$T carve -840 512 0 0 0 1;$T watch -1100 512 -64 128 300;$T pools;$T poolcheck level -1100 512 -64 128 below;$T poolcheck volume 13920 140"
 check "$(verdicts level 7)" "bay 1: the level goes down as a crater is blasted in the flooded room, easing"
+
+scene slab "vr_brush_box 320 480 40 640 800 48;wait20;$T inject 480 640 12 water 20;$T pools;$T inject 480 640 60 water 20;$T pools;$T poolcheck wet 480 640 49;$T poolcheck wet 480 640 1;$T poolcheck volume 40 2"
+check "$(verdicts slab 7)" "a pour on a slab stays on it, an earlier one under it"
+scene join "$T inject -840 512 16 water 200;$T pools;$T carve -952 512 48 1 0 0;$T pools;$T poolcheck start 128;$T poolcheck volume 14120 140"
+check "$(verdicts join 6)" "a puddle and a breached pool joined: the surface eases from the pool's own height"
+
+MAP=vrtesthall
+scene unplug "$T carve 212 -256 0 0 0 1;$T pools;$T poolcheck wet 212 -256 -16;vr_brush_box 140 -330 -80 290 -180 0;wait150;$T poolcheck dry 212 -256 -16;vr_brush_undo;wait150;$T poolcheck wet 212 -256 -16"
+check "$(verdicts unplug 5)" "a plugged crater unplugged floods again"
+scene undo "vr_brush_box 0 0 100 32 32 132;wait5;$T carve 120 -256 0 0 0 1;wait60;vr_brush_undo;wait5;vr_brush_box 110 -266 0 130 -246 12;wait5;$T carve 120 -256 0 0 0 1;wait60;vr_brush_undo"
+made=$(grep -aoE "^brush: made [0-9]+" "$log/undo.log" | head -1 | grep -oE "[0-9]+$")
+undone=$(grep -aoE "^brush: undone: [0-9]+ made \(removed\)" "$log/undo.log" | head -1 | grep -oE "[0-9]+" | head -1)
+check $([ -n "$made" ] && [ "$made" = "$undone" ] && echo 1 || echo 0) "undo after a blast takes the brush made before it (made ${made:-none}, undone ${undone:-none})"
+made=$(grep -aoE "^brush: made [0-9]+" "$log/undo.log" | tail -1 | grep -oE "[0-9]+$")
+last=$(grep -aE "^brush: (undone|nothing)" "$log/undo.log" | tail -1)
+check $(grep -qE "nothing to undo|undone: $made made" <<<"$last" && echo 1 || echo 0) "undo after a brush was blasted takes no piece of the crater (made $made; $last)"
+
+MAP=start
+scene obsidian "$T inject 760 997 -90 water 100;wait400;vr_brush_list"
+boxes=$(grep -aoE "[0-9]+ faces, .*" "$log/obsidian.log" | grep -vc ladder)
+twice=$(grep -aoE "[0-9]+ faces, .*" "$log/obsidian.log" | grep -v ladder | sort | uniq -d | wc -l)
+check $([ "$boxes" -ge 1 ] && [ "$twice" -eq 0 ] && echo 1 || echo 0) "obsidian where water meets lava, none made twice ($boxes boxes, $twice twice)"
 
 MAP=vrgeomodwater
 lower="$T carve 0 736 -112 0 0 -1"

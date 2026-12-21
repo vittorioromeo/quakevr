@@ -1871,9 +1871,10 @@ bool advance(double budgetMs, PromoteStats& st, bool& ok)
         g.each.clear();
         g.bedrock += outsidePieces(g.lo, g.hi, g.rockTex, g.made); // (geomodvoid: the region past the map's box)
     }
-    const double          t0 = Sys_DoubleTime();
-    const progs::ServerVm vm; // (the brushes' entities spawn in the server's VM)
-    bool                  createdAny = false;
+    const double            t0 = Sys_DoubleTime();
+    const progs::ServerVm   vm; // (the brushes' entities spawn in the server's VM)
+    const brushes::GameEdit edit;
+    bool                    createdAny = false;
     // The pieces made hidden, a few a frame (the frame's budget), all or none (the map's room: vr_brush_budget_mb).
     while (g.next < g.made.size())
     {
@@ -1975,6 +1976,7 @@ void cancelStaged(bool removePieces)
     nearUnscope();
     if (removePieces)
     {
+        const brushes::GameEdit edit;
         for (const int id : g.ids)
         {
             (void)brushes::remove(id);
@@ -2259,7 +2261,8 @@ void serverFrame()
         });
         if (!ids.empty())
         {
-            geomodnet::Recorder rec;
+            geomodnet::Recorder     rec;
+            const brushes::GameEdit edit;
             for (const int id : ids)
             {
                 (void)brushes::remove(id);

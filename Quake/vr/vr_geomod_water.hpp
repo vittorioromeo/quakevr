@@ -120,6 +120,7 @@ struct Stats
     int     polys    = 0;   // surface polygons (one way up)
     int     models   = 0;   // surface models (their slots)
     int     rising   = 0;   // floods still rising
+    double  riseTop  = 0.0; // the greatest height a surface has eased from
     int     builds   = 0;   // times worked out (a carve that changed the world)
     double  ms       = 0.0; // the last working out's cost on the main thread (its lists taken, its result applied)
     double  gatherMs = 0.0; // ... of it, its lists taken (the rest: applied)
