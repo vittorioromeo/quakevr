@@ -2114,6 +2114,20 @@ vr_blastmat_rock|1|Materials|Rock|Advanced Settings > World > Materials > Rock
 vr_blastmat_wood|1|Materials|Wood|Advanced Settings > World > Materials > Wood
 vr_blastmat_dirt|1|Materials|Dirt|Advanced Settings > World > Materials > Dirt
 |1|Materials|Reset This Page|Advanced Settings > World > Materials > Reset This Page
+@page|1|Gore - Dynamic Blood||Advanced Settings > Gore > Dynamic Blood
+vr_gore_flow|1|Gore - Dynamic Blood|Dynamic Blood Flow|Advanced Settings > Gore > Dynamic Blood > Dynamic Blood Flow
+vr_gore_flow_branch|1|Gore - Dynamic Blood|Flow Branching|Advanced Settings > Gore > Dynamic Blood > Flow Branching
+vr_gore_flow_max|2|Gore - Dynamic Blood|Max Active Flow Fronts|Advanced Settings > Gore > Dynamic Blood > Max Active Flow Fronts
+vr_gore_smear|1|Gore - Dynamic Blood|Blood Smearing|Advanced Settings > Gore > Dynamic Blood > Blood Smearing
+vr_gore_sheen|1|Gore - Dynamic Blood|Wet Blood Sheen|Advanced Settings > Gore > Dynamic Blood > Wet Blood Sheen
+vr_gore_sheen_max|1|Gore - Dynamic Blood|Fresh Sheen (Max)|Advanced Settings > Gore > Dynamic Blood > Fresh Sheen (Max)
+vr_gore_sheen_min|1|Gore - Dynamic Blood|Permanent Sheen (Min)|Advanced Settings > Gore > Dynamic Blood > Permanent Sheen (Min)
+vr_gore_sheen_dry|1|Gore - Dynamic Blood|Sheen Dry Time|Advanced Settings > Gore > Dynamic Blood > Sheen Dry Time
+vr_gore_mist_haze|1|Gore - Dynamic Blood|Impact Mist Haze|Advanced Settings > Gore > Dynamic Blood > Impact Mist Haze
+|2|Gore - Dynamic Blood|Spawn Blood Flow Ahead|Advanced Settings > Gore > Dynamic Blood > Spawn Blood Flow Ahead
+|2|Gore - Dynamic Blood|Spawn Blood Smear Ahead|Advanced Settings > Gore > Dynamic Blood > Spawn Blood Smear Ahead
+|2|Gore - Dynamic Blood|Print Blood Flow Stats|Advanced Settings > Gore > Dynamic Blood > Print Blood Flow Stats
+|1|Gore - Dynamic Blood|Reset This Page|Advanced Settings > Gore > Dynamic Blood > Reset This Page
 @page|2|Small Gibs||Advanced Settings > Gore > Small Gibs
 vr_smallgibs|2|Small Gibs|Small Gibs|Advanced Settings > Gore > Small Gibs > Small Gibs
 vr_smallgibs_player|2|Small Gibs|From You Too|Advanced Settings > Gore > Small Gibs > From You Too
@@ -6916,6 +6930,32 @@ vr_soundmix_physics|2|Tunables|Physics Props|Advanced Settings > Debug > Tunable
 vr_soundmix_interface|2|Tunables|Interface|Advanced Settings > Debug > Tunables > Interface
 vr_soundmix_voice|2|Tunables|Voice Chat|Advanced Settings > Debug > Tunables > Voice Chat
 vr_soundmix_doom|2|Tunables|Wrist Doom|Advanced Settings > Debug > Tunables > Wrist Doom
+vr_gore_flow_flat_interval|2|Tunables|Flat Step Interval|Advanced Settings > Debug > Tunables > Flat Step Interval
+vr_gore_flow_slope_interval|2|Tunables|Slope Step Interval|Advanced Settings > Debug > Tunables > Slope Step Interval
+vr_gore_flow_wall_interval|2|Tunables|Wall Step Interval|Advanced Settings > Debug > Tunables > Wall Step Interval
+vr_gore_flow_flat_drain|2|Tunables|Flat Drain Rate|Advanced Settings > Debug > Tunables > Flat Drain Rate
+vr_gore_flow_slope_drain|2|Tunables|Slope Drain Rate|Advanced Settings > Debug > Tunables > Slope Drain Rate
+vr_gore_flow_wall_drain|2|Tunables|Wall Drain Rate|Advanced Settings > Debug > Tunables > Wall Drain Rate
+vr_gore_flow_width|2|Tunables|Flow Width|Advanced Settings > Debug > Tunables > Flow Width
+vr_gore_flow_volume|2|Tunables|Flow Volume|Advanced Settings > Debug > Tunables > Flow Volume
+vr_gore_flow_wobble|2|Tunables|Flow Meander|Advanced Settings > Debug > Tunables > Flow Meander
+vr_gore_flow_thin_tail|2|Tunables|Thin Tail Threshold|Advanced Settings > Debug > Tunables > Thin Tail Threshold
+vr_gore_flow_max_depth|2|Tunables|Max Branch Depth|Advanced Settings > Debug > Tunables > Max Branch Depth
+vr_gore_flow_ledge_branches|2|Tunables|Ledge Spill Rivulets|Advanced Settings > Debug > Tunables > Ledge Spill Rivulets
+vr_gore_smear_step|2|Tunables|Smear Spacing|Advanced Settings > Debug > Tunables > Smear Spacing
+vr_gore_smear_overlap|2|Tunables|Smear Overlap|Advanced Settings > Debug > Tunables > Smear Overlap
+vr_gore_smear_width|2|Tunables|Smear Width|Advanced Settings > Debug > Tunables > Smear Width
+vr_gore_smear_drain|2|Tunables|Smear Charge Drain|Advanced Settings > Debug > Tunables > Smear Charge Drain
+vr_gore_smear_drops|2|Tunables|Satellite Drop Chance|Advanced Settings > Debug > Tunables > Satellite Drop Chance
+vr_gore_splat_grow|2|Tunables|Splat Splash-In Time|Advanced Settings > Debug > Tunables > Splat Splash-In Time
+vr_gore_splat_trail_dots|2|Tunables|Connecting Trail Drops|Advanced Settings > Debug > Tunables > Connecting Trail Drops
+vr_gore_gib_ribbon|2|Tunables|Flying Gib Blood Ribbons|Advanced Settings > Debug > Tunables > Flying Gib Blood Ribbons
+vr_gore_gib_ribbon_width|2|Tunables|Gib Ribbon Width|Advanced Settings > Debug > Tunables > Gib Ribbon Width
+vr_gore_gib_ribbon_life|2|Tunables|Gib Ribbon Lifetime|Advanced Settings > Debug > Tunables > Gib Ribbon Lifetime
+vr_gore_gib_ribbon_stain_gap|2|Tunables|Gib Flight Stain Interval|Advanced Settings > Debug > Tunables > Gib Flight Stain Interval
+vr_gore_mist_haze_life|2|Tunables|Haze Lifetime|Advanced Settings > Debug > Tunables > Haze Lifetime
+vr_gore_mist_haze_size|2|Tunables|Haze Puff Size|Advanced Settings > Debug > Tunables > Haze Puff Size
+vr_gore_mist_haze_drops|2|Tunables|Mist Micro-Droplets|Advanced Settings > Debug > Tunables > Mist Micro-Droplets
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode

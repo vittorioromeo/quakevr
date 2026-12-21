@@ -230,9 +230,10 @@ void popOldest()
     dropCount -= isDrop(decals.front());
     decals.popFront();
 }
-int addedThisFrame = 0;
-int addedFrame     = -1;
-int goreFrame      = -1; // the host frame gore::frame last ran in
+int  addedThisFrame = 0;
+int  addedFrame     = -1;
+int  goreFrame      = -1;    // the host frame gore::frame last ran in
+bool bloodLive      = false; // blood has been live since the map's marks were cleared (sheenShown)
 long long bakedAtOnce = 0; // marks baked straight into the permanent layer (MarkOptions::bakeNow), never live (vr_decal_count)
 long long pushedEver = 0; // seat-shared: the world's marks laid since start-up (laidCount)
 
@@ -1393,6 +1394,7 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
     slot.reachOf     = 0;
     slot.bucketsMask = 0;
     dropCount += isDrop(slot);
+    bloodLive  = bloodLive || permdecals::isBloodCell(slot.cell);
     worldDirty = true; // (the world's shader takes it in the next frame: in both eyes together)
 }
 
@@ -1827,6 +1829,11 @@ void drop(const glm::vec3& org, float size)
         o.growFrom = 0.10f;
         add(BloodDrop, where, normal, size, o);
     }
+}
+
+bool sheenShown()
+{
+    return vr_gore_sheen.value > 0.f && vr_decals.value != 0.f && (bloodLive || permdecals::anyBlood());
 }
 
 bool place(Mark mark, const glm::vec3& where, const glm::vec3& normal, float size, const MarkOptions& o)
@@ -2845,10 +2852,13 @@ void bakeSettled()
             {
                 continue;
             }
+            // (A pool, and any other mark that darkens but blood, waits out its darkening; the world's shader has the rest
+            // of the blood's darkening and drying done by then too, DecalsAt: no jump as it is baked.)
             // Bake non-pool marks into the permanent layer as soon as their grow-in finishes (instead of sitting in the
             // live ring for 8 full seconds), so heavy gore/flow/smearing never overflows vr_decal_max or vr_decal_bucket_max.
-            const bool isPool = d.cell >= firstCell[Pool] && d.cell < firstCell[Pool] + cellCount[Pool];
-            const double settled = d.born + za::max(0.25f, d.grow, (isPool && d.darken > 0.f) ? za::max(d.grow, 8.f) : 0.f);
+            const bool   isPool  = d.cell >= firstCell[Pool] && d.cell < firstCell[Pool] + cellCount[Pool];
+            const bool   slow    = d.darken > 0.f && (isPool || !permdecals::isBloodCell(d.cell));
+            const double settled = d.born + za::max(0.25f, d.grow, slow ? za::max(d.grow, 8.f) : 0.f);
             if (d.brush == 0 && !d.permTried && cl.time >= settled && permdecals::pendingPages() < budget)
             {
                 if (permdecals::bakeWorld(stampOf(d)) > 0)
@@ -3553,6 +3563,7 @@ void clear()
 {
     decals.clear();
     entityDecals.clear();
+    bloodLive  = false;
     dropCount  = 0;
     worldDirty = true;
     pitsDirty  = false;
@@ -3639,7 +3650,7 @@ void limbTrail(int key, const glm::vec3& at, bool bleeds)
 {
     if (bloodflow::smearEnabled())
     {
-        bloodflow::trackMover(0x10000 + key, at, bleeds, 8.f);
+        bloodflow::trackMover(bloodflow::moverKey(bloodflow::MoverKind::Limb, key), at, bleeds, 8.f);
     }
     if (!vr_ragdoll_blood.value || !vr_gib_blood.value || !cl.worldmodel)
     {
@@ -3780,7 +3791,8 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
     if (bloodflow::smearEnabled())
     {
-        bloodflow::trackMover(ent, o, true, 6.f);
+        // (The same mover as the bloodflow scan's, as wide: one smear, not one of each.)
+        bloodflow::trackMover(bloodflow::moverKey(bloodflow::MoverKind::Entity, ent), o, true, 12.f);
     }
 
     // Forgotten when not seen for a second.
@@ -3946,7 +3958,8 @@ extern "C" void VR_DecalsFrame(float clock[4])
     clock[0] = static_cast<float>(cl.time - worldClock);
     clock[1] = static_cast<float>(life);
     // questopt5-14 (r_perf_off 16777216, a measure: the live marks not drawn): the world shader's walk skipped.
-    clock[2] = (static_cast<int>(r_perf_off.value) & 16777216) ? 0.f : 1.f;
+    // 2: with no permanent layer to bake them the marks stay live, and darken and dry in their own time (DecalsAt).
+    clock[2] = (static_cast<int>(r_perf_off.value) & 16777216) ? 0.f : (permdecals::on() ? 1.f : 2.f);
     clock[3] = static_cast<float>(retro::categorySet(retro::Category::Decals)); // their retro set (0 none)
 }
 
@@ -3969,7 +3982,7 @@ extern "C" void VR_DecalCarveFrame(float out[4])
 extern "C" void VR_BloodSheenFrame(float out[4])
 {
     using namespace qvr;
-    const float master = vr_decals.value != 0.f ? za::clamp(vr_gore_sheen.value, 0.f, 2.f) : 0.f;
+    const float master = decals::sheenShown() ? za::clamp(vr_gore_sheen.value, 0.f, 2.f) : 0.f;
     if (master <= 0.f)
     {
         out[0] = out[1] = out[3] = 0.f;

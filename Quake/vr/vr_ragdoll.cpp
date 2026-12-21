@@ -1549,6 +1549,12 @@ bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>*
     return skin(pose, out, normals);
 }
 
+bool drawnBleeds(int num)
+{
+    return num >= 0 && num < static_cast<int>(draw.byNum.size()) && draw.byNum[static_cast<za::SizeT>(num)].rig &&
+           draw.byNum[static_cast<za::SizeT>(num)].bleeds;
+}
+
 bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, const Rig** rig)
 {
     if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig ||

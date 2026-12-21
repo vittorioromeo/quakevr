@@ -1439,10 +1439,12 @@ QVR_WORLD_FS_FLASH // QVR: lightning on what the sky reaches (vr/vr_glsl_flash.h
 "#else\n"
 "	result.rgb *= total_light;\n"
 "#endif\n"
+// QVR BEGIN
 QVR_WORLD_FS_WET_SHEEN // QVR: wet ground's sheen (vr/vr_glsl_wet.h)
 QVR_BOUGHS_FS_LIGHT // QVR: a burning bough's light (vr/vr_treeboughs.cpp)
 "	result.rgb += specular_light * specular_map * decal_mod; // QVR: (under the decals)\n"
 QVR_WORLD_FS_BLOOD_SHEEN // QVR: wet/glossy blood sheen (vr/vr_glsl_world.h)
+// QVR END
 "	result.rgb += fullbright;\n"
 QVR_WORLD_FS_GLOW_LIQUID // QVR: force grab's glow; the liquid's look
 QVR_WORLD_FS_FLASH_LIQUID // QVR: lightning on a liquid

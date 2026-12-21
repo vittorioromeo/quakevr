@@ -112,6 +112,9 @@ struct MarkOptions
 // How many cells `mark` has (its variants: the prints' strengths).
 [[nodiscard]] int variants(Mark mark);
 
+// Whether blood's wet sheen has anything to show: on (vr_gore_sheen), and blood laid since the map started.
+[[nodiscard]] bool sheenShown();
+
 // Places a mark `size` units across on the surface at `where` (normal `normal`), shrunk where it
 // would hang over an edge; false if none fits (or decals are off).
 bool place(Mark mark, const glm::vec3& where, const glm::vec3& normal, float size, const MarkOptions& o = {});

@@ -25,6 +25,8 @@ struct Lights
 };
 // This frame's (chosen once a frame, for the first eye that asks).
 [[nodiscard]] Lights frame();
+// The map's lights read now if they are not yet (frame does it too: a hitch where it is first asked).
+void prepare();
 
 // For the list (vr_weather lights) and the test.
 struct View

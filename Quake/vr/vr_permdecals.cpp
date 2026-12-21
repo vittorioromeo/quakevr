@@ -45,10 +45,6 @@
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 
-#ifndef GL_MIN
-    #define GL_MIN 0x8007
-#endif
-
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -157,11 +153,8 @@ struct Pending
     bool                               tableAll = false;
 };
 
-[[nodiscard]] constexpr bool isBloodCell(int cell)
-{
-    return cell >= 0 && (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31);
-}
 Pending pending;
+bool    bloodBaked = false; // anyBlood
 
 // What was baked, for the saves (in its model's space); the newest last.
 za::Vector<Stamp> stamps;
@@ -470,9 +463,11 @@ int corners(za::U32 slot, float& x0, float& x1, float& y0, float& y1)
 // The quad that bakes mark `s` (frame `f`) into page (px, py) of face `l`, in slot `slot`.
 void quad(int slot, int px, int py, const Layout& l, const Stamp& s, const Frame& f)
 {
-    const float             density = map.density;
-    float                   x0, x1, y0, y1;
-    auto&                   dst = isBloodCell(s.cell) ? pending.bloodQuads : pending.quads;
+    const float density = map.density;
+    float       x0, x1, y0, y1;
+    const bool  blood           = isBloodCell(s.cell);
+    auto&       dst             = blood ? pending.bloodQuads : pending.quads;
+    bloodBaked                  = bloodBaked || blood;
     za::Vector<BakeVertex>& out = layerList(dst, corners(static_cast<za::U32>(slot), x0, x1, y0, y1));
     pending.quadCount++;
     // The slot's corners on the face: its page's texels, a texel of the neighbours' before.
@@ -796,6 +791,8 @@ void main()
 	int cell = int(in_cell.x + 0.5);
 	vec2 at = vec2(float(cell % 8), float(cell / 8)) * cellsize + inset + in_st * (cellsize - 2.0 * inset);
 	vec4 t = texture(DecalAtlas, at);
+	if (t.a < 1.0 / 255.0)
+		discard; // (nothing of the mark's here: the blood's min would take a scuff's lighter dust under it to no change)
 	out_color = vec4((t.rgb * in_cell.y + (1.0 - t.a)) * 0.5, 0.5);
 }
 )";
@@ -1334,8 +1331,14 @@ void clear()
 {
     stamps.clear();
     waiting.clear();
-    counts = Counts{};
+    counts     = Counts{};
+    bloodBaked = false;
     freeAllSlots(atlas.layers > 0 ? 1 : 0); // (a new map: the atlas one layer again, at the next flush)
+}
+
+bool anyBlood()
+{
+    return bloodBaked;
 }
 
 int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal)
@@ -1344,35 +1347,70 @@ int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal)
     {
         return -1;
     }
-    const qmodel_t* m = map.model;
-    const int       n = za::min(m->nummodelsurfaces, static_cast<int>(map.faces.size()));
-    for (int i = 0; i < n; i++)
+    const qmodel_t* m     = map.model;
+    const int       first = m->firstmodelsurface;
+    const int       end   = za::min(first + m->nummodelsurfaces, static_cast<int>(map.faces.size()));
+    int             best  = -1;
+    const auto      faces = [&](const mnode_t& node)
     {
-        const int idx = m->firstmodelsurface + i;
-        if (idx < 0 || idx >= static_cast<int>(map.faces.size()) || map.faces[static_cast<za::SizeT>(idx)].across == 0)
+        for (unsigned k = 0; k < node.numsurfaces; k++)
+        {
+            const int idx = static_cast<int>(node.firstsurface + k);
+            if (idx < first || idx >= end || (best >= 0 && idx >= best) ||
+                map.faces[static_cast<za::SizeT>(idx)].across == 0)
+            {
+                continue;
+            }
+            const msurface_t& surf = m->surfaces[idx];
+            if (worldCentre.x < surf.mins[0] - 2.f || worldCentre.x > surf.maxs[0] + 2.f ||
+                worldCentre.y < surf.mins[1] - 2.f || worldCentre.y > surf.maxs[1] + 2.f ||
+                worldCentre.z < surf.mins[2] - 2.f || worldCentre.z > surf.maxs[2] + 2.f)
+            {
+                continue;
+            }
+            const float     flip = (surf.flags & SURF_PLANEBACK) ? -1.f : 1.f;
+            const glm::vec3 sn   = geom::vec(surf.plane->normal) * flip;
+            if (glm::dot(sn, normal) < 0.98f)
+            {
+                continue;
+            }
+            const float dist = glm::dot(worldCentre, sn) - surf.plane->dist * flip;
+            if (za::fabs(dist) <= 1.5f)
+            {
+                best = idx;
+            }
+        }
+    };
+    // Down the BSP to the nodes whose planes the point is on (a face lies on its node's plane), not through every face
+    // of the map: a carved brush asks for each of its faces. Both sides of a plane it is near.
+    const mnode_t* stack[256];
+    int            depth = 0;
+    if (m->nodes && m->numnodes > 0)
+    {
+        stack[depth++] = m->nodes + za::max(0, m->hulls[0].firstclipnode);
+    }
+    while (depth > 0)
+    {
+        const mnode_t* node = stack[--depth];
+        if (!node || node->contents < 0) // (a leaf)
         {
             continue;
         }
-        const msurface_t& surf = m->surfaces[idx];
-        if (worldCentre.x < surf.mins[0] - 2.f || worldCentre.x > surf.maxs[0] + 2.f ||
-            worldCentre.y < surf.mins[1] - 2.f || worldCentre.y > surf.maxs[1] + 2.f ||
-            worldCentre.z < surf.mins[2] - 2.f || worldCentre.z > surf.maxs[2] + 2.f)
+        const float d = glm::dot(worldCentre, geom::vec(node->plane->normal)) - node->plane->dist;
+        if (za::fabs(d) <= 2.f)
         {
-            continue;
+            faces(*node);
         }
-        const float     flip = (surf.flags & SURF_PLANEBACK) ? -1.f : 1.f;
-        const glm::vec3 sn   = geom::vec(surf.plane->normal) * flip;
-        if (glm::dot(sn, normal) < 0.98f)
+        if (d >= -2.f && depth < 256)
         {
-            continue;
+            stack[depth++] = node->children[0];
         }
-        const float dist = glm::dot(worldCentre, sn) - surf.plane->dist * flip;
-        if (za::fabs(dist) <= 1.5f)
+        if (d <= 2.f && depth < 256)
         {
-            return idx;
+            stack[depth++] = node->children[1];
         }
     }
-    return -1;
+    return best;
 }
 
 void vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4])
@@ -1705,7 +1743,8 @@ extern "C" void VR_PermDecalsLayout(void)
     }
     stamps.clear();
     waiting.clear();
-    counts = Counts{};
+    counts     = Counts{};
+    bloodBaked = false;
     freeAllSlots(atlas.layers > 0 ? 1 : 0);
     // The bake program and the atlas's first layer made now, in the load (with the layer on): not at the first mark (a
     // hitch of 5 ms there: the texture's memory taken at its first draw).

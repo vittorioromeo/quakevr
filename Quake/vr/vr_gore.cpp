@@ -278,7 +278,7 @@ void streak(const glm::vec3& where, const glm::vec3& n, float width, float delay
 {
     if (bloodflow::enabled())
     {
-        bloodflow::spawnWallRun(where, n, width, 1.f);
+        bloodflow::spawnWallRun(where, n, width, 1.f, delay);
         return;
     }
     glm::vec3 down = glm::vec3{0.f, 0.f, -1.f} + n * n.z; // straight down projected into the wall's plane
@@ -609,8 +609,8 @@ void hit(const glm::vec3& org, const glm::vec3& dir, int damage, int kind, int l
     }
     else if (kind == HitPellets)
     {
-        const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-        const float     dist = glm::distance(org, eye);
+        float dist = 1e9f; // to the nearest player here
+        seat::forEachLocalSeat([&](const SeatCtx& view) { dist = za::min(dist, glm::distance(org, view.eye())); });
         if (dist < 220.f || damage >= 24)
         {
             const float closeBoost = dist < 120.f ? 1.3f : 1.f;
@@ -986,7 +986,9 @@ void frame()
         if (corpsePositionNow(p, cur))
         {
             const float dt = static_cast<float>(cl.time - p.lastCheck);
-            if (p.hasPos && dt > 0.01f)
+            // (Its speed over a twentieth of a second at least: a frame's own is too short at 100 frames a second and more.)
+            const bool measured = p.hasPos && dt >= 0.05f;
+            if (measured)
             {
                 const float speed = glm::distance(cur, p.lastPos) / dt;
                 if (speed < 16.f)
@@ -1001,9 +1003,12 @@ void frame()
                     p.stillSince = -1.0; // still tumbling/sliding
                 }
             }
-            p.lastPos   = cur;
-            p.hasPos    = true;
-            p.lastCheck = cl.time;
+            if (!p.hasPos || measured || dt < 0.f)
+            {
+                p.lastPos   = cur;
+                p.hasPos    = true;
+                p.lastCheck = cl.time;
+            }
         }
         const bool settled  = cl.time >= p.start && p.stillSince >= 0.0 && (cl.time - p.stillSince) >= 0.35;
         const bool timedOut = cl.time >= p.deadline || cl.time < p.start - 5.0 || (p.ent == 0 && cl.time >= p.start);

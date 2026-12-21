@@ -332,12 +332,17 @@ void choose()
 
 } // namespace
 
-Lights frame()
+void prepare()
 {
     if (state.world != cl.worldmodel || state.generation != worldGeneration())
     {
         read();
     }
+}
+
+Lights frame()
+{
+    prepare();
     if (state.frame != host_framecount)
     {
         state.frame = host_framecount;

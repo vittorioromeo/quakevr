@@ -34,8 +34,8 @@ void spawnCorpsePool(const glm::vec3& where, const glm::vec3& normal, float size
 // Resting gib pool: small organic pool + 1-2 short creeping tendrils.
 void spawnGibPool(const glm::vec3& where, const glm::vec3& normal, float size);
 
-// Wall/slope run: 1-3 twisting, branching gravity rivulets from `where` on surface `normal`.
-void spawnWallRun(const glm::vec3& where, const glm::vec3& normal, float width, float volumeScale = 1.f);
+// Wall/slope run: 1-3 twisting, branching gravity rivulets from `where` on surface `normal`, starting after `delay` s.
+void spawnWallRun(const glm::vec3& where, const glm::vec3& normal, float width, float volumeScale = 1.f, float delay = 0.f);
 
 // Bloodstream ("waterfall") landing integration: feeds volume into nearby pools or starts creeping floor/wall flows.
 void feedStream(const glm::vec3& where, const glm::vec3& normal, float strength, const glm::vec3& velocity);
@@ -44,7 +44,19 @@ void feedStream(const glm::vec3& where, const glm::vec3& normal, float strength,
 // Also perturbs any active flow front right under `at`.
 void smear(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& dir, float width, float length, float strength = 1.f);
 
-// Track a moving entity/limb/gib/prop (`key` unique id) for ground/surface blood smearing when dragged or sliding.
+// What a tracked mover is: its keys apart from the others' (moverKey).
+enum class MoverKind
+{
+    Entity = 1, // `id` an entity's number: a gib, a bloody prop
+    Limb   = 2, // a ragdoll's limb's end (limbTrail's key)
+    Part   = 3  // a ragdoll's body part: entity * 8 + part
+};
+[[nodiscard]] constexpr int moverKey(MoverKind kind, int id)
+{
+    return static_cast<int>(kind) * 0x10000000 + id;
+}
+
+// Track a moving entity/limb/gib/prop (`key`: moverKey) for ground/surface blood smearing when dragged or sliding.
 void trackMover(int key, const glm::vec3& at, bool bloody, float radius = 10.f);
 
 // Once a frame (called from gore::frame): steps active flow fronts within a strict per-frame trace budget and

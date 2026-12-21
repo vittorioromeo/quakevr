@@ -600,13 +600,15 @@ DragLoad dragLoad(edict_t* player)
         {
             continue;
         }
-        // Guard against stale drag holds after a ragdoll or prop detached without the player pressing release:
-        // verify the player's QC hand still holds this entity (live enemy tugs are allowed without held field).
-        if (!hold.tug)
+        // Guard against a stale hold after a ragdoll came off without the player pressing release: his QC hand must
+        // still hold it. Only a ragdoll's own hold: a tug, a living enemy held (foegrab) and a prop dragged on a flat
+        // screen keep the hand busy, never in its held field (VR_Hand_Busy).
+        if (hold.num == nums[h] && !hold.tug)
         {
             const int heldOfs = progs::handFields(h).held;
             if (heldOfs >= 0 && progs::fieldInt(player, heldOfs) != EDICT_TO_PROG(body))
             {
+                nums[h] = 0; // (the other hand's hold of it still counts)
                 continue;
             }
         }

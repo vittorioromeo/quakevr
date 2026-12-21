@@ -37,6 +37,15 @@ struct Stamp
     int       model;
 };
 
+// Whether `cell` of the marks' atlas is blood (merged with other blood, wet: vr_glsl_world.h's DecalsAt has the same test).
+[[nodiscard]] constexpr bool isBloodCell(int cell)
+{
+    return cell >= 0 && (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31);
+}
+
+// Whether blood has been baked since the layer was cleared (a save's too).
+[[nodiscard]] bool anyBlood();
+
 // The layer on (with vr_decals: off hides what was baked) and the map laid out for it. Off (no map, or not laid out):
 // the marks live only, the newest vr_decal_max (vr_decals.cpp).
 [[nodiscard]] bool on();

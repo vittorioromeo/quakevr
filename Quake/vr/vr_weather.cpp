@@ -37,6 +37,7 @@
 #include "vr_surface_material.hpp"
 #include "vr_brushlight.hpp"
 #include "vr_files.hpp"
+#include "vr_decals.hpp"
 #include "vr_geom.hpp"
 #include "vr_glsl_wet.h"
 #include "vr_lightning.hpp"
@@ -751,10 +752,14 @@ void bindWet()
 {
     rainmap::Binding map{};
     const bool       wet        = wetGate() != 0.f;
-    const bool       bloodSheen = vr_gore_sheen.value > 0.f && vr_decals.value != 0.f;
+    const bool       bloodSheen = decals::sheenShown(); // (none laid yet: nothing to light)
     const bool       hasMap     = (wet || (lightning::lit() && lightning::wantsMap())) && rainmap::bind(map);
     if (!hasMap && !bloodSheen)
     {
+        if (vr_gore_sheen.value > 0.f)
+        {
+            wetlights::prepare(); // (the map's lights read as it starts, not at the first drop of blood)
+        }
         return;
     }
     QVR_PROFILE("wet ground");

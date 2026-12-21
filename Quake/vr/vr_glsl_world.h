@@ -424,6 +424,12 @@
     "		if (any(lessThan(st, vec2(0.0))) || any(greaterThan(st, vec2(1.0))))\n"                                                                                                                                        \
     "			continue;\n"                                                                                                                                                                                                  \
     "		int cell = int(d.centre.w + 0.5);\n"                                                                                                                                                                           \
+    "		bool blood = cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31;\n"                                                                                                                                          \
+    "		// blood but a pool is baked as soon as it has spread (bakeSettled): darkened and dried by then, as it is baked; in\n"                                                                                         \
+    "		// its own time with no layer to bake it (DecalClock.z 2)\n"                                                                                                                                                   \
+    "		float settle = max(d.time.y, blood && !(cell >= 23 && cell <= 25) && DecalClock.z < 1.5 ? 0.25 : 8.0);\n"                                                                                                      \
+    "		float dark = 1.0 - darken * min(1.0, age / settle);\n"                                                                                                                                                         \
+    "		float fresh = 1.0 - smoothstep(0.0, DecalClock.z < 1.5 ? min(BloodSheen.z, settle) : BloodSheen.z, age);\n"                                                                                                    \
     "		vec2 at = vec2(float(cell % 8), float(cell / 8)) * cellsize + inset + st * span;\n"                                                                                                                            \
     "		vec2 k2 = 0.5 * span / vec2(su * d.u.w, sv * d.v.w);\n"                                                                                                                                                        \
     "		vec2 gx = vec2(dot(dpdx, d.u.xyz), dot(dpdx, d.v.xyz)) * k2;\n"                                                                                                                                                \
@@ -443,17 +449,16 @@
     "			RetroBegin(DecalClock.w, vec2(2048.0, 1280.0), gx, gy, dpdx, dpdy, facing);\n"                                                                                                                                \
     "			if (Retro > 0)\n"                                                                                                                                                                                             \
     "			{\n"                                                                                                                                                                                                          \
-    "				float dk = 1.0 - darken * min(1.0, age / max(d.time.y, 8.0));\n"                                                                                                                                             \
     "				RetroLodReads = true;\n"                                                                                                                                                                                     \
-    "				vec4 q = RetroQuantPremul(RetroSample(DecalAtlas, at, gx, gy, false) * vec4(vec3(a * dk), a), floor(at * RetroGrid));\n"                                                                                     \
+    "				vec4 q = RetroQuantPremul(RetroSample(DecalAtlas, at, gx, gy, false) * vec4(vec3(a * dark), a), floor(at * RetroGrid));\n"                                                                                   \
     "				RetroLodReads = false;\n"                                                                                                                                                                                    \
     "				QVR_MP vec3 cm = q.rgb + (1.0 - q.a);\n"                                                                                                                                                                     \
-    "				if (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31)\n"                                                                                                                                                 \
+    "				if (blood)\n"                                                                                                                                                                                                \
     "				{\n"                                                                                                                                                                                                         \
     "					out_blood_m = min(out_blood_m, cm);\n"                                                                                                                                                                      \
     "					out_blood_cover = max(out_blood_cover, q.a);\n"                                                                                                                                                             \
     "					if (BloodSheen.w > 0.5)\n"                                                                                                                                                                                  \
-    "						out_blood_fresh = max(out_blood_fresh, (1.0 - smoothstep(0.0, BloodSheen.z, age)) * q.a);\n"                                                                                                               \
+    "						out_blood_fresh = max(out_blood_fresh, fresh * q.a);\n"                                                                                                                                                    \
     "				}\n"                                                                                                                                                                                                         \
     "				else\n"                                                                                                                                                                                                      \
     "					m *= cm;\n"                                                                                                                                                                                                 \
@@ -481,15 +486,14 @@
     "		for (float r = 0.0; r < reads; r += 1.0)\n"                                                                                                                                                                    \
     "			texel += textureLod(DecalAtlas, at + major * ((r + 0.5) / reads - 0.5), lod);\n"                                                                                                                              \
     "		texel /= reads;\n"                                                                                                                                                                                             \
-    "		float dark = 1.0 - darken * min(1.0, age / max(d.time.y, 8.0));\n"                                                                                                                                             \
     "		QVR_MP vec3 cm = texel.rgb * (a * dark) + (1.0 - texel.a * a);\n"                                                                                                                                              \
-    "		if (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31)\n"                                                                                                                                                   \
+    "		if (blood)\n"                                                                                                                                                                                                  \
     "		{\n"                                                                                                                                                                                                           \
     "			float ba = texel.a * a;\n"                                                                                                                                                                                    \
     "			out_blood_m = min(out_blood_m, cm);\n"                                                                                                                                                                        \
     "			out_blood_cover = max(out_blood_cover, ba);\n"                                                                                                                                                                \
     "			if (BloodSheen.w > 0.5)\n"                                                                                                                                                                                    \
-    "				out_blood_fresh = max(out_blood_fresh, (1.0 - smoothstep(0.0, BloodSheen.z, age)) * ba);\n"                                                                                                                  \
+    "				out_blood_fresh = max(out_blood_fresh, fresh * ba);\n"                                                                                                                                                       \
     "		}\n"                                                                                                                                                                                                           \
     "		else\n"                                                                                                                                                                                                        \
     "			m *= cm;\n"                                                                                                                                                                                                   \
@@ -902,6 +906,7 @@
 "#endif\n" \
 QVR_WORLD_FS_WET /* the wet look where rain reaches (vr_glsl_wet.h) */ \
 "	vec3 blood_n = bumped;\n" \
+"	float bt_x = dFdx(blood_thick), bt_y = dFdy(blood_thick); // (outside the branch: undefined in it)\n" \
 "	if (blood_wet > 0.001) // QVR: wet/glossy blood meniscus relief & liquid specular (vr_gore_sheen*)\n" \
 "	{\n" \
 "		float bw = clamp(blood_wet, 0.0, 1.5);\n" \
@@ -909,7 +914,6 @@ QVR_WORLD_FS_WET /* the wet look where rain reaches (vr_glsl_wet.h) */ \
 "		result.rgb *= 1.0 - 0.22 * min(bw, 1.0);\n" \
 "		vec3 flat_n = normalize(mix(bumped, facing, min(0.75 * bw, 0.88)));\n" \
 "		// Dynamic 3D liquid meniscus relief from screen-space thickness gradient.\n" \
-"		float bt_x = dFdx(blood_thick), bt_y = dFdy(blood_thick);\n" \
 "		vec3 px_dir = dpdx / max(dot(dpdx, dpdx), 1e-4);\n" \
 "		vec3 py_dir = dpdy / max(dot(dpdy, dpdy), 1e-4);\n" \
 "		vec3 grad = px_dir * bt_x + py_dir * bt_y;\n" \

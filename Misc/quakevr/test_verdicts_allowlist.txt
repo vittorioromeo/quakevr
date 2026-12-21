@@ -15,6 +15,7 @@ vr_foegrab_necksnap_test  # a snap by the held foe, to watch
 vr_foegrab_throw_grunt_test  # plays the grunt
 vr_foegrab_throw_test  # a throw to watch
 vr_foegrab_walk_test  # a held foe walked, to watch
+vr_bloodflow_test  # a pool, a run down a wall or a smear to look at
 vr_gore_mist_test  # blood mist to look at
 vr_gore_sound_test  # plays the gore sounds
 vr_gore_stream_test  # a blood stream to look at

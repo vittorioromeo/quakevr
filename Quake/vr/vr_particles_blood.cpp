@@ -431,6 +431,12 @@ void bloodMist(const glm::vec3& org, const glm::vec3& dir, int count)
     }
 }
 
+namespace
+{
+glm::vec3 lastBurstOrg{0.f}; // the last burst's place and time (bloodMistBurst)
+double    lastBurstTime = -1.0;
+} // namespace
+
 void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity, bool radial)
 {
     const BloodTally tally{BloodFrom::Mist};
@@ -439,6 +445,14 @@ void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity,
     {
         return;
     }
+    // One blow's bursts in one place are one cloud (a body gibbed by a blast sends the blast's and the gib's): big
+    // faint quads, each of them laid over the others for seconds.
+    if (cl.time >= lastBurstTime && cl.time - lastBurstTime < 0.08 && glm::distance(org, lastBurstOrg) < 40.f)
+    {
+        return;
+    }
+    lastBurstTime         = cl.time;
+    lastBurstOrg          = org;
     const bool      wet   = water::bloodInLiquid(org);
     const float     scale = za::clamp(intensity, 0.35f, 2.2f);
     const float     size  = za::max(0.2f, vr_gore_mist_size.value) * za::clamp(vr_gore_mist_haze_size.value, 0.2f, 4.f);

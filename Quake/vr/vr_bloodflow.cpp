@@ -48,7 +48,8 @@ namespace
 constexpr int    hardMaxFronts    = 256;
 constexpr int    maxStepsPerFrame = 24; // strict CPU/trace budget per frame
 constexpr int    maxPoolFeeders   = 32;
-constexpr int    maxMovers        = 64;
+constexpr int    moverWays        = 8;   // the movers' table: sets of this many, by the key's hash
+constexpr int    moverSets        = 128; // (a crowd of ragdolls has a dozen each)
 constexpr float  minFrontVolume   = 0.08f;
 constexpr float  minBranchVolume  = 0.38f;
 constexpr double moverScanGap     = 0.035; // ~28 Hz scan for dragged bloody ragdolls/props
@@ -75,15 +76,7 @@ za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x9
     return v - n * glm::dot(v, n);
 }
 
-[[nodiscard]] glm::vec3 safeNormalize(const glm::vec3& v, const glm::vec3& fallback)
-{
-    const float len2 = glm::dot(v, v);
-    if (len2 > 1e-8f)
-    {
-        return v * (1.f / za::sqrt(len2));
-    }
-    return fallback;
-}
+using geom::safeNormalize;
 
 [[nodiscard]] glm::vec3 tangentFallback(const glm::vec3& n)
 {
@@ -159,7 +152,7 @@ struct FlowStats
 FlowFront  fronts[hardMaxFronts];
 PoolFeeder feeders[maxPoolFeeders];
 int        feederNext = 0;
-Mover      movers[maxMovers];
+Mover      movers[moverSets * moverWays];
 FlowStats  stats{};
 double     lastTime      = -1.0;
 double     nextMoverScan = 0.0;
@@ -206,7 +199,8 @@ bool launchFront(const glm::vec3& pos,
                  float            volume,
                  float            width,
                  int              depth,
-                 float            branchDelay = 12.f)
+                 float            branchDelay = 12.f,
+                 float            delay       = 0.f) // s before it starts (the blood still flying to it)
 {
     if (volume <= minFrontVolume || width < 1.2f || depth > maxBranchDepth() || inLiquid(pos + normal * 1.5f))
     {
@@ -229,7 +223,7 @@ bool launchFront(const glm::vec3& pos,
     f->maxWidth            = width;
     f->phase               = vrand::range(rng, 0.f, 6.2831853f);
     f->seed                = vrand::range(rng, 0.f, 100.f);
-    f->stepAccum           = vrand::range(rng, 0.f, 0.08f);
+    f->stepAccum           = vrand::range(rng, 0.f, 0.08f) - za::max(delay, 0.f);
     f->branchCooldown      = branchDelay;
     f->depth               = depth;
     f->born                = cl.time;
@@ -264,7 +258,9 @@ void stampSegment(const glm::vec3& from,
     if (decals::place(decals::Mark::Flow, mid, normal, width, o))
     {
         stats.segmentsLaid++;
-        if (normal.z > 0.65f && width >= 4.5f)
+        // (Wet underfoot; not noted again where it already is: a flow's many segments pushed the real pools out of the
+        // sounds' short list.)
+        if (normal.z > 0.65f && width >= 4.5f && !goresound::poolUnder(mid, 0.f))
         {
             goresound::notePool(mid, normal, width * 1.6f);
         }
@@ -351,10 +347,10 @@ void stepFront(FlowFront& f)
             const float poolSize = za::clamp(f.width * 2.6f * (0.6f + 0.5f * f.volume), 7.f, 24.f);
             decals::place(decals::Mark::Pool, hitPos, hitNorm, poolSize, po);
             stats.creasePools++;
-            // Transition onto the floor with remaining volume (reduced) so it can creep out a little.
+            // Transition onto the floor with remaining volume (reduced) so it can creep out a little: away from the wall.
+            f.dir    = safeNormalize(projectOnPlane(f.normal, hitNorm), tangentFallback(hitNorm));
             f.pos    = hitPos;
             f.normal = hitNorm;
-            f.dir    = safeNormalize(projectOnPlane(f.normal, hitNorm), tangentFallback(hitNorm));
             f.volume *= 0.45f;
             f.width = za::max(2.2f, f.width * 0.9f);
             f.steps++;
@@ -524,10 +520,13 @@ void stepFront(FlowFront& f)
 
 [[nodiscard]] Mover* findOrAddMover(int key)
 {
-    int    freeSlot = -1;
-    int    oldest   = 0;
-    double oldTime  = 1e18;
-    for (int i = 0; i < maxMovers; i++)
+    const za::U32 set      = (static_cast<za::U32>(key) * 2654435761u) >> 25; // (0..127: moverSets)
+    const int     first    = static_cast<int>(set) * moverWays;
+    int           freeSlot = -1;
+    int           oldest   = first;
+    double        oldTime  = 1e18;
+    static_assert(moverSets == 128);
+    for (int i = first; i < first + moverWays; i++)
     {
         if (movers[i].key == key)
         {
@@ -569,7 +568,6 @@ void scanMovingBodies()
         {
             continue;
         }
-        const bool isBloody = wounds::bloody(&e);
         // Check actual ragdoll body parts (e.origin stays at the death site while the ragdoll is dragged!).
         glm::quat rot;
         glm::vec3 partPos;
@@ -579,12 +577,14 @@ void scanMovingBodies()
             if (glm::distance(partPos, pOrg) <= 640.f)
             {
                 // Track torso/pelvis (thick heavy smear) and up to 3 major limbs/chest parts.
-                trackMover(0x30000 + i * 8 + 0, partPos, true, 18.f);
+                // (a live one only knocked down, unhurt: no blood of its own, as its limbs' trails)
+                const bool isBloody = wounds::bloody(&e);
+                trackMover(moverKey(MoverKind::Part, i * 8), partPos, isBloody || ragdoll::drawnBleeds(i), 18.f);
                 for (int p = 1; p <= 3; p++)
                 {
                     if (ragdoll::drawnPart(i, p, rot, partPos, scale))
                     {
-                        trackMover(0x30000 + i * 8 + p, partPos, isBloody, 12.f);
+                        trackMover(moverKey(MoverKind::Part, i * 8 + p), partPos, isBloody, 12.f);
                     }
                 }
             }
@@ -595,9 +595,9 @@ void scanMovingBodies()
         {
             continue;
         }
-        if (isBloody)
+        if (wounds::bloody(&e))
         {
-            trackMover(0x20000 + i, org, true, 12.f);
+            trackMover(moverKey(MoverKind::Entity, i), org, true, 12.f);
         }
     }
 }
@@ -753,11 +753,17 @@ void spawnGibPool(const glm::vec3& where, const glm::vec3& normal, float size)
     for (int i = 0; i < n; i++)
     {
         const glm::vec3 dir = rotateAround(baseDir, normal, vrand::range(rng, -1.4f, 1.4f));
-        launchFront(where, normal, dir, vrand::range(rng, 0.45f, 0.85f), vrand::range(rng, 3.0f, 5.0f) * sizeMult(), 1, 14.f);
+        launchFront(where,
+                    normal,
+                    dir,
+                    vrand::range(rng, 0.45f, 0.85f),
+                    vrand::range(rng, 3.0f, 5.0f) * sizeMult(),
+                    za::min(1, maxBranchDepth()),
+                    14.f);
     }
 }
 
-void spawnWallRun(const glm::vec3& where, const glm::vec3& normal, float width, float volumeScale)
+void spawnWallRun(const glm::vec3& where, const glm::vec3& normal, float width, float volumeScale, float delay)
 {
     if (!enabled() || width < 1.5f || inLiquid(where + normal * 1.5f))
     {
@@ -788,7 +794,7 @@ void spawnWallRun(const glm::vec3& where, const glm::vec3& normal, float width, 
                                   14.f);
         const float vol = vrand::range(rng, 0.75f, 1.55f) * za::clamp(volumeScale, 0.4f, 2.2f) *
                           za::clamp(vr_gore_flow_volume.value, 0.2f, 4.f);
-        launchFront(sw, sn, gDir, vol, w, 0, vrand::range(rng, 8.f, 16.f));
+        launchFront(sw, sn, gDir, vol, w, 0, vrand::range(rng, 8.f, 16.f), delay);
     }
 }
 
@@ -885,8 +891,8 @@ void smear(const glm::vec3& at, const glm::vec3& normal, const glm::vec3& dir, f
         {
             continue;
         }
-        f.dir    = safeNormalize(projectOnPlane(f.dir * 0.4f + tanDir * 0.6f, f.normal), f.dir);
-        f.volume = za::min(f.volume + 0.12f * strength, 2.2f);
+        f.dir = safeNormalize(projectOnPlane(f.dir * 0.4f + tanDir * 0.6f, f.normal), f.dir);
+        f.volume = za::max(f.volume, za::min(f.volume + 0.12f * strength, 2.2f)); // (never less: a big flow keeps its own)
     }
 }
 
@@ -933,6 +939,10 @@ void trackMover(int key, const glm::vec3& at, bool bloody, float radius)
     if (!decals::trace(at + glm::vec3{0.f, 0.f, 8.f}, at - glm::vec3{0.f, 0.f, radius + 14.f}, where, normal, frac) ||
         normal.z < 0.5f)
     {
+        // Off the floor: measured from here on (not looked for again until it has moved another step, and no smear laid
+        // back along the way it flew).
+        m->lastSmear = at;
+        m->hasSmear  = false;
         return;
     }
 
@@ -948,6 +958,8 @@ void trackMover(int key, const glm::vec3& at, bool bloody, float radius)
 
     if (m->charge <= 0.08f)
     {
+        m->lastSmear = at;
+        m->hasSmear  = false;
         return;
     }
 
