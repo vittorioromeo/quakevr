@@ -41,6 +41,7 @@ Flat-screen or VR: with SteamVR closed, start the game in VR and, while "Startin
 VR: Stand in the big flame by the hub's start and burn for a few seconds: no hitch every half second any more (the burn marks paint as before). {tags:quest,vr} {test:hub_start_test}
 VR: Throw a grenade into the hub's densest pines soon after arriving: no extra hitch the first time the boughs burn and rustle. {tags:quest,vr} {test:hub_start_test}
 VR: Blow up the computer screens in e1m1's computer room: the first break no longer hitches more than later ones (cracked screens look the same). {tags:quest,vr} {test:e1m1_fresh}
+Flat-screen or VR: The burst rifle's rounds (yours and the grunts') are a 7.62x39 rifle recorded beside the shooter, short and dry, with the room's tail from our layers: a full, close shot, no longer the thin crack heard downrange. {tags:audio,weapons,enemies} {test:oneuse_screens}
 
 [1. Hub: island and weather]
 
