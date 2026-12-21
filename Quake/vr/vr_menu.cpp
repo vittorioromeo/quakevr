@@ -2237,11 +2237,11 @@ void resetHandOffsets()
 // hands' shape, the voice (its pitch and formants with the feminine one), bracers, armour plates, pauldrons (style,
 // size), clothes in your colour and the colour (kept in deathmatch: the team). Not the head (Detailed Head needs a
 // restart), the vest's shoulders, Motion or the ghost hands (VR's aids, not looks).
-// Weights: gloves none 50 / fingerless 25 / full 25; nails on 50; the feminine body 25 (lean 15, athletic 40, brawny
-// 20), feminine hands with it (else 10), the feminine voice 90 with it (else 10); the colours below are picked by percent.
-// What the other players see of you (the calibration's fields, mpavatar) is sent by itself on the change.
-// (The engine's rand() is never seeded, so the first press of every session would repeat: this has its own xorshift
-// state, seeded once from the real clock; in the tests a fixed seed: vr_appearance_random <seed>.)
+// Weights: skin deep / brown / tan / light 25 each; gloves none 50 / fingerless 25 / full 25; nails on 50; feminine 50,
+// masculine 50 (lean 10, athletic 27, brawny 13), the hands and the voice always the body's (his words 2026-12-21); the
+// colours below are picked by percent. What the other players see of you (the calibration's fields, mpavatar) is sent
+// by itself on the change. (The engine's rand() is never seeded, so the first press of every session would repeat: this
+// has its own xorshift state, seeded once from the real clock; in the tests a fixed seed: vr_appearance_random <seed>.)
 za::U32 randomState{0};
 
 [[nodiscard]] za::U32 randomNext()
@@ -2265,8 +2265,13 @@ za::U32 randomState{0};
 
 void randomAppearance()
 {
-    // Skin tone: the mean of three rolls over the range (a bell round the authored skin, the extremes rare).
-    const float tone = (randomRange(-1.f, 1.f) + randomRange(-1.f, 1.f) + randomRange(-1.f, 1.f)) / 3.f;
+    // Skin tone: deep, brown, tan or light, a quarter each (the painted skin, 0, is itself light: rolls centred on it
+    // were nearly always light).
+    const int   k    = randomPercent();
+    const float tone = k < 25   ? randomRange(-0.95f, -0.8f)
+                       : k < 50 ? randomRange(-0.8f, -0.55f)
+                       : k < 75 ? randomRange(-0.55f, -0.25f)
+                                : randomRange(-0.25f, 0.5f);
     Cvar_SetValueQuick(&vr_skin_tone, ZA_MATH_ROUNDF(tone * 100.f) / 100.f);
 
     const int g      = randomPercent();
@@ -2341,27 +2346,22 @@ void randomAppearance()
         Cvar_SetValueQuick(&vr_nail_gloss, ZA_MATH_ROUNDF(randomRange(0.3f, 1.f) * 100.f) / 100.f);
     }
 
-    // The body shape (vr_body_build): feminine one time in four, else lean, athletic or brawny (trailerflat: every
-    // shape, for a trailer's variety; athletic the likeliest).
-    const int b        = randomPercent();
-    const int newShape = b < 25 ? 3 : (b < 40 ? 0 : (b < 80 ? 1 : 2));
+    // The body shape (vr_body_build): feminine half the time, else lean, athletic or brawny (athletic the likeliest).
+    // The hands (vr_hand_shape) and the voice (vr_voice) always match it (his words 2026-12-21).
+    const int  b        = randomPercent();
+    const bool feminine = b < 50;
+    const int  newShape = feminine ? 3 : (b < 60 ? 0 : (b < 87 ? 1 : 2));
     Cvar_SetValueQuick(&vr_body_build, static_cast<float>(newShape));
-    Con_Printf("Randomized: body shape %d\n", newShape);
-    // The hands' shape (vr_hand_shape; rolled after the body's, every press, so the rolls stay in step): the feminine
-    // hands with the feminine body, else one time in ten (so the two usually match).
-    const bool feminine = randomPercent() < 10 || newShape == 3;
     Cvar_SetValueQuick(&vr_hand_shape, feminine ? 1.f : 0.f);
-    // The voice (vr_voice; rolled last): feminine nine times in ten with the feminine body, else one time in ten.
-    const int  v             = randomPercent();
-    const bool feminineVoice = newShape == 3 ? v < 90 : v < 10;
-    Cvar_SetValueQuick(&vr_voice, feminineVoice ? 1.f : 0.f);
-    if (feminineVoice) // (its pitch and formants: round the shipped 4.5 and 17, on the sliders' steps)
+    Cvar_SetValueQuick(&vr_voice, feminine ? 1.f : 0.f);
+    Con_Printf("Randomized: body shape %d, %s hands\n", newShape, feminine ? "feminine" : "masculine");
+    if (feminine) // (its pitch and formants: round the shipped 4.5 and 17, on the sliders' steps)
     {
         Cvar_SetValueQuick(&vr_voice_pitch, ZA_MATH_ROUNDF(randomRange(3.5f, 6.f) * 2.f) / 2.f);
         Cvar_SetValueQuick(&vr_voice_formant, ZA_MATH_ROUNDF(randomRange(12.f, 22.f)));
     }
     Con_Printf("Randomized: %s voice (pitch +%.1f, formants +%.0f%%)\n",
-               feminineVoice ? "feminine" : "masculine",
+               feminine ? "feminine" : "masculine",
                vr_voice_pitch.value,
                vr_voice_formant.value);
 
