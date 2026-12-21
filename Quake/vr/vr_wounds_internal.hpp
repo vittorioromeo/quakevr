@@ -192,6 +192,7 @@ void                bridgeOwnWound(entity_t* source, const za::Vector<Splat>& sp
 [[nodiscard]] bool      hasOther(int layer);
 void                    attachBlood(GLenum target, int in);
 void                    attach(GLenum target, int layer);
+void                    flushPaints(); // the frame's paints drawn (paint queues them: the same mask's together)
 void                    holstered(entity_t* out[protocol::numHolsters], int weapon[protocol::numHolsters]);
 [[nodiscard]] int       parkIndex(const entity_t* e);
 [[nodiscard]] entity_t* gearOf(int hand);

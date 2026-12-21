@@ -17777,6 +17777,50 @@ or button pressed before the wait keeps its release. Escape and a pad's B still 
 `startmode_wait_test.sh` (vr_startmode_waittest.cpp), both endings (cancel, found): before, with the first version of the test (H and the pad's X, both owned or unseen in flat play: since Y and paddles), 6 passed 8 failed and 7 passed 7 failed;
 after 16/0 each. The analog triggers alike: one pulled past its press threshold in the wait is released for the game till let go (the test pulls the right one across the end: 17 checks each ending).
 
+## astraquest: first-time costs on the Quest (Astra's follow-ups 2 and 3), the burning player's repaint (branch agent/astraquest, 2026-12-21)
+
+Measured on the Quest 3 first (release APKs, 90 Hz, render scale 0.55 fixed, scripted scenes, the perf recorder; 3
+launches each), then fixed only what spiked. Main-thread CPU of the worst of an event's first 12 frames (median of runs):
+
+| event (Quest 3) | before | after |
+|---|---|---|
+| first blast in the hub's densest grove (vrstart) | 20.6 ms (later blasts 13.3) | 16.7-18.7 (later 13.9-14.2) |
+| the same blast after `vr_tree_fresh` | 18.0 | 14.0-14.8 |
+| first break of 3-4 e1m1 screens at once | 32.6-37.6 (later 11.4-14.1) | 19.2-22.0 (later 11.1-12.9) |
+| standing in a flame, GPU spikes per 6 s | 27-35, +7.0 ms median, +11.4 max | 3-6, +1.7-2.4 median, +5.3 max |
+
+- **Trees.** `gridOf` built a bough's cells at its first touch: a blast in a grove made 17-39 in its frame (+4.4-4.8 ms
+  of client work, exactly, every time grids were made; nothing when they existed). The faces are now indexed by bough
+  at the load (`faceFirst`: one counting sort) and `makeReady` makes every tree bough's cells ahead, 0.5 ms
+  (`READY_MS`) of each frame from the load on (the hub: 171 ms in all on the Quest, 270 frames; at the load in one go
+  it was 158 ms, too long). A bough touched before its turn is made then, as before; the grids are the same.
+  `vr_tree_info` reports the time and frames. The first blast's other extra was the 9 grass rustle takes the boughs
+  play, loaded at their first use (3-6 ms): `grasssound::prepare`, a prewarm step, loads them with the map.
+- **Screens.** `crackedOf`/`maskOf` made a broken screen's picture (up to 192 px, generated, uploaded) and a lamp's dead
+  glass at their first draw: ~1.6-3 ms for a room's screens. `makeAhead` makes every lamp's and screen's pictures
+  0.5 ms of a frame at a time from the map's first frames (e1m1: 44 pictures, 629 KB, ~4 ms on the Quest; developer
+  1 prints it). The same pictures, from the same seeds.
+- **The first break's QuakeC cost (8.7-15.3 ms, Quest only).** Not shootlights: it is T_RadiusDamage's victims'
+  T_Damage (the player 6 ms, a door 3 ms, a trigger_multiple 1.8 ms in one run). It came in 3 of 3 base launches,
+  1 of 3 in the next session and 0 of 3 in the last (with a major page fault counter round the QC calls): not every
+  process's first run, so not simply code read in. Left open for a separate job (BACKLOG candidate): probe T_Damage's
+  parts in the player's case on the Quest over more launches.
+- **Burning player.** `R_PaintAliasWounds` drew the mesh filled, then again as lines for the texels its edges cross;
+  OpenGL ES has no lines mode, so on the Quest the second draw was the same filled triangles again (nothing new: the
+  blend keeps the most). `VR_GLPolygonMode` now says whether it applied; without one the second draw is skipped. And a
+  frame's paints of one mask (the flames strike body and hands three times a half second: 9 paints, each a whole-mask
+  draw of your 1024x1024 body layers) are now queued and drawn together (`flushPaints`: before anything else binds a
+  mask, frees one, or the frame's painting ends): the shader keeps the most of its splats, the blend the most of what
+  is there, so the marks are the same (PC mask dumps of five same-frame wounds: 8 texels of 1M differ by 1/255).
+  Measured apart on the Quest: the single draw alone left 23 spikes at +3.4 ms; with the batching 3-6 at +2.
+- Also seen, not changed: every explosion's dynamic light re-lights lightmaps for ~4-5 ms of CPU every other frame
+  on the Quest (first and later alike).
+
+Tests (PC): vr_tree_test 33/0, split_bough_test 9/0, vr_shootlights_test 28/0, shootlights6 (4 parts) all pass,
+vr_grass_sound_test 30/0, vr_grass_burn_test 25/0, head_wound_test 11/0, rain_wash_test 19/0, gib_rest_test 2/0,
+vr_gore_spatter_test 19/0, embedblood 16/0, elitefade 17/0, geomodtex 5/0, vr_rendertarget_test 8/0,
+vr_glsafe_judge_test 14/0, vr_gles_readback_test 1497/0; embed1108 23/1 (known, NEXT_FAILS.md).
+
 ## burstsound: five candidates for the burst rifle's rounds, none shipped yet (branch agent/burstsound, 2026-12-21)
 
 His ask: other sounds for the burst rifle "with a bit more oomph". Today's rounds (vr/burst1..3.wav,

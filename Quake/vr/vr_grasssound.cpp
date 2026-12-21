@@ -11,6 +11,7 @@
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
+#include "vr_treeboughs.hpp"
 
 #include <glm/geometric.hpp>
 #include <glm/vec2.hpp>
@@ -857,6 +858,14 @@ void leaves(const glm::vec3& at, const float speed, double& last, const double n
     }
     last = now;
     emit(Kind::Rustle, Source::Hand, at, 1.f, speed, handVolume(speed, 1.f));
+}
+
+void prepare()
+{
+    if (!sounds.loaded && vr_grass_sound.value != 0.f && (vr_grass.value != 0.f || treeboughs::any()))
+    {
+        load();
+    }
 }
 
 int rustles(const bool hands)

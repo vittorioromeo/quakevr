@@ -328,12 +328,16 @@ void test_f()
 void info_f()
 {
     const Stats& s = stats();
-    Con_Printf("vr_tree_info: %d boughs on %d trees; %d pushed now (%.2f the most), %d touched since the load\n",
-               s.boughs,
-               s.trees,
-               s.moving,
-               s.pushed,
-               s.touched);
+    Con_Printf(
+        "vr_tree_info: %d boughs on %d trees; %d pushed now (%.2f the most), %d touched since the load; their cells "
+        "made ahead in %.1f ms over %d frames\n",
+        s.boughs,
+        s.trees,
+        s.moving,
+        s.pushed,
+        s.touched,
+        s.readyMs,
+        s.readyFrames);
     Con_Printf("vr_tree_info: cells: %d cut, %d burnt, %d alight; drawn with the %s program; %.4f ms the last frame, %.3f the most\n",
                s.cut,
                s.burnt,

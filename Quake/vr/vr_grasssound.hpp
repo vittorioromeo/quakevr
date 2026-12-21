@@ -36,4 +36,8 @@ void leaves(const glm::vec3& at, float speed, double& last, double now);
 // vr_grass_sound_test (once at client init).
 void registerCommands();
 
+// VR_NewMap's prewarm: the takes loaded, on a map with grass or trees (the first rustle's frame loaded nine of them:
+// 3-6 ms on the Quest 3, astraquest).
+void prepare();
+
 } // namespace qvr::grasssound
