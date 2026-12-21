@@ -10,6 +10,7 @@
 #include "vr_trace_client.hpp"
 #include "vr_bloodflow.hpp"
 #include "vr_bloodstream.hpp"
+#include "vr_stumpjet.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_goresound.hpp"
 #include "cvars/vr_cvars_body.hpp"
@@ -842,6 +843,11 @@ int level()
 
 bool event(const glm::vec3& org, const glm::vec3& dir, int preset, int count)
 {
+    if (preset == EventStump)
+    {
+        stumpjet::word(count, static_cast<int>(za::floor(dir.y * 16.f + 0.5f)), dir.x / 7.f);
+        return true;
+    }
     if ((preset < EventHit || preset > EventCorpse) && preset != EventSmash)
     {
         return false;

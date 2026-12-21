@@ -2886,6 +2886,7 @@ QVR_CVAR(vr_blood_near_mult, "1", CVAR_ARCHIVE)        // ... how many at the ey
 QVR_CVAR(vr_gore_decal_dark, "1", CVAR_ARCHIVE)        // how much the gore's blood marks darken as they spread and dry, times their own (1: as it was; 0: they keep their red)
 QVR_CVAR(vr_gore_size, "1", CVAR_ARCHIVE)              // how big the gore's splats, pools and runs are
 QVR_CVAR(vr_gore_pools, "1", CVAR_ARCHIVE)             // pools of blood spreading under corpses and gibs: their size (0 none)
+QVR_CVAR(vr_gore_strands, "1", CVAR_ARCHIVE)           // sticky strands drawn out of a gib pulled off a wall or a ceiling, or lifted out of a wet pool (vr_gorestrands.cpp): how many (0 none)
 QVR_CVAR(vr_gore_drips, "1", CVAR_ARCHIVE)             // blood dripping from splats on the ceiling and from hanging gibs: how long and how much (0 none)
 QVR_CVAR(vr_gore_wound_drips, "1", CVAR_ARCHIVE)       // wounded monsters drip blood from where they were hit all the while they are hurt, more the more hurt; their corpses a while (vr_drips.cpp; vr_drips_blood_*; none with vr_gore 0)
 // Your own gore as the enemies' (archive/ROUND24.md, "Player gore parity"; experimental): your body, arms and hands bleed from where

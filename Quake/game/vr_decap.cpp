@@ -16,6 +16,7 @@
 #include "gview/vr_decap.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_stumppulse.h"
 
 namespace
 {
@@ -2350,7 +2351,7 @@ void VR_Decap_FountainThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_FountainThink);
-	float age, bone, stump, ternary, fade, beat, s, ternary_77513, t0, t5;
+	float age, bone, stump, ternary, fade, s, ternary_77513, t0, t5;
 	int c;
 	glm::vec3 neck, out, jitter, down, v0, v1;
 	// entity c = self.owner;
@@ -2390,26 +2391,14 @@ void VR_Decap_FountainThink (Ent self)
 	neck = bi::ragdollcut (Ent (c), 4.0f, bone);
 	// vector out = ragdollcut(c, 5, bone);
 	out = bi::ragdollcut (Ent (c), 5.0f, bone);
-	// float fade = 1 - age / max(0.1, self.wait);
-	t0 = age / qbi::max_ (0.100000001f, self->wait);
-	fade = 1.0f - t0;
-	// float beat = 0.55 + 0.45 * cos(age * VR_DECAP_BEAT * 2 * 3.14159265);
-	t0 = 0.449999988f * qbi::cos (((age * G->VR_DECAP_BEAT_) * 2.0f) * 3.14159274f);
-	beat = 0.550000012f + t0;
-	// float s = fade * beat;
-	s = fade * beat;
-	// if(!self.vr_goresnd_beat)
-	if (!QI (self->vr_goresnd_beat))
+	// (stumppulse: heartbeats, each a spurt that dies away, slower and weaker as he bleeds out: vr_stumppulse.h)
+	const stumppulse::Pulse pulse = stumppulse::at (age, self->wait, G->VR_DECAP_BEAT_);
+	fade = pulse.fade;
+	s = pulse.strength;
+	const bool newBeat = pulse.beat > self->vr_goresnd_beat; // (the beat last heard; the first is the cut's own sound)
+	if (newBeat)
 	{
-		// self.vr_goresnd_beat = 1 / VR_DECAP_BEAT;
-		self.set (&qfields::vr_goresnd_beat, 0.454545438f);
-	}
-	// if(age >= self.vr_goresnd_beat)
-	if (age >= self->vr_goresnd_beat)
-	{
-		// self.vr_goresnd_beat = (floor(age * VR_DECAP_BEAT) + 1) / VR_DECAP_BEAT;
-		t0 = qbi::floor (age * G->VR_DECAP_BEAT_) + 1.0f;
-		self.set (&qfields::vr_goresnd_beat, t0 / G->VR_DECAP_BEAT_);
+		self.set (&qfields::vr_goresnd_beat, pulse.beat);
 		// goresound(QVR_GORESND_SPURT, c, neck, fade * ((bone < 0) ? 1 : 0.8));
 		if (bone < 0.0f)
 		{
@@ -2427,21 +2416,21 @@ void VR_Decap_FountainThink (Ent self)
 	jitter.y = qc::crandom () * 10.0f;
 	// jitter_z = crandom() * 6;
 	jitter.z = qc::crandom () * 6.0f;
-	// particle2(neck + out * 1.5, out * (3 + 7 * s) + jitter * 0.04, QVR_PARTICLE_PRESET_BLOODTRAIL, 2 + ceil(4 * s));
-	v0 = neck + (out * 1.5f);
-	v1 = (out * (3.0f + (7.0f * s))) + (jitter * 0.0399999991f);
-	t0 = 2.0f + qbi::ceil (4.0f * s);
-	bi::particle2 (v0, v1, G->IID_HORN_OF_CONJURING_, t0);
-	// if(time >= self.pausetime && s > 0.3)
-	if ((G->time >= self->pausetime) && (s > 0.300000012f))
+	// Its jet (vr_stumpjet.cpp): how strong now, and which joint; the way out is the client's own, as he is drawn.
+	bi::particle2 (neck, glm::vec3 (s * 7.0f, bone / 16.0f, 0.0f), 45.0f, (float)NUM_FOR_EDICT (Ent (c).ed ()));
+	// The spray round it.
+	t0 = qbi::ceil (6.0f * s);
+	if (s > 0.05f)
 	{
-		// self.pausetime = time + 0.3;
-		self.set (&qfields::pausetime, G->time + 0.300000012f);
-		// vector down = out;
+		v0 = neck + (out * 1.5f);
+		v1 = (out * (2.0f + (8.0f * s))) + (jitter * 0.0399999991f);
+		bi::particle2 (v0, v1, G->IID_HORN_OF_CONJURING_, t0);
+	}
+	// Marks right by it, once a beat.
+	if (newBeat && s > 0.2f)
+	{
 		down = out;
-		// down_z = 0;
 		down.z = 0.0f;
-		// down = normalize(down + jitter * 0.1 - '0 0 0.7');
 		down = qbi::normalize ((down + (jitter * 0.100000001f)) - glm::vec3 (0.0f, 0.0f, 0.699999988f));
 		// particle2(neck, down * 7, QVR_GORE_HIT, 6 + 3000); // (a blade's hit: kind 3)
 		bi::particle2 (neck, down * 7.0f, G->IID_ANTIGRAV_, 3006.0f);

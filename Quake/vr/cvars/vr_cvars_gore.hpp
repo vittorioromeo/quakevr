@@ -59,6 +59,7 @@ extern cvar_t vr_gore_preset;
 extern cvar_t vr_gore_decal_dark;
 extern cvar_t vr_gore_size;
 extern cvar_t vr_gore_pools;
+extern cvar_t vr_gore_strands;
 extern cvar_t vr_gore_drips;
 extern cvar_t vr_gore_wound_drips;
 extern cvar_t vr_gore_sound;

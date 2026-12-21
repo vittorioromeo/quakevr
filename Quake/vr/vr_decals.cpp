@@ -50,6 +50,7 @@
 #include "vr_bloodflow.hpp"
 #include "vr_bloodstream.hpp"
 #include "vr_gore.hpp"
+#include "vr_gorestrands.hpp"
 #include "vr_goresound.hpp"
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
@@ -3860,6 +3861,8 @@ extern "C" int VR_GibTrail(int ent, int zombie)
         }
     }
 
+    gorestrands::moved(ent, e, o); // (pulled off what it lay on: strands)
+
     // At rest (vr_gore): a small pool spreads under it; hanging (nothing under it: stuck to a
     // ceiling or a wall, or held still), it drips.
     if (travelled < 0.05f && vr_decals.value && gore::level() > 0)
@@ -3871,6 +3874,7 @@ extern "C" int VR_GibTrail(int ent, int zombie)
         if (!g.restChecked && cl.time - g.stillSince > 0.3)
         {
             g.restChecked = true;
+            gorestrands::rested(ent, e, o);
             glm::vec3   where, normal;
             float       f;
             const float below = (e.model ? za::clamp(-e.model->mins[2], 4.f, 16.f) : 8.f) + 10.f;

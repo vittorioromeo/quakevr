@@ -239,6 +239,7 @@ constexpr presetcore::Row rows[] = {
     {&vr_gore_drips, {D, "0", "0"}},
     {&vr_gore_wound_drips, {D, "0", "0"}},
     {&vr_gore_stick_thrown, {D, "0", "0"}},
+    {&vr_gore_strands, {D, "0", "0"}},
     {&vr_gore_backsplatter, {D, "0", "0"}},
     {&vr_gore_mist, {D, "0", "0"}},
     {&vr_gore_mist_haze, {D, "0", "0"}},

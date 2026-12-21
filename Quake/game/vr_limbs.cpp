@@ -15,6 +15,7 @@
 #include "gview/vr_limbs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_stumppulse.h"
 
 namespace
 {
@@ -880,7 +881,7 @@ void VR_Limb_EndFountainThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Limb_EndFountainThink);
-	float age, fade, beat, s, n, t3;
+	float age, s, n, t3;
 	int t4 = I (82770); // (read before written on a path: the VM's slot)
 	int h;
 	glm::vec3 off, out, jitter, v0, v1;
@@ -917,22 +918,16 @@ void VR_Limb_EndFountainThink (Ent self)
 	off = bi::modelpoint (Ent (h), E (h)->angles, self->vr_limb_end);
 	// vector out = normalize(off);
 	out = qbi::normalize (off);
-	// float fade = 1 - age / max(0.1, self.wait);
-	t3 = age / qbi::max_ (0.100000001f, self->wait);
-	fade = 1.0f - t3;
-	// float beat = 0.55 + 0.45 * cos(age * VR_DECAP_BEAT * 2 * 3.14159265);
-	t3 = 0.449999988f * qbi::cos (((age * G->VR_DECAP_BEAT_) * 2.0f) * 3.14159274f);
-	beat = 0.550000012f + t3;
-	// float s = fade * beat;
-	s = fade * beat;
+	// (stumppulse: as the stump it came off beats: vr_stumppulse.h)
+	s = stumppulse::at (age, self->wait, G->VR_DECAP_BEAT_).strength;
 	// jitter_x = crandom() * 10;
 	jitter.x = qc::crandom () * 10.0f;
 	// jitter_y = crandom() * 10;
 	jitter.y = qc::crandom () * 10.0f;
 	// jitter_z = crandom() * 6;
 	jitter.z = qc::crandom () * 6.0f;
-	// float n = 2 + ceil(3 * s);
-	n = 2.0f + qbi::ceil (3.0f * s);
+	// float n = 1 + ceil(4 * s);
+	n = 1.0f + qbi::ceil (4.0f * s);
 	// particle2(h.origin + off + out * 0.5, out * (3 + 5 * s) + jitter * 0.03 + h.velocity * (1 / 18), QVR_PARTICLE_PRESET_BLOODTRAIL, n);
 	v0 = (E (h)->origin + off) + (out * 0.5f);
 	v1 = (out * (3.0f + (5.0f * s))) + (jitter * 0.0299999993f);

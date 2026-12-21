@@ -216,6 +216,7 @@ row reads **Custom**.
 | Their size and darkness | `vr_gore_size` (1x), `vr_gore_decal_dark` (1x: how much they darken as they dry; 0 keeps their red) |
 | Blood of a hit * | `vr_blood_amount` (1x, 0 none: Quake's dots too), `vr_gore_mist` * (1) and its look (`vr_gore_mist_*`) |
 | Streams, spurts, back-splatter * | `vr_gore_streams` (1), `vr_gore_streams_spurts`, `_splash`, `_pool`, `_width`, `vr_gore_backsplatter` * (1) |
+| Strands off stuck gibs | `vr_gore_strands` (1) |
 | Drips | `vr_gore_drips` * (1), `vr_gore_wound_drips` * (1), `vr_player_gore_drips` |
 | Gibs sticking, thrown gibs | `vr_gore_stick_thrown` * (1), `vr_head_flies` (0), `vr_gib_speed_*` |
 | Wounds painted on models | `vr_wounds` (1: kept by Minimal, off in Off), `vr_wounds_burns`, `vr_wounds_wet`, `vr_gore_dents` (1: kept) |

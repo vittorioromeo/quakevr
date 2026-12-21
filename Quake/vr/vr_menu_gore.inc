@@ -219,6 +219,7 @@
             .help("Dynamic blood pooling and gravity flow down slopes and walls, corpse and prop smearing, wet reflective sheen, and lingering impact mist haze."),
         header("Debris and Gib Speed"),
         row(opt::vr_gore_stick_thrown),
+        row(opt::vr_gore_strands),
         row(opt::vr_head_flies),
         row(opt::vr_gib_speed_melee).developer(),
         row(opt::vr_gib_speed_light).developer(),

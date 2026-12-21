@@ -490,6 +490,7 @@ vr_gore_pools|1|Gore|Blood Pools|Advanced Settings > Gore > Blood Pools
 vr_gore_drips|1|Gore|Dripping|Advanced Settings > Gore > Dripping
 vr_gore_wound_drips|1|Gore|Wounded Enemies Drip|Advanced Settings > Gore > Wounded Enemies Drip
 vr_gore_stick_thrown|1|Gore|Thrown Gibs Stick|Advanced Settings > Gore > Thrown Gibs Stick
+vr_gore_strands|1|Gore|Gore Strands|Advanced Settings > Gore > Gore Strands
 vr_head_flies|1|Gore|Flies on Heads|Advanced Settings > Gore > Flies on Heads
 vr_gib_speed_melee|2|Gore|Gib Speed: Melee|Advanced Settings > Gore > Gib Speed: Melee
 vr_gib_speed_light|2|Gore|Gib Speed: Light Weapons|Advanced Settings > Gore > Gib Speed: Light Weapons

@@ -51,6 +51,8 @@
 #include "vr_avatar.hpp"
 #include "vr_backend.hpp"
 #include "vr_bloodstream.hpp"
+#include "vr_gorestrands.hpp"
+#include "vr_stumpjet.hpp"
 #include "vr_body.hpp"
 #include "vr_bodyblood.hpp"
 #include "vr_bodycal.hpp"
@@ -7724,10 +7726,12 @@ extern "C" void VR_SetupViewEntities()
             flamewobble::frame(); // flames stirred by a fast hand, bent by the wind (vr_flamewobble.cpp)
         }
         bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
-        goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
-        grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
-        weather::frame();     // the rain's shelter after a carve, its sounds (vr_weather.cpp)
-        ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
+        stumpjet::frame(ctx); // the stumps' jets (vr_stumpjet.cpp)
+        gorestrands::frame(ctx); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
+        goresound::frame();      // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
+        grasssound::frame();     // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+        weather::frame();        // the rain's shelter after a carve, its sounds (vr_weather.cpp)
+        ambfx::frame(s.head);    // embers, steam and drips round you (vr_amb_fx.cpp)
     }
 
     // vr_flat_crouch_trace's gun sample (adscrouch): the main hand's weapon as drawn, in the drawn view's frame.

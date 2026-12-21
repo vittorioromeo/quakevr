@@ -18130,3 +18130,23 @@ an inflictor that moves; a box stands still, so its gibs got a random push of up
 (vr_gibblast.h: the blast's centre), and its gibs, head, limbs, armour plates and small gibs fly from that centre, 200-350 a
 second before the overkill's scale (x3 at most, was x10), with 60-120 of lift; no Fling lift; the small gibs' Up x0.4. A direct
 hit's gibs fly as before (along the rocket). Copper's own gib code (cu_meat.cpp) is unchanged. Built only; no test.
+
+## stumpjet, gorestrands: stumps spurt in heartbeats, stuck gibs draw strands (2026-12-22)
+
+The user picked "pulsing blood and stringy bits" from a list of gore ideas, then of the stump's pulse: "just particles
+spraying out ... it needs a thicker stream of blood coming out".
+
+- **The beat** (`Quake/game/vr_stumppulse.h`): a stump's strength was a cosine (0.1 to 1, 2.2 a second to the end) with never
+  fewer than 2 particles a tick, so it read as a steady spray. Now each beat is a quick spurt dying away to nearly nothing, with
+  a small second push; from 2.2 beats a second to 0.9 over the fountain's time, weaker with each. The spurt sound and the marks
+  right by the stump come once a beat (the marks were every 0.3 s). The severed piece's end beats alike (particles only).
+- **The jet** (`vr_stumpjet.cpp`): a thick ribbon (2.8 units across at a neck's full beat, 2 at a limb's, times
+  `vr_gore_streams_width`) from the cut as the ragdoll is drawn, parting into strands as it flies, each piece marking the floor
+  or the wall where and when it lands. The server sends only the strength and the joint (particle2 preset 45,
+  `gore::EventStump`, 20 a second a stump). Off with `vr_gore_streams` 0: particles only. At most 12 jets.
+- **The strands** (`vr_gorestrands.cpp`, `vr_gore_strands` 1, 0 in the Minimal and Off gore presets; Advanced Settings > Gore):
+  a gib or a head that rested on a wall or a ceiling, or on the floor in a pool still wet, draws out 2-5 sagging strands as it
+  comes away (pulled, or falling at its time). Each thins as it stretches, snaps at its own length (9-26 units, half for small
+  gibs) or after 1.5-4.5 s, springs back and drips. At most 40.
+
+Built with the source checks; not run: no test, the looks and the numbers are for the user's eye.
