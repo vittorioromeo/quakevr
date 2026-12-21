@@ -10,11 +10,13 @@ import os
 import re
 import subprocess
 import sys
+import types
 from fractions import Fraction
 
 import beats
 import fcpxml
 import hl_log
+import rough_cut
 import sync_detect
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,6 +85,14 @@ def main():
           % (len(ends), float(max(off)) * 60))
     music_clip = spine[0].find("asset-clip")
     check(music_clip is not None and music_clip.get("lane") == "-1", "the music under the clips (lane -1)")
+
+    # A mark's clip is what came before the key press; the game's own moments keep their time.
+    a = types.SimpleNamespace(kinds=None, exclude=None, min_score=0.0, max_clip=5.0, min_clip=1.0, merge_gap=1.0,
+                              pre=2.0, post=1.5, mark_late=3.0)
+    rows = [hl_log.Moment(t=19.5, kind="gib", score=9), hl_log.Moment(t=20, kind="mark", score=5),
+            hl_log.Moment(t=40, kind="kill", score=5)]
+    got = [(m.start, m.end) for m in rough_cut.find_moments(0, types.SimpleNamespace(duration=60.0), rows, SYNC, a)]
+    check(got == [(18.0, 23.0), (41.0, 44.5)], "a mark pressed at 23 s (a gib at 22.5) and a kill at 43 s: clips %s" % got)
 
     print("selftest: %s" % ("all passed" if not failures else "%d FAILED" % failures))
     return 1 if failures else 0

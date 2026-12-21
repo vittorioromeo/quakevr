@@ -9,7 +9,8 @@ Each --rec goes with the --log at the same place (and the --sync there: its sync
 "auto" by default: found by sync_detect.py, the flash or the beep). Moments are the log's rows (runs of them less
 than --merge-gap apart make one, scored by its best plus half the rest's); the best that fit --length are taken, each --pre seconds before its moment and
 --post after (at most --max-clip long), ordered by --order, and with --music each cut moved to the nearest beat
-(--cut-every beats apart at the least, or bars with --bars).
+(--cut-every beats apart at the least, or bars with --bars). A mark (the player's key) is pressed after what it marks:
+its moment is the --mark-late seconds up to the press.
 """
 
 import argparse
@@ -30,7 +31,8 @@ class Moment:
     def __init__(self, rec, events):
         self.rec = rec          # index into the recordings
         self.events = events    # [(video time, hl_log.Moment)]
-        best = max(events, key=lambda e: e[1].score)
+        # The clip is round the best one; a mark goes first (the player's own choice).
+        best = max(events, key=lambda e: (e[1].kind == "mark", e[1].score))
         self.peak = best[0]
         scores = sorted((m.score for _, m in events), reverse=True)
         self.score = scores[0] + 0.5 * sum(scores[1:])
@@ -48,17 +50,19 @@ def find_moments(rec, info, log, sync, a):
     """The recording's moments: its log's rows in it (by score and kind), merged where their windows meet."""
     kinds = set(a.kinds.split(",")) if a.kinds else None
     exclude = set(a.exclude.split(",")) if a.exclude else set()
-    rows = []
+    rows = []  # (its start in the recording, its end, the log's row)
     for m in log:
         if m.kind == "sync" or m.kind in exclude or (kinds and m.kind not in kinds) or m.score < a.min_score:
             continue
         v = sync + m.t
         if 0.0 <= v <= info.duration:
-            rows.append((v, m))
+            if m.kind == "mark":
+                rows.append((max(0.0, v - a.mark_late), v, m))
+            else:
+                rows.append((v, v + min(m.duration, a.max_clip), m))
     rows.sort(key=lambda r: r[0])
     groups = []  # [events, first moment's time, last one's end]
-    for v, m in rows:
-        end = v + min(m.duration, a.max_clip)
+    for v, end, m in rows:
         if groups and v <= groups[-1][2] + a.merge_gap:
             groups[-1][0].append((v, m))
             groups[-1][2] = max(groups[-1][2], end)
@@ -160,6 +164,8 @@ def main():
     p.add_argument("--length", type=float, default=60.0, help="the trailer's length, seconds (default 60)")
     p.add_argument("--pre", type=float, default=2.0, help="seconds before a moment (default 2)")
     p.add_argument("--post", type=float, default=1.5, help="seconds after it (or after its end) (default 1.5)")
+    p.add_argument("--mark-late", type=float, default=3.0,
+                   help="seconds before a mark's key press its moment starts: the key comes after the action (default 3)")
     p.add_argument("--max-clip", type=float, default=5.0, help="the longest clip, seconds (default 5)")
     p.add_argument("--min-clip", type=float, default=1.0, help="the shortest, seconds (default 1)")
     p.add_argument("--max-stretch", type=float, default=1.5, help="seconds a clip may grow to reach a beat")
