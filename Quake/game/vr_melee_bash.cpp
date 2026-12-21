@@ -25,6 +25,7 @@
 #include "../vr/vr_physsound.hpp"
 #include "../vr/vr_walljump.hpp"
 #include "../vr/vr_armrun.hpp"
+#include "../vr/vr_fatigue.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
 #include "../vr/cvars/vr_cvars_flat.hpp"
 #include "../vr/cvars/vr_cvars_misc_f.hpp"
@@ -806,6 +807,10 @@ float VR_Stamina_Left (Ent p)
 	float most;
 	// float most = VR_Stamina_Max();
 	most = qc::VR_Stamina_Max ();
+	if (qvr::fatigue::infinite (PROG_TO_EDICT (p.ofs ())))
+	{
+		return most; // (stamcheat: infstamina, always full)
+	}
 	// return min(most, max(0, most - p.vr_stamina_used));
 	return qbi::min_ (most, qbi::max_ (0.0f, most - E (p)->vr_stamina_used));
 }
@@ -832,6 +837,11 @@ float VR_Stamina_Parry (Ent p, float hand, float twoHanded)
 		ternary = oneCost;
 	}
 	cost = ternary;
+	if (qvr::fatigue::infinite (PROG_TO_EDICT (p.ofs ())))
+	{
+		cost = 0.0f; // (stamcheat: infstamina, nothing spent, never low or knocked)
+		oneCost = 0.0f;
+	}
 	// float before = VR_Stamina_Left(p);
 	before = qc::VR_Stamina_Left (p);
 	// float left = max(0, before - cost);
@@ -935,6 +945,10 @@ float VR_Stamina_Effort (Ent self, float xCost, Str xWhat)
 	const FnFrame frame (fnum::VR_Stamina_Effort);
 	float cost, most, before, paid, left, share, lowAt, wasLow, isLow, warn, t0;
 	int state, t1;
+	if (qvr::fatigue::infinite (PROG_TO_EDICT (self.ofs ())))
+	{
+		return 1.0f; // (stamcheat: infstamina, paid in full, nothing spent)
+	}
 	// float cost = max(0, xCost);
 	cost = qbi::max_ (0.0f, xCost);
 	// float most = VR_Stamina_Max();

@@ -113,6 +113,8 @@ bool enabled(const char* command)
         return (flags & protocol::moveStateNoclip) != 0;
     if (!ZA_STRCMP(command, "notarget"))
         return (flags & protocol::moveStateNotarget) != 0;
+    if (!ZA_STRCMP(command, "infstamina"))
+        return (flags & protocol::moveStateStamina) != 0;
     if (!ZA_STRCMP(command, "fly"))
         return (flags & protocol::moveStateFly) != 0;
     return false;
@@ -126,8 +128,9 @@ const char* stateLine()
 
     const auto  ctx   = currentView();
     const int   flags = playerFlags(ctx), items = ctx.client().items;
-    const char* on = va("%s%s%s%s%s%s%s%s",
+    const char* on = va("%s%s%s%s%s%s%s%s%s",
                         flags & protocol::moveStateGod ? ", God" : "",
+                        flags & protocol::moveStateStamina ? ", Infinite Stamina" : "",
                         flags & protocol::moveStateNoclip ? ", Noclip" : "",
                         flags & protocol::moveStateNotarget ? ", Notarget" : "",
                         flags & protocol::moveStateFly ? ", Fly" : "",

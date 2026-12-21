@@ -17,6 +17,8 @@
 #include <glm/vec3.hpp>
 #include "vr_hands.hpp"
 
+struct edict_s;
+
 namespace qvr::fatigue
 {
 
@@ -29,7 +31,15 @@ namespace qvr::fatigue
 // Hand `hand`'s shake this frame: world units and degrees (pitch, yaw, roll) added to the drawn hand. Zero without it.
 void shake(int hand, glm::vec3& pos, glm::vec3& angles);
 
-// Once a server frame (a local server): vr_debug_stamina_hold.
+// The infinite stamina cheat (infstamina, Debug > Cheats and Recording; host_cmd.c, god's rules: not in deathmatch,
+// each player his own). Player `ent` (a server's player edict; false for anything else) has it on: the one pool
+// (parries, shoves, blows, kicks, slides, wall jumps, the grapple's reel; QC VR_Stamina_Left/Effort/Parry) stays full
+// and nothing spends it, a climb's hang spends none (vr_climb.cpp), so the tired weight and the tired run never come.
+// Kept with his connection (map changes too), off when he leaves; never in a config or a save.
+[[nodiscard]] bool infinite(const edict_s* ent);
+void               setInfinite(const edict_s* ent, bool on);
+
+// Once a server frame (a local server): vr_debug_stamina_hold; the infinite stamina's players kept full.
 void serverFrame();
 
 // vr_stamina_set.

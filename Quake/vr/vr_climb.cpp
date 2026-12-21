@@ -150,6 +150,7 @@
 
 #include "vr_api_progs.h"
 #include "vr_climb.hpp"
+#include "vr_fatigue.hpp"
 #include "vr_posture_queries.hpp"
 #include "vr_clientprefs.hpp"
 #include "q_types.h"
@@ -2246,7 +2247,8 @@ void traceFrame(edict_t* ent, const Climber& c, const VrMove* move, const char* 
 [[nodiscard]] bool staminaOn(edict_t* ent)
 {
     const FieldOffsets& f = fields();
-    return ent && vr_climb_stamina.value != 0.f && bindings().isVrProgs && f.vr_stamina_used >= 0 && f.vr_stamina_time >= 0;
+    return ent && vr_climb_stamina.value != 0.f && bindings().isVrProgs && f.vr_stamina_used >= 0 &&
+           f.vr_stamina_time >= 0 && !fatigue::infinite(ent); // (infstamina: a hang spends none)
 }
 
 // (The pool's size and what is left of it, 0 .. its size: the QC's, progs::staminaMax and staminaLeft.)

@@ -123,6 +123,8 @@ Quake/vr/vr_testverdict.cpp|running Process One console runs the test commands w
 Quake/vr/vr_testbatch.cpp|waiting Process The command queue pauses as a whole while a script waits.
 Quake/vr/vr_startup.cpp|timings Process One process clock and event pump record startup, map loads, app suspension and shutdown.
 Quake/vr/vr_fatigue.cpp|holds PerConnection Debug stamina settings belong to a connection and reset when its owner leaves.
+Quake/vr/vr_fatigue.cpp|cheats PerConnection The infinite stamina cheat (infstamina) belongs to a connection and resets when its owner joins or leaves.
+Quake/vr/vr_fatigue.cpp|cheatTests SharedWorld One server stamcheat test runs in the map it started in; it names the player by his client slot.
 Quake/vr/vr_fixedclock.cpp|fixed Process One deterministic frame counter and start marker for the host clock, preserved across map changes.
 Quake/vr/vr_modelcache.cpp|retention Process The process model cache retains matching sources across levels and campaign changes until the engine invalidates them.
 Quake/vr/vr_ad_files.cpp|versionNotice Process Report an unsupported AD installation once per process across campaign changes.

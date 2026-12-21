@@ -214,6 +214,46 @@ static void Host_God_f (void)
 	//johnfitz
 }
 
+// QVR BEGIN: infstamina, the infinite stamina cheat (god's rules; vr_fatigue.cpp)
+/*
+==================
+Host_InfStamina_f
+
+QVR: infstamina: every stamina the player has stays full (vr_fatigue.cpp). God's rules: not in deathmatch, his own.
+==================
+*/
+static void Host_InfStamina_f (void)
+{
+	qboolean on;
+
+	if (cmd_source == src_command)
+	{
+		Cmd_ForwardToServer ();
+		return;
+	}
+
+	if (pr_global_struct->deathmatch)
+		return;
+	if (SV_HeldUntilSpawned ())
+		return;
+
+	switch (Cmd_Argc())
+	{
+	case 1:
+		on = !VR_InfiniteStamina (sv_player);
+		break;
+	case 2:
+		on = Q_atof(Cmd_Argv(1)) != 0;
+		break;
+	default:
+		Con_Printf("infstamina [value] : toggle infinite stamina. values: 0 = off, 1 = on\n");
+		return;
+	}
+	VR_SetInfiniteStamina (sv_player, on);
+	SV_ClientPrintf (on ? "Infinite stamina ON\n" : "Infinite stamina OFF\n");
+}
+// QVR END
+
 /*
 ==================
 Host_Notarget_f
@@ -2223,6 +2263,7 @@ void Host_InitCommands (void)
 	Cmd_AddCommand ("quit", Host_Quit_f);
 	Cmd_AddCommand_ClientCommand ("god", Host_God_f);
 	Cmd_AddCommand_ClientCommand ("notarget", Host_Notarget_f);
+	Cmd_AddCommand_ClientCommand ("infstamina", Host_InfStamina_f); // QVR
 	Cmd_AddCommand_ClientCommand ("fly", Host_Fly_f);
 	Cmd_AddCommand ("map", Host_Map_f);
 	Cmd_AddCommand ("restart", Host_Restart_f);
