@@ -159,6 +159,38 @@
     };
 }
 
+// Gore > Dynamic Blood (vr_bloodflow.cpp, vr_decals.cpp, vr_particles_blood.cpp): dynamic pooling & gravity flow,
+// corpse/prop/foot smearing, wet reflective sheen, and lingering impact mist haze. Fine-grained physics constants
+// live under Debug > Tunables > Gore > Dynamic Blood.
+[[nodiscard]] za::Vector<Item> pageDynamicBlood()
+{
+    return {
+        header("Blood Flow and Propagation"),
+        row(opt::vr_gore_flow),
+        row(opt::vr_gore_flow_branch),
+        row(opt::vr_gore_flow_max).developer(),
+        header("Blood Smearing"),
+        row(opt::vr_gore_smear),
+        header("Wet Blood Sheen"),
+        row(opt::vr_gore_sheen),
+        row(opt::vr_gore_sheen_max),
+        row(opt::vr_gore_sheen_min),
+        row(opt::vr_gore_sheen_dry),
+        header("Impact Mist Haze"),
+        row(opt::vr_gore_mist_haze),
+        header("Tools"),
+        command("Spawn Blood Flow Ahead", "vr_bloodflow_test")
+            .developer()
+            .help("vr_bloodflow_test: spawns a corpse pool or wall rivulets on the surface ahead."),
+        command("Spawn Blood Smear Ahead", "vr_bloodflow_test smear")
+            .developer()
+            .help("vr_bloodflow_test smear: places a test blood smear on the surface ahead."),
+        command("Print Blood Flow Stats", "vr_bloodflow_info")
+            .developer()
+            .help("vr_bloodflow_info: prints active fronts, total segments, branches, ledge wraps, and smears."),
+    };
+}
+
 // Gore (vr_gore.cpp, vr_decals.cpp, vr_bodyblood.cpp; the QC's gibs sticking: vr_carry.qc).
 [[nodiscard]] za::Vector<Item> pageGore()
 {
@@ -183,6 +215,8 @@
         row(opt::vr_gore_pools),
         row(opt::vr_gore_drips),
         row(opt::vr_gore_wound_drips),
+        open("Dynamic Blood", pageIndex(pageDynamicBlood))
+            .help("Dynamic blood pooling and gravity flow down slopes and walls, corpse and prop smearing, wet reflective sheen, and lingering impact mist haze."),
         header("Debris and Gib Speed"),
         row(opt::vr_gore_stick_thrown),
         row(opt::vr_head_flies),

@@ -1,6 +1,7 @@
 // vr_bloodprints.cpp -- see vr_bloodprints.hpp.
 
 #include "vr_bloodprints.hpp"
+#include "vr_bloodflow.hpp"
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
 #include "vr_trace_client.hpp"
@@ -202,6 +203,14 @@ void footDown_(int side, const glm::vec3& ankle, const glm::vec3& toe, float sol
     {
         st.feetFrom = st.feetLeft = za::clamp(static_cast<int>(vr_footprint_count.value), 1, 32);
         st.refills++;
+        if (pool && bloodflow::smearEnabled())
+        {
+            // Stepping through a blood pool smudges and drags blood out along the step direction!
+            const float size = za::clamp(vr_footprint_size.value, 0.5f, 2.f);
+            const float len  = length * size;
+            const float w    = len * bootWidth;
+            bloodflow::smear(centre + fwd * (len * 0.4f), normal, fwd, w * 1.15f, len * 1.35f, 0.9f);
+        }
         if (debug())
         {
             Con_Printf("bloodprints: feet bloodied (%s %d) at %.1f %.1f %.1f\n",
@@ -520,11 +529,21 @@ void handFrame(int hand, const avatar::HandPose& hp)
                    touch ? "touching" : "free",
                    prop ? " a prop" : "");
     }
-    const bool fresh = touch && (!h.touching || glm::distance(where, h.at) > slideAgain * m2w);
+    const bool slid  = touch && h.touching && glm::distance(where, h.at) > slideAgain * m2w;
+    const bool fresh = touch && (!h.touching || slid);
     h.touching       = touch;
     if (!fresh || (h.printed >= 0.0 && cl.time - h.printed < printGap && cl.time >= h.printed))
     {
         return;
+    }
+    if (!prop && slid && bloodflow::smearEnabled())
+    {
+        const glm::vec3 slideVec = where - h.at;
+        const float     slideLen = glm::length(slideVec);
+        if (slideLen > 2.f)
+        {
+            bloodflow::smear((where + h.at) * 0.5f, normal, slideVec, width * 1.15f, slideLen * 1.25f, za::min(h.blood, 1.f));
+        }
     }
     if (prop)
     {

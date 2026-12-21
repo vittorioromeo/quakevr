@@ -4371,3 +4371,37 @@ QVR_TUNABLE(vr_soundmix_physics, "-1") // the Sound Mixer: props knocking, scrap
 QVR_TUNABLE(vr_soundmix_interface, "-2") // the Sound Mixer: menu, notices, secrets, the gadget, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_voice, "1") // the Sound Mixer: the other players' voices, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_doom, "0") // the Sound Mixer: Doom on the wrist, dB (0: as made; docs/vr-port/SOUND_MIX.md)
+
+// Gore > Dynamic Blood - Flow
+QVR_TUNABLE(vr_gore_flow_flat_interval, "0.62") // seconds between flow steps on flat ground
+QVR_TUNABLE(vr_gore_flow_slope_interval, "0.19") // seconds between flow steps on slanted surfaces
+QVR_TUNABLE(vr_gore_flow_wall_interval, "0.14") // seconds between flow steps on vertical walls
+QVR_TUNABLE(vr_gore_flow_flat_drain, "0.145") // blood volume drained per step on flat ground (higher: shorter pool)
+QVR_TUNABLE(vr_gore_flow_slope_drain, "0.022") // blood volume drained per step on slanted surfaces
+QVR_TUNABLE(vr_gore_flow_wall_drain, "0.015") // blood volume drained per step on vertical walls
+QVR_TUNABLE(vr_gore_flow_width, "1.0") // width multiplier for primary and branched blood flows
+QVR_TUNABLE(vr_gore_flow_volume, "1.0") // starting blood volume multiplier for corpse pools and wall runs
+QVR_TUNABLE(vr_gore_flow_wobble, "1.0") // organic meandering twistiness multiplier for flowing rivulets
+QVR_TUNABLE(vr_gore_flow_thin_tail, "0.42") // remaining volume fraction below which flow switches to thin tail rivulets
+QVR_TUNABLE(vr_gore_flow_max_depth, "3") // max recursive branch depth (0: no branches, 3: primary -> medium -> thin -> fine)
+QVR_TUNABLE(vr_gore_flow_ledge_branches, "2") // max extra side rivulets spawned when blood spills over a 90-degree ledge
+
+// Gore > Dynamic Blood - Smearing
+QVR_TUNABLE(vr_gore_smear_step, "4.5") // travel distance in world units between smear stamps
+QVR_TUNABLE(vr_gore_smear_overlap, "1.95") // length overlap multiplier between consecutive smear stamps
+QVR_TUNABLE(vr_gore_smear_width, "1.0") // width multiplier for corpse, gib, prop, and foot blood smears
+QVR_TUNABLE(vr_gore_smear_drain, "0.025") // blood charge lost per smear step when dragging a bloody body
+QVR_TUNABLE(vr_gore_smear_drops, "0.30") // probability of satellite blood droplets beside each smear stamp
+
+// Gore > Dynamic Blood - Spurts and Gib Trails
+QVR_TUNABLE(vr_gore_splat_grow, "0.18") // seconds for blood splats and drops to splash-grow from 10% to 100%
+QVR_TUNABLE(vr_gore_splat_trail_dots, "3") // max connecting floor droplets/streaks from hit origin to landing splat (0: off)
+QVR_TUNABLE(vr_gore_gib_ribbon, "1") // flying gib blood-waterfall ribbon trails (0: off, 1: on)
+QVR_TUNABLE(vr_gore_gib_ribbon_width, "1.0") // thickness multiplier for flying gib blood ribbons
+QVR_TUNABLE(vr_gore_gib_ribbon_life, "0.44") // average lifetime in seconds of flying gib ribbon segments
+QVR_TUNABLE(vr_gore_gib_ribbon_stain_gap, "0.065") // seconds between world geometry stains under a flying gib (0: off)
+
+// Gore > Dynamic Blood - Impact Mist Haze
+QVR_TUNABLE(vr_gore_mist_haze_life, "1.0") // lifetime multiplier for lingering impact mist haze clouds
+QVR_TUNABLE(vr_gore_mist_haze_size, "1.0") // puff size multiplier for lingering impact mist haze clouds
+QVR_TUNABLE(vr_gore_mist_haze_drops, "1.0") // count multiplier for suspended micro-aerosol droplets in impact mist

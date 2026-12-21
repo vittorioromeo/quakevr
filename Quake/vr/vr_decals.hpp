@@ -86,7 +86,9 @@ enum class Mark
     Pool,
     Splotch,
     Footprint, // a bloody boot print (vr_bloodprints.cpp): `along` its toes' way, `aspect` its length over its width,
-    Handprint // a bloody hand print: `along` its fingers' way; `variant` 0 strong .. the most worn, `mirror` the other hand
+    Handprint, // a bloody hand print: `along` its fingers' way; `variant` 0 strong .. the most worn, `mirror` the other hand
+    Smear, // a dragged/smeared blood streak (vr_bloodflow.cpp, vr_bloodprints.cpp): striated along `along`
+    Flow // a crawling blood rivulet/tendril segment (vr_bloodflow.cpp): organic stream tapering into a teardrop head at +along
 };
 
 struct MarkOptions

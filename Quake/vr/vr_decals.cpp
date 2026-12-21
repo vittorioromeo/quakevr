@@ -47,6 +47,8 @@
 #include "vr_particles.hpp"
 #include "vr_flatxhair.hpp"
 #include "vr_gfx.hpp"
+#include "vr_bloodflow.hpp"
+#include "vr_bloodstream.hpp"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"
 #include "vr_hands.hpp"
@@ -113,25 +115,27 @@ enum DecalsKind : int
     // the thumb +y: a right hand seen from its back), strong and faint.
     Footprint,
     Handprint,
+    Smear, // dragged/smeared blood streak along +x (corpses, gibs, props, boots, hands)
+    Flow,  // crawling blood rivulet segment along +x, tapering into a teardrop head
     KindCount
 };
 
-// The gore's own kinds (Splatter to Splotch, and the prints): big, drawn by goreTexel.
+// The gore's own kinds (Splatter to Splotch, prints, smears, flows): big, drawn by goreTexel / printTexel / smearTexel / flowTexel.
 [[nodiscard]] constexpr bool goreKind(int kind)
 {
-    return (kind >= Splatter && kind <= Splotch) || kind == Footprint || kind == Handprint;
+    return (kind >= Splatter && kind <= Splotch) || kind == Footprint || kind == Handprint || kind == Smear || kind == Flow;
 }
 
 // The atlas: 8 x 5 cells of 256 texels (2048 x 1280 RGBA, mipmapped: 14 MB). Blood splats 0-5, drops 6-7, scorches
 // 8-10, chips 11-15, splatters 16-19, streaks 20-22, pools 23-25, splotches 26-28, scuffs 29-30, footprints 31-33,
-// handprints 34-35 (36-39 free).
+// handprints 34-35, smears 36-37, flows 38-39.
 constexpr int cellSize             = 256;
 constexpr int cellsPerRow          = 8;
 constexpr int cellRows             = 5;
 constexpr int atlasWidth           = cellSize * cellsPerRow;
 constexpr int atlasHeight          = cellSize * cellRows;
-constexpr int firstCell[KindCount] = {0, 6, 8, 11, 16, 20, 23, 26, 29, 31, 34};
-constexpr int cellCount[KindCount] = {6, 2, 3, 5, 4, 3, 3, 3, 2, 3, 2};
+constexpr int firstCell[KindCount] = {0, 6, 8, 11, 16, 20, 23, 26, 29, 31, 34, 36, 38};
+constexpr int cellCount[KindCount] = {6, 2, 3, 5, 4, 3, 3, 3, 2, 3, 2, 2, 2};
 // Every kind has cells, contiguous, and they all fit in the atlas (buildAtlas writes each cell's texels; a cell past
 // the last row would write past the image).
 constexpr bool atlasCellsValid()
@@ -519,8 +523,8 @@ struct GoreShape
     return d;
 }
 
-// A gore cell's shape, variant `seed` (frand seeded by it).
-[[nodiscard]] GoreShape goreShape(DecalsKind kind)
+// A gore cell's shape, variant `seed` (frand seeded by it); `variant` is 0..cellCount[kind]-1.
+[[nodiscard]] GoreShape goreShape(DecalsKind kind, int variant = 0)
 {
     GoreShape s;
     switch (kind)
@@ -574,19 +578,32 @@ struct GoreShape
         }
         case Pool:
         {
-            s.edge  = 0.6f;
-            s.lobes = 5 + static_cast<int>(frand() * 3.f);
+            // Organic, multi-lobe pool (never a plain circle): irregular main mass, 3-4 protruding liquid fingers,
+            // and scattered satellite drops around the rim.
+            s.edge            = 0.48f;
+            s.lobes           = 6 + static_cast<int>(frand() * 4.f);
+            const int fingers = 3 + static_cast<int>(frand() * 3.f);
+            for (int i = 0; i < fingers; i++)
+            {
+                const float     a = (static_cast<float>(i) + frand() * 0.7f) / fingers * 6.2831853f;
+                const glm::vec2 dir{za::cos(a), za::sin(a)};
+                const float     len = 0.56f + 0.28f * frand();
+                const float     w0  = 0.14f + 0.08f * frand();
+                const float     w1  = 0.06f + 0.06f * frand();
+                s.capsules.pushBack({dir * 0.25f, dir * len, w0, w1});
+                s.ellipses.pushBack({dir * (len + 0.02f), glm::vec2{w1 * 1.25f, w1 * (0.95f + 0.35f * frand())}});
+            }
             for (int i = 0; i < 4; i++)
             {
                 const float     a = frand() * 6.2831853f;
                 const glm::vec2 dir{za::cos(a), za::sin(a)};
-                s.ellipses.pushBack({dir * (0.5f + 0.15f * frand()), glm::vec2{0.14f + 0.1f * frand()}});
+                s.ellipses.pushBack({dir * (0.42f + 0.16f * frand()), glm::vec2{0.12f + 0.1f * frand()}});
             }
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 16; i++)
             {
                 const float a = frand() * 6.2831853f;
-                s.ellipses.pushBack({glm::vec2{za::cos(a), za::sin(a)} * (0.78f + 0.12f * frand()),
-                                     glm::vec2{0.015f + 0.025f * frand()}});
+                s.ellipses.pushBack({glm::vec2{za::cos(a), za::sin(a)} * (0.72f + 0.18f * frand()),
+                                     glm::vec2{0.012f + 0.028f * frand()}});
             }
             break;
         }
@@ -616,25 +633,69 @@ struct GoreShape
         }
         case Splotch:
         {
-            // A ragged blot, spikes thrown out from it ending in drops, drops round it.
-            s.edge           = 0.3f;
-            s.lobes          = 7 + static_cast<int>(frand() * 5.f);
-            const int spikes = 8 + static_cast<int>(frand() * 6.f);
+            // A ragged central blot with sharp directional burst rays tapering into satellite droplets (impact/corpse spray).
+            s.edge           = 0.28f;
+            s.lobes          = 8 + static_cast<int>(frand() * 5.f);
+            const int spikes = 11 + static_cast<int>(frand() * 7.f);
             for (int i = 0; i < spikes; i++)
             {
-                const float     a = (static_cast<float>(i) + frand() * 0.8f) / spikes * 6.2831853f;
+                const float     a = (static_cast<float>(i) + frand() * 0.75f) / spikes * 6.2831853f;
                 const glm::vec2 dir{za::cos(a), za::sin(a)};
-                const float     len = 0.5f + 0.4f * frand();
-                const float     w   = 0.045f + 0.04f * frand();
-                s.capsules.pushBack({dir * 0.2f, dir * len, w, w * 0.25f});
-                s.ellipses.pushBack({dir * (len + 0.03f), glm::vec2{w * (0.5f + 0.4f * frand())}});
+                const float     len = 0.45f + 0.46f * frand();
+                const float     w   = 0.036f + 0.038f * frand();
+                s.capsules.pushBack({dir * 0.16f, dir * len, w, w * 0.18f});
+                // Satellite droplets continuing along the ray's ballistic path.
+                const float tail = za::min(0.92f, len + 0.04f + 0.08f * frand());
+                s.ellipses.pushBack({dir * tail, glm::vec2{w * (0.45f + 0.4f * frand())}});
+                if (frand() < 0.5f && tail + 0.07f < 0.94f)
+                {
+                    s.ellipses.pushBack({dir * (tail + 0.06f), glm::vec2{w * 0.35f}});
+                }
             }
-            for (int i = 0; i < 26; i++)
+            for (int i = 0; i < 36; i++)
             {
                 const float a = frand() * 6.2831853f;
-                s.ellipses.pushBack(
-                    {glm::vec2{za::cos(a), za::sin(a)} * (0.4f + 0.5f * frand()), glm::vec2{0.01f + 0.03f * frand()}});
+                s.ellipses.pushBack({glm::vec2{za::cos(a), za::sin(a)} * (0.35f + 0.57f * frand()),
+                                     glm::vec2{0.008f + 0.026f * frand()}});
             }
+            break;
+        }
+        case Flow:
+        {
+            // Variant 0: thick meaty primary blood flow (0.36 -> 0.25); Variant 1: delicate thin tail rivulet (0.16 ->
+            // 0.09) so flows start thick and taper into crisp thin tendrils with teardrop tips.
+            const bool  thin = (variant > 0);
+            const float ph   = frand() * 6.2831853f;
+            const int   n    = 6;
+            const float rA   = thin ? 0.16f : 0.36f;
+            const float rB   = thin ? 0.09f : 0.24f;
+            glm::vec2   prev{-0.80f, (thin ? 0.04f : 0.05f) * za::sin(ph)};
+            for (int i = 1; i <= n; i++)
+            {
+                const float t = static_cast<float>(i) / static_cast<float>(n);
+                const float x = -0.80f + t * 1.44f;
+                const float y = (thin ? 0.09f : 0.08f) * za::sin(t * 4.8f + ph) + 0.04f * za::sin(t * 10.5f + ph * 1.7f);
+                const float     r0 = glm::mix(rA, rB, static_cast<float>(i - 1) / static_cast<float>(n));
+                const float     r1 = glm::mix(rA, rB, t);
+                const glm::vec2 cur{x, y};
+                s.capsules.pushBack({prev, cur, r0, r1});
+                prev = cur;
+            }
+            // Bulbous teardrop head at the leading +x tip.
+            s.ellipses.pushBack(
+                {prev + glm::vec2{thin ? 0.05f : 0.07f, 0.f}, thin ? glm::vec2{0.11f, 0.13f} : glm::vec2{0.24f, 0.27f}});
+            if (!thin)
+            {
+                const float bx = -0.35f + 0.55f * frand();
+                const float by = (frand() < 0.5f ? -1.f : 1.f) * (0.20f + 0.10f * frand());
+                s.ellipses.pushBack({{bx, by}, {0.22f + 0.06f * frand(), 0.16f + 0.06f * frand()}});
+            }
+            break;
+        }
+        case Smear:
+        {
+            // Symmetric base capsule for smearTexel so chained smear segments tile seamlessly with zero head/tail banding.
+            s.capsules.pushBack({{-0.76f, 0.f}, {0.76f, 0.f}, 0.42f, 0.42f});
             break;
         }
         default:
@@ -643,22 +704,55 @@ struct GoreShape
     return s;
 }
 
-// What the surface is multiplied by at `p` (-1..1) for a gore cell: blood, darker where it is thick
-// (deep inside the shape), a pool darker still.
+// What the surface is multiplied by at `p` (-1..1) for a gore cell: rich oxblood-crimson with fractal-perturbed
+// crisp liquid edges, darker where thick (deep inside the shape), and a subtle meniscus rim.
 [[nodiscard]] glm::vec3 goreTexel(DecalsKind kind, int seed, const GoreShape& s, glm::vec2 p)
 {
-    const float d = goreDistance(s, seed, p);
-    if (d > 0.02f)
+    // Multi-octave organic edge displacement so pools/flows/splatters have craggy, believable liquid contours
+    // instead of smooth geometric circles.
+    const float edgeAmp = kind == Pool ? 0.065f : kind == Flow ? 0.042f : 0.022f;
+    const float crag    = (noise(p * 7.5f, seed + 11) - 0.5f) * 0.6f + (noise(p * 19.f, seed + 17) - 0.5f) * 0.3f +
+                          (noise(p * 43.f, seed + 23) - 0.5f) * 0.1f;
+    const float d       = goreDistance(s, seed, p) + crag * edgeAmp;
+    if (d > 0.018f)
     {
         return glm::vec3{1.f};
     }
-    const float     cover = smoothstep(0.012f, -0.012f, d);
-    const float     thick = smoothstep(0.f, kind == Pool ? -0.25f : -0.07f, d);
-    const float     alpha = cover * (0.84f + 0.1f * noise(p * 14.f, seed) + 0.06f * noise(p * 45.f, seed + 1));
-    const glm::vec3 thin  = kind == Pool ? glm::vec3{0.72f, 0.04f, 0.03f} : glm::vec3{0.8f, 0.05f, 0.04f};
-    const glm::vec3 deep  = kind == Pool ? glm::vec3{0.38f, 0.015f, 0.01f} : glm::vec3{0.42f, 0.02f, 0.015f};
-    const glm::vec3 color = glm::mix(thin, deep, thick * (0.75f + 0.25f * noise(p * 6.f, seed + 2)));
+    // Crisp liquid meniscus edge (tighter AA band than before).
+    const float cover = smoothstep(0.008f, -0.008f, d);
+    const float thick = smoothstep(0.f, kind == Pool ? -0.18f : kind == Flow ? -0.10f : -0.06f, d);
+    const float rim   = smoothstep(-0.045f, -0.006f, d) * smoothstep(0.008f, -0.004f, d);
+    const float alpha = cover * (0.88f + 0.08f * noise(p * 16.f, seed) + 0.04f * noise(p * 48.f, seed + 1));
+    const glm::vec3 thin = kind == Pool || kind == Flow ? glm::vec3{0.66f, 0.026f, 0.018f} : glm::vec3{0.76f, 0.038f, 0.028f};
+    const glm::vec3 deep = kind == Pool || kind == Flow ? glm::vec3{0.26f, 0.008f, 0.006f} : glm::vec3{0.34f, 0.012f, 0.009f};
+    glm::vec3 color = glm::mix(thin, deep, thick * (0.72f + 0.28f * noise(p * 7.f, seed + 2)));
+    // Slight darker coagulated meniscus right at the liquid boundary.
+    color = glm::mix(color, deep * 0.85f, rim * 0.35f);
     return glm::mix(glm::vec3{1.f}, color, za::clamp(alpha, 0.f, 1.f));
+}
+
+// A dragged/smeared blood streak (Smear): symmetric longitudinal brush-drag striations with smooth feathering at
+// BOTH ends (-x and +x) and uniform oxblood thickness across the core so chained segments merge seamlessly via min().
+[[nodiscard]] glm::vec3 smearTexel(int seed, const GoreShape& s, glm::vec2 p)
+{
+    const float wobble = (noise(glm::vec2{p.x * 2.2f, p.y * 4.5f}, seed + 5) - 0.5f) * 0.10f;
+    const float d      = goreDistance(s, seed, glm::vec2{p.x, p.y + wobble});
+    if (d > 0.08f)
+    {
+        return glm::vec3{1.f};
+    }
+    const float     endFade  = smoothstep(0.92f, 0.42f, za::fabs(p.x));
+    const float     envelope = smoothstep(0.06f, -0.14f, d) * endFade;
+    const float     stria1   = noise(glm::vec2{p.x * 1.6f, p.y * 18.f}, seed + 1);
+    const float     stria2   = noise(glm::vec2{p.x * 3.2f, p.y * 38.f}, seed + 2);
+    const float     stria    = stria1 * 0.65f + stria2 * 0.35f;
+    const float     edgeDist = za::clamp(za::fabs(p.y + wobble) / 0.44f, 0.f, 1.f);
+    const float     thresh   = glm::mix(0.14f, 0.48f, edgeDist * edgeDist);
+    const float     bands    = smoothstep(thresh - 0.12f, thresh + 0.12f, stria);
+    const float     alpha    = za::clamp(envelope * bands * 0.90f, 0.f, 1.f);
+    const float     thick    = smoothstep(0.f, -0.20f, d) * (1.f - 0.45f * edgeDist);
+    const glm::vec3 color    = glm::mix(glm::vec3{0.58f, 0.024f, 0.018f}, glm::vec3{0.26f, 0.008f, 0.006f}, thick);
+    return glm::mix(glm::vec3{1.f}, color, alpha);
 }
 
 // A print's texel (Footprint, Handprint), variant `variant` (0 the strongest; the later ones more worn): the gore's
@@ -783,7 +877,8 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
             }
 
             // The gore's shapes.
-            const GoreShape gore = goreKind(kind) ? goreShape(static_cast<DecalsKind>(kind)) : GoreShape{};
+            const GoreShape gore = goreKind(kind) ? goreShape(static_cast<DecalsKind>(kind), cell - firstCell[kind])
+                                                  : GoreShape{};
 
             const int ox = (cell % cellsPerRow) * cellSize, oy = (cell / cellsPerRow) * cellSize;
             for (int y = 0; y < cellSize; y++)
@@ -799,6 +894,10 @@ jobs::Site atlasSite{"decal atlas"}; // (its parallelFor: vr_jobs_sites)
                     else if (kind == Footprint || kind == Handprint)
                     {
                         f = printTexel(static_cast<DecalsKind>(kind), cell - firstCell[kind], seed, gore, p);
+                    }
+                    else if (kind == Smear)
+                    {
+                        f = smearTexel(seed, gore, p);
                     }
                     else if (goreKind(kind))
                     {
@@ -1674,7 +1773,10 @@ void drip(const glm::vec3& org)
     {
         // Low over the floor (sliding, rolling, carried low) a smear; from higher, smaller drops. As
         // big as Quake's gibs call for (a gib is 10-30 units across).
-        add(BloodDrop, where, normal, f * 128.f < 16.f ? random(12.f, 20.f) : random(8.f, 15.f));
+        MarkOptions o;
+        o.grow     = 0.14f;
+        o.growFrom = 0.10f;
+        add(BloodDrop, where, normal, f * 128.f < 16.f ? random(12.f, 20.f) : random(8.f, 15.f), o);
     }
 }
 
@@ -1695,7 +1797,10 @@ void splat(const glm::vec3& from, const glm::vec3& to, const glm::vec3& oldVeloc
     // With the gore (vr_gore), a big splat, runs down a wall, drips from a ceiling.
     if (!gore::gibImpact(where, normal, strength, oldVelocity))
     {
-        add(Blood, where, normal, za::clamp(16.f + strength * 0.03f, 16.f, 40.f));
+        MarkOptions o;
+        o.grow     = 0.15f;
+        o.growFrom = 0.10f;
+        add(Blood, where, normal, za::clamp(16.f + strength * 0.03f, 16.f, 40.f), o);
     }
 
     // Quake VR's blood (Quake's own with vr_particles 0).
@@ -1717,13 +1822,16 @@ void drop(const glm::vec3& org, float size)
     if (vr_decals.value && cl.worldmodel &&
         hitWorld(org + glm::vec3{0, 0, 2}, org - glm::vec3{0, 0, 16}, where, normal, f) && normal.z > 0.6f)
     {
-        add(BloodDrop, where, normal, size);
+        MarkOptions o;
+        o.grow     = 0.12f;
+        o.growFrom = 0.10f;
+        add(BloodDrop, where, normal, size, o);
     }
 }
 
 bool place(Mark mark, const glm::vec3& where, const glm::vec3& normal, float size, const MarkOptions& o)
 {
-    constexpr DecalsKind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint};
+    constexpr DecalsKind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint, Smear, Flow};
     const bool placed = vr_decals.value && cl.worldmodel && add(kinds[static_cast<int>(mark)], where, normal, size, o);
     if (placed && mark == Mark::Pool)
     {
@@ -1734,7 +1842,7 @@ bool place(Mark mark, const glm::vec3& where, const glm::vec3& normal, float siz
 
 int variants(Mark mark)
 {
-    constexpr DecalsKind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint};
+    constexpr DecalsKind kinds[] = {Blood, BloodDrop, Splatter, Streak, Pool, Splotch, Footprint, Handprint, Smear, Flow};
     return cellCount[kinds[static_cast<int>(mark)]];
 }
 
@@ -2009,7 +2117,10 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
             const float size = za::clamp(8.f + count * 0.4f, 8.f, 28.f);
             if (hitWorld(org, org - glm::vec3{0, 0, 160}, where, normal, f) && normal.z > 0.6f)
             {
-                add(Blood, where, normal, size * (0.8f + f * 0.6f)); // the farther it falls, the wider it spreads
+                MarkOptions o;
+                o.grow     = 0.16f;
+                o.growFrom = 0.10f;
+                add(Blood, where, normal, size * (0.8f + f * 0.6f), o); // the farther it falls, the wider it spreads
             }
             // (With the gore, its sprays mark the walls: vr_gore.cpp.)
             const float     a    = random(0.f, 6.2831853f);
@@ -2017,7 +2128,10 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
                                                               : glm::vec3{za::cos(a), za::sin(a), random(-0.3f, 0.2f)};
             if (gore::level() == 0 && hitWorld(org, org + glm::normalize(side) * 72.f, where, normal, f))
             {
-                add(Blood, where, normal, size * 0.7f);
+                MarkOptions o;
+                o.grow     = 0.16f;
+                o.growFrom = 0.10f;
+                add(Blood, where, normal, size * 0.7f, o);
             }
             break;
         }
@@ -2731,7 +2845,10 @@ void bakeSettled()
             {
                 continue;
             }
-            const double settled = d.born + za::max(0.1f, d.grow, d.darken > 0.f ? za::max(d.grow, 8.f) : 0.f);
+            // Bake non-pool marks into the permanent layer as soon as their grow-in finishes (instead of sitting in the
+            // live ring for 8 full seconds), so heavy gore/flow/smearing never overflows vr_decal_max or vr_decal_bucket_max.
+            const bool isPool = d.cell >= firstCell[Pool] && d.cell < firstCell[Pool] + cellCount[Pool];
+            const double settled = d.born + za::max(0.25f, d.grow, (isPool && d.darken > 0.f) ? za::max(d.grow, 8.f) : 0.f);
             if (d.brush == 0 && !d.permTried && cl.time >= settled && permdecals::pendingPages() < budget)
             {
                 if (permdecals::bakeWorld(stampOf(d)) > 0)
@@ -3258,7 +3375,7 @@ void count_f()
     }
     Con_Printf(
         "%d decals: %d blood, %d drops, %d scorch, %d chips, %d splatters, %d streaks, %d pools, %d splotches, %d "
-        "scuffs, %d footprints, %d handprints\n",
+        "scuffs, %d footprints, %d handprints, %d smears, %d flows\n",
         static_cast<int>(decals.size()),
         kinds[Blood],
         kinds[BloodDrop],
@@ -3270,7 +3387,9 @@ void count_f()
         kinds[Splotch],
         kinds[Scuff],
         kinds[Footprint],
-        kinds[Handprint]);
+        kinds[Handprint],
+        kinds[Smear],
+        kinds[Flow]);
     Con_Printf(
         "%d carved (vr_decal_carve %g, style %g): %d pits, %d nail holes, %d blast craters, %d melee dents, %d "
         "blade grooves\n",
@@ -3518,6 +3637,10 @@ void liveStamps(za::Vector<permdecals::Stamp>& out)
 // density, vr_gib_blood_trail; fewer drops).
 void limbTrail(int key, const glm::vec3& at, bool bleeds)
 {
+    if (bloodflow::smearEnabled())
+    {
+        bloodflow::trackMover(0x10000 + key, at, bleeds, 8.f);
+    }
     if (!vr_ragdoll_blood.value || !vr_gib_blood.value || !cl.worldmodel)
     {
         return;
@@ -3655,6 +3778,10 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     }
     const entity_t& e = cl_entities[ent];
     const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
+    if (bloodflow::smearEnabled())
+    {
+        bloodflow::trackMover(ent, o, true, 6.f);
+    }
 
     // Forgotten when not seen for a second.
     if (host_framecount - gibsPrunedFrame > 100 || host_framecount < gibsPrunedFrame)
@@ -3702,6 +3829,10 @@ extern "C" int VR_GibTrail(int ent, int zombie)
     const float travelled = glm::distance(g.origin, o);
     if (density > 0.f && travelled > 0.01f)
     {
+        if (g.moving && !zombie && glm::length(g.velocity) > 65.f)
+        {
+            bloodstream::gibTrailRibbon(ent, o, g.velocity);
+        }
         const glm::vec3 dir = (o - g.origin) / travelled;
         if (ours)
         {
@@ -3831,6 +3962,24 @@ extern "C" void VR_DecalCarveFrame(float out[4])
     const float style = vr_decal_carve_style.value < 0.f ? 3.f : za::clamp(za::floor(vr_decal_carve_style.value), 0.f, 2.f);
     out[2] = za::clamp(za::floor(vr_decal_carve_steps.value), 4.f, 64.f) + 128.f * style;
     out[3] = za::max(vr_decal_carve_fade.value, 16.f);
+}
+
+// R_SetupView: wet/glossy blood decal sheen (BloodSheen, vr_glsl_world.h): x permanent min sheen, y fresh max sheen,
+// z seconds for live blood to settle from max to min, w enabled.
+extern "C" void VR_BloodSheenFrame(float out[4])
+{
+    using namespace qvr;
+    const float master = vr_decals.value != 0.f ? za::clamp(vr_gore_sheen.value, 0.f, 2.f) : 0.f;
+    if (master <= 0.f)
+    {
+        out[0] = out[1] = out[3] = 0.f;
+        out[2]                   = 1.f;
+        return;
+    }
+    out[0] = za::clamp(vr_gore_sheen_min.value, 0.f, 2.f) * master;
+    out[1] = za::clamp(vr_gore_sheen_max.value, 0.f, 2.f) * master;
+    out[2] = za::max(vr_gore_sheen_dry.value, 1.f);
+    out[3] = 1.f;
 }
 
 // R_DrawBrushModels_Real: the marks (3), their grid (4) and the atlas (unit 14) for the world's shader.

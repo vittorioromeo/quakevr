@@ -1178,6 +1178,7 @@ void R_SetupView (void)
 	VR_ProfileBegin ("decals frame"); // QVR: profile
 	VR_DecalsFrame (r_framedata.decalclock); // QVR: the decals on the world (vr/vr_decals.cpp)
 	VR_DecalCarveFrame (r_framedata.decalcarve); // QVR: ... carved (vr/vr_decals.cpp)
+	VR_BloodSheenFrame (r_framedata.bloodsheen); // QVR: ... wet blood sheen (vr/vr_decals.cpp)
 	VR_PermDecalsFrame (r_framedata.permdecals); // QVR: and those baked for good (vr/vr_permdecals.cpp)
 	VR_ProfileEnd (); // QVR
 	// QVR END

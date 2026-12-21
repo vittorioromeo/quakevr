@@ -134,6 +134,7 @@
 #include "vr_grasssound.hpp"
 #include "vr_grasshands.hpp"
 #include "vr_bloodprints.hpp"
+#include "vr_bloodflow.hpp"
 #include "vr_envmap.hpp"
 #include "vr_lighting.hpp"
 #include "vr_angvel.hpp"
@@ -3018,6 +3019,7 @@ extern "C" void VR_ClientInit()
     drips::registerCommands();             // vr_drips_info, vr_drips_soak, vr_drips_test, vr_drips_bleed_test
     playergore::registerCommands();        // vr_player_gore_info, vr_player_gore_test
     bloodprints::registerCommands();       // vr_bloodprints_test, vr_bloodprints_info
+    bloodflow::registerCommands();         // vr_bloodflow_info, vr_bloodflow_test
     Cmd_AddCommand("vr_gore_streams_info", bloodstream::info_f);
     Cmd_AddCommand("vr_dummy_gore_reset", wounds::dummyReset_f);
     Cmd_AddCommand("vr_memstats", VR_MemStats_f);

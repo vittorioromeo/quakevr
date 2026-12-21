@@ -64,6 +64,12 @@ void bind();
 // All gone (a new map, vr_cheats' clean up).
 void clear();
 
+// Promoted runtime brushes (geomod destruction, vr_brush_upload.cpp): find the static world surface coplanar with
+// a rebuilt brush face (`worldCentre`, outward `normal`) so untouched exterior faces around a carved hole keep their
+// baked permanent decals seamlessly right up to the hole's edge (-1 if none, e.g. newly carved interior rock).
+[[nodiscard]] int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal);
+void              vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4]);
+
 // vr_permdecal_info: the layer's pages, atlas and stamps.
 void info_f();
 

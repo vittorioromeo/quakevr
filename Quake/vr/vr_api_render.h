@@ -162,6 +162,7 @@ extern "C"
                                            // again if they came or went; the shader's clock (DecalClock)
     void VR_DecalCarveFrame(float out[4]); // R_SetupView: the carved decals' settings (DecalCarve: depth and rim
                                            // multipliers, steps, fade distance; x 0: off)
+    void VR_BloodSheenFrame(float out[4]); // R_SetupView: wet/glossy blood decal sheen (BloodSheen: min, max, dry, on)
     void VR_BindDecals(void);      // R_DrawBrushModels_Real: their buffers (3, 4) and atlas (unit 14) for the world's
                                    // shader; the permanent decals' table (10) and atlas (unit 18)
     void VR_GeomodBoxesBind(void); // R_DrawBrushModels_Real: the carved world's boxes (vr/vr_geomod_draw.cpp): their

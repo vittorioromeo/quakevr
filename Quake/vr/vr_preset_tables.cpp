@@ -241,6 +241,10 @@ constexpr presetcore::Row rows[] = {
     {&vr_gore_stick_thrown, {D, "0", "0"}},
     {&vr_gore_backsplatter, {D, "0", "0"}},
     {&vr_gore_mist, {D, "0", "0"}},
+    {&vr_gore_mist_haze, {D, "0", "0"}},
+    {&vr_gore_flow, {D, "0", "0"}},
+    {&vr_gore_smear, {D, "0", "0"}},
+    {&vr_gore_sheen, {D, "0", "0"}},
     {&vr_gib_blood, {D, "0", "0"}},
     {&vr_water_blood, {D, "0", "0"}},
     // Streams and spurts

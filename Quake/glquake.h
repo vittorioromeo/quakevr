@@ -506,6 +506,7 @@ typedef struct gpuframedata_s {
 	float	wind[6][4];	// QVR: the map's gusts of wind (vr/vr_wind.cpp VR_WindFrame), the grass's, the moss's, the boughs', the dust's
 	float	flash[3][4];	// QVR: lightning (vr/vr_lightning.cpp VR_LightningFrame; all 0: none alight)
 	float	bolt[31][4];	// QVR: ... its bolt's pieces (QVR_BOLT_SEGMENTS, asserted in R_UploadFrameData)
+	float	bloodsheen[4];	// QVR: wet/glossy blood decal sheen (vr/vr_decals.cpp VR_BloodSheenFrame): min, max, dry seconds, enabled
 	// QVR END
 } gpuframedata_t;
 

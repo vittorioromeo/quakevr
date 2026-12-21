@@ -749,9 +749,11 @@ namespace
 
 void bindWet()
 {
-    rainmap::Binding map;
-    const bool       wet = wetGate() != 0.f;
-    if ((!wet && !(lightning::lit() && lightning::wantsMap())) || !rainmap::bind(map)) // (a flash reads the map too)
+    rainmap::Binding map{};
+    const bool       wet        = wetGate() != 0.f;
+    const bool       bloodSheen = vr_gore_sheen.value > 0.f && vr_decals.value != 0.f;
+    const bool       hasMap     = (wet || (lightning::lit() && lightning::wantsMap())) && rainmap::bind(map);
+    if (!hasMap && !bloodSheen)
     {
         return;
     }
@@ -762,12 +764,14 @@ void bindWet()
         glm::vec4 map, dims, fall, sky, look, streak;
         glm::vec4 lights[QVR_WET_LIGHTS * 2];
     };
-    const wetlights::Lights mirrored = wet ? wetlights::frame() : wetlights::Lights{};
-    const float             strength = wetLights();
+    const wetlights::Lights mirrored = (wet || bloodSheen) ? wetlights::frame() : wetlights::Lights{};
+    const float             strength = wet ? wetLights() : (bloodSheen ? 1.f : 0.f);
     Block b{map.map,
             glm::vec4{map.dims.x, map.dims.y, state.now.wet, state.now.puddles},
-            glm::vec4{rainmap::slope(), za::cos(way), za::sin(way)},
-            glm::vec4{rainmap::skyLight() * glm::vec3{0.85f, 0.95f, 1.1f} + lightning::light() * 1.6f, 0.f},
+            glm::vec4{hasMap ? rainmap::slope() : glm::vec2{0.f}, za::cos(way), za::sin(way)},
+            glm::vec4{(hasMap ? rainmap::skyLight() : glm::vec3{0.22f, 0.25f, 0.30f}) * glm::vec3{0.85f, 0.95f, 1.1f} +
+                          lightning::light() * 1.6f,
+                      0.f},
             glm::vec4{za::clamp(vr_rain_wet_sheen.value, 0.f, 100.f),
                       za::clamp(vr_rain_wet_lobe.value, 0.05f, 8.f),
                       strength > 0.f ? static_cast<float>(mirrored.count) : 0.f,

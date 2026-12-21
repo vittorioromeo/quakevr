@@ -45,6 +45,10 @@
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 
+#ifndef GL_MIN
+    #define GL_MIN 0x8007
+#endif
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -147,11 +151,16 @@ struct BakeVertex
 };
 struct Pending
 {
-    za::Vector<za::Vector<BakeVertex>> quads, clears; // by layer
+    za::Vector<za::Vector<BakeVertex>> quads, bloodQuads, clears; // by layer
     za::SizeT                          quadCount = 0;
     za::Vector<za::U32>                table; // entries changed
     bool                               tableAll = false;
 };
+
+[[nodiscard]] constexpr bool isBloodCell(int cell)
+{
+    return cell >= 0 && (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31);
+}
 Pending pending;
 
 // What was baked, for the saves (in its model's space); the newest last.
@@ -328,6 +337,7 @@ void freeAllSlots(int layers)
         e = 0;
     }
     pending.quads.clear();
+    pending.bloodQuads.clear();
     pending.clears.clear();
     pending.quadCount = 0;
     pending.table.clear();
@@ -462,7 +472,8 @@ void quad(int slot, int px, int py, const Layout& l, const Stamp& s, const Frame
 {
     const float             density = map.density;
     float                   x0, x1, y0, y1;
-    za::Vector<BakeVertex>& out = layerList(pending.quads, corners(static_cast<za::U32>(slot), x0, x1, y0, y1));
+    auto&                   dst = isBloodCell(s.cell) ? pending.bloodQuads : pending.quads;
+    za::Vector<BakeVertex>& out = layerList(dst, corners(static_cast<za::U32>(slot), x0, x1, y0, y1));
     pending.quadCount++;
     // The slot's corners on the face: its page's texels, a texel of the neighbours' before.
     const float g0x = static_cast<float>(px * pageTexels - 1), g0y = static_cast<float>(py * pageTexels - 1);
@@ -1123,6 +1134,7 @@ glm::ivec4 scissorOf(za::SizeT k, int side)
     };
     add(pending.clears);
     add(pending.quads);
+    add(pending.bloodQuads);
     if (hi.x < lo.x || hi.y < lo.y)
     {
         return {0, 0, side, side};
@@ -1202,7 +1214,7 @@ void flush(unsigned decalAtlas)
     {
         (void)ensureAtlas(); // (vr_permdecal_atlas changed: made again at its size, what was baked baked again)
     }
-    const bool draws = anyIn(pending.quads) || anyIn(pending.clears);
+    const bool draws = anyIn(pending.quads) || anyIn(pending.bloodQuads) || anyIn(pending.clears);
     const bool textureOld = atlas.layers > 0 && (atlas.textureSize != atlas.size || atlas.textureLayers != atlas.layers);
     if (atlas.layers == 0 || (!draws && !textureOld && pending.table.empty() && !pending.tableAll))
     {
@@ -1247,7 +1259,8 @@ void flush(unsigned decalAtlas)
                 const za::SizeT k          = static_cast<za::SizeT>(layer);
                 const bool      clearsHere = k < pending.clears.size() && !pending.clears[k].empty();
                 const bool      quadsHere  = k < pending.quads.size() && !pending.quads[k].empty();
-                if (!clearsHere && !quadsHere)
+                const bool      bloodHere  = k < pending.bloodQuads.size() && !pending.bloodQuads[k].empty();
+                if (!clearsHere && !quadsHere && !bloodHere)
                 {
                     continue;
                 }
@@ -1272,6 +1285,16 @@ void flush(unsigned decalAtlas)
                     drawList(pending.quads[k]);
                     glBlendFunc(GL_ZERO, GL_SRC_COLOR); // (what GLS_BLEND_MULTIPLY set: the state cache's)
                 }
+                if (bloodHere)
+                {
+                    // Liquid union blending (GL_MIN): overlapping blood pools/flows/smears merge seamlessly
+                    // into one cohesive liquid mass instead of double-darkening at overlap seams.
+                    QVR_GPU_PROFILE("permdecal blood");
+                    GL_SetState(GLS_BLEND_MULTIPLY | state);
+                    GL_BlendEquationFunc(GL_MIN);
+                    drawList(pending.bloodQuads[k]);
+                    GL_BlendEquationFunc(GL_FUNC_ADD);
+                }
             }
         }
         glDisable(GL_SCISSOR_TEST); // (none in the 3D view)
@@ -1279,6 +1302,10 @@ void flush(unsigned decalAtlas)
         GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, 0);
     }
     for (za::Vector<BakeVertex>& v : pending.quads)
+    {
+        v.clear();
+    }
+    for (za::Vector<BakeVertex>& v : pending.bloodQuads)
     {
         v.clear();
     }
@@ -1309,6 +1336,61 @@ void clear()
     waiting.clear();
     counts = Counts{};
     freeAllSlots(atlas.layers > 0 ? 1 : 0); // (a new map: the atlas one layer again, at the next flush)
+}
+
+int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal)
+{
+    if (!laidOut() || !map.model || map.faces.empty())
+    {
+        return -1;
+    }
+    const qmodel_t* m = map.model;
+    const int       n = za::min(m->nummodelsurfaces, static_cast<int>(map.faces.size()));
+    for (int i = 0; i < n; i++)
+    {
+        const int idx = m->firstmodelsurface + i;
+        if (idx < 0 || idx >= static_cast<int>(map.faces.size()) || map.faces[static_cast<za::SizeT>(idx)].across == 0)
+        {
+            continue;
+        }
+        const msurface_t& surf = m->surfaces[idx];
+        if (worldCentre.x < surf.mins[0] - 2.f || worldCentre.x > surf.maxs[0] + 2.f ||
+            worldCentre.y < surf.mins[1] - 2.f || worldCentre.y > surf.maxs[1] + 2.f ||
+            worldCentre.z < surf.mins[2] - 2.f || worldCentre.z > surf.maxs[2] + 2.f)
+        {
+            continue;
+        }
+        const float     flip = (surf.flags & SURF_PLANEBACK) ? -1.f : 1.f;
+        const glm::vec3 sn   = geom::vec(surf.plane->normal) * flip;
+        if (glm::dot(sn, normal) < 0.98f)
+        {
+            continue;
+        }
+        const float dist = glm::dot(worldCentre, sn) - surf.plane->dist * flip;
+        if (za::fabs(dist) <= 1.5f)
+        {
+            return idx;
+        }
+    }
+    return -1;
+}
+
+void vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4])
+{
+    out[0] = out[1] = out[2] = out[3] = 0.f;
+    if (!laidOut() || worldSurf < 0 || worldSurf >= static_cast<int>(map.faces.size()))
+    {
+        return;
+    }
+    const Layout& l = map.faces[static_cast<za::SizeT>(worldSurf)];
+    if (l.across == 0)
+    {
+        return;
+    }
+    out[0] = (glm::dot(worldPos, l.t) - l.t0) / map.density;
+    out[1] = (glm::dot(worldPos, l.b) - l.b0) / map.density;
+    out[2] = static_cast<float>(l.table);
+    out[3] = static_cast<float>(l.across) + static_cast<float>(l.down) * static_cast<float>(pagesDown);
 }
 
 // decalring: the page table buffer bind() binds read back (waiting for the GPU) and compared with the CPU's table, as

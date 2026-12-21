@@ -181,7 +181,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
     "	vec4	GatePicture[3]; // QVR: the hub gate's picture (vr/vr_gatepicture.cpp; LiquidGatePicture): its eye (xyz), how much of it shows (w, 0 none); the gate's box\n"                                                                                                                                                                      \
     "	vec4	Wind[6]; // QVR: the map's gusts of wind (vr/vr_wind.cpp VR_WindFrame says each number; QVR_WIND_GLSL)\n"                                                                                                                                                                                                                          \
     "	vec4	Flash[3]; // QVR: lightning (vr/vr_lightning.cpp VR_LightningFrame says each number; vr_glsl_flash.h)\n"                                                                                                                                                                                                                           \
-    "	vec4	Bolt[31]; // QVR: ... its bolt's pieces, on the plane a unit away its way: from, to (QVR_BOLT_SEGMENTS)\n"
+    "	vec4	Bolt[31]; // QVR: ... its bolt's pieces, on the plane a unit away its way: from, to (QVR_BOLT_SEGMENTS)\n"                                                                                                                                                                                                                         \
+    "	vec4	BloodSheen; // QVR: wet/glossy blood decal sheen (vr/vr_decals.cpp VR_BloodSheenFrame): x min, y max, z dry seconds, w enabled\n"
 
 // The map's gusts (vr_wind.hpp) at a place, for the vertex shaders of what sways (after FRAMEDATA_BUFFER): the way it
 // blows, as long as it is strong; `back` seconds ago. vr_wind.cpp's at() and shape() are the same on the CPU.

@@ -5,6 +5,7 @@
 #include "vr_worldrelight.hpp"
 #include "vr_carveperf.hpp"
 #include "vr_geomod.hpp"
+#include "vr_permdecals.hpp"
 #include "vr_jobs.hpp"
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
@@ -608,6 +609,15 @@ void upload(int slot, Entry* e)
         }
         const unsigned styles = static_cast<unsigned>(m.styles[0]) | (static_cast<unsigned>(m.styles[1]) << 8) |
                                 (static_cast<unsigned>(m.styles[2]) << 16) | (static_cast<unsigned>(m.styles[3]) << 24);
+        // Preserve baked permanent decals (blood, scorches) on untouched exterior faces of geomod-promoted brushes
+        // right up to the edge of the carved hole!
+        int worldSurf = -1;
+        if (s.plane && permdecals::on())
+        {
+            const float     flip = (s.flags & SURF_PLANEBACK) ? -1.f : 1.f;
+            const glm::vec3 fn   = geom::vec(s.plane->normal) * flip;
+            worldSurf            = permdecals::worldSurfaceForFace(centre + b.origin, fn);
+        }
         for (int i = 0; i < s.numedges; i++)
         {
             const int    se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
@@ -616,6 +626,10 @@ void upload(int slot, Entry* e)
                                   .position;
             glvert_t     gv{};
             VectorCopy(v, gv.pos);
+            if (worldSurf >= 0)
+            {
+                permdecals::vertexForWorldSurface(worldSurf, geom::vec(v) + b.origin, gv.grime);
+            }
             const float su = DotProduct(v, s.texinfo->vecs[0]) + s.texinfo->vecs[0][3];
             const float tv = DotProduct(v, s.texinfo->vecs[1]) + s.texinfo->vecs[1][3];
             float       sc = su / tw, tc = tv / th;

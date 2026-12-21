@@ -7,6 +7,7 @@
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bloodstream.hpp"
+#include "vr_bloodflow.hpp"
 #include "vr_drawnpose.hpp"
 #include "vr_anchor.hpp"
 #include "cvars/vr_cvars_gore.hpp"
@@ -226,8 +227,8 @@ za::Vector<glm::vec3> scratchRest, scratchNow, scratchTris;
 [[nodiscard]] glm::vec3 lightColor(const glm::vec3& p)
 {
     const float l = cl.worldmodel ? static_cast<float>(ambient::lightPoint(p, light)) : 110.f;
-    const float k = za::clamp(za::max(l, 40.f) / 100.f, 0.4f, 1.4f);
-    return glm::min(glm::vec3{0.45f, 0.025f, 0.02f} * k, glm::vec3{1.f});
+    const float k = za::clamp(za::max(l, 40.f) / 100.f, 0.4f, 1.35f);
+    return glm::min(glm::vec3{0.28f, 0.012f, 0.009f} * k, glm::vec3{1.f});
 }
 
 [[nodiscard]] bool inLiquid(const glm::vec3& p)
@@ -983,6 +984,25 @@ void paint(Stream& s, float strength)
     {
         return;
     }
+    // Integrated with dynamic blood propagation (vr_gore_flow): streams feed organic pools & branching wall rivulets,
+    // plus scatter fine splash droplets around the landing zone.
+    if (bloodflow::enabled())
+    {
+        bloodflow::feedStream(s.land, s.landN, strength * size, s.lastV0);
+        if (s.landN.z > 0.6f && vrand::range(rng, 0.f, 1.f) < 0.45f)
+        {
+            const float     a  = vrand::range(rng, 0.f, 6.2831853f);
+            const float     r  = vrand::range(rng, 5.f, 16.f) * za::sqrt(za::max(0.3f, strength));
+            const glm::vec3 sp = s.land + glm::vec3{za::cos(a) * r, za::sin(a) * r, 4.f};
+            glm::vec3       dw, dn;
+            float           df;
+            if (decals::trace(sp, sp - glm::vec3{0.f, 0.f, 12.f}, dw, dn, df) && dn.z > 0.6f)
+            {
+                decals::place(decals::Mark::Drop, dw, dn, vrand::range(rng, 1.8f, 3.6f) * size);
+            }
+        }
+        return;
+    }
     if (s.landN.z > 0.6f)
     {
         const bool moved = s.pools == 0 || glm::distance(s.land, s.poolAt) > s.poolSize * 0.35f;
@@ -1255,8 +1275,16 @@ void draw(const Stream& s)
             }
             if (fade > 0.f)
             {
-                const glm::vec4 cf{s.color, 0.95f * fade};
-                lines::sceneLine(newer->pos, p.pos, w * (0.5f + 0.5f * fade), cf, cf);
+                const float     segW = w * (0.5f + 0.5f * fade);
+                const glm::vec4 cf{s.color * 0.86f, 0.96f * fade};
+                lines::sceneLine(newer->pos, p.pos, segW, cf, cf);
+                // Wet specular-like core highlight along the stream ribbon so waterfalls read as glossy liquid.
+                if (vr_gore_sheen.value > 0.f && segW > 0.35f)
+                {
+                    const glm::vec3 hi = glm::min(s.color * 1.28f + glm::vec3{0.03f, 0.008f, 0.006f}, glm::vec3{0.9f});
+                    const glm::vec4 ch{hi, 0.28f * fade * za::clamp(vr_gore_sheen.value, 0.f, 1.f)};
+                    lines::sceneLine(newer->pos, p.pos, segW * 0.34f, ch, ch);
+                }
             }
         }
         else if (k == 0 && s.emitting)
@@ -1264,6 +1292,88 @@ void draw(const Stream& s)
             lines::sceneLine(s.wound, p.pos, w, c, c); // (joined to the wound)
         }
         newer = &p;
+    }
+}
+
+// Flying gib blood-waterfall ribbons (gibTrailRibbon): continuous gravity-arcing blood streams trailing fast-moving
+// gibs and staining world geometry along their flight path.
+constexpr int maxGibRibbons = 24;
+constexpr int maxGibPts     = 28;
+struct GibPt
+{
+    glm::vec3 pos{0.f}, vel{0.f};
+    float     age   = 0.f;
+    float     life  = 0.45f;
+    float     width = 1.f;
+};
+struct GibRibbon
+{
+    bool      used      = false;
+    int       ent       = 0;
+    double    lastFeed  = 0.0;
+    double    nextStain = 0.0;
+    glm::vec3 lastPos{0.f};
+    glm::vec3 color{0.44f, 0.02f, 0.015f};
+    GibPt     pts[maxGibPts];
+    int       head  = -1;
+    int       count = 0;
+};
+GibRibbon gibRibbons[maxGibRibbons];
+
+void updateAndDrawGibRibbons(float dt)
+{
+    const float g = gravity();
+    for (GibRibbon& r : gibRibbons)
+    {
+        if (!r.used)
+        {
+            continue;
+        }
+        for (int k = 0; k < r.count; k++)
+        {
+            GibPt& p = r.pts[(r.head - k + maxGibPts) % maxGibPts];
+            p.age += dt;
+            p.vel.z -= g * 0.72f * dt;
+            p.pos += p.vel * dt;
+        }
+        while (r.count > 0 && r.pts[(r.head - r.count + 1 + maxGibPts) % maxGibPts].age >=
+                                  r.pts[(r.head - r.count + 1 + maxGibPts) % maxGibPts].life)
+        {
+            r.count--;
+        }
+        if (r.count == 0 && cl.time - r.lastFeed > 0.25)
+        {
+            r.used = false;
+            continue;
+        }
+        const GibPt* newer = nullptr;
+        for (int k = 0; k < r.count; k++)
+        {
+            const GibPt& p = r.pts[(r.head - k + maxGibPts) % maxGibPts];
+            if (p.age >= p.life)
+            {
+                newer = nullptr;
+                continue;
+            }
+            if (newer)
+            {
+                const float len = glm::distance(newer->pos, p.pos);
+                if (len > 0.1f && len < 64.f)
+                {
+                    const float     t    = za::clamp(1.f - p.age / za::max(p.life, 0.05f), 0.f, 1.f);
+                    const float     segW = p.width * (0.25f + 0.75f * t);
+                    const glm::vec4 c{r.color * 0.86f, 0.92f * t};
+                    lines::sceneLine(newer->pos, p.pos, segW, c, c);
+                    if (vr_gore_sheen.value > 0.f && segW > 0.3f)
+                    {
+                        const glm::vec3 hi = glm::min(r.color * 1.28f + glm::vec3{0.03f, 0.008f, 0.006f}, glm::vec3{0.9f});
+                        const glm::vec4 ch{hi, 0.28f * t * za::clamp(vr_gore_sheen.value, 0.f, 1.f)};
+                        lines::sceneLine(newer->pos, p.pos, segW * 0.34f, ch, ch);
+                    }
+                }
+            }
+            newer = &p;
+        }
     }
 }
 
@@ -1466,6 +1576,94 @@ float bladeWoundAgeImpl(int blade)
     return 0.f;
 }
 
+void gibTrailRibbon(int ent, const glm::vec3& pos, const glm::vec3& vel)
+{
+    if (!enabled() || vr_gore_gib_ribbon.value == 0.f || !cl.worldmodel || inLiquid(pos))
+    {
+        return;
+    }
+    const float speed = glm::length(vel);
+    if (speed < 65.f)
+    {
+        return;
+    }
+    GibRibbon* slot   = nullptr;
+    GibRibbon* oldest = &gibRibbons[0];
+    for (GibRibbon& r : gibRibbons)
+    {
+        if (r.used && r.ent == ent && cl.time - r.lastFeed < 0.35)
+        {
+            slot = &r;
+            break;
+        }
+        if (!r.used && !slot)
+        {
+            slot = &r;
+        }
+        if (r.lastFeed < oldest->lastFeed)
+        {
+            oldest = &r;
+        }
+    }
+    if (!slot)
+    {
+        slot = oldest;
+    }
+    if (!slot->used || slot->ent != ent || cl.time - slot->lastFeed >= 0.35 || glm::distance(slot->lastPos, pos) > 96.f)
+    {
+        *slot          = GibRibbon{};
+        slot->used     = true;
+        slot->ent      = ent;
+        slot->color    = lightColor(pos);
+        slot->lastPos  = pos;
+        slot->lastFeed = cl.time;
+    }
+    if (glm::distance(slot->lastPos, pos) < 2.2f && slot->count > 0)
+    {
+        return;
+    }
+    slot->lastPos  = pos;
+    slot->lastFeed = cl.time;
+    slot->color    = lightColor(pos);
+    slot->head     = (slot->head + 1) % maxGibPts;
+    slot->count    = za::min(slot->count + 1, maxGibPts);
+    GibPt& pt      = slot->pts[slot->head];
+    pt.pos         = pos;
+    pt.vel = vel * 0.28f +
+             glm::vec3{vrand::range(rng, -14.f, 14.f), vrand::range(rng, -14.f, 14.f), vrand::range(rng, -8.f, 12.f)};
+    const float lifeBase = za::clamp(vr_gore_gib_ribbon_life.value, 0.05f, 2.5f);
+    pt.age               = 0.f;
+    pt.life              = lifeBase * vrand::range(rng, 0.72f, 1.25f);
+    pt.width = za::clamp(vr_gore_streams_width.value, 0.25f, 3.f) * za::clamp(vr_gore_gib_ribbon_width.value, 0.2f, 4.f) *
+               za::clamp(speed / 240.f, 0.55f, 1.45f) * vrand::range(rng, 0.8f, 1.25f);
+
+    // Stain world geometry along the flying gib's trajectory (downward arc onto floors or nearby walls).
+    const float stainGap = za::clamp(vr_gore_gib_ribbon_stain_gap.value, 0.f, 1.f);
+    if (stainGap > 0.f && cl.time >= slot->nextStain)
+    {
+        slot->nextStain = cl.time + stainGap;
+        glm::vec3       where, normal;
+        float           frac;
+        const glm::vec3 dropDir = glm::normalize(glm::vec3{vel.x * 0.35f, vel.y * 0.35f, -220.f});
+        if (decals::trace(pos, pos + dropDir * 140.f, where, normal, frac) && !inLiquid(where + normal * 2.f))
+        {
+            decals::MarkOptions o;
+            o.along        = glm::vec3{vel.x, vel.y, 0.f};
+            o.aspect       = normal.z > 0.6f ? vrand::range(rng, 1.8f, 3.5f) : 1.5f;
+            o.delay        = frac * 0.25f;
+            o.grow         = 0.15f;
+            o.growFrom     = 0.10f;
+            o.darken       = 0.22f;
+            const float sz = za::clamp(4.5f + speed * 0.015f, 4.5f, 12.f) * za::clamp(vr_gore_size.value, 0.25f, 4.f);
+            decals::place(normal.z > 0.6f ? decals::Mark::Splatter : decals::Mark::Splat, where, normal, sz, o);
+            if (za::fabs(normal.z) < 0.4f && bloodflow::enabled())
+            {
+                bloodflow::spawnWallRun(where, normal, sz * 0.45f, 0.7f);
+            }
+        }
+    }
+}
+
 void frame()
 {
     if (!seat::sharedFxFirst(seat::SharedFx::BloodStreams)) // (splitscreen: the shared streams run by one seat a frame)
@@ -1514,6 +1712,7 @@ void frame()
             }
         }
     }
+    updateAndDrawGibRibbons(dt);
     if (any)
     {
         busySeconds += Sys_DoubleTime() - t0;
@@ -1528,6 +1727,10 @@ void clear()
         s.used     = false;
         s.emitting = false;
         s.count    = 0;
+    }
+    for (GibRibbon& r : gibRibbons)
+    {
+        r = GibRibbon{};
     }
     pendingCount = 0;
     lastTime     = -1.0;

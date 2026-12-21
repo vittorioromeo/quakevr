@@ -2076,6 +2076,24 @@ QVR_CVAR(vr_gore_mist_speed, "1", CVAR_ARCHIVE)       // how fast they drift alo
 QVR_CVAR(vr_gore_mist_rise, "-2", CVAR_ARCHIVE)       // units/s they rise (negative: sink)
 QVR_CVAR(vr_gore_mist_dark, "0.4", CVAR_ARCHIVE)      // how dark their red is (0 bright, 1 nearly black)
 QVR_CVAR(vr_gore_mist_near, "0", CVAR_ARCHIVE)        // none made closer to the eyes than this many units (0, the default since 2026-11-10: always made, his note "I would like them to always spawn"; 40 was 1.5 m: no mist from a blow in arm's reach). Drawn near the eyes: vr_particle_near_fade, _near_cull
+// Revamped dynamic gore: blood flow propagation, ledge wrapping, branching rivulets, smearing, glossy wet blood sheen, and lingering impact mist haze.
+// Off by default on Quest standalone (#ifdef __ANDROID__) so Quest keeps the lightweight legacy gore behavior.
+#ifdef __ANDROID__
+QVR_CVAR(vr_gore_mist_haze, "0", CVAR_ARCHIVE)        // lingering close-range blood mist haze on explosions, shotgun blasts and gibbing (0 off, 1 default on PC)
+QVR_CVAR(vr_gore_flow, "0", CVAR_ARCHIVE)             // dynamic blood pooling, gravity flow down slopes/walls, ledge-wrapping and branching rivulets (vr_bloodflow.cpp)
+QVR_CVAR(vr_gore_smear, "0", CVAR_ARCHIVE)            // smearing/dragging blood trails from corpses, gibs, bloody props, feet and sliding hands
+QVR_CVAR(vr_gore_sheen, "0", CVAR_ARCHIVE)            // wet/glossy specular sheen on blood decals in the world shader
+#else
+QVR_CVAR(vr_gore_mist_haze, "1", CVAR_ARCHIVE)        // lingering close-range blood mist haze on explosions, shotgun blasts and gibbing (0 off, 1 default on PC)
+QVR_CVAR(vr_gore_flow, "1", CVAR_ARCHIVE)             // dynamic blood pooling, gravity flow down slopes/walls, ledge-wrapping and branching rivulets (vr_bloodflow.cpp)
+QVR_CVAR(vr_gore_smear, "1", CVAR_ARCHIVE)            // smearing/dragging blood trails from corpses, gibs, bloody props, feet and sliding hands
+QVR_CVAR(vr_gore_sheen, "1", CVAR_ARCHIVE)            // wet/glossy specular sheen on blood decals in the world shader
+#endif
+QVR_CVAR(vr_gore_flow_max, "96", CVAR_ARCHIVE)        // max active crawling blood flow fronts (16..256)
+QVR_CVAR(vr_gore_flow_branch, "1", CVAR_ARCHIVE)      // branching rate multiplier for blood rivulets flowing down walls and slopes (0..2)
+QVR_CVAR(vr_gore_sheen_max, "0.78", CVAR_ARCHIVE)     // fresh wet blood specular sheen intensity (0..2)
+QVR_CVAR(vr_gore_sheen_min, "0.28", CVAR_ARCHIVE)     // permanent mild wet sheen on dried/settled blood decals (0..2)
+QVR_CVAR(vr_gore_sheen_dry, "45", CVAR_ARCHIVE)       // seconds for fresh live blood sheen to settle from max to min
 QVR_CVAR(vr_corpse_dying, "1", CVAR_ARCHIVE)          // a monster dying takes a corpse's damage during its death animation (QC combat.qc: gibbed by it, never killed again)
 QVR_CVAR(vr_gear_swim_upright, "1", CVAR_ARCHIVE)     // (swimpouch) swimming (vr_body_swim_tilt), the holsters and pouches stay where your real upright belt and chest are instead of riding the tilted drawn trunk (avatar::gearSwimUntilt; tuned by vr_gear_swim_upright_*); 0: they ride the drawn body, as before
 QVR_CVAR(vr_body_anchors, "1", CVAR_ARCHIVE)         // holsters, virtual stock and hand collisions follow the body's lean and crouch

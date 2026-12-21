@@ -108,6 +108,7 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 [[nodiscard]] za::Vector<Item> pageStamina();
 [[nodiscard]] za::Vector<Item> pageGibs();
 [[nodiscard]] za::Vector<Item> pageGore();
+[[nodiscard]] za::Vector<Item> pageDynamicBlood();
 [[nodiscard]] za::Vector<Item> pageLimbGore();
 [[nodiscard]] za::Vector<Item> pageScreens();
 [[nodiscard]] za::Vector<Item> pageDoom();
@@ -369,6 +370,7 @@ inline constexpr Page pages[] = {
     {"Machine Horde Tests", pageMachineHordeTests, pageDebugAutomation, LevelDeveloper},
     {"Graphics - Relighting", pageGraphicsRelighting, pageGraphics},
     {"Gore - Limb Gore", pageLimbGore, pageGore},
+    {"Gore - Dynamic Blood", pageDynamicBlood, pageGore},
     {"Ragdolls - Vore", pageRagdollVore, pageRagdolls, LevelDeveloper},
     {"Ragdolls - Centroid", pageRagdollCentroid, pageRagdolls, LevelDeveloper},
     {"Dawn of the Machine Tests", pageMg3Tests, pageDebugAutomation, LevelDeveloper},

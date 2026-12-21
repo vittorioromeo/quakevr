@@ -144,6 +144,9 @@ void bloodDroplet(const glm::vec3& org,
                   const glm::vec3& color,
                   float            floorZ,
                   bool             wet = false);
+// Multi-layered lingering blood mist / aerosol burst for high-impact events (explosions, close-range shotgun blasts,
+// gibbing; vr_gore_mist_haze): a punchy initial red aerosol core, slow-drifting lingering haze, and suspended micro-drops.
+void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity, bool radial);
 // vr_water_blood_spray [distance] [count]: a hit's blood (Preset::Blood, count 30) that far ahead (64), across the
 // view: under water, its slowed clouds (vr_water_blood).
 void bloodSprayTest_f();

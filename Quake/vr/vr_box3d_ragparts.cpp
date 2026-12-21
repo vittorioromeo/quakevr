@@ -354,6 +354,34 @@ constexpr float bladeWoundNear = 8.f;
     return -1;
 }
 
+// Clear the player's QC hand field when Box3D auto-detaches a ragdoll or heavy prop (stuck, slipped, or push-limit),
+// so flatscreen drag slowdown and hand state never get stuck after an automatic detach.
+void clearDetachedHand(int playerNum, int hand, int entNum)
+{
+    if (!qcvm || playerNum <= 0 || playerNum >= qcvm->num_edicts || entNum <= 0 || entNum >= qcvm->num_edicts)
+    {
+        return;
+    }
+    edict_t* const player = EDICT_NUM(playerNum);
+    edict_t* const ent    = EDICT_NUM(entNum);
+    if (player->free)
+    {
+        return;
+    }
+    const int heldOfs = progs::handFields(hand).held;
+    if (heldOfs >= 0 && fieldInt(player, heldOfs) == EDICT_TO_PROG(ent))
+    {
+        *reinterpret_cast<int*>(reinterpret_cast<byte*>(&player->v) + heldOfs * 4) = 0;
+        const int otherOfs                                                         = progs::handFields(hand ^ 1).held;
+        const int other = otherOfs >= 0 ? fieldInt(player, otherOfs) : 0;
+        const int cpOfs = progs::fields().carry_player;
+        if (!ent->free && cpOfs >= 0 && other != EDICT_TO_PROG(ent) && fieldInt(ent, cpOfs) == EDICT_TO_PROG(player))
+        {
+            *reinterpret_cast<int*>(reinterpret_cast<byte*>(&ent->v) + cpOfs * 4) = 0;
+        }
+    }
+}
+
 void endGrab(int index)
 {
     World::RagdollGrab& g = world->ragdollGrabs[static_cast<za::SizeT>(index)];
@@ -2122,6 +2150,7 @@ float holdPropDrag(int num, edict_t* player, int hand, const glm::vec3& target, 
                        h.push.angleMost);
         }
         endPropBlade(index);
+        clearDetachedHand(pnum, hand, num);
         return -1.f;
     }
     return glm::length(glmv(b3Joint_GetConstraintForce(h.joint)));
@@ -2378,7 +2407,13 @@ void syncRagdollGrabs(float dt)
                                g.push.needMost,
                                g.push.angleMost);
                 }
+                const int  gPlayer = g.player, gHand = g.hand, gNum = g.num;
+                const bool gTug = g.tug, gBlade = g.blade;
                 endGrab(i);
+                if (!gTug && !gBlade)
+                {
+                    clearDetachedHand(gPlayer, gHand, gNum);
+                }
                 continue;
             }
         }
@@ -2442,7 +2477,13 @@ void syncRagdollGrabs(float dt)
                 {
                     slipped->slipAt = qcvm->time;
                 }
+                const int  gPlayer = g.player, gHand = g.hand, gNum = g.num;
+                const bool gTug = g.tug, gBlade = g.blade;
                 endGrab(i);
+                if (!gTug && !gBlade)
+                {
+                    clearDetachedHand(gPlayer, gHand, gNum);
+                }
                 continue;
             }
         }
@@ -2463,7 +2504,13 @@ void syncRagdollGrabs(float dt)
                                g.hand,
                                glm::distance(held, at));
                 }
+                const int  gPlayer = g.player, gHand = g.hand, gNum = g.num;
+                const bool gTug = g.tug, gBlade = g.blade;
                 endGrab(i);
+                if (!gTug && !gBlade)
+                {
+                    clearDetachedHand(gPlayer, gHand, gNum);
+                }
                 continue;
             }
         }

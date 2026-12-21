@@ -8,10 +8,13 @@
 #include "vr_gore.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
+#include "vr_bloodflow.hpp"
 #include "vr_bloodstream.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_goresound.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_gore.hpp"
+#include "tunables/vr_tunables_gore.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "vr_decals.hpp"
@@ -273,6 +276,11 @@ void drip(Source& s)
 // goes (to the floor), showing after `delay`, running down over a few seconds.
 void streak(const glm::vec3& where, const glm::vec3& n, float width, float delay)
 {
+    if (bloodflow::enabled())
+    {
+        bloodflow::spawnWallRun(where, n, width, 1.f);
+        return;
+    }
     glm::vec3 down = glm::vec3{0.f, 0.f, -1.f} + n * n.z; // straight down projected into the wall's plane
     if (glm::length(down) < 0.5f || width < 2.f)
     {
@@ -331,9 +339,12 @@ void cast(const Ray& r)
     const float cosine = za::fabs(glm::dot(r.dir, n));
     const bool  headOn = cosine > 0.85f;
     MarkOptions o;
-    o.along  = r.dir;
-    o.delay  = delay;
-    o.darken = 0.2f;
+    const float growBase = za::clamp(vr_gore_splat_grow.value, 0.f, 1.5f);
+    o.along              = r.dir;
+    o.delay              = delay;
+    o.grow               = growBase > 0.f ? growBase * vrand::range(rng, 0.8f, 1.2f) : 0.f;
+    o.growFrom           = growBase > 0.f ? 0.10f : 1.f;
+    o.darken             = 0.2f;
     if (r.aspect > 1.f)
     {
         // Drawn out along its way on the surface, and away from the shot's own line (head on: streaks radiating from
@@ -348,6 +359,32 @@ void cast(const Ray& r)
                                       n,
                                       size,
                                       o);
+    // Connect the hit origin to the landing splat with a ballistic trail of smaller droplets/streaks along the floor.
+    const int maxTrailDots = za::clamp(static_cast<int>(vr_gore_splat_trail_dots.value + 0.5f), 0, 8);
+    if (placed && maxTrailDots > 0 && !r.wet && !r.big && flight > 22.f && flight < 180.f)
+    {
+        const glm::vec3 span = where - r.from;
+        const int       dots = flight > 75.f ? maxTrailDots : za::min(maxTrailDots, 2);
+        for (int k = 1; k <= dots; k++)
+        {
+            const float t = (static_cast<float>(k) / static_cast<float>(dots + 1)) * vrand::range(rng, 0.85f, 1.15f);
+            const glm::vec3 p = r.from + span * za::clamp(t, 0.12f, 0.88f);
+            glm::vec3       dw, dn;
+            float           df;
+            if (decals::trace(p + glm::vec3{0.f, 0.f, 6.f}, p - glm::vec3{0.f, 0.f, 96.f}, dw, dn, df) && dn.z > 0.6f)
+            {
+                MarkOptions dOpt;
+                dOpt.along        = glm::vec3{span.x, span.y, 0.f};
+                dOpt.aspect       = vrand::range(rng, 1.4f, 2.8f);
+                dOpt.delay        = delay * t;
+                dOpt.grow         = growBase > 0.f ? growBase * vrand::range(rng, 0.65f, 1.0f) : 0.f;
+                dOpt.growFrom     = growBase > 0.f ? 0.10f : 1.f;
+                dOpt.darken       = 0.2f;
+                const float dSize = za::clamp(size * vrand::range(rng, 0.14f, 0.26f), 2.5f, 8.5f);
+                decals::place(k == dots ? Mark::Splatter : Mark::Drop, dw, dn, dSize, dOpt);
+            }
+        }
+    }
     if (developer.value >= 2)
     {
         Con_Printf("gore: blood %.0f units %s, a %.0f-unit mark on (%.1f %.1f %.1f)%s\n",
@@ -380,32 +417,62 @@ void cast(const Ray& r)
 struct PendingPool
 {
     glm::vec3       org;
+    glm::vec3       lastPos;
     double          start;
+    double          deadline;
+    double          stillSince;
+    double          lastCheck;
     float           size;
     int             ent;
     const qmodel_t* model;
+    bool            hasPos = false;
 };
 
 za::Vector<PendingPool> pending;
 constexpr za::SizeT     maxPending = 32;
 
+// Track the ragdoll's actual torso/pelvis world position (falling back to entity origin if not ragdolled).
+[[nodiscard]] bool corpsePositionNow(const PendingPool& p, glm::vec3& out)
+{
+    if (p.ent <= 0 || p.ent >= cl.num_entities)
+    {
+        return false;
+    }
+    glm::quat rot;
+    glm::vec3 pos;
+    float     scale = 1.f;
+    if (ragdoll::drawnPart(p.ent, 0, rot, pos, scale))
+    {
+        out = pos;
+        return true;
+    }
+    const entity_t& e = cl_entities[p.ent];
+    if (e.model && (!p.model || e.model == p.model) && glm::distance(geom::vec(e.origin), p.org) < 384.f)
+    {
+        out = {e.origin[0], e.origin[1], e.origin[2]};
+        return true;
+    }
+    return false;
+}
+
 void pool(const PendingPool& p)
 {
-    // Where the corpse lies now (its death has moved it a little).
-    glm::vec3 org = p.org;
-    if (p.ent > 0 && p.ent < cl.num_entities && cl_entities[p.ent].model == p.model && p.model)
+    glm::vec3 org = p.hasPos ? p.lastPos : p.org;
+    glm::vec3 cur;
+    if (corpsePositionNow(p, cur))
     {
-        const entity_t& e = cl_entities[p.ent];
-        if (glm::distance(geom::vec(e.origin), p.org) < 96.f)
-        {
-            org = {e.origin[0], e.origin[1], e.origin[2]};
-        }
+        org = cur;
     }
     glm::vec3 where, n;
     float     f;
-    if (!decals::trace(org + glm::vec3{0.f, 0.f, 8.f}, org - glm::vec3{0.f, 0.f, 96.f}, where, n, f) || n.z < 0.7f ||
+    if (!decals::trace(org + glm::vec3{0.f, 0.f, 12.f}, org - glm::vec3{0.f, 0.f, 96.f}, where, n, f) || n.z < 0.55f ||
         inLiquid(where + n * 2.f))
     {
+        return;
+    }
+    if (bloodflow::enabled())
+    {
+        bloodflow::spawnCorpsePool(where, n, p.size);
         return;
     }
     // Spreading slowly, darkening as it thickens; a second, off to one side, a little later.
@@ -456,17 +523,18 @@ void hit(const glm::vec3& org, const glm::vec3& dir, int damage, int kind, int l
     }
     const float spread = kind == HitPellets ? 0.45f : kind == HitRadial ? 1.1f : kind == HitMelee ? 0.5f : 0.3f;
     // Under water (vr_water_blood; one test a hit): the blood stops short, its marks smaller and late (Ray::wet).
+    // Keep gunfire splatters closer to the struck enemy so they feel connected to the hit rather than flying across rooms.
     const bool  wet   = water::bloodInLiquid(org);
-    const float reach = za::min(96.f + damage * 1.5f, 200.f) * (lvl >= 2 ? 1.f : 0.8f) * (wet ? 0.3f : 1.f);
-    const float size  = za::clamp(28.f + damage * 1.2f, 28.f, 96.f) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
+    const float reach = za::min(68.f + damage * 1.05f, 132.f) * (lvl >= 2 ? 1.f : 0.8f) * (wet ? 0.35f : 1.f);
+    const float size  = za::clamp(24.f + damage * 1.05f, 24.f, 80.f) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
     for (int i = 0; i < count; i++)
     {
-        // Behind the hit, spreading, falling a little.
-        const glm::vec3 r = d + onSphere() * (spread * vrand::range(rng, 0.3f, 1.f)) + glm::vec3{0.f, 0.f, -0.25f};
+        // Behind the hit, spreading, arcing downward onto nearby floor/walls.
+        const glm::vec3 r = d + onSphere() * (spread * vrand::range(rng, 0.3f, 1.f)) + glm::vec3{0.f, 0.f, -0.35f};
         Ray             ray{org,
                             glm::normalize(r),
-                            reach * vrand::range(rng, 0.6f, 1.f),
-                            size * vrand::range(rng, 0.7f, 1.3f),
+                            reach * vrand::range(rng, 0.45f, 1.f),
+                            size * vrand::range(rng, 0.65f, 1.2f),
                             lvl >= 2 ? 0.35f : 0.1f,
                             lvl >= 2 ? 0.5f : 0.15f,
                             false};
@@ -475,14 +543,14 @@ void hit(const glm::vec3& org, const glm::vec3& dir, int damage, int kind, int l
     }
 
     // Back-splatter: thin long streaks thrown on along the shot's line onto what is behind, reaching as far and as many
-    // as the hit is hard (a shotgun's pellets close, a big hit across the room). (None under water.)
+    // as the hit is hard (kept tight and grounded near the struck target). (None under water.)
     const float back = za::clamp(vr_gore_backsplatter.value, 0.f, 4.f);
     if (back > 0.f && kind != HitRadial && kind != HitMelee && !wet)
     {
-        const int   streaks  = za::min(16, stochastic(back * za::min(12.f, 2.f + damage / 6.f)));
+        const int   streaks  = za::min(14, stochastic(back * za::min(10.f, 2.f + damage / 7.f)));
         const float distance = za::clamp(vr_gore_backsplatter_reach.value, 0.f, 4.f) *
-                               (kind == HitPellets ? za::clamp(60.f + damage * 1.5f, 60.f, 160.f)
-                                                   : za::clamp(80.f + damage * 4.f, 80.f, 480.f));
+                               (kind == HitPellets ? za::clamp(48.f + damage * 1.1f, 48.f, 120.f)
+                                                   : za::clamp(64.f + damage * 2.2f, 64.f, 240.f));
         const float cone     = kind == HitPellets ? 0.2f : 0.12f;
         for (int i = 0; i < streaks; i++)
         {
@@ -505,6 +573,50 @@ void hit(const glm::vec3& org, const glm::vec3& dir, int damage, int kind, int l
             Con_Printf("gore: back-splatter %d streaks, reach %.0f\n", streaks, distance);
         }
     }
+
+    // Fine ballistic droplet spray from wounds/impacts: visible flying droplets + micro-stains on nearby surfaces.
+    if (!wet && lvl >= 2)
+    {
+        const glm::vec3 col      = dropColor(org);
+        const int       visDrops = za::min(10, stochastic((kind == HitPellets ? 6.f : 3.f) * mult));
+        for (int i = 0; i < visDrops; i++)
+        {
+            const glm::vec3 dv = glm::normalize(d + onSphere() * 0.65f) * vrand::range(rng, 70.f, 210.f) +
+                                 glm::vec3{0.f, 0.f, vrand::range(rng, 10.f, 55.f)};
+            particles::bloodDroplet(org + onSphere() * 1.5f,
+                                    dv,
+                                    vrand::range(rng, 0.16f, 0.34f),
+                                    vrand::range(rng, 0.25f, 0.55f),
+                                    col,
+                                    org.z - 256.f,
+                                    false);
+        }
+        const int stainDrops = za::min(5, stochastic(2.5f * mult));
+        for (int i = 0; i < stainDrops; i++)
+        {
+            const glm::vec3 r = glm::normalize(d + onSphere() * 0.85f + glm::vec3{0.f, 0.f, -0.3f});
+            Ray ray{org, r, vrand::range(rng, 48.f, 128.f), vrand::range(rng, 3.5f, 8.5f) * sizeMult(), 0.f, 0.f, false};
+            ray.aspect = vrand::range(rng, 1.5f, 3.2f);
+            ray.axis   = d;
+            queue(ray);
+        }
+    }
+
+    // Lingering blood mist haze on explosions and impactful/close-range shotgun blasts!
+    if (kind == HitRadial)
+    {
+        particles::bloodMistBurst(org, d, za::clamp(damage / 45.f, 0.75f, 1.8f), true);
+    }
+    else if (kind == HitPellets)
+    {
+        const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
+        const float     dist = glm::distance(org, eye);
+        if (dist < 220.f || damage >= 24)
+        {
+            const float closeBoost = dist < 120.f ? 1.3f : 1.f;
+            particles::bloodMistBurst(org, d, za::clamp(damage / 38.f, 0.65f, 1.4f) * closeBoost, false);
+        }
+    }
 }
 
 // EventSmash (QC VR_RagSmash): a ragdoll's part smashed into the level at `org` (a few units out of the surface, `dir`
@@ -523,8 +635,10 @@ void smash(const glm::vec3& org, const glm::vec3& dir, float size, float strengt
     {
         goresound::play(goresound::Kind::Slap, 0, where, 0.3f + 0.7f * za::clamp(strength, 0.f, 1.f));
         MarkOptions o;
-        o.darken = 0.2f;
-        placed   = decals::place(Mark::Splotch, where, n, s, o);
+        o.grow     = 0.16f;
+        o.growFrom = 0.10f;
+        o.darken   = 0.2f;
+        placed     = decals::place(Mark::Splotch, where, n, s, o);
         if (placed && lvl >= 2 && strength >= 0.5f && za::fabs(n.z) < 0.35f)
         {
             streak(where, n, s * vrand::range(rng, 0.3f, 0.45f), 0.f);
@@ -550,6 +664,8 @@ void burst(const glm::vec3& org, const glm::vec3& dir, float size, int lvl)
     const glm::vec3 d     = glm::length(dir) > 0.1f ? glm::normalize(dir) : glm::vec3{0.f};
     const bool      wet   = water::bloodInLiquid(org); // (under water: short, smaller and late; Ray::wet)
     const float     reach = (lvl >= 2 ? 170.f : 120.f) * (wet ? 0.3f : 1.f);
+    // Impactful lingering blood mist cloud on gibbing / gib bursts.
+    particles::bloodMistBurst(org, d, scale * 1.15f, true);
     // Where the blow drives it (a gib thrown at a wall: that wall), a big splat first, dripping
     // from a ceiling.
     if (glm::dot(d, d) > 0.f && mult > 0.f)
@@ -601,16 +717,20 @@ void burst(const glm::vec3& org, const glm::vec3& dir, float size, int lvl)
     if (pools > 0.f && decals::trace(org, org - glm::vec3{0.f, 0.f, 160.f}, where, n, f) && n.z > 0.7f &&
         !inLiquid(where + n * 2.f))
     {
-        MarkOptions o;
-        o.delay    = 0.2f + f * 0.3f;
-        o.grow     = vrand::range(rng, 4.f, 7.f);
-        o.growFrom = 0.3f;
-        o.darken   = 0.3f;
-        decals::place(Mark::Pool,
-                      where,
-                      n,
-                      vrand::range(rng, 48.f, 72.f) * scale * sizeMult() * pools * (lvl >= 2 ? 1.f : 0.7f),
-                      o);
+        const float poolSize = vrand::range(rng, 48.f, 72.f) * scale * sizeMult() * pools * (lvl >= 2 ? 1.f : 0.7f);
+        if (bloodflow::enabled())
+        {
+            bloodflow::spawnCorpsePool(where, n, poolSize);
+        }
+        else
+        {
+            MarkOptions o;
+            o.delay    = 0.2f + f * 0.3f;
+            o.grow     = vrand::range(rng, 4.f, 7.f);
+            o.growFrom = 0.3f;
+            o.darken   = 0.3f;
+            decals::place(Mark::Pool, where, n, poolSize, o);
+        }
     }
 }
 
@@ -634,8 +754,9 @@ void corpse(const glm::vec3& org, float radius, int lvl)
         }
     }
     const float size = za::clamp(radius * 4.5f, 56.f, 160.f) * mult * sizeMult() * (lvl >= 2 ? 1.f : 0.6f);
-    // Once it has fallen.
-    pending.pushBack({org, cl.time + 1.2, size, ent, ent ? cl_entities[ent].model : nullptr});
+    // Wait for the ragdoll/corpse to settle at its final resting place (at least 0.6s, up to 4.5s).
+    pending.pushBack(
+        {org, org, cl.time + 0.6, cl.time + 4.5, -1.0, cl.time, size, ent, ent ? cl_entities[ent].model : nullptr, false});
 }
 
 // ---- The player's wounds: drops round the feet ---------------------------------------------------
@@ -767,8 +888,10 @@ bool gibImpact(const glm::vec3& where, const glm::vec3& normal, float strength, 
     goresound::gibHit(where, normal, strength); // (a wall's or a ceiling's wet slap)
     const float size = za::clamp(24.f + strength * 0.05f, 24.f, 64.f) * sizeMult() * (lvl >= 2 ? 1.f : 0.7f);
     MarkOptions o;
-    o.along  = velocity;
-    o.darken = 0.2f;
+    o.along    = velocity;
+    o.grow     = 0.16f;
+    o.growFrom = 0.10f;
+    o.darken   = 0.2f;
     if (!decals::place(Mark::Splotch, where, normal, size, o))
     {
         return true;
@@ -793,11 +916,17 @@ void gibRest(const glm::vec3& where, const glm::vec3& normal)
     {
         return;
     }
+    const float poolSize = vrand::range(rng, 16.f, 26.f) * sizeMult() * pools * (lvl >= 2 ? 1.f : 0.7f);
+    if (bloodflow::enabled())
+    {
+        bloodflow::spawnGibPool(where, normal, poolSize);
+        return;
+    }
     MarkOptions o;
     o.grow     = vrand::range(rng, 5.f, 8.f);
     o.growFrom = 0.2f;
     o.darken   = 0.3f;
-    decals::place(Mark::Pool, where, normal, vrand::range(rng, 16.f, 26.f) * sizeMult() * pools * (lvl >= 2 ? 1.f : 0.7f), o);
+    decals::place(Mark::Pool, where, normal, poolSize, o);
 }
 
 void gibHanging(int ent, const glm::vec3& org)
@@ -849,12 +978,38 @@ void frame()
         // Landings already on their way still land (their drops are falling).
     }
 
-    // Pools whose corpse has fallen.
+    // Pools whose corpse/ragdoll has come to rest at its final location.
     for (za::SizeT i = 0; i < pending.size();)
     {
-        if (cl.time >= pending[i].start || cl.time < pending[i].start - 5.0)
+        PendingPool& p = pending[i];
+        glm::vec3    cur;
+        if (corpsePositionNow(p, cur))
         {
-            pool(pending[i]);
+            const float dt = static_cast<float>(cl.time - p.lastCheck);
+            if (p.hasPos && dt > 0.01f)
+            {
+                const float speed = glm::distance(cur, p.lastPos) / dt;
+                if (speed < 16.f)
+                {
+                    if (p.stillSince < 0.0)
+                    {
+                        p.stillSince = cl.time;
+                    }
+                }
+                else
+                {
+                    p.stillSince = -1.0; // still tumbling/sliding
+                }
+            }
+            p.lastPos   = cur;
+            p.hasPos    = true;
+            p.lastCheck = cl.time;
+        }
+        const bool settled  = cl.time >= p.start && p.stillSince >= 0.0 && (cl.time - p.stillSince) >= 0.35;
+        const bool timedOut = cl.time >= p.deadline || cl.time < p.start - 5.0 || (p.ent == 0 && cl.time >= p.start);
+        if (settled || timedOut)
+        {
+            pool(p);
             pending[i] = pending.back();
             pending.popBack();
         }
@@ -892,6 +1047,7 @@ void frame()
     if (cl.worldmodel && level() > 0)
     {
         seat::forEachLocalSeat([](const SeatCtx& view) { playerBleed(view); });
+        bloodflow::frame();
     }
 
     // Drops landing: a splash, a mark or a puddle.
@@ -957,7 +1113,8 @@ void test_f()
     }
     else if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "corpse"))
     {
-        pending.pushBack({org, cl.time, za::clamp(16.f * 4.5f, 56.f, 160.f) * sizeMult(), 0, nullptr});
+        pending.pushBack(
+            {org, org, cl.time, cl.time + 0.1, cl.time - 1.0, cl.time, za::clamp(16.f * 4.5f, 56.f, 160.f) * sizeMult(), 0, nullptr, true});
     }
     else
     {
@@ -975,6 +1132,7 @@ void clear()
     pending.clear();
     seat::forEachLocalSeat([](const SeatCtx& view) { bleeding.get(view) = {}; });
     bloodstream::clear();
+    bloodflow::clear();
 }
 
 void count()
@@ -986,6 +1144,7 @@ void count()
                static_cast<int>(landings.size()),
                static_cast<int>(pending.size()));
     bloodstream::count();
+    bloodflow::count();
 }
 
 } // namespace qvr::gore

@@ -366,10 +366,14 @@
     "}\n"                                                                                                                                                                                                             \
     "\n"                                                                                                                                                                                                              \
     "// The decals' colour on the texture at p (where the parallax mapping put it; q: the surface's own point there, facing\n"                                                                                        \
-    "// its normal, dpdx and dpdy its derivatives across the screen).\n"                                                                                                                                              \
-    "vec3 DecalsAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy)\n"                                                                                                                                              \
+    "// its normal, dpdx and dpdy its derivatives across the screen). Blood decals union via min() so overlapping pools/flows\n"                                                                                      \
+    "// never double-darken; non-blood decals (scorches, chips, scuffs) multiply normally.\n"                                                                                                                         \
+    "vec3 DecalsAt(vec3 p, vec3 q, vec3 facing, vec3 dpdx, vec3 dpdy, out vec3 out_blood_m, out float out_blood_cover, out float out_blood_fresh)\n"                                                                  \
     "{\n"                                                                                                                                                                                                             \
     "	QVR_MP vec3 m = vec3(1.0);\n"                                                                                                                                                                                   \
+    "	out_blood_m = vec3(1.0);\n"                                                                                                                                                                                     \
+    "	out_blood_cover = 0.0;\n"                                                                                                                                                                                       \
+    "	out_blood_fresh = 0.0;\n"                                                                                                                                                                                       \
     "	ivec3 c = ivec3(floor(p * (1.0 / 32.0)));\n"                                                                                                                                                                    \
     "	uint h = (uint(c.x) * 73856093u) ^ (uint(c.y) * 19349663u) ^ (uint(c.z) * 83492791u);\n"                                                                                                                        \
     "	uint mask = DecalGrid[0];\n"                                                                                                                                                                                    \
@@ -443,7 +447,16 @@
     "				RetroLodReads = true;\n"                                                                                                                                                                                     \
     "				vec4 q = RetroQuantPremul(RetroSample(DecalAtlas, at, gx, gy, false) * vec4(vec3(a * dk), a), floor(at * RetroGrid));\n"                                                                                     \
     "				RetroLodReads = false;\n"                                                                                                                                                                                    \
-    "				m *= q.rgb + (1.0 - q.a);\n"                                                                                                                                                                                 \
+    "				QVR_MP vec3 cm = q.rgb + (1.0 - q.a);\n"                                                                                                                                                                     \
+    "				if (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31)\n"                                                                                                                                                 \
+    "				{\n"                                                                                                                                                                                                         \
+    "					out_blood_m = min(out_blood_m, cm);\n"                                                                                                                                                                      \
+    "					out_blood_cover = max(out_blood_cover, q.a);\n"                                                                                                                                                             \
+    "					if (BloodSheen.w > 0.5)\n"                                                                                                                                                                                  \
+    "						out_blood_fresh = max(out_blood_fresh, (1.0 - smoothstep(0.0, BloodSheen.z, age)) * q.a);\n"                                                                                                               \
+    "				}\n"                                                                                                                                                                                                         \
+    "				else\n"                                                                                                                                                                                                      \
+    "					m *= cm;\n"                                                                                                                                                                                                 \
     "			}\n"                                                                                                                                                                                                          \
     "			bool decal_retro = Retro > 0;\n"                                                                                                                                                                              \
     "			Retro = world_retro;\n"                                                                                                                                                                                       \
@@ -469,7 +482,17 @@
     "			texel += textureLod(DecalAtlas, at + major * ((r + 0.5) / reads - 0.5), lod);\n"                                                                                                                              \
     "		texel /= reads;\n"                                                                                                                                                                                             \
     "		float dark = 1.0 - darken * min(1.0, age / max(d.time.y, 8.0));\n"                                                                                                                                             \
-    "		m *= texel.rgb * (a * dark) + (1.0 - texel.a * a);\n"                                                                                                                                                          \
+    "		QVR_MP vec3 cm = texel.rgb * (a * dark) + (1.0 - texel.a * a);\n"                                                                                                                                              \
+    "		if (cell < 8 || (cell >= 16 && cell <= 28) || cell >= 31)\n"                                                                                                                                                   \
+    "		{\n"                                                                                                                                                                                                           \
+    "			float ba = texel.a * a;\n"                                                                                                                                                                                    \
+    "			out_blood_m = min(out_blood_m, cm);\n"                                                                                                                                                                        \
+    "			out_blood_cover = max(out_blood_cover, ba);\n"                                                                                                                                                                \
+    "			if (BloodSheen.w > 0.5)\n"                                                                                                                                                                                    \
+    "				out_blood_fresh = max(out_blood_fresh, (1.0 - smoothstep(0.0, BloodSheen.z, age)) * ba);\n"                                                                                                                  \
+    "		}\n"                                                                                                                                                                                                           \
+    "		else\n"                                                                                                                                                                                                        \
+    "			m *= cm;\n"                                                                                                                                                                                                   \
     "	}\n"                                                                                                                                                                                                            \
     "	return m;\n"                                                                                                                                                                                                    \
     "}\n"
@@ -613,32 +636,47 @@
 #define QVR_WORLD_FS_DECALS \
     "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
 "	QVR_MP vec3 decal_mod = vec3(carve_dark); // (1: not carved here, QVR_WORLD_FS_CARVE)\n" \
+"	float blood_wet = 0.0; // QVR: wet/glossy blood sheen (BloodSheen)\n" \
+"	float blood_thick = 0.0; // QVR: liquid thickness for dynamic meniscus relief normal\n" \
+"	QVR_MP vec3 live_other = vec3(1.0), live_bm = vec3(1.0);\n" \
+"	float live_bc = 0.0, live_bf = 0.0, perm_bc = 0.0;\n" \
 "	result.rgb *= carve_dark;\n" \
 "	fullbright *= carve_dark;\n" \
 "	if (DecalClock.z > 0.0 && in_retro.w > 0.5)\n" \
 "	{\n" \
 "		vec3 decal_pos = parallax ? in_pos + ParallaxShiftWorld(puv - uv, duvdx, duvdy, dpdx, dpdy) : in_pos;\n" \
-"		QVR_MP vec3 marks = DecalsAt(decal_pos, in_pos, facing, dpdx, dpdy);\n" \
-"		result.rgb *= marks;\n" \
-"		fullbright *= marks;\n" \
-"		decal_mod *= marks;\n" \
+"		live_other = DecalsAt(decal_pos, in_pos, facing, dpdx, dpdy, live_bm, live_bc, live_bf);\n" \
 "	}\n" \
 "	vec2 grime_dx = dFdx(in_grime), grime_dy = dFdy(in_grime);\n" \
+"	vec4 perm = vec4(1.0, 1.0, 1.0, 0.0);\n" \
 "	if (PermDecals.x > 0.0 && in_grimepages.y > 4096.5)\n" \
 "	{\n" \
 "		vec2 grime = parallax ? in_grime + ParallaxShiftWorld(puv - uv, duvdx, duvdy, vec3(grime_dx, 0.0), vec3(grime_dy, 0.0)).xy : in_grime;\n" \
-"		vec4 perm = PermDecalsLook(grime, in_grimepages, grime_dx, grime_dy, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy));\n" \
-"		result.rgb *= perm.rgb;\n" \
-"		fullbright *= perm.rgb;\n" \
-"		decal_mod *= perm.rgb;\n" \
-"		if (PermDecals.w > 0.5 && perm.w > 0.5) // vr_permdecal_show: the pages unlit, green, their marks on them\n" \
-"		{\n" \
-"			result.rgb = vec3(0.0);\n" \
-"			fullbright = perm.rgb * vec3(0.6, 1.0, 0.6);\n" \
-"		}\n" \
+"		perm = PermDecalsLook(grime, in_grimepages, grime_dx, grime_dy, puv, duvdx, duvdy, in_retro.xy, vec2(textureSize(Tex, 0).xy));\n" \
+"		if (perm.w > 0.5)\n" \
+"			perm_bc = clamp((perm.r - max(perm.g, perm.b)) * 3.0, 0.0, 1.0) * smoothstep(0.06, 0.26, 1.0 - max(perm.g, perm.b));\n" \
+"	}\n" \
+"	// Seamless liquid union: where live blood is present, min() with perm.rgb so live + baked blood never double-darkens.\n" \
+"	QVR_MP vec3 blood_union = mix(perm.rgb, min(live_bm, perm.rgb), step(0.001, live_bc));\n" \
+"	QVR_MP vec3 total_marks = live_other * blood_union;\n" \
+"	result.rgb *= total_marks;\n" \
+"	fullbright *= total_marks;\n" \
+"	decal_mod *= total_marks;\n" \
+"	if (PermDecals.w > 0.5 && perm.w > 0.5) // vr_permdecal_show: the pages unlit, green, their marks on them\n" \
+"	{\n" \
+"		result.rgb = vec3(0.0);\n" \
+"		fullbright = perm.rgb * vec3(0.6, 1.0, 0.6);\n" \
+"	}\n" \
+"	if (BloodSheen.w > 0.5)\n" \
+"	{\n" \
+"		float bc = max(live_bc, perm_bc);\n" \
+"		blood_thick = bc * smoothstep(0.05, 0.85, 1.0 - max(blood_union.g, blood_union.b));\n" \
+"		blood_wet = mix(BloodSheen.x, BloodSheen.y, clamp(live_bf, 0.0, 1.0)) * bc;\n" \
 "	}\n" \
 "#else\n" \
 "	const vec3 decal_mod = vec3(1.0);\n" \
+"	const float blood_wet = 0.0;\n" \
+"	const float blood_thick = 0.0;\n" \
 "#endif\n"
 
 // detail, parallax, specular anti-aliasing, the baked light's bumps, the decals
@@ -863,6 +901,26 @@
 "	}\n" \
 "#endif\n" \
 QVR_WORLD_FS_WET /* the wet look where rain reaches (vr_glsl_wet.h) */ \
+"	vec3 blood_n = bumped;\n" \
+"	if (blood_wet > 0.001) // QVR: wet/glossy blood meniscus relief & liquid specular (vr_gore_sheen*)\n" \
+"	{\n" \
+"		float bw = clamp(blood_wet, 0.0, 1.5);\n" \
+"		// Wet blood looks deeper/richer, not washed out; flatten stone micro-bumps under thick liquid.\n" \
+"		result.rgb *= 1.0 - 0.22 * min(bw, 1.0);\n" \
+"		vec3 flat_n = normalize(mix(bumped, facing, min(0.75 * bw, 0.88)));\n" \
+"		// Dynamic 3D liquid meniscus relief from screen-space thickness gradient.\n" \
+"		float bt_x = dFdx(blood_thick), bt_y = dFdy(blood_thick);\n" \
+"		vec3 px_dir = dpdx / max(dot(dpdx, dpdx), 1e-4);\n" \
+"		vec3 py_dir = dpdy / max(dot(dpdy, dpdy), 1e-4);\n" \
+"		vec3 grad = px_dir * bt_x + py_dir * bt_y;\n" \
+"		float glen = length(grad);\n" \
+"		if (glen > 1e-4)\n" \
+"			grad *= min(glen, 0.65) / glen;\n" \
+"		blood_n = normalize(flat_n - grad * (0.85 * min(bw, 1.0)));\n" \
+"		bumped = blood_n;\n" \
+"		float blobe = max(SpecLobe.x * mix(1.0, 3.2, min(bw, 1.0)), 72.0);\n" \
+"		SpecLobe = vec2(blobe, SpecLobe.y * (blobe + 1.0) / (SpecLobe.x + 1.0));\n" \
+"	}\n" \
 "	// QVR: the baked light's sheen, from its real direction (deluxemaps), as the dynamic lights' (vr_specular, the lobe\n" \
 "	// SpecularAA sets) at a quarter of their strength: a lamp's glint on the bumps near it (at half, rough walls by\n" \
 "	// a lamp looked hazy, 7 to 12% brighter)\n" \
@@ -898,6 +956,48 @@ QVR_WORLD_FS_WET /* the wet look where rain reaches (vr_glsl_wet.h) */ \
     "						specular_light += lit * LightSpecular(bumped, ndl, dir, to_eye) * l_color;\n"                                                                                                             \
     "						continue;\n"                                                                                                                                                                              \
     "					}\n"
+
+// QVR: true wet/reflective blood sheen (mirrors vr_glsl_wet.h's WetLights reflections + Fresnel grazing + meniscus glints)
+#define QVR_WORLD_FS_BLOOD_SHEEN \
+    "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
+"	if (blood_wet > 0.001)\n" \
+"	{\n" \
+"		vec3 b_eye = normalize(EyePos - in_pos);\n" \
+"		float b_ndv = max(dot(blood_n, b_eye), 0.0);\n" \
+"		float b_g = 1.0 - b_ndv;\n" \
+"		float b_g2 = b_g * b_g;\n" \
+"		float b_fres = 0.04 + 0.96 * b_g2 * b_g2 * b_g;\n" \
+"		vec3 b_refl = vec3(0.0);\n" \
+"#ifdef QVR_WET\n" \
+"		// Reflect nearby map lights (torches, lamps, sky) sharply off the wet liquid normal, just like wet puddles!\n" \
+"		int b_n = int(WetLook.z);\n" \
+"		if (b_n > 0)\n" \
+"		{\n" \
+"			float b_exp = mix(48.0, 140.0, clamp(blood_wet, 0.0, 1.0));\n" \
+"			for (int i = 0; i < b_n; i++)\n" \
+"			{\n" \
+"				vec4 b_at = WetLights[i * 2];\n" \
+"				vec3 b_to = b_at.xyz - in_pos * b_at.w;\n" \
+"				float b_far = length(b_to);\n" \
+"				b_to /= max(b_far, 0.001);\n" \
+"				float b_near = max(1.0 - b_at.w * b_far / max(WetStreak.w, 64.0), 0.0);\n" \
+"				float b_above = dot(b_to, blood_n);\n" \
+"				if (b_near <= 0.0 || b_above <= 0.0)\n" \
+"					continue;\n" \
+"				vec3 b_h = normalize(b_to + b_eye);\n" \
+"				float b_ndh = max(dot(blood_n, b_h), 0.0);\n" \
+"				b_refl += WetLights[i * 2 + 1].rgb * (pow(b_ndh, b_exp) * b_near * smoothstep(0.0, 0.12, b_above));\n" \
+"			}\n" \
+"		}\n" \
+"		// Subtle Fresnel reflection of sky/ceiling at shallow grazing angles.\n" \
+"		b_refl += WetSky.rgb * (b_fres * 0.45 * max(reflect(-b_eye, blood_n).z, 0.0));\n" \
+"#endif\n" \
+"		// Combine crisp dynamic light specular + mirrored map lights + grazing ambient Fresnel (never flat-brightening!).\n" \
+"		vec3 b_spec = specular_light * (0.25 + 1.15 * b_fres) + b_refl * (0.45 + 0.85 * b_fres) + total_light * (0.14 * b_fres);\n" \
+"		b_spec = b_spec * blood_wet / (vec3(1.0) + b_spec * 1.1);\n" \
+"		result.rgb += b_spec * vec3(1.0, 0.90, 0.88);\n" \
+"	}\n" \
+"#endif\n"
 
 // force grab's glow; the liquid's look
 #define QVR_WORLD_FS_GLOW_LIQUID \

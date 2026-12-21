@@ -596,7 +596,21 @@ DragLoad dragLoad(edict_t* player)
             continue; // (both hands on one body or prop: it counts once, half each)
         }
         edict_t* const body = EDICT_NUM(nums[h]);
-        float          kg   = 0.f;
+        if (body->free)
+        {
+            continue;
+        }
+        // Guard against stale drag holds after a ragdoll or prop detached without the player pressing release:
+        // verify the player's QC hand still holds this entity (live enemy tugs are allowed without held field).
+        if (!hold.tug)
+        {
+            const int heldOfs = progs::handFields(h).held;
+            if (heldOfs >= 0 && progs::fieldInt(player, heldOfs) != EDICT_TO_PROG(body))
+            {
+                continue;
+            }
+        }
+        float kg = 0.f;
         if (isProp)
         {
             kg = box3d::propMass(body);
@@ -632,6 +646,12 @@ float moveScale(edict_t* player)
         }
         edict_t* ent = PROG_TO_EDICT(nums[h]);
         if (!solidCarry(ent))
+        {
+            continue;
+        }
+        // If a heavy prop detached from the player (carry_player cleared or left far behind without an active drag),
+        // don't keep applying carry/flat drag slowdown.
+        if (f.carry_player >= 0 && progs::fieldInt(ent, f.carry_player) != EDICT_TO_PROG(player))
         {
             continue;
         }

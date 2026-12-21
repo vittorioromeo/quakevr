@@ -21,6 +21,8 @@
 #include "vr_trace_client.hpp"
 #include "vr_water.hpp"
 #include "vr_particles_internal.hpp"
+#include "cvars/vr_cvars_gore.hpp"
+#include "tunables/vr_tunables_gore.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
@@ -136,36 +138,57 @@ void blood(const glm::vec3& org, const glm::vec3& dir, int count)
     const BloodTally tally{BloodFrom::Hit}; // (vr_blood_tally)
     const bool       wet = water::bloodInLiquid(org);
     mist(org, dir, count, wet);
-    constexpr int colors[] = {247, 248, 249, 250, 251};
-    make(count * 2.f,
+    const float     dLen  = glm::length(dir);
+    const glm::vec3 dWay  = dLen > 1e-3f ? dir / dLen : glm::vec3{0.f, 0.f, 0.4f};
+    const float     shade = shadeAt(org);
+    // 1. Directional organic blood spurt clusters (velocity-stretched, rotating, oxblood-crimson).
+    make(count * 1.6f,
          [&](Particle& p, int)
     {
-        p.cell = CellBlood;
-        setColor(p, colors[rndi(0, 5)], 100);
-        p.die   = cl.time + 0.7 * rndi(0, 3);
-        p.scale = vrand::range(rng, 0.35f, 0.6f) * 6.5f;
-        p.type  = Static;
-        p.acc   = gravity(0.29f);
-        p.org   = org + glm::vec3{vrand::range(rng, -2, 2), vrand::range(rng, -2, 2), vrand::range(rng, -2, 2)};
-        p.vel   = (dir + 0.3f) *
-                  glm::vec3{vrand::range(rng, -10, 10), vrand::range(rng, -10, 10), vrand::range(rng, -10, 10)};
-        p.vel.z += vrand::range(rng, 0, 40);
+        p.cell           = CellBlood;
+        const float tone = vrand::range(rng, 0.72f, 1.05f) * shade;
+        const float life = vrand::range(rng, 0.35f, 0.75f);
+        p.color          = glm::vec4{glm::min(glm::vec3{0.28f, 0.010f, 0.007f} * tone, glm::vec3{1.f}),
+                                     vrand::range(rng, 0.84f, 0.96f)};
+        p.die            = cl.time + life;
+        p.scale          = vrand::range(rng, 1.0f, 2.2f);
+        p.type           = Custom;
+        p.fade           = -p.color.a / life;
+        p.grow           = vrand::range(rng, 0.5f, 1.4f);
+        p.drag           = 1.1f;
+        p.streak         = 0.014f;
+        p.spin           = vrand::range(rng, -5.f, 5.f);
+        p.angle          = rndAngle();
+        p.acc            = gravity(0.55f);
+        p.org            = org + inBox(2.f);
+        p.vel            = dWay * vrand::range(rng, 45.f, 135.f) + onSphere() * vrand::range(rng, 18.f, 68.f) +
+                           glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 45.f)};
         if (wet)
         {
             soak(p);
         }
     });
-    make(count * (wet ? 6.f : 24.f), [&](Particle& p, int) { // (in a liquid: fewer, each a little cloud)
-        p.cell = CellCircle;
-        setColor(p, colors[rndi(0, 5)], 175);
-        p.die = cl.time + 0.4 * rndi(0, 3);
-        p.scale = vrand::range(rng, 0.12f, 0.2f);
-        p.type = Static;
-        p.acc = gravity(0.45f);
-        p.org = org + glm::vec3{vrand::range(rng, -2, 2), vrand::range(rng, -2, 2), vrand::range(rng, -2, 2)};
-        p.vel = (dir + 0.3f) * glm::vec3{vrand::range(rng, -3, 3), vrand::range(rng, -3, 3), vrand::range(rng, -3, 3)} * 13.f;
-        p.vel.z += vrand::range(rng, 20, 60);
-        if(wet)
+    // 2. Fast, velocity-stretched arterial droplets arcing out from the wound.
+    make(count * (wet ? 5.f : 18.f),
+         [&](Particle& p, int)
+    {
+        p.cell           = CellDrop;
+        const float tone = vrand::range(rng, 0.80f, 1.15f) * shade;
+        const float life = vrand::range(rng, 0.25f, 0.65f);
+        p.color          = glm::vec4{glm::min(glm::vec3{0.34f, 0.012f, 0.009f} * tone, glm::vec3{1.f}),
+                                     vrand::range(rng, 0.86f, 0.98f)};
+        p.die            = cl.time + life;
+        p.scale          = vrand::range(rng, 0.16f, 0.34f);
+        p.type           = Custom;
+        p.fade           = -p.color.a / life;
+        p.grow           = -0.15f * p.scale / life;
+        p.drag           = 0.7f;
+        p.streak         = 0.018f;
+        p.acc            = gravity(0.85f);
+        p.org            = org + inBox(1.8f);
+        p.vel            = dWay * vrand::range(rng, 60.f, 175.f) + onSphere() * vrand::range(rng, 22.f, 82.f) +
+                           glm::vec3{0.f, 0.f, vrand::range(rng, 15.f, 65.f)};
+        if (wet)
         {
             soak(p, 0.6f);
             p.scale *= 3.f;
@@ -192,25 +215,31 @@ void blood(const glm::vec3& org, const glm::vec3& dir, int count)
     });
 }
 
-// Behind a flying gib, a few steps apart: a faint smear left in the air and drops falling from it.
+// Behind a flying gib, a few steps apart: an organic blood splash and velocity-stretched drops falling from it.
 void bloodTrail(const glm::vec3& org, const glm::vec3& dir, int count, BloodFrom from)
 {
-    const BloodTally tally{from}; // (vr_blood_tally)
-    constexpr int    colors[] = {247, 248, 249, 250, 251};
-    const bool       wet      = water::bloodInLiquid(org); // (a gib sinking: a trail of little clouds, hanging)
+    const BloodTally tally{from};                       // (vr_blood_tally)
+    const bool       wet   = water::bloodInLiquid(org); // (a gib sinking: a trail of little clouds, hanging)
+    const float      shade = shadeAt(org);
     make(static_cast<float>(count),
          [&](Particle& p, int)
     {
-        p.cell = CellBlood;
-        setColor(p, colors[rndi(0, 5)], vrand::range(rng, 80, 120));
-        p.die   = cl.time + vrand::range(rng, 0.4f, 0.8f);
-        p.scale = vrand::range(rng, 0.35f, 0.6f) * 7.f;
-        p.type  = Drip;
-        p.acc   = gravity(0.12f);
-        p.org = org +
-                glm::vec3{vrand::range(rng, -1.5f, 1.5f), vrand::range(rng, -1.5f, 1.5f), vrand::range(rng, -1.5f, 1.5f)};
-        p.vel = dir * vrand::range(rng, 0.f, 12.f) +
-                glm::vec3{vrand::range(rng, -4, 4), vrand::range(rng, -4, 4), vrand::range(rng, -4, 4)};
+        p.cell           = CellBlood;
+        const float tone = vrand::range(rng, 0.72f, 1.0f) * shade;
+        const float life = vrand::range(rng, 0.35f, 0.65f);
+        p.color          = glm::vec4{glm::min(glm::vec3{0.28f, 0.009f, 0.007f} * tone, glm::vec3{1.f}),
+                                     vrand::range(rng, 0.74f, 0.92f)};
+        p.die            = cl.time + life;
+        p.scale          = vrand::range(rng, 0.9f, 1.6f);
+        p.type           = Custom;
+        p.fade           = -p.color.a / life;
+        p.drag           = 1.2f;
+        p.streak         = 0.012f;
+        p.spin           = vrand::range(rng, -4.f, 4.f);
+        p.angle          = rndAngle();
+        p.acc            = gravity(0.35f);
+        p.org            = org + inBox(1.5f);
+        p.vel            = dir * vrand::range(rng, 0.f, 18.f) + inBox(6.f);
         if (wet)
         {
             soak(p);
@@ -223,15 +252,21 @@ void bloodTrail(const glm::vec3& org, const glm::vec3& dir, int count, BloodFrom
     make(count * 2.f,
          [&](Particle& p, int)
     {
-        p.cell = CellCircle;
-        setColor(p, colors[rndi(0, 5)], vrand::range(rng, 190, 240));
-        p.die   = cl.time + vrand::range(rng, 0.5f, 1.f);
-        p.scale = vrand::range(rng, 0.25f, 0.45f);
-        p.type  = Static;
-        p.acc   = gravity(0.8f);
-        p.org   = org + glm::vec3{vrand::range(rng, -4, 4), vrand::range(rng, -4, 4), vrand::range(rng, -4, 4)};
-        p.vel   = dir * vrand::range(rng, 0.f, 25.f) +
-                  glm::vec3{vrand::range(rng, -10, 10), vrand::range(rng, -10, 10), vrand::range(rng, -6, 14)};
+        p.cell           = CellDrop;
+        const float tone = vrand::range(rng, 0.8f, 1.1f) * shade;
+        const float life = vrand::range(rng, 0.4f, 0.85f);
+        p.color          = glm::vec4{glm::min(glm::vec3{0.34f, 0.012f, 0.009f} * tone, glm::vec3{1.f}),
+                                     vrand::range(rng, 0.82f, 0.96f)};
+        p.die            = cl.time + life;
+        p.scale          = vrand::range(rng, 0.2f, 0.38f);
+        p.type           = Custom;
+        p.fade           = -p.color.a / life;
+        p.drag           = 0.5f;
+        p.streak         = 0.016f;
+        p.acc            = gravity(0.85f);
+        p.org            = org + inBox(3.f);
+        p.vel = dir * vrand::range(rng, 0.f, 30.f) +
+                glm::vec3{vrand::range(rng, -12.f, 12.f), vrand::range(rng, -12.f, 12.f), vrand::range(rng, -6.f, 16.f)};
     });
 }
 
@@ -393,6 +428,97 @@ void bloodMist(const glm::vec3& org, const glm::vec3& dir, int count)
     {
         lastMistTime = -1.0; // (asked for: never merged with the last)
         mist(org, dir, count);
+    }
+}
+
+void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity, bool radial)
+{
+    const BloodTally tally{BloodFrom::Mist};
+    const float      haze = za::clamp(vr_gore_mist_haze.value, 0.f, 2.f);
+    if (!enabled() || haze <= 0.f || vr_gore_mist.value <= 0.f || intensity <= 0.05f)
+    {
+        return;
+    }
+    const bool      wet   = water::bloodInLiquid(org);
+    const float     scale = za::clamp(intensity, 0.35f, 2.2f);
+    const float     size  = za::max(0.2f, vr_gore_mist_size.value) * za::clamp(vr_gore_mist_haze_size.value, 0.2f, 4.f);
+    const float     lifeMult  = za::clamp(vr_gore_mist_haze_life.value, 0.1f, 4.f);
+    const float     dropsMult = za::clamp(vr_gore_mist_haze_drops.value, 0.f, 4.f);
+    const float     dark      = za::clamp(vr_gore_mist_dark.value, 0.f, 1.f);
+    const float     shade     = shadeAt(org);
+    const glm::vec3 coreC     = glm::vec3{0.32f, 0.014f, 0.010f} * (1.f - 0.65f * dark) * shade;
+    const glm::vec3 hazeC     = glm::vec3{0.26f, 0.011f, 0.008f} * (1.f - 0.70f * dark) * shade;
+    const float     len       = glm::length(dir);
+    const glm::vec3 way       = len > 1e-3f ? dir / len : glm::vec3{0.f, 0.f, 1.f};
+
+    // Layer 1: Punchy initial aerosol core that bursts outward then brakes hard in mid-air.
+    const float coreCount = (radial ? 6.f : 4.f) * scale * za::min(haze, 1.5f);
+    make(coreCount,
+         [&](Particle& p, int)
+    {
+        p.cell            = CellBloodMist;
+        const float alpha = za::clamp(0.22f * haze * vrand::range(rng, 0.75f, 1.15f), 0.f, 0.55f);
+        p.color           = glm::vec4{coreC, alpha};
+        p.type            = Custom;
+        const float life  = vrand::range(rng, 2.2f, 3.6f) * lifeMult * (wet ? 1.6f : 1.f);
+        p.fade            = -alpha / life;
+        p.die             = cl.time + life;
+        p.scale           = vrand::range(rng, 16.f, 28.f) * size * za::sqrt(scale);
+        p.grow            = vrand::range(rng, 18.f, 32.f) * size;
+        p.drag            = wet ? 3.5f : 2.3f;
+        p.spin            = vrand::range(rng, -0.55f, 0.55f);
+        p.acc             = glm::vec3{0.f, 0.f, -5.f * p.drag};
+        p.org             = org + inBox(6.f * scale);
+        const glm::vec3 v = radial ? onSphere() * vrand::range(rng, 28.f, 76.f)
+                                   : (way * vrand::range(rng, 40.f, 95.f) + onSphere() * vrand::range(rng, 18.f, 45.f));
+        p.vel             = v * (wet ? 0.3f : 1.f);
+    });
+
+    // Layer 2: Wide lingering red blood haze that hangs and settles slowly (tunable via vr_gore_mist_haze).
+    const float hazeCount = (radial ? 7.f : 5.f) * scale * za::min(haze, 1.5f);
+    make(hazeCount,
+         [&](Particle& p, int)
+    {
+        p.cell            = CellBloodMist;
+        const float alpha = za::clamp(0.15f * haze * vrand::range(rng, 0.7f, 1.1f), 0.f, 0.42f);
+        p.color           = glm::vec4{hazeC, alpha};
+        p.type            = Custom;
+        const float life  = vrand::range(rng, 3.8f, 5.8f) * lifeMult * (wet ? 1.5f : 1.f);
+        p.fade            = -alpha / life;
+        p.die             = cl.time + life;
+        p.scale           = vrand::range(rng, 28.f, 46.f) * size * za::sqrt(scale);
+        p.grow            = vrand::range(rng, 14.f, 24.f) * size;
+        p.drag            = wet ? 3.f : 1.5f;
+        p.spin            = vrand::range(rng, -0.3f, 0.3f);
+        p.acc             = glm::vec3{0.f, 0.f, -3.f * p.drag};
+        p.org             = org + inBox(12.f * scale);
+        const glm::vec3 v = radial ? onSphere() * vrand::range(rng, 14.f, 42.f)
+                                   : (way * vrand::range(rng, 22.f, 54.f) + onSphere() * vrand::range(rng, 10.f, 28.f));
+        p.vel             = v * (wet ? 0.3f : 1.f);
+    });
+
+    // Layer 3: Fine suspended micro-aerosol droplets catching the light inside the mist.
+    if (!wet && dropsMult > 0.f)
+    {
+        const float dropCount = (radial ? 14.f : 10.f) * scale * dropsMult;
+        make(dropCount,
+             [&](Particle& p, int)
+        {
+            p.cell           = CellCircle;
+            p.color          = glm::vec4{coreC * 1.15f, vrand::range(rng, 0.65f, 0.9f)};
+            p.type           = Custom;
+            const float life = vrand::range(rng, 0.7f, 1.6f);
+            p.fade           = -p.color.a / life;
+            p.die            = cl.time + life;
+            p.scale          = vrand::range(rng, 0.14f, 0.28f);
+            p.grow           = -0.05f;
+            p.drag           = 2.6f;
+            p.streak         = 0.008f;
+            p.acc            = gravity(0.28f);
+            p.org            = org + inBox(8.f * scale);
+            p.vel = radial ? onSphere() * vrand::range(rng, 45.f, 145.f)
+                           : (way * vrand::range(rng, 65.f, 165.f) + onSphere() * vrand::range(rng, 25.f, 70.f));
+        });
     }
 }
 

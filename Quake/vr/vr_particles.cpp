@@ -887,6 +887,66 @@ bool ensureAtlas()
     put(CellDrop, buildDrop(48).data(), 48, 48);
     put(CellSpray, buildSpray(128).data(), 128, 128);
     put(CellFoam, buildFoam(128).data(), 128, 128);
+    // Procedural organic blood spurt cluster (replaces the old circular dark-center/light-edge particle_blood.tga):
+    // crisp irregular liquid droplets & splash tendrils with clean white/glossy luminance so vertex blood colors tint cleanly.
+    {
+        constexpr int      n = 128;
+        za::Vector<za::U8> dst(static_cast<za::SizeT>(n * n * 4), 0);
+        struct DropBlob
+        {
+            float cx, cy, rx, ry, rot;
+        };
+        constexpr DropBlob blobs[] = {
+            {0.02f, 0.00f, 0.24f, 0.16f, 0.25f},
+            {-0.26f, 0.12f, 0.16f, 0.10f, -0.45f},
+            {0.28f, -0.10f, 0.17f, 0.09f, 0.65f},
+            {-0.14f, -0.26f, 0.14f, 0.08f, 1.15f},
+            {0.16f, 0.26f, 0.13f, 0.07f, -0.85f},
+            {0.46f, 0.08f, 0.10f, 0.045f, 0.20f},
+            {-0.48f, -0.06f, 0.11f, 0.05f, -0.2f},
+            {0.06f, -0.48f, 0.08f, 0.045f, 1.45f},
+            {-0.30f, 0.40f, 0.07f, 0.045f, -0.6f},
+            {0.38f, 0.34f, 0.06f, 0.04f, 0.7f},
+            {-0.56f, 0.24f, 0.055f, 0.035f, -0.3f},
+            {0.54f, -0.30f, 0.055f, 0.035f, 0.5f},
+            {-0.18f, 0.54f, 0.05f, 0.035f, 0.9f},
+            {0.26f, -0.52f, 0.05f, 0.035f, -1.1f},
+        };
+        for (int y = 0; y < n; y++)
+        {
+            for (int x = 0; x < n; x++)
+            {
+                const float px = (static_cast<float>(x) + 0.5f) / static_cast<float>(n) * 2.f - 1.f;
+                const float py = (static_cast<float>(y) + 0.5f) / static_cast<float>(n) * 2.f - 1.f;
+                float       d  = 10.f;
+                for (const DropBlob& b : blobs)
+                {
+                    const float c  = za::cos(b.rot);
+                    const float s  = za::sin(b.rot);
+                    const float dx = px - b.cx;
+                    const float dy = py - b.cy;
+                    const float lx = (dx * c + dy * s) / b.rx;
+                    const float ly = (-dx * s + dy * c) / b.ry;
+                    const float bd = (za::sqrt(lx * lx + ly * ly) - 1.f) * za::min(b.rx, b.ry);
+                    d              = za::min(d, bd);
+                }
+                // Crisp liquid alpha with subtle internal highlight (no dark center / bright halo!).
+                const float a = za::clamp((0.015f - d) / 0.032f, 0.f, 1.f);
+                if (a > 0.f)
+                {
+                    const float thick = za::clamp(-d / 0.14f, 0.f, 1.f);
+                    const float lum   = 0.82f + 0.18f * thick;
+                    const auto  v     = static_cast<za::U8>(za::clamp(lum * 255.f, 0.f, 255.f));
+                    const auto  i     = static_cast<za::SizeT>((y * n + x) * 4);
+                    dst[i + 0]        = v;
+                    dst[i + 1]        = v;
+                    dst[i + 2]        = v;
+                    dst[i + 3]        = static_cast<za::U8>(za::clamp(a * 255.f, 0.f, 255.f));
+                }
+            }
+        }
+        put(CellBlood, dst.data(), n, n);
+    }
 
     struct File
     {
@@ -896,7 +956,7 @@ bool ensureAtlas()
     constexpr File files[] = {{CellExplosion, "textures/particle_explosion"},
                               {CellSmoke, "textures/particle_smoke"},
                               // clang-format off
-        {CellBlood, "textures/particle_blood"}, {CellBloodMist, "textures/particle_blood_mist"},
+        {CellBloodMist, "textures/particle_blood_mist"},
         {CellLightning, "textures/particle_lightning"}, {CellSpark, "textures/particle_spark"},
         {CellRock, "textures/particle_rock"}, {CellGunSmoke, "textures/particle_gun_smoke"},
         {CellFire, "textures/particle_fire"}};

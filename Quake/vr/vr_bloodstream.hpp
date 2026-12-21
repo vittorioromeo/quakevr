@@ -65,6 +65,10 @@ void stopBladeWound(int blade);
 // How long the stream of the wound `blade` is in has been pouring, s; 0: none (the test's).
 [[nodiscard]] float bladeWoundAge(int blade);
 
+// Flying gib continuous blood-waterfall ribbon trail (called from VR_GibTrail while moving fast): trails a
+// gravity-arcing blood stream behind the gib and stains world geometry along its flight path.
+void gibTrailRibbon(int ent, const glm::vec3& pos, const glm::vec3& vel);
+
 // Once a frame, after the view's entities and the ragdolls are posed (vr_view.cpp): the streams moved, drawn, painted.
 void frame();
 
