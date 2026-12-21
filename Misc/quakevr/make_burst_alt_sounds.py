@@ -17,7 +17,7 @@
 # of them (0.1 s apart) as loud over its loudest 0.3 s as Quake's shotgun blast (-8.0 dBFS), the peaks under -1 dBFS
 # by the same soft knee.
 #   plain   the shot as it is (repaired), 0.45 s; speeds 1.0, 0.97, 1.03
-#   dry     the first 0.12 s and a quick fade: the room left to our tail layer
+#   dry     the first 0.12 s and a quick fade: the room left to our tail layer (shipped as burst1..3.wav, 2026-12-21)
 #   body    more low end: a +9 dB shelf under 180 Hz and a short kick (90 -> 50 Hz, 60 ms) under the blast
 #   snappy  ~10% higher and 0.25 s, the presence (2-5 kHz) up 3 dB: lighter, SMG-like
 #   clack   plain with the AK's bolt slamming home (from the rack) 55 ms after the blast, 12 dB down
