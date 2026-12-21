@@ -3546,6 +3546,9 @@ void PutClientInServer ()
 	game::self ().set (&qfields::vr_spawn_wait, 0.0f);
 	// VR_FlatDual_Clear(); // QVR: a dual reload cut short by death dropped (vr_flatdualreload.qc)
 	qc::VR_FlatDual_Clear (game::self ());
+	// (the weapon the flat toolgun (F7) kept as he died: forgotten, else VR_FlatToolgun_Guard put it in a holster now)
+	game::self ().set (&qfields::vr_flattg_on, 0.0f);
+	game::self ().set (&qfields::vr_flattg_inst, G->world);
 	// self.classname = "player";
 	game::self ().set (&qfields::classname, qstr::player);
 	// self.health = 100;
