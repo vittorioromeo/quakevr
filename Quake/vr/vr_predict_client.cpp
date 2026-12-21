@@ -655,10 +655,10 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
         const float step = cp.serverTick > 0.f ? cp.serverTick : in.dt; // (B24: the movers go on by the server's tick)
         const int   on   = b.moversAfter(step, liftAt);
         cp.pushN += b.pushedNow && cp.fresh ? 1 : 0;
-        vec3_t onVel;
-        landedMoving = landedMoving ||
-                       (inAir && on > 0 && moverVel(cp, on, onVel) > b.moveTime && VectorLength(onVel) > 0.f);
-        lastDt       = step;
+        vec3_t      onVel;
+        const float onLeft = moverVel(cp, on, onVel); // (0 and still: none)
+        landedMoving       = landedMoving || (inAir && on > 0 && onLeft > b.moveTime && VectorLength(onVel) > 0.f);
+        lastDt             = step;
         b.moveTime += step;
         if (b.jumpedNow && s != cp.jumpTraced && vr_mp_watch.value != 0.f)
         {
