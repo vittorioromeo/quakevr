@@ -3,6 +3,7 @@
 // probe, hotspot fit and checks, anchorWhere, the posing checks, dumpView.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
 
+#include "vr_local_events.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_view_observations.hpp"
@@ -285,7 +286,7 @@ void reloadModels(const za::Vector<za::String>& names)
     weapons::resetCaches();
     avatar::reset();
     flashlight::onModelsReloaded(za::find(m.done.begin(), m.done.end(), "progs/vrflashlight.mdl") != m.done.end());
-    mem::on(mem::ModelReload); // the registered caches of models' data (vr_mem.hpp)
+    localEvents::modelsReloaded(); // the registered caches of models' data (vr_mem.hpp)
     // Each model named, or (all of them) one line, and the body's check.
     const bool each = !m.names.empty();
     bool       body = false;

@@ -32,4 +32,14 @@ struct Body
 // Every body in this view (the physics ones within `reach` of the eye).
 void visitBodies(const SeatCtx& ctx, float reach, za::FunctionRef<void(const Body&)> fn);
 
+// The same for a simulation all local seats share (the trees' boughs, stepped once a frame in `ctx`'s view): every
+// local seat's view on ctx's map, ctx's first, each body told once (an entity by its number, the first view that
+// has it; a physics body by the first eye within `reach`). One seat in play: visitBodies.
+struct SeatsVisit
+{
+    int views{0};  // the views visited
+    int shared{0}; // bodies passed over as told already (an earlier view had them)
+};
+SeatsVisit visitSeatsBodies(const SeatCtx& ctx, float reach, za::FunctionRef<void(const Body&)> fn);
+
 } // namespace qvr::growth

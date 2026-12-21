@@ -18,9 +18,11 @@
 #include "console.h"
 #include "client.h"
 #include "host.h"
+#include "input.h"
 #include "keys.h"
 #include "screen.h"
 #include "vr_api_host.h"
+#include "vr_api_fs.h"
 #include "vr_api_runtime.h"
 
 #include "vr_cvars.hpp" // (vr_backend)
@@ -32,6 +34,7 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Ceil.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 
 #include <stdlib.h>
@@ -256,6 +259,7 @@ void registerCommands()
 {
     Cmd_AddCommand("vr_startmode_status", test_f);
     Cmd_AddCommand("vr_startmode_choose", choose_f);
+    registerWaitTest();
 }
 
 bool waitsForAnswer()
@@ -355,25 +359,156 @@ bool vrIsOff()
     return current().failed;
 }
 
+namespace
+{
+// The wait's held keys (StartMode::heldKeys): a key gone down in it noted (`fresh`: not an autorepeat of a key held
+// from before); let go: forgotten, true if it was one.
+[[nodiscard]] bool isHeld(const StartMode& s, const int code)
+{
+    for (const int k : s.heldKeys)
+    {
+        if (k == code)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+[[nodiscard]] bool anyHeld(const StartMode& s)
+{
+    for (const int k : s.heldKeys)
+    {
+        if (k != 0)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+void hold(StartMode& s, const int code, const bool fresh)
+{
+    if (!fresh || code == 0 || isHeld(s, code))
+    {
+        return;
+    }
+    for (int& k : s.heldKeys)
+    {
+        if (k == 0)
+        {
+            k = code;
+            return;
+        }
+    }
+}
+
+bool letGo(StartMode& s, const int code)
+{
+    for (int& k : s.heldKeys)
+    {
+        if (k == code && code != 0)
+        {
+            k = 0;
+            return true;
+        }
+    }
+    return false;
+}
+} // namespace
+
 bool waitForSteamVr(double waited, double most, bool headsetFound)
 {
     loadbar::panel(headsetFound ? "SteamVR is starting your headset" : "Starting SteamVR",
                    va("Waiting for your headset: %d s", static_cast<int>(waited)),
                    waited / za::max(most, 1.0),
                    "Esc: stop and play on the flat screen");
-    // (The window's events stay queued for the game, but for the press that stops the wait.)
+    // (Astra's review of next, follow-up 4.) A press that begins in the wait is the wait's alone, in both halves: its
+    // text dropped, its release kept back now or after the wait (waitTakes), a pad's button masked till let go
+    // (IN_HoldOverPads: the pads are polled). A release of a press from before the wait stays for the game, which saw
+    // the press. Escape or a pad's B stops the wait. The other events (the mouse's motion, the window's) stay queued.
+    StartMode& s = current();
     SDL_PumpEvents();
     SDL_Event event;
-    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_KEYDOWN, SDL_KEYDOWN) > 0)
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_TEXTEDITING, SDL_TEXTINPUT) > 0)
     {
-        current().stopped = current().stopped || event.key.keysym.sym == SDLK_ESCAPE;
     }
-    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERBUTTONDOWN, SDL_CONTROLLERBUTTONDOWN) > 0)
+    SDL_Event kept[32];
+    int       keep = 0;
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_KEYDOWN, SDL_KEYUP) > 0)
     {
-        current().stopped = current().stopped || event.cbutton.button == SDL_CONTROLLER_BUTTON_B;
+        const int code = static_cast<int>(event.key.keysym.scancode);
+        if (event.type == SDL_KEYDOWN)
+        {
+            s.stopped = s.stopped || event.key.keysym.sym == SDLK_ESCAPE;
+            hold(s, code, !event.key.repeat);
+        }
+        else if (!letGo(s, code) && keep < 32)
+        {
+            kept[keep++] = event;
+        }
     }
-    current().stopped = current().stopped || SDL_HasEvent(SDL_QUIT) || testMode() == 2;
-    return !current().stopped;
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP) > 0)
+    {
+        const unsigned bit = 1u << (event.button.button & 31);
+        if (event.type == SDL_MOUSEBUTTONDOWN)
+        {
+            s.heldMouse |= bit;
+        }
+        else if ((s.heldMouse & bit) != 0)
+        {
+            s.heldMouse &= ~bit;
+        }
+        else if (keep < 32)
+        {
+            kept[keep++] = event;
+        }
+    }
+    while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, SDL_CONTROLLERBUTTONDOWN, SDL_CONTROLLERBUTTONUP) > 0)
+    {
+        s.stopped = s.stopped ||
+                    (event.type == SDL_CONTROLLERBUTTONDOWN && event.cbutton.button == SDL_CONTROLLER_BUTTON_B);
+    }
+    if (keep > 0)
+    {
+        (void)SDL_PeepEvents(kept, keep, SDL_ADDEVENT, 0, 0);
+    }
+    IN_HoldOverPads();
+    s.stopped = s.stopped || SDL_HasEvent(SDL_QUIT) || testMode() == 2;
+    return !s.stopped;
+}
+
+bool waitTakes(const void* sdlEvent)
+{
+    StartMode&       s = current();
+    const SDL_Event& e = *static_cast<const SDL_Event*>(sdlEvent);
+    if (s.heldMouse == 0 && !anyHeld(s))
+    {
+        return false;
+    }
+    switch (e.type)
+    {
+        case SDL_KEYDOWN:
+            return isHeld(s, static_cast<int>(e.key.keysym.scancode));
+        case SDL_KEYUP:
+            return letGo(s, static_cast<int>(e.key.keysym.scancode));
+        case SDL_TEXTINPUT:
+        case SDL_TEXTEDITING:
+            return anyHeld(s); // (a held key's autorepeat types)
+        case SDL_MOUSEBUTTONDOWN:
+        case SDL_MOUSEBUTTONUP:
+        {
+            const unsigned bit  = 1u << (e.button.button & 31);
+            const bool     held = (s.heldMouse & bit) != 0;
+            if (e.type == SDL_MOUSEBUTTONUP)
+            {
+                s.heldMouse &= ~bit;
+            }
+            return held;
+        }
+        default:
+            return false;
+    }
 }
 
 bool waitStopped()
@@ -445,3 +580,8 @@ bool back()
 }
 
 } // namespace qvr::startmode
+
+extern "C" int VR_StartWaitTakes(const void* sdlEvent)
+{
+    return qvr::startmode::waitTakes(sdlEvent) ? 1 : 0;
+}

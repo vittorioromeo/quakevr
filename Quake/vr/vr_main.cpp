@@ -2985,6 +2985,7 @@ extern "C" void VR_ClientInit()
     ao::registerSeatTest();           // vr_ao_seat_test (aoseat: each seat's occluders round its own view)
     seat::registerBloodTest();        // vr_seat_blood_test (sysseat: the blood on you for every seat)
     seat::registerSplitShadowTest();  // vr_split_shadow_test (splitshadow: the map lights' shadows of seats apart)
+    seat::registerSplitBoughTest();   // vr_split_bough_test (splitbough: boughs pushed by what seat 2 alone sees)
     flatfeet::init();                 // vr_feet_floor, vr_flat_feet_test (flatfeet: the drawn feet on the floor)
     seat::registerMenuCommands();     // seats 2-4's menus, scr_splitmenu, scr_splitpause, vr_seat_menu_test
     seat::registerSyncCommands();     // vr_seat_sync_test (splitsync)
@@ -3193,6 +3194,7 @@ extern "C" void VR_BeginFrame()
     }
 
     startmode::frame(svstatus::local().active && !SCR_InPlay());
+    startmode::waitTestFrame();
     if (state->restartRequested && !earlyPending && !(vr_enabled.value && startmode::waitsForAnswer()))
     {
         state->restartRequested = false;

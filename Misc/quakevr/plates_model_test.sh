@@ -27,4 +27,8 @@ S="$S;vr_campaign_select id1;wait30;resetcvar vr_player_plates_morph_time;resetc
 S="$S;vr_player_plates_model_check end;toggleconsole;quit"
 bash "$KIT/run.sh" "$NAME" -Clean -Script "$S" -Filter "ppmodel|ppshot|Wrote|rror" -QuitOn "ppmodel: [0-9]+ passed" -Timeout 900 > "$OUT" 2>&1
 grep -E "ppmodel|rror|exit=" "$OUT"
-python "$HERE/plates_model_pixels.py" "$OUT" "$NAME"
+shots="C:/OHWorkspace/qvr-agents/$NAME/quakevr"
+if [ -n "$QVR_LANE" ]; then
+    shots="$KIT/bases/$NAME/qbase.lane$QVR_LANE/quakevr"
+fi
+python "$HERE/plates_model_pixels.py" "$OUT" "$NAME" "$shots"

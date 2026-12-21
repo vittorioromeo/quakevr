@@ -150,7 +150,7 @@ Quake/vr/vr_brush_materials.cpp|materials Process One immutable renderer functio
 Quake/vr/vr_geomod_materials.cpp|rules AssetCache The server map and its replica each load the wall rules once before scheduling carve jobs.
 Quake/vr/vr_geomodtex.cpp|marksTable AssetCache One texture override file per world provides material properties for every player.
 Quake/vr/vr_geomod_rock.cpp|rocks Device Generated material texels and relief maps back the renderer's uploaded textures across views.
-Quake/vr/vr_agarmor_shell.cpp|assets AssetCache CPU shell geometry and player rigs are keyed by mounted models and shared by all players.
+Quake/vr/vr_agarmor_shell.cpp|assets Cache CPU shell geometry and player rigs are keyed by mounted models and shared by all players.
 Quake/vr/vr_agarmor_shell.cpp|revision Process Shell revisions invalidate derived pose keys across model and directory changes.
 Quake/vr/vr_armourdata.cpp|settings Process One editable armour file and undo history apply to the model library across maps and player connections.
 Quake/vr/vr_aggrip.cpp|aggripState Process The grip configuration and sliders edit one archived table. Only the menu owner supplies the current selection.
@@ -467,6 +467,7 @@ Quake/game/vr_armedgrunt_deathgun.cpp|deathgunStatsStorage SharedWorld The serve
 Quake/game/vr_armedgrunt_deathgun.cpp|agDyingShotStorage SharedWorld The active server callback flags its context.
 Quake/game/vr_armedgrunt_altammo.cpp|spawnOverride SharedWorld The server spawn callback borrows the current tool command selection.
 Quake/vr/vr_adtank.cpp|adtankScratch Scratch Reusable adtank buffers, released at map change.
+Quake/vr/vr_growthbodies.cpp|told Scratch visitSeatsBodies' told bodies: cleared at each visit, the one boughs simulation's.
 Quake/vr/vr_aliasprep.cpp|transformScratch Scratch Reusable alias transform ahead buffers, released at map change.
 Quake/vr/vr_ambient.cpp|gridAheadScratch Scratch Reusable light grid ahead buffers, released at map change.
 Quake/vr/vr_anchor_mesh.cpp|anchorCache Cache Anchors depend on model files and sockets.
@@ -707,6 +708,8 @@ Quake/vr/vr_treeboughs.cpp|scene ClientScene The map's boughs pushed, cut and bu
 Quake/vr/vr_treeboughs.cpp|device Device The one GL context's texture of the boughs' cells.
 Quake/vr/vr_treeboughs.cpp|blazeScratch Scratch Each burning tree's cells summed for its light, anew each frame.
 Quake/vr/vr_treeboughs_test.cpp|theTest Device One test at a time, the local game's (it loads maps).
+Quake/vr/vr_splitbough_test.cpp|theTest Device One test at a time, the local splitscreen game's (it joins seat 2).
+Quake/vr/vr_startmode_waittest.cpp|theTest Device One test at a time: the window's input is one.
 Quake/host_state.c|host_parms NativeProcess Launch parameters.
 Quake/host_state.c|host_initialized NativeProcess Engine startup completion.
 Quake/host_state.c|host_frametime NativeProcess Host frame and tick clock shared by all seats.

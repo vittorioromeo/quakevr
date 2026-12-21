@@ -1212,15 +1212,18 @@ void drawFace(Panel& p, int i)
     const float vTop = (p.view.y * t[1] + t[3] + 1.f) * 0.5f, vBottom = (p.view.w * t[1] + t[3] + 1.f) * 0.5f;
     const glm::ivec2 pixels{za::clamp(static_cast<int>((u1 - u0) * canvasWide + 0.5f), 8, canvasWide),
                             za::clamp(static_cast<int>(za::fabs(vTop - vBottom) * canvasHeight + 0.5f), 8, canvasHeight)};
+    const bool resized = !p.face.tex || p.face.width != pixels.x || p.face.height != pixels.y;
     faceOfSize(p, pixels);
     if (!p.face.ensure(pixels.x, pixels.y, gfx::RenderTargetFormat{.mipmaps = true, .fboName = "vr canvas"}, "world menu panel"))
     {
         return false;
     }
+    if (resized)
     {
-        za::SizeT kept  = 0;
-        int       count = 0;
-        st.facesPeak    = za::max(st.facesPeak, facesBytes(kept, count) + kept);
+        za::SizeT       kept       = 0;
+        int             count      = 0;
+        const za::SizeT shownBytes = facesBytes(kept, count);
+        st.facesPeak               = za::max(st.facesPeak, shownBytes + kept);
     }
     p.facePixels = pixels;
     size(p);

@@ -25,6 +25,7 @@ void migrateCalibration();
 void firstStartForGpu();
 void endCalibrationPreview();
 void armourChanged();
+void modelsReloaded();
 void rigsChanged();
 void mapSpawned(const char* map);
 } // namespace qvr::localEvents

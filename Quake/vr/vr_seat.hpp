@@ -373,6 +373,8 @@ void registerBloodTest();       // (vr_seatblood_test.cpp) vr_seat_blood_test (s
 void bloodTestFrame();          // its per-frame step (the seats' test frame, vr_seatplay.cpp)
 void registerSplitShadowTest(); // (vr_splitshadow_test.cpp) vr_split_shadow_test (splitshadow)
 void splitShadowTestFrame();    // its per-frame step (the seats' test frame, vr_seatplay.cpp)
+void registerSplitBoughTest();  // (vr_splitbough_test.cpp) vr_split_bough_test (splitbough)
+void splitBoughTestFrame();     // its per-frame step (the seats' test frame, vr_seatplay.cpp)
 
 // split11: a controller seat's binds for flat play on the buttons no flat key has (the triggers, A): each button's
 // command, given where seat 1's copied bindings leave the button unbound or as default.cfg has it (`stock`); the

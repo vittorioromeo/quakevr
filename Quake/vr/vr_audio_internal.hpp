@@ -75,6 +75,7 @@ struct Capture
     float outPeak{0.f};
     int   outClipped{0};
     float minGain{1.f};
+    int   limited{0}; // samples the limiter took 0.5 dB or more off (gunbalance: how often it acts)
 };
 
 // The mix's limiter (S_PaintChannels: VR_SndBus, VR_SndLimit): Quake clips the sum of its effects hard at full scale

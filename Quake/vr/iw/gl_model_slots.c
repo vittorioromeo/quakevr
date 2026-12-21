@@ -184,7 +184,8 @@ table holds n (0: the defaults)
 static void Mod_Slots_f (void)
 {
 	if (Cmd_Argc () > 2 && !strcmp (Cmd_Argv (1), "keep"))
-		mod_slots.keep = Q_atoi (Cmd_Argv (2));
+		// "trim" forces a cleanup of map-specific models without evicting the current alias models.
+		mod_slots.keep = !strcmp (Cmd_Argv (2), "trim") ? q_max (1, Mod_KnownUsed () - 1) : Q_atoi (Cmd_Argv (2));
 	if (Cmd_Argc () > 2 && !strcmp (Cmd_Argv (1), "limit"))
 		mod_slots.limit = Q_atoi (Cmd_Argv (2));
 	mod_slots.peak = q_max (mod_slots.peak, Mod_KnownUsed ());
