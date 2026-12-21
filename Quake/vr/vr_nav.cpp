@@ -338,7 +338,7 @@ struct NavClass
     Geometry                  carveGeo;
     za::U32                   carveGeoGen    = 0;
     int                       obsCarveTiles  = 0;
-    double                    obsCarveTileMs = 0.0, obsCarveSnapMs = 0.0;
+    double                    obsCarveSnapMs = 0.0;
 };
 
 // A monster's path (by edict number).
