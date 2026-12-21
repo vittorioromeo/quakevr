@@ -18047,7 +18047,7 @@ test if HDR works and suggest correct OBS settings. Perform a short dry run of r
 
 His words: "Can you also add a cheat code for infinite stamina?"
 - **The cheat:** `infstamina` (toggles; `infstamina 1|0` sets), answered "Infinite stamina ON/OFF"; Debug > Cheats and
-  Recording's row Infinite Stamina under God Mode (search: "stamina", "infinite stamina"); the page's state line names
+  Recording's row Infinite Stamina under God Mode (Search: "infinite stamina" finds it first; "stamina" lists it among its 60, after the settings, as every Developer row); the page's state line names
   it ("On: God, Infinite Stamina"). God's rules (host_cmd.c Host_InfStamina_f beside Host_God_f, sv_user.c's command
   list): forwarded to the server, refused silently in deathmatch, held until spawned (SV_HeldUntilSpawned), each player
   his own (a seat's `seat 2 infstamina` is that seat's). Kept with his connection (vr_fatigue.cpp `cheats`, a
