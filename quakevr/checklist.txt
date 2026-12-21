@@ -43,6 +43,8 @@ VR: Throw a grenade into the hub's densest pines soon after arriving: no extra h
 VR: Blow up the computer screens in e1m1's computer room: the first break no longer hitches more than later ones (cracked screens look the same). {tags:quest,vr} {test:e1m1_fresh}
 Flat-screen or VR: The burst rifle's rounds (yours and the grunts') are a 7.62x39 rifle recorded beside the shooter, short and dry, with the room's tail from our layers: a full, close shot, no longer the thin crack heard downrange. {tags:audio,weapons,enemies} {test:oneuse_screens}
 Flat-screen: Your own gunshots, reloads and hand sounds play from the gun in your hand, a little ahead and to the right, in the room's reverb, as in VR; before, they sat dry in the middle of your head. Turn and the shot stays with the gun. {tags:flatscreen,weapons,audio} {test:flat_crouch_guns}
+Flat-screen or VR: Start the game with a fresh config (or one that still had the old 0.7 volume): Options' Sound Volume shows 100%, and the game is clearly louder than before. A volume you set yourself (say 50%) stays as you set it after the update. {tags:vr,flatscreen,audio} {test:hub_start}
+Flat-screen or VR: Advanced Settings > World > Destructible World cycles Off, Normal, Unrestricted (no "Extreme"), and its help explains Unrestricted. The hub's Next Run panel and Run Setup's Destruction row say Unrestricted too, and typing "extreme" or "unrestricted" in the menu's search finds the row. {tags:vr,flatscreen} {test:hub_start}
 
 [1. Hub: island and weather]
 

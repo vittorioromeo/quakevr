@@ -240,7 +240,7 @@ choices themselves are the engine's line.
 
 ### Destruction (the Run Setup's World row; not a run choice)
 
-`vr_geomod` itself (0 Off, 1 Normal, 2 Extreme: geomodprotect2), the World > Destructible World setting, shown after the
+`vr_geomod` itself (0 Off, 1 Normal, 2 Unrestricted, named Extreme until beta 14: geomodprotect2), the World > Destructible World setting, shown after the
 World group's rows on the Run Setup screen and vrstart's Next Run panel (`runSetupDestructionRow`, vr_menu_runsetup.inc).
 Not in the registry: no `vr_run_` cvar, no save line from here, kept as set.
 

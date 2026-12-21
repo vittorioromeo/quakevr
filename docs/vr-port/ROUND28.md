@@ -17943,3 +17943,21 @@ back in the middle of the head with vr_snd_flat_hands 0, VR unchanged.
   openxr_loader, phonon, qvr_dlss, qvr_doom (the old 12 taken out), a config, a save and a personal file unchanged.
 - **For next time:** make_release -Rebuild failed at once with "loading 'build.ninja'": build/win-release-dist had a CMakeCache.txt of
   2026-12-20 and no build.ninja, and the preset's configure was not run again. Moved aside (scratch), the next run configured afresh.
+
+## volname: Sound Volume defaults to 1.0; Destructible World's Extreme is Unrestricted (branch agent/volname, 2026-12-21)
+
+- **Volume** (his answer to the question default-volume: "Yes, default 1.0"; proposed by the gun-loudness section above):
+  Quake's `volume` (the menu's Sound Volume) defaults to 1 instead of 0.7 in snd_dma.c, default_cfg.h and
+  quakevr/default.cfg (Reset to Defaults and a first start get 1). An engine setting, written in every config:
+  configVersion 232 (vr_cvars.cpp migrateConfig, ahead of the 1.0.1 cut so older configs too) moves a saved config still
+  at the old 0.7 to 1; any other value is the player's and stays, and a 232 config's 0.7 is a choice. The Quest reads
+  the same default.cfg and config; Setup writes no volume. Test: `Misc/quakevr/volume_default_test.sh <agent>` (fresh 1,
+  old 0.7 -> 1, chosen 0.5 stays, a current config's 0.7 stays).
+- **Unrestricted** (his words: "rename the "Extreme" setting for destruction to "Unrestricted", so that it's more
+  self-explanatory"): vr_geomod 2's label and help in Advanced Settings > World > Destructible World, Run Setup's
+  Destruction row (vrstart's Next Run panel shows the same row: runSetupDestructionRow), the greyed Protect Progression
+  row's reason, the Debug test row (Test Unrestricted Destruction (e1m2); menu_paths.txt), the console comments
+  (vr_cvars.inc), PATCH_NOTES_1.2.md, MUTATORS.md, the cumulative RELEASE_NOTES_1.2.md draft (the beta notes left as
+  published: beta 14's build says Extreme). Menu search finds it by "unrestricted" and still by "extreme". Values stay 0/1/2; the
+  code's names (geomod::extreme(), the protect test's `extreme` part) unchanged. Promote Humanoids' Extreme is another
+  setting, left alone.
