@@ -17776,3 +17776,27 @@ autorepeats dropped; a pad button pressed in it masked until let go (`IN_HoldOve
 or button pressed before the wait keeps its release. Escape and a pad's B still stop the wait.
 `startmode_wait_test.sh` (vr_startmode_waittest.cpp), both endings (cancel, found): before, with the first version of the test (H and the pad's X, both owned or unseen in flat play: since Y and paddles), 6 passed 8 failed and 7 passed 7 failed;
 after 16/0 each. The analog triggers alike: one pulled past its press threshold in the wait is released for the game till let go (the test pulls the right one across the end: 17 checks each ending).
+
+## burstsound: five candidates for the burst rifle's rounds, none shipped yet (branch agent/burstsound, 2026-12-21)
+
+His ask: other sounds for the burst rifle "with a bit more oomph". Today's rounds (vr/burst1..3.wav,
+make_burst_sounds.py) are an AK-47 recorded downrange: a crack and a thin blast, 4-7% under 200 Hz before the gunfire
+layers (vr_gunsfx.cpp adds the thump, so in game they are 65-69%). `Misc/quakevr/make_burst_alt_sounds.py <out> [id
+pak0]` makes five sets from what we have (no downloads), each leveled as today's (a burst's loudest 0.3 s at -8 dBFS,
+peaks under -1 dBFS): Near (today's from the shooter's side: the crack 6 dB down, a +10 dB shelf under 220 Hz, a little
+saturation), Synth (synthesised crack, band-passed bark, a falling-sine body 110 -> 50 Hz, a little room), Punch
+(today's with a +6 dB low shelf, a 4:1 2 ms compressor and a short 120 -> 60 Hz kick), Heavy (today's 25% slower,
++9 dB under 250 Hz, a 90 -> 45 Hz kick), id mix (today's crack over id's shotgun blast sped up 1.3x: A/B only; shipped
+it would be a layer made at load, vr_sndlayer.cpp, never a copy of id's sound).
+
+In game (vrtesthall, volume 1, after gunbalance and with his Sound Mixer values guns +4, enemy fire +3), each set over
+quakevr/sound/vr in turn: your burst's loudest 50 ms against your shotgun, VR / flat: now -2.8 / -1.9 dB, Near -1.3 /
+-1.1, Synth -1.3 / -1.3, Punch -1.9 / -1.1, Heavy -0.4 / -0.5, id mix -2.5 / -1.5. Under 200 Hz in VR: 69, 75, 90, 87,
+76, 75%. A grunt's burst at 3 m against your shotgun, VR: -2.2, -1.7, -1.6, -1.0, -1.0, -1.5 dB. Every peak reaches the
+limiter's ceiling, like the shotgun's. The fight's limiter in VR is at 66-70% for all (deepest -7 to -11 dB): his
+mixer values put back most of what gunbalance took off (27% there).
+
+The A/B page (kit scratch/gunsound_burst, one line each: a scene and the fight, VR and flat, matched on a grunt's idle
+at 8 m) and the question burst-sound. The pick ships as burst1..3.wav (SOUNDS_OURS.md row then), the generator stays.
+Tools (perf1 scratch, not committed): bs_runs.sh (swaps each set in, one VR and one flat game, puts today's back),
+bs_script.py (the captures), bs_page.py (page and table).
