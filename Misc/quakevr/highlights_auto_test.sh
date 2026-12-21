@@ -4,7 +4,7 @@
 # flat screen: a notify line is drawn with it off, not with it on (two screenshots, scratch/hlauto_{off,on}.png).
 KIT=C:/OHWorkspace/qvr-kit
 AGENT=${1:-setuppics}
-S="map vrtesthall;wait60;vr_obs_mock 1;vr_takes_replay 0;wait30"
+S="map vrtesthall;wait60;vr_obs_mock_dir C:/OHWorkspace/qvr-kit/scratch/obsmock;vr_obs_mock 1;vr_takes_replay 0;wait30"
 S="$S;echo A_OFF;vr_take;wait120;vr_take;wait120"
 S="$S;vr_highlights_auto 1;echo B_ON;vr_highlights_start;wait30;vr_take;wait120;vr_highlight_mark;wait30;vr_take;wait120;echo C_END"
 S="$S;vr_highlights_auto 0;vr_obs_mock 0;toggleconsole;quit"

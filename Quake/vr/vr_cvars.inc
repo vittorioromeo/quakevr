@@ -2186,12 +2186,12 @@ QVR_CVAR(vr_lighter, "1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_scale, "1.25", CVAR_ARCHIVE | QVR_OWN) // multiples of authored size, in sixteenths
 QVR_CVAR(vr_lighter_flame_scale, "1.5", CVAR_ARCHIVE | QVR_OWN) // visual scale only, independent of the case and gameplay reach
 QVR_CVAR(vr_lighter_side, "-1", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_forward, "0.025", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_out, "-0.05", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_up, "0.25", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_tilt, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_forward, "0.0025", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_out, "-0.015", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_up, "0.1275", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_tilt, "-11.5", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_yaw, "0", CVAR_ARCHIVE | QVR_OWN)
-QVR_CVAR(vr_lighter_roll, "0", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_lighter_roll, "8.5", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_armor_forward, "0.03", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_grab_range, "1", CVAR_ARCHIVE | QVR_OWN)
 QVR_CVAR(vr_lighter_cord, "1", CVAR_ARCHIVE | QVR_OWN)
@@ -2226,12 +2226,12 @@ QVR_CVAR(vr_flashlight_shadows, "1", CVAR_ARCHIVE)    // its spot light casts sh
 QVR_CVAR(vr_flashlight_cord, "1", CVAR_ARCHIVE)      // the retracting cord from the belt clip to the torch while it is off the belt: 0 none, 1 a rusty low-poly iron chain (chunky faceted links, Quake's look; vr_coil.cpp), 2 coiled like an old telephone's
 QVR_CVAR(vr_flashlight_beams, "2", CVAR_ARCHIVE) // flashbeam (his item 13): the visible beams, soft cones of light in the air: 0 none, 1 your torch's only, 2 every lit torch's (the other players' too: network play, splitscreen seats)
 QVR_CVAR(vr_flashlight_beam_quality, "1", CVAR_ARCHIVE) // how closely the visible beam finds the walls that cut it: 0 low, 1 medium, 2 high (traces a frame, vr_flashlight.cpp)
-QVR_CVAR(vr_flashlight_tilt, "-5", CVAR_ARCHIVE)       // degrees the stored lamp (hanging on the belt, lens down) leans its lens out from the body (-90..90),
+QVR_CVAR(vr_flashlight_tilt, "-8", CVAR_ARCHIVE)       // degrees the stored lamp (hanging on the belt, lens down) leans its lens out from the body (-90..90),
 QVR_CVAR(vr_flashlight_yaw, "0", CVAR_ARCHIVE)         // turns about the upright (the switch round towards its side; mirrored with vr_flashlight_side),
-QVR_CVAR(vr_flashlight_roll, "0", CVAR_ARCHIVE)        // and leans its lens out sideways, away from your middle (mirrored likewise; Holster Setup turns all three)
-QVR_CVAR(vr_flashlight_forward, "0.025", CVAR_ARCHIVE)    // metres the belt clip sits further forward,
-QVR_CVAR(vr_flashlight_up, "0.25", CVAR_ARCHIVE)         // up,
-QVR_CVAR(vr_flashlight_out, "-0.05", CVAR_ARCHIVE)        // and out (towards its side)
+QVR_CVAR(vr_flashlight_roll, "-1.5", CVAR_ARCHIVE)        // and leans its lens out sideways, away from your middle (mirrored likewise; Holster Setup turns all three)
+QVR_CVAR(vr_flashlight_forward, "0.0075", CVAR_ARCHIVE)    // metres the belt clip sits further forward,
+QVR_CVAR(vr_flashlight_up, "0.2375", CVAR_ARCHIVE)         // up,
+QVR_CVAR(vr_flashlight_out, "-0.045", CVAR_ARCHIVE)        // and out (towards its side)
 QVR_CVAR(vr_flashlight_armor_forward, "0.03", CVAR_ARCHIVE) // (his, 2026-11-16) metres more forward on the belt while the armour's plates show on your body (they can pass through the torch); 0 off
 QVR_CVAR(vr_flashlight_side, "0", CVAR_ARCHIVE | QVR_OWN)       // the hip it hangs on: 0 the left, 1 the right (the place and turn above mirrored)
 QVR_CVAR(vr_flashlight_grab_range, "1", CVAR_ARCHIVE) // times how far from the torch a hand reaches it (lit, taken; 9 cm from its axis at 1), 0.25..4
@@ -2670,7 +2670,7 @@ QVR_CVAR(vr_blastkind_plasma, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_enemy_rocket, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_ogre_grenade, "2.75", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_vore, "1.5", CVAR_ARCHIVE | QVR_RULE)
-QVR_CVAR(vr_blastkind_barrel, "1.5", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_blastkind_barrel, "2.5", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_blastkind_ad_rocket, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
 QVR_CVAR(vr_blastkind_ad_grenade, "1", CVAR_ARCHIVE | QVR_RULE) // AD support
 QVR_CVAR(vr_blastkind_ad_plasma, "3", CVAR_ARCHIVE | QVR_RULE) // AD support
@@ -5374,9 +5374,9 @@ QVR_CVAR(vr_flat_pitch_down, "85", CVAR_ARCHIVE)        // the same, looking dow
 QVR_CVAR(vr_flat_crouch_fire, "0", CVAR_ARCHIVE)        // the crouch keys (vr_flat_key_crouch: C, Left Ctrl) and their binds: 0 (the default) while flatscreen play runs they only crouch -- their binds do not run (VR_FlatKeyOwned, as every flat key's; Quake/default_cfg.h binds CTRL +attack), the binds themselves untouched; 1: they keep their binds, so holding Ctrl crouches and fires
 QVR_CVAR(vr_flat_crouch_swim, "1", CVAR_ARCHIVE)        // flatscreen play, in water: 1 (the default) the crouch keys (vr_flat_key_crouch) also swim down, as C's +movedown did before C crouched; 0 they only crouch
 QVR_CVAR(vr_flat_block_ads_reload, "1", CVAR_ARCHIVE)
-QVR_CVAR(vr_flat_lighter_pitch, "0", CVAR_ARCHIVE)
-QVR_CVAR(vr_flat_lighter_yaw, "0", CVAR_ARCHIVE)
-QVR_CVAR(vr_flat_lighter_roll, "0", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_lighter_pitch, "5", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_lighter_yaw, "-25", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_lighter_roll, "-10", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_aim_mode, "0", CVAR_ARCHIVE)           // the right mouse button's ironsight (one weapon held, either hand, the other hand empty: vr_flatsight.cpp): 0 held while the button is held, 1 a press turns it on and the next off
 QVR_CVAR(vr_flat_zoom_centre, "0.5", CVAR_ARCHIVE)      // the zoom-only aim (fsight_mode 1, vr_flat_aim_zoom): the gun is brought this share of the way sideways to the middle of the screen as the view narrows (0 stays in its pose .. 1 under the crosshair), raised and pushed out by vr_flat_zoom_up / _fwd, over vr_flat_zoom_time; the shot still goes through the crosshair (vr_flatsight.cpp zoomCentre)
 QVR_CVAR(vr_flat_zoom_visor, "0.5", CVAR_ARCHIVE)       // the zoom-only aim: a visor zoom look over the view while zoomed (the lens edge tinted and lined, a thin frame round the middle, a shimmer and a scan as it engages): strength (0 off .. 1; flat-screen only, the flat look's pass, vr_flatlook.cpp)
@@ -5537,7 +5537,7 @@ QVR_CVAR(vr_flat_tp_up, "6", CVAR_ARCHIVE)              // the third-person came
 QVR_CVAR(vr_flat_tp_fov, "1", CVAR_ARCHIVE)           // the third-person camera: the field of view times this while it is out (0.5..1.5; 1 the view's own)
 QVR_CVAR(vr_flat_tp_probe, "8", CVAR_ARCHIVE)           // the third-person camera: its collision ball's radius, units (0..16): it stops this far short of a wall, past the near plane's corners
 QVR_CVAR(vr_flat_tp_ease_out, "0.35", CVAR_ARCHIVE)     // the third-person camera: seconds (time constant) it eases back out over after a wall pulled it in (0: at once); in is always at once
-QVR_CVAR(vr_flat_tp_shoulder_holsters, "1", CVAR_ARCHIVE)
+QVR_CVAR(vr_flat_tp_shoulder_holsters, "0", CVAR_ARCHIVE)
 QVR_CVAR(vr_flat_tp_side, "0", CVAR_ARCHIVE)            // the third-person camera: 0 over the right shoulder, 1 over the left
 QVR_CVAR(vr_flat_tp_auto_swap, "1", CVAR_ARCHIVE)       // the third-person camera: 1 the near shoulder's side blocked (a wall at that side) and the other clearer, it moves to the other shoulder, and back when clear; 0 never
 QVR_CVAR(vr_flat_tp_ease_side, "0.2", CVAR_ARCHIVE)     // the third-person camera: seconds (time constant) a shoulder swap takes (0: at once)
