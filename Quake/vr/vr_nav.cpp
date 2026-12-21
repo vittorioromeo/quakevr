@@ -344,7 +344,7 @@ struct NavClass
 // A monster's path (by edict number).
 struct Agent
 {
-    float  freedAt  = 0.f; // its edict's freetime: another one, and the path was an earlier monster's in that slot (steer)
+    float freedAt = 0.f; // its edict's freetime: another one, and the path was an earlier monster's in that slot (steer)
     int    klass    = -1;
     int    goal     = 0;
     double repathAt = 0.0;
@@ -2722,6 +2722,10 @@ void refreshMovers()
 int outlineOf(za::Vector<glm::vec2>& pts, float* out)
 {
     const za::SizeT n = pts.size();
+    if (n < 3)
+    {
+        return 0; // (no outline; with no point at all the walk back from the last one would never end)
+    }
     for (za::SizeT i = 1; i < n; ++i) // (a prop's few points: insertion sort)
     {
         const glm::vec2 p = pts[i];
