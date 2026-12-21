@@ -305,8 +305,8 @@ void testFrame()
             check(t.box > 0 && t.seen[1], va("seat 2 sees the box it dropped (%d; seat 1: %d)", t.box, t.seen[0]));
             check(t.views >= 2, va("the boughs took both seats' views (%d)", t.views));
             Con_Printf(
-                "%s: (not checked) the box near seat 2 alone: the bough's push %.2f; the box up to z %.0f, the bough's middle %.0f
-                ",
+                "%s: (not checked) the box near seat 2 alone: the bough's push %.2f; the box up to z %.0f, the "
+                "bough's middle %.0f\n",
                 TEST,
                 t.most,
                 t.top,
@@ -336,8 +336,7 @@ void testFrame()
             }
             check(t.seen[0] && t.seen[1], va("seat 1 beside: both see the second box (%d, %d)", t.seen[0], t.seen[1]));
             check(t.shared > 0, va("what both seats see is told once (%d skipped as told)", t.shared));
-            Con_Printf("%s: (not checked) the second box: the bough's push %.2f; up to z %.0f
-", TEST, t.most, t.top);
+            Con_Printf("%s: (not checked) the second box: the bough's push %.2f; up to z %.0f\n", TEST, t.most, t.top);
             finish();
             return;
         case Step::WaitLeft:
