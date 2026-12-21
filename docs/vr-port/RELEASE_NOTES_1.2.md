@@ -1,4 +1,100 @@
-# Quake VR: UNLEASHED 1.2.0 beta 13
+# Quake VR: UNLEASHED 1.2.0 beta 14
+
+**Choose VR or flat screen when you start, watch a storm roll over the hub, and hear your guns over the monsters again.** The pines sway, burn and light up the night, computer screens shatter when shot, and the burst rifle has a new, heavier sound.
+
+The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes since 1.1.0](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/PATCH_NOTES_1.2.md).
+
+## Before you update
+
+- **Beta 13 and beta 14 can play together.** Both use network version **77**. Beta 12 and earlier cannot join either one. A few new things need beta 14 on both sides: a guest's Next Run panel showing the host's choices, the force grab by the grip in someone else's game, and smooth climbing out of craters as a guest.
+- **VR or flat screen.** Setup's shortcuts and Play buttons now say which one they start (an update adds this to the shortcuts it made before). Started any other way, the game asks you. Tick **Remember My Choice** to skip the question; change it later in **Options > Start Game In**.
+- **The mix is quieter.** Your guns stand out over the monsters' again, but the world as a whole is several dB quieter than in beta 13. Turn your headset's or PC's volume up a little.
+- **Quest standalone** players on betas 3 to 13 can update in place. If you still have beta 1 or 2, back up your saves and uninstall the old app once before installing. See the beta 3 instructions in the [release history](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
+- **Destructible World is on Normal by default and is experimental.** For intact maps, select **Off** in **Options > Gameplay > Destructible World (Experimental)**.
+- Mods that supply their own `progs.dat` are not supported. Arcane Dimensions, Quoth and Dwell are built in.
+- Please report problems through **Options > Create Bug Report**. Attach the ZIP and tell us the map, game mode and what you were doing.
+
+# New in beta 14
+
+## Starting the game
+
+- **VR or flat screen, asked at the start.** "Where do you want to play?" fills the screen with two big choices. Without an answer it starts in VR after 15 seconds; touching a key, a pad or the mouse stops the countdown.
+- **If VR can't start, you play properly on the flat screen.** The game says why (no headset, no runtime, and so on) and offers **Try VR Again** and **Play on Flat Screen**. **Try VR Again** stays in Options.
+- **Two shortcuts with their own icons**: a headset for VR, a monitor for the flat screen. `QuakeVR Flat Screen.bat` and the Linux launcher's *Play on Flat Screen* do the same.
+- **SteamVR is started for you** when it is your headset's runtime, and the game waits for it with a panel you can close with Escape or B. Buttons and triggers you press while it waits no longer reach the game afterwards.
+- **No more Remastered or Original question.** The game uses the Quake folder Setup found. If you have both store versions, it takes the Remastered one.
+- **Fewer files beside the game.** The game no longer needs the Visual C++ runtime, and curl, zlib and the music decoders are built into it. The only DLLs left are SDL2, the OpenXR loader, Steam Audio and our optional DLSS and Doom modules. The Map Library's index downloads compressed: a page of 200 maps is 1.8 MB instead of 5.3.
+
+## The hub
+
+- **A storm.** Every half minute to a minute and a half, lightning flickers in the sky, two to four uneven flashes at a time, sometimes with a visible bolt far off. The open ground, the wet stones and the lake light up with it; rooms stay dark except where the sky reaches in. Thunder follows after the distance's delay: a hard crack and a heavy roll when near, a long rumble when far, muffled under a roof.
+- **Lightning Flashes** in **Options > Display and Graphics** (Full, Soft, Off) is there for anyone sensitive to flashing light. Even on Full there are never more than three flashes a second, and their brightness is capped. Off keeps the thunder.
+- **The pines move and burn.** Push a bough with your hand, your body, a carried thing or a blast and it swings back. Blades and shots cut needles off. Fire spreads along the boughs from patch to patch, a tree burns bare in about 14 seconds and smokes, and a burning pine lights the ground around it (the nearest one casts shadows).
+- **Flames lean in the wind** under the open sky: braziers, wall torches, a torch in your hand. Under a roof they stand still.
+- **The lake** is calm and dark blue: no blotches, white dots or foam flecks.
+- **The portal sounds like Quake's own teleporters**, one sound heard whole from stepping in to arriving.
+- **In co-op the teleporter follows the host's Next Run panel**, whoever walks in first, in network games and in splitscreen. Guests' panels show the host's choices.
+- **Rain, wind and wet ground on 16 of the original episodes' maps**, with distant storms on seven of them, in their open-air parts.
+
+## Level changes (single player)
+
+- **Leaving a level fades to black** with the portal's rim, sparks and sound, then comes up from black on the next map. Level exits, secret exits, episode gates and the hub's buttons do this; loading a save, dying, the console and the menus still cut straight. Multiplayer keeps the plain change, so nobody waits for anyone.
+- **The hub's arch shows its picture in the headset too.** It stands in the room, so you can turn your head while the next map loads, and you arrive facing the way the picture faced. Nothing moves the view for you. On the Quest the arch shows its violet glow instead.
+
+## Breakable screens
+
+- **Computer screens shatter when shot**, the whole glass at once: it goes dark and cracked, with shards, the sound of breaking glass and sparks. Bezels, buttons and the wall around them don't break. We checked 109 screen pictures one by one. Saved, and the same for everyone in multiplayer.
+
+## Weapons and sound
+
+- **The burst rifle has a new sound**: a 7.62 mm rifle recorded beside the shooter, short and dry, with the gunfire layers under it (a thump, the action, the room). It replaces a recording made downrange. Credits: Snake's Authentic Gun Sounds by SnakeF8.
+- **The burst rifle hits harder in your hands**: 7 damage a round instead of 6 (21 a burst). The grunts' bursts are unchanged.
+- **Your guns stand out over the monsters' again.** The whole mix ran about 8.6 dB hotter than Quake's, so the game's limiter squeezed your own shots hardest: your shotgun could end up no louder than a grunt's at 3 metres. The mix is back at Quake's level, and your guns get a few dB more than the rest.
+- **Every sound belongs to one of 15 categories** (your guns, enemy fire, explosions, impacts, monsters, ambience, weather and so on), each with its own loudness: your guns 4 dB up, enemy fire and explosions 3, the ambience 3.5 down. We balanced them with a new Sound Mixer in the Debug menu of development builds; in this release the levels are fixed.
+
+## Playing on a flat screen
+
+- **The tutorial's tips finally show on a flat screen.** They were counted as seen but never drawn. They appear at the top of the view, clear of the crosshair and of other messages.
+- **A tapped throw goes a shorter way**: a grenade about 0.4 of the old distance, dynamite about a quarter. A full charge throws as far as before.
+- **Sliding with two guns**: the guns tilt with your shoulders and keep to their sides of the screen; one gun, a melee weapon or a torch stays in its place. Other players see your chest turned the right way too.
+
+## Playing in VR
+
+- **Force grab with the grip**, as in Half-Life: Alyx. **Advanced Settings > Carrying and Throwing > Force Grab** has **Force Grab Button** (Trigger or Grip), **Force Grab Aim** (Finger or Palm) and **Force Grab Leniency** (how wide and far it reaches). They are on the hut's Body and Immersion panel too, and the tutorial's settings room has a practice corner with tables of rocks and bricks. With the grip, flick your hand up to pull.
+
+## Both
+
+- **Touch takes them** (Advanced Settings > Carrying and Throwing > Carrying > Weapons and Keys): walking over a map's floating weapon now puts it in a free hand. With both hands full nothing happens. The default still asks you to grab them.
+- **Climbing out of craters**: the slopes a blast carves can be walked up to 63 degrees, so you no longer slide back into a hole. Out of a one-blast hole you now walk out 71 of 72 ways we tried, instead of 58 of 71. The maps' own slopes and the walls of deep, stacked holes are unchanged.
+- **Menu panels in splitscreen**: every player's map panels are drawn for him, and only the first player's fire button clicks them.
+
+## Speed
+
+- **Quest 3 at 90 Hz** (the Quest 3 (90 Hz) graphics level, as installed, warmed up): the hub holds 90 frames a second at the start, the gate, the pier, the range, among the trees and in the hut. The hills run at 83.5 to 85 and the bridge, looking along the valley, at about 79. At 72 Hz that view holds 72.
+- **Quest with Foveation Off** no longer drops its frame rate under dynamic resolution: at the hills 72 instead of 56 frames a second at 72 Hz, 73 to 77 instead of 64 at 90 Hz.
+- **Fewer hitches on the Quest 3**: the first blast in the hub's densest grove (the slowest frame's main thread 20.6 ms, now 16.7 to 18.7), the first break of several screens at once (32.6 to 37.6 ms, now 19.2 to 22.0) and standing in fire (27 to 35 GPU spikes every 6 seconds, now 3 to 6, and smaller).
+- **The hub's map** has about a sixth fewer world triangles in the file and draws a quarter to a half fewer in the views we checked, with the same surfaces. Its menu panels are redrawn only when they change.
+- **DLSS Frame Generation at your monitor's refresh rate** delivers its real frames more evenly. On a 359 Hz monitor the typical delay from a frame's start to its image went from 14.1 to 11.1 ms in e1m1.
+
+## Fixes
+
+- Armour plates no longer float above you after a long session.
+- Doom on the wrist: closing it, restarting it or quitting the game while it runs no longer hangs the game.
+- When the Direct3D 12 presentation fails, the game falls back to OpenGL's presentation.
+- A tracker music track restarts cleanly when it loops.
+
+## Known limitations
+
+- The destructible world, including its liquids, is experimental. Keep a save before exploring shortcuts, especially in Extreme. Progression protection cannot anticipate every custom map.
+- Arcane Dimensions, Quoth and Dwell are experimental.
+- On the Quest the sky, the rain and models flash with the lightning, but the ground and walls don't yet.
+- If your headset's session ends in the middle of a game, the flat view is not fully playable until you restart VR (`vr_restart` in the console) or the game.
+- An axe swung at a body lying on the floor sometimes does not register.
+- The hub's wind sounds are placeholders for now.
+- Multiplayer is still in beta. Some routers need port forwarding or a virtual LAN. Custom maps outside Map Library packages must be installed separately.
+- Quest testing has focused on the Quest 3. The first launch after an update can spend extra time preparing shaders.
+
+# Beta 13 (2026-12-20)
 
 **Fewer stutters.** Shooting out a lamp, blowing craters, flooding a tunnel and switching campaigns in the hub hold the game up for much less time. Guests in multiplayer see more of what the host sees.
 

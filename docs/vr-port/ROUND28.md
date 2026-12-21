@@ -17865,3 +17865,23 @@ flat: now -2.8 / -1.5 dB, Plain -1.9 / -1.2, Dry -1.9 / -1.1, Body -1.0 / +0.4, 
 under 200 Hz in VR 69, 79, 78, 85, 77, 77%; a grunt's burst at 3 m against your shotgun, VR, -1.5 to -1.9 dB for all.
 Page: kit scratch/gunsound_burst3; question burst-sound-3 (burst-sound-2 closed). Whichever he picks ships as
 burst1..3.wav with a SOUNDS_OURS.md row (the source page, file and terms above) and a CREDITS.md line.
+
+## beta14, part A: the notes, and the network version (branch agent/beta14, 2026-12-21)
+
+- **Notes** from `git log v1.2.0-beta13..origin/next` (192 commits without merges, next at 61e8679e58) and QUEUE_LOG from quest90ship on:
+  RELEASE_NOTES_1.2.md "New in beta 14" on top (beta 13's text kept below as "Beta 13 (2026-12-20)"), PATCH_NOTES_1.2.md
+  through beta 14 by area. Everything on next is approved for this beta, so the branches beta 13 left out are in it (bending flames,
+  level-change fades, breakable screens, force grab options, pines, the slide's guns, the Quest's 90 Hz work).
+- **What the numbers rest on:** the Quest's 90 Hz table is quest90b's "next as it is now" (00c146c695, the preset as a player gets it,
+  warm); its hitches astraquest's table; Foveation Off questtimer's; the frame generation lag fgceiling's (e1m1, p50); the hub's
+  triangles quest90ship's; craters slopegrip's (71 of 72 ways). The gun mix is told without gunbalance's dB figures: they were taken
+  before the Sound Mixer's defaults (guns +4, enemy fire +3, explosions +3, ambience -3.5), which change them.
+- **The Sound Mixer** is a development build's page (LevelDeveloper, tunables frozen in a release): the notes say so; its levels are fixed
+  in the release.
+- **Weather on id's maps:** his own commit a915577ef7 gave 16 of id's maps rain and wind, 7 with storms: in the notes.
+- **Network version: 77 stays.** Since beta 13 only additions an older side ignores: STAT_QVR_NEXTRUN (a stat past beta 13's, 0 from
+  a beta 13 server), the force grab's three preferences (at the list's end, prefCountFirst), slopegrip's carved ground (the same
+  rule on server and prediction, no state; a beta 13 guest mispredicts on carved slopes, corrected by the server), the lightning (no
+  network). The notes say betas 13 and 14 play together; Part B should prove it with a mixed join (beta 13's exe against 14) rather
+  than the refusal check, which applies only when the number changes.
+- **To check in Part B:** the DLL list against beta 13's zip (the notes name SDL2, the OpenXR loader, Steam Audio, DLSS and Doom).
