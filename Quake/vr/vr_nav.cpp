@@ -3200,9 +3200,23 @@ void restoreTile(NavClass& c, za::SizeT ti)
     if (data)
     {
         ZA_MEMCPY(data, orig.data(), orig.size());
-        if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), DT_TILE_FREE_DATA, 0, nullptr)))
+        dtTileRef ref = 0;
+        if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), DT_TILE_FREE_DATA, 0, &ref)))
         {
             dtFree(data);
+        }
+        else
+        {
+            // (Its polygons a mover blocked when it was kept are blocked in it still: the next refreshMovers' to clear.)
+            const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTileByRef(ref);
+            const dtPolyRef   base = c.mesh->getPolyRefBase(tile);
+            for (int p = 0; p < tile->header->polyCount; ++p)
+            {
+                if (tile->polys[p].getType() == DT_POLYTYPE_GROUND && (tile->polys[p].flags & flagBlocked))
+                {
+                    c.blocked.pushBack(base | static_cast<dtPolyRef>(p));
+                }
+            }
         }
     }
     orig = za::Vector<unsigned char>{};
