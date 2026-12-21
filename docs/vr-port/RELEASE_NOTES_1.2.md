@@ -54,6 +54,7 @@ The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes s
 
 ## Playing on a flat screen
 
+- **Your gun sounds like it is in your hand**, as in VR: its shots, reloads and holsters come from the gun you hold, in 3D and with the room's echo, instead of from the middle of your head.
 - **The tutorial's tips finally show on a flat screen.** They were counted as seen but never drawn. They appear at the top of the view, clear of the crosshair and of other messages.
 - **A tapped throw goes a shorter way**: a grenade about 0.4 of the old distance, dynamite about a quarter. A full charge throws as far as before.
 - **Sliding with two guns**: the guns tilt with your shoulders and keep to their sides of the screen; one gun, a melee weapon or a torch stays in its place. Other players see your chest turned the right way too.

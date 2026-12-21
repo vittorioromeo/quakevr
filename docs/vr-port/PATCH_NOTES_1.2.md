@@ -279,6 +279,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Play on the flat screen when VR fails** (beta 14): the game says why and offers Try VR Again or Play on Flat Screen;
   a flat-screen shortcut with a monitor icon (and `QuakeVR Flat Screen.bat`) starts it directly.
+- **Your gun heard from your hand** (beta 14): its shots, reloads and holsters come from the gun you hold, in 3D and
+  in the room's reverb, as in VR (not in splitscreen).
 - **The tutorial's tips show on a flat screen** (beta 14), at the top of the view and clear of the crosshair.
 - **Tapped throws** (beta 14): a tap throws a grenade about 0.4 of its old distance and dynamite about a quarter; a full
   charge is unchanged.
