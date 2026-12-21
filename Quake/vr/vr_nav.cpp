@@ -343,6 +343,7 @@ struct NavClass
 // A monster's path (by edict number).
 struct Agent
 {
+    float  freedAt  = 0.f; // its edict's freetime: another one, and the path was an earlier monster's in that slot (steer)
     int    klass    = -1;
     int    goal     = 0;
     double repathAt = 0.0;
@@ -5436,11 +5437,17 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     }
     // At a lift's top with the lift resting at its bottom: called up (QC VR_NAV_CallLift), as nothing else brings it
     // (Quake's plats rise only for one standing on them below).
-    // Not while another walker waits at its bottom or is boarding there: it goes up with that one soon enough.
+    // Not while another walker waits at its bottom or is boarding there: it goes up with that one soon enough (one
+    // killed there keeps its link: not counted).
     bool below = false;
-    for (const Agent& o : navState.agents)
+    for (za::SizeT k = 0; k < navState.agents.size() && !below; ++k)
     {
-        below = below || (&o != &a && o.ride == a.ride && (o.link || o.waitLink) && o.board == a.leave);
+        const Agent& o = navState.agents[k];
+        if (&o != &a && o.ride == a.ride && (o.link || o.waitLink) && o.board == a.leave)
+        {
+            const edict_t* e = progs::edictAt(static_cast<int>(k));
+            below            = e && walker(e) && e->v.health > 0.f;
+        }
     }
     if (ride.both && a.board == ride.b && moverAt(m, a.leave) && !below)
     {
@@ -6020,7 +6027,12 @@ float steer(edict_t* ent, edict_t* goal)
     {
         navState.agents.resize(static_cast<za::SizeT>(num) + 1);
     }
-    Agent&          a     = navState.agents[static_cast<za::SizeT>(num)];
+    Agent& a = navState.agents[static_cast<za::SizeT>(num)];
+    if (a.freedAt != ent->freetime)
+    {
+        a         = Agent{};
+        a.freedAt = ent->freetime;
+    }
     const int       klass = static_cast<int>(c - navState.classes.data());
     const glm::vec3 pos = feet(ent), goalPos = feet(goal);
     const double    now = sv.qcvm.time;
