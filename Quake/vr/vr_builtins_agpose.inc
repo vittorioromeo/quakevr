@@ -2036,8 +2036,7 @@ void agShieldClear(edict_t* g, edict_t* p, edict_t* pL, AgV anchor)
 // is now, by the shortest turn (a tweak's roll about the aim line kept), as far as it aims (vr_ag_aimw). Guns only.
 void agShieldAim(edict_t* g, edict_t* p, AgV anchor)
 {
-    if (vr_agrunt_dazzle_gunaim.value == 0.f || !agHas(p) || agClass(p->v.weapon) == VR_AG_CLASS_MELEE ||
-        agClass(p->v.weapon) == VR_AG_CLASS_FISTS)
+    if (!agHas(p) || agClass(p->v.weapon) == VR_AG_CLASS_MELEE || agClass(p->v.weapon) == VR_AG_CLASS_FISTS)
     {
         return;
     }
