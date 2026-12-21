@@ -1387,15 +1387,18 @@ extern "C" unsigned VR_GLESImageFormat(unsigned format)
     }
 }
 
-extern "C" void VR_GLPolygonMode(unsigned mode)
+extern "C" int VR_GLPolygonMode(unsigned mode)
 {
 #ifdef __ANDROID__
     (void)mode; // (no glPolygonMode in OpenGL ES: the wireframe views draw filled)
+    return 0;
 #else
-    if (!glsafe.esCompat)
+    if (glsafe.esCompat)
     {
-        glPolygonMode(GL_FRONT_AND_BACK, mode);
+        return 0;
     }
+    glPolygonMode(GL_FRONT_AND_BACK, mode);
+    return 1;
 #endif
 }
 

@@ -90,6 +90,8 @@ struct Stats
     float  pushed{0.f};              // the farthest bough's push now (of its length)
     bool   live{false};              // drawn with the boughs' own program
     double lastMs{0.0}, mostMs{0.0}; // frame()
+    double readyMs{0.0};   // the boughs' cells made ahead of their first touch: the time, over this many frames
+    int    readyFrames{0}; // (makeReady, from the load or vr_tree_fresh on)
 };
 [[nodiscard]] const Stats& stats();
 

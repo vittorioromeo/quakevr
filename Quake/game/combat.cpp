@@ -7,6 +7,7 @@
 #include "vr/vr_shootlights.hpp" // (shootlights: the lamps a blast breaks)
 #include "decls/combat.h"
 #include "vr/vr_hull.hpp"
+extern "C" void Con_Printf (const char* fmt, ...); // AQPROBE
 #include "decls/base.h"
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
@@ -8126,12 +8127,17 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	float points, hlKills, t0;
 	int head;
 	glm::vec3 org;
+	const double aqT0 = Sys_DoubleTime (); // AQPROBE
+	double aqT[8] = {}; // AQPROBE
 	// VR_ExplosionRumble(inflictor.origin, damage);
 	qc::VR_ExplosionRumble (E (inflictor)->origin, damage);
+	aqT[0] = Sys_DoubleTime (); // AQPROBE
 	// physicsblast(inflictor.origin, damage);
 	bi::physicsblast (E (inflictor)->origin, damage);
+	aqT[1] = Sys_DoubleTime (); // AQPROBE
 	// VR_Stealth_Blast(inflictor.origin, damage); // QVR: heard far, by its size (vr_stealth.qc)
 	qc::VR_Stealth_Blast (E (inflictor)->origin, damage);
+	aqT[2] = Sys_DoubleTime (); // AQPROBE
 	// QVR: the blast carves the world (vr_blastcarve.cpp, vr_geomod_explosions): a rough crater in the wall, floor or
 	// ceiling it went off by (none on doors, lifts or with sky), its rubble thrown out (DEFORMATION.md, Path 3 stage C).
 	if (inflictor->vr_debris >= 3.f)
@@ -8149,8 +8155,10 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	}
 	else
 		qvr::blastcarve::blast (inflictor.ed (), damage, ignore.ed ());
+	aqT[3] = Sys_DoubleTime (); // AQPROBE
 	// QVR: the lamps of light textures near it broken (shootlights, vr_shootlights.cpp)
 	qvr::shootlights::splash (E (inflictor)->origin, damage, damage + 40.0f);
+	aqT[4] = Sys_DoubleTime (); // AQPROBE
 	// IsExplosionDamage = 1;
 	G->IsExplosionDamage = 1.0f;
 	// vr_limb_blast_at = inflictor.origin; // VR: the limbs near it may pop (vr_limbs.qc, vr_limbs_blast_chance)
@@ -8166,10 +8174,17 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	// head = findradius(inflictor.origin, damage+40);
 	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
 	head = victims.next ();
+	aqT[5] = Sys_DoubleTime (); // AQPROBE
+	double aqV = Sys_DoubleTime (); // AQPROBE
+	int aqPrev = 0; // AQPROBE
 	// while(head)
 	for (;;)
 	{
 		frame.loop ();
+		if (aqPrev && Sys_DoubleTime () - aqV > 0.001) // AQPROBE: the last victim took over 1 ms
+			Con_Printf ("AQPROBE victim %s: %.2f ms\n", E (aqPrev)->classname.c_str (), (Sys_DoubleTime () - aqV) * 1000.0);
+		aqV = Sys_DoubleTime (); // AQPROBE
+		aqPrev = head; // AQPROBE
 		if (!head)
 			break;
 		// if(head != ignore)
@@ -8177,6 +8192,8 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 		{
 			// VR_Burn_Blast(head, inflictor, attacker, damage); // VR: flammable things near it catch fire
 			qc::VR_Burn_Blast (Ent (head), inflictor, attacker, damage);
+			if (Sys_DoubleTime () - aqV > 0.0005) // AQPROBE
+				Con_Printf ("AQPROBE   burn %s %.2f ms\n", E (head)->classname.c_str (), (Sys_DoubleTime () - aqV) * 1000.0);
 			// head.vr_impulse_by = attacker; // VR: what it flings hits on its attacker's account
 			Ent (head).set (&qfields::vr_impulse_by, attacker);
 			// head.vr_impulse_t = time;
@@ -8206,9 +8223,14 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 				if (points > 0.0f)
 				{
 					// if(CanDamage(head, inflictor))
+					const double aqC = Sys_DoubleTime (); // AQPROBE
 					t0 = qc::CanDamage (game::self (), Ent (head), inflictor) != 0.0f;
 					if (t0)
 						t0 = blastTraceClear (inflictor, Ent (head), damage);
+					if (Sys_DoubleTime () - aqC > 0.0005) // AQPROBE
+						Con_Printf ("AQPROBE   reach %s %.2f ms\n",
+						            E (head)->classname.c_str (),
+						            (Sys_DoubleTime () - aqC) * 1000.0);
 					if (QI (t0))
 					{
 						// VR_Hit_BeginAs(QVR_HITKIND_SPLASH, FALSE);
@@ -8243,8 +8265,21 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 	G->IsExplosionDamage = 0.0f; // (sysaudit: the blast over, nothing after it counts as one)
 	// vr_hl_blast_depth = vr_hl_blast_depth - 1;
 	G->vr_hl_blast_depth = G->vr_hl_blast_depth - 1.0f;
+	aqT[6] = Sys_DoubleTime (); // AQPROBE
 	// VR_Highlight_Blast(inflictor, attacker, vr_hl_kills - hlKills);
 	qc::VR_Highlight_Blast (inflictor, attacker, G->vr_hl_kills - hlKills);
+	aqT[7] = Sys_DoubleTime (); // AQPROBE
+	if (aqT[7] - aqT0 > 0.001) // AQPROBE
+		Con_Printf ("AQPROBE T_RadiusDamage %.2f ms: rumble %.2f physics %.2f stealth %.2f carve %.2f splash %.2f list %.2f victims %.2f highlight %.2f\n",
+		            (aqT[7] - aqT0) * 1e3,
+		            (aqT[0] - aqT0) * 1e3,
+		            (aqT[1] - aqT[0]) * 1e3,
+		            (aqT[2] - aqT[1]) * 1e3,
+		            (aqT[3] - aqT[2]) * 1e3,
+		            (aqT[4] - aqT[3]) * 1e3,
+		            (aqT[5] - aqT[4]) * 1e3,
+		            (aqT[6] - aqT[5]) * 1e3,
+		            (aqT[7] - aqT[6]) * 1e3);
 	// };
 }
 
