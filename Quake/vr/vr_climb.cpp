@@ -4496,13 +4496,13 @@ void noRoomBuzz(edict_t* ent, Climber& c, bool noRoom)
 // own side of where the ledge was found, vr_flat_mantle_hand_spread apart along the lip, its hand's place on it as a
 // grip's (holdLedge: on the edge's line); a new hold to the drawn hand (its serial), eased on from where it was drawn.
 // mantleanim (his flat note 2026-12-01: the forearms on the ledge, "also visible when holding weapons"): with the forearms'
-// pose (vr_flat_mantle_arms) and vr_flat_mantle_armed, a hand holding something goes on the ledge too; the client draws it
-// there only where vr_flat_mantle_armed says (third person, or always), its weapon in it (drawnHand's mantlePlant).
+// pose for armed hands too (vr_flat_mantle_arms 2 or 3), a hand holding something goes on the ledge too; the client draws it
+// there only where vr_flat_mantle_arms says (third person, or always), its weapon in it (drawnHand's mantlePlant).
 void flatMantleHands(edict_t* ent, Climber& c, const VrMove* move, const Grip& g)
 {
     const glm::vec3 right{-g.ledge.out.y, g.ledge.out.x, 0.f}; // (facing the ledge, away from `out`: his right)
     const float     half  = 0.5f * za::clamp(vr_flat_mantle_hand_spread.value, 0.f, 32.f);
-    const bool      armed = vr_flat_mantle_arms.value != 0.f && vr_flat_mantle_armed.value != 0.f && !c.flatMount;
+    const bool      armed = vr_flat_mantle_arms.value >= 2.f && !c.flatMount;
     for (int h = 0; h < 2; h++)
     {
         Climber::FlatHold& f = c.flatHolds[h];

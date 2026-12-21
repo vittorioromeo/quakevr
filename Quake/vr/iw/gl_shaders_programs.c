@@ -142,13 +142,6 @@ GLuint GL_AliasFormProgramV (int form, int variant, int mode, int poseverttype)
 		if (!*program)
 			*program = GL_CreateProgram (alias_vertex_shader, alias_fragment_shader, "alias skin|OIT 0; MODE %d; ALPHATEST 0; POSEVERTTYPE %d; QVR_ALIAS_OPAQUE 1%s%s", mode, poseverttype, GL_AliasLiteDefines (), GL_AliasPlainDefinesV (VR_ALIAS_SKIN_NEEDS, variant));
 		return *program;
-	case ALIASFORM_BODY: // (C5e: the skin form lit at its vertices, whatever vr_gl_alias_vlight says: VR_AliasBodyLight;
-		// vr_gl_alias_body 1 only since C5h: 2 draws your body by its usual form, the loop skipped: r_alias.c BatchDlightsFlat)
-		program = &glprogs.alias_body[mode][poseverttype];
-		if (!*program)
-			*program = GL_CreateProgram (alias_vertex_shader, alias_fragment_shader, "alias body|OIT 0; MODE %d; ALPHATEST 0; POSEVERTTYPE %d; QVR_ALIAS_OPAQUE 1%s%s%s", mode, poseverttype, GL_AliasLiteDefines (), GL_AliasPlainDefines (VR_ALIAS_SKIN_NEEDS),
-				(gl_world_lite & (1 << 28)) ? "" : "; QVR_APLAIN_VLIGHT 1");
-		return *program;
 	case ALIASFORM_LEAN: // questspikes3: the world's models' lean form (vr_gl_alias_lean; GL_AliasLeanDefines)
 		program = &glprogs.alias_lean[variant][mode][poseverttype];
 		if (!*program)

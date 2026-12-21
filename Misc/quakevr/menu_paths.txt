@@ -932,6 +932,7 @@ vr_timescale_turn_realtime|1|Recording|Turn in Real Time|Advanced Settings > Bod
 vr_timescale_move_realtime|1|Recording|Move in Real Time|Advanced Settings > Body and Display > Recording (Window View) > Move in Real Time
 vr_sandevistan|1|Recording|Sandevistan: You at Full Speed|Advanced Settings > Body and Display > Recording (Window View) > Sandevistan: You at Full Speed
 vr_highlights|1|Recording|Log Highlights|Advanced Settings > Body and Display > Recording (Window View) > Log Highlights
+vr_highlights_auto|1|Recording|Log With OBS's Recording|Advanced Settings > Body and Display > Recording (Window View) > Log With OBS's Recording
 |1|Recording|Sync Mark Now|Advanced Settings > Body and Display > Recording (Window View) > Sync Mark Now
 |1|Recording|Mark This Moment|Advanced Settings > Body and Display > Recording (Window View) > Mark This Moment
 vr_highlights_flash|1|Recording|Sync Flash|Advanced Settings > Body and Display > Recording (Window View) > Sync Flash
@@ -3101,6 +3102,7 @@ vr_agarms_shoulder_twist|2|Tunables|Agarms Shoulder Twist|Advanced Settings > De
 vr_agarms_relax|2|Tunables|Arms IK: Joint Relaxation|Advanced Settings > Debug > Tunables > Arms IK: Joint Relaxation
 vr_agarms_stretch_base|2|Tunables|Arms IK: Base Stretch|Advanced Settings > Debug > Tunables > Arms IK: Base Stretch
 vr_agarms_soft|2|Tunables|Arms IK: Softness|Advanced Settings > Debug > Tunables > Arms IK: Softness
+vr_agarms_elbow_rate|2|Tunables|Arms IK: Elbow Swing|Advanced Settings > Debug > Tunables > Arms IK: Elbow Swing
 vr_agarms_skin_retry_weight|2|Tunables|Arms IK: Skin Retry Weight|Advanced Settings > Debug > Tunables > Arms IK: Skin Retry Weight
 vr_agarms_skin_retry_pole|2|Tunables|Arms IK: Skin Retry Pole|Advanced Settings > Debug > Tunables > Arms IK: Skin Retry Pole
 vr_agarms_skin_retry_ease|2|Tunables|Arms IK: Skin Retry Ease|Advanced Settings > Debug > Tunables > Arms IK: Skin Retry Ease
@@ -5464,7 +5466,6 @@ vr_flat_mantle_hand_spread|2|Tunables|Mantle Hands Apart|Advanced Settings > Deb
 vr_flat_mantle_duration|2|Tunables|Mantle Duration|Advanced Settings > Debug > Tunables > Mantle Duration
 vr_flat_mantle_push_share|2|Tunables|Mantle Push Up Share|Advanced Settings > Debug > Tunables > Mantle Push Up Share
 vr_flat_mantle_arms|2|Tunables|Mantle Arms On Ledge|Advanced Settings > Debug > Tunables > Mantle Arms On Ledge
-vr_flat_mantle_armed|2|Tunables|Mantle Armed Hands|Advanced Settings > Debug > Tunables > Mantle Armed Hands
 vr_flat_mantle_elbow_rise|2|Tunables|Mantle Elbows Down At|Advanced Settings > Debug > Tunables > Mantle Elbows Down At
 vr_flat_mantle_elbow_in|2|Tunables|Mantle Elbows In|Advanced Settings > Debug > Tunables > Mantle Elbows In
 vr_flat_mantle_arm_stretch|2|Tunables|Mantle Arm Stretch|Advanced Settings > Debug > Tunables > Mantle Arm Stretch
@@ -5671,7 +5672,7 @@ vr_flat_pole_hand_out|2|Tunables|Spear Hand Out|Advanced Settings > Debug > Tuna
 vr_flat_pole_aim_point|2|Tunables|Spear Aims At Crosshair|Advanced Settings > Debug > Tunables > Spear Aims At Crosshair
 vr_flat_pole_aim_near|2|Tunables|Spear Aim Nearest|Advanced Settings > Debug > Tunables > Spear Aim Nearest
 vr_flat_pole_rmb_parry|2|Tunables|Pole Gun Right Button Parries|Advanced Settings > Debug > Tunables > Pole Gun Right Button Parries
-vr_flat_thrust|2|Tunables|Spear Thrust|Advanced Settings > Debug > Tunables > Spear Thrust
+vr_flat_thrust|2|Tunables|Spear and Blade Thrust|Advanced Settings > Debug > Tunables > Spear and Blade Thrust
 vr_flat_thrust_wind_time|2|Tunables|Thrust Windup Time|Advanced Settings > Debug > Tunables > Thrust Windup Time
 vr_flat_thrust_wind_back|2|Tunables|Thrust Windup Back|Advanced Settings > Debug > Tunables > Thrust Windup Back
 vr_flat_thrust_wind_up|2|Tunables|Thrust Windup Up|Advanced Settings > Debug > Tunables > Thrust Windup Up
@@ -5688,7 +5689,6 @@ vr_flat_thrust_back_time|2|Tunables|Thrust Recover Time|Advanced Settings > Debu
 vr_flat_thrust_off_slide|2|Tunables|Thrust Other Hand Slide|Advanced Settings > Debug > Tunables > Thrust Other Hand Slide
 vr_flat_thrust_2h_drive|2|Tunables|Two-Handed Bayonet Drive|Advanced Settings > Debug > Tunables > Two-Handed Bayonet Drive
 vr_flat_thrust_arm_stretch|2|Tunables|Thrust Arm Stretch|Advanced Settings > Debug > Tunables > Thrust Arm Stretch
-vr_flat_thrust_blades|2|Tunables|Blade Thrust|Advanced Settings > Debug > Tunables > Blade Thrust
 vr_flat_thrust_1h_reach|2|Tunables|Blade Thrust Reach|Advanced Settings > Debug > Tunables > Blade Thrust Reach
 vr_flat_melee_lunge|2|Tunables|Blade Blow Lunge|Advanced Settings > Debug > Tunables > Blade Blow Lunge
 vr_flat_melee_bite|2|Tunables|Blade Blow Bite|Advanced Settings > Debug > Tunables > Blade Blow Bite
@@ -6598,7 +6598,6 @@ vr_amb_shafts_sky_bright|2|Tunables|Sky: Strength|Advanced Settings > Debug > Tu
 vr_amb_shafts_slant|2|Tunables|Sky: Slant|Advanced Settings > Debug > Tunables > Sky: Slant
 vr_amb_shafts_yaw|2|Tunables|Sky: Sun Yaw|Advanced Settings > Debug > Tunables > Sky: Sun Yaw
 vr_amb_shafts_sun_auto|2|Tunables|Sky: Sun Way Per Map|Advanced Settings > Debug > Tunables > Sky: Sun Way Per Map
-vr_amb_shafts_dust_cache|2|Tunables|Sky: Dust Cache|Advanced Settings > Debug > Tunables > Sky: Dust Cache
 vr_amb_shafts_noise|2|Tunables|Dust Noise|Advanced Settings > Debug > Tunables > Dust Noise
 vr_amb_shafts_scroll|2|Tunables|Dust Drift Speed|Advanced Settings > Debug > Tunables > Dust Drift Speed
 vr_amb_shafts_soft|2|Tunables|Soft Edges|Advanced Settings > Debug > Tunables > Soft Edges
@@ -6920,6 +6919,7 @@ vr_soundmix_doom|2|Tunables|Wrist Doom|Advanced Settings > Debug > Tunables > Wr
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
+|2|Debug - Cheats and Recording|Infinite Stamina|Advanced Settings > Debug > Cheats and Recording > Infinite Stamina
 |2|Debug - Cheats and Recording|Noclip|Advanced Settings > Debug > Cheats and Recording > Noclip
 |2|Debug - Cheats and Recording|Notarget|Advanced Settings > Debug > Cheats and Recording > Notarget
 |2|Debug - Cheats and Recording|Fly|Advanced Settings > Debug > Cheats and Recording > Fly
@@ -7177,6 +7177,7 @@ vr_debug_missiles|2|Debug - Logging|Missile Hits|Advanced Settings > Debug > Log
 vr_debug_throw|2|Debug - Logging|Throws|Advanced Settings > Debug > Logging > Throws
 vr_debug_angvel|2|Debug - Logging|Controller Spin|Advanced Settings > Debug > Logging > Controller Spin
 vr_debug_highlights|2|Debug - Logging|Highlights|Advanced Settings > Debug > Logging > Highlights
+|2|Debug - Logging|Frame Dump (60 s)|Advanced Settings > Debug > Logging > Frame Dump (60 s)
 vr_debug_embed|2|Debug - Logging|Embedded Blades: Why|Advanced Settings > Debug > Logging > Embedded Blades: Why
 vr_debug_axestick|2|Debug - Logging|Axe Sticks|Advanced Settings > Debug > Logging > Axe Sticks
 vr_climb_debug|2|Debug - Logging|Climbing|Advanced Settings > Debug > Logging > Climbing
@@ -7415,7 +7416,6 @@ vr_box3d_mesh_ghosts|2|Debug - Profiling and Memory|Physics Mesh Ghost Handling|
 |2|Debug - Profiling and Memory|Armed Humanoids: Weapon Holds Report|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Weapon Holds Report
 |2|Debug - Profiling and Memory|Armed Humanoids: Arm Pose Slots|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arm Pose Slots
 vr_agarms_warm|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Warm Start|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Warm Start
-vr_agarms_fast|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Grip Slide Bisected|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Grip Slide Bisected
 vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow Knight Arms Retargeted|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: AD Crossbow Knight Arms Retargeted
 vr_agpose_rigbase|2|Debug - Profiling and Memory|Armed Humanoids: Rig-Derived Base Pose|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Rig-Derived Base Pose
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
@@ -7423,7 +7423,6 @@ vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Fram
 vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
 vr_agposesend|2|Debug - Profiling and Memory|Armed Humanoids: Pose Message in One Builtin|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Pose Message in One Builtin
 vr_agarms_jobs|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solves on Job Threads|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solves on Job Threads
-vr_agarms_jobs_order|2|Debug - Profiling and Memory|Armed Humanoids: Longest Solves First|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Longest Solves First
 vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
 vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads
@@ -8702,6 +8701,8 @@ vr_portals_debug_hide_own|2|Debug - Tests|Hide Your Own Models|Advanced Settings
 vr_portals_unstick|2|Debug - Tests|Get Out of a Teleporter's Wall|Advanced Settings > Debug > Tests > Get Out of a Teleporter's Wall
 |2|Debug - Tests|Walk Into Every Teleporter (Test)|Advanced Settings > Debug > Tests > Walk Into Every Teleporter (Test)
 |2|Debug - Tests|Check Teleporter Exits (Test)|Advanced Settings > Debug > Tests > Check Teleporter Exits (Test)
+|2|Debug - Tests|Pull Through a Teleporter (Test)|Advanced Settings > Debug > Tests > Pull Through a Teleporter (Test)
+|2|Debug - Tests|Reach Through a Teleporter (Test)|Advanced Settings > Debug > Tests > Reach Through a Teleporter (Test)
 |2|Debug - Tests|Intermission Stats Shown|Advanced Settings > Debug > Tests > Intermission Stats Shown
 |2|Debug - Tests|God Mode|Advanced Settings > Debug > Tests > God Mode
 |2|Debug - Tests|Quad Damage|Advanced Settings > Debug > Tests > Quad Damage

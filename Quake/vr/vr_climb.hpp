@@ -190,7 +190,7 @@ void calcStats(edict_t* ent, int* statsi);
 // doesn't light it differently). Returns how far it is on its hold, 0 (the controller's) .. 1.
 float drawnHand(const hands::State& s, int hand, const glm::mat3& handTurn, glm::vec3& pos, glm::vec3& rot, glm::vec3& lightShift);
 // (mantle3) Client: whether `hand` holds a weapon and is drawn on a flat mantle's ledge this frame
-// (vr_flat_mantle_armed, vr_flat_mantle_fp) or easing back from it: the weapon goes with the hand (the view's
+// (vr_flat_mantle_arms, vr_flat_mantle_fp) or easing back from it: the weapon goes with the hand (the view's
 // setupWeapon asks drawnHand for the hand's place first; the hand asks again the same frame and gets the same).
 [[nodiscard]] bool mantleArmedHand(int hand);
 

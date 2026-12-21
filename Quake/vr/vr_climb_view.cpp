@@ -319,7 +319,7 @@ constexpr float    plantPalmAhead = 0.045f; // m: the palm's middle ahead of the
            cl.stats[main ? STAT_QVR_CARRYMAIN : STAT_QVR_CARRYOFF] != 0;
 }
 // Whether this frame's flat mantle (the stats' bit) poses its hands so (vr_flat_mantle_arms), and whether an armed hand
-// is shown on the ledge (vr_flat_mantle_armed: 1 in third person, 2 always).
+// is shown on the ledge (vr_flat_mantle_arms: 2 where the body is drawn, 3 always).
 [[nodiscard]] bool plantMantle(int bits)
 {
     return (bits & mantleStatBit) != 0 && flatplay::active() && vr_flat_mantle_arms.value != 0.f;
@@ -333,8 +333,8 @@ constexpr float    plantPalmAhead = 0.045f; // m: the palm's middle ahead of the
 }
 [[nodiscard]] bool plantArmedShown()
 {
-    const int mode = static_cast<int>(vr_flat_mantle_armed.value);
-    return mode >= 2 || (mode == 1 && plantBodyShown());
+    const int mode = static_cast<int>(vr_flat_mantle_arms.value);
+    return mode >= 3 || (mode == 2 && plantBodyShown());
 }
 
 // The palm laid flat on a ledge whose way out is `out`: down on its top, the fingers in along it (holdTurn's without
@@ -1242,7 +1242,7 @@ float qvr::climb::drawnHandStep(const hands::State& s,
     const float dt  = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
     pin.last        = vr_gametime;
     const int bits  = cl.stats[STAT_QVR_CLIMB];
-    // (mantleanim) An armed hand on a flat mantle's ledge is drawn there only where vr_flat_mantle_armed says (in first
+    // (mantleanim) An armed hand on a flat mantle's ledge is drawn there only where vr_flat_mantle_arms says (in first
     // person it keeps its weapon where it was).
     // (pin.plant kept as it was while the hand eases off after the mantle: mantlePlant sets it again on a ledge's hold.
     // ropefix5, his flat notes 2026-12-02: kept on, it was never cleared after the ease, and a rope's or a rung's hold

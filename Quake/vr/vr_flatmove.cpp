@@ -2685,8 +2685,8 @@ void mantleTestFrame()
                 if (mantled)
                 {
                     // The empty hands on the ledge, the others not (his notes 2026-11-08); with the forearms' pose and
-                    // vr_flat_mantle_armed, all of them (mantleanim: the client draws an armed one where that says).
-                    const bool allOn = vr_flat_mantle_arms.value != 0.f && vr_flat_mantle_armed.value != 0.f;
+                    // vr_flat_mantle_arms 2 or 3, all of them (mantleanim: the client draws an armed one where that says).
+                    const bool allOn = vr_flat_mantle_arms.value >= 2.f;
                     const int  want  = allOn ? 3 : za::max(t.empty, 0);
                     q_snprintf(line,
                                sizeof(line),
