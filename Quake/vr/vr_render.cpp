@@ -452,7 +452,7 @@ extern "C" int VR_AliasOpaqueForm(const entity_t* e)
 }
 
 // C4k: the models' plain form (glprogs.alias_plain; QUEST_OPTIMISATIONS.md 6r): the per-model features an instance's
-// data turns on, as the bits of vr_gl_alias_plain_mask (gl_shaders.c GL_AliasPlainDefines; the shaders'
+// data turns on, as the bits of vr_gl_alias_plain_mask (gl_shaders.c GL_AliasPlainDefinesV; the shaders'
 // QVR_ALIAS_FS_PLAIN): each the switch the fragment shader tests for it.
 extern "C" int VR_AliasPlainNeeds(const vraliasinstance_t* vr)
 {
@@ -528,20 +528,18 @@ extern "C" int VR_AliasSkinUse(int needs)
     return (needs & static_cast<int>(vr_gl_alias_plain_mask.value) & ~skinKeeps) == 0 ? 1 : 0;
 }
 
-// C5e (QUEST_OPTIMISATIONS.md 6zp): r_alias.c: your body's batch, drawn by the plain, gore or skin form, drawn by the body form
-// instead (glprogs.alias_body: the skin form with QVR_APLAIN_VLIGHT): its light per vertex. Its pixels were ~4 times the
-// world's cost, ~4 of its ~5 ms in its per-pixel light with the torso in view (6zo). Only where the vertex light leaves
-// nothing out: no dynamic occlusion (QVR_ALIAS_VS_VLIGHT has none) and no shadowed lights (its loop reads no shadows).
-// A probe (vr_gl_alias_body 0): measured slower on the Quest 3 (6zp: pitch 35 +3.2 ms, pitch 70 +3.5 at 0.7).
-extern "C" int VR_AliasBodyLight(const entity_t* e)
+// Whether your body's dynamic lights may be added flat on the CPU (vr_gl_alias_body 2): only where that leaves nothing
+// out: no dynamic occlusion and no shadowed lights. (C5e's body form, lit at its vertices, is gone: measured slower on
+// the Quest 3, QUEST_OPTIMISATIONS.md 6zp.)
+[[nodiscard]] static bool bodyFlat(const entity_t* e)
 {
-    if (dlightmap::aliasBodyMode() == 0.f || vr_gl_alias_plain.value == 0.f || !e || VR_ViewEntityGroup(e) != VR_DRAW_BODY)
+    if (vr_gl_alias_plain.value == 0.f || !e || VR_ViewEntityGroup(e) != VR_DRAW_BODY)
     {
-        return 0;
+        return false;
     }
     const bool occlusion = vr_ao_dynamic.value > 0.f || vr_ao_brush.value > 0.f;
     const bool shadows   = vr_shadow_dlights.value > 0.f || vr_shadow_maplights.value > 0.f;
-    return occlusion || shadows ? 0 : 1;
+    return !occlusion && !shadows;
 }
 
 // C5f (QUEST_OPTIMISATIONS.md 6zq): r_alias.c R_AliasLightFinishBody: your body's dynamic lights added flat to its
@@ -614,10 +612,7 @@ extern "C" int VR_AliasLeanUse(const entity_t* e, int needs)
 
 extern "C" int VR_AliasBodyFlat(const entity_t* e)
 {
-    return dlightmap::aliasBodyMode() >= 2.f && (VR_AliasBodyLight(e) || goreFlat(e) || leanFlat(e)) &&
-                   VR_AliasOpaqueForm(e)
-               ? 1
-               : 0;
+    return dlightmap::aliasBodyMode() >= 2.f && (bodyFlat(e) || goreFlat(e) || leanFlat(e)) && VR_AliasOpaqueForm(e) ? 1 : 0;
 }
 
 // Your own rig's models: your hands, body, held, holstered and worn things (not the mirror's image, gear lying about).

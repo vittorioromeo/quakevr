@@ -1970,12 +1970,12 @@ void polePose(hands::State& s, int h, const glm::vec3& fwd, const glm::vec3& rig
     if (slot < 0)
     {
         glm::vec3 blade;
-        return h >= 0 && vr_flat_thrust.value != 0.f && vr_flat_thrust_blades.value != 0.f && bladePropLocal(h, blade);
+        return h >= 0 && vr_flat_thrust.value >= 2.f && bladePropLocal(h, blade);
     }
     return vr_flat_thrust.value != 0.f &&
            (twohand::poleWeapon(slot) ||
-            (vr_flat_thrust_blades.value != 0.f && (static_cast<int>(weapons::value(slot, weapons::Key::Embed)) == 1 ||
-                                                    (h >= 0 && attach::strikes(view::ownGunLook(h).attach)))));
+            (vr_flat_thrust.value >= 2.f && (static_cast<int>(weapons::value(slot, weapons::Key::Embed)) == 1 ||
+                                             (h >= 0 && attach::strikes(view::ownGunLook(h).attach)))));
 }
 
 // Where a spear thrust (vr_flat_thrust) is at its clock: drawn back along the pole (a one-handed blade: along the blade)
@@ -7478,9 +7478,8 @@ void status_f()
         fs().grabs,
         fs().punches[HAND_MAIN],
         fs().punches[HAND_OFF]);
-    Con_Printf("  spear thrusts (V with a pole weapon or a stabbing blade, vr_flat_thrust %g, blades %g): %d\n",
+    Con_Printf("  spear thrusts (V with a pole weapon or a stabbing blade, vr_flat_thrust %g): %d\n",
                vr_flat_thrust.value,
-               vr_flat_thrust_blades.value,
                fs().thrusts);
     for (int h = 0; h < HAND_COUNT; h++)
     {

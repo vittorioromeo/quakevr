@@ -258,12 +258,8 @@ za::Span<const glm::ivec3> moteBricks()
     return {baked.bricks.data(), baked.bricks.size()};
 }
 
-// The cached shader is faster on the GPU, with Reflex too (perf1220: 0.16 ms a frame in the hub at 3440x1441, with
-// frame generation and without). The depth-fetch path is unchanged.
-static bool useDustCache()
-{
-    return vr_amb_shafts_dust_cache.value != 0.f;
-}
+// The dust's cached noise is faster on the GPU than the shader's own, with Reflex too (perf1220: 0.16 ms a frame in
+// the hub at 3440x1441, with frame generation and without). The depth-fetch path has no cached form.
 
 // Evaluate AmbHash at integer lattice points once. Wrap signed cells around zero so the region
 // [-64, 63] on each axis uses the original hash. GL_REPEAT interpolates across the tile edges.
@@ -649,7 +645,7 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
     baked.w          = w;
     baked.origin     = origin;
     st.workMegabytes = static_cast<float>(workBytes()) / (1024.f * 1024.f);
-    if (useDustCache() && baked.litLo.x <= baked.litHi.x)
+    if (baked.litLo.x <= baked.litHi.x)
     {
         bakeDust(work.kinds);
     }
@@ -718,7 +714,7 @@ bool draw(const glm::vec3& color, const float far, const unsigned distances, con
 {
     // No distances (the Quest's eyes, drawn straight into their swapchain with a depth renderbuffer): the variant that
     // reads the scene's depth where the pixel is, in the tile (questcrash), if the driver has it.
-    const bool   cached  = distances && useDustCache() && glprogs.amb_sunvol_cached;
+    const bool   cached  = distances && glprogs.amb_sunvol_cached;
     const GLuint program = !distances ? glprogs.amb_sunvol_fetch
                            : cached   ? glprogs.amb_sunvol_cached
                                       : glprogs.amb_sunvol;

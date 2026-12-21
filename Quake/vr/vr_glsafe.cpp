@@ -798,7 +798,7 @@ static int worldLiteBits(void)
     }
     if (vr_gl_alias_plain.value != 0.f)
     {
-        // C4k: the models' plain form, its features from bit 9 (gl_shaders.c GL_AliasPlainDefines; vr_render.cpp
+        // C4k: the models' plain form, its features from bit 9 (gl_shaders.c GL_AliasPlainDefinesV; vr_render.cpp
         // VR_AliasPlainNeeds)
         lite |= (static_cast<int>(vr_gl_alias_plain_mask.value) & 1023) << 9;
         // (C5f's bit 29, your body's own flat-lit form, gone in C5h: the usual form skips the loop, r_alias.c)
@@ -886,7 +886,7 @@ static int worldLiteBits(void)
     if (vr_gl_alias_vlight.value != 0.f && (lite & (1 << 26)) != 0 && (lite & 8) != 0)
     {
         // C4y (QUEST_OPTIMISATIONS.md 6ze): the models' plain forms lit at their vertices (gl_shaders.c
-        // GL_AliasPlainDefines: QVR_APLAIN_VLIGHT): only with every light plain and no dynamic occlusion, which they
+        // GL_AliasPlainDefinesV: QVR_APLAIN_VLIGHT): only with every light plain and no dynamic occlusion, which they
         // leave out (retro lighting keeps its levels, not its blocks)
         lite |= 1 << 28;
     }
@@ -915,7 +915,7 @@ extern "C" int VR_GLESWorldLite(void)
     if (VR_GLLiteForms(VR_GL_PCFORM_MODELS))
     {
         keep |= 256 |
-                (1023 << 9); // the models' lite and plain forms (gl_shaders.c GL_AliasLiteDefines, GL_AliasPlainDefines)
+                (1023 << 9); // the models' lite and plain forms (gl_shaders.c GL_AliasLiteDefines, GL_AliasPlainDefinesV)
     }
     if (VR_GLLiteForms(VR_GL_PCFORM_PLAINLIGHTS))
     {

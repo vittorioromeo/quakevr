@@ -265,11 +265,11 @@ static const char *const gl_alias_plain_names[10] = // QVR: VR_AliasPlainNeeds' 
 	"; QVR_APLAIN_NOSKIN 1", "; QVR_APLAIN_NOGLOW 1", "; QVR_APLAIN_NOWOUNDS 1", "; QVR_APLAIN_NODENTS 1", "; QVR_APLAIN_NOSTUMP 1",
 	"; QVR_APLAIN_NOBUMP 1", "; QVR_APLAIN_NOMORPH 1", "; QVR_APLAIN_NORIM 1", "; QVR_APLAIN_NOAO 1", "; QVR_APLAIN_NODLIGHTS 1",
 };
-static char gl_alias_plain_defines[320]; // GL_AliasPlainDefines
+static char gl_alias_plain_defines[320]; // GL_AliasPlainDefinesV
 
 /*
 =============
-GL_AliasPlainDefines -- QVR
+GL_AliasPlainDefinesV -- QVR
 
 The models' plain form (glprogs.alias_plain, C4k; QUEST_OPTIMISATIONS.md 6r): the features it compiles out (gl_world_lite's bits
 from 9 up: VR_GLESWorldLite, vr_gl_alias_plain_mask), but those of `keep` (the gore form's: VR_ALIAS_GORE_NEEDS).
@@ -289,11 +289,6 @@ static const char *GL_AliasPlainDefinesV (int keep, int variant)
 	if ((variant & ALIASVAR_FLAT) && !(mask & 512)) // qtune: the dynamic lights' loop compiled out (vr_glsl_alias.h), not only skipped
 		q_strlcat (gl_alias_plain_defines, gl_alias_plain_names[9], sizeof (gl_alias_plain_defines));
 	return gl_alias_plain_defines;
-}
-
-static const char *GL_AliasPlainDefines (int keep)
-{
-	return GL_AliasPlainDefinesV (keep, 0);
 }
 
 /*

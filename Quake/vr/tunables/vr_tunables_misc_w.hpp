@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "4c51eb6dcd117ec7")
+#pragma detect_mismatch("qvr_tunables_table", "a3f3a1a3153f329c")
 #endif
 
 namespace qvr
@@ -66,58 +66,58 @@ inline constexpr Tunable vr_wind_rain{"vr_wind_rain", "1.5", tunableValue("1.5")
 inline constexpr Tunable vr_wind_dust{"vr_wind_dust", "45", tunableValue("45")};
 inline constexpr Tunable vr_wind_volume{"vr_wind_volume", "0.5", tunableValue("0.5")};
 #else
-extern Tunable tunables[3930]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3928]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_weaponstudio_fly_speed = tunables[3];
 inline constexpr Tunable& vr_water_splash_speed = tunables[75];
 inline constexpr Tunable& vr_weapon_relief = tunables[82];
 inline constexpr Tunable& vr_water_geo_cell = tunables[88];
-inline constexpr Tunable& vr_weapon_catch_window = tunables[372];
-inline constexpr Tunable& vr_worn_backpack_lod_near = tunables[499];
-inline constexpr Tunable& vr_walltorch_reach = tunables[638];
-inline constexpr Tunable& vr_walltorch_hits = tunables[639];
-inline constexpr Tunable& vr_walltorch_damage = tunables[640];
-inline constexpr Tunable& vr_walltorch_flame = tunables[641];
-inline constexpr Tunable& vr_weapon_throw_velocity_mult = tunables[701];
-inline constexpr Tunable& vr_weapon_draw_blend = tunables[702];
-inline constexpr Tunable& vr_weapon_holster_blend = tunables[703];
-inline constexpr Tunable& vr_weapon_pass_blend = tunables[704];
-inline constexpr Tunable& vr_walltorch_lean = tunables[1206];
-inline constexpr Tunable& vr_walltorch_flatten = tunables[1207];
-inline constexpr Tunable& vr_walltorch_flame_follow = tunables[1208];
-inline constexpr Tunable& vr_walltorch_hand_motion = tunables[1209];
-inline constexpr Tunable& vr_walltorch_motion_smooth = tunables[1210];
-inline constexpr Tunable& vr_walltorch_inv_size = tunables[1211];
-inline constexpr Tunable& vr_walltorch_inv_light = tunables[1212];
-inline constexpr Tunable& vr_walltorch_smoke = tunables[1213];
-inline constexpr Tunable& vr_walltorch_smoke_alpha = tunables[1214];
-inline constexpr Tunable& vr_walltorch_inv_smoke = tunables[1215];
-inline constexpr Tunable& vr_weapon_throw_damage_mult = tunables[1678];
-inline constexpr Tunable& vr_water_foam_frequency = tunables[1680];
-inline constexpr Tunable& vr_water_foam_strength = tunables[1681];
-inline constexpr Tunable& vr_water_foam_breathe = tunables[1682];
-inline constexpr Tunable& vr_water_foam_breathe_speed = tunables[1683];
-inline constexpr Tunable& vr_water_foam_breathe_irregularity = tunables[1684];
-inline constexpr Tunable& vr_water_foam_red = tunables[1685];
-inline constexpr Tunable& vr_water_foam_green = tunables[1686];
-inline constexpr Tunable& vr_water_foam_blue = tunables[1687];
-inline constexpr Tunable& vr_water_foam_particle_life = tunables[1688];
-inline constexpr Tunable& vr_water_foam_particle_opacity = tunables[1689];
-inline constexpr Tunable& vr_water_foam_particle_size = tunables[1690];
-inline constexpr Tunable& vr_water_foam_particle_shore = tunables[1691];
-inline constexpr Tunable& vr_water_foam_edge = tunables[1692];
-inline constexpr Tunable& vr_worn_backpack_lift_hold = tunables[1830];
-inline constexpr Tunable& vr_worn_backpack_lift_stiffness = tunables[1831];
-inline constexpr Tunable& vr_world_texarrays = tunables[3194];
-inline constexpr Tunable& vr_wind_front = tunables[3664];
-inline constexpr Tunable& vr_wind_grass = tunables[3665];
-inline constexpr Tunable& vr_wind_moss = tunables[3666];
-inline constexpr Tunable& vr_wind_trees = tunables[3667];
-inline constexpr Tunable& vr_wind_trees_calm = tunables[3668];
-inline constexpr Tunable& vr_wind_flames = tunables[3669];
-inline constexpr Tunable& vr_wind_flames_calm = tunables[3670];
-inline constexpr Tunable& vr_wind_rain = tunables[3671];
-inline constexpr Tunable& vr_wind_dust = tunables[3672];
-inline constexpr Tunable& vr_wind_volume = tunables[3673];
+inline constexpr Tunable& vr_weapon_catch_window = tunables[373];
+inline constexpr Tunable& vr_worn_backpack_lod_near = tunables[500];
+inline constexpr Tunable& vr_walltorch_reach = tunables[639];
+inline constexpr Tunable& vr_walltorch_hits = tunables[640];
+inline constexpr Tunable& vr_walltorch_damage = tunables[641];
+inline constexpr Tunable& vr_walltorch_flame = tunables[642];
+inline constexpr Tunable& vr_weapon_throw_velocity_mult = tunables[702];
+inline constexpr Tunable& vr_weapon_draw_blend = tunables[703];
+inline constexpr Tunable& vr_weapon_holster_blend = tunables[704];
+inline constexpr Tunable& vr_weapon_pass_blend = tunables[705];
+inline constexpr Tunable& vr_walltorch_lean = tunables[1207];
+inline constexpr Tunable& vr_walltorch_flatten = tunables[1208];
+inline constexpr Tunable& vr_walltorch_flame_follow = tunables[1209];
+inline constexpr Tunable& vr_walltorch_hand_motion = tunables[1210];
+inline constexpr Tunable& vr_walltorch_motion_smooth = tunables[1211];
+inline constexpr Tunable& vr_walltorch_inv_size = tunables[1212];
+inline constexpr Tunable& vr_walltorch_inv_light = tunables[1213];
+inline constexpr Tunable& vr_walltorch_smoke = tunables[1214];
+inline constexpr Tunable& vr_walltorch_smoke_alpha = tunables[1215];
+inline constexpr Tunable& vr_walltorch_inv_smoke = tunables[1216];
+inline constexpr Tunable& vr_weapon_throw_damage_mult = tunables[1679];
+inline constexpr Tunable& vr_water_foam_frequency = tunables[1681];
+inline constexpr Tunable& vr_water_foam_strength = tunables[1682];
+inline constexpr Tunable& vr_water_foam_breathe = tunables[1683];
+inline constexpr Tunable& vr_water_foam_breathe_speed = tunables[1684];
+inline constexpr Tunable& vr_water_foam_breathe_irregularity = tunables[1685];
+inline constexpr Tunable& vr_water_foam_red = tunables[1686];
+inline constexpr Tunable& vr_water_foam_green = tunables[1687];
+inline constexpr Tunable& vr_water_foam_blue = tunables[1688];
+inline constexpr Tunable& vr_water_foam_particle_life = tunables[1689];
+inline constexpr Tunable& vr_water_foam_particle_opacity = tunables[1690];
+inline constexpr Tunable& vr_water_foam_particle_size = tunables[1691];
+inline constexpr Tunable& vr_water_foam_particle_shore = tunables[1692];
+inline constexpr Tunable& vr_water_foam_edge = tunables[1693];
+inline constexpr Tunable& vr_worn_backpack_lift_hold = tunables[1831];
+inline constexpr Tunable& vr_worn_backpack_lift_stiffness = tunables[1832];
+inline constexpr Tunable& vr_world_texarrays = tunables[3193];
+inline constexpr Tunable& vr_wind_front = tunables[3662];
+inline constexpr Tunable& vr_wind_grass = tunables[3663];
+inline constexpr Tunable& vr_wind_moss = tunables[3664];
+inline constexpr Tunable& vr_wind_trees = tunables[3665];
+inline constexpr Tunable& vr_wind_trees_calm = tunables[3666];
+inline constexpr Tunable& vr_wind_flames = tunables[3667];
+inline constexpr Tunable& vr_wind_flames_calm = tunables[3668];
+inline constexpr Tunable& vr_wind_rain = tunables[3669];
+inline constexpr Tunable& vr_wind_dust = tunables[3670];
+inline constexpr Tunable& vr_wind_volume = tunables[3671];
 #endif
 
 } // namespace qvr

@@ -1467,9 +1467,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_agarms_warm: a free hand's or fist's refinement started from last frame's forearm turn (1 or 2 solves, "
                   "not up to 4), settled fully: its hand's turn differs from the full search's (which stops short) by up to ~25 "
                   "degrees; off: from the goal's turn every frame, as before."),
-        toggle("Armed Humanoids: Arms' Grip Slide Bisected", vr_agarms_fast)
-            .help("vr_agarms_fast: the off hand's slide along a two-handed gun to its reach found by bisection, last frame's "
-                  "answer checked first (2-5 arm solves, not up to 19); off: the whole-unit steps, as before."),
         toggle("Armed Humanoids: AD Crossbow Knight Arms Retargeted", vr_agarms_retarget)
             .help("vr_agarms_retarget: the crossbow knight's weapon holds moved so one AD Knight pose key bends his elbows "
                   "as it bends the death guard's (his right forearm is shorter in AD's mesh); off: the key's places as they "
@@ -1496,10 +1493,6 @@ za::Vector<Item> pageDebugProfiling()
         toggle("Armed Humanoids: Arms' Solves on Job Threads", vr_agarms_jobs)
             .help("vr_agarms_jobs: a frame's arm solves run together on the job threads (the same results bit for bit: "
                   "vr_agarms_hash); off: each solved in place on the main thread, as before. Arms' Solve Time prints both."),
-        toggle("Armed Humanoids: Longest Solves First", vr_agarms_jobs_order)
-            .help("vr_agarms_jobs_order: the job threads' batch starts with the solves that took longest last frame, so "
-                  "the main thread and the job threads finish together (the same results either way: vr_agarms_hash); "
-                  "off: in the order queued, as before."),
         toggle("Ambient Occlusion: Occluders on Job Threads", vr_ao_jobs)
             .help("vr_ao_jobs: the frame's occluder candidates (a shape round each visible model) gathered on the job "
                   "threads; your body, armour, reacting models, brains and flames after, on the main thread (the same "

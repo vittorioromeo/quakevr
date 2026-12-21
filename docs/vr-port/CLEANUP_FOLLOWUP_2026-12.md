@@ -49,6 +49,10 @@ Current lines in `Quake/vr/vr_cvars.inc`:
 | `vr_agrunt_upper` | :3579 | 1 | the frames' chest/shoulder motion "(before)" |
 | `vr_agarms_fast` | :3570 | 1 | the steps "(before)" |
 
+**2026-12-21 (settings audit):** `vr_agarms_jobs_order` and `vr_agarms_fast` retired (their default sides kept; every arm
+pose bit for bit the same either way over 9,100 and 9,600 solves), `vr_agarms_elbow_rate` a tuning constant (720). The
+other five stay.
+
 **Kept with them, per your instruction:** `vr_agarms_warm` (:3569, 0) and `vr_agarms_retarget`
 (:3571, 0) — the two experiments, each still pending its adopt-or-drop decision on its own
 merits (adrigs2 for retarget).
@@ -110,7 +114,8 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 - `vr_qc_scan_share` (tunable, `vr_tunables.inc:1938`, default 1; it also carries a mode-2
   "both, compared", bprint "scanshare:") — waits for the VM work; read at
-  `vr_builtins_agthink.inc`.
+  `vr_builtins_agthink.inc`. (2026-12-21: 0 of 16,000 more comparisons differed; mode 2 still kept: its check is a game
+  function, and game functions are numbered by their place in `game_table.cpp`, so taking it out renumbers all after it.)
 - `vr_bot_navmesh` (`vr_cvars.inc:385`, default 0, ARCHIVE): the default-0 shipped opt-in —
   ROUND25:7631 "I still need to try".
 - The menu look numbers (several) — "when he wants".

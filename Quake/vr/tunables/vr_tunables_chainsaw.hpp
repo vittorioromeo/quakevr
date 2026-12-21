@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "4c51eb6dcd117ec7")
+#pragma detect_mismatch("qvr_tunables_table", "a3f3a1a3153f329c")
 #endif
 
 namespace qvr
@@ -36,28 +36,28 @@ inline constexpr Tunable vr_chainsaw_drop_fuel_min{"vr_chainsaw_drop_fuel_min", 
 inline constexpr Tunable vr_chainsaw_drop_run{"vr_chainsaw_drop_run", "3", tunableValue("3")};
 inline constexpr Tunable vr_chainsaw_damage{"vr_chainsaw_damage", "120", tunableValue("120")};
 #else
-extern Tunable tunables[3930]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_chainsaw_smoke = tunables[1242];
-inline constexpr Tunable& vr_chainsaw_smoke_alpha = tunables[1243];
-inline constexpr Tunable& vr_chainsaw_shake = tunables[1244];
-inline constexpr Tunable& vr_chainsaw_shake_2h = tunables[1245];
-inline constexpr Tunable& vr_chainsaw_shake_ground = tunables[1246];
-inline constexpr Tunable& vr_chainsaw_pull_shake = tunables[1247];
-inline constexpr Tunable& vr_chainsaw_pull_shake_time = tunables[1248];
-inline constexpr Tunable& vr_chainsaw_pull_smoke = tunables[1249];
-inline constexpr Tunable& vr_chainsaw_pull_sparks = tunables[1250];
-inline constexpr Tunable& vr_chainsaw_cord_hint = tunables[1251];
-inline constexpr Tunable& vr_chainsaw_fuel_use = tunables[1311];
-inline constexpr Tunable& vr_chainsaw_idle_fuel_use = tunables[1312];
-inline constexpr Tunable& vr_chainsaw_overlap = tunables[1313];
-inline constexpr Tunable& vr_chainsaw_start_chance = tunables[1314];
-inline constexpr Tunable& vr_chainsaw_fail_pulls_min = tunables[1315];
-inline constexpr Tunable& vr_chainsaw_fail_pulls_max = tunables[1316];
-inline constexpr Tunable& vr_chainsaw_pull_distance = tunables[1317];
-inline constexpr Tunable& vr_chainsaw_pull_speed = tunables[1318];
-inline constexpr Tunable& vr_chainsaw_drop_fuel_min = tunables[1319];
-inline constexpr Tunable& vr_chainsaw_drop_run = tunables[1321];
-inline constexpr Tunable& vr_chainsaw_damage = tunables[1676];
+extern Tunable tunables[3928]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_chainsaw_smoke = tunables[1243];
+inline constexpr Tunable& vr_chainsaw_smoke_alpha = tunables[1244];
+inline constexpr Tunable& vr_chainsaw_shake = tunables[1245];
+inline constexpr Tunable& vr_chainsaw_shake_2h = tunables[1246];
+inline constexpr Tunable& vr_chainsaw_shake_ground = tunables[1247];
+inline constexpr Tunable& vr_chainsaw_pull_shake = tunables[1248];
+inline constexpr Tunable& vr_chainsaw_pull_shake_time = tunables[1249];
+inline constexpr Tunable& vr_chainsaw_pull_smoke = tunables[1250];
+inline constexpr Tunable& vr_chainsaw_pull_sparks = tunables[1251];
+inline constexpr Tunable& vr_chainsaw_cord_hint = tunables[1252];
+inline constexpr Tunable& vr_chainsaw_fuel_use = tunables[1312];
+inline constexpr Tunable& vr_chainsaw_idle_fuel_use = tunables[1313];
+inline constexpr Tunable& vr_chainsaw_overlap = tunables[1314];
+inline constexpr Tunable& vr_chainsaw_start_chance = tunables[1315];
+inline constexpr Tunable& vr_chainsaw_fail_pulls_min = tunables[1316];
+inline constexpr Tunable& vr_chainsaw_fail_pulls_max = tunables[1317];
+inline constexpr Tunable& vr_chainsaw_pull_distance = tunables[1318];
+inline constexpr Tunable& vr_chainsaw_pull_speed = tunables[1319];
+inline constexpr Tunable& vr_chainsaw_drop_fuel_min = tunables[1320];
+inline constexpr Tunable& vr_chainsaw_drop_run = tunables[1322];
+inline constexpr Tunable& vr_chainsaw_damage = tunables[1677];
 #endif
 
 } // namespace qvr

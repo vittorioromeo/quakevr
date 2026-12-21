@@ -565,7 +565,7 @@ static void GL_CreateShadersAll (void)
 	for (form = 0; form < ALIASFORM_COUNT; form++) // QVR: the opaque models' forms (GL_AliasFormProgram; the ES profile's)
 		for (mode = 0; mode < 3; mode++)
 			for (poseverttype = 0; poseverttype < 3; poseverttype++)
-				if (GL_AliasFormAvailable (form) && GL_ShadersLazyStart (0, 0, mode) && (VR_GLESForm (VR_GLES_FORM_GLSL) || (form != ALIASFORM_OPAQUE && form != ALIASFORM_BODY))) // (the PC's: plain, gore, skin; the others when asked for)
+				if (GL_AliasFormAvailable (form) && GL_ShadersLazyStart (0, 0, mode) && (VR_GLESForm (VR_GLES_FORM_GLSL) || form != ALIASFORM_OPAQUE)) // (the PC's: plain, gore, skin; the others when asked for)
 				{
 					int variant;
 					for (variant = 0; variant < 4; variant++) // qtune: the variants made here (GL_AliasFormVariants)

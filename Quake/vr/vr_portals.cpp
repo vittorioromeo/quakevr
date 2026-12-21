@@ -1298,6 +1298,7 @@ bool reportReach(int seat)
     const VrMove* move   = player ? server::clientMove(player) : nullptr;
     if (move)
     {
+        progs::ServerVm serverVm; // (a console command: no progs current; the reach traces the server's world)
         const glm::vec3 raw      = move->hands[1].pos;
         const Reach     mapped   = reach(vec(player->v.origin), raw);
         const int       offset   = qvr::progs::fields().handpos;

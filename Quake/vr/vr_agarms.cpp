@@ -247,7 +247,7 @@ struct Ent
     // solve's refinement starts there (warm), not from the goal's turn
     glm::quat foreRel[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
     int       foreGoal[2]{-1, -1};
-    // vr_agarms_fast: the off hand's slide along the gun to its reach last frame: the whole-unit step it stopped at,
+    // The off hand's slide along the gun to its reach last frame: the whole-unit step it stopped at,
     // the bisection's 7 choices (bits, the first highest; -1 none yet): tried first
     int slideK{0};
     int slideBits{-1};
@@ -1840,7 +1840,7 @@ struct SolveJob
     Limits                lim;
     float                 dt{0.f};
     int                   lastFrame{-1};
-    bool                  warm{false}, fast{false};
+    bool                  warm{false};
     double                clTime{0.0};
     int                   frame{0};
     double                us{0.0};      // (vr_agarms_cost: its prepare's and core's time)
@@ -1899,7 +1899,6 @@ bool solvePrepare(SolveJob& j)
     const float dt        = static_cast<float>(za::clamp(cl.time - st->time, 0.0, 0.25));
     const int   lastFrame = st->frame; // (vr_agarms_warm: the warm start only from a recent solve)
     const bool  warm      = vr_agarms_warm.value != 0.f;
-    const bool  fast      = vr_agarms_fast.value != 0.f; // (the off hand's slide bisected)
     st->time              = cl.time;
     st->frame             = host_framecount;
     st->easeFrame         = host_framecount;
@@ -1961,7 +1960,6 @@ bool solvePrepare(SolveJob& j)
     j.dt        = dt;
     j.lastFrame = lastFrame;
     j.warm      = warm;
-    j.fast      = fast;
     j.clTime    = cl.time;
     j.frame     = host_framecount;
     j.us        = (Sys_DoubleTime() - solveStart) * 1e6;
@@ -2160,20 +2158,20 @@ void solveCore(SolveJob& j)
     Placed&               out        = j.out;
     const float           dt         = j.dt;
     const int             lastFrame  = j.lastFrame;
-    const bool            warm = j.warm, fast = j.fast;
-    const double          clTime   = j.clTime;
-    const int             frameNow = j.frame;
-    const rigpose::Rigid  C        = chestNow(rig, m->chest, posed, kick);
-    ArmOut(&arms)[2]               = j.arms;
-    float& second                  = j.second;
-    float& slid                    = j.slid;
-    bool&  held2                   = j.held2;
-    second                         = 0.f;
-    slid                           = 0.f;
-    held2                          = false;
-    Limits lim                     = j.lim;
-    lim.body                       = j.haveBody ? &j.bodyNow : nullptr;
-    const agbody::Posed& bodyNow   = j.bodyNow;
+    const bool            warm       = j.warm;
+    const double          clTime     = j.clTime;
+    const int             frameNow   = j.frame;
+    const rigpose::Rigid  C          = chestNow(rig, m->chest, posed, kick);
+    ArmOut(&arms)[2]                 = j.arms;
+    float& second                    = j.second;
+    float& slid                      = j.slid;
+    bool&  held2                     = j.held2;
+    second                           = 0.f;
+    slid                             = 0.f;
+    held2                            = false;
+    Limits lim                       = j.lim;
+    lim.body                         = j.haveBody ? &j.bodyNow : nullptr;
+    const agbody::Posed& bodyNow     = j.bodyNow;
     Limits limHeld    = lim; // (a hand on a weapon or its grip, a fist: turned out of the torso a little at most)
     limHeld.clearMost = armClearHeldMost;
     // (adrigs2, retarget2: `t` is j.t's; the arm's solve for a hand goal, as below: its clavicle, limits and stretch)
@@ -2442,9 +2440,8 @@ void solveCore(SolveJob& j)
             return glm::length(rigpose::apply(hl, m->side[1].W) - from);
         };
         const float okMost = lim.second * armLen;
-        if (fast)
         {
-            // vr_agarms_fast: the same answer as the whole-unit steps and the bisection below (while the reach only grows
+            // The same answer as the whole-unit steps and the bisection below (slideToReach; while the reach only grows
             // with the slide out), found by bisection and checked first at last frame's answer: a couple of solves, not
             // up to 19. The steps' places: x_k (k from 0, a unit each, at most 11, at 3 at least: where the steps stop).
             float xs[12];
@@ -2562,7 +2559,7 @@ void solveCore(SolveJob& j)
                 }
             }
         }
-        // A studio trial must solve the same grip as the live uncached path.
+        // The studios' trials: the whole-unit steps, nothing kept between frames.
         const auto slideToReach = [&](rigpose::Rigid& grip)
         {
             const float startX   = grip.pos.x;
@@ -2592,10 +2589,6 @@ void solveCore(SolveJob& j)
             }
             return distance;
         };
-        if (!fast)
-        {
-            reach = slideToReach(at);
-        }
         slid              = atX - at.pos.x;
         const ArmOut tryL = solveArm(m->side[1], 1, S1, C.rot, hl, prevOf(1), t.pole[1], limHeld);
         // (a grip held is let go a little further than it is taken, no toggling at its edge)
@@ -3002,7 +2995,7 @@ void batchFlush()
     const int count = batch.get().n - from;
     batch.get().ran = batch.get().n;
     const double t0 = Sys_DoubleTime();
-    // The longest first (vr_agarms_jobs_order 1: by each one's last solve, Ent::lastUs): the caller and the helpers
+    // The longest first (by each one's last solve, Ent::lastUs): the caller and the helpers
     // then end together, not the caller waiting out one long solve a helper took last (threadpool1: the caller's wait
     // was a third of its share in combat_48). Ties keep the queue's order.
     int order[maxEnts];
@@ -3010,7 +3003,6 @@ void batchFlush()
     {
         order[i] = from + i;
     }
-    if (vr_agarms_jobs_order.value != 0.f)
     {
         const auto cost = [](int k) { return batch.get().jobs[k].st ? batch.get().jobs[k].st->lastUs : 0.f; };
         for (int i = 1; i < count; i++)

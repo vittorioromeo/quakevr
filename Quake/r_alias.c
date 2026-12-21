@@ -508,7 +508,7 @@ per-pixel finish runs last, so what it hands on (the bare hands take your body's
 static void R_AliasLightFinishBody (entity_t *e)
 {
 	vec3_t base, flat;
-	aliasbodyflat = VR_ModelDlightsPerPixel () && GL_AliasFormAvailable (ALIASFORM_BODY) && VR_AliasBodyFlat (e);
+	aliasbodyflat = VR_ModelDlightsPerPixel () && GL_AliasFormAvailable (ALIASFORM_SKIN) && VR_AliasBodyFlat (e);
 	if (!aliasbodyflat)
 	{
 		R_AliasLightFinish (e);
@@ -625,7 +625,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	GLbyte		*vrboneofs;	// QVR
 	GLuint		shadeprog;	// QVR: the shading program (glprogs.alias, or its opaque form without discard)
 	qboolean	dlightsflat;	// QVR (C5h): the batch's dynamic lights added flat on the CPU (BatchDlightsFlat)
-	int			formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 6 body, 7 lean; ALIASVAR_* << 3)
+	int			formid;		// QVR: the program's form for vr_gl_passes (1 full, 2 opaque, 3 plain, 4 gore, 5 skin, 7 lean; ALIASVAR_* << 3)
 	int			draws0;		// QVR: the draw count before the batch (vr_gl_passes)
 	int			lrzflags;	// QVR: VR_LRZ_* states drawn with (vr_gl_passes; qlrz2)
 	int			dbglrz, probeafter; // QVR: vr_debug_alias_lrz's bits; the LRZ probe after this batch (questperf2)
@@ -752,11 +752,6 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			variant &= GL_AliasFormVariants ();
 			shadeprog = GL_AliasFormProgramV (formid == 3 ? ALIASFORM_PLAIN : formid == 4 ? ALIASFORM_GORE : ALIASFORM_SKIN, variant, mode, poseverttype);
 			formid |= variant << 3;
-			if (VR_AliasBodyLight (ibuf.ent) && !VR_AliasBodyFlat (ibuf.ent))
-			{
-				shadeprog = GL_AliasFormProgram (ALIASFORM_BODY, mode, poseverttype); // QVR: your body in those forms lit at its vertices (vr_gl_alias_body 1)
-				formid = 6;
-			}
 		}
 	}
 	if ((dbglrz & 128) && formid >= 2 && GL_AliasMinProgram (mode, poseverttype)) // QVR (questspikes6, vr_debug_armour 128): its pixels the skin times the vertex light
