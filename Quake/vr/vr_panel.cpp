@@ -1116,6 +1116,7 @@ extern "C" void VR_End2D(void (*windowHud)())
         vkeyboard::render(); // (the floating keyboard over the window's foot: a gamepad's, vr_keyboard_flat)
         vkeyboard::drawFlat();
         menuui::drawPadCursor(); // (a gamepad's cursor over the menus: vr_menuui.cpp, padflat; seat 1's full menu)
+        highlights::drawFlash(); // (trailerflat: the sync mark's flash over the whole flat window, last)
         return;
     }
     drawingToCanvas = false;

@@ -17961,3 +17961,47 @@ back in the middle of the head with vr_snd_flat_hands 0, VR unchanged.
   published: beta 14's build says Extreme). Menu search finds it by "unrestricted" and still by "extreme". Values stay 0/1/2; the
   code's names (geomod::extreme(), the protect test's `extreme` part) unchanged. Promote Humanoids' Extreme is another
   setting, left alone.
+
+## trailerflat: the trailer tools in flat play; Y marks the moment; Randomize covers every look; HDR checked (branch agent/trailerflat, 2026-12-21)
+
+His words: "Trailer mode is unnecessary, I will tweak the options myself. Please ensure that log highlights and the mark
+hotkeys work properly for flatscreen recording. I think there is a button in the menu to randomize player appearance,
+please give me the console command as well and ensure it randomizes everything including gloves, voice, etc. Please
+test if HDR works and suggest correct OBS settings. Perform a short dry run of rough_cut.py". The how-to is TRAILER.md,
+"5. A flat-screen trailer".
+
+- **The sync flash in flat play** (vr_panel.cpp VR_End2D): it was drawn only over the headset's mirror (the stereo
+  path); flat play's 2D pass returned before it. Now drawn last in flat play too, over the whole window. The log's start
+  and end lines (vr_highlights.cpp) go to the console only (Con_ClearNotify after them): no text over the recording's
+  first seconds.
+- **Automatic rows in flat play:** no VR-only condition in the game code (Quake/game/vr_highlights.cpp); seen in flat
+  runs on e1m1, hip1m1 and AD's ad_tears (native: `vr_campaign_native ad` first; the test base needs it too): kill
+  (headshot, body), gib, multikill, barrel, explosion, chain, bullet time, mark, sync.
+- **Mark This Moment's key: Y** (vr_takes.cpp defaultKeys, version 2 of `vr_takes_keys`: set where Y is unbound and no
+  key has the command). F9 is quick load, F7/F8 are flat play's toolgun and fly camera (which win over the take keys in
+  flat play), the mouse's side buttons grab and shove. In Options > Controls > Quake bindings ("Mark this moment",
+  menu.c). A mark shows nothing on screen.
+- **Randomize / `vr_appearance_random [seed]`** (vr_menu.cpp randomAppearance): besides skin, gloves' kind and colour,
+  nails, hands and voice it now rolls every body shape (feminine 25, lean 15, athletic 40, brawny 20; before: feminine
+  or the shape you had), the feminine voice's pitch (3.5-6) and formants (12-22), the gloves' thickness, worn paint,
+  Quake-style texels and relief (gloves worn), bracers (50%), armour plates (75%), pauldrons (70%; style leather 40,
+  armour 40, steel 20; size 0.85-1.2), clothes in your colour (70%) and the colour (any hue, saturation 0.7-1.1,
+  lightness 0.4-0.6; kept in deathmatch: the team). Not the head, the vest's shoulders, Motion, ghost hands. The other
+  players get it as the menu's changes: the calibration fields (gloves, colours, nails, tone, build, bracers,
+  pauldrons, style, size, voice) are re-sent when they differ (mpavatar sendCalibration); the hand shape, voice pitch and
+  glove leather are local, as they are from the menu.
+- **`vr_framedump <seconds> [fps] [name]`** (vr_highlights.cpp; Debug > Logging > Frame Dump): the window's frames as
+  `framedump/<name>/NNNNN.jpg` at a fixed rate of real time (frame n: drawn n / fps s after the command; frames.txt also
+  on quit), for a recording without OBS. `Misc/quakevr/trailer/frames_to_video.py` makes an MP4 (H.264, silent AAC, the
+  frames' own size).
+- **HDR recordings' sync** (sync_detect.py, media.py brightness_stats): an HDR file (Rec. 2100 PQ) holds the flash at
+  paper white, coded ~0.58 (luma ~140), under the old 170 threshold: not found. Now also a frame of one colour (luma
+  spread under 10) over 100 that rose 30. A made 10-bit HEVC PQ test: found at 2.000 s (before: none). selftest.py takes
+  a relative folder (it ran its scripts from their folder).
+- **HDR output:** flat play already has it (vr_flathdr.cpp, `vr_flat_hdr` Auto). His screen: Windows HDR on, 540-nit
+  peak (`vr_flathdr_info`); forced on the hidden window: "bridge running, presenting scRGB". flathdr_test.sh 4/1 (the
+  one failure is case 4's vrstart match: NEXT_FAILS, the rain; fixed on agent/flathdrtest).
+- **The dry run:** three 51 s flat dumps at 30 fps (e1m1, ad_tears, hip1m1; scripted kills, barrels, bullet time,
+  marks), make_test_media.py's 128 BPM track, rough_cut.py --length 30: the flash found at 1.967 s in each (the frame
+  the log started), 6 clips, every cut within half a frame of a beat, every clip holding its moment, FCPXML 1.8 valid.
+  PyAV is in Python 3.13 here (`py -3.13`); `python` (3.14) lacks it.

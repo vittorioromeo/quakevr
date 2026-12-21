@@ -14,6 +14,8 @@
 #include "vid.h"
 #include "screen.h"
 #include "draw.h"
+#include "glquake.h" // (vr_framedump: VID_ReadLastFrame, the window's size)
+#include "image.h"
 #include "q_sound.h"
 #include "client.h"
 #include "host.h"
@@ -79,6 +81,22 @@ static constexpr KindInfo kinds[] = {
     return nullptr;
 }
 
+// vr_framedump (trailerflat; Debug > Tools): the window's frames saved as a numbered JPG sequence at a fixed rate of
+// real time, for a recording without OBS (the hidden test window: trailer/frames_to_video.py makes it a video). Frame n
+// is the frame drawn at `start` + n / fps (the first drawn after the command is frame 0): the log's times line up.
+struct FrameDump
+{
+    bool                      on      = false;
+    double                    start   = 0.0;
+    double                    until   = 0.0;
+    double                    drawnAt = -1.0; // realtime of the frame drawn last (the one VID_ReadLastFrame reads)
+    float                     fps     = 30.f;
+    int                       last    = -1; // the last frame's number written
+    int                       written = 0;
+    za::String                dir; // under the game dir
+    za::Vector<unsigned char> rgb; // (scratch: one frame's pixels)
+};
+
 // The log (main thread).
 struct Session
 {
@@ -102,8 +120,11 @@ struct Session
 
     double flashUntil = -1.0; // realtime: the sync mark's flash is drawn until then
     int    syncs      = 0;    // sync marks made (vr_timescale_wav: a game-time WAV from each)
+
+    FrameDump dump; // vr_framedump's (whether a log runs or not)
 };
 Session session;
+
 
 // The game's clock against realtime, once a frame: a moment that began `since` (game time) is placed in real time
 // by them (main thread; the last few seconds).
@@ -455,6 +476,7 @@ void highlightsStart()
     session.syncs        = 0;
     syncMark("start");
     Con_Printf("highlights: logging to %s.csv\n", session.base.cStr());
+    Con_ClearNotify(); // (trailerflat: in the console only, not over the recording that starts here)
 }
 
 void stop()
@@ -482,6 +504,7 @@ void stop()
                static_cast<int>(session.events.size()),
                markers,
                session.base.cStr());
+    Con_ClearNotify(); // (likewise)
     session.events = za::Vector<Event>{};
 }
 
@@ -536,10 +559,112 @@ void mark_f()
     event("mark", score, "", words.cStr());
 }
 
+void frameDumpEnd()
+{
+    session.dump.on       = false;
+    const za::String info = session.dump.dir + "/frames.txt";
+    char             text[160];
+    snprintf(text,
+             sizeof(text),
+             "fps %g\nframes %d\nsize %d %d\n",
+             static_cast<double>(session.dump.fps),
+             session.dump.last + 1,
+             glwidth,
+             glheight);
+    if (!files::writeText((za::String{com_gamedir} + "/" + info).cStr(), za::String{text}))
+    {
+        Con_Printf("vr_framedump: can't write %s\n", info.cStr());
+    }
+    Con_Printf("vr_framedump: %d frames (%dx%d, %g fps) in %s/%s\n",
+               session.dump.written,
+               glwidth,
+               glheight,
+               static_cast<double>(session.dump.fps),
+               com_gamedir,
+               session.dump.dir.cStr());
+}
+
+// vr_framedump <seconds> [fps] [name]: the frames from now on as framedump/<name>/NNNNN.jpg (fps 30; name: the time);
+// vr_framedump 0 stops it.
+void frameDump_f()
+{
+    if (Cmd_Argc() < 2)
+    {
+        Con_Printf("vr_framedump <seconds> [fps 30] [name]: the window's frames as a JPG sequence (0: stop)\n");
+        return;
+    }
+    if (session.dump.on)
+    {
+        frameDumpEnd();
+    }
+    const float seconds = static_cast<float>(Q_atof(Cmd_Argv(1)));
+    if (seconds <= 0.f)
+    {
+        return;
+    }
+    session.dump.fps = Cmd_Argc() >= 3 ? za::max(1.f, static_cast<float>(Q_atof(Cmd_Argv(2)))) : 30.f;
+    char name[64];
+    if (Cmd_Argc() >= 4)
+    {
+        snprintf(name, sizeof(name), "%s", Cmd_Argv(3));
+    }
+    else
+    {
+        const time_t now = time(nullptr);
+        strftime(name, sizeof(name), "%Y-%m-%d_%H-%M-%S", localtime(&now));
+    }
+    session.dump.dir = za::String{"framedump/"} + name;
+    files::createDirectories((za::String{com_gamedir} + "/" + session.dump.dir).cStr());
+    session.dump.on      = true;
+    session.dump.start   = realtime;
+    session.dump.until   = realtime + seconds;
+    session.dump.drawnAt = -1.0;
+    session.dump.last    = -1;
+    session.dump.written = 0;
+    Con_Printf("vr_framedump: %.1f s at %g fps into %s/%s\n",
+               static_cast<double>(seconds),
+               static_cast<double>(session.dump.fps),
+               com_gamedir,
+               session.dump.dir.cStr());
+}
+
+// Once a frame, before this frame is drawn: the frame drawn last (at drawnAt) saved when a frame's time has come.
+void frameDumpStep()
+{
+    if (!session.dump.on)
+    {
+        return;
+    }
+    const double at = session.dump.drawnAt;
+    if (at >= session.dump.start)
+    {
+        const int n = static_cast<int>((at - session.dump.start) * static_cast<double>(session.dump.fps) + 0.5);
+        if (n > session.dump.last && glwidth > 0 && glheight > 0)
+        {
+            session.dump.rgb.resize(static_cast<za::SizeT>(glwidth) * static_cast<za::SizeT>(glheight) * 3u);
+            VID_ReadLastFrame(glx, gly, glwidth, glheight, session.dump.rgb.data());
+            char file[96];
+            snprintf(file, sizeof(file), "/%05d.jpg", n);
+            if (Image_WriteJPG((session.dump.dir + file).cStr(), session.dump.rgb.data(), glwidth, glheight, 24, 92, false))
+            {
+                session.dump.written++;
+            }
+            session.dump.last = n;
+        }
+        if (at >= session.dump.until)
+        {
+            frameDumpEnd();
+            return;
+        }
+    }
+    session.dump.drawnAt = realtime;
+}
+
 } // namespace
 
 void init()
 {
+    Cmd_AddCommand("vr_framedump", frameDump_f);
     Cvar_SetCallback(&vr_highlights, onCvar);
     Cmd_AddCommand("vr_highlights_start", start_f);
     Cmd_AddCommand("vr_highlights_stop", stop_f);
@@ -567,6 +692,7 @@ void frame()
     clockHistory.samples[static_cast<za::SizeT>(clockHistory.next)] = {game, realtime};
     clockHistory.next  = (clockHistory.next + 1) % static_cast<int>(clockHistory.samples.size());
     clockHistory.count = za::min(clockHistory.count + 1, static_cast<int>(clockHistory.samples.size()));
+    frameDumpStep();
 
     if (!session.active)
     {
@@ -595,6 +721,10 @@ void shutdown()
     if (session.active)
     {
         stop();
+    }
+    if (session.dump.on)
+    {
+        frameDumpEnd(); // (quit while it runs: frames.txt still written, for what was saved)
     }
 }
 

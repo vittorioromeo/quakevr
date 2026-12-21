@@ -19,14 +19,23 @@ import media
 def find_flashes(path, start=0.0, search=300.0):
     """The flashes in [start, start + search]: (first frame's time, its last frame's time), in order. A flash: a
     bright frame (mean luma over 170) after one at least 60 darker. (The game's white comes out of the window's
-    post-process a little tinted: 156 230 255 at the default settings, luma 210.)"""
-    times, values = media.brightness(path, start, search)
+    post-process a little tinted: 156 230 255 at the default settings, luma 210.) Or (trailerflat: an HDR recording,
+    Rec. 2100 PQ, holds the flash at paper white: luma ~120-150 as coded) a frame of one colour (its luma's spread
+    under 10) over 100, at least 30 brighter than the frame before."""
+    times, values, spreads = media.brightness_stats(path, start, search)
+
+    def lit(k):
+        return values[k] > 170 or (spreads[k] < 10 and values[k] > 100)
+
+    def rise(k):
+        return values[k] - values[k - 1] > (60 if values[k] > 170 else 30)
+
     flashes = []
     i = 1
     while i < len(values):
-        if values[i] > 170 and values[i] - values[i - 1] > 60:
+        if lit(i) and rise(i):
             j = i
-            while j + 1 < len(values) and values[j + 1] > 170:
+            while j + 1 < len(values) and lit(j + 1):
                 j += 1
             flashes.append((float(times[i]), float(times[j])))
             i = j + 1

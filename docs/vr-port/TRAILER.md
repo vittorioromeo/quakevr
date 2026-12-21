@@ -260,6 +260,88 @@ ratings, a clip, the numbering, the session's folder, session.json, the timeline
 the timeline's path for fcpxml_check.py (`run.sh <tree> -Script "map start;wait60;vr_takes_test <folder>" -QuitOn
 "vr_takes_test: \d+ passed"`).
 
+## 5. A flat-screen trailer (trailerflat, 2026-12-21)
+
+Play through levels in flat play (god mode), press a key after a good moment, record with OBS in HDR, then let the
+rough cut find the moments. Checked on e1m1, Arcane Dimensions' ad_tears (native) and hip1m1: every automatic row
+(kills, headshots, gibs, multi-kills, barrels, blasts, chains, bullet time), the marks and the sync flash work in flat
+play (the flash wasn't drawn in flat play before: fixed).
+
+**Keys and commands**
+
+- **Mark This Moment: Y** (`vr_highlight_mark [score] [words]`; set once where Y and the command are unbound,
+  `vr_takes_keys` 2; Options > Controls > Quake bindings, "Mark this moment"). Nothing shows on screen (the console
+  only, with `vr_debug_highlights 1`); with Log Highlights off it says so on the screen. Score 5; `bind y
+  "vr_highlight_mark 8"` for a stronger one.
+- **Log Highlights:** `vr_highlights_start` / `vr_highlights_stop` (bind them, or Graphics > Recording). Its
+  start and end lines go to the console only, not over the recording. Start OBS's recording first.
+- **A random look:** `vr_appearance_random` (Player Appearance > Randomize; bindable, e.g. `bind u
+  vr_appearance_random` for a new look between clips). It changes: skin tone, gloves (none, fingerless, full; colour,
+  thickness, worn leather, Quake-style texels, relief), nails and their colour, the body shape (lean, athletic, brawny
+  or feminine), the hands' shape and the voice (mostly matching the body; the feminine voice's pitch and formants
+  too), bracers, armour plates, pauldrons (style, size), clothes in your colour and the colour (kept in deathmatch: the
+  team). Not the head (Detailed Head needs a restart), the vest's shoulders, Motion or VR's ghost hands. Other players
+  see it as they see the menu's changes (the avatar calibration is sent again on a change).
+- **No HUD:** `viewsize 120; crosshair 0; vr_crosshair 0; vr_flat_visor 0` (the dumps above were made so); third
+  person: F10 (`vr_flat_tp_toggle`).
+- F7 and F8 are flat play's toolgun and fly camera, which win over the take keys there: bind `vr_take` / `vr_clip`
+  elsewhere for takes in flat play.
+
+**HDR** (vr_flathdr.cpp): flat play outputs HDR by itself (`vr_flat_hdr 1`, Auto) when Windows HDR is on for the
+game's screen and the card is NVIDIA: the window then presents scRGB (R16G16B16A16_FLOAT, linear Rec.709) through a
+D3D12 flip swapchain. On this PC Windows HDR is on (the screen reports a 540-nit peak); `vr_flathdr_info` says what
+runs (screen, peak, "presenting scRGB"). Paper white (the scene's 1.0, the HUD and menus) is
+`vr_flat_hdr_paperwhite` (200 nits); highlights roll up to `vr_flat_hdr_peak` (0: the screen's own).
+
+**OBS** (31.x; HDR needs OBS 28 or newer, [28.0's notes](https://github.com/obsproject/obs-studio/releases/tag/28.0.0):
+"Color Format P010 and Color Space Rec. 2100 PQ"; HDR "can only be encoded with AV1 and HEVC encoders"):
+
+- Settings > Video: Base and Output 2560x1440, 60 fps (the game's window at 2560x1440, or fullscreen at it).
+- Settings > Advanced > Video: Color Format **P010**, Color Space **Rec. 2100 (PQ)**, Color Range **Limited**, SDR
+  White Level **200** (= `vr_flat_hdr_paperwhite`, so OBS's SDR sources sit with the game's white), HDR Nominal Peak
+  Level **540** (the screen's peak, as `vr_flathdr_info` says).
+- Source: **Game Capture** ("Capture specific window", the game), which hooks the D3D12 flip swapchain and keeps it HDR.
+  Window Capture (method Windows 10 1903 and up) is the fallback. Not tried here (OBS wasn't touched): check one take with
+  MediaInfo (Transfer characteristics PQ, BT.2020) before a session. OBS's preview is tone-mapped SDR: it looks dull, the
+  file is not.
+- Settings > Output (Advanced) > Recording: encoder **NVIDIA NVENC HEVC** (or AV1 on an RTX 40), profile **main10**,
+  rate control **CQP 18** (or VBR 80 Mbps, max 120), keyframe interval **1 s**, preset P5, look-ahead off. Not
+  x264/H.264: no HDR.
+- Format: **Hybrid MP4** (OBS 30.2+: safe on a crash, Resolve reads it, the takes' renames and chapters work), else
+  MKV and File > Remux Recordings to MP4.
+- Audio: 48 kHz, AAC 320 kbps on track 1 (the game's beep finds the sync if the flash is cropped).
+- Replay buffer (F8 clips): Output > Replay Buffer on, 30 s; it uses the recording's encoder, so it is HDR too.
+
+**Resolve** (Studio for HEVC 10-bit encode on NVIDIA): Project Settings > Color Management: Color science **DaVinci YRGB
+Color Managed**, Color processing mode **HDR**, Output color space **Rec.2100 ST2084** (HDR mastering 1000 nits, or the
+540 of the screen you grade on); the clips come in as Rec.2100 ST2084 (OBS tags them; else Clip Attributes > Input
+Color Space). Deliver: H.265 Main10, 10-bit, at 40-60 Mbps for 1440p60, with "Rec.2020 ST2084" tags and HDR10
+metadata, or ProRes 422 HQ/DNxHR HQX in MOV. YouTube ([HDR uploads](https://support.google.com/youtube/answer/7126552)):
+"HDR metadata in the codec or container", Rec. 2020 with PQ, 10-bit, MP4/MOV/MKV; it suggests about 30 Mbps for
+1440p60 HDR ([encoding settings](https://support.google.com/youtube/answer/1722171)): upload more, it re-encodes.
+
+**Rough cut** (Python 3.13 here: `py -3.13`, the one with PyAV; plain `python` is 3.14 without it):
+
+```
+cd C:\OHWorkspace\quakevr-iw
+py -3.13 Misc\quakevr\trailer\rough_cut.py ^
+  --rec "%USERPROFILE%\Videos\2026-12-22 21-10-03.mp4" --log quakevr\highlights\2026-12-22_21-10-05.csv ^
+  --rec "%USERPROFILE%\Videos\2026-12-22 21-40-11.mp4" --log quakevr\highlights\2026-12-22_21-40-12.csv ^
+  --music "%USERPROFILE%\Music\suno_track.mp3" --length 60 --out "%USERPROFILE%\Videos\trailer.fcpxml"
+```
+
+One `--log` a recording (the log started after that recording: its file's time is a few seconds later). The sync is
+found by itself in SDR and HDR recordings (an HDR file holds the flash at paper white: found as a frame of one colour).
+Then Resolve: File > Import > Timeline, the `.fcpxml`. `--bars` cuts on the bars only; `--kinds mark,multikill` keeps
+those alone.
+
+**Without OBS** (tests, the hidden test window): `vr_framedump <seconds> [fps] [name]` (Debug > Logging > Frame Dump)
+saves the window's frames as `framedump/<name>/NNNNN.jpg` (frame n drawn n / fps seconds after the command), and
+`py -3.13 Misc/quakevr/trailer/frames_to_video.py <that folder> out.mp4` makes a recording of it (silent sound track).
+The dry run: three 51 s flat dumps (e1m1, ad_tears, hip1m1, 30 fps, scripted kills, barrels, bullet time and marks),
+a 128 BPM test track, a 30 s cut: flash found in each at 1.967 s (the frame the log started), 6 clips, every cut within
+half a frame of a beat, every clip holding its moment's marker, the FCPXML valid.
+
 ## Notes
 
 - The flash is the game's white, but the window's post-process tints it (156 230 255 at the default settings): the
