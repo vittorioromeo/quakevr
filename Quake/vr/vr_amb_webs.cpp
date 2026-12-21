@@ -3246,11 +3246,6 @@ burnfx::SeatDraw seatDraw(const SeatCtx& ctx)
     return seatDraws.get(ctx);
 }
 
-int burnNear(const glm::vec3& view, const float radius)
-{
-    return burnAround(view, radius);
-}
-
 void touchFlame(const glm::vec3& at, float radius)
 {
     if (!level() || vr_amb_webs_burn.value <= 0.f)

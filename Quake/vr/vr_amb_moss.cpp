@@ -2470,11 +2470,6 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     return made;
 }
 
-za::U32 gustsMade()
-{
-    return gusts.made;
-}
-
 za::U32 carvedStrandsDropped()
 {
     return carvedStrands;
