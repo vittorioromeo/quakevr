@@ -17957,7 +17957,7 @@ back in the middle of the head with vr_snd_flat_hands 0, VR unchanged.
   self-explanatory"): vr_geomod 2's label and help in Advanced Settings > World > Destructible World, Run Setup's
   Destruction row (vrstart's Next Run panel shows the same row: runSetupDestructionRow), the greyed Protect Progression
   row's reason, the Debug test row (Test Unrestricted Destruction (e1m2); menu_paths.txt), the console comments
-  (vr_cvars.inc), PATCH_NOTES_1.2.md, MUTATORS.md, the cumulative RELEASE_NOTES_1.2.md and the beta notes' "New in beta
-  14" (older betas' text kept). Menu search finds it by "unrestricted" and still by "extreme". Values stay 0/1/2; the
+  (vr_cvars.inc), PATCH_NOTES_1.2.md, MUTATORS.md, the cumulative RELEASE_NOTES_1.2.md draft (the beta notes left as
+  published: beta 14's build says Extreme). Menu search finds it by "unrestricted" and still by "extreme". Values stay 0/1/2; the
   code's names (geomod::extreme(), the protect test's `extreme` part) unchanged. Promote Humanoids' Extreme is another
   setting, left alone.

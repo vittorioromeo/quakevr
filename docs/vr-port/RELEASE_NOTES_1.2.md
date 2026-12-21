@@ -86,7 +86,7 @@ The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes s
 
 ## Known limitations
 
-- The destructible world, including its liquids, is experimental. Keep a save before exploring shortcuts, especially in Unrestricted (formerly Extreme). Progression protection cannot anticipate every custom map.
+- The destructible world, including its liquids, is experimental. Keep a save before exploring shortcuts, especially in Extreme. Progression protection cannot anticipate every custom map.
 - Arcane Dimensions, Quoth and Dwell are experimental.
 - On the Quest the sky, the rain and models flash with the lightning, but the ground and walls don't yet.
 - If your headset's session ends in the middle of a game, the flat view is not fully playable until you restart VR (`vr_restart` in the console) or the game.
