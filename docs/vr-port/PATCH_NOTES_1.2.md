@@ -1,6 +1,6 @@
 # Quake VR: UNLEASHED 1.2: patch notes (betas)
 
-**Up to date through beta 13, 20 December 2026.** This page covers changes since 1.1.0.
+**Up to date through beta 14, 21 December 2026.** This page covers changes since 1.1.0.
 For the changes beta by beta, see the [release notes](RELEASE_NOTES_1.2.md).
 Settings below describe the shipped defaults.
 
@@ -62,6 +62,12 @@ old default move to the new one and values you changed stay yours.
   the grass and the pines, and an arch that shows the campaign you are about to enter.
 - **Shootable lamps (new in beta 12).** Lamps in the maps' textures flicker, smash and go dark, and the room dims.
 - **One-use weapons say so (new in beta 12).** An amber screen counts the last rounds or fuel and ends in a red X.
+- **VR or flat screen, chosen at the start (new in beta 14).** Shortcuts with a headset or a monitor icon; started any
+  other way, the game asks (Remember My Choice). If VR can't start you play properly on the flat screen, with Try VR Again.
+- **A storm over the hub (new in beta 14).** Lightning that lights the open ground and the lake, thunder after the
+  distance's delay, Lightning Flashes Full, Soft or Off; rain and wind on 16 of the original episodes' maps too.
+- **Pines that move and burn, screens that shatter (new in beta 14).** Boughs swing when pushed, lose needles to blades
+  and shots, burn and light the ground round them; computer screens break when shot, glass, shards and sparks.
 
 ## Splitscreen and local play
 
@@ -86,6 +92,8 @@ old default move to the new one and values you changed stay yours.
   layout, the searchable map picker (a controller types in its filter), a joined controller's A confirms.
 - Plugging a controller in no longer freezes the game; deathmatch on the first start, controllers present at start-up
   and the grid's empty tile work. The toolgun works for every seat through one sync path (online too).
+- **Map menu panels for every seat** (beta 14): each player's panels are drawn in his tile; only player 1's fire button
+  clicks them. In co-op the hub's teleporter starts the run with the host's Next Run choices, whoever walks in.
 
 ## Multiplayer and bots (beta)
 
@@ -94,7 +102,8 @@ bodies and voices. It is a **beta**: tested on every build, but with little play
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 - **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs the same version (network
-  version 77 in beta 13; beta 12 and earlier cannot join, nor be joined).
+  version 77 in betas 13 and 14, which can play together; beta 12 and earlier cannot join, nor be joined). A guest's
+  Next Run panel shows the host's choices (both on beta 14).
 - **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
@@ -159,6 +168,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## VR
 
+- **Force grab by the grip** (beta 14; Advanced Settings > Carrying and Throwing > Force Grab, the hut's Body and
+  Immersion panel): Force Grab Button (Trigger, Grip), Force Grab Aim (Finger, Palm) and Force Grab Leniency; with the
+  grip, flick your hand up to pull. The tutorial's settings room has a practice corner with rocks and bricks.
+- **The hub's arch shows its picture in the headset** (beta 14), standing in the room while the next map loads; you
+  arrive facing the picture's way. Nothing moves the view.
 - **Sliding is on by default** (Locomotion > Sliding): while running, pull the turning stick straight down. Your view
   eases to the desktop slide's eye height and legs point the way you slide (Slide View, Slide View Time).
 - **Sprint by clicking the stick** (Speed Button: Toggle); **double-tap the stick for the other speed** (off by default);
@@ -263,6 +277,15 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Flat-screen play
 
+- **Play on the flat screen when VR fails** (beta 14): the game says why and offers Try VR Again or Play on Flat Screen;
+  a flat-screen shortcut with a monitor icon (and `QuakeVR Flat Screen.bat`) starts it directly.
+- **Your gun heard from your hand** (beta 14): its shots, reloads and holsters come from the gun you hold, in 3D and
+  in the room's reverb, as in VR (not in splitscreen).
+- **The tutorial's tips show on a flat screen** (beta 14), at the top of the view and clear of the crosshair.
+- **Tapped throws** (beta 14): a tap throws a grenade about 0.4 of its old distance and dynamite about a quarter; a full
+  charge is unchanged.
+- **Sliding with two guns** (beta 14): the guns tilt with the shoulders and keep their sides of the screen; other players
+  see your chest turned.
 - **Procedural reloads** (R): the shotgun, super shotgun, nailguns, thunderbolt, launchers, heavy revolver and nail
   pistol are loaded by your hands from the ammo pouch (shells, magazines, rockets at the muzzle, the cylinder); the free
   hand goes straight back to the gun's grip; reloads work running, jumping and sliding; **Reload Speed** scales them.
@@ -337,6 +360,10 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Weapons and reloads
 
+- **The burst rifle** (beta 14): a new sound, a 7.62 mm rifle recorded beside the shooter, short and dry, with the
+  gunfire layers (thump, action, room); 7 damage a round in your hands (21 a burst), the grunts' unchanged.
+- **Touch takes them** (beta 14; Advanced Settings > Carrying and Throwing > Carrying > Weapons and Keys): walking over a
+  map's floating weapon puts it in a free hand; with both hands full nothing happens. The default still asks for a grab.
 - **Bayonets and attachments**: a socket bayonet (and your dagger, "Daggers as Bayonets") mounts on the shotgun, super
   shotgun, nailguns, launchers, thunderbolt, Plasma Gun, burst and laser rifles and the revolver, each on its own mount
   (Weapon Offsets > Attachments). A gun stuck by its bayonet fires as in the hand (flash, sparks, animated barrels), a
@@ -453,6 +480,8 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Movement and physics
 
+- **Walking out of craters** (beta 14): slopes a blast carved are walkable up to 63 degrees and their small steps
+  climbable, so you don't slide back in; the maps' own slopes and the walls of deep, stacked holes are unchanged.
 - **Ropes and chains** hang in maps and swing; in VR grip one with either hand and climb hand over hand, your weight
   swings it; **poles** climb the same; a rope strung between two points is a **monkey traverse**. Spawn them with the
   toolgun (Props > Ropes). Flat: walk into one, look up or down and hold forward; crouch slides down. Everyone sees the
@@ -478,6 +507,18 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Gore, effects and sound
 
+- **Your guns over the monsters again** (beta 14): the mix ran about 8.6 dB hotter than Quake's and the limiter
+  squeezed your own shots hardest; it is back at Quake's level, with every sound in one of 15 categories at its own
+  loudness (your guns +4 dB, enemy fire and explosions +3, ambience -3.5). The world is quieter: raise the volume a little.
+- **Lightning and thunder** (beta 14), set map by map: the sky flickers, the open ground, wet stone and water light up,
+  bolts far off; thunder cracks near and rumbles far, muffled under a roof. Options > Display and Graphics > Lightning
+  Flashes (Full, Soft, Off); never more than three flashes a second.
+- **Pines that move and burn** (beta 14, the hub): boughs swing when pushed, lose needles to blades and shots, burn
+  patch by patch with smoke; a burning pine lights the ground (the nearest casts shadows). Flames under the open sky
+  lean in the wind.
+- **Computer screens shatter** (beta 14) like the lamps: the whole glass, dark and cracked, shards, sound and sparks.
+- **Level changes fade** (beta 14, single player): exits, secret exits, episode gates and the hub's buttons go through
+  black with the portal's rim and sound; the portal plays Quake's own teleport sound, heard whole over the load.
 - Blood: other players bleed as you do; a hit player's copy carries its wound; **Thinner Blood Nearer** (off) thins
   blood near your eyes (Standalone).
 - **Bloom** no longer spreads black or coloured blocks from one bright pixel.
@@ -537,6 +578,10 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   hub: changing the campaign 11.8 to 7.0 ms, the first switch to Arena Mode 11.5 to 7.6. With DLSS on a flat screen the
   graphics card works about 0.2 ms less a frame; with Frame Generation the hub runs 175.1 real frames a second instead of
   170.5, and a short slow stretch no longer holds back the frames after it. A PC headset was not measured.
+- **Beta 14 on the PC**: DLSS Frame Generation at the monitor's own rate gives its real frames more evenly (on a 359 Hz
+  monitor the typical delay from a frame's start to its image 14.1 to 11.1 ms in e1m1); the hub's map has about a sixth
+  fewer world triangles and draws a quarter to a half fewer in the views checked; its menu panels redraw only when they
+  change; a flooding crater's water costs the main thread less.
 - **PC frame times** were checked against the 11-27 baseline after the new features: no regression beyond noise
   (the dazzle costs about 0.03 ms, 32 lying guns' mounts 0.055 ms).
 - **Quest 3** (Standalone, 72 Hz): the hub holds a steady 72 with 0 to 4 of 216 frames missed; e1m1, the arena and the
@@ -570,6 +615,11 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - The **Quest 3 (90 Hz)** graphics preset requests 90 Hz. The 72 Hz preset switches back. Quest uses 24 spatial
   voices, 36 Hz torch and dynamic lightmap updates, and foveated depth in single-pass rendering.
 - **An interrupted first start can no longer stop the next one** (beta 12): damaged cache files are found and made again.
+- **The hub at 90 Hz** (beta 14, Quest 3 (90 Hz) level as installed, warm): 90 frames a second at the start, the gate,
+  the pier, the range, among the trees and in the hut; the hills 83.5 to 85; the bridge looking along the valley about 79
+  (72 at 72 Hz). **Foveation Off** with dynamic resolution no longer drops the rate (hills: 56 to 72 at 72 Hz, 64 to 73-77
+  at 90 Hz). **Fewer hitches**: the first blast in a grove (main thread 20.6 to 16.7-18.7 ms), the first break of several
+  screens at once (32.6-37.6 to 19.2-22.0 ms), standing in fire (GPU spikes every 6 s: 27-35 to 3-6, and smaller).
 - A guide to [installing by hand](../INSTALL.md), without Setup.
 
 ## Graphics
@@ -591,6 +641,12 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
 ## Menus, controls and quality of life
 
+- **Where do you want to play?** (beta 14): started without a VR or flat-screen shortcut, the game asks on a bright page
+  of its own (VR after 15 s, the countdown stops when you touch anything); Remember My Choice, then Options > Start Game
+  In. SteamVR is started when it is your runtime, with a panel to stop the wait; presses during it don't leak into the
+  game. No Remastered or Original question: the game uses Setup's Quake folder.
+- **Fewer files** (beta 14): no Visual C++ runtime needed for the game; curl, zlib and the music decoders are inside it.
+  The Map Library's index, add-on list and update feed download compressed (a page of 200 maps 1.8 MB instead of 5.3).
 - **Controller Bindings** (Options > Controller Bindings, Options > Controls): your controller detected, its
   picture with every button labelled by its binding, drag to swap, click for a list of every action; the same for pads.
 - **Flat-screen keys** in Options > Controls; the old Flat Keys page is gone.
@@ -702,6 +758,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 - Fixed in beta 12: an armed enemy's sword or axe hurting you three times with one blow (betas 10 and 11); `MAX_MOD_KNOWN`
   after many large maps in one session; an armed enemy falling over in a save made while you held it; stacked crates left
   hanging in the air; the console and menus flickering while you are dead; ramps that caught your feet.
+- Fixed in beta 14: armour plates floating above you after a long session; Doom on the wrist hanging the game when closed,
+  restarted or running at a quit; a failed Direct3D 12 presentation now falls back to OpenGL's; a tracker music track's
+  loop; the hub's lake calm and dark, without blotches or flecks.
 
 ## Experimental
 
@@ -768,7 +827,8 @@ Dwell, Quoth and Arcane Dimensions are experimental too (see Mod and tool suppor
 - The Quest version has known limits: big close-up fights with many gibs and the largest maps can dip below 72 frames a
   second; tested on the Quest 3 only (the 3S and 2 are untested); the first start after installing or updating spends about 30 s on the loading panel.
 - Dwell, Quoth, Arcane Dimensions and the destructible world are experimental; the installer and game are not code-signed (SmartScreen may warn).
-- The hub on a Quest 3 (rain on, Render Scale 0.55) was measured at 67 to 90 frames a second when asked for 90 Hz, by view; at
-  72 Hz its heaviest view ran at 69.5. Lower Render Scale if it runs slowly.
+- The hub on a Quest 3 at 90 Hz holds 90 in most views but not on the hills (83.5 to 85) or the bridge looking along the
+  valley (about 79). On the Quest the ground and walls don't flash with lightning yet (the sky, rain and models do).
+- If the headset's session ends mid-game, the flat view is not fully playable until `vr_restart` or a restart.
 - An axe swung at a body lying on the floor sometimes does not register.
 - Four-way splitscreen requires flat-screen play. A headset player can share the PC with one desktop player.

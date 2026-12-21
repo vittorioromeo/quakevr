@@ -4363,7 +4363,7 @@ QVR_TUNABLE(vr_soundmix_enemyfire, "3") // the Sound Mixer: monsters' and grunts
 QVR_TUNABLE(vr_soundmix_explosions, "3") // the Sound Mixer: rockets, grenades, barrels, monsters blowing up, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_impacts, "0") // the Sound Mixer: hits, gibs, gore, bullet and nail impacts, breakage, glass, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_monsters, "0") // the Sound Mixer: monsters' sight, pain, death and idle sounds, their steps and wings, dB (0: as made; docs/vr-port/SOUND_MIX.md)
-QVR_TUNABLE(vr_soundmix_body, "0") // the Sound Mixer: your footsteps, jumps, landing, pain, breathing, swimming, climbing, the rope, dB (0: as made; docs/vr-port/SOUND_MIX.md)
+QVR_TUNABLE(vr_soundmix_body, "-1") // the Sound Mixer: your footsteps, jumps, landing, pain, breathing, swimming, climbing, the rope, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_handling, "-1") // the Sound Mixer: reloads, cocking, holsters, grabbing, throwing, swings, casings, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_items, "-1") // the Sound Mixer: pickups, powerups, keys, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_world, "-1.5") // the Sound Mixer: doors, plats, buttons, teleporters, triggers, traps, dB (0: as made; docs/vr-port/SOUND_MIX.md)

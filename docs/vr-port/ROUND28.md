@@ -17898,3 +17898,48 @@ the time, deepest -5.5 dB, against 12% and -1.3 before), and +2 dB came out 1.7 
 at 0, as VR. Page: kit scratch/flatown (flat before, flat new, VR). Test: `vr_snd_hands_test` (vr_audio_cmds.cpp) via
 Misc/quakevr/snd_hands_test.sh: the shotgun on your channel 1 from the hand and a spatial voice in VR and flat; flat
 back in the middle of the head with vr_snd_flat_hands 0, VR unchanged.
+
+## beta14, part A: the notes, and the network version (branch agent/beta14, 2026-12-21)
+
+- **Notes** from `git log v1.2.0-beta13..origin/next` (192 commits without merges, next at 61e8679e58) and QUEUE_LOG from quest90ship on:
+  RELEASE_NOTES_1.2.md "New in beta 14" on top (beta 13's text kept below as "Beta 13 (2026-12-20)"), PATCH_NOTES_1.2.md
+  through beta 14 by area. Everything on next is approved for this beta, so the branches beta 13 left out are in it (bending flames,
+  level-change fades, breakable screens, force grab options, pines, the slide's guns, the Quest's 90 Hz work).
+- **What the numbers rest on:** the Quest's 90 Hz table is quest90b's "next as it is now" (00c146c695, the preset as a player gets it,
+  warm); its hitches astraquest's table; Foveation Off questtimer's; the frame generation lag fgceiling's (e1m1, p50); the hub's
+  triangles quest90ship's; craters slopegrip's (71 of 72 ways). The gun mix is told without gunbalance's dB figures: they were taken
+  before the Sound Mixer's defaults (guns +4, enemy fire +3, explosions +3, ambience -3.5), which change them.
+- **The Sound Mixer** is a development build's page (LevelDeveloper, tunables frozen in a release): the notes say so; its levels are fixed
+  in the release.
+- **Weather on id's maps:** his own commit a915577ef7 gave 16 of id's maps rain and wind, 7 with storms: in the notes.
+- **Network version: 77 stays.** Since beta 13 only additions an older side ignores: STAT_QVR_NEXTRUN (a stat past beta 13's, 0 from
+  a beta 13 server), the force grab's three preferences (at the list's end, prefCountFirst), slopegrip's carved ground (the same
+  rule on server and prediction, no state; a beta 13 guest mispredicts on carved slopes, corrected by the server), the lightning (no
+  network). The notes say betas 13 and 14 play together; Part B should prove it with a mixed join (beta 13's exe against 14) rather
+  than the refusal check, which applies only when the number changes.
+- **To check in Part B:** the DLL list against beta 13's zip (the notes name SDL2, the OpenXR loader, Steam Audio, DLSS and Doom).
+
+## beta14, part B: v1.2.0-beta14 published (branch agent/beta14, 2026-12-21)
+
+- **Published** from 19dc75d3ff (next d789376217 merged, VERSION 1.2.0-beta14, the notes with flatownsound's line, and his
+  `vr_soundmix_body` -1 promoted: make_release stopped on his tunables.cfg having it, next's default was 0). Tag v1.2.0-beta14 only;
+  published as a prerelease, checked online, then made a normal release and Latest. Read back from outside: isPrerelease false,
+  isDraft false, latest = v1.2.0-beta14, five assets; latest.json and SHA256SUMS.txt fetched through /releases/latest/download are
+  byte-for-byte the local ones, and the local assets match those sums; the feed says 1.2.0-beta14 (2026-12-21 19dc75d3).
+- **Checks on that commit:** beta profile 21/0 (settings_page failed once in the profile, 20/1, its sp_cfg1.cfg missing: my mixed-join
+  run used the same base folder (qbase) at that minute; alone it passed in 10 s); Setup's self-tests 70/70; check_apk 31/0; the release
+  certificate matches Android/release-cert.sha256, version code 1020014; the packaged game's smoke launch; make_release's online
+  check (an install through the real feed, every file intact).
+- **Betas 13 and 14 together** (instead of the refusal check: the network version is 77 in both): mp_coop with beta 13's published exe as
+  the dedicated server and beta 14's clients, and beta 14's server with beta 13's clients: 12/0 each way, with beta 14's development
+  build and again with the packaged exe.
+- **mp_ragsync 10 times** (development build of the final commit, two at a time): 11/0 every run; no new crash report in NVIDIA's
+  driver (the only one is still 2026-12-20 06:33:49's, copied into the lane bases). The published flavour can't run this test (beta 13's notes).
+- **The zip against beta 13's** (5008 -> 5034 files): new the two shortcuts' icons and `QuakeVR Flat Screen.bat`, six licences (curl,
+  FLAC, libxmp-lite, mpg123, ogg, opusfile), screens.txt and sound_categories.txt, 17 scenarios, 12 thunder WAVs; gone the 12 DLLs
+  (libFLAC-8, libcurl, libmad-0, libmikmod-3, libmpg123-0, libogg-0, libopus-0, libopusfile-0, libvorbis-0, libvorbisfile-3, libxmp,
+  libz) and gate_rush/gate_arrive.wav. No DLSS, id or mod files beyond beta 13's.
+- **Beta 13 updated to 14** through a local copy of the feed and, after publishing, through the public one: the version and exe new, the game folder's DLLs exactly SDL2,
+  openxr_loader, phonon, qvr_dlss, qvr_doom (the old 12 taken out), a config, a save and a personal file unchanged.
+- **For next time:** make_release -Rebuild failed at once with "loading 'build.ninja'": build/win-release-dist had a CMakeCache.txt of
+  2026-12-20 and no build.ninja, and the preset's configure was not run again. Moved aside (scratch), the next run configured afresh.
