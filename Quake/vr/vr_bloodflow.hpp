@@ -7,8 +7,9 @@
 //     volume so corpses and wall runs naturally taper into a bulbous teardrop bead and dry out.
 //   - Gravity pulls fronts downhill on slopes and walls; multi-frequency noise adds organic meandering so paths
 //     twist naturally instead of running in straight lines.
-//   - When a floor tendril reaches a drop-off / ledge, it probes underneath, wraps cleanly over the 90-degree edge
-//     onto the vertical wall below, and splits into branching wall rivulets (or drips off an overhang).
+//   - A pool that reaches past a ledge goes on down its face: the same mark folded over the edge (its outline unbroken),
+//     and runs from all along the wet part of the edge. A floor tendril that gets to one gathers there and goes over the
+//     same way; with nothing under the edge, it drips off.
 //   - When a wall rivulet reaches a floor crease, it pools along the base of the wall.
 //   - Every stamped segment settles into the permanent decal layer (vr_permdecals.cpp), so finished blood networks
 //     stay permanently at zero ongoing per-frame cost.

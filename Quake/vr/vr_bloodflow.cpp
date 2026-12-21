@@ -108,13 +108,15 @@ struct FlowFront
     float     initialVolume  = 1.f; // starting volume (so width stays thick early and tapers smoothly near the end)
     float     width          = 4.f; // current rivulet width in world units
     float     maxWidth       = 8.f;
+    float     drawn          = 0.f; // its marks' width now, easing to drawnWidth (0: none laid yet)
     float     phase          = 0.f; // noise phase advancing with distance
     float     seed           = 0.f; // per-front wander seed
     float     stepAccum      = 0.f; // time accumulator for stepping
     float     branchCooldown = 0.f; // distance before eligible to branch
     int       depth          = 0;   // 0 = primary, 1..2 = branches
     int       steps          = 0;
-    int       wraps          = 0; // ledge wraps performed (capped so it won't loop)
+    int       wraps          = 0;     // ledge wraps performed (capped so it won't loop)
+    bool      atEdge         = false; // laid up to an edge with nothing under it: dripping off it
     double    born           = 0.0;
 };
 
@@ -226,21 +228,35 @@ bool launchFront(const glm::vec3& pos,
     f->stepAccum           = vrand::range(rng, 0.f, 0.08f) - za::max(delay, 0.f);
     f->branchCooldown      = branchDelay;
     f->depth               = depth;
-    f->born                = cl.time;
+    f->born                = cl.time + za::max(delay, 0.f);
     stats.frontsSpawned++;
     return true;
 }
 
-// Stamp one crawling liquid segment from `from` to `to` on `normal`.
+// How wide `f`'s marks are to be: a stream thins out smoothly as its blood runs low (vr_gore_flow_thin_tail), as it is
+// a narrow one, or a branch of a branch.
+[[nodiscard]] float drawnWidth(const FlowFront& f)
+{
+    const float thinThres = za::clamp(vr_gore_flow_thin_tail.value, 0.f, 1.f);
+    const float left      = f.volume / za::max(f.initialVolume, 0.25f);
+    float       thin      = f.depth >= 2 ? 1.f : za::clamp((9.f - f.width) / 4.f, 0.f, 1.f);
+    if (thinThres > 0.f)
+    {
+        thin = za::max(thin, za::clamp((thinThres * 1.2f - left) / (thinThres * 0.7f), 0.f, 1.f));
+    }
+    return f.width * (1.15f - 0.67f * thin);
+}
+
+// Stamp one crawling liquid segment from `from` to `to` on `normal`, `width` (drawnWidth's) wide. Its round ends lie on
+// the two points: one ending at a ledge's lip is cut by the lip, one starting there comes out from under it.
 void stampSegment(const glm::vec3& from,
                   const glm::vec3& to,
                   const glm::vec3& normal,
                   float            width,
                   float            growTime,
-                  bool             isEndBead,
-                  bool             thinTail)
+                  float            beadSize = 0.f) // a last drop at its end (0: none)
 {
-    const glm::vec3 delta = to - from;
+    const glm::vec3 delta = projectOnPlane(to - from, normal);
     const float     len   = glm::length(delta);
     if (len < 0.5f)
     {
@@ -248,14 +264,14 @@ void stampSegment(const glm::vec3& from,
     }
     const glm::vec3     mid = (from + to) * 0.5f;
     decals::MarkOptions o;
-    o.along     = delta / len;
-    o.aspect    = za::clamp((len * 1.45f) / za::max(width, 1.f), 1.0f, 3.8f);
-    o.grow      = growTime;
-    o.growFrom  = 0.20f;
-    o.fromStart = true;
-    o.darken    = 0.22f;
-    o.variant   = thinTail ? 1 : 0; // 0: thick primary liquid flow, 1: delicate thin tail rivulet
-    if (decals::place(decals::Mark::Flow, mid, normal, width, o))
+    o.along           = delta / len;
+    o.aspect          = za::clamp(len / (decals::flowCellEnd * za::max(width, 0.5f)), 1.f, 8.f);
+    o.grow            = growTime;
+    o.growFrom        = 0.20f;
+    o.fromStart       = true;
+    o.darken          = 0.22f;
+    const float halfU = width * 0.5f * o.aspect;
+    if (decals::place(decals::Mark::Flow, mid - o.along * halfU, normal, width, o)) // (from its start: its middle at `mid`)
     {
         stats.segmentsLaid++;
         // (Wet underfoot; not noted again where it already is: a flow's many segments pushed the real pools out of the
@@ -265,14 +281,169 @@ void stampSegment(const glm::vec3& from,
             goresound::notePool(mid, normal, width * 1.6f);
         }
     }
-    if (isEndBead)
+    if (beadSize > 0.f)
     {
         decals::MarkOptions bead;
         bead.delay    = growTime * 0.65f;
         bead.grow     = 0.35f;
         bead.growFrom = 0.20f;
         bead.darken   = 0.28f;
-        decals::place(decals::Mark::Drop, to, normal, za::clamp(width * (thinTail ? 0.6f : 0.85f), 1.6f, 6.5f), bead);
+        decals::place(decals::Mark::Drop, to, normal, za::clamp(beadSize, 1.6f, 6.5f), bead);
+    }
+}
+
+// ---- Over a ledge ------------------------------------------------------------------------------
+
+// Where a floor ends and a face goes down from it.
+struct Lip
+{
+    glm::vec3 at{0.f};    // a point of the edge, on both planes
+    glm::vec3 wallN{0.f}; // the face's normal
+    glm::vec3 up{0.f};    // up the face, to the edge
+    glm::vec3 along{0.f}; // along the edge
+    glm::vec3 out{0.f};   // off the floor, over the edge (in the floor's plane)
+};
+
+// The edge of the surface at `pos` (normal `n`) met within `reach` along `dir`: found from beyond it, looking back in
+// just under the surface (then further down, under a thin lip).
+[[nodiscard]] bool findLip(const glm::vec3& pos, const glm::vec3& n, const glm::vec3& dir, float reach, Lip& lip)
+{
+    for (const float under : {1.5f, 3.8f})
+    {
+        glm::vec3 hit, hn;
+        float     frac;
+        if (!decals::trace(pos + dir * reach - n * under, pos - n * under, hit, hn, frac) || glm::dot(hn, n) >= 0.55f)
+        {
+            continue;
+        }
+        lip.wallN = hn;
+        lip.up    = safeNormalize(projectOnPlane(n, hn), n);
+        lip.along = safeNormalize(glm::cross(hn, n), tangentFallback(hn));
+        lip.out   = safeNormalize(projectOnPlane(hn, n), dir);
+        lip.at    = hit + lip.up * (glm::dot(pos - hit, n) / za::max(glm::dot(lip.up, n), 0.2f));
+        return true;
+    }
+    return false;
+}
+
+constexpr float spillStretch = 1.3f; // a pool's part hanging over a ledge, drawn out down the face by its weight
+
+// The part of the pool mark at `centre` (`size` across, laid with `o`: its cell and its way given) past `lip`, folded
+// down onto the face: the same mark, turned about the edge, so that its outline goes on over it unbroken, at every
+// moment of its spreading. (Its middle is as far above the edge as the pool's is behind it: only what is under the edge
+// is on the face.) `stretch`: drawn out down the face; only for a mark laid along the edge.
+void foldOver(const glm::vec3& centre, const Lip& lip, float size, decals::MarkOptions o, float stretch)
+{
+    const glm::vec3 to   = lip.at - centre;
+    const glm::vec3 foot = lip.at - lip.along * glm::dot(to, lip.along);
+    o.along              = lip.along * glm::dot(o.along, lip.along) - lip.up * glm::dot(o.along, lip.out);
+    o.aspect             = 1.f / stretch;
+    decals::place(decals::Mark::Pool, foot + lip.up * (glm::dot(to, lip.out) * stretch), lip.wallN, size * stretch, o);
+}
+
+[[nodiscard]] int randomPoolCell()
+{
+    const int n = decals::variants(decals::Mark::Pool);
+    return za::min(static_cast<int>(vrand::range(rng, 0.f, static_cast<float>(n))), n - 1);
+}
+
+// Runs down the face from `lip`, from all along the part of it that the pool at `centre` (`size` across, spreading as
+// `o`) covers: the most from its middle, each once the pool has reached it.
+void spillRuns(const glm::vec3& centre, const Lip& lip, float size, const decals::MarkOptions& o)
+{
+    const float     radius = size * 0.5f * 0.58f; // (the pool cell's body, and some of its fingers)
+    const glm::vec3 to     = lip.at - centre;
+    const float     d      = za::max(glm::dot(to, lip.out), 0.f);
+    if (d >= radius * 0.95f)
+    {
+        return;
+    }
+    const float     half     = za::sqrt(radius * radius - d * d); // of the edge, wet
+    const glm::vec3 foot     = lip.at - lip.along * glm::dot(to, lip.along);
+    const glm::vec3 wallDown = safeNormalize(projectOnPlane(glm::vec3{0.f, 0.f, -1.f}, lip.wallN), -lip.up);
+    const int       most     = 1 + 2 * za::clamp(static_cast<int>(vr_gore_flow_ledge_branches.value + 0.5f), 0, 4);
+    const int       count    = za::clamp(static_cast<int>(half * 2.f / 8.f + 0.5f), 1, most);
+    const float     scale    = za::clamp(size / 64.f, 0.4f, 1.4f);
+    for (int i = 0; i < count; i++)
+    {
+        const float x = ((static_cast<float>(i) + vrand::range(rng, 0.15f, 0.85f)) / static_cast<float>(count) * 2.f - 1.f) *
+                        half * 0.92f;
+        const glm::vec3 start = foot + lip.along * x;
+        glm::vec3       w, n;
+        float           frac;
+        if (!decals::trace(start - lip.up * 2.f + lip.wallN * 1.5f, start - lip.up * 2.f - lip.wallN * 1.5f, w, n, frac) ||
+            glm::dot(n, lip.wallN) < 0.9f)
+        {
+            continue; // past the face's end
+        }
+        // When the pool, easing out from growFrom, gets there.
+        const float part  = za::sqrt(d * d + x * x) / radius;
+        const float grown = za::clamp((part - o.growFrom) / za::max(1.f - o.growFrom, 0.05f), 0.f, 0.99f);
+        const float delay = (1.f - za::sqrt(1.f - grown)) * o.grow + vrand::range(rng, 0.1f, 1.8f);
+        const float mass  = za::sqrt(za::max(1.f - (x * x) / (half * half), 0.f)); // 1 in the middle, 0 at the ends
+        launchFront(start,
+                    lip.wallN,
+                    wallDown + lip.along * vrand::range(rng, -0.35f, 0.35f),
+                    vrand::range(rng, 0.45f, 1.15f) * (0.3f + 0.7f * mass) * scale *
+                        za::clamp(vr_gore_flow_volume.value, 0.2f, 4.f),
+                    vrand::range(rng, 8.f, 15.f) * (0.45f + 0.55f * mass) * scale * sizeMult() *
+                        za::clamp(vr_gore_flow_width.value, 0.2f, 4.f),
+                    0,
+                    vrand::range(rng, 8.f, 16.f),
+                    delay);
+    }
+}
+
+// A pool on a floor, `size` across, spreading as `o`; where it reaches past ledges, over them and down their faces.
+void placePool(const glm::vec3& where, const glm::vec3& normal, float size, decals::MarkOptions o)
+{
+    constexpr int   maxLips = 3, ways = 16;
+    Lip             lips[maxLips];
+    float           dist[maxLips];
+    int             count = 0, nearest = 0;
+    const float     reach = size * 0.5f * 0.85f;
+    const glm::vec3 first = tangentFallback(normal);
+    for (int i = 0; i < ways && count < maxLips; i++)
+    {
+        Lip             lip;
+        const glm::vec3 dir = rotateAround(first, normal, static_cast<float>(i) / ways * 6.2831853f);
+        if (!findLip(where, normal, dir, reach, lip) || glm::dot(lip.out, dir) < 0.05f)
+        {
+            continue;
+        }
+        // The pool's own floor goes up to it (not the far side of a wall, or of a gap).
+        glm::vec3       w, n;
+        float           frac;
+        const glm::vec3 inside = lip.at - lip.out;
+        if (!decals::trace(inside + normal * 1.5f, inside - normal * 1.5f, w, n, frac) || glm::dot(n, normal) < 0.9f)
+        {
+            continue;
+        }
+        const float d     = za::max(glm::dot(lip.at - where, lip.out), 0.f);
+        bool        known = false;
+        for (int k = 0; k < count; k++)
+        {
+            known = known || (glm::dot(lips[k].wallN, lip.wallN) > 0.98f && za::fabs(dist[k] - d) < 1.5f);
+        }
+        if (!known)
+        {
+            lips[count] = lip;
+            dist[count] = d;
+            nearest     = d < dist[nearest] ? count : nearest;
+            count++;
+        }
+    }
+    if (count > 0)
+    {
+        o.variant = randomPoolCell();
+        o.along   = lips[nearest].along * (vrand::range(rng, 0.f, 1.f) < 0.5f ? -1.f : 1.f);
+    }
+    decals::place(decals::Mark::Pool, where, normal, size, o);
+    for (int k = 0; k < count; k++)
+    {
+        foldOver(where, lips[k], size, o, k == nearest ? spillStretch : 1.f);
+        spillRuns(where, lips[k], size, o);
+        stats.ledgeWraps++;
     }
 }
 
@@ -322,10 +493,9 @@ void stepFront(FlowFront& f)
     nextDir                 = safeNormalize(projectOnPlane(nextDir, f.normal), f.dir);
 
     // Step length scales with current width; flat floors ooze slowly in shorter lobes; slopes/walls run further.
-    const float stepLen   = za::clamp(f.width * (onWall ? 0.85f : onSlope ? 0.72f : 0.40f), 2.5f, 11.5f);
-    const float growTime  = onWall ? 0.30f : onSlope ? 0.38f : 1.05f;
-    const float thinThres = za::clamp(vr_gore_flow_thin_tail.value, 0.f, 1.f);
-    const bool thinTail = (f.depth >= 2) || (f.volume / za::max(f.initialVolume, 0.25f) < thinThres) || (f.width < 8.f);
+    const float stepLen  = za::clamp(f.width * (onWall ? 0.85f : onSlope ? 0.72f : 0.40f), 2.5f, 11.5f);
+    const float growTime = onWall ? 0.30f : onSlope ? 0.38f : 1.05f;
+    f.drawn              = f.drawn <= 0.f ? drawnWidth(f) : f.drawn + (drawnWidth(f) - f.drawn) * 0.4f;
 
     // Probe 1: Forward trace along the surface to catch obstacles, floors at bottom of walls, or concave corners.
     const glm::vec3 liftStart = f.pos + f.normal * 1.6f;
@@ -338,7 +508,7 @@ void stepFront(FlowFront& f)
         if (onWall && hitNorm.z > 0.6f)
         {
             // Wall rivulet reached the floor! Stamp the final wall segment and form a small floor crease pool.
-            stampSegment(f.pos, hitPos, f.normal, f.width, growTime, false, thinTail);
+            stampSegment(f.pos, hitPos, f.normal, f.drawn, growTime);
             decals::MarkOptions po;
             po.delay             = growTime * 0.6f;
             po.grow              = vrand::range(rng, 2.5f, 4.5f);
@@ -358,7 +528,9 @@ void stepFront(FlowFront& f)
         }
         if (onFloor && za::fabs(hitNorm.z) < 0.45f)
         {
-            // Floor tendril hit a vertical wall: deflect along the wall or stop.
+            // Floor tendril hit a vertical wall: up to its foot, then deflect along the wall or stop.
+            stampSegment(f.pos, hitPos, f.normal, f.drawn, growTime);
+            f.pos                 = hitPos - f.normal * glm::dot(hitPos - f.pos, f.normal) + hitNorm * 0.5f;
             const glm::vec3 along = projectOnPlane(nextDir, hitNorm);
             if (glm::length(along) > 0.25f)
             {
@@ -371,7 +543,7 @@ void stepFront(FlowFront& f)
             return;
         }
         // Concave bend onto a gentler slope: transition smoothly.
-        stampSegment(f.pos, hitPos, f.normal, f.width, growTime, false, thinTail);
+        stampSegment(f.pos, hitPos, f.normal, f.drawn, growTime);
         f.pos    = hitPos;
         f.normal = hitNorm;
         f.dir    = safeNormalize(projectOnPlane(nextDir, hitNorm), tangentFallback(hitNorm));
@@ -395,7 +567,11 @@ void stepFront(FlowFront& f)
             const float nextVol   = f.volume - drain;
             const bool  ending    = nextVol <= minFrontVolume;
 
-            stampSegment(f.pos, hitPos, hitNorm, f.width, growTime, ending, thinTail);
+            if (dotN < 0.95f)
+            {
+                stampSegment(f.pos, hitPos, f.normal, f.drawn, growTime); // over a bend: its part on the face it leaves
+            }
+            stampSegment(f.pos, hitPos, hitNorm, f.drawn, growTime, ending ? f.width * 0.6f : 0.f);
 
             f.pos    = hitPos;
             f.normal = hitNorm;
@@ -440,66 +616,81 @@ void stepFront(FlowFront& f)
         }
     }
 
-    // Probe 3: 90-degree Ledge / Edge Wrap!
-    // Surface ended under `probeEnd` (e.g. blood pool reached the edge of a ledge/platform/stair!).
-    // Trace backwards underneath the edge to find the vertical wall drop face.
-    if (f.wraps < 3)
+    // Probe 3: the surface ended under `probeEnd`: over its edge, onto the face under it.
+    Lip lip;
+    if (f.wraps < 3 && findLip(f.pos, f.normal, nextDir, stepLen, lip) && lip.wallN.z > -0.45f)
     {
-        const glm::vec3 belowOut = probeEnd - f.normal * 3.8f;
-        const glm::vec3 belowIn  = f.pos - f.normal * 3.8f;
-        if (decals::trace(belowOut, belowIn, hitPos, hitNorm, frac) && glm::dot(hitNorm, f.normal) < 0.55f)
+        stampSegment(f.pos, lip.at, f.normal, f.drawn, growTime * 0.7f);
+        float wet = f.drawn * 0.3f; // of the edge, to either side
+        if (onFloor)
         {
-            // Wrap cleanly over the ledge!
-            const glm::vec3 edgePt = f.pos + nextDir * (stepLen * 0.5f);
-            stampSegment(f.pos, edgePt, f.normal, f.width * 1.05f, growTime * 0.7f, false, thinTail);
+            // It gathers at the edge, wider than it came, then goes over it: one small pool, folded over the edge.
+            decals::MarkOptions o;
+            o.grow           = 1.4f;
+            o.growFrom       = 0.3f;
+            o.darken         = 0.28f;
+            o.variant        = randomPoolCell();
+            o.along          = lip.along;
+            const float size = za::clamp(f.drawn * vrand::range(rng, 1.5f, 2.1f), 5.f, 36.f);
+            decals::place(decals::Mark::Pool, lip.at, f.normal, size, o);
+            foldOver(lip.at, lip, size, o, spillStretch);
+            wet = size * 0.24f;
+        }
 
-            // Place a connecting edge-lip blot on the vertical face right below the lip.
-            decals::MarkOptions lip;
-            lip.grow     = 0.35f;
-            lip.growFrom = 0.3f;
-            lip.darken   = 0.25f;
-            decals::place(decals::Mark::Splat, hitPos, hitNorm, za::clamp(f.width * 1.5f, 4.f, 14.f), lip);
+        const glm::vec3 wallDown = safeNormalize(projectOnPlane(down, lip.wallN), -lip.up);
+        // It keeps some of the way it came along the edge.
+        const glm::vec3 over = safeNormalize(wallDown + lip.along * (glm::dot(nextDir, lip.along) * 0.4f), wallDown);
+        f.pos                = lip.at;
+        f.normal             = lip.wallN;
+        f.dir                = over;
+        f.wraps++;
+        f.branchCooldown = 6.f;
+        stats.ledgeWraps++;
 
-            const glm::vec3 wallDown = safeNormalize(projectOnPlane(down, hitNorm), -f.normal);
-            f.pos                    = hitPos;
-            f.normal                 = hitNorm;
-            f.dir                    = wallDown;
-            f.wraps++;
-            f.branchCooldown = 6.f;
-            stats.ledgeWraps++;
-
-            // When a thick floor pool spills over a ledge, spawn extra thinner side-rivulets along the lip.
-            const float branchMult = za::clamp(vr_gore_flow_branch.value, 0.f, 2.f);
-            const int   ledgeMax   = za::clamp(static_cast<int>(vr_gore_flow_ledge_branches.value + 0.5f), 0, 4);
-            if (branchMult > 0.f && ledgeMax > 0 && f.depth < maxBranchDepth() && f.volume >= 0.45f)
+        // Thinner runs beside it, from the wet part of the edge.
+        const float branchMult = za::clamp(vr_gore_flow_branch.value, 0.f, 2.f);
+        const int   ledgeMax   = za::clamp(static_cast<int>(vr_gore_flow_ledge_branches.value + 0.5f), 0, 4);
+        if (onFloor && branchMult > 0.f && ledgeMax > 0 && f.depth < maxBranchDepth() && f.volume >= 0.45f)
+        {
+            const int   extra = f.volume > 1.1f ? ledgeMax : 1;
+            const float first = vrand::range(rng, 0.f, 1.f) < 0.5f ? -1.f : 1.f;
+            for (int k = 0; k < extra; k++)
             {
-                const glm::vec3 ledgeAlong = safeNormalize(glm::cross(hitNorm, down), tangentFallback(hitNorm));
-                const int       extra      = za::min(ledgeMax, f.volume > 1.1f ? ledgeMax : 1);
-                for (int k = 0; k < extra; k++)
+                const float     offset = (k % 2 == 0 ? first : -first) * wet * vrand::range(rng, 0.45f, 1.f);
+                const glm::vec3 start  = lip.at + lip.along * offset;
+                const glm::vec3 under  = start - lip.up * 2.f;
+                glm::vec3       sw, sn;
+                float           sf;
+                if (decals::trace(under + lip.wallN * 1.5f, under - lip.wallN * 1.5f, sw, sn, sf) &&
+                    glm::dot(sn, lip.wallN) > 0.85f)
                 {
-                    const float     sign   = (k == 0 ? 1.f : -1.f) * (vrand::range(rng, 0.f, 1.f) < 0.5f ? 1.f : -1.f);
-                    const float     offset = sign * vrand::range(rng, f.width * 0.9f, f.width * 2.2f);
-                    const glm::vec3 sideStart = hitPos + ledgeAlong * offset + hitNorm * 1.5f;
-                    glm::vec3       sw, sn;
-                    float           sf;
-                    if (decals::trace(sideStart, sideStart - hitNorm * 4.f, sw, sn, sf) && glm::dot(sn, hitNorm) > 0.85f)
+                    const float sideVol   = f.volume * vrand::range(rng, 0.25f, 0.6f);
+                    const float sideWidth = za::max(1.8f, f.width * vrand::range(rng, 0.35f, 0.7f));
+                    if (launchFront(start,
+                                    lip.wallN,
+                                    wallDown,
+                                    sideVol,
+                                    sideWidth,
+                                    f.depth + 1,
+                                    vrand::range(rng, 8.f, 16.f),
+                                    vrand::range(rng, 0.2f, 1.6f)))
                     {
-                        const float sideVol   = f.volume * vrand::range(rng, 0.32f, 0.55f);
-                        const float sideWidth = za::max(1.8f, f.width * vrand::range(rng, 0.45f, 0.72f));
-                        if (launchFront(sw, sn, wallDown, sideVol, sideWidth, f.depth + 1, vrand::range(rng, 8.f, 16.f)))
-                        {
-                            stats.branches++;
-                        }
+                        stats.branches++;
                     }
                 }
             }
-            return;
         }
+        return;
     }
 
-    // Nothing underneath (an overhang / thin catwalk): drip blood off the edge onto whatever is below!
-    if (f.normal.z > 0.3f && f.volume >= 0.25f)
+    // Nothing underneath (an overhang, a thin catwalk, a wall's foot over a drop): up to the edge, then dripping off it.
+    if ((f.normal.z > 0.3f || onWall) && f.volume >= 0.25f)
     {
+        if (!f.atEdge)
+        {
+            f.atEdge = true;
+            stampSegment(f.pos, probeEnd, f.normal, f.drawn, growTime);
+        }
         const glm::vec3 dropStart = probeEnd - glm::vec3{0.f, 0.f, 1.5f};
         const glm::vec3 col       = gore::bloodColorAt(dropStart);
         if (gore::dropFrom(0, dropStart, vrand::range(rng, 0.6f, 0.9f), glm::vec4{col, 1.f}, 0.85f))
@@ -508,9 +699,10 @@ void stepFront(FlowFront& f)
         }
         f.volume -= 0.3f;
         f.steps += 4;
+        f.stepAccum -= vrand::range(rng, 0.3f, 0.9f); // (a drip, not a pour)
         if (f.volume <= minFrontVolume)
         {
-            retireWithBead(f);
+            f.active = false;
         }
         return;
     }
@@ -692,7 +884,7 @@ void spawnCorpsePool(const glm::vec3& where, const glm::vec3& normal, float size
         o.grow     = vrand::range(rng, 9.f, 14.f);
         o.growFrom = 0.16f;
         o.darken   = 0.32f;
-        decals::place(decals::Mark::Pool, where, normal, clamped * vrand::range(rng, 0.85f, 1.05f), o);
+        placePool(where, normal, clamped * vrand::range(rng, 0.85f, 1.05f), o);
     }
 
     // 2. Spawn 3-4 thick primary flow fronts that blend seamlessly out of the pool:
@@ -744,7 +936,7 @@ void spawnGibPool(const glm::vec3& where, const glm::vec3& normal, float size)
     o.grow     = vrand::range(rng, 4.5f, 7.5f);
     o.growFrom = 0.2f;
     o.darken   = 0.3f;
-    decals::place(decals::Mark::Pool, where, normal, size, o);
+    placePool(where, normal, size, o);
 
     const glm::vec3 down{0.f, 0.f, -1.f};
     const glm::vec3 gravTan = projectOnPlane(down, normal);
@@ -831,7 +1023,7 @@ void feedStream(const glm::vec3& where, const glm::vec3& normal, float strength,
             o.grow     = vrand::range(rng, 3.f, 6.f);
             o.growFrom = 0.18f;
             o.darken   = 0.35f;
-            decals::place(decals::Mark::Pool, where, normal, vrand::range(rng, 16.f, 24.f) * sizeMult() * za::sqrt(str), o);
+            placePool(where, normal, vrand::range(rng, 16.f, 24.f) * sizeMult() * za::sqrt(str), o);
         }
         pf->lastFed = cl.time;
         if (pf->fedVolume < pf->maxVolume)

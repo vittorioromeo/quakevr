@@ -663,33 +663,24 @@ struct GoreShape
         }
         case Flow:
         {
-            // Variant 0: thick meaty primary blood flow (0.36 -> 0.25); Variant 1: delicate thin tail rivulet (0.16 ->
-            // 0.09) so flows start thick and taper into crisp thin tendrils with teardrop tips.
-            const bool  thin = (variant > 0);
-            const float ph   = frand() * 6.2831853f;
-            const int   n    = 6;
-            const float rA   = thin ? 0.16f : 0.36f;
-            const float rB   = thin ? 0.09f : 0.24f;
-            glm::vec2   prev{-0.80f, (thin ? 0.04f : 0.05f) * za::sin(ph)};
-            for (int i = 1; i <= n; i++)
+            // One stretch of a stream: its middle line leaves and ends on the cell's (y 0), as wide at both ends, and
+            // round there, so that the next one's start covers its end exactly. (Until 2026-12-21 a teardrop cut flat
+            // at its start: a run down a wall looked like a stack of blocks.) How wide it is: the mark's size.
+            const float ph    = frand() * 6.2831853f;
+            const float ph2   = frand() * 6.2831853f;
+            const int   n     = 12;
+            const auto  point = [&](int i)
             {
-                const float t = static_cast<float>(i) / static_cast<float>(n);
-                const float x = -0.80f + t * 1.44f;
-                const float y = (thin ? 0.09f : 0.08f) * za::sin(t * 4.8f + ph) + 0.04f * za::sin(t * 10.5f + ph * 1.7f);
-                const float     r0 = glm::mix(rA, rB, static_cast<float>(i - 1) / static_cast<float>(n));
-                const float     r1 = glm::mix(rA, rB, t);
-                const glm::vec2 cur{x, y};
-                s.capsules.pushBack({prev, cur, r0, r1});
-                prev = cur;
-            }
-            // Bulbous teardrop head at the leading +x tip.
-            s.ellipses.pushBack(
-                {prev + glm::vec2{thin ? 0.05f : 0.07f, 0.f}, thin ? glm::vec2{0.11f, 0.13f} : glm::vec2{0.24f, 0.27f}});
-            if (!thin)
+                const float t   = static_cast<float>(i) / static_cast<float>(n);
+                const float mid = za::sin(t * 3.14159265f); // 0 at both ends
+                return glm::vec3{(t * 2.f - 1.f) * flowCellEnd,
+                                 mid * (0.075f * za::sin(t * 4.8f + ph) + 0.03f * za::sin(t * 10.5f + ph2)),
+                                 flowCellRadius * (1.f + 0.16f * mid * za::sin(t * 7.3f + ph2))};
+            };
+            for (int i = 0; i < n; i++)
             {
-                const float bx = -0.35f + 0.55f * frand();
-                const float by = (frand() < 0.5f ? -1.f : 1.f) * (0.20f + 0.10f * frand());
-                s.ellipses.pushBack({{bx, by}, {0.22f + 0.06f * frand(), 0.16f + 0.06f * frand()}});
+                const glm::vec3 a = point(i), b = point(i + 1);
+                s.capsules.pushBack({{a.x, a.y}, {b.x, b.y}, a.z, b.z});
             }
             break;
         }

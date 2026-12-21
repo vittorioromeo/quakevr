@@ -91,6 +91,11 @@ enum class Mark
     Flow // a crawling blood rivulet/tendril segment (vr_bloodflow.cpp): organic stream tapering into a teardrop head at +along
 };
 
+// A Flow cell's stream (-1..1): it runs from -flowCellEnd to +flowCellEnd along its middle line, flowCellRadius to either
+// side, its ends round: segments laid end to end at those points join with no step (vr_bloodflow.cpp's stampSegment).
+inline constexpr float flowCellEnd    = 0.62f;
+inline constexpr float flowCellRadius = 0.27f;
+
 struct MarkOptions
 {
     glm::vec3 along{0.f};        // the mark's length on the surface (projected on it); zero: turned at random

@@ -18069,3 +18069,21 @@ His words: "Can you also add a cheat code for infinite stamina?"
   full; none left: the run x1.00, the row 100%; two seconds hanging from the rope, vr_rope_flat_test walking into it:
   100 of 100, not draining), off (13: each spends its cost, the run x0.50, the row 0%, the hang drains 100 -> 96.4),
   refused (deathmatch 1: no answer, off, spends as off's). 5/0.
+
+## bloodledge: blood goes over ledges (2026-12-21)
+
+The user's screenshots: a gap between a ledge's lip and the streak under it, and thin straight streaks under a wide pool.
+
+- **The gap:** a flow's wall part started 3.8 units under the lip, and each segment's mark at the segment's middle, not its
+  start (up to 9 units bare). Now the edge itself is worked out (`findLip`) and both sides are laid up to it; the edge cuts them.
+- **Wide pools:** a pool that reaches past a ledge is folded over it (`placePool`, `foldOver`): the same mark, cell and
+  growth turned about the edge, so its outline goes on unbroken, drawn out 1.3x down the face. Runs start from all along the
+  wet part of the edge (`spillRuns`), more blood in the middle, each when the pool gets there. Corpse, gib and stream pools.
+- **A tendril at an edge** gathers in a small pool folded over it (was a star splat under the lip); its side runs start in
+  that wet part (they started beside it, under nothing).
+- **Streams:** the Flow cells are round-ended and join on their middle line (were cut flat: a run looked like stacked
+  blocks); they thin out smoothly (was a jump to the thin cell).
+- **Also:** blood reaches the foot of a wall it meets; no gap over a bend; a run at a wall's foot over a drop drips off (it
+  crawled along the underside); a delayed run's 32 s count from its start.
+- vr_gore_flow_ledge_branches also sets a pool's runs over one edge (1 + 2x it at most).
+- **Checked:** the build and its source checks only. No test run and no look taken, as the user asked; not timed.
