@@ -5,7 +5,7 @@
 // (the time return, vr_magholster_return_time) within the case's time, and never while still moving: at its launch it
 // has moved less than a float's bob in the last half second, and in a liquid it was in it for vr_magholster_land_time
 // at least. The liquids are found in the map's leaves (its first wide enough pool of that depth). One verdict line.
-// `vr_magholster_test <case>` runs one case; `vr_magholster_test_spots` prints the current map's pools.
+// `vr_magholster_test <case>` runs one case; `vr_magholster_test spots` prints the current map's pools.
 
 #include "vr_magholster_test.hpp"
 
@@ -342,6 +342,11 @@ void fail(const char* what)
 
 void test_f()
 {
+    if (Cmd_Argc() > 1 && !strcmp(Cmd_Argv(1), "spots"))
+    {
+        spots_f();
+        return;
+    }
     test = Test{};
     if (Cmd_Argc() > 1)
     {
@@ -479,7 +484,6 @@ void finishCase()
 void init()
 {
     Cmd_AddCommand("vr_magholster_test", test_f);
-    Cmd_AddCommand("vr_magholster_test_spots", spots_f);
 }
 
 void stepFrame(HolsterView stats)
