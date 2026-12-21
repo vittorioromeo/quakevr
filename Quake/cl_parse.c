@@ -226,7 +226,7 @@ void CL_ParseStartSoundPacket(void)
 	//johnfitz
 
 	//johnfitz -- check soundnum
-	if (sound_num >= MAX_SOUNDS)
+	if (sound_num < 0 || sound_num >= MAX_SOUNDS) // QVR: < 0: a message cut off here
 		Host_Error ("CL_ParseStartSoundPacket: %i > MAX_SOUNDS", sound_num);
 	//johnfitz
 
@@ -248,13 +248,16 @@ CL_ParseLocalSound - for 2021 rerelease
 void CL_ParseLocalSound(void)
 {
 	int field_mask, sound_num;
+	const sfx_t *sfx; // QVR
 
 	field_mask = MSG_ReadByte();
 	sound_num = (field_mask&SND_LARGESOUND) ? MSG_ReadShort() : MSG_ReadByte();
-	if (sound_num >= MAX_SOUNDS)
-		Host_Error ("CL_ParseLocalSound: %i > MAX_SOUNDS", sound_num);
+	if (sound_num < 0 || sound_num >= MAX_SOUNDS) // QVR: < 0: read as a signed short, or a message cut off here
+		Host_Error ("CL_ParseLocalSound: bad sound %i", sound_num);
 
-	S_LocalSound (cl.sound_precache[sound_num]->name);
+	sfx = cl.sound_precache[sound_num];
+	if (sfx) // QVR: NULL: not precached, or no sound at all (S_PrecacheSound)
+		S_LocalSound (sfx->name);
 }
 
 /*
@@ -431,9 +434,14 @@ static void CL_ParseServerInfoRun (void)
 		{
 			Host_Error ("Server sent too many model precaches");
 		}
+		if (strlen (str) >= MAX_QPATH) // QVR
+			Host_Error ("Server sent a model name too long");
 		q_strlcpy (model_precache[nummodels], str, MAX_QPATH);
 		Mod_TouchModel (str);
 	}
+
+	if (nummodels == 1) // QVR: a damaged message (model_precache[1], the world, is read below)
+		Host_Error ("Server sent no world model");
 
 	//johnfitz -- check for excessive models
 	if (nummodels >= 2048)
@@ -453,6 +461,8 @@ static void CL_ParseServerInfoRun (void)
 		{
 			Host_Error ("Server sent too many sound precaches");
 		}
+		if (strlen (str) >= MAX_QPATH) // QVR: S_FindName's Sys_Error closed the program
+			Host_Error ("Server sent a sound name too long");
 		q_strlcpy (sound_precache[numsounds], str, MAX_QPATH);
 		S_TouchSound (str);
 	}
@@ -1091,6 +1101,8 @@ void CL_ParseStaticSound (int version) //johnfitz -- added argument
 	else
 		sound_num = MSG_ReadByte ();
 	//johnfitz
+	if (sound_num < 0 || sound_num >= MAX_SOUNDS) // QVR: a damaged message (as CL_ParseStartSoundPacket)
+		Host_Error ("CL_ParseStaticSound: bad sound %i", sound_num);
 
 	vol = MSG_ReadByte ();
 	atten = MSG_ReadByte ();
@@ -1339,7 +1351,7 @@ void CL_ParseServerMessage (void)
 
 		case svc_lightstyle:
 			i = MSG_ReadByte ();
-			if (i >= MAX_LIGHTSTYLES)
+			if (i < 0 || i >= MAX_LIGHTSTYLES) // QVR: < 0: a message cut off here
 				Host_Error ("svc_lightstyle > MAX_LIGHTSTYLES"); // QVR (MP_PLAN B18): was Sys_Error
 			CL_SetLightstyle (i, MSG_ReadString ());
 			break;
@@ -1356,7 +1368,7 @@ void CL_ParseServerMessage (void)
 		case svc_updatename:
 			Sbar_Changed ();
 			i = MSG_ReadByte ();
-			if (i >= cl.maxclients)
+			if (i < 0 || i >= cl.maxclients) // QVR: < 0: a message cut off here (written before cl.scores)
 				Host_Error ("CL_ParseServerMessage: svc_updatename > MAX_SCOREBOARD");
 			q_strlcpy (cl.scores[i].name, MSG_ReadString(), MAX_SCOREBOARDNAME);
 			break;
@@ -1364,7 +1376,7 @@ void CL_ParseServerMessage (void)
 		case svc_updatefrags:
 			Sbar_Changed ();
 			i = MSG_ReadByte ();
-			if (i >= cl.maxclients)
+			if (i < 0 || i >= cl.maxclients) // QVR: (as svc_updatename)
 				Host_Error ("CL_ParseServerMessage: svc_updatefrags > MAX_SCOREBOARD");
 			cl.scores[i].frags = MSG_ReadShort ();
 			break;
@@ -1372,7 +1384,7 @@ void CL_ParseServerMessage (void)
 		case svc_updatecolors:
 			Sbar_Changed ();
 			i = MSG_ReadByte ();
-			if (i >= cl.maxclients)
+			if (i < 0 || i >= cl.maxclients) // QVR: (as svc_updatename)
 				Host_Error ("CL_ParseServerMessage: svc_updatecolors > MAX_SCOREBOARD");
 			cl.scores[i].colors = MSG_ReadByte ();
 			CL_NewTranslation (i);

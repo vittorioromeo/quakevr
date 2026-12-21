@@ -925,6 +925,14 @@ float MSG_ReadFloat (void)
 		int	l;
 	} dat;
 
+	// QVR BEGIN: as the other reads (it read past the message's end)
+	if (msg_readcount+4 > net_message.cursize)
+	{
+		msg_badread = true;
+		return -1;
+	}
+	// QVR END
+
 	dat.b[0] = net_message.data[msg_readcount];
 	dat.b[1] = net_message.data[msg_readcount+1];
 	dat.b[2] = net_message.data[msg_readcount+2];

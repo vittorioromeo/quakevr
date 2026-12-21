@@ -990,6 +990,10 @@ void parsePrecacheSound()
     {
         Host_Error("svc_quakevr: bad sound precache index %d", index);
     }
+    if (ZA_STRLEN(name) >= MAX_QPATH) // (S_FindName's Sys_Error would close the program)
+    {
+        Host_Error("svc_quakevr: sound name too long");
+    }
 
     if (cl.sound_precache[index] && !ZA_STRCMP(cl.sound_precache[index]->name, name))
     {
