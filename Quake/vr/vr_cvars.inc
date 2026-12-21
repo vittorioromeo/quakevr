@@ -239,7 +239,6 @@ QVR_CVAR(vr_embed_hold_strength, "1", CVAR_ARCHIVE | QVR_RULE)
 // blade stuck by a blow that the arm pulls past its reach within vr_embed_followthrough_time comes back to the hand. 0 as before.
 QVR_CVAR(vr_embed_keepblade, "1", CVAR_ARCHIVE | QVR_RULE)
 QVR_CVAR(vr_embed_test, "0", CVAR_NONE)              // 1 the embedded blades' test (QC/vr_embed_test.qc; 2, 3, 4 its scenes)
-QVR_CVAR(vr_embed_bone_anchor, "1", CVAR_NONE)      // embedfix3: a blade stuck in a model with a rig follows the body bone nearest its point (three of its vertices; never a loose bone, a dropped gun), re-anchored if its part collapses; 0 the one triangle, as before (vr_embed_test 47: 12/0, 11/1 with 0)
 // Aim assist (QC; on, the author's values, NOTES.md vrfiringrange_2026-09-30_11-25-52): bends a throw by up to vr_throw_assist_strength onto a monster or
 // breakable within vr_throw_assist_cone degrees of it (fully within vr_throw_assist_full), in
 // range and in sight, on a ballistic arc, allowing vr_throw_assist_speed more speed.
@@ -3910,7 +3909,6 @@ QVR_CVAR(vr_carry_melee_mult, "1.5", CVAR_ARCHIVE | QVR_RULE)   // punches with 
 // monster (or a player) fast enough hurts it: its throw's base damage (vr_carry_throw_damage, vr_gib_throw_damage, a
 // weapon's) times its Throw Damage x, vr_prop_impact_mult, its speed into it over vr_prop_impact_min_speed (at most
 // vr_prop_impact_speed_max) and (mass / vr_prop_impact_weight_ref)^vr_prop_impact_weight_curve (at most _weight_max).
-QVR_CVAR(vr_prop_touch_fast, "1", CVAR_NONE) // skip provably inactive slow prop contacts; 0: reference callbacks
 QVR_CVAR(vr_prop_touch_verify, "0", CVAR_NONE) // run skipped callbacks and verify their entity/global/network state (sample each touch type per frame)
 QVR_CVAR(vr_prop_impact_damage, "1", CVAR_ARCHIVE | QVR_RULE)        // on
 QVR_CVAR(vr_prop_impact_players, "1", CVAR_ARCHIVE | QVR_RULE)       // 1: players too (never the one who just let go of it), 0: monsters only
@@ -5450,9 +5448,6 @@ QVR_CVAR(vr_flat_prl_lock_t, "1", CVAR_NONE)          // a test aid (reloadstudi
 QVR_CVAR(vr_flat_prl_lock_open, "-1", CVAR_NONE)      // a test aid and studio preview (reloadstudio5): the lock's super shotgun or revolver before its first key: -1 as the gun is (the server's), 0 shut, 1 broken open / swung out (the first key then starts from the open pose, as a real reload of an open gun does)
 QVR_CVAR(vr_agrunt_dazzle_head, "6", CVAR_NONE)       // the dazzle shield (the engine's pose): its weapons kept this far from its head's middle (the grunt's units, scaled by its kind's arm; ROUND26.md "dazzle4"); 0 off
 QVR_CVAR(vr_agrunt_dazzle_clear, "1", CVAR_NONE)      // the dazzle shield on each client: 1 its drawn weapons' surfaces kept out of its drawn head (the least turn of the hand at its wrist, the shielding forearm never moved, the gun hand's slid when 40 degrees at its wrist are not enough; eased; ROUND26.md "dazzle5"); 0 off (still measured: the Dazzle Studio sweep's "uncorrected"); 2 on, each correction printed every frame ("dazzleclear ...")
-QVR_CVAR(vr_agrunt_dazzle_gunaim, "1", CVAR_NONE)    // the dazzle shield (the engine's pose): 1 its gun hand's weapon kept aimed at its target while it shields (its gun_turn's pitch and yaw undone, its roll kept; as far as it aims; ROUND26.md "dazzle6"); 0 the gun turned by the tweak as it is (before)
-QVR_CVAR(vr_agrunt_dazzle_aim_wrist, "1", CVAR_NONE) // the dazzle shield on each client: the share of its gun hand's wrist limit left out while it shields, so its weapon stays aimed (1: aimed whatever its wrist's most, vr_agarms_wrist_most; 0 turned back at its most, before; ROUND26.md "dazzle6")
-QVR_CVAR(vr_agrunt_dazzle_clear_turn, "0", CVAR_NONE) // the dazzle shield on each client: degrees the gun hand turns at its wrist to keep its weapon out of its head before its hand slides away (0: it only slides, its aim kept; 40 before dazzle6)
 QVR_CVAR(vr_flat_prl_test_miss, "0", CVAR_NONE)      // the tests' blocked port: units the procedural reload's hand stops short of the port (out of its opening), so the round never goes in and the failsafe cancels
 QVR_CVAR(vr_flat_key_lean_left, "q", CVAR_ARCHIVE)      // the key that leans left (vr_flat_lean; vr_flatmove.cpp), by its bind name; "" none
 QVR_CVAR(vr_flat_key_lean_right, "e", CVAR_ARCHIVE)     // the key that leans right, by its bind name; "" none

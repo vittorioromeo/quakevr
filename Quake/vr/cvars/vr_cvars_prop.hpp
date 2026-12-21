@@ -17,7 +17,6 @@ extern cvar_t vr_prop_break_metal;
 extern cvar_t vr_prop_break_explosive;
 extern cvar_t vr_prop_break_piece;
 extern cvar_t vr_prop_impact_test;
-extern cvar_t vr_prop_touch_fast;
 extern cvar_t vr_prop_touch_verify;
 extern cvar_t vr_prop_impact_damage;
 extern cvar_t vr_prop_impact_players;

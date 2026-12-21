@@ -1065,8 +1065,6 @@ constexpr float flatFeetReach = 18.f;
     }
     if (ent->v.takedamage == 0.f)
         return true;
-    if (vr_prop_touch_fast.value == 0.f)
-        return false;
     if (vr_prop_impact_damage.value == 0.f)
         return true;
     // Non-gibs have no state writes before VR_Prop_Flung's speed test. Its mass
@@ -1095,7 +1093,7 @@ constexpr float flatFeetReach = 18.f;
 [[nodiscard]] bool gibTouchIsNothing(edict_t* ent, edict_t* target)
 {
     const func_t fn = target->v.touch;
-    if (vr_prop_touch_fast.value == 0.f || !fn || fn != progs::bindings().gibTouch || solidOf(ent) == SOLID_BSP ||
+    if (!fn || fn != progs::bindings().gibTouch || solidOf(ent) == SOLID_BSP ||
         fieldFloatOr(target, f().vr_gib, 0.f) == 0.f || fieldFloatOr(target, f().vr_rigid, 0.f) == 0.f ||
         fieldFloatOr(target, f().throwhit, 0.f) == 0.f || f().vr_gib_made < 0 || f().vr_gib_bornin < 0 ||
         f().vr_gib_bornin_t < 0 || f().carry_letgo < 0)

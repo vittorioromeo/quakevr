@@ -13,7 +13,6 @@ extern cvar_t vr_embed_fire;
 extern cvar_t vr_embed_hold_strength;
 extern cvar_t vr_embed_keepblade;
 extern cvar_t vr_embed_test;
-extern cvar_t vr_embed_bone_anchor;
 extern cvar_t vr_embed_probe;
 extern cvar_t vr_embed_probe_step;
 extern cvar_t vr_embed_probe_spot;

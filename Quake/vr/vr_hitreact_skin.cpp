@@ -68,14 +68,13 @@ namespace
 // units into the head. Here, after the arms are solved: each held weapon's drawn surface (its model's triangles,
 // sampled every clearSpacing) against the drawn head (its middle, a sphere clearHeadShare of the shielding arm's drawn
 // length: the Dazzle Studio sweep's), less what its hand holds round its grip. A weapon in it: the least turn of its
-// hand at the wrist that clears it (the shielding hand's alone: its forearm stays; the gun hand's up to clearWristMost,
-// then its forearm slid away), eased in over a few frames, laid on the hand's target before the next solve. Measured on
-// the weapon as it is drawn less the correction (the same whatever the correction is), so the correction settles, and
-// lets go when the shield drops (the server's off-hand block's 64: ArmPoseMsg::shield).
+// hand at the wrist that clears it (the shielding hand's alone: its forearm stays; the gun hand slides
+// its forearm away to preserve aim), eased in over a few frames, laid on the hand's target before the next solve.
+// Measured on the weapon as it is drawn less the correction (the same whatever the correction is), so the correction
+// settles, and lets go when the shield drops (the server's off-hand block's 64: ArmPoseMsg::shield).
 constexpr float clearHeadShare = 0.18f; // the head's radius: the shielding arm's drawn length (shoulder, elbow, grip) times this
 constexpr float clearHandShare = 0.12f; // the weapon's length its hand holds either side of its grip (left out), as share
-constexpr float clearMargin    = 0.03f; // kept this much further (share of the arm: the grunt's 0.6 units)
-constexpr float clearWristMost = 40.f;  // the gun hand: degrees at its wrist before its forearm slides
+constexpr float clearMargin = 0.03f;    // kept this much further (share of the arm: the grunt's 0.6 units)
 constexpr float clearShieldMost = 90.f; // the shielding hand (two weapons): degrees at its wrist, its forearm never moved
 constexpr float clearStep    = 10.f;    // degrees: the turn pushed on at most this much a step
 constexpr float clearEase    = 0.06f;   // seconds: the correction eased to the one wanted
@@ -333,9 +332,7 @@ void clearWant(ClearSide&             cs,
     // (from the correction it has: let go as far as it stays clear, then pushed on, each step about the axis that takes
     // the deepest point straight away from the head's middle, as far as that point is in. Continuous from frame to frame:
     // a search from nothing each frame flipped between two ways round when two parts of a weapon were the deepest by turns)
-    // (the gun hand: vr_agrunt_dazzle_clear_turn, 0 by default since dazzle6: it slides, its weapon's aim kept)
-    const float most = glm::radians(
-        side == 1 ? clearShieldMost : za::clamp(vr_agrunt_dazzle_clear_turn.value, 0.f, clearWristMost));
+    const float most     = side == 1 ? glm::radians(clearShieldMost) : 0.f;
     const float stepMost = glm::radians(clearStep);
     const auto  angleOf  = [](const glm::quat& q) { return 2.f * za::acos(za::min(1.f, za::abs(q.w))); };
     glm::quat   r        = cs.rot;

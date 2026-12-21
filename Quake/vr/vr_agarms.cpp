@@ -676,7 +676,7 @@ struct Limits
     float relax{za::clamp(vr_agarms_relax.value, 1.f, 3.f)};
     float soft{za::clamp(vr_agarms_soft.value, 0.f, 1.f)};
     // The gun hand's (side 0) wrist softness while it holds its aim (Targets::aimHold: the dazzle shield; dazzle6): its
-    // weapon stays on its target past the wrist's most by this share (vr_agrunt_dazzle_aim_wrist).
+    // weapon stays on its target past the wrist's most by this share.
     float gunSoft{0.f};
 };
 
@@ -1933,7 +1933,7 @@ bool solvePrepare(SolveJob& j)
     // (the authored rig's shoulders at the arms' own joints, further out than the derived rig's: its clavicle
     // takes vr_rig2_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
     lim.clavShare = za::clamp(vr_agarms_clavicle.value, 0.f, 1.f);
-    lim.gunSoft   = t.aimHold ? za::clamp(vr_agrunt_dazzle_aim_wrist.value, 0.f, 1.f) : 0.f;
+    lim.gunSoft   = t.aimHold ? 1.f : 0.f;
     if (t.strike && !(oldWaysBits & (32 | 64)))
     {
         // (a strike's weapon is the one the hit reads: its turn kept past the wrist's most, the hand bent that far

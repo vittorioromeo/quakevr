@@ -214,7 +214,7 @@ bool frameOf(edict_t* host, int kind, const glm::vec3& anchor, glm::vec3& point,
         }
         case Model:
             // (vr_embed: it stays in a body dying, not solid for now.) Its bone's frame when it was stuck in a model with a
-            // rig (anchor -(v0 + 1), v1, v2: the stick, vr_embed_bone_anchor), else the triangle's (tri, u, v; a saved game's before too).
+            // rig (anchor -(v0 + 1), v1, v2: the stick), else the triangle's (tri, u, v; a saved game's before too).
             if (anchor.x < 0.f)
             {
                 const int verts[3]{static_cast<int>(-anchor.x) - 1, static_cast<int>(anchor.y), static_cast<int>(anchor.z)};
@@ -1112,7 +1112,7 @@ bool reanchor(edict_t* ent, edict_t* host, glm::vec3& point, glm::mat3& axes)
     bool       ok = false;
     glm::vec3  hand{0.f}, tip{0.f};
     const bool pointed = qvr::axestick::pointLine(ent, hand, tip);
-    if (vr_embed_bone_anchor.value != 0.f && hitmodel::boneAnchor(host, hit.tri, verts, pointed ? &tip : nullptr))
+    if (hitmodel::boneAnchor(host, hit.tri, verts, pointed ? &tip : nullptr))
     {
         const glm::vec3 bone{-static_cast<float>(verts[0] + 1), static_cast<float>(verts[1]), static_cast<float>(verts[2])};
         ok     = frameOf(host, Model, bone, point, axes);
@@ -1352,7 +1352,7 @@ void freeHandle(edict_t*         ent,
     glm::vec3       anchor = best.anchor;
     int             boneVerts[3];
     const glm::vec3 tipAt = stuckOrigin + stuckAxes * held::drawnModelPoint(ent, blade.tip);
-    if (best.kind == Model && vr_embed_bone_anchor.value != 0.f &&
+    if (best.kind == Model &&
         hitmodel::boneAnchor(best.host, static_cast<int>(best.anchor.x), boneVerts, blade.how == howPoint ? &tipAt : nullptr))
     {
         const glm::vec3 boneAnchor{-static_cast<float>(boneVerts[0] + 1),
@@ -2692,7 +2692,7 @@ void serverFrame(bool worldRan)
         glm::mat3    axes;
         const int    stuckKind = static_cast<int>(fieldFloat(ent, f.vr_stick_kind));
         if (!blade || (!frameOf(host, stuckKind, fieldVec(ent, f.vr_stick_anchor), point, axes) &&
-                       !(stuckKind == Model && vr_embed_bone_anchor.value != 0.f && reanchor(ent, host, point, axes))))
+                       !(stuckKind == Model && reanchor(ent, host, point, axes))))
         {
             // (Gone, or its model can't say: QC drops it. A body whose triangle it is in is squashed in its pose (a
             // grunt's gun gone from its hands as it dies, his note 2026-11-15: the blade left floating where the body
