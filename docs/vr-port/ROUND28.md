@@ -18115,3 +18115,9 @@ The user's screenshot: a corpse's blood much brighter than the pool under it. Th
 models' light brightens them) are 0.62 of what they were (54, 39, 29): monsters, corpses, gibs, your hands and body, weapons,
 and box props (`BoxWounds`, the same numbers). The flesh dents: the bloody rim 0.63, the raw flesh about 0.7. The gibs' own
 skins and a severed limb's cut are as they were. Built only; no test run.
+
+## handkind: "handslot: mismatch: ... holds worldspawn, kind 2" dragging a corpse (2026-12-21)
+
+The user, flat, dragging a grunt's corpse by the grab key. The gore revamp's `clearDetachedHand` (72a29b9818: a hold the
+physics ends itself, stuck, slipped or past its push limit) emptied the hand slot but left its kind (2, a ragdoll), which the
+next VR_Hand_Check told and put right. Both are cleared now, as VR_Hand_Release and `releaseHandSlots` do. Built only; no test.

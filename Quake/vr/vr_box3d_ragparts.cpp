@@ -372,9 +372,15 @@ void clearDetachedHand(int playerNum, int hand, int entNum)
     if (heldOfs >= 0 && fieldInt(player, heldOfs) == EDICT_TO_PROG(ent))
     {
         *reinterpret_cast<int*>(reinterpret_cast<byte*>(&player->v) + heldOfs * 4) = 0;
-        const int otherOfs                                                         = progs::handFields(hand ^ 1).held;
-        const int other = otherOfs >= 0 ? fieldInt(player, otherOfs) : 0;
-        const int cpOfs = progs::fields().carry_player;
+        // (Its kind with it, as VR_Hand_Release writes them: left, the next VR_Hand_Check said "handslot: mismatch".)
+        const int kindOfs = hand ? progs::fields().vr_hold_kind_main : progs::fields().vr_hold_kind_off;
+        if (kindOfs >= 0)
+        {
+            fieldFloat(player, kindOfs) = 0.f;
+        }
+        const int otherOfs = progs::handFields(hand ^ 1).held;
+        const int other    = otherOfs >= 0 ? fieldInt(player, otherOfs) : 0;
+        const int cpOfs    = progs::fields().carry_player;
         if (!ent->free && cpOfs >= 0 && other != EDICT_TO_PROG(ent) && fieldInt(ent, cpOfs) == EDICT_TO_PROG(player))
         {
             *reinterpret_cast<int*>(reinterpret_cast<byte*>(&ent->v) + cpOfs * 4) = 0;
