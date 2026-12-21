@@ -17734,3 +17734,45 @@ up no louder than a grunt at 3 m.
   "guns" (yours) and "enemyfire" categories are where a C-style split (the world's peaks under your gun's) would key.
 - **Captures:** `vr_snd_capture`/`_game` now also print how often the limiter acted ("0.5 dB or more off N% of the
   time").
+
+## astrafix: ChatGPT Astra's review of next through a915577ef7, its fixes and follow-ups 1 and 4 (branch agent/astrafix, 2026-12-21)
+
+The review (`docs/vr-port/REVIEW_NEXT_A915.md`, merged from codex/review-a915 with its four commits):
+
+- **Armour above the player after a long session** (7003cfe478, taken): the armour shells' CPU data (keyed by model
+  name, never by a model slot's pointer) is a `mem::Cache` cleared at a game switch and a model reload, no longer at a
+  model slot trim: a trim that kept the `#armor`/`#bridge` meshes had dropped their 33 bone mappings (the plates drawn
+  with identity transforms). Model reloads go through `localEvents::modelsReloaded()` (the armour's derived meshes
+  too). `vr_model_slots keep trim` forces a trim for tests; `plates_trim_test.sh` (flat and VR, 5/5 each).
+- **Trees, flames, glass, panels** (4387900870, taken): the boughs wake near any local seat on the map; a flame's sky
+  is looked at again after a carve; the cut grass clips' overflow trimmed in one pass; the screen-break rays in fixed
+  arrays (no allocation per hit); a world panel's memory peak measured on a resize only.
+- **Tests** (c228641fd5, taken): mp_test.py runs every suite scenario without special links directly (elite,
+  levelkeeps, shootlights, slide_hands, sync were missing); slide_hands waits for B's off-hand gun to be drawn at A;
+  flatthrow's rock turns in place instead of being moved across the wall (which let go of it).
+- **The VC++ runtime's texts** (6b71f66bae, taken): the game has its runtimes linked in (staticlibs); Setup's runtime
+  step and its messages are for the relight and relief tools. Also fixed here: Installer/README.md and INSTALLER.md
+  still said the game imports the DLLs or may not start without them.
+- Ours on top: three includes the review put above files' header comments moved under them.
+
+**Follow-up 1, splitscreen boughs** (`growth::visitSeatsBodies`, vr_growthbodies.cpp): the boughs are one simulation
+stepped in the first view, and took only that view's bodies. They now take every local seat's view on the same map,
+the first view's first, each body told once: an entity by its number (a static one past MAX_EDICTS), a physics body
+by the first eye within reach. One seat in play: unchanged (`visitBodies`). `vr_tree_info`'s Stats gained
+`bodyViews`/`bodiesShared`. The hanging moss needs no change: it gathers its pushers for each view it draws (its UBO per view).
+On the hub every seat's client has every entity (one open area): what differs between views there is the physics
+bodies near each eye (props with brush models, ragdoll limbs) and, on a map with vis, the entities.
+`split_bough_test.sh` (vr_splitbough_test.cpp): two seats on vrstart, seat 2 by the bough farthest from seat 1 (3076
+units), then seat 1 beside it. Before: the boughs took 1 view, 0 bodies told once; after: 2 views, 73 bodies passed
+over as told. **Not shown:** a body only seat 2's eye has actually pushing a bough: the test's health box lands on the
+floor under the bough (vr_physics_spawn puts items on the floor, also at "reach"); its push is printed, not checked.
+
+**Follow-up 4, input during the SteamVR wait** (vr_startmode.cpp waitForSteamVr, in_sdl.c): the wait took the key
+and pad DOWN events and left the releases, the typed text and the mouse clicks queued: after the wait a click made
+in it played in full, a key held across its end came back as a press (its autorepeat), Escape held after cancelling
+opened the menu. Now a press that begins in the wait reaches the game in neither half: its text dropped, its release
+kept back now or after the wait (`startmode::waitTakes`, `VR_StartWaitTakes` first in IN_SendKeyEvents), its
+autorepeats dropped; a pad button pressed in it masked until let go (`IN_HoldOverPads`, the pads are polled). A key
+or button pressed before the wait keeps its release. Escape and a pad's B still stop the wait.
+`startmode_wait_test.sh` (vr_startmode_waittest.cpp), both endings (cancel, found): before, with the first version of the test (H and the pad's X, both owned or unseen in flat play: since Y and paddles), 6 passed 8 failed and 7 passed 7 failed;
+after 16/0 each. The analog triggers alike: one pulled past its press threshold in the wait is released for the game till let go (the test pulls the right one across the end: 17 checks each ending).

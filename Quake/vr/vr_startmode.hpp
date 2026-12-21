@@ -33,7 +33,10 @@ struct StartMode
     bool   failurePage = false; // ... and the player hasn't answered its page yet
     bool   pageOpened  = false; // the page was up once: a console over it since is the player's
     bool   stopped     = false; // the player stopped waiting for SteamVR, this start
-    char   countdown[64]{};
+    // Presses that began while waiting for SteamVR, still held: the game gets neither half (waitForSteamVr, waitTakes)
+    int      heldKeys[16]{}; // SDL scancodes (0: a free place)
+    unsigned heldMouse = 0;  // SDL mouse buttons, a bit each
+    char     countdown[64]{};
 };
 [[nodiscard]] StartMode& current(); // (vr_main.cpp; after VR_Init)
 
@@ -59,6 +62,12 @@ void vrFailed(bool openxr);
 [[nodiscard]] bool waitForSteamVr(double waited, double most, bool headsetFound);
 // The player stopped it during this start: no other runtime is tried.
 [[nodiscard]] bool waitStopped();
+// IN_SendKeyEvents, after a wait: whether a window event is the rest of a press that began in it (an autorepeat,
+// its release, a held key's text), which the game never sees (VR_StartWaitTakes).
+[[nodiscard]] bool waitTakes(const void* sdlEvent);
+// vr_startmode_wait_test (vr_startmode_waittest.cpp): registered, and its step once a frame.
+void registerWaitTest();
+void waitTestFrame();
 
 // VR couldn't start and flat-screen play stands in for it (the menu's Try VR Again).
 [[nodiscard]] bool vrIsOff();

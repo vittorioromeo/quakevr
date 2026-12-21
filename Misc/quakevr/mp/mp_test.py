@@ -3380,7 +3380,7 @@ def slide_hands(s):
     put_at(srv, a, ea, (SLIDE_HANDS_AT[0], SLIDE_HANDS_AT[1] - 50.0, SLIDE_HANDS_AT[2]), 0)
     put_at(srv, b, eb, SLIDE_HANDS_AT, 0)
     b.cmd("impulse 174")
-    b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest, the off gun")
+    reports_until(s, [a], lambda ls: (0, "weapon") in drawn_at(ls[0], eb), "B's off-hand gun drawn at A", tries=60)
     b.cmd("impulse 154")
     reports_until(s, [a], lambda ls: {1, 0} <= {k[0] for k in drawn_at(ls[0], eb) if k[1] == "weapon"}, "both of B's guns drawn at A", tries=60)
     start = SLIDE_HANDS_AT
@@ -16297,7 +16297,12 @@ def in_profile(name, profile):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("test", choices=["maplabels", "flatparry", "seat_matrix", "seat_matrix_listen", "doorloop", "coop", "smoke", "bandwidth", "armed", "hoses", "hoses_poison", "retransmit", "version", "portal_turn", "avatar", "avatarcal", "body", "prefs", "schemes", "propgrip", "grab", "guard", "teleport", "teleport_own", "held", "ground", "campaign", "campaign_listen", "campfollow", "hubmode", "guestpanels", "guestpanels_dedicated", "mapcheck", "flow", "rejoin", "download", "pickup", "forcegrab", "weaponwheel", "melee", "blade", "moves", "flatswim", "climb", "rules", "cosmetics", "flatbody", "slide", "slide_vr", "flatpress", "bodysync", "adspose", "deathbody", "deathlook", "loss", "predict", "predictclimb", "predictslide", "sysgate", "lagcomp", "cmdguard", "disarm", "voice", "dm", "lockstep", "lockstep_dm", "lockstep_throw", "browser", "nethud", "vanish", "fuzz", "guests", "dedicated", "soak", "jitter", "nat", "netsafe", "roomui", "suite", "emptyflood", "spoof", "backoff", "lookup", "roomnonce", "anyaddr", "rejoin_keep", "coopbots", "botgrab", "botgear", "holstersync", "holstersway", "variantowned", "botrevolver", "debugviz", "debugviz_listen", "meleearcs", "ammosync", "coopspawn", "beastmp", "beastmp_dedicated", "wristscore", "wpnsync", "wpnsync_flat", "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit", "ragsync", "foehold", "foeshove", "cutmode", "cutmode_vr", "ropes", "toolsync", "ropeclimb", "pole", "pole_vr", "monkey", "monkey_flat", "attach", "mpsync", "dualreload", "hitflinch", "shoot", "shoot_lag", "overflow", "overflow_coop", "geomod", "geomoddoors", "geomoddoors_ad", "geomodwater", "telecarve", "geomodents", "geomodjoin", "geomodlights", "ropeanchor", "drill", "geomodflood", "geomodobsidian", "cratergrip", "geomodskyhole", "grassfire", "mossfire", "treefire", "slide_grass"])
+    # Suite scenarios with no special link settings also run directly. Keep separate commands and variants here.
+    direct = {name[3:] for name, link in SUITE if not link}
+    direct.update(("doorloop", "smoke", "blade", "soak", "netsafe", "roomui", "suite", "beastmp_dedicated",
+                   "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit",
+                   "ragsync", "foehold", "foeshove", "pole_vr", "monkey_flat", "overflow_coop", "shoot_lag"))
+    ap.add_argument("test", choices=sorted(direct))
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,
                     help="the game folder (id1, quakevr...; default: this checkout's own, the kit's bases/<checkout>/qbase)")

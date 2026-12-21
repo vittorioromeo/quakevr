@@ -89,6 +89,8 @@ struct Stats
     int    alight{0};                // cells now
     float  pushed{0.f};              // the farthest bough's push now (of its length)
     bool   live{false};              // drawn with the boughs' own program
+    int    bodyViews{0};             // the last step's bodies: the local seats' views they were taken from
+    int    bodiesShared{0};          // ... and those passed over as told already (another seat's view had them)
     double lastMs{0.0}, mostMs{0.0}; // frame()
 };
 [[nodiscard]] const Stats& stats();

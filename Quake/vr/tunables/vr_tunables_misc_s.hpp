@@ -135,20 +135,20 @@ inline constexpr Tunable vr_spectator_preview_width{"vr_spectator_preview_width"
 inline constexpr Tunable vr_spectator_preview_x{"vr_spectator_preview_x", "0", tunableValue("0")};
 inline constexpr Tunable vr_spectator_preview_y{"vr_spectator_preview_y", "0", tunableValue("0")};
 inline constexpr Tunable vr_spectator_preview_buttons{"vr_spectator_preview_buttons", "1", tunableValue("1")};
-inline constexpr Tunable vr_soundmix_guns{"vr_soundmix_guns", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_enemyfire{"vr_soundmix_enemyfire", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_explosions{"vr_soundmix_explosions", "0", tunableValue("0")};
+inline constexpr Tunable vr_soundmix_guns{"vr_soundmix_guns", "4", tunableValue("4")};
+inline constexpr Tunable vr_soundmix_enemyfire{"vr_soundmix_enemyfire", "3", tunableValue("3")};
+inline constexpr Tunable vr_soundmix_explosions{"vr_soundmix_explosions", "3", tunableValue("3")};
 inline constexpr Tunable vr_soundmix_impacts{"vr_soundmix_impacts", "0", tunableValue("0")};
 inline constexpr Tunable vr_soundmix_monsters{"vr_soundmix_monsters", "0", tunableValue("0")};
 inline constexpr Tunable vr_soundmix_body{"vr_soundmix_body", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_handling{"vr_soundmix_handling", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_items{"vr_soundmix_items", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_world{"vr_soundmix_world", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_ambient{"vr_soundmix_ambient", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_weather{"vr_soundmix_weather", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_physics{"vr_soundmix_physics", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_interface{"vr_soundmix_interface", "0", tunableValue("0")};
-inline constexpr Tunable vr_soundmix_voice{"vr_soundmix_voice", "0", tunableValue("0")};
+inline constexpr Tunable vr_soundmix_handling{"vr_soundmix_handling", "-1", tunableValue("-1")};
+inline constexpr Tunable vr_soundmix_items{"vr_soundmix_items", "-1", tunableValue("-1")};
+inline constexpr Tunable vr_soundmix_world{"vr_soundmix_world", "-1.5", tunableValue("-1.5")};
+inline constexpr Tunable vr_soundmix_ambient{"vr_soundmix_ambient", "-3.5", tunableValue("-3.5")};
+inline constexpr Tunable vr_soundmix_weather{"vr_soundmix_weather", "-1", tunableValue("-1")};
+inline constexpr Tunable vr_soundmix_physics{"vr_soundmix_physics", "-1", tunableValue("-1")};
+inline constexpr Tunable vr_soundmix_interface{"vr_soundmix_interface", "-2", tunableValue("-2")};
+inline constexpr Tunable vr_soundmix_voice{"vr_soundmix_voice", "1", tunableValue("1")};
 inline constexpr Tunable vr_soundmix_doom{"vr_soundmix_doom", "0", tunableValue("0")};
 #else
 extern Tunable tunables[3928]; // (vr_tunables.cpp) the values now: the defaults, or what tune set

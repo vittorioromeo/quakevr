@@ -340,7 +340,7 @@ client local vr/vr_flathand_test vr/vr_panel vr/vr_poselineup vr/vr_profile_clie
 shared process vr/vr_profile_systems vr/vr_profile vr/vr_perfrec
 server authoritative vr/vr_profile_server
 client local vr/vr_ragdoll_diag vr/vr_seatmenupad_test vr/vr_seatopts_test vr/vr_splithotplug_test
-client local vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick
+client local vr/vr_splitbough_test vr/vr_splitshadow_test vr/vr_splitupscale_test vr/vr_textweaks vr/vr_view vr/vr_vrkick
 server authoritative vr/vr_mem_diag vr/vr_notectx_server vr/vr_svstatus vr/vr_levelexit
 server authoritative vr/vr_poselineup_server
 client local vr/vr_burnfx_test vr/vr_ctrlicons vr/vr_deskaudio vr/vr_floorcal vr/vr_gore vr/vr_highlights
@@ -544,7 +544,7 @@ shared process vr/vr_mapui
 client local vr/vr_permanent_client
 client replicated vr/vr_mapui_client vr/vr_flail
 client local vr/vr_stealth
-client local vr/vr_startmode
+client local vr/vr_startmode vr/vr_startmode_waittest
 server authoritative vr/vr_stealth_server
 client local vr/vr_flashlight
 server authoritative vr/vr_solo_server

@@ -80,7 +80,7 @@ public sealed record VcRuntimeInfo(Version? Installed, Version Required, IReadOn
 {
     public VcRuntimeInfo(Version? installed, Version required) : this(installed, required, []) { }
 
-    /// <summary>The runtime is there, new enough, and so are the DLLs the game imports.</summary>
+    /// <summary>The runtime is there, new enough, and so are the DLLs the tools import.</summary>
     public bool Ok => Installed is not null && Installed >= Required && Problems.Count == 0;
     public const string DownloadUrl = "https://aka.ms/vs/17/release/vc_redist.x64.exe";
 
@@ -93,12 +93,8 @@ public sealed record VcRuntimeInfo(Version? Installed, Version Required, IReadOn
 }
 
 /// <summary>
-/// The Visual C++ 2015-2022 x64 runtime: the engine needs 14.44 or later (older than 14.40 crashes at start in
-/// MSVCP140.dll, docs/INSTALL.md). The game is built with the 14.52 toolset and the DLL C runtime (/MD): it imports
-/// MSVCP140.dll (_Mtx_lock, _Mtx_unlock, _Throw_Cpp_error), VCRUNTIME140.dll and VCRUNTIME140_1.dll, every function of them
-/// exported by 14.44.35211 too (beta 12's check, ROUND28 "beta12"; look again when the toolset changes: Microsoft asks for
-/// a runtime as new as the toolset) (and the Universal CRT's api-ms-win-crt-*, part of Windows 10
-/// and later). mimalloc (Quake/vr/vr_crtheap.c) only took the heap functions out of its imports; the DLLs are the same.
+/// The Windows engine links the C and C++ runtimes statically. Setup still needs the x64 redistributable
+/// for the relighting and relief map tools (docs/vr-port/INSTALLER.md).
 /// The redistributable's registry key (Major/Minor/Bld) says what is installed; the DLLs in System32 are checked too
 /// (a key left by a broken uninstall, or DLLs older than the key).
 /// </summary>
@@ -106,7 +102,7 @@ public static class VcRuntimeDetector
 {
     public static readonly Version Required = new(14, 44);
 
-    /// <summary>The runtime DLLs ironwail.exe imports (dumpbin /dependents).</summary>
+    /// <summary>The runtime DLLs the relight tool imports (dumpbin /dependents).</summary>
     public static readonly IReadOnlyList<string> Dlls = ["msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll"];
 
     public static readonly IReadOnlyList<string> RegistryKeys =

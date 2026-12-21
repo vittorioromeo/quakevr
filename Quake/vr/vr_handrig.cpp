@@ -1,3 +1,4 @@
+#include "vr_local_events.hpp"
 #include "q_types.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -1153,7 +1154,7 @@ void reload_f()
     Mod_ReloadAliasModel(model); // the engine reads the files again; VR_ModelReplacementOk puts the rig in use
     rigModels.reloading = false;
     reset();
-    mem::on(mem::ModelReload); // the registered caches of models' data (vr_mem.hpp)
+    localEvents::modelsReloaded(); // the registered caches of models' data (vr_mem.hpp)
     if (!usable(model))
     {
         Con_Warning(

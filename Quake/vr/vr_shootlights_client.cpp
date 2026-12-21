@@ -19,6 +19,7 @@
 #include "gl_model.h"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Container/InPlaceVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -501,16 +502,17 @@ constexpr int crackPictures = 4; // a screen's broken pictures, its glass each t
             }
         }
     };
-    const glm::vec2                   middle = size * glm::vec2{in(0.3f, 0.7f), in(0.3f, 0.7f)};
-    const int                         rays   = 7 + static_cast<int>(in(0.f, 3.99f));
-    const float                       reach = glm::length(size), step = glm::min(size.x, size.y) * 0.16f;
-    za::Vector<za::Vector<glm::vec2>> ways(static_cast<za::SizeT>(rays));
+    const glm::vec2 middle = size * glm::vec2{in(0.3f, 0.7f), in(0.3f, 0.7f)};
+    const int       rays   = 7 + static_cast<int>(in(0.f, 3.99f));
+    const float     reach = glm::length(size), step = glm::min(size.x, size.y) * 0.16f;
+    // Seven to ten rays, each bounded by the loop below. No per-ray allocations on a hit.
+    za::InPlaceVector<glm::vec2, 40> ways[10];
     for (int r = 0; r < rays; r++)
     {
         float turn = (static_cast<float>(r) + in(-0.35f, 0.35f)) * 6.2831853f / static_cast<float>(rays);
-        za::Vector<glm::vec2>& way = ways[static_cast<za::SizeT>(r)];
+        auto& way  = ways[r];
         way.pushBack(middle);
-        for (float gone = 0.f; gone < reach && way.size() < 40;)
+        for (float gone = 0.f; gone < reach && way.size() < way.capacity();)
         {
             const float     length = step * in(0.7f, 1.5f);
             const glm::vec2 to     = way.back() + glm::vec2{za::cos(turn), za::sin(turn)} * length;
@@ -527,9 +529,9 @@ constexpr int crackPictures = 4; // a screen's broken pictures, its glass each t
     {
         for (int r = 0; r < rays; r++)
         {
-            const za::Vector<glm::vec2>& a = ways[static_cast<za::SizeT>(r)];
-            const za::Vector<glm::vec2>& b = ways[static_cast<za::SizeT>((r + 1) % rays)];
-            const za::SizeT              k = static_cast<za::SizeT>(ring == 3 ? 4 : ring);
+            const auto&     a = ways[r];
+            const auto&     b = ways[(r + 1) % rays];
+            const za::SizeT k = static_cast<za::SizeT>(ring == 3 ? 4 : ring);
             if (in(0.f, 1.f) < 0.75f && k < a.size() && k < b.size())
             {
                 line(a[k], b[k], 0.8f - 0.18f * static_cast<float>(ring), 0.7f - 0.18f * static_cast<float>(ring));
