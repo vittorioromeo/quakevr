@@ -18042,3 +18042,30 @@ test if HDR works and suggest correct OBS settings. Perform a short dry run of r
   marks), make_test_media.py's 128 BPM track, rough_cut.py --length 30: the flash found at 1.967 s in each (the frame
   the log started), 6 clips, every cut within half a frame of a beat, every clip holding its moment, FCPXML 1.8 valid.
   PyAV is in Python 3.13 here (`py -3.13`); `python` (3.14) lacks it.
+
+## stamcheat: Infinite Stamina, a cheat as god's (branch agent/stamcheat, 2026-12-21)
+
+His words: "Can you also add a cheat code for infinite stamina?"
+- **The cheat:** `infstamina` (toggles; `infstamina 1|0` sets), answered "Infinite stamina ON/OFF"; Debug > Cheats and
+  Recording's row Infinite Stamina under God Mode (search: "stamina", "infinite stamina"); the page's state line names
+  it ("On: God, Infinite Stamina"). God's rules (host_cmd.c Host_InfStamina_f beside Host_God_f, sv_user.c's command
+  list): forwarded to the server, refused silently in deathmatch, held until spawned (SV_HeldUntilSpawned), each player
+  his own (a seat's `seat 2 infstamina` is that seat's). Kept with his connection (vr_fatigue.cpp `cheats`, a
+  PerConnection: map changes keep it, joining and leaving clear it); god's flag dies with each map, this one doesn't
+  (a decision: a recording session through several maps). Never in a config or a save.
+- **Every pool:** there is one (QC's `.vr_stamina_used` of vr_parry_stamina_max): parries, shoves, blows, punches,
+  kicks, stomps, leg sweeps, slides, wall jumps, the kdtrig charge, the grapple's reel and climbing all spend it; the
+  tired weight (vr_weight_stamina), the tired run (vr_stamina_speed), the arms' shake and the knockdown's chance read
+  it. No sprint, swim or breath stamina exists (the air under water is Quake's air_finished, untouched). For a cheat's
+  player: VR_Stamina_Left is the pool's size, VR_Stamina_Effort pays in full and spends nothing (no gasp),
+  VR_Stamina_Parry costs nothing (never low, never knocked), climb's staminaOn is false (a hang spends none, never too
+  tired to grip, never slips), and fatigue::serverFrame keeps `.vr_stamina_used` 0 (the gadget's row full; a test's
+  vr_stamina_set can't empty it). The client's gadget, weight and shake follow the server's row as before.
+- **Network:** the version stays 77. The command is a client string; STAT_QVR_MOVESTATE's free bit 64
+  (protocol::moveStateStamina) tells his client the cheat is on for the page's state line (an older server never sets
+  it; an older client ignores it). A beta 13 server answers the command as unknown.
+- **Test:** `Misc/quakevr/stamcheat_test.sh <agent>` (vr_stamcheat_test in vr_fatigue.cpp), three runs side by side on
+  vrropes, flat: on (13 checks: each spend at its cost through the game's own entry points stays full and is paid in
+  full; none left: the run x1.00, the row 100%; two seconds hanging from the rope, vr_rope_flat_test walking into it:
+  100 of 100, not draining), off (13: each spends its cost, the run x0.50, the row 0%, the hang drains 100 -> 96.4),
+  refused (deathmatch 1: no answer, off, spends as off's). 5/0.

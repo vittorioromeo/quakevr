@@ -3741,7 +3741,7 @@ IPv6 or a public room list if he wants them; B10v's VR checks.
   vr_mp_guest_admin is 0)"), unless `vr_mp_guest_admin 1` (default 0, archived; Debug > Network: Guests May Kick and
   Pause); the server's console always may. A client's `ban` (the console's own command) is answered now (cmd.c).
   **Talk**: say, say_team and tell from a guest under QuakeWorld's flood guard (more than 4 in 8 s: silent 10 s, told).
-  **Self-only cheats** (god, notarget, fly, noclip, give, setpos) stay NetQuake's in coop (refused in deathmatch):
+  **Self-only cheats** (god, notarget, fly, noclip, give, setpos; stamcheat: infstamina, the infinite stamina, kept with his connection across maps, vr_fatigue.cpp) stay NetQuake's in coop (refused in deathmatch):
   they change only the player's own game; sv_cheats (the rerelease's) is not consulted.
 - **setpos (single player's code too)**: `setpos 1e30 -1e30 1e30` kept the player at 1e30 (his origin sent to every
   client; `setpos nan` was reset by SV_CheckVelocity); a huge angle overflowed the integer casts writing it. Now
