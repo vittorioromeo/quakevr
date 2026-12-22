@@ -13857,14 +13857,21 @@ def holstersway(s):
         rest[sliders] = still if still is not None and pieces >= 4 else 9.0
         s.note("%s, standing after a stop: %d pieces, farthest %.3f m" % (sliders, pieces, rest[sliders]))
         most[sliders], moved, notes = 0.0, 0, []
-        for label, go in (("strafing left", "vr_mock_stick off -1 0"), ("strafing right", "vr_mock_stick off 1 0"),
-                          ("running", "vr_mock_stick off 0 1"), ("running back", "vr_mock_stick off 0 -1")):
-            since_b = b.mark()
-            a.cmd(go)
-            moved += 1 if wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A %s" % label) else 0
-            worst, pieces = sample(label, 4)
-            a.cmd("vr_mock_stick off 0 0")
-            stands(since_b)
+        for label, x, y in (("strafing left", -1, 0), ("strafing right", 1, 0), ("running", 0, 1), ("running back", 0, -1)):
+            # (Four dashes, a sample in each; the hold puts him back where he began once he stands. With the stick held
+            # over all four samples a slow PC made his way longer: into DM4's lava, dead, and B saw no more of him.)
+            worst, pieces, seen = None, 99, 0
+            for _ in range(4):
+                since_b = b.mark()
+                a.cmd("vr_mock_stick off %d %d" % (x, y))
+                seen += 1 if wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 30, since_b, "B sees A %s" % label) else 0
+                far, n = sample(label, 1)
+                pieces = min(pieces, n)
+                if far is not None and (worst is None or far > worst):
+                    worst = far
+                a.cmd("vr_mock_stick off 0 0")
+                stands(since_b)
+            moved += 1 if seen == 4 else 0
             notes.append("%s %s" % (label, "none" if worst is None else "%.3f" % worst))
             most[sliders] = max(most[sliders], worst if worst is not None and pieces >= 4 else 9.0)
         s.check("%s: B has seen A move off each time (strafing left and right, running forth and back)" % sliders,
