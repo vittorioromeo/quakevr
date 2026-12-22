@@ -38,6 +38,7 @@
 #include "vr_profile.h"
 #include "vr_hull_internal.hpp"
 #include "vr_geom.hpp"
+#include "vr_geomod.hpp"
 #include "vr_alloccount.hpp"
 #include "vr_brushes.hpp"
 #include "vr_diskcache.hpp"
@@ -4350,7 +4351,11 @@ int subOf(Brushes& b, int index)
     {
         return known; // the world's, but none of its submodels (not expected)
     }
-    joinBackground(); // (the trees compiled in play read b: its layout changes here)
+    // b's lists grow here: every job that reads them ends first (once a model; with no job running, nothing waits).
+    joinBackground();          // (the trees compiled in play)
+    joinCarved();              // (the next carve's pieces: kept for setCarved)
+    geomod::joinHullReaders(); // (a crater's promote, the classification: kept too)
+    brushes::syncLighting();   // (the brush light's bake traces the carved world)
     const bool audit  = vr_hull_audit.value != 0.f;
     const auto before = audit ? alloccount::statsThisThread() : alloccount::Stats{};
     const auto base   = static_cast<za::U32>(b.leafBrush.size());
