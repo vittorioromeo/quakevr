@@ -2030,7 +2030,7 @@ QVR_CVAR(vr_wounds_own_res, "0", CVAR_ARCHIVE)     // your own body's and hands'
 QVR_CVAR(vr_wounds_bump_burns, "3", CVAR_ARCHIVE)     // ... the relief of their burns and char (crusted, cracked), times the default (0 flat)
 QVR_CVAR(vr_wounds_bump_blood, "1.5", CVAR_ARCHIVE)     // ... and of their bleeding wounds (sunk into the skin), times the default (0 flat)
 QVR_CVAR(vr_wounds_blood_alpha, "0.8", CVAR_ARCHIVE)   // how opaque painted blood is over the skins (0..1)
-QVR_CVAR(vr_wounds_debug, "0", CVAR_NONE)           // 1: print each wound painted
+QVR_CVAR(vr_wounds_debug, "0", CVAR_NONE)           // 1: print each wound painted; -1: your body's and hands' masks painted and cooled all in one frame (a test's control)
 QVR_CVAR(vr_drips, "1", CVAR_ARCHIVE)                // water (and slime) dripping off what was in it once out: you, your hands and weapons, monsters, corpses, gibs, props (vr_drips.cpp; vr_drips_* tuning)
 QVR_CVAR(vr_drips_debug, "0", CVAR_NONE)            // 1: print each wet thing coming out of its liquid and drying; 2: each drop too
 // Debug > Profiling and Memory > Wound Painting Budget: the wounds' events painted at most this many ms of a frame (a

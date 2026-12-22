@@ -189,15 +189,26 @@ struct PendingPaint
     za::Vector<Splat> splats;
 };
 
+// A paint of burns alone on one layer of your own body or hand, drawn on one of the next frames (ownFrame): where its
+// thing was as it was struck, its splats moved on with it.
+struct LaterPaint
+{
+    PendingPaint paint;
+    int          in{-1}; // its layer, and the side it takes (layersOf)
+    int          side{-1};
+    glm::vec3    at{0.f};
+};
+
 struct WoundScratch
 {
     za::Vector<Splat> splats; // a wound's, a bloodied head's, a smear's, a splash's (each made and painted at once)
     za::Vector<Splat> blown;  // a blow's spatter put on the side of what struck (facingBlow)
     za::Vector<PendingPaint> pending; // the frame's paints not drawn yet (flushPaints), and those being drawn
     za::Vector<PendingPaint> drawing;
+    za::Vector<LaterPaint>   later;
     auto                     members()
     {
-        return mem::list(splats, blown, pending, drawing);
+        return mem::list(splats, blown, pending, drawing, later);
     }
 };
 mem::Scratch<WoundScratch> woundsScratch{"wounds"};
@@ -461,7 +472,8 @@ namespace detail
 {
 void attach(GLenum target, int layer)
 {
-    flushPaints(); // (what is queued drawn first: a subtract, a wash, a read back after it)
+    flushPaints();    // (what is queued drawn first: a subtract, a wash, a read back after it)
+    drawLater(layer); // (and what waits for a later frame, on this layer)
     GL_FramebufferTextureLayerFunc(target, GL_COLOR_ATTACHMENT0, textureOf(layer), 0, layerIn(layer));
 }
 } // namespace detail
@@ -485,6 +497,7 @@ namespace
 void releaseTexture()
 {
     woundsScratch.pending.clear(); // (their layers gone)
+    woundsScratch.later.clear();
     if (array)
     {
         GL_DeleteNativeTexture(array);
@@ -634,7 +647,8 @@ void target(int layer, const Mask& m)
 
 // Takes `amount` (0..1 each: r g b a) off every texel of mask `layer` (all of its layer: 1 clears it; your body's: both
 // sides), and its blood off the blood on it that isn't its own (a fine mask's), unless `ownOnly` (healing).
-void subtract(int layer, const glm::vec4& amount, bool ownOnly = false)
+// `only`: that one of its layers (layersOf) alone.
+void subtract(int layer, const glm::vec4& amount, bool ownOnly = false, int only = -1)
 {
     begin();
     const Mask& m = masks[static_cast<za::SizeT>(layer)];
@@ -653,6 +667,10 @@ void subtract(int layer, const glm::vec4& amount, bool ownOnly = false)
     const bool other = !ownOnly && amount.r > 0.f && hasOther(layer);
     for (int k = 0; k < n * (other ? 2 : 1); k++)
     {
+        if (only >= 0 && k != only)
+        {
+            continue;
+        }
         if (k < n)
         {
             attach(GL_DRAW_FRAMEBUFFER, in[k]);
@@ -771,9 +789,94 @@ void targetAs(const Mask& m, const entity_t* e, const entity_t* as)
     glViewport(0, 0, m.w, as == e ? m.h : static_cast<int>(za::lround(static_cast<float>(m.h) * partRows(as, e))));
 }
 
+// One layer's draw of a mask's queued paints (`in`, `side`: layersOf's).
+void drawPaint(const PendingPaint& p, const int in, const int side)
+{
+    const Mask& m = masks[static_cast<za::SizeT>(p.layer)];
+    entity_t*   as[2];
+    const int   drawn = drawnAs(p.e, as);
+    target(in, m);
+    if (p.other) // (blood that isn't yours: its own channel, healing leaves it)
+    {
+        attachBlood(GL_DRAW_FRAMEBUFFER, in);
+    }
+    for (int d = 0; d < drawn; d++)
+    {
+        targetAs(m, p.e, as[d]);
+        for (za::SizeT i = 0; i < p.splats.size(); i += maxSplats)
+        {
+            const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, p.splats.size() - i));
+            GL_BlendEquationFunc(GL_MAX);
+            paintModel(as[d], n, &p.splats[i].v[0].x, side);
+        }
+    }
+}
+
+// The control of the tests and the measures: every paint and step in its own frame, on every mask, as it was.
+[[nodiscard]] bool allAtOnce()
+{
+    return vr_wounds_debug.value < 0.f;
+}
+
+// Whether `p` may wait a few frames: burns alone, on your own body or hands. A draw into a mask loads and stores its
+// whole layer on the Quest, and a flame's burns took one of each of your body's two and your hands' in the same frame.
+[[nodiscard]] bool mayWait(const PendingPaint& p)
+{
+    if (allAtOnce() || p.other || !masks[static_cast<za::SizeT>(p.layer)].view)
+    {
+        return false;
+    }
+    for (const Splat& s : p.splats)
+    {
+        if (static_cast<int>(s.v[1].w + 0.5f) != 1)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Waiting paint `i` drawn, where its thing is now.
+void drawLaterAt(const za::SizeT i)
+{
+    LaterPaint l = ZA_MOVE(woundsScratch.later[i]);
+    woundsScratch.later.erase(woundsScratch.later.begin() + i); // (first: attach asks for its layer's)
+    const glm::vec3 moved = geom::vec(l.paint.e->origin) - l.at;
+    for (Splat& s : l.paint.splats)
+    {
+        s.v[0] += glm::vec4{moved, 0.f};
+        s.v[3] += glm::vec4{moved, 0.f}; // (its noise with it: PaintBurn)
+    }
+    const bool alone = !painting; // (a read back between two frames)
+    begin();
+    drawPaint(l.paint, l.in, l.side);
+    GL_BlendEquationFunc(GL_FUNC_ADD);
+    if (alone)
+    {
+        end();
+    }
+}
+
 } // namespace
 namespace detail
 {
+// The paints waiting on layer `in` drawn (before anything else reads it or takes off it).
+void drawLater(const int in)
+{
+    for (za::SizeT i = 0; i < woundsScratch.later.size();)
+    {
+        if (woundsScratch.later[i].in == in)
+        {
+            drawLaterAt(i);
+            i = 0;
+        }
+        else
+        {
+            i++;
+        }
+    }
+}
+
 // The frame's paints drawn (paint's PendingPaint): before anything else binds a mask (attach: a subtract, a wash, a
 // read back), a mask is freed or the frame's painting ends.
 void flushPaints()
@@ -787,27 +890,19 @@ void flushPaints()
     woundsScratch.pending.clear();
     for (const PendingPaint& p : drawing)
     {
-        int       in[2], side[2];
-        const int count = layersOf(p.layer, in, side);
-        entity_t* as[2];
-        const int drawn = drawnAs(p.e, as);
+        int        in[2], side[2];
+        const int  count = layersOf(p.layer, in, side);
+        const bool wait  = mayWait(p);
         for (int k = 0; k < count;
              k++) // (your body's: its left side and middle into its layer, its right side into the last)
         {
-            target(in[k], masks[static_cast<za::SizeT>(p.layer)]);
-            if (p.other) // (blood that isn't yours: its own channel, healing leaves it)
+            if (wait)
             {
-                attachBlood(GL_DRAW_FRAMEBUFFER, in[k]);
+                woundsScratch.later.pushBack(LaterPaint{p, in[k], side[k], geom::vec(p.e->origin)});
             }
-            for (int d = 0; d < drawn; d++)
+            else
             {
-                targetAs(masks[static_cast<za::SizeT>(p.layer)], p.e, as[d]);
-                for (za::SizeT i = 0; i < p.splats.size(); i += maxSplats)
-                {
-                    const int n = static_cast<int>(za::min<za::SizeT>(maxSplats, p.splats.size() - i));
-                    GL_BlendEquationFunc(GL_MAX);
-                    paintModel(as[d], n, &p.splats[i].v[0].x, side[k]);
-                }
+                drawPaint(p, in[k], side[k]);
             }
         }
     }
@@ -843,7 +938,20 @@ void paint(int layer, entity_t* e, const za::Vector<Splat>& splats)
         to->other = other;
         to->splats.clear();
     }
-    to->splats.insert(to->splats.end(), splats.data(), splats.data() + splats.size());
+    for (const Splat& s : splats)
+    {
+        // (your body's and hands' wounds are each painted on all three, bridgeOwnWound: the same splat comes thrice)
+        bool have = false;
+        for (za::SizeT i = 0; i < to->splats.size() && !have && !allAtOnce(); i++)
+        {
+            const Splat& o = to->splats[i];
+            have = o.v[0] == s.v[0] && o.v[1] == s.v[1] && o.v[2] == s.v[2] && o.v[3] == s.v[3] && o.v[4] == s.v[4];
+        }
+        if (!have)
+        {
+            to->splats.pushBack(s);
+        }
+    }
     masks[static_cast<za::SizeT>(layer)].painted = vr_gametime;
     for (const Splat& s : splats)
     {
@@ -948,6 +1056,10 @@ constexpr float boxTexels = 2.5f; // a unit (the monsters' skins' about 2)
 void freeMask(int layer)
 {
     flushPaints(); // (a queued paint reads its mask's size and model)
+    woundsScratch.later.erase(za::removeIf(woundsScratch.later.begin(),
+                                           woundsScratch.later.end(),
+                                           [layer](const LaterPaint& l) { return l.paint.layer == layer; }),
+                              woundsScratch.later.end());
     Mask& m = masks[static_cast<za::SizeT>(layer)];
     if (m.ent)
     {
@@ -1483,18 +1595,67 @@ void onLiquid(Mask& m, const Event& ev)
     m.liquid    = ev.extra == 1 ? 1 : 0;
 }
 
+// How far from its centre a splat can paint (vr_glsl_alias.h QVR_WOUND_PAINT_FS): a burn's and a blast's radius; a
+// wound's drops (2.22 radii, drawn out along it), its depth and its run. The other shapes' (liquids, rain): no end.
+[[nodiscard]] float splatReach(const Splat& s)
+{
+    const int shape = static_cast<int>(s.v[1].w + 0.5f);
+    if (shape == 1 || shape == 2)
+    {
+        return s.v[0].w;
+    }
+    return shape == 0 ? s.v[0].w * 2.3f * za::max(s.v[4].z, 1.f) + s.v[4].x + s.v[4].w * 2.f : 1e30f;
+}
+
+// Whether any of `splats` can paint on `e`, a player's hand (its arm's and hand's capsules in `caps`, those of the hand
+// drawn nearest; handMargin: how far its mesh may stand out of them). True for the body, or with none of them known.
+// A paint is a draw of the whole model into its whole mask, which the Quest loads and stores whole: a burning player's
+// flames, three a half second, were each painted into both hands' masks too, mostly far from them.
+constexpr float    handMargin = 6.f;
+[[nodiscard]] bool splatsReach(const entity_t* e, const PlayerCapsules* caps, const za::Vector<Splat>& splats)
+{
+    if (!caps || !modelmeta::has(e->model, modelmeta::Trait::Hand) || allAtOnce())
+    {
+        return true;
+    }
+    int   hand = -1;
+    float best = 1e30f;
+    for (const Capsule& c : *caps)
+    {
+        const glm::vec3 at = geom::vec(e->origin);
+        const float     d  = glm::distance(at, closestOnSegment(at, c.a, c.b));
+        if ((c.part == selfshot::PartOffHand || c.part == selfshot::PartMainHand) && d < best)
+        {
+            best = d;
+            hand = c.part;
+        }
+    }
+    for (const Capsule& c : *caps)
+    {
+        for (za::SizeT i = 0; (c.part == hand || c.part == hand - 1) && i < splats.size(); i++)
+        {
+            const glm::vec3 at{splats[i].v[0]};
+            if (glm::distance(at, closestOnSegment(at, c.a, c.b)) < c.r + handMargin + splatReach(splats[i]))
+            {
+                return true;
+            }
+        }
+    }
+    return hand < 0;
+}
+
 // The body and its hands are distinct models but one skin surface. Paint the very same world-space splats on
 // the neighbour models, so a wound at their shared wrist has the same noise and edges on each side of the seam.
 } // namespace
 namespace detail
 {
-void bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats)
+void bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats, const selfshot::Capsules* caps)
 {
     entity_t* own[3]{};
     view::woundTargets(own);
     for (entity_t* e : own)
     {
-        if (!e || e == source)
+        if (!e || e == source || !splatsReach(e, caps, splats))
         {
             continue;
         }
@@ -1553,8 +1714,9 @@ void wound(const Target& t, const Event& ev)
     {
         return;
     }
-    Mask&              m      = masks[static_cast<za::SizeT>(layer)];
-    za::Vector<Splat>& splats = woundsScratch.splats;
+    Mask&              m         = masks[static_cast<za::SizeT>(layer)];
+    const float        hotBefore = m.hotLeft;
+    za::Vector<Splat>& splats    = woundsScratch.splats;
     splats.clear();
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
 
@@ -1787,10 +1949,17 @@ void wound(const Target& t, const Event& ev)
     }
     splats.erase(za::removeIf(splats.begin(), splats.end(), [](const Splat& s) { return !paintsAnything(s); }),
                  splats.end());
-    paint(layer, t.ent, splats);
+    if (splatsReach(t.ent, t.capsules, splats))
+    {
+        paint(layer, t.ent, splats);
+    }
+    else
+    {
+        m.hotLeft = hotBefore; // (no ember on it: nothing to cool)
+    }
     if (t.view)
     {
-        bridgeOwnWound(t.ent, splats);
+        bridgeOwnWound(t.ent, splats, t.capsules);
     }
 }
 
@@ -3901,9 +4070,49 @@ void steps(float dt)
             take.r = take.g = h;
             m.heal -= h;
         }
-        if (take != glm::vec4{0.f})
+        if (take != glm::vec4{0.f} && m.view && !allAtOnce())
+        {
+            m.owed[0] += take;
+            m.owed[1] += take;
+        }
+        else if (take != glm::vec4{0.f})
         {
             subtract(i, take, true); // (healing: your own wounds', not the blood on you that isn't yours)
+        }
+    }
+}
+
+// Your own body's and hands' masks, one layer a frame: a waiting burn's paint, else what drying, cooling and healing
+// owe one (steps). All four layers in the step's frame were a spike of the Quest's GPU, ten times a second while burning.
+void ownFrame()
+{
+    flushPaints(); // (this frame's burns to wait their turn)
+    if (!woundsScratch.later.empty())
+    {
+        do
+        {
+            drawLaterAt(0);
+        } while (woundsScratch.later.size() > 12); // (more than come of one step: no falling behind)
+        return;
+    }
+    for (int i = 0; i < maskCount(); i++)
+    {
+        Mask& m = masks[static_cast<za::SizeT>(i)];
+        if (!m.ent || !m.view)
+        {
+            continue;
+        }
+        int       in[2], side[2];
+        const int n = layersOf(i, in, side);
+        for (int k = 0; k < n; k++)
+        {
+            if (m.owed[k] != glm::vec4{0.f})
+            {
+                const glm::vec4 take = m.owed[k];
+                m.owed[k]            = glm::vec4{0.f};
+                subtract(i, take, true, k);
+                return;
+            }
         }
     }
 }
@@ -3974,6 +4183,7 @@ void playerState()
         {
             subtract(i, glm::vec4{1.f});
             m.wetLeft = m.hotLeft = m.heal = 0.f;
+            m.owed[0] = m.owed[1] = glm::vec4{0.f};
         }
         else
         {
@@ -4253,6 +4463,7 @@ void frame()
         lastTick = now;
     }
     detail::rainTestFrame();
+    ownFrame();
     end(); // (the water dripping off what is wet: vr_drips.cpp, its own frame)
     lastPaintMs = static_cast<float>((Sys_DoubleTime() - t0) * 1000.0);
     if (lastPaintMs > 4.f)
@@ -4296,6 +4507,7 @@ void clear()
         masks[static_cast<za::SizeT>(i)] = Mask{};
     }
     maskOf.clear();
+    woundsScratch.later.clear();
     resetGear();
     events.clear();
     clearQueue();
