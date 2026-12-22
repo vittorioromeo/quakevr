@@ -118,6 +118,7 @@
 #include "vr_seat.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_gear_net.hpp"
+#include "vr_voice.hpp"
 
 namespace qvr::gearNet
 {
@@ -2332,6 +2333,10 @@ void parseCalibration()
     {
         copies().cal.of[ent]  = c;
         copies().cal.has[ent] = has;
+        if (has && c.v[calVoice] == 1)
+        {
+            voice::heardSoon();
+        }
     }
 }
 

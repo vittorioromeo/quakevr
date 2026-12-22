@@ -27,10 +27,12 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
+#include "host.h"
 #include "q_sound.h"
 #include "vr_engine_sound.hpp"
 #include "vr_files.hpp"
 #include "vr_grunts.hpp"
+#include "vr_jobs.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "vr_mpavatar.hpp"
 
@@ -121,12 +123,43 @@ struct Mark
     bool   voiced{false};
 };
 
-// The loads transformed this session (VR_SndVoice; the main thread's): vr_voice_info.
+// What a voice sound's transform is made from: its samples and the settings it is made with.
+struct Recipe
+{
+    za::Vector<float> in; // -1..1 at inRate
+    int               inRate{0};
+    int               outRate{0};
+    float             semitones{0.f};
+    float             formantPercent{0.f};
+    float             voicing{0.f};
+
+    [[nodiscard]] bool operator==(const Recipe& o) const
+    {
+        return inRate == o.inRate && outRate == o.outRate && semitones == o.semitones &&
+               formantPercent == o.formantPercent && voicing == o.voicing && in == o.in;
+    }
+};
+
+// A feminine copy being made on the job pool, before its sound is loaded (VR_SndVoice takes it).
+struct Ahead
+{
+    Recipe                          recipe;
+    jobs::Future<za::Vector<float>> made;
+};
+
+// The loads transformed this session (VR_SndVoice; the main thread's): vr_voice_info. And the copies made ahead of
+// their first use (voice::prepare, voice::frame): one table for all seats, as the known sounds' is.
 struct LoadStats
 {
     int    count{0};
-    double seconds{0.0};      // their transforms' time
+    double seconds{0.0};      // the main thread's time on them
     double audioSeconds{0.0}; // the sounds' length
+
+    za::Array<Ahead, sizeof voiceSounds / sizeof voiceSounds[0]> ahead; // voiceSounds' copies under way
+    int    takenAhead{0};                                               // of `count`, those the pool had made or begun
+    bool   making{false};                                               // voice::frame has some left to make
+    int    next{0};                                                     // the next of voiceSounds for it to begin
+    double from{0.0}; // the realtime it goes on at (a setting being dragged)
 };
 // seat-shared: a test's
 LoadStats loadStats;
@@ -156,6 +189,11 @@ constexpr const char* hearSounds[] =
     return za::clamp(vr_voice_formant.value, -30.f, 50.f);
 }
 
+[[nodiscard]] float voicingSetting()
+{
+    return za::clamp(vr_voice_voicing.value, 0.05f, 0.9f);
+}
+
 // What the transform asks of the sound `name`. A derived copy (VR_SndDerived) comes to it already played slower, its pitch
 // and formants lower with it, a man's grunt made heavier, and that took back what the voice gives: the deeper jump's grunt
 // (the lifts' and throws' grunt, vr_foegrab_throw_grunt_sound 2), 0.8, ended 4.5 - 3.9 = 0.6 semitones over the man's
@@ -178,16 +216,15 @@ struct VoiceShift
 // ----------------------------------------------------------------------------
 // The transform's steps
 
-[[nodiscard]] za::Vector<Frame> analysePitch(const za::Vector<float>& x, const int rate)
+[[nodiscard]] za::Vector<Frame> analysePitch(const za::Vector<float>& x, const int rate, const float threshold)
 {
-    const int   n         = static_cast<int>(x.size());
-    const int   maxLag    = static_cast<int>(static_cast<float>(rate) / minF0);
-    const int   minLag    = za::max(2, static_cast<int>(static_cast<float>(rate) / maxF0));
-    const int   window    = maxLag;
-    const int   span      = window + maxLag;
-    const int   hop       = za::max(1, static_cast<int>(static_cast<float>(rate) * hopSeconds + 0.5f));
-    const float threshold = za::clamp(vr_voice_voicing.value, 0.05f, 0.9f);
-    float       peak      = 0.f;
+    const int n      = static_cast<int>(x.size());
+    const int maxLag = static_cast<int>(static_cast<float>(rate) / minF0);
+    const int minLag = za::max(2, static_cast<int>(static_cast<float>(rate) / maxF0));
+    const int window = maxLag;
+    const int span   = window + maxLag;
+    const int hop    = za::max(1, static_cast<int>(static_cast<float>(rate) * hopSeconds + 0.5f));
+    float     peak   = 0.f;
     for (const float v : x)
     {
         peak = za::max(peak, za::abs(v));
@@ -543,9 +580,33 @@ qboolean isVoiceC(const char* name)
     return voice::isVoice(name) ? true : false;
 }
 
+void makeSoon(const double delay)
+{
+    loadStats.making = true;
+    loadStats.next   = 0;
+    loadStats.from   = realtime + delay;
+}
+
 void onSettingChanged(cvar_t*)
 {
     S_FlushSfxNamed(isVoiceC);
+    if (vr_voice.value >= 0.5f || loadStats.count > 0) // (or another player's copies were made, and freed just now)
+    {
+        makeSoon(0.5); // (a slider being dragged: once it rests)
+    }
+}
+
+[[nodiscard]] Recipe recipeOf(const char* name, za::Vector<float>&& in, const int inRate, const int outRate)
+{
+    const VoiceShift shift = voiceShift(name);
+    return {ZA_MOVE(in), inRate, outRate, shift.semitones, shift.formantPercent, voicingSetting()};
+}
+
+[[nodiscard]] za::Vector<float> cook(const Recipe& r)
+{
+    za::Vector<float> out;
+    voice::transform(r.in, r.inRate, r.outRate, r.semitones, r.formantPercent, r.voicing, out);
+    return out;
 }
 
 // ----------------------------------------------------------------------------
@@ -577,10 +638,52 @@ bool loadGameSound(const char* name, za::Vector<float>& samples, int& rate)
     return ok;
 }
 
+[[nodiscard]] za::String copyName(const za::SizeT i)
+{
+    return za::String{va("vr/fem/%s", voiceSounds[i])};
+}
+
+// voiceSounds[i]'s feminine copy begun on the job pool: its file read here, the transform there.
+void beginAhead(const za::SizeT i)
+{
+    za::Vector<float> in;
+    int               rate = 0;
+    Ahead&            a    = loadStats.ahead[i];
+    if (!a.made.valid() && loadGameSound(voiceSounds[i], in, rate))
+    {
+        a.recipe = recipeOf(copyName(i).cStr(), ZA_MOVE(in), rate, mixRate());
+        a.made   = jobs::async([r = a.recipe] { return cook(r); });
+    }
+}
+
+// The copy loaded (VR_SndVoice takes what the pool made of it, or is making), what was made of it let go.
+void loadAhead(const za::SizeT i)
+{
+    S_PrecacheSound(copyName(i).cStr());
+    loadStats.ahead[i] = {};
+}
+
+// What the pool made of the copy `name`, waited for if it is still under way; false: nothing, or of other samples or
+// settings (a mod's own sound, a setting changed since).
+[[nodiscard]] bool takeAhead(const char* name, const Recipe& r, za::Vector<float>& out)
+{
+    const char* base = voice::feminineBase(name);
+    for (za::SizeT i = 0; i < loadStats.ahead.size(); i++)
+    {
+        Ahead& a = loadStats.ahead[i];
+        if (a.made.valid() && !q_strcasecmp(base, voiceSounds[i]) && a.recipe == r)
+        {
+            out = a.made.get();
+            return true;
+        }
+    }
+    return false;
+}
+
 // The middle 40% of a sound's voiced frames' median pitch (Hz), 0 if none.
 [[nodiscard]] float medianPitch(const za::Vector<float>& x, const int rate)
 {
-    const za::Vector<Frame> frames = analysePitch(x, rate);
+    const za::Vector<Frame> frames = analysePitch(x, rate, voicingSetting());
     za::Vector<float>       periods;
     for (za::SizeT f = frames.size() * 3 / 10; f < frames.size() * 7 / 10; f++)
     {
@@ -785,7 +888,7 @@ void feminineMeasure(const char* name, const int outRate, float& pitch, float& c
         return;
     }
     const VoiceShift shift = voiceShift(name);
-    voice::transform(sound, rate, outRate, shift.semitones, shift.formantPercent, out);
+    voice::transform(sound, rate, outRate, shift.semitones, shift.formantPercent, voicingSetting(), out);
     pitch    = medianPitch(out, outRate);
     centroid = spectralCentroid(out, outRate);
 }
@@ -803,7 +906,7 @@ void transformPcm(const char*        name,
     za::Vector<float> in;
     decode(pcm, width, samples, in);
     const VoiceShift shift = voiceShift(name);
-    voice::transform(in, rate, outRate, shift.semitones, shift.formantPercent, out);
+    voice::transform(in, rate, outRate, shift.semitones, shift.formantPercent, voicingSetting(), out);
     if (clipped)
     {
         *clipped = 0;
@@ -919,7 +1022,7 @@ void voiceTest_f()
         const float f0After  = medianPitch(down, rate);
         int         loud     = 0;
         int         voiced   = 0;
-        for (const Frame& fr : analysePitch(sound, rate))
+        for (const Frame& fr : analysePitch(sound, rate, voicingSetting()))
         {
             loud += fr.loud ? 1 : 0;
             voiced += fr.voiced ? 1 : 0;
@@ -1110,7 +1213,7 @@ void export_f()
             continue;
         }
         za::Vector<float> out;
-        voice::transform(sound, rate, outRate, semitonesSetting(), formantSetting(), out);
+        voice::transform(sound, rate, outRate, semitonesSetting(), formantSetting(), voicingSetting(), out);
         const char* base = ZA_STRRCHR(exported[e], '/') + 1;
         char        stem[64];
         q_strlcpy(stem, base, sizeof stem);
@@ -1149,12 +1252,13 @@ void hear_f()
 void info_f()
 {
     Con_Printf(
-        "vr_voice %s (pitch +%.2f semitones, formants +%.0f%%): %d sounds transformed as they loaded, %.2f s of "
-        "sound in %.1f ms\n",
+        "vr_voice %s (pitch +%.2f semitones, formants +%.0f%%): %d sounds transformed as they loaded (%d made "
+        "ahead), %.2f s of sound in %.1f ms of the main thread's\n",
         vr_voice.value >= 0.5f ? "feminine" : "masculine",
         semitonesSetting(),
         formantSetting(),
         loadStats.count,
+        loadStats.takenAhead,
         loadStats.audioSeconds,
         loadStats.seconds * 1000.0);
 }
@@ -1204,14 +1308,77 @@ void transform(const za::Vector<float>& in,
                const int                outRate,
                const float              semitones,
                const float              formantPercent,
+               const float              voicing,
                za::Vector<float>&       out)
 {
     const double      ratio = static_cast<double>(outRate) / static_cast<double>(inRate);
     za::Vector<float> up;
     resample(in, ratio, up);
-    const za::Vector<Frame> frames = analysePitch(in, inRate);
+    const za::Vector<Frame> frames = analysePitch(in, inRate, voicing);
     const za::Vector<Mark>  marks  = placeMarks(up, frames, ratio, inRate, outRate);
     synthesise(up, marks, static_cast<double>(za::exp2(semitones / 12.f)), 1.0 + formantPercent / 100.0, out);
+}
+
+void prepare()
+{
+    if (vr_voice.value < 0.5f || !shm)
+    {
+        return;
+    }
+    for (za::SizeT i = 0; i < loadStats.ahead.size(); i++)
+    {
+        if (!S_SoundLoaded(copyName(i).cStr()))
+        {
+            beginAhead(i);
+        }
+    }
+    for (za::SizeT i = 0; i < loadStats.ahead.size(); i++)
+    {
+        loadAhead(i);
+    }
+    loadStats.making = false;
+}
+
+void heardSoon()
+{
+    if (!loadStats.making)
+    {
+        makeSoon(0.0);
+    }
+}
+
+void frame()
+{
+    if (!loadStats.making || realtime < loadStats.from || !shm)
+    {
+        return;
+    }
+    // One made taken in, one more begun: a file read and a copy each, never a transform.
+    bool left = false;
+    bool took = false;
+    for (za::SizeT i = 0; i < loadStats.ahead.size(); i++)
+    {
+        if (!took && loadStats.ahead[i].made.ready())
+        {
+            loadAhead(i);
+            took = true;
+        }
+        left = left || loadStats.ahead[i].made.valid();
+    }
+    const auto next = static_cast<za::SizeT>(loadStats.next);
+    if (next < loadStats.ahead.size())
+    {
+        left = true;
+        if (!loadStats.ahead[next].made.valid()) // (one still under way at the settings before: once it is let go)
+        {
+            if (!S_SoundLoaded(copyName(next).cStr()))
+            {
+                beginAhead(next);
+            }
+            loadStats.next++;
+        }
+    }
+    loadStats.making = left;
 }
 
 void init()
@@ -1247,9 +1414,16 @@ extern "C" short* VR_SndVoice(
     const double      t0 = Sys_DoubleTime();
     za::Vector<float> in;
     decode(pcm, width, samples, in);
+    const Recipe      recipe = recipeOf(name, ZA_MOVE(in), rate, outRate);
     za::Vector<float> out;
-    const VoiceShift  shift = voiceShift(name);
-    qvr::voice::transform(in, rate, outRate, shift.semitones, shift.formantPercent, out);
+    if (takeAhead(name, recipe, out))
+    {
+        loadStats.takenAhead++;
+    }
+    else
+    {
+        out = cook(recipe);
+    }
     if (out.empty())
     {
         return nullptr;

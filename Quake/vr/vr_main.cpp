@@ -2437,6 +2437,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"gunfire layers", gunsfx::prepare}, // (the shots' thumps, tails, casings: made as they load)
     {"impact sounds", impacts::prepare}, // (the surfaces' hit sounds: made as they load)
     {"gore sounds", goresound::prepare},
+    {"feminine voice", voice::prepare}, // (the first pain's or jump's frame transformed it)
     {"auto pump", autopump::prepare},
     {"AD crossbow", adcrossbow::prepare}, // AD support: its next bolt's sound
     {"Widowmaker", adweapons::prepare},   // AD support: its barrels' motor
@@ -3289,6 +3290,7 @@ extern "C" void VR_BeginFrame()
         {
             QVR_TRACY_SCOPE(zoneNotesTips, "texts: notes, tips, highlights");
             voicenotes::frame();  // after the clear: its indicator is queued anew each frame
+            voice::frame();       // the feminine voice's sounds made ahead of their first use (vr_voice.cpp)
             voicechat::frame();   // (multiplayer: capture, play-out, the talking indicators, B10v)
             coopmarkers::frame(); // the other players' markers in a headset (vr_coop_markers); its test
             msgtokens::frame();   // vr_msgtokens_test's run (before the tips queue their texts)
