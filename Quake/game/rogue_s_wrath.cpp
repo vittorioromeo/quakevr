@@ -13,6 +13,7 @@
 #include "gview/rogue_s_wrath.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -1686,15 +1687,15 @@ void overlord_die17 (Ent self)
 	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, self->origin);
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
-	qc::WriteByte (G->cVR_OffHand, 4.0f);
+	qc::WriteByte (to::everyoneLossy (), 4.0f);
 	// ol_toss("progs/s_wrtgb2.mdl");
 	qc::ol_toss (self, qstr::progs_s_wrtgb2_mdl);
 	// ol_toss("progs/s_wrtgb3.mdl");
@@ -1721,15 +1722,15 @@ void overlord_die18 (Ent self)
 	// counter = 2;
 	counter = 2.0f;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, self->origin);
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
-	qc::WriteByte (G->cVR_OffHand, 4.0f);
+	qc::WriteByte (to::everyoneLossy (), 4.0f);
 	// while(counter>0)
 	for (;;)
 	{
@@ -1762,15 +1763,15 @@ void overlord_die19 (Ent self)
 	// counter = 2;
 	counter = 2.0f;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, self->origin);
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteByte(MSG_BROADCAST, 4);
-	qc::WriteByte (G->cVR_OffHand, 4.0f);
+	qc::WriteByte (to::everyoneLossy (), 4.0f);
 	// while(counter>0)
 	for (;;)
 	{

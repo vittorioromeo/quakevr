@@ -1,3 +1,4 @@
+#include "vr_clientstamp.hpp"
 #include "vr_solo.hpp"
 // vr_arenacards.cpp -- the Survival Arena's perk cards (vr_arenacards.hpp; QC/vr_arena_perks.qc;
 // docs/vr-port/archive/ROUND23.md, "Perk cards").
@@ -81,11 +82,11 @@ using toolpanel::textFit;
 struct CardsState : Offer
 {
     // Where it is in the world: its middle, unit right and up (facing the head it was placed for).
-    bool      placed{false};
-    glm::vec3 centre{0.f}, right{0.f, -1.f, 0.f}, up{0.f, 0.f, 1.f};
-    bool      inGame{false};   // shown last frame (back from a menu: placed in front again)
-    double    shownAt{0.0};    // the client's time the offer came up (the arming)
-    double    awaySince{-1.0}; // the client's time the head turned away from it (-1: it is in view)
+    bool        placed{false};
+    glm::vec3   centre{0.f}, right{0.f, -1.f, 0.f}, up{0.f, 0.f, 1.f};
+    bool        inGame{false};   // shown last frame (back from a menu: placed in front again)
+    ClientStamp shownAt;         // the offer came up (the arming)
+    double      awaySince{-1.0}; // the client's time the head turned away from it (-1: it is in view)
 
     // Each hand's laser (HAND_OFF, HAND_MAIN), from the host frame.
     bool      hit[2]{};
@@ -158,8 +159,8 @@ void poll()
     if (serial != cs.serial)
     {
         resetPanel();
-        cs.serial  = serial;
-        cs.shownAt = cl.time;
+        cs.serial = serial;
+        cs.shownAt.mark();
         Con_DPrintf("arena cards: offer %d, %d cards\n", serial, cs.count);
         qvr::menuui::uiSound(qvr::menuui::UiSound::Talk);
     }
@@ -564,7 +565,7 @@ bool button(int hand, posing::Button b, bool down)
         return false; // (off the panel: the trigger is the gun's)
     }
     cs.takenTrigger[hand] = true;
-    if (cs.hovered[hand] >= 0 && cl.time - cs.shownAt >= armSeconds)
+    if (cs.hovered[hand] >= 0 && !cs.shownAt.within(armSeconds))
     {
         cs.pickPending = cs.hovered[hand];
         haptics::pulse(hand, 0.03f, 0.5f, 200.f);
@@ -578,7 +579,7 @@ bool key(int k, bool down)
     {
         return false;
     }
-    if (down && cl.time - cs.shownAt >= armSeconds)
+    if (down && !cs.shownAt.within(armSeconds))
     {
         cs.pickPending = k - '1';
     }

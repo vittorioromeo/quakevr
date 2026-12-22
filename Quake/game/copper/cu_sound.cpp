@@ -7,6 +7,7 @@
 #include "gview/copper/cu_sound.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -769,11 +770,11 @@ void cu_target_music_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_music_use);
 	// WriteByte(cu_MSG_ALL, cu_SVC_CDTRACK);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte(cu_MSG_ALL, self.sounds);
-	qc::WriteByte (G->VR_ATT_DAGGER_, self->sounds);
+	qc::WriteByte (to::everyone (), self->sounds);
 	// WriteByte(cu_MSG_ALL, self.sounds);
-	qc::WriteByte (G->VR_ATT_DAGGER_, self->sounds);
+	qc::WriteByte (to::everyone (), self->sounds);
 	// *cu_cdtrack = self.sounds; // so it doesn't go silent after a reload
 	QCPP_STOREP (G->cu_cdtrack, QI (self->sounds));
 	// }

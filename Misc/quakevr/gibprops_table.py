@@ -41,3 +41,20 @@ print("|---|---|---|---|---|---|---|---|---|---|")
 for r in rows:
     print("| %s | %s | %s | %s | %s | %s/%s/%s | %s | %s (%s) | %s | %s |" % (r["n"], r["cls"], r["head"], r["grab"], r["box"],
           r["taken"], r["held"], r["loose"], r["destroy"], r["burst"], r["sg"], r["gibs"], r["adleft"]))
+# The verdict: a monster with a head has it a prop (all but "Box3D (landed)": some are still in the air at 150 frames);
+# every gib of ours grabbable and destroyable; a row whose lines never came fails.
+passed = failed = 0
+for r in rows:
+    wrong = [] if r["head"] == "none" else [k for k in ("grab", "taken", "held", "loose", "destroy", "burst") if r[k] != "1"]
+    m = re.match(r"(\d+)/(\d+) d(\d+)$", r["gibs"])
+    if not m or m.group(1) != m.group(2) or m.group(3) != m.group(2):
+        wrong.append("gibs " + r["gibs"])
+    if r["cls"] == "-":
+        wrong.append("not gibbed")
+    passed, failed = (passed + 1, failed) if not wrong else (passed, failed + 1)
+    print("gibprops: %s %s %s%s" % ("FAIL" if wrong else "PASS", r["n"], r["cls"], ": " + ", ".join(wrong) if wrong else ""))
+if not rows:
+    failed = 1
+    print("gibprops: FAIL no monster's lines")
+print("gibprops: %d passed, %d failed" % (passed, failed))
+sys.exit(1 if failed else 0)

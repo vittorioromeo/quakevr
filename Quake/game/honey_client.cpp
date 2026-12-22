@@ -6,6 +6,7 @@
 #include "gview/honey_client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -35,11 +36,11 @@ void Honey_UpdateSecrets ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::Honey_UpdateSecrets);
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_ALL, 11); // STAT_SECRETS
-	qc::WriteByte (G->VR_ATT_DAGGER_, 11.0f);
+	qc::WriteByte (to::everyone (), 11.0f);
 	// WriteLong(MSG_ALL, total_secrets);
-	qc::WriteLong (G->VR_ATT_DAGGER_, G->total_secrets);
+	qc::WriteLong (to::everyone (), G->total_secrets);
 	// }
 }
 } // namespace qc

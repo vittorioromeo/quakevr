@@ -4844,7 +4844,7 @@ struct LayContact
 [[nodiscard]] glm::vec3 handShoulder(int hand)
 {
     glm::vec3 shoulders[2];
-    avatar::restShoulders(hands::current(), shoulders);
+    avatar::restShoulders(hands::current(), shoulders, 1.f);
     return shoulders[hand == HAND_OFF ? 0 : 1];
 }
 
@@ -4959,13 +4959,13 @@ struct LayContact
         e.layAt = e.layFromAt = glm::vec3{toLocal * glm::vec4{at, 1.f}};
         e.layN = e.layFromN = glm::inverse(thing) * n;
         e.layEase           = 1.f;
-        e.layCheck          = cl.time;
-        e.layThingRel       = thingRel;
-        e.layAlong          = glm::vec3{0.f};
-        e.layNum            = h.num;
-        e.layPart           = h.part;
-        e.layHas            = true;
-        e.layDrawnHas       = false;
+        e.layCheck.mark();
+        e.layThingRel = thingRel;
+        e.layAlong    = glm::vec3{0.f};
+        e.layNum      = h.num;
+        e.layPart     = h.part;
+        e.layHas      = true;
+        e.layDrawnHas = false;
     }
     // The contact now, eased from the last towards the new one.
     e.layEase               = za::fmin(1.f, e.layEase + dt / za::fmax(e.layEaseTime, 0.01f));
@@ -4993,14 +4993,14 @@ struct LayContact
     glm::vec3 along = glm::length(e.layAlong) > 0.5f ? glm::normalize(thing * e.layAlong) : glm::vec3{0.f};
     // Weighed again: every vr_flat_grab_repose_time, or the thing turned vr_flat_grab_repose_angle seen from the player.
     const float every = vr_flat_grab_repose_time.value, angle = vr_flat_grab_repose_angle.value;
-    if (e.layEase >= 1.f && (e.layForce || (every > 0.f && cl.time - e.layCheck >= every) ||
+    if (e.layEase >= 1.f && (e.layForce || (every > 0.f && !e.layCheck.within(every)) ||
                              (angle > 0.f && turnDegrees(glm::inverse(e.layThingRel) * thingRel) >= angle)))
     {
         const bool force = e.layForce;
         e.layForce       = false;
-        e.layCheck       = cl.time;
-        e.layThingRel    = thingRel;
-        const auto cost  = [&](const LayContact& c)
+        e.layCheck.mark();
+        e.layThingRel   = thingRel;
+        const auto cost = [&](const LayContact& c)
         {
             glm::vec3       a       = along;
             const glm::quat q       = laidTurn(hand, frame, controller, c.n, reachTo(c.at), length, a);
@@ -6904,8 +6904,8 @@ void view::solveHands(int                player,
     }
     swapSubject(o);
     otherSubject = true;
-    setupWeapon(s, HAND_MAIN, models[HAND_MAIN], frame[HAND_MAIN]);
-    setupWeapon(s, HAND_OFF, models[HAND_OFF], frame[HAND_OFF]);
+    setupWeapon(nullptr, s, HAND_MAIN, models[HAND_MAIN], frame[HAND_MAIN]);
+    setupWeapon(nullptr, s, HAND_OFF, models[HAND_OFF], frame[HAND_OFF]);
     // (bots3) The server's place of each weapon (view::placeHeld on its model and Weapon Offsets: the disarm volume's,
     // the muzzle's), drawn as is, the hand fitted to it there: every client draws it where the server has it, whatever
     // its own weapon settings.

@@ -1,3 +1,4 @@
+#include "vr_clientstamp.hpp"
 #include "vr_geomod_replay.hpp"
 // vr_drillfx.cpp -- the drill's bit grinding a wall, as the client shows it (vr_drillfx.hpp; ROUND28 "drillfx").
 
@@ -107,19 +108,19 @@ enum Owed : int
 // One drill's grinding, by its key (Grinder::key).
 struct Grind
 {
-    double    texTime{-1e9}; // cl.time its wall was last looked at
-    glm::vec3 texAt{0.f};    // ... where
-    char      tex[16]{};
-    Mat       mat{Mat::Stone};
-    glm::vec3 colour{0.5f};  // its dust's colour, lit by the place
-    float     shade{0.7f};   // the place's light on what is drawn as its colour (dust, chips, smoke)
-    float     ramp{0.f};     // 0..1: the shake and the buzz coming up as it bites, dying away after
-    float     strength{0.f}; // the material times the push (its last grinding)
-    float     owed[OwedCount]{};
-    double    buzzNext{0.0};
-    bool      grinding{false}; // this frame
-    double    workTime{-1e9};  // cl.time it last ground (drillflat: the bit heats on through a bore's let-ups)
-    float     workHeat{0.f};   // ... how fast it heated then (the push times the material's share)
+    double      texTime{-1e9}; // cl.time its wall was last looked at
+    glm::vec3   texAt{0.f};    // ... where
+    char        tex[16]{};
+    Mat         mat{Mat::Stone};
+    glm::vec3   colour{0.5f};  // its dust's colour, lit by the place
+    float       shade{0.7f};   // the place's light on what is drawn as its colour (dust, chips, smoke)
+    float       ramp{0.f};     // 0..1: the shake and the buzz coming up as it bites, dying away after
+    float       strength{0.f}; // the material times the push (its last grinding)
+    float       owed[OwedCount]{};
+    ClientStamp buzzed;
+    bool        grinding{false}; // this frame
+    ClientStamp workTime;        // it last ground (drillflat: the bit heats on through a bore's let-ups)
+    float       workHeat{0.f};   // ... how fast it heated then (the push times the material's share)
     // drillburn s2: the spot of the wall its drawn bit bites, how long it has, and how far that is to giving (0..1)
     bool      hasHold{false};
     glm::vec3 holdAt{0.f};
@@ -555,11 +556,11 @@ int wisps(Grind& s, const glm::vec3& root, const glm::vec3& tip, float heat, flo
 // Your hand `hand`'s controllers buzzing as its drill grinds (both: the bar's hand the stronger).
 void buzzHands(Grind& s, int hand)
 {
-    if (hand < 0 || hand > 1 || s.ramp <= 0.02f || cl.time < s.buzzNext)
+    if (hand < 0 || hand > 1 || s.ramp <= 0.02f || s.buzzed.within(buzzEvery))
     {
         return;
     }
-    s.buzzNext     = cl.time + buzzEvery;
+    s.buzzed.mark();
     const float k  = s.ramp * za::min(s.strength, 1.5f) * vrand::range(rng, 0.85f, 1.15f);
     const float hz = za::max(1.f, vr_drill_haptic_hz.value) * lookOf(s.mat).hz;
     haptics::pulse(hand, 0.07f, za::clamp(vr_drill_haptic.value * k, 0.f, 1.f), hz);
@@ -619,7 +620,7 @@ int grind(const Grinder& g, bool grinding, float dt)
                           : "no bit",
                 nullptr,
                 0.f);
-        if (!drill::keepsContact(cl.time - s.workTime))
+        if (!drill::keepsContact(s.workTime.age()))
         {
             endPit(s, g);
             s.hasHold = false;
@@ -628,7 +629,7 @@ int grind(const Grinder& g, bool grinding, float dt)
         // (drillflat, his flat note 2026-12-12: the bit never glowed as he bored. Each sphere it carves leaves its bit
         // in the air till it reaches the hole's bottom: walked into a wall for 5 s it ground 23 frames and peaked at
         // 0.146, under the glow's 0.15. It heats on through those let-ups, its bit still spinning, as it last ground.)
-        if (fxOn() && (g.flags & flagSpin) && cl.time >= s.workTime && cl.time - s.workTime < workLatch)
+        if (fxOn() && (g.flags & flagSpin) && s.workTime.within(workLatch))
         {
             heatBit(s.workHeat);
         }
@@ -700,7 +701,7 @@ int grind(const Grinder& g, bool grinding, float dt)
     else
     {
         // A hidden bit gets no grind calls. Check the gap on return too, and count brief breaks as the server does.
-        const double gap = cl.time - s.workTime;
+        const double gap = s.workTime.age();
         if (!s.hasHold || !drill::keepsContact(gap) ||
             glm::distance(b.at, s.holdAt) > za::max(0.f, vr_drill_hold_tolerance.value))
         {
@@ -768,7 +769,7 @@ int grind(const Grinder& g, bool grinding, float dt)
         counts.remoteMade += made;
     }
 
-    s.workTime = cl.time;
+    s.workTime.mark();
     s.workHeat = press * heatOf(s.mat);
     heatBit(s.workHeat);
     return made;
@@ -803,7 +804,7 @@ void endFrame(float dt)
         {
             buzzHands(s, key);
         }
-        if (!s.grinding && (s.pit || s.hasHold) && !drill::keepsContact(cl.time - s.workTime))
+        if (!s.grinding && (s.pit || s.hasHold) && !drill::keepsContact(s.workTime.age()))
         {
             const int pk = key < 2 ? cl.viewentity * 2 + key : key - 2;
             endPitKey(s, pk);
@@ -978,7 +979,7 @@ void clear()
 {
     for (int i = 0; i < seat::maxSeats; i++)
     {
-        seat::part<DrillHands>(seat::at(i), seat::Part::DrillFx) = DrillHands{};
+        seat::resetPart<DrillHands>(seat::at(i), seat::Part::DrillFx);
     }
     for (Grind& g : remote)
     {

@@ -548,9 +548,10 @@ void precache()
     {
         g = Indices{};
     }
-    state.plants   = Indices{};
-    state.thuds    = Indices{};
-    state.ropeCuts = Indices{};
+    state.plants    = Indices{};
+    state.thuds     = Indices{};
+    state.ropeCuts  = Indices{};
+    state.wallKicks = Indices{};
     if (!progs::bindings().isVrProgs || sv.state != ss_loading)
     {
         return;
@@ -654,7 +655,6 @@ void stealthNoise(int num, float volume)
     ZA_MEMCPY(g.pad, saved.pad, sizeof g.pad);
     g.self             = saved.self;
     g.other            = saved.other;
-    g.msg_entity       = saved.msg_entity;
     g.trace_allsolid   = saved.trace_allsolid;
     g.trace_startsolid = saved.trace_startsolid;
     g.trace_fraction   = saved.trace_fraction;

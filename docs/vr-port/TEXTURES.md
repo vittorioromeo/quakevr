@@ -1,16 +1,18 @@
 # HQ texture pack (PNG)
 
-The high-resolution textures the author plays Quake VR with, in one package: extract it into your Quake folder and
-the game looks exactly as it does on his PC. Download: the **`assets-2026-10-08`** release of
-[github.com/vittorioromeo/quakevr](https://github.com/vittorioromeo/quakevr/releases/tag/assets-2026-10-08) (the
-support files; the installer's HD textures come from there), asset `quakevr-hq-textures-png-2026-10-03.zip`
-(614,919,925 bytes, SHA-256 `0c0df0e7b19525ba3fabfd1a88cce871b4b1321a5cae0134d5ae21636116b706`; first published as
-the `textures-2026-10-03` release).
+For players: the high-resolution textures the author plays Quake VR with, in one package. The installer's *HD textures*
+box installs it for you; this page is for doing it by hand, and has the credits and the licence. Download: the
+**`assets-2026-10-08`** release of
+[github.com/vittorioromeo/quakevr](https://github.com/vittorioromeo/quakevr/releases/tag/assets-2026-10-08) (the support
+files; the installer's HD textures come from there), asset `quakevr-hq-textures-png-2026-10-03.zip` (614,919,925 bytes,
+SHA-256 `0c0df0e7b19525ba3fabfd1a88cce871b4b1321a5cae0134d5ae21636116b706`; first published as the `textures-2026-10-03`
+release).
 
 ## Install
 
 1. Close Quake VR.
-2. Extract the zip **into your Quake folder** (the one with `id1`, and `hipnotic`/`rogue` if you own the mission
+2. Extract the zip **into Quake VR's folder** (`%LOCALAPPDATA%\Programs\QuakeVR` with the installer), or for a zip
+   install **into your Quake folder** (the one with `id1`, and `hipnotic`/`rogue` if you own the mission
    packs), keeping its folders. You get `id1\textures\`, `hipnotic\textures\`, `rogue\textures\` and
    `quakevr\textures_quetoo\`. Say yes if it asks to replace files in `quakevr\textures_quetoo\`: they are the same.
 3. If you had another texture pack in those `textures` folders, move it out first. If you had the same QRP pack as
@@ -38,9 +40,9 @@ To play without the pack, move the three `textures` folders out of `id1`, `hipno
   RGBA pixels, alpha included, for all 1054 files. A `.tga` whose alpha is 255 everywhere (10 files) is stored as an
   RGB `.png`: the engine reads alpha 255 for it, the same pixels. Half the size of the `.tga` files (569 MB against
   1.32 GB).
-- **Checked in the game:** `imagehash` (Debug menu > Save to Files > Texture Checksums) checksums every texture as the
-  GPU holds it. On e1m1, e2m1, hip1m1 and r1m1 the `.tga` and `.png` files give the same checksum for every texture
-  (723 to 866 each). The maps load as fast or a little faster from `.png` (e1m1: 0.86 s against 0.94 s).
+- **Checked in the game:** `imagehash` (Advanced Settings > Debug > Tools > Texture Checksums) checksums every texture
+  as the GPU holds it. On e1m1, e2m1, hip1m1 and r1m1 the `.tga` and `.png` files give the same checksum for every
+  texture (723 to 866 each). The maps load as fast or a little faster from `.png` (e1m1: 0.86 s against 0.94 s).
 - The Quetoo files are unchanged copies of Quake VR's `quakevr/textures_quetoo` (see its `README.md`).
 
 ## Credits

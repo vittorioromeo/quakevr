@@ -963,8 +963,11 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
             });
             e = e && faceBit(e, pl, gap) ? e : nullptr;
         }
-        bool clear = bit; // (a light piece: those the hand gets to first)
-        for (int i = 0; i < (bit ? 64 : 16) && !e && !other; i++)
+        // (the lightest and the light pieces: those the hand gets to alone first. Beside another piece the hand took
+        // the neighbour, mp_geomoddoors: 313 at 3.4 units for 324 at 2.2.)
+        bool      clear = bit || !heavy;
+        const int most  = clear ? 64 : 16;
+        for (int i = 0; i < most && !e && !other; i++)
         {
             edict_t* best = nullptr;
             float    mass = 0.f;
@@ -1050,9 +1053,53 @@ void clearMonsters(const glm::vec3& lo, const glm::vec3& hi, int thin)
                                                                                   : -apart);
                 glm::vec3       to   = mid;
                 (void)held::surfaceDistance(held, from, &to);
-                // (on along the way to that point: into a convex thing, as every crate and every piece of a door is)
-                const glm::vec3 at = to + (glm::distance(from, to) > 0.01f ? glm::normalize(to - from) : glm::vec3{0.f}) *
-                                              inset;
+                // On along the way to that point until his fist, held as he holds it, is sunk in the thing by the
+                // game's own measure (held::fistContact, what the touch asks), `inset` units at most; else from that
+                // point toward its own origin, or any way ahead of him. The nearest point is often a corner or the edge
+                // of a board: a fixed depth put the hand past it, his fist 0.3 to 5.6 cm off, nothing taken
+                // (mp_geomoddoors). No fist known: `inset` units on.
+                const progs::FieldOffsets& f      = progs::fields();
+                const int                  h      = !strcmp(hand, "main") ? 1 : 0;
+                const int                  rotOfs = h == 1 ? f.handrot : f.offhandrot;
+                const glm::vec3            turned = rotOfs >= 0 ? progs::fieldVec(pl, rotOfs) : glm::vec3{0.f};
+                const glm::vec3 ahead  = glm::distance(from, to) > 0.01f ? glm::normalize(to - from) : glm::vec3{0.f};
+                const glm::vec3 origin = geom::vec(held->v.origin);
+                constexpr float sunk = -0.75f; // units: in it by this much, a hand a hair off its place touches it still
+                glm::vec3             at   = to + ahead * inset;
+                float                 best = ZA_FLOAT_MAX;
+                za::Vector<glm::vec4> fist;
+                const auto            along = [&](const glm::vec3& way)
+                {
+                    for (float d = 0.f; d <= inset && best > sunk; d += 0.5f)
+                    {
+                        held::FistContact c;
+                        held::fistInWorld(pl, h, to + way * d, turned, fist);
+                        if (held::fistContact(held, fist, 12.f, c) && c.gap < best)
+                        {
+                            best = c.gap;
+                            at   = to + way * d;
+                        }
+                    }
+                };
+                along(ahead);
+                if (glm::distance(origin, to) > 0.01f)
+                {
+                    along(glm::normalize(origin - to));
+                }
+                for (int k = 0; k < 27; k++)
+                {
+                    const glm::vec3 way{static_cast<float>(k % 3 - 1),
+                                        static_cast<float>(k / 3 % 3 - 1),
+                                        static_cast<float>(k / 9 - 1)};
+                    if (glm::dot(way, ahead) > 0.f)
+                    {
+                        along(glm::normalize(way));
+                    }
+                }
+                if (best < ZA_FLOAT_MAX)
+                {
+                    Con_Printf("geomoddoors: the %s fist there is %.2f units from its surface (under 0: in it)\n", hand, best);
+                }
                 // Capture the intended contact before the first physics step. The hand can
                 // legitimately touch two nearby fragments, or push one before gripping.
                 Con_Printf("geomoddoors: %s target %d at %.1f %.1f %.1f, reach %.1f %.1f %.1f, player z %.1f height %.1f speed %.1f\n",

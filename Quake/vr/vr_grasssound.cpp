@@ -1,6 +1,7 @@
 // vr_grasssound.cpp -- see vr_grasssound.hpp.
 
 #include "vr_grasssound.hpp"
+#include "vr_framestep.hpp"
 #include "q_types.h"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_snd.hpp"
@@ -825,7 +826,7 @@ void brush(int player, int hand, const glm::vec3& at, float speed, double now, f
     }
 }
 
-void frame()
+void frame(const WorldStep&)
 {
     testFrame();
     if (!on())

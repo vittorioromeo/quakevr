@@ -1,10 +1,10 @@
 # Quoth: its maps under Arcane Dimensions' rules
 
-Approved 2026-11-20 (the mod survey's rank 1, `qvr-kit/scratch/mod_survey_1119.md` sections 3-5). Quoth 2.2 (Kell,
-Necros, Preach) has no public source, and its licence lets its zip be passed on only unmodified: Quake VR never runs,
-copies or bundles any of it. The player installs Quaddicted's zip (`quoth2pt2full_2.zip`); Quake VR plays Quoth's maps by
-Arcane Dimensions' rules, whose QuakeC re-implements nearly every Quoth classname ("Allows for Quoth maps to be loaded
-into AD"), and fills the rest with a clean-room shim written from the maps' entity data and their behaviour.
+How Quoth runs in Quake VR, for whoever changes or tests it (current; approved by the author on 2026-11-20). Quoth 2.2
+(Kell, Necros, Preach) has no public source, and its licence lets its zip be passed on only unmodified: Quake VR never
+runs, copies or bundles any of it. The player installs Quaddicted's zip (`quoth2pt2full_2.zip`); Quake VR plays Quoth's
+maps by Arcane Dimensions' rules, whose QuakeC re-implements nearly every Quoth classname ("Allows for Quoth maps to be
+loaded into AD"), and fills the rest with a clean-room shim written from the maps' entity data and their behaviour.
 
 ## 1. How it plays
 
@@ -15,13 +15,13 @@ into AD"), and fills the rest with a clean-room shim written from the maps' enti
 | Its content elsewhere | `skipOutside` | while installed, in every campaign: its models, sprites, sounds and skies (after the rule above): what a Map Library package made for Quoth names |
 | The ruleset | `vr_rules.cpp` | Quoth's campaign plays by AD's (`campaignRulesets`); so does a Map Library package made for Quoth (AD's row `madeFor` "Quoth"); a Quoth map from elsewhere is detected as AD's (every sample map is: AD's classnames for Quoth's monsters, and the shim's `ad_` names, are AD signals) |
 | The map browser | `vr_mapinstall.cpp` `madeFor`, `vr_menu_maps.inc` | the `quoth` tag already named the mod; the detail now says "plays by Arcane Dimensions' rules (experimental)", or that Quoth 2.2 and AD are needed |
-| The shim | `QC/vr_quoth.qc` | below |
+| The shim | `Quake/game/vr_quoth.cpp` | below |
 
 `campaignForMap` treats only exact `e1m1`..`e4m9` names as Quake's episodes (it took `e1m1quoth`, `e1m2quoth` for
 Quake's and left Quoth's campaign). The third-party campaigns' "another version" text is the row's `release` field
 (one line, no per-campaign branch); `qvr::sha256::fileMatches` checks a pinned file for Dwell and Quoth alike.
 
-## 2. The shim (`QC/vr_quoth.qc`): the classnames and keys AD lacks
+## 2. The shim (`Quake/game/vr_quoth.cpp`): the classnames and keys AD lacks
 
 Semantics are **inferred** from the 27 maps' entity data (Quoth's 12, the 15 sample maps) and checked by behaviour;
 no Quoth documentation or code was read.
@@ -58,7 +58,7 @@ Not played by the test: `metmon1d` (BSP2; its map is inside the zip's `pak0.pak`
 unpacks, `vr_mapinstall.cpp`, but `quoth_setup.py` does not yet: it keeps the pak, which a package folder does not
 mount). Its 26 `info_multispawn` drive its stage counters: the first map to check by hand.
 
-Results (2026-11-20, 600 frames a map, `scratch/quoth_maps/census.txt`):
+Results (2026-11-20, 600 frames a map):
 
 | | before (the shim, the campaign fix) | after |
 |---|---|---|

@@ -1,5 +1,6 @@
 // vr_impacts.cpp -- see vr_impacts.hpp.
 
+#include "vr_clientstamp.hpp"
 #include "vr_impact_table.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
@@ -137,8 +138,8 @@ Frame frame;
 
 struct BeamHaze
 {
-    int    ent{-1};
-    double last{-1.0};
+    int         ent{-1};
+    ClientStamp last;
 };
 BeamHaze beams[8];
 
@@ -535,17 +536,17 @@ void beam(const qmodel_s* model, int ent, const glm::vec3& start, const glm::vec
             b = &o;
             break;
         }
-        if (o.last < b->last)
+        if (o.last.age() > b->last.age())
         {
             b = &o;
         }
     }
-    if (b->ent == ent && cl.time - b->last < boltHazeEvery && cl.time >= b->last)
+    if (b->ent == ent && b->last.within(boltHazeEvery))
     {
         return;
     }
-    b->ent              = ent;
-    b->last             = cl.time;
+    b->ent = ent;
+    b->last.mark();
     const glm::vec3 d   = end - start;
     const float     len = glm::length(d);
     at(HitKind::Bolt, end, len > 1e-3f ? d / len : glm::vec3{0.f}, 10.f, true, false); // (the beam's hum: no hit sound)

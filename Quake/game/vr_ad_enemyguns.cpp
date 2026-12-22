@@ -20,6 +20,7 @@
 #include "gview/vr_ad_enemyguns.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_dmgflags.h"
 #include "vr_radiuslist.h"
 
@@ -3552,15 +3553,15 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteCoord(MSG_BROADCAST, at_x);
-		qc::WriteCoord (G->cVR_OffHand, at.x);
+		qc::WriteCoord (to::everyoneLossy (), at.x);
 		// WriteCoord(MSG_BROADCAST, at_y);
-		qc::WriteCoord (G->cVR_OffHand, at.y);
+		qc::WriteCoord (to::everyoneLossy (), at.y);
 		// WriteCoord(MSG_BROADCAST, at_z);
-		qc::WriteCoord (G->cVR_OffHand, at.z);
+		qc::WriteCoord (to::everyoneLossy (), at.z);
 		// entity field = VR_TankField_Make(at, poison, s, fuel, xBy);
 	}
 	field = qc::VR_TankField_Make (at, poison, s, fuel, xBy).ofs ();

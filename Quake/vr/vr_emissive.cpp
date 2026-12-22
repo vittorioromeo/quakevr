@@ -18,6 +18,7 @@
 #include "world.h"
 #include "glquake.h"
 #include "host.h"
+#include "vr_clientstamp.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_emissive.hpp"
 #include "vr_gearlights.hpp"
@@ -322,9 +323,9 @@ int        flareLightFrame[MAX_SPLITSEATS]{-1, -1, -1, -1};
 // Each flare's sparks and smoke owed since its last frame (a few at a time, whatever the frame rate).
 struct FlareFx
 {
-    int    ent    = 0;
-    double last   = 0.0;
-    float  sparks = 0.f, smoke = 0.f;
+    int         ent = 0;
+    ClientStamp last;
+    float       sparks = 0.f, smoke = 0.f;
 };
 FlareFx flareFx[32];
 
@@ -355,22 +356,22 @@ void flareFxFrame(int ent, int kind, float alpha, const glm::vec3& cap, const gl
             slot = &f;
             break;
         }
-        if (f.last < oldest->last)
+        if (f.last.age() > oldest->last.age())
         {
             oldest = &f;
         }
     }
-    if (!slot || cl.time - slot->last > 0.25)
+    if (!slot || slot->last.age() > 0.25)
     {
         if (!slot)
         {
             slot = oldest;
         }
-        *slot = FlareFx{ent, cl.time, 0.f, 0.f};
+        *slot = FlareFx{ent, ClientStamp::now(), 0.f, 0.f};
         return;
     }
-    const float dt = static_cast<float>(cl.time - slot->last);
-    slot->last     = cl.time;
+    const float dt = static_cast<float>(slot->last.age());
+    slot->last.mark();
     // Sparks and smoke a second: a burning flare spits, one in flight trails smoke.
     const float sparkRate = kind == 0 ? 30.f : 22.f;
     const float smokeRate = kind == 0 ? 40.f : kind == 2 ? 8.f : 6.f;

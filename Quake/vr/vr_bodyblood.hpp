@@ -12,13 +12,18 @@
 #include "vr_hands.hpp"
 #include "vr_avatar.hpp"
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::bodyblood
 {
 
 // Once per frame, after the body is posed (vr_view.cpp): the drawn hands (null where a hand is not
 // drawn) and how hurt the player looks, 0..3 (the damage skins; 0 when vr_body_state is off). The
 // forearms drip too when the body is posed (avatar::forearm).
-void update(const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage);
+void update(const SeatStep& own, const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage);
 
 // No drops left (a new map, the view gone).
 void clear();

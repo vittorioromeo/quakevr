@@ -30,6 +30,12 @@
 
 struct entity_s;
 
+namespace qvr
+{
+class SeatStep;
+class WorldStep;
+} // namespace qvr
+
 namespace qvr::drips
 {
 
@@ -43,7 +49,9 @@ enum class Liquid : int
 
 // Once a frame (vr_view.cpp, after the wounds): the wet things looked at, dried, their drops; the wounded's.
 // `head`: the eyes (your own drops none close under them).
-void frame(const glm::vec3& head);
+// For each local player (`own`, their eyes `head`): their own hands, body and weapons; with the frame's `world` step
+// (null in the other passes) the world's things and the wounded too.
+void frame(const SeatStep& own, const WorldStep* world, const glm::vec3& head);
 
 // A wound event received (vr_wounds_net.cpp parseEvent; the QC's VR_Wound_Hit): entity `num` hit at `org` for `amount`
 // (wounds Kind `kind`): a living monster's wound drips while it is hurt.
@@ -65,9 +73,6 @@ void noteBloodLanding();
 
 // How wet the wettest of your own is (body, hands, weapons): the rain test's.
 [[nodiscard]] float ownWet();
-
-// How wet `e` is (0 dry .. 1 soaked; a thing not looked at: 0).
-[[nodiscard]] float wetness(const entity_s* e);
 
 // All gone (a new map, vr_drips 0).
 void clear();

@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_meleetell.hpp -- the armed humanoids' readable melee swing (ROUND28 "meleetell", "meleeonly"; MELEE_AUDIT_1211.md,
+// vr_meleetell.hpp -- the armed humanoids' readable melee swing (ROUND28 "meleetell", "meleeonly"; archive/MELEE_AUDIT_1211.md,
 // point 1), their only swing: a wind-up into a chamber on the swing's side, a hold there, a strike whose blade tip is
 // capped in speed, a natural guard per weapon class, a sideways stance near its enemy, and its feet planted from the
 // wind-up to the end of the strike (one short step in while it winds up). Each phase's length times its global

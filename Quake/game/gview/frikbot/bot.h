@@ -18,9 +18,7 @@ struct qgv_frikbot_bot
 	int _35[1];
 	float coop; // 36
 	float teamplay; // 37
-	int _38[43];
-	game::Ent msg_entity; // 81
-	int _82[534];
+	int _38[578];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618

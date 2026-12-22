@@ -1,4 +1,5 @@
 #include "vr_mapcheck_files.hpp"
+#include "vr_svstatus.hpp"
 #include "common.h"
 #include "server.h"
 #include "cmd.h"
@@ -43,9 +44,19 @@ void ask_f()
     MSG_WriteLong(msg, static_cast<int>(static_cast<za::U32>(companion >> 32)));
 }
 
+// vr_mapcheck [map] on a dedicated server, which has no client to register its own (vr_mapcheck.cpp).
+void mapcheck_f()
+{
+    printHashes(Cmd_Argc() > 1 ? Cmd_Argv(1) : svstatus::local().mapOr(""));
+}
+
 } // namespace
 void registerServer()
 {
+    if (isDedicated)
+    {
+        Cmd_AddCommand("vr_mapcheck", mapcheck_f);
+    }
     Cmd_AddCommand_ClientCommand("vr_mapcheck_ask", ask_f);
 }
 } // namespace qvr::mapcheck

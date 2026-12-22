@@ -1,5 +1,8 @@
 # Quake VR bump and parallax generation
 
+A current guide, for who regenerates the shipped bump and parallax maps (`quakevr/textures/pbr`) or makes them for
+another mod.
+
 `Misc/quakevr/pbr_generate.py` reads installed Quake/AD PAKs and loose BSPs, or a loose texture directory, then writes
 content-addressed PNG companions. It never changes or exports source diffuse textures. Each PNG contains tangent
 normal RGB plus surface-height alpha: 255 is the surface, lower values are deeper.
@@ -33,7 +36,7 @@ scratch/env/Scripts/python.exe -m pip install spandrel==0.4.1 numpy==2.5.2 Pillo
 
 Download the archive from the release page, verify it with `Get-FileHash -Algorithm SHA256`, and extract under
 `scratch/pbrify172`. Models belong in `scratch/pbrify172/PBRify_Remix-1.7.2/Models`. No GUI is required.
-`--device cpu` also works; the recorded AD run used CUDA on an RTX 4090. ONNX exports are supported through an
+`--device cpu` also works; the shipped AD run used CUDA on an RTX 4090. ONNX exports are supported through an
 installed onnxruntime with explicit `--normal-sha256` and `--height-sha256` for the exported files.
 `Misc/quakevr/pbr_export_onnx.py` makes those exports (the installer's, for Dwell's and Quoth's reliefs made on the
 player's PC: Installer/README.md, "Reliefs for Dwell and Quoth") and checks this runner's parity with them.
@@ -58,9 +61,9 @@ scratch/env/Scripts/python.exe Misc/quakevr/pbr_generate.py generate --game C:/G
 Use `scan` instead of `generate` to census without loading models. Use `--limit 12 --output scratch/pbr-preview`
 for a short sample. `--palette path/to/palette.lmp` provides an explicit 768-byte palette. Within each game folder,
 the engine's order applies: pak0, pak1, ... above the loose files (each PAK above the ones before it), and only the
-contiguous pak0..N are mounted (a pak3 after a missing pak2, or a `pak_old.pak`, is not). Packed and loose BSP29/BSP2 texture lumps are bounds-checked.
-Repeat `--game` for independent mods: each is scanned with its own PAK/loose precedence. The first game/palette-game
-with a palette supplies it; prefer an explicit palette if a mod changes it.
+contiguous pak0..N are mounted (a pak3 after a missing pak2, or a `pak_old.pak`, is not). Packed and loose BSP29/BSP2
+texture lumps are bounds-checked. Repeat `--game` for independent mods: each is scanned with its own PAK/loose
+precedence. The first game/palette-game with a palette supplies it; prefer an explicit palette if a mod changes it.
 
 The source game's effective packed and loose diffuse replacements are discovered automatically. Repeat
 `--texture-game` to list additional game roots in the engine's highest-first order; the source game is appended if
@@ -103,7 +106,8 @@ so those hashes may never be used in AD.
 
 ## Relief and validation
 
-- Sky, `*` liquids and tool textures (`clip`, `skip`, `hint`, `trigger`, `origin`, `null`, `nodraw`, `black`) are excluded.
+- Sky, `*` liquids and tool textures (`clip`, `skip`, `hint`, `trigger`, `origin`, `null`, `nodraw`, `black`) are
+  excluded.
 - Native source resolution is retained unless an authored channel establishes a larger output size. Authored normal
   vectors and nonflat alpha height are preserved; an authored `_bump` fills missing alpha. Missing counterparts are
   inferred. Green is converted only when required for engine orientation; originals remain unchanged.
@@ -171,8 +175,8 @@ Repeat `--stock campaign=folder` highest-first for additional base roots (the ag
 the native Steam roots). This audit uses the engine's contiguous `pak0..N` mounting and PAK-before-loose
 precedence; unused PAKs beyond a numbering gap are excluded. It scans every BSP miptex, animated frame and MDL
 single/group skin, plus selected replacements, and writes hashes/metadata rather than stock image assets.
-The shipped census is `docs/vr-port/archive/data/pbr_stock_audit.json`. File overlaps are potential collisions, not proof
-that an authored external map lost either component; the engine alone decides external matching/fallbacks.
+The shipped census is `docs/vr-port/archive/data/pbr_stock_audit.json`. File overlaps are potential collisions, not
+proof that an authored external map lost either component; the engine alone decides external matching/fallbacks.
 
 `Misc/quakevr/pbr_stock_sweep.ps1` runs paired `vr_pbr 0/1` loads on every campaign map. `vr_pbr_audit` hashes
 the actual GPU normal RGB/height alpha, dimensions, material source and generated strength for every precached
@@ -196,7 +200,6 @@ the generator's `CACHE_VERSION`; those changes invalidate reuse.
 
 ```powershell
 scratch/env/Scripts/python.exe Misc/quakevr/pbr_generate.py self-test
-scratch/env/Scripts/python.exe pbr_generate_test
 scratch/env/Scripts/python.exe Misc/quakevr/pbr_generate.py validate --output scratch/ad-pbr
 ```
 

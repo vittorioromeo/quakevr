@@ -110,6 +110,7 @@ if len(st) >= 2 and len(took) >= 2 and len(cancel) >= 2:
     sum0 = int(st[0].group(4)) + int(st[0].group(6))
     sum1 = int(took[0].group(2)) + int(took[0].group(4))
     check(nohip and sum0 == sum1, f"switch: before the hip nothing moved: clip + storage {sum0} before, {sum1} with the gun back")
+    check(took[0].group(2) == st[0].group(4), f"switch: Immersive: the gun back with the clip it was put away with, no free reload ({st[0].group(4)}, {took[0].group(2)} back)")
     i1, ic1 = sw.index(st[1].string), sw.index(cancel[1].string)
     hip1 = [HIP.match(l) for l in sw[i1:ic1] if HIP.match(l)]
     sum2 = int(st[1].group(4)) + int(st[1].group(6))

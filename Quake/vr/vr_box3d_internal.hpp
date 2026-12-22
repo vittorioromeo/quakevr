@@ -1151,6 +1151,7 @@ struct World
         glm::vec3 bodyWas{0.f}; // ... and where that was kept last step (units)
     };
     za::Vector<RagdollGrab> ragdollGrabs;
+    double dragSwungAt[MAX_SCOREBOARD][2]{}; // when each player's hand last swung a held body (the game's time; 0: never)
     // A hand's blade held in a crate or a barrel by its handle (QC embedprophold; vr_box3d_ragparts.cpp, "A blade held
     // in a prop"): a ragdoll's handle hold (RagdollGrab::bladeHandle) on a prop's body.
     struct PropBlade
@@ -1592,7 +1593,7 @@ struct ActiveClass
 void                         pruneRagdollsInside();
 
 // The QC globals a call into QC from the engine's middle (a builtin, the physics) may clobber and its caller may still
-// read: the parameters and return value, self, other, msg_entity and the last trace's results. (Not the rest: Killed's
+// read: the parameters and return value, self, other and the last trace's results. (Not the rest: Killed's
 // counters, killed_monsters and the like, are meant to change.)
 struct QcCallGuard
 {
@@ -1607,7 +1608,6 @@ struct QcCallGuard
         ZA_MEMCPY(g.pad, saved.pad, sizeof g.pad);
         g.self             = saved.self;
         g.other            = saved.other;
-        g.msg_entity       = saved.msg_entity;
         g.trace_allsolid   = saved.trace_allsolid;
         g.trace_startsolid = saved.trace_startsolid;
         g.trace_fraction   = saved.trace_fraction;

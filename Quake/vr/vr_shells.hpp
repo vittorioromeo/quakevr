@@ -13,6 +13,12 @@
 #include "render.h"
 #include "vr_view.hpp"
 
+namespace qvr
+{
+class SeatStep;
+class WorldStep;
+} // namespace qvr
+
 namespace qvr::shells
 {
 
@@ -21,9 +27,11 @@ void parseEject();
 // QVR_SVC_EJECTOTHER: another player's casings out of his copy's weapon (syncfix2: mpavatar::drawnWeapon).
 void parseEjectOther();
 
-// Once per frame, from the view setup: follows the weapons' ejection ports (their speed goes
-// into the casings), throws out what is due, moves the casings and adds them to the scene.
-void frame(const view::ViewEntity (&weapons)[2]);
+// A drawn frame, from the view set-up. Each seat's: its weapons' ejection ports followed (their speed goes into the
+// casings) and what is due thrown out; then all the casings moved; then drawn into each seat's scene.
+void step(const SeatStep& own, const view::ViewEntity (&weapons)[2]);
+void step(const WorldStep& now);
+void draw();
 
 // A map's load (VR_NewMap): the casings' model and sounds loaded, not at the first shot.
 void prepare();

@@ -10,6 +10,7 @@
 #include "gview/rogue_lava_wpn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -266,18 +267,18 @@ void lavaspike_touch ()
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// if(self.classname == "wizspike")
 		if (QCPP_SEQ (E (G->self)->classname, qstr::wizspike))
 		{
 			// WriteByte(MSG_BROADCAST, TE_WIZSPIKE);
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if(self.classname == "knightspike")
 		}
 		else if (QCPP_SEQ (E (G->self)->classname, qstr::knightspike))
 		{
 			// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
-			qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+			qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 			// else
 			// spike_bullethole();
 		}
@@ -285,10 +286,10 @@ void lavaspike_touch ()
 		{
 			qc::spike_bullethole (game::self ());
 			// WriteByte(MSG_BROADCAST, TE_SPIKE);
-			qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+			qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 			// WriteVec3(MSG_BROADCAST, self.origin);
 		}
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 		// VR_Proj_End();
 	}
 	qc::VR_Proj_End ();
@@ -368,11 +369,11 @@ void superlavaspike_touch ()
 	{
 		qc::spike_bullethole (game::self ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_SUPERSPIKE);
-		qc::WriteByte (G->cVR_OffHand, G->TRUE_);
+		qc::WriteByte (to::everyoneLossy (), G->TRUE_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 		// VR_Proj_End();
 	}
 	qc::VR_Proj_End ();

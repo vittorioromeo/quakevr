@@ -1,9 +1,11 @@
+#include "vr_framestep.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_svstatus.hpp"
 // vr_drips.cpp -- see vr_drips.hpp.
 
 #include "vr_wound_hosted.hpp"
 #include "vr_drips.hpp"
+#include "vr_seat_ctx.hpp"
 
 #include "vr_ambient.hpp"
 #include "vr_bloodstream.hpp"
@@ -52,7 +54,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strstr.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -87,6 +88,7 @@ struct Wet
     int             num{0}; // its cl_entities number (> 0); 0 your own or a probe
     What            what{What::Thing};
     int             hand{-1};       // a hand's or a held weapon's; a holstered weapon's holster
+    int             seat{0};        // your own: which local player's (looked at, dried and dropped in their pass)
     float           wet{0.f};       // 1 soaked .. 0 dry
     float           waterline{0.f}; // how high its liquid came up it, over its box's bottom (it carries it out with it)
     Liquid          liquid{Liquid::Water};
@@ -114,6 +116,7 @@ struct SavedWet
     What   what{What::Thing};
     int    num{0};   // a model's entity number
     int    hand{-1}; // your own: a hand's or held weapon's hand, a holstered weapon's holster
+    int    seat{0};  // ... and which local player's
     float  wet{0.f};
     float  waterline{0.f};
     Liquid liquid{Liquid::Water};
@@ -164,12 +167,10 @@ struct Counters
 
 Counters counters;
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())};
+za::FastNonCryptoRng rng{vrand::runSeed()};
 za::Vector<za::U32>  drawnStamp; // by cl_entities number: the frame it was last in cl_visedicts
 za::U32              frameStamp = 1;
-double               lastTime   = -1.0;
 
-int             lastFrame    = -1;
 const qmodel_t* lastWorld    = nullptr;
 int             lastWorldGen = -1; // (worldGeneration: the same map loaded again keeps cl.worldmodel, not cl_entities)
 za::SizeT       cursor       = 0;  // the round robin's start (wets, then bleeders)
@@ -250,7 +251,7 @@ Wet* find(const entity_t* e)
     return nullptr;
 }
 
-Wet* add(const entity_t* e, int num, What what, int hand)
+Wet* add(const entity_t* e, int num, What what, int hand, int seat = 0)
 {
     if (Wet* w = find(e))
     {
@@ -265,12 +266,13 @@ Wet* add(const entity_t* e, int num, What what, int hand)
     w.num  = num;
     w.what = what;
     w.hand = hand;
+    w.seat = seat;
     wets.pushBack(w);
     return &wets.back();
 }
 
 // A wet thing the loaded save had, given back now it is looked at (dripping from here as it was then): null if none.
-Wet* addSaved(const entity_t* e, int num, What what, int hand)
+Wet* addSaved(const entity_t* e, int num, What what, int hand, int seat = 0)
 {
     if (!saved.armed)
     {
@@ -279,12 +281,12 @@ Wet* addSaved(const entity_t* e, int num, What what, int hand)
     for (za::SizeT i = 0; i < saved.pending.size(); i++)
     {
         const SavedWet s = saved.pending[i];
-        if (s.what != what || (what == What::Thing ? s.num != num : s.hand != hand))
+        if (s.what != what || (what == What::Thing ? s.num != num : s.hand != hand || s.seat != seat))
         {
             continue;
         }
         saved.pending.erase(saved.pending.begin() + i);
-        Wet* w = add(e, num, what, hand);
+        Wet* w = add(e, num, what, hand, seat);
         if (w)
         {
             w->wet       = s.wet;
@@ -484,8 +486,8 @@ void scanSome(float frameDt)
     }
 }
 
-// Your own (each frame): the body (the player's box from the feet to the eyes), the hands, the held and holstered weapons.
-void lookOwn(float dt)
+// A local player's own (each frame, in their pass): the body (the player's box from the feet to the eyes), the hands, the held and holstered weapons.
+void lookOwn(int seat, float dt)
 {
     entity_t* mine[3]{};
     view::woundTargets(mine);
@@ -501,7 +503,7 @@ void lookOwn(float dt)
         Wet* w = find(e);
         if (!w)
         {
-            w = addSaved(e, 0, what, hand);
+            w = addSaved(e, 0, what, hand, seat);
         }
         if (!w)
         {
@@ -509,7 +511,7 @@ void lookOwn(float dt)
             {
                 return;
             }
-            w = add(e, 0, what, hand);
+            w = add(e, 0, what, hand, seat);
             if (!w)
             {
                 return;
@@ -548,7 +550,7 @@ void lookOwn(float dt)
         }
     }
     // Your own not seen this frame (a weapon put away, the body hidden): forgotten.
-    za::vectorEraseIf(wets, [](const Wet& w) { return own(w.what) && w.seen < cl.time - 0.25; });
+    za::vectorEraseIf(wets, [seat](const Wet& w) { return own(w.what) && w.seat == seat && w.seen < cl.time - 0.25; });
 }
 
 // Where a drop falls from `w` (under its waterline): false if nowhere now.
@@ -1427,7 +1429,8 @@ void info_f()
         counters.capped);
     for (const Wet& w : wets)
     {
-        Con_Printf("  %s %d: wet %.2f, waterline %.0f, %s, %d drops%s\n",
+        Con_Printf("  %s%s %d: wet %.2f, waterline %.0f, %s, %d drops%s\n",
+                   own(w.what) && w.seat > 0 ? va("player %d's ", w.seat + 1) : "",
                    w.what == What::Thing       ? "entity"
                    : w.what == What::Body      ? "your body"
                    : w.what == What::Hand      ? "hand"
@@ -1486,7 +1489,7 @@ void soak_f()
     view::woundTargets(mine);
     const auto soakOwn = [&](const entity_t* e, What what, int hand)
     {
-        if (Wet* w = e ? add(e, 0, what, hand) : nullptr)
+        if (Wet* w = e ? add(e, 0, what, hand, CL_SeatIndex()) : nullptr)
         {
             w->wet       = 1.f;
             w->waterline = 1e4f;
@@ -1507,17 +1510,18 @@ void soak_f()
 
 } // namespace
 
-void frame(const glm::vec3& head)
+void frame(const SeatStep& seatStep, const WorldStep* world, const glm::vec3& head)
 {
-    if (host_framecount == lastFrame)
+    const int seat    = seatStep.ctx().index();
+    eyes              = head;
+    const bool newMap = cl.worldmodel != lastWorld || worldGeneration() != lastWorldGen;
+    if (newMap && !world)
     {
-        return;
+        return; // (this player's client is on another map yet: the frame's first pass follows the maps)
     }
-    lastFrame = host_framecount;
-    eyes      = head;
     // A new map, the same one loaded again too (a restart, a save of this level): every wet thing's entity pointer is
     // stale (cl_entities allocated again), so all are forgotten (a drop off one read freed memory: a crash).
-    if (cl.worldmodel != lastWorld || worldGeneration() != lastWorldGen)
+    if (newMap)
     {
         clear();
         lastWorld    = cl.worldmodel;
@@ -1537,7 +1541,7 @@ void frame(const glm::vec3& head)
             saved.pending.clear();
         }
     }
-    if (test.phase > 0)
+    if (world && test.phase > 0)
     {
         if (test.deadline > 1e8 && cl.worldmodel)
         {
@@ -1550,14 +1554,9 @@ void frame(const glm::vec3& head)
         return;
     }
     QVR_PROFILE("drips");
-    const double t0  = Sys_DoubleTime();
-    double       dtd = lastTime < 0.0 ? 0.0 : cl.time - lastTime;
-    lastTime         = cl.time;
-    if (dtd < 0.0 || dtd > 0.25)
-    {
-        dtd = 0.0; // (a load, a pause: no burst after it)
-    }
-    const float dt = static_cast<float>(dtd);
+    const double t0      = Sys_DoubleTime();
+    const float  seconds = seatStep.seconds(1.0);
+    const float  dt      = seconds > 0.25f ? 0.f : seconds; // (a load, a long stop: no burst after it)
 
     const bool water = vr_drips.value != 0.f;
     const bool blood = bloodOn();
@@ -1592,12 +1591,17 @@ void frame(const glm::vec3& head)
     // Looking: the client's models ten times a second, your own and the probes each frame.
     if (water)
     {
-        scanSome(dt);
-        lookOwn(dt);
+        if (world)
+        {
+            scanSome(dt);
+            // (a local player gone from the game: theirs forgotten)
+            za::vectorEraseIf(wets, [](const Wet& w) { return own(w.what) && !seat::plays(w.seat); });
+        }
+        lookOwn(seat, dt);
     }
     for (Wet& w : wets)
     {
-        if (w.what == What::Probe)
+        if (world && w.what == What::Probe)
         {
             glm::vec3 lo, hi;
             if (boxOf(*w.ent, lo, hi))
@@ -1607,18 +1611,29 @@ void frame(const glm::vec3& head)
         }
     }
 
+    // This pass's: the player's own; the world's things and the wounded once a frame.
+    const auto here = [&](const Wet& w) { return own(w.what) ? w.seat == seat : world != nullptr; };
+
     // Drying and bleeding: the drops owed.
-    za::vectorEraseIf(wets, [dt](Wet& w) { return !dry(w, dt); });
-    za::vectorEraseIf(bleeders, [dt](Bleeder& b) { return !bleed(b, dt); });
+    za::vectorEraseIf(wets, [&](Wet& w) { return here(w) && !dry(w, dt); });
+    if (world)
+    {
+        za::vectorEraseIf(bleeders, [dt](Bleeder& b) { return !bleed(b, dt); });
+        frameDrops = 0;
+    }
 
     // The drops, within the frame's budget, round robin (many wet monsters after a water fight share it).
-    int             budget  = static_cast<int>(za::clamp(vr_drips_max.value, 0.f, 128.f));
+    int             budget  = static_cast<int>(za::clamp(vr_drips_max.value, 0.f, 128.f)) - frameDrops;
     const za::SizeT total   = wets.size() + bleeders.size();
     int             dropped = 0;
     bool            over    = false;
     for (za::SizeT k = 0; k < total; k++)
     {
         const za::SizeT i = (cursor + k) % total;
+        if (i < wets.size() ? !here(wets[i]) : !world)
+        {
+            continue;
+        }
         if (i < wets.size())
         {
             Wet& w = wets[i];
@@ -1658,10 +1673,14 @@ void frame(const glm::vec3& head)
             }
         }
     }
-    cursor = total > 0 ? (cursor + 1) % total : 0;
+    if (world)
+    {
+        cursor           = total > 0 ? (cursor + 1) % total : 0;
+        frameWorkSeconds = 0.0;
+    }
     counters.capped += over ? 1 : 0;
-    frameDrops       = dropped;
-    frameWorkSeconds = Sys_DoubleTime() - t0;
+    frameDrops += dropped;
+    frameWorkSeconds += Sys_DoubleTime() - t0;
 }
 
 void onWound(int num, const glm::vec3& org, int amount, int kind)
@@ -1757,12 +1776,6 @@ float ownWet()
     return most;
 }
 
-float wetness(const entity_s* e)
-{
-    const Wet* w = find(e);
-    return w ? w->wet : 0.f;
-}
-
 void clear()
 {
     za::vectorEraseIf(wets, [](const Wet& w) { return w.what == What::Probe && test.phase > 0; });
@@ -1771,7 +1784,6 @@ void clear()
         wets.clear();
     }
     bleeders.clear();
-    lastTime   = -1.0;
     scan.next  = 1;
     scan.carry = 0.0;
     cursor     = 0;
@@ -1786,13 +1798,14 @@ const char* saveLines()
         {
             continue;
         }
-        saved.lines += va("// qvrwet %d %d %d %.3f %.1f %d\n",
+        saved.lines += va(w.seat > 0 ? "// qvrwet %d %d %d %.3f %.1f %d %d\n" : "// qvrwet %d %d %d %.3f %.1f %d\n",
                           static_cast<int>(w.what),
                           w.num,
                           w.hand,
                           static_cast<double>(w.wet),
                           static_cast<double>(w.waterline),
-                          static_cast<int>(w.liquid));
+                          static_cast<int>(w.liquid),
+                          w.seat);
     }
     return saved.lines.cStr();
 }
@@ -1804,8 +1817,10 @@ void readSaveLines(const char* text)
     {
         int      what = 0, liquid = 0;
         SavedWet s;
-        if (sscanf(l + 1, "// qvrwet %d %d %d %f %f %d", &what, &s.num, &s.hand, &s.wet, &s.waterline, &liquid) != 6 ||
-            what < 0 || what >= static_cast<int>(What::Probe) || liquid < 0 || liquid > static_cast<int>(Liquid::Slime))
+        if (sscanf(l + 1, "// qvrwet %d %d %d %f %f %d%*[ ]%d", &what, &s.num, &s.hand, &s.wet, &s.waterline, &liquid, &s.seat) <
+                6 ||
+            s.seat < 0 || s.seat >= seat::maxSeats || what < 0 || what >= static_cast<int>(What::Probe) || liquid < 0 ||
+            liquid > static_cast<int>(Liquid::Slime))
         {
             continue;
         }

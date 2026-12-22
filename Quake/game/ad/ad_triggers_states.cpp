@@ -9,6 +9,7 @@
 #include "gview/ad/ad_triggers_states.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -302,7 +303,7 @@ void ad_trigger_bmodel_fire ()
 			// found_secrets = found_secrets + self.count;
 			G->found_secrets = G->found_secrets + self->count;
 			// WriteByte (ad_MSG_ALL, ad_SVC_FOUNDSECRET);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_FOUNDSECRET_);
+			qc::WriteByte (to::everyone (), G->SVC_FOUNDSECRET_);
 			// self.count = 0; // Secrets only work once
 			self.set (&qfields::count, 0.0f);
 		}

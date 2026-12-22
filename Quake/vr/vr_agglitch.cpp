@@ -1,6 +1,7 @@
 // vr_agglitch.cpp -- the armed humanoids' glitch finder (vr_agglitch.hpp; archive/ROUND22.md, "Armed humanoids in
 // motion: the glitch finder and a robust solve").
 
+#include "vr_clientstamp.hpp"
 #include "vr_stats.hpp"
 #include "vr_agglitch.hpp"
 #include "vr_rig2.hpp"
@@ -85,16 +86,16 @@ struct Row
 
 struct Moment
 {
-    int        subject{0}, state{0};
-    float      t{0.f};    // since its subject's start (seconds)
-    double     at{0.0};   // cl.time of its peak
-    double     last{0.0}; // ... of its last bad frame
-    float      sev{0.f};
-    int        metric{0}, side{0};
-    float      value{0.f};
-    int        shot{-1}; // its eyeshot's number (eyeshots/<map>_<n>_L.png front, _R side), -1 none
-    float      shotSev{0.f};
-    za::String map;
+    int         subject{0}, state{0};
+    float       t{0.f};  // since its subject's start (seconds)
+    double      at{0.0}; // cl.time of its peak
+    ClientStamp last;    // ... of its last bad frame
+    float       sev{0.f};
+    int         metric{0}, side{0};
+    float       value{0.f};
+    int         shot{-1}; // its eyeshot's number (eyeshots/<map>_<n>_L.png front, _R side), -1 none
+    float       shotSev{0.f};
+    za::String  map;
 };
 
 struct Track
@@ -201,7 +202,7 @@ void closeOpen()
 void noteMoment(const Row& r, float sev, int metric)
 {
     Moment* m = state.open >= 0 ? &state.moments[static_cast<za::SizeT>(state.open)] : nullptr;
-    if (m && (m->subject != r.subject || cl.time - m->last > merge))
+    if (m && (m->subject != r.subject || !m->last.within(merge)))
     {
         m = nullptr;
     }
@@ -217,7 +218,7 @@ void noteMoment(const Row& r, float sev, int metric)
         m->subject = r.subject;
         m->map     = za::String{cl.mapname};
     }
-    m->last = cl.time;
+    m->last.mark();
     if (sev > m->sev)
     {
         m->sev    = sev;

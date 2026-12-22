@@ -1,3 +1,4 @@
+#include "vr_framestep.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_world_probes.hpp"
 // The client's: the chunks are entities, drawn and interpolated as any; their fire trail is drawn each frame from where
@@ -84,7 +85,6 @@ struct Client
     Glow                 glows[capacity];
     int                  glowCount{0};
     int                  drawn{0}; // chunks drawn in the last pass
-    int                  lastFrame{-1};
     int                  trailSamples{0}, lights{0};
 };
 seat::PerSeat<Client, seat::Lifetime::Client, seat::Replication::Local> bySeat{"explosion debris"};
@@ -237,15 +237,10 @@ int liveCount()
     return bySeat.get(seat::currentCtx({})).drawn;
 }
 
-void frame()
+void frame(const SeatStep& own)
 {
-    const auto ctx = seat::currentCtx({});
-    Client&    c   = bySeat.get(ctx);
-    if (c.lastFrame == host_framecount)
-    {
-        return;
-    }
-    c.lastFrame = host_framecount;
+    const SeatCtx& ctx = own.ctx();
+    Client&        c   = bySeat.get(ctx);
     if (c.passFrame != host_framecount)
     {
         c.glowCount = 0; // (no chunk drawn this frame)
@@ -265,7 +260,6 @@ void clear()
     c.seen.clear();
     c.glowCount    = 0;
     c.drawn        = 0;
-    c.lastFrame    = -1;
     c.passFrame    = -1;
     c.trailSamples = c.lights = 0;
     for (dlight_t& dl : cl_dlights)

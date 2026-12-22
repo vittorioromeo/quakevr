@@ -21,6 +21,7 @@
 #include "gview/vr_ad_bridge.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1032,9 +1033,9 @@ void AD_SendSkybox ()
 		return;
 	}
 	// WriteByte(MSG_ALL, SVC_SKYBOX);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_PLASMA_AMMO_);
+	qc::WriteByte (to::everyone (), G->IID_PLASMA_AMMO_);
 	// WriteString(MSG_ALL, ad_trig_skybox);
-	qc::WriteString (G->VR_ATT_DAGGER_, G->ad_trig_skybox);
+	qc::WriteString (to::everyone (), G->ad_trig_skybox);
 	// vr_ad_skysent = TRUE;
 	G->vr_ad_skysent = G->TRUE_;
 	// dprint(sprintf("VR: AD's sky %s sent\n", ad_trig_skybox));
@@ -1315,11 +1316,9 @@ static void adTellSkyAndFog (Ent player, bool fog)
 	QCPP_VM ();
 	if (G->vr_ad_skysent != 0.0f && QCPP_SNE (G->ad_trig_skybox, qstr::empty))
 	{
-		const Ent oldmsg = G->msg_entity;
-		G->msg_entity = player;
-		qc::WriteByte (1.0f, 37.0f); // MSG_ONE, svc_skybox
-		qc::WriteString (1.0f, G->ad_trig_skybox);
-		G->msg_entity = oldmsg;
+		const to::Whom them = to::one (player);
+		qc::WriteByte (them, 37.0f); // svc_skybox
+		qc::WriteString (them, G->ad_trig_skybox);
 	}
 	// (Fog that only a trigger brought leaves ad_fog_active 0: the controller's player has had it then.)
 	if (fog && G->ad_fog_control && (G->ad_fog_active != 0.0f || E (E (G->ad_fog_control)->owner)->MG_fog_valid != 0.0f))

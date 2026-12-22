@@ -12,6 +12,7 @@
 #include "gview/ad/ad_triggers.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1524,15 +1525,15 @@ void ad_trigger_changelevel_finish ()
 		G->ad_intermission_exittime = G->time + 2.0f;
 		// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);  // Update CD track
 	}
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte (ad_MSG_ALL, ad_SVC_UPDATESTAT); // Update stats, total kills etc
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte (ad_MSG_ALL, ad_SVC_UPDATESTAT); // Update twice?
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// ad_StartIntermissionCamera();    // Setup intermission camera(s)
 	qc::ad_StartIntermissionCamera ();
 	// WriteByte (ad_MSG_ALL, ad_SVC_INTERMISSION); // Start intermission (lock movement)
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_NAILGUN_);
 	// };
 }
 

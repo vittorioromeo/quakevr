@@ -36,7 +36,9 @@ struct qgv_vr_botgrab_test
 	float vr_pdg_takes; // 37905
 	int _37906[70];
 	game::Ent vr_dmt_human; // 37976
-	int _37977[96];
+	int _37977[3];
+	glm::vec3 vr_dmt_spot; // 37980
+	int _37983[90];
 	glm::vec3 vr_bt_spot; // 38073
 	int _38076[19];
 	float vr_bg_on; // 38095

@@ -332,7 +332,7 @@ void clear()
 {
     for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
     {
-        seat::part<AutoPumpSeat>(seat::at(i), seat::Part::AutoPump) = AutoPumpSeat{};
+        seat::resetPart<AutoPumpSeat>(seat::at(i), seat::Part::AutoPump);
     }
     for (auto& player : otherStrokes)
     {

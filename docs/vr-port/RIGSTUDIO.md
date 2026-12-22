@@ -1,34 +1,34 @@
 # The Rig Studio (`vr_rigstudio`)
 
-A flat-screen editor, in the game, for the rigged humanoids' skeletons, skin weights, poses and animations: explore
-and change the armed grunt's (or the enforcer's, or any rigged monster's) bones, which vertices each bone carries, pose
-it, fix its animations with keyed override tracks, and author new keyed sequences that the AI can play. Built with
-Dear ImGui and driven with Blender's mouse.
+The guide to the Rig Studio (current): a flat-screen editor, in the game, for the rigged humanoids' skeletons, skin
+weights, poses and animations: explore and change the armed grunt's (or the enforcer's, or any rigged monster's) bones,
+which vertices each bone carries, pose it, fix its animations with keyed override tracks, and author new keyed sequences
+that the AI can play. Built with Dear ImGui and driven with Blender's mouse.
 
-Code: `Quake/vr/vr_rigstudio.cpp` (the mode, the scene, the edits, undo, saving, the commands),
-`vr_rigstudio_view.cpp` (the viewport: camera, drawing, picks, handles, the weight brush), `vr_rigstudio_ui.cpp` (the
-windows), `vr_rigdata.cpp` (the data and its files), `vr_rigseq.cpp` (the game's side: QC's sequences, the drawing
-layer), `vr_imgui.cpp` (ImGui in the game); `Quake/thirdparty/imgui` (Dear ImGui v1.92.8, MIT); QC
-`vr_rigseq.qc`, the taunt in `vr_armedgrunt.qc`, the test `vr_rigseq_test.qc`.
+Code: `Quake/vr/vr_rigstudio.cpp` (the mode, the scene, the edits, undo, saving, the commands), `vr_rigstudio_view.cpp`
+(the viewport: camera, drawing, picks, handles, the weight brush), `vr_rigstudio_ui.cpp` (the windows), `vr_rigdata.cpp`
+(the data and its files), `vr_rigseq.cpp` (the game's side: the game code's sequences, the drawing layer),
+`vr_imgui.cpp` (ImGui in the game); `Quake/thirdparty/imgui` (Dear ImGui v1.92.8, MIT); QC `vr_rigseq.cpp`, the taunt in
+`vr_armedgrunt.cpp`, the test `vr_rigseq_test.cpp`.
 
 ## Opening it
 
     ironwail.exe -flatscreenmode        then, in the console: vr_rigstudio
 
-or **Debug > Tools > Rig Studio (Flat Screen)**. It is flat-screen only: with a headset session up it refuses
-("the Rig Studio is flat-screen only"). It loads `vr_rigstudio_map` (vrtesthall), makes you a god-mode, notarget
-onlooker and stands a frozen armed grunt with a shotgun in the middle of the free floor ahead (160 units ahead of the
-start; where a map's world text (a banner) would show over it from the default camera, the nearest place clear of every
-one, with room round it and the camera: in vrtesthall 96 forward and 48 left, past the welcome boards; the console says
-where, `developer 1` why each nearer place was not taken). `vr_rigstudio here`
-keeps the map you are in. `vr_rigstudio <spawn class> [weapon] [weapon2]` picks the subject (the armed list's codes:
-`vr_toolgun_armed_list`; 4 the shotgun, the default), as does the **Subject** menu (every armed humanoid kind, its right
-and left hand's weapon, dual included, and a few unarmed rigged monsters). There is only ever one subject: a change (its
-kind, its weapon, its left weapon, a rigged monster), Respawn, opening the studio again and closing it remove the old one
-with everything it owns (its held weapons and their records, a worn tank: QC `VR_RigStudio_Remove`); a map loaded while
-open stages it again in the new map. Your edits are the model's, not the entity's: they stay. Subject > Count Entities
-(`vr_rigstudio_count`) prints the entities in use, the monsters, the held weapons, their records and the worn tanks, and
-what the subject owns. `vr_rigstudio_close` (or File > Close Studio) gives the game back.
+or **Debug > Views > Rig Studio (Flat Screen)**. It is flat-screen only: with a headset session up it refuses ("the Rig
+Studio is flat-screen only"). It loads `vr_rigstudio_map` (vrtesthall), makes you a god-mode, notarget onlooker and
+stands a frozen armed grunt with a shotgun in the middle of the free floor ahead (160 units ahead of the start; where a
+map's world text (a banner) would show over it from the default camera, the nearest place clear of every one, with room
+round it and the camera: in vrtesthall 96 forward and 48 left, past the welcome boards; the console says where,
+`developer 1` why each nearer place was not taken). `vr_rigstudio here` keeps the map you are in. `vr_rigstudio <spawn
+class> [weapon] [weapon2]` picks the subject (the armed list's codes: `vr_toolgun_armed_list`; 4 the shotgun, the
+default), as does the **Subject** menu (every armed humanoid kind, its right and left hand's weapon, dual included, and
+a few unarmed rigged monsters). There is only ever one subject: a change (its kind, its weapon, its left weapon, a
+rigged monster), Respawn, opening the studio again and closing it remove the old one with everything it owns (its held
+weapons and their records, a worn tank: QC `VR_RigStudio_Remove`); a map loaded while open stages it again in the new
+map. Your edits are the model's, not the entity's: they stay. Subject > Count Entities (`vr_rigstudio_count`) prints the
+entities in use, the monsters, the held weapons, their records and the worn tanks, and what the subject owns.
+`vr_rigstudio_close` (or File > Close Studio) gives the game back.
 
 ## Where the subject aims: the aim target
 
@@ -40,7 +40,7 @@ straight ahead of the subject, 200 units away, at its chest's height (its origin
 select it and drag the move handle's arrows, planes or centre (Ctrl: whole units); undoable; not saved (the studio's
 session state), kept across subject changes. **Tools > Aim Target**: Aim (off: it carries its weapon, as before),
 Show, At Camera (it follows the studio's camera: the subject aims at you), its place (world), Reset (ahead, level),
-Select. The engine writes the subject's `.vr_rs_aim` and `.vr_rs_aimon` (QC `vr_rigseq.qc`); every other entity's are
+Select. The engine writes the subject's `.vr_rs_aim` and `.vr_rs_aimon` (QC `vr_rigseq.cpp`); every other entity's are
 0, so the game's grunts aim as before. Its body keeps facing the stage: a target more than 30 degrees to a side is
 aimed at as far as its arms turn (`VR_AGP_ArmsGun`'s limit; in the game its body would turn).
 
@@ -55,9 +55,7 @@ another (dashed magenta to a magenta diamond labelled "shot": QC `VR_AG_SetHand`
 the diamond sits on the target), and a thin orange line from the muzzle to the target. The aim target's own
 orange cross and "aim target" label are drawn over all of them (it alone is picked and dragged). At the view's foot:
 "aim error: yaw x, pitch y (total z)" per weapon (degrees; yaw + left, pitch + up), the shot line's source, the key's
-note ("this key also aims: ..."), Align's status. (Before 2026-10-27's fix the barrel was the butt-to-muzzle line of
-the note's placed frame: a stock's heel sits below the barrel, so it ran 5-10 degrees off the drawn gun; the aim test
-now reads this line too.)
+note ("this key also aims: ..."), Align's status.
 
 **Align to Target** (Tools > Aim Target, and the Pose Studio Data window under the key when it is the subject's;
 `vr_rigstudio_align [move 0|1]`): the **current pose key** (the subject's Aim key for its kind and gun class; with the
@@ -115,8 +113,9 @@ archive/ROUND22.md, "Off hand: grip offset and Free"):
 
 Undo, Save, Print / `vr_agrunt_pose_dump` (a row carries 30 numbers when any off-hand part is set, else the 21 of
 before; `vr_agrunt_pose_dump all` prints every key and stretch in effect, archived or shipped alike, and
-`vr_agrunt_grip_dump effective` every grip: the check that a promotion to the shipped tables changed nothing), Copy to the other kind (the grip offset as it is: the gun's frame; the free hand's place scaled by the fit) all
-cover them. Not in the VR Pose Studio yet (its hands take the left hand on a second grip as the Grip Editor's Second grip).
+`vr_agrunt_grip_dump effective` every grip: the check that a promotion to the shipped tables changed nothing), Copy to
+the other kind (the grip offset as it is: the gun's frame; the free hand's place scaled by the fit) all cover them. In
+the VR Pose Studio they are on the Keys page (Left Grip Place / Turn, Off Hand; POSE_PARITY.md).
 
 ImGui is made the first time the studio opens; until then nothing of it exists, and while the studio is closed none of
 it runs (the input loop and the swap test one flag each). While it is open the keyboard and mouse are the studio's
@@ -136,7 +135,7 @@ without it the fields get no typed characters); the windows' places are kept in 
 | F | frame the selection (bones or vertices; else the model) |
 | 1 / 3 / 7 (numpad too) | front / right side / top; Ctrl: back / left / bottom |
 | Left click | select a bone (Shift adds or toggles); on a handle: drag it |
-| B R G K T V P O | tools: Select, Rotate, Move, IK, Rest Pose, Weights, Paint, Pose Keys (2026-11-02: Select was Q, IK E, Weights W: those keys fly the camera now) |
+| B R G K T V P O | tools: Select, Rotate, Move, IK, Rest Pose, Weights, Paint, Pose Keys |
 | Left click on the aim target | select it: its move handle (where the subject aims) |
 | Pose Keys: left click on a dot | pick that part: its arrows and rings drag the key |
 | Ctrl while dragging | snap: 15 degrees, 1 unit (Tools > Snap: always) |
@@ -181,56 +180,57 @@ ring, the move tool's arrows, plane squares and its centre (the view's plane); t
 - **Sequence**: New Sequence (10 frames at 10 fps), its name, frames or seconds, fps, Loop, Arms, Hold, blend in and
   out, the base frame, its events (a name at a frame: Add at the frame, the frame dragged, deleted), Duplicate, Test on
   Subject (saved, then played on the subject as QC would: `vr_rigseq_play`).
-- **Pose Studio Data**: the armed humanoids' pose keys (kind, weapon class, pose, phase: the seven parts the Pose
-  Studio drags; a single gun's class is its pose category, Rifle / Pistol / Shoulder Launcher / Sprayer / Laser Cannon /
-  Widowmaker, per weapon and kind in Combat > Armed Grunts > Weapon Holds; one not tuned yet starts as the Rifle's keys) and grips (a kind's every-weapon grip, or the subject's weapon's own, per hand), the Pose Studio's own
-  data (vr_agrunt_poses, vr_agrunt_grips), drawn by the game at once; Print writes them as code (vr_agrunt_pose_dump,
+- **Pose Studio Data**: the armed humanoids' pose keys (kind, weapon class, pose, phase: the seven parts the Pose Studio
+  drags; a single gun's class is its pose category, Rifle / Pistol / Shoulder Launcher / Sprayer / Laser Cannon /
+  Widowmaker, per weapon and kind in Combat > Armed Grunts > Weapon Holds; one not tuned yet starts as the Rifle's keys)
+  and grips (a kind's every-weapon grip, or the subject's weapon's own, per hand), the Pose Studio's own data
+  (vr_agrunt_poses, vr_agrunt_grips), drawn by the game at once; Print writes them as code (vr_agrunt_pose_dump,
   vr_agrunt_grip_dump). Undo covers them. Follow the Subject (the Pose Keys tool's key the subject's); in Pickup the
   legs' key too (the pelvis's place and turn, the feet, the knees' poles). The Pose Keys tool drags the same key.
   **Pickup is one pose per kind every class shares** (the fists' too), named "Pickup (shared)"; a class may have its own
-  instead, "Pickup (override)" (agent/sharedpickup). Editing a class's Pickup, here or with the Pose Keys tool, edits
-  the shared key unless that class has an override. **Make Override for this class** gives it its own (starting as the
-  shared one); **Remove Override (use shared)** puts it back on the shared one (a shipped override is set aside by a
-  "no override" mark). Reset This Pose resets the key its edits keep (the override, or the shared key). Chest Bend
-  (standing, kneeling) sets `vr_agrunt_take_bend` (28) and `vr_agrunt_take_bend_kneel` (45): the chest's bend at the
-  take's lowest. Print lists the shared key (class 7) and the overrides; `vr_agrunt_pose_dump pickup` prints each
-  class's Pickup in effect and whose; `vr_agrunt_pose_override <kind> <class> [1|0]` makes or removes an override. The
-  VR Pose Studio's panel has the same toggle in Pickup (its bottom row: Make Override / Remove Override). A fists
-  subject shows no take (no weapon to take up): its Pickup edits the shared key all the same.
+  instead, "Pickup (override)". Editing a class's Pickup, here or with the Pose Keys tool, edits the shared key unless
+  that class has an override. **Make Override for this class** gives it its own (starting as the shared one); **Remove
+  Override (use shared)** puts it back on the shared one (a shipped override is set aside by a "no override" mark).
+  Reset This Pose resets the key its edits keep (the override, or the shared key). Chest Bend (standing, kneeling) sets
+  `vr_agrunt_take_bend` (28) and `vr_agrunt_take_bend_kneel` (45): the chest's bend at the take's lowest. Print lists
+  the shared key (class 7) and the overrides; `vr_agrunt_pose_dump pickup` prints each class's Pickup in effect and
+  whose; `vr_agrunt_pose_override <kind> <class> [1|0]` makes or removes an override. The VR Pose Studio's panel has the
+  same toggle in Pickup (its bottom row: Make Override / Remove Override). A fists subject shows no take (no weapon to
+  take up): its Pickup edits the shared key all the same.
 - **Help**, **Preferences** (orbit, pan, zoom and fly speeds, handle size, theme: dark, light, classic).
 
 The File menu: Save, Revert to Files, Print as Defaults, Close Studio. Edit: undo, redo, copy, paste (all bones or the
 selected), mirror the pose, clear the changes not keyed. View: the windows, frame, the six views.
 
-## The strike timeline and the ghosts (`vr_rigstudio_strike.cpp`; agent/rigtools, 2026-11-02)
+## The strike timeline and the ghosts (`vr_rigstudio_strike.cpp`)
 
 Tools for polishing the armed humanoids' phase-based acts: the strikes (the punches, the swings, the saw's thrust, the
 dual scissor, the **Shove**) and the death knight's **Cast**.
 
-- **The timeline** (Pose Studio Data, under Phase, when the pose picked is a strike or the Cast; it replaces Swing / Swing
-  Speed / Stop Swing): **Play** / **Pause** (Space), **|<** the start, **<** **>** a frame (1/72 s; the Left and Right
-  keys), **Key** back on the picked phase's key, **Loop** (on), **Speed** 0.05x..2x (logarithmic; 0.25x at first), **Let
-  Go** (the subject no longer held in the act outside the Pose Keys tool). The bar under them: the act's phases in colour
-  and named (wind-up / strike / hold / recover; the shove's wind-up / push / recover / back; the Cast's raise / hold /
-  lower), its keys as diamonds (the picked phase's yellow; hover: its name and time), the onion's times as ticks, the time
-  as a white line; drag on it to scrub. Under it: the time, the length and "on the key". The times are the game's own:
-  while the studio holds the subject in an act it tells QC its time into it each frame (`VR_AGK_Hold`:
-  `weapondrawnpose(g, -1, 19)`: x a count-play's speed, y the time, z 1 while the timeline drives it), and QC tells it the
-  act's phases' lengths (`VR_AGK_TellTimes`: `.vr_rs_times`, `.vr_rs_trec`); the keys' times are the engine's
-  (`agpose::keyTime`, also QC's `VR_AGK_KeyTime` for the count-play's hold: see "Strike keys" below). Paused, the act
-  sits on the picked phase's key (as the Pose Keys tool held it before) until scrubbed or stepped elsewhere; picking a
-  phase or starting a Pose Keys drag puts it back on that key (the handles map a whole key). Played without Loop it stops
-  back on the key, as Swing did. Slowed playback is the act's own time slowed (the arms' eases run in real time, as
-  before with Swing). The VR Pose Studio's play by count is unchanged.
-- **Strike keys: their times and in-betweens** (agent/posekeys, 2026-11-02; replaces the Phase slider): **Key** (a
-  combo, **<** **>** the one before / after): the strike's keys in its act's order, the wind-up's, the blow's and the
-  follow-through's (the shove's push and recover) always there, plus up to seven **in-betweens** (phases 3..9 of the key
-  code; blue diamonds). **Key Time** (s into the act at 1x; or drag the key's diamond on the bar): when the key is whole,
-  kept between its neighbours (0.01 of a phase apart); beside it the phase it is in and how far (`strike 53%`); a named
-  key moved gets **Default Time** (back on its own place). **Add Key at Playhead**: an in-between where the playhead is,
-  set to the pose the game blends there (nothing changes until it is edited; the Pose Keys tool and the fields edit it as
-  any key). **Remove Key**: the picked in-between (the named three never). Each is undoable (Ctrl+Z). Console:
-  `vr_rigstudio_strike addkey | delkey | keytime <s> | keyreset` (the picked key), `vr_rigstudio_posekey phase 3..9`.
+- **The timeline** (Pose Studio Data, when the pose picked is a strike or the Cast): **Play** / **Pause** (Space),
+  **|<** the start, **<** **>** a frame (1/72 s; the Left and Right keys), **Key** back on the picked phase's key,
+  **Loop** (on), **Speed** 0.05x..2x (logarithmic; 0.25x at first), **Let Go** (the subject no longer held in the act
+  outside the Pose Keys tool). The bar under them: the act's phases in colour and named (wind-up / strike / hold /
+  recover; the shove's wind-up / push / recover / back; the Cast's raise / hold / lower), its keys as diamonds (the
+  picked phase's yellow; hover: its name and time), the onion's times as ticks, the time as a white line; drag on it to
+  scrub. Under it: the time, the length and "on the key". The times are the game's own: while the studio holds the
+  subject in an act it tells QC its time into it each frame (`VR_AGK_Hold`: `weapondrawnpose(g, -1, 19)`: x a
+  count-play's speed, y the time, z 1 while the timeline drives it), and QC tells it the act's phases' lengths
+  (`VR_AGK_TellTimes`: `.vr_rs_times`, `.vr_rs_trec`); the keys' times are the engine's (`agpose::keyTime`, also QC's
+  `VR_AGK_KeyTime` for the count-play's hold: see "Strike keys" below). Paused, the act sits on the picked phase's key
+  (as the Pose Keys tool held it before) until scrubbed or stepped elsewhere; picking a phase or starting a Pose Keys
+  drag puts it back on that key (the handles map a whole key). Played without Loop it stops back on the key, as Swing
+  did. Slowed playback is the act's own time slowed (the arms' eases run in real time, as before with Swing). The VR
+  Pose Studio's play by count is unchanged.
+- **Strike keys: their times and in-betweens**: **Key** (a combo, **<** **>** the one before / after): the strike's keys
+  in its act's order, the wind-up's, the blow's and the follow-through's (the shove's push and recover) always there,
+  plus up to seven **in-betweens** (phases 3..9 of the key code; blue diamonds). **Key Time** (s into the act at 1x; or
+  drag the key's diamond on the bar): when the key is whole, kept between its neighbours (0.01 of a phase apart); beside
+  it the phase it is in and how far (`strike 53%`); a named key moved gets **Default Time** (back on its own place).
+  **Add Key at Playhead**: an in-between where the playhead is, set to the pose the game blends there (nothing changes
+  until it is edited; the Pose Keys tool and the fields edit it as any key). **Remove Key**: the picked in-between (the
+  named three never). Each is undoable (Ctrl+Z). Console: `vr_rigstudio_strike addkey | delkey | keytime <s> | keyreset`
+  (the picked key), `vr_rigstudio_posekey phase 3..9`.
   - Stored in the key's new **Time** part (`agpose::Time`, after the off hand's): x its place in the act (0 the start, 1
     the wind-up's end, 2 the strike's, 3 the hold's, 4 the end; the fraction that share of the phase), y 1 when set.
     Older text (21 or 30 numbers) reads as before (the phases' own places); a key with Time set writes 33.
@@ -258,8 +258,6 @@ dual scissor, the **Shove**) and the death knight's **Cast**.
   shoulder to it, the elbow's pole as set (a short line from the solved elbow), and a label: how far off it was held
   (units, degrees) and the solve's own numbers (reach, body, wrist, elbow off its pole). The off hand on the right gun
   (its second grip, a cup) rides on the right weapon's ghost; a fist's goal is a point.
-- **The fly camera**: W A S D, Q E, Shift (the Controls). The tools' keys that were on them moved: Select Q -> B, IK E ->
-  K, Weights W -> V.
 
 `vr_rigstudio_strike [play | pause | park | t <s> | step <frames> | speed <x> | loop 0|1 | refresh]...` works it from the
 console and prints its state.
@@ -365,7 +363,7 @@ marked (`*` in the menu bar, the outliner, the timeline's list); Revert reads th
 ## In the game: QC's API
 
 No builtin (the builtin numbers are full): fields the engine reads and writes at each server frame's end, and a QC
-function it calls (`QC/vr_rigseq.qc`):
+function it calls (`Quake/game/vr_rigseq.cpp`):
 
     .string vr_rigseq;       // a request: the sequence's name ("-": stop); taken by the engine (cleared)
     .float vr_rigseq_t0;     // when it was asked for (VR_RigSeq_Play sets it: the start's time)
@@ -393,9 +391,9 @@ taunt (the enforcer's, for now) goes on at once; a pain cuts it short (its frame
 
 ## Tests
 
-- `vr_agrunt_test 80` (`QC/vr_rigseq_test.qc`): a studio sequence played by QC on a frozen armed grunt: its length, its
-  two events at their frames' times, its end, its frame field. Needs the sequence `rstest` (10 frames at 10 fps, events
-  `fire` at 3, `footstep` at 7) where the files are read: the studio's commands make it (below).
+- `vr_agrunt_test 80` (`Quake/game/vr_rigseq_test.cpp`): a studio sequence played by QC on a frozen armed grunt: its
+  length, its two events at their frames' times, its end, its frame field. Needs the sequence `rstest` (10 frames at 10
+  fps, events `fire` at 3, `footstep` at 7) where the files are read: the studio's commands make it (below).
 - The studio's commands (each what a window or a handle does; for scripts and headless tests): `vr_rigstudio_select
   <bone> [add]`, `_rotate <x> <y> <z> [world]`, `_move <x> <y> <z>`, `_key`, `_frame <f>`, `_source rest|anim
   <name>|seq <name>`, `_seq_new <name> [frames] [fps] [loop]`, `_seq_event <frame> <name>`, `_seq_set <field> <value>`,
@@ -463,15 +461,15 @@ taunt (the enforcer's, for now) goes on at once; a pain cuts it short (its frame
   change), Ctrl+Z, a typed value cancelled by Escape, the Outliner's search typed (Backspace; the game's keys untouched),
   the console's key opening and closing the console.
 
-## Range of Motion: the authored rig (stage 1 of the grunt rig rebuild)
+## Range of Motion: the authored rig
 
-**View > Range of Motion (authored rig)**, `vr_rigstudio_rom on`, or **Debug > Tools > Rig Studio: Range of Motion
+**View > Range of Motion (authored rig)**, `vr_rigstudio_rom on`, or **Debug > Views > Rig Studio: Range of Motion
 (Authored Rig)**. The grunt's and the enforcer's rig (`vr_rig2.cpp`, `quakevr/rigs/<model>.rig2.txt`, made by
-`Misc/quakevr/make_rig2.py`; archive/ROUND22.md, "Grunt rig rebuild, stage 1" .. "The authored rig the only one"): 20 bones
-(pelvis, spine, chest, neck, head, clavicles, upper arms, forearms, hands, thighs, shins, feet, the gun), each joint with
-its limits (a ball's elliptical swing cone and twist, a hinge's bend from straight) and blended skin weights (up to 4
-bones a vertex). Their only rig: the game draws them on it and the Timeline animates it (below: "Animating the authored
-rig"). The other monsters keep the rig derived from their frames.
+`Misc/quakevr/make_rig2.py`; archive/ROUND22.md, "Grunt rig rebuild, stage 1" .. "The authored rig the only one"): 20
+bones (pelvis, spine, chest, neck, head, clavicles, upper arms, forearms, hands, thighs, shins, feet, the gun), each
+joint with its limits (a ball's elliptical swing cone and twist, a hinge's bend from straight) and blended skin weights
+(up to 4 bones a vertex). Their only rig: the game draws them on it and the Timeline animates it (below: "Animating the
+authored rig"). The other monsters keep the rig derived from their frames.
 
 - **The mesh** is drawn on the authored rig (its blended weights; Game display the engine's skinned model, Shaded the
   studio's). *Dual quaternions* (`vr_rig2_dq`) instead of the linear blend. The line under it: the pose's faults as
@@ -537,12 +535,12 @@ rig's. Everything works as on another monster's derived rig; what differs:
   bones, the weapons on its hands: the right on the weapon bone), else the arms' IK as before. A ragdoll starts from the
   pose drawn. The enforcer gets the same (all of it is per model).
 
-**How to animate the authored rig, step by step**: load a map; Debug > Tools > Rig Studio
-(flat screen); the Timeline: pick an animation (an override of the grunt's own: `load`, `shoot`...) or a sequence (New:
-its length, fps, loop; events, Hold, Arms in its properties); pick a bone, Rotate (R) or Move (G) it: Auto Key keys it
-at the frame (I by hand); scrub, play, onion skin; File > Save writes `rig2anim.txt` / `anim2.txt`. The
-game draws the edits at once (no save needed to see them on grunts in the map). QC plays a sequence with
-`VR_RigSeq_Play(monster, "name")` or `vr_rigseq_play <name> nearest`.
+**How to animate the authored rig, step by step**: load a map; Debug > Views > Rig Studio (Flat Screen); the Timeline:
+pick an animation (an override of the grunt's own: `load`, `shoot`...) or a sequence (New: its length, fps, loop;
+events, Hold, Arms in its properties); pick a bone, Rotate (R) or Move (G) it: Auto Key keys it at the frame (I by
+hand); scrub, play, onion skin; File > Save writes `rig2anim.txt` / `anim2.txt`. The game draws the edits at once (no
+save needed to see them on grunts in the map). QC plays a sequence with `VR_RigSeq_Play(monster, "name")` or
+`vr_rigseq_play <name> nearest`.
 
 Tests: `vr_rigstudio_test_rig2anim` (open the studio first; ends on `rigstudio rig2anim: N passed, M failed`: the
 dope sheet's bones the authored rig's, `load`'s chest and right upper arm keyed at frames 3 and 7, a forearm bent past its
@@ -551,7 +549,7 @@ rigstudio_test`), then `vr_agrunt_test 82` (`vrtesthall`; those keys measured on
 load's frames 3 and 7: each keyed bone drawn against its key, `vr_rig2anim_check`; ends on `rig2anim check: N passed, M
 failed`). `vr_agrunt_test 81` checks the taunt's shout event (0.6 s) and end (1.6 s).
 
-### Shared poses (`poses_from`; agent/adrigshare, 2026-11-27)
+### Shared poses (`poses_from`)
 
 Two authored rigs with the same bones can share one set of the studio's data: named poses, override tracks and
 sequences. A `poses_from <model>` line in a rig's `rig2.txt` (after the header comments; `make_rig2.py`'s config key
@@ -562,28 +560,25 @@ names, parents, joint types: `rig2::sameBones`; their pivots, limits and weights
 own `poses_from` is not followed. The keys are written in each bone's own frame (a ball's Swing X / Swing Y / Twist, a
 hinge's bend), so the same numbers turn the same joints on either rig, each about its own pivots and axes.
 
-- **Today**: no rig uses it. AD's crossbow knight said `poses_from progs/vrdguard.mdl` until unsharead (2026-12-03, his
-  words: "completely make the two humanoid rigs/poses separate"): his files are his own now (`vrdcrossbow.rig2anim.txt`,
+- **Today**: no rig uses it. AD's crossbow knight said `poses_from progs/vrdguard.mdl` until 2026-12-03 (the author:
+  "completely make the two humanoid rigs/poses separate"): his files are his own now (`vrdcrossbow.rig2anim.txt`,
   `anims/vrdcrossbow/`, copied from the death guard's as they were), as are his pose keys, grips and IK stretch (the
   Pose Studio Data's kinds AD Death Guard and AD Crossbow Knight). `vr_rigdata_share_test` checks the two stay apart.
-- **In the studio** the menu bar says `poses shared with <the others> (files: <base>)` beside the subject (on the death
-  guard: "vrdcrossbow"; on the crossbow knight: "vrdguard"). Save on either writes the shared files (their `model`
-  line the master's). An edit is published to the other models on those files at once (`rigdata::publish`: written on
-  the subject's rig, read on theirs), unsaved too; a model first drawn later takes the data a sharer has; Revert reads
-  the files again for all of them.
-- The armed humanoids' pose keys and grips (the Pose Studio Data window) are another matter: per kind, and both these
-  rows take the knight's kind already (`poseKind` 2, ROUND26 adknights).
+- **In the studio** the menu bar says `poses shared with <the others> (files: <base>)` beside the subject. Save on
+  either writes the shared files (their `model` line the master's). An edit is published to the other models on those
+  files at once (`rigdata::publish`: written on the subject's rig, read on theirs), unsaved too; a model first drawn
+  later takes the data a sharer has; Revert reads the files again for all of them.
+- The armed humanoids' pose keys and grips (the Pose Studio Data window) are another matter: they are per kind.
 - Test: `vr_rigdata_share_test [keep]` (needs AD mounted: `vr_campaign_native ad;map e1m1;vr_rigdata_share_test`; ends
-  on `rigdata share: N passed, M failed`; its own folder `rigstudio_test_share`, put back after): which files each uses
-  and who shares them, the bones' guard (a joint changed: not shared), an edit on the crossbow knight on the death guard
-  at once, saved to the death guard's file and read again by both, an edit on the death guard on the crossbow knight.
-  `keep` then leaves a pose on both (each animation of the death guard's: the head turned 40, the chest bent 20)
-  for a look; `vr_rigdata_reload` clears it.
+  on `rigdata share: N passed, M failed`; its own folder `rigstudio_test_share`, put back after): AD's death guard and
+  crossbow knight each have their own files, equal at the start; an edit, a save and a read of one leave the other as it
+  is, both ways; the bones' guard (a joint changed: not shared) still holds. `keep` leaves its edits for a look;
+  `vr_rigdata_reload` clears them.
 
 ## Limits and rough edges
 
-- In the game a vertex is drawn by one bone (its heaviest), except an armed humanoid's arm skin, whose blend is its
-  own: the studio's blended weights show only in the studio's mesh (Shaded, X-Ray).
+- In the game a vertex of a derived rig is drawn by one bone (its heaviest), except an armed humanoid's arm skin, whose
+  blend is its own: the studio's blended weights show only in the studio's mesh (Shaded, X-Ray).
 - The rig's bone overrides and weights take effect when the rig is derived: the next start of the game.
 - A bone's parent is shown, not edited (the rig's tree is the seed table's).
 - The IK tool solves two-bone chains (a hinge on a ball joint: the arms, the legs) in the plane the elbow is in; the
@@ -594,9 +589,10 @@ hinge's bend), so the same numbers turn the same joints on either rig, each abou
 - The studio's mesh is drawn with ImGui's lists (sorted by depth, no depth buffer): a few crossing triangles may show
   through at the X-Ray's edges.
 
-## Posing helpers (rigqol, 2026-11-30)
+## Posing helpers
 
-vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would be greatly appreciated".
+Code: `vr_rigstudio_qol.cpp`.
+
 - **Overlays follow the pose**: with the Pose Keys tool the bones, picks, IK chains and proxies are drawn from the skeleton
   the game drew (an authored rig's bones as vr_rig2_game.cpp drew them; else vr_animsmooth's rows with the arms' solved
   bones), not the studio's rest or animation pose (`drawnSkeleton`).
@@ -615,33 +611,33 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
 - **Views**: numpad 5 ortho (fov 10 from far off; the room hidden meanwhile), numpad . frames the picked part (F too), numpad
   / isolates the subject (the room hidden); View menu.
 - **Window > Problems**: every kind x class x key with an issue (a hand out of reach, a hand in the body, a wrist at its
-  limit, the off hand off its second grip, the aim off target, the barrel through the head), Go on each (the subject made
-  that kind and class, the key picked); the subject's key and the Compare grid's refresh live; Scan All / Scan This Class
-  hold every key on every kind (the grid) and list them (`rigqol row:` lines on the console). The elbow's pole is not a
-  fault (45-140 degrees off it on every shipped key), so it is not listed. Triage (rigauto2): **one row per key you would
-  edit** (`agpose::sourceCode`: a shared Pickup or Cast, a shared Dazzle Shield, a gun category on its rifle's key listed
-  once, with the classes measured on it); the Cast only on the death knight; an off hand that lets go of its second grip
-  (out of reach: the hold's own way) listed apart under **Let Go**, not as a problem; each row **big / small / cosmetic**
-  (Debug > Tunables `vr_rigqol_small_u` 1, `vr_rigqol_big_u` 2 units; `vr_rigqol_small_deg` 8, `vr_rigqol_big_deg` 15;
-  `vr_rigqol_big_grip` 4), only big shown unless **Small** / **Cosmetic** are ticked; sorted stances (Carry, Aim, Run),
-  then strikes, then rare poses (Bayonet, Shove, Pickup, Cast, Dazzle); filters by kind, class, issue, pose group; a
-  summary line ("N big problems: a in stances, b in strikes, c in rare poses; ...").
-  **Auto-Fix** (rigauto2) moves each hand by its own miss as solved: a held weapon to where the solve drew it (its
-  reach, the body's push and, at a wrist's limit, its turn: Right/Left Place and Turn), a 0.3-unit margin further; the
-  off hand on a second grip by its Grip Place (back along the gun by its slide, in by its reach; never the main gun); a
-  fist or bare hand by its reach and push. Rounds of 24 settled frames until its issues are gone, no better, or 6
-  rounds; a move past `vr_rigqol_fix_most_u` 24 units or `vr_rigqol_fix_most_deg` 40 degrees puts the key back ("needs
-  hand work"). It edits the row's key (the shared or fallback one) unless **This Class Only** (a shared pose's override,
-  a gun category's own key). **Fix** on a row and **Auto-Fix This Key**: kept, one undo step. **Fix All Big in View**:
-  every big row shown, a preview (each key put back when done, a before/after table), **Apply** (one undo step) or
-  **Discard**. A gun category with no key of its own now takes its rifle's key as it is (an archived edit too, as the
-  ship's promotion would lay it on). Console: `vr_rigstudio_qol fixbig [apply] | apply | discard | summary | measure
+  limit, the off hand off its second grip, the aim off target, the barrel through the head), Go on each (the subject
+  made that kind and class, the key picked); the subject's key and the Compare grid's refresh live; Scan All / Scan This
+  Class hold every key on every kind (the grid) and list them (`rigqol row:` lines on the console). The elbow's pole is
+  not a fault (45-140 degrees off it on every shipped key), so it is not listed. Triage: **one row per key you would
+  edit** (`agpose::sourceCode`: a shared Pickup or Cast, a shared Dazzle Shield, a gun category on its rifle's key
+  listed once, with the classes measured on it); the Cast only on the death knight; an off hand that lets go of its
+  second grip (out of reach: the hold's own way) listed apart under **Let Go**, not as a problem; each row **big / small
+  / cosmetic** (Debug > Tunables `vr_rigqol_small_u` 1, `vr_rigqol_big_u` 2 units; `vr_rigqol_small_deg` 8,
+  `vr_rigqol_big_deg` 15; `vr_rigqol_big_grip` 4), only big shown unless **Small** / **Cosmetic** are ticked; sorted
+  stances (Carry, Aim, Run), then strikes, then rare poses (Bayonet, Shove, Pickup, Cast, Dazzle); filters by kind,
+  class, issue, pose group; a summary line ("N big problems: a in stances, b in strikes, c in rare poses; ...").
+  **Auto-Fix** moves each hand by its own miss as solved: a held weapon to where the solve drew it (its reach, the
+  body's push and, at a wrist's limit, its turn: Right/Left Place and Turn), a 0.3-unit margin further; the off hand on
+  a second grip by its Grip Place (back along the gun by its slide, in by its reach; never the main gun); a fist or bare
+  hand by its reach and push. Rounds of 24 settled frames until its issues are gone, no better, or 6 rounds; a move past
+  `vr_rigqol_fix_most_u` 24 units or `vr_rigqol_fix_most_deg` 40 degrees puts the key back ("needs hand work"). It edits
+  the row's key (the shared or fallback one) unless **This Class Only** (a shared pose's override, a gun category's own
+  key). **Fix** on a row and **Auto-Fix This Key**: kept, one undo step. **Fix All Big in View**: every big row shown, a
+  preview (each key put back when done, a before/after table), **Apply** (one undo step) or **Discard**. A gun category
+  with no key of its own now takes its rifle's key as it is (an archived edit too, as the ship's promotion would lay it
+  on). Console: `vr_rigstudio_qol fixbig [apply] | apply | discard | summary | measure
   | filter <what> <n> | problems 0|1 | afterscan <a,b,c>`; `measure` scans, fixes every big key (kept), scans again and
   prints `rigqol summary before/after:` then `rigqol measure: done`. Test: `vr_rigstudio_test_autofix` (Debug > Tests >
   Rig Studio: Problems Triage and Auto-Fix Test; ends on `rigstudio_autofix: N passed, M failed`).
 - **Window > Compare**: every other armed kind in a row beside the subject, each with the class's weapon, held in the same
   key, labelled with its kind and issues.
-- **Scans and their humanoids** (rigposes, 2026-12-12): **Scan This Humanoid** scans the subject's kind alone (every
+- **Scans and their humanoids**: **Scan This Humanoid** scans the subject's kind alone (every
   class it holds, every pose and phase; one humanoid of its kind beside it), the other kinds' rows kept; a scan shows a
   progress bar and **Stop** (what it measured stays listed). The humanoids a scan or the Compare window stands beside
   the subject go when the scan ends or is stopped, the Compare window closes, the studio closes, the map changes or a
@@ -663,27 +659,26 @@ vr_rigstudio_qol.cpp; his words: "Anything that could speed up the process would
 - Console: `vr_rigstudio_qol scan|autofix|ghost|ab|grid|ortho|isolate|step|class|nudge|snapshot`. Test:
   `vr_rigstudio_test_qol` (Debug > Tests > Rig Studio: Posing Helpers Test; open the studio on the shotgun grunt, flat
   screen; ends on `rigstudio_qol: N passed, M failed`).
-- **Sword, Axe, Hammer** (rigsplit, 2026-12-13; ROUND28.md "rigsplit"): one-handed melee is three classes, by the weapon's
-  readable-swing class (`meleetell::weaponClass`; `agpose::Sword` 23, `Axe` 24, `Hammer` 25). Sword: the swords, the
-  crowbar, the daggers (every blade that is not heavy). Axe: the axe, AD's shadow axe, and the heavy blades held in one
-  hand (the super axe, the phantom's sword). Hammer: Mjolnir, AD's hammer and mace. Each class reads the old One-Handed
-  Melee keys (class 2: shipped rows, archived keys, snapshots, the IK stretch, a Pickup override) wherever it has no
-  key of its own (`agpose::meleeOf`), so nothing moved; an edit makes that one key the class's own. Their **Ready** key
-  is the whole pose: its Right Hand Place and Turn hold the class's guard (the Swing Keys' Guard: `agpose::guardFold`),
-  measured from one plain ready place all three share, so a Ready copied from one class to another is the same drawn
-  hand and blade. The game still adds the key to the guard it lays itself (`agpose::engineKey` takes the guard off:
-  the swings' arcs, tells and parries are where they were). The Guard sliders are gone (they were 1). Test:
-  `vr_agrunt_pose_split_test` (Debug > Tests > Armed Humanoids: Sword, Axe, Hammer Keys Test). Two-Handed Melee and Two
-  Melee Weapons still stand on the guard of the weapon held (one class, weapons of three guards): their Ready key is
-  added to it as before.
-- The Class picker (and `vr_rigstudio_qol class <n>`, the [ ] steps, Jump to, the Compare grid) gives the subject a weapon
-  of the class by QC's own rule (VR_AGK_Class: a melee weapon is a pole weapon when its model's slot has Other Hand
-  Anywhere 3, the spear by default): each class's preferred list first (Pole Weapon: the spear), then any weapon of the
-  catalogue the kind holds in that class. Test: `vr_rigstudio_test_classes [kind]` (Debug > Tests > Rig Studio: Class
-  Picker Test): every kind's every class entry posed in it or said to hold none; ends on `rigstudio_classes: N passed, M
-  failed` (rigspear).
+- **Sword, Axe, Hammer** (ROUND28.md "rigsplit"): one-handed melee is three classes, by the weapon's readable-swing
+  class (`meleetell::weaponClass`; `agpose::Sword` 23, `Axe` 24, `Hammer` 25). Sword: the swords, the crowbar, the
+  daggers (every blade that is not heavy). Axe: the axe, AD's shadow axe, and the heavy blades held in one hand (the
+  super axe, the phantom's sword). Hammer: Mjolnir, AD's hammer and mace. Each class reads the old One-Handed Melee keys
+  (class 2: shipped rows, archived keys, snapshots, the IK stretch, a Pickup override) wherever it has no key of its own
+  (`agpose::meleeOf`), so nothing moved; an edit makes that one key the class's own. Their **Ready** key is the whole
+  pose: its Right Hand Place and Turn hold the class's guard (the Swing Keys' Guard: `agpose::guardFold`), measured from
+  one plain ready place all three share, so a Ready copied from one class to another is the same drawn hand and blade.
+  The game still adds the key to the guard it lays itself (`agpose::engineKey` takes the guard off: the swings' arcs,
+  tells and parries are where they were). Test: `vr_agrunt_pose_split_test` (Debug > Tests > Armed Humanoids: Sword,
+  Axe, Hammer Keys Test). Two-Handed Melee and Two Melee Weapons still stand on the guard of the weapon held (one class,
+  weapons of three guards): their Ready key is added to it as before.
+- The Class picker (and `vr_rigstudio_qol class <n>`, the [ ] steps, Jump to, the Compare grid) gives the subject a
+  weapon of the class by QC's own rule (VR_AGK_Class: a melee weapon is a pole weapon when its model's slot has Other
+  Hand Anywhere 3, the spear by default): each class's preferred list first (Pole Weapon: the spear), then any weapon of
+  the catalogue the kind holds in that class. Test: `vr_rigstudio_test_classes [kind]` (Debug > Tests > Rig Studio:
+  Class Picker Test): every kind's every class entry posed in it or said to hold none; ends on `rigstudio_classes: N
+  passed, M failed`.
 
-## Copy Pose (rigcopy, 2026-12-13)
+## Copy Pose
 
 `vr_rigstudio_copy.cpp`; ROUND28.md "rigcopy". **Window > Copy Pose**, or **Copy Pose...** beside Reset This Pose in
 Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes and other humanoids.
@@ -737,7 +732,7 @@ Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes a
   screen; ends on `rigstudio_copy: N passed, M failed`; your keys are put back). Scene: `rigstudio_copy_pose`.
 - Not in the VR Pose Studio (POSE_PARITY.md: n/a rows; it keeps Copy to the other kind).
 
-## Off-Hand Grip (riggrip, 2026-12-13)
+## Off-Hand Grip
 
 `vr_agoffgrip.hpp`; ROUND28.md "riggrip". Which of a weapon's two-handed hotspots (Weapon Offsets: each Grip with a zone
 and each Cup, in their order) an armed humanoid's off hand holds. Auto is the first.

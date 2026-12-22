@@ -1,5 +1,7 @@
 # Editing the gloves
 
+For artists: the files of the gloves' painted leather and the painted nails, and how to edit them.
+
 The gloves (`vr_gloves` 1 fingerless, 2 full; Options > Player Appearance > Gloves) are drawn on the jointed hand
 by the model shader: where the skin mask says the glove covers, the skin is replaced by leather in
 the colour you pick (`vr_glove_hue`, `_saturation`, `_lightness`). On top of that colour sits a **painted layer** you
@@ -29,7 +31,7 @@ Both hand models share these files. Dynamic wounds appear over the glove paint.
 Keep the alpha channel when you save (PNG RGBA, not premultiplied; most editors show it as transparency: a worn
 texel looks *more opaque*). TGA and JPG load too (same name, other extension; PNG is found first).
 
-How deep the relief shows in the light: `vr_glove_relief` (1; Player Appearance > Gloves > "Leather Relief"; 0 flat,
+How deep the relief shows in the light: `vr_glove_relief` (1.25; Player Appearance > Gloves > "Leather Relief"; 0 flat,
 up to 2).
 
 What the shader adds on its own regardless: the hem's rolled, rubbed edge round a fingerless glove's finger ends and a
@@ -38,14 +40,14 @@ the painted layer is simply not used.
 
 ## Thickness
 
-The glove is its own layer over the hand (`vr_glove_thickness`, 2 mm; Player Appearance > Glove Thickness; 0 paints
+The glove is its own layer over the hand (`vr_glove_thickness`, 2.25 mm; Player Appearance > Glove Thickness; 0 paints
 it on the skin only): the engine builds it as the hand loads from the hand's mesh and the skin mask's G/B (and, with
 bare forearms, the cuff from its rows), so an edited hand or mask gets a matching layer at the next load
 (`vr_hand_reload` or a map change). Nothing to edit for it; archive/ROUND22.md, "Glove depth".
 
 ## Seeing an edit in the game
 
-Save the file, then either change map (each map load reads the files again) or press **Debug > Rebuild and Reload >
+Save the file, then either change map (each map load reads the files again) or press **Debug > Tools >
 Reload Glove Paint** (console: `vr_gloves_reload`). No restart needed.
 
 ## Regenerating

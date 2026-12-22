@@ -75,7 +75,7 @@ float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Scan);
 	float seen, total, bestw, share, i, ternary_77518, w, ternary_77520;
-	glm::vec3 q, ternary, p, v0;
+	glm::vec3 p;
 	// float seen = 0;
 	seen = 0.0f;
 	// float total = 0;
@@ -91,19 +91,8 @@ float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 		frame.loop ();
 		if (!(i < G->AID_PLASMA_))
 			break;
-		// vector q = (i > 0 && share == 2) ? playerbodypoint(t, i + 16) : '0 0 0';
-		if ((i > 0.0f) && (share == 2.0f))
-		{
-			v0 = bi::playerbodypoint (t, i + 16.0f);
-			ternary = v0;
-		}
-		else
-		{
-			ternary = glm::vec3 (0.0f, 0.0f, 0.0f);
-		}
-		q = ternary;
-		// vector p = playerbodypoint(t, (i > 0 && share == 1) ? i + 16 : i);
-		if ((i > 0.0f) && (share == 1.0f))
+		// vector p = playerbodypoint(t, (i > 0 && share) ? i + 16 : i);
+		if ((i > 0.0f) && (share != 0.0f))
 		{
 			ternary_77518 = i + 16.0f;
 		}
@@ -112,12 +101,6 @@ float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 			ternary_77518 = i;
 		}
 		p = bi::playerbodypoint (t, ternary_77518);
-		// if(i > 0 && share == 2)
-		if ((i > 0.0f) && (share == 2.0f))
-		{
-			// VR_ScanShare_Check(q != p);
-			qc::VR_ScanShare_Check (float (qvne (q, p)));
-		}
 		// if(p == '0 0 0')
 		if (qveq (p, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{

@@ -22,6 +22,11 @@
 
 #include "Zancle/Container/Vector.hpp"
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::lootbeams
 {
 
@@ -42,7 +47,9 @@ struct Pillar
 };
 void appendPillar(za::Vector<gfx::Vertex>& out, const Pillar& p, const glm::vec3& eye, const glm::vec3& right, const glm::vec3& up);
 
-// The scene's translucent pass (VR_DrawSceneTranslucent), each view: the beams. The first view of a frame finds them.
+// Each player's beams found (VR_SetupViewEntities).
+void frame(const SeatStep& own);
+// The scene's translucent pass (VR_DrawSceneTranslucent), each view: the beams.
 void drawTranslucent();
 
 } // namespace qvr::lootbeams

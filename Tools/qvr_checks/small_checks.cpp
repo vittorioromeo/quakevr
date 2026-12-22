@@ -750,13 +750,9 @@ int checkGlslText(za::StringView text, bool wholeFile, const za::String& rel, Ou
 
 int checkGlslMain(const Ctx& ctx, const Args&, Out& out)
 {
-    int                  stages = 0, bad = 0, files = 0;
-    za::Vector<fs::path> all = listFiles(ctx.tree / "Quake", {".c", ".cpp", ".h", ".hpp", ".inc"}, true);
-    for (auto& p : listFiles(ctx.tree / "Quake", {".glsl", ".vert", ".frag", ".comp"}, true))
-    {
-        all.pushBack(ZA_MOVE(p));
-    }
-    for (const fs::path& p : all)
+    int stages = 0, bad = 0, files = 0;
+    for (const fs::path& p :
+         listFiles(ctx.tree / "Quake", {".c", ".cpp", ".h", ".hpp", ".inc", ".glsl", ".vert", ".frag", ".comp"}, true))
     {
         const za::String rel = relPosix(p, ctx.tree);
         if (rel.find("/external/") != npos)

@@ -15,9 +15,7 @@ struct qgv_hip_spawn
 	float deathmatch; // 35
 	int _36[4];
 	float total_monsters; // 40
-	int _41[575];
-	float cVR_OffHand; // 616
-	int _617[3];
+	int _41[579];
 	float FL_CLIENT_; // 620
 	int _621[1];
 	float FL_MONSTER_; // 622

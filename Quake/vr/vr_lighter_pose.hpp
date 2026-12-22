@@ -8,6 +8,11 @@
 #include "vr_lighter_shape.hpp"
 #include "vr_flashlight.hpp"
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::lighterpose
 {
 inline constexpr const char* modelName = "progs/vr_lighter.mdl";
@@ -20,7 +25,7 @@ bool               heldPlace(const hands::State& s, int hand, glm::vec3& origin,
 [[nodiscard]] bool fingers(int hand, flashlight::Fingers& out);
 [[nodiscard]] bool beltSlot(const hands::State& s, flashlight::BeltSlot& out);
 void               setBeltTurn(const hands::State& s, const glm::quat& rot);
-void               setupView(const hands::State& s, view::ViewEntity& ent);
+void               setupView(const SeatStep& own, const hands::State& s, view::ViewEntity& ent);
 void drawOther(const glm::vec3& origin, const glm::quat& rot, int frame, view::ViewEntity& ent, float scale);
 void drawOpaque();
 } // namespace qvr::lighterpose

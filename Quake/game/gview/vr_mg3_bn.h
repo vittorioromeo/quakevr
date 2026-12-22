@@ -15,8 +15,7 @@ struct qgv_vr_mg3_bn
 	int _32[30];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
+	int _68[549];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 	int _619[3];

@@ -1,20 +1,20 @@
 # Cleanup follow-up — the remaining items — 2026-12-09
 
-The remaining list only, out of the two 2026-12 audits (`CVAR_TUNABLE_AUDIT_2026-12.md`,
-`CODEBASE_AUDIT_2026-12.md` — both revised with status sections; the executed work and the
+The remaining list only, out of the two 2026-12 audits (`archive/CVAR_TUNABLE_AUDIT_2026-12.md`,
+`archive/CODEBASE_AUDIT_2026-12.md` — both revised with status sections; the executed work and the
 settled keeps are there, not here). Self-contained: each item says what it is, why it stands,
 and what it needs.
 
 **State:** cleanup3 `3df1264585`, cleanup4 `1fcdd5d596`, tooling follow-ups `670b638e22`,
 report revisions `2267735704`; §2's confirmations and §7's leftovers applied on top (this
-revision, 2026-12-09). Gates green at source level (`qvr_checks all` EXIT=0,
-`iw_diff --check --strict` 4281/4281). **Nothing has been compiled.**
+revision, 2026-12-09). All of it has been compiled, tested and shipped since, in the 1.2.0 betas.
 
 ---
 
-## 0. Build verification — yours, and first
+## 0. Build verification — done
 
-The `release-check` preset on `next`, then a Quest 3 smoke pass. What the two rounds touched:
+Built with every ship since, and run on the Quest 3 (ROUND28, "perfnight_quest", "questfinal"). What the two
+rounds touched:
 
 - cleanup3: flat-swap, guard-bash, embed-hold, ragdoll knockback (CODEBASE §7's recommendation).
 - cleanup4: render order / pre-pass paths (alias, world, shadow, eye, one-pass), the texture
@@ -109,11 +109,11 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 ## 3. Waiting on other work or your next move
 
-- `vr_qc_scan_share` (tunable, `vr_tunables.inc:1938`, default 1; it also carries a mode-2
+- `vr_qc_scan_share` (tunable, `vr_tunables.inc`, default 1; it also carries a mode-2
   "both, compared", bprint "scanshare:") — waits for the VM work; read at
   `vr_builtins_agthink.inc`. (2026-12-21: 0 of 16,000 more comparisons differed; mode 2 still kept: its check is a game
   function, and game functions are numbered by their place in `game_table.cpp`, so taking it out renumbers all after it.)
-- `vr_bot_navmesh` (`vr_cvars.inc:385`, default 0, ARCHIVE): the default-0 shipped opt-in —
+- `vr_bot_navmesh` (`vr_cvars.inc`, default 0, ARCHIVE): the default-0 shipped opt-in —
   ROUND25:7631 "I still need to try".
 - The menu look numbers (several) — "when he wants".
 - `QVR_DEVCVAR` (flag) — "not now" (2026-11-30).
@@ -122,15 +122,15 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 ## 4. Test-entangled ("do not remove the tests")
 
-- **The bot tuning trio**: `vr_bot_aim_error` (:382, 1), `vr_bot_reaction` (:383, 1),
-  `vr_bot_swing_windup` (:384, 0.3) — `vr_bots_test.cpp` sets them; they are the game-feel
+- **The bot tuning trio**: `vr_bot_aim_error` (1), `vr_bot_reaction` (1),
+  `vr_bot_swing_windup` (0.3) — `vr_bots_test.cpp` sets them; they are the game-feel
   knobs from your 2026-11-21 voice notes. Keep as-is, or retire the knobs and update the test
   — your call.
 - **The pmtrace B11b trio** (`pmtrace_all.sh`, `pmtrace_sp.sh`, `pmtrace_cmp.py`): done, parked
   out of the repository on 2026-12-09, as the setting it compared (`vr_pmove_own`) was retired in
   cleanup4. `vr_pmove_trace` and its lines stay. `vr_pmove_bots`, kept for these scripts, could
   follow them.
-- `vr_nav_trail` (tunable, `vr_tunables.inc:3346`, default 1): the stealth/teleport tests set
+- `vr_nav_trail` (tunable, `vr_tunables.inc`, default 1): the stealth/teleport tests set
   it to 0.
 
 ## 5. Entangled with shared machinery
@@ -143,9 +143,8 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 ## 6. Bigger levers (your call)
 
-- **The QC-compat layer**: now that the source conversion is complete (QC is dead), the
-  `vr_qcexec` remnants and `review_regressions.qc` are the biggest remaining lever (CODEBASE
-  §8). Removal is feature-adjacent — your call.
+- **The QC-compat layer**: the source conversion is complete (QC is dead), and the `vr_qcexec` remnants and
+  `review_regressions.qc` named here before are gone too. What stays is the VM's frame code the C++ still uses (`Quake/pr_exec.c`).
 - **The should-be-static pass**: ~6,362 external-linkage candidates inventoried
   (`scratch/audit_out/dead_code_ext.txt`, `dead_code_triage2.txt`). Compiler-enforced hygiene
   at scale: high volume, low risk, not a cleanup-round item.

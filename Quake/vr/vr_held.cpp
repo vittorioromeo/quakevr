@@ -1,3 +1,4 @@
+#include "vr_clientstamp.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_local_pose.hpp"
 #include <stdio.h>
@@ -297,7 +298,7 @@ struct HeldSeat
     BothRelease bothRelease[2];
     Meet        meet;
     WeaponBox   weaponBoxes[2];
-    double      wallLast[2]{0.0, 0.0}; // cl.time of each hand's last wallFrame
+    ClientStamp wallLast[2]; // cl.time of each hand's last wallFrame
 
     // The hands this frame's held things were drawn from (vr_carry_check: the hands move on before the next frame's check).
     hands::State drawnFrom;
@@ -1082,10 +1083,10 @@ void wallFrame(const hands::State& s)
         }
         else
         {
-            const float w = static_cast<float>(za::min(1.0, za::max(cl.time - hs().wallLast[h], 0.0) / meetEaseTime));
+            const float w = static_cast<float>(za::min(1.0, hs().wallLast[h].age() / meetEaseTime));
             wall += (want - wall) * w;
         }
-        hs().wallLast[h] = cl.time;
+        hs().wallLast[h].mark();
         if (glm::length(wall) < 0.01f || !hd.drawn)
         {
             wall = glm::vec3{0.f};

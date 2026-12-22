@@ -2,7 +2,7 @@
 
 Motions recorded in the headset (a melee strike with a one-handed or two-handed weapon, a reload of a given gun) to be
 played later on the flat-screen player's hands (`-flatscreenmode`, FLATPLAY.md), in place of or on top of the
-procedural pose. Phase 1 (this page, `agent/animrec`): the recorder, the file, the smoothing and a preview. Phase 2:
+procedural pose. Phase 1 (built): the recorder, the file, the smoothing and a preview. Phase 2:
 wiring the recordings to actions (below).
 
 The animation recorder is its own feature (`Quake/vr/vr_animrec.cpp`, `vr_animrec_data.cpp`). It is not the motion
@@ -47,8 +47,8 @@ pouches, the six holsters); and the **events**:
 | `break_open`, `close` | QC (the super shotgun's) | how |
 
 Each event also says which hand, the hotspot that hand was nearest (within 0.4 m; `-` none) with the hand's place from
-it, and the hand's place on the body. More QC events: `VR_Anim_Event(player, kind, hand, detail)` (QC `vr_motion.qc`,
-builtin `animevent`; only the local player's, only while recording).
+it, and the hand's place on the body. More events from the game code: `VR_Anim_Event(player, kind, hand, detail)`
+(`vr_motion.cpp`, builtin `animevent`; only the local player's, only while recording).
 
 ### The file
 
@@ -112,7 +112,7 @@ played when there is one (`vr_ar_play_smoothed`). Each event is printed as it pa
 The hands are only moved: the held weapons stay what they are, nothing fires. It is a check of the motion, not yet an
 action.
 
-## Phase 2: wiring recordings to actions (the plan)
+## Phase 2: wiring recordings to actions (the plan; there is no table yet)
 
 **An animation table** (a text file, `quakevr/anims/table.cfg`, and a Debug page): one line per action and weapon, e.g.
 `melee_swing  wid=axe  file=melee_1h_down  frame=body  x y z pitch yaw roll scale speed  blend_in blend_out  mirror=auto`.

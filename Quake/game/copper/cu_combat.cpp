@@ -8,6 +8,7 @@
 #include "gview/copper/cu_combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -78,7 +79,7 @@ void cu_killed_monster ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 	// }
 }
 

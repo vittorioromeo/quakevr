@@ -13,6 +13,7 @@
 #include "gview/rogue_morph.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1613,11 +1614,11 @@ void morph_wake1 (Ent self)
 		// self.owner.childrenSpawned = self.owner.childrenSpawned + 1;
 		self->owner.set (&qfields::childrenSpawned, E (self->owner)->childrenSpawned + 1.0f);
 		// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-		qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 		// WriteLong (MSG_BROADCAST, total_monsters);
-		qc::WriteLong (G->cVR_OffHand, G->total_monsters);
+		qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 	}
 	// };
 }

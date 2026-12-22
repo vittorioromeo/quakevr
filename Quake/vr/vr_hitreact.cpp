@@ -714,7 +714,7 @@ void placeProp(entity_t& p, const entity_t* e, const rigpose::Rigid& w, const ri
 namespace
 {
 
-constexpr za::SizeT maxDrawnTurns = 64;
+constexpr za::SizeT maxDrawnTurns = 2 * rigpose::maxArmedPosed; // (a weapon in each hand)
 constexpr double    drawnFresh    = 0.05; // s: a weapon placed by the arms this lately is drawn there (drawnWeapon)
 
 [[nodiscard]] glm::vec3 forwardOfAngles(const float* angles)
@@ -1424,7 +1424,7 @@ void parseArmPose()
             up                   = axes[2];
             return;
         }
-        // Single player and the game-code fallback (vr_agposesend 0).
+        // Single player.
         for (glm::vec3* v : {&fw, &up})
         {
             for (int i = 0; i < 3; ++i)
@@ -1561,7 +1561,7 @@ void relinkAuthored(const ArmPose& s, const entity_t* e, const qmodel_t* src)
     }
 }
 
-// vr_agarms_jobs: each armed humanoid's skinning held over its arms' solve (relinkArms), how many this frame.
+// the arms' jobs: each armed humanoid's skinning held over its arms' solve (relinkArms), how many this frame.
 constexpr int maxSkinWorks = 64;
 SkinWork      skinWorks[maxSkinWorks];
 int           skinWorkN = 0;
@@ -1848,7 +1848,7 @@ void relinkArms()
         // (splitscreen: posed once a frame, by the first seat drawing it; its drawn arms are
         // kept by its number, the seats' alike: a later seat seeing it alike places its weapons from that pose)
         const unsigned long long sig = poseSig(s, e, pose1, pose2, blend);
-        if (relinkShared(s, e, sig, target))
+        if (relinkShared(seatIndex, s, e, sig, target))
         {
             continue;
         }
@@ -1867,10 +1867,11 @@ void relinkArms()
         QVR_TRACY_SCOPE(tracySkinned, "armed arms: skinned props");
         if (skinWorkN < maxSkinWorks)
         {
-            // (vr_agarms_jobs: the rest after the frame's solves, below, in this order)
+            // (the arms' jobs: the rest after the frame's solves, below, in this order)
             SkinWork& w = skinWorks[skinWorkN];
             w.sig       = sig;
             w.share     = true;
+            w.seat      = seatIndex;
             if (relinkSkinnedBegin(s, e, hdr, pose1, pose2, blend, w, true))
             {
                 if (w.ticket >= 0)
@@ -2994,18 +2995,20 @@ void armPoseSlots(const char* label)
         const ArmPose* s = armPoseOf(n, false);
         posed += (s && s->frame >= host_framecount - 1) ? 1 : 0;
     }
+    const int noRoom = agarms::takeNoRoom();
     Con_Printf(
         "agslots: %d armed humanoids drawn, %d posed; %d of %d arm pose slots live, %d drawn ones' messages found "
-        "none, %d slots taken from undrawn ones\n",
+        "none, %d slots taken from undrawn ones, %d arm solves without a place\n",
         drawn,
         posed,
         used,
         maxArmPoses,
         armPoses.dropped,
-        armPoses.evicted);
+        armPoses.evicted,
+        noRoom);
     if (label[0])
     {
-        const bool ok = armPoseCheck.check(armPoses.dropped == 0 && posed > 0, "armposecheck", label);
+        const bool ok = armPoseCheck.check(armPoses.dropped == 0 && noRoom == 0 && posed > 0, "armposecheck", label);
         Con_Printf("armposecheck %s: %s\n", label, ok ? "ok" : "failed");
     }
     armPoses.dropped = armPoses.evicted = 0;

@@ -56,6 +56,8 @@ void worldDraw(int panel, int page, float (&transform)[4], bool held = false);
 // Whether a world panel shows `page` in this mode: a row of this mode's on it (tutfix3: vrtutorial's Swimming Style has
 // none on a flat screen, so its panel is not there at all, rather than greyed rows).
 [[nodiscard]] bool worldPageShown(int page);
+// (Tests) How many such rows it has.
+[[nodiscard]] int worldPageRows(int page);
 // (Tests) Each value `page`'s rows can show, one setting and value a pair: a cycle's choices, a slider's ends, an
 // Ironwail row's steps (taken by stepping it, put back). The panel's layout must hold through them all (tutfix3).
 void worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vector<za::String>& values);

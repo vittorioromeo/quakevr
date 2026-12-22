@@ -299,7 +299,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"floattext", nullptr, 0},
 	{"viewmessage", nullptr, 0},
 	{"navplace", nullptr, 0},
-	{"WriteVec3", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: WriteVec3: vr_to.h)
 	{"highlighting", nullptr, 0},
 	{"highlight", nullptr, 0},
 	{"stealthlight", nullptr, 0},
@@ -629,7 +629,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_OtherFlags", &qct::VR_OtherFlags},
 	{"CU_Rules", &qct::CU_Rules},
 	{"VR_AD_Code", &qct::VR_AD_Code},
-	{"VR_ScanShare_Check", &qct::VR_ScanShare_Check},
+	{"", nullptr}, // (review1222: VR_ScanShare_Check, named nowhere)
 	{"VR_AG_Still", &qct::VR_AG_Still},
 	{"VR_AG_Freed", &qct::VR_AG_Freed},
 	{"VR_Lean_Weight", &qct::VR_Lean_Weight},
@@ -9469,14 +9469,14 @@ static const QCppFunction qcpp_functions[] = {
 	{"", nullptr, -44},
 	{"", nullptr, -73},
 	{"", nullptr, -78},
-	{"", nullptr, -52},
-	{"", nullptr, -53},
-	{"", nullptr, -54},
-	{"", nullptr, -55},
-	{"", nullptr, -56},
-	{"", nullptr, -57},
-	{"", nullptr, -58},
-	{"", nullptr, -59},
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
 	{"", nullptr, -73},
 	{"stuffcmd", &qct::stuffcmd},
 	{"setspawnparms", &qct::setspawnparms},
@@ -9486,14 +9486,14 @@ static const QCppFunction qcpp_functions[] = {
 	{"bot_heard", &qct::bot_heard},
 	{"sound", &qct::sound},
 	{"sound_pitch", &qct::sound_pitch},
-	{"WriteByte", &qct::WriteByte},
-	{"WriteChar", &qct::WriteChar},
-	{"WriteShort", &qct::WriteShort},
-	{"WriteLong", &qct::WriteLong},
-	{"WriteCoord", &qct::WriteCoord},
-	{"WriteAngle", &qct::WriteAngle},
-	{"WriteString", &qct::WriteString},
-	{"WriteEntity", &qct::WriteEntity},
+	{"", nullptr}, // (review1222: WriteByte: vr_to.h)
+	{"", nullptr}, // (review1222: WriteChar: vr_to.h)
+	{"", nullptr}, // (review1222: WriteShort: vr_to.h)
+	{"", nullptr}, // (review1222: WriteLong: vr_to.h)
+	{"", nullptr}, // (review1222: WriteCoord: vr_to.h)
+	{"", nullptr}, // (review1222: WriteAngle: vr_to.h)
+	{"", nullptr}, // (review1222: WriteString: vr_to.h)
+	{"", nullptr}, // (review1222: WriteEntity: vr_to.h)
 	{"botcam", &qct::botcam},
 	{"botcam_u", &qct::botcam_u},
 	{"ClientFixRankings", &qct::ClientFixRankings},
@@ -20143,9 +20143,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_AGP_ArmsOne", &qct::VR_AGP_ArmsOne},
 	{"VR_AGP_SecondReach", &qct::VR_AGP_SecondReach},
 	{"VR_AGP_ArmsGun", &qct::VR_AGP_ArmsGun},
-	{"VR_AGP_WriteDir", &qct::VR_AGP_WriteDir},
-	{"VR_AGP_WriteVec", &qct::VR_AGP_WriteVec},
-	{"VR_AGP_WriteShorts", &qct::VR_AGP_WriteShorts},
+	{"", nullptr}, // (review1222: VR_AGP_WriteDir, named nowhere)
+	{"", nullptr}, // (review1222: VR_AGP_WriteVec, named nowhere)
+	{"", nullptr}, // (review1222: VR_AGP_WriteShorts, named nowhere)
 	{"VR_AGP_Phase", &qct::VR_AGP_Phase},
 	{"VR_AGP_TorsoNow", &qct::VR_AGP_TorsoNow},
 	{"VR_AGP_TurnDir", &qct::VR_AGP_TurnDir},

@@ -21,6 +21,12 @@
 #include <glm/vec3.hpp>
 #include "vr_view.hpp"
 
+namespace qvr
+{
+class SeatStep;
+class WorldStep;
+} // namespace qvr
+
 namespace qvr::weaponfx
 {
 
@@ -51,7 +57,9 @@ struct TwoHandShares
 
 // Once a frame, from the view's setup, the weapons placed: the muzzle flashes put on the drawn weapons' muzzles (hidden
 // when none), the grunts' on theirs; the tracers that ended forgotten.
-void frame(const view::ViewEntity (&weapons)[2],
+void frame(const SeatStep&  own,
+           const WorldStep* world,
+           const view::ViewEntity (&weapons)[2],
            view::ViewEntity (&flashes)[2],
            view::ViewEntity (&enemyFlashes)[maxEnemyFlashes]);
 

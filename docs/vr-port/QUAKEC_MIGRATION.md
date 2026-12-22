@@ -1,16 +1,14 @@
-# From QuakeC to the game's C++: a guide for modders and contributors (qcguide2, 2026-11-30)
+# From QuakeC to the game's C++: a guide for modders and contributors
 
-Audience: you know QuakeC (or a QuakeC mod) and want to change Quake VR's game code, add to it, or bring another mod's
-gameplay in. His goal (2026-11-28/29): QuakeC, FTEQCC and the VM removed entirely; idiomatic C++; a thread pool;
-benchmarks; this guide. The first three are done or under way; this page is the state of them in `next`.
+The current guide for someone who knows QuakeC (or a QuakeC mod) and wants to change Quake VR's game code, add to it, or
+bring another mod's gameplay in.
 
 **Where we are, in one paragraph.** The game code is C++ source in `Quake/game/` (one `.cpp` per former `.qc`; 700+
 files). There is no QuakeC, no FTEQCC, no interpreter and no progs.dat: the engine builds the server's "progs" at every
-load from C++ tables. The C++ is still the **mechanical translation** of the QuakeC (each former QuakeC statement is a
-C++ statement with its old line kept as a comment, on the VM's own memory: `G->self`, `E(e)->health`, `QSETF`, `QBUILTIN`).
-It runs, it is saved and tested, and it is what you read and edit today; the idiomatic rewrite (typed entities, plain
-function pointers, no slot marshalling) is done file by file (section 8), so a file may be either style. Everything in
-this guide names things that exist in `next`; section 8 lists what does not exist yet.
+load from C++ tables. It began as a **mechanical translation** of the QuakeC (each statement a C++ statement with its
+old line kept as a comment, on the VM's own memory: `G->self`, `E(e)->health`, `QSETF`, `QBUILTIN`), and scripted passes
+have since moved most of it to typed entities and direct calls (section 8). You will meet both styles; write the new
+one.
 
 Related: QC_TO_CPP.md (the conversion's history and proofs; sections 10-12 are the current machinery), CODE_STYLE.md
 ("Game code: globals, fields and functions", "Scratch buffers and caches", "Adding a job"), ZANCLE.md (std -> Zancle),
@@ -114,9 +112,9 @@ by map pack).
 ### 3.6 A new file
 Create `Quake/game/<name>.cpp` with the standard head (`game_rt.h`, its group's `decls/*.h`, the decls of what it calls,
 then `game_globals.h`, `game_fields.h`; `python Misc/quakevr/game_gview.py` then swaps game_globals.h for the file's
-view `gview/<path>.h`), nothing else for the build (the `qvr-items` rule in
-`Windows/VisualStudio/quakevr.props` picks up `Quake/game/**/*.cpp`), and a `decls/<group>.h` if it starts a new group
-(`Misc/quakevr/game_unity.py` accepts any `decls/*.h`). A test file is wrapped whole in `#ifdef QVR_TESTS`.
+view `gview/<path>.h`), nothing else for the build (it picks up `Quake/game/**/*.cpp`), and a `decls/<group>.h` if it
+starts a new group (`Misc/quakevr/game_unity.py` accepts any `decls/*.h`). A test file is wrapped whole in `#ifdef
+QVR_TESTS`.
 
 ## 4. Saves, and what is refused
 
@@ -154,8 +152,8 @@ void() clock_setpos = {            // seconds -> a hand's angle; fires .event wh
 void() clock_think = { clock_setpos(); self.nextthink = time + 1; };
 ```
 
-and the conversion wrote it as (the QuakeC line kept above each statement; since qcidiom3 the file itself is rewritten
-on game_ent.h, the style new ports should use: GAME_CPP_IDIOMS.md section 3 shows both):
+and the conversion wrote it as (the QuakeC line kept above each statement; the file itself is now on game_ent.h, the
+style new ports should use: GAME_CPP_IDIOMS.md section 3 shows both):
 
 ```cpp
 namespace qc {
@@ -197,13 +195,13 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
 ## 6. Performance notes
 
 - **The job system** (`Quake/vr/vr_jobs.hpp`, ARCHITECTURE.md "The job system", CODE_STYLE.md "Adding a job"): Zancle's
-  thread pool made in `VR_Init`. `qvr::jobs::parallelFor(count, chunk, body)` runs `body(begin, end)` over chunks
-  (the caller takes chunks too; nested calls are safe), `async(f)` returns a `Future`. A body writes only its own items
-  and results are reduced in a fixed order, so results never depend on the worker count (`vr_jobs_parallel 0` is the
-  serial reference; `vr_jobs_sites` the per-site counters; `vr_jobs_test` the self-test). Measure first (VTune split of
-  the main thread) before moving anything. **Game code does not call the pool:** the server's thinks mutate shared edicts
-  in order, so the server step stays serial (threadpool2's analysis); parallel work is on the C++ side next to it
-  (poses, AO, ragdolls, particles, loads).
+  thread pool made in `VR_Init`. `qvr::jobs::parallelFor(count, chunk, body)` runs `body(begin, end)` over chunks (the
+  caller takes chunks too; nested calls are safe), `async(f)` returns a `Future`. A body writes only its own items and
+  results are reduced in a fixed order, so results never depend on the worker count (`vr_jobs_parallel 0` is the serial
+  reference; `vr_jobs_sites` the per-site counters; `vr_jobs_test` the self-test). Measure first (VTune split of the
+  main thread) before moving anything. **Game code does not call the pool:** the server's thinks mutate shared edicts in
+  order, so the server step stays serial; parallel work is on the C++ side next to it (poses, AO, ragdolls, particles,
+  loads).
 - **The edict index** (`Quake/vr/vr_edictindex.hpp`): `find(world, classname, "x")` and the engine's walks over
   monsters, clients, items and a few flag fields are served by an index of the edicts by classname and flag bits
   (`nextClassname`, `nextFlagged`, `nextNonzero`), not a walk of every edict. It watches the writes: a store to
@@ -228,28 +226,22 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
 - Every test ends on its own verdict line; a timeout is a failure. Fast mode (`vr_fixed_frames 1`) is the default: the
   game logic is the same as real time. Details: TESTING.md.
 
-## 8. What is done and what is not (state in `next`, 2026-11-30)
+## 8. What is done and what is not
 
-- **Done:** the source switch (qcswitch), the interpreter and CSQC removed with a mod's progs refused (vmremove), the
-  progs built from game_table.cpp / game_defs.cpp / game_frames.cpp (vmimage), the QC-vs-C++ compare modes and other
-  QuakeC-era switches removed and the pose kinds named (qcidiom1), the function declarations split per group into
-  `decls/` (includes-4), the job system documented with its audit (threadpool1) and the AO gather on the pool
-  (threadpool2). The idiomatic layer, `Quake/game/game_ent.h` (`game::Ent` typed entities with `e->f` reads and
-  `e.set (&qfields::f, v)` stores, `Str`, `Fn`, `FnFrame`), with one file rewritten on it, `hip_clock.cpp` (qcidiom3);
-  the plan for the rest is GAME_CPP_IDIOMS.md.
-- **Not done** (so do not look for these names): a `G.self` struct and a scoped self swap, function pointers instead
-  of function numbers for think/touch, a returned trace struct, `EntRange`, flag enums, a `QcFn` type, a registration
-  macro; typed `qfields` members (GAME_CPP_IDIOMS.md step 3). The generated-style macros (`QCPP_ENTERF`, `QSETF` with a statement number,
-  `OFS_PARM` copies, `QCPP_CALL`) remain in the files that have not been rewritten. The idiom passes' queued targets
-  are in ROUND26 "qcidiom1" (typed cvar refs for `qbi::cvar_hget`, kind fields for `th_die`/classname chains, bit ops for
-  float flags, scans by a per-class list, the 72 uncalled imported-mod functions).
+- **Done:** the source switch, the interpreter and CSQC removed with a mod's own progs refused, the progs built from
+  game_table.cpp / game_defs.cpp / game_frames.cpp, the declarations split per group into `decls/`, the job system. The
+  idiomatic layer (`Quake/game/game_ent.h`) and the passes that put the converted files on it: typed fields, named
+  constants, `bi::` builtins, direct typed calls, `self` as a parameter, named strings, structured control flow.
+  GAME_CPP_IDIOMS.md section 5 has the table of steps with the state of each.
+- **Not done:** function pointers instead of function numbers for think/touch, a returned trace struct, flag enums, a
+  registration macro, the last `goto`s and the OFS_RETURN temporaries. A file may still have a statement in the
+  mechanical form (`QCPP_ENTERF`, `QCPP_CALL`, `QSETF` with a statement number) where a pass could not prove the change.
 - **Idioms to use in new or rewritten code:** game_ent.h (GAME_CPP_IDIOMS.md section 3); parameters rather than the
-  `self` global; `switch` on a whole-number cast
-  or a `constexpr` table over `if` chains of float compares; Zancle containers in fixed buffers; `glm::vec3` by const
-  reference; named constants (`constexpr int`) for flags; no `std::`, no allocation, no function statics.
-  **Avoid:** `E(...)->x = v` raw stores, adding a `random()` call to existing flow, a rename without an alias, a
-  hand-written `while (true)` without a guard, and holding a `PR_GetString` pointer across a call that can make a
-  tempstring.
+  `self` global; `switch` on a whole-number cast or a `constexpr` table over `if` chains of float compares; Zancle
+  containers in fixed buffers; `glm::vec3` by const reference; named constants (`constexpr int`) for flags; no `std::`,
+  no allocation, no function statics. **Avoid:** `E(...)->x = v` raw stores, adding a `random()` call to existing flow,
+  a rename without an alias, a hand-written `while (true)` without a guard, and holding a `PR_GetString` pointer across
+  a call that can make a tempstring.
 
 ## 9. Pitfalls that survived the conversion (from ROUND26)
 
@@ -269,14 +261,13 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
    prefix remap is applied by map pack.
 9. **Merging a mod is always into our module:** there is no progs to load beside it.
 
-## 10. Bringing in new QuakeC code after the migration (qcidiom8, 2026-12-01)
+## 10. Bringing in new QuakeC code after the migration
 
-His ask (2026-12-01): "Ensure that the QuakeC migration document also covers how future QuakeC code can be integrated
-after those steps are completed." This section is written for GAME_CPP_IDIOMS.md steps 2-6 done (step 6, the direct
-calls, done by qcidiom9 for what game_calls.py proves; the entity/string/function parameters typed by qcidiom10, the
-builtin statement calls on `bi::`; see GAME_CPP_IDIOMS.md "Step 6's state"): nothing in the tree compiles QuakeC, so a mod's or a new map's QuakeC, or more of a game's QuakeC to
-port, becomes C++ **once**, and from then on the C++ is the source. Pick the route by size: a few functions by hand
-in the target style (10.2); a whole mod through the historical converter and then the idiom passes (10.1, 10.3).
+The author's ask (2026-12-01): "Ensure that the QuakeC migration document also covers how future QuakeC code can be
+integrated after those steps are completed." Nothing in the tree compiles QuakeC, so a mod's or a new map's QuakeC, or
+more of a game's QuakeC to port, becomes C++ **once**, and from then on the C++ is the source. Pick the route by size: a
+few functions by hand in the target style (10.2); a whole mod through the historical converter and then the idiom passes
+(10.1, 10.3).
 
 ### 10.1 A whole mod: the converter, from history
 
@@ -420,7 +411,7 @@ Each pass is idempotent, rewrites only what it proves, and leaves a file with no
    holds whole numbers (a plain `switch` on an int), and a frame function's first statement `self.state (frame,
    G->next);` (game_frames.py reads it; QCPP_STATE still works).
 9. `python Misc/quakevr/game_gview.py`, `python Misc/quakevr/game_frames.py`, `python Misc/trenchbroom/fgdgen.py
-   --check`; the build regenerates the project lists.
+   --check`.
 
 After the remaining step (9: the late OFS_RETURN temporaries and the last `goto`s by hand, then
 10, the C++ names) the same holds, with fewer passes: new QuakeC is written straight in 10.2's form (the passes above

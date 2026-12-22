@@ -45,8 +45,8 @@ Splitscreen has guards already: per-seat storage (`PerSeat`, `Part`, `ClientScen
 
 Three more holes:
 
-- **The checks on game code read a folder that is gone.** 10 of the "canonical helpers" rules look at `QC/*.qc`. The game
-  code became C++ on 29 November, so since then they pass on nothing, without a word.
+- **The checks on game code read a folder that is gone** (mended: step 1). 10 of the "canonical helpers" rules looked at
+  `QC/*.qc`. The game code became C++ on 29 November, so since then they passed on nothing, without a word.
 - **The old "first player" rule taught the mistake**: it sent people to `VR_Player()`, which is the first player.
 - **A reset is one function for all seats** unless its writer remembers otherwise.
 
@@ -73,29 +73,46 @@ for (;;) {                                        for (int e = inRange.next (); 
 The old call no longer exists. The list can't be copied or kept, and `.chain` in game code fails the source check outside
 the few files where a mod links things of its own. *Catches* the three blasts. *Doesn't catch* the fourth of kind E (3.6).
 
-### 3.2 Whose turn, and how often: `WorldStep` (kinds A and B)
+### 3.2 Whose turn, and how often: `WorldStep` (kinds A and B; done: `vr_framestep.hpp`)
 
 Two things can happen in a drawn frame: what everyone shares moves on once, and each seat draws. Today both sit in one
-function, behind a test its author writes. Instead the loop over the seats, and nothing else, can make a `WorldStep`, once
-a frame:
+function, behind a test its author writes. Instead a view's set-up (`VR_SetupViewEntities`, which every drawn seat goes
+through: a headset, a flat screen, a tile), and nothing else, makes a `seat::FramePass`, and only that gives a step:
 
 ```cpp
 // before: one function, a bool, and hope           // after: two, and neither can do the other's work
 void rubble::frame (bool runs)                      void rubble::step (const WorldStep&);
-{                                                   void rubble::draw (const SeatCtx&);
+{                                                   void rubble::draw ();
     if (runs) { ...move... }
-    ...draw...                                      if (const WorldStep* step = pass.worldStep ())
-}                                                       rubble::step (*step);
-                                                    rubble::draw (ctx);
+    ...draw...                                      if (const WorldStep* world = pass.worldStep ())
+}                                                       rubble::step (*world);
+                                                    rubble::draw (); // into every seat's scene
 ```
 
-- `WorldStep` has the frame's length and no eye, so a shared step can't choose by the first player's view (kind B).
-- `SeatCtx` exists already (305 functions take one) and has the eye. It gets no "is it the first?".
-- What moves for each seat (the weapon wheel, the lights' fading) takes a `SeatStep`, made only by the loop over all the
-  seats: calling it for seat 1 alone doesn't compile.
-- The source check counts tests of `host_framecount` per file, and the number may only fall.
+- `WorldStep`: `now ()`, `seconds (most)` since the last one (0 paused, in a map's first frame, when the clock went back).
+  No eye and no player: what matters to someone is asked of every local player (`seat::forEachLocalSeat`), never of the
+  first (kind B). One pass of a frame has it, the first that asks; in the others `worldStep ()` is null.
+- `SeatStep`: the same with its `ctx ()`. Every drawn seat's pass has one; null when the view is only set up again in the
+  same frame (a dialog's redraws): drawn, not moved on.
+- Neither can be made, copied or kept elsewhere, so nothing needs a frame number of its own, and a player's own thing
+  can't be stepped for the first player alone.
+- `qvr_checks canonical`, `frame-test`: `host_framecount` compared (`==`, `!=`), counted by file, and the number may only
+  fall. Not counted: "a frame ago" (`== host_framecount - 1`), a random seed.
 
-*Catches* all 14 of kinds A and B. *Doesn't catch* a step that forgets to exist, or a file not yet moved.
+*Moved so far:* everything `VR_SetupViewEntities` steps: rubble, floods, blood streams, stump jets, strands, casings,
+clippings, boughs, fire, flames stirred, embers and drips, what is wet, the gore's sounds, wounds, player gore, bubbles, weather and its roof, grass
+sounds, the lamp, the lighter, the saw, shocks, smoke, flashes, debris, barrel smoke, beams over loot, belt chains, ammo
+counters. *Left (229 tests, 114 files), on purpose:* "drawn in this frame" (a pose, a lit lens), what is worked out when
+first asked for (light grids, the gadget's hologram, the visor's clock, cobwebs and moss with their draw), tests,
+profiling.
+
+*Catches* all 14 of kinds A and B. *Doesn't catch* a step that forgets to exist, or one that asks only the first seat for
+what it needs by hand (`cl.`, `r_refdef` in a step: `seat_state`'s ceilings).
+
+*Proving a move:* `QVR_RANDOM_SEED=7` in the environment starts the effects' random streams the same in each run, and
+`vr_debug_scene_digest 1` prints a hash of each view's entities, lines, lights, particles and blood marks. One seat: the
+same digests before and after, to the last frame. Four tiles: two runs of one build part after some 1,100 views, so equal
+up to there.
 
 ### 3.3 One player's state (kind C)
 
@@ -113,7 +130,7 @@ The storage types stay. Three gaps close:
 `seat::current()` (207 uses in 95 files) stays for the engine's own entry points, commands and menus. Code about *a* body
 or *a* player takes them as a parameter. The source check holds a ceiling for each file, zero for the files that draw
 bodies. In game code, taking the first player outside a loop over the players is an error (137 places to look at; most are
-solo-only or loops). In a debug build, reading the current seat off the main thread asserts.
+solo-only or loops). In a debug build, reading the current seat in a job that nobody waits for should assert.
 
 *Catches* 4 of 5 in the check, the sound mix's by the assert. *Doesn't catch* a wrong player passed on properly.
 
@@ -146,8 +163,8 @@ place and "entity 0" in another. *Catches* 4 of 5 where used. Only for what is *
 
 ### 3.8 Who is told, whose setting
 
-Few places, so small types: a message is written through `to::one (player)`, `to::everyone ()` or `to::near (org)`, and
-the bare `msg_entity` is gone (14 places set it by hand; 92 writes). Settings are marked in their list as the server's or
+Small types: a message is written through `to::one (player)`, `to::everyone ()` or `to::everyoneLossy ()`, and the bare
+`msg_entity` is gone (done: step 5). Settings are marked in their list as the server's or
 the player's. The server reads a player's setting only as `pref (player).x`. `QVR_PREF` is half of this already.
 
 ### 3.9 Outside data and text (kinds I and J)
@@ -170,25 +187,42 @@ And none of the 20 of plain logic. These are the numbers with everything moved. 
 
 Best value for its risk first. Each step ships alone. "With" names the group of WAVE4 that has the same files open now.
 
-1. **Wake the dead checks.** Point the 10 `qc-*` rules at `Quake/game`, write today's counts into the allowlist, and make
-   a rule whose folder is empty an error. Add "the first player outside a loop". *Size:* one check, one list. *Risk:*
-   none. *Proof:* the check fails on a planted copy. *With:* nobody.
+1. **Wake the dead checks.** Done. The 10 `qc-*` rules are `game-*` and read `Quake/game`; `game-first-player` is new
+   ("the first player outside a loop", test files left out). A check that finds none of its files is an error in every
+   check of the tool, and so is a rule that doesn't find its own example, written beside it. *Proof:* a planted copy of
+   each of the 11 mistakes was refused, a loop over the players was not. *What the woken rules found:* 967 sites with the old
+   families, all written down with a reason; of the 74 places in 38 files that take the first player, the arena's
+   are wrong in co-op (`agent/review1222w4-F` mends them), the others are "is a player in yet", tools, solo-only code or an
+   imported mod's own rule. No cvar read by name has lost its cvar.
 2. **A search owns what it found.** Done (section 6).
-3. **`WorldStep` and `SeatStep`.** First the types and `VR_SetupViewEntities` with the 6 effects that take the `runs`
-   bool today and the blocks beside them: about 10 files. Then the 125 files with frame tests, a family at a time. *Risk:* middle, the order of steps
-   in a frame. *Proof:* one seat pixel and particle hashes equal; the split scenes with a picture of each tile. *Then:*
-   the falling count. *With:* H (particles, bubbles).
-4. **`ClientStamp`** for kept state. About 40 files, mechanical. *Risk:* low. *Proof:* a map change at 600 s, then every
-   button. *Then:* `cl.time` stored in a file-scope float is a check error. *Can run beside 1, 3 and 5.*
-5. **Recipients of messages.** 43 files, mechanical. *Risk:* low. *Proof:* the message log of a coop run equal. *Then:*
-   `msg_entity` doesn't compile. *With:* I (mod files).
+3. **`WorldStep` and `SeatStep`.** Done (22 December 2026): the types, `VR_SetupViewEntities` and what it steps, the
+   falling count. What is left and why: 3.2.
+4. **`ClientStamp`** for kept state. Done where it decides something (`vr_clientstamp.hpp`; 22 modules): button presses,
+   buzzes, clicks, a gun's pry and flick, prints "once a second". The engine numbers each run of `cl.time` where it starts
+   again (`CL_ClearState`), a stamp from another run is long ago, and so is another seat's. The resets and the "or the clock
+   went back" tests it made needless are gone. *Then:* `client-time-kept` counts the bare numbers left: steps between two
+   frames, already clamped, and things that live and die with their map.
+5. **Recipients of messages.** Done (`Quake/game/vr_to.h`). Every write in the game code (1,220 in 113 files) names whom it
+   is for: `to::one (player)`, `to::everyone ()`, or `to::everyoneLossy ()` for effects (QuakeC's MSG_BROADCAST; the plan's
+   `to::near` would have been a lie, it goes to all). `msg_entity`, the destination numbers and the builtins that read them
+   don't exist any more, in the game or in the engine. *Found:* a bot was sent half a message (Scourge of Armagon's
+   camera): the check that skips bots was missing from one of the nine writes. It is in one place now. *Proof:* six seeded
+   scenes, every buffer of every frame equal before and after (3,078
+   frames; none held a write to one player), and `msgto_test.sh` for those: two players, each write in its own buffer alone.
 6. **One blow.** The shove first; G is doing it now, so take what they make as the pattern. Then the kick and the
    leniency. *Risk:* middle, the feel. *Proof:* the shove, kick and force-grab tests in both modes from one table. *With:* G.
 7. **Finish the seat move, by worth and not by the list's order.** The gaps of 3.3 first (one check, 41 resets). Then only
    files whose state is a player's: the 18 with `[maxSeats]`, then hands, weapons and wrist. *Risk:* low a file. *Proof:*
    `seat_state_test.py`, the split tests. *With:* H, G. *Not at the same time as 3 in the same file.*
-8. **Say who.** Ceilings on `seat::current()` and `sv_player` (190 uses in 4 files, most of them right), zero for the
-   files that draw bodies. *Risk:* low. *With:* nobody.
+8. **Say who.** Done but for the avatar's whole length. `seat::current()` had its ceilings already (the `seat_state`
+   check); `seat-index` (`CL_SeatIndex ()`, 387 in 124 files) and `sv-player` (190 in 4) are new. In the files that pose or
+   draw a body: the avatar reads the seat at one place (`posingSeat`), and what is your own body's alone comes from
+   `ownSeat()`, which is nothing while another player's body is posed; the armour, the beasts' and the armed humanoids'
+   arms get the seat from where their frame starts. `own-body-input` counts what the posing files still ask without it (72,
+   each looked at: all behind "nobody else's is posed"). *Left out for good:* the assert off the main thread: a run of e1m1 makes a million such reads from 25 places, nearly
+   all in jobs the main thread waits for, where the seat can't change, so it would stop every debug build.
+   *Left:* `ViewBodies&` handed through the avatar's 160 functions (54 files call
+   them): a big change for a trap that `ownSeat()` and the count now mark.
 9. **Settings by owner.** Mark the list first, generated; then the server's reads. *Risk:* middle: it can change what a
    guest gets, which is the point. *Proof:* a two-client run with different settings. *With:* E, F, G.
 10. **Outside data and text.** `cl_parse.c`, the menus that start maps, the savers. *Risk:* low. *With:* E, which has the

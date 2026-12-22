@@ -1155,7 +1155,7 @@ void SV_WriteClientdataToMessage (edict_t *ent, sizebuf_t *msg)
 //
 // send the current viewpos offset from the view entity
 //
-	SV_SetIdealPitch ();		// how much to look up / down ideally
+	SV_SetIdealPitch (ent);		// how much to look up / down ideally // QVR: this message's player (was the last client run)
 
 // a fixangle might get lost in a dropped packet.  Oh well.
 	if (sv.protocolflags & PRFL_QUAKEVR)
@@ -1360,7 +1360,11 @@ qboolean SV_SendClientDatagram (client_t *client)
 	VR_WriteHeldPlaces (&msg, client); // QVR: ... and where the server has what his hands hold (vr/vr_held.cpp, B27)
 
 	VR_ProfileBegin ("send entities"); // QVR: profile
+	// QVR BEGIN: with the muzzle flashes of the frames he got no datagram (vr_net_sendhz)
+	VR_HeldFlashes (client, 1);
 	SV_WriteEntitiesToClient (client->edict, &msg);
+	VR_HeldFlashes (client, 0);
+	// QVR END
 	VR_ProfileEnd (); // QVR
 	if (snap)
 		VR_SnapEnd (&msg); // QVR: ... with the avatars it sees, delta-coded against the one it acknowledged
@@ -1562,6 +1566,7 @@ static void SV_HoldClientDatagram (client_t *client)
 	VR_PortalAddPVS (pvs, org);
 	VR_NoteClientSight (client->edict, pvs, org);
 	VR_HoldBroadcast (client);
+	VR_HoldFlashes (client);
 }
 // QVR END
 
@@ -2097,7 +2102,7 @@ static void SV_PrintMapChecklist (void)
 	if (track == 0)
 		SV_PrintMapCheck (MAPCHECK_FAILED, "music track (worldspawn \"sounds\" field)");
 	else if (track < 2 || track > 255) 
-		SV_PrintMapCheck (MAPCHECK_FAILED, "music track (%d, should be between 2 and 255)");
+		SV_PrintMapCheck (MAPCHECK_FAILED, "music track (%d, should be between 2 and 255)", track); // QVR: (the number: left out before)
 	else
 		SV_PrintMapCheck (MAPCHECK_OK, "music track (%d)", track);
 

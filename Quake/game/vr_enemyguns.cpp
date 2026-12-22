@@ -16,6 +16,7 @@
 #include "gview/vr_enemyguns.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -850,13 +851,13 @@ void VR_RifleLaser_Touch ()
 	if (!QI (bleed))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
-		qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 		// WriteVec3(MSG_BROADCAST, self.origin - 8 * normalize(self.velocity));
 		v0 = E (G->self)->origin;
 		v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
-		bi::WriteVec3 (G->cVR_OffHand, v0 - v1);
+		qc::WriteVec3 (to::everyoneLossy (), v0 - v1);
 	}
 	// remove(self);
 	bi::remove (G->self);

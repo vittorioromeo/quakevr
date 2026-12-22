@@ -1,6 +1,7 @@
 // vr_adweapons.cpp -- see vr_adweapons.hpp. AD support.
 
 #include "q_types.h"
+#include "vr_clientstamp.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -57,12 +58,13 @@ namespace
 // top (p1) in `ease` seconds (a cubic: v0 at its start, still at its end).
 struct Spin
 {
-    float  phase{0.f}, speed{0.f};
-    bool   coasting{false};
-    float  p0{0.f}, p1{0.f}, v0{0.f}, ease{0.f};
-    double t0{0.0};
-    double lastShot{-1.0}, lastTime{-1.0};
-    bool   held{false};
+    float       phase{0.f}, speed{0.f};
+    bool        coasting{false};
+    float       p0{0.f}, p1{0.f}, v0{0.f}, ease{0.f};
+    double      t0{0.0};
+    ClientStamp lastShot;
+    double      lastTime{-1.0};
+    bool        held{false};
     glm::vec3 topFront{0.f}, axisFront{0.f}; // as drawn last: the top barrel's front middle, the spin axis's front (info)
 };
 
@@ -180,8 +182,7 @@ void advance(const SpinModel& spinModel, Spin& s, int hand, float dt)
 {
     const float top    = spinTop(spinModel);
     const float refire = spinRefire(spinModel);
-    const bool  driven = top > 0.f &&
-                         (client::attacking(hand) || (s.lastShot >= 0.0 && cl.time - s.lastShot < refire * 1.25));
+    const bool  driven = top > 0.f && (client::attacking(hand) || s.lastShot.within(refire * 1.25));
     if (driven)
     {
         s.coasting = false;
@@ -355,7 +356,7 @@ void fired(int hand)
 {
     if (hand == HAND_MAIN || hand == HAND_OFF)
     {
-        spinSeat().spins[hand].lastShot = cl.time;
+        spinSeat().spins[hand].lastShot.mark();
     }
 }
 
@@ -593,7 +594,7 @@ void spinInfo_f()
             frameCount + (static_cast<int>(k) + 1) % spinPoses,
             k - static_cast<float>(static_cast<int>(k)),
             client::attacking(hand) ? 1 : 0,
-            s.lastShot < 0.0 ? -1.0 : cl.time - s.lastShot);
+            s.lastShot.set() ? s.lastShot.age() : -1.0);
         Con_Printf("  motor: %s, volume %.2f, pitch %.2f\n",
                    !motorSeat().motor.sfx       ? "no sound"
                    : motorSeat().motor.ch[hand] ? "playing"

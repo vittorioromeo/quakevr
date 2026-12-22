@@ -2,33 +2,34 @@
 
 Play Quake's campaigns together in VR (cooperative) or against each other (deathmatch), with your real hands, held
 weapons, bodies and voices. Multiplayer is a **beta**: it works and is tested on every build, but it has had little
-play over the internet yet. Please report what you find (Options > Create Bug Report).
+play over the internet yet. Please report what you find (Advanced Settings > Headset > Create Bug Report).
 
-How it is built (what runs on the server and on each client) is in [archive/MP_DESIGN.md](archive/MP_DESIGN.md); the work log is
-[MP_PLAN.md](MP_PLAN.md).
+This is the players' guide. Splitscreen (up to 4 players on one PC) has its own document,
+[SPLITSCREEN.md](SPLITSCREEN.md). How it is built (what runs on the server and on each client) is in
+[archive/MP_DESIGN.md](archive/MP_DESIGN.md); the work log is [MP_PLAN.md](MP_PLAN.md).
 
 ## The short version
 
 - **Everyone needs Quake VR, the same version.** A game of another Quake VR version is refused with the reason;
   plain Quake clients can't join.
-- **One player hosts** (Multiplayer > Host Game) and plays in his own game; the others **join** (Multiplayer > Join
-  Game: the Server Browser, or the host's address).
-- **Over the internet: a room code.** The host's Host Game page shows a 6-letter room code; the others type it at
-  Join Game. Most home routers need nothing more; when they do, the host forwards UDP port 26000. On a LAN nothing is
+- **One player hosts** (main menu, Multiplayer > New Game: the Host Game page) and plays in their own game; the others
+  **join** (Multiplayer > Join a Game: the Server Browser, or the host's address).
+- **Over the internet: a room code.** The Host Game page shows a 6-letter room code; the others type it at
+  Join a Game. Most home routers need nothing more; when they do, the host forwards UDP port 26000. On a LAN nothing is
   needed.
 - Coop or deathmatch, up to 16 players; bots for deathmatch; proximity voice chat.
 
 ## Hosting a game
 
-1. **Multiplayer > Host Game**. Set:
+1. **Multiplayer > New Game** (the Host Game page). Set:
    - **Max players**: how many can play, you included (2-16).
    - **Game Type**: Cooperative (the campaign together, against its monsters) or Deathmatch (each other).
    - **Skill** (coop), **Frag Limit** and **Time Limit** (deathmatch), **Teamplay**.
    - The episode and level to start on, then **begin game**.
 2. **Let your friends reach you.** On a LAN they find you in their Server Browser. Over the internet:
-   - **The room code** (the easy way): once your game has started, Multiplayer > Host Game shows **Room Code ABCDEF**
+   - **The room code** (the easy way): once your game has started, Multiplayer > New Game shows **Room Code ABCDEF**
      (press **C** there to copy it; the console's `vr_mp_roomcode` prints it too). Send it to your friends: they type
-     it at Join Game > **Join by room code**. Quake VR's room service (`vittorioromeo.com`, UDP 26100) only introduces
+     it at Join a Game > **Join by room code**. Quake VR's room service (`vittorioromeo.com`, UDP 26100) only introduces
      your games to each other -- each learns the other's public address and both open their routers to each other at
      the same moment ("hole punching") -- and the game itself then goes directly between you. It works through most
      home routers without any setup. Allow Quake VR through the Windows firewall when it asks.
@@ -71,8 +72,8 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
       deathmatch 0
       skill 1                    // 0 easy .. 3 nightmare
       teamplay 0
-      vr_mp_rejoin_keep 1        // a player who comes back by the same name gets what he had (the default)
-      vr_sv_status 60            // the console's status line every 60 s (0: off; the default)
+      vr_mp_rejoin_keep 1        // a player who comes back by the same name gets back what they had (the default)
+      vr_sv_status 60            // the console's status line every 60 s (the default; 0: off)
       map e1m1                   // the level to start on (last: the settings above apply to it)
 
 - **The console** says every minute (and whenever a player comes or goes) what the server runs and who is in:
@@ -87,7 +88,7 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 
 ## Joining a game
 
-- **Multiplayer > Join Game > Server Browser** lists:
+- **Multiplayer > Join a Game > Server Browser** lists:
   - your **favourites** (press **Y** on a row to star or unstar it; `vr_mp_favourites`),
   - the servers you **joined last** (the newest 8),
   - the games found on your **LAN**,
@@ -99,10 +100,10 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 - **Refused?** Joining a server that won't take you (another release, full, banned) shows its reason under the list
   and once in the console ("Couldn't join ...: This server runs Quake VR 1.2.0-beta7 (network version 49), newer than
   your game (network version 48): update to Quake VR 1.2.0-beta7 to join.").
-- Or type the host's address in **Join Game** (`host` or `host:port`), or `connect <address>` in the console.
-- Or his **room code** in Join Game's **Join by room code** (or `connect @ABCDEF` in the console). If the code is
-  wrong or his game ended you are told "No room with that code"; if the room service can't be reached, "Room service
-  not answering" (join by his address instead).
+- Or type the host's address in **Join a Game** (`host` or `host:port`), or `connect <address>` in the console.
+- Or their **room code** in Join a Game's **Join by room code** (or `connect @ABCDEF` in the console). If the code is
+  wrong or their game ended you are told "No room with that code"; if the room service can't be reached, "Room service
+  not answering" (join by their address instead).
 - **A map you don't have**: if the server's map is a Map Library package, it is installed for you before you join
   (through the Map Library's own downloads and checks; `vr_mp_download`, on by default). Other custom maps must be
   copied by hand.
@@ -113,30 +114,31 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 ## Coop
 
 - The campaign as in single player, monsters scaled by the host's skill; every player respawns at the level's start
-  with his level-start things. Level changes take everyone along.
+  with their level-start things. Level changes take everyone along.
 - The host's game autosaves at each level's start (a coop save: the host can load it and the others join again).
 - Players see each other's real heads, hands, fingers, held weapons and bodies (sized by each one's own calibration),
   can hand weapons and ammo to each other, and pick up what the others dropped.
-- A hit player's wounds and bleeding show on him for everyone (blood pouring, drops, drips: you hear the pour land),
-  and his gun's small things as yours: the auto pump's stroke and clacks, the ammo screen's light, the barrel's heat glow.
+- A hit player's wounds and bleeding show on them for everyone (blood pouring, drops, drips: you hear the pour land),
+  and their gun's small things as yours: the auto pump's stroke and clacks, the ammo screen's light, the barrel's heat
+  glow.
 
 ## Deathmatch and bots
 
 - Deathmatch's item rules (weapons and items come back after their wait; dropped weapons go after 10 s) and its maps
   (dm1-dm6, or any deathmatch map). A map with no deathmatch starts (a campaign's, Dwell's start from Select Campaign)
   spawns players at coop's starts, the next clear one (it used to stop the game with "runaway loop error").
-- **A dead player or bot drops every weapon he had** (deathmatch and coop: both hands and every holster), each as it
+- **A dead player or bot drops every weapon they had** (deathmatch and coop: both hands and every holster), each as it
   was: a dagger lies as a dagger (not a knight's sword), a gun keeps its magazine, a Dwell or Arcane Dimensions variant
   its kind, a blade its blood.
-- **Players can knock each other's weapons out of their hands** (shots, blows, grabs: Armed Grunts > "Players Can
-  Disarm Each Other", on by default) and parry each other's swings.
-- **Bots** (FrikBot): the host adds one with `impulse 100` in the console (each time one more), or **Options > Play >
-  Add Co-op Bot** / **Add Bot (Team 0/1)**. Bots run, fight, swing and grab with their hands like players do, and count
-  on the scoreboard. Their hands are a flat-screen player's (the same code places them): they **dual wield** a second gun
-  that pairs with their main one (the players' rule) and fire both, swing melee weapons overhead (the blow is the same
-  melee sweep a player's is, and you can parry it), and **raise their guard** against a blow they see coming, more often
-  and sooner the higher their skill (`skill` when added; `vr_bot_parry_chance` forces a chance, `vr_bot_dual_wield 0`
-  turns the second gun off).
+- **Players can knock each other's weapons out of their hands** (shots, blows, grabs: Advanced Settings > Combat > Armed
+  Grunts > "You Can Be Disarmed by Players", on by default) and parry each other's swings.
+- **Bots** (FrikBot): the host adds one with `impulse 100` in the console (each time one more), or **Advanced Settings >
+  Play > Add Co-op Bot** / **Add Bot (Team 0/1)** (**Kick Bot** removes one). Bots run, fight, swing and grab with their
+  hands like players do, and count on the scoreboard. Their hands are a flat-screen player's (the same code places
+  them): they **dual wield** a second gun that pairs with their main one (the players' rule) and fire both, swing melee
+  weapons overhead (the blow is the same melee sweep a player's is, and you can parry it), and **raise their guard**
+  against a blow they see coming, more often and sooner the higher their skill (`skill` when added;
+  `vr_bot_parry_chance` forces a chance, `vr_bot_dual_wield 0` turns the second gun off).
 - **Bots by skill** (the `skill` they were added at, 0-3): the lower, the more their aim strays and lags behind a moving
   target (`vr_bot_aim_error`, 1: by skill, 0: dead on), the longer they wait before firing at someone they've just seen
   and pause between bursts (`vr_bot_reaction`), the slower they turn and the less far they notice players; their melee
@@ -151,16 +153,16 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
 - **How bots find their way**: by FrikBot's waypoints (dropped where players walk, and by roaming), going for items,
   powerups, weapons and health. **`vr_bot_navmesh 1`** (off by default, the host's setting) adds the map's navmesh
   (NAVMESH.md 23): a bot walks it to a player it has seen in the last `vr_bot_navmesh_memory` (5) s within
-  `vr_bot_navmesh_range` (1200) units once he is out of its sight (through doors it never used; in sight it fights as
-  before), unless it is after a powerup or, under 60 health, health or armour; and to a goal its waypoints have no route
-  to (or one much longer than the navmesh's path). In water, and on a waypoint's special ways, it keeps its waypoints.
-  Developer 1 prints `botnav:` lines when a bot switches.
-- **Debug views on players and bots**: Debug > Show Disarm Volumes outlines each other player's (and bot's) held
-  weapon as a grab (orange: the weapon's line and its hotspots, Players Can Disarm Each Other's reach round them) and a
-  shot (magenta on the weapon, cyan on the hand) test it; Debug > Show Hit Zones outlines their positional damage zones
-  (head red, body green, limbs yellow, legs blue) on their box. The host draws the server's own volumes and zones; a
-  player who joined rebuilds them from what he draws (the host's rules, the weapon as drawn, a standing box: a
-  crouched player's zones are drawn standing there, and the hotspots are left out). Your own are not drawn.
+  `vr_bot_navmesh_range` (1200) units once that player is out of its sight (through doors it never used; in sight it
+  fights as before), unless it is after a powerup or, under 60 health, health or armour; and to a goal its waypoints
+  have no route to (or one much longer than the navmesh's path). In water, and on a waypoint's special ways, it keeps
+  its waypoints. Developer 1 prints `botnav:` lines when a bot switches.
+- **Debug views on players and bots**: Debug > Views > Show Disarm Volumes outlines each other player's (and bot's) held
+  weapon as a grab (orange: the weapon's line and its hotspots, the disarming grab's reach round them) and a
+  shot (magenta on the weapon, cyan on the hand) test it; Debug > Views > Show Hit Zones outlines their positional
+  damage zones (head red, body green, limbs yellow, legs blue) on their box. The host draws the server's own volumes and
+  zones; a player who joined rebuilds them from what their game draws (the host's rules, the weapon as drawn, a standing
+  box: a crouched player's zones are drawn standing there, and the hotspots are left out). Your own are not drawn.
 
 ## The scoreboard on the wrist
 
@@ -192,7 +194,8 @@ These stay off in multiplayer (the world can't slow down or stop for one player)
 - Time scale and bullet time; the fly camera's pause.
 - Saving and loading at will (the host's level-start coop autosave is the multiplayer save).
 - The wooden crates Quake VR places about a map (crates a mapper placed work).
-- Dimension of the Past and Dimension of the Machine (their campaigns run in single player only).
+- Dimension of the Past, Dimension of the Machine, Dawn of the Machine and Arcane Dimensions (their campaigns run in
+  single player only).
 
 ## When something goes wrong
 
@@ -203,21 +206,22 @@ These stay off in multiplayer (the world can't slow down or stop for one player)
   Browser with the reason (Debug > Reports > Network: Server Timeout, `vr_mp_client_timeout`; 0 waits 5 minutes as Quake did).
 - **A slow link**: `vr_net_rate` (default 80000 bytes a second) caps what the server sends you; lower it on a slow or
   metered connection: the nearest and the things ahead of you are kept up to date first.
-- **A jittery link** (Wi-Fi, a busy connection): the server holds each player's moves as long as his link's jitter
-  needs (up to about 140 ms) and runs them one a tick, so his movement stays even for everyone and lifts meet him where
-  his game showed; on a steady link it is about 28 ms at most. The others see a jittery player that much later. (Debug
-  > Network: Move Buffer and Move Buffer Most, `vr_net_movebuffer` and `vr_net_movebuffer_max`, on the host.)
-- **A player's game stalls** (a busy PC, a hitch): the host judges how old the view his next moves name is from when
-  they came, less the silence before them, so his shots after the stall are rewound to what he saw (up to the host's
-  `vr_net_lagcomp_most`) and the move guard doesn't count them as a lie (`vr_mp_guard_debug 1` on the host names each
-  value it holds, the rewinds included).
+- **A jittery link** (Wi-Fi, a busy connection): the server holds each player's moves as long as their link's jitter
+  needs (up to about 140 ms) and runs them one a tick, so their movement stays even for everyone and lifts meet them
+  where their game showed; on a steady link it is about 28 ms at most. The others see a jittery player that much later.
+  (Debug
+  > Reports > Network: Move Buffer and Move Buffer Most, `vr_net_movebuffer` and `vr_net_movebuffer_max`, on the host.)
+- **A player's game stalls** (a busy PC, a hitch): the host judges how old the view that player's next moves name is
+  from when they came, less the silence before them, so their shots after the stall are rewound to what they saw (up to
+  the host's `vr_net_lagcomp_most`) and the move guard doesn't count them as a lie (`vr_mp_guard_debug 1` on the host
+  names each value it holds, the rewinds included).
 - **Can't connect over the internet**: by a room code, the message says why ("No direct link to the host": one of
   your routers doesn't allow hole punching; the host forwards UDP 26000). By address: almost always the host's port
   forwarding (UDP 26000, to the right PC) or a firewall. Try from the same LAN first.
 - **Testing with two games on one PC** (`mp_local.ps1`): `vr_nav_follow <name | slot | next | 0>` in one player's console
-  (Debug > Network: Follow the Next Player) walks him after the other along the navmesh by his own moves, so one keyboard
-  plays both; your own move, look or jump takes over, it walks on a second later; `0` stops it (coop and single player
-  servers only; NAVMESH.md 22).
+  (Debug > Reports > Network: Follow the Next Player) walks that player after the other along the navmesh by their own
+  moves, so one keyboard plays both; your own move, look or jump takes over, it walks on a second later; `0` stops it
+  (coop and single player servers only; NAVMESH.md 22).
 
 ## Known issues (beta)
 

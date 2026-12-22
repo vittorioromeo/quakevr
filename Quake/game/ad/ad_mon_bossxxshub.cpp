@@ -8,6 +8,7 @@
 #include "gview/ad/ad_mon_bossxxshub.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -519,19 +520,19 @@ void ad_xxshub_explode (Ent self)
 	// ad_entity_hide(self);
 	qc::ad_entity_hide (self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// WriteByte (ad_MSG_BROADCAST, 35);
-	qc::WriteByte (G->cVR_OffHand, 35.0f);
+	qc::WriteByte (to::everyoneLossy (), 35.0f);
 	// WriteByte (ad_MSG_BROADCAST, 8);
-	qc::WriteByte (G->cVR_OffHand, 8.0f);
+	qc::WriteByte (to::everyoneLossy (), 8.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "shub/explode_death.wav");
 	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->origin, qstr::shub_explode_death_wav);
 	// ad_ThrowGib(11, 10 + rint(random()*10)); // large blobs

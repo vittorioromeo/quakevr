@@ -14,8 +14,7 @@ struct qgv_vr_mg3_lavaman
 	int _43[573];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[15];
+	int _618[16];
 	float AID_LAVA_NAILS_; // 634
 	int _635[38];
 	float SVC_KILLEDMONSTER_; // 673

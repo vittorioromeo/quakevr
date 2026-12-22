@@ -8,6 +8,7 @@
 #include "gview/orig_mon_oldone.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -772,7 +773,7 @@ void finale_1 (Ent self)
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);    // FIXME: reliable broadcast
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 	// intermission_exittime = time + 10000000;    // never allow exit
 	G->intermission_exittime = G->time + 10000000.0f;
 	// intermission_running = 1;
@@ -796,9 +797,9 @@ void finale_1 (Ent self)
 	// remove(pl);
 	bi::remove (Ent (pl));
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::empty);
+	qc::WriteString (to::everyone (), qstr::empty);
 	// pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(pl != world)
@@ -851,11 +852,11 @@ void finale_2 (Ent self)
 	// o = shub.origin - '0 100 0';
 	o = E (G->shub)->origin - glm::vec3 (0.0f, 100.0f, 0.0f);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteVec3(MSG_BROADCAST, o);
-	bi::WriteVec3 (G->cVR_OffHand, o);
+	qc::WriteVec3 (to::everyoneLossy (), o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
 	qc::sound (G->shub, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
@@ -954,9 +955,9 @@ void finale_4 (Ent self)
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have);
+	qc::WriteString (to::everyone (), qstr::congratulations_and_well_done_you_have);
 	// n = spawn();
 	n = bi::spawn ().ofs ();
 	// setmodel(n, "progs/player.mdl");
@@ -972,11 +973,11 @@ void finale_4 (Ent self)
 	// remove(self);
 	bi::remove (self);
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// lightstyle(0, "m");
 	bi::lightstyle (0.0f, qstr::m);
 	// };

@@ -1,13 +1,13 @@
-# Research: a full-body avatar with IK
+# The full-body avatar with IK: research and design
 
-Status: steps 1–4 implemented on 2026-09-24 (see *Implemented* at the end), and step 6 (procedural legs:
-`vr_body_walk`, `vr_body_step_rate`) since. Steps 5 and 7 are still open.
+The design record of the player's body (2026-09-24), for whoever changes it. Every step of the plan is built: steps 1–4
+are described in *Implemented* at the end; body tracking (step 5) is `vr_bodytrack`, the legs (step 6)
+`vr_avatar_legs.cpp`, other players' bodies (step 7) `vr_mpavatar.cpp` (MP_PLAN.md). The text before *Implemented* was
+written first and describes the port of that day.
 
-The next paragraph is the state before this work: the body is now `vrbody.md5mesh`, a skinned full body.
-
-Before it, the body was `progs/vrtorso.mdl` (since deleted): one rigid vertex-animated model, placed below the head and turned to
-`bodyYaw` (vr_view.cpp, "Body"). It floats, has no arms, and does not bend when you crouch or lean. This note
-covers what a skinned body driven by inverse kinematics would take in this port.
+Before this work, the body was `progs/vrtorso.mdl` (since deleted): one rigid vertex-animated model, placed below the
+head and turned to `bodyYaw` (vr_view.cpp, "Body"). It floats, has no arms, and does not bend when you crouch or lean.
+This note covers what a skinned body driven by inverse kinematics would take in this port.
 
 ## Summary
 
@@ -185,24 +185,24 @@ the rest of the port was. Only the feel needs the headset.
   - The top of the neck is found behind and below the eyes. The torso sits `vr_body_torso_back` (0.07 m shipped) behind
     it, so looking down shows the chest rather than the top of the shoulders.
   - A crouch lowers the pelvis straight down under the neck and tilts the back forward about it, up to
-    `vr_body_crouch_tilt` (25) degrees in a full crouch. Below squatting height the back bends further.
+    `vr_body_crouch_tilt` (20) degrees in a full crouch. Below squatting height the back bends further.
   - The clavicles rise and swing forward when reaching up or far forward.
   - Each arm is a two-bone chain to the drawn hand's wrist (the centre of `hand_base.mdl`'s wrist). The elbow
     points down, `vr_body_elbow_out` outward, `vr_body_elbow_back` backward, and `vr_body_elbow_hand` away from the
-    back of the hand. Arms stretch up to `vr_body_arm_stretch` (1.2) to reach.
+    back of the hand. Arms stretch up to `vr_body_arm_stretch` (1.5) to reach.
   - Legs (mode 3): standing, the feet stay planted, each with its own yaw, while the body turns and sways above
     them. Past `vr_body_turn_step` (40) degrees of turn (snap, smooth or real), or 0.25 m of drift, the foot on
     the side of the turn steps back under the body and the other squares up after it; steps quicken during a fast
     smooth turn, and a foot left more than 25 degrees past the limit pivots round. The knees point between the
     body's and the feet's forward. Walking (`vr_body_walk`), a gait cycle: the planted foot goes back at an even
-    pace, the other swings forward, lifted. The cadence is `vr_body_step_rate` (4.9) steps a second at a full run;
+    pace, the other swings forward, lifted. The cadence is `vr_body_step_rate` (3.6) steps a second at a full run;
     below it a share of that, falling as a person's cadence does (the bloody footprints' steps,
     `avatar::personStep`) as far as `vr_body_step_run` (1) says (0: even, 70% at the slowest). Never more than the
     speed over the stride (`vr_body_stride` times the speed's stride), so the planted foot never runs ahead of the
     ground. At a run it slides: Quake's 10 m/s would otherwise spin the legs. Each foot walks `vr_body_step_width`
     further out than it stands. No stair or slope traces yet.
   - The head and neck are collapsed, so the eyes are never inside them.
-- **Modes:** `vr_body_mode` (Options > Options > Body):
+- **Modes:** `vr_body_mode` (Options > Body and Flashlight > Body Type):
   - 0: off;
   - 1: the old torso (no longer in the menu);
   - 2: torso and arms;

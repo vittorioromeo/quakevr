@@ -15,6 +15,7 @@
 #include "gview/vr_nailpistol.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -389,11 +390,11 @@ void VR_NailPistol_SpikeTouch ()
 		// spike_bullethole();
 		qc::spike_bullethole (game::self ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_SPIKE);
-		qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+		qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End ();

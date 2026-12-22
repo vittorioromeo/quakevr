@@ -10,6 +10,7 @@
 #include "gview/honey_items.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -96,7 +97,7 @@ void itemTouch ()
 			// found_secrets = found_secrets + 1;
 			G->found_secrets = G->found_secrets + 1.0f;
 			// WriteByte(MSG_ALL, SVC_FOUNDSECRET);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_FOUNDSECRET_);
+			qc::WriteByte (to::everyone (), G->SVC_FOUNDSECRET_);
 			// self.spawnflags = self.spawnflags - (self.spawnflags & HONEY_SPAWNFLAG_ITEM_SECRET);
 			t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)G->VR_HANDGUARD_MAIN_);
 			t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 395717));

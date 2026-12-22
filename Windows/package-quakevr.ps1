@@ -213,16 +213,17 @@ it tells the game where Quake is. The steps below are for the zip.
    (hipnotic) and Dissolution of Eternity (rogue) are used automatically if installed.
 2. In VR: connect your headset (SteamVR, Virtual Desktop, Link...), then run QuakeVR.bat.
    Without a headset: run "QuakeVR Flat Screen.bat".
-3. Mods go after either as -game <mod>. A shortcut of your own to ironwail.exe works too: with
+3. Custom maps: the main menu's map browser downloads and plays them (a mod with its own
+   progs.dat doesn't run). A shortcut of your own to ironwail.exe works too: with
    neither -vrmode nor -flatscreenmode on it, the game asks, and can remember your answer.
 
 If the game crashes, it writes a crash report in quakevr\crash (a .txt and a .dmp; its message
-names them): please attach both to the bug report, with the build named at the bottom of VR Settings
+names them): please attach both to the bug report, with the build named at the bottom of Options
 (ironwail.pdb, beside the exe, is what lets the report name the functions; keep it there).
 
-Options > VR Settings has the comfort, body, weapon and display settings. The controller
+Options has the comfort, body, weapon and display settings. The controller
 buttons are ordinary keys (RTRIGGER, LSHOULDER, ABUTTON...) that can be rebound in
-Options > Key Setup or with "bind" in the console.
+Options > Locomotion and Controls > Controller Bindings or with "bind" in the console.
 
 Optional: relit maps and see-through water. id Software's maps can't be distributed, so
 you relight your own copy once, with quakevr\tools\relight_maps.py (Python 3) and

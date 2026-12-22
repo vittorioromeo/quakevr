@@ -5,6 +5,7 @@
 #include "vr_mpavatar_cal.hpp"
 #include "vr_player_dimensions.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "vr_seat.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_playercolour.hpp"
@@ -256,7 +257,6 @@ struct DrawnAll
 {
     Drawn of[avatar::otherKeys];
     int   dollEnt[avatar::dollSlots]{}; // the body each doll slot last drew (its entity; kept while it is out of sight)
-    int   addedFrame{-1};
 };
 constexpr int firstDollSlot = avatar::firstDollSlot;
 // Splitscreen (split11): each seat's client reads the other players' avatars (its own player's skipped) and draws
@@ -496,8 +496,10 @@ void printAvatar(int e, const Avatar& a, bool hands)
     const Drawn& d = copies().drawn.of[e];
     if (((a.hands[0].flags | a.hands[1].flags) & VrDrawnHand::solveBit) && d.frame >= host_framecount - 1)
     {
-        // A bot's hands as placed here (view::solveHands): each jointed hand drawn, how far from its controller (as
-        // received, on his entity as drawn), and its weapon's model and how far from the hand.
+        // A bot's hands as placed here (view::solveHands): each jointed hand drawn, how far from the controller it was
+        // placed on (smoothedOf's, not the newest received: a swinging hand is drawn that far behind it), and its
+        // weapon's model and how far from the hand.
+        const Avatar& from = copies().smoothed[e];
         Con_Printf("mp_solved: ent=%d", e);
         for (int side = 0; side < 2; side++)
         {
@@ -509,7 +511,7 @@ void printAvatar(int e, const Avatar& a, bool hands)
                        side,
                        h.visible ? 1 : 0,
                        side,
-                       glm::length(ho - (d.placedAt + a.hands[side].handOrigin)),
+                       glm::length(ho - (d.placedAt + from.hands[side].handOrigin)),
                        side,
                        w.visible && w.ent.model ? w.ent.model->name : "-",
                        side,
@@ -1318,7 +1320,7 @@ void add(view::ViewEntity& ve)
     }
 }
 
-void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll);
+void setupBody(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll);
 void drawPowerups(int slot, int powerups);
 
 // A bot's holstered weapons and their sheaths (syncfix; his voice note 2026-11-21: "it should be possible to see the
@@ -1682,7 +1684,7 @@ void setup(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3
     {
         setupHands(ctx, slot, e, a, origin, doll);
         ropePinHands(d, a, origin, shift, dt);
-        setupBody(slot, e, a, origin, doll);
+        setupBody(ctx, slot, e, a, origin, doll);
         wearHolsters(slot, a, doll ? 0 : e);
     }
     else
@@ -1699,7 +1701,7 @@ void setup(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3
                 (moved.lamp.*entry.position) -= shift;
         setupHands(ctx, slot, e, moved, origin + shift, doll);
         ropePinHands(d, a, origin, shift, dt);
-        setupBody(slot, e, moved, origin + shift, doll);
+        setupBody(ctx, slot, e, moved, origin + shift, doll);
         wearHolsters(slot, moved, doll ? 0 : e);
     }
     drawPowerups(slot, doll ? 0 : a.powerups);
@@ -1852,7 +1854,7 @@ constexpr int calGloves = 6, calGloveHue = 7, calGloveSat = 8, calGloveLight = 9
 // head, his drawn hands (their wrists, as your own body's arms take yours) and how his client poses his body (a.body),
 // at his height, arm length and world scale, his build's model and its bracers or bare forearms (his calibration's; the
 // defaults until it comes). His body mode 0 (none): his player model, as before. Both his jointed hands must be drawn.
-void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll)
+void setupBody(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll)
 {
     Drawn& d             = copies().drawn.of[slot];
     d.bodyPosed          = false;
@@ -1915,7 +1917,7 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     who.action = doll ? bodyaction::State{} : a.body.action;
     // (and its sounds his own client alone plays -- a stomp's swooshes -- from his body: seat 0's pass alone, never a
     // local seat's own player, whose client played them in the one mix)
-    if (seat::current().index == 0 && e > 0 && e <= MAX_SCOREBOARD && seat::seatOfPlayer(e) < 0)
+    if (ctx.index() == 0 && e > 0 && e <= MAX_SCOREBOARD && seat::seatOfPlayer(e) < 0)
     {
         flatkick::otherSounds(e, origin, heardAction[e], who.action);
         heardAction[e] = who.action;
@@ -2548,6 +2550,22 @@ Avatar blend(const Avatar& p, const Avatar& a, float t)
             }
         }
     }
+    // His worn gear (the pouches, the sheaths, the wrist's gadget and its straps): eased with the body and the hand
+    // that wear it. A bot's is placed by each client; the gadget moved to the other wrist jumps there.
+    const VrDrawnGear& pg = p.gear;
+    VrDrawnGear&       bg = b.gear;
+    if (!((pg.shown | bg.shown) & VrDrawnGear::solveBit) && pg.wrist == bg.wrist)
+    {
+        for (int i = 0; i < VrDrawnGear::count; i++)
+        {
+            const int bit = 1 << i;
+            if ((pg.shown & bg.shown & bit) && ((pg.mirrored ^ bg.mirrored) & bit) == 0 && pg.model[i] == bg.model[i])
+            {
+                bg.origin[i] = glm::mix(pg.origin[i], bg.origin[i], t);
+                bg.angles[i] = slerpAngles(pg.angles[i], bg.angles[i], t);
+            }
+        }
+    }
     for (const auto& entry : gearNet::table)
     {
         if (p.lamp.flags & b.lamp.flags & entry.present)
@@ -3061,11 +3079,6 @@ void addDolls(const SeatCtx& ctx)
 
 void addEntities(const SeatCtx& ctx)
 {
-    if (copies().drawn.addedFrame == host_framecount)
-    {
-        return; // (the screen drawn again in a frame: added once)
-    }
-    copies().drawn.addedFrame = host_framecount;
     if (cls.state != ca_connected || ctx.client().intermission || vr_mp_avatar_draw.value == 0.f)
     {
         return;
@@ -3396,10 +3409,3 @@ bool ownCalibrationIs(const Calibration& c)
 }
 
 } // namespace qvr::mpavatar
-
-extern "C" void VR_AddMpAvatars(void)
-{
-    qvr::mpavatar::addEntities(qvr::seat::currentCtx());
-    qvr::caldemo::addEntities();       // (the calibration's demonstration figure: vr_caldemo.cpp)
-    qvr::humlook::studioAddEntities(); // (the Texture Studio's lineup of player bodies: vr_humstudio.cpp)
-}

@@ -694,9 +694,10 @@ gfx::RenderTarget screen;  // the overlay drawn over it, the screen's texture (3
 
 struct SoundCache
 {
-    za::Vector<za::String>                names;         // "doom/<lump>.wav" names made
-    za::Vector<za::Vector<unsigned char>> wavs;          // and their WAV files
-    int                                   generation{0}; // a new Doom start's sounds are new sounds (another WAD's)
+    za::Vector<za::String>                names;  // "doom/<lump>.wav" names made
+    za::Vector<za::Vector<unsigned char>> wavs;   // and their WAV files
+    za::Vector<za::String>                wads;   // the WADs started, by path: each one's sounds are its own
+    int                                   wad{0}; // the one running: its place in `wads`
     int                                   channelSep[16]{};
     int                                   channelVolume[16]{};
 };
@@ -812,7 +813,7 @@ void hostSoundStart(void*, int channel, const char* lump, const void* dmx, int l
         c = static_cast<char>(c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c);
     }
     char name[MAX_QPATH];
-    q_snprintf(name, sizeof(name), "doom/%d/%s.wav", sounds.generation, lumpName);
+    q_snprintf(name, sizeof(name), "doom/%d/%s.wav", sounds.wad, lumpName);
     bool have = false;
     for (const za::String& n : sounds.names)
     {
@@ -973,7 +974,16 @@ bool doomStart(int index)
     host.sound_stop    = hostSoundStop;
     host.sound_playing = hostSoundPlaying;
     host.sound_update  = hostSoundUpdate;
-    sounds.generation++;
+    // (the same WAD started again: its sounds as made before, not copies of them)
+    sounds.wad = 0;
+    while (sounds.wad < static_cast<int>(sounds.wads.size()) && sounds.wads[sounds.wad] != w.path)
+    {
+        sounds.wad++;
+    }
+    if (sounds.wad == static_cast<int>(sounds.wads.size()))
+    {
+        sounds.wads.pushBack(w.path);
+    }
     za::Vector<const char*> args;
     if (vr_doom_args.string && vr_doom_args.string[0])
     {

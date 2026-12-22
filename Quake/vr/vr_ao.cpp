@@ -2188,10 +2188,12 @@ void ao::onGameDirChanged()
     candidates.clear();
     for (int i = 0; i < seat::maxSeats; i++) // (every seat's)
     {
-        AoSeat& as = aoSeat(seat::at(i));
-        as.chosen.clear();
-        as.groupCount = 0;
-        as.builtFrame = -1;
+        if (auto* as = seat::partIfMade<AoSeat>(seat::at(i), seat::Part::AoOccluders))
+        {
+            as->chosen.clear();
+            as->groupCount = 0;
+            as->builtFrame = -1;
+        }
     }
 }
 

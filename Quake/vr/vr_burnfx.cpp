@@ -1,5 +1,6 @@
 // vr_burnfx.cpp -- the sound, smoke and embers of burning grass, moss and cobwebs (vr_burnfx.hpp).
 
+#include "vr_clientstamp.hpp"
 #include "vr_burnfx.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -78,14 +79,14 @@ struct Front
 
 struct State
 {
-    sfx_t*  loop{nullptr};
-    sfx_t*  whoosh{nullptr};
-    Front   fronts[FRONTS];
-    bool    any{false}; // a front alight, or still heard
-    double  last{-1.0};
-    double  nextWhoosh{0.0};
-    za::U32 rng{0x6275726eu};
-    Stats   stats;
+    sfx_t*      loop{nullptr};
+    sfx_t*      whoosh{nullptr};
+    Front       fronts[FRONTS];
+    bool        any{false}; // a front alight, or still heard
+    double      last{-1.0};
+    ClientStamp lastWhoosh;
+    za::U32     rng{0x6275726eu};
+    Stats       stats;
 };
 // seat-shared: one world's fires (the seats see and hear the same ones).
 State st;
@@ -217,7 +218,7 @@ void whoosh(Front& f)
 {
     const float caught = f.caught;
     f.caught           = 0.f;
-    if (caught < WHOOSH_FROM || cl.time < st.nextWhoosh || !st.whoosh)
+    if (caught < WHOOSH_FROM || st.lastWhoosh.within(static_cast<double>(WHOOSH_EVERY)) || !st.whoosh)
     {
         return;
     }
@@ -228,7 +229,7 @@ void whoosh(Front& f)
         S_StartSoundPitch(0, 0, st.whoosh, o, volume, ATTENUATION, vrand::xorshiftRange(st.rng, 0.9f, 1.1f));
         ++st.stats.whooshes;
     }
-    st.nextWhoosh = cl.time + static_cast<double>(WHOOSH_EVERY);
+    st.lastWhoosh.mark();
 }
 
 void info_f()
@@ -254,10 +255,9 @@ void reset()
     {
         f = Front{};
     }
-    st.any        = false;
-    st.last       = -1.0;
-    st.nextWhoosh = 0.0;
-    st.stats      = Stats{};
+    st.any   = false;
+    st.last  = -1.0;
+    st.stats = Stats{};
 }
 // seat-shared: a registration, not state.
 mem::Reset burnfxClientStateReset{"burnfx", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &reset};

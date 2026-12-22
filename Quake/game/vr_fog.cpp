@@ -9,6 +9,7 @@
 #include "gview/vr_fog.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -61,36 +62,32 @@ void VR_Fog_Set (Ent client, float density, glm::vec3 color, float transitionTim
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_Set);
-	int oldmsg, t0;
+	int t0;
 	// client.MG_fog_valid = TRUE;
 	client.set (&qfields::MG_fog_valid, G->TRUE_);
 	// client.fog_density = density;
 	client.set (&qfields::fog_density, density);
 	// client.fog_color = color;
 	client.set (&qfields::fog_color, color);
-	// entity oldmsg = msg_entity;
-	oldmsg = G->msg_entity.ofs ();
 	// msg_entity = client;
-	G->msg_entity = client;
+	const to::Whom them = to::one (client);
 	// WriteByte(MSG_ONE, 41); // svc_fog: density/R/G/B bytes and hundredths-of-a-second short
-	qc::WriteByte (G->TRUE_, 41.0f);
+	qc::WriteByte (them, 41.0f);
 	// WriteByte(MSG_ONE, floor(clamp(density, 0, 1) * 255 + 0.5));
 	t0 = QI (qc::clamp (density, 0.0f, 1.0f) * 255.0f);
-	qc::WriteByte (G->TRUE_, qbi::floor (QF (t0) + 0.5f));
+	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
 	// WriteByte(MSG_ONE, floor(clamp(color_x, 0, 1) * 255 + 0.5));
 	t0 = QI (qc::clamp (color.x, 0.0f, 1.0f) * 255.0f);
-	qc::WriteByte (G->TRUE_, qbi::floor (QF (t0) + 0.5f));
+	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
 	// WriteByte(MSG_ONE, floor(clamp(color_y, 0, 1) * 255 + 0.5));
 	t0 = QI (qc::clamp (color.y, 0.0f, 1.0f) * 255.0f);
-	qc::WriteByte (G->TRUE_, qbi::floor (QF (t0) + 0.5f));
+	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
 	// WriteByte(MSG_ONE, floor(clamp(color_z, 0, 1) * 255 + 0.5));
 	t0 = QI (qc::clamp (color.z, 0.0f, 1.0f) * 255.0f);
-	qc::WriteByte (G->TRUE_, qbi::floor (QF (t0) + 0.5f));
+	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
 	// WriteShort(MSG_ONE, floor(clamp(transitionTime, 0, 327.67) * 100 + 0.5));
 	t0 = QI (qc::clamp (transitionTime, 0.0f, 327.670013f) * 100.0f);
-	qc::WriteShort (G->TRUE_, qbi::floor (QF (t0) + 0.5f));
-	// msg_entity = oldmsg;
-	G->msg_entity = Ent (oldmsg);
+	qc::WriteShort (them, qbi::floor (QF (t0) + 0.5f));
 	// }
 }
 

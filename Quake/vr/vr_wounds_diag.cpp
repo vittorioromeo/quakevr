@@ -305,17 +305,16 @@ void washTest_f()
 // on your gear (vr_gore_gear: the weapons and props you hold or held).
 void handsInfo_f()
 {
-    const double now = cl.time;
     Con_Printf("gore hands: %d wounds kept, %s, last wash %.1f s ago, re-open %s",
                static_cast<int>(playerWounds.size()),
-               lastWash > -1e8 && now - lastWash < 0.25 ? "washing" : "dry",
-               lastWash > -1e8 ? now - lastWash : -1.0,
+               lastWash.within(0.25) ? "washing" : "dry",
+               lastWash.set() ? lastWash.age() : -1.0,
                !reopenPending      ? "none"
                : reopenStart < 0.0 ? "pending"
                                    : "under way");
     if (reopenPending && reopenStart < 0.0)
     {
-        Con_Printf(" (in %.1f s)", static_cast<double>(vr_gore_reopen_delay.value) - (now - lastWash));
+        Con_Printf(" (in %.1f s)", static_cast<double>(vr_gore_reopen_delay.value) - lastWash.age());
     }
     else if (reopenPending && !playerWounds.empty())
     {

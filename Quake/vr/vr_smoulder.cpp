@@ -5,6 +5,7 @@
 // time left over the whole: steady for most of it, then thin to nothing). Its wisps are due at a rate (fractions carried
 // over), each from a random point of its triangles as drawn now (vr_modelcollide.cpp), most from the parts facing up.
 
+#include "vr_framestep.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_geom.hpp"
 #include "vr_smoulder.hpp"
@@ -71,10 +72,8 @@ struct SmoulderScratch
 };
 mem::Scratch<SmoulderScratch> smoulderScratch{"smoulder"};
 
-int      lastFrame = -1;  // once a frame, however often the view is set up
-double   lastTime  = 0.0; // cl.time at the last frame
-int      made      = 0;   // wisps made since the last vr_smoulder_info
-unsigned seed      = 0x9e3779b9u;
+int      made = 0; // wisps made since the last vr_smoulder_info
+unsigned seed = 0x9e3779b9u;
 
 // 0..1, from a frame to the next.
 [[nodiscard]] float rnd()
@@ -332,18 +331,12 @@ void burning(int num, float left, bool doused)
     }
 }
 
-void frame()
+void frame(const WorldStep& step)
 {
-    if (host_framecount == lastFrame)
-    {
-        return;
-    }
-    lastFrame           = host_framecount;
-    const double now    = cl.time;
-    const float  dt     = za::clamp(static_cast<float>(now - lastTime), 0.f, 0.1f);
-    lastTime            = now;
-    const float density = za::max(0.f, vr_smoulder.value);
-    const bool  on      = density > 0.f && vr_particles.value && r_particles.value && cl.worldmodel;
+    const double now     = step.now();
+    const float  dt      = step.seconds(0.1);
+    const float  density = za::max(0.f, vr_smoulder.value);
+    const bool   on      = density > 0.f && vr_particles.value && r_particles.value && cl.worldmodel;
     QVR_PROFILE("smoulder");
     for (Body& b : bodies)
     {
@@ -405,7 +398,6 @@ void clear()
     {
         b = Body{};
     }
-    lastTime = 0.0;
 }
 
 namespace

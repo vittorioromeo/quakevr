@@ -9,6 +9,7 @@
 #include "gview/ad/ad_client_ghook.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -151,24 +152,24 @@ void ad_GrappleHook_Beam (Ent ad_beamhook, Ent ad_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Beam);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_BEAM);
-	qc::WriteByte (G->cVR_OffHand, G->IID_HORN_OF_CONJURING_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_HORN_OF_CONJURING_);
 	// WriteEntity (ad_MSG_BROADCAST, ad_beamhook); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity (G->cVR_OffHand, ad_beamhook);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), ad_beamhook);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_beamhook.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, E (ad_beamhook)->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), E (ad_beamhook)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_beamhook.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, E (ad_beamhook)->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), E (ad_beamhook)->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_beamhook.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, E (ad_beamhook)->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), E (ad_beamhook)->origin.z);
 	// WriteCoord (ad_MSG_BROADCAST, ad_targ.origin_x + ad_beamhook.ad_meleeoffset_x);
-	qc::WriteCoord (G->cVR_OffHand, E (ad_targ)->origin.x + E (ad_beamhook)->ad_meleeoffset.x);
+	qc::WriteCoord (to::everyoneLossy (), E (ad_targ)->origin.x + E (ad_beamhook)->ad_meleeoffset.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_targ.origin_y + ad_beamhook.ad_meleeoffset_y);
-	qc::WriteCoord (G->cVR_OffHand, E (ad_targ)->origin.y + E (ad_beamhook)->ad_meleeoffset.y);
+	qc::WriteCoord (to::everyoneLossy (), E (ad_targ)->origin.y + E (ad_beamhook)->ad_meleeoffset.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_targ.origin_z + ad_beamhook.ad_meleeoffset_z);
-	qc::WriteCoord (G->cVR_OffHand, E (ad_targ)->origin.z + E (ad_beamhook)->ad_meleeoffset.z);
+	qc::WriteCoord (to::everyoneLossy (), E (ad_targ)->origin.z + E (ad_beamhook)->ad_meleeoffset.z);
 	// };
 }
 
@@ -1015,15 +1016,15 @@ void ad_GrappleHook_Touch ()
 			return;
 		}
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
-		qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		// if (other.ad_classgroup == ad_CG_STONE) {
 		if (E (G->other)->ad_classgroup == G->ad_CG_STONE)
 		{
@@ -1086,15 +1087,15 @@ void ad_GrappleHook_Touch ()
 		qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->ad_gh_dmg.z, G->TRUE_);
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
-	qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+	qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	// self.owner.ad_gh_onhook = ad_TRUE;
 	Ent (E (G->self)->owner).set (&qfields::ad_gh_onhook, G->TRUE_);
 	// self.owner.flags = self.owner.flags - (self.owner.flags & ad_FL_ONGROUND);

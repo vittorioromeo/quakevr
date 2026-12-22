@@ -21,6 +21,7 @@
 // (limits()); "make this not detect grips, only actual gunfire ... add an option" (vrtesthall_2026-12-03_00-54-25): the
 // trigger no longer pauses it; a real shot does (fired, QVR_SVC_FIRED), and only with vr_armrun_firestop (off).
 
+#include "vr_clientstamp.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_armrun_hosted.hpp"
@@ -138,10 +139,10 @@ struct Detector
     float       speed{0.f}; // the stick's asked speed, last move with it
     float       walk{0.f};  // the full push's walking and running speeds, last asked
     float       run{0.f};
-    double      firedAt[HAND_COUNT]{-1.0, -1.0}; // each hand's last shot (cl.time; fired), -1 none
-    int         shots{0};                        // the shots seen (the test's)
-    int         swishes{0};                      // the melee's swishes and whooshes heard (noteSwish; the test's)
-    int         swishesRunning{0};               // ... of them while runningArms (sprintsnd: a blow mid-sprint)
+    ClientStamp firedAt[HAND_COUNT]; // each hand's last shot (fired)
+    int         shots{0};            // the shots seen (the test's)
+    int         swishes{0};          // the melee's swishes and whooshes heard (noteSwish; the test's)
+    int         swishesRunning{0};   // ... of them while runningArms (sprintsnd: a blow mid-sprint)
     glm::vec3   rel[HAND_COUNT]{glm::vec3{0.f}, glm::vec3{0.f}}; // this move's hand velocities (detect; 0 busy)
 };
 Detector detector; // seat-shared: the headset's hands (one headset, one VR player)
@@ -242,8 +243,7 @@ struct Limits
 // Whether `hand` fired a gun in the last firingHold (cl.time from a map before: not).
 [[nodiscard]] bool firedLately(int hand)
 {
-    const double at = detector.firedAt[hand];
-    return at >= 0.0 && cl.time >= at && cl.time - at < static_cast<double>(firingHold);
+    return detector.firedAt[hand].within(static_cast<double>(firingHold));
 }
 
 // Why no hand can swing now (null: they can). (Not the grip: in a headset a held weapon is a held grip. Not the
@@ -1233,7 +1233,7 @@ void fired(int hand)
 {
     if (hand >= 0 && hand < HAND_COUNT)
     {
-        detector.firedAt[hand] = cl.time;
+        detector.firedAt[hand].mark();
         ++detector.shots;
     }
 }

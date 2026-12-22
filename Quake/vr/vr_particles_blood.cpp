@@ -16,6 +16,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "vr_clientstamp.hpp"
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
 #include "vr_trace_client.hpp"
@@ -454,8 +455,8 @@ void bloodMist(const glm::vec3& org, const glm::vec3& dir, int count)
 
 namespace
 {
-glm::vec4 lastBurstOrg{0.f}; // the last burst's place, its size (w) and its time (bloodMistBurst)
-double    lastBurstTime = -1.0;
+glm::vec4   lastBurstOrg{0.f}; // the last burst's place, its size (w) and its time (bloodMistBurst)
+ClientStamp lastBurstTime;
 } // namespace
 
 void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity, bool radial)
@@ -470,12 +471,11 @@ void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity,
     // faint quads, each of them laid over the others for seconds.
     // (A small gib's little puff never stands for the big one after it.)
     const float scale = za::clamp(intensity, 0.35f, 2.2f);
-    if (cl.time >= lastBurstTime && cl.time - lastBurstTime < 0.08 &&
-        glm::distance(org, glm::vec3{lastBurstOrg}) < 40.f && scale < lastBurstOrg.w * 1.5f)
+    if (lastBurstTime.within(0.08) && glm::distance(org, glm::vec3{lastBurstOrg}) < 40.f && scale < lastBurstOrg.w * 1.5f)
     {
         return;
     }
-    lastBurstTime  = cl.time;
+    lastBurstTime.mark();
     lastBurstOrg   = glm::vec4{org, scale};
     const bool wet = water::bloodInLiquid(org);
     // A small gib's, a brain chunk's or a stump's (scale under 0.7) is as much smaller, and sooner gone; a blast's and

@@ -1,11 +1,13 @@
 # Seated play
 
+A current guide to playing sitting down, with how it is made (for developers).
+
 Seated play is on with **Position: Seated** (`vr_bodycal_seated`). It is the first row of VR Calibration and Body
 Calibration, and also **Options > Height and Hand Calibration > Seated Play**. The code is in `Quake/vr/vr_seated.cpp`.
 Standing play doesn't change: with Position: Standing every new path is skipped or adds zero.
 Flat-screen play (`-flatscreenmode`) always stands: `seated::active()` is false there whatever the setting, which stays
-the headset's (the holsters' and pouches' standing layout, the legs' fit, QC's `.vr_stand` lowered by the crouch key;
-`Misc/quakevr/flatseated_test.sh`).
+the headset's (the holsters' and pouches' standing layout, the legs' fit, the server's `.vr_stand` lowered by the crouch
+key; `Misc/quakevr/flatseated_test.sh`).
 
 ## What seated mode does
 
@@ -39,8 +41,9 @@ the headset's (the holsters' and pouches' standing layout, the legs' fit, QC's `
   floor is in reach from a chair. It is off while a calibration measures you (VR Calibration, Body Calibration's
   capture).
 - **Crouch.** Ducking in the chair still crouches, as far as the head goes down. With the mock, the head at 0.85 m gives
-  box 44. `vr_crouch_toggle` (seated only) lowers you by `vr_seated_crouch_depth` (0.5 m), eased over
-  `vr_seated_crouch_ease` (0.2 s). It has no default button yet.
+  box 44. `vr_crouch_toggle` (seated or standing) lowers you by `vr_seated_crouch_depth` (0.5 m), eased over
+  `vr_seated_crouch_ease` (0.2 s). `vr_crouch_button` says what runs it: by default (1) the turning stick pulled
+  straight down.
 - **Jumping in the room is off** when seated, because sitting up fast would trigger it.
 - **Debug.** `vr_seated_status` (Debug > Views, Print Seated Status) prints the lift, the head and the drawn legs over
   the floor, the leg weights and the holster/pouch positions on the body.
@@ -59,7 +62,6 @@ A seated hand at 0.2 m real is 7.6 units over the game floor.
 ## Left to do / to check in VR
 
 - The seated layout defaults are guesses. Tune them seated (Seated Holsters) and promote your values.
-- The crouch toggle needs a button: every stick click and face button is bound already. Choose one, or a chord.
 - The floor-reach band (0.55 m to 0.1 m) depends on the chair. Check that the thighs and the hip holsters stay outside it.
 - Snap or smooth turning is unchanged (smooth by default, the stick turns). A fixed chair needs the stick; a swivel chair
   works as standing does. There is no seated comfort preset.

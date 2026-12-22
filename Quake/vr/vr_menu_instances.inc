@@ -550,16 +550,23 @@ bool qvr::menu::worldContent(float top, float bottom, float (&box)[4])
     return any;
 }
 
-bool qvr::menu::worldPageShown(int page)
+int qvr::menu::worldPageRows(int page)
 {
+    int rows = 0;
     if (page < 0 || page >= pageCount)
     {
-        return false;
+        return rows;
     }
-    const auto& list = items(page);
-    return za::anyOf(list.begin(), list.end(), [](const Item& item) {
-        return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
-    });
+    for (const Item& item : items(page))
+    {
+        rows += item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item) ? 1 : 0;
+    }
+    return rows;
+}
+
+bool qvr::menu::worldPageShown(int page)
+{
+    return worldPageRows(page) > 0;
 }
 
 void qvr::menu::worldPageValues(int page, za::Vector<cvar_t*>& settings, za::Vector<za::String>& values)

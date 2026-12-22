@@ -2398,6 +2398,9 @@ qboolean GL_BindNative (GLenum texunit, GLenum type, GLuint handle)
 		{
 			if (handle && VR_DebugGLState ())
 				GL_CheckSkippedBind (texunit, type, handle);
+			// (the unit made current all the same: what follows a bind -- glTexSubImage2D, glTexParameteri -- goes to the
+			// current unit's texture, and with the bind skipped that was whichever unit was bound last: another texture)
+			GL_SelectTexture (texunit);
 			return false;
 		}
 		// QVR END

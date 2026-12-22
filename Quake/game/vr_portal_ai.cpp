@@ -8,6 +8,7 @@
 #include "gview/vr_portal_ai.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -223,17 +224,17 @@ void VR_AI_Beam (Ent self, float type, glm::vec3 from, glm::vec3 to, float part)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Beam);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, type);
-	qc::WriteByte (G->cVR_OffHand, type);
+	qc::WriteByte (to::everyoneLossy (), type);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity (G->cVR_OffHand, self);
+	qc::WriteEntity (to::everyoneLossy (), self);
 	// WriteByte(MSG_BROADCAST, part);
-	qc::WriteByte (G->cVR_OffHand, part);
+	qc::WriteByte (to::everyoneLossy (), part);
 	// WriteVec3(MSG_BROADCAST, from);
-	bi::WriteVec3 (G->cVR_OffHand, from);
+	qc::WriteVec3 (to::everyoneLossy (), from);
 	// WriteVec3(MSG_BROADCAST, to);
-	bi::WriteVec3 (G->cVR_OffHand, to);
+	qc::WriteVec3 (to::everyoneLossy (), to);
 	// };
 }
 

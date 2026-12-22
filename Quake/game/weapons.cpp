@@ -31,6 +31,7 @@
 #include "gview/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "console.h"
 #include "../vr/vr_flatlegsweep.hpp"
@@ -449,11 +450,11 @@ void BroadcastGunshotEffect (glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::BroadcastGunshotEffect);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
-	qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+	qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 	// WriteVec3(MSG_BROADCAST, org);
-	bi::WriteVec3 (G->cVR_OffHand, org);
+	qc::WriteVec3 (to::everyoneLossy (), org);
 	// }
 }
 
@@ -1682,11 +1683,11 @@ void HIP_LaserTouch ()
 		if (QF (t0) || QF (t1))
 		{
 			// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
-			qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 			// WriteVec3(MSG_BROADCAST, org);
-			bi::WriteVec3 (G->cVR_OffHand, org);
+			qc::WriteVec3 (to::everyoneLossy (), org);
 			// else
 			// vr_laser_bounces++; // (tests: vr_mg3_weapons_test.qc)
 		}
@@ -2381,17 +2382,17 @@ void HIP_LightningThink ()
 			// traceline(org, end, TRUE, self);
 			bi::traceline (org, end, G->TRUE_, G->self);
 			// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-			qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 			// WriteEntity(MSG_BROADCAST, self);
-			qc::WriteEntity (G->cVR_OffHand, G->self);
+			qc::WriteEntity (to::everyoneLossy (), G->self);
 			// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-			qc::WriteByte (G->cVR_OffHand, 0.0f);
+			qc::WriteByte (to::everyoneLossy (), 0.0f);
 			// WriteVec3(MSG_BROADCAST, org);
-			bi::WriteVec3 (G->cVR_OffHand, org);
+			qc::WriteVec3 (to::everyoneLossy (), org);
 			// WriteVec3(MSG_BROADCAST, trace_endpos);
-			bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+			qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
 			// LightningParticles(org, trace_endpos);
 			qc::LightningParticles (org, G->trace_endpos);
 			// VR_LGWater_ZapBelow(trace_endpos); // VR: an arc over water electrifies it
@@ -2433,17 +2434,17 @@ void HIP_LightningThink ()
 		return;
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity (G->cVR_OffHand, G->self);
+	qc::WriteEntity (to::everyoneLossy (), G->self);
 	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteVec3(MSG_BROADCAST, org);
-	bi::WriteVec3 (G->cVR_OffHand, org);
+	qc::WriteVec3 (to::everyoneLossy (), org);
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
-	bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+	qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
 	// LightningParticles(org, trace_endpos);
 	qc::LightningParticles (org, G->trace_endpos);
 	// VR_LGWater_Zap(org, trace_endpos); // VR: an arc into water (at what wades there)
@@ -5069,11 +5070,11 @@ void T_MissileTouch ()
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };
@@ -5940,13 +5941,11 @@ void GrenadeExplode ()
 	I (OFS_PARM3) = G->world.ofs ();
 	QCPP_CALL (199144, 4, qct::T_RadiusDamage);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QSETV (OFS_PARM1, E (G->self)->origin);
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_BUILTIN (199153, 2, 273); // WriteVec3
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };
@@ -5988,11 +5987,11 @@ void GrenadeTouch ()
 		// T_RadiusDamage(self, self.owner, gd, other);
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), gd, G->other);
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 		// BecomeExplosion();
 		qc::BecomeExplosion (game::self ());
 		// return;
@@ -6177,13 +6176,11 @@ void ProximityExplode ()
 	I (OFS_PARM3) = G->world.ofs ();
 	QCPP_CALL (199394, 4, qct::T_RadiusDamage);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QSETV (OFS_PARM1, E (G->self)->origin);
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_BUILTIN (199403, 2, 273); // WriteVec3
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };
@@ -6771,18 +6768,18 @@ void spike_touch ()
 	if (!QI (bleed))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// if(self.classname == "wizspike")
 		if (QCPP_SEQ (E (G->self)->classname, qstr::wizspike))
 		{
 			// WriteByte(MSG_BROADCAST, TE_WIZSPIKE);
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if(self.classname == "knightspike")
 		}
 		else if (QCPP_SEQ (E (G->self)->classname, qstr::knightspike))
 		{
 			// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
-			qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+			qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 			// else
 			// spike_bullethole();
 		}
@@ -6790,10 +6787,10 @@ void spike_touch ()
 		{
 			qc::spike_bullethole (game::self ());
 			// WriteByte(MSG_BROADCAST, TE_SPIKE);
-			qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+			qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 			// WriteVec3(MSG_BROADCAST, self.origin);
 		}
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End ();
@@ -6864,11 +6861,11 @@ void superspike_touch ()
 		// spike_bullethole();
 		qc::spike_bullethole (game::self ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_SUPERSPIKE);
-		qc::WriteByte (G->cVR_OffHand, G->TRUE_);
+		qc::WriteByte (to::everyoneLossy (), G->TRUE_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	}
 	// VR_Proj_End();
 	qc::VR_Proj_End ();
@@ -9842,22 +9839,22 @@ void PlayerLightningGunEffect (Ent self, glm::vec3 xOrigin, float xHand)
 		// beamEnd = portal_entry(0);
 		beamEnd = bi::portal_entry (0.0f);
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity(MSG_BROADCAST, world);
-		qc::WriteEntity (G->cVR_OffHand, G->world);
+		qc::WriteEntity (to::everyoneLossy (), G->world);
 		// WriteByte(MSG_BROADCAST, xHand); /* disambiguator ./
-		qc::WriteByte (G->cVR_OffHand, xHand);
+		qc::WriteByte (to::everyoneLossy (), xHand);
 		// WriteVec3(MSG_BROADCAST, farFrom);
-		bi::WriteVec3 (G->cVR_OffHand, farFrom);
+		qc::WriteVec3 (to::everyoneLossy (), farFrom);
 		// WriteVec3(MSG_BROADCAST, trace_endpos);
-		bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+		qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, (vr_fire_prop != world && (self.flags & FL_CLIENT)) ? vr_fire_prop : self);
 	if (G->vr_fire_prop != G->world && (float)((int)self->flags & (int)G->FL_CLIENT_))
 	{
@@ -9867,13 +9864,13 @@ void PlayerLightningGunEffect (Ent self, glm::vec3 xOrigin, float xHand)
 	{
 		ternary = self.ofs ();
 	}
-	qc::WriteEntity (G->cVR_OffHand, Ent (ternary));
+	qc::WriteEntity (to::everyoneLossy (), Ent (ternary));
 	// WriteByte(MSG_BROADCAST, xHand); /* disambiguator ./
-	qc::WriteByte (G->cVR_OffHand, xHand);
+	qc::WriteByte (to::everyoneLossy (), xHand);
 	// WriteVec3(MSG_BROADCAST, xOrigin);
-	bi::WriteVec3 (G->cVR_OffHand, xOrigin);
+	qc::WriteVec3 (to::everyoneLossy (), xOrigin);
 	// WriteVec3(MSG_BROADCAST, beamEnd);
-	bi::WriteVec3 (G->cVR_OffHand, beamEnd);
+	qc::WriteVec3 (to::everyoneLossy (), beamEnd);
 	// }
 }
 

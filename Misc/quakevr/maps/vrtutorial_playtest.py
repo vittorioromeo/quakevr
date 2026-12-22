@@ -773,6 +773,8 @@ def g15_ropes():
     """Lesson 14: both hands on the rope at the pit's edge, off the edge, the stick pumping the swing west, a jump off;
     the armour from the table past it, let go of at the chest."""
     mark("ropes", "start")
+    let_go("off")                       # (the flashlight, held since the dark course: back to the belt, or the off hand
+    w(60)                               # cannot take the rope and he swings by one)
     walk(2272, -1104, 8, 300)
     walk(2168, -1104, 3, 300)           # by the pit's edge (x 2048), the rope 8 out from it: a walk coasts on
     w(60)                               # about 80 once there, to 2085 or so (aimed nearer, he went over; a walk's
@@ -782,8 +784,16 @@ def g15_ropes():
     w(10)
     grab("off", 2040, -1100, LOW + 56)
     grab("main", 2040, -1108, LOW + 70)
-    c("vr_mock_walk_to 1600 -1104 4")   # off the edge: hanging; the stick pushes the swing west (pumping)
-    w(72 * 8)
+    # off the edge: hanging; the stick west while he swings west and let go while he swings back, three times (held all the
+    # while, the push holds him still at the first swing's west end): 1998, then 1915 at the west end, and over the pit
+    west = "vr_mock_walk_to 1600 -1104 4"
+    c(west)
+    w(150)
+    for frames in (170, 120):
+        c("vr_mock_walk_to off")
+        w(170)
+        c(west)
+        w(frames)
     c("+jump")
     w(5)
     c("-jump")
@@ -792,7 +802,7 @@ def g15_ropes():
     w(150)
     c("vr_mock_walk_to off", "vr_mock_hand main", "vr_mock_hand off")
     pos("rope")
-    # (in the pit, short: put across so that the rest goes on; the gate reads the position above)
+    # (short, in the pit: put across so that the rest goes on; the gate reads the position above)
     c("setpos 1700 -1104 %d 0 180 0" % (LOW + 24), "noclip 0")   # (setpos turns noclip on)
     w(20)
     walk(1600, -1334, 3, 300)           # at the armour's table (1600 -1372; its front at y -1352)
@@ -1137,7 +1147,7 @@ LINE_CHECKS = [
     ("bash_dead", r"spawner r13_spawn: all dead", "the armed grunt dead"),
     ("bash_spike", r"trap_vr_shooter r13_spike: a spike", "SPIKE fired a spike at him"),
     ("bash_grenade", r"trap_vr_shooter r13_grenade: a grenade", "GRENADE lobbed a grenade at him"),
-    ("rope_hold", r"climb: main hand holds [\s\S]{0,200}both hands", "both hands took the rope"),
+    ("rope_hold", r"PT ropes start[\s\S]*?climb: main hand holds [\s\S]{0,200}both hands", "both hands took the rope"),
     ("rope_jump", r"climb: jumps off the rope", "jumped off the rope"),
     ("armour", r"armour: worn \(item_armor1\)", "the armour put on at the chest"),
     ("arena_save", r"checkpoint cp15 taken", "the arena's checkpoint taken (it saves)"),
@@ -1184,8 +1194,7 @@ CHECKS = [
     ("blades", "a thrown axe pressed the high target: its door opened", lambda p: p[0] > 2192),
     ("bash_h", "survived the armed grunt", lambda h: h > 0),
     ("bash", "the grunt dead: out of room 13's south door", lambda p: p[1] < -896),
-    ("rope", "jumped off the rope at the pit (across: not yet by the mock, which stays on the edge holding it)",
-     lambda p: p[1] < -896 and p[2] > LOW - 8),
+    ("rope", "swung over the pit on the rope and landed past it", lambda p: p[0] < 1792 and p[1] < -896 and p[2] > LOW - 8),
     ("ropes", "past the pit, at the armour", lambda p: p[0] < 1792),
     ("arena_h", "alive after the arena's waves", lambda h: h > 0),
     ("arena", "the arena cleared: its way out open", lambda p: p[1] < -1560),

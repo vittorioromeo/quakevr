@@ -1,11 +1,13 @@
 // vr_goresound.cpp -- see vr_goresound.hpp.
 
+#include "vr_framestep.hpp"
 #include "vr_goresound.hpp"
 #include "q_types.h"
 #include "vr_bullettime.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_snd.hpp"
 #include "vr_mem.hpp"
+#include "vr_seat_ctx.hpp"
 #include "tunables/vr_tunables_drips.hpp"
 #include "tunables/vr_tunables_gore.hpp"
 #include <glm/vec2.hpp>
@@ -173,12 +175,6 @@ struct GoresoundState
     double                pourNext[maxPours]{};
     Pool                  pools[maxPools]{};
     int                   poolHead = 0;
-    glm::vec3             lastFeet{0.f};
-    bool                  hasFeet  = false;
-    float                 walked   = 0.f;
-    double                wetUntil = 0.0;
-    bool                  inPool   = false; // the last step's in a pool (the next one out of it: no splash)
-    int                   held[2]{};
     za::Vector<TestEvent> tests;
     int                   testKey = 0;
     Pending               pending[maxPending]{};
@@ -187,6 +183,18 @@ struct GoresoundState
     float dripShare = 0.f; // the drops' share heard (vr_gore_sound_drips), gathered: one heard each time it reaches 1
 };
 GoresoundState st;
+
+// Each local player's own steps and hands (forgotten with their client's map).
+struct Steps
+{
+    glm::vec3 lastFeet{0.f};
+    bool      hasFeet  = false;
+    float     walked   = 0.f;
+    double    wetUntil = 0.0;
+    bool      inPool   = false; // the last step's in a pool (the next one out of it: no splash)
+    int       held[2]{};
+};
+seat::PerSeat<Steps, seat::Lifetime::Client, seat::Replication::Local> stepsBySeat{"gore sounds' steps"};
 
 void playNow(Kind kind, int ent, const glm::vec3& at, float strength); // (below)
 
@@ -323,71 +331,71 @@ void pourFrame(float pitch)
     st.pourCount = 0;
 }
 
-// Your steps: a splash stepping into a pool, wet for wetSeconds after one in a pool, fading.
-void stepFrame()
+// A player's steps: a splash stepping into a pool, wet for wetSeconds after one in a pool, fading.
+void stepFrame(Steps& own)
 {
     if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities || cl.stats[STAT_HEALTH] <= 0)
     {
-        st.hasFeet = false;
+        own.hasFeet = false;
         return;
     }
     const entity_t& pl = cl_entities[cl.viewentity];
     const glm::vec3 feet{pl.origin[0], pl.origin[1], pl.origin[2] - 22.f};
-    if (!st.hasFeet)
+    if (!own.hasFeet)
     {
-        st.lastFeet = feet;
-        st.hasFeet  = true;
+        own.lastFeet = feet;
+        own.hasFeet  = true;
         return;
     }
-    const glm::vec2 d{feet.x - st.lastFeet.x, feet.y - st.lastFeet.y};
-    st.lastFeet       = feet;
+    const glm::vec2 d{feet.x - own.lastFeet.x, feet.y - own.lastFeet.y};
+    own.lastFeet      = feet;
     const float moved = glm::length(d);
     if (moved > 64.f) // (a teleport)
     {
-        st.walked = 0.f;
+        own.walked = 0.f;
         return;
     }
     if (!cl.onground)
     {
         return;
     }
-    st.walked += moved;
-    if (st.walked < stepLength)
+    own.walked += moved;
+    if (own.walked < stepLength)
     {
         return;
     }
-    st.walked       = 0.f;
+    own.walked      = 0.f;
     const bool pool = poolUnder(feet);
-    if (pool && !st.inPool)
+    if (pool && !own.inPool)
     {
-        st.inPool = true;
+        own.inPool = true;
         playNow(Kind::Splash, 0, feet, 1.f); // (into it: the splash, not a wet step)
-        st.wetUntil = realtime + wetSeconds;
+        own.wetUntil = realtime + wetSeconds;
         return;
     }
-    st.inPool = pool;
+    own.inPool = pool;
     if (pool)
     {
-        st.wetUntil = realtime + wetSeconds;
+        own.wetUntil = realtime + wetSeconds;
     }
-    if (realtime < st.wetUntil)
+    if (realtime < own.wetUntil)
     {
-        playNow(Kind::Step, 0, feet, za::clamp(static_cast<float>((st.wetUntil - realtime) / wetSeconds), 0.15f, 1.f));
+        playNow(Kind::Step, 0, feet, za::clamp(static_cast<float>((own.wetUntil - realtime) / wetSeconds), 0.15f, 1.f));
     }
 }
 
 // A hand taking a gib (its carry stat changing to one): a squelch.
-void handFrame()
+void handFrame(Steps& own)
 {
     for (int hand = 0; hand < 2; hand++)
     {
         const int ent = cl.stats[hand == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
-        if (ent != st.held[hand] && ent > 0 && isGib(ent) && cl.stats[STAT_HEALTH] > 0)
+        if (ent != own.held[hand] && ent > 0 && isGib(ent) && cl.stats[STAT_HEALTH] > 0)
         {
             const entity_t& e = cl_entities[ent];
             play(Kind::Squelch, ent, geom::vec(e.origin), 1.f);
         }
-        st.held[hand] = ent;
+        own.held[hand] = ent;
     }
 }
 
@@ -678,10 +686,11 @@ void prepare()
     load();
 }
 
-void frame()
+void frame(const SeatStep& seatStep, const WorldStep* world)
 {
     QVR_PROFILE("gore sounds");
-    for (za::SizeT i = 0; i < st.tests.size();)
+    Steps& own = stepsBySeat.get(seatStep.ctx());
+    for (za::SizeT i = 0; world && i < st.tests.size();)
     {
         if (st.tests[i].when <= realtime)
         {
@@ -706,13 +715,16 @@ void frame()
     if (!clientOn())
     {
         st.pourCount = 0;
-        st.hasFeet   = false;
+        own.hasFeet  = false;
         flushPending(); // (each dropped: "off")
         return;
     }
-    pourFrame(slowPitch());
-    stepFrame();
-    handFrame();
+    if (world)
+    {
+        pourFrame(slowPitch());
+    }
+    stepFrame(own);
+    handFrame(own);
     flushPending();
 }
 

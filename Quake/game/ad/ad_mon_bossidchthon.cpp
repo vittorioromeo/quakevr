@@ -9,6 +9,7 @@
 #include "gview/ad/ad_mon_bossidchthon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1055,15 +1056,15 @@ void ad_idchthon_awake (Ent self)
 		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (self->ad_dpp_name));
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// ad_idchthon_rise1 ();
@@ -1377,24 +1378,24 @@ void ad_lightning_fire ()
 	// self.think = ad_lightning_fire;
 	game::self ().set (&qfields::think, G->ad_lightning_fire);
 	// WriteByte (ad_MSG_ALL, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyone (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_ALL, ad_TE_LIGHTNING3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (ad_MSG_ALL, world); WriteByte (ad_MSG_ALL, 0);
-	qc::WriteEntity (G->VR_ATT_DAGGER_, G->world);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteEntity (to::everyone (), G->world);
+	qc::WriteByte (to::everyone (), 0.0f);
 	// WriteCoord (ad_MSG_ALL, ad_p1_x);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p1.x);
+	qc::WriteCoord (to::everyone (), ad_p1.x);
 	// WriteCoord (ad_MSG_ALL, ad_p1_y);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p1.y);
+	qc::WriteCoord (to::everyone (), ad_p1.y);
 	// WriteCoord (ad_MSG_ALL, ad_p1_z);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p1.z);
+	qc::WriteCoord (to::everyone (), ad_p1.z);
 	// WriteCoord (ad_MSG_ALL, ad_p2_x);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p2.x);
+	qc::WriteCoord (to::everyone (), ad_p2.x);
 	// WriteCoord (ad_MSG_ALL, ad_p2_y);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p2.y);
+	qc::WriteCoord (to::everyone (), ad_p2.y);
 	// WriteCoord (ad_MSG_ALL, ad_p2_z);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, ad_p2.z);
+	qc::WriteCoord (to::everyone (), ad_p2.z);
 	// };
 }
 
@@ -1583,21 +1584,15 @@ void ad_idchthon_death9 (Ent self)
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	F (OFS_PARM1) = self->origin.x;
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL (601079, 2, qct::WriteCoord);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	F (OFS_PARM1) = self->origin.y;
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL (601082, 2, qct::WriteCoord);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	F (OFS_PARM1) = self->origin.z;
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL (601085, 2, qct::WriteCoord);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// };
 }
 
@@ -1611,7 +1606,7 @@ void ad_idchthon_death10 ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 	// ad_SUB_UseTargets ();
 	qc::ad_SUB_UseTargets ();
 	// ad_entity_hide(self);

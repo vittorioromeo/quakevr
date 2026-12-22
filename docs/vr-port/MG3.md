@@ -1,20 +1,19 @@
 # Dawn of the Machine (MG3): the native Quake VR port
 
-Status: built (the plan of 2026-10-06, phases A-E done by 2026-10-08; the plan as written:
-[archive/MG3_PLAN.md](archive/MG3_PLAN.md)). Vittorio's decisions are the last section. Target: **full native Quake VR
-gameplay** (VR hands, weapons, melee, holsters, magazines, transition/save state), not compatibility mode. Campaign id
-**5** (`vr_campaign`/`vr_campaign_schema`), `nativeReady` in `Quake/vr/vr_gamedir.cpp`'s campaign table (true since
-the acceptance in section 5).
+What Dawn of the Machine contains and how each part maps to Quake VR: the design record of a finished port, for whoever
+changes it. Sections 1 and 2 were written before the port (2026-10-06): "missing" there means missing then. (The plan as
+written: [archive/MG3_PLAN.md](archive/MG3_PLAN.md)). The author's decisions are the last section. Target: **full native
+Quake VR gameplay** (VR hands, weapons, melee, holsters, magazines, transition/save state), not compatibility mode.
+Campaign id **5** (`vr_campaign`/`vr_campaign_schema`), `nativeReady` in `Quake/vr/vr_gamedir.cpp`'s campaign table
+(true since the acceptance in section 5).
 
-Sources (read-only): official `quakec_mg3` (65 `.qc`, snapshot `634eefa`, SHA256 in EXPANSIONS.md) and the owned
-Steam `rerelease/mg3/pak0.pak` (entity lumps scanned read-only; no asset copied). Licence/header rules:
-OFFICIAL_QC_SOURCE.md (keep the GPL headers of adapted files, record the source in CREDITS.md).
-Precedents: Dopa (ready, solo), MG1 hub/runes (`QC/vr_mg_hub.qc`), MG1 Horde (`QC/vr_mg_horde.qc`), shared world/
-trigger/activation shipments (`QC/vr_mg_*.qc`), Hipnotic/Rogue monster and weapon ports.
+Sources (read-only): official `quakec_mg3` (65 `.qc`, snapshot `634eefa`, SHA256 in EXPANSIONS.md) and the owned Steam
+`rerelease/mg3/pak0.pak` (entity lumps scanned read-only; no asset copied). Licence/header rules: OFFICIAL_QC_SOURCE.md
+(keep the GPL headers of adapted files, record the source in CREDITS.md). Precedents: Dopa (ready, solo), MG1 hub/runes
+(`Quake/game/vr_mg_hub.cpp`), MG1 Horde (`Quake/game/vr_mg_horde.cpp`), shared world/ trigger/activation shipments
+(`Quake/game/vr_mg_*.cpp`), Hipnotic/Rogue monster and weapon ports.
 
-Inventory scripts and raw tables: `qvr-kit/scratch/mg3plan/` (`inv.py`, `classes.txt`, `missing_per_map.txt`,
-`routes.txt`, `deferred.txt`, `srcloc.txt`). M3-01 turned `inv.py` into the committed checker
-`Misc/quakevr/check_mg3_entities.py` (per-map missing classnames and keys; run it after each task).
+`Misc/quakevr/check_mg3_entities.py` lists each map's classnames and keys that the game does not know.
 
 ---
 
@@ -47,8 +46,8 @@ Inventory scripts and raw tables: `qvr-kit/scratch/mg3plan/` (`inv.py`, `classes
 | b_shot2, b_splash | brush models | precache only | - | 0 |
 
 Hub worldspawn is `worldtype 0` in the shipped BSP, so official `WORLDTYPE_HUB(3)` resets in `DecodeLevelParms`/
-`SetChangeParms` do **not** fire for MG3 (unlike MG1): inventory carries through the hub. Verify in task M3-06.
-Monster load: map2 304 monsters, secret2 281, map1 254, map6 256; deferred (bit 4) 1,353 in total (see `deferred.txt`).
+`SetChangeParms` do **not** fire for MG3 (unlike MG1): inventory carries through the hub.
+Monster load: map2 304 monsters, secret2 281, map1 254, map6 256; deferred (bit 4) 1,353 in total.
 
 ### 1.2 Classnames
 
@@ -103,36 +102,33 @@ map1..map8, secret1..6, map2b = UPGRADE14), `parm15` = bloody bits (BLOODY_SG/BL
 (second hand, holsters) and all extended slots 17..50 (`Quake/vr/vr_progs.hpp:14-16`: hands, holsters, weapon
 instances, magazines, mission-pack ammo, flashlight). **Never copy the official assignments.**
 
-Plan: extend the engine's named extended block by 6 slots (`lastExtSpawnParm` 50 -> 56: `parm51` health mask,
-`parm52` shells, `parm53` nails, `parm54` rockets, `parm55` cells, `parm56` bloody bits) or, equivalently, a named
-`mg3_*` global block the engine copies with the ext parms; same code path for changelevel carry, save/load and
-`map`/new-game reset. Save compatibility: older saves lacking the slots load as 0 (no MG3 save exists yet); bump the
-schema only for campaign 5. QC accessors `MG3_UpgradeMask(type)` / `MG3_SetUpgradeMask(type, v)` replace every
-official `parm10..15` reference.
+Quake VR keeps them in the engine's extended block: `parm51` health mask, `parm52` shells, `parm53` nails, `parm54`
+rockets, `parm55` cells, `parm56` bloody bits, on the same path for level changes, saves and new games. The accessors
+`MG3_UpgradeMask(type)` / `MG3_SetUpgradeMask(type, v)` replaced every official `parm10..15` reference.
 
 Reset rules (official, to reproduce): `map` (new campaign) clears everything; changelevel keeps upgrades even when
 `SetNewParms` runs (death, DM, hub-type reset), because official `SetNewParms` never touches parm10..15; Bloody
 Nightmare's DecodeLevelParms strips inventory to axe/shotgun (+Mjolnir, +SSG if bloody SSG, + best armour) and
 `skill != 3` clears BLOODY_NIGHTMARE_ACTIVE. VR hands/holsters must be rebuilt consistently with that strip.
 
-serverflags (campaign-scoped, the VR id1 rune logic in `QC/client.qc:604, 1003, 1263` must be gated off for MG3):
+serverflags (campaign-scoped; the id1 rune logic in `Quake/game/client.cpp` is off for MG3):
 runes 1/2/4/8, BLOODY_NIGHTMARE_ACTIVE 64, _DISCOVERED 128, _NEWGAME 256, TETTE 512. MG3 disables the rune start-spot
 logic (commented out in its client.qc); VR's `info_player_start2` branch must not run for campaign 5.
 
 ### 2.2 Capacities (upgrades)
 
-Official bases: health 50 (all skills, non-DM: `BASE_HEALTH`, client.qc:196/874), shells 50, nails 100, rockets
-20, cells 100; +10 per collected map bit; pickup also replenishes. VR caps are hard-coded today (`bound_other_ammo`
-QC/items.qc:980, `ammo_touch`, `T_Heal` 250 mega cap, `SetChangeParms` carry, `VR_HGREN_MAX_ROCKETS` vr_grenade.qc:877,
-backpacks, magazine reserve logic). Add per-player helpers `VR_MaxAmmo(e, AMMO_x)` / `VR_MaxHealth(e)` used
-everywhere (stock campaigns return today's constants: zero behaviour change elsewhere), MG3 returns base + 10*bits.
-Mission-pack ammo (multi-rockets, lava nails, plasma) does not occur in MG3.
+Official bases: health 50 (all skills, non-DM: `BASE_HEALTH`, client.qc:196/874), shells 50, nails 100, rockets 20,
+cells 100; +10 per collected map bit; pickup also replenishes. VR caps are hard-coded today (`bound_other_ammo`
+Quake/game/items.cpp:980, `ammo_touch`, `T_Heal` 250 mega cap, `SetChangeParms` carry, `VR_HGREN_MAX_ROCKETS`
+vr_grenade.cpp:877, backpacks, magazine reserve logic). Add per-player helpers `VR_MaxAmmo(e, AMMO_x)` /
+`VR_MaxHealth(e)` used everywhere (stock campaigns return today's constants: zero behaviour change elsewhere), MG3
+returns base + 10*bits. Mission-pack ammo (multi-rockets, lava nails, plasma) does not occur in MG3.
 
 ### 2.3 Weapons
 
 | MG3 weapon | Official behaviour | VR mapping |
 |---|---|---|
-| Super Axe (`weapon_mjolnir`, IT_MJOLNIR 128, map2) | melee 40 dmg, zombie-specific damage, hit debounce, finishing gibs; a second hit fires a lightning burst costing 15 cells; pickup can silent-teleport (spawnflag); also the only weapon besides the axe that opens `func_axe_button` | reuse `WID_MJOLNIR` (QC/vr_defs.qc:110) with an MG3 behaviour branch; physical swing damage through existing melee (per-hand attribution, no melee tuning); burst on the second qualifying hit within the debounce window; MG3 `v_hammer.mdl` needs a VR offset entry (free `vr_wofs` slots 24-31) unless the existing Mjolnir model/offset is reused; holsterable like the Hipnotic one |
+| Super Axe (`weapon_mjolnir`, IT_MJOLNIR 128, map2) | melee 40 dmg, zombie-specific damage, hit debounce, finishing gibs; a second hit fires a lightning burst costing 15 cells; pickup can silent-teleport (spawnflag); also the only weapon besides the axe that opens `func_axe_button` | reuse `WID_MJOLNIR` (Quake/game/vr_defs.cpp:110) with an MG3 behaviour branch; physical swing damage through existing melee (per-hand attribution, no melee tuning); burst on the second qualifying hit within the debounce window; MG3 `v_hammer.mdl` needs a VR offset entry (free `vr_wofs` slots 24-31) unless the existing Mjolnir model/offset is reused; holsterable like the Hipnotic one |
 | Laser cannon (`weapon_laser_gun`, IT_LASER_CANNON 8388608) | Hipnotic-style bouncing bolts, 1 cell/shot (mg3_weapons.qc:155) | reuse `WID_LASER_CANNON` (12); verify MG3 deltas vs Hipnotic; resolve `progs/v_laserg.mdl`/`lasrspik.mdl` from the MG3 PAK so no Hipnotic install is required |
 | Bloody shotgun / SSG (`weapon_bloody_sg/ssg`) | only collectible in a Bloody Nightmare new game; sets parm15 bits; model swap `v_bloodshot(2)`; bloody SG refires in 0.28 s instead of 0.5 s; survives BN strip | a per-campaign "bloody" flag on the SG/SSG weapon instance (persisted via 2.1) selecting the MG3 model/skin and a faster pump/refire; holster/magazines unchanged |
 | Axe / stock weapons | MG3 impulses 222-228 (BN toggles, debug) | VR has no impulses for these; expose the useful ones in Debug > Tests |
@@ -221,131 +217,22 @@ No engine work is required for MG3 lights; the MG1 `dynamiclight` no-op remains 
 The questions this section asked were answered on 2026-10-06: "Decisions (Vittorio, 2026-10-06)", at the end.
 The questions themselves are in [archive/MG3_PLAN.md](archive/MG3_PLAN.md).
 
-## 5. Tasks (all built, 2026-10-06..08)
+## 5. Tasks (all built, 2026-10-06 to 2026-10-08)
 
-Each task: ~1 worker run, own worktree, `bash <kit>/build.sh`, headless mock runs with the owned MG3 data
-(`vr_campaign_native mg3`, `-nomapindex -noaddons`), a `vr_mg3_test` request in Debug > Tests where useful,
-FGD coverage for every new spawn function, GPL headers kept, notes in the current ROUND file and EXPANSIONS.md.
-Melee-touching tasks also run `eval.sh` (archived settings; no melee tuning).
+Code comments cite the task numbers. Their text and acceptance tests are in [archive/MG3_LOG.md](archive/MG3_LOG.md).
 
-### Phase A: foundation
-
-- **M3-01 MG3 scaffold and entity checker.** `MG3_Campaign()` helper, `QC/vr_mg3_*.qc` files in progs.src, unarchived
-  `vr_mg3_test` + Debug > Tests page, `Misc/quakevr/check_mg3_entities.py` (owned PAK read-only: per-map missing
-  classes/fields, totals). Gate VR id1 rune/start2 logic and Honey flag meanings off for campaign 5.
-  Accept: checker prints 47 missing / 1,397 placements; all 22 BSPs load exit 0 with no Host_Error; stock e1m1/hub smoke.
-- **M3-02 Extended state slots.** Engine + QC parm51..56 (or named block), accessors, save/load, changelevel, `map`
-  reset. Accept: seeded masks survive changelevel, completed save/load, death restart; new campaign clears; stock,
-  Dopa and MG1 hand/holster/magazine carry tests unchanged. Dep: M3-01.
-- **M3-03 Capacity helpers.** `VR_MaxAmmo`/`VR_MaxHealth` across items/weapons/client/grenades/backpacks/horde.
-  Accept: stock caps identical (100/200/100/100, health 100/250); MG3 health 50 base, shells 50 etc.; Dopa/MG1 Nightmare
-  50 rules still pass. Dep: M3-02.
-- **M3-04 Upgrade items.** `item_upgrade_*` physical pickups, per-map bit, +10 and replenish, localized messages.
-  Accept: one of each on map3 raises caps and refills; revisit map: no second award; map2b bit 14; carry through hub
-  and save/load. Dep: M3-03.
-
-### Phase B: world and progression
-
-- **M3-05 Map triggers I.** trigger_always, door_relay, teleport_silent, multitouch, explosion_repeater, music,
-  heal. Accept: secret6 31 silent teleports land on targets; secret2 60 repeaters fire; checker shows them resolved.
-- **M3-06 Map triggers II and fields.** `health_target`, `aggro_target`, trigger_health_relay, trigger_lore (VR-readable
-  text), `fog_sky_factor`. Accept: scripted damage to a health_target monster fires once at the threshold (map3);
-  aggro group wakes together; lore text resolves localized. Dep: M3-01.
-- **M3-07 Items.** armor shard, lavasuit, draughts (VR teleport comfort path), hell-knight head. Accept: shard adds
-  armour at the official rate; draught moves the player to its destination; lavasuit protects in lava; map4 head puzzle opens its door.
-- **M3-08 Runes and hub.** MG3 `item_sigil` bits, rune relays/counter, hub exits, inventory through hub (verify
-  worldtype 0), boss route. Accept: four rune pickups give flags 1/3/7/15 and light the hub; counter opens the exit only
-  at 4; secret2 -> boss; save/load keeps runes.
-- **M3-09 Start, skill and Bloody Nightmare state.** start skill brushes, hub `trigger_relay_setskill` 0..4,
-  bloodynightmare relays, BN serverflags, DecodeLevelParms BN strip rebuilt for hands/holsters, hub -> boss2 redirect,
-  player 80% damage. Accept: skill 4 sets ACTIVE|DISCOVERED; changing skill clears ACTIVE; BN transition keeps only
-  axe/shotgun(+Mjolnir/bloody SSG/armour) with consistent holsters. Dep: M3-02, M3-08.
-- **M3-10 Endings and credits.** boss -> hub/NG+ map1, boss2 -> credits, map8/start endtexts, campaign 5 in the native
-  completion menu. Accept: forced boss-kill test reaches each ending; credits menu shows Dawn of the Machine.
-
-### Phase C: weapons
-
-- **M3-11 Super Axe.** MG3 Mjolnir branch on WID_MJOLNIR: damage/zombie/debounce/gibs, lightning burst (Q2), pickup
-  silent teleport, MG3 model offset. Accept: scripted swing damage 40 (zombie rule), burst uses 15 cells, gib on
-  finishing hit; eval.sh canary unchanged. Dep: M3-01. **Built 2026-10-07** as a weapon of its own (decision 2:
-  `WID_SUPERAXE`, MG3's model read in place from the owned pack in any campaign; archive/ROUND21.md, "Dawn of the Machine
-  (MG3): weapons").
-- **M3-12 Axe buttons.** `func_axe_button` with per-hand filter (Q1). Accept: map6 button opens on axe/Super Axe hand
-  hit, not on a shotgun blast or a non-axe hand; map8 18 buttons all reachable by test. Dep: M3-11. **Built
-  2026-10-07** with decision 1 (any melee blow, thrown things too; archive/ROUND21.md).
-- **M3-13 Laser cannon (MG3).** behaviour deltas vs Hipnotic, MG3-PAK model resolution, no Hipnotic install needed.
-  Accept: map2b laser pickup works with Hipnotic absent; bolts bounce/damage as source. **Built 2026-10-07**: the same
-  weapon (`WID_LASER_CANNON`), MG3's 15/20 bolt damage in campaign 5 (archive/ROUND21.md).
-- **M3-14 Bloody shotguns.** BN-only pickups, persistent bits (M3-02), model/skin swap, refire (Q4).
-  Accept: BN new game collects bloody SG on map1, it survives changelevel/save and BN strip; non-BN game: pickup inert.
-  **Built 2026-10-07** (decision 4: refire 0.28 s, 28 pellets; drawn as Quake VR's shotguns, their skins a BACKLOG
-  item; the BN strip is M3-09's; archive/ROUND21.md).
-
-### Phase D: monsters (registration per archetype: hit zones, decap head, ragdoll seeds, hulls, parry, knockdown, grapple, gibs, dummy, FGD)
-
-- **M3-15 Infected group.** generic + army/knight/enforcer/hknight infected, transformation, single kill count.
-  Accept: killing each infected spawns the right zombie/demon, kills +1 once; map2 counts match the checker. **Built
-  2026-10-07**: a full model change (not upstream's modelindex swap), any campaign, the lying death knights (archive/ROUND21.md,
-  "Dawn of the Machine (MG3): monsters").
-- **M3-16 Rocket ogre.** Accept: spawns on map1, fires rockets, rocket parry, decap/ragdoll sane; frame-order check recorded.
-  **Built 2026-10-07**: its own rig and head zone, any campaign with MG3's data, training dummy 19 (archive/ROUND21.md).
-- **M3-17 Demodog.** Accept: kamikaze explosion damages player and neighbours; grenades; grab/throw explodes per source.
-  **Built 2026-10-07**: its own rig, any campaign with MG3's data, training dummy 20; every death spills its grenades
-  (beheaded or cut: a ragdoll, else gibs) (archive/ROUND21.md).
-- **M3-18 Ranged knight.** Accept: projectile attack, parry, hit zones on rknight.mdl.
-  **Built 2026-10-07**: its own rig and head zone, the death knight's tables, any campaign with MG3's data, training
-  dummy 21 (archive/ROUND21.md).
-- **M3-19 Orb.** Accept: flies/teleports, projectiles, death; no ragdoll; grapple rules. **M3-19..23 built 2026-10-07**
-  (archive/ROUND21.md, "Dawn of the Machine (MG3): monsters II").
-- **M3-20 Ghost, sacrifices, slime.** monster_ghost, misc_sacrifice + counter, monster_slime. Accept: map8 sacrifice
-  count reaches its target; slime spawns tarbabies; ghost phases.
-- **M3-21 MG3 lava man.** campaign-scoped branch of the existing class. Accept: map2b lava men behave per MG3; Rogue r2m* lava man unchanged.
-- **M3-22 Super Shambler.** 2000 hp, lightning/plasma, children, health_target. Accept: map2 encounter scripted to
-  death; children cleaned up; save/load mid-fight.
-- **M3-23 Stock-monster deltas and BN behaviours.** MG3 changes in ogre/tarbaby/enforcer/shalrath/shambler/wizard/
-  hknight/zombie (hanging), BN branches. Accept: per-monster BN test attack; stock campaigns unchanged (e1m1, hip1m1, r1m1 smoke).
-- **M3-24 Chthon finale I.** boss_final spawn, phases, waves, teleport points, lavasuits. Accept: boss.bsp loads 0
-  missing; forced phase changes teleport the boss; waves spawn.
-  **Built 2026-10-07** (`QC/vr_mg3_chthon.qc`; archive/ROUND21.md "Dawn of the Machine (MG3): the Chthon finale"): Debug spawner 50,
-  training dummy 40, `vr_mg3_ctest`; boss.bsp 0 missing.
-- **M3-25 Chthon finale II.** trigger_boss_teleport (player, comfort fade), music, kill -> ending. Accept: scripted
-  fight reaches the hub/NG+ route. Dep: M3-24, M3-10.
-  **Built 2026-10-07**: the comfort fade (`vr_comfort_teleport_fade`, vr_comfortfade.cpp), the map's Chthon's death ->
-  MG3_BossEnding 8 s on (credits, or Bloody Nightmare's map1); `vr_mg3_ctest 3/4` (archive/ROUND21.md).
-- **M3-26 Shub finale I.** oldone_new phases and child spawners. Accept: boss2 loads 0 missing; each child type spawns and dies.
-  **Built 2026-10-07**: `QC/vr_mg3_shub.qc`, any campaign with MG3's data (Debug spawner 60/62/63, training dummy 50/51),
-  `vr_mg3_shubtest` (archive/ROUND21.md, "Dawn of the Machine (MG3): the Shub finale").
-- **M3-27 Shub finale II.** shub zombies (36 spawns), 8 func_breakable ceilings, ending -> credits. Accept: ceilings
-  lower on phases, never trap the player outside source behaviour; death of Shub reaches credits. Dep: M3-26, M3-10.
-  **Built 2026-10-07**: `QC/vr_mg3_shub_zombie.qc`; the 8 "ceilings" are pillars round Shub that any damage sinks 20
-  units (upstream), so her attacks bring them down over the fight; boss2 0 missing (archive/ROUND21.md, "the Shub finale").
-
-### Phase E: acceptance and readiness
-
-- **M3-28 Performance pass.** map2/secret2/map1 `vr_profile` with full monster counts and ragdoll caps; fixes or
-  documented budgets. Run after the profiling worker; `--exclusive` for timings. **Done 2026-10-08:** bench group `mg3` (tours, whole
-  count awake, kill-all at ragdoll caps 8 and 32; `vr_test_monsters`); every scenario holds 90 Hz at the median, the
-  worst steady load secret2's 166 monsters awake (CPU 4.1 ms of 11.1), a death 0.15-0.2 ms; fixes with identical
-  output (MG frame ticks, water tests, pushers, the caps' walks: secret2's fight SV_Physics -0.19 ms); budgets and
-  trade-offs in BENCHMARKS.md "Dawn of the Machine" and PERF_DECISIONS.md 8-11.
-- **M3-29 Full-campaign route sweep.** all 22 BSPs 0 missing classes/fields; every normal/secret route; runes;
-  hub returns; both endings; carry/save/load/death at each hop; language-gate checks. **Done 2026-10-08:**
-  `Misc/quakevr/mg3_route_test.sh` (main 93/0, Bloody Nightmare 29/0, every exit 71/0; results table in EXPANSIONS.md,
-  "Dawn of the Machine route sweep"; two bugs fixed: the language gate's missing ending identifiers, the sweep presser).
-- **M3-30 Readiness flip and docs.** `nativeReady` true for single-player (Q6), solo guard as Dopa, INSTALL/README/
-  CREDITS/EXPANSIONS, Debug menu tests, human VR QA checklist (Super Axe contacts, axe buttons, lore readability,
-  teleports/ceilings comfort, new monsters' hit zones). **Done 2026-10-08** (Vittorio: "unlock MG3 both in-game and in
-  the installer"): `nativeReady` true, `soloOnly` 5, the installer's table, the docs, in one revertable commit
-  (EXPANSIONS.md, "Readiness"); the human VR QA is his, while playing.
-
-Order: A (01-04) -> B (05-10, 05-07 can run in parallel) -> C (11-14, parallel to D) -> D (15-23 parallel by archetype,
-24-27 after 10) -> E. About 30 worker runs.
-
-**MG3 is "ready" (ungated)** when: every classname/field is resolved on all 22 BSPs; each archetype has spawn/attack/
-death tests and VR registration; upgrades, runes, Bloody Nightmare and bloody weapons survive changelevel, save/load,
-death and hub, and reset on new campaign; both endings and credits work; stock/Dopa/MG1 regression and smoke runs
-pass; performance on the heaviest maps is within budget; language data is gated; and Vittorio's human VR QA of the
-items in M3-30 passes.
+- **Foundation:** M3-01 the scaffold and `check_mg3_entities.py`; M3-02 the saved state slots (parm51..56); M3-03 the
+  capacity helpers; M3-04 the upgrade items.
+- **World and progression:** M3-05 and M3-06 map triggers and fields; M3-07 items; M3-08 runes and hub; M3-09 start,
+  skill and Bloody Nightmare; M3-10 endings and credits.
+- **Weapons:** M3-11 Super Axe (`WID_SUPERAXE`, a weapon of its own); M3-12 axe buttons; M3-13 laser cannon; M3-14
+  bloody shotguns.
+- **Monsters:** M3-15 infected; M3-16 rocket ogre; M3-17 demodog; M3-18 ranged knight; M3-19 orb; M3-20 ghost,
+  sacrifices, slime; M3-21 lava man; M3-22 Super Shambler; M3-23 stock monsters' changes; M3-24 and M3-25 Chthon's
+  finale; M3-26 and M3-27 Shub's finale.
+- **Acceptance:** M3-28 performance (budgets in BENCHMARKS.md "Dawn of the Machine" and PERF_DECISIONS.md 8-11); M3-29
+  the route sweep, `Misc/quakevr/mg3_route_test.sh` (EXPANSIONS.md, "Dawn of the Machine route sweep"); M3-30 ready for
+  single player (EXPANSIONS.md, "Readiness"). The author's own VR checks happen while playing.
 
 ## Decisions (Vittorio, 2026-10-06)
 

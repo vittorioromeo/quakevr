@@ -9,6 +9,7 @@
 #include "gview/ad/ad_mon_dlord.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -906,24 +907,24 @@ void ad_dlord_lightning (float ad_zoffset)
 	// traceline (ad_org, self.origin + ad_dir*self.ad_enemydist, ad_TRUE, self);
 	bi::traceline (ad_org, E (G->self)->origin + (ad_dir * E (G->self)->ad_enemydist), G->TRUE_, G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING1);
-	qc::WriteByte (G->cVR_OffHand, G->AID_LAVA_NAILS_);
+	qc::WriteByte (to::everyoneLossy (), G->AID_LAVA_NAILS_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity (G->cVR_OffHand, G->self);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), G->self);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_x);
-	qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.x);
+	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.x);
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_y);
-	qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.y);
+	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.y);
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
-	qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.z);
+	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) {
 	t4 = qc::ad_ai_foundbreakable (G->self, G->trace_ent, G->cVR_OffHand) != 0.0f;
 	if (QI (t4))

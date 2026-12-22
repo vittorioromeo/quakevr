@@ -16,6 +16,11 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 
+namespace qvr::seat
+{
+struct Seat;
+}
+
 namespace qvr::avatar::detail
 {
 
@@ -140,6 +145,9 @@ const Bind&             bind();
 {
     return activeSubject() != nullptr;
 }
+// The seat whose own body is being posed, null while another player's is: what is your own body's alone takes this seat,
+// so that it can't be read for another's (flatmove::proneLeanRoll rolled another player's lying body by your lean).
+[[nodiscard]] seat::Seat* ownSeat();
 // units::metresToUnits(), units::eyeHeight(), units::bodyScale() of the body being posed.
 [[nodiscard]] float metresToUnits();
 [[nodiscard]] float eyeHeight();

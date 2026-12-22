@@ -1,6 +1,7 @@
 // Belt lighter. Each seat owns its lid, ignition and button edges. Only an opening lid can strike.
 #include "q_types.h"
 #include "keys_seat.h"
+#include "vr_framestep.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -64,7 +65,6 @@ struct Trip
 struct State
 {
     Trip               trip;
-    int                updated{-1};
     double             swapGrace{-1};
     magholster::Flight flight;
     bool               loose{};
@@ -425,12 +425,9 @@ bool hovered(int hand)
 {
     return state().hover[hand];
 }
-void update(const hands::State& s)
+void update(const SeatStep&, const hands::State& s)
 {
     auto& t = state();
-    if (t.updated == host_framecount)
-        return;
-    t.updated = host_framecount;
     if (t.loose)
     {
         flashlight::BeltSlot belt{};

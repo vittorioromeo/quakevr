@@ -31,23 +31,6 @@ namespace qvr::mapcheck
 namespace
 {
 
-// 16 hex digits, or "none".
-struct Hex
-{
-    char text[20]{};
-    explicit Hex(za::U64 h)
-    {
-        if (h == none)
-        {
-            q_strlcpy(text, "none", sizeof(text));
-        }
-        else
-        {
-            q_snprintf(text, sizeof(text), "%08x%08x", static_cast<unsigned>(h >> 32), static_cast<unsigned>(h));
-        }
-    }
-};
-
 // The client's ask this connection (seat 0's: the seats join one server, from one game's folders).
 struct Asked
 {
@@ -68,16 +51,7 @@ void mapcheck_f()
 {
     const auto  server = svstatus::local();
     const char* map    = Cmd_Argc() > 1 ? Cmd_Argv(1) : server.active ? server.mapName : cl.mapname;
-    if (!map || !map[0])
-    {
-        Con_Printf(
-            "vr_mapcheck [map]: this game's hashes of a map's .bsp and its permanent entities' file (no map in play)\n");
-        return;
-    }
-    const Hashes h = hashesOf(map);
-    char         path[MAX_OSPATH];
-    permanent::companionPath(map, path);
-    Con_Printf("vr_mapcheck: %s map %s permanent %s (%s)\n", map, Hex{h.map}.text, Hex{h.companion}.text, path);
+    printHashes(map);
 }
 
 } // namespace

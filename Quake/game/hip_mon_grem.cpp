@@ -16,6 +16,7 @@
 #include "gview/hip_mon_grem.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -4831,11 +4832,11 @@ s373661:
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteLong(MSG_BROADCAST, total_monsters);
-	qc::WriteLong (G->cVR_OffHand, G->total_monsters);
+	qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 	// setorigin(grem, pos);
 	bi::setorigin (Ent (grem), pos);
 	// entity temp = self;

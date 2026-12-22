@@ -65,10 +65,10 @@ constexpr int heldEffect = 128; // QC VR_AG_EF_HELD: a weapon in a monster's han
 // them on the body as drawn now (its step lerp, its poses' lerp), between the last two messages: the weapon drawn there
 // (the held entity's origin and angles replaced after the relink; the server's own is for the game) and the hands on it.
 
-constexpr int    maxArmPoses  = 128; // (more than are drawn at once; one drawn takes an undrawn one's slot: armPoseOf)
-constexpr double armPoseStale = 0.3; // seconds without a message: back to finding its weapon by its hand
-constexpr int    apLeft       = 2;   // the left hand to its own target (else on the weapon's second grip, or free)
-constexpr int    apLeftFree   = 4;   // ... the left as the animation has it
+constexpr int maxArmPoses = rigpose::maxArmedPosed; // (more than are drawn at once; one drawn takes an undrawn one's slot: armPoseOf)
+constexpr double armPoseStale = 0.3;                // seconds without a message: back to finding its weapon by its hand
+constexpr int    apLeft       = 2; // the left hand to its own target (else on the weapon's second grip, or free)
+constexpr int    apLeftFree   = 4; // ... the left as the animation has it
 constexpr int    apLeftWeapon = 8; // ... the left holding its own weapon at its target (dual wielding: propL, its turn)
 constexpr int apAnchor = 64; // vr_agarms: wr and wl weigh its chest's anchor vertex as drawn, not its hands (QC VR_AGP_ANCHOR)
 constexpr int apBody  = 32; // its body's turns in a strike follow (torso, elbows: bodyTurn)
@@ -222,7 +222,7 @@ struct GripTarget
     void  consider(const entity_t* e, int modelKind, int mainSlot, int offSlot);
 };
 void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend, GripTarget* target);
-// relinkSkinned in two (vr_agarms_jobs): its bones and targets up to the arms' solve (Begin: false nothing more; with
+// relinkSkinned in two (the arms' jobs): its bones and targets up to the arms' solve (Begin: false nothing more; with
 // `batch` its solve queued, agarms::batchQueue), then the rest with its result (End, after agarms::batchRun).
 struct SkinWork
 {
@@ -245,6 +245,7 @@ struct SkinWork
     bool                rec{false};   // (the Pose Studio's Live tape recording it: poselive::recorded after End)
     unsigned long long  sig{0};       // (seat-shared poses: relinkArms' poseSig, noted in armShared by End)
     bool                share{false}; // ... noted (relinkArms' main path only)
+    int                 seat{0};      // (the seat posing it: relinkArms')
 };
 bool relinkSkinnedBegin(const ArmPose&    s,
                         const entity_t*   e,
@@ -260,8 +261,8 @@ void relinkSkinnedEnd(SkinWork& w, GripTarget* target);
 [[nodiscard]] unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int pose2, float blend);
 // ... `e`'s weapons placed in this seat from its arms as another seat posed them this frame from the same inputs
 // (`sig`): true (nothing else to do: its drawn arms are the frame's, by its number), false (pose it here: none shared,
-// the setting off, inputs not alike, or measured: the studios, the Live tape, the IK debug).
-[[nodiscard]] bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target);
+// the setting off, inputs not alike, or measured: the studios, the Live tape, the IK debug). `seat`: this seat.
+[[nodiscard]] bool relinkShared(int seat, const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target);
 
 } // namespace hitreact_detail
 

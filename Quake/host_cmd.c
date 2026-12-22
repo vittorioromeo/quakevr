@@ -818,11 +818,6 @@ static void Host_SaveIdle (void)
 	}
 }
 
-qboolean Host_IsSavingTo (const char *path)
-{
-	return Host_IsSaving () && !strcmp (save_data.path, path);
-}
-
 // The first reason the save stopped, said by Host_SaveIdle (the save thread's: no console here).
 static void Host_SaveFailed (savedata_t *save, const char *why)
 {
@@ -1046,7 +1041,7 @@ static void Host_SavegameRun (void)
 	SaveData_Fill (&save_data);
 	PR_SwitchQCVM (NULL);
 
-	SaveQueue_Submit (); // QVR: publish the complete snapshot
+	SaveQueue_Submit (save_data.path); // QVR: publish the complete snapshot
 
 	q_strlcpy (sv.lastsave, relname, sizeof (sv.lastsave));
 	COM_StripExtension (sv.lastsave, relname, sizeof (relname));

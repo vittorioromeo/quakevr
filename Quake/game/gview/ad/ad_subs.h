@@ -22,9 +22,7 @@ struct qgv_ad_ad_subs
 	float killed_monsters; // 42
 	int _43[16];
 	glm::vec3 v_forward; // 59
-	int _62[19];
-	game::Ent msg_entity; // 81
-	int _82[534];
+	int _62[554];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618

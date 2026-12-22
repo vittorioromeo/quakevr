@@ -288,7 +288,7 @@ void SV_ReserveSignonSpace (int numbytes);
 
 int SV_ModelIndex (const char *name);
 
-void SV_SetIdealPitch (void);
+void SV_SetIdealPitch (edict_t *ent); // QVR: (the player it is about, was sv_player)
 
 void SV_AddUpdates (void);
 

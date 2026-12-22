@@ -1,27 +1,28 @@
 # Navmesh pathfinding for walking monsters (Recast/Detour)
 
-Decision log and design of `Quake/vr/vr_nav.cpp` (brief 2026-11-10: arena enemies stuck in the tower stairs and the
-centerpiece's corners; Quake's `movetogoal` only heads at the goal, tries diagonals and random directions when
-blocked, and never steps off ledges).
+How monsters (and, by choice, bots and a following player) find their way: the design of `Quake/vr/vr_nav.cpp` and the
+reasons behind it, for anyone who changes it. Sections 3 to 8 are the base; 10 to 26 each add one part, in the order
+they were built. The work began on 2026-11-10 because arena enemies stuck in the tower stairs: Quake's `movetogoal` only
+heads at the goal, tries diagonals and random directions when blocked, and never steps off ledges. The early
+measurements and diagnoses are in [archive/NAVMESH_LOG.md](archive/NAVMESH_LOG.md).
 
-## 1. Does Recast/Detour suit us? Yes (2026-11-10)
+## 1. Why Recast/Detour (2026-11-10)
 
-Checked https://github.com/recastnavigation/recastnavigation (README, releases):
+https://github.com/recastnavigation/recastnavigation:
 
 - License: zlib (`License.txt`): fine for our GPL engine and shipped binaries; the notice stays with the source.
 - Plain C++98, no dependencies, any compiler: clang-cl on Windows and gcc/clang on Linux alike.
 - What we use: Recast (building) and Detour (runtime mesh, `findPath`, `findStraightPath`, polygon flags and areas).
-  Later maybe: DetourCrowd (local avoidance), DetourTileCache (dynamic obstacles). Unused: RecastDemo, Tests,
-  DebugUtils (our debug view draws with `vr_lines`).
-- Maintained: active (1,184 commits, CI, open PRs). Latest release **v1.6.0** (commit `6dc1667`).
+  Unused: DetourCrowd (11 says why), DetourTileCache (14 says why), RecastDemo, Tests, DebugUtils (our debug view draws
+  with `vr_lines`).
+- Release **v1.6.0** (commit `6dc1667`).
 
 ## 2. Import
 
 - Source: GitHub's tag archive for v1.6.0 (1.3 MB, SHA-256
-  `8B50C62177249554B226514B307E6C529934A62B3926822777BF6ABB8906A155`; downloaded by the coordinator with the author's
-  approval: the worker rules forbid downloads), vendored under `Quake/vr/external/recastnavigation`: only `Recast/`
-  and `Detour/` (Include, Source; without `RecastLayers.cpp`, the tile cache's) and `License.txt`; its `README.md`
-  records the version and hash. Upstream's files unchanged.
+  `8B50C62177249554B226514B307E6C529934A62B3926822777BF6ABB8906A155`), vendored under
+  `Quake/vr/external/recastnavigation`: only `Recast/` and `Detour/` (Include, Source; without `RecastLayers.cpp`, the
+  tile cache's) and `License.txt`; its `README.md` records the version, the hash and our changes (marked `QVR`: 16).
 - Built from source as its own static library, always optimised (`/O2`, `NDEBUG`) in every configuration, Debug too;
   only the runtime library follows the configuration (Debug's `/MDd`, as Zancle's project does, so the objects link
   with the engine's); ThinLTO in ReleaseLTO / Release-Tracy / Release-TracyFull like the engine; warnings off for the
@@ -36,11 +37,11 @@ Checked https://github.com/recastnavigation/recastnavigation (README, releases):
 
 ## 3. Building at map load
 
-- **Input geometry: vr_hull's convex brushes** (coordinator's correction, 2026-11-10). `hull::navSolids` hands out the
-  brushes `vr_hull.cpp` already rebuilt from hull 0's solid leaves, plus the world's clip brushes it recovered from the
-  clipping hulls: no second reconstruction. Each brush's faces become triangles (`brushes::forEachPolygon`, the
-  runtime brushes' plane clipper) on the pool; a face is walkable when its normal's z is at least cos(`vr_nav_slope`)
-  (45.57 degrees: Quake's 0.7 floor rule).
+- **Input geometry: vr_hull's convex brushes** . `hull::navSolids` hands out the brushes `vr_hull.cpp` already rebuilt
+  from hull 0's solid leaves, plus the world's clip brushes it recovered from the clipping hulls: no second
+  reconstruction. Each brush's faces become triangles (`brushes::forEachPolygon`, the runtime brushes' plane clipper) on
+  the pool; a face is walkable when its normal's z is at least cos(`vr_nav_slope`) (45.57 degrees: Quake's 0.7 floor
+  rule).
 - **Solids filled.** Rasterising only a closed brush's faces leaves its inside open to Recast: a floor under a func_wall
   or inside a clip brush stayed walkable (e1m1: 6,634 polygons, 3 of them inside clip brushes). Each brush is also
   filled column by column (`fillSolids`: the column through the brush at each cell's middle as one solid span, merged
@@ -92,23 +93,18 @@ and a bounds-checked parse: anything amiss counts as rejected and the mesh is bu
   the floor's step and a monster's head: a closed door blocks its doorway, an open one (raised, slid aside) doesn't.
   Monsters can't open doors in Quake, so no route through a closed door is planned; once it opens, the next repath
   goes through.
-- **Lifts (func_plat) and trains are not ridden yet.** Quake's plats only rise for players (`plat_center_touch`), so
-  riding needs QC changes besides navigation. Today a plat's body blocks the floor it stands on and the mesh has no
-  polygons on the plat, so no path uses a lift. How it should work: an off-mesh connection per plat from beside its
-  bottom position to beside its top (`pos1`/`pos2`), with a "lift" area; a monster whose next corner is such a link
-  walks on when the plat is at its end (else waits beside it), the plat's touch accepts it, it stands still while
-  carried and walks off at the far end. Trains the same, only where a train stops.
-- **Drops** are not in the mesh (walkers never step off ledges, `SV_movestep`): see 7.
+- **Lifts and trains** are ridden by links (10, 16), and lift shafts are kept clear (24).
+- **Drops** are links too (10): walkers never step off ledges otherwise (`SV_movestep`).
 
 ## 6. The chase
 
-QC `VR_AI_MoveToGoal` (ai_run's chase; ai_walk and the stealth walks pass too, but only a walker whose goal is its enemy
-goes on) first tries `VR_NAV_Step`: builtin `navsteer(self, goal)` (by name: vr_builtins_nav.inc) gives the yaw toward
-the next corner of the monster's path; the monster turns (`ChangeYaw`) and steps with Quake's own `walkmove`
-(collision, steps, ledges, animation unchanged); a blocked step tries `vr_nav_sidestep` (35) degrees to either side, then
-falls through. `navsteer` returns -1 and Quake's chase runs exactly as before (then the arena's `info_arena_nav` stairs
-helper and the prop detours) when: `vr_nav 0`, the monster flies or swims, no navmesh for its size yet, it or its goal
-is off the mesh, there is no path, or the goal is straight ahead on the mesh (the last corner is the goal: Quake's
+`VR_AI_MoveToGoal` (game code; ai_run's chase; ai_walk and the stealth walks pass too, but only a walker whose goal is
+its enemy goes on) first tries `VR_NAV_Step`: builtin `navsteer(self, goal)` (by name: vr_builtins_nav.inc) gives the
+yaw toward the next corner of the monster's path; the monster turns (`ChangeYaw`) and steps with Quake's own `walkmove`
+(collision, steps, ledges, animation unchanged); a blocked step tries `vr_nav_sidestep` (35) degrees to either side,
+then falls through. `navsteer` returns -1 and Quake's chase runs exactly as before (then the arena's `info_arena_nav`
+stairs helper and the prop detours) when: `vr_nav 0`, the monster flies or swims, no navmesh for its size yet, it or its
+goal is off the mesh, there is no path, or the goal is straight ahead on the mesh (the last corner is the goal: Quake's
 chase keeps its melee ranges and dodges).
 
 Engine side: `findNearestPoly` for both feet, `findPath` (256 polygons; a partial path toward an unreachable goal), the
@@ -119,18 +115,9 @@ Backpedalling, sidestepping, strafing, melee, retreat and the armed humanoids' o
 
 ## 7. Shortcomings and how to do better
 
-- **Crowds:** each monster plans alone; a pack takes one line through a door and bumps (the side step and Quake's chase
-  sort it out). DetourCrowd's local avoidance, or velocity obstacles along each path, would spread them.
-- **Flanking:** everyone takes the shortest path; goal slots round the player (a ring of points, or extra cost on
-  polygons already on another monster's path) would make them surround him and come from several sides.
-- **Jumping and drops:** off-mesh links for survivable drops (a max height, found by sampling the mesh's boundary
-  edges and tracing down) and for leaps (fiends, dogs), followed with a velocity instead of walkmove: the one place
-  that lifts Quake's never-step-off-a-ledge rule.
-- **Lifts and trains:** off-mesh links and the QC in 5.
-- **Dynamic obstacles:** props, gibs, ragdolls and other monsters are not in the mesh; the side step and the fallback
-  handle them locally. DetourTileCache obstacles (or a tile rebuilt on the pool) would let big props reroute paths.
-- **Smoothing:** corners are polygon vertices, so a path hugs the inside of a turn at the clearance; steering toward a
-  point a little past the corner along the next segment would round turns and look more natural.
+- **Flanking:** everyone takes the shortest path, and only melee walkers have slots round the player (11). Extra cost on
+  polygons already on another monster's path would make them come from several sides.
+- **Leaps:** links for a fiend's or a dog's leap, followed with a velocity instead of walkmove.
 - **Flyers and swimmers** keep Quake's movement: a 3D grid of open space could give scrags and fish the same.
 - **Doors** are walls while closed; a monster could wait at one it saw the player open.
 
@@ -148,34 +135,16 @@ Backpedalling, sidestepping, strafing, melee, retreat and the armed humanoids' o
   is spawned (its build lands on a later frame, 20), they see 0 polygons and fail: spawn one first, with
   `vr_nav_async 0` (built at once), e.g. `developer 1;vr_nav_async 0;vr_nav_cache 0;map vrstart;wait10;
   vr_toolgun_spawn_test 0 0;wait30;vr_nav_info;vr_nav_cliptest;vr_nav_toptest`. `vr_nav_rebuild`.
-- Checklist scenario `nav_arena`: walkers on the arena floor, you on the dais, paths drawn.
+- Scenario `nav_arena`: walkers on the arena floor, you on the dais, paths drawn.
 
-## 9. Measurements (2026-11-10, no-LTO build, low-impact runs: indicative)
+## 9. Measurements
 
-| map | input | classes | build (each class, on the pool) | cache read |
-|---|---|---|---|---|
-| e1m1 | 1,238 brushes (30 clip), 15,017 triangles, gathered 1.1 ms | 12 x 56 | 53 ms (135 tiles, 1,592 polygons, 275 KB) | 0.6 ms |
-| e4m7 | 1,495 brushes (68 clip), 17,897 triangles, 1.3 ms | 16 x 56, 32 x 88, 12 x 56 | 320, 424, 520 ms (built together; 324 tiles each) | 0.7-0.8 ms each |
-| vrarena | 535 brushes (70 clip), 6,276 triangles, 0.8 ms | none at load; 12 x 56 and 20 x 88 in play | 20 x 88: 30 ms | - |
+First build (2026-11-10, no-LTO): e1m1's mesh took 53 ms on the pool (135 tiles, 1,592 polygons) and 0.6 ms from the
+disk cache; e4m7's three classes 320-520 ms together. The largest map measured is ad_tears (10). On the arena's stairs
+(`vr_arena_test 36`), Quake's chase left 29 of 64 trials unfinished, the arena's own nav points 2, and both together
+with the navmesh none. The tables are in the log.
 
-No AD map in the test bases (ad_grendel: "Couldn't spawn server"), so the biggest-AD-map timing is still to do. Cache:
-a second load read every class (hits), a changed setting (`tune vr_nav_cell 5`) missed and built again; 0 rejected.
-`vr_nav_cliptest` on e1m1: 30 clip brushes, 1,592 polygons, none inside: passes.
-
-Arena stairs (`vr_arena_test 36`: one foe at a time from 8 floor places up to the dais' top and 8 down, a 25 s cap;
-"there" is the mean seconds to get within a blow of him, capped trials count 25):
-
-| vr_nav / vr_arena_nav | grunt up / down | knight | ogre | dog | capped of 64 |
-|---|---|---|---|---|---|
-| 0 / 0 (Quake's chase) | 14.9 / 23.4 | 13.3 / 21.3 | 20.5 / 23.8 | 13.8 / 17.3 | 29 |
-| 0 / 1 (the old default) | 6.2 / 9.4 | 4.2 / 6.3 | 9.9 / 14.7 | 2.4 / 3.2 | 2 |
-| 1 / 0 (navmesh alone) | 11.7 / 7.7 | 8.4 / 5.4 | 15.1 / 13.7 | 9.8 / 4.0 | 2 |
-| 1 / 1 (the new default) | 5.7 / 6.0 | 4.0 / 4.7 | 11.5 / 9.5 | 2.2 / 2.4 | 0 |
-
-(With `vr_arena_nav 0` the stealth AI's lost-target search also runs on the arena, which slows the navmesh-alone row:
-`VR_Stealth_Lose` is skipped on maps with arena nav points.)
-
-## 10. Round 2 (2026-11-11): fixes, drop links, lift links
+## 10. Clip tops, drop links, lift links (2026-11-11)
 
 - **Clip tops.** Why they stood high: `recoverClips` keeps a clip brush's faces that lie against more of hull 1's solid
   (not "open") in the centre space of Quake's box (28 over the real face; 56 for a face that moves with the box's
@@ -193,14 +162,14 @@ Arena stairs (`vr_arena_test 36`: one foe at a time from 8 floor places up to th
   data, the join only hands the write over (0.1 ms). AD's monsters get classes from `moveSize` (dknight 16 x 56, knight
   12 x 56); a walker spawned in play (ad_tears' hogremac) used to wait for its first chase: every `vr_nav_movers` tick
   now starts the classes of the walkers present, so they build before they chase.
-- **Drop links** (`vr_nav_drop` 1; `vr_nav_drop_max` 192, `vr_nav_drop_max_big` 256 for the 88-tall classes;
-  `vr_nav_drop_cost` 3 per unit of the link's length). Found at the build on the mesh without links: the middle of each
-  mesh edge with no neighbour; out past it by the clearance plus the box's reach at any angle; the box (the class's
-  width and height) must walk off unhindered (`sweepClear` over the solids: the same brushes the mesh is made of) and
-  fall clear to the first floor polygon right under that place, more than a step down and at most the highest drop, not
-  slime or lava. Links closer than 32 units at both ends are one. Detour off-mesh connections (one way), so each tile
-  with links is made again with them; they are in the cached file (`navVersion` 2; the drop and lift settings and the
-  rides are in the key). e1m1 26 drops (12 x 56), e1m2 32-69, e2m2 8-48 by class.
+- **Drop links** (`vr_nav_drop` 1; `vr_nav_drop_max` 150: a drop link never hurts a short walker, 15;
+  `vr_nav_drop_max_big` 256 for the 88-tall classes; `vr_nav_drop_cost` 3 per unit of the link's length). Found at the
+  build on the mesh without links: the middle of each mesh edge with no neighbour; out past it by the clearance plus the
+  box's reach at any angle; the box (the class's width and height) must walk off unhindered (`sweepClear` over the
+  solids: the same brushes the mesh is made of) and fall clear to the first floor polygon right under that place, more
+  than a step down and at most the highest drop, not slime or lava. Links closer than 32 units at both ends are one.
+  Detour off-mesh connections (one way), so each tile with links is made again with them; they are in the cached file
+  (the drop and lift settings and the rides are in the key). e1m1 26 drops (12 x 56), e1m2 32-69, e2m2 8-48 by class.
   Following one: at its start the monster commits (`followLink`); `navlink` 1 asks the QC to walk toward the far end,
   and where `walkmove` stops at the edge the QC sets `FL_PARTIALGROUND` (Quake's own "floor pulled out" rule: the step
   may hang over the edge, and once wholly off it falls with Quake's physics), pushing it on at `vr_nav_drop_push` (100)
@@ -215,25 +184,14 @@ Arena stairs (`vr_arena_test 36`: one foe at a time from 8 floor places up to th
   stopped at that stop (else gives up after `vr_nav_lift_wait`, 10 s), walks to its middle, stands while it rides (the
   pusher carries it), and when the mover stops at the far stop walks to the link's end and finds its path again.
   QC `plat_center_touch`: a monster calls the lift as a player does (`vr_nav_plat_monsters` 1, and `vr_nav` 1; players
-  unchanged). A lift waiting at the top comes down by itself (3 s after its last touch); one at the bottom is only
-  called from it, so a monster at the top waits for someone below or gives up.
-- **Tests**: `vr_nav_reachtest <name> <distance> <seconds> [drop|ride] [classname]` ends a scene on its verdict line (the
-  monster within the distance of the player after a link of that kind was taken; `nav: <t> s: ...` logs the links'
-  events meanwhile; with a classname, those monsters are woken onto the player). `nav_drop` (e1m1, a knight on a ledge
-  144 over you): passes (seeds 1-5, and 4 again after the merge; 6-31 s), but the scene says its knight is "placed in a
-  wall" and the player does not stay at the scene's start in the headless runs (200-500 units away at the verdict): the
-  spots are still to fix. Open: in two seeded runs the knight's first drop failed (the `FL_PARTIALGROUND` step did not
-  go over; it slid along the ledge under Quake's chase and gave up after `vr_nav_drop_time`); the retry 5 s later
-  dropped. Cause not found. `vr_nav_links [class]` lists a class's rides and links. Debug view: drops orange, rides
-  magenta.
-- **Lifts off by default** (`vr_nav_lifts 0`, `vr_nav_plat_monsters 0`; the `nav_lift` scene turns both on). Seen once
-  end to end on e1m1's plat at -544 2656 (seed 4): the knight waited, boarded at the bottom (7.4 s), rode up as the lift
-  rose (7.9 s), stepped off at the top (8.7 s), ride done (9.0 s). The scene's check (the knight within reach of the
-  player at the top) never passed: the player does not stay at the top in the headless run (found below, -584 2784
-  -104), and the knight then waits at the top for the lift (a lift at the bottom is only called from it) and gives up.
-  Before lifts go on: a scene whose player stays put, its reach verdict, the waiting-at-the-top case.
+  unchanged). A lift waiting at the top comes down by itself (3 s after its last touch); one at the bottom is
+  called up for a walker waiting at its top (16).
+- **Tests**: `vr_nav_reachtest <name> <distance> <seconds> [drop|ride] [classname]` ends a scene on its verdict line
+  (the monster within the distance of the player after a link of that kind was taken; `nav: <t> s: ...` logs the links'
+  events meanwhile; with a classname, those monsters are woken onto the player). Scene `nav_drop` (e1m1, a knight on a
+  ledge 144 over you). `vr_nav_links [class]` lists a class's rides and links. Debug view: drops orange, rides magenta.
 
-## 11. Round 2, part 4 (2026-11-11): crowds, smoothing, approach slots (all off by default)
+## 11. Crowds, smoothing, approach slots (2026-11-11)
 
 - **Separation** (`vr_nav_separation`, a weight; `vr_nav_separation_range` 24): the yaw toward the next corner is bent
   away from walkers whose boxes are within the range (each pushes by its closeness), never turned back on the path, not
@@ -246,27 +204,15 @@ Arena stairs (`vr_arena_test 36`: one foe at a time from 8 floor places up to th
 - **Approach slots** (`vr_nav_slots`, `vr_nav_slot_radius` 80, `vr_nav_slot_engage` 120): a walker with no missile
   attack (`th_missile` 0) farther than the engage distance paths to a slot on a ring round its foe, its own (none other
   chasing him holds it this half second), the free one nearest its bearing, kept while free; nearer it is Quake's chase.
-  A slot straight ahead on the mesh is still walked to (round 1 handed that case to Quake's chase). The slot must be on
-  his side: a straight walk on the mesh from him to it (a Detour raycast), else he is the aim. Seen through a teleporter,
-  the bearing points back at the gate, and a slot behind the exit's face rounded to the walker's own side (or to no
-  mesh): it walked up to the gate and stood facing him through it (archive/ROUND25.md "telesight", scene `nav_tele_sight`).
+  A slot straight ahead on the mesh is still walked to (without slots that case is Quake's chase). The slot must be on
+  his side: a straight walk on the mesh from him to it (a Detour raycast), else he is the aim. Seen through a
+  teleporter, the bearing points back at the gate, and a slot behind the exit's face rounded to the walker's own side
+  (or to no mesh): it walked up to the gate and stood facing him through it (archive/ROUND25.md "telesight", scene
+  `nav_tele_sight`).
 - **vr_nav 0** is untouched (navsteer returns -1 before any of this). Backpedal, sidestep, strafe, the armed humanoids'
   moves don't use movetogoal: unchanged.
-- **Measured** (`vr_nav_crowdtest <s>`: every walker woken onto the player; a stall is a half second moved under 8
-  units while over 128 from him; verdict when all came within 128) on scene `nav_crowd` (vrarena, 8 knights and 4 dogs,
-  you on the dais), 40 s, no-LTO low-impact runs:
-
-  | seed | all off (Quake-like steering on the mesh) | separation 0.8, smooth 24, slots 8 |
-  |---|---|---|
-  | 1 | 7 alive, 4 came, 160 stalls of 402 samples (40%) | 8 alive, 6 came, 173 of 433 (40%) |
-  | 2 | 14 alive, 11 came, 190 of 480 (40%) | 10 alive, 7 came, 195 of 400 (49%) |
-
-  Seed 2 with slots 0 gave exactly the "on" numbers, so the slots likely never took effect in the arena (its knights
-  may have a missile function, or the arena's own AI drives the approach); separation 0 gave 191 of 457 (42%). The
-  arena's own waves change the walker count between runs, so the test is noisy. No benefit shown, so the three stay off
-  by default (the `nav_crowd` scene turns them on to look at). `vr_arena_test 36` with the defaults: 0 capped of 64.
-  To do: a crowd scene without the arena's waves (a plain map), check which walkers count as melee, then tune. (Done in
-  12: the 40% was two knights placed in walls.)
+- The first measurement showed no benefit, because of the test (12). All three are on by default now
+  (`vr_nav_separation` 1, `vr_nav_smooth` 1, `vr_nav_slots` 8).
 
 ## 12. Crowd stalls diagnosed (2026-11-11)
 
@@ -285,53 +231,23 @@ monster type (samples, busy, stalls, then the causes in that order), the frames 
 and whether each walker had a whole path to him at the start; each stall is logged (`navstall|type|cause|x|y|z`), and
 Show Navmesh 2 draws a post at each (red a monster in the way, blue a wall, green a ledge, black in a wall, purple no
 chase, grey the rest). `dump` (or `vr_nav_crowdtest dump` before a scene) logs the walkers' classes' polygons
-(`navpoly|...`) for a top-down heatmap (the round's script: scratch `heatmap.py`).
+(`navpoly|...`) for a top-down heatmap.
 
-**Why 40%: two of the twelve knights were placed in walls** (the scene's `450 450` and `-450 450` are on a 258-high
-ledge's side: "placed in a wall"). Stuck there, each was a stall every half second for the whole 40 s (464-468 of the
-470-491 stalls in 3 seeds), and the test never ended early. Also: the scene never started in the earlier runs (its
-`cvar` lines named tunables, which are not cvars: "no setting"), and its crowd test ran before the map had loaded, so
-part 4's numbers measured the arena's own waves. Fixed: the knights at `600 450` / `-600 450`; a scene's `cvar` line
-takes a tuning constant too (set live, put back after; ignored in a release build); the scene runs the test itself.
-
-**Why the slots never acted:** they took a walker with no `th_missile` as melee, and none in the scene was: the armed
-knights (on by default, `vr_agknight`) have `VR_AG_Missile`, dogs their leap. Now the QC says (`vr_nav_melee`, set
-before each `navsteer`: no missile attack, a dog, or an armed humanoid holding no ranged weapon).
-
-**Measured** (nav_crowd, seeds 1-3, no-LTO low-impact runs; "came" the mean seconds till every walker was within 128
-of him; the stall rate without busy samples):
-
-| knights | setting | came | stalls | causes |
-|---|---|---|---|---|
-| armed (default) | before, all off | 40.4 (2 never) | 54% | insolid 468, monster 6, nochase 6, rest 11 |
-| armed | all off | 12.7 | 2% | end-other 4, end-blocked 3, slow 3, monster 1, idle 1 |
-| armed | separation 0.8 only | 12.1 | 3% | |
-| armed | smoothing 24 only | 14.2 | 2% | |
-| armed | slots 8 only | 7.9 | 1% | |
-| armed | all three (the scene) | 7.1 | 0% | nochase 1 |
-| Quake's (`vr_agknight 0`) | all off | 23.1 | 10% | infight 29, monster 25, slow 13, end-blocked 12 |
-| Quake's | separation only / smoothing only | 11.6 / 11.0 | 3% / 1% | |
-| Quake's | slots only | 7.7 | 0% | |
-| Quake's | all three | 7.8 | 2% | |
-
-With the stuck knights gone, the real stalls are a few percent and are crowding at the foot of the dais' flights
-(heatmap: two clusters where the pack files onto one flight: `monster` and `end-blocked` together) and, with Quake's
-knights, infighting (one cuts another in the press and they fight: the walker count falls to 4-5 in some runs, which
-also makes the samples noisy). No `offmesh`, `nopath`, `unreach` or `link` stall in any run; every walker had a whole
-path to him on its class's mesh at the start (the dais is reachable for each walker's size class). The slots are the
-biggest gain (the pack takes several flights), the three together the fastest. `vr_arena_test 36` (seed 7): 16
-passed, 0 failed with the defaults and with all three on; `vr_nav_cliptest` and `vr_nav_toptest` on e1m1 pass.
-**Defaults left off** (the author's call: they change every melee walker's approach);
-recommendation: turn on `vr_nav_slots 8` at least, all three for the best numbers.
+**What it found.** The first runs' 40% of stalls were two of the twelve knights placed in walls by the scene; and the
+slots never acted, because they took a walker with no `th_missile` as melee and none in the scene was one. The QC side
+now says which walkers are melee (`vr_nav_melee`, set before each `navsteer`: no missile attack, a dog, or an armed
+humanoid holding no ranged weapon). With both fixed, every walker reached the player in 12.7 s with all three off and in
+7.1 s with all three on; the slots gave the most (the pack takes several flights of stairs). The remaining stalls, a few
+percent, are crowding at the foot of the stairs and Quake's knights infighting. The table is in the log.
 
 ## 13. The arena's towers (2026-11-11)
 
-Reported: grunts never reached him on a tower's top (narrow, broken mesh on the stairs) and a grunt on the tower across
-ran into its own top's corner instead of taking the stair. `vr_arena_test 36` passed: it only tests the dais, its grunts
-at their fists. **`vr_arena_test 41`** (`map vrarena; god; vr_arena_test 41`): one foe at a time per
-tower, up (him on the top, it on the floor past the tower's far side), down, across (top to the next tower's top);
-an armed grunt with a shotgun, an enforcer with a rifle, a knight, an ogre, a dog; done when on his level within a blow
-(a gun's holder within 400); 40 s cap; `towerpath: capped N of 60`.
+Reported: grunts never reached the player on a tower's top (narrow, broken mesh on the stairs) and a grunt on the tower
+across ran into its own top's corner instead of taking the stair. `vr_arena_test 36` passed: it only tests the dais, its
+grunts at their fists. **`vr_arena_test 41`** (`map vrarena; god; vr_arena_test 41`): one foe at a time per tower, up
+(him on the top, it on the floor past the tower's far side), down, across (top to the next tower's top); an armed grunt
+with a shotgun, an enforcer with a rifle, a knight, an ogre, a dog; done when on his level within a blow (a gun's holder
+within 400); 40 s cap; `towerpath: capped N of 60`.
 
 Causes found (hypotheses that held):
 - **The stair's top was cut off the tower.** A flight (64 wide, 16 steps of 16 x 16) climbs beside the tower's face;
@@ -355,32 +271,13 @@ Fixes (tunables, Debug > Tunables):
   (9 capped of 60), so 0.5. Known cost: the band admits gaps a little narrower than the box (16-24 units for a
   grunt); at 3x it is taken only when nothing else leads there. Meshes: e1m1 1,578 -> 2,924 polygons (1,707 band),
   277 -> 485 KB; e4m7 2,287-2,716 -> 4,072-4,470. `vr_nav_cliptest` and `vr_nav_toptest` pass on e1m1 and e4m7.
-  `navVersion` 4.
 - **Armed humanoids follow the path to another level** (`vr_nav_level` 64): its foe's feet more than that above or
   below its own and `navsteer` giving a path (not straight ahead on the mesh), the range keeping gives way to
   `VR_NAV_Step` (its speed slider applied); no path: as before. Shots still come first (`CheckAnyAttack`).
 - **Dogs leap only on a clear line** (`vr_nav` on): `CheckDogJump` adds a box trace to him (world only).
 
-Measured (`vr_arena_test 41`, seed 7, no-LTO low-impact runs; "there" the mean seconds, capped ones counted 40):
-
-| case | before | band 0.5 + level 64 (default) | band only | band 1.0 |
-|---|---|---|---|---|
-| armed grunt up / down / across | 10.0 / 34.6 (3 capped) / 19.9 | 8.1 / 13.5 (1) / 16.2 | 5.7 / 4.2 / 12.1 | 5.6 / 5.0 / 13.1 |
-| enforcer | 8.7 / 28.0 (2) / 23.1 (1) | 5.8 / 5.3 / 10.9 | 5.7 / 5.1 / 10.8 | 13.5 / 6.6 / 17.7 |
-| knight | 26.7 (2) / 31.4 (3) / 21.5 (1) | 4.7 / 4.2 / 16.7 (1) | 5.6 / 4.3 / 8.9 | 18.3 (1) / 9.6 / 16.5 (1) |
-| ogre | 40 (4) / 40 (4) / 39.4 (3) | 13.7 / 5.4 / 19.7 | 9.5 / 22.8 (2) / 34.1 (3) | 21.2 (1) / 5.4 / 29.5 (1) |
-| dog | 15.1 (1) / 31.5 (3) / 13.9 | 25.5 (2) / 16.9 (1) / 15.5 (1) | 25.8 (2) / 6.5 / 22.1 (2) | 23.0 (2) / 15.4 (1) / 22.1 (2) |
-| capped of 60 | 27 | 6 | 9 (old drop links) | 9 |
-
-(The "band only" and "band 1.0" columns were run before the drop links' fix: the ogre's failures there were drops off
-the band's edge beside a bridge.) `vr_arena_test 36` with the defaults: 16 passed, 0 failed; `nav_crowd` (seed 1):
-12 of 12 within 6.9 s, 0 stalls.
-
-**Open:** the 6 left are one place: a dog or knight on a south-east or north-west stair's step 12 against the tower's
-wall (x +-428, y -+296, z 232), standing 30+ s (the crowd test calls it a `wall` stall); the same dog and a knight placed by a scene at the same
-floor place came up in 5 s, so it depends on the approach; not found within this round. One armed grunt down the south-east tower stalled at its
-stair's foot (242 -320 56). Scene `nav_tower` (you on the north-east top, walkers on the floor and on the tower
-across).
+Measured (`vr_arena_test 41`): 27 of 60 trials unfinished before, 6 with these, 1 after section 15. Scene `nav_tower`
+(you on the north-east top, walkers on the floor and on the tower across).
 
 ## 14. Props as obstacles (2026-11-11)
 
@@ -420,7 +317,7 @@ degrees from where it was marked, is taken in a hand, broken or removed; it is m
   of 6 tiles, 3.3-6.0 ms on the pool, 0.11-0.14 ms on the main thread; no rebuild in the 5 s they lie. A pile is marked
   1.1 s after it is set down. vrarena's own crates (11, vr_crates' layout) are marked too.
 - Not done: a walker does not push a light prop out of its way on purpose (it walks round a blocking one, and a light
-  one still meets Quake's chase and the props' detours, vr_ai_props.qc).
+  one still meets Quake's chase and the props' detours, vr_ai_props.cpp).
 
 ## 15. The towers' last stalls (2026-11-11)
 
@@ -435,41 +332,41 @@ now also waits for the player before its first spawn: it had a program error whe
   "depends on the approach" note of 13 was this: from where it came up the stair it was in range or not. Fix
   (`vr_nav_melee_level` 24, QC `VR_NAV_MeleeOff`, builtin `navreach`): a walker in melee range of a foe whose feet are
   more than that above or below its own doesn't attack when a whole path to him is on its mesh (`wholePath`): it walks
-  the path. Applied where Quake decides a melee attack (fight.qc's CheckAttack, the shambler's and ogre's, the dog's and
+  the path. Applied where Quake decides a melee attack (fight.cpp's CheckAttack, the shambler's and ogre's, the dog's and
   the fiend's). No path (a ledge it can't climb, a crate he stands on): as before. 24: a stair's step and the dais' pad
   (16) still count as his level. The leap rule of 13 stays (the dogs' slowness came from this, not from it).
 - **Walls the step meets** (`vr_nav_slide` 1): a step toward the next corner whose box meets a wall (traced a step's
   height up, so a riser is not a wall) turns along the wall instead (Quake's walkmove never slides); the narrow band can
   put a corner nearer a wall than the box's half width.
-- **The dog that stopped on the floor at -160 -400 going down** is dead: it leaves the south-west tower's top within
-  1.3 s of its start and falls 256 to the floor (its box is then a corpse's, 31 wide), and monsters take fall damage
-  beyond 150 (combat.qc `VR_Monster_Fall`; a dog has 25 health). Not a drop link: with them capped at 150 (below) it
-  still happens. How it goes over the edge (its leap's height test forbids a leap down; a shove?) is not found: the
-  one capped trial left. The links' comment said monsters take no fall damage: `vr_nav_drop_max` 192 -> 150 anyway, so a
-  drop link never hurts a short walker (the tall classes keep 256: an ogre lives through 42).
+- **The dog that stopped on the floor at -160 -400 going down** is dead: it leaves the south-west tower's top within 1.3
+  s of its start and falls 256 to the floor (its box is then a corpse's, 31 wide), and monsters take fall damage beyond
+  150 (combat.cpp `VR_Monster_Fall`; a dog has 25 health). Not a drop link: with them capped at 150 (below) it still
+  happens. How it goes over the edge (its leap's height test forbids a leap down; a shove?) is not found: the one capped
+  trial left. `vr_nav_drop_max` went from 192 to 150 all the same, so a drop link never hurts a short walker (the tall
+  classes keep 256: an ogre lives through 42).
 - **Measured** (`vr_arena_test 41`, seed 7, no-LTO low-impact run, after the merge): **capped 1 of 60** (was 6). There
   (mean s) up / down / across: armed grunt 7.9 / 4.2 / 12.9, enforcer 5.7 / 4.8 / 10.6, knight 4.4 / 4.2 / 8.9, ogre
   7.8 / 5.4 / 19.4, dog 6.9 / 17.1 (the dead one counted 40) / 8.5. The tests now keep the player god-moded themselves
   (a `god` typed with the map's load can come before the player: he was shot dead and test 41 stood for an hour) and
   wait for him before their first spawn.
 - **The armed grunt at the south-east stair's foot** (255 -324): logged steering south with a clear step yet not
-  moving, in the earlier (fixed) run; not seen again in the runs below.
+  moving, in one earlier run; not seen again.
 
 ## 16. Teleporters; lifts finished (2026-11-12)
 
 - **Teleporter links** (`vr_nav_teleports` 1, `vr_nav_tele_cost` 0.05 per unit of the link's length, `vr_nav_tele_time`
   4 s; Debug > Tunables): gathered at the load (`gatherGates`): each `trigger_teleport*` with a destination (the first
   entity named its target, as `teleport_touch` finds it), not players-only (spawnflag 1). Per class (`teleEnds`): the
-  entry is the mesh nearest the trigger's middle at its bottom, where the box standing reaches into the trigger; the
-  end is the mesh under the destination's point (Quake puts the monster's origin there: feet 24 under). A paired gate
-  that monsters walk through (`portals::teleporterWalked`: vr_portals_monsters, which walks every gate) must
-  also fit the box: its bottom at most a step over the floor (a sill), its height and width the box's (vrteleporters'
-  crate hatch and the sill-32 gate get no links). An unpaired gate (out at a destination marker; walked too since archive/ROUND25.md "portalsall") that
-  the box doesn't fit keeps its touch link: the engine hands a monster to Quake's teleport at the touch where the
-  opening is over a sill it can't step onto or too low for it (`monsterCanStepIn`: e1m1's opening is 23 units over the
-  floor; walkers used to press against it and stall, archive/ROUND25.md "onewaytele"). One way: a way back is another trigger's own link. Same link list,
-  same cost model and same give-up (`vr_nav_link_retry`) as drops and rides; `navVersion` 6 (the gates are in the
-  cache key).
+  entry is the mesh nearest the trigger's middle at its bottom, where the box standing reaches into the trigger; the end
+  is the mesh under the destination's point (Quake puts the monster's origin there: feet 24 under). A paired gate that
+  monsters walk through (`portals::teleporterWalked`: vr_portals_monsters, which walks every gate) must also fit the
+  box: its bottom at most a step over the floor (a sill), its height and width the box's (vrteleporters' crate hatch and
+  the sill-32 gate get no links). An unpaired gate (out at a destination marker; walked too since archive/ROUND25.md
+  "portalsall") that the box doesn't fit keeps its touch link: the engine hands a monster to Quake's teleport at the
+  touch where the opening is over a sill it can't step onto or too low for it (`monsterCanStepIn`: e1m1's opening is 23
+  units over the floor; walkers used to press against it and stall, archive/ROUND25.md "onewaytele"). One way: a way
+  back is another trigger's own link. Same link list, same cost model and same give-up (`vr_nav_link_retry`) as drops
+  and rides; the gates are in the cache key.
 - **Far links in Detour** (vendored, marked `QVR`): Detour joins an off-mesh link's end only to its start tile and its 8
   neighbours. `dtNavMesh::connectFarOffMeshLinks` joins a one-way link whose end is further to the tile its end lies in,
   whichever of the two tiles is added first (`addTile`; tiles with such links carry `DT_TILE_QVR_FAR`), and `removeTile`
@@ -488,7 +385,7 @@ now also waits for the player before its first spawn: it had a program error whe
 - **Lifts: waiting at the top.** A lift resting at its bottom is called up for a walker waiting at its top (QC
   `VR_NAV_CallLift`, `plat_go_up` as for a player standing on it below; vr_nav_plat_monsters); it boards, rides down
   as the plat goes down by itself, steps off. Trains: rides between the corners a train waits at were already in (10);
-  every id train with stops has a targetname (e2m4, e2m5, e2m6, e3m4: `scratch/nt_trains.py`), so they ride only once
+  every id train with stops has a targetname (e2m4, e2m5, e2m6, e3m4), so they ride only once
   triggered, and no scene covers one yet.
 - **Tests:** `vr_nav_reachtest` takes `tele` (a teleporter gone through) and `notele` (passes when its seconds are up
   with no teleporter link begun), and its time-out is checked every server frame (a walker standing and shooting
@@ -502,14 +399,6 @@ now also waits for the player before its first spawn: it had a program error whe
   called the lift, and it walked off and back); no lift call while another walker waits or boards below; a monster on
   a raised plat no longer holds it up (QC `plat_center_touch`: only a player's touch delays its return), so it rides it
   down (Quake's own plats never carried anyone down).
-- **Results** (headless, no-LTO low-impact runs): `nav_tele_gate` passes (through in 0.7 s, by you at 0.9 s);
-  `nav_lift` passes (boards at 3.4 s, by you at 5.0 s; the player now stays put); `nav_tele_oneway` passes (two drop
-  links the long way, no teleporter begun in 20 s). Open: `nav_tele` fails: the grunt by e1m1's teleporter never
-  steers once you are through (no path asked for: Quake's chase or the AI holds it; `vr_ai_enhanced 0` too).
-  `nav_lift_down` fails: its knight stands 40 from the shaft at the top for 60 s without starting the link (no wait,
-  no call). Seen meanwhile on the same map: one of e1m1's own grunts at the top waited, called the lift up, boarded
-  it (before the plat fix it then gave up as the plat stayed up under it).
-
 ## 17. Teleporters: lining up, the gate chase, the plan drawn through (2026-11-13)
 
 - **Lining up** (always on; its A/B tunable `vr_nav_tele_approach` was removed in review25): a teleporter's opening (`gateFace`): a thin trigger (one
@@ -525,12 +414,6 @@ now also waits for the player before its first spawn: it had a program error whe
   gate (`vr_ai_gate`) and can't attack this frame used to stand facing you at the gate ("no portal-aware navigation"):
   the grunts' sticking at vrteleporters' gate edges. Now it takes its navmesh step (`VR_NAV_Step`: through the gate's
   teleporter link, or the long way), and holds its room only with no path.
-- **`nav_tele` (still open), diagnosed:** the grunt never sees you (you are moved past the destination before it is
-  woken), so the stealth AI hunts you by its trail (vr_stealth.qc `VR_Stealth_Trail`): its goal is the trail marker
-  (`stl_marker`), not you, and `VR_NAV_Step` only steers to the enemy; with you over 1500 away it gives you up after a
-  quarter of `vr_stealth_lose_time` (3.5 s: Alert, searching). Letting `VR_NAV_Step` steer to the marker too was tried:
-  `nav_tele` still failed (given up before it got there) and `nav_lift` took 53.9 s (3 links given up) instead of 5, so
-  it was taken out. The fix belongs to the stealth AI (a foe seen going into a teleporter: its trail through it).
 - **`vr_nav_debug 2`** draws each walker's whole plan (`planToDraw`: up to 32 corners, not the steer's 6): yellow on the
   mesh and along drops and rides; a teleporter's yellow to the trigger's middle, then a dashed cyan jump to its
   destination, yellow on from there. Drawn while the walker follows a link too (it used to vanish a second after the
@@ -543,17 +426,9 @@ now also waits for the player before its first spawn: it had a program error whe
   time, stuck under 0.5 s. Scenes: `nav_tele_metric` (e1m1: grunt, dog, ogre, knight, fiend; the ogre has no link
   there: the destination's mesh is too tight for its box) and `nav_tele_metric_gates` (vrteleporters' FA-to-FB gates
   1, 3, 5, 7: grunt, dog, knight, fiend; gate 1 fits none, gate 5's front is mostly out of sight).
-- **Results** (headless no-LTO, low-impact): before (approach, stuck and gate chase all 0) / after (defaults):
-  `nav_tele_metric` 20/20 both (mean 0.83 / 0.87 s, worst 1.69 / 1.60 s, nothing stuck: e1m1's alcove was never the
-  trouble from 192 out); `nav_tele_metric_gates` 33 / 37 of 40 passed, 5 / 0 timed out, stuck time 9.1 / 2.0 s in
-  all (after: three trials at 0.50-0.53 s, all through), 0 back-offs needed. The before's failures were all grunts
-  standing at a gate's edge facing you through it (and one dog off the other way).
-- **Its true range (2026-11-13, e1m1tele):** that 20/20 was luck. Without `past` (the scene then), the walker woken
-  onto you unseen hunts the stealth AI's trail marker where it "lost" you by Quake's own random chase (no navmesh: not
-  its enemy, no trail gate) and bumps into the teleporter or not: 11-16 of 20 per run, the same on the navtele2 ship as
-  now (low-impact runs, pinned to 8 CPUs, shift the async jobs and gave the 20). The scene now uses `past` (you put past
-  the destination, the stealth AI told: his trail through the teleporter, its link) and `vr_bench_seed 1`: 17-19 of 20,
-  every trial through, the grunt the only one standing 0.5 s or more lining up at the link.
+- **Results:** on `nav_tele_metric_gates` 33 of 40 trials passed before and 37 after, with none timed out.
+  `nav_tele_metric` uses `past` (you put past the destination, the stealth AI told) and `vr_bench_seed 1`: 17-19 of 20,
+  every trial through.
 
 ## 18. The stealth trail through a teleporter (2026-11-13)
 
@@ -649,15 +524,12 @@ build / its props' batch not done by its frame: waited N ms`).
   his image glimpsed while it follows that trail no longer turns it back to him (`VR_Stealth_LoseNow`: the trail kept,
   the give-up clock restarted; a melee one walks on, `VR_Stealth_ChaseGate`). The grunt that stood 0.5-1.75 s at the
   link flipping between its marker (in front of the opening, Quake's chase) and him now has one goal, the link.
-- **Lifts (17's worry):** nav_lift's knight shares e1m1's lift with the map's own hunters, who now walk the navmesh to
-  his last spot by the lift; its time is noisy either way (A/B: trail 1: 22, 22, 10, 27 s; trail 0: 5, 5, 6, 23 s;
-  origin/next 13 s), all pass. Searchers kept off the lift (a raised plat stepped on went down under a rider).
 - **Test:** `vr_stealth_test 125` (`stealth_tests.sh trailnav`, STEALTH.md "Tests").
 
 ## 22. The follower; vr_nav_follow (2026-11-20)
 
-His ask: a debug command in one player's window that walks him after the other player by the navmesh (testing two games
-on one PC, `mp_local.ps1`).
+The author's ask: a debug command in one player's window that walks him after the other player by the navmesh (testing
+two games on one PC, `mp_local.ps1`).
 
 - **The follower** (`vr_navfollow.hpp`, one module meant for the bots too): a **plan** (`navfollow::Plan`, `replan`:
   `nav::followPath`'s straight corners from the follower's feet to the goal's, found again every `vr_nav_follow_repath`
@@ -666,10 +538,10 @@ on one PC, `mp_local.ps1`).
   unless within `vr_nav_follow_stop` (64) of the end along the path, or standing on a lift's middle; a hop when stuck
   half a second while walking). `nav::followPath` is the chase's query for a player's size (vr_hull's `moveSize`: 16 x
   56, a class built on demand like any), with two differences: the polygons under doors and lifts are walked (a player
-  opens a door by walking at it), and a teleporter's or a lift's start is followed by a corner of the same kind where the
-  walk goes on (the trigger's middle, walked into; the lift's middle on its top, stood on till a plan from where it
+  opens a door by walking at it), and a teleporter's or a lift's start is followed by a corner of the same kind where
+  the walk goes on (the trigger's middle, walked into; the lift's middle on its top, stood on till a plan from where it
   carried him). Drops are walked off as a player would; the monsters' links are used as they are (lift links only with
-  `vr_nav_lifts` 1, off by default).
+  `vr_nav_lifts` 1, the default).
 - **`vr_nav_follow <name | slot | next | 0>`** in a player's own console (Debug > Network: Follow the Next Player runs
   `next`: each press the next other player, past the last off; slots as `status` numbers them). The client sends
   `vr_nav_follow_ask` (sv_user.c's allowed client commands; refused in deathmatch); the server plans each following
@@ -700,22 +572,22 @@ on one PC, `mp_local.ps1`).
 
 ## 23. The bots: waypoints and the navmesh together (2026-11-21, vr_bot_navmesh, off by default)
 
-His question (2026-11-20): do bots use the navmesh? No: FrikBot (QC/frikbot) finds its way by **waypoints**: compiled-in
-waypoint files (FrikBot's `waypoints/map_*.qc`, none of which we ship), else waypoints dropped where players walked
-(`DynamicWaypoint`, bot_way.qc) and by roaming (`frik_bot_roam`: random traces that spawn temporary waypoints); routes
-are searched over the waypoint links (`begin_route`, `FindRoute`, `bot_get_path`), the next waypoint is `.target1` (the
-top of the bot's target stack, the goal under it), and `frik_movetogoal` (bot_move.qc) presses the keys toward it
-(`frik_KeysForDir`). Its walk goes through the players' moves (`predict::botThink`). So on a map nobody has walked yet a
-bot sees no way past a door, and a player it chases out of sight is walked at in a straight line, into the wall, till its
-5 s search time runs out.
+The author's question: do bots use the navmesh? No: FrikBot (`Quake/game/frikbot/`) finds its way by **waypoints**:
+compiled-in waypoint files (FrikBot's `waypoints/map_*.qc`, none of which we ship), else waypoints dropped where players
+walked (`DynamicWaypoint`, bot_way.cpp) and by roaming (`frik_bot_roam`: random traces that spawn temporary waypoints);
+routes are searched over the waypoint links (`begin_route`, `FindRoute`, `bot_get_path`), the next waypoint is
+`.target1` (the top of the bot's target stack, the goal under it), and `frik_movetogoal` (bot_move.cpp) presses the keys
+toward it (`frik_KeysForDir`). Its walk goes through the players' moves (`predict::botThink`). So on a map nobody has
+walked yet a bot sees no way past a door, and a player it chases out of sight is walked at in a straight line, into the
+wall, till its 5 s search time runs out.
 
-**His design (voice note 2026-11-21): both.** The waypoints make the bots behave naturally on any map (they go for the
+**The author's design: both.** The waypoints make the bots behave naturally on any map (they go for the
 powerups, the weapons, the health: FrikBot's goal choice and priorities), so they stay; the navmesh is used where it is
 better, chosen per goal:
 
 - **Kept from FrikBot:** the goal choice (`bot_look_for_crap`, `priority_for_thing`: items, powerups, weapons, health,
-  players), the waypoint roaming and routes, combat (aiming, strafing, dodging, `bot_fight.qc`), plats, rocket jumps and
-  everything a waypoint flag says that the mesh can't (precision jumps, trains, surfacing).
+  players), the waypoint roaming and routes, combat (aiming, strafing, dodging, `bot_fight.cpp`), plats, rocket jumps
+  and everything a waypoint flag says that the mesh can't (precision jumps, trains, surfacing).
 - **The navmesh** (through the follower, 22: `navfollow::replan` and `navfollow::steer` for the bot's edict, the players'
   16 x 56 class) walks the bot to a goal when:
   - **(a) a player it has seen is within reach:** a deathmatch foe (its `.enemy`, or a player on its target stack: it
@@ -745,7 +617,7 @@ better, chosen per goal:
   in lockstep and the tests' fast mode.
 - **Shown:** developer 1 prints `botnav: <bot> navmesh to <goal> (seen | no route | shorter)` and `botnav: <bot>
   waypoints (...)` when it switches.
-- **Tests** (`vr_dm_test 19-20`, vr_botnav_test.qc, deathmatch on e1m1): 19 a bot that saw the human walks to him
+- **Tests** (`vr_dm_test 19-20`, vr_botnav_test.cpp, deathmatch on e1m1): 19 a bot that saw the human walks to him
   through the first room's west door after he is put past it (vr_bot_navmesh 0 for contrast, then 1: checked within
   96 units); 20 with the human never seen, a rocket launcher at the end of a waypoint chain: taken by the waypoints
   (target1 a waypoint, the mesh never used).
@@ -755,8 +627,8 @@ better, chosen per goal:
 
 ## 24. Lift shafts kept clear (2026-11-25, vr_shaft)
 
-His report: monsters pathing to him or investigating a noise end up under a raised lift; the lift coming down hits
-them and goes back up (Quake's `plat_crush`), again and again till they die of the 1-point hits (e1m1's first lift,
+The author's report: monsters pathing to them or investigating a noise end up under a raised lift; the lift coming down
+hits them and goes back up (Quake's `plat_crush`), again and again till they die of the 1-point hits (e1m1's first lift,
 e2m4). Reproduced headless (`vr_stealth_test 132`, `vr_shaft 0`): a grunt sent to a noise under e1m1's raised lift
 stands searching there, a knight that chased him under it searches where it saw him last: 3 bounces in 20 s each.
 
@@ -790,7 +662,7 @@ stands searching there, a knight that chased him under it searches where it saw 
   packs' AI call) first walks a monster on the ground out of a live shaft it has no reason in, or is fleeing
   (`VR_MonsterShaftOut`, the engine reading `.vr_shaft_flee`): the same rule as id1's QC `VR_Shaft_Leave`.
 - **Bots** (liftshaft2): FrikBot's moves are a player's, never `SV_movestep`'s, so the bots get the rule on their
-  own path: `BotShaft` (frikbot/bot_nav.qc), last in `BotAI` and every frame between its AI frames, asks builtin
+  own path: `BotShaft` (frikbot/bot_nav.cpp), last in `BotAI` and every frame between its AI frames, asks builtin
   `navshaftbot(bot, goal, wish, what)` (`navshaft::botStep`): in a live shaft with no reason there (its enemy in it,
   or its target1 when that is a thing: an item, a player it follows; never a waypoint) it walks out (its keys set for
   the escape yaw), also when its reason ends; when the way its keys take it (a probe of 16 units plus a quarter of its
@@ -799,8 +671,8 @@ stands searching there, a knight that chased him under it searches where it saw 
   up while it waits. Swimming bots (waterlevel 3) are left alone; wading counts (e1m1's lift comes down into water).
   The navmesh walks (`vr_bot_navmesh`) also get the costs.
 - **Mods' movers** (liftshaft2): Rogue's func_new_plat crushes (`dn_and_wait_crush`, `toggle_crush`,
-  `elvtr_crush`, `plat2_crush`), AD's `func_plat`, `func_door`, `func_train` blocked (importer patches calling
-  `VR_AD_ShaftBlocked`, vr_ad_bridge.qc) and Copper's `plat_crush`, `door_blocked`, `train_blocked` (patches calling
+  `elvtr_crush`, `plat2_crush`), AD's `func_plat`, `func_door`, `func_train` blocked (calling
+  `VR_AD_ShaftBlocked`, vr_ad_bridge.cpp) and Copper's `plat_crush`, `door_blocked`, `train_blocked` (calling
   `VR_CU_ShaftBlocked`) call the safety net; Hipnotic's train and plats are id1's. A bot that blocks one flees too.
 - **Test:** `vr_stealth_test 132` (e1m1, `shafttest: N passed, M failed`): investigate (the grunt's walk ends at the
   shaft's edge; the lift comes down: 0 bounces), fight (a knight goes in after him: allowed; he is moved away out of
@@ -814,34 +686,35 @@ stands searching there, a knight that chased him under it searches where it saw 
   0.4 s; given a goal under it (a temp waypoint) it waits at the edge 2.5 s, 0 frames in the shaft; let go, 0 bounces,
   it boards and rides up in 5.8 s: 5 passed (`vr_shaft 0`: it stays under the lift).
 
-## 25. Chasers of an unreachable foe share one search; their repaths back off (2026-11-28, vr_nav_share)
+## 25. Chasers of an unreachable foe share one search; their repaths back off (2026-11-28)
 
 - **Why**: a foe the walker can't reach (a shut door's floor blocked, a ledge) makes Detour's search go through every
   polygon the walker can reach (its island, ~1,000 in hip1m1's fight) before it ends at the one nearest the foe. In a
   big fight almost every search is one of these (hip1m1's: all), each monster doing its own.
-- **Shared** (`vr_nav_share` 1, a cvar; `chaseSearch` in vr_nav.cpp): such a search is kept (up to 32 a class): the
+- **Shared** (`chaseSearch` in vr_nav.cpp, always on): such a search is kept (up to 32 a class): the
   island's polygons (sorted), its polygon nearest the foe, the foe's polygon and point, the class's `gen`. A chaser
   after it starting on that island, for the same foe polygon, the foe's point within `vr_nav_repath_move` (64: the lag a
   path already has) and `gen` unchanged (kept 4 x `vr_nav_repath` at most), searches only to that nearest polygon, aimed
   at its point nearest the foe: a short search instead of the whole island. Not reached (a one-way drop between): its
-  own full search. 0: each its own search; 2: both, compared (`vr_nav_sharestats` prints how often they matched).
+  own full search.
 - **The same place**: it heads to the island's polygon nearest the foe by the cheapest way. Its own search can end on
   another polygon only where several are about as near (a polygon's place in a search is the middle of the edge it was
   first reached by, so near-equal ones swap with the start): along the same edge, as near the foe within a few units.
 - **gen** (a class's): bumped when what a walker can reach may change: refreshMovers' blocked polygons or a
   teleporter's open state differ from its last pass (a sum), an obstacle tile rebuilt or restored, the mesh made again.
-- **Backoff** (`vr_nav_unreach_backoff_max`, a cvar, 2.4 s; 0 off): a repath that finds the same foe polygon unreachable
-  again with `gen` unchanged waits twice the last wait (0.6 s plain, then 1.2, 2.4). It ends at once when `gen`
-  changes (a door opens, a lift moves), the walker is hurt, or (once the plain wait is over) its foe is out of its sight
-  (one trace): back on the plain interval, so it repaths now if that is over, else when it ends (never more searches
-  than without it). The old reasons still repath at once (the foe moved 64, another goal or slot, off its path).
-  Monsters never open doors. In hip1m1's fight it saves little (~4% of searches): most chasers there don't see him.
+- **Backoff** (`vr_nav_unreach_backoff_max`, a tunable, 2.4 s; 0 off): a repath that finds the same foe polygon
+  unreachable again with `gen` unchanged waits twice the last wait (0.6 s plain, then 1.2, 2.4). It ends at once when
+  `gen` changes (a door opens, a lift moves), the walker is hurt, or (once the plain wait is over) its foe is out of its
+  sight (one trace): back on the plain interval, so it repaths now if that is over, else when it ends (never more
+  searches than without it). The old reasons still repath at once (the foe moved 64, another goal or slot, off its
+  path). Monsters never open doors. In hip1m1's fight it saves little (~4% of searches): most chasers there don't see
+  him.
 - Debug: `vr_nav_sharestats [reset]` (Debug > Navmesh: "Print Chasers' Shared Searches"): searches a frame, full or
-  shared and their time, the repaths' causes, the classes' gen; with `vr_nav_share 2` how often the shared end matched.
+  shared and their time, the repaths' causes, the classes' gen.
 
 ## 26. The carved world: the mesh opened through a carve (2026-12-10, vr_geomod, geomodnav)
 
-His words: "The navmesh doesn't open through craters ... Ideally it should update the navmesh 'locally', without
+The author: "The navmesh doesn't open through craters ... Ideally it should update the navmesh 'locally', without
 requiring a full rebuild that could be very expensive on large maps." A carve (vr_geomod.hpp: a crater, a blast,
 `vr_test_carve_world`) now rebuilds only the tiles its box reaches, from the carved world, in the props' batches (14).
 

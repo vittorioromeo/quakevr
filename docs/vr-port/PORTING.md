@@ -1,14 +1,17 @@
 # Porting the VR module to another engine (vkQuake)
 
-Quake VR is an engine-independent module (`Quake/vr/`, C++23 on Zancle and glm, about 200,000 lines in 2026-10; the counts below are from 2026-09) plus a small set of engine
-hooks. This page says what a port to another QuakeSpasm-lineage engine — vkQuake is the target in mind — has to
-provide, what carries over as is, and what must be written again.
+A design record from 2026-09, not a plan: nobody is porting the module. Quake VR is a module (`Quake/vr/`, C++23 on
+Zancle and glm) plus a set of engine hooks. This page says what a port to another QuakeSpasm-lineage engine (vkQuake is
+the target in mind) has to provide, what carries over as is, and what must be written again. The boundary and the hooks
+still hold; **the sizes and the effort do not**: the module was about 14,000 lines then and over 200,000 in 2026-10,
+with many more draws of its own (`vr_gfx_gl.cpp` about 400 lines then, 3500 in 2026-12). For what the renderer would
+take today see [VULKAN_MIGRATION.md](VULKAN_MIGRATION.md).
 
 ## The boundary
 
 | Layer | Files | What a port does |
 |---|---|---|
-| **Engine hooks** | `// QVR` hunks in 91 engine and build files (about 5200 lines in 2026-10; [IRONWAIL_DIFF.md](IRONWAIL_DIFF.md)) | Place the same calls in the other engine |
+| **Engine hooks** | `// QVR` hunks in the engine and build files ([IRONWAIL_DIFF.md](IRONWAIL_DIFF.md) has the count) | Place the same calls in the other engine |
 | **C API, shared hooks** | `vr_api.h` | Unchanged: host, filesystem, QuakeC, protocol, server physics, client effects, view setup, menu |
 | **C API, renderer hooks** | `vr_api_render.h` | Re-place in the other renderer: stereo view, 2D canvas, entity transforms, alias extras |
 | **Engine symbols** | `vr_engine.hpp` | The only place engine headers are included from, and the list of engine symbols no header declares |
@@ -16,11 +19,11 @@ provide, what carries over as is, and what must be written again.
 | **Stereo view setup** | `vr_stereo.cpp` | Rewrite for the other renderer's frame structure |
 | **Shadows and per-pixel lights** | `vr_lighting.cpp` + `SHADOW_FUNCTIONS` and the light loops in `vr_glsl.h` (spliced into `gl_shaders.h`) | Rewrite on the other renderer (see [LIGHTING.md](LIGHTING.md)) |
 | **OpenXR graphics binding** | `vr_backend_openxr.cpp` (WGL / `XR_KHR_opengl_enable`) | `XR_KHR_vulkan_enable2` |
-| **Everything else** | about 70 files: hands, body IK, throwing, two-handed aiming, holsters, weapons, particles, panel, gadget, menu, protocol, server, physics, rigid bodies, force-grab support, OpenXR session/input | Recompile |
+| **Everything else** | hands, body IK, throwing, two-handed aiming, holsters, weapons, particles, panel, gadget, menu, protocol, server, physics, rigid bodies, force-grab support, OpenXR session/input | Recompile |
 
 Every engine edit is marked `// QVR` (a comment in each hunk), so
-`git diff v0.8.2 HEAD -- Quake ':!Quake/vr'` or a search for `QVR` lists the whole engine side ([IRONWAIL_DIFF.md](IRONWAIL_DIFF.md):
-the files, what each change is for, and what stays inline).
+`git diff v0.8.2 HEAD -- Quake ':!Quake/vr'` or a search for `QVR` lists the whole engine side
+([IRONWAIL_DIFF.md](IRONWAIL_DIFF.md): the files, what each change is for, and what stays inline).
 
 ## Engine hooks
 
@@ -38,7 +41,8 @@ vkQuake; check there:
 
 - the generic stat channel (`statsi`/`statsf`, `MAX_CL_STATS` 64+): VR stats use slots 64 and up;
 - `PROTOCOL_RMQ` with protocol flags: the VR protocol is flags `1 << 16` (VR protocol) and `1 << 17` (Quake VR progs);
-- QC builtins bound by name (`vr_builtins.cpp`: Ironwail's by-name binding and builtin numbering from 1000);
+- the game code's builtins bound by name (`vr_builtins.cpp`: Ironwail's by-name binding and builtin numbering from
+  1000);
 - `SV_*` helpers the module calls must not be `static` (`vr_engine.hpp` lists them);
 - `com_basedirs` / `com_gamenames` for the game folder layering (`vr_gamedir.cpp`).
 
@@ -67,9 +71,8 @@ on the main thread by `VR_SetupViewEntities` (view entities, weapon transforms).
   2D pass redirected into the canvas (`beginCanvas`/`endCanvas`/`applyCanvasBlend`), `copy(target, image)` to a
   runtime's swapchain image, and textures (the mock backend's eyes, the particle atlas).
 
-`vr_gfx_gl.cpp` (about 400 lines) is the whole OpenGL implementation: one shader, one stream buffer, framebuffers.
-A Vulkan version needs two or three pipelines (blend × depth variants), a per-frame vertex ring buffer, and render
-passes for the targets; estimated 400–600 lines.
+In 2026-09 `vr_gfx_gl.cpp` was one shader, one stream buffer and framebuffers. It has since gained instanced particles,
+tubes, bent meshes and their composites, each a pipeline of its own in a Vulkan version.
 
 ## OpenXR on Vulkan
 
@@ -90,7 +93,7 @@ handing out GL texture names (`vr_backend.hpp`), and acquire → render → rele
    (`VR_AfterSubmit`: release the images, `xrEndFrame`).
 6. The panel copy and the desktop mirror become `vkCmdBlitImage`; the desktop's vsync a present mode.
 
-## Estimated effort
+## Estimated effort (2026-09, for the module's size then)
 
 | Piece | Size |
 |---|---|
@@ -101,7 +104,7 @@ handing out GL texture names (`vr_backend.hpp`), and acquire → render → rele
 | Alias extras (bone matrices, zero blend, mirroring) in vkQuake's shaders | 150–250 lines, plus engine changes |
 | OpenXR Vulkan binding and frame synchronisation | 300 lines + about 80 in vkQuake's device creation |
 
-About 2,000 lines of adapter code; the rest of the module (about 14,000 lines) is reused as is.
+About 2,000 lines of adapter code; the rest of the module (about 14,000 lines then) is reused as is.
 
 ## Known engine-specific corners (to hide behind the adapter when porting)
 

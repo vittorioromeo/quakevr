@@ -3,6 +3,11 @@
 #pragma once
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::explosiondebris
 {
 // The server's.
@@ -12,7 +17,7 @@ void serverReset();                          // a new map, a loaded game (its me
 void serverClear(); // every chunk removed now (Debug > Cheats' cleanups; vr_explosion_debris_test clear)
 
 // The client's.
-void frame(); // each frame, after the entities: the nearest chunks' glow
+void frame(const SeatStep& own); // each frame, after the entities: the nearest chunks' glow
 void prepare();
 void clear();
 void registerCommands();

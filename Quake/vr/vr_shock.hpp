@@ -13,6 +13,12 @@
 #include "gl_model.h"
 #include "vr_hands.hpp"
 
+namespace qvr
+{
+class SeatStep;
+class WorldStep;
+} // namespace qvr
+
 namespace qvr::shock
 {
 
@@ -51,7 +57,7 @@ enum Kind : int
 void parse();
 
 // Once per frame, from the view setup: the effects due drawn, the screen flash set; a crackling gun's hand buzzed.
-void frame(const hands::State& s);
+void frame(const SeatStep& own, const WorldStep* world, const hands::State& s);
 
 // The gun in this client's `hand` crackling (a spent enemy rifle: KindGunShock, QC vr_enemyguns.qc): how hard it still
 // shakes, 0..1 (fading as its arcs run out; 0: none, or another gun there now). vr_view.cpp setupWeapon jitters it by

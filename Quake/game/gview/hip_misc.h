@@ -14,10 +14,7 @@ struct qgv_hip_misc
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[45];
-	game::Ent msg_entity; // 81
-	int _82[534];
-	float cVR_OffHand; // 616
+	int _36[581];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 	int _619[14];

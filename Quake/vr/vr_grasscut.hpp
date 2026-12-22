@@ -29,7 +29,9 @@
 namespace qvr
 {
 class SeatCtx;
-}
+class SeatStep;
+class WorldStep;
+} // namespace qvr
 namespace qvr::grass::cut
 {
 
@@ -57,9 +59,9 @@ struct Stats
     double  lastMs{0.0};    // the last frame's work
 };
 
-// Once a frame after the hands are posed (vr_view.cpp, after grasshands::frame): the held blades' sweeps, the flat
-// screen swings, the clippings' fall.
-void frame(const SeatCtx& view, bool sharedOnce);
+// Each seat's frame after the hands are posed (vr_view.cpp, after grasshands::frame): its held blades' sweeps, its flat
+// screen swings; and with the world's step (else null) the clippings' fall.
+void frame(const SeatStep& seat, const WorldStep* world);
 
 // The blade from `a0`..`b0` (last frame) to `a1`..`b1` (now) moving at `vel`: the grass cells it crossed cut (the
 // cells newly cut). Off (vr_grass, vr_grass_cut): nothing.

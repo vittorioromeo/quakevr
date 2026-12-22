@@ -18,6 +18,9 @@
 #include "gview/vr_embed_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "common.h"
+#include "cmd.h"
+#include "cvar.h"
 
 #ifdef QVR_TESTS
 
@@ -504,7 +507,7 @@ constexpr game::StrImm the_real_hand_back_to_the {59099}; // "the real hand back
 constexpr game::StrImm the_real_hand_back_to_the_2 {59176}; // "the real hand back to the drawn one moves nothing (%.2f t..."
 constexpr game::StrImm the_rest_stay_on_the_blade {59402}; // "the rest stay on the blade"
 constexpr game::StrImm the_s_fell_off_the_blade {59484}; // "the %s fell off the blade, moved slowly (state %g)"
-constexpr game::StrImm the_second_hand_20_cm_off {59451}; // "the second hand 20 cm off is drawn on its grip hotspot: %..."
+constexpr game::StrImm the_second_hand_20_cm_off {59451}; // "the second hand 8 cm off is drawn on its grip hotspot: %.1..."
 constexpr game::StrImm the_super_axe {59132}; // "the Super Axe"
 constexpr game::StrImm the_swing_the_mouse_button_s {59499}; // "the swing (the mouse button's): the head comes off the ax..."
 constexpr game::StrImm the_three_blades_there_g {59143}; // "the three blades there (%g)"
@@ -3304,12 +3307,45 @@ void VR_EH_NextCase (Ent self)
 	// };
 }
 
+// Test 7's own numbers: its blows' speeds, how far its blade goes in and how hard it is pulled are chosen for these (the
+// defaults it was written with, 2026-11-03), whatever the game ships now. Set as it starts; the game's, kept in a console
+// alias, put back as it ends.
+struct HeldPin
+{
+	const char* name;
+	const char* value;
+};
+constexpr HeldPin heldPins[] = {
+    {"vr_embed_swing_speed", "6"},
+    {"vr_embed_sword_depth_max", "60"},
+    {"vr_embed_sword_depth_speed", "8"},
+    {"vr_embed_hold_sword_most", "90"},
+    {"vr_embed_hold_break", "30"},
+};
+
+// How far ahead of the player its grunts stand (test 28's too): at 54 the hand on a blade in the body is at the end of the
+// arm's 50 already, and a push on along the blade goes nowhere.
+constexpr float heldAhead = 48.0f;
+constexpr float heldFall = 2.0f; // seconds a grunt killed takes to lie still
+constexpr float heldBeside = 36.0f; // the player that far from the middle of its chest then
+
+void pinHeld ()
+{
+	Cbuf_AddText ("alias embedheld_unpin \"");
+	for (const HeldPin& pin : heldPins)
+		Cbuf_AddText (va ("tune %s %g;", pin.name, Cvar_VariableValue (pin.name)));
+	Cbuf_AddText ("\"\n");
+	for (const HeldPin& pin : heldPins)
+		Cbuf_AddText (va ("tune %s %s\n", pin.name, pin.value));
+}
+
 // vr_embed_test.qc:1090
 void VR_EH_Step ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EH_Step);
 	float t49 = F (77599); // (read before written on a path: the VM's slot)
+	float pull;
 	float t65 = F (77624); // (read before written on a path: the VM's slot)
 	float t70 = F (77665); // (read before written on a path: the VM's slot)
 	float t81 = F (77685); // (read before written on a path: the VM's slot)
@@ -3376,6 +3412,9 @@ void VR_EH_Step ()
 	// if(vr_et_case == 1)
 	if (G->vr_et_case == 1.0f)
 	{
+		// (the grunt nearer: with the blade 60 degrees aside the hand is 24 units aside, and at the usual 54 that is past the
+		// arm's 50: the hand slid along its reach, and the blade went in along its own line)
+		G->vr_eh_ahead = 40.0f;
 		// if(VR_EH_Blow(WID_SWORD, 6, 60, FALSE, t))
 		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 60.0f, G->cVR_OffHand, t) != 0.0f;
 		if (QI (t0))
@@ -3386,6 +3425,7 @@ void VR_EH_Step ()
 			bi::sprintf (qstr::a_blow_60_deg_off_its,
 			             (E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand)));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			G->vr_eh_ahead = heldAhead;
 			// VR_EH_NextCase();
 			qc::VR_EH_NextCase (game::self ());
 		}
@@ -3704,8 +3744,8 @@ void VR_EH_Step ()
 			// return;
 			return;
 		}
-		// else if(vr_et_s == 12 && t > 0.6)
-		if ((G->vr_et_s == 12.0f) && (t > 0.600000024f))
+		// else if(vr_et_s == 12 && t > 1.6) (the push before still taken up: the blade slides on 1 s)
+		if ((G->vr_et_s == 12.0f) && (t > 1.60000002f))
 		{
 			// VR_Test_Check(vr_et_w.vr_stick_slide < vr_et_v - 1 && VR_EH_Blade() == vr_et_w, sprintf("pulled a little: it slides out, still in (%.1f to %.1f)", vr_et_v, vr_e
 			t68 = G->vr_et_v - 1.0f;
@@ -3907,11 +3947,14 @@ void VR_EH_Step ()
 			// VR_Test_Check(VR_EH_Blade() == vr_et_w, "a little off its axis: still held");
 			I (OFS_RETURN) = qc::VR_EH_Blade (game::self ()).ofs ();
 			qc::VR_Test_Check (float (I (OFS_RETURN) == G->vr_et_w.ofs ()), qstr::a_little_off_its_axis_still);
+			// (past the gap the hand had to the handle as it took hold, forgiven first, and the break: 10 m/s)
+			pull = E (G->vr_et_w)->vr_hold_offslack + 4.0f +
+			       (qbi::cvar_hget (G->cvarh_vr_embed_hold_break) * 0.01f * qc::VRMetersToUnits ());
 			// VR_EH_HandTo(VRGetHandPos(h) + '0 0 1' * 12, 0.05);
 			qc::VR_EH_HandTo (((E (G->self)->handpos * float (h != G->cVR_OffHand)) +
 			                   (E (G->self)->offhandpos * float (h == G->cVR_OffHand))) +
-			                      glm::vec3 (0.0f, 0.0f, 12.0f),
-			                  0.0500000007f);
+			                      glm::vec3 (0.0f, 0.0f, pull),
+			                  pull / (10.0f * qc::VRMetersToUnits ()));
 			// VR_ET_To(12);
 			qc::VR_ET_To (12.0f);
 			// return;
@@ -4362,10 +4405,12 @@ void VR_EH_Step ()
 			}
 			bi::sprintf (qstr::dead_held_still_health_g_kind, E (G->vr_et_m)->health, ternary_77530);
 			qc::VR_Test_Check (t97, Str (QI (F (OFS_RETURN))));
-			// VR_EH_HandTo(VRGetHandPos(h) - vr_et_w.vr_stick_dir * 8, 0.3); // (about 30 cm of hand)
+			// (as far as it is in and 12 units on, at 1.5 m/s: a pull out of a dead body must average
+			// vr_embed_hold_corpse_tug_sword, 0.8 m/s, over 0.15 s; until it does the body comes with the hand)
+			pull = E (G->vr_et_w)->vr_stick_depth + E (G->vr_et_w)->vr_stick_slide + 12.0f;
 			v49 = (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
 			      (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
-			qc::VR_EH_HandTo (v49 - (E (G->vr_et_w)->vr_stick_dir * 8.0f), 0.300000012f);
+			qc::VR_EH_HandTo (v49 - (E (G->vr_et_w)->vr_stick_dir * pull), pull / (1.5f * qc::VRMetersToUnits ()));
 			// VR_ET_To(12);
 			qc::VR_ET_To (12.0f);
 			// return;
@@ -4760,6 +4805,20 @@ void VR_EH_Step ()
 			G->vr_et_m.set (&qfields::health, 1.0f);
 			// T_Damage(vr_et_m, p, p, 2);
 			qc::T_Damage (G->vr_et_m, Ent (p), Ent (p), 2.0f);
+			G->vr_et_v = G->time;
+		}
+		// (its fall over first, then a stab down into it from beside it: aimed while it fell, the blade went where its chest
+		// had been)
+		if (G->vr_et_s == 1.0f && G->time < G->vr_et_v + heldFall)
+		{
+			G->vr_eh_down = 1.0f;
+			G->vr_et_t0 = G->time;
+			glm::vec3 away = E (p)->origin - qc::VR_EH_Target (G->vr_et_m);
+			away.z = 0.0f;
+			const glm::vec3 beside = E (p)->origin + qbi::normalize (away) * (heldBeside - qbi::vlen (away));
+			if (G->time + 0.5f > G->vr_et_v + heldFall && qbi::vlen (away) > heldBeside + 2.0f)
+				bi::setorigin (Ent (p), beside);
+			return;
 		}
 		// if(vr_et_s < 10)
 		if (G->vr_et_s < 10.0f)
@@ -4768,6 +4827,7 @@ void VR_EH_Step ()
 			t124 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
 			if (QI (t124))
 			{
+				G->vr_eh_down = 0.0f;
 				// float b0 = FALSE;
 				b0 = 0.0f;
 				// if(w == world)
@@ -4984,6 +5044,8 @@ void VR_EH_Step ()
 	bi::localcmd (qstr::vr_mock_hand_to_absolute_0);
 	// localcmd(sprintf("tune vr_embed_stab_speed %g\ntune vr_embed_stab_angle %g\n", vr_eh_keep_speed, vr_eh_keep_angle));
 	bi::localcmd (bi::sprintf (qstr::tune_vr_embed_stab_speed_g, G->vr_eh_keep_speed, G->vr_eh_keep_angle));
+	Cbuf_AddText ("embedheld_unpin\n");
+	G->vr_eh_ahead = 0.0f;
 	// cvar_set("vr_knockdown", "1");
 	bi::cvar_set (qstr::vr_knockdown, qstr::n1);
 	// vr_et_on = 0;
@@ -10208,22 +10270,28 @@ void VR_EF_Step ()
 				G->vr_ef_max = 0.0f;
 				// cvar_set("vr_embed_probe", "reset");
 				bi::cvar_set (qstr::vr_embed_probe, qstr::reset);
-				// vr_ef_hand = VRGetHandPos(cVR_MainHand);
-				G->vr_ef_hand = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
-				// vr_ef_at = vr_ef_hand - w.vr_stick_dir * (w.vr_stick_depth + cvar_hget(cvarh_vr_embed_hold_axe_stick) * cm + 30 * cm + max(0, w.vr_hold_err)); // (the hand may
-				v3 = E (w)->vr_stick_dir;
-				t0 = E (w)->vr_stick_depth;
-				t1 = qbi::cvar_hget (G->cvarh_vr_embed_hold_axe_stick) * cm;
-				t0 = t0 + t1;
-				t0 = t0 + (30.0f * cm);
-				t0 = t0 + qbi::max_ (0.0f, E (w)->vr_hold_err);
-				G->vr_ef_at = G->vr_ef_hand - (v3 * t0);
 				// localcmd("vr_mock_hand_glide 0\n");
 				bi::localcmd (qstr::vr_mock_hand_glide_0_nl_2);
 				// VR_ET_To(10);
 				qc::VR_ET_To (10.0f);
 			}
 			// return;
+			return;
+		}
+		// (the pull measured from where the hand comes to rest: the blow's own move takes it on 8 units after the axe has
+		// stuck, and a target set at the contact ended short of the tug's distance)
+		if (G->vr_et_s == 10.0f && t < 0.200000003f)
+		{
+			// vr_ef_hand = VRGetHandPos(cVR_MainHand);
+			G->vr_ef_hand = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
+			// vr_ef_at = vr_ef_hand - w.vr_stick_dir * (w.vr_stick_depth + cvar_hget(cvarh_vr_embed_hold_axe_stick) * cm + 30 * cm + max(0, w.vr_hold_err)); // (the hand may
+			v3 = E (G->vr_et_w)->vr_stick_dir;
+			t0 = E (G->vr_et_w)->vr_stick_depth;
+			t1 = qbi::cvar_hget (G->cvarh_vr_embed_hold_axe_stick) * cm;
+			t0 = t0 + t1;
+			t0 = t0 + (30.0f * cm);
+			t0 = t0 + qbi::max_ (0.0f, E (G->vr_et_w)->vr_hold_err);
+			G->vr_ef_at = G->vr_ef_hand - (v3 * t0);
 			return;
 		}
 		// vr_ef_max = max(vr_ef_max, vr_et_w.vr_stick_shake);
@@ -10485,9 +10553,33 @@ void VR_EF_Step ()
 			// return;
 			return;
 		}
+		// (holdpoint, the player's note of 2026-12-03: a hand past a two-handed grip's take of its hotspot holds the blade from
+		// the exact point, not drawn on the hotspot; nearer it is)
+		if ((G->vr_et_s == 14.0f) && (t > 0.300000012f))
+		{
+			const float spot = qbi::cvar_hget (G->cvarh_vr_embed_probe_spot);
+			qc::VR_Test_Check (E (G->vr_et_w)->vr_hold_hands == 3.0f && spot < 0.0f,
+			                   Str::engine (va ("the second hand 20 cm off holds it where it is, not on its grip hotspot (%.1f, hands %g)",
+			                                    spot,
+			                                    E (G->vr_et_w)->vr_hold_hands)));
+			qc::VR_Embed_DropHand (G->vr_et_w, G->cVR_OffHand, qstr::test);
+			// (8 cm aside of the sword's own second grip, 4.5 units back from its handle along the blade)
+			G->vr_ef_hand = E (G->vr_et_w)->origin - (E (G->vr_et_w)->vr_stick_dir * 4.5f) +
+			                (qc::VR_AxeStick_Turn (G->vr_eh_fw, glm::vec3 (0.0f, 0.0f, 1.0f), 90.0f) * (8.0f * cm));
+			bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_off_v, G->vr_ef_hand));
+			qc::VR_ET_To (14.25f);
+			return;
+		}
+		if ((G->vr_et_s == 14.25f) && (t > 0.200000003f))
+		{
+			qc::VR_Embed_TakeHand (G->vr_et_w, Ent (p), G->cVR_OffHand);
+			bi::cvar_set (qstr::vr_embed_probe, qstr::reset);
+			qc::VR_ET_To (14.5f);
+			return;
+		}
 		// else if(vr_et_s == 14 && t > 0.3)
 		t9 = t > 0.300000012f;
-		if ((G->vr_et_s == 14.0f) && t9)
+		if ((G->vr_et_s == 14.5f) && t9)
 		{
 			// VR_Test_Check(vr_et_w.vr_hold_hands == 3 && cvar_hget(cvarh_vr_embed_probe_spot) >= 0 && cvar_hget(cvarh_vr_embed_probe_spot) < 6,
 			t6 = E (G->vr_et_w)->vr_hold_hands == 3.0f;
@@ -10501,7 +10593,7 @@ void VR_EF_Step ()
 				t9 = qbi::cvar_hget (G->cvarh_vr_embed_probe_spot) < 6.0f;
 			}
 			t6 = t6 && t9;
-			// sprintf("the second hand 20 cm off is drawn on its grip hotspot: %.1f cm from it (hands %g)", cvar_hget(cvarh_vr_embed_probe_spot), vr_et_w.vr_hold_hands));
+			// sprintf("the second hand 8 cm off is drawn on its grip hotspot: %.1f cm from it (hands %g)", cvar_hget(cvarh_vr_embed_probe_spot), vr_et_w.vr_hold_hands));
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_probe_spot);
 			bi::sprintf (qstr::the_second_hand_20_cm_off, F (OFS_RETURN), E (G->vr_et_w)->vr_hold_hands);
 			qc::VR_Test_Check (t6, Str (QI (F (OFS_RETURN))));
@@ -12407,6 +12499,8 @@ void VR_Embed_TestFrame ()
 			G->vr_eh_keep_angle = qbi::cvar_hget (G->cvarh_vr_embed_stab_angle);
 			// localcmd("tune vr_embed_stab_speed 3.5\ntune vr_embed_stab_angle 35\n");
 			bi::localcmd (qstr::tune_vr_embed_stab_speed_3);
+			pinHeld ();
+			G->vr_eh_ahead = heldAhead;
 			// vr_eh_home = VR_Player().origin;
 			G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 			// localcmd("vr_mock_hand_to_absolute 1\n");

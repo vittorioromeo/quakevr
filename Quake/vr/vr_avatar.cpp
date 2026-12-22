@@ -271,9 +271,16 @@ struct ViewBodies
 {
     return seat::part<ViewBodies>(owner, seat::Part::AvatarSelf);
 }
+// The seat whose view poses, yours and the other players' bodies as it sees them: the avatar's one reading of it. What
+// is your own body's alone (your lean, your slide, your box on the server) is asked of detail::ownSeat() instead, which
+// is no seat while another player's body is posed.
+[[nodiscard]] seat::Seat& posingSeat()
+{
+    return seat::current();
+}
 [[nodiscard]] ViewBodies& viewBodies()
 {
-    return viewBodies(seat::current());
+    return viewBodies(posingSeat());
 }
 [[nodiscard]] BodyState& activeBody()
 {
@@ -455,6 +462,12 @@ const Subject* activeSubject()
 {
     const auto* remote = viewBodies().remote;
     return remote ? &remote->subject : nullptr;
+}
+
+seat::Seat* ownSeat()
+{
+    auto& posing = posingSeat();
+    return viewBodies(posing).remote ? nullptr : &posing;
 }
 
 
@@ -2743,7 +2756,7 @@ struct Others
 };
 [[nodiscard]] Others& others()
 {
-    return seat::part<Others>(seat::current(), seat::Part::AvatarOthers);
+    return seat::part<Others>(posingSeat(), seat::Part::AvatarOthers);
 }
 [[nodiscard]] auto& othersNow()
 {
@@ -2913,10 +2926,10 @@ Torso torso(const hands::State& s, bool crouchPose, float walkMotion)
     return {{b.bones[Pelvis].pos, b.bones[Pelvis].rot}, {b.bones[Chest].pos, b.bones[Chest].rot}, b.crouchPose};
 }
 
-void restShoulders(const hands::State& s, glm::vec3 out[2])
+void restShoulders(const hands::State& s, glm::vec3 out[2], float walkMotion)
 {
     Body b;
-    solveTorso(s, b);
+    solveTorso(s, b, 0.f, true, walkMotion);
     for (int side = 0; side < 2; side++)
     {
         const int          clav = side == 0 ? ClavicleL : ClavicleR;

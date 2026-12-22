@@ -1,13 +1,13 @@
 # Stealth AI: Idle / Alert / Hostile
 
-How the optional stealth AI works (on by default). Built on 2026-10-08 from a plan, now in
-[archive/STEALTH_PLAN.md](archive/STEALTH_PLAN.md) with its phases; the tests' results are in archive/ROUND21.md, "Stealth AI" and
-"Stealth AI: the gaps closed"; its known limits are in [BACKLOG.md](BACKLOG.md), "Stealth AI: limits".
+How the optional stealth AI works (on by default): the current guide. Built on 2026-10-08 from a plan, now in
+[archive/STEALTH_PLAN.md](archive/STEALTH_PLAN.md) with its phases; the tests' results are in archive/ROUND21.md,
+"Stealth AI" and "Stealth AI: the gaps closed"; its known limits are in [BACKLOG.md](BACKLOG.md), "Stealth AI: limits".
 
-The author's request (kit brief `stealth_request.md`, with his four answers): optional, on-by-default stealth mechanics
-in the shared monster AI. Everything below is QC (`QC/vr_stealth.qc`, hooks in ai.qc, combat.qc, weapons.qc,
-vr_melee.qc, client.qc) plus two small engine builtins (`Quake/vr/vr_stealth.cpp`: the light at a point, a player's
-flashlight beam) and the physics sounds' call into QC (props' impacts are noises).
+The author's request (2026-10-08, with four answers, cited below): optional, on-by-default stealth mechanics in the
+shared monster AI. Everything below is game code (`Quake/game/vr_stealth.cpp`, hooks in ai.cpp, combat.cpp, weapons.cpp,
+vr_melee.cpp, client.cpp) plus two small engine builtins (`Quake/vr/vr_stealth.cpp`: the light at a point, a player's
+flashlight beam) and the physics sounds' call into the game code (props' impacts are noises).
 
 ## One switch over everything: `vr_ai_enhanced`
 
@@ -25,30 +25,30 @@ monster records its post at its first stealth think). Each rule has its own `vr_
 | (new) `stl_state == STL_ALERT`: turning to, walking to, searching a point, then walking back | **Alert** |
 | `enemy` set, th_run (FoundTarget -> HuntTarget) | **Hostile** |
 
-- **FindTarget** (ai.qc) is the only place an idle monster sees the player. Vanilla: visible, not far, in front (or
+- **FindTarget** (ai.cpp) is the only place an idle monster sees the player. Vanilla: visible, not far, in front (or
   nearer than 120 units: always). With stealth, for a real player (not charmed, not the `sight_entity` relay), the
   sight is handed to `VR_Stealth_See(client)`: it fills the monster's **suspicion meter** and returns TRUE only when the
   meter is full (then FoundTarget runs as vanilla: sight sound, hunt). Everything else in FindTarget is unchanged
   (charm, invisibility, notarget, the portal route, the `sight_entity` hand-off between monsters).
-- **Map-scripted wakeups stay vanilla** (his answer 2): `monster_use` (triggers, monster closets, `targetname`d
+- **Map-scripted wakeups stay vanilla** (answer 2): `monster_use` (triggers, monster closets, `targetname`d
   monsters), `SPAWNFLAG_TRIGGER_SPAWN_ANGRY`, damage (T_Damage's "get mad"), MG3 aggro groups: they set `enemy` and
   call FoundTarget directly, never through the meter. FoundTarget clears any Alert state (`VR_Stealth_Hostile`).
 - **Ambush** (spawnflags & 1, "deaf"): such a monster keeps Quake's meaning: it is not woken by other monsters (no
   propagation to it) and does not hear noises (`vr_stealth_ambush_deaf 1`); it still sees (the meter), feels contact and
-  grazing shots, and an Alert ambusher only turns to look, it never leaves its post. One exception (aihear, 2026-11-30):
-  a shot of the player's in line with it (the same room, clear air) within `vr_stealth_ambush_hear` (600) turns it to
-  look (Alert at him; it wakes on seeing him, through the meter); within Quake's near range (120) and in sight it wakes at
-  once (Quake's own show_hostile rule). Round a corner or farther, and other monsters' alarms: still deaf.
+  grazing shots, and an Alert ambusher only turns to look, it never leaves its post. One exception: a shot of the
+  player's in line with it (the same room, clear air) within `vr_stealth_ambush_hear` (600) turns it to look (Alert at
+  him; it wakes on seeing him, through the meter); within Quake's near range (120) and in sight it wakes at once
+  (Quake's own show_hostile rule). Round a corner or farther, and other monsters' alarms: still deaf.
 - **Sight sounds**: unchanged (SightSound at Hostile). Alert plays the monster's idle sound, quietly (its "huh?").
 
-## Suspicion meter (his answer 1)
+## Suspicion meter (answer 1)
 
 Per monster, `stl_meter` 0..1, filled while FindTarget's client is visible (its checks; through portals too):
 
 `rate = light * near * facing * moving * crouch * senses * sensitive / vr_stealth_meter_time` per second, where
-- **light**: the player's light level (below), smoothstep from `vr_stealth_light_dark` (20; Quake's lightmap scale, 128
-  full) to `vr_stealth_light_bright` (80; the monsters and items of e1m1-e1m3 stand mostly in 32-96). Dark: 0 (never seen, however close: only touch, noise or a beam gives
-  him away).
+- **light**: the player's light level (below), smoothstep from `vr_stealth_light_dark` (16; Quake's lightmap scale, 128
+  full) to `vr_stealth_light_bright` (64; the monsters and items of e1m1-e1m3 stand mostly in 32-96). Dark: 0 (never
+  seen, however close: only touch, noise or a beam gives him away).
 - **near**: 1 within 128 units, down to 0 at `vr_stealth_sight_range` (1500).
 - **facing**: 1 in the front cone (Quake's `infront`, dot > 0.3), `vr_stealth_peripheral` (0.3) to the side, 0 behind
   (dot < -0.3).
@@ -56,9 +56,9 @@ Per monster, `stl_meter` 0..1, filled while FindTarget's client is visible (its 
 - **crouch**: `vr_stealth_crouch` (0.4) at a full crouch (eyes 40% under his standing eye height, tracked per player as
   the highest eye seen recently), scaled between.
 - **senses** (per class, `vr_stealth_senses`), **sensitive**: `vr_stealth_sensitive` (1.5) for
-  `vr_stealth_sensitive_time` (30 s) after an investigation that found nothing (his answer 3).
+  `vr_stealth_sensitive_time` (30 s) after an investigation that found nothing (answer 3).
 
-Unseen, the meter drains at `vr_stealth_meter_decay` (0.2/s). Above `vr_stealth_glimpse` (0.3) the monster goes
+Unseen, the meter drains at `vr_stealth_meter_decay` (0.15/s). Above `vr_stealth_glimpse` (0.3) the monster goes
 **Alert** and turns to look at where it saw him; full: **Hostile**. Coop: each player's light, crouch, speed and noise
 are his own; a monster's meter is on the most suspicious player in its sight (`stl_suspect`, `stl_rate`): FindTarget's
 sightings take the players in turn (a tenth of a second each), and another player's sighting while its suspect, seen
@@ -85,14 +85,15 @@ along with the hands when the server moves him, `rebaseHands`). The host's and e
   the lamp's holder only (`stl_lit_by`: another player beside him is seen by his own light).
 - A monster that **sees the beam's spot** (where the beam lands, visible to it, in front, within 1000): Alert, but
   only a rough guess at the source (the lens plus up to 256 units of error): it turns and searches there.
-- A **held or thrown torch** (`vr_stealth_torch` 400 units: a torch the monster can see in front of it within that):
+- A **held or thrown torch** (`vr_stealth_torch` 500 units: a torch the monster can see in front of it within that):
   Alert at the torch.
 
 ## Contact
 
-With `vr_stealth_contact` on (off by default since 2026-10-13: then only grabbing a monster spots you), a player touching an Idle/Alert monster spots him (Hostile) at once: his body's box within 4
-units of the monster's, either hand (`handpos`/`offhandpos`) inside its box grown by 4, his held weapons (melee hits
-are damage anyway) and a held prop's box overlapping. Checked in PlayerPostThink over `findradius(origin, 160)`.
+With `vr_stealth_contact` on (off by default: then only grabbing a monster spots you), a player touching an Idle/Alert
+monster spots him (Hostile) at once: his body's box within 4 units of the monster's, either hand
+(`handpos`/`offhandpos`) inside its box grown by 4, his held weapons (melee hits are damage anyway) and a held prop's
+box overlapping. Checked in PlayerPostThink over `findradius(origin, 160)`.
 
 ## Noise
 
@@ -102,14 +103,14 @@ BLAST, VOICE (a monster's alarm, for propagation). Each source's range:
 
 | source | range |
 |---|---|
-| running at full speed (horizontal speed over `vr_stealth_run_speed` 250, on the ground, not climbing/hanging) | `vr_stealth_noise_run` 400, every 0.25 s |
+| running at full speed (horizontal speed over `vr_stealth_run_speed` 280, on the ground, not climbing/hanging) | `vr_stealth_noise_run` 400, every 0.25 s |
 | a hard landing (a fall's thud) | 300 |
-| a prop's impact (the physics sounds' played knocks, by volume, which already scales with mass and speed) | `vr_stealth_noise_props` (1200) times its volume |
+| a prop's impact (the physics sounds' played knocks, by volume, which already scales with mass and speed) | `vr_stealth_noise_props` (1500) times its volume |
 | a melee blow landing (strength times the held thing's weight, a fist 1) / a whoosh | 250 * strength * weight / 120 |
-| a shot, by weapon (axe 0, shotgun 1100, super shotgun 1300, nailguns 800/900, grenade launcher 600 (the launch; the blast is its own), rockets 900, lightning 900, enemy guns 1000) | times `vr_stealth_noise_guns` 1 |
-| an explosion (T_RadiusDamage, every explosion: `VR_Stealth_Blast`) | 8 * damage, at least 800 (a rocket's or a grenade's 960), times `vr_stealth_noise_blasts` 1 |
+| a shot, by weapon (axe 0, shotgun 1100, super shotgun 1300, nailguns 800/900, grenade launcher 600 (the launch; the blast is its own), rockets 900, lightning 900, enemy guns 1000) | times `vr_stealth_noise_guns` 1.5 |
+| an explosion (T_RadiusDamage, every explosion: `VR_Stealth_Blast`) | 8 * damage, at least 800 (a rocket's or a grenade's 960), times `vr_stealth_noise_blasts` 1.75 |
 
-**Propagation** (`VR_Stealth_Hear`): for each monster within the range (findradius), not dead, not excluded, not
+**Propagation** (`VR_Stealth_NoisePath`): for each monster within the range (findradius), not dead, not excluded, not
 Hostile: the distance, then the path: a clear line (traceline, monsters ignored): full; blocked but the point is in the
 monster's PVS: **round one corner** (2026-12-03, `vr_stealth_noise_corners` 1; `cornerWay` in vr_stealth.cpp): the
 places in clear air about the noise (16 level rays, a few steps along each, to their walls; found once per noise) are
@@ -117,18 +118,19 @@ tried, shortest way first (at most 40 line tests), for one that sees the ear: th
 `vr_stealth_noise_wall` (0.6) must cover that way round (noise to the place, the place to the ear); no such way (two
 corners or more, a shut door: the rooms beyond): times `vr_stealth_noise_rooms` (0.3) of the straight distance. (With
 `vr_stealth_noise_corners` 0, as before: any blocked line in the PVS at `vr_stealth_noise_wall`.) Not in its PVS (thick
-walls, other rooms): times `vr_stealth_noise_solid` (0.15). A solid prop (crate) in the line: times `vr_stealth_noise_absorb`
-(0.6). A water surface between them (the noise in water and the monster's ears not, or the other way round): times
-`vr_stealth_noise_wall` too. Times the class's hearing. Heard when the result is at least the distance (each monster
-notes the last noise it heard: `stl_heard`, its kind and source, for the tests and the log). A notarget player's own
-noises (running, blows, shots) aren't heard at all (Quake's cheat: the monsters pay him no heed; his explosions are).
+walls, other rooms): times `vr_stealth_noise_solid` (0.15). A solid prop (crate) in the line: times
+`vr_stealth_noise_absorb` (0.6). A water surface between them (the noise in water and the monster's ears not, or the
+other way round): times `vr_stealth_noise_wall` too. Times the class's hearing. Heard when the result is at least the
+distance (each monster notes the last noise it heard: `stl_heard`, its kind and source, for the tests and the log). A
+notarget player's own noises (running, blows, shots) aren't heard at all (Quake's cheat: the monsters pay him no heed;
+his explosions are).
 
 **What a heard noise does**: the player's own noises (STEP, MELEE, GUN) from where he is: if the monster can also see
 him (visible, any facing: it turns to the noise): Hostile (running is the one way to be spotted in the dark, per the
 brief); else Alert at his position. Other noises (PROP, BLAST, VOICE): Alert at the noise's point: a thrown crate's
 landing, not where it was thrown from (distractions).
 
-## Alert: investigate (his answer 3)
+## Alert: investigate (answer 3)
 
 Phases (`stl_phase`):
 1. **TURN**: stand animation, `ideal_yaw` to the point, ChangeYaw at the monster's yaw speed times
@@ -193,12 +195,12 @@ map's monsters) and `32` (allies seen hit, spotting, alerted, fighting): archive
 ## Grazing shots
 
 A player's shot (FireBullets' trace, the lightning beam, a launched nail / rocket / grenade's straight line to the
-first wall) passing within `vr_stealth_graze` (64) units of a monster it didn't hit, at any distance: Alert, turning to
+first wall) passing within `vr_stealth_graze` (72) units of a monster it didn't hit, at any distance: Alert, turning to
 where the shot came from (its point of origin).
 
 ## Corpses and gibs
 
-An idle/alert monster that sees (in front, visible, within `vr_stealth_corpses` 600) a corpse (a dead monster, a
+An idle/alert monster that sees (in front, visible, within `vr_stealth_corpses` 700) a corpse (a dead monster, a
 ragdoll) or a gib: Alert at it. A body raises the alarm once: after the first monster notices it (`stl_found` time),
 others ignore it 30 s later (it is "known").
 
@@ -210,7 +212,7 @@ T_Damage: any damage from a player to an Idle monster (enemy none, not Alert) ti
 
 Climbing and shimmying make no noise (no STEP while a hand holds a ledge or rung, or 0.5 s after).
 
-## Exclusions (per class; `VR_Stealth_Class`)
+## Exclusions (per class; `VR_Stealth_ClassOf`)
 
 Excluded (vanilla AI): **bosses** (monster_boss, monster_boss_final, monster_oldone, monster_oldone_new, monster_shub_*,
 monster_dragon, monster_lava_man, monster_armagon, monster_super_shambler), **flyers** (FL_FLY: scrag, wrath, orb...),
@@ -218,19 +220,18 @@ monster_dragon, monster_lava_man, monster_armagon, monster_super_shambler), **fl
 while they are (no damage taken or not solid: a statue knight before its map wakes it, Rogue's Guardian (monster_morph)
 before it rises, a monster waiting to be spawned in): no noise, touch, beam or alarm wakes them; only their map does.
 Everything else, id1's and the expansions' (hipnotic, rogue, MG1, MG3, Honey, the dopa monsters), shares it: the hooks
-are in the shared ai.qc (`vr_stealth_test 106` puts down every kind the kit has: id1's, hipnotic's and rogue's).
+are in the shared ai.cpp (`vr_stealth_test 106` puts down every kind the kit has: id1's, hipnotic's and rogue's).
 
 ## Arcane Dimensions
 
-AD's monsters run AD's own AI, and the same rules apply to them (2026-10-15; before, they saw him at once). The
-importer patches AD's AI (`Misc/quakevr/ad_import.py` `FUNC_PATCHES`): AD's FindTarget ticks the stealth AI and hands a
-player's sighting to the meter (AD's relay, a monster that saw him, and its sight groups and sight targets stay
-AD's); its FoundTarget and FoundHuntTarget are Hostile; its ai_stand and ai_walk run Alert; its ai_run loses him.
-`QC/vr_ad_stealth.qc` answers for them (`.stl_ad`): their stand and walk thinks, their path (`ad_movetarget`, paused
-by `ad_pausetime`), AD's FoundTarget, their idle sound for the "huh?". Excluded as Quake VR's: AD's bosses, flyers and
-swimmers; one in AD's passive mode keeps AD's rule (it ignores him until a fight). A turret (it never walks) searches
-where it stands. AD's zombies have the zombies' senses. Tests: `adbugs_tests stealth`
-(`vr_stealth_test 1`'s scenes on an AD rocket soldier).
+AD's monsters run AD's own AI, and the same rules apply to them (2026-10-15; before, they saw him at once). AD's AI was
+patched when it was imported (`Quake/game/ad/`): AD's FindTarget ticks the stealth AI and hands a player's sighting to
+the meter (AD's relay, a monster that saw him, and its sight groups and sight targets stay AD's); its FoundTarget and
+FoundHuntTarget are Hostile; its ai_stand and ai_walk run Alert; its ai_run loses him. `Quake/game/vr_ad_stealth.cpp`
+answers for them (`.stl_ad`): their stand and walk thinks, their path (`ad_movetarget`, paused by `ad_pausetime`), AD's
+FoundTarget, their idle sound for the "huh?". Excluded as Quake VR's: AD's bosses, flyers and swimmers; one in AD's
+passive mode keeps AD's rule (it ignores him until a fight). A turret (it never walks) searches where it stands. AD's
+zombies have the zombies' senses. Tests: `adbugs_tests stealth` (`vr_stealth_test 1`'s scenes on an AD rocket soldier).
 
 ## Senses (`vr_stealth_senses 1`)
 
@@ -254,32 +255,31 @@ where it stands. AD's zombies have the zombies' senses. Tests: `adbugs_tests ste
   (`stealth::debugFrame`, the server's fields read on the host): a coop client doesn't see them.
 - **Marks** (`vr_stealth_marks 0`): a "?" over a monster going Alert, "!" going Hostile (`floattext`).
 - **Lose the player** (`vr_stealth_lose 1`): the hunt. A Hostile monster that doesn't see him follows his trail
-  (`vr_stealth_chase_trail 1`): first to where it saw him last (round the corner he went round: from there it often
-  sees him again), then on along the way he was going (his moves between its last sightings, smoothed: a VR player's
+  (`vr_stealth_chase_trail 1`): first to where it saw him last (round the corner he went round: from there it often sees
+  him again), then on along the way he was going (his moves between its last sightings, smoothed: a VR player's
   room-scale walk has no velocity; times `vr_stealth_chase_predict` 1.5 s, cut short by a wall), then straight at him
   (Quake's chase: it knows where he is). Each step ends there (within 48 units) or after a second plus one per 60 units
-  of it. It gives up after `vr_stealth_lose_time` (20 s) unseen, or a quarter of that (5 s) with him farther than
+  of it. It gives up after `vr_stealth_lose_time` (14 s) unseen, or a quarter of that (3.5 s) with him farther than
   `vr_stealth_lose_far` (1500 units; 0 never sooner): Alert, it searches where his trail ended (the spot it was going
-  to; where it stands once it went on at him), then goes back. Off (`vr_stealth_chase_trail 0`): Quake's chase until
-  it gives up, then to where it saw him last. Seen again at any time: the trail is forgotten, the hunt goes on.
-  **By the navmesh, not him** (`vr_nav_trail` 1, Debug > Tunables "Navmesh: Follow Your Trail"; NAVMESH.md 21): the
-  trail's spots are walked by the navmesh, and its last step is no longer "straight at him" (the navmesh found him
-  wherever he went): it searches about where the trail ended (spots up to `vr_nav_trail_search` 160 off it, cut short
-  by walls, half of them on along his way) till the give-up, which keeps its times. Woken onto him unseen (a shared
-  alert, a noise), its trail's first spot is where he was then (it was the last spot it had ever seen him at, or the
-  map's origin). 0: as before.
-  **Past the corner** (`vr_nav_trail_carry` 3 s, Debug > Tunables "Navmesh: Trail Carry-On Time"): its step 2 is his
-  last seen speed for that long past his last spot, walked as he would (`VR_Stealth_Carry`): a wall met slides the way
-  along it, head-on the side with more room (his lean breaking a tie), three walls at most, never off a ledge: the
+  to; where it stands once it went on at him), then goes back. Off (`vr_stealth_chase_trail 0`): Quake's chase until it
+  gives up, then to where it saw him last. Seen again at any time: the trail is forgotten, the hunt goes on. **By the
+  navmesh, not him** (`vr_nav_trail` 1, Debug > Tunables "Navmesh: Follow Your Trail"; NAVMESH.md 21): the trail's spots
+  are walked by the navmesh, and its last step is no longer "straight at him" (the navmesh found him wherever he went):
+  it searches about where the trail ended (spots up to `vr_nav_trail_search` 160 off it, cut short by walls, half of
+  them on along his way) till the give-up, which keeps its times. Woken onto him unseen (a shared alert, a noise), its
+  trail's first spot is where he was then (it was the last spot it had ever seen him at, or the map's origin). 0: as
+  before. **Past the corner** (`vr_nav_trail_carry` 3 s, Debug > Tunables "Navmesh: Trail Carry-On Time"): its step 2 is
+  his last seen speed for that long past his last spot, walked as he would (`VR_Stealth_Carry`): a wall met slides the
+  way along it, head-on the side with more room (his lean breaking a tie), three walls at most, never off a ledge: the
   corridor or door he went toward, not the wall in front of it. The step lasts that long at most (or till there), then
   it searches about where it got to, its search leaning his way along the last wall. A gap in its sightings (0.5-1.5 s:
   it was firing, whose frames don't look) gives his way over the gap rather than none (a grunt that shot at him as he
-  ran never guessed his way). 0: the old straight guess (`vr_stealth_chase_predict`, cut short by the wall).
-  **Heard clues** (`vr_stealth_hunt_clue` 256 units, Debug > Tunables): a hunter on his trail hears noises as an idle
-  one does (range, walls, its hearing); one made that near him (his own steps, shots and blows, a knock, a blast; not
-  its own shots) puts its trail's spot there: step 1 to the noise, its give-up clock restarted, his way unknown. It
-  learns the noise's spot, never his. 0: hunters don't listen. (Not through paired gates: the gate path's hearing still
-  skips hunters.)
+  ran never guessed his way). 0: the old straight guess (`vr_stealth_chase_predict`, cut short by the wall). **Heard
+  clues** (`vr_stealth_hunt_clue` 256 units, Debug > Tunables): a hunter on his trail hears noises as an idle one does
+  (range, walls, its hearing); one made that near him (his own steps, shots and blows, a knock, a blast; not its own
+  shots) puts its trail's spot there: step 1 to the noise, its give-up clock restarted, his way unknown. It learns the
+  noise's spot, never his. 0: hunters don't listen. (Not through paired gates: the gate path's hearing still skips
+  hunters.)
 - **His trail through a teleporter** (`vr_stealth_chase_tele` 5 s; 0 off): a player going through a teleporter
   (Quake's or a walked gate) is noted on him (`VR_Stealth_Teleported`: when, its trigger, where he came out). A hunter
   that lost him follows it when he went in at most that long after its last sighting (or it was woken onto him unseen
@@ -317,12 +317,12 @@ point_visible; a noise's way, VR_Stealth_NoiseLine; the flashlight's beam on a m
 torch or a body in sight) are `traceseethrough` (engine, vr_stealth.cpp): traceline, but a hit on a face with a `{`
 (alpha-tested) texture, the world's or a brush entity's, or on an entity drawn see-through (`alpha` under 1: a glass
 func_wall) goes on from the far side of it (at most 8 in a line; out within 64 units). So a monster sees you through a
-grate (its meter as in the open), hears a knock or a shot through it at full reach (not the wall's 0.5) and your beam
+grate (its meter as in the open), hears a knock or a shot through it at full reach (not the wall's 0.6) and your beam
 through it reaches it. Shots and bodies still stop at them (traceline). Off, or `vr_ai_enhanced 0`: traceline (Quake's).
 A noise of the world's (a blast, a test's knock) is now traced ignoring the hearer: a trace ignoring world skipped every
 entity world owns (every brush entity and prop: a door between, a crate in the way).
 
-## Props in the way (`vr_ai_props 1`, `vr_ai_prop_push 1`; `vr_ai_props.qc`)
+## Props in the way (`vr_ai_props 1`, `vr_ai_prop_push 1`; `vr_ai_props.cpp`)
 
 Quake's movetogoal steps straight at its goal and, blocked, tries other ways at random: a crate or barrel (a solid
 prop: SOLID_BBOX, Box3D's) between a monster and the player kept it stepping about behind it. Before each step of
@@ -333,21 +333,25 @@ prop's half-diagonal plus its own width plus 12 units off its middle, on the sid
 to the goal), then on to the goal (given up when blocked, or after a second plus one per 50 units of it). Flyers and
 swimmers, and `vr_ai_enhanced 0`: Quake's movetogoal.
 
-## Cvars (all CVAR_ARCHIVE, Combat > Stealth AI)
+## Cvars and tunables
 
-`vr_ai_enhanced 1`, `vr_stealth_meter 1`, `vr_stealth_meter_time 1.5`, `vr_stealth_meter_decay 0.2`,
-`vr_stealth_glimpse 0.3`, `vr_stealth_light_dark 20`, `vr_stealth_light_bright 80`, `vr_stealth_crouch 0.4`,
-`vr_stealth_still 0.5`, `vr_stealth_sight_range 1500`, `vr_stealth_peripheral 0.3`, `vr_stealth_contact 0`,
-`vr_stealth_noise 1`, `vr_stealth_run_speed 250`, `vr_stealth_noise_run 400`, `vr_stealth_noise_props 1200`,
-`vr_stealth_noise_guns 1`, `vr_stealth_noise_melee 1`, `vr_stealth_noise_blasts 1`, `vr_stealth_noise_wall 0.5`, `vr_stealth_noise_solid 0.15`,
-`vr_stealth_noise_absorb 0.6`, `vr_stealth_gates 1`, `vr_stealth_seethrough 1`, `vr_stealth_investigate 1`, `vr_stealth_turn 0.6`, `vr_stealth_search_time 5`,
-`vr_stealth_sensitive 1.5`, `vr_stealth_sensitive_time 30`, `vr_stealth_share_near 256`, `vr_stealth_share_view 1000`,
-`vr_stealth_share_hear 800`,
-`vr_stealth_graze 64`, `vr_stealth_flashlight 1`, `vr_stealth_torch 400`, `vr_stealth_corpses 600`,
-`vr_stealth_sneak 1.25`, `vr_stealth_ambush_deaf 1`, `vr_stealth_senses 1`, `vr_stealth_lose 1`,
-`vr_stealth_lose_time 20`, `vr_stealth_lose_far 1500`, `vr_stealth_chase_trail 1`, `vr_stealth_chase_predict 1.5`,
-`vr_ai_props 1`, `vr_ai_prop_push 1`, `vr_stealth_gem 1`,
-`vr_stealth_marks 0`, `vr_stealth_debug 0` (1: state changes, 2: each meter step and noise heard).
+In Combat > Stealth AI: `vr_ai_enhanced 1`, `vr_stealth_meter 1`, `vr_stealth_contact 0`, `vr_stealth_noise 1`,
+`vr_stealth_run_speed 280`, `vr_stealth_noise_guns 1.5`, `vr_stealth_noise_blasts 1.75`, `vr_stealth_gates 1`,
+`vr_stealth_seethrough 1`, `vr_stealth_investigate 1`, `vr_stealth_share_near 256`, `vr_stealth_share_view 1000`,
+`vr_stealth_share_hear 800`, `vr_stealth_flashlight 1`, `vr_stealth_sneak 1.25`, `vr_stealth_ambush_deaf 1`,
+`vr_stealth_senses 1`, `vr_stealth_lose 1`, `vr_stealth_lose_time 14`, `vr_stealth_lose_far 1500`,
+`vr_stealth_chase_trail 1`, `vr_stealth_chase_predict 1.5`, `vr_stealth_chase_tele 5`, `vr_ai_props 1`, `vr_ai_prop_push
+1`, `vr_stealth_gem 1`, `vr_stealth_marks 0`, `vr_stealth_debug 0` (1: state changes, 2: each meter step and noise
+heard).
+
+Tunables (Debug > Tunables; fixed in a release): `vr_stealth_meter_time 0.5`, `vr_stealth_meter_decay 0.15`,
+`vr_stealth_glimpse 0.3`, `vr_stealth_light_dark 16`, `vr_stealth_light_bright 64`, `vr_stealth_crouch 0.4`,
+`vr_stealth_still 0.5`, `vr_stealth_sight_range 1500`, `vr_stealth_peripheral 0.3`, `vr_stealth_noise_run 400`,
+`vr_stealth_noise_props 1500`, `vr_stealth_noise_melee 1`, `vr_stealth_noise_wall 0.6`, `vr_stealth_noise_rooms 0.3`,
+`vr_stealth_noise_corners 1`, `vr_stealth_noise_solid 0.15`, `vr_stealth_noise_absorb 0.6`, `vr_stealth_turn 0.6`,
+`vr_stealth_search_time 5`, `vr_stealth_scout_time 8`, `vr_stealth_sensitive 1.5`, `vr_stealth_sensitive_time 30`,
+`vr_stealth_share_hops 1`, `vr_stealth_share_fight 1`, `vr_stealth_ambush_hear 600`, `vr_stealth_hunt_clue 256`,
+`vr_stealth_graze 72`, `vr_stealth_torch 500`, `vr_stealth_corpses 700`.
 
 ## Cost
 
@@ -355,7 +359,7 @@ Cost (`vr_stealth_test 103`, vr_profile's "stealth" scope under quakec, e1m1, Re
   and your steps heard (16 spotted you) 0.018 ms a server frame (worst 0.11); 60 grunts, one in six dead (their bodies noticed: 50 investigating), a
   knock every 2 s: 0.062 ms (worst 0.51, the frame a knock is heard by them all); bodies off 0.042.
 
-## Tests (`vr_stealth_test <n>`, QC; Debug > Tests > Stealth)
+## Tests (`vr_stealth_test <n>`; Debug > Tests > Stealth AI)
 
 Each test spawns a grunt near the player on e1m1 (or uses the nearest monster), sets the scene and prints
 `stealthtest: <n> <verdict> <numbers>`:
@@ -368,7 +372,7 @@ Each test spawns a grunt near the player on e1m1 (or uses the nearest monster), 
 7 sneak hit: a 10-damage T_Damage on an Idle grunt takes 12.5 (health before/after).
 8 `vr_ai_enhanced 0`: test 1's scene gives vanilla's instant sight (Hostile) and an Alert monster is reset.
 
-Further scenes (`vr_stealth_test 100`-`108`, `vr_stealth_test2.qc`: their own grunts, put down and taken away;
+Further scenes (`vr_stealth_test 100`-`108`, `vr_stealth_test2.cpp`: their own grunts, put down and taken away;
 `Misc/quakevr/stealth_tests.sh <agent> [gun|blast|kinds|infight|saveload|liquid|gates|horde|all]` runs them headless,
 `Misc/quakevr/multiplayer/stealth_mp_test.sh <agent>` the coop one):
 - 100 a real shot (the script pulls the trigger, `+attack` with the weapon in the hand: `vr_weapon_grip_mode 1; impulse
@@ -379,12 +383,12 @@ Further scenes (`vr_stealth_test 100`-`108`, `vr_stealth_test2.qc`: their own gr
   lamp on a grunt's back: Alert at his lens.
 - 103 the horde (cost); 104/105 an investigation saved mid-walk and carried on after the load; 106 every kind; 107
   infighting; 108 lava's edge (e1m7).
-- 110-113 through teleporters (`vr_stealth_test3.qc`, vrteleporters, the player in room U: `stealth_tests.sh gates`): a
+- 110-113 through teleporters (`vr_stealth_test3.cpp`, vrteleporters, the player in room U: `stealth_tests.sh gates`): a
   grunt in T sees him through T's north gate (Alert at his image, not at him), walks through, on to his spot, searches
   and comes back through to its post (2 crossings); a knock in U heard only through the gate, the same walk (not heard
   with `vr_stealth_gates 0`, nor at 0.85 of the way's length); a dog sees him through the gate and comes through (not
   with `vr_stealth_gates 0`); `vr_ai_enhanced 0`: the dog doesn't see him through it, the grunt does.
-- 120 see-through walls (`vr_stealth_test4.qc`, e1m1: `stealth_tests.sh seethrough`): a lit grunt 300 units off and an
+- 120 see-through walls (`vr_stealth_test4.cpp`, e1m1: `stealth_tests.sh seethrough`): a lit grunt 300 units off and an
   e1m1 door model put between: opaque, it neither sees him nor hears a knock where he stands (1.15 times its distance);
   alpha 0.5: both; `vr_stealth_seethrough 0`: neither; opaque but its textures taken for fences
   (`vr_stealth_test_fence`: the kit's maps have no solid `{` brush): both; not: neither.
@@ -413,29 +417,29 @@ Further scenes (`vr_stealth_test 100`-`108`, `vr_stealth_test2.qc`: their own gr
   corner; a shot round it near him (`tune vr_stealth_hunt_clue 4000` set ahead: he is under the floor): its trail goes to
   the shot (its last spot there exactly), it walks there, its goal never him.
 
-- 130 the alarm spreading (`stealth_tests.sh alarm`, `vr_stealth_test5.qc`, the map `vralert` from
+- 130 the alarm spreading (`stealth_tests.sh alarm`, `vr_stealth_test5.cpp`, the map `vralert` from
   `Misc/quakevr/make_vralert_map.py`; Debug > Tests > Stealth AI > The Alarm Spreading): six grunts round V, the player
   in a sealed booth, dark. V hurt by him: N (176 off, in the open) and S (640 off, facing it) Hostile, A (in ambush,
   facing it) Idle at its post, W (340 off behind a wall, a doorway near: in its PVS) Alert by V's cry, F (sealed room)
   Idle. V alerted by him: N Alert, A and F Idle. V killed by him in one blow: as hurt (A may turn to look at the body,
   never off its post). 15 checks, `stealthtest: alarm done, 0 failed`.
-- 131 riders on a moving lift (`Misc/quakevr/lift_ride_test.sh`, flat and the mock headset; `vr_stealth_test6.qc`;
+- 131 riders on a moving lift (`Misc/quakevr/lift_ride_test.sh`, flat and the mock headset; `vr_stealth_test6.cpp`;
   Debug > Tests > Stealth AI > Riders on a Lift; not stealth, it lives here with `vr_debug_lift`): e1m1's plats *7 and
   *22, the player and a grunt ride each up and down; each ride's worst sink (vr_debug_lift_player: box and drawn feet;
   _monster: box and drawn body; _eye: the drawn eye under its height at rest) at most 0.5 units (the headset's eye: 0.5
   plus a frame of the lift's travel). 12 checks a mode, `lifttest: 12 passed, 0 failed`.
 
-## Open items moved from BACKLOG.md (2026-11-12)
+## Open items moved from BACKLOG.md
 
-BACKLOG.md keeps a one-line pointer to each; remove an item here when it ships.
+BACKLOG.md keeps a one-line pointer here; remove an item when it ships.
 
-### Known limits (open since 2026-10-08)
+### Known limits
 
 - The meter is one per monster, on the most suspicious player in its sight (not a meter per player: the dark player's
   own suspicion isn't kept while the lit one holds it).
 - A client's light and lamp are his own client's word (sent in his VR move): a modified client could send "dark".
-- Alert monsters walk with Quake's movetogoal (no path finding): a point across a gap or up a ledge ends their walk when
-  stuck (3 s without headway), then they search where they are.
+- Where the navmesh has no path (or with `vr_nav_alert` 0), Alert monsters walk with Quake's movetogoal: a point across
+  a gap or up a ledge ends their walk when stuck (3 s without headway), then they search where they are.
 - Quake's own relay stays: an idle monster that sees another turn Hostile (FoundTarget's `sight_entity`, a tenth of a
   second) turns Hostile at its enemy too, whatever the light on him (as `vr_stealth_share_*`, but with Quake's sight
   ranges).

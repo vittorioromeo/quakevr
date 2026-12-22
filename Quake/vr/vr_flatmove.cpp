@@ -396,9 +396,13 @@ int viewSeat()
 {
     return motionSeat().index();
 }
+[[nodiscard]] seat::Seat& thisSeat()
+{
+    return seat::current();
+}
 [[nodiscard]] FlatView& seatView()
 {
-    return seat::part<FlatView>(seat::current(), seat::Part::FlatView);
+    return seat::part<FlatView>(thisSeat(), seat::Part::FlatView);
 }
 
 // The tests' state (one test at a time).
@@ -1970,11 +1974,11 @@ void proneTestFrame()
                            dist,
                            seatView().lean.roll,
                            angle,
-                           proneLeanRoll());
+                           proneLeanRoll(thisSeat()));
                 testCheck(t.tally,
                           tag,
                           za::abs(side - dist) < 0.3f && za::abs(seatView().lean.roll - angle) < 0.1f &&
-                              za::abs(proneLeanRoll() - angle) < 0.1f,
+                              za::abs(proneLeanRoll(thisSeat()) - angle) < 0.1f,
                           line);
                 seatView().lean.cmdR = false;
                 next(4);
@@ -4373,9 +4377,9 @@ float leanShare()
     return full > 0.f ? seatView().lean.dist / full : 0.f;
 }
 
-float proneLeanRoll()
+float proneLeanRoll(seat::Seat& own)
 {
-    return flatplay::active() ? seatView().lean.roll * flatplay::proneRatio() : 0.f;
+    return flatplay::active() ? seat::part<FlatView>(own, seat::Part::FlatView).lean.roll * flatplay::proneRatio() : 0.f;
 }
 
 bool slidePose()

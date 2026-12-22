@@ -8,6 +8,7 @@
 #include "gview/copper/cu_fx.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -141,15 +142,15 @@ void cu_gunshot (glm::vec3 cu_org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_gunshot);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_GUNSHOT);
-	qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+	qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 	// WriteCoord (cu_MSG_BROADCAST, cu_org_x);
-	qc::WriteCoord (G->cVR_OffHand, cu_org.x);
+	qc::WriteCoord (to::everyoneLossy (), cu_org.x);
 	// WriteCoord (cu_MSG_BROADCAST, cu_org_y);
-	qc::WriteCoord (G->cVR_OffHand, cu_org.y);
+	qc::WriteCoord (to::everyoneLossy (), cu_org.y);
 	// WriteCoord (cu_MSG_BROADCAST, cu_org_z);
-	qc::WriteCoord (G->cVR_OffHand, cu_org.z);
+	qc::WriteCoord (to::everyoneLossy (), cu_org.z);
 	// }
 }
 
@@ -159,24 +160,24 @@ void cu_fx_beam (glm::vec3 cu_a, glm::vec3 cu_b, Ent cu_who)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fx_beam);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_LIGHTNING1);
-	qc::WriteByte (G->cVR_OffHand, G->AID_LAVA_NAILS_);
+	qc::WriteByte (to::everyoneLossy (), G->AID_LAVA_NAILS_);
 	// WriteEntity (cu_MSG_BROADCAST, cu_who); WriteByte (cu_MSG_BROADCAST, 0);
-	qc::WriteEntity (G->cVR_OffHand, cu_who);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), cu_who);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (cu_MSG_BROADCAST, cu_a_x);
-	qc::WriteCoord (G->cVR_OffHand, cu_a.x);
+	qc::WriteCoord (to::everyoneLossy (), cu_a.x);
 	// WriteCoord (cu_MSG_BROADCAST, cu_a_y);
-	qc::WriteCoord (G->cVR_OffHand, cu_a.y);
+	qc::WriteCoord (to::everyoneLossy (), cu_a.y);
 	// WriteCoord (cu_MSG_BROADCAST, cu_a_z);
-	qc::WriteCoord (G->cVR_OffHand, cu_a.z);
+	qc::WriteCoord (to::everyoneLossy (), cu_a.z);
 	// WriteCoord (cu_MSG_BROADCAST, cu_b_x);
-	qc::WriteCoord (G->cVR_OffHand, cu_b.x);
+	qc::WriteCoord (to::everyoneLossy (), cu_b.x);
 	// WriteCoord (cu_MSG_BROADCAST, cu_b_y);
-	qc::WriteCoord (G->cVR_OffHand, cu_b.y);
+	qc::WriteCoord (to::everyoneLossy (), cu_b.y);
 	// WriteCoord (cu_MSG_BROADCAST, cu_b_z);
-	qc::WriteCoord (G->cVR_OffHand, cu_b.z);
+	qc::WriteCoord (to::everyoneLossy (), cu_b.z);
 	// }
 }
 
@@ -240,25 +241,25 @@ void cu_BecomeBlast (Ent self, float cu_blasttype)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BecomeBlast);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// if (cu_blasttype == 1)
 	if (cu_blasttype == 1.0f)
 	{
 		// WriteByte (cu_MSG_BROADCAST, cu_TE_TAREXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// else
 		// WriteByte (cu_MSG_BROADCAST, cu_TE_EXPLOSION);
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
 	}
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// if (cu_blasttype == 2)
 	if (cu_blasttype == 2.0f)
 	{

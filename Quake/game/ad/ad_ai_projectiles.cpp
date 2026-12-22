@@ -12,6 +12,7 @@
 #include "gview/ad/ad_ai_projectiles.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -235,15 +236,15 @@ void ad_Touch_Bullet ()
 			// self.dmg = 0;
 			game::self ().set (&qfields::dmg, 0.0f);
 			// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
-			qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			// else if (other.ad_resist_shells != 0) {
 		}
 		else if (E (G->other)->ad_resist_shells != 0.0f)
@@ -301,15 +302,15 @@ void ad_Touch_Bullet ()
 		return;
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
-	qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+	qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	// };
 }
 
@@ -795,27 +796,27 @@ void ad_Touch_PlasmaProjectile ()
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-		qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		// if (self.ad_poisonous) WriteByte (ad_MSG_BROADCAST, 51);
 		if (E (G->self)->ad_poisonous != 0.0f)
 		{
-			qc::WriteByte (G->cVR_OffHand, 51.0f);
+			qc::WriteByte (to::everyoneLossy (), 51.0f);
 			// else WriteByte (ad_MSG_BROADCAST, 35);
 		}
 		else
 		{
-			qc::WriteByte (G->cVR_OffHand, 35.0f);
+			qc::WriteByte (to::everyoneLossy (), 35.0f);
 			// WriteByte (ad_MSG_BROADCAST, 8);
 		}
-		qc::WriteByte (G->cVR_OffHand, 8.0f);
+		qc::WriteByte (to::everyoneLossy (), 8.0f);
 		// if (self.ad_poisonous) self.lip = ad_EXPLODE_POISON_SMALL;
 		if (E (G->self)->ad_poisonous != 0.0f)
 		{
@@ -1379,15 +1380,15 @@ void ad_Touch_Projectile ()
 			// self.ad_poisonous = ad_FALSE;
 			game::self ().set (&qfields::ad_poisonous, 0.0f);
 			// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
-			qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			// if (random() < 0.5) ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
 			t1 = qbi::random () < 0.5f;
 			if (QI (t1))
@@ -1561,15 +1562,15 @@ void ad_Touch_Projectile ()
 			if (E (G->self)->ad_attack_ricochet == 0.0f || qbi::random () < 0.25f)
 			{
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_KNIGHTSPIKE);
-				qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+				qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			}
 			// self.ad_pos3 = normalize(self.finalangle);
 			QSETV (OFS_RETURN, qbi::normalize (E (G->self)->finalangle));
@@ -1666,83 +1667,83 @@ void ad_Touch_Projectile ()
 			return;
 		}
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// if (self.ad_classtype == ad_CT_PROJ_SNG) WriteByte (ad_MSG_BROADCAST, ad_TE_SUPERSPIKE);
 		if (E (G->self)->ad_classtype == G->ad_CT_PROJ_SNG)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->TRUE_);
+			qc::WriteByte (to::everyoneLossy (), G->TRUE_);
 			// else if (self.ad_classtype == ad_CT_PROJ_LASER) WriteByte (ad_MSG_BROADCAST, ad_TE_KNIGHTSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_LASER)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+			qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 			// else if (self.ad_classtype == ad_CT_PROJ_GROCK) WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_GROCK)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 			// else if (self.ad_classtype == ad_CT_PROJ_WIZ) WriteByte (ad_MSG_BROADCAST, ad_TE_WIZSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_WIZ)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if (self.ad_classtype == ad_CT_PROJ_SPID) WriteByte (ad_MSG_BROADCAST, ad_TE_WIZSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_SPID)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if (self.ad_classtype == ad_CT_PROJ_SWAMP) WriteByte (ad_MSG_BROADCAST, ad_TE_WIZSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_SWAMP)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if (self.ad_classtype == ad_CT_PROJ_VORE) WriteByte (ad_MSG_BROADCAST, ad_TE_SUPERSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_VORE)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->TRUE_);
+			qc::WriteByte (to::everyoneLossy (), G->TRUE_);
 			// else if (self.ad_classtype == ad_CT_PROJ_ELF) WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_ELF)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 			// else if (self.ad_classtype == ad_CT_PROJ_FURY2) WriteByte (ad_MSG_BROADCAST, ad_TE_WIZSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_FURY2)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if (self.ad_classtype == ad_CT_PROJ_NOUR1) WriteByte (ad_MSG_BROADCAST, ad_TE_WIZSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_NOUR1)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if (self.ad_classtype == ad_CT_PROJ_BLBOLT) WriteByte (ad_MSG_BROADCAST, ad_TE_WIZSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_BLBOLT)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			// else if (self.ad_classtype == ad_CT_PROJ_BLBOLT2) WriteByte (ad_MSG_BROADCAST, ad_TE_KNIGHTSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_BLBOLT2)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+			qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 			// else if (self.ad_classtype == ad_CT_PROJ_HKN) WriteByte (ad_MSG_BROADCAST, ad_TE_KNIGHTSPIKE);
 		}
 		else if (E (G->self)->ad_classtype == G->ad_CT_PROJ_HKN)
 		{
-			qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+			qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 			// else WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 		}
 		else
 		{
-			qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+			qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 		}
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		// ad_entity_remove(self,2);
 	}
 	qc::ad_entity_remove (G->self, 2.0f);
@@ -2256,19 +2257,19 @@ void ad_Touch_HomingMissile ()
 		else if (E (G->self)->ad_poisonous != 0.0f)
 		{
 			// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-			qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+			qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			// WriteByte (ad_MSG_BROADCAST, 51);
-			qc::WriteByte (G->cVR_OffHand, 51.0f);
+			qc::WriteByte (to::everyoneLossy (), 51.0f);
 			// WriteByte (ad_MSG_BROADCAST, 8);
-			qc::WriteByte (G->cVR_OffHand, 8.0f);
+			qc::WriteByte (to::everyoneLossy (), 8.0f);
 			// ad_SpawnExplosion(ad_EXPLODE_POISON_SMALL, self.origin, ad_SOUND_REXP3);
 			qc::ad_SpawnExplosion (G->MGP_POISE_, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
 			// else {
@@ -2276,15 +2277,15 @@ void ad_Touch_HomingMissile ()
 		}
 		else
 		{
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-			qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.origin, ad_SOUND_REXP3);
 			qc::ad_SpawnExplosion (G->TRUE_, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
 			// ad_entity_remove(self, 4);
@@ -2885,15 +2886,15 @@ void ad_Touch_Missile ()
 			if (E (G->self)->height < G->IID_WETSUIT_)
 			{
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-				qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			}
 			// if (self.noise == "") self.noise = ad_SOUND_REXP3;
 			if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
@@ -3652,15 +3653,15 @@ void ad_Explode_Grenade ()
 		if (E (G->self)->height < G->IID_WETSUIT_)
 		{
 			// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-			qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		}
 		// ad_SpawnExplosion(self.height, self.origin, ad_SOUND_REXP3);
 		qc::ad_SpawnExplosion (E (G->self)->height, E (G->self)->origin, Str (G->ad_SOUND_REXP3));

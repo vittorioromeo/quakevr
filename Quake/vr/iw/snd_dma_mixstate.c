@@ -85,7 +85,7 @@ static sndjoinsite_t	snd_joinsites[SND_JOINSITES];
 cvar_t		snd_mixtrace = {"snd_mixtrace", "0", CVAR_NONE};
 // QVR: snd_testclock <hz> (mixstall): the mix's clock from the frames run instead of the device's place: with the
 // test runs' fixed frames (72 a second: snd_testclock 72) the same script paints the same samples in every run, so two
-// builds' mixes compare sample for sample (vr_snd_capture; review/mixstall/scripts/ms_same.sh). 0: the device's.
+// builds' mixes compare sample for sample (vr_snd_capture; qvr-kit/review/repo_review/mixstall/scripts/ms_same.sh). 0: the device's.
 cvar_t		snd_testclock = {"snd_testclock", "0", CVAR_NONE};
 static int	snd_testclock_base = -1; // seat-shared: the mix's (one mix): the samples painted when it was switched on
 static int	snd_testclock_frame; // seat-shared: the mix's (one mix): the frame it was switched on

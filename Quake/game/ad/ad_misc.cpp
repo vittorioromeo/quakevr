@@ -11,6 +11,7 @@
 #include "gview/ad/ad_misc.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -3623,9 +3624,9 @@ void ad_misc_builtineffects_fire (Ent self)
 		return;
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, self.count);
-	qc::WriteByte (G->cVR_OffHand, self->count);
+	qc::WriteByte (to::everyoneLossy (), self->count);
 	// self.pos2 = self.origin;
 	self.set (&qfields::pos2, self->origin);
 	// if (self.count == ad_TE_LIGHTNING1 || self.count == ad_TE_LIGHTNING2 ||
@@ -3676,21 +3677,21 @@ void ad_misc_builtineffects_fire (Ent self)
 		v0 = self->origin + (self->pos2 * self->t_length);
 		self.set (&qfields::pos2, v0);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity (G->cVR_OffHand, self);
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteEntity (to::everyoneLossy (), self);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	}
 	// WriteCoord (ad_MSG_BROADCAST, self.pos2_x);
-	qc::WriteCoord (G->cVR_OffHand, self->pos2.x);
+	qc::WriteCoord (to::everyoneLossy (), self->pos2.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos2_y);
-	qc::WriteCoord (G->cVR_OffHand, self->pos2.y);
+	qc::WriteCoord (to::everyoneLossy (), self->pos2.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos2_z);
-	qc::WriteCoord (G->cVR_OffHand, self->pos2.z);
+	qc::WriteCoord (to::everyoneLossy (), self->pos2.z);
 	// if (self.sounds != 4) {
 	if (self->sounds != 4.0f)
 	{

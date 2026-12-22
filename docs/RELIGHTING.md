@@ -1,5 +1,7 @@
 # Relighting Quake's maps: relit maps and see-through water
 
+For players: making relit maps, with the script (most of this page) or in the game
+([Relighting in the game](#relighting-in-the-game), the easy way: the installer's *Relight the maps* runs it for you).
 This is optional, but it changes the look of Quake VR more than anything else. Quake's 1996 lightmaps have no
 ambient occlusion, no coloured light and no bounce, so the world looks flat in VR. The relight gives every map of
 Quake and the mission packs soft shadows, dark corners, coloured light, lamps, light panels and glowing buttons
@@ -7,8 +9,7 @@ that light their rooms, and lava that casts a red glow on the walls round it (sl
 step makes **water, slime and teleporters see-through**.
 
 id Software's maps can't be redistributed, so the relit maps aren't in the Quake VR package: you make them once, on
-your own PC, from your own copy of Quake. It takes about a minute on a fast PC (about a second a map, 73 maps), and
-the result is the same as the author's.
+your own PC, from your own copy of Quake. It takes about a minute on a fast PC (about a second a map, 73 maps).
 
 - [What you need](#what-you-need)
 - [Step by step](#step-by-step)
@@ -26,10 +27,12 @@ game or every map, in the background (see [Relighting in the game](#relighting-i
 
 ## What you need
 
-1. **Quake VR, installed** in your Quake folder (see [INSTALL.md](INSTALL.md)). The package has the relighting
-   scripts in `quakevr\tools\`: `relight_maps.py`, `vis_maps.py`, `quakepak.py`, `quakeimage.py` and
-   `relight_probe.py`. Which textures give off light, and how much, is in `quakevr\relight_textures.cfg`
-   (see [Brighter or darker lamps](#brighter-or-darker-lamps)).
+1. **Quake VR, installed** (see [INSTALL.md](INSTALL.md)). The paths below are for a zip install, in your Quake folder;
+   with the installer, use Quake VR's own folder (`%LOCALAPPDATA%\Programs\QuakeVR`) wherever `quakevr\...` is meant,
+   and your Quake folder only for `--quake`. The package has the relighting scripts in `quakevr\tools\`:
+   `relight_maps.py`, `vis_maps.py`, `quakepak.py`, `quakeimage.py` and `relight_probe.py`. Which textures give off
+   light, and how much, is in `quakevr\relight_textures.cfg` (see [Brighter or darker
+   lamps](#brighter-or-darker-lamps)).
 2. **Python 3.7 or newer** from [python.org](https://www.python.org/downloads/). In the installer, tick *Add
    python.exe to PATH*. The scripts use only Python's standard library, so there's nothing else to install with
    `pip`.
@@ -278,18 +281,20 @@ The settings:
 | Light Textures | `vr_relight_strength` (1.2) | Everything a texture lights: lamps, light panels, glowing buttons and panels, lava. |
 | Lamps and Light Panels | `vr_relight_lamps` (1) | The light fixtures, times Light Textures (with `relight_textures.cfg`'s strength for them). |
 | Glowing Panels and Buttons | `vr_relight_glows` (1) | Buttons, computer panels, runes, teleporters, times Light Textures. |
-| Lava and Slime | `vr_relight_liquids` (1) | Their glow on the walls round them, times Light Textures. |
-| Map Lights | `vr_relight_maplights` (1) | The mapper's own lights: brighter or dimmer, reaching as far. |
-| Sunlight | `vr_relight_sunlight` (1) | The sun and sky light of maps that have them (id's maps have none). |
-| Bounced Light | `vr_relight_bounce` (0) | Light bouncing off walls: brighter, flatter rooms. Takes longer. |
-| Ambient Occlusion | `vr_relight_ao` (1.5) | Darker corners (0: none). |
+| Lava and Slime | `vr_relight_liquids` (0.5) | Their glow on the walls round them, times Light Textures. |
+| Map Lights | `vr_relight_maplights` (0.6) | The mapper's own lights: brighter or dimmer, reaching as far. |
+| Sunlight | `vr_relight_sunlight` (0) | The sun and sky light of maps that have them (id's maps have none). |
+| Bounced Light | `vr_relight_bounce` (1.2) | Light bouncing off walls: brighter, flatter rooms. Takes longer. |
+| Ambient Occlusion | `vr_relight_ao` (0.5) | Darker corners (0: none). |
 | Ambient Light Level | `vr_relight_minlight` (64) | A basic ambient light: no place darker than this (a map's light units, as its worldspawn "light": 32 a dim fill, 64 a clear one), not darkened by the ambient occlusion. Maps lit brighter by their mapper keep their own. |
 | Shadow Quality | `vr_relight_quality` (1) | Smooth (soft edges) or Fast (about four times quicker). |
 | See-Through Liquids | `vr_relight_seethrough` (1) | id's maps (Quake and the mission packs) get VisPatch's water visibility, so their water, slime, teleporters and lava can be see-through (how much: *Transparency*'s alphas). Off: their liquids stay opaque. Needs the VisPatch files: without them the row is dimmed, and its help says where to get them. |
 
-At their defaults the result is the relight script's (the lights given to `light` are the same, to the last digit).
-*Defaults* puts them back. The console has the same: `vr_relight` (the map in play, or `vr_relight e1m2` for another one,
-which is not reloaded), `vr_relight_cancel`, `vr_relight_status`, `vr_relight_defaults`, `vr_relight_revert`.
+The game's defaults are not the relight script's: by default the script has no bounced light, ambient occlusion at 1.5,
+and the lava, map lights and sun at full strength, so its maps look darker in the corners and different from the game's.
+*Defaults* puts the game's back. The console has the same: `vr_relight` (the map in play, or `vr_relight e1m2` for
+another one, which is not reloaded), `vr_relight_cancel`, `vr_relight_status`, `vr_relight_defaults`,
+`vr_relight_revert`.
 
 **See-Through Liquids** does in the game what the script's VisPatch step does (`vis_maps.py`, ported): after `light`,
 the map's visibility and leaves are replaced by VisPatch's water-vised ones, byte for byte the script's result. The

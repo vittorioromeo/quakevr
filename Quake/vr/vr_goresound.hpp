@@ -16,6 +16,12 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class SeatStep;
+class WorldStep;
+} // namespace qvr
+
 namespace qvr::goresound
 {
 
@@ -79,8 +85,9 @@ void gibHit(const glm::vec3& where, const glm::vec3& normal, float speed);
 // A map's load (VR_NewMap): the sounds loaded.
 void prepare();
 
-// Once a frame, after the streams (vr_view.cpp): the streams' grains, the steps, the hands, the tests.
-void frame();
+// Once a frame for each local player, after the streams (vr_view.cpp): their steps and hands; with the frame's
+// `world` step (null in the other passes) the streams' grains and the tests too.
+void frame(const SeatStep& own, const WorldStep* world);
 
 // All gone (a new map).
 void clear();

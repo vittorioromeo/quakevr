@@ -467,6 +467,8 @@ void Mod_TouchModel (const char *name)
 	}
 }
 
+#include "vr/iw/gl_model_check.c" // QVR: Mod_FileDamage, a model file's own numbers checked before it is loaded
+
 /*
 ==================
 Mod_LoadModel
@@ -555,6 +557,18 @@ static qmodel_t *Mod_LoadModelRun (qmodel_t *mod, qboolean crash)
 			Host_Error ("Mod_LoadModel: %s not found", mod->name); //johnfitz -- was "Mod_NumForName"
 		return NULL;
 	}
+	// QVR BEGIN: a cut off or damaged file (a broken download) is refused, not read out of its bounds. (A derived one is
+	// made by the game itself.)
+	const char *damage = derived ? NULL : Mod_FileDamage (buf, com_filesize);
+	if (damage)
+	{
+		VR_HeapFree (buf);
+		if (crash)
+			Host_Error ("%s is damaged: %s", modelFile, damage);
+		Con_Warning ("%s is damaged and was not loaded: %s\n", modelFile, damage);
+		return NULL;
+	}
+	// QVR END
 
 //
 // allocate a new model
@@ -1285,7 +1299,7 @@ static void Mod_LoadTexinfo (lump_t *l)
 		out->flags = LittleLong (in->flags);
 
 		//johnfitz -- rewrote this section
-		if (miptex >= loadmodel->numtextures-1 || !loadmodel->textures[miptex])
+		if (miptex < 0 || miptex >= loadmodel->numtextures-1 || !loadmodel->textures[miptex]) // QVR: below 0 too
 		{
 			if (out->flags & TEX_SPECIAL)
 				out->texnum = loadmodel->numtextures-1;
@@ -1580,10 +1594,21 @@ static void Mod_LoadFaces (lump_t *l, qboolean bsp2)
 	// QVR BEGIN: each face's extents and bounds on the job pool (after vkQuake 64ce1738): each reads the edges and vertexes
 	// loaded before and writes only its own face; then the extents checked here, on the main thread
 	VR_TIMED ("map faces' extents", VR_ParallelFor (VR_PF_SURFACES, count, 2048, Mod_FaceExtentsChunk, loadmodel->surfaces));
+	const int64_t lightsize = ((dheader_t *)mod_base)->lumps[LUMP_LIGHTING].filelen / (loadmodel->bspversion == BSPVERSION_QUAKE64 ? 2 : 1);
 	for (surfnum = 0, out = loadmodel->surfaces; surfnum < count; surfnum++, out++)
+	{
 		for (i = 0; i < 2; i++)
 			if (!(out->texinfo->flags & TEX_SPECIAL) && out->extents[i] > 2000) //johnfitz -- was 512 in glquake, 256 in winquake
 				Sys_Error ("Bad surface extents");
+		if (out->samples) // a face whose light runs past the map's (a damaged file): as one with none
+		{
+			int64_t used = (int64_t)((out->extents[0] >> 4) + 1) * ((out->extents[1] >> 4) + 1), first = (out->samples - loadmodel->lightdata) / 3;
+			for (i = 0; i < MAXLIGHTMAPS && out->styles[i] != 255; i++)
+				;
+			if (!loadmodel->lightdata || first < 0 || first + used * i > lightsize)
+				out->samples = out->luxsamples = NULL;
+		}
+	}
 	// QVR END
 }
 
@@ -2345,6 +2370,8 @@ static void Mod_LoadPlanes (lump_t *l)
 
 		out->dist = LittleFloat (in->dist);
 		out->type = LittleLong (in->type);
+		if (out->type < 0) // QVR: an axis of a point where it is below 3
+			out->type = PLANE_ANYX; // QVR
 		out->signbits = bits;
 		out->pad[0] = out->pad[1] = 0;
 	}
@@ -2531,6 +2558,16 @@ static void Mod_LoadLeafsExternal(FILE* f)
 		Hunk_FreeToLowMark (mark);
 		return;
 	}
+	// QVR BEGIN: these leaves replace the map's own, so there are as many, and they are checked as those were
+	const char *damage = filelen != ((dheader_t *)mod_base)->lumps[LUMP_LEAFS].filelen ? "another map's leaves" :
+		Mod_LeafsDamage (in, sizeof (dsleaf_t), filelen / (int)sizeof (dsleaf_t), 0, loadmodel->nummarksurfaces);
+	if (damage)
+	{
+		Con_Warning ("%s: its external .vis file was ignored: %s\n", loadmodel->name, damage);
+		Hunk_FreeToLowMark (mark);
+		return;
+	}
+	// QVR END
 	Mod_ProcessLeafs_S((dsleaf_t *)in, filelen);
 }
 
@@ -3299,6 +3336,15 @@ qboolean loadMd3Replacement (qmodel_t* mod, char *path)
 		char* md3buffer = (char*)COM_LoadMallocFile (path, NULL);
 		if (md3buffer)
 		{
+			// QVR BEGIN: a damaged one is refused: the .mdl is used
+			const char *damage = Mod_FileDamage ((const byte *)md3buffer, com_filesize);
+			if (damage)
+			{
+				Con_Warning ("%s is damaged and was not loaded: %s\n", path, damage);
+				VR_HeapFree (md3buffer);
+				return false;
+			}
+			// QVR END
 			Mod_LoadMD3Model (mod, md3buffer);
 			VR_HeapFree (md3buffer); // QVR: the engine's counted heap
 			return true; 

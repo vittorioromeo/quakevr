@@ -9,6 +9,7 @@
 #include "gview/ad/ad_mon_hknight.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -2022,24 +2023,24 @@ void ad_hknight_pointfire ()
 		qc::ad_particle_explode (game::self (), ad_hkp_start, 2.0f, 1.0f, G->FL_CLIENT_, G->QVR_VRBITS0_HANDSTRACKED_);
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity (G->cVR_OffHand, G->self);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), G->self);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_hkp_start_x);
-	qc::WriteCoord (G->cVR_OffHand, ad_hkp_start.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_hkp_start.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_hkp_start_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_hkp_start.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_hkp_start.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_hkp_start_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_hkp_start.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_hkp_start.z);
 	// WriteCoord (ad_MSG_BROADCAST, ad_hkp_end_x);
-	qc::WriteCoord (G->cVR_OffHand, ad_hkp_end.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_hkp_end.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_hkp_end_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_hkp_end.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_hkp_end.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_hkp_end_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_hkp_end.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_hkp_end.z);
 	// if (self.dmg > 0)
 	if (E (G->self)->dmg > 0.0f)
 	{

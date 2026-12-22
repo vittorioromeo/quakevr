@@ -20,9 +20,7 @@ struct qgv_ad_ad_targets
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[13];
-	game::Ent msg_entity; // 81
-	int _82[534];
+	int _68[548];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618

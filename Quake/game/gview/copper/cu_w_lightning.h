@@ -20,8 +20,7 @@ struct qgv_copper_cu_w_lightning
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
+	int _79[538];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619

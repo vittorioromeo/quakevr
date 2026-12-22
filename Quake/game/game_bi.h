@@ -657,38 +657,6 @@ inline void frik_stuffcmd (Ent a0, int a1)
 {
 	qcpp_builtin (qcvm, 9438, a0, a1);
 }
-inline void frik_WriteAngle (float a0, float a1)
-{
-	qcpp_builtin (qcvm, 9448, a0, a1);
-}
-inline void frik_WriteByte (float a0, float a1)
-{
-	qcpp_builtin (qcvm, 9443, a0, a1);
-}
-inline void frik_WriteChar (float a0, float a1)
-{
-	qcpp_builtin (qcvm, 9444, a0, a1);
-}
-inline void frik_WriteCoord (float a0, float a1)
-{
-	qcpp_builtin (qcvm, 9447, a0, a1);
-}
-inline void frik_WriteEntity (float a0, int a1)
-{
-	qcpp_builtin (qcvm, 9450, a0, a1);
-}
-inline void frik_WriteLong (float a0, float a1)
-{
-	qcpp_builtin (qcvm, 9446, a0, a1);
-}
-inline void frik_WriteShort (float a0, float a1)
-{
-	qcpp_builtin (qcvm, 9445, a0, a1);
-}
-inline void frik_WriteString (float a0, int a1)
-{
-	qcpp_builtin (qcvm, 9449, a0, a1);
-}
 inline Str ftos (float a0)
 {
 	const Str r = core::ftos (a0);
@@ -1929,10 +1897,6 @@ inline void woundevent (Ent a0, const glm::vec3 &a1, const glm::vec3 &a2, float 
 inline void write (float a0, int a1)
 {
 	qcpp_builtin (qcvm, 9635, a0, a1);
-}
-inline void WriteVec3 (float a0, const glm::vec3 &a1)
-{
-	qcpp_builtin (qcvm, 273, a0, a1);
 }
 inline Str zone (float a0)
 {

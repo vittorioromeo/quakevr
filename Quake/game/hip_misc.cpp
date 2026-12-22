@@ -8,6 +8,7 @@
 #include "gview/hip_misc.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -522,13 +523,11 @@ void effect_teleport_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_teleport_use);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QSETV (OFS_PARM1, self->origin);
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_BUILTIN (368762, 2, 273); // WriteVec3
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// sound(self, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
 	qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
 	// };
@@ -564,15 +563,15 @@ void UpdateCamera (Ent me, Ent camera)
 	QCPP_VM ();
 	const FnFrame frame (fnum::UpdateCamera);
 	// msg_entity = me;                         // target of message
-	G->msg_entity = me;
+	const to::Whom them = to::one (me);
 	// WriteByte(MSG_ONE, SVC_UPDATEENTITY|15); // 0x80|1|2|4|8
-	qc::WriteByte (G->TRUE_, 143.0f);
+	qc::WriteByte (them, 143.0f);
 	// WriteByte(MSG_ONE, 64); // 0x40
-	qc::WriteByte (G->TRUE_, 64.0f);
+	qc::WriteByte (them, 64.0f);
 	// WriteEntity(MSG_ONE, camera);
-	qc::WriteEntity (G->TRUE_, camera);
+	qc::WriteEntity (them, camera);
 	// WriteVec3(MSG_ONE, camera.origin);
-	bi::WriteVec3 (G->TRUE_, E (camera)->origin);
+	qc::WriteVec3 (them, E (camera)->origin);
 	// };
 }
 
@@ -601,9 +600,9 @@ void effect_finale_use ()
 		bi::error (qstr::no_target_in_finale);
 	}
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
+	qc::WriteByte (to::everyone (), G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::empty);
+	qc::WriteString (to::everyone (), qstr::empty);
 	// if(!(self.spawnflags & 2))
 	if (!QI ((float)((int)self->spawnflags & (int)2.0f)))
 	{

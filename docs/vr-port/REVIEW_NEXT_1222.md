@@ -1,9 +1,12 @@
 # Review of `next`, 2026-12-22
 
-Branch `agent/review1222` (tree `qvr-agents/rigidtoss`), on top of `next` 3ae3303650. Not merged, not pushed.
+**What became of it:** merged into `next` on 22 December 2026 (edafbdb82f, from `agent/review1222w7`), together with what was
+decided about the numbered items below. This file is the review as it was written; the items' present state is in ROUND28.md
+and, for the guards against such mistakes, in ARCHITECTURE_GUARDS.md.
 
-- **No game was run**, in line with "Do not run any test". Every fix is proven by reading and passes the build and its source
-  checks. None has been seen working and no cost was measured.
+- The review was made without running a game. Before the merge the full suite, the split-screen scripts, the multiplayer
+  suite and about 60 scripts near the fixes were run and compared with `next`. They found one fault of its fixes (an impulse
+  given while a level loads was lost), fixed since. No headset, no Quest and no cost was measured.
 - **Not everything was read.** The code is too large; the last section says what was only scanned.
 - Items are numbered 1 to 94. **Size**: S = small, M = medium, L = large. "Likely" and "suspicion" mark what is not certain;
   everything else was confirmed in the code. Details and line numbers are in `qvr-kit/scratch/review1222/report_*.md`.

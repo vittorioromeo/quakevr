@@ -18,6 +18,7 @@
 #include "gview/vr_smallgibs_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
@@ -5576,11 +5577,11 @@ void VR_SmallGib_TestFrame ()
 					// T_RadiusDamage(vr_sgib_test_e, world, 250, world);
 					qc::T_RadiusDamage (G->vr_sgib_test_e, G->world, 250.0f, G->world);
 					// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-					qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+					qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 					// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-					qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+					qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 					// WriteVec3(MSG_BROADCAST, vr_sgib_test_e.origin);
-					bi::WriteVec3 (G->cVR_OffHand, E (G->vr_sgib_test_e)->origin);
+					qc::WriteVec3 (to::everyoneLossy (), E (G->vr_sgib_test_e)->origin);
 					// }
 					i = i + 1.0f;
 				}

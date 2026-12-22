@@ -7,6 +7,7 @@
 #include "gview/copper/cu_m_boss.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1319,20 +1320,20 @@ void cu_boss_death9 (Ent self)
 		// killed_monsters = killed_monsters + 1;
 		G->killed_monsters = G->killed_monsters + 1.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+		qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 	}
 	// sound (self, cu_CHAN_BODY, "boss1/out1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// }
 }
 
@@ -1639,15 +1640,15 @@ void cu_boss_awake (Ent self)
 		self.set (&qfields::enemy, qc::cu_get_closest_client (self));
 	}
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// cu_boss_rise1 ();
@@ -1780,24 +1781,24 @@ void cu_lightning_fire ()
 	// self.think = cu_lightning_fire;
 	self.set (&qfields::think, G->cu_lightning_fire);
 	// WriteByte (cu_MSG_ALL, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyone (), G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_ALL, cu_TE_LIGHTNING3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (cu_MSG_ALL, world); WriteByte (cu_MSG_ALL, 0);
-	qc::WriteEntity (G->VR_ATT_DAGGER_, G->world);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteEntity (to::everyone (), G->world);
+	qc::WriteByte (to::everyone (), 0.0f);
 	// WriteCoord (cu_MSG_ALL, cu_p1_x);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_p1.x);
+	qc::WriteCoord (to::everyone (), cu_p1.x);
 	// WriteCoord (cu_MSG_ALL, cu_p1_y);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_p1.y);
+	qc::WriteCoord (to::everyone (), cu_p1.y);
 	// WriteCoord (cu_MSG_ALL, cu_p1_z);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_p1.z);
+	qc::WriteCoord (to::everyone (), cu_p1.z);
 	// WriteCoord (cu_MSG_ALL, cu_p2_x);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_p2.x);
+	qc::WriteCoord (to::everyone (), cu_p2.x);
 	// WriteCoord (cu_MSG_ALL, cu_p2_y);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_p2.y);
+	qc::WriteCoord (to::everyone (), cu_p2.y);
 	// WriteCoord (cu_MSG_ALL, cu_p2_z);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_p2.z);
+	qc::WriteCoord (to::everyone (), cu_p2.z);
 	// }
 }
 

@@ -51,6 +51,8 @@ typedef struct sfx_s
 	signed char	mixcat;	/* QVR: its category (quakevr/data/sound_categories.txt) */
 	signed char	mixown;	/* QVR: ... when the player himself plays it */
 	float	mixpeak;	/* QVR: its loudest sample, 0..1 (0: not measured yet): the mixer's meters */
+	short	hashhead;	/* QVR: the first sound whose name's hash is this slot's number, as slot + 1 (0: none) */
+	short	hashnext;	/* QVR: the next sound of this one's own hash, as slot + 1 (vr/iw/snd_dma_sfxlist.c) */
 	// QVR END
 } sfx_t;
 

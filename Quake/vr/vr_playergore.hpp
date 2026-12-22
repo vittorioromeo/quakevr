@@ -15,6 +15,11 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::playergore
 {
 
@@ -89,7 +94,7 @@ void forgetOther(int ent);
 [[nodiscard]] int othersBleeding();
 
 // Once a frame (vr_view.cpp, after the wounds): the drips (every drawn seat's own player's, each in his seat).
-void frame();
+void frame(const WorldStep& step);
 // sysseat (vr_seat_test): the current seat's own player's wounds dripping (its part: 0 none).
 [[nodiscard]] int ownWounds();
 

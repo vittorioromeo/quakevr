@@ -18,6 +18,7 @@
 #include "gview/player.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_gibblast.h"
 #include "vr/vr_shared_world.hpp"
 
@@ -3069,15 +3070,15 @@ void player_touch ()
 				// sound(self,CHAN_WEAPON,"enforcer/enfstop.wav", 1, ATTN_NORM);
 				qc::sound (G->self, G->TRUE_, qstr::enforcer_enfstop_wav, 1.0f, G->TRUE_);
 				// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-				qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 				// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-				qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+				qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 				// WriteVec3(MSG_BROADCAST, other.origin);
-				bi::WriteVec3 (G->cVR_OffHand, E (G->other)->origin);
+				qc::WriteVec3 (to::everyoneLossy (), E (G->other)->origin);
 				// WriteByte(MSG_BROADCAST, 230);
-				qc::WriteByte (G->cVR_OffHand, 230.0f);
+				qc::WriteByte (to::everyoneLossy (), 230.0f);
 				// WriteByte(MSG_BROADCAST, 5);
-				qc::WriteByte (G->cVR_OffHand, 5.0f);
+				qc::WriteByte (to::everyoneLossy (), 5.0f);
 				// shield_spawn (self, v_forward);
 				qc::shield_spawn (G->self, G->v_forward);
 			}

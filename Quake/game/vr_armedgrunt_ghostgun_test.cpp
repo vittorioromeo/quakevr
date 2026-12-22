@@ -7,7 +7,9 @@
 //     shot after it
 //   2 disarmed while down (VR_AG_DropHeld): no shot after, it gets up
 //   3 its weapon unseen while down (its model gone): no shot after, refusals counted, it gets up
-//   4 kept down long (vr_knockdown_time 40 s): fires, then none past vr_agrunt_ragfire_downmax, up by it (forced)
+//   4 kept down long (vr_knockdown_time 40 s): fires, then none past vr_agrunt_ragfire_downmax, up by it (forced). One that
+//     fell with its gun's barrel through its own body (ragclear) or pointing away rightly fires none: knocked down again,
+//     a quarter turn on, at most kFalls times, all but the shot asked of each
 #include "game_rt.h"
 #include "game_bi.h"
 #include "decls/base.h"
@@ -30,12 +32,14 @@ using game::Str;
 
 constexpr int kCases = 5;
 constexpr int kMsgs = 8;
+constexpr int kFalls = 4; // (case 4)
 constexpr float kDownMax = 6.0f; // (vr_agrunt_ragfire_downmax for cases 1 and 4)
 constexpr float kSlack = 4.0f; // s: its get-up (rising, an active get-up's frames) after it is due
 
 struct GhostGun
 {
 	int cases; // the case running
+	int falls; // case 4: its falls so far that left it no shot
 	float t0; // when this step began (the knockdown, in step 2)
 	float seen; // vr_ag_rf_fired as last seen
 	int shots; // shots since the knockdown
@@ -131,7 +135,7 @@ void VR_AGGG_Frame ()
 	{
 		if (!E (g_)->takedamage || G->time < gg.t0 + 0.3f)
 			return; // (its arms posed and sent first)
-		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f));
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f + 90.0f * (float)gg.falls));
 		qc::VR_Knockdown_Start (g_);
 		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f);
 		E (p)->flags = (float)((int)E (p)->flags & ~64);
@@ -205,6 +209,16 @@ void VR_AGGG_Frame ()
 	const int unheld = ragfireStats ().unheld - gg.stats0.unheld;
 	const bool up = gg.rose >= 0.0f && gg.rose <= UpBy (c);
 	bool ok = up;
+	const int heldOff = (ragfireStats ().offCone - gg.stats0.offCone) + (ragfireStats ().blocked - gg.stats0.blocked);
+	if (c == 4 && ok && gg.firstShot < 0.0f && gg.shotsAfter == 0 && forced >= 1 && heldOff > 0 && gg.falls < kFalls - 1)
+	{
+		gg.falls++;
+		qc::VR_AGT_Remove (g_);
+		G->vr_agt_grunt = G->world;
+		G->vr_agt_step = 0.0f;
+		return;
+	}
+	gg.falls = 0;
 	switch (c)
 	{
 		case 0:
@@ -227,7 +241,7 @@ void VR_AGGG_Frame ()
 	snprintf (what,
 	          sizeof gg.msgs[0],
 	          "ghostgun: %s: up %.1f s (by %.1f), shots %d (first %.1f s), %d after its event at %.1f s; think kept %d, "
-	          "forced %d (think lost %d), refused unheld %d, weapon record gone %d",
+	          "forced %d (think lost %d), refused unheld %d, weapon record gone %d, held off (pointing away, blocked) %d",
 	          kNames[c],
 	          gg.rose,
 	          UpBy (c),
@@ -239,7 +253,8 @@ void VR_AGGG_Frame ()
 	          forced,
 	          lost,
 	          unheld,
-	          gg.propGone ? 1 : 0);
+	          gg.propGone ? 1 : 0,
+	          heldOff);
 	qc::VR_AGT_Check (Str (PR_SetEngineString (what)), ok ? 1.0f : 0.0f);
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;

@@ -1,6 +1,7 @@
 // vr_weather.cpp -- each map's weather: its file, what applies now (vr_weather.hpp).
 
 #include "vr_weather.hpp"
+#include "vr_framestep.hpp"
 
 #include "tunables/vr_tunables_rain.hpp"
 #include <glm/common.hpp>
@@ -700,7 +701,7 @@ void prepareLight()
     rainmap::lightIfMade();
 }
 
-void frame()
+void frame(const WorldStep&)
 {
     const client_state_t& client = seat::currentCtx().client();
     const bool            here   = client.worldmodel && cls.state == ca_connected;
@@ -793,6 +794,14 @@ void bindWet()
                        buf,
                        reinterpret_cast<GLintptr>(ofs),
                        static_cast<GLsizeiptr>(sizeof(b)));
+}
+
+void frame(const SeatStep& own)
+{
+    if (raining() && rainmap::ready())
+    {
+        rain::roof(own);
+    }
 }
 
 void drawTranslucent()

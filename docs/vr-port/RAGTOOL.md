@@ -5,8 +5,8 @@ it, watch it slowed, paused or stepped with its skeleton, joint limits, motor ta
 it, and tune the settings that drive it live, grouped by behaviour, saved as presets you can promote to defaults.
 
 It is the game itself in a mode, not a copy: the behaviours are set going through the same calls the game and its tests
-make (`vr_ragdoll_act`, `vr_knockdown_test`, QC's parry stagger, the toolgun physgun's hold standing in for a hand),
-and the physics, the drive and the rigs are the game's (`vr_ragactive.cpp`, `vr_ragstruggle.cpp`,
+make (`vr_ragdoll_act`, `vr_knockdown_test`, the game's parry stagger, the toolgun physgun's hold standing in for a
+hand), and the physics, the drive and the rigs are the game's (`vr_ragactive.cpp`, `vr_ragstruggle.cpp`,
 `vr_box3d_knockdown.cpp`, `vr_ragdoll.cpp`, `vr_ad_rigs.inc`). With the tool off nothing of it runs.
 
 The server runs the simulation and commands in `Quake/vr/vr_ragtool.cpp`. The menu and server share
@@ -67,7 +67,7 @@ The lines are drawn over the flat view (x-ray), as a headset draws them in its e
 Each starts on a fresh, standing subject. stand, stagger (shove stagger and balance walk), stagger_fall, shove1 /
 shove2 (the game's own one- and two-hand shove from Push From), knockdown, getup, rollover (knocked down from behind, on
 his face, then up at once: the get-up's roll over), crawl, crawl_legless, death, stumble, flinch, knee, hit_stagger (a
-strong blow's stagger), parry (QC's `VR_Parry_Ragdoll`), struggle / lift / drag (knocked down, then held by the virtual
+strong blow's stagger), parry (`VR_Parry_Ragdoll`), struggle / lift / drag (knocked down, then held by the virtual
 hand at Hold; lift raises it 40 units, drag pulls it 64 towards Push From: Hold Arm for the arm drag's upright), flail
 (taken by the chest and lifted: the flail in the hands), guard, lava (the dying flail), drown, throw.
 
@@ -108,7 +108,7 @@ lines are the values to put in `vr_cvars.inc`.
 
 ## Headless checks
 
-`scratch/ragtool_test.py` in the agent worktree (not committed) ran: `-ragtool` launch flat, the grunt and AD's death
-knight through every behaviour, a parameter edit (the legs' motors off) against three default runs, and a preset
-save/reset/load round trip. Commands for scripts: `vr_ragtool_play <name>`, `vr_ragtool_spawn <class|label|row>`,
-`vr_ragtool_status`, `vr_ragtool_pause [0|1]`, `vr_ragtool_step [frames]`.
+A one-off script (not kept) ran: `-ragtool` launch flat, the grunt and AD's death knight through every behaviour, a
+parameter edit (the legs' motors off) against three default runs, and a preset save/reset/load round trip. Commands for
+scripts: `vr_ragtool_play <name>`, `vr_ragtool_spawn <class|label|row>`, `vr_ragtool_status`, `vr_ragtool_pause [0|1]`,
+`vr_ragtool_step [frames]`.

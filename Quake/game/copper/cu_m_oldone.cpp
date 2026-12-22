@@ -8,6 +8,7 @@
 #include "gview/copper/cu_m_oldone.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -840,9 +841,9 @@ void cu_shub_set_viewpoints (Ent self)
 		bi::remove (Ent (cu_pl));
 	}
 	// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (cu_MSG_ALL, cu_string_null);
-	qc::WriteString (G->VR_ATT_DAGGER_, G->cu_string_null);
+	qc::WriteString (to::everyone (), G->cu_string_null);
 	// cu_move_players_to_intermission();
 	qc::cu_move_players_to_intermission ();
 	// }
@@ -905,15 +906,15 @@ void cu_shub_finale_2 (Ent self)
 	// cu_o = self.origin + 100 * v_forward;
 	cu_o = self->origin + (100.0f * G->v_forward);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteCoord (cu_MSG_BROADCAST, cu_o_x);
-	qc::WriteCoord (G->cVR_OffHand, cu_o.x);
+	qc::WriteCoord (to::everyoneLossy (), cu_o.x);
 	// WriteCoord (cu_MSG_BROADCAST, cu_o_y);
-	qc::WriteCoord (G->cVR_OffHand, cu_o.y);
+	qc::WriteCoord (to::everyoneLossy (), cu_o.y);
 	// WriteCoord (cu_MSG_BROADCAST, cu_o_z);
-	qc::WriteCoord (G->cVR_OffHand, cu_o.z);
+	qc::WriteCoord (to::everyoneLossy (), cu_o.z);
 	// sound (self.enemy, cu_CHAN_VOICE, "misc/r_tele1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self->enemy, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
 	// self.nextthink = time + 2;
@@ -1070,15 +1071,15 @@ void cu_shub_finale_4 ()
 		// serverflags = 0; // clear all the runes and stuff
 		G->serverflags = 0.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+		qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (cu_MSG_ALL, self.noise4);
-		qc::WriteString (G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise4.bits ())));
+		qc::WriteString (to::everyone (), game::Str (QI (E (G->self)->noise4.bits ())));
 		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+		qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 		// WriteByte (cu_MSG_ALL, 2);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+		qc::WriteByte (to::everyone (), 2.0f);
 		// WriteByte (cu_MSG_ALL, 2);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+		qc::WriteByte (to::everyone (), 2.0f);
 	}
 	// remove (self);
 	bi::remove (G->self);

@@ -903,7 +903,7 @@ TexMgr_NormalCacheBuild, TexMgr_SkinNormalsKey -- the normal maps made from skin
 The build: NORMALCACHE_VERSION, BUMPED whenever a change could make another normal map from the same inputs: the maker
 here (TexMgr_SkinToNormals and its constants) or the islands' mask (vr_modelload.cpp, Mod_SkinIslandsMalloc). Until
 2026-10-16 it was this file's compile time: every new build made every skin's normal map again in its first session
-(PROFILE_20261016 B6). vr_normalmap_cache 2 makes them anyway and compares (a forgotten bump shows as differing).
+(PROFILE_20261016 B6).
 The key: a hash (64 bits: FNV-1a, the texels and the mask by wideHash since v2) of all that TexMgr_SkinToNormals reads:
 the texels, their size, the heights or not, the texels per unit, and the islands' mask.
 ================
@@ -1076,7 +1076,6 @@ struct SkinNormalJob
     unsigned long long key         = 0;
     int                read        = 0; // readRgbaAt's: 1 read, 2 none, 3 amiss (0: not looked)
     double             readSeconds = 0.0;
-    int                same        = -1; // vr_normalmap_cache 2: made, and the same as the file (1) or not (0)
     SkinNormalStats    st{};
     double             ms = 0.0;
 };
@@ -1110,7 +1109,7 @@ static void TexMgr_SkinNormalsRun(SkinNormalJob& j)
         j.read = qvr::diskcache::readRgbaAt(j.folder, j.key, cached.data(), j.width, j.height, j.readSeconds);
         hit    = j.read == 1;
     }
-    if (hit && j.cache == 1)
+    if (hit)
         ZA_MEMCPY(j.data.data(), cached.data(), n);
     else
     {
@@ -1136,8 +1135,6 @@ static void TexMgr_SkinNormalsRun(SkinNormalJob& j)
                                     j.texelsperunit,
                                     scratch.data());
         }
-        if (hit) // vr_normalmap_cache 2: made anyway, and compared
-            j.same = ZA_MEMCMP(j.data.data(), cached.data(), n) == 0;
         VR_HeapFree(made);
     }
     j.ms = (Sys_DoubleTime() - t0) * 1000.0;
@@ -1222,14 +1219,12 @@ static void TexMgr_SkinNormalsCommit(PendingSkinNormal& p)
         qvr::diskcache::noteRgbaRead(qvr::diskcache::Product::NormalMaps, j.read, j.data.size(), j.readSeconds, "(a skin)");
     if (!j.skin)
         VR_TimeAdd("normal maps made from textures (on jobs)", j.ms / 1000.0);
-    else if (j.read == 1 && j.cache == 1)
+    else if (j.read == 1)
         VR_TimeAdd("normal maps of skins read from the cache (on jobs)", j.ms / 1000.0);
     else
     {
         TexMgr_PrintSkinStats(j.st);
-        if (j.same >= 0)
-            VR_NormalCacheChecked(j.same, p.glt->name);
-        else if (j.cache)
+        if (j.cache)
             VR_NormalCacheStore(TexMgr_NormalCacheBuild(), j.key, j.data.data(), j.width, j.height);
         VR_TimeAdd("normal maps made from skins (on jobs)", j.ms / 1000.0);
     }
@@ -1329,7 +1324,7 @@ extern "C" int VR_MakeNormalMap(gltexture_t* glt, byte* data, int kind, int worl
                                            : 0;
             byte* cached = cache ? (byte*)Hunk_Alloc(n) : NULL;
             hit          = cache && VR_NormalCacheLoad(TexMgr_NormalCacheBuild(), key, cached, glt->width, glt->height);
-            if (hit && cache == 1)
+            if (hit)
                 ZA_MEMCPY(data, cached, n);
             else
             {
@@ -1344,13 +1339,11 @@ extern "C" int VR_MakeNormalMap(gltexture_t* glt, byte* data, int kind, int worl
                                      texelsperunit,
                                      st);
                 TexMgr_PrintSkinStats(st);
-                if (hit) // vr_normalmap_cache 2: made anyway, and compared
-                    VR_NormalCacheChecked(ZA_MEMCMP(data, cached, n) == 0, glt->name);
-                else if (cache)
+                if (cache)
                     VR_NormalCacheStore(TexMgr_NormalCacheBuild(), key, data, glt->width, glt->height);
             }
             Hunk_FreeToLowMark(cmark);
-            VR_TimeAdd(hit && cache == 1 ? "normal maps of skins read from the cache" : "normal maps made from skins",
+            VR_TimeAdd(hit ? "normal maps of skins read from the cache" : "normal maps made from skins",
                        Sys_DoubleTime() - t0);
         }
         else

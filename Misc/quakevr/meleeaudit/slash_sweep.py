@@ -1,4 +1,4 @@
-"""Melee audit (docs/vr-port/MELEE_AUDIT_1211.md), part 2: the player's slashes swept across a standing body.
+"""Melee audit (docs/vr-port/archive/MELEE_AUDIT_1211.md), part 2: the player's slashes swept across a standing body.
 
 python slash_sweep.py gen <outdir>      writes the mock hand plays (vr_mock_play files) and run_<set>.txt scripts
 python slash_sweep.py report <qlog>...  reads the game's console logs (developer 1, vr_debug_axestick 1) per case

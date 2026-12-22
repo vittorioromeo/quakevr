@@ -51,7 +51,6 @@ haptic-direct Quake/vr/vr_shock.cpp 1  # ungated or combined-condition be->hapti
 
 # --- qcvm-push: use progs::ServerVm vm; (vr_progs.hpp)
 qcvm-push Quake/vr/vr_box3d_diag_player.cpp 1  # Regression fixture deliberately clears the VM for render-time foothold traces. ServerVm would hide the crash.
-qcvm-push Quake/vr/vr_builtins.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_crates.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_debris.cpp 1  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
 qcvm-push Quake/vr/vr_hitmodel_diag.cpp 3  # manual PR_PushQCVM pair (ROUND23 A2: not on progs::ServerVm yet)
@@ -85,22 +84,10 @@ fixed-player Quake/vr/vr_toolsync_server_test.cpp 1  # Two-seat synchronization 
 
 # --- cvar-by-name: use the cvar_t directly: vr_x.value
 
-# --- qc-cvar-by-name: use cvar_hget(cvarh_<name>) (QC/vr_cvars.qc; run qvr_checks cvars_qc (Tools/qvr_checks))
-
 # --- field-by-name: use progs::fields().x (add the field to vr_fields.inc)
 field-by-name Quake/vr/vr_portals.cpp 1  # `mangle`: also read with non-VR progs (ROUND23 A2, left on purpose)
 field-by-name Quake/vr/vr_progs.cpp 5  # the binder itself: mh_* fields and the isVrProgs probe
 field-by-name Quake/vr/vr_edictindex.cpp 1  # nextthink2: its watch is set up before VR_OnProgsLoaded fills progs::fields()
-
-# --- qc-find-player: use VR_Player() / VR_NextPlayer(p) (QC/vr_util.qc)
-
-# --- qc-math-copy: use VR_Cross, VR_Wrap180, clamp, VR_Lerp, VR_Smooth, VR_SegmentDistance(Eps) (QC/vr_util.qc)
-
-# --- qc-test-check: use VR_Test_Begin/Check/Verdict (QC/vr_testutil.qc) or the VR_AGT_* harness
-
-# --- qc-test-tally: use VR_Test_Begin(Flags)/Check/Verdict's tally (QC/vr_testutil.qc)
-
-# --- qc-test-verdict: use VR_Test_Verdict (QC/vr_testutil.qc)
 
 # --- cpp-test-verdict: use testkit::Tally / testkit::verdict (vr_testkit.hpp)
 cpp-test-verdict Quake/vr/vr_testkit.hpp 1  # canonical
@@ -123,13 +110,6 @@ sh-test-copy Misc/quakevr/pickup_mag_test.sh 1  # not migrated yet (design revie
 sh-test-copy Misc/quakevr/reload/voice_20261012_test.sh 1  # not migrated yet (design review 7: one test harness)
 sh-test-copy Misc/quakevr/weapon_catch_test.sh 1  # not migrated yet (design review 7: one test harness)
 sh-test-copy Misc/quakevr/xr_runtime_test.sh 1  # not migrated yet (design review 7: one test harness)
-
-# --- qc-hit-fx: the impact table (QC/vr_crates.qc VR_ImpactFx, VR_MaterialOf; Quake/vr/vr_impacts.cpp)
-
-# --- qc-material-ladder: the impact table (QC/vr_crates.qc VR_ImpactFx, VR_MaterialOf; Quake/vr/vr_impacts.cpp)
-# --- qc-test-spawn: use VR_Test_Spawn (QC/vr_testutil.qc)
-
-# --- qc-busy-hand: use VR_Hand_Free(player, hand, VR_HANDFREE_* exceptions) (QC/vr_wpnforcegrab.qc)
 
 # --- cpp-qc-constant: a QC constant is a #define in a Quake/vr/*_shared.h both include, not a literal copy
 # (qcConstants[], vr_agpose.cpp: no values now, read from the progs by name, progs::globalVec; ROUND23, "One hit record, part 5")
@@ -163,6 +143,327 @@ gl-program-no-twin Quake/vr/vr_foveated.cpp 2  # foveation's debug overlay (debu
 gl-program-no-twin Quake/vr/vr_dynres.cpp 2  # dynamic resolution's load test (a test aid); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_ropeshadow.cpp 1  # ropeshadow: the ropes' shadow tubes, depth only into the shadow atlas: drawn per light, not an eye's view (no twin needed); made in the map's load (VR_NewMap prewarm)
 
+# --- The game code (Quake/game). These rules read QC/*.qc, a folder that is gone, from 29 November to
+# 22 December 2026 (ARCHITECTURE_GUARDS.md, step 1): the counts are that day's.
+
+# --- game-cvar-by-name: use qbi::cvar_hget (G->cvarh_<name>), or the cvar_t itself (vr_x.value)
+game-cvar-by-name Quake/game/ad/ad_ai_ammoresist.cpp 7  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_chaosmode.cpp 9  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_client.cpp 7  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_client_camera.cpp 2  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_client_evilmode.cpp 2  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_func.cpp 1  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_misc_camera.cpp 2  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_mon_pyro.cpp 2  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_monsters.cpp 1  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_settings.cpp 21  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_subs_soc.cpp 2  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_triggers.cpp 4  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/ad/ad_world.cpp 8  # Arcane Dimensions' own code
+game-cvar-by-name Quake/game/copper/cu_client.cpp 2  # Copper's own code
+game-cvar-by-name Quake/game/copper/cu_dev.cpp 2  # Copper's own code
+game-cvar-by-name Quake/game/copper/cu_m_boss.cpp 1  # Copper's own code
+game-cvar-by-name Quake/game/copper/cu_monsters.cpp 4  # Copper's own code
+game-cvar-by-name Quake/game/copper/cu_t_level.cpp 6  # Copper's own code
+game-cvar-by-name Quake/game/copper/cu_t_void.cpp 2  # Copper's own code
+game-cvar-by-name Quake/game/copper/cu_triggers.cpp 1  # Copper's own code
+game-cvar-by-name Quake/game/copper/cu_world.cpp 3  # Copper's own code
+game-cvar-by-name Quake/game/dwell/dw_items.cpp 2  # Dwell's own code
+game-cvar-by-name Quake/game/dwell/dw_test.cpp 5  # Dwell's own code
+game-cvar-by-name Quake/game/vr_ad_guns_defs.cpp 1  # a name put together
+game-cvar-by-name Quake/game/vr_agarmor_test.cpp 2  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_agdrop_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_ammosync_test.cpp 2  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_arena_perks_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_arena_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_armedgrunt_gunbody_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_armedgrunt_preparry_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_armedgrunt_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_armedknight_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_armedrepl_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_corpsegun_test.cpp 2  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_gunlevel_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_infectdog_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_smallgibs_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_sysbayonet_test.cpp 1  # a name put together or kept for the test's end
+
+# --- game-find-player: walk the players with VR_Player () / VR_NextPlayer (p) (vr_util.cpp); not read in the test files
+game-find-player Quake/game/ad/ad_ai_subs.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_func.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_misc.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_mon_bossfiretop.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_mon_bossidchthon.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_mon_bossidshub.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_part_generate.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_settings.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_targets.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/ad/ad_triggers.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/client.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/combat.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/copper/cu_plats.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/copper/cu_t_level.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/copper/cu_t_tele.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/dwell/dw_bosses.cpp 6  # a QuakeC walk over the players, translated
+game-find-player Quake/game/dwell/dw_items.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/fight.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/frikbot/bot_misc.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/hip_decoy.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/hip_misc.cpp 3  # a QuakeC walk over the players, translated
+game-find-player Quake/game/honey_endcam.cpp 8  # a QuakeC walk over the players, translated
+game-find-player Quake/game/honey_monsters.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/items.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/orig_mon_boss.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/orig_mon_oldone.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/rogue_lavaman.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/rogue_s_wrath.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/rogue_teamplay.cpp 18  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_ad_bridge.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_ad_monsters.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_ad_player.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_aimcone.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_arena.cpp 8  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_arena_director.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_arena_perks.cpp 6  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_armedgrunt_dazzle.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_armedgrunt_guard.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_armedgrunt_parry.cpp 6  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_armedgrunt_play.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_armedgrunt_pose.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_armedrepl.cpp 6  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_attrs.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_burning.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_chainsaw.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_crates.cpp 3  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_deadanim.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_disarmviz.cpp 3  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_dmloose.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_dummy.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_enemyshove.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_grapple.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_hitreact.cpp 3  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_kdtrig.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_knockdown.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_chthon.cpp 5  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_defs.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_infected.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_shub.cpp 9  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_shub_zombie.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_triggers.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_upgrades.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg3_weapons.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg_horde.cpp 16  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg_triggers.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_mg_world.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_playerdisarm.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_playerdisarm_grab.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_quoth.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_ragimpact.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_run.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_skewer.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_stealth.cpp 2  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_trailer.cpp 5  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_tutorial.cpp 6  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_util.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_weaponutil.cpp 1  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_wornpack.cpp 2  # a QuakeC walk over the players, translated
+
+# --- game-first-player: the player it is about (activator, owner, enemy, the nearest) or all of them; not read in the test files
+game-first-player Quake/game/ad/ad_ai_subs.cpp 1  # Arcane Dimensions' own code
+game-first-player Quake/game/ad/ad_misc.cpp 1  # Arcane Dimensions' own code
+game-first-player Quake/game/ad/ad_mon_bossfiretop.cpp 1  # Arcane Dimensions' own code
+game-first-player Quake/game/ad/ad_mon_bossidchthon.cpp 2  # Arcane Dimensions' own code
+game-first-player Quake/game/ad/ad_part_generate.cpp 2  # Arcane Dimensions' own code
+game-first-player Quake/game/ad/ad_targets.cpp 1  # Arcane Dimensions' own code
+game-first-player Quake/game/copper/cu_client.cpp 2  # Copper's own code
+game-first-player Quake/game/copper/cu_monsters.cpp 2  # Copper's own code
+game-first-player Quake/game/copper/cu_subs_tgt.cpp 1  # Copper's own code
+game-first-player Quake/game/copper/cu_t_ctrl.cpp 1  # Copper's own code
+game-first-player Quake/game/dwell/dw_bosses.cpp 1  # a loop: the walk's variable is set a line later (one site)
+game-first-player Quake/game/hip_decoy.cpp 1  # Armagon's ending: the decoy wears player 1's colours, as the mod has it
+game-first-player Quake/game/items.cpp 1  # a box rolled by the map: is a player in yet (the loot itself asks the party, VR_Loot_Eligible)
+game-first-player Quake/game/rogue_s_wrath.cpp 1  # the Overlord's jump round player 1, as the mod has it
+game-first-player Quake/game/vr_ad_bridge.cpp 1  # is a player in yet
+game-first-player Quake/game/vr_ad_monsters.cpp 1  # a boss from the dispenser woken by no player: somebody must be the activator
+game-first-player Quake/game/vr_arena.cpp 4  # the arena in co-op: agent/review1222w4-F (places, foes and drops look at every player)
+game-first-player Quake/game/vr_arena_coop.cpp 1  # where VR_ARENA_PlayerTurn's round of all the living starts
+game-first-player Quake/game/vr_arena_perks.cpp 1  # the arena in co-op: agent/review1222w4-F (no perk cards there)
+game-first-player Quake/game/vr_arena_supply.cpp 1  # the arena in co-op: agent/review1222w4-F
+game-first-player Quake/game/vr_armedgrunt_pose.cpp 2  # the Rig Studio's live preview: god and notarget for the one who poses
+game-first-player Quake/game/vr_armedrepl.cpp 4  # is a player in yet
+game-first-player Quake/game/vr_attrs.cpp 1  # a console tool: the monster nearest to player 1
+game-first-player Quake/game/vr_crates.cpp 1  # is a player in (who broke it or the party decides what is inside)
+game-first-player Quake/game/vr_deadanim.cpp 1  # a test aid behind a cvar
+game-first-player Quake/game/vr_flatgrenade.cpp 1  # a test aid behind a cvar
+game-first-player Quake/game/vr_hitreact.cpp 1  # a test aid behind a cvar
+game-first-player Quake/game/vr_kdtrig.cpp 2  # a test aid behind a cvar
+game-first-player Quake/game/vr_mg3_chthon.cpp 1  # woken by no player: somebody must be the activator
+game-first-player Quake/game/vr_mg3_defs.cpp 1  # is a player in yet
+game-first-player Quake/game/vr_mg3_shub.cpp 9  # Machine Games' fight, as the mod has it: what has no enemy yet takes player 1 (one line: solo only)
+game-first-player Quake/game/vr_mg3_shub_zombie.cpp 1  # Machine Games' fight, as the mod has it
+game-first-player Quake/game/vr_mg3_upgrades.cpp 1  # is a player in yet
+game-first-player Quake/game/vr_run.cpp 1  # a test aid behind a cvar
+game-first-player Quake/game/vr_trailer.cpp 1  # the trailer scenes' log
+game-first-player Quake/game/vr_tutorial.cpp 4  # a spawner or trap nobody's touch set off; a checkpoint's save (single player only) and its test aid
+game-first-player Quake/game/vr_util.cpp 7  # canonical: VR_Player, VR_PlayerAlive and their QuakeC call shims
+game-first-player Quake/game/vr_weaponutil.cpp 1  # FindEntPlayerForDrop: nobody killed it, the party decides (VR_Loot_Eligible)
+
+# --- game-math-copy: use geom:: (vr_geom.hpp), or vr_util.cpp's VR_Cross, VR_Wrap180, clamp, VR_Lerp, VR_Smooth, VR_SegmentDistance(Eps)
+game-math-copy Quake/game/vr_armedgrunt_play.cpp 1  # from the QuakeC: not merged
+game-math-copy Quake/game/vr_armedgrunt_pose.cpp 2  # from the QuakeC: not merged
+game-math-copy Quake/game/vr_melee_bash.cpp 1  # from the QuakeC: not merged
+game-math-copy Quake/game/vr_reload.cpp 1  # from the QuakeC: not merged
+game-math-copy Quake/game/vr_reload_test.cpp 1  # from the QuakeC: not merged
+game-math-copy Quake/game/vr_revolver.cpp 2  # from the QuakeC: not merged
+game-math-copy Quake/game/vr_util.cpp 5  # canonical
+
+# --- game-test-check: use VR_Test_Begin/Check/Verdict (vr_testutil.cpp), testkit::Tally (vr_testkit.hpp) or the VR_AGT_* harness
+game-test-check Quake/game/hip_clock_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_ad_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_ad_upgrades_test.cpp 3  # the test's own
+game-test-check Quake/game/vr_agarmor_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_agdrop_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_agposecache_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_aihear_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_ammosync_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_arena_coop_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_arena_perks_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_arena_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_armedgrunt_altammo_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_armedgrunt_ammo_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_armedgrunt_parry_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_armedgrunt_ragaim_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_armedgrunt_shot_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_armedgrunt_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_armedrepl_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_bayonet3_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_bayothrow_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_bladedrop_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_bladeprop_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_blades_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_bulletorigin_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_corpsegun_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_crucified_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_elitereload_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_embedghost_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_fgaim_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_flaregun_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_gunlevel_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_holdpoint_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_humscheme_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_infectdog_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_magmom_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_mg_world_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_momentum_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_mpgame_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_mpwpnhands_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_pitkill_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_pouchkinds_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_propbayonet_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_propguns_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_reload_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_smallgibs_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysaudit_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysauditb2_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysbayonet_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_syshands2_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_syshands_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysitems2_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysitems_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysprefs_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_systhrow_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysweap2_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_sysweap_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_testutil.cpp 1  # canonical: VR_Test_Check
+game-test-check Quake/game/vr_vrblade_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_wpnany_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_wpnstate_test.cpp 1  # the test's own
+game-test-check Quake/game/weaponident_test.cpp 1  # the test's own
+
+# --- game-test-tally: use VR_Test_Begin(Flags)/Check/Verdict's tally (vr_testutil.cpp) or testkit::Tally (vr_testkit.hpp)
+game-test-tally Quake/game/vr_humrepl_test.cpp 1  # the test's own
+
+# --- game-test-verdict: use VR_Test_Verdict (vr_testutil.cpp) or testkit::verdict (vr_testkit.hpp)
+game-test-verdict Quake/game/vr_aihear_test.cpp 5  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_bayonet3_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_bayothrow_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_bladedrop_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_bladeprop_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_blades_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_crucified_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_elitereload_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_embedghost_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_holdpoint_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_humrepl_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_magmom_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_momentum_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_mpwpnhands_test.cpp 2  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_pitkill_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_propbayonet_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_propguns_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_syshands2_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_sysprefs_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_vrblade_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_wpnany_test.cpp 1  # the test's own (most: the line of a test without a player)
+game-test-verdict Quake/game/vr_wpnstate_test.cpp 1  # the test's own (most: the line of a test without a player)
+
+# --- game-hit-fx: the impact table (vr_crates.cpp VR_ImpactFx, VR_MaterialOf; Quake/vr/vr_impacts.cpp)
+game-hit-fx Quake/game/buttons.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/combat.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/dwell/dw_items.cpp 1  # Dwell's own code
+game-hit-fx Quake/game/player.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/rogue_mult_wpn.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_ad_enemyguns.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_agarmor.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_armedgrunt_parry.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_armedgrunt_shot.cpp 4  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_carry.cpp 4  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_crates.cpp 2  # canonical: a crate's own splinters
+game-hit-fx Quake/game/vr_crowbar.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_decap.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_grapple.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_grenade.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_hotblade.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_juice.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_limbs.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_mg3_chthon.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_playerdisarm.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_tutorial.cpp 1  # from before the impact table, or no hit
+game-hit-fx Quake/game/vr_walltorch.cpp 2  # from before the impact table, or no hit
+game-hit-fx Quake/game/weapons.cpp 7  # from before the impact table, or no hit
+
+# --- game-material-ladder: the impact table (vr_crates.cpp VR_ImpactFx, VR_MaterialOf; Quake/vr/vr_impacts.cpp)
+game-material-ladder Quake/game/vr_ad_enemyguns_test.cpp 1  # from before the impact table, or a test of it
+game-material-ladder Quake/game/vr_carry.cpp 1  # from before the impact table, or a test of it
+game-material-ladder Quake/game/vr_crates.cpp 9  # canonical: VR_MaterialOf and what it is made of
+game-material-ladder Quake/game/vr_melee_bash.cpp 1  # from before the impact table, or a test of it
+game-material-ladder Quake/game/vr_mg_world_test.cpp 1  # from before the impact table, or a test of it
+game-material-ladder Quake/game/vr_sysaudit_test.cpp 1  # from before the impact table, or a test of it
+game-material-ladder Quake/game/vr_systems_test.cpp 2  # from before the impact table, or a test of it
+game-material-ladder Quake/game/weapons.cpp 3  # from before the impact table, or a test of it
+
+# --- game-test-spawn: use VR_Test_Spawn (vr_testutil.cpp)
+game-test-spawn Quake/game/buttons.cpp 1  # from the QuakeC
+game-test-spawn Quake/game/vr_testutil.cpp 1  # canonical: VR_Test_Spawn
+
+# --- game-busy-hand: use VR_Hand_Free (player, hand, VR_HANDFREE_* exceptions) (vr_wpnforcegrab.cpp)
+game-busy-hand Quake/game/vr_axestick_test.cpp 26  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_carry.cpp 22  # canonical: the hand's slot itself (VR_Hand_*)
+game-busy-hand Quake/game/vr_embed_edge_test.cpp 16  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_embed_test.cpp 14  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_embeddual_test.cpp 2  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_embedhold.cpp 18  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_flatembedwalk_test.cpp 2  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_flatgrab.cpp 12  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_flatgrenade.cpp 8  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_handgrabutil.cpp 2  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_holdpoint_test.cpp 2  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_melee_params.cpp 2  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_propfire.cpp 2  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_reload.cpp 4  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/vr_wpnforcegrab.cpp 8  # canonical: VR_Hand_Free, and the lock's own code
+game-busy-hand Quake/game/vr_wpnholster.cpp 6  # from before VR_Hand_Free, or a test of the slot itself
+game-busy-hand Quake/game/weapons.cpp 2  # from before VR_Hand_Free, or a test of the slot itself
+
 # --- game-chain: use RadiusList (Quake/game/vr_radiuslist.h): the search's own list
 game-chain Quake/game/vr_radiuslist.h 1  # SharedChain: the imported blasts that walk QuakeC's shared chain as their mod does (each use says which)
 game-chain Quake/game/copper/cu_utility.cpp 11  # Copper's own chains (cu_findalltargets, cu_findradiusplus and the like), linked by itself
@@ -170,3 +471,339 @@ game-chain Quake/game/copper/cu_dev.cpp 1  # Copper's developer command walking 
 game-chain Quake/game/copper/cu_fx.cpp 7  # Copper's target_fade keeps its faders linked through .chain
 game-chain Quake/game/hip_subs.cpp 2  # hipnotic's CopyEnt copies every field
 game-chain Quake/game/vr_mg_rope.cpp 10  # Dawn of the Machine's ropes: their segments linked for good (never found by a search: SOLID_NOT)
+
+# --- seat-index: take the seat as a parameter; a count only falls (seat::current () and currentCtx (): the seat_state check). None in the files that pose and draw bodies
+seat-index Quake/cl_demo.c 2  # 2 engine code of the current client
+seat-index Quake/cl_host.c 1  # 1 engine code of the current client
+seat-index Quake/cl_main.c 9  # 9 engine code of the current client
+seat-index Quake/cl_parse.c 4  # 4 engine code of the current client
+seat-index Quake/client.h 1  # 1 engine code of the current client
+seat-index Quake/console.c 2  # 2 engine code of the current client
+seat-index Quake/gl_model_view.c 1  # 1 engine code of the current client
+seat-index Quake/gl_rmain.c 1  # 1 engine code of the current client
+seat-index Quake/gl_rmisc.c 1  # 1 engine code of the current client
+seat-index Quake/gl_screen.c 4  # 4 engine code of the current client; the one view's picture (VR_FlatRenderView)
+seat-index Quake/in_sdl.c 11  # 11 engine code of the current client
+seat-index Quake/keys.c 3  # 3 engine code of the current client
+seat-index Quake/menu.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/cl_main_seats.c 3  # 3 engine code of the current client
+seat-index Quake/vr/iw/console_notifylines.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/gl_screen_drawsbar.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/host_clearseats.c 1  # 1 engine code of the current client
+seat-index Quake/vr/iw/menu_autosaves.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/snd_dma_defer.c 4  # 4 engine code of the current client
+seat-index Quake/vr/iw/snd_dma_mixjob.c 1  # 1 engine code of the current client
+seat-index Quake/vr/vr_amb_flies.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_amb_moss.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_armrun.cpp 9  # 9 asks for this seat
+seat-index Quake/vr/vr_avatar_lie.cpp 13  # tests
+seat-index Quake/vr/vr_avatar_lieback.cpp 2  # tests
+seat-index Quake/vr/vr_avatar_roll.cpp 1  # tests
+seat-index Quake/vr/vr_avatar_situp.cpp 3  # tests
+seat-index Quake/vr/vr_backend_mock.cpp 12  # the mock headset
+seat-index Quake/vr/vr_bindsetup.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_bloodprints.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_cellcord.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_clientprefs.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_climb_view.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_climbrope_view.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_closeup_diag.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_collectfx.cpp 4  # 4 asks for this seat
+seat-index Quake/vr/vr_coopmarkers.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_drill_view.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_drips.cpp 1  # vr_drips_soak, a console test: whoever typed it
+seat-index Quake/vr/vr_dynamite_fx.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_emissive.cpp 8  # 8 asks for this seat
+seat-index Quake/vr/vr_fgfx.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_flashlight.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatfeet.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_flatgrenade.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatholster.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatkick.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_flatkick_stompgun.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_flatleanpose.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatlegsweep.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_flatmove.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatplay.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_flatpress.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatsight.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_flatsweep.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_flattp.cpp 8  # 8 asks for this seat
+seat-index Quake/vr/vr_flick.cpp 7  # 8 asks for this seat
+seat-index Quake/vr/vr_flycam.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_gadgetlock.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_geomod_net.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_grasshands.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_hands.cpp 4  # 4 asks for this seat
+seat-index Quake/vr/vr_held.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_hotblade.cpp 9  # 9 asks for this seat
+seat-index Quake/vr/vr_humlook.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_humstudio.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_input.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_inputlag.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_lowceil.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_main.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_mapcheck.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_menu_instances.inc 4  # 4 asks for this seat
+seat-index Quake/vr/vr_menuui.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_modelcollide.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_motion.cpp 5  # 5 asks for this seat
+seat-index Quake/vr/vr_motion_play.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_motion_review.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_notectx.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_oneusescreen.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_permanent_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_playergore.cpp 1  # a test
+seat-index Quake/vr/vr_progs_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_proneroll.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_ragdoll.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_ragdoll_diag.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_ragdoll_internal.hpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_ragtool_client.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_rain.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_rig2.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_seat.cpp 3  # canonical
+seat-index Quake/vr/vr_seated.cpp 5  # 5 asks for this seat
+seat-index Quake/vr/vr_seatmixed_test.cpp 3  # tests
+seat-index Quake/vr/vr_seatplay.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_seatrender.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_shock.cpp 9  # 10 asks for this seat
+seat-index Quake/vr/vr_shootlights_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_sights.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_temporal.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_text3d.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_timescale_client.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_toolact_client.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_toolgun_view.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_trace.cpp 4  # 4 asks for this seat
+seat-index Quake/vr/vr_twohand.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_updatepanel.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_upscale.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_view.cpp 4  # 5 asks for this seat
+seat-index Quake/vr/vr_view_diag.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_view_hands.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_viewtrace.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_visor.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_voicenotes.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_walljump_view.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_walltorch.cpp 9  # 9 asks for this seat
+seat-index Quake/vr/vr_water.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_weaponfx.cpp 1  # 2 asks for this seat
+seat-index Quake/vr/vr_weaponwheel.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_weight.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_wetlights.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_worldtext.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_worldui.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_wounds.cpp 6  # 6 asks for this seat
+
+# --- sv-player: take the edict as a parameter (sv_player: the client whose input was read last)
+sv-player Quake/host_cmd.c 118  # the client whose command it is (Host_Client)
+sv-player Quake/server.h 1  # the client being run
+sv-player Quake/sv_user.c 61  # the client whose input is being read
+sv-player Quake/vr/vr_cheats.cpp 1  # the client being run
+
+# --- own-body-input: a function given *ownSeat() (vr_avatar_internal.hpp); these are behind posingOther() or localFlat(), looked at 2026-12-22
+own-body-input Quake/vr/vr_avatar.cpp 51  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_climb.cpp 1  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_legs.cpp 10  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_motion.cpp 2  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_pitch.cpp 8  # behind posingOther() / localFlat() / subject
+
+# --- client-time-kept: a ClientStamp (vr_clientstamp.hpp); a count only falls
+client-time-kept Quake/vr/vr_ad_client.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_adcrossbow.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_adweapons.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_agarms.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_agbody.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_agglitch.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_aglegs.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_amb_webs.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_animsmooth.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_arenacards.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_autopump.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_blood.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bloodflow.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bloodstream.cpp 12  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bodyblood.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bttrails.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_burnfx.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_climbhands_test.cpp 4  # a test's own clock
+client-time-kept Quake/vr/vr_climbrope_view.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_decals.cpp 9  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_drillfx.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_drillsound.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_drips.cpp 12  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_emissive.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_fireparticles.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_flathit.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_flatpress.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_flick.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_gore.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_grasshands.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_grassslide_test.cpp 5  # a test's own clock
+client-time-kept Quake/vr/vr_gunfx.cpp 8  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_held.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hitreact.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hitreact_arms.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hitreact_skin.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hotblade.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_humlook.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_impacts.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_kickcancel.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_lancecharge.cpp 5  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_lightstyle.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_lookout_test.cpp 1  # a test's own clock
+client-time-kept Quake/vr/vr_meleeaudit_view.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_modelcollide.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_mptest.cpp 2  # a test's own clock
+client-time-kept Quake/vr/vr_muzzlewisps.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_painknock.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_particles.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_particles_trails.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_playergore.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_posecheck.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_poselive.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_poserec.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_pouchitems.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_ragdoll.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_rainsound.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_rope.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_rubble.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_seatrender.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_shells.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_shootlights_client.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_slidesound.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_smoulder.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_stealth.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_twohand.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_view.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_view_hands.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_walljump_view.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_walltorch.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_water.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_weaponfx.cpp 9  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_weather_test.cpp 1  # a test's own clock
+client-time-kept Quake/vr/vr_wind.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_worldtext.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_worldui.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_wounds.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_wounds_diag.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_wounds_net.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+
+# --- frame-test: use seat::FramePass's steps (vr_framestep.hpp)
+# (left on 22 December 2026: "drawn in this frame" stamps, what is worked out when first asked for in a frame, tests,
+# profiling. What moves on for a player or for all of them takes a step instead: ARCHITECTURE_GUARDS.md 3.2.)
+frame-test Quake/vr/vr_adtank.cpp 1  # as found
+frame-test Quake/vr/vr_agarmor.cpp 1  # as found
+frame-test Quake/vr/vr_agarmor_bridge.cpp 1  # as found
+frame-test Quake/vr/vr_agarms.cpp 3  # as found
+frame-test Quake/vr/vr_agbody.cpp 6  # as found
+frame-test Quake/vr/vr_aglegs.cpp 6  # as found
+frame-test Quake/vr/vr_amb_flies.cpp 1  # as found
+frame-test Quake/vr/vr_amb_moss.cpp 6  # as found
+frame-test Quake/vr/vr_amb_motes.cpp 1  # as found
+frame-test Quake/vr/vr_amb_shafts.cpp 1  # as found
+frame-test Quake/vr/vr_amb_webs.cpp 5  # as found
+frame-test Quake/vr/vr_ambient.cpp 6  # as found
+frame-test Quake/vr/vr_ao.cpp 1  # as found
+frame-test Quake/vr/vr_avatar.cpp 7  # as found
+frame-test Quake/vr/vr_avatar_feeltest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_leantest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_planktest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_ropetest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_stairstest.cpp 1  # as found
+frame-test Quake/vr/vr_bindpanel.cpp 2  # as found
+frame-test Quake/vr/vr_blood.cpp 1  # as found
+frame-test Quake/vr/vr_bodycal.cpp 1  # as found
+frame-test Quake/vr/vr_bodyclone.cpp 1  # as found
+frame-test Quake/vr/vr_bodytrack.cpp 2  # as found
+frame-test Quake/vr/vr_brushes.cpp 1  # as found
+frame-test Quake/vr/vr_builtins_ragdoll.inc 1  # as found
+frame-test Quake/vr/vr_caldemo.cpp 2  # as found
+frame-test Quake/vr/vr_cellcord.cpp 1  # as found
+frame-test Quake/vr/vr_chainsaw.cpp 1  # as found
+frame-test Quake/vr/vr_climb_view.cpp 2  # as found
+frame-test Quake/vr/vr_climbrope.cpp 2  # as found
+frame-test Quake/vr/vr_climbrope_view.cpp 5  # as found
+frame-test Quake/vr/vr_collectfx.cpp 1  # as found
+frame-test Quake/vr/vr_deathview.cpp 1  # as found
+frame-test Quake/vr/vr_decals.cpp 4  # as found
+frame-test Quake/vr/vr_disarmhull.cpp 3  # as found
+frame-test Quake/vr/vr_disarmviz.cpp 1  # as found
+frame-test Quake/vr/vr_dlightmap.cpp 1  # as found
+frame-test Quake/vr/vr_drill_view.cpp 1  # as found
+frame-test Quake/vr/vr_drillspin.cpp 1  # as found
+frame-test Quake/vr/vr_dynamite_fx.cpp 5  # as found
+frame-test Quake/vr/vr_dynres.cpp 1  # as found
+frame-test Quake/vr/vr_emissive.cpp 2  # as found
+frame-test Quake/vr/vr_explosiondebris.cpp 2  # as found
+frame-test Quake/vr/vr_flail.cpp 1  # as found
+frame-test Quake/vr/vr_flamewobble.cpp 2  # as found
+frame-test Quake/vr/vr_flashlight.cpp 4  # as found
+frame-test Quake/vr/vr_flatholster.cpp 2  # as found
+frame-test Quake/vr/vr_flatplay.cpp 3  # as found
+frame-test Quake/vr/vr_flatsight.cpp 2  # as found
+frame-test Quake/vr/vr_flattp.cpp 1  # as found
+frame-test Quake/vr/vr_flatxhair.cpp 1  # as found
+frame-test Quake/vr/vr_framestep.cpp 2  # the steps themselves
+frame-test Quake/vr/vr_gadget.cpp 1  # as found
+frame-test Quake/vr/vr_gadget_fps.inc 1  # as found
+frame-test Quake/vr/vr_gadget_holo.inc 2  # as found
+frame-test Quake/vr/vr_gadgetlock.cpp 1  # as found
+frame-test Quake/vr/vr_geomod_water_cost.cpp 1  # as found
+frame-test Quake/vr/vr_grass.cpp 11  # as found
+frame-test Quake/vr/vr_grasshands.cpp 2  # as found
+frame-test Quake/vr/vr_hands.cpp 2  # as found
+frame-test Quake/vr/vr_hitmodel_view.cpp 1  # as found
+frame-test Quake/vr/vr_hitreact.cpp 1  # as found
+frame-test Quake/vr/vr_hitreact_arms.cpp 1  # as found
+frame-test Quake/vr/vr_hitreact_skin.cpp 2  # as found
+frame-test Quake/vr/vr_holsterzones.cpp 1  # as found
+frame-test Quake/vr/vr_hotsources.cpp 1  # as found
+frame-test Quake/vr/vr_ladders_client.cpp 1  # as found
+frame-test Quake/vr/vr_lighter_pose.cpp 2  # as found
+frame-test Quake/vr/vr_lighting.cpp 1  # as found
+frame-test Quake/vr/vr_magholster.cpp 3  # as found
+frame-test Quake/vr/vr_main.cpp 1  # as found
+frame-test Quake/vr/vr_menuui.cpp 1  # as found
+frame-test Quake/vr/vr_modelcollide.cpp 3  # as found
+frame-test Quake/vr/vr_modellight.cpp 2  # as found
+frame-test Quake/vr/vr_mpavatar.cpp 8  # as found
+frame-test Quake/vr/vr_muzzlewisps.cpp 1  # as found
+frame-test Quake/vr/vr_netsnap.cpp 1  # as found
+frame-test Quake/vr/vr_particles.cpp 6  # as found
+frame-test Quake/vr/vr_permanent.cpp 1  # as found
+frame-test Quake/vr/vr_physics.cpp 1  # as found
+frame-test Quake/vr/vr_playergore.cpp 2  # as found
+frame-test Quake/vr/vr_portals_view.cpp 1  # as found
+frame-test Quake/vr/vr_posestudio.cpp 1  # as found
+frame-test Quake/vr/vr_predict_client.cpp 1  # as found
+frame-test Quake/vr/vr_ragdoll.cpp 2  # as found
+frame-test Quake/vr/vr_revspin.cpp 1  # as found
+frame-test Quake/vr/vr_rig2.cpp 3  # as found
+frame-test Quake/vr/vr_rig2_game.cpp 1  # as found
+frame-test Quake/vr/vr_rigstudio_view.cpp 1  # as found
+frame-test Quake/vr/vr_rope.cpp 2  # as found
+frame-test Quake/vr/vr_ropeshadow.cpp 3  # as found
+frame-test Quake/vr/vr_seat.cpp 3  # the effects and events fed in this frame, and those there was no room for
+frame-test Quake/vr/vr_seatrender.cpp 2  # as found
+frame-test Quake/vr/vr_selfcollide.cpp 2  # as found
+frame-test Quake/vr/vr_server.cpp 1  # as found
+frame-test Quake/vr/vr_setup.cpp 1  # as found
+frame-test Quake/vr/vr_shaderload.cpp 1  # as found
+frame-test Quake/vr/vr_shadows.cpp 1  # as found
+frame-test Quake/vr/vr_shootlights_server.cpp 1  # as found
+frame-test Quake/vr/vr_text3d.cpp 6  # as found
+frame-test Quake/vr/vr_updatepanel.cpp 1  # as found
+frame-test Quake/vr/vr_view.cpp 3  # as found
+frame-test Quake/vr/vr_view_body.cpp 2  # as found
+frame-test Quake/vr/vr_view_hands.cpp 4  # as found
+frame-test Quake/vr/vr_view_weapon.cpp 1  # as found
+frame-test Quake/vr/vr_viewtrace.cpp 1  # as found
+frame-test Quake/vr/vr_visible_movers.hpp 1  # as found
+frame-test Quake/vr/vr_visor.cpp 2  # as found
+frame-test Quake/vr/vr_weaponfx.cpp 1  # as found
+frame-test Quake/vr/vr_wetlights.cpp 1  # as found
+frame-test Quake/vr/vr_worldui.cpp 1  # as found
+frame-test Quake/vr/vr_wounds.cpp 1  # as found

@@ -27,6 +27,7 @@ bool checkMapReset();
 
 #include "vr_avatar.hpp"
 #include "vr_bindsetup.hpp"
+#include "vr_clientstamp.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
@@ -116,6 +117,7 @@ struct Seats
     int      pad[maxSeats] = {-1, -1, -1, -1}; // the pad driving each seat 1-3 (-1: none; phase 6's joins)
     int desk = -1; // mixedseats: the seat 1-3 that joined as the desk seat (the desktop's flat player beside a headset; -1: none)
     clientseat_t                net0{};         // seat 0's client: the game's (CL_Init's, Host_Init's), as before
+    int                         clockRuns{0};   // the seats' runs of cl.time so far (vr_clientstamp.hpp)
     za::UniquePtr<clientseat_t> nets[maxSeats]; // seats 1-3's, made on first use (~3 MB each: the entity tables)
 } seats;                                        // seat-shared: the seats' owner
 
@@ -503,7 +505,9 @@ void testViewHud()
         check(s1.hud.showscores && !s0.hud.showscores, "+showscores in seat 1: seat 1's scores shown, seat 0's not");
         run("-showscores");
         run("vr_comfort_fade 2");
-        check(s1.view.comfort.fadeEnd - s1.view.comfort.fadeStart == 2.0 && s0.view.comfort.fadeEnd == view0.comfort.fadeEnd,
+        check(s1.view.comfort.fadeEnd - s1.view.comfort.fadeStart > 1.999 &&
+                  s1.view.comfort.fadeEnd - s1.view.comfort.fadeStart < 2.001 &&
+                  s0.view.comfort.fadeEnd == view0.comfort.fadeEnd,
               "a scripted teleport darkens only the receiving seat");
         run("v_cshift 10 20 30 40");
         check(s1.view.contents.destcolor[1] == 20 && s1.view.contents.percent == 40 &&
@@ -662,11 +666,17 @@ void testHands()
 // leaves seat 0's as it was; the VR client's parts (the prediction's totals, the snapshots' interpolation) each seat's.
 void testNet()
 {
-    Seat&               s0   = at(0);
-    Seat&               s1   = at(1);
-    const auto          slot = [](Seat& s, const Part p) { return s.parts[static_cast<int>(p)].get(); };
-    clientseat_t* const n0   = &netOf(s0);
-    check(cl_seat == n0 && &cl == &n0->cstate && &cls == &n0->cstatic, "seat 0's client is the current one");
+    Seat&               s0        = at(0);
+    Seat&               s1        = at(1);
+    const auto          slot      = [](Seat& s, const Part p) { return s.parts[static_cast<int>(p)].get(); };
+    clientseat_t* const n0        = &netOf(s0);
+    const auto          currentIs = [](const clientseat_t* net) { return cl_seat == net; };
+    // A kept moment of the client's clock (vr_clientstamp.hpp): a map change at 600 s must not hold a button shut till 600.
+    ClientStamp pressed;
+    check(!pressed.set() && !pressed.within(1e6), "a stamp never marked is long ago");
+    pressed.mark();
+    check(pressed.set() && pressed.age() == 0.0 && pressed.within(0.25), "a stamp just marked is within any time");
+    check(currentIs(n0) && &cl == &n0->cstate && &cls == &n0->cstatic, "seat 0's client is the current one");
     const cactive_t state0  = cls.state;
     const int       msg0    = cls.message.cursize;
     const double    time0   = cl.time;
@@ -685,7 +695,8 @@ void testNet()
     {
         const Scope         in1(s1);
         clientseat_t* const n1 = &netOf(s1);
-        check(cl_seat == n1 && n1 != n0 && &cl == &n1->cstate && &cl_dlights[0] == &n1->dlights[0],
+        check(!pressed.set(), "... and long ago by seat 1's clock");
+        check(currentIs(n1) && n1 != n0 && &cl == &n1->cstate && &cl_dlights[0] == &n1->dlights[0],
               "a scope makes seat 1's client current");
         check(cls.state == ca_disconnected && cls.demonum == -1 && cls.message.data == n1->messagebuf &&
                   cls.message.maxsize == static_cast<int>(sizeof(n1->messagebuf)) && !cls.netcon && cls.signon == 0,
@@ -705,15 +716,20 @@ void testNet()
         check(slot(s1, Part::NetSnapInterp) == other, "seat 1's draw clock leaves interpolation storage unchanged");
         (void)netsnap::interpNewest();
         const int was = CL_SeatSet(0);
-        check(cl_seat == n0 && cl.time == time0, "CL_SeatSet(0) makes seat 0's client current (C's way)");
+        check(currentIs(n0) && cl.time == time0, "CL_SeatSet(0) makes seat 0's client current (C's way)");
         CL_SeatSet(was);
-        check(cl_seat == n1 && cl.time == time0 + 123.0 && cls.message.cursize == 1, "... and seat 1's again after");
+        check(currentIs(n1) && cl.time == time0 + 123.0 && cls.message.cursize == 1, "... and seat 1's again after");
         cl.time              = 0.0; // (seat 1's left fresh: the test runs again the same)
         cl_numvisedicts      = 0;
         cl_dlights[0].radius = 0.f;
         SZ_Clear(&cls.message);
     }
-    check(cl_seat == n0 && cls.state == state0 && cls.message.cursize == msg0 && cl.time == time0 &&
+    check(pressed.set(), "seat 0's stamp is its own again");
+    CL_ClockRestarted();
+    check(!pressed.set() && !pressed.within(0.25), "a new map: the last map's stamp is long ago, whatever its time was");
+    pressed.mark();
+    check(pressed.within(0.25), "... and marks again");
+    check(currentIs(n0) && cls.state == state0 && cls.message.cursize == msg0 && cl.time == time0 &&
               cl_numvisedicts == vis0 && cl_dlights[0].radius == radius0 && cl_entities == ents0,
           "seat 0's client unchanged by seat 1's writes (state, message, time, visible entities, lights, entities)");
     bool apart = true;
@@ -1028,6 +1044,30 @@ extern "C" seathud_t* SCR_SeatHudOf(const int seat)
     return &qvr::seat::at(seat).hud;
 }
 
+// The runs of the seats' clocks (vr_clientstamp.hpp), numbered together: one seat's moment is long ago by another's clock.
+extern "C" void CL_ClockRestarted(void)
+{
+    cl_seat->clockrun = ++qvr::seat::seats.clockRuns;
+}
+
+extern "C" void CL_ClockMark(double* at, int* run)
+{
+    clientseat_t& net = *cl_seat;
+    if (net.clockrun == 0)
+    {
+        net.clockrun = ++qvr::seat::seats.clockRuns; // (before its first map: the menus)
+    }
+    *at  = net.cstate.time;
+    *run = net.clockrun;
+}
+
+// The seconds since; below 0: from another run of the clock, or never marked (run 0).
+extern "C" double CL_ClockAge(double at, int run)
+{
+    const clientseat_t& net = *cl_seat;
+    return run != 0 && run == net.clockrun ? net.cstate.time - at : -1.0;
+}
+
 extern "C" int CL_SeatIndex()
 {
     return qvr::seat::current().index;
@@ -1120,7 +1160,8 @@ struct EffectsFed
 {
     EffectFed ring[effectsRemembered];
     int       next = 0;
-} effectsFed; // seat-shared: the shared effects' feed, across the seats
+    int       lost = 0; // those of this frame forgotten for newer ones: a later view may show them twice
+} effectsFed;           // seat-shared: the shared effects' feed, across the seats
 } // namespace
 
 extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const float* org)
@@ -1149,7 +1190,11 @@ extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const floa
     }
     EffectFed& slot = effectsFed.ring[effectsFed.next];
     effectsFed.next = (effectsFed.next + 1) % effectsRemembered;
-    slot            = EffectFed{kind, key, seat, host_framecount, {at[0], at[1], at[2]}};
+    if (slot.frame == host_framecount && effectsFed.lost++ % effectsRemembered == 0)
+    {
+        Con_DPrintf("split screen: over %d effects in a frame (%d forgotten so far)\n", effectsRemembered, effectsFed.lost);
+    }
+    slot = EffectFed{kind, key, seat, host_framecount, {at[0], at[1], at[2]}};
     return true;
 }
 

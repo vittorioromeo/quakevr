@@ -1,16 +1,19 @@
 # Building Quake VR from source
 
-How to build the engine, the QuakeC and the release package, and what the tool scripts in `Misc/quakevr/` do. To
-understand the code, start with [vr-port/PLAN.md](vr-port/PLAN.md) (design and status) and
-[vr-port/PORTING.md](vr-port/PORTING.md).
+How to build the engine (its game code included) and the release package, and what the tool scripts in `Misc/quakevr/`
+do. To understand the code, start with [vr-port/ARCHITECTURE.md](vr-port/ARCHITECTURE.md); how the build works and what
+keeps it fast is in [vr-port/BUILD_SPEED.md](vr-port/BUILD_SPEED.md).
+
+On Windows, in short: `cmake --preset release`, then `cmake --build --preset release`; the exe and its DLLs are in
+`build\win-release`.
 
 ## What you need
 
 **On Linux**, the packages and two commands in [vr-port/LINUX.md](vr-port/LINUX.md#build) build the engine (OpenXR VR
-included) and the QuakeC: `cmake --preset linux-release`, then `cmake --build --preset linux-release`. The rest of this
+and the game code included): `cmake --preset linux-release`, then `cmake --build --preset linux-release`. The rest of this
 section is Windows.
 
-- **Windows x64** and **Visual Studio 2022** with the C++ desktop workload and its **C++ Clang tools for Windows**
+- **Windows x64** and **Visual Studio 2022 or 2026** with the C++ desktop workload and its **C++ Clang tools for Windows**
   (the ClangCL toolset: the whole engine is built by clang-cl and linked by lld-link). The VR code is C++23, and the
   engine is C (C11).
 - No QuakeC compiler: the game code is C++ (see [The game code](#the-game-code)).
@@ -68,7 +71,7 @@ takes MSVC's flags):
 | `/Z7` + `/DEBUG` | A `.pdb` for crash dumps (the debug information is in the objects, gathered by the linker). It does not change the code |
 
 The frame is not CPU-bound (about 0.35 ms of CPU a frame on the development PC), so these flags make little
-difference to the frame rate. ROUND19.md ("Build flags"; removed 2026-10-06; git history) has the measurements. SDL2, the codecs, curl and the OpenXR
+difference to the frame rate. SDL2, the codecs, curl and the OpenXR
 loader are prebuilt DLLs, used as they are.
 
 Debugging in Visual Studio works as with MSVC (breakpoints, stepping, watches, `ironwail.natvis`), but there is no
@@ -86,10 +89,10 @@ engine. In Debug the switch **`QVR_ZANCLE_DEBUG`** chooses:
 
 Set it with `cmake -DQVR_ZANCLE_DEBUG=OFF` (default ON), or `make DEBUG=1 QVR_ZANCLE_DEBUG=0`.
 
-**CMake** also works: the top-level `CMakeLists.txt` includes `Quake/vr/vr.cmake`, which adds the VR module and
-OpenXR (on Windows x64 the vendored loader; on Linux the system's, through pkg-config), and `Misc/cmake/QuakeC.cmake`,
-which compiles the QuakeC outside Windows. On Windows use the presets (Visual Studio's clang-cl through
-`Windows/cmake/clangcl-toolchain.cmake`); MSVC's `cl` stops with a message. On Linux use clang (`CMakePresets.json`: `linux-release`, `linux-debug`); gcc stops with a message too.
+**CMake** is the only build on Windows and Linux: the top-level `CMakeLists.txt` includes `Quake/vr/vr.cmake`, which adds
+the VR module, the game code and OpenXR (on Windows x64 the vendored loader; on Linux the system's, through pkg-config).
+On Windows use the presets (Visual Studio's clang-cl through `Windows/cmake/clangcl-toolchain.cmake`); MSVC's `cl` stops
+with a message. On Linux use clang (`CMakePresets.json`: `linux-release`, `linux-debug`); gcc stops with a message too.
 
 **Linux** is the CMake build with OpenXR (GLX or EGL binding): [vr-port/LINUX.md](vr-port/LINUX.md). **Other
 platforms:** the Makefile builds (macOS, MinGW) compile the VR module with the mock backend only.
@@ -113,8 +116,8 @@ below are what it uses.
 powershell -ExecutionPolicy Bypass -File Windows\package-quakevr.ps1 [-Build] [-WithTests]
 ```
 
-- `-Build` builds the solution (Release | x64) first. Without it, the script uses the last build.
-- The game code is in the exe; the package is the release flavour (`QvrQcNoTests=1`, no test functions) unless
+- `-Build` builds the preset `release-dist` first (`release-lto` with `-WithTests`). Without it, the script uses the last build.
+- The game code is in the exe; the package is the release flavour (`QVR_NO_TESTS`, no test functions) unless
   `-WithTests`.
 - The result is `dist\QuakeVR\` and `dist\QuakeVR.zip`. They contain the engine's `.exe`, `.dll` and `.pak` files
   and its `ironwail.pdb` (crash reports name functions only with it), the `quakevr` folder, `QuakeVR.bat`
@@ -175,7 +178,7 @@ in regular use.
 | `make_detail.py`, `make_grades.py`, `make_sounds.py` | Generate the detail textures, the colour grades and the synthesised sounds |
 | `quakepak.py` | Reads Quake's `.pak` files (used by the others) |
 | `qvr_checks statics`, `qvr_checks qc_precedence` | The code checks: no function-local statics in `Quake/vr` ([CODE_STYLE.md](vr-port/CODE_STYLE.md)), no QuakeC expression read differently from C |
-| `qvr_checks canonical`, `canonical_allowlist.txt` | No new copy of a canonical helper (a local `vec`/`wrap180`, an `rnd` wrapper, a direct `->haptic(`, `PR_PushQCVM` outside `progs::ServerVm`, a QC `find(world, classname, "player")`, ...): today's sites are allowlisted ([ARCHITECTURE.md](vr-port/ARCHITECTURE.md), "Checks the build runs") |
+| `qvr_checks canonical`, `canonical_allowlist.txt` | No new copy of a canonical helper (a local `vec`/`wrap180`, an `rnd` wrapper, a direct `->haptic(`, `PR_PushQCVM` outside `progs::ServerVm`, the first player taken outside a loop in game code, ...): today's sites are allowlisted ([ARCHITECTURE.md](vr-port/ARCHITECTURE.md), "Checks the build runs") |
 | `cba_report.ps1` | `powershell Misc/quakevr/cba_report.ps1 [-NoPch] [-Open]`: a timed full rebuild with `-ftime-trace`, then ClangBuildAnalyzer; writes `build/cba/<time>/report.md` (wall time, compile CPU-s, top files, headers, templates, functions, delta against the previous run). Needs ClangBuildAnalyzer (`$env:QVR_CBA`) ([BUILD_SPEED.md](vr-port/BUILD_SPEED.md)) |
 | `bench/qvrbench.py` | The benchmark scenarios, summaries and comparisons ([BENCHMARKS.md](vr-port/BENCHMARKS.md)) |
 | `menu_coverage.py` | Checks the VR menu tree from `menu_vr dump`: every setting reached, nothing lost in a reorganisation |
@@ -187,4 +190,4 @@ in regular use.
 Changes to Ironwail's own files should stay small hooks marked `// QVR`, with the logic in `Quake/vr/`, so that
 upstream Ironwail updates keep merging cleanly. Gameplay rule changes are opt-in variables, so the engine still
 plays vanilla Quake with `vr_enabled 0`. When something new is used or learned from, add it to
-[vr-port/CREDITS.md](vr-port/CREDITS.md). The principles are in [vr-port/PLAN.md](vr-port/PLAN.md).
+[vr-port/CREDITS.md](vr-port/CREDITS.md). The principles are in [vr-port/PLAN.md](vr-port/archive/PLAN.md).

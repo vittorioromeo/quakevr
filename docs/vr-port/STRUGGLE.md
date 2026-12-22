@@ -61,7 +61,7 @@ and legs 1.4, torso 1.2, head 0.9). It is then multiplied by effort, the grip gu
 the drive it gets `vr_ragdoll_active_strength`, the joint torque caps and the 20 Hz spring cap, as for any active
 ragdoll.
 
-Round 22's second pass (his VR notes; archive/ROUND22.md, "Struggle 2"):
+Round 22's second pass (the author's VR notes; archive/ROUND22.md, "Struggle 2"):
 
 - **Slap at Your Hands** (`vr_struggle_frantic`, 1): held by the head (Pry), the legs (Crunch) or an arm (Pry, at half),
   the free hands slap at the holding hand on a quicker beat of their own, drawn back 0.4 of the arm and struck in, the
@@ -82,7 +82,7 @@ Round 22's second pass (his VR notes; archive/ROUND22.md, "Struggle 2"):
 - **Voice** (`vr_struggle_voice` 1, `vr_struggle_voice_gap` 1.8 s): its own class's samples, never a sight sound (AD's
   `ad_pain_sound`, `ad_pain_sound2`, `ad_idle_sound` fields; id1's from a table; only precached ones) on CHAN_AUTO,
   ATTN_NORM: one as it is taken, then every gap x (0.6..1.4) / (0.45 + 0.55 effort), one as a burst begins (0.7 s
-  apart at least), none within 0.6 s of a hit (the QC's pain sound), never the same sample twice running, idles only
+  apart at least), none within 0.6 s of a hit (the game's pain sound), never the same sample twice running, idles only
   once its effort is under 0.5, volume 0.4 + 0.6 effort, pitch 0.94..1.06 (`struggleVoice`).
 
 Rhythm: each limb has a phase. It advances at its behaviours' blended rate, times `vr_struggle_speed`, the class speed,

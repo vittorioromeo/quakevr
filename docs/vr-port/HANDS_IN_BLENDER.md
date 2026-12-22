@@ -1,8 +1,9 @@
 # Editing the hand in Blender
 
 The jointed hand is one skinned model: `quakevr/progs/hand_rig.md5mesh` (the mesh, its weights and its joints),
-`hand_rig.md5anim` (the joints again, for the engine's loader) and one skin, `hand_rig_00_00.lmp`. The engine reads the rig from these files. You can open the hand in Blender,
-change its shape, its proportions or its skin, save it, and see the result in the game straight away.
+`hand_rig.md5anim` (the joints again, for the engine's loader) and one skin, `hand_rig_00_00.lmp`. The engine reads the
+rig from these files. This is the current guide for artists: you can open the hand in Blender, change its shape, its
+proportions or its skin, save it, and see the result in the game straight away.
 
 The one rule: **don't rename or delete bones.** Everything else is allowed: moving vertices, adding or removing
 geometry, moving the joints and repainting the skin.

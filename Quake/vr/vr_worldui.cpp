@@ -4140,7 +4140,7 @@ struct MapTest
     int                    wrong{0};
     za::String             lastRow;
     za::String             wrongNames;
-    float                  clickV{-1.f};
+    za::String             clickRow; // the row with it: clicked at its middle, as laid out (MockPointer::row)
     cvar_t*                setting{nullptr};
     za::String             was;
     glm::vec3              target{0.f};
@@ -4442,7 +4442,7 @@ void mapTestFrame()
             t.rows = t.wrong = 0;
             t.lastRow        = za::String{};
             t.wrongNames     = za::String{};
-            t.clickV         = -1.f;
+            t.clickRow       = za::String{};
             t.setting        = nullptr;
             // (The layout sweep first, the pointer off its rows.)
             menu::worldPageValues(p.page, t.sweepSettings, t.sweepValues);
@@ -4529,13 +4529,13 @@ void mapTestFrame()
             // Down the face, a step a frame: the rows under the pointer (the mouse moved there last frame).
             cvar_t*     setting = nullptr;
             const char* row     = pm().hit.valid && pm().hit.panel == t.panel ? menu::worldRow(t.panel, setting) : "";
-            // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
-            // click there hits nothing.)
+            // (The click goes to the row's own middle: above the first row, over the page's name, and below the last
+            // one the margin keeps it selected but a click there hits nothing.)
             const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr()) != 0;
             if (setting && !otherModeSetting(*setting, vr) && newRow)
             {
-                t.setting = setting;
-                t.clickV  = t.scanV;
+                t.setting  = setting;
+                t.clickRow = za::String{row};
             }
             if (newRow)
             {
@@ -4561,12 +4561,15 @@ void mapTestFrame()
                 return;
             }
             const Panel& p = st.panels[t.panel];
-            t.tally.check(t.rows >= 2 && t.wrong == 0,
+            // (A page with one row of this mode's, the tutorial's Moving on a flat screen, shows that one.)
+            const int pageRows = menu::worldPageRows(p.page);
+            t.tally.check(t.rows >= za::max(za::min(pageRows, 2), 1) && t.wrong == 0,
                           name,
-                          va("panel %d \"%s\": %d rows down its face, this mode's (%s) alone%s%s",
+                          va("panel %d \"%s\": %d rows down its face of its %d, this mode's (%s) alone%s%s",
                              t.panel,
                              menu::pageTitle(p.page),
                              t.rows,
+                             pageRows,
                              vr ? "headset" : "flat screen",
                              t.wrong ? ": the other mode's " : "",
                              t.wrongNames.cStr()));
@@ -4577,7 +4580,7 @@ void mapTestFrame()
                 return;
             }
             t.was                     = za::String{t.setting->string};
-            st.mock[HAND_MAIN].face.y = t.clickV;
+            st.mock[HAND_MAIN].row    = t.clickRow;
             st.mock[HAND_MAIN].face.x = 0.67f;
             next(4);
             return;
@@ -4592,6 +4595,22 @@ void mapTestFrame()
             return;
         case 5:
         {
+            // (tutbinds: a key's row clicked waits for its key and changes nothing yet; Escape cancels it.)
+            if (menu::worldCapture() == t.panel)
+            {
+                Cmd_ExecuteString("-attack", src_command);
+                menu::worldCaptureKey(K_ESCAPE);
+                t.tally.check(menu::worldCapture() < 0 && !ZA_STRCMP(t.setting->string, t.was.cStr()),
+                              name,
+                              va("panel %d: a click on the key row \"%s\" waits for a key, Escape cancels (%s %s)",
+                                 t.panel,
+                                 t.clickRow.cStr(),
+                                 t.setting->name,
+                                 t.setting->string));
+                t.setting = nullptr;
+                next(6);
+                return;
+            }
             const bool changed = ZA_STRCMP(t.setting->string, t.was.cStr()) != 0;
             if (!changed && t.frames < 10)
             {
