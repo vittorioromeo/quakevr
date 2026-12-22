@@ -23,11 +23,14 @@ void fieldStored(struct edict_s* ed, int field);
 // its body changed as the walk would.
 // - nextFlagged: any of `bits` in .flags (the bits QuakeC sets: FL_MONSTER, FL_CLIENT, FL_ITEM; an engine bit walks).
 // - nextNonzero: the float `field` (its offset: progs::fields()) not 0; the index's "not 0" fields only (vr_hosecut,
-//   vr_skewer_grip), any other walks. Its string field (.vr_rigseq, questopt5-18): the string_t not 0.
+//   vr_skewer_grip), any other walks. Its string and function fields (.vr_rigseq, .handtouch): the int not 0.
 // - nextClassname: the classname `name` (find()'s).
 [[nodiscard]] int nextFlagged(int from, int bits);
 [[nodiscard]] int nextNonzero(int from, int field);
 [[nodiscard]] int nextClassname(int from, const char* name);
+// - nextAwake: one below `end` that SV_Physics's loop would visit (the server's VM only). Every edict in use whose
+//   .movetype is not MOVETYPE_NONE is among them, others too (a free one, a thinker): the caller tests what it wants.
+[[nodiscard]] int nextAwake(int from, int end);
 
 // For a loop that keeps state per edict and clears it for the edicts it skips: the edicts it has to visit, in edict
 // order into `out`: those after `from` with any of `bits` in .flags (nextFlagged's, as now) and those in `kept`
