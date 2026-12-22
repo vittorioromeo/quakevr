@@ -165,6 +165,7 @@ struct ArmPoses
     int dropped{0}; // vr_agrunt_ik_err: messages that found no slot (that humanoid's arms unposed), since it last printed
     int evicted{0}; // ... slots taken from a humanoid not drawn now for one that is
 };
+void            forgetDrawnTurns();   // the weapons as drawn lately (vr_hitreact.cpp), with the client's world
 extern ArmPoses armPoses;             // (vr_hitreact_arms.cpp)
 extern ArmSeen  armSeen[maxArmPoses]; // (vr_hitreact_arms.cpp; armPoses.slots' by index)
 

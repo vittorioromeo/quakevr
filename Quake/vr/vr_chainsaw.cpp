@@ -196,7 +196,7 @@ struct CordDraw
 };
 struct Saw
 {
-    Handle        handle;
+    Handle        handles[2]; // the chainsaw's, the drill's (one in each hand: both used in a frame)
     ChainsawState st;
     Dangle        dangle;
     Hang          hang;
@@ -236,7 +236,7 @@ mem::Scratch<Scratch> chainsawScratch{"chainsaw"};
 // The handle from the model: its vertices moving between frames 0 and 9.
 const Handle& handleOf(const qmodel_t* model)
 {
-    auto&       handle = currentSaw().handle;
+    auto&       handle = currentSaw().handles[isDrill(model) ? 1 : 0];
     const auto* hdr    = model && model->type == mod_alias
                              ? static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)))
                              : nullptr;
@@ -554,7 +554,6 @@ int hangStep()
     auto& ownerSaw = currentSaw();
     auto& st       = ownerSaw.st;
     auto& hang     = ownerSaw.hang;
-    auto& handle   = ownerSaw.handle;
     if (st.holder >= 0 || st.retractHand >= 0)
     {
         return -1;
@@ -585,10 +584,11 @@ int hangStep()
         hang.placed = false;
         return st.retractHand;
     }
-    const view::ViewEntity* ve   = sawIn(hand);
-    const glm::vec3         hole = view::modelPoint(*ve, handle.hole);
-    const float             len  = dryLength(hand, hole);
-    const double            now  = vr_gametime;
+    const view::ViewEntity* ve     = sawIn(hand);
+    const Handle&           handle = handleOf(ve->ent.model);
+    const glm::vec3         hole   = view::modelPoint(*ve, handle.hole);
+    const float             len    = dryLength(hand, hole);
+    const double            now    = vr_gametime;
     const glm::vec3         down{0.f, 0.f, -1.f};
     const bool jumped = hang.hand == hand && hang.time >= 0.0 && glm::distance(hole, hang.lastHole) > metres(dangleJump);
     if (hang.hand != hand || hang.time < 0.0 || now < hang.time || jumped)
@@ -645,29 +645,29 @@ int dangleStep()
     auto&       ownerSaw = currentSaw();
     auto&       st       = ownerSaw.st;
     auto&       dangle   = ownerSaw.dangle;
-    auto&       handle   = ownerSaw.handle;
     const float mode     = vr_chainsaw_cord_hint.value;
     int         hand     = -1;
-    if (mode >= 1.f && vr_chainsaw_model_handle.value && handle.solo)
+    if (mode >= 1.f && vr_chainsaw_model_handle.value)
     {
         hand = st.sawDrawn[HAND_MAIN] ? HAND_MAIN : st.sawDrawn[HAND_OFF] ? HAND_OFF : -1;
     }
     const view::ViewEntity* ve = hand >= 0 ? sawIn(hand) : nullptr;
     // (the motor running, nothing to pull: the handle sits in its seat; drillfeel: started by its key, never by a pull,
     // as flat play does, the dangling handle's frame kept the drill's bit from ever turning)
-    if (!ve || (flagsOf(hand) & wpnFlagSawRunning) || (mode < 2.f && pulledOnce()))
+    if (!ve || !handleOf(ve->ent.model).solo || (flagsOf(hand) & wpnFlagSawRunning) || (mode < 2.f && pulledOnce()))
     {
         dangle.hand = -1;
         dangle.time = -1.0;
         dangle.now  = 0.f;
         return -1;
     }
-    const glm::vec3 seat = st.seatWorld[hand];
-    const glm::vec3 xs   = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{1.f, 0.f, 0.f}) - seat);
-    const glm::vec3 up   = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{0.f, 0.f, 1.f}) - seat);
-    const double    now  = vr_gametime;
-    const float     most = metres(dangleMost);
-    const auto      flat = [&up](const glm::vec3& v) { return v - up * glm::dot(v, up); };
+    const Handle&   handle = handleOf(ve->ent.model);
+    const glm::vec3 seat   = st.seatWorld[hand];
+    const glm::vec3 xs     = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{1.f, 0.f, 0.f}) - seat);
+    const glm::vec3 up     = glm::normalize(view::modelPoint(*ve, handle.seat + glm::vec3{0.f, 0.f, 1.f}) - seat);
+    const double    now    = vr_gametime;
+    const float     most   = metres(dangleMost);
+    const auto      flat   = [&up](const glm::vec3& v) { return v - up * glm::dot(v, up); };
     if (dangle.time < 0.0 || hand != dangle.hand || now < dangle.time ||
         glm::distance(seat, dangle.lastSeat) > metres(dangleJump))
     {
@@ -748,8 +748,9 @@ void cordInfo_f()
     const auto& st       = ownerSaw.st;
     if (hang.hand >= 0 && hang.time >= 0.0 && st.sawDrawn[hang.hand])
     {
-        const glm::vec3 hole = view::modelPoint(*sawIn(hang.hand), ownerSaw.handle.hole);
-        const glm::vec3 at   = st.holder >= 0 ? st.handlePos : hang.pos; // (held: in the fist)
+        const view::ViewEntity& ve   = *sawIn(hang.hand);
+        const glm::vec3         hole = view::modelPoint(ve, handleOf(ve.ent.model).hole);
+        const glm::vec3         at   = st.holder >= 0 ? st.handlePos : hang.pos; // (held: in the fist)
         Con_Printf(
             "chainsaw dry cord: hangs on the %s hand's chainsaw, %.1f cm from the hole, its length %.1f cm, %.1f cm "
             "under it%s\n",
@@ -856,16 +857,15 @@ void init()
 
 void reset()
 {
-    auto& ownerSaw = currentSaw();
-    auto& st       = ownerSaw.st;
-    auto& dangle   = ownerSaw.dangle;
-    auto& handle   = ownerSaw.handle;
-    auto& cord     = ownerSaw.cord;
-    auto& cordDraw = ownerSaw.cordDraw;
-    st             = ChainsawState{};
-    dangle         = Dangle{};
-    ownerSaw.hang  = Hang{};
-    handle         = Handle{}; // (keyed by a model: a new map may load it elsewhere)
+    auto& ownerSaw      = currentSaw();
+    auto& st            = ownerSaw.st;
+    auto& dangle        = ownerSaw.dangle;
+    auto& cord          = ownerSaw.cord;
+    auto& cordDraw      = ownerSaw.cordDraw;
+    st                  = ChainsawState{};
+    dangle              = Dangle{};
+    ownerSaw.hang       = Hang{};
+    ownerSaw.handles[0] = ownerSaw.handles[1] = Handle{}; // (keyed by a model: a new map may load it elsewhere)
     cord.hide();
     cordDraw = {};
 }
@@ -1034,7 +1034,6 @@ void setupView(const hands::State& s)
     auto& ownerSaw = currentSaw();
     auto& st       = ownerSaw.st;
     auto& dangle   = ownerSaw.dangle;
-    auto& handle   = ownerSaw.handle;
     auto& cord     = ownerSaw.cord;
     if (st.lastFrame == host_framecount)
     {
@@ -1049,7 +1048,7 @@ void setupView(const hands::State& s)
         st.sawDrawn[h]             = ve && handleOf(ve->ent.model).valid;
         if (st.sawDrawn[h])
         {
-            st.seatWorld[h] = view::modelPoint(*ve, handle.seat);
+            st.seatWorld[h] = view::modelPoint(*ve, handleOf(ve->ent.model).seat);
         }
     }
     smokeFrame();
@@ -1083,9 +1082,10 @@ void setupView(const hands::State& s)
         cord.hide();
         return;
     }
-    const view::ViewEntity* ve   = sawIn(sawHand);
-    const glm::vec3         hole = view::modelPoint(*ve, handle.hole);
-    const glm::vec3 sawUp        = glm::normalize(view::modelPoint(*ve, handle.hole + glm::vec3{0.f, 0.f, 1.f}) - hole);
+    const view::ViewEntity* ve     = sawIn(sawHand);
+    const Handle&           handle = handleOf(ve->ent.model);
+    const glm::vec3         hole   = view::modelPoint(*ve, handle.hole);
+    const glm::vec3 sawUp = glm::normalize(view::modelPoint(*ve, handle.hole + glm::vec3{0.f, 0.f, 1.f}) - hole);
 
     if (st.holder >= 0)
     {
