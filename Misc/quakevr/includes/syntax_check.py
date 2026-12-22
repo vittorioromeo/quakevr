@@ -124,7 +124,7 @@ def main():
             take = OURS.match(f)
         else:
             take = re.search(a.regex, os.path.join(TREE, f).replace("\\", "/"))
-        if take and (not a.grep or a.grep in read(f)):
+        if take and "arguments" in e and (not a.grep or a.grep in read(f)):
             sel.append((f, e))
     if a.changed:
         left = sorted(n for n in changed if n.lower() not in known)

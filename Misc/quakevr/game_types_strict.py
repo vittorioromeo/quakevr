@@ -1,5 +1,5 @@
 """game_types_strict.py -- which game files still lean on game_types.h's implicit int conversions (GAME_CPP_IDIOMS.md
-step 3): each file compiled alone, syntax only, with the game's flags (game_table.cpp's clang-cl command line in CMake's
+step 3): each file compiled alone, syntax only, with its own flags (its clang-cl command line in CMake's
 compile_commands.json: Misc/quakevr/compile_db.py, the preset compdb) and QVR_GAME_TYPES_STRICT (the conversions explicit, no Ent/Fn/Str == int); prints each file's error count, a
 total, and writes every error line to scratch/game_types_strict.txt.
 
@@ -8,6 +8,7 @@ total, and writes every error line to scratch/game_types_strict.txt.
       --list    only the files with errors, one per line (the list GAME_CPP_IDIOMS.md keeps)
 """
 import concurrent.futures
+import functools
 import glob
 import os
 import re
@@ -23,13 +24,17 @@ import qvr_paths  # noqa: E402
 CWD = qvr_paths.bin_dir('compdb')  # (the entries' own folder: their relative paths are from there)
 
 
-def clang_cmd():
-    for e in compile_db.entries('compdb'):
-        if os.path.normcase(e['file']).endswith(os.path.normcase(os.path.join('Quake', 'game', 'game_table.cpp'))):
-            args = e['arguments']
-            break
-    else:
-        sys.exit('game_types_strict: no game_table.cpp in compile_commands.json (compile_db.py, the preset compdb)')
+@functools.lru_cache(1)
+def commands():
+    return {os.path.normcase(os.path.abspath(e['file'])): e['arguments']
+            for e in compile_db.entries('compdb') if 'arguments' in e}  # (the .rc has none)
+
+
+def clang_cmd(path):
+    """The file's own command line, the file itself left off (a test's flags are not game_table.cpp's)."""
+    args = commands().get(os.path.normcase(os.path.abspath(path)))
+    if not args:
+        sys.exit('game_types_strict: no %s in compile_commands.json (compile_db.py, the preset compdb)' % path)
     keep = [a for a in args[1:] if not a.upper().endswith('.CPP') and not a.upper().startswith(('/FO', '/FD', '/FP'))
             and a.upper() not in ('/Z7', '/ZI', '/C')]
     return [args[0]] + keep + ['/Zs', '/clang:-ferror-limit=0']
@@ -53,10 +58,12 @@ def main():
     if not files:
         files = sorted(os.path.relpath(f, TREE).replace('\\', '/') for f in glob.glob(os.path.join(TREE, 'Quake/game/**/*.cpp'), recursive=True)
                        if os.path.basename(f) not in TABLES)
-    cmd = clang_cmd() + (['/DQVR_GAME_TYPES_STRICT'] if strict else [])
+    extra = ['/DQVR_GAME_TYPES_STRICT'] if strict else []
+    commands()  # (made once, before the threads ask)
 
     def one(f):
-        r = subprocess.run(cmd + [os.path.join(TREE, f)], cwd=CWD, capture_output=True, text=True, errors='replace')
+        path = os.path.join(TREE, f)
+        r = subprocess.run(clang_cmd(path) + extra + [path], cwd=CWD, capture_output=True, text=True, errors='replace')
         errs = [l for l in (r.stdout + r.stderr).split('\n') if re.search(r'\berror\b', l)]
         return f, errs
 

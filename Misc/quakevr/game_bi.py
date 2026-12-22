@@ -127,7 +127,7 @@ def gen_header(sigs):
 
 def probe(path):
     import game_types_strict
-    cmd = game_types_strict.clang_cmd() + ['/DQVR_BI_PROBE', '/clang:-Wdeprecated-declarations', path]
+    cmd = game_types_strict.clang_cmd(path) + ['/DQVR_BI_PROBE', '/clang:-Wdeprecated-declarations', path]
     r = subprocess.run(cmd, cwd=game_types_strict.CWD, capture_output=True, text=True, errors='replace')
     d = re.compile(r"^(.*?)\((\d+),(\d+)\): (?:error|warning): 'qcpp_bi_probe<(-?\d+)(.*?)>' is deprecated")
     base = os.path.normcase(os.path.abspath(path))
