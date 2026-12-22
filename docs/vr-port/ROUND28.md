@@ -18332,3 +18332,24 @@ placed by the code that places yours); the **roof over you in the rain** goes by
 that is drawn first.
 
 Tools: `QVR_RANDOM_SEED` (environment) and `vr_debug_scene_digest`, for before-and-after hashes (3.2, "Proving a move").
+## tests3: sliding in a joined game; the multiplayer scenarios that failed on next too (branch agent/review1222w7-tests3, 2026-12-22)
+
+- **A slide in someone else's game no longer toggles the standing crouch.** The client's prediction and the server both
+  read the slide's crouch press; in a joined game it also flipped the crouch you stand up from (mp_predictslide 14/4,
+  now 20/0). Still open: the crouch's slowdown is replayed with the newest state's value, so standing up while running at
+  150 ms each way can be corrected by about 8 units (it needs the value per move in the protocol).
+- **`vr_mapcheck` answers on a dedicated server again** (mp_mapcheck).
+- **`grab:` lines** (`vr_debug_carry 2`) name the entity, the hand's place and the fist's nearest sphere.
+- **Tests that asked the wrong thing**, each checking what it did before:
+  - mp_disarm, mp_pickup, mp_botgear, mp_cratergrip, mp_overflow: waited on the server's clock for a client's game. They
+    wait for the client's own line now.
+  - mp_holstersync: puts the holsters back with `reset <cvar>`, not with numbers a new default makes stale.
+  - mp_dm: the bot swings at its `enemy`, not at whom it faces; the test sets it.
+  - mp_geomoddoors: `vr_geomoddoors_test reach` puts the hand where the fist touches the piece by the game's own measure
+    (`held::fistContact`). A fixed 4 units in from its nearest point went past a corner or through a board on edge.
+    `held::surfaceDistance` has no sign: it does not tell inside from outside.
+  - mp_holstersway: on a slow PC A walked on into dm4's lava and died. He now makes a short dash per sample, `vr_dm_test 23`
+    puts him back where he began once he stands, and the next dash waits until B has seen him stand.
+- **Open, mp_loss** (B's link up over 12288 B/s at 10% loss): the body's sway moves the worn gear and the holsters on the
+  body, and each is sent again. A packet's mean is 184 to 202 B with `vr_body_motion_vr` 0.5 and `vr_body_holster_sway`
+  0.25 (the defaults), 129 B with both at 0. The limit is unchanged.

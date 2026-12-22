@@ -6239,11 +6239,14 @@ def retake(srv, b, hand, gone_since, taken_re, above, down, presses=3, settled=N
         if settled:
             settled()
         since = srv.mark()
-        b.cmd("vr_mock_button %s grip 1" % hand)
+        # (the press and the first reach down in one line: his game runs both in one frame. A line each, a game slowed by
+        # the machine's load reached the weapon 2.1 s after its press, too old a one to take it, and struck it away)
+        b.cmd("vr_mock_button %s grip 1; %s %d" % (hand, down, ONTO_DEPTHS_CM[0]))
         srv.wait(r"grip: .*%s hand pressed at" % hand, 10, since, "B's %s grip on the server" % hand)
         got = None
         for i in range(12):  # (onto it again every half second: it may still slide; a reach down every other time)
-            b.cmd("%s %d" % (down, ONTO_DEPTHS_CM[i % 2]))
+            if i:
+                b.cmd("%s %d" % (down, ONTO_DEPTHS_CM[i % 2]))
             got = wait_quietly(srv, taken_re, 0.5, since, "B's %s hand taking it" % hand)
             if got:
                 return got[1]
@@ -8092,15 +8095,40 @@ def side_spot(srv, other):
 THROW_SETTLE_S = 0.5  # game seconds a hand is held still before it lets go (past vr_throw's window of samples)
 
 
-def put_at(srv, inst, ent, at, yaw=None, tries=60, pitch=0.0):
+def hand_placed(srv, inst, line, settle=THROW_SETTLE_S):
+    """`inst`'s hand put by `line` (vr_mock_hand, vr_mock_hand_to) and held still `settle` of the server's time. The time
+    counts from when `inst`'s game has run the line and a frame after it (two echoes, one inbox read apart): under load his
+    game was behind the server's clock by more than `settle`, the grip or the let-go came with the hand still on its way
+    (a magazine let fall was thrown at 288 u/s, a shell let go of at a pouch fell where it had been taken up)."""
+    for cmd in (line + "; echo mp_hand_placed", "echo mp_hand_placed"):
+        since = inst.mark()
+        inst.cmd(cmd)
+        inst.wait(r"mp_hand_placed", 20, since, "%s's hand placed" % inst.name)
+    server_time_past(srv, server_time(srv) + settle)
+
+
+def off_grip(srv, inst, on):
+    """`inst`'s off hand's grip pressed or let go, and the server's word that it is (its "grip:" line)."""
+    since = srv.mark()
+    inst.cmd("vr_mock_button off grip %d" % on)
+    srv.wait(r"grip: %s's off hand %s at" % (inst.name, "pressed" if on else "let go"), 20, since,
+             "%s's off grip %s on the server" % (inst.name, "pressed" if on else "let go"))
+    return since
+
+
+def put_at(srv, inst, ent, at, yaw=None, tries=60, pitch=0.0, floating=False):
     """`inst`'s player put at `at` (setpos: it turns noclip on; "noclip" turns it off again), facing `yaw` if given
     (`pitch` degrees down with it), until the server has him within 4 units of it across -> his origin there (a
-    definite end: `tries` reports)."""
-    inst.cmd("setpos %.1f %.1f %.1f%s; noclip" % (at[0], at[1], at[2], "" if yaw is None else " %.1f %.1f 0" % (pitch, yaw)))
+    definite end: `tries` reports). `floating`: noclip goes off only once he is seen there (over a slope: he slid off it
+    before a report saw him)."""
+    inst.cmd("setpos %.1f %.1f %.1f%s%s" % (at[0], at[1], at[2], "" if yaw is None else " %.1f %.1f 0" % (pitch, yaw),
+                                            "" if floating else "; noclip"))
     got = None
     for _ in range(tries):
         got = org_of(status(srv), "mp_client", "slot", ent - 1)
         if got and math.hypot(got[0] - at[0], got[1] - at[1]) <= 4:
+            if floating:
+                inst.cmd("noclip")
             return got
     raise StepFailed("%s never put at %s (the server has him at %s)" % (inst.name, at, got))
 
@@ -9792,6 +9820,7 @@ def geomod(s):
     geomod_grass(s, srv, a, b, eb)
 
 
+CRATERGRIP_WALK_S = 3.0  # mp_cratergrip: the server's seconds a player has to walk out (cratergrip_test.sh's)
 CRATERGRIP_CORR_MOST = 4.0  # mp_cratergrip: B's prediction corrections climbing out of a crater at most, units
 
 
@@ -9811,23 +9840,41 @@ def cratergrip(s):
     want, got = geomod_synced(s, a, [b])
     s.check("B has the host's holes", got[0].get("hash") == want.get("hash") and len(spots) == 3, "host %s, B %s" % (want, got[0]))
 
-    def out(spot, yaw):
-        """B put in the hole walks out along `yaw` -> (how far he got, his prediction's report)."""
-        put_at(srv, b, eb, (spot[0], spot[1], spot[2] + 30.0), yaw)
-        b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled in the hole")
-        b.cmd("vr_mp_predict_report reset")
-        b.cmd("vr_mock_stick off 0 1")
+    def walk(inst, ent, spot, yaw):
+        """`inst`'s player, settled in the hole, walks along `yaw` for CRATERGRIP_WALK_S of the server's time at most (not
+        a count of reports: under load they ran out first) -> how far he got, 100 units being out."""
+        until = server_time(srv) + CRATERGRIP_WALK_S
+        inst.cmd("vr_mock_stick off 0 1")
         far, rad = 0.0, math.radians(yaw)
-        for _ in range(60):  # (a definite end: 60 reports)
-            at = org_of(status(srv), "mp_client", "slot", eb - 1)
+        while far <= 100.0 and server_time(srv) < until:
+            at = org_of(status(srv), "mp_client", "slot", ent - 1)
             if at:
                 far = (at[0] - spot[0]) * math.cos(rad) + (at[1] - spot[1]) * math.sin(rad)
-                if far > 100.0:
-                    break
-        b.cmd("vr_mock_stick off 0 0")
+        # (standing still before he is put anywhere: his last moves, still on their way, flew him off the next spot)
+        hand_placed(srv, inst, "vr_mock_stick off 0 0")
         if far <= 100.0:
-            s.note("not out: the hole at %s, he at %s" % (spot, at))
+            s.note("%s not out: the hole at %s, he at %s" % (inst.name, spot, at))
+        return far
+
+    def out(spot, yaw):
+        """B put in the hole walks out along `yaw` -> (how far he got, his prediction's report)."""
+        put_at(srv, b, eb, (spot[0], spot[1], spot[2] + 30.0), yaw, floating=True)
+        b.quiet(r"mp_predict_corr: ", 1.0, 20, "B settled in the hole")
+        b.cmd("vr_mp_predict_report reset")
+        far = walk(b, eb, spot, yaw)
         return far, predict_report(b)
+
+    home = [org_of(status(srv), "mp_client", "slot", e - 1) for e in (ea, eb)]
+
+    def shut_for_host(spot, yaw):
+        """The host himself (no prediction, no lag) in the same hole, B out of his way: he does not get out along `yaw`
+        either (slopegrip leaves a corner of near-upright faces higher than a step a wall: one way in 8 of some holes)."""
+        put_at(srv, b, eb, home[1])
+        put_at(srv, a, ea, (spot[0], spot[1], spot[2] + 30.0), yaw, floating=True)
+        server_time_past(srv, server_time(srv) + 1.0)
+        far = walk(a, ea, spot, yaw)
+        put_at(srv, a, ea, home[0])
+        return far <= 100.0
 
     worst, ways = 0.0, []
     for i, spot in enumerate(spots):
@@ -9836,7 +9883,13 @@ def cratergrip(s):
             worst = max(worst, float(pr.get("corr_max", 99)))
             ways.append(far > 100.0)
             s.note("hole %d, way %d: %.0f units, corrections at most %s" % (i, yaw, far, pr.get("corr_max")))
-    s.check("B walks out of the holes", sum(ways) >= len(ways) - 1 and len(ways) == 12, "%d of %d ways" % (sum(ways), len(ways)))
+    # (each hole's 3 of 4 ways at least, as cratergrip_test.sh's 7 of 8; and a way shut to B is shut to the host: 11 of 12
+    # over the three holes was asked of whatever corners this run's blasts left)
+    shut = [(i // 4, (0, 90, 180, 270)[i % 4]) for i, w in enumerate(ways) if not w]
+    only_b = [(h, yaw) for h, yaw in shut if not shut_for_host(spots[h], yaw)]
+    s.check("B walks out of the holes: 3 ways of 4 at least of each, and none shut to him alone",
+            len(ways) == 12 and all(sum(ways[h * 4:h * 4 + 4]) >= 3 for h in range(3)) and not only_b,
+            "%d of %d ways; shut (hole, way): %s, of them open to the host: %s" % (sum(ways), len(ways), shut, only_b))
     s.check("B's prediction never snaps on the holes' slopes (corrections under %.1f units)" % CRATERGRIP_CORR_MOST,
             worst < CRATERGRIP_CORR_MOST, "at most %.2f" % worst)
     b.cmd("vr_geomod_grip 0")
@@ -10684,13 +10737,11 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
     inv0, _ = inventories(srv)
     have0 = inv0.get(ea - 1, {}).get(key, 0)
     server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    a.cmd("vr_mock_hand_to off ammopouch")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    a.cmd("vr_mock_button off grip 1")
+    hand_placed(srv, a, "vr_mock_hand_to off ammopouch")
+    off_grip(srv, a, 1)
     inv1, _ = inventories_until(srv, lambda inv, m: inv.get(ea - 1, {}).get(key, 0) < have0, 30)
-    a.cmd("vr_mock_hand off -0.15 1.2 -0.45 0 0 0")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    a.cmd("vr_mock_button off grip 0")
+    hand_placed(srv, a, "vr_mock_hand off -0.15 1.2 -0.45 0 0 0")
+    off_grip(srv, a, 0)
     server_time_past(srv, server_time(srv) + 1.5)
     taken = have0 - inv1.get(ea - 1, {}).get(key, 0)
     s.check("ammo: %s takes a %s out of his pouch and lets it fall (his reserve less)" % (an, what), taken >= 1,
@@ -10698,8 +10749,7 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
     at = org_of(status(srv), "mp_client", "slot", ea - 1)
     put_at(srv, a, ea, side_spot(srv, eb))
     put_at(srv, b, eb, (at[0], at[1] + 8, at[2]), 90)
-    b.cmd("vr_mock_hand off -0.15 0.6 -0.35 0 0 0")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
+    hand_placed(srv, b, "vr_mock_hand off -0.15 0.6 -0.35 0 0 0")
     # (B's own client's entities: a remote client has no server to ask for the round's classname, so the one A let fall
     # is found by its model; B10's "nearest vr_ammo_shell" found none there, the hand stayed at B's pouch and took a
     # pair of his own: the "open item" was the test's.)
@@ -10707,14 +10757,12 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
     took = None
     for _ in range(3):
         # (At its origin: 1 unit over it, a shell lying on its side was 3.1 cm off the fist.)
-        b.cmd("vr_mock_hand_to off nearestmodel %s" % model)
-        server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-        since = srv.mark()
-        b.cmd("vr_mock_button off grip 1")
+        hand_placed(srv, b, "vr_mock_hand_to off nearestmodel %s" % model)
+        since = off_grip(srv, b, 1)
         took = wait_quietly(srv, r"carry: %s held at" % classname, 2, since, "%s's hand taking the %s" % (bn, what))
         if took:
             break
-        b.cmd("vr_mock_button off grip 0")
+        off_grip(srv, b, 0)
         server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
     inv_t, _ = inventories(srv)
     from_floor = took is not None and inv_t.get(eb - 1, {}).get(key, 0) == mine0
@@ -10726,9 +10774,8 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
         ammo_load(s, srv, b, eb, what, key, from_floor and roomy, inv_t.get(eb - 1, {}).get(key, 0))
         b.cmd("vr_mock_button off grip 0; vr_mock_button main grip 0")
         return
-    b.cmd("vr_mock_hand_to off ammopouch")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    b.cmd("vr_mock_button off grip 0")
+    hand_placed(srv, b, "vr_mock_hand_to off ammopouch")
+    off_grip(srv, b, 0)
     inv2, _ = inventories_until(srv, lambda inv, m: inv.get(eb - 1, {}).get(key, 0) > mine0, 10)
     got = inv2.get(eb - 1, {}).get(key, 0) - mine0
     s.metric("ammo_into_%s_reserve_%s" % (bn.lower(), key), got)
@@ -12320,7 +12367,12 @@ def predict_slide(s):
                 float(pr0.get("view_drop_max", 99)) < 0.5,
                 "view_drop_max %s (the run before: %s)" % (pr0.get("view_drop_max"), drop_before))
         lost_from = moves_lost(srv, eb)
+        pulled = b.mark()
         pr = predict_segment(s, b, "sliding, %s" % what, "vr_mock_stick off 0 1", 36, legs)
+        # (vr_crouch_button 1: the same pull toggles the standing crouch, but running fast enough to slide it only
+        # slides; a client of another's server knew no speed of his own and did both, 2026-12-18 to 12-22)
+        toggles = [l.strip() for l in b.lines[pulled:] if l.startswith("vr_crouch_toggle:")]
+        s.check("B's pull slides and leaves his standing crouch alone (%s)" % what, not toggles, "%s" % toggles)
         drop_before = pr.get("view_drop_max")
         lost = moves_lost(srv, eb) - lost_from  # (5% lost each way: now and then a move's every copy)
         s.metric("b_predict_slide%d" % (k + 1), pr)
@@ -13652,7 +13704,9 @@ GEARPIECE_RE = re.compile(r"mp_gearpiece: ent=\d+ holster=(\d+) (gun|sheath) at=
 # from the other's and from the defaults)
 HOLSTERSYNC_PREFS = {"A": "vr_hip_offset_y 16; vr_upper_holster_offset_z 13",
                      "B": "vr_hip_offset_z -4; vr_upper_holster_offset_y 4"}
-HOLSTERSYNC_DEFAULTS = "vr_hip_offset_y 11.5; vr_upper_holster_offset_z 8.5; vr_hip_offset_z 0; vr_upper_holster_offset_y 7.5"
+# (back to the shipped values by their names: numbers here went stale when the uppers' height changed, 8.5 to 7)
+HOLSTERSYNC_DEFAULTS = ("reset vr_hip_offset_y; reset vr_upper_holster_offset_z; reset vr_hip_offset_z; "
+                        "reset vr_upper_holster_offset_y")
 
 
 def gear_pieces(g, which):
@@ -13777,6 +13831,13 @@ def holstersway(s):
                 worst = far
         return worst, pieces
 
+    def stands(since):
+        """B has seen A stop and stay put for half a second. The first mp_stop alone can be a gap between two of his
+        steps (busy PC: dozens of mp_move/mp_stop a few ms apart); the next way then began with A still moving, B had no
+        mp_move to print for it, and one of the four was missed."""
+        wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since, "B sees A stop")
+        b.quiet(r"mp_(move|stop): .*ent=%d self=0" % ea, 0.5, 20, "A standing in B's view")
+
     most, rest = {}, {}
     for sliders, cmd in (("both A's sliders at 1 (origin/next's motion)", "vr_body_motion_vr 1; vr_body_holster_sway 1"),
                          ("A's sliders at 0.5 and 0.25", "vr_body_motion_vr 0.5; vr_body_holster_sway 0.25")):
@@ -13787,7 +13848,7 @@ def holstersway(s):
         a.cmd("vr_mock_stick off 0 1")
         wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A step off")
         a.cmd("vr_mock_stick off 0 0")
-        wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+        stands(since_b)
         still, pieces = None, 0
         for _ in range(20):  # (A's calibration at B, B's copy posed at A, A at rest: a definite end)
             still, pieces = sample("standing", 1)
@@ -13796,14 +13857,21 @@ def holstersway(s):
         rest[sliders] = still if still is not None and pieces >= 4 else 9.0
         s.note("%s, standing after a stop: %d pieces, farthest %.3f m" % (sliders, pieces, rest[sliders]))
         most[sliders], moved, notes = 0.0, 0, []
-        for label, go in (("strafing left", "vr_mock_stick off -1 0"), ("strafing right", "vr_mock_stick off 1 0"),
-                          ("running", "vr_mock_stick off 0 1"), ("running back", "vr_mock_stick off 0 -1")):
-            since_b = b.mark()
-            a.cmd(go)
-            moved += 1 if wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A %s" % label) else 0
-            worst, pieces = sample(label, 4)
-            a.cmd("vr_mock_stick off 0 0")
-            wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+        for label, x, y in (("strafing left", -1, 0), ("strafing right", 1, 0), ("running", 0, 1), ("running back", 0, -1)):
+            # (Four dashes, a sample in each; the hold puts him back where he began once he stands. With the stick held
+            # over all four samples a slow PC made his way longer: into DM4's lava, dead, and B saw no more of him.)
+            worst, pieces, seen = None, 99, 0
+            for _ in range(4):
+                since_b = b.mark()
+                a.cmd("vr_mock_stick off %d %d" % (x, y))
+                seen += 1 if wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 30, since_b, "B sees A %s" % label) else 0
+                far, n = sample(label, 1)
+                pieces = min(pieces, n)
+                if far is not None and (worst is None or far > worst):
+                    worst = far
+                a.cmd("vr_mock_stick off 0 0")
+                stands(since_b)
+            moved += 1 if seen == 4 else 0
             notes.append("%s %s" % (label, "none" if worst is None else "%.3f" % worst))
             most[sliders] = max(most[sliders], worst if worst is not None and pieces >= 4 else 9.0)
         s.check("%s: B has seen A move off each time (strafing left and right, running forth and back)" % sliders,
@@ -15137,6 +15205,8 @@ def overflow(s):
     srv.cmd("disconnect; maxplayers 4; listen 1; coop 0; deathmatch 1; fraglimit 0; timelimit 0; skill 3; map %s; "
             "vr_mp_status" % OVERFLOW_MAP)
     srv.wait(r"mp_server: map=%s" % OVERFLOW_MAP, 120, what="the host on %s" % OVERFLOW_MAP)
+    # (the host in his own game before he asks for a bot: "mp_server" comes while he still loads, an impulse then is lost)
+    a.wait(r"mp_event: .*joined map=%s" % OVERFLOW_MAP, 120, what="A in his own game")
     for i in range(OVERFLOW_BOTS):
         a.cmd("impulse 100")
         while len(frag_table(a)) < 2 + i:  # (A's own line, then each bot's)

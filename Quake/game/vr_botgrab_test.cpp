@@ -407,6 +407,15 @@ void VR_BG_Run (float ask)
 		qc::VR_FNK_SetHolsters (G->vr_dmt_human, 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
 		// WID_GRENADE_LAUNCHER);
 		qc::VR_FNK_SetHolsters (G->vr_bg_victim, 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
+		G->vr_dmt_spot = E (G->vr_dmt_human)->origin;
+	}
+	// The human who walks in this hold (mp_holstersway) is put back where he stood once he stands still away from it:
+	// walking on from wherever the last way ended took him off DM4's ledge into the lava.
+	if (ask == 23.0f && E (G->vr_dmt_human)->health > 0.0f && qbi::vlen (E (G->vr_dmt_human)->velocity) < 1.0f &&
+	    qbi::vlen (E (G->vr_dmt_human)->origin - G->vr_dmt_spot) > 8.0f)
+	{
+		bi::setorigin (G->vr_dmt_human, G->vr_dmt_spot);
+		Ent (G->vr_dmt_human).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	// if(ask == 24 && !vr_bg_filled)
 	if ((ask == 24.0f) && (!G->vr_bg_filled))
