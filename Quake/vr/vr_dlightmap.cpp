@@ -246,7 +246,7 @@ void makeTexture()
     }
     dlWidth  = lightmap_width;
     dlHeight = lightmap_height;
-    // (its own, freed after the upload: as big as the lightmap, 35 MB in ad_tears, for this one call a map)
+    // (its own, freed after the upload: as big as the lightmap, 45 MB in ad_tears, for this one call a map)
     za::Vector<unsigned> dark;
     dark.assign(static_cast<za::SizeT>(dlWidth) * static_cast<za::SizeT>(dlHeight), 0u);
     glGenTextures(1, &dlTexture);

@@ -273,7 +273,7 @@ void GL_CreateFrameBuffers (void)
 	GLenum depth_format = VR_SceneDepthFormat (GL_DEPTH24_STENCIL8); // QVR: the eyes' is float (vr_depth_float)
 	// QVR (flatscale): the scene's targets larger than the window's for vr_flat_render_scale above 1 (1 for the eyes')
 	float factor = VR_SceneTargetFactor ();
-	// The window's own with no window shown (the Quest's app in VR): a token's size, 217 MB fewer at 4128 x 2208.
+	// The window's own with no window shown (the Quest's app in VR): a token's size, 139 MB fewer at 4128 x 2208 (217 with r_oit).
 	// Complete framebuffers as before, what is still drawn there clipped to them; GL_EndRendering reads nothing back.
 	// vid.width and vid.height stay the window's: the interface is laid out by them.
 	qboolean token = VR_WindowTargetsToken ();
