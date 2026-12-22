@@ -3790,7 +3790,11 @@ void releaseBroken(int players)
                 continue;
             }
             edict_t* m = EDICT_NUM(g.ent);
-            if (!canHold(m, g.modelindex))
+            if (!svs.clients[c].active)
+            {
+                release(player, h, Why::Lost, "its holder left the game"); // (no preThink of his lets go of it)
+            }
+            else if (!canHold(m, g.modelindex))
             {
                 release(player, h, Why::Lost, "the enemy can't be held now");
             }

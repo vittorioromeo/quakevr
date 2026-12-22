@@ -13,6 +13,7 @@
 #include "Zancle/Math/Asin.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 
@@ -57,6 +58,11 @@ const SwingSet           weaponSwing{vr_flat_swing_wind,
 float poseNum(const Tunable& c)
 {
     return za::clamp(c.value, -30.f, 30.f);
+}
+
+float ease(float k, float dt)
+{
+    return dt > 0.f ? 1.f - za::exp(-k * dt) : 1.f;
 }
 
 [[nodiscard]] static float proneAt(const Tunable& level, const Tunable& down, const Tunable& up, float pitch)

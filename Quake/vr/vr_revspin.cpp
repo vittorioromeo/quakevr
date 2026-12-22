@@ -821,10 +821,7 @@ void noteDodge(int hand, int finger, float pose, float dodge, float drawn)
 
 void reset()
 {
-    for (SeatState& s : seatStates)
-    {
-        s = SeatState{};
-    }
+    st() = SeatState{}; // (the signing-on seat's: another player joining stops no one else's spin)
 }
 
 namespace

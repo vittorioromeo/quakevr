@@ -52,6 +52,7 @@
 #include "vr_flatgrenade.hpp"
 #include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flat_motion.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flatsight.hpp"
 #include "vr_flatswap.hpp"
@@ -71,7 +72,6 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
@@ -81,6 +81,8 @@ namespace qvr::flatswim
 
 namespace
 {
+
+using flatplay::ease;
 
 constexpr float twoPi = 6.28318531f;
 constexpr float pitchMost = 70.f; // the look's pitch the move is read against, at most (degrees: its forward's cos stays 0.34)
@@ -166,11 +168,6 @@ constexpr float bubbleRate = 16.f; // bubbles a second off a hand through the po
 [[nodiscard]] const char* handName(int h)
 {
     return h == HAND_MAIN ? "main" : "off";
-}
-
-[[nodiscard]] float ease(float k, float dt)
-{
-    return dt > 0.f ? 1.f - za::exp(-k * dt) : 1.f;
 }
 
 [[nodiscard]] bool on()

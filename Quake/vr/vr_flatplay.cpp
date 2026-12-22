@@ -888,11 +888,6 @@ struct ThrustTimes
                                    : punchBack;
 }
 
-[[nodiscard]] float ease(float k, float dt)
-{
-    return dt > 0.f ? 1.f - za::exp(-k * dt) : 1.f;
-}
-
 // `x`, never past `cap` either way: unchanged while small, bending smoothly towards it.
 [[nodiscard]] float softCap(float x, float cap)
 {
@@ -6463,6 +6458,10 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         // What the crosshair is on, off this shoulder in the frame the hands are placed in: the punch and the shove go there.
         glm::vec3 target{0.f};
         glm::vec3 aimPoint{0.f}; // (and that point itself)
+        if (!punching(h))
+        {
+            fs().ropeChop[h] = false; // (a chop's own: the next swing's rehearsed path, noteStrikePath, is not at that rope)
+        }
         if (punching(h) || shoving(h))
         {
             aimPoint = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h), nullptr, swingLunge(h), swingTip(h), swingBite(h));
