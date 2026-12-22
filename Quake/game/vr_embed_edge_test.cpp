@@ -1642,6 +1642,9 @@ void VR_EE_Scene ()
 		                         F (OFS_RETURN)));
 		// bprint("embedsave: ready\n");
 		bi::bprint (qstr::embedsave_ready_nl);
+		// (player11: the script's own alias, to save and load: a script waiting for the line above holds up the test's
+		// commands too, its grip never closed: alias embed_ready "save x;wait10;load x;wait60;vr_embed_test 15")
+		bi::localcmd (Str::engine ("embed_ready\n"));
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 	}

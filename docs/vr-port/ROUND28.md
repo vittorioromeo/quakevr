@@ -18243,14 +18243,28 @@ A player's reports on beta 11, all in VR.
   teleporter or a see-through gate (`VR_Carry_Teleported`). In deathmatch a weapon held stuck does not time out.
 - `vr_systems_test` 103 (`stuckaway:`, vr_wpnstate_test.cpp): 26 cases: held, called, the level's end, removed, timed out,
   teleported, changelevel, save and load, restart, death; the main hand, the off hand, both, a pair; a skewered gib.
-  Not run: a coop level change, a drawn see-through gate (the test calls what the gate calls).
-- **Jumps and jitter after melee with a bot in deathmatch: not reproduced.** `mp_dmblows` (a guest) and
-  `mp_dmblows_listen` (the host): after a bot's sword blow, a parried one, its punch, the player's own and a fight, the
-  player stands still to 0.00 units and a guest's prediction is not corrected. By reading only: two players in each
-  other's boxes are let out in coop, not in deathmatch (`VR_TeammatesLetOut`), and `SV_CheckStuck` then moves them back.
-- **Open: `vr_embed_test` 13** (a sword in a knocked down body) is less steady with this: "case 8/9: stuck" missed in most
-  runs, 1 in 10 without; "pulled ...: in the hand" missed in 2 of 14 runs, 0 in 10 without. Cause not found (the stab
-  itself reads as a touch, before any of this code; the case before it ends sooner, perhaps by the teleport's change).
+  And a drawn see-through gate (map vrteleporters, 12 checks) and a coop level change (cases 16-20).
+- **A teleporter threw the player the wrong way** with a blade stuck: taking it back turned `v_forward`. Fixed.
+- **Melee beside a teleporter froze a player ("tiny jumps, jitter, until they die and respawn").** A body reaching into
+  a gate is traced as two halves (`VR_PortalBodyMove`), and a half met others by their raw 32 units box; everywhere else
+  two players meet by 16 units boxes. With somebody 16 to 24 units away, as in any melee, they were "in each other" the
+  moment one reached into the gate: `SV_CheckStuck` undid every move ("player is stuck."), for both. Now a half meets a
+  body where the whole body does (`SV_ClipMoveToPortalEntityQVR`; a player and a monster too: `VR_BodyContactHull`).
+  `SV_MovePortalHalf` and `_Turned` are told whether the move is a body's (`PORTAL_BODY_...`). Test `mp_dmgate` (dm2).
+- **Two living players in each other walk apart in deathmatch too** (`VR_PlayersLetOut`, was coop only), only of a body in
+  the other where it stands: `SV_movestep` has no sweep and "starts inside" whoever stands at the place it asks for.
+  A half out of the far gate is let out always (who walks up there doesn't meet it). Tests `mp_dminside`, `_listen`.
+- **A bot held up left its box up to 32 units off** (`frik_dodge_obstruction` put back only its origin): others walked into
+  the bot. Now `setorigin`. Test: `vr_dm_test 29`, run by `mp_dminside`.
+- **Nothing a blow sets on a player stays:** the player's whole edict before and after six kinds of fight, and its standing
+  and walk (0 units, 231-234 units a second), are the same.
+- `vr_embed_test` 13: its stabs into a moving body missed on both sides (the hand waited while the body moved on; the grunt
+  stood where the last case's sword pointed). The test now follows the body and stabs again, 4 times at most.
+- `vr_embed_test` 14 runs the alias `embed_ready` when its scene is ready: a script in a `wait` holds up the test's own
+  console commands, its grip never closed. In a cfg: `alias embed_ready "save x;...;load x;...;vr_embed_test 15"`.
+  **Open, older than this:** 15 then finds the blade out of the body after the load (3 of 3 seeds, with and without this).
+- **Open, not melee:** dm4 has a solid sliver 0.1 units wide in its 24x56 hull, at `vr_stuck_test 1026.1113 -661.0557
+  -66.8453`: a player falling along that wall, stick into it, is held up (47 frames once) until they push another way.
 ## agcharge: the drill's hold, the Rotary Shotgun's rate, the Crystal Lance's charge (2026-12-22)
 
 His test of agdrill: the drill's hands detached and the drill oddly placed; the rotary to fire at the player's rate; the
