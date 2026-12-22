@@ -52,6 +52,9 @@ struct BloodEmitterTally
 {
     int made[static_cast<int>(BloodFrom::Count)]{};
     int near[static_cast<int>(BloodFrom::Count)]{};
+    // Every emitter's since the start (vr_blood_emitters reset leaves them): bloodTally, publishBloodTally.
+    int allMade{0};
+    int allDrawn{0};
 };
 static BloodEmitterTally bloodEmitters;
 
@@ -77,8 +80,8 @@ void tallyBlood(za::SizeT before, BloodFrom from)
     }
     bloodEmitters.made[static_cast<int>(from)] += static_cast<int>(pool.size() - before);
     bloodEmitters.near[static_cast<int>(from)] += near;
-    Cvar_SetValueQuick(&vr_blood_tally, vr_blood_tally.value + static_cast<float>(pool.size() - before));
-    Cvar_SetValueQuick(&vr_blood_tally_drawn, vr_blood_tally_drawn.value + static_cast<float>(drawn));
+    bloodEmitters.allMade += static_cast<int>(pool.size() - before);
+    bloodEmitters.allDrawn += drawn;
 }
 
 float nearBloodKeep(const glm::vec3& org)
@@ -414,13 +417,34 @@ void sparkles(const glm::vec3& org,
 }
 } // namespace detail
 
+int bloodTally()
+{
+    return detail::bloodEmitters.allMade;
+}
+
+void publishBloodTally()
+{
+    const auto set = [](cvar_t& var, const int now)
+    {
+        if (var.value != static_cast<float>(now))
+        {
+            Cvar_SetValueQuick(&var, static_cast<float>(now));
+        }
+    };
+    set(vr_blood_tally, detail::bloodEmitters.allMade);
+    set(vr_blood_tally_drawn, detail::bloodEmitters.allDrawn);
+}
+
 // vr_blood_emitters [reset]: each emitter's blood particles since the last reset (Debug > Profiling; pcopt E).
 void bloodEmitters_f()
 {
     auto& t = detail::bloodEmitters;
     if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "reset"))
     {
-        t = detail::BloodEmitterTally{};
+        const int made = t.allMade, drawn = t.allDrawn;
+        t          = detail::BloodEmitterTally{};
+        t.allMade  = made;
+        t.allDrawn = drawn;
         Con_Printf("blood emitters reset\n");
         return;
     }

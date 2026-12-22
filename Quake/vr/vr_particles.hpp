@@ -277,8 +277,10 @@ void lightReport_f();
 void jobsTest_f();
 // vr_particle_lying_test [times]: the next view's lying particles laid on this thread alone and on the game's threads
 // give the same vertices, bit for bit (waved liquids too), and each way's time (vr_particles.cpp).
-void lyingTest_f();
-void bloodEmitters_f(); // vr_blood_emitters [reset]: the blood particles made by emitter (vr_particles_blood.cpp)
+void              lyingTest_f();
+[[nodiscard]] int bloodTally(); // the blood particles made so far, every emitter's
+void publishBloodTally(); // once a frame, before the server's: vr_blood_tally, vr_blood_tally_drawn (vr_flatblood_test's)
+void bloodEmitters_f();   // vr_blood_emitters [reset]: the blood particles made by emitter (vr_particles_blood.cpp)
 // vr_particle_waste_report: the shaded fragments that showed (next to) nothing since the last (vr_debug_particle_waste).
 void wasteReport_f();
 // vr_particle_census: the live particles by kind (their type, lying flat, on a liquid, still, lit, a bubble) and their

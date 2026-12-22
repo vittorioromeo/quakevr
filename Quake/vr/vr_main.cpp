@@ -3282,6 +3282,7 @@ extern "C" void VR_BeginFrame()
         {
             QVR_TRACY_SCOPE(zoneSampleCounts, "texts: sample counts");
             sampleCounts(); // vr_memstats: the last frame's, before its texts are cleared
+            particles::publishBloodTally();
         }
         {
             QVR_TRACY_SCOPE(zoneTextClear, "texts: clear");
