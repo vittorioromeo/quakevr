@@ -23,24 +23,36 @@
 
 #pragma once
 
-#include "vr_hands.hpp"
 #include "vr_avatar.hpp"
+
+namespace qvr
+{
+class SeatCtx;
+}
 
 namespace qvr::bloodprints
 {
 
+// Each split-screen seat has its own feet, hands and prints: `ctx` is the player's these are for.
+
 // The gore's blood smeared over `hand` (0 the off hand, 1 the main hand): `amount` its blots times their size (a gib
 // taken: 4).
-void bloodyHand(int hand, float amount);
+void bloodyHand(const SeatCtx& ctx, int hand, float amount);
 
 // `amount` (of all of it) of `hand`'s blood washed off by the rain (wounds' wash): it has less to print with.
-void rainOnHand(int hand, float amount);
+void rainOnHand(const SeatCtx& ctx, int hand, float amount);
 
-// Once a frame, after the body is posed (vr_view.cpp's dripBlood): the drawn hands (null where not drawn).
-void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2]);
+// Once a frame a seat, after the body is posed (vr_view.cpp's dripBlood): the drawn hands (null where not drawn).
+void frame(const SeatCtx& ctx, const avatar::HandPose* const drawnHands[2]);
 
-// All forgotten (a new map).
-void clear();
+// The prints the feet have still to leave, and the steps taken moving since the map began, each a print's place
+// (vr_seat_blood_test).
+struct Counts
+{
+    int feetLeft{0};
+    int steps{0};
+};
+[[nodiscard]] Counts counts(const SeatCtx& ctx);
 
 // vr_bloodprints_test, vr_bloodprints_info.
 void registerCommands();

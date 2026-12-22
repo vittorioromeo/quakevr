@@ -95,6 +95,7 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_wp_state", 1, true},
     {"vr_stick_kind", 1, true},   // the thrown blades stuck in things (vr_axestick.cpp serverFrame; setStickKind)
     {"vr_rigseq", 1, true, true}, // the Rig Studio sequences QuakeC asks for (a string; vr_rigseq.cpp serverFrame)
+    {"vr_climb_ladder", 1, true}, // the ladders' volumes: every handhold search asks for them (vr_climb.cpp)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
 using Mask              = za::U32; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask

@@ -7,7 +7,7 @@
 #include "client_seat.h"
 #include "vr_random.hpp"
 #include "vr_attach.hpp"
-#include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_drips.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace_client.hpp"
@@ -2592,7 +2592,10 @@ void smearHand(int hand, int blots, float amount, bool theirs)
 {
     if (theirs && blots > 0 && amount > 0.f && cl.stats[STAT_HEALTH] > 0)
     {
-        bloodprints::bloodyHand(hand, static_cast<float>(blots) * amount); // (its handprints: vr_bloodprints.cpp)
+        // (its handprints: vr_bloodprints.cpp)
+        seat::withLocalSeat(CL_SeatIndex(), [&](const SeatCtx& ctx) {
+            bloodprints::bloodyHand(ctx, hand, static_cast<float>(blots) * amount);
+        });
     }
     entity_t* own[3]{};
     view::woundTargets(own);
@@ -2749,7 +2752,8 @@ void wash(int n)
         }
         if (rained && k > 0)
         {
-            bloodprints::rainOnHand(k - 1, rain); // (its handprints, and the blood on what it grips)
+            // (its handprints, and the blood on what it grips)
+            seat::withLocalSeat(CL_SeatIndex(), [&](const SeatCtx& ctx) { bloodprints::rainOnHand(ctx, k - 1, rain); });
         }
     }
     if (inWaterNow || inRain)
