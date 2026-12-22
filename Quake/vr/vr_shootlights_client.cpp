@@ -17,6 +17,7 @@
 #include "client.h"
 #include "host.h"
 #include "gl_model.h"
+#include "glquake.h"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
@@ -977,6 +978,19 @@ void draw()
         if (l.poly.size() < 3 || !placeOfLamp(l, p, true))
         {
             return;
+        }
+        if (l.sub == 0) // (the world's own out of the view: a map shot dark has a draw a lamp)
+        {
+            vec3_t mins, maxs;
+            for (int a = 0; a < 3; a++)
+            {
+                mins[a] = static_cast<float>(l.lo[a]) - 1.f;
+                maxs[a] = static_cast<float>(l.hi[a]) + 1.f;
+            }
+            if (R_CullBox(mins, maxs))
+            {
+                return;
+            }
         }
         // (carved there: only what is left of it outside the boxes -- a piece is drawn in the carve itself)
         const za::Vector<za::Vector<glm::vec3>>* piecePos = nullptr;
