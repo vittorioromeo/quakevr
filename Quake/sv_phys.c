@@ -1463,7 +1463,8 @@ void SV_Physics_Step (edict_t *ent)
 		VR_UnstickMonster (ent); // QVR: inside the map and not moving for a while: to the nearest free spot (vr_unstick_monsters)
 	// QVR END
 
-	SV_CheckWaterTransition (ent);
+	if (!ent->free) // QVR: one its think removed is at the map's origin now: a splash there
+		SV_CheckWaterTransition (ent);
 }
 
 
