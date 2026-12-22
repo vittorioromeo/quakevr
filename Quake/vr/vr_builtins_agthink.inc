@@ -185,13 +185,9 @@ struct AgtStruckQuiet
         return true;
     }
     const float share = TCV(vr_qc_scan_share);
-    if (out.looked && share == 1.f)
+    if (out.looked && share != 0.f)
     {
         return true;
-    }
-    if (out.looked && share == 2.f)
-    {
-        return false; // (looked for all the same and compared: VR_ScanShare_Check)
     }
     return agtNothingMoving(p->v.origin, 48.f + agtc_VR_AG_LINE_REACH, 99.f);
 }

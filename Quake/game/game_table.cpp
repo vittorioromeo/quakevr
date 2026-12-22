@@ -629,7 +629,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_OtherFlags", &qct::VR_OtherFlags},
 	{"CU_Rules", &qct::CU_Rules},
 	{"VR_AD_Code", &qct::VR_AD_Code},
-	{"VR_ScanShare_Check", &qct::VR_ScanShare_Check},
+	{"", nullptr}, // (review1222: VR_ScanShare_Check, named nowhere)
 	{"VR_AG_Still", &qct::VR_AG_Still},
 	{"VR_AG_Freed", &qct::VR_AG_Freed},
 	{"VR_Lean_Weight", &qct::VR_Lean_Weight},

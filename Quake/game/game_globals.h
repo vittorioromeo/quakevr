@@ -4066,9 +4066,9 @@ struct qglobals
 	game::Fn VR_AGPar_Guards; // 4548
 	game::Ent vr_ags_quiet; // 4549
 	glm::vec3 vr_ags_quiet_at; // 4550
-	float vr_scan_share_checks; // 4553
-	float vr_scan_share_diffs; // 4554
-	game::Fn VR_ScanShare_Check; // 4555
+	int _4553[1];
+	int _4554[1];
+	int _4555[1];
 	int vr_drp_a0; // 4556
 	int _4557[2];
 	int vr_drp_b0; // 4559
