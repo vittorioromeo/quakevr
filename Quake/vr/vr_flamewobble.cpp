@@ -36,6 +36,7 @@
 #include "vr_units.hpp"
 #include "vr_weather.hpp"
 #include "vr_wind.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Memcpy.hpp"
@@ -176,7 +177,7 @@ void forEachEntity(F&& fn)
     {
         fn(cl_static_entities[i], "static flame", i);
     }
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_FIRE))
     {
         if (const entity_t& e = cl_entities[i]; e.msgtime == cl.mtime[0])
         {

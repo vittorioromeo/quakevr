@@ -27,6 +27,7 @@
 #include "vr_geom.hpp"
 #include "vr_geomod_net.hpp"
 #include "vr_brushes.hpp"
+#include "vr_entlists.hpp"
 #include "vr_api_phys.h"
 #include "vr_api_runtime.h" // (VR_OnMainThread)
 
@@ -123,7 +124,7 @@ const za::Vector<int>& brushEntityList()
         b.list.clear();
         b.seat           = seat;
         b.footholdsReady = false;
-        for (int i = 1; i < cl.num_entities; i++)
+        for (const int i : entlists::here(ENTLIST_BRUSH))
         {
             const entity_t& e = cl_entities[i];
             if (e.model && e.model->type == mod_brush && e.model != cl.worldmodel && e.msgtime == cl.mtime[0])

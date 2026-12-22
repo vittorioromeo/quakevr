@@ -928,6 +928,22 @@ GearPositions gearPositions(const hands::State& s, bool withPouch, bool withAmmo
     return out;
 }
 
+PouchPlaces pouchPlaces(const hands::State& s, bool withPouch, bool withAmmo)
+{
+    PouchPlaces out;
+    if ((!vr_body_anchors.value && !s.gearOnHead) || !withPouch || !withAmmo) // (one solve or none as it is)
+    {
+        out.pouch     = withPouch ? pouchPosition(s, &out.pouchPlate) : glm::vec3{0.f};
+        out.ammoPouch = withAmmo ? ammoPouchPosition(s, &out.ammoPlate) : glm::vec3{0.f};
+        return out;
+    }
+    const Carrier      carry{s};
+    const hands::State standing = avatar::standing(s);
+    out.pouch                   = pouchOn(carry, standing, &out.pouchPlate);
+    out.ammoPouch               = ammoPouchOn(carry, s, standing, &out.ammoPlate);
+    return out;
+}
+
 glm::vec3 drawnGearRide(const hands::State& s, GearBob gear)
 {
     if (!flatplay::active())

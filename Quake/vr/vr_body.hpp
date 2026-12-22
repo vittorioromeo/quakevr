@@ -102,6 +102,14 @@ struct GearPositions
     glm::vec3        pouch{0.f}, ammoPouch{0.f};
 };
 [[nodiscard]] GearPositions gearPositions(const hands::State& s, bool withPouch, bool withAmmo);
+// The two pouches alone with their plates, the body solved once (pouchPosition's and ammoPouchPosition's answers; 0 for
+// one left out).
+struct PouchPlaces
+{
+    glm::vec3    pouch{0.f}, ammoPouch{0.f};
+    HolsterPlate pouchPlate{}, ammoPlate{};
+};
+[[nodiscard]] PouchPlaces pouchPlaces(const hands::State& s, bool withPouch, bool withAmmo);
 
 // Flat-screen play: what the drawn belt gear (the hip holsters, the ammo pouch, the grenade pouch) is moved by, on top of
 // where the hands find it, to ride the drawn body on the view's bob (flatplay::bodyRide, which the drawn body and hands ride

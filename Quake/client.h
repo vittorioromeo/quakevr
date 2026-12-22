@@ -343,6 +343,24 @@ extern	cvar_t	cl_confirmquit;
 // Seat::net). The names below are the current seat's (cl_seat: seat::Scope and CL_SeatSet move it), so the code's
 // thousands of `cl.` and `cls.` read as before. With one seat cl_seat is seat 0's, always. Because `cl` and `cls` are
 // macros, nothing else may be named so (a local or a member named so fails to compile: rename it).
+// The entities worth a look for the effects that look at every one each frame, by what their model is: their numbers,
+// ascending (vr/iw/cl_entlists.c). CL_EntLists () makes them again when an entity update came since.
+typedef enum
+{
+	ENTLIST_MODEL,	// any model
+	ENTLIST_BRUSH,	// a brush model (doors, lifts, carved pieces, .bsp items)
+	ENTLIST_FIRE,	// a flame, a candle, a lantern, a brazier, a wall torch
+	ENTLIST_TANK,	// a flamethrower's fuel tank
+	ENTLIST_COUNT
+} clentlist_t;
+typedef struct
+{
+	int				*nums[ENTLIST_COUNT];	// (each with room for every entity: with the entity table, on the hunk)
+	int				count[ENTLIST_COUNT];
+	int				num_entities;			// what they were made from: cl.num_entities,
+	unsigned int	updates;				// and the seat's entityupdates
+} clentlists_t;
+
 typedef struct clientseat_s
 {
 	client_static_t	cstatic;	// cls
@@ -355,7 +373,8 @@ typedef struct clientseat_s
 	beam_t			beams[MAX_BEAMS];
 	entity_t		*visedicts[MAX_VISEDICTS];
 	int				numvisedicts;
-	unsigned int	entityupdates;	// CL_ParseUpdate calls so far (worldtrace::world's brush entity list)
+	unsigned int	entityupdates;	// CL_ParseUpdate calls so far (worldtrace::world's brush entity list, entlists)
+	clentlists_t	entlists;
 	entity_t		*entities;		//johnfitz -- was a static array, now on hunk
 	int				max_edicts;		//johnfitz -- only changes when new map loads
 	qboolean		warn_nehahra;	// cl_parse.c's warning, once a connection
@@ -387,6 +406,10 @@ void CL_SeatNetReady (clientseat_t *net);	// a fresh seat's: disconnected, its m
 #define	cl_entityupdates	(cl_seat->entityupdates)
 #define	cl_entities			(cl_seat->entities)
 #define	cl_max_edicts		(cl_seat->max_edicts)
+#define	cl_entlists			(cl_seat->entlists)
+#define	CL_EntLists()		CL_EntListsOf (cl_seat)
+
+const clentlists_t *CL_EntListsOf (const clientseat_t *net); // made again first if they may have changed
 // QVR END
 
 //=============================================================================

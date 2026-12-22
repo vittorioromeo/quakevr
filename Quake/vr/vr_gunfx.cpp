@@ -46,6 +46,7 @@
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -1446,7 +1447,7 @@ constexpr float  kLooseReach  = 160.f; // units from its muzzle's last place it 
     }
     float            best = kLooseReach * kLooseReach;
     view::ViewEntity ve;
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         if (!propOf(i, l.slot, ve))
         {

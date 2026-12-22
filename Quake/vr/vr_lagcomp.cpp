@@ -23,6 +23,7 @@
 #include "vr_api_proto.h"
 #include "cvars/vr_cvars_mp.hpp"
 #include "cvars/vr_cvars_net.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_hitmodel_internal.hpp"
 #include "vr_netmove_server.hpp"
 #include "vr_netsnap_server.hpp"
@@ -102,6 +103,13 @@ Saved saved;
 {
     return !e->free && (static_cast<int>(e->v.flags) & (FL_MONSTER | FL_CLIENT)) &&
            static_cast<int>(e->v.solid) != SOLID_NOT && e->area.prev; // (linked: in the world's areas)
+}
+
+// The next edict after `from` isTarget may take, in edict order (0: none): the edict index's monsters and players, not
+// every edict (an online server's history asks each tick, each shot asks again).
+[[nodiscard]] int nextTarget(int from)
+{
+    return edictindex::nextFlagged(from, FL_MONSTER | FL_CLIENT);
 }
 
 [[nodiscard]] bool anyRemote()
@@ -374,7 +382,7 @@ void serverFrame()
     history.head = (history.head + 1) % frames;
     f.time       = qcvm->time;
     f.of.clear();
-    for (int i = 1; i < qcvm->num_edicts; i++)
+    for (int i = nextTarget(0); i > 0; i = nextTarget(i))
     {
         const edict_t* e = EDICT_NUM(i);
         if (isTarget(e))
@@ -489,7 +497,7 @@ bool begin(edict_t* shooter, double most)
         return false;
     }
     saved.of.clear();
-    for (int i = 1; i < qcvm->num_edicts; i++)
+    for (int i = nextTarget(0); i > 0; i = nextTarget(i))
     {
         edict_t* e = EDICT_NUM(i);
         if (e == shooter || !isTarget(e))
@@ -548,7 +556,7 @@ namespace
     constexpr float radius = 4.f; // (a fist's line)
     int             best   = 0;
     float           bestT  = 2.f;
-    for (int i = 1; i < qcvm->num_edicts; i++)
+    for (int i = nextTarget(0); i > 0; i = nextTarget(i))
     {
         edict_t* e = EDICT_NUM(i);
         if (e == self || !isTarget(e))

@@ -21,6 +21,7 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_netmove_server.hpp"
 #include "vr_geomod_net.hpp"
@@ -1296,7 +1297,9 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     // think: SUB_CalcMove's), so his replay meets a lift or door where it will be, and no further than it goes.
     int nums[maxMovers];
     int n = 0;
-    for (int e = svs.maxclients + 1; e < qcvm->num_edicts && n < maxMovers; e++)
+    // (each player's datagram asks: the edicts SV_Physics visits, every one that is not MOVETYPE_NONE among them)
+    const int end = qcvm->num_edicts;
+    for (int e = edictindex::nextAwake(svs.maxclients, end); e > 0 && n < maxMovers; e = edictindex::nextAwake(e, end))
     {
         const edict_t* m = EDICT_NUM(e);
         if (m->free || static_cast<int>(m->v.movetype) != MOVETYPE_PUSH || VectorCompare(m->v.velocity, vec3_origin))

@@ -85,6 +85,7 @@
 #include "Zancle/String/String.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_zancle.hpp"
+#include "vr_entlists.hpp"
 #include "vr_api_host.h"
 
 
@@ -1074,7 +1075,7 @@ Result test(const hands::State& s, int hand, bool phase)
     const glm::vec3 reachLo = lo - glm::vec3{2.f * most + 1.f}, reachHi = hi + glm::vec3{2.f * most + 1.f};
     candidates.nearby.clear();
     candidates.monsters.clear();
-    for (int num = 1; num < cl.num_entities; num++)
+    for (const int num : entlists::here(ENTLIST_MODEL))
     {
         const entity_t& e = cl_entities[num];
         if (!e.model || e.msgtime != cl.mtime[0] || num == cl.viewentity || num == heldA || num == heldB || num == ragA ||
