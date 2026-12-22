@@ -311,7 +311,12 @@ void selftest_f()
             }
             undrawn += drawn ? 0 : 1;
         }
-        check(invalid(p) == nullptr && textureCount() > QVR_BRUSH_SLOT_CMDS, "the many-textured prism: a valid brush");
+        check(invalid(p) == nullptr, "the many-textured prism: a valid brush");
+        // (Fewer than a slot draws and the check below proves nothing: vrtesthall has too few, e1m1 enough)
+        check(textureCount() > QVR_BRUSH_SLOT_CMDS,
+              va("the many-textured prism: the map has more textures than a slot draws (%d, over %d needed: run it on e1m1)",
+                 textureCount(),
+                 QVR_BRUSH_SLOT_CMDS));
         check(undrawn == 0,
               va("the many-textured prism: %d of %d faces not drawn (%d textures)",
                  undrawn,
