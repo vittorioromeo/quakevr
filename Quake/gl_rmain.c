@@ -184,15 +184,8 @@ int gl_framebufs_serial; // QVR (flatscale); seat-shared: the GL framebuffers' m
 GL_CreateFBOAttachment
 =============
 */
-static GLuint GL_CreateFBOAttachmentSized (GLenum format, int samples, GLenum filter, const char *name, int width, int height); // QVR (flatscale)
-static GLuint GL_CreateFBOAttachment (GLenum format, int samples, GLenum filter, const char *name)
-// QVR BEGIN: flatscale: the attachments sized (the scene's targets can be larger than the window)
-{
-	return GL_CreateFBOAttachmentSized (format, samples, filter, name, vid.width, vid.height);
-}
-
-static GLuint GL_CreateFBOAttachmentSized (GLenum format, int samples, GLenum filter, const char *name, int width, int height)
-// QVR END
+// QVR: flatscale: width, height: the attachments sized (the scene's targets can be larger than the window); was vid's
+static GLuint GL_CreateFBOAttachment (GLenum format, int samples, GLenum filter, const char *name, int width, int height)
 {
 	GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
 	GLuint texnum;
@@ -280,8 +273,15 @@ void GL_CreateFrameBuffers (void)
 	GLenum depth_format = VR_SceneDepthFormat (GL_DEPTH24_STENCIL8); // QVR: the eyes' is float (vr_depth_float)
 	// QVR (flatscale): the scene's targets larger than the window's for vr_flat_render_scale above 1 (1 for the eyes')
 	float factor = VR_SceneTargetFactor ();
-	int scenew = q_max (1, (int) ceilf (vid.width * factor));
-	int sceneh = q_max (1, (int) ceilf (vid.height * factor));
+	// The window's own with no window shown (the Quest's app in VR): a token's size, 217 MB fewer at 4128 x 2208.
+	// Complete framebuffers as before, what is still drawn there clipped to them; GL_EndRendering reads nothing back.
+	// vid.width and vid.height stay the window's: the interface is laid out by them.
+	qboolean token = VR_WindowTargetsToken ();
+	int width = token ? 16 : vid.width;
+	int height = token ? 16 : vid.height;
+	int scenew = q_max (1, (int) ceilf (width * factor));
+	int sceneh = q_max (1, (int) ceilf (height * factor));
+	framebufs.token = token;
 	framebufs.scene_width = scenew;
 	framebufs.scene_height = sceneh;
 	framebufs.scene_factor = factor;
@@ -294,8 +294,8 @@ void GL_CreateFrameBuffers (void)
 	framebufs.max_samples = q_min (framebufs.max_color_tex_samples, framebufs.max_depth_tex_samples);
 
 	/* main framebuffer (color + depth + stencil) */
-	framebufs.composite.color_tex = GL_CreateFBOAttachment (color_format, 1, GL_NEAREST, "composite colors");
-	framebufs.composite.depth_stencil_tex = GL_CreateFBOAttachment (depth_format, 1, GL_NEAREST, "composite depth/stencil");
+	framebufs.composite.color_tex = GL_CreateFBOAttachment (color_format, 1, GL_NEAREST, "composite colors", width, height); // QVR: width, height
+	framebufs.composite.depth_stencil_tex = GL_CreateFBOAttachment (depth_format, 1, GL_NEAREST, "composite depth/stencil", width, height); // QVR
 	framebufs.composite.fbo = GL_CreateSimpleFBO (GL_TEXTURE_2D,
 		framebufs.composite.color_tex,
 		framebufs.composite.depth_stencil_tex,
@@ -309,8 +309,8 @@ void GL_CreateFrameBuffers (void)
 	if (framebufs.scene.samples > 1 && VR_GLSafeOff (VR_GLSAFE_MSAA)) // QVR: safe mode (vr/vr_glsafe.cpp)
 		framebufs.scene.samples = 1;
 
-	framebufs.scene.color_tex = GL_CreateFBOAttachmentSized (color_format, framebufs.scene.samples, GL_NEAREST, "scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
-	framebufs.scene.depth_stencil_tex = GL_CreateFBOAttachmentSized (depth_format, framebufs.scene.samples, GL_NEAREST, "scene depth/stencil", scenew, sceneh);
+	framebufs.scene.color_tex = GL_CreateFBOAttachment (color_format, framebufs.scene.samples, GL_NEAREST, "scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
+	framebufs.scene.depth_stencil_tex = GL_CreateFBOAttachment (depth_format, framebufs.scene.samples, GL_NEAREST, "scene depth/stencil", scenew, sceneh);
 	framebufs.scene.fbo = GL_CreateSimpleFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
 		framebufs.scene.color_tex,
 		framebufs.scene.depth_stencil_tex,
@@ -323,8 +323,8 @@ void GL_CreateFrameBuffers (void)
 	if (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT)
 	{
 	// QVR END
-	framebufs.oit.accum_tex = GL_CreateFBOAttachmentSized (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
-	framebufs.oit.revealage_tex = GL_CreateFBOAttachmentSized (GL_R8, framebufs.scene.samples, GL_NEAREST, "oit revealage", scenew, sceneh);
+	framebufs.oit.accum_tex = GL_CreateFBOAttachment (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
+	framebufs.oit.revealage_tex = GL_CreateFBOAttachment (GL_R8, framebufs.scene.samples, GL_NEAREST, "oit revealage", scenew, sceneh);
 	framebufs.oit.fbo_scene = GL_CreateFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
 		framebufs.oit.mrt, 2,
 		framebufs.scene.depth_stencil_tex,
@@ -336,7 +336,7 @@ void GL_CreateFrameBuffers (void)
 	/* resolved scene framebuffer (color only) */
 	if (framebufs.scene.samples > 1)
 	{
-		framebufs.resolved_scene.color_tex = GL_CreateFBOAttachmentSized (color_format, 1, GL_NEAREST, "resolved scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
+		framebufs.resolved_scene.color_tex = GL_CreateFBOAttachment (color_format, 1, GL_NEAREST, "resolved scene colors", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
 		framebufs.resolved_scene.fbo = GL_CreateSimpleFBO (GL_TEXTURE_2D, framebufs.resolved_scene.color_tex, 0, 0, "resolved scene fbo");
 	}
 	else
@@ -369,6 +369,24 @@ a frame, and makes it again if not (the window's: GL_BeginRendering; the eyes' a
 qboolean GL_OitTargetsFit (const glframebufs_t *fb)
 {
 	return (fb->oit.accum_tex != 0) == (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT);
+}
+// QVR END
+
+// QVR BEGIN: GL_RefreshFrameBuffers
+/*
+=============
+GL_RefreshFrameBuffers -- QVR
+
+The window's targets made again if they no longer fit: r_oit switched, the window no longer shown (the headset on, in the
+Quest's app) or shown again. At a frame's start, nothing drawn into them yet.
+=============
+*/
+void GL_RefreshFrameBuffers (void)
+{
+	if (GL_OitTargetsFit (&framebufs) && framebufs.token == VR_WindowTargetsToken ())
+		return;
+	GL_DeleteFrameBuffers ();
+	GL_CreateFrameBuffers ();
 }
 // QVR END
 

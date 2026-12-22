@@ -1713,13 +1713,7 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 		GL_DeleteFrameBuffers ();
 		GL_CreateFrameBuffers ();
 	}
-	// QVR BEGIN: r_oit switched: the pair made, or given back
-	if (!GL_OitTargetsFit (&framebufs))
-	{
-		GL_DeleteFrameBuffers ();
-		GL_CreateFrameBuffers ();
-	}
-	// QVR END
+	GL_RefreshFrameBuffers (); // QVR
 
 	*x = *y = 0;
 	*width = vid.width;
@@ -1763,7 +1757,7 @@ GL_EndRendering
 */
 void GL_EndRendering (void)
 {
-	if (!VR_NoWindow ()) // QVR: Android with VR running: no window image (vr/vr_main.cpp)
+	if (!framebufs.token) // QVR: Android with VR running: no window image (VR_NoWindow, vr/vr_main.cpp)
 		GL_PostProcess ();
 	GL_ReleaseFrameResources ();
 

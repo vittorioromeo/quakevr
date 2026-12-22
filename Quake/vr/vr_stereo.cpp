@@ -2748,6 +2748,12 @@ extern "C" float VR_SceneTargetFactor(void)
     return stereo::creatingSceneTargets ? 1.f : upscale::sceneTargetFactor();
 }
 
+// GL_CreateFrameBuffers: the window's own targets (not an eye's nor another set of ours) while no window is shown.
+extern "C" int VR_WindowTargetsToken(void)
+{
+    return !stereo::creatingSceneTargets && VR_NoWindow() ? 1 : 0;
+}
+
 extern "C" unsigned VR_SceneDepthFormat(unsigned format)
 {
     if (stereo::creatingSceneTargets)
