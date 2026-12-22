@@ -500,12 +500,6 @@ QVR_DEBUG_CMD void check_f()
 
 } // namespace
 
-const char* opName(Op op)
-{
-    const int i = static_cast<int>(op);
-    return i >= 0 && i < opCount ? entries[i].name : "?";
-}
-
 static bool locallyHosted()
 {
     return sv.active && counters.wire != 2;
