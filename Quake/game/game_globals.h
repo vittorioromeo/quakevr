@@ -5064,7 +5064,7 @@ struct qglobals
 	game::Fn VR_Carry_Regrip; // 6295
 	game::Fn VR_Thrown_Mass; // 6296
 	game::Fn VR_Thrown_Lenient; // 6297
-	game::Fn VR_Thrown_Own; // 6298
+	int _6298[1];
 	game::Fn VR_Thrown_HitSpeed; // 6299
 	game::Fn VR_Thrown_HeavyMult; // 6300
 	game::Fn VR_Thrown_2hMult; // 6301
@@ -7989,7 +7989,7 @@ struct qglobals
 	game::Fn CreateWeaponDrop; // 14247
 	game::Fn VR_DeathDropOf; // 14248
 	game::Fn CreateAmmoBoxWeaponDrop; // 14249
-	game::Fn getWeaponMode; // 14250
+	int _14250[1];
 	game::Fn VRAngleBetween; // 14251
 	game::Fn VRThrowAssist; // 14252
 	game::Fn VR_Throw_WeaponVel; // 14253
@@ -28806,7 +28806,7 @@ struct qglobals
 	glm::vec3 vr_agp_kc; // 37203
 	glm::vec3 vr_agp_ke; // 37206
 	glm::vec3 vr_agp_kefw; // 37209
-	game::Fn VR_AGP_SwingKeys; // 37212
+	int _37212[1];
 	game::Fn VR_AGP_Mirror; // 37213
 	game::Fn VR_AGP_RightSwings; // 37214
 	game::Fn VR_AGP_SwingOneHand; // 37215

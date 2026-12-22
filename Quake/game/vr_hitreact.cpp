@@ -53,7 +53,6 @@ constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm standing {58499}; // "standing"
 constexpr game::StrImm taken {57365}; // "taken"
-constexpr game::StrImm vr_burn {55234}; // "vr_burn"
 constexpr game::StrImm vr_test_guard {53299}; // "vr_test_guard"
 } // namespace qstr
 using game::Ent;

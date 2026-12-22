@@ -95,7 +95,6 @@ constexpr int VR_Carry_Start = 1022;
 constexpr int VR_Carry_Regrip = 1023;
 constexpr int VR_Thrown_Mass = 1024;
 constexpr int VR_Thrown_Lenient = 1025;
-constexpr int VR_Thrown_Own = 1026;
 constexpr int VR_Thrown_HitSpeed = 1027;
 constexpr int VR_Thrown_HeavyMult = 1028;
 constexpr int VR_Thrown_2hMult = 1029;
@@ -2468,21 +2467,6 @@ float VR_Thrown_Lenient (Ent e)
 	const FnFrame frame (fnum::VR_Thrown_Lenient);
 	// return throwweight(0, VR_Thrown_Mass(e));
 	return bi::throwweight (0.0f, qc::VR_Thrown_Mass (e));
-}
-
-// vr_carry.qc:947
-float VR_Thrown_Own (Ent e, Str xKey)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Thrown_Own);
-	// if(e.classname == "thrown_weapon")
-	if (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon))
-	{
-		// return weaponvalue(e.model, xKey);
-		return bi::weaponvalue (E (e)->model, xKey);
-	}
-	// return 1;
-	return 1.0f;
 }
 
 // vr_carry.qc:958
@@ -8966,11 +8950,6 @@ void VR_Thrown_Lenient ()
 {
 	float* const qg = qcvm->globals;
 	F (OFS_RETURN) = qc::VR_Thrown_Lenient (Ent (I (OFS_PARM0)));
-}
-void VR_Thrown_Own ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Thrown_Own (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)));
 }
 void VR_Thrown_HitSpeed ()
 {

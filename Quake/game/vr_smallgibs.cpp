@@ -137,7 +137,6 @@ constexpr game::StrImm smallgib_s_s_s_x_2f {55256}; // "smallgib: %s's %s x%.2f:
 constexpr game::StrImm smallgib_s_s_small_gibs_x {55250}; // "smallgib: %s's small gibs x%.2f\n"
 constexpr game::StrImm thrown {55241}; // "thrown"
 constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_burn {55234}; // "vr_burn"
 constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
 constexpr game::StrImm vr_squish1_wav {55185}; // "vr/squish1.wav"
 constexpr game::StrImm vr_squish2_wav {55186}; // "vr/squish2.wav"
