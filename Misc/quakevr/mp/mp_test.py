@@ -2731,6 +2731,8 @@ RULES = {
     "vr_blastkind_rocket": ("2", "0.5", "2"),
     "vr_blastmat_metal": ("0.25", "1", "0.25"),
     "vr_adgun_tank_worn_enforcer_up": ("2", "5", "2"),
+    # (review1222: off on the host, a guest's bind click was taken and did nothing)
+    "vr_magholster": ("0", "1", "0"),
 }
 # (the rubble: each client's own, thrown from the host's records)
 NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5",
@@ -3040,6 +3042,11 @@ def rules(s):
                 hs.get("count"), h.get("count")))
     # (Review 2026-11-18, finding 14: each setting's kind written where it is declared, vr_cvars.inc's QVR_RULE, QVR_PREF,
     # QVR_OWN; every setting on a rule page has one, the old substring list only the check's guess)
+    # (review1222) the flat level bar shows the game's skill (1: join), not his own setting
+    since = b.mark()
+    b.cmd("skill 3; vr_flat_holster_menu_dump")
+    _, bar = b.wait(r"level bar \(", 10, since, "B's level bar")
+    s.check("B's level bar shows the game's skill, not his own", "SKILL 1," in bar, bar.strip())
     kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound", "vr_geomod_rubble",
                                                              "vr_geomod_rubble_amount"]}
     want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
@@ -5575,6 +5582,15 @@ def propgrip(s):
     a.cmd("-grabright; vr_mock_button main grip 0; vr_mock_hand main 0.38 1.3 -0.45 70 0 0")
     sync_wait(srv, .65)
     verify("handover", (0,))
+    # (review1222) `kill` respawns him in the same frame: the brick in his hand let go first, as at any death
+    mark = srv.mark()
+    srv.cmd("developer 1")
+    mark_a = a.mark()
+    a.cmd("kill")
+    a.wait(r"suicides", 10, mark_a, "A's kill")
+    sync_wait(srv, .3)
+    s.check("kill: the brick held is let go of", srv.find(r"carry: dead, let go", mark) is not None, "")
+    srv.cmd("developer 0")
 
 
 def grab(s):
@@ -9963,6 +9979,79 @@ def geomoddoors_ad(s):
     s.games = ["-game", "ad", "-game", "quakevr"]
     geomoddoors_door(s, "ad_sepulcher", ("*4", "*5"), (-2150.0, 2208.0, -40.0), [],
                      ("vr_geomoddoors_test adbreak *4", "geomoddoors_adbreak"))
+
+
+def adjoin(s):
+    """(review1222) Arcane Dimensions: the host's sky changed by a trigger (vr_ad_test 66: AD's own call) before B joins:
+    B gets that sky, and AD's fog as the host has it (the server's own mark that it was sent him)."""
+    s.games = ["-game", "ad", "-game", "quakevr"]
+
+    def change_sky(srv, a, ea):
+        since = a.mark()
+        a.cmd("vr_ad_test 66")
+        a.wait(r"adrules: sky adgreensky sent 1", 30, since, "the host's sky changed")
+
+    srv, a, b, ea, eb = join(s, listen=True, level="ad_sepulcher", first=change_sky)
+
+    def looks(inst):
+        since = inst.mark()
+        inst.cmd("sky; fog; echo mp_sky_said")
+        n, _ = inst.wait(r"mp_sky_said", 10, since, "%s's sky and fog" % inst.name)
+        text = "\n".join(inst.lines[since:n])
+        sky = re.search(r'"sky" is "([^"]*)"', text)
+        return sky.group(1) if sky else None, re.findall(r'"(?:density|red|green|blue)"\s+is "([^"]*)"', text)
+
+    got = None, []
+    for _ in range(20):  # (a definite end)
+        got = looks(b)
+        if got[0] == "adgreensky":
+            break
+    host = looks(a)
+    s.check("B, joined after the change, has the host's sky", got[0] == "adgreensky" == host[0], "B %s, host %s" % (got, host))
+    s.check("B has the host's fog", got[1] == host[1], "B %s, host %s" % (got[1], host[1]))
+    # (the map's own fog is the same: his set to another, then told again as he spawns)
+    b.cmd("fog 0.5 1 0 0; kill")
+    for _ in range(20):
+        got = looks(b)
+        if got[1] == host[1]:
+            break
+    s.check("AD's fog is sent to B as he spawns", got[1] == host[1], "B %s, host %s" % (got[1], host[1]))
+
+
+def offtrigger(s):
+    """(review1222) Quick pulls of the off hand's trigger, each pressed and let go between two of the server's frames
+    (four a second, no move buffer): none lost, as none of the main hand's is."""
+    srv, a, b, ea, eb = join(s)
+    b.cmd("vr_mock_hand main 0.20 1.2 -0.45 0 0 0; vr_mock_hand off -0.20 1.2 -0.45 0 0 0")
+    grip_then_give(srv, b, "vr_mock_button main grip 1; vr_mock_button off grip 1", hand="off", impulse=170 + 4)
+
+    def clips():
+        (lines,) = reports(s, [b])
+        got = gun_lines(lines, "mp_gun_own", eb)
+        return [int(got.get(side, {}).get("clip", -1)) for side in (0, 1)]
+
+    for side, give in ((0, ""), (1, "impulse 154")):  # (one after the other: an impulse replaces one not run yet)
+        b.cmd(give)
+        for _ in range(30):
+            if clips()[side] > 0:
+                break
+    srv.cmd("vr_net_movebuffer 0; host_fixedtick 0; sys_ticrate 0.25")
+    sync_wait(srv, 1.5)
+    pulls = 4
+    for side, hand in ((1, "main"), (0, "off")):
+        seen = [clips()[side]]
+        for _ in range(pulls):
+            b.cmd("vr_mock_button %s trigger 1; wait; wait; wait; vr_mock_button %s trigger 0" % (hand, hand))
+            sync_wait(srv, 1.5)
+            left = clips()[side]
+            for _ in range(20):  # (the count's way to B at four messages a second)
+                if left < seen[-1]:
+                    break
+                left = clips()[side]
+            seen.append(left)
+        s.check("each quick pull of the %s hand's trigger fires" % hand,
+                seen[0] > 0 and all(y < x for x, y in zip(seen, seen[1:])), "its clip: %s" % seen)
+    srv.cmd("sys_ticrate 0.05; host_fixedtick 1; developer 0; vr_debug_carry 0")
 
 
 def forcegrab(s):
@@ -16276,6 +16365,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomoddoors(s)
         elif test == "mp_geomoddoors_ad":
             geomoddoors_ad(s)
+        elif test == "mp_adjoin":
+            adjoin(s)
+        elif test == "mp_offtrigger":
+            offtrigger(s)
         elif test == "mp_telecarve":
             telecarve(s)
         elif test == "mp_geomodwater":
@@ -16457,6 +16550,8 @@ SUITE = [
     ("mp_geomod", ()),
     ("mp_geomoddoors", ()),
     ("mp_geomoddoors_ad", ()),
+    ("mp_adjoin", ()),
+    ("mp_offtrigger", ()),
     ("mp_geomodwater", ()),
     ("mp_telecarve", ()),
     ("mp_geomodflood", ()),

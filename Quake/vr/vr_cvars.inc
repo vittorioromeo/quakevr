@@ -4906,7 +4906,7 @@ QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE)         // Dwell's Crystal Lance'
 // holsters"), as RE4VR's: a hand at a holster with a weapon in it presses the bind button, and the weapon is bound to
 // that holster (pressed again: unbound). Thrown or dropped, it flies back into it on its own once it has been out of the
 // hands that long or is that far from the holster, through walls; a hand closing on it on the way takes it.
-QVR_CVAR(vr_magholster, "1", CVAR_ARCHIVE)                  // 0: off (bindings kept, nothing comes back, no chains)
+QVR_CVAR(vr_magholster, "1", CVAR_ARCHIVE | QVR_RULE)       // 0: off (bindings kept, nothing comes back, no chains)
 QVR_CVAR(vr_magholster_button, "0", CVAR_ARCHIVE)           // the bind button: 0 either stick's click, 1 the off hand's stick, 2 the main hand's stick, 3 the lower face button (A, X) of the hand at the holster
 QVR_CVAR(vr_magholster_gear_return_range, "2", CVAR_ARCHIVE | QVR_OWN) // belt lamp and lighter, relative to their pickup zones
 QVR_CVAR(vr_magholster_return_time, "3", CVAR_ARCHIVE)      // seconds out of the hands before it comes back (0: never by time)

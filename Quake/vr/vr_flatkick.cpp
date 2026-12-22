@@ -115,11 +115,12 @@ struct Phase
     return seat::part<Kick>(seat::current(), seat::Part::FlatKick);
 }
 
-// flatanimsync: another player's kick as posed now (avatar::poseOther: bodyaction::posingOther), from his body action; the
-// rest the kick's code keeps of a body (the legs' pose on the ground, what was drawn) kept here for the bodies posed so.
-Kick seenKick; // seat-shared: filled afresh from each other body's action as it is posed
+// flatanimsync: another player's kick as posed now (avatar::poseOther: bodyaction::posingOther), from his body action;
+// the rest the kick's code keeps of a body (the legs' pose on the ground, what was drawn) kept here for the bodies
+// posed so. One for each player (his entity): two kicking at once don't mix their legs' rest poses and contacts.
+Kick seenKick[MAX_SCOREBOARD + 1]; // seat-shared: filled afresh from each other body's action as it is posed
 
-// The kick of the body posed now: another player's (seenKick, from his body action) or the seat's own.
+// The kick of the body posed now: another player's (his seenKick, from his body action) or the seat's own.
 [[nodiscard]] Kick& st()
 {
     const bodyaction::Actor* o = bodyaction::posingOther();
@@ -128,7 +129,7 @@ Kick seenKick; // seat-shared: filled afresh from each other body's action as it
         return seatKick();
     }
     const bodyaction::State& a = o->action;
-    Kick&                    k = seenKick;
+    Kick&                    k = seenKick[o->player > 0 && o->player <= MAX_SCOREBOARD ? o->player : 0];
     k.running                  = a.kind == bodyaction::Kick;
     k.at                       = vr_gametime - static_cast<double>(a.since);
     k.side                     = a.side();

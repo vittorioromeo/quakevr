@@ -42,7 +42,9 @@ struct qgv_vr_ad_bridge
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[23];
+	int _79[2];
+	game::Ent msg_entity; // 81
+	int _82[20];
 	float parm23; // 102
 	float parm24; // 103
 	float parm25; // 104
@@ -244,7 +246,8 @@ struct qgv_vr_ad_bridge
 	glm::vec3 ad_map_plasmagundmg; // 24100
 	int _24103[65];
 	float ad_fog_active; // 24168
-	int _24169[27];
+	game::Ent ad_fog_control; // 24169
+	int _24170[26];
 	float ad_cinematic_running; // 24196
 	int _24197[481];
 	float ad_DEF_GRAVITY; // 24678

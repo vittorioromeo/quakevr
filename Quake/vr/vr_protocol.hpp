@@ -405,6 +405,9 @@ enum Stat : int
     // for a guest's Next Run panel; 0 elsewhere and from a server without it (beta 13: the panel then names no choice).
     // An older client keeps it and reads nothing of it.
     STAT_QVR_NEXTRUN,
+    // The game's skill (the server's `skill`) + 1, for the flat level bar; 0 from a server without it. An older client
+    // keeps it and reads nothing of it.
+    STAT_QVR_SKILL,
     STAT_QVR_END
 };
 inline constexpr int foeGrabSameEnemy  = 1 << 2;
