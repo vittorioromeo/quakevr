@@ -355,3 +355,7 @@ Moved to section 1: agrunt 264.
 ## 16. Vegetation checks after flatlite14
 
 Moved to section 1: a grass fire's contact, `vr_grass_cut_test`.
+
+## 17. Other
+
+Improve ModDB and other mod branding/marketing by creating a badge for the "Best Unique Twist" prize won by the mod here: https://www.moddb.com/groups/2026-mod-of-the-year-awards/features/editors-choice-mod-of-the-year-2026
