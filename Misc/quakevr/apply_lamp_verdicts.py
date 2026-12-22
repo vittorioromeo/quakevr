@@ -1,5 +1,5 @@
-# apply_lamp_verdicts.py -- the lamp review pages' verdicts (make_lamp_review.py and the shorter page of what was left;
-# Export: lamp_verdicts.txt, lamp_verdicts_rest.txt; both formats, "# lamp verdicts 2" and the first page's) as
+# apply_lamp_verdicts.py -- the lamp review pages' verdicts (make_lamp_review.py and the shorter pages of what was left,
+# make_lamp_left.py; Export: lamp_verdicts.txt, lamp_verdicts_rest.txt, lamp_verdicts_left2.txt; every format) as
 # shootlights' per-texture marks in quakevr/data/geomod_textures.txt (Quake/vr/vr_geomodtex.hpp):
 #   correct -> lightshoot 1   (a light, its lamps as the page showed them)
 #   wrong   -> lightshoot 0   (not a light: never shot out)
@@ -7,12 +7,17 @@
 #                              Paint Lamps)
 #   missed  -> lightshoot 1   (the first page's third button, 2026-12-18: a light the game did not shoot out)
 #   note    -> nothing decided (a note alone): listed, its mark left as it is, unless --take says which
+#   screen  -> (`<texture> screen <w>x<h>`) no mark: a computer screen, added to quakevr/data/screens.txt as a first guess
+#              (apply_screen_verdicts.py), to be looked at in vr_texstudio
 # One mark covers a whole animation (the game strips +0, +a...), and a texture of the same name without the prefix. Rows
 # of one mark that disagree are refused, nothing written, until --take says which. A mark in the file that says the
 # opposite (an earlier review's) is changed, and listed. A liquid (*) is never a lamp: no mark.
-#   python Misc/quakevr/apply_lamp_verdicts.py lamp_verdicts.txt [geomod_textures.txt] [--take <texture>=<light|wrong>]... [--dry]
+#   python Misc/quakevr/apply_lamp_verdicts.py lamp_verdicts.txt [geomod_textures.txt] [--screens <screens.txt>]
+#       [--take <texture>=<light|wrong>]... [--dry]
 # Other marks of a texture's line are kept; the lines go in sorted, as the game writes them.
-import os, sys
+import os, re, sys
+
+import apply_screen_verdicts as screens
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARKS = os.path.join(HERE, "..", "..", "quakevr", "data", "geomod_textures.txt")
@@ -25,14 +30,18 @@ def base(name):
     return name[2:] if name[:1] in ("+", "-") and len(name) > 2 else name
 
 
-def read_rows(path):
-    """[(texture, verdict, note)] of an export, this page's or the first one's."""
+def read_rows(path, screen_rows=None):
+    """[(texture, verdict, note)] of an export, any page's; the computer screens go to `screen_rows`: [(texture, "64x64", note)]"""
     rows = []
     for k, line in enumerate(open(path, encoding="utf-8-sig"), 1):
         if not line.strip() or line.startswith("# "):
             continue
         body, _, note = line.strip().partition(" # ")
         w = body.split()
+        if len(w) == 3 and w[1] == "screen" and re.fullmatch(r"\d+x\d+", w[2]):
+            if screen_rows is not None:
+                screen_rows.append((w[0], w[2], note))
+            continue
         if len(w) != 2 or w[1] not in WORDS:
             sys.exit("%s:%d: not a verdict: %s" % (path, k, line.strip()))
         rows.append((w[0], w[1], note))
@@ -67,12 +76,27 @@ def decide(rows, take):
     return marks, liquids, noted, refused
 
 
+def add_screens(rows, path, dry):
+    """The computer screens' answers into screens.txt, each a first guess; a texture there already keeps its line."""
+    head, listed = screens.read_screens(path)
+    verdicts = {(screens.base(n), *(int(x) for x in size.split("x")), "*"): ("screen", note) for n, size, note in rows}
+    new, _ = screens.merge(listed, {}, verdicts)
+    if new and not dry:
+        screens.write_screens(path, head, listed)
+    print("%d computer screens: %d lines %s in %s" % (len(verdicts), len(new), "would be added" if dry else "added", path))
+    if new:
+        print("a first guess each, to be looked at in the game (on a map that has it):\n  %s" % (
+            "\n  ".join("vr_texstudio screens " + n for n in sorted({k[0] for k in new}))))
+
+
 def main(args):
-    dry, take, files = False, {}, []
+    dry, take, files, screens_path = False, {}, [], screens.SCREENS
     while args:
         a = args.pop(0)
         if a == "--dry":
             dry = True
+        elif a == "--screens" and args:
+            screens_path = args.pop(0)
         elif a == "--take":
             name, _, v = args.pop(0).rpartition("=") if args else ("", "", "")
             if not name or v not in ("light", "wrong"):
@@ -81,9 +105,11 @@ def main(args):
         else:
             files.append(a)
     if not files:
-        sys.exit("apply_lamp_verdicts.py lamp_verdicts.txt [geomod_textures.txt] [--take <texture>=<light|wrong>]... [--dry]")
+        sys.exit("apply_lamp_verdicts.py lamp_verdicts.txt [geomod_textures.txt] [--screens <screens.txt>] "
+                 "[--take <texture>=<light|wrong>]... [--dry]")
     path = files[1] if len(files) > 1 else MARKS
-    rows = read_rows(files[0])
+    screen_rows = []
+    rows = read_rows(files[0], screen_rows)
     marks, liquids, noted, refused = decide(rows, take)
     if refused:
         sys.exit("nothing written:\n  " + "\n  ".join(refused))
@@ -113,6 +139,8 @@ def main(args):
     if not dry and changed:
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(head + [" ".join(lines[k]) for k in sorted(lines)]) + "\n")
+    if screen_rows:
+        add_screens(screen_rows, screens_path, dry)
     for n in noted:
         print("only a note, left as it was (--take decides it): " + n)
     paint = sorted({n for n, v, _ in rows if v == "repaint"}, key=str.lower)

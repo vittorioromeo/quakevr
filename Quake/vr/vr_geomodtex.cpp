@@ -29,6 +29,7 @@
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors.hpp"
 #include "vr_geomodtex.hpp"
+#include "vr_screenguess.hpp"
 #include "vr_asset_cache.hpp"
 
 #include <stdio.h>
@@ -70,10 +71,18 @@ struct Table
     {
         char                   name[16]{};
         int                    w{0}, h{0};
-        unsigned long long     picture{0}; // (0: any)
+        unsigned long long     picture{0};   // (0: any)
+        bool                   guess{false}; // (the first guess's: areas empty)
         za::Vector<ScreenArea> areas;
     };
     za::Vector<Screens> screens;
+    struct Guessed // a picture's first guess, found once
+    {
+        unsigned long long     picture{0};
+        za::Vector<ScreenArea> areas;
+    };
+    za::Vector<Guessed> guessed;
+    char                screensPath[MAX_OSPATH]{};
 };
 // Allocated once on the main thread at load. Worker lookups never trigger file access.
 struct MarksFile
@@ -342,6 +351,55 @@ void loadPaint(Table& table)
     free(data);
 }
 
+// screens: the list's order: by name, size and picture (the * line first); below 0: `a` before `b`.
+[[nodiscard]] int screenOrder(const Table::Screens& a, const Table::Screens& b)
+{
+    if (const int byName = q_strcasecmp(a.name, b.name))
+    {
+        return byName;
+    }
+    if (a.w != b.w || a.h != b.h)
+    {
+        return a.w != b.w ? a.w - b.w : a.h - b.h;
+    }
+    return a.picture == b.picture ? 0 : (a.picture < b.picture ? -1 : 1);
+}
+
+[[nodiscard]] bool sameKind(const Table::Screens& s, const char* texture, const int w, const int h)
+{
+    return s.w == w && s.h == h && !q_strcasecmp(s.name, baseName(texture));
+}
+
+// ... its line of `picture`; its place, or none (screens.size()).
+[[nodiscard]] za::SizeT findScreens(const Table& table, const char* texture, const int w, const int h, const unsigned long long picture)
+{
+    za::SizeT i = 0;
+    while (i < table.screens.size() && (table.screens[i].picture != picture || !sameKind(table.screens[i], texture, w, h)))
+    {
+        ++i;
+    }
+    return i;
+}
+
+// ... `s` put in its place (a line of the same picture: false, not put in).
+bool insertScreens(Table& table, Table::Screens&& s)
+{
+    za::SizeT i = table.screens.size();
+    if (findScreens(table, s.name, s.w, s.h, s.picture) != i)
+    {
+        return false;
+    }
+    table.screens.pushBack(ZA_MOVE(s));
+    while (i > 0 && screenOrder(table.screens[i - 1], table.screens[i]) > 0)
+    {
+        Table::Screens t     = ZA_MOVE(table.screens[i - 1]);
+        table.screens[i - 1] = ZA_MOVE(table.screens[i]);
+        table.screens[i]     = ZA_MOVE(t);
+        --i;
+    }
+    return true;
+}
+
 // screens: the computer screens' list read (load's)
 void readScreens(Table& table, const char* file, const za::StringView text)
 {
@@ -362,31 +420,93 @@ void readScreens(Table& table, const char* file, const za::StringView text)
         s.h       = words.next(h) ? atoi(h.cStr()) : 0;
         bool good = s.w > 0 && s.h > 0 && s.w <= 1024 && s.h <= 1024 && words.next(picture);
         s.picture = good && picture.cStr()[0] != '*' ? strtoull(picture.cStr(), nullptr, 16) : 0;
+        bool none = false;
         while (good && words.next(area))
         {
+            if (s.areas.empty() && (!strcmp(area.cStr(), "none") || !strcmp(area.cStr(), "guess")))
+            {
+                none    = true;
+                s.guess = area.cStr()[0] == 'g';
+                break;
+            }
             ScreenArea a;
             good = sscanf(area.cStr(), "%d,%d,%d,%d,%d", &a.x0, &a.y0, &a.x1, &a.y1, &a.corner) >= 4 && a.x0 >= 0 &&
                    a.y0 >= 0 && a.x1 > a.x0 && a.y1 > a.y0 && a.x1 <= s.w && a.y1 <= s.h && a.corner >= 0;
             s.areas.pushBack(a);
         }
-        if (!good || s.areas.empty())
+        if (!good || (s.areas.empty() && !none))
         {
             Con_Printf("\x02%s:%d: %s: not a texture's screens\n", file, lineNo, name.cStr());
             return;
         }
-        table.screens.pushBack(ZA_MOVE(s));
+        if (!insertScreens(table, ZA_MOVE(s)))
+        {
+            Con_Printf("\x02%s:%d: %s: twice\n", file, lineNo, name.cStr());
+        }
     });
 }
 
 void loadScreens(Table& table)
 {
-    constexpr const char* file = "data/screens.txt";
+    const char* file = screensFileName();
     table.screens.clear();
+    table.guessed.clear();
     if (char* data = reinterpret_cast<char*>(COM_LoadMallocFile(file, nullptr)))
     {
         readScreens(table, file, za::StringView{data});
         free(data);
     }
+}
+
+[[nodiscard]] bool saveScreens(Table& table)
+{
+    za::String out{
+        "// quakevr/data/screens.txt -- the computer screens shot out, each whole (Quake/vr/vr_geomodtex.hpp screensOf).\n"
+        "// This list is the one source. Two things write it: the Texture Tweaks window (vr_texstudio: Destruction > Paint\n"
+        "// Lamps and Screens), and Misc/quakevr/apply_screen_verdicts.py, which adds a review page's answers and leaves the\n"
+        "// lines already here as they are. By hand is fine too (comments are not kept). A line a picture:\n"
+        "//   <texture, no +0/-0> <width> <height> <picture> <x0,y0,x1,y1[,corner]>... | none | guess\n"
+        "// picture: its texels' 64-bit FNV-1a, or * for any picture of that name and size without a line of its own. Each\n"
+        "// area one screen from bezel to bezel: x1, y1 not included, its corners cut by that many texels. none: no screen,\n"
+        "// whatever the * line says. guess: the game finds the glass itself; look at it in the window, then keep or move it.\n"};
+    char word[64];
+    for (const Table::Screens& s : table.screens)
+    {
+        out += s.name;
+        q_snprintf(word, sizeof(word), " %d %d ", s.w, s.h);
+        out += word;
+        q_snprintf(word, sizeof(word), s.picture ? "%016llx" : "*", s.picture);
+        out += word;
+        for (const ScreenArea& a : s.areas)
+        {
+            q_snprintf(word, sizeof(word), a.corner ? " %d,%d,%d,%d,%d" : " %d,%d,%d,%d", a.x0, a.y0, a.x1, a.y1, a.corner);
+            out += word;
+        }
+        out += s.guess ? " guess\n" : (s.areas.empty() ? " none\n" : "\n");
+    }
+    return files::writeBytes(files::quakevrWritePath(screensFileName(), table.screensPath, sizeof(table.screensPath)),
+                             out.cStr(),
+                             out.size());
+}
+
+// The first guess of picture `picture`, its w x h texels at `px`: found once.
+[[nodiscard]] const za::Vector<ScreenArea>& guessOf(
+    Table&                   table,
+    const unsigned long long picture,
+    const int                w,
+    const int                h,
+    const za::U8*            px)
+{
+    for (const Table::Guessed& g : table.guessed)
+    {
+        if (g.picture == picture)
+        {
+            return g.areas;
+        }
+    }
+    table.guessed.pushBack(Table::Guessed{picture, {}});
+    screenguess::find(w, h, px, table.guessed.back().areas);
+    return table.guessed.back().areas;
 }
 
 [[nodiscard]] bool savePaint(Table& table)
@@ -685,24 +805,88 @@ bool setPaint(const char* texture, const int w, const int h, const za::Vector<za
 bool screensOf(const char* texture, const int w, const int h, const za::U8* px, za::Vector<ScreenArea>& out)
 {
     ensureLoaded();
-    unsigned long long picture = 0; // (asked for only where a line names one)
+    auto&              table   = *marksTable.data;
+    unsigned long long picture = 0; // (asked for only where a line names one, or guesses)
+    const auto         number  = [&]
+    {
+        picture = picture ? picture : pictureOf(w, h, px);
+        return picture;
+    };
+    const Table::Screens* found = nullptr; // (its own picture's line, else the * one)
+    for (const Table::Screens& s : table.screens)
+    {
+        if (sameKind(s, texture, w, h) && (s.picture ? s.picture == number() : !found))
+        {
+            found = &s;
+        }
+    }
+    if (!found)
+    {
+        return false;
+    }
+    out = found->guess ? guessOf(table, number(), w, h, px) : found->areas;
+    return !out.empty();
+}
+
+unsigned long long pictureOf(const int w, const int h, const za::U8* px)
+{
+    const unsigned long long n = diskcache::fnv(diskcache::fnvStart, px, static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h));
+    return n ? n : 1ull; // (0: any)
+}
+
+ScreenLine screenLine(const char* texture, const int w, const int h, const unsigned long long picture)
+{
+    ensureLoaded();
+    const auto&     table = *marksTable.data;
+    const za::SizeT i     = findScreens(table, texture, w, h, picture);
+    return i < table.screens.size() ? ScreenLine{true, table.screens[i].guess, table.screens[i].areas} : ScreenLine{};
+}
+
+bool screenPictures(const char* texture, const int w, const int h)
+{
+    ensureLoaded();
     for (const Table::Screens& s : marksTable.data->screens)
     {
-        if (s.w != w || s.h != h || q_strcasecmp(s.name, baseName(texture)))
+        if (s.picture && sameKind(s, texture, w, h))
         {
-            continue;
-        }
-        if (s.picture && !picture)
-        {
-            picture = diskcache::fnv(diskcache::fnvStart, px, static_cast<za::SizeT>(w) * static_cast<za::SizeT>(h));
-        }
-        if (!s.picture || s.picture == picture)
-        {
-            out = s.areas;
             return true;
         }
     }
     return false;
+}
+
+bool setScreenLine(const char* texture, const int w, const int h, const unsigned long long picture, const ScreenLine& line)
+{
+    ensureLoaded();
+    auto&           table = *marksTable.data;
+    const za::SizeT i     = findScreens(table, texture, w, h, picture);
+    if (i < table.screens.size())
+    {
+        table.screens.erase(table.screens.begin() + static_cast<za::PtrDiffT>(i));
+    }
+    else if (!line.has)
+    {
+        return true;
+    }
+    if (line.has)
+    {
+        Table::Screens s;
+        q_strlcpy(s.name, baseName(texture), sizeof(s.name));
+        q_strlwr(s.name);
+        s.w       = w;
+        s.h       = h;
+        s.picture = picture;
+        s.guess   = line.guess;
+        s.areas   = line.guess ? za::Vector<ScreenArea>{} : line.areas;
+        (void)insertScreens(table, ZA_MOVE(s));
+    }
+    table.generation++;
+    return saveScreens(table);
+}
+
+const char* screensFileName()
+{
+    return strstr(fileName(), "_test.") ? "data/screens_test.txt" : "data/screens.txt";
 }
 
 const char* paintFileName()

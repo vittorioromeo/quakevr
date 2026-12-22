@@ -470,7 +470,7 @@ void addScreens(const texture_t* t, TexLamps& out)
             for (int u = 0; u < g.w; u++)
             {
                 za::U8& label = out.label[static_cast<za::SizeT>((a.y0 + v) * W + a.x0 + u)];
-                if (za::min(u, g.w - 1 - u) + za::min(v, g.h - 1 - v) < a.corner || (label != noRegion && label >= lamps))
+                if (!a.covers(a.x0 + u, a.y0 + v) || (label != noRegion && label >= lamps))
                 {
                     continue; // (a cut corner; another screen's)
                 }

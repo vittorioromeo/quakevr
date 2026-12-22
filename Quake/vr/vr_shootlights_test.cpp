@@ -21,6 +21,7 @@
 //   vr_shootlights_test screens <list>, screens_shot [texture]: the computer screens (screens.txt;
 //     Misc/quakevr/screen_verdicts_test.py): every screen one region, exactly its area, met by shots all over its glass
 //     and by none beside it; one shot in a corner broken whole, kept by a save. "screens: ...", "screens_shot: ...".
+//     vr_texstudio test screens [texture]: a screen made in the Texture Tweaks window, then screens_shot on it.
 //   vr_shootlights_test s5_strength: a tlight02 lamp's light (e1m1) at Light Strength 2 relights the floor under it
 //     brighter, back at 1 as before. "shootlights5_strength: ...".
 //   vr_shootlights_test blast: lightsroom -- a rocket's blast by one lamp of the map (the one with the most other
@@ -1750,6 +1751,16 @@ void screensBreak()
     shoot(test.lamp, 100.f);
 }
 
+// (after vr_texstudio test screens, whose screen it shot: the game's own list again)
+void shotVerdict()
+{
+    if (strcmp(geomodtex::screensFileName(), "data/screens.txt") != 0)
+    {
+        Cbuf_InsertText("vr_texstudio test done\n");
+    }
+    test.t.verdict(shotName);
+}
+
 // vr_shootlights_test screens_shot [texture]: a whole screen of the map shot on its frame (whole), then in a corner of
 // its glass: all of it broken and dark, no other; kept by a save.
 void screensShot()
@@ -1760,7 +1771,7 @@ void screensShot()
     test.lamp        = wholeScreen(want);
     if (!test.t.check(test.lamp >= 0, shotName, va("a whole screen of \"%s\" on the map", want)))
     {
-        test.t.verdict(shotName);
+        shotVerdict();
         return;
     }
     const World*  w = serverWorld();
@@ -1787,7 +1798,12 @@ void screensShot1()
     const Region& g = w->region(l);
     test.t.check(!serverBroken(test.lamp), shotName, "shot on its frame, left and right: whole");
     test.was = carveobs::view().lighting.counts();
-    bullet(glm::vec3{screenPoint(l, g, g.w - 4.5, g.h - 4.5)}, glm::vec3{-l.normal}, 100.f);
+    int in   = 5; // (texels from its corner: on the glass, not where the corner is cut)
+    while (in < za::min(g.w, g.h) / 2 && !g.mask[static_cast<za::SizeT>((g.h - in) * g.w + g.w - in)])
+    {
+        in++;
+    }
+    bullet(glm::vec3{screenPoint(l, g, g.w - in + 0.5, g.h - in + 0.5)}, glm::vec3{-l.normal}, 100.f);
     fiveNext("screens_shot2", 3);
 }
 
@@ -1843,7 +1859,7 @@ void screensShot3()
                      carveobs::view().lighting.counts().breaks == test.was.breaks,
                  shotName,
                  "saved and loaded: broken, without a sound");
-    test.t.verdict(shotName);
+    shotVerdict();
 }
 
 [[nodiscard]] int lampsNamed(const char* name)

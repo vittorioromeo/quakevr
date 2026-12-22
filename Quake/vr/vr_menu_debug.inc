@@ -53,8 +53,8 @@
             .help("Drawn in the world: physics shapes, hand bones, ledges, grab tests, the skeleton, collisions, foveation, entity boxes."),
         command("Texture Tweaks (Flat Screen)", "vr_texstudio")
             .help("vr_texstudio: the Texture Tweaks window over play (flat screen): the wall texture under the crosshair, or "
-                  "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, the "
-                  "grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
+                  "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, its "
+                  "lamps and computer screens, the grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
                   "vr_texstudio to toggle it; Escape or its X closes it."),
         command("Weather Studio (Flat Screen)", "vr_weatherstudio")
             .help("vr_weatherstudio: a window over play (flat screen) that sets this map's rain, wind and their sounds live, "
@@ -1783,6 +1783,9 @@ za::Vector<Item> pageDebugReports()
             .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste, the family edit and "
                   "Hanging Moss clicked with a mock mouse, in marks files of its own; a wall clicked in the view, the view "
                   "turned and W, A, S and D walked. Ends on \"texstudio: N passed, M failed\"."),
+        command("Texture Tweaks: Screens Test", "vr_texstudio test screens")
+            .help("vr_texstudio test screens [texture]: a computer screen drawn, moved, resized and taken back with a mock mouse in "
+                  "a list of its own, then shot: broken whole, kept by a save. Ends on \"screens_shot: N passed, M failed\"."),
         command("Strike Now", "vr_lightning_strike")
             .help("vr_lightning_strike [km] [degrees] [seed]: lightning at once on a map with a storm (the Weather Studio), so far off, "
                   "that way; with a seed the same bolt each time. vr_lightning_hold <seconds> keeps the flash at that moment of it, "
