@@ -76,8 +76,8 @@ which). There is no interpreter: the server's game code is C++ (Quake/game, [QC_
      between `VR_PhysicsEntityBegin/End` (slow motion's per-entity clock). The player (`SV_Physics_Client`), in
      order: `VR_ClimbPreThink`, `VR_FoeGrabPreThink`, QC `PlayerPreThink`, `VR_ClientPreMove` (hand and weapon
      touches), `VR_ClientSpecialMove` (teleport, ledge hang, mantle), the movetype's move (`VR_GroundGravity`),
-     `VR_ClientRoomscaleMove`, then QC `PlayerPostThink` between `VR_BeforePlayerPostThink` and
-     `VR_AfterPlayerPostThink` (vr_physics.cpp).
+     `VR_ClientRoomscaleMove`, then `VR_BeforePlayerPostThink` (vr_physics.cpp: his hands where he is now) and QC
+     `PlayerPostThink`.
      Tossed things: `VR_RigidToss`, `VR_PortalToss`. Then `VR_PhysicsFrameEnd` (vr_box3d_step.cpp): the Box3D world
      steps (ragdolls, props, debris), synced back to their edicts.
    - Messages out: `VR_WriteEntityUpdate`, `VR_CalcStats` (sv_main.c).

@@ -404,7 +404,8 @@ void* spawn(const Spawn& s, char* error, za::SizeT errorSize)
         }
         if (children.job)
         {
-            AssignProcessToJobObject(children.job, pi.hProcess); // (if it fails, VR_Shutdown still stops it on a normal quit)
+            AssignProcessToJobObject(children.job,
+                                     pi.hProcess); // (if it fails, VR_ClientShutdown still stops it on a normal quit)
         }
         ResumeThread(pi.hThread);
     }

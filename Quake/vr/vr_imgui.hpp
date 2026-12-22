@@ -41,7 +41,7 @@ void feedMouse(float x, float y, bool down, float wheel, bool right = false, boo
 // The style: 0 dark, 1 light, 2 classic.
 void setTheme(int theme);
 
-// VR_Shutdown: the backends and the context let go (GL objects with the context still current).
+// VR_ClientShutdown: the backends and the context let go (GL objects with the context still current).
 void shutdown();
 
 // d3dfail: the desktop window replaced (VID_ReplaceWindow): the SDL backend follows the new one.

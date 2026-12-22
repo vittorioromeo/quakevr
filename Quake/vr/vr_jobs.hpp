@@ -1,7 +1,7 @@
 #pragma once
 
-// vr_jobs.hpp -- the game's thread pool: Zancle's (Quake/vr/external/zancle, its README), made at start-up (VR_Init)
-// and joined at shutdown (VR_Shutdown, in a dedicated server too).
+// vr_jobs.hpp -- the game's thread pool: Zancle's (external/zancle, its README), made at start-up (VR_ServerInit)
+// and joined at shutdown (VR_ServerShutdown, in a dedicated server too).
 //
 // Two ways in, both from any thread:
 // - parallelFor(count, chunk, body): body(begin, end) over [0, count) in chunks; the calling thread takes chunks too and
@@ -428,7 +428,7 @@ template <typename F>
 }
 
 // The engine's side (vr_jobs_engine.cpp).
-void start();                 // VR_Init: the game's pool made
+void start();                 // VR_ServerInit: the game's pool made
 void fitCpus(unsigned frame); // every frame (the main thread): the pool made again when the CPUs the game may run on
                               // changed in number (a Quest's cpuset, set once its session runs)
 // fitCpus's look, with the workers the CPUs would have now (its own, every 64th frame; vr_jobs_test's with counts of

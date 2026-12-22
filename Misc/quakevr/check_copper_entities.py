@@ -1,10 +1,10 @@
-"""Dwell's (and any Copper map's) entity coverage: which classnames and keys neither Quake VR's QC nor Copper's import has.
+"""Dwell's (and any Copper map's) entity coverage: which classnames and keys neither Quake VR's game code nor Copper's part of it has.
 
-  python -I check_copper_entities.py [--maps <dwell>/maps] [--qc <QC dir>] [--map NAME] [--quiet]
+  python -I check_copper_entities.py [--maps <dwell>/maps] [--game <Quake/game>] [--map NAME] [--quiet]
                                      [--expect-missing N] [--expect-placements N] [--expect-fields N]
 
 Reads the BSPs of a Copper mod's maps folder read-only (default Dwell 2.2's, the kit's downloads/dwell; b_* brush
-models left out) and the QC sources, as check_mg3_entities.py (its reader and its rules for keys the engine handles
+models left out) and the game code, as check_mg3_entities.py (its reader and its rules for keys the engine handles
 itself). A classname is Quake VR's (a spawn function of that name), Copper's (only Copper's import has one:
 cu_<classname>, Quake/game/copper) or missing (Dwell's own content: DWELL.md 2.1, P2); a key is resolved by a Quake VR field
 or Copper's cu_<key>. Prints, per map, its Copper-only and missing classnames and its unknown keys, then the totals:
@@ -23,7 +23,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check_mg3_entities import DEFAULT_QC, engine_key, qc_names  # noqa: E402
+from check_mg3_entities import DEFAULT_GAME, engine_key, game_names  # noqa: E402
 
 DEFAULT_MAPS = "C:/OHWorkspace/qvr-kit/downloads/dwell/ex/dwellv2p2/maps"
 PREFIX = "cu_"
@@ -42,7 +42,7 @@ def entities(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--maps", default=DEFAULT_MAPS)
-    ap.add_argument("--qc", default=DEFAULT_QC)
+    ap.add_argument("--game", default=DEFAULT_GAME)
     ap.add_argument("--map", help="only this map (e.g. d1m1)")
     ap.add_argument("--quiet", action="store_true", help="totals only")
     ap.add_argument("--expect-missing", type=int)
@@ -53,7 +53,7 @@ def main():
     if not os.path.isdir(a.maps):
         print("%s: the maps folder %s was not found (--maps)" % (tag, a.maps))
         return 2
-    funcs, fields = qc_names(a.qc)
+    funcs, fields = game_names(a.game)
     maps = sorted(f for f in os.listdir(a.maps) if f.lower().endswith(".bsp") and not f.lower().startswith("b_"))
     if a.map:
         maps = [m for m in maps if m[:-4].lower() == a.map.lower()]

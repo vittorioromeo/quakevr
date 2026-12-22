@@ -115,7 +115,7 @@ struct Stats
 };
 [[nodiscard]] Stats& stats();
 
-// vr_ctrlicons_test (VR_Init).
+// vr_ctrlicons_test (VR_ClientInit).
 void init();
 
 } // namespace qvr::ctrlicons

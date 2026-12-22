@@ -150,7 +150,7 @@ constexpr float reachFar  = 1.6f;  // a weapon lying this many arm's lengths off
 constexpr float reachNear = 1.15f; // ... this near: reaching for it wholly
 
 constexpr int maxEnts  = rigpose::maxArmedPosed;
-constexpr int maxBatch = 64;      // vr_agarms_jobs: solves queued at once (one more: solved in place)
+constexpr int maxBatch = 64;      // the jobs' solves queued at once (one more: solved in place)
 constexpr float lodRadius = 40.f; // vr_agarms_lod: an armed humanoid's size round its origin (units: its weapon held out)
 constexpr int   lodEveryMost = 30;   // ... solved at least every this many frames
 constexpr float lodStill     = 0.3f; // ... reused only while its hands and elbows moved less than this a frame (units)

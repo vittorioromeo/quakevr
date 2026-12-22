@@ -20,7 +20,7 @@ struct Brush; // (vr_brushes.hpp): a runtime brush, passed by reference to addBr
 namespace qvr::nav
 {
 
-// VR_Init: the vr_nav_* commands.
+// VR_ServerInit: the vr_nav_* commands.
 void init();
 
 // VR_OnSpawnServerAfterLoad: the map's geometry gathered, the size classes of the monsters it spawned built on the pool.

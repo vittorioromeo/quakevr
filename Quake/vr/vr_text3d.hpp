@@ -165,8 +165,8 @@ void screenStats(int& draws, int& shared);
 inline constexpr int maxPassScreens = 16;
 int                  passScreens(int seat, const glm::vec3*& pos, const za::U32*& hash);
 
-// Its command (VR_Init): vr_fontstyle_live_test, a change to a font's style (Screens > World Text / Ammo Screen / Wrist
-// Gadget Font) drawing that surface's cached text images again once, on the next frame.
+// Its command (VR_ClientInit): vr_fontstyle_live_test, a change to a font's style (Screens > World Text / Ammo Screen /
+// Wrist Gadget Font) drawing that surface's cached text images again once, on the next frame.
 void init();
 
 } // namespace qvr::text3d

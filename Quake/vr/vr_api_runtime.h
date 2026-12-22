@@ -53,7 +53,7 @@ extern "C"
 
     // Start-up and map-load timing (vr_startup.cpp: vr_startup_times, vr_walltime).
     void VR_TimeStart(void);           // main, after Sys_Init: the process's start
-    void VR_TimeInit(void);            // VR_Init: the commands
+    void VR_TimeInit(void);            // VR_ServerInit: the commands
     void VR_BenchStateTraceTick(void); // Host_Frame, after a server tick: vr_bench_statetrace's record (vr_bench.cpp)
     void VR_TestCommands(void);        // Shared host command harness, including dedicated runs
     void VR_TestTick(void); // Host_Frame, after a server tick ("wait"'s): vr_waitquiton's held commands back when done (vr_testbatch.cpp)

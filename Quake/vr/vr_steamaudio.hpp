@@ -76,7 +76,7 @@ struct Api
 // Messages Steam Audio logged (from any thread), printed on the main thread (vr_audio.cpp's frame).
 void flushLog();
 
-// VR_Shutdown: the context released, the library unloaded (after every object made from it was released).
+// VR_ClientShutdown: the context released, the library unloaded (after every object made from it was released).
 void shutdown();
 
 } // namespace qvr::steamaudio

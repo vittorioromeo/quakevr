@@ -1,5 +1,5 @@
-// vr_jobs_engine.cpp -- the game's thread pool (vr_jobs.hpp) on the engine's side: made at VR_Init, joined at
-// VR_Shutdown; vr_jobs_threads, vr_jobs_parallel, vr_jobs_info, vr_jobs_sites (each parallelFor site's counters),
+// vr_jobs_engine.cpp -- the game's thread pool (vr_jobs.hpp) on the engine's side: made at VR_ServerInit, joined at
+// VR_ServerShutdown; vr_jobs_threads, vr_jobs_parallel, vr_jobs_info, vr_jobs_sites (each parallelFor site's counters),
 // vr_jobs_bench (a small parallelFor split against the caller alone) and vr_jobs_test (its self-test: pools made and
 // joined, every index covered once, the calling thread taking part, every worker busy, nested waits, results
 // independent of the thread count, a pool destroyed with work queued, the game's pool: one line per check, then the
@@ -193,6 +193,6 @@ extern "C" void VR_ParallelFor(int site, int count, int chunk, void (*body)(int 
 
 extern "C" int VR_OnMainThread(void)
 {
-    // (before VR_Init, only the main thread runs)
+    // (before VR_ServerInit, only the main thread runs)
     return qvr::jobs::enginePool.mainThread == za::ThreadId{} || za::ThisThread::getId() == qvr::jobs::enginePool.mainThread;
 }

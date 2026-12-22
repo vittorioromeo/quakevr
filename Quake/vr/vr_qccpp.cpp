@@ -373,11 +373,6 @@ extern "C"
         return p;
     }
 
-    qboolean VR_QCCpp_BuiltinLoaded(void)
-    {
-        return qccpp.builtinLoaded;
-    }
-
     static void QCCpp_Info_f(void)
     {
         const QCppProgs* const p = sv.active ? boundProgs() : nullptr;

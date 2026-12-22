@@ -117,6 +117,13 @@ int checkGameUnity(const Ctx& ctx, const Args& args, Out& out)
     return runPython(ctx, "Misc/quakevr/game_unity.py", Args{"--check"}, out);
 }
 
+// game_names: the game functions the engine looks up by name, in quotes or built with va(), have their row in
+// game_table.cpp (Misc/quakevr/game_names.py: a function only such a lookup names looks unused). Skipped without Python.
+int checkGameNames(const Ctx& ctx, const Args& args, Out& out)
+{
+    return runPython(ctx, "Misc/quakevr/game_names.py", args, out);
+}
+
 // engine_unity: the engine's unity groups (CMake's UNITY_BUILD, QVR_UNITY) at the default size (QVR_UNITY_BATCH=8)
 // average 2.5 files or more (Misc/quakevr/engine_unity.py --check; unityall: a file-local name or using-directive
 // many files share can cut every group, which only shows as a slow build). Skipped without Python.

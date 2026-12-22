@@ -262,7 +262,7 @@ thread).
 `longjmp` back to `_Host_Frame` over the C++ frames between: no destructor runs, so a `za::LockGuard`'s mutex would
 stay locked for good. `VR_OnHostError` (vr_hosterror.cpp), called before the jump, puts back what is frame-scoped:
 every `cvars::Override` still alive (each named in the console: a sign of a broken rule; `vr_ragtest.cpp`'s scenes are
-the known ones), slow motion's open pair (`VR_PhysicsEntityBegin` without its End), compatibility mode's shot point and
+the known ones), slow motion's open pair (`VR_PhysicsEntityBegin` without its End) and
 the profiler's open scopes. A new begin/end pair or flag that QuakeC can run inside gets its reset there (a
 `<system>::onHostError()` in its list); a lock gets none: take it after the QuakeC call, or copy what it guards first.
 `vr_hosterror_test` checks the list (a QuakeC error raised inside an open pair).

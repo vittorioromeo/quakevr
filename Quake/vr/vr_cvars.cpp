@@ -1489,6 +1489,8 @@ constexpr const char* retiredCvars[] = {
     "vr_agrunt_think_lod",
     "vr_agarms_jobs",
     "vr_agposesend",
+    // 2026-12-22 (leftovers): a mod's own progs.dat is refused, so its shots are not moved to the gun
+    "vr_compat_muzzle",
     // 2026-12-18 (crouchtut): the seated crouch button is vr_crouch_button now, seated or standing (its 1 left and 2
     // right stick are 2 and 3 there: VR_RetiredCvar below; its 0 off was the default, never written)
     "vr_seated_crouch_button",

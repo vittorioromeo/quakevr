@@ -481,7 +481,7 @@ void stopBackend()
 }
 
 // The renamed launch flags' old names, kept as deprecated aliases until 1.3 (docs/vr-port/LAUNCH_FLAGS.md): each said
-// once at start-up (VR_Init, noteDeprecatedFlags).
+// once at start-up (VR_ClientInit, noteDeprecatedFlags).
 struct DeprecatedFlag
 {
     const char* old;
@@ -1761,7 +1761,7 @@ void writeMemLogRow(const char* reason)
         (end - made) * 1000.0);
 }
 
-// VR_Shutdown, before the pool's: the last row written.
+// VR_ClientShutdown, before the pool's: the last row written.
 void finishMemLog()
 {
     if (memLog.write.valid())
@@ -3288,7 +3288,7 @@ extern "C" void VR_BeginFrame()
 
     // The loading panel's early start settled once the configs ran (the frame after the set's): kept (no restart) when
     // they enable VR with the backend it started (or tried: a failed start not tried twice); else the usual restart.
-    // Until then a restart asked for (VR_Init's own, with vr_enabled still 0: it would stop it) waits.
+    // Until then a restart asked for (VR_ClientInit's own, with vr_enabled still 0: it would stop it) waits.
     const bool earlyPending = state->earlyStart && GL_ShadersPending();
     if (state->earlyStart && !earlyPending)
     {

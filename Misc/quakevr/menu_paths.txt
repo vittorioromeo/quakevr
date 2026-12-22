@@ -3023,7 +3023,6 @@ vr_checklist_hide_ticked|2|Checklist|Hide Ticked|Advanced Settings > Debug > Che
 @page|2|Tunables||Advanced Settings > Debug > Tunables
 vr_tunables_show_changed|2|Tunables|Show|Advanced Settings > Debug > Tunables > Show
 |2|Tunables|Reset All to Defaults|Advanced Settings > Debug > Tunables > Reset All to Defaults
-vr_compat_muzzle|2|Tunables|Compat Muzzle|Advanced Settings > Debug > Tunables > Compat Muzzle
 vr_2h_spread_reduction|2|Tunables|2h Spread Reduction|Advanced Settings > Debug > Tunables > 2h Spread Reduction
 vr_2h_cup_stock|2|Tunables|2h Cup Stock|Advanced Settings > Debug > Tunables > 2h Cup Stock
 vr_weaponstudio_fly_speed|2|Tunables|Weapon Studio: Fly Speed|Advanced Settings > Debug > Tunables > Weapon Studio: Fly Speed

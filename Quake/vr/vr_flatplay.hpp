@@ -235,7 +235,7 @@ void bladePin(hands::State& s);
 // The one console line for that implication (vr_main.cpp asks before it starts a backend).
 void noteBackendImplied();
 
-// VR_Init: reads the flag, registers vr_flatplay_status, vr_flat_punch, +flatcrouch / -flatcrouch.
+// VR_ClientInit: reads the flag, registers vr_flatplay_status, vr_flat_punch, +flatcrouch / -flatcrouch.
 void init();
 
 // VR_BeginFrame, before the hands are posed: the keys (R, V, Left Ctrl, F, G, 3, Z, X; the leans Q and E:

@@ -19,7 +19,7 @@ namespace qvr::waveeditor
 {
 
 void init();     // its commands
-void shutdown(); // VR_Shutdown: closed
+void shutdown(); // VR_ClientShutdown: closed
 
 [[nodiscard]] bool shown();
 // Nonzero while the game is held (VR_RuntimeMenuPause).

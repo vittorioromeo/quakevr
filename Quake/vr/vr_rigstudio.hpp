@@ -24,7 +24,7 @@ namespace qvr::rigstudio
 {
 
 void init();     // its commands (and the data's: vr_rigdata_*, vr_rigseq_*)
-void shutdown(); // VR_Shutdown: closed, ImGui let go
+void shutdown(); // VR_ClientShutdown: closed, ImGui let go
 
 [[nodiscard]] bool active();
 

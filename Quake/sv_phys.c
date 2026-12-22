@@ -1241,9 +1241,8 @@ postthink: // QVR
 
 	pr_global_struct->time = qcvm->time;
 	pr_global_struct->self = EDICT_TO_PROG(ent);
-	SV_ZONE ("SV client before postthink", VR_BeforePlayerPostThink (ent)); // QVR: a mod's shots start at the gun (unused now: a mod's own progs are refused)
+	SV_ZONE ("SV client before postthink", VR_BeforePlayerPostThink (ent)); // QVR: his hands where he is now
 	SV_ZONE ("SV client PlayerPostThink", PR_ExecuteProgram (pr_global_struct->PlayerPostThink));
-	SV_ZONE ("SV client after postthink", VR_AfterPlayerPostThink (ent)); // QVR
 
 	forceunderwater = !wasunderwater && ent->v.waterlevel >= 3;
 	if (forceunderwater != ent->forcewater)

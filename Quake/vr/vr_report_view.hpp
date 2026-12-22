@@ -3,7 +3,7 @@
 
 namespace qvr::runlogs
 {
-// Optional hooks needed before VR_Init, including a standalone -bugreport.
+// Optional hooks needed before VR_ServerInit, including a standalone -bugreport.
 struct ReportView
 {
     void (*appendXR)(za::String& summary, bool lastRun);

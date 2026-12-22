@@ -6,6 +6,6 @@
 namespace qvr::hosterror
 {
 
-void registerCommands(); // vr_hosterror_test (VR_Init)
+void registerCommands(); // vr_hosterror_test (VR_ServerInit)
 
 } // namespace qvr::hosterror

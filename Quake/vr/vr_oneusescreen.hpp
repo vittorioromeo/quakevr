@@ -47,7 +47,7 @@ void drawOpaque(const glm::mat4& viewProjection);
 // Once per frame, after the views (text3d::clear).
 void clear();
 
-// The test command (VR_Init).
+// The test command (VR_ClientInit).
 void init();
 
 } // namespace qvr::oneusescreen

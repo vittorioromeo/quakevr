@@ -68,7 +68,7 @@ void prepareGadget();
 // prewarm), not in the first frame drawn after the load (deeppc: part of its 30-100 ms "vr opaque (text3d)", Tracy).
 void prepareWorld();
 
-// The cvars' callbacks and the test command (VR_Init).
+// The cvars' callbacks and the test command (VR_ClientInit).
 void init();
 
 // Bumped each time surface `s`'s style changes (one of its settings): whatever caches text drawn or laid out in that

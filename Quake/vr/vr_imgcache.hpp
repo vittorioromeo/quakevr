@@ -5,6 +5,6 @@
 namespace qvr::imgcache
 {
 
-void init(); // VR_Init: its commands (vr_image_cache_info, vr_image_cache_clear)
+void init(); // VR_ClientInit: its commands (vr_image_cache_info, vr_image_cache_clear)
 
 } // namespace qvr::imgcache

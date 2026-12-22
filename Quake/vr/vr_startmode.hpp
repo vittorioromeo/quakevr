@@ -38,7 +38,7 @@ struct StartMode
     unsigned heldMouse = 0;  // SDL mouse buttons, a bit each
     char     countdown[64]{};
 };
-[[nodiscard]] StartMode& current(); // (vr_main.cpp; after VR_Init)
+[[nodiscard]] StartMode& current(); // (vr_main.cpp; after VR_ClientAttach)
 
 void registerCommands();
 

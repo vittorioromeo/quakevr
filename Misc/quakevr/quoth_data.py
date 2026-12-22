@@ -16,7 +16,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import qc_import  # noqa: E402
+import quakepak  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "Quake", "vr", "vr_quoth_data.inc")
@@ -29,7 +29,7 @@ def folder_names(folder):
         for fn in files:
             rel = os.path.relpath(os.path.join(dirpath, fn), folder).replace("\\", "/").lower()
             if re.match(r"pak\d+\.pak$", rel):
-                names |= {n.lower() for n in qc_import.read_pak(os.path.join(dirpath, fn))}
+                names |= set(quakepak.read_pak(os.path.join(dirpath, fn)))
             elif "/" in rel:
                 names.add(rel)
     return names

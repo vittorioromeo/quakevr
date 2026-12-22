@@ -40,7 +40,7 @@ struct Vram
 };
 void               requestVram();
 [[nodiscard]] Vram latestVram();
-void               finishVram(); // VR_Shutdown, before the pool's: a read under way finished, NVML closed
+void               finishVram(); // VR_ClientShutdown, before the pool's: a read under way finished, NVML closed
 
 // Each program's GPU memory as Windows counts it (the "GPU Process Memory" performance counters, its dedicated and
 // shared usage, every adapter summed), the most first; `self` this process. Empty where there are none (not Windows,
