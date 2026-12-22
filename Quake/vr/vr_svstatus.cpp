@@ -14,7 +14,9 @@
 #include "gl_model.h"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "vr_box3d.hpp"
 #include "vr_modelmetadata.hpp"
+#include "vr_nav.hpp"
 #include "vr_progs.hpp"
 #include "vr_api_host.h"
 #include "cvars/vr_cvars_misc_s.hpp"
@@ -44,6 +46,7 @@ EdictCounts countEdicts()
     progs::ServerVm serverVm;
     e.inUse   = 0;
     e.highest = qcvm->num_edicts;
+    e.bytes   = static_cast<za::SizeT>(server.qcvm.num_edicts) * static_cast<za::SizeT>(server.qcvm.edict_size);
     progs::forEachEdict(1,
                         [&](edict_t* ent)
     {
@@ -93,7 +96,12 @@ bool arenaRuns()
     const int* manager = runningGlobal(progs::bindings().arenaManager);
     return manager && *manager != 0;
 }
-[[nodiscard]] int freeSlots()
+[[nodiscard]] HeldBytes heldBytes()
+{
+    return {nav::geometryBytes(), box3d::meshBytes(), static_cast<za::SizeT>(Host_SaveBufferBytes()), countEdicts().bytes};
+}
+
+int freeSlots()
 {
     int n = 0;
     for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)
@@ -296,6 +304,7 @@ extern "C" void VR_InitHostInfo(void)
          &server.qcvm.num_edicts,
          &progs::bindings().isVrProgs,
          {svstatus::countEdicts,
+          svstatus::heldBytes,
           svstatus::freeSlots,
           svstatus::arenaWave,
           svstatus::arenaRuns,

@@ -179,6 +179,7 @@ int S_SoundBlocked (void); // QVR
 sfx_t *S_PrecacheSound (const char *sample);
 // QVR BEGIN: a map's sound, nobody keeps the pointer: forgotten at a game switch
 sfx_t *S_PrecacheGameSound (const char *sample); /* QVR: a map's sound, nobody keeps the pointer: forgotten at a game switch */
+size_t S_SoundBytes (void); /* QVR: what the loaded sounds hold (vr_memstats) */
 int S_ForgetGameSounds (void); /* QVR: a game switch: S_PrecacheGameSound's sounds no channel plays forgotten (their slots reused) */
 qboolean S_SoundLoaded (const char *name); /* QVR: the sound is in the table and loaded (the main thread's look; vr_snd_precache_test) */
 void S_RebaseSoundTime (int delta); /* QVR: the sample counter, every channel's end and the raw samples' moved back by delta */

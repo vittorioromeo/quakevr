@@ -39,6 +39,7 @@
 #include "vr_geom.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_lines.hpp"
 #include "vr_navshaft.hpp"
 #include "vr_geomod.hpp"
@@ -7162,6 +7163,14 @@ void debugDraw(const glm::vec3& view)
         const glm::vec3 p{s};
         lines::sceneLine(p, p + glm::vec3{0.f, 0.f, 48.f}, 4.f, col, col);
     }
+}
+
+za::SizeT geometryBytes()
+{
+    const Geometry& g = navState.geo;
+    return mem::heldBytes(g.verts) + mem::heldBytes(g.tris) + mem::heldBytes(g.walkable) + mem::heldBytes(g.triBrush) +
+           mem::heldBytes(g.planes) + mem::heldBytes(g.solids) + mem::heldBytes(g.entitySubs) +
+           mem::heldBytes(g.boxes) + mem::heldBytes(g.rides) + mem::heldBytes(g.gates) + mem::heldBytes(g.shafts);
 }
 
 } // namespace qvr::nav

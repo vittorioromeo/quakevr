@@ -1493,6 +1493,22 @@ static void S_PlayVol (void)
 	}
 }
 
+// QVR BEGIN: what the loaded sounds hold (S_LoadSound's blocks: the held samples and their band-limited copy)
+size_t S_SoundBytes (void)
+{
+	size_t total = 0;
+	int i;
+	for (i = 0; i < num_sfx; i++)
+	{
+		const sfxcache_t *sc = (const sfxcache_t *) Cache_Peek (&known_sfx[i].cache);
+		if (sc)
+			total += sizeof (*sc) + (sc->fullband ? (size_t) sc->fullband + 2 * (size_t) sc->length
+				: (size_t) sc->length * sc->width * (sc->stereo + 1));
+	}
+	return total;
+}
+// QVR END
+
 static void S_SoundList (void)
 {
 	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
