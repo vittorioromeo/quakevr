@@ -21,8 +21,9 @@
 
 namespace qvr
 {
+class SeatCtx;
 class WorldStep;
-}
+} // namespace qvr
 
 namespace qvr::ambfx
 {
@@ -30,8 +31,8 @@ namespace qvr::ambfx
 void init();
 // A map's load (VR_NewMap's prewarm): the sources scanned from the world's faces, the drip sounds loaded.
 void prepare();
-// Once a frame (the view's effects): the particles due round `head`, the drops landing.
-void frame(const WorldStep& step, const glm::vec3& head);
+// Once a frame (the view's effects; `ctx`: the pass's seat): the particles due round every local player, the drops landing.
+void frame(const WorldStep& step, const SeatCtx& ctx);
 // vr_amb_fx_test's steps (VR_Frame).
 void                      testFrame();
 [[nodiscard]] const char* embersLine();

@@ -206,7 +206,7 @@ void frame()
     }
     if (test().roofed && test().step < 3)
     {
-        static_cast<void>(flamewobble::source(indoor, test().to - glm::vec3{0.f, 0.f, 10.f}, 20.f, -1));
+        static_cast<void>(flamewobble::source(indoor, test().to - glm::vec3{0.f, 0.f, 10.f}, 20.f, {}));
     }
     const int f = test().frames++;
     test().now  = gusts::clock();
@@ -247,7 +247,7 @@ void frame()
             }
             const float t = za::clamp(static_cast<float>(test().now - test().started) / walk, 0.f, 1.f);
             static_cast<void>(
-                flamewobble::source(carried, glm::mix(test().from, test().to, t) - glm::vec3{0.f, 0.f, 10.f}, 20.f, -1));
+                flamewobble::source(carried, glm::mix(test().from, test().to, t) - glm::vec3{0.f, 0.f, 10.f}, 20.f, {}));
             const flamewobble::Blown b  = flamewobble::blownSource(carried);
             const float              dt = static_cast<float>(test().now - test().last);
             if (b.looked && test().openFirst == 0.f)

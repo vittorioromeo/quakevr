@@ -1,5 +1,6 @@
 // vr_flamewobble.cpp -- see vr_flamewobble.hpp.
 
+#include "vr_seat_dispatch.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -86,7 +87,7 @@ struct Source
     za::UIntPtrT key;
     glm::vec3    foot;
     float        height;
-    int          carrier;
+    Carrier      carrier;
 };
 
 // The sky over a flame, on a map with a wind.
@@ -121,10 +122,24 @@ struct Hand
     glm::vec3 vel{0.f};    // m/s, world axes, the play space's motion left out
     float     speed{0.f};  // m/s, horizontal
     bool      fast{false}; // past vr_flame_wobble_speed: it pushes
+    int       holds{0};    // the entity in it
 };
-Hand   handNow[2];
-bool   roomKnown = false;
-double lastTime  = -1.0;
+struct SeatHands
+{
+    Hand hand[2];
+    bool roomKnown{false};
+    bool fresh{false}; // read since the last frame(): a player gone or dead stirs nothing
+};
+seat::PerSeat<SeatHands, seat::Lifetime::Managed, seat::Replication::Local> seatHands;
+
+// The hands that push this frame, every local player's.
+struct Pushing
+{
+    const Hand* hand[2 * seat::maxSeats];
+    int         id[2 * seat::maxSeats]; // handOf
+    int         count{0};
+};
+double lastTime = -1.0;
 int    pushes = 0, looked = 0; // since vr_flame_wobble_info
 
 [[nodiscard]] float strength()
@@ -205,7 +220,7 @@ void describe(za::UIntPtrT key, char* out, int size)
 }
 
 // The fast hands near a flame from `foot` to `tip`: their push on its spring this frame.
-void pushFlame(za::UIntPtrT key, const glm::vec3& foot, const glm::vec3& tip, float height, int carrier)
+void pushFlame(const Pushing& from, za::UIntPtrT key, const glm::vec3& foot, const glm::vec3& tip, float height, const Carrier& carrier)
 {
     looked++;
     const float threshold = za::max(0.f, vr_flame_wobble_speed.value);
@@ -213,10 +228,10 @@ void pushFlame(za::UIntPtrT key, const glm::vec3& foot, const glm::vec3& tip, fl
     glm::vec2   force{0.f};
     int         by      = -1;
     float       nearest = 0.f;
-    for (int h = 0; h < 2; h++)
+    for (int h = 0; h < from.count; h++)
     {
-        const Hand& hd = handNow[h];
-        if (h == carrier || !hd.fast)
+        const Hand& hd = *from.hand[h];
+        if (from.id[h] == carrier.hand || (carrier.entity > 0 && hd.holds == carrier.entity))
         {
             continue;
         }
@@ -243,10 +258,10 @@ void pushFlame(za::UIntPtrT key, const glm::vec3& foot, const glm::vec3& tip, fl
         describe(key, what, sizeof(what));
         Con_Printf("flame wobble: %s pushed by the %s hand, %.1f units off its axis (reach %.1f), %.2f m/s\n",
                    what,
-                   by == HAND_MAIN ? "main" : "off",
+                   from.id[by] % 2 == HAND_MAIN ? "main" : "off",
                    nearest,
                    reach,
-                   handNow[by].speed);
+                   from.hand[by]->speed);
     }
     wb.force += force;
     wb.pushedFrame = host_framecount;
@@ -254,15 +269,15 @@ void pushFlame(za::UIntPtrT key, const glm::vec3& foot, const glm::vec3& tip, fl
     pushes++;
 }
 
-void readHands(const hands::State& s, float dt)
+void readHands(SeatHands& now, const hands::State& s, float dt)
 {
     const float threshold = za::max(0.f, vr_flame_wobble_speed.value);
     const float perMetre  = units::metresToUnits();
     for (int h = 0; h < 2; h++)
     {
-        Hand&           hd   = handNow[h];
+        Hand&           hd   = now.hand[h];
         const glm::vec3 room = hands::rotateYaw(s.pos[h] - s.spaceOrigin, -s.turnYaw);
-        if (!s.valid || !roomKnown)
+        if (!s.valid || !now.roomKnown)
         {
             hd.vel = glm::vec3{0.f};
         }
@@ -275,20 +290,26 @@ void readHands(const hands::State& s, float dt)
         hd.room  = room;
         hd.speed = glm::length(glm::vec2{hd.vel.x, hd.vel.y});
         hd.fast  = hd.speed > threshold && hd.speed > 1e-3f;
+        hd.holds = held::heldEntity(h);
     }
-    roomKnown = s.valid;
+    now.roomKnown = s.valid;
+    now.fresh     = true;
 }
 
 // The map's flame models near a fast hand (the statics and the live entities).
-void pushModels()
+void pushModels(const Pushing& by)
 {
-    const auto look = [](const entity_t& e, const char*, int)
+    const auto look = [&by](const entity_t& e, const char*, int)
     {
         const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
         const float     scale  = ENTSCALE_DECODE(e.scale);
         const float     within = farthest * za::max(1.f, scale);
-        if ((!handNow[0].fast || glm::distance(origin, handNow[0].pos) > within) &&
-            (!handNow[1].fast || glm::distance(origin, handNow[1].pos) > within))
+        bool            near   = false;
+        for (int h = 0; h < by.count; h++)
+        {
+            near = near || glm::distance(origin, by.hand[h]->pos) <= within;
+        }
+        if (!near)
         {
             return;
         }
@@ -298,11 +319,12 @@ void pushModels()
             return;
         }
         const glm::vec3 up = held::axesFromAngles(e.angles, false)[2];
-        pushFlame(reinterpret_cast<za::UIntPtrT>(&e),
+        pushFlame(by,
+                  reinterpret_cast<za::UIntPtrT>(&e),
                   origin + up * (base * scale),
                   origin + up * (top * scale),
                   (top - base) * scale,
-                  -1);
+                  {});
     };
     forEachEntity(look);
 }
@@ -505,16 +527,21 @@ void info_f()
                partly,
                static_cast<int>(springs.shelters.size()) - open - partly,
                static_cast<double>(most));
-    for (int h = 0; h < 2; h++)
+    seat::forEachLocalSeat([](const SeatCtx& ctx)
     {
-        Con_Printf("  %s hand at %.1f %.1f %.1f, %.2f m/s%s\n",
-                   h == HAND_MAIN ? "main" : "off",
-                   handNow[h].pos.x,
-                   handNow[h].pos.y,
-                   handNow[h].pos.z,
-                   handNow[h].speed,
-                   handNow[h].fast ? " (pushing)" : "");
-    }
+        for (int h = 0; h < 2; h++)
+        {
+            const Hand& hd = seatHands.get(ctx).hand[h];
+            Con_Printf("  player %d's %s hand at %.1f %.1f %.1f, %.2f m/s%s\n",
+                       ctx.index() + 1,
+                       h == HAND_MAIN ? "main" : "off",
+                       hd.pos.x,
+                       hd.pos.y,
+                       hd.pos.z,
+                       hd.speed,
+                       hd.fast ? " (pushing)" : "");
+        }
+    });
     for (auto& [key, wb] : springs.wobbles)
     {
         char what[48];
@@ -584,6 +611,11 @@ void info_f()
 
 } // namespace
 
+void hands(const SeatStep& own, const hands::State& s)
+{
+    readHands(seatHands.get(own.ctx()), s, own.seconds(0.1));
+}
+
 void frame(const WorldStep&)
 {
     const bool playing = cl.worldmodel && cls.state == ca_connected;
@@ -597,31 +629,37 @@ void frame(const WorldStep&)
         springs.wobbles.clear();
         springs.lastSources.clear();
         springs.sources.clear();
-        roomKnown = false;
-        lastTime  = -1.0;
+        lastTime = -1.0;
         return;
     }
     const double now = cl.time;
     const float  dt  = lastTime >= 0.0 ? static_cast<float>(za::clamp(now - lastTime, 0.0, 0.1)) : 0.f;
     lastTime         = now;
-    readHands(hands::current(), dt);
-    if (vr_flame_wobble.value && (handNow[0].fast || handNow[1].fast) && strength() > 0.f && dt > 0.f)
+    Pushing by;
+    seat::forEachLocalSeat([&by](const SeatCtx& ctx)
     {
-        pushModels();
+        SeatHands& now = seatHands.get(ctx);
+        for (int h = 0; h < 2 && now.fresh; h++)
+        {
+            if (now.hand[h].fast)
+            {
+                by.hand[by.count] = &now.hand[h];
+                by.id[by.count++] = handOf(ctx.index(), h);
+            }
+        }
+        now.fresh = false;
+    });
+    if (vr_flame_wobble.value && by.count > 0 && strength() > 0.f && dt > 0.f)
+    {
+        pushModels(by);
         for (const Source& src : springs.sources)
         {
-            pushFlame(src.key, src.foot, src.foot + glm::vec3{0.f, 0.f, src.height}, src.height, src.carrier);
+            pushFlame(by, src.key, src.foot, src.foot + glm::vec3{0.f, 0.f, src.height}, src.height, src.carrier);
         }
         // The air the hand moves carries the fire's and the smoke's particles near it.
-        for (int h = 0; h < 2; h++)
+        for (int h = 0; h < by.count; h++)
         {
-            if (handNow[h].fast)
-            {
-                particles::gust(handNow[h].pos,
-                                gustReach,
-                                handNow[h].vel * (units::metresToUnits() * gustShare * strength()),
-                                dt);
-            }
+            particles::gust(by.hand[h]->pos, gustReach, by.hand[h]->vel * (units::metresToUnits() * gustShare * strength()), dt);
         }
     }
     if (wind)
@@ -633,7 +671,7 @@ void frame(const WorldStep&)
     springs.sources.clear();
 }
 
-glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, int carrier)
+glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, const Carrier& carrier)
 {
     if (!vr_flame_wobble.value && !windy())
     {
@@ -720,8 +758,7 @@ void clear()
     springs.lastSources.clear();
     springs.shelters.clear();
     springs.sources.clear();
-    roomKnown = false;
-    lastTime  = -1.0;
+    lastTime = -1.0;
 }
 
 namespace

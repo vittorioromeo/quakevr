@@ -7759,6 +7759,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
             geomodwater::step(*world, ctx.client().worldmodel != nullptr);
         }
         geomodwater::addToScene();
+        flamewobble::hands(*own, s);
         if (world)
         {
             fireparticles::frame(*world);
@@ -7783,10 +7784,10 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         gorestrands::draw();
         if (world)
         {
-            goresound::frame();           // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
-            grasssound::frame(*world);    // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
-            weather::frame(*world);       // the rain's shelter after a carve, its sounds (vr_weather.cpp)
-            ambfx::frame(*world, s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
+            goresound::frame();        // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
+            grasssound::frame(*world); // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+            weather::frame(*world);    // the rain's shelter after a carve, its sounds (vr_weather.cpp)
+            ambfx::frame(*world, ctx); // embers, steam and drips round every local player (vr_amb_fx.cpp)
         }
     }
     if (!world)

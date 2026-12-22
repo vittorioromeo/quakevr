@@ -36,20 +36,36 @@
 
 namespace qvr
 {
+class SeatStep;
 class WorldStep;
+} // namespace qvr
+
+namespace qvr::hands
+{
+struct State;
 }
 
 namespace qvr::flamewobble
 {
 
 // Once a frame, as the view is set up (the hands placed): the hands' speeds, the pushes, the springs stepped.
+void hands(const SeatStep& own, const hands::State& s); // each local player's, as drawn: what stirs the flames
 void frame(const WorldStep& step);
 
 // A flame drawn by its own code (a wall torch's fire, the pilot light): its key (unique among these, stable from frame
-// to frame), its foot and height (world units, up the world's z), the hand carrying it (its own motion is not a push;
-// -1 none). Registered for the next frame's pushes; returns its lean now (sideways units a unit up, world x y; zero
+// to frame), its foot and height (world units, up the world's z), what carries it (that hand's own motion is not a
+// push). Registered for the next frame's pushes; returns its lean now (sideways units a unit up, world x y; zero
 // when still or with vr_flame_wobble 0).
-[[nodiscard]] glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, int carrier);
+struct Carrier
+{
+    int entity{0}; // the held thing it burns on: whichever player's hand has it
+    int hand{-1};  // ... or a player's hand (handOf)
+};
+[[nodiscard]] constexpr int handOf(const int seat, const int hand)
+{
+    return 2 * seat + hand;
+}
+[[nodiscard]] glm::vec2 source(za::U32 key, const glm::vec3& foot, float height, const Carrier& carrier);
 
 // VR_AliasPreTransform: a map flame model swinging, sheared over its base (world space). Nothing for the others.
 void leanModel(const entity_t* e, float matrix[16]);
