@@ -1647,6 +1647,33 @@ an item, a carried body, a stuck blade; vr_flatplay.cpp `fistsOnly`):
 - Tunables > Flatscreen > Fists: Jabs and Guard. `vr_flatplay_status` prints `fists:` (jabs, the guard's share) and
   `fist guard:` (the main fist off the off fist). Test: `Misc/quakevr/flatfists_test.sh` (17 checks).
 
+## Game rules that differ from the headset's
+
+What the game decides otherwise for a flat player (QC `VR_FlatPlay`), beside what the sections of each move say:
+
+- **No headbutt** (client.cpp).
+- **No shooting yourself:** `vr_selfshot` counts only with tracked hands in a headset (vr_selfshot.cpp).
+- **Force grab** (vr_wpnforcegrab.cpp): it aims by the view, `vr_forcegrab_flat_distance` (200) units far and
+  `vr_forcegrab_flat_cone` (15) degrees round the middle. The headset's `vr_forcegrab_distance` and `_cone` and the player's
+  leniency aid (`vr_forcegrab_leniency`) do not change what it finds.
+- **The two-fisted blow** (`V` with both hands empty) does `vr_flat_overhand_2h_damage` (2) times one fist's damage: one hit
+  for both fists (weapons.cpp).
+- **A shove breaks a humanoid's attack** for 0.28 s, 0.14 s when it was broken less than 1.2 s before. Zombies and monsters
+  that are not humanoids get neither this nor the pain and the pause a headset's shove gives them
+  (vr_melee_bash.cpp).
+- **A weapon stuck in something** (vr_embedhold.cpp): a pull too slow, or an axe tugged too gently, never makes the hand let
+  go: it stays on for another press. The hand always holds it by its handle, never where it happened to grip it.
+- **The chainsaw** starts by itself while it is held and has fuel, with no cord to pull (`vr_flat_saw_autostart`;
+  vr_chainsaw.cpp).
+- **Arcane Dimensions' ladders** are climbed hand over hand with both `vr_climb_ladders` and `vr_flat_ladder` on (the
+  default); with either off they are AD's own (vr_ad_player.cpp).
+- **The ammo switch** works with the other hand full too (`vr_ammo_switch_empty_hand` is not asked), and turns the weapon
+  over in the hand, where it can be held both ways, when it has no other ammo (weapons.cpp).
+- **Pouches** are taken from with the grip only: `vr_pouch_grab_button` is not asked (vr_handgrabutil.cpp).
+- **A button blow with an edge** goes by the faster of the hand and the blade, not the hand alone. A button blow is a
+  pull-back, and does nothing, when the hand goes back towards the player by the way they face, not by the blade's own axis
+  (vr_melee.cpp).
+
 ## The front kick
 
 The kick key (`vr_flat_key_kick`, the middle mouse button; flatkick 2026-12-01) kicks with the right leg (`vr_flat_kick_leg`):
