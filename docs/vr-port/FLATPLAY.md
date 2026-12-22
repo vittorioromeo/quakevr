@@ -1659,9 +1659,11 @@ What the game decides otherwise for a flat player (QC `VR_FlatPlay`), beside wha
   numbers). vrtutorial's Force Grab Practice panel shows the leniency and `vr_flat_grab_preview`.
 - **The two-fisted blow** (`V` with both hands empty) does `vr_flat_overhand_2h_damage` (2) times one fist's damage: one hit
   for both fists (weapons.cpp).
-- **A shove breaks a humanoid's attack** for 0.28 s, 0.14 s when it was broken less than 1.2 s before. Zombies and monsters
-  that are not humanoids get neither this nor the pain and the pause a headset's shove gives them
-  (vr_melee_bash.cpp).
+- **A shove breaks a humanoid's attack** for 0.28 s, 0.14 s when it was broken less than 1.2 s before. The other monsters up
+  to an ogre's or a fiend's weight (`VR_FoeGrab_Size` under 2: zombies, dogs, scrags, spawns too) get what a headset's shove
+  gives them, by the flat shove's strength: their pain, and at least 0.5 s before their next attack (a headset's
+  two-handed one: 1 s). A shambler, a vore and the bosses go on. What a shove does to a monster is one function for both,
+  `VR_Shove_React` (vr_melee_bash.cpp), told its strength, its way and where it comes from.
 - **A weapon stuck in something** (vr_embedhold.cpp): a pull too slow, or an axe tugged too gently, never makes the hand let
   go: it stays on for another press. The hand always holds it by its handle, never where it happened to grip it.
 - **The chainsaw** starts by itself while it is held and has fuel, with no cord to pull (`vr_flat_saw_autostart`;

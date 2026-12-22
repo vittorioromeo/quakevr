@@ -121,7 +121,10 @@ Contact hostedContact(int seat, int actor, const glm::vec3& from, const glm::vec
 // (flatkick2): the knee high at the chamber's peak, bending the right way, no bone past the stretch limit, the foot near
 // the middle of his view at full extension; 6) the blow states (gateStep); 7) quadkick: a kick with Quad Damage on (series
 // 5): its damage and push asked vr_flat_kick_quad_damage / _push times the first plain kick's, the health lost quad's x4 on
-// top. `vr_flat_kick_test shots`: six screenshots through the second kick seen from
+// top; 8) a flat shove at a dog (lifted, as it leaps: it stands under
+// the hands), a fiend and a zombie holds their next attack back, at a shambler it does not (series 6; shoved again when
+// the hands miss it: its pose as it idles decides).
+// `vr_flat_kick_test shots`: six screenshots through the second kick seen from
 // his side (vr_flat_orbit) and six through the third in his own eyes (testShots; his review). Each wait is a condition
 // (the monster there, the game's blow counted, its frames watched); a blow that never lands in testGiveUp frames is a
 // FAIL "timed out". Ends "flat_kick_test: N passed, M failed".
@@ -149,7 +152,8 @@ struct KickTest
     bool  on{false};
     bool  shots{false};
     Stage stage{Stage::Wait};
-    int   series{0}; // 0 push (kicks), 1 push (shoves), 2 rolls (kicks), 3 rolls (shoves), 4 the empty kick
+    int   series{0}; // 0 push (kicks), 1 push (shoves), 2 rolls (kicks), 3 rolls (shoves), 4 the empty kick, 5 the
+                     // quad kick, 6 shoves at `beasts`
     int   trial{0};
     int   frames{0};
     int   total{0};
@@ -165,6 +169,8 @@ struct KickTest
     int   rolls[2]{0, 0}; // ... the blows that rolled (a grunt the blow's own stagger toppled first never rolls)
     // quadkick: the first plain kick's (series 0) and the quad kick's (series 5): damage and push asked, health lost.
     float healthWas{0.f};
+    float attackWas{0.f}; // its attack_finished before the blow (series 6)
+    int   tries{0};       // the shoves that missed it
     float damage[2]{0.f, 0.f}, quadPush{0.f}, lost[2]{0.f, 0.f}, quadSpeed{0.f};
     float stamina[2]{0.f, 0.f};
     float push[2]{0.f, 0.f};
@@ -231,9 +237,24 @@ void setQuad(bool on)
     }
 }
 
+// Series 6's: vr_test_spawn's number, how far ahead it stands, and whether the flat shove holds it back.
+struct Beast
+{
+    const char* name;
+    int         spawn;
+    float       dist;
+    bool        light;
+};
+constexpr Beast beasts[]{{"dog", 7, 50.f, true},
+                         {"fiend", 9, 56.f, true},
+                         {"zombie", 2, 44.f, true},
+                         {"shambler", 3, 50.f, false}};
+constexpr int   beastTries = 6;
+constexpr int   beastCount = static_cast<int>(sizeof(beasts) / sizeof(beasts[0]));
+
 [[nodiscard]] int trialsOf(int s)
 {
-    return s <= 1 ? pushTrials : s <= 3 ? rollTrials : 1;
+    return s <= 1 ? pushTrials : s <= 3 ? rollTrials : s == 6 ? beastCount : 1;
 }
 
 // The server's edict `n` when it is a living monster, else null (on the server's VM).
@@ -534,8 +555,9 @@ void gateStep(const TestView& input, KickTest& t)
             }
             else if (!t.spawned && t.frames > 2 && findGrunt(p) == 0 && t.series != 4)
             {
-                t.spawned = true;
-                Cbuf_AddText("vr_test_spawn 0; vr_test_spawn_dist 44; impulse 241\n");
+                t.spawned     = true;
+                const Beast b = t.series == 6 ? beasts[t.trial] : Beast{"grunt", 0, 44.f, true};
+                Cbuf_AddText(va("vr_test_spawn %d; vr_test_spawn_dist %g; impulse 241\n", b.spawn, b.dist));
             }
             else if (t.series == 4 ? t.frames > 2 && findGrunt(p) == 0 : t.spawned && (t.grunt = findGrunt(p)) > 0)
             {
@@ -562,7 +584,16 @@ void gateStep(const TestView& input, KickTest& t)
                 t.downsWas          = gameReport().downs;
                 gameReport().chance = -1.f; // (a blow that never rolls shows it: kept out of the chance's average)
                 const edict_t* g    = liveMonster(t.grunt);
-                t.healthWas         = g ? g->v.health : 0.f;
+                if (t.series != 6)
+                {
+                    t.healthWas = g ? g->v.health : 0.f;
+                }
+                if (eval_t* due = g && t.series == 6 ? GetEdictFieldValueByName(EDICT_NUM(t.grunt), "attack_finished") : nullptr)
+                {
+                    // (After him already: one woken by the blow waits a second by itself, Quake's HuntTarget.)
+                    EDICT_NUM(t.grunt)->v.enemy = EDICT_TO_PROG(const_cast<edict_t*>(p));
+                    due->_float = t.attackWas = testServerTime();
+                }
                 // Simulate a second shove on the same target without the first push carrying it out of reach.
                 if (g && t.series == 1 && t.trial == 1)
                 {
@@ -578,12 +609,18 @@ void gateStep(const TestView& input, KickTest& t)
                 }
                 t.stage  = Stage::Blow;
                 t.frames = 0;
+                t.tries  = 0;
             }
             break;
         case Stage::Blow:
         {
             const int now = kickSeries(t.series) ? gameReport().kicks : gameReport().shoves;
-            if (now != t.countWas)
+            if (t.series == 6 && now != t.countWas && gameReport().hits == 0 && ++t.tries < beastTries)
+            {
+                t.countWas = now;
+                t.frames   = 0;
+            }
+            else if (now != t.countWas)
             {
                 t.stage     = Stage::Watch;
                 t.frames    = 0;
@@ -604,6 +641,25 @@ void gateStep(const TestView& input, KickTest& t)
                     Con_Printf("flat_kick_test: shove %d interrupt %.3f s\n", t.trial, duration);
                     testCheck(za::abs(duration - (t.trial ? 0.14f : 0.28f)) < 0.005f,
                               "shove interrupts a grunt with diminishing returns");
+                }
+                if (t.series == 6)
+                {
+                    const Beast&  b     = beasts[t.trial];
+                    const eval_t* due   = liveMonster(t.grunt)
+                                              ? GetEdictFieldValueByName(EDICT_NUM(t.grunt), "attack_finished")
+                                              : nullptr;
+                    const float   pause = due ? due->_float - testServerTime() : -1.f;
+                    // (The two-handed shove's one second times its flat-screen damage, or an attack due later still.)
+                    const float want = flatScale(false).damage * za::max(0.f, vr_flat_shove_damage.value);
+                    Con_Printf("flat_kick_test: shove at a %s: its next attack %.2f s off (before %.2f)\n",
+                               b.name,
+                               pause,
+                               t.attackWas - testServerTime());
+                    testCheck(gameReport().hits > 0 && due &&
+                                  (b.light ? za::abs(pause - want) < 0.05f : due->_float == t.attackWas),
+                              va(b.light ? "a flat shove holds a %s's next attack back"
+                                         : "a flat shove leaves a %s's attack alone",
+                                 b.name));
                 }
                 if ((t.series == 0 && t.trial == 0) || t.series == 5) // (quadkick: the blow lands this frame)
                 {
@@ -637,6 +693,14 @@ void gateStep(const TestView& input, KickTest& t)
             }
             else
             {
+                if (edict_t* dog = t.series == 6 && t.trial == 0 && !input.view.shoving() ? liveMonster(t.grunt) : nullptr;
+                    dog && (static_cast<int>(dog->v.flags) & FL_ONGROUND))
+                {
+                    dog->v.origin[2] += 16.f;
+                    dog->v.velocity[2] = 100.f;
+                    dog->v.flags       = static_cast<float>(static_cast<int>(dog->v.flags) & ~FL_ONGROUND);
+                    SV_LinkEdict(dog, false);
+                }
                 // (Asked again each frame until it takes: a press while the last blow cools down does nothing.)
                 Cbuf_AddText(kickSeries(t.series) ? "vr_flat_kick_now\n" : "vr_flat_shove_now\n");
             }
@@ -681,6 +745,7 @@ void gateStep(const TestView& input, KickTest& t)
                 }
                 Con_Printf("flat_kick_test: %s %d: speed %.1f, chance %s, roll %s, %s\n",
                            t.series == 5          ? "quad kick"
+                           : t.series == 6        ? beasts[t.trial].name
                            : kickSeries(t.series) ? "kick"
                                                   : "shove",
                            t.trial,
@@ -711,7 +776,7 @@ void gateStep(const TestView& input, KickTest& t)
                     {
                         Cbuf_AddText("vr_knockdown 0\n");
                     }
-                    if (t.series > 5)
+                    if (t.series > 6)
                     {
                         setQuad(false);
                         t.stage = Stage::Done;
@@ -1723,6 +1788,19 @@ float gameDamageMul()
                                      (blow.get().gameJump ? za::max(0.f, vr_flat_kick_jump_damage.value) : 1.f);
 }
 
+FlatScale flatScale(bool kick)
+{
+    if (kick)
+    {
+        return {.damage    = za::max(0.f, vr_flat_kick_scale_damage.value),
+                .knockdown = za::max(0.f, vr_flat_kick_scale_knockdown.value)};
+    }
+    return {.stamina   = za::max(0.f, vr_flat_shove_scale_stamina.value),
+            .push      = za::max(0.f, vr_flat_shove_scale_push.value),
+            .damage    = za::max(0.f, vr_flat_shove_scale_damage.value),
+            .knockdown = za::max(0.f, vr_flat_shove_scale_knockdown.value)};
+}
+
 bool gameFlatBlow()
 {
     return blow.get().flatBlow;
@@ -1788,19 +1866,6 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
         c.normal = glm::length(ph.normal) > 1e-3f ? glm::normalize(ph.normal) : -dir;
     }
     if (c.hit)
-FlatScale flatScale(bool kick)
-{
-    if (kick)
-    {
-        return {.damage    = za::max(0.f, vr_flat_kick_scale_damage.value),
-                .knockdown = za::max(0.f, vr_flat_kick_scale_knockdown.value)};
-    }
-    return {.stamina   = za::max(0.f, vr_flat_shove_scale_stamina.value),
-            .push      = za::max(0.f, vr_flat_shove_scale_push.value),
-            .damage    = za::max(0.f, vr_flat_shove_scale_damage.value),
-            .knockdown = za::max(0.f, vr_flat_shove_scale_knockdown.value)};
-}
-
     {
         c.dist = best;
         c.stop = za::clamp((best - radius) / len, 0.f, 1.f);
