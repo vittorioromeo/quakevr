@@ -278,12 +278,19 @@ void VR_AG_AltAmmoTestsEnd ()
 
 // vr_agrunt_test 47 (agammo) fights one enemy after another on one patch of floor, you held in place: since the
 // destructible world is on by default, its launchers' craters took the later axes' enemies 58 units under you, out of
-// reach of any blow. Blasts carve nothing while it runs; -1 not set aside.
+// reach of any blow. The weapons tests (1, 12) and ragaim (248) go through the launchers half way too: in 1 you stood in
+// a pit 83 to 110 units deep for the last two guns, out of their line, and in 248 the later guns' lines ended in the
+// craters' rims. Blasts carve nothing while these run; -1 not set aside.
 float blastCarveKeptForTests = -1.0f;
+
+static bool VR_AG_WantsWholeFloor (float t)
+{
+	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f;
+}
 
 void VR_AG_BlastCarveTestsBegin (float t)
 {
-	if (t != 47.0f || blastCarveKeptForTests >= 0.0f)
+	if (!VR_AG_WantsWholeFloor (t) || blastCarveKeptForTests >= 0.0f)
 	{
 		return;
 	}
@@ -4718,7 +4725,7 @@ void VR_AGTest_Frame ()
 	G->vr_agt_running = t;
 	qc::VR_AG_DeathGunTestsBegin (t); // (the tests before deathgun count weapons falling as one dies: it off but for 271)
 	qc::VR_AG_AltAmmoTestsBegin (t); // (... and their guns spawn plain: the alternative ammo's chance 0 but for 277)
-	qc::VR_AG_BlastCarveTestsBegin (t); // (47: its launchers' blasts leave the floor whole)
+	qc::VR_AG_BlastCarveTestsBegin (t); // (1, 12, 47, 248: their launchers' blasts leave the floor whole)
 	// if(!vr_agt_player)
 	if (!G->vr_agt_player)
 	{
