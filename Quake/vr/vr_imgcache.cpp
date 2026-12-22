@@ -9,7 +9,8 @@
 // last write time and size, where the image starts in it (a pak's entry) and its length, and the name looked up. A
 // file changed or replaced, another game folder's or pack's file of the same name, another pak: another key (the old
 // image of that name is dropped when the new one is kept). The decoding has no settings (stb_image, always RGBA); what
-// the textures' settings do comes after, on the caller's copy. The images used least recently go first once the
+// the textures' settings do comes after, on the caller's copy. Only the images a level change asks for again are kept
+// (askedAgain): a skin's or a menu picture's texture outlives the map. The images used least recently go first once the
 // cache holds more than vr_image_cache_mb (0: none kept). Main thread only (Image_LoadImage allocates on the hunk).
 
 #include "vr_imgcache.hpp"
@@ -25,6 +26,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "vr_name_hash.hpp"
+#include "vr_strings.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/StringView.hpp"
@@ -158,6 +160,23 @@ void trim(za::SizeT cap)
     }
 }
 
+// Whether `name` is asked for again while the game runs: the world's textures, their material maps and the skies (freed
+// or looked up again with each map), and the skins of the body and the hands, read again as pixels (vr_humlook.cpp at the
+// first frame in an armour, vr_handrig_view.cpp, vr_render.cpp). The rest (monsters', items' and weapons' skins,
+// the controllers, the interface) is decoded once for a texture that stays: again only if its model is loaded again (a
+// campaign with its own) or the textures' settings change.
+[[nodiscard]] bool askedAgain(const char* name)
+{
+    for (const char* folder : {"textures/", "vrext/", "gfx/env/", "progs/vrbody", "progs/hand_rig"})
+    {
+        if (qvr::strings::startsWith(name, folder))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] bool makeKey(const char* name, FILE* f, int length, Key& out)
 {
     if (!f || length <= 0 || !qvr::files::identity(f, out.file))
@@ -281,7 +300,8 @@ extern "C" int VR_ImageCachePut(const char* name, FILE* f, int length, unsigned 
 {
     const za::SizeT cap   = capBytes();
     const za::SizeT bytes = static_cast<za::SizeT>(width) * static_cast<za::SizeT>(height) * 4u;
-    if (cap == 0 || !pixels || width <= 0 || height <= 0 || bytes > cap / 4u) // (one image at most a quarter of it)
+    // (one image at most a quarter of it)
+    if (cap == 0 || !pixels || width <= 0 || height <= 0 || bytes > cap / 4u || !askedAgain(name))
     {
         return 0;
     }
