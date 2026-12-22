@@ -520,6 +520,8 @@ float VR_Embed_HeldBy (Ent e, Ent xPlayer, float xHand)
 	const FnFrame frame (fnum::VR_Embed_HeldBy);
 	float t0;
 	int t1 = I (77503); // (read before written on a path: the VM's slot)
+	if (e.ed ()->free) // (player11: removed, its fields still read as they were: held by nobody)
+		return 0.0f;
 	// return e != world && e.vr_hold_player == xPlayer && (e.vr_hold_hands & VR_Embed_Bit(xHand)) && VR_AxeStick_IsStuck(e);
 	t0 = e != G->world;
 	if (QI (t0))
@@ -1246,6 +1248,8 @@ void VR_Embed_Free (Ent e, Str xWhy)
 	const bool offGrip = ((int)E (e)->vr_hold_offgrip & (int)qc::VR_Embed_Bit (hand)) != 0;
 	// VR_Embed_DropHands(e, xWhy);
 	qc::VR_Embed_DropHands (e, xWhy);
+	if (e.ed ()->free) // (player11: removed meanwhile: nothing to put in the hand, else it was there twice)
+		return;
 	// if(p.classname != "player" || p.health <= 0 || !VR_Hand_Free(p, hand, VR_HANDFREE_LOCKED))
 	t0 = QCPP_SNE (E (p)->classname, qstr::player);
 	if (!QI (t0))
@@ -1254,10 +1258,7 @@ void VR_Embed_Free (Ent e, Str xWhy)
 	}
 	if ((t0 || t1) || !qc::VR_Hand_Free (Ent (p), hand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
 	{
-		// VR_AxeStick_PulledOut(e);
-		qc::VR_AxeStick_PulledOut (e);
-		// VR_AxeStick_Free(e, '0 0 0');
-		qc::VR_AxeStick_Free (e, glm::vec3 (0.0f, 0.0f, 0.0f));
+		qc::VR_AxeStick_TakeOut (e, xWhy);
 		// return;
 		return;
 	}
@@ -1267,8 +1268,7 @@ void VR_Embed_Free (Ent e, Str xWhy)
 	{
 		// sysauditB: a carried blade that went in (the loose bayonet: VR_Embed_Try's) comes out carried again, as it
 		// went in; the blow's marks below as a weapon's
-		qc::VR_AxeStick_PulledOut (e);
-		qc::VR_AxeStick_Free (e, glm::vec3 (0.0f));
+		qc::VR_AxeStick_TakeOut (e, xWhy);
 		const float quiet = G->vr_carry_quiet;
 		G->vr_carry_quiet = G->TRUE_;
 		qc::VR_Carry_Start (Ent (p), hand, e);
@@ -4834,81 +4834,28 @@ void VR_Embed_WaitFrame (float xHand)
 	// };
 }
 
+// (player11) What p's hands hold stuck in a body comes out of it, back into the hand that holds it: the level's end, a
+// teleporter, a see-through portal.
+void VR_Embed_TakeBack (Ent p, Str xWhy)
+{
+	QCPP_VM ();
+	const Ent was = G->self;
+	for (const float hand : {G->TRUE_, G->cVR_OffHand})
+	{
+		const Ent held (hand == G->cVR_OffHand ? E (p)->vr_hold_ent_off.ofs () : E (p)->vr_hold_ent_main.ofs ());
+		const float kind = hand == G->cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
+		if (kind == G->IID_WETSUIT_ && qc::VR_Embed_HeldBy (held, p, hand) != 0.0f)
+			qc::VR_Embed_Free (held, xWhy);
+	}
+	G->self = was;
+}
+
 // vr_embedhold.qc:1867
 void VR_Embed_LevelEnd (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Embed_LevelEnd);
-	float ternary, ternary_77505;
-	int o, ternary_77502, ternary_77503, n, ternary_77506, ternary_77507, was;
-	// entity o = VR_Hand_Kind(p, cVR_OffHand) == VR_HOLD_EMBED ? VR_Hand_BusyEnt(p, cVR_OffHand) : world;
-	if (I (617))
-	{
-		ternary = E (p)->vr_hold_kind_off;
-	}
-	else
-	{
-		ternary = E (p)->vr_hold_kind_main;
-	}
-	if (ternary == G->IID_WETSUIT_)
-	{
-		if (I (617))
-		{
-			ternary_77502 = E (p)->vr_hold_ent_off.ofs ();
-		}
-		else
-		{
-			ternary_77502 = E (p)->vr_hold_ent_main.ofs ();
-		}
-		ternary_77503 = ternary_77502;
-	}
-	else
-	{
-		ternary_77503 = G->world.ofs ();
-	}
-	o = ternary_77503;
-	// entity n = VR_Hand_Kind(p, cVR_MainHand) == VR_HOLD_EMBED ? VR_Hand_BusyEnt(p, cVR_MainHand) : world;
-	if (I (616))
-	{
-		ternary_77505 = E (p)->vr_hold_kind_off;
-	}
-	else
-	{
-		ternary_77505 = E (p)->vr_hold_kind_main;
-	}
-	if (ternary_77505 == G->IID_WETSUIT_)
-	{
-		if (I (616))
-		{
-			ternary_77506 = E (p)->vr_hold_ent_off.ofs ();
-		}
-		else
-		{
-			ternary_77506 = E (p)->vr_hold_ent_main.ofs ();
-		}
-		ternary_77507 = ternary_77506;
-	}
-	else
-	{
-		ternary_77507 = G->world.ofs ();
-	}
-	n = ternary_77507;
-	// entity was = self;
-	was = G->self.ofs ();
-	// if(n != world)
-	if (n != G->world.ofs ())
-	{
-		// VR_Embed_Free(n, "the level ends");
-		qc::VR_Embed_Free (Ent (n), qstr::the_level_ends);
-	}
-	// if(o != world && o != n)
-	if ((o != G->world.ofs ()) && (o != n))
-	{
-		// VR_Embed_Free(o, "the level ends");
-		qc::VR_Embed_Free (Ent (o), qstr::the_level_ends);
-	}
-	// self = was;
-	G->self = Ent (was);
+	qc::VR_Embed_TakeBack (p, qstr::the_level_ends);
 	// VR_Skewer_AllOff(p);
 	qc::VR_Skewer_AllOff (p);
 	// };

@@ -506,6 +506,9 @@ void wpnthrow_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::wpnthrow_think);
 	float ternary, t0;
+	// (player11: held stuck in a body, or tugged at: it is in use, its time to vanish starts as it is let go of)
+	if (G->deathmatch != 0.0f && (qc::VR_Embed_Held (G->self) != 0.0f || qc::VR_AxeStick_Tugging (G->self) != 0.0f))
+		qc::SetThrownWeaponTimeout (G->self, G->time + G->VR_MELEE_JUMP_);
 	// if(deathmatch && time > GetThrownWeaponTimeout(self))
 	t0 = G->deathmatch != 0.0f;
 	if (QI (t0))
@@ -876,8 +879,7 @@ void wpnthrow_handtouch_impl (float xHand, int ent, int entPlayer, int xOutEntWe
 	t3 = qc::VR_AxeStick_IsStuck (Ent (ent)) != 0.0f;
 	if (QI (t3))
 	{
-		// VR_AxeStick_PulledOut(ent); // out of what it was stuck in (vr_axestick.qc)
-		qc::VR_AxeStick_PulledOut (Ent (ent));
+		qc::VR_AxeStick_TakeOut (Ent (ent), Str::engine ("taken in a hand")); // out of what it was stuck in (vr_axestick.qc)
 	}
 	// float spot = (forcegrabCatching || ent.vr_grab_by_handle) ? 0 : weapongrabspot(entPlayer, xHand, ent);
 	if (G->forcegrabCatching || E (ent)->vr_grab_by_handle)

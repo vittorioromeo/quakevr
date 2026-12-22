@@ -1405,6 +1405,10 @@ void VR_Hand_Check (Ent xPlayer, float xHand)
 				ternary_77506 = qstr::main.id ();
 			}
 			bi::bprint (bi::sprintf (qstr::handslot_stale_s_hand_busy_kind, ternary_77506, k));
+			if (k == G->IID_WETSUIT_) // (player11: VR_HOLD_EMBED: its spring on the body goes too, else the body followed the hand)
+				qc::VR_Embed_DropHand (xHand == G->cVR_OffHand ? E (xPlayer)->vr_hold_ent_off : E (xPlayer)->vr_hold_ent_main,
+				                       xHand,
+				                       qstr::stale);
 			// VR_Hand_Unbusy(xPlayer, xHand, k, "stale");
 			qc::VR_Hand_Unbusy (xPlayer, xHand, k, qstr::stale);
 		}
@@ -4467,6 +4471,7 @@ void VR_Carry_Teleported (Ent p, glm::vec3 xFrom)
 	float t1;
 	int a, b;
 	glm::vec3 d;
+	qc::VR_Embed_TakeBack (p, Str::engine ("you are teleported")); // (player11: a near exit left the hand on the body)
 	// vector d = p.origin - xFrom;
 	d = E (p)->origin - xFrom;
 	// entity a = p.mainhand_held;
@@ -5530,8 +5535,7 @@ void VR_Carry_Handtouch ()
 				return;
 			}
 			G->self = stuckThing;
-			qc::VR_AxeStick_PulledOut (stuckThing);
-			qc::VR_AxeStick_Free (stuckThing, glm::vec3 (0.0f));
+			qc::VR_AxeStick_TakeOut (stuckThing, Str::engine ("taken in a hand"));
 		}
 		// VR_Carry_Start(other, hand, self);
 		qc::VR_Carry_Start (G->other, hand, G->self);

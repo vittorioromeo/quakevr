@@ -550,13 +550,7 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	const FnFrame frame (fnum::VR_MagHolster_Launch);
 	float zv, t0, t1;
 	glm::vec3 v0;
-	// if(VR_AxeStick_IsStuck(e))
-	t0 = qc::VR_AxeStick_IsStuck (e) != 0.0f;
-	if (QI (t0))
-	{
-		// VR_AxeStick_PulledOut(e); // (out of what it was stuck in)
-		qc::VR_AxeStick_PulledOut (e);
-	}
+	qc::VR_AxeStick_TakeOut (e, qstr::called); // (out of what it was stuck in)
 	// e.vr_mag_fly = time;
 	e.set (&qfields::vr_mag_fly, G->time);
 	// e.vr_mag_from = e.origin;
@@ -859,6 +853,14 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 		// VR_MagHolster_Fly(e, s);
 		qc::VR_MagHolster_Fly (self, Ent (e), s);
 		// return;
+		return;
+	}
+	// (player11: a hand holds it, stuck in a body, or tugs at it there: never called out of it. Its time starts as it is
+	// let go of.)
+	if (qc::VR_Embed_Held (Ent (e)) != 0.0f || qc::VR_AxeStick_Tugging (Ent (e)) != 0.0f)
+	{
+		Ent (e).set (&qfields::vr_mag_since, 0.0f);
+		Ent (e).set (&qfields::vr_mag_rest, 0.0f);
 		return;
 	}
 	// if(!e.vr_mag_since)

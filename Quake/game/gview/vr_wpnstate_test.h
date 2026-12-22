@@ -12,7 +12,17 @@ struct qgv_vr_wpnstate_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[7163];
+	int _32[3];
+	float deathmatch; // 35
+	int _36[23];
+	glm::vec3 v_forward; // 59
+	int _62[577];
+	float IID_WETSUIT_; // 639
+	int _640[3368];
+	game::Str vr_test_tag; // 4008
+	float vr_test_pass; // 4009
+	float vr_test_fail; // 4010
+	int _4011[3184];
 	glm::vec3 vr_mline_near; // 7195
 	int _7198[3];
 	glm::vec3 vr_mline_far; // 7201
@@ -36,6 +46,8 @@ struct qgv_vr_wpnstate_test
 	float vr_eh_along; // 16834
 	game::Ent vr_ee_target; // 16835
 	game::Str vr_eh_givecmd; // 16836
+	int _16837[3];
+	float vr_eh_part; // 16840
 };
 
 #endif
