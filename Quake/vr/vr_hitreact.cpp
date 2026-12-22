@@ -663,12 +663,29 @@ rigpose::Rigid gripRigidOf(const ArmedRig* a, int slot, int hand)
 namespace
 {
 
+// The held weapons as drawn lately (hitreact::drawnWeaponTurn): each one's turn and shift off the server's.
+struct DrawnTurn
+{
+    int       num{0};
+    double    time{0.0};
+    glm::vec3 turn{0.f}, off{0.f};
+    glm::vec3 at{0.f}, fw{1.f, 0.f, 0.f}, up{0.f, 0.f, 1.f}; // where it was drawn (world): hitreact::drawnWeapon
+    double    wasTime{-1.0}; // ... and the drawing before that (hitreact::drawnWeaponVel)
+    glm::vec3 wasAt{0.f}, wasFw{1.f, 0.f, 0.f}, wasUp{0.f, 0.f, 1.f};
+};
+za::Vector<DrawnTurn> drawnTurns;
+
 void noteDrawnTurn(int num, const entity_t& p, const glm::vec3& at, const glm::vec3& fw, const glm::vec3& up);
 
 } // namespace
 
 namespace hitreact_detail
 {
+
+void forgetDrawnTurns()
+{
+    drawnTurns.clear();
+}
 
 // A weapon drawn at `w` (model space of `e`; `kick`: its forearm's hit reaction on it, if any).
 void placeProp(entity_t& p, const entity_t* e, const rigpose::Rigid& w, const rigpose::Rigid* kick)
@@ -697,19 +714,8 @@ void placeProp(entity_t& p, const entity_t* e, const rigpose::Rigid& w, const ri
 namespace
 {
 
-// The held weapons as drawn lately (hitreact::drawnWeaponTurn): each one's turn and shift off the server's.
-struct DrawnTurn
-{
-    int       num{0};
-    double    time{0.0};
-    glm::vec3 turn{0.f}, off{0.f};
-    glm::vec3 at{0.f}, fw{1.f, 0.f, 0.f}, up{0.f, 0.f, 1.f}; // where it was drawn (world): hitreact::drawnWeapon
-    double    wasTime{-1.0}; // ... and the drawing before that (hitreact::drawnWeaponVel)
-    glm::vec3 wasAt{0.f}, wasFw{1.f, 0.f, 0.f}, wasUp{0.f, 0.f, 1.f};
-};
-za::Vector<DrawnTurn> drawnTurns;
-constexpr za::SizeT   maxDrawnTurns = 64;
-constexpr double      drawnFresh    = 0.05; // s: a weapon placed by the arms this lately is drawn there (drawnWeapon)
+constexpr za::SizeT maxDrawnTurns = 64;
+constexpr double    drawnFresh    = 0.05; // s: a weapon placed by the arms this lately is drawn there (drawnWeapon)
 
 [[nodiscard]] glm::vec3 forwardOfAngles(const float* angles)
 {
