@@ -44,6 +44,7 @@ round as it happens; the durable parts belong in a guide or topic note.
 | [BUILDING.md](BUILDING.md) | Building the engine, its game code and the release package; the tool scripts in `Misc/quakevr/` |
 | [README.md](../Installer/README.md) | The Windows installer (C#, WPF): layout, build, `qvr-setup`, tests, package manifests |
 | [ARCHITECTURE.md](vr-port/ARCHITECTURE.md) | The map for anyone adding code: subsystems and their files, the QC <-> C++ bridge, a frame's flow, the canonical helpers, where new code goes, the build's checks, tests and benches |
+| [ARCHITECTURE_GUARDS.md](vr-port/ARCHITECTURE_GUARDS.md) | What kinds of mistakes the December 2026 review found, and the guards that would stop them |
 | [SOURCE_MAP.md](vr-port/SOURCE_MAP.md) | Which file holds what (the biggest Quake/vr files were split by pure moves) |
 | [CODE_STYLE.md](vr-port/CODE_STYLE.md) | Conventions of the VR module: state, Zancle instead of the standard library, scratch buffers and caches |
 | [GAME_CPP_IDIOMS.md](vr-port/GAME_CPP_IDIOMS.md) | The game code's C++ style, for turning converted QuakeC into idiomatic C++ |
@@ -134,6 +135,7 @@ round as it happens; the durable parts belong in a guide or topic note.
 | [PHYSICAL_INTERACTIONS.md](vr-port/PHYSICAL_INTERACTIONS.md) | Discoverable physical interactions: design candidates, none built |
 | [OPTIONS_AUDIT.md](vr-port/OPTIONS_AUDIT.md) | What is left of the options audit of 2026-11-30 |
 | [CLEANUP_FOLLOWUP_2026-12.md](vr-port/CLEANUP_FOLLOWUP_2026-12.md) | What is left of the December 2026 code audits |
+| [REVIEW_NEXT_1222.md](vr-port/REVIEW_NEXT_1222.md) | The code review of 2026-12-22 and what became of each finding (in work) |
 | [PORTING.md](vr-port/PORTING.md) | Porting the VR module to another engine, vkQuake (a 2026-09 record) |
 
 ## Round log and archive
