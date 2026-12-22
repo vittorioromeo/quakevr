@@ -71,16 +71,21 @@ static void Mod_LoadMD5Skins (qmodel_t *mod, aliashdr_t *surf, const char *shade
 				}
 				else
 				{	//we found a 32bit base texture.
-					if (!surf->fbtextures[surf->numskins][f])
+					// QVR BEGIN: its glow (or luma) picture read here: TexMgr_LoadImage reads no file itself, so the engine made a texture
+					// of no size for every such skin (GL_INVALID_VALUE), a glow picture there or not: never shown, black when there was none
+					int g;
+					for (g = 0; g < 2 && !surf->fbtextures[surf->numskins][f]; g++)
 					{
-						q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u_glow", shader, surf->numskins, f);
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist); // QVR: the shared body skins' owner (skinowner)
+						int glowwidth, glowheight;
+						enum srcformat glowfmt = SRC_RGBA;
+						byte *glow;
+						char glowname[MAX_QPATH];
+						q_snprintf(glowname, sizeof(glowname), "progs/%s_%02u_%02u_%s", shader, surf->numskins, f, g ? "luma" : "glow");
+						glow = Image_LoadImage (glowname, &glowwidth, &glowheight, &glowfmt);
+						if (glow)
+							surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, glowname, glowwidth, glowheight, glowfmt, glow, glowname, 0, TEXPREF_MIPMAP|skinpersist); // (the shared body skins' owner)
 					}
-					if (!surf->fbtextures[surf->numskins][f])
-					{
-						q_snprintf(texname, sizeof(texname), "progs/%s_%02u_%02u_luma", shader, surf->numskins, f);
-						surf->fbtextures[surf->numskins][f] = TexMgr_LoadImage(skinowner, texname, surf->skinwidth, surf->skinheight, SRC_RGBA, NULL, texname, 0, TEXPREF_MIPMAP|skinpersist); // QVR: the shared body skins' owner (skinowner)
-					}
+					// QVR END
 				}
 
 				VR_MD5SkinNormalMap (surf, surf->gltextures[surf->numskins][f], shader, surf->numskins, f, (byte *) data, fmt, fwidth, fheight); // QVR
