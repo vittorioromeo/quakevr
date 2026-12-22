@@ -4410,9 +4410,13 @@ int subOf(Brushes& b, int index)
     {
         return known;
     }
-    known       = -1;
     qmodel_t* m = sv.models[index];
-    if (!m || m->type != mod_brush || !m->hulls[0].clipnodes || m->numnodes <= 0 || brushes::isRuntime(m))
+    if (!m)
+    {
+        return -1; // (not loaded yet)
+    }
+    known = -1;
+    if (m->type != mod_brush || !m->hulls[0].clipnodes || m->numnodes <= 0 || brushes::isRuntime(m))
     {
         return known; // (a runtime brush's: clipBSP meets its planes directly)
     }
@@ -4428,8 +4432,15 @@ int subOf(Brushes& b, int index)
     {
         return known; // the world's, but none of its submodels (not expected)
     }
-    // b's lists grow here: every job that reads them ends first (once a model; with no job running, nothing waits).
-    joinBackground();          // (the trees compiled in play)
+    // b's lists grow here: every job that reads them ends first (once a model; with no job running, nothing waits). The
+    // trees' jobs take seconds: a model first met while one runs is not added yet (Quake's hull until then; only one
+    // the map did not load: addLoadedModels).
+    if (backgroundRunning() > 0)
+    {
+        known = -2;
+        return -1;
+    }
+    joinBackground();          // (the trees compiled in play: all made)
     joinCarved();              // (the next carve's pieces: kept for setCarved)
     geomod::joinHullReaders(); // (a crater's promote, the classification: kept too)
     brushes::syncLighting();   // (the brush light's bake traces the carved world)
@@ -5363,14 +5374,20 @@ void reportReady(BackgroundJob& j)
     const int n = readyCount(j);
     for (; j.reported < n; ++j.reported)
     {
-        const Tree& t = *j.trees[static_cast<za::SizeT>(j.reported)];
-        reportTree(t, t.cutBack);
-        Con_DPrintf("hull: %gx%g ready %s %.0f ms after its job began (%s on the pool; Quake's hull for monsters meanwhile)\n",
+        const Tree& t     = *j.trees[static_cast<za::SizeT>(j.reported)];
+        const bool  world = t.heads[0] >= 0; // (else a brush model's alone: startModelTree)
+        if (world)
+        {
+            reportTree(t, t.cutBack);
+        }
+        Con_DPrintf("hull: %gx%g%s ready %s %.0f ms after its job began (%s on the pool; %s meanwhile)\n",
                     t.ext.x * 2.f,
                     t.ext.z * 2.f,
+                    world ? "" : " (a brush model's tree)",
                     j.load ? "after the load" : "in play",
                     (j.progress->readyAt[static_cast<za::SizeT>(j.reported)] - j.posted) * 1000.0,
-                    t.fromDisk ? "read from the disk" : "compiled");
+                    t.fromDisk ? "read from the disk" : "compiled",
+                    world ? "Quake's hull for monsters" : "its brushes swept");
     }
 }
 
@@ -5464,6 +5481,19 @@ void waitWithPanel(Poll&& poll)
     }
 }
 
+// A job for these trees, about to be posted.
+[[nodiscard]] BackgroundJob newJob(const za::Vector<Tree*>& trees, bool load)
+{
+    background.started += static_cast<int>(trees.size());
+    BackgroundJob j;
+    j.trees    = trees;
+    j.progress = za::makeUnique<JobProgress>();
+    j.progress->readyAt.resize(j.trees.size(), 0.0);
+    j.posted = Sys_DoubleTime();
+    j.load   = load;
+    return j;
+}
+
 // These world trees (fresh slots) from the disk or compiled on the pool, one after another, each then with its brush
 // models that live edicts can be met with (prepareBrushModels' list, made here: the edicts are the main thread's).
 void startJob(za::Vector<Tree*> trees, bool load)
@@ -5480,14 +5510,8 @@ void startJob(za::Vector<Tree*> trees, bool load)
         t->cutBack = 0;
         disks.pushBack(diskJob(*t, sv.worldmodel, built.key));
     }
-    background.started += static_cast<int>(trees.size());
-    BackgroundJob j;
-    j.trees    = trees;
-    j.progress = za::makeUnique<JobProgress>();
-    j.progress->readyAt.resize(j.trees.size(), 0.0);
-    j.posted = Sys_DoubleTime();
-    j.load   = load;
-    j.job    = jobs::async(
+    BackgroundJob j = newJob(trees, load);
+    j.job           = jobs::async(
         [trees    = ZA_MOVE(trees),
          subs     = ZA_MOVE(subs),
          disks    = ZA_MOVE(disks),
@@ -5510,6 +5534,58 @@ void startJob(za::Vector<Tree*> trees, bool load)
         }
     });
     background.list.pushBack(ZA_MOVE(j));
+}
+
+// A brush model's tree for a box, made alone on the pool: a model that was not solid when the trees were prepared (a
+// wall or a door switched on later, an item's box) met by a move. One job at a time, as above: with one running it
+// waits its turn, asked again by the next move. Without a pool never: its brushes are swept each time (traceModel).
+void startModelTree(za::SizeT sub, const glm::vec3& ext)
+{
+    za::Vector<ModelTree>& v = monsterTrees.models;
+    pollBackground();
+    if (!background.list.empty() || v.size() >= maxModelTrees || jobs::workers() == 0)
+    {
+        return;
+    }
+    v.reserve(maxModelTrees);
+    v.emplaceBack();
+    ModelTree& m        = v.back();
+    m.sub               = sub;
+    m.tree.forClipnodes = built.clipnodes;
+    m.tree.ext          = ext;
+    m.tree.heads.resize(built.subs.size(), -1);
+    BackgroundJob j = newJob({&m.tree}, false);
+    j.job           = jobs::async([t = &m.tree, sub, progress = j.progress.get()]
+    {
+        (void)buildTree(*t, built, sub, nullptr, false);
+        finishTree(*t);
+        progress->readyAt[0] = Sys_DoubleTime();
+        progress->done.storeRelease(1);
+    });
+    background.list.pushBack(ZA_MOVE(j));
+}
+
+// The tree a model is traced with for a box, null while there is none: the box's own (the models that were solid when
+// it was prepared), else the model's alone (asked for here the first time).
+const Tree* modelTree(za::SizeT sub, const glm::vec3& ext)
+{
+    const Tree* t = findSlot(built.clipnodes, ext);
+    if (t && !treeRunning(t) && sub < t->heads.size() && t->heads[sub] >= 0)
+    {
+        return t;
+    }
+    for (const ModelTree& m : monsterTrees.models)
+    {
+        if (m.sub == sub && m.tree.ext == ext && m.tree.forClipnodes == built.clipnodes)
+        {
+            return treeRunning(&m.tree) ? nullptr : &m.tree;
+        }
+    }
+    if (sub != 0) // (the world's: worldTreeReady, and a remote client's player swept)
+    {
+        startModelTree(sub, ext);
+    }
+    return nullptr;
 }
 
 // The world's tree for a monster's box ready for its move now: true when it is (or when it is made by the first trace
@@ -5958,7 +6034,7 @@ za::Vector<glm::vec3> wantedExts(bool loading)
 // its submodels append to the same node/plane arrays, so they must not be built concurrently with each other.
 // The brush models a box can collide with now: those of live edicts that are neither triggers nor SOLID_NOT (the
 // clipping lists never hold those: world.c's SV_ClipToLinks; func_illusionary, every trigger_*). One made solid later,
-// or a model no edict uses yet, is built on its first trace (traceSub's runtime build).
+// or a model no edict uses yet, gets a tree of its own on the pool when a move first meets it (startModelTree).
 } // namespace
 namespace detail
 {
@@ -6032,6 +6108,16 @@ void prepareBrushModels()
     }
 }
 
+// Every other brush model the map loaded as brushes too (a box or a prop not out yet), so that none is added in play,
+// where the jobs that read them would be waited for (subOf).
+void addLoadedModels()
+{
+    for (int i = 1; i < MAX_MODELS; ++i)
+    {
+        (void)subOf(built, i);
+    }
+}
+
 // World and loaded brush hulls for these boxes, prepared before play (or after a width-setting change). The map load's
 // (load) with vr_hull_defer: the player's boxes now (the load made them: beforeLoad), the monsters' sizes after the
 // load on the pool ("Trees compiled in play").
@@ -6068,6 +6154,7 @@ void prepare(bool load)
     }
     compileTrees(claimTrees(built.clipnodes, exts), built);
     prepareBrushModels(); // (before the later trees' slots are taken: their brush models are made by their job)
+    addLoadedModels();    // (after it: a kept tree holds the map's own models alone)
     if (!later.empty())
     {
         za::Vector<Tree*> trees = claimTrees(built.clipnodes, later);
@@ -6558,6 +6645,81 @@ void gatedClip(const Brushes&   b,
     }
 }
 
+namespace detail
+{
+// A box through a model (sub) as its tree answers (treeTrace), without the tree: a sweep through the brushes the tree
+// is compiled from (eachTreeBrush: its hole blockers too; the world's clip brushes).
+trace_t sweepModel(const Brushes&   b,
+                   const hull_t&    hull0,
+                   za::SizeT        sub,
+                   const glm::vec3& start,
+                   const glm::vec3& mins,
+                   const glm::vec3& maxs,
+                   const glm::vec3& end)
+{
+    const SubModel& sm = b.subs[sub];
+    trace_t tr = boxTrace(b, hull0, sm.head, start, mins, maxs, end, sm.base, nullptr, nullptr, nullptr, sub == 0).trace;
+    const glm::dvec3 ext = (glm::dvec3{maxs} - glm::dvec3{mins}) * 0.5;
+    for (za::U32 i = 0, n = treeHoles(sm, sub); i < n && !tr.allsolid; ++i)
+    {
+        trace_t hole{};
+        clipEntityBox(b.brushes[sm.firstHole + i], b.planes.data(), start, end, mins, maxs, nullptr, nullptr, hole);
+        tr.startsolid = tr.startsolid || hole.startsolid;
+        if (hole.allsolid)
+        {
+            tr.allsolid = true;
+            tr.inopen   = false;
+            tr.fraction = 1.f;
+            VectorCopy(end, tr.endpos);
+        }
+        else if (hole.fraction < tr.fraction)
+        {
+            tr.fraction   = hole.fraction;
+            tr.plane      = hole.plane;
+            const Plane p = {.normal = geom::vec(hole.plane.normal), .dist = hole.plane.dist, .grows = 1.f};
+            tr.plane.dist += static_cast<float>(support(p, ext));
+            for (int k = 0; k < 3; ++k)
+            {
+                tr.endpos[k] = start[k] + hole.fraction * (end[k] - start[k]);
+            }
+        }
+    }
+    return tr;
+}
+} // namespace detail
+
+// A move's box (lo..hi about its point) from s to e (the model's space) through a model of `built` standing at
+// `origin`, the end in the world's space: the box's tree, or while there is none a sweep through the model's brushes,
+// the same answer (HULLS.md). A tree is never made here: a big wall's, switched on in a fight (ad_tears), took a frame
+// 4 s on a Quest 3 (fightstalls). With vr_hull_async 0 it is, as before.
+static trace_t traceModel(const qmodel_t&  model,
+                          za::SizeT        sub,
+                          const glm::vec3& s,
+                          const glm::vec3& lo,
+                          const glm::vec3& hi,
+                          const glm::vec3& e,
+                          const glm::vec3& origin)
+{
+    const glm::vec3 centre = (lo + hi) * 0.5f, ext = (hi - lo) * 0.5f;
+    const Tree*     t = vr_hull_async.value == 0.f ? &treeFor(built, sub, ext, model.name) : modelTree(sub, ext);
+    if (!t)
+    {
+        ++hullAudit.swept;
+        trace_t trace = sweepModel(built, model.hulls[0], sub, s, lo, hi, e);
+        for (int i = 0; i < 3; ++i)
+        {
+            trace.endpos[i] += origin[i];
+        }
+        return trace;
+    }
+    trace_t trace = treeTrace(*t, t->heads[sub], s + centre, e + centre);
+    for (int i = 0; i < 3; ++i)
+    {
+        trace.endpos[i] += origin[i] - centre[i];
+    }
+    return trace;
+}
+
 bool clipBSP(const edict_t* ent,
              const float*   start,
              const float*   boxMins,
@@ -6610,13 +6772,7 @@ bool clipBSP(const edict_t* ent,
         VectorAdd(trace.endpos, ent->v.origin, trace.endpos);
         return true;
     }
-    const glm::vec3 centre = (lo + hi) * 0.5f;
-    const Tree&     t      = treeFor(built, static_cast<za::SizeT>(sub), (hi - lo) * 0.5f, model->name);
-    trace                  = treeTrace(t, t.heads[static_cast<za::SizeT>(sub)], s + centre, e + centre);
-    for (int i = 0; i < 3; ++i)
-    {
-        trace.endpos[i] += origin[i] - centre[i];
-    }
+    trace = traceModel(*model, static_cast<za::SizeT>(sub), s, lo, hi, e, origin);
     gatedClip(*worldBrushes(sv.worldmodel), static_cast<za::SizeT>(sub), origin, s, e, lo, hi, trace);
     return true;
 }
@@ -6737,8 +6893,7 @@ bool clipPortal(const edict_t* ent,
     return true;
 }
 
-// A single compiled player-box query for local lean and remote prediction.
-// The compiler owns the tree and its background jobs. No tree pointer escapes.
+// A single player-box query for local lean and remote prediction. No tree pointer escapes.
 static bool castPlayerBox(qmodel_t* world, qmodel_t* model, float width, float height, const float* start, const float* end, trace_t& trace)
 {
     if ((width <= 0.f && height <= 0.f) || world != mapresources::world() || !model || model->type != mod_brush ||
@@ -6765,13 +6920,7 @@ static bool castPlayerBox(qmodel_t* world, qmodel_t* model, float width, float h
     }
     const float     half = width > 0.f ? za::clamp(width, minWidth, maxWidth) * 0.5f : 16.f;
     const glm::vec3 lo{-half, -half, -24.f}, hi{half, half, -24.f + (height > 0.f ? height : hull1Height(world))};
-    const glm::vec3 centre = (lo + hi) * 0.5f;
-    const Tree&     t      = treeFor(built, static_cast<za::SizeT>(sub), (hi - lo) * 0.5f, model->name);
-    trace = treeTrace(t, t.heads[static_cast<za::SizeT>(sub)], geom::vec(start) + centre, geom::vec(end) + centre);
-    for (int i = 0; i < 3; ++i)
-    {
-        trace.endpos[i] -= centre[i];
-    }
+    trace = traceModel(*model, static_cast<za::SizeT>(sub), geom::vec(start), lo, hi, geom::vec(end), glm::vec3{0.f});
     return true;
 }
 

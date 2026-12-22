@@ -22,6 +22,7 @@
 #include "vr_hull.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
+#include "vr_map_resources.hpp"
 #include "vr_hull_internal.hpp"
 #include "vr_api_core.h"
 #include "vr_api_progs.h"
@@ -400,12 +401,14 @@ void stats_f()
     {
         Con_Printf("hull: hash tree %gx%g %08x\n", t.ext.x * 2.f, t.ext.z * 2.f, hashOf(t));
     }
-    Con_Printf("hull_audit: cache slots=%zu limit=%zu new_slots=%llu clears=%llu runtime_builds=%llu (since map load)\n",
+    Con_Printf("hull_audit: cache slots=%zu limit=%zu new_slots=%llu clears=%llu runtime_builds=%llu swept=%llu model_trees=%zu (since map load)\n",
                monsterTrees.trees.size(),
                maxMonsterTrees,
                static_cast<unsigned long long>(hullAudit.slots),
                static_cast<unsigned long long>(hullAudit.clears),
-               static_cast<unsigned long long>(hullAudit.runtimeBuilds));
+               static_cast<unsigned long long>(hullAudit.runtimeBuilds),
+               static_cast<unsigned long long>(hullAudit.swept),
+               monsterTrees.models.size());
     // The monsters' (vr_mhull).
     double ms    = 0.0;
     int    count = 0;
@@ -1658,11 +1661,41 @@ void preloadTest_f()
             sizes.pushBack(&t);
     }
     int        checked = 0, mismatches = 0, missing = 0;
+    int        swept = 0, sweptApart = 0, sweptSolid = 0;
     za::U32    seed   = 17;
     const auto random = [&seed]
     {
         seed = seed * 1664525u + 1013904223u;
         return static_cast<float>(seed >> 8) / 8388608.f - 1.f;
+    };
+    // The same move by a sweep through the model's brushes (sweepModel: what a model without a tree is met with), its
+    // end more than a tenth of a unit from the tree's. Moves that start in solid counted apart: Quake's trace through a
+    // tree calls one that goes from one brush into the next all solid, a sweep only one that also ends in solid.
+    const auto compareSweep =
+        [&](const Tree& t, za::SizeT sub, const glm::vec3& start, const glm::vec3& end, const trace_t& a)
+    {
+        const trace_t c = sweepModel(built, mapresources::world()->hulls[0], sub, start, -t.ext, t.ext, end);
+        ++swept;
+        if (a.startsolid && c.startsolid)
+        {
+            sweptSolid += a.allsolid != c.allsolid ? 1 : 0;
+        }
+        else if (a.startsolid != c.startsolid || glm::distance(geom::vec(a.endpos), geom::vec(c.endpos)) > 0.1f)
+        {
+            if (++sweptApart <= 8)
+            {
+                Con_Printf("preloadtest: a sweep and the tree apart: sub=%zu size=%gx%g fractions=%.6f/%.6f solid=%d,%d/%d,%d\n",
+                           sub,
+                           t.ext.x * 2.f,
+                           t.ext.z * 2.f,
+                           c.fraction,
+                           a.fraction,
+                           c.startsolid,
+                           c.allsolid,
+                           a.startsolid,
+                           a.allsolid);
+            }
+        }
     };
     za::Vector<za::SizeT> wantedSubs; // (the prepared ones: those that can collide)
     {
@@ -1671,11 +1704,27 @@ void preloadTest_f()
     }
     for (const Tree* cached : sizes)
     {
+        const qmodel_t* world = mapresources::world();
+        for (int n = 0; n < 4096 && !cached->heads.empty() && cached->heads[0] >= 0; ++n) // the world: a step's moves
+        {
+            const glm::vec3 lo = geom::vec(world->mins), hi = geom::vec(world->maxs);
+            const glm::vec3 start = (lo + hi) * 0.5f + (hi - lo) * 0.5f * glm::vec3{random(), random(), random()};
+            const glm::vec3 end   = start + 64.f * glm::vec3{random(), random(), random()};
+            compareSweep(*cached, 0, start, end, treeTrace(*cached, cached->heads[0], start, end));
+        }
         for (const za::SizeT sub : wantedSubs)
         {
             if (sub >= cached->heads.size() || cached->heads[sub] < 0)
             {
-                ++missing;
+                if (++missing <= 8)
+                {
+                    Con_Printf("preloadtest: no tree: sub=%zu (%zu of the map's own) size=%gx%g, %u brushes\n",
+                               sub,
+                               built.worldSubs,
+                               cached->ext.x * 2.f,
+                               cached->ext.z * 2.f,
+                               built.subs[sub].numBrushes);
+                }
                 continue;
             }
             Tree reference;
@@ -1727,9 +1776,17 @@ void preloadTest_f()
                     ++mismatches;
                 }
                 ++checked;
+                if (sub < built.worldSubs) // (an external model has its own hull 0)
+                {
+                    compareSweep(*cached, sub, start, end, a);
+                }
             }
         }
     }
+    Con_Printf("vr_hull_preloadtest: sweeps=%d apart from the trees=%d (and %d of those that start in solid)\n",
+               swept,
+               sweptApart,
+               sweptSolid);
     Con_Printf("vr_hull_preloadtest: %s traces=%d missing=%d mismatches=%d\n",
                checked && !missing && !mismatches ? "PASS" : "FAIL",
                checked,
