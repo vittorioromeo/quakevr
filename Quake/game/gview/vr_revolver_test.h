@@ -78,7 +78,7 @@ struct qgv_vr_revolver_test
 	float cvarh_vr_revolver_open_flick_speed; // 3373
 	float cvarh_vr_revolver_open_flick_time; // 3374
 	float cvarh_vr_revolver_open_swing_hold; // 3375
-	float cvarh_vr_revolver_shell_pairs; // 3376
+	game::PrefHandle cvarh_vr_revolver_shell_pairs; // 3376
 	int _3377[1];
 	float cvarh_vr_revolver_spent_first; // 3378
 	int _3379[2];
@@ -90,7 +90,7 @@ struct qgv_vr_revolver_test
 	int _3413[210];
 	float cvarh_vr_test_collect_chamber_off; // 3623
 	int _3624[101];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[1358];
 	float vr_decap_weapon; // 5084
 	int _5085[430];

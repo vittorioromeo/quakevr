@@ -1677,11 +1677,11 @@ void VR_Grenade_Released (Ent xBox, float xHand)
 	if (!QI (t0))
 	{
 		// if(cvar_hget(cvarh_vr_handgrenade_arm) == 1)
-		t0 = qbi::cvar_hget (G->cvarh_vr_handgrenade_arm) == 1.0f;
+		t0 = bi::clientpref (G->self, G->cvarh_vr_handgrenade_arm) == 1.0f;
 		if (QI (t0))
 		{
 			// VR_HandGrenade_Arm(xBox, xHand, "the lever flies off as it leaves the hand");
-			qc::VR_HandGrenade_Arm (xBox, xHand, qstr::the_lever_flies_off_as_it);
+			qc::VR_HandGrenade_Arm (G->self, xBox, xHand, qstr::the_lever_flies_off_as_it);
 			// else
 			// dprint("grenade: a hand grenade let go of unarmed: a dud (take it again to arm it, or put it in the pouch)\n");
 		}
@@ -2153,7 +2153,7 @@ void VR_HandGrenade_GoLive (Ent g_)
 }
 
 // vr_grenade.qc:1100
-void VR_HandGrenade_Arm (Ent g_, float xHand, Str xHow)
+void VR_HandGrenade_Arm (Ent self, Ent g_, float xHand, Str xHow)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HandGrenade_Arm);
@@ -2166,7 +2166,7 @@ void VR_HandGrenade_Arm (Ent g_, float xHand, Str xHow)
 	// VR_HandGrenade_GoLive(g); // the live grenade's look: its lit band, and its smoke trail
 	qc::VR_HandGrenade_GoLive (g_);
 	// if(cvar_hget(cvarh_vr_handgrenade_arm) != 1)
-	t0 = QI (qbi::cvar_hget (G->cvarh_vr_handgrenade_arm) != 1.0f);
+	t0 = QI (bi::clientpref (self, G->cvarh_vr_handgrenade_arm) != 1.0f);
 	if (t0)
 	{
 		// sound(g, CHAN_AUTO, "vr/grenade_pin.wav", 1, ATTN_NORM);
@@ -2669,12 +2669,12 @@ float VR_HandGrenade_Trigger (float xHand, Ent g_, float xPressed)
 	t0 = xPressed && F (OFS_RETURN);
 	if (QI (t0))
 	{
-		t1 = qbi::cvar_hget (G->cvarh_vr_handgrenade_arm) != 1.0f;
+		t1 = bi::clientpref (G->self, G->cvarh_vr_handgrenade_arm) != 1.0f;
 	}
 	if ((t0 && t1) && !qc::VR_FlatPlay (G->self))
 	{
 		// VR_HandGrenade_Arm(g, xHand, "the pin pulled");
-		qc::VR_HandGrenade_Arm (g_, xHand, qstr::the_pin_pulled);
+		qc::VR_HandGrenade_Arm (G->self, g_, xHand, qstr::the_pin_pulled);
 	}
 	// return TRUE;
 	return G->TRUE_;
@@ -3429,7 +3429,7 @@ void VR_HandGrenade_GoLive ()
 void VR_HandGrenade_Arm ()
 {
 	float* const qg = qcvm->globals;
-	qc::VR_HandGrenade_Arm (Ent (I (OFS_PARM0)), F (OFS_PARM1), Str (I (OFS_PARM2)));
+	qc::VR_HandGrenade_Arm (game::self (), Ent (I (OFS_PARM0)), F (OFS_PARM1), Str (I (OFS_PARM2)));
 	QCPP_DONEG ();
 }
 void VR_HandGrenade_Make ()

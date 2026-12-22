@@ -1028,7 +1028,7 @@ void VR_DCTest_Frame ()
 	// vr_dctest_godmode = p.flags & FL_GODMODE;
 	G->vr_dctest_godmode = (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
 	// vr_dctest_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-	G->vr_dctest_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+	G->vr_dctest_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 	// cvar_set("vr_weapon_grip_mode", "1");
 	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 	// p.flags = p.flags | FL_GODMODE; // (the blasts at the target: the player unhurt)

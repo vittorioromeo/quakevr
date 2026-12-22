@@ -73,7 +73,7 @@ struct qgv_vr_armedgrunt_play_test
 	float cvarh_vr_mock_hand_lift; // 3024
 	float cvarh_vr_mock_hand_pull; // 3025
 	int _3026[699];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[919];
 	float vr_ag_grab_fast; // 4645
 	int _4646[215];

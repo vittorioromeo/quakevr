@@ -4568,7 +4568,7 @@ QVR_CVAR(vr_forcegrab_leniency, "1", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_forcegrab_bodies_block, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: a monster (alive, or a solid corpse) or a ragdoll between the hand and a thing hides it from a force grab, as a wall does (QC VR_Forcegrab_FindTarget; archive/ROUND22.md, "Force grabs: bodies block the view"); 0: only walls do
 QVR_CVAR(vr_forcegrab_catch_late, "0.15", CVAR_ARCHIVE | QVR_RULE)    // or this late
 QVR_CVAR(vr_forcegrab_eligible_particles, "1", CVAR_ARCHIVE | QVR_RULE)
-QVR_CVAR(vr_forcegrab_eligible_haptics, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_forcegrab_eligible_haptics, "1", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_grapple_rope, "1", CVAR_ARCHIVE | QVR_RULE)             // grappling hook (QC vr_grapple.qc): 1 a rope, held at its length, that reels in only while the hand's B/Y is held; 0 Rogue's grapple, pulling you in as soon as it hooks
 QVR_CVAR(vr_grapple_unreel_airborne, "1", CVAR_ARCHIVE | QVR_RULE)  // the unreel button (A/X) doesn't unreel as it jumps (A, by default: it unreels only in the air); X (the reload) unreels on the ground too; 0: anywhere (its key still pressed)
 QVR_CVAR(vr_grapple_stagger, "1", CVAR_ARCHIVE | QVR_RULE)          // small monsters reeled in are staggered (their pain, forced; again every second of reeling)

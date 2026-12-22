@@ -5004,7 +5004,7 @@ bool qvr::flatplay::keyActive(const cvar_t& c)
     const bool holsterKey = &c == &vr_flat_key_cycle_left || &c == &vr_flat_key_cycle_right ||
                             &c == &vr_flat_key_holster_left || &c == &vr_flat_key_holster_right ||
                             &c == &vr_flat_key_drop_left || &c == &vr_flat_key_drop_right;
-    return !holsterKey || vr_flat_holsters.value != 0.f;
+    return !holsterKey || vr_flat_holsters.ofThisSeat() != 0.f;
 }
 
 extern "C" int VR_FlatKeyCount(void)
@@ -5075,7 +5075,7 @@ extern "C" int VR_FlatKeyOwned(int key)
         }
     }
     // The holsters on (vr_flatholster.cpp): the number keys pick no weapon (3 is the swap's, above).
-    if (vr_flat_holsters.value != 0.f && key >= '0' && key <= '9')
+    if (vr_flat_holsters.ofThisSeat() != 0.f && key >= '0' && key <= '9')
     {
         return 1;
     }

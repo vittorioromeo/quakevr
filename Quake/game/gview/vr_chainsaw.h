@@ -58,7 +58,7 @@ struct qgv_vr_chainsaw
 	int _2087[57];
 	float cvarh_vr_debug_chainsaw; // 2144
 	int _2145[442];
-	float cvarh_vr_flat_saw_autostart; // 2587
+	game::PrefHandle cvarh_vr_flat_saw_autostart; // 2587
 	int _2588[2686];
 	float vr_dmg_dealonly; // 5274
 	int _5275[866];

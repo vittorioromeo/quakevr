@@ -164,8 +164,10 @@ place and "entity 0" in another. *Catches* 4 of 5 where used. Only for what is *
 ### 3.8 Who is told, whose setting
 
 Small types: a message is written through `to::one (player)`, `to::everyone ()` or `to::everyoneLossy ()`, and the bare
-`msg_entity` is gone (done: step 5). Settings are marked in their list as the server's or
-the player's. The server reads a player's setting only as `pref (player).x`. `QVR_PREF` is half of this already.
+`msg_entity` is gone (done: step 5). A preference (`QVR_PREF` in the settings' list) has no
+bare read (done: step 9): the server's code asks for a player, `bi::clientpref (player, handle)` in the game,
+`clientprefs::of (pref, player)` in the engine; `.ofThisSeat ()` is the player's own machine, `bi::hostpref (handle)` the
+host's own value, for tests and what a map loads.
 
 ### 3.9 Outside data and text (kinds I and J)
 
@@ -223,8 +225,12 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    all in jobs the main thread waits for, where the seat can't change, so it would stop every debug build.
    *Left:* `ViewBodies&` handed through the avatar's 160 functions (54 files call
    them): a big change for a trap that `ownSeat()` and the count now mark.
-9. **Settings by owner.** Mark the list first, generated; then the server's reads. *Risk:* middle: it can change what a
-   guest gets, which is the point. *Proof:* a two-client run with different settings. *With:* E, F, G.
+9. **Settings by owner.** Done for the 48 preferences (`vr_prefcvar.hpp`, `game::PrefHandle`): a read that doesn't say
+   whose doesn't compile. Before, the game's `cvar_hget` guessed: `self` if a player, else `other`, else the host. *Found:*
+   the tick as a hand points at something to pull went by the host's setting for everyone. *Proof:* `mp_prefs`, two clients
+   with different settings. *Left:* the three that are tuning constants have the type in the game code only; eight settings
+   marked as the player's own (`QVR_OWN`) are read by the server's code, so by the host's value: six volumes, a flare's
+   burning time (a rule, really) and the arena's countdown sound.
 10. **Outside data and text.** `cl_parse.c`, the menus that start maps, the savers. *Risk:* low. *With:* E, which has the
     add-on list and the packages' `.cfg` now: after it.
 11. **`EntRef` and `PerEdict`** for state kept between frames. Navigation first, then grabs. *Risk:* middle. *With:* F, G.

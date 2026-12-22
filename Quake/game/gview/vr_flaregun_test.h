@@ -49,7 +49,7 @@ struct qgv_vr_flaregun_test
 	float cvarh_vr_flaregun_gravity; // 2517
 	float cvarh_vr_flaregun_speed; // 2518
 	int _2519[1206];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[2749];
 	float VR_MELEE_WRIST_SWING_; // 6475
 	int _6476[9627];

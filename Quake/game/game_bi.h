@@ -403,11 +403,6 @@ inline float clientlight (Ent a0)
 	qcpp_builtin (qcvm, 279, a0);
 	return detail::retF ();
 }
-inline float clientpref (Ent a0, float a1)
-{
-	qcpp_builtin (qcvm, 243, a0, a1);
-	return detail::retF ();
-}
 inline void close (float a0)
 {
 	qcpp_builtin (qcvm, 9634, a0);

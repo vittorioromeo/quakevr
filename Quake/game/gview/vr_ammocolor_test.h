@@ -27,7 +27,7 @@ struct qgv_vr_ammocolor_test
 	int _1888[4];
 	float cvarh_vr_ammocolor_test; // 1892
 	int _1893[1832];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[6];
 	float cvarh_vr_wofs_wpntxtmode_37; // 3732
 	float cvarh_vr_wofs_wpntxtmode_39; // 3733

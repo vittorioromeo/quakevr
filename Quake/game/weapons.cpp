@@ -8026,7 +8026,7 @@ float getWeaponCycleMode (Ent self)
 		return G->TRUE_;
 	}
 	// return cvar_hget(cvarh_vr_weapon_cycle_mode);
-	return qbi::cvar_hget (G->cvarh_vr_weapon_cycle_mode);
+	return bi::clientpref (self, G->cvarh_vr_weapon_cycle_mode);
 }
 
 // weapons.qc:4389
@@ -8467,7 +8467,7 @@ void ToggleSecondaryAmmo (float xHand)
 	// if(cvar_hget(cvarh_vr_ammo_switch_empty_hand) && !VR_FlatPlay(self) && !VRIsHandEmpty(self, VRGetOtherHand(xHand)))
 	// (flat-screen play's N key: no other hand to reach for the ammo with, so dual wielding switches too: his words
 	// 2026-12-03, flipgrip3)
-	t4 = qbi::cvar_hget (G->cvarh_vr_ammo_switch_empty_hand) != 0.0f && qc::VR_FlatPlay (G->self) == 0.0f;
+	t4 = bi::clientpref (self, G->cvarh_vr_ammo_switch_empty_hand) != 0.0f && qc::VR_FlatPlay (G->self) == 0.0f;
 	if (t4 != 0.0f)
 	{
 		t7 = !qc::VRIsHandEmpty (G->self, (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand));

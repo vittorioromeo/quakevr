@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -33,7 +34,7 @@ extern cvar_t vr_nailpistol_speed;
 extern cvar_t vr_nail_speed;
 extern cvar_t vr_nailpistol_cooldown;
 extern cvar_t vr_nailpistol_spread;
-extern cvar_t vr_nailpistol_mag_pull;
+extern PrefCvar vr_nailpistol_mag_pull;
 extern cvar_t vr_nailpistol_slide_travel;
 extern cvar_t vr_nailpistol_screen_ride;
 extern cvar_t vr_nav;

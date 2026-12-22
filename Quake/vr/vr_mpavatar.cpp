@@ -1974,7 +1974,7 @@ void setupBody(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::
     // 2: his own morphs' state; taken as they come when his copy is first drawn). His dead body's: its own, his as he
     // died (vrnotes1122a: the server's word on the body's entity, d.doll; never his living plates again).
     view::BodyPlates& p      = b.plates;
-    const bool        on     = vr_player_plates.value != 0.f;
+    const bool        on     = vr_player_plates.ofThisSeat() != 0.f;
     const int         worn   = doll ? d.doll : e;
     const int         type   = on && worn > 0 ? za::max(agarmor::clientState(worn, 0), 0) : 0;
     const int         pieces = type > 0 ? za::max(agarmor::clientState(worn, 1), 0) : 0;

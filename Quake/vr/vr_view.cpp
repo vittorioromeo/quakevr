@@ -659,7 +659,7 @@ bool ammoFollowsRoundsHere(const qmodel_t* model)
         return false;
     }
     const bool launcher = gun == AmmoGun::Grenade || gun == AmmoGun::Rocket;
-    if (launcher && vr_reload_front.value == 0.f)
+    if (launcher && vr_reload_front.ofThisSeat() == 0.f)
     {
         return false; // (the launchers loaded at the muzzle only with vr_reload_front: else they reload at the hips)
     }
@@ -751,7 +751,7 @@ ClientStamp           rvPrinted;                // (setupRevolverParts' debug pr
 [[nodiscard]] bool ssgBreaks()
 {
     // (Flat-screen play: vr_flatreload.qc breaks it open after its shot, vr_flat_ssg_break.)
-    return (cl.stats[protocol::STAT_QVR_RELOADMODE] == 3 && vr_reload_ssg_break.value != 0.f) || flatplay::active();
+    return (cl.stats[protocol::STAT_QVR_RELOADMODE] == 3 && vr_reload_ssg_break.ofThisSeat() != 0.f) || flatplay::active();
 }
 
 // How far a super shotgun in the world (lying, thrown, carried as a prop) is drawn broken open, by its networked state:
@@ -1097,7 +1097,7 @@ void view::prepareModels()
     // The body's armour shells ("<body>#armor", agarmor::playerArmorModel): view::drawBody makes them as the body first
     // shows, armour or not, and that was the first frame's `view body` (40-70 ms). The body setupBody draws: the bare
     // forearms' with the jointed hands, as vr_body_bracers 0 asks.
-    if (qvr::body::mode() >= 1 && vr_player_plates.value != 0.f)
+    if (qvr::body::mode() >= 1 && vr_player_plates.ofThisSeat() != 0.f)
     {
         const int build = avatar::bodyBuild();
         qmodel_t* body  = bareForearms() ? viewModel(bodyModelName(build, true)) : nullptr;

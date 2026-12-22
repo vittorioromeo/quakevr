@@ -751,7 +751,7 @@ void VR_AmmoSwitch_Test ()
 	// float oldFlatReload = cvar_hget(cvarh_vr_flat_reload);
 	oldFlatReload = qbi::cvar_hget (G->cvarh_vr_flat_reload);
 	// float oldFlatEject = cvar_hget(cvarh_vr_flat_mag_eject);
-	oldFlatEject = qbi::cvar_hget (G->cvarh_vr_flat_mag_eject);
+	oldFlatEject = bi::hostpref (G->cvarh_vr_flat_mag_eject);
 	// float oldNail = cvar_hget(cvarh_vr_reload_mode_nail);
 	oldNail = qbi::cvar_hget (G->cvarh_vr_reload_mode_nail);
 	// float oldSnail = cvar_hget(cvarh_vr_reload_mode_snail);
@@ -759,7 +759,7 @@ void VR_AmmoSwitch_Test ()
 	// float oldLight = cvar_hget(cvarh_vr_reload_mode_light);
 	oldLight = qbi::cvar_hget (G->cvarh_vr_reload_mode_light);
 	// float oldEmptyHand = cvar_hget(cvarh_vr_ammo_switch_empty_hand);
-	oldEmptyHand = qbi::cvar_hget (G->cvarh_vr_ammo_switch_empty_hand);
+	oldEmptyHand = bi::hostpref (G->cvarh_vr_ammo_switch_empty_hand);
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));
 	bi::cvar_set (qstr::vr_reload_mode, Str (QI (bi::ftos (G->QVR_HS_LEFT_SHOULDER_HOLSTER_).bits ())));
 	// cvar_set("vr_flat_reload", "1");

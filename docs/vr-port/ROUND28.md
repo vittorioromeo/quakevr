@@ -18332,3 +18332,15 @@ placed by the code that places yours); the **roof over you in the rain** goes by
 that is drawn first.
 
 Tools: `QVR_RANDOM_SEED` (environment) and `vr_debug_scene_digest`, for before-and-after hashes (3.2, "Proving a move").
+
+## guards2: whose setting (branch agent/review1222w8, 2026-12-22)
+
+Step 9 of ARCHITECTURE_GUARDS.md, section 5.
+
+- **In the game code** a preference's handle is a `game::PrefHandle`: `bi::clientpref (player, handle)` reads that player's
+  choice, `bi::hostpref (handle)` this game's own. `cvar_hget` no longer guesses the player, for any setting.
+  `VR_Reload_IsFront`, `_KindOf`, `_PropTakes`, `_PouchMagCount` and `VR_HandGrenade_Arm` take the player (`self`) first.
+- **In the engine** its cvar is a `PrefCvar` (vr_prefcvar.hpp): no `.value`; `.ofThisSeat ()` or `clientprefs::of`.
+- **Pointing Haptics** (the tick as a hand points at something it can pull) is each player's own, online and in splitscreen;
+  the host's went for everyone. Sent at the end of the preferences: the network version is the same.
+- **`vr_mp_prefs_of <player> <cvar>`** in place of `vr_mp_prefs_qc <self> <other> <cvar>` (the harness's `mp_prefs`).

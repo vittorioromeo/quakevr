@@ -62,7 +62,7 @@ struct qgv_vr_reload
 	int _742[738];
 	float cvarh_vr_ad_widowmaker_handful; // 1480
 	int _1481[407];
-	float cvarh_vr_ammo_pouch_mags_max; // 1888
+	game::PrefHandle cvarh_vr_ammo_pouch_mags_max; // 1888
 	int _1889[155];
 	float cvarh_vr_cellcord_hammer; // 2044
 	float cvarh_vr_cellcord_lance; // 2045
@@ -74,7 +74,7 @@ struct qgv_vr_reload
 	float cvarh_vr_nailpistol_mag_eject_hand; // 3037
 	float cvarh_vr_nailpistol_mag_eject_speed; // 3038
 	float cvarh_vr_nailpistol_mag_eject_time; // 3039
-	float cvarh_vr_nailpistol_mag_pull; // 3040
+	game::PrefHandle cvarh_vr_nailpistol_mag_pull; // 3040
 	int _3041[197];
 	float cvarh_vr_reload_battery_smoke_time; // 3238
 	float cvarh_vr_reload_battery_sparks; // 3239
@@ -85,7 +85,7 @@ struct qgv_vr_reload
 	float cvarh_vr_reload_debug; // 3244
 	float cvarh_vr_reload_eject_button; // 3245
 	float cvarh_vr_reload_eject_cooldown; // 3246
-	float cvarh_vr_reload_front; // 3247
+	game::PrefHandle cvarh_vr_reload_front; // 3247
 	float cvarh_vr_reload_front_angle; // 3248
 	float cvarh_vr_reload_haptics; // 3249
 	float cvarh_vr_reload_hit_reach; // 3250
@@ -146,7 +146,7 @@ struct qgv_vr_reload
 	float cvarh_vr_reload_reinsert_time; // 3317
 	float cvarh_vr_reload_shell_pairs; // 3318
 	int _3319[1];
-	float cvarh_vr_reload_ssg_break; // 3320
+	game::PrefHandle cvarh_vr_reload_ssg_break; // 3320
 	float cvarh_vr_reload_ssg_close_auto; // 3321
 	float cvarh_vr_reload_ssg_close_button; // 3322
 	float cvarh_vr_reload_ssg_close_flick; // 3323
@@ -166,7 +166,7 @@ struct qgv_vr_reload
 	int _3337[1];
 	float cvarh_vr_reload_volume; // 3338
 	int _3339[37];
-	float cvarh_vr_revolver_shell_pairs; // 3376
+	game::PrefHandle cvarh_vr_revolver_shell_pairs; // 3376
 	int _3377[492];
 	game::Ent vr_fire_prop; // 3869
 	int _3870[1612];

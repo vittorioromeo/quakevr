@@ -237,7 +237,7 @@ void fillPlateSlots(int numSlots, const int* slotBone, const int* slotPiece, con
 void platesNow(view::BodyPlates& out)
 {
     PlayerPlates& p      = ownPlates();
-    const bool    on     = vr_player_plates.value != 0.f;
+    const bool    on     = vr_player_plates.ofThisSeat() != 0.f;
     int           type   = on ? za::max(agarmor::clientState(cl.viewentity, 0), 0) : 0;
     int           pieces = on && type > 0 ? za::max(agarmor::clientState(cl.viewentity, 1), 0) : 0;
     // (the Armour Studio on the player's kind: the armour it edits, whatever you wear; ARMOUR_STUDIO.md, "Your own body")
@@ -959,7 +959,8 @@ void platesResync()
 
 bool playerArmourShown()
 {
-    return vr_player_plates.value != 0.f && ownPlates().type > 0 && ownPlates().pieces != 0 && entities().body.visible;
+    return vr_player_plates.ofThisSeat() != 0.f && ownPlates().type > 0 && ownPlates().pieces != 0 &&
+           entities().body.visible;
 }
 
 void platesInfo_f()
@@ -967,7 +968,7 @@ void platesInfo_f()
     const PlayerPlates& p    = ownPlates();
     const entity_t&     body = entities().body.ent;
     Con_Printf("plates: on %d, colour %d, pieces %d, morphs begun %d, body %s (visible %d, scale %.3f)\n",
-               vr_player_plates.value != 0.f ? 1 : 0,
+               vr_player_plates.ofThisSeat() != 0.f ? 1 : 0,
                p.type,
                p.pieces,
                p.begun,

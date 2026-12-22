@@ -1,9 +1,8 @@
 // vr_clientprefs.hpp -- per-player preferences the server judges a player by (MP_PLAN.md, B3: "settings in three
 // kinds"; the second kind): how he holds, reloads, holsters and aims (vr_weapon_grip_mode, vr_reload_mode...,
 // vr_gunangle...). Each client sends his own up when they change (the "vr_prefs" client command, reliable); the server
-// keeps them per client slot, and the QC's reads of those settings answer with the player's own (cvar_hget: the player
-// in `self`, else in `other`; clientpref(player, handle): that player's). Single player, a demo, a slot whose prefs
-// have not come: the server's own settings, as before.
+// keeps them per client slot, and whoever asks names the player (of; the game code's bi::clientpref). Single player, a
+// demo, a slot whose prefs have not come: the server's own settings, as before.
 
 #pragma once
 
@@ -28,11 +27,6 @@ namespace qvr::clientprefs
 
 // value's for setting `var` by itself (a per-player preference's: `player`'s own; any other setting: the server's).
 [[nodiscard]] float of(const cvar_t& var, const edict_t* player);
-
-// cvar_hget's: `var` (preference `pref`) for the player the QC is running for: `self` when a player edict (his own, or
-// the server's when he has none: a bot, a player whose preferences have not come -- never `other`'s), else `other` when
-// a player (a touch function: self the item), else the server's.
-[[nodiscard]] float forQc(int pref, const cvar_t* var);
 
 // Client: this player's preferences up, when they changed (at most every vr_net_avatarcal_interval); from the move. And
 // his rig: each hand's fist as he poses it (held::fist; the server's held::fistOf for him), when it changed.

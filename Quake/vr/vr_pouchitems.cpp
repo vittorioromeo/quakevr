@@ -1466,7 +1466,7 @@ int magsShown(int kind, int left)
         return 0;
     }
     const int each = roundsPerMag(kind);
-    return za::min((left + each - 1) / each, za::clamp(static_cast<int>(vr_ammo_pouch_mags_max.value), 1, magsMost));
+    return za::min((left + each - 1) / each, za::clamp(static_cast<int>(vr_ammo_pouch_mags_max.ofThisSeat()), 1, magsMost));
 }
 
 glm::vec2 magSlot(int kind, int j, int n)

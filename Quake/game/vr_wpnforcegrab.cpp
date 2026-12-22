@@ -914,7 +914,7 @@ void VR_Forcegrab_FlatGrab (Ent self, float xWant)
 	float xHand, t0;
 	int g_;
 	// if(!cvar_hget(cvarh_vr_forcegrab_mode) || !self.ishuman || self.health <= 0)
-	t0 = !qbi::cvar_hget (G->cvarh_vr_forcegrab_mode);
+	t0 = !bi::clientpref (self, G->cvarh_vr_forcegrab_mode);
 	if (!QI (t0))
 	{
 		t1 = !self->ishuman;
@@ -1810,7 +1810,7 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 		return;
 	}
 	// if(!cvar_hget(cvarh_vr_forcegrab_mode) || !self.ishuman || self.health <= 0 ||
-	t12 = !qbi::cvar_hget (G->cvarh_vr_forcegrab_mode);
+	t12 = !bi::clientpref (self, G->cvarh_vr_forcegrab_mode);
 	if (!QI (t12))
 	{
 		t13 = !self->ishuman;
@@ -1968,7 +1968,7 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 	// entity best = VR_Forcegrab_FindTarget(xHand);
 	best = qc::VR_Forcegrab_FindTarget (self, xHand).ofs ();
 	// if(best != target && best != world && cvar_hget(cvarh_vr_forcegrab_eligible_haptics))
-	if (((best != target) && (best != G->world.ofs ())) && qbi::cvar_hget (G->cvarh_vr_forcegrab_eligible_haptics))
+	if (((best != target) && (best != G->world.ofs ())) && bi::clientpref (self, G->cvarh_vr_forcegrab_eligible_haptics))
 	{
 		// VR_Haptic_ForceEligible(xHand);
 		qc::VR_Haptic_ForceEligible (xHand);

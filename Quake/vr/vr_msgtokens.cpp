@@ -223,7 +223,7 @@ void appendKeyFor(za::String& out, const char* what)
 // Every "{fg:...}" token of `s` as its words.
 void fillForceGrab(za::String& s)
 {
-    const int button = vr_forcegrab_button.value == 1.f ? 1 : 0, aim = vr_forcegrab_aim.value == 1.f ? 1 : 0;
+    const int button = vr_forcegrab_button.ofThisSeat() == 1.f ? 1 : 0, aim = vr_forcegrab_aim.ofThisSeat() == 1.f ? 1 : 0;
     for (const ForceGrabWords& w : forceGrabWords)
     {
         s.replaceAllOccurrences(w.token, w.words[w.byAim ? aim : button]);
@@ -311,7 +311,8 @@ unsigned signature()
     mix(vrActive() ? 1u : 0u);
     mix(flatplay::active() ? 1u : 0u);
     mix(static_cast<unsigned>(key_bindgeneration));
-    mix(static_cast<unsigned>((vr_forcegrab_button.value == 1.f ? 1 : 0) + (vr_forcegrab_aim.value == 1.f ? 2 : 0)));
+    mix(static_cast<unsigned>(
+        (vr_forcegrab_button.ofThisSeat() == 1.f ? 1 : 0) + (vr_forcegrab_aim.ofThisSeat() == 1.f ? 2 : 0)));
     for (const cvar_t* c : flatplay::keyCvars())
     {
         for (const char* s = c->string; *s; s++)

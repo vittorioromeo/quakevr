@@ -11761,7 +11761,7 @@ void VR_FlareGun_TestFrame ()
 		// vr_flt_mode = req;
 		G->vr_flt_mode = req;
 		// vr_flt_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_flt_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_flt_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// vr_flt_stick = cvar_hget(cvarh_vr_flare_stick_time);
 		G->vr_flt_stick = qbi::cvar_hget (G->cvarh_vr_flare_stick_time);
 		// vr_flt_air = cvar_hget(cvarh_vr_flare_air_time);

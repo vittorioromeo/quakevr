@@ -2011,9 +2011,9 @@ void VR_FlatGrenade_FrameSlot ()
 		if (pressed != 0.0f)
 		{
 			// VR_HandGrenade_Arm(g, h, "flat: the fire button");
-			qc::VR_HandGrenade_Arm (Ent (g_), h, qstr::flat_the_fire_button);
+			qc::VR_HandGrenade_Arm (self, Ent (g_), h, qstr::flat_the_fire_button);
 			// VR_FlatGrenade_Set(cvar_hget(cvarh_vr_flat_grenade_arm_mode) == 0 ? VR_FLATGREN_WIND : VR_FLATGREN_ARMED);
-			t8 = qbi::cvar_hget (G->cvarh_vr_flat_grenade_arm_mode) == 0.0f;
+			t8 = bi::clientpref (self, G->cvarh_vr_flat_grenade_arm_mode) == 0.0f;
 			if (QI (t8))
 			{
 				ternary_77511 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;

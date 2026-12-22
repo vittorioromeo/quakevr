@@ -78,11 +78,11 @@ int reloadModeBest()
 // (the kinds, QVR_RULE / QVR_PREF / QVR_OWN, are no engine flags: kept apart, kindRowsAll)
 // splitopts: a per-player preference (QVR_PREF) and the player's own (QVR_OWN) are each splitscreen player's own value
 // (CVAR_SEATPREF: vr_seatlook.cpp)
-#define QVR_CVAR(name, def, flags)           \
-    cvar_t name = {#name,                    \
-                   def,                      \
-                   static_cast<cvarflags_t>( \
-                       ((flags) & ~qvrKindMask) | (((flags) & (QVR_PREF | QVR_OWN)) ? CVAR_SEATPREF : 0u))};
+#define QVR_CVAR(name, def, flags)                   \
+    CvarKind<((flags) & QVR_PREF) != 0>::Type name = \
+        {#name,                                      \
+         def,                                        \
+         static_cast<cvarflags_t>(((flags) & ~qvrKindMask) | (((flags) & (QVR_PREF | QVR_OWN)) ? CVAR_SEATPREF : 0u))};
 #include "vr_cvars.inc"
 #undef QVR_CVAR
 
@@ -1087,8 +1087,8 @@ void migrateConfig()
         // together, as it did). What it was past 7 goes into both hands' pitch, subtracted (measured with vr_aim_check: Gun Model
         // Pitch +10 aims where vr_gunangle/vr_offhandpitch -10 do; Hand Pitch adds to both, a higher one aims lower).
         const float extra = migration.gunModelPitch - weapons::gunModelPitchBase;
-        Cvar_SetValueQuick(&vr_gunangle, vr_gunangle.value - extra);
-        Cvar_SetValueQuick(&vr_offhandpitch, vr_offhandpitch.value - extra);
+        Cvar_SetValueQuick(&vr_gunangle, vr_gunangle.ofThisSeat() - extra);
+        Cvar_SetValueQuick(&vr_offhandpitch, vr_offhandpitch.ofThisSeat() - extra);
         Con_DPrintf("VR: Gun Model Pitch %g moved into Hand Pitch (-%g)\n", migration.gunModelPitch, extra);
     }
     if (from < 205 && sameValue(vr_heat_haze_half.string, "1"))

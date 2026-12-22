@@ -22,7 +22,7 @@ struct qgv_vr_ammomags_test
 	float AID_LAVA_NAILS_; // 634
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
 	int _636[2611];
-	float cvarh_vr_reload_front; // 3247
+	game::PrefHandle cvarh_vr_reload_front; // 3247
 	int _3248[23];
 	float cvarh_vr_reload_mode; // 3271
 	int _3272[65];

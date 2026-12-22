@@ -1131,10 +1131,10 @@ int gadgetHand()
 Calibration calibration(int hand)
 {
     Calibration c;
-    if (hand == HAND_MAIN || vr_handcal_off_mirror.value != 0.f)
+    if (hand == HAND_MAIN || vr_handcal_off_mirror.ofThisSeat() != 0.f)
     {
         c.move = {vr_handcal_x.value, vr_handcal_y.value, vr_handcal_z.value};
-        c.turn = {vr_gunangle.value, vr_gunyaw.value, vr_handcal_roll.value};
+        c.turn = {vr_gunangle.ofThisSeat(), vr_gunyaw.ofThisSeat(), vr_handcal_roll.value};
         if (hand != HAND_MAIN)
         {
             c.move.y = -c.move.y;
@@ -1145,7 +1145,7 @@ Calibration calibration(int hand)
     else
     {
         c.move = {vr_handcal_off_x.value, vr_handcal_off_y.value, vr_handcal_off_z.value};
-        c.turn = {vr_offhandpitch.value, vr_offhandyaw.value, vr_handcal_off_roll.value};
+        c.turn = {vr_offhandpitch.ofThisSeat(), vr_offhandyaw.ofThisSeat(), vr_handcal_off_roll.value};
     }
     return c;
 }

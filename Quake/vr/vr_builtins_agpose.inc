@@ -180,11 +180,6 @@ constexpr int   agc_VR_ATTR_ELITE               = 2; // (QC vr_attrs.qc's VR_ATT
     X(vr_agrunt_reload_ssg) X(vr_heavy_recoil_time) X(vr_grunt_burst) X(vr_elite_reload)
 // clang-format on
 
-struct AgpCvar // (as cvar_hget reads it: a tuning constant's stand-in, a per-player preference)
-{
-    const cvar_t* var{nullptr};
-    int           pref{-1};
-};
 struct AgpBind
 {
     const dprograms_t* progs{nullptr}; // the progs bound for
@@ -192,7 +187,7 @@ struct AgpBind
 #define AGP_DECL_FIELD(n)  int fo_##n{-1};
 #define AGP_DECL_GLOBAL(n) float* g_##n{nullptr};
 #define AGP_DECL_FUNC(n)   func_t fn_##n{0};
-#define AGP_DECL_CVAR(n)   AgpCvar cv_##n;
+#define AGP_DECL_CVAR(n)   const cvar_t* cv_##n{nullptr};
     AGP_FIELDS(AGP_DECL_FIELD)
     AGP_GLOBALS(AGP_DECL_GLOBAL)
     AGP_FUNCS(AGP_DECL_FUNC)
@@ -250,22 +245,22 @@ AgpBind agp; // (the server's VM: the main thread)
     {                                     \
         missing("function", #n);          \
     }
-#define AGP_BIND_CVAR(n)                                           \
-    {                                                              \
-        const cvar_t* v = Cvar_FindVar(#n);                        \
-        if (!v)                                                    \
-        {                                                          \
-            v = tunableFind(#n);                                   \
-        }                                                          \
-        if (!v)                                                    \
-        {                                                          \
-            v = localeffects::dedicatedClientCvar(#n);             \
-        }                                                          \
-        if (!v)                                                    \
-        {                                                          \
-            missing("cvar", #n);                                   \
-        }                                                          \
-        agp.cv_##n = AgpCvar{v, v ? clientprefs::indexOf(v) : -1}; \
+#define AGP_BIND_CVAR(n)                               \
+    {                                                  \
+        const cvar_t* v = Cvar_FindVar(#n);            \
+        if (!v)                                        \
+        {                                              \
+            v = tunableFind(#n);                       \
+        }                                              \
+        if (!v)                                        \
+        {                                              \
+            v = localeffects::dedicatedClientCvar(#n); \
+        }                                              \
+        if (!v)                                        \
+        {                                              \
+            missing("cvar", #n);                       \
+        }                                              \
+        agp.cv_##n = v;                                \
     }
     AGP_FIELDS(AGP_BIND_FIELD)
     AGP_GLOBALS(AGP_BIND_GLOBAL)
@@ -284,13 +279,9 @@ AgpBind agp; // (the server's VM: the main thread)
 }
 
 // cvar_hget's value (PF_cvar_hget).
-[[nodiscard]] float agpCv(const AgpCvar& c)
+[[nodiscard]] float agpCv(const cvar_t* c)
 {
-    if (c.var && c.pref >= 0)
-    {
-        return clientprefs::forQc(c.pref, c.var);
-    }
-    return c.var ? c.var->value : 0.f;
+    return c ? c->value : 0.f;
 }
 
 #define AF(e, n)    (reinterpret_cast<float*>(&(e)->v)[agp.fo_##n])

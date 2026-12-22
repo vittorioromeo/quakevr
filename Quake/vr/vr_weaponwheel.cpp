@@ -1795,7 +1795,7 @@ bool canOpen(int hand)
     if (flatplay::active())
     {
         // (The holster menu draws the same image: one at a time. The toolgun's panel has the mouse.)
-        return vr_flat_wheel.value != 0.f && vr_flat_holsters.value != 0.f && !flatholster::shown() &&
+        return vr_flat_wheel.value != 0.f && vr_flat_holsters.ofThisSeat() != 0.f && !flatholster::shown() &&
                !toolgun::panel::flatShown();
     }
     if (vr_weaponwheel.value == 0.f || !vrActive())

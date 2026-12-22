@@ -36,7 +36,7 @@ struct qgv_vr_reload_test
 	int _636[50];
 	float QVR_WPNFLAG_SSG_SPENT_; // 686
 	int _687[1879];
-	float cvarh_vr_flat_holsters; // 2566
+	game::PrefHandle cvarh_vr_flat_holsters; // 2566
 	int _2567[676];
 	float cvarh_vr_reload_contact_leniency; // 3243
 	int _3244[2];
@@ -48,7 +48,7 @@ struct qgv_vr_reload_test
 	float cvarh_vr_reload_reinsert_time; // 3317
 	float cvarh_vr_reload_shell_pairs; // 3318
 	int _3319[1];
-	float cvarh_vr_reload_ssg_break; // 3320
+	game::PrefHandle cvarh_vr_reload_ssg_break; // 3320
 	int _3321[11];
 	float cvarh_vr_reload_ssg_open_angle; // 3332
 	int _3333[4];

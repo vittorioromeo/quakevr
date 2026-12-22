@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -29,11 +30,11 @@ extern cvar_t vr_ammo_pouch_scale;
 extern cvar_t vr_ammo_pouch_show;
 extern cvar_t vr_ammo_pouch_counter;
 extern cvar_t vr_ammo_pouch_shells_max;
-extern cvar_t vr_ammo_pouch_mags_max;
+extern PrefCvar vr_ammo_pouch_mags_max;
 extern cvar_t vr_ammo_pouch_wobble_test;
 extern cvar_t vr_ammo_pouch_wobble_each;
 extern cvar_t vr_ammo_pouch_leg_follow;
-extern cvar_t vr_ammo_switch_empty_hand;
+extern PrefCvar vr_ammo_switch_empty_hand;
 extern cvar_t vr_ammo_mag_scale;
 extern cvar_t vr_ammo_total_scale;
 extern cvar_t vr_ammo_total_bright;

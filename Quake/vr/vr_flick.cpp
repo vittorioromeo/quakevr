@@ -65,7 +65,7 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
 // drawn open), and, open, snaps it shut (vr_reload_ssg_close_flick). The pry (Pry) does the same with both hands on it.
 [[nodiscard]] bool breaksOpen()
 {
-    return cl.stats[protocol::STAT_QVR_RELOADMODE] == 3 && vr_reload_ssg_break.value != 0.f;
+    return cl.stats[protocol::STAT_QVR_RELOADMODE] == 3 && vr_reload_ssg_break.ofThisSeat() != 0.f;
 }
 
 [[nodiscard]] bool canFlick(int hand)

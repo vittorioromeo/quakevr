@@ -4845,7 +4845,8 @@ glm::vec3 VR_Melee_Wrist (Ent p, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Melee_Wrist);
 	float t5 = F (77546); // (read before written on a path: the VM's slot)
-	float ownOff, pitch, ternary, yaw, ternary_77508, d, cy;
+	float ownOff, pitch, yaw, d, cy;
+	game::PrefHandle ternary, ternary_77508;
 	glm::vec3 h, oldForward, oldRight, oldUp, w, v6;
 	// vector h = VRGetEntHandPos(p, xHand);
 	h = (E (p)->handpos * float (xHand != G->cVR_OffHand)) + (E (p)->offhandpos * float (xHand == G->cVR_OffHand));
