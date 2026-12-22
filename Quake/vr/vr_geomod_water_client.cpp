@@ -1,5 +1,6 @@
 #include "vr_geomod_water_internal.hpp"
 #include "vr_device.hpp"
+#include "vr_framestep.hpp"
 #include "render.h"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "client.h"
@@ -962,32 +963,9 @@ void flowEffects(Scene& state, double now, double clientTime)
     }
 }
 
-// The models shown this frame, into the current seat's scene.
-void addShown()
-{
-    const auto add = [](const auto& models)
-    {
-        for (const auto& m : models)
-        {
-            if (m->shown && cl_numvisedicts < MAX_VISEDICTS)
-            {
-                cl_visedicts[cl_numvisedicts++] = &m->ent;
-            }
-        }
-    };
-    add(floodRender.models);
-    add(floodRender.cascades);
-    add(floodRender.flows);
-}
-
 } // namespace
-void addToScene(const bool runs, const bool hasWorld, const double clientTime)
+void step(const WorldStep& frame, const bool hasWorld)
 {
-    if (!runs)
-    {
-        addShown();
-        return;
-    }
     if (!svstatus::local().active)
     {
         updateFloods(false);
@@ -995,7 +973,7 @@ void addToScene(const bool runs, const bool hasWorld, const double clientTime)
     water::syncFloods(); // (geomodwater2) the settled surfaces to the wave mesh
     Scene&       state = scene();
     const double now   = realtime;
-    flowEffects(state, now, clientTime);
+    flowEffects(state, now, frame.now());
     if (floodRender.models.empty() && floodRender.cascades.empty() && floodRender.flows.empty() &&
         state.surfaces.empty() && state.cascades.empty() && state.drainSheets.empty() && state.flows.empty())
     {
@@ -1147,7 +1125,24 @@ void addToScene(const bool runs, const bool hasWorld, const double clientTime)
         cm->shown = true;
         ++state.flowsShown;
     }
-    addShown();
+}
+
+// The models shown this frame, into the current seat's scene.
+void addToScene()
+{
+    const auto add = [](const auto& models)
+    {
+        for (const auto& m : models)
+        {
+            if (m->shown && cl_numvisedicts < MAX_VISEDICTS)
+            {
+                cl_visedicts[cl_numvisedicts++] = &m->ent;
+            }
+        }
+    };
+    add(floodRender.models);
+    add(floodRender.cascades);
+    add(floodRender.flows);
 }
 
 void reupload()

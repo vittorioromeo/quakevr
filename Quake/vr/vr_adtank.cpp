@@ -269,7 +269,8 @@ void pilotFlames(int i, const view::ViewEntity* ve)
     }
     const glm::vec3 fwd = glm::normalize(ahead);
     // Stirred by the other hand passing it fast (vr_flamewobble.cpp): its flames carried the way the air went.
-    const glm::vec2 lean = flamewobble::source(0x30000u + static_cast<unsigned>(i), tip, pilotHeight, i);
+    const int hand = flamewobble::handOf(tankSeat().index, i);
+    const glm::vec2 lean = flamewobble::source(0x30000u + static_cast<unsigned>(hand), tip, pilotHeight, {.hand = hand});
     const glm::vec3 stir = glm::vec3{lean, 0.f} * pilotStir;
     p.owed += dt * pilotRate;
     const glm::vec3 blue{0.42f, 0.62f, 1.f}, yellow{1.f, 0.86f, 0.32f};

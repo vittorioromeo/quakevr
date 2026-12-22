@@ -568,8 +568,7 @@ seat-index Quake/vr/vr_seated.cpp 5  # 5 asks for this seat
 seat-index Quake/vr/vr_seatmixed_test.cpp 3  # tests
 seat-index Quake/vr/vr_seatplay.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_seatrender.cpp 2  # 2 asks for this seat
-seat-index Quake/vr/vr_shells.cpp 1  # 1 asks for this seat
-seat-index Quake/vr/vr_shock.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_shock.cpp 9  # 10 asks for this seat
 seat-index Quake/vr/vr_shootlights_client.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_sights.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_temporal.cpp 1  # 1 asks for this seat
@@ -581,8 +580,7 @@ seat-index Quake/vr/vr_trace.cpp 4  # 4 asks for this seat
 seat-index Quake/vr/vr_twohand.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_updatepanel.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_upscale.cpp 2  # 2 asks for this seat
-seat-index Quake/vr/vr_view.cpp 5  # 5 asks for this seat
-seat-index Quake/vr/vr_view_body.cpp 1  # your own body's prints: makes the seat's context
+seat-index Quake/vr/vr_view.cpp 4  # 5 asks for this seat
 seat-index Quake/vr/vr_view_diag.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_view_hands.cpp 7  # 7 asks for this seat
 seat-index Quake/vr/vr_viewtrace.cpp 2  # 2 asks for this seat
@@ -591,7 +589,7 @@ seat-index Quake/vr/vr_voicenotes.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_walljump_view.cpp 6  # 6 asks for this seat
 seat-index Quake/vr/vr_walltorch.cpp 9  # 9 asks for this seat
 seat-index Quake/vr/vr_water.cpp 1  # 1 asks for this seat
-seat-index Quake/vr/vr_weaponfx.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_weaponfx.cpp 1  # 2 asks for this seat
 seat-index Quake/vr/vr_weaponwheel.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_weight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_wetlights.cpp 1  # 1 asks for this seat
@@ -626,7 +624,7 @@ client-time-kept Quake/vr/vr_arenacards.cpp 1  # what starts, ends or steps with
 client-time-kept Quake/vr/vr_autopump.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_blood.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_bloodflow.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
-client-time-kept Quake/vr/vr_bloodstream.cpp 13  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bloodstream.cpp 12  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_bodyblood.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_bttrails.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_burnfx.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
@@ -635,7 +633,7 @@ client-time-kept Quake/vr/vr_climbrope_view.cpp 4  # what starts, ends or steps 
 client-time-kept Quake/vr/vr_decals.cpp 9  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_drillfx.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_drillsound.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
-client-time-kept Quake/vr/vr_drips.cpp 13  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_drips.cpp 12  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_emissive.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_fireparticles.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_flathit.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
@@ -659,7 +657,7 @@ client-time-kept Quake/vr/vr_lookout_test.cpp 1  # a test's own clock
 client-time-kept Quake/vr/vr_meleeaudit_view.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_modelcollide.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_mptest.cpp 2  # a test's own clock
-client-time-kept Quake/vr/vr_muzzlewisps.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_muzzlewisps.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_painknock.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_particles.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_particles_trails.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
@@ -671,9 +669,9 @@ client-time-kept Quake/vr/vr_pouchitems.cpp 2  # what starts, ends or steps with
 client-time-kept Quake/vr/vr_ragdoll.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_rainsound.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_rope.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
-client-time-kept Quake/vr/vr_rubble.cpp 8  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_rubble.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_seatrender.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
-client-time-kept Quake/vr/vr_shells.cpp 7  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_shells.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_shootlights_client.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_slidesound.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_smoulder.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
@@ -692,3 +690,120 @@ client-time-kept Quake/vr/vr_worldui.cpp 4  # what starts, ends or steps with th
 client-time-kept Quake/vr/vr_wounds.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_wounds_diag.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
 client-time-kept Quake/vr/vr_wounds_net.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+
+# --- frame-test: use seat::FramePass's steps (vr_framestep.hpp)
+# (left on 22 December 2026: "drawn in this frame" stamps, what is worked out when first asked for in a frame, tests,
+# profiling. What moves on for a player or for all of them takes a step instead: ARCHITECTURE_GUARDS.md 3.2.)
+frame-test Quake/vr/vr_adtank.cpp 1  # as found
+frame-test Quake/vr/vr_agarmor.cpp 1  # as found
+frame-test Quake/vr/vr_agarmor_bridge.cpp 1  # as found
+frame-test Quake/vr/vr_agarms.cpp 3  # as found
+frame-test Quake/vr/vr_agbody.cpp 6  # as found
+frame-test Quake/vr/vr_aglegs.cpp 6  # as found
+frame-test Quake/vr/vr_amb_flies.cpp 1  # as found
+frame-test Quake/vr/vr_amb_moss.cpp 6  # as found
+frame-test Quake/vr/vr_amb_motes.cpp 1  # as found
+frame-test Quake/vr/vr_amb_shafts.cpp 1  # as found
+frame-test Quake/vr/vr_amb_webs.cpp 5  # as found
+frame-test Quake/vr/vr_ambient.cpp 6  # as found
+frame-test Quake/vr/vr_ao.cpp 1  # as found
+frame-test Quake/vr/vr_avatar.cpp 7  # as found
+frame-test Quake/vr/vr_avatar_feeltest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_leantest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_planktest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_ropetest.cpp 1  # as found
+frame-test Quake/vr/vr_avatar_stairstest.cpp 1  # as found
+frame-test Quake/vr/vr_bindpanel.cpp 2  # as found
+frame-test Quake/vr/vr_blood.cpp 1  # as found
+frame-test Quake/vr/vr_bodycal.cpp 1  # as found
+frame-test Quake/vr/vr_bodyclone.cpp 1  # as found
+frame-test Quake/vr/vr_bodytrack.cpp 2  # as found
+frame-test Quake/vr/vr_brushes.cpp 1  # as found
+frame-test Quake/vr/vr_builtins_ragdoll.inc 1  # as found
+frame-test Quake/vr/vr_caldemo.cpp 2  # as found
+frame-test Quake/vr/vr_cellcord.cpp 1  # as found
+frame-test Quake/vr/vr_chainsaw.cpp 1  # as found
+frame-test Quake/vr/vr_climb_view.cpp 2  # as found
+frame-test Quake/vr/vr_climbrope.cpp 2  # as found
+frame-test Quake/vr/vr_climbrope_view.cpp 5  # as found
+frame-test Quake/vr/vr_collectfx.cpp 1  # as found
+frame-test Quake/vr/vr_deathview.cpp 1  # as found
+frame-test Quake/vr/vr_decals.cpp 4  # as found
+frame-test Quake/vr/vr_disarmhull.cpp 3  # as found
+frame-test Quake/vr/vr_disarmviz.cpp 1  # as found
+frame-test Quake/vr/vr_dlightmap.cpp 1  # as found
+frame-test Quake/vr/vr_drill_view.cpp 1  # as found
+frame-test Quake/vr/vr_drillspin.cpp 1  # as found
+frame-test Quake/vr/vr_dynamite_fx.cpp 5  # as found
+frame-test Quake/vr/vr_dynres.cpp 1  # as found
+frame-test Quake/vr/vr_emissive.cpp 2  # as found
+frame-test Quake/vr/vr_explosiondebris.cpp 2  # as found
+frame-test Quake/vr/vr_flail.cpp 1  # as found
+frame-test Quake/vr/vr_flamewobble.cpp 2  # as found
+frame-test Quake/vr/vr_flashlight.cpp 4  # as found
+frame-test Quake/vr/vr_flatholster.cpp 2  # as found
+frame-test Quake/vr/vr_flatplay.cpp 3  # as found
+frame-test Quake/vr/vr_flatsight.cpp 2  # as found
+frame-test Quake/vr/vr_flattp.cpp 1  # as found
+frame-test Quake/vr/vr_flatxhair.cpp 1  # as found
+frame-test Quake/vr/vr_framestep.cpp 2  # the steps themselves
+frame-test Quake/vr/vr_gadget.cpp 1  # as found
+frame-test Quake/vr/vr_gadget_fps.inc 1  # as found
+frame-test Quake/vr/vr_gadget_holo.inc 2  # as found
+frame-test Quake/vr/vr_gadgetlock.cpp 1  # as found
+frame-test Quake/vr/vr_geomod_water_cost.cpp 1  # as found
+frame-test Quake/vr/vr_grass.cpp 11  # as found
+frame-test Quake/vr/vr_grasshands.cpp 2  # as found
+frame-test Quake/vr/vr_hands.cpp 2  # as found
+frame-test Quake/vr/vr_hitmodel_view.cpp 1  # as found
+frame-test Quake/vr/vr_hitreact.cpp 1  # as found
+frame-test Quake/vr/vr_hitreact_arms.cpp 1  # as found
+frame-test Quake/vr/vr_hitreact_skin.cpp 2  # as found
+frame-test Quake/vr/vr_holsterzones.cpp 1  # as found
+frame-test Quake/vr/vr_hotsources.cpp 1  # as found
+frame-test Quake/vr/vr_ladders_client.cpp 1  # as found
+frame-test Quake/vr/vr_lighter_pose.cpp 2  # as found
+frame-test Quake/vr/vr_lighting.cpp 1  # as found
+frame-test Quake/vr/vr_magholster.cpp 3  # as found
+frame-test Quake/vr/vr_main.cpp 1  # as found
+frame-test Quake/vr/vr_menuui.cpp 1  # as found
+frame-test Quake/vr/vr_modelcollide.cpp 3  # as found
+frame-test Quake/vr/vr_modellight.cpp 2  # as found
+frame-test Quake/vr/vr_mpavatar.cpp 8  # as found
+frame-test Quake/vr/vr_muzzlewisps.cpp 1  # as found
+frame-test Quake/vr/vr_netsnap.cpp 1  # as found
+frame-test Quake/vr/vr_particles.cpp 6  # as found
+frame-test Quake/vr/vr_permanent.cpp 1  # as found
+frame-test Quake/vr/vr_physics.cpp 1  # as found
+frame-test Quake/vr/vr_playergore.cpp 2  # as found
+frame-test Quake/vr/vr_portals_view.cpp 1  # as found
+frame-test Quake/vr/vr_posestudio.cpp 1  # as found
+frame-test Quake/vr/vr_predict_client.cpp 1  # as found
+frame-test Quake/vr/vr_ragdoll.cpp 2  # as found
+frame-test Quake/vr/vr_revspin.cpp 1  # as found
+frame-test Quake/vr/vr_rig2.cpp 3  # as found
+frame-test Quake/vr/vr_rig2_game.cpp 1  # as found
+frame-test Quake/vr/vr_rigstudio_view.cpp 1  # as found
+frame-test Quake/vr/vr_rope.cpp 2  # as found
+frame-test Quake/vr/vr_ropeshadow.cpp 3  # as found
+frame-test Quake/vr/vr_seat.cpp 3  # the effects and events fed in this frame, and those there was no room for
+frame-test Quake/vr/vr_seatrender.cpp 2  # as found
+frame-test Quake/vr/vr_selfcollide.cpp 2  # as found
+frame-test Quake/vr/vr_server.cpp 1  # as found
+frame-test Quake/vr/vr_setup.cpp 1  # as found
+frame-test Quake/vr/vr_shaderload.cpp 1  # as found
+frame-test Quake/vr/vr_shadows.cpp 1  # as found
+frame-test Quake/vr/vr_shootlights_server.cpp 1  # as found
+frame-test Quake/vr/vr_text3d.cpp 6  # as found
+frame-test Quake/vr/vr_updatepanel.cpp 1  # as found
+frame-test Quake/vr/vr_view.cpp 3  # as found
+frame-test Quake/vr/vr_view_body.cpp 2  # as found
+frame-test Quake/vr/vr_view_hands.cpp 4  # as found
+frame-test Quake/vr/vr_view_weapon.cpp 1  # as found
+frame-test Quake/vr/vr_viewtrace.cpp 1  # as found
+frame-test Quake/vr/vr_visible_movers.hpp 1  # as found
+frame-test Quake/vr/vr_visor.cpp 2  # as found
+frame-test Quake/vr/vr_weaponfx.cpp 1  # as found
+frame-test Quake/vr/vr_wetlights.cpp 1  # as found
+frame-test Quake/vr/vr_worldui.cpp 1  # as found
+frame-test Quake/vr/vr_wounds.cpp 1  # as found

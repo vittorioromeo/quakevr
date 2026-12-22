@@ -6,6 +6,7 @@
 #pragma once
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 
 namespace qvr
 {
@@ -19,6 +20,18 @@ namespace qvr
     x *= 0x846ca68bu;
     x ^= x >> 16;
     return x;
+}
+
+// The hash `h` of what came before, with `size` bytes at `data` added (FNV-1a, 64 bits; start with hashBytesSeed).
+inline constexpr za::U64     hashBytesSeed = 14695981039346656037ull;
+[[nodiscard]] inline za::U64 hashBytes(za::U64 h, const void* data, za::SizeT size)
+{
+    const auto* p = static_cast<const unsigned char*>(data);
+    for (za::SizeT i = 0; i < size; i++)
+    {
+        h = (h ^ p[i]) * 1099511628211ull;
+    }
+    return h;
 }
 
 } // namespace qvr

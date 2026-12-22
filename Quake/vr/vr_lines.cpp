@@ -7,6 +7,7 @@
 #include <glm/vec4.hpp>
 #include <glm/mat4x4.hpp>
 #include <glm/geometric.hpp>
+#include "vr_hash.hpp"
 #include "vr_profile.hpp"
 #include "vr_seat_dispatch.hpp"
 
@@ -102,6 +103,34 @@ void triangleImpl(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, co
     out.pushBack({a, {}, color});
     out.pushBack({b, {}, color});
     out.pushBack({c, {}, color});
+}
+
+za::U64 digest(int& count)
+{
+    za::U64 h = hashBytesSeed;
+    for (const Line& l : mine().queue)
+    {
+        const float f[] =
+            {l.a.x,
+             l.a.y,
+             l.a.z,
+             l.b.x,
+             l.b.y,
+             l.b.z,
+             l.width,
+             l.colorA.x,
+             l.colorA.y,
+             l.colorA.z,
+             l.colorA.w,
+             l.colorB.x,
+             l.colorB.y,
+             l.colorB.z,
+             l.colorB.w,
+             static_cast<float>((l.point ? 1 : 0) + (l.additive ? 2 : 0) + (l.scene ? 4 : 0) + (l.over ? 8 : 0))};
+        h = hashBytes(h, f, sizeof(f));
+    }
+    count = static_cast<int>(mine().queue.size());
+    return h;
 }
 
 namespace

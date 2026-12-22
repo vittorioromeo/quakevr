@@ -1,6 +1,7 @@
 // vr_bodyblood.cpp -- see vr_bodyblood.hpp.
 
 #include "vr_clientstamp.hpp"
+#include "vr_framestep.hpp"
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bodyblood.hpp"
@@ -28,7 +29,6 @@
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -112,7 +112,6 @@ struct Emitter
     float            burst      = 0.f;     // a recent hit: more drops, fading
     int              lastHealth = 0;
     double           lastTime   = -1.0;
-    int              lastFrame  = -1;
     const qmodel_t*  lastWorld  = nullptr;
     ClientStamp      lastMark;
     lightcache_t     shadeLight{};
@@ -124,7 +123,7 @@ Emitter&                                                                 current
 }
 
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run
+za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
 
 // A point on the limb's axis, the direction along it, and the limb's radius there.
 bool axisPoint(const Limb& l, Segment segment, float along, glm::vec3& centre, glm::vec3& axis, float& radius)
@@ -386,14 +385,9 @@ void draw(Emitter& emitter, const hands::State& s)
 
 } // namespace
 
-void update(const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage)
+void update(const SeatStep& own, const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage)
 {
-    auto& emitter = currentEmitter();
-    if (host_framecount == emitter.lastFrame)
-    {
-        return; // once per frame, however often the view is set up
-    }
-    emitter.lastFrame = host_framecount;
+    Emitter& emitter = emitters.get(own.ctx());
 
     if (!vr_body_blood.value || cl.worldmodel != emitter.lastWorld)
     {

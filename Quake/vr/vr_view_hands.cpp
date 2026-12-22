@@ -6904,8 +6904,8 @@ void view::solveHands(int                player,
     }
     swapSubject(o);
     otherSubject = true;
-    setupWeapon(s, HAND_MAIN, models[HAND_MAIN], frame[HAND_MAIN]);
-    setupWeapon(s, HAND_OFF, models[HAND_OFF], frame[HAND_OFF]);
+    setupWeapon(nullptr, s, HAND_MAIN, models[HAND_MAIN], frame[HAND_MAIN]);
+    setupWeapon(nullptr, s, HAND_OFF, models[HAND_OFF], frame[HAND_OFF]);
     // (bots3) The server's place of each weapon (view::placeHeld on its model and Weapon Offsets: the disarm volume's,
     // the muzzle's), drawn as is, the hand fitted to it there: every client draws it where the server has it, whatever
     // its own weapon settings.

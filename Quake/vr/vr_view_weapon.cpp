@@ -279,14 +279,10 @@ namespace
 {
 void queueWeaponText(const glm::vec3& handRot, bool mirrored, int hand, const view::ViewEntity& ve, int slot)
 {
-    // The view may be set up more than once per frame; queue once.
-    int (&queuedFrame)[2] = oncePerFrame().weaponText;
-    if (!vr_show_weapon_text.value || !ve.visible || weapons::value(slot, Key::WpnTextMode) == 0.f ||
-        queuedFrame[hand] == host_framecount)
+    if (!vr_show_weapon_text.value || !ve.visible || weapons::value(slot, Key::WpnTextMode) == 0.f)
     {
         return;
     }
-    queuedFrame[hand] = host_framecount;
 
     const glm::vec3 pos = view::screenPosition(ve,
                                                weapons::anchor(slot, Key::WpnTextAnchor),
@@ -1546,7 +1542,8 @@ void placeMorph(const WeaponFrame& wf, int frame)
 } // namespace
 
 // `floating`: the posing mode's weapon (vr_posing.cpp), never a carried gun.
-void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool floating)
+// `turn`: this player's step (null: another player's hands, or the view set up again in one frame).
+void setupWeapon(const SeatStep* turn, hands::State& s, int hand, qmodel_t* model, int frame, bool floating)
 {
     view::ViewEntity& ve   = entities().weapon[hand];
     const int         slot = weapons::slotForModel(model);
@@ -1770,7 +1767,7 @@ void setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool flo
     {
         ve.visible = false;
     }
-    else if (model && slot >= 0)
+    else if (turn && model && slot >= 0)
     {
         queueWeaponText(held.rot, mirrored, hand, ve, slot);
     }

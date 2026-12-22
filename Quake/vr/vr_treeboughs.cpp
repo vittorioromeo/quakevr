@@ -6,6 +6,7 @@
 #include "vr_burnfx.hpp"
 #include "vr_client_scene.hpp"
 #include "vr_device.hpp"
+#include "vr_framestep.hpp"
 #include "vr_geom.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_grasscut.hpp"
@@ -155,7 +156,6 @@ struct State
     za::Vector<glm::vec4> numbers;   // the uniform block
     za::Vector<Blaze>     blazes;    // the trees burning now
     float                 clock{0.f};
-    double                last{-1.0}; // cl.time then
     float                 nextFlame{0.f};
     double                lastSound{0.0};
     glm::vec3             testAt{0.f}; // (testBody's)
@@ -1273,7 +1273,7 @@ void shake(const glm::vec3& pos, const float radius, const float strength)
     });
 }
 
-void frame(const SeatCtx& ctx)
+void frame(const WorldStep& step, const SeatCtx& ctx)
 {
     State& st     = state();
     st.stats.live = false;
@@ -1284,9 +1284,8 @@ void frame(const SeatCtx& ctx)
     }
     makeReady(); // (a little each frame after the load, until all are made)
     const double t0  = Sys_DoubleTime();
-    const double now = ctx.client().time;
-    const float  dt  = st.last < 0.0 || now < st.last ? 0.f : za::min(static_cast<float>(now - st.last), 0.1f);
-    st.last          = now;
+    const double now = step.now();
+    const float  dt  = step.seconds(0.1);
     st.clock += dt;
     if (dt > 0.f)
     {

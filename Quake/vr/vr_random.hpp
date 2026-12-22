@@ -5,9 +5,20 @@
 // sequence is exactly what the file's own copy gave.
 
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Chrono/Clock.hpp"
+
+#include <stdlib.h>
 
 namespace qvr::vrand
 {
+
+// The seed of an effect's stream made as the game starts: another sequence every run. The environment's QVR_RANDOM_SEED
+// (a number) instead when set: two runs of one script then draw the same (tests: with vr_fixed_frames and sv_random_seed).
+[[nodiscard]] inline za::U64 runSeed()
+{
+    const char* fixed = getenv("QVR_RANDOM_SEED");
+    return fixed && *fixed ? strtoull(fixed, nullptr, 10) : static_cast<za::U64>(za::Clock::nowNanoseconds());
+}
 
 // lo + (hi - lo) * a uniform [0, 1] draw from a za::FastNonCryptoRng. Unlike rng.getF(lo, hi) it allows lo > hi.
 template <typename Rng>

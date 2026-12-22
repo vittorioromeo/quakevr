@@ -1,6 +1,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_fireparticles.hpp"
 #include "vr_flamewobble.hpp"
+#include "vr_framestep.hpp"
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -44,7 +45,6 @@ struct Emitters
     }
 };
 mem::Cache<Emitters> emitters{"fire emitters", mem::MapChange | mem::GameDirChange | mem::ModelReload};
-int                  lastFrame     = -1;
 int                  particlesMade = 0, staticSources = 0, dynamicSources = 0, torchSources = 0;
 int                  pendingTorches = 0;
 
@@ -189,13 +189,8 @@ void emitTorch(int id, const glm::vec3& at, float scale, const glm::vec2& lean)
     ++pendingTorches;
     emit(0x20000 + id, nullptr, at, scale, lean);
 }
-void frame()
+void frame(const WorldStep&)
 {
-    if (lastFrame == host_framecount)
-    {
-        return;
-    }
-    lastFrame     = host_framecount;
     staticSources = dynamicSources = 0;
     torchSources                   = pendingTorches;
     pendingTorches                 = 0;
@@ -228,7 +223,6 @@ void frame()
 void clear()
 {
     emitters.clocks.clear();
-    lastFrame     = -1;
     particlesMade = staticSources = dynamicSources = torchSources = pendingTorches = 0;
 }
 

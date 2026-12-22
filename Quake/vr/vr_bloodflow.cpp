@@ -29,7 +29,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Fabs.hpp"
@@ -57,7 +56,7 @@ constexpr float  minFrontVolume   = 0.08f;
 constexpr float  minBranchVolume  = 0.38f;
 constexpr double moverScanGap     = 0.035; // ~28 Hz scan for dragged bloody ragdolls/props
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x9E3779B97F4A7C15ULL};
+za::FastNonCryptoRng rng{vrand::runSeed() ^ 0x9E3779B97F4A7C15ULL};
 
 [[nodiscard]] float sizeMult()
 {

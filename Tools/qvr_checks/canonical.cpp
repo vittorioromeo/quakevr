@@ -251,9 +251,9 @@ za::Vector<Family> families()
          "the edict it is about, as a parameter",
          "if ((int)sv_player->v.flags & FL_WATERJUMP)\n",
          "if ((int)ent->v.flags & FL_WATERJUMP)\n"},
-        // The client's time put away as a bare number: cl.time starts again with each map, and "a moment since the last
-        // press" stays untrue until the new map is as old as the last (the grapple's front button, the grip's click).
-        // (Not `die`: what the engine's own lists end by, emptied with the map.)
+        // The client's time put away as a bare number: cl.time starts again with each map, and "a moment since the
+        // last press" stays untrue until the new map is as old as the last (the grapple's front button, the grip's
+        // click). (Not `die`: what the engine's own lists end by, emptied with the map.)
         {"client-time-kept",
          "cpp",
          {{R"([ \t]*(?!return\b)(?![^=\n]*\bdie\b)[A-Za-z_][\w.\[\]()>:-]*[ \t]*=[ \t]*(?:static_cast<float>\()?cl\.time\b)",
@@ -278,10 +278,10 @@ za::Vector<Family> families()
          nullptr,
          false,
          posesBodies},
-        // The game code (Quake/game; it was QuakeC until 29 November 2026, and these rules read QC/*.qc). Most of it is a
-        // translation: a QuakeC `inline` was written out where it was called and a #define is a global named after the
-        // first constant of its value (G->AID_LAVA_NAILS_ is 5, the particle preset SPARKS too), so the patterns look for
-        // what those became beside what a person writes today.
+        // The game code (Quake/game; it was QuakeC until 29 November 2026, and these rules read QC/*.qc). Most of
+        // it is a translation: a QuakeC `inline` was written out where it was called and a #define is a global
+        // named after the first constant of its value (G->AID_LAVA_NAILS_ is 5, the particle preset SPARKS too), so
+        // the patterns look for what those became beside what a person writes today.
         //
         // It reads a cvar or tunable by handle or directly, not by its name: a lookup each call, and a misspelt or
         // retired name nothing checks.
@@ -370,8 +370,8 @@ za::Vector<Family> families()
          // clang-format on
          "source qvrtest.sh: check / verdict (Misc/quakevr/qvrtest.sh)",
          "check() {\n"},
-        // The impact table (design review 4; ROUND23, "One impact-effect table"): a hit's blood, sparks or splinters
-        // and what the thing is made of come from one row, not a new hand-built ladder.
+        // The impact table (design review 4; ROUND23, "One impact-effect table"): a hit's blood, sparks or
+        // splinters and what the thing is made of come from one row, not a new hand-built ladder.
         // clang-format off
         {"game-hit-fx", "game", {{R"(\bparticle2\s*\([^;]*,\s*(?:(?:\w+(?:->|::|\.))?QVR_PARTICLE_PRESET_(?:BLOOD|SPARKS|WOODDUST)_?|)"
            R"(G->(?:TRUE_|AID_LAVA_NAILS_|VR_GRAB_AMMO_POUCH_)|1\.0?f?|5\.0?f?|15\.0?f?)\s*,[^,;]*\)\s*;)", false, "p"}},
@@ -390,8 +390,8 @@ za::Vector<Family> families()
          {{"func_enemy_dispenser_use"}},
          "VR_Test_Spawn (vr_testutil.cpp): the tests' one spawner, impulse 241's",
          "\tqc::func_enemy_dispenser_use ();\n"},
-        // One "is this hand free to grab?" (ROUND23, "One busy-hand check"): a grab's start asks VR_Hand_Free with its
-        // exceptions (VR_HANDFREE_*), not its own mix of the force grab's lock and the hand slot's kind.
+        // One "is this hand free to grab?" (ROUND23, "One busy-hand check"): a grab's start asks VR_Hand_Free with
+        // its exceptions (VR_HANDFREE_*), not its own mix of the force grab's lock and the hand slot's kind.
         {"game-busy-hand",
          "game",
          {{R"((?:\bqc::|[(!=&|,?]\s*|\breturn\s+)VR_Forcegrab_IsHandBusy\s*\()", false, "q(!=&|,?r"},
@@ -409,9 +409,9 @@ za::Vector<Family> families()
          {{"\"VR_", "\"QVR_"}},
          "a #define in a Quake/vr/*_shared.h that the game code includes too (vr_agpose_shared.h VR_AGPS_*)",
          "{\"VR_REACH\", 32.f},\n"},
-        // A search round a point leaves a list of its own (vr_radiuslist.h), never links through .chain: one link an
-        // entity for the whole game, which a nested search (a blast's victim that blows up) links anew. Allowed: a mod's
-        // links of its own, and SharedChain.
+        // A search round a point leaves a list of its own (vr_radiuslist.h), never links through .chain: one link
+        // an entity for the whole game, which a nested search (a blast's victim that blows up) links anew. Allowed:
+        // a mod's links of its own, and SharedChain.
         {"game-chain",
          "game",
          {{R"((?:->|\.|qfields::|fld::)chain\b)", false, "-.qf"}},
@@ -427,6 +427,17 @@ za::Vector<Family> families()
          "a program in gl_shaders.c (GL_CreateProgram: its twin is made and checked by vr_multiview_check); a compute "
          "or per-eye-for-good program: its allowlist line, with why",
          "glProgram(vertex, fragment);\n"},
+        // Whose turn it is in a drawn frame (ARCHITECTURE_GUARDS.md 3.2): a frame number kept and compared decides it by
+        // who comes first, so in splitscreen player 1 has the effect and the others go without, or it moves on once a
+        // player. What moves on takes the step the view's set-up gives. Left: "drawn in this frame", what is worked out
+        // when first asked for, tests. The counts only fall.
+        {"frame-test",
+         "cpp",
+         {{R"([=!]=\s*host_framecount\b(?!\s*[-+]))", false, "=!"}, {R"(\bhost_framecount\s*[=!]=)", false, "h"}},
+         {{"host_framecount"}},
+         "a step of seat::FramePass (vr_framestep.hpp): WorldStep for what the players share, SeatStep for each one's own",
+         "if (st.frame == host_framecount)\n",
+         "if (st.frame == host_framecount - 1)\n"},
     };
 }
 

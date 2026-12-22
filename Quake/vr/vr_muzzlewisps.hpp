@@ -16,6 +16,11 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::muzzlewisps
 {
 
@@ -61,7 +66,9 @@ void          otherFrame(int player, int hand, const Gun& gun, bool fired);
 // Whether player `player`'s gun in `hand` still holds smoke to let go.
 [[nodiscard]] bool otherSmoking(int player, int hand);
 
-// The scene's translucent pass (vr_particles.cpp): moved on once a frame, drawn in every view.
+// Moved on once a frame, every gun and every copy placed (VR_SetupViewEntities).
+void step(const WorldStep& world);
+// The scene's translucent pass (vr_particles.cpp), each view.
 void drawTranslucent();
 
 // Everything forgotten (a new map, a disconnect).

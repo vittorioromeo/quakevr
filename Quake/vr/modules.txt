@@ -4,7 +4,7 @@ client predicted vr/vr_client
 client local vr/vr_seat_matrix_client
 client local vr/vr_adcrossbow vr/vr_adweapons vr/vr_amb_webs vr/vr_animrec vr/vr_autopump vr/vr_barrelmask
 client local vr/vr_blade vr/vr_bladeedit vr/vr_blender vr/vr_body vr/vr_bodycal vr/vr_burnfx vr/vr_caldemo
-client local vr/vr_cellcord vr/vr_collectfx vr/vr_drawblend vr/vr_drillspin vr/vr_envmap vr/vr_fgfx
+client local vr/vr_cellcord vr/vr_collectfx vr/vr_drawblend vr/vr_drillspin vr/vr_envmap vr/vr_fgfx vr/vr_framestep
 client local vr/vr_flataimsens vr/vr_flatattach vr/vr_flatfgrab vr/vr_flathand vr/vr_flathit vr/vr_flatlook
 client local vr/vr_flatprocreload vr/vr_flatreload vr/vr_flatsight vr/vr_flatswap vr/vr_flatxhair vr/vr_grass
 shared process vr/vr_moss_catalog vr/vr_grass_catalog

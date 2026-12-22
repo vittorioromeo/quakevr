@@ -1,5 +1,6 @@
 // vr_magholster.cpp -- see vr_magholster.hpp.
 
+#include "vr_framestep.hpp"
 #include "vr_magholster.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
@@ -1051,12 +1052,10 @@ coil::Cord& gearCord(Gear gear)
 {
     return chain(gear).slot.cords[Tether];
 }
-void gearChain(Gear gear, const hands::State& s, const glm::vec3& home, const glm::vec3& end, bool loose)
+void gearChain(const SeatStep&, Gear gear, const hands::State& s, const glm::vec3& home, const glm::vec3& end, bool loose)
 {
-    auto& g = chain(gear);
-    if (g.updated == host_framecount)
-        return;
-    g.updated = host_framecount;
+    auto& g   = chain(gear);
+    g.updated = host_framecount; // (drawn in this frame only)
     auto& c   = g.slot;
     c.where   = loose ? Where::World : Where::Hand;
     c.home    = home;

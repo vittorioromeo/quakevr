@@ -5,6 +5,7 @@
 #include "vr_mpavatar_cal.hpp"
 #include "vr_player_dimensions.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "vr_seat.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_playercolour.hpp"
@@ -256,7 +257,6 @@ struct DrawnAll
 {
     Drawn of[avatar::otherKeys];
     int   dollEnt[avatar::dollSlots]{}; // the body each doll slot last drew (its entity; kept while it is out of sight)
-    int   addedFrame{-1};
 };
 constexpr int firstDollSlot = avatar::firstDollSlot;
 // Splitscreen (split11): each seat's client reads the other players' avatars (its own player's skipped) and draws
@@ -3077,11 +3077,6 @@ void addDolls(const SeatCtx& ctx)
 
 void addEntities(const SeatCtx& ctx)
 {
-    if (copies().drawn.addedFrame == host_framecount)
-    {
-        return; // (the screen drawn again in a frame: added once)
-    }
-    copies().drawn.addedFrame = host_framecount;
     if (cls.state != ca_connected || ctx.client().intermission || vr_mp_avatar_draw.value == 0.f)
     {
         return;
@@ -3412,10 +3407,3 @@ bool ownCalibrationIs(const Calibration& c)
 }
 
 } // namespace qvr::mpavatar
-
-extern "C" void VR_AddMpAvatars(void)
-{
-    qvr::mpavatar::addEntities(qvr::seat::currentCtx());
-    qvr::caldemo::addEntities();       // (the calibration's demonstration figure: vr_caldemo.cpp)
-    qvr::humlook::studioAddEntities(); // (the Texture Studio's lineup of player bodies: vr_humstudio.cpp)
-}

@@ -18291,8 +18291,8 @@ Steps 1, 8 and 4 of ARCHITECTURE_GUARDS.md, section 5, which says what each did 
 - **Over 64 armed humanoids in sight**: every table with a place for each posed one is `rigpose::maxArmedPosed` (128)
   long. `vr_agrunt_armpose_check` fails too when a solve finds no place.
 - **Grass lights**: past 16 near, the farthest are left out (it was the last of the list).
-- **Split screen**: `goresound::frame` and `drips::frame` run in each player's pass, with `sharedOnce` for what is stepped
-  once a frame; a wet thing of a player's own has its `seat` (`// qvrwet` lines: a 7th number for players 2 to 4).
+- **Split screen**: `goresound::frame` and `drips::frame` run in each player's pass, with the frame's `WorldStep` for what is
+  stepped once; a wet thing of a player's own has its `seat` (`// qvrwet` lines: a 7th number for players 2 to 4).
   `hot::gather` takes every local player's entities, each once. `developer 1`: a line when over 512 shared effects in a
   frame are remembered (`CL_SeatEffectFirst`).
 - **Online**: another player's worn gear (pouches, gadget and its straps, sheaths) is eased as the holstered weapons are
@@ -18313,3 +18313,22 @@ Step 5 of ARCHITECTURE_GUARDS.md, section 5.
   kind of write to each of them lands in that player's buffer alone, byte for byte what the engine writes, and nowhere for
   the free slots. The six scenes compared before and after hold no write to one player at all, so this is its proof.
 - **A save from before** has a line for `msg_entity`: loading it prints "'msg_entity' is not a global" once, and nothing else.
+
+## steps: whose turn it is in a drawn frame (branch agent/review1222w7-steps, 2026-12-22)
+
+ARCHITECTURE_GUARDS.md 3.2, step 3 of its plan: `WorldStep` and `SeatStep` (vr_framestep.hpp), given only by the pass
+`VR_SetupViewEntities` makes; the `runs` bools, the frame numbers kept by seat and `VR_AddMpAvatars` are gone, and the
+build counts the tests of `host_framecount` left (`frame-test`, falling). One player sees no change (hashes equal in VR,
+flat and the hub). In splitscreen, for players 2 to 4:
+
+- **Embers, steam and drips** are made round every local player (`ambfx`): away from player 1 there were none. Sources
+  near two players are made once; each player's room has the whole budget.
+- **Flames stirred by a hand** and the smoke it drives: every local player's hands. A flame names what carries it (a held
+  torch by its entity, a pilot light by its hand), so nobody's own swing pushes their own fire.
+- **Blood strands** between a gib and the floor look at every local player's hands and sight.
+
+For everyone: a **bot's or another player's gun** no longer takes your ammo counter while your own hand has none (it is
+placed by the code that places yours); the **roof over you in the rain** goes by your own eyes, not a gate's camera when
+that is drawn first.
+
+Tools: `QVR_RANDOM_SEED` (environment) and `vr_debug_scene_digest`, for before-and-after hashes (3.2, "Proving a move").

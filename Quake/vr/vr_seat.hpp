@@ -407,7 +407,6 @@ enum class SharedFx
     TorchSparks,
     HotBlades,    // a glowing blade lying about or flying: its embers and trail (key: the entity)
     DebrisTrails, // an explosion's chunks' fire trails (key: the entity)
-    Shells,       // phase 8: the casings run (vr_shells.cpp; each seat ejects its own)
 };
 // Phase 8: the seat whose player is entity `ent` while seats are drawn in tiles (-1: none, or one seat).
 [[nodiscard]] int seatOfPlayer(int ent);
@@ -456,6 +455,7 @@ void registerRenderCommands();
 void registerViewCommands(); // splitview: vr_seat_view_test (vr_seatview.cpp)
 void viewTestFrame();
 void renderTestFrame();
+void printSceneDigest(const SeatCtx& ctx); // vr_debug_scene_digest: a seat's view as set up, counted and hashed (a line)
 // split13: vr_seat_render_test's probe of one entity's pose as each seat's pass draws it (R_DrawAliasModel's standard
 // draws, through VR_DebugAliasPose): its two poses, the blend, its matrix and its bones (a ragdoll's, a rig's).
 void poseProbe(const entity_t* e, int pose1, int pose2, float blend, const float matrix[16]);

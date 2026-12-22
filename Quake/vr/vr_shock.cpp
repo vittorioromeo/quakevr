@@ -8,6 +8,7 @@
 
 #include "q_types.h"
 #include "client_seat.h"
+#include "vr_framestep.hpp"
 #include "vr_hand.hpp"
 #include "vr_random.hpp"
 #include "vr_geom_closest.hpp"
@@ -140,9 +141,8 @@ bool arcOverScene = false; // while drawing the arcs on your own hands and arms 
 const glm::vec3* arcEye      = nullptr; // while drawing electrified water: arcs near this eye are thinned (arc)
 constexpr float  arcEyeClear = 96.f;    // units from the eye inside which they thin out
 int surfaceDraws = 0; // electrified water's effects drawn so far, a frame each (QC watershockdrawn: vr_waterzap_test)
-int lastFrame[MAX_SPLITSEATS]{-1, -1, -1, -1}; // drawn once a seat a frame, however often its view is set up
-double gunBuzzAt[MAX_SPLITSEATS][2]{};         // a crackling gun's hand: when its next buzz is due (frame: gunShake)
-int    gunBuzzes[MAX_SPLITSEATS][2]{};         // and the buzzes sent so far (vr_shock_info)
+double gunBuzzAt[MAX_SPLITSEATS][2]{}; // a crackling gun's hand: when its next buzz is due (frame: gunShake)
+int    gunBuzzes[MAX_SPLITSEATS][2]{}; // and the buzzes sent so far (vr_shock_info)
 
 // vr_shock_info: the next frame measures where the bodies' arcs lie against their surfaces (measureArcs); meanwhile
 // arc() keeps its points in arcRecord.
@@ -1402,19 +1402,10 @@ void measureArcs(int num, const za::Vector<glm::vec3>& tris, za::SizeT first, za
                static_cast<float>(clear) / n);
 }
 
-void frame(const hands::State& s)
+void frame(const SeatStep& own, const WorldStep* world, const hands::State& s)
 {
-    const int seat = CL_SeatIndex();
-    if (host_framecount == lastFrame[seat])
-    {
-        return;
-    }
-    bool runs = true; // the frame's first seat (the counts, a body's end)
-    for (const int seen : lastFrame)
-    {
-        runs = runs && seen != host_framecount;
-    }
-    lastFrame[seat] = host_framecount;
+    const int  seat = own.ctx().index();
+    const bool runs = world != nullptr; // (the counts, a body's end: once a frame)
     QVR_PROFILE("shock arcs");
 
     // A crackling gun buzzes in its hand, a short pulse every 60 ms, fading with its arcs.
