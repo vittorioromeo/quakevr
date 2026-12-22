@@ -22,6 +22,7 @@ namespace fld
 {
 constexpr int angles = 19;
 constexpr int classname = 28;
+constexpr int vr_gib = 554; // (1 on every skewered gib: findflags () steps through the gibs by the edict index)
 } // namespace fld
 namespace qb
 {
@@ -918,7 +919,7 @@ Ent VR_Skewer_ForGrip (Ent p, float xHand)
 	// vector at = VRGetEntHandPos(p, xHand);
 	at = (E (p)->handpos * float (xHand != G->cVR_OffHand)) + (E (p)->offhandpos * float (xHand == G->cVR_OffHand));
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
+	e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -945,7 +946,7 @@ Ent VR_Skewer_ForGrip (Ent p, float xHand)
 			}
 			// }
 		}
-		e = bi::nextent (Ent (e)).ofs ();
+		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// return best;
 	return Ent (best);
@@ -1207,7 +1208,7 @@ float VR_Skewer_Grip (Ent g_)
 	// float gap = cvar_hget(cvarh_vr_embed_skewer_gap);
 	gap = qbi::cvar_hget (G->cvarh_vr_embed_skewer_gap);
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
+	e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1260,7 +1261,7 @@ float VR_Skewer_Grip (Ent g_)
 				// }
 			}
 		}
-		e = bi::nextent (Ent (e)).ofs ();
+		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// g.vr_skewer_shift = want - VR_Skewer_Place0(g);
 	t11 = want - qc::VR_Skewer_Place0 (g_);
@@ -1813,7 +1814,7 @@ float VR_Skewer_FreeSlot (Ent p, float xHand)
 	// float taken = 0;
 	taken = 0.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
+	e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1841,7 +1842,7 @@ float VR_Skewer_FreeSlot (Ent p, float xHand)
 			taken = (float)((int)taken | (int)qc::VR_Skewer_Bit (E (e)->vr_skewer_slot));
 		}
 		// }
-		e = bi::nextent (Ent (e)).ofs ();
+		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// for(float s = 0; s < most; ++s)
 	s = 0.0f;
@@ -2257,7 +2258,7 @@ void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 	// float reach = cvar_hget(cvarh_vr_embed_skewer_swing_reach);
 	reach = qbi::cvar_hget (G->cvarh_vr_embed_skewer_swing_reach);
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
+	e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2311,7 +2312,7 @@ void VR_Skewer_SwingHit (Ent self, float xHand, Ent b)
 			qc::VR_Gib_Burst (Ent (e), E (b)->mh_c_dir);
 		}
 		// }
-		e = bi::nextent (Ent (e)).ofs ();
+		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// };
 }
@@ -2420,7 +2421,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 	// float n = 0;
 	n = 0.0f;
 	// for(entity e = nextent(world); e; e = nextent(e))
-	e = bi::nextent (G->world).ofs ();
+	e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2439,7 +2440,7 @@ float VR_Skewer_CutOn (Ent g_, Ent c, Ent by, float xHow, glm::vec3 xCut)
 			n = n + 1.0f;
 		}
 		// }
-		e = bi::nextent (Ent (e)).ofs ();
+		e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ();
 	}
 	// if(n >= VR_Skewer_Most(by, hand))
 	t0 = n >= qc::VR_Skewer_Most (by, hand);
