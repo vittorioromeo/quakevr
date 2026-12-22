@@ -1114,7 +1114,9 @@ void SV_CleanupEnts (void)
 	ent = NEXT_EDICT(qcvm->edicts);
 	for (e=1 ; e<qcvm->num_edicts ; e++, ent = NEXT_EDICT(ent))
 	{
-		ent->v.effects = (int)ent->v.effects & ~EF_MUZZLEFLASH;
+		// QVR: written only where it is set (each tick wrote to every edict, dirtying its memory)
+		if ((int)ent->v.effects & EF_MUZZLEFLASH)
+			ent->v.effects = (int)ent->v.effects & ~EF_MUZZLEFLASH;
 	}
 }
 
