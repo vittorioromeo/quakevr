@@ -1050,9 +1050,13 @@ extern "C" void CL_ClockRestarted(void)
 
 extern "C" void CL_ClockMark(double* at, int* run)
 {
-    const clientseat_t& net = *cl_seat;
-    *at                     = net.cstate.time;
-    *run                    = net.clockrun;
+    clientseat_t& net = *cl_seat;
+    if (net.clockrun == 0)
+    {
+        net.clockrun = ++qvr::seat::seats.clockRuns; // (before its first map: the menus)
+    }
+    *at  = net.cstate.time;
+    *run = net.clockrun;
 }
 
 // The seconds since; below 0: from another run of the clock, or never marked (run 0).
