@@ -7,6 +7,7 @@
 #include "gview/copper/cu_monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -278,11 +279,11 @@ void cu_addmonster (Ent self, float cu_num)
 	// total_monsters = total_monsters + cu_num;
 	G->total_monsters = G->total_monsters + cu_num;
 	// WriteByte (cu_MSG_ALL, cu_SVC_UPDATESTAT);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte (cu_MSG_ALL, cu_STAT_TOTALMONSTERS);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyone (), G->IID_EMPATHY_SHIELDS_);
 	// WriteLong (cu_MSG_ALL, total_monsters);
-	qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+	qc::WriteLong (to::everyone (), G->total_monsters);
 	// }
 }
 

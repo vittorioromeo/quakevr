@@ -11,6 +11,7 @@
 #include "gview/monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -324,11 +325,11 @@ void walkmonster_start (Ent self)
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_ALL, 12);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 12.0f);
+		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong(MSG_ALL, total_monsters);
-		qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+		qc::WriteLong (to::everyone (), G->total_monsters);
 	}
 	// };
 }
@@ -497,11 +498,11 @@ void flymonster_start (Ent self)
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_ALL, 12);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 12.0f);
+		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong (MSG_ALL, total_monsters);
-		qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+		qc::WriteLong (to::everyone (), G->total_monsters);
 	}
 	// };
 }
@@ -660,11 +661,11 @@ void swimmonster_start (Ent self)
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_ALL, 12);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 12.0f);
+		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong (MSG_ALL, total_monsters);
-		qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+		qc::WriteLong (to::everyone (), G->total_monsters);
 	}
 	// };
 }

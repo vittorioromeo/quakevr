@@ -8,6 +8,7 @@
 #include "gview/ad/ad_mon_bossfiretop.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -346,24 +347,24 @@ void ad_ftop_lightning (Ent self)
 	v1 = qbi::normalize (self->pos2 - self->pos1) * 100.0f;
 	self.set (&qfields::pos2, v0 - v1);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING3);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity (G->cVR_OffHand, self);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), self);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos1_x);
-	qc::WriteCoord (G->cVR_OffHand, self->pos1.x);
+	qc::WriteCoord (to::everyoneLossy (), self->pos1.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos1_y);
-	qc::WriteCoord (G->cVR_OffHand, self->pos1.y);
+	qc::WriteCoord (to::everyoneLossy (), self->pos1.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos1_z);
-	qc::WriteCoord (G->cVR_OffHand, self->pos1.z);
+	qc::WriteCoord (to::everyoneLossy (), self->pos1.z);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos2_x);
-	qc::WriteCoord (G->cVR_OffHand, self->pos2.x);
+	qc::WriteCoord (to::everyoneLossy (), self->pos2.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos2_y);
-	qc::WriteCoord (G->cVR_OffHand, self->pos2.y);
+	qc::WriteCoord (to::everyoneLossy (), self->pos2.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.pos2_z);
-	qc::WriteCoord (G->cVR_OffHand, self->pos2.z);
+	qc::WriteCoord (to::everyoneLossy (), self->pos2.z);
 	// };
 }
 
@@ -474,21 +475,15 @@ void ad_ftop_death9 (Ent self)
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	F (OFS_PARM1) = self->origin.x;
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL (607196, 2, qct::WriteCoord);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	F (OFS_PARM1) = self->origin.y;
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL (607199, 2, qct::WriteCoord);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	F (OFS_PARM1) = self->origin.z;
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_CALL (607202, 2, qct::WriteCoord);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// };
 }
 
@@ -502,7 +497,7 @@ void ad_ftop_death10 (Ent self)
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 	// self.health = -1;
 	self.set (&qfields::health, -1.0f);
 	// ad_entity_hide(self);
@@ -1090,15 +1085,15 @@ void ad_ftop_wakeup (Ent self)
 		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (qstr::tr_bosschthon));
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// ad_ftop_rise1 ();
 	qc::ad_ftop_rise1 (self);
 	// };

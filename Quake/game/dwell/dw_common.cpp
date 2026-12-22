@@ -10,6 +10,7 @@
 #include "gview/dwell/dw_common.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -258,17 +259,17 @@ void DW_Boom (glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Boom);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// dw_boom_count = dw_boom_count + 1;
 	G->dw_boom_count = G->dw_boom_count + 1.0f;
 	// WriteCoord(MSG_BROADCAST, org_x);
-	qc::WriteCoord (G->cVR_OffHand, org.x);
+	qc::WriteCoord (to::everyoneLossy (), org.x);
 	// WriteCoord(MSG_BROADCAST, org_y);
-	qc::WriteCoord (G->cVR_OffHand, org.y);
+	qc::WriteCoord (to::everyoneLossy (), org.y);
 	// WriteCoord(MSG_BROADCAST, org_z);
-	qc::WriteCoord (G->cVR_OffHand, org.z);
+	qc::WriteCoord (to::everyoneLossy (), org.z);
 	// };
 }
 

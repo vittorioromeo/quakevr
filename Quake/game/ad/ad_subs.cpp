@@ -7,6 +7,7 @@
 #include "gview/ad/ad_subs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -585,12 +586,11 @@ void ad_SUB_UseTargets ()
 		// if (coop > 0) {
 		if (G->coop > 0.0f)
 		{
-			// msg_entity = self;
-			G->msg_entity = G->self;
+			// msg_entity = self; (the message is everyone's)
 			// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_CELLS_);
+			qc::WriteByte (to::everyone (), G->IID_CELLS_);
 			// WriteString (ad_MSG_ALL, self.message);
-			qc::WriteString (G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->message.bits ())));
+			qc::WriteString (to::everyone (), game::Str (QI (E (G->self)->message.bits ())));
 			// else ad_centerprint (ad_activator, self.message);
 		}
 		else
@@ -635,7 +635,7 @@ void ad_SUB_UseTargets ()
 				// killed_monsters = killed_monsters + 1;
 				G->killed_monsters = G->killed_monsters + 1.0f;
 				// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-				qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+				qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 			}
 			// if (!(ad_t.flags & ad_FL_CLIENT)) {
 			if (!QI ((float)((int)E (ad_t)->flags & (int)G->FL_CLIENT_)))
@@ -881,15 +881,15 @@ void ad_spawn_tfog (glm::vec3 ad_org)
 	// ad_spawneffect.think = ad_play_teleport;
 	Ent (ad_spawneffect).set (&qfields::think, G->ad_play_teleport);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 	// };
 }
 

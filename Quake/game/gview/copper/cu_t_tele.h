@@ -18,8 +18,7 @@ struct qgv_copper_cu_t_tele
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
+	int _62[555];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619

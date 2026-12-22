@@ -18300,3 +18300,16 @@ Steps 1, 8 and 4 of ARCHITECTURE_GUARDS.md, section 5, which says what each did 
   next datagram (`VR_HoldFlashes`, `VR_HeldFlashes`).
 - **Retro overrides** edited in the last second before a quit or a campaign change are written first, in their folder.
 - **A relight whose save can't be written** says so; it loaded the older autosave/relight before.
+
+## guards2: who a message goes to (branch agent/review1222w8, 2026-12-22)
+
+Step 5 of ARCHITECTURE_GUARDS.md, section 5.
+
+- **`to::` (Quake/game/vr_to.h):** `qc::WriteByte (to::one (player), 41.0f)`. A write without a recipient doesn't compile, and
+  "one player" can't mean whoever `msg_entity` last held.
+- **Gone:** `msg_entity` in the game code, MSG_ONE and its like, pr_cmds.c's PF_Write*, vr_builtins.cpp's copy of WriteDest,
+  FrikBot's wrappers. A write is a call now, not a builtin with its parameters stored first.
+- **Test:** `msgto_test.sh <agent>` (`vr_msgto_test` in the console): two players and two free slots on a split screen; every
+  kind of write to each of them lands in that player's buffer alone, byte for byte what the engine writes, and nowhere for
+  the free slots. The six scenes compared before and after hold no write to one player at all, so this is its proof.
+- **A save from before** has a line for `msg_entity`: loading it prints "'msg_entity' is not a global" once, and nothing else.

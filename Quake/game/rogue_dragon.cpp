@@ -12,6 +12,7 @@
 #include "gview/rogue_dragon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -974,15 +975,15 @@ void FireballTouch ()
 	}
 	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// WriteByte(MSG_BROADCAST, 228);  // 247
-	qc::WriteByte (G->cVR_OffHand, 228.0f);
+	qc::WriteByte (to::everyoneLossy (), 228.0f);
 	// WriteByte(MSG_BROADCAST, 5);
-	qc::WriteByte (G->cVR_OffHand, 5.0f);
+	qc::WriteByte (to::everyoneLossy (), 5.0f);
 	// remove(self);
 	bi::remove (G->self);
 	// };

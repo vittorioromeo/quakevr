@@ -7,6 +7,7 @@
 #include "gview/copper/cu_shooters.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -389,40 +390,40 @@ void cu_trap_lightning_effect (Ent self, glm::vec3 cu_tgt)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trap_lightning_effect);
 	// WriteByte (cu_MSG_ALL, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyone (), G->SVC_TEMPENTITY_);
 	// if (self.cu_strength == 3)
 	if (self->cu_strength == 3.0f)
 	{
 		// WriteByte (cu_MSG_ALL, cu_TE_LIGHTNING3);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 		// else if (self.cu_strength == 2)
 	}
 	else if (self->cu_strength == 2.0f)
 	{
 		// WriteByte (cu_MSG_ALL, cu_TE_LIGHTNING1);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->AID_LAVA_NAILS_);
+		qc::WriteByte (to::everyone (), G->AID_LAVA_NAILS_);
 		// else
 		// WriteByte (cu_MSG_ALL, cu_TE_LIGHTNING2);
 	}
 	else
 	{
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (cu_MSG_ALL, self); WriteByte (cu_MSG_ALL, 0);
 	}
-	qc::WriteEntity (G->VR_ATT_DAGGER_, self);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteEntity (to::everyone (), self);
+	qc::WriteByte (to::everyone (), 0.0f);
 	// WriteCoord (cu_MSG_ALL, self.origin_x);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, self->origin.x);
+	qc::WriteCoord (to::everyone (), self->origin.x);
 	// WriteCoord (cu_MSG_ALL, self.origin_y);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, self->origin.y);
+	qc::WriteCoord (to::everyone (), self->origin.y);
 	// WriteCoord (cu_MSG_ALL, self.origin_z);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, self->origin.z);
+	qc::WriteCoord (to::everyone (), self->origin.z);
 	// WriteCoord (cu_MSG_ALL, cu_tgt_x);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_tgt.x);
+	qc::WriteCoord (to::everyone (), cu_tgt.x);
 	// WriteCoord (cu_MSG_ALL, cu_tgt_y);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_tgt.y);
+	qc::WriteCoord (to::everyone (), cu_tgt.y);
 	// WriteCoord (cu_MSG_ALL, cu_tgt_z);
-	qc::WriteCoord (G->VR_ATT_DAGGER_, cu_tgt.z);
+	qc::WriteCoord (to::everyone (), cu_tgt.z);
 	// }
 }
 

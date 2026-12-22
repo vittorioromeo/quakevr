@@ -13,6 +13,7 @@
 #include "gview/triggers.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -164,7 +165,7 @@ void multi_trigger ()
 		// found_secrets = found_secrets + 1;
 		G->found_secrets = G->found_secrets + 1.0f;
 		// WriteByte(MSG_ALL, SVC_FOUNDSECRET);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_FOUNDSECRET_);
+		qc::WriteByte (to::everyone (), G->SVC_FOUNDSECRET_);
 		// self.think = SUB_Null;
 		self.set (&qfields::think, G->SUB_Null);
 		// if(skill == 0){
@@ -723,11 +724,11 @@ void spawn_tfog (glm::vec3 org)
 	// s.think = play_teleport;
 	Ent (s).set (&qfields::think, G->play_teleport);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteVec3(MSG_BROADCAST, org);
-	bi::WriteVec3 (G->cVR_OffHand, org);
+	qc::WriteVec3 (to::everyoneLossy (), org);
 	// };
 }
 

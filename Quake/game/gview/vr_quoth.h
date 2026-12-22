@@ -19,8 +19,7 @@ struct qgv_vr_quoth
 	int _41[575];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
+	int _618[4];
 	float FL_MONSTER_; // 622
 	int _623[10];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633

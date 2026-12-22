@@ -1593,7 +1593,7 @@ struct ActiveClass
 void                         pruneRagdollsInside();
 
 // The QC globals a call into QC from the engine's middle (a builtin, the physics) may clobber and its caller may still
-// read: the parameters and return value, self, other, msg_entity and the last trace's results. (Not the rest: Killed's
+// read: the parameters and return value, self, other and the last trace's results. (Not the rest: Killed's
 // counters, killed_monsters and the like, are meant to change.)
 struct QcCallGuard
 {
@@ -1608,7 +1608,6 @@ struct QcCallGuard
         ZA_MEMCPY(g.pad, saved.pad, sizeof g.pad);
         g.self             = saved.self;
         g.other            = saved.other;
-        g.msg_entity       = saved.msg_entity;
         g.trace_allsolid   = saved.trace_allsolid;
         g.trace_startsolid = saved.trace_startsolid;
         g.trace_fraction   = saved.trace_fraction;

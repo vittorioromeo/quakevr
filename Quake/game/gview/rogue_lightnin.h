@@ -12,8 +12,7 @@ struct qgv_rogue_lightnin
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
+	int _32[585];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 	int _619[16];

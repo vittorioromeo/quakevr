@@ -7,6 +7,7 @@
 #include "gview/honey_endcam.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -217,9 +218,9 @@ void endcam_cutscene ()
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
+	qc::WriteByte (to::everyone (), G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::empty);
+	qc::WriteString (to::everyone (), qstr::empty);
 	// }
 }
 
@@ -231,11 +232,11 @@ void execute_endcam ()
 	// clear_idlescale();
 	qc::clear_idlescale ();
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 0);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteByte (to::everyone (), 0.0f);
 	// WriteByte(MSG_ALL, 0);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteByte (to::everyone (), 0.0f);
 	// other = VR_Player();
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
 	// while (other != world)

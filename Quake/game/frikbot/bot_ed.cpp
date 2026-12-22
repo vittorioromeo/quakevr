@@ -5,6 +5,7 @@
 #include "gview/frikbot/bot_ed.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1955,11 +1956,11 @@ void bot_way_edit ()
 		// cvar_set("saved2", "0");
 		bi::cvar_set (qstr::saved2, qstr::n0);
 		// WriteByte(MSG_ALL, 8);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
+		qc::WriteByte (to::everyone (), 8.0f);
 		// WriteByte(MSG_ALL, 1);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 1.0f);
+		qc::WriteByte (to::everyone (), 1.0f);
 		// WriteString(MSG_ALL, "MAKE SURE THE FOLLOWING LINE CONTAINS -CONDEBUG BEFORE PROCEEDING\n");
-		qc::WriteString (G->VR_ATT_DAGGER_, qstr::make_sure_the_following_line_contains);
+		qc::WriteString (to::everyone (), qstr::make_sure_the_following_line_contains);
 		// localcmd("cmdline\n");
 		bi::localcmd (qstr::cmdline_nl);
 		// t = way_head;

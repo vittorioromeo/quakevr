@@ -9,6 +9,7 @@
 #include "gview/ad/ad_mon_wraith.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -979,15 +980,15 @@ void ad_wraith_debuff_trail ()
 	// ad_tent.nextthink = time + 0.1;
 	Ent (ad_tent).set (&qfields::nextthink, G->time + 0.100000001f);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION); // hard coded explosion
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_finaldest_x);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->ad_finaldest.x);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->ad_finaldest.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_finaldest_y);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->ad_finaldest.y);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->ad_finaldest.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_finaldest_z);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->ad_finaldest.z);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->ad_finaldest.z);
 	// sound(ad_tent, ad_CHAN_WEAPON, "drole/r_explode.wav", 1, ad_ATTN_NORM);
 	qc::sound (Ent (ad_tent), G->TRUE_, qstr::drole_r_explode_wav, 1.0f, G->TRUE_);
 	// ad_wraith_debuff_explode(self.ad_finaldest);
@@ -2138,15 +2139,15 @@ void ad_wraith_death15 ()
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_TAREXPLOSION); // Hard coded explosion
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		// sound(self, ad_CHAN_WEAPON, ad_SOUND_REXP3, 1, ad_ATTN_NORM);
 	}
 	qc::sound (G->self, G->TRUE_, Str (G->ad_SOUND_REXP3), 1.0f, G->TRUE_);

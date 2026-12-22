@@ -7,6 +7,7 @@
 #include "gview/copper/cu_t_tele.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -134,15 +135,15 @@ void cu_teleport_flash (Ent self)
 	}
 	qc::sound (self, G->VR_ATT_DAGGER_, Str (cu_snd), 1.0f, G->TRUE_);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// }
 }
 

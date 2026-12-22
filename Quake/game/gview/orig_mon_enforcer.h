@@ -18,8 +18,7 @@ struct qgv_orig_mon_enforcer
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
+	int _68[549];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619

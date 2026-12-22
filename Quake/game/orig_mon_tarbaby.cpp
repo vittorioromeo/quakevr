@@ -13,6 +13,7 @@
 #include "gview/orig_mon_tarbaby.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -907,11 +908,11 @@ void tbaby_die2 ()
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// MG3_Slime_Split(); // QVR: Dawn of the Machine's slime throws its next generation (vr_mg3_slime.qc)
 	qc::MG3_Slime_Split (game::self ());
 	// BecomeExplosion();
@@ -992,11 +993,11 @@ void tbaby_checknew ()
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteLong (MSG_BROADCAST, total_monsters);
-	qc::WriteLong (G->cVR_OffHand, G->total_monsters);
+	qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 	// };
 }
 

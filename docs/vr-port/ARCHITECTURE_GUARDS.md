@@ -146,8 +146,8 @@ place and "entity 0" in another. *Catches* 4 of 5 where used. Only for what is *
 
 ### 3.8 Who is told, whose setting
 
-Few places, so small types: a message is written through `to::one (player)`, `to::everyone ()` or `to::near (org)`, and
-the bare `msg_entity` is gone (14 places set it by hand; 92 writes). Settings are marked in their list as the server's or
+Small types: a message is written through `to::one (player)`, `to::everyone ()` or `to::everyoneLossy ()`, and the bare
+`msg_entity` is gone (done: step 5). Settings are marked in their list as the server's or
 the player's. The server reads a player's setting only as `pref (player).x`. `QVR_PREF` is half of this already.
 
 ### 3.9 Outside data and text (kinds I and J)
@@ -187,8 +187,13 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    again (`CL_ClearState`), a stamp from another run is long ago, and so is another seat's. The resets and the "or the clock
    went back" tests it made needless are gone. *Then:* `client-time-kept` counts the bare numbers left: steps between two
    frames, already clamped, and things that live and die with their map.
-5. **Recipients of messages.** 43 files, mechanical. *Risk:* low. *Proof:* the message log of a coop run equal. *Then:*
-   `msg_entity` doesn't compile. *With:* I (mod files).
+5. **Recipients of messages.** Done (`Quake/game/vr_to.h`). Every write in the game code (1,220 in 113 files) names whom it
+   is for: `to::one (player)`, `to::everyone ()`, or `to::everyoneLossy ()` for effects (QuakeC's MSG_BROADCAST; the plan's
+   `to::near` would have been a lie, it goes to all). `msg_entity`, the destination numbers and the builtins that read them
+   don't exist any more, in the game or in the engine. *Found:* a bot was sent half a message (Scourge of Armagon's
+   camera): the check that skips bots was missing from one of the nine writes. It is in one place now. *Proof:* six seeded
+   scenes, every buffer of every frame equal before and after (3,078
+   frames; none held a write to one player), and `msgto_test.sh` for those: two players, each write in its own buffer alone.
 6. **One blow.** The shove first; G is doing it now, so take what they make as the pattern. Then the kick and the
    leniency. *Risk:* middle, the feel. *Proof:* the shove, kick and force-grab tests in both modes from one table. *With:* G.
 7. **Finish the seat move, by worth and not by the list's order.** The gaps of 3.3 first (one check, 41 resets). Then only

@@ -15,6 +15,7 @@
 #include "gview/vr_mg_horde.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -4179,11 +4180,11 @@ void MGH_SpawnWave2 ()
 		// MGH_SpawnSquad2(squad_name, t.origin, t.angles);
 		qc::MGH_SpawnSquad2 (Str (squad_name), E (t)->origin, E (t)->angles);
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_ALL, 12); // 12 = STAT_TOTALMONSTERS
-		qc::WriteByte (G->VR_ATT_DAGGER_, 12.0f);
+		qc::WriteByte (to::everyone (), 12.0f);
 		// WriteLong(MSG_ALL, total_monsters);
-		qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+		qc::WriteLong (to::everyone (), G->total_monsters);
 		// if (squad_cat == MGH_HORDE_SQUAD_CAT_FODDER)
 		if (squad_cat == G->cVR_OffHand)
 		{
@@ -5006,12 +5007,12 @@ void MGH_SilentFog (glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_SilentFog);
 	// WriteByte(MSG_BROADCAST,SVC_TEMPENTITY); WriteByte(MSG_BROADCAST,TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteCoord(MSG_BROADCAST,org_x); WriteCoord(MSG_BROADCAST,org_y); WriteCoord(MSG_BROADCAST,org_z);
-	qc::WriteCoord (G->cVR_OffHand, org.x);
-	qc::WriteCoord (G->cVR_OffHand, org.y);
-	qc::WriteCoord (G->cVR_OffHand, org.z);
+	qc::WriteCoord (to::everyoneLossy (), org.x);
+	qc::WriteCoord (to::everyoneLossy (), org.y);
+	qc::WriteCoord (to::everyoneLossy (), org.z);
 	// };
 }
 

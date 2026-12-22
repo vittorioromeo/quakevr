@@ -8,6 +8,7 @@
 #include "gview/ad/ad_breakable.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -762,15 +763,15 @@ void ad_funcbreakable_use ()
 	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.z);
 		// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.ad_attachment.origin, ad_SOUND_REXP3);
 		qc::ad_SpawnExplosion (G->TRUE_, E (self->ad_attachment)->origin, game::Str (G->ad_SOUND_REXP3));
 		// ad_entity_hide(self);

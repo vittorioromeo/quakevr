@@ -8,6 +8,7 @@
 #include "gview/ad/ad_func_pswitch.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -108,12 +109,11 @@ void ad_func_pswitch_finished ()
 	// if (self.message != "") {
 	if (QI (QCPP_SNE (self->message, qstr::empty)))
 	{
-		// msg_entity = self;
-		G->msg_entity = G->self;
+		// msg_entity = self; (the message is everyone's)
 		// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_CELLS_);
+		qc::WriteByte (to::everyone (), G->IID_CELLS_);
 		// WriteString (ad_MSG_ALL, self.message);
-		qc::WriteString (G->VR_ATT_DAGGER_, self->message);
+		qc::WriteString (to::everyone (), self->message);
 		// if (self.wait < 0) self.message = "";
 		if (self->wait < 0.0f)
 		{

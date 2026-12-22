@@ -11,8 +11,7 @@ struct qgv_honey_mon_demon
 	game::Ent self; // 28
 	int _29[11];
 	float total_monsters; // 40
-	int _41[577];
-	float VR_ATT_DAGGER_; // 618
+	int _41[578];
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	int _620[12];
 	float FL_FORCEGRABBABLE_; // 632

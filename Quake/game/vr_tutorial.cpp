@@ -16,6 +16,7 @@
 #include "gview/vr_tutorial.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -1752,11 +1753,11 @@ void target_vr_music_use (Ent self)
 	}
 	track = ternary;
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, track);
-	qc::WriteByte (G->VR_ATT_DAGGER_, track);
+	qc::WriteByte (to::everyone (), track);
 	// WriteByte(MSG_ALL, track);
-	qc::WriteByte (G->VR_ATT_DAGGER_, track);
+	qc::WriteByte (to::everyone (), track);
 	// dprint(sprintf("music: track %g at %g\n", track, time));
 	bi::dprint (bi::sprintf (qstr::music_track_g_at_g_nl, track, G->time));
 	// };

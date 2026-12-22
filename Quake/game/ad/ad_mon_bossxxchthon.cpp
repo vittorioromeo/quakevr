@@ -8,6 +8,7 @@
 #include "gview/ad/ad_mon_bossxxchthon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -654,15 +655,15 @@ void ad_xxchthon_lavasplash (Ent self)
 		return;
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// };
 }
 

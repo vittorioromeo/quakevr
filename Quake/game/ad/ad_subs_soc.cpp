@@ -6,6 +6,7 @@
 #include "gview/ad/ad_subs_soc.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -522,25 +523,25 @@ void ad_update_hud_totals (float ad_hud_item)
 		if ((float)((int)ad_hud_item & (int)G->VR_ATT_DAGGER_) != 0.0f)
 		{
 			// msg_entity = ad_client_ent;
-			G->msg_entity = G->ad_client_ent;
+			const to::Whom them = to::one (G->ad_client_ent);
 			// WriteByte (ad_MSG_ONE, ad_SVC_UPDATESTAT);
-			qc::WriteByte (G->TRUE_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (them, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteByte (ad_MSG_ONE, ad_STAT_TOTALSECRETS);
-			qc::WriteByte (G->TRUE_, G->IID_WETSUIT_);
+			qc::WriteByte (them, G->IID_WETSUIT_);
 			// WriteLong (ad_MSG_ONE, total_secrets);
-			qc::WriteLong (G->TRUE_, G->total_secrets);
+			qc::WriteLong (them, G->total_secrets);
 		}
 		// if (ad_hud_item & ad_HUD_MONSTERS) {
 		if ((float)((int)ad_hud_item & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
 		{
 			// msg_entity = ad_client_ent;
-			G->msg_entity = G->ad_client_ent;
+			const to::Whom them = to::one (G->ad_client_ent);
 			// WriteByte (ad_MSG_ONE, ad_SVC_UPDATESTAT);
-			qc::WriteByte (G->TRUE_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (them, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteByte (ad_MSG_ONE, ad_STAT_TOTALMONSTERS);
-			qc::WriteByte (G->TRUE_, G->IID_EMPATHY_SHIELDS_);
+			qc::WriteByte (them, G->IID_EMPATHY_SHIELDS_);
 			// WriteLong (ad_MSG_ONE, total_monsters);
-			qc::WriteLong (G->TRUE_, G->total_monsters);
+			qc::WriteLong (them, G->total_monsters);
 		}
 		// };
 	}

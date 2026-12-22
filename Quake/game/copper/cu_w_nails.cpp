@@ -7,6 +7,7 @@
 #include "gview/copper/cu_w_nails.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -331,30 +332,30 @@ void cu_spike_touch ()
 		}
 		else
 		{
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// switch(self.classname)
 			t0 = E (G->self)->classname.bits ();
 			goto s794142;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_WIZSPIKE); break;
 		s794126:
 			frame.loop ();
-			qc::WriteByte (G->cVR_OffHand, G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
 			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_KNIGHTSPIKE); break;
 		s794130:
 			frame.loop ();
-			qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+			qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 			goto s794149;
 			// WriteByte(cu_MSG_BROADCAST, cu_TE_GUNSHOT); break;
 		s794134:
 			frame.loop ();
-			qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_SPIKE);
 			for (;;)
 			{
 				frame.loop ();
-				qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+				qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 				// }
 				break;
 				// switch(self.classname)
@@ -368,11 +369,11 @@ void cu_spike_touch ()
 			}
 			// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
 		s794149:
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			// WriteCoord (cu_MSG_BROADCAST, self.origin_z);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			// if (self.classname == "laser")
 		}
 		if (QCPP_SEQ (E (G->self)->classname, qstr::laser))

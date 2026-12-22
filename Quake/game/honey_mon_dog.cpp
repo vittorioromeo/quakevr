@@ -7,6 +7,7 @@
 #include "gview/honey_mon_dog.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -92,11 +93,11 @@ void dog_start ()
 			// total_monsters = total_monsters + 1;
 			G->total_monsters = G->total_monsters + 1.0f;
 			// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteByte(MSG_ALL, 12);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 12.0f);
+			qc::WriteByte (to::everyone (), 12.0f);
 			// WriteLong (MSG_ALL, total_monsters);
-			qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+			qc::WriteLong (to::everyone (), G->total_monsters);
 		}
 		// }else{
 		// n = self;

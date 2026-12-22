@@ -6,6 +6,7 @@
 #include "gview/copper/cu_misc.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -729,7 +730,7 @@ void cu_target_kill_remove (Ent cu_t)
 			// killed_monsters = killed_monsters + 1;
 			G->killed_monsters = G->killed_monsters + 1.0f;
 			// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+			qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 			// cu_t.count -= 1;
 			cu_t.set (&qfields::count, E (cu_t)->count - 1.0f);
 		}

@@ -8,6 +8,7 @@
 #include "gview/ad/ad_pushable.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -391,15 +392,15 @@ void ad_func_pushable_death ()
 	if (E (G->self)->ad_death_dmg > 0.0f)
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->oldorigin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->oldorigin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->oldorigin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.z);
 		// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.oldorigin, ad_SOUND_REXP3);
 		qc::ad_SpawnExplosion (G->TRUE_, E (G->self)->oldorigin, game::Str (G->ad_SOUND_REXP3));
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);

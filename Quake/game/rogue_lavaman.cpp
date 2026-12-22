@@ -12,6 +12,7 @@
 #include "gview/rogue_lavaman.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1701,9 +1702,9 @@ void lavaman_death9 (Ent self)
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteVec3(MSG_BROADCAST, self.mg3_lavaman ? self.origin - '0 0 50' : self.origin); // (MG3's in the lava below it)
 	if (self->mg3_lavaman != 0.0f)
 	{
@@ -1713,7 +1714,7 @@ void lavaman_death9 (Ent self)
 	{
 		ternary = self->origin;
 	}
-	bi::WriteVec3 (G->cVR_OffHand, ternary);
+	qc::WriteVec3 (to::everyoneLossy (), ternary);
 	// };
 }
 
@@ -1781,11 +1782,11 @@ void lavaman_touch ()
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion ();
 	qc::BecomeExplosion (game::self ());
 	// };
@@ -1979,9 +1980,9 @@ void lavaman_awake (Ent self)
 		self.set (&qfields::use, G->lavaman_force_death);
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteVec3(MSG_BROADCAST, self.mg3_lavaman ? self.origin - '0 0 50' : self.origin);
 	if (self->mg3_lavaman != 0.0f)
 	{
@@ -1991,7 +1992,7 @@ void lavaman_awake (Ent self)
 	{
 		ternary_77501 = self->origin;
 	}
-	bi::WriteVec3 (G->cVR_OffHand, ternary_77501);
+	qc::WriteVec3 (to::everyoneLossy (), ternary_77501);
 	// if(!VR_ItemUtil_EntHasItem(activator, IID_INVISIBILITY))
 	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->activator, G->AID_PLASMA_));
 	if (!t0)

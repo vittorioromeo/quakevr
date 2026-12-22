@@ -9,6 +9,7 @@
 #include "gview/ad/ad_mon_bossidshub.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -793,9 +794,9 @@ void ad_finale_1 (Ent self)
 		bi::remove (self->enemy);
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
 	}
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (ad_MSG_ALL, "");
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::empty);
+	qc::WriteString (to::everyone (), qstr::empty);
 	// self.enemy = find (world, classname, "player");
 	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// while (self.enemy != world) {
@@ -866,15 +867,15 @@ void ad_finale_2 (Ent self)
 	// self.oldorigin = self.origin + self.view_ofs;
 	self.set (&qfields::oldorigin, self->origin + self->view_ofs);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->oldorigin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->oldorigin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->oldorigin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->oldorigin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->oldorigin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->oldorigin.z);
 	// self.count = self.count - 1;
 	self.set (&qfields::count, self->count - 1.0f);
 	// self.nextthink = time + random()*0.5;
@@ -1014,9 +1015,9 @@ void ad_finale_4 ()
 	if (t0)
 	{
 		// WriteByte (ad_MSG_ALL, ad_SVC_FINALE);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+		qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString (G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have);
+		qc::WriteString (to::everyone (), qstr::congratulations_and_well_done_you_have);
 		// self.oldorigin = self.oldorigin - '32 235 0';
 		game::self ().set (&qfields::oldorigin, E (G->self)->oldorigin - glm::vec3 (32.0f, 235.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
@@ -1028,11 +1029,11 @@ void ad_finale_4 ()
 		// self.ad_movelast.frame = 0;
 		Ent (E (G->self)->ad_movelast).set (&qfields::frame, 0.0f);
 		// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+		qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 		// WriteByte (ad_MSG_ALL, 35);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 35.0f);
+		qc::WriteByte (to::everyone (), 35.0f);
 		// WriteByte (ad_MSG_ALL, 35);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 35.0f);
+		qc::WriteByte (to::everyone (), 35.0f);
 		// lightstyle(0, "m");
 		bi::lightstyle (0.0f, qstr::m);
 		// else {
@@ -1040,9 +1041,9 @@ void ad_finale_4 ()
 	}
 	else
 	{
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+		qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 		// WriteString (ad_MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You h
-		qc::WriteString (G->VR_ATT_DAGGER_, qstr::congratulations_and_well_done_you_have_2);
+		qc::WriteString (to::everyone (), qstr::congratulations_and_well_done_you_have_2);
 		// self.oldorigin = self.oldorigin - '32 264 0';
 		game::self ().set (&qfields::oldorigin, E (G->self)->oldorigin - glm::vec3 (32.0f, 264.0f, 0.0f));
 		// setorigin (self.ad_movelast, self.oldorigin);
@@ -1054,11 +1055,11 @@ void ad_finale_4 ()
 		// self.ad_movelast.frame = 1;
 		Ent (E (G->self)->ad_movelast).set (&qfields::frame, 1.0f);
 		// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+		qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 		// WriteByte (ad_MSG_ALL, 3);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+		qc::WriteByte (to::everyone (), 3.0f);
 		// WriteByte (ad_MSG_ALL, 3);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+		qc::WriteByte (to::everyone (), 3.0f);
 		// lightstyle(0, "m");
 		bi::lightstyle (0.0f, qstr::m);
 		// ad_entity_hide(self);

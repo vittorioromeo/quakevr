@@ -20,6 +20,7 @@
 #include "gview/vr_debris.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -188,9 +189,9 @@ static void explode (Ent e)
 		bi::dprint (bi::sprintf (Str::engine ("dynamite: %s burst %.0f at %v\n"), e->classname.bits (), damage, at));
 	T_RadiusDamage (e, by.ofs () && !by.ed ()->free ? by : Ent {}, damage, e);
 	sound (e, 0.f, Str::engine (many ? bundleSound : stickSound), 1.f, 1.f);
-	WriteByte (0.f, svc_temp_entity);
-	WriteByte (0.f, TE_EXPLOSION);
-	bi::WriteVec3 (0.f, at);
+	qc::WriteByte (to::everyoneLossy (), svc_temp_entity);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
+	qc::WriteVec3 (to::everyoneLossy (), at);
 	bi::particle (at, glm::vec3 {0.f, 0.f, 1.f}, 224.f, many ? 96.f : 40.f);
 	bi::remove (e);
 }

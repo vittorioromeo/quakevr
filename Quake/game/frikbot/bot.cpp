@@ -7,6 +7,7 @@
 #include "gview/frikbot/bot.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -31,14 +32,6 @@ constexpr int aim = 9456;
 constexpr int bot_heard = 9457;
 constexpr int sound = 9458;
 constexpr int sound_pitch = 9459;
-constexpr int WriteByte = 9460;
-constexpr int WriteChar = 9461;
-constexpr int WriteShort = 9462;
-constexpr int WriteLong = 9463;
-constexpr int WriteCoord = 9464;
-constexpr int WriteAngle = 9465;
-constexpr int WriteString = 9466;
-constexpr int WriteEntity = 9467;
 constexpr int botcam = 9468;
 constexpr int botcam_u = 9469;
 constexpr int ClientFixRankings = 9470;
@@ -368,134 +361,6 @@ void sound_pitch (Ent e, float chan, Str samp, float vol, float atten, float xPi
 	// };
 }
 
-// frikbot/bot.qc:444
-void WriteByte (float to, float f)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteByte);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteByte(to, f);
-	bi::frik_WriteByte (to, f);
-	// };
-}
-
-// frikbot/bot.qc:450
-void WriteChar (float to, float f)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteChar);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteChar(to, f);
-	bi::frik_WriteChar (to, f);
-	// };
-}
-
-// frikbot/bot.qc:456
-void WriteShort (float to, float f)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteShort);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteShort(to, f);
-	bi::frik_WriteShort (to, f);
-	// };
-}
-
-// frikbot/bot.qc:462
-void WriteLong (float to, float f)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteLong);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteLong(to, f);
-	bi::frik_WriteLong (to, f);
-	// };
-}
-
-// frikbot/bot.qc:468
-void WriteCoord (float to, float f)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteCoord);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteCoord(to, f);
-	bi::frik_WriteCoord (to, f);
-	// };
-}
-
-// frikbot/bot.qc:474
-void WriteAngle (float to, float f)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteAngle);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteAngle(to, f);
-	bi::frik_WriteAngle (to, f);
-	// };
-}
-
-// frikbot/bot.qc:480
-void WriteString (float to, Str s)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteString);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteString(to, s);
-	bi::frik_WriteString (to, s.id ());
-	// };
-}
-
-// frikbot/bot.qc:486
-void WriteEntity (float to, Ent s)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::WriteEntity);
-	// if((to == MSG_ONE) && (msg_entity.ishuman != TRUE))
-	if (to == G->TRUE_ && E (G->msg_entity)->ishuman != G->TRUE_)
-	{
-		// return;
-		return;
-	}
-	// frik_WriteEntity(to, s);
-	bi::frik_WriteEntity (to, s.ofs ());
-	// };
-}
-
 // frikbot/bot.qc:500
 float botcam (Ent self)
 {
@@ -547,19 +412,19 @@ float botcam (Ent self)
 	// self.deadflag = self.enemy.deadflag;
 	self.set (&qfields::deadflag, E (self->enemy)->deadflag);
 	// msg_entity = self;
-	G->msg_entity = self;
+	const to::Whom them = to::one (self);
 	// WriteByte(MSG_ONE,5);
-	qc::WriteByte (G->TRUE_, 5.0f);
+	qc::WriteByte (them, 5.0f);
 	// WriteEntity (MSG_ONE, self.enemy);
-	qc::WriteEntity (G->TRUE_, self->enemy);
+	qc::WriteEntity (them, self->enemy);
 	// WriteByte(MSG_ONE, 10);
-	qc::WriteByte (G->TRUE_, 10.0f);
+	qc::WriteByte (them, 10.0f);
 	// WriteAngle (MSG_ONE,self.enemy.v_angle_x);
-	qc::WriteAngle (G->TRUE_, E (self->enemy)->v_angle.x);
+	qc::WriteAngle (them, E (self->enemy)->v_angle.x);
 	// WriteAngle (MSG_ONE,self.enemy.v_angle_y);
-	qc::WriteAngle (G->TRUE_, E (self->enemy)->v_angle.y);
+	qc::WriteAngle (them, E (self->enemy)->v_angle.y);
 	// WriteAngle (MSG_ONE,self.enemy.v_angle_z);
-	qc::WriteAngle (G->TRUE_, E (self->enemy)->v_angle.z);
+	qc::WriteAngle (them, E (self->enemy)->v_angle.z);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.impulse = 0;
@@ -615,11 +480,11 @@ void botcam_u ()
 		// sprint(self, "No one left to track!\n");
 		qc::sprint (G->self, qstr::no_one_left_to_track_nl);
 		// msg_entity = self;
-		G->msg_entity = G->self;
+		const to::Whom them = to::one (G->self);
 		// WriteByte(MSG_ONE,5);
-		qc::WriteByte (G->TRUE_, 5.0f);
+		qc::WriteByte (them, 5.0f);
 		// WriteEntity (MSG_ONE, self);
-		qc::WriteEntity (G->TRUE_, G->self);
+		qc::WriteEntity (them, G->self);
 		// PutClientInServer();
 		qc::PutClientInServer ();
 		// return;
@@ -887,17 +752,17 @@ void BotSay (Ent self, Str h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotSay);
 	// WriteByte(MSG_ALL, 8);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
+	qc::WriteByte (to::everyone (), 8.0f);
 	// WriteByte(MSG_ALL, 1);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 1.0f);
+	qc::WriteByte (to::everyone (), 1.0f);
 	// WriteString(MSG_ALL, self.netname);
-	qc::WriteString (G->VR_ATT_DAGGER_, self->netname);
+	qc::WriteString (to::everyone (), self->netname);
 	// WriteByte(MSG_ALL, 8);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
+	qc::WriteByte (to::everyone (), 8.0f);
 	// WriteByte(MSG_ALL, 2);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+	qc::WriteByte (to::everyone (), 2.0f);
 	// WriteString(MSG_ALL, h);
-	qc::WriteString (G->VR_ATT_DAGGER_, h);
+	qc::WriteString (to::everyone (), h);
 	// };
 }
 
@@ -907,13 +772,11 @@ void BotSayInit (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotSayInit);
 	// WriteByte(MSG_ALL, 8);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
+	qc::WriteByte (to::everyone (), 8.0f);
 	// WriteByte(MSG_ALL, 1);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 1.0f);
+	qc::WriteByte (to::everyone (), 1.0f);
 	// WriteString(MSG_ALL, self.netname);
-	F (OFS_PARM1) = self->netname.bits ();
-	F (OFS_PARM0) = G->VR_ATT_DAGGER_;
-	QCPP_CALL (428369, 2, qct::WriteString);
+	qc::WriteString (to::everyone (), self->netname);
 	// };
 }
 
@@ -923,11 +786,11 @@ void BotSay2 (Str h)
 	QCPP_VM ();
 	const FnFrame frame (fnum::BotSay2);
 	// WriteByte(MSG_ALL, 8);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 8.0f);
+	qc::WriteByte (to::everyone (), 8.0f);
 	// WriteByte(MSG_ALL, 2);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+	qc::WriteByte (to::everyone (), 2.0f);
 	// WriteString(MSG_ALL, h);
-	qc::WriteString (G->VR_ATT_DAGGER_, h);
+	qc::WriteString (to::everyone (), h);
 	// };
 }
 
@@ -955,23 +818,23 @@ void BotSayTeam (Ent self, Str h)
 		if (E (t)->team == self->team)
 		{
 			// msg_entity = t;
-			G->msg_entity = Ent (t);
+			const to::Whom them = to::one (Ent (t));
 			// WriteByte(MSG_ONE, 8);
-			qc::WriteByte (G->TRUE_, 8.0f);
+			qc::WriteByte (them, 8.0f);
 			// WriteByte(MSG_ONE, 1);
-			qc::WriteByte (G->TRUE_, 1.0f);
+			qc::WriteByte (them, 1.0f);
 			// WriteByte(MSG_ONE, 40);
-			qc::WriteByte (G->TRUE_, 40.0f);
+			qc::WriteByte (them, 40.0f);
 			// WriteString(MSG_ONE, self.netname);
-			qc::WriteString (G->TRUE_, self->netname);
+			qc::WriteString (them, self->netname);
 			// WriteByte(MSG_ONE, 8);
-			qc::WriteByte (G->TRUE_, 8.0f);
+			qc::WriteByte (them, 8.0f);
 			// WriteByte(MSG_ONE, 2);
-			qc::WriteByte (G->TRUE_, 2.0f);
+			qc::WriteByte (them, 2.0f);
 			// WriteByte(MSG_ONE, 41);
-			qc::WriteByte (G->TRUE_, 41.0f);
+			qc::WriteByte (them, 41.0f);
 			// WriteString(MSG_ONE, h);
-			qc::WriteString (G->TRUE_, h);
+			qc::WriteString (them, h);
 		}
 		// t = t._next;
 		t = E (t)->_next.ofs ();
@@ -1058,23 +921,23 @@ void UpdateClient (Ent who)
 	QCPP_VM ();
 	const FnFrame frame (fnum::UpdateClient);
 	// WriteByte(MSG_ALL, SVC_UPDATENAME);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_HORN_OF_CONJURING_);
+	qc::WriteByte (to::everyone (), G->IID_HORN_OF_CONJURING_);
 	// WriteByte(MSG_ALL, who.b_clientno);
-	qc::WriteByte (G->VR_ATT_DAGGER_, E (who)->b_clientno);
+	qc::WriteByte (to::everyone (), E (who)->b_clientno);
 	// WriteString (MSG_ALL, who.netname);
-	qc::WriteString (G->VR_ATT_DAGGER_, E (who)->netname);
+	qc::WriteString (to::everyone (), E (who)->netname);
 	// WriteByte(MSG_ALL, SVC_UPDATECOLORS);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_PARTICLE_PRESET_CONTACTSPARKS_);
+	qc::WriteByte (to::everyone (), G->QVR_PARTICLE_PRESET_CONTACTSPARKS_);
 	// WriteByte(MSG_ALL, who.b_clientno);
-	qc::WriteByte (G->VR_ATT_DAGGER_, E (who)->b_clientno);
+	qc::WriteByte (to::everyone (), E (who)->b_clientno);
 	// WriteByte(MSG_ALL, who.b_shirt * 16 + who.b_pants);
-	qc::WriteByte (G->VR_ATT_DAGGER_, (E (who)->b_shirt * 16.0f) + E (who)->b_pants);
+	qc::WriteByte (to::everyone (), (E (who)->b_shirt * 16.0f) + E (who)->b_pants);
 	// WriteByte(MSG_ALL, SVC_UPDATEFRAGS);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->VR_GRAB_GRENADE_POUCH_);
+	qc::WriteByte (to::everyone (), G->VR_GRAB_GRENADE_POUCH_);
 	// WriteByte(MSG_ALL, who.b_clientno);
-	qc::WriteByte (G->VR_ATT_DAGGER_, E (who)->b_clientno);
+	qc::WriteByte (to::everyone (), E (who)->b_clientno);
 	// WriteShort (MSG_ALL, who.frags);
-	qc::WriteShort (G->VR_ATT_DAGGER_, E (who)->frags);
+	qc::WriteShort (to::everyone (), E (who)->frags);
 	// };
 }
 
@@ -1214,25 +1077,25 @@ void DeveloperLightning (Ent e1, Ent e2, float flag)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DeveloperLightning);
 	// WriteByte(MSG_BROADCAST, 23);
-	qc::WriteByte (G->cVR_OffHand, 23.0f);
+	qc::WriteByte (to::everyoneLossy (), 23.0f);
 	// if(flag)
 	if (flag != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, 6);
-		qc::WriteByte (G->cVR_OffHand, 6.0f);
+		qc::WriteByte (to::everyoneLossy (), 6.0f);
 		// else
 		// WriteByte(MSG_BROADCAST, 13);
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, 13.0f);
+		qc::WriteByte (to::everyoneLossy (), 13.0f);
 		// WriteEntity(MSG_BROADCAST, e2);
 	}
-	qc::WriteEntity (G->cVR_OffHand, e2);
+	qc::WriteEntity (to::everyoneLossy (), e2);
 	// WriteVec3(MSG_BROADCAST, e1.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (e1)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (e1)->origin);
 	// WriteVec3(MSG_BROADCAST, e2.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (e2)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (e2)->origin);
 	// };
 }
 
@@ -1965,54 +1828,6 @@ void sound_pitch ()
 {
 	float* const qg = qcvm->globals;
 	qc::sound_pitch (Ent (I (OFS_PARM0)), F (OFS_PARM1), Str (I (OFS_PARM2)), F (OFS_PARM3), F (OFS_PARM4), F (OFS_PARM5));
-	QCPP_DONEG ();
-}
-void WriteByte ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteByte (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void WriteChar ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteChar (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void WriteShort ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteShort (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void WriteLong ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteLong (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void WriteCoord ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteCoord (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void WriteAngle ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteAngle (F (OFS_PARM0), F (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void WriteString ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteString (F (OFS_PARM0), Str (I (OFS_PARM1)));
-	QCPP_DONEG ();
-}
-void WriteEntity ()
-{
-	float* const qg = qcvm->globals;
-	qc::WriteEntity (F (OFS_PARM0), Ent (I (OFS_PARM1)));
 	QCPP_DONEG ();
 }
 void botcam ()

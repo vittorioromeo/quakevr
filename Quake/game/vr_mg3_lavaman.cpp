@@ -10,6 +10,7 @@
 #include "gview/vr_mg3_lavaman.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -92,7 +93,7 @@ void lavaman_force_death ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// self.use = SUB_Null;

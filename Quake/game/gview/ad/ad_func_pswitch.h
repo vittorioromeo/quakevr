@@ -12,9 +12,7 @@ struct qgv_ad_ad_func_pswitch
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[49];
-	game::Ent msg_entity; // 81
-	int _82[534];
+	int _32[584];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618

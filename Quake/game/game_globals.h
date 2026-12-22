@@ -59,8 +59,7 @@ struct qglobals
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	game::Ent msg_entity; // 81
-	int _82[2];
+	int _81[3];
 	game::Fn PlayerPreThink; // 84
 	game::Fn PlayerPostThink; // 85
 	int _86[1];
@@ -16124,13 +16123,7 @@ struct qglobals
 	game::Fn bot_heard; // 23663
 	game::Fn sound; // 23664
 	game::Fn sound_pitch; // 23665
-	game::Fn WriteByte; // 23666
-	game::Fn WriteShort; // 23667
-	game::Fn WriteLong; // 23668
-	game::Fn WriteCoord; // 23669
-	game::Fn WriteAngle; // 23670
-	game::Fn WriteString; // 23671
-	game::Fn WriteEntity; // 23672
+	int _23666[7];
 	game::Fn botcam; // 23673
 	game::Fn botcam_u; // 23674
 	game::Fn ClientFixRankings; // 23675

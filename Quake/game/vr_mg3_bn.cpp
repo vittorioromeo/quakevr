@@ -11,6 +11,7 @@
 #include "gview/vr_mg3_bn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -268,11 +269,11 @@ void MG3_LaserAltTouch ()
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
-		qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 		// WriteVec3(MSG_BROADCAST, org);
-		bi::WriteVec3 (G->cVR_OffHand, org);
+		qc::WriteVec3 (to::everyoneLossy (), org);
 		// VR_Proj_End();
 	}
 	qc::VR_Proj_End ();

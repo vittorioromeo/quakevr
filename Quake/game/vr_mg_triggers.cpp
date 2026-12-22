@@ -11,6 +11,7 @@
 #include "gview/vr_mg_triggers.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -896,25 +897,25 @@ void MG_play_lightning ()
 			qc::sound (Ent (t), G->cVR_OffHand, Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, G->TRUE_);
 		}
 		// WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (MSG_BROADCAST, self.style);
-		qc::WriteByte (G->cVR_OffHand, E (G->self)->style);
+		qc::WriteByte (to::everyoneLossy (), E (G->self)->style);
 		// WriteEntity (MSG_BROADCAST, t);
-		qc::WriteEntity (G->cVR_OffHand, Ent (t));
+		qc::WriteEntity (to::everyoneLossy (), Ent (t));
 		// WriteByte(MSG_BROADCAST, 0); // Native VR beam protocol disambiguator; world endpoint, no hand remap.
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteCoord (MSG_BROADCAST, startpos_x);
-		qc::WriteCoord (G->cVR_OffHand, startpos.x);
+		qc::WriteCoord (to::everyoneLossy (), startpos.x);
 		// WriteCoord (MSG_BROADCAST, startpos_y);
-		qc::WriteCoord (G->cVR_OffHand, startpos.y);
+		qc::WriteCoord (to::everyoneLossy (), startpos.y);
 		// WriteCoord (MSG_BROADCAST, startpos_z);
-		qc::WriteCoord (G->cVR_OffHand, startpos.z);
+		qc::WriteCoord (to::everyoneLossy (), startpos.z);
 		// WriteCoord (MSG_BROADCAST, endpos_x);
-		qc::WriteCoord (G->cVR_OffHand, endpos.x);
+		qc::WriteCoord (to::everyoneLossy (), endpos.x);
 		// WriteCoord (MSG_BROADCAST, endpos_y);
-		qc::WriteCoord (G->cVR_OffHand, endpos.y);
+		qc::WriteCoord (to::everyoneLossy (), endpos.y);
 		// WriteCoord (MSG_BROADCAST, endpos_z);
-		qc::WriteCoord (G->cVR_OffHand, endpos.z);
+		qc::WriteCoord (to::everyoneLossy (), endpos.z);
 		// if(self.dmg)
 		if (E (G->self)->dmg != 0.0f)
 		{
@@ -1386,11 +1387,11 @@ void MG_trigger_explosion_activate ()
 		qc::T_RadiusDamage (G->self, G->world, 120.0f, G->self);
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };

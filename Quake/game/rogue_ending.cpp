@@ -8,6 +8,7 @@
 #include "gview/rogue_ending.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -117,9 +118,9 @@ void ending_for_coop (Ent self)
 	// setorigin(self, self.origin + '0 0 48');
 	bi::setorigin (self, self->origin + glm::vec3 (0.0f, 0.0f, 48.0f));
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "You have destroyed Quake's\nTemporal Teleporter. His assault\non Time has been defeated.");
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::you_have_destroyed_quake_s_nl);
+	qc::WriteString (to::everyone (), qstr::you_have_destroyed_quake_s_nl);
 	// ending_remove_stuff();
 	qc::ending_remove_stuff ();
 	// theMachine.think = time_crash_think;
@@ -148,9 +149,9 @@ void xpackEnding (Ent self)
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_PLASMA_GUN_);
+	qc::WriteByte (to::everyone (), G->IID_PLASMA_GUN_);
 	// WriteString (MSG_ALL, "");
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::empty);
+	qc::WriteString (to::everyone (), qstr::empty);
 	// cameraview = find(world, targetname, "cameraview");
 	cameraview = bi::find (G->world, fld::targetname, qstr::cameraview).ofs ();
 	// if(cameraview == world)
@@ -260,15 +261,15 @@ void ending_remove_stuff ()
 	// curEnt = find(world, classname, "item_time_core");
 	curEnt = bi::find (G->world, fld::classname, qstr::item_time_core).ofs ();
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, curEnt.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (curEnt)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (curEnt)->origin);
 	// WriteByte(MSG_BROADCAST, 230);
-	qc::WriteByte (G->cVR_OffHand, 230.0f);
+	qc::WriteByte (to::everyoneLossy (), 230.0f);
 	// WriteByte(MSG_BROADCAST, 5);
-	qc::WriteByte (G->cVR_OffHand, 5.0f);
+	qc::WriteByte (to::everyoneLossy (), 5.0f);
 	// curEnt.think = SUB_Remove;
 	Ent (curEnt).set (&qfields::think, G->SUB_Remove);
 	// curEnt.nextthink = time + 0.1;
@@ -368,9 +369,9 @@ void actor_fire1 (Ent self)
 	// VR_LaunchRocket(self, self.origin + v_forward * 8 + '0 0 16', v_forward);
 	qc::VR_LaunchRocket (self, (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f), G->v_forward);
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 	// WriteString (MSG_ALL, "\nFinally, Quake's Temporal Teleporter\nyields to your assault. A high\npitched scream emits from the\ndevastated device as stressed stee
-	qc::WriteString (G->VR_ATT_DAGGER_, qstr::nl_finally_quake_s_temporal_teleporter);
+	qc::WriteString (to::everyone (), qstr::nl_finally_quake_s_temporal_teleporter);
 	// };
 }
 

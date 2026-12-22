@@ -12,6 +12,7 @@
 #include "gview/hip_items.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -555,11 +556,11 @@ void spikemine_Touch ()
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
 	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// sound(self, CHAN_VOICE, "misc/null.wav", 1, ATTN_NORM);
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, G->TRUE_);
 	// self.velocity = '0 0 0';
@@ -703,17 +704,17 @@ void SpawnLightningThink ()
 	if (QI (t0))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity(MSG_BROADCAST, self);
-		qc::WriteEntity (G->cVR_OffHand, G->self);
+		qc::WriteEntity (to::everyoneLossy (), G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 		// WriteVec3(MSG_BROADCAST, self.oldorigin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->oldorigin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->oldorigin);
 	}
 	// LightningDamage(self.origin, self.oldorigin, self.lastvictim, self.dmg);
 	qc::LightningDamage (E (G->self)->origin,
@@ -826,17 +827,17 @@ void trap_lightning_use ()
 	if (QI (t1))
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity(MSG_BROADCAST, self);
-		qc::WriteEntity (G->cVR_OffHand, G->self);
+		qc::WriteEntity (to::everyoneLossy (), G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteVec3(MSG_BROADCAST, p1);
-		bi::WriteVec3 (G->cVR_OffHand, p1);
+		qc::WriteVec3 (to::everyoneLossy (), p1);
 		// WriteVec3(MSG_BROADCAST, p2);
-		bi::WriteVec3 (G->cVR_OffHand, p2);
+		qc::WriteVec3 (to::everyoneLossy (), p2);
 		// LightningDamage(p1, p2, self, self.dmg);
 		qc::LightningDamage (p1, p2, G->self, E (G->self)->dmg);
 		// };
@@ -1197,17 +1198,17 @@ void TeslaLightningThink ()
 		return;
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity (G->cVR_OffHand, G->self);
+	qc::WriteEntity (to::everyoneLossy (), G->self);
 	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
-	bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+	qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
 	// LightningDamage(self.origin, trace_endpos, self.lastvictim, self.dmg);
 	qc::LightningDamage (E (G->self)->origin, G->trace_endpos, Ent (QI (E (G->self)->lastvictim.bits ())), E (G->self)->dmg);
 	// self.nextthink = time + 0.1;

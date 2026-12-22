@@ -8,6 +8,7 @@
 #include "gview/ad/ad_traps.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -267,24 +268,24 @@ void ad_trap_shooter_fire ()
 			qc::ad_particle_explode (game::self (), G->trace_endpos, 5.0f + t0, 1.0f, G->FL_CLIENT_, G->QVR_VRBITS0_HANDSTRACKED_);
 		}
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, self.lip);
-		qc::WriteByte (G->cVR_OffHand, E (G->self)->lip);
+		qc::WriteByte (to::everyoneLossy (), E (G->self)->lip);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity (G->cVR_OffHand, G->self);
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteEntity (to::everyoneLossy (), G->self);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, ad_lightn_start_x);
-		qc::WriteCoord (G->cVR_OffHand, ad_lightn_start.x);
+		qc::WriteCoord (to::everyoneLossy (), ad_lightn_start.x);
 		// WriteCoord (ad_MSG_BROADCAST, ad_lightn_start_y);
-		qc::WriteCoord (G->cVR_OffHand, ad_lightn_start.y);
+		qc::WriteCoord (to::everyoneLossy (), ad_lightn_start.y);
 		// WriteCoord (ad_MSG_BROADCAST, ad_lightn_start_z);
-		qc::WriteCoord (G->cVR_OffHand, ad_lightn_start.z);
+		qc::WriteCoord (to::everyoneLossy (), ad_lightn_start.z);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_x);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.x);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.x);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_y);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.y);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.y);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.z);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 		// ad_LightningDamage (ad_lightn_start, trace_endpos, self, self.dmg);
 		qc::ad_LightningDamage (ad_lightn_start, G->trace_endpos, G->self, E (G->self)->dmg);
 	}

@@ -15,6 +15,7 @@
 #include "gview/vr_arena.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "../vr/tunables/vr_tunables_misc_a.hpp"
 
@@ -11679,11 +11680,11 @@ void VR_ARENA_Tfog (glm::vec3 xAt)
 	const FnFrame frame (fnum::VR_ARENA_Tfog);
 	int s;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteVec3(MSG_BROADCAST, xAt);
-	bi::WriteVec3 (G->cVR_OffHand, xAt);
+	qc::WriteVec3 (to::everyoneLossy (), xAt);
 	// entity s = spawn();
 	s = bi::spawn ().ofs ();
 	// setorigin(s, xAt);

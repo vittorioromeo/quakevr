@@ -7,6 +7,7 @@
 #include "gview/ad/ad_ai_ammoresist.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -227,24 +228,24 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 	// sound (ad_targ, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
 	qc::sound (ad_targ, G->TRUE_, game::Str (G->ad_SOUND_AXE_STONE), 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
 	{
-		qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+		qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 	}
-	qc::WriteCoord (G->cVR_OffHand, ad_org.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 	// if (random() < 0.5) ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
@@ -295,24 +296,24 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 	if (QI (t0))
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
 		{
-			qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+			qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 			// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 		}
 		else
 		{
-			qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 			// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 		}
-		qc::WriteCoord (G->cVR_OffHand, ad_org.x);
+		qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
-		qc::WriteCoord (G->cVR_OffHand, ad_org.y);
+		qc::WriteCoord (to::everyoneLossy (), ad_org.y);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
-		qc::WriteCoord (G->cVR_OffHand, ad_org.z);
+		qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 		// if (random() < 0.5) ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
@@ -357,24 +358,24 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 		qc::sound (ad_targ, G->VR_ATT_DAGGER_, E (ad_targ)->ad_pain_sound, 1.0f, G->TRUE_);
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
 	{
-		qc::WriteByte (G->cVR_OffHand, G->cVR_OffHand);
+		qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 	}
-	qc::WriteCoord (G->cVR_OffHand, ad_org.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 	// if (random() < 0.5) ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))

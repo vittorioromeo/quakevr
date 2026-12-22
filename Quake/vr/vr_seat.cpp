@@ -505,7 +505,9 @@ void testViewHud()
         check(s1.hud.showscores && !s0.hud.showscores, "+showscores in seat 1: seat 1's scores shown, seat 0's not");
         run("-showscores");
         run("vr_comfort_fade 2");
-        check(s1.view.comfort.fadeEnd - s1.view.comfort.fadeStart == 2.0 && s0.view.comfort.fadeEnd == view0.comfort.fadeEnd,
+        check(s1.view.comfort.fadeEnd - s1.view.comfort.fadeStart > 1.999 &&
+                  s1.view.comfort.fadeEnd - s1.view.comfort.fadeStart < 2.001 &&
+                  s0.view.comfort.fadeEnd == view0.comfort.fadeEnd,
               "a scripted teleport darkens only the receiving seat");
         run("v_cshift 10 20 30 40");
         check(s1.view.contents.destcolor[1] == 20 && s1.view.contents.percent == 40 &&

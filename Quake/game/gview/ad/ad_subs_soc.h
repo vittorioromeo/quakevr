@@ -23,9 +23,7 @@ struct qgv_ad_ad_subs_soc
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[7];
-	game::Ent msg_entity; // 81
-	int _82[534];
+	int _74[542];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618

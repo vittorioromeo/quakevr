@@ -11,6 +11,7 @@
 #include "gview/vr_quoth.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -564,11 +565,11 @@ void VR_Quoth_SpawnOne ()
 	if ((float)((int)E (m)->flags & (int)G->FL_MONSTER_) != 0.0f)
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyone (), G->IID_EMPATHY_SHIELDS_);
 		// WriteLong(MSG_ALL, total_monsters);
-		qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+		qc::WriteLong (to::everyone (), G->total_monsters);
 	}
 	// spawn_tfog(m.origin);
 	qc::spawn_tfog (E (m)->origin);

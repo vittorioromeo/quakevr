@@ -10,6 +10,7 @@
 #include "gview/ad/ad_mon_boil.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -1201,33 +1202,33 @@ void ad_boil_explode ()
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-		qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		// WriteByte (ad_MSG_BROADCAST, 51);
-		qc::WriteByte (G->cVR_OffHand, 51.0f);
+		qc::WriteByte (to::everyoneLossy (), 51.0f);
 		// WriteByte (ad_MSG_BROADCAST, 8);
-		qc::WriteByte (G->cVR_OffHand, 8.0f);
+		qc::WriteByte (to::everyoneLossy (), 8.0f);
 		// else {
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		// if (self.healamount > 0) ad_DropHealthpack();
 	}
 	if (E (G->self)->healamount > 0.0f)

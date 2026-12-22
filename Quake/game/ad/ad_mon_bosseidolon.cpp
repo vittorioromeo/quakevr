@@ -8,6 +8,7 @@
 #include "gview/ad/ad_mon_bosseidolon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1094,24 +1095,24 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity (G->cVR_OffHand, G->self);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), G->self);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment)->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment)->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment)->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.z);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment2.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment2)->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment2)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment2.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment2)->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment2)->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment2.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, E (self->ad_attachment2)->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment2)->origin.z);
 	// };
 }
 
@@ -1424,19 +1425,19 @@ void ad_eidolon_explode ()
 	// ad_entity_hide(self);
 	qc::ad_entity_hide (G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// WriteByte (ad_MSG_BROADCAST, 35);
-	qc::WriteByte (G->cVR_OffHand, 35.0f);
+	qc::WriteByte (to::everyoneLossy (), 35.0f);
 	// WriteByte (ad_MSG_BROADCAST, 8);
-	qc::WriteByte (G->cVR_OffHand, 8.0f);
+	qc::WriteByte (to::everyoneLossy (), 8.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_PLASMA_BIG, self.origin, "eidolon/explode_death.wav");
 	qc::ad_SpawnExplosion (G->IID_HORN_OF_CONJURING_, self->origin, qstr::eidolon_explode_death_wav);
 	// self.max_health = ad_MON_GIBEXPLOSION;
@@ -1515,24 +1516,24 @@ void ad_eidolon_die2 ()
 		// traceline(self.pos1, self.pos1 + self.ad_pos3 * 600, ad_FALSE, self);
 		bi::traceline (self->pos1, self->pos1 + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity (G->cVR_OffHand, G->self);
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteEntity (to::everyoneLossy (), G->self);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_x);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.x);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.x);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_y);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.y);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.y);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.z);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 		// if (random() < 0.5) {
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
