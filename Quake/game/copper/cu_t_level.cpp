@@ -8,6 +8,7 @@
 #include "gview/copper/cu_t_level.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -145,18 +146,18 @@ void cu_ExitIntermission ()
 	if (G->cu_intermission == 2.0f)
 	{
 		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+		qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 		// WriteByte (cu_MSG_ALL, 2);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+		qc::WriteByte (to::everyone (), 2.0f);
 		// WriteByte (cu_MSG_ALL, 3);
-		qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+		qc::WriteByte (to::everyone (), 3.0f);
 		// if (cu_inter_text != cu_string_null)
 		if (QI (QCPP_SNE (G->cu_inter_text, G->cu_string_null)))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, cu_inter_text);
-			qc::WriteString (G->VR_ATT_DAGGER_, G->cu_inter_text);
+			qc::WriteString (to::everyone (), G->cu_inter_text);
 			// return;
 			return;
 		}
@@ -168,16 +169,16 @@ void cu_ExitIntermission ()
 			if (!QI (t0))
 			{
 				// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-				qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+				qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 				// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-				qc::WriteString (G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous);
+				qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous);
 				// return;
 				return;
 			}
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous_2);
+			qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous_2);
 			// return;
 			return;
 		}
@@ -185,9 +186,9 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e2m6_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::the_rune_of_black_magic_throbs);
+			qc::WriteString (to::everyone (), qstr::the_rune_of_black_magic_throbs);
 			// return;
 			return;
 		}
@@ -195,9 +196,9 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e3m6_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::the_charred_viscera_of_diabolic_horrors);
+			qc::WriteString (to::everyone (), qstr::the_charred_viscera_of_diabolic_horrors);
 			// return;
 			return;
 		}
@@ -205,9 +206,9 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m7_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::despite_the_awful_might_of_the);
+			qc::WriteString (to::everyone (), qstr::despite_the_awful_might_of_the);
 			// return;
 			return;
 		}
@@ -222,7 +223,7 @@ void cu_ExitIntermission ()
 		if (!QI (t0))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_SELLSCREEN);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_MULTI_ROCKET_);
+			qc::WriteByte (to::everyone (), G->IID_MULTI_ROCKET_);
 			// return;
 			return;
 		}
@@ -230,9 +231,9 @@ void cu_ExitIntermission ()
 		if ((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) == G->VR_GRAB_AMMO_POUCH_)
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString (cu_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::now_you_have_all_four_runes);
+			qc::WriteString (to::everyone (), qstr::now_you_have_all_four_runes);
 			// return;
 			return;
 		}
@@ -616,15 +617,15 @@ void cu_execute_changelevel ()
 		G->cu_intermission_exittime = G->time + 2.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
 	}
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte (cu_MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// WriteByte (cu_MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// cu_move_players_to_intermission();
 	qc::cu_move_players_to_intermission ();
 	// WriteByte (cu_MSG_ALL, cu_SVC_INTERMISSION);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_NAILGUN_);
 	// }
 }
 

@@ -16,8 +16,7 @@ struct qgv_vr_mg3_slime
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
+	int _62[555];
 	float TRUE_; // 617
 	float VR_ATT_DAGGER_; // 618
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619

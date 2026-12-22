@@ -72,7 +72,7 @@ readable rewrite (section 5) must keep by hand.
   with the extension check, Tracy zone and profiler timing; a NULL function value is the "NULL function" error.
 - **Function values:** `think`/`touch`/`use`/`th_*` fields and function globals hold progs function indexes; saves
   store them by name (`ED_ParseEpair` looks the name up); spawn functions by classname (`ED_LoadFromFile`).
-- **Globals the engine sets:** `self`, `other`, `time`, `world`, `msg_entity`, parm1-16... (globalvars_t at fixed
+- **Globals the engine sets:** `self`, `other`, `time`, `world`, parm1-16... (globalvars_t at fixed
   offsets), plus ~40 found by name (vr_progs.cpp). Saved globals: DEF_SAVEGLOBAL defs, by name.
 - **Limits and errors:** the runaway limit (0x1000000 statements per outermost or nested run), stack depth
   (MAX_STACK_DEPTH), locals stack size; PR_RunError prints `xstatement` and the stack (`xstatement` set at calls,

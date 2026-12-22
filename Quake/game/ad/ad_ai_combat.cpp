@@ -12,6 +12,7 @@
 #include "gview/ad/ad_ai_combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_gibblast.h"
 #include "../vr_radiuslist.h"
 
@@ -213,7 +214,7 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 				// killed_monsters = killed_monsters + 1;
 				G->killed_monsters = G->killed_monsters + 1.0f;
 				// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-				qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+				qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 			}
 			// ad_ClientObituary(self, ad_attacker);
 			qc::ad_ClientObituary (G->self, ad_attacker);
@@ -246,7 +247,7 @@ void ad_Killed (Ent ad_targ, Ent ad_attacker)
 				// killed_monsters = killed_monsters + 1;
 				G->killed_monsters = G->killed_monsters + 1.0f;
 				// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-				qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+				qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 				// self.ad_th_die ();
 				QCALLD (E (G->self)->ad_th_die);
 			}

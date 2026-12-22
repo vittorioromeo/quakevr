@@ -299,7 +299,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"floattext", nullptr, 0},
 	{"viewmessage", nullptr, 0},
 	{"navplace", nullptr, 0},
-	{"WriteVec3", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: WriteVec3: vr_to.h)
 	{"highlighting", nullptr, 0},
 	{"highlight", nullptr, 0},
 	{"stealthlight", nullptr, 0},
@@ -9469,14 +9469,14 @@ static const QCppFunction qcpp_functions[] = {
 	{"", nullptr, -44},
 	{"", nullptr, -73},
 	{"", nullptr, -78},
-	{"", nullptr, -52},
-	{"", nullptr, -53},
-	{"", nullptr, -54},
-	{"", nullptr, -55},
-	{"", nullptr, -56},
-	{"", nullptr, -57},
-	{"", nullptr, -58},
-	{"", nullptr, -59},
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
+	{"", nullptr, 0}, // (review1222: FrikBot's frik_Write*: vr_to.h)
 	{"", nullptr, -73},
 	{"stuffcmd", &qct::stuffcmd},
 	{"setspawnparms", &qct::setspawnparms},
@@ -9486,14 +9486,14 @@ static const QCppFunction qcpp_functions[] = {
 	{"bot_heard", &qct::bot_heard},
 	{"sound", &qct::sound},
 	{"sound_pitch", &qct::sound_pitch},
-	{"WriteByte", &qct::WriteByte},
-	{"WriteChar", &qct::WriteChar},
-	{"WriteShort", &qct::WriteShort},
-	{"WriteLong", &qct::WriteLong},
-	{"WriteCoord", &qct::WriteCoord},
-	{"WriteAngle", &qct::WriteAngle},
-	{"WriteString", &qct::WriteString},
-	{"WriteEntity", &qct::WriteEntity},
+	{"", nullptr}, // (review1222: WriteByte: vr_to.h)
+	{"", nullptr}, // (review1222: WriteChar: vr_to.h)
+	{"", nullptr}, // (review1222: WriteShort: vr_to.h)
+	{"", nullptr}, // (review1222: WriteLong: vr_to.h)
+	{"", nullptr}, // (review1222: WriteCoord: vr_to.h)
+	{"", nullptr}, // (review1222: WriteAngle: vr_to.h)
+	{"", nullptr}, // (review1222: WriteString: vr_to.h)
+	{"", nullptr}, // (review1222: WriteEntity: vr_to.h)
 	{"botcam", &qct::botcam},
 	{"botcam_u", &qct::botcam_u},
 	{"ClientFixRankings", &qct::ClientFixRankings},

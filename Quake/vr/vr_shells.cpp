@@ -11,6 +11,7 @@
 // (enterLiquid), and the liquid takes most of its speed: it then sinks slowly.
 
 #include "q_types.h"
+#include "vr_clientstamp.hpp"
 #include "vr_hand.hpp"
 #include "vr_random.hpp"
 #include "vr_mem.hpp"
@@ -49,6 +50,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_flatreload.hpp"
 #include "vr_flick.hpp"
+#include "vr_framestep.hpp"
 #include "vr_gunsfx.hpp"
 #include "vr_hands.hpp"
 #include "vr_gunfx.hpp"
@@ -63,7 +65,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -256,16 +257,14 @@ struct Track
 Shell               shells[maxShells];
 za::Vector<Pending> pending;
 // Each seat's hands' ports (splitscreen: its own casings leave its own weapons) and the frame it last ran its casings in.
-Track  tracks[seat::maxSeats][2];
-double lastRun                   = -1.0;
-int    lastFrame[seat::maxSeats] = {-1, -1, -1, -1};
+Track tracks[seat::maxSeats][2];
 
 [[nodiscard]] Track (&seatTracks())[2]
 {
     return tracks[seat::current().index];
 }
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run
+za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
 
 [[nodiscard]] glm::vec3 onSphere()
 {
@@ -739,9 +738,9 @@ void tink(Shell& s, float impact, const glm::vec3& normal)
 // enterLiquid's limits: at most a few splashes and two sounds each tenth of a second (cl.time), never the same plip twice.
 struct Landings
 {
-    double window   = -1.0;
-    int    splashes = 0, sounds = 0;
-    int    lastPlip = -1;
+    ClientStamp window;
+    int         splashes = 0, sounds = 0;
+    int         lastPlip = -1;
 };
 Landings landings;
 
@@ -758,12 +757,12 @@ void enterLiquid(Shell& s, glm::vec3 dry, glm::vec3 wet)
     const float     strength = za::clamp((speed / upm - 0.5f) / 3.5f, 0.f, 1.f); // 0.5 .. 4 m/s
     const glm::vec3 dir      = speed > 1e-3f ? s.vel / speed : glm::vec3{0.f, 0.f, -1.f};
 
-    double& window   = landings.window;
-    int&    splashes = landings.splashes;
-    int&    sounds   = landings.sounds;
-    if (cl.time - window > 0.1 || cl.time < window)
+    auto& window   = landings.window;
+    int&  splashes = landings.splashes;
+    int&  sounds   = landings.sounds;
+    if (!window.within(0.1))
     {
-        window   = cl.time;
+        window.mark();
         splashes = sounds = 0;
     }
     const bool splashed = splashes < 4;
@@ -1074,17 +1073,10 @@ void parseEjectOther()
     pending.pushBack(p);
 }
 
-void frame(const view::ViewEntity (&weapons)[2])
+void step(const SeatStep& own, const view::ViewEntity (&weapons)[2])
 {
-    // Splitscreen: each drawn seat's pass ejects its own casings (its own weapons) and draws them all into its client's
-    // scene; the first drawn seat this frame runs them (one seat: as before).
-    const int seatNow = seat::current().index;
-    if (lastFrame[seatNow] == host_framecount)
-    {
-        return;
-    }
-    lastFrame[seatNow] = host_framecount;
-    QVR_PROFILE("shells");
+    QVR_PROFILE("shells ejected");
+    const int seatNow = own.ctx().index();
 
     trackPorts(weapons);
 
@@ -1182,28 +1174,20 @@ void frame(const view::ViewEntity (&weapons)[2])
             i++;
         }
     }
+}
 
-    const bool  runs = seat::sharedFxFirst(seat::SharedFx::Shells);
-    const float dt   = !runs ? 0.f : lastRun >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - lastRun, 0.05)) : 0.f;
-    if (runs)
-    {
-        lastRun = cl.time;
-    }
+void step(const WorldStep& now)
+{
+    QVR_PROFILE("shells");
+    const float dt   = now.seconds(0.05);
     const float life = za::max(vr_shells_life.value, 1.f);
-
-    qmodel_t* models[za::getArraySize(kindModels)];
-    for (za::SizeT k = 0; k < za::getArraySize(kindModels); k++)
-    {
-        models[k] = view::viewModel(kindModels[k]); // (Mod_ForName's, kept: not looked up by name every frame)
-    }
-
     for (Shell& s : shells)
     {
         if (!s.active)
         {
             continue;
         }
-        if (runs && (!vr_shells.value || cl.time - s.born > life || cl.time < s.born))
+        if (!vr_shells.value || now.now() - s.born > life || now.now() < s.born)
         {
             s.active = false;
             continue;
@@ -1223,7 +1207,23 @@ void frame(const view::ViewEntity (&weapons)[2])
                 fly(s, dt);
             }
         }
-        addToScene(s, models[s.kind], life);
+    }
+}
+
+void draw()
+{
+    const float life = za::max(vr_shells_life.value, 1.f);
+    qmodel_t*   models[za::getArraySize(kindModels)];
+    for (za::SizeT k = 0; k < za::getArraySize(kindModels); k++)
+    {
+        models[k] = view::viewModel(kindModels[k]); // (Mod_ForName's, kept: not looked up by name every frame)
+    }
+    for (Shell& s : shells)
+    {
+        if (s.active)
+        {
+            addToScene(s, models[s.kind], life);
+        }
     }
 }
 
@@ -1269,7 +1269,6 @@ void clear()
             t = Track{};
         }
     }
-    lastRun = -1.0;
 }
 
 namespace
@@ -1284,7 +1283,6 @@ static mem::Reset shellsViewReset{"shells view",
 {
     for (Track& t : seatTracks())
         t = Track{};
-    lastFrame[CL_SeatIndex()] = -1;
 }}; // seat-shared: registration
 
 } // namespace

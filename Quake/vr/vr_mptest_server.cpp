@@ -1,5 +1,10 @@
 #include "vr_agshotmeasure.hpp"
 #include "vr_pose_hosts.hpp"
+namespace to
+{
+void test_f(); // (Quake/game/vr_to_test.cpp)
+}
+
 namespace qvr::actor
 {
 extern const Tools tools;
@@ -276,6 +281,9 @@ extern "C" void VR_MpTestInit(void)
     qvr::mptest::initInbox();
     qvr::predict::initMoveTrace();
     Cmd_AddCommand("vr_mp_after", after_f);
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_msgto_test", to::test_f);
+#endif
     if (isDedicated)
     {
         Cmd_AddCommand("vr_mp_status", dedicatedStatus);

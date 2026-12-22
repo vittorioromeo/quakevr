@@ -1293,6 +1293,29 @@ bool alive(const Map* m, za::U32 serial)
     return false;
 }
 
+namespace
+{
+constexpr double forgetHold = 0.35; // seconds a changed runtime brush's ledges are not made again (rebuildHeld)
+
+[[nodiscard]] bool heldAt(double forgotten, double now)
+{
+    return now >= forgotten && now - forgotten < forgetHold;
+}
+} // namespace
+
+bool rebuildHeld()
+{
+    const double now = Sys_DoubleTime();
+    for (const auto& [name, at] : cache.forgottenAt)
+    {
+        if (heldAt(at, now))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 const Map* of(const qmodel_t* model)
 {
     if (!fromThisMap(model))
@@ -1310,9 +1333,8 @@ const Map* of(const qmodel_t* model)
         // so grenade barrages do not stall the main thread rebuilding mid-blast groups.
         if (Mod_IsRuntimeBrush(model))
         {
-            const auto   fit = cache.forgottenAt.find(za::StringView{model->name});
-            const double now = Sys_DoubleTime();
-            if (fit != cache.forgottenAt.end() && now >= fit->second && (now - fit->second) < 0.35)
+            const auto fit = cache.forgottenAt.find(za::StringView{model->name});
+            if (fit != cache.forgottenAt.end() && heldAt(fit->second, Sys_DoubleTime()))
             {
                 return nullptr;
             }

@@ -1,5 +1,6 @@
 // vr_lancecharge.cpp -- Dwell's Crystal Lance's charged shot as drawn and heard (vr_lancecharge.hpp).
 
+#include "vr_clientstamp.hpp"
 #include "vr_lancecharge.hpp"
 #include "q_types.h"
 #include <stdlib.h>
@@ -67,18 +68,18 @@ const glm::vec3  paleViolet{0.88f, 0.75f, 1.f};
 // One player's charge in one hand.
 struct Charge
 {
-    bool       charging{false};
-    double     start{-1.0};  // cl.time it began
-    float      seconds{1.f}; // to full (the server's vr_dw_lance_charge)
-    float      level{0.f};   // drawn: 0 .. 1
-    float      fade{0.25f};  // s from full to none once let go
-    float      owed{0.f};    // sparks owed (a fraction carried to the next frame)
-    double     last{-1.0};   // the frame last drawn
-    channel_t* ch{nullptr};
-    bool       logFired{false}; // vr_debug_gunfx: where it fired from to print (its bolt's start: boltStart)
-    double     fired{-1.0};     // cl.time it last fired (yours: shake's)
-    double     buzzNext{-1.0};  // yours: the charge's next buzz
-    double     lost{-1.0};      // cl.time its Lance was first found nowhere (-1: drawn)
+    bool        charging{false};
+    double      start{-1.0};  // cl.time it began
+    float       seconds{1.f}; // to full (the server's vr_dw_lance_charge)
+    float       level{0.f};   // drawn: 0 .. 1
+    float       fade{0.25f};  // s from full to none once let go
+    float       owed{0.f};    // sparks owed (a fraction carried to the next frame)
+    double      last{-1.0};   // the frame last drawn
+    channel_t*  ch{nullptr};
+    bool        logFired{false}; // vr_debug_gunfx: where it fired from to print (its bolt's start: boltStart)
+    double      fired{-1.0};     // cl.time it last fired (yours: shake's)
+    ClientStamp buzzed;          // yours: the charge's last buzz
+    double      lost{-1.0};      // cl.time its Lance was first found nowhere (-1: drawn)
 };
 
 // An armed humanoid's Lance charging: its prop's.
@@ -580,9 +581,9 @@ static void chargeFrame(Charge& c, int p, int hand, const Drawn& drawn)
     }
     const float k = c.level * c.level * (3.f - 2.f * c.level); // (eased in and out)
     // Your hand's buzz as it charges (lance3): a light one growing with the charge, renewed every 50 ms.
-    if (p == cl.viewentity && c.charging && vr_dw_lance_haptic_charge.value > 0.f && cl.time >= c.buzzNext)
+    if (p == cl.viewentity && c.charging && vr_dw_lance_haptic_charge.value > 0.f && !c.buzzed.within(0.05))
     {
-        c.buzzNext = cl.time + 0.05;
+        c.buzzed.mark();
         haptics::pulse(hand, 0.06f, za::min(vr_dw_lance_haptic_charge.value, 1.f) * (0.25f + 0.75f * k), 140.f);
         st().buzzes++;
     }

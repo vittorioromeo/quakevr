@@ -13,6 +13,7 @@
 #include "gview/rogue_mult_wpn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -102,15 +103,15 @@ void MiniGrenadeExplode ()
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 60.0f, G->world);
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// WriteByte(MSG_BROADCAST, 230);
-	qc::WriteByte (G->cVR_OffHand, 230.0f);
+	qc::WriteByte (to::everyoneLossy (), 230.0f);
 	// WriteByte(MSG_BROADCAST, 5);
-	qc::WriteByte (G->cVR_OffHand, 5.0f);
+	qc::WriteByte (to::everyoneLossy (), 5.0f);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };
@@ -396,11 +397,11 @@ void MultiRocketExplode ()
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };
@@ -732,17 +733,17 @@ void PlasmaDischarge (Ent current, float doDamage)
 	const FnFrame frame (fnum::PlasmaDischarge);
 	float t0;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, current);
-	qc::WriteEntity (G->cVR_OffHand, current);
+	qc::WriteEntity (to::everyoneLossy (), current);
 	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteVec3(MSG_BROADCAST, current.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (current)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (current)->origin);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
 	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
 	// if(doDamage == 1)
@@ -862,15 +863,15 @@ void PlasmaTouch ()
 	// T_RadiusDamage(self, self.owner, 70 * plasmaScale, other);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 70.0f * plasmaScale, G->other);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// WriteByte(MSG_BROADCAST, 244);
-	qc::WriteByte (G->cVR_OffHand, 244.0f);
+	qc::WriteByte (to::everyoneLossy (), 244.0f);
 	// WriteByte(MSG_BROADCAST, 3);
-	qc::WriteByte (G->cVR_OffHand, 3.0f);
+	qc::WriteByte (to::everyoneLossy (), 3.0f);
 	// PlasmaGroundOut();
 	qc::PlasmaGroundOut ();
 	// remove(self);

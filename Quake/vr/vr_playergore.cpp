@@ -2,6 +2,7 @@
 
 #include "vr_seat_observations.hpp"
 #include "vr_playergore.hpp"
+#include "vr_framestep.hpp"
 
 #include "vr_avatar.hpp"
 #include "vr_bloodstream.hpp"
@@ -44,7 +45,6 @@
 #include "vr_view.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -121,7 +121,7 @@ struct Counters
 };
 Counters counters;
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x9e3779b97f4a7c15ull};
+za::FastNonCryptoRng rng{vrand::runSeed() ^ 0x9e3779b97f4a7c15ull};
 const qmodel_t*      lastWorld  = nullptr;
 float                testChance = 0.f; // the test's stream chance (0: the tunable's)
 
@@ -813,7 +813,7 @@ float stepOwn()
 }
 } // namespace
 
-void frame()
+void frame(const WorldStep&)
 {
     if (cl.worldmodel != lastWorld)
     {
@@ -853,10 +853,7 @@ void clear()
 {
     for (int s = 0; s < seat::maxSeats; s++)
     {
-        if (seat::at(s).parts[static_cast<int>(seat::Part::PlayerGore)]) // (every seat's made: a new map)
-        {
-            seat::part<You>(seat::at(s), seat::Part::PlayerGore) = You{};
-        }
+        seat::resetPart<You>(seat::at(s), seat::Part::PlayerGore); // (every seat's made: a new map)
     }
     copyPose.frame = -1;
     for (Other& o : others)

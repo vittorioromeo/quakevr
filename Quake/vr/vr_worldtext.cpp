@@ -9,6 +9,7 @@
 #include "vr_waveeditor.hpp"
 #include "cvars/vr_cvars_arena.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
+#include <string.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include "common.h"
@@ -152,6 +153,7 @@ void clientParseViewMessage(bool arena)
     // The arena's, in the headset: the wrist gadget's hologram (vr_arena_wrist), unless it has none (another HUD, the
     // hologram off, recording mode): then in view as before.
     const bool wrist = arena && vrActive() && vr_arena_wrist.value != 0.f && gadget::arenaMessage(text, seconds);
+    const int  seat  = CL_SeatIndex(); // (whose message is being read)
     Con_DPrintf("%s message: %.1f s at %.2f (%s) seat %d: %.*s\n",
                 arena ? "arena" : "view",
                 seconds,
@@ -159,10 +161,10 @@ void clientParseViewMessage(bool arena)
                 wrist        ? "on the wrist"
                 : vrActive() ? "in view"
                              : "centre print",
-                CL_SeatIndex() + 1,
+                seat + 1,
                 static_cast<int>(strcspn(text, "\n")),
                 text);
-    ViewMessage& mine = viewMessage[CL_SeatIndex()];
+    ViewMessage& mine = viewMessage[seat];
     if (wrist)
     {
         if (mine.arena)

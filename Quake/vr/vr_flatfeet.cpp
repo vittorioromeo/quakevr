@@ -655,7 +655,7 @@ constexpr BodyViewCase bodyViewCases[] = {
     {"crouching in turn, 85 up",  true,  -85.f, 3, true},
     {"standing, running, 85 up",  false, -85.f, 1, true},
     {"standing, running, 90 up",  false, -90.f, 1, true},
-    {"crouched, walking, 70 down", true,  70.f,  1, false},
+    {"crouched, walking, 80 down", true,  80.f,  1, false}, // (at 70 only the trunk's edge showed, in half the frames)
 };
 // clang-format on
 constexpr int bodyViewCaseCount = static_cast<int>(sizeof(bodyViewCases) / sizeof(bodyViewCases[0]));

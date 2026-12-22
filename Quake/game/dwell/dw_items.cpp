@@ -14,6 +14,7 @@
 #include "gview/dwell/dw_items.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1253,9 +1254,9 @@ void dw_fire_lance (float xHand)
 	// trace_endpos = stop;
 	G->trace_endpos = stop;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, vr_fire_prop ? vr_fire_prop : self); // (a prop's: from it; an armed grunt's gun, as its lightning)
 	if (G->vr_fire_prop)
 	{
@@ -1265,7 +1266,7 @@ void dw_fire_lance (float xHand)
 	{
 		ternary_77529 = G->self.ofs ();
 	}
-	qc::WriteEntity (G->cVR_OffHand, Ent (ternary_77529));
+	qc::WriteEntity (to::everyoneLossy (), Ent (ternary_77529));
 	// WriteByte(MSG_BROADCAST, vr_fire_prop ? 0 : xHand); /* disambiguator (the beam per hand: without it the client misread the message) ./
 	if (G->vr_fire_prop)
 	{
@@ -1275,11 +1276,11 @@ void dw_fire_lance (float xHand)
 	{
 		ternary_77530 = xHand;
 	}
-	qc::WriteByte (G->cVR_OffHand, ternary_77530);
+	qc::WriteByte (to::everyoneLossy (), ternary_77530);
 	// WriteVec3(MSG_BROADCAST, start);
-	bi::WriteVec3 (G->cVR_OffHand, start);
+	qc::WriteVec3 (to::everyoneLossy (), start);
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
-	bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+	qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
 	// };
 }
 
@@ -1468,20 +1469,20 @@ void DW_LanceChargeSend (Ent self, float xHand, float xState)
 	const FnFrame frame (fnum::DW_LanceChargeSend);
 	float t0;
 	// WriteByte(MSG_ALL, 39); // svc_quakevr
-	qc::WriteByte (G->VR_ATT_DAGGER_, 39.0f);
+	qc::WriteByte (to::everyone (), 39.0f);
 	// WriteByte(MSG_ALL, 56); // QVR_SVC_LANCECHARGE
-	qc::WriteByte (G->VR_ATT_DAGGER_, 56.0f);
+	qc::WriteByte (to::everyone (), 56.0f);
 	// WriteEntity(MSG_ALL, self);
-	qc::WriteEntity (G->VR_ATT_DAGGER_, self);
+	qc::WriteEntity (to::everyone (), self);
 	// WriteByte(MSG_ALL, xHand);
-	qc::WriteByte (G->VR_ATT_DAGGER_, xHand);
+	qc::WriteByte (to::everyone (), xHand);
 	// WriteByte(MSG_ALL, xState);
-	qc::WriteByte (G->VR_ATT_DAGGER_, xState);
+	qc::WriteByte (to::everyone (), xState);
 	// WriteByte(MSG_ALL, rint(min(255, max(1, cvar_hget(cvarh_vr_dw_lance_charge) * 50))));
 	t0 = qbi::cvar_hget (G->cvarh_vr_dw_lance_charge) * 50.0f;
 	F (OFS_RETURN) = qbi::max_ (1.0f, t0);
 	F (OFS_RETURN) = qbi::rint (qbi::min_ (255.0f, F (OFS_RETURN)));
-	qc::WriteByte (G->VR_ATT_DAGGER_, F (OFS_RETURN));
+	qc::WriteByte (to::everyone (), F (OFS_RETURN));
 	// };
 }
 

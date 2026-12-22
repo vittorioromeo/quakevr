@@ -9,6 +9,7 @@
 #include "gview/hip_expl.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -85,11 +86,11 @@ void exploder_fire ()
 	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	}
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
@@ -230,11 +231,11 @@ void multi_exploder_fire ()
 	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, expl.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (expl)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (expl)->origin);
 	}
 	// temp = self;
 	t0 = G->self.ofs ();

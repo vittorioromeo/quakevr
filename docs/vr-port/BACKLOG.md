@@ -15,9 +15,6 @@ ones the runners know. Keep a test's limits until its cause is known.
 
 ### In the game
 
-- **GL errors a Debug build prints** (12-20): GL_INVALID_VALUE, then "Invalid texture format", from `Mod_LoadMD5Skins`
-  (iw/gl_model_skins.c, a detailed body's `_glow` picture); "Invalid texture format" from the loading bar's `upload`
-  (vr_shaderload.cpp, `toWindow`), in most runs.
 - **Hands on angled props in PCVR**: thumbs and single fingers sink into a pickup (4.5 cm into a rock at worst), and the
   cost of the cold contact retry isn't known. `grip_contacts_test.py`, seeds 1427 and 7419, above all rock 51 and brick
   55 of seed 1427. ROUND28 "Picking up props by their edges".
@@ -87,7 +84,7 @@ ones the runners know. Keep a test's limits until its cause is known.
 - **`twohand_regrip_test.sh`** 1/6: pick 0 is never held in both hands; the others move over a unit when one lets go.
 - **`vr_wornpack_test`**: 21 (the death knight's pack box, and a shot through it) and 33 (no verdict line in 420 s on
   12-10; "thrown: it went N units the way of the throw" before that).
-- **`drill_test.sh`**: 23 failures (rack offsets, press set-up). **`armjitter_run`**: the tip limits, 4/7.
+- **`armjitter_run`**: the tip limits, 4/7.
 - **`hotblade holster`** (the holstered axe found lying). **`blade_parts`/`superaxe`**: the hammer's length 5.9 -> 7.0
   and its glowing vertices 295 -> 172 with no model change; the author should look before the numbers move.
 - **vrtrailer's swing**: a path whose blade crosses the neck sideways is still to find (8 of 9: a stab instead).
@@ -95,7 +92,6 @@ ones the runners know. Keep a test's limits until its cause is known.
   (ROUND28 "seedfails"). **`geomod_test.sh`** 12/2: e1m1 has no outer wall with bedrock behind it for its checks.
 - **`vr_grass_cut_test`** on e1m3: a shot nicks 16 of 16 cells, no screen samples, step 16 times out. Look at the three
   together.
-- **`vr_brush_selftest`** on vrtesthall: samples 7, 8 and 15 to 18 fail (260 checks, 12-10); 80/0 elsewhere on 12-18.
 - **The stacked decal pixel comparison** came out lighter in 325 and 663 pixels (12-15, the control masks vary).
 - **r2m1 (Rogue)**: `vr_run_enemies_check` needs an exemption: one counted monster is no monster edict, in id's own map.
 - **`vr_nav_toptest`** takes a cut brush's box top as its top (none on shipped maps).

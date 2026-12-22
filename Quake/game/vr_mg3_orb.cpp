@@ -11,6 +11,7 @@
 #include "gview/vr_mg3_orb.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -126,17 +127,17 @@ void MG3_PainLightning (Ent self, glm::vec3 p)
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING3);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity (G->cVR_OffHand, self);
+	qc::WriteEntity (to::everyoneLossy (), self);
 	// WriteByte(MSG_BROADCAST, 0); // (Quake VR's beam id: VR_ParseBeamEntity)
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteVec3(MSG_BROADCAST, org);
-	bi::WriteVec3 (G->cVR_OffHand, org);
+	qc::WriteVec3 (to::everyoneLossy (), org);
 	// WriteVec3(MSG_BROADCAST, trace_endpos);
-	bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+	qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
 	// };
 }
 
@@ -573,19 +574,19 @@ void orb_death_touch ()
 		return;
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteCoord(MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord(MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 	// WriteCoord(MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	// WriteByte(MSG_BROADCAST, 244);
-	qc::WriteByte (G->cVR_OffHand, 244.0f);
+	qc::WriteByte (to::everyoneLossy (), 244.0f);
 	// WriteByte(MSG_BROADCAST, 3);
-	qc::WriteByte (G->cVR_OffHand, 3.0f);
+	qc::WriteByte (to::everyoneLossy (), 3.0f);
 	// mg3_orb_blowups = mg3_orb_blowups + 1; // (the tests' count)
 	G->mg3_orb_blowups = G->mg3_orb_blowups + 1.0f;
 	// T_RadiusDamage(self, self, 100, world);
@@ -692,15 +693,15 @@ void orb_blast ()
 	// vector vec = normalize(target + t / 4 * vel - org);
 	vec = qbi::normalize ((target + ((t / 4.0f) * vel)) - org);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteCoord(MSG_BROADCAST, org_x);
-	qc::WriteCoord (G->cVR_OffHand, org.x);
+	qc::WriteCoord (to::everyoneLossy (), org.x);
 	// WriteCoord(MSG_BROADCAST, org_y);
-	qc::WriteCoord (G->cVR_OffHand, org.y);
+	qc::WriteCoord (to::everyoneLossy (), org.y);
 	// WriteCoord(MSG_BROADCAST, org_z);
-	qc::WriteCoord (G->cVR_OffHand, org.z);
+	qc::WriteCoord (to::everyoneLossy (), org.z);
 	// while(orbs > 0)
 	for (;;)
 	{
@@ -827,15 +828,15 @@ void T_OrbTouch ()
 	else if (E (G->self)->frags != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
-		qc::WriteByte (G->cVR_OffHand, G->FL_CLIENT_);
+		qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
 		// WriteCoord(MSG_BROADCAST, self.origin_x);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord(MSG_BROADCAST, self.origin_y);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 		// WriteCoord(MSG_BROADCAST, self.origin_z);
-		qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	}
 	// remove(self);
 	bi::remove (G->self);

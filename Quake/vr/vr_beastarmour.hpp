@@ -22,6 +22,11 @@ struct qmodel_s;
 
 #include "Zancle/Base/IntTypes.hpp"
 
+namespace qvr::seat
+{
+struct Seat;
+}
+
 namespace qvr::beastarmour
 {
 
@@ -55,8 +60,9 @@ void                  plateWhere(struct edict_s* ent, int code, int what, float*
 // The client (agarmor::relink): begin a frame's entities, then each beast entity `e` (number `num`) wearing `type` on
 // `pieces` (wear bits as agarmor's: 0-11 at two thirds, 12-23 at a third) gets its pieces' entities (a piece armour.txt
 // shapes drawn as "<piece model>#tweak") and one for its leather junctions ("<model>#bridge", its bones the pieces').
-void beginRelink();
-void relinkEntity(struct entity_s* e, int num, int type, int pieces, int wear);
+// `own`: the seat whose list they go into.
+void beginRelink(seat::Seat& own);
+void relinkEntity(seat::Seat& own, struct entity_s* e, int num, int type, int pieces, int wear);
 // How many pieces were drawn this frame (`parts`: every entity, a slot's parts on other bones too), and junctions'
 // entities (the tests).
 [[nodiscard]] int drawnCount(bool parts = false);

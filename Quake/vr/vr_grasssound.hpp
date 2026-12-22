@@ -17,11 +17,16 @@
 #pragma once
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::grasssound
 {
 
 // Once a frame (vr_view.cpp, the view's effects), the hands posed: the rustles and crushes, and vr_grass_sound_test.
-void frame();
+void frame(const WorldStep& step);
 
 // One moving bend contact per hand (player 0 for the nearest loose prop).
 void brush(int player, int hand, const glm::vec3& at, float speed, double now, float dt);

@@ -7,6 +7,7 @@
 #include "gview/ad/ad_items_progspn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -150,15 +151,15 @@ void ad_item_progspawn_fx (glm::vec3 ad_org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_progspawn_fx);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_org.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 	// };
 }
 

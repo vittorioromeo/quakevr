@@ -9,6 +9,7 @@
 #include "gview/rogue_lightnin.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -78,17 +79,17 @@ void ltrail_fire ()
 		// myTarget = find(world, targetname, self.target);
 		myTarget = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (MSG_BROADCAST, self);
-		qc::WriteEntity (G->cVR_OffHand, G->self);
+		qc::WriteEntity (to::everyoneLossy (), G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 		// WriteVec3(MSG_BROADCAST, myTarget.origin);
-		bi::WriteVec3 (G->cVR_OffHand, E (myTarget)->origin);
+		qc::WriteVec3 (to::everyoneLossy (), E (myTarget)->origin);
 		// LightningDamage(self.origin, myTarget.origin, self, self.currentammo);
 		qc::LightningDamage (E (G->self)->origin, E (myTarget)->origin, G->self, E (G->self)->currentammo);
 	}

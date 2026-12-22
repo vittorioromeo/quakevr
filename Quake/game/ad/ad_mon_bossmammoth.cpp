@@ -8,6 +8,7 @@
 #include "gview/ad/ad_mon_bossmammoth.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -837,24 +838,24 @@ void ad_mammoth_lightning (Ent self, glm::vec3 ad_offset)
 	// traceline(ad_startvec, ad_startvec + ad_finishvec * 600, ad_FALSE, self);
 	bi::traceline (ad_startvec, ad_startvec + (ad_finishvec * 600.0f), G->cVR_OffHand, self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
-	qc::WriteEntity (G->cVR_OffHand, self);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), self);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (ad_MSG_BROADCAST, ad_startvec_x);
-	qc::WriteCoord (G->cVR_OffHand, ad_startvec.x);
+	qc::WriteCoord (to::everyoneLossy (), ad_startvec.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_startvec_y);
-	qc::WriteCoord (G->cVR_OffHand, ad_startvec.y);
+	qc::WriteCoord (to::everyoneLossy (), ad_startvec.y);
 	// WriteCoord (ad_MSG_BROADCAST, ad_startvec_z);
-	qc::WriteCoord (G->cVR_OffHand, ad_startvec.z);
+	qc::WriteCoord (to::everyoneLossy (), ad_startvec.z);
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_x);
-	qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.x);
+	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.x);
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_y);
-	qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.y);
+	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.y);
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
-	qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.z);
+	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 	// if (random() < 0.5) sound (self, ad_CHAN_BODY, "mammoth/elec_arch1.wav", 1, ad_ATTN_NORM);
 	t4 = qbi::random () < 0.5f;
 	if (QI (t4))
@@ -2993,19 +2994,19 @@ void ad_mammoth_frame ()
 		}
 		else
 		{
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-			qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+			qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 			// WriteCoord (ad_MSG_BROADCAST, self.pos1_x);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->pos1.x);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->pos1.x);
 			// WriteCoord (ad_MSG_BROADCAST, self.pos1_y);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->pos1.y);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->pos1.y);
 			// WriteCoord (ad_MSG_BROADCAST, self.pos1_z);
-			qc::WriteCoord (G->cVR_OffHand, E (G->self)->pos1.z);
+			qc::WriteCoord (to::everyoneLossy (), E (G->self)->pos1.z);
 			// WriteByte (ad_MSG_BROADCAST, 192);
-			qc::WriteByte (G->cVR_OffHand, 192.0f);
+			qc::WriteByte (to::everyoneLossy (), 192.0f);
 			// WriteByte (ad_MSG_BROADCAST, 8);
-			qc::WriteByte (G->cVR_OffHand, 8.0f);
+			qc::WriteByte (to::everyoneLossy (), 8.0f);
 			// if (self.state != ad_MM_ATTACKCORE1 && self.state != ad_MM_ATTACKCORE2) {
 		}
 	}

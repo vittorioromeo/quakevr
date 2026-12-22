@@ -1193,8 +1193,10 @@ void VR_DMT_Run (float ask)
 			// him.handpos = mid + away;
 			Ent (him).set (&qfields::handpos, mid + away);
 			// him.handvel = away * (cvar_hget(cvarh_vr_player_disarm_pull) + 1); // (m/s; his body still: the hand's pull)
-			t15 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f;
-			v0 = away * t15;
+			// (Against the bot's own hand, and over VR_PD_HoldFactor: a bot holding its Axe in both hands halves the
+			// pull, 2.5 m/s was 1.25 of the 1.5 asked. As vr_botgrab_test.cpp's.)
+			t15 = (qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f) / qc::VR_PD_HoldFactor (Ent (bot), G->TRUE_);
+			v0 = E (bot)->handvel + away * t15;
 			Ent (him).set (&qfields::handvel, v0);
 			// him.velocity = '0 0 0';
 			Ent (him).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1564,6 +1566,9 @@ void VR_DMT_Parry (float ask)
 		G->vr_dmt_held = G->vr_dmt_held + 1.0f;
 		// VR_DMT_HoldBot();
 		qc::VR_DMT_HoldBot ();
+		// (Its enemy is he: a bot's swing goes at its enemy, bot_setvrfields' aim point; busy with the other bot or
+		// player B it swung past him, no blow read.)
+		G->vr_dmt_bot.set (&qfields::enemy, G->vr_dmt_human);
 		// VR_DMT_HoldOffHands();
 		qc::VR_DMT_HoldOffHands ();
 		// VR_DMT_HoldGuards();
@@ -1619,6 +1624,7 @@ void VR_DMT_Parry (float ask)
 	{
 		// VR_DMT_HoldBot();
 		qc::VR_DMT_HoldBot ();
+		G->vr_dmt_bot.set (&qfields::enemy, G->vr_dmt_human); // (as above)
 		// VR_DMT_HoldOffHands();
 		qc::VR_DMT_HoldOffHands ();
 		// VR_DMT_HoldGuards();
@@ -1857,6 +1863,12 @@ void VR_DMT_Hands (float ask)
 		}
 		// vr_dmt_bot.takedamage = DAMAGE_NO;
 		G->vr_dmt_bot.set (&qfields::takedamage, 0.0f);
+		if (ask == 6.0f)
+		{
+			// (Nothing on his belt: a hip's gun hangs beside the hand it reaches for, and it once drew his holstered
+			// Shotgun in place of the held one, "took weapon 4 from player 1's holster 3".)
+			qc::VR_FNK_SetHolsters (G->vr_dmt_human, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+		}
 		// vr_dmt_held = 0;
 		G->vr_dmt_held = 0.0f;
 		// VR_DMT_To(31, 0);

@@ -1,5 +1,7 @@
 // vr_bodyblood.cpp -- see vr_bodyblood.hpp.
 
+#include "vr_clientstamp.hpp"
+#include "vr_framestep.hpp"
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bodyblood.hpp"
@@ -27,7 +29,6 @@
 #include "Zancle/Algorithm/Erase.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -111,9 +112,8 @@ struct Emitter
     float            burst      = 0.f;     // a recent hit: more drops, fading
     int              lastHealth = 0;
     double           lastTime   = -1.0;
-    int              lastFrame  = -1;
     const qmodel_t*  lastWorld  = nullptr;
-    double           lastMark{-1.0};
+    ClientStamp      lastMark;
     lightcache_t     shadeLight{};
 };
 seat::PerSeat<Emitter, seat::Lifetime::Client, seat::Replication::Local> emitters{"body blood"};
@@ -123,7 +123,7 @@ Emitter&                                                                 current
 }
 
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run
+za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
 
 // A point on the limb's axis, the direction along it, and the limb's radius there.
 bool axisPoint(const Limb& l, Segment segment, float along, glm::vec3& centre, glm::vec3& axis, float& radius)
@@ -235,10 +235,9 @@ void land(Emitter& emitter, const Drop& d, const glm::vec3& where, const glm::ve
     }
     const float amount = za::clamp(vr_body_blood_amount.value, 0.25f, 4.f);
     goresound::drip(where, za::clamp(0.6f + 0.4f * d.size, 0.6f, 1.f));
-    if (vrand::range(rng, 0.f, 1.f) < za::clamp(vr_body_blood_marks.value, 0.f, 1.f) &&
-        (cl.time < emitter.lastMark || cl.time - emitter.lastMark > 0.08))
+    if (vrand::range(rng, 0.f, 1.f) < za::clamp(vr_body_blood_marks.value, 0.f, 1.f) && !emitter.lastMark.within(0.08))
     {
-        emitter.lastMark = cl.time;
+        emitter.lastMark.mark();
         decals::drop(where,
                      vrand::range(rng, 3.5f, 6.5f) * za::clamp(vr_body_blood_mark_size.value, 0.25f, 4.f) *
                          za::sqrt(amount));
@@ -386,14 +385,9 @@ void draw(Emitter& emitter, const hands::State& s)
 
 } // namespace
 
-void update(const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage)
+void update(const SeatStep& own, const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage)
 {
-    auto& emitter = currentEmitter();
-    if (host_framecount == emitter.lastFrame)
-    {
-        return; // once per frame, however often the view is set up
-    }
-    emitter.lastFrame = host_framecount;
+    Emitter& emitter = emitters.get(own.ctx());
 
     if (!vr_body_blood.value || cl.worldmodel != emitter.lastWorld)
     {
@@ -508,7 +502,6 @@ void clear()
     auto& emitter = currentEmitter();
     emitter.drops.clear();
     emitter.lastHealth = 0;
-    emitter.lastMark   = -1.0;
     emitter.pending[0] = emitter.pending[1] = 0.f;
     emitter.haveLastWrist[0] = emitter.haveLastWrist[1] = false;
     emitter.handVel[0] = emitter.handVel[1] = glm::vec3{0.f};

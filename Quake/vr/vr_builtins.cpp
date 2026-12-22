@@ -903,56 +903,6 @@ void PF_highlight()
 }
 
 // ----------------------------------------------------------------------------
-// Messages
-
-// Same destinations as Ironwail's (static) WriteDest in pr_cmds.c (`len`: the most bytes the write takes, for
-// MSG_BROADCAST's room; VR_BroadcastWritten after it).
-[[nodiscard]] sizebuf_t* writeDest(int len)
-{
-    enum
-    {
-        MSG_BROADCAST = 0,
-        MSG_ONE       = 1,
-        MSG_ALL       = 2,
-        MSG_INIT      = 3
-    };
-
-    switch (static_cast<int>(G_FLOAT(OFS_PARM0)))
-    {
-        case MSG_BROADCAST:
-            return VR_BroadcastDest(len); // sv.datagram, or nowhere when full (vr_server.cpp)
-        case MSG_ONE:
-        {
-            edict_t*  ent    = PROG_TO_EDICT(pr_global_struct->msg_entity);
-            const int entnum = NUM_FOR_EDICT(ent);
-            if (entnum < 1 || entnum > svs.maxclients)
-            {
-                PR_RunError("WriteDest: not a client");
-            }
-            return &svs.clients[entnum - 1].message;
-        }
-        case MSG_ALL:
-            return &sv.reliable_datagram;
-        case MSG_INIT:
-            return sv.signon;
-        default:
-            PR_RunError("WriteDest: bad destination");
-            return nullptr;
-    }
-}
-
-void PF_WriteVec3()
-{
-    sizebuf_t*   dest = writeDest(12);
-    const float* v    = G_VECTOR(OFS_PARM1);
-    for (int i = 0; i < 3; i++)
-    {
-        MSG_WriteCoord(dest, v[i], sv.protocolflags);
-    }
-    VR_BroadcastWritten(dest);
-}
-
-// ----------------------------------------------------------------------------
 // Effects and the player's hands
 
 
@@ -1123,7 +1073,6 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"worldtext_hsethalign", PF_worldtext_hsethalign},
     {"worldtext_hsetscale", PF_worldtext_hsetscale},
     {"worldtext_hsetlook", PF_worldtext_hsetlook},
-    {"WriteVec3", PF_WriteVec3},
     {"particle2", PF_particle2},
     {"woundevent", PF_woundevent},
     {"hitreact", PF_hitreact},

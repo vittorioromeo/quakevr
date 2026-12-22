@@ -18,8 +18,7 @@ struct qgv_vr_mg_activation
 	float killed_monsters; // 42
 	int _43[574];
 	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
+	int _618[4];
 	float FL_MONSTER_; // 622
 	int _623[50];
 	float SVC_KILLEDMONSTER_; // 673

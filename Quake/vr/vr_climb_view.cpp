@@ -1309,7 +1309,7 @@ float qvr::climb::drawnHandStep(const hands::State& s,
                 // (ropewrist) On an upright one: the hand round it on its shoulder's side (ropeSideOut), as far from
                 // its axis. (ropeclimb3: flat-screen play's along its forearm, ropeArmOut)
                 glm::vec3 shoulders[2];
-                avatar::restShoulders(s, shoulders);
+                avatar::restShoulders(s, shoulders, 1.f);
                 const float reach = glm::length(hold - axis);
                 palmOut           = flatplay::active()
                                         ? ropeArmOut(pin, hand, dt, palmOut, ropeUp, axis, shoulders[hand])

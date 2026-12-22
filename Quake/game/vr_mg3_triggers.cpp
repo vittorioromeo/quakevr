@@ -12,6 +12,7 @@
 #include "gview/vr_mg3_triggers.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -529,11 +530,11 @@ void MG3_explosion_child_activate ()
 	// T_RadiusDamage(self, self.owner, 120, self);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 120.0f, G->self);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };
@@ -649,11 +650,11 @@ void MG3_music_use (Ent self)
 		return;
 	}
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, self.style);
-	qc::WriteByte (G->VR_ATT_DAGGER_, self->style);
+	qc::WriteByte (to::everyone (), self->style);
 	// WriteByte(MSG_ALL, self.style);
-	qc::WriteByte (G->VR_ATT_DAGGER_, self->style);
+	qc::WriteByte (to::everyone (), self->style);
 	// entity t = find(world, classname, "trigger_music");
 	t = bi::find (G->world, fld::classname, qstr::trigger_music).ofs ();
 	// while(t) { t.sounds = self.style; t = find(t, classname, "trigger_music"); }

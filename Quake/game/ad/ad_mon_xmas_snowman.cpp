@@ -10,6 +10,7 @@
 #include "gview/ad/ad_mon_xmas_snowman.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -649,15 +650,15 @@ void ad_snowm_explode ()
 	// self.health = -100;
 	game::self ().set (&qfields::health, -100.0f);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	// if (self.ad_death_dmg > 0)
 	if (E (G->self)->ad_death_dmg > 0.0f)
 	{

@@ -14,10 +14,7 @@ struct qgv_honey_mon_ogre
 	float time; // 31
 	int _32[8];
 	float total_monsters; // 40
-	int _41[575];
-	float cVR_OffHand; // 616
-	int _617[1];
-	float VR_ATT_DAGGER_; // 618
+	int _41[578];
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	float FL_CLIENT_; // 620
 	int _621[11];

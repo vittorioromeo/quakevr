@@ -14,9 +14,7 @@ struct qgv_vr_enemyshove_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	int _617[2];
+	int _62[557];
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	int _620[2];
 	float FL_MONSTER_; // 622

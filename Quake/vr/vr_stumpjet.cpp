@@ -15,7 +15,7 @@
 #include "vr_profile.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_random.hpp"
-#include "vr_seat_ctx.hpp"
+#include "vr_framestep.hpp"
 #include "vr_trace_client.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 
@@ -86,7 +86,6 @@ struct Jet
 struct State
 {
     Jet                  jets[maxJets];
-    double               lastTime = -1.0;
     za::FastNonCryptoRng rng{0x57a3bee5ull};
 };
 mem::ClientScene<State> scene{"stump jets"};
@@ -339,29 +338,24 @@ void word(int ent, int bone, float strength)
     slot->lastWord = -1.0; // (its time: the next frame's)
 }
 
-void frame(const SeatCtx& ctx, const bool runs)
+void draw()
+{
+    for (const Jet& j : scene.get().jets)
+    {
+        if (j.used)
+        {
+            draw(j);
+        }
+    }
+}
+
+void step(const WorldStep& frame)
 {
     QVR_PROFILE("stump jets");
-    State& st = scene.get();
-    if (!runs)
-    {
-        for (const Jet& j : st.jets)
-        {
-            if (j.used)
-            {
-                draw(j);
-            }
-        }
-        return;
-    }
-    const double now = ctx.client().time;
-    const float  dt  = st.lastTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - st.lastTime, 0.0, 0.1));
-    st.lastTime      = now;
-    if (!ctx.client().worldmodel)
-    {
-        return;
-    }
-    const float g = za::max(100.f, sv_gravity.value);
+    State&       st  = scene.get();
+    const double now = frame.now();
+    const float  dt  = frame.seconds(0.1);
+    const float  g   = za::max(100.f, sv_gravity.value);
     for (Jet& j : st.jets)
     {
         if (!j.used)
@@ -419,7 +413,6 @@ void frame(const SeatCtx& ctx, const bool runs)
             }
             j.count--;
         }
-        draw(j);
         if (j.count == 0 && now - j.lastWord >= wordLasts)
         {
             j.used = false;

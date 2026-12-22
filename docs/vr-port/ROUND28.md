@@ -18252,6 +18252,19 @@ lance to charge as the player's.
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
 
+## guards: three guards from the review's plan (branch agent/review1222w6-guards, 2026-12-22)
+
+Steps 1, 8 and 4 of ARCHITECTURE_GUARDS.md, section 5, which says what each did and left.
+
+- **Checks:** the ten rules that read the gone QC folder read `Quake/game` as `game-*`; `game-first-player` is new; a check
+  that finds no files, or a rule that misses its own example, is an error. Also new: `seat-index`, `sv-player`,
+  `own-body-input`, `client-time-kept`: today's counts are ceilings in `canonical_allowlist.txt`.
+- **Whose body:** in the avatar, what is your own body's alone comes through `ownSeat()`, null while another's is posed.
+- **`ClientStamp`** (vr_clientstamp.hpp): `mark ()`, `within (s)`, `age ()`, `set ()`. For a moment of `cl.time` kept over
+  frames, in 22 modules. Two were still stuck after a map change until the new map was as old as the last: a flare's sparks
+  and smoke (vr_emissive.cpp, the same entity number burning again) and the ease of a hand held off a wall (vr_held.cpp),
+  and the "once a second" debug prints of a gun lying open. The others had a reset or a test for it, now needless.
+
 ## review1222w5-old: old code and four small faults (decisions 19-22, 24 and 26; branch agent/review1222w5-old, 2026-12-22)
 
 - **Rogue's mummies** are zombies for heads too: `VR_Decap_IsZombie` is `VR_Limb_IsZombie`, one rule. Decapitation's
@@ -18278,8 +18291,8 @@ lance to charge as the player's.
 - **Over 64 armed humanoids in sight**: every table with a place for each posed one is `rigpose::maxArmedPosed` (128)
   long. `vr_agrunt_armpose_check` fails too when a solve finds no place.
 - **Grass lights**: past 16 near, the farthest are left out (it was the last of the list).
-- **Split screen**: `goresound::frame` and `drips::frame` run in each player's pass, with `sharedOnce` for what is stepped
-  once a frame; a wet thing of a player's own has its `seat` (`// qvrwet` lines: a 7th number for players 2 to 4).
+- **Split screen**: `goresound::frame` and `drips::frame` run in each player's pass, with the frame's `WorldStep` for what is
+  stepped once; a wet thing of a player's own has its `seat` (`// qvrwet` lines: a 7th number for players 2 to 4).
   `hot::gather` takes every local player's entities, each once. `developer 1`: a line when over 512 shared effects in a
   frame are remembered (`CL_SeatEffectFirst`).
 - **Online**: another player's worn gear (pouches, gadget and its straps, sheaths) is eased as the holstered weapons are
@@ -18287,6 +18300,114 @@ lance to charge as the player's.
   next datagram (`VR_HoldFlashes`, `VR_HeldFlashes`).
 - **Retro overrides** edited in the last second before a quit or a campaign change are written first, in their folder.
 - **A relight whose save can't be written** says so; it loaded the older autosave/relight before.
+
+## guards2: who a message goes to (branch agent/review1222w8, 2026-12-22)
+
+Step 5 of ARCHITECTURE_GUARDS.md, section 5.
+
+- **`to::` (Quake/game/vr_to.h):** `qc::WriteByte (to::one (player), 41.0f)`. A write without a recipient doesn't compile, and
+  "one player" can't mean whoever `msg_entity` last held.
+- **Gone:** `msg_entity` in the game code, MSG_ONE and its like, pr_cmds.c's PF_Write*, vr_builtins.cpp's copy of WriteDest,
+  FrikBot's wrappers. A write is a call now, not a builtin with its parameters stored first.
+- **Test:** `msgto_test.sh <agent>` (`vr_msgto_test` in the console): two players and two free slots on a split screen; every
+  kind of write to each of them lands in that player's buffer alone, byte for byte what the engine writes, and nowhere for
+  the free slots. The six scenes compared before and after hold no write to one player at all, so this is its proof.
+- **A save from before** has a line for `msg_entity`: loading it prints "'msg_entity' is not a global" once, and nothing else.
+
+## steps: whose turn it is in a drawn frame (branch agent/review1222w7-steps, 2026-12-22)
+
+ARCHITECTURE_GUARDS.md 3.2, step 3 of its plan: `WorldStep` and `SeatStep` (vr_framestep.hpp), given only by the pass
+`VR_SetupViewEntities` makes; the `runs` bools, the frame numbers kept by seat and `VR_AddMpAvatars` are gone, and the
+build counts the tests of `host_framecount` left (`frame-test`, falling). One player sees no change (hashes equal in VR,
+flat and the hub). In splitscreen, for players 2 to 4:
+
+- **Embers, steam and drips** are made round every local player (`ambfx`): away from player 1 there were none. Sources
+  near two players are made once; each player's room has the whole budget.
+- **Flames stirred by a hand** and the smoke it drives: every local player's hands. A flame names what carries it (a held
+  torch by its entity, a pilot light by its hand), so nobody's own swing pushes their own fire.
+- **Blood strands** between a gib and the floor look at every local player's hands and sight.
+
+For everyone: a **bot's or another player's gun** no longer takes your ammo counter while your own hand has none (it is
+placed by the code that places yours); the **roof over you in the rain** goes by your own eyes, not a gate's camera when
+that is drawn first.
+
+Tools: `QVR_RANDOM_SEED` (environment) and `vr_debug_scene_digest`, for before-and-after hashes (3.2, "Proving a move").
+## tests3: sliding in a joined game; the multiplayer scenarios that failed on next too (branch agent/review1222w7-tests3, 2026-12-22)
+
+- **A slide in someone else's game no longer toggles the standing crouch.** The client's prediction and the server both
+  read the slide's crouch press; in a joined game it also flipped the crouch you stand up from (mp_predictslide 14/4,
+  now 20/0). Still open: the crouch's slowdown is replayed with the newest state's value, so standing up while running at
+  150 ms each way can be corrected by about 8 units (it needs the value per move in the protocol).
+- **`vr_mapcheck` answers on a dedicated server again** (mp_mapcheck).
+- **`grab:` lines** (`vr_debug_carry 2`) name the entity, the hand's place and the fist's nearest sphere.
+- **Tests that asked the wrong thing**, each checking what it did before:
+  - mp_disarm, mp_pickup, mp_botgear, mp_cratergrip, mp_overflow: waited on the server's clock for a client's game. They
+    wait for the client's own line now.
+  - mp_holstersync: puts the holsters back with `reset <cvar>`, not with numbers a new default makes stale.
+  - mp_dm: the bot swings at its `enemy`, not at whom it faces; the test sets it.
+  - mp_geomoddoors: `vr_geomoddoors_test reach` puts the hand where the fist touches the piece by the game's own measure
+    (`held::fistContact`). A fixed 4 units in from its nearest point went past a corner or through a board on edge.
+    `held::surfaceDistance` has no sign: it does not tell inside from outside.
+  - mp_holstersway: on a slow PC A walked on into dm4's lava and died. He now makes a short dash per sample, `vr_dm_test 23`
+    puts him back where he began once he stands, and the next dash waits until B has seen him stand.
+- **Open, mp_loss** (B's link up over 12288 B/s at 10% loss): the body's sway moves the worn gear and the holsters on the
+  body, and each is sent again. A packet's mean is 184 to 202 B with `vr_body_motion_vr` 0.5 and `vr_body_holster_sway`
+  0.25 (the defaults), 129 B with both at 0. The limit is unchanged.
+## review1222 tests2: the failing flat play, look and tutorial tests (branch agent/review1222w5-tests2, 2026-12-22)
+
+Every row was traced to its cause. The game was wrong in six:
+
+- **Weapon Bob 0 did not lock the hands to the view.** The hands stand on the shoulders, which turn, sway and lean with each
+  step: 0.84 units off, strafing. The hands take that motion by `vr_flat_bob` now (`handsWalkShare`, vr_flatplay.cpp).
+- **Lying down went on into the next map or a new game**, and the first jump there only got the player up
+  (`standBetweenMaps`). It was flatmantle's case 0: the case before it had left the body lying.
+- **Holster menu off, Immersive: a gun switched away lost its loaded rounds.** They wait in the reserve and go back in when
+  it is taken out (`ReloadInput::putAway`, vr_flatreload.cpp). The direct weapon keys with `vr_flat_holsters 0` make a new
+  record too and were not changed.
+- **Hand and flat play data was made for split screen seats nobody plays** (`resetPart`, vr_seat.hpp).
+- **GL errors at start and load** (`-gldebug` works in a release build). A detailed body's `_glow`/`_luma` skin was made with
+  no size, for TexMgr_LoadImage reads no file: read by Image_LoadImage now, none made when there is none. GL_BindNative
+  skipped a bind without making its unit current, so the upload after it went to another unit's texture.
+- **vr_flat_eye_pitched_body 0** was not the old eye any more, which flatswim_test's control measures.
+
+The test was wrong in the others:
+
+- flatplay's punch presses were counted from the game's start; now from before the first punch.
+- geomodledge looked before the crater's ledges were made; visor_test's water had moved; flat_bodyview looks 80 degrees down.
+- flatreload's waits: the shotgun's cycle is 0.625 s. flatinput's shove: the grunt stood at the edge of the reach.
+- flatitems 7: a prop with nothing under it falls now, and was gone before the palm had turned. The test holds it up.
+- vr_body_lie_test's slide: the hips rise once into the pose (2.6 to 4.5, 15 frames). The level is measured from the lean
+  settled on, and a new check says they never come down again by 0.5.
+- flatslide's sights asked for the shotgun in the map's first frame: an impulse sent before the player is in the game is
+  dropped since the impulse queue (183cd1a00f). It waits 15 frames.
+- vr_worldui_map_test clicks a row's middle, knows a page of one row, and a key's row that waits for its key.
+- The tutorial's play-through: the off hand still held the flashlight at the rope, and the stick was held west all the while.
+  Held, the push keeps the swing still at its west end, so it never built up. Pumped with the swing three times it crosses
+  the pit; the gate now asks for that, not for staying on the edge.
+## review1222/tests1: known test failures, each by its cause (2026-12-22)
+
+Every one solved here was the test's or its set-up's; no game code changed.
+
+- **drill_test** (23 failures): its spots had a step or a pit under the player, its grips were checked against the old ones,
+  and the bit climbed the wall as the player walked in. `face` now wants a floor without a step and a wall 72 units thick.
+- **vr_embed_test 7**: ran on settings changed since; its own numbers are pinned (`pinHeld`), its grunts stand in the arm's
+  reach. **24**: a second hand past 5.5 units of a grip holds where it is since 2026-12-03 (holdpoint): both are checked, 20 cm
+  and 8 cm off. Its axe's pull was measured from the hand at the contact, 8 units before it came to rest.
+- **vr_embed_test 71, 72, 75**: need vrtesthall (`setpos 0 300 25 0 90 0`), not vrfiringrange, and Dwell's data in the test
+  base (`dwellv2p2`): without it the "Lance" is the plain Lightning Gun. `vr_ad_test 207` now prints a FAIL line saying so.
+- **agrunt 213**: a lost soul whose ram hit an edge of the floor bites from the side (89 degrees), where the guard across the
+  front rightly parries nothing: the player turns to it.
+- **agrunt 283**: its rockets and blasts all at one spot dug a crater; the later dogs died of the fall or of the rubble. Seed 2:
+  292/18, with `vr_geomod 0` 313/0, now set by the test.
+- **agrunt 259**: a grunt toppled backwards lay with its barrel through its own pelvis and rightly held its fire (ragclear);
+  that case falls again, a quarter turn on, at most 4 times, all but the shot asked of each fall.
+- **plasma_ball_test, gibprops_test, flash_grab, vr_brush_selftest**: the carved door, the verdict line, the grab range as
+  shipped, the messages. The selftest's many-textured prism needs a map of more than 8 textures: e1m1.
+
+Known, not solved: vr_embed_test 34 (the off hand takes the gib only 2.25 units inside its drawn surface, 2 allowed; the
+drawn hand then snaps 8.3 cm, 6 allowed: `carry2h::reaches` and `held::surfaceFit` measure the fist differently there), agrunt
+248 (AD's plasma gun, defender and crossbow: first shot from the floor 2.03 to 2.51 s, 2.0 allowed), 264 (the crossbow knight,
+moving), 271 (the rocket launcher's last shots, half the runs), ragimpact, vr_arena_test 36.
 ## ropeswim: every swimming stroke heard, a rope that creaks under your weight (branch agent/ropeswim, 2026-12-22)
 
 A player's words (2026-12-20): "no 'woosh' for stroking"; "the rope could have a satisfying tensing". Both from recordings

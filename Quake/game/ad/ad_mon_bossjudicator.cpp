@@ -9,6 +9,7 @@
 #include "gview/ad/ad_mon_bossjudicator.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -3011,15 +3012,15 @@ void ad_Spawn_judgeMinFX (Ent self)
 	}
 	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
-	qc::WriteByte (G->cVR_OffHand, G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-	qc::WriteCoord (G->cVR_OffHand, self->origin.z);
+	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// };
 }
 
@@ -3133,24 +3134,24 @@ void ad_Setup_judgeMin (Ent self)
 		// traceline(ad_org, ad_org + self.ad_pos3 * 600, ad_FALSE, self);
 		bi::traceline (ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (ad_MSG_BROADCAST, self.ad_bossminchain); WriteByte (ad_MSG_BROADCAST, 0);
-		qc::WriteEntity (G->cVR_OffHand, self->ad_bossminchain);
-		qc::WriteByte (G->cVR_OffHand, 0.0f);
+		qc::WriteEntity (to::everyoneLossy (), self->ad_bossminchain);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
-		qc::WriteCoord (G->cVR_OffHand, ad_org.x);
+		qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
-		qc::WriteCoord (G->cVR_OffHand, ad_org.y);
+		qc::WriteCoord (to::everyoneLossy (), ad_org.y);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_z);
-		qc::WriteCoord (G->cVR_OffHand, ad_org.z);
+		qc::WriteCoord (to::everyoneLossy (), ad_org.z);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_x);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.x);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.x);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_y);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.y);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.y);
 		// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
-		qc::WriteCoord (G->cVR_OffHand, G->trace_endpos.z);
+		qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 		// if (random() < 0.5) {
 		t3 = qbi::random () < 0.5f;
 		if (QI (t3))

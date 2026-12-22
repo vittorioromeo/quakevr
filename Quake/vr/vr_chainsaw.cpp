@@ -1,5 +1,6 @@
 // vr_chainsaw.cpp -- see vr_chainsaw.hpp.
 
+#include "vr_framestep.hpp"
 #include "vr_solo.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_svstatus.hpp"
@@ -137,7 +138,6 @@ struct ChainsawState
     glm::vec3 seatWorld[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // each hand's chainsaw's handle seat, as drawn last frame
     bool      sawDrawn[2]{false, false};
     bool      gripTaken[2]{false, false}; // a grip press the cord took (its release is taken too)
-    int       lastFrame{-1};              // the frame setupView last ran in (once a frame)
     double    smokeTime{-1.0};            // cl.time the exhaust's smoke was last made at (-1: not yet)
     float     smokeDue[2]{0.f, 0.f};      // each hand's chainsaw's puffs due (a share of one carried on)
     double    shakePrinted{-1.0};         // vr_debug_chainsaw's last shake line (vr_gametime)
@@ -1029,19 +1029,13 @@ void shake(int hand, glm::vec3& pos, glm::vec3& angles)
     }
 }
 
-void setupView(const hands::State& s)
+void setupView(const SeatStep&, const hands::State& s)
 {
-    auto& ownerSaw = currentSaw();
-    auto& st       = ownerSaw.st;
-    auto& dangle   = ownerSaw.dangle;
-    auto& cord     = ownerSaw.cord;
-    if (st.lastFrame == host_framecount)
-    {
-        return;
-    }
-    st.lastFrame = host_framecount;
-
-    const bool alive = cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
+    auto&      ownerSaw = currentSaw();
+    auto&      st       = ownerSaw.st;
+    auto&      dangle   = ownerSaw.dangle;
+    auto&      cord     = ownerSaw.cord;
+    const bool alive    = cl.stats[STAT_HEALTH] > 0 && !cl.intermission;
     for (int h = 0; h < 2; h++)
     {
         const view::ViewEntity* ve = alive && s.valid ? sawIn(h) : nullptr;

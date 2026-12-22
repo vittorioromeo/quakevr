@@ -1029,8 +1029,8 @@ void graspSweep_f();
 [[nodiscard]] bool previewGripMove(const hands::State& s, int hand, glm::vec3& worldMove);
 
 // Splitscreen (split11): the view entities (hands, weapons, body) seat `seat` added to its view the last time it was
-// drawn, and that frame (vr_seat_render_test: every seat draws its own first-person hands, weapons and body).
-[[nodiscard]] int ownEntitiesAdded(int seat, int& frame);
+// drawn (vr_seat_render_test: every seat draws its own first-person hands, weapons and body).
+[[nodiscard]] int ownEntitiesAdded(int seat);
 
 // Splitscreen (split13; vr_seat_render_test): the current seat's first-person hands and held guns as its last pass drew
 // them, and what its visible list holds: its own hands and guns (each once), any other seat's first-person entity

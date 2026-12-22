@@ -19,6 +19,11 @@
 #include "vr_hands.hpp"
 
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::view
 {
 struct ViewEntity;
@@ -50,7 +55,7 @@ enum class Gear
 // Local axes point out from the chest, across the belt and along the stowed item.
 void        gearMount(Gear gear, const glm::vec3& anchor, const glm::vec3& outward, const glm::vec3& axis, float scale);
 coil::Cord& gearCord(Gear gear);
-void        gearChain(Gear gear, const hands::State& s, const glm::vec3& home, const glm::vec3& end, bool loose);
+void gearChain(const SeatStep& own, Gear gear, const hands::State& s, const glm::vec3& home, const glm::vec3& end, bool loose);
 
 void init(); // vr_magholster_info, vr_magholster_return
 

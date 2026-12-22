@@ -116,7 +116,7 @@ void parse();
 // nullptr (no copy drawn, the hand empty).
 [[nodiscard]] const view::ViewEntity* drawnWeapon(int ent, int hand);
 
-// VR_AddMpAvatars (view.c, after the view's entities): each other player's hands and weapons in sight to cl_visedicts
+// VR_SetupViewEntities, after the view's own entities: each other player's hands and weapons in sight to cl_visedicts
 // (vr_mp_avatar_draw; multiplayer only).
 void addEntities(const SeatCtx& ctx);
 

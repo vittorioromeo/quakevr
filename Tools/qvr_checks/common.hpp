@@ -110,6 +110,12 @@ struct Out
 
 using Args = za::Vector<za::String>;
 
+// Thrown to end a check that can't do its work (main.cpp's runCheck prints why, and it fails).
+struct Stop
+{
+    za::String why;
+};
+
 // The checks (each in its own file). `args` are the subcommand's own arguments.
 int checkStatics(const Ctx& ctx, const Args& args, Out& out);
 int checkSeatState(const Ctx& ctx, const Args& args, Out& out);
@@ -152,10 +158,12 @@ za::String stripCode(za::StringView text);
 
 // A file's bytes as they are (`ok` false when it can't be read).
 za::String readRaw(const fs::path& p, bool* ok = nullptr);
-// A file's text as Python's text mode reads it: "\r\n" and "\r" become "\n".
+// A file's text as Python's text mode reads it: "\r\n" and "\r" become "\n". One that can't be read ends the check
+// (Stop) unless the caller asks with `ok`.
 za::String readText(const fs::path& p, bool* ok = nullptr);
 bool       writeRaw(const fs::path& p, za::StringView data);
-// Every regular file under `dir` (recursive or not) whose extension is one of `exts` (".cpp"; empty: any).
+// Every regular file under `dir` (recursive or not) whose extension is one of `exts` (".cpp"; empty: any). None at all
+// ends the check (Stop): its folder has moved, and it would pass on nothing.
 za::Vector<fs::path> listFiles(const fs::path& dir, const za::Vector<za::StringView>& exts, bool recursive);
 // `p` relative to `base`, with forward slashes.
 za::String relPosix(const fs::path& p, const fs::path& base);

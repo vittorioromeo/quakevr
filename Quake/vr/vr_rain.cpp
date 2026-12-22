@@ -1,5 +1,6 @@
 // vr_rain.cpp -- the rain's drops and splashes (vr_rain.hpp); rain_vertex_shader in gl_shaders.h.
 
+#include "vr_framestep.hpp"
 #include "vr_rain.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -71,7 +72,6 @@ struct RainState
     bool    marked{false};
     double  askedAt{-10.0};
     float   inside[MAX_SPLITSEATS]{}; // each seat's eye: 0 in the open .. 1 under a roof (softly)
-    int     insideFrame[MAX_SPLITSEATS]{-1, -1, -1, -1};
     double  gpuMs{0.0};
     float   ripplesOwed{0.f};
     za::U32 rippleSeed{1u};
@@ -164,20 +164,6 @@ struct Blown
 [[nodiscard]] float gmod(const float x, const float y)
 {
     return x - y * za::floor(x / y);
-}
-
-// Whether a roof is over the eye, coming and going over a third of a second.
-[[nodiscard]] float insideNow(const glm::vec3& eye)
-{
-    const int seat   = CL_SeatIndex();
-    float&    inside = rainState.inside[seat];
-    if (rainState.insideFrame[seat] != host_framecount)
-    {
-        const float step            = za::clamp(static_cast<float>(host_frametime) * 3.f, 0.f, 1.f);
-        rainState.insideFrame[seat] = host_framecount;
-        inside = za::clamp(inside + (rainmap::rainsAt(eye) || rainmap::underBoughs(eye) ? -step : step), 0.f, 1.f);
-    }
-    return inside;
 }
 
 int setLights(const glm::vec3& eye)
@@ -329,6 +315,14 @@ void ripples(const weather::Weather& w)
     }
 }
 
+void roof(const SeatStep& own)
+{
+    const glm::vec3 eye    = own.ctx().eye();
+    float&          inside = rainState.inside[own.ctx().index()];
+    const float     step   = own.seconds(0.1) * 3.f;
+    inside = za::clamp(inside + (rainmap::rainsAt(eye) || rainmap::underBoughs(eye) ? -step : step), 0.f, 1.f);
+}
+
 void draw(const weather::Weather& w)
 {
     idle();
@@ -361,7 +355,7 @@ void draw(const weather::Weather& w)
                      za::clamp(vr_rain_alpha.value, 0.f, 1.f),
                      most);
     GL_Uniform4fFunc(9, 0.78f, 0.88f, 1.f, static_cast<float>(setLights(eye)));
-    const float plainer = 1.f + insideNow(eye) * (za::clamp(vr_rain_inside.value, 1.f, 16.f) - 1.f);
+    const float plainer = 1.f + rainState.inside[CL_SeatIndex()] * (za::clamp(vr_rain_inside.value, 1.f, 16.f) - 1.f);
     GL_SetState(GLS_BLEND_ALPHA | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(0));
     glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
     const float nearAt = za::clamp(vr_rain_near.value, 4.f, 256.f);

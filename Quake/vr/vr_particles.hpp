@@ -288,7 +288,8 @@ void census_f();
 // segments, those near, the last frame's spawned, how many the rates ask to be alive (the cap: 600), the cost.
 void shoreFoamInfo_f();
 // Live particles (vr_memstats).
-[[nodiscard]] int liveCount();
+[[nodiscard]] int     liveCount();
+[[nodiscard]] za::U64 digest();    // ... hashed: where they are, their motion, looks and ends (vr_debug_scene_digest)
 void              truncate(int n); // the particles spawned since the pool had n taken back (splitscreen: CL_SeatFxEnd)
 [[nodiscard]] int capacity();      // the pool's size (vr_limits)
 

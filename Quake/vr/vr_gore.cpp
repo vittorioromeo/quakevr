@@ -43,7 +43,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -64,7 +63,7 @@ namespace
 using decals::Mark;
 using decals::MarkOptions;
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run
+za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
 
 [[nodiscard]] glm::vec3 onSphere()
 {

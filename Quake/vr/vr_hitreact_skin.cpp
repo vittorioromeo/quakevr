@@ -1101,7 +1101,7 @@ void relinkSkinnedEnd(SkinWork& w, GripTarget* target)
         // (seat-shared arm poses: the other seats drawing it from the same inputs this frame place its weapons so)
         ArmShared& sh = armShared[&s - armPoses.slots];
         sh.frame      = host_framecount;
-        sh.seat       = seat::current().index;
+        sh.seat       = w.seat;
         sh.sig        = w.sig;
         sh.kind       = kind;
         sh.slot       = slot;
@@ -1215,10 +1215,10 @@ unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int p
     return h;
 }
 
-bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target)
+bool relinkShared(int seat, const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target)
 {
     ArmShared& sh = armShared[&s - armPoses.slots];
-    if (sh.frame != host_framecount || sh.seat == seat::current().index || posestudio::active() || rigstudio::wantsNotes() ||
+    if (sh.frame != host_framecount || sh.seat == seat || posestudio::active() || rigstudio::wantsNotes() ||
         weaponstudio::wantsNotes() || poselive::recording(s.ent) || vr_agrunt_ik_debug.value >= 2.f)
     {
         return false;

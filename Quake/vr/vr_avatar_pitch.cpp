@@ -47,6 +47,7 @@
 #include <stdio.h>
 #include "vr_testkit.hpp"
 #include "vr_proneroll.hpp"
+#include "vr_seat.hpp"
 #include "vr_slide.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
@@ -467,7 +468,8 @@ glm::mat3 bodyLeanRollTurn(const Body& b)
     auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
     // (+ right: about the forward, a positive turn takes the left side up and the right side down. Your own lean: never
     // on another player's lying body.)
-    const float roll = posingOther() ? 0.f : flatmove::proneLeanRoll() * bodyPitch.lying;
+    auto*       own  = ownSeat();
+    const float roll = own ? flatmove::proneLeanRoll(*own) * bodyPitch.lying : 0.f;
     if (roll == 0.f)
     {
         return glm::mat3{1.f};
@@ -519,8 +521,9 @@ void updateBodyPitch(const hands::State& s, float dt)
     // Fully under water: Quake's own waterlevel (the eyes under) and ground, from the server's player; a client of
     // another server: the eyes in a liquid, off the ground as the client knows it. Another player's: as his server has
     // him (avatar::Subject, from his avatar: MP_PLAN.md, B5b).
-    const auto pl = posingOther() ? localmotion::Sample{} : localmotion::host().sample(CL_SeatIndex());
-    if (posingOther())
+    const auto* own = ownSeat();
+    const auto  pl  = own ? localmotion::host().sample(own->index) : localmotion::Sample{};
+    if (!own)
     {
         p.waterlevel = subject->waterlevel;
         p.onGround   = subject->onGround;
@@ -554,7 +557,7 @@ void updateBodyPitch(const hands::State& s, float dt)
     // Lying down (vr_prone): the server's word for the local player (vr_hull.cpp: his eyes under vr_prone_eye, his box
     // low); a client of another server: his eyes that low over the floor. Swimming wins (lying down needs a floor).
     // Another player's: the server's word (his lying box), his eyes over his box's feet (his entity's origin, 24 over them).
-    const int served = posingOther() ? (subject->lying ? 1 : 0) : hull::localProne(CL_SeatIndex());
+    const int served = own ? hull::localProne(own->index) : subject->lying ? 1 : 0;
     // (Flat-screen: the eyes over the box's feet -- his standing eyes are Quake's 46 there, not the calibrated height
     // his head's headHeight is measured from.)
     const float eyeOverFloor = localFlat() || posingOther() ? s.head.z - (s.playerOrigin.z - 24.f)

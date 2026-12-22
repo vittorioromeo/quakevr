@@ -9,6 +9,7 @@
 #include "gview/vr_mg3_slime.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -64,11 +65,11 @@ void MG3_Slime_Explode (Ent self)
 	v1 = 8.0f * qbi::normalize (self->velocity);
 	self.set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, self->origin);
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (self);
 	// };
@@ -98,11 +99,11 @@ void MG3_Slime_StartCheck (Ent self)
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyone (), G->IID_EMPATHY_SHIELDS_);
 	// WriteLong(MSG_ALL, total_monsters);
-	qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+	qc::WriteLong (to::everyone (), G->total_monsters);
 	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
 	// mg3_slime_children = mg3_slime_children + 1;

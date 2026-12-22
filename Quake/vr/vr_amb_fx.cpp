@@ -1,7 +1,9 @@
 // vr_amb_fx.cpp -- ambient embers, steam and drips (vr_amb_fx.hpp; docs/vr-port/archive/ROUND26.md, "ambfx").
 
+#include "vr_seat_ctx.hpp"
 #include "vr_amb_fx.hpp"
 #include "vr_api_core.h"
+#include "vr_framestep.hpp"
 #include "vr_ambient.hpp"
 #include "vr_particles.hpp"
 #include "vr_particles_internal.hpp"
@@ -105,7 +107,6 @@ struct AmbState
     Landing landings[MAX_LANDINGS]{};
     int     numLandings{0};
     double  lastSound{-1e9};
-    double  lastTime{-1.0};
 
     // The last frame's, and since the last vr_amb_info / test step.
     int    visited[EffectCount]{}, made[EffectCount]{};
@@ -605,7 +606,45 @@ void specks(const glm::vec3& at, int n, float up)
          false);
 }
 
-void land(const Landing& l, const glm::vec3& head)
+// The local players' eyes this frame, the pass's own seat first.
+struct Eyes
+{
+    glm::vec3 at[seat::maxSeats];
+    int       seat[seat::maxSeats];
+    int       count{0};
+
+    explicit Eyes(const SeatCtx& first)
+    {
+        add(first);
+        seat::forEachLocalSeat([&](const SeatCtx& other)
+        {
+            if (other.index() != first.index() && other.hasWorld())
+            {
+                add(other);
+            }
+        });
+    }
+    void add(const SeatCtx& ctx)
+    {
+        at[count]     = ctx.eye();
+        seat[count++] = ctx.index();
+    }
+    // `p` is within the square root of `dist2` of one of the first `n`.
+    [[nodiscard]] bool near(const glm::vec3& p, const float dist2, const int n) const
+    {
+        for (int i = 0; i < n; ++i)
+        {
+            const glm::vec3 d = p - at[i];
+            if (glm::dot(d, d) <= dist2)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+};
+
+void land(const Landing& l, const Eyes& eyes)
 {
     st.landed++;
     if (l.liquid != 0)
@@ -624,8 +663,9 @@ void land(const Landing& l, const glm::vec3& head)
         specks(l.where, 2 + static_cast<int>(vrand::range(rng, 0.f, 1.99f)), 30.f);
     }
     // A quiet drip heard: the nearer ones, not too many.
-    const float vol = za::clamp(vr_amb_drip_volume.value, 0.f, 1.f);
-    if (vol <= 0.f || glm::length(l.where - head) > za::clamp(vr_amb_drip_sound_distance.value, 0.f, 2000.f) ||
+    const float vol   = za::clamp(vr_amb_drip_volume.value, 0.f, 1.f);
+    const float heard = za::clamp(vr_amb_drip_sound_distance.value, 0.f, 2000.f);
+    if (vol <= 0.f || !eyes.near(l.where, heard * heard, eyes.count) ||
         (realtime - st.lastSound < za::clamp(vr_amb_drip_sound_gap.value, 0.f, 5.f) && realtime >= st.lastSound))
     {
         return;
@@ -669,9 +709,16 @@ void land(const Landing& l, const glm::vec3& head)
     return za::sin(u * 3.14159265f);
 }
 
-void flamesAndBodies(const glm::vec3& head, float dt, float dist, float rateMul, const glm::vec3& wind, int& budget)
+// The flames and burning bodies player `k` of `eyes` (`seat`) sees near, but those an earlier one had.
+void flamesAndBodies(const SeatCtx& seat, const Eyes& eyes, int k, float dt, float dist, float rateMul, const glm::vec3& wind, int& budget)
 {
-    const float r2 = dist * dist;
+    const client_state_t& c     = seat.client();
+    const float           r2    = dist * dist;
+    const auto            isHis = [&](const glm::vec3& o)
+    {
+        const glm::vec3 d = o - eyes.at[k];
+        return glm::dot(d, d) <= r2 && !eyes.near(o, r2, k);
+    };
     if (vr_amb_ember_flames.value != 0.f)
     {
         const float rate = za::max(0.f, vr_amb_ember_flame_rate.value) * rateMul;
@@ -688,7 +735,7 @@ void flamesAndBodies(const glm::vec3& head, float dt, float dist, float rateMul,
                 return;
             }
             const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
-            if (glm::dot(o - head, o - head) > r2)
+            if (!isHis(o))
             {
                 return;
             }
@@ -702,15 +749,15 @@ void flamesAndBodies(const glm::vec3& head, float dt, float dist, float rateMul,
                 st.flameEmbers++;
             }
         };
-        for (int i = 0; i < cl.num_statics; ++i)
+        for (int i = 0; i < c.num_statics; ++i)
         {
-            one(cl_static_entities[i]);
+            one(seat.statics()[i]);
         }
-        for (int i = 1; i < cl.num_entities; ++i)
+        for (int i = 1; i < c.num_entities; ++i)
         {
-            if (cl_entities[i].msgtime == cl.mtime[0])
+            if (seat.entities()[i].msgtime == c.mtime[0])
             {
-                one(cl_entities[i]);
+                one(seat.entities()[i]);
             }
         }
     }
@@ -721,17 +768,17 @@ void flamesAndBodies(const glm::vec3& head, float dt, float dist, float rateMul,
         const float rate = za::max(0.f, vr_amb_ember_body_rate.value) * rateMul;
         for (int b = 0; b < nb; ++b)
         {
-            if (nums[b] <= 0 || nums[b] >= cl.num_entities)
+            if (nums[b] <= 0 || nums[b] >= c.num_entities)
             {
                 continue;
             }
-            const entity_t& e = cl_entities[nums[b]];
+            const entity_t& e = seat.entities()[nums[b]];
             if (!e.model)
             {
                 continue;
             }
             const glm::vec3 o{e.origin[0], e.origin[1], e.origin[2]};
-            if (glm::dot(o - head, o - head) > r2)
+            if (!isHis(o))
             {
                 continue;
             }
@@ -1134,17 +1181,17 @@ void prepare()
     }
 }
 
-void frame(const glm::vec3& head)
+void frame(const WorldStep& step, const SeatCtx& ctx)
 {
+    const Eyes eyes(ctx);
     for (int e = 0; e < EffectCount; ++e)
     {
         st.visited[e] = st.made[e] = 0;
     }
     st.flames = st.bodies = 0;
     st.frameMs            = 0.0;
-    const double now      = cl.time;
-    const float dt = st.lastTime < 0.0 || now < st.lastTime ? 0.f : za::min(0.1f, static_cast<float>(now - st.lastTime));
-    st.lastTime = now;
+    const double now      = step.now();
+    const float  dt       = step.seconds(0.1);
     // Drops already falling land, whatever the setting now.
     for (int i = 0; i < st.numLandings;)
     {
@@ -1153,7 +1200,7 @@ void frame(const glm::vec3& head)
         {
             if (!stale)
             {
-                land(st.landings[i], head); // (gemrev low: a stale one landed too, a splash and a sound from nowhere)
+                land(st.landings[i], eyes); // (gemrev low: a stale one landed too, a splash and a sound from nowhere)
             }
             st.landings[i] = st.landings[--st.numLandings];
         }
@@ -1170,15 +1217,12 @@ void frame(const glm::vec3& head)
     QVR_PROFILE("ambient fx");
     const double t0 = Sys_DoubleTime();
 
-    const glm::vec3 wind = windNow(head);
-    int             budget[EffectCount];
-    float           dist[EffectCount], keep[EffectCount], rateMul[EffectCount];
+    float dist[EffectCount], keep[EffectCount], rateMul[EffectCount];
     const float baseDist[EffectCount] = {vr_amb_ember_distance.value, vr_amb_steam_distance.value, vr_amb_drip_distance.value};
     float reach = 0.f;
     for (int e = 0; e < EffectCount; ++e)
     {
         const int l = levelOf(static_cast<Effect>(e));
-        budget[e]   = l > 0 ? za::clamp(static_cast<int>(vr_amb_budget.value), 0, 1024) : 0;
         dist[e]     = za::clamp(baseDist[e], 0.f, 8192.f) * LEVEL_DIST[l];
         keep[e]     = LEVEL_KEEP[l];
         rateMul[e]  = LEVEL_RATE[l];
@@ -1193,77 +1237,94 @@ void frame(const glm::vec3& head)
     const float     dripRate  = rateMul[Drips] / za::max(0.2f, vr_amb_drip_interval.value);
     const glm::vec3 steamTint{0.74f, 0.76f, 0.78f}, slimeTint{0.6f, 0.68f, 0.56f};
 
-    const int cx0 = za::clamp(static_cast<int>((head.x - reach - st.origin.x) / CELL), 0, st.cellsX - 1);
-    const int cx1 = za::clamp(static_cast<int>((head.x + reach - st.origin.x) / CELL), 0, st.cellsX - 1);
-    const int cy0 = za::clamp(static_cast<int>((head.y - reach - st.origin.y) / CELL), 0, st.cellsY - 1);
-    const int cy1 = za::clamp(static_cast<int>((head.y + reach - st.origin.y) / CELL), 0, st.cellsY - 1);
-    for (int cy = cy0; cy <= cy1; ++cy)
+    // Round player `k` of `eyes`, but what an earlier one is near to (made once, however many are there); each has the
+    // whole budget, so nobody's room goes without for another's.
+    const auto round = [&](const SeatCtx& seat, const int k)
     {
-        for (int cx = cx0; cx <= cx1; ++cx)
+        const glm::vec3 head = eyes.at[k];
+        const glm::vec3 wind = windNow(head);
+        int             budget[EffectCount];
+        for (int e = 0; e < EffectCount; ++e)
         {
-            const za::U32 c = static_cast<za::U32>(cy * st.cellsX + cx);
-            for (za::U32 i = st.cellStart[c]; i < st.cellStart[c + 1]; ++i)
+            budget[e] = levelOf(static_cast<Effect>(e)) > 0 ? za::clamp(static_cast<int>(vr_amb_budget.value), 0, 1024) : 0;
+        }
+        const int cx0 = za::clamp(static_cast<int>((head.x - reach - st.origin.x) / CELL), 0, st.cellsX - 1);
+        const int cx1 = za::clamp(static_cast<int>((head.x + reach - st.origin.x) / CELL), 0, st.cellsX - 1);
+        const int cy0 = za::clamp(static_cast<int>((head.y - reach - st.origin.y) / CELL), 0, st.cellsY - 1);
+        const int cy1 = za::clamp(static_cast<int>((head.y + reach - st.origin.y) / CELL), 0, st.cellsY - 1);
+        for (int cy = cy0; cy <= cy1; ++cy)
+        {
+            for (int cx = cx0; cx <= cx1; ++cx)
             {
-                const Source& s = st.sources[i];
-                const Effect  e = effectOf(s.kind);
-                if (budget[e] <= 0 || rank01(s.seed) >= keep[e])
+                const za::U32 c = static_cast<za::U32>(cy * st.cellsX + cx);
+                for (za::U32 i = st.cellStart[c]; i < st.cellStart[c + 1]; ++i)
                 {
-                    continue;
-                }
-                const glm::vec3 d = s.pos - head;
-                if (glm::dot(d, d) > dist[e] * dist[e])
-                {
-                    continue;
-                }
-                st.visited[e]++;
-                int n = 0;
-                switch (s.kind)
-                {
-                    case KindLava:
-                        if (lavaOn)
-                        {
-                            for (n = due(lavaRate, dt); n > 0 && budget[e] > 0; --n, --budget[e], st.made[e]++)
+                    const Source& s = st.sources[i];
+                    const Effect  e = effectOf(s.kind);
+                    if (budget[e] <= 0 || rank01(s.seed) >= keep[e])
+                    {
+                        continue;
+                    }
+                    const glm::vec3 d = s.pos - head;
+                    if (glm::dot(d, d) > dist[e] * dist[e] || eyes.near(s.pos, dist[e] * dist[e], k))
+                    {
+                        continue;
+                    }
+                    st.visited[e]++;
+                    int n = 0;
+                    switch (s.kind)
+                    {
+                        case KindLava:
+                            if (lavaOn)
                             {
-                                ember(s.pos, 0.3f * vr_amb_ember_spacing.value, 1.f, wind);
+                                for (n = due(lavaRate, dt); n > 0 && budget[e] > 0; --n, --budget[e], st.made[e]++)
+                                {
+                                    ember(s.pos, 0.3f * vr_amb_ember_spacing.value, 1.f, wind);
+                                }
                             }
-                        }
-                        break;
-                    case KindGrate:
-                        if (grateOn)
-                        {
-                            const float v = grateVenting(s);
-                            for (n = v > 0.f ? due(grateRate * v, dt) : 0; n > 0 && budget[e] > 0;
-                                 --n, --budget[e], st.made[e]++)
+                            break;
+                        case KindGrate:
+                            if (grateOn)
                             {
-                                steamPuff(s.pos, 10.f, 0.6f + 0.4f * v, steamTint, wind);
+                                const float v = grateVenting(s);
+                                for (n = v > 0.f ? due(grateRate * v, dt) : 0; n > 0 && budget[e] > 0;
+                                     --n, --budget[e], st.made[e]++)
+                                {
+                                    steamPuff(s.pos, 10.f, 0.6f + 0.4f * v, steamTint, wind);
+                                }
                             }
-                        }
-                        break;
-                    case KindSlime:
-                        if (slimeOn)
-                        {
-                            for (n = due(slimeRate, dt); n > 0 && budget[e] > 0; --n, --budget[e], st.made[e]++)
+                            break;
+                        case KindSlime:
+                            if (slimeOn)
                             {
-                                steamPuff(s.pos, 0.3f * vr_amb_steam_slime_spacing.value, 0.5f, slimeTint, wind);
+                                for (n = due(slimeRate, dt); n > 0 && budget[e] > 0; --n, --budget[e], st.made[e]++)
+                                {
+                                    steamPuff(s.pos, 0.3f * vr_amb_steam_slime_spacing.value, 0.5f, slimeTint, wind);
+                                }
                             }
-                        }
-                        break;
-                    default:
-                        if ((s.damp ? vr_amb_drip_damp.value : vr_amb_drip_water.value) != 0.f)
-                        {
-                            for (n = due(dripRate, dt); n > 0 && budget[e] > 0; --n, --budget[e], st.made[e]++)
+                            break;
+                        default:
+                            if ((s.damp ? vr_amb_drip_damp.value : vr_amb_drip_water.value) != 0.f)
                             {
-                                dropFall(s);
+                                for (n = due(dripRate, dt); n > 0 && budget[e] > 0; --n, --budget[e], st.made[e]++)
+                                {
+                                    dropFall(s);
+                                }
                             }
-                        }
-                        break;
+                            break;
+                    }
                 }
             }
         }
-    }
-    if (levelOf(Embers) > 0)
+        if (levelOf(Embers) > 0)
+        {
+            flamesAndBodies(seat, eyes, k, dt, dist[Embers], rateMul[Embers], wind, budget[Embers]);
+        }
+    };
+    round(ctx, 0);
+    for (int k = 1; k < eyes.count; ++k)
     {
-        flamesAndBodies(head, dt, dist[Embers], rateMul[Embers], wind, budget[Embers]);
+        seat::withLocalSeat(eyes.seat[k], [&](const SeatCtx& other) { round(other, k); });
     }
     for (int e = 0; e < EffectCount; ++e)
     {

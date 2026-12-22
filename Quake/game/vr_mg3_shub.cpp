@@ -13,6 +13,7 @@
 #include "gview/vr_mg3_shub.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -368,17 +369,17 @@ void MG3_Shub_Beam (Ent self, float te, float id, glm::vec3 from, glm::vec3 to)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_Beam);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, te);
-	qc::WriteByte (G->cVR_OffHand, te);
+	qc::WriteByte (to::everyoneLossy (), te);
 	// WriteEntity(MSG_BROADCAST, self);
-	qc::WriteEntity (G->cVR_OffHand, self);
+	qc::WriteEntity (to::everyoneLossy (), self);
 	// WriteByte(MSG_BROADCAST, id); // (Quake VR's beam id: VR_ParseBeamEntity)
-	qc::WriteByte (G->cVR_OffHand, id);
+	qc::WriteByte (to::everyoneLossy (), id);
 	// WriteVec3(MSG_BROADCAST, from);
-	bi::WriteVec3 (G->cVR_OffHand, from);
+	qc::WriteVec3 (to::everyoneLossy (), from);
 	// WriteVec3(MSG_BROADCAST, to);
-	bi::WriteVec3 (G->cVR_OffHand, to);
+	qc::WriteVec3 (to::everyoneLossy (), to);
 	// };
 }
 
@@ -388,15 +389,15 @@ void MG3_Shub_Blast (glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Shub_Blast);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 	// WriteVec3(MSG_BROADCAST, org);
-	bi::WriteVec3 (G->cVR_OffHand, org);
+	qc::WriteVec3 (to::everyoneLossy (), org);
 	// WriteByte(MSG_BROADCAST, 244);
-	qc::WriteByte (G->cVR_OffHand, 244.0f);
+	qc::WriteByte (to::everyoneLossy (), 244.0f);
 	// WriteByte(MSG_BROADCAST, 3);
-	qc::WriteByte (G->cVR_OffHand, 3.0f);
+	qc::WriteByte (to::everyoneLossy (), 3.0f);
 	// };
 }
 
@@ -408,11 +409,11 @@ void MG3_Shub_CountMonster ()
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyone (), G->IID_EMPATHY_SHIELDS_);
 	// WriteLong(MSG_ALL, total_monsters);
-	qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+	qc::WriteLong (to::everyone (), G->total_monsters);
 	// };
 }
 
@@ -2011,11 +2012,11 @@ void oldnew_finale_4 ()
 		return;
 	}
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// MG3_ShubEnding();
 	qc::MG3_ShubEnding ();
 	// };
@@ -3643,11 +3644,11 @@ void MG3_Shub_GrenadeHit ()
 	// T_RadiusDamage(self, self.owner, dmg, other);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), dmg, G->other);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (G->self)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
 	// };

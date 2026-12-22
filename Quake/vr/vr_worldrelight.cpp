@@ -42,6 +42,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 
+#include <string.h>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 

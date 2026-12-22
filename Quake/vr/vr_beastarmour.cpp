@@ -117,9 +117,14 @@ struct BeastArmourSeat
     float    leatherBones[maxLeather][maxLeatherBones * 12]{};
     int      numLeather = 0;
 };
+[[nodiscard]] BeastArmourSeat& armourSeat(seat::Seat& own)
+{
+    return seat::part<BeastArmourSeat>(own, seat::Part::BeastArmour);
+}
+// ... the one's asking (the report and the tests)
 [[nodiscard]] BeastArmourSeat& armourSeat()
 {
-    return seat::part<BeastArmourSeat>(seat::current(), seat::Part::BeastArmour);
+    return armourSeat(seat::current());
 }
 // A remote client's beast (multiplayer: no server edict to read; archive/ROUND26.md, "beastmp"): the body as this client draws
 // it, from its own data alone. Animated: its drawn lerp (clientLerp), the shader's points for it
@@ -306,7 +311,7 @@ void info_f()
 namespace
 {
 
-void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Hosted* ent);
+void relinkBody(seat::Seat& own, entity_t* e, int num, int type, int pieces, int wear, const Hosted* ent);
 
 void drawnReport_f()
 {
@@ -361,9 +366,9 @@ void drawnReport_f()
 }
 } // namespace
 
-void beginRelink()
+void beginRelink(seat::Seat& own)
 {
-    BeastArmourSeat& bs = armourSeat();
+    BeastArmourSeat& bs = armourSeat(own);
     bs.numEnts          = 0;
     bs.numPiecesDrawn   = 0;
     bs.numLeather       = 0;
@@ -373,7 +378,7 @@ void beginRelink()
     drawnLog.compare    = false;
 }
 
-void relinkEntity(entity_t* e, int num, int type, int pieces, int wear)
+void relinkEntity(seat::Seat& own, entity_t* e, int num, int type, int pieces, int wear)
 {
     if (num <= 0 || type <= 0 || !pieces || !e->model)
     {
@@ -385,15 +390,15 @@ void relinkEntity(entity_t* e, int num, int type, int pieces, int wear)
 
     if (!svstatus::local().active)
     {
-        relinkBody(e, num, type, pieces, wear, nullptr);
+        relinkBody(own, e, num, type, pieces, wear, nullptr);
         return;
     }
-    localpose::host().beasts.visit(num, [&](const Hosted* body) { relinkBody(e, num, type, pieces, wear, body); });
+    localpose::host().beasts.visit(num, [&](const Hosted* body) { relinkBody(own, e, num, type, pieces, wear, body); });
 }
 
 namespace
 {
-void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Hosted* ent)
+void relinkBody(seat::Seat& own, entity_t* e, int num, int type, int pieces, int wear, const Hosted* ent)
 {
     QVR_PROFILE("beast armour");
     const bool       local  = ent != nullptr;
@@ -403,7 +408,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Host
     {
         return;
     }
-    BeastArmourSeat& bs             = armourSeat();
+    BeastArmourSeat& bs             = armourSeat(own);
     const auto&      selection      = agarmor::detail::studioSelection();
     const bool       studio         = selection.ent > 0 && num == selection.ent;
     const int        studioAloneSel = selection.alone ? selection.part : -1;
@@ -442,7 +447,7 @@ void relinkBody(entity_t* e, int num, int type, int pieces, int wear, const Host
         return m.ok;
     };
 
-    const bool  sample = local && server->beginSample(CL_SeatIndex(), num, cl.time);
+    const bool  sample = local && server->beginSample(own.index, num, cl.time);
     DrawnBeast* log    = drawnLog.count < maxLeather ? &drawnLog.beast[drawnLog.count++] : nullptr;
     if (log)
     {
@@ -601,17 +606,17 @@ int bonePoses(const entity_t* e, const float** matrices)
     // (split20: the leather entity is in the seat whose relink added it: any seat's pass, shadows included, finds it)
     for (int i = 0; i < seat::maxSeats; i++)
     {
-        const BeastArmourSeat& bs = seat::part<BeastArmourSeat>(seat::at(i), seat::Part::BeastArmour);
-        if (bs.numLeather <= 0 || e < &bs.leatherEnts[0] || e >= &bs.leatherEnts[bs.numLeather])
+        const auto* bs = seat::partIfMade<BeastArmourSeat>(seat::at(i), seat::Part::BeastArmour);
+        if (!bs || bs->numLeather <= 0 || e < &bs->leatherEnts[0] || e >= &bs->leatherEnts[bs->numLeather])
         {
             continue;
         }
-        const int k = static_cast<int>(e - &bs.leatherEnts[0]);
+        const int k = static_cast<int>(e - &bs->leatherEnts[0]);
         if (matrices)
         {
-            *matrices = bs.leatherBones[k];
+            *matrices = bs->leatherBones[k];
         }
-        return bs.leatherBoneCount[k];
+        return bs->leatherBoneCount[k];
     }
     return 0;
 }

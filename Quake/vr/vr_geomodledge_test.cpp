@@ -29,6 +29,7 @@
 #include "vr_deform.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_geomod.hpp"
+#include "vr_ledges.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "vr_geomodledge_test.hpp"
@@ -118,6 +119,13 @@ QVR_DEBUG_CMD void test_f()
         Con_Printf("vr_geomodledge_test before|carve|after: a game you host on map vrmantle, vr_geomod 1\n");
         t.check(false, name, "not on vrmantle");
         t.verdict(name);
+        return;
+    }
+    if (!strcmp(phase, "after") && ledges::rebuildHeld())
+    {
+        // (The carved pieces' ledges are made a moment after the last carve, of(): asked for in the carve's own frame,
+        // the pieces had none. Asked again each frame until they are due.)
+        Cbuf_InsertText("wait\nvr_geomodledge_test after\n");
         return;
     }
     const progs::ServerVm vm;

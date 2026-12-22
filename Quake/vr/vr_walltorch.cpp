@@ -626,7 +626,7 @@ extern "C" void VR_WallTorchFlames(void)
         Flame       f         = flameOf(origin, axes, t.vel, flameSize, hung);
         // Stirred by a fast hand passing it (vr_flamewobble.cpp; not the hand holding it: its swing leans it already),
         // bent by the wind outdoors.
-        const glm::vec2 stir = flamewobble::source(0x20000u + static_cast<unsigned>(i), f.foot, f.height, holdHand);
+        const glm::vec2 stir = flamewobble::source(0x20000u + static_cast<unsigned>(i), f.foot, f.height, {.entity = i});
         const glm::vec2 wind = flamewobble::windy() ? stir : glm::vec2{0.f};
         if (stir != glm::vec2{0.f})
         {

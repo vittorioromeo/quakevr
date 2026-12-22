@@ -366,10 +366,12 @@ typedef struct clientseat_s
 	struct qsocket_s	*loopclient;
 	struct qsocket_s	*loopserver;
 	qboolean		loopconnect;
+	int				clockrun;		// which run of cl.time this is: a new number each time it starts again (vr_clientstamp.hpp)
 } clientseat_t;
 
 extern	clientseat_t	*cl_seat;	// the current seat's (vr_seat.cpp)
 clientseat_t *CL_SeatNetOf (int seat);	// seat 0..3's, made ready (vr_seat.cpp)
+void CL_ClockRestarted (void);	// the current seat's cl.time starts again (vr_seat.cpp)
 void CL_SeatNetReady (clientseat_t *net);	// a fresh seat's: disconnected, its message buffer (cl_main.c)
 
 #define	cls					(cl_seat->cstatic)

@@ -1,6 +1,7 @@
 // vr_view_body.cpp -- the view's body pieces (see vr_view.cpp): the skinned body, the wrist info, the blood dripping
 // from the wounds, the pauldrons and the weapons' buttons.
 
+#include "vr_framestep.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -131,7 +132,7 @@ void wristInfo_f()
 
 // Blood dripping from the wounds (vr_body_blood, vr_bodyblood.cpp): from the hands where they are
 // drawn, and the forearms while the body is posed.
-void dripBlood(const hands::State& s)
+void dripBlood(const SeatStep& own, const hands::State& s)
 {
     avatar::HandPose        poses[2];
     const avatar::HandPose* drawn[2]{nullptr, nullptr};
@@ -145,9 +146,9 @@ void dripBlood(const hands::State& s)
         }
     }
     const bool alive = cl.stats[STAT_HEALTH] > 0;
-    bodyblood::update(s, drawn, alive ? damageLevel() : 0);
+    bodyblood::update(own, s, drawn, alive ? damageLevel() : 0);
     // Bloody footprints and handprints (vr_bloodprints.cpp).
-    seat::withLocalSeat(CL_SeatIndex(), [&](const SeatCtx& ctx) { bloodprints::frame(ctx, drawn); });
+    bloodprints::frame(own.ctx(), drawn);
 }
 
 // ----------------------------------------------------------------------------
@@ -419,9 +420,9 @@ void pressWeaponButtons(const hands::State& s)
                            static_cast<double>(vr_weapon_button_cone.value));
             }
         }
-        else if (hover && !st.hover && cl.time - st.lastPress >= buttonRepeat)
+        else if (hover && !st.hover && !st.lastPress.within(buttonRepeat))
         {
-            st.lastPress = cl.time;
+            st.lastPress.mark();
             if (developer.value)
             {
                 Con_Printf("weapon button %d%s: pressed, the fingertip came %.0f deg off its face\n",

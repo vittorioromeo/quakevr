@@ -9,6 +9,7 @@
 #include "gview/ad/ad_targets.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1846,12 +1847,11 @@ void ad_trigger_clientmsg_use (Ent self)
 	{
 		return;
 	}
-	// msg_entity = self;
-	G->msg_entity = self;
+	// msg_entity = self; (the message is everyone's)
 	// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_CELLS_);
+	qc::WriteByte (to::everyone (), G->IID_CELLS_);
 	// WriteString (ad_MSG_ALL, self.message);
-	qc::WriteString (G->VR_ATT_DAGGER_, self->message);
+	qc::WriteString (to::everyone (), self->message);
 	// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
@@ -1922,14 +1922,13 @@ void ad_trigger_cdtrack_change (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_cdtrack_change);
-	// msg_entity = self;
-	G->msg_entity = self;
+	// msg_entity = self; (the message is everyone's)
 	// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->ad_trig_cdtrack);
+	qc::WriteByte (to::everyone (), G->ad_trig_cdtrack);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->ad_trig_cdtrack);
+	qc::WriteByte (to::everyone (), G->ad_trig_cdtrack);
 	// };
 }
 
@@ -2430,7 +2429,7 @@ void ad_trigger_monsterkill_use ()
 				// killed_monsters = killed_monsters + 1;
 				G->killed_monsters = G->killed_monsters + 1.0f;
 				// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-				qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+				qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 				// self.enemy.think = ad_SUB_Null;
 				Ent (E (G->self)->enemy).set (&qfields::think, G->ad_SUB_Null);
 				// self.enemy.nextthink = time + ad_LARGE_TIMER;
@@ -2701,49 +2700,49 @@ void ad_trig_explode_fire ()
 		{
 			case 0:
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
-				qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 				// else if (self.style == 1) {
 				break;
 			case 1:
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-				qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+				qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 				// WriteByte (ad_MSG_BROADCAST, 39); // Blue 32 + 7
-				qc::WriteByte (G->cVR_OffHand, 39.0f);
+				qc::WriteByte (to::everyoneLossy (), 39.0f);
 				// WriteByte (ad_MSG_BROADCAST, 8); // Colour range
-				qc::WriteByte (G->cVR_OffHand, 8.0f);
+				qc::WriteByte (to::everyoneLossy (), 8.0f);
 				// else if (self.style == 2) {
 				break;
 			case 2:
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-				qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+				qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.x);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.y);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
-				qc::WriteCoord (G->cVR_OffHand, E (G->self)->origin.z);
+				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 				// WriteByte (ad_MSG_BROADCAST, 55); // Green 48 + 7
-				qc::WriteByte (G->cVR_OffHand, 55.0f);
+				qc::WriteByte (to::everyoneLossy (), 55.0f);
 				// WriteByte (ad_MSG_BROADCAST, 8); // Colour range
-				qc::WriteByte (G->cVR_OffHand, 8.0f);
+				qc::WriteByte (to::everyoneLossy (), 8.0f);
 				break;
 		}
 		// if (self.height == -1) self.lip = rint(0.5+ random() * 2.5);

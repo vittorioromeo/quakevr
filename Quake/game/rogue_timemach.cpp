@@ -9,6 +9,7 @@
 #include "gview/rogue_timemach.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -88,11 +89,11 @@ void time_chunk (Ent self)
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
 	qc::sound (self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->cVR_OffHand);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, timeChunk.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (timeChunk)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (timeChunk)->origin);
 	// self.owner.frame = 1;
 	self->owner.set (&qfields::frame, 1.0f);
 	// timeChunk.think = SUB_Remove;
@@ -162,25 +163,25 @@ void time_boom ()
 	if (t0)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, self->origin);
+		qc::WriteVec3 (to::everyoneLossy (), self->origin);
 		// else
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-		qc::WriteByte (G->cVR_OffHand, G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
-		bi::WriteVec3 (G->cVR_OffHand, self->origin);
+		qc::WriteVec3 (to::everyoneLossy (), self->origin);
 		// WriteByte(MSG_BROADCAST, 244);
-		qc::WriteByte (G->cVR_OffHand, 244.0f);
+		qc::WriteByte (to::everyoneLossy (), 244.0f);
 		// WriteByte(MSG_BROADCAST, 3);
-		qc::WriteByte (G->cVR_OffHand, 3.0f);
+		qc::WriteByte (to::everyoneLossy (), 3.0f);
 		// BecomeExplosion();
 	}
 	qc::BecomeExplosion (self);
@@ -208,15 +209,15 @@ void time_fall (Ent self)
 		if (self->origin.z < -20.0f)
 		{
 			// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-			qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+			qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 			// WriteCoord(MSG_BROADCAST, self.origin_x);
-			qc::WriteCoord (G->cVR_OffHand, self->origin.x);
+			qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 			// WriteCoord(MSG_BROADCAST, self.origin_y);
-			qc::WriteCoord (G->cVR_OffHand, self->origin.y);
+			qc::WriteCoord (to::everyoneLossy (), self->origin.y);
 			// WriteCoord(MSG_BROADCAST, self.origin_z - 80);
-			qc::WriteCoord (G->cVR_OffHand, self->origin.z - 80.0f);
+			qc::WriteCoord (to::everyoneLossy (), self->origin.z - 80.0f);
 			// self.pain_finished = 1;
 			self.set (&qfields::pain_finished, 1.0f);
 			// else if(random() < 0.3)
@@ -227,11 +228,11 @@ void time_fall (Ent self)
 			if (QI (t0))
 			{
 				// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-				qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 				// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-				qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// WriteVec3(MSG_BROADCAST, self.origin);
-				bi::WriteVec3 (G->cVR_OffHand, self->origin);
+				qc::WriteVec3 (to::everyoneLossy (), self->origin);
 			}
 			// self.velocity_z = self.velocity_z - 5;
 		}

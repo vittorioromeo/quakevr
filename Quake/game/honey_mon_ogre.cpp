@@ -10,6 +10,7 @@
 #include "gview/honey_mon_ogre.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -104,11 +105,11 @@ void ogre_start ()
 			// total_monsters = total_monsters + 1;
 			G->total_monsters = G->total_monsters + 1.0f;
 			// WriteByte(MSG_ALL, SVC_UPDATESTAT);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteByte(MSG_ALL, 12);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 12.0f);
+			qc::WriteByte (to::everyone (), 12.0f);
 			// WriteLong (MSG_ALL, total_monsters);
-			qc::WriteLong (G->VR_ATT_DAGGER_, G->total_monsters);
+			qc::WriteLong (to::everyone (), G->total_monsters);
 		}
 		// }else{
 		// n = self;
@@ -308,11 +309,11 @@ void ogre_crown_die (Ent self)
 		return;
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, tf.origin);
-	bi::WriteVec3 (G->cVR_OffHand, E (tf)->origin);
+	qc::WriteVec3 (to::everyoneLossy (), E (tf)->origin);
 	// self.trigger_field = world;
 	self.set (&qfields::trigger_field, G->world);
 	// remove(tf);

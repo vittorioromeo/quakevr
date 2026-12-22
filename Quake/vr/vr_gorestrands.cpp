@@ -18,6 +18,7 @@
 #include "vr_protocol.hpp"
 #include "vr_random.hpp"
 #include "vr_render.hpp"
+#include "vr_framestep.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
 #include "cvars/vr_cvars_gore.hpp"
@@ -78,8 +79,7 @@ struct State
     Rest                 rests[maxRests];
     int                  nextRest = 0;
     Strand               strands[maxStrands];
-    double               lastTime = -1.0;
-    int                  carried[2]{}; // what the hands hold (as the last frame saw them)
+    int                  carried[2 * seat::maxSeats]{}; // what every local player's hands hold (as of the last frame)
     za::FastNonCryptoRng rng{0x9173a11dull};
 };
 mem::ClientScene<State> scene{"gore strands"};
@@ -196,15 +196,29 @@ void snap(State& st, Strand& s)
     (void)gore::dropFrom(0, at, vrand::range(rng, 0.4f, 0.7f), glm::vec4{s.color, 1.f}, 0.7f);
 }
 
-void update(State& st, Strand& s, const SeatCtx& ctx, float dt)
+// Gib `ent` as any of the local players sees it now (one may be in another room; nullptr: gone).
+[[nodiscard]] const entity_t* gibSeen(const int ent, const qmodel_t* model)
+{
+    const entity_t* seen = nullptr;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        const client_state_t& c = ctx.client();
+        const entity_t*       e = !seen && ent < c.num_entities ? &ctx.entities()[ent] : nullptr;
+        if (e && e->model == model && e->msgtime >= c.mtime[1] - 0.3)
+        {
+            seen = e;
+        }
+    });
+    return seen;
+}
+
+void update(State& st, Strand& s, float dt)
 {
     s.age += dt;
     glm::vec3 end = s.node[nodes - 1];
     if (!s.gibGone)
     {
-        const client_state_t& c = ctx.client();
-        const entity_t*       e = s.ent < c.num_entities ? &ctx.entities()[s.ent] : nullptr;
-        if (e && e->model == s.model && e->msgtime >= c.mtime[1] - 0.3)
+        if (const entity_t* e = gibSeen(s.ent, s.model))
         {
             end = gibEnd(s, middle(*e));
         }
@@ -303,9 +317,12 @@ void rested(int ent, const entity_t& e, const glm::vec3& at)
         return;
     }
     const State& known = scene.get();
-    if (known.carried[0] == ent || known.carried[1] == ent)
+    for (const int held : known.carried)
     {
-        return; // (still in a hand)
+        if (held == ent)
+        {
+            return; // (still in a hand)
+        }
     }
     // The nearest surface it can be on: the floor, else a ceiling or a wall.
     const float     reach = radiusOf(*e.model) + 7.f;
@@ -371,32 +388,37 @@ void moved(int ent, const entity_t& e, const glm::vec3& at)
     r->ent = 0;
 }
 
-void frame(const SeatCtx& ctx, const bool runs)
+void step(const WorldStep& now)
 {
     QVR_PROFILE("gore strands");
     State& st = scene.get();
-    if (!runs)
+    for (int& held : st.carried)
     {
-        for (const Strand& s : st.strands)
-        {
-            if (s.used)
-            {
-                draw(s);
-            }
-        }
+        held = 0;
+    }
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        st.carried[2 * ctx.index()]     = ctx.client().stats[protocol::STAT_QVR_CARRYMAIN];
+        st.carried[2 * ctx.index() + 1] = ctx.client().stats[protocol::STAT_QVR_CARRYOFF];
+    });
+    const float dt = now.seconds(0.05);
+    if (dt <= 0.f)
+    {
         return;
     }
-    const double now = ctx.client().time;
-    const float  dt  = st.lastTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - st.lastTime, 0.0, 0.05));
-    st.lastTime      = now;
-    st.carried[0]    = ctx.client().stats[protocol::STAT_QVR_CARRYMAIN];
-    st.carried[1]    = ctx.client().stats[protocol::STAT_QVR_CARRYOFF];
     for (Strand& s : st.strands)
     {
-        if (s.used && dt > 0.f)
+        if (s.used)
         {
-            update(st, s, ctx, dt);
+            update(st, s, dt);
         }
+    }
+}
+
+void draw()
+{
+    for (const Strand& s : scene.get().strands)
+    {
         if (s.used)
         {
             draw(s);

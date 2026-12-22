@@ -1,5 +1,6 @@
 #include "vr_mapcheck_files.hpp"
 #include "common.h"
+#include "console.h"
 #include "vr_permanent_path.hpp"
 #include "vr_files.hpp"
 #include "vr_alloccount.h"
@@ -135,6 +136,20 @@ void putLe64(unsigned char* out, za::U64 v)
     permanent::companionPath(map, path);
     h.companion = companionHash(path);
     return h;
+}
+
+void printHashes(const char* map)
+{
+    if (!map || !map[0])
+    {
+        Con_Printf(
+            "vr_mapcheck [map]: this game's hashes of a map's .bsp and its permanent entities' file (no map in play)\n");
+        return;
+    }
+    const Hashes h = hashesOf(map);
+    char         path[MAX_OSPATH];
+    permanent::companionPath(map, path);
+    Con_Printf("vr_mapcheck: %s map %s permanent %s (%s)\n", map, Hex{h.map}.text, Hex{h.companion}.text, path);
 }
 
 } // namespace qvr::mapcheck

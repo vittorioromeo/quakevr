@@ -10,6 +10,7 @@
 #include "gview/ad/ad_monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1147,7 +1148,7 @@ void ad_monster_remove_kill (Ent ad_targ, float ad_deathfunc, float ad_gibdeath)
 		// killed_monsters = killed_monsters + 1;
 		G->killed_monsters = G->killed_monsters + 1.0f;
 		// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+		qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 		// ad_targ.think = ad_SUB_Null;
 		ad_targ.set (&qfields::think, G->ad_SUB_Null);
 		// ad_targ.nextthink = time + ad_LARGE_TIMER;

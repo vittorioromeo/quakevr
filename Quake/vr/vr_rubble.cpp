@@ -30,6 +30,7 @@
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomodtex.hpp"
+#include "vr_framestep.hpp"
 #include "vr_hands.hpp"
 #include "vr_mdlbuild.hpp"
 #include "vr_mem_reset.hpp"
@@ -77,7 +78,6 @@ struct State
     za::Vector<Chunk>     chunks; // the oldest first
     za::Vector<qmodel_t*> models; // by the textures met (Mod_ForName's, kept)
     za::Vector<za::U32>   modelKeys;
-    double                lastTime{-1.0};
     double                lastLanding{-1.0}; // (yardmaps) the last landing heard, cl.time
     int                   thrown{0};
     // drillfx: the textures' average colours met (colourOf), by name key; forgotten with the map's models.
@@ -642,27 +642,12 @@ void forgetColours()
     state.colours.clear();
 }
 
-void frame(const bool runs)
+void step(const WorldStep& now)
 {
-    if (!runs)
-    {
-        for (Chunk& c : state.chunks)
-        {
-            addToScene(c);
-        }
-        return;
-    }
-    if (!cl.worldmodel || state.chunks.empty())
-    {
-        state.lastTime = cl.time;
-        return;
-    }
-    const float dt = state.lastTime < 0.0 ? 0.f : za::clamp(static_cast<float>(cl.time - state.lastTime), 0.f, 0.05f);
-    state.lastTime = cl.time;
     za::SizeT kept = 0;
     for (za::SizeT i = 0; i < state.chunks.size(); ++i)
     {
-        if (cl.time >= state.chunks[i].die)
+        if (now.now() >= state.chunks[i].die)
         {
             continue;
         }
@@ -673,12 +658,20 @@ void frame(const bool runs)
         ++kept;
     }
     state.chunks.resize(kept);
-    for (Chunk& c : state.chunks)
+    const float dt = now.seconds(0.05);
+    if (dt > 0.f)
     {
-        if (dt > 0.f)
+        for (Chunk& c : state.chunks)
         {
             step(c, dt);
         }
+    }
+}
+
+void draw()
+{
+    for (Chunk& c : state.chunks)
+    {
         addToScene(c);
     }
 }
@@ -723,7 +716,6 @@ void prepare()
 void clear()
 {
     state.chunks.clear();
-    state.lastTime    = -1.0;
     state.lastLanding = -1.0;
 }
 

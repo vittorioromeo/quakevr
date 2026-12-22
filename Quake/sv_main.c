@@ -1156,8 +1156,7 @@ void SV_WriteClientdataToMessage (edict_t *ent, sizebuf_t *msg)
 //
 // send the current viewpos offset from the view entity
 //
-	sv_player = ent; // QVR: this message's player (was the last client run)
-	SV_SetIdealPitch ();		// how much to look up / down ideally
+	SV_SetIdealPitch (ent);		// how much to look up / down ideally // QVR: this message's player (was the last client run)
 
 // a fixangle might get lost in a dropped packet.  Oh well.
 	if (sv.protocolflags & PRFL_QUAKEVR)

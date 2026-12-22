@@ -1,5 +1,6 @@
 // vr_bloodprints.cpp -- see vr_bloodprints.hpp.
 
+#include "vr_clientstamp.hpp"
 #include "vr_bloodprints.hpp"
 #include "vr_bloodflow.hpp"
 #include "vr_geom.hpp"
@@ -89,23 +90,23 @@ struct Foot
 
 struct Hand
 {
-    float     blood    = 0.f; // 0..1: soaked full
-    bool      touching = false;
-    glm::vec3 at{0.f}; // where its last print was
-    double    printed = -1.0;
-    double    gripped = -1.0; // when its blood was last put where it grips what it holds
+    float       blood    = 0.f; // 0..1: soaked full
+    bool        touching = false;
+    glm::vec3   at{0.f}; // where its last print was
+    ClientStamp printed;
+    ClientStamp gripped; // when its blood was last put where it grips what it holds
 };
 
 struct BloodprintsState
 {
-    Foot     feet[2]{};
-    int      feetLeft = 0;   // prints still to leave
-    int      feetFrom = 0;   // of how many (the fade's)
-    float    walked   = 0.f; // units walked since the last step
-    int      nextSide = 0;
-    double   grounded = -1.0;     // when you were last on the ground
-    unsigned legSteps[2]{0u, 0u}; // the posed legs' touchdowns at the last look (avatar::Skeleton::steps)
-    bool     hasLegSteps = false;
+    Foot        feet[2]{};
+    int         feetLeft = 0;   // prints still to leave
+    int         feetFrom = 0;   // of how many (the fade's)
+    float       walked   = 0.f; // units walked since the last step
+    int         nextSide = 0;
+    ClientStamp grounded;            // when you were last on the ground
+    unsigned    legSteps[2]{0u, 0u}; // the posed legs' touchdowns at the last look (avatar::Skeleton::steps)
+    bool        hasLegSteps = false;
     // vr_bloodprints_info's step cadence (since the map began): steps taken moving, the legs' touchdowns meanwhile, the
     // units walked and the seconds it took.
     int       steps = 0, legTouchdowns = 0;
@@ -332,11 +333,11 @@ void feetFrame(BloodprintsState& st)
     st.lastOrigin     = origin;
     const float moved = glm::length(d);
     // On the ground, or off it only a moment (a step down, the ground flickering off over a seam): still walking.
-    if (cl.onground || cl.time < st.grounded)
+    if (cl.onground)
     {
-        st.grounded = cl.time;
+        st.grounded.mark();
     }
-    const bool walking = cl.time - st.grounded < airGrace;
+    const bool walking = st.grounded.within(airGrace);
     if (moved > 64.f || !walking || !moving)
     {
         st.walked = moved > 64.f || !moving ? 0.f : st.walked;
@@ -491,11 +492,11 @@ void handFrame(BloodprintsState& st, int hand, const avatar::HandPose& hp)
     const float size = za::clamp(vr_handprint_size.value, 0.5f, 2.f);
     const float len = handLength * m2w * size, width = handWidth * m2w * size;
     // What it holds (its weapon, a prop it carries): blood where it grips it, now and then while it holds it.
-    if (vr_handprint_gear.value && (h.gripped < 0.0 || cl.time - h.gripped >= gripGap || cl.time < h.gripped) &&
+    if (vr_handprint_gear.value && !h.gripped.within(gripGap) &&
         wounds::gripPrint(hand, mid, width * 0.5f, za::min(h.blood, 1.f)))
     {
-        h.gripped = cl.time;
-        h.blood   = za::max(0.f, h.blood - use * gripUse);
+        h.gripped.mark();
+        h.blood = za::max(0.f, h.blood - use * gripUse);
         st.grips++;
     }
     glm::vec3       where, normal;
@@ -533,7 +534,7 @@ void handFrame(BloodprintsState& st, int hand, const avatar::HandPose& hp)
     const bool slid  = touch && h.touching && glm::distance(where, h.at) > slideAgain * m2w;
     const bool fresh = touch && (!h.touching || slid);
     h.touching       = touch;
-    if (!fresh || (h.printed >= 0.0 && cl.time - h.printed < printGap && cl.time >= h.printed))
+    if (!fresh || h.printed.within(printGap))
     {
         return;
     }
@@ -551,7 +552,7 @@ void handFrame(BloodprintsState& st, int hand, const avatar::HandPose& hp)
         const float strength = za::min(h.blood, 1.f);
         const bool  painted  = wounds::handprintOn(prop, where, len * 0.5f, strength);
         h.at                 = where;
-        h.printed            = cl.time;
+        h.printed.mark();
         if (painted)
         {
             h.blood = za::max(0.f, h.blood - use);
@@ -581,7 +582,7 @@ void handFrame(BloodprintsState& st, int hand, const avatar::HandPose& hp)
     o.mirror          = glm::dot(hp.up, glm::cross(normal, along)) < 0.f;
     const bool placed = decals::place(decals::Mark::Handprint, centre, normal, width, o);
     h.at              = where;
-    h.printed         = cl.time;
+    h.printed.mark();
     if (placed)
     {
         h.blood = za::max(0.f, h.blood - use);

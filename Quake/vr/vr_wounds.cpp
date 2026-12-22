@@ -9,6 +9,7 @@
 #include "vr_attach.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_drips.hpp"
+#include "vr_framestep.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_wounds_internal.hpp"
@@ -237,8 +238,8 @@ constexpr float  owedDepth  = 10.f; // units in from the wound that are painted 
 constexpr float  owedStep   = 2.5f;
 constexpr float  owedRadius = 3.5f;
 OwedBlood        owedBlood[maxOwed]{};
-int    lastHandWeapon[2]{};         // each hand's last weapon id (gearFrame), kept a moment after the hand lets it go:
-double lastHandSeen[2]{-1e9, -1e9}; // the blow that put the blade in may come in after the hand is empty (cl.time)
+int         lastHandWeapon[2]{}; // each hand's last weapon id (gearFrame), kept a moment after the hand lets it go:
+ClientStamp lastHandSeen[2];     // the blow that put the blade in may come in after the hand is empty
 constexpr double handWeaponKept = 0.5;
 void             payOwedBlood();
 
@@ -263,7 +264,6 @@ void resetGear()
         o = OwedBlood{};
     }
     lastHandWeapon[0] = lastHandWeapon[1] = 0;
-    lastHandSeen[0] = lastHandSeen[1] = -1e9;
 }
 
 } // namespace
@@ -2776,11 +2776,11 @@ namespace detail
 // Being washed now (wash, vr_gore_wash_test): the wounds re-open once clean long enough, their blood from nothing.
 void markWashed()
 {
-    if (vr_wounds_debug.value && cl.time - lastWash > 1.0)
+    if (vr_wounds_debug.value && !lastWash.within(1.0))
     {
         Con_Printf("wounds: washing (%d wounds to re-open)\n", static_cast<int>(playerWounds.size()));
     }
-    lastWash     = cl.time;
+    lastWash.mark();
     reopenStart  = -1.0;
     reopened     = 0;
     reopenSmears = 0;
@@ -2816,9 +2816,9 @@ void reopen(double now)
 {
     if (reopenPending && reopenStart < 0.0 && seatBlood().washedByRain && ownWetness() > 0.f)
     {
-        lastWash = now; // (the rain's: clean until dry, then the delay)
+        lastWash.mark(); // (the rain's: clean until dry, then the delay)
     }
-    if (!reopenPending || !vr_gore_reopen.value || now - lastWash < vr_gore_reopen_delay.value)
+    if (!reopenPending || !vr_gore_reopen.value || lastWash.within(vr_gore_reopen_delay.value))
     {
         return;
     }
@@ -3148,7 +3148,7 @@ void gearFrame()
         if (handWeapon(hand)) // (for the blows that come after: payOwedBlood)
         {
             lastHandWeapon[hand] = handWeapon(hand);
-            lastHandSeen[hand]   = cl.time;
+            lastHandSeen[hand].mark();
         }
     }
     entity_t* inHolster[protocol::numHolsters];
@@ -3744,7 +3744,7 @@ void spatterFrom(const Event& ev, int saw)
         }
         // A blade that may have stayed in: its blood owed to it (payOwedBlood).
         const bool owes = !otherSeatNow && !cut && vr_gore_gear.value && lastHandWeapon[hand] &&
-                          cl.time - lastHandSeen[hand] <= handWeaponKept && glm::length(ev.dir) > 0.5f;
+                          lastHandSeen[hand].within(handWeaponKept) && glm::length(ev.dir) > 0.5f;
         if (vr_wounds_debug.value)
         {
             Con_Printf("wounds: blow by hand %d (weapon #%d, now #%d): blood owed %s\n",
@@ -4397,7 +4397,7 @@ void copyLives()
 }
 } // namespace
 
-void frame()
+void frame(const WorldStep&)
 {
     if (!enabled() || !glprogs.woundpaint[0])
     {
@@ -4525,12 +4525,12 @@ void clear()
     playerWounds.clear();
     heldGib[0] = heldGib[1] = 0;
     handWetLeft[0] = handWetLeft[1] = 0.f;
-    lastWash                        = -1e9;
-    reopenPending                   = false;
-    seatBlood().washedByRain        = false;
-    reopenStart                     = -1.0;
-    reopened                        = 0;
-    reopenSmears                    = 0;
+    lastWash.forget();
+    reopenPending            = false;
+    seatBlood().washedByRain = false;
+    reopenStart              = -1.0;
+    reopened                 = 0;
+    reopenSmears             = 0;
 }
 
 namespace

@@ -7,6 +7,11 @@
 #include <glm/gtc/quaternion.hpp>
 namespace qvr
 {
+class SeatStep;
+}
+
+namespace qvr
+{
 struct VrMove;
 }
 namespace qvr::hands
@@ -25,7 +30,7 @@ bool  hovered();
 bool  hovered(int hand);
 void  updateHover(const hands::State& game);
 bool  loosePose(glm::vec3& pos, glm::quat& rot);
-void  update(const hands::State& s);
+void  update(const SeatStep& own, const hands::State& s);
 void  init();
 void  flatKey();
 void  flatStrike();

@@ -25,6 +25,7 @@
 #include "gview/vr_armedgrunt.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "decls/combat.h"
 #include "vr_dmgflags.h"
@@ -5387,17 +5388,17 @@ void VR_AG_ShootProp (Ent p)
 									               G->TRUE_,
 									               G->self);
 									// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-									qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+									qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 									// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-									qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+									qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 									// WriteEntity(MSG_BROADCAST, p);
-									qc::WriteEntity (G->cVR_OffHand, p);
+									qc::WriteEntity (to::everyoneLossy (), p);
 									// WriteByte(MSG_BROADCAST, 0); // (the disambiguator: no hand's)
-									qc::WriteByte (G->cVR_OffHand, 0.0f);
+									qc::WriteByte (to::everyoneLossy (), 0.0f);
 									// WriteVec3(MSG_BROADCAST, self.muzzlepos);
-									bi::WriteVec3 (G->cVR_OffHand, E (G->self)->muzzlepos);
+									qc::WriteVec3 (to::everyoneLossy (), E (G->self)->muzzlepos);
 									// WriteVec3(MSG_BROADCAST, trace_endpos);
-									bi::WriteVec3 (G->cVR_OffHand, G->trace_endpos);
+									qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
 									// else if(wid == WID_GRUNTGUN)
 									break;
 								case 15:

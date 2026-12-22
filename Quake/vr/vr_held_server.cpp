@@ -1445,7 +1445,7 @@ bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
     }
     if (vr_debug_carry.value >= 2.f)
     {
-        Con_Printf("grab: %s hand, %s: the fist %s, %.2f cm from its surface (allowed %.2f cm; it is at %.1f %.1f %.1f, %.0f u/s%s%s)\n",
+        Con_Printf("grab: %s hand, %s: the fist %s, %.2f cm from its surface (allowed %.2f cm; it is at %.1f %.1f %.1f, %.0f u/s%s%s; entity %d, the hand at %.1f %.1f %.1f, the fist's nearest %.1f %.1f %.1f)\n",
                    hand == 0 ? "off" : "main",
                    PR_GetString(ent->v.classname),
                    touches ? "touches" : "doesn't touch",
@@ -1459,7 +1459,14 @@ bool grabTouch(edict_t* ent, edict_t* player, int hand, float slack)
                    box3d::restsOnHand(NUM_FOR_EDICT(ent), NUM_FOR_EDICT(player), hand) ? ", on this hand"
                    : box3d::restsOnHand(NUM_FOR_EDICT(ent), NUM_FOR_EDICT(player), hand, -2.f)
                        ? ", against this hand"
-                       : "");
+                       : "",
+                   NUM_FOR_EDICT(ent),
+                   pos.x,
+                   pos.y,
+                   pos.z,
+                   found ? c.from.x : centre.x,
+                   found ? c.from.y : centre.y,
+                   found ? c.from.z : centre.z);
     }
     return touches;
 }

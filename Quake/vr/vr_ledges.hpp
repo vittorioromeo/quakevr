@@ -122,6 +122,9 @@ void propLedges(int                      num,
 // A runtime brush's model made again (vr_brushes.cpp): its map dropped (made again when asked for), and forgets()
 // counts it (a Map* kept may be that one: alive says).
 void forget(const qmodel_t* model);
+// Whether a runtime brush's map waits to be made again: for forgetHold seconds (real time) after its forget, of() has none
+// (a barrage carves the same pieces again and again). For the tests: a fresh crater's ledges are holds once this is false.
+[[nodiscard]] bool rebuildHeld();
 
 // Counts the times all the maps were dropped (a new world model): a Map* kept from an older count is gone.
 [[nodiscard]] int generation();

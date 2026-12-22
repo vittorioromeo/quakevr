@@ -75,10 +75,7 @@ int PR_MakeTempString (const char *val)
 
 #define	RETURN_EDICT(e) (((int *)qcvm->globals)[OFS_RETURN] = EDICT_TO_PROG(e))
 
-#define	MSG_BROADCAST	0		// unreliable to all
-#define	MSG_ONE		1		// reliable to one (msg_entity)
-#define	MSG_ALL		2		// reliable to all
-#define	MSG_INIT	3		// write to the init string
+// QVR: MSG_BROADCAST, MSG_ONE, MSG_ALL and MSG_INIT removed: Quake/game/vr_to.h
 
 /*
 ===============================================================================
@@ -1660,105 +1657,7 @@ void PFC_changeyaw (void) /* QVR (qcidiom9): the core (no parameters, no value: 
 }
 // QVR END
 
-/*
-===============================================================================
-
-MESSAGE WRITING
-
-===============================================================================
-*/
-
-static sizebuf_t *WriteDest (int len) // QVR: len, the most bytes the write takes (MSG_BROADCAST's room)
-{
-	int		entnum;
-	int		dest;
-	edict_t	*ent;
-
-	dest = G_FLOAT(OFS_PARM0);
-	switch (dest)
-	{
-	case MSG_BROADCAST:
-		return VR_BroadcastDest (len); // QVR: sv.datagram, or nowhere when full (was an overflow's Host_Error)
-
-	case MSG_ONE:
-		ent = PROG_TO_EDICT(pr_global_struct->msg_entity);
-		entnum = NUM_FOR_EDICT(ent);
-		if (entnum < 1 || entnum > svs.maxclients)
-			PR_RunError ("WriteDest: not a client");
-		return &svs.clients[entnum-1].message;
-
-	case MSG_ALL:
-		return &sv.reliable_datagram;
-
-	case MSG_INIT:
-		return sv.signon;
-
-	default:
-		PR_RunError ("WriteDest: bad destination");
-		break;
-	}
-
-	return NULL;
-}
-
-static void PF_WriteByte (void)
-{
-	sizebuf_t *dest = WriteDest (1);
-	MSG_WriteByte (dest, G_FLOAT(OFS_PARM1));
-	VR_BroadcastWritten (dest); // QVR
-}
-
-static void PF_WriteChar (void)
-{
-	sizebuf_t *dest = WriteDest (1);
-	MSG_WriteChar (dest, G_FLOAT(OFS_PARM1));
-	VR_BroadcastWritten (dest); // QVR
-}
-
-static void PF_WriteShort (void)
-{
-	sizebuf_t *dest = WriteDest (2);
-	MSG_WriteShort (dest, G_FLOAT(OFS_PARM1));
-	VR_BroadcastWritten (dest); // QVR
-}
-
-static void PF_WriteLong (void)
-{
-	sizebuf_t *dest = WriteDest (4);
-	MSG_WriteLong (dest, G_FLOAT(OFS_PARM1));
-	VR_BroadcastWritten (dest); // QVR
-}
-
-static void PF_WriteAngle (void)
-{
-	sizebuf_t *dest = WriteDest (4);
-	MSG_WriteAngle (dest, G_FLOAT(OFS_PARM1), sv.protocolflags);
-	VR_BroadcastWritten (dest); // QVR
-}
-
-static void PF_WriteCoord (void)
-{
-	sizebuf_t *dest = WriteDest (4);
-	MSG_WriteCoord (dest, G_FLOAT(OFS_PARM1), sv.protocolflags);
-	VR_BroadcastWritten (dest); // QVR
-}
-
-static void PF_WriteString (void)
-{
-	// QVR BEGIN: the broadcast's room asked for the string's size; its end marked (vr/vr_server.cpp)
-	const char *str = LOC_GetString(G_STRING(OFS_PARM1));
-	sizebuf_t *dest = WriteDest ((int) strlen (str) + 1);
-	MSG_WriteString (dest, str);
-	VR_BroadcastWritten (dest);
-	// QVR END
-}
-
-static void PF_WriteEntity (void)
-{
-	sizebuf_t *dest = WriteDest (2);
-	MSG_WriteShort (dest, G_EDICTNUM(OFS_PARM1));
-	VR_BroadcastWritten (dest); // QVR
-}
+// QVR: WriteDest and PF_Write* removed: a message's writes say whom it is for (Quake/game/vr_to.h, vr_to.cpp)
 
 //=============================================================================
 
@@ -2985,14 +2884,7 @@ builtindef_t pr_builtindefs[] =
 	{"ChangeYaw",				PF_changeyaw,			49},
 	{"vectoangles",				PF_vectoangles,		51},
 
-	{"WriteByte",				PF_WriteByte,			52},
-	{"WriteChar",				PF_WriteChar,			53},
-	{"WriteShort",				PF_WriteShort,			54},
-	{"WriteLong",				PF_WriteLong,			55},
-	{"WriteCoord",				PF_WriteCoord,			56},
-	{"WriteAngle",				PF_WriteAngle,			57},
-	{"WriteString",				PF_WriteString,		58},
-	{"WriteEntity",				PF_WriteEntity,		59},
+	// QVR: WriteByte (#52) to WriteEntity (#59) removed: Quake/game/vr_to.h
 
 	{"sin",						PF_Sin,				60,		DP_QC_SINCOSSQRTPOW},	// float(float angle)
 	{"cos",						PF_Cos,				61,		DP_QC_SINCOSSQRTPOW},	// float(float angle)

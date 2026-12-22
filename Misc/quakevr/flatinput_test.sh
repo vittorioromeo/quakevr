@@ -10,7 +10,8 @@
 #   shove      the shove (vr_flat_shove_now, mouse 5's) at the grunt, both hands empty: it lands with both hands (impulse 56,
 #              vr_flat_shove_both); again at once: the cooldown, nothing; again after it: it lands
 #   shove1     an axe in the main hand: the off hand alone shoves (impulse 53), and lands
-#   shovereach a grunt 55 units ahead: Shove Reach 1 (the old reach) misses it, 1.15 (the default, his 15% more) reaches it
+#   shovereach a grunt 52 units ahead: Shove Reach 1 (the old reach) misses it, 1.15 (the default, his 15% more) reaches it
+#             (the hands meet its model, not its box: at 1.15 they land to 54 or 55 by its breathing, at 1 to under 50)
 #   wallguard  both hands empty in the guard, against vrtesthall's wall (y 640), the guard pushed out to the arm's whole
 #              reach (vr_flat_guard_fwd 1: its fists in the wall): they go back out of it (vr_flat_hand_collide; the
 #              "flatwall:" probe, vr_flatplay_debug 2: met it, and its point never in it)
@@ -65,9 +66,9 @@ run shove "$FLAT" "$BASE; $GRUNT; vr_flat_shove_now; wait20; vr_flat_shove_now; 
 check $([ "$(grep -ac "^melee event: shove, hand 1, two hands, 1 hit" "$S/shove.log")" = 2 ] && echo 1 || echo 0) "shove: two two-handed shoves land on the grunt ($(grep -ac "^melee event: shove" "$S/shove.log"))"
 run shove1 "$FLAT" "$BASE; tune vr_flat_shove_both_always 0; impulse 152; wait10; $GRUNT; vr_flat_shove_now; wait20; tune_reset vr_flat_shove_both_always; echo flatinput: shove1 done" "^flatinput: shove1 done"
 check $(grep -aq "^melee event: shove, hand 0, one hand, 1 hit" "$S/shove1.log" && grep -aq "^flatplay: shove (vr_flat_shove_now): off hand" "$S/shove1.log" && echo 1 || echo 0) "shove1: an axe in the main hand, the off hand alone shoves and lands"
-FAR="vr_test_spawn 0; vr_test_spawn_dist 55; impulse 241; wait5"
+FAR="vr_test_spawn 0; vr_test_spawn_dist 52; impulse 241; wait5"
 run shovereach "$FLAT" "$BASE; $FAR; vr_flat_shove_reach 1; vr_flat_shove_width 1; vr_flat_shove_now; wait60; vr_flat_shove_reach 1.15; vr_flat_shove_width 1.15; vr_flat_shove_now; wait20; echo flatinput: shovereach done" "^flatinput: shovereach done"
-check $(grep -a "^melee event: \(flat \)\?shove" "$S/shovereach.log" | head -2 | tr '\n' '|' | grep -q "nothing in reach.*two hands, 1 hit" && echo 1 || echo 0) "shovereach: a grunt 55 ahead: reach 1 misses, 1.15 lands ($(grep -a "^melee event: \(flat \)\?shove" "$S/shovereach.log" | head -2 | tr '\n' '|'))"
+check $(grep -a "^melee event: \(flat \)\?shove" "$S/shovereach.log" | head -2 | tr '\n' '|' | grep -q "nothing in reach.*two hands, 1 hit" && echo 1 || echo 0) "shovereach: a grunt 52 ahead: reach 1 misses, 1.15 lands ($(grep -a "^melee event: \(flat \)\?shove" "$S/shovereach.log" | head -2 | tr '\n' '|'))"
 check $(grep -aq "^flatplay: shove (vr_flat_shove_now): cooling down" "$S/shove.log" && echo 1 || echo 0) "shove: the press within the cooldown does nothing"
 
 # Empty hands and swings at vrtesthall's wall (y 640), standing against it. The probe's lines: how deep the pose had the

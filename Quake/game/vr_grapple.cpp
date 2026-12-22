@@ -12,6 +12,7 @@
 #include "gview/vr_grapple.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -1714,27 +1715,27 @@ void GrappleTrail (Ent h, glm::vec3 hookPos, float xSlack)
 	// float k = rint(min(1, max(0, xSlack)) * 125);
 	k = qbi::rint (qbi::min_ (1.0f, qbi::max_ (0.0f, xSlack)) * 125.0f);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_BEAM);
-	qc::WriteByte (G->cVR_OffHand, G->IID_HORN_OF_CONJURING_);
+	qc::WriteByte (to::everyoneLossy (), G->IID_HORN_OF_CONJURING_);
 	// WriteEntity(MSG_BROADCAST, owner);
-	qc::WriteEntity (G->cVR_OffHand, Ent (owner));
+	qc::WriteEntity (to::everyoneLossy (), Ent (owner));
 	// if(k >= 1)
 	if (k >= 1.0f)
 	{
 		// WriteByte(MSG_BROADCAST, 4 + hand + 2 * k);
-		qc::WriteByte (G->cVR_OffHand, (4.0f + hand) + (2.0f * k));
+		qc::WriteByte (to::everyoneLossy (), (4.0f + hand) + (2.0f * k));
 		// else
 		// WriteByte(MSG_BROADCAST, 2 + hand); /* disambiguator ./
 	}
 	else
 	{
-		qc::WriteByte (G->cVR_OffHand, 2.0f + hand);
+		qc::WriteByte (to::everyoneLossy (), 2.0f + hand);
 		// WriteVec3(MSG_BROADCAST, gg_at);
 	}
-	bi::WriteVec3 (G->cVR_OffHand, G->gg_at);
+	qc::WriteVec3 (to::everyoneLossy (), G->gg_at);
 	// WriteVec3(MSG_BROADCAST, hookPos);
-	bi::WriteVec3 (G->cVR_OffHand, hookPos);
+	qc::WriteVec3 (to::everyoneLossy (), hookPos);
 	// };
 }
 

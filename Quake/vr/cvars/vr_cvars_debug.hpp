@@ -54,6 +54,7 @@ extern cvar_t vr_debug_doom;
 extern cvar_t vr_debug_2h_grip;
 extern cvar_t vr_debug_stamina_hold;
 extern cvar_t vr_debug_fatigue;
+extern cvar_t vr_debug_scene_digest;
 extern cvar_t vr_debug_pain;
 extern cvar_t vr_debug_weight;
 extern cvar_t vr_debug_debris;

@@ -1,5 +1,6 @@
 // vr_gunsfx.cpp -- see vr_gunsfx.hpp.
 
+#include "vr_clientstamp.hpp"
 #include "vr_gunsfx.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -245,11 +246,11 @@ struct RoomProbe
 
 struct Recent // an entity's last room and tail
 {
-    int       ent{-1};
-    glm::vec3 at{0.f};
-    double    probed{-1e9};
-    RoomProbe probe{};
-    double    lastTail{-1e9};
+    int         ent{-1};
+    glm::vec3   at{0.f};
+    ClientStamp probed;
+    RoomProbe   probe{};
+    ClientStamp lastTail;
 };
 
 struct LastShot // vr_gunsfx_test: what the last shot did
@@ -406,18 +407,18 @@ constexpr float smallRoom  = 320.f; // units: the level rays' mean under it: a s
     {
         if (r.ent == ent)
         {
-            if (cl.time - r.probed > 0.75 || cl.time < r.probed || glm::length(at - r.at) > 48.f)
+            if (!r.probed.within(0.75) || glm::length(at - r.at) > 48.f)
             {
-                r.at     = at;
-                r.probed = cl.time;
-                r.probe  = probeRoom(at);
+                r.at = at;
+                r.probed.mark();
+                r.probe = probeRoom(at);
             }
             return r;
         }
     }
     Recent& r                  = sfxSeat().state.recent[sfxSeat().state.nextRecent];
     sfxSeat().state.nextRecent = (sfxSeat().state.nextRecent + 1) % maxRecent;
-    r                          = Recent{ent, at, cl.time, probeRoom(at), -1e9};
+    r                          = Recent{ent, at, ClientStamp::now(), probeRoom(at), {}};
     return r;
 }
 
@@ -497,9 +498,9 @@ void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, f
         Recent& r  = recentFor(entnum, at);
         last.probe = r.probe;
         const double gap = s.kind == KindLight ? 0.25 : 0.1; // (a nailgun's stream: a tail now and then, not each nail's)
-        if (cl.time - r.lastTail >= gap || cl.time < r.lastTail)
+        if (!r.lastTail.within(gap))
         {
-            r.lastTail        = cl.time;
+            r.lastTail.mark();
             last.tail         = tailNames[s.kind][r.probe.room];
             const float atten = r.probe.room == RoomOutdoor ? attenuation * 0.5f : attenuation; // (carries further)
             startLayer(last.tail, entnum, chan, origin, *fvol * s.tailGain * tail, atten, layerPitch());

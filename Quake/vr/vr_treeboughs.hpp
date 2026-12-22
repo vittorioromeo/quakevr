@@ -36,7 +36,8 @@
 namespace qvr
 {
 class SeatCtx;
-}
+class WorldStep;
+} // namespace qvr
 namespace qvr::savefx
 {
 struct Writer;
@@ -55,7 +56,7 @@ inline constexpr int MOST_ALIGHT = 6000; // cells burning at once, all the trees
 
 void prepare(); // at a map's load: the boughs, their trees, a saved game's marks, the program
 void shutdown();
-void frame(const SeatCtx& ctx); // once a host frame, the hands posed and the blades swept
+void frame(const WorldStep& step, const SeatCtx& ctx); // the hands posed and the blades swept
 
 // A blade from `a0`..`b0` to `a1`..`b1` moving at `vel`; a shot's line, nicking `share` of the cells it passes; the
 // needles within `radius` of `at` set alight. Each: the cells newly cut or lit.

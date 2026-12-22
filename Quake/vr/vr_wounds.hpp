@@ -34,6 +34,11 @@
 
 struct entity_s;
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::wounds
 {
 
@@ -53,7 +58,7 @@ void burst(const float org[3], float size);
 
 // Once a frame, after the view's entities are set up (VR_SetupViewEntities: the body and the hands posed): the wounds
 // received painted, drying, cooling and healing, the drips.
-void frame();
+void frame(const WorldStep& step);
 
 
 // A new map, a disconnect, a game directory change: every mask freed (the texture kept).

@@ -1,3 +1,4 @@
+#include "vr_framestep.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_svstatus.hpp"
 // vr_drips.cpp -- see vr_drips.hpp.
@@ -53,7 +54,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strstr.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -167,10 +167,9 @@ struct Counters
 
 Counters counters;
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())};
+za::FastNonCryptoRng rng{vrand::runSeed()};
 za::Vector<za::U32>  drawnStamp; // by cl_entities number: the frame it was last in cl_visedicts
 za::U32              frameStamp = 1;
-double               lastTime[seat::maxSeats]{-1.0, -1.0, -1.0, -1.0}; // each local player's cl.time at their last pass
 
 const qmodel_t* lastWorld    = nullptr;
 int             lastWorldGen = -1; // (worldGeneration: the same map loaded again keeps cl.worldmodel, not cl_entities)
@@ -1511,12 +1510,12 @@ void soak_f()
 
 } // namespace
 
-void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
+void frame(const SeatStep& seatStep, const WorldStep* world, const glm::vec3& head)
 {
-    const int seat    = ctx.index();
+    const int seat    = seatStep.ctx().index();
     eyes              = head;
     const bool newMap = cl.worldmodel != lastWorld || worldGeneration() != lastWorldGen;
-    if (newMap && !sharedOnce)
+    if (newMap && !world)
     {
         return; // (this player's client is on another map yet: the frame's first pass follows the maps)
     }
@@ -1542,7 +1541,7 @@ void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
             saved.pending.clear();
         }
     }
-    if (sharedOnce && test.phase > 0)
+    if (world && test.phase > 0)
     {
         if (test.deadline > 1e8 && cl.worldmodel)
         {
@@ -1555,14 +1554,9 @@ void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
         return;
     }
     QVR_PROFILE("drips");
-    const double t0  = Sys_DoubleTime();
-    double       dtd = lastTime[seat] < 0.0 ? 0.0 : cl.time - lastTime[seat];
-    lastTime[seat]   = cl.time;
-    if (dtd < 0.0 || dtd > 0.25)
-    {
-        dtd = 0.0; // (a load, a pause: no burst after it)
-    }
-    const float dt = static_cast<float>(dtd);
+    const double t0      = Sys_DoubleTime();
+    const float  seconds = seatStep.seconds(1.0);
+    const float  dt      = seconds > 0.25f ? 0.f : seconds; // (a load, a long stop: no burst after it)
 
     const bool water = vr_drips.value != 0.f;
     const bool blood = bloodOn();
@@ -1597,7 +1591,7 @@ void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
     // Looking: the client's models ten times a second, your own and the probes each frame.
     if (water)
     {
-        if (sharedOnce)
+        if (world)
         {
             scanSome(dt);
             // (a local player gone from the game: theirs forgotten)
@@ -1607,7 +1601,7 @@ void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
     }
     for (Wet& w : wets)
     {
-        if (sharedOnce && w.what == What::Probe)
+        if (world && w.what == What::Probe)
         {
             glm::vec3 lo, hi;
             if (boxOf(*w.ent, lo, hi))
@@ -1618,11 +1612,11 @@ void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
     }
 
     // This pass's: the player's own; the world's things and the wounded once a frame.
-    const auto here = [&](const Wet& w) { return own(w.what) ? w.seat == seat : sharedOnce; };
+    const auto here = [&](const Wet& w) { return own(w.what) ? w.seat == seat : world != nullptr; };
 
     // Drying and bleeding: the drops owed.
     za::vectorEraseIf(wets, [&](Wet& w) { return here(w) && !dry(w, dt); });
-    if (sharedOnce)
+    if (world)
     {
         za::vectorEraseIf(bleeders, [dt](Bleeder& b) { return !bleed(b, dt); });
         frameDrops = 0;
@@ -1636,7 +1630,7 @@ void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
     for (za::SizeT k = 0; k < total; k++)
     {
         const za::SizeT i = (cursor + k) % total;
-        if (i < wets.size() ? !here(wets[i]) : !sharedOnce)
+        if (i < wets.size() ? !here(wets[i]) : !world)
         {
             continue;
         }
@@ -1679,7 +1673,7 @@ void frame(const SeatCtx& ctx, const bool sharedOnce, const glm::vec3& head)
             }
         }
     }
-    if (sharedOnce)
+    if (world)
     {
         cursor           = total > 0 ? (cursor + 1) % total : 0;
         frameWorkSeconds = 0.0;
@@ -1790,10 +1784,6 @@ void clear()
         wets.clear();
     }
     bleeders.clear();
-    for (double& t : lastTime)
-    {
-        t = -1.0;
-    }
     scan.next  = 1;
     scan.carry = 0.0;
     cursor     = 0;

@@ -1,5 +1,6 @@
 // vr_goresound.cpp -- see vr_goresound.hpp.
 
+#include "vr_framestep.hpp"
 #include "vr_goresound.hpp"
 #include "q_types.h"
 #include "vr_bullettime.hpp"
@@ -685,11 +686,11 @@ void prepare()
     load();
 }
 
-void frame(const SeatCtx& ctx, const bool sharedOnce)
+void frame(const SeatStep& seatStep, const WorldStep* world)
 {
     QVR_PROFILE("gore sounds");
-    Steps& own = stepsBySeat.get(ctx);
-    for (za::SizeT i = 0; sharedOnce && i < st.tests.size();)
+    Steps& own = stepsBySeat.get(seatStep.ctx());
+    for (za::SizeT i = 0; world && i < st.tests.size();)
     {
         if (st.tests[i].when <= realtime)
         {
@@ -718,7 +719,7 @@ void frame(const SeatCtx& ctx, const bool sharedOnce)
         flushPending(); // (each dropped: "off")
         return;
     }
-    if (sharedOnce)
+    if (world)
     {
         pourFrame(slowPitch());
     }

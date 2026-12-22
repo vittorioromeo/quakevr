@@ -57,7 +57,9 @@ struct qgv_vr_embed_test
 	float cvarh_vr_embed_hold_axe_stick; // 2345
 	float cvarh_vr_embed_hold_axe_tug; // 2346
 	float cvarh_vr_embed_hold_axe_tug_speed; // 2347
-	int _2348[4];
+	int _2348[1];
+	float cvarh_vr_embed_hold_break; // 2349
+	int _2350[2];
 	float cvarh_vr_embed_hold_corpse_tug_axe; // 2352
 	int _2353[6];
 	float cvarh_vr_embed_hold_strength; // 2359

@@ -42,9 +42,7 @@ struct qgv_vr_ad_bridge
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[2];
-	game::Ent msg_entity; // 81
-	int _82[20];
+	int _79[23];
 	float parm23; // 102
 	float parm24; // 103
 	float parm25; // 104

@@ -6,6 +6,7 @@
 #include "gview/copper/cu_w_lightning.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "../vr_radiuslist.h"
 
 namespace
@@ -232,9 +233,9 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 	if (QCPP_SEQ (self->classname, qstr::monster_shambler))
 	{
 		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (cu_MSG_BROADCAST, cu_TE_LIGHTNING1);
-		qc::WriteByte (G->cVR_OffHand, G->AID_LAVA_NAILS_);
+		qc::WriteByte (to::everyoneLossy (), G->AID_LAVA_NAILS_);
 		// else
 		// if (cu_targ != world)
 	}
@@ -246,25 +247,25 @@ void cu_LightningBeam (Ent self, glm::vec3 cu_start, glm::vec3 cu_limit, Ent cu_
 			qc::sound (Ent (cu_targ), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
 		}
 		// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte (cu_MSG_BROADCAST, cu_TE_LIGHTNING2);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
 		// WriteEntity (cu_MSG_BROADCAST, cu_from); WriteByte (cu_MSG_BROADCAST, 0);
 	}
-	qc::WriteEntity (G->cVR_OffHand, cu_from);
-	qc::WriteByte (G->cVR_OffHand, 0.0f);
+	qc::WriteEntity (to::everyoneLossy (), cu_from);
+	qc::WriteByte (to::everyoneLossy (), 0.0f);
 	// WriteCoord (cu_MSG_BROADCAST, cu_start_x);
-	qc::WriteCoord (G->cVR_OffHand, cu_start.x);
+	qc::WriteCoord (to::everyoneLossy (), cu_start.x);
 	// WriteCoord (cu_MSG_BROADCAST, cu_start_y);
-	qc::WriteCoord (G->cVR_OffHand, cu_start.y);
+	qc::WriteCoord (to::everyoneLossy (), cu_start.y);
 	// WriteCoord (cu_MSG_BROADCAST, cu_start_z);
-	qc::WriteCoord (G->cVR_OffHand, cu_start.z);
+	qc::WriteCoord (to::everyoneLossy (), cu_start.z);
 	// WriteCoord (cu_MSG_BROADCAST, cu_end_x);
-	qc::WriteCoord (G->cVR_OffHand, cu_end.x);
+	qc::WriteCoord (to::everyoneLossy (), cu_end.x);
 	// WriteCoord (cu_MSG_BROADCAST, cu_end_y);
-	qc::WriteCoord (G->cVR_OffHand, cu_end.y);
+	qc::WriteCoord (to::everyoneLossy (), cu_end.y);
 	// WriteCoord (cu_MSG_BROADCAST, cu_end_z);
-	qc::WriteCoord (G->cVR_OffHand, cu_end.z);
+	qc::WriteCoord (to::everyoneLossy (), cu_end.z);
 	// cu_damage *= 0.3; // tone down the side prongs or the LG is a total scythe vs crowds
 	cu_damage = cu_damage * 0.300000012f;
 	// cu_traceline2(cu_start + cu_left, cu_end + cu_left, cu_from, 0);

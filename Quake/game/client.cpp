@@ -32,6 +32,7 @@
 #include "gview/client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "vr_mpwpnhands.h"
 
@@ -2107,11 +2108,11 @@ void ExitIntermission ()
 		if (t0 && t1)
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK); WriteByte(MSG_ALL, 2); WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), 2.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, strlen(MG_intermissiontext) > 0 ? MG_intermissiontext : world.endtext);
 			t0 = bi::strlen (G->MG_intermissiontext) > 0.0f;
 			if (QI (t0))
@@ -2122,7 +2123,7 @@ void ExitIntermission ()
 			{
 				ternary = E (G->world)->endtext.id ();
 			}
-			qc::WriteString (G->VR_ATT_DAGGER_, Str (ternary));
+			qc::WriteString (to::everyone (), Str (ternary));
 			// MG_intermissiontext = "";
 			G->MG_intermissiontext = qstr::empty;
 			// return;
@@ -2140,26 +2141,26 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e1m7_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 			// WriteByte(MSG_ALL, 2);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (to::everyone (), 2.0f);
 			// WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// if(!cvar_hget(cvarh_registered))
 			t0 = qbi::cvar_hget (G->cvarh_registered);
 			if (!QI (t0))
 			{
 				// WriteByte(MSG_ALL, SVC_FINALE);
-				qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+				qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 				// WriteString(MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now tha
-				qc::WriteString (G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous);
+				qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous);
 				// return;
 				return;
 			}
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now tha
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::as_the_corpse_of_the_monstrous_2);
+			qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous_2);
 			// return;
 			return;
 		}
@@ -2167,15 +2168,15 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e2m6_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 			// WriteByte(MSG_ALL, 2);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (to::everyone (), 2.0f);
 			// WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hell-Mo
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::the_rune_of_black_magic_throbs);
+			qc::WriteString (to::everyone (), qstr::the_rune_of_black_magic_throbs);
 			// return;
 			return;
 		}
@@ -2183,15 +2184,15 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e3m6_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 			// WriteByte(MSG_ALL, 2);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (to::everyone (), 2.0f);
 			// WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its terr
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::the_charred_viscera_of_diabolic_horrors);
+			qc::WriteString (to::everyone (), qstr::the_charred_viscera_of_diabolic_horrors);
 			// return;
 			return;
 		}
@@ -2199,15 +2200,15 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m7_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 			// WriteByte(MSG_ALL, 2);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (to::everyone (), 2.0f);
 			// WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyond g
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::despite_the_awful_might_of_the);
+			qc::WriteString (to::everyone (), qstr::despite_the_awful_might_of_the);
 			// return;
 			return;
 		}
@@ -2215,15 +2216,15 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_hip1m4_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 			// WriteByte(MSG_ALL, 6);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 6.0f);
+			qc::WriteByte (to::everyone (), 6.0f);
 			// WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Deep within the bowels of the\nResearch Facility, you discover the\npassage that the followers of Quake\nhave used to enter our world.\nTh
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::deep_within_the_bowels_of_the);
+			qc::WriteString (to::everyone (), qstr::deep_within_the_bowels_of_the);
 			// return;
 			return;
 		}
@@ -2231,15 +2232,15 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_hip2m5_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 			// WriteByte(MSG_ALL, 6);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 6.0f);
+			qc::WriteByte (to::everyone (), 6.0f);
 			// WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "After destroying the power generator,\nyou pass beyond the gate of Mortum's\nKeep.  A wave of nausea suddenly flows\nover you and you find
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::after_destroying_the_power_generator_nl);
+			qc::WriteString (to::everyone (), qstr::after_destroying_the_power_generator_nl);
 			// return;
 			return;
 		}
@@ -2247,15 +2248,15 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_hipend_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_CDTRACK);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+			qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 			// WriteByte(MSG_ALL, 2);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 2.0f);
+			qc::WriteByte (to::everyone (), 2.0f);
 			// WriteByte(MSG_ALL, 3);
-			qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+			qc::WriteByte (to::everyone (), 3.0f);
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "After the last echoes of Armagon's\ndeath yell fade away, you breathe a\nheavy sigh of relief.  With the loss\nof his magic, Armagon's for
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::after_the_last_echoes_of_armagon);
+			qc::WriteString (to::everyone (), qstr::after_the_last_echoes_of_armagon);
 			// return;
 			return;
 		}
@@ -2263,9 +2264,9 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_r1m7_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Victory! The Overlord's mangled\nremains are the evidence.  His evil\nWrath army?  Cast out to wander\naimlessly throughout time.\n\nAs th
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::victory_the_overlord_s_mangled_nl);
+			qc::WriteString (to::everyone (), qstr::victory_the_overlord_s_mangled_nl);
 			// return;
 			return;
 		}
@@ -2289,7 +2290,7 @@ void ExitIntermission ()
 		if (!QI (t0))
 		{
 			// WriteByte(MSG_ALL, SVC_SELLSCREEN);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_MULTI_ROCKET_);
+			qc::WriteByte (to::everyone (), G->IID_MULTI_ROCKET_);
 			// return;
 			return;
 		}
@@ -2321,7 +2322,7 @@ void ExitIntermission ()
 		if (t0 && t1)
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, MG1_Campaign() ? "$qc_mg1_endtext_all_runes" : "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal anci
 			t0 = qc::MG1_Campaign () != 0.0f;
 			if (QI (t0))
@@ -2332,7 +2333,7 @@ void ExitIntermission ()
 			{
 				ternary_77502 = qstr::now_you_have_all_four_runes.id ();
 			}
-			qc::WriteString (G->VR_ATT_DAGGER_, Str (ternary_77502));
+			qc::WriteString (to::everyone (), Str (ternary_77502));
 			// return;
 			return;
 		}
@@ -2340,9 +2341,9 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_hip1m4_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "If you can find the source of the\nportal's power, you can shut it\ndown--possibly forever!  With only a\nmoment's consideration for your
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::if_you_can_find_the_source);
+			qc::WriteString (to::everyone (), qstr::if_you_can_find_the_source);
 			// return;
 			return;
 		}
@@ -2350,9 +2351,9 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_hip2m5_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "After what seems like an eternity,\nyou feel the presence of a diabolical\nintelligence.  You are held helpless\nfor a moment as your mind
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::after_what_seems_like_an_eternity);
+			qc::WriteString (to::everyone (), qstr::after_what_seems_like_an_eternity);
 			// return;
 			return;
 		}
@@ -2360,9 +2361,9 @@ void ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_hipend_bsp))
 		{
 			// WriteByte(MSG_ALL, SVC_FINALE);
-			qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
 			// WriteString(MSG_ALL, "Congratulations!  You are victorious!\nThe minions of Quake have once again\nfallen before your mighty hand.\nIs this the last you will se
-			qc::WriteString (G->VR_ATT_DAGGER_, qstr::congratulations_you_are_victorious_nl);
+			qc::WriteString (to::everyone (), qstr::congratulations_you_are_victorious_nl);
 			// intermission_exittime = time + 10000000;  // never allow exit
 			G->intermission_exittime = G->time + 10000000.0f;
 			// return;
@@ -2430,11 +2431,11 @@ void execute_changelevel (Ent self)
 		G->intermission_exittime = G->time + 2.0f;
 		// WriteByte(MSG_ALL, SVC_CDTRACK);
 	}
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// WriteByte(MSG_ALL, 3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, 3.0f);
+	qc::WriteByte (to::everyone (), 3.0f);
 	// entity pos = FindIntermission();
 	pos = qc::FindIntermission ().ofs ();
 	// if(pos.target != "") {
@@ -2502,7 +2503,7 @@ void execute_changelevel (Ent self)
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_INTERMISSION);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_LAVA_NAILGUN_);
+	qc::WriteByte (to::everyone (), G->IID_LAVA_NAILGUN_);
 	// };
 }
 

@@ -6,6 +6,7 @@
 #include "gview/copper/cu_triggers.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -802,16 +803,16 @@ void cu_secret_use (Ent self)
 		// total_secrets = total_secrets + 1;
 		G->total_secrets = G->total_secrets + 1.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_UPDATESTAT);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte (cu_MSG_ALL, cu_STAT_TOTALSECRETS);
-		qc::WriteByte (G->VR_ATT_DAGGER_, G->IID_WETSUIT_);
+		qc::WriteByte (to::everyone (), G->IID_WETSUIT_);
 		// WriteLong (cu_MSG_ALL, total_secrets);
-		qc::WriteLong (G->VR_ATT_DAGGER_, G->total_secrets);
+		qc::WriteLong (to::everyone (), G->total_secrets);
 	}
 	// found_secrets = found_secrets + 1;
 	G->found_secrets = G->found_secrets + 1.0f;
 	// WriteByte (cu_MSG_ALL, cu_SVC_FOUNDSECRET);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_FOUNDSECRET_);
+	qc::WriteByte (to::everyone (), G->SVC_FOUNDSECRET_);
 	// cu_SUB_PrintMessage();
 	qc::cu_SUB_PrintMessage (self);
 	// cu_sprint2_to_others(cu_activator.netname, " found a secret area\n", cu_activator);

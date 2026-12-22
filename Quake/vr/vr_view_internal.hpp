@@ -8,6 +8,7 @@
 // and defined in the file that owns them.
 
 #include "cvar_type.h"
+#include "vr_clientstamp.hpp"
 #include "vr_load_geometry.hpp"
 #include "vr_held_geometry.hpp"
 #include "vr_view.hpp"
@@ -53,6 +54,11 @@
 using namespace qvr;
 using namespace qvr::protocol;
 using weapons::Key;
+
+namespace qvr
+{
+class SeatStep;
+}
 
 namespace view_detail
 {
@@ -483,15 +489,6 @@ inline bool             otherSubject{false};
 
 // Floating ammo counter on a weapon (old engine's V_SetupWpnTextViewEnt and the weapon text
 // in R_DrawViewModels): the clip big over the ammo left, smaller and dimmer, when reloading is on, else the ammo.
-// What is done once a frame however often the view is set up: the frame each last ran in (host_framecount).
-struct OncePerFrame
-{
-    int weaponText[2]{-1, -1}; // queueWeaponText, per hand
-    int quadArcs      = -1;    // quadArcs
-    int idleTexts     = -1;    // VR_SetupViewEntities: the guns not in a hand show their screens
-    int gadgetTouches = -1;    // gadgetTouches
-};
-inline OncePerFrame& oncePerFrame();
 inline glm::vec3 (&carriedTip())[2];
 inline bool (&carriedTipValid())[2];
 inline glm::vec3 (&carriedAngles())[2];
@@ -636,8 +633,8 @@ struct GhostDrawn
     int       frame{-1}; // host_framecount drawn in
 };
 inline GhostDrawn (&ghostDrawn())[2]; // (each seat's: SeatView)
-void              setupGhostHands(const hands::State& s);
-void              setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool floating = false);
+void setupGhostHands(const hands::State& s);
+void setupWeapon(const SeatStep* turn, hands::State& s, int hand, qmodel_t* model, int frame, bool floating = false);
 [[nodiscard]] int damageLevel();
 
 // ----------------------------------------------------------------------------
@@ -887,16 +884,16 @@ struct LimbEase
     // the thing's frame, its point and outward normal, and where the ease to it began (layEase 0..1 along it); when it
     // was last weighed (cl.time) and the thing's turn off the player's yaw then; a limb's grip channel's way along it
     // (the thing's frame; 0: none chosen); what it is on.
-    glm::vec3 layAt{0.f}, layN{0.f}, layFromAt{0.f}, layFromN{0.f};
-    float     layEase{1.f}, layEaseTime{0.2f}; // (the ease's length, s)
-    double    layCheck{-1.0};
-    glm::quat layThingRel{1.f, 0.f, 0.f, 0.f};
-    glm::vec3 layAlong{0.f};
-    int       layNum{0}, layPart{-1};
-    bool      layHas{false};
-    glm::vec3 layDrawnLocal{0.f}; // the laid hand's place last frame (the thing's frame), while layDrawnHas
-    bool      layDrawnHas{false};
-    bool      clamped{false}; // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
+    glm::vec3   layAt{0.f}, layN{0.f}, layFromAt{0.f}, layFromN{0.f};
+    float       layEase{1.f}, layEaseTime{0.2f}; // (the ease's length, s)
+    ClientStamp layCheck;
+    glm::quat   layThingRel{1.f, 0.f, 0.f, 0.f};
+    glm::vec3   layAlong{0.f};
+    int         layNum{0}, layPart{-1};
+    bool        layHas{false};
+    glm::vec3   layDrawnLocal{0.f}; // the laid hand's place last frame (the thing's frame), while layDrawnHas
+    bool        layDrawnHas{false};
+    bool clamped{false}; // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
     bool layForce{false}; // (vr_flat_grab_repose_probe move) weighed next frame, the best other place taken whatever it saves
     // (vr_flat_grab_repose_probe, read and cleared by it) while laid and fully drawn on: frames, re-poses, the hand's
     // turn off its hold pose at most (degrees), its palm's facing away from the eyes at least and summed (dot), its
@@ -1003,7 +1000,7 @@ inline HolsterSeen (&holsterSeen())[HolsterCount];
 
 [[nodiscard]] avatar::HandPose drawnHand(const hands::State& s, int hand);
 [[nodiscard]] avatar::HandPose handPoseOf(const view::ViewEntity& base, bool rig);
-void                           gadgetTouches(const hands::State& s, bool posingNow);
+void                           gadgetTouches(const SeatStep* own, const hands::State& s, bool posingNow);
 void                           quadArcs(const hands::State& s);
 void                           powerupInfo_f();
 void                           wristInfo_f();
@@ -1042,8 +1039,8 @@ void                      showPlayerState(view::ViewEntity& ve, const hands::Sta
 // past its face, and refused as from behind: the author pressed it about once in a hundred).
 struct ButtonState
 {
-    bool   hover{false};    // the other fingertip within reach of it (until it is buttonLeave units further out)
-    double lastPress{-1.0}; // cl.time
+    bool        hover{false}; // the other fingertip within reach of it (until it is buttonLeave units further out)
+    ClientStamp lastPress;
 };
 constexpr float  buttonReach  = 2.7f; // units from the button's middle a fingertip presses it at
 constexpr float  buttonLeave  = 0.5f; // and further out than that again it leaves it (no flicker at the edge)
@@ -1053,7 +1050,7 @@ inline ButtonState (&frontButtonStates())[2];
 [[nodiscard]] glm::vec3 buttonFingertip(const hands::State& s, int hand);
 [[nodiscard]] glm::vec3 buttonFace(const view::ViewEntity& button);
 void                    setupBody(const hands::State& s);
-void                    dripBlood(const hands::State& s);
+void                    dripBlood(const SeatStep& own, const hands::State& s);
 void                    pressWeaponButtons(const hands::State& s);
 void                    setupButton(int hand);
 void                    setupFrontButton(int hand);
@@ -1094,10 +1091,10 @@ struct SeatView
     // (mpsmooth) the player's origin the entities were set up from (VR_SetupViewEntities): view::netDrawnShift
     glm::vec3 drawnFrom{0.f};
     bool      drawnFromValid{false};
+    int       ownAdded{0}; // its view entities added when last drawn (ownEntitiesAdded)
     float     lastLedgeDistance{-2.f};
     bool      weaponCarried[2]{}; // the weapon in the hand is a gun carried by its foregrip (twohand::carriedWeapon)
     twohand::HeldAs drawnAs[2]{{glm::vec3{0.f}, glm::vec3{0.f}, true}, {glm::vec3{0.f}, glm::vec3{0.f}, false}};
-    OncePerFrame    oncePerFrame;
     glm::vec3       carriedTip[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // a carried weapon's tip as drawn (setupWeapon)
     bool            carriedTipValid[2]{false, false};
     glm::vec3 carriedAngles[2]{glm::vec3{0.f},
@@ -1127,7 +1124,6 @@ struct SeatView
     const entity_t* worldSsgSource[maxWorldSsgs]{}; // the lying gun each of entities.worldSsg* stands for (its blood's key)
     bool                   holsterLive[HolsterCount]{};
     qvr::view::PowerupLook powerupGlowState; // yours, as drawn this frame
-    int pouchCounterFrame = -1; // the ammo pouch's counter queued in this frame (setupAmmoPouch: the view may be set up twice)
     bool ammoPouchPlaced = false; // the ammo pouch placed last frame, drawn or not (setupAmmoPouch; ammoPouchRounds)
     int  ammoPouchItems  = 0;     // the rounds placed in it (setupAmmoPouchItems: entities.ammoPouchItem's first)
     const entity_t* worldWeaponsNear[maxWorldWeapons]{}; // setupWorldWeapons' nearest, for their magazines (setupMagazines)
@@ -1139,7 +1135,6 @@ inline SsgDrawn (&ssgHolsters())[HolsterCount];
 inline const entity_t* (&worldSsgSource())[maxWorldSsgs];
 inline bool (&holsterLive())[HolsterCount];
 inline qvr::view::PowerupLook& powerupGlowState();
-inline int&                    pouchCounterFrame();
 inline bool&                   ammoPouchPlaced();
 inline int&                    ammoPouchItems();
 inline const entity_t* (&worldWeaponsNear())[maxWorldWeapons];
@@ -1185,10 +1180,6 @@ inline bool (&weaponCarried())[2]
 inline twohand::HeldAs (&drawnAs())[2]
 {
     return seatView().drawnAs;
-}
-inline OncePerFrame& oncePerFrame()
-{
-    return seatView().oncePerFrame;
 }
 inline glm::vec3 (&carriedTip())[2]
 {
@@ -1288,10 +1279,6 @@ inline SsgDrawn (&ssgHolsters()) [HolsterCount]
 { return seatView().holsterLive; } inline qvr::view::PowerupLook& powerupGlowState()
 {
     return seatView().powerupGlowState;
-}
-inline int& pouchCounterFrame()
-{
-    return seatView().pouchCounterFrame;
 }
 inline bool& ammoPouchPlaced()
 {

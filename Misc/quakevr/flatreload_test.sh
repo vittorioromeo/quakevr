@@ -31,12 +31,12 @@ BASE="vr_flat_holsters 0; vr_flat_proc_reload 0; map vrtesthall; god; notarget; 
 REP="vr_flathud_report; vr_flatreload_report; wait2"
 R="vr_mock_key r down; wait2; vr_mock_key r up"
 SG="impulse 154; wait20"
-TWO="+attack; wait40; -attack; wait10" # two shotgun shots (0.5 s apart)
+TWO="+attack; wait50; -attack; wait10" # two shotgun shots (0.625 s apart)
 # (A trip is vr_flat_reload_down + _hold + _up = 0.8 s, 58 frames: each wait after R counts that, plus the client's frame.)
 
 run rkey "$FLAT" "$BASE; vr_flat_autoreload 0; $SG; $TWO; $REP; $R; wait62; $REP; $R; wait10; $TWO; $R; wait4; +attack; wait50; -attack; wait20; $REP; +attack; wait10; -attack; wait10; $REP; give s 0; wait2; $TWO; $R; wait10"
-run auto "$FLAT" "$BASE; vr_flat_autoreload 1; $SG; +attack; wait300; -attack; wait62; $REP"
-run autooff "$FLAT" "$BASE; vr_flat_autoreload 0; $SG; +attack; wait300; -attack; wait62; $REP"
+run auto "$FLAT" "$BASE; vr_flat_autoreload 1; $SG; +attack; wait420; -attack; wait62; $REP"
+run autooff "$FLAT" "$BASE; vr_flat_autoreload 0; $SG; +attack; wait420; -attack; wait62; $REP"
 run twohand "$FLAT" "$BASE; vr_flat_autoreload 0; vr_test_give_wid 6; impulse 149; give n 100; wait90; vr_flatplay_status; +attack; wait10; -attack; wait5; $R; wait30; vr_flatplay_status; wait90; vr_flatplay_status"
 # (The main hand's cycle in vrtesthall: the shotgun, the fist, the axe, the shotgun: three presses bring it back.)
 BACK="impulse 2; wait5; impulse 2; wait30"

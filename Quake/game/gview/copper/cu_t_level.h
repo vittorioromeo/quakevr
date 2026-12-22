@@ -20,8 +20,7 @@ struct qgv_copper_cu_t_level
 	float serverflags; // 38
 	int _39[578];
 	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
+	int _618[2];
 	float FL_CLIENT_; // 620
 	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
 	float FL_MONSTER_; // 622

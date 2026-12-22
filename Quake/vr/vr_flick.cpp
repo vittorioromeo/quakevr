@@ -7,6 +7,7 @@
 // spinning a full turn around the hand's right axis at vr_spinreload_pitch_speed degrees/s, the
 // barrel going up and back towards the player first (the old engine's TurnVector(fwd, up, a)).
 
+#include "vr_clientstamp.hpp"
 #include "vr_flick.hpp"
 #include "vr_hand.hpp"
 #include "vr_handsource.hpp"
@@ -44,9 +45,9 @@ constexpr int widSuperShotgun = WID_SUPER_SHOTGUN;
 
 // All of it by seat (CL_SeatIndex): each player's hands.
 bool current[MAX_SPLITSEATS][2]{};
-// cl.time the super shotgun that breaks open was last flicked (its bit held flickHold seconds: one frame's bit was lost
-// among the moves the server reads at its own tick, a flick seen late in its swing doing nothing), -1 none.
-double           flickedAt[MAX_SPLITSEATS][2]{{-1.0, -1.0}, {-1.0, -1.0}, {-1.0, -1.0}, {-1.0, -1.0}};
+// The super shotgun that breaks open was last flicked (its bit held flickHold seconds: one frame's bit was lost
+// among the moves the server reads at its own tick, a flick seen late in its swing doing nothing).
+ClientStamp      flickedAt[MAX_SPLITSEATS][2];
 constexpr double flickHold = 0.12;
 float            spinLeft[MAX_SPLITSEATS][2]{}; // degrees of the visual spin still to go
 // The hand's up while still.
@@ -138,16 +139,16 @@ constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
 // hand's flick bit for a moment (pried; its own is the flick): the server toggles it on the edge.
 struct Pry
 {
-    bool   armed{false};
-    float  base{0.f}; // the angle as both took hold
-    float  lo{0.f};   // the least and the most of it since then (or since the last toggle)
-    float  hi{0.f};
-    float  prev{0.f};
-    double downAt{-1.0}; // cl.time it last went down fast (the barrels pushed down), and up
-    double upAt{-1.0};
-    double sentAt{-1.0};    // cl.time the last toggle was sent (the bit held a moment; then a pause)
-    double liftSince{-1.0}; // cl.time the barrels were first lifted far and fast enough (vr_reload_ssg_lift_hold)
-    bool   cupGrab{false};  // the other hand's grab (its grip held since) has held the gun as a cup: it never pries
+    bool        armed{false};
+    float       base{0.f}; // the angle as both took hold
+    float       lo{0.f};   // the least and the most of it since then (or since the last toggle)
+    float       hi{0.f};
+    float       prev{0.f};
+    ClientStamp downAt; // it last went down fast (the barrels pushed down), and up
+    ClientStamp upAt;
+    ClientStamp sentAt;         // the last toggle was sent (the bit held a moment; then a pause)
+    ClientStamp liftSince;      // the barrels were first lifted far and fast enough (vr_reload_ssg_lift_hold)
+    bool        cupGrab{false}; // the other hand's grab (its grip held since) has held the gun as a cup: it never pries
 };
 Pry    pries[MAX_SPLITSEATS][2];
 double prevTime[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0}; // cl.time of the detection before this one
@@ -214,11 +215,11 @@ void updatePry(const hands::State& s, int hand, float dt)
     p.prev           = dev;
     if (rate >= vr_reload_ssg_pry_speed.value)
     {
-        p.downAt = cl.time;
+        p.downAt.mark();
     }
     if (rate <= -vr_reload_ssg_lift_speed.value)
     {
-        p.upAt = cl.time;
+        p.upAt.mark();
     }
     p.lo             = za::fmin(p.lo, dev);
     p.hi             = za::fmax(p.hi, dev);
@@ -231,27 +232,26 @@ void updatePry(const hands::State& s, int hand, float dt)
                    static_cast<double>(p.hi),
                    static_cast<double>(rate));
     }
-    if (p.sentAt >= 0.0 && cl.time < p.sentAt + 0.4)
+    if (p.sentAt.within(0.4))
     {
         return;
     }
     const bool open = cl.stats[main ? STAT_QVR_WEAPONFLAGS : STAT_QVR_WEAPONFLAGS2] & weaponFlagSsgOpen;
-    const bool pry  = !open && vr_reload_ssg_pry.value != 0.f && dev - p.lo >= need && p.downAt >= 0.0 &&
-                      cl.time < p.downAt + 0.25;
+    const bool pry  = !open && vr_reload_ssg_pry.value != 0.f && dev - p.lo >= need && p.downAt.within(0.25);
     // The lift (the author: it shut by accident): its own angle and speed, and held that far for vr_reload_ssg_lift_hold.
     const float liftNeed = vr_reload_ssg_lift_angle.value;
     if (!open || vr_reload_ssg_close_pry.value == 0.f || p.hi - dev < liftNeed)
     {
-        p.liftSince = -1.0;
+        p.liftSince.forget();
     }
-    else if (p.liftSince < 0.0 && p.upAt >= 0.0 && cl.time < p.upAt + 0.25)
+    else if (!p.liftSince.set() && p.upAt.within(0.25))
     {
-        p.liftSince = cl.time;
+        p.liftSince.mark();
     }
-    const bool lift = p.liftSince >= 0.0 && cl.time - p.liftSince >= za::fmax(vr_reload_ssg_lift_hold.value, 0.f);
+    const bool lift = p.liftSince.set() && !p.liftSince.within(za::fmax(vr_reload_ssg_lift_hold.value, 0.f));
     if (pry || lift)
     {
-        p.sentAt = cl.time;
+        p.sentAt.mark();
         if (developer.value)
         {
             Con_Printf("ssg: %s (%s hand's gun, %.0f deg)\n",
@@ -260,7 +260,7 @@ void updatePry(const hands::State& s, int hand, float dt)
                        static_cast<double>(pry ? dev - p.lo : p.hi - dev));
         }
         p.lo = p.hi = dev;
-        p.liftSince = -1.0;
+        p.liftSince.forget();
     }
 }
 
@@ -268,8 +268,7 @@ void updatePry(const hands::State& s, int hand, float dt)
 
 bool pried(int hand)
 {
-    const Pry& p = pries[CL_SeatIndex()][hand];
-    return p.sentAt >= 0.0 && cl.time >= p.sentAt && cl.time < p.sentAt + 0.12;
+    return pries[CL_SeatIndex()][hand].sentAt.within(0.12);
 }
 
 void update(hands::State& s)
@@ -320,7 +319,7 @@ void update(hands::State& s)
                 }
                 if (current[seat][h] && breaksOpen())
                 {
-                    flickedAt[seat][h] = cl.time;
+                    flickedAt[seat][h].mark();
                 }
                 if (current[seat][h] && !before && spinLeft[seat][h] <= 0.f)
                 {
@@ -351,8 +350,8 @@ void update(hands::State& s)
 
 bool flicking(int hand)
 {
-    const double at = flickedAt[CL_SeatIndex()][hand];
-    return current[CL_SeatIndex()][hand] || (at >= 0.0 && cl.time >= at && cl.time < at + flickHold);
+    const int seat = CL_SeatIndex();
+    return current[seat][hand] || flickedAt[seat][hand].within(flickHold);
 }
 
 bool allowed(int hand)
@@ -376,10 +375,9 @@ void reset()
     const int seat = CL_SeatIndex();
     for (int h = 0; h < 2; h++)
     {
-        current[seat][h]   = false;
-        spinLeft[seat][h]  = 0.f;
-        pries[seat][h]     = Pry{};
-        flickedAt[seat][h] = -1.0;
+        current[seat][h]  = false;
+        spinLeft[seat][h] = 0.f;
+        pries[seat][h]    = Pry{};
     }
     prevTime[seat]     = -1.0;
     lastTime[seat]     = -1.0;

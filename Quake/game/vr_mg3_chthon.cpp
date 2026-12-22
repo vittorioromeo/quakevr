@@ -13,6 +13,7 @@
 #include "gview/vr_mg3_chthon.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 #include "vr_radiuslist.h"
 
 namespace
@@ -1614,13 +1615,11 @@ void boss_final_death9 (Ent self)
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QSETV (OFS_PARM1, self->origin);
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_BUILTIN (407357, 2, 273); // WriteVec3
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// };
 }
 
@@ -1796,11 +1795,11 @@ void boss_final_missile_line_b (glm::vec3 p)
 	// vec = normalize(vec);
 	vec = qbi::normalize (vec);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-	qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, org);
-	bi::WriteVec3 (G->cVR_OffHand, org);
+	qc::WriteVec3 (to::everyoneLossy (), org);
 	// if(p_y < 0) // (his left hand: the fan sweeps left)
 	if (p.y < 0.0f)
 	{
@@ -1914,11 +1913,11 @@ void boss_final_missile_blast (glm::vec3 p, float spread, float fx)
 	if (fx != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
-		qc::WriteByte (G->cVR_OffHand, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, org);
-		bi::WriteVec3 (G->cVR_OffHand, org);
+		qc::WriteVec3 (to::everyoneLossy (), org);
 	}
 	// while(orbs > 0)
 	for (;;)
@@ -2215,11 +2214,11 @@ void boss_final_awake (Ent self)
 	// self.th_pain = boss_final_pain;
 	self.set (&qfields::th_pain, G->boss_final_pain);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, self->origin);
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// boss_final_rise1();
@@ -2425,11 +2424,11 @@ void MG3_Chthon_Teleport (float variant)
 			// setorigin(e, pt.origin);
 			bi::setorigin (Ent (e), E (pt)->origin);
 			// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-			qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 			// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-			qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+			qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 			// WriteVec3(MSG_BROADCAST, e.origin);
-			bi::WriteVec3 (G->cVR_OffHand, E (e)->origin);
+			qc::WriteVec3 (to::everyoneLossy (), E (e)->origin);
 			// e.think = boss_final_rise1;
 			Ent (e).set (&qfields::think, G->boss_final_rise1);
 			// e.nextthink = time + 0.1;

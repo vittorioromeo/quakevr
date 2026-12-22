@@ -9,6 +9,7 @@
 #include "gview/orig_mon_boss.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_to.h"
 
 namespace
 {
@@ -1274,13 +1275,11 @@ void boss_death9 (Ent self)
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	QSETV (OFS_PARM1, self->origin);
-	F (OFS_PARM0) = G->cVR_OffHand;
-	QCPP_BUILTIN (354423, 2, 273); // WriteVec3
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// };
 }
 
@@ -1294,7 +1293,7 @@ void boss_death10 ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);    // FIXME: reliable broadcast
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// remove(self);
@@ -1442,11 +1441,11 @@ void boss_awake (Ent self)
 	}
 	self.set (&qfields::enemy, G->activator);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (G->cVR_OffHand, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (G->cVR_OffHand, G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
-	bi::WriteVec3 (G->cVR_OffHand, self->origin);
+	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// boss_rise1();
@@ -1537,17 +1536,17 @@ void lightning_fire ()
 	// self.think = lightning_fire;
 	game::self ().set (&qfields::think, G->lightning_fire);
 	// WriteByte(MSG_ALL, SVC_TEMPENTITY);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyone (), G->SVC_TEMPENTITY_);
 	// WriteByte(MSG_ALL, TE_LIGHTNING3);
-	qc::WriteByte (G->VR_ATT_DAGGER_, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyone (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
 	// WriteEntity(MSG_ALL, world);
-	qc::WriteEntity (G->VR_ATT_DAGGER_, G->world);
+	qc::WriteEntity (to::everyone (), G->world);
 	// WriteByte(MSG_ALL, 0); /* disambiguator ./
-	qc::WriteByte (G->VR_ATT_DAGGER_, 0.0f);
+	qc::WriteByte (to::everyone (), 0.0f);
 	// WriteVec3(MSG_ALL, p1);
-	bi::WriteVec3 (G->VR_ATT_DAGGER_, p1);
+	qc::WriteVec3 (to::everyone (), p1);
 	// WriteVec3(MSG_ALL, p2);
-	bi::WriteVec3 (G->VR_ATT_DAGGER_, p2);
+	qc::WriteVec3 (to::everyone (), p2);
 	// };
 }
 
