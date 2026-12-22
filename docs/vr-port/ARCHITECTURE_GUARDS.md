@@ -113,7 +113,7 @@ The storage types stay. Three gaps close:
 `seat::current()` (207 uses in 95 files) stays for the engine's own entry points, commands and menus. Code about *a* body
 or *a* player takes them as a parameter. The source check holds a ceiling for each file, zero for the files that draw
 bodies. In game code, taking the first player outside a loop over the players is an error (137 places to look at; most are
-solo-only or loops). In a debug build, reading the current seat off the main thread asserts.
+solo-only or loops). In a debug build, reading the current seat in a job that nobody waits for should assert.
 
 *Catches* 4 of 5 in the check, the sound mix's by the assert. *Doesn't catch* a wrong player passed on properly.
 
@@ -191,8 +191,17 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
 7. **Finish the seat move, by worth and not by the list's order.** The gaps of 3.3 first (one check, 41 resets). Then only
    files whose state is a player's: the 18 with `[maxSeats]`, then hands, weapons and wrist. *Risk:* low a file. *Proof:*
    `seat_state_test.py`, the split tests. *With:* H, G. *Not at the same time as 3 in the same file.*
-8. **Say who.** Ceilings on `seat::current()` and `sv_player` (190 uses in 4 files, most of them right), zero for the
-   files that draw bodies. *Risk:* low. *With:* nobody.
+8. **Say who.** Done but for the avatar's whole length. `seat::current()` had its ceilings already (the `seat_state`
+   check); `seat-index` (`CL_SeatIndex ()`, 387 in 124 files) and `sv-player` (190 in 4) are new. In the files that pose or
+   draw a body: the avatar reads the seat at one place (`posingSeat`), and what is your own body's alone comes from
+   `ownSeat()`, which is nothing while another player's body is posed; the armour, the beasts' and the armed humanoids'
+   arms get the seat from where their frame starts. `own-body-input` counts what the posing files still ask without it (72,
+   each looked at: all behind "nobody else's is posed"). *Not done:* the assert off
+   the main thread. Tried in a run of e1m1: a million such reads, from 25 places (occlusion, rigs, lights, grass, the
+   ambience), nearly all in jobs the main thread waits for, where the seat can't change. An assert would stop every debug
+   build. It has to know the jobs nobody waits for (the sound mix) and refuse the read in those.
+   *Left:* `ViewBodies&` handed through the avatar's 160 functions (54 files call
+   them): a big change for a trap that `ownSeat()` and the count now mark.
 9. **Settings by owner.** Mark the list first, generated; then the server's reads. *Risk:* middle: it can change what a
    guest gets, which is the point. *Proof:* a two-client run with different settings. *With:* E, F, G.
 10. **Outside data and text.** `cl_parse.c`, the menus that start maps, the savers. *Risk:* low. *With:* E, which has the

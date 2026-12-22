@@ -163,9 +163,14 @@ struct AgArmourSeat
     (void)VR_AliasBonePosesSerial(&cl_entities[num], nullptr, &source);
     return keyedPoseSerial(key, source, pieces, shell, slots);
 }
+// The seat this file works for now: read here alone. Its relink hands it on to the beasts'.
+[[nodiscard]] seat::Seat& thisSeat()
+{
+    return seat::current();
+}
 [[nodiscard]] AgArmourSeat& armourSeat()
 {
-    return seat::part<AgArmourSeat>(seat::current(), seat::Part::GruntArmour);
+    return seat::part<AgArmourSeat>(thisSeat(), seat::Part::GruntArmour);
 }
 // Seat `i`'s, if its relink ever ran (none made for a seat that never played).
 [[nodiscard]] AgArmourSeat* armourSeatIfMade(int i)
@@ -845,7 +850,7 @@ void prepare()
     {
         return;
     }
-    const clientseat_t* net = seat::netIfMade(CL_SeatIndex());
+    const clientseat_t* net = seat::netIfMade(thisSeat().index);
     if (!net || !net->cstate.worldmodel)
     {
         return;
@@ -877,8 +882,9 @@ void prepare()
 
 void relink()
 {
-    // (this seat's own: its pass draws them, after every seat's relink: armourSeat)
-    AgArmourSeat& as           = armourSeat();
+    // (this seat's own: its pass draws them, after every seat's relink)
+    seat::Seat&   own          = thisSeat();
+    AgArmourSeat& as           = seat::part<AgArmourSeat>(own, seat::Part::GruntArmour);
     const auto&   studio       = as.studio;
     auto&         worn         = as.worn;
     auto&         wornSource   = as.wornSource;
@@ -896,7 +902,7 @@ void relink()
     numBridges                 = 0;
     as.aheadDone               = false;
     {
-        SeatDrawn& sd = seatDrawn[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)];
+        SeatDrawn& sd = seatDrawn[own.index];
         sd.frame      = host_framecount;
         sd.count      = 0;
     }
@@ -918,7 +924,7 @@ void relink()
             forgetModels();
         }
     }
-    beastarmour::beginRelink();
+    beastarmour::beginRelink(own);
     if (cls.state != ca_connected || !cl_entities || (vr_agarmor.value == 0.f && as.named.empty() && as.numServed == 0))
     {
         return;
@@ -937,7 +943,7 @@ void relink()
         {
             // (a beast's armour: rigid pieces on its derived rig's bones, vr_beastarmour.cpp)
             wornBy(num, type, pieces, wear);
-            beastarmour::relinkEntity(e, num, type, pieces, wear);
+            beastarmour::relinkEntity(own, e, num, type, pieces, wear);
             continue;
         }
         if (!ZA_STRCHR(e->model->name, '#'))
@@ -990,7 +996,7 @@ void relink()
             wornShell[k]                    = shell;
             wornSlots[k]                    = modelShell->numSlots;
             cl_visedicts[cl_numvisedicts++] = &a;
-            SeatDrawn& sd                   = seatDrawn[za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1)];
+            SeatDrawn& sd                   = seatDrawn[own.index];
             if (sd.count < maxWorn)
             {
                 sd.num[sd.count] = num;
@@ -1045,7 +1051,7 @@ int bonePoses(const entity_t* e, const float** matrices, za::U32* serial)
         return beast; // a beast's leather junctions (vr_beastarmour.cpp)
     }
     // (the seat whose relink made it: the pass drawing it should be that seat's, else a stray, counted for the tests)
-    const int drawing = za::clamp(CL_SeatIndex(), 0, MAX_SPLITSEATS - 1);
+    const int drawing = thisSeat().index;
     // questopt5-10: an armour entity's matrices kept in its slot while its pose serial holds (made from the same source
     // pose, pieces and shell: the same), not made again; r_perf_off 262144: made each time, as before
     const bool    keep       = !(static_cast<int>(r_perf_off.value) & 262144);

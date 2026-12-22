@@ -245,6 +245,7 @@ struct SkinWork
     bool                rec{false};   // (the Pose Studio's Live tape recording it: poselive::recorded after End)
     unsigned long long  sig{0};       // (seat-shared poses: relinkArms' poseSig, noted in armShared by End)
     bool                share{false}; // ... noted (relinkArms' main path only)
+    int                 seat{0};      // (the seat posing it: relinkArms')
 };
 bool relinkSkinnedBegin(const ArmPose&    s,
                         const entity_t*   e,
@@ -260,8 +261,8 @@ void relinkSkinnedEnd(SkinWork& w, GripTarget* target);
 [[nodiscard]] unsigned long long poseSig(const ArmPose& s, const entity_t* e, int pose1, int pose2, float blend);
 // ... `e`'s weapons placed in this seat from its arms as another seat posed them this frame from the same inputs
 // (`sig`): true (nothing else to do: its drawn arms are the frame's, by its number), false (pose it here: none shared,
-// the setting off, inputs not alike, or measured: the studios, the Live tape, the IK debug).
-[[nodiscard]] bool relinkShared(const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target);
+// the setting off, inputs not alike, or measured: the studios, the Live tape, the IK debug). `seat`: this seat.
+[[nodiscard]] bool relinkShared(int seat, const ArmPose& s, const entity_t* e, unsigned long long sig, GripTarget* target);
 
 } // namespace hitreact_detail
 

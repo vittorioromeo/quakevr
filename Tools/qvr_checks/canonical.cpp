@@ -67,6 +67,7 @@ struct Family
     za::String          fine                  = {};      // and code it must leave alone
     bool (*counts)(za::StringView, za::SizeT) = nullptr; // a match that is a site (text, its place); all by default
     bool notInTests                           = false;   // the *_test*.cpp files are not read
+    bool (*reads)(za::StringView path)        = nullptr; // only these of its language's files; all by default
 };
 
 za::String alt(const za::Vector<za::String>& names)
@@ -96,6 +97,13 @@ za::Vector<Pattern> cppDef(const za::Vector<za::String>& names, const za::String
          ""},
         {R"(\bauto\s+(?:)" + a + R"()\s*=\s*\[[^\]\n]*\]\s*\()" + params, false, "a"},
     };
+}
+
+// The files that pose a body, yours or another player's by the same code (vr_avatar_internal.hpp, "Whose body is posed").
+bool posesBodies(za::StringView path)
+{
+    return path.find("Quake/vr/vr_avatar") != npos && path.find("test") == npos && path.find("_situp") == npos &&
+           path.find("_lie") == npos && path.find("_roll") == npos; // (those three are checks of the pose)
 }
 
 // The first player at `pos`: false when the same function goes on to the next one from it (a walk over all of them:
@@ -223,6 +231,41 @@ za::Vector<Family> families()
          // clang-format on
          "the cvar_t directly: vr_x.value",
          "Cvar_VariableValue(\"vr_scale\");\n"},
+        // Whose: the current seat, read deep down, is whichever seat happens to run (the sound mix took a desk player's
+        // place for the headset player's; another player's lying body was rolled by your lean). The engine's own entry
+        // points, commands and menus may ask; code about a body or a player is handed the seat. The counts only fall.
+        // (seat::current () and seat::currentCtx () have their ceilings in the seat_state check: this is C's way.)
+        {"seat-index",
+         "engine",
+         {{R"(\bCL_SeatIndex\s*\()", false, "C"}},
+         {{"CL_SeatIndex"}},
+         "the seat as a parameter (const SeatCtx&, seat::Seat&, a seat's number) from the entry point that knows it",
+         "const Hull h = hull(CL_SeatIndex());\n",
+         "const Hull h = hull(ctx.index());\n"},
+        // The server's client whose input was read last, not the player the code is about (SV_WalkMove stopped one
+        // player's step by another's water jump).
+        {"sv-player",
+         "engine",
+         {{R"(\bsv_player\b)", false, "s"}},
+         {{"sv_player"}},
+         "the edict it is about, as a parameter",
+         "if ((int)sv_player->v.flags & FL_WATERJUMP)\n",
+         "if ((int)ent->v.flags & FL_WATERJUMP)\n"},
+        // What a seat alone knows of its own player, read where any player's body is posed: right only behind
+        // "nobody else's is posed now". ownSeat() gives the seat then and nothing otherwise, for a function that takes it.
+        {"own-body-input",
+         "cpp",
+         {{R"(\b(?:flatplay|flatmove|flatsight|slide|climb|proneroll|walljump|bodytrack|axestick)::\w+\s*\(\s*(?!\s|\*own\b))",
+           false,
+           ""},
+          {R"(\bcl\.(?:velocity|onground|viewangles|cmd|stats)\b)", false, "c"}},
+         {{"flatplay::", "flatmove::", "flatsight::", "slide::", "climb::", "proneroll::", "walljump::", "bodytrack::", "axestick::", "cl."}},
+         "a function that takes the seat, given *ownSeat() (null while another's body is posed: vr_avatar_internal.hpp)",
+         "const float roll = flatmove::proneLeanRoll();\n",
+         "const float roll = own ? flatmove::proneLeanRoll(*own) : 0.f;\n",
+         nullptr,
+         false,
+         posesBodies},
         // The game code (Quake/game; it was QuakeC until 29 November 2026, and these rules read QC/*.qc). Most of it is a
         // translation: a QuakeC `inline` was written out where it was called and a #define is a global named after the
         // first constant of its value (G->AID_LAVA_NAILS_ is 5, the particle preset SPARKS too), so the patterns look for
@@ -649,10 +692,22 @@ Found scan(const Ctx& ctx, const za::Vector<Family>& fams)
             sortStrings(v);
             return v;
         };
-        files["cpp"]  = ZA_MOVE(cpp);
-        files["game"] = ZA_MOVE(game);
-        files["py"]   = misc(".py");
-        files["sh"]   = misc(".sh");
+        // Ironwail's own C beside the module: only for what the two share (the seats, the players).
+        za::Vector<za::String> engine = globPosix(ctx, "Quake", {".c", ".h"}, false);
+        for (auto& p : globPosix(ctx, "Quake/vr/iw", {".c", ".h"}, true))
+        {
+            engine.pushBack(ZA_MOVE(p));
+        }
+        for (const auto& p : cpp)
+        {
+            engine.pushBack(p);
+        }
+        sortStrings(engine);
+        files["engine"] = ZA_MOVE(engine);
+        files["cpp"]    = ZA_MOVE(cpp);
+        files["game"]   = ZA_MOVE(game);
+        files["py"]     = misc(".py");
+        files["sh"]     = misc(".sh");
     }
     // Every file's text and comment-stripped text, once (read in parallel by the families).
     Map<za::String, za::Pair<za::String, za::String>> texts;
@@ -700,7 +755,7 @@ Found scan(const Ctx& ctx, const za::Vector<Family>& fams)
             const auto  res = compiled(fam);
             for (const auto& path : files.at(fam.lang))
             {
-                if (fam.notInTests && path.find("_test") != npos)
+                if ((fam.notInTests && path.find("_test") != npos) || (fam.reads && !fam.reads(path)))
                 {
                     continue;
                 }

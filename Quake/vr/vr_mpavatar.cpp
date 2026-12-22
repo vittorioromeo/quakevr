@@ -1318,7 +1318,7 @@ void add(view::ViewEntity& ve)
     }
 }
 
-void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll);
+void setupBody(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll);
 void drawPowerups(int slot, int powerups);
 
 // A bot's holstered weapons and their sheaths (syncfix; his voice note 2026-11-21: "it should be possible to see the
@@ -1682,7 +1682,7 @@ void setup(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3
     {
         setupHands(ctx, slot, e, a, origin, doll);
         ropePinHands(d, a, origin, shift, dt);
-        setupBody(slot, e, a, origin, doll);
+        setupBody(ctx, slot, e, a, origin, doll);
         wearHolsters(slot, a, doll ? 0 : e);
     }
     else
@@ -1699,7 +1699,7 @@ void setup(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3
                 (moved.lamp.*entry.position) -= shift;
         setupHands(ctx, slot, e, moved, origin + shift, doll);
         ropePinHands(d, a, origin, shift, dt);
-        setupBody(slot, e, moved, origin + shift, doll);
+        setupBody(ctx, slot, e, moved, origin + shift, doll);
         wearHolsters(slot, moved, doll ? 0 : e);
     }
     drawPowerups(slot, doll ? 0 : a.powerups);
@@ -1852,7 +1852,7 @@ constexpr int calGloves = 6, calGloveHue = 7, calGloveSat = 8, calGloveLight = 9
 // head, his drawn hands (their wrists, as your own body's arms take yours) and how his client poses his body (a.body),
 // at his height, arm length and world scale, his build's model and its bracers or bare forearms (his calibration's; the
 // defaults until it comes). His body mode 0 (none): his player model, as before. Both his jointed hands must be drawn.
-void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll)
+void setupBody(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::vec3& origin, const avatar::DollPose* doll)
 {
     Drawn& d             = copies().drawn.of[slot];
     d.bodyPosed          = false;
@@ -1915,7 +1915,7 @@ void setupBody(int slot, int e, const Avatar& a, const glm::vec3& origin, const 
     who.action = doll ? bodyaction::State{} : a.body.action;
     // (and its sounds his own client alone plays -- a stomp's swooshes -- from his body: seat 0's pass alone, never a
     // local seat's own player, whose client played them in the one mix)
-    if (seat::current().index == 0 && e > 0 && e <= MAX_SCOREBOARD && seat::seatOfPlayer(e) < 0)
+    if (ctx.index() == 0 && e > 0 && e <= MAX_SCOREBOARD && seat::seatOfPlayer(e) < 0)
     {
         flatkick::otherSounds(e, origin, heardAction[e], who.action);
         heardAction[e] = who.action;

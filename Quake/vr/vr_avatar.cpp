@@ -271,9 +271,16 @@ struct ViewBodies
 {
     return seat::part<ViewBodies>(owner, seat::Part::AvatarSelf);
 }
+// The seat whose view poses, yours and the other players' bodies as it sees them: the avatar's one reading of it. What
+// is your own body's alone (your lean, your slide, your box on the server) is asked of detail::ownSeat() instead, which
+// is no seat while another player's body is posed.
+[[nodiscard]] seat::Seat& posingSeat()
+{
+    return seat::current();
+}
 [[nodiscard]] ViewBodies& viewBodies()
 {
-    return viewBodies(seat::current());
+    return viewBodies(posingSeat());
 }
 [[nodiscard]] BodyState& activeBody()
 {
@@ -455,6 +462,12 @@ const Subject* activeSubject()
 {
     const auto* remote = viewBodies().remote;
     return remote ? &remote->subject : nullptr;
+}
+
+seat::Seat* ownSeat()
+{
+    auto& posing = posingSeat();
+    return viewBodies(posing).remote ? nullptr : &posing;
 }
 
 
@@ -2743,7 +2756,7 @@ struct Others
 };
 [[nodiscard]] Others& others()
 {
-    return seat::part<Others>(seat::current(), seat::Part::AvatarOthers);
+    return seat::part<Others>(posingSeat(), seat::Part::AvatarOthers);
 }
 [[nodiscard]] auto& othersNow()
 {

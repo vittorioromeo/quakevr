@@ -1848,7 +1848,7 @@ void relinkArms()
         // (splitscreen: posed once a frame, by the first seat drawing it; its drawn arms are
         // kept by its number, the seats' alike: a later seat seeing it alike places its weapons from that pose)
         const unsigned long long sig = poseSig(s, e, pose1, pose2, blend);
-        if (relinkShared(s, e, sig, target))
+        if (relinkShared(seatIndex, s, e, sig, target))
         {
             continue;
         }
@@ -1871,6 +1871,7 @@ void relinkArms()
             SkinWork& w = skinWorks[skinWorkN];
             w.sig       = sig;
             w.share     = true;
+            w.seat      = seatIndex;
             if (relinkSkinnedBegin(s, e, hdr, pose1, pose2, blend, w, true))
             {
                 if (w.ticket >= 0)

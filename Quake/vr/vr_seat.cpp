@@ -662,11 +662,12 @@ void testHands()
 // leaves seat 0's as it was; the VR client's parts (the prediction's totals, the snapshots' interpolation) each seat's.
 void testNet()
 {
-    Seat&               s0   = at(0);
-    Seat&               s1   = at(1);
-    const auto          slot = [](Seat& s, const Part p) { return s.parts[static_cast<int>(p)].get(); };
-    clientseat_t* const n0   = &netOf(s0);
-    check(cl_seat == n0 && &cl == &n0->cstate && &cls == &n0->cstatic, "seat 0's client is the current one");
+    Seat&               s0        = at(0);
+    Seat&               s1        = at(1);
+    const auto          slot      = [](Seat& s, const Part p) { return s.parts[static_cast<int>(p)].get(); };
+    clientseat_t* const n0        = &netOf(s0);
+    const auto          currentIs = [](const clientseat_t* net) { return cl_seat == net; };
+    check(currentIs(n0) && &cl == &n0->cstate && &cls == &n0->cstatic, "seat 0's client is the current one");
     const cactive_t state0  = cls.state;
     const int       msg0    = cls.message.cursize;
     const double    time0   = cl.time;
@@ -685,7 +686,7 @@ void testNet()
     {
         const Scope         in1(s1);
         clientseat_t* const n1 = &netOf(s1);
-        check(cl_seat == n1 && n1 != n0 && &cl == &n1->cstate && &cl_dlights[0] == &n1->dlights[0],
+        check(currentIs(n1) && n1 != n0 && &cl == &n1->cstate && &cl_dlights[0] == &n1->dlights[0],
               "a scope makes seat 1's client current");
         check(cls.state == ca_disconnected && cls.demonum == -1 && cls.message.data == n1->messagebuf &&
                   cls.message.maxsize == static_cast<int>(sizeof(n1->messagebuf)) && !cls.netcon && cls.signon == 0,
@@ -705,15 +706,15 @@ void testNet()
         check(slot(s1, Part::NetSnapInterp) == other, "seat 1's draw clock leaves interpolation storage unchanged");
         (void)netsnap::interpNewest();
         const int was = CL_SeatSet(0);
-        check(cl_seat == n0 && cl.time == time0, "CL_SeatSet(0) makes seat 0's client current (C's way)");
+        check(currentIs(n0) && cl.time == time0, "CL_SeatSet(0) makes seat 0's client current (C's way)");
         CL_SeatSet(was);
-        check(cl_seat == n1 && cl.time == time0 + 123.0 && cls.message.cursize == 1, "... and seat 1's again after");
+        check(currentIs(n1) && cl.time == time0 + 123.0 && cls.message.cursize == 1, "... and seat 1's again after");
         cl.time              = 0.0; // (seat 1's left fresh: the test runs again the same)
         cl_numvisedicts      = 0;
         cl_dlights[0].radius = 0.f;
         SZ_Clear(&cls.message);
     }
-    check(cl_seat == n0 && cls.state == state0 && cls.message.cursize == msg0 && cl.time == time0 &&
+    check(currentIs(n0) && cls.state == state0 && cls.message.cursize == msg0 && cl.time == time0 &&
               cl_numvisedicts == vis0 && cl_dlights[0].radius == radius0 && cl_entities == ents0,
           "seat 0's client unchanged by seat 1's writes (state, message, time, visible entities, lights, entities)");
     bool apart = true;

@@ -470,3 +470,142 @@ game-chain Quake/game/copper/cu_dev.cpp 1  # Copper's developer command walking 
 game-chain Quake/game/copper/cu_fx.cpp 7  # Copper's target_fade keeps its faders linked through .chain
 game-chain Quake/game/hip_subs.cpp 2  # hipnotic's CopyEnt copies every field
 game-chain Quake/game/vr_mg_rope.cpp 10  # Dawn of the Machine's ropes: their segments linked for good (never found by a search: SOLID_NOT)
+
+# --- seat-index: take the seat as a parameter; a count only falls (seat::current () and currentCtx (): the seat_state check). None in the files that pose and draw bodies
+seat-index Quake/cl_demo.c 2  # 2 engine code of the current client
+seat-index Quake/cl_host.c 1  # 1 engine code of the current client
+seat-index Quake/cl_main.c 9  # 9 engine code of the current client
+seat-index Quake/cl_parse.c 4  # 4 engine code of the current client
+seat-index Quake/client.h 1  # 1 engine code of the current client
+seat-index Quake/console.c 2  # 2 engine code of the current client
+seat-index Quake/gl_model_view.c 1  # 1 engine code of the current client
+seat-index Quake/gl_rmain.c 1  # 1 engine code of the current client
+seat-index Quake/gl_rmisc.c 1  # 1 engine code of the current client
+seat-index Quake/gl_screen.c 3  # 3 engine code of the current client
+seat-index Quake/in_sdl.c 11  # 11 engine code of the current client
+seat-index Quake/keys.c 3  # 3 engine code of the current client
+seat-index Quake/menu.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/cl_main_seats.c 3  # 3 engine code of the current client
+seat-index Quake/vr/iw/console_notifylines.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/gl_screen_drawsbar.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/host_clearseats.c 1  # 1 engine code of the current client
+seat-index Quake/vr/iw/menu_autosaves.c 2  # 2 engine code of the current client
+seat-index Quake/vr/iw/snd_dma_defer.c 4  # 4 engine code of the current client
+seat-index Quake/vr/iw/snd_dma_mixjob.c 1  # 1 engine code of the current client
+seat-index Quake/vr/vr_amb_flies.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_amb_moss.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_armrun.cpp 9  # 9 asks for this seat
+seat-index Quake/vr/vr_avatar_lie.cpp 14  # tests
+seat-index Quake/vr/vr_avatar_lieback.cpp 2  # tests
+seat-index Quake/vr/vr_avatar_roll.cpp 1  # tests
+seat-index Quake/vr/vr_avatar_situp.cpp 3  # tests
+seat-index Quake/vr/vr_backend_mock.cpp 12  # the mock headset
+seat-index Quake/vr/vr_bindsetup.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_bloodprints.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_cellcord.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_clientprefs.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_climb_view.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_climbrope_view.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_closeup_diag.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_collectfx.cpp 4  # 4 asks for this seat
+seat-index Quake/vr/vr_coopmarkers.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_drill_view.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_dynamite_fx.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_emissive.cpp 8  # 8 asks for this seat
+seat-index Quake/vr/vr_fgfx.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_flashlight.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatfeet.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_flatgrenade.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatholster.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatkick.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_flatkick_stompgun.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_flatleanpose.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatlegsweep.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_flatmove.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatplay.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_flatpress.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_flatsight.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_flatsweep.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_flattp.cpp 8  # 8 asks for this seat
+seat-index Quake/vr/vr_flick.cpp 8  # 8 asks for this seat
+seat-index Quake/vr/vr_flycam.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_gadgetlock.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_geomod_net.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_grasshands.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_hands.cpp 4  # 4 asks for this seat
+seat-index Quake/vr/vr_held.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_hotblade.cpp 9  # 9 asks for this seat
+seat-index Quake/vr/vr_humlook.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_humstudio.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_input.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_inputlag.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_lowceil.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_main.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_mapcheck.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_menu_instances.inc 4  # 4 asks for this seat
+seat-index Quake/vr/vr_menuui.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_modelcollide.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_motion.cpp 5  # 5 asks for this seat
+seat-index Quake/vr/vr_motion_play.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_motion_review.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_notectx.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_oneusescreen.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_permanent_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_playergore.cpp 1  # a test
+seat-index Quake/vr/vr_progs_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_proneroll.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_ragdoll.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_ragdoll_diag.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_ragdoll_internal.hpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_ragtool_client.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_rain.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_rig2.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_seat.cpp 3  # canonical
+seat-index Quake/vr/vr_seated.cpp 5  # 5 asks for this seat
+seat-index Quake/vr/vr_seatmixed_test.cpp 3  # tests
+seat-index Quake/vr/vr_seatplay.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_seatrender.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_shells.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_shock.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_shootlights_client.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_sights.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_temporal.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_text3d.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_timescale_client.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_toolact_client.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_toolgun_view.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_trace.cpp 4  # 4 asks for this seat
+seat-index Quake/vr/vr_twohand.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_updatepanel.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_upscale.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_view.cpp 5  # 5 asks for this seat
+seat-index Quake/vr/vr_view_body.cpp 1  # your own body's prints: makes the seat's context
+seat-index Quake/vr/vr_view_diag.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_view_hands.cpp 7  # 7 asks for this seat
+seat-index Quake/vr/vr_viewtrace.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_visor.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_voicenotes.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_walljump_view.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_walltorch.cpp 9  # 9 asks for this seat
+seat-index Quake/vr/vr_water.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_weaponfx.cpp 2  # 2 asks for this seat
+seat-index Quake/vr/vr_weaponwheel.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_weight.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_wetlights.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_worldtext.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_worldui.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_wounds.cpp 6  # 6 asks for this seat
+
+# --- sv-player: take the edict as a parameter (sv_player: the client whose input was read last)
+sv-player Quake/host_cmd.c 118  # the client whose command it is (Host_Client)
+sv-player Quake/server.h 1  # the client being run
+sv-player Quake/sv_user.c 70  # the client whose input is being read
+sv-player Quake/vr/vr_cheats.cpp 1  # the client being run
+
+# --- own-body-input: a function given *ownSeat() (vr_avatar_internal.hpp); these are behind posingOther() or localFlat(), looked at 2026-12-22
+own-body-input Quake/vr/vr_avatar.cpp 51  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_climb.cpp 1  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_legs.cpp 10  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_motion.cpp 2  # behind posingOther() / localFlat() / subject
+own-body-input Quake/vr/vr_avatar_pitch.cpp 8  # behind posingOther() / localFlat() / subject

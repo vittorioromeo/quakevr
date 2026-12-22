@@ -20,6 +20,11 @@
 #include <glm/vec3.hpp>
 
 
+namespace qvr::seat
+{
+struct Seat;
+}
+
 namespace qvr::flatmove
 {
 
@@ -41,7 +46,8 @@ void frame(bool on);
 [[nodiscard]] float leanShare();
 // Lying down, the lean's roll the lying body takes (degrees, + right: the view's roll times how far down he is): the
 // avatar rolls its lying trunk in place about its long axis by it (vr_avatar_pitch.cpp bodyLeanRollTurn). 0 otherwise.
-[[nodiscard]] float proneLeanRoll();
+// `own`: the seat whose body it is.
+[[nodiscard]] float proneLeanRoll(seat::Seat& own);
 
 // The local player sliding (the local server's word; a client of another server: his crouch held at a slide's speed
 // on the ground), and the slide pose's eased share 0..1 (the view's extra drop: vr_flat_slide_drop).
