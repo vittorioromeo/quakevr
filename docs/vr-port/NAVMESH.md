@@ -471,8 +471,12 @@ their result went in on depended on the CPU's load: a size class's mesh built in
 `vr_nav_async`: the walker chases as Quake does until it is taken) and a class's props' tile batch (`obsJob`, 14). Two
 runs of the same seeded scene then played differently (more so in low-impact or parallel runs). Now each job gets a
 deadline in server frames when it starts and its result goes in on exactly that frame: never sooner, even if done; if
-it is not done by then the main thread waits for it (`job.wait()`, logged with developer 1: `nav: job: class rR hH: its
-build / its props' batch not done by its frame: waited N ms`).
+it is not done by then, a repeatable game waits for it (`job.wait()`, logged with developer 1: `nav: job: class rR hH: its
+build / its props' batch not done by its frame: waited N ms`), and a normal game goes on with the mesh as it was and takes
+the job when it is done (`... went in N frames after its frame`; fightstalls 2026-12-23: three first batches held one
+frame of ad_tears 6.2 s on a Quest 3). Repeatable (`repeatable()`): the server's random numbers come from a seed (a motion
+take, `vr_bench_seed`, `sv_random_seed`) or the frames are a script's fixed ones (`vr_fixed_frames`); a normal game's
+numbers come from the clock, so two runs differ anyway.
 
 - **The clock:** `nav::countFrame()`, first thing in `VR_PhysicsFrameEnd` (each server frame that ran physics, rigid
   bodies or not), counts frames (`jobClock`); a job started on frame F lands on the first nav call (a steer, a tick,
@@ -488,8 +492,7 @@ build / its props' batch not done by its frame: waited N ms`).
   `vr_nav_job_frames`), the later ones on `vr_nav_job_frames`; a class's build (or disk read) lands
   `vr_nav_build_frames` + one frame per `vr_nav_build_frames_tris` (10,000) of the map's navmesh triangles (`buildFrames`:
   ad_tears' 1.15 M -> 133, E1M1's -> 19). Both are fixed by the map's data and the game's own events, never by the
-  CPU: the same frames on every machine (multiplayer included), the main thread still waiting for a job late on its
-  frame. `vr_nav_info` prints the frames in force and the map's triangle count.
+  CPU: the same frames on every machine (multiplayer included) where the job is done by then. `vr_nav_info` prints the frames in force and the map's triangle count.
 - **A build in play leaves cores free** (2026-12-19, ROUND28 "fightstutter"): its tiles take `vr_nav_build_share` (0.25)
   of the pool's workers, because on all of them the main thread and the GL driver's lose their cores for a frame. If
   its tiles won't be done by three quarters of the way to its landing frame, it gets all the workers (`buildBehind`). A load's builds
@@ -497,7 +500,7 @@ build / its props' batch not done by its frame: waited N ms`).
 - **Read or built alike:** a class read from the disk cache (no job: made at once) is taken on its frame too (the load's
   classes as well), so whether the file was there doesn't change the game (it did: `vr_arena_test 43`'s first run in a
   fresh game folder ended its knight 0.007 units away). `vr_nav_async` 0 (built at once) keeps no deadline.
-- `vr_nav_info` prints the frame count and the waits (count, total, worst).
+- `vr_nav_info` prints the frame count, the jobs that went in late and the waits (count, total, worst).
 - **Repeatability** (no-LTO; `nav_tele_metric`, which now seeds its map's load too, `cvar sv_random_seed 1`: its
   `vr_bench_seed 1` came after the spawns, so the map's own monsters' first thinks still followed the clock; and
   `vr_arena_test 43` with `vr_bench_seed 1` before its map): see archive/ROUND25.md "navdet" for the table. Every run of each
