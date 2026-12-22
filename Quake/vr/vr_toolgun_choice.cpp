@@ -18,26 +18,14 @@
 
 namespace qvr::ad
 {
-bool spawnAvailable(const char* model, bool rulesOnly)
+bool spawnInPlay(bool rulesOnly)
 {
     const bool  rules      = qvr::vr_ad_rules.value != 0.f;
     const bool  everywhere = vr_ad_everywhere.value != 0.f;
     const float upgrades   = vr_ad_upgrades.value;
     // (the upgrades: QC AD_UpgradeScope, "With AD Content" any map while Additional Content is Everywhere)
     const bool scope = rulesOnly ? (upgrades == 2.f || (upgrades == 1.f && (rules || everywhere))) : (rules || everywhere);
-    // A soldier's gun ("<monster model>#gun<skin>": vr_adguns.cpp) is made from its monster's file. An upgraded weapon
-    // ("<AD view model>#vr") always loads: AD's v_plasma.mdl is skipped in AD's folder (an official pak's name), and
-    // was found as ours until our Thunderbolt's plasma model became v_light_plasma.mdl (2026-11-08).
-    char file[MAX_QPATH] = {};
-    if (model && !adweapons::isMade(model))
-    {
-        q_strlcpy(file, model, sizeof(file));
-        if (char* cut = ZA_STRCHR(file, '#'))
-        {
-            *cut = '\0';
-        }
-    }
-    return qvr::vr_ad_mounted.value != 0.f && scope && (!file[0] || COM_FileExists(file, nullptr));
+    return qvr::vr_ad_mounted.value != 0.f && scope;
 }
 
 } // namespace qvr::ad
@@ -83,13 +71,17 @@ namespace qvr::toolgun::local
 // Whether an entry can be made now: AD's while AD's data is in play (ad::spawnAvailable), an expansion's while its
 // model is there, AD's lights in any game while AD's data is mounted (vr_ad.cpp toolgunAnywhereClasses: its model and
 // crackle read from AD's folder). Each is made by the spawn tool where it says yes: vr_toolgun_spawn_test every.
-[[nodiscard]] bool entryAvailable(const Spawnable& s)
+[[nodiscard]] bool entryAvailable(const Spawnable& s, const FileAsk exists)
 {
     if ((s.adOnly && adBackpack(s.classname)) || s.needs == 2) // (any map, AD's data permitting)
     {
-        return (vr_ad_rules.value != 0.f || vr_ad_mounted.value != 0.f) && modelFileExists(s.model);
+        return (vr_ad_rules.value != 0.f || vr_ad_mounted.value != 0.f) && exists(s.model);
     }
-    if (s.adOnly && !ad::spawnAvailable(s.model, s.rulesOnly))
+    // A soldier's gun ("<monster model>#gun<skin>": vr_adguns.cpp) is made from its monster's file. An upgraded weapon
+    // ("<AD view model>#vr") always loads: AD's v_plasma.mdl is skipped in AD's folder (an official pak's name), and
+    // was found as ours until our Thunderbolt's plasma model became v_light_plasma.mdl (2026-11-08).
+    const bool ownFile = s.adOnly && s.model && s.model[0] && !adweapons::isMade(s.model);
+    if (s.adOnly && (!ad::spawnInPlay(s.rulesOnly) || (ownFile && !exists(s.model))))
     {
         return false;
     } // AD support
@@ -97,7 +89,11 @@ namespace qvr::toolgun::local
     {
         return vr_campaign.value == 5.f;
     } // (QC MG3_Campaign)
-    return s.needs == 0 || (modelFileExists(s.model) && (!s.probe || modelFileExists(s.probe)));
+    return s.needs == 0 || (exists(s.model) && (!s.probe || exists(s.probe)));
+}
+[[nodiscard]] bool entryAvailable(const Spawnable& s)
+{
+    return entryAvailable(s, modelFileExists);
 }
 
 // Why entryAvailable says no (for the console: vr_toolgun_spawnlist, a selection refused), "" when it is available.
@@ -227,6 +223,32 @@ using namespace local;
 bool spawnableAvailable(int i)
 {
     return i >= 0 && i < spawnableTotal && entryAvailable(spawnables[i]);
+}
+bool spawnableAvailable(int i, const za::FunctionRef<bool(const char* model)> exists)
+{
+    return i >= 0 && i < spawnableTotal && entryAvailable(spawnables[i], exists);
+}
+bool modelOnDisk(const char* model)
+{
+    return modelFileExists(model);
+}
+unsigned searchPathsStamp()
+{
+    unsigned   stamp = 2166136261u; // (FNV-1a over the folders' and the paks' names, in their order)
+    const auto add   = [&](const char* name)
+    {
+        for (; *name; name++)
+        {
+            stamp = (stamp ^ static_cast<unsigned char>(*name)) * 16777619u;
+        }
+        stamp = (stamp ^ 0xffu) * 16777619u;
+    };
+    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
+    {
+        add(s->filename);
+        add(s->pack ? s->pack->filename : "");
+    }
+    return stamp;
 }
 const char* spawnableUnavailableWhy(int i)
 {

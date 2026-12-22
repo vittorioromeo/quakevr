@@ -258,12 +258,14 @@ struct ArmourChoice
 };
 
 [[nodiscard]] ArmourChoice armourNow();
-[[nodiscard]] bool         entryAvailable(const Spawnable&);
-[[nodiscard]] const char*  unavailableWhy(const Spawnable&);
-void                       buildChoice(int i, Selection& sel);
-bool                       armedChoose(Selection& sel);
-bool                       resetArmedChoice(Selection&);
-void                       clearArmedChoice(Selection&);
+using FileAsk = za::FunctionRef<bool(const char* model)>; // whether a catalogue entry's file is on the search path
+[[nodiscard]] bool        entryAvailable(const Spawnable&, FileAsk exists);
+[[nodiscard]] bool        entryAvailable(const Spawnable&); // (asked of the disk)
+[[nodiscard]] const char* unavailableWhy(const Spawnable&);
+void                      buildChoice(int i, Selection& sel);
+bool                      armedChoose(Selection& sel);
+bool                      resetArmedChoice(Selection&);
+void                      clearArmedChoice(Selection&);
 struct SpawnView
 {
     const char* (*look)(int num);

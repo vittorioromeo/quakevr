@@ -25,7 +25,7 @@ namespace qvr::ad
 [[nodiscard]] bool onItsCeiling(const edict_s* ent);
 
 // Spawn menus: AD data mounted, model present, content scope; rulesOnly marks weapon upgrade scope.
-[[nodiscard]] bool spawnAvailable(const char* model, bool rulesOnly = false);
+[[nodiscard]] bool spawnInPlay(bool rulesOnly);
 
 // The campaign table's index of Arcane Dimensions (vr_gamedir.cpp campaigns[]).
 inline constexpr int campaignIndex = 6;

@@ -149,20 +149,36 @@ struct DropList
     int                picked{-1};
 };
 
+// Whether the files of the spawn page's entries are there, asked of the disk once a page: dropped when the page or the
+// game folders change, and as the panel closes (stampFiles, close).
+struct FileAnswers
+{
+    struct Answer
+    {
+        const char* model{nullptr}; // the catalogue's own string
+        bool        there{false};
+    };
+    unsigned                                              paths{0}; // toolgun::searchPathsStamp()
+    int                                                   section{-1};
+    int                                                   page{-1};
+    za::InPlaceVector<Answer, 2 * gridColumns * gridRows> known;
+};
+
 // The panel's state (the main thread: the input, the host frame, the 2D pass).
 struct PanelState
 {
-    bool     open{false};
-    bool     more{false};       // More's page instead of the tool's
-    bool     armed{false};      // Spawn > Monsters' Armed Humanoid page instead of its grid (armedPage)
-    bool     rope{false};       // Spawn > Props' Rope Settings page instead of its grid (ropePage)
-    int      ropeSub{0};        // its page: 0 ropes, 1 strung ropes and poles (ropes7), 2 ladders (vr_ladders.cpp)
-    DropList drop;              // a dropdown's list open over the panel
-    bool     overlayNow{false}; // the list's widgets being laid out (the others sleep while it is open)
-    int      shownTool{-1};     // the tool the last frame saw (another, from the stick press: More's page closes)
-    int      section{0};        // the spawn grid's tab
-    int      gridPage[sectionCount]{}; // and each tab's page
-    int      texturePage{0};           // the Brush tool's textures' page
+    bool        open{false};
+    bool        more{false};       // More's page instead of the tool's
+    bool        armed{false};      // Spawn > Monsters' Armed Humanoid page instead of its grid (armedPage)
+    bool        rope{false};       // Spawn > Props' Rope Settings page instead of its grid (ropePage)
+    int         ropeSub{0};        // its page: 0 ropes, 1 strung ropes and poles (ropes7), 2 ladders (vr_ladders.cpp)
+    DropList    drop;              // a dropdown's list open over the panel
+    bool        overlayNow{false}; // the list's widgets being laid out (the others sleep while it is open)
+    int         shownTool{-1};     // the tool the last frame saw (another, from the stick press: More's page closes)
+    int         section{0};        // the spawn grid's tab
+    int         gridPage[sectionCount]{}; // and each tab's page
+    int         texturePage{0};           // the Brush tool's textures' page
+    FileAnswers files;                    // the spawn page's entries'
 
     // The laser (the other hand's), from the host frame.
     bool      hit{false};
@@ -825,19 +841,47 @@ void infoLine(Ui& ui)
     return za::min(36.f, r.h() - 16.f);
 }
 
+// The spawn page about to be laid out: what is known of its files kept only if it is the same page and folders.
+void stampFiles(int section, int page)
+{
+    FileAnswers&   f     = ps().files;
+    const unsigned paths = toolgun::searchPathsStamp();
+    if (f.section != section || f.page != page || f.paths != paths)
+    {
+        f.known.clear();
+        f.section = section;
+        f.page    = page;
+        f.paths   = paths;
+    }
+}
+
+[[nodiscard]] bool fileThere(const char* model)
+{
+    FileAnswers& f = ps().files;
+    for (const FileAnswers::Answer& a : f.known)
+    {
+        if (a.model == model)
+        {
+            return a.there;
+        }
+    }
+    const bool there = toolgun::modelOnDisk(model);
+    if (f.known.size() < f.known.capacity())
+    {
+        f.known.pushBack({model, there});
+    }
+    return there;
+}
+
 // A thumbnail tile: the entry's picture, its name under it (two lines if it is long).
 bool thumbTile(Ui& ui, const Rect& r, int entry)
 {
-    char label[80]; // AD support
-    q_snprintf(label,
-               sizeof(label),
-               "%s%s",
-               toolgun::spawnableName(entry),
-               toolgun::spawnableAvailable(entry) ? "" : " (unavailable)"); // AD support
-    const char* name      = label;                                          // AD support
-    int         id        = 0;
-    const bool  available = toolgun::spawnableAvailable(entry);   // AD support
-    const bool  clicked   = interact(ui, r, name, id, available); // AD support
+    const bool available = toolgun::spawnableAvailable(entry, fileThere); // AD support
+    char       label[80];                                                 // AD support
+    q_snprintf(label, sizeof(label), "%s%s", toolgun::spawnableName(entry), available ? "" : " (unavailable)"); // AD support
+    const char* name    = label; // AD support
+    int         id      = 0;
+    const bool  clicked = interact(ui, r, name, id, available); // AD support
     if (!available && ui.mode == Mode::Input && ps().pressed && (!ui.modal || ps().overlayNow) && hovering(r))
     {
         ps().pressed = false; // (a greyed tile pressed: why, in the console and its log)
@@ -1442,9 +1486,10 @@ void spawnPage(Ui& ui)
     const SpawnGrid&                          grid       = spawnGrid(perPage);
     const za::InPlaceVector<int, maxEntries>& entries    = grid.entries;
     const za::InPlaceVector<int, maxPacks>&   groupPages = grid.groupPages;
-    const int pages       = za::max(1, (static_cast<int>(entries.size()) + perPage - 1) / perPage);
-    int&      page        = ps().gridPage[ps().section];
-    page                  = za::clamp(page, 0, pages - 1);
+    const int pages = za::max(1, (static_cast<int>(entries.size()) + perPage - 1) / perPage);
+    int&      page  = ps().gridPage[ps().section];
+    page            = za::clamp(page, 0, pages - 1);
+    stampFiles(ps().section, page);
     const float cw        = (panelWidth - pad * 2.f - gap * (gridColumns - 1)) / gridColumns;
     const bool  monsters  = ps().section == 0;
     const float ch        = monsters ? 46.f : 52.f; // (Monsters: shorter tiles, the beasts' armour row under them)
@@ -2064,7 +2109,8 @@ void close()
     {
         Con_Printf("toolgun: panel closed\n");
     }
-    ps().open = false;
+    ps().open  = false;
+    ps().files = {};
     closeList();
     ps().held = ps().pressed = false;
     ps().dragging            = -1;
