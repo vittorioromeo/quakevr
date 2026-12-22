@@ -592,6 +592,7 @@ void VR_Boil_ChainTest (int player)
 	box.set (&qfields::th_die, G->barrel_explode);
 	const Ent after = make ("boil_victim", glm::vec3 (140.0f, -60.0f, 0.0f), victimHealth);
 	const Ent boil = make ("boil", glm::vec3 (0.0f), 1.0f);
+	boil.set (&qfields::takedamage, 0.0f); // (a stand-in, without the real one's death: the box may not kill it)
 	boil.set (&qfields::ad_death_dmg, 160.0f);
 	boil.set (&qfields::enemy, Ent (player));
 	{
