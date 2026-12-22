@@ -41,6 +41,7 @@ constexpr int carry_offset_x = 1097;
 constexpr int carry_offset_y = 1098;
 constexpr int carry_offset_z = 1099;
 constexpr int vr_spin = 351;
+constexpr int vr_gib = 554;
 constexpr int vr_throw_self = 683;
 constexpr int vr_letgo_fall = 685;
 constexpr int carry_teleported = 1108;
@@ -8435,7 +8436,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 		// float near = 1000000;
 		near_ = 1000000.0f;
 		// for(entity s = nextent(world); s; s = nextent(s))
-		s = bi::nextent (G->world).ofs ();
+		s = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -8481,7 +8482,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 				                                         (E (G->self)->offhandpos * t2)));
 			}
 			// }
-			s = bi::nextent (Ent (s)).ofs ();
+			s = bi::findflags (Ent (s), fld::vr_gib, 1.0f).ofs ();
 		}
 		// skewered = g != world;
 		skewered = g_ != G->world.ofs ();

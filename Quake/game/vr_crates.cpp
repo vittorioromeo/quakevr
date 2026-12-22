@@ -2430,24 +2430,12 @@ void VR_Crate_Contents (Ent crate, glm::vec3 mid, glm::vec3 dir)
 	}
 	if (t0 && QF (t1))
 	{
-		// float nails = (VR_WeaponUtil_EntIsEligibleForWeapon(player, WID_NAILGUN) ||
-		t0 = qc::VR_WeaponUtil_EntIsEligibleForWeapon (Ent (player), 6.0f);
-		if (!(t0 != 0.0f))
-		{
-			// VR_WeaponUtil_EntIsEligibleForWeapon(player, WID_SUPER_NAILGUN));
-			F (OFS_RETURN) = qc::VR_WeaponUtil_EntIsEligibleForWeapon (Ent (player), 7.0f);
-		}
-		nails = t0 || F (OFS_RETURN);
-		// float rockets = (VR_WeaponUtil_EntIsEligibleForWeapon(player, WID_GRENADE_LAUNCHER) ||
-		t0 = qc::VR_WeaponUtil_EntIsEligibleForWeapon (Ent (player), 8.0f);
-		if (!(t0 != 0.0f))
-		{
-			// VR_WeaponUtil_EntIsEligibleForWeapon(player, WID_ROCKET_LAUNCHER));
-			F (OFS_RETURN) = qc::VR_WeaponUtil_EntIsEligibleForWeapon (Ent (player), 10.0f);
-		}
-		rockets = t0 || F (OFS_RETURN);
-		// float cells = VR_WeaponUtil_EntIsEligibleForWeapon(player, WID_LIGHTNING);
-		cells = qc::VR_WeaponUtil_EntIsEligibleForWeapon (Ent (player), 11.0f);
+		// (party-aware, as the monsters' drops: the player who broke it decides, else any player)
+		const Ent breaker = qc::VR_Loot_Killer ();
+		const auto usable = [breaker] (float wid) { return qc::VR_Loot_Eligible (breaker, wid, false); };
+		nails = usable (6.0f) || usable (7.0f); // WID_NAILGUN, WID_SUPER_NAILGUN
+		rockets = usable (8.0f) || usable (10.0f); // WID_GRENADE_LAUNCHER, WID_ROCKET_LAUNCHER
+		cells = usable (11.0f); // WID_LIGHTNING
 		// float pick = floor(random() * (1 + nails + rockets + cells) * 0.999);
 		pick = qbi::floor ((qbi::random () * (((1.0f + nails) + rockets) + cells)) * 0.999000013f);
 		// float kind = 0;

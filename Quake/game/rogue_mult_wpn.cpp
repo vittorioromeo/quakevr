@@ -12,6 +12,7 @@
 #include "gview/rogue_mult_wpn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -757,13 +758,13 @@ void PlasmaGroundOut ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlasmaGroundOut);
 	float monstersHit, t0, t1;
-	int current, start;
+	int current;
 	// monstersHit = 0;
 	monstersHit = 0.0f;
 	// current = findradius (self.origin, 420);
-	current = bi::findradius (E (G->self)->origin, 420.0f).ofs ();
-	// start = current;
-	start = current;
+	// (listed first: a victim that blows up links .chain anew; one pass, as `start` was never met again)
+	RadiusList inRange (E (G->self)->origin, 420.0f);
+	current = inRange.next ();
 	// while(monstersHit < 6)
 s385743:
 	frame.loop ();
@@ -800,9 +801,9 @@ s385743:
 				// current = current.chain;
 			}
 		}
-		current = E (current)->chain.ofs ();
+		current = inRange.next ();
 		// if(start == current || !current)
-		if (!((start == current) || QCPP_ENOT (current)))
+		if (!QCPP_ENOT (current))
 			goto s385743;
 		// return;
 		return;

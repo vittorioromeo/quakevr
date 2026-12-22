@@ -30,6 +30,7 @@
 #include "gview/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "console.h"
 #include "../vr/vr_flatlegsweep.hpp"
 #include "../vr/vr_axestick.hpp"
@@ -5467,7 +5468,9 @@ float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, Ent xSkip)
 	// discharged = 1; // a wetsuit keeps it off (T_DamageImpl)
 	G->discharged = 1.0f;
 	// entity head = findradius(xAt, xRadius);
-	head = bi::findradius (xAt, xRadius).ofs ();
+	// (listed first: a victim that blows up, an explosive box, links .chain anew, as in T_RadiusDamage)
+	RadiusList victims (xAt, xRadius);
+	head = victims.next ();
 	// while(head)
 	for (;;)
 	{
@@ -5529,7 +5532,7 @@ float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, Ent xSkip)
 			}
 			// head = head.chain;
 		}
-		head = E (head)->chain.ofs ();
+		head = victims.next ();
 	}
 	// }
 	// discharged = 0;
