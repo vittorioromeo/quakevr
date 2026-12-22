@@ -8,7 +8,7 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   leg      its lower leg yanked.          head     its head yanked.
   both     both arms: each hand in turn tears its own (the second off the body the first killed).
   elbow    both hands on one arm, pulled apart: it gives at the elbow, or higher.
-  quad     a grunt's arm with Quad Damage.   berserk  with Berserk (vr_foegrab_berserk_test).
+  quad     a grunt's arm with Quad Damage.   berserk  with Berserk (vr_foegrab_berserk).
   kinds    a knight's, an enforcer's, a death knight's, AD's death guard's and crossbow knight's arm with Quad.
   always   a grunt's arm at Tear Limbs Off: Always.
   slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank.
@@ -139,7 +139,7 @@ def case_quad():
 
 
 def case_berserk():
-    is_torn("a grunt's arm with Berserk", go("berserk", GRUNT, GRUNT_HARD, "vr_foegrab_berserk_test 60"), GRUNT)
+    is_torn("a grunt's arm with Berserk", go("berserk", GRUNT, GRUNT_HARD, "vr_foegrab_berserk 60"), GRUNT)
 
 
 def case_kinds():

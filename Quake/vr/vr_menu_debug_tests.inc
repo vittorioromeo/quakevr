@@ -1359,8 +1359,8 @@ za::Vector<Item> pageDebugTests()
             .help("A zombie an arm's length ahead: hold an arm, a leg or its head and yank very hard, or hold it with the "
                   "other hand too and pull the hands apart (Combat > Holding Enemies > Tear Limbs Off; Limb Grab Print on: "
                   "each pull's speed)."),
-        command("Berserk for 30 Seconds", "vr_foegrab_berserk_test 30")
-            .help("vr_foegrab_berserk_test 30: Dwell's Berserk on you without its item: grunts, knights, enforcers and death "
+        command("Berserk for 30 Seconds", "vr_foegrab_berserk 30")
+            .help("vr_foegrab_berserk 30: Dwell's Berserk on you without its item: grunts, knights, enforcers and death "
                   "knights can have a limb torn off (Tear Limbs Off at its default)."),
         toggle("Neck Snap Diagnostic", "vr_foegrab_necksnap_debug")
             .help("vr_foegrab_necksnap_debug: over the humanoid you hold (else the nearest), its head zone, where each "
