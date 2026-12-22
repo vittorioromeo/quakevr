@@ -13,6 +13,7 @@
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include <glm/trigonometric.hpp>
 namespace qvr::mapui
 {
 namespace

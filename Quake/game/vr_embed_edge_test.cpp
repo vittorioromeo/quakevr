@@ -15,6 +15,7 @@
 #include "gview/vr_embed_edge_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 
 #ifdef QVR_TESTS
 
