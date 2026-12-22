@@ -6,7 +6,7 @@ Read from:
   - the .pak files of id1, hipnotic, rogue, quoth and ad (the games and mods Quake VR plays natively) and their loose
     sound/ folders, under --base (default: the kit's qbase);
   - quakevr/sound (ours, docs/vr-port/SOUNDS_OURS.md);
-  - the sounds the code names: QC precache_sound/sound("...") and the C/C++ sources' "....wav" literals (Quake/);
+  - the sounds the code names: the "....wav" literals of the sources (Quake/, the game's own in Quake/game);
   - the names the engine makes up (Doom on the wrist's doom/<n>/<lump>.wav, voice chat's qvr_voicechat/<slot>):
     one example each (their patterns cover the rest).
 --counts: the number from each source, to stderr."""
