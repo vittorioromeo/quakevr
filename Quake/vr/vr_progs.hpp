@@ -144,6 +144,7 @@ struct Bindings
         func_t BreakFree{0};
         func_t ShoveKeys{0}; // (VR_FoeGrab_ShoveKeys: a held one's Shove pose keys, vr_foegrab.cpp shoveOffStep)
         func_t NeckSnap{0};
+        func_t LimbRip{0}; // (VR_FoeGrab_LimbRip: a limb torn off, vr_foegrab_rip.cpp)
         func_t Lift{0};
         func_t MonsterMass{0};  // VR_Grapple_MonsterMass
         func_t LegSweepDown{0}; // VR_LegSweep_Down

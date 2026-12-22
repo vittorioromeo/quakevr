@@ -4705,6 +4705,7 @@ QVR_CVAR(vr_foegrab_manhandle_health, "0.25", CVAR_ARCHIVE | QVR_RULE) // at or 
 // Limb grabs (vr_foegrab.cpp limbGrab; ROUND28.md "grabragdoll"): a hand taking a humanoid of a group whose Limb
 // Grab is on (grunts, enforcers, knights, death knights) by any limb makes it an active ragdoll held there.
 QVR_CVAR(vr_foegrab_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE) // 1: limb grabs on (0: the standing hold, its throw, lift and leg grabs)
+QVR_CVAR(vr_foegrab_rip, "1", CVAR_ARCHIVE | QVR_RULE) // tearing a held enemy's arm, leg or head off (vr_foegrab_rip.cpp): 0 never; 1 zombies always, the soldiers and knights with Quad Damage or Berserk (Monster Groups > Tear Limbs Off); 2 those always
 QVR_CVAR(vr_foegrab_shoveoff, "1", CVAR_ARCHIVE | QVR_RULE) // 1: an enemy held by a limb and still standing shoves you off after vr_foegrab_raggrab_free s times its group's Break Free (a tell first; vr_foegrab.cpp shoveOffStep), one that is down stays held; 0: held by a limb it breaks free after that time, standing or down, with no shove to see
 // A hold that slips (foelimbs s1; vr_box3d_ragparts.cpp syncRagdollGrabs): a hand holding an enemy's ragdoll (by a limb,
 // thrown, lifted, dragged, its body) lets go once the drawn hand is visibly off the limb it holds.

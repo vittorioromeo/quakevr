@@ -38,6 +38,7 @@ extern cvar_t vr_foegrab_legpull_onehand;
 extern cvar_t vr_foegrab_manhandle_stagger;
 extern cvar_t vr_foegrab_manhandle_health;
 extern cvar_t vr_foegrab_ragdoll;
+extern cvar_t vr_foegrab_rip;
 extern cvar_t vr_foegrab_shoveoff;
 extern cvar_t vr_foegrab_slip;
 extern cvar_t vr_foegrab_slip_far;

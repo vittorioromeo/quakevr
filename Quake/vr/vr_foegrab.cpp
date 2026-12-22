@@ -207,13 +207,12 @@ namespace
     return vr_foegrab_debug.value >= static_cast<float>(level);
 }
 
-namespace
-{
-// The hands' gestures (the two-hand lift and throw, the neck snap) are the player's, measured on his own clock, the
-// same in slow motion as not (vr_timescale, bullet time): their times (the settle, the retry, the window, the break's
-// grace) real seconds (times gameSeconds() in the game's time), their speeds real (the hands' velocities times timescale::handScale():
-// in slow motion they are given in the game's time, 1 over the scale faster; Sandevistan's are real). Before, a 0.3
-// slow motion took the settle 0.5 s of the player's, the snap's twist and the lift's pull read 3.3 times as fast.
+// The hands' gestures (the two-hand lift and throw, the neck snap, the limb torn off) are the player's, measured on his
+// own clock, the same in slow motion as not (vr_timescale, bullet time): their times (the settle, the retry, the
+// window, the break's grace) real seconds (times gameSeconds() in the game's time), their speeds real (the hands'
+// velocities times timescale::handScale(): in slow motion they are given in the game's time, 1 over the scale faster;
+// Sandevistan's are real). Before, a 0.3 slow motion took the settle 0.5 s of the player's, the snap's twist and the
+// lift's pull read 3.3 times as fast.
 [[nodiscard]] double gameSeconds(double real)
 {
     return real * static_cast<double>(timescale::current());
@@ -247,6 +246,9 @@ namespace
 {
     return realVel(move.hands[h].ownVel);
 }
+
+namespace
+{
 
 // `m`'s body: its origin and its axes turned with its yaw (the server's: what the model as drawn eases to, the client's
 // lerp of a walking monster's steps lagging a step at most; the animation's ease takes up the difference).
@@ -295,8 +297,11 @@ namespace
     return hitmodel::target(m);
 }
 
-// A QC function of the monster (with the player as self): its float return (`fallback` without the function).
-float foegrabCallQc(func_t fn, edict_t* player, edict_t* m, float hand, float extra, float fallback)
+} // namespace
+
+// A QC function of the monster (with the player as self): its float return (`fallback` without the function); `way`: a
+// vector it takes last.
+float foegrabCallQc(func_t fn, edict_t* player, edict_t* m, float hand, float extra, float fallback, const glm::vec3* way)
 {
     if (!fn)
     {
@@ -309,12 +314,19 @@ float foegrabCallQc(func_t fn, edict_t* player, edict_t* m, float hand, float ex
     G_INT(OFS_PARM0)        = EDICT_TO_PROG(m);
     G_FLOAT(OFS_PARM1)      = hand;
     G_FLOAT(OFS_PARM2)      = extra;
+    if (way)
+    {
+        VectorCopy(&way->x, G_VECTOR(OFS_PARM3));
+    }
     PR_ExecuteProgram(fn);
     const float r           = G_FLOAT(OFS_RETURN);
     pr_global_struct->self  = oldSelf;
     pr_global_struct->other = oldOther;
     return r;
 }
+
+namespace
+{
 
 [[nodiscard]] Foe* foeOf(int ent)
 {
@@ -1934,7 +1946,7 @@ void carryStep(int c)
                        hd.carried,
                        qcvm->time - hd.carriedSince);
         }
-        if (hd.carry == Carry::Limb && m && !m->free)
+        if (hd.carry == Carry::Limb && m && !m->free && m->v.health > 0.f) // (not one a torn-off limb killed)
         {
             limbRelease(m, "let go");
         }
@@ -4097,6 +4109,7 @@ void qvr::foegrab::serverFrame()
     {
         twoHandCheck(c);
         ragdollNeckCheck(c);
+        limbRipCheck(c, dt);
         carryStep(c);
     }
     shoveOffStep(players);

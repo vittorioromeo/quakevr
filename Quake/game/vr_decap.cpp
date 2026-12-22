@@ -975,6 +975,10 @@ Str VR_Decap_HowName (float xHow)
 	{
 		return qstr::a_crushing_door;
 	}
+	if (xHow == VR_DECAP_TORN)
+	{
+		return Str (PR_SetEngineString ("bare hands"));
+	}
 	// return "a slash";
 	return qstr::a_slash;
 }

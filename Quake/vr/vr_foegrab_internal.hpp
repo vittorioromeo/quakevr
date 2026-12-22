@@ -1,9 +1,9 @@
 #pragma once
 
 // vr_foegrab_internal.hpp -- what vr_foegrab.cpp (holding enemies: see vr_foegrab.hpp) shares with its
-// diagnostics, vr_foegrab_diag.cpp. Internal: included by those two alone. What was the file's anonymous
-// namespace and both use is namespace foegrab::detail: its types and variables here (each variable one
-// object: inline), its functions declared here and defined in the file that owns them.
+// diagnostics, vr_foegrab_diag.cpp, and the limbs torn off, vr_foegrab_rip.cpp. Internal: included by those alone. What
+// was the file's anonymous namespace and both use is namespace foegrab::detail: its types and variables here (each
+// variable one object: inline), its functions declared here and defined in the file that owns them.
 
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -102,6 +102,30 @@ enum class Carry : za::U8
     return k == Carry::Lifted ? "lifted" : k == Carry::Snapped ? "snapped" : k == Carry::Limb ? "limb" : "thrown";
 }
 
+// A pull on a held enemy's limb (vr_foegrab_rip.cpp, limbRipCheck), a frame of it: how fast each hand's own motion took
+// it away from its limb's joint, and the two hands (on one body) from each other, real m/s.
+struct RipSample
+{
+    float dt{0.f}; // s, real
+    float own[2]{0.f, 0.f};
+    float apart{0.f};
+};
+constexpr int ripSamples = 96; // (0.6 s, vr_foegrab_rip_time's most, at 144 frames a second)
+
+// Per player: the ragdoll each hand holds a part of (0 none), whether it was alive in that hand (a corpse picked up
+// is not torn), the last samples (a ring, the newest at head - 1), the head's own turn at the last one.
+struct RipState
+{
+    int       ent[2]{0, 0};
+    bool      live[2]{false, false};
+    RipSample ring[ripSamples];
+    int       head{0};
+    int       count{0};
+    float     yaw{0.f};  // degrees, the turn by the stick or snap taken out
+    float     wait{0.f}; // real s: no try before it is over
+    int       tears{0};  // limbs torn off (vr_foegrab_rip_status: the tests)
+};
+
 struct Holder
 {
     Phase              phase{Phase::Free};
@@ -163,6 +187,7 @@ struct Holder
     float      neckWinLast{0.f};
     int        neckWhere{0};    // where both standing holds were last (neckCheck's log: printed as it changes)
     int        neckRagWhere{0}; // and both palms on a ragdoll (ragdollNeckCheck's)
+    RipState   rip;             // a limb torn off (limbRipCheck)
 };
 
 inline Holder holders[MAX_SCOREBOARD];
@@ -192,6 +217,17 @@ using geom::vec;
 [[nodiscard]] const char* throwResult(float r);
 float throwDown(edict_t* player, edict_t* m, const glm::vec3& dir, float twist, bool trace, float handSpeed = 0.f);
 [[nodiscard]] int carryingHands(int c, edict_t* m);
+
+// The hands' gestures, on the player's own clock (vr_foegrab.cpp): real seconds in the game's time, this frame's real
+// length, a hand's own velocity in real m/s.
+[[nodiscard]] double    gameSeconds(double real);
+[[nodiscard]] float     gestureQuick();
+[[nodiscard]] float     realFrame(float dt);
+[[nodiscard]] glm::vec3 realVel(const glm::vec3& v);
+[[nodiscard]] glm::vec3 gestureVel(const VrMove& move, int h);
+float foegrabCallQc(func_t fn, edict_t* player, edict_t* m, float hand, float extra, float fallback, const glm::vec3* way = nullptr);
+// A held enemy's limb torn off by player `c`'s hands (vr_foegrab_rip.cpp), once a server frame of `dt` s.
+void limbRipCheck(int c, float dt);
 
 // A QC function of the monster taking a point (with the player as self): float f(entity m, vector at, float extra).
 // Where a point is in a head zone (HeadZone::where).

@@ -1495,6 +1495,15 @@ QVR_TOGGLE(vr_foegrab_ragdoll,
            "at once, shove or yank as you let go and it staggers or falls. Zombies are the easiest; knights, ogres "
            "and mini bosses are heavier (Monster Groups > Limb Grab), less so when hurt or in pain (Holding "
            "Enemies). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
+QVR_CYCLE(vr_foegrab_rip,
+          "Tear Limbs Off",
+          "Tear an arm, a leg or the head off an enemy you hold by it: one very hard yank with one hand, or hold it "
+          "somewhere else with the other hand too and pull your hands apart. It dies of it and the limb stays in your "
+          "hand. Zombies and mummies always; grunts, enforcers, knights and death knights only while you have Quad "
+          "Damage or Berserk, or always (each kind: Monster Groups > Tear Limbs Off). Needs Limb Gore.",
+          {0.f, "Off"},
+          {1.f, "Zombies; Others With a Powerup"},
+          {2.f, "Always"})
 QVR_TOGGLE(vr_foegrab_shoveoff,
            "Held Enemies Shove You Off",
            "An enemy you hold by a limb that is still on its feet after a while draws its hands back and shoves "

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "63296c2b01542872")
+#pragma detect_mismatch("qvr_tunables_table", "9895c6c5388f26ee")
 #endif
 
 namespace qvr
@@ -45,7 +45,7 @@ inline constexpr Tunable vr_reload_mag_seat_time{"vr_reload_mag_seat_time", "0.0
 inline constexpr Tunable vr_reload_mag_seat_travel{"vr_reload_mag_seat_travel", "1.5", tunableValue("1.5")};
 inline constexpr Tunable vr_reload_speed{"vr_reload_speed", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3964]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3968]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_reload_haptics = tunables[737];
 inline constexpr Tunable& vr_reload_volume = tunables[738];
 inline constexpr Tunable& vr_reload_loose_max = tunables[739];
@@ -73,9 +73,9 @@ inline constexpr Tunable& vr_reload_ssg_hit_close_angle = tunables[829];
 inline constexpr Tunable& vr_reload_pouch_sshot_contact = tunables[830];
 inline constexpr Tunable& vr_reload_pouch_sshot_angle = tunables[831];
 inline constexpr Tunable& vr_reload_battery_smoke_alpha = tunables[832];
-inline constexpr Tunable& vr_reload_mag_seat_time = tunables[1629];
-inline constexpr Tunable& vr_reload_mag_seat_travel = tunables[1630];
-inline constexpr Tunable& vr_reload_speed = tunables[2012];
+inline constexpr Tunable& vr_reload_mag_seat_time = tunables[1633];
+inline constexpr Tunable& vr_reload_mag_seat_travel = tunables[1634];
+inline constexpr Tunable& vr_reload_speed = tunables[2016];
 #endif
 
 } // namespace qvr

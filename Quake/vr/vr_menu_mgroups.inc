@@ -11,7 +11,8 @@ enum MgroupKind
     MgroupThrow,
     MgroupHold,
     MgroupPoise,
-    MgroupHealth
+    MgroupHealth,
+    MgroupRip
 };
 
 struct MgroupParamRow
@@ -127,6 +128,11 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
     {"Limb Grab: Break Free",
      MgroupTimes,
      "Held by a limb, it breaks free after Holding Enemies > Limb Grab Break Free times this."},
+    {"Tear Limbs Off",
+     MgroupRip,
+     "Whether your hands can tear its arms, legs and head off (Holding Enemies > Tear Limbs Off): never, only while "
+     "you have Quad Damage or Berserk, or always. Zombies and mummies always; grunts, enforcers, knights and death "
+     "knights with a powerup."},
 };
 
 [[nodiscard]] Item mgroupItem(int g, mgroups::Param p, const char* label)
@@ -145,6 +151,8 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
             return slider(label, c, 0.f, 5.f, 0.05f, "%.2f").extend(0.f, 50.f).help(r.help);
         case MgroupThrow:
             return cycle(label, c, {{0.f, "Never"}, {1.f, "When Hurt"}, {2.f, "Always"}}).help(r.help);
+        case MgroupRip:
+            return cycle(label, c, {{0.f, "Never"}, {1.f, "Quad or Berserk"}, {2.f, "Always"}}).help(r.help);
         case MgroupHold:
         {
             Item i          = slider(label, c, -0.05f, 1.f, 0.05f, "%.2f");
