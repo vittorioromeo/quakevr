@@ -43,6 +43,7 @@ typedef struct edict_s               edict_t;
 typedef struct trace_t               trace_t;
 typedef struct qpic_t                qpic_t;
 typedef struct sfx_s                 sfx_t;
+typedef struct sfxcache_s            sfxcache_t;
 typedef struct channel_t             channel_t;
 typedef struct portable_samplepair_t portable_samplepair_t;
 typedef struct stvert_t              stvert_t;

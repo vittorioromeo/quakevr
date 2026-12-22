@@ -81,8 +81,8 @@ namespace qvr::audio
 namespace
 {
 
-// VR_SndBandLimit's tables of taps, one for each fracstep (each depends on it alone, and every sound of a rate has the
-// same one): made at the first sound of the rate, kept. A table: 256 phases of 2 x half taps.
+// VR_SndFullRun's tables of taps, one for each step (each depends on it alone, and every sound of a rate has the same
+// one): made as the first sound of the rate loads, kept. A table: 256 phases of 2 x half taps.
 struct BandLimitTables
 {
     za::Vector<int>       fracsteps;
@@ -98,10 +98,14 @@ mem::Cache<BandLimitTables> bandLimitTables{"spatial audio band-limiting", mem::
 
 constexpr int bandLimitPhases = 256;
 
-// The table for `fracstep` (made now if it isn't there): its rows, and `half` its taps each side.
+// The sound's samples (floats) a stretch of VR_SndFullRun reads at most; a filter wider than half of it (a sound of
+// over 15 times the mix's rate) isn't made.
+constexpr int bandLimitWindow = 2048;
+
+// The table for `fracstep`: its rows, and `half` its taps each side; or null.
 const float* bandLimitTable(int fracstep, int& half)
 {
-    BandLimitTables& t = bandLimitTables;
+    const BandLimitTables& t = bandLimitTables;
     for (za::SizeT k = 0; k < t.fracsteps.size(); k++)
     {
         if (t.fracsteps[k] == fracstep)
@@ -110,13 +114,23 @@ const float* bandLimitTable(int fracstep, int& half)
             return t.rows.data() + t.offsets[k];
         }
     }
+    return nullptr;
+}
+
+void makeBandLimitTable(int fracstep)
+{
+    BandLimitTables& t      = bandLimitTables;
     constexpr double pi     = 3.14159265358979;
     constexpr int    phases = bandLimitPhases;
     const double     ratio  = fracstep / 256.0;                          // the sound's samples an output sample
     const double     cutoff = 0.475 / za::max(1.0, ratio);               // cycles a sample of the sound
-    half                    = static_cast<int>(za::ceil(15.2 / cutoff)); // samples of the sound each side
-    const int       taps    = 2 * half;
-    const za::SizeT offset  = t.rows.size();
+    const int        half   = static_cast<int>(za::ceil(15.2 / cutoff)); // samples of the sound each side
+    const int        taps   = 2 * half;
+    if (taps > bandLimitWindow / 2)
+    {
+        return;
+    }
+    const za::SizeT offset = t.rows.size();
     t.rows.resize(offset + static_cast<za::SizeT>(phases) * taps, 0.f);
     const int h     = half;
     float*    table = t.rows.data() + offset;
@@ -149,99 +163,231 @@ const float* bandLimitTable(int fracstep, int& half)
     t.fracsteps.pushBack(fracstep);
     t.halves.pushBack(half);
     t.offsets.pushBack(offset);
-    return table;
 }
 
-// VR_SndBandLimit's samples as floats (scratch: the main thread, as sounds load).
-struct BandLimitScratch
+// `need` of the sound's samples from `first` on, as floats: a looping one's past its end are its loop's start again, and
+// (`inLoop`) those before its loop the loop's end; else silence outside.
+void bandLimitSource(const sfxcache_t* sc, long long first, int need, bool inLoop, float* src)
 {
-    za::Vector<float> src;
-    auto              members()
+    const int       samples = sc->insamples;
+    const int       loopLen = sc->inloop >= 0 && sc->inloop < samples ? samples - sc->inloop : 0;
+    const short*    wide    = reinterpret_cast<const short*>(sc->data);
+    const auto*     narrow  = reinterpret_cast<const signed char*>(sc->data);
+    const auto      at   = [&](long long n) { return sc->inwidth == 2 ? static_cast<int>(wide[n]) : narrow[n] * 256; };
+    const long long from = inLoop ? sc->inloop : 0; // (from here to its end: as they are)
+    for (int i = 0; i < need;)
     {
-        return mem::list(src);
+        long long n = first + i;
+        if (n >= from && n < samples)
+        {
+            const int run = static_cast<int>(za::min(static_cast<long long>(need - i), samples - n));
+            for (int k = 0; k < run; k++)
+            {
+                src[i + k] = static_cast<float>(at(n + k));
+            }
+            i += run;
+            continue;
+        }
+        if (loopLen > 0 && (n >= samples || inLoop))
+        {
+            const long long k = (n - sc->inloop) % loopLen;
+            n                 = sc->inloop + (k < 0 ? k + loopLen : k);
+        }
+        src[i++] = n < 0 || n >= samples ? 0.f : static_cast<float>(at(n));
     }
-};
-mem::Scratch<BandLimitScratch> bandLimitScratch{"spatial audio band-limiting"};
+}
+
+// One output's sum as VR_SndFullRun gives it: at 1/S_FULLBAND_SCALE, rounded.
+short bandLimitSample(float sum)
+{
+    const float v = sum / S_FULLBAND_SCALE + 0.5f;
+    const int   t = static_cast<int>(v); // (its floor)
+    return static_cast<short>(za::clamp(t - (static_cast<float>(t) > v ? 1 : 0), -32768, 32767));
+}
+
+// `count` outputs, the first at `phase` / 256 past src[half - 1], `step` / 256 apart: each its taps' products added in
+// their order, one after another. The kernels below give the same bits: a lane is an output, its sum in that order.
+int bandLimitOnes(const float* table, int taps, int step, int phase, const float* src, int count, short* out)
+{
+    for (int i = 0; i < count; i++)
+    {
+        const int    at  = phase + i * step;
+        const float* row = table + static_cast<za::SizeT>(at & 255) * taps;
+        const float* x   = src + (at >> 8);
+        float        sum = 0.f;
+        for (int j = 0; j < taps; j++)
+        {
+            sum += row[j] * x[j];
+        }
+        out[i] = bandLimitSample(sum);
+    }
+    return count;
+}
+
+using BandLimitV = simd::Native;
+
+// A step that divides 256 (11 and 22 kHz sounds at 44.1): the outputs `every` = 256 / step apart have the same row, one
+// sample of the sound further each, so four of them are a row's tap times four samples in a row. 16 outputs at a time
+// (four such sums side by side: an add waits for the one before it). How many it made.
+int bandLimitEven(const float* table, int taps, int step, int phase, const float* src, int count, short* out)
+{
+    using V          = BandLimitV;
+    const int every  = 256 / step;
+    const int groups = za::max(4, every); // (of four outputs, in a block)
+    int       i      = 0;
+    for (; i + 4 * groups <= count; i += 4 * groups)
+    {
+        for (int g = 0; g < groups; g += 4)
+        {
+            const float* row[4];
+            const float* x[4];
+            int          to[4];
+            V::F4        sum[4];
+            for (int k = 0; k < 4; k++)
+            {
+                to[k]        = i + (g + k) % every + (g + k) / every * 4 * every;
+                const int at = phase + to[k] * step;
+                row[k]       = table + static_cast<za::SizeT>(at & 255) * taps;
+                x[k]         = src + (at >> 8);
+                sum[k]       = V::zero();
+            }
+            for (int j = 0; j < taps; j++)
+            {
+                sum[0] = V::add(sum[0], V::mul(V::set1(row[0][j]), V::loadu(x[0] + j)));
+                sum[1] = V::add(sum[1], V::mul(V::set1(row[1][j]), V::loadu(x[1] + j)));
+                sum[2] = V::add(sum[2], V::mul(V::set1(row[2][j]), V::loadu(x[2] + j)));
+                sum[3] = V::add(sum[3], V::mul(V::set1(row[3][j]), V::loadu(x[3] + j)));
+            }
+            for (int k = 0; k < 4; k++)
+            {
+                float y[4];
+                V::storeu(y, sum[k]);
+                for (int l = 0; l < 4; l++)
+                {
+                    out[to[k] + l * every] = bandLimitSample(y[l]);
+                }
+            }
+        }
+    }
+    return i;
+}
+
+// Any other step: eight outputs at a time, four taps of each turned into the four outputs' tap after tap.
+int bandLimitAny(const float* table, int taps, int step, int phase, const float* src, int count, short* out)
+{
+    using V         = BandLimitV;
+    const int whole = taps & ~3;
+    int       i     = 0;
+    for (; i + 8 <= count; i += 8)
+    {
+        const float* row[8];
+        const float* x[8];
+        for (int k = 0; k < 8; k++)
+        {
+            const int at = phase + (i + k) * step;
+            row[k]       = table + static_cast<za::SizeT>(at & 255) * taps;
+            x[k]         = src + (at >> 8);
+        }
+        const auto four = [&](V::F4& sum, int k, int j)
+        {
+            V::F4 a = V::mul(V::loadu(row[k] + j), V::loadu(x[k] + j));
+            V::F4 b = V::mul(V::loadu(row[k + 1] + j), V::loadu(x[k + 1] + j));
+            V::F4 c = V::mul(V::loadu(row[k + 2] + j), V::loadu(x[k + 2] + j));
+            V::F4 d = V::mul(V::loadu(row[k + 3] + j), V::loadu(x[k + 3] + j));
+            V::transpose(a, b, c, d);
+            sum = V::add(V::add(V::add(V::add(sum, a), b), c), d);
+        };
+        V::F4 sum0 = V::zero();
+        V::F4 sum1 = V::zero();
+        for (int j = 0; j < whole; j += 4)
+        {
+            four(sum0, 0, j);
+            four(sum1, 4, j);
+        }
+        float y[8];
+        V::storeu(y, sum0);
+        V::storeu(y + 4, sum1);
+        for (int k = 0; k < 8; k++)
+        {
+            for (int j = whole; j < taps; j++)
+            {
+                y[k] += row[k][j] * x[k][j];
+            }
+            out[i + k] = bandLimitSample(y[k]);
+        }
+    }
+    return i;
+}
 
 } // namespace
 } // namespace qvr::audio
 
-// A sound resampled to the mix's rate band-limited, beside Quake's copy (ResampleSfx: each sample held, so an 11 kHz
+extern "C" void VR_SndFullPrepare(int step)
+{
+    int half = 0;
+    if (!bandLimitTable(step, half))
+    {
+        S_MixJoin(); // (the pool's mix reads the tables)
+        makeBandLimitTable(step);
+    }
+}
+
+// A sound resampled to the mix's rate band-limited, where Quake holds each sample (S_HeldRun: an 11 kHz
 // sound's spectrum repeats above 5.5 kHz: images that Quake's 11 kHz lowpass takes out and a mix without it plays as
 // hiss and aliasing). A windowed sinc (Blackman, ~30 zero crossings a side): -6 dB at 0.475 of the lower of the two
 // rates (5.24 kHz for an 11025 Hz sound, 10.5 for 22050), flat to ~0.43 of it, under -70 dB from ~0.52; DC gain 1.
-// Output i is at the sound's sample i x fracstep / 256, ResampleSfx's timing (so a channel passes between Quake's mix
+// Output i is at the sound's sample i x step / 256, S_HeldRun's timing (so a channel passes between Quake's mix
 // and a voice where it was), so its fraction is one of 256 phases, each with its own row of taps. A looping sound's
-// samples past its end are its loop's start again, and before its loop (from the loop on) the loop's end. Kept at
+// samples past its end are its loop's start again, and before its loop (from the loop on) the loop's end. Given at
 // 1/S_FULLBAND_SCALE: a sound clipped at full scale (id's explosions) overshoots it band-limited, and clipped again it
-// was hiss (r_exp3: its share above 5.8 kHz -54 dB, -89 kept whole). The taps' table is made once a rate
-// (bandLimitTable); the samples are shared out among the pool's threads (each output on its own).
-extern "C" void VR_SndBandLimit(const unsigned char* data, int width, int samples, int loopstart, int fracstep, short* out, int outcount)
+// was hiss (r_exp3: its share above 5.8 kHz -54 dB, -89 kept whole). Made as it is mixed: a copy of every loaded sound
+// so was 76 MB in ad_tears, for the few playing.
+extern "C" void VR_SndFullRun(const sfxcache_t* sc, int pos, int count, short* out)
 {
-    if (samples <= 0 || outcount <= 0 || fracstep <= 0)
+    int                half  = 0;
+    const float* const table = bandLimitTable(sc->step, half);
+    if (!table) // (its rate too high for a filter)
     {
+        S_HeldRun(sc, pos, count, out);
+        for (int i = 0; i < count; i++)
+        {
+            out[i] = static_cast<short>(out[i] / S_FULLBAND_SCALE);
+        }
         return;
     }
-    const double started = Sys_DoubleTime();
-    int          half    = 0;
-    const float* table   = bandLimitTable(fracstep, half);
-    const int    taps    = 2 * half;
-
-    za::Vector<float>& src = bandLimitScratch.src;
-    src.clear();
-    src.resize(static_cast<za::SizeT>(samples), 0.f);
-    for (int n = 0; n < samples; n++)
+    const int  taps  = 2 * half;
+    const bool loops = sc->inloop >= 0 && sc->inloop < sc->insamples;
+    float      src[bandLimitWindow];
+    for (int done = 0; done < count;)
     {
-        src[n] = width == 2 ? static_cast<float>(static_cast<short>(data[2 * n] | (data[2 * n + 1] << 8)))
-                            : static_cast<float>((static_cast<int>(data[n]) - 128) * 256);
+        const long long at     = static_cast<long long>(pos + done) * sc->step; // in 256ths of the sound's samples
+        const long long base   = at >> 8;
+        const bool      inLoop = loops && base >= sc->inloop;
+        // As many as the window has samples for, on one side of the loop's start.
+        long long last = base + bandLimitWindow - taps - 1;
+        if (loops && !inLoop)
+        {
+            last = za::min(last, static_cast<long long>(sc->inloop) - 1);
+        }
+        const int n = static_cast<int>(
+            za::min(static_cast<long long>(count - done), ((last << 8) + 255 - at) / sc->step + 1));
+        const int phase = static_cast<int>(at & 255);
+        bandLimitSource(sc, base - half + 1, ((phase + (n - 1) * sc->step) >> 8) + taps, inLoop, src);
+        // (what one leaves goes to the next)
+        int        made = 0;
+        const auto rest = [&](auto kernel)
+        {
+            const int from = phase + made * sc->step;
+            made += kernel(table, taps, sc->step, from & 255, src + (from >> 8), n - made, out + done + made);
+        };
+        if (256 % sc->step == 0)
+        {
+            rest(bandLimitEven);
+        }
+        rest(bandLimitAny);
+        rest(bandLimitOnes);
+        done += n;
     }
-    const int  loopLen = loopstart >= 0 && loopstart < samples ? samples - loopstart : 0;
-    const auto at      = [&](long long n, bool inLoop) -> float
-    {
-        if (loopLen > 0 && (n >= samples || (inLoop && n < loopstart)))
-        {
-            long long k = (n - loopstart) % loopLen;
-            n           = loopstart + (k < 0 ? k + loopLen : k);
-        }
-        return n < 0 || n >= samples ? 0.f : src[static_cast<za::SizeT>(n)];
-    };
-
-    jobs::parallelFor(audioBandlimit,
-                      static_cast<za::SizeT>(outcount),
-                      4096,
-                      [&](za::SizeT begin, za::SizeT end)
-    {
-        for (int i = static_cast<int>(begin); i < static_cast<int>(end); i++)
-        {
-            const long long pos    = static_cast<long long>(i) * fracstep; // in 256ths of the sound's samples
-            const long long base   = pos >> 8;
-            const float*    row    = table + static_cast<za::SizeT>(pos & 255) * taps;
-            const long long first  = base - half + 1;
-            float           y      = 0.f;
-            const bool      inLoop = loopLen > 0 && base >= loopstart;
-            if (first >= (inLoop ? loopstart : 0) && first + taps <= samples)
-            {
-                const float* x = src.data() + first;
-                for (int j = 0; j < taps; j++)
-                {
-                    y += row[j] * x[j];
-                }
-            }
-            else
-            {
-                for (int j = 0; j < taps; j++)
-                {
-                    y += row[j] * at(first + j, inLoop);
-                }
-            }
-            out[i] = static_cast<short>(za::clamp(static_cast<int>(za::floor(y / S_FULLBAND_SCALE + 0.5f)), -32768, 32767));
-        }
-    });
-    const double ms = (Sys_DoubleTime() - started) * 1000.0;
-    bandLimitStats.sounds++;
-    bandLimitStats.ms += ms;
-    bandLimitStats.worstMs = za::max(bandLimitStats.worstMs, ms);
-    bandLimitStats.bytes += static_cast<long long>(outcount) * 2;
 }
 
 namespace qvr::audio
@@ -249,7 +395,7 @@ namespace qvr::audio
 namespace
 {
 
-// The band-limited copies read between their samples (slow motion, Doppler; vr_snd_fullband): a 32-tap windowed sinc
+// The band-limited sounds read between their samples (slow motion, Doppler; vr_snd_fullband): a 32-tap windowed sinc
 // (Blackman, -6 dB at 0.47 of the rate) at 512 fractions of a sample. Linear interpolation, read at a quarter speed,
 // left images of the sound's highs at -21 to -40 dB (8-14 kHz), which Quake's 11 kHz lowpass used to take out.
 constexpr int     interpTaps   = 32;
@@ -284,27 +430,75 @@ void makeInterpTable()
     }
 }
 
-float fullBandAt(const short* x, int length, int loop, double pos)
+} // namespace qvr::audio
+
+extern "C" void VR_SndFullBegin(vrsndfull_t* r, const sfxcache_t* sc)
 {
-    const int    i0   = static_cast<int>(pos);
-    const double frac = pos - i0;
+    r->sc    = sc;
+    r->first = r->count = 0;
+}
+
+namespace
+{
+
+// The reader's samples from `first` on made: at most `count`, those past the sound's end its loop's start again (or
+// silence), those before its start a loop from 0's end (or silence).
+void fullRead(vrsndfull_t& r, int first, int count)
+{
+    const sfxcache_t* sc      = r.sc;
+    const int         length  = sc->length;
+    const int         loopLen = sc->loopstart >= 0 && sc->loopstart < length ? length - sc->loopstart : 0;
+    r.first                   = first;
+    r.count                   = count;
+    for (int i = 0; i < count;)
+    {
+        int n = first + i;
+        if (n >= length)
+        {
+            n = loopLen > 0 ? sc->loopstart + (n - length) % loopLen : -1;
+        }
+        else if (n < 0)
+        {
+            n = sc->loopstart == 0 && loopLen > 0 ? n + length : -1;
+        }
+        if (n < 0)
+        {
+            r.samples[i++] = 0;
+            continue;
+        }
+        const int run = za::min(count - i, length - n);
+        VR_SndFullRun(sc, n, run, r.samples + i);
+        i += run;
+    }
+}
+
+} // namespace
+
+extern "C" float VR_SndFullAt(vrsndfull_t* r, double pos, int ahead)
+{
+    constexpr int size  = static_cast<int>(sizeof(r->samples) / sizeof(r->samples[0]));
+    const int     i0    = static_cast<int>(pos);
+    const double  frac  = pos - i0;
+    const int     first = i0 - interpHalf + 1;
+    if (first < r->first || first + interpTaps > r->first + r->count)
+    {
+        const int most = za::min(size, r->sc->length + interpHalf - first); // (the last that a position in it reads)
+        fullRead(*r, first, za::clamp((interpTaps + ahead + 16) & ~15, interpTaps, za::max(interpTaps, most))); // (whole blocks)
+    }
+    const short* s = r->samples + (first - r->first);
     if (interpTable.empty())
     {
-        const int i1 = i0 + 1 < length ? i0 + 1 : (loop >= 0 ? loop : i0);
-        return static_cast<float>(x[i0] + (x[i1] - x[i0]) * frac);
+        return static_cast<float>(s[interpHalf - 1] + (s[interpHalf] - s[interpHalf - 1]) * frac);
     }
-    const float* row   = interpTable.data() + static_cast<za::SizeT>(frac * interpPhases + 0.5) * interpTaps;
-    const int    first = i0 - interpHalf + 1;
-    float        y     = 0.f;
-    if (first >= 0 && first + interpTaps <= length)
+    const float* row = interpTable.data() + static_cast<za::SizeT>(frac * interpPhases + 0.5) * interpTaps;
+    if (first >= 0 && first + interpTaps <= r->sc->length)
     {
         // Eight taps at a time (vr_simd.hpp: SSE2 on x64, NEON on ARM): two sums of four lanes, added at the end (the
         // same taps as one by one, summed in another order: within a few units in the last place).
         static_assert(interpTaps % 8 == 0);
-        using V           = simd::Native;
-        const short* s    = x + first;
-        V::F4        acc0 = V::zero();
-        V::F4        acc1 = V::zero();
+        using V    = simd::Native;
+        V::F4 acc0 = V::zero();
+        V::F4 acc1 = V::zero();
         for (int j = 0; j < interpTaps; j += 8)
         {
             V::F4 lo, hi;
@@ -314,27 +508,10 @@ float fullBandAt(const short* x, int length, int loop, double pos)
         }
         return V::hsum(V::add(acc0, acc1));
     }
-    // Past the end: the loop's start again (or silence); before the start: a loop from 0's end (or silence).
-    const int loopLen = loop >= 0 && loop < length ? length - loop : 0;
+    float y = 0.f; // (at its ends: one by one)
     for (int j = 0; j < interpTaps; j++)
     {
-        int n = first + j;
-        if (n >= length)
-        {
-            n = loopLen > 0 ? loop + (n - length) % loopLen : -1;
-        }
-        else if (n < 0)
-        {
-            n = loop == 0 && loopLen > 0 ? n + length : -1;
-        }
-        y += n >= 0 && n < length ? row[j] * static_cast<float>(x[n]) : 0.f;
+        y += row[j] * static_cast<float>(s[j]);
     }
     return y;
-}
-
-} // namespace qvr::audio
-
-extern "C" float VR_SndFullBandAt(const short* data, int length, int loopstart, double pos)
-{
-    return qvr::audio::fullBandAt(data, length, loopstart, pos);
 }

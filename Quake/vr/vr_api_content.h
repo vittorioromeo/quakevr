@@ -142,20 +142,25 @@ extern "C"
         portable_samplepair_t*       buffer,
         const portable_samplepair_t* voices,
         int count); // S_PaintChannels, after Quake's lowpass: voice chat's channels painted apart added, halved as VR_SndBus (voicemic2)
-    float VR_SndFullBandAt(
-        const short* data,
-        int          length,
-        int          loopstart,
-        double pos); // SND_PaintChannelRate, vr_snd_fullband 2: a band-limited copy between its samples (windowed sinc)
-    void VR_SndBandLimit(const unsigned char* data,
-                         int                  width,
-                         int                  samples,
-                         int                  loopstart,
-                         int                  fracstep,
-                         short*               out,
-                         int outcount); // S_LoadSound: the sound resampled band-limited (ResampleSfx's timing:
-                                        // `fracstep`/256 of its samples an output sample)
-    double VR_SndBenchNow(void);        // vr_snd_bench (vr_audiobench.cpp): the time, 0 when no bench is recording
+    void VR_SndFullPrepare(int step); // S_LoadSound: the band-limiting filter of a sound's step (sfxcache_t), made once
+    void VR_SndFullRun(const sfxcache_t* sc,
+                       int               pos,
+                       int               count,
+                       short*            out); // samples pos to pos + count of a sound with a step, at the mix's rate,
+                                    // band-limited (at 1/S_FULLBAND_SCALE); made as they are mixed, on any thread
+    // Such a sound read between those samples (slow motion, Doppler): the ones made so far, from `first` on.
+    typedef struct vrsndfull_s
+    {
+        const sfxcache_t* sc;
+        int               first, count;
+        short             samples[1024];
+    } vrsndfull_t;
+    void  VR_SndFullBegin(vrsndfull_t* r, const sfxcache_t* sc); // a paint's start
+    float VR_SndFullAt(
+        vrsndfull_t* r,
+        double       pos,
+        int ahead); // at `pos` (0 to its length; windowed sinc); `ahead`: how many of its samples on the paint will read
+    double VR_SndBenchNow(void); // vr_snd_bench (vr_audiobench.cpp): the time, 0 when no bench is recording
     int VR_SndJobPost(void (*fn)(void*)); // S_MixKick: fn on the game's thread pool (one at a time); 0 without a pool (not posted)
     void VR_SndJobWait(void);             // S_MixJoin: the posted fn done (run here if no worker has started it)
     void VR_SndPrecacheStress(int playing); // S_MixKick: a mix just posted (vr_snd_precache_test, vr_audio_cmds.cpp)

@@ -136,9 +136,9 @@ void testOwn(Result& res)
     const float       seconds = static_cast<float>(sc->length) / testRate + 1.f;
     const int         total   = static_cast<int>(seconds * testRate);
 
-    // The sound itself, as flat Quake plays the player's own: the same in both ears (the band-limited copy).
-    za::Vector<float> src(static_cast<za::SizeT>(total), 0.f);
-    const short*      full = reinterpret_cast<const short*>(sc->data + sc->fullband);
+    // The sound itself, as flat Quake plays the player's own: the same in both ears (band-limited).
+    za::Vector<float>       src(static_cast<za::SizeT>(total), 0.f);
+    const za::Vector<short> full = fullBandOf(sc);
     for (int i = 0; i < sc->length && i < total; i++)
     {
         src[i] = static_cast<float>(full[i] * S_FULLBAND_SCALE);

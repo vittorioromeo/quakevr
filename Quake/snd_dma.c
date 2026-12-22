@@ -1493,7 +1493,7 @@ static void S_PlayVol (void)
 	}
 }
 
-// QVR BEGIN: what the loaded sounds hold (S_LoadSound's blocks: the files' samples and their band-limited copy)
+// QVR BEGIN: what the loaded sounds hold (S_LoadSound's blocks)
 size_t S_SoundBytes (void)
 {
 	size_t total = 0;
@@ -1502,8 +1502,7 @@ size_t S_SoundBytes (void)
 	{
 		const sfxcache_t *sc = (const sfxcache_t *) Cache_Peek (&known_sfx[i].cache);
 		if (sc)
-			total += sizeof (*sc) + (sc->fullband ? (size_t) sc->fullband + 2 * (size_t) sc->length
-				: (size_t) S_SfxHeldBytes (sc));
+			total += sizeof (*sc) + (size_t) S_SfxBytes (sc);
 	}
 	return total;
 }
@@ -1523,7 +1522,7 @@ static void S_SoundList (void)
 		sc = (sfxcache_t *) Cache_Check (&sfx->cache);
 		if (!sc)
 			continue;
-		size = S_SfxHeldBytes (sc); // QVR: the file's samples (was length*width*(stereo + 1): at the mix's rate)
+		size = S_SfxBytes (sc); // QVR: the file's samples (was length*width*(stereo + 1): at the mix's rate)
 		total += size;
 		if (sc->loopstart >= 0)
 			Con_SafePrintf ("L"); //johnfitz -- was Con_Printf

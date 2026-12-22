@@ -57,7 +57,7 @@ typedef struct sfx_s
 } sfx_t;
 
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
-typedef struct
+typedef struct sfxcache_s // QVR: the tag (vr_api_types.h)
 {
 	int	length;
 	int	loopstart;
@@ -68,16 +68,15 @@ typedef struct
 	int	step;	/* the file's samples a sample of the mix, in 256ths; 0: loaded at the mix's rate (data has `length` samples) */
 	int	inwidth;	/* bytes a sample in data (8-bit ones signed); width: as they are mixed (loadas8bit) */
 	int	insamples;	/* the samples in data */
+	int	inloop;	/* the loop's start in them, -1 none (loopstart: at the mix's rate) */
 	// QVR END
-	int	fullband;	/* QVR: byte offset in data of the sound band-limited to its own rate (16-bit, length samples: VR_SndBandLimit), 0 when loaded at the mix's rate */
 	byte	data[1];	/* variable sized	*/
 } sfxcache_t;
 
-// QVR BEGIN: the sound as it is without Quake's sample-and-hold resampling (vr_snd_fullband), or NULL...
-/* QVR: the sound as it is without Quake's sample-and-hold resampling (vr_snd_fullband), or NULL when data is that.
-   It holds the sound at 1/S_FULLBAND_SCALE (room for the band-limiting's overshoot of a sound clipped at full scale,
-   id's explosions: clipped again, that came out as hiss): its samples times S_FULLBAND_SCALE are data's. */
-#define S_FullBandData(sc)	((sc)->fullband ? (const short *)((sc)->data + (sc)->fullband) : NULL)
+// QVR BEGIN: a sound's samples at the mix's rate: held as Quake resamples them, or band-limited (VR_SndFullRun)
+/* QVR: VR_SndFullRun (vr_snd_fullband: a sound with a `step`, without the images of Quake's held samples) gives the sound
+   at 1/S_FULLBAND_SCALE (room for the band-limiting's overshoot of a sound clipped at full scale, id's explosions: clipped
+   again, that came out as hiss): its samples times S_FULLBAND_SCALE are S_HeldRun's. */
 #define S_FULLBAND_SCALE	2
 
 /* QVR: sample i (of `length`, at the mix's rate) as Quake resamples a sound: the file's sample at that time, held until
@@ -89,7 +88,7 @@ static inline int S_HeldAt (const sfxcache_t *sc, int i)
 	return sc->width == 1 ? sample & ~255 : sample; // (loadas8bit: a 16-bit file's high bytes)
 }
 void S_HeldRun (const sfxcache_t *sc, int pos, int count, short *out); /* QVR: S_HeldAt of pos and the `count` - 1 after it */
-int S_SfxHeldBytes (const sfxcache_t *sc); /* QVR: the bytes of its samples in data (without the band-limited copy) */
+int S_SfxBytes (const sfxcache_t *sc); /* QVR: the bytes of its samples in data */
 
 // QVR END
 typedef struct

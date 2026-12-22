@@ -202,19 +202,17 @@ Loaded loadRaw(const unsigned char* raw, int inrate, int samples, int width, int
 {
     const float stepscale = static_cast<float>(inrate) / testRate;
     const int   outcount  = static_cast<int>(static_cast<float>(samples) / stepscale);
-    const int   fb        = (samples * width + 3) & ~3;
     Loaded      s;
-    s.bytes.resize(sizeof(sfxcache_t) + static_cast<za::SizeT>(fb + 2 * outcount + 16), 0);
-    sfxcache_t* sc     = reinterpret_cast<sfxcache_t*>(s.bytes.data());
-    sc->length         = outcount;
-    sc->loopstart      = loopstart >= 0 ? static_cast<int>(static_cast<float>(loopstart) / stepscale) : -1;
-    sc->speed          = testRate;
-    sc->width          = width;
-    sc->inwidth        = width;
-    sc->insamples      = samples;
-    sc->fullband       = fb;
-    const int fracstep = static_cast<int>(stepscale * 256);
-    sc->step           = fracstep;
+    s.bytes.resize(sizeof(sfxcache_t) + static_cast<za::SizeT>(samples * width + 16), 0);
+    sfxcache_t* sc = reinterpret_cast<sfxcache_t*>(s.bytes.data());
+    sc->length     = outcount;
+    sc->loopstart  = loopstart >= 0 ? static_cast<int>(static_cast<float>(loopstart) / stepscale) : -1;
+    sc->speed      = testRate;
+    sc->width      = width;
+    sc->inwidth    = width;
+    sc->insamples  = samples;
+    sc->inloop     = loopstart;
+    sc->step       = static_cast<int>(stepscale * 256);
     for (int i = 0; i < samples; i++) // (ResampleSfx's)
     {
         if (width == 2)
@@ -226,7 +224,7 @@ Loaded loadRaw(const unsigned char* raw, int inrate, int samples, int width, int
             reinterpret_cast<signed char*>(sc->data)[i] = static_cast<signed char>(static_cast<int>(raw[i]) - 128);
         }
     }
-    VR_SndBandLimit(raw, width, samples, loopstart, fracstep, reinterpret_cast<short*>(sc->data + fb), outcount);
+    VR_SndFullPrepare(sc->step);
     return s;
 }
 
@@ -251,10 +249,21 @@ Loaded loadAt(int inrate, int samples, int width, bool loop, float (*gen)(int i,
     return loadRaw(raw.data(), inrate, samples, width, loop ? 0 : -1);
 }
 
+za::Vector<short> fullBandOf(const sfxcache_t* sc)
+{
+    za::Vector<short> x(static_cast<za::SizeT>(sc->length), 0);
+    VR_SndFullRun(sc, 0, sc->length, x.data());
+    return x;
+}
+
 za::Vector<float> samplesOf(const sfxcache_t* sc, bool full)
 {
     za::Vector<float> x(static_cast<za::SizeT>(sc->length), 0.f);
-    const short*      f = fullBandData(sc);
+    za::Vector<short> f;
+    if (full)
+    {
+        f = fullBandOf(sc);
+    }
     for (int i = 0; i < sc->length; i++)
     {
         x[i] = full ? static_cast<float>(f[i] * S_FULLBAND_SCALE) : static_cast<float>(S_HeldAt(sc, i));
@@ -290,7 +299,7 @@ float sine441(int i, unsigned&)
 }
 
 // The voices without Quake's 11 kHz lowpass (vr_snd_fullband; archive/ROUND21.md, "Full-band sound"): each sound resampled
-// band-limited (VR_SndBandLimit) instead of Quake's held samples. An id-style 8-bit 11025 Hz noise and a 16-bit 22050 Hz
+// band-limited (VR_SndFullRun) instead of Quake's held samples. An id-style 8-bit 11025 Hz noise and a 16-bit 22050 Hz
 // one: the copy's images (above the sound's own Nyquist) gone where the held samples' are loud, its level below 4.5 kHz
 // Quake's (through its lowpass), the 22 kHz sound's 6-10 kHz kept. Then as a voice (HRTF; 60 degrees right, ahead,
 // behind): no images; the 22 kHz sound's highs reach the ears (the cues that tell ahead from behind); the 11 kHz sound's
@@ -478,6 +487,42 @@ void testFullBand(Result& res)
             ms[1]);
     }
 
+    // Made as they are mixed (VR_SndFullRun), so a stretch at a time, by one kernel or another: each stretch the same
+    // samples as the whole's. Rates with a filter row every few samples and with 128 of them, loops from their middle.
+    {
+        const struct
+        {
+            int rate, samples, width, loop;
+        } made[] = {{11025, 3000, 1, -1}, {22050, 5000, 2, 1777}, {8000, 1500, 1, 40}, {48000, 9000, 2, 5001}, {5512, 40, 1, 7}};
+        unsigned seed   = 99;
+        int      differ = 0;
+        for (const auto& of : made)
+        {
+            za::Vector<unsigned char> raw(static_cast<za::SizeT>(of.samples * of.width), 0);
+            for (unsigned char& b : raw)
+            {
+                b = static_cast<unsigned char>(static_cast<int>(noise(0, seed)) >> 3);
+            }
+            const Loaded            sound = loadRaw(raw.data(), of.rate, of.samples, of.width, of.loop);
+            const za::Vector<short> whole = fullBandOf(sound.cache());
+            const int               n     = static_cast<int>(whole.size());
+            za::Vector<short>       part(static_cast<za::SizeT>(n), 0);
+            for (int k = 0; k < 500; k++)
+            {
+                seed            = seed * 1664525u + 1013904223u;
+                const int from  = static_cast<int>((seed >> 8) % static_cast<unsigned>(n));
+                const int count = za::min(1 + k % 77, n - from);
+                VR_SndFullRun(sound.cache(), from, count, part.data());
+                for (int i = 0; i < count; i++)
+                {
+                    differ += part[i] != whole[from + i] ? 1 : 0;
+                }
+            }
+        }
+        Con_Printf("snd_test fullband: 2500 stretches of 5 sounds, %d samples not as the whole's\n", differ);
+        res.check("fullband: any stretch of a sound is the same samples", differ == 0);
+    }
+
     // The loop's seam.
     {
         const Loaded            sine  = loadAt(11025, 2500, 2, true, sine441); // 100 periods
@@ -643,10 +688,9 @@ void testGolden(Result& res)
     za::Vector<float> copies;
     for (const Loaded& s : sounds)
     {
-        const short* full = fullBandData(s.cache());
-        for (int i = 0; full && i < s.cache()->length; i++)
+        for (const short x : fullBandOf(s.cache()))
         {
-            copies.pushBack(static_cast<float>(full[i]));
+            copies.pushBack(static_cast<float>(x));
         }
     }
     compareRaw(res, "copies", copies);

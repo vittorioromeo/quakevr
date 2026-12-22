@@ -564,8 +564,8 @@ CHANNEL MIXING
 static void SND_PaintChannelFrom8 (channel_t *ch, const short *sfx, int endtime, int paintbufferstart); // QVR: sfx (run)
 static void SND_PaintChannelFrom16 (channel_t *ch, const short *sfx, int endtime, int paintbufferstart); // QVR: sfx (run)
 // QVR BEGIN: slow motion and full-band painting, the paint split by seat
-static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int end, float rate, const short *full); // QVR
-static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart); // QVR
+static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int end, float rate, int full); // QVR
+static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, const short *sfx, int count, int paintbufferstart); // QVR
 
 #include "vr/iw/snd_mix_desk.c" // QVR: mixedseats: the desk player's mix and the output stats (moved out as it was)
 
@@ -576,16 +576,17 @@ voice chat's channels, painted apart)
 static void S_PaintChannel (channel_t *ch, int end, float rate, int fullband)
 {
 	sfxcache_t	*sc;
-	int		ltime, count;
+	int		ltime, count, full;
 	short		run[PAINTBUFFER_SIZE]; // QVR: the samples painted, at the mix's rate
 
 	sc = S_LoadSound (ch->sfx);
 	if (!sc)
 		return;
 
+	full = fullband == 2 && sc->step; // QVR: band-limited
 	if (rate * S_CHANPITCH (ch) != 1.f) // QVR: slow motion (vr_timescale_sound), a pitch: read at that rate, interpolated
 	{
-		SND_PaintChannelRate (ch, sc, paintedtime, end, rate * S_CHANPITCH (ch), fullband == 2 ? S_FullBandData (sc) : NULL);
+		SND_PaintChannelRate (ch, sc, paintedtime, end, rate * S_CHANPITCH (ch), full);
 		return;
 	}
 	if (ch->resampled) // QVR: back from slow motion: the end in the sound's own samples again
@@ -608,8 +609,11 @@ static void S_PaintChannel (channel_t *ch, int end, float rate, int fullband)
 		{
 			// the last param to SND_PaintChannelFrom is the index
 			// to start painting to in the paintbuffer, usually 0.
-			if (fullband == 2 && sc->fullband) // QVR: the band-limited copy
-				SND_PaintChannelFull(ch, sc, count, ltime - paintedtime);
+			if (full) // QVR: band-limited
+			{
+				VR_SndFullRun (sc, ch->pos, count, run);
+				SND_PaintChannelFull(ch, sc, run, count, ltime - paintedtime);
+			}
 			else
 			{
 				S_HeldRun (sc, ch->pos, count, run); // QVR: from the file's samples (they were written out so at the load)

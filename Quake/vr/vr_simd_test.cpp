@@ -123,6 +123,13 @@ void applyOp(int op, const float* a, const float* b, float* out)
         case 12:
             r = V::set1(a[2]);
             break;
+        case 14: // (all four that come out are in the answer)
+        {
+            typename V::F4 p = x, q = y, c = V::add(x, y), d = V::sub(x, y);
+            V::transpose(p, q, c, d);
+            r = V::bitOr(V::bitAnd(p, V::cmpLt(q, c)), V::bitAndNot(V::cmpLt(q, c), d));
+            break;
+        }
         default:
             r = V::zero();
             break;
@@ -134,7 +141,7 @@ void applyOp(int op, const float* a, const float* b, float* out)
     }
 }
 constexpr const char* opNames[] =
-    {"add", "sub", "mul", "div", "and", "or", "andnot", "abs", "cmplt", "cmpgt", "cmpnotlt", "cmpnotgt", "set1", "hsum"};
+    {"add", "sub", "mul", "div", "and", "or", "andnot", "abs", "cmplt", "cmpgt", "cmpnotlt", "cmpnotgt", "set1", "hsum", "transpose"};
 constexpr int opCount = static_cast<int>(sizeof(opNames) / sizeof(opNames[0]));
 
 // vr_ao.cpp's raysX4, on made-up triangles (its operations, the same order).

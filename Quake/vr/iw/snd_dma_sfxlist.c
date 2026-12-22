@@ -71,21 +71,19 @@ int S_KnownSfxCount (void) // QVR (vr_limits): the sounds known now
 		count += known_sfx[i].name[0] != 0;
 	return count;
 }
-// QVR: vr_snd_bench: the sounds in the cache now, the bytes of their samples as their files have them and of their band-limited
-// copies (vr_snd_fullband)
-void S_SfxMemory (int *loaded, int *heldBytes, int *fullBytes)
+// QVR: vr_snd_bench: the sounds in the cache now, the bytes of their samples (as their files have them)
+void S_SfxMemory (int *loaded, int *bytes)
 {
 	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
 	int i;
-	*loaded = *heldBytes = *fullBytes = 0;
+	*loaded = *bytes = 0;
 	for (i = 0; i < num_sfx; i++)
 	{
 		const sfxcache_t *sc = (const sfxcache_t *) Cache_Check (&known_sfx[i].cache);
 		if (!sc)
 			continue;
 		(*loaded)++;
-		*heldBytes += S_SfxHeldBytes (sc);
-		*fullBytes += sc->fullband ? sc->length * 2 : 0;
+		*bytes += S_SfxBytes (sc);
 	}
 }
 int S_KnownSfxMax (void) { return MAX_SFX; }

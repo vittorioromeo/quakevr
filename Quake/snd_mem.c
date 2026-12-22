@@ -46,7 +46,7 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 	int		outcount; // QVR: no srcsample, samplefrac, fracstep (S_HeldRun steps)
 	float	stepscale;
 	int		i;
-	int		insamples, inloop; // QVR: the file's own
+	int		insamples; // QVR: the file's own
 	sfxcache_t	*sc;
 
 	sc = (sfxcache_t *) Cache_Check (&sfx->cache);
@@ -56,7 +56,7 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 	stepscale = (float)inrate / shm->speed;	// this is usually 0.5, 1, or 2
 
 	insamples = sc->insamples = sc->length; // QVR
-	inloop = sc->loopstart; // QVR
+	sc->inloop = sc->loopstart; // QVR
 	outcount = sc->length / stepscale;
 	sc->length = outcount;
 	if (sc->loopstart != -1)
@@ -82,13 +82,8 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 			((signed char *) sc->data)[i] = sample >> 8;
 	}
 // QVR END
-// QVR BEGIN: and band-limited (vr_snd_fullband): the samples held as above repeat the sound's spectrum...
-
-// QVR: and band-limited (vr_snd_fullband): the samples held as above repeat the sound's spectrum above its own
-// Nyquist (an 11 kHz sound's images over 5.5 kHz), which Quake's 11 kHz lowpass takes out and a mix without it doesn't
-	if (sc->fullband)
-		VR_SndBandLimit (data, inwidth, insamples, inloop, sc->step, (short *)(sc->data + sc->fullband), outcount);
-// QVR END
+	if (sc->step)
+		VR_SndFullPrepare (sc->step); // QVR: and band-limited (vr_snd_fullband), made as it is mixed too: its filter
 }
 
 // QVR BEGIN: the file's samples read at the mix's rate
@@ -113,7 +108,7 @@ void S_HeldRun (const sfxcache_t *sc, int pos, int count, short *out)
 	}
 }
 
-int S_SfxHeldBytes (const sfxcache_t *sc)
+int S_SfxBytes (const sfxcache_t *sc)
 {
 	return sc->insamples * sc->inwidth;
 }
@@ -150,7 +145,6 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 	int		len;
 	float	stepscale;
 	float	ratescale; // QVR: a derived sound rate (slower: lower and longer)
-	int	fullband; // QVR: vr_snd_fullband
 	sfxcache_t	*sc;
 
 // QVR BEGIN: off the main thread (the sound mix on the pool, S_MixKick) only a look: a load is the main thread's
@@ -259,15 +253,13 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 		return NULL;
 	}
 
-	// QVR: the file's samples, and room for the band-limited copy (16-bit, after them; ResampleSfx) when it is resampled
-	fullband = info.rate != shm->speed ? (info.samples * info.width + 3) & ~3 : 0;
-	sc = (sfxcache_t *) Cache_Alloc ( &s->cache, (fullband ? fullband + 2 * len : info.samples * info.width) + sizeof(sfxcache_t), s->name);
+	// QVR: the file's samples (was len: the mix's)
+	sc = (sfxcache_t *) Cache_Alloc ( &s->cache, info.samples * info.width + sizeof(sfxcache_t), s->name);
 	if (!sc)
 	{
 		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 		return NULL;
 	}
-	sc->fullband = fullband; // QVR: vr_snd_fullband
 
 	sc->length = info.samples;
 	sc->loopstart = info.loopstart;
