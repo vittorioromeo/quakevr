@@ -90,11 +90,11 @@ SDL_atomic_t       progress{};  // 0..100, read while the job runs
 // What the running job is doing, published by its thread for poll() and the page (the Job itself is the thread's own
 // until it is handed off): its phase, the zip's bytes so far, the mirror tried (1-based) of how many, and why it was
 // cancelled (a Cancel reason; 0: it was not).
-SDL_atomic_t livePhase{};
-SDL_atomic_t liveBytes{};
-SDL_atomic_t liveMirror{};
-SDL_atomic_t liveMirrors{};
-SDL_atomic_t cancelReason{};
+SDL_atomic_t        livePhase{};
+za::Atomic<za::U64> liveBytes{0}; // (64 bits: an int stood still past 2 GiB, a stall to the watchdog)
+SDL_atomic_t        liveMirror{};
+SDL_atomic_t        liveMirrors{};
+SDL_atomic_t        cancelReason{};
 
 enum CancelReason
 {
@@ -108,10 +108,10 @@ enum CancelReason
 // host_cmd.c's Download, catches a stalled transfer too; this also covers a mirror that never answers at all).
 constexpr double stallSeconds = 45.0;
 // Main thread: when the job began, and when its bytes last moved (the watchdog's clock).
-double jobStarted = 0.0;
-double lastMoved  = 0.0;
-int    lastBytes  = -1;
-int    lastMirror = 0;
+double  jobStarted = 0.0;
+double  lastMoved  = 0.0;
+za::U64 lastBytes  = 0;
+int     lastMirror = 0;
 
 void requestCancel(CancelReason reason)
 {
@@ -364,7 +364,7 @@ za::SizeT writeChunk(void* buffer, za::SizeT size, za::SizeT nmemb, void* opaque
     }
     st.hasher.update(buffer, static_cast<za::SizeT>(n));
     st.bytes += n;
-    SDL_AtomicSet(&liveBytes, static_cast<int>(za::min(st.bytes, static_cast<za::U64>(0x7fffffff))));
+    liveBytes.storeRelaxed(st.bytes);
     if (request.zipBytes)
     {
         const za::U64 got = st.bytes;
@@ -424,7 +424,7 @@ bool downloadZip(const za::String& part, za::String& why)
             continue;
         }
         SDL_AtomicSet(&liveMirror, mirror);
-        SDL_AtomicSet(&liveBytes, 0);
+        liveBytes.storeRelaxed(0);
         Stream st;
         st.file = Sys_fopen(part.cStr(), "wb");
         if (!st.file)
@@ -1361,10 +1361,10 @@ void poll()
         // The running job, as its thread last said (the page shows `current` live), and the watchdog.
         if (jobRunning.loadSeqCst())
         {
-            current.phase    = static_cast<Phase>(SDL_AtomicGet(&livePhase));
-            const int got    = SDL_AtomicGet(&liveBytes);
-            const int mirror = SDL_AtomicGet(&liveMirror);
-            current.gotBytes = static_cast<za::U64>(got);
+            current.phase        = static_cast<Phase>(SDL_AtomicGet(&livePhase));
+            const za::U64 got    = liveBytes.loadRelaxed();
+            const int     mirror = SDL_AtomicGet(&liveMirror);
+            current.gotBytes     = got;
             if (got != lastBytes || mirror != lastMirror || current.phase != Phase::Download)
             {
                 lastBytes  = got;
@@ -1568,7 +1568,7 @@ bool begin(const mapindex::Entry* entry, bool install, za::String* why)
     SDL_AtomicSet(&cancelReason, CancelNone);
     SDL_AtomicSet(&progress, 0);
     SDL_AtomicSet(&livePhase, static_cast<int>(Phase::Download));
-    SDL_AtomicSet(&liveBytes, 0);
+    liveBytes.storeRelaxed(0);
     SDL_AtomicSet(&liveMirror, 0);
     SDL_AtomicSet(&liveMirrors, 0);
     // The page's job is this one from now on (its thread's own Job replaces it when it is done).
