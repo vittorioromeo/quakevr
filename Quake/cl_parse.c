@@ -209,7 +209,7 @@ void CL_ParseStartSoundPacket(void)
 	//johnfitz -- PROTOCOL_FITZQUAKE
 	if (field_mask & SND_LARGEENTITY)
 	{
-		ent = (unsigned short) MSG_ReadShort ();
+		ent = MSG_ReadIndex (2, cl_max_edicts, "CL_ParseStartSoundPacket: entity"); // QVR
 		channel = MSG_ReadByte ();
 	}
 	else
@@ -219,15 +219,7 @@ void CL_ParseStartSoundPacket(void)
 		channel &= 7;
 	}
 
-	if (field_mask & SND_LARGESOUND)
-		sound_num = (unsigned short) MSG_ReadShort ();
-	else
-		sound_num = MSG_ReadByte ();
-	//johnfitz
-
-	//johnfitz -- check soundnum
-	if (sound_num < 0 || sound_num >= MAX_SOUNDS) // QVR: < 0: a message cut off here
-		Host_Error ("CL_ParseStartSoundPacket: %i > MAX_SOUNDS", sound_num);
+	sound_num = MSG_ReadIndex ((field_mask & SND_LARGESOUND) ? 2 : 1, MAX_SOUNDS, "CL_ParseStartSoundPacket: sound"); // QVR
 	//johnfitz
 
 	if (ent >= cl_max_edicts) //johnfitz -- no more MAX_EDICTS (QVR (MP_PLAN B26): >=, was >)
@@ -251,9 +243,7 @@ void CL_ParseLocalSound(void)
 	const sfx_t *sfx; // QVR
 
 	field_mask = MSG_ReadByte();
-	sound_num = (field_mask&SND_LARGESOUND) ? MSG_ReadShort() : MSG_ReadByte();
-	if (sound_num < 0 || sound_num >= MAX_SOUNDS) // QVR: < 0: read as a signed short, or a message cut off here
-		Host_Error ("CL_ParseLocalSound: bad sound %i", sound_num);
+	sound_num = MSG_ReadIndex ((field_mask & SND_LARGESOUND) ? 2 : 1, MAX_SOUNDS, "CL_ParseLocalSound"); // QVR
 
 	sfx = cl.sound_precache[sound_num];
 	if (sfx) // QVR: NULL: not precached, or no sound at all (S_PrecacheSound)
@@ -579,10 +569,7 @@ void CL_ParseUpdate (int bits)
 	}
 	//johnfitz
 
-	if (bits & U_LONGENTITY)
-		num = MSG_ReadShort ();
-	else
-		num = MSG_ReadByte ();
+	num = MSG_ReadIndex ((bits & U_LONGENTITY) ? 2 : 1, cl_max_edicts, "CL_ParseUpdate: entity"); // QVR
 
 	ent = CL_EntityNum (num);
 
@@ -600,9 +587,7 @@ void CL_ParseUpdate (int bits)
 
 	if (bits & U_MODEL)
 	{
-		modnum = MSG_ReadByte ();
-		if (modnum >= MAX_MODELS)
-			Host_Error ("CL_ParseModel: bad modnum");
+		modnum = MSG_ReadIndex (1, MAX_MODELS, "CL_ParseUpdate: model"); // QVR (its high byte: checked below)
 	}
 	else
 		modnum = ent->baseline.modelindex;
@@ -614,7 +599,7 @@ void CL_ParseUpdate (int bits)
 		ent->frame = ent->baseline.frame;
 
 	if (bits & U_COLORMAP)
-		i = MSG_ReadByte();
+		i = MSG_ReadIndex (1, MAX_SCOREBOARD + 1, "CL_ParseUpdate: colormap"); // QVR (and below)
 	else
 		i = ent->baseline.colormap;
 	if (!i)
@@ -793,9 +778,7 @@ void CL_ParseBaseline (entity_t *ent, int version) //johnfitz -- added argument
 
 	//johnfitz -- PROTOCOL_FITZQUAKE
 	bits = (version == 2) ? MSG_ReadByte() : 0;
-	ent->baseline.modelindex = (bits & B_LARGEMODEL) ? MSG_ReadShort() : MSG_ReadByte();
-	if (ent->baseline.modelindex >= MAX_MODELS) // QVR: a damaged message (MP_PLAN B19)
-		Host_Error ("CL_ParseBaseline: bad modelindex %d", ent->baseline.modelindex);
+	ent->baseline.modelindex = MSG_ReadIndex ((bits & B_LARGEMODEL) ? 2 : 1, MAX_MODELS, "CL_ParseBaseline: model"); // QVR
 	ent->baseline.frame = (bits & B_LARGEFRAME) ? MSG_ReadShort() : MSG_ReadByte();
 	//johnfitz
 
@@ -1096,13 +1079,8 @@ void CL_ParseStaticSound (int version) //johnfitz -- added argument
 		org[i] = MSG_ReadCoord (cl.protocolflags);
 
 	//johnfitz -- PROTOCOL_FITZQUAKE
-	if (version == 2)
-		sound_num = MSG_ReadShort ();
-	else
-		sound_num = MSG_ReadByte ();
+	sound_num = MSG_ReadIndex (version == 2 ? 2 : 1, MAX_SOUNDS, "CL_ParseStaticSound"); // QVR
 	//johnfitz
-	if (sound_num < 0 || sound_num >= MAX_SOUNDS) // QVR: a damaged message (as CL_ParseStartSoundPacket)
-		Host_Error ("CL_ParseStaticSound: bad sound %i", sound_num);
 
 	vol = MSG_ReadByte ();
 	atten = MSG_ReadByte ();
@@ -1344,20 +1322,13 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_setview:
-			// QVR BEGIN: (MP_PLAN B26) the view entity checked (was taken as sent)
 			// QVR (MP_PLAN B26): checked, was taken as sent: a corrupt or hostile number put the view entity outside
 			// cl_entities, read by the next frame's view and hands (an access violation, mp_fuzz)
-			i = MSG_ReadShort ();
-			if (i < 0 || i >= cl_max_edicts)
-				Host_Error ("svc_setview: %i is an invalid entity", i);
-			cl.viewentity = i;
-			// QVR END
+			cl.viewentity = MSG_ReadIndex (2, cl_max_edicts, "svc_setview");
 			break;
 
 		case svc_lightstyle:
-			i = MSG_ReadByte ();
-			if (i < 0 || i >= MAX_LIGHTSTYLES) // QVR: < 0: a message cut off here
-				Host_Error ("svc_lightstyle > MAX_LIGHTSTYLES"); // QVR (MP_PLAN B18): was Sys_Error
+			i = MSG_ReadIndex (1, MAX_LIGHTSTYLES, "svc_lightstyle"); // QVR
 			CL_SetLightstyle (i, MSG_ReadString ());
 			break;
 
@@ -1372,25 +1343,19 @@ void CL_ParseServerMessage (void)
 
 		case svc_updatename:
 			Sbar_Changed ();
-			i = MSG_ReadByte ();
-			if (i < 0 || i >= cl.maxclients) // QVR: < 0: a message cut off here (written before cl.scores)
-				Host_Error ("CL_ParseServerMessage: svc_updatename > MAX_SCOREBOARD");
+			i = MSG_ReadIndex (1, cl.maxclients, "svc_updatename"); // QVR
 			q_strlcpy (cl.scores[i].name, MSG_ReadString(), MAX_SCOREBOARDNAME);
 			break;
 
 		case svc_updatefrags:
 			Sbar_Changed ();
-			i = MSG_ReadByte ();
-			if (i < 0 || i >= cl.maxclients) // QVR: (as svc_updatename)
-				Host_Error ("CL_ParseServerMessage: svc_updatefrags > MAX_SCOREBOARD");
+			i = MSG_ReadIndex (1, cl.maxclients, "svc_updatefrags"); // QVR
 			cl.scores[i].frags = MSG_ReadShort ();
 			break;
 
 		case svc_updatecolors:
 			Sbar_Changed ();
-			i = MSG_ReadByte ();
-			if (i < 0 || i >= cl.maxclients) // QVR: (as svc_updatename)
-				Host_Error ("CL_ParseServerMessage: svc_updatecolors > MAX_SCOREBOARD");
+			i = MSG_ReadIndex (1, cl.maxclients, "svc_updatecolors"); // QVR
 			cl.scores[i].colors = MSG_ReadByte ();
 			CL_NewTranslation (i);
 			break;
@@ -1400,7 +1365,7 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_spawnbaseline:
-			i = MSG_ReadShort ();
+			i = MSG_ReadIndex (2, cl_max_edicts, "svc_spawnbaseline"); // QVR
 			// must use CL_EntityNum() to force cl.num_entities up
 			CL_ParseBaseline (CL_EntityNum(i), 1); // johnfitz -- added second parameter
 			break;
@@ -1464,9 +1429,7 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_updatestat:
-			i = MSG_ReadByte ();
-			if (i < 0 || i >= MAX_CL_STATS)
-				Host_Error ("svc_updatestat: %i is invalid", i); // QVR (MP_PLAN B18): was Sys_Error
+			i = MSG_ReadIndex (1, MAX_CL_STATS, "svc_updatestat"); // QVR
 			cl.stats[i] = MSG_ReadLong ();
 			cl.statsf[i] = cl.stats[i];
 			// QVR BEGIN: view.c indexes the models by it (MP_PLAN B19)
@@ -1546,7 +1509,7 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_spawnbaseline2: //PROTOCOL_FITZQUAKE
-			i = MSG_ReadShort ();
+			i = MSG_ReadIndex (2, cl_max_edicts, "svc_spawnbaseline2"); // QVR
 			// must use CL_EntityNum() to force cl.num_entities up
 			CL_ParseBaseline (CL_EntityNum(i), 2);
 			break;

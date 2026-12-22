@@ -326,7 +326,7 @@ void CL_ParseTEnt (void)
 		pos[1] = MSG_ReadCoord (cl.protocolflags);
 		pos[2] = MSG_ReadCoord (cl.protocolflags);
 		CL_SeatDecalTE (QVR_DECAL_TE_EXPLOSION, pos); // QVR: a mark
-		colorStart = MSG_ReadByte ();
+		colorStart = MSG_ReadIndex (1, 256, "TE_EXPLOSION2: colour"); // QVR: into the palette
 		colorLength = MSG_ReadByte ();
 		if (colorLength < 1) // QVR: 0 divided by zero (R_ParticleExplosion2)
 			colorLength = 1;

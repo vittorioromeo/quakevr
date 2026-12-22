@@ -219,6 +219,16 @@ static void ED_RemoveFromFreeList (edict_t *ed)
 	}
 }
 
+// QVR BEGIN: a life count for each entity, so one kept past the frame can be told from the next with its number
+// (vr/vr_entref.hpp). Goes up through every map and game: no two entities ever have the same. 0: none.
+void ED_NewLife (edict_t *e)
+{
+	if (!++svs.vr_lives)
+		svs.vr_lives = 1;
+	e->vr_life = svs.vr_lives;
+}
+// QVR END
+
 /*
 =================
 ED_ClearEdict
@@ -233,9 +243,12 @@ void ED_ClearEdict (edict_t *e)
 	else
 		ED_RemoveFromFreeList (e);
 	memset (&e->v, 0, qcvm->progs->entityfields * 4);
-	e->thinkcount = 0; // QVR
-	e->thinkdefer = 0; // QVR
-	VR_EdictIndex_Touch (e); // QVR
+	// QVR BEGIN
+	e->thinkcount = 0;
+	e->thinkdefer = 0;
+	ED_NewLife (e);
+	VR_EdictIndex_Touch (e);
+	// QVR END
 }
 
 /*
@@ -275,9 +288,12 @@ edict_t *ED_Alloc (void)
 	e = EDICT_NUM(qcvm->num_edicts++);
 	memset(e, 0, qcvm->edict_size); // ericw -- switched sv.edicts to malloc(), so we are accessing uninitialized memory and must fully zero it, not just ED_ClearEdict
 	e->baseline.scale = ENTSCALE_DEFAULT;
-	VR_EdictIndex_Touch (e); // QVR
-	VR_OnEdictAlloc (e); // QVR
-	SV_PushGridAllocated (e); // QVR
+	// QVR BEGIN
+	ED_NewLife (e);
+	VR_EdictIndex_Touch (e);
+	VR_OnEdictAlloc (e);
+	SV_PushGridAllocated (e);
+	// QVR END
 
 	return e;
 }
@@ -618,10 +634,10 @@ static const char *PR_UglyValueString (int type, eval_t *val)
 		q_snprintf (line, sizeof(line), "void");
 		break;
 	case ev_float:
-		q_snprintf (line, sizeof(line), "%f", val->_float);
+		COM_ExactFloats (line, sizeof(line), &val->_float, 1); // QVR: was "%f"
 		break;
 	case ev_vector:
-		q_snprintf (line, sizeof(line), "%f %f %f", val->vector[0], val->vector[1], val->vector[2]);
+		COM_ExactFloats (line, sizeof(line), val->vector, 3); // QVR: was "%f %f %f"
 		break;
 	default:
 		q_snprintf (line, sizeof(line), "bad type %i", type);
@@ -700,10 +716,10 @@ static const char *PR_UglySaveValueString (savedata_t *save, int type, eval_t *v
 		q_snprintf (line, sizeof(line), "void");
 		break;
 	case ev_float:
-		q_snprintf (line, sizeof(line), "%f", val->_float);
+		COM_ExactFloats (line, sizeof(line), &val->_float, 1); // QVR: was "%f"
 		break;
 	case ev_vector:
-		q_snprintf (line, sizeof(line), "%f %f %f", val->vector[0], val->vector[1], val->vector[2]);
+		COM_ExactFloats (line, sizeof(line), val->vector, 3); // QVR: was "%f %f %f"
 		break;
 	default:
 		q_snprintf (line, sizeof(line), "bad type %i", type);
@@ -1273,7 +1289,7 @@ returns false if error
 static qboolean ED_ParseEpair (void *base, ddef_t *key, const char *s, qboolean zoned)
 {
 	int		i;
-	char	string[128];
+	char	string[256]; // QVR: was 128 (COM_ExactFloats: three numbers of up to 60 characters)
 	ddef_t	*def;
 	char	*v, *w;
 	char	*end;
@@ -2999,8 +3015,14 @@ void SaveData_WriteHeader (savedata_t *save)
 	fprintf (save->file, "%i\n", SAVEGAME_VERSION);
 	fprintf (save->file, "%s\n", save->comment);
 
+	// QVR BEGIN: exact (was "%f": 6 decimals)
 	for (i = 0; i < NUM_SPAWN_PARMS; i++)
-		fprintf (save->file, "%f\n", save->spawn_parms[i]);
+	{
+		char parm[64];
+		COM_ExactFloats (parm, sizeof (parm), &save->spawn_parms[i], 1);
+		fprintf (save->file, "%s\n", parm);
+	}
+	// QVR END
 
 	fprintf (save->file, "%d\n", save->skill);
 	fprintf (save->file, "%s\n", save->mapname);

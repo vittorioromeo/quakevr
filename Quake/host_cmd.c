@@ -635,7 +635,7 @@ static void Host_Randmap_f (void)
 		if (i == randlevel)
 		{
 			Con_Printf ("Starting map %s...\n", level->name);
-			Cbuf_AddText (va("map \"%s\"\n", level->name)); // QVR: quoted: a file name may hold a space or a ';'
+			Cbuf_AddText (va("map %s\n", Cmd_Quote (level->name))); // QVR: Cmd_Quote
 			return;
 		}
 	}
@@ -672,7 +672,7 @@ static qboolean Host_AutoLoad (void)
 	q_snprintf (cmdline, sizeof (cmdline), "%s %s", Cmd_Argv (0), Cmd_Args () ? Cmd_Args () : "");
 	sv.autoloading = true;
 	Con_Printf ("Autoloading...\n");
-	Cbuf_AddText (va ("load \"%s\"\n", sv.lastsave));
+	Cbuf_AddText (va ("load %s\n", Cmd_Quote (sv.lastsave))); // QVR: Cmd_Quote
 	Cbuf_Execute ();
 	Cmd_TokenizeString (cmdline); // QVR: the autoload's own arguments back (the load tokenized its own)
 
@@ -1307,6 +1307,7 @@ static void Host_Loadgame_f (void)
 			{
 				memset (ent, 0, qcvm->edict_size);
 				ent->baseline.scale = ENTSCALE_DEFAULT;
+				ED_NewLife (ent); // QVR
 				// QVR BEGIN: the edict being parsed is a live one from here on, for the code its parse and link run (ED_Free
 				// of a free one: VR_OnEdictFree): past the map's own edicts, it was outside num_edicts until the end
 				// of the load (a free edict past them was a Host_Error, "NUM_FOR_EDICT: bad pointer")
@@ -1758,6 +1759,7 @@ static void Host_Spawn_f (void)
 		ent = host_client->edict;
 
 		memset (&ent->v, 0, qcvm->progs->entityfields * 4);
+		ED_NewLife (ent); // QVR: another player
 		VR_EdictIndex_Touch (ent); // QVR
 		ent->v.colormap = NUM_FOR_EDICT(ent);
 		ent->v.team = (host_client->colors & 15) + 1;

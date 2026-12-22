@@ -227,7 +227,7 @@ void frame()
             if (st.frames >= 36 && st.vr)
             {
                 st.topFeet = feet;
-                Cbuf_InsertText(va("vr_mock_play \"%s\"\n", st.play)); // (the play's own commands: run with no wait)
+                Cbuf_InsertText(va("vr_mock_play %s\n", Cmd_Quote(st.play))); // (the play's own commands: run with no wait)
                 enter(Step::VrClimb);
             }
             else if (st.frames >= 36)

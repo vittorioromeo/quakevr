@@ -46,6 +46,7 @@ typedef struct
 	struct client_s	*clients;		// [maxclients]
 	int			serverflags;		// episode completion information
 	qboolean	changelevel_issued;	// cleared when at SV_SpawnServer
+	unsigned int	vr_lives;		// QVR: the entities there have been, in every map and game (ED_NewLife)
 } server_static_t;
 
 //=============================================================================

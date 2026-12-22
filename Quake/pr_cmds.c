@@ -1794,7 +1794,7 @@ static void PF_changelevel (void)
 	svs.changelevel_issued = true;
 
 	s = G_STRING(OFS_PARM0);
-	Cbuf_AddText (va("changelevel %s\n",s));
+	Cbuf_AddText (va("changelevel %s\n",Cmd_Quote (s))); // QVR: Cmd_Quote
 }
 
 /*

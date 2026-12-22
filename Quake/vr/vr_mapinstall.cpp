@@ -1874,9 +1874,8 @@ bool play(const za::String& sha, const char* map, int skill)
         Cvar_SetValue("skill", static_cast<float>(skill));
     }
     // Cbuf_InsertText, not AddText: this runs next. AddText would put it after the commands already queued (a test
-    // script's `screenshot; quit` would be run first, and the map never started). Quoted: the name is a file's of the
-    // package, which may hold a space or a ';' (never a quote: portableSegment).
-    Cbuf_InsertText((za::String{"map \""} + name + "\"\n").cStr());
+    // script's `screenshot; quit` would be run first, and the map never started).
+    Cbuf_InsertText(va("map %s\n", Cmd_Quote(name.cStr())));
     return true;
 }
 

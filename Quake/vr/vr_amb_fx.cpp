@@ -1358,7 +1358,7 @@ void testFrame()
             setLevels(2.f, 2.f, 2.f);
             if (!mapIs(sc.map))
             {
-                Cbuf_AddText(va("map %s\n", sc.map));
+                Cbuf_AddText(va("map %s\n", Cmd_Quote(sc.map)));
             }
             test.phase = 2;
             test.wait  = 0;

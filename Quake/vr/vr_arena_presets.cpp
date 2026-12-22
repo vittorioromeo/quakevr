@@ -959,7 +959,7 @@ void play(const char* map, const char* name, const Preset& p, int wave)
     {
         Cvar_SetValueQuick(&vr_arena_goto, static_cast<float>(wave)); // (the arena's jump, its first frame)
     }
-    Cbuf_InsertText(va("map %s\n", target)); // (next: what follows in a script runs in the map)
+    Cbuf_InsertText(va("map %s\n", Cmd_Quote(target))); // (next: what follows in a script runs in the map)
     Con_Printf("arena preset: %s plays in %s from wave %d\n", name, target, za::max(wave, 1));
 }
 

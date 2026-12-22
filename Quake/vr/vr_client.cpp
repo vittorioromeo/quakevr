@@ -957,10 +957,10 @@ void parseParticle2()
 
 void parsePrecacheModel()
 {
-    const int   index = MSG_ReadShort();
+    const int   index = MSG_ReadIndex(2, MAX_MODELS, "svc_quakevr: model precache");
     const char* name  = MSG_ReadString();
 
-    if (index <= 0 || index >= MAX_MODELS)
+    if (index == 0) // (none's)
     {
         Host_Error("svc_quakevr: bad model precache index %d", index);
     }
@@ -989,10 +989,10 @@ void parsePrecacheModel()
 
 void parsePrecacheSound()
 {
-    const int   index = MSG_ReadShort();
+    const int   index = MSG_ReadIndex(2, MAX_SOUNDS, "svc_quakevr: sound precache");
     const char* name  = MSG_ReadString();
 
-    if (index <= 0 || index >= MAX_SOUNDS)
+    if (index == 0) // (none's)
     {
         Host_Error("svc_quakevr: bad sound precache index %d", index);
     }

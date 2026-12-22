@@ -355,7 +355,7 @@ void CL_SignonReply (void)
 	case 2:
 		MSG_WriteByte (&cls.message, clc_stringcmd);
 		CL_SeatName (CL_SeatIndex (), str, sizeof (str)); // QVR: (splitscreen: seat n's own)
-		MSG_WriteString (&cls.message, va("name \"%s\"\n", str));
+		MSG_WriteString (&cls.message, va("name %s\n", Cmd_Quote (str)));
 
 		VR_PlayerColourSignon (); // QVR: splitmenu2: the colours are the hue's (no setting of their own)
 		MSG_WriteByte (&cls.message, clc_stringcmd);
@@ -1299,6 +1299,9 @@ void CL_SetStat_f (void)
 			Host_Error ("CL_SetStat_f: stnum(%d) >= MAX_CL_STATS\n", stnum);
 
 		value = atof (Cmd_Argv (i + 1));
+		// QVR: the weapon in the hand is a model's number (V_CalcRefdef's cl.model_precache[]), as in svc_updatestat
+		if (stnum == STAT_WEAPON && !(value >= 0 && value < MAX_MODELS))
+			Host_Error ("CL_SetStat_f: weapon model %g >= MAX_MODELS\n", value);
 		cl.statsf[stnum] = (float)value;
 		cl.stats[stnum] = (int)value;
 	}

@@ -180,7 +180,7 @@ void campaignHubCommand()
     }
     if (selectCampaign(0, false, false, false))
     {
-        Cbuf_InsertText(va("map %s\n", map));
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(map)));
     }
 }
 } // namespace

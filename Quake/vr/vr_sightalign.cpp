@@ -956,7 +956,7 @@ void setEffective(int slot, Key key, float v)
                   [&](cvar_t& c)
     {
         undoList.pushBack({&c, c.string});
-        Cvar_Set(c.name, va("%.7g", v));
+        Cvar_SetValue(c.name, v); // (never an exponent: Q_atof read 3e-06 as 3)
     });
 }
 

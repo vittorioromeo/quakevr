@@ -141,7 +141,7 @@ void checkAfter()
     {
         q_strlcat(waits, "wait;", sizeof(waits));
     }
-    Cbuf_InsertText(va("map %s; %s %s pair\n", test.map, waits, testName));
+    Cbuf_InsertText(va("map %s; %s %s pair\n", Cmd_Quote(test.map), waits, testName));
 }
 
 void checkPair()

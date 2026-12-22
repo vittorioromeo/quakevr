@@ -536,5 +536,5 @@ extern "C" void VR_BrowserJoin(int row)
     {
         return;
     }
-    Cbuf_AddText(va("connect \"%s\"\n", serverbrowserState.rows[row].address));
+    Cbuf_AddText(va("connect %s\n", Cmd_Quote(serverbrowserState.rows[row].address)));
 }

@@ -243,6 +243,14 @@ int MSG_ReadChar (void);
 int MSG_ReadByte (void);
 int MSG_ReadShort (void);
 int MSG_ReadLong (void);
+// QVR BEGIN: a number of the message that is used as an index
+// A byte (bytes 1) or a short (2, unsigned) that will index something: 0 to limit - 1, or the message is refused
+// (Host_Error, saying `what`) and nothing comes back. The client's: a player's message must not end the server's game.
+int MSG_ReadIndex (int bytes, int limit, const char *what);
+// For a reader that refuses in its own way (the server drops the player): false, and *index left alone, where it is
+// not 0 to limit - 1 or the message ended (msg_badread then).
+qboolean MSG_TryIndex (int bytes, int limit, int *index);
+// QVR END
 float MSG_ReadFloat (void);
 const char *MSG_ReadString (void);
 
@@ -264,6 +272,11 @@ int Q_strcmp (const char *s1, const char *s2);
 int Q_strncmp (const char *s1, const char *s2, int count);
 int	Q_atoi (const char *str);
 float Q_atof (const char *str);
+// QVR BEGIN: numbers written to be read back (a save's)
+// `count` numbers with a space between, each read back exactly the same: as "%f" writes it, with more decimals only
+// where its 6 lose something (0.0000004, 0.12345679). Never an exponent, which Q_atof does not read. 64 characters each.
+void COM_ExactFloats (char *out, size_t size, const float *values, int count);
+// QVR END
 
 
 #include "strl_fn.h"

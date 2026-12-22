@@ -159,6 +159,173 @@ bool firstOutsideLoop(za::StringView text, za::SizeT pos)
     return true;
 }
 
+// The bracket's end, from its `(` (the text's end where it has none); string literals are passed over.
+za::SizeT closing(za::StringView text, za::SizeT open)
+{
+    int depth = 0;
+    for (za::SizeT i = open; i < text.size(); ++i)
+    {
+        const char c = text[i];
+        if (c == '"')
+        {
+            for (++i; i < text.size() && text[i] != '"' && text[i] != '\n'; ++i)
+            {
+                i += text[i] == '\\' ? 1 : 0;
+            }
+        }
+        else if (c == '(')
+        {
+            ++depth;
+        }
+        else if (c == ')' && --depth == 0)
+        {
+            return i;
+        }
+    }
+    return text.size();
+}
+
+// A command's text put together at `pos` (the call's name) with a name in it that Cmd_Quote did not put in quotes:
+// `%s`, or a `+`, right after a command that takes a map's, a save's, a player's, a demo's or a server's name.
+bool rawCommandName(za::StringView text, za::SizeT pos)
+{
+    const za::SizeT open = text.find('(', pos);
+    const za::SizeT end  = open == npos ? npos : closing(text, open);
+    if (end == npos)
+    {
+        return false;
+    }
+    int raw = 0;
+    for (za::SizeT i = open; i < end; ++i)
+    {
+        if (text.substrByPosLen(i).startsWith("Cmd_Quote"))
+        {
+            --raw;
+        }
+        if (text[i] != '"')
+        {
+            continue;
+        }
+        const za::SizeT from = ++i;
+        while (i < end && text[i] != '"')
+        {
+            i += text[i] == '\\' ? 2 : 1;
+        }
+        const za::StringView lit = text.substrByPosLen(from, i - from);
+        for (const za::StringView verb :
+             {"map",
+              "changelevel",
+              "connect",
+              "load",
+              "save",
+              "playdemo",
+              "timedemo",
+              "record",
+              "exec",
+              "game",
+              "menu_maps",
+              "name",
+              "vr_campaign_hub",
+              "vr_campaign_native",
+              "vr_campaign_select",
+              "vr_motion_play",
+              "vr_mock_play",
+              "vr_prepare_models"})
+        {
+            for (za::SizeT v = 0; (v = lit.find(verb, v)) != npos; v += verb.size())
+            {
+                // Where a command starts: the text's start, or past a `;`, a line break, a `seat N`.
+                za::SizeT b = v;
+                while (b > 0 && lit[b - 1] == ' ')
+                {
+                    --b;
+                }
+                const bool starts = b == 0 || lit[b - 1] == ';' ||
+                                    (b == v && b > 1 && lit[b - 1] == 'n' && lit[b - 2] == '\\') ||
+                                    (b < v && b > 5 && lit[b - 1] >= '0' && lit[b - 1] <= '9' &&
+                                     lit.substrByPosLen(b - 6, 5) == "seat ");
+                za::SizeT  a      = v + verb.size();
+                if (!starts || a >= lit.size() || lit[a] != ' ')
+                {
+                    continue;
+                }
+                ++a;
+                a += lit.substrByPosLen(a).startsWith("\\\"") ? 2 : 0;
+                if (a < lit.size())
+                {
+                    raw += lit.substrByPosLen(a).startsWith("%s") ? 1 : 0;
+                    continue;
+                }
+                za::SizeT next = skipSpace(text, i + 1);
+                next = next < end && (text[next] == '}' || text[next] == ')') ? skipSpace(text, next + 1) : next;
+                raw += next < end && text[next] == '+' ? 1 : 0;
+            }
+        }
+    }
+    return raw > 0;
+}
+
+// A number read raw from a message at `pos` that the same function then uses as an index, itself and in brackets,
+// before it is given another value.
+bool rawIndex(za::StringView text, za::SizeT pos)
+{
+    za::SizeT from = pos;
+    while (from > 0 && text[from - 1] != ';' && text[from - 1] != '{' && text[from - 1] != '}')
+    {
+        --from;
+    }
+    const za::StringView taken = text.substrByPosLen(from, pos - from);
+    const za::SizeT      equal = taken.find('=');
+    if (equal == npos)
+    {
+        return taken.find('[') != npos && taken.find(']') == npos; // things[MSG_ReadByte ()]
+    }
+    za::SizeT last = equal;
+    while (last > 0 && (taken[last - 1] == ' ' || taken[last - 1] == '\t'))
+    {
+        --last;
+    }
+    za::SizeT first = last;
+    while (first > 0 && isWord(taken[first - 1]))
+    {
+        --first;
+    }
+    const za::StringView name = taken.substrByPosLen(first, last - first);
+    if (name.empty() || (first > 0 && (taken[first - 1] == '.' || taken[first - 1] == '>')))
+    {
+        return false;
+    }
+    za::SizeT end = text.find("\n}", pos);
+    end           = end == npos ? text.size() : end;
+    for (za::SizeT i = pos; (i = text.find(name, i)) != npos && i < end; i += name.size())
+    {
+        if (!wordStart(text, i) || !wordEnd(text, i + name.size()) || text[i - 1] == '.' || text[i - 1] == '>')
+        {
+            continue;
+        }
+        const za::SizeT after = skipSpace(text, i + name.size());
+        if (after + 1 < end && text[after] == '=' && text[after + 1] != '=')
+        {
+            return false;
+        }
+        za::SizeT before = i;
+        if (text[before - 1] == '(') // (a cast's: [static_cast<za::SizeT>(slot)])
+        {
+            while (before > 0 && text[before - 1] != '[' && text[before - 1] != ']' && text[before - 1] != '\n' &&
+                   text[before - 1] != ';')
+            {
+                --before;
+            }
+        }
+        if (before > 1 && text[before - 1] == '[' &&
+            (isWord(text[before - 2]) || text[before - 2] == ']' || text[before - 2] == ')'))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 za::Vector<Family> families()
 {
     const za::Vector<za::String> geomMath =
@@ -438,6 +605,26 @@ za::Vector<Family> families()
          "a step of seat::FramePass (vr_framestep.hpp): WorldStep for what the players share, SeatStep for each one's own",
          "if (st.frame == host_framecount)\n",
          "if (st.frame == host_framecount - 1)\n"},
+        // Outside data and text (ARCHITECTURE_GUARDS.md 3.9). A server's number used as an index: past the list's end, or
+        // -1 where the message ended there. Allowed: readers that look at it and drop that one thing.
+        {"msg-index",
+         "engine",
+         {{R"(\bMSG_Read(?:Byte|Short|Long|Char)\s*\(\s*\))", false, "M"}},
+         {{"MSG_Read"}},
+         "MSG_ReadIndex (bytes, limit, what), or MSG_TryIndex where the reader refuses in its own way (common.h)",
+         "\tslot = MSG_ReadByte ();\n\tif (slot >= cl.maxclients)\n\t\treturn;\n\tcl.scores[slot].frags = 0;\n",
+         "\tslot = MSG_ReadIndex (1, cl.maxclients, \"frags\");\n\tcount = MSG_ReadByte ();\n\tcl.scores[slot].frags = count;\n",
+         rawIndex},
+        // A map's file name "a;quit" ran quit: a name in a command's text goes through one function.
+        {"command-name",
+         "engine",
+         {{R"(\b(?:Cbuf_AddText|Cbuf_InsertText|Cmd_ExecuteString|runCommand)\s*\()", false, "Cr"},
+          {R"(\bva\s*\(\s*"[^\n]*\\n")", false, "v"}},
+         {{"Cbuf_", "Cmd_Exec", "runCommand", "va(", "va ("}},
+         "Cmd_Quote (name) for the %s (cmd.h)",
+         "Cbuf_AddText(\"disconnect; map \" + name);\n",
+         "Cbuf_AddText(va(\"map %s\\n\", Cmd_Quote(name)));\n",
+         rawCommandName},
     };
 }
 

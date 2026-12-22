@@ -41,6 +41,7 @@ typedef struct edict_s
 	// QVR: debug queries leave simulation state untouched
 
 	float		freetime;		/* sv.time when the object was freed */
+	unsigned int	vr_life;	/* QVR: which entity this is of all that ever had an edict (ED_NewLife; vr/vr_entref.hpp) */
 	double		thinkcount;		/* QVR: its thinks run (SV_RunThink; the game's thinkcount: the armed grunts' census) */
 	unsigned char	thinkdefer;	/* QVR: server frames its due think has waited (vr_think_spread: VR_ThinkSpreadDefer) */
 	// QVR BEGIN: self-validating cached classname classification (vr_entclass.hpp)

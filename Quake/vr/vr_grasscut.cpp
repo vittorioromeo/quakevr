@@ -1371,7 +1371,7 @@ void testFrame()
                     check(tryCut(weed), va("weed on the same floor at %.2f %.2f %.2f takes a cut", weed.x, weed.y, weed.z));
                 }
                 next(TestStep::Load);
-                Cbuf_AddText(va("map %s\n", t.map.cStr()));
+                Cbuf_AddText(va("map %s\n", Cmd_Quote(t.map.cStr())));
                 return;
             }
             if (!q_strcasecmp(map, "e1m3"))

@@ -2639,7 +2639,7 @@ void test_f()
     test.map      = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m2"};
     test.oldLevel = vr_amb_webs.value;
     Cvar_SetValueQuick(&vr_amb_webs, 2.f);
-    Cbuf_AddText(va("map %s\n", test.map.cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(test.map.cStr())));
     testGo(Step::Load);
 }
 
@@ -3143,7 +3143,7 @@ void testFrame()
                     check(false, "a whole web to try Burning Glow 0 at");
                 }
             }
-            Cbuf_AddText(va("map %s\n", test.map.cStr()));
+            Cbuf_AddText(va("map %s\n", Cmd_Quote(test.map.cStr())));
             testGo(Step::Reload);
             return;
         }

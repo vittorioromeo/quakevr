@@ -262,7 +262,7 @@ extern "C" int VR_CanChangeCampaignMap(const char* map)
     const bool hubPortal = !ZA_STRCMP(map, "start") && qvr::hubmark::chosenHere() >= 0;
     if (VR_IsVrMap(map) && VR_ActiveCampaign() != 0)
     {
-        Cbuf_InsertText(va("vr_campaign_hub %s\n", map));
+        Cbuf_InsertText(va("vr_campaign_hub %s\n", Cmd_Quote(map)));
         return 0;
     }
     int requested = VR_ActiveCampaign();

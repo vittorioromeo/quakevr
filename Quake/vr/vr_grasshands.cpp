@@ -1279,7 +1279,7 @@ void test_f()
     {
         Cvar_SetValueQuick(&vr_grass, 1.f);
     }
-    Cbuf_AddText(va("map %s\n", test.map.cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(test.map.cStr())));
 }
 
 void info_f()

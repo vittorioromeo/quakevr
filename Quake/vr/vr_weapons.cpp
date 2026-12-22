@@ -1189,7 +1189,7 @@ int setConverted(int slot, Key key, float value)
         Cvar_SetQuick(&var, var.default_string);
         return 0;
     }
-    Cvar_SetQuick(&var, va("%.6g", value));
+    Cvar_SetValueQuick(&var, value); // (never an exponent: Q_atof read 3e-06 as 3)
     return 1;
 }
 

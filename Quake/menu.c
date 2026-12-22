@@ -1298,7 +1298,7 @@ void M_LevelStart (const char *map, int skill)
 	Cbuf_AddText ("deathmatch 0\n");
 	Cbuf_AddText ("coop 0\n");
 	Cbuf_AddText ("campaign 0\n");
-	Cbuf_AddText (va ("map \"%s\"\n", map));
+	Cbuf_AddText (va ("map %s\n", Cmd_Quote (map))); // QVR: Cmd_Quote
 }
 
 void M_NewGameStart (void)
@@ -2306,7 +2306,7 @@ void M_Skill_Key (int key)
 		Cbuf_AddText ("deathmatch 0\n"); //johnfitz
 		Cbuf_AddText ("coop 0\n"); //johnfitz
 		Cbuf_AddText ("campaign 0\n");
-		Cbuf_AddText (va ("map \"%s\"\n", m_skill_mapname));
+		Cbuf_AddText (va ("map %s\n", Cmd_Quote (m_skill_mapname)));
 		// QVR END
 		break;
 	}
@@ -2586,7 +2586,7 @@ void M_Setup_Key (int k)
 
 		// setup_cursor == SETUP_ACCEPT_ROW (OK) // QVR: (was 4)
 		if (Q_strcmp(cl_name.string, setup_myname) != 0)
-			Cbuf_AddText ( va ("name \"%s\"\n", setup_myname) );
+			Cbuf_AddText ( va ("name %s\n", Cmd_Quote (setup_myname)) ); // QVR: Cmd_Quote
 		if (Q_strcmp(hostname.string, setup_hostname) != 0)
 			Cvar_Set("hostname", setup_hostname);
 		// QVR: fxhsl: (was splitmenu2's hue set here: the colour's rows set it at once)
@@ -6206,7 +6206,7 @@ void M_LanConfig_Key (int key)
 			IN_Activate();
 			key_dest = key_game;
 			m_state = m_none;
-			Cbuf_AddText ( va ("connect \"%s\"\n", lanConfig_joinname) );
+			Cbuf_AddText ( va ("connect %s\n", Cmd_Quote (lanConfig_joinname)) ); // QVR: Cmd_Quote
 			break;
 		}
 
@@ -6218,7 +6218,7 @@ void M_LanConfig_Key (int key)
 			IN_Activate();
 			key_dest = key_game;
 			m_state = m_none;
-			Cbuf_AddText ( va ("connect \"@%s\"\n", lanConfig_roomcode) );
+			Cbuf_AddText ( va ("connect %s\n", Cmd_Quote (va ("@%s", lanConfig_roomcode))) );
 			break;
 		}
 		// QVR END
@@ -6862,7 +6862,7 @@ void M_GameOptions_Key (int key)
 			Cbuf_AddText ( va ("maxplayers %u\n", maxplayers) );
 			SCR_BeginLoadingPlaque ();
 
-			Cbuf_AddText (va ("map \"%s\"\n", M_GameOptions_MapName ())); // QVR (splitmenu3): an episode's level or a map chosen from the list
+			Cbuf_AddText (va ("map %s\n", Cmd_Quote (M_GameOptions_MapName ()))); // QVR (splitmenu3): an episode's level or a map chosen from the list
 
 			return;
 		}

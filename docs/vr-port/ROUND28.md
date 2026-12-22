@@ -18536,3 +18536,15 @@ An edit of the QuakeC VM's struct recompiled nearly the whole game: 1,382 of the
   or an armed monster's from the first seat that draws it (`SharedFx::LanceCharge`).
 - **Tests:** `vr_seat_render_test 2 guns` has a step with seat 2 firing, and checks heat, its copy's heat and the smoke.
 - **The co-op arena** tells who falls "YOU ARE DOWN" at the fall too (`VR_ARENA_Fell`, from PlayerDie); mp_arena checks it.
+
+## refs: outside data, exact saves, entities that are gone (branch agent/review1222w12-refs, 2026-12-22)
+
+- **Steps 10 and 11 of ARCHITECTURE_GUARDS.md**: `MSG_ReadIndex`/`MSG_TryIndex`, `Cmd_Quote`, `COM_ExactFloats`, `EntRef` and
+  `PerEdict<T>` (`vr_entref.hpp`); the source rules `msg-index` and `command-name`. What is left out and why is there.
+- **A save keeps every number exactly.** "%f" had 6 decimals: 0.0000004 came back as 0, 0.12345679 as 0.123457.
+- **A gun setting under 0.0001 no longer jumps:** the sight alignment wrote 0.000003 degrees as "3e-06", read as 3.
+- **A damaged or hostile server** can't make the client read past the model list (a "//st" line) or the palette.
+- **A map called `a b` or `x;quit`** starts, saves and changes level from every place that asks for it, `changelevel` in a
+  map's own exits among them.
+- **Navigation:** a removed monster's path and its place round the player are given up at once, not up to half a second later.
+- **Test:** `vr_outside_test` (on a map for the entities' part).

@@ -964,7 +964,7 @@ void describeLaunch(LaunchSave& l)
 // package (Host_Loadgame_f), and sets the run from its `// qvr_run` line (runsetup::onLoadGame).
 void loadNext(const char* relname)
 {
-    Cbuf_InsertText(va("load \"%s\"\n", relname));
+    Cbuf_InsertText(va("load %s\n", Cmd_Quote(relname)));
     if (qvr::campaign::loadNeedsDisconnect())
     {
         Cbuf_InsertText("disconnect\nmaxplayers 1\ndeathmatch 0\ncoop 0\n");
@@ -1160,7 +1160,7 @@ extern "C" void VR_AutosaveLoad(int i)
         return;
     }
     Con_Printf("Load Autosave: %s\n", saveIndex.autosaves[i].relname);
-    Cbuf_InsertText(va("load \"%s\"\n", saveIndex.autosaves[i].relname)); // (next, before any command queued)
+    Cbuf_InsertText(va("load %s\n", Cmd_Quote(saveIndex.autosaves[i].relname))); // (next, before any command queued)
 }
 
 extern "C" int VR_SaveMenuLabel(const char* path, char* out, za::SizeT size)

@@ -1873,7 +1873,8 @@ void replayMock()
         motionReviewSay("Replay drives the tracking: the mock headset only (in the headset: Play Ghost)", false);
         return;
     }
-    Cbuf_InsertText(va("vr_motion_play \"%s\" watch\n", files::generic(pathOf(*t)).cStr())); // (next: before a script's rest)
+    Cbuf_InsertText(
+        va("vr_motion_play %s watch\n", Cmd_Quote(files::generic(pathOf(*t)).cStr()))); // (next: before a script's rest)
     motionReviewSay("replaying " + t->name + " in the mock headset", true);
 }
 

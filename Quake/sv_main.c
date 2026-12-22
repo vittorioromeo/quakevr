@@ -2284,6 +2284,7 @@ static void SV_SpawnServerRun (const char *server)
 	{
 		ent = EDICT_NUM(i+1);
 		svs.clients[i].edict = ent;
+		ED_NewLife (ent); // QVR
 	}
 
 	sv.state = ss_loading;

@@ -807,3 +807,23 @@ frame-test Quake/vr/vr_weaponfx.cpp 1  # as found
 frame-test Quake/vr/vr_wetlights.cpp 1  # as found
 frame-test Quake/vr/vr_worldui.cpp 1  # as found
 frame-test Quake/vr/vr_wounds.cpp 1  # as found
+
+# --- msg-index: use MSG_ReadIndex, or MSG_TryIndex (common.h)
+msg-index Quake/cl_parse.c 2  # a message's number, looked at at once; a model number's high byte, looked at whole
+msg-index Quake/vr/vr_arenaxray.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_climbrope_view.cpp 1  # a key of maps, no array
+msg-index Quake/vr/vr_collectfx.cpp 2  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_coopmarkers.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_drawblend.cpp 2  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_hitreact.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_humlook.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_lancecharge.cpp 2  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_mpavatar.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_navfollow_client.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_netmove_client.cpp 1  # a ring: masked to its size
+msg-index Quake/vr/vr_netragdoll.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_playercolour.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_view.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_voicechat.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_voicerelay.cpp 1  # a test's own reader: looked at
+msg-index Quake/vr/vr_weaponfx.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)

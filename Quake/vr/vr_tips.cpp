@@ -702,11 +702,6 @@ void drawShowing()
 
 [[nodiscard]] MapTip& clientTip(int handle)
 {
-    if (handle < 0 || handle >= maxMapTips)
-    {
-        Host_Error("svc_quakevr: bad tip handle %d", handle);
-    }
-
     if (handle >= static_cast<int>(mapTips.size()))
     {
         mapTips.resize(static_cast<za::SizeT>(handle) + 1);
@@ -784,7 +779,7 @@ void fired(int handle)
 
 void clientParse(int subcmd)
 {
-    const int handle = MSG_ReadShort();
+    const int handle = MSG_ReadIndex(2, maxMapTips, "svc_quakevr: tip");
     MapTip&   mt     = clientTip(handle);
 
     switch (subcmd)

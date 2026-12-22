@@ -657,7 +657,7 @@ void permanentTest_f()
         if (!testFolderLoaded())
         {
             Cvar_Set("vr_toolgun_permanent_dir", "permanent_test"); // (never the shipped files)
-            Cbuf_InsertText(va("map %s\n%s start\n", sv.name, testName));
+            Cbuf_InsertText(va("map %s\n%s start\n", Cmd_Quote(sv.name), testName));
             return;
         }
         // A clean file (the last run's entries gone) and the map again without them.
@@ -665,8 +665,11 @@ void permanentTest_f()
         permanentState.next = 1;
         (void)writeFile();
         const char* map = sv.name;
-        Cbuf_AddText(
-            va("map %s\n%s make\nwait\nwait\n%s check new 5\nmap %s\n", map, testName, testName, map)); // (a ladder's brushes: the next frame)
+        Cbuf_AddText(va("map %s\n%s make\nwait\nwait\n%s check new 5\nmap %s\n",
+                        Cmd_Quote(map),
+                        testName,
+                        testName,
+                        Cmd_Quote(map))); // (a ladder's brushes: the next frame)
         Cbuf_AddText(
             va("%s check reload 5\nsave permtest_a\n%s add\n%s check added 6\n"
                "load permtest_a\n%s check load 6\nsave permtest_b\nload permtest_b\n%s check load_again 6\n"
@@ -677,7 +680,7 @@ void permanentTest_f()
                testName,
                testName,
                testName,
-               map,
+               Cmd_Quote(map),
                testName));
         Cbuf_AddText(
             va("%s move\n%s settled\nmap %s\n%s check moved 5\n"
@@ -685,9 +688,9 @@ void permanentTest_f()
                "disconnect\ncoop 0\nmaxplayers 1\n%s done\n",
                testName,
                testName,
-               map,
+               Cmd_Quote(map),
                testName,
-               map,
+               Cmd_Quote(map),
                testName,
                testName));
         return;
@@ -931,11 +934,11 @@ void loadStageEnd()
     const char* map = sv.name;
     if (!ZA_STRCMP(stage, "load"))
     {
-        Cbuf_AddText(va("screenshot\n%s watch map\nmap %s\n", loadTestName, map));
+        Cbuf_AddText(va("screenshot\n%s watch map\nmap %s\n", loadTestName, Cmd_Quote(map)));
     }
     else if (!ZA_STRCMP(stage, "map"))
     {
-        Cbuf_AddText(va("%s watch changelevel\nchangelevel %s\n", loadTestName, map));
+        Cbuf_AddText(va("%s watch changelevel\nchangelevel %s\n", loadTestName, Cmd_Quote(map)));
     }
     else
     {
@@ -1023,7 +1026,7 @@ void loadTest_f()
         if (!testFolderLoaded())
         {
             Cvar_Set("vr_toolgun_permanent_dir", "permanent_test"); // (never the shipped files)
-            Cbuf_InsertText(va("map %s\n%s start\n", sv.name, loadTestName));
+            Cbuf_InsertText(va("map %s\n%s start\n", Cmd_Quote(sv.name), loadTestName));
             return;
         }
         // A clean file, the map again without them; the four made, a save (a ladder's brushes: the next frame), loaded.
@@ -1031,7 +1034,7 @@ void loadTest_f()
         permanentState.next = 1;
         (void)writeFile();
         Cbuf_AddText(va("map %s\n%s make\nwait\nwait\nsave permload\n%s watch load\nload permload\n",
-                        sv.name,
+                        Cmd_Quote(sv.name),
                         loadTestName,
                         loadTestName));
         return;

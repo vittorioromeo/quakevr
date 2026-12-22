@@ -1,6 +1,7 @@
 // vr_navfollow.cpp -- the navmesh follower and vr_nav_follow (vr_navfollow.hpp; docs/vr-port/NAVMESH.md, section 22).
 
 #include "vr_connection.hpp"
+#include "vr_entref.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_navfollow_path.hpp"
 #include <stdlib.h>
@@ -63,7 +64,7 @@ constexpr float botStopPlayer = 48.f; // a bot walking to a player stands this f
 
 struct Bot
 {
-    int     goal = 0; // the goal's edict number its plan is for (0: none)
+    EntRef  goal; // the one its plan is for
     Plan    plan;
     Steer   steer;
     za::U32 serial = 0; // its plan's (a new one: the steering starts again)
@@ -376,10 +377,10 @@ glm::vec3 botStep(const edict_t* bot, const edict_t* goal, int what)
         b = {};
         return feet;
     }
-    if (goalNum != b.goal)
+    if (b.goal != EntRef{goal})
     {
         b      = {};
-        b.goal = goalNum;
+        b.goal = EntRef{goal};
     }
     if (replan(b.plan, bot, goal, now))
     {
