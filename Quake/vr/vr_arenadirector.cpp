@@ -955,7 +955,7 @@ float guarantee(Rng& rng, int w, float budget)
         {
             const Block& g   = weapon(k);
             const int    row = static_cast<int>(g.num("row", -1));
-            if (row < 0 || run.offered[k] || !run.rowOk[row])
+            if (row < 0 || row >= gunRows || run.offered[k] || !run.rowOk[row])
             {
                 continue;
             }
