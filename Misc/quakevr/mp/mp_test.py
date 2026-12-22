@@ -13831,6 +13831,13 @@ def holstersway(s):
                 worst = far
         return worst, pieces
 
+    def stands(since):
+        """B has seen A stop and stay put for half a second. The first mp_stop alone can be a gap between two of his
+        steps (busy PC: dozens of mp_move/mp_stop a few ms apart); the next way then began with A still moving, B had no
+        mp_move to print for it, and one of the four was missed."""
+        wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since, "B sees A stop")
+        b.quiet(r"mp_(move|stop): .*ent=%d self=0" % ea, 0.5, 20, "A standing in B's view")
+
     most, rest = {}, {}
     for sliders, cmd in (("both A's sliders at 1 (origin/next's motion)", "vr_body_motion_vr 1; vr_body_holster_sway 1"),
                          ("A's sliders at 0.5 and 0.25", "vr_body_motion_vr 0.5; vr_body_holster_sway 0.25")):
@@ -13841,7 +13848,7 @@ def holstersway(s):
         a.cmd("vr_mock_stick off 0 1")
         wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A step off")
         a.cmd("vr_mock_stick off 0 0")
-        wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+        stands(since_b)
         still, pieces = None, 0
         for _ in range(20):  # (A's calibration at B, B's copy posed at A, A at rest: a definite end)
             still, pieces = sample("standing", 1)
@@ -13857,7 +13864,7 @@ def holstersway(s):
             moved += 1 if wait_quietly(b, r"mp_move: .*ent=%d self=0" % ea, 10, since_b, "B sees A %s" % label) else 0
             worst, pieces = sample(label, 4)
             a.cmd("vr_mock_stick off 0 0")
-            wait_quietly(b, r"mp_stop: .*ent=%d self=0" % ea, 10, since_b, "B sees A stop")
+            stands(since_b)
             notes.append("%s %s" % (label, "none" if worst is None else "%.3f" % worst))
             most[sliders] = max(most[sliders], worst if worst is not None and pieces >= 4 else 9.0)
         s.check("%s: B has seen A move off each time (strafing left and right, running forth and back)" % sliders,
