@@ -815,8 +815,8 @@ void clearPacked(Product p)
 
 } // namespace qvr::diskcache
 
-// vr_model_cache_clear (Debug > Startup): the packed products' folders removed (the models' dequantised poses and skin
-// edges): the next loads make them again, as a first start does.
+// vr_model_cache_clear (Debug > Profiling and Memory): the packed products' folders removed (the models' dequantised
+// poses and skin edges): the next loads make them again, as a first start does.
 extern "C" void VR_ModelCacheClear_f(void)
 {
     const Product packed[] = {Product::Dequant, Product::SkinEdges};

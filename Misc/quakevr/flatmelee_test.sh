@@ -15,7 +15,7 @@
 #      hurts a fresh knight as hard (it missed: the melee rules took the strike for a wave; a button's blow is deliberate);
 #   9. the swing's end on the crosshair's ray (what the ray hits, clamped to the arm's reach): the axe's and the
 #      shotgun's hands under 1.5 units beside it;
-#  10. a grunt 16 ahead shoved (the hands pass through it on their way back, vr_flat_shove_pass_bodies): read every few
+#  10. a grunt 16 ahead shoved (the hands pass through it on their way back): read every few
 #      frames from the landing, it never comes back towards him and ends over 30 units further than it was.
 # Every wait is a blow's own frames at 72 a second (a shove 0.4 s: 29, and its 0.8 s cooldown: 58; a punch 0.6 s: 44; a
 # swing 0.79 s: 57) with some to spare; the run ends on the probe's own "flatmelee: done" line. Prints PASS/FAIL per

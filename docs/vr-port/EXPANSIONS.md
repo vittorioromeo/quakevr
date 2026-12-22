@@ -20,7 +20,7 @@ as status 1, were retired 2026-11-02).
 `vr_pack_status` and Debug > Reports > Mission Pack Status print the result and restoration advice. Unavailable hub
 buttons show their state, refuse selection, and campaign map/start requests report the missing pack before spawn.
 
-`QC/vr_packutil.qc` centralizes availability policy so later campaign-specific implementations can extend it.
+`Quake/game/vr_packutil.cpp` centralizes availability policy so later campaign-specific implementations can extend it.
 Guards cover global precaches, pack spawn functions, dispensers, ammo boxes, weapon/item ownership, random drops,
 Rogue monster variants and secondary ammo, restored level parms, and torch-to-lava nail conversion/tests. Missing
 resources are never represented by model aliases or native-support stubs. Shared Honey candle resources are checked
@@ -54,7 +54,7 @@ base-only range/tutorial, and each pack's weapons/monsters and portal selection.
 
 At the initial audit baseline, both mission packs were mandatory for the merged VR progs, including when playing the base campaign.
 `Quake/vr/vr_gamedir.cpp` automatically layers installed `hipnotic` and `rogue` below `quakevr`, but detects only
-whether their directories exist. `QC/world.qc` unconditionally precaches their models; `QC/weapons.qc:W_Precache`
+whether their directories exist. `Quake/game/world.cpp` unconditionally precaches their models; `Quake/game/weapons.cpp:W_Precache`
 unconditionally precaches their sounds. The launcher and installation documentation describe the packs as optional,
 which does not match the measured behavior.
 
@@ -361,7 +361,7 @@ end/dm1 maps and sidecars are isolated by descriptor. Optional pack brush models
 such as `maps/b_explob.bsp`, remain available. Exact resolved root/archive provenance is retained by file lookup,
 including duplicate basedirs, and relit replacements use that source folder's namespace.
 
-- `vr_campaign_menu`: the selector, also available from the main menu's Select Campaign, VR Settings and the hub board.
+- `vr_campaign_menu`: the selector, also available from the main menu's Select Campaign, Options and the hub board.
 - `vr_campaign_status`: all six data/readiness results, source roots, start maps and schemas.
 - `vr_campaign_select <folder>`: starts a ready campaign; missing/corrupt/native-in-progress choices are refused before spawn.
 - `vr_campaign_native <folder>`: explicit developer native launch, with a gameplay/progression-incomplete warning.
@@ -398,9 +398,9 @@ Scratch to remove after integration: `campaign-tests/`, `quakevr/campaign_contex
 
 Dopa, MG1 and MG3 remain **native support in progress**. This shipment implements environment semantics;
 it does not enable a campaign merely because its BSPs now load. Source snapshot/license are recorded in
-`OFFICIAL_QC_SOURCE.md` and `QC/COPYING-rerelease.txt`; imported files retain the original notices.
+`OFFICIAL_QC_SOURCE.md`; imported files retain the original notices.
 
-`QC/vr_mg_*.qc` supplies authored fixed brush explosions/target activation, solid and non-solid bobbing,
+`Quake/game/vr_mg_*.cpp` supplies authored fixed brush explosions/target activation, solid and non-solid bobbing,
 tossed/cascaded/shattered brushes, continuous rotation and acceleration, fog definitions/triggers/axis fades,
 light-style ramps and gas flames, ambient loops, embers/teleporter effects, decorative corpse poses/models and
 MG3 segmented ropes. Helpers use the `MG_` prefix; mapper fields/classnames retain their authored names.
@@ -627,7 +627,7 @@ retained earlier findings remain unassigned. The supported campaign also returns
 
 Audit steps 6/8 now include source-backed shared behavior from upstream MG1/MG3
 `triggers.qc`, `misc_fx.qc`, `misc.qc`, `subs.qc`, `buttons.qc` and `doors.qc`.
-The licensed implementation is `QC/vr_mg_triggers.qc`; existing VR trigger, button,
+The licensed implementation is `Quake/game/vr_mg_triggers.cpp`; existing VR trigger, button,
 door and delayed-target paths dispatch to native behavior only in official context.
 MG1/MG3 still require developer bypass and remain unready. Hub/runes/electrode/horde
 and Dawn-specific gameplay belong to later work; this does not grant campaign readiness.
@@ -688,7 +688,7 @@ correction exits normally and does not claim a runtime hang fix.
 
 ## Native Machine hub/runes and electrode puzzle (mghub, 2026-10-06)
 
-Audit step8 is implemented in `QC/vr_mg_hub.qc` from upstream MG1
+Audit step8 is implemented in `Quake/game/vr_mg_hub.cpp` from upstream MG1
 `map_specific/hub.qc`, `items_runes.qc`, `map_specific/mge2m2.qc` and the narrow
 client progression rules. The upstream GPL notice is retained. All behavior is scoped
 to campaign4; MG1/MG3 native readiness remains false. Horde, remaining shared
@@ -957,7 +957,7 @@ missing classnames/keys read-only (after M3-04: 42 classes, 1,328 placements; 10
 parm10..15 (upgrade masks, bloody weapons) live in the new extended parms 51..56 (engine slots 17..56), never in VR's
 hand/holster slots; every health/ammo cap goes through `VR_MaxAmmo`/`VR_MaxHealth`/`VR_MegaHealthCap`, unchanged
 for the other campaigns, MG3's 50/50/100/20/100 + 10 per upgrade (mega 500) for campaign 5. `item_upgrade_*`
-(`QC/vr_mg3_upgrades.qc`, adapted from `mg3_upgrades.qc`) are physical holster pickups: first take per map raises
+(`Quake/game/vr_mg3_upgrades.cpp`, adapted from `mg3_upgrades.qc`) are physical holster pickups: first take per map raises
 and fills, a revisit's says so only (faded). Tests: Debug > Tests > Dawn of the Machine Tests (`vr_mg3_test` 1
 report, 2 seed masks, 3 add a bit, 4 capacity check in any campaign, 5 take this map's upgrades). Measurements:
 archive/ROUND21.md, "Dawn of the Machine (MG3): foundation". The six MG3 decisions (plan section 4) were unanswered when these
@@ -967,7 +967,7 @@ tasks were built, so they use the defaults (official base health 50 and caps); V
 ## Dawn of the Machine world and progression (mg3b, 2026-10-07)
 
 Phase B of [MG3.md](MG3.md) (M3-05..10). Measurements: archive/ROUND21.md, "Dawn of the Machine (MG3): world and
-progression". Map triggers (`QC/vr_mg3_triggers.qc`): `trigger_always`, `trigger_door_relay`,
+progression". Map triggers (`Quake/game/vr_mg3_triggers.cpp`): `trigger_always`, `trigger_door_relay`,
 `trigger_teleport_silent` (VR: carried things come along), `trigger_multitouch`, `trigger_explosion_repeater`,
 `trigger_music`, `trigger_heal`, and upstream's unplaced `trigger_doorgroup_relay`, `trigger_quad`,
 `trigger_relay_killmonster`; they need no MG3 data, so every campaign has them. Debug > Tests > Dawn of the Machine
@@ -975,7 +975,7 @@ Tests: Map Triggers Check (`vr_mg3_test 6`) and Explosion Repeaters Check (`7`),
 Monster keys: `health_target` (with `trigger_health_relay`) and `aggro_target` (off unless `vr_mg3_aggro_groups 1`:
 upstream ships it commented out); `trigger_lore` texts by VR's centre print, kept 3 s after leaving; KEX's worldspawn
 `fog_sky_factor` is read as `skyfog`. Monster Keys and Lore Check: `vr_mg3_test 8`.
-Items (`QC/vr_mg3_items.qc`): armour shards, the two draughts (rings moving the player up/down or to a destination),
+Items (`Quake/game/vr_mg3_items.cpp`): armour shards, the two draughts (rings moving the player up/down or to a destination),
 the lava suit (lava/slime immunity) and the hell knight's head (Bloody Nightmare on and discovered for good:
 `vr_mg3_bn_discovered`); MG3's SPAWNED and DROPTOFLOOR_DISABLE item flags in campaign 5. Items Check:
 `vr_mg3_test 9`.
@@ -1021,13 +1021,13 @@ training dummy type 21. Spawner Things 30..36.
 Tests: Debug > Tests > Dawn of the Machine Monsters (`vr_mg3_mtest`). Measurements: archive/ROUND21.md, "Dawn of the Machine
 (MG3): monsters".
 
-**Shub-Niggurath** (M3-26, `monster_oldone_new`, boss2; `QC/vr_mg3_shub.qc`): id's Shub model, 12000 health, killable
+**Shub-Niggurath** (M3-26, `monster_oldone_new`, boss2; `Quake/game/vr_mg3_shub.cpp`): id's Shub model, 12000 health, killable
 through four phases (her first wound, then 3/4, 1/2, 1/4 of her health), each change a thrash (immune) and a sphere of
 spheres; volleys of diamonds, autoguns, and by phase her children: lobbed plasma (splashes that call lightning and
 blow up), a sweeping lightning beam, eyes that spiral spheres at you (counted), a seeker eye. Killed: the lights out, a
 burst of gibs, the final text and the credits. Anywhere with MG3's data: Debug spawner Things 60 (free: ends nothing),
 62 an eye, 63 the seeker; training dummy 50/51. Tests: Debug > Tests > Dawn of the Machine: Shub (`vr_mg3_shubtest`).
-**Shub zombies and pillars** (M3-27, `QC/vr_mg3_shub_zombie.qc`): she raises Quake's zombies (Quake VR's, rig and gore
+**Shub zombies and pillars** (M3-27, `Quake/game/vr_mg3_shub_zombie.cpp`): she raises Quake's zombies (Quake VR's, rig and gore
 included) at boss2's 36 `info_szombie_spawn`, up 7 s later, at most 33; its 8 `func_breakable` pillars sink 20 units a
 hit, so her attacks bring them down over the fight. Debug spawner Thing 61: a shub zombie.
 Measurements: archive/ROUND21.md, "Dawn of the Machine (MG3): the Shub finale".
@@ -1036,8 +1036,8 @@ Measurements: archive/ROUND21.md, "Dawn of the Machine (MG3): the Shub finale".
 
 Phase E of [MG3.md](MG3.md). `bash Misc/quakevr/mg3_route_test.sh <agent> [main] [bn] [exits]` reproduces
 the whole campaign headless on the owned rerelease data (`vr_campaign_native mg3`, `-nomapindex -noaddons`, skill 1;
-steps and checks in `mg3_route_test.py`, the game side in `QC/vr_mg3_test.qc` requests 31..38 and 100+ and the shared
-route driver of `QC/vr_mg_hub_test.qc`). As in MG1's sweep, each exit is the map's real `trigger_changelevel`: the
+steps and checks in `mg3_route_test.py`, the game side in `Quake/game/vr_mg3_test.cpp` requests 31..38 and 100+ and the shared
+route driver of `Quake/game/vr_mg_hub_test.cpp`). As in MG1's sweep, each exit is the map's real `trigger_changelevel`: the
 player is put inside its volume and the engine's own touch runs the changelevel; intermissions, finale texts and deaths
 are left with real jump presses. A first visit saves on arrival, loads that save, dies for real (the respawn autoloads
 it) and only then leaves; the three reports must agree.

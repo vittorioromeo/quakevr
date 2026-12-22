@@ -2,7 +2,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Round.hpp"
 
-// vr_menu_pages.inc -- VR Settings pages, included by vr_menu.cpp. The long ones are split into pages of a screenful
+// vr_menu_pages.inc -- the VR menu's pages, included by vr_menu.cpp. The long ones are split into pages of a screenful
 // or so (Graphics in seven).
 
 [[nodiscard]] za::Vector<Item> pageMenuSettings()
@@ -133,7 +133,8 @@
 [[nodiscard]] za::Vector<Item> pageCrosshairSettings()
 {
     return {
-        open("Crosshair: VR Settings", pageIndex(pageVrsHudHapticsSound)).help("The crosshair's kind is on VR Settings."),
+        open("Crosshair: Options", pageIndex(pageVrsHudHapticsSound))
+            .help("The crosshair's kind is on Options > HUD, Haptics and Sound."),
         row(opt::vr_crosshair_depth),
         row(opt::vr_crosshair_size),
         row(opt::vr_crosshair_alpha),
@@ -557,7 +558,7 @@
         row(opt::vr_slide_stick_threshold),
         row(opt::vr_slide_stick_angle),
         row(opt::vr_stick_up),
-        row(opt::vr_crouch_button), // (crouchtut: also on VR Settings > Controls and Seated Play)
+        row(opt::vr_crouch_button), // (crouchtut: also on Options > Locomotion and Controls and Seated Play)
         row(opt::vr_seated_crouch_depth),
         row(opt::vr_slide_body),
         row(opt::vr_slide_legs),
@@ -565,12 +566,12 @@
         row(opt::vr_slide_camera_time),
         row(opt::vr_walljump),
         header("Desktop Screen Play"),
-        action("Flat Keys (Options > Controls)", []() { M_Menu_Keys_At("vr_flat_key_lean_left"); })
+        action("Flat Keys (Key Setup)", []() { M_Menu_Keys_At("vr_flat_key_lean_left"); })
             .help("The keys flat play reads itself (leans, swap, grab, shove, punch, reload, drop, grenade, bullet time, flashlight, holster menu...) "
-                  "are in Options > Controls, their own group at the end of the keyboard's list: rebind or clear them there as any bind. "
+                  "are in Key Setup (Options > Keyboard, Mouse and Controller), their own group at the top of the list: rebind or clear them there as any bind. "
                   "A key that is both a flat key and a bind is marked !: in flat play the flat key wins."),
         action("Reset Flat Keys", []() { VR_FlatKeysReset(); })
-            .help("Every flat key (Options > Controls, the Quake VR (flat screen) group) back to its default."),
+            .help("Every flat key (Key Setup's Quake VR (flat screen) group) back to its default."),
         // (Ironwail's niche mouse rows, from Options > Keyboard, Mouse and Controller: optfix)
         classic("OPT_ALWAYSMLOOK").flatOnly().help("The mouse looks around (off: it moves you forward and back)."),
         classic("OPT_LOOKSTRAFE").flatOnly().help("With the mouse look key held, the mouse steps sideways."),
@@ -875,7 +876,7 @@ void matchControllerPreview()
         glm::vec3 d;
         if (!s.valid || !vrActive() || !view::previewGripMove(s, hand, d))
         {
-            Con_Printf("Match Controller Preview: the %s hand isn't drawn jointed (Jointed Hand on, in the game)\n",
+            Con_Printf("Match Controller Preview: the %s hand isn't drawn: try again in a map, with that hand tracked\n",
                        hand == HAND_MAIN ? "main" : "off");
             continue;
         }
@@ -1117,8 +1118,8 @@ void resetHandMoves()
         row(opt::vr_weaponwheel_size),
         row(opt::vr_weaponwheel_distance),
         header("Thrown and Dropped Weapons"),
-        open("Throw Damage: Weapon Damage", pageIndex(pageWeaponDamage))
-            .help("The damage of thrown weapons is on Combat > Weapon Damage (All Throws)."),
+        open("Weapon Damage", pageIndex(pageWeaponDamage))
+            .help("What each weapon's shots and blows do. Thrown weapons: Debug > Tunables (Thrown Weapons)."),
         row(opt::vr_weapondrop_particles),
         header("Magnetic Holsters"),
         row(opt::vr_magholster),
@@ -1652,7 +1653,7 @@ void resetHandMoves()
         row(opt::vr_ammo_pouch_counter),
         row(opt::vr_ammo_screen_text_white),
         row(opt::vr_ammo_pouch_leg_follow),
-        // (VR Settings had these until the author's note of 2026-10-22: "too fine-grained" for the basic settings.)
+        // (Options had these until the author's note of 2026-10-22: "too fine-grained" for the basic settings.)
         header("Ammo Pouch Wobble"),
         row(opt::vr_ammo_pouch_wobble_each),
     };
@@ -1721,7 +1722,7 @@ void resetHandMoves()
     za::Vector<Item> out = {
         info(gfxpresets::menuStateLine),
         open("Presets", pageIndex(pageGraphicsPresets))
-            .help("Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on VR Settings."),
+            .help("Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on Options."),
         header("Image"),
         row(opt::vid_fsaa).unavailableBecause(msaaRowsOff()), // (dlssopts: TAA or DLSS in its place)
         row(opt::vid_fsaamode).unavailableBecause(msaaRowsOff()),
@@ -2399,8 +2400,8 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
 [[nodiscard]] za::Vector<Item> pageHudConfiguration()
 {
     return {
-        open("HUD and Status Bar Hand: VR Settings, Body and Display", pageIndex(pageVrsHudHapticsSound))
-            .help("The HUD's kind is on VR Settings; the status bar's hand on Body and Display."),
+        open("HUD and Status Bar Hand: Options, Body and Display", pageIndex(pageVrsHudHapticsSound))
+            .help("The HUD's kind is on Options > HUD, Haptics and Sound; the status bar's hand on Body and Display."),
         row(opt::vr_hud_scale),
         row(opt::vr_sbar_offset_x),
         row(opt::vr_sbar_offset_y),

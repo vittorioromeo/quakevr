@@ -152,7 +152,7 @@ static void QueueClear (dgrmqueue_t *q)
 // never sent to that port, so the probe gets in only through a forward (or a router that lets anything in): it arrives
 // -> reachable (anyone can join, a player behind a symmetric NAT too); ROOM_PROBING (the probe sent) and no probe
 // within ROOM_PROBE_WAIT -> not reachable (room codes still work for most players: hole punching); a version 2 service
-// (BADVERSION) or none -> unknown. NET_PortCheck* (net.h): the Host Game page, the net HUD, vr_mp_roomcode.
+// (BADVERSION) or none -> unknown. NET_PortCheck* (net.h): the New Game page, the net HUD, vr_mp_roomcode.
 #define ROOM_MAGIC	"QVRR"
 #define ROOM_VERSION	2
 #define ROOM_VERSION_PROBE	3	// (the port check's request only)
@@ -437,7 +437,7 @@ static qboolean RoomHostRead (const byte *pkt, int length, struct qsockaddr *fro
 			memcpy (room.code, pkt + 8, ROOM_CODE_LEN);
 			room.code[ROOM_CODE_LEN] = 0;
 			RoomAddr (pkt, &peer);
-			Con_Printf ("Room code: %s (players join with it at Multiplayer > Join Game; you are %s to the room "
+			Con_Printf ("Room code: %s (players join with it at Multiplayer > Join a Game; you are %s to the room "
 				"service %s)\n", room.code, dfunc.AddrToString (&peer), room.service);
 		}
 		room.nextRegister = net_time + ROOM_REGISTER_EVERY;
@@ -659,7 +659,7 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 
 	if (!RoomCleanCode (typed, code))
 	{
-		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > Host Game page "
+		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > New Game page "
 			"shows it)\n", typed, ROOM_CODE_LEN);
 		q_strlcpy (request->reason, "A room code is 6 letters", sizeof (request->reason));
 		return false;

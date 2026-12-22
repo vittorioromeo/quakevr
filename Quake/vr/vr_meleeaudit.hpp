@@ -21,7 +21,7 @@ void init();
 // vr_armjitter_log 1: an "MJ|" line per humanoid per drawn frame (Misc/quakevr/meleeaudit/armjitter.py reads them).
 // Where this is its server the line ends with the right weapon in the world: its grip and 30 units along it as drawn
 // (its client entity), then as the game has it this frame (the weapon the hit, the parry and the tell read):
-// Misc/quakevr/meleeaudit/swingdrawn.py and vr_swingdrawn_test compare them (ROUND28 "swings4").
+// Misc/quakevr/meleeaudit/swingdrawn.py compares them (ROUND28 "swings4").
 // vr_armjitter_test <seconds>: the change of step a frame (the second difference, in units at 72 Hz) of the wrist and
 // the weapon's tip in the humanoid's own space while it moves and is not striking; ends `armjitter_test: N passed, M
 // failed`.

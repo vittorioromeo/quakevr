@@ -1033,7 +1033,7 @@ void startTest()
 // and set; verdict "dazzlesweep: N passed, M failed". `zero`: every Dazzle Shield key zero for the run; `stretch X`:
 // every key's extra IK stretch X; `nudge <class>`: that agpose class's key (a number) moves its gun hand up
 // sweepNudgeUp in every kind (an isolation run to compare lines with); `shots`: a screenshot of each pose class's first
-// weapon (Misc/quakevr/dazzle4_strips.py); `clips`: of each weapon in its head; `kind N` / `set S`: that kind / set
+// weapon; `clips`: of each weapon in its head; `kind N` / `set S`: that kind / set
 // only; `most N`: each kind and set's first N weapons; `noaim`: guns at rest. The keys put back after.
 
 constexpr int sweepItemsMost = 512;

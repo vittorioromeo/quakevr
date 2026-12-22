@@ -3,7 +3,7 @@
 headless (archive/ROUND24.md, "VR menu layout on a flat screen, zoom buttons").
   flat run (vr_enabled 0):
     1. the layout: the corner's buttons a column beside the menu (menu_vr pos "beside"), the panel's rect (MENUZOOM)
-    2. the mouse through the panel: a click on the column's VR Settings opens it (vr_mock_mouse settings click)
+    2. the mouse through the panel: a click on the column's Options opens it (vr_mock_mouse settings click)
     3. the zoom buttons: - then + + step vr_menu_flat_scale by 1.05 (0.9 -> 0.857 -> 0.9 -> 0.945), the button staying
        under the mouse; writeconfig has the last value (it persists)
     4. a corner dragged: the bottom right corner pressed, the mouse moved by -120 -60: the panel's middle moves as much;
@@ -151,7 +151,7 @@ check(any("MENUZOOM buttons: flat, shown yes" in l for l in lay), "flat: zoom bu
 # 2
 click = after(fl, "click")
 check(any(re.match(r"vr_mock_mouse: clicked, menu \d+$", l) for l in click) and
-      any("rows from y" in l or "menu_vr pos: text from" in l for l in click), "flat: the mouse clicked VR Settings through the panel")
+      any("rows from y" in l or "menu_vr pos: text from" in l for l in click), "flat: the mouse clicked Options through the panel")
 m = next((re.match(r"vr_mock_mouse: at (-?[\d.]+) (-?[\d.]+), menu", l) for l in click if l.startswith("vr_mock_mouse: at")), None)
 check(m is not None, f"flat: the mouse landed on the button's spot: {m.group(0) if m else 'none'}")
 # 3

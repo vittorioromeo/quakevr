@@ -280,7 +280,7 @@ it end the game on purpose). A channel kept by pointer is not checked, nor Ironw
 ## GL objects
 
 GL names are plain ids (`gfx::Texture`, `gfx::RenderTarget`: no destructor), made and deleted by their system's functions
-(its reset, `VR_Shutdown`), never by a static's destructor after the context is gone. What is sized by the eyes is
+(its reset, `VR_ClientShutdown`), never by a static's destructor after the context is gone. What is sized by the eyes is
 freed when VR stops (`stereo::releaseTargets`, from `stopBackend`: `vr_enabled 0`, the session lost, a restart), and made
 again when the eyes are next drawn: a new eye-sized target gets its line there. `vid_restart` keeps the GL
 context (only the engine's framebuffers are made again), so the VR module's GL objects live on.
@@ -398,8 +398,8 @@ the switch's commits). Rules while the code still has the converted shape:
     regenerates vr_mdl_frames.inc, the dequant's frame table, from the code; `--check` says whether it is current).
   The build fails on a definition past `qglobals`/`qfields` (a Sys_Error at the load names it).
 - Test code stays out of releases: a test file (`*_test.cpp`, the stealth tests, `vr_testutil.cpp`) is wrapped whole
-  in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: a release build's
-  `/p:QvrReleaseVersion` or `/p:QvrQcNoTests=1`, CMake's `-DQVR_NO_TESTS=ON`), and every call into it from game code
+  in `#ifdef QVR_TESTS` ... `#endif` (game_rt.h defines it unless `QVR_NO_TESTS`: the preset
+  `release-dist`, or `-DQVR_NO_TESTS=ON`), and every call into it from game code
   is wrapped the same way; a test function's table entry is `QVR_TEST_FN(...)` (game_table.cpp). The release build
   (the preset `release-dist`, `QVR_NO_TESTS`) fails on anything missed (an unresolved test function).
 
@@ -451,7 +451,7 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   <name> [value]`, `tune_reset [name]`, Debug > Tunables (Search finds the rows), kept in `tunables.cfg` (only changed
   values, written at quit, read after the config; git-ignored); `Misc/quakevr/tune_promote.py <tunables.cfg>` writes
   those values into `vr_tunables.inc` as the new defaults (a worker's tree; the game never writes sources). A
-  **release** (`QVR_RELEASE`: make_release.ps1's `/p:QvrReleaseVersion`, or `/p:QvrRelease=1` to build its code as a
+  **release** (`QVR_RELEASE`: the preset `release-dist`, or `release-check` to build its code as a
   check) makes each a constexpr with its default folded in, and has none of the above. Code that differs between the
   two goes under `#ifndef QVR_RELEASE` (vr_tunables.cpp, the Tunables page). A setting that becomes a constant keeps the
   player's value in a development build: a sparse config's line for it goes to `tunables.cfg` with one console line
@@ -607,13 +607,13 @@ Use these instead of a local copy (refactor 2026-10-29, cluster A4; QuakeC then,
 - A per-hand field of a pair: `VR_HAND_FIELD(e, xHand, loadportpos, offloadportpos)` (vr_util.qc), not a hand-written
   `xHand == cVR_MainHand ? e.loadportpos : e.offloadportpos`.
 - Tables, not if-chains (refactor B1): a weapon's numbers, model, name, ammo and pickup classname are its row of
-  `VR_WEAPONS` (`QC/vr_weaponutil.qc`, one `vr_weapon_row` a weapon id, in id order: a new weapon is a new row; the
+  `VR_WEAPONS` (`Quake/game/vr_weaponutil.cpp`, game_defs.cpp; one row a weapon id, in id order: a new weapon is a new row; the
   `WeaponIdTo*` functions read their column); the arena perks' name, text, card model and colour are `VR_ARK_PERKS`
-  (vr_arena_perks.qc); ClientObituary's words are `VR_OBIT_MONSTERS` / `VR_OBIT_TRAPS` / `VR_OBIT_WEAPONS` (client.qc);
-  the waves' monster kinds (arena and horde) `VR_WAVE_KINDS` (vr_arena.qc); the horde's squads and wave picks
-  `MGH_SQUADS` / `MGH_WAVES` (vr_mg_horde.qc); AD's weapon upgrades `AD_UPGRADES` (vr_ad_bridge.qc).
+  (vr_arena_perks.cpp); ClientObituary's words are `VR_OBIT_MONSTERS` / `VR_OBIT_TRAPS` / `VR_OBIT_WEAPONS` (client.cpp);
+  the waves' monster kinds (arena and horde) `VR_WAVE_KINDS` (vr_arena.cpp); the horde's squads and wave picks
+  `MGH_SQUADS` / `MGH_WAVES` (vr_mg_horde.cpp); AD's weapon upgrades `AD_UPGRADES` (vr_ad_bridge.cpp).
   A struct array with an initializer (`MG_poses`, these) is the form; a value a setting or a function decides stays a
-  line of code before the table read. Each table costs a global per value: QC globals are near the id format's 64k.
+  line of code before the table read.
 - Builtins: a `= #0` prototype is bound by name; `qvr_checks builtins` (run by the kit's build.sh) fails the
   build when one names no engine builtin, or a `vrBuiltins` entry has no prototype.
 

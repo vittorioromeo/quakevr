@@ -1269,7 +1269,7 @@ static void SCR_DrawPause (void)
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
 	GL_PushCanvasColor (1.f, 1.f, 1.f, alpha);
-	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red (vr_menu_recolor)
+	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red
 
 	pic = Draw_CachePic ("gfx/pause.lmp");
 	Draw_Pic ( (320 - pic->width)/2, (240 - 48 - pic->height)/2, pic); //johnfitz -- stretched menus
@@ -1294,7 +1294,7 @@ static void SCR_DrawLoading (void)
 		return;
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
-	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red (vr_menu_recolor)
+	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red
 
 	pic = Draw_CachePic ("gfx/loading.lmp");
 	Draw_Pic ( (320 - pic->width)/2, (240 - 48 - pic->height)/2, pic); //johnfitz -- stretched menus
@@ -1629,7 +1629,7 @@ static void SCR_DrawEdictInfo (void)
 		SCR_DrawKeyValueOverlay (x, y, scr_edictoverlaystrings, bgcolor);
 	}
 
-	// Show all relevant entity fields for the highlighted entity (first in bbox_linked)
+	// Show all relevant entity fields for the highlighted entity (first in bbox_edicts.linked)
 	if (r_showfields.value)
 	{
 		ed = &bbox_edicts.boxes[bbox_edicts.linked[0]];

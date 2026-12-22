@@ -49,7 +49,7 @@ def official_owners(quake):
 
 
 # AD's names Dwell keeps: its models only are AD's (its maps' skies, menus, lit files stay its own), and of
-# those what our Dwell entities draw from Dwell's own copy (QC/dwell/dw_items.qc: the Rotary
+# those what our Dwell entities draw from Dwell's own copy (Quake/game/dwell/dw_items.cpp: the Rotary
 # Shotgun's pickup is Dwell's g_shot3.mdl, AD's is another gun).
 KEEP = {"progs/g_shot3.mdl"}
 

@@ -1164,7 +1164,7 @@ void menu_f()
     }
     if (!open(m))
     {
-        M_Menu_Keys_f(); // keyboard and mouse: Options > Controls
+        M_Menu_Keys_f(); // keyboard and mouse: Key Setup
     }
 }
 
@@ -1425,7 +1425,7 @@ void padTest_f()
 }
 
 // vr_bindsetup_layout_test (vrbinds; Misc/quakevr/bindlayout_test.sh, headset and flat screen): every controller's page
-// (the keyboard's is Options > Controls, Ironwail's list, laid out in the menus' bounds) drawn within the menus' content
+// (the keyboard's is Key Setup, Ironwail's list, laid out in the menus' bounds) drawn within the menus' content
 // column (the VR menu style's centre region: every page's contents in it) and centred on it: its labels, title, model
 // arrows, hint and buttons. A page a frame (stepped at the end of drawScreen, the page laid out); ends with its verdict.
 struct LayoutTest
@@ -2216,7 +2216,7 @@ extern "C" void VR_BindSetup_Open()
 {
     if (!open())
     {
-        M_Menu_Keys_f(); // keyboard and mouse: their bindings, Options > Controls
+        M_Menu_Keys_f(); // keyboard and mouse: their bindings, Key Setup
     }
 }
 

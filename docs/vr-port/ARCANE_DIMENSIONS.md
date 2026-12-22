@@ -259,7 +259,7 @@ map keys AD needs that Quake VR lacks are renamed fields that the engine will fi
 The FGD generator (`fgdgen.py --check`) must cover the new spawn functions. Our generated FGD gets an "Arcane
 Dimensions" group; AD's own `ad_1_8.fgd` key docs are the source.
 
-### 5.3 The bridge (`QC/vr_ad_bridge.qc`, hand-written)
+### 5.3 The bridge (`Quake/game/vr_ad_bridge.cpp`, hand-written)
 
 | AD expects | Bridge provides |
 |---|---|
@@ -510,24 +510,24 @@ committed to.
 
 | Task | Files | Approach | Effort |
 |---|---|---|---|
-| **Rigs, dismemberment and animations per AD model** (13; built: section 17) | `Quake/vr/vr_ragdoll.cpp` (a seed table per AD model: pelvis, chest, head, limbs), `vr_hitmodel.cpp` (head and limb zones), `QC/vr_ad_monsters.qc` (new: per-archetype registration, the MG3 Phase D pattern: hulls, decap head model, gib table, get-up frames picked from AD's pain/death frames), `QC/vr_limbs.qc` (the rigged-head rule already covers any rigged monster) | The rig is derived from the model at first use, so each AD model needs only its seed points and joint limits. A test map per archetype (the bestiary-test pattern: `vr_mg3_bestiary_test.qc`) kills each monster with a blade, a bullet and a blast and checks ragdoll, limb and head counts. Usage order (decision 11). | about 0.5 agent-day per model family; 30 families: 12-18 |
-| **Artifacts and custom pickups everywhere** (16; built: 16.1, 16.2) | `QC/vr_ad_items.qc` (new), our HUD/wrist indicators (`QC/vr_hud*.qc`, the engine's powerup icons), `QC/items.qc` (one `// AD support` call where a pickup is shared) | AD's `item_artifact_*` spawn as AD's entities (AD's own touch), with our player's timers in AD's `.ad_*` fields ticked by the bridge (`VR_AD_PlayerPostThink`) in every map when the data is present; their effects hooked where ours fire (Sharp Shooter: our spread; Nail Piercer: our nails' touch; Blast Belt: our `T_RadiusDamage`; Lava Shield/Air Tank: our water damage). Backpacks and custom keys only in AD levels if they override ours. | 4-6 |
-| **Ammo resistance in our weapons** (18; built: 16.4) | `QC/combat.qc` (`T_Damage`: one `// AD support` call), `QC/vr_ad_bridge.qc` | Our weapons tag the damage's ammo type (`vr_damage_ammo`: shells, nails, rockets, cells, melee) where they fire; the bridge scales it by the target's `ad_resist_*` (AD's own `ad_Resist_Damage`), in AD levels or against AD monsters, and plays AD's resist tell. Melee: shells' resistance off (AD's axe ignores it), grenades and rockets the rockets' one. | 2-3 |
-| **Crouch in AD** (20; built: 16.9) | `QC/vr_crouch*.qc`, AD's `ad_ai_*` height checks through the bridge | AD aims at `enemy.origin + view_ofs` and checks melee height (+-64): our crouch moves `view_ofs`; check AD's aim and melee read it (tests: a crouched player under AD's soldier and knight), and take AD's height-aware melee for our monsters everywhere if it plays better (an option). | 2-3 |
-| **Spawnflags rewrite** (19; built, first step: 16.8) | `QC/vr_spawnflags.qc` (new), every `spawnflags &` test of the shared monsters (`QC/monsters.qc`, `orig_mon_*.qc`) and of the MG/Rogue/Hipnotic gates | One table per ruleset (id, Hipnotic, Rogue, MG, AD, VR) mapping authored bits to named meanings, read once at spawn into separate saved fields (`MG_deferred`'s pattern), so no code tests raw bits of another ruleset. Backwards compatible: the same meaning for every existing map (the campaign A/B spawn-dump regression proves it). | 4-6 |
+| **Rigs, dismemberment and animations per AD model** (13; built: section 17) | `Quake/vr/vr_ragdoll.cpp` (a seed table per AD model: pelvis, chest, head, limbs), `vr_hitmodel.cpp` (head and limb zones), `Quake/game/vr_ad_monsters.cpp` (new: per-archetype registration, the MG3 Phase D pattern: hulls, decap head model, gib table, get-up frames picked from AD's pain/death frames), `Quake/game/vr_limbs.cpp` (the rigged-head rule already covers any rigged monster) | The rig is derived from the model at first use, so each AD model needs only its seed points and joint limits. A test map per archetype (the bestiary-test pattern: `vr_mg3_bestiary_test.cpp`) kills each monster with a blade, a bullet and a blast and checks ragdoll, limb and head counts. Usage order (decision 11). | about 0.5 agent-day per model family; 30 families: 12-18 |
+| **Artifacts and custom pickups everywhere** (16; built: 16.1, 16.2) | `Quake/game/vr_ad_items.cpp` (new), our HUD/wrist indicators (`Quake/vr/vr_gadget.cpp`, `vr_flathud.cpp`, the engine's powerup icons), `Quake/game/items.cpp` (one `// AD support` call where a pickup is shared) | AD's `item_artifact_*` spawn as AD's entities (AD's own touch), with our player's timers in AD's `.ad_*` fields ticked by the bridge (`VR_AD_PlayerPostThink`) in every map when the data is present; their effects hooked where ours fire (Sharp Shooter: our spread; Nail Piercer: our nails' touch; Blast Belt: our `T_RadiusDamage`; Lava Shield/Air Tank: our water damage). Backpacks and custom keys only in AD levels if they override ours. | 4-6 |
+| **Ammo resistance in our weapons** (18; built: 16.4) | `Quake/game/combat.cpp` (`T_Damage`: one `// AD support` call), `Quake/game/vr_ad_bridge.cpp` | Our weapons tag the damage's ammo type (`vr_damage_ammo`: shells, nails, rockets, cells, melee) where they fire; the bridge scales it by the target's `ad_resist_*` (AD's own `ad_Resist_Damage`), in AD levels or against AD monsters, and plays AD's resist tell. Melee: shells' resistance off (AD's axe ignores it), grenades and rockets the rockets' one. | 2-3 |
+| **Crouch in AD** (20; built: 16.9) | the crouch (`Quake/game/vr_crouch_test.cpp` its test), AD's `ad_ai_*` height checks through the bridge | AD aims at `enemy.origin + view_ofs` and checks melee height (+-64): our crouch moves `view_ofs`; check AD's aim and melee read it (tests: a crouched player under AD's soldier and knight), and take AD's height-aware melee for our monsters everywhere if it plays better (an option). | 2-3 |
+| **Spawnflags rewrite** (19; built, first step: 16.8) | `Quake/game/vr_spawnflags.cpp` (new), every `spawnflags &` test of the shared monsters (`Quake/game/monsters.cpp`, `orig_mon_*.qc`) and of the MG/Rogue/Hipnotic gates | One table per ruleset (id, Hipnotic, Rogue, MG, AD, VR) mapping authored bits to named meanings, read once at spawn into separate saved fields (`MG_deferred`'s pattern), so no code tests raw bits of another ruleset. Backwards compatible: the same meaning for every existing map (the campaign A/B spawn-dump regression proves it). | 4-6 |
 | **Chaos mode** (17; TODO: 16.13) | AD's `ad_chaosmode.qc` through the bridge | After P2: AD's randomiser over our and AD's monsters, its restart dance replaced by our save hooks. | 3-5 |
-| **Global AD projectile/pellet option** (21) | `QC/vr_ad_bridge.qc`, our monsters' missile launches | A cvar applying AD's skill-scaled projectile speeds and pellet shotguns to every monster (pending his answer). | 1-2 |
+| **Global AD projectile/pellet option** (21) | `Quake/game/vr_ad_bridge.cpp`, our monsters' missile launches | A cvar applying AD's skill-scaled projectile speeds and pellet shotguns to every monster (pending his answer). | 1-2 |
 
 **Follow-up tasks from the decisions of 2026-10-11 (22-31), not in P1b:**
 
 | Task | Files | Approach | Effort |
 |---|---|---|---|
-| **Debuffs everywhere, burning merged** (24; built: 16.3) | `QC/vr_ad_bridge.qc` (the player's debuff tick in every map when AD's data is present), our burning (`QC/vr_fire*.qc`), the HUD | AD's `ad_ClientDeBuff`/`ad_ResetDebuffSystem` run from our player think for any player AD's monsters or traps poison or bleed; AD's burning becomes ours (one flame state, our flame visuals and damage, AD's duration and damage table). | 2-3 |
-| **Ladders on our climbing** (26; built:16.5) | QC/vr_ad_bridge.qc, Quake/vr/vr_climb.cpp | Grip actual solid rungs; gaps supply no holds. VR hands bypass AD's keyboard jump/velocity movement. | 2-3 |
+| **Debuffs everywhere, burning merged** (24; built: 16.3) | `Quake/game/vr_ad_bridge.cpp` (the player's debuff tick in every map when AD's data is present), our burning (`Quake/game/vr_burning.cpp`), the HUD | AD's `ad_ClientDeBuff`/`ad_ResetDebuffSystem` run from our player think for any player AD's monsters or traps poison or bleed; AD's burning becomes ours (one flame state, our flame visuals and damage, AD's duration and damage table). | 2-3 |
+| **Ladders on our climbing** (26; built:16.5) | Quake/game/vr_ad_bridge.cpp, Quake/vr/vr_climb.cpp | Grip actual solid rungs; gaps supply no holds. VR hands bypass AD's keyboard jump/velocity movement. | 2-3 |
 | **HUD space for artifacts and debuffs** (28; built: 16.6) | the wrist/HUD (`Quake/vr/vr_hud*.cpp`) | A row of AD artifact and debuff icons with timers, only drawn when one is active. | 1-2 |
-| **Evil mode in the skill selection** (30; built: 16.7) | the skill menu and hub buttons, `QC/vr_ad_bridge.qc` | Skill 4 when AD's data is installed: lower maximum health, each level started with the Shadow Axe (AD's `ad_Client_SetupEvilmode`); needs the Shadow Axe as a VR weapon (P3). | 1-2 after P3 |
+| **Evil mode in the skill selection** (30; built: 16.7) | the skill menu and hub buttons, `Quake/game/vr_ad_bridge.cpp` | Skill 4 when AD's data is installed: lower maximum health, each level started with the Shadow Axe (AD's `ad_Client_SetupEvilmode`); needs the Shadow Axe as a VR weapon (P3). | 1-2 after P3 |
 | **AD performance in VR** (29; TODO: 16.13) | `vr_profile`, `bench.sh` | With chaos mode: AD's biggest maps profiled exclusive (lightmap build, think cost of emitters/estate/breakables, sprite particles), fixes per finding. | 3-5 |
-| **Coop saves** (31) | `QC/vr_ad_bridge.qc`, the save keys | AD's per-client state (debuffs, artifacts, map variables) per player in coop saves. | 1-2 |
+| **Coop saves** (31) | `Quake/game/vr_ad_bridge.cpp`, the save keys | AD's per-client state (debuffs, artifacts, map variables) per player in coop saves. | 1-2 |
 
 ---
 
@@ -675,7 +675,7 @@ from Ironwail. Anything in shared engine or QC code carries a clear `// AD suppo
     speed, the rocket soldier's tube effects, lightning on water, no blood on non-flesh, the axe-hit voice).
   - Since 2026-11-19 the import itself is `Misc/quakevr/qc_import.py`, shared with Copper's (`copper_import.py`,
     `QC/copper/`, DWELL.md 9.1); `ad_import.py` is AD's configuration on it, and its output is unchanged.
-- `QC/vr_ad_bridge.qc` holds the two switches, `VR_Pack_AD()` and `AD_Rules()`. Both return FALSE until P1b.
+- `Quake/game/vr_ad_bridge.cpp` holds the two switches, `VR_Pack_AD()` and `AD_Rules()`. Both return FALSE until P1b.
 - CREDITS.md credits AD's QC (GPL-2.0-or-later).
 
 **The renaming, as built.** Every identifier AD defines becomes `ad_<name>`, including:
@@ -807,7 +807,7 @@ cases, which compile to `NE_F`+`IF` instead of `NOT_F`+`IFNOT`, which is equival
 - **Spawn parms 57..72** carry AD's level state (the engine's extended parms now go to 72).
 - `vr_ad_info` prints the data, the rules (and why) and the spawn counts.
 
-**QC**: `QC/vr_ad_defs.qc` (the switches and the bridge's declarations, early) and `QC/vr_ad_bridge.qc` (after AD's
+**QC**: `Quake/game/vr_ad_defs.cpp` (the switches and the bridge's declarations, early) and `Quake/game/vr_ad_bridge.cpp` (after AD's
 files). `ad_import.py` applies 8 reviewed bridge patches to AD's code (listed in `QC/ad/AD_IMPORT.txt`); every
 `VR_AD_` name is kept by the renaming.
 
@@ -974,7 +974,7 @@ importer's two patches now read as AD meant them).
 **Its own task: the cinematic cameras' VR presentation** (decision 7): today AD's own system teleports the player to
 the camera and back. Default: fade out, play the camera's view (its moves and its angle smoothing) with the head free,
 fade back; option: a "window in the world" panel showing the camera, customisable (size, distance). Files:
-`QC/vr_ad_bridge.qc` (hooking AD's camera controller's start, next-camera and end), the engine's view (a camera
+`Quake/game/vr_ad_bridge.cpp` (hooking AD's camera controller's start, next-camera and end), the engine's view (a camera
 viewpoint the head is relative to, `vr_view.cpp`), a menu page. About 2-3 agent-days.
 
 **The follow-up tasks** of decisions 13-31: section 11. AD content outside AD maps (P2) starts by mounting AD's data
@@ -986,8 +986,8 @@ own entities (a reduced world setup on first use). (Both built for the rules' fo
 ## 16. The rules' follow-ups (built 2026-10-11): decisions 16, 18, 19, 20, 24, 26, 28, 30
 
 Branch `agent/adrules` (from `feature/arcane`); AD's monsters' VR rigs and hooks (decision 13) are another worker's
-(`admon`) and are not touched here. Every AD-specific line is in AD's own files (`QC/vr_ad_items.qc`,
-`QC/vr_ad_player.qc`, `QC/vr_ad_test.qc`, `QC/vr_spawnflags.qc`, `Quake/vr/vr_ad.cpp`); a call from shared code
+(`admon`) and are not touched here. Every AD-specific line is in AD's own files (`Quake/game/vr_ad_items.cpp`,
+`Quake/game/vr_ad_player.cpp`, `Quake/game/vr_ad_test.cpp`, `Quake/game/vr_spawnflags.cpp`, `Quake/vr/vr_ad.cpp`); a call from shared code
 carries "AD support". `ad_import.py` has 9 more reviewed bridge patches (17 in all, listed in `QC/ad/AD_IMPORT.txt`).
 
 ### 16.1 AD's data and content in every map
@@ -1082,8 +1082,8 @@ there is one; with many the row shrinks to half size as before. The engine's sta
 
 ### 16.7 Evil (decisions 17 and 30)
 
-AD's skill 4 is Quake VR's Nightmare (skill 3: the engine and our monsters know 0-3) with `vr_ad_evil` (VR Settings >
-Combat > Arcane Dimensions: Evil Skill; AD's own skill choices, its hub's Evil included, set it through four reviewed
+AD's skill 4 is Quake VR's Nightmare (skill 3: the engine and our monsters know 0-3) with `vr_ad_evil` (Advanced Settings >
+Arcane Dimensions > Evil Skill; AD's own skill choices, its hub's Evil included, set it through four reviewed
 patches: `VR_AD_SetSkill`). In any campaign while AD's data is installed it plays AD's Evil for our player: 50 health
 at most (`VR_BaseHealth`, `VR_MaxHealth`), megahealth to 100 (`VR_MegaHealthCap`), the Shadow Axe's blows
 (`AD_AxeScale`); AD's code reads its skill 4 (its monsters' hardest), AD's own flag (`scratch4`) agrees. Chosen like
@@ -1093,7 +1093,7 @@ at once (the health capacity). Measured (`vr_ad_test 22`, e1m1): off 100/100, me
 
 ### 16.8 Spawnflags (decision 19): one meaning per ruleset
 
-`QC/vr_spawnflags.qc`. A spawnflag bit means what the ruleset its map (or its entity) was made for says:
+`Quake/game/vr_spawnflags.cpp`. A spawnflag bit means what the ruleset its map (or its entity) was made for says:
 
 - **Rulesets:** Quake's (id1, with Hipnotic's, Rogue's and Honey's own meanings on their own classnames: the bits as
   ever), Machine Games' (its campaigns) and Arcane Dimensions' (AD's rules). `VR_SF_MapRuleset()` is the map's;
@@ -1192,7 +1192,7 @@ Branch `agent/arcane` (`feature/arcane`).
 **Screen tints (32).** Every `v_cshift` AD stuffs (its debuffs' colours: poison green `0 200 0` 80, bleeding dark amber
 `50 35 0` 80, burning orange `200 100 0` 120 with Burn Damage 0, each stepped down every 0.1 s; a book's black
 background, up to 192 while reading; the cinematic camera's fades to and from black, 255) calls `VR_AD_Tint`
-(`QC/vr_ad_player.qc`; six reviewed importer patches) instead: the player's `.vr_ad_tint` (colour) and `.vr_ad_tintden`
+(`Quake/game/vr_ad_player.cpp`; six reviewed importer patches) instead: the player's `.vr_ad_tint` (colour) and `.vr_ad_tintden`
 (density, plus 256 for a camera's fade), sent as `STAT_QVR_ADTINT`/`ADTINTDEN` and drawn by `VR_AD_TintBlend`
 (`Quake/vr/vr_ad.cpp`, one "AD support" call in `view.c V_CalcBlend`) as one more colour shift over Quake's. In VR:
 eased (a 0.1 s time constant: AD's 10 Hz steps become a smooth ramp, no pop in the headset; a camera's fade still
@@ -1214,7 +1214,7 @@ Outside AD maps `AD_Resist` first precaches what AD's world would have (`AD_Resi
 0.4 ms once a map, found at once after that. Cost otherwise: none (one call per resisted hit).
 
 **Upgrades (38).** Still the player's (15.3). Every question now goes through `AD_WeaponUpgraded(player, weapon record,
-bit)` (`QC/vr_ad_bridge.qc`; `AD_HandUpgraded` for a hand's weapon), answering from the player's bit; `AD_AxeScale`,
+bit)` (`Quake/game/vr_ad_bridge.cpp`; `AD_HandUpgraded` for a hand's weapon), answering from the player's bit; `AD_AxeScale`,
 `AD_WidowmakerPellets` and `AD_PlasmaGun` take the hand. Per weapon is a BACKLOG.md TODO (what changes is listed there).
 
 **Measured (headless, fast mode, skill 1).** `scratch/t_tint.sh`: ad_e1m1, poison: the stat `0 200 0` 73, then 66,
@@ -1242,12 +1242,12 @@ pain and death still run every AD monster; Quake VR's treatment is added around 
 
 ### 17.1 The generic layer
 
-**Registration** (`QC/vr_ad_monsters.qc` `VR_AD_MonsterSetup`, called from AD's `monster_start` by an importer patch):
+**Registration** (`Quake/game/vr_ad_monsters.cpp` `VR_AD_MonsterSetup`, called from AD's `monster_start` by an importer patch):
 by AD's class (`ad_classtype`), each monster gets `.vr_ad_mon` (bits: registered, melee, armour, zombie, no beheading),
 its head zone (`.vr_ad_headf/u/r`: forward, up, radius on its first frame, as `PositionalHead`'s), its corpse health's
 cvar (its nearest Quake VR class's) and its knockdown (`VR_Knockdown_SetupReverse`: a death played backwards to get up,
 the chance its nearest class's; AD's zombies get up as AD's own, `VR_Knockdown_SetupOwn` from paine13). The fields and
-declarations are early (`QC/vr_ad_mondefs.qc`).
+declarations are early (`Quake/game/vr_ad_mondefs.cpp`).
 
 **Engine**: `Quake/vr/vr_ad_rigs.inc` (each model's seed table and row, included twice by `vr_ragdoll.cpp`'s seed
 tables), `vr_ad_modelids.inc` (their model ids, included by `vr_modelmetadata.inc`; `nameSlots` 512), and
@@ -1274,7 +1274,7 @@ class's: `tune`, `ownFloat` in `vr_box3d.cpp`). `mon_` models are monsters for t
 | Blood pool, stealth (a body noticed), shock, parry unsway, AI gate | `VR_AD_Dying` / `VR_AD_Died` | (code path) |
 | Highlight log (kills, headshots, melee) | `VR_Highlight_Kill` in `VR_AD_Dying` (the blow's inflictor from `VR_AD_KdSave`), `VR_Highlight_Killed` in `VR_AD_Died` | (code path) |
 | Shoves, grabs, throws, precise melee hits | generic (any monster: box, mass from its size, its model as drawn) | (headset) |
-| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`FUNC_PATCHES`); `QC/vr_ad_stealth.qc` | `adbugs_tests stealth` (2026-10-15) |
+| Stealth AI (meter, Alert, Hostile, lose; STEALTH.md "Arcane Dimensions") | AD's FindTarget, FoundTarget, FoundHuntTarget, ai_stand/walk/run (`FUNC_PATCHES`); `Quake/game/vr_ad_stealth.cpp` | `adbugs_tests stealth` (2026-10-15) |
 
 Not wired (left as AD's): AD's own floor-body gibbing by touch (`monster_flrbody_gib`) is replaced by ours for the
 registered monsters; the training dummy's AD types; hull widths (AD's bounding boxes are kept: `vr_mhull_*` not

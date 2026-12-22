@@ -126,7 +126,7 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      "Let go of, how much faster it must be moving to stagger or go over (else it recovers at once): times this."},
     {"Limb Grab: Break Free",
      MgroupTimes,
-     "Held by a limb, it breaks free after Holding Enemies > Limb Grab Break Free times this."},
+     "Held by a limb, it breaks free after Limb Grab Break Free (Debug > Tunables) times this."},
 };
 
 [[nodiscard]] Item mgroupItem(int g, mgroups::Param p, const char* label)

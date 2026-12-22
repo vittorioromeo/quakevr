@@ -12,7 +12,7 @@
 [[nodiscard]] const char* geomodDoorsOffWhy()
 {
     const char* why = geomodOffWhy();
-    return why ? why : vr_geomod_doors.value == 0.f ? "Turn on Destructible Doors above first." : nullptr;
+    return why ? why : vr_geomod_doors.value == 0.f ? "Turn on Doors Can Be Blown Off above first." : nullptr;
 }
 
 [[nodiscard]] const char* geomodProtectNoWhy()
@@ -1015,7 +1015,7 @@ void ikStretchReset()
                   "level changes them (Difficulty Impact). Also their strafe lean."),
         open("Armed Humanoid Replacements", pageIndex(pageArmedRepl))
             .help("A map's grunts and enforcers as armed ones holding their own guns (their balance kept), and weapon "
-                  "variety on top. All off by default."),
+                  "variety on top. On by default."),
         open("Armour", pageIndex(pageArmedArmour))
             .help("Armed grunts wearing breakable armour (a cuirass, a helmet, pauldrons, bracers, thigh and shin "
                   "plates): how it absorbs, helmets and headshots, cuts, and how often they wear it at each skill."),

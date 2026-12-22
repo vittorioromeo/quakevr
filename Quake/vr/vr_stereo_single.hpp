@@ -12,7 +12,7 @@ namespace qvr::stereosingle
 void init(); // its commands (vr_stereo_single_info)
 
 // This frame's eyes (VR_RenderView, before the eyes' loop): whether single-pass stereo runs (vr_stereo_single on, the
-// driver able, no MSAA). `samples`: the eyes' scene MSAA.
+// driver able, with MSAA too when it is on). `samples`: the eyes' scene MSAA.
 [[nodiscard]] bool wanted(int samples);
 // After eye `eye`'s V_SetupView (in VR_RenderView's set-up of both eyes): its view kept (r_refdef, its matrices).
 void captureEye(int eye);

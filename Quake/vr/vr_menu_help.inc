@@ -258,10 +258,10 @@ void drawHelp(const char* text)
     }
 }
 
-// menu_vr dump: every page reached from the VR Settings or the Advanced Settings (menuRoots) through the pages' links
+// menu_vr dump: every page reached from Options or Advanced Settings (menuRoots) through the pages' links
 // (breadth first: its depth, the page linking it first, its rows), each row (kind, header above, label, setting, page
 // opened), the links into each page, and the pages no link reaches. For the menus' coverage check
-// (docs/vr-port/menu_coverage.sh): each page is shown to be built for what the hands hold now.
+// (Misc/quakevr/menu_coverage.py): each page is shown to be built for what the hands hold now.
 const char* searchRowText()
 {
     return "";
@@ -436,7 +436,7 @@ void helpCheck(int columnsAsked)
 }
 
 // The path to a page from Quake's main menu, by what the player reads on the way (menu::pathTo): the fewest links from
-// the VR Settings ("Options > Options > ...") or the Advanced Settings ("Advanced Settings > ...": the main menu's row
+// Options ("Options > ...") or Advanced Settings ("Advanced Settings > ...": the main menu's row
 // and the corner's button), each page as its link names it. False when no page has the title, no link reaches it, or (a
 // row asked for) the page has no row of that label.
 bool resolvePath(za::StringView spec, za::String& out)

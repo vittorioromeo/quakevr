@@ -24,7 +24,7 @@ void init(); // the commands
 
 [[nodiscard]] bool active();
 
-// Enters it on the weapon `hand` holds (HAND_MAIN 1, HAND_OFF 0); `returnPage`: the VR Settings page reopened on leaving
+// Enters it on the weapon `hand` holds (HAND_MAIN 1, HAND_OFF 0); `returnPage`: the VR menu page reopened on leaving
 // (-1: none). False (said why) if it can't.
 bool start(int hand, int returnPage);
 // Leaves it: `keep` (Done) keeps every change, else (Cancel) puts back every setting as it was on entering.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# embeddual_test.sh <agent> -- vr_embed_test 52 (QC/vr_embeddual_test.qc): flat dual wielding, an axe stuck in a grunt keeps its hand
+# embeddual_test.sh <agent> -- vr_embed_test 52 (Quake/game/vr_embeddual_test.cpp): flat dual wielding, an axe stuck in a grunt keeps its hand
 # (drawn on it, the gun one-handed, no ironsight); out into the hand: dual again; let go: the gun two-handed and the ironsight back.
 # Headless, fast mode, -flatscreenmode; ends on `embeddual: N passed, M failed` (docs/vr-port/archive/ROUND25.md, "embeddual").
 AGENT=${1:?agent}

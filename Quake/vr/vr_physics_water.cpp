@@ -125,8 +125,8 @@ namespace
 }
 
 // The water sounds: each a few recordings (quakevr/sound/vr; where they come from: docs/vr-port/CREDITS.md), one
-// played at random. Precached at each map's start (precacheWaterSounds; QC/world.qc names them too), and played by
-// their precache indices: nothing built or compared by name as they play.
+// played at random. Precached at each map's start (precacheWaterSounds; Quake/game/world.cpp names them too), and
+// played by their precache indices: nothing built or compared by name as they play.
 enum class WaterSound : int
 {
     SplashSmall,

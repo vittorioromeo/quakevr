@@ -643,7 +643,7 @@ void SV_PushMove (edict_t *pusher, float movetime)
 		if (!floating && (movemask & ((1<<MOVETYPE_PUSH) | (1<<MOVETYPE_NONE) | (1<<MOVETYPE_NOCLIP))))
 			continue;
 	// if the entity is standing on the pusher, it will definately be moved
-		// QVR: or a player hanging from it (vr_climb: only a client hangs; VR_ClimbHangsFrom is 0 for the rest). Its
+		// QVR: or a player hanging from it (only a client hangs; VR_ClimbHangsFrom is 0 for the rest). Its
 		// box tested before Box3D's skip (both only read): most of a big map's entities are nowhere near the pusher
 		// (MG3.md M3-28: secret2's movers walk 1800 entities each), the same ones moved or skipped as before.
 		hanging = e <= svs.maxclients ? VR_ClimbHangsFrom (check, pusher) : 0;
@@ -1153,7 +1153,7 @@ void SV_Physics_Client (edict_t	*ent, int num)
 //
 	pr_global_struct->time = qcvm->time;
 	pr_global_struct->self = EDICT_TO_PROG(ent);
-	SV_ZONE ("SV client climb prethink", VR_ClimbPreThink (ent)); // QVR: ledge holds (vr_climb)
+	SV_ZONE ("SV client climb prethink", VR_ClimbPreThink (ent)); // QVR: ledge holds
 	SV_ZONE ("SV client foegrab prethink", VR_FoeGrabPreThink (ent)); // QVR: holds on enemies (vr_foegrab)
 	SV_ZONE ("SV client PlayerPreThink", PR_ExecuteProgram (pr_global_struct->PlayerPreThink));
 
@@ -1241,7 +1241,7 @@ postthink: // QVR
 
 	pr_global_struct->time = qcvm->time;
 	pr_global_struct->self = EDICT_TO_PROG(ent);
-	SV_ZONE ("SV client before postthink", VR_BeforePlayerPostThink (ent)); // QVR: a mod's shots start at the gun (compatibility mode)
+	SV_ZONE ("SV client before postthink", VR_BeforePlayerPostThink (ent)); // QVR: a mod's shots start at the gun (unused now: a mod's own progs are refused)
 	SV_ZONE ("SV client PlayerPostThink", PR_ExecuteProgram (pr_global_struct->PlayerPostThink));
 	SV_ZONE ("SV client after postthink", VR_AfterPlayerPostThink (ent)); // QVR
 

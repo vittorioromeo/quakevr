@@ -81,7 +81,7 @@ extern "C"
     void VR_GeomodNetAsk(void); // CL_SignonReply 2: a remote client replays the carved world (vr_geomod_net.cpp)
     void VR_MapCheckAsk(void); // CL_SignonReply 2: a Quake VR server's map files asked for (QVR_SVC_MAPCHECK; vr_mapcheck.cpp)
     void VR_MapCheckSignedOn(void); // CL_SignonReply 4: an ask never answered (an older server) said
-    // (B13) The server browser (vr_serverbrowser.cpp; menu.c's server list, Multiplayer > Join Game > Server Browser): the
+    // (B13) The server browser (vr_serverbrowser.cpp; menu.c's server list, Multiplayer > Join a Game > Server Browser): the
     // LAN's servers (NetQuake's slist broadcast) with the favourites and recent servers (vr_mp_favourites, vr_mp_recent),
     // those asked by their address in the same search (net_dgrm.c). Rows: favourites, then recent, then the LAN's others.
     int         VR_BrowserAddressCount(void); // net_dgrm.c: the addresses asked besides the broadcast ...

@@ -2545,7 +2545,7 @@ void probe_f()
                    glm::degrees(za::atan2(-glm::dot(sw, up), glm::dot(sw, outward))));
         // The super shotgun: its barrels' open angle and the lens's distance (metres) from two points of the barrels as
         // drawn (the breech's middle, a point 30 units along: its own part's when open, the gun's shut): the same open
-        // and shut when the torch rides the barrels down (ssg_torch_test.sh).
+        // and shut when the torch rides the barrels down.
         if (modelmeta::is(gm.model, modelmeta::Id::VShot2))
         {
             const glm::vec3 lens    = modelPointAt(st().pose, shape().lens);
@@ -3691,7 +3691,7 @@ void saveState(bool levelChange)
     auto&      lamp = seatLamp(ctx.mutableSeat()).st;
     if (levelChange)
     {
-        // Off in the client too: splitscreen and coop save no parm (saveLamp: one player only), so the seat's own
+        // Off in the client too: splitscreen and coop save no parm (saveState: one player only), so the seat's own
         // state is what the next level starts from; and a frame run before the new world is seen saves this.
         putOut(lamp);
     }
@@ -3735,7 +3735,7 @@ void restoreState()
     lamp.gunSlot        = int((packed >> 11) & 255) - 1;
     // Flatscreen play (-flatscreenmode) excepted: F switches the torch there (vr_flatplay.cpp reads the key and sends
     // the engine's own vr_flashlight_toggle), and a save keeps his choice. A level change puts it out in every mode
-    // (switchOffForLevelChange, 2026-12-17). A new game has nothing saved yet: out, and F lights it (2026-11-13).
+    // (saveState(true), 2026-12-17). A new game has nothing saved yet: out, and F lights it (2026-11-13).
     if (headMode() && lamp.mode != Mode::OnHead && !flatplay::active())
     {
         lamp.on = true; // Always on Head, a save made in another mode (or a new game's empty state): worn at once, on

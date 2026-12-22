@@ -6228,7 +6228,7 @@ void driveFrames(DriveWork& w, State& s, const Parts& p, const Context& c)
     }
     // Who leads the limbs: a swim (a death in a liquid, a living one's, a lifted one's flail) leads every limb; else a
     // dismemberment (above), a stagger, a fall or a get-up; else what is round him (envFrame, below: a death's, a
-    // climb's; it stands down for all of these). A struggle in a player's hands (vr_struggle) leads a lifted one's
+    // climb's; it stands down for all of these). A struggle in a player's hands leads a lifted one's
     // flail (it stands for it: the mode stays Swimming), and stands down in a liquid (the box3d side stops wanting it
     // there). The guard runs over the stagger, the fall or the get-up (or a struggle on the floor), not in a swim.
     bool& struggles = w.struggles;

@@ -449,7 +449,7 @@ void flickTest_f();
 void flickTestFrame();
 
 // The keys flat play reads itself (vr_flat_key_*): each cvar holds a key's bind name ("" none). VR_FlatKeyOwned and
-// Options > Controls' "Quake VR (flat screen)" group (menu.c, through VR_FlatKeyGet/Set: rebinding, conflicts) read
+// Key Setup's "Quake VR (flat screen)" group (menu.c, through VR_FlatKeyGet/Set: rebinding, conflicts) read
 // this one list (vr_flatmove.cpp).
 [[nodiscard]] za::Span<cvar_t* const> keyCvars();
 // Each key cvar holds up to keySlots keys ("c CTRL": bind names, a space between; his words 2026-11-25, two bindings per

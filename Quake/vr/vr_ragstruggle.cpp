@@ -1,4 +1,4 @@
-// vr_ragstruggle.cpp -- a living knockdown struggling in a player's hands (vr_struggle; vr_ragactive.hpp, "Struggling
+// vr_ragstruggle.cpp -- a living knockdown struggling in a player's hands (vr_ragactive.hpp, "Struggling
 // in the hands"; docs/vr-port/STRUGGLE.md).
 //
 // One layer, not one move per hold: each frame the context (what holds it and with which hands, how much of it lies on

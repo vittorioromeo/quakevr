@@ -14,8 +14,7 @@
 #define QG(m) (unsigned)(offsetof (qglobals, m) / sizeof (int))
 #define QSAVE DEF_SAVEGLOBAL
 
-// The definitions (ddef_t: name, offset, type), in the image's order (the first of several at one offset names it:
-// ED_GlobalAtOfs).
+// The definitions (ddef_t: name, offset, type), in the image's order (the first of several at one offset names it).
 static const QCppDef globaldefs[] = {
 	{"", 0, ev_void},
 	{"self", QG(self), ev_entity | QSAVE},

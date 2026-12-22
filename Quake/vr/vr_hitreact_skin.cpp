@@ -883,7 +883,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
         }
         else if (type == 2 && (s.keyGun || !lowCarry(t)))
         {
-            // (vr_agarms_arm_clear: a pistol carried low, pointing down, in one hand: the other cupping it there
+            // (A pistol carried low, pointing down, in one hand: the other cupping it there
             // reached across the body, its upper arm through the torso; unless its pose key chose On the Gun)
             t.cup = true;
         }

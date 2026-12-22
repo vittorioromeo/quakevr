@@ -62,7 +62,7 @@ enum class MapRule
 };
 [[nodiscard]] MapRule ruleFor(const char* map, bool adCampaign);
 
-// What the rules give now (vr_dynres_test, vr_questdefaults_test): the rule, the floor outside fights, the ceiling.
+// What the rules give now (vr_dynres_rules): the rule, the floor outside fights, the ceiling.
 struct RuleState
 {
     MapRule rule{MapRule::None};

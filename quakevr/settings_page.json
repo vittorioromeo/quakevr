@@ -202,7 +202,7 @@
    "subcategory": "Quality",
    "kind": "apply",
    "label": "Graphics Presets",
-   "help": "Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on VR Settings.",
+   "help": "Off (Quake), Low, Medium, High (as shipped) and Ultra set the settings on the Graphics pages at once; My Settings sets yours back. Also on Options.",
    "path": "Options > Graphics Presets",
    "default": "3",
    "choices": [

@@ -28,7 +28,7 @@ TESTING.md, ARCHITECTURE.md ("The job system", "Channels between the engine and 
 | `void() fn = { ... }` | `void fn ()` in `namespace qc`, declared in its `decls/<group>.h`; a thunk `qct::fn` (reads parameters from `OFS_PARM*`) is what the table points at | call C++-to-C++ as `qc::fn(args)`; the engine calls through the table |
 | `self`/`other` swapping | still the globals; save and restore on **every** return path | the commonest bug source when hand-writing |
 | `think`, `touch`, `use`, `blocked`, `th_*` | fields holding function numbers; the engine (`SV_RunThink`, `SV_Impact`, ...) sets `G->self`/`other`/`time` and calls through the table | unchanged semantics: `nextthink` 0 = never |
-| `$frame` + `void() f = [$a, next] { ... }` | `self.state (frame, G->next);` as the function's first statement (`game::self ().state (...)` without a `self`; the old `QCPP_STATE(frame, G->next)` is the same) | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes game_frames.cpp, the model-dequantiser's frame table; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
+| `$frame` + `void() f = [$a, next] { ... }` | `self.state (frame, G->next);` as the function's first statement (`game::self ().state (...)` without a `self`; the old `QCPP_STATE(frame, G->next)` is the same) | after adding or changing one run `python Misc/quakevr/game_frames.py` (it writes Quake/vr/vr_mdl_frames.inc, the model-dequantiser's frame table; `qvr_checks game_frames` fails the build if stale). The state sets `nextthink` as `time + 0.1` **in double**: keep it |
 | builtins (`#NN`) | `bi::name (args)`: typed wrappers (`game::bi`, Quake/game/game_bi.h, generated from the signature table `Misc/quakevr/game_bi.txt`), returning `Ent`/`Str`/`Fn`/`float`/`glm::vec3`; the pure math ones are plain C++ in `namespace qbi` (`qbi::vlen`, `qbi::floor`, `qbi::random`, `qbi::cvar_hget`, ...) | the old form `QBUILTIN(qb::name, args)` (a file-local `qb::` constant) still compiles; `Misc/quakevr/game_bi.py <file>` converts it (section 10) |
 | `precache_model/sound` | the same builtin, in the spawn phase | precache order sets model/sound indices that saves and demos hold: do not reorder |
 | spawn functions (`void() monster_x`) | `void monster_x ()` in `namespace qc`, in the table by name; the engine calls the one named by the map's `classname` | keep the `/*QUAKED ...*/` comment above it: `Misc/trenchbroom/fgdgen.py` builds the FGD from it (spawnflag names: `Misc/trenchbroom/spawnflag_consts.txt`; `fgdgen.py --check` is part of the build's checks) |
@@ -195,7 +195,7 @@ The steps to port a small QuakeC mod the same way (what the conversion did, by h
 ## 6. Performance notes
 
 - **The job system** (`Quake/vr/vr_jobs.hpp`, ARCHITECTURE.md "The job system", CODE_STYLE.md "Adding a job"): Zancle's
-  thread pool made in `VR_Init`. `qvr::jobs::parallelFor(count, chunk, body)` runs `body(begin, end)` over chunks (the
+  thread pool made in `VR_ServerInit`. `qvr::jobs::parallelFor(count, chunk, body)` runs `body(begin, end)` over chunks (the
   caller takes chunks too; nested calls are safe), `async(f)` returns a `Future`. A body writes only its own items and
   results are reduced in a fixed order, so results never depend on the worker count (`vr_jobs_parallel 0` is the serial
   reference; `vr_jobs_sites` the per-site counters; `vr_jobs_test` the self-test). Measure first (VTune split of the

@@ -101,14 +101,14 @@ Quake VR's multiplayer, rebuilt for VR: play the campaigns together or against e
 bodies and voices. It is a **beta**: tested on every build, but with little play over the internet yet.
 The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
 
-- **Coop and deathmatch, up to 16 players**, from Multiplayer > Host Game; everyone needs the same version (network
+- **Coop and deathmatch, up to 16 players**, from Multiplayer > New Game; everyone needs the same version (network
   version 77 in betas 13 and 14, which can play together; beta 12 and earlier cannot join, nor be joined). A guest's
   Next Run panel shows the host's choices (both on beta 14).
-- **Join by room code**: the host's Host Game page shows a 6-letter code; the others type it at Join Game > Join by room
+- **Join by room code**: the host's New Game page shows a 6-letter code; the others type it at Join a Game > Join by room
   code (or `connect @CODE`). The room service only introduces the two games (UDP hole punching): no port forwarding
   through most home routers. Behind a router that doesn't allow it you are told so, and the host forwards UDP 26000.
   `vr_mp_room 0` hosts without a code.
-- **Is your port reachable?** Host Game says whether your port 26000 can be reached from the internet; the net HUD shows
+- **Is your port reachable?** New Game says whether your port 26000 can be reached from the internet; the net HUD shows
   it while you host.
 - **You see each other as you are**: heads, hands, fingers, held weapons and bodies sized by each player's calibration,
   moving smoothly between updates; a sliding player is seen sliding; a dead player's body is his own body.
@@ -308,7 +308,7 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   surface as you walk into them and let go when too steep or too heavy; hands never leave the wrists.
 - **Gamepads**: a real default layout (wheel, holster menu, actions), a **stick cursor in the menus** (the d-pad keeps
   discrete navigation), the stick on the wheels, the pad's glyphs.
-- **Flat-screen keys** live in Options > Controls (a "Quake VR (flat screen)" group, two keys per action, "!" marks
+- **Flat-screen keys** live in Options > Keyboard, Mouse and Controller > Key Setup (a "Quake VR (flat screen)" group, two keys per action, "!" marks
   clashes). New defaults: ammo N, throw B, crouch C and Left Ctrl, 9 dims the gear lights.
 - **Visor HUD boot-up** at every level start and respawn: a boot sound, panels fading in with a glitch, a scanline sweep.
 - Climbing and swimming: ladders, ropes and poles (W and S climb when you look up or down); crouch slides down; hands
@@ -647,9 +647,9 @@ The guide: [MULTIPLAYER.md](MULTIPLAYER.md).
   game. No Remastered or Original question: the game uses Setup's Quake folder.
 - **Fewer files** (beta 14): no Visual C++ runtime needed for the game; curl, zlib and the music decoders are inside it.
   The Map Library's index, add-on list and update feed download compressed (a page of 200 maps 1.8 MB instead of 5.3).
-- **Controller Bindings** (Options > Controller Bindings, Options > Controls): your controller detected, its
+- **Controller Bindings** (Options > Locomotion and Controls, or Key Setup): your controller detected, its
   picture with every button labelled by its binding, drag to swap, click for a list of every action; the same for pads.
-- **Flat-screen keys** in Options > Controls; the old Flat Keys page is gone.
+- **Flat-screen keys** in Options > Keyboard, Mouse and Controller > Key Setup; the old Flat Keys page is gone.
 - **Multiplayer menu** goes straight to Join and Host (no IPX / TCP/IP).
 - **Launch options renamed**: `-hidemirror`, `-unattended`, `+vr_backend mock` (old names work until 1.3 and say so).
 - **Search filter** (development builds) Both / Cvars / Tunables; the hub's lecterns in Select Campaign's order.

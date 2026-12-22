@@ -1,12 +1,12 @@
 // vr_serverbrowser.cpp -- the server browser (MP_PLAN.md, B13): the LAN's servers with the favourites and the servers
-// joined last, in one list (menu.c's server list: Multiplayer > Join Game > Server Browser).
+// joined last, in one list (menu.c's server list: Multiplayer > Join a Game > Server Browser).
 //
 // NetQuake's search (net_main.c's slist) broadcasts a server-info request to the LAN; besides it each favourite and
 // recent server is asked by its address (net_dgrm.c, VR_BrowserAddress), so a server on the internet answers too. A
 // reply's ping is its round trip. The rows are built again from the replies and the two lists (vr_mp_favourites,
 // vr_mp_recent: addresses separated by ';') whenever they are drawn: the favourites first, then the recent servers,
 // then the LAN's others; a listed server that did not answer shows its address and "no reply". Joining a server (here,
-// at the Join Game page's address or with connect) puts it first in the recent list (VR_MpNoteConnect).
+// at the Join a Game page's address or with connect) puts it first in the recent list (VR_MpNoteConnect).
 //
 // Commands: vr_mp_browse (a search; its rows printed when it ends: "mp_browser:", then "mp_browser_done:"),
 // vr_mp_browse join|favourite|forget <row> (what the menu's keys do), vr_mp_favourite [<address>] (one toggled by its

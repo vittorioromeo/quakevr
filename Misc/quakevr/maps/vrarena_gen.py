@@ -1,5 +1,5 @@
 # vrarena_gen.py -- writes quakevr/maps/vrarena.map, the Survival Arena (the armed-humanoid survival mode's own map:
-# Official Campaigns > Arena Mode; the wave director is QC/vr_arena.qc, gated on the map's name), and with --compile builds it
+# Official Campaigns > Arena Mode; the wave director is Quake/game/vr_arena.cpp, gated on the map's name), and with --compile builds it
 # (qbsp, vis and light: ericw-tools 2.0, make_vrtesthall_map.py's and make_vrcalibration_map.py's profile).
 #
 #   python Misc/quakevr/maps/vrarena_gen.py [--compile [--preset fast|final]] [--check] [--holes RAYS]
@@ -54,8 +54,8 @@
 #                            4 ground corners 640 640 0                                           -> kind 1
 #   info_arena_item     (3)  196 196 48, -196 196 48, 196 -196 48 (mid-height at the dais' diagonal faces)
 #   info_arena_nav     (16)  8 pairs, a flight's foot ("target") and its top step ("targetname"): walkers whose foe is on
-#                            another level use them (QC/vr_arena_nav.qc)
-#   info_arena_banner   (4)  the run's numbers, live (QC/vr_arena_banners.qc): one in the middle of each cardinal wall, 34
+#                            another level use them (Quake/game/vr_arena_nav.cpp)
+#   info_arena_banner   (4)  the run's numbers, live (Quake/game/vr_arena_banners.cpp): one in the middle of each cardinal wall, 34
 #                            out (in front of the uprights' tops), close under the cornice:
 #                            BANNERS below
 import argparse
@@ -274,7 +274,7 @@ LAMP_KEYS = {"_dirt": "-1"}                 # every fixture's light carries this
 RISER_LIGHT, RISER_WAIT = "110", "0.9"      # a lit riser's own light, 12 in front of its tube (a warm tint, as the tube)
 DAIS_LAMP_X, DAIS_LAMP_Z0 = 72, 56          # the dais' lamps: either side of each flight's top, 32 square, 8 out of the
                                             # dais' face, 56..88 (above a jump from the floor, below the dais' top)
-# The banners (info_arena_banner: the arena's boards, QC/vr_arena_banners.qc): a board's middle and the way it faces. At
+# The banners (info_arena_banner: the arena's boards, Quake/game/vr_arena_banners.cpp): a board's middle and the way it faces. At
 # scale 2.2 (units a pixel of its 250 x 40 face: 566 by 104 with its bezel, about 35% under the first ones' 914 by 158)
 # its top is just under the cornice at 544, high over the fight, and it reads across the room (a big digit, 53 units, is
 # 1.8 deg from 1700 away).
@@ -291,7 +291,7 @@ TOWER_LAMP_LIGHT, TOWER_LAMP_WAIT = "125", "0.66"
 SOFFIT_YS, SOFFIT_LIGHT, SOFFIT_WAIT = (160, 440), "160", "0.65"  # the decks' undersides: 4 lit panels on each
 
 SPAWNS, ITEMS, STEPS = [], [], []   # filled by geometry(): the spawn points, the item points, every stair step
-FLIGHTS = []                        # ... and each flight's two ends (info_arena_nav pairs: QC/vr_arena_nav.qc)
+FLIGHTS = []                        # ... and each flight's two ends (info_arena_nav pairs: Quake/game/vr_arena_nav.cpp)
 CLIPS, WALL_TRIM = [], []           # ... and the walls' clip brushes and what they stand in front of (--check)
 
 

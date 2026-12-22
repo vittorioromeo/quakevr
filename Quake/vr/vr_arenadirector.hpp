@@ -6,13 +6,13 @@
 // items are less likely, long-unseen ones more; every few waves a foe carries a gun the waves have not offered yet. A
 // separate budget buys the player's supplies after a clear, leaning on how he is doing (vr_arena_supply_reactive).
 //
-// The planner is here; QC's director (QC/vr_arena.qc VR_ARENA_DirectorPlan) reads a wave's plan through the builtins
+// The planner is here; the game's director (Quake/game/vr_arena_director.cpp) reads a wave's plan through the builtins
 // below and spawns it with its own machinery (places, the alive pool, armour plates, the boss's bulk). A run's plans
 // depend only on its seed, the waves before and how many players each was for (never on how a player is doing), so a
 // wave is planned by replaying the run from wave 1 when it is not the next one: nothing of the director is saved. Each
 // further player adds vr_arena_coop_foes of the budget and the foe cap, and vr_arena_coop_supplies of the supplies.
 //
-// The QC builtins (QC/builtins.qc):
+// The builtins (Quake/game/game_bi.h):
 //   arenadirstart(skill, seed, rowsOk)   a run begins: rowsOk one '0'/'1' per weapon ladder row (VR_ARENA_GunOk); 1: ok
 //   arenadirplan(wave, players)          the wave's plan for so many players (0: for as many as it was planned for
 //                                        last); its foes' count (0: no data)

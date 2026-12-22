@@ -197,7 +197,7 @@ QVR_PACK("Monsters", "Armed Grunts", "Armed Grunt: Dagger", "monster_vr_grunt", 
 // The grappling gun (WID_GRAPPLE 1; QC weapon_grapple's model), left out of the list until the toolgun-spawns audit.
     {"Weapons", "Grappling Gun", "func_weapon_grabbable", "progs/v_grpple.mdl", 8.f, "weapon", 1.f, 0, false},
 
-// Dwell's own entities (DWELL.md P2a; QC/dwell, the engine's DWELL row): made while Dwell's data is installed (its
+// Dwell's own entities (DWELL.md P2a; Quake/game/dwell, the engine's DWELL row): made while Dwell's data is installed (its
 // models on the search path in every campaign), with Dwell's behaviour in any map. Appended: no number above moves.
 QVR_PACK("Monsters", "Dwell", "Kamikaze", "dw_monster_kamikaze", "progs/e1/mon_kami.mdl", 24.f, nullptr, 0.f, 0, 1, nullptr, 0)
 QVR_PACK("Monsters", "Dwell", "Brute", "dw_monster_brute", "progs/e2/mon_brute.mdl", 24.f, nullptr, 0.f, 0, 1, nullptr, 0)

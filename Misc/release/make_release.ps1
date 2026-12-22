@@ -41,7 +41,7 @@ out\release\<version>.old-<time>, never deleted.
 
 The build is a release build (the CMake preset release-dist: QVR_RELEASE, ThinLTO, the game code without its tests;
 build\win-release-dist): the engine reports "<version> (<date> <hash>)", without a dev
-build's "-dev" (VR_BuildVersion: the console, the VR Settings page, crash reports; VR_Version: the menus' corner label),
+build's "-dev" (VR_BuildVersion: the console, the Options page, crash reports; VR_Version: the menus' corner label),
 the package's manifest.json and latest.json carry the same text, and QuakeVR-Setup.exe's file and assembly version is
 <version>. The annotated tag v<version> records it.
 #>

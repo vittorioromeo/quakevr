@@ -2732,7 +2732,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
     }
 
     glm::vec3 headVel = move.headVel;
-    if (vr_debug_headvel.value > 0.f) // (a test lunge: forced along where the head looks; vr_headbutt_swish_test)
+    if (vr_debug_headvel.value > 0.f) // (a test lunge: forced along where the head looks)
     {
         vec3_t fwd, right, up;
         vec3_t angles{move.headAngles.x, move.headAngles.y, move.headAngles.z};

@@ -11,7 +11,7 @@
 //
 // One job at a time, on a thread of its own (the download and the extraction never run on the main thread). poll()
 // takes what it finished, on the main thread: the console line and the status the page shows.
-// What was written is recorded in quakevr/cache/maps_installed.txt (one line per file), which is what "Installed"
+// What was written is recorded in <base>/cache/maps_installed.txt (one line per file), which is what "Installed"
 // lists and what uninstall removes.
 //
 // The guards (the same for the page and the console): a package over vr_maps_max_download_mb is refused (0, the

@@ -128,7 +128,7 @@ inline int fineSize = 0; // their side in texels (0: none; yours in the pool)
 
 inline GLuint fbo = 0;
 
-// The server's kinds (QC/vr_wounds.qc QVR_WOUND_*).
+// The server's kinds (Quake/game/vr_wounds.cpp QVR_WOUND_*).
 enum Kind : int
 {
     KindClear      = -1, // QVR_SVC_WOUNDCLEAR: the entity was removed

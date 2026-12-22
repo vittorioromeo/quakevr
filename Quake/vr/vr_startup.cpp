@@ -304,7 +304,7 @@ void checkLoad(double ms)
 }
 
 // vr_debug_app_pause [ms]: the next event poll waits this long (default 2000), as Android's pause would (the headset
-// asleep): the load's or start-up's lines then show it apart. A test aid (Debug > Startup).
+// asleep): the load's or start-up's lines then show it apart. A test aid (Debug > Profiling and Memory).
 void debugAppPause_f()
 {
     const double ms = Cmd_Argc() > 1 ? za::max(1.0, za::min(30000.0, static_cast<double>(Q_atof(Cmd_Argv(1))))) : 2000.0;

@@ -292,7 +292,7 @@ static inline T qcpp_ret (qcvm_t* vm, const T& v)
 }
 #define QRET(e) qcpp_ret (vm, (e))
 
-// typed access (qc_globals.h's qglobals as G->name, qc_fields.h's qfields as E(e)->name; generated)
+// typed access (game_globals.h's qglobals as G->name, game_fields.h's qfields as E(e)->name; both edited by hand)
 struct qglobals;
 // G's type: the file's view of the globals (gview/<file>.h #defines it to its struct: only the globals the file names,
 // at qglobals' offsets; Misc/quakevr/game_gview.py), qglobals (incomplete here) in a file that names none

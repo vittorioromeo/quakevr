@@ -408,7 +408,7 @@ inline constexpr Page pages[] = {
     {"Arcane Dimensions' Guns", pageAdGuns, pageEnemyWeapons}, // AD support: the AD soldiers' guns (vr_ad_enemyguns.qc)
     {"Incandescent Blades", pageHotBlades, pageWeaponsHub}, // (QC vr_hotblade.qc)
     {"Blood Feedback", pageBloodFeedback, pageVrsComfortTurning, LevelStandard},
-    // VR Settings' sections as pages (archive/ROUND22.md, "VR Settings' sections as submenus"): vrSettingsParts.
+    // Options' sections as pages (archive/ROUND22.md, "VR Settings' sections as submenus"): vrSettingsParts.
     {"Options - Height and Hand Calibration", pageVrsHeightHands, pageMain, LevelStandard},
     {"Options - Body and Equipment", pageVrsBodyEquipment, pageMain, LevelStandard}, // (archive/ROUND22.md, "Body and Equipment": the holsters and the ammo pouch in it)
     {"Options - Ammo Pouch", pageVrsAmmoPouch, pageVrsBodyEquipment, LevelStandard}, // (its rows also on Body and Equipment)
@@ -492,7 +492,7 @@ inline constexpr Page pages[] = {
     // (The author, 2026-10-22: the holsters' rows on their own page; Carry and Auto-Collect under Playing, then one
     // Item Pickup Mode switch.)
     // clang-format off
-    {"Holster Calibration", pageVrsHolsters, pageMain, LevelStandard}, // (2026-10-23: on VR Settings itself)
+    {"Holster Calibration", pageVrsHolsters, pageMain, LevelStandard}, // (2026-10-23: on Options itself)
     {"Options - Item Collection", pageVrsItemCollection, pageMain, LevelStandard},
     {"Options - Gameplay", pageVrsGameplay, pageMain, LevelStandard}, // (BACKLOG "Gameplay page before 1.1")
     {"Armed Grunts", pageArmedGrunts, pageCombat}, // (vr_menu_gameplay.inc; QC vr_armedgrunt.qc)

@@ -320,7 +320,7 @@ static void R_DrawBModelCallsArrays (GLuint twin, GLuint twin2, qboolean depthon
 			GL_Uniform1iFunc (0, -1);
 			GL_BindBuffer (GL_ELEMENT_ARRAY_BUFFER, bmodel_merge.idxbuf);
 			GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, bmodel_merge.grpbuf);
-			VR_GLProbeState ("a world arrays group"); // QVR: vr_gl_probe (Debug > Startup)
+			VR_GLProbeState ("a world arrays group"); // QVR: vr_gl_probe (Debug > Profiling and Memory)
 			GL_DrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const byte *)(bmodel_merge.grpofs + g * sizeof (bmodel_draw_indirect_t)));
 			many++;
 		}

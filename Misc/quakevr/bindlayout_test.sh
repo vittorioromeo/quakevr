@@ -2,7 +2,7 @@
 # bindlayout_test.sh <agent> -- the Controller Bindings screen's layout (ROUND26 "vrbinds"), in the headset and on a flat
 # screen (-flatscreenmode): vr_bindsetup_layout_test opens every controller's page in turn (a page a frame) and checks
 # its labels, title, model arrows, hint and buttons lie within the VR menu style's content column, centred on it.
-# Screenshots: scratch/bindlayout/{vr,flat}.png (Quest 3, Xbox pad, Options > Controls' keyboard list).
+# Screenshots: scratch/bindlayout/{vr,flat}.png (Quest 3, Xbox pad, Key Setup's keyboard list).
 # Ends "bindlayout_test: N passed, M failed".
 AGENT=${1:?agent}
 QT_NAME=bindlayout_test

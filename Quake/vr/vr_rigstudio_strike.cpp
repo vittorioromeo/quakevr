@@ -5,7 +5,7 @@
 //
 // - The strike timeline (the Pose Studio Data window, a strike or the Cast picked): while the subject is held in an act
 //   the studio tells QC its time into it each frame (VR_AGK_Hold: weapondrawnpose(g, -1, 19)), and QC tells back its
-//   phases' lengths and its keys' times (.vr_rs_times, .vr_rs_trec, .vr_rs_keys: VR_AGK_TellTimes). Play, pause, loop,
+//   phases' lengths and its keys' times (.vr_rs_times, .vr_rs_trec: VR_AGK_TellTimes). Play, pause, loop,
 //   step a frame, speed 0.05x..2x, and a scrubber showing the phases and the keys. Paused, the act sits on the picked
 //   phase's key (as before) until scrubbed or stepped elsewhere; a Pose Keys drag puts it back there.
 // - The onion skin (vr_rigstudio_onion*): ghosts of the act before (warm) and after (cool) its time, every onion_step

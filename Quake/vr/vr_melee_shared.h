@@ -1,6 +1,5 @@
-// vr_melee_shared.h -- the melee constants both the engine's melee builtins (vr_builtins.cpp) and the QuakeC
-// (QC/vr_melee.qc) use, defined here only. Included by both: only #defines and // comments (FTEQCC's preprocessor
-// reads them as C's). The QC reads the values as floats; the engine casts them to float, the same values.
+// vr_melee_shared.h -- the engine's copy of the melee constants (vr_builtins.cpp's melee builtins). The game code
+// (Quake/game/vr_melee.cpp) has the same values as plain numbers: change both.
 
 #ifndef VR_MELEE_SHARED_H
 #define VR_MELEE_SHARED_H

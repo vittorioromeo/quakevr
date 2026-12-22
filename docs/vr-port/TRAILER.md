@@ -278,7 +278,7 @@ play (the flash wasn't drawn in flat play before: fixed).
 **Keys and commands**
 
 - **Mark This Moment: Y** (`vr_highlight_mark [score] [words]`; set once where Y and the command are unbound,
-  `vr_takes_keys` 2; Options > Controls > Quake bindings, "Mark this moment"). Nothing shows on screen (the console
+  `vr_takes_keys` 2; Key Setup > Quake bindings, "Mark this moment"). Nothing shows on screen (the console
   only, with `vr_debug_highlights 1`); with Log Highlights off it says so on the screen. Score 5; `bind y
   "vr_highlight_mark 8"` for a stronger one.
 - **Log Highlights:** `vr_highlights_start` / `vr_highlights_stop` (bind them, or Graphics > Recording). Its

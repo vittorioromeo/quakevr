@@ -7,8 +7,8 @@
 // part in (vr_axestick_depth), at the angle it came in at: the level and brush entities (doors, lifts), the props
 // (Box3D's: it rides with the prop) and the monsters (their models as drawn, vr_hitmodel.cpp: it rides with the
 // triangle it went into). Anything else, a flat or handle-first throw, bounces off as before (Box3D), and an axe never
-// sticks after its first contact. QC (QC/vr_axestick.qc) does the rest: the blow, the bleeding, the fall when the
-// monster dies or the prop goes, the pull by a hand or a force grab.
+// sticks after its first contact. QC (Quake/game/vr_axestick.cpp) does the rest: the blow, the bleeding, the fall when
+// the monster dies or the prop goes, the pull by a hand or a force grab.
 //
 // Which models have blades, and where, is a table here (the axe: progs/v_axe.mdl, a double-bitted head).
 
@@ -73,10 +73,11 @@ void say(const char* fmt, ...);
 // first (the flat throw's, QC VR_FlatThrow_Throw: no wrist to time it). False: not a blade, no spin, or nothing met in 3 s.
 [[nodiscard]] bool timeSpin(edict_t* ent, float least, float most, glm::vec3& spin, float& flight, glm::vec3& at);
 
-// Embedded blades, stage 2 (QC/vr_embedhold.qc): the blade `ent` (a thrown weapon just made, at rest) a hand's blow has just
-// put into the body `host` at `at`, going at `vel` (units/s). Set where the hand's weapon is drawn (`hand`; a player not the
-// local one: where QC put it), its checks made (an axe's edge first, not its side; a plate: its spark): stuck, by its point
-// or its edge, with QC's VR_AxeStick_Stuck called. False: no, QC removes it and the hand keeps its weapon.
+// Embedded blades, stage 2 (Quake/game/vr_embedhold.cpp): the blade `ent` (a thrown weapon just made, at rest) a hand's
+// blow has just put into the body `host` at `at`, going at `vel` (units/s). Set where the hand's weapon is drawn
+// (`hand`; a player not the local one: where QC put it), its checks made (an axe's edge first, not its side; a plate:
+// its spark): stuck, by its point or its edge, with QC's VR_AxeStick_Stuck called. False: no, QC removes it and the
+// hand keeps its weapon.
 [[nodiscard]] int stickHeld(edict_t* ent, edict_t* host, const glm::vec3& at, const glm::vec3& vel, int hand);
 
 // Server: the player's hands' blades as stats (STAT_QVR_EMBEDOFF, STAT_QVR_EMBEDMAIN).

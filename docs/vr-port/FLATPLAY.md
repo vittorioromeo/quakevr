@@ -4,8 +4,8 @@ Quake VR's gameplay played on the desktop screen, with no headset. Everything he
 `-flatscreenmode` and only while there is no headset session (`VR_IsActive() == 0`) â€” and the flag implies no session
 (see below). Start the game without the flag and none of it happens.
 
-Engine side: `Quake/vr/vr_flatplay.cpp`. Game-code side: `QC/vr_util.qc` (`VR_FlatPlay`), `QC/weapons.qc`,
-`QC/vr_wpnforcegrab.qc`.
+Engine side: `Quake/vr/vr_flatplay.cpp`. Game-code side: `Quake/game/vr_util.cpp` (`VR_FlatPlay`), `Quake/game/weapons.cpp`,
+`Quake/game/vr_wpnforcegrab.cpp`.
 
 ## Turning it on
 
@@ -33,7 +33,7 @@ straight-out-in-front pose). The pose is built from the view angles, the weapon 
 - the hands are turned so the weapon in them shoots along the crosshair, whatever that weapon's Shot Pitch and Yaw
   (`aimRotAtCrosshair` inverts `weapons::shotAngles`), and a gun points from its muzzle at what the crosshair is on
   (see The aim, below); the drawn gun and its muzzle follow the hand, so the shot and the viewmodel agree;
-- the whole pose is measured from the shoulders (`hands::bodyAnchor` with `vr_shoulder_offset`), so it follows the body
+- the whole pose is measured from the shoulders (`hands::bodyAnchor`), so it follows the body
   whatever the height calibration; `vr_flat_reach` scales how far the hands sit from them;
 - the drawn hands are held to what the arm can hold them at (`vr_flat_arm_hold`, in `drawnOffset`): the flat anchor does
   not tip with the head (`hands::bodyAnchor`) while the body the arms hang from does (`avatar::solveTorso`), so a look
@@ -92,30 +92,31 @@ console.
 | Key | |
 |---|---|
 | mouse LMB | with **one weapon held, in either hand, and the other hand empty**, fires it; otherwise (a weapon in each hand, none, or anything in the hand beside the weapon: a prop, a rock, a brick, a torch, a body part, a carried monster) acts with the right hand, whatever it holds (as in VR, and as when dual wielding: a gun fires, a prop strikes; his notes 2026-11-11). With a weapon a swing strikes with in the hand it drives â€” an empty hand (the fist), the axe, the maul, the sword, the crowbar, the super axe â€” it is also the punch `V` makes With **both hands empty** (no weapon, nothing held) it is a jab, each hand in turn, the right first; held, one after another (`vr_flat_jab_repeat` 0.4 s apart, never before the last draws back; `vr_flat_jab_alternate` 0: the right hand's punch; since 2026-11-27, see "Fists: jabs and the crossed-arms guard"). |
-| mouse RMB | with **one weapon held, in either hand, and the other hand empty**, the ironsight: held while the button is held (`vr_flat_aim_mode 0`, the default) or a click on and the next off (`1`; Options > Locomotion, Desktop Screen Play > Right Click Ironsight), and it fires nothing; otherwise (a weapon in each hand, none, or the left hand holding anything beside the one weapon) acts with the left hand, whatever it holds (as in VR; the same punch with a swinging weapon, a prop in the fist or the fist; `vr_flatitems_test 10`). With **one melee weapon** held it is the parry's guard instead (since 2026-11-10; see "Parry guard"). With **both hands empty** it is the crossed-arms guard instead (`vr_flat_fist_guard`, since 2026-11-27; see "Fists: jabs and the crossed-arms guard"). |
-| `Q`, `E` | lean left and right while held (`vr_flat_lean_toggle 1`: a press leans, the next stands straight): see Leaning below. The keys are `vr_flat_key_lean_left` and `vr_flat_key_lean_right` (default `q`, `e`; `""` none); `+flatleanleft` / `+flatleanright` hold them from the console. E was the force grab (now mouse 4, `R` too) and Quake's `+moveup` (dropped from the default binds: jump swims up) |
-| `3` | swaps what the two hands hold (`impulse 48` â†’ `VR_FlatSwapHands`, `QC/vr_wpnholster.qc`): each weapon with its magazine and its next shot's time; one weapon goes to the empty hand. A hand carrying a box or a prop keeps it and nothing swaps (`H` lets it go). The key is `vr_flat_key_swap` (a bind name, default `3`; `""` none). 3 was the third weapon's slot key (`impulse 3`): in the mode the weapons are reached with `1`, `2` and the mouse wheel, which cycle through every weapon collected, the third included |
+| mouse RMB | with **one weapon held, in either hand, and the other hand empty**, the ironsight: held while the button is held (`vr_flat_aim_mode 0`, the default) or a click on and the next off (`1`; Movement > Locomotion, Desktop Screen Play > Right Click Ironsight), and it fires nothing; otherwise (a weapon in each hand, none, or the left hand holding anything beside the one weapon) acts with the left hand, whatever it holds (as in VR; the same punch with a swinging weapon, a prop in the fist or the fist; `vr_flatitems_test 10`). With **one melee weapon** held it is the parry's guard instead (since 2026-11-10; see "Parry guard"). With **both hands empty** it is the crossed-arms guard instead (`vr_flat_fist_guard`, since 2026-11-27; see "Fists: jabs and the crossed-arms guard"). |
+| `Q`, `E` | lean left and right while held (`vr_flat_lean_toggle 1`: a press leans, the next stands straight): see Leaning below. The keys are `vr_flat_key_lean_left` and `vr_flat_key_lean_right` (default `q`, `e`; `""` none); `+flatleanleft` / `+flatleanright` hold them from the console. E was the force grab (now mouse 4) and Quake's `+moveup` (dropped from the default binds: jump swims up) |
+| `3` | swaps what the two hands hold (`impulse 48` â†’ `VR_FlatSwapHands`, `Quake/game/vr_wpnholster.cpp`): each weapon with its magazine and its next shot's time; one weapon goes to the empty hand. A hand carrying a box or a prop keeps it and nothing swaps (`B` lets it go). The key is `vr_flat_key_swap` (a bind name, default `3`; `""` none). 3 was the third weapon's slot key (`impulse 3`): in the mode the weapons are reached with `1`, `2` and the mouse wheel, which cycle through every weapon collected, the third included |
 | `Z` | starts and stops bullet time (`vr_bullettime.cpp keyPress`): the headset's own rules â€” `vr_bullettime_enabled`, a single-player game, the meter's `vr_bullettime_min`, the cooldown, the bounce guard `vr_bullettime_trigger_cooldown` â€” and its meter is the status bar's bar (below). The key is `vr_flat_key_bullettime` (default `z`). Z was bound to nothing before |
 | `R` | reloads (Reloading, below): `vr_flat_key_reload` (default `r`; `""` none) |
-| Mouse 4 | force-grabs what the view is pointed at (`impulse 46` → `VR_Forcegrab_FlatGrab`; the search, the flight and the catch are the game's own force grab, with the headset's sparks, glow outline, tendril, trail and sound). With both hands empty the dominant hand grabs (`vr_lefthanded`; the right by default), else the empty one; with both hands holding weapons there is no hand to collect with and it does nothing. The keys are `vr_flat_key_grab` (default `mouse4`, the side button the shove leaves) and `vr_flat_key_grab_alt` (default `""`: it was `r` until R became the reload key, 2026-11-08; a full config's old `r` is
-moved by `fullConfigChanges`, a sparse config never held it); `""` none |
-| `F7` | the toolgun in the right hand; again, gives back what that hand held (`impulse 49` → `VR_FlatToolgun_Toggle`; `vr_flat_key_toolgun`). With it held the left button is its trigger, mouse 3 opens its panel and `B` held is its X/A: see The toolgun below |
+| Mouse 4 | force-grabs what the view is pointed at (`impulse 46` → `VR_Forcegrab_FlatGrab`; the search, the flight and the catch are the game's own force grab, with the headset's sparks, glow outline, tendril, trail and sound). With both hands empty the dominant hand grabs (`vr_handedness`; the right by default), else the empty one; with both hands holding weapons there is no hand to collect with and it does nothing. The key is `vr_flat_key_grab` (default `mouse4`, the side button the shove leaves; `""` none) |
+| `F7` | the toolgun in the right hand; again, gives back what that hand held (`impulse 49` → `VR_FlatToolgun_Toggle`; `vr_flat_key_toolgun`). With it held the left button is its trigger, mouse 3 opens its panel and `N` held is its X/A: see The toolgun below |
 | `F8` | the fly camera (below) |
-| Mouse 3 (the wheel's button) | held: the holster menu, let go over a button to use it (or a press opens it and the next closes it: `vr_flat_holster_menu_mode` 1; Holsters, below; `vr_flat_holsters`) |
+| Mouse 3 (the wheel's button) | the front kick (`vr_flat_key_kick`, `vr_flat_kick`) |
+| `Tab` | held: the holster menu, let go over a button to use it (or a press opens it and the next closes it: `vr_flat_holster_menu_mode` 1; Holsters, below; `vr_flat_holsters`) |
 | `1` | holsters on (the default; his words 2026-11-22): cycles the **left** hand through the holstered weapons in holster order (the menu's: L/R shoulder, L/R hip, L/R chest), each press the next one drawn and the one it held back into the holster it came from (else a free one: a trade when all are full), after the last the empty hand (`vr_flat_key_cycle_left`, `impulse 86` → QC `VR_FlatHolster_Cycle`). A weapon too big for a holster, or none free, and nothing moves (a short message). With `vr_flat_holsters 0`: cycles the left hand through the weapons collected, as before |
 | `2` | the same for the **right** hand (`vr_flat_key_cycle_right`, `impulse 87`) |
 | `1` / `2` held | the weapon wheel (`vr_flat_wheel` 1, the default, holsters on; his words 2026-11-23): held `vr_flat_wheel_hold` (0.15 s), the headset's weapon wheel opens for that hand where the hand is on the screen (`vr_flat_wheel_size` 0.5 of its height), time slowed (`vr_weaponwheel_timescale`, 0.5), the crosshair faded. The mouse is its cursor (the view stays; `vr_flat_holster_menu_cursor_speed`); let go of the key on a slot: that hand takes the holster's weapon (what it held back to its own holster), EMPTY HAND puts it away, DROP drops what it holds (6 / 7's), UNLOAD empties its gun's clip into the reserve (the holster menu's UNLOAD), BACK POUCH sends that hand for a grenade as `G` does (its gun holstered first; split GRENADE / CLUSTER when multi-rockets are carried too; `flatgrenade` mode of the test); greyed slots do nothing; let go off the wheel (or Esc): nothing. With the wheel on a tap cycles when the key is let go; `vr_flat_wheel 0`: 1 / 2 cycle on the press, as before. One wheel with the headset's (`vr_weaponwheel.cpp`: its provider, image and QC `VR_Wheel_Pick`); flat adds only the keys, the mouse cursor and the placement. Settings: Flat-screen settings, after the holster menu's rows. Test: `Misc/quakevr/weaponwheel_test.sh <agent> flat` |
 | `4`, `5` | holsters on: the left / right hand's weapon into a free holster: the one it was cycled out of, else its side's hip, chest, shoulder, then the other side's (`vr_flat_key_holster_left` / `_right`, `impulse 88` / `89` → `VR_FlatHolster_Put`, the headset's `VRHolsterHandWeapon`); none free: nothing, "No free holster for the ..." |
 | `6`, `7` | holsters on: the left / right hand drops what it holds (`vr_flat_key_drop_left` / `_right`: the holster menu's DROPs, `impulse 78` / `79`) |
-| `V` | a punch with the right hand: a real motion of the hand (wound up, thrown, drawn back), so the game's own melee rules decide whether it lands. `vr_flat_punch [main\|off]` drives either hand's punch from the console. A weapon that no swing strikes with never punches from its fire button â€” the chainsaw's trigger runs its chain, a gun's fires (the mode's own weapon set: `punchesWith`, `vr_flatplay.cpp`); `V` is the hand's punch whatever it holds, as it was (`vr_flat_punch main v` from the console). With a weapon in the hand the punch is the **overhead swing** (`vr_flat_swing`, `overheadSwing`; 2026-11-10): the hand winds up over the head with the weapon turned up 90 degrees, waits a moment, and comes down round the shoulder to the crosshair, the wrist turning all the way until the weapon points down; the fist keeps its straight throw. Its poses are tunables: the top `vr_flat_swing_raise_{fwd,up,out,pitch,yaw,roll}`, the end `vr_flat_swing_end_{fwd,down,out,pitch,yaw,roll}` and a melee weapon's follow-through `_end_{pitch,yaw,roll}_melee`; a melee weapon is always held turned by `vr_flat_melee_hold_yaw` / `_hold_roll`. The punch and the swing go for what the crosshair's ray hits, as the guns aim, no further than the arm reaches along it (`vr_flat_melee_aim_hit`), so the blow ends on the ray. A button's blow is deliberate to the melee rules (.handsynth 4/8, QC `VR_HandMotionAction`): no run-up, wrist or wiggle is asked of it, so any windup lands. The windup itself strikes nothing (`vr_flat_swing_wind_strikes 0`: the hand's motion is the game's until the top; it knocked a near knight out of the strike's way), and a swing that meets a wall stops where its own path from the frame before met it (`vr_flat_swing_path_stop 1`), so a short strike still lands its wall blow (test `Misc/quakevr/flatswing_test.sh`). One hand at a time (`vr_flat_punch_both 0`): the other hand punches only once the first draws back. A punch tips the view down into it and rolls it toward its side, and turns and leans the chest (`vr_flat_punch_cam_*`, `_torso_*`); the swing tips the view and chest back with the windup and forward with the strike (`vr_flat_swing_cam_*`, `_torso_*`). The view's tilt is the drawn view's only (`VR_FlatViewLean`): the aim and the shots stay. A press while that hand's punch runs is no new punch. An empty hand on the held weapon's grip lets go of it for its punch and takes it again after. Every number: Debug > Tunables > Flatscreen > Shove And Melee; `vr_flat_melee_probe` prints each blow's; test `Misc/quakevr/flatmelee_test.sh` With one weapon held, in **either** hand, and the other hand empty (no prop in its fist), V is that weapon's quick melee by its own hand (since 2026-11-27; before, a weapon in the off hand alone left V to the empty right hand's overhand); both hands empty, the two-fisted blow; a weapon in each, the right hand's. |
-| Mouse 5 | a shove: an open hand pushed out in front of you, the headset's one-hand shove (`vr_flat_key_shove`, `vr_flat_shove_*`; QC `VR_FlatShove`). Since 2026-11-10 it winds up first (drawn back, the palm turning to the target, fingers up: `vr_flat_shove_wind_*`, `_palm*`), then pushes fast (`vr_flat_shove_push_time`; it lands at the push's end), holds (`_hold_time`) and comes back (`_recover_time`; each part its own seconds since round 2, 2026-11-10, replacing `vr_flat_shove_time` and its shares); the shoving hand's place follows the pose critically damped, 95% of the way in `vr_flat_shove_smooth` (0.08 s; his note 2026-11-10, "add some fast smoothing": the push moved it 30 units in a frame at 60 fps, 13 at 144, now 19 and 8.5; the times and the landing unchanged, the hand trails by about 0.03 s; `smoothShove`; test `flatshovesmooth_test`) at a point `vr_flat_shove_aim_up` over what the crosshair hits (`vr_flat_melee_aim_hit`), with a quiet, lighter copy of the fist's swish (`vr_flat_shove_swish`, `_swish_pitch`). Both hands push when both are free, when each holds a weapon (kept held, palms out, as the armed humanoids shove: `vr_flat_shove_both_armed`), and always with `vr_flat_shove_both_always 1`. A free hand on a two-handed weapon's grip lets go of it to push (`flatplay::shoving`, as for a punch; it used to stay on the grip, so the shove never showed). On their way back the hands' physics bodies pass through ragdolls and corpses (`vr_flat_shove_pass_bodies`; .handsynth 16/32), so what they shoved is not dragged back. The view's own motion of the hands never swings, flicks or pries anything (archive/ROUND24.md, "Hand motion source"). |
+| `V` | a punch with the right hand: a real motion of the hand (wound up, thrown, drawn back), so the game's own melee rules decide whether it lands. `vr_flat_punch [main\|off]` drives either hand's punch from the console. A weapon that no swing strikes with never punches from its fire button â€” the chainsaw's trigger runs its chain, a gun's fires (the mode's own weapon set: `punchesWith`, `vr_flatplay.cpp`); `V` is the hand's punch whatever it holds, as it was (`vr_flat_punch main v` from the console). With a weapon in the hand the punch is the **overhead swing** (`overheadSwing`; 2026-11-10): the hand winds up over the head with the weapon turned up 90 degrees, waits a moment, and comes down round the shoulder to the crosshair, the wrist turning all the way until the weapon points down; the fist keeps its straight throw. Its poses are tunables: the top `vr_flat_swing_raise_{fwd,up,out,pitch,yaw,roll}`, the end `vr_flat_swing_end_{fwd,down,out,pitch,yaw,roll}` and a melee weapon's follow-through `_end_{pitch,yaw,roll}_melee`; a melee weapon is always held turned by `vr_flat_melee_hold_yaw` / `_hold_roll`. The punch and the swing go for what the crosshair's ray hits, as the guns aim, no further than the arm reaches along it, so the blow ends on the ray. A button's blow is deliberate to the melee rules (.handsynth 4/8, QC `VR_HandMotionAction`): no run-up, wrist or wiggle is asked of it, so any windup lands. The windup itself strikes nothing (`vr_flat_swing_wind_strikes 0`: the hand's motion is the game's until the top; it knocked a near knight out of the strike's way), and a swing that meets a wall stops where its own path from the frame before met it, so a short strike still lands its wall blow (test `Misc/quakevr/flatswing_test.sh`). One hand at a time (`vr_flat_punch_both 0`): the other hand punches only once the first draws back. A punch tips the view down into it and rolls it toward its side, and turns and leans the chest (`vr_flat_punch_cam_*`, `_torso_*`); the swing tips the view and chest back with the windup and forward with the strike (`vr_flat_swing_cam_*`, `_torso_*`). The view's tilt is the drawn view's only (`VR_FlatViewLean`): the aim and the shots stay. A press while that hand's punch runs is no new punch. An empty hand on the held weapon's grip lets go of it for its punch and takes it again after. Every number: Debug > Tunables > Flatscreen > Shove And Melee; `vr_flat_melee_probe` prints each blow's; test `Misc/quakevr/flatmelee_test.sh` With one weapon held, in **either** hand, and the other hand empty (no prop in its fist), V is that weapon's quick melee by its own hand (since 2026-11-27; before, a weapon in the off hand alone left V to the empty right hand's overhand); both hands empty, the two-fisted blow; a weapon in each, the right hand's. |
+| Mouse 5 | a shove: an open hand pushed out in front of you, the headset's one-hand shove (`vr_flat_key_shove`, `vr_flat_shove_*`; QC `VR_FlatShove`). Since 2026-11-10 it winds up first (drawn back, the palm turning to the target, fingers up: `vr_flat_shove_wind_*`, `_palm*`), then pushes fast (`vr_flat_shove_push_time`; it lands at the push's end), holds (`_hold_time`) and comes back (`_recover_time`; each part its own seconds since round 2, 2026-11-10, replacing `vr_flat_shove_time` and its shares); the shoving hand's place follows the pose critically damped, 95% of the way in `vr_flat_shove_smooth` (0.08 s; his note 2026-11-10, "add some fast smoothing": the push moved it 30 units in a frame at 60 fps, 13 at 144, now 19 and 8.5; the times and the landing unchanged, the hand trails by about 0.03 s; `smoothShove`; test `flatshovesmooth_test`) at a point `vr_flat_shove_aim_up` over what the crosshair hits, with a quiet, lighter copy of the fist's swish (`vr_flat_shove_swish`, `_swish_pitch`). Both hands push when both are free, when each holds a weapon (kept held, palms out, as the armed humanoids shove: `vr_flat_shove_both_armed`), and always with `vr_flat_shove_both_always 1`. A free hand on a two-handed weapon's grip lets go of it to push (`flatplay::shoving`, as for a punch; it used to stay on the grip, so the shove never showed). On their way back the hands' physics bodies pass through ragdolls and corpses (.handsynth 16/32), so what they shoved is not dragged back. The view's own motion of the hands never swings, flicks or pries anything (archive/ROUND24.md, "Hand motion source"). |
 | C, Left Ctrl (`vr_flat_key_crouch`) | crouches while one is held, stands up as it is let go; `+flatcrouch` and `-flatcrouch` hold and release the same from the console (see Crouching below). Right Ctrl is the same key to the engine (`K_CTRL`: `Quake/in_sdl.c`). While the mode runs it is the crouch key **only** â€” the plain game's `+attack` does not run, so holding Ctrl crouches and fires nothing; `vr_flat_crouch_fire 1` lets the binds run too, and Ctrl fires as it crouches (see The crouch keys and their binds below) |
 | `F` | switches the flashlight: the engine's own `vr_flashlight_toggle`; put out, it stays out (a level change and a saved game included) |
 | `9` | dims and lights the gear: the wrist gadget's side button in VR (`vr_gear_lights_toggle`, `vr_gearlights.cpp`: the visor's panels and the guns' ammo screens dimmed to `vr_gear_lights_screen_dim`, their light with them; kept in the config). The key is `vr_flat_key_gearlights` (default `9`, bound to nothing by `default.cfg`; `""` none). Since 2026-11-22 (Hotkeys, below) |
-| `H` | lets go of what a hand holds, the off hand first and the main hand after (his words 2026-11-10: "drops the object held in the non-dominant hand first"; the main hand first until then) (`impulse 47` -> `VR_Forcegrab_FlatDrop`, `QC/vr_wpnforcegrab.qc`): a weapon out of the hand the way the game drops one -- never handed to the other hand on its grip (his words 2026-11-10: the grip hand caught a dropped Enforcer's rifle as a prop) -- a box or a prop carried in it let go at his feet (physics again, free to take again); carried in both hands, one press frees both. The key is `vr_flat_key_drop` (default `h`; `G` until 2026-11-10, then hard-coded: no saved bind to move) |
+| `H` | grabs or pulls with the empty hands (`vr_flat_key_pull`; `vr_flat_grab_hold` 1: while held) |
+| `B`, tapped | lets go of what a hand holds (`vr_flat_key_throw`; `6` / `7` the left / right hand's alone), the off hand first and the main hand after (his words 2026-11-10: "drops the object held in the non-dominant hand first"; the main hand first until then) (`VR_Forcegrab_FlatDrop`, `Quake/game/vr_wpnforcegrab.cpp`): a weapon out of the hand the way the game drops one -- never handed to the other hand on its grip (his words 2026-11-10: the grip hand caught a dropped Enforcer's rifle as a prop) -- a box or a prop carried in it let go at his feet (physics again, free to take again); carried in both hands, one press frees both. |
 | `L` | take and open the belt lighter in a free hand, or stow it (see The belt lighter, below) |
 | `G` | the quick grenade (The quick grenade, below): `vr_flat_key_grenade` (default `g`; `""` none) |
-| `J` | the throw key (The throw key, below): held winds up, let go throws what a hand holds along the crosshair: `vr_flat_key_throw` (default `j`, bound to nothing by `default.cfg`; `""` none) |
+| `B` | the throw and drop key (The throw key, below): held winds up, let go throws what a hand holds along the crosshair: `vr_flat_key_throw` (default `b`; `""` none); a quick tap drops what a hand holds |
 
 `1` and `2` go through the existing weapon cycling (`CycleWeaponCommand`, the controller's B and Y); `getWeaponCycleMode`
 In this mode the cycle (1, 2 and the mouse wheel) also stops at the empty hand (the fist), both directions; VR cycling is unchanged.
@@ -124,24 +125,24 @@ weapon select.
 
 **The hands are closed.** There is no grip to hold on the desktop, so a flatscreen hand reports its grip as pressed:
 `gripping()` in `Quake/vr/vr_client.cpp` answers for the `QVR_VRBITS0_*HAND_GRABBING` bits and for `client::grabbing`
-while the mode runs. The game's hold checks ask for that bit (`VRWeaponLetGo` in `QC/weapons.qc`, the carried thing's
-upkeep in `QC/vr_carry.qc`), and with an open hand everything a flatscreen player is given leaves the hand on the frame
+while the mode runs. The game's hold checks ask for that bit (`VRWeaponLetGo` in `Quake/game/weapons.cpp`, the carried thing's
+upkeep in `Quake/game/vr_carry.cpp`), and with an open hand everything a flatscreen player is given leaves the hand on the frame
 it arrives in. With it, what the mode puts in a hand stays there: `E` takes, `1` and `2` move weapons between the hands,
 and a hand lets go of nothing by itself (`G` is the key for letting go).
 
-**Reloading** (his words 2026-11-08; Options > Locomotion > Desktop Screen Play > Reloading, Auto Reload).
+**Reloading** (his words 2026-11-08; Movement > Locomotion, Desktop Screen Play > Reloading, Auto Reload).
 `vr_flat_reload 1`: every gun has its clip, whatever the headset's Reloading mode and the guns' own overrides
-(`VRIsWeaponReloadingEnabled`, `QC/vr_util.qc`), refilled as VR's Hip Holsters mode refills it (`VRTryReloadWeapon` /
+(`VRIsWeaponReloadingEnabled`, `Quake/game/vr_util.cpp`), refilled as VR's Hip Holsters mode refills it (`VRTryReloadWeapon` /
 `VRReloadWeapon`: the same clip and reserve sums, sounds and haptics). It starts only from `R` (`vr_flat_key_reload`,
 `impulse 55`: every hand whose gun's clip has room and whose ammo has rounds, both when dual wielding) or from an empty
 clip (`vr_flat_autoreload 1`; off by default since 2026-11-09). Never from a holster a hand passes (the flat gun at rest sits in the right upper holster's
 zone; the reload's own trip goes through it to the hip), a flick or a button: `VRTryReloadWeapon` returns at once for a
-flat-screen player unless `QC/vr_flatreload.qc` set `vr_flatreload_go`. The immersive pieces (the pouch, magazines, the
+flat-screen player unless `Quake/game/vr_flatreload.cpp` set `vr_flatreload_go`. The immersive pieces (the pouch, magazines, the
 super shotgun broken open, hand-loaded guns: `VR_Reload_ManualInHand`, `VR_Reload_MagIn`) are never a flat-screen
 player's, and his clients' `STAT_QVR_RELOADMODE` is 2 (`vr_server.cpp`): no pouch or magazine drawn, and the guns' ammo
 screens read clip/size over the reserve, as in VR.
 
-The trip (`QC/vr_flatreload.qc`, `Quake/vr/vr_flatreload.cpp`): the gun's hand goes to the nearer hip holster
+The trip (`Quake/game/vr_flatreload.cpp`, `Quake/vr/vr_flatreload.cpp`): the gun's hand goes to the nearer hip holster
 (`body::holsterPosition`, chosen as the trip starts) over `vr_flat_reload_down` (0.3 s), turning muzzle-down to
 `vr_flat_reload_angle` (90), and the rounds go in as it gets there; it stays `vr_flat_reload_hold` (0.2 s) and comes back
 over `vr_flat_reload_up` (0.3 s) (Tunables > Flatscreen > Reload). The server holds `.vr_flatrl` (`STAT_QVR_FLATRELOAD`)
@@ -171,7 +172,7 @@ or bash, the weapon changing, the free hand taking something else cancel it; a r
 `vr_flat_prl_failsafe` or the pouch gives nothing; the server when nothing is taken or loaded for `vr_flat_prl_giveup`.
 Every other gun: the timed trip. Timings, eases, angles: the keyframes (the Reload Studio).
 **The dual reload** (dualreload, his words 2026-11-28 and his decision that day: reloading needs a free hand, dual wielding
-holsters by itself; Desktop Screen Play > Dual Reload, `vr_flat_dual_reload 1`, a rule; `QC/vr_flatdualreload.qc`). A gun
+holsters by itself; Desktop Screen Play > Dual Reload, `vr_flat_dual_reload 1`, a rule; `Quake/game/vr_flatdualreload.cpp`). A gun
 in each hand (the holsters on), R or an empty clip: the off hand puts its gun in a free holster (its own side's hip first,
 `VR_FlatHolster_FreeFor`), the free off hand reloads the main gun by the procedural reload, then both hands at once go to
 their own hips (the main gun put away, the off gun drawn), the free main hand reloads the off gun, and the main hand draws
@@ -189,7 +190,7 @@ On the move (prlmove): the round is aimed at the port in the game's frame and th
 carry to the insert; its fingers grip the pair as a headset's do (`gripShare`). A key's hand offset at the port nudges
 the hand and its pair there. Test: `Misc/quakevr/flatprocreload_test.sh` (`base`, `matrix`).
 
-**The guns' own parts** (his words 2026-11-10; `QC/vr_flatreload.qc`, VR's immersive functions reused: the same sounds,
+**The guns' own parts** (his words 2026-11-10; `Quake/game/vr_flatreload.cpp`, VR's immersive functions reused: the same sounds,
 casings and physical magazines, with their caps on rounds lying about). Desktop Screen Play's toggles, Tunables >
 Flatscreen > Reload's times:
 - `vr_flat_ssg_break` (1): the super shotgun fired empty breaks open `vr_flat_ssg_break_delay` (0.15 s) after the shot
@@ -227,22 +228,22 @@ the clip in the big numbers and the reserve in small type beside them (the left 
 and the classic bar's to their left). Debug > Reports > Flatscreen Play: `vr_flatreload_report`, `vr_flat_reload_debug`,
 `vr_flat_reload_pose` (the main hand held at the hip with no reload). Test: `Misc/quakevr/flatreload_test.sh`.
 
-**A box grabbed with `E` is taken at once.** `VR_Carry_AutoCollect` (`QC/vr_carry.qc`) follows `vr_carry_autocollect`, the
+**A box grabbed with `E` is taken at once.** `VR_Carry_AutoCollect` (`Quake/game/vr_carry.cpp`) follows `vr_carry_autocollect`, the
 menu's Item Pickup Mode; for a player in the mode it counts as at least 1 â€” mode 1's collectable set, ammo and health
 (backpacks are mode 2's) â€” whatever he has saved, since there is no hand-to-hand step on the screen to confirm a pickup. The
 cvar itself is never written, so a headset player on the same save keeps what he set.
 
 **Holsters** (`vr_flat_holsters`, on by default; his words 2026-11-10: "for fairness with the VR gameplay ... only carry
 6 weapons of their choice in their holsters, plus 2 weapons in their hands maximum"). What he carries is the headset's:
-the six holsters (`holsterweapon0..5`, `QC/vr_wpnholster.qc`) and the two hands, nothing else. The weapon keys that
+the six holsters (`holsterweapon0..5`, `Quake/game/vr_wpnholster.cpp`) and the two hands, nothing else. The weapon keys that
 picked a weapon from what was collected do nothing: `1`, `2`, `4`..`9` (their binds skipped: `VR_FlatKeyOwned`) and, in
 the game code, impulses 1..8, the cycle's 10, 12, 15, 16 and Quake's 225, 226 (`VR_FlatHolster_Impulses`,
-`QC/vr_flatholster.qc`); `3` swaps the hands as before. A weapon walked over goes into a free hand; with both hands full it
+`Quake/game/vr_flatholster.cpp`); `3` swaps the hands as before. A weapon walked over goes into a free hand; with both hands full it
 stays where it lies (`weapon_touch`'s headset rule: a hand must be free). Off: the weapon keys and the wheel cycle as
 before.
 
 **The holster menu** (`Quake/vr/vr_flatholster.cpp`): held open by its key (`vr_flat_key_holster_menu`, default
-`TAB LTHUMB`; MMB until flatmenu4, which gave the middle button to the quick punch, `vr_flat_key_punch` "v mouse3 RTHUMB"; `+flatholsters` / `-flatholsters` from the console; not while the toolgun is in the right hand, whose panel the
+`TAB LTHUMB`; MMB until flatmenu4, which gave the middle button to the quick punch, `vr_flat_key_punch` "v RTHUMB" now; `+flatholsters` / `-flatholsters` from the console; not while the toolgun is in the right hand, whose panel the
 same button opens). While it is open time runs at `vr_flat_holster_menu_timescale` (0.3: bullet time's slow-motion path,
 `timescale::wanted`, eased by `vr_timescale_ramp`), the view is blurred by the visor glass's own blur
 (`vr_flat_holster_menu_blur`, 6 px at 1080p; `visor::menuBlur`), the crosshair fades (`vr_flat_holster_menu_xhair_fade`),
@@ -263,12 +264,12 @@ and 3, QC `WeaponIdToHolsterable`). The menu is the wrist gadget's screen as the
 mount's glow): the holsters on a rough figure on the left (shoulders high, the chest's in the middle, the hips low, his
 left on the left), each with its weapon's thumbnail (`toolgun::icons`, the model from its side), its name and [L] [DROP]
 [R]; the hands on the right, each with DROP, SWAP between them and DROP BOTH under them in the middle. Its size `vr_flat_holster_menu_size` (0.62 of the
-window's height), its fade `vr_flat_holster_menu_fade_time` (0.12 s). A click sends an impulse (`QC/vr_flatholster.qc`):
+window's height), its fade `vr_flat_holster_menu_fade_time` (0.12 s). A click sends an impulse (`Quake/game/vr_flatholster.cpp`):
 60 + 3i + 0/1/2 for holster i's L, DROP, R (`VR_FlatHolster_Swap`: the holster and that hand trade what they hold, each
 weapon with its record, through `VRDrawHolsterWeapon` and `VRPutWeaponInHolster`; a weapon too big for a holster is
 refused as in a headset; a hand carrying a prop keeps it; `VR_FlatHolster_Drop`: the weapon laid
 `vr_flat_holster_drop_ahead` units ahead, with its record), 78 and 79 the left and right hand's DROP
-(`VR_Forcegrab_FlatDropHand`), 81 DROP BOTH (each hand's `VR_Forcegrab_FlatDropHand`, the off hand's first, as `H`; dim
+(`VR_Forcegrab_FlatDropHand`), 81 DROP BOTH (each hand's `VR_Forcegrab_FlatDropHand`, the off hand's first, as `B` tapped; dim
 when both hands are empty), 48 SWAP (`VR_FlatSwapHands`, 3's), 82 and 83 the left and right hand's UNLOAD
 (`VR_FlatHolster_Unload`: the clip's live rounds back into the reserve, as many as fit under its cap; dim with the clip
 empty, and greyed with that ammo full up so that no round would fit: `.vr_flatrl_full`, `STAT_QVR_FLATUNLOADFULL`, his
@@ -276,7 +277,7 @@ words 2026-11-11). A button that would do nothing is dim and its click does noth
 Flatscreen Play: `vr_flat_holster_menu_dump`, hold and let go, `vr_flatholster_test` (`Misc/quakevr/flatholster_test.sh`).
 
 **Pickups: walked over, or taken with `E`.** A flat-screen player has no torso to let armour go over and no holster to reach
-for, so what those gestures take goes on by touch (`VR_PickupObj_Handtouch`, `QC/items.qc`: the headset's "walking over it
+for, so what those gestures take goes on by touch (`VR_PickupObj_Handtouch`, `Quake/game/items.cpp`: the headset's "walking over it
 does not take it" asks `VR_FlatPlay` as well as `VRHandsTracked`, because the client marks his posed hands tracked). Walked
 over, armour, keys, the biosuit and the wetsuit, runes, powerups and weapons are taken, under their own rules (`armor_touch`:
 only better than what he wears). `E` on any of them is taken at once too, as a box is (`VR_Carry_AutoCollect`). What cannot
@@ -320,7 +321,7 @@ the slowing's share eases to all or none of it over the headset's 0.25 s. `Misc/
 (`protocol::moveFlatCrouchBit`, bit 14 of `vrBits0`, set while the key is held: `flatplay::crouchHeld`), never the host's keys, and it
 needs no protocol step: nothing else ever set that bit of the wire, a client that does not set it reads as not crouching by
 it, and a demo records the server's messages, not moves. Nothing is added to the move wire, and nothing new
-collides: a crouch is not a jump. `.vr_stand` â€” how upright the game thinks he is, read by `QC/vr_kdtrig.qc` â€” is worked out
+collides: a crouch is not a jump. `.vr_stand` â€” how upright the game thinks he is, read by `Quake/game/vr_kdtrig.cpp` â€” is worked out
 from the same numbers in `Quake/vr/vr_server.cpp`: 1 while he stands, less as he comes down (a headset player's value is
 computed as it was). Outside the mode nothing moves: `crouchDrop()` answers 0 and `VR_FlatViewDrop` returns at once.
 
@@ -572,7 +573,7 @@ engine's own `vr_flashlight_toggle`, and in the mode the state the engine saves 
 restored (`restoreState`): a torch put out with `F` stays out, over a level change. A headset game is as it was â€” its
 restored state still forces the head-worn torch lit.
 
-**The visor HUD (the default).** With `vr_flat_visor 1` (Options > Locomotion, Desktop Screen Play > Visor HUD) the
+**The visor HUD (the default).** With `vr_flat_visor 1` (Movement > Locomotion, Desktop Screen Play > Visor HUD) the
 HUD is a helmet's visor instead of the status bar: the wrist gadget's screens in seven small panels, each in a mount
 running off the screen's edges (health and armour top left; bullet time, stamina and every ammo carried top right; each
 hand's ammo at its own bottom corner; the console's notify lines at the top's middle; keys (silver, gold), the sigils
@@ -586,7 +587,7 @@ Desktop Screen Play > Visor HUD Look
 bar below back (the TAB scores show with either). Test: `bash Misc/quakevr/visor_test.sh <agent>`.
 
 **The status bar (hudstyle 1).** With the modern status bar's centred ammo (`hudstyle 1`) and `vr_flat_hud 1` (the
-default; Options > Locomotion, Desktop Screen Play > Desktop Status Bar) the mode draws its own layout
+default; Movement > Locomotion, Desktop Screen Play > Desktop Status Bar) the mode draws its own layout
 (`Sbar_DrawFlatHud`, `Quake/sbar.c`; the numbers from `Quake/vr/vr_flathud.cpp`): the portrait and the health in the
 middle, over the ammo bar (the armour to their left); bullet time's meter over them (cyan ready, dim blue filling, yellow
 running, grey cooling down; drawn while `vr_bullettime_enabled`); and each hand's ammo at its own bottom corner, the left
@@ -612,10 +613,10 @@ touch it does for an untracked player, whatever `vr_body_interactions` says.
 **Co-op: the mode is each player's own.** A client in the mode says so in its move (bit 15 of the VR block's
 `vrBits0`, `protocol::moveFlatplayBit`); the server takes it out of the QC's bits and sets that player's
 `.vr_flatscreen` (`Quake/vr/vr_server.cpp`). Every game-side gate asks for the player it is about (`VR_FlatPlay(player)`
-in `QC/vr_util.qc`: reloading at the hips, `E`'s grab, `1` and `2`, the grip-less catch; the body's hand touch in
+in `Quake/game/vr_util.cpp`: reloading at the hips, `E`'s grab, `1` and `2`, the grip-less catch; the body's hand touch in
 `vr_physics.cpp`). So a flatscreen host leaves the headset's reloading mode for the VR players who join it, and a flatscreen client on a
 VR host gets `E`, `1` and `2` and the hip-holster reload. The punches need no gate of their own: they are a motion of the hand, and
-`VR_Melee_Deal` / `VR_Melee_Strike` (`QC/weapons.qc`) deal the damage of whatever that hand holds, as they do for a hand
+`VR_Melee_Deal` / `VR_Melee_Strike` (`Quake/game/weapons.cpp`) deal the damage of whatever that hand holds, as they do for a hand
 in VR. The engine's `vr_flatplay` cvar is the local client's mode only (its
 hands, its flashlight, its keys).
 
@@ -823,7 +824,7 @@ sight's travel has gone. `vr_flat_sight_check` (Debug > Reports) measures the we
 
 **A gun's own placing, and zoom** (2026-11-15, archive/ROUND25.md "flat1115b"). On top of the solve, each gun may be moved off its lined-up
 place: weapons.txt `fsight_fwd`, `fsight_right`, `fsight_up` (units in the view's frame, forward adding eye relief) and
-`fsight_pitch` (degrees, the muzzle up about the rear sight): **Weapon Offsets > Sights, Flat-Screen Aim** for the held gun, live,
+`fsight_pitch` (degrees, the muzzle up about the rear sight): **Weapon Offsets > Muzzle and Sights, Flat-Screen Aim** for the held gun, live,
 or `vr_wofs_fsight_up_NN` on the console; `weapons_data.py promote` makes them defaults. All 0 by default (the sights exactly on
 the ray); the shots still go to the crosshair's point. `fsight_mode` 1 makes the right button **zoom** instead: the same
 narrowing of the view (`st.adsT`, `fovNarrowNow`, the look's speed), but the gun stays in its pose, the crosshair stays and the
@@ -1163,7 +1164,7 @@ Misc/quakevr/flatxhair_test.sh <agent>` (one e1m1 run; `flatxhair_test: N passed
 The grab key (`vr_flat_key_grab`) no longer pulls at once (his note 2026-11-10; `vr_flatfgrab.cpp`). The hand that will take it
 (the main one if it is free, else the off one, the game's own choice) first turns its open palm to what it pulls
 (`vr_flat_fg_turn_time`, 0.12 s); a hand on a held gun's two-handed grip lets go of it first and comes out beside the gun
-(`vr_flat_fg_detach_time`, 0.15 s more; a melee weapon held in both hands too: `vr_flat_melee_letgo`, below). Then the client asks for the grab with that hand (`impulse 50` the off hand, `51` the
+(`vr_flat_fg_detach_time`, 0.15 s more; a melee weapon held in both hands too, below). Then the client asks for the grab with that hand (`impulse 50` the off hand, `51` the
 main; `46` still lets the game choose), and the beam and tendril start from the palm (`fgfx::palmOrigin`: the jointed hand's
 palm's middle, moved `vr_forcegrab_fx_along` towards the fingers and `vr_forcegrab_fx_out` out of the palm, in the headset too;
 flat play draws them from the hands as drawn). The pose holds, the palm on the flying object, until it
@@ -1178,7 +1179,7 @@ fist in the empty hand's guard (`vr_flat_carry_pose 2`; 1 held up in front, Debu
 other hand too, as when dual wielding: his notes 2026-11-11; no ironsight on RMB then): the overhead swing
 (`vr_flat_prop_melee 1`) or the fist's punch (0); V takes the prop's hand (`vr_flat_prop_v`). A torch held in one hand is turned flame up (`vr_flat_torch_upright`). A free
 hand holding anything never takes the other hand's gun's grip: that gun is held one-handed. The prop is drawn in the hand as drawn
-(`held::followDrawnHands`, `vr_flat_carry_drawn`): the view's sway, bob and turn's lag carry it with the hand, where before it
+(`held::followDrawnHands`): the view's sway, bob and turn's lag carry it with the hand, where before it
 was drawn at the game's hand and bobbed, lagged or led as the mouse turned. `vr_flat_fg_report` (Debug > Reports) prints each
 hand's step; `vr_flat_fg_press` presses the key. Test: `vr_flatitems_test 6` (palm first, no double grab); scene
 `flat_force_grab`.
@@ -1201,7 +1202,7 @@ empty hand first, the dominant one first, else the off hand on a weapon's grip -
 and coming back into view with it unarmed; the hand's fire button arms it, then held winds up an overhead throw, and let
 go throws it.
 
-- **The game** (`QC/vr_flatgrenade.qc`): G sends `impulse 57` (`vr_flat_key_grenade`, `Quake/vr/vr_flatgrenade.cpp`);
+- **The game** (`Quake/game/vr_flatgrenade.cpp`): G sends `impulse 57` (`vr_flat_key_grenade`, `Quake/vr/vr_flatgrenade.cpp`);
   `VR_FlatGrenade_Choose` picks the hand, the trip to the pouch takes `vr_flat_grenade_fetch_time`, then the headset's
   own pouch grenade is taken (`VR_HandGrenade_Take`: a rocket leaves the reserve; the proximity launcher's round if the
   other hand holds it), carried in the hand. The fire button arms it with the headset's arming (`VR_HandGrenade_Arm`: the
@@ -1239,10 +1240,10 @@ go throws it.
 
 His ask (2026-11-23): a flat-screen throw, reusing and improving the grenade's throw motion.
 
-- **The key**: J (`vr_flat_key_throw`, Controls' flat keys: the "!" clash mark, Reset Flat Keys; the client sends
+- **The key**: B (`vr_flat_key_throw`, Key Setup's flat keys: the "!" clash mark, Reset Flat Keys; the client sends
   `impulse 39` as it goes down and `40` as it comes up, 40 again every 8 frames while the server still winds up with it up).
-  The hand: a carried thing (a rock, a prop, a crate, a gib, a head) before a weapon, the off hand before the main (H's
-  order); the quick grenade's hand winds up its own throw (J's release throws it as the fire button's does; unarmed, a dud).
+  The hand: a carried thing (a rock, a prop, a crate, a gib, a head) before a weapon, the off hand before the main (the drop's
+  order); the quick grenade's hand winds up its own throw (B's release throws it as the fire button's does; unarmed, a dud).
 - **The throw is the headset's** (QC `vr_flatgrenade.qc`, "The throw key"): the hand's throw estimate (`handthrowvel`,
   `handavel`, `handthrowpos`, `handrot`; put back after) is set to the throw's and the hand lets go as a headset's does
   (`DropWeaponInHand`, `VR_Carry_Release`): weight, gain, assist, spin by mass, damage, sticking, gib bursts are theirs.
@@ -1252,7 +1253,7 @@ His ask (2026-11-23): a flat-screen throw, reusing and improving the grenade's t
   `vr_flat_throw_charge_time`, spun end over end `vr_flat_throw_spin` rad/s, the hand turned `vr_flat_throw_release_pitch`.
 - **Held in both hands** (a long gun with the other hand on its grip or its stance's hotspot, a crate; his call
   2026-11-23): thrown one-handed. The other hand lets go as the wind-up begins (`flatgrenade::letsGo`: a throw of either
-  hand, J's or the quick grenade's, in flatsight's stance and grip lists and twohand's `flatLetsGo`) and doesn't follow
+  hand, B's or the quick grenade's, in flatsight's stance and grip lists and twohand's `flatLetsGo`) and doesn't follow
   the throwing hand; it takes a gun's grip again after, as after the other let-go moves. A crate's off hand lets go at
   the press (`VR_Carry_EndTwoHands`, no second hand while it winds up); the headset's two-handed window isn't counted.
 - **As drawn** (`vr_flatgrenade.cpp`, STAT_QVR_FLATGREN's bits 16/32 the phase, 64 the main hand, 128 both): the throw's
@@ -1265,7 +1266,7 @@ His ask (2026-11-23): a flat-screen throw, reusing and improving the grenade's t
   fingers raised `_pitch` and turned in `_yaw` with the palm away from him (`_roll` about the fingers), its fingers open
   by `_open` (`vr_view.cpp`'s finger curls, `flatgrenade::guideShare`); it eases back over `_back_time` as the throw
   follows through. A hand that holds something stays as it is. `vr_flat_throw_guide 0` turns it off.
-- **No shooting the thrown gun** (his words 2026-11-23): while J winds a weapon up, its hand neither fires
+- **No shooting the thrown gun** (his words 2026-11-23): while B winds a weapon up, its hand neither fires
   (`flatplay::routeFire`, and the game: `VR_FlatThrow_WindsUpWeapon` in weapons.qc) nor takes the ironsight
   (`flatsight::adsApplies`; `flatgrenade::throwsWith`).
 - `vr_flat_grenade_debug 1` prints the client's steps (`flatthrow:`), developer 1 the game's (`flat throw: ...`, and where
@@ -1349,7 +1350,7 @@ Flatscreen Attach Report (`vr_flatattach_report`), Flatscreen Attach Print (`vr_
 
 His notes 2026-11-10: "When holding a single melee weapon, make holding the right mouse button result in a parrying pose
 that holds the weapon almost horizontally in front of the player." The right mouse button held with one melee weapon (the
-axe, Mjolnir, a sword, the crowbar, the super axe, the chainsaw, AD's blades; either hand; `vr_flat_parry 1`) raises it
+axe, Mjolnir, a sword, the crowbar, the super axe, the chainsaw, AD's blades; either hand) raises it
 into a guard over `vr_flat_parry_in_time` (0.15 s) and lets it back to the hold over `_out_time` (0.2 s) when let go
 (`flatplay::parryPose`, over the hold in `poseHands`; a swing goes from it, and while the hand swings the guard eases out).
 The hand stands `vr_flat_parry_fwd` (14) ahead of the eye, `_up` (-3) above it and `_out` (6) out at its own side; the
@@ -1375,7 +1376,7 @@ sword grunt's and a knight's first blow); `flatnoparry_test.sh <agent>` (the key
 the key held, then let go); `mp_flatparry` (a flat player and a headset's on one server); scene `flat_parry`.
 
 The two-handed grip (the same notes: "The two-handed melee holding spot seems to default to the 'sword' hotspot, not the
-'grip' one"): with `vr_flat_melee_grip 1` the free hand on a melee weapon swung by a handle always takes its grip, the
+'grip' one"): the free hand on a melee weapon swung by a handle always takes its grip, the
 hotspot lowest on the handle (least far along the line from the holding hand to the tip: the axe's, Mjolnir's and the
 super axe's hs1 just above the holding hand, not hs2 up by the head; a sword's and the crowbar's hs1 below it), never the
 one the hanging hand happens to be nearest (`chooseGrip`, `vr_view_weapon.cpp`), and `vr_twohand`'s sword grips never take
@@ -1384,7 +1385,7 @@ chooses as before. `vr_flatplay_status` prints
 "melee grip: hs1 (type 1), the free hand on that grip". Scene `flat_melee_grip`.
 
 A melee weapon held in both hands lets go as a gun does (his note 2026-11-10: "the off hand doesn't seem to detach
-first"; `vr_flat_melee_letgo` 1, Debug > Tunables): the axe's, Mjolnir's and the super axe's grip up the handle is one no pose
+first"): the axe's, Mjolnir's and the super axe's grip up the handle is one no pose
 carries the free hand to, taken only at a swing's end; held, the pose is now pinned on it (`flatsight` `keptGrip`), and E's
 grab, the shove, G, 3 and a punch take it off the grip over the gun's own ease (`gripEase`, then `vr_flat_fg_detach_time` for
 E). 0: the old way (the hand hanging while held, off at once). Test: `Misc/quakevr/flatfg2h_test.sh <agent> [letgo]`
@@ -1436,7 +1437,7 @@ the other hand holds nothing (no weapon, prop, item or carried thing):
   / `_up` / `_out` (units, in the frame the hands are placed in; out mirrored for the off hand) and turned `_pitch` /
   `_yaw` / `_roll` (degrees, `turnedHand`'s), by its share, eased in and out over `vr_flat_melee_2h_time` (0.25 s, linear
   then smoothstep, as the guard's). The swing, the guard and the wall code all go from it.
-- **The free hand** is put on the weapon's two-handed grip (the one `vr_flat_melee_grip` chooses) by `vr_flatsight.cpp`'s
+- **The free hand** is put on the weapon's two-handed grip (the lowest on the handle) by `vr_flatsight.cpp`'s
   `pinToGrip`, the same carry a gun's fore-end gets (`carryToGrip` true while the stance's share is above 0, whatever the
   grip's line), and taken by `vr_twohand.cpp` on arrival: both `applyHotspots` and `applySword` accept any line between the
   hands while the stance holds (`flatplay::melee2HShare`), as a cup does. One global set of numbers: the axe, the swords,
@@ -1557,24 +1558,24 @@ ragdoll's head, no death view, no dead roll. F10 is bound to `vr_flat_tp_toggle`
 ## Hotkeys: what the headset does that a key does (and doesn't)
 
 The audit of BACKLOG 3's "Hotkeys for the remaining VR interactions" (2026-11-22, agent/flathotkeys). Keys are the
-defaults; every flat key is rebound in Options > Controls, "Quake VR (flat screen)". Free keys today (bound by neither
-`default.cfg` nor a flat key): J, P, U, Y, 9 (now the gear lights), `[`, `]`, `;`, `'` (Home and PgUp are the
-animation recorder's with `vr_takes_keys 1`). K/L are `+grableft`/`+grabright` and N/M, O/I the reloads (the desktop
+defaults; every flat key is rebound in Key Setup (Options > Keyboard, Mouse and Controller), "Quake VR (flat screen)". Free keys today (bound by neither
+`default.cfg` nor a flat key): P, U, Y, `[`, `]`, `;`, `'` (Home and PgUp are the
+animation recorder's with `vr_takes_keys 1`). K/L are `+grableft`/`+grabright` and O/I the reloads (the desktop
 binds for the headset's grips and reloads; a flat grab could reuse K/L).
 
 | VR interaction | In the headset | Flat screen | Proposal |
 |---|---|---|---|
 | Parry | a melee weapon held into the blow | RMB with one melee weapon (Parry guard) | dual melee, a gun's block: none (his call: RMB is the left hand's blow there) |
 | Ammo switch | the gun's weapon button (impulse 42/43) | B (main hand); 7 and 8 (`default.cfg`: impulse 42/43, off and main hand) | done |
-| Throw | let go of the grip while swinging: a weapon, a prop, a dagger, a body | J throws what a hand holds (The throw key); G the quick grenade; H drops at the feet | done (2026-11-23): J, the headset's own throw fed the hand's estimate |
+| Throw | let go of the grip while swinging: a weapon, a prop, a dagger, a body | B throws what a hand holds (The throw key); G the quick grenade; B tapped drops at the feet | done (2026-11-23): B, the headset's own throw fed the hand's estimate |
 | Shove | an open hand pushed out | mouse 5 | done |
 | Punch, overhead swing | the hand's own motion | V, the fire buttons | done |
-| Climb | either empty hand on a ledge or rung (`vr_climb`): hang, hand over hand, shimmy | automatic: the mantle (`vr_flat_mantle`), ladders (`vr_flat_ladder`), ropes (`vr_flat_rope`) | hanging, shimmy: VR only (two tracked hands; the mantle takes the ledges in reach) |
+| Climb | either empty hand on a ledge or rung: hang, hand over hand, shimmy | automatic: the mantle (`vr_flat_mantle`), ladders (`vr_flat_ladder`), ropes (`vr_flat_rope`) | hanging, shimmy: VR only (two tracked hands; the mantle takes the ledges in reach) |
 | Grapple | trigger fires; B/Y held reels, A/X unreels; the gun's buttons detach or bring the hook back | LMB fires, letting go brings it back (Rogue's pull, as for a bot); B detaches | rope swing, reel, unreel: VR only now (**his call**: e.g. with the grapple in hand RMB held reels, the grapple having no ironsight) |
 | Holding enemies, taking an armed grunt's gun | an empty hand's grip closing on it (`vr_foegrab`; the tug-of-war) | none: a flat hand is always closed, so no grip ever starts | **his call**: a grab key reaching the empty hand out and closing it on what it meets (a foe, a gun, a ledge); K/L (`+grableft`/`+grabright`) could be that key |
 | Force grab | point and grip | mouse 4 | done |
-| Drop | open the hand | H | done |
-| Swap hands, holsters, weapon wheel | reach and grip | 3; mouse 3 (holster menu); 1, 2 and the wheel | done |
+| Drop | open the hand | B tapped; 6 / 7 the left / right hand | done |
+| Swap hands, holsters, weapon wheel | reach and grip | 3; Tab (holster menu); 1, 2 and the wheel | done |
 | Reload | magazines, pump, break-open, revolver flicks | R (the flat trip); the immersive parts VR only (`vr_flat_reload`) | done |
 | Two-handed grip, two-handed melee | the free hand on the grip | automatic | done |
 | Carry in both hands, slam | two grips | LMB strikes with what the hand holds | both hands: VR only |
@@ -1584,7 +1585,7 @@ binds for the headset's grips and reloads; a flat grab could reuse K/L).
 | Gadget pages, Doom on the wrist | the gadget's buttons | none | VR only: the wrist's screen (the flat visor shows the HUD) |
 | Lean, crouch, lie down | the body | Q/E, Ctrl, X | done |
 | Swimming strokes | the arms | the move keys and jump | VR only |
-| Voice chat, toolgun | a button; the toolgun's panel | Caps Lock; F7, mouse 3, B | done |
+| Voice chat, toolgun | a button; the toolgun's panel | Caps Lock; F7, mouse 3, N | done |
 | Teleport, turning, recentre, height | the headset's own | the mouse turns | VR only |
 
 ## A gamepad
@@ -1596,7 +1597,7 @@ wheels or perform other common actions. Come up with a decent default binding se
   Fire, jump and the alt layer are binds (vr_bindings.cfg). Back held is the alt layer (Ironwail's `+altmodifier`: the
   buttons send their `_ALT` keys; a flat key on an `_ALT` key counts as bound, and a button let go after Back still lets
   go of its `_ALT` key). Back is its own key now (`BACK`; Ironwail sent Tab).
-- **Rebinding**: Options > Controls' flat rows edit the keyboard's two keys and keep the button; the Controller Bindings
+- **Rebinding**: Key Setup's flat rows edit the keyboard's two keys and keep the button; the Controller Bindings
   screen with a pad shown lists the flat actions with the binds and edits the buttons (Reset: every flat key's button
   its default's, the keyboard's keys kept). New configs and flat keys left at their defaults have the layout (a sparse
   config); once (`vr_flat_pad_defaults_version` 1, `vr_checkbindings`) a flat key of the player's own without a button

@@ -7,13 +7,13 @@
 #   flickssg   the super shotgun held (its flick and pry break it open in the headset): no flick reload, no pry
 #   wall       the axe, walked into the wall and back out (the wall tilt in and out): no blow
 #   punch      V's punch (vr_flat_punch main) at the grunt: a blow lands (the button's motion is an action)
-#   shove      the shove (vr_flat_shove_now, mouse 5's) at the grunt, both hands empty: it lands with both hands (impulse 56,
-#              vr_flat_shove_both); again at once: the cooldown, nothing; again after it: it lands
+#   shove      the shove (vr_flat_shove_now, mouse 5's) at the grunt, both hands empty: it lands with both hands (impulse 56);
+#              again at once: the cooldown, nothing; again after it: it lands
 #   shove1     an axe in the main hand: the off hand alone shoves (impulse 53), and lands
 #   shovereach a grunt 52 units ahead: Shove Reach 1 (the old reach) misses it, 1.15 (the default, his 15% more) reaches it
 #             (the hands meet its model, not its box: at 1.15 they land to 54 or 55 by its breathing, at 1 to under 50)
 #   wallguard  both hands empty in the guard, against vrtesthall's wall (y 640), the guard pushed out to the arm's whole
-#              reach (vr_flat_guard_fwd 1: its fists in the wall): they go back out of it (vr_flat_hand_collide; the
+#              reach (vr_flat_guard_fwd 1: its fists in the wall): they go back out of it (the
 #              "flatwall:" probe, vr_flatplay_debug 2: met it, and its point never in it)
 #   wallpunch  V's punch at that wall: the fist stops on it (half a unit in at most: vr_flat_punch_wall_margin -0.5) and
 #              the wall blow still lands ("a wall")
@@ -82,7 +82,7 @@ check $(awk -v i="$gin" -v n="$gnow" 'BEGIN{exit !(i>1 && n<=0.01)}' && echo 1 |
 run wallpunch "$FLAT" "$WALL; vr_flat_punch main; wait60; echo flatinput: wallpunch done" "^flatinput: wallpunch done"
 pnow=$(deepest wallpunch punch)
 check $(awk -v n="$pnow" 'BEGIN{exit !(n!="" && n<=0.51)}' && grep -aq "^melee event: punch.* a wall" "$S/wallpunch.log" && echo 1 || echo 0) "wallpunch: the punch stops on the wall (deepest ${pnow:-?} units in) and its wall blow lands"
-# (At his vr_flat_swing_strike 0.075, the default: the stop on the swing's own path, vr_flat_swing_path_stop, lands it;
+# (At his vr_flat_swing_strike 0.075, the default: the stop on the swing's own path lands it;
 # the old stop towards the shoulder held the axe off the wall here. flatswing_test.sh: from 10 places, at 0.075 and 0.14.)
 run wallswing "$FLAT" "$WALL; impulse 152; wait30; vr_flat_punch main; wait60; echo flatinput: wallswing done" "^flatinput: wallswing done"
 snow=$(deepest wallswing swing)

@@ -315,7 +315,7 @@ namespace
 // dropped with the configs older than 1.0.0 (vr_cvars.cpp resetOldConfig resets those). 41: the anchors (round 22:
 // points on the models' surfaces, not vertex indices; vr_anchor.hpp): each of the config's indices to its slot's
 // default, that vertex's point (convertAnchors). 42: the toolgun's muzzle (slot 26) on its lens's front middle
-// (`15.4 0.0064 5.7941`, make_toolgun.py's point; the old one, a corner of the lens's back, was about 1 cm off), where
+// (`15.4 0.0064 5.7941`; the old one, a corner of the lens's back, was about 1 cm off), where
 // the config still held the old point. 43: slots 27-31 (AD support: Arcane Dimensions' soldiers' guns, vr_adguns.cpp;
 // unused placeholders before). 44: slot 33 (the AD crossbow) on its model turned to face +x (vr_adguns.cpp
 // turnedModels): the sideways model's offsets would turn it wrong; his pose converted is its default. 45: slots 27-31

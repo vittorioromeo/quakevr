@@ -110,8 +110,8 @@
                   "their add-ons' mesh: open edges (see-through), doubled edges, triangles wound inward, inner walls "
                   "(vr_adgun_variants 1 lists each open or doubled edge)."),
         command("Hold the Flamethrower", "vr_ad_test 79")
-            .help("The pyro's flamethrower in your main hand: its fuel tank on your back, the hose to the gun (Options > "
-                  "Combat > Enemy Weapons > Arcane Dimensions' Guns > Fuel Tank and Hose)."),
+            .help("The pyro's flamethrower in your main hand: its fuel tank on your back, the hose to the gun (Arcane "
+                  "Dimensions > Soldiers' Guns > Fuel Tank and Hose)."),
         command("Hold the Poison Sprayer", "vr_ad_test 80")
             .help("The fumigator's poison sprayer in your main hand, its green tank and hose."),
         command("Flamethrowers on the Nearest Monster", "vr_ad_test 91")
@@ -130,8 +130,8 @@
             .help("The flamethrower or sprayer lying nearest you kicked hard sideways: its rope drags its tank after it "
                   "(Fuel Hose Info: the rope's length and how far apart they are)."),
         command("Shoot the Nearest Tank", "vr_ad_test 161")
-            .help("The tank of the flamethrower or sprayer lying nearest you takes a shot of 10 from you (Arcane "
-                  "Dimensions' Guns > Tank Health: 30 bursts it on the third)."),
+            .help("The tank of the flamethrower or sprayer lying nearest you takes a shot of 10 from you (Debug > "
+                  "Tunables: Tank Health; 30 bursts it on the third)."),
         command("Burst the Nearest Tank", "vr_ad_test 162")
             .help("The tank of the flamethrower or sprayer lying nearest you bursts now, with the fuel its gun holds "
                   "set first to temp1 of its full (temp1 0: empty, a puff of smoke; 1: the biggest burst)."),

@@ -32,8 +32,8 @@ enum DisarmvizKind : int
     PlayerShotH = 24, // ... on the hand holding it (a = b)
 };
 
-// (bots4) The QC's radii round a weapon's line and a hand (vr_armedgrunt_shot.qc VR_AGS_W_RADIUS, VR_AGS_H_RADIUS: keep
-// in step), for a client's rebuild of another player's shot volumes.
+// (bots4) The game code's radii round a weapon's line and a hand (plain numbers in Quake/game/vr_armedgrunt_shot.cpp:
+// keep in step), for a client's rebuild of another player's shot volumes.
 constexpr float shotWeaponRadius = 3.f;
 constexpr float shotHandRadius   = 3.5f;
 

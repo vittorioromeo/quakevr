@@ -2,7 +2,7 @@
 #include <glm/vec3.hpp>
 namespace qvr::arenacards
 {
-constexpr int maxCards = 8; // the QC's pool (ARK_POOL_N)
+constexpr int maxCards = 8; // the game's pool (Quake/game/vr_arena_perks.cpp)
 struct Card
 {
     int       bit{0};

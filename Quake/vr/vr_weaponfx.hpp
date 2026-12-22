@@ -4,7 +4,7 @@
 // - Recoil: each shot kicks the drawn weapon (and the hand on it) back and tips its muzzle up, easing back to rest in
 //   the weapon's Recoil Time. Looks only, as a parried blow's knock and the tired arms' shake (vr_view.cpp puts the
 //   muzzle back on the steady weapon): the aim and the shots stay where the controller is.
-// - Muzzle flash: a moment of the shotgun's own flash (progs/vr_muzzleflash.mdl, Misc/quakevr/make_muzzleflash.py) at
+// - Muzzle flash: a moment of the shotgun's own flash (progs/vr_muzzleflash.mdl) at
 //   the weapon's muzzle anchor, turned as the gun is, every frame; gone as soon as the gun leaves the hand that fired it
 //   (dropped, holstered, thrown, passed to the other hand). The grunts' and the enforcers' guns flash at their muzzles too
 //   (soldier.mdl's and enforcer.mdl's guns: rigid pieces of their vertices, their fronts and rears: monsterGuns).

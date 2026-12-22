@@ -194,13 +194,13 @@ struct FlatState
 {
     float dualT{0.f}; // a gun in each hand, eased as the hands are (handEase): the drawn turn of dualProneTurn
 
-    bool keyGrab{false};           // E, last frame (press edges)
-    bool keyV{false};              // V, last frame
-    bool keyFire[2]{false, false}; // each hand's fire button, last frame: LMB / +attack the main hand,
-                                   // RMB / +offhandattack the off hand (vr_client.cpp's attacking)
-    int    punchFrame[2]{-1, -1};  // the frame each hand's punch started (two hands punching at once)
-    double punchAt[2]{-1e9, -1e9}; // per hand: the time its punch started (vr_gametime)
-    bool punchOverhead[2]{false, false}; // per hand: that punch is a weapon's overhead swing (vr_flat_swing), not the fist's throw
+    bool keyGrab{false};                   // E, last frame (press edges)
+    bool keyV{false};                      // V, last frame
+    bool keyFire[2]{false, false};         // each hand's fire button, last frame: LMB / +attack the main hand,
+                                           // RMB / +offhandattack the off hand (vr_client.cpp's attacking)
+    int    punchFrame[2]{-1, -1};          // the frame each hand's punch started (two hands punching at once)
+    double punchAt[2]{-1e9, -1e9};         // per hand: the time its punch started (vr_gametime)
+    bool   punchOverhead[2]{false, false}; // per hand: that punch is a weapon's overhead swing, not the fist's throw
     bool punchThrust[2]{false, false}; // per hand: that punch is a pole weapon's spear thrust (vr_flat_thrust), not the swing
     bool punchOverhand[2]{false, false}; // per hand: that overhead swing is V's empty-handed overhand blow (vr_flat_overhand)
     bool punchTwoFist[2]{false, false}; // per hand: that overhand blow is both fists' at once (vr_flat_overhand_both)
@@ -526,7 +526,7 @@ struct SeatFlat
     return seatFlat().flatTg;
 }
 
-// The pose, measured from the shoulders (hands::bodyAnchor with vr_shoulder_offset, the same anchor the body's own
+// The pose, measured from the shoulders (hands::bodyAnchor, the same anchor the body's own
 // holsters are placed at): the arms stay on the body whatever the height calibration. Forward, side and down in the
 // view's own frame, Quake units: vr_flat_empty_*, vr_flat_gun_*, vr_flat_support_*, each read through poseNum.
 
@@ -1296,7 +1296,7 @@ constexpr float         dualProneTurnMost = 45.f;
 }
 
 // What the punch, the swing and the shove go for, from shoulder `root` (his notes 2026-11-10: the swing a bit off
-// centre): what the crosshair's ray hits, as the guns aim (flatsight::crosshairHit; vr_flat_melee_aim_hit), no further
+// centre): what the crosshair's ray hits, as the guns aim (flatsight::crosshairHit), no further
 // along the ray than the arm reaches from `root` (`armReach`: a punch or a swing, so the blow ends on the ray rather
 // than beside it) or than vr_flat_punch_aim_dist (the shove's push, whose hands travel vr_flat_shove_anim_reach
 // whatever the arm). 0: vr_flat_punch_aim_dist along the ray, as before. `jabFrom` (a jab, both fists: flatpunch):
@@ -1448,7 +1448,7 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
     return true;
 }
 
-// A weapon's overhead swing (vr_flat_swing; his notes 2026-11-10, replacing the fist's straight throw for anything
+// A weapon's overhead swing (his notes 2026-11-10, replacing the fist's straight throw for anything
 // held): the hand goes up over the head (vr_flat_swing_raise_fwd / _up / _out: off the eye) with the weapon turned up
 // (vr_flat_swing_raise_pitch, and _raise_yaw / _raise_roll), waits a moment there, and comes down round the shoulder to
 // what the crosshair is on (`at`, under it by vr_flat_swing_end_down, ahead by _end_fwd, out by _end_out, at what the
@@ -1520,7 +1520,7 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
     return t < w.wind ? motionSlide(t, 0.0, w.wind) : t < out ? 1.f : 1.f - motionSlide(t, out, w.back);
 }
 
-// The melee parry's guard (vr_flat_parry; his notes 2026-11-10): the right mouse button held with one melee weapon
+// The melee parry's guard (his notes 2026-11-10): the right mouse button held with one melee weapon
 // (where a gun's ironsight is) raises it almost level across the view in front of the chest and face, its edge forward,
 // and releasing it brings it back to the hold. Asked for this frame by hand `h`: the button, held in the game, routed
 // to the ironsight (one weapon held, nothing else on the button: flatplay::routeFire), the hand holding a melee weapon
@@ -2840,7 +2840,7 @@ void twoHandReport_f()
 // What hand `h`'s punch is, started now (startPunch's; `vKey`: V's press, else its fire button or vr_flat_punch).
 struct PunchKind
 {
-    bool overhead{false}; // a weapon's or a prop's overhead swing (vr_flat_swing), not the fist's straight throw
+    bool overhead{false}; // a weapon's or a prop's overhead swing, not the fist's straight throw
     bool overhand{false}; // V's empty-handed overhand blow (vr_flat_overhand; an overhead swing too)
     bool revGrip{false};  // begun held in a flipped grip (vr_flat_revgrip_*)
     bool thrust{false};   // a stabbing blade's or a pole weapon's thrust (vr_flat_thrust), not the swing
@@ -2972,7 +2972,7 @@ void noteStrikePath(const hands::State& s,
     }
     if (!kind.overhead && !kind.thrust)
     {
-        return; // (the fist's straight throw for a weapon, vr_flat_swing 0)
+        return;
     }
     const PunchRehearsal rehearsal{h, kind};
     double               from = 0.0, len = 0.0;
@@ -3018,7 +3018,7 @@ void noteStrikePath(const hands::State& s,
 // A hand's punch, from V, from its fire button, or from vr_flat_punch. Each hand has its own clock. One hand at a time
 // (his notes 2026-11-10: no punching with both at once): the other punches only once this one draws back
 // (vr_flat_punch_both 1: as before, a hand that started one this very frame keeps it, and the other joins in only when
-// both hold a weapon a swing strikes with). With a weapon in the hand it is the overhead swing (vr_flat_swing); `vKey`
+// both hold a weapon a swing strikes with). With a weapon in the hand it is the overhead swing; `vKey`
 // (V's press): a stabbing blade's thrust (thrustsWith; a pole weapon thrusts from its fire button too).
 void startPunch(int h, const char* from, bool vKey = false)
 {
@@ -3192,7 +3192,7 @@ struct ShovePhase
     return {0.f, u, u};
 }
 
-// Whether `h`'s physics body lets ragdolls and corpses through (vr_flat_shove_pass_bodies): while its hands go back
+// Whether `h`'s physics body lets ragdolls and corpses through: while its hands go back
 // after the shove, and shovePassGrace after (the body it pushed may still lie in the hand at rest). Coming back, the
 // hands met the body they had just shoved and dragged it back with them (his notes 2026-11-10). Not before: out at full
 // push they still push it on (measured: passing from the landing on, a grunt shoved from 16 units ended 5 units nearer).
@@ -3281,7 +3281,7 @@ void startShove(const char* from)
     const int h    = heldIn(HAND_OFF) < 0 || heldIn(HAND_MAIN) >= 0 ? HAND_OFF : HAND_MAIN;
     fs().shoveBash = false;
     fs().shoveHand = h;
-    // Both hands free: both push (his notes 2026-11-08), the headset's two-handed shove (vr_flat_shove_both 0: the one).
+    // Both hands free: both push (his notes 2026-11-08), the headset's two-handed shove.
     const bool bothFree  = heldIn(HAND_OFF) < 0 && heldIn(HAND_MAIN) < 0;
     const bool bothArmed = heldIn(HAND_OFF) >= 0 && heldIn(HAND_MAIN) >= 0;
     fs().shoveBoth       = vr_flat_shove_both_always.value != 0.f || bothFree ||
@@ -5865,11 +5865,11 @@ float torsoGap(const hands::State& s, const glm::vec3& rear, const glm::vec3& ha
     return active() && bodyPose() ? torsoClearance(torsoCaps(s), rear, hand) : 1e9f;
 }
 
-// An empty hand off walls and props (his notes 2026-11-08: the guard's fists went into them; a punch went through): back
-// along its way to its shoulder (`root`) until its point, seen from the eye, is vr_flat_wall_margin and handRoom off them,
-// as a held weapon goes back (flatsight's push back: handpose's traces, monsters not counted). A punch or a shove stops at
-// the surface: only vr_flat_punch_wall_margin off it, at once, so the blow still meets the wall. Not a free hand beside
-// the other's gun at rest (flatsight's freeOffWall and its grip). vr_flat_hand_collide 0, or Gun Against Walls off: none.
+// An empty hand off walls and props (his notes 2026-11-08: the guard's fists went into them; a punch went through):
+// back along its way to its shoulder (`root`) until its point, seen from the eye, is vr_flat_wall_margin and handRoom
+// off them, as a held weapon goes back (flatsight's push back: handpose's traces, monsters not counted). A punch or a
+// shove stops at the surface: only vr_flat_punch_wall_margin off it, at once, so the blow still meets the wall. Not a
+// free hand beside the other's gun at rest (flatsight's freeOffWall and its grip). Gun Against Walls off: none.
 namespace
 {
 void handOffWall(hands::State& s, int h, const glm::vec3& root, float dt)
@@ -6243,7 +6243,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     LeanRig    rig     = leanRig(s, aim.y);
     const bool leaning = rig.on;
     const bool onBody  = bodyPose();
-    // Sliding: the same (vr_flat_slide_arms), the arms posed as he crouches -- at the crouch's eye, the slide's lean
+    // Sliding: the same, the arms posed as he crouches -- at the crouch's eye, the slide's lean
     // back and its neck back taken out of the body they stand on (avatar::SlideOff), the stance's turn the slide eases
     // out of the trunk given back -- then moved down with the eye by the slide's drop (vr_flat_slide_drop), no turn;
     // the guns aim from there as ever. Before it (2026-11-10) the shoulders came off the leant-back trunk: two guns 6
@@ -6483,7 +6483,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         }
         if (shovePassesBodies(h))
         {
-            handsource::passBodies(h); // (the shove's hands on their way back: vr_flat_shove_pass_bodies)
+            handsource::passBodies(h); // (the shove's hands on their way back)
         }
         // What the crosshair is on, off this shoulder in the frame the hands are placed in: the punch and the shove go there.
         glm::vec3 target{0.f};
@@ -6594,7 +6594,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         // from it rather than shifting the strike's endpoint back/up behind the target.
         revGripPose(s, h, fwd, right, up);
 
-        // A weapon's overhead swing (vr_flat_swing): its own way round the shoulder from where the hand is posed, the
+        // A weapon's overhead swing: its own way round the shoulder from where the hand is posed, the
         // weapon turned up over the head and down through the strike (overheadSwing). (A prop's in the fist: below,
         // from the guard it is held in, which stays its rest all through.)
         const bool overhead      = fs().punchOverhead[h] && punching(h);
@@ -7869,7 +7869,7 @@ void punch_f()
         return;
     }
     const int h = offHand ? HAND_OFF : HAND_MAIN;
-    // (`vr_flat_punch main v`: V's punch, whatever the hand holds: a gun swung overhead, vr_flat_swing.)
+    // (`vr_flat_punch main v`: V's punch, whatever the hand holds: a gun swung overhead.)
     const bool asV = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "v");
     if (!asV && !punchesWith(h))
     {
@@ -8089,8 +8089,8 @@ extern "C" void VR_FlatViewDrop(float* vieworg, const float* viewangles)
     const glm::vec3 nudge = qvr::flatplay::camShiftWorld(qvr::geom::vec(viewangles));
     vieworg[0] += nudge.x;
     vieworg[1] += nudge.y;
-    // (deskcam: the body's own standing eyes, eyeLift, before the crouch's drop from them; terrainik3: unified 1P
-    // camera follows the avatar's terrain drop when vr_body_ik_fp_special is 0)
+    // (deskcam: the body's own standing eyes, eyeLift, before the crouch's drop from them; terrainik3: the camera
+    // follows the avatar's terrain drop)
     vieworg[2] += nudge.z + qvr::flatplay::eyeLift() - qvr::flatplay::crouchDrop() + qvr::flatplay::terrainCameraDrop();
     qvr::flatplay::traceCrouch(vieworg[2]);
     qvr::flatplay::traceViewOrg = {vieworg[0], vieworg[1], vieworg[2]};

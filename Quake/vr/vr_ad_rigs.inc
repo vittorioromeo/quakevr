@@ -3,7 +3,7 @@
 // tables), without it their rows of seedTables[]. AD's models are read from AD's paks (progs/mon_*.mdl, model ids in
 // vr_ad_modelids.inc). Made as Quake VR's own (vr_ragdoll_rigs.cpp, "The seed tables"): RIG_PAK=<a pak of AD's monster
 // models> Misc/quakevr/ragdoll/rig.py mon_<name> [k], then rig.py mon_<name> mon_<name>_bones.json; the death frames
-// from AD's $frame lists (QC/ad/ad_mon_<name>.qc). The rest pose is frame 0 ($stand1): x forward, y left, z up.
+// from AD's $frame lists (Quake/game/ad/ad_mon_<name>.cpp). The rest pose is frame 0 ($stand1): x forward, y left, z up.
 // A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
 // clang-format off
 #ifdef QVR_AD_RIG_SEEDS

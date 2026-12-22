@@ -7,7 +7,7 @@ studio).
 
 ## Where
 
-Debug > Tools > Armour Studio (VR Settings menu: the headset's laser or the flat screen's mouse, the same page).
+Debug > Tools > Armour Studio (the VR menu: the headset's laser or the flat screen's mouse, the same page).
 
 1. **Start: the Kind Ahead** (`vr_armourstudio [kind]`): the kind put 72 units ahead of you with its fists, held still
    (`vr_agrunt_freeze` on while the studio runs), unhurt, wearing the tier picked. The part picked is outlined in cyan.

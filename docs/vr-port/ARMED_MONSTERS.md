@@ -18,16 +18,16 @@ replacements); the toolgun lists the knights while their settings are on.
 
 | Part | File |
 | --- | --- |
-| The table (QC): one row a monster | `QC/vr_armedmon.qc` (`VR_AM_Row`, `VR_AM_Spawn` in `vr_armedgrunt.qc`) |
-| The layer: pool, picking, prop, firing, melee, ammo, reloads, drops, AI | `QC/vr_armedgrunt.qc` |
-| Its poses and attacks (punches, swings, the chainsaw; sent to clients) | `QC/vr_armedgrunt_pose.qc` |
-| Disarming, tugs, falls, reach | `QC/vr_armedgrunt_play.qc` |
-| Shooting the weapon out (hits on the held weapon or its hand adding up, the roll) | `QC/vr_armedgrunt_shot.qc` (hooks: `vr_armedgrunt_shot_defs.qc`) |
-| Fields and hooks other files call | `QC/vr_armedgrunt_defs.qc` |
-| Tests (`vr_agrunt_test N`, `vr_agrunt_test_kind` the row) | `QC/vr_armedgrunt_test.qc`, `QC/vr_armedgrunt_play_test.qc` |
+| The table (QC): one row a monster | `Quake/game/vr_armedmon.cpp` (`VR_AM_Row`, `VR_AM_Spawn` in `vr_armedgrunt.cpp`) |
+| The layer: pool, picking, prop, firing, melee, ammo, reloads, drops, AI | `Quake/game/vr_armedgrunt.cpp` |
+| Its poses and attacks (punches, swings, the chainsaw; sent to clients) | `Quake/game/vr_armedgrunt_pose.cpp` |
+| Disarming, tugs, falls, reach | `Quake/game/vr_armedgrunt_play.cpp` |
+| Shooting the weapon out (hits on the held weapon or its hand adding up, the roll) | `Quake/game/vr_armedgrunt_shot.cpp` (hooks: `vr_armedgrunt_shot_defs.qc`) |
+| Fields and hooks other files call | `Quake/game/vr_armedgrunt_defs.cpp` |
+| Tests (`vr_agrunt_test N`, `vr_agrunt_test_kind` the row) | `Quake/game/vr_armedgrunt_test.cpp`, `Quake/game/vr_armedgrunt_play_test.cpp` |
 | The engine's table (the hands' IK, the held weapon drawn on the body) | `Quake/vr/vr_hitreact.cpp` `armedRigs` |
 | The models without their gun | `Misc/quakevr/make_vrgrunt.py` (`MODELS`) |
-| The toolgun's spawn page: the table's lists, the ghost's weapons | `QC/vr_armedmon_ui.qc`, `vr_toolgun.cpp` (`armed`), `vr_toolgun_panel.cpp` (`armedPage`) |
+| The toolgun's spawn page: the table's lists, the ghost's weapons | `Quake/game/vr_armedmon_ui.cpp`, `vr_toolgun.cpp` (`armed`), `vr_toolgun_panel.cpp` (`armedPage`) |
 
 The names keep the armed grunts' `VR_AG_*` / `vr_ag_*` / `vr_agrunt_*` (saves store think functions and fields by
 name; the settings keep their cvars): read "AG" as "armed".
@@ -138,7 +138,7 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
 - Pickups: the row's `vr_am_f_take`, `vr_am_n_take` (down to the lowest frame, held there while the hand closes, back
   up: `vr_ag_takestep`); while it bends the hand reaches down with the bend and the weapon is sent as none (the client
   draws it where it lies).
-- Tests 31..38 (`QC/vr_armedgrunt_play_test.qc`); scenarios `agrunt_tug`, `agrunt_parry`, `agrunt_pickup`, `agrunt_guard`,
+- Tests 31..38 (`Quake/game/vr_armedgrunt_play_test.cpp`); scenarios `agrunt_tug`, `agrunt_parry`, `agrunt_pickup`, `agrunt_guard`,
   `agrunt_fall`.
 
 ## Shooting the weapon out (archive/ROUND22.md, "Armed grunts: shooting the weapon out")
@@ -155,8 +155,8 @@ fall. Test: `vr_agrunt_test 40`; eyeshots `vr_agrunt_test 14` with `scratch4 1` 
   first hit along its way is the weapon (its volume at size 1, crossing its line half a unit before the body:
   `VR_AGS_Blocks`) stops there (`VR_AGS_Stopped`: sparks, a tink; no damage, no blood), each pellet on its own; the hand
   first is the body's. Lightning and explosions are not stopped. Works with shot disarms off too.
-- Test `vr_agrunt_test 50` (`QC/vr_armedgrunt_shot_test.qc`; its cases with the block off, as measured); scenario
-  `agrunt_shootout`. Test `vr_agrunt_test 75` (`QC/vr_armedgrunt_downtug_test.qc`): weapon-only shots by held weapon
+- Test `vr_agrunt_test 50` (`Quake/game/vr_armedgrunt_shot_test.cpp`; its cases with the block off, as measured); scenario
+  `agrunt_shootout`. Test `vr_agrunt_test 75` (`Quake/game/vr_armedgrunt_downtug_test.cpp`): weapon-only shots by held weapon
   and player weapon, block off and on.
 - Grabbing a downed one's weapon: test `vr_agrunt_test 74` (same file): knocked down 4 ways, grabbed at 3 points while
   down and getting up, pulled 3 ways; never stuck. The engine's ragdoll grab leaves a fist on an armed weapon to the
@@ -188,7 +188,7 @@ knight's chainmail row 12; the blue and poison skins' own rows; faces and bare f
 
 Spawn > Monsters > Armed Humanoid (`vr_toolgun_panel.cpp` `armedPage`; `docs/vr-port/TOOLGUN.md`): Kind, Right Hand,
 Left Hand as dropdowns (the panel's `dropdown` widget, reusable). The lists are the table's, asked of QC once a map
-(`QC/vr_armedmon_ui.qc`; `vr_toolgun.cpp` `armedRefresh`): the kinds `VR_AM_UiCount` and each row's name, spawn function
+(`Quake/game/vr_armedmon_ui.cpp`; `vr_toolgun.cpp` `armedRefresh`): the kinds `VR_AM_UiCount` and each row's name, spawn function
 (`vr_am_spawnname`), model and stand frame; the weapons every "weapon" code 1..127 `VR_AM_UiWeapon` says a row holds
 (`VR_AG_Decode`: its data there; the row's `vr_am_classes`), one-handed or not (`VR_AG_OneHanded`), by class. Right Hand:
 Random from Pool ("weapon" 0: the pool and `vr_agrunt_dual_chance`), Unarmed (-1), a weapon; Left Hand ("weapon2"): None
@@ -201,7 +201,7 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
 ## Replacements: a map's grunts and enforcers (archive/ROUND22.md, "Armed humanoid replacements")
 
 - `vr_agrunt_repl` (Combat > Armed Grunts > Armed Humanoid Replacements; on by default since 2026-10-30, the page's other switches off): `monster_army` /
-  `monster_enforcer` call `VR_AGR_Replace(kind)` (`QC/vr_armedrepl.qc`) first, which runs `VR_AM_Spawn` with the row's
+  `monster_enforcer` call `VR_AGR_Replace(kind)` (`Quake/game/vr_armedrepl.cpp`) first, which runs `VR_AM_Spawn` with the row's
   own gun (`VR_AGR_NativeOf`). Its prop is native (`.vr_ag_native`): `VR_AGR_NativeShot` fires the monster's own shot,
   never spent, unscaled (`VR_AG_DamageScale` takes the inflictor); alone it attacks with its monster's chances, pauses
   and frames (`VR_AGR_NativeChance`, `_NativeFinished`, `_NatStep`); its loot is its monster's (`VR_AG_SoldierDrop`
@@ -212,14 +212,14 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
   axe (`.vr_ag_gunaxe`: `VR_AGR_GunAxe` swaps the slots by range and ammo; `VR_AG_PairsFor` lets such a one pick up the
   other kind; the pose `VR_AGP_LeftBlade` beside a one-handed gun). A map's own are rolled on the first frame with a
   player (`VR_AGR_Frame`), a spawner's at once. Precaches at worldspawn: `VR_AGR_Precache`.
-- Tests `vr_agrunt_test 70..73` (`QC/vr_armedrepl_test.qc`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
+- Tests `vr_agrunt_test 70..73` (`Quake/game/vr_armedrepl_test.cpp`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
 
 ## AD's and Quoth's variants (archive/ROUND25.md, "humrepl")
 
 His words (2026-11-21): "replace the 'hardcoded' humanoid variants introduced by these expansions with the closest
 corresponding armed humanoid version". `vr_agrunt_repl_variants` (1; with `vr_agrunt_repl` and AD's scope,
 `vr_agrunt_repl_ad`; the crossbow knight with `vr_agknight`): AD's spawn function of each replaced variant (Quoth's maps
-play by AD's rules, so Quoth's too) calls `VR_HUM_Replace` (`QC/vr_humrepl.qc`) after AD's own spawn exceptions, and the
+play by AD's rules, so Quoth's too) calls `VR_HUM_Replace` (`Quake/game/vr_humrepl.cpp`) after AD's own spawn exceptions, and the
 variant becomes the armed row of its build holding its gun, with its health (the map's `health`, else AD's). It becomes
 that row's monster (classname and spawn: the path AD's maps' plain grunts and knights already take), marked a
 replacement (`.vr_agr`: trigger-spawn keys kept), `.vr_hum_variant` the variant; it rolls nothing. Its gun is not native:
@@ -442,7 +442,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
 
 ## Blinded by the flashlight (archive/ROUND26.md, "flashblind")
 
-`QC/vr_armedgrunt_dazzle.qc`: a player's lamp (`flashlightbeam`: his client's, VR or flat) on its eyes builds
+`Quake/game/vr_armedgrunt_dazzle.cpp`: a player's lamp (`flashlightbeam`: his client's, VR or flat) on its eyes builds
 `.vr_ag_dazzle` (`VR_AG_DazzleTick`, from `VR_AGP_Pose`); `VR_AGP_Shield` (called by `VR_AGP_PoseQC` and the engine's
 agpose, `vr_builtins_agpose.inc`, before the run's sway) sends the off hand (`VR_AGP_LEFT`, a Point goal) before its
 eyes and blends a two-handed gun into its one-handed hold; `VR_AGAI_Accuracy` divides by `VR_AG_DazzleAim`. Tunables

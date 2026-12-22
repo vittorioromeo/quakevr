@@ -282,7 +282,7 @@ him from). His places (head, hands) come from his client's origin, which on a ro
 hands read 15-60 units off the server's holds): holding a rope, his copy is moved by his held palms' mean way to the
 server's holds (`vr_mpavatar.cpp` ropeShift, at most 48 units, eased over 0.15 s), then each held hand pinned with its
 palm's middle on its hold (ropePinHands; a new hold, hand over hand, eased to as yours is). A hand on a rope, yours
-or his, has its palm's middle 2.5 cm this side of the rope (`climb::ropeHandOffset`), not `vr_climb_hand_*`'s ledge
+or his, has its palm's middle 2.5 cm this side of the rope, not `vr_climb_hand_*`'s ledge
 offsets (which put it beside the rope). On a rope the trunk turns about the neck so the hips come in to 12 cm from it
 (`vr_avatar_climb.cpp` ropeHips, at most 45 degrees), the legs then round it within reach, yours and his. ropepose:
 hanging on a rope (`detail::ropeHang`) the trunk hangs off the neck under the eye's level look, as your own view poses it
@@ -313,7 +313,7 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
 
 - `Quake/vr/vr_climbrope.cpp` / `.hpp`: the server's ropes, the pushes, the messages, the client's drawing, the
   commands. `vr_verlet.cpp` `collide`'s `serverWorld` (the server's traces); `vr_geom.hpp` `segmentsDistance` (shots).
-- QC: `QC/vr_ropes.qc` (`vr_rope`, `vr_chain`: the settings only), the fields in `QC/vr_sys_fields.qc` (`rope_*`; engine
+- The game code: `Quake/game/vr_ropes.cpp` (`vr_rope`, `vr_chain`: the settings only), the fields in `game_fields.h` (`rope_*`; engine
   side `vr_fields.inc`).
 - The toolgun: `vr_toolgun_packs.inc` (the entries), `vr_toolgun_pick.inc` / `vr_toolgun.cpp` (hung after the spawn),
   `vr_toolgun_panel.cpp` `ropePage`.

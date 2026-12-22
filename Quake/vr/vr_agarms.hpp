@@ -1,4 +1,4 @@
-// vr_agarms.hpp -- armed humanoids' arms (archive/ROUND22.md, "Armed humanoids' arms: posed and skinned"; vr_agarms 1): the arms
+// vr_agarms.hpp -- armed humanoids' arms (archive/ROUND22.md, "Armed humanoids' arms: posed and skinned"): the arms
 // of an armed monster (vr_hitreact.cpp's armed rigs: the grunt, the enforcer) taken off its animation and posed by the
 // weapon it holds, then drawn skinned.
 //
@@ -90,8 +90,7 @@ struct Targets
     // The pose key's Off Hand On the Gun (agpose::OffGun, chosen; QC's off-hand block): with the second grip out of
     // reach (a take's lowest, a gun pushed out) the off hand cups the right hand instead of letting go.
     bool keyGun{false};
-    bool reaching{
-        false}; // the right hand reaching for a weapon lying (QC VR_AGP_REACH): eased in as it nears (vr_agarms_reach_ease)
+    bool reaching{false}; // the right hand reaching for a weapon lying (QC VR_AGP_REACH): eased in as it nears
     glm::vec3 pole[2]{glm::vec3{0.f},
                       glm::vec3{0.f}}; // an elbow's pole wanted (model space; its length the share): a strike's (agent/agstrike)
     // The Rig Studio's animations (vr_rigseq.cpp): a hand's motion (rest -> now: its forearm bone's) given, its goal's
@@ -205,10 +204,10 @@ enum Limit : int
 {
     LimitNone = 0,
     LimitWrist,    // its wrist's comfort (the hand's turn on the forearm)
-    LimitBody,     // the body's proxies (vr_agarms_body)
+    LimitBody,     // the body's proxies
     LimitShoulder, // up past its shoulder, in across its chest
     LimitRate,     // vr_agarms_elbow_rate: still swinging there
-    LimitJoint,    // vr_agarms_limits: its shoulder's cone and twist
+    LimitJoint,    // its shoulder's cone and twist
 };
 
 // relinkArms: `e`'s arms solved now onto `t` (posed: its bones as drawn; kick: their hit reactions, or null), its
@@ -283,13 +282,13 @@ bool rows(const entity_t* e, const aliashdr_t* hdr, glm::vec4* out);
 // from the wrist to the hand's middle, y its elbow's hinge square to that) and its grip frame's turn (the rest
 // weapon's), model space. False: no such kind drawn yet.
 bool restHand(int kind, int side, glm::quat& hand, glm::quat& grip);
-// vr_aggrip_handframe (rigauto4): kind `kind`'s hand `side` closed at rest as a fist: its grip frame (restHand's) in
+// vr_agarms_handframes (rigauto4): kind `kind`'s hand `side` closed at rest as a fist: its grip frame (restHand's) in
 // its fist's frame (x from the wrist to the hand's middle, z the fist's hole toward the thumb: the hand's vertices'
 // widest spread square to x, so the forearm's rest twist and the fist's close are in it; y = z x x; both at the hand's
 // middle) and the hand's length (twice wrist to middle, units). False: no such kind drawn yet.
 bool restFist(int kind, int side, rigpose::Rigid& gripInFist, float& handLen);
 
-// vr_agrunt_ik_err with vr_agarms 1: the arm numbers under vr_agrunt_ik_tag.
+// vr_agrunt_ik_err: the arm numbers under vr_agrunt_ik_tag.
 void clearErr();
 void printErr();
 // Tag `tag`'s reach numbers since the last clearErr (adposekind's key check): the right and left hands' grips most off

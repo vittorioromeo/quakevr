@@ -1,4 +1,4 @@
-// vr_posestudio.hpp -- the Pose Studio (Options > Armed Grunts > Grip Editor > Drag Mode; the Debug menu;
+// vr_posestudio.hpp -- the Pose Studio (Combat > Armed Grunts > Grip Editor > Drag Mode; the Debug menu;
 // vr_posestudio; archive/ROUND22.md, "Pose Studio"): an armed humanoid's grips set by hand, grab and place, as the
 // blade shape editor shapes a blade (vr_bladeedit.hpp). The armed monsters hold still (vr_agrunt_freeze); walking up to
 // one (the nearest within vr_posestudio_reach) shows wire boxes on its weapon(s) and hands. Either hand's grip takes
@@ -56,7 +56,7 @@ void init(); // the commands
 
 [[nodiscard]] bool active();
 
-// Enters it; `returnPage`: the VR Settings page reopened on leaving (-1: none). False (said why) if it can't.
+// Enters it; `returnPage`: the VR menu page reopened on leaving (-1: none). False (said why) if it can't.
 bool start(int returnPage);
 // Leaves it: `keep` (Done) keeps every change, else (Cancel) puts the grips back as they were on entering.
 void finish(bool keep);

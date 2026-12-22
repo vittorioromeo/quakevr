@@ -295,8 +295,8 @@ every mode. Tests: mp_test.py guestpanels, guestpanels_dedicated; hub_mode_test.
   pickers', the icon pickers' clicks and keys, a held row is a line, Back, Start.
 - `vr_runlaunch_test` ("runlaunch: N passed"; menu side `vr_menu_instances.inc`, QC `VR_Run_LaunchCheck`): every way
   in (Levels, the Map Library's Start, New Game, Official Campaigns, the hub's teleporter, a load, the Firing Range
-  button, `vr_run` then `map`), each with other choices than the run before: the map spawned with the run's values
-  (`runsetup::spawnedWith`), Glass Cannon on a monster and the dummy by a gun's and a hand's blow, Melee Only on the
+  button, `vr_run` then `map`), each with other choices than the run before: the map spawned with the run's values,
+  Glass Cannon on a monster and the dummy by a gun's and a hand's blow, Melee Only on the
   map's guns and ammunition, the enemy and pickup swaps on e1m1. Script `vr_runlaunch_test`, `-QuitOn "runlaunch:
   [0-9]+ passed"`.
 - `vr_run_check <startgun> <startmelee> <glasscannon> <meleeonly> <gore>` / `vr_run_check verdict` ("runmutators: N passed"):
@@ -308,8 +308,8 @@ every mode. Tests: mp_test.py guestpanels, guestpanels_dedicated; hub_mode_test.
   most monsters copied; swaps of allowed kinds; nothing dead at the start; `total_monsters` in id's maps) and its trigger
   chains (`VR_Run_EnemiesChains`: targets and killtargets resolved, trigger_counter uses) equal to the same map's first
   check with both off. archive/ROUND25.md "mutenemies" has the scripts.
-- `vr_run_armed_check <rangedknights> <wildweapons> <armoredfoes>` / `verdict` ("runarmed: N passed"; QC
-  `VR_Run_ArmedCheck1..4`, `vr_run_armed_test.cpp`): the knights' pool over 1000 seeds in its weights' shares, the
+- `vr_run_armed_check <rangedknights> <wildweapons> <armoredfoes>` / `verdict` ("runarmed: N passed";
+  `Quake/vr/vr_runsetup.cpp`): the knights' pool over 1000 seeds in its weights' shares, the
   grunts' rolls over 800 (nothing unowned or rare-early without Wild Weaponry, some with it), 2000 armour rolls at the
   expected chance, the map's own (every roll resolved, knights' swords / guns and pickups as the run says, most
   armoured with Armored Foes). `vr_runsetup_test` checks the held rows. archive/ROUND25.md "mutknights" has the scripts.

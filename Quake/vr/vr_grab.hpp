@@ -15,7 +15,7 @@
 //     Foe           a standing monster under the fist (vr_foegrab.cpp tryTake; hides the grip as climb's)
 //   server, the hands' touches (vr_physics.cpp touchProviders: a thing's .handtouch runs for a hand on it, by its kind):
 //     Ragdoll, Prop, Round, ArmedWeapon, Weapon, Box
-//   server QC, W_Frame (QC/vr_grab.qc: the same numbers):
+//   server QC, W_Frame (Quake/game/vr_grab.cpp: the same numbers):
 //     SecondHand    the other hand onto a carried prop (VR_Carry_TrySecondHand)
 //     Torch         a torch on its wall near the hand (VR_WallTorch_GrabCandidate)
 //     GrenadePouch  a grenade from the pouch (VR_HandGrenade_GrabCandidate)
@@ -26,7 +26,7 @@
 // The touch stage's providers are one table, tried in order: the first that claims a thing decides whether the hand is on
 // it (a Weapon not touched by a fist that has none known passes it to the Box test). Between two things touched in one
 // frame, the trace order decides (the main hand's reach first), as before.
-// QC/vr_grab.qc's VR_GRAB_* are these numbers (build.sh checks nothing: keep them in step).
+// Quake/game/vr_grab.cpp's VR_GRAB_* are these numbers (build.sh checks nothing: keep them in step).
 
 #include "q_defs.h"
 #include "edict.h"
