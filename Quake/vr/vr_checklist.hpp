@@ -79,13 +79,12 @@ void               setTagPicked(int tag, bool on); // (saved at once; -1: every 
 // The menu's Session row (archive/ROUND26.md, "cltidy3"): the list's "# Session: Flat-screen" / "# Session: VR" lines
 // split it in two; session 0 lists every item, 1 the Flat-screen session's, 2 the VR session's (with the tag filter:
 // both apply). Kept in quakevr/checklist_sections.txt (a "session flat|vr" line), as the folds.
-inline constexpr int      sessionKinds = 3;
-[[nodiscard]] int         session();
-void                      setSession(int s);   // (saved at once)
-[[nodiscard]] const char* sessionLabel(int s); // "All", "Flat-screen", "VR"
-[[nodiscard]] bool        filterActive();      // tags picked or a session
-[[nodiscard]] bool        passesFilter(int item);
-[[nodiscard]] int         filteredCount(); // the items the filter shows
+inline constexpr int sessionKinds = 3;
+[[nodiscard]] int    session();
+void                 setSession(int s); // (saved at once)
+[[nodiscard]] bool   filterActive();    // tags picked or a session
+[[nodiscard]] bool   passesFilter(int item);
+[[nodiscard]] int    filteredCount(); // the items the filter shows
 
 // Undo, this session: each press made (press, toggle) is kept, the last `undoDepth`; undo() puts the last one back as
 // it was (saved at once) and returns that item (-1: nothing to undo; -2: the item is no longer on the list).

@@ -97,6 +97,9 @@ constexpr Socket noSocket = INVALID_SOCKET;
 using Socket              = int;
 constexpr Socket noSocket = -1;
 #endif
+#ifndef MSG_NOSIGNAL
+    #define MSG_NOSIGNAL 0 // (Windows: no such signal)
+#endif
 
 namespace qvr::obs
 {
@@ -344,7 +347,8 @@ void disconnect()
     const za::U32 t0 = SDL_GetTicks();
     while (n > 0)
     {
-        const int sent = static_cast<int>(send(conn.s, p, static_cast<int>(n), 0));
+        // (OBS gone: an error here, not Linux's SIGPIPE, which would end the game)
+        const int sent = static_cast<int>(send(conn.s, p, static_cast<int>(n), MSG_NOSIGNAL));
         if (sent > 0)
         {
             p += sent;
@@ -804,6 +808,7 @@ void identify(const Config& cfg, bool obsSeen)
         return;
     }
     op                    = -1;
+    json                  = nullptr; // (the Hello's, freed above)
     const bool identified = got == Got::Message && parseMessage(json, op, d) && op == 2;
     JSON_Free(json);
     if (!identified)

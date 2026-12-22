@@ -331,6 +331,12 @@ bool        refused(const char* why)
     return false;
 }
 
+// Whether a save's map package is installed ("": made in none).
+bool packageHere(const char* sha)
+{
+    return !sha[0] || qvr::mapinstall::installed(za::String{sha}) || (testPackage[0] && !q_strcasecmp(sha, testPackage));
+}
+
 // Whether a save would load here, and what it is: its map, its title, its campaign, its map package.
 bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo = false)
 {
@@ -373,8 +379,8 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
     {
         return refused("its campaign or packs unavailable");
     }
-    if (ctx.package[0] && !qvr::mapinstall::installed(za::String{ctx.package}) &&
-        (!testPackage[0] || q_strcasecmp(ctx.package, testPackage)))
+    q_strlcpy(out.packageSha, ctx.package, sizeof(out.packageSha)); // (a refused one's too: inspectAutosave)
+    if (!packageHere(ctx.package))
     {
         bool warned = false;
         for (const ContinueScan& w : saveIndex.warnedMissing)
@@ -410,7 +416,6 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
     q_strlcpy(out.title, ctx.mapTitle, sizeof(out.title));
     q_strlcpy(out.context, contextTitle(ctx), sizeof(out.context));
     out.package = ctx.package[0] != 0;
-    q_strlcpy(out.packageSha, ctx.package, sizeof(out.packageSha));
     char player[64];
     out.hasPlayer = contextLine(text.data(), "qvr_player", player, sizeof(player)) &&
                     sscanf(player, "%d %d %f", &out.health, &out.armor, &out.played) == 3;
@@ -583,12 +588,13 @@ void saveInfo()
 }
 
 // Each autosave file as last inspected (its path and time; whether it would load, and what it is): the list is read
-// again at each opening of the menu, a file not changed since not read again.
+// again at each opening of the menu, a file not changed since (nor its map package installed or removed) not read again.
 struct InspectedAutosave
 {
     char         path[MAX_OSPATH]{};
     time_t       when{0};
     bool         loadable{false};
+    bool         packageWasHere{false};
     const char*  refusal{""}; // (why not: inspectRefusal)
     ContinueSave save;
 };
@@ -599,27 +605,38 @@ za::Vector<InspectedAutosave> inspected;
 
 bool inspectAutosave(const Candidate& c, ContinueSave& out)
 {
+    InspectedAutosave* known = nullptr;
     for (InspectedAutosave& e : inspected)
     {
         if (e.when == c.when && !ZA_STRCMP(e.path, c.path))
         {
-            out            = e.save;
-            inspectRefusal = e.refusal;
-            return e.loadable;
+            if (e.packageWasHere == packageHere(e.save.packageSha))
+            {
+                out            = e.save;
+                inspectRefusal = e.refusal;
+                return e.loadable;
+            }
+            known = &e;
+            break;
         }
     }
-    if (inspected.size() >= maxInspected)
+    if (!known)
     {
-        inspected.clear();
+        if (inspected.size() >= maxInspected)
+        {
+            inspected.clear();
+        }
+        inspected.pushBack(InspectedAutosave{});
+        known = &inspected.back();
     }
-    inspected.pushBack(InspectedAutosave{});
-    InspectedAutosave& e = inspected.back();
+    InspectedAutosave& e = *known;
     q_strlcpy(e.path, c.path, sizeof(e.path));
-    e.when     = c.when;
-    e.save     = ContinueSave{};
-    e.loadable = inspect(c, e.save, false, true); // (coop saves too: the launch rows pass over them)
-    e.refusal  = e.loadable ? "" : inspectRefusal;
-    out        = e.save;
+    e.when           = c.when;
+    e.save           = ContinueSave{};
+    e.loadable       = inspect(c, e.save, false, true); // (coop saves too: the launch rows pass over them)
+    e.refusal        = e.loadable ? "" : inspectRefusal;
+    e.packageWasHere = packageHere(e.save.packageSha);
+    out              = e.save;
     return e.loadable;
 }
 

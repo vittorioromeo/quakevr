@@ -1056,7 +1056,7 @@ void SV_WalkMove (edict_t *ent)
 	if (sv_nostep.value)
 		return;
 
-	if ( (int)sv_player->v.flags & FL_WATERJUMP )
+	if ( (int)ent->v.flags & FL_WATERJUMP ) // QVR: was sv_player's: the last client whose input was read, not the one moving
 		return;
 
 	VectorCopy (ent->v.origin, nosteporg);
@@ -1463,7 +1463,8 @@ void SV_Physics_Step (edict_t *ent)
 		VR_UnstickMonster (ent); // QVR: inside the map and not moving for a while: to the nearest free spot (vr_unstick_monsters)
 	// QVR END
 
-	SV_CheckWaterTransition (ent);
+	if (!ent->free) // QVR: one its think removed is at the map's origin now: a splash there
+		SV_CheckWaterTransition (ent);
 }
 
 

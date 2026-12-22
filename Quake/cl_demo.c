@@ -493,7 +493,7 @@ static int CL_GetDemoMessage (void)
 	}
 
 	net_message.cursize = LittleLong (net_message.cursize);
-	if (net_message.cursize > MAX_MSGLEN)
+	if (net_message.cursize < 0 || net_message.cursize > MAX_MSGLEN) // QVR: < 0: fread took it as a huge size
 		Sys_Error ("Demo message > MAX_MSGLEN");
 	if (fread (net_message.data, net_message.cursize, 1, cls.demofile) != 1)
 	{

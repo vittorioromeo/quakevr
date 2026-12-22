@@ -127,15 +127,14 @@ extern "C"
     void VR_LogsInit(void); // VR_Init: bugreport
     // Diagnostics mode (vr_diagnostics.cpp): -diagnostics or vr_diagnostics 1.
     void VR_DiagnosticsBegin(void); // Host_Init after the filesystem (-diagnostics), VID_Init (vr_diagnostics): the folder made
-    void        VR_DiagnosticsOwnOutput(int on); // Sys_Printf around its OutputDebugString
-    int         VR_DiagnosticsOn(void);          // nonzero: diagnostics mode this run
-    const char* VR_DiagnosticsDir(void);         // its folder ("" when off)
-    void        VR_DiagnosticsGL(unsigned    source,
-                                 unsigned    type,
-                                 unsigned    id,
-                                 unsigned    severity,
-                                 const char* message); // a GL debug message: gl_debug.log
-    void        VR_DiagnosticsXr(
+    void VR_DiagnosticsOwnOutput(int on); // Sys_Printf around its OutputDebugString
+    int  VR_DiagnosticsOn(void);          // nonzero: diagnostics mode this run
+    void VR_DiagnosticsGL(unsigned    source,
+                          unsigned    type,
+                          unsigned    id,
+                          unsigned    severity,
+                          const char* message); // a GL debug message: gl_debug.log
+    void VR_DiagnosticsXr(
         const char* severity,
         const char* messageId,
         const char* function,

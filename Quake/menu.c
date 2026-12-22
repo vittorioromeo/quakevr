@@ -6861,7 +6861,7 @@ void M_GameOptions_Key (int key)
 			Cbuf_AddText ( va ("maxplayers %u\n", maxplayers) );
 			SCR_BeginLoadingPlaque ();
 
-			Cbuf_AddText (va ("map %s\n", M_GameOptions_MapName ())); // QVR (splitmenu3): an episode's level or a map chosen from the list
+			Cbuf_AddText (va ("map \"%s\"\n", M_GameOptions_MapName ())); // QVR (splitmenu3): an episode's level or a map chosen from the list
 
 			return;
 		}

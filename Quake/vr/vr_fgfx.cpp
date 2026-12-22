@@ -254,17 +254,6 @@ void queueOthers()
 
 } // namespace
 
-int othersShown()
-{
-    int n = 0;
-    for (int ent = 1; ent <= za::min(cl.maxclients, MAX_SCOREBOARD); ent++)
-    {
-        const mpavatar::Avatar* a = ent == cl.viewentity ? nullptr : mpavatar::of(ent);
-        n += a && a->valid && (a->forceGrab[0] || a->forceGrab[1]) ? 1 : 0;
-    }
-    return n;
-}
-
 void queue(const hands::State& s, bool flat)
 {
     flatPass         = flat;
