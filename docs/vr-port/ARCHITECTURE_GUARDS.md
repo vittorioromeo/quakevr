@@ -228,9 +228,9 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
 9. **Settings by owner.** Done for the 48 preferences (`vr_prefcvar.hpp`, `game::PrefHandle`): a read that doesn't say
    whose doesn't compile. Before, the game's `cvar_hget` guessed: `self` if a player, else `other`, else the host. *Found:*
    the tick as a hand points at something to pull went by the host's setting for everyone. *Proof:* `mp_prefs`, two clients
-   with different settings. *Left:* the three that are tuning constants have the type in the game code only; eight settings
-   marked as the player's own (`QVR_OWN`) are read by the server's code, so by the host's value: six volumes, a flare's
-   burning time (a rule, really) and the arena's countdown sound.
+   with different settings. *Left:* the three that are tuning constants have the type in the game code only; seven settings
+   marked as the player's own (`QVR_OWN`) are read by the server's code, so by the host's value: six volumes and a flare's
+   burning time (a rule, really).
 10. **Outside data and text.** `cl_parse.c`, the menus that start maps, the savers. *Risk:* low. *With:* E, which has the
     add-on list and the packages' `.cfg` now: after it.
 11. **`EntRef` and `PerEdict`** for state kept between frames. Navigation first, then grabs. *Risk:* middle. *With:* F, G.
