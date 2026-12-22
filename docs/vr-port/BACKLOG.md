@@ -382,7 +382,7 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 
 - **Performance, only when a capture makes one the top cost:** decals (PERF_DECISIONS.md 15), parallax option B and
   depth write, hit-box traces, shadows in crowded light, teleporter views, model loading in parallel, kept level copies:
-  PERF_DECISIONS.md, "Open items moved from BACKLOG.md". Pickup thinks: PICKUP_THINKS.md (low priority).
+  PERF_DECISIONS.md, "Open items moved from BACKLOG.md". Pickup thinks: archive/PICKUP_THINKS.md (low priority).
 - **Stealth AI limits:** STEALTH.md, "Open items moved from BACKLOG.md".
 - **Dawn of the Machine's co-op and dm1** (MG3.md, decision 6): later.
 - **A relay for the joins hole punching can't make** (his decision 2026-11-21: low priority, not now): a TURN-like
@@ -402,11 +402,11 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 
 ## 12. Review of next through 7a8bd41912
 
-See [the numbered review](REVIEW_NEXT_1212.md) for reproduction steps and recommendations. Start with the large-save join stall, local seat isolation and remote movement settings (1–5). Gameplay checks are 6–8, profiling candidates 9–12 and test gaps 13–15.
+See [the numbered review](archive/REVIEW_NEXT_1212.md) for reproduction steps and recommendations. Start with the large-save join stall, local seat isolation and remote movement settings (1–5). Gameplay checks are 6–8, profiling candidates 9–12 and test gaps 13–15.
 
 ## 13. Review of next through ed5882971d
 
-Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes remote drill visibility across two local seats, six simultaneous hands, continuous-carving frame times, a steep/drop spawn map and a hidden-bit replay.
+Remaining validation from [the seven follow-ups](archive/REVIEW_NEXT_1213.md) includes remote drill visibility across two local seats, six simultaneous hands, continuous-carving frame times, a steep/drop spawn map and a hidden-bit replay.
 
 ## 14. Destruction yard follow-up
 
@@ -441,9 +441,9 @@ Remaining validation from [the seven follow-ups](REVIEW_NEXT_1213.md) includes r
 
 ## Architecture review follow-up, 15 December 2026
 
-See [the findings and evidence](ARCHITECTURE_REVIEW.md).
+See [the findings and evidence](archive/ARCHITECTURE_REVIEW.md).
 
-- [Architecture review 3](ARCHITECTURE_REVIEW_3.md). Keep both directions of the object boundary at zero. Reduce dual-use headers and legacy state as modules change. Test local and remote behavior separately. The scanner cannot prove replication or catch every macro and field addition. Remote views still approximate exact Box3D prop mass and lack precise creature HP for cosmetic drips. Remote ladders use tubes without the brush cut silhouette. Setup boards use initial map positions. Revisit these if visible in play.
+- [Architecture review 3](archive/ARCHITECTURE_REVIEW_3.md). Keep both directions of the object boundary at zero. Reduce dual-use headers and legacy state as modules change. Test local and remote behavior separately. The scanner cannot prove replication or catch every macro and field addition. Remote views still approximate exact Box3D prop mass and lack precise creature HP for cosmetic drips. Remote ladders use tubes without the brush cut silhouette. Setup boards use initial map positions. Revisit these if visible in play.
 - Add a deterministic held-worker teardown test alongside world_switch_test.sh.
 - Multiple local seats joining a remote server need explicit identity and transport support. Today seat_join requires a local host. Review secondary wound wash/reopening replay and accurate remote head submersion separately.
 - Investigate reliable geometry traffic alongside snapshot budgeting. In mp_armed at rate 12000, total traffic measured 24341 B/s including 11942 reliable. Disabling geometry for comparison gave 12345 B/s including 134 reliable and passed 19/19. Preserve collision ordering and late joins.

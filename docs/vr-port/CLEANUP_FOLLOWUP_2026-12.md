@@ -1,7 +1,7 @@
 # Cleanup follow-up — the remaining items — 2026-12-09
 
-The remaining list only, out of the two 2026-12 audits (`CVAR_TUNABLE_AUDIT_2026-12.md`,
-`CODEBASE_AUDIT_2026-12.md` — both revised with status sections; the executed work and the
+The remaining list only, out of the two 2026-12 audits (`archive/CVAR_TUNABLE_AUDIT_2026-12.md`,
+`archive/CODEBASE_AUDIT_2026-12.md` — both revised with status sections; the executed work and the
 settled keeps are there, not here). Self-contained: each item says what it is, why it stands,
 and what it needs.
 

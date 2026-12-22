@@ -668,5 +668,5 @@ changed yourself is left alone.
 
 For the rest, the developer notes in [vr-port/](vr-port/) describe each system and its variables:
 [PLAYTEST.md](vr-port/PLAYTEST.md) (the playtest guide), [LIGHTING.md](vr-port/LIGHTING.md),
-[GRAPHICS.md](vr-port/GRAPHICS.md), [THROWING.md](vr-port/THROWING.md), [IK.md](vr-port/IK.md), and the
+[archive/GRAPHICS.md](vr-port/archive/GRAPHICS.md), [THROWING.md](vr-port/THROWING.md), [IK.md](vr-port/IK.md), and the
 `ROUND*.md` notes.

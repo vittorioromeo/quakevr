@@ -1,6 +1,6 @@
 # Real-time shadows and dynamic lights
 
-The second step of [GRAPHICS.md](GRAPHICS.md): shadows from dynamic lights, shadows of moving things from the map's
+The second step of [archive/GRAPHICS.md](archive/GRAPHICS.md): shadows from dynamic lights, shadows of moving things from the map's
 lights, and dynamic lights on models per pixel. Every piece can be turned off or tuned (Advanced > Graphical
 Settings > Lights and Shadows, or the cvars below), with presets from "Off (Quake)" to "Ultra".
 
@@ -513,7 +513,7 @@ in to the wall and dark there, fading in over the next 30% of the radius: no har
 - **Map-light shadows on models,** so a monster standing in another's shadow gets darker.
 - **The hidden-area mesh and adaptive render scale** (see "VR rendering" above).
 - **Mapper-placed shadow lights**, as in KEX: `_shadowlight` keys on light entities.
-- **BSPX light grid and direction** for model lighting (GRAPHICS.md #9).
+- **BSPX light grid and direction** for model lighting (archive/GRAPHICS.md #9).
 
 ## Bloom, faster (after round 11)
 

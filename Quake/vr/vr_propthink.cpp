@@ -1,4 +1,4 @@
-// vr_propthink.cpp -- a force-grabbable thing's think in the engine (docs/vr-port/QC_VM.md, "Native prop think").
+// vr_propthink.cpp -- a force-grabbable thing's think in the engine (docs/vr-port/archive/QC_VM.md, "Native prop think").
 //
 // QC forcegrabbable_think_impl (weapons.qc) runs for every thrown or dropped weapon, every pickup made an object and
 // every bag, fifty times a second each: 5-18% of all the QuakeC's statements in a fight when it was QuakeC. The

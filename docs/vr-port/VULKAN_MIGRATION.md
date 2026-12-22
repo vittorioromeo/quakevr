@@ -58,7 +58,7 @@ From the coordinator transcript (`d630ff27...jsonl`), 2026-10-16 to 2026-10-17:
   before use** (decision for the author: archive/DOCS_REVIEW.md already flags it).
 - `LIGHTING.md` l.168 [V]: `vr_lighting.cpp` "is renderer-specific (OpenGL, Ironwail's buffers); a vkQuake port"
   would redo it. l.44: "Multiview matters little for a Quake engine" (older note, before the stereo work).
-- `GRAPHICS.md` l.44, 85 [V]: vkQuake RT and path tracing are not viable in stereo at 90 Hz.
+- `archive/GRAPHICS.md` l.44, 85 [V]: vkQuake RT and path tracing are not viable in stereo at 90 Hz.
 - `CREDITS.md` l.326 [V]: we already credit vkQuake (Novum) for the GPU lightmap dynamic-light idea; NVIDIA for VRSS
   and multiview samples.
 - Perf facts [V: `BENCHMARKS.md`, ROUND21/22]: draw calls ~300 a frame (mean 303 in captures), shadow layered path cut

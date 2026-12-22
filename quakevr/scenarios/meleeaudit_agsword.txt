@@ -1,4 +1,4 @@
-# meleeaudit: docs/vr-port/MELEE_AUDIT_1211.md. It walks up and swings; log with vr_meleeaudit_log 1
+# meleeaudit: docs/vr-port/archive/MELEE_AUDIT_1211.md. It walks up and swings; log with vr_meleeaudit_log 1
 title Melee audit: an armed grunt's sword, its swings timed
 map vrtesthall
 god

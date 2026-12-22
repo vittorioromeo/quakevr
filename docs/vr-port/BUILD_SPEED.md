@@ -16,7 +16,7 @@ a whole rebuild compiles all of them (a unity grouping could come back as an opt
 files by frontend/backend, top headers, templates, functions, deltas against the previous run there). It needs
 ClangBuildAnalyzer (`$env:QVR_CBA`, default `C:\OHWorkspace\tools\ClangBuildAnalyzer\build\Release\`). The parsing is
 `Misc/quakevr/includes/cba_report.py` (with `cpu_sum.py`, `top_headers.py`), which the kit-side `profile_build.sh`
-now uses too. Reference report: `build_reports/cba_2026-12-01.md`.
+now uses too. Reference report: `archive/build_reports/cba_2026-12-01.md`.
 
 ## The build
 
@@ -667,7 +667,7 @@ Tree menuvis, his path: `ironwail.sln` Release|x64, VS 2026 MSBuild, `-m` (all 3
 51-77% per run**, so the main figure is compile CPU-s (the sum of the traces' per-TU times, which load inflates too) and
 the A/B runs alternate. Logs, binlogs, traces: `F:\qvr_buildprof\bp2\`.
 
-**ClangBuildAnalyzer report**: `docs/vr-port/build_reports/cba_2026-11-30.txt` (full `--analyze` of the non-unity
+**ClangBuildAnalyzer report**: `docs/vr-port/archive/build_reports/cba_2026-11-30.txt` (full `--analyze` of the non-unity
 rebuild, next 8d1631a2f, before glmvendor's GLM):
 
 | | value |
@@ -2061,7 +2061,7 @@ ucrt/string.h 4.3 x403, vr_menu_internal.hpp 3.7 x8, intrin.h 3.7 x12, glm vec3.
 above is superseded: windows.h is behind vr_platform.h (34 direct, all genuine Win32), and the tunables area split
 landed (59 headers, 264 users, 2 umbrella includers -- the "next" list's item 1, merged after that note). Full
 numbers: scratch/inc_prof/reports/2026-12-09_032327_overnight02/report.md; the summary and the prep reports (Family
-D's two-stage plan, the QC-compat inventory, the normalmap mode-2 scoping): docs/vr-port/OVERNIGHT_REPORT_2026-12-09.md.
+D's two-stage plan, the QC-compat inventory, the normalmap mode-2 scoping): docs/vr-port/archive/OVERNIGHT_REPORT_2026-12-09.md.
 
 **_CL_ is broken under ninja with VS2026's clang-cl** (reproduced from PowerShell and from bash): a build that
 exports `_CL_="/clang:-ftime-trace ..."` has clang-cl read the variable and take its tokens for input files ("no

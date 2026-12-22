@@ -1,4 +1,4 @@
-// vr_agposerec.hpp -- the armed humanoids' pose builtins recorded (agposecache, ROUND27.md): while on, every answer
+// vr_agposerec.hpp -- the armed humanoids' pose builtins recorded (agposecache, archive/ROUND27.md): while on, every answer
 // of `agpose` (the weapon-prop pose, vr_builtins_agpose.inc) and `disarmhull` (the disarm volumes, vr_disarmhull.cpp)
 // is folded into one running hash with what it was asked, and counted by where the pose came from. Two builds giving
 // one digest over the same fixed-frame run answered alike: the regression net for any speed-up of either builtin

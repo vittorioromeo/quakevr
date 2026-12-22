@@ -1,4 +1,4 @@
-// vr_menu_note_test.inc -- vr_menu_note_test (Debug > Tests; included by vr_menu.cpp; ROUND27.md, "menunotes"): the
+// vr_menu_note_test.inc -- vr_menu_note_test (Debug > Tests; included by vr_menu.cpp; archive/ROUND27.md, "menunotes"): the
 // record icon a developer-level menu row grows just right of its label, and the voice note a click on it records.
 //
 // Driven from the console in phases, the way vr_menu_colour_test is: each phase re-enters through Cbuf, so the frame in

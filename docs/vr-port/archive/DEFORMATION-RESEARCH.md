@@ -2,7 +2,7 @@
 
 Research into two open-source implementations of *fully destructible environments that
 affect existing geometry*, and what they mean for our deformation work
-([DEFORMATION.md](DEFORMATION.md)). Requested 2026-12-09.
+([DEFORMATION.md](../DEFORMATION.md)). Requested 2026-12-09.
 
 Sources cloned (shallow) to `scratch/research/` — outside the repo, not committed:
 - `tuin-doom/` — https://github.com/tuin-boop/Tuin-Doom-Enhanced

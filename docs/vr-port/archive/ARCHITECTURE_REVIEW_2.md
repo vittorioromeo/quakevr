@@ -20,4 +20,4 @@ Neon reviewed d9c7af9964..20d1694ae5. Rechecked the findings on next at 22334a23
 
 ## Verification limits
 
-The vrstart third small sphere screenshot failed at 101 changed pixels outside the hole in both the reviewed 20d1694a binary and the patched build. Geometry checks passed. Thresholds are unchanged. Physical headset latency, every alternate architecture and exhaustive race coverage remain unverified. See [BACKLOG.md](BACKLOG.md) for carry-over work.
+The vrstart third small sphere screenshot failed at 101 changed pixels outside the hole in both the reviewed 20d1694a binary and the patched build. Geometry checks passed. Thresholds are unchanged. Physical headset latency, every alternate architecture and exhaustive race coverage remain unverified. See [BACKLOG.md](../BACKLOG.md) for carry-over work.

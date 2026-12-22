@@ -396,7 +396,7 @@ Most of these have switches on the *Graphics* pages, and the *Preset* there sets
   muffle under water. Voices keep their full band (Quake's own mix cut the highs).
 - **Physics sounds:** props, thrown weapons and gibs knock and scrape; a climbing hand grips with a sound, and a hand
   taking a crate, a rock, an explosive box or a gib sounds of what it is made of. What is missing or could be better:
-  [vr-port/AUDIO_REVIEW.md](vr-port/AUDIO_REVIEW.md).
+  [vr-port/AUDIO_REVIEW.md](vr-port/archive/AUDIO_REVIEW.md).
 - **Music** plays from the soundtrack of the Quake you own (the Steam re-release's, read where it is installed), per
   campaign; nothing to copy. *Music Volume* is on VR Settings.
 

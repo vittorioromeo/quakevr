@@ -5800,7 +5800,7 @@ pair improves, and whole-frame variation is not an FPS claim.
 Reference scans, NaN/infinity/signed-zero/boundary cases, liquid/wound/dummy/swimmer/model-zero paths,
 vanilla/AD transitions and save/load pass: 30 full entity-state checkpoints and ordered records match.
 Restored normal/Tracy builds and final normal e1m1 smoke pass. See
-[QC_LIQUID_WOUND_CPU_OPTIMIZATION.md](../QC_LIQUID_WOUND_CPU_OPTIMIZATION.md) for methods, absolute times,
+[QC_LIQUID_WOUND_CPU_OPTIMIZATION.md](QC_LIQUID_WOUND_CPU_OPTIMIZATION.md) for methods, absolute times,
 limits and private kit evidence. Author follow-up: ordinary liquid combat/wet corpses/dummies in VR.
 
 ## 2026-10-14: exact voxel optimization (voxelopt)

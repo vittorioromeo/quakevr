@@ -2,7 +2,7 @@
 
 Branch `vr-ironwail` starts at Ironwail **v0.8.2** (`1eabd0df`). The old engine (branch `develop`) is Quakespasm-Spiked
 `36b2046f57` converted to C++. This file keeps the port's principles and the decisions they led to; what the game
-does now is in [FEATURES.md](../FEATURES.md).
+does now is in [FEATURES.md](../../FEATURES.md).
 
 The plan's status table (a snapshot of 2026-09-25), its known gaps (all closed since) and its phases P0-P8 were
 removed on 2026-10-09, together with `inventory/`, the old engine's functional changes per subsystem (2026-09-24,
@@ -10,7 +10,7 @@ seven files: server and physics, QC VM and builtins, client/net/protocol, render
 misc and build). Both are in git history: `git show 079f50de8:docs/vr-port/PLAN.md` and
 `git show 079f50de8:docs/vr-port/inventory/<file>`.
 
-See also [PORTING.md](PORTING.md) (moving the module to another engine) and [MODS.md](MODS.md) (other mods'
+See also [PORTING.md](../PORTING.md) (moving the module to another engine) and [MODS.md](MODS.md) (other mods'
 progs in VR).
 
 ## Principles

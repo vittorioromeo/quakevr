@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Quake VR cvar inventory (docs/vr-port/CVAR_AUDIT.md).
+"""Quake VR cvar inventory (docs/vr-port/archive/CVAR_AUDIT.md).
 
 For every cvar Quake VR declares (Quake/vr/vr_cvars.inc's QVR_CVAR lines, and the stand-alone `cvar_t x = {"x", ...}`
 definitions in Quake/vr), where it is read and written: the engine's C/C++ (comments stripped; the menus, the config
@@ -164,7 +164,7 @@ def scan(cvars):
         base = os.path.basename(path)
         is_code = path.startswith("Quake/") and low.endswith((".c", ".cpp", ".h", ".hpp", ".inc"))
         is_qc = low.endswith((".qc", ".qh"))
-        # CVAR_TUNABLE_AUDIT_2026-12.md section 4.3: QC is dead (2026-11-29 source switch) and the game reads
+        # archive/CVAR_TUNABLE_AUDIT_2026-12.md section 4.3: QC is dead (2026-11-29 source switch) and the game reads
         # settings through handles, so the handle join runs over Quake/game's C++ too.
         is_game_cpp = is_code and path.startswith("Quake/game/")
         is_cfg = low.endswith(".cfg")

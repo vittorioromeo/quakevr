@@ -1,7 +1,7 @@
 # Building Quake VR from source
 
 How to build the engine, the QuakeC and the release package, and what the tool scripts in `Misc/quakevr/` do. To
-understand the code, start with [vr-port/PLAN.md](vr-port/PLAN.md) (design and status) and
+understand the code, start with [vr-port/PLAN.md](vr-port/archive/PLAN.md) (design and status) and
 [vr-port/PORTING.md](vr-port/PORTING.md).
 
 ## What you need
@@ -187,4 +187,4 @@ in regular use.
 Changes to Ironwail's own files should stay small hooks marked `// QVR`, with the logic in `Quake/vr/`, so that
 upstream Ironwail updates keep merging cleanly. Gameplay rule changes are opt-in variables, so the engine still
 plays vanilla Quake with `vr_enabled 0`. When something new is used or learned from, add it to
-[vr-port/CREDITS.md](vr-port/CREDITS.md). The principles are in [vr-port/PLAN.md](vr-port/PLAN.md).
+[vr-port/CREDITS.md](vr-port/CREDITS.md). The principles are in [vr-port/PLAN.md](vr-port/archive/PLAN.md).

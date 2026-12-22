@@ -6,7 +6,7 @@ Quake VR is, the short installation and the default controls. New documents go i
 **Kinds of document.** *Guides* describe the game as it is now and are kept current. *Topic notes* explain one
 system: how it works and why. *Research and plans* were written before or while something was built: their
 "Status" line says how much of it exists. *Reports* are dated snapshots (measurements, reviews, feedback batches):
-true on their date, not updated afterwards. The *round log* ([ROUND27.md](vr-port/ROUND27.md); the older rounds are in the [archive](vr-port/archive/README.md)) records the current feedback round as it
+true on their date, not updated afterwards. The *round log* ([archive/ROUND27.md](vr-port/archive/ROUND27.md); the older rounds are in the [archive](vr-port/archive/README.md)) records the current feedback round as it
 happens; the durable parts belong in a guide or topic note.
 
 ## For players and the game's systems from the outside
@@ -25,7 +25,7 @@ happens; the durable parts belong in a guide or topic note.
 | [SPLITSCREEN.md](vr-port/SPLITSCREEN.md) | Local splitscreen in flatscreen mode: survey, inventory, options, plan |
 | [LAUNCH_FLAGS.md](vr-port/LAUNCH_FLAGS.md) | The command-line flags Quake VR adds to Ironwail's |
 | [TEXTURES.md](vr-port/TEXTURES.md) | The HQ texture pack (PNG): contents, credits, licence |
-| [MODS.md](vr-port/MODS.md) | Other mods in VR: what the compatibility mode does and doesn't do |
+| [archive/MODS.md](vr-port/archive/MODS.md) | Other mods in VR: what the compatibility mode does and doesn't do |
 | [MUTATORS.md](vr-port/MUTATORS.md) | Run setup and mutators: what a run is, the options, the presets |
 | [GAMEPLAY_PRESET.md](vr-port/GAMEPLAY_PRESET.md) | The gameplay preset: Classic, Light, Unleashed (and Classic Quake) |
 | [DISCORD.md](vr-port/DISCORD.md) | Discord Rich Presence: what the profile shows |
@@ -64,11 +64,11 @@ happens; the durable parts belong in a guide or topic note.
 | [MODEL_METADATA.md](vr-port/MODEL_METADATA.md) | The per-model metadata cache (`vr_modelmetadata.*`) |
 | [MDL_DEQUANT.md](vr-port/MDL_DEQUANT.md) | .mdl vertex dequantisation |
 | [PBR_PIPELINE.md](vr-port/PBR_PIPELINE.md) | Bump and parallax map generation |
-| [PBR_STOCK_AUDIT.md](vr-port/PBR_STOCK_AUDIT.md) | Stock and mission-pack relief preservation (2026-10-13; the data is in archive/data) |
+| [archive/PBR_STOCK_AUDIT.md](vr-port/archive/PBR_STOCK_AUDIT.md) | Stock and mission-pack relief preservation (2026-10-13; the data is in archive/data) |
 | [OFFICIAL_QC_SOURCE.md](vr-port/OFFICIAL_QC_SOURCE.md) | Where the official expansions' QuakeC comes from |
 | [QC_TO_CPP.md](vr-port/QC_TO_CPP.md) | QuakeC to C++ (qc2cpp): the plan and its progress |
 | [QUAKEC_MIGRATION.md](vr-port/QUAKEC_MIGRATION.md) | The guide: bringing another QuakeC mod in, and QuakeC -> C++ idioms |
-| [QC_VM.md](vr-port/QC_VM.md) | The QuakeC VM's loop (`vr_qcexec`): history, removed by vmremove |
+| [archive/QC_VM.md](vr-port/archive/QC_VM.md) | The QuakeC VM's loop (`vr_qcexec`): history, removed by vmremove |
 | [TRAILER.md](vr-port/TRAILER.md) | Tools for trailer footage: highlight markers, a rough cut, slow motion's sound |
 | [RELEASING.md](vr-port/RELEASING.md) | Making and publishing a release: `Misc/release/make_release.ps1`, step by step, and the `latest.json` upload |
 | [ANDROID_RELEASE.md](vr-port/ANDROID_RELEASE.md) | The Quest's release APK and its signing key |
@@ -76,15 +76,15 @@ happens; the durable parts belong in a guide or topic note.
 | [LINUX.md](vr-port/LINUX.md) | Linux (native build) |
 | [CREDITS.md](vr-port/CREDITS.md) | Everything the port uses or learned from, with licences. Add to it as you go |
 | [BACKLOG.md](vr-port/BACKLOG.md) | Agreed work not yet started |
-| [AUDIT_CODE.md](vr-port/AUDIT_CODE.md) | The code audit (2026-11): A/B flags, cvars to promote, debug-only cvars, code paths not taken; what is left to decide |
-| [AUDIT_FILES.md](vr-port/AUDIT_FILES.md) | The files audit (2026-11-30): what is left open (branches, the embree dll, duplicates) |
-| [CVAR_AUDIT.md](vr-port/CVAR_AUDIT.md) | Every setting checked for being read, ranked for removal (2026-10-06; run `Misc/quakevr/cvar_inventory.py` again) |
+| [archive/AUDIT_CODE.md](vr-port/archive/AUDIT_CODE.md) | The code audit (2026-11): A/B flags, cvars to promote, debug-only cvars, code paths not taken; what is left to decide |
+| [archive/AUDIT_FILES.md](vr-port/archive/AUDIT_FILES.md) | The files audit (2026-11-30): what is left open (branches, the embree dll, duplicates) |
+| [archive/CVAR_AUDIT.md](vr-port/archive/CVAR_AUDIT.md) | Every setting checked for being read, ranked for removal (2026-10-06; run `Misc/quakevr/cvar_inventory.py` again) |
 
 ## Topic notes (how a system works)
 
 | Document | What it is |
 |---|---|
-| [GRAPHICS.md](vr-port/GRAPHICS.md) | Why Quake looks flat in VR, and the graphics plan that followed |
+| [archive/GRAPHICS.md](vr-port/archive/GRAPHICS.md) | Why Quake looks flat in VR, and the graphics plan that followed |
 | [LIGHTING.md](vr-port/LIGHTING.md) | Real-time shadows and dynamic lights |
 | [STEREO.md](vr-port/STEREO.md) | Single-pass stereo (`vr_stereo_single`) |
 | [TEMPORAL.md](vr-port/TEMPORAL.md) | Temporal anti-aliasing and upscaling (TAA, DLSS, FSR): scope and design |
@@ -125,23 +125,23 @@ happens; the durable parts belong in a guide or topic note.
 
 | Document | What it is |
 |---|---|
-| [PLAN.md](vr-port/PLAN.md) | The port from Quake VR (QuakeSpasm-Spiked) to Ironwail: its principles and decisions |
+| [archive/PLAN.md](vr-port/archive/PLAN.md) | The port from Quake VR (QuakeSpasm-Spiked) to Ironwail: its principles and decisions |
 | [VULKAN_MIGRATION.md](vr-port/VULKAN_MIGRATION.md) | Vulkan migration (living document; no decision, no code) |
 | [QUEST_OPTIMISATIONS.md](vr-port/QUEST_OPTIMISATIONS.md) | Standalone Quest: the plan (Part 1) and the ledger of renderer optimisations (Part 2) |
 | [PERF_DECISIONS.md](vr-port/PERF_DECISIONS.md) | Performance decisions from the 2026-10-08 profiling run: trade-offs for the author |
-| [PICKUP_THINKS.md](vr-port/PICKUP_THINKS.md) | Making idle pickups cheaper (research) |
+| [archive/PICKUP_THINKS.md](vr-port/archive/PICKUP_THINKS.md) | Making idle pickups cheaper (research) |
 | [PORTING.md](vr-port/PORTING.md) | Porting the VR module to another engine (vkQuake) |
 | [SERVER_THREAD.md](vr-port/SERVER_THREAD.md) | The server tick on a worker thread: design and audit (shelved) |
-| [AD_CASTER_CPU_OPTIMIZATION.md](vr-port/AD_CASTER_CPU_OPTIMIZATION.md) | Shadow caster CPU collection (2026-10-14 measurements) |
-| [QC_LIQUID_WOUND_CPU_OPTIMIZATION.md](vr-port/QC_LIQUID_WOUND_CPU_OPTIMIZATION.md) | Liquid and wound frame scans: CPU optimization (2026-10-14 measurements) |
-| [GUN_HULL_REUSE.md](vr-port/GUN_HULL_REUSE.md) | Gun hull local reuse (2026-10-14 measurements) |
-| [VOXEL_OPTIMIZATION.md](vr-port/VOXEL_OPTIMIZATION.md) | Exact cold gun voxelization optimization (2026-10-14 measurements) |
-| [MULTI_SCENARIO_PROFILE.md](vr-port/MULTI_SCENARIO_PROFILE.md) | Stacked profiling across gameplay scenarios (2026-10-14 measurements) |
-| [AUDIO_REVIEW.md](vr-port/AUDIO_REVIEW.md) | The VR interactions' sound feedback (2026-10-07 review) |
+| [archive/AD_CASTER_CPU_OPTIMIZATION.md](vr-port/archive/AD_CASTER_CPU_OPTIMIZATION.md) | Shadow caster CPU collection (2026-10-14 measurements) |
+| [archive/QC_LIQUID_WOUND_CPU_OPTIMIZATION.md](vr-port/archive/QC_LIQUID_WOUND_CPU_OPTIMIZATION.md) | Liquid and wound frame scans: CPU optimization (2026-10-14 measurements) |
+| [archive/GUN_HULL_REUSE.md](vr-port/archive/GUN_HULL_REUSE.md) | Gun hull local reuse (2026-10-14 measurements) |
+| [archive/VOXEL_OPTIMIZATION.md](vr-port/archive/VOXEL_OPTIMIZATION.md) | Exact cold gun voxelization optimization (2026-10-14 measurements) |
+| [archive/MULTI_SCENARIO_PROFILE.md](vr-port/archive/MULTI_SCENARIO_PROFILE.md) | Stacked profiling across gameplay scenarios (2026-10-14 measurements) |
+| [archive/AUDIO_REVIEW.md](vr-port/archive/AUDIO_REVIEW.md) | The VR interactions' sound feedback (2026-10-07 review) |
 
 ## Round log
 
-[vr-port/ROUND27.md](vr-port/ROUND27.md): round 27, the current round, a running log of every change, newest at the end.
+[vr-port/ROUND27.md](vr-port/archive/ROUND27.md): round 27, the current round, a running log of every change, newest at the end.
 Search it for a cvar's or a feature's name to find why it is the way it is. Rounds 21 to 25 and the finished or
 superseded documents are in the archive.
 
