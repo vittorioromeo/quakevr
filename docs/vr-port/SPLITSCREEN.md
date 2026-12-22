@@ -810,8 +810,10 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   server's, the same in every client). A seat not drawn feeds nothing (`R_AllocParticle` too); one seat: always fed.
 - **Each drawn seat's lights**: its relink runs with its own last drawn eye in `r_refdef.vieworg` (tiles only), so the
   torch and flame lights (`VR_TorchLights`, `VR_FlameLights`: now every drawn seat's, into its own client's dynamic
-  lights) and the projectiles' lights are chosen by its own eye. The taken torches' flames and the test sprite stay seat
-  0's (shared memories).
+  lights) and the projectiles' lights are chosen by its own eye. The test sprite stays seat 0's.
+  (review1222: which torches are lit, their fading and the lights' budgets are kept by seat too, vr_emissive.cpp; the
+  wall torches' flames are temporary entities, so `VR_WallTorchFlames` runs for every drawn seat: the first one moves
+  each torch, all draw its flame.)
 - **The toolgun panel and the holster menu** (`VR_FlatSeatPanels`): one seat, from `VR_End2D` as before; seats in tiles,
   each seat's in its tile's pass (gl_screen.c's `SCR_DrawSeatHud`), from its own parts.
 - **`vr_seat_render_test`** grew: each seat's body posed (`avatar::skeleton` in its scope) at its own player (the

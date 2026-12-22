@@ -109,6 +109,20 @@ constexpr float smokeBlown      = 40.f;   // units/s its smoke drifts a unit of 
 constexpr float smokeRange      = 1200.f; // units from the eye beyond which no torch smokes
 constexpr float flameTopDefault = 22.f;   // id's torch's flame's top over its foot, if its model gives none
 
+// A flame, as drawn: its foot, the way up (leaning), its own frame (x: back along the swing or the stick, z: up), its
+// size (as Ironwail's scale) and its own scale on top (flattened and stretched back), its height, how far the torch is
+// upside down (0..1).
+struct Flame
+{
+    glm::vec3 foot{0.f};
+    glm::vec3 up{0.f, 0.f, 1.f};
+    glm::mat3 m{1.f};
+    float     s = 1.f;
+    glm::vec3 k{1.f};
+    float     height = 0.f;
+    float     inv    = 0.f;
+};
+
 struct Taken
 {
     glm::vec3               wall{0.f}; // where it hung (its crackle is there): last seen on its wall, else its baseline
@@ -126,20 +140,12 @@ struct Taken
     float                   smokeOwed = 0.f; // smoke and drips due (fractions carried to the next frame)
     float                   dripOwed  = 0.f;
     selfcollide::FlameTouch touch; // its flame against you (held by you, vr_burn_self or vr_burn_drop on)
-};
-
-// A flame, as drawn: its foot, the way up (leaning), its own frame (x: back along the swing or the stick, z: up), its
-// size (as Ironwail's scale) and its own scale on top (flattened and stretched back), its height, how far the torch is
-// upside down (0..1).
-struct Flame
-{
-    glm::vec3 foot{0.f};
-    glm::vec3 up{0.f, 0.f, 1.f};
-    glm::mat3 m{1.f};
-    float     s = 1.f;
-    glm::vec3 k{1.f};
-    float     height = 0.f;
-    float     inv    = 0.f;
+    // Moved once a frame, by the first seat that has it; its flame drawn from this for every seat (VR_WallTorchFlames).
+    unsigned  moved = 0; // the frame it was (frameStamp)
+    bool      lit   = false;
+    bool      hung  = false; // on its wall
+    Flame     flame;
+    glm::vec2 wind{0.f}; // how far the wind leans it
 };
 
 struct Stretch
@@ -147,7 +153,7 @@ struct Stretch
     const entity_t* e;
     glm::vec3       k;
 };
-za::Vector<Stretch> stretches; // this frame's flames' own scales (walltorch::stretch)
+za::Vector<Stretch> stretches[MAX_SPLITSEATS]; // this frame's flames' own scales (walltorch::stretch), by seat
 
 // A taken torch's flame made this frame (VR_WallTorchFlames, on its stick where the game put it): carried onto the
 // stick as finally drawn (walltorch::followDrawn), its fire's particles let out there.
@@ -159,9 +165,10 @@ struct Anchor
     glm::vec3 sparks; // where its fire's particles go out, then
     float     size;   // its fire's
     glm::vec2 wind;   // how far the wind leans it
+    bool      feeds;  // its particles are this seat's to let out (one seat's a frame)
     bool      done;
 };
-za::Vector<Anchor> anchors; // seat-shared: the frame's flames, as `stretches` and `taken` (every seat's view draws them)
+za::Vector<Anchor> anchors[MAX_SPLITSEATS]; // by seat: each seat's temp entities, carried in its own view
 
 // vr_walltorch_flametrace's run (walltorch::flameTrace).
 struct FlameTraceState
@@ -174,20 +181,21 @@ struct FlameTraceState
 };
 FlameTraceState flameTraceState; // seat-shared: a test's (the local player's torch)
 
-// The particles of last frame's flames the view never carried (no view set up): where they were made.
+// The particles of the seat's last frame's flames the view never carried (no view set up): where they were made.
 void flushAnchors()
 {
-    for (const Anchor& a : anchors)
+    za::Vector<Anchor>& mine = anchors[CL_SeatIndex()];
+    for (const Anchor& a : mine)
     {
-        if (!a.done)
+        if (!a.done && a.feeds)
         {
             fireparticles::emitTorch(a.stick, a.sparks, a.size, a.wind);
         }
     }
-    anchors.clear();
+    mine.clear();
 }
 ankerl::unordered_dense::map<int, float> staticSmoke; // id's static wall torches' (vr_walltorch 0) smoke due
-double                                   lastFrame    = -1.0;
+double                                   lastFrame[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0};
 int                                      smokePuffs   = 0; // vr_walltorch_debug: the puffs made since the last print
 double                                   smokePrinted = 0.0;
 
@@ -406,6 +414,48 @@ void crackles()
     }
 }
 
+// A lit torch's flame, as moved this frame (Taken::flame), among the current seat's temp entities. `feeds`: its
+// particles are this seat's to let out.
+void drawFlame(int i, const Taken& t, bool feeds)
+{
+    const Flame& f     = t.flame;
+    qmodel_t*    model = f.s > 0.03f ? fire() : nullptr;
+    if (!model)
+    {
+        return;
+    }
+    // One attached flame at every tilt; the particle tongues always rise in world space.
+    entity_t* ent = CL_NewTempEntity();
+    if (!ent)
+    {
+        return;
+    }
+    const float     sk = f.s;
+    const glm::vec3 o  = f.foot - f.up * (fireBase * sk * f.k.z);
+    ent->origin[0]     = o.x;
+    ent->origin[1]     = o.y;
+    ent->origin[2]     = o.z;
+    held::anglesFromAxes(f.m, ent->angles, false);
+    ent->model             = model;
+    const glm::vec3 sparks = f.foot + f.up * (f.height * za::clamp(vr_fire_particles_origin.value, 0.f, 1.f));
+    if (!t.hung)
+    {
+        // (Taken: carried onto the stick as drawn, its particles let out there: walltorch::followDrawn.)
+        anchors[CL_SeatIndex()].pushBack({ent, i, f.foot, sparks, f.s, t.wind, feeds, false});
+    }
+    else if (feeds)
+    {
+        fireparticles::emitTorch(i, sparks, f.s, t.wind);
+    }
+    // Its own scale (flattened, stretched back) in VR_AliasPreTransform (walltorch::stretch); Ironwail's, which
+    // its culling box reads, covers it.
+    const float most = za::max(f.k.x, za::max(f.k.y, f.k.z));
+    const int   code = za::clamp(static_cast<int>(za::ceil(sk * most * ENTSCALE_DEFAULT)), 1, 255);
+    ent->scale       = static_cast<byte>(code);
+    stretches[CL_SeatIndex()].pushBack({ent, f.k * (sk * ENTSCALE_DEFAULT / static_cast<float>(code))});
+    ent->syncbase = za::fmod(static_cast<float>(i) * 0.618f, 1.f); // (not in step)
+}
+
 } // namespace
 
 // Mod_LoadAllSkins: the name a model's external skins/normal maps are found by (progs/ogre.mdl_0_norm.png).
@@ -428,7 +478,8 @@ extern "C" qmodel_t* VR_SharedSkinsSource(const char* name)
 }
 
 // Each client frame, after the temp entities (CL_ReadFromServer, before VR_TorchLights): the taken torches' flames,
-// their crackles.
+// their crackles. Every drawn seat's: the frame's first seat moves the torches (another one those only it has), each
+// draws the flames among its own temp entities.
 extern "C" void VR_WallTorchFlames(void)
 {
     QVR_PROFILE("wall torches");
@@ -437,25 +488,34 @@ extern "C" void VR_WallTorchFlames(void)
     {
         return;
     }
-    stretches.clear();
+    const int  seat = CL_SeatIndex();
+    const bool runs = seat == 0;
+    stretches[seat].clear();
     if (cl.worldmodel != torchWorld || worldGeneration() != torchGeneration)
     {
+        if (!runs)
+        {
+            return; // (seat 1 not on this map yet)
+        }
         taken.clear();
         staticSmoke.clear();
         torchWorld      = cl.worldmodel;
         torchGeneration = worldGeneration();
-        lastFrame       = -1.0;
+        for (double& last : lastFrame)
+        {
+            last = -1.0;
+        }
         findModels();
     }
     if (!stickModel && !wallModel)
     {
         return; // (no torch on this map)
     }
-    frameStamp++;
+    frameStamp += runs ? 1 : 0;
     bool        any  = false;
     const float size = za::max(0.f, vr_walltorch_flame.value);
-    const float dt   = lastFrame >= 0.0 ? static_cast<float>(za::clamp(cl.time - lastFrame, 0.0, 0.1)) : 0.f;
-    lastFrame        = cl.time;
+    const float dt  = lastFrame[seat] >= 0.0 ? static_cast<float>(za::clamp(cl.time - lastFrame[seat], 0.0, 0.1)) : 0.f;
+    lastFrame[seat] = cl.time;
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const bool      onYou     = vr_burn_self.value != 0.f || vr_burn_drop.value != 0.f;
     const int       heldBy[2] = {held::heldEntity(0), held::heldEntity(1)};
@@ -469,7 +529,12 @@ extern "C" void VR_WallTorchFlames(void)
         const glm::vec3 origin{e.origin[0], e.origin[1], e.origin[2]};
         if (e.model == wallModel)
         {
-            Taken& t    = taken[i]; // (every torch on its wall: where it hangs)
+            Taken& t = taken[i]; // (every torch on its wall: where it hangs)
+            if (t.moved == frameStamp)
+            {
+                continue; // (an earlier seat's this frame)
+            }
+            t.moved     = frameStamp;
             t.wall      = origin;
             t.wallKnown = true;
             t.time      = -1.0;
@@ -480,7 +545,17 @@ extern "C" void VR_WallTorchFlames(void)
         {
             continue;
         }
-        Taken& t        = taken[i];
+        Taken& t = taken[i];
+        if (t.moved == frameStamp)
+        {
+            if (t.lit)
+            {
+                drawFlame(i, t, false); // (moved by an earlier seat this frame)
+            }
+            continue;
+        }
+        t.moved         = frameStamp;
+        t.lit           = false;
         t.touch         = selfcollide::FlameTouch{};
         const bool hung = e.frame == wallFrame;
         if (hung)
@@ -621,50 +696,15 @@ extern "C" void VR_WallTorchFlames(void)
                 t.touch.at.z);
         }
 
-        qmodel_t* model = f.s > 0.03f ? fire() : nullptr;
-        if (!model)
-        {
-            continue;
-        }
-        // Keep one attached flame at every tilt; the particle tongues always rise in world space.
-        const int n = 1;
-        for (int k = 0; k < n; k++)
-        {
-            const float sk = f.s;
-            if (sk <= 0.03f)
-            {
-                continue;
-            }
-            entity_t* ent = CL_NewTempEntity();
-            if (!ent)
-            {
-                break;
-            }
-            const glm::vec3 at = f.foot;
-            const glm::vec3 o  = at - f.up * (fireBase * sk * f.k.z);
-            ent->origin[0]     = o.x;
-            ent->origin[1]     = o.y;
-            ent->origin[2]     = o.z;
-            held::anglesFromAxes(f.m, ent->angles, false);
-            ent->model             = model;
-            const glm::vec3 sparks = f.foot + f.up * (f.height * za::clamp(vr_fire_particles_origin.value, 0.f, 1.f));
-            if (hung)
-            {
-                fireparticles::emitTorch(i, sparks, f.s, wind);
-            }
-            else
-            {
-                // (Taken: carried onto the stick as drawn, its particles let out there: walltorch::followDrawn.)
-                anchors.pushBack({ent, i, f.foot, sparks, f.s, wind, false});
-            }
-            // Its own scale (flattened, stretched back) in VR_AliasPreTransform (walltorch::stretch); Ironwail's, which
-            // its culling box reads, covers it.
-            const float most = za::max(f.k.x, za::max(f.k.y, f.k.z));
-            const int   code = za::clamp(static_cast<int>(za::ceil(sk * most * ENTSCALE_DEFAULT)), 1, 255);
-            ent->scale       = static_cast<byte>(code);
-            stretches.pushBack({ent, f.k * (sk * ENTSCALE_DEFAULT / static_cast<float>(code))});
-            ent->syncbase = za::fmod(static_cast<float>(i) * 0.618f + static_cast<float>(k) * 0.37f, 1.f); // (not in step)
-        }
+        t.flame = f;
+        t.wind  = wind;
+        t.hung  = hung;
+        t.lit   = true;
+        drawFlame(i, t, true);
+    }
+    if (!runs)
+    {
+        return; // (the rest is once a frame's)
     }
     // Id's static wall torches (vr_walltorch 0) smoke too.
     if (wallModel)
@@ -695,7 +735,7 @@ void walltorch::followDrawn()
     const bool follow    = vr_walltorch_flame_follow.value != 0.f;
     const int  heldBy[2] = {held::heldEntity(0), held::heldEntity(1)};
     bool       sawHeld   = false;
-    for (Anchor& a : anchors)
+    for (Anchor& a : anchors[CL_SeatIndex()])
     {
         if (a.done)
         {
@@ -720,7 +760,10 @@ void walltorch::followDrawn()
         {
             a.flame->origin[k] += shift[k];
         }
-        fireparticles::emitTorch(a.stick, a.sparks + shift, a.size, a.wind);
+        if (a.feeds)
+        {
+            fireparticles::emitTorch(a.stick, a.sparks + shift, a.size, a.wind);
+        }
     }
     FlameTraceState& t = flameTraceState;
     if (t.left <= 0)
@@ -812,8 +855,9 @@ void walltorch::miniature(const glm::vec3& wick, const glm::vec3& tip, float pha
     // flames and register the anchor already placed, so hot::sources skips this visual copy too.
     const int code = za::clamp(static_cast<int>(za::ceil(scale * ENTSCALE_DEFAULT)), 1, 255);
     ent->scale     = static_cast<byte>(code);
-    stretches.pushBack({ent, glm::vec3{0.78f, 0.78f, 1.f} * (scale * ENTSCALE_DEFAULT / static_cast<float>(code))});
-    anchors.pushBack({ent, 0, wick, wick, scale, glm::vec2{0.f}, true});
+    stretches[CL_SeatIndex()].pushBack(
+        {ent, glm::vec3{0.78f, 0.78f, 1.f} * (scale * ENTSCALE_DEFAULT / static_cast<float>(code))});
+    anchors[CL_SeatIndex()].pushBack({ent, 0, wick, wick, scale, glm::vec2{0.f}, false, true});
 }
 
 bool walltorch::isTakenFlame(const entity_t* e)
@@ -822,7 +866,7 @@ bool walltorch::isTakenFlame(const entity_t* e)
     {
         return false;
     }
-    for (const Anchor& a : anchors)
+    for (const Anchor& a : anchors[CL_SeatIndex()])
     {
         if (a.flame == e)
         {
@@ -834,11 +878,11 @@ bool walltorch::isTakenFlame(const entity_t* e)
 
 bool walltorch::stretch(const entity_t* e, glm::vec3& k)
 {
-    if (stretches.empty() || !e || e->model != fireModel)
+    if (!e || e->model != fireModel)
     {
         return false;
     }
-    for (const Stretch& st : stretches)
+    for (const Stretch& st : stretches[CL_SeatIndex()])
     {
         if (st.e == e)
         {
