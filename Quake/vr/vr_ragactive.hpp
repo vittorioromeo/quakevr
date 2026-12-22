@@ -1252,8 +1252,7 @@ void struck(State& s, const Parts& p, b3BodyId part, const glm::vec3& at, const 
 // A struggle begun (the drive on: a living knockdown held, c.struggle wanting it): whatever led its body before gives
 // way (a fall landed, a flail), its rhythm seeded. drive() runs it from here (struggleFrame) until c.struggle stops
 // wanting it, then its strengths fade out over a moment and the drive ends as usual.
-void               beginStruggle(State& s, const Parts& p, const Context& c);
-[[nodiscard]] bool struggling(const State& s);
+void beginStruggle(State& s, const Parts& p, const Context& c);
 // Each frame while it struggles (drive(), after the swim): the weights, the limbs' reaches, the torso's and head's
 // targets, the channels' strengths. False: it ended (c.struggle stopped wanting it).
 bool struggleFrame(State& s, const Parts& p, const Context& c, float t);

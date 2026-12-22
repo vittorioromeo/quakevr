@@ -474,11 +474,6 @@ int rigPointCount()
     return static_cast<int>(rigPointsNow().body.size());
 }
 
-const Result& last()
-{
-    return lastResult;
-}
-
 bool fit(int                          num,
          int                          hand,
          int                          player,

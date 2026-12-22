@@ -120,11 +120,6 @@ void forgetUid(int uid)
     setKnown(uid, None);
 }
 
-void clientClear()
-{
-    known().clear();
-}
-
 namespace
 {
 // An alias model's frame 0 (a Quake pose model's), or nullptr with why not printed.

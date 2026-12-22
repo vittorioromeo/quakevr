@@ -1118,18 +1118,6 @@ void frameData(float picture[3][4])
     picture[1][3] = picture[2][3] = 0.f;
 }
 
-void shutdown()
-{
-    if (st.loading.valid())
-    {
-        st.loading.wait();
-    }
-    if (st.packing.valid())
-    {
-        st.packing.wait();
-    }
-}
-
 } // namespace qvr::gatepicture
 
 // R_DrawBrushModels_Water: the hub gate's picture for its teleport faces (unit 18, GatePictureTex; 0: none).

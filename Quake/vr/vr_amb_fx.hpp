@@ -28,9 +28,7 @@ void prepare();
 // Once a frame (the view's effects): the particles due round `head`, the drops landing.
 void frame(const glm::vec3& head);
 // vr_amb_fx_test's steps (VR_Frame).
-void testFrame();
-// Debug > Ambient's status lines: 0 embers, 1 steam, 2 drips, 3 the scan.
-[[nodiscard]] const char* statusLine(int which);
+void                      testFrame();
 [[nodiscard]] const char* embersLine();
 [[nodiscard]] const char* steamLine();
 [[nodiscard]] const char* dripsLine();

@@ -93,9 +93,6 @@ bool fit(int                          num,
          const za::Vector<glm::vec3>* drawn,
          glm::vec3&                   move);
 
-// What the last fit did.
-[[nodiscard]] const Result& last();
-
 // vr_grip_fit_last: the last fit, then its inputs fitted again 1000 times as the worst case (every point sunk in every
 // hull), timed.
 void last_f();

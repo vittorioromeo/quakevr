@@ -206,9 +206,4 @@ za::Span<const Source> gatherAt(const double now)
     return za::Span<const Source>{static_cast<const Source*>(st.sources.data()), st.sources.size()};
 }
 
-void clientReset()
-{
-    reset();
-}
-
 } // namespace qvr::hot

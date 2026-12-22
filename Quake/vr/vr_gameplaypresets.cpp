@@ -423,11 +423,6 @@ void roundTripCmd()
 
 } // namespace
 
-const char* levelName(int level)
-{
-    return kind().levelName(level);
-}
-
 const char* menuStateLine()
 {
     return kind().menuStateLine();

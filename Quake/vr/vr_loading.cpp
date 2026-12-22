@@ -141,11 +141,6 @@ void submitted(bool eyes)
     }
 }
 
-bool waiting()
-{
-    return pending.waiting;
-}
-
 } // namespace qvr::loading
 
 using namespace qvr;

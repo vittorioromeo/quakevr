@@ -253,11 +253,6 @@ void step(int hand, const qmodel_s* gun, int frame)
     }
 }
 
-float position(int hand)
-{
-    return slides().hand[hand].pos;
-}
-
 } // namespace qvr::nailslide
 
 // R_SetupAliasFrame's last word on a nail pistol (after VR_AliasPoseOverride): its rest and back frames (0 and 1)

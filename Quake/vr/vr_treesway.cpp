@@ -77,11 +77,6 @@ mem::ClientScene<State> scene{"trees' boughs"}; // the map's trees
 
 } // namespace
 
-const Stats& stats()
-{
-    return state().stats;
-}
-
 za::Span<const Bough> boughs()
 {
     const za::Vector<Bough>& all = state().boughs;

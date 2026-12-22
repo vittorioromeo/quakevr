@@ -43,7 +43,6 @@ bool               start(int hand, int returnPage); // False (said why) if it ca
 void               finish(bool keep);
 bool               button(int hand, posing::Button b, bool down); // true: taken, not a key
 void               sticks(const glm::vec2& off, const glm::vec2& main);
-void               frame();                                // once a frame (VR_BeginFrame, with the other editors)
-[[nodiscard]] bool buttonPoint(int index, glm::vec3& out); // the panel's button `index` (vr_mock_hand_to H barrelbutton I)
+void               frame(); // once a frame (VR_BeginFrame, with the other editors)
 
 } // namespace qvr::barrelmask

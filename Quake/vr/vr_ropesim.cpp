@@ -80,9 +80,6 @@ struct Rope
 };
 
 ankerl::unordered_dense::map<int, Rope> ropes;
-int                                     countedFrame = -1;
-int                                     countRopes   = 0;
-int                                     countPoints  = 0;
 
 [[nodiscard]] float radius()
 {
@@ -292,18 +289,6 @@ ropesim::Shape shapeOf(const Rope& r, const glm::vec3& game, const glm::vec3& en
     return s;
 }
 
-void count(int points)
-{
-    if (countedFrame != host_framecount)
-    {
-        countedFrame = host_framecount;
-        countRopes   = 0;
-        countPoints  = 0;
-    }
-    countRopes++;
-    countPoints += points;
-}
-
 // vr_grapple_rope_dump: each rope's corners and taut path (tests).
 void dump_f()
 {
@@ -457,7 +442,6 @@ Shape step(edict_t* hook, const glm::vec3& gun, const glm::vec3& game, const glm
     r.lastA = gun;
     r.lastB = end;
     r.shape = shapeOf(r, game, end);
-    count(static_cast<int>(r.corners.size()) + 2);
     if (vr_grapple_debug.value >= 2 &&
         static_cast<int>(sv.qcvm.time * 2.0) != static_cast<int>((sv.qcvm.time - host_frametime) * 2.0))
     {
@@ -607,12 +591,5 @@ namespace
 // Forgotten with the server's world (vr_mem.hpp's resets): the ropes, by entity number.
 mem::Reset serverWorldReset{"ropesim", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &reset};
 } // namespace
-
-void profileCounts(int& nRopes, int& nPoints)
-{
-    const bool now = countedFrame == host_framecount || countedFrame == host_framecount - 1;
-    nRopes         = now ? countRopes : 0;
-    nPoints        = now ? countPoints : 0;
-}
 
 } // namespace qvr::ropesim

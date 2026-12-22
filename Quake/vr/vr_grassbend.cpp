@@ -1153,12 +1153,6 @@ unsigned texture()
     return map.tex;
 }
 
-bool live()
-{
-    MapState& map = window();
-    return map.tex != 0 && map.centred;
-}
-
 glm::vec4 uniform0()
 {
     MapState& map = window();

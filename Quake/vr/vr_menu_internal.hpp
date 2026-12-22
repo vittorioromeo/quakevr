@@ -57,7 +57,6 @@ extern "C"
     int        M_ContentLeft(void);   // menu.c: the left edge of what its menu shown draws (menu x)
     float M_ContentRightBelow(float y); // menu.c: how far right its menu shown draws below y (the main menu's rows as drawn)
     float M_ContentLeftBelow(float y);        // menu.c: and how far left (1e9: nothing below y)
-    int   M_TextLeft(void);                   // menu.c: its leftmost text (Ironwail's lists; 320 for Quake's menus)
     void  M_Main_Layout(int* step, int* gap); // menu.c: the main menu's rows' spacing and its groups' gaps
 }
 

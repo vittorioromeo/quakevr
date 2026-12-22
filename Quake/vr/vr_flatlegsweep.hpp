@@ -39,9 +39,6 @@ void press(const char* from);
 // Once a frame from flatplay::frame (`on`: the mode runs): the sweep stepped, the game told as the sweep starts.
 void frame(bool on);
 
-// Whether a sweep runs now.
-[[nodiscard]] bool busy();
-
 // After the rest of flatplay's pose: both hands down, forward and counter-swung by the sweep's share.
 void apply(hands::State& s);
 

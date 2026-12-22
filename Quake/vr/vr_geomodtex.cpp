@@ -720,11 +720,6 @@ const char* fileName()
     return vr_geomod_tex_file.string && vr_geomod_tex_file.string[0] ? vr_geomod_tex_file.string : "data/geomod_textures.txt";
 }
 
-bool saved()
-{
-    return !marksTable.data || marksTable.data->saved;
-}
-
 const char* statusLine(const char* texture, const int line)
 {
     ensureLoaded();

@@ -2356,11 +2356,6 @@ void wantShot(const za::String& key, const za::String& url)
     ensureThread();
 }
 
-bool detailed(const za::String& page)
-{
-    return detailedPages.find(page) != detailedPages.end();
-}
-
 bool fetching(const za::String& page)
 {
     za::LockGuard lock{handoff};

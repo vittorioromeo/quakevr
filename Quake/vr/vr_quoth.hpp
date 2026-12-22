@@ -25,7 +25,4 @@ inline constexpr int campaignIndex = 8;
 // only its models, sprites, sounds and skies (after skipInFolder): never its maps, textures, menu art.
 [[nodiscard]] bool skipOutside(const char* filename);
 
-// Quoth's folder is on the search path (its own campaign, or its content in another: vr_gamedir.cpp).
-[[nodiscard]] bool folderMounted();
-
 } // namespace qvr::quoth

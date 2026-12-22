@@ -53,7 +53,6 @@ extern "C"
     void VR_MonsterHealth_Frame(void); // SV_Physics, after the edicts: Monster Health's cut on monsters seen first (vr_mgroups.cpp)
     int         VR_AD_PelletsPass(const struct edict_s* mover,
                                   const struct edict_s* target); // AD support: projectile pellets pass one another
-    int         VR_AD_RulesOn(void); // AD support (vr_ad.cpp): the map spawning plays by Arcane Dimensions' rules
     const char* VR_Rules_SpawnName(const char* classname,
                                    int ours); // the spawn function's name by the map's ruleset (vr_rules.cpp): Quake
                                               // VR's, an imported ruleset's (ad_<classname>) or NULL

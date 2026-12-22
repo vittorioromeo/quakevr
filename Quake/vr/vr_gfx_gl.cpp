@@ -1970,28 +1970,6 @@ void upload(StaticTriangles& t, za::Span<const Vertex> triangles)
     GL_BindBuffer(GL_ARRAY_BUFFER, 0);
 }
 
-void update(StaticTriangles& t, za::Span<const Vertex> triangles, za::SizeT first, za::SizeT count)
-{
-    if (!t.buffer || triangles.sizeBytes() > t.capacity)
-    {
-        upload(t, triangles);
-        return;
-    }
-    t.count = triangles.size();
-    if (count == 0)
-    {
-        return;
-    }
-    t.uploads++;
-    t.uploadedBytes += static_cast<long long>(count * sizeof(Vertex));
-    GL_BindBuffer(GL_ARRAY_BUFFER, t.buffer);
-    GL_BufferSubDataFunc(GL_ARRAY_BUFFER,
-                         static_cast<GLintptr>(first * sizeof(Vertex)),
-                         static_cast<GLsizeiptr>(count * sizeof(Vertex)),
-                         triangles.data() + first);
-    GL_BindBuffer(GL_ARRAY_BUFFER, 0);
-}
-
 void draw(const StaticTriangles& t, const glm::mat4& mvp, const State& state, Texture texture)
 {
     if (!t.buffer || t.count == 0 || !beginDraw(mvp, state, texture))
@@ -3083,24 +3061,6 @@ void picture(const Picture& p, float x, float y, float w, float h)
         return;
     }
     Draw_TextureRect(x, y, w, h, static_cast<gltexture_t*>(p.texture), 1.f);
-}
-
-void qpic(const void* pic, float x, float y, float w, float h, const glm::vec3& rgb)
-{
-    if (!pic)
-    {
-        return;
-    }
-    if (signature.on)
-    {
-        const float all[8] = {5.f, x, y, w, h, rgb.r, rgb.g, rgb.b};
-        sign(all, sizeof(all));
-        // NOLINTNEXTLINE(bugprone-sizeof-expression): signs the pointer's value
-        sign(&pic, sizeof(pic));
-        return;
-    }
-    const float c[3] = {rgb.r, rgb.g, rgb.b};
-    Draw_SubPic(x, y, w, h, static_cast<qpic_t*>(const_cast<void*>(pic)), 0.f, 0.f, 1.f, 1.f, c, 1.f);
 }
 
 } // namespace draw2D

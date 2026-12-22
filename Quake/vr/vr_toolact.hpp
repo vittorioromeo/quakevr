@@ -143,11 +143,9 @@ struct HostScope
 // console test command, the ghost's probe): qvr_checks toolsync takes the reason.
 #define TOOLACT_HOST_ONLY(why) static_cast<void>(0)
 
-// The counters (vr_toolact_stats, the tests): actions served (by op), refused, sent over the wire, changes outside.
+// The counters (vr_toolact_stats, the tests): actions served (by op), refused.
 [[nodiscard]] int served(Op op);
 [[nodiscard]] int refused();
-[[nodiscard]] int sent();
-[[nodiscard]] int outside();
 
 // vr_toolact (the server's client command), vr_toolact_wire, vr_toolact_stats, vr_toolact_check.
 void registerCommands();

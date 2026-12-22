@@ -642,16 +642,6 @@ int refused()
     return counters.refused;
 }
 
-int sent()
-{
-    return counters.sent;
-}
-
-int outside()
-{
-    return counters.outside;
-}
-
 void forgetLocalEntity(int num)
 {
     if (const auto* view = toolact::view())

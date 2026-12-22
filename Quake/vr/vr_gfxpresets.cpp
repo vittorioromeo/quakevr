@@ -629,16 +629,6 @@ void menuApplyStandalone()
     kind().setNote(first ? "Standalone set. Your own settings were kept as My Settings." : "Standalone set.");
 }
 
-void saveMine()
-{
-    kind().saveMine();
-}
-
-bool hasMine()
-{
-    return kind().hasMine();
-}
-
 bool matchesMine()
 {
     return kind().matchesMine();
