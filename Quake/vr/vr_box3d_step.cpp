@@ -110,13 +110,14 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
     }
     edict_t* const worldEnt = qcvm->edicts;
     // Fast broadphase: touchNearby only impacts damageable non-world entities. When no damageable entity lies near
-    // the prop's 1-tick swept AABB, skip SV_Move (which clips against the carved world and all static BSPs).
+    // the prop's 1-tick swept AABB, skip SV_Move (which clips against the carved world and all static BSPs). As far
+    // out as SV_Move itself looks: the tolerance, and a model reaching out of its box (an ogre's chainsaw).
     {
-        const float pad = half + 16.f;
-        vec3_t      lo{za::min(from.x, to.x) - pad, za::min(from.y, to.y) - pad, za::min(from.z, to.z) - pad};
-        vec3_t      hi{za::max(from.x, to.x) + pad, za::max(from.y, to.y) + pad, za::max(from.z, to.z) + pad};
-        edict_t*    nearEdicts[64];
-        int         nNear = 0;
+        const float pad = half + hitmodel::tolerance(hitmodel::Class::Thrown) + static_cast<float>(MOVE_HITMODEL_REACH) + 1.f;
+        vec3_t   lo{za::min(from.x, to.x) - pad, za::min(from.y, to.y) - pad, za::min(from.z, to.z) - pad};
+        vec3_t   hi{za::max(from.x, to.x) + pad, za::max(from.y, to.y) + pad, za::max(from.z, to.z) + pad};
+        edict_t* nearEdicts[64];
+        int      nNear = 0;
         SV_AreaEdicts(lo, hi, nearEdicts, &nNear, 64);
         if (nNear < 64)
         {

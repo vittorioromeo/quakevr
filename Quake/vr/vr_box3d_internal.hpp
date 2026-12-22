@@ -114,6 +114,8 @@ struct Box3dScratch
     // its loop, when the buffer is free again).
     za::Vector<b3ContactData> braceContacts;
     za::Vector<PropHullKey>   propHullsGone; // the prop hulls' keys let go (trimPropHulls)
+    za::Vector<b3BodyId>      ropeBodies;    // the bodies near a rope, each once (ropeTouchers)
+    za::Vector<int>           ropeNums;      // and their edicts
     auto                      members()
     {
         return qvr::mem::list(propVerts,
@@ -126,7 +128,9 @@ struct Box3dScratch
                               fistPatch,
                               magVerts,
                               braceContacts,
-                              propHullsGone);
+                              propHullsGone,
+                              ropeBodies,
+                              ropeNums);
     }
 };
 extern mem::Scratch<Box3dScratch> scratch;
@@ -1100,8 +1104,7 @@ struct World
         // its clock; `stuck` is not read then).
         bool slips{false};
         // Taken by its worn backpack (vr_box3d_wornpack.cpp): the hold's point on the pack's part (its body's, metres).
-        bool   onPack{false};
-        b3Vec3 packGrip{0.f, 0.f, 0.f};
+        bool onPack{false};
         // A tug-of-war's hold (ragdollTug: a hand on an armed monster's weapon, holding its hand's limb at the weapon's
         // lever): the QC's hand holds nothing, so that never lets it go; the QC ends it.
         bool  tug{false};

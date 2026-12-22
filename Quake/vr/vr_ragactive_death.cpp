@@ -1069,7 +1069,7 @@ void staggerDies(State& s, const Parts& p, const Context& c, float t, const char
     // (His death's first frame held again (the most upright), his legs giving now: his weight held up only through a
     // foot on the floor (collapseSupport: his knees giving over the collapse, never floating him); his arms flailing on
     // a moment as he goes.)
-    s.clip           = Clip{d.clipFrame, d.clipFrame, static_cast<float>(d.clipFrame), c.now, 10.f, false};
+    s.clip           = Clip{d.clipFrame, d.clipFrame, static_cast<float>(d.clipFrame), c.now, 10.f};
     d.giveSupport    = keep;
     s.support        = Fade{0.f, 0.f, 0.f, 0.f};
     const float col  = za::max(d.collapseTime, 0.2f);

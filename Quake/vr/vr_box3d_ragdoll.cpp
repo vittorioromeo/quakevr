@@ -2998,7 +2998,7 @@ void livingClimb(RagdollBodies& r, float dt)
                      r.jointStiffness,
                      qcvm->time);
     const int frame = static_cast<int>(ent->v.frame); // (the pose it went down in: its tone holds it)
-    a.clip          = ragactive::Clip{frame, frame, static_cast<float>(frame), qcvm->time, 10.f, false};
+    a.clip          = ragactive::Clip{frame, frame, static_cast<float>(frame), qcvm->time, 10.f};
     ragactive::Context c;
     c.world      = world->id;
     c.now        = qcvm->time;

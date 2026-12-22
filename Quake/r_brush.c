@@ -46,7 +46,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_render.h"
 // QVR END
 
-extern cvar_t gl_fullbrights, gl_overbright; //johnfitz
+extern cvar_t gl_fullbrights; //johnfitz
 
 int		gl_lightmap_format;
 int		lightmap_bytes;

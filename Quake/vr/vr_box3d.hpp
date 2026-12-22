@@ -180,7 +180,6 @@ bool                 runLiveSpawn(edict_t* e, func_t fn, bool probe = false);
 // numbers; forgotten when the entity goes (toolForget) or the server is new (reset).
 void               setPinned(int num, bool pinned);
 [[nodiscard]] bool isPinned(int num);
-int                unpinAll(); // how many there were
 // Joints between two props' bodies (loose or pinned), kept across their bodies being made again: a weld, a ball and a
 // hinge (turning about `axis`) and a slider (along `axis`) at `atB`; a rope (no longer than now) and a spring (that
 // long at rest) from `atA` on `a` to `atB` on `b`. World units. False if either has no body (not a prop) or a == b.

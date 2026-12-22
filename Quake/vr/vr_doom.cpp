@@ -1569,7 +1569,20 @@ void type_f()
 
 void wads_f()
 {
+    // (The running WAD's place in the list made again: one dropped in or taken away moves it; -1: gone.)
+    const za::String running = session.running && session.wad >= 0 ? catalog.wads[session.wad].path : za::String{};
     scan();
+    if (!running.empty())
+    {
+        session.wad = -1;
+        for (za::SizeT i = 0; i < catalog.wads.size(); i++)
+        {
+            if (catalog.wads[i].path == running)
+            {
+                session.wad = static_cast<int>(i);
+            }
+        }
+    }
     const int chosen = chosenWad();
     Con_Printf("Doom's WADs (drop DOOM.WAD, DOOM2.WAD... into quakevr/doom/wads; vr_doom_wad picks one):\n");
     for (za::SizeT i = 0; i < catalog.wads.size(); i++)

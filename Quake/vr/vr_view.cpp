@@ -6277,6 +6277,10 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
     {
         if (gun == &entities().holster[h].ent)
         {
+            if (rvHolsters()[h].parts) // (a holstered heavy revolver swung out: setupHolsterRevolvers)
+            {
+                return both(entities().rvHolsterFrame[h], entities().rvHolsterCyl[h]);
+            }
             return ssgHolsters()[h].parts ? both(entities().holsterSsgFrame[h], entities().holsterSsgBarrels[h]) : 0;
         }
     }
@@ -6285,6 +6289,13 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
         if (gun == worldSsgSource()[i])
         {
             return both(entities().worldSsgFrame[i], entities().worldSsgBarrels[i]);
+        }
+    }
+    for (int i = 0; i < maxWorldRevolvers; i++)
+    {
+        if (gun == rvWorldSource()[i]) // (a heavy revolver lying about swung out: setupWorldRevolvers)
+        {
+            return both(entities().rvWorldFrame[i], entities().rvWorldCyl[i]);
         }
     }
     for (int hand = 0; hand < 2; hand++)
@@ -6319,7 +6330,9 @@ const entity_t* gunPartSource(const entity_t* part)
     }
     for (int h = 0; h < HolsterCount; h++)
     {
-        if (part == &entities().holsterSsgFrame[h].ent || part == &entities().holsterSsgBarrels[h].ent)
+        if (part == &entities().holsterSsgFrame[h].ent || part == &entities().holsterSsgBarrels[h].ent ||
+            part == &entities().rvHolsterFrame[h].ent || part == &entities().rvHolsterCrane[h].ent ||
+            part == &entities().rvHolsterCyl[h].ent)
         {
             return &entities().holster[h].ent;
         }
@@ -6329,6 +6342,14 @@ const entity_t* gunPartSource(const entity_t* part)
         if (part == &entities().worldSsgFrame[i].ent || part == &entities().worldSsgBarrels[i].ent)
         {
             return worldSsgSource()[i];
+        }
+    }
+    for (int i = 0; i < maxWorldRevolvers; i++)
+    {
+        if (part == &entities().rvWorldFrame[i].ent || part == &entities().rvWorldCrane[i].ent ||
+            part == &entities().rvWorldCyl[i].ent)
+        {
+            return rvWorldSource()[i];
         }
     }
     return nullptr;
@@ -6602,6 +6623,10 @@ void view::resetClientState()
         h = HandImpact{};
     }
     for (ButtonState& b : buttonStates())
+    {
+        b = ButtonState{};
+    }
+    for (ButtonState& b : frontButtonStates())
     {
         b = ButtonState{};
     }
@@ -7702,6 +7727,9 @@ extern "C" void VR_SetupViewEntities()
     }
     emissive::treeFireLights(ctx); // (a burning tree lights what is round it: each seat's own lights)
     hubmark::frame(ctx);           // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
+    // Spent casings thrown out of the weapons (vr_shells.cpp): each seat's out of its own, all drawn in each seat's
+    // scene (they are moved once a frame: seat::SharedFx::Shells).
+    shells::frame(entities().weapon);
     if (!sharedOnce)
     {
         return;
@@ -7709,8 +7737,6 @@ extern "C" void VR_SetupViewEntities()
 
     {
         QVR_PROFILE("view effects");
-        // Spent casings thrown out of the weapons (vr_shells.cpp).
-        shells::frame(entities().weapon);
         collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
         blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
         explosiondebris::frame();
