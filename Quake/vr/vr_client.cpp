@@ -106,6 +106,7 @@
 #include "vr_protocol.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_serverrules.hpp"
+#include "vr_servertext.hpp"
 #include "vr_shells.hpp"
 #include "vr_gunsfx.hpp"
 #include "vr_explosiondebris.hpp"
@@ -1119,6 +1120,7 @@ void init()
     gunsfx::registerCommands();
     explosiondebris::registerCommands();
     serverrules::registerCommands();
+    servertext::registerCommands();
     fireparticles::registerCommands();
     flamewobble::registerCommands();
     brainjiggle::registerCommands();

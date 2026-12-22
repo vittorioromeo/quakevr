@@ -53,7 +53,11 @@ struct qgv_player
 	float cvarh_vr_head_flies; // 2757
 	int _2758[782];
 	float cvarh_vr_ssg_fire_anim_speed; // 3540
-	int _3541[1642];
+	int _3541[1490];
+	glm::vec3 vr_limb_blast_at; // 5031
+	game::Ent vr_limb_blast_by; // 5034
+	float vr_limb_blast_time; // 5035
+	int _5036[147];
 	float vr_gib_speed; // 5183
 	int _5184[330];
 	game::Fn SUB_Null; // 5514

@@ -184,7 +184,8 @@ bool Shoots (Ent p)
 	{
 		return false;
 	}
-	return E (p)->vr_ag_native != 0.0f || (E (p)->weaponinst && E (E (p)->weaponinst)->wi_clip >= 1.0f);
+	return E (p)->vr_ag_native != 0.0f ||
+	       (E (p)->weaponinst && E (E (p)->weaponinst)->wi_clip >= qc::VR_AG_ShotRounds (p));
 }
 
 // Its gun's speed this frame (placed: from where it was as the frame began).
@@ -236,6 +237,10 @@ void LastShot (Ent g, Ent p)
 	if (!t || t == g || !Shoots (p))
 	{
 		g.set (&qfields::vr_ag_dg_shots, 0.0f); // (no one to fire at, or empty: no more)
+		return;
+	}
+	if (!qc::VR_AG_LanceCharge (p)) // (Dwell's Crystal Lance: charged first, its hand still closed)
+	{
 		return;
 	}
 	qc::VR_AG_DrawnFrame (p); // (its gun as drawn on the ragdoll's hand: vr_ag_df_fw)
@@ -370,7 +375,11 @@ bool VR_AG_DeathGunBegin (Ent g)
 		const float most = qbi::max_ (1.0f, qbi::floor (qvr::vr_agrunt_deathgun_shots.value));
 		shots = qbi::min_ (most, 1.0f + qbi::floor (qbi::random () * most));
 		// (deathrof: never more than its clip holds; the super shotgun's shot two shells, as yours, a flamer's two rounds)
-		const float perShot = E (p)->weapon == 5.0f || qc::VR_AG_Stream (E (p)->weapon) != 0.0f ? 2.0f : 1.0f;
+		const float dwell = qc::VR_AG_DwellVariant (p);
+		const float perShot = dwell != 0.0f ? qc::VR_AG_ShotRounds (p)
+		                      : E (p)->weapon == 5.0f || qc::VR_AG_Stream (E (p)->weapon) != 0.0f
+		                          ? 2.0f
+		                          : 1.0f;
 		const float inClip = qbi::max_ (1.0f, qbi::floor (E (E (p)->weaponinst)->wi_clip / perShot));
 		if (E (p)->vr_ag_native == 0.0f && shots > inClip)
 		{
@@ -379,7 +388,8 @@ bool VR_AG_DeathGunBegin (Ent g)
 		}
 		const float first = FirstShotAt (g, p, G->time + kFirstShot + qbi::random () * kFirstSpread);
 		g.set (&qfields::vr_ag_dg_next, first);
-		const float gap = qbi::max_ (kShotGap, Refire (g, p)) + kShotGapSpread; // (ShotGap's longest)
+		const float charge = dwell == 2.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dw_lance_charge)) : 0.0f;
+		const float gap = qbi::max_ (kShotGap, Refire (g, p)) + kShotGapSpread + charge; // (ShotGap's longest)
 		until = qbi::max_ (until, first + shots * gap + 0.1f); // (its shots before it lets go)
 	}
 	g.set (&qfields::vr_ag_dg_since, G->time);

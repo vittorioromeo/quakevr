@@ -334,13 +334,15 @@
 
 // vrtutorial's settings room's south side (gripgrab, his note vrstart_2026-12-20_04-03-08: "put the force grab settings
 // there in a separate screen and have a table with a bunch of rocks or bricks ... test them directly in the same place
-// where they can tweak them"). A flat screen has its own key for it: no rows left, so no panel (menu::worldPageShown).
+// where they can tweak them"). A flat screen, which aims by the view with a key of its own, has the leniency and the
+// preview's glow (his words 2026-12-22: "show the world UI panel with force grab settings ... also in flatscreen mode").
 [[nodiscard]] za::Vector<Item> pageTutorialForceGrab()
 {
     return {
         row(opt::vr_forcegrab_button).vrOnly(),
         row(opt::vr_forcegrab_aim).vrOnly(),
-        row(opt::vr_forcegrab_leniency).vrOnly(),
+        row(opt::vr_forcegrab_leniency),
+        row(opt::vr_flat_grab_preview).flatOnly(),
     };
 }
 

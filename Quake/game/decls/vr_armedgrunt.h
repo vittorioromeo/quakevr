@@ -129,6 +129,11 @@ void vr_ag_hunt ();
 void VR_AG_AfterAttack ();
 float VR_AG_FireInterval (game::Ent, game::Ent);
 float VR_AG_RefireReady (game::Ent);
+float VR_AG_DwellVariant (game::Ent);
+float VR_AG_FireClass (game::Ent);
+float VR_AG_ShotRounds (game::Ent);
+bool VR_AG_LanceCharge (game::Ent);
+bool VR_AG_LanceCharging (game::Ent);
 void VR_AG_AtkFrame (float);
 float VR_AG_Spent (game::Ent);
 float VR_AG_StreamOn (game::Ent);
@@ -356,6 +361,11 @@ struct AltAmmoStats
 	int loaded; // spawns loaded with it (rolled under the chance, or the toolgun's Alt Ammo)
 };
 AltAmmoStats& altAmmoStats ();
+// The codes past QuakeC's own (vr_armedgrunt.qc VR_AG_CODE_*): the drill, Dwell's weapons.
+inline constexpr float VR_AG_CODE_DRILL = 107.0f;
+inline constexpr float VR_AG_CODE_ROTARY = 108.0f;
+inline constexpr float VR_AG_CODE_LANCE = 109.0f;
+void VR_AG_DecodedInst (game::Ent inst); // the decoded code's variant put on its record: AD's upgrade, or Dwell's weapon
 float VR_AG_AltAmmoTakes (float wid, game::Ent inst); // 1: weapon wid (record inst, or world) takes an alternative ammo here
 float VR_AG_AltAmmoChance (float skill, float arena, float wave); // the chance one spawns with it: the skill's, the wave's
 void VR_AG_AltAmmoRoll (game::Ent g, float want, float* flags, game::Ent inst, float want2, float* flags2); // (VR_AM_Spawn)

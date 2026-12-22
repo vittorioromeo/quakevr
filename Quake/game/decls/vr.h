@@ -829,6 +829,7 @@ void VR_Saw_PropThink (game::Ent);
 void VR_DropOgreChainsaw (game::Ent);
 void VR_Saw_HitFx (game::Ent, float, glm::vec3, float, float);
 float VR_Chainsaw_Cut (float);
+game::Str VR_Saw_MonsterSound (float flags, float loop); // an armed humanoid's saw's or drill's: 0 stops, 1 idles, 2 revs, 3 cuts
 float VR_Saw_ForcedFail (game::Ent, float);
 void VR_Chainsaw_Frame (float);
 void VR_Chainsaw_Impulse (game::Ent, float);

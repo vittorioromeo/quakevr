@@ -4843,7 +4843,9 @@ QVR_CYCLE(vr_gore_preset,
           {1.f, "Full"},
           {2.f, "Minimal"},
           {3.f, "Off"})
-QVR_SLIDER(vr_blood_amount, "Hit Blood", 0.f, 2.f, 0.1f, "%.1fx", ext(), "How much blood a hit or a cut throws (0 none at all).")
+QVR_SLIDER(vr_blood_amount, "Blood Amount", 0.f, 2.f, 0.05f, "%.2fx", ext(), "How many blood particles hits, cuts and gibs throw (0 none at all).")
+QVR_SLIDER(vr_blood_speed, "Blood Speed", 0.f, 3.f, 0.05f, "%.2fx", ext(), "How fast the blood particles fly.")
+QVR_SLIDER(vr_blood_size, "Blood Size", 0.25f, 3.f, 0.05f, "%.2fx", ext(), "How big the blood particles are (the mist has its own size).")
 QVR_SLIDER(vr_gore_decal_dark,
            "Stain Darkness",
            0.f,
@@ -13425,7 +13427,8 @@ QVR_SLIDER(vr_forcegrab_leniency,
            "%.2fx",
            noExt,
            "How far off your aim a thing may be, and how far away. 0.50: precise, within 11 degrees and 5 metres. 1.00: 22 "
-           "degrees, 10 metres. 2.00: generous, 44 degrees, 20 metres.")
+           "degrees, 10 metres. 2.00: generous, 44 degrees, 20 metres. On a flat screen, off the middle of the view: 1.00 is "
+           "15 degrees, 7.5 metres.")
 QVR_TOGGLE(vr_forcegrab_bodies_block,
            "Bodies Block",
            "An enemy (or a body) between your hand and an object hides it from the force grab, as a wall does. "

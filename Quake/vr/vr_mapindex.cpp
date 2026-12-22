@@ -73,17 +73,17 @@ namespace qvr::mapindex
 namespace
 {
 
-constexpr int pageRows = 200;                  // packages per API call
-constexpr int maxPages = 30;                   // a guard: 10 cover the index today
-constexpr za::I64 cacheSeconds = 24 * 60 * 60; // an index older than this is fetched again (host_cmd.c's MANIFEST_RETENTION)
-constexpr int       listLimit    = 20;         // maps_list's default
+constexpr int       pageRows     = 200;          // packages per API call
+constexpr int       maxPages     = 30;           // a guard: 10 cover the index today
+constexpr za::I64   cacheSeconds = 24 * 60 * 60; // an index older than this is fetched again
+constexpr int       listLimit    = 20;           // maps_list's default
 constexpr char      cacheMagic[] = "#quakevr-mapindex-3";
 constexpr za::SizeT maxPageBytes = 64 * 1024 * 1024; // a page (5 MB today) or the ratings, unpacked
 
 const char* acceptHeader = "Accept: application/json"; // (file-scope, not a function-local static: download_t.headers wants a const char**)
 
 // The handoff: the fetch thread fills it, poll() takes it on the main thread (the console is never written from the
-// fetch thread, as host_cmd.c's Modlist_DownloadJSON does with Host_InvokeOnMainThread).
+// fetch thread).
 za::AtomicMutex      handoff;
 za::UniquePtr<Index> pending;
 za::String           pendingStatus;
@@ -620,7 +620,7 @@ za::SizeT writeChunk(void* buffer, za::SizeT size, za::SizeT nmemb, void* stream
 {
     if (SDL_AtomicGet(&cancel))
     {
-        return 0; // (the transfer stops: as host_cmd.c's WriteManifestChunk)
+        return 0; // (the transfer stops)
     }
     za::Vector<char>& body = *static_cast<za::Vector<char>*>(stream);
     const za::SizeT   n    = size * nmemb;

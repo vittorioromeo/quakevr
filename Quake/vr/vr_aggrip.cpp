@@ -138,6 +138,8 @@ struct Row
 constexpr Row defaults[] = {
     {0, "progs/w_dcrossbow.mdl#gun", aggrip::Second, 5.25f, 0.00f, -5.35f, 0.0f, 0.0f, 0.0f},
     {1, "progs/v_chainsaw.mdl", aggrip::Second, -11.70f, -1.20f, 11.40f, -6.0f, -57.2f, -3.2f},
+    // (the drill, held as the chainsaw: its handlebar is within 2 units of the chainsaw's loop from the hand)
+    {1, "progs/v_drill.mdl", aggrip::Second, -11.70f, -1.20f, 11.40f, -6.0f, -57.2f, -3.2f},
     // (Vittorio's of 2026-10-31: the knight's sword's second grip, his laser cannon's)
     {2, "progs/sword.mdl#melee", aggrip::Second, -8.50f, -5.45f, -3.65f, 0.0f, 0.0f, 0.0f},
     {2, "progs/v_laserg.mdl", aggrip::Main, -0.40f, 0.50f, 0.00f, -22.8f, 29.5f, 0.0f},

@@ -18201,3 +18201,52 @@ Built with the source checks; not run. `tutorial_steps_test.sh` is changed to ma
 (Quake/game/vr_radiuslist.h) holds what each search found, so a loop whose body sets off another search keeps the rest of
 its own. All loops use it; four blasts of AD and Copper walk the shared chain as in their mods (`SharedChain`). Why, what
 it guards against, and the plan for the review's other kinds of mistakes: ARCHITECTURE_GUARDS.md.
+## gore7: particle multipliers, mist sizes, direct hits, the flow's gravity, sawn corpses (2026-12-22)
+
+- **Blood particles**: `vr_blood_amount` (Blood Amount) 0.65, was 1, now also the streams' and the gore's single drops (by
+  chance, so above 1 only the hits' and the trails'); new `vr_blood_speed`, `vr_blood_size` (1). The mist goes by the
+  hit's own size, not by the amount. Preset Minimal: 0.4.
+- **Mist**: a small gib's, brain chunk's or stump's is as small as it is (`burst` had a least size of 0.7; the clouds had
+  one size). A little puff no longer stands for a big one 40 units off within 0.08 s. Blasts and gibbings 1.25 times as
+  big and as long (`vr_gore_mist_blast_size`, `_life`).
+- **Direct hits** (`gibblast::DirectScope`: T_MissileTouch, GrenadeTouch, the multi and proximity grenades): a rocket's own
+  damage was a projectile's, not a blast's: a nail's wound, no burst of mist, no limb. Now a blast's at the point struck;
+  its crater 1.25 (`vr_gore_direct_dents`), at least 2 small gibs, and a kill rolls `vr_gore_direct_limbs` (0.75): the
+  limb nearest surely, the others by `vr_limbs_blast_chance`; else none, and the body gibs as before.
+- **Flow**: its steps, its marks' growth and its age go by `sv_gravity` / 800 (0..4; at 0 it stands still).
+- **Chainsaw, drill**: `vr_gore_saw_gib_time` (2 s) held in a corpse gibs it whole; a limb or the head off, or 0.5 s out of
+  it, starts it again (`.vr_saw_worn`, `.vr_saw_worn_at`). Not through unbroken armour.
+
+## agdrill: the drill and Dwell's weapons for armed humanoids (2026-12-22)
+
+New codes (`VR_AG_Decode`): 107 the drill, 108 Dwell's Rotary Shotgun, 109 its Crystal Lance (both with Dwell's data). In
+the toolgun's weapon list and as a map's `weapon`; not in the random pool nor the replacements.
+
+- **Drill**: the chainsaw's id with its flag, so its model, cut, damage, grip, drop and fuel were there already.
+  `VR_AGP_Saw` played the chainsaw's sounds by name: now the drill's (`VR_Saw_MonsterSound`; one loop, not yours made of
+  layers); its bit turns through the model's spin frames while it revs; its smoke comes off its own pipe. It is held and
+  swung as the chainsaw is (the Chainsaw row of Weapon Holds).
+- **Dwell's**: the record's `wi_dwvar` (`VR_AG_DecodedInst`), which the shot, the name, the drawn model and the drop
+  already took. The lance shoots each 1.4 s (yours), not as a beam, has no charge-up to see, and never pairs.
+
+## agcharge: the drill's hold, the Rotary Shotgun's rate, the Crystal Lance's charge (2026-12-22)
+
+His test of agdrill: the drill's hands detached and the drill oddly placed; the rotary to fire at the player's rate; the
+lance to charge as the player's.
+
+- **Drill**: its poses were the chainsaw's; the fault was the point its off hand goes to. A humanoid takes a weapon's first
+  two-handed grip: the drill's (weapons.txt slot 60 `hs1`, z -19.39 since ddfec80d6e) is in the air 16 units under the
+  handlebar, and `VR_AGP_SawReach` drew the whole drill along so that the arm reached it. `view::secondGripAt` now takes the
+  grips off the weapon's box (2 units) after those on it: the drill's third, on the bar (of all weapons only the drill's
+  first is off). The enforcer's own chainsaw off-hand row is the drill's too. The player's grips are untouched. Its rear
+  handle is within 1 unit of the chainsaw's from the hand, its bit along the same line.
+- **Rotary Shotgun**: `VR_AG_FireClass`: automatic, a shot each 0.2 s (yours) while it attacks; it was the super shotgun's
+  one an attack.
+- **Crystal Lance**: `VR_AG_LanceCharge`: it stands aiming for `vr_dw_lance_charge` (1 s) before each shot, 1.4 s after the
+  last, with the player's sparks, light, hum and discharge at its tip (QVR_SVC_LANCECHARGE with the prop; told again each
+  0.1 s, let go by the client when no longer told). Hurt, killed, disarmed or its target out of sight: it fades, no shot.
+  The same lying knocked down and for its last shots dying. With under 6 cells it is spent and reloads (it stood there
+  with a gun it could not fire).
+- **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
+  for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
+  overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.

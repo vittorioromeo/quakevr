@@ -1609,6 +1609,14 @@ void emissive::lanceChargeLight(int player, int hand, const glm::vec3& pos, cons
     }
 }
 
+void emissive::lancePropLight(int index, const glm::vec3& pos, const glm::vec3& color, float strength, float radius)
+{
+    if (index >= 0 && index < 16 && strength > 0.f && radius > 0.f)
+    {
+        hotLight(-0x5A60 - index, pos, color, strength, radius);
+    }
+}
+
 namespace
 {
 void screenLight(int key, const glm::vec3& pos, const glm::vec3& angles)

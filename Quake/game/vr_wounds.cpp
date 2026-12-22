@@ -9,6 +9,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_dmgflags.h"
+#include "vr_gibblast.h"
 
 namespace
 {
@@ -332,11 +333,12 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	else
 	{
-		t0 = qc::VR_Hit_Blast (inflictor, attacker) != 0.0f;
+		t0 = gibblast::direct (targ) || qc::VR_Hit_Blast (inflictor, attacker) != 0.0f;
 		if (QI (t0))
 		{
 			// kind = QVR_WOUND_BLAST;
 			kind = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			extra = gibblast::direct (targ) ? 1.0f : 0.0f; // (a direct hit's: a deeper, wider crater, vr_gore_direct_dents)
 			// else if(hit_kind == QVR_HITKIND_BLEED)
 		}
 		else if (G->hit_kind == G->AID_PLASMA_)

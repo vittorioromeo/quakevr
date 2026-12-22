@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "vr/vr_shootlights.hpp" // (shootlights: a lamp of a light texture hit)
 #include "decls/weapons.h"
+#include "vr_gibblast.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/dwell.h"
@@ -5055,6 +5056,8 @@ void T_MissileTouch ()
 			damg = damg * 0.5f;
 		}
 		// T_Damage(other, self, self.owner, damg);
+		const gibblast::Scope gibScope (E (G->self)->origin);
+		const gibblast::DirectScope directHit (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())));
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), damg);
 	}
 	// VR_Proj_End();
@@ -6012,6 +6015,7 @@ void GrenadeTouch ()
 		if (QI (t0))
 		{
 			// GrenadeExplode();
+			const gibblast::DirectScope directHit (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())));
 			qc::GrenadeExplode ();
 		}
 		// return;
@@ -6238,6 +6242,7 @@ void ProximityGrenadeTouch ()
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 		// ProximityGrenadeExplode();
+		const gibblast::DirectScope directHit (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())));
 		qc::ProximityGrenadeExplode (game::self ());
 		// self.think();
 		QCALLD (E (G->self)->think);
@@ -6248,6 +6253,7 @@ void ProximityGrenadeTouch ()
 	if (E (G->other)->takedamage == G->VR_ATT_DAGGER_)
 	{
 		// ProximityGrenadeExplode();
+		const gibblast::DirectScope directHit (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())));
 		qc::ProximityGrenadeExplode (game::self ());
 		// self.think();
 		QCALLD (E (G->self)->think);

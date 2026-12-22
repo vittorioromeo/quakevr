@@ -2471,10 +2471,16 @@ QVR_TUNABLE(vr_flat_kick_cam_down, "3") // Units the eye goes down at full exten
 QVR_TUNABLE(vr_flat_kick_cam_impact_pitch, "-2.5") // The impact's jolt: degrees the view tips as the foot lands (negative: up), then settles.
 QVR_TUNABLE(vr_flat_kick_cam_impact_back, "2") // The impact's jolt: units the eye goes back as the foot lands, then settles.
 QVR_TUNABLE(vr_flat_kick_cam_settle, "0.22") // Seconds the impact's jolt takes to settle.
-QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // Times the base two-hand stamina cost. Desktop shoves pay half the base.
-QVR_TUNABLE(vr_flat_kick_push, "1.5") // Times base two-hand push. Desktop shoves get 10% extra.
-QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // Times the base knockdown chance. Desktop scales 1.75 to 2, shoves use half the base.
-QVR_TUNABLE(vr_flat_kick_damage, "2") // Times base damage. Desktop kicks get another 25%, shoves use half the base.
+QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // Times the base two-hand stamina cost.
+QVR_TUNABLE(vr_flat_kick_push, "1.5") // Times base two-hand push.
+QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // Times the base knockdown chance. On a flat screen times vr_flat_kick_scale_knockdown too (together 2).
+QVR_TUNABLE(vr_flat_kick_damage, "2") // Times base damage. On a flat screen times vr_flat_kick_scale_damage too (together 2.5).
+QVR_TUNABLE(vr_flat_kick_scale_damage, "1.25") // A flat-screen player's kick: its damage times this more (a headset's kick shares the numbers above).
+QVR_TUNABLE(vr_flat_kick_scale_knockdown, "1.1428572") // And its knockdown chance (with vr_flat_kick_knockdown 1.75: 2).
+QVR_TUNABLE(vr_flat_shove_scale_stamina, "0.5") // A flat-screen player's shove: its stamina, times the headset's shove's.
+QVR_TUNABLE(vr_flat_shove_scale_push, "1.1") // And its push (times Shove Push too).
+QVR_TUNABLE(vr_flat_shove_scale_damage, "0.5") // And its damage (times Shove Damage too); a light monster's pause after it is shorter with it.
+QVR_TUNABLE(vr_flat_shove_scale_knockdown, "0.5") // And its knockdown chance.
 QVR_TUNABLE(vr_flat_kick_quad_damage, "1.5") // With Quad Damage on: the kick's (and the stomp's) damage times this on top of quad's own (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_quad_push, "1.5") // With Quad Damage on: how hard the kick throws what it reaches back, times this (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).
@@ -4404,3 +4410,10 @@ QVR_TUNABLE(vr_gore_gib_ribbon_stain_gap, "0.065") // seconds between world geom
 QVR_TUNABLE(vr_gore_mist_haze_life, "1.0") // lifetime multiplier for lingering impact mist haze clouds
 QVR_TUNABLE(vr_gore_mist_haze_size, "1.0") // puff size multiplier for lingering impact mist haze clouds
 QVR_TUNABLE(vr_gore_mist_haze_drops, "1.0") // count multiplier for suspended micro-aerosol droplets in impact mist
+QVR_TUNABLE(vr_gore_mist_blast_size, "1.25") // a blast's and a gibbing's mist: its size, times the rest's
+QVR_TUNABLE(vr_gore_mist_blast_life, "1.25") // ... how long it lingers, times the rest's
+
+// Gore > Direct Hits and Sawn Corpses
+QVR_TUNABLE(vr_gore_direct_dents, "1.25") // a rocket or a grenade going off on a body: its crater's width and depth, times a blast's
+QVR_TUNABLE(vr_gore_direct_limbs, "0.75") // ... the chance its kill pops limbs off (the nearest surely) rather than gib the body whole
+QVR_TUNABLE(vr_gore_saw_gib_time, "2") // seconds the chainsaw or the drill held in a corpse gibs it whole; a limb coming off starts it again (0: never)
