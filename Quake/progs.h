@@ -255,9 +255,6 @@ typedef struct qcvm_s
 	int			maxfieldofs;
 	int			*ofstofield;		// index of field at offset, or -1
 
-	int			maxglobalofs;
-	int			*ofstoglobal;		// index of global at offset, or -1
-
 	// QVR BEGIN: the edict index's field watch and the C++ game code's loop count
 	// the server's fields whose stores the edict index follows (vr_edictindex.cpp): fieldwatch[field offset] is
 	// nonzero for one (NULL: none, the client VM); watchpending counts the OP_ADDRESSes of them not yet stored into.
