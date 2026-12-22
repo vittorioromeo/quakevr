@@ -380,7 +380,7 @@ void reset()
 {
     for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split18)
     {
-        seat::part<SeatBlends>(seat::at(i), seat::Part::DrawBlend) = SeatBlends{};
+        seat::resetPart<SeatBlends>(seat::at(i), seat::Part::DrawBlend);
     }
 }
 

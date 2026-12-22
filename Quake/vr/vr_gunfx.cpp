@@ -1892,7 +1892,7 @@ void clear()
     }
     for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
     {
-        seat::part<GunFxSeat>(seat::at(i), seat::Part::GunFx) = GunFxSeat{};
+        seat::resetPart<GunFxSeat>(seat::at(i), seat::Part::GunFx);
     }
     for (auto& player : otherHeats)
     {

@@ -853,10 +853,7 @@ void clear()
 {
     for (int s = 0; s < seat::maxSeats; s++)
     {
-        if (seat::at(s).parts[static_cast<int>(seat::Part::PlayerGore)]) // (every seat's made: a new map)
-        {
-            seat::part<You>(seat::at(s), seat::Part::PlayerGore) = You{};
-        }
+        seat::resetPart<You>(seat::at(s), seat::Part::PlayerGore); // (every seat's made: a new map)
     }
     copyPose.frame = -1;
     for (Other& o : others)

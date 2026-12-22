@@ -978,7 +978,7 @@ void clear()
 {
     for (int i = 0; i < seat::maxSeats; i++)
     {
-        seat::part<DrillHands>(seat::at(i), seat::Part::DrillFx) = DrillHands{};
+        seat::resetPart<DrillHands>(seat::at(i), seat::Part::DrillFx);
     }
     for (Grind& g : remote)
     {
