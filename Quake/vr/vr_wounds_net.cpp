@@ -359,7 +359,7 @@ void parseClear()
         Con_Printf("wounds: received clear on %d\n", ev.num);
     }
     bloodstream::forget(ev.num); // (its streams stop: what is falling lands)
-    if (enabled() && events.size() < 512)
+    if (enabled()) // (never dropped, however many wounds came: the number's next body would show this one's)
     {
         events.pushBack(ev);
     }
