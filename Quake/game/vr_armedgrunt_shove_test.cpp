@@ -386,7 +386,11 @@ void VR_AGSH_Frame ()
 		{
 			ternary = qstr::n0.id ();
 		}
-		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (ternary));
+		// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
+		if (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) <= 3.0f)
+		{
+			bi::cvar_set (qstr::vr_agrunt_test_kind, Str (ternary));
+		}
 		// vr_agt_weapon2 = (c == 2) ? WID_NAILPISTOL : ((c == 7) ? WID_CROWBAR : 0);
 		if (c == 2.0f)
 		{
