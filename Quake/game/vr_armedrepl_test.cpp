@@ -1777,7 +1777,9 @@ void VR_AGRT_CountDrops (float c)
 		}
 		else
 		{
-			t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl));
+			// (an enforcer's is its own model since enfpack, 12-02: VR_WP_Model)
+			t0 = QI (QCPP_SEQ (E (e)->model, qstr::progs_backpack_mdl) ||
+			         QCPP_SEQ (E (e)->model, qc::VR_WP_Model (G->TRUE_)));
 			if (t0)
 			{
 				t1 = !on;
