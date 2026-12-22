@@ -53,7 +53,9 @@ struct qgv_vr_chainsaw
 	float cvarh_vr_chainsaw_shake_ground; // 2055
 	float cvarh_vr_chainsaw_smoke; // 2056
 	float cvarh_vr_chainsaw_start_chance; // 2057
-	int _2058[86];
+	int _2058[28];
+	float cvarh_vr_corpse_gib; // 2086
+	int _2087[57];
 	float cvarh_vr_debug_chainsaw; // 2144
 	int _2145[442];
 	float cvarh_vr_flat_saw_autostart; // 2587

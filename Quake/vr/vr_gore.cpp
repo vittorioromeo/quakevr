@@ -667,7 +667,7 @@ void smash(const glm::vec3& org, const glm::vec3& dir, float size, float strengt
 
 void burst(const glm::vec3& org, const glm::vec3& dir, float size, int lvl)
 {
-    const float scale = za::clamp(size, 0.7f, 2.f);
+    const float scale = za::clamp(size, 0.3f, 2.f); // (a small gib's 0.35: its mist as small)
     const float mult  = za::clamp(vr_gore_spray.value, 0.f, 4.f);
     // Its lines of blood are not seen flying: they mark only what is close round it, at once, as many and as far as it
     // is big (a stump's 0.4, a popped limb's 1, a gibbing's 2). Further off, the gibs and the chunks it throws leave

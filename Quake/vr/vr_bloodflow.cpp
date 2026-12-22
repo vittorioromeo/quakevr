@@ -7,6 +7,7 @@
 #include "vr_geom.hpp"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"
+#include "vr_gravity.hpp"
 #include "vr_profile.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_random.hpp"
@@ -70,6 +71,12 @@ za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x9
 [[nodiscard]] int maxFronts()
 {
     return za::clamp(static_cast<int>(vr_gore_flow_max.value), 16, hardMaxFronts);
+}
+
+// How fast blood runs, of its speed at Quake's gravity (sv_gravity 800): it stands still with none.
+[[nodiscard]] float gravityRate()
+{
+    return za::clamp(sv_gravity.value / 800.f, 0.f, 4.f);
 }
 
 [[nodiscard]] bool inLiquid(const glm::vec3& p)
@@ -540,7 +547,7 @@ void stepFront(FlowFront& f)
 
     // Step length scales with current width; flat floors ooze slowly in shorter lobes; slopes/walls run further.
     const float stepLen  = za::clamp(f.width * (onWall ? 0.85f : onSlope ? 0.72f : 0.40f), 2.5f, 11.5f);
-    const float growTime = onWall ? 0.30f : onSlope ? 0.38f : 1.05f;
+    const float growTime = (onWall ? 0.30f : onSlope ? 0.38f : 1.05f) / za::max(gravityRate(), 0.1f);
 
     // The texture's relief: it turns into the grooves, and goes further in them than over what stands out.
     const float      relief = za::clamp(vr_gore_relief.value, 0.f, 2.f);
@@ -1244,7 +1251,8 @@ void frame()
     const float dt = lastTime < 0.0 || now < lastTime || now - lastTime > 0.25 ? 0.016f : static_cast<float>(now - lastTime);
     lastTime = now;
 
-    if (enabled())
+    const float rate = gravityRate();
+    if (enabled() && rate > 0.f)
     {
         const int cap    = maxFronts();
         int       budget = maxStepsPerFrame;
@@ -1261,7 +1269,8 @@ void frame()
             const float interval = onWall    ? za::clamp(vr_gore_flow_wall_interval.value, 0.02f, 3.f)
                                    : onSlope ? za::clamp(vr_gore_flow_slope_interval.value, 0.03f, 3.f)
                                              : za::clamp(vr_gore_flow_flat_interval.value, 0.04f, 5.f);
-            f.stepAccum += dt;
+            f.stepAccum += dt * rate;
+            f.born += static_cast<double>(dt * (1.f - rate)); // (its age, too, goes by how fast it runs)
             if (f.stepAccum >= interval)
             {
                 f.stepAccum -= interval;

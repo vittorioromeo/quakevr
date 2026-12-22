@@ -18194,3 +18194,19 @@ The user's splitscreen session and flat tutorial playthrough, four reports:
   HEADSET (64) is not shown in flat play. Entities only: every other lump of both BSPs is byte for byte as it was.
 
 Built with the source checks; not run. `tutorial_steps_test.sh` is changed to match and has not been run either.
+
+## gore7: particle multipliers, mist sizes, direct hits, the flow's gravity, sawn corpses (2026-12-22)
+
+- **Blood particles**: `vr_blood_amount` (Blood Amount) 0.65, was 1, now also the streams' and the gore's single drops (by
+  chance, so above 1 only the hits' and the trails'); new `vr_blood_speed`, `vr_blood_size` (1). The mist goes by the
+  hit's own size, not by the amount. Preset Minimal: 0.4.
+- **Mist**: a small gib's, brain chunk's or stump's is as small as it is (`burst` had a least size of 0.7; the clouds had
+  one size). A little puff no longer stands for a big one 40 units off within 0.08 s. Blasts and gibbings 1.25 times as
+  big and as long (`vr_gore_mist_blast_size`, `_life`).
+- **Direct hits** (`gibblast::DirectScope`: T_MissileTouch, GrenadeTouch, the multi and proximity grenades): a rocket's own
+  damage was a projectile's, not a blast's: a nail's wound, no burst of mist, no limb. Now a blast's at the point struck;
+  its crater 1.25 (`vr_gore_direct_dents`), at least 2 small gibs, and a kill rolls `vr_gore_direct_limbs` (0.75): the
+  limb nearest surely, the others by `vr_limbs_blast_chance`; else none, and the body gibs as before.
+- **Flow**: its steps, its marks' growth and its age go by `sv_gravity` / 800 (0..4; at 0 it stands still).
+- **Chainsaw, drill**: `vr_gore_saw_gib_time` (2 s) held in a corpse gibs it whole; a limb or the head off, or 0.5 s out of
+  it, starts it again (`.vr_saw_worn`, `.vr_saw_worn_at`). Not through unbroken armour.

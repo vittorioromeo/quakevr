@@ -16,6 +16,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_stumppulse.h"
+#include "vr_gibblast.h"
+#include "../vr/tunables/vr_tunables_gore.hpp"
 
 namespace
 {
@@ -2814,6 +2816,29 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 	quad = qc::VR_Decap_QuadPops (G->vr_limb_blast_by);
 	// float top = VR_Limb_TopJoints(e);
 	top = qc::VR_Limb_TopJoints (e);
+	// A direct hit's kill: one roll (vr_gore_direct_limbs) whether it takes limbs off, the nearest it surely and the others
+	// by their own chance, or none: the body gibbed whole, as hard a hit gibs it.
+	float nearestLimb = 0.0f;
+	if (xLive != 0.0f && quad == 0.0f && gibblast::direct (e))
+	{
+		if (qbi::random () >= qvr::vr_gore_direct_limbs.value * scale)
+		{
+			return 0.0f;
+		}
+		float nearest = 1e9f;
+		for (int limb = 1; limb < 24; limb++)
+		{
+			if (((int)top & (int)qc::VR_Limb_Bit ((float)limb)) != 0)
+			{
+				const float away = qbi::vlen (bi::limbplace (e, (float)limb, 0.0f) - G->vr_limb_blast_at);
+				if (away < nearest)
+				{
+					nearest = away;
+					nearestLimb = (float)limb;
+				}
+			}
+		}
+	}
 	// float n = 0;
 	n = 0.0f;
 	// for(float b = 1; b < VR_LIMB_JOINTS; b++)
@@ -2836,7 +2861,7 @@ float VR_Limb_BlastPops (Ent e, float xLive)
 			// float d = vlen(at - vr_limb_blast_at);
 			d = qbi::vlen (at - G->vr_limb_blast_at);
 			// float c = quad ? 1 : min(1, cvar_hget(cvarh_vr_limbs_blast_chance) * max(0, 1 - d / radius) * scale);
-			if (quad != 0.0f)
+			if (quad != 0.0f || b == nearestLimb)
 			{
 				ternary = 1.0f;
 			}
@@ -2900,7 +2925,9 @@ void VR_Limb_BlastKilled (Ent e)
 	const FnFrame frame (fnum::VR_Limb_BlastKilled);
 	float t0;
 	// if(hit_kind != QVR_HITKIND_SPLASH || VR_Limb_BlastPops(e, TRUE) <= 0)
-	if (G->hit_kind != G->QVR_HS_RIGHT_HIP_HOLSTER_ || qc::VR_Limb_BlastPops (e, G->TRUE_) <= 0.0f)
+	// (a rocket's own damage is no splash: a direct hit's too)
+	const bool blast = G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_ || gibblast::direct (e);
+	if (!blast || qc::VR_Limb_BlastPops (e, G->TRUE_) <= 0.0f)
 	{
 		// return;
 		return;

@@ -1670,6 +1670,12 @@ void bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats, const sel
 namespace
 {
 
+// A blast's crater: bigger where a rocket or a grenade went off on the body itself (extra 1: QC VR_Wound_Hit).
+[[nodiscard]] float craterScale(const Event& ev)
+{
+    return ev.extra == 1 ? za::clamp(vr_gore_direct_dents.value, 0.25f, 4.f) : 1.f;
+}
+
 // A clean training dummy's wound (vr_dummy_gore off): nothing painted; dented where it struck with vr_dummy_dents.
 void dentOnly(const Target& t, const Event& ev)
 {
@@ -1681,7 +1687,7 @@ void dentOnly(const Target& t, const Event& ev)
     const glm::vec3 dir = glm::length(ev.dir) > 0.1f ? glm::normalize(ev.dir) : glm::vec3{0.f, 0.f, -1.f};
     if (ev.kind == KindBlast)
     {
-        dents::struck(t.ent, surf.tris, ev.org, glm::vec3{0.f}, dir, dents::kindBlast, static_cast<float>(ev.amount));
+        dents::struck(t.ent, surf.tris, ev.org, glm::vec3{0.f}, dir, dents::kindBlast, static_cast<float>(ev.amount), craterScale(ev));
         return;
     }
     if (ev.kind != KindShot && ev.kind != KindNail && ev.kind != KindMelee)
@@ -1888,7 +1894,8 @@ void wound(const Target& t, const Event& ev)
             {
                 za::Vector<SurfacePoint> pts;
                 facingPoints(surf, centre, bleeds, pts);
-                dents::struck(t.ent, surf.tris, centre, glm::vec3{0.f}, dir, dents::kindBlast, static_cast<float>(ev.amount)); // its crater
+                const float amount = static_cast<float>(ev.amount);
+                dents::struck(t.ent, surf.tris, centre, glm::vec3{0.f}, dir, dents::kindBlast, amount, craterScale(ev)); // its crater
                 int bleedDents = 0;
                 for (const auto& [p, n] : pts)
                 {

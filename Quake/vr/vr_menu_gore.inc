@@ -199,6 +199,8 @@
         row(opt::vr_gore_preset),
         row(opt::vr_gore),
         row(opt::vr_blood_amount),
+        row(opt::vr_blood_speed),
+        row(opt::vr_blood_size),
         row(opt::vr_gore_sound),
         row(opt::vr_gore_sound_choke),
         row(opt::vr_gore_sound_drips).developer(),

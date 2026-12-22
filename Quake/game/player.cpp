@@ -1897,6 +1897,12 @@ struct Blast
 	float time = -1.0f; // (the time it hurts at: one left by an error's jump is no blast later)
 };
 qvr::seat::SharedWorld<Blast, qvr::seat::Replication::Authoritative> blastNow {"gib blast"};
+struct DirectHit
+{
+	int target = 0;
+	float time = -1.0f;
+};
+qvr::seat::SharedWorld<DirectHit, qvr::seat::Replication::Authoritative> directNow {"direct blast hit"};
 } // namespace
 
 Scope::Scope (const glm::vec3& centre) : oldCentre {blastNow.get ().centre}, oldTime {blastNow.get ().time}
@@ -1907,6 +1913,27 @@ Scope::Scope (const glm::vec3& centre) : oldCentre {blastNow.get ().centre}, old
 Scope::~Scope ()
 {
 	blastNow.get () = Blast {oldCentre, oldTime};
+}
+
+DirectScope::DirectScope (Ent targ, Ent inflictor, Ent attacker) :
+    oldTarget {directNow.get ().target},
+    oldTime {directNow.get ().time}
+{
+	QCPP_VM ();
+	directNow.get () = DirectHit {targ.ofs (), G->time};
+	// (T_RadiusDamage's own, set before a rocket's: its limbs near it may pop)
+	G->vr_limb_blast_at = E (inflictor)->origin;
+	G->vr_limb_blast_by = attacker;
+	G->vr_limb_blast_time = G->time;
+}
+DirectScope::~DirectScope ()
+{
+	directNow.get () = DirectHit {oldTarget, oldTime};
+}
+bool direct (Ent targ)
+{
+	QCPP_VM ();
+	return directNow.get ().time == G->time && directNow.get ().target == targ.ofs () && targ != G->world;
 }
 
 bool active ()

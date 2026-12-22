@@ -3398,6 +3398,8 @@ struct qfields
 	glm::vec3 worldtext_box; // 4419: hubtext: ... the room its letters have there (x across, y down, units)
 	glm::vec3 worldtext_at; // 4422: hubtext: a button's label's middle, on its plate (0: over the button)
 	float vr_label; // 4425: hubtext: a button's label (its world text's handle + 1; 0 none): VR_Button_LabelGrey
+	float vr_saw_worn; // 4426: gore7: seconds a chain or a bit has cut this corpse without a limb coming off (vr_gore_saw_gib_time gibs it)
+	float vr_saw_worn_at; // 4427: gore7: ... when it last did
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)
