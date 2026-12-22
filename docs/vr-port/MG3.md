@@ -13,7 +13,7 @@ Sources (read-only): official `quakec_mg3` (65 `.qc`, snapshot `634eefa`, SHA256
 (`Quake/game/vr_mg_hub.cpp`), MG1 Horde (`Quake/game/vr_mg_horde.cpp`), shared world/ trigger/activation shipments
 (`Quake/game/vr_mg_*.cpp`), Hipnotic/Rogue monster and weapon ports.
 
-`Misc/quakevr/check_mg3_entities.py` lists each map's classnames and keys that the game does not know.
+`Misc/quakevr/check_mg3_entities.py` lists each map's classnames and keys that the game (`Quake/game`) does not know.
 
 ---
 

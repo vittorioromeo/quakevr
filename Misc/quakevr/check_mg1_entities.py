@@ -1,6 +1,6 @@
 """Dimension of the Machine (MG1) entity coverage: check_mg3_entities.py on the owned rerelease/mg1/pak0.pak.
 
-  python check_mg1_entities.py [--pak <rerelease/mg1/pak0.pak>] [--qc <QC dir>] [--map NAME] [--quiet]
+  python check_mg1_entities.py [--pak <rerelease/mg1/pak0.pak>] [--game <Quake/game>] [--map NAME] [--quiet]
                                [--expect-missing N] [--expect-placements N] [--expect-fields N]
 
 Every MG1 map (story, hub, mgend, the seven Horde arenas) must resolve: `--expect-missing 0 --expect-fields 0`.

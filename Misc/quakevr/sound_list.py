@@ -53,19 +53,18 @@ def walk(folder):
 def code_names():
     found = set()
     quoted = re.compile(r'"([A-Za-z0-9_/\-\.]+\.wav)"')
-    for sub in ("Quake", "QC"):
-        for top, _dirs, files in os.walk(os.path.join(ROOT, sub)):
-            if "external" in top.replace("\\", "/").split("/"):
+    for top, _dirs, files in os.walk(os.path.join(ROOT, "Quake")):
+        if "external" in top.replace("\\", "/").split("/"):
+            continue
+        for f in files:
+            if not f.endswith((".c", ".cpp", ".h", ".hpp", ".inc")):
                 continue
-            for f in files:
-                if not f.endswith((".c", ".cpp", ".h", ".hpp", ".inc", ".qc")):
-                    continue
-                with open(os.path.join(top, f), encoding="latin-1") as src:
-                    for m in quoted.finditer(src.read()):
-                        n = m.group(1).lower()
-                        n = n[len("sound/"):] if n.startswith("sound/") else n
-                        if "%" not in n and "/" in n:
-                            found.add(n)
+            with open(os.path.join(top, f), encoding="latin-1") as src:
+                for m in quoted.finditer(src.read()):
+                    n = m.group(1).lower()
+                    n = n[len("sound/"):] if n.startswith("sound/") else n
+                    if "%" not in n and "/" in n:
+                        found.add(n)
     return found
 
 

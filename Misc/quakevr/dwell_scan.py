@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # dwell_scan.py -- Phase 0 analysis of Dwell (v2.2) and Copper for Quake VR (docs/vr-port/DWELL.md).
 #
-# Reads (never writes) a Dwell game folder, Copper's QuakeC, a decompile of Dwell's progs.dat (fteqcc -d), our QC, the
+# Reads (never writes) a Dwell game folder, Copper's QuakeC, a decompile of Dwell's progs.dat (fteqcc -d), our game code, the
 # official paks and installed Map Library packages, and writes plain-text tables into --out:
 #   classes.txt   every spawnable Dwell/Copper classname: placements, maps, who defines it (Copper, Dwell, ours, AD)
 #   permap.txt    per Dwell map: entity count, Dwell-only and Copper-only classnames, worldspawn keys, music entities
@@ -11,7 +11,7 @@
 #   funcs.txt     functions Dwell adds to Copper and Copper functions Dwell dropped (decompile vs source)
 #
 #   python -I Misc/quakevr/dwell_scan.py --dwell <dwellv2p2> --copper <copper_src> --decomp <decompile dir>
-#          --qc QC --quakevr quakevr --official <pak or folder>... --addons <qvr_addons> --out scratch/dwell_an
+#          --game Quake/game --quakevr quakevr --official <pak or folder>... --addons <qvr_addons> --out scratch/dwell_an
 #
 # Treats every input as data (no code from them is run). Python 3.8+, standard library only.
 
@@ -22,6 +22,10 @@ import hashlib
 import os
 import re
 import struct
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_mg3_entities import game_names  # noqa: E402
 
 SPAWN_RE = re.compile(
     r"^(monster|item|weapon|func|trigger|info|misc|target|path|light|ambient|trap|play|event|air_bubbles|viewthing|"
@@ -151,7 +155,7 @@ def main():
     ap.add_argument("--dwell", required=True)
     ap.add_argument("--copper", required=True)
     ap.add_argument("--decomp", required=True)
-    ap.add_argument("--qc", required=True)
+    ap.add_argument("--game", required=True)
     ap.add_argument("--quakevr", required=True)
     ap.add_argument("--official", nargs="*", default=[], help="label=path[,path...]")
     ap.add_argument("--addons", default="")
@@ -163,19 +167,15 @@ def main():
     dwell = Source("dwell", [a.dwell])
     copper_qc = sorted(glob.glob(os.path.join(a.copper, "*.qc")))
     decomp_qc = sorted(glob.glob(os.path.join(a.decomp, "*.qc")))
-    ours_qc = sorted(glob.glob(os.path.join(a.qc, "*.qc")))
-    ad_qc = sorted(glob.glob(os.path.join(a.qc, "ad", "*.qc")))
 
     cop = spawnfuncs(copper_qc)
     cop_quaked = quaked(copper_qc)
     dw = spawnfuncs(decomp_qc)
-    ours = spawnfuncs(ours_qc)
-    ad_raw = spawnfuncs(ad_qc)
+    game = {n.lower() for n in game_names(a.game)[0]}
+    ours = {n for n in game if SPAWN_RE.match(n)}
     ad = {}
-    for n, f in ad_raw.items():
-        ad[n] = f
-    # AD's import prefixes every spawn function: ad_<classname> (AD-only names) and ad__<classname> (shared names).
-    for n in qc_funcs(ad_qc):
+    # AD's functions are prefixed: ad_<classname> (AD-only names) and ad__<classname> (shared names).
+    for n in sorted(game):
         if n.startswith("ad__"):
             ad[n[4:]] = "ad__"
         elif n.startswith("ad_"):

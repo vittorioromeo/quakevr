@@ -1,14 +1,13 @@
-"""Dawn of the Machine (MG3) entity coverage: which of the owned MG3 maps' classnames and keys Quake VR's QC lacks.
+"""Dawn of the Machine (MG3) entity coverage: which of the owned MG3 maps' classnames and keys Quake VR's game code lacks.
 
-  python check_mg3_entities.py [--campaign mg3|mg1|dopa] [--pak <rerelease/<campaign>/pak0.pak>] [--qc <QC dir>]
+  python check_mg3_entities.py [--campaign mg3|mg1|dopa] [--pak <rerelease/<campaign>/pak0.pak>] [--game <Quake/game>]
                                [--map NAME] [--quiet] [--expect-missing N] [--expect-placements N] [--expect-fields N]
 
 --campaign picks the owned rerelease PAK (default mg3; check_mg1_entities.py is this with mg1); the totals line is
 prefixed with its name ("mg1entities: ...").
 
-Reads the owned PAK read-only (the entity lumps of its BSPs; nothing is copied or written) and the VR QC sources:
-a classname is resolved when a QC function of that name exists (a spawn function), a key when a QC entity field of
-that name exists or the engine handles it itself (ED_ParseEdict: keys starting with "_" are discarded, "angle" is
+Reads the owned PAK read-only (the entity lumps of its BSPs; nothing is copied or written) and the game code (Quake/game):
+a classname is resolved when a game function of that name without parameters exists (a spawn function), a key when an entity field of that name exists (game_table.cpp) or the engine handles it itself (ED_ParseEdict: keys starting with "_" are discarded, "angle" is
 "angles", "light" is "light_lev", "sky*", "fog" and "alpha" are accepted silently). Prints, per map, its missing
 classnames with their placements and its unknown keys, then the totals:
 
@@ -26,17 +25,17 @@ import struct
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_QC = os.path.normpath(os.path.join(HERE, "..", "..", "QC"))
+DEFAULT_GAME = os.path.normpath(os.path.join(HERE, "..", "..", "Quake", "game"))
 STEAM_ROOTS = [
     r"C:/Program Files (x86)/Steam/steamapps/common/Quake/rerelease",
     r"C:/Program Files/Steam/steamapps/common/Quake/rerelease",
     os.path.expanduser("~/.steam/steam/steamapps/common/Quake/rerelease"),
 ]
 
-FUNC_RE = re.compile(r'^\s*void\s*(?:\(\s*\)\s*([A-Za-z_]\w*)\s*(?:=|$)|([A-Za-z_]\w*)\s*\(\s*(?:void)?\s*\)\s*(?:\{|$))',
-                     re.M)
-# `.float a, b;`, `nosave .vector v;`, `.void(float dt) f;`, `.float arr[4];`
-FIELD_RE = re.compile(r'^\s*(?:(?:nosave|noref|local)\s+)*\.\s*[A-Za-z_]\w*\s*(?:\([^)]*\))?\s+([^;=]+?)\s*[;=]', re.M)
+# a table thunk's call, nothing passed but self: `qc::monster_ogre (game::self ());`; game_table.cpp's qcpp_fields:
+# `{"health", 84, 2},`, `{"arr[3]", 90, 2},`
+FUNC_RE = re.compile(r'^\s*qc::(\w+)\s*\(\s*(?:game::self\s*\(\s*\)\s*)?\)\s*;', re.M)
+FIELD_RE = re.compile(r'^\s*\{"([A-Za-z_]\w*)(?:\[\d+\])?",', re.M)
 
 
 def read_pak(path):
@@ -66,19 +65,15 @@ def entities(pakfile, files, name):
     return out
 
 
-def qc_names(qcdir):
-    funcs, fields = set(), set()
-    for p in glob.glob(os.path.join(qcdir, "**", "*.qc"), recursive=True):
-        src = open(p, encoding="latin1").read()
-        src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
-        src = re.sub(r"//[^\n]*", "", src)
-        for m in FUNC_RE.finditer(src):
-            funcs.add(m.group(1) or m.group(2))
-        for m in FIELD_RE.finditer(src):
-            for n in m.group(1).split(","):
-                n = re.sub(r"\[.*?\]", "", n).strip()
-                if re.fullmatch(r"[A-Za-z_]\w*", n):
-                    fields.add(n)
+def game_names(gamedir):
+    """The game code's functions without parameters or result (what a spawn function is) and its entity fields."""
+    funcs = set()
+    for p in glob.glob(os.path.join(gamedir, "**", "*.cpp"), recursive=True):
+        funcs |= set(FUNC_RE.findall(open(p, encoding="utf-8").read().partition("\nnamespace qct\n")[2]))
+    table = open(os.path.join(gamedir, "game_table.cpp"), encoding="utf-8").read()
+    fields = set(FIELD_RE.findall(table[table.index("qcpp_fields[] = {"):]))
+    if not funcs or not fields:
+        sys.exit("no functions or fields read from %s (its files' form changed?)" % gamedir)
     return funcs, fields
 
 
@@ -94,7 +89,7 @@ def main(default_campaign="mg3"):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--campaign", default=default_campaign, choices=("mg3", "mg1", "dopa"))
     ap.add_argument("--pak")
-    ap.add_argument("--qc", default=DEFAULT_QC)
+    ap.add_argument("--game", default=DEFAULT_GAME)
     ap.add_argument("--map", help="only this map (e.g. map1)")
     ap.add_argument("--quiet", action="store_true", help="totals only")
     ap.add_argument("--expect-missing", type=int)
@@ -110,7 +105,7 @@ def main(default_campaign="mg3"):
         print("%s: the owned rerelease/%s/pak0.pak was not found (--pak or %s)" % (tag, a.campaign, env))
         return 2
 
-    funcs, fields = qc_names(a.qc)
+    funcs, fields = game_names(a.game)
     files = read_pak(pak)
     maps = sorted(k for k in files if k.startswith("maps/") and k.endswith(".bsp"))
     if a.map:

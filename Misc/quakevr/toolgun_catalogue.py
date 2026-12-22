@@ -1,4 +1,4 @@
-# Toolgun spawn catalogue dump vs the QC item classnames. Usage: python catalogue.py <worktree> [index]
+# Toolgun spawn catalogue dump vs the game's item classnames. Usage: python toolgun_catalogue.py <worktree> [index]
 import re, sys, os
 root = sys.argv[1]
 vr = os.path.join(root, "Quake", "vr")
@@ -43,8 +43,7 @@ id1 = ["item_health", "item_armor1", "item_armor2", "item_armorInv", "item_shell
        "item_cells", "item_key1", "item_key2", "item_sigil", "item_artifact_super_damage",
        "item_artifact_invulnerability", "item_artifact_invisibility", "item_artifact_envirosuit"]
 print("id1 item classnames missing:", [c for c in id1 if c not in listed] or "none")
-qc = set()
-for f in os.listdir(os.path.join(root, "QC")):
-    if f.endswith(".qc"):
-        qc |= set(re.findall(r'^void\(\) (item_[A-Za-z0-9_]+)\s*=', open(os.path.join(root, "QC", f), encoding="utf-8", errors="replace").read(), re.M))
-print("QC item_ spawn functions not listed:", sorted(c for c in qc if c not in listed))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from check_mg3_entities import game_names  # noqa: E402
+game = game_names(os.path.join(root, "Quake", "game"))[0]
+print("the game's item_ functions not listed:", sorted(c for c in game if c.startswith("item_") and c not in listed))
