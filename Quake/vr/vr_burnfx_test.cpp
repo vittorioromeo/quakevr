@@ -412,7 +412,6 @@ struct Scene
     glm::vec3 hand{0.2f, 1.3f, -0.45f}; // the mock hand, metres: right, up, back
     float     best{-1.f};               // the brightest place found, its light
     glm::vec3 bestAt{0.f};
-    float     bestLen{0.f};
     float     bestYaw{0.f};
 };
 // seat-shared: one scene at a time, the local game's.

@@ -179,7 +179,6 @@ struct Pin
     b3JointId joint{b3_nullJointId};
     float     force{0.f};
     Fade      fade{0.f, 0.f, 0.f, 0.f};
-    glm::vec3 offset{0.f};
     float     hertz{4.f};
     float     turnHertz{-1.f};  // its turn's (-1: hertz)
     float     turnShare{0.25f}; // its turn's torque at most: this times its force's (N m per N)
@@ -818,7 +817,6 @@ inline constexpr int      behaviourCount = 7;
 struct StruggleHold
 {
     int       part{-1};
-    int       hand{0};
     glm::vec3 at{0.f}, grip{0.f};
 };
 

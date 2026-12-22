@@ -131,11 +131,10 @@ struct Stats
     // hanging before the carve)
     int islands = 0, islandPieces = 0, islandsLeft = 0;
     // geomodkinds: the last blast that found its surface -- its kind, its wall's texture and material, its radius.
-    Kind      lastKind{Kind::Other};
-    Material  lastMaterial{Material::Unknown};
-    char      lastTexture[16]{};
-    double    lastRadius = 0.0;
-    glm::vec3 lastHit{0.f}; // (its surface's point)
+    Kind     lastKind{Kind::Other};
+    Material lastMaterial{Material::Unknown};
+    char     lastTexture[16]{};
+    double   lastRadius = 0.0;
 };
 [[nodiscard]] const Stats& stats();
 void                       resetStats();

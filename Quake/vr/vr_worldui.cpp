@@ -165,7 +165,6 @@ struct Panel
     int                             oldFaceNext{0};
     glm::ivec2                      facePixels{0};
     bool                            drawn{false};
-    bool                            added{false}; // vr_worldui_add's (kept over the map's reading)
     // Its menu drawn again only when something it shows changed (look: the settings, its menu's selection and scroll, a
     // click held on it), or every vr_worldui_refresh seconds (anything else). A pointer moving on it (arrow: the
     // pointers' places) has only its face made again, from the menu still in the canvas (canvasSerial: the canvas's).
@@ -222,14 +221,12 @@ struct WorlduiTest
 {
     int            step{-1}; // -1: not running
     int            frames{0};
-    int            scanRow{0};
     float          scanV{0.f};
     cvar_t*        setting{nullptr};
     za::String     was;
     bool           changed{false};
     const cvar_t*  tried{nullptr};
     bool           suppressChecked{false};
-    glm::vec3      viewTarget{0.f};
     float          wasPoint{1.f};    // vr_flat_wuipoint before the test
     float          wasDropdown{0.f}; // vr_menu_dropdown before the test
     int            settled{0};       // frames the pose has held
@@ -2057,7 +2054,6 @@ void add_f()
             p.fit           = false;
         }
     }
-    p.added = true;
     glm::vec3 o, d;
     viewRay(o, d);
     d.z      = 0.f;
@@ -2092,7 +2088,6 @@ void testPanel()
     p.clip = p.view = glm::vec4{-40.f, -44.f, 350.f, 46.f};
     p.fit           = false;
     p.width         = 96.f;
-    p.added         = true;
     p.origin        = glm::vec3{1776.f, 385.f, 60.f};
     worlduiPlace(p, 90.f);
     resolve(p);
@@ -2302,7 +2297,6 @@ void testFrame()
                 const Panel&    p   = st.panels[0];
                 const glm::vec3 at  = p.origin + p.normal * 64.f;
                 const float     yaw = glm::degrees(za::atan2(-p.normal.y, -p.normal.x));
-                t.viewTarget        = at;
                 Cbuf_InsertText(va("setpos %g %g %g 0 %g 0\n", at.x, at.y, at.z - 22.f, yaw));
             }
             next();
@@ -2950,7 +2944,6 @@ void panelsTestFrame()
                 h.facePixels   = p.facePixels;
             }
             h.drawn           = true; // (as if drawn before: only seen now decides)
-            h.added           = true;
             t.savedPage       = st.panels[0].page;
             st.panels[0].page = -1;
             st.panels.pushBack(static_cast<Panel&&>(h));
@@ -4139,7 +4132,6 @@ struct MapTest
     za::String             lastRow;
     za::String             wrongNames;
     float                  clickV{-1.f};
-    float                  rowStart{0.f};
     cvar_t*                setting{nullptr};
     za::String             was;
     glm::vec3              target{0.f};
@@ -4552,10 +4544,6 @@ void mapTestFrame()
             // (The click goes a step inside its row's top: below the last row, the margin keeps it selected but a
             // click there hits nothing.)
             const bool newRow = row[0] && ZA_STRCMP(row, t.lastRow.cStr()) != 0;
-            if (newRow)
-            {
-                t.rowStart = t.scanV;
-            }
             if (setting && !otherModeSetting(*setting, vr) && newRow)
             {
                 t.setting = setting;

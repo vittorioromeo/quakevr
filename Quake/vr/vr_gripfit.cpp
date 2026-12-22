@@ -72,7 +72,6 @@ RigPoints rigPoints;
 // The hand's rig frame, kept every frame (setHandRig).
 struct HandRig
 {
-    bool          valid{false};
     glm::mat4     rigToHand{1.f};
     handrig::Pose pose;
 };
@@ -498,7 +497,6 @@ bool fit(int                          num,
     if (!p.valid)
         return false;
     HandRig other;
-    other.valid     = true;
     other.rigToHand = p.rigToHand;
     for (int f = 0; f < rigFingers; ++f)
         other.pose.shift[f] = p.shift[f];

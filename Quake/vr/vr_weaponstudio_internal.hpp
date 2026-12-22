@@ -14,8 +14,7 @@
 namespace qvr::weaponstudio
 {
 
-// Degrees and radians (the store holds the angles in degrees; the maths is done in radians).
-inline constexpr float degToRad = 0.0174532925f;
+// The store holds the angles in degrees; the maths is done in radians.
 inline constexpr float radToDeg = 57.29578f;
 
 namespace detail
@@ -141,16 +140,15 @@ struct Readout
 // The preview humanoid: an armed monster spawned frozen beside the player, like the Rig Studio's subject.
 struct Preview
 {
-    bool  made{false};
-    int   ent{0}; // its edict number
-    int   kind{0};
-    int   code{0};  // its main hand's weapon code (toolgun::armed)
-    int   code2{0}; // its off hand's (0: none)
-    int   slot{-1}; // the weapons' slots its guns draw with, from the arms solve's pose note
-    int   slotL{-1};
-    float yaw{0.f}; // the yaw it is held at (it stands facing the player)
-    char  pose[64]{""};
-    int   noteFrame{-1};
+    bool made{false};
+    int  ent{0}; // its edict number
+    int  kind{0};
+    int  code{0};  // its main hand's weapon code (toolgun::armed)
+    int  code2{0}; // its off hand's (0: none)
+    int  slot{-1}; // the weapons' slots its guns draw with, from the arms solve's pose note
+    int  slotL{-1};
+    char pose[64]{""};
+    int  noteFrame{-1};
 };
 
 // The smallest the window may be made, and the largest it is offered (its own frame, in vr_weaponstudio_ui.cpp; the

@@ -101,9 +101,7 @@ struct GlsafeState
     char     logPath[1024]{};
     bool     started   = false; // VR_GLStartupBegin ran
     bool     ended     = false;
-    int      safe      = 0; // 1: safe mode this run
-    bool     safeAuto  = false;
-    bool     keepAuto  = false; // the last start was in automatic safe mode and ended well
+    int      safe      = 0;     // 1: safe mode this run
     unsigned vendorOff = 0;     // the vendor workarounds' features (and -glescompat's)
     bool     esCompat  = false; // -glescompat: the features OpenGL ES 3.2 lacks off (QUEST_OPTIMISATIONS.md, C2)
     unsigned esKeep = 0; // -glesdebug keep:<name>: the VR_GLES_FORM_* whose PC form stays (a measurement of each one's cost)
@@ -621,8 +619,7 @@ extern "C" void VR_GLStartupBegin(void)
     }
     else if (autoAllowed && counted)
     {
-        glsafe.safe     = 1;
-        glsafe.safeAuto = true;
+        glsafe.safe = 1;
         q_strlcpy(glsafe.why, judged, sizeof(glsafe.why));
     }
     else if (autoAllowed && !last.ended && last.autoSafe && !last.retry && !VR_VersionIsDev())
@@ -630,8 +627,7 @@ extern "C" void VR_GLStartupBegin(void)
         // The last start ran in automatic safe mode and was stopped before its end (Task Manager, Steam's Stop, the OS
         // closing it): not counted against the full renderer (judgeLastStart), but no evidence the full renderer works
         // either: safe mode kept, as after a safe start that ended (below).
-        glsafe.safe     = 1;
-        glsafe.safeAuto = true;
+        glsafe.safe = 1;
         q_strlcpy(glsafe.why,
                   "on (automatic, kept: the last start, in safe mode, was stopped before it ended; "
                   "vr_glsafe_retry tries the full renderer again)",
@@ -643,8 +639,7 @@ extern "C" void VR_GLStartupBegin(void)
     }
     else if (autoAllowed && last.ended && last.autoSafe && !last.retry && !VR_VersionIsDev())
     {
-        glsafe.safe     = 1;
-        glsafe.safeAuto = true;
+        glsafe.safe = 1;
         q_strlcpy(glsafe.why,
                   "on (automatic, kept: a start crashed in full mode; vr_glsafe_retry tries it again)",
                   sizeof(glsafe.why));

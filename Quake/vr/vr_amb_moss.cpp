@@ -175,7 +175,7 @@ struct alignas(16) Ubo
 struct Stats
 {
     za::U32 lips{0};
-    za::U32 grown{0}, freed{0};
+    za::U32 freed{0};
     double  streamMs{0.0}, mostStreamMs{0.0}, updateMs{0.0}, drawMs{0.0};
     za::U32 drawnChunks{0}, drawnStrands{0};
     za::U32 pushers{0};
@@ -720,7 +720,6 @@ void keepChunk(const ChunkKey& key, const za::Vector<MossInstance>& strands)
     state.live[key] = static_cast<za::U32>(state.chunks.size());
     state.liveStrands += static_cast<za::U32>(c.strands.size());
     state.chunks.pushBack(static_cast<Chunk&&>(c));
-    ++state.stats.grown;
 }
 
 
@@ -1550,11 +1549,10 @@ void mark_f()
 
 struct Whole
 {
-    za::U32  strands{0};
-    za::U32  chunks{0};
-    za::U64  hash{0};
-    ChunkKey densest;
-    za::U32  densestCount{0};
+    za::U32 strands{0};
+    za::U32 chunks{0};
+    za::U64 hash{0};
+    za::U32 densestCount{0};
 };
 
 [[nodiscard]] Whole growWhole()
@@ -1574,7 +1572,6 @@ struct Whole
         if (state.grow.size() > w.densestCount)
         {
             w.densestCount = static_cast<za::U32>(state.grow.size());
-            w.densest      = key;
         }
     }
     return w;

@@ -104,7 +104,6 @@ struct Consts
     glm::vec3 drift{0.f};
     glm::vec3 blown{0.f}; // by the map's gusts so far (the frame data's Wind[5])
     float     wander{0.f};
-    float     ashShare{0.f};
 };
 
 struct Mote

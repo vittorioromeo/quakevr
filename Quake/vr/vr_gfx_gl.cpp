@@ -1945,7 +1945,6 @@ void upload(StaticTriangles& t, za::Span<const Vertex> triangles)
 {
     t.count = triangles.size();
     t.uploads++;
-    t.uploadedBytes += triangles.sizeBytes();
     if (triangles.empty())
     {
         return;

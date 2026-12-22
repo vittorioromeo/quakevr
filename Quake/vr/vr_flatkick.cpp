@@ -797,7 +797,6 @@ void press(const char* from)
     k.stomp     = !k.jump && stompWanted(ownView().x); // (kickstomp: looking almost straight down; vrkick: the head)
     k.hold      = JumpHold{};
     k.hold.done = !k.jump; // (kicks: only a jumping kick's leg is held out)
-    k.vr        = vr;
     aimAtPress(k);
     k.foot.ground = k.groundN;
     if (vr_flat_kick_debug.value != 0.f)

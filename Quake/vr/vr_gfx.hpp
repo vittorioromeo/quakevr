@@ -122,7 +122,6 @@ struct StaticTriangles
     za::SizeT capacity{0}; // bytes
     za::SizeT count{0};    // vertices
     long long uploads{0};  // so far (vr_decal_count)
-    long long uploadedBytes{0};
 };
 void upload(StaticTriangles& triangles, za::Span<const Vertex> vertices);
 void draw(const StaticTriangles& triangles, const glm::mat4& mvp, const State& state, Texture texture = 0);

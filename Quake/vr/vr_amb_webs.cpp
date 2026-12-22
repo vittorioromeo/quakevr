@@ -288,7 +288,6 @@ struct Stats
     float   bladeSpeed{0.f}; // the fastest since cleared
     float   bladeLen{0.f};
     bool    bladeHeld{false};
-    za::U32 shotTears{0};  // webs torn by a hitscan shot's line (shotLine), since the map
     za::U32 moverTears{0}; // webs torn at once by a fast mover (a nail, a rocket, a flying gib), since the map
     double  buildMs{0.0};
     double  frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
@@ -3237,7 +3236,6 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
         tear(w, q, dir, SHOT_RADIUS);
         ++n;
     }
-    st.stats.shotTears += static_cast<za::U32>(n);
     return n;
 }
 

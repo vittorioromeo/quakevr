@@ -1045,7 +1045,6 @@ struct World
     {
         int       ent{0};
         b3BodyId  body{};
-        b3ShapeId shape{};
         glm::vec3 a{0.f}, b{0.f};
         float     radius{0.f};
         bool      seen{false};

@@ -617,7 +617,6 @@ struct SlideTest
     glm::vec3      last[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3      start{0.f};
     float          yaw{0.f};
-    bool           placed{false}; // the start given on the command line (else where he stands)
     SlideSample    s[slideMoments][2]{};
     SlideSample    ring[slideRing][2]{};
     int            ringN{0};

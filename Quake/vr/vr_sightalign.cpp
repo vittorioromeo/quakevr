@@ -633,7 +633,6 @@ struct SightalignState
     int              world{0};
     const qmodel_t*  model{nullptr};
     int              slot{-1};
-    double           started{0.0};
     double           lastEvent{0.0};
     still::Countdown countdown;
     int              wanted{4};
@@ -1376,7 +1375,7 @@ bool start(int hand, int returnPage)
     st.world      = worldGeneration();
     st.model      = p.model;
     st.slot       = p.slot;
-    st.started = st.lastEvent = realtime;
+    st.lastEvent  = realtime;
     st.countdown.start(realtime);
     st.wanted = CLAMP(3, static_cast<int>(vr_sight_align_captures.value), 5);
     if (hasResult && !applied)

@@ -442,7 +442,6 @@ struct StompReport
 {
     int   stomps{0};    // VR_FlatStomp calls
     int   hits{0};      // ... that met a body
-    int   missed{0};    // ... that met nothing
     int   target{0};    // the last one's target (0: none)
     float asked{0.f};   // ... the damage it dealt (before the hit zone and armour)
     float damage{0.f};  // ... the health the target lost

@@ -1650,7 +1650,6 @@ ankerl::unordered_dense::map<za::String, Details> details; // by page
 bool                                              itemsRead = false;
 
 // The main thread's.
-za::String                                     lastStatus;
 za::String                                     shownPage; // the screenshot held (its page)
 za::Vector<unsigned char>                      shownPic;  // Draw_PicBytes
 za::Vector<unsigned>                           shownTexels;
@@ -2216,7 +2215,6 @@ void poll()
     for (const za::String& line : log)
     {
         Con_SafePrintf("%s\n", line.cStr());
-        lastStatus = line;
     }
     if (part)
     {

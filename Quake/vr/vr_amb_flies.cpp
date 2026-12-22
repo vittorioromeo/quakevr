@@ -692,7 +692,6 @@ struct Test
     int            waited{0};
     testkit::Tally tally;
     int            ent{-1};
-    glm::vec3      centre{0.f};
     float          oldLevel{2.f};
     glm::vec3      spot{0.f}; // where the monster removed with the toolgun stood or lay
     int            near{0};   // frames a swarm of that kind was near it since
@@ -817,8 +816,7 @@ void testFrame()
             {
                 if (kindOf(s.model) == BodyKind::Corpse)
                 {
-                    test.ent    = s.ent;
-                    test.centre = s.centre;
+                    test.ent = s.ent;
                 }
             }
             if (test.ent < 0)

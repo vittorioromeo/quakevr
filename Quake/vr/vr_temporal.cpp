@@ -426,7 +426,6 @@ struct TemporalState
     const qmodel_t*  worldmodel{nullptr};
     za::Vector<Slot> slots;
     bool             writes{false};
-    bool             reactive{false};
 };
 TemporalState temporalState;
 

@@ -920,7 +920,6 @@ struct NoteTest
     za::String     oldBind; // the key's binding, put back after
     float          notes = 0.f, tone = 0.f;
     glm::vec3      origin{0.f};
-    int            ammo       = 0;
     bool           silent     = false; // vr_note_test silent: the source gives zeros (vr_test_note_silent)
     float          keptSilent = 0.f;
     bool           warned     = false; // the silence warning came up while recording

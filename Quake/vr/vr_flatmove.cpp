@@ -129,9 +129,8 @@ struct Lean
 
 struct SlideView
 {
-    float  lin{0.f};   // the slide pose's even progress 0..1
-    float  share{0.f}; // smoothstepped
-    double lastTime{-1e9};
+    float lin{0.f};   // the slide pose's even progress 0..1
+    float share{0.f}; // smoothstepped
 };
 
 // vr_flatslide_test / vr_flatlean_test: frame-driven runs, one verdict line each.
