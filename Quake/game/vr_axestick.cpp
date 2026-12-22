@@ -82,6 +82,7 @@ constexpr game::StrImm what_it_is_in_let_go {58316}; // "what it is in let go of
 } // namespace qstr
 using game::Ent;
 using game::FnFrame;
+using game::Str;
 namespace bi = game::bi;
 } // namespace
 

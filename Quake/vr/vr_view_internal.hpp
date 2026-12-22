@@ -58,7 +58,11 @@ using weapons::Key;
 namespace qvr
 {
 class SeatStep;
+namespace seat
+{
+struct Seat;
 }
+} // namespace qvr
 
 namespace view_detail
 {

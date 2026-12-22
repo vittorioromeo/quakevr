@@ -11,6 +11,7 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
+#include "cvar.h"
 #include "console.h"
 #include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/Base/Stricmp.hpp"
