@@ -149,7 +149,8 @@ constexpr float secondEase = 0.25f; // ... taken and let go over this (seconds; 
 constexpr float reachFar  = 1.6f; // vr_agarms_reach_ease: a weapon lying this many arm's lengths off: the hand hanging,
 constexpr float reachNear = 1.15f; // ... this near: reaching for it wholly
 
-constexpr int maxEnts = 64;
+constexpr int maxEnts  = rigpose::maxArmedPosed;
+constexpr int maxBatch = 64;      // vr_agarms_jobs: solves queued at once (one more: solved in place)
 constexpr float lodRadius = 40.f; // vr_agarms_lod: an armed humanoid's size round its origin (units: its weapon held out)
 constexpr int   lodEveryMost = 30;   // ... solved at least every this many frames
 constexpr float lodStill     = 0.3f; // ... reused only while its hands and elbows moved less than this a frame (units)
@@ -306,6 +307,7 @@ struct ArmMeasurements
     int    reusedUnseenN{0};
     int    nearN{0}; // ... solved near, far on its turn
     int    turnN{0};
+    int    noRoom{0};    // solves given up: every place of ents[] taken (vr_agrunt_armpose_check)
     double jerkSum{0.0}; // ... the far ones' drawn right hands' change of step a frame (units; with the setting or not)
     float  jerkMost{0.f};
     int    jerkN{0};
@@ -467,6 +469,7 @@ void hashPlaced(const agarms::Placed& o, int num)
     }
     if (!make || !free)
     {
+        state.noRoom += make ? 1 : 0;
         return nullptr;
     }
     *free     = Ent{};
@@ -2978,7 +2981,7 @@ bool solveImpl(const entity_t*       e,
 // vr_agarms_jobs: the frame's queued solves (batchQueue's tickets index them), the first not run yet, whether batching.
 struct Batch
 {
-    SolveJob jobs[maxEnts];
+    SolveJob jobs[maxBatch];
     int      n{0};
     int      ran{0};
     bool     on{false};
@@ -3000,7 +3003,7 @@ void batchFlush()
     // The longest first (by each one's last solve, Ent::lastUs): the caller and the helpers
     // then end together, not the caller waiting out one long solve a helper took last (threadpool1: the caller's wait
     // was a third of its share in combat_48). Ties keep the queue's order.
-    int order[maxEnts];
+    int order[maxBatch];
     for (int i = 0; i < count; i++)
     {
         order[i] = from + i;
@@ -3065,7 +3068,7 @@ int batchQueue(const entity_t*       e,
                const Targets&        t)
 {
     const int num = client::entityNumber(e);
-    if (!batch.get().on || batch.get().n >= maxEnts || num <= 0 || agglitch::watching(num) || poselive::measuring(num))
+    if (!batch.get().on || batch.get().n >= maxBatch || num <= 0 || agglitch::watching(num) || poselive::measuring(num))
     {
         batchFlush(); // (its state as the ones queued before it leave it: solved in place after them)
         return -1;
@@ -3095,6 +3098,13 @@ int batchQueue(const entity_t*       e,
 void batchRun()
 {
     batchFlush();
+}
+
+int takeNoRoom()
+{
+    const int n  = state.noRoom;
+    state.noRoom = 0;
+    return n;
 }
 
 bool batchTake(int ticket, Placed& out)

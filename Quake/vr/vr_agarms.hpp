@@ -316,6 +316,8 @@ void              setOldWays(int bits);
     return 0;
 }
 #endif
+// How many solves were given up since the last call for want of a place (vr_agrunt_armpose_check)
+[[nodiscard]] int takeNoRoom();
 // vr_agarms_hash: an ARMPOSE message's bytes as read (vr_client.cpp)
 void hashMessage(const void* bytes, int n);
 
