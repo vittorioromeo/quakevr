@@ -4,9 +4,11 @@
 #include "host.h"
 #include "console.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Container/Vector.hpp"
 #include <stdio.h>
 #include <stdlib.h>
 namespace qvr::bench
@@ -118,7 +120,8 @@ void stateHash_f()
 // runs of a script compared tick by tick: Misc/quakevr/statetrace_diff.py names the first tick, field and edict that
 // differ; qcleak, ROUND26). First "n" and the fields' names; each tick: "t <host frame> <server time> <tick length>
 // <realtime> <edicts> <hash>" (times as %a: exact), then "f" and each field's hash over the edicts in use (field
-// order), then "e" and each edict's hash (0 free). The clocks are on the line for reading, not in the hashes.
+// order), then "e" and each edict's hash (0 free). The clocks are on the line for reading, not in the hashes. A string
+// field goes in by its text, not its number: the numbers of the same texts differ from one build to the next.
 struct StateTrace
 {
     FILE*   file{nullptr};
@@ -164,26 +167,52 @@ void stateTraceTick()
         }
         return h;
     };
-    const za::SizeT fieldBytes = static_cast<za::SizeT>(qcvm->progs->entityfields) * 4u;
-    za::U64         whole      = basis;
-    for (int i = 0; i < qcvm->num_edicts; i++)
-    {
-        edict_t*            ent    = EDICT_NUM(i);
-        const unsigned char isFree = ent->free ? 1 : 0;
-        whole                      = mix(whole, &isFree, 1);
-        if (!ent->free)
-        {
-            whole = mix(whole, reinterpret_cast<const unsigned char*>(&ent->v), fieldBytes);
-        }
-    }
+    const za::SizeT words  = static_cast<za::SizeT>(qcvm->progs->entityfields);
+    const int       fields = qcvm->progs->numfielddefs;
+    const int       edicts = qcvm->num_edicts;
     if (t.ticks == 0) // the fields' names, once: "n" and each name in the "f" lines' order
     {
         fputc('n', t.file);
-        for (int f = 1; f < qcvm->progs->numfielddefs; f++)
+        for (int f = 1; f < fields; f++)
         {
             fprintf(t.file, " %s", PR_GetString(qcvm->fielddefs[f].s_name));
         }
         fputc('\n', t.file);
+    }
+    za::U64             whole = basis;
+    za::Vector<za::U64> ofField, ofEdict;
+    za::Vector<int>     is; // an edict's fields, its strings' numbers replaced by hashes of their texts
+    ofField.resize(static_cast<za::SizeT>(fields), basis);
+    ofEdict.resize(static_cast<za::SizeT>(edicts), 0);
+    is.resize(words, 0);
+    const auto wordOf = [&is](int at) { return reinterpret_cast<const unsigned char*>(&is[static_cast<za::SizeT>(at)]); };
+    for (int i = 0; i < edicts; i++)
+    {
+        const edict_t*      ent    = EDICT_NUM(i);
+        const unsigned char isFree = ent->free ? 1 : 0;
+        whole                      = mix(whole, &isFree, 1);
+        if (ent->free)
+        {
+            continue;
+        }
+        ZA_MEMCPY(is.data(), &ent->v, words * 4u);
+        for (int f = 1; f < fields; f++)
+        {
+            const ddef_t&     def  = qcvm->fielddefs[f];
+            int&              word = is[static_cast<za::SizeT>(def.ofs)];
+            const char* const text = (def.type & ~DEF_SAVEGLOBAL) == ev_string ? PR_StringIfAny(word) : nullptr;
+            if (text)
+            {
+                word = static_cast<int>(mix(basis, reinterpret_cast<const unsigned char*>(text), ZA_STRLEN(text)));
+            }
+        }
+        for (int f = 1; f < fields; f++)
+        {
+            za::U64& h = ofField[static_cast<za::SizeT>(f)];
+            h          = mix(h, wordOf(qcvm->fielddefs[f].ofs), 4);
+        }
+        whole                              = mix(whole, wordOf(0), words * 4u);
+        ofEdict[static_cast<za::SizeT>(i)] = mix(basis, wordOf(0), words * 4u);
     }
     fprintf(t.file,
             "t %d %a %a %a %d %016llx\nf",
@@ -191,28 +220,16 @@ void stateTraceTick()
             qcvm->time,
             host_frametime,
             realtime,
-            qcvm->num_edicts,
+            edicts,
             static_cast<unsigned long long>(whole));
-    for (int f = 1; f < qcvm->progs->numfielddefs; f++)
+    for (int f = 1; f < fields; f++)
     {
-        const ddef_t& def = qcvm->fielddefs[f];
-        za::U64       fh  = basis;
-        for (int i = 0; i < qcvm->num_edicts; i++)
-        {
-            edict_t* ent = EDICT_NUM(i);
-            if (!ent->free)
-            {
-                fh = mix(fh, reinterpret_cast<const unsigned char*>(&ent->v) + def.ofs * 4, 4);
-            }
-        }
-        fprintf(t.file, " %llx", static_cast<unsigned long long>(fh));
+        fprintf(t.file, " %llx", static_cast<unsigned long long>(ofField[static_cast<za::SizeT>(f)]));
     }
     fputs("\ne", t.file);
-    for (int i = 0; i < qcvm->num_edicts; i++)
+    for (const za::U64 h : ofEdict)
     {
-        edict_t*      ent = EDICT_NUM(i);
-        const za::U64 eh  = ent->free ? 0 : mix(basis, reinterpret_cast<const unsigned char*>(&ent->v), fieldBytes);
-        fprintf(t.file, " %llx", static_cast<unsigned long long>(eh));
+        fprintf(t.file, " %llx", static_cast<unsigned long long>(h));
     }
     fputc('\n', t.file);
     t.ticks++;
