@@ -180,6 +180,7 @@ struct Hooks
     bool (*disarmviewRenderedVertices)(int num, za::Vector<glm::vec3>& out)               = nullptr;
     drawnpose::Source (*drawnposeBone)(int num, int b, rigpose::Rigid& out, float& scale) = nullptr;
     bool (*drawnposeArmedMesh)(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build) = nullptr;
+    bool (*drawnposeArmedPoints)(int num, const int* vertices, int count, glm::vec3* out) = nullptr;
     bool (*drawnposeArmedMeshView)(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build) = nullptr;
     bool (*crosshairTarget)(glm::vec3& from, glm::vec3& dir, glm::vec3& at) = nullptr;
     const za::Vector<glm::vec4>& (*heldFist)(int hand)                      = nullptr;

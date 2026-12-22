@@ -509,65 +509,120 @@ bool liveKey(int num, za::U32& serial, int& generation)
     return true;
 }
 
-bool liveVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals)
+namespace
 {
-    const Drawn* found = drawnOf(num);
-    if (!found || found->frame < host_framecount - 2 || !found->model || found->model->type != mod_alias ||
-        found->bones <= 0)
+// Entity num's .mdl rest vertices skinned one by one with the bones it is drawn with (liveVertices, livePoints).
+struct LiveSkin
+{
+    const Drawn*      d{nullptr};
+    const Rig*        rig{nullptr};
+    const aliashdr_t* sh{nullptr};
+    const trivertx_t* rest{nullptr}; // pose 0
+
+    // False: not drawn on the authored rig lately, or no .mdl vertices to read.
+    [[nodiscard]] bool find(int num)
     {
-        return false;
+        d = drawnOf(num);
+        if (!d || d->frame < host_framecount - 2 || !d->model || d->model->type != mod_alias || d->bones <= 0)
+        {
+            return false;
+        }
+        rig = rigFor(d->model);
+        sh  = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(d->model)));
+        if (!rig || !sh || sh->poseverttype != aliashdr_t::PV_QUAKE1 || !sh->vertexes || sh->numverts <= 0)
+        {
+            return false;
+        }
+        rest = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(sh) + sh->vertexes);
+        return true;
     }
-    const Drawn& d   = *found;
-    const Rig*   rig = rigFor(d.model);
-    const auto*  sh  = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(d.model)));
-    if (!rig || !sh || sh->poseverttype != aliashdr_t::PV_QUAKE1 || !sh->vertexes || sh->numverts <= 0)
+
+    [[nodiscard]] const float* skinOf(int bone) const // (3x4 rows, as the renderer's)
     {
-        return false;
+        return d->skin + za::clamp(bone, 0, d->bones - 1) * 12;
     }
-    const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(sh) + sh->vertexes); // pose 0: rest
-    const auto place = [&](int bone, const glm::vec3& r)
+    [[nodiscard]] glm::vec3 place(int bone, const glm::vec3& r) const
     {
-        const float* o = d.skin + za::clamp(bone, 0, d.bones - 1) * 12; // (3x4 rows, as the renderer's)
+        const float* o = skinOf(bone);
         return glm::vec3{o[0] * r.x + o[1] * r.y + o[2] * r.z + o[3],
                          o[4] * r.x + o[5] * r.y + o[6] * r.z + o[7],
                          o[8] * r.x + o[9] * r.y + o[10] * r.z + o[11]};
-    };
+    }
     // (a normal: the bone's linear part on the rest normal, blended as the place is; its length left to the caller)
-    const auto turn = [&](int bone, const glm::vec3& n)
+    [[nodiscard]] glm::vec3 turn(int bone, const glm::vec3& n) const
     {
-        const float* o = d.skin + za::clamp(bone, 0, d.bones - 1) * 12;
+        const float* o = skinOf(bone);
         return glm::vec3{o[0] * n.x + o[1] * n.y + o[2] * n.z,
                          o[4] * n.x + o[5] * n.y + o[6] * n.z,
                          o[8] * n.x + o[9] * n.y + o[10] * n.z};
-    };
-    out.resize(static_cast<za::SizeT>(sh->numverts));
-    if (normals)
-    {
-        normals->resize(static_cast<za::SizeT>(sh->numverts));
     }
-    for (int v = 0; v < sh->numverts; v++)
+
+    // Vertex `v`; its normal too where asked for.
+    [[nodiscard]] glm::vec3 vertex(int v, glm::vec3* normal) const
     {
-        const trivertx_t& t = tv[v];
+        const trivertx_t& t = rest[v];
         const glm::vec3   r{t.v[0] * sh->scale[0] + sh->scale_origin[0],
                             t.v[1] * sh->scale[1] + sh->scale_origin[1],
                             t.v[2] * sh->scale[2] + sh->scale_origin[2]};
-        const glm::vec3   rn{r_avertexnormals[t.lightnormalindex][0],
-                             r_avertexnormals[t.lightnormalindex][1],
-                             r_avertexnormals[t.lightnormalindex][2]};
         const Weights* w = v < static_cast<int>(rig->weights.size()) ? &rig->weights[static_cast<za::SizeT>(v)] : nullptr;
-        glm::vec3 at{0.f}, n{0.f};
+        glm::vec3 at{0.f};
         float     sum = 0.f;
         for (int i = 0; w && i < w->n; i++)
         {
             at += w->w[i] * place(w->bone[i], r);
-            n += w->w[i] * turn(w->bone[i], rn);
             sum += w->w[i];
         }
-        out[static_cast<za::SizeT>(v)] = sum > 0.f ? at / sum : place(0, r); // (unweighted: bone 0, as its copy draws it)
-        if (normals)
+        if (normal)
         {
-            (*normals)[static_cast<za::SizeT>(v)] = sum > 0.f ? n / sum : turn(0, rn);
+            const glm::vec3 rn{r_avertexnormals[t.lightnormalindex][0],
+                               r_avertexnormals[t.lightnormalindex][1],
+                               r_avertexnormals[t.lightnormalindex][2]};
+            glm::vec3       n{0.f};
+            for (int i = 0; w && i < w->n; i++)
+            {
+                n += w->w[i] * turn(w->bone[i], rn);
+            }
+            *normal = sum > 0.f ? n / sum : turn(0, rn);
         }
+        return sum > 0.f ? at / sum : place(0, r); // (unweighted: bone 0, as its copy draws it)
+    }
+};
+} // namespace
+
+bool liveVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals)
+{
+    LiveSkin skin;
+    if (!skin.find(num))
+    {
+        return false;
+    }
+    const auto count = static_cast<za::SizeT>(skin.sh->numverts);
+    out.resize(count);
+    if (normals)
+    {
+        normals->resize(count);
+    }
+    for (za::SizeT v = 0; v < count; v++)
+    {
+        out[v] = skin.vertex(static_cast<int>(v), normals ? &(*normals)[v] : nullptr);
+    }
+    return true;
+}
+
+bool livePoints(int num, const int* vertices, int count, glm::vec3* out)
+{
+    LiveSkin skin;
+    if (!skin.find(num))
+    {
+        return false;
+    }
+    for (int i = 0; i < count; i++)
+    {
+        if (vertices[i] < 0 || vertices[i] >= skin.sh->numverts)
+        {
+            return false;
+        }
+        out[i] = skin.vertex(vertices[i], nullptr);
     }
     return true;
 }

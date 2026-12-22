@@ -180,6 +180,8 @@ void drawInfo(); // vr_rig2_draw_info: the drawn subject's models (its .mdl, the
 // (The model collisions: vr_modelcollide.cpp, the hands held out of a live grunt as drawn.) `normals`: each vertex's rest
 // normal turned likewise (model space, not unit length: the bones' blend; the precise hits' growth, drawnpose::armedMesh).
 bool liveVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals = nullptr);
+// `count` of those vertices alone. False: as liveVertices, or it has no such vertex.
+[[nodiscard]] bool livePoints(int num, const int* vertices, int count, glm::vec3* out);
 // What liveVertices(num) would make its vertices of: the Drawn it uses (its publish's serial: the bones, the model) and
 // its rig's generation (the weights). False: liveVertices finds none (not drawn on it lately). The same key, the same
 // vertices (drawnpose::armedMesh keeps them by it).

@@ -586,6 +586,13 @@ bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* norma
     return false;
 }
 
+bool armedPoints(int num, const int* vertices, int count, glm::vec3* out)
+{
+    if (const auto* h = clientview::viewSink.get(); h && h->drawnposeArmedPoints)
+        return h->drawnposeArmedPoints(num, vertices, count, out);
+    return false;
+}
+
 bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
 {
     if (const auto* h = clientview::viewSink.get(); h && h->drawnposeArmedMeshView)

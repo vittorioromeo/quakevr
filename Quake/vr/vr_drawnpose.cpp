@@ -114,6 +114,11 @@ struct UnkeyedMesh
 // seat-shared: a cache of the shared models (and its counter, its scratch)
 mem::Scratch<UnkeyedMesh> unkeyedMesh{"drawn pose unkeyed mesh"};
 
+// Whether entity num is drawn as armedMesh says (an armed humanoid alive on the authored rig); `memo`: its body made
+// already for this publish and placement (a frame's melee sweeps, shots and arm checks ask for the same body dozens of
+// times: the same vertices again), else null; `keyed`: whether `key` may keep it.
+[[nodiscard]] bool armedBody(int num, bool normals, MeshKey& key, bool& keyed, const MeshMemo*& memo);
+
 // Entity num's body as armedMesh makes it: the memo's (made into it if not yet), else unkeyedMesh's. False: none.
 [[nodiscard]] bool armedVertices(int                           num,
                                  bool                          normals,
@@ -192,12 +197,47 @@ bool armedMeshViewImpl(int num, const glm::vec3*& pos, const glm::vec3*& nor, za
     return true;
 }
 
+bool armedPointsImpl(int num, const int* vertices, int count, glm::vec3* out)
+{
+    MeshKey         key;
+    bool            keyed = false;
+    const MeshMemo* memo  = nullptr;
+    if (!armedBody(num, false, key, keyed, memo))
+    {
+        return false;
+    }
+    if (memo)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (vertices[i] < 0 || static_cast<za::SizeT>(vertices[i]) >= memo->pos.size())
+            {
+                return false;
+            }
+            out[i] = memo->pos[static_cast<za::SizeT>(vertices[i])];
+        }
+        return true;
+    }
+    glm::mat4 m;
+    if (!rig2::livePoints(num, vertices, count, out) || !livePlacement(num, m))
+    {
+        return false;
+    }
+    const glm::mat3 a{m};
+    const glm::vec3 t{m[3]};
+    for (int i = 0; i < count; i++)
+    {
+        out[i] = a * out[i] + t;
+    }
+    return true;
+}
+
 namespace
 {
-bool armedVertices(int num, bool normals, const za::Vector<glm::vec3>*& pos, const za::Vector<glm::vec3>*& nor, za::U32& build)
+bool armedBody(int num, bool normals, MeshKey& key, bool& keyed, const MeshMemo*& memo)
 {
-    build = 0u;
-    glm::mat4 m;
+    keyed = false;
+    memo  = nullptr;
     // (its own .mdl: while a frame draws it, between rig2::swapModels and restoreModels, cl_entities[num].model is its
     // skinned copy, armsWanted on which says no: Show Disarm Volumes drew its hand's hull from its animation frame
     // then, archive/ROUND23.md "The cyan hand hull off")
@@ -208,23 +248,39 @@ bool armedVertices(int num, bool normals, const za::Vector<glm::vec3>*& pos, con
     {
         return false;
     }
-    // Made already for this publish and placement (a frame's melee sweeps, shots and arm checks ask for the same body
-    // dozens of times): the same vertices again.
-    MeshKey key;
-    key.num          = num;
-    const bool keyed = rig2::liveKey(num, key.serial, key.generation) && livePlacement(num, key.m);
+    key.num = num;
+    keyed   = rig2::liveKey(num, key.serial, key.generation) && livePlacement(num, key.m);
     if (keyed)
     {
-        for (const MeshMemo& memo : armedMeshes.memos)
+        for (const MeshMemo& x : armedMeshes.memos)
         {
-            if (memo.key == key && (!normals || memo.hasNormals))
+            if (x.key == key && (!normals || x.hasNormals))
             {
-                pos   = &memo.pos;
-                nor   = &memo.nor;
-                build = memo.build;
-                return true;
+                memo = &x;
+                break;
             }
         }
+    }
+    return true;
+}
+
+bool armedVertices(int num, bool normals, const za::Vector<glm::vec3>*& pos, const za::Vector<glm::vec3>*& nor, za::U32& build)
+{
+    build = 0u;
+    glm::mat4       m;
+    MeshKey         key;
+    bool            keyed = false;
+    const MeshMemo* made  = nullptr;
+    if (!armedBody(num, normals, key, keyed, made))
+    {
+        return false;
+    }
+    if (made)
+    {
+        pos   = &made->pos;
+        nor   = &made->nor;
+        build = made->build;
+        return true;
     }
     za::Vector<glm::vec3>&       out        = unkeyedMesh.pos;
     za::Vector<glm::vec3>* const normalsOut = normals ? &unkeyedMesh.nor : nullptr;
