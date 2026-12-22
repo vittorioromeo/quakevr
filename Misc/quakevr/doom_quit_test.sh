@@ -10,7 +10,8 @@ source "$(dirname "$0")/qvrtest.sh"
 OUT=$(bash "$KIT/run.sh" "$AGENT" -Timeout 60 -Filter "^Doom: |exit=|TIMEOUT|DQ_" \
     -Script "map e1m1;wait30;vr_doom;wait200;vr_doom_restart;wait100;vr_doom_info;echo DQ_QUIT;toggleconsole;quit" 2>&1 | tr -d '\r')
 echo "$OUT" | grep -v "^$"
-check "$(grep -q "^Doom: .*started" <<< "$OUT" && echo 1 || echo 0)" "Doom started"
+# (The console wraps at its width: with a long folder's path "started" is on the next line. The lines read as one.)
+check "$(tr '\n' ' ' <<< "$OUT" | grep -qE "Doom: [^)]*\) +started" && echo 1 || echo 0)" "Doom started"
 check "$(grep -q "^Doom: running" <<< "$OUT" && grep -q DQ_QUIT <<< "$OUT" && echo 1 || echo 0)" "restarted while it ran, and running again"
 check "$(grep -q "^exit=0" <<< "$OUT" && ! grep -q TIMEOUT <<< "$OUT" && echo 1 || echo 0)" "the game quits with Doom running"
 verdict
