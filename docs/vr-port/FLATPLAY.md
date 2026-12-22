@@ -600,6 +600,12 @@ and now reads the main hand's counter (`VR_AmmoStat`, `Quake/vr/vr_server.cpp`),
 `bash Misc/quakevr/flathud_test.sh <agent>` (counts for the shotgun, the revolver, the grunt's shotgun and dual wielding;
 the layout's pieces found in screenshots by `flathud_check.py`).
 
+**Water and weapons reflect the room, as in a headset** (`vr_water_reflections`, `vr_weapon_reflections`; Quake/vr/vr_envmap.cpp).
+`VR_FlatRenderView` brings the same cube maps up to date before the view: the water's round the water nearest the camera, the
+weapons' round the hands. In splitscreen every player has their own; the players' cubes are drawn in turn, one player a frame, so
+no frame draws more of them than one player's does, and with four tiles a tile's reflections catch up with a move in 12 (water) to
+24 frames (weapons), not in 3 to 6.
+
 **The body presses the buttons it walks into.** `Quake/vr/vr_physics.cpp` lets a flatscreen player's body do the hand
 touch it does for an untracked player, whatever `vr_body_interactions` says.
 
