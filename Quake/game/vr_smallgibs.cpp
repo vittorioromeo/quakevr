@@ -9401,6 +9401,10 @@ void VR_SmallGib_Roll (Ent targ, Ent inflictor, Ent attacker, float xDamage, glm
 		}
 		// float sit = VR_SmallGib_Situation(kind);
 	}
+	if (gibblast::direct (targ))
+	{
+		n = qbi::max_ (n, 2.0f + qbi::floor (qbi::random () * 2.0f)); // (a rocket or a grenade going off on it: always)
+	}
 	sit = qc::VR_SmallGib_Situation (kind);
 	// float mult = VR_SmallGib_Mult(targ, FALSE); // its own vr_smallgibs_mult_<monster> (1: as every other monster)
 	mult = qc::VR_SmallGib_Mult (targ, G->cVR_OffHand);

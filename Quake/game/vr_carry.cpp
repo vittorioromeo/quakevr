@@ -7346,7 +7346,7 @@ void VR_Gore_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	// float kind = 0;
 	kind = 0.0f;
 	// if(VR_Hit_Blast(inflictor, attacker))
-	t0 = qc::VR_Hit_Blast (inflictor, attacker) != 0.0f;
+	t0 = gibblast::direct (targ) || qc::VR_Hit_Blast (inflictor, attacker) != 0.0f;
 	if (QI (t0))
 	{
 		// kind = 2;

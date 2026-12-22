@@ -473,7 +473,7 @@ vr_shootlights|1|World|Shootable Lights|Advanced Settings > World > Shootable Li
 @page|1|Gore||Advanced Settings > Gore
 vr_gore_preset|1|Gore|Gore Preset|Advanced Settings > Gore > Gore Preset
 vr_gore|1|Gore|Gore|Advanced Settings > Gore > Gore
-vr_blood_amount|1|Gore|Hit Blood|Advanced Settings > Gore > Hit Blood
+vr_blood_amount|1|Gore|Blood Amount|Advanced Settings > Gore > Blood Amount
 vr_gore_sound|1|Gore|Gore Volume|Advanced Settings > Gore > Gore Volume
 vr_gore_sound_choke|1|Gore|Gore Sounds: Chokes|Advanced Settings > Gore > Gore Sounds: Chokes
 vr_gore_sound_drips|2|Gore|Gore Sounds: Drips Heard|Advanced Settings > Gore > Gore Sounds: Drips Heard

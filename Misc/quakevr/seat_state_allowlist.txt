@@ -454,6 +454,7 @@ Quake/game/vr_weaponinst.cpp|identChanges ServerCounter Inventory guard violatio
 Quake/game/vr_carry.cpp|thrownStrikeLast SharedWorld The server test observes the latest strike on the current map.
 Quake/game/vr_carry.cpp|gibBurstQuiet SharedWorld Synchronous server effect suppression during a single call.
 Quake/game/player.cpp|blastNow SharedWorld the blast hurting a victim now, its gibs' direction; one simulation event at a time
+Quake/game/player.cpp|directNow SharedWorld who a rocket or a grenade is going off on now; one simulation event at a time
 Quake/game/vr_armedgrunt_shot.cpp|agsShotFrom SharedWorld Nested server traces save and restore the active originator.
 Quake/game/vr_melee_bash.cpp|flatStompHit SharedWorld Server contact processing flags one synchronous effect call.
 Quake/game/vr_reload.cpp|reloadFreeGunOn SharedWorld The current synchronous swap saves and restores the entity in scope.

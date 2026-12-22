@@ -18194,3 +18194,31 @@ The user's splitscreen session and flat tutorial playthrough, four reports:
   HEADSET (64) is not shown in flat play. Entities only: every other lump of both BSPs is byte for byte as it was.
 
 Built with the source checks; not run. `tutorial_steps_test.sh` is changed to match and has not been run either.
+
+## gore7: particle multipliers, mist sizes, direct hits, the flow's gravity, sawn corpses (2026-12-22)
+
+- **Blood particles**: `vr_blood_amount` (Blood Amount) 0.65, was 1, now also the streams' and the gore's single drops (by
+  chance, so above 1 only the hits' and the trails'); new `vr_blood_speed`, `vr_blood_size` (1). The mist goes by the
+  hit's own size, not by the amount. Preset Minimal: 0.4.
+- **Mist**: a small gib's, brain chunk's or stump's is as small as it is (`burst` had a least size of 0.7; the clouds had
+  one size). A little puff no longer stands for a big one 40 units off within 0.08 s. Blasts and gibbings 1.25 times as
+  big and as long (`vr_gore_mist_blast_size`, `_life`).
+- **Direct hits** (`gibblast::DirectScope`: T_MissileTouch, GrenadeTouch, the multi and proximity grenades): a rocket's own
+  damage was a projectile's, not a blast's: a nail's wound, no burst of mist, no limb. Now a blast's at the point struck;
+  its crater 1.25 (`vr_gore_direct_dents`), at least 2 small gibs, and a kill rolls `vr_gore_direct_limbs` (0.75): the
+  limb nearest surely, the others by `vr_limbs_blast_chance`; else none, and the body gibs as before.
+- **Flow**: its steps, its marks' growth and its age go by `sv_gravity` / 800 (0..4; at 0 it stands still).
+- **Chainsaw, drill**: `vr_gore_saw_gib_time` (2 s) held in a corpse gibs it whole; a limb or the head off, or 0.5 s out of
+  it, starts it again (`.vr_saw_worn`, `.vr_saw_worn_at`). Not through unbroken armour.
+
+## agdrill: the drill and Dwell's weapons for armed humanoids (2026-12-22)
+
+New codes (`VR_AG_Decode`): 107 the drill, 108 Dwell's Rotary Shotgun, 109 its Crystal Lance (both with Dwell's data). In
+the toolgun's weapon list and as a map's `weapon`; not in the random pool nor the replacements.
+
+- **Drill**: the chainsaw's id with its flag, so its model, cut, damage, grip, drop and fuel were there already.
+  `VR_AGP_Saw` played the chainsaw's sounds by name: now the drill's (`VR_Saw_MonsterSound`; one loop, not yours made of
+  layers); its bit turns through the model's spin frames while it revs; its smoke comes off its own pipe. It is held and
+  swung as the chainsaw is (the Chainsaw row of Weapon Holds).
+- **Dwell's**: the record's `wi_dwvar` (`VR_AG_DecodedInst`), which the shot, the name, the drawn model and the drop
+  already took. The lance shoots each 1.4 s (yours), not as a beam, has no charge-up to see, and never pairs.

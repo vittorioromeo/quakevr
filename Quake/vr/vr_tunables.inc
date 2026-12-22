@@ -4404,3 +4404,10 @@ QVR_TUNABLE(vr_gore_gib_ribbon_stain_gap, "0.065") // seconds between world geom
 QVR_TUNABLE(vr_gore_mist_haze_life, "1.0") // lifetime multiplier for lingering impact mist haze clouds
 QVR_TUNABLE(vr_gore_mist_haze_size, "1.0") // puff size multiplier for lingering impact mist haze clouds
 QVR_TUNABLE(vr_gore_mist_haze_drops, "1.0") // count multiplier for suspended micro-aerosol droplets in impact mist
+QVR_TUNABLE(vr_gore_mist_blast_size, "1.25") // a blast's and a gibbing's mist: its size, times the rest's
+QVR_TUNABLE(vr_gore_mist_blast_life, "1.25") // ... how long it lingers, times the rest's
+
+// Gore > Direct Hits and Sawn Corpses
+QVR_TUNABLE(vr_gore_direct_dents, "1.25") // a rocket or a grenade going off on a body: its crater's width and depth, times a blast's
+QVR_TUNABLE(vr_gore_direct_limbs, "0.75") // ... the chance its kill pops limbs off (the nearest surely) rather than gib the body whole
+QVR_TUNABLE(vr_gore_saw_gib_time, "2") // seconds the chainsaw or the drill held in a corpse gibs it whole; a limb coming off starts it again (0: never)

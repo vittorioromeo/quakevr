@@ -695,8 +695,15 @@ lightcache_t shadeLight{}; // shadeAt's light lookup (the client's frame)
 // frame (a gib bursting sends eight) make one bleed's clouds. Optionally none close to the eyes (vr_gore_mist_near; 0,
 // the default: made at the camera too, his note 2026-11-10, the drawing's near fade his choice): the player's own
 // bleeding is not in his face.
-glm::vec3 lastMistOrg{0.f}; // the last clouds' place and time
+glm::vec4 lastMistOrg{0.f}; // the last clouds' place, their size (w) and their time
 double    lastMistTime = -1.0;
+
+// How big a bleed's clouds are, of the usual: a small gib's or a brain chunk's burst (a few drops: QC VR_BloodMist)
+// makes small ones.
+float mistScale(int count)
+{
+    return count >= 8 ? 1.f : za::clamp(static_cast<float>(count) / 12.f, 0.3f, 1.f);
+}
 
 void mist(const glm::vec3& org, const glm::vec3& dir, int count, bool wet)
 {
@@ -711,14 +718,15 @@ void mist(const glm::vec3& org, const glm::vec3& dir, int count, bool wet)
     {
         return;
     }
-    if (cl.time == lastMistTime && glm::distance(org, lastMistOrg) < 24.f)
+    const float small = mistScale(count);
+    if (cl.time == lastMistTime && glm::distance(org, glm::vec3{lastMistOrg}) < 24.f && small <= lastMistOrg.w)
     {
         return;
     }
     lastMistTime = cl.time;
-    lastMistOrg  = org;
+    lastMistOrg  = glm::vec4{org, small};
 
-    const float     size   = za::max(0.05f, vr_gore_mist_size.value);
+    const float     size   = za::max(0.05f, vr_gore_mist_size.value) * small;
     const float     life   = za::max(0.2f, vr_gore_mist_life.value);
     const float     speed  = za::max(0.f, vr_gore_mist_speed.value);
     const float     dark   = za::clamp(vr_gore_mist_dark.value, 0.f, 1.f);

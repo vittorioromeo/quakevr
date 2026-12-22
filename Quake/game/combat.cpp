@@ -1452,6 +1452,12 @@ float VR_Hit_Blast (Ent xInflictor, Ent xAttacker)
 	return t0 && t1;
 }
 
+// A blast's hit on `targ`: VR_Hit_Blast's, or the rocket's or grenade's own that went off on it.
+static bool blastOn (Ent targ, Ent inflictor, Ent attacker)
+{
+	return gibblast::direct (targ) || qc::VR_Hit_Blast (inflictor, attacker) != 0.0f;
+}
+
 // combat.qc:127
 void VR_Hit_Where (Ent xTarg, Ent xInflictor, Ent xAttacker, glm::vec3 xDir)
 {
@@ -1463,7 +1469,7 @@ void VR_Hit_Where (Ent xTarg, Ent xInflictor, Ent xAttacker, glm::vec3 xDir)
 	// vector mid = (xTarg.absmin + xTarg.absmax) * 0.5;
 	mid = (E (xTarg)->absmin + E (xTarg)->absmax) * 0.5f;
 	// if(VR_Hit_Blast(xInflictor, xAttacker))
-	t0 = qc::VR_Hit_Blast (xInflictor, xAttacker) != 0.0f;
+	t0 = blastOn (xTarg, xInflictor, xAttacker);
 	if (t0)
 	{
 		// vector at = xInflictor.origin;
@@ -3254,7 +3260,7 @@ float VR_Corpse_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		// if(hit_kind == QVR_HITKIND_SPLASH)
 	}
 s90050:
-	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_ || gibblast::direct (targ))
 	{
 		// VR_Limb_BlastPops(targ, FALSE);
 		qc::VR_Limb_BlastPops (targ, G->cVR_OffHand);

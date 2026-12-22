@@ -3,6 +3,7 @@
 #include "vr_gfxpresets.hpp"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_flat.hpp"
+#include "cvars/vr_cvars_blood.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
