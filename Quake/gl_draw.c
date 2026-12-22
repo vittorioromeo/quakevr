@@ -149,7 +149,7 @@ static guivertex_t batchverts[4 * MAX_BATCH_QUADS];
 static GLushort batchindices[6 * MAX_BATCH_QUADS];
 
 glcanvas_t glcanvas;
-// QVR BEGIN: the flat screen's VR menu panel and the menus' recolour (VR_MenuFlatViewport, vr_menu_recolor)
+// QVR BEGIN: the flat screen's VR menu panel and the menus' recolour (VR_MenuFlatViewport, Draw_SetMenuRecolor)
 static qboolean glcanvas_menupanel; // QVR: the viewport is the flat screen's VR menu panel (VR_MenuFlatViewport)
 
 static float draw_menurecolor[4];			// QVR: the gui shader's MenuRecolor (Draw_SetMenuRecolor): zero while off
@@ -704,7 +704,7 @@ static void Draw_SetBlending (unsigned blend)
 	glcanvas.blendmode = blend;
 }
 
-#include "vr/iw/gl_draw_menurecolor.c" // QVR: the menus' recolour (vr_menu_recolor) (moved out as it was)
+#include "vr/iw/gl_draw_menurecolor.c" // QVR: the menus' recolour (moved out as it was)
 /*
 ================
 GL_SetCanvasColor

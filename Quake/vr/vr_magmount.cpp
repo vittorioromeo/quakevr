@@ -45,7 +45,7 @@ constexpr MagMount magMounts[] = {
      {11.6f, 5.7f, 4.5f},
      QVR_WELL_OFFSETS(adplasma),
      2},
-    // The nail pistol's, up its grip (make_nailpistol_mags.py: its top 0.468 0 2.201 in the Body's frame, out along the
+    // The nail pistol's, up its grip (its top 0.468 0 2.201 in the Body's frame, out along the
     // grip's lean, 12 degrees back): no receiver drawn (the grip is its well: `well` none).
     {modelmeta::Id::VNailPistol,
      "progs/vr_mag_on_v_nailpistol.mdl",

@@ -789,7 +789,7 @@ int NET_PortCheck (void)
 static const char *const portCheckBriefs[] = {"not checked", "checking", "reachable", "NOT REACHABLE", "unknown", "unknown",
 	"unknown"};
 
-// QVR: (the port check) as text: `brief` the net HUD's ("port 26000 reachable"), else the Host Game page's and
+// QVR: (the port check) as text: `brief` the net HUD's ("port 26000 reachable"), else the New Game page's and
 // vr_mp_roomcode's ("Port 26000: reachable"). (roomsvc, 2026-12-04: "unknown (room service off)" told him nothing --
 // his vr_mp_room was 0; each case now says what happened and what to do: the setting, the service's name, its silence.)
 const char *NET_PortCheckText (qboolean brief)

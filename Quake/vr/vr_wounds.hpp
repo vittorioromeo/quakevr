@@ -4,7 +4,7 @@
 // Every monster, player and corpse drawn with an alias model gets, on its first wound, a mask of its own in its skin's
 // layout (a layer of one texture array: 256 x 256 at most, the skin's shape, the skin's size when it is smaller): red
 // blood, green char, blue wetness, alpha heat (a fresh burn's embers). The server says where a model was hit, by what,
-// how hard (QVR_SVC_WOUND: QC/vr_wounds.qc), and how high the liquid it stands in comes up it; the client draws the
+// how hard (QVR_SVC_WOUND: Quake/game/vr_wounds.cpp), and how high the liquid it stands in comes up it; the client draws the
 // model as it is at that moment into its mask, laid out by its skin's coordinates, and each texel takes what the
 // splats paint at the model's surface there -- by distance in the world, so a wound goes across the skin's seams as it
 // goes across the model (r_alias.c's R_PaintAliasWounds, gl_shaders.h's wound_paint_fragment_shader). The model's

@@ -108,7 +108,7 @@ using namespace qvr::physics::detail;
 namespace
 {
 
-// QC constants (QC/defs.qc, QC/vr_defs.qc).
+// The game code's constants (plain numbers in Quake/game).
 constexpr int   FL_EASYHANDTOUCH    = 8192;
 constexpr int   VRBITS0_TELEPORTING = 1 << 0;
 constexpr float HAND_OFF            = 0.f;
@@ -1694,11 +1694,11 @@ extern "C" float* VR_MoveAngles(edict_t* ent, float* fallback)
     return head ? head : fallback;
 }
 
-// Compatibility mode (a mod's progs): its weapons fire from the player's origin plus '0 0 16'
-// (rockets 8 units further along the aim; bullets at 70% of the player's height) in the aim's
-// direction, which is the hand's (.v_angle). While PlayerPostThink runs its weapon code, the
-// player is moved -- not relinked: nothing touches it, and traces skip it anyway -- so that
-// point is the main hand's muzzle; then moved back.
+// Compatibility mode (unused now: a mod's own progs.dat is refused, vr_qccpp.cpp): a mod's weapons fire from the
+// player's origin plus '0 0 16' (rockets 8 units further along the aim; bullets at 70% of the player's height) in the
+// aim's direction, which is the hand's (.v_angle). While PlayerPostThink runs its weapon code, the player is moved --
+// not relinked: nothing touches it, and traces skip it anyway -- so that point is the main hand's muzzle; then moved
+// back.
 namespace
 {
 struct PostThinkShift

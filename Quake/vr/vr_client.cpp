@@ -188,7 +188,7 @@ namespace
 // seat-shared: a random stream (the old particles' colours)
 za::U32 puffState = 0x9E3779B9u;
 
-// QC/vr_defs.qc QVR_VRBITS0_*.
+// The game code's QVR_VRBITS0_*.
 enum VrBits0 : int
 {
     VRBITS0_TELEPORTING           = 1 << 0,
@@ -1906,7 +1906,7 @@ extern "C" int VR_ParseBeamEntity(int ent)
     }
     if (!(cl.protocolflags & PRFL_QUAKEVR_PROGS))
     {
-        // Another mod's progs (compatibility mode) send no beam id; still keep Ironwail from
+        // A server that isn't Quake VR's sends no beam id; still keep Ironwail from
         // snapping the player's beam to the view: it starts at the gun (vr_compat_muzzle), the
         // main hand's (beam id 1).
         return ent | (2 << 16);

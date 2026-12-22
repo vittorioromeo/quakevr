@@ -84,9 +84,9 @@ namespace
 using geom::pi;
 constexpr float clavicleFrom = 60.f; // ... lifted with the arm above this (degrees from hanging)
 constexpr float clavicleFwd  = 30.f; // ... brought forward with a reach forward of the side by more than this (degrees)
-constexpr glm::vec3 coneAxis{0.5f, 0.7f, -0.3f}; // vr_agarms_limits: the shoulder's range's middle (the left's; chest space)
+constexpr glm::vec3 coneAxis{0.5f, 0.7f, -0.3f}; // the shoulder's range's middle (the left's; chest space)
 constexpr float limitWeight = 30.f; // ... an elbow's cost of each radian past them squared (10 degrees: 0.9, a wrist's 55)
-constexpr float armClearShare = 0.4f; // vr_agarms_arm_clear: the upper arm kept this share of its skin's radius out of the torso
+constexpr float armClearShare = 0.4f; // the upper arm kept this share of its skin's radius out of the torso
 constexpr float armClearSlack = 0.5f; // ... still in by more than this (units) after its elbow's choice: its wrist turned out,
 constexpr float armClearMost = 20.f; // ... at most this much (degrees)
 constexpr float armClearHeldMost = 6.f; // ... a hand on a weapon or its grip at most this much (its grip kept: a tucked arm reads better)
@@ -112,7 +112,7 @@ struct Circle
 const Circle elbowCircle;
 
 constexpr glm::vec3 hangDir{0.3f, 0.15f, -1.f}; // a free arm's wrist from its shoulder (chest space; the left's, y mirrored)
-constexpr float hangOut = 0.35f; // ... its y with vr_agarms_arm_clear (the rest pose's upper arms' 18 degrees out)
+constexpr float hangOut = 0.35f;                // ... its y (the rest pose's upper arms' 18 degrees out)
 constexpr glm::vec3 elbowPref{-0.3f, 0.45f, -1.f}; // an elbow's way from its shoulder: down, out, a little back (the left's)
 // The natural arm solve (rigauto1, solveArmOnce): its
 constexpr float natRefArm = 16.f; // the unit costs (shoulder, last place, body) made for this arm (upper + forearm); each scaled to its own
@@ -132,21 +132,21 @@ constexpr float natBendAt = 0.9f; // the hand's whole bend (its twist left too) 
 constexpr float natSkinShare = 0.8f; // the upper arm's lower half kept this share of its skin's radius out of the torso,
 constexpr float natSkinWeight = 3.f; // ... the body's cost this many times (the bone's line alone let the skin in)
 // (solveArm's retry: its inner skin's depth weighed vr_agarms_skin_retry_weight times bodyWeight: skinretry2)
-constexpr float bodyClear = 0.5f; // vr_agarms_body: the arms kept this clear of the body's proxies (units),
+constexpr float bodyClear = 0.5f; // the arms kept this clear of the body's proxies (units),
 constexpr float bodyWeight = 0.3f; // ... the elbow's cost of each unit in squared (a unit in: as much as 30 degrees of wrist)
 constexpr float handClear = 1.0f; // ... a hand (its wrist and grip) pushed out to this clear of them
 constexpr float secondSlack = 0.05f; // vr_agarms_second_hold: a second grip held is let go only this share of the arm further,
 constexpr float secondBendSlack = 15.f; // ... or its wrist bent this much (degrees) past where it is taken
 constexpr float authoredWristMore = 10.f; // the authored rig's wrist (its forearm to the wrist, the hand a bone) bends this
                                           // much more onto a second grip (its forearm takes half the twist: vr_rig2_forearm_twist)
-constexpr float jumpEase = 2.f; // vr_agarms_jump_ease: a goal's wrist jumping more than this (its second difference on the chest, units at 90 Hz)
+constexpr float jumpEase = 2.f; // a goal's wrist jumping more than this (its second difference on the chest, units at 90 Hz)
 constexpr float jumpEaseRate  = 100.f; // ... eased into over its size over this (seconds: units / this),
 constexpr float jumpEaseLeast = 0.06f; // ... at least (a kick stays crisp)
 constexpr float jumpEaseMost  = 0.25f; // ... at most
 constexpr float strikeWrist = 1.f; // Targets::strike: the share of the wrist's turn back left out (1: its weapon's turn the goal's)
 constexpr float secondDwell = 0.5f; // ... nor taken or let go again within this (seconds)
 constexpr float secondEase = 0.25f; // ... taken and let go over this (seconds; the hand round the shoulder, not through the body)
-constexpr float reachFar  = 1.6f; // vr_agarms_reach_ease: a weapon lying this many arm's lengths off: the hand hanging,
+constexpr float reachFar  = 1.6f;  // a weapon lying this many arm's lengths off: the hand hanging,
 constexpr float reachNear = 1.15f; // ... this near: reaching for it wholly
 
 constexpr int maxEnts  = rigpose::maxArmedPosed;
@@ -168,7 +168,7 @@ int oldWaysBits = 0; // seat-shared: agarms::setOldWays (the arms' motion test's
 constexpr int oldWaysBits = 0;
 #endif
 
-// (meleesmooth) The wrist's turn out of the torso (vr_agarms_arm_clear) changes at most this fast (radians a second:
+// (meleesmooth) The wrist's turn out of the torso changes at most this fast (radians a second:
 // a twelve-unit reach's wrist 6 units a second). Its upper arm's skin crossing into the torso between two frames
 // took the hand, and its weapon, 0.7-1.1 units at once, and back as it left: the running knight's shaking hand.
 constexpr float clearRate = 0.5f;
@@ -229,7 +229,7 @@ struct Ent
     double         held2At{0.0}; // ... when it last changed
     rigpose::Rigid grip2Rel;     // ... the off hand on it last (chest space): let go by QC, eased out from there
     bool           haveGrip2{false};
-    // vr_agarms_jump_ease: each hand's goal's wrist on the chest (the last two), its drawn hand on the chest, its ease
+    // A jump eased: each hand's goal's wrist on the chest (the last two), its drawn hand on the chest, its ease
     rigpose::Rigid drawnRel[2];
     bool           haveDrawn[2]{false, false};
     // drawnHandFromHead: each drawn hand less its head's middle (model space), the frame it was drawn in (-1 none)
@@ -607,9 +607,9 @@ struct ArmOut
     glm::vec3      S{0.f}; // its shoulder joint now (on the clavicle)
     float swing{0.f}; // its upper arm's angle off its shoulder's cone's axis, its twist from its rest pose's (degrees,
     float twist{0.f}; // ... either way)
-    float limited{0.f}; // its wrist brought towards its shoulder's cone (units: out of reach within its limits)
-    float tooNear{0.f}; // (rigsolve3: of miss, its wrist moved out from nearer its shoulder than its elbow folds)
-    float armIn{0.f}; // vr_agarms_arm_clear: its upper arm still in the torso (units past its clearance), the way out,
+    float limited{0.f};     // its wrist brought towards its shoulder's cone (units: out of reach within its limits)
+    float tooNear{0.f};     // (rigsolve3: of miss, its wrist moved out from nearer its shoulder than its elbow folds)
+    float armIn{0.f};       // its upper arm still in the torso (units past its clearance), the way out,
     glm::vec3 armPush{0.f}; // ... how far from the shoulder that is (units)
     float     armAt{0.f};
     int       armPart{-1}; // (vr_agrunt_ik_debug 6: the proxy its deepest vertex is in, agbody::Part, and where)
@@ -640,7 +640,7 @@ struct Limits
     float                wristMore{0.f};   // degrees its wrist bends past vr_agarms_wrist_most (Skin's)
     float                clavShare{0.f};   // vr_agarms_clavicle, _most (degrees)
     float                clavMost{0.f};
-    bool                 limits{false}; // vr_agarms_limits: the shoulder's cone and twist (radians) kept
+    bool                 limits{false}; // the shoulder's cone and twist (radians) kept
     float                cone{0.f}, twistMost{0.f};
     const glm::vec3*     rest{nullptr};
     bool                 clearWrist{
@@ -802,7 +802,7 @@ ArmOut solveArmOnce(const Side&      sd,
     const glm::vec3 axisNow = coneAxisNow(s, o.K.rot);
     if (lim.limits)
     {
-        // vr_agarms_limits: a wrist so far off the shoulder's range that no elbow round its circle keeps the upper arm in
+        // A wrist so far off the shoulder's range that no elbow round its circle keeps the upper arm in
         // the cone (its reach line further off the cone's axis than the cone and the upper arm's angle off the reach line)
         // is brought round towards it at its distance: the hand eases off its goal (its weapon with it), the arm whole.
         const float     off    = za::acos(za::clamp(glm::dot(dir, axisNow), -1.f, 1.f));
@@ -879,7 +879,7 @@ ArmOut solveArmOnce(const Side&      sd,
     {
         float wrist, pole, shoulder, prev, body, limit;
     };
-    // (vr_agarms_limits: the rest's upper arm and hinge on the clavicle now: an elbow's twist is its hinge's angle about
+    // (The rest's upper arm and hinge on the clavicle now: an elbow's twist is its hinge's angle about
     // the upper arm from the rest's carried along the shortest arc onto it, as shoulderPast's swing-twist, cheaper)
     const glm::vec3 uK = o.K.rot * glm::normalize(sd.E - sd.S), hK = o.K.rot * sd.hinge;
     const float     coneCos = za::cos(lim.cone), twistCos = za::cos(lim.twistMost);
@@ -969,8 +969,8 @@ ArmOut solveArmOnce(const Side&      sd,
     {
         float body = 0.f;
         {
-            // (vr_agarms_body: the elbow, the forearm's middle and the upper arm's lower half out of the torso, the
-            // pelvis and the head, a little clear of them; vr_agarms_arm_clear: the upper arm's skin, not only its
+            // (The elbow, the forearm's middle and the upper arm's lower half out of the torso, the
+            // pelvis and the head, a little clear of them; the upper arm's skin, not only its
             // bone's line: its middle kept some of its radius out of the torso)
             float dep = agbody::depthIn(*lim.body, E, bodyClear);
             dep       = za::max(dep, agbody::depthIn(*lim.body, (E + W1) * 0.5f, bodyClear));
@@ -1230,7 +1230,7 @@ ArmOut solveArmOnce(const Side&      sd,
     if (lim.body && lim.clearWrist && lim.rest &&
         agbody::depthIn(*lim.body, S1 + (E1 - S1) * 0.6f, sd.armR + armClearSlack) > 0.f) // (its bone's middle near the body)
     {
-        // (vr_agarms_arm_clear: how far the chosen upper arm's skin is still in the torso, and the way out: solveArm;
+        // (How far the chosen upper arm's skin is still in the torso, and the way out: solveArm;
         // its inner side's few vertices, those nearest the chest's line at rest)
         constexpr int inMost = 8; // (Side::upperIn's most)
         float         deps[inMost], ats[inMost];
@@ -1305,7 +1305,7 @@ ArmOut solveArmTurnBack(
     const Limits&    lim,
     const ArmOut&    o);
 
-// An arm solved (solveArmOnce); vr_agarms_arm_clear: one whose upper arm is still in the torso however its elbow turns
+// An arm solved (solveArmOnce); one whose upper arm is still in the torso however its elbow turns
 // (a straight arm by its side, a hand across the chest) has its wrist turned about the shoulder out of it, the hand
 // easing off its goal (its weapon with it), and is solved again.
 ArmOut solveArmClear(const Side&      sd,
@@ -1910,7 +1910,7 @@ bool solvePrepare(SolveJob& j)
     {
         st->on = 0.01f;
     }
-    // The robust solve's limits (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies (vr_agarms_body),
+    // The robust solve's limits (archive/ROUND22.md, "Armed humanoids in motion"): the body's proxies,
     // the elbow's swing a frame (vr_agarms_elbow_rate).
     const agbody::Proxies* px = agbody::of(e->model, rig, m->chest, m->torsoSides, m->torsoWide);
     j.haveBody                = px != nullptr;
@@ -1933,7 +1933,7 @@ bool solvePrepare(SolveJob& j)
     lim.retryLast[0] = st->retryShare[0];
     lim.retryLast[1] = st->retryShare[1];
     // (the authored rig's shoulders at the arms' own joints, further out than the derived rig's: its clavicle
-    // takes vr_rig2_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
+    // takes vr_agarms_clavicle's share, a reach across the body or up brought by the shoulder girdle as well)
     lim.clavShare = za::clamp(vr_agarms_clavicle.value, 0.f, 1.f);
     lim.gunSoft   = t.aimHold ? 1.f : 0.f;
     if (t.strike && !(oldWaysBits & (32 | 64)))

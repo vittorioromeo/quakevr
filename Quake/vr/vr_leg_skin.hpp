@@ -25,7 +25,7 @@ struct Model
     int                   pelvis{-1};
     glm::vec3             P0{0.f};   // the pelvis's pivot (rest)
     float                 hipH{0.f}; // its hips over its soles (rest)
-    za::Vector<glm::vec4> row;       // each vertex's rest row (w set by restRow)
+    za::Vector<glm::vec4> row;       // each vertex's rest row (w set by restRows)
     za::Vector<glm::vec3> rest;
     za::Vector<int>       verts; // its legs' vertices
 };

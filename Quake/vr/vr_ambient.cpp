@@ -1834,7 +1834,7 @@ ankerl::unordered_dense::map<const entity_t*, GridCached> gridCache;
 // move every frame.)
 unsigned gridReadKeyValue = 0u; // seat-shared: the frame's light styles, one world
 int      gridReadKeyFrame = -1; // seat-shared: the host frame it was taken in
-int      gridAgainChecked = 0;  // seat-shared: r_perf_off 4096's reads compared (vr_model_light_grid_check prints them)
+int      gridAgainChecked = 0;  // seat-shared: r_perf_off 4096's reads compared (vr_model_light_grid_info prints them)
 int      gridAgainBad     = 0;  // seat-shared: and those that differed
 
 [[nodiscard]] unsigned gridReadKey()

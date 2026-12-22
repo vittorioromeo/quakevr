@@ -152,7 +152,7 @@ static void QueueClear (dgrmqueue_t *q)
 // never sent to that port, so the probe gets in only through a forward (or a router that lets anything in): it arrives
 // -> reachable (anyone can join, a player behind a symmetric NAT too); ROOM_PROBING (the probe sent) and no probe
 // within ROOM_PROBE_WAIT -> not reachable (room codes still work for most players: hole punching); a version 2 service
-// (BADVERSION) or none -> unknown. NET_PortCheck* (net.h): the Host Game page, the net HUD, vr_mp_roomcode.
+// (BADVERSION) or none -> unknown. NET_PortCheck* (net.h): the New Game page, the net HUD, vr_mp_roomcode.
 #define ROOM_MAGIC	"QVRR"
 #define ROOM_VERSION	2
 #define ROOM_VERSION_PROBE	3	// (the port check's request only)

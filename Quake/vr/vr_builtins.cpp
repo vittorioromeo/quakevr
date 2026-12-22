@@ -774,7 +774,7 @@ void PF_floattext()
 }
 
 // ----------------------------------------------------------------------------
-// Map tips (func_vr_tip: QC/vr_tips.qc; see vr_tips.hpp)
+// Map tips (func_vr_tip: Quake/game/vr_tips.cpp; see vr_tips.hpp)
 
 [[nodiscard]] int tipHandle()
 {
@@ -1323,7 +1323,7 @@ mem::Reset serverWorldReset{"builtins", mem::ResetEvent::ServerWorld, mem::Reset
 
 } // namespace qvr::progs
 
-// The C++ QuakeC's cvar_hget (qccpp/qccpp_rt.h's qbi::cvar_hget, called straight): PF_cvar_hget's value.
+// The C++ QuakeC's cvar_hget (Quake/game/game_rt.h's qbi::cvar_hget, called straight): PF_cvar_hget's value.
 float VR_QC_CvarHGet(float h)
 {
     return qvr::progs::cvarHGet(h);

@@ -20,7 +20,7 @@ struct Side
     glm::vec3       K{0.f};                     // its clavicle's pivot (rest; vr_agarms_clavicle)
     float           armR{0.f}; // its upper arm's skin's radius about its bone (units; the solve keeps it off the body)
     za::Vector<int> upper;     // its upper arm's skin below the joint (the torso's measure, vr_agglitch)
-    za::Vector<int> upperIn;   // ... its inner side: the few nearest the chest's line (vr_agarms_arm_clear)
+    za::Vector<int> upperIn;   // ... its inner side: the few nearest the chest's line
     za::Vector<int> shEdges;   // ... the edges about its shoulder (vertex pairs: its stretch measured)
     za::Vector<int> part[3];   // armPart's: its hand, its forearm, its upper arm's top
 };
@@ -31,13 +31,13 @@ struct Skin
     int                   kind{-1}; // (its Spec's: restHand)
     bool                  ok{false};
     Side                  side[2];
-    za::Vector<glm::vec4> row;  // each vertex's rest row (vr_agarms.hpp restRow, w set by it)
+    za::Vector<glm::vec4> row;  // each vertex's rest row (vr_arm_bindings.hpp restRows, w set by it)
     za::Vector<glm::vec3> rest; // rest places
     // vr_agarms_dump: why each vertex is where it is: its nearest bone, its place along the nearest arm's upper arm
     // (its shares of it; -9 none), how far out from that shoulder (units, + away from the body), its motion off the
     // arm's over its motion off the chest's (under 0.7: the arm's).
     za::Vector<glm::vec4> why;
-    za::Vector<float> clav; // each vertex's share on its side's clavicle (vr_agarms_clavicle: restRow's w's fraction)
+    za::Vector<float> clav; // each vertex's share on its side's clavicle (vr_agarms_clavicle: restRows' w's fraction)
     int               foreBone[2]{-1, -1};
     int               chest{-1};
     glm::vec3         c0{0.f}, c1{0.f}; // the chest bone's line at rest

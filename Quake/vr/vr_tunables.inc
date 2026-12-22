@@ -140,21 +140,21 @@ QVR_TUNABLE(vr_revolver_volume, "1") // its shot's volume (0..4)
 QVR_TUNABLE(vr_revolver_smoke, "1") // a wisp of smoke from its muzzle after a shot (0 none)
 
 // Combat > Other
-QVR_TUNABLE(vr_agarms_shoulder, "0.5") // vr_agarms: a long gun aimed is raised from its rest pose's hold (0: as it held its own rifle, its wrists as made) to its shoulder (1: the butt in its pocket, at its cheek) by this
-QVR_TUNABLE(vr_agarms_clavicle, "0.6") // vr_agarms: the shoulder joint carried by a clavicle that takes this share of the arm's lift above level and of its reach forward and across (the shoulder shrugs and comes forward; its top turns with it); 0 none (before)
-QVR_TUNABLE(vr_agarms_clavicle_most, "25") // vr_agarms: ... the clavicle turns at most this much up and this much forward (degrees)
-QVR_TUNABLE(vr_agarms_shoulder_cone, "105") // vr_agarms_limits: the upper arm within this many degrees of the middle of its range (forward, out and a little down from the shoulder)
-QVR_TUNABLE(vr_agarms_shoulder_twist, "80") // vr_agarms_limits: ... and twisted about itself at most this many degrees either way from its rest pose's
-QVR_TUNABLE(vr_agarms_relax, "1.15") // vr_agarms (every armed humanoid's arms): every joint's range widened by this factor (the shoulder's cone and twist, the clavicle's, the wrist's most); 1 as made (ROUND26.md "dazzle6")
-QVR_TUNABLE(vr_agarms_stretch_base, "0.15") // vr_agarms: a base IK stretch every arm solve may use on top of its kind and class's (and the dazzle's): its arm lengthened up to this share to reach a goal out of reach (0.05: five per cent; on each client, nothing sent)
-QVR_TUNABLE(vr_agarms_soft, "0.15") // vr_agarms: the share of a joint limit's pull off its goal left out (the shoulder's range turning the hand away, the wrist's most turning it back): 0 as before, 1 the hand on its goal whatever its limits (only its elbow's choice keeps them)
-QVR_TUNABLE(vr_agarms_elbow_rate, "720") // vr_agarms: an elbow swings round its reach line at most this fast (degrees a second; the way round outside the body: no flips); 0 anywhere at once
+QVR_TUNABLE(vr_agarms_shoulder, "0.5") // a long gun aimed is raised from its rest pose's hold (0: as it held its own rifle, its wrists as made) to its shoulder (1: the butt in its pocket, at its cheek) by this
+QVR_TUNABLE(vr_agarms_clavicle, "0.6") // the shoulder joint carried by a clavicle that takes this share of the arm's lift above level and of its reach forward and across (the shoulder shrugs and comes forward; its top turns with it); 0 none (before)
+QVR_TUNABLE(vr_agarms_clavicle_most, "25") // ... the clavicle turns at most this much up and this much forward (degrees)
+QVR_TUNABLE(vr_agarms_shoulder_cone, "105") // the upper arm within this many degrees of the middle of its range (forward, out and a little down from the shoulder)
+QVR_TUNABLE(vr_agarms_shoulder_twist, "80") // ... and twisted about itself at most this many degrees either way from its rest pose's
+QVR_TUNABLE(vr_agarms_relax, "1.15") // every armed humanoid's arms: every joint's range widened by this factor (the shoulder's cone and twist, the clavicle's, the wrist's most); 1 as made (archive/ROUND26.md "dazzle6")
+QVR_TUNABLE(vr_agarms_stretch_base, "0.15") // a base IK stretch every arm solve may use on top of its kind and class's (and the dazzle's): its arm lengthened up to this share to reach a goal out of reach (0.05: five per cent; on each client, nothing sent)
+QVR_TUNABLE(vr_agarms_soft, "0.15") // the share of a joint limit's pull off its goal left out (the shoulder's range turning the hand away, the wrist's most turning it back): 0 as before, 1 the hand on its goal whatever its limits (only its elbow's choice keeps them)
+QVR_TUNABLE(vr_agarms_elbow_rate, "720") // an elbow swings round its reach line at most this fast (degrees a second; the way round outside the body: no flips); 0 anywhere at once
 QVR_TUNABLE(vr_agarms_skin_retry_weight, "3") // the natural solve's skin retry of an arm whose upper arm's skin is still in the torso weighs its inner skin's depth this many times the body's weight when it chooses the elbow again (more: the skin kept out, the elbow pushed further from its pole; 10 skinretry's: the crossbow knight's aiming elbow raised; ROUND26.md "skinretry2")
 QVR_TUNABLE(vr_agarms_skin_retry_pole, "20") // the skin retry: ... and its elbow's pole weighed this many times more in that retry (more: the elbow stays near its pole, the hand turned out of the torso instead)
 QVR_TUNABLE(vr_agarms_skin_retry_ease, "2") // the skin retry: ... both eased in over this many units of the upper arm's skin in the torso past its slack (0 at once: the elbow may jump as the retry starts)
 QVR_TUNABLE(vr_agarms_skin_retry_time, "0.5") // the skin retry: ... and over this many seconds in and out (a pose that puts the upper arm's skin in the torso at once, or takes it out, still eases the retry; 0 at once)
-QVR_TUNABLE(vr_agrunt_second_reach, "1") // vr_agarms: 1 a long gun carried or aimed is brought in towards the off shoulder until its second grip is within the off arm's reach (as a chainsaw's front handle is: the laser cannon's); 0 where its rest pose's rifle is (before: the off hand slid back to the main handle or let go)
-QVR_TUNABLE(vr_agrunt_atk_stand, "1") // armed humanoids whose own aiming frames crouch and lean back (the enforcer's: a rifle at the hip) stand as they aim and fire, their posed arms holding the weapon (with vr_agarms); 0 their aiming frames (before: the enforcer's belly pushed forward, its legs bent)
+QVR_TUNABLE(vr_agrunt_second_reach, "1") // 1 a long gun carried or aimed is brought in towards the off shoulder until its second grip is within the off arm's reach (as a chainsaw's front handle is: the laser cannon's); 0 where its rest pose's rifle is (before: the off hand slid back to the main handle or let go)
+QVR_TUNABLE(vr_agrunt_atk_stand, "1") // armed humanoids whose own aiming frames crouch and lean back (the enforcer's: a rifle at the hip) stand as they aim and fire, their posed arms holding the weapon; 0 their aiming frames (before: the enforcer's belly pushed forward, its legs bent)
 QVR_TUNABLE(vr_posestudio_reach, "2.5") // the Pose Studio (Grip Editor > Drag Mode): the armed humanoid nearest within this many metres of your head is the one shown and edited
 
 // Combat > Arcane Dimensions' Guns
@@ -3373,7 +3373,7 @@ QVR_TUNABLE(vr_flat_swim_cup, "0.15") // a swimming free hand's fingers' curl: o
 QVR_TUNABLE(vr_flat_swim_sound, "0.5") // each stroke's water sound at its power's start (a whoosh under water, a stroke at the surface): its volume (0: none)
 QVR_TUNABLE(vr_flat_swim_bubbles, "1") // the bubbles off the hands through each stroke's power under water: how many (1 as made, 0: none)
 
-// Combat > Embedded Blades: held stabs and swung axes (QC/vr_embedhold.qc; archive/ROUND23.md, "Embedded blades, stage 2")
+// Combat > Embedded Blades: held stabs and swung axes (Quake/game/vr_embedhold.cpp; archive/ROUND23.md, "Embedded blades, stage 2")
 // Embedded Blades: Thrown
 QVR_TUNABLE(vr_embed_sword_speed, "2.5") // m/s a thrown sword's tip must go at into what it meets
 QVR_TUNABLE(vr_embed_sword_tip, "12") // % of the way from the hand to the tip that counts as its point when it goes in first
@@ -3400,7 +3400,7 @@ QVR_TUNABLE(vr_embed_fire_letgo, "8") // cm more a hand on a stuck weapon that j
 QVR_TUNABLE(vr_embed_fire_hold_time, "1") // s after such a shot that margin lasts
 QVR_TUNABLE(vr_embed_throw_kill_depth, "80") // % of a thrown point's blade in when its throw kills (never less than it went in; QC vr_axestick.qc VR_AxeStick_Stuck)
 QVR_TUNABLE(vr_embed_enter_time, "0.12") // s a stab takes to go on to its depth (by its speed) once it has struck
-QVR_TUNABLE(vr_embed_skewer_most, "3") // gibs a stab may skewer on a blade at once (0: none, a stab bursts them as any blow; QC/vr_skewer.qc)
+QVR_TUNABLE(vr_embed_skewer_most, "3") // gibs a stab may skewer on a blade at once (0: none, a stab bursts them as any blow; Quake/game/vr_skewer.cpp)
 QVR_TUNABLE(vr_embed_skewer_depth, "8") // units from the tip to the middle of the first gib on it
 QVR_TUNABLE(vr_embed_skewer_gap, "7") // units along the blade between gibs on it
 QVR_TUNABLE(vr_embed_skewer_throw_burst, "7") // m/s a thrown blade's gib must be going at to burst on what it meets itself (its fall not counted)
@@ -3560,7 +3560,7 @@ QVR_TUNABLE(vr_nav_narrow_cost, "3") // the paths' cost of a unit of the narrow 
 QVR_TUNABLE(vr_nav_level, "64") // an armed humanoid whose foe stands more than this higher or lower (units, feet to feet) follows its navmesh path there instead of keeping its fighting distance, strafing or holding its standoff (0: never)
 QVR_TUNABLE(vr_nav_sidestep, "35") // a navmesh step toward the path's corner blocked (a prop, another monster): tried this many degrees to either side before Quake's chase takes over (0: not tried)
 QVR_TUNABLE(vr_nav_drop, "1") // 1: the navmesh has drop links (off a ledge to the floor below, found at its build): a walker takes one when it is clearly shorter, walking off the ledge and falling (the one place Quake's never-step-off-a-ledge rule is relaxed); 0: none
-QVR_TUNABLE(vr_nav_drop_max, "150") // the highest drop a walker of Quake's short height (56) takes (units; 150: the most a monster falls unhurt, combat.qc VR_SHOVE_SAFEFALL: a dog's 25 health died of a missed 256 drop)
+QVR_TUNABLE(vr_nav_drop_max, "150") // the highest drop a walker of Quake's short height (56) takes (units; 150: the most a monster falls unhurt, the plain number in Quake/game/combat.cpp: a dog's 25 health died of a missed 256 drop)
 QVR_TUNABLE(vr_nav_drop_max_big, "256") // ... a tall walker's (ogre, shambler, vore: height 88)
 QVR_TUNABLE(vr_nav_drop_cost, "3") // a drop link's cost per unit of its length, a floor's being 1: a long drop is taken only when it is clearly shorter than walking round
 QVR_TUNABLE(vr_nav_drop_push, "100") // a walker stepping off a ledge on a drop link is pushed on at this speed (units/s), so it lands clear of the wall below

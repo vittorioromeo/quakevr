@@ -31,12 +31,13 @@ namespace qvr::progs
 {
 
 inline constexpr int firstExtSpawnParm = 17;
-inline constexpr int lastExtSpawnParm  = 77; // (77: the carried weapons' attachments, QC/vr_attach.qc; 51..56: Dawn of
-                                             // the Machine's upgrades and bloody weapons, QC/vr_mg3_defs.qc; 57..72:
-                                             // Arcane Dimensions' level state, QC/vr_ad_bridge.qc; 73: the magnetic
-                                             // holsters' bindings, QC/vr_magholster.qc; 74: bullet time's meter,
-                                             // QC/client.qc; 75: the armour plates shown, QC/client.qc; 76: Dwell's
-                                             // weapon variants carried, QC/dwell/dw_items.qc)
+inline constexpr int lastExtSpawnParm  = 77; // (77: the carried weapons' attachments, Quake/game/vr_attach.cpp; 51..56:
+                                             // Dawn of the Machine's upgrades and bloody weapons,
+                                             // Quake/game/vr_mg3_defs.cpp; 57..72: Arcane Dimensions' level state,
+                                             // Quake/game/vr_ad_bridge.cpp; 73: the magnetic holsters' bindings,
+// Quake/game/vr_magholster.cpp; 74: bullet time's meter, Quake/game/client.cpp;
+// 75: the armour plates shown, Quake/game/client.cpp; 76: Dwell's weapon
+// variants carried, Quake/game/dwell/dw_items.cpp)
 inline constexpr int numExtSpawnParms = lastExtSpawnParm - firstExtSpawnParm + 1;
 
 // Offsets (in floats, from edict_t::v) of the VR entity fields; -1 when absent.
@@ -541,7 +542,7 @@ inline void returnVec(const glm::vec3& v)
     return (bits & (hand ? 2 : 1)) != 0;
 }
 
-// Whether the progs carry the QC tests (QC/vr_macros.qc QVR_TESTS; the release flavour leaves them out). True too while
+// Whether the game code has its tests (game_rt.h QVR_TESTS; the release flavour leaves them out). True too while
 // no progs are loaded (the main menu before any map): unknown, so nothing is claimed missing.
 [[nodiscard]] bool qcTestsPresent();
 
@@ -564,8 +565,8 @@ void testRemove_f();
 // vr_model_check [1]: every entity's .modelindex against its .model, and the client's models against the server's
 // (saved games and late precaches: Misc/quakevr/precache/precache_test.sh).
 void modelCheck_f();
-// vr_gamecode: where the game code (progs.dat) comes from and whether it is this build's (said again), the base dirs
-// and the search path (Debug > Diagnostics; a player's "guns only props" report).
+// vr_gamecode: the built-in game code's line (said again), the base dirs and the search path (Debug > Profiling and
+// Memory).
 void gameCode_f();
 // Client `client`'s stored level-start parm17..parm75 (numExtSpawnParms of them; parm1..16 are in its client_t): a coop
 // save's per-player blocks (vr_coopsave.cpp).

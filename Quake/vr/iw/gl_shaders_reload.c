@@ -33,7 +33,7 @@ void GL_ReloadShadersFor (const char *why)
 =============
 GL_ReloadShadersQueued_f
 
-QVR: "vr_shader_reload_queued" (Debug > Startup): the set made again as a start under OpenGL ES makes it (queued, the
+QVR: "vr_shader_reload_queued" (Debug > Profiling and Memory): the set made again as a start under OpenGL ES makes it (queued, the
 loading panel until done: QUEST_OPTIMISATIONS.md 6zi), on any profile; its timings in the "GL shaders queued" line.
 =============
 */

@@ -1,6 +1,6 @@
 // vr_fields.inc -- Quake VR entity fields used by the engine: QVR_FIELD(name).
-// Declared in QC after end_sys_fields (QC/defs.qc, QC/vr_sys_fields.qc) and resolved by name
-// when progs load; a field missing from the progs has offset -1.
+// Each is a member of qfields (Quake/game/game_fields.h) with its row in game_table.cpp, resolved by name
+// when the image loads; a field missing from it has offset -1.
 
 // Head, hands and weapons (written from the VR usercmd).
 // A table, laid out by hand: not clang-formatted, to the end of the file (docs/vr-port/CODE_STYLE.md, "Formatting and clang-tidy").
@@ -135,7 +135,7 @@ QVR_FIELD(vr_shot_ownfrom) // and when its owner's own shots start to meet it (n
 QVR_FIELD(nextthink2)
 QVR_FIELD(lastwatertime)
 
-// A thrown axe stuck in something (vr_axestick.cpp, QC/vr_axestick.qc).
+// A thrown axe stuck in something (vr_axestick.cpp, Quake/game/vr_axestick.cpp).
 QVR_FIELD(vr_stick_kind)   // 0 not stuck; 1 the level or a brush entity; 2 a prop; 3 a monster's model; 4 a monster's box; -1 came out
 QVR_FIELD(vr_stick_ent)    // what it is in (world: the level)
 QVR_FIELD(vr_stick_ofs)    // its origin in that thing's frame
@@ -394,15 +394,15 @@ QVR_FIELD(vr_ss_struck) // when it struck its shooter's own body (VR_SelfShotMov
 QVR_FIELD(alpha)
 QVR_FIELD(scale)
 
-// A monster in a melee attack: when (QC/fight.qc ai_charge and kin): kept out of the player's head (vr_bodycontact.cpp).
+// A monster in a melee attack: when (Quake/game/fight.cpp ai_charge and kin): kept out of the player's head (vr_bodycontact.cpp).
 QVR_FIELD(vr_melee_time)
-// Show Melee Arcs (vr_enemy_melee_arc_show; QC/fight.qc VR_MeleeArc_ShowFrame): a melee monster's arc and reach, drawn (vr_bodycontact.cpp).
+// Show Melee Arcs (vr_enemy_melee_arc_show; Quake/game/fight.cpp VR_MeleeArc_ShowFrame): a melee monster's arc and reach, drawn (vr_bodycontact.cpp).
 QVR_FIELD(vr_melee_arc)
 QVR_FIELD(vr_melee_arc_wide)
 QVR_FIELD(vr_melee_reach)
 QVR_FIELD(vr_melee_shown)
 QVR_FIELD(vr_melee_rule)
-// Show Aim Cones (vr_enemy_aim_show; QC/vr_aimcone.qc VR_AimCone_ShowFrame): a ranged monster's aim and fire cones, drawn (vr_bodycontact.cpp).
+// Show Aim Cones (vr_enemy_aim_show; Quake/game/vr_aimcone.cpp VR_AimCone_ShowFrame): a ranged monster's aim and fire cones, drawn (vr_bodycontact.cpp).
 QVR_FIELD(vr_aim_cone)
 QVR_FIELD(vr_aim_fire)
 QVR_FIELD(vr_aim_shown)

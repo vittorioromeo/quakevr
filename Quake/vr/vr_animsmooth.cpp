@@ -445,7 +445,7 @@ void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo
 }
 
 // The spline's four keys and their spans for an entity's lerp (pose1 -> pose2): the one before (its history), the one
-// expected after (its animation's next, or learnt); smoothInstance's, and vr_rig2's live drawing's (splineOf).
+// expected after (its animation's next, or learnt); smoothInstance's, and vr_rig2.cpp's live drawing's (splineOf).
 void keysOf(const entity_t* e, const aliashdr_t* hdr, SmoothModel& m, Memo& memo, int pose1, int pose2, int poses[4], float span[3])
 {
     poses[0] = poses[1] = pose1;

@@ -747,7 +747,7 @@ bool start(int slot, qmodel_t* model, int weaponHand, Target target, int hotspot
         }
     }
 
-    // Back to the game (the VR Settings page is reopened on leaving).
+    // Back to the game (the VR menu page is reopened on leaving).
     if (key_dest == key_menu)
     {
         menuui::backToGame(weaponHand);

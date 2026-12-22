@@ -244,10 +244,10 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	GL_BeginGroup ("cs: cull and mark world surfaces"); // QVR: (vr_gl_markers)
 	GL_DispatchComputeFunc ((nummark + 63) / 64, 1, 1);
 	GL_MemoryBarrierFunc (GL_COMMAND_BARRIER_BIT | GL_SHADER_STORAGE_BARRIER_BIT | GL_ELEMENT_ARRAY_BARRIER_BIT);
-	// QVR BEGIN: vr_gl_probe (Debug > Startup)
+	// QVR BEGIN: vr_gl_probe (Debug > Profiling and Memory)
 	GL_EndGroup (); // QVR
 
-	VR_GLProbeBuffer ("world indirect commands", gl_bmodel_indirect_buffer, 0, // QVR: vr_gl_probe (Debug > Startup)
+	VR_GLProbeBuffer ("world indirect commands", gl_bmodel_indirect_buffer, 0, // QVR: vr_gl_probe (Debug > Profiling and Memory)
 		q_min ((size_t)cl.worldmodel->texofs[TEXTYPE_COUNT], (size_t)64) * sizeof(bmodel_draw_indirect_t));
 	VR_GLProbeBuffer ("world indices", gl_bmodel_ibo, 0, q_min (gl_bmodel_ibo_size, (size_t)262144));
 	VR_GLProbeBuffer ("world vertices", gl_bmodel_vbo, 0, q_min (gl_bmodel_vbo_size, (size_t)4096));
@@ -690,7 +690,7 @@ static void R_FlushBModelCalls (void)
 			// QVR BEGIN: the normal and specular maps; vr_gl_probe; one pass's own command (qfov3)
 			GL_Bind (GL_TEXTURE3, bmodel_calls.bound.textures[i][2]); // QVR: the normal map
 			GL_Bind (GL_TEXTURE11, bmodel_calls.bound.textures[i][3]); // QVR: the specular map (SpecTex)
-			VR_GLProbeState ("a world call"); // QVR: vr_gl_probe (Debug > Startup)
+			VR_GLProbeState ("a world call"); // QVR: vr_gl_probe (Debug > Profiling and Memory)
 			if (onepass) // QVR: the call's own command (qfov3)
 			{
 				GL_BindBuffer (GL_DRAW_INDIRECT_BUFFER, bmodel_call_cmdbuf[i]);

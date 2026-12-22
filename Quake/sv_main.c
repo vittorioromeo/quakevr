@@ -2235,7 +2235,7 @@ static void SV_SpawnServerRun (const char *server)
 	VR_TRACY_DETAIL (1, "spawn: item boxes kept", Host_KeepMapModels ()); // QVR: loaded once, kept across maps (vr/vr_modelkeep.cpp)
 	VR_TimeMark ("server: item boxes kept across maps"); // QVR
 	VR_ServerRandomMapLoad (); // QVR: the server's random numbers seeded (sv_random_seed), before anything spawns
-	VR_Rig2Latch (); // QVR: vr_rig2 read for this map (the grunt's rig: vr/vr_rig2.cpp)
+	VR_Rig2Latch (); // QVR: the authored rigs' files looked at again (what is made from a changed one made again: vr/vr_ragdoll_rigs.cpp)
 	// QVR END
 
 	q_strlcpy (sv.name, server, sizeof(sv.name));

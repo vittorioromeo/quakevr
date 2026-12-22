@@ -1,9 +1,9 @@
 // vr_testbatch.cpp -- test runs that play many cases in one game, and waits that end on a condition.
 //
 // A headless test case used to be a game of its own (kit run.sh: the engine's start, the first map's load, the case,
-// quit): seconds of start-up for every case. Misc/quakevr/testbatch.sh plays a suite's cases one after another in one
-// game (and the cases split between parallel copies), with these between them (docs/vr-port/TESTING.md, "Batched test
-// cases"):
+// quit): seconds of start-up for every case. Misc/quakevr/testbatch/testbatch.sh plays a suite's cases one after
+// another in one game (and the cases split between parallel copies), with these between them (docs/vr-port/TESTING.md,
+// "Batched test cases"):
 //   vr_test_snapshot   every cvar's value now (the batch's start: the config, the autoexec's settings), and every
 //                      data table's (weapons.txt's, props.txt's, ...: their stand-ins, set by name as cvars)
 //   vr_test_reset      back to that start for the next case: the cvars a case set put back (a cvar made since: its

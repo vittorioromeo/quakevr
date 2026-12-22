@@ -12,7 +12,7 @@ extern "C" int VR_ClientTeleport(edict_t* ent); // VR_ClientSpecialMove: 1 telep
 namespace qvr::physics
 {
 
-// QC's FL_FORCEGRABBABLE (QC/defs.qc): boxes, gibs, thrown weapons.
+// The game code's FL_FORCEGRABBABLE: boxes, gibs, thrown weapons.
 inline constexpr int FL_FORCEGRABBABLE = 1 << 15;
 
 // Rigid bodies and held objects (vr_rigid.cpp).

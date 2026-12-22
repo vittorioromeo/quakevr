@@ -2043,7 +2043,7 @@ void	VID_Init (void)
 	Cmd_AddCommand ("vid_describecurrentmode", VID_DescribeCurrentMode_f);
 	Cmd_AddCommand ("vid_describemodes", VID_DescribeModes_f);
 	Cmd_AddCommand ("vr_shader_reload", GL_ReloadShaders_f); // QVR: tests (gl_shaders.c)
-	Cmd_AddCommand ("vr_shader_reload_queued", GL_ReloadShadersQueued_f); // QVR: the loading panel (gl_shaders.c; Debug > Startup)
+	Cmd_AddCommand ("vr_shader_reload_queued", GL_ReloadShadersQueued_f); // QVR: the loading panel (gl_shaders.c; Debug > Profiling and Memory)
 
 	putenv (vid_center);	/* SDL_putenv is problematic in versions <= 1.2.9 */
 

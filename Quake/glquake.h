@@ -779,7 +779,7 @@ int GL_MultiviewPrepare (int async); // QVR: every ported program's twin begun n
 int GL_MultiviewPending (void); // QVR: ... how many are still compiling (async)
 int GL_MultiviewCheck (void (*report) (const char *name, int ported, int ok, const char *log, void *ctx), void *ctx); // QVR: vr_multiview_check
 void GL_ReloadShaders_f (void); // QVR: tests (vr_shader_reload)
-void GL_ReloadShadersQueued_f (void); // QVR: vr_shader_reload_queued (the loading panel; Debug > Startup)
+void GL_ReloadShadersQueued_f (void); // QVR: vr_shader_reload_queued (the loading panel; Debug > Profiling and Memory)
 // QVR END
 
 typedef struct glframebufs_s {

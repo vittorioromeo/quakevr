@@ -1474,9 +1474,9 @@ const cvar_t* dedicatedClientCvar(const char* name)
 
 // Host_WriteConfigurationToFile, before the game folder's config is written over: the settings another copy of the
 // game changed in it since this copy read or wrote it, and this copy left alone, are taken (configTrack).
-// Settings removed (docs/vr-port/CVAR_AUDIT.md): a config, a shipped .cfg or a take that still sets one is not an
-// "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names gone
-// before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
+// Settings removed (docs/vr-port/archive/CVAR_AUDIT.md): a config, a shipped .cfg or a take that still sets one is not
+// an "Unknown command" (cmd.c asks here); the line is dropped quietly and the next config write leaves it out. Names
+// gone before 1.0.1 (in its own list; no 1.0.1 config has them) went with the migration's cut at 1.0.1 (2026-11-08).
 constexpr const char* retiredCvars[] = {
     // 2026-12-22 (review1222): switches back to an older way, their shipped side the only one now
     "vr_agrunt_think_lod",

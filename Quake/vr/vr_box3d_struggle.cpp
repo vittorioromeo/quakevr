@@ -1,5 +1,5 @@
-// vr_box3d_struggle.cpp -- the box3d side of a living knockdown's struggle in a player's hands (vr_struggle;
-// vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md): whether it may struggle and what holds it (ragactive::StruggleInput),
+// vr_box3d_struggle.cpp -- the box3d side of a living knockdown's struggle in a player's hands
+// (vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md): whether it may struggle and what holds it (ragactive::StruggleInput),
 // its class's profile (its monster group's Struggle settings), its drive begun; the overlay (vr_struggle_debug) and vr_struggle_status.
 
 #include <glm/vec3.hpp>

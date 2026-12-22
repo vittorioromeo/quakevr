@@ -1241,8 +1241,9 @@ void start(bool asked)
 
 void finish()
 {
-    // As mapinstall::finish: cancelled, given 3 s, then let go rather than joined (quitting never waits on the network).
-    // Host_Shutdown calls this (VR_StopDownloads) before NET_Shutdown's curl_global_cleanup, and VR_Shutdown again.
+    // As mapinstall::finish: cancelled, given 3 s, then let go rather than joined (quitting never waits on the
+    // network). Host_Shutdown calls this (VR_ClientStopDownloads) before NET_Shutdown's curl_global_cleanup, and
+    // VR_ClientShutdown again.
     if (!worker.joinable())
     {
         return; // (no pass started, or it was joined or let go already)

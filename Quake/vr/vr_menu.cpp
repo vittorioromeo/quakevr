@@ -351,7 +351,7 @@ void restartVr()
     return i;
 }
 
-// A key row (Voice Chat's Push-to-Talk; the other flat keys are in Options > Controls, menu.c): `cvar` holds a key's
+// A key row (Voice Chat's Push-to-Talk; the other flat keys are in Key Setup, menu.c): `cvar` holds a key's
 // bind name; enter or a click waits for a key (the Keys menu's "press a key"), Backspace or Delete clears it.
 [[nodiscard]] Item keyRow(const char* label, cvar_t& cvar)
 {
@@ -470,7 +470,7 @@ void runCommand(const char* text)
     return i;
 }
 
-// Whether the loaded progs carry the QC tests (QC/vr_macros.qc QVR_TESTS).
+// Whether this build has the game code's tests (game_rt.h QVR_TESTS).
 [[nodiscard]] bool qcTestsBuilt()
 {
     return qvr::menuserver::local().qcTestsPresent();
@@ -538,7 +538,7 @@ mem::Cache<PageTexts> pageTexts{"menu texts", mem::Never};
     return {{0.f, "Jump grunt"}, {1.f, "Hard landing"}, {2.f, "Jump, deeper"}, {3.f, "Landing, deeper"}, {4.f, "Pain grunt"}};
 }
 
-// vr_menu_button's choices (Options > Controls, HUD and Menus > Menu): what opens the menu besides the menu button.
+// vr_menu_button's choices (Options > Locomotion and Controls, HUD and Menus > Menu): what opens the menu besides the menu button.
 [[nodiscard]] za::Vector<Choice> menuButtonChoices()
 {
     return {{0.f, "Menu Button Only"},
@@ -1407,7 +1407,7 @@ za::Vector<Item> pageMonsterHitbox()
 
 // (The pages: pages[] and their builders, vr_menu_table.inc.)
 static_assert(mgroups::paramCount == 38, "a Monster Groups page for each trigger and action (the rows above)");
-// VR Settings' sections' pages, in its order: with it, the rows Reset All resets besides the vr_* settings, and the
+// Options' sections' pages, in its order: with it, the rows Reset All resets besides the vr_* settings, and the
 // pages the wrappers (Turning Mode, Move Towards, the hands, the holsters) are synced on as they are built.
 const PageRef vrSettingsParts[] =
     {pageVrsHeightHands,
@@ -1439,8 +1439,8 @@ const PageRef vrSettingsParts[] =
     return false;
 }
 
-// The roots of the pages' tree as Search and the boards' menu paths walk it (breadth first, in this order): the VR
-// Settings and the Advanced Settings, each opened on its own (the VR Settings: Options' and the main menu's rows; the
+// The roots of the pages' tree as Search and the boards' menu paths walk it (breadth first, in this order): Options
+// and Advanced Settings, each opened on its own (Options: the main menu's row; the
 // Advanced Settings: the main menu's Advanced Settings row and the corner's button), neither linking the other.
 constexpr int                menuRoots[] = {PageMain, PageAdvanced};
 [[nodiscard]] constexpr bool isMenuRoot(int p)
@@ -1681,11 +1681,11 @@ constexpr int helpMaxLines = 7; // and at most; a longer help turns pages in it 
 
 // Back (archive/ROUND21.md, "Back where you came from"): the way the player came to the page shown, as a stack of
 // places, the page shown on top: VR pages (their numbers) and, below them, the menus outside the VR pages that they
-// were entered from (outsidePlace: the main menu's VR Settings, Advanced Settings or Select Campaign rows, Options > VR
-// Settings, a corner button over any menu), and Ironwail's Levels entered from a VR page (the corner's Levels). Back
+// were entered from (outsidePlace: the main menu's Options, Advanced Settings or Select Campaign rows, a
+// corner button over any menu), and Ironwail's Levels entered from a VR page (the corner's Levels). Back
 // pops the page shown and goes to the place under it, the cursor where it was left (each page's and menu's own). A
 // place already on the stack is gone back to rather than added again (no loops). Nothing under the page: up the menus'
-// tree (homeOf), the VR Settings to Options. A Search result's page goes back up the tree, not to Search (openEntry).
+// tree (homeOf). A Search result's page goes back up the tree, not to Search (openEntry).
 struct NavStack
 {
     static constexpr int capacity = 48;
@@ -1917,7 +1917,7 @@ void noteWorldRow(float x0, float x1, float y0, float y1, bool centred = false)
 }
 
 // ----------------------------------------------------------------------------
-// Wrappers (VR Settings' own rows over other settings, vr_cvars.inc vr_menu_*): Turning Mode, Move Towards, Item Pickup
+// Wrappers (Options' own rows over other settings, vr_cvars.inc vr_menu_*): Turning Mode, Move Towards, Item Pickup
 // Mode and the one mirrored hand calibration. Their cvars aren't saved: each is shown as the settings it stands for are
 // now (syncWrappers, as the pages are built and drawn) and, set, sets them (onWrapperSet). Their defaults are those
 // settings' defaults, so Reset This Page and Reset All reset them too.
@@ -1926,7 +1926,7 @@ void noteWorldRow(float x0, float x1, float y0, float y1, bool centred = false)
 bool  wrapperBusy     = false; // a wrapper shown (syncWrappers): not a choice made
 float lastSnapAngle   = 45.f;  // Turning Mode: Snap goes back to the angle last used (45 at first)
 float lastAutocollect = 1.f;   // Item Pickup Mode: Auto-Collect goes back to its kind last used (2: backpacks too)
-int   mainPageSnap    = -1;    // VR Settings built with snap turning (Snap Angle shown) or smooth (Turn Speed shown)
+int   mainPageSnap    = -1;    // Options built with snap turning (Snap Angle shown) or smooth (Turn Speed shown)
 
 // One hand-calibration row: the main hand's setting, the off hand's (nullptr: vr_handcal_off_mirror mirrors it) and
 // how the off hand's goes (-1: the other way, mirrored).
@@ -1952,7 +1952,7 @@ constexpr HandWrapper handWrappers[] = {
     return var.default_string ? static_cast<float>(Q_atof(var.default_string)) : 0.f;
 }
 
-// One Holster Calibration row (VR Settings): a pair of holsters' offset (one setting for both, the left one mirrored)
+// One Holster Calibration row (Options): a pair of holsters' offset (one setting for both, the left one mirrored)
 // from its default, `sign` -1 for Inward (the offsets' Y is outward).
 struct HolsterWrapper
 {
@@ -2498,7 +2498,7 @@ void              resetAll(); // (below: after the pages' building)
     return text;
 }
 
-// VR Settings' Reloading Mode (vr_reload_mode): Immersive (3), Simple (2, the hip holsters), Disabled (0); a config's
+// Options' Reloading Mode (vr_reload_mode): Immersive (3), Simple (2, the hip holsters), Disabled (0); a config's
 // All Holsters (1) shown as such while it is set (not offered otherwise).
 [[nodiscard]] za::Vector<Choice> reloadChoices()
 {
@@ -4006,7 +4006,7 @@ void noteLeft(int p, const za::Vector<Item>& list)
 // shown, for what the hand holds now, keep the same row by its label).
 void closeDropDown(); // (the drop-down lists, below: a page shown closes the one open)
 
-// The page a Search result opened (vr_menu_search.inc): Back from it returns to the results (VR Settings' Back too);
+// The page a Search result opened (vr_menu_search.inc): Back from it returns to the results (Options' Back too);
 // -1 once elsewhere.
 // Pages for one panel at a time (MULTI_MENU.md, stage 3): what they edit or stage is one, not a setting each row reads
 // as it draws (the weapon and hotspot edited and Align Sights' pending result, Body Calibration's, the checklist's
@@ -4348,7 +4348,7 @@ void openPage(int target)
     qvr::menuui::uiSound(qvr::menuui::UiSound::Select);
 }
 
-// The page listing `p` in the menus' tree (VR Settings: itself).
+// The page listing `p` in the menus' tree (Options: itself).
 [[nodiscard]] int homeOf(int p)
 {
     return pageHomes.of[p];
@@ -4409,7 +4409,7 @@ void openPage(int target)
     return down;
 }
 
-// Opens `target` as from its place in the tree (menu_vr <n>), from the VR Settings: each page above it shown in
+// Opens `target` as from its place in the tree (menu_vr <n>), from Options: each page above it shown in
 // turn (its cursor off the headers), so that Back goes up the tree.
 void openInTree(int target)
 {
@@ -4961,7 +4961,7 @@ KeyCapture keyCapture; // seat-shared: seat 1's menus and panels (one key row wa
 // A key row set to `key` ("" none), the name as the default spells it where it is the default's key (a sparse config).
 void setKeyRow(cvar_t* var, int key)
 {
-    flatplay::setKey(*var, 0, key); // (its first key; Options > Controls sets the second)
+    flatplay::setKey(*var, 0, key); // (its first key; Key Setup sets the second)
 }
 
 // tutbinds: a key row's keyboard and mouse keys (a bind's up to three, as the Keys menu lists them; a flat key's two): how many.
@@ -5097,7 +5097,7 @@ void bindKeyRow(cvar_t* var, const char* command, int key)
         {
             Key_SetBinding(key, nullptr); // (the key now this flat key's: flat play reads it)
         }
-        setKeyRow(var, key); // (its first key, as Options > Controls' flat key row and this menu's key rows set it)
+        setKeyRow(var, key); // (its first key, as Key Setup's flat key row and this menu's key rows set it)
         return;
     }
     (void)M_BindCommandKey(command, key, KDM_KEYBOARD_AND_MOUSE); // (the Keys menu's own bind: one rule for both)
@@ -5341,7 +5341,7 @@ void keepCursorVisible()
 // menu_vr rows (tests, Debug > Tools): the VR page shown, its rows as drawn: MROW|row|top y|label (menu coordinates), then
 // MROWS with the rows shown, the scroll and its most, the section gap, and whether the mouse finds each row where it is
 // drawn (rowAt, the laser's and the desktop mouse's) and nothing in the gaps.
-// menu_vr modes [page] (tests, Debug > Tools; vr_menu_mode_check): every row's mode tag (menumerge; stampMode) on that
+// menu_vr modes [page] (tests, Debug > Tools): every row's mode tag (menumerge; stampMode) on that
 // page (none: every page, at the Menu Detail shown): MMODE|page|label|vr or flat|dimmed now for the one-mode rows, then
 // "menu modes: <n> rows, <n> VR only, <n> flat only, <n> both, <n> untagged, <n> dimmed (headset <0|1>, flatscreen play
 // <0|1>)": untagged (a row left AnyMode after its page was built) must be 0.
@@ -7167,7 +7167,7 @@ extern "C" void VR_ScreenOpened(int state)
     navPush(place); // (on the stack already, under another screen: back down to it, what was above it dropped)
 }
 
-// Options > VR Settings (and menu_vr): the VR Settings; Back returns to the menu they were opened from (NavStack).
+// The main menu's Options (and menu_vr); Back returns to the menu it was opened from (NavStack).
 extern "C" void VR_Menu_Open()
 {
     // Back from one of the screens (still shown: their Back calls this): what it was opened from (VR_ScreenOpened), the
@@ -7202,7 +7202,7 @@ extern "C" void VR_Menu_Open()
     openFromAnywhere(PageMain);
 }
 
-// The main menu's VR Settings and Advanced Settings rows (menu.c).
+// The main menu's Options and Advanced Settings rows (menu.c).
 extern "C" void VR_Menu_OpenFromMain(int advanced)
 {
     if (advanced)
@@ -7290,7 +7290,7 @@ extern "C" void VR_StartHub()
     playHub();
 }
 
-// menu_vr [page [row]]: the VR Settings, or one of its pages (1: Advanced Settings), opened through the pages
+// menu_vr [page [row]]: Options, or one of its pages (1: Advanced Settings), opened through the pages
 // above it in the tree; menu_vr list: the pages' numbers and places; menu_vr dump: every page's rows.
 void qvr::menu::handCalMatch_f()
 {
@@ -7607,11 +7607,11 @@ void pouchTest()
 }
 
 // menu_vr backlooptest (Misc/quakevr/menu_backloop_test.sh; ROUND26 "backloop"): every way into Key Setup, Controller
-// (and its calibration) and Controller Bindings (the main menu's bindings panel's Setup Bindings, a pad's bind setup from
-// the main menu, Options' rows, the Locomotion page's Flat Keys, VR Settings' Controller Bindings, menu_keys from the
+// (and its calibration) and Controller Bindings (the main menu's bindings panel's Setup Bindings, a pad's bind setup
+// from the main menu, Options' rows, the Locomotion page's Flat Keys, Options' Controller Bindings, menu_keys from the
 // game, a corner jump out of Key Setup), then Back pressed (Escape and the pad's B in turn) until the main menu or the
-// menu closed: within 8 presses, no screen or page twice, the first Back where it was opened from. The scenarios run one
-// after another (a stale return left by one would show in the next). Ends "menu_backloop_test: N passed, M failed".
+// menu closed: within 8 presses, no screen or page twice, the first Back where it was opened from. The scenarios run
+// one after another (a stale return left by one would show in the next). Ends "menu_backloop_test: N passed, M failed".
 extern "C" void M_Menu_Keys_f(void);
 extern "C" void M_Menu_Calibration_f(void);
 
@@ -7724,7 +7724,7 @@ void backLoopTest()
     const int bindRow = rowOn(vrControls, [](const Item& it) {
         return it.kind == Item::Action && it.label && !ZA_STRCMP(it.label, "Controller Bindings");
     });
-    check(bindRow >= 0, "VR Settings' Controls has Controller Bindings");
+    check(bindRow >= 0, "Options' Controls has Controller Bindings");
     pressRow(vrControls, bindRow); // (flat with no pad: Key Setup; a headset: the controllers' screen)
     run("Controls > Controller Bindings", m_state == m_bindsetup ? m_bindsetup : m_keys, 1000 + vrControls);
 
@@ -8645,7 +8645,7 @@ void attachMenuTest()
 // The pages' numbers checked (menu_vr ids; at start, quiet unless something is wrong): each page is its number in
 // pages[] (vr_menu_table.inc; its builders are each there once and every home is a page: checked while compiling).
 // Here: each title once (vr_menu_positions and the boards' menu paths find a page by it), every page's homes reaching
-// VR Settings, and the builders the link folded into one address (harmless now: listed to show the check would have
+// Options, and the builders the link folded into one address (harmless now: listed to show the check would have
 // mattered; archive/ROUND22.md, "Menu pages known by number, not by builder"). Returns the problems found.
 int checkPageIds(bool verbose)
 {
@@ -8667,7 +8667,7 @@ int checkPageIds(bool verbose)
         }
         if (steps > pageCount)
         {
-            Con_Printf("menu ids: FAIL page %d \"%s\": its homes go round, never reaching VR Settings\n", p, pages[p].title);
+            Con_Printf("menu ids: FAIL page %d \"%s\": its homes go round, never reaching Options\n", p, pages[p].title);
             problems++;
         }
     }
@@ -8781,7 +8781,7 @@ void menuExpectCommand(const char* text)
 // a page: the groups' pages, the settings' homes on other pages) pressed as Enter presses it, from its page shown, and
 // every Search entry opened as a picked result opens it; each must land on its own page (a tunable: its Tunables
 // submenu, on its row). Prints the failures and
-// "menu links: N links and M search entries opened, F failed". Leaves the menu on VR Settings.
+// "menu links: N links and M search entries opened, F failed". Leaves the menu on Options.
 void checkLinks()
 {
     if (key_dest != key_menu || m_state != m_vr)
@@ -9270,7 +9270,7 @@ void qvr::menu::command_f()
         const int target = Q_atoi(Cmd_Argv(1));
         if (target >= PageMain && target < pageCount)
         {
-            openInTree(target); // (the VR Settings: already shown)
+            openInTree(target); // (Options: already shown)
             // menu_vr <page> <row>: the cursor on that row (counted from 0, headers and lines of text included), if it
             // can rest there (scripts, screenshots); or on the first setting whose label starts with <row>'s text
             // (menu_vr 90 "Holstered X").

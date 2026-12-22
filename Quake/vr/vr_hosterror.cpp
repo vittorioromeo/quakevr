@@ -88,7 +88,7 @@ void arm()
     edict_t* const        player = progs::playerBySlot(0);
     if (!raise || !player)
     {
-        check(false, "VR_HostErrorTest_Raise in the progs (QC/vr_hosterror_test.qc: a build with QVR_TESTS)");
+        check(false, "VR_HostErrorTest_Raise in the progs (Quake/game/vr_hosterror_test.cpp: a build with QVR_TESTS)");
         test.tally.verdict(testName);
         return;
     }

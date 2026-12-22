@@ -4453,7 +4453,7 @@ using namespace qvr;
 
 namespace
 {
-// Every key flat play reads itself, in the menu's order (Options > Controls, its "Quake VR (flat screen)" group: menu.c
+// Every key flat play reads itself, in the menu's order (Key Setup's "Quake VR (flat screen)" group: menu.c
 // M_Keys_Populate): the cvars a key's bind name is kept in, and the rows' names. Key_Event leaves these keys' binds off
 // while flat play runs (VR_FlatKeyOwned: the flat key wins); Controls rebinds them (VR_FlatKeySet). Each holds up to
 // flatplay::keySlots keys (his words 2026-11-25: "the same action to have two separate bindings"): their bind names, a
@@ -4713,7 +4713,7 @@ bool qvr::flatplay::keyHeldExcept(const cvar_t& c, const cvar_t& except)
 
 void qvr::flatplay::setKey(cvar_t& c, int slot, int key)
 {
-    // The keyboard's slots (Options > Controls, the VR menu's key rows): the gamepad's button kept after them
+    // The keyboard's slots (Key Setup, the VR menu's key rows): the gamepad's button kept after them
     // (padflat); a gamepad button given is the action's button instead (setPadKey).
     if (key > 0 && isPadKey(key))
     {

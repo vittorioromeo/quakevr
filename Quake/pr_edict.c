@@ -362,7 +362,7 @@ static ddef_t *ED_FindField (const char *name)
 }
 
 // QVR BEGIN: the field an imported ruleset's QuakeC has for a map key Quake VR has no field of that type for: <prefix><key>
-// (ad_<key>: QC/ad/AD_IMPORT.txt; cu_<key>: QC/copper/COPPER_IMPORT.txt; vr_rules.cpp VR_Rules_KeyPrefix). In a map
+// (ad_<key>, cu_<key>: vr_rules.cpp VR_Rules_KeyPrefix). In a map
 // played by that ruleset; elsewhere AD's only, for a key no field of Quake VR's has (AD's artifacts, pickups and
 // ladders spawn in any map).
 static ddef_t *ED_FindRulesetKeyField (const char *keyname, ddef_t *ours)

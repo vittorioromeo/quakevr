@@ -17868,7 +17868,7 @@ QVR_TOGGLE_BYNAME(vr_bullettime_trails_enemy,
                   "Enforcers' lasers, scrags' spit, knights' flames, vores' balls, zombies' flesh and grunts' bullets.")
 
 // vr_menu_voicechat.inc: Voice Chat's Push-to-Talk key, a bind name in its cvar; enter or a click waits for a key, Backspace
-// clears. (The other flat keys: Options > Controls, its "Quake VR (flat screen)" group, menu.c; this one is there too.)
+// clears. (The other flat keys: Key Setup, its "Quake VR (flat screen)" group, menu.c; this one is there too.)
 QVR_KEY(vr_flat_key_voicechat,
         "Push-to-Talk",
         "Multiplayer voice chat: the key you hold to talk (also read in VR, with a keyboard at hand).")

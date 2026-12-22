@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline simulation of the Survival Arena budget director (docs/vr-port/ARENA_DIRECTOR.md) against the current
-director (QC/vr_arena.qc VR_ARENA_PlanFoes / PlanTrickle / PlanArmour, ported at Normal skill, impact 1, every game's
+director (Quake/game/vr_arena.cpp VR_ARENA_PlanFoes / PlanTrickle / PlanArmour, ported at Normal skill, impact 1, every game's
 data present). A design tool: it reads the draft cost table (Misc/quakevr/arena_director_draft.txt) and prints per-wave
 stats for both directors over many seeds.
 

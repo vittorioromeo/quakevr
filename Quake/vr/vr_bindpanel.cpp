@@ -505,7 +505,7 @@ void setupHeadsetBindings()
         Con_DPrintf("bindpanel: Setup Bindings: the VR controllers' binding screen\n");
         return;
     }
-    VR_BindSetup_Open(); // (as VR Settings > Controls > Controller Bindings: no controller model, Options > Controls)
+    VR_BindSetup_Open(); // (as Options > Locomotion and Controls > Controller Bindings: no controller model, Key Setup)
     Con_DPrintf("bindpanel: Setup Bindings: VR_BindSetup_Open\n");
 }
 

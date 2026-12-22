@@ -66,10 +66,10 @@ void probeUpload(const char* what, unsigned buffer, za::SizeT offset, const void
 void probeBuffer(const char* what, unsigned buffer, za::SizeT offset, za::SizeT size);
 // vr_gl_probe: the GL state at a draw (`where`; the first three of the probe's eye scene) and its program's validation.
 void probeState(const char* where);
-// vr_gl_probe 1 (Debug > Startup; once, then 0): at an eye's `stage` (0 scene drawn, 1 post-processed, 2 with the UI),
-// each framebuffer's completeness, colour format and the share of its pixels that are not black (read back), and a
-// clear-and-read self-test: where an eye's image goes black, by numbers (the Quest: C4c). Clears it after the right
-// eye's last stage.
+// vr_gl_probe 1 (Debug > Profiling and Memory; once, then 0): at an eye's `stage` (0 scene drawn, 1 post-processed, 2
+// with the UI), each framebuffer's completeness, colour format and the share of its pixels that are not black (read
+// back), and a clear-and-read self-test: where an eye's image goes black, by numbers (the Quest: C4c). Clears it after
+// the right eye's last stage.
 void glProbe(int      eye,
              int      stage,
              unsigned sceneFbo,

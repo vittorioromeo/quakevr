@@ -111,7 +111,7 @@ bool qvr::menu::openInstance()
         return false;
     }
 
-    // The page shown here (not one for one panel at a time), else the VR Settings; each page's selection and scroll as
+    // The page shown here (not one for one panel at a time), else Options; each page's selection and scroll as
     // here, nothing under way.
     const int target = (m_state == m_vr || m_state == m_confirm) && !oneViewerGroup(ui().page) ? ui().page : PageMain;
     MenuInstance&       n    = menuInstances[slot];
@@ -1547,7 +1547,7 @@ constexpr const char* runLaunchScene     = "classic_drops";
 constexpr int         runLaunchStepCount = static_cast<int>(sizeof(runLaunchSteps) / sizeof(runLaunchSteps[0]));
 // The step whose Start is followed, before its `map`, by commands changing two of the Style's settings (the armed
 // humanoids, the guns' reloading: as whatever set the last run's back in his game would): its map spawns with the
-// Start's all the same, those two set back (runsetup::spawnPresetSets). Every other step: none to set back.
+// Start's all the same, those two set back. Every other step: none to set back.
 constexpr int         runLaunchDriftStep = 9;
 constexpr const char* runLaunchDrift     = "vr_agrunt_repl 0\nvr_reload_mode 0\n";
 constexpr int         runLaunchGiveUp    = 72 * 60; // frames a step may wait for its map (60 s of game time)
@@ -3756,7 +3756,7 @@ void qvr::menu::searchFilterTest_f()
 }
 
 // vr_menu_stop_test (Debug > Tools; archive/ROUND25.md, "campvis"): a menu opened while walking stops the player. On
-// e1m1, +forward walks him; the VR Settings opened over the running game (live preview): within 3 frames no movement
+// e1m1, +forward walks him; Options opened over the running game (live preview): within 3 frames no movement
 // button is held and the server's last move is 0, then he comes to rest; the menu closed, he stays at rest (nothing
 // resumes until pressed again). Phases (each queues the next itself, a frame apart): start, in (waits for the player),
 // walk, menu, rest, closed. Ends with its verdict line.
@@ -4418,8 +4418,8 @@ void qvr::menu::quickMenuTest_f()
         check(tutorial && hub && advanced && !old, "Play Tutorial, Go to Hub, Advanced Settings (none of the old names)");
         const char* console = menuui::toolShownLabel("console");
         check((console != nullptr) == vr, vr ? "the corner's Console in the headset" : "no corner Console on a flat screen");
-        // Each corner button is named as the menu row that opens the same: the main menu's for VR Settings, Advanced
-        // Options, Play Custom Map (Levels) and Download Maps (the Map Library); Graphics' Relighting row; Search's page.
+        // Each corner button is named as the menu row that opens the same: the main menu's for Options, Advanced
+        // Settings, Play Custom Map (Levels) and Download Maps (the Map Library); Graphics' Relighting row; Search's page.
         const auto mainRow = [](const char* label)
         {
             for (int i = 0; i < 64; i++)

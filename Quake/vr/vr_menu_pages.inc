@@ -2,7 +2,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Round.hpp"
 
-// vr_menu_pages.inc -- VR Settings pages, included by vr_menu.cpp. The long ones are split into pages of a screenful
+// vr_menu_pages.inc -- the VR menu's pages, included by vr_menu.cpp. The long ones are split into pages of a screenful
 // or so (Graphics in seven).
 
 [[nodiscard]] za::Vector<Item> pageMenuSettings()
@@ -558,7 +558,7 @@
         row(opt::vr_slide_stick_threshold),
         row(opt::vr_slide_stick_angle),
         row(opt::vr_stick_up),
-        row(opt::vr_crouch_button), // (crouchtut: also on VR Settings > Controls and Seated Play)
+        row(opt::vr_crouch_button), // (crouchtut: also on Options > Locomotion and Controls and Seated Play)
         row(opt::vr_seated_crouch_depth),
         row(opt::vr_slide_body),
         row(opt::vr_slide_legs),
@@ -1653,7 +1653,7 @@ void resetHandMoves()
         row(opt::vr_ammo_pouch_counter),
         row(opt::vr_ammo_screen_text_white),
         row(opt::vr_ammo_pouch_leg_follow),
-        // (VR Settings had these until the author's note of 2026-10-22: "too fine-grained" for the basic settings.)
+        // (Options had these until the author's note of 2026-10-22: "too fine-grained" for the basic settings.)
         header("Ammo Pouch Wobble"),
         row(opt::vr_ammo_pouch_wobble_each),
     };

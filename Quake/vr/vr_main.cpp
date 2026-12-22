@@ -2143,7 +2143,7 @@ void statusLines(za::Vector<za::String>& out)
                runtimeKind);
     out.pushBack(za::String{line});
     // GL safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the
-    // reason in the console and gl_startup.log, Debug > Startup's Retry Full Renderer (vr_glsafe_retry) to leave it.
+    // reason in the console and gl_startup.log, Debug > Profiling and Memory's Retry Full Renderer (vr_glsafe_retry) to leave it.
     if (VR_GLSafeMode())
     {
         out.pushBack(za::String{"! GL safe mode: reduced graphics"});

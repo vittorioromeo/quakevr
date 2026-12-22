@@ -292,7 +292,7 @@ void noteUnder(const entity_t* body, unsigned under)
 }
 
 // Your skinned body (vr_body_mode 2 and 3; 1, the old floating torso, is 2), its arms reaching the drawn hands' wrists,
-// the armour's plates on it (vr_player_plates) and the pauldrons (vr_body_pauldrons; make_pauldron.py, after the Quake
+// the armour's plates on it (vr_player_plates) and the pauldrons (vr_body_pauldrons; after the Quake
 // ranger's: a cap over each shoulder, carried by the clavicle and turning partly with the upper arm, and lames round the
 // top of the upper arm, which they follow): view::drawBody, as every other player's copy is drawn, from the live rig.
 void setupBody(const hands::State& s)

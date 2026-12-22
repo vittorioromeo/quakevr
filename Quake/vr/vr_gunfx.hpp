@@ -120,7 +120,7 @@ void boltSmoke(float& amount, float& size);
 // Everything forgotten (a new map, a disconnect).
 void clear();
 
-// vr_gunfx_test, vr_gunfx_report.
+// vr_gunfx_test.
 void registerCommands();
 
 } // namespace qvr::gunfx

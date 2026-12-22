@@ -1,5 +1,5 @@
-// vr_floorcal.hpp -- Floor Calibration (VR Settings > Height & Floor > Calibrate Floor; VR Calibration's first step):
-// the real floor found by touching it with a held controller, vr_floor_offset set so that it is Quake's floor.
+// vr_floorcal.hpp -- Floor Calibration (Options > Height and Hand Calibration > Calibrate Floor; VR Calibration's first
+// step): the real floor found by touching it with a held controller, vr_floor_offset set so that it is Quake's floor.
 //
 // The author, 2026-12-03 (vrtesthall 00:59-01:03, and his follow-up): "my feet and my hands are not precisely touching
 // the real life floor ... maybe the most accurate one would be to actually keep holding the controller and putting the

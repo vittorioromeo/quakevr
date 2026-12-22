@@ -5,7 +5,7 @@
 // quiet tink, rolling and settling on the floor, then fading out (vr_shells, vr_shells_life,
 // vr_shells_sound). The QC says when (ejectcasings(), QVR_SVC_EJECT); where from and which way
 // come from the weapon model the client draws in that hand. A pool of at most 64, drawn as
-// alias entities (progs/vr_shell.mdl, Misc/quakevr/make_shell.py); resting ones cost nothing.
+// alias entities (progs/vr_shell.mdl); resting ones cost nothing.
 
 #pragma once
 

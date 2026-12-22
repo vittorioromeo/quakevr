@@ -1,5 +1,5 @@
 # make_vrragtriggers_map.py -- writes quakevr/maps/vrragtriggers.map, a bright test hall for the situational active-ragdoll
-# triggers (QC/vr_kdtrig.qc; Combat > Ragdoll Triggers), and with --compile builds it (qbsp, vis, light) and copies the
+# triggers (Quake/game/vr_kdtrig.cpp; Combat > Ragdoll Triggers), and with --compile builds it (qbsp, vis, light) and copies the
 # .bsp/.lit/.lux beside it. No monsters: spawn them with the toolgun. quakevr_dev.wad textures only.
 #
 #   python Misc/quakevr/make_vrragtriggers_map.py [--compile] [--tools DIR] [--work DIR]

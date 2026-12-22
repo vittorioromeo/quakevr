@@ -2,7 +2,7 @@
 // monster struck flinches where it was struck, drawn by every client. Not a ragdoll: an additive kick layered on its
 // animation, springing back in a few tenths of a second; its AI, its hitboxes and the server's frames are untouched.
 //
-// The server sends each blow (QVR_SVC_HITREACT: QC/vr_hitreact.qc, hitreact): the point struck, the push's direction,
+// The server sends each blow (QVR_SVC_HITREACT: Quake/game/vr_hitreact.cpp, hitreact): the point struck, the push's direction,
 // the part (PositionalDamage's: the head, an arm, a leg, the body), the damage and its share of the monster's health.
 // The client draws it:
 // - A monster with a ragdoll rig (vr_ragdoll.cpp's: grunts, knights, ogres, ...): the bone struck and its parents turned
@@ -108,7 +108,7 @@ bool clearedGrip(int ent, int side, glm::vec3& out);
 // (vr_agrunt_shot_drawn). False: not drawn lately.
 bool drawnWeaponTurn(int prop, glm::vec3& turn, glm::vec3& off);
 
-// vr_hit_react_trace, vr_hit_react_info (Debug > Tests).
+// vr_hit_react_info (Debug > Reports > Hit Reactions Now).
 void registerCommands();
 
 } // namespace qvr::hitreact

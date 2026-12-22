@@ -120,7 +120,7 @@ extern "C"
     int M_Options_Cvars(int      id,
                         cvar_t** out,
                         int max); // menu.c (ironwailrows): the settings its row changes, its own first (0: a screen, an action)
-    void VR_Menu_OpenFromMain(int advanced); // the main menu's VR Settings (advanced: Advanced Settings) row: Back returns there
+    void VR_Menu_OpenFromMain(int advanced); // the main menu's Options (advanced: Advanced Settings) row: Back returns there
     void VR_NavJump(int state); // a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
     void VR_NavEntered(int state, int previous); // M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in
     int  VR_NavBack(int state);                  // its Back: nonzero if it went back where the jump came from
@@ -186,7 +186,7 @@ extern "C"
     const char* M_Maps_CursorName(void);
     int         VR_Menu_TextEntry(void); // M_TextEntry, m_vr: a textmode_t (the Search page takes typing)
     // The Controller Bindings screen (vr_bindsetup.cpp, m_bindsetup). VR_BindSetup_Open: Options > Controller Bindings,
-    // the VR menu's Controls, the main menu's Setup Bindings for a controller (the keyboard: Options > Controls).
+    // the VR menu's Controls, the main menu's Setup Bindings for a controller (the keyboard: Key Setup).
     void VR_BindSetup_Open(void);
     void VR_BindSetup_Draw(void);
     void VR_BindSetup_Key(int key);
@@ -227,7 +227,7 @@ extern "C"
     void VR_MenuDrawBigHighlight(float x0,
                                  float x1,
                                  float yc,
-                                 float half); // Menu Look: a big-letter menu's selected row's soft bar (vr_menu_big_hl)
+                                 float half); // Menu Look: a big-letter menu's selected row's soft bar
     int VR_MenuWheelRows(int visible); // the rows a wheel notch scrolls a list with a scroll bar (vr_menu_wheel_scroll; 0: off)
     float VR_MenuFoldStep(float open, float target, float dt); // a fold's animation (vr_menu_fold_time): `open` (0 folded
                                                                // .. 1) after dt seconds towards target; the settings

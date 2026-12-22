@@ -7,7 +7,7 @@
 Host_AutosaveNow_f
 
 QVR: vr_autosave_now (Debug > Tests > Saves): the autosave the game makes as a level starts or at a quiet moment
-(Host_CheckAutosave), made now: the same name (VR_AutosaveName: autosave/<map>, <folder>~<map> for the other campaigns,
+(SV_CheckAutosave), made now: the same name (VR_AutosaveName: autosave/<map>, <folder>~<map> for the other campaigns,
 <package>~<map> for a Map Library package) and rotation (vr_autosave_slots), whatever sv_autosave, the score, the cheats
 or the safety wait say. Refused where the game makes none: a multiplayer game (co-op or deathmatch: saves are single
 player only), Quake VR's own maps (the hub, the tutorial), an Ironman run, the intermission.

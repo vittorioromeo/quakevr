@@ -159,7 +159,7 @@ GLuint GL_AliasFormProgramV (int form, int variant, int mode, int poseverttype)
 		if (!*program)
 			*program = GL_CreateProgram (alias_vertex_shader, alias_fragment_shader, "alias skin|OIT 0; MODE %d; ALPHATEST 0; POSEVERTTYPE %d; QVR_ALIAS_OPAQUE 1%s%s", mode, poseverttype, GL_AliasLiteDefines (), GL_AliasPlainDefinesV (VR_ALIAS_SKIN_NEEDS, variant));
 		return *program;
-	case ALIASFORM_LEAN: // questspikes3: the world's models' lean form (vr_gl_alias_lean; GL_AliasLeanDefines)
+	case ALIASFORM_LEAN: // questspikes3: the world's models' lean form (GL_AliasLeanDefines)
 		program = &glprogs.alias_lean[variant][mode][poseverttype];
 		if (!*program)
 			*program = GL_CreateProgram (alias_vertex_shader, alias_fragment_shader, "alias lean|OIT 0; MODE %d; ALPHATEST 0; POSEVERTTYPE %d; QVR_ALIAS_OPAQUE 1%s%s", mode, poseverttype, GL_AliasLiteDefines (), GL_AliasLeanDefines (variant));

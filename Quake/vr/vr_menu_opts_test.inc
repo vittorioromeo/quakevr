@@ -1,4 +1,4 @@
-// vr_menu_opts_test.inc -- menu_vr optstest (Misc/quakevr/menu_opts_test.sh; docs/vr-port/ROUND26.md, "menuopts"): his
+// vr_menu_opts_test.inc -- menu_vr optstest (Misc/quakevr/menu_opts_test.sh; docs/vr-port/archive/ROUND26.md, "menuopts"): his
 // flat-screen menu feedback of 2026-12-05, items 1, 2, 4 and 5, checked on the pages as built (no map needed):
 //   1. Visor Panel Size dimmed while the HUD is the status bar (vr_flat_visor 0), on HUD, Haptics and Sound and on Visor
 //      HUD Look; not dimmed with the visor; the pages built again when the HUD changes (items(): visorRowsBuilt);

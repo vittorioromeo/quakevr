@@ -90,7 +90,7 @@ namespace
 using weapons::Key;
 
 constexpr const char* flashModelName   = "progs/vr_muzzleflash.mdl"; // (one pointer: view::viewModel's key)
-constexpr float       flashModelLength = 7.6f; // the flash's length in its model (make_muzzleflash.py's bounds)
+constexpr float       flashModelLength = 7.6f;                       // the flash's length in its model
 
 // A shot's kick: when, how hard back and up (of the weapon's own Kick Back and of its Muzzle Rise: 1, but an AD gun
 // variant's feel; held in both hands, their two-handed shares), how long it lasts (its kick up and its Return Time:

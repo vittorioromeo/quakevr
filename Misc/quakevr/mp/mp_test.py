@@ -13238,7 +13238,7 @@ def voice_two(s, srv, a, b, sa, loss):
     c.cmd("-vr_voicechat")
 
 
-DM_MAP = "dm4"          # (B11) a small deathmatch map with FrikBot's waypoints compiled in (QC/waypoints)
+DM_MAP = "dm4"          # (B11) a small deathmatch map with FrikBot's waypoints compiled in (Quake/game/waypoints)
 DM_FRAGLIMIT = 3
 DM_TIMELIMIT = 8        # minutes: QC's own end of the match (a safety net: the fraglimit must end it first)
 BOT_HAND_GAP = 12.0     # units: a bot's jointed hand drawn at most this far from its controller (B11 part 3)

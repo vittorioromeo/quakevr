@@ -38,7 +38,7 @@ struct Flicker
 };
 [[nodiscard]] Flicker flicker();
 
-// The QC's particle2 presets (QC/vr_defs.qc QVR_PARTICLE_PRESET_*), and the engine's own.
+// The game code's particle2 presets (QVR_PARTICLE_PRESET_*), and the engine's own.
 enum class Preset : int
 {
     BulletPuff,

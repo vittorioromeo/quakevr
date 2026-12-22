@@ -14,7 +14,7 @@ A test script (Misc/quakevr/<dir>/x_test.py):
 The verdict grammar (every test, QC, C++, shell and Python; qvr_checks canonical's test-* families keep new code to it):
   `<name>: PASS <what>` / `<name>: FAIL <what>`  one line per check
   `<name>: N passed, M failed`                    the test's last line: the run ends on it (run.sh -QuitOn)
-QC: VR_Test_Begin/Check/Verdict (QC/vr_testutil.qc); C++: testkit::Tally (vr_testkit.hpp); shell: qvrtest.sh.
+QC: VR_Test_Begin/Check/Verdict (Quake/game/vr_testutil.cpp); C++: testkit::Tally (vr_testkit.hpp); shell: qvrtest.sh.
 
 The runners (Misc/release/run_test_suite.py, the kit's refactor run_baseline.py) read results with the parser below
 and take the known-flaky tests from FLAKY (Misc/quakevr/test_flaky.txt).

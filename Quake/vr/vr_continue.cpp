@@ -5,7 +5,7 @@
 // design).
 //
 // The saves: the player's own (save/load, the Save menu's s0..s19 and any name), Ironwail's autosaves (sv_autosave 1,
-// every sv_autosave_interval seconds of quiet play: host.c's Host_CheckAutosave) and one as each level starts
+// every sv_autosave_interval seconds of quiet play: sv_autosave.c's SV_CheckAutosave) and one as each level starts
 // (vr_autosave_level_start). All in the one game folder (quakevr/ and quakevr/autosave/), whatever the campaign or the
 // map package. An autosave is one file per map, its name unique across the campaigns and the packages:
 // autosave/<map>.sav for Quake's campaign (Ironwail's name: its Play Custom Map's Resume, and 1.0.0's autosaves),

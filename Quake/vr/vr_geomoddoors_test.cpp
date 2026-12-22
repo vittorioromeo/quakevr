@@ -1899,7 +1899,7 @@ QVR_DEBUG_CMD void test_f()
     else if (!strcmp(phase, "rocket"))
     {
         // A real rocket (W_FireRocket from the player's main hand) 96 units before the first double door's open face,
-        // flying into it (the screenshots' scene: geomoddoors_shots.sh).
+        // flying into it (the screenshots' scene).
         const Group* g = groupOf(gs, "*1");
         t.check(g != nullptr, name, "the first double door stands");
         edict_t* r = g ? geomodx::fireMissile(pl, "W_FireRocket") : nullptr;

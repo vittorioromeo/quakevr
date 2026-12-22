@@ -9,7 +9,7 @@
 // Between waves the middle says NEXT WAVE and its seconds, or CHOOSE A PERK while the cards hold the rest; at the end
 // of a run the wave and the middle give way to YOU FELL (the frame red) or CLEARED under the wave's number.
 
-// The text's numbers (QC/vr_arena_banners.qc VR_ARENA_BannerText writes them).
+// The text's numbers (Quake/game/vr_arena_banners.cpp VR_ARENA_BannerText writes them).
 struct PanelState
 {
     int wave{0}, boss{0}, show{0}, value{0}, total{0}, secs{0}, score{0};

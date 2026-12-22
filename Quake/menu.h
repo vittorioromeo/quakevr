@@ -81,7 +81,7 @@ qboolean M_Splitscreen_Open (void);		// the join screen is up (seat 1's menu)
 qboolean M_Splitscreen_OwnsPads (void);	// it reads every pad (IN_Commands sends no pad's keys)
 void M_Splitscreen_Pads (void);			// IN_Commands, while it owns them: the pads' presses (joins, leaves...)
 qboolean M_Splitscreen_Shown (void);	// Multiplayer has the Splitscreen row (flatscreen; not with a headset)
-int M_NetLevelCount (void);				// the Host Game page's levels (the game's own: id1, hipnotic, rogue)
+int M_NetLevelCount (void);				// the New Game page's levels (the game's own: id1, hipnotic, rogue)
 const char *M_NetLevelName (int i);
 const char *M_NetLevelDesc (int i);
 // QVR (splitmenu3): Play Custom Map's list as a map picker (Splitscreen's and Multiplayer > New Game's Map): its filter
@@ -96,7 +96,7 @@ void M_Menu_GameOptions_f (void); // and it opened
 
 // QVR: the menus' bounds as last laid out (menu x, y; the Controller Bindings screen lays out in them).
 void M_GetBounds (int *left, int *top, int *width, int *height);
-// QVR: every action Options > Controls lists for either device (bindlist.lst's too; not the flat keys), in its order:
+// QVR: every action Key Setup lists for either device (bindlist.lst's too; not the flat keys), in its order:
 // `add` called with each one's command and name (the strings last until the Controls menu opens again).
 void M_Keys_EachAction (void (*add) (const char *command, const char *name));
 // QVR END

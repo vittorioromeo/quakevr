@@ -11,8 +11,8 @@
 // Timeline Markers from EDL, the sync mark at the timeline's start, 01:00:00:00). Misc/quakevr/trailer/ makes markers
 // for a recording's real sync offset and a rough cut from the logs.
 //
-// The QC reports its moments through the builtin highlight() (QC/vr_highlights.qc); bullet time and multi-kills (kills
-// close together, vr_highlights_multikill) are the engine's own.
+// The QC reports its moments through the builtin highlight() (Quake/game/vr_highlights.cpp); bullet time and
+// multi-kills (kills close together, vr_highlights_multikill) are the engine's own.
 
 #pragma once
 

@@ -5,7 +5,7 @@
 // is whatever OBS records while vr_takes is on, however it was started. A take's times are the game's realtime (the
 // wall clock's in play; a fixed 1/72 s a frame in the kit's test runs: the same numbers every run), from OBS's
 // "started" event. Files are moved only on the main thread, by rename (never copied, never deleted); a move that fails
-// (OBS still closing the file) is tried again every half second for vr_takes_move_wait seconds.
+// (OBS still closing the file) is tried again every half second for 20 seconds.
 
 #include "vr_takes.hpp"
 #include "q_types.h"

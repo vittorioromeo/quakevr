@@ -1496,7 +1496,7 @@ void setPose(const Pose& pose)
 
 namespace
 {
-int nextTestMessage = 0; // testMessage's next (vr_test_message: the console)
+int nextTestMessage = 0; // testMessage's next
 } // namespace
 
 bool tip(za::StringView text, float seconds)

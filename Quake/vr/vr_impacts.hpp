@@ -3,7 +3,7 @@
 // particles, decal, sound` (vr_impact_table.hpp `table`; keys shared with the QC: vr_impact_shared.h). Two users:
 // - the QC's hits on things (design_review.md proposal 4; archive/ROUND23.md "One impact-effect table"): TraceAttack,
 //   spawn_touchblood, VR_HitBlood, VR_HitNonFlesh, VR_HitBloodSplash, the chainsaw, SpawnBlood(Splash) all send their
-//   row through impact() (one particle2 message) and pick its sounds with impactsound() (QC/vr_crates.qc
+//   row through impact() (one particle2 message) and pick its sounds with impactsound() (Quake/game/vr_crates.cpp
 //   VR_MaterialOf, VR_ImpactFx); vr_debug_impacts 1 prints what the server sends ("impfx ...");
 // - the client's wall hits, which add, on top of each hit's own effects (cl_tent.c: Quake's puff, the decal, the
 //   tink), only what the surface's material makes:
