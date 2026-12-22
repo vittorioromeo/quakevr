@@ -98,7 +98,7 @@ void test_f()
     int missing = 0;
     for (const ShotSound& s : shots)
     {
-        clear(); // (each shot's tail not held back by the last's)
+        clear(sfxSeat().state); // (each shot's tail not held back by the last's)
         sfx_t*    sfx    = S_PrecacheSound(s.name);
         const int thumps = playing(s.thump);
         float     vol = 1.f, pitch = 1.f;
@@ -132,7 +132,7 @@ void test_f()
         int    styled = 0;
         for (const int chan : {SND_CHAN_HAND, SND_CHAN_HAND2, 0})
         {
-            clear();
+            clear(sfxSeat().state);
             const int ent = chan == 0 ? 0 : me; // (a grunt's: any other entity)
             float     vol = 1.f, pitch = 1.f;
             const int before = sfxSeat().state.lastShot.count;
@@ -232,7 +232,7 @@ void test_f()
         const glm::vec3 at[2]    = {smallAt, outAt};
         for (int i = 0; i < 2; i++)
         {
-            clear();
+            clear(sfxSeat().state);
             float       vol = 1.f, pitch = 1.f;
             const float o[3] = {at[i].x, at[i].y, at[i].z};
             (void)VR_SndShot(me, 1, sg, o, &vol, 1.f, &pitch);
@@ -373,7 +373,7 @@ void test_f()
         check(sfxSeat().state.lastShot.count == before && vol == 1.f && pitch == 1.f,
               "vr_gunsfx 0: the shot alone, as it was");
     }
-    clear();
+    clear(sfxSeat().state);
     t.verdict(N);
 }
 

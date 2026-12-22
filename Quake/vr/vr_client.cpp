@@ -302,9 +302,13 @@ struct SeatClientThrown // the seat's (seat::Part::ClientThrown; splitscreen pha
     bool               thrownValid[2]{false, false};
     throwing::Estimate thrown[2];
 };
+SeatClientThrown& seatThrown(qvr::seat::Seat& s)
+{
+    return qvr::seat::part<SeatClientThrown>(s, qvr::seat::Part::ClientThrown);
+}
 SeatClientThrown& seatThrown()
 {
-    return qvr::seat::part<SeatClientThrown>(qvr::seat::current(), qvr::seat::Part::ClientThrown);
+    return seatThrown(qvr::seat::current());
 }
 
 // A gun carried by its pump (the hand-off) has no aim, so the view gives it no muzzle; the melee and the parry
@@ -526,11 +530,11 @@ void setVrBits(const SeatCtx& ctx, VrMove& move, const hands::State& hs)
     // (Not with the other hand on its barrel or anywhere on it: flick::allowed.)
     // (The super shotgun pried open or lifted shut with both hands on it: the other hand's bit, the front one's, so
     // that the server tells it from a flick: flick::pried; QC vr_reload.qc VR_Reload_SsgFrame.)
-    set(((handButtons(HAND_OFF).flickReload || flick::flicking(HAND_OFF)) && flick::allowed(HAND_OFF)) ||
-            flick::pried(HAND_MAIN),
+    set(((handButtons(HAND_OFF).flickReload || flick::flicking(ctx, HAND_OFF)) && flick::allowed(HAND_OFF)) ||
+            flick::pried(ctx, HAND_MAIN),
         VRBITS0_OFFHAND_RELOADFLICKING);
-    set(((handButtons(HAND_MAIN).flickReload || flick::flicking(HAND_MAIN)) && flick::allowed(HAND_MAIN)) ||
-            flick::pried(HAND_OFF),
+    set(((handButtons(HAND_MAIN).flickReload || flick::flicking(ctx, HAND_MAIN)) && flick::allowed(HAND_MAIN)) ||
+            flick::pried(ctx, HAND_OFF),
         VRBITS0_MAINHAND_RELOADFLICKING);
     set(twohand::aiming(), VRBITS0_2H_AIMING);
     set(teleport::update(ctx, hs, move.teleportTarget), VRBITS0_TELEPORTING);
@@ -770,9 +774,13 @@ struct SeatClientEntities // the seat's (seat::Part::ClientEntities; splitscreen
     double poseEpoch{0.0};
     bool   poseEpochSet{false};
 };
+SeatClientEntities& seatClientEnts(qvr::seat::Seat& s)
+{
+    return qvr::seat::part<SeatClientEntities>(s, qvr::seat::Part::ClientEntities);
+}
 SeatClientEntities& seatClientEnts()
 {
-    return qvr::seat::part<SeatClientEntities>(qvr::seat::current(), qvr::seat::Part::ClientEntities);
+    return seatClientEnts(qvr::seat::current());
 }
 
 // The poses' clock a move carries (VrMove::poseClock -> .vr_posetime): seconds since this map's first move (from 1),
@@ -793,13 +801,15 @@ SeatClientEntities& seatClientEnts()
 
 // This file's own state of the map (the entities' VR data, the late brush models, the thrown hands' samples),
 // forgotten when the client's state is cleared (vr_mem.hpp's resets).
-void forgetClientState()
+void forgetClientState(const SeatCtx& ctx)
 {
-    adtank::clearLinks();
-    seatClientEnts().entityData.clear();
-    seatClientEnts().lateBrushModels.clear();
-    seatClientEnts().poseEpochSet = false;
-    seatThrown().thrownValid[0] = seatThrown().thrownValid[1] = false;
+    adtank::clearLinks(ctx);
+    SeatClientEntities& ents = seatClientEnts(ctx.mutableSeat());
+    ents.entityData.clear();
+    ents.lateBrushModels.clear();
+    ents.poseEpochSet        = false;
+    SeatClientThrown& thrown = seatThrown(ctx.mutableSeat());
+    thrown.thrownValid[0] = thrown.thrownValid[1] = false;
 }
 // seat-shared: the reset hook (it clears the current seat's)
 mem::Reset clientClientStateReset{"client", mem::ResetEvent::ClientState, mem::ResetPhase::State, &forgetClientState};
@@ -1385,7 +1395,7 @@ extern "C" void VR_OnClientClearState()
 {
     if (CL_SeatIndex() == 0)
         mem::resetAll(mem::ResetEvent::ClientWorld);
-    mem::resetAll(mem::ResetEvent::ClientState);
+    mem::resetSeat(moveSeat());
 }
 
 extern "C" int VR_MoveMainFire(int lmb)
@@ -1485,7 +1495,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
                 // loading and joining, are as many as the machine's timing makes them, and the history's samples from
                 // them (the hands before he was put) gave the first eight moves' throw estimate (.throwPos, .throwAge)
                 // apart between two runs: mp_lockstep_throw's "8 moves differ")
-                throwing::reset();
+                throwing::reset(ctx);
                 seatThrown().thrownValid[0] = seatThrown().thrownValid[1] = false;
             }
             m.vr = buildMove(ctx);
@@ -1739,10 +1749,10 @@ extern "C" int VR_ParseServerMessage(int cmd)
             tips::clientParse(subcmd);
             break;
         case QVR_SVC_EJECT:
-            shells::parseEject();
+            shells::parseEject(moveSeat());
             break;
         case QVR_SVC_EJECTOTHER:
-            shells::parseEjectOther();
+            shells::parseEjectOther(moveSeat());
             break; // (another player's: syncfix2)
         case QVR_SVC_WOUND:
             wounds::parseEvent();
@@ -1818,7 +1828,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
             rope::parseCorners();
             break;
         case QVR_SVC_SHOCK:
-            shock::parse();
+            shock::parse(moveSeat());
             break;
         case QVR_SVC_FIRED:
             weaponfx::parseFired();

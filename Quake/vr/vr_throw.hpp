@@ -10,6 +10,11 @@
 #include <glm/vec3.hpp>
 #include "vr_backend.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::throwing
 {
 
@@ -93,6 +98,7 @@ void filterGrips(TrackingState& t);
 // When `hand`'s grip last let go (tracking clock), or < 0 if unknown.
 [[nodiscard]] double releaseTime(int hand);
 
-void reset();
+// `ctx`'s player's hands: nothing thrown, nothing gripped.
+void reset(const SeatCtx& ctx);
 
 } // namespace qvr::throwing

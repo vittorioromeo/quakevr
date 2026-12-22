@@ -58,6 +58,7 @@
 #include "Zancle/Vocabulary/Optional.hpp"
 #include "vr_api_host.h"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 
 
 namespace qvr::handpose
@@ -99,9 +100,13 @@ struct PoseSeat
     StrikePass strikePasses[HAND_COUNT];
     za::SizeT  deepLead[HAND_COUNT]{0, 0}; // gunDepth's stopPast: the point past it at the last step (tried first)
 };
+[[nodiscard]] PoseSeat& ps(seat::Seat& s)
+{
+    return seat::part<PoseSeat>(s, seat::Part::HandPose);
+}
 [[nodiscard]] PoseSeat& ps()
 {
-    return seat::part<PoseSeat>(seat::current(), seat::Part::HandPose);
+    return ps(seat::current());
 }
 constexpr float strikePassEase = 0.15f; // s from let in to held out whole again
 
@@ -996,10 +1001,10 @@ void gunWallDepth_f()
     handposeScratch.fist.clear();
 }
 
-void reset()
+static void reset(const SeatCtx& ctx)
 {
-    ps() = PoseSeat{};
-    weight::reset();
+    ps(ctx.mutableSeat()) = PoseSeat{};
+    weight::reset(ctx);
 }
 
 namespace

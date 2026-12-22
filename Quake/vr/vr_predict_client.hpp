@@ -13,10 +13,9 @@ namespace qvr::predict
 void playerSize(const SeatCtx& ctx, float& width, float& height);
 bool crouchFits(const SeatCtx& ctx);
 // Client.
-void parseState();  // QVR_SVC_PREDICT's body
-void clientClear(); // a new connection or map
-void init();        // vr_mp_predict_report, vr_mp_predict_probe
-void report();      // "mp_predict: ..." (vr_mp_status, vr_mp_predict_report)
+void parseState(); // QVR_SVC_PREDICT's body
+void init();       // vr_mp_predict_report, vr_mp_predict_probe
+void report();     // "mp_predict: ..." (vr_mp_status, vr_mp_predict_report)
 // (sysprefs, part A Loco 2) A headset's slide as the server last said it in his prediction state (QVR_SVC_PREDICT's
 // slide bits): false when none has come (not connected to another server, the first moves).
 [[nodiscard]] bool ownSlide(bool& on, bool& airborne);

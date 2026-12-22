@@ -6853,9 +6853,8 @@ void shutdown()
 namespace
 {
 // The client's state cleared (a new map, a disconnect): the blasts and the wake trail belong to the old one.
-void clientReset()
+void clientReset(const SeatCtx& ctx)
 {
-    const auto ctx       = seat::currentCtx();
     state.views.get(ctx) = {};
     bendmap::clear(ctx);
 }

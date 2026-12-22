@@ -14,22 +14,36 @@ def main(checker):
             (rules / (name + ".txt")).touch()
         src = root / "Quake/vr/test.cpp"
         src.parent.mkdir(parents=True)
+        # (The check refuses a folder with no source in it.)
+        game = root / "Quake/game"
+        game.mkdir()
+        (game / "empty.cpp").touch()
+        (root / "Quake/empty.c").touch()
         engine = src.parent / "engine_modules.txt"
         engine.touch()
         registry = src.parent / "modules.txt"
         registry.write_text("shared stateless vr/test\n", encoding="utf-8")
 
-        def probe(code, error=None, *options):
+        def probe(code, error=None, *options, absent=None):
             src.write_text(code, encoding="utf-8")
             run = subprocess.run([checker, "--tree", tmp, "seat_state", *options],
                                  capture_output=True, text=True)
             log = run.stdout + run.stderr
-            if (run.returncode == 0) != (error is None) or (error and error not in log):
+            if (run.returncode == 0) != (error is None) or (error and error not in log) or (absent and absent in log):
                 raise RuntimeError(f"{code}: {run.returncode} {log}")
 
         probe("seat::PerSeat<int, seat::Lifetime::Managed, seat::Replication::Local> pose; // cl.maxclients")
         probe("void f() { seat::at(0); }", "@seat::at")
         probe("void f() { poses.forEachStored(visit); }", "@forEachStored")
+        # One player's reset (ClientState): never every seat, in the function it names or in its own braces.
+        reset = 'mem::Reset r{"x", mem::ResetEvent::%s, mem::ResetPhase::State, %s};'
+        wipe = "void wipe(const SeatCtx& ctx) { poses.forEachStored(visit); }\n"
+        never = "forEachStored in a ClientState reset"
+        probe(wipe + reset % ("ClientState", "&wipe"), never)
+        probe(wipe + reset % ("ClientState", "&poses::wipe"), never)
+        probe(reset % ("ClientState", "[](const SeatCtx&) { poses.forEachStored(visit); }"), never)
+        probe("void own(const SeatCtx& ctx) { poses.get(ctx) = {}; }\n" + wipe + reset % ("ClientState", "&own"),
+              "@forEachStored: 1", absent=never)
         probe("int pose; // seat-shared: trust me", "|pose")
         probe("int pose(3);", "|pose")
         probe("#define HIDDEN int x;\nHIDDEN", "|x")
@@ -162,8 +176,6 @@ def main(checker):
         inventory.write_text("Quake/vr/test.cpp|state Device GPU cache\n", encoding="utf-8")
         probe(device)
         probe("mem::Device<GPU>* state;", "|state")
-        game = root / "Quake/game"
-        game.mkdir()
         src.write_text("", encoding="utf-8")
         inventory.write_text("", encoding="utf-8")
         src = root / "Quake/fixture.c"

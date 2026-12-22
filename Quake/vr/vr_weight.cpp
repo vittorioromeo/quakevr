@@ -27,6 +27,7 @@
 #include "vr_hand.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_weight_internal.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
@@ -131,9 +132,13 @@ struct WeightSeat
     const double posed = now - last;
     return last >= 0.0 && now >= 0.0 && posed >= 0.0 && posed < 0.25 ? posed : static_cast<double>(dt);
 }
+[[nodiscard]] WeightSeat& wSeat(seat::Seat& s)
+{
+    return seat::part<WeightSeat>(s, seat::Part::Weight);
+}
 [[nodiscard]] WeightSeat& wSeat()
 {
-    return seat::part<WeightSeat>(seat::current(), seat::Part::Weight);
+    return wSeat(seat::current());
 }
 
 // split19: each seat's (seat::Part::WeightEase): the weights' eased share.
@@ -142,9 +147,13 @@ struct WeightEaseSeat
     double easedAt    = -1.0;
     float  easedShare = 0.f; // staminaShare's, eased
 };
+[[nodiscard]] WeightEaseSeat& wEase(seat::Seat& s)
+{
+    return seat::part<WeightEaseSeat>(s, seat::Part::WeightEase);
+}
 [[nodiscard]] WeightEaseSeat& wEase()
 {
-    return seat::part<WeightEaseSeat>(seat::current(), seat::Part::WeightEase);
+    return wEase(seat::current());
 }
 
 // The prop's mass: its setting, else Box3D's (a listen server: the server's entity of the same number), else estimated.
@@ -725,10 +734,10 @@ void spring(hands::State& s, float turnYaw, float dt, bool newFrame)
     }
 }
 
-void reset()
+void reset(const SeatCtx& ctx)
 {
-    wSeat() = WeightSeat{};
-    wEase() = WeightEaseSeat{};
+    wSeat(ctx.mutableSeat()) = WeightSeat{};
+    wEase(ctx.mutableSeat()) = WeightEaseSeat{};
 }
 
 } // namespace qvr::weight

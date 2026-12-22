@@ -174,9 +174,6 @@ bool woundTargets(int ent, entity_t* out[3], bool& doll);
 // entity's origin less 24; a dead body's: -1e9, none). The ambient occlusion's: his copy one group, his body's shapes.
 [[nodiscard]] const entity_t* copyBody(const entity_t* e, float* floorZ = nullptr);
 
-// A new connection: no avatars.
-void clear();
-
 // The avatar calibration (MP_PLAN.md, B2c): what others need of a player's body and see of it, from his own settings --
 // height, seated height, arm length, world scale, handedness and the gadget's arm, gloves (kind, colour), nails (and
 // colour: B6), skin tone, body (mode, build, bracers, pauldrons; their style, size and place, seated play, a

@@ -168,8 +168,9 @@ state instead:
 3. **Reset** (what a system keeps about the world it was made in, forgotten by its own function: a map keyed by entity
    number, by model, a hold, a time on the client's clock): `mem::Reset` next to the state, for its event and in its
    phase (archive/REVIEW_NEXT_2026-11-18.md, finding 20). `mem::ResetEvent::ServerWorld` runs at the server's world reset
-   (`VR_OnClearMemory`, `VR_OnSpawnServerBeforeLoad`: a map, a changelevel, a loaded game), `ClientState` when the
-   client's state is cleared (`VR_OnClientClearState`). An event's resets run by phase, then by the system's name (the
+   (`VR_OnClearMemory`, `VR_OnSpawnServerBeforeLoad`: a map, a changelevel, a loaded game), `ClientWorld` when
+   seat 0's client is cleared (`VR_OnClientClearState`: what all players share), `ClientState` when any one player's is: its
+   function takes the `const SeatCtx&` it is for and clears that player's only (another kind doesn't compile). An event's resets run by phase, then by the system's name (the
    list is kept sorted as each is made: never the static initialisation's order): `World` (Box3D's world, first),
    `State` (a reset that touches only its own state: nearly all), `Settings` (last: settings put back, whose change
    hooks reach other systems). A reset that reads or changes another system's state needs its phase, or a new one;

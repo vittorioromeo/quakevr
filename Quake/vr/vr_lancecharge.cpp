@@ -28,6 +28,7 @@
 #include "vr_particles.hpp"
 #include "vr_random.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "tunables/vr_tunables_misc_d.hpp"
 #include "vr_weapons.hpp"
 
@@ -127,9 +128,13 @@ struct LancechargeState
     bool propBoltLog{false};   // a prop's new bolt's start to print (vr_debug_gunfx: beamLife, then boltStart)
 };
 
+[[nodiscard]] LancechargeState& st(seat::Seat& s)
+{
+    return seat::part<LancechargeState>(s, seat::Part::LanceCharge);
+}
 [[nodiscard]] LancechargeState& st()
 {
-    return seat::part<LancechargeState>(seat::current(), seat::Part::LanceCharge);
+    return st(seat::current());
 }
 
 [[nodiscard]] bool isLance(const qmodel_t* m)
@@ -403,6 +408,25 @@ void debugPrint(const char* what, int p, int hand, const Charge& c)
                    st().buzzes);
         st().shakeMost = 0.f;
         st().buzzes    = 0;
+    }
+}
+
+void clear(const SeatCtx& ctx)
+{
+    LancechargeState& own = st(ctx.mutableSeat());
+    for (int p = 0; p <= MAX_SCOREBOARD; p++)
+    {
+        for (int hand = 0; hand < 2; hand++)
+        {
+            stopHum(own.of[p][hand], p, hand);
+            own.of[p][hand]      = Charge{};
+            own.boltLog[p][hand] = false;
+        }
+    }
+    for (PropCharge& q : own.props)
+    {
+        stopHum(q.c, q.ent, HAND_MAIN);
+        q = PropCharge{};
     }
 }
 
@@ -760,24 +784,6 @@ void prepare()
 {
     shared.hum     = S_PrecacheSound(humName);
     shared.release = S_PrecacheSound(releaseName);
-}
-
-void clear()
-{
-    for (int p = 0; p <= MAX_SCOREBOARD; p++)
-    {
-        for (int hand = 0; hand < 2; hand++)
-        {
-            stopHum(st().of[p][hand], p, hand);
-            st().of[p][hand]      = Charge{};
-            st().boltLog[p][hand] = false;
-        }
-    }
-    for (PropCharge& q : st().props)
-    {
-        stopHum(q.c, q.ent, HAND_MAIN);
-        q = PropCharge{};
-    }
 }
 
 } // namespace qvr::lancecharge

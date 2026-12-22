@@ -59,7 +59,9 @@
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_water.hpp"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -231,7 +233,7 @@ struct Shell
 
 struct Pending
 {
-    int    hand;
+    Hand   hand;
     int    kind;
     int    count;
     int    flags;
@@ -254,22 +256,30 @@ struct Track
     double          time{-1.0};
 };
 
-Shell               shells[maxShells];
+// The casings all seats see, and what scatters them.
+struct Casings
+{
+    Shell                all[maxShells];
+    za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
+
+    [[nodiscard]] Shell* begin()
+    {
+        return all;
+    }
+    [[nodiscard]] Shell* end()
+    {
+        return all + maxShells;
+    }
+};
+Casings             shells;
 za::Vector<Pending> pending;
 // Each seat's hands' ports (splitscreen: its own casings leave its own weapons) and the frame it last ran its casings in.
-Track tracks[seat::maxSeats][2];
-
-[[nodiscard]] Track (&seatTracks())[2]
-{
-    return tracks[seat::current().index];
-}
-
-za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
+seat::PerSeat<PerHand<Track>, seat::Lifetime::Client, seat::Replication::Local> tracks{"shells view"};
 
 [[nodiscard]] glm::vec3 onSphere()
 {
-    const float z = vrand::range(rng, -1.f, 1.f);
-    const float a = vrand::range(rng, 0.f, 6.2831853f);
+    const float z = vrand::range(shells.rng, -1.f, 1.f);
+    const float a = vrand::range(shells.rng, 0.f, 6.2831853f);
     const float r = za::sqrt(za::max(0.f, 1.f - z * z));
     return {r * za::cos(a), r * za::sin(a), z};
 }
@@ -334,12 +344,12 @@ za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
 
 // Follows each hand's first port, for the speed a casing leaves with (the hand's swing, a flick's
 // spin, the player's own movement).
-void trackPorts(const view::ViewEntity (&weapons)[2])
+void trackPorts(PerHand<Track>& ports, const view::ViewEntity (&weapons)[2])
 {
-    for (int hand = 0; hand < 2; hand++)
+    for (const Hand hand : bothHands)
     {
         const view::ViewEntity& ve = weapons[hand];
-        Track&                  t  = seatTracks()[hand];
+        Track&                  t  = ports[hand];
         const Weapon*           w  = ve.visible ? weaponFor(ve.ent.model) : nullptr;
         if (!w)
         {
@@ -372,7 +382,7 @@ void trackPorts(const view::ViewEntity (&weapons)[2])
 
 [[nodiscard]] Shell& newShell()
 {
-    Shell* oldest = &shells[0];
+    Shell* oldest = &shells.all[0];
     for (Shell& s : shells)
     {
         if (!s.active)
@@ -407,9 +417,9 @@ void trackPorts(const view::ViewEntity (&weapons)[2])
     {
         handVel *= cap / glm::length(handVel);
     }
-    const float speed = vrand::range(rng, 1.1f, 1.7f) * upm;
-    return out * speed + side * (vrand::range(rng, -0.35f, 0.35f) * upm) +
-           glm::vec3{0.f, 0.f, vrand::range(rng, 0.3f, 0.7f) * upm} + handVel + geom::vec(cl.velocity);
+    const float speed = vrand::range(shells.rng, 1.1f, 1.7f) * upm;
+    return out * speed + side * (vrand::range(shells.rng, -0.35f, 0.35f) * upm) +
+           glm::vec3{0.f, 0.f, vrand::range(shells.rng, 0.3f, 0.7f) * upm} + handVel + geom::vec(cl.velocity);
 }
 
 // Never at the face: a casing starting within an arm's length of the head does not fly towards it
@@ -507,7 +517,7 @@ void trackPorts(const view::ViewEntity (&weapons)[2])
 // then: its auto pump's stroke, the flick's spin, the broken-open barrels, the revolver's crane, the port's speed, your
 // face). propguns2: `p.gun` set, out of that revolver lying about (or in flight, stuck, carried as a prop) as
 // setupWorldRevolvers draws it swung out (view::worldRevolverChamber; `ve` that gun, `own` false).
-void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pumped, double rear, float backSpeed)
+void ejectFrom(const PerHand<Track>& ports, const view::ViewEntity& ve, const Pending& p, bool own, bool pumped, double rear, float backSpeed)
 {
     // (another player's: mpavatar::drawnWeapon vetted it, hidden while drawn in its parts -- his auto pump stroking, mpopen)
     const Weapon* w = ve.visible || !own ? weaponFor(ve.ent.model) : nullptr;
@@ -520,7 +530,7 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
     const bool      flick   = own && (p.flags & FlagFlick) != 0;
     const glm::vec3 shift   = animationShift(ve, *w);
     const float     upm     = unitsPerMetre();
-    const glm::vec3 portVel = own ? seatTracks()[p.hand].vel : glm::vec3{0.f};
+    const glm::vec3 portVel = own ? ports[p.hand].vel : glm::vec3{0.f};
     if (vr_debug_weaponfx.value)
     {
         Con_Printf("shells eject hand %d kind %d skin %d x%d t %.3f%s\n",
@@ -602,7 +612,7 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
         }
         else
         {
-            const float     speed   = ej.speed * upm * vrand::range(rng, 0.8f, 1.2f);
+            const float     speed   = ej.speed * upm * vrand::range(shells.rng, 0.8f, 1.2f);
             const glm::vec3 scatter = onSphere() * (speed * ej.spread);
             const float     carried = (p.flags & FlagPushed) ? vr_revolver_eject_impulse.value : 0.9f;
             s.vel                   = dir * speed + scatter + portVel * carried;
@@ -610,9 +620,9 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
             {
                 Con_Printf("shells pushed hand %d: port %.2f m/s, out at %.2f m/s, %.2f along the port's velocity\n",
                            p.hand,
-                           glm::length(seatTracks()[p.hand].vel) / upm,
+                           glm::length(ports[p.hand].vel) / upm,
                            glm::length(s.vel) / upm,
-                           glm::dot(s.vel, glm::normalize(seatTracks()[p.hand].vel + glm::vec3{1e-4f})) / upm);
+                           glm::dot(s.vel, glm::normalize(ports[p.hand].vel + glm::vec3{1e-4f})) / upm);
             }
             if (pumped)
             {
@@ -655,7 +665,7 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
                        glm::dot(pos - hs.head, look) / upm,
                        glm::dot(pos - hs.head, right) / upm,
                        (hs.head.z - pos.z) / upm,
-                       glm::length(seatTracks()[p.hand].vel) / upm);
+                       glm::length(ports[p.hand].vel) / upm);
             if (w->model == modelmeta::Id::VRevolver)
             {
                 // (Against its cylinder as drawn: back along its axis, out (away from the frame, the side the cylinder
@@ -663,7 +673,7 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
                 const float     swing   = view::revolverSwing(p.hand);
                 const glm::vec3 out     = worldDir(ve, at, view::revolverOutward(swing));
                 const glm::vec3 chamber = view::modelPoint(ve, view::revolverChamber(p.hand, i % 6, 0.f));
-                const glm::vec3 rel     = s.vel - geom::vec(cl.velocity) - seatTracks()[p.hand].vel * 0.9f;
+                const glm::vec3 rel     = s.vel - geom::vec(cl.velocity) - ports[p.hand].vel * 0.9f;
                 const float     len     = glm::length(rel);
                 const float off = len > 1e-4f ? glm::degrees(za::acos(za::clamp(glm::dot(rel / len, -fwd), -1.f, 1.f))) : 0.f;
                 const glm::vec3 d = pos - chamber;
@@ -684,10 +694,11 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
         // Lying in the chamber: its open end forward, the weapon's up its up.
         s.rot                    = glm::quat_cast(glm::mat3{fwd, left, up});
         const glm::vec3 spinAxis = worldDir(ve, at, w->spinAxis);
-        s.angVel = spinAxis * (ej.spin * vrand::range(rng, 0.75f, 1.25f)) + onSphere() * vrand::range(rng, 1.f, 4.f);
+        s.angVel                 = spinAxis * (ej.spin * vrand::range(shells.rng, 0.75f, 1.25f)) +
+                                   onSphere() * vrand::range(shells.rng, 1.f, 4.f);
         if (flick)
         {
-            s.angVel += onSphere() * vrand::range(rng, 12.f, 22.f);
+            s.angVel += onSphere() * vrand::range(shells.rng, 12.f, 22.f);
         }
 
         particles::shellEject(pos, dir, w->smoke * (flick ? 1.5f : 1.f), w->sparks);
@@ -698,12 +709,12 @@ void ejectFrom(const view::ViewEntity& ve, const Pending& p, bool own, bool pump
     }
 }
 
-void eject(const view::ViewEntity (&weapons)[2], const Pending& p)
+void eject(const PerHand<Track>& ports, const view::ViewEntity (&weapons)[2], const Pending& p)
 {
     double     rear      = 0.0;
     float      backSpeed = 0.f;
     const bool pumped    = pumpedEject(weapons, p, rear, backSpeed);
-    ejectFrom(weapons[p.hand], p, true, pumped, rear, backSpeed);
+    ejectFrom(ports, weapons[p.hand], p, true, pumped, rear, backSpeed);
 }
 
 void tink(Shell& s, float impact, const glm::vec3& normal)
@@ -717,7 +728,7 @@ void tink(Shell& s, float impact, const glm::vec3& normal)
     s.nextTink = cl.time + 0.06;
 
     // Of what it landed on: metal's ring, wood's knock; stone (and the rest) the tinks.
-    const int   k       = rng.getI(0, 2);
+    const int   k       = shells.rng.getI(0, 2);
     const char* surface = gunsfx::casingSound(s.pos, normal, k);
     sfx_t*      sfx     = S_PrecacheSound(surface ? surface : tinkSounds[k]);
     if (!sfx)
@@ -727,7 +738,7 @@ void tink(Shell& s, float impact, const glm::vec3& normal)
     const float loud = za::clamp(impact / (4.f * unitsPerMetre()), 0.15f, 1.f);
     vec3_t      org{s.pos.x, s.pos.y, s.pos.z};
     const float pct = za::clamp(vr_snd_pitch_jitter.value, 0.f, 25.f) * 0.01f; // (a little higher or lower each time)
-    S_StartSoundPitch(0, 0, sfx, org, za::min(vr_shells_sound.value, 1.f) * 0.45f * loud, 2.f, 1.f + rng.getF(-pct, pct));
+    S_StartSoundPitch(0, 0, sfx, org, za::min(vr_shells_sound.value, 1.f) * 0.45f * loud, 2.f, 1.f + shells.rng.getF(-pct, pct));
 }
 
 // Going into a liquid between `dry` and `wet` (a move's ends): where it crosses the surface, a tiny splash (the splash
@@ -786,7 +797,7 @@ void enterLiquid(Shell& s, glm::vec3 dry, glm::vec3 wet)
     if (sounds < 2 && volume > 0.f)
     {
         int& last = landings.lastPlip;
-        int  k    = rng.getI(0, 1);
+        int  k    = shells.rng.getI(0, 1);
         k += last >= 0 && k >= last ? 1 : 0; // never the one played last
         last = k;
         if (sfx_t* sfx = S_PrecacheSound(plipSounds[k]))
@@ -859,7 +870,7 @@ void fly(Shell& s, float dt)
         const float     into    = -glm::dot(s.vel, n);
         glm::vec3       tangent = s.vel + n * into;
         tangent *= 0.65f; // friction of the hit
-        const float bounce = into * vrand::range(rng, 0.3f, 0.45f);
+        const float bounce = into * vrand::range(shells.rng, 0.3f, 0.45f);
         s.vel              = tangent + n * bounce;
         s.angVel           = s.angVel * 0.5f + onSphere() * za::min(into / unitsPerMetre() * 6.f, 25.f);
         s.pos              = worldtrace::endPos(tr) + n * restHeight();
@@ -947,7 +958,7 @@ void roll(Shell& s, float dt)
     {
         s.resting   = true;
         s.vel       = glm::vec3{0.f};
-        s.nextCheck = cl.time + vrand::range(rng, 0.3f, 0.6f);
+        s.nextCheck = cl.time + vrand::range(shells.rng, 0.3f, 0.6f);
     }
 }
 
@@ -958,7 +969,7 @@ void rest(Shell& s)
     {
         return;
     }
-    s.nextCheck        = cl.time + vrand::range(rng, 0.3f, 0.6f);
+    s.nextCheck        = cl.time + vrand::range(shells.rng, 0.3f, 0.6f);
     const float   r    = restHeight();
     const trace_t down = worldtrace::world(s.pos, s.pos - s.ground * (r + 1.f));
     if (down.fraction >= 1.f && !down.startsolid)
@@ -1002,27 +1013,23 @@ void addToScene(Shell& s, qmodel_t* model, float life)
     cl_visedicts[cl_numvisedicts++] = &e;
 }
 
-void ejectTest_f()
+void ejectTest(const SeatCtx& ctx)
 {
-    if (cls.state != ca_connected)
-    {
-        return;
-    }
-    const int hand  = Cmd_Argc() > 1 ? CLAMP(0, Q_atoi(Cmd_Argv(1)), 1) : HAND_MAIN;
-    const int count = Cmd_Argc() > 2 ? CLAMP(1, Q_atoi(Cmd_Argv(2)), 8) : 1;
-    const int flags = Cmd_Argc() > 3 && Q_atoi(Cmd_Argv(3)) ? FlagFlick : 0;
+    const Hand hand  = Cmd_Argc() > 1 ? toHand(CLAMP(0, Q_atoi(Cmd_Argv(1)), 1)) : HAND_MAIN;
+    const int  count = Cmd_Argc() > 2 ? CLAMP(1, Q_atoi(Cmd_Argv(2)), 8) : 1;
+    const int  flags = Cmd_Argc() > 3 && Q_atoi(Cmd_Argv(3)) ? FlagFlick : 0;
     if (flags & FlagFlick)
     {
-        flick::spin(hand); // as a flick: the casings leave with the spin
+        flick::spin(ctx, hand); // as a flick: the casings leave with the spin
     }
     Pending p{hand, 0, count, flags, cl.time, cl.time};
-    p.seat = seat::current().index;
+    p.seat = ctx.index();
     pending.pushBack(p);
 }
 
 } // namespace
 
-void parseEject()
+void parseEject(const SeatCtx& ctx)
 {
     const int   hand  = MSG_ReadByte();
     const int   kind  = MSG_ReadByte();
@@ -1034,12 +1041,12 @@ void parseEject()
     {
         return;
     }
-    Pending p{hand, kind, za::min(count, 8), flags, cl.time + delay, cl.time};
-    p.seat = seat::current().index; // (splitscreen: out of this seat's weapons)
+    Pending p{toHand(hand), kind, za::min(count, 8), flags, cl.time + delay, cl.time};
+    p.seat = ctx.index(); // (splitscreen: out of this seat's weapons)
     pending.pushBack(p);
 }
 
-void parseEjectOther()
+void parseEjectOther(const SeatCtx& ctx)
 {
     const int   ent   = MSG_ReadShort();
     const int   hand  = MSG_ReadByte();
@@ -1052,7 +1059,7 @@ void parseEjectOther()
         // propguns2: a gun not in a hand (vr_server.cpp sendEjectGun): out of it as drawn, once (one seat's client)
         Pending p{HAND_MAIN, kind, za::min(count, 8), flags, cl.time + delay, cl.time};
         p.gun  = ent;
-        p.seat = seat::current().index;
+        p.seat = ctx.index();
         pending.pushBack(p);
         return;
     }
@@ -1067,9 +1074,9 @@ void parseEjectOther()
     {
         return;
     }
-    Pending p{hand, kind, za::min(count, 8), flags, cl.time + delay, cl.time};
+    Pending p{toHand(hand), kind, za::min(count, 8), flags, cl.time + delay, cl.time};
     p.ent  = ent;
-    p.seat = seat::current().index;
+    p.seat = ctx.index();
     pending.pushBack(p);
 }
 
@@ -1078,7 +1085,7 @@ void step(const SeatStep& own, const view::ViewEntity (&weapons)[2])
     QVR_PROFILE("shells ejected");
     const int seatNow = own.ctx().index();
 
-    trackPorts(weapons);
+    trackPorts(tracks.get(own.ctx()), weapons);
 
     for (za::SizeT i = 0; i < pending.size();)
     {
@@ -1099,7 +1106,7 @@ void step(const SeatStep& own, const view::ViewEntity (&weapons)[2])
                 glm::vec3        at{0.f};
                 if (vr_shells.value && view::worldRevolverChamber(pe.gun, 0, 0.f, gun, swing, at))
                 {
-                    ejectFrom(gun, pe, false, false, 0.0, 0.f);
+                    ejectFrom(tracks.get(own.ctx()), gun, pe, false, false, 0.0, 0.f);
                 }
                 pending.erase(pending.begin() + static_cast<za::PtrDiffT>(i));
             }
@@ -1117,7 +1124,7 @@ void step(const SeatStep& own, const view::ViewEntity (&weapons)[2])
                 const view::ViewEntity* ve = mpavatar::drawnWeapon(pe.ent, pe.hand);
                 if (vr_shells.value && ve)
                 {
-                    ejectFrom(*ve, pe, false, false, 0.0, 0.f);
+                    ejectFrom(tracks.get(own.ctx()), *ve, pe, false, false, 0.0, 0.f);
                 }
                 pending.erase(pending.begin() + static_cast<za::PtrDiffT>(i));
             }
@@ -1128,7 +1135,7 @@ void step(const SeatStep& own, const view::ViewEntity (&weapons)[2])
             continue;
         }
         // A flick's casings wait for the spin to turn the barrels down.
-        const float spun     = (pe.flags & FlagFlick) ? flick::spinAngle(pe.hand) : -1.f;
+        const float spun     = (pe.flags & FlagFlick) ? flick::spinAngle(own.ctx(), pe.hand) : -1.f;
         const bool  waitSpin = spun >= 0.f && spun < flickEjectAngle && cl.time < pe.time + flickEjectWait;
         // The broken-open super shotgun's wait for it to be drawn fully open: its barrels down
         // (vr_reload_ssg_open_angle) and, in flat-screen play, its open pose eased in; then the QC's delay. (Not the
@@ -1165,7 +1172,7 @@ void step(const SeatStep& own, const view::ViewEntity (&weapons)[2])
         {
             if (vr_shells.value)
             {
-                eject(weapons, pending[i]);
+                eject(tracks.get(own.ctx()), weapons, pending[i]);
             }
             pending.erase(pending.begin() + static_cast<za::PtrDiffT>(i));
         }
@@ -1262,34 +1269,18 @@ void clear()
         s.active = false;
     }
     pending.clear();
-    for (Track(&seatTrack)[2] : tracks)
-    {
-        for (Track& t : seatTrack)
-        {
-            t = Track{};
-        }
-    }
 }
 
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the shells.
 mem::Reset shellsClientStateReset{"shells", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
-// Reset just the signing-on view. The shared effect pools survive a pad joining.
-static mem::Reset shellsViewReset{"shells view",
-                                  mem::ResetEvent::ClientState,
-                                  mem::ResetPhase::State,
-                                  []
-{
-    for (Track& t : seatTracks())
-        t = Track{};
-}}; // seat-shared: registration
 
 } // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_shells_eject", ejectTest_f);
+    Cmd_AddCommand("vr_shells_eject", [] { seat::withLocalSeat(seat::current().index, ejectTest); });
 }
 
 // Casings in the world (vr_memstats).

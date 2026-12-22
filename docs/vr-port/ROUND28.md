@@ -18548,3 +18548,17 @@ An edit of the QuakeC VM's struct recompiled nearly the whole game: 1,382 of the
   map's own exits among them.
 - **Navigation:** a removed monster's path and its place round the player are given up at once, not up to half a second later.
 - **Test:** `vr_outside_test` (on a map for the entities' part).
+## seats: a player's reset and a hand's state say whose (branch agent/review1222w12-seats, 2026-12-22)
+
+Step 7 of ARCHITECTURE_GUARDS.md; its 3.3 has the design, what is left and why.
+
+- **`mem::Reset` for `ClientState` takes the `SeatCtx`** it is for; the wrong kind of function doesn't compile.
+  `forEachStored` in one is refused by `seat_state` (and stops a build with tests, however deep).
+- **`PerHand<T>`** (`vr_hand.hpp`): indexed by `Hand` only. Used by the flicks, the casings' ports, the cell cords, the
+  player's own shock and the wet hands, which are all the seat's now.
+- **Faults mended:** a player joining closed the tip player 1 was reading; and cut short a weapon he was drawing from a
+  holster; player 1's wet hands made player 2's gun shine wet while player 2's own never did.
+- **Tests:** `seat_state_test.py` (it failed before: its made-up tree had no game folder, which the check refuses since the
+  dead checks were woken); `vr_seat_test` 100/0, `seat_render_test.sh` 381/0, the seat matrix, `vr_resets` 42/0.
+- **A blind spot of the seat check:** a function that returns a reference to an array (`Track (&x())[2]`) hides the next
+  variable from it. `vr_shells.cpp` had one; two are left (`vr_view.cpp`, `vr_view_hands.cpp`).

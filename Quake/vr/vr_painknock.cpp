@@ -5,6 +5,7 @@
 #include "vr_flathit.hpp"
 #include "vr_mem.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_visor.hpp"
 #include "vr_geom.hpp"
 #include "vr_blood.hpp"
@@ -67,9 +68,13 @@ struct PainKnockState
     int    nextKnock = 0;
     double printedAt = -1.0;
 };
+[[nodiscard]] PainKnockState& st(seat::Seat& s)
+{
+    return seat::part<PainKnockState>(s, seat::Part::PainKnock);
+}
 [[nodiscard]] PainKnockState& st()
 {
-    return seat::part<PainKnockState>(seat::current(), seat::Part::PainKnock);
+    return st(seat::current());
 }
 
 // 0..1..0 over the knock: a quick push out, held a moment, then an ease back ending at `duration` (smooth both ends:
@@ -375,9 +380,9 @@ void offset(int hand, glm::vec3& pos, glm::vec3& angles)
     }
 }
 
-void reset()
+static void reset(const SeatCtx& ctx)
 {
-    st() = PainKnockState{};
+    st(ctx.mutableSeat()) = PainKnockState{};
 }
 
 bool knocked()

@@ -43,7 +43,6 @@ void fired(int hand);
 // blended: ViewEntity::poseFrame), spinning up while its trigger is held or it fires, down after, at rest a barrel on top.
 void spinFrame(view::ViewEntity (&weapons)[2]);
 
-void clear();
 void prepare();          // the barrels' motor sound (vr/widowmaker_motor.wav)
 void registerCommands(); // vr_ad_widowmaker_spin_info
 

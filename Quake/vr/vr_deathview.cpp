@@ -85,9 +85,13 @@ struct DeathviewState
     float vomitYawRef{0.f};
 };
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::DeathView)
+[[nodiscard]] DeathviewState& state(seat::Seat& s)
+{
+    return seat::part<DeathviewState>(s, seat::Part::DeathView);
+}
 [[nodiscard]] DeathviewState& state()
 {
-    return seat::part<DeathviewState>(seat::current(), seat::Part::DeathView);
+    return state(seat::current());
 }
 
 
@@ -414,10 +418,16 @@ void clear()
     ragdoll::hideHeadOf(0);
 }
 
+static void clientReset(const SeatCtx& ctx)
+{
+    state(ctx.mutableSeat()) = DeathviewState{};
+    ragdoll::hideHeadOf(0);
+}
+
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the death view.
-mem::Reset deathviewClientStateReset{"deathview", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset deathviewClientStateReset{"deathview", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
 void registerCommands()

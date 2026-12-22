@@ -1708,9 +1708,10 @@ void forget(const qmodel_s* model)
     }
 }
 
-void reset()
+namespace
 {
-    auto& history = motion();
+void forget(Motion& history)
+{
     for (int hand = 0; hand < 2; hand++)
     {
         history.drawn[hand] = history.pressed[hand] = glm::vec3{0.f};
@@ -1730,12 +1731,22 @@ void reset()
     history.appliedFrame = -1;
     history.lastTime     = -1.0;
 }
+} // namespace
+
+void reset()
+{
+    forget(motion());
+}
+
 
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hands against models, and the models'
 // triangles (a slot may be another model's).
-mem::Reset modelcollideClientStateReset{"modelcollide", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset modelcollideClientStateReset{"modelcollide",
+                                        mem::ResetEvent::ClientState,
+                                        mem::ResetPhase::State,
+                                        [](const SeatCtx& ctx) { forget(motions.get(ctx)); }};
 } // namespace
 
 void bench_f()

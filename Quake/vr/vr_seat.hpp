@@ -100,10 +100,14 @@ public:
     [[nodiscard]] T&       get(const SeatCtx&);
     [[nodiscard]] const T& get(const SeatCtx&) const;
 
-    // Resource teardown/flush includes slots with no active client.
+    // Resource teardown/flush includes slots with no active client. Never in a ClientState reset (one player's).
     template <class Fn>
     void forEachStored(Fn&& fn)
     {
+#ifndef QVR_NO_TESTS
+        if (mem::inSeatReset())
+            mem::everySeatInSeatReset();
+#endif
         for (int i = 0; i < maxSeats; ++i)
             fn(i, entries_[i].value);
     }
@@ -184,6 +188,8 @@ enum class Part
     LighterPose, // vr_lighter_pose.cpp: this seat's chain and its draw batch
     Flashlight,  // vr_flashlight.cpp: the seat's torch (state, visible beam, cord), switched by its own key
     NailSlide,   // vr_nailslide.cpp: the slides of the nail pistols in the seat's own hands
+    Flick,       // vr_flick.cpp: the seat's hands' wrist flicks, spins and pries
+    RevSpin,     // vr_revspin.cpp: the revolver's (and pistols') spin on each of the seat's hands
     DrawBlend,   // vr_drawblend.cpp: the seat's hands' and holsters' draws eased, the guns its hands caught
     // split19: the rest of the hands' and their weapons' drawn state.
     Lighter,     // pocket lighter controls and lid animation
@@ -318,25 +324,20 @@ template <typename T>
 }
 
 Seat& current(); // the seat the running code is for (seat 0 outside a seat loop)
-// ClientState fires in the clearing seat's scope. Other seats may
+// ClientState is one seat's (the reset is handed it). Other seats may
 // still be playing. Composition also handles arrays of small values.
 template <class T, Replication policy>
 class PerSeat<T, Lifetime::Client, policy> final
 {
     PerSeat<T, Lifetime::Managed, policy> storage_;
     mem::Reset                            reset_;
+    void                                  clear(const SeatCtx&);
 
 public:
     explicit PerSeat(const char* name) :
-        reset_(name,
-               mem::ResetEvent::ClientState,
-               mem::ResetPhase::State,
-               this,
-               [](void* storage)
-    {
-        auto& data = static_cast<PerSeat*>(storage)->storage_;
-        mem::reconstruct(data.entries_[data.checked(current().index)]);
-    })
+        reset_(name, mem::ResetEvent::ClientState, mem::ResetPhase::State, this, [](void* storage, const SeatCtx& ctx) {
+            static_cast<PerSeat*>(storage)->clear(ctx);
+        })
     {
     }
     [[nodiscard]] T& get(const SeatCtx& ctx)

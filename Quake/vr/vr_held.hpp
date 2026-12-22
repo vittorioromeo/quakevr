@@ -297,10 +297,6 @@ void noteCarryProbe(int                          hand,
                     int                          touching = -1);
 void drawCarryProbes();
 
-// Client side, a new map or a loaded game (VR_OnClientClearState): what the hands held is forgotten (it is taken
-// again from the carry stats and where the server has it), as the client's clock starts over.
-void resetClientState();
-
 // vr_carry_check (a local game): for each hand holding something, how far the prop is drawn from where the server has
 // it (its physical body: what hands and shots meet) and the gap between the drawn fist and the drawn prop, in cm
 // (negative: sunk in); the worst of them on a last line.

@@ -1,6 +1,11 @@
 #pragma once
 #include <glm/vec3.hpp>
 #include "vr_adguns.hpp"
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::adtank
 {
 constexpr float worldReach = 1500.f; // units: a pair farther from the eyes has no hose
@@ -22,7 +27,7 @@ struct Link
     int   tank{}, gun{}, wearer{};
     float length{}; // positive for a fuel hose, negative for a flail chain
 };
-void clearLinks();
+void clearLinks(const SeatCtx& ctx); // its client's state cleared: no hoses
 void receiveLink(const Link& link, bool present);
 struct Attachment
 {

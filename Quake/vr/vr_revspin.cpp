@@ -22,6 +22,7 @@
 #include "vr_mem.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_timescale.hpp"
 #include "cvars/vr_cvars_revolver.hpp"
 #include "tunables/vr_tunables_revolver.hpp"
@@ -97,8 +98,6 @@ struct SeatState
     double    lastGame{-1.0};
 };
 
-SeatState seatStates[seat::maxSeats]; // seat-shared: one per seat (st() picks the current one)
-
 // The self-test's observations (vr_revolver_twirl_test).
 struct Observed
 {
@@ -122,17 +121,10 @@ struct Observed
 };
 Observed observed; // seat-shared: the self-test's notes (one test at a time)
 
+// The current seat's (seat::Part::RevSpin).
 [[nodiscard]] SeatState& st()
 {
-    const seat::Seat* cur = &seat::current();
-    for (int i = 0; i < seat::maxSeats; i++)
-    {
-        if (&seat::at(i) == cur)
-        {
-            return seatStates[i];
-        }
-    }
-    return seatStates[0];
+    return seat::part<SeatState>(seat::current(), seat::Part::RevSpin);
 }
 
 [[nodiscard]] int revolverBits(int hand)
@@ -819,9 +811,10 @@ void noteDodge(int hand, int finger, float pose, float dodge, float drawn)
     }
 }
 
-void reset()
+static void reset(const SeatCtx& ctx)
 {
-    st() = SeatState{}; // (the signing-on seat's: another player joining stops no one else's spin)
+    seat::resetPart<SeatState>(ctx.mutableSeat(),
+                               seat::Part::RevSpin); // (the signing-on seat's: another player joining stops no one else's spin)
 }
 
 namespace

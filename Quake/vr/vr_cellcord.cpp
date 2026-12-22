@@ -21,6 +21,8 @@
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "vr_gfx.hpp"
 #include "vr_mem.hpp"
+#include "vr_hand.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_profile.hpp"
 #include "vr_units.hpp"
@@ -202,7 +204,8 @@ struct HandCord
     int            sides{0};
     int            builtFrame{-1};
 };
-HandCord cords[MAX_SPLITSEATS][2]; // by seat (CL_SeatIndex)
+// Each player's hands' cords. (Kept over the maps: a hand with nothing on a cord hides its own.)
+seat::PerSeat<PerHand<HandCord>, seat::Lifetime::Managed, seat::Replication::Local> cords;
 
 struct CellCordScratch
 {
@@ -256,7 +259,7 @@ void hide(HandCord& c)
 
 // vr_cellcord_info: each hand's cord: its weapon, where its ends are (the weapon's bottom, the cell's contact) and
 // where the cord's line has them, loose or plugged in, its rings.
-void info_f()
+void info(const SeatCtx& ctx)
 {
     Con_Printf("cell cords: laser %g hammer %g superaxe %g lance %g, the pouch shows %d cells\n",
                vr_cellcord_laser.value,
@@ -264,9 +267,9 @@ void info_f()
                vr_cellcord_superaxe.value,
                vr_cellcord_lance.value,
                view::ammoPouchCells());
-    for (int h = 0; h < 2; h++)
+    for (const Hand h : bothHands)
     {
-        const HandCord& c    = cords[CL_SeatIndex()][h];
+        const HandCord& c    = cords.get(ctx)[h];
         const char*     hand = h == HAND_MAIN ? "main" : "off";
         if (!c.cord.visible())
         {
@@ -307,10 +310,10 @@ glm::vec3 weaponBottom(const qmodel_t* model)
 
 void init()
 {
-    Cmd_AddCommand("vr_cellcord_info", info_f);
+    Cmd_AddCommand("vr_cellcord_info", [] { seat::withLocalSeat(CL_SeatIndex(), info); });
 }
 
-void setupView(const hands::State& s)
+void setupView(const SeatCtx& ctx, const hands::State& s)
 {
     QVR_PROFILE("cell cords");
     const bool alive = cl.stats[STAT_HEALTH] > 0 && !cl.intermission && s.valid;
@@ -328,9 +331,9 @@ void setupView(const hands::State& s)
     const bool  both  = want[0] != Weapon::None && want[1] != Weapon::None;
     const int   shown = view::ammoPouchCells();
     const float m2u   = units::metresToUnits();
-    for (int h = 0; h < 2; h++)
+    for (const Hand h : bothHands)
     {
-        HandCord& c = cords[CL_SeatIndex()][h];
+        HandCord& c = cords.get(ctx)[h];
         if (want[h] == Weapon::None)
         {
             hide(c);
@@ -402,9 +405,9 @@ void setupView(const hands::State& s)
     }
 }
 
-void drawOpaque()
+void drawOpaque(const SeatCtx& ctx)
 {
-    for (HandCord& c : cords[CL_SeatIndex()])
+    for (HandCord& c : cords.get(ctx))
     {
         if (!c.cord.visible())
         {

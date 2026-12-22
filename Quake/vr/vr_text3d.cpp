@@ -2544,13 +2544,18 @@ extern "C" void VR_DrawSceneOpaque()
         lighterpose::drawOpaque();
         flashlight::drawOpaque(); // the flashlight's cord (vr_flashlight.cpp)
         chainsaw::drawOpaque();   // the chainsaw's starter cord and its handle in the hand (vr_chainsaw.cpp)
-        cellcord::drawOpaque();   // the cell cords (vr_cellcord.cpp)
         adtank::drawOpaque();     // AD support: the flamethrowers' fuel tank and hose (vr_adtank.cpp)
         magholster::drawOpaque(); // the magnetic holsters' chains (vr_magholster.cpp)
     }
-    seat::withLocalSeat(CL_SeatIndex(), [](const SeatCtx& ctx) {
-        flail::drawOpaque(ctx);
-    });                      // AD support: the death sergeant's flail's chain (vr_flail.cpp)
+    seat::withLocalSeat(CL_SeatIndex(),
+                        [](const SeatCtx& ctx)
+    {
+        if (!stereo::isStill())
+        {
+            cellcord::drawOpaque(ctx); // the cell cords (vr_cellcord.cpp)
+        }
+        flail::drawOpaque(ctx); // AD support: the death sergeant's flail's chain (vr_flail.cpp)
+    });
     dynamite::drawOpaque();  // braided cords on carried and thrown props
     rope::drawOpaque();      // the grappling hook's ropes (vr_rope.cpp)
     climbrope::drawOpaque(); // the climbable ropes and chains (vr_climbrope.cpp)
