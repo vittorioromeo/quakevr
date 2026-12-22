@@ -198,6 +198,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Round.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_profile.h"
 #include "vr_hands.hpp"
@@ -887,7 +888,7 @@ enum class Check
     {
         return false;
     }
-    for (int i = 1; i < qcvm->num_edicts; ++i)
+    for (int i = edictindex::nextNonzero(0, ofs); i > 0; i = edictindex::nextNonzero(i, ofs))
     {
         edict_t* e = EDICT_NUM(i);
         if (e->free || progs::fieldFloat(e, ofs) <= 0.f || static_cast<int>(e->v.solid) != SOLID_TRIGGER)
@@ -1153,7 +1154,7 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     // (A hand pushed into the wall a thin trigger_ladder brush stands in front of holds it too.)
     glm::vec3   probe  = hand;
     const float across = slack + (SV_PointContents(&probe[0]) == CONTENTS_SOLID ? ladderInWall : 0.f);
-    for (int i = 1; i < qcvm->num_edicts; ++i)
+    for (int i = edictindex::nextNonzero(0, ofs); i > 0; i = edictindex::nextNonzero(i, ofs))
     {
         edict_t* e = EDICT_NUM(i);
         if (e->free || progs::fieldFloat(e, ofs) <= 0.f || static_cast<int>(e->v.solid) != SOLID_TRIGGER)
@@ -2724,7 +2725,7 @@ void pullProps(edict_t* ent, const Climber& c)
     if (g.ledge.volume)
     {
         const int ofs = progs::fields().vr_climb_ladder;
-        for (int i = 1; ofs >= 0 && i < qcvm->num_edicts; ++i)
+        for (int i = ofs >= 0 ? edictindex::nextNonzero(0, ofs) : 0; i > 0; i = edictindex::nextNonzero(i, ofs))
         {
             edict_t* e  = EDICT_NUM(i);
             bool inside = !e->free && progs::fieldFloat(e, ofs) > 0.f && static_cast<int>(e->v.solid) == SOLID_TRIGGER;

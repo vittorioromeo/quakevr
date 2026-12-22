@@ -27,6 +27,7 @@
 #include "world.h"
 #include "vr_climb.hpp"
 #include "vr_deform.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_geomod.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -101,6 +102,7 @@ void makeLadder()
     VectorCopy(maxs, e->v.maxs);
     VectorSubtract(maxs, mins, e->v.size);
     progs::setFieldFloat(e, ofs, 1.f);
+    edictindex::fieldStored(e, ofs); // (as the game's own store tells it)
     SV_LinkEdict(e, false);
     ladderNum = NUM_FOR_EDICT(e);
 }
