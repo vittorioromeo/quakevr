@@ -192,7 +192,8 @@ void selftest_f()
         scaleTo(w2, slo, shi, glm::dvec3{8.0, 8.0, 8.0}, glm::dvec3{200.0, 40.0, 120.0});
         scaleTo(w2, glm::dvec3{8.0, 8.0, 8.0}, glm::dvec3{200.0, 40.0, 120.0}, slo, shi);
         za::String why;
-        check(samePlanes(w, w2, why), va("a wedge stretched and back: %s", why.cStr()));
+        const bool same = samePlanes(w, w2, why);
+        check(same, va("a wedge stretched and back: %s", why.cStr()));
     }
     forEach([&](const Brush& b) { samples.pushBack(b); });
     for (za::SizeT i = 0; i < samples.size(); i++)
@@ -205,15 +206,23 @@ void selftest_f()
         check(parsed, va("sample %d: not read back (%s)", static_cast<int>(i), error.cStr()));
         if (parsed)
         {
-            check(samePlanes(b, back, why), va("sample %d: %s", static_cast<int>(i), why.cStr()));
+            // (each verdict before its message: a call's arguments are evaluated in any order, the reason still empty)
+            const bool same = samePlanes(b, back, why);
+            check(same, va("sample %d: %s", static_cast<int>(i), why.cStr()));
             // Written again: the same text (a brush of whole planes), or the same planes read back once more (a sloped
             // face's points have digits a reading moves in their last place).
             za::String again, why2;
             toText(back, again);
             Brush      back2;
             za::String error2;
-            check(axial(b) ? again == text : fromText(again, back2, error2) && samePlanes(back, back2, why2),
-                  va("sample %d: its text written again differs %s", static_cast<int>(i), why2.cStr()));
+            const bool sameAgain = axial(b) ? again == text
+                                            : fromText(again, back2, error2) && samePlanes(back, back2, why2);
+            check(sameAgain,
+                  va("sample %d: its text written again differs %s%s", static_cast<int>(i), why2.cStr(), error2.cStr()));
+            if (!sameAgain)
+            {
+                Con_Printf("%s->\n%s", text.cStr(), again.cStr());
+            }
         }
         check(invalid(b) == nullptr, va("sample %d: %s", static_cast<int>(i), invalid(b) ? invalid(b) : ""));
         // Its model: inside solid, outside empty, hull 1 grown by the player's box.
