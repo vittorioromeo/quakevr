@@ -4901,7 +4901,6 @@ testing air bubbles"
 [
 	speed(float) : "Speed" :  : "Speed (units per second) or rate: see the help for this entity."
 	count(integer) : "Count" :  : "A count: see the help for this entity."
-	waitmin(float) : "Minimum wait" :  : "Seconds: the shortest random wait."
 	targetname(target_source) : "Name" :  : "The name that other entities' target and killtarget use to trigger this one."
 ]
 
