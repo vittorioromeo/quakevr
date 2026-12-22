@@ -2831,11 +2831,7 @@ int PR_AllocString (int size, char **ptr)
 
 void SaveData_Init (savedata_t *save)
 {
-	memset (save, 0, sizeof (*save));
-	save->buffersize = 48 * 1024 * 1024; // ad_sepulcher needs ~32 MB
-	save->buffer = (byte *) VR_HeapMalloc (save->buffersize); // QVR: the counted heap (was free/malloc/realloc)
-	if (!save->buffer)
-		Sys_Error ("SaveData_Init: couldn't allocate %d bytes", save->buffersize);
+	memset (save, 0, sizeof (*save)); // QVR: (its buffer, 48 MB here before, is made by a map's first save: SaveData_Fill)
 }
 
 void SaveData_Clear (savedata_t *save)

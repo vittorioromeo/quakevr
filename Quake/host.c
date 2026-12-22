@@ -669,6 +669,8 @@ void Host_ClearMemory (void)
 	if (local) // QVR: only a local view owns sky textures
 		local->clearSky ();
 	PR_ClearProgs(&sv.qcvm);
+	Host_WaitForSaveThread (); // QVR: (waited for already, unless no progs were loaded)
+	Host_ReleaseSaveBuffer (); // QVR
 	// QVR: no client VM
 /* host_hunklevel MUST be set at this point */
 	Hunk_ClearKeep (); // QVR: the models kept on the hunk go with it (Hunk_KeepLoaded)

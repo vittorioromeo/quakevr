@@ -803,6 +803,20 @@ void Host_ShutdownSave (void)
 		SaveData_Clear (&save_data);
 }
 
+// The last save's buffer given back with its map (Host_ClearMemory, its write done: PR_ClearProgs waits for it): a big
+// map's is 40 to 120 MB, and the next map's first save makes one of its own size.
+void Host_ReleaseSaveBuffer (void)
+{
+	VR_HeapFree (save_data.buffer);
+	save_data.buffer = NULL;
+	save_data.buffersize = 0;
+}
+
+int Host_SaveBufferBytes (void) // (vr_memstats)
+{
+	return save_data.buffersize;
+}
+
 static void Host_SaveIdle (void)
 {
 	if (save_data.abort.value) // QVR: was only while sv.lastsave was set, and never cleared: a later load's name was forgotten too
