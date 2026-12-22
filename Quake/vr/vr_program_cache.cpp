@@ -352,6 +352,10 @@ void progWriteJob(const za::String& path, za::Vector<ProgEntry>& list, qvr::file
     const auto fill    = [&](FILE* out)
     {
         FILE* old = Sys_fopen(path.cStr(), "rb");
+        if (!old && qvr::files::exists(path.cStr()))
+        {
+            return false; // (there but not to be opened now, a scanner's lock: kept, never replaced without its programs)
+        }
         if (old)
         {
             progPlaces(old, file, list);
