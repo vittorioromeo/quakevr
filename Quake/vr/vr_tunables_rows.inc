@@ -1860,6 +1860,8 @@ QVR_TUNABLE_SLIDER(vr_stealth_corpses, "Bodies Seen At", 0.0f, 1500.0f, 25.0f, "
 QVR_TUNABLE_GROUP("Combat > Survival Arena")
 QVR_TUNABLE_SLIDER(vr_arena_cards_distance, "Perk Cards Distance", 16.0f, 80.0f, 2.0f, "%.0f", 16.0f, 80.0f, "How far in front of your head the perk cards float (units; 34 is about 1.3 m) (vr_arena_cards_distance).")
 QVR_TUNABLE_SLIDER(vr_arena_cards_width, "Perk Cards Width", 12.0f, 80.0f, 2.0f, "%.0f", 12.0f, 80.0f, "How wide the perk cards' panel is (units; 32 is about 1.2 m) (vr_arena_cards_width).")
+QVR_TUNABLE_SLIDER(vr_arena_coop_foes, "Co-op: Foes per Player", 0.0f, 1.0f, 0.05f, "+%.2fx", 0.0f, 2.0f, "Survival Arena with several players: this much of one player's foes more for each further player (0.6: two players meet 1.6 times as many). From the next wave (vr_arena_coop_foes).")
+QVR_TUNABLE_SLIDER(vr_arena_coop_supplies, "Co-op: Supplies per Player", 0.0f, 1.0f, 0.05f, "+%.2fx", 0.0f, 2.0f, "Survival Arena with several players: this much of one player's supplies more after a wave for each further player (vr_arena_coop_supplies).")
 
 QVR_TUNABLE_GROUP("Combat > Weapon Damage")
 QVR_TUNABLE_SLIDER(vr_throw_2h_damage, "Two-Hand Throws", 0.5f, 3.0f, 0.05f, "%.2fx", 0.0f, 10.0f, "A weapon or prop thrown with both hands: its hits' damage times this (one hand: 1x), on top of All Throws. 1.25 as shipped.")

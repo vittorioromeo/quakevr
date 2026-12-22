@@ -29,6 +29,10 @@ int dollOf(int player, bool* hidden = nullptr);
 // Immersive view holds). Once a frame its state is worked out (the first eye's call).
 void eyeView(const hands::State& s, int eye, glm::vec3& origin, glm::vec3& angles);
 
+// A place and a facing by the tracked head (a panel's in front of it) put where the Immersive view has them, changed in
+// place while it holds.
+void place(const hands::State& s, glm::vec3& origin, glm::vec3& angles);
+
 // Flatscreen play (V_CalcRefdef: VR_FlatDeathView): the same view on the screen. Immersive: in the body's head as the
 // headset's is (its place smoothed, its turn in yaw added to the mouse's look, Quake's dead roll gone); Vomit Mode: the
 // head's own place and turn, the mouse's look on top. Third Person and Off: the view as it was (Quake's, on the floor).

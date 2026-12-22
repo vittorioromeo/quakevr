@@ -1868,6 +1868,8 @@ QVR_TUNABLE(vr_stealth_corpses, "700") // units: corpses and gibs seen this near
 // Combat > Survival Arena
 QVR_TUNABLE(vr_arena_cards_distance, "34") // the perk cards' panel (vr_arenacards.cpp): how far in front of the head (units; 34 about 1.3 m)
 QVR_TUNABLE(vr_arena_cards_width, "32") // ... and how wide (units; its height five eighths of it)
+QVR_TUNABLE(vr_arena_coop_foes, "0.6") // co-op, split screen: this much of one player's foes more for each further player (their budget, the wave's most and the most alive)
+QVR_TUNABLE(vr_arena_coop_supplies, "0.6") // ... and this much of one player's supplies after a wave
 
 // Combat > Weapon Damage
 QVR_TUNABLE(vr_throw_2h_damage, "1.25") // a weapon or prop thrown with both hands: its hit damage times this (QC VR_Thrown_Damage; NOTES.md vrfiringrange_2026-10-09_15-44-39: they hurt no more than one-handed ones)

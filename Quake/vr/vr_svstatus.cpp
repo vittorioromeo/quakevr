@@ -77,10 +77,21 @@ EdictCounts countEdicts()
     return e;
 }
 
+// A global of the game's while a map runs, or null.
+template <typename T>
+[[nodiscard]] const T* runningGlobal(const T* global)
+{
+    return sv.active ? global : nullptr;
+}
 int arenaWave()
 {
-    const float* wave = progs::bindings().arenaWave;
-    return sv.active && wave ? static_cast<int>(*wave) : 0;
+    const float* wave = runningGlobal(progs::bindings().arenaWave);
+    return wave ? static_cast<int>(*wave) : 0;
+}
+bool arenaRuns()
+{
+    const int* manager = runningGlobal(progs::bindings().arenaManager);
+    return manager && *manager != 0;
 }
 [[nodiscard]] int freeSlots()
 {
@@ -287,6 +298,7 @@ extern "C" void VR_InitHostInfo(void)
          {svstatus::countEdicts,
           svstatus::freeSlots,
           svstatus::arenaWave,
+          svstatus::arenaRuns,
           limits::serverUsage,
           notectx::describeServer,
           bench::serverCounts,

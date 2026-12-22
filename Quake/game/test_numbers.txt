@@ -528,6 +528,7 @@ vr_arena_test    40       vr_arena_test.cpp                 the weapon schedule'
 vr_arena_test    41       vr_arena_test.cpp                 the corner towers: armed grunts, enforcers, knights, ogres, dogs up, down and across the towers on the navmesh (vrarena)
 vr_arena_test    42       vr_arena_test.cpp                 the budget director's gun knights: knights with a shotgun and a super nailgun, a red-armoured death knight boss with a rocket launcher hold, fire and drop their guns (vrarena)
 vr_arena_test    43       vr_arena_test.cpp                 props as obstacles: a knight round a crate pile blocking the dais' east flight, back on it once cleared, round a barrel; 60 crates' rebuilds timed, none while they lie (vrarena)
+vr_arena_test    44       vr_arena_coop_test.cpp            several players (maxplayers 2, coop 1, vrarena; a bot is the second): foes and supplies by the players, a place in sight of only the second is seen, foes go for the nearest; one down stays down to the wave's clear, back with full health and no weapons; no perk cards; all down: the run is over
 
 vr_burn_test     1*       vr_burning_test.cpp               (the Debug menu runs it: the dispatcher's fall-through)
 vr_burn_test     2*       vr_burning_test.cpp               (the Debug menu runs it: the dispatcher's fall-through)
