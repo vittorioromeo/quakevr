@@ -38,15 +38,10 @@ static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int 
 		{
 			s0 = s1 = VR_SndFullBandAt (full, length, loop, pos) * S_FULLBAND_SCALE;
 		}
-		else if (sc->width == 1) // 8-bit samples as 16-bit ones (the scale table's * 256)
+		else // (8-bit samples as 16-bit ones: the scale table's * 256)
 		{
-			s0 = (float)((signed char)sc->data[i0] * 256);
-			s1 = (float)((signed char)sc->data[i1] * 256);
-		}
-		else
-		{
-			s0 = (float)((signed short *)sc->data)[i0];
-			s1 = (float)((signed short *)sc->data)[i1];
+			s0 = (float)S_HeldAt (sc, i0);
+			s1 = (float)S_HeldAt (sc, i1);
 		}
 		data = s0 + (s1 - s0) * f;
 		paintbuffer[i - paintedtime].left += (int)(data * leftvol);

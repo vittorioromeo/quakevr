@@ -30,7 +30,7 @@ static void SND_PaintDesk (const channel_t *ch, const sfxcache_t *sc, int count,
 			pos = loop + fmod (pos - length, (double)(length - loop));
 		}
 		at = (int)pos;
-		data = sc->width == 1 ? (signed char)sc->data[at] * 256 : ((const signed short *)sc->data)[at];
+		data = S_HeldAt (sc, at);
 		deskbuffer[i].left += data * leftvol;
 		deskbuffer[i].right += data * rightvol;
 		pos += rate;

@@ -419,9 +419,7 @@ void dump_f()
     for (int i = 0; i < sc->length; i++)
     {
         // (both at the copy's scale, 1/S_FULLBAND_SCALE: its overshoot of a clipped sound not clipped in the file)
-        held[i] = (sc->width == 2 ? static_cast<float>(reinterpret_cast<const short*>(sc->data)[i])
-                                  : static_cast<float>(static_cast<signed char>(sc->data[i])) * 256.f) /
-                  S_FULLBAND_SCALE;
+        held[i] = static_cast<float>(S_HeldAt(sc, i)) / S_FULLBAND_SCALE;
         copy[i] = full ? static_cast<float>(full[i]) : held[i];
     }
     za::String name = Cmd_Argv(1);
@@ -652,7 +650,7 @@ void benchFinish()
     int full   = 0;
     S_SfxMemory(&loaded, &held, &full);
     Con_Printf(
-        "  sounds: %d in the cache, %d KiB as Quake mixes them, %d KiB band-limited copies; band-limiting: %d "
+        "  sounds: %d in the cache, %d KiB of their files' samples, %d KiB band-limited copies; band-limiting: %d "
         "sounds in the bench (%.2f ms), %d since the start (%.1f ms, worst %.2f ms, %lld KiB)\n",
         loaded,
         held / 1024,

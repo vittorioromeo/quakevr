@@ -64,6 +64,11 @@ typedef struct
 	int	speed;
 	int	width;
 	int	stereo;
+	// QVR BEGIN: the file's own samples, stepped through at the mix's rate (S_HeldAt, S_HeldRun)
+	int	step;	/* the file's samples a sample of the mix, in 256ths; 0: loaded at the mix's rate (data has `length` samples) */
+	int	inwidth;	/* bytes a sample in data (8-bit ones signed); width: as they are mixed (loadas8bit) */
+	int	insamples;	/* the samples in data */
+	// QVR END
 	int	fullband;	/* QVR: byte offset in data of the sound band-limited to its own rate (16-bit, length samples: VR_SndBandLimit), 0 when loaded at the mix's rate */
 	byte	data[1];	/* variable sized	*/
 } sfxcache_t;
@@ -74,6 +79,17 @@ typedef struct
    id's explosions: clipped again, that came out as hiss): its samples times S_FULLBAND_SCALE are data's. */
 #define S_FullBandData(sc)	((sc)->fullband ? (const short *)((sc)->data + (sc)->fullband) : NULL)
 #define S_FULLBAND_SCALE	2
+
+/* QVR: sample i (of `length`, at the mix's rate) as Quake resamples a sound: the file's sample at that time, held until
+   its next one. 16-bit (an 8-bit one times 256). */
+static inline int S_HeldAt (const sfxcache_t *sc, int i)
+{
+	const int	at = sc->step ? (int) (((long long) i * sc->step) >> 8) : i;
+	const int	sample = sc->inwidth == 2 ? ((const short *) sc->data)[at] : ((const signed char *) sc->data)[at] * 256;
+	return sc->width == 1 ? sample & ~255 : sample; // (loadas8bit: a 16-bit file's high bytes)
+}
+void S_HeldRun (const sfxcache_t *sc, int pos, int count, short *out); /* QVR: S_HeldAt of pos and the `count` - 1 after it */
+int S_SfxHeldBytes (const sfxcache_t *sc); /* QVR: the bytes of its samples in data (without the band-limited copy) */
 
 // QVR END
 typedef struct

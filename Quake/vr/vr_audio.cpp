@@ -496,9 +496,8 @@ void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
         v.ended = true;
         return;
     }
-    const int  length = sc->length;
-    const int  loop   = sc->loopstart;
-    const bool wide   = sc->width == 2;
+    const int length = sc->length;
+    const int loop   = sc->loopstart;
     // The band-limited copy (vr_snd_fullband: the voices not low-passed by Quake), when it was resampled.
     const short* full   = fullBand ? fullBandData(sc) : nullptr;
     const auto   sample = [&](int i) -> float
@@ -507,8 +506,7 @@ void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
         {
             return static_cast<float>(full[i] * S_FULLBAND_SCALE);
         }
-        return wide ? static_cast<float>(reinterpret_cast<const short*>(sc->data)[i])
-                    : static_cast<float>(static_cast<signed char>(sc->data[i])) * 256.f;
+        return static_cast<float>(S_HeldAt(sc, i));
     };
     const double integral = za::floor(v.pos);
     if (step0 == 1.f && step1 == 1.f && v.pos == integral)
@@ -3500,8 +3498,8 @@ void shadowRender(Shadow& sh, int count)
             s.done = true;
             continue;
         }
-        const bool   wide     = sc->width == 2;
-        const bool   uncapped = wide || ch->master_vol > 255; // (louder than full: SND_LOUD, as SND_PaintChannelFrom8)
+        const bool   uncapped = sc->width == 2 ||
+                                ch->master_vol > 255; // (louder than full: SND_LOUD, as SND_PaintChannelFrom8)
         const short* full     = fullBand == 2 ? fullBandData(sc) : nullptr; // (as SND_PaintChannelFull)
         const float lv = static_cast<float>(uncapped ? ch->leftvol : za::min(ch->leftvol, S_CHAN8CAP(ch))) * sfxvolume.value;
         const float rv   = static_cast<float>(uncapped ? ch->rightvol : za::min(ch->rightvol, S_CHAN8CAP(ch))) *
@@ -3518,9 +3516,8 @@ void shadowRender(Shadow& sh, int count)
                 }
                 s.pos = loop;
             }
-            const float data = full   ? static_cast<float>(full[s.pos] * S_FULLBAND_SCALE)
-                               : wide ? static_cast<float>(reinterpret_cast<const short*>(sc->data)[s.pos])
-                                      : static_cast<float>(static_cast<signed char>(sc->data[s.pos])) * 256.f;
+            const float data = full ? static_cast<float>(full[s.pos] * S_FULLBAND_SCALE)
+                                    : static_cast<float>(S_HeldAt(sc, s.pos));
             out[i].left += static_cast<int>(data * lv);
             out[i].right += static_cast<int>(data * rv);
             s.pos++;

@@ -202,7 +202,7 @@ Loaded loadRaw(const unsigned char* raw, int inrate, int samples, int width, int
 {
     const float stepscale = static_cast<float>(inrate) / testRate;
     const int   outcount  = static_cast<int>(static_cast<float>(samples) / stepscale);
-    const int   fb        = (outcount * width + 3) & ~3;
+    const int   fb        = (samples * width + 3) & ~3;
     Loaded      s;
     s.bytes.resize(sizeof(sfxcache_t) + static_cast<za::SizeT>(fb + 2 * outcount + 16), 0);
     sfxcache_t* sc     = reinterpret_cast<sfxcache_t*>(s.bytes.data());
@@ -210,23 +210,21 @@ Loaded loadRaw(const unsigned char* raw, int inrate, int samples, int width, int
     sc->loopstart      = loopstart >= 0 ? static_cast<int>(static_cast<float>(loopstart) / stepscale) : -1;
     sc->speed          = testRate;
     sc->width          = width;
+    sc->inwidth        = width;
+    sc->insamples      = samples;
     sc->fullband       = fb;
     const int fracstep = static_cast<int>(stepscale * 256);
-    int       src      = 0;
-    int       frac     = 0;
-    for (int i = 0; i < outcount; i++) // (ResampleSfx's)
+    sc->step           = fracstep;
+    for (int i = 0; i < samples; i++) // (ResampleSfx's)
     {
         if (width == 2)
         {
-            reinterpret_cast<short*>(sc->data)[i] = static_cast<short>(raw[2 * src] | (raw[2 * src + 1] << 8));
+            reinterpret_cast<short*>(sc->data)[i] = static_cast<short>(raw[2 * i] | (raw[2 * i + 1] << 8));
         }
         else
         {
-            reinterpret_cast<signed char*>(sc->data)[i] = static_cast<signed char>(static_cast<int>(raw[src]) - 128);
+            reinterpret_cast<signed char*>(sc->data)[i] = static_cast<signed char>(static_cast<int>(raw[i]) - 128);
         }
-        frac += fracstep;
-        src += frac >> 8;
-        frac &= 255;
     }
     VR_SndBandLimit(raw, width, samples, loopstart, fracstep, reinterpret_cast<short*>(sc->data + fb), outcount);
     return s;
@@ -259,9 +257,7 @@ za::Vector<float> samplesOf(const sfxcache_t* sc, bool full)
     const short*      f = fullBandData(sc);
     for (int i = 0; i < sc->length; i++)
     {
-        x[i] = full             ? static_cast<float>(f[i] * S_FULLBAND_SCALE)
-               : sc->width == 2 ? static_cast<float>(reinterpret_cast<const short*>(sc->data)[i])
-                                : static_cast<float>(static_cast<signed char>(sc->data[i])) * 256.f;
+        x[i] = full ? static_cast<float>(f[i] * S_FULLBAND_SCALE) : static_cast<float>(S_HeldAt(sc, i));
     }
     return x;
 }

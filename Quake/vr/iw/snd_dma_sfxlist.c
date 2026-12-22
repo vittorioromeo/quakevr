@@ -71,7 +71,7 @@ int S_KnownSfxCount (void) // QVR (vr_limits): the sounds known now
 		count += known_sfx[i].name[0] != 0;
 	return count;
 }
-// QVR: vr_snd_bench: the sounds in the cache now, the bytes of their samples as Quake mixes them and of their band-limited
+// QVR: vr_snd_bench: the sounds in the cache now, the bytes of their samples as their files have them and of their band-limited
 // copies (vr_snd_fullband)
 void S_SfxMemory (int *loaded, int *heldBytes, int *fullBytes)
 {
@@ -84,7 +84,7 @@ void S_SfxMemory (int *loaded, int *heldBytes, int *fullBytes)
 		if (!sc)
 			continue;
 		(*loaded)++;
-		*heldBytes += sc->length * sc->width;
+		*heldBytes += S_SfxHeldBytes (sc);
 		*fullBytes += sc->fullband ? sc->length * 2 : 0;
 	}
 }
