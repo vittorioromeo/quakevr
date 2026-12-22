@@ -890,7 +890,7 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
 - **Casings per seat** (vr_shells.cpp): each seat's own ejections queue with its seat and leave its own weapons in its
   pass (its ports' speeds its own: `tracks` a seat); another player's casings are thrown by one drawn seat's client and
   never for a local seat's player (`seat::seatOfPlayer`: his own seat throws them); the casings are run once a frame
-  (`SharedFx::Shells`) and drawn into every seat's scene (part 2 drew them in seat 0's tile only).
+  (`shells::step`, the frame's `WorldStep`) and drawn into every seat's scene (part 2 drew them in seat 0's tile only).
 - **Static sounds**: the level's, started once (seat 0's client; the others start none), are spatialized from every
   listener as the other channels are (part 3's loudest-kept): checked (e1m6: 21 statics, none twice).
 - **Underwater muffling per seat** (snd_dma.c, snd_mix.c): each listener's water (its leaf's contents; seat 0's

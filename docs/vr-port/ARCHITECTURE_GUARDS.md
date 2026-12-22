@@ -73,29 +73,46 @@ for (;;) {                                        for (int e = inRange.next (); 
 The old call no longer exists. The list can't be copied or kept, and `.chain` in game code fails the source check outside
 the few files where a mod links things of its own. *Catches* the three blasts. *Doesn't catch* the fourth of kind E (3.6).
 
-### 3.2 Whose turn, and how often: `WorldStep` (kinds A and B)
+### 3.2 Whose turn, and how often: `WorldStep` (kinds A and B; done: `vr_framestep.hpp`)
 
 Two things can happen in a drawn frame: what everyone shares moves on once, and each seat draws. Today both sit in one
-function, behind a test its author writes. Instead the loop over the seats, and nothing else, can make a `WorldStep`, once
-a frame:
+function, behind a test its author writes. Instead a view's set-up (`VR_SetupViewEntities`, which every drawn seat goes
+through: a headset, a flat screen, a tile), and nothing else, makes a `seat::FramePass`, and only that gives a step:
 
 ```cpp
 // before: one function, a bool, and hope           // after: two, and neither can do the other's work
 void rubble::frame (bool runs)                      void rubble::step (const WorldStep&);
-{                                                   void rubble::draw (const SeatCtx&);
+{                                                   void rubble::draw ();
     if (runs) { ...move... }
-    ...draw...                                      if (const WorldStep* step = pass.worldStep ())
-}                                                       rubble::step (*step);
-                                                    rubble::draw (ctx);
+    ...draw...                                      if (const WorldStep* world = pass.worldStep ())
+}                                                       rubble::step (*world);
+                                                    rubble::draw (); // into every seat's scene
 ```
 
-- `WorldStep` has the frame's length and no eye, so a shared step can't choose by the first player's view (kind B).
-- `SeatCtx` exists already (305 functions take one) and has the eye. It gets no "is it the first?".
-- What moves for each seat (the weapon wheel, the lights' fading) takes a `SeatStep`, made only by the loop over all the
-  seats: calling it for seat 1 alone doesn't compile.
-- The source check counts tests of `host_framecount` per file, and the number may only fall.
+- `WorldStep`: `now ()`, `seconds (most)` since the last one (0 paused, in a map's first frame, when the clock went back).
+  No eye and no player: what matters to someone is asked of every local player (`seat::forEachLocalSeat`), never of the
+  first (kind B). One pass of a frame has it, the first that asks; in the others `worldStep ()` is null.
+- `SeatStep`: the same with its `ctx ()`. Every drawn seat's pass has one; null when the view is only set up again in the
+  same frame (a dialog's redraws): drawn, not moved on.
+- Neither can be made, copied or kept elsewhere, so nothing needs a frame number of its own, and a player's own thing
+  can't be stepped for the first player alone.
+- `qvr_checks canonical`, `frame-test`: `host_framecount` compared (`==`, `!=`), counted by file, and the number may only
+  fall. Not counted: "a frame ago" (`== host_framecount - 1`), a random seed.
 
-*Catches* all 14 of kinds A and B. *Doesn't catch* a step that forgets to exist, or a file not yet moved.
+*Moved so far:* everything `VR_SetupViewEntities` steps: rubble, floods, blood streams, stump jets, strands, casings,
+clippings, boughs, fire, flames stirred, embers and drips, wounds, player gore, bubbles, weather and its roof, grass
+sounds, the lamp, the lighter, the saw, shocks, smoke, flashes, debris, barrel smoke, beams over loot, belt chains, ammo
+counters. *Left (229 tests, 114 files), on purpose:* "drawn in this frame" (a pose, a lit lens), what is worked out when
+first asked for (light grids, the gadget's hologram, the visor's clock, cobwebs and moss with their draw), tests,
+profiling. *Not moved, would be better:* `goresound` and `drips` (a `sharedOnce` bool on another branch: pass the steps).
+
+*Catches* all 14 of kinds A and B. *Doesn't catch* a step that forgets to exist, or one that asks only the first seat for
+what it needs by hand (`cl.`, `r_refdef` in a step: `seat_state`'s ceilings).
+
+*Proving a move:* `QVR_RANDOM_SEED=7` in the environment starts the effects' random streams the same in each run, and
+`vr_debug_scene_digest 1` prints a hash of each view's entities, lines, lights, particles and blood marks. One seat: the
+same digests before and after, to the last frame. Four tiles: two runs of one build part after some 1,100 views, so equal
+up to there.
 
 ### 3.3 One player's state (kind C)
 
@@ -174,10 +191,8 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    a rule whose folder is empty an error. Add "the first player outside a loop". *Size:* one check, one list. *Risk:*
    none. *Proof:* the check fails on a planted copy. *With:* nobody.
 2. **A search owns what it found.** Done (section 6).
-3. **`WorldStep` and `SeatStep`.** First the types and `VR_SetupViewEntities` with the 6 effects that take the `runs`
-   bool today and the blocks beside them: about 10 files. Then the 125 files with frame tests, a family at a time. *Risk:* middle, the order of steps
-   in a frame. *Proof:* one seat pixel and particle hashes equal; the split scenes with a picture of each tile. *Then:*
-   the falling count. *With:* H (particles, bubbles).
+3. **`WorldStep` and `SeatStep`.** Done (22 December 2026): the types, `VR_SetupViewEntities` and what it steps, the
+   falling count. What is left and why: 3.2. Next to be worth it: `goresound` and `drips` when their branch is in.
 4. **`ClientStamp`** for kept state. About 40 files, mechanical. *Risk:* low. *Proof:* a map change at 600 s, then every
    button. *Then:* `cl.time` stored in a file-scope float is a check error. *Can run beside 1, 3 and 5.*
 5. **Recipients of messages.** 43 files, mechanical. *Risk:* low. *Proof:* the message log of a coop run equal. *Then:*

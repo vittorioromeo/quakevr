@@ -18250,3 +18250,22 @@ lance to charge as the player's.
 - **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
+
+## steps: whose turn it is in a drawn frame (branch agent/review1222w7-steps, 2026-12-22)
+
+ARCHITECTURE_GUARDS.md 3.2, step 3 of its plan: `WorldStep` and `SeatStep` (vr_framestep.hpp), given only by the pass
+`VR_SetupViewEntities` makes; the `runs` bools, the frame numbers kept by seat and `VR_AddMpAvatars` are gone, and the
+build counts the tests of `host_framecount` left (`frame-test`, falling). One player sees no change (hashes equal in VR,
+flat and the hub). In splitscreen, for players 2 to 4:
+
+- **Embers, steam and drips** are made round every local player (`ambfx`): away from player 1 there were none. Sources
+  near two players are made once; each player's room has the whole budget.
+- **Flames stirred by a hand** and the smoke it drives: every local player's hands. A flame names what carries it (a held
+  torch by its entity, a pilot light by its hand), so nobody's own swing pushes their own fire.
+- **Blood strands** between a gib and the floor look at every local player's hands and sight.
+
+For everyone: a **bot's or another player's gun** no longer takes your ammo counter while your own hand has none (it is
+placed by the code that places yours); the **roof over you in the rain** goes by your own eyes, not a gate's camera when
+that is drawn first.
+
+Tools: `QVR_RANDOM_SEED` (environment) and `vr_debug_scene_digest`, for before-and-after hashes (3.2, "Proving a move").

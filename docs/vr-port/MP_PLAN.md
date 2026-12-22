@@ -365,7 +365,7 @@ What changed:
   local player's (one posed skeleton read by holsters, pauldrons, self-collision), so a remote body needs it made per
   instance first (B2c).
 - `vr_mpavatar.cpp` draws each other player's hands and weapons on his entity as drawn (its lerp; an avatar older than
-  1 s or an entity not in the last message is not drawn): `VR_AddMpAvatars` (view.c, after the view's entities),
+  1 s or an entity not in the last message is not drawn): `mpavatar::addEntities` (VR_SetupViewEntities, after your own),
   `mpavatar::bonePoses` (VR_AliasBonePoses), `mpavatar::mirrored` (VR_AliasMirrored). `vr_mp_avatar_draw` 1 (Debug >
   Reports > Network: Draw Player Hands).
 - An avatar unchanged since it was last sent goes again only every `vr_net_avatar_keyframe` (8) frames (Debug > Reports
@@ -1077,7 +1077,7 @@ What changed:
   and body his calibration (`mpavatar::lookOf`: tone, gloves and their colour, nails and, new in it, their colour and
   gloss: 29 fields, `vr_avatarcal` version 3); the skin tone, glove, cuff and nail inputs of the shader come from it, one
   code path. Their skin masks and glove layers are found for them too, outside the draw loops
-  (`render::precacheSkinMasks` from `VR_AddMpAvatars`). `vr_mp_avatars` prints `mp_look:` and `mp_look_own:`.
+  (`render::precacheSkinMasks` from `mpavatar::addEntities`). `vr_mp_avatars` prints `mp_look:` and `mp_look_own:`.
 - `QVR_NET_VERSION` 15.
 
 Open (B6b):

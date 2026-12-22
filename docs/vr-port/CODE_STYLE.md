@@ -185,12 +185,13 @@ state instead:
    runs; `Misc/quakevr/resets_test.sh` checks the registry's order and that every run in play calls each registered
    reset once.
 4. **State that is not a buffer** (what a frame built once and every view draws: `flashlight.cpp`'s `CordDraw`,
-   `rope.cpp`'s `RopeDraw`; what a function remembers from one call to the next: a "once a frame" frame number, the last
+   `rope.cpp`'s `RopeDraw`; what a function remembers from one call to the next: the last
    print's time, a "registered" flag, a debug trace's open `FILE*`, an easing's last value): a named variable or struct
    at file scope in the anonymous namespace, next to the function (or the system's other state), with a comment saying
-   who uses it and from which thread (`avatar.cpp`'s `ArmEase`, `view.cpp`'s `OncePerFrame` and `GrappleDebug`,
-   `main.cpp`'s `UnpacedSwap`). A member of the class when the function is a member (`MockBackend::shake`). The
-   function may bind a reference to it under the old name (`int& lastFrame = oncePerFrame.quadArcs;`). A debug
+   who uses it and from which thread (`avatar.cpp`'s `ArmEase`, `view.cpp`'s `GrappleDebug`,
+   `main.cpp`'s `UnpacedSwap`). A member of the class when the function is a member (`MockBackend::shake`). What
+   moves on once a frame keeps no frame number: it takes a `WorldStep` or a `SeatStep` (vr_framestep.hpp;
+   ARCHITECTURE_GUARDS.md 3.2; `qvr_checks canonical` counts the tests of `host_framecount` left). A debug
    command's working buffer is a plain local; a fixed array that is all written before it is read is a plain local too
    (`coil.cpp`'s forces), unless it is too big for the stack (then file scope: `throw.cpp`'s `bothHistory`).
 5. **Constants**: `static constexpr` when the type allows (`bodycal`'s `splitList`, the name tables), else a
