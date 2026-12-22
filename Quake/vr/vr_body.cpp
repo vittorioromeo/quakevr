@@ -689,6 +689,53 @@ void onBothThighs(const avatar::Follower& follow, glm::vec3& pos)
     return now + carry.crouched(s, holster, 1.f - onThigh);
 }
 
+// The grenade pouch and the ammo pouch, carried so (pouchPosition, ammoPouchPosition).
+[[nodiscard]] glm::vec3 pouchOn(const Carrier& carry, const hands::State& standing, HolsterPlate* plate)
+{
+    // On the body drawn or not (vr_body_mode 0 too): the old placement's point is in the player's own torso, which a real
+    // hand can't reach (his note 2026-11-21, "with vr_body_mode 0 I was not able to interact with the ammo pouch").
+    const glm::vec3 pos = pouchOnTheBody(standing, fitToBody(standing, legacyPouchPosition(standing), true));
+    const glm::vec3 now = carry(avatar::Part::Pelvis, pos);
+    if (plate)
+    {
+        // The carrier moves points rigidly: directions follow as the difference of two.
+        const HolsterPlate p = plateOnTheRing(standing, true, pos);
+        plate->out           = carry(avatar::Part::Pelvis, pos + p.out) - now;
+        plate->up            = carry(avatar::Part::Pelvis, pos + p.up) - now;
+        plate->clearance     = p.clearance;
+    }
+    return now;
+}
+
+[[nodiscard]] glm::vec3 ammoPouchOn(const Carrier& carry, const hands::State& s, const hands::State& standing, HolsterPlate* plate)
+{
+    const glm::vec3 crouched = carry.crouched(s, -1);
+    // On the body drawn or not, as the grenade pouch (pouchOn): without it, the old placement was in the belly.
+    glm::vec3 pos = ammoPouchOnTheBody(standing, fitToBody(standing, legacyAmmoPouchPosition(standing), true));
+    if (view::playerArmourShown())
+    {
+        glm::vec3 fwd, right, up;
+        hands::angleVectors({0.f, standing.bodyYaw, 0.f}, fwd, right, up);
+        pos += fwd * vr_ammo_pouch_armor_x.value; // (off the plates: the pouch stands forward of them)
+    }
+    // Flat-screen play's own nudge (0 otherwise) on the standing belt, carried with it (beltgear: added after, in the
+    // body's facing, the walk's hip turn moved the pouch 0.15 units across the drawn belt).
+    const glm::vec3 nudge = flatprocreload::pouchOffset(standing.bodyYaw);
+    glm::vec3       now   = carry(avatar::Part::Pelvis, pos + nudge);
+    if (plate)
+    {
+        const HolsterPlate p = plateOnTheRing(standing, true, pos);
+        plate->out           = carry(avatar::Part::Pelvis, pos + nudge + p.out) - now;
+        plate->up            = carry(avatar::Part::Pelvis, pos + nudge + p.up) - now;
+        plate->clearance     = p.clearance;
+    }
+    if (!carry.onHead)
+    {
+        onBothThighs(carry.follow, now);
+    }
+    return now + crouched;
+}
+
 [[nodiscard]] Hotspot hotspot(const hands::State&     s,
                               int                     hand,
                               const HolsterPositions& holsters,
@@ -824,21 +871,7 @@ glm::vec3 pouchPosition(const hands::State& s, HolsterPlate* plate)
     {
         return legacyPouchPosition(s);
     }
-    const Carrier      carry{s};
-    const hands::State standing = avatar::standing(s);
-    // On the body drawn or not (vr_body_mode 0 too): the old placement's point is in the player's own torso, which a real
-    // hand can't reach (his note 2026-11-21, "with vr_body_mode 0 I was not able to interact with the ammo pouch").
-    const glm::vec3 pos = pouchOnTheBody(standing, fitToBody(standing, legacyPouchPosition(standing), true));
-    const glm::vec3 now = carry(avatar::Part::Pelvis, pos);
-    if (plate)
-    {
-        // The carrier moves points rigidly: directions follow as the difference of two.
-        const HolsterPlate p = plateOnTheRing(standing, true, pos);
-        plate->out           = carry(avatar::Part::Pelvis, pos + p.out) - now;
-        plate->up            = carry(avatar::Part::Pelvis, pos + p.up) - now;
-        plate->clearance     = p.clearance;
-    }
-    return now;
+    return pouchOn(Carrier{s}, avatar::standing(s), plate);
 }
 
 bool gearHiddenForDeath()
@@ -871,33 +904,28 @@ glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate)
         return legacyAmmoPouchPosition(s) + crouchShift(s, -1, avatar::crouchPoseShare(s)) +
                flatprocreload::pouchOffset(s.bodyYaw);
     }
+    return ammoPouchOn(Carrier{s}, s, avatar::standing(s), plate);
+}
+
+GearPositions gearPositions(const hands::State& s, bool withPouch, bool withAmmo)
+{
+    GearPositions out;
+    if (!vr_body_anchors.value && !s.gearOnHead)
+    {
+        out.holsters  = holsterPositions(s);
+        out.pouch     = withPouch ? pouchPosition(s) : glm::vec3{0.f};
+        out.ammoPouch = withAmmo ? ammoPouchPosition(s) : glm::vec3{0.f};
+        return out;
+    }
     const Carrier      carry{s};
-    const glm::vec3    crouched = carry.crouched(s, -1);
     const hands::State standing = avatar::standing(s);
-    // On the body drawn or not, as the grenade pouch (pouchPosition): without it, the old placement was in the belly.
-    glm::vec3 pos = ammoPouchOnTheBody(standing, fitToBody(standing, legacyAmmoPouchPosition(standing), true));
-    if (view::playerArmourShown())
+    for (int h = 0; h < HolsterCount; h++)
     {
-        glm::vec3 fwd, right, up;
-        hands::angleVectors({0.f, standing.bodyYaw, 0.f}, fwd, right, up);
-        pos += fwd * vr_ammo_pouch_armor_x.value; // (off the plates: the pouch stands forward of them)
+        out.holsters[h] = followingHolsterPosition(carry, s, standing, static_cast<Holster>(h));
     }
-    // Flat-screen play's own nudge (0 otherwise) on the standing belt, carried with it (beltgear: added after, in the
-    // body's facing, the walk's hip turn moved the pouch 0.15 units across the drawn belt).
-    const glm::vec3 nudge = flatprocreload::pouchOffset(standing.bodyYaw);
-    glm::vec3       now   = carry(avatar::Part::Pelvis, pos + nudge);
-    if (plate)
-    {
-        const HolsterPlate p = plateOnTheRing(standing, true, pos);
-        plate->out           = carry(avatar::Part::Pelvis, pos + nudge + p.out) - now;
-        plate->up            = carry(avatar::Part::Pelvis, pos + nudge + p.up) - now;
-        plate->clearance     = p.clearance;
-    }
-    if (!carry.onHead)
-    {
-        onBothThighs(carry.follow, now);
-    }
-    return now + crouched;
+    out.pouch     = withPouch ? pouchOn(carry, standing, nullptr) : glm::vec3{0.f};
+    out.ammoPouch = withAmmo ? ammoPouchOn(carry, s, standing, nullptr) : glm::vec3{0.f};
+    return out;
 }
 
 glm::vec3 drawnGearRide(const hands::State& s, GearBob gear)
@@ -1236,15 +1264,13 @@ void crouchReport_f()
 
 void updateHotspots(hands::State& s)
 {
-    const HolsterPositions holsters  = holsterPositions(s);
-    const bool             withPouch = pouchEnabled();
-    const glm::vec3        pouch     = withPouch ? pouchPosition(s) : glm::vec3{0.f};
+    const bool withPouch = pouchEnabled();
     // (proneroll: lying belly down in a headset the pouch is under the belly: out of reach, no reloading from it.)
-    const bool      withAmmo = ammoPouchEnabled() && !proneroll::pouchBlocked();
-    const glm::vec3 ammo     = withAmmo ? ammoPouchPosition(s) : glm::vec3{0.f};
+    const bool          withAmmo = ammoPouchEnabled() && !proneroll::pouchBlocked();
+    const GearPositions gear     = gearPositions(s, withPouch, withAmmo);
     for (int hand = 0; hand < HAND_COUNT; hand++)
     {
-        s.hotspot[hand] = hotspot(s, hand, holsters, withPouch ? &pouch : nullptr, withAmmo ? &ammo : nullptr);
+        s.hotspot[hand] = hotspot(s, hand, gear.holsters, withPouch ? &gear.pouch : nullptr, withAmmo ? &gear.ammoPouch : nullptr);
         // (reloadstudio6: a procedural reload's take key at the pouch, played to its end, is at the pouch whatever its
         // zone says: the keys put it there, flatprocreload::takesAtPouch.)
         if (withAmmo && flatprocreload::takesAtPouch(hand))
