@@ -1063,6 +1063,20 @@ void MG3_ST_EndStep ()
 		t0 = zs == 0.0f;
 		bi::sprintf (qstr::her_zombies_gibbed_by_her_cleaner, zs);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (float (!bi::find (G->world, fld::classname, qstr::oldnew_zombie_cleaner).ofs ()),
+		                   Str::engine ("her zombies' cleaner gone, its work done"));
+		{
+			// One of her shots against a door (a brush model without health).
+			const Ent door = bi::spawn (), shot = bi::spawn ();
+			door.set (&qfields::solid, 4.0f); // SOLID_BSP
+			const SelfScope selfScope (shot);
+			const Ent other0 = G->other;
+			G->other = door;
+			qc::oldnew_spam_touch ();
+			G->other = other0;
+			qc::VR_Test_Check (float (shot.ed ()->free), Str::engine ("her shot stopped by a door is gone"));
+			bi::remove (door);
+		}
 		// if(m.mg3_shub_free)
 		if (E (m)->mg3_shub_free != 0.0f)
 		{

@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "decls/ad_mon_boil.h"
+#include "decls/base.h"
 #include "decls/vr.h"
 #include "gview/vr_rules_test.h"
 #include "game_fields.h"
@@ -564,6 +566,45 @@ void VR_RN_Test (Ent p)
 	// c.nextthink = time + 7.5;
 	Ent (c).set (&qfields::nextthink, G->time + 7.5f);
 	// };
+}
+
+// vr_ad_test 239: an AD boil bursts between id1's explosive box and two that stand beyond the box's own blast, one made
+// before the box and one after it (findradius's order). The box blows up at once and looks for its own victims meanwhile.
+void VR_Boil_ChainTest (int player)
+{
+	QCPP_VM ();
+	constexpr float solidBox = 2.0f, damageAim = 2.0f, victimHealth = 1000.0f;
+	const glm::vec3 at = Ent (player)->origin + glm::vec3 (0.0f, 0.0f, 48.0f);
+	const auto make = [&at] (const char* name, glm::vec3 offset, float health)
+	{
+		const Ent e = bi::spawn ();
+		e.set (&qfields::classname, Str::engine (name));
+		e.set (&qfields::solid, solidBox);
+		e.set (&qfields::takedamage, damageAim);
+		e.set (&qfields::health, health);
+		bi::setsize (e, glm::vec3 (-8.0f), glm::vec3 (8.0f));
+		bi::setorigin (e, at + offset);
+		return e;
+	};
+	VR_Test_Begin (Str::engine ("boilchain"));
+	const Ent before = make ("boil_victim", glm::vec3 (140.0f, 60.0f, 0.0f), victimHealth);
+	const Ent box = make ("explo_box", glm::vec3 (-150.0f, 0.0f, 0.0f), 1.0f);
+	box.set (&qfields::th_die, G->barrel_explode);
+	const Ent after = make ("boil_victim", glm::vec3 (140.0f, -60.0f, 0.0f), victimHealth);
+	const Ent boil = make ("boil", glm::vec3 (0.0f), 1.0f);
+	boil.set (&qfields::takedamage, 0.0f); // (a stand-in, without the real one's death: the box may not kill it)
+	boil.set (&qfields::ad_death_dmg, 160.0f);
+	boil.set (&qfields::enemy, Ent (player));
+	{
+		const SelfScope selfScope (boil);
+		ad_boil_explode ();
+	}
+	VR_Test_Check (float (box->takedamage == 0.0f), Str::engine ("the box blew up"));
+	VR_Test_Check (float (before->health < victimHealth), Str::engine ("the one made before the box was hurt"));
+	VR_Test_Check (float (after->health < victimHealth), Str::engine ("the one made after the box was hurt"));
+	bi::remove (before);
+	bi::remove (after);
+	VR_Test_Verdict ();
 }
 } // namespace qc
 

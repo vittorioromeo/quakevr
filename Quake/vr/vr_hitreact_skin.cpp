@@ -979,7 +979,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     w.secondPoint    = secondPoint;
     if (!agarms::lodReuse(e, hdr, *rig, spec, posed, kicked ? kick : nullptr, t, exact, placed))
     {
-        // (vr_agarms_jobs: queued, solved on the job threads with the frame's others, taken in relinkSkinnedEnd)
+        // (the arms' jobs: queued, solved on the job threads with the frame's others, taken in relinkSkinnedEnd)
         if (batch && (w.ticket = agarms::batchQueue(e, hdr, *rig, spec, posed, kicked ? kick : nullptr, t)) >= 0)
         {
             return true;

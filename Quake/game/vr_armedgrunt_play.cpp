@@ -2857,20 +2857,14 @@ float VR_AG_WeaponStruckQC (Ent g_, Ent p)
 		t1 = QI (qveq (G->vr_ags_quiet_at, E (p)->origin));
 	}
 	quiet = t0 && QF (t1);
-	// if(quiet && share == 1)
-	if (quiet && (share == 1.0f))
+	// if(quiet && share)
+	if (quiet && (share != 0.0f))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float none = findradiusmoving(p.origin, 48 + VR_AG_LINE_REACH, 99) == world;
 	none = !RadiusList::moving (E (p)->origin, 240.0f, 99.0f).next ();
-	// if(quiet && share == 2)
-	if (quiet && (share == 2.0f))
-	{
-		// VR_ScanShare_Check(!none);
-		qc::VR_ScanShare_Check (float (!none));
-	}
 	// if(none)
 	if (none != 0.0f)
 	{

@@ -3,7 +3,8 @@
 A per-feature reference: current behaviour only. Round 27 is `ROUND27.md`; earlier rounds: `archive/`. Grep them; never
 read one whole. Each section: one feature or fix, appended at the end (branch, date in its title).
 
-Open work and bugs: BACKLOG.md.
+Open work and bugs: BACKLOG.md. A picture or sound named `review/...` here or in an earlier round is in the kit:
+`qvr-kit/review/`, or `qvr-kit/review/repo_review/` for those that were in the repository until 2026-12-22.
 
 ## reviewfix: menu notes' tag and keys; a monster's stand/walk loop in a lift shaft, at its root (branch agent/reviewfix, 2026-12-10)
 
@@ -18250,3 +18251,20 @@ lance to charge as the player's.
 - **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
+
+## review1222w5-old: old code and four small faults (decisions 19-22, 24 and 26; branch agent/review1222w5-old, 2026-12-22)
+
+- **Rogue's mummies** are zombies for heads too: `VR_Decap_IsZombie` is `VR_Limb_IsZombie`, one rule. Decapitation's
+  Zombies setting covers them, a blow under 25 spares the head, one that takes it ends them for good, a flat shove breaks
+  their attack as a zombie's. `decap_test.sh`: case `mummy`.
+- **An AD boil** beside id1's explosive box or a loose fuel tank lost victims: those burst at once and their own blast links
+  `.chain` anew. It lists its victims first now (`RadiusList`). `vr_ad_test 239`. The other three walks compared with the
+  mods' sources (AD's shockwave, Copper's downed zombies and Shub's gibs) do as their originals: left.
+- **MG3's Shub**: her shot stopped by a door or lift goes away (it stayed for good), and the cleaner of her zombies ends
+  once none is left. Her zombies' spots and spheres are MG3's own. `vr_mg3_shubtest 4`.
+- **A sound's name** is found by its hash (`sfx_t` `hashhead`, `hashnext`, in the sound table itself: no new global).
+- **Gone**, the shipped side kept: the enemy grab's old search, `vr_agposesend` (and the game code's own writer of the pose
+  message), `vr_agarms_jobs`, `vr_agrunt_think_lod` (`vr_agrunt_think_lod_frames 1` is every frame), mode 2 of
+  `vr_qc_scan_share`, `vr_hitmodel_points_subset` and `vr_normalmap_cache` (a config's 2 counts as on). The three removed
+  cvars are in `retiredCvars`: an old config loads silently. `vr_agrunt_upper` stays.
+- **`review/`** and nine files nothing used are in the kit, `qvr-kit/review/repo_review/`.

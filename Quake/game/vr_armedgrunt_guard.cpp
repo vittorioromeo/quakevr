@@ -1175,10 +1175,8 @@ float VR_AG_ThinkLod (Ent g_, float still)
 	p = E (g_)->vr_ag_prop.ofs ();
 	// entity p2 = g.vr_ag_prop2;
 	p2 = E (g_)->vr_ag_prop2.ofs ();
-	// float on = (cvar_hget(cvarh_vr_agrunt_think_lod) && n >= 2 && g.vr_aglod_n < n - 1 && p != world);
-	t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod);
-	t1 = n >= 2.0f;
-	t0 = t0 && t1;
+	// float on = (n >= 2 && g.vr_aglod_n < n - 1 && p != world);
+	t0 = n >= 2.0f;
 	if (QI (t0))
 	{
 		t2 = n - 1.0f;

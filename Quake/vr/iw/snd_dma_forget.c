@@ -53,6 +53,7 @@ int S_ForgetGameSounds (void)
 	}
 	while (num_sfx > 0 && !known_sfx[num_sfx - 1].name[0])
 		num_sfx--;
+	S_SfxRelink ();
 
 	return forgotten;
 }

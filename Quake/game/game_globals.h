@@ -1322,7 +1322,7 @@ struct qglobals
 	float cvarh_vr_agrunt_test; // 1779
 	float cvarh_vr_agrunt_test_from; // 1780
 	float cvarh_vr_agrunt_test_kind; // 1781
-	float cvarh_vr_agrunt_think_lod; // 1782
+	int _1782[1];
 	float cvarh_vr_agrunt_think_lod_frames; // 1783
 	float cvarh_vr_agrunt_thrust_back_t; // 1784
 	float cvarh_vr_agrunt_thrust_draw_t; // 1785
@@ -4066,9 +4066,9 @@ struct qglobals
 	game::Fn VR_AGPar_Guards; // 4548
 	game::Ent vr_ags_quiet; // 4549
 	glm::vec3 vr_ags_quiet_at; // 4550
-	float vr_scan_share_checks; // 4553
-	float vr_scan_share_diffs; // 4554
-	game::Fn VR_ScanShare_Check; // 4555
+	int _4553[1];
+	int _4554[1];
+	int _4555[1];
 	int vr_drp_a0; // 4556
 	int _4557[2];
 	int vr_drp_b0; // 4559
@@ -28842,9 +28842,9 @@ struct qglobals
 	game::Fn VR_AGP_SecondReach; // 37267
 	float vr_agp_onehand; // 37268
 	game::Fn VR_AGP_ArmsGun; // 37269
-	game::Fn VR_AGP_WriteDir; // 37270
-	game::Fn VR_AGP_WriteVec; // 37271
-	game::Fn VR_AGP_WriteShorts; // 37272
+	int _37270[1];
+	int _37271[1];
+	int _37272[1];
 	float vr_agp_ww; // 37273
 	float vr_agp_wf; // 37274
 	glm::vec3 vr_agp_tq; // 37275

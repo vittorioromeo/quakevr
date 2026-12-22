@@ -189,7 +189,7 @@ struct Bindings
     float* agkPart[9]{};
     float* agDrawn[3]{};
     float* agExtent[2]{};
-    // agposesend's pose (QC vr_armedgrunt_pose.qc VR_AGP_Pose's globals, in AgPoseGlobal's order). Any null: QC writes it.
+    // agposesend's pose (QC vr_armedgrunt_pose.qc VR_AGP_Pose's globals, in AgPoseGlobal's order). Any null: no pose is sent.
     enum AgPoseGlobal
     {
         agpWr,

@@ -1424,7 +1424,7 @@ void parseArmPose()
             up                   = axes[2];
             return;
         }
-        // Single player and the game-code fallback (vr_agposesend 0).
+        // Single player.
         for (glm::vec3* v : {&fw, &up})
         {
             for (int i = 0; i < 3; ++i)
@@ -1561,7 +1561,7 @@ void relinkAuthored(const ArmPose& s, const entity_t* e, const qmodel_t* src)
     }
 }
 
-// vr_agarms_jobs: each armed humanoid's skinning held over its arms' solve (relinkArms), how many this frame.
+// the arms' jobs: each armed humanoid's skinning held over its arms' solve (relinkArms), how many this frame.
 constexpr int maxSkinWorks = 64;
 SkinWork      skinWorks[maxSkinWorks];
 int           skinWorkN = 0;
@@ -1867,7 +1867,7 @@ void relinkArms()
         QVR_TRACY_SCOPE(tracySkinned, "armed arms: skinned props");
         if (skinWorkN < maxSkinWorks)
         {
-            // (vr_agarms_jobs: the rest after the frame's solves, below, in this order)
+            // (the arms' jobs: the rest after the frame's solves, below, in this order)
             SkinWork& w = skinWorks[skinWorkN];
             w.sig       = sig;
             w.share     = true;

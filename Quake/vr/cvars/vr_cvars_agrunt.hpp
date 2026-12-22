@@ -163,7 +163,6 @@ extern cvar_t vr_agrunt_grip_pitch;
 extern cvar_t vr_agrunt_grip_yaw;
 extern cvar_t vr_agrunt_grip_roll;
 extern cvar_t vr_agrunt_ragweapon_check;
-extern cvar_t vr_agrunt_think_lod;
 extern cvar_t vr_agrunt_upper;
 extern cvar_t vr_agrunt_aim_twist;
 extern cvar_t vr_agrunt_upper_hips;
