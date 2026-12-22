@@ -2,6 +2,7 @@
 
 #include "vr_amb_fx.hpp"
 #include "vr_api_core.h"
+#include "vr_framestep.hpp"
 #include "vr_ambient.hpp"
 #include "vr_particles.hpp"
 #include "vr_particles_internal.hpp"
@@ -105,7 +106,6 @@ struct AmbState
     Landing landings[MAX_LANDINGS]{};
     int     numLandings{0};
     double  lastSound{-1e9};
-    double  lastTime{-1.0};
 
     // The last frame's, and since the last vr_amb_info / test step.
     int    visited[EffectCount]{}, made[EffectCount]{};
@@ -1134,7 +1134,7 @@ void prepare()
     }
 }
 
-void frame(const glm::vec3& head)
+void frame(const WorldStep& step, const glm::vec3& head)
 {
     for (int e = 0; e < EffectCount; ++e)
     {
@@ -1142,9 +1142,8 @@ void frame(const glm::vec3& head)
     }
     st.flames = st.bodies = 0;
     st.frameMs            = 0.0;
-    const double now      = cl.time;
-    const float dt = st.lastTime < 0.0 || now < st.lastTime ? 0.f : za::min(0.1f, static_cast<float>(now - st.lastTime));
-    st.lastTime = now;
+    const double now      = step.now();
+    const float  dt       = step.seconds(0.1);
     // Drops already falling land, whatever the setting now.
     for (int i = 0; i < st.numLandings;)
     {

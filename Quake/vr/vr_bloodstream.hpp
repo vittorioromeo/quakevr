@@ -25,6 +25,11 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::bloodstream
 {
 
@@ -69,9 +74,10 @@ void stopBladeWound(int blade);
 // gravity-arcing blood stream behind the gib and stains world geometry along its flight path.
 void gibTrailRibbon(int ent, const glm::vec3& pos, const glm::vec3& vel);
 
-// Each seat's pass, after the view's entities and the ragdolls are posed (vr_view.cpp): the streams moved and painted
-// in the frame's first (`runs`), drawn.
-void frame(bool runs);
+// A drawn frame, after the view's entities and the ragdolls are posed (vr_view.cpp): the streams moved and painted;
+// then drawn into each seat's scene.
+void step(const WorldStep& now);
+void draw();
 
 // All gone (a new map).
 void clear();

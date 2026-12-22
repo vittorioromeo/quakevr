@@ -11,7 +11,7 @@ typedef struct entity_s entity_t;
 
 namespace qvr
 {
-class SeatCtx;
+class WorldStep;
 }
 
 namespace qvr::gorestrands
@@ -23,7 +23,8 @@ void rested(int ent, const entity_t& e, const glm::vec3& at);
 // VR_GibTrail, each frame it is drawn, at `at`: pulled off what it rested on, its strands start.
 void moved(int ent, const entity_t& e, const glm::vec3& at);
 
-// Each seat's pass, the entities posed (vr_view.cpp): the strands moved and snapped in the frame's first (`runs`), drawn.
-void frame(const SeatCtx& ctx, bool runs);
+// A drawn frame, the entities posed (vr_view.cpp): the strands moved and snapped; then drawn into each seat's scene.
+void step(const WorldStep& now);
+void draw();
 
 } // namespace qvr::gorestrands

@@ -4,6 +4,7 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_framestep.hpp"
 #include "vr_grass.hpp"
 #include "vr_grassburn.hpp"
 #include "vr_grasshands.hpp"
@@ -106,13 +107,12 @@ struct CutState
     int                                                                           count{0};
     int                                                                           spawnsThisFrame{0};
     seat::PerSeat<BladeHistory, seat::Lifetime::Client, seat::Replication::Local> blades{"grass blades"};
-    double    time{-1.0};     // cl.time of the last frame
-    double    nextSound{0.0}; // realtime
-    sfx_t*    sfx{nullptr};
-    bool      sfxLoaded{false};
-    glm::vec3 soundAt{0.f};
-    bool      soundWanted{false};
-    Stats     stats;
+    double                                                                        nextSound{0.0}; // realtime
+    sfx_t*                                                                        sfx{nullptr};
+    bool                                                                          sfxLoaded{false};
+    glm::vec3                                                                     soundAt{0.f};
+    bool                                                                          soundWanted{false};
+    Stats                                                                         stats;
     // (cutburn: the projectiles seen last frame, per client entity: their path through the grass this frame)
     VisibleMovers movers;
 };
@@ -487,7 +487,6 @@ void clearClips()
 void clientReset()
 {
     clearClips();
-    st.time  = -1.0;
     st.stats = Stats{};
     st.movers.clear();
 }
@@ -649,19 +648,17 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     return cells;
 }
 
-void frame(const SeatCtx& view, const bool sharedOnce)
+void frame(const SeatStep& seat, const WorldStep* world)
 {
-    BladeHistory& blade = st.blades.get(view);
+    const SeatCtx& view  = seat.ctx();
+    BladeHistory&  blade = st.blades.get(view);
     if (blade.frame != host_framecount - 1)
     {
         blade.had[0] = blade.had[1] = false;
     }
-    blade.frame      = host_framecount;
-    const double now = view.client().time;
-    const float  dt  = st.time < 0.0 || now < st.time ? 0.f : za::min(static_cast<float>(now - st.time), 0.1f);
-    if (sharedOnce)
+    blade.frame = host_framecount;
+    if (world)
     {
-        st.time            = now;
         st.stats.lastSpeed = 0.f;
         st.spawnsThisFrame = 0;
     }
@@ -719,7 +716,7 @@ void frame(const SeatCtx& view, const bool sharedOnce)
             }
         });
     }
-    if (!sharedOnce)
+    if (!world)
     {
         // Refresh the draw list for new clippings without advancing old ones twice.
         if (st.spawnsThisFrame != spawned)
@@ -735,7 +732,7 @@ void frame(const SeatCtx& view, const bool sharedOnce)
     {
         // (dt 0 too, paused or a first frame: st.drawn made again for this frame's clippings, a new one's included;
         // gemrev medium 2)
-        clipsStep(dt);
+        clipsStep(world->seconds(0.1));
     }
     playSound();
     st.stats.lastMs = (Sys_DoubleTime() - t0) * 1000.0;

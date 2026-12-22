@@ -9,6 +9,7 @@
 #include "vr_attach.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_drips.hpp"
+#include "vr_framestep.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_wounds_internal.hpp"
@@ -4397,7 +4398,7 @@ void copyLives()
 }
 } // namespace
 
-void frame()
+void frame(const WorldStep&)
 {
     if (!enabled() || !glprogs.woundpaint[0])
     {

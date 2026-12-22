@@ -34,11 +34,16 @@
 #include "Zancle/Base/IntTypes.hpp"
 
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::flamewobble
 {
 
 // Once a frame, as the view is set up (the hands placed): the hands' speeds, the pushes, the springs stepped.
-void frame();
+void frame(const WorldStep& step);
 
 // A flame drawn by its own code (a wall torch's fire, the pilot light): its key (unique among these, stable from frame
 // to frame), its foot and height (world units, up the world's z), the hand carrying it (its own motion is not a push;

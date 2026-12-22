@@ -55,6 +55,7 @@
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_decals.hpp"
+#include "vr_framestep.hpp"
 #include "vr_geom.hpp"
 #include "vr_hash.hpp"
 #include "vr_lines.hpp"
@@ -429,8 +430,8 @@ void checkBodies()
     // entities went in once a frame, by seat 1's pass).
     for (int s = 0; s < n; s++)
     {
-        int       frame = -1;
-        const int added = view::ownEntitiesAdded(s, frame);
+        const int frame = lastStepFrame(s);
+        const int added = view::ownEntitiesAdded(s);
         check(added >= 2 && frame >= host_framecount - 1,
               va("seat %d draws its own hands, weapons and body (%d view entities, %d frames ago)",
                  s + 1,

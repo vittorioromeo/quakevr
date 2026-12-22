@@ -67,9 +67,8 @@ extern "C"
 
     // Client view (view.c): runs on the main thread, before the renderer.
     void VR_SetupViewEntities(void); // V_RenderView, before R_RenderView
-    void VR_AddMpAvatars(void); // V_RenderView, after VR_SetupViewEntities: the other players' hands and weapons (vr_mpavatar.cpp)
-    int  VR_BloodActive(void); // peripheral feedback; independent of screen tints
-    void VR_BloodBind(void);   // uniforms 2..4 in viewblend/warpscale
+    int  VR_BloodActive(void);       // peripheral feedback; independent of screen tints
+    void VR_BloodBind(void);         // uniforms 2..4 in viewblend/warpscale
     void VR_OnDamage(int armor,
                      int blood,
                      const float* from); // V_ParseDamage: a hit knocks the drawn hands, the controllers buzz (vr_painknock.cpp)

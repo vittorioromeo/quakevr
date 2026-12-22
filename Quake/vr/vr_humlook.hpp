@@ -179,7 +179,7 @@ void                      studioRowPick(int row); // ... cycled: none, clothes, 
 // Its strokes' buttons: VR (a hand's trigger paints, its grip erases, B/Y undoes; true: eaten) and flat (+attack).
 [[nodiscard]] bool studioButton(int hand, int button, bool down);
 [[nodiscard]] bool studioAttack(bool down);
-// clothhue2: the studio's lineup of player bodies (Type: Player Body): added to the frame's entities (VR_AddMpAvatars),
+// clothhue2: the studio's lineup of player bodies (Type: Player Body): added to the frame's entities (VR_SetupViewEntities),
 // and a figure's colour (hue degrees, saturation, lightness: the first yours, the others red, blue, green, yellow).
 void               studioAddEntities();
 [[nodiscard]] bool studioBodyColour(const struct entity_s* e, float hsl[3]);

@@ -54,6 +54,11 @@ using namespace qvr;
 using namespace qvr::protocol;
 using weapons::Key;
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace view_detail
 {
 
@@ -487,9 +492,6 @@ inline bool             otherSubject{false};
 struct OncePerFrame
 {
     int weaponText[2]{-1, -1}; // queueWeaponText, per hand
-    int quadArcs      = -1;    // quadArcs
-    int idleTexts     = -1;    // VR_SetupViewEntities: the guns not in a hand show their screens
-    int gadgetTouches = -1;    // gadgetTouches
 };
 inline OncePerFrame& oncePerFrame();
 inline glm::vec3 (&carriedTip())[2];
@@ -1003,7 +1005,7 @@ inline HolsterSeen (&holsterSeen())[HolsterCount];
 
 [[nodiscard]] avatar::HandPose drawnHand(const hands::State& s, int hand);
 [[nodiscard]] avatar::HandPose handPoseOf(const view::ViewEntity& base, bool rig);
-void                           gadgetTouches(const hands::State& s, bool posingNow);
+void                           gadgetTouches(const SeatStep* own, const hands::State& s, bool posingNow);
 void                           quadArcs(const hands::State& s);
 void                           powerupInfo_f();
 void                           wristInfo_f();
@@ -1094,6 +1096,7 @@ struct SeatView
     // (mpsmooth) the player's origin the entities were set up from (VR_SetupViewEntities): view::netDrawnShift
     glm::vec3 drawnFrom{0.f};
     bool      drawnFromValid{false};
+    int       ownAdded{0}; // its view entities added when last drawn (ownEntitiesAdded)
     float     lastLedgeDistance{-2.f};
     bool      weaponCarried[2]{}; // the weapon in the hand is a gun carried by its foregrip (twohand::carriedWeapon)
     twohand::HeldAs drawnAs[2]{{glm::vec3{0.f}, glm::vec3{0.f}, true}, {glm::vec3{0.f}, glm::vec3{0.f}, false}};

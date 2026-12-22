@@ -15,6 +15,7 @@
 #include "tunables/vr_tunables_gore.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_decals.hpp"
+#include "vr_framestep.hpp"
 #include "vr_dents.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -170,7 +171,6 @@ struct Stream
 };
 
 Stream       streams[hardMaxStreams];
-double       lastTime = -1.0;
 lightcache_t light{};                          // lightColor's lookup
 int          spurtsMade = 0, splashesMade = 0; // drops thrown since the map began (vr_decal_count)
 double busySeconds = 0.0; // the streams' own time (moving, tracing, drawing, throwing drops) since the last count,
@@ -1350,7 +1350,7 @@ void drawGibRibbon(const GibRibbon& r)
     }
 }
 
-void updateAndDrawGibRibbons(float dt)
+void updateGibRibbons(float dt)
 {
     const float g = gravity();
     for (GibRibbon& r : gibRibbons)
@@ -1374,9 +1374,7 @@ void updateAndDrawGibRibbons(float dt)
         if (r.count == 0 && cl.time - r.lastFeed > 0.25)
         {
             r.used = false;
-            continue;
         }
-        drawGibRibbon(r);
     }
 }
 
@@ -1667,31 +1665,9 @@ void gibTrailRibbon(int ent, const glm::vec3& pos, const glm::vec3& vel)
     }
 }
 
-void frame(const bool runs)
+void step(const WorldStep& now)
 {
     QVR_PROFILE("bloodstreams");
-    if (!runs)
-    {
-        const StretchStats counted = stretch; // (each piece counted once a frame)
-        for (const Stream& s : streams)
-        {
-            if (s.used)
-            {
-                draw(s);
-            }
-        }
-        for (const GibRibbon& r : gibRibbons)
-        {
-            if (r.used)
-            {
-                drawGibRibbon(r);
-            }
-        }
-        stretch = counted;
-        return;
-    }
-    const double dtd = lastTime < 0.0 ? 0.0 : cl.time - lastTime;
-    lastTime         = cl.time;
     if (!enabled())
     {
         pendingCount = 0;
@@ -1710,7 +1686,7 @@ void frame(const bool runs)
         start(pending[i].ent, pending[i].at, pending[i].dir, pending[i].amount, pending[i].blade);
     }
     pendingCount     = 0;
-    const float  dt  = static_cast<float>(za::clamp(dtd, 0.0, 0.1));
+    const float  dt  = now.seconds(0.1);
     const double t0  = Sys_DoubleTime();
     bool         any = false;
     for (Stream& s : streams)
@@ -1719,24 +1695,41 @@ void frame(const bool runs)
         {
             any = true;
             update(s, dt);
-            if (s.used)
+            // Pouring onto the floor (not a thing, not a liquid): its splatter, as loud as it flows
+            // (vr_goresound.cpp: the nearest few).
+            if (s.used && s.emitting && s.lands && !s.landsOnThing && s.landN.z > 0.6f && !inLiquid(s.land + s.landN * 2.f))
             {
-                draw(s);
-                // Pouring onto the floor (not a thing, not a liquid): its splatter, as loud as it flows
-                // (vr_goresound.cpp: the nearest few).
-                if (s.emitting && s.lands && !s.landsOnThing && s.landN.z > 0.6f && !inLiquid(s.land + s.landN * 2.f))
-                {
-                    goresound::pour(static_cast<int>(&s - streams), s.land, za::clamp(s.lastStrength * s.power, 0.f, 1.f));
-                }
+                goresound::pour(static_cast<int>(&s - streams), s.land, za::clamp(s.lastStrength * s.power, 0.f, 1.f));
             }
         }
     }
-    updateAndDrawGibRibbons(dt);
+    updateGibRibbons(dt);
     if (any)
     {
         busySeconds += Sys_DoubleTime() - t0;
         busyFrames++;
     }
+}
+
+void draw()
+{
+    QVR_PROFILE("bloodstreams drawn");
+    const double t0 = Sys_DoubleTime();
+    for (const Stream& s : streams)
+    {
+        if (s.used)
+        {
+            draw(s);
+        }
+    }
+    for (const GibRibbon& r : gibRibbons)
+    {
+        if (r.used)
+        {
+            drawGibRibbon(r);
+        }
+    }
+    busySeconds += Sys_DoubleTime() - t0; // (counted over the frames with any)
 }
 
 void clear()
@@ -1752,7 +1745,6 @@ void clear()
         r = GibRibbon{};
     }
     pendingCount = 0;
-    lastTime     = -1.0;
     spurtsMade = splashesMade = 0;
     meleeTally                = {};
     rebinds = unbound = 0;

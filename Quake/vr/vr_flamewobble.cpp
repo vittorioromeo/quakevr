@@ -24,6 +24,7 @@
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
+#include "vr_framestep.hpp"
 #include "vr_geom.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
@@ -124,7 +125,6 @@ struct Hand
 Hand   handNow[2];
 bool   roomKnown = false;
 double lastTime  = -1.0;
-int    lastFrame = -1;
 int    pushes = 0, looked = 0; // since vr_flame_wobble_info
 
 [[nodiscard]] float strength()
@@ -584,13 +584,8 @@ void info_f()
 
 } // namespace
 
-void frame()
+void frame(const WorldStep&)
 {
-    if (lastFrame == host_framecount)
-    {
-        return;
-    }
-    lastFrame          = host_framecount;
     const bool playing = cl.worldmodel && cls.state == ca_connected;
     const bool wind    = playing && windy();
     if (!wind)
@@ -727,7 +722,6 @@ void clear()
     springs.sources.clear();
     roomKnown = false;
     lastTime  = -1.0;
-    lastFrame = -1;
 }
 
 namespace

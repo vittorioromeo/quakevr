@@ -2,6 +2,7 @@
 
 #include "vr_seat_observations.hpp"
 #include "vr_playergore.hpp"
+#include "vr_framestep.hpp"
 
 #include "vr_avatar.hpp"
 #include "vr_bloodstream.hpp"
@@ -812,7 +813,7 @@ float stepOwn()
 }
 } // namespace
 
-void frame()
+void frame(const WorldStep&)
 {
     if (cl.worldmodel != lastWorld)
     {

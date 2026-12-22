@@ -182,6 +182,7 @@
 #include "vr_flatpress.hpp"
 #include "vr_flatgrenade.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_framestep.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flathit.hpp"
 #include "vr_flatsight.hpp"
@@ -866,9 +867,6 @@ namespace
 // drawn again reflected, by the one at its own index in Entities (one run of ViewEntity: find()).
 constexpr int    viewEntityCount = static_cast<int>(sizeof(Entities) / sizeof(view::ViewEntity));
 view::ViewEntity clones[viewEntityCount];
-int lastAddedFrame[MAX_SPLITSEATS] = {-1, -1, -1, -1}; // seat-shared: by seat, the frame each seat's view entities went in
-int lastSharedFxFrame = -1; // seat-shared: the frame the shared memories' effects were stepped (once, by the first seat drawn)
-int ownAdded[MAX_SPLITSEATS] = {}; // seat-shared: by seat, its view entities added when last drawn (ownEntitiesAdded)
 
 // Hidden for a clean shot (vr_shot_hide; Debug > Cheats and Recording): 1 the wrist gadget (setupGadget hides it whole,
 // its screen and messages with it), 2 the hands and what they hold, 4 the body and the holsters. Drawn only: they
@@ -4346,11 +4344,10 @@ namespace
 // (the hands are moved for the view only). Then the debug drawing (vr_debug_gadget_button), as tested; with 3, each
 // frame, how far the zone is from the drawn gadget's screen and how far off the tap's old test at the frame's start was.
 // (Not for the desk seat beside the headset: it has no gadget, and its pass let go of the button the headset's held.)
-[[gnu::noinline]] void gadgetTouches(const hands::State& s, bool posingNow)
+[[gnu::noinline]] void gadgetTouches(const SeatStep* own, const hands::State& s, bool posingNow)
 {
-    if (oncePerFrame().gadgetTouches != host_framecount && !posingNow && !seat::currentIsDesk())
+    if (own && !posingNow && !seat::currentIsDesk())
     {
-        oncePerFrame().gadgetTouches = host_framecount;
         touch::viewFrame(s); // the touchscreen (an app on the gadget: Doom), before the screen tap it overrides
         bullettime::viewFrame(s);
         gearlights::viewFrame(s);
@@ -4389,12 +4386,6 @@ namespace
 // (vr_body_mode 0) on the hands drawn, alone.
 void quadArcs(const hands::State& s)
 {
-    int& lastFrame = oncePerFrame().quadArcs;
-    if (host_framecount == lastFrame)
-    {
-        return; // once per frame, however often the view is set up
-    }
-    lastFrame           = host_framecount;
     const unsigned seed = static_cast<unsigned>(host_framecount) * 2654435761u;
     if (entities().body.visible)
     {
@@ -4554,12 +4545,12 @@ qvr::view::PowerupLook viewLookOf(int items)
 }
 
 
-void powerupGlow(const hands::State& s)
+void powerupGlow(const SeatStep* own, const hands::State& s)
 {
     const bool              can = cl.stats[STAT_HEALTH] > 0 && !cl.intermission && s.valid && !deathview::immersive();
     qvr::view::PowerupLook& g   = powerupGlowState();
     g                           = can ? viewLookOf(cl.items) : qvr::view::PowerupLook{};
-    if (g.arcs)
+    if (own && g.arcs)
     {
         quadArcs(s);
     }
@@ -4576,12 +4567,12 @@ void powerupGlow(const hands::State& s)
 void powerupInfo_f()
 {
     const qvr::view::PowerupLook& g = powerupGlowState();
-    Con_Printf("powerups: quad %d pent %d suit %d look %d arcsframe %d\n",
+    Con_Printf("powerups: quad %d pent %d suit %d look %d arcs %d\n",
                (cl.items & IT_QUAD) ? 1 : 0,
                (cl.items & IT_INVULNERABILITY) ? 1 : 0,
                (cl.items & IT_SUIT) ? 1 : 0,
                static_cast<int>(vr_quad_look.value),
-               oncePerFrame().quadArcs);
+               g.arcs ? 1 : 0);
     const float hand = view::powerupGlow(&entities().hand[0].ent);
     const float body = view::powerupGlow(&entities().body.ent);
     Con_Printf("glow: %s shown %d level %.2f code %.0f hand %.3f body %.3f\n",
@@ -4626,11 +4617,9 @@ void qvr::view::prepareBodySkin()
 
 namespace qvr::view
 {
-int ownEntitiesAdded(const int seat, int& frame)
+int ownEntitiesAdded(const int seat)
 {
-    const int s = CLAMP(0, seat, MAX_SPLITSEATS - 1);
-    frame       = lastAddedFrame[s];
-    return ownAdded[s];
+    return seatViewOf(CLAMP(0, seat, MAX_SPLITSEATS - 1)).ownAdded;
 }
 
 SeatPass seatPass()
@@ -7105,30 +7094,12 @@ hands::State unposedHands; // (VR_SetupViewEntities: the game's hands, put back 
 
 // (Its big one-caller steps above are [[gnu::noinline]]: inlined, they made one ~1 s function to compile; called once
 // a frame, the calls cost nothing. BUILD_SPEED.md, "The heaviest TUs' backend".)
-extern "C" void VR_SetupViewEntities()
+namespace
 {
-    QVR_PROFILE("view entities");
-    const int viewer = cl.viewentity;
-    if (flatplay::active() && !stereo::isRenderingEye())
-    {
-        // Flatscreen: the hands made again from the view drawn now (the origin the client has just moved the player to),
-        // locked to it (vr_flatplay.cpp drawnOffset, below, adds only the looks: the sway, the bob and the turn's lag).
-        hands::relatchForView();
-    }
-    hands::State& s = hands::current();
-    if (stereo::isRenderingEye())
-    {
-        if (s.valid)
-        {
-            QVR_PROFILE("view eye");
-            applyEyeView(s);
-        }
-        // Both eyes see the same entities: the second eye keeps what the first one set up.
-        if (!stereo::isFirstEye())
-        {
-            return;
-        }
-    }
+// The seat's own hands, weapons, body and gear, and the effects: moved on where the pass gives a step, drawn into its scene.
+void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
+{
+    const int viewer = ctx.viewEntity();
     // No stale spheres in a view with no hands, or one skipping selfCollideDrawn (posing).
     for (auto& spheres : scratch.collideSpheres)
     {
@@ -7150,6 +7121,7 @@ extern "C" void VR_SetupViewEntities()
         qvr::dynamite::frame(); // world props even with no local hands
         bodyblood::clear();
         seatView().drawnFromValid = false;
+        seatView().ownAdded       = 0;
         return;
     }
     seatView().drawnFrom      = s.playerOrigin; // (mpsmooth: netDrawnShift)
@@ -7371,9 +7343,7 @@ extern "C" void VR_SetupViewEntities()
         }
     }
     // The guns not in a hand (holstered, lying round) show their screens (queued once a frame).
-    int&       idleTextFrame = oncePerFrame().idleTexts;
-    const bool idleTexts     = idleTextFrame != host_framecount;
-    idleTextFrame            = host_framecount;
+    const bool idleTexts = pass.seatStep() != nullptr;
     {
         QVR_PROFILE("view holsters");
         setupHolsters(s, idleTexts);
@@ -7392,7 +7362,7 @@ extern "C" void VR_SetupViewEntities()
     }
     {
         QVR_PROFILE("view powerups");
-        powerupGlow(s); // the power-ups' glows and lights (Quad, pentagram, biosuit)
+        powerupGlow(pass.seatStep(), s); // the power-ups' glows and lights (Quad, pentagram, biosuit)
     }
     {
         QVR_PROFILE("view gadget");
@@ -7404,7 +7374,7 @@ extern "C" void VR_SetupViewEntities()
     }
     {
         QVR_PROFILE("view gadget touches");
-        gadgetTouches(s, posingNow); // the screen tap and the side button, against the gadget and hands just drawn
+        gadgetTouches(pass.seatStep(), s, posingNow); // the screen tap and the side button, against the gadget and hands just drawn
     }
     {
         QVR_PROFILE("view gear");
@@ -7673,20 +7643,17 @@ extern "C" void VR_SetupViewEntities()
         patchModelFlags();
     }
 
-    // The screen may be redrawn more than once per frame (a modal dialog); add the entities only once. Splitscreen
-    // (split11): once a seat: each seat's pass adds its own hands, weapons and body to its view (seats 2-4 had none
-    // drawn). The shared memories' effects below run once a frame (sharedOnce) and are drawn into every seat's scene.
-    const SeatCtx ctx        = seat::currentCtx(s.head);
-    int&          addedFrame = lastAddedFrame[ctx.index()];
-    if (addedFrame == host_framecount)
+    // The screen may be redrawn more than once per frame (a modal dialog): the entities added only once, for each seat
+    // (its own hands, weapons and body in its view). What the seats share moves on once a frame, with the world's step,
+    // and is drawn into every seat's scene.
+    const SeatStep* const own = pass.seatStep();
+    if (!own)
     {
         return;
     }
-    addedFrame = host_framecount;
     lighter::flame();
     qvr::dynamite::frame(); // after carried props follow the drawn hands, once per seat
-    const bool sharedOnce = lastSharedFxFrame != host_framecount;
-    lastSharedFxFrame     = host_framecount;
+    const WorldStep* const world = pass.worldStep();
 
     // The muzzle flashes on the weapons as drawn now (vr_weaponfx.cpp).
     {
@@ -7703,7 +7670,7 @@ extern "C" void VR_SetupViewEntities()
         glm::mat4  mirror;
         const bool cloned      = bodyclone::mirror(mirror);
         int        clonesDrawn = 0;
-        int&       added       = ownAdded[CL_SeatIndex()];
+        int&       added       = seatView().ownAdded;
         added                  = 0;
         forEachEntity([&](view::ViewEntity& ve)
         {
@@ -7735,52 +7702,75 @@ extern "C" void VR_SetupViewEntities()
     grass::grasshands::frame(ctx, s, entities().weapon);
     flail::frame(ctx, s, entities().weapon);
     setup::drawOptionScreens(ctx);
-    grass::cut::frame(ctx, sharedOnce);
-    if (sharedOnce)
+    grass::cut::frame(*own, world);
+    if (world)
     {
-        treeboughs::frame(ctx); // (the trees' boughs: pushed, springing back, burning)
+        treeboughs::frame(*world, ctx); // (the trees' boughs: pushed, springing back, burning)
     }
     emissive::treeFireLights(ctx); // (a burning tree lights what is round it: each seat's own lights)
     hubmark::frame(ctx);           // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
-    // Spent casings thrown out of the weapons (vr_shells.cpp): each seat's out of its own, all drawn in each seat's
-    // scene (they are moved once a frame: seat::SharedFx::Shells).
-    shells::frame(entities().weapon);
+    // Spent casings thrown out of the weapons (vr_shells.cpp): each seat's out of its own, all drawn in each seat's scene.
+    shells::step(*own, entities().weapon);
+    if (world)
+    {
+        shells::step(*world);
+    }
+    shells::draw();
 
-    // Those given `sharedOnce` move what they share once a frame and draw it into each seat's scene.
     {
         QVR_PROFILE("view effects");
         collectfx::frame(s); // each seat's things put away, going into its holster or pouch (vr_collectfx.cpp)
-        if (sharedOnce)
+        if (world)
         {
             blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
         }
         explosiondebris::frame(); // (each seat's own glows)
         {
             QVR_PROFILE("rubble");
-            rubble::frame(sharedOnce); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
+            if (world)
+            {
+                rubble::step(*world); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
+            }
+            rubble::draw();
         }
         geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
         // The floods (vr_geomod_water.cpp).
-        geomodwater::addToScene(sharedOnce, ctx.client().worldmodel != nullptr, ctx.client().time);
-        if (sharedOnce)
+        if (world)
         {
-            fireparticles::frame();
+            geomodwater::step(*world, ctx.client().worldmodel != nullptr);
+        }
+        geomodwater::addToScene();
+        if (world)
+        {
+            fireparticles::frame(*world);
             QVR_PROFILE("flame wobble");
-            flamewobble::frame(); // flames stirred by a fast hand, bent by the wind (vr_flamewobble.cpp)
+            flamewobble::frame(*world); // flames stirred by a fast hand, bent by the wind (vr_flamewobble.cpp)
         }
         // Blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed.
-        bloodstream::frame(sharedOnce);
-        stumpjet::frame(ctx, sharedOnce);    // the stumps' jets (vr_stumpjet.cpp)
-        gorestrands::frame(ctx, sharedOnce); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
-        if (sharedOnce)
+        if (world)
         {
-            goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
-            grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
-            weather::frame();     // the rain's shelter after a carve, its sounds (vr_weather.cpp)
-            ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
+            bloodstream::step(*world);
+        }
+        bloodstream::draw();
+        if (world)
+        {
+            stumpjet::step(*world); // the stumps' jets (vr_stumpjet.cpp)
+        }
+        stumpjet::draw();
+        if (world)
+        {
+            gorestrands::step(*world); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
+        }
+        gorestrands::draw();
+        if (world)
+        {
+            goresound::frame();           // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
+            grasssound::frame(*world);    // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+            weather::frame(*world);       // the rain's shelter after a carve, its sounds (vr_weather.cpp)
+            ambfx::frame(*world, s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
         }
     }
-    if (!sharedOnce)
+    if (!world)
     {
         return;
     }
@@ -7801,9 +7791,49 @@ extern "C" void VR_SetupViewEntities()
 
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.
     QVR_PROFILE("view wounds");
-    wounds::frame();
-    drips::frame(s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
-    playergore::frame();  // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
+    wounds::frame(*world);
+    drips::frame(s.head);      // water off the wet, blood off the wounded (vr_drips.cpp)
+    playergore::frame(*world); // every local player's own wounds' drips (vr_player_gore; vr_playergore.cpp)
+}
+} // namespace
+
+// Each drawn seat's view, on a flat screen, in splitscreen's tiles and in a headset (V_SetupView).
+extern "C" void VR_SetupViewEntities()
+{
+    QVR_PROFILE("view entities");
+    if (flatplay::active() && !stereo::isRenderingEye())
+    {
+        // Flatscreen: the hands made again from the view drawn now (the origin the client has just moved the player to),
+        // locked to it (vr_flatplay.cpp drawnOffset, below, adds only the looks: the sway, the bob and the turn's lag).
+        hands::relatchForView();
+    }
+    hands::State& s = hands::current();
+    if (stereo::isRenderingEye())
+    {
+        if (s.valid)
+        {
+            QVR_PROFILE("view eye");
+            applyEyeView(s);
+        }
+        // Both eyes see the same entities: the second eye keeps what the first one set up.
+        if (!stereo::isFirstEye())
+        {
+            return;
+        }
+    }
+    const SeatCtx   ctx = seat::currentCtx(s.head);
+    seat::FramePass pass(ctx);
+    setupOwnView(pass, ctx, s);
+    if (pass.seatStep())
+    {
+        mpavatar::addEntities(ctx);   // the other players' hands and weapons, as their clients drew them
+        caldemo::addEntities();       // the calibration's demonstration figure (vr_caldemo.cpp)
+        humlook::studioAddEntities(); // the Texture Studio's lineup of player bodies (vr_humstudio.cpp)
+        if (vr_debug_scene_digest.value != 0.f)
+        {
+            seat::printSceneDigest(ctx);
+        }
+    }
 }
 
 // vr_attach_report (vr_view_diag.cpp): every attachment drawn last frame, a line each, then the count (mp_test.py attach).

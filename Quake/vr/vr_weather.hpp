@@ -24,6 +24,11 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::weather
 {
 
@@ -121,7 +126,7 @@ void                      useFile(const char* file); // a test's own file (null:
 void prepare();
 void prepareLight();
 // Once a host frame: the rain map's changes, the sounds.
-void frame();
+void frame(const WorldStep& step);
 // Each view, before its world is drawn: the wet look's numbers bound (uniform block 6, the rain map's unit); the gate
 // the shader reads (the frame data's ambient light's w): 0 without it.
 [[nodiscard]] float wetGate();

@@ -60,7 +60,7 @@ inline constexpr float floorDemoSeconds = 7.f;
 // instead, before the front board and over the figure standing in front of it.
 [[nodiscard]] float textDrop(float drop);
 
-// VR_AddMpAvatars: the figure (shown this frame or the last) posed and its entities added.
+// VR_SetupViewEntities: the figure (shown this frame or the last) posed and its entities added.
 void addEntities();
 // VR_AliasBonePoses: the figure's jointed hands' skinning matrices (their count; 0: not one of its entities).
 [[nodiscard]] int bonePoses(const entity_t* e, const float** matrices);

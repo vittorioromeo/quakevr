@@ -407,7 +407,6 @@ enum class SharedFx
     TorchSparks,
     HotBlades,    // a glowing blade lying about or flying: its embers and trail (key: the entity)
     DebrisTrails, // an explosion's chunks' fire trails (key: the entity)
-    Shells,       // phase 8: the casings run (vr_shells.cpp; each seat ejects its own)
 };
 // Phase 8: the seat whose player is entity `ent` while seats are drawn in tiles (-1: none, or one seat).
 [[nodiscard]] int seatOfPlayer(int ent);
