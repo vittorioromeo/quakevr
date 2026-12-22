@@ -275,7 +275,7 @@ Side reverseSide(const Side& entry)
 [[nodiscard]] bool clearOfWorld(edict_t* ent, const glm::vec3& p)
 {
     vec3_t o{p.x, p.y, p.z};
-    return !SV_MovePortalHalf(o, ent->v.mins, ent->v.maxs, o, MOVE_NOMONSTERS, ent, nullptr).startsolid;
+    return !SV_MovePortalHalf(o, ent->v.mins, ent->v.maxs, o, MOVE_NOMONSTERS, ent, nullptr, PORTAL_BODY_NONE).startsolid;
 }
 
 // Whether the body at `origin` may go through `sd`: its box fits the opening (a gate in a wall: the split body carries
@@ -778,12 +778,12 @@ extern "C" int VR_PortalBodyMove(
     }
     vec3_t          from{a.x, a.y, a.z}, to{stop.x, stop.y, stop.z};
     float           sourcePlane[4]{sd.normal.x, sd.normal.y, sd.normal.z, sd.dist};
-    trace_t         source = SV_MovePortalHalf(from, boxLo, boxHi, to, type, ent, sourcePlane);
+    trace_t         source = SV_MovePortalHalf(from, boxLo, boxHi, to, type, ent, sourcePlane, PORTAL_BODY_HERE);
     const glm::vec3 ahead  = sd.turn * -sd.normal;
     const float     destPlane[4]{ahead.x, ahead.y, ahead.z, glm::dot(ahead, sd.to)};
-    trace_t         dest    = destHalf(sd, carried(sd, a), carried(sd, stop), boxLo, boxHi, type, ent, destPlane);
-    const bool      destHit = dest.fraction < source.fraction;
-    *trace                  = destHit ? dest : source;
+    trace_t dest = destHalf(sd, carried(sd, a), carried(sd, stop), boxLo, boxHi, type, ent, destPlane, PORTAL_BODY_THERE);
+    const bool destHit = dest.fraction < source.fraction;
+    *trace             = destHit ? dest : source;
     if (destHit)
     {
         const glm::vec3 normal = glm::transpose(sd.turn) * vec(dest.plane.normal);
@@ -820,7 +820,8 @@ trace_t destHalf(const detail::Side& sd,
                  const float*        hi,
                  int                 type,
                  edict_t*            ent,
-                 const float*        plane)
+                 const float*        plane,
+                 int                 body)
 {
     glm::vec3 boundLo{1e9f}, boundHi{-1e9f};
     for (int c = 0; c < 8; c++)
@@ -839,7 +840,7 @@ trace_t destHalf(const detail::Side& sd,
     }
     if (square)
     {
-        return SV_MovePortalHalf(a, mins, maxs, b, type, ent, plane);
+        return SV_MovePortalHalf(a, mins, maxs, b, type, ent, plane, body);
     }
     const float turned[12]{sd.turn[0].x,
                            sd.turn[0].y,
@@ -853,7 +854,7 @@ trace_t destHalf(const detail::Side& sd,
                            (hi[0] - lo[0]) * 0.5f,
                            (hi[1] - lo[1]) * 0.5f,
                            (hi[2] - lo[2]) * 0.5f};
-    return SV_MovePortalTurned(a, mins, maxs, b, type, ent, plane, turned);
+    return SV_MovePortalTurned(a, mins, maxs, b, type, ent, plane, turned, body);
 }
 
 namespace
@@ -2190,8 +2191,8 @@ extern "C" void VR_PortalToss(edict_t* ent)
         const glm::vec3 inset = glm::min(glm::vec3{4.f}, (hi - lo) * 0.25f); // (a Quake box a little round its model)
         lo += inset;
         hi -= inset;
-        vec3_t        boxLo{lo.x, lo.y, lo.z}, boxHi{hi.x, hi.y, hi.z};
-        const trace_t placement = SV_MovePortalHalf(at, boxLo, boxHi, at, MOVE_NOMONSTERS, ent, plane);
+        vec3_t boxLo{lo.x, lo.y, lo.z}, boxHi{hi.x, hi.y, hi.z};
+        const trace_t placement = SV_MovePortalHalf(at, boxLo, boxHi, at, MOVE_NOMONSTERS, ent, plane, PORTAL_BODY_NONE);
         if (placement.startsolid || placement.allsolid)
         {
             if (debug)

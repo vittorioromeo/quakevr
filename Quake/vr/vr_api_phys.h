@@ -174,14 +174,17 @@ extern "C"
                           const float*    end,
                           int             type,
                           trace_t*        trace);
-    int VR_HullClipPortal(struct edict_s* ent,
-                          const float*    start,
-                          const float*    mins,
-                          const float*    maxs,
-                          const float*    end,
-                          const float*    plane,
-                          const float*    turned,
-                          trace_t*        trace);
+    int VR_HullClipPortal(
+        struct edict_s* ent,
+        const float*    start,
+        const float*    mins,
+        const float*    maxs,
+        const float*    end,
+        const float*    plane,
+        const float*    turned,
+        const float*    touchmins, // the entity's box as met (NULL: its own), from its origin
+        const float*    touchmaxs,
+        trace_t*        trace);
     // A player narrower than hull 1 against BSP models (vr_hull_width; vr_hull.cpp, docs/vr-port/HULLS.md).
     int VR_HullMoveBox(struct edict_s* passedict, const float* mins, const float* maxs, float* boxmins, float* boxmaxs); // SV_Move: nonzero if its BSP clips use this box
     int VR_HullOverDropoff(
@@ -280,8 +283,10 @@ extern "C"
                              const float* maxs); // SV_ClipToLinks, a body's move (its own box): nonzero if a player and
                                                  // an enemy his hand holds (vr_foegrab_step_in): they don't meet
     int VR_PlayersLetOut(struct edict_s* mover,
-                         struct edict_s* touch); // SV_ClipToLinks, a body's move starting inside touch: nonzero if
-                                                 // both are living players (vr_spawnspread.cpp)
+                         struct edict_s* touch,
+                         int beyond); // SV_ClipToLinks, a body's move starting inside touch: nonzero if both are living
+                                      // players in each other (beyond: the mover's half out of a gate it stands in)
+                                      // (vr_spawnspread.cpp)
     // Precise hit detection (vr_hitmodel.cpp): monsters' models, not their boxes, for moves with MOVE_HITMODEL (world.h).
     float VR_HitModelTolerance(int type); // SV_Move: the tolerance of the move's class; -1: not precise (the option off)
     int VR_HitModelTarget(struct edict_s* ent); // SV_ClipToLinks: nonzero if its model is what is hit

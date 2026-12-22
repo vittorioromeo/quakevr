@@ -169,7 +169,8 @@ void turnedTest_f(); // vr_portals_turned_test (vr_portals_gates.cpp)
     const float*        hi,
     int                 type,
     edict_t*            ent,
-    const float*        plane);
+    const float*        plane,
+    int                 body); // PORTAL_BODY_... (world.h)
 glm::vec3 aiMap(int gate, const glm::vec3& value, bool direction);
 int       aiGateCount();
 int       aiGateFlags(int gate);

@@ -14176,6 +14176,10 @@ def dminside(s, listen=False):
         srv.cmd("vr_stuck_test %.2f %.2f %.2f" % tuple(at))
         server_time_past(srv, server_time(srv) + 0.2)
 
+    since = srv.mark()
+    srv.cmd("vr_dm_test 29")
+    _, verdict = srv.wait(r"dmtest: \d+ passed, \d+ failed", 30, since, "vr_dm_test 29's verdict")
+    s.check("a bot held up: its box stays where it stands (vr_dm_test 29)", ", 0 failed" in verdict, verdict.strip())
     bot = bot_at()
     since = srv.mark()
     put((bot[0] + 8.0, bot[1], bot[2]))
@@ -14200,6 +14204,47 @@ def dminside(s, listen=False):
     near = min(max(abs(p[0] - bot[0]), abs(p[1] - bot[1])) for p in went)
     s.check("apart: A walks up to the bot", near < 60.0, "%.1f units at the nearest" % near)
     s.check("apart: the bot stops A as ever", near > 15.0, "%.1f units at the nearest" % near)  # (a player is 16 units wide to another: vr_hull_width)
+
+
+DMGATE_AT = (2900.75, -31.5, -71.97)  # dm2: a body here reaches into the teleporter's gate
+DMGATE_BOT = (2881.0, -31.5, -71.97)  # and one here stands beside it: 19.75 apart, two bodies meet at 16.03
+
+
+def dmgate(s):
+    """(player11) A deathmatch on dm2, A (the listen host) reaching into a teleporter's gate, a frozen bot beside him,
+    their boxes apart: he is not "in" the bot, stands without a hop and walks off. (Before: a body in a gate met others
+    by their raw 32 units box, everywhere else by their 16 units one: "player is stuck." each frame, no step.)"""
+    a = srv = s.server(dedicated=False, flat=False, name="A")
+    srv.start()
+    srv.cmd("disconnect; maxplayers 4; listen 1; developer 1; coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit 0; "
+            "skill 1; map dm2; vr_mp_status")
+    srv.wait(r"mp_server: map=dm2", 120, what="the server on dm2")
+    _, ja = a.wait(r"mp_event: .*joined map=dm2", 120, what="A joined")
+    ea = int(fields(ja)["self"])
+    a.cmd("name A; %s" % EMPTY_HAND)
+    since = a.mark()
+    a.cmd("impulse 100")
+    a.wait(r"mp_frags: .*named=1", 20, since, "the bot named at A")
+    srv.cmd("vr_bot_freeze 1; vr_run_meleeonly 1; god")
+    server_time_past(srv, server_time(srv) + 1.0)
+    where = lambda: org_of(status(srv), "mp_client", "slot", ea - 1)
+    bots = [int(m) for m in re.findall(r"mp_player: ent=(\d+) self=0", "\n".join(status(a)))]
+    who = bots[0] if bots else 2
+    srv.cmd("vr_dm_test_who %d; vr_dm_test_x %.2f; vr_dm_test_y %.2f; vr_dm_test_z %.2f; vr_dm_test 27" % ((who,) + DMGATE_BOT))
+    server_time_past(srv, server_time(srv) + 0.5)
+    for way, stick in (("still", "0 0"), ("ahead", "0 1"), ("back", "0 -1"), ("left", "-1 0"), ("right", "1 0")):
+        since = srv.mark()
+        srv.cmd("vr_stuck_test %.2f %.2f %.2f" % DMGATE_AT)
+        _, put = srv.wait(r"vr_stuck_test: player at", 10, since, "A put at the gate")
+        a.cmd("vr_mock_stick off %s" % stick)
+        server_time_past(srv, server_time(srv) + 0.5)
+        a.cmd("vr_mock_stick off 0 0")
+        at = where()
+        stuck = sum(l.strip() == "player is stuck." for l in srv.lines[since:])
+        far = math.dist(at[:2], DMGATE_AT[:2])
+        s.check("%s: not in the bot, never stuck" % way, stuck == 0 and "in nothing" in put,
+                "%d frames, %s, %.1f units off after" % (stuck, put.strip().split(", ")[-1], far))
+        s.metric("gate_%s" % way, {"stuck": stuck, "moved": round(far, 1)})
 
 
 def deathmatch(s):
@@ -16946,6 +16991,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             dminside(s)
         elif test == "mp_dminside_listen":
             dminside(s, True)
+        elif test == "mp_dmgate":
+            dmgate(s)
         elif test == "mp_meleearcs":
             meleearcs(s)
         elif test == "mp_ammosync":
@@ -17088,6 +17135,7 @@ SUITE = [
     ("mp_dmblows_listen", ()),
     ("mp_dminside", ()),
     ("mp_dminside_listen", ()),
+    ("mp_dmgate", ()),
     ("mp_botgear", ()),
     ("mp_holstersync", ()),
     ("mp_holstersway", ()),

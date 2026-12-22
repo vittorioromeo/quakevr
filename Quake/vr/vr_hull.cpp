@@ -6553,6 +6553,8 @@ bool clipPortal(const edict_t* ent,
                 const float*   end,
                 const float*   plane,
                 const float*   turned,
+                const float*   touchMins,
+                const float*   touchMaxs,
                 trace_t&       trace)
 {
     const glm::vec3 origin{ent->v.origin[0], ent->v.origin[1], ent->v.origin[2]};
@@ -6604,8 +6606,8 @@ bool clipPortal(const edict_t* ent,
     Plane box[6]{};
     Brush br{};
     br.count = 6;
-    br.mins  = origin + geom::vec(ent->v.mins);
-    br.maxs  = origin + geom::vec(ent->v.maxs);
+    br.mins  = origin + geom::vec(touchMins ? touchMins : ent->v.mins);
+    br.maxs  = origin + geom::vec(touchMaxs ? touchMaxs : ent->v.maxs);
     for (int i = 0; i < 6; i++)
     {
         const int axis      = i / 2;
@@ -7321,7 +7323,9 @@ extern "C" int VR_HullClipPortal(
     const float* end,
     const float* plane,
     const float* turned,
+    const float* touchmins,
+    const float* touchmaxs,
     trace_t*     trace)
 {
-    return qvr::hull::clipPortal(ent, start, mins, maxs, end, plane, turned, *trace);
+    return qvr::hull::clipPortal(ent, start, mins, maxs, end, plane, turned, touchmins, touchmaxs, *trace);
 }
