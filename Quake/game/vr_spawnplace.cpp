@@ -15,7 +15,7 @@
 //     spot would not have set off either).
 // He faces as the spot does (VR_BesideSpotTake's marker). No free place (a closet): he arrives in the spot itself; his
 // teledeath spares the other players (VR_SpawnPlace_Tdeath, tdeath_touch) and two living players in each other pass
-// through each other until they are apart (the engine's VR_TeammatesLetOut, world.c): nobody dies, nobody is stuck.
+// through each other until they are apart (the engine's VR_PlayersLetOut, world.c): nobody dies, nobody is stuck.
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/base.h"

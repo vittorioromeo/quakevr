@@ -14137,6 +14137,71 @@ def dmblows(s, listen=False, flat=""):
     dmblows_fight(s, srv, a, ea)
 
 
+def dminside(s, listen=False):
+    """(player11) A deathmatch, A (the listen host with `listen`, else a guest) put 8 units off a frozen bot's middle, its
+    box in his: he stands there without a hop, walks out as fast as anywhere, and once apart the two meet as ever.
+    (Before: "player is stuck." each frame, no step, till one of them died.)"""
+    level = "developer 1; coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit 0; skill 1; map vrtesthall; vr_mp_status"
+    a = srv = s.server(dedicated=not listen, **({"flat": False, "name": "A"} if listen else {}))
+    srv.start()
+    srv.cmd(("disconnect; maxplayers 4; listen 1; " if listen else "") + level)
+    srv.wait(r"mp_server: map=vrtesthall", 120, what="the server on vrtesthall")
+    if not listen:
+        a = s.client("A").start()
+        a.cmd(s.connect_cmd(a))
+    _, ja = a.wait(r"mp_event: .*joined map=vrtesthall", 120, what="A joined")
+    ea = int(fields(ja)["self"])
+    a.cmd("name A; %s" % EMPTY_HAND)
+    since = a.mark()
+    a.cmd("impulse 100")
+    a.wait(r"mp_frags: .*named=1", 20, since, "the bot named at A")
+    srv.cmd("vr_bot_freeze 1; vr_run_meleeonly 1")
+    server_time_past(srv, server_time(srv) + 1.0)
+    where = lambda: org_of(status(srv), "mp_client", "slot", ea - 1)
+    bot_at = lambda: org_of(status(a), "mp_player", "self", 0)  # (a bot is no client of the server's list)
+    if not s.check("the bot there", bool(bot_at()), ""):
+        return
+
+    def walk(secs):
+        """A's stick ahead for `secs` of the server's time -> his places"""
+        a.cmd("vr_mock_stick off 0 1")
+        t0, got = server_time(srv), []
+        while server_time(srv) < t0 + secs:
+            got.append(where())
+        a.cmd("vr_mock_stick off 0 0")
+        return [p for p in got if p]
+
+    def put(at):
+        # (setpos is refused in deathmatch; this puts the first player there, the place its moves go back to too)
+        srv.cmd("vr_stuck_test %.2f %.2f %.2f" % tuple(at))
+        server_time_past(srv, server_time(srv) + 0.2)
+
+    bot = bot_at()
+    since = srv.mark()
+    put((bot[0] + 8.0, bot[1], bot[2]))
+    stood = [where() for _ in range(DMBLOWS_READS)]
+    high = max(p[2] for p in stood) - min(p[2] for p in stood)
+    s.check("in the bot: A stands without a hop", high < DMBLOWS_STILL, "up and down %.2f" % high)
+    if not listen:
+        a.cmd("vr_mp_predict_report reset")
+    went = walk(1.0)
+    if not listen:
+        pr = predict_report(a)  # (what a guest sees: his view run ahead and pulled back, frame after frame)
+        s.metric("predict_in_the_bot", {k: pr.get(k) for k in ("corr_n", "corr_max", "err_max", "exact_miss")})
+    way = [went[-1][i] - went[0][i] for i in range(2)]
+    far = math.hypot(*way)
+    stuck = sum(l.strip() == "player is stuck." for l in srv.lines[since:])
+    s.check("in the bot: A walks out", far > 100.0, "%.0f units in a second" % far)
+    s.check("in the bot: never stuck", stuck == 0, "%d frames" % stuck)
+    way = [w / far for w in way] if far > 1.0 else [0.0, 1.0]
+    bot = bot_at()
+    put((bot[0] - way[0] * 70.0, bot[1] - way[1] * 70.0, bot[2]))
+    went = walk(1.0)
+    near = min(max(abs(p[0] - bot[0]), abs(p[1] - bot[1])) for p in went)
+    s.check("apart: A walks up to the bot", near < 60.0, "%.1f units at the nearest" % near)
+    s.check("apart: the bot stops A as ever", near > 15.0, "%.1f units at the nearest" % near)  # (a player is 16 units wide to another: vr_hull_width)
+
+
 def deathmatch(s):
     """(B11) A dedicated deathmatch server (deathmatch 1, fraglimit 3) on dm4: A and B (B through the proxy) join at
     deathmatch starts; A adds two FrikBot bots (impulse 100): both clients list four players, the bots move;
@@ -16877,6 +16942,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             dmblows(s)
         elif test == "mp_dmblows_listen":
             dmblows(s, True)
+        elif test == "mp_dminside":
+            dminside(s)
+        elif test == "mp_dminside_listen":
+            dminside(s, True)
         elif test == "mp_meleearcs":
             meleearcs(s)
         elif test == "mp_ammosync":
@@ -17017,6 +17086,8 @@ SUITE = [
     ("mp_botgrab", ()),
     ("mp_dmblows", ()),
     ("mp_dmblows_listen", ()),
+    ("mp_dminside", ()),
+    ("mp_dminside_listen", ()),
     ("mp_botgear", ()),
     ("mp_holstersync", ()),
     ("mp_holstersway", ()),
