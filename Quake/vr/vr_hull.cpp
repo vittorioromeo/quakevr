@@ -4053,8 +4053,8 @@ bool boxFitsAt(edict_t* ent, int num, float height)
     return !tr.startsolid && !tr.allsolid;
 }
 
-// vr_crouch_status: the first player's eye height over his feet, his box's height (0: standing) and whether he could
-// stand.
+// vr_crouch_status: the player's (the seat's that typed it) eye height over his feet, his box's height (0: standing)
+// and whether he could stand.
 void crouchStatus_f()
 {
     if (!sv.active || svs.maxclients < 1 || !sv.worldmodel)
@@ -4066,23 +4066,24 @@ void crouchStatus_f()
     edict_t*        ent = progs::placementPlayer(Cmd_LocalSeat());
     if (!ent)
         return;
+    const int       num     = detail::clientNum(ent);
     const int       headOfs = progs::fields().headpos;
     const glm::vec3 head    = headOfs >= 0 ? progs::fieldVec(ent, headOfs) : glm::vec3{0.f};
     const float     eye     = head == glm::vec3{0.f} ? 0.f : head.z - (ent->v.origin[2] + ent->v.mins[2]);
-    const float     top     = crouchTopNum(1);
+    const float     top     = crouchTopNum(num);
     Con_Printf("crouch: box %.0f eye %.1f lowest %.0f standfits %d origin %.1f %.1f %.1f\n",
                static_cast<double>(top),
                static_cast<double>(eye),
                static_cast<double>(crouchLevelFor(sv.worldmodel, 0.f)),
-               top > 0.f ? (boxFitsAt(ent, 1, 0.f) ? 1 : 0) : 1,
+               top > 0.f ? (boxFitsAt(ent, num, 0.f) ? 1 : 0) : 1,
                static_cast<double>(ent->v.origin[0]),
                static_cast<double>(ent->v.origin[1]),
                static_cast<double>(ent->v.origin[2]));
 }
 
-// vr_prone_status: the first player lying down or not (vr_prone), his box's height (0: standing), his eyes over his
-// feet against the limit he lies down under, his speed along the floor and up, whether he is on the ground, and whether
-// the lowest crouched box would fit where he is (he could get up).
+// vr_prone_status: the player (the seat's that typed it) lying down or not (vr_prone), his box's height (0: standing),
+// his eyes over his feet against the limit he lies down under, his speed along the floor and up, whether he is on the
+// ground, and whether the lowest crouched box would fit where he is (he could get up).
 void proneStatus_f()
 {
     if (!sv.active || svs.maxclients < 1 || !sv.worldmodel)
@@ -4094,6 +4095,7 @@ void proneStatus_f()
     edict_t*        ent = progs::placementPlayer(Cmd_LocalSeat());
     if (!ent)
         return;
+    const int num = detail::clientNum(ent);
     const glm::vec3 head = progs::fields().headpos >= 0 ? progs::fieldVec(ent, progs::fields().headpos) : glm::vec3{0.f};
     const float eye = head == glm::vec3{0.f} ? 0.f : head.z - (ent->v.origin[2] + ent->v.mins[2]);
     float       levels[maxCrouchLevels];
@@ -4106,15 +4108,15 @@ void proneStatus_f()
         "prone: on %d lying %d box %.0f eye %.1f limit %.1f height %.0f speed %.1f velz %.1f ground %d "
         "crouchfits %d z %.2f x %.1f\nprone: y %.1f stuck %d water %d\n",
         proneOn() ? 1 : 0,
-        proneNow[1] ? 1 : 0,
-        static_cast<double>(crouchTopNum(1)),
+        proneNow[num] ? 1 : 0,
+        static_cast<double>(crouchTopNum(num)),
         static_cast<double>(eye),
         static_cast<double>(proneEyeLimit(sv.worldmodel)),
         static_cast<double>(proneHeight(sv.worldmodel)),
         static_cast<double>(speed),
         static_cast<double>(ent->v.velocity[2]),
         (static_cast<int>(ent->v.flags) & FL_ONGROUND) ? 1 : 0,
-        boxFitsAt(ent, 1, levels[0]) ? 1 : 0,
+        boxFitsAt(ent, num, levels[0]) ? 1 : 0,
         static_cast<double>(ent->v.origin[2]),
         static_cast<double>(ent->v.origin[0]),
         static_cast<double>(ent->v.origin[1]),
@@ -4122,9 +4124,9 @@ void proneStatus_f()
         static_cast<int>(ent->v.waterlevel));
     // (lieback: on the back, the time lain and the eyes' height he gets up at)
     Con_Printf("proneback: back %d lain %.2f rise %.1f pitch %.1f\n",
-               proneBack[1] ? 1 : 0,
-               proneNow[1] ? sv.qcvm.time - proneSince[1] : 0.0,
-               static_cast<double>(proneBack[1] ? proneBackRiseEye(sv.worldmodel, 1) : proneRiseEye(sv.worldmodel)),
+               proneBack[num] ? 1 : 0,
+               proneNow[num] ? sv.qcvm.time - proneSince[num] : 0.0,
+               static_cast<double>(proneBack[num] ? proneBackRiseEye(sv.worldmodel, num) : proneRiseEye(sv.worldmodel)),
                static_cast<double>(progs::fieldVec(ent, progs::fields().v_viewangle).x));
 }
 
