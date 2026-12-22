@@ -2969,16 +2969,17 @@ void apply()
         return;
     }
     setPreview(false);
-    const za::Vector<Setting> list = candidate();
+    za::Vector<Setting> list = candidate();
     // The Height as it was before Stand Tall set it at its capture, for Undo and the history (put back for the
     // snapshots only: the list's write below sets the new one again in the same frame). A seated result has no height
-    // in its list (Stand Tall taken standing, the rest continued seated): the height stays as Stand Tall set it.
+    // of its own (Stand Tall taken standing, the rest continued seated): the one Stand Tall set goes in its list.
     if (!heightBeforeStand.empty())
     {
-        if (!result.seated)
+        if (result.seated)
         {
-            Cvar_SetQuick(&vr_height_calibration, heightBeforeStand.cStr());
+            list.pushBack({&vr_height_calibration, vr_height_calibration.string});
         }
+        Cvar_SetQuick(&vr_height_calibration, heightBeforeStand.cStr());
         heightBeforeStand = za::String{};
     }
     const za::String before = historyText();
