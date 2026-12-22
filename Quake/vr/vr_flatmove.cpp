@@ -370,12 +370,22 @@ struct LeanMouseTest
     float          cvarWas{1.f};
 };
 
+// Each flat key's text as last read and the keys it names (rawKeyNums, below): the flat keys are asked some forty times
+// a frame, and each name is a search by text through the engine's hundred (Key_StringToKeynum's, which never change).
+struct RawKeys
+{
+    char text[64]{};
+    int  keys[flatplay::keySlots]{};
+    int  count{-1}; // -1: not read yet
+};
+
 // splitscreen: the flat camera's lean, the slide's view and the view last seen are each seat's (seat::Part::FlatView).
 struct FlatView
 {
     SeenView  seen;
     Lean      lean;
     SlideView slide;
+    RawKeys   rawKeys[seat::PadBindings::capacity]; // by the key's number (flatKeyIndex)
 };
 
 // splitscreen (SPLITSCREEN.md, phase 3): the current seat's (seat::Part::FlatView)
@@ -4570,11 +4580,11 @@ int flatKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots])
     return m;
 }
 
-// The keys a key cvar names, in its order (a name Key_StringToKeynum does not know: none); out past the last: -1.
-int rawKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots])
+// The keys `text` names, in its order (a name Key_StringToKeynum does not know: none); out past the last: -1.
+int parseKeyNums(const char* text, int (&out)[flatplay::keySlots])
 {
     int         n = 0;
-    const char* s = c.string;
+    const char* s = text;
     while (*s && n < flatplay::keySlots)
     {
         while (*s == ' ')
@@ -4608,6 +4618,27 @@ int rawKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots])
         out[i] = -1;
     }
     return n;
+}
+
+// The keys a key cvar names (parseKeyNums).
+int rawKeyNums(const cvar_t& c, int (&out)[flatplay::keySlots])
+{
+    const int idx = flatKeyIndex(c);
+    if (idx < 0 || ZA_STRLEN(c.string) >= sizeof(flatmove::RawKeys::text))
+    {
+        return parseKeyNums(c.string, out);
+    }
+    flatmove::RawKeys& r = flatmove::seatView().rawKeys[idx];
+    if (r.count < 0 || ZA_STRCMP(r.text, c.string))
+    {
+        q_strlcpy(r.text, c.string, sizeof(r.text));
+        r.count = parseKeyNums(r.text, r.keys);
+    }
+    for (int i = 0; i < flatplay::keySlots; i++)
+    {
+        out[i] = r.keys[i];
+    }
+    return r.count;
 }
 
 [[nodiscard]] bool flatKeyIndexOk(int i)
