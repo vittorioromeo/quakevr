@@ -492,7 +492,8 @@ void CL_SendMove (const usercmd_t *cmd)
 //
 	if (++cl.movemessages <= 2)
 	{ // QVR
-		QVR_ImpulseClear (&in->impulses); // QVR: (the last level's too)
+		if (cmd) // QVR: (not while the level loads: an impulse given then waits for the first moves, map x; impulse 9)
+			QVR_ImpulseClear (&in->impulses); // QVR
 		return;
 	} // QVR
 
