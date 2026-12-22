@@ -841,6 +841,28 @@ void triangulate(BrushSet& set, Geometry& g, float slope)
     g.hash    = h;
 }
 
+// The map's liquids into the geometry's hash (the disk cache's key): areaAt gives the polygons their areas from them, and
+// no solid's face tells them apart (a pool's lava made water: the same triangles). A map without any keeps its hash.
+void hashLiquids(Geometry& g)
+{
+    for (int i = 1; i <= g.world->numleafs; ++i)
+    {
+        const mleaf_t& leaf = g.world->leafs[i];
+        if (leaf.contents <= CONTENTS_WATER && leaf.contents != CONTENTS_SKY)
+        {
+            const float v[] = {static_cast<float>(leaf.contents),
+                               static_cast<float>(leaf.tele_liquid),
+                               leaf.minmaxs[0],
+                               leaf.minmaxs[1],
+                               leaf.minmaxs[2],
+                               leaf.minmaxs[3],
+                               leaf.minmaxs[4],
+                               leaf.minmaxs[5]};
+            g.hash          = diskcache::fnv(g.hash, v, sizeof(v));
+        }
+    }
+}
+
 // ---------------------------------------------------------------------------------------------------------------------
 // The build.
 
@@ -4592,6 +4614,7 @@ void afterLoad()
     g.shafts      = navshaft::shafts();
     g.shaftMargin = settingsNow().shaftMargin;
     triangulate(set, g, vr_nav_slope.value);
+    hashLiquids(g);
     const float spanReach = static_cast<float>(RC_SPAN_MAX_HEIGHT) * settingsNow().ch;
     if (g.bmax.y - g.bmin.y > spanReach) // (Recast's spans hold 13 bits: anything higher is cut off the mesh)
     {
