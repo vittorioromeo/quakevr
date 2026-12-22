@@ -1655,11 +1655,6 @@ bool restPoint(edict_t* ent, const glm::vec3& p, glm::vec3& out)
     return true;
 }
 
-bool nearest(edict_t* ent, const glm::vec3& p, Hit& out, float& dist)
-{
-    return target(ent) && nearestAny(ent, p, out, dist);
-}
-
 bool surfacePoint(edict_t* ent, int tri, float u, float v, glm::vec3& point, glm::vec3& normal)
 {
     Drawn d;
@@ -1987,7 +1982,7 @@ bool nearestPosed(const glm::vec3& p, float beyond, Hit& out, float& dist)
     }
     posed.seed   = tri;
     posed.seeded = true;
-    // nearest()'s hit.
+    // nearestAny()'s hit.
     dist               = za::sqrt(best);
     const auto&     t  = m.tris[tri];
     const glm::vec3 p0 = verts[t[0]], p1 = verts[t[1]], p2 = verts[t[2]];
