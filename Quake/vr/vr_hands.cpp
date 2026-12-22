@@ -1258,10 +1258,11 @@ void recenter_f()
 
 void resetClientState()
 {
-    rig().stairSmoothZ   = 0.f;
-    rig().stairLastTime  = -1.0;
-    rig().previous.valid = false;
-    rig().stateFrame     = -1;
+    rig().stairSmoothZ      = 0.f;
+    rig().stairLastTime     = -1.0;
+    rig().previous.valid    = false;
+    rig().portalJumpPending = false; // (the old map's gate; its time is on the old map's clock: easeStairs)
+    rig().stateFrame        = -1;
 }
 
 namespace
