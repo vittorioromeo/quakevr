@@ -312,7 +312,8 @@ void testFrame()
     {
         return;
     }
-    const auto pl = localmotion::host().sample(CL_SeatIndex());
+    const int  player = CL_SeatIndex();
+    const auto pl     = localmotion::host().sample(player);
     if (!pl.valid || flatplay::active() == test.vr)
     {
         check(false,
@@ -332,7 +333,7 @@ void testFrame()
               pl.origin[0],
               pl.origin[1],
               glm::length(glm::vec2{pl.velocity[0], pl.velocity[1]}),
-              hull::localProne(CL_SeatIndex()));
+              hull::localProne(player));
         Cbuf_InsertText("-flatcrouch\n-forward\n");
         next(99);
     }
@@ -431,7 +432,7 @@ void testFrame()
             }
             break;
         case 3: // up again
-            if (bodyPitch.lying < 0.01f && za::abs(bodyPitch.angle) < 0.5f && hull::localProne(CL_SeatIndex()) != 1)
+            if (bodyPitch.lying < 0.01f && za::abs(bodyPitch.angle) < 0.5f && hull::localProne(player) != 1)
             {
                 Cbuf_InsertText("+forward\n");
                 next(4);

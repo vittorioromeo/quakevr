@@ -496,7 +496,7 @@ seat-index Quake/vr/iw/snd_dma_mixjob.c 1  # 1 engine code of the current client
 seat-index Quake/vr/vr_amb_flies.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_amb_moss.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_armrun.cpp 9  # 9 asks for this seat
-seat-index Quake/vr/vr_avatar_lie.cpp 14  # tests
+seat-index Quake/vr/vr_avatar_lie.cpp 13  # tests
 seat-index Quake/vr/vr_avatar_lieback.cpp 2  # tests
 seat-index Quake/vr/vr_avatar_roll.cpp 1  # tests
 seat-index Quake/vr/vr_avatar_situp.cpp 3  # tests
