@@ -63,7 +63,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -265,7 +264,7 @@ int    lastFrame[seat::maxSeats] = {-1, -1, -1, -1};
     return tracks[seat::current().index];
 }
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run
+za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run
 
 [[nodiscard]] glm::vec3 onSphere()
 {

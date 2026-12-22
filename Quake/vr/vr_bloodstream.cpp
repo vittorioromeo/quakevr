@@ -49,7 +49,6 @@
 #include "vr_wounds.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -79,7 +78,7 @@ constexpr float  surfaceInset   = 0.15f; // units its start sits under the (dent
 constexpr int    maxDropsAFrame = 12;    // spurts, and splashes, a stream throws in one frame at most
 constexpr float  splashRate     = 45.f;  // splash drops a second at vr_gore_streams_splash 1, at its strongest
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())};
+za::FastNonCryptoRng rng{vrand::runSeed()};
 
 struct Point
 {

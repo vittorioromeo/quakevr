@@ -138,8 +138,7 @@ namespace detail
 za::Vector<Particle> pool; // reserved to maxParticles at startup (init): it never reallocates in play
 double               lastRun = -1.0;
 
-za::FastNonCryptoRng rng{
-    static_cast<za::U64>(za::Clock::nowNanoseconds())}; // a new sequence every run (vr_particle_seed: a fixed one)
+za::FastNonCryptoRng rng{vrand::runSeed()}; // a new sequence every run (vr_particle_seed: a fixed one)
 
 namespace
 {

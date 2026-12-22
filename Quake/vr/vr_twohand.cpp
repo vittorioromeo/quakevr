@@ -1,3 +1,4 @@
+#include "vr_random.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_hand_observations.hpp"
@@ -101,7 +102,6 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Random/FastNonCryptoRng.hpp"
 #include "vr_api_host.h"
 
@@ -233,7 +233,7 @@ struct PoleSlide
 };
 
 // seat-shared: the grip clicks' random pitch (no player's state)
-za::FastNonCryptoRng gripRng{static_cast<za::U64>(za::Clock::nowNanoseconds())};
+za::FastNonCryptoRng gripRng{vrand::runSeed()};
 
 [[nodiscard]] RelPose relativeTo(const glm::vec3& basePos, const glm::vec3& baseRot, const glm::vec3& pos, const glm::vec3& rot)
 {

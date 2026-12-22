@@ -52,7 +52,6 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strstr.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -164,7 +163,7 @@ struct Counters
 
 Counters counters;
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds())};
+za::FastNonCryptoRng rng{vrand::runSeed()};
 za::Vector<za::U32>  drawnStamp; // by cl_entities number: the frame it was last in cl_visedicts
 za::U32              frameStamp = 1;
 double               lastTime   = -1.0;

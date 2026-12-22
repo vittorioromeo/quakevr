@@ -44,7 +44,6 @@
 #include "vr_view.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
-#include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
@@ -121,7 +120,7 @@ struct Counters
 };
 Counters counters;
 
-za::FastNonCryptoRng rng{static_cast<za::U64>(za::Clock::nowNanoseconds()) ^ 0x9e3779b97f4a7c15ull};
+za::FastNonCryptoRng rng{vrand::runSeed() ^ 0x9e3779b97f4a7c15ull};
 const qmodel_t*      lastWorld  = nullptr;
 float                testChance = 0.f; // the test's stream chance (0: the tunable's)
 
