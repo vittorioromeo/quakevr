@@ -108,6 +108,8 @@ Tests:
              then deathmatch: B's thrust hurts A (vr_attach_report; the server's vr_dm_test 25/26).
     forcegrab  force grab of a weapon of the level in coop: a super shotgun pickup ahead (vr_test_spawn 116); B's force
              grab (point, trigger, flick, grip) brings it to his hand and the pickup stays for the others; then A's.
+    netcmds  (review1222) B's impulses, two a frame at 10% loss: each reaches the game code once; the console text a
+             server sends: only the short list runs, its settings B's own again when he leaves.
     rules    server rules (B6): B joins with his own balance settings and plays by the server's (his rows and the
              Gameplay Presets' buttons locked, his config keeps his own); the server changes two: B follows; B leaves:
              his own back. A preference and a sound on a rule page stay his.
@@ -10970,6 +10972,103 @@ def melee(s, only_blade=False):
     srv.cmd("developer 0; vr_debug_shots 0")
 
 
+IMPULSE_PAIRS = 20        # mp_netcmds: B's pairs of impulses, each pair in one frame of his
+IMPULSE_PAIR = (130, 131)  # ... two the game code does nothing for
+
+
+def impulses_given(srv, ent):
+    """How many impulses the server has given player `ent`'s game code (mp_client impulses=); -1: none said."""
+    for l in status(srv):
+        m = re.match(r"mp_client: slot=(\d+) .*impulses=(\d+)", l)
+        if m and int(m.group(1)) == ent - 1:
+            return int(m.group(2))
+    return -1
+
+
+def cvar_value(inst, name):
+    since = inst.mark()
+    inst.cmd(name)
+    _, line = inst.wait(r'"%s" is "' % name, 10, since, "%s's %s" % (inst.name, name))
+    return re.search(r'is "([^"]*)"', line).group(1)
+
+
+def server_text(b, text):
+    """`text` sent to B as his server's console text (svc_stufftext, after a packet's message) -> what B printed after."""
+    p = b.proxy
+    since = b.mark()
+    before = p.injected["down"]
+    p.inject["down"].append(bytes([9]) + text.encode("latin-1") + b"\0")
+    t0 = time.monotonic()
+    while p.injected["down"] == before and time.monotonic() - t0 < 10:
+        time.sleep(0.02)
+    b.cmd("echo mp_text_seen")
+    b.cmd("wait; wait; echo mp_text_after")
+    b.wait(r"^mp_text_after", 30, since, "B after the server's text")
+    b.read()
+    return [l.strip() for l in b.lines[since:]]
+
+
+def netcmds(s):
+    """(review1222) What a move and the server's console text carry. B's pairs of impulses in one frame, his link losing
+    10% of the packets: the server gives his game code every one, once (all but those of a move it never had), with its
+    move buffer and without it (his moves then run as they come, several in a server frame). Then the server's text: a
+    command B may not be sent is refused and said once, the rest of its line runs; a setting it may change is B's own
+    again in his config, and once he has left."""
+    srv, a, b, ea, eb = join(s, loss=LOSS)
+    b.cmd("host_maxfps 250")
+    wanted = 2 * IMPULSE_PAIRS
+    for buffer in (2, 0):
+        what = "the server's move buffer %s" % ("on" if buffer else "off")
+        srv.cmd("vr_net_movebuffer %d" % buffer)
+        was, lost, merged = impulses_given(srv, eb), moves_lost(srv, eb), merged_moves(srv, eb)
+        since = b.mark()
+        pair = "impulse %d; impulse %d; " % IMPULSE_PAIR
+        for _ in range(IMPULSE_PAIRS):
+            b.cmd(pair + "wait; " * 20)
+        b.cmd("echo mp_pairs_sent")
+        b.wait(r"^mp_pairs_sent", 60, since, "B's impulses sent")
+        got = -1
+        for _ in range(40):  # (a definite end; the last ones are on their way)
+            got = impulses_given(srv, eb) - was
+            if got >= wanted:
+                break
+        time.sleep(0.3)
+        got = impulses_given(srv, eb) - was
+        lost = moves_lost(srv, eb) - lost
+        s.metric("impulses_buffer%d" % buffer, {"given": got, "lost_moves": lost, "merged": merged_moves(srv, eb) - merged})
+        s.check("%d impulses of B, two a frame, at %d%% loss, %s: each given to the game code once" % (
+            wanted, LOSS * 100, what), wanted - lost <= got <= wanted, "%d given; %d of his moves never came" % (got, lost))
+    srv.cmd("vr_net_movebuffer 2")
+
+    b.proxy.loss = 0.0
+    b.cmd("r_wateralpha 0.9; sensitivity 7")
+    said = server_text(b, "bf; sensitivity 99; echo mp_hostile_ran;r_wateralpha 0.4\n")
+    refused = [l for l in said if "not a command a server may run" in l]
+    s.check("the server's text: `sensitivity` and `echo` refused, each said once", len(refused) == 2, repr(refused))
+    s.check("... neither ran", cvar_value(b, "sensitivity") == "7" and "mp_hostile_ran" not in said, repr(said[-4:]))
+    s.check("... the rest of its line did (r_wateralpha 0.4)", cvar_value(b, "r_wateralpha") == "0.4",
+            cvar_value(b, "r_wateralpha"))
+    said = server_text(b, "sensitivity 98\n")
+    s.check("the same command again: refused in silence", cvar_value(b, "sensitivity") == "7" and
+            not any("not a command a server may run" in l for l in said), repr(said))
+    said = server_text(b, "x" * 1500)
+    said = server_text(b, "r_wateralpha 0.3\n")
+    s.check("after a line without an end, longer than the client holds, the next one runs",
+            cvar_value(b, "r_wateralpha") == "0.3", cvar_value(b, "r_wateralpha"))
+    since = b.mark()
+    b.cmd("writeconfig mp_netcmds_b; echo mp_netcmds_written")
+    b.wait(r"mp_netcmds_written", 10, since, "B's config written")
+    with open(os.path.join(s.base, "quakevr", "mp_netcmds_b.cfg"), encoding="ascii", errors="replace") as f:
+        text = f.read()
+    s.check("B's config holds his own r_wateralpha, not the server's", 'r_wateralpha "0.9"' in text,
+            repr(re.findall(r"r_wateralpha.*", text)))
+    s.check("... and the game goes on with the server's", cvar_value(b, "r_wateralpha") == "0.3")
+    since = b.mark()
+    b.cmd("disconnect; echo mp_b_left")
+    b.wait(r"^mp_b_left", 30, since, "B left")
+    s.check("B leaves: his own r_wateralpha back", cvar_value(b, "r_wateralpha") == "0.9", cvar_value(b, "r_wateralpha"))
+
+
 def flatparry(s):
     """(flatparry, his words 2026-12-18) A plays in a headset, B flatscreen, on one server: each keeps his own rule. A
     punches B, who holds a crowbar, then a sword: with B's parry key up the blow lands, however his game poses the
@@ -16237,6 +16336,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             melee(s)
         elif test == "mp_flatparry":
             flatparry(s)
+        elif test == "mp_netcmds":
+            netcmds(s)
         elif test == "mp_blade":
             melee(s, only_blade=True)
         elif test == "mp_climb":
@@ -16506,6 +16607,7 @@ SUITE = [
     ("mp_weaponwheel", ()),
     ("mp_melee", ()),
     ("mp_flatparry", ()),
+    ("mp_netcmds", ()),
     ("mp_moves", ()),
     ("mp_flatswim", ()),
     ("mp_climb", ()),

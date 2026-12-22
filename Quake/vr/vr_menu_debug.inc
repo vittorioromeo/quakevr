@@ -2354,6 +2354,9 @@ za::Vector<Item> pageDebugReports()
         command("Server Rules: Self-Test", "vr_serverrules_selftest")
             .help("vr_serverrules_selftest: a remote server's rule values as a client takes them: not finite or not a "
                   "number refused, past the menu's range clamped to it; every default and gameplay preset value in range."),
+        command("Server Text: Self-Test", "vr_servertext_test")
+            .help("vr_servertext_test: which console commands a server you join may run in your game (screen tints, fog, the "
+                  "sky...) and which are refused (settings, binds, files, quitting)."),
         command("Network: Control Reply Budget", "vr_net_ctlbudget selftest")
             .help("vr_net_ctlbudget [selftest]: the server-info, player, rule and reject replies refused so far (each source "
                   "address has a byte budget: no reflector); selftest: a budget spent, refused, refilled."),
