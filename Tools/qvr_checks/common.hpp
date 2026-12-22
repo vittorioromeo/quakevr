@@ -141,6 +141,7 @@ int checkPoseTable(const Ctx& ctx, const Args& args, Out& out);
 int checkWeaponState(const Ctx& ctx, const Args& args, Out& out);
 int checkPoseGolden(const Ctx& ctx, const Args& args, Out& out);
 int checkGameUnity(const Ctx& ctx, const Args& args, Out& out);
+int checkGameNames(const Ctx& ctx, const Args& args, Out& out);
 int checkEngineUnity(const Ctx& ctx, const Args& args, Out& out);
 int checkCvarAreas(const Ctx& ctx, const Args& args, Out& out);
 int checkTunableAreas(const Ctx& ctx, const Args& args, Out& out);

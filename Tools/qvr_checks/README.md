@@ -1,11 +1,9 @@
 # qvr_checks: the build's source checks
 
 One C++23 tool (Zancle, as the engine: `docs/vr-port/ZANCLE.md`; its few sources compiled in) for the checks the kit's
-`build.sh` and the release script run. For developers; current. It replaced the Python scripts (`check_statics.py`,
-`check_test_numbers.py`, `check_builtins.py`, `gen_vr_cvars_qc.py`, `check_canonical.py`, `check_release_qc.py`,
-`check_qc_precedence.py`, `check_progs_format.py`) with the same rules, verdicts and messages; each file's header
-comment says what it checks. The QuakeC-only checks (`builtins`, `cvars_qc`, `release_qc`, `qc_precedence`,
-`progs_format`) retired with the QuakeC at the source switch (2026-11-29, docs/vr-port/QC_TO_CPP.md section 10).
+`build.sh` and the release script run. For developers; current. Each file's header comment says what it checks. (It took
+the place of Python scripts named `check_<what>.py`; the checks of QuakeC itself went with the QuakeC, 2026-11-29:
+docs/vr-port/QC_TO_CPP.md section 10.)
 
 Build: `python Misc/quakevr/qvr_paths.py checks --build` (its own CMake project, `CMakeLists.txt` here: clang-cl,
 Ninja, Release): `build/qvr_checks/qvr_checks.exe`, only what changed rebuilt; the kit's build.sh and
@@ -31,6 +29,7 @@ qvr_checks [--tree DIR] <check> [arguments]      (--tree: the repository, defaul
   tidy [--all|--fix|files]       clang-tidy over the changed first-party files, no finding past clang_tidy_baseline.txt
                                  (clang_checks.py, Python; not in `all`: seconds a file)
   game_gview                     Quake/game/gview/ (each game file's view of qglobals) as game_gview.py writes it (--check, Python)
+  game_names [--list]            the game functions the engine looks up by name are in game_table.cpp (Misc/quakevr/game_names.py, Python)
   game_unity                     the game unity groups average 4+ files at QVR_GAME_UNITY=8 (game_unity.py --check, Python)
   cvar_areas                     Quake/vr/cvars/ matches vr_cvars.inc (Misc/quakevr/includes/gen_cvar_areas.py --check, Python)
   tunable_areas                  Quake/vr/tunables/ matches vr_tunables.inc (Misc/quakevr/includes/gen_tunable_areas.py --check, Python)
