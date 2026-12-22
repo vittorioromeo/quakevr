@@ -3,7 +3,8 @@
 A per-feature reference: current behaviour only. Round 27 is `ROUND27.md`; earlier rounds: `archive/`. Grep them; never
 read one whole. Each section: one feature or fix, appended at the end (branch, date in its title).
 
-Open work and bugs: BACKLOG.md.
+Open work and bugs: BACKLOG.md. A picture or sound named `review/...` here or in an earlier round is in the kit:
+`qvr-kit/review/`, or `qvr-kit/review/repo_review/` for those that were in the repository until 2026-12-22.
 
 ## reviewfix: menu notes' tag and keys; a monster's stand/walk loop in a lift shaft, at its root (branch agent/reviewfix, 2026-12-10)
 

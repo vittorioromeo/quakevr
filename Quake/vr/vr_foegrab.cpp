@@ -1537,7 +1537,7 @@ constexpr float     ownArmsPitch[3]{-5.f, 12.f, 4.f};
 // down (shares of its pelvis's height: drawn back and coiled, then thrown in; box3d LimbShove::lunge, sink). Drawn
 // back over the first shoveBodySet of the wind-up, set there (planted) until shoveBodyIn of it, then thrown in through
 // the push. An armed grunt's keys, its hands about its gun, hardly moved its body, and its pushing arm is behind it
-// from the side: held by its gun its wind-up and thrust did not show (review/foeshove/grunt_tell.jpg: before, now).
+// from the side: held by its gun its wind-up and thrust did not show (qvr-kit/review/repo_review/foeshove/grunt_tell.jpg: before, now).
 // clang-format off
 constexpr float shoveBodyPitch[3]{-18.f, 20.f, 6.f};
 constexpr float shoveBodyLunge[3]{-0.32f, 0.42f, 0.15f};

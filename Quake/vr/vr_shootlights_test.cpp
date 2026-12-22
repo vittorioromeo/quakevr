@@ -1289,7 +1289,7 @@ void aimed()
 }
 
 
-// vr_shootlights_test review strip|faces|glass (shootlights4: review/shootlights2's pictures): each pose, its head
+// vr_shootlights_test review strip|faces|glass (shootlights4: qvr-kit/review/repo_review/shootlights2's pictures): each pose, its head
 // turned to the lamp, the relight idle (settle), a screenshot; "shootlights_review: done" after the last.
 void review(const char* what)
 {

@@ -1,9 +1,0 @@
-715): vr_jobs: 5 workers (6 hardware threads), parallelFor split between threads
-715): vr_jobs: 2 workers now, 5 before (the game may run on 3 CPUs)
-715): vr_jobs: 2 workers (3 hardware threads), parallelFor split between threads
-833): vr_jobs: 5 workers
-833): vr_jobs: 5 workers (6 hardware threads), parallelFor split between threads
-833): vr_jobs: 5 workers (3 hardware threads), parallelFor split between threads
-765): vr_jobs: 3 workers
-765): vr_jobs: 3 workers (6 hardware threads), parallelFor split between threads
-765): vr_jobs: 3 workers (3 hardware threads), parallelFor split between threads

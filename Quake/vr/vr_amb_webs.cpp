@@ -2445,7 +2445,7 @@ void fireInfo_f()
 }
 
 // burncost: vr_amb_webs_burn_nearest all [radius 600]: every whole web that near the view set on fire where it is
-// nearest the view (the cost runs' "many webs alight": review/burncost/bench.sh). The count.
+// nearest the view (the cost runs' "many webs alight": qvr-kit/review/repo_review/burncost/bench.sh). The count.
 int burnAround(const glm::vec3& view, const float radius)
 {
     int n = 0;

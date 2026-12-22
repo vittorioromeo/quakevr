@@ -2839,7 +2839,7 @@ jobs::Task mixTask;
 // frame's join ran all of it on the main thread (3.3-5.9 ms a blast frame). On its own thread it starts when it is
 // posted and is done when the frame comes for it (the join's wait there: 0.01 ms). Its loops over the voices still
 // take the game pool's free workers. Made with the first mix, at the main thread's priority (jobs::waitedNice); one
-// thread asleep but for the mix on a PC. The samples mixed are the pool's (review/mixstall/results/pc_same.txt).
+// thread asleep but for the mix on a PC. The samples mixed are the pool's (qvr-kit/review/repo_review/mixstall/results/pc_same.txt).
 za::UniquePtr<jobs::Pool> mixLane; // seat-shared: the mix's (one mix)
 
 } // namespace
