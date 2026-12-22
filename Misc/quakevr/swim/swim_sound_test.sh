@@ -4,6 +4,7 @@
 #   1. an open hand swung across on dry land: the slap's whoosh (the control) and it wakes monsters (show_hostile)
 #   2. in the pool, 6 s of strokes (swim_plays.py cycle_edge.txt): each hand's strokes heard (vr/swim_* or vr/stroke*),
 #      pitched with their speed (0.86..1.10), no slap's whoosh, no knights' swing, show_hostile not renewed
+#   2b. (ropeswim) three gentle pulls, 0.7 m/s, too slow to push him: each heard once, 0.4 loud or more, the arm's return not
 #   3. the same open hand swung across under water: no whoosh, no slap, show_hostile not renewed
 #   4. a closed fist punched under water: the swing counts (show_hostile set) but it doesn't whoosh
 # Prints PASS/FAIL per check; exits 1 on a failure. Saves in quakevr/ (qvr_swim_*.sav).
@@ -22,6 +23,7 @@ S="vr_fixed_frames 1;vr_fixed_frames_rate 90;map vrfiringrange;wait60;god;notarg
 S="$S;echo PHASE dry;vr_mock_play $D/slap.txt;wait120;save qvr_swim_dry"
 S="$S;sv_gravity 0;setpos 370 474 -180 0 0 0;noclip;vr_swim_stick_speed 0.001;vr_mock_stick off 0 1;wait90"
 S="$S;echo PHASE cycle;vr_mock_play $D/cycle_edge.txt;wait700;save qvr_swim_cycle"
+S="$S;echo PHASE slow;vr_mock_play $D/slow.txt;wait650"
 S="$S;vr_mock_stick off 0 0;setpos 612 474 -180 0 0 0;noclip;wait10;echo PHASE slap;viewpos;vr_mock_play $D/slap.txt;wait120;save qvr_swim_slap"
 S="$S;vr_mock_stick off 0 0;setpos 612 474 -180 0 0 0;noclip;wait10;echo PHASE punch;viewpos;+grabmain;vr_mock_button main grip 1;wait10;vr_mock_play $D/punch.txt;wait120;save qvr_swim_punch"
 S="$S;vr_mock_button main grip 0;-grabmain;wait5;toggleconsole;quit"
@@ -42,6 +44,8 @@ check $(echo "$pv" | awk 'NF == 2 { n++; if($2 < 0.86 || $2 > 1.10) bad = 1; if(
     END { print (n > 0 && !bad && hp >= lp - 0.045) ? 1 : 0 }') "swimming: the strokes' pitch with their speed (volume pitch: $(echo $pv))"
 check $(echo "$cyc" | grep -qE "slap_whoosh|knight/sword" && echo 0 || echo 1) "swimming: no slap whoosh, no swing"
 check $([ "$hc" = "$hd" ] && echo 1 || echo 0) "swimming: wakes nothing ($hd -> $hc)"
+sv=$(phase slow | awk '/PHASE slap/{exit} 1' | grep -E "VR water sound: vr/(swim_|stroke)" | sed -E 's/.*volume ([0-9.]+),.*/\1/')
+check $(echo "$sv" | awk 'NF { n++; if($1 < 0.4) bad = 1 } END { print (n == 3 && !bad) ? 1 : 0 }') "swimming: three gentle strokes each heard, their returns not (volumes: $(echo $sv))"
 check $(echo "$slp" | grep -qE "slap_whoosh|vr/slap[0-9]" && echo 0 || echo 1) "under water: an open hand swung across neither whooshes nor slaps"
 check $([ "$hs" = "$hd" ] && echo 1 || echo 0) "under water: the open hand wakes nothing ($hs)"
 check $([ -n "$hp" ] && [ "$hp" != "$hd" ] && echo 1 || echo 0) "under water: a punch counts ($hp)"

@@ -525,8 +525,8 @@ framework (`poseHands`, the shoulders, the arm's reach, the hands' angles and th
 `flatswim_shots.sh` for screenshots. A free swimming hand is drawn open, fingers together and the palm a little cupped
 (`vr_flat_swim_cup` 0.15: the curl of every finger and the thumb, its share of the stroke; `vr_view.cpp`'s finger curls,
 `flatswim::openShare`). Each stroke sounds as its power starts (the cycle at 0.04; `vr_flat_swim_sound` 0.5, louder with
-speed): under water the headset's soft or brisk whoosh (`vr/swim_soft*`, `swim_hard*`), at the surface a stroke's recording
-(`vr/stroke*`), heard in the head (client-side, `audio::playLocal`). Through the power the hands shed bubbles under water
+speed, a slow stroke or treading at 0.6 of it): under water the headset's soft or brisk whoosh (`vr/swim_soft*`,
+`swim_hard*`), at the surface its own (`vr/swim_top*`), a brisk stroke's recording (`vr/stroke*`) over it, heard in the head (client-side, `audio::playLocal`). Through the power the hands shed bubbles under water
 (`particles::swimBubbles`: small additive drops rising, carried mostly with the swimmer; 16 a second a hand at full speed
 times `vr_flat_swim_bubbles` 1 and the hand's stroke share; a gun hand by its gun share). The report's "water:" line counts both.
 

@@ -18244,3 +18244,27 @@ lance to charge as the player's.
 - **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
+
+## ropeswim: every swimming stroke heard, a rope that creaks under your weight (branch agent/ropeswim, 2026-12-22)
+
+A player's words (2026-12-20): "no 'woosh' for stroking"; "the rope could have a satisfying tensing". Both from recordings
+the game had; before and after to listen to: the kit's `review/ropeswim/index.html`.
+
+- **Strokes, headset** (vr_physics_water.cpp): a stroke was heard only past the swimming's power gate, about 1.35 m/s at the
+  hand; of ten pulls from 0.7 to 2.8 m/s the first six were silent. `hearStroke` now follows each hand for the sound alone:
+  any stroke of `vr_swim_sound_min` (0.5 m/s) and 12 cm or more, once, as the hand passes its fastest or stops; not the arm's
+  slower return against the last one heard. What pushes the player is as it was. Its volume starts at `vr_swim_sound_floor`
+  (0.45; was 0.25), a fast one's is 0.9 as before: a slow stroke is about as loud as a footstep.
+- **At the surface**: a whoosh of its own, `vr/swim_top1..3.wav` (make_sounds.py `swim_stroke`, kind "top": the recorded
+  surface strokes, slowed and swelling in), at the floor's volume; from 1.2 m/s the recorded stroke and the splash over it, as
+  before.
+- **Strokes, flat** (vr_flatswim.cpp): the same whoosh at the surface, the recording over it from half speed; the slowest
+  stroke and treading at 0.6 of `vr_flat_swim_sound` (was 0.35). In your own head only, as before; the headset's are the
+  server's, heard by everyone near.
+- **The rope** (ROPES.md, "Climbing", "It creaks under his weight"): `strainRider` once a frame after the rope's step, for the
+  headset's and flat play's rider alike: taking hold (louder out of a fall) and each swing down. The swing's load is the
+  pendulum's own: the turn's pull now (v2 / g r) and what the height left will add, so the creak starts before the low point
+  and swells through it. `vr/rope_creak1..3.wav`, `vr/rope_strain1..3.wav` by `make_rope_sounds.py`: thread pops of the torn
+  cloth (`pack_rip.wav`) laid out as the fibres' slips, quicker as the load grows, over dragged wood.
+- Tests: `vr_rope_sound_test` (4 more: 10), `swim/swim_sound_test.sh` (1 more: 12, three gentle strokes heard, their returns
+  not).

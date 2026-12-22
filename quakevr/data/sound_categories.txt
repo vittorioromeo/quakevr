@@ -96,6 +96,7 @@ vr/slosh?.wav                   body
 vr/wallkick?.wav                body
 vr/slide_*                      body
 vr/grapple_*                    body
+vr/rope_*                       body
 vr/pack_*                       items
 vr/gadget_*                     interface
 vr/worldui_*                    interface
