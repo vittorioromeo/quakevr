@@ -41,7 +41,6 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_cvars.hpp"
 #include "tunables/vr_tunables_throw.hpp"
-#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -379,7 +378,6 @@ jobs::Site meshSite{"box3d world mesh"}; // (its parallelFor: vr_jobs_sites)
 namespace
 {
 constexpr za::SizeT meshCacheScales = 4;
-za::U32             meshCacheSerial = 0;
 
 [[nodiscard]] za::U32 floatWord(float f)
 {
@@ -387,17 +385,26 @@ za::U32             meshCacheSerial = 0;
 }
 } // namespace
 
-const MeshInputs& inputsOf(const qmodel_t* map)
+MeshKey meshKeyOf(const qmodel_t* map)
 {
-    MeshInputs& in = meshInputs;
-    if (in.map == map)
+    if (meshInputs.map == map)
     {
-        return in;
+        return meshInputs.key;
     }
-    in.map = map;
-    in.same.clear();
-    in.words.clear();
-    in.words.pushBack(static_cast<za::U32>(map->numvertexes));
+    za::U64             h = 14695981039346656037ull; // (FNV-1a over the words)
+    diskcache::WideHash wide{diskcache::fnvStart};
+    za::Vector<za::U32> words; // (a face's)
+    const auto          take = [&]
+    {
+        for (const za::U32 w : words)
+        {
+            h = (h ^ w) * 1099511628211ull;
+        }
+        wide.add(words.data(), words.size() * sizeof(za::U32));
+        words.clear();
+    };
+    words.pushBack(static_cast<za::U32>(map->numvertexes));
+    take();
     for (int i = 0; i < map->nummodelsurfaces; i++)
     {
         const msurface_t& surf = map->surfaces[map->firstmodelsurface + i];
@@ -406,56 +413,33 @@ const MeshInputs& inputsOf(const qmodel_t* map)
             continue;
         }
         const float sign = (surf.flags & SURF_PLANEBACK) ? -1.f : 1.f;
-        in.words.pushBack(static_cast<za::U32>(surf.numedges));
+        words.pushBack(static_cast<za::U32>(surf.numedges));
         for (int k = 0; k < 3; k++)
         {
-            in.words.pushBack(floatWord(sign * surf.plane->normal[k]));
+            words.pushBack(floatWord(sign * surf.plane->normal[k]));
         }
         for (int k = 0; k < surf.numedges; k++)
         {
             const int      e = map->surfedges[surf.firstedge + k];
             const unsigned v = e >= 0 ? map->edges[e].v[0] : map->edges[-e].v[1];
-            in.words.pushBack(v);
+            words.pushBack(v);
             for (int c = 0; c < 3; c++)
             {
-                in.words.pushBack(floatWord(map->vertexes[v].position[c]));
+                words.pushBack(floatWord(map->vertexes[v].position[c]));
             }
         }
+        take();
     }
-    za::U64 h = 14695981039346656037ull; // (FNV-1a over the words)
-    for (const za::U32 w : in.words)
-    {
-        h = (h ^ w) * 1099511628211ull;
-    }
-    in.key = h;
-    return in;
+    meshInputs = MeshInputs{map, MeshKey{wide.value(), h}};
+    return meshInputs.key;
 }
 
 namespace
 {
 [[nodiscard]] bool sameMap(const MeshCache& c, const qmodel_t* map)
 {
-    if (ZA_STRCMP(c.name, map->name) != 0 || c.vertexes != map->numvertexes || c.surfaces != map->numsurfaces)
-    {
-        return false;
-    }
-    MeshInputs& in = meshInputs;
-    (void)inputsOf(map);
-    if (c.inputsKey != in.key)
-    {
-        return false;
-    }
-    if (za::find(in.same.begin(), in.same.end(), c.serial) != in.same.end())
-    {
-        return true;
-    }
-    if (c.inputs.size() != in.words.size() ||
-        ZA_MEMCMP(c.inputs.data(), in.words.data(), in.words.size() * sizeof(za::U32)) != 0)
-    {
-        return false;
-    }
-    in.same.pushBack(c.serial);
-    return true;
+    return ZA_STRCMP(c.name, map->name) == 0 && c.vertexes == map->numvertexes && c.surfaces == map->numsurfaces &&
+           c.made == meshKeyOf(map);
 }
 } // namespace
 
@@ -508,7 +492,7 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
             bool counted = false;
             for (const MeshCache* o : others)
             {
-                counted = counted || (!ZA_STRCMP(o->name, c.name) && o->inputsKey == c.inputsKey);
+                counted = counted || (!ZA_STRCMP(o->name, c.name) && o->made == c.made);
             }
             if (!counted && others.size() < static_cast<za::SizeT>(keepMaps))
             {
@@ -534,12 +518,8 @@ MeshCache& addMesh(MeshCache&& made, const qmodel_t* map)
             ++it;
         }
     }
-    MeshCache&        c  = meshCache.emplaceBack(ZA_MOVE(made));
-    const MeshInputs& in = inputsOf(map);
-    c.inputsKey          = in.key;
-    c.inputs             = in.words;
-    c.serial             = ++meshCacheSerial;
-    meshInputs.same.pushBack(c.serial);
+    MeshCache& c = meshCache.emplaceBack(ZA_MOVE(made));
+    c.made       = meshKeyOf(map);
     if (vr_debug_box3d.value)
     {
         // (its bytes' hash, FNV-1a: the same made on the pool or not)
@@ -1514,3 +1494,17 @@ const qmodel_t* magazineModelOf(const qmodel_t* gun)
     return magazineHull(att, -7, vertices); // (kept by its model and its box: the gun's mount and drawn transform)
 }
 } // namespace box3d::detail
+
+za::SizeT qvr::box3d::meshBytes()
+{
+    za::SizeT bytes = 0;
+    for (const MeshCache& c : meshCache)
+    {
+        bytes += c.mesh ? static_cast<za::SizeT>(c.mesh->byteCount) : 0;
+        for (const b3MeshData* chunk : c.chunks)
+        {
+            bytes += chunk ? static_cast<za::SizeT>(chunk->byteCount) : 0;
+        }
+    }
+    return bytes;
+}

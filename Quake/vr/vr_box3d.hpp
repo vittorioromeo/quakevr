@@ -140,8 +140,9 @@ void               giveWayOpen(int player, bool open);
 
 // The map's mesh made on the game's thread pool while the server spawns the map (VR_OnSpawnServerBeforeLoad); the
 // world's first look at it waits for it, and so does finishLoads (the map's memory about to go, shutdown).
-void beforeLoad();
-void finishLoads();
+void                    beforeLoad();
+void                    finishLoads();
+[[nodiscard]] za::SizeT meshBytes(); // the kept level meshes and their chunks (vr_memstats)
 
 // At startup (VR_Init): the physics' console commands (vr_physics_spawn ...), before any map, so `vr_scenario validate`
 // knows them; with no world yet they say so. Box3D itself starts at the first reset.

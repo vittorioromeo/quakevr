@@ -83,7 +83,7 @@ void beforeLoad()
     }
     const float  m2u = units::metresToUnits();
     const double t0  = Sys_DoubleTime();
-    (void)inputsOf(map); // (what the mesh is made of, read once for this load)
+    (void)meshKeyOf(map); // (what the mesh is made of, read once for this load)
     VR_TimeAdd("box3d: the world mesh's key (its faces read)", Sys_DoubleTime() - t0);
     if (MeshCache* found = findMesh(map, m2u))
     {
@@ -91,11 +91,10 @@ void beforeLoad()
         if (vr_debug_box3d.value)
         {
             const MeshCache& c = meshCache.back();
-            Con_Printf("box3d: the mesh of %s kept (%d triangles; %.1f MB, its key %.1f MB)\n",
+            Con_Printf("box3d: the mesh of %s kept (%d triangles; %.1f MB)\n",
                        map->name,
                        c.stats.triangles,
-                       c.mesh ? c.mesh->byteCount / 1048576.0 : 0.0,
-                       static_cast<double>(c.inputs.size() * sizeof(za::U32)) / 1048576.0);
+                       c.mesh ? c.mesh->byteCount / 1048576.0 : 0.0);
         }
         return; // (kept: the same map again, or one played before)
     }
@@ -122,7 +121,6 @@ void finishLoads()
     settleMesh();
     carveSettle();
     meshInputs.map = nullptr; // (the map's model goes with the hunk: read again at the next load's)
-    meshInputs.same.clear();
 }
 
 bool toss(edict_t* ent)
