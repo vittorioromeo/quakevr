@@ -5515,10 +5515,18 @@ struct ArmsOn
     glm::vec3 up{0.f, 0.f, 1.f};
 };
 
+// The share of the walk's trunk motion (the chest's turn, sway and bob with each step, the lean into the run) the hands
+// take from the shoulders they are placed on: the walk's bob's, vr_flat_bob, so at 0 the hands are locked to the view
+// while the body walks (the arms take the difference). They took all of it at any setting: 0.84 units off, strafing.
+[[nodiscard]] float handsWalkShare()
+{
+    return za::clamp(vr_flat_bob.value, 0.f, 1.f);
+}
+
 [[nodiscard]] ArmsOn armsOn(const hands::State& s)
 {
     ArmsOn out;
-    avatar::restShoulders(s, out.roots);
+    avatar::restShoulders(s, out.roots, handsWalkShare());
     out.up = avatar::torso(s).chest.rot[0];
     return out;
 }
@@ -5658,8 +5666,8 @@ void crouchEaseShoulders(const hands::State& s, glm::vec3 (&roots)[2])
     const hands::State& low   = e.low;
     glm::vec3           up[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3           down[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    avatar::restShoulders(stand, up);
-    avatar::restShoulders(low, down);
+    avatar::restShoulders(stand, up, handsWalkShare());
+    avatar::restShoulders(low, down, handsWalkShare());
     for (int h = 0; h < HAND_COUNT; h++)
     {
         roots[h] = s.head + glm::mix(up[h] - stand.head, down[h] - low.head, r);
@@ -6256,7 +6264,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
     glm::vec3 roots[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // upright
     if (onBody)
     {
-        QVR_TRACY_CALL("flat pose: rest shoulders", avatar::restShoulders(upright, roots));
+        QVR_TRACY_CALL("flat pose: rest shoulders", avatar::restShoulders(upright, roots, handsWalkShare()));
         crouchEaseShoulders(upright, roots);
         // (Lying down, the body hangs vr_flat_prone_neck_drop lower than the view, its shoulders with it: the poses are
         // made off where they were, up by as much, so the gun stays where the eye's poses put it, clear of the floor;
@@ -6289,7 +6297,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         hands::State levelLook = upright;
         levelLook.headAngles.x = 0.f;
         glm::vec3 levelRoots[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-        avatar::restShoulders(levelLook, levelRoots);
+        avatar::restShoulders(levelLook, levelRoots, handsWalkShare());
         const float lift = proneNeckDrop() * proneShare();
         for (int h = 0; h < HAND_COUNT; h++)
         {
@@ -6345,7 +6353,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         const float twist = slideTurn().twist;
         slideTurn().twist = 0.f;
         facing.bodyYaw    = aim.y + flatsight::stanceYaw();
-        avatar::restShoulders(facing, frontRoots);
+        avatar::restShoulders(facing, frontRoots, handsWalkShare());
         crouchEaseShoulders(facing, frontRoots);
         slideTurn().twist = twist;
     }
