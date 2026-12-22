@@ -54,8 +54,7 @@ struct Render
     za::Vector<float> l, r;
 };
 
-// A sound loaded as S_LoadSound does (snd_mem.c): Quake's held samples at the mix's rate, and the band-limited copy
-// after them (VR_SndBandLimit).
+// A sound loaded as S_LoadSound does (snd_mem.c): its file's samples, and their step.
 struct Loaded
 {
     za::Vector<unsigned char>       bytes;
@@ -84,43 +83,44 @@ struct Result
 };
 
 // The measurements and made sounds (vr_audiotest.cpp), the shared pieces of the tests and the tests (their files).
-float    db(double meanSquare);
-Sound    makeSound(int length, bool loop, float (*gen)(int i, unsigned& seed));
-float    noise(int, unsigned& seed);
-float    sine1k(int i, unsigned&);
-float    click(int i, unsigned&);
-Render   renderVoice(Mixer&                                       m,
-                     const sfxcache_t*                            sc,
-                     const Listener&                              lis,
-                     const Features&                              f,
-                     const IPLReflectionEffectParams*             reverb,
-                     float                                        seconds,
-                     jobs::FunctionRef<void(double, VoiceInput&)> move);
-void     writeWav(const char* name, const Render& r);
-int      itd(const Render& r, int from, int n);
-Octaves  octaves(const Render& r, int from);
-double   pitch(const za::Vector<float>& x, int from, int n);
-float    rt60(const Render& r, int from);
-Listener centred();
-Features baseFeatures();
-int      testFrame();
-float    earBand(const za::Vector<float>& x, int from, float f0, float f1);
-void     addWall(Mesh& mesh, float x, float upm);
-void     testCircle(Result& res);
-void     testIld(Result& res);
-void     testClicks(Result& res);
-void     testOcclusion(Result& res);
-void     testReverb(Result& res);
-void     testReverbSide(Result& res);
-void     testReverbHalf(Result& res);
-void     testDoppler(Result& res);
-void     testNearField(Result& res);
-void     testDistance(Result& res);
-void     testHands(Result& res);
-void     bench(Result& res);
-void     testFullBand(Result& res);
-void     testGolden(Result& res);
-Loaded   loadRaw(const unsigned char* raw, int inrate, int samples, int width, int loopstart);
-void     testOwn(Result& res);
+float             db(double meanSquare);
+za::Vector<short> fullBandOf(const sfxcache_t* sc); // all of it, band-limited (VR_SndFullRun)
+Sound             makeSound(int length, bool loop, float (*gen)(int i, unsigned& seed));
+float             noise(int, unsigned& seed);
+float             sine1k(int i, unsigned&);
+float             click(int i, unsigned&);
+Render            renderVoice(Mixer&                                       m,
+                              const sfxcache_t*                            sc,
+                              const Listener&                              lis,
+                              const Features&                              f,
+                              const IPLReflectionEffectParams*             reverb,
+                              float                                        seconds,
+                              jobs::FunctionRef<void(double, VoiceInput&)> move);
+void              writeWav(const char* name, const Render& r);
+int               itd(const Render& r, int from, int n);
+Octaves           octaves(const Render& r, int from);
+double            pitch(const za::Vector<float>& x, int from, int n);
+float             rt60(const Render& r, int from);
+Listener          centred();
+Features          baseFeatures();
+int               testFrame();
+float             earBand(const za::Vector<float>& x, int from, float f0, float f1);
+void              addWall(Mesh& mesh, float x, float upm);
+void              testCircle(Result& res);
+void              testIld(Result& res);
+void              testClicks(Result& res);
+void              testOcclusion(Result& res);
+void              testReverb(Result& res);
+void              testReverbSide(Result& res);
+void              testReverbHalf(Result& res);
+void              testDoppler(Result& res);
+void              testNearField(Result& res);
+void              testDistance(Result& res);
+void              testHands(Result& res);
+void              bench(Result& res);
+void              testFullBand(Result& res);
+void              testGolden(Result& res);
+Loaded            loadRaw(const unsigned char* raw, int inrate, int samples, int width, int loopstart);
+void              testOwn(Result& res);
 
 } // namespace qvr::audio::testkit

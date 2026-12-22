@@ -24,17 +24,6 @@ namespace qvr::audio::detail
 
 // vr_audio.cpp: the jobs sites (their parallelFor calls: vr_jobs_sites)
 extern jobs::Site audioTaps;
-extern jobs::Site audioBandlimit;
-
-// vr_audio.cpp: VR_SndBandLimit's work since the start (the band-limited copies made as sounds load: the main thread).
-struct BandLimitStats
-{
-    int       sounds{0};
-    double    ms{0.0};
-    double    worstMs{0.0};
-    long long bytes{0};
-};
-extern BandLimitStats bandLimitStats;
 
 
 // The mixer's state (vr_audio.cpp; its commands: vr_audio_cmds.cpp).
@@ -168,8 +157,6 @@ struct BenchRun
     za::String        label;
     Simulation::Runs  runs;
     za::Vector<float> directMs, reflectionsMs; // each simulation run's in the bench
-    int               bandLimited{0};          // VR_SndBandLimit's count and time at its start
-    double            bandLimitMs{0.0};
 };
 
 struct Live

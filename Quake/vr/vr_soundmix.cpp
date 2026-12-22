@@ -240,24 +240,12 @@ void makeGains()
         return 1.f;
     }
     int most = 0;
-    if (sc->width == 2)
+    for (int i = 0; i < sc->length; i++)
     {
-        const short* s = reinterpret_cast<const short*>(sc->data);
-        for (int i = 0; i < sc->length; i++)
-        {
-            most = za::max(most, s[i] < 0 ? -s[i] : static_cast<int>(s[i]));
-        }
-        sfx->mixpeak = za::max(1e-6f, static_cast<float>(most) / 32768.f);
+        const int s = S_HeldAt(sc, i);
+        most        = za::max(most, s < 0 ? -s : s);
     }
-    else
-    {
-        const signed char* s = reinterpret_cast<const signed char*>(sc->data);
-        for (int i = 0; i < sc->length; i++)
-        {
-            most = za::max(most, s[i] < 0 ? -s[i] : static_cast<int>(s[i]));
-        }
-        sfx->mixpeak = za::max(1e-6f, static_cast<float>(most) / 128.f);
-    }
+    sfx->mixpeak = za::max(1e-6f, static_cast<float>(most) / 32768.f);
     return sfx->mixpeak;
 }
 

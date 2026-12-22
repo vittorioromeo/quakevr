@@ -561,11 +561,11 @@ CHANNEL MIXING
 ===============================================================================
 */
 
-static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int endtime, int paintbufferstart);
-static void SND_PaintChannelFrom16 (channel_t *ch, sfxcache_t *sc, int endtime, int paintbufferstart);
+static void SND_PaintChannelFrom8 (channel_t *ch, const short *sfx, int endtime, int paintbufferstart); // QVR: sfx (run)
+static void SND_PaintChannelFrom16 (channel_t *ch, const short *sfx, int endtime, int paintbufferstart); // QVR: sfx (run)
 // QVR BEGIN: slow motion and full-band painting, the paint split by seat
-static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int end, float rate, const short *full); // QVR
-static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart); // QVR
+static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int end, float rate, int full); // QVR
+static void SND_PaintChannelFull (channel_t *ch, sfxcache_t *sc, const short *sfx, int count, int paintbufferstart); // QVR
 
 #include "vr/iw/snd_mix_desk.c" // QVR: mixedseats: the desk player's mix and the output stats (moved out as it was)
 
@@ -576,15 +576,17 @@ voice chat's channels, painted apart)
 static void S_PaintChannel (channel_t *ch, int end, float rate, int fullband)
 {
 	sfxcache_t	*sc;
-	int		ltime, count;
+	int		ltime, count, full;
+	short		run[PAINTBUFFER_SIZE]; // QVR: the samples painted, at the mix's rate
 
 	sc = S_LoadSound (ch->sfx);
 	if (!sc)
 		return;
 
+	full = fullband == 2 && sc->step; // QVR: band-limited
 	if (rate * S_CHANPITCH (ch) != 1.f) // QVR: slow motion (vr_timescale_sound), a pitch: read at that rate, interpolated
 	{
-		SND_PaintChannelRate (ch, sc, paintedtime, end, rate * S_CHANPITCH (ch), fullband == 2 ? S_FullBandData (sc) : NULL);
+		SND_PaintChannelRate (ch, sc, paintedtime, end, rate * S_CHANPITCH (ch), full);
 		return;
 	}
 	if (ch->resampled) // QVR: back from slow motion: the end in the sound's own samples again
@@ -607,12 +609,19 @@ static void S_PaintChannel (channel_t *ch, int end, float rate, int fullband)
 		{
 			// the last param to SND_PaintChannelFrom is the index
 			// to start painting to in the paintbuffer, usually 0.
-			if (fullband == 2 && sc->fullband) // QVR: the band-limited copy
-				SND_PaintChannelFull(ch, sc, count, ltime - paintedtime);
-			else if (sc->width == 1)
-				SND_PaintChannelFrom8(ch, sc, count, ltime - paintedtime);
+			if (full) // QVR: band-limited
+			{
+				VR_SndFullRun (sc, ch->pos, count, run);
+				SND_PaintChannelFull(ch, sc, run, count, ltime - paintedtime);
+			}
 			else
-				SND_PaintChannelFrom16(ch, sc, count, ltime - paintedtime);
+			{
+				S_HeldRun (sc, ch->pos, count, run); // QVR: from the file's samples (they were written out so at the load)
+				if (sc->width == 1)
+					SND_PaintChannelFrom8(ch, run, count, ltime - paintedtime);
+				else
+					SND_PaintChannelFrom16(ch, run, count, ltime - paintedtime);
+			}
 
 			ltime += count;
 		}
@@ -841,11 +850,10 @@ void SND_InitScaletable (void)
 }
 
 
-static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart)
+static void SND_PaintChannelFrom8 (channel_t *ch, const short *sfx, int count, int paintbufferstart) // QVR: sfx: 16-bit (run)
 {
 	int	data;
-	int		*lscale, *rscale;
-	unsigned char	*sfx;
+	int		*lscale, *rscale; // QVR: no sfx here (the argument)
 	int		i;
 
 	// QVR BEGIN: louder than full (protocol.h SND_LOUD): past the scale table's top, its sums directly
@@ -858,11 +866,9 @@ static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int count, int
 	{	// QVR: louder than full (protocol.h SND_LOUD): past the scale table's top, its sums directly
 		const int lv = (int) (ch->leftvol * 256 * sfxvolume.value);
 		const int rv = (int) (ch->rightvol * 256 * sfxvolume.value);
-		sfx = (unsigned char *)sc->data + ch->pos;
 		for (i = 0; i < count; i++)
 		{
-			data = sfx[i];
-			data = data < 128 ? data : data - 256; // (signed: as the scale table's)
+			data = sfx[i] >> 8; // QVR: (run)
 			paintbuffer[paintbufferstart + i].left += data * lv;
 			paintbuffer[paintbufferstart + i].right += data * rv;
 		}
@@ -876,12 +882,11 @@ static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int count, int
 		ch->rightvol = 255;
 
 	lscale = snd_scaletable[ch->leftvol >> 3];
-	rscale = snd_scaletable[ch->rightvol >> 3];
-	sfx = (unsigned char *)sc->data + ch->pos;
+	rscale = snd_scaletable[ch->rightvol >> 3]; // QVR: (sfx: the argument)
 
 	for (i = 0; i < count; i++)
 	{
-		data = sfx[i];
+		data = (sfx[i] >> 8) & 255; // QVR: (run)
 		paintbuffer[paintbufferstart + i].left += lscale[data];
 		paintbuffer[paintbufferstart + i].right += rscale[data];
 	}
@@ -889,19 +894,17 @@ static void SND_PaintChannelFrom8 (channel_t *ch, sfxcache_t *sc, int count, int
 	ch->pos += count;
 }
 
-static void SND_PaintChannelFrom16 (channel_t *ch, sfxcache_t *sc, int count, int paintbufferstart)
+static void SND_PaintChannelFrom16 (channel_t *ch, const short *sfx, int count, int paintbufferstart) // QVR: sfx (run)
 {
 	int	data;
 	int	left, right;
-	int	leftvol, rightvol;
-	signed short	*sfx;
+	int	leftvol, rightvol; // QVR: no sfx here (the argument)
 	int	i;
 
 	leftvol = ch->leftvol * snd_vol;
 	rightvol = ch->rightvol * snd_vol;
 	leftvol /= 256;
-	rightvol /= 256;
-	sfx = (signed short *)sc->data + ch->pos;
+	rightvol /= 256; // QVR: (sfx: the argument)
 
 	for (i = 0; i < count; i++)
 	{

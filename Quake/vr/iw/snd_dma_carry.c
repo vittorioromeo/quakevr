@@ -6,7 +6,6 @@
 void S_CarrySound (const char *name)
 {
 	const sfxcache_t	*sc;
-	const short			*full;
 	sfx_t				*sfx;
 	short				*data;
 	float				scale;
@@ -25,12 +24,15 @@ void S_CarrySound (const char *name)
 	if (sc->length < 1)
 		return;
 
-	full = S_FullBandData (sc);
-	scale = CLAMP (0.f, sfxvolume.value, 1.f) * (full ? S_FULLBAND_SCALE : sc->width == 2 ? 1 : 256);
+	scale = CLAMP (0.f, sfxvolume.value, 1.f) * (sc->step ? S_FULLBAND_SCALE : 1);
 	data = (short *) VR_HeapMalloc (sc->length * sizeof (short));
+	if (sc->step)
+		VR_SndFullRun (sc, 0, sc->length, data);
+	else
+		S_HeldRun (sc, 0, sc->length, data);
 	for (i = 0; i < sc->length; i++)
 	{
-		const float v = scale * (full ? full[i] : sc->width == 2 ? ((const short *) sc->data)[i] : ((const signed char *) sc->data)[i]);
+		const float v = scale * data[i];
 		data[i] = (short) CLAMP (-32768.f, v, 32767.f);
 	}
 	if (!SNDDMA_Carry (data, sc->length))

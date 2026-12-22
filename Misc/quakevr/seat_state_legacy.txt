@@ -1076,7 +1076,6 @@ Quake/vr/vr_attach_server.cpp|@sv 7
 Quake/vr/vr_audio.cpp|@cl 19
 Quake/vr/vr_audio.cpp|@cl_entities 7
 Quake/vr/vr_audio.cpp|@cls 2
-Quake/vr/vr_audio.cpp|bandLimitStats 1
 Quake/vr/vr_audio.cpp|duck 1
 Quake/vr/vr_audio.cpp|live 1
 Quake/vr/vr_audio.cpp|mixCheckCount 1

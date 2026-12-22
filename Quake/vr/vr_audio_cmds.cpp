@@ -398,13 +398,13 @@ void play_f()
     playAt(sfx, at, volume, attenuation);
 }
 
-// A loaded sound as the mixers read it (vr_snd_dump <sample>): Quake's held samples and the band-limited copy
+// A loaded sound as the mixers read it (vr_snd_dump <sample>): Quake's held samples and band-limited
 // (vr_snd_fullband), each a WAV at the mix's rate in sound_tests/ (dump_<sample>_held.wav, _full.wav), at half volume.
 void dump_f()
 {
     if (Cmd_Argc() < 2 || !shm)
     {
-        Con_Printf("vr_snd_dump <sample>: the sound's held samples and band-limited copy to sound_tests/\n");
+        Con_Printf("vr_snd_dump <sample>: the sound's held samples and band-limited to sound_tests/\n");
         return;
     }
     sfx_t*            sfx = S_PrecacheSound(Cmd_Argv(1));
@@ -414,15 +414,18 @@ void dump_f()
         Con_Printf("vr_snd_dump: %s isn't loaded\n", Cmd_Argv(1));
         return;
     }
-    const short*      full = fullBandData(sc);
+    const bool        full = sc->step != 0;
+    za::Vector<short> limited(static_cast<za::SizeT>(sc->length));
+    if (full)
+    {
+        VR_SndFullRun(sc, 0, sc->length, limited.data());
+    }
     za::Vector<float> held(static_cast<za::SizeT>(sc->length)), copy(static_cast<za::SizeT>(sc->length));
     for (int i = 0; i < sc->length; i++)
     {
         // (both at the copy's scale, 1/S_FULLBAND_SCALE: its overshoot of a clipped sound not clipped in the file)
-        held[i] = (sc->width == 2 ? static_cast<float>(reinterpret_cast<const short*>(sc->data)[i])
-                                  : static_cast<float>(static_cast<signed char>(sc->data[i])) * 256.f) /
-                  S_FULLBAND_SCALE;
-        copy[i] = full ? static_cast<float>(full[i]) : held[i];
+        held[i] = static_cast<float>(S_HeldAt(sc, i)) / S_FULLBAND_SCALE;
+        copy[i] = full ? static_cast<float>(limited[i]) : held[i];
     }
     za::String name = Cmd_Argv(1);
     for (char& c : name)
@@ -438,7 +441,7 @@ void dump_f()
                sc->length,
                shm->speed,
                sc->width * 8,
-               full ? "band-limited copy" : "no copy (loaded at the mix's rate)",
+               full ? "band-limited" : "at the mix's rate",
                base.cStr());
 }
 
@@ -648,30 +651,12 @@ void benchFinish()
     runLine("direct", b.directMs);
     runLine("reflections", b.reflectionsMs);
     int loaded = 0;
-    int held   = 0;
-    int full   = 0;
-    S_SfxMemory(&loaded, &held, &full);
-    Con_Printf(
-        "  sounds: %d in the cache, %d KiB as Quake mixes them, %d KiB band-limited copies; band-limiting: %d "
-        "sounds in the bench (%.2f ms), %d since the start (%.1f ms, worst %.2f ms, %lld KiB)\n",
-        loaded,
-        held / 1024,
-        full / 1024,
-        bandLimitStats.sounds - b.bandLimited,
-        bandLimitStats.ms - b.bandLimitMs,
-        bandLimitStats.sounds,
-        bandLimitStats.ms,
-        bandLimitStats.worstMs,
-        bandLimitStats.bytes / 1024);
+    int bytes  = 0;
+    S_SfxMemory(&loaded, &bytes);
+    Con_Printf("  sounds: %d in the cache, %d KiB\n", loaded, bytes / 1024);
     if (csv)
     {
-        fprintf(csv, "%s,memory_kib,%d,%d,%d,0,0,0\n", b.label.cStr(), loaded, held / 1024, full / 1024);
-        fprintf(csv,
-                "%s,bandlimit_since_start,%d,%.4f,%.4f,0,0,0\n",
-                b.label.cStr(),
-                bandLimitStats.sounds,
-                bandLimitStats.ms,
-                bandLimitStats.worstMs);
+        fprintf(csv, "%s,memory_kib,%d,%d,0,0,0,0\n", b.label.cStr(), loaded, bytes / 1024);
         fclose(csv);
     }
 }
@@ -752,8 +737,6 @@ void bench_f()
     b.runs               = live->sim.runs();
     b.directMs.clear();
     b.reflectionsMs.clear();
-    b.bandLimited = bandLimitStats.sounds;
-    b.bandLimitMs = bandLimitStats.ms;
     bench::start(static_cast<int>(seconds * 1000.0));
     Con_Printf("vr_snd_bench %s: %.1f s\n", b.label.cStr(), seconds);
 }
