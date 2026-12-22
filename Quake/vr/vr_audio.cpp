@@ -2233,7 +2233,7 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
         {
             v = glm::vec3{0.f};
         }
-        L.listener.vel += (v - L.listener.vel) * 0.3f;
+        L.listener.vel += (v - L.listener.vel) * geom::shareAt72(0.3f, static_cast<float>(dt));
         L.lastPos  = pos;
         L.lastTime = realtime;
     }
@@ -2449,7 +2449,7 @@ extern "C" int VR_SndSpatialize(channel_t* ch)
                     if (dt > 1e-4)
                     {
                         const glm::vec3 v = (at - f.last) / static_cast<float>(dt);
-                        f.vel += (v - f.vel) * 0.5f;
+                        f.vel += (v - f.vel) * geom::shareAt72(0.5f, static_cast<float>(dt));
                         f.time = realtime;
                         f.last = at;
                     }

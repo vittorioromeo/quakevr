@@ -43,6 +43,7 @@
 #include "tunables/vr_tunables_amb.hpp"
 
 #include "vr_api_render.h"
+#include "vr_geom.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
@@ -376,14 +377,16 @@ void update()
     }
     const glm::vec3 view     = portals::cameraOrigin(); // (a gate's view drawn first: its camera's, seatviews)
     const float     scatterR = za::clamp(vr_amb_flies_scatter.value, 0.f, 1000.f);
-    // What moves this frame (scatters the flies near it): you, your hands, what you see moving
+    // What moves this frame (scatters the flies near it): you, your hands, what you see moving. By speed: so far in a
+    // frame at 72 Hz, less in a shorter one.
+    const float            frames = geom::framesAt72(static_cast<float>(host_frametime));
     za::Vector<glm::vec3>& movers = st.movers;
     movers.clear();
     if (cl.viewentity > 0 && cl.viewentity < cl_max_edicts)
     {
         const entity_t& me = cl_entities[cl.viewentity];
         const glm::vec3 body{me.origin[0], me.origin[1], me.origin[2]};
-        if (glm::length(body - st.lastBody) > 0.4f)
+        if (glm::length(body - st.lastBody) > 0.4f * frames)
         {
             movers.pushBack(body + glm::vec3{0.f, 0.f, -16.f});
         }
@@ -393,7 +396,7 @@ void update()
     const bool handsOk = ambwebs::handPositions(hands);
     for (int h = 0; h < 2 && handsOk && st.lastHandsValid; ++h)
     {
-        if (glm::length(hands[h] - st.lastHands[h]) > 0.5f)
+        if (glm::length(hands[h] - st.lastHands[h]) > 0.5f * frames)
         {
             movers.pushBack(hands[h]);
         }
@@ -412,11 +415,11 @@ void update()
         const int       num = static_cast<int>(e - cl_entities);
         Track&          t   = st.tracks[static_cast<za::SizeT>(num)];
         const glm::vec3 p{e->origin[0], e->origin[1], e->origin[2]};
-        const bool      moved = t.model != e->model || glm::length(p - t.pos) > 0.3f || t.animFrame != e->frame;
+        const bool      went  = glm::length(p - t.pos) > 0.3f * frames;
+        const bool      moved = t.model != e->model || went || t.animFrame != e->frame;
         if (moved)
         {
-            if (t.model == e->model && t.seenFrame == host_framecount - 1 && glm::length(p - t.pos) > 0.3f &&
-                num != cl.viewentity)
+            if (t.model == e->model && t.seenFrame == host_framecount - 1 && went && num != cl.viewentity)
             {
                 movers.pushBack(p);
             }

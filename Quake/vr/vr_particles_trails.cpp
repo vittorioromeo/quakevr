@@ -398,8 +398,7 @@ void rocketTrail(const glm::vec3& from, const glm::vec3& to, int type, float siz
 // A glowing burst where a scrag's spit or a hell knight's spike hits a wall.
 void magicImpact(const glm::vec3& org, const glm::vec3& color, int count)
 {
-    make(1,
-         [&](Particle& p, int)
+    makeOne([&](Particle& p, int)
     {
         p.cell     = CellGlow;
         p.additive = true;
@@ -567,8 +566,7 @@ void lavaSplash(const glm::vec3& org)
 void teleportSplash(const glm::vec3& org)
 {
     const glm::vec3 pale{0.7f, 0.82f, 1.f};
-    make(1,
-         [&](Particle& p, int)
+    makeOne([&](Particle& p, int)
     {
         p.cell     = CellGlow;
         p.additive = true;
@@ -943,8 +941,7 @@ void splash(const glm::vec3& org, const glm::vec3& dir, int count)
     const int   rings     = ringSize <= 0.f ? 0 : s < 0.25f ? 1 : s < 2.f ? 2 : 3;
     for (int i = 0; i < rings; i++)
     {
-        make(1.f,
-             [&](Particle& p, int)
+        makeOne([&](Particle& p, int)
         {
             const float fi   = static_cast<float>(i);
             const float life = (1.3f + 0.35f * fi) * (0.85f + 0.25f * size) * ringSize;
@@ -1951,8 +1948,7 @@ void shellSplash(const glm::vec3& org, const glm::vec3& dir, float strength)
     if (ringSize > 0.f)
     {
         const float ringSpeed = water::rippleSpeed(liquid) * za::clamp(vr_water_splash_ring_speed.value, 0.f, 4.f);
-        make(1.f,
-             [&](Particle& p, int)
+        makeOne([&](Particle& p, int)
         {
             const float life = 0.9f * ringSize;
             p.cell           = CellRing;
@@ -1970,8 +1966,7 @@ void shellSplash(const glm::vec3& org, const glm::vec3& dir, float strength)
     }
 
     // A wisp of foam where it went in (lava: a dark crust), and an ember.
-    make(1.f,
-         [&](Particle& p, int)
+    makeOne([&](Particle& p, int)
     {
         const float life = vrand::range(rng, 1.f, 1.6f);
         p.cell           = CellFoam;
@@ -2112,7 +2107,7 @@ int projectileBubbleTrail(const glm::vec3& from, const glm::vec3& to, float spac
         return 0;
     }
     const glm::vec3 dir  = d / len;
-    const int       n    = za::min(64, static_cast<int>(perLength(len, spacing) * mult));
+    const int       n    = za::min(64, multiplied(perLength(len, spacing)));
     int             made = 0;
     for (int i = 0; i < n && pool.size() < maxParticles; i++)
     {
