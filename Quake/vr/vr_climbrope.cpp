@@ -334,10 +334,11 @@ struct Pusher
 struct RopeScratch
 {
     za::Vector<Pusher> hands;
+    za::Vector<int>    bodies; // the edicts whose box can push a rope, in number order (gatherBodies)
 
     auto members()
     {
-        return mem::list(hands);
+        return mem::list(hands, bodies);
     }
 };
 // seat-shared: scratch
@@ -398,6 +399,7 @@ void placeSolids(Rope& r, int pole)
     }
     if (!whole)
     {
+        scratch.bodies.clear(); // (new edicts: gathered again for the ropes after it in the frame)
         freeSolids(r, pole);
         for (int k = 0; k < n; k++)
         {
@@ -903,6 +905,26 @@ void bodyTouch(Rope& r, const edict_t* e, float h, float dt)
     }
 }
 
+// The edicts whose box can push a rope, into scratch.bodies: one walk of the edicts for all the frame's moving ropes
+// (each walked them all). Only placeSolids changes which they are while the ropes step; disturb reads the rest (freed,
+// their boxes) as it is when it meets them.
+void gatherBodies()
+{
+    if (!scratch.bodies.empty())
+    {
+        return; // (this frame's: serverFrame empties it, and placeSolids where it makes boxes)
+    }
+    for (int num = 1; num < sv.qcvm.num_edicts; num++)
+    {
+        const edict_t* e     = EDICT_NUM(num);
+        const int      solid = static_cast<int>(e->v.solid);
+        if (!e->free && (solid == SOLID_BBOX || solid == SOLID_SLIDEBOX || box3d::isBox3DProp(num)))
+        {
+            scratch.bodies.pushBack(num);
+        }
+    }
+}
+
 // What meets `r` this frame: the bodies (players by their capsules, bodyTouch; monsters, props: their boxes) and the
 // hands. (ropepush) With
 // vr_rope_shapes, Box3D's props by their shapes (not their boxes) and the hands, held weapons and carried things along
@@ -920,7 +942,8 @@ void disturb(Rope& r, float h, float dt)
     const float pad = r.params.thickness * 0.5f + 1.f;
     lo -= glm::vec3{pad};
     hi += glm::vec3{pad};
-    for (int num = 1; num < sv.qcvm.num_edicts; num++)
+    gatherBodies();
+    for (const int num : scratch.bodies)
     {
         edict_t* e = EDICT_NUM(num);
         if (e->free || e->v.absmax[0] < lo.x || e->v.absmin[0] > hi.x || e->v.absmax[1] < lo.y ||
@@ -9136,6 +9159,7 @@ void serverFrame(bool worldRan)
     gatherHands(dt);
     takeLoose();
     touchScratch.cuts.clear();
+    scratch.bodies.clear();
     const bool sleeps = vr_rope_sleep.value != 0.f;
     for (auto& kv : ropes)
     {

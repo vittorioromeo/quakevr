@@ -114,6 +114,8 @@ struct Box3dScratch
     // its loop, when the buffer is free again).
     za::Vector<b3ContactData> braceContacts;
     za::Vector<PropHullKey>   propHullsGone; // the prop hulls' keys let go (trimPropHulls)
+    za::Vector<b3BodyId>      ropeBodies;    // the bodies near a rope, each once (ropeTouchers)
+    za::Vector<int>           ropeNums;      // and their edicts
     auto                      members()
     {
         return qvr::mem::list(propVerts,
@@ -126,7 +128,9 @@ struct Box3dScratch
                               fistPatch,
                               magVerts,
                               braceContacts,
-                              propHullsGone);
+                              propHullsGone,
+                              ropeBodies,
+                              ropeNums);
     }
 };
 extern mem::Scratch<Box3dScratch> scratch;

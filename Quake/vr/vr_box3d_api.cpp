@@ -1657,9 +1657,11 @@ void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out)
     // The props, what the hands carry, the corpses and the chunks (each body once).
     struct Found
     {
-        za::Vector<b3BodyId> bodies;
-        za::Vector<int>      nums;
-    } found;
+        za::Vector<b3BodyId>& bodies;
+        za::Vector<int>&      nums;
+    } found{scratch.ropeBodies, scratch.ropeNums};
+    found.bodies.clear();
+    found.nums.clear();
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits      = catProp | catSolid | catHeld | catCorpse | catChunk;
     b3World_OverlapAABB(world->id,
