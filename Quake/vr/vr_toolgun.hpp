@@ -22,7 +22,7 @@ struct EntityVr;
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "render.h"
 #include "vr_hands.hpp"
 #include "vr_posing.hpp"

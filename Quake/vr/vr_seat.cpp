@@ -62,7 +62,7 @@ bool checkMapReset();
 #include "vr_playergore.hpp"
 #include "vr_pouchitems.hpp"
 #include "vr_view.hpp"
-#include "progs.h"
+#include "edict.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_2.hpp"
 #include "cvars/vr_cvars_weapon.hpp"

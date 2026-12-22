@@ -95,6 +95,7 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "server.h"
 #include "console.h"
 #include "gl_model.h"
@@ -1322,8 +1323,8 @@ void bindBuiltins()
             Sys_Error("VR builtin #%d (%s) collides with an engine builtin", number, b.name);
         }
 
-        qcvm->builtins[number]    = b.func;
-        qcvm->builtin_ext[number] = STD_QC;
+        qcvm->builtins[number]         = b.func;
+        qcvm_priv->builtin_ext[number] = STD_QC;
 
         if (const func_t f = findFunction(b.name))
         {

@@ -25,7 +25,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "vid.h"
 #include "glquake.h"

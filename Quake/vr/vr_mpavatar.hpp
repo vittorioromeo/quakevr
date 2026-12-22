@@ -9,7 +9,7 @@
 #include <glm/vec3.hpp>
 #include "q_defs.h"
 #include "common.h"
-#include "progs.h"
+#include "edict.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_move.hpp"

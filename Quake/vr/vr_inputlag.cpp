@@ -29,7 +29,7 @@
 #include "mathlib.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "vid.h"
 #include "render.h"

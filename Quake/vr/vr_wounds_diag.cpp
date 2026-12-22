@@ -48,7 +48,7 @@
 #include "vr_weather.hpp"
 #include "vr_weather_test.hpp"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 #include "world.h"
 
 #include "Zancle/Base/SizeT.hpp"

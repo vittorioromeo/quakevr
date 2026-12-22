@@ -40,6 +40,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "pr_comp.h"
 #include "progdefs.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "savedata.h"
 #include "server.h"
 #include "console.h"
@@ -173,17 +174,17 @@ static void PR_InitHashTables (void)
 {
 	int i;
 
-	PR_HashInit (&qcvm->ht_fields, qcvm->progs->numfielddefs, "ht_fields");
+	PR_HashInit (&qcvm_priv->ht_fields, qcvm->progs->numfielddefs, "ht_fields"); // QVR: progs_private.h
 	for (i = 0; i < qcvm->progs->numfielddefs; i++)
-		PR_HashAdd (&qcvm->ht_fields, qcvm->fielddefs[i].s_name, i);
+		PR_HashAdd (&qcvm_priv->ht_fields, qcvm->fielddefs[i].s_name, i); // QVR: progs_private.h
 
-	PR_HashInit (&qcvm->ht_functions, qcvm->progs->numfunctions, "ht_functions");
+	PR_HashInit (&qcvm_priv->ht_functions, qcvm->progs->numfunctions, "ht_functions"); // QVR: progs_private.h
 	for (i = 0; i < qcvm->progs->numfunctions; i++)
-		PR_HashAdd (&qcvm->ht_functions, qcvm->functions[i].s_name, i);
+		PR_HashAdd (&qcvm_priv->ht_functions, qcvm->functions[i].s_name, i); // QVR: progs_private.h
 
-	PR_HashInit (&qcvm->ht_globals, qcvm->progs->numglobaldefs, "ht_globals");
+	PR_HashInit (&qcvm_priv->ht_globals, qcvm->progs->numglobaldefs, "ht_globals"); // QVR: progs_private.h
 	for (i = 0; i < qcvm->progs->numglobaldefs; i++)
-		PR_HashAdd (&qcvm->ht_globals, qcvm->globaldefs[i].s_name, i);
+		PR_HashAdd (&qcvm_priv->ht_globals, qcvm->globaldefs[i].s_name, i); // QVR: progs_private.h
 }
 
 /*
@@ -343,9 +344,9 @@ static ddef_t *ED_FindField (const char *name)
 	ddef_t		*def;
 	int			i;
 
-	if (qcvm->ht_fields.capacity > 0)
+	if (qcvm_priv->ht_fields.capacity > 0) // QVR: progs_private.h
 	{
-		int index = PR_HashGet (&qcvm->ht_fields, name);
+		int index = PR_HashGet (&qcvm_priv->ht_fields, name); // QVR: progs_private.h
 		if (index < 0)
 			return NULL;
 		return qcvm->fielddefs + index;
@@ -426,9 +427,9 @@ static ddef_t *ED_FindGlobal (const char *name)
 	ddef_t		*def;
 	int			i;
 
-	if (qcvm->ht_globals.capacity > 0)
+	if (qcvm_priv->ht_globals.capacity > 0) // QVR: progs_private.h
 	{
-		int index = PR_HashGet (&qcvm->ht_globals, name);
+		int index = PR_HashGet (&qcvm_priv->ht_globals, name); // QVR: progs_private.h
 		if (index < 0)
 			return NULL;
 		return qcvm->globaldefs + index;
@@ -456,9 +457,9 @@ static dfunction_t *ED_FindFunction (const char *fn_name)
 	dfunction_t		*func;
 	int				i;
 
-	if (qcvm->ht_functions.capacity > 0)
+	if (qcvm_priv->ht_functions.capacity > 0) // QVR: progs_private.h
 	{
-		int index = PR_HashGet (&qcvm->ht_functions, fn_name);
+		int index = PR_HashGet (&qcvm_priv->ht_functions, fn_name); // QVR: progs_private.h
 		if (index < 0)
 			return NULL;
 		return qcvm->functions + index;
@@ -1221,9 +1222,9 @@ static void ED_RezoneString (string_t *ref, const char *str)
 	if (*ref)
 	{	//if the reference is already a zoned string then free it first.
 		id = -1-*ref;
-		if (id < qcvm->knownzonesize && (qcvm->knownzone[id>>3] & (1u<<(id&7))))
+		if (id < qcvm_priv->knownzonesize && (qcvm_priv->knownzone[id>>3] & (1u<<(id&7)))) // QVR: progs_private.h
 		{	//okay, it was zoned.
-			qcvm->knownzone[id>>3] &= ~(1u<<(id&7));
+			qcvm_priv->knownzone[id>>3] &= ~(1u<<(id&7)); // QVR: progs_private.h
 			buf = (char*)PR_GetString(*ref);
 			PR_ClearEngineString(*ref);
 			Z_Free(buf);
@@ -1246,18 +1247,18 @@ new bytes zeroed), no longer Z_Realloc (archive/ROUND25.md, "Save crash: Z_Reall
 */
 void PR_MarkZonedString (size_t id)
 {
-	if (id >= qcvm->knownzonesize)
+	if (id >= qcvm_priv->knownzonesize)
 	{
 		size_t newsize = (id+32)&~(size_t)7;
-		size_t oldbytes = (qcvm->knownzonesize+7)>>3, newbytes = (newsize+7)>>3;
-		unsigned char *zone = (unsigned char *) realloc (qcvm->knownzone, newbytes);
+		size_t oldbytes = (qcvm_priv->knownzonesize+7)>>3, newbytes = (newsize+7)>>3;
+		unsigned char *zone = (unsigned char *) realloc (qcvm_priv->knownzone, newbytes);
 		if (!zone)
 			Sys_Error ("PR_MarkZonedString: failed on allocation of %i bytes", (int)newbytes);
 		memset (zone + oldbytes, 0, newbytes - oldbytes);
-		qcvm->knownzone = zone;
-		qcvm->knownzonesize = newsize;
+		qcvm_priv->knownzone = zone;
+		qcvm_priv->knownzonesize = newsize;
 	}
-	qcvm->knownzone[id>>3] |= 1u<<(id&7);
+	qcvm_priv->knownzone[id>>3] |= 1u<<(id&7);
 }
 // QVR END
 
@@ -1830,10 +1831,10 @@ void ED_LoadFromFile (const char *data)
 
 void PR_UnzoneAll(void)
 {	//called to clean up all zoned strings.
-	while (qcvm->knownzonesize --> 0)
+	while (qcvm_priv->knownzonesize --> 0) // QVR: progs_private.h
 	{
-		size_t id = qcvm->knownzonesize;
-		if (qcvm->knownzone[id>>3] & (1u<<(id&7)))
+		size_t id = qcvm_priv->knownzonesize; // QVR: progs_private.h
+		if (qcvm_priv->knownzone[id>>3] & (1u<<(id&7)))
 		{
 			string_t s = -1-(int)id;
 			char *ptr = (char*)PR_GetString(s);
@@ -1841,9 +1842,9 @@ void PR_UnzoneAll(void)
 			Z_Free(ptr);
 		}
 	}
-	free(qcvm->knownzone); // QVR: realloc'd (PR_MarkZonedString)
-	qcvm->knownzonesize = 0;
-	qcvm->knownzone = NULL;
+	free(qcvm_priv->knownzone); // QVR: realloc'd (PR_MarkZonedString)
+	qcvm_priv->knownzonesize = 0;
+	qcvm_priv->knownzone = NULL;
 }
 
 /*
@@ -1897,7 +1898,7 @@ void PR_ClearProgs(qcvm_t *vm)
 	PR_SwitchQCVM(vm);
 	PR_ShutdownExtensions();
 
-	free ((void *)qcvm->knownstrings); // QVR: realloc'd (PR_AllocStringSlot)
+	free ((void *)qcvm_priv->knownstrings); // QVR: realloc'd (PR_AllocStringSlot)
 	VR_HeapFree(qcvm->edicts); // ericw -- sv.edicts switched to use malloc()
 	if (qcvm->fielddefs != (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs))
 		VR_HeapFree(qcvm->fielddefs); // QVR: the counted heap (was free/malloc/realloc)
@@ -2090,7 +2091,7 @@ static void PR_InitBuiltins (void)
 		if (func)
 		{
 			qcvm->builtins[def->number] = func;
-			qcvm->builtin_ext[def->number] = def->ext;
+			qcvm_priv->builtin_ext[def->number] = def->ext; // QVR: progs_private.h
 		}
 	}
 
@@ -2428,12 +2429,12 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 		Host_Error ("progs.dat strings go past end of file\n");
 
 	// initialize the strings
-	qcvm->numknownstrings = 0;
-	qcvm->maxknownstrings = 0;
+	qcvm_priv->numknownstrings = 0; // QVR: progs_private.h
+	qcvm_priv->maxknownstrings = 0;
 	qcvm->stringssize = qcvm->progs->numstrings;
-	free ((void *)qcvm->knownstrings); // QVR: realloc'd (PR_AllocStringSlot)
-	qcvm->knownstrings = NULL;
-	qcvm->firstfreeknownstring = NULL;
+	free ((void *)qcvm_priv->knownstrings); // QVR: realloc'd (PR_AllocStringSlot)
+	qcvm_priv->knownstrings = NULL;
+	qcvm_priv->firstfreeknownstring = NULL;
 	PR_SetEngineString("");
 	// QVR: was the defs' and statements' pointers set here (below, by the kind)
 
@@ -2668,28 +2669,30 @@ static int PR_AllocStringSlot (void)
 {
 	ptrdiff_t i;
 
-	if (qcvm->firstfreeknownstring)
+	// QVR BEGIN: progs_private.h
+	if (qcvm_priv->firstfreeknownstring)
 	{
-		i = qcvm->firstfreeknownstring - qcvm->knownstrings;
-		if (i < 0 || i >= qcvm->maxknownstrings)
-			Sys_Error ("PR_AllocStringSlot failed: invalid free list index %" SDL_PRIs64 "/%i\n", (int64_t)i, qcvm->maxknownstrings);
-		qcvm->firstfreeknownstring = (const char **) *qcvm->firstfreeknownstring;
+		i = qcvm_priv->firstfreeknownstring - qcvm_priv->knownstrings;
+		if (i < 0 || i >= qcvm_priv->maxknownstrings)
+			Sys_Error ("PR_AllocStringSlot failed: invalid free list index %" SDL_PRIs64 "/%i\n", (int64_t)i, qcvm_priv->maxknownstrings);
+		qcvm_priv->firstfreeknownstring = (const char **) *qcvm_priv->firstfreeknownstring;
+		// QVR END
 	}
 	else
 	{
-		i = qcvm->numknownstrings++;
-		if (i >= qcvm->maxknownstrings)
+		i = qcvm_priv->numknownstrings++;
+		if (i >= qcvm_priv->maxknownstrings)
 		// QVR BEGIN: realloc() (freed with free()), no longer Z_Realloc (archive/ROUND25.md, "Save crash:...
 		{	// QVR: realloc() (freed with free()), no longer Z_Realloc (archive/ROUND25.md, "Save crash: Z_Realloc"; "norealloc")
-			int newmax = qcvm->maxknownstrings + PR_STRING_ALLOCSLOTS;
+			int newmax = qcvm_priv->maxknownstrings + PR_STRING_ALLOCSLOTS;
 			const char **knownstrings;
 			Con_DPrintf2 ("PR_AllocStringSlot: realloc'ing for %d slots\n", newmax);
-			knownstrings = (const char **) realloc ((void *)qcvm->knownstrings, newmax * sizeof(char *));
+			knownstrings = (const char **) realloc ((void *)qcvm_priv->knownstrings, newmax * sizeof(char *));
 			if (!knownstrings)
 				Sys_Error ("PR_AllocStringSlot: failed on allocation of %d slots", newmax);
-			memset ((void *)(knownstrings + qcvm->maxknownstrings), 0, PR_STRING_ALLOCSLOTS * sizeof(char *));
-			qcvm->knownstrings = knownstrings;
-			qcvm->maxknownstrings = newmax;
+			memset ((void *)(knownstrings + qcvm_priv->maxknownstrings), 0, PR_STRING_ALLOCSLOTS * sizeof(char *));
+			qcvm_priv->knownstrings = knownstrings;
+			qcvm_priv->maxknownstrings = newmax;
 		// QVR END
 		}
 	}
@@ -2703,22 +2706,22 @@ static qboolean PR_IsValidString (const char *p)
 	if (!p)
 		return false;
 	// pointers inside the knownstrings array make up the free list and shouldn't be treated as actual strings
-	d = (uintptr_t) p - (uintptr_t) qcvm->knownstrings;
-	return d >= qcvm->maxknownstrings * sizeof (*qcvm->knownstrings);
+	d = (uintptr_t) p - (uintptr_t) qcvm_priv->knownstrings; // QVR: progs_private.h
+	return d >= qcvm_priv->maxknownstrings * sizeof (*qcvm_priv->knownstrings);
 }
 
 const char *PR_GetString (int num)
 {
 	if (num >= 0 && num < qcvm->stringssize)
 		return qcvm->strings + num;
-	else if (num < 0 && num >= -qcvm->numknownstrings)
+	else if (num < 0 && num >= -qcvm_priv->numknownstrings) // QVR: progs_private.h
 	{
-		if (!qcvm->knownstrings[-1 - num])
+		if (!qcvm_priv->knownstrings[-1 - num]) // QVR: progs_private.h
 		{
 			Host_Error ("PR_GetString: attempt to get a non-existant string %d\n", num);
 			return "";
 		}
-		return qcvm->knownstrings[-1 - num];
+		return qcvm_priv->knownstrings[-1 - num]; // QVR: progs_private.h
 	}
 	else
 	{
@@ -2729,13 +2732,15 @@ const char *PR_GetString (int num)
 
 void PR_ClearEngineString (int num)
 {
-	if (num < 0 && num >= -qcvm->numknownstrings)
+	if (num < 0 && num >= -qcvm_priv->numknownstrings) // QVR: progs_private.h
 	{
 		num = -1 - num;
 		if (qcvm == &sv.qcvm)
 			VR_EdictIndex_StringSlot (num, 0); // QVR
-		qcvm->knownstrings[num] = (const char*) qcvm->firstfreeknownstring;
-		qcvm->firstfreeknownstring = &qcvm->knownstrings[num];
+		// QVR BEGIN: progs_private.h
+		qcvm_priv->knownstrings[num] = (const char*) qcvm_priv->firstfreeknownstring;
+		qcvm_priv->firstfreeknownstring = &qcvm_priv->knownstrings[num];
+		// QVR END
 	}
 }
 
@@ -2758,18 +2763,18 @@ int PR_SetEngineString (const char *s)
 #endif
 	// QVR BEGIN: the slot this pointer had last, if it still has it (a pointer has one slot): the search below walked
 	// thousands of slots for every weapon setting the game's code asks by name (6% of a frame in ad_sepulcher, Quest)
-	if (*hint < qcvm->numknownstrings && qcvm->knownstrings[*hint] == s)
+	if (*hint < qcvm_priv->numknownstrings && qcvm_priv->knownstrings[*hint] == s)
 		return -1 - *hint;
 	// QVR END
-	for (i = 0; i < qcvm->numknownstrings; i++)
+	for (i = 0; i < qcvm_priv->numknownstrings; i++)
 	{
-		if (qcvm->knownstrings[i] == s)
+		if (qcvm_priv->knownstrings[i] == s)
 			return -1 - (*hint = i); // QVR: remembered
 	}
 	// new unknown engine string
 	//Con_DPrintf ("PR_SetEngineString: new engine string %p\n", s);
 	i = PR_AllocStringSlot ();
-	qcvm->knownstrings[i] = s;
+	qcvm_priv->knownstrings[i] = s;
 	*hint = i; // QVR
 	if (qcvm == &sv.qcvm)
 		VR_EdictIndex_StringSlot (i, 0); // QVR: an engine pointer: its text may change
@@ -2795,9 +2800,9 @@ int PR_AllocString (int size, char **ptr)
 	if (!size)
 		return 0;
 	i = PR_AllocStringSlot ();
-	qcvm->knownstrings[i] = (char *)Hunk_AllocName(size, "string");
+	qcvm_priv->knownstrings[i] = (char *)Hunk_AllocName(size, "string"); // QVR: progs_private.h
 	if (ptr)
-		*ptr = (char *) qcvm->knownstrings[i];
+		*ptr = (char *) qcvm_priv->knownstrings[i];
 	if (qcvm == &sv.qcvm)
 		VR_EdictIndex_StringSlot (i, 1); // QVR: written once by its maker (ED_NewString, Box3D's names), then never
 	return -1 - i;
@@ -2829,7 +2834,7 @@ void SaveData_Clear (savedata_t *save)
 // Debug build stops on its assertion.
 static const char *SaveData_KnownString (int i, qboolean warn)
 {
-	const char *str = qcvm->knownstrings[i];
+	const char *str = qcvm_priv->knownstrings[i];
 	uintptr_t u = (uintptr_t) str;
 	if (!PR_IsValidString (str))
 		return NULL;
@@ -2882,7 +2887,7 @@ void SaveData_Fill (savedata_t *save)
 	// QVR END
 
 	/* determine buffer size */
-	size = sizeof (*save->knownstrings) * qcvm->numknownstrings;
+	size = sizeof (*save->knownstrings) * qcvm_priv->numknownstrings; // QVR: progs_private.h
 	size += sizeof (*save->globals) * qcvm->progs->numglobals;
 	size += qcvm->edict_size * qcvm->num_edicts;
 
@@ -2897,7 +2902,7 @@ void SaveData_Fill (savedata_t *save)
 		size += strlen (sv.sound_precache[i]) + 1;
 	// QVR END
 
-	for (i = 0; i < qcvm->numknownstrings; i++)
+	for (i = 0; i < qcvm_priv->numknownstrings; i++)
 	{
 		const char *str = SaveData_KnownString (i, true); // QVR: was the slot read as it was (SaveData_KnownString checks it)
 		if (str)
@@ -2917,8 +2922,8 @@ void SaveData_Fill (savedata_t *save)
 
 	/* known strings (pointers only) */
 	save->knownstrings = (const char **) (save->buffer + ofs);
-	ofs += sizeof (*save->knownstrings) * qcvm->numknownstrings;
-	save->numknownstrings = qcvm->numknownstrings;
+	ofs += sizeof (*save->knownstrings) * qcvm_priv->numknownstrings; // QVR: progs_private.h
+	save->numknownstrings = qcvm_priv->numknownstrings;
 
 	/* globals */
 	save->globals = (float *) (save->buffer + ofs);
@@ -2970,7 +2975,7 @@ void SaveData_Fill (savedata_t *save)
 	// QVR END
 
 	/* known strings (contents) */
-	for (i = 0; i < qcvm->numknownstrings; i++)
+	for (i = 0; i < qcvm_priv->numknownstrings; i++) // QVR: progs_private.h
 	{
 		const char *str = SaveData_KnownString (i, false); // QVR: (above)
 		if (str)

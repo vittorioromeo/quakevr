@@ -32,6 +32,7 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "server.h"
 #include "console.h"
 #include "gl_model.h"
@@ -275,7 +276,7 @@ const char* functionName(func_t id)
     // The VM's name table (pr_edict.c ED_FindFunction: hashed once the progs are loaded): several callers look up by
     // name each step (vr_box3d_step.cpp's callbacks), and the scan over every function's name cost ~0.03 ms a call.
     const auto& vm = *qcvm;
-    if (vm.ht_functions.capacity > 0)
+    if (QCVM_PRIVATE(&vm)->ht_functions.capacity > 0)
     {
         const dfunction_t* f = VR_ED_FindFunction(name);
         return f ? static_cast<func_t>(f - vm.functions) : 0;

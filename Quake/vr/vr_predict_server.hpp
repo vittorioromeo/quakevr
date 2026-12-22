@@ -2,7 +2,7 @@
 #if defined(QVR_CLIENT_TU) || defined(QVR_SHARED_TU)
     #error "Server-only prediction API"
 #endif
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "vr_predict.hpp"
 namespace qvr::predict
