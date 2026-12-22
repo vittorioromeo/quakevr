@@ -34,6 +34,12 @@ inline constexpr float aimTurn = -14.f;
 // Whether pose kind `kind` holds the chainsaw in its right hand alone.
 [[nodiscard]] bool oneHanded(int kind);
 
+// A weapon code (a map's "weapon" key, the toolgun's) of the chainsaw or the drill.
+[[nodiscard]] constexpr bool sawCode(int code)
+{
+    return code == 14 || code == 107;
+}
+
 [[nodiscard]] Times times(int stroke);
 
 // From when on in a stroke its bar cuts (seconds; `t` its phases as played, slowed by the difficulty).

@@ -4,4 +4,4 @@ map vrtesthall
 start 0 -288 25 90
 god
 spawnarmed monster_vr_ogre 14 8 300 0
-hint An ogre with its chainsaw in its right hand and a grenade launcher in its left. Far: it shoots; near: it saws, across, down or straight in. Parry it, pull the saw or the launcher out of its hands, shoot them out: it takes up any weapon lying about.
+hint An ogre with its chainsaw in its right hand and a grenade launcher in its left. Far: it shoots; near: it saws, across, down or straight in. Parry it, pull the saw or the launcher out of its hands, shoot them out: it goes on with what is left, or picks a weapon up.

@@ -1492,6 +1492,10 @@ void agSawOne(edict_t* g, edict_t* gun)
     {
         return false;
     }
+    if (AF(g, vr_ag_act) == agSwing)
+    {
+        return false; // (its other hand's blade swings: any swing's body)
+    }
     edict_t*          other = main ? two : prop;
     const bool        gun   = agHas(other) && agClass(other->v.weapon) != VR_AG_CLASS_MELEE;
     const onesaw::Out o     = agOneSawKeys(g, gun ? other : agWorld());
@@ -1654,6 +1658,13 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     {
         tq.x = tq.x - stance * (1.f - ww) * (1.f - wf); // (its stance, given way to the swing's own turn)
     }
+    AgV sawElbow{0.f, 0.f, 0.f};
+    if (act == agSwing && agOneSaw(g, AFE(g, vr_ag_prop)))
+    {
+        const onesaw::Out o = agOneSawKeys(g, agWorld()); // (its saw held as in its stance, its body from it and back)
+        tq                  = tq + agV(o.torso) * ((1.f - ww) * (1.f - wf));
+        sawElbow            = agV(o.elbow);
+    }
     AGSET(vr_agp_tq, tq);
     draw  = draw * (ww * shoulder * b);
     elbow = agNormalize(elbow) * (0.8f * ww * agMin(1.f, shoulder));
@@ -1666,6 +1677,10 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     {
         AGSET(vr_agp_drawl, agMirror(draw));
         AGSET(vr_agp_ell, agMirror(elbow));
+    }
+    if (!agZero(sawElbow))
+    {
+        AGSET(vr_agp_elr, sawElbow);
     }
     return true;
 }

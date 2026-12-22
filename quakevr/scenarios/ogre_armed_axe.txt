@@ -1,0 +1,8 @@
+# ogre_armed_axe: the armed ogre with the saw and an axe, and one with two axes (ogrearmed)
+title Armed ogres: chainsaw and axe, axe and axe
+map vrtesthall
+start 0 -288 25 90
+god
+spawnarmed monster_vr_ogre 14 2 300 -80
+spawnarmed monster_vr_ogre 2 2 300 80
+hint On your right an ogre with a chainsaw and an axe, on your left one with two axes.

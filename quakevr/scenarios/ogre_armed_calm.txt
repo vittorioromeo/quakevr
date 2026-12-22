@@ -5,8 +5,8 @@ start 0 -288 25 90
 god
 notarget
 spawnarmed monster_vr_ogre 14 8 170 140
-spawnarmed monster_vr_ogre 14 3 170 70
-spawnarmed monster_vr_ogre 107 9 170 0
-spawnarmed monster_vr_ogre 4 0 170 -70
+spawnarmed monster_vr_ogre 14 4 170 70
+spawnarmed monster_vr_ogre 107 11 170 0
+spawnarmed monster_vr_ogre 5 0 170 -70
 spawnarmed monster_vr_ogre -1 0 170 -140
-hint From your left: chainsaw and grenade launcher, chainsaw and shotgun, drill and lightning gun, a double-barrelled shotgun alone, fists.
+hint From your left: chainsaw and grenade launcher, chainsaw and shotgun, drill and thunderbolt, a double-barrelled shotgun alone, fists.

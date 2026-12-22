@@ -7143,7 +7143,8 @@ void VR_AGP_Begin (float act)
 		else if (E (G->self)->vr_ag_prop2)
 		{
 			// hand = self.vr_ag_act_hand == 0 ? 1 : 0;
-			if (E (G->self)->vr_ag_act_hand == 0.0f)
+			const bool blade = qc::VR_AGP_SawsBlade (game::self ()); // (a saw is no blade to swing: the left one's)
+			if (blade || E (G->self)->vr_ag_act_hand == 0.0f)
 			{
 				ternary_77515 = 1.0f;
 			}
@@ -7153,7 +7154,7 @@ void VR_AGP_Begin (float act)
 			}
 			hand = ternary_77515;
 			// if(random() < 0.25)
-			t0 = QI (qbi::random () < 0.25f);
+			t0 = QI (!blade && qbi::random () < 0.25f);
 			if (t0)
 			{
 				// hand = 2;
@@ -7376,6 +7377,13 @@ void VR_AGP_Thrust ()
 	// };
 }
 
+// Humanoid `g_` holds a saw in one hand and a melee weapon in the other.
+bool VR_AGP_SawsBlade (Ent g_)
+{
+	return g_->vr_ag_prop2 && g_->vr_ag_wid == armed::chainsaw && qc::VR_AM_OneSaw (g_->vr_ag_kind) &&
+	       qc::VR_AG_Class (g_->vr_ag_wid2) == armed::classMelee;
+}
+
 // vr_armedgrunt_pose.qc:3180
 void VR_AGP_Attack ()
 {
@@ -7406,6 +7414,11 @@ void VR_AGP_Attack ()
 		t1 = QI (E (E (p)->weaponinst)->wi_clip > 0.0f);
 	}
 	t0 = t0 && QF (t1);
+	if (QI (t0) && qc::VR_AGP_SawsBlade (game::self ()) && qbi::random () < 0.4f)
+	{
+		qc::VR_AGP_Begin (qk::VR_AGP_SWING); // (the ogre's blade in its other hand has its turn)
+		return;
+	}
 	if (QI (t0))
 	{
 		// VR_AGP_Begin(VR_AGP_SAW);

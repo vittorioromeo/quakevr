@@ -201,6 +201,7 @@ void monster_vr_dcrossbow ();
 void monster_vr_hknight ();
 void monster_vr_ogre ();
 bool VR_AM_OneSaw (float kind);
+bool VR_AGP_SawsBlade (game::Ent g_);
 void VR_AM_OgreOwn (game::Ent g_);
 void VR_AM_Spawn (float);
 void VR_AM_ArmAll (float, float, game::Ent, float, float);

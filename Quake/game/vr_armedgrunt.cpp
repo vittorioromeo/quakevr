@@ -2880,9 +2880,9 @@ float VR_AG_PairsFor (Ent g_, float w1, float f1, float w2, float f2)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_PairsFor);
 	float t0, t1, t2;
-	if (qc::VR_AM_OneSaw (E (g_)->vr_ag_kind) && ((w1 == armed::chainsaw) != (w2 == armed::chainsaw)))
+	if (qc::VR_AM_OneSaw (E (g_)->vr_ag_kind) && w1 == armed::chainsaw && w2 != armed::chainsaw)
 	{
-		return G->TRUE_; // (the ogre: its chainsaw or its drill in one hand, any other weapon in the other)
+		return G->TRUE_; // (the ogre: its chainsaw or its drill in its right hand, any other weapon in its left)
 	}
 	// if(VR_AG_Pairs(w1, f1, w2, f2))
 	t0 = qc::VR_AG_Pairs (w1, f1, w2, f2) != 0.0f;
@@ -3040,16 +3040,11 @@ float VR_AG_ArmLeft (Ent g_, float wid, float flags, Ent inst)
 	E (g_)->vr_ag_prop2.set (&qfields::vr_ag_left, 1.0f);
 	// g.vr_ag_prop.vr_ag_left = 0;
 	E (g_)->vr_ag_prop.set (&qfields::vr_ag_left, 0.0f);
-	const float mainWid = E (g_)->vr_ag_wid;
-	const bool sawPair = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind) &&
-	                     ((wid == armed::chainsaw) != (mainWid == armed::chainsaw));
+	const bool sawPair = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind) && E (g_)->vr_ag_wid == armed::chainsaw;
 	if (sawPair)
 	{
-		// (its saw always in its right hand; with a gun in the other it fights as a gun and an axe: VR_AGR_GunAxe)
-		const float other = wid == armed::chainsaw ? mainWid : wid;
-		g_.set (&qfields::vr_ag_gunaxe, qc::VR_AG_Class (other) != armed::classMelee ? 1.0f : 0.0f);
-		E (g_)->vr_ag_prop2.set (&qfields::vr_ag_left, wid == armed::chainsaw ? 0.0f : 1.0f);
-		E (g_)->vr_ag_prop.set (&qfields::vr_ag_left, wid == armed::chainsaw ? 1.0f : 0.0f);
+		// (its saw stays in its right hand; with a gun in the other it fights as a gun and an axe: VR_AGR_GunAxe)
+		g_.set (&qfields::vr_ag_gunaxe, qc::VR_AG_Class (wid) != armed::classMelee ? 1.0f : 0.0f);
 	}
 	// if(g.vr_ag_gunaxe && VR_AG_Class(wid) != VR_AG_CLASS_MELEE && VR_AG_Class(g.vr_ag_wid) == VR_AG_CLASS_MELEE)
 	t0 = QI (!sawPair && E (g_)->vr_ag_gunaxe != 0.0f ? 1.0f : 0.0f);
