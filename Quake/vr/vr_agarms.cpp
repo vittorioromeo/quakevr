@@ -2174,6 +2174,8 @@ void solveCore(SolveJob& j)
     const agbody::Posed& bodyNow     = j.bodyNow;
     Limits limHeld    = lim; // (a hand on a weapon or its grip, a fist: turned out of the torso a little at most)
     limHeld.clearMost = armClearHeldMost;
+    // (the weapons' targets as asked, before retargetGoals moves them: what lodReuse is given on the frames between)
+    const rigpose::Rigid asked[2] = {t.weapon[0], t.weapon[1]};
     // (adrigs2, retarget2: `t` is j.t's; the arm's solve for a hand goal, as below: its clavicle, limits and stretch)
     const Retargeted retargeted = retargetGoals(j.spec,
                                                 *m,
@@ -2807,7 +2809,7 @@ void solveCore(SolveJob& j)
         st->drawnRel[s]      = compose(inverse(C), arms[s].H);
         st->haveDrawn[s]     = true;
         lod.solvedClav[s]    = arms[s].K;
-        lod.solvedTarget[s]  = t.weapon[s];
+        lod.solvedTarget[s]  = asked[s];
     }
     // (vr_agarms_lod: this solve kept for the frames that reuse it)
     lod.solved      = out;
@@ -2820,7 +2822,7 @@ void solveCore(SolveJob& j)
         {
             const bool            held    = out.on[s] && t.goal[s] == Goal::Frame;
             const bool            onRight = s == 1 && !out.on[1] && (out.held2 || out.cupped) && out.on[0];
-            const rigpose::Rigid& by      = held ? t.weapon[s] : onRight ? t.weapon[0] : C;
+            const rigpose::Rigid& by      = held ? asked[s] : onRight ? asked[0] : C;
             still[s]                      = rigpose::apply(inverse(by), out.hand[s].pos);
             still[2 + s]                  = rigpose::apply(inverse(C), out.elbow[s]);
         }
