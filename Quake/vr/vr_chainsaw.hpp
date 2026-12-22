@@ -23,6 +23,11 @@
 #include "Zancle/Base/IntTypes.hpp"
 
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::view
 {
 struct ViewEntity;
@@ -34,7 +39,7 @@ namespace qvr::chainsaw
 void init(); // commands (vr_chainsaw_fit)
 
 // Once per frame, as the view is set up, after the weapons and the flashlight are placed: the cord, the pull.
-void setupView(const hands::State& s);
+void setupView(const SeatStep& own, const hands::State& s);
 
 // The cord and the handle in the hand, in each eye's opaque scene: lit, depth-tested.
 void drawOpaque();

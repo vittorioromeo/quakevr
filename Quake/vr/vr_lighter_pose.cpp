@@ -1,5 +1,6 @@
 #include "q_types.h"
 #include "keys_seat.h"
+#include "vr_framestep.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -237,11 +238,9 @@ void drawOther(const glm::vec3& origin, const glm::quat& rot, int frame, view::V
     ve.lightMod      = glm::vec3{1.f};
 }
 
-void setupView(const hands::State& s, view::ViewEntity& ve)
+void setupView(const SeatStep&, const hands::State& s, view::ViewEntity& ve)
 {
-    Chain& c = chain();
-    if (c.updated == host_framecount)
-        return;
+    Chain& c  = chain();
     c.updated = host_framecount;
     glm::vec3 p;
     glm::quat q;

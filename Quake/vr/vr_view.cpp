@@ -7124,6 +7124,11 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         seatView().ownAdded       = 0;
         return;
     }
+    // What moves on in this pass: the seat's own (null when its view is set up again in the same frame), and what all
+    // the seats share (null but in the frame's first pass to get here).
+    const SeatStep* const  own   = pass.seatStep();
+    const WorldStep* const world = pass.worldStep();
+
     seatView().drawnFrom      = s.playerOrigin; // (mpsmooth: netDrawnShift)
     seatView().drawnFromValid = true;
 
@@ -7343,7 +7348,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         }
     }
     // The guns not in a hand (holstered, lying round) show their screens (queued once a frame).
-    const bool idleTexts = pass.seatStep() != nullptr;
+    const bool idleTexts = own != nullptr;
     {
         QVR_PROFILE("view holsters");
         setupHolsters(s, idleTexts);
@@ -7362,7 +7367,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     }
     {
         QVR_PROFILE("view powerups");
-        powerupGlow(pass.seatStep(), s); // the power-ups' glows and lights (Quad, pentagram, biosuit)
+        powerupGlow(own, s); // the power-ups' glows and lights (Quad, pentagram, biosuit)
     }
     {
         QVR_PROFILE("view gadget");
@@ -7374,17 +7379,27 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     }
     {
         QVR_PROFILE("view gadget touches");
-        gadgetTouches(pass.seatStep(), s, posingNow); // the screen tap and the side button, against the gadget and hands just drawn
+        gadgetTouches(own, s, posingNow); // the screen tap and the side button, against the gadget and hands just drawn
     }
     {
         QVR_PROFILE("view gear");
         entities().gearMount[0].visible = entities().gearMount[1].visible = false;
-        flashlight::setupView(s, entities().flashlight);
-        lighter::update(s);
-        lighterpose::setupView(s, entities().lighter);
-        chainsaw::setupView(s); // the chainsaw's starter cord (vr_chainsaw.cpp)
-        drill::viewFrame();     // the drill grinding a wall: its debris (vr_drill.cpp)
-        drillsound::frame();    // its motor and its grind (vr_drillsound.cpp)
+        if (own)
+        {
+            flashlight::setupView(*own, s, entities().flashlight);
+            lighter::update(*own, s);
+            lighterpose::setupView(*own, s, entities().lighter);
+            chainsaw::setupView(*own, s); // the chainsaw's starter cord (vr_chainsaw.cpp)
+        }
+        drill::viewFrame(); // the drill grinding a wall: its debris (vr_drill.cpp)
+        if (world)
+        {
+            drillsound::step(*world);
+        }
+        if (own)
+        {
+            drillsound::frame(*own); // its motor and its grind (vr_drillsound.cpp)
+        }
         setupSawHandle();
         for (int hand = 0; hand < 2; hand++)
         {
@@ -7401,9 +7416,15 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     }
     {
         QVR_PROFILE("view blood shock smoke");
-        dripBlood(s);
-        shock::frame(s);   // the lightning gun in water's arcs and flash (vr_lg_water)
-        smoulder::frame(); // smoke off the bodies the lightning struck or fire burnt (vr_smoulder)
+        if (own)
+        {
+            dripBlood(*own, s);
+            shock::frame(*own, world, s); // the lightning gun in water's arcs and flash (vr_lg_water)
+        }
+        if (world)
+        {
+            smoulder::frame(*world); // smoke off the bodies the lightning struck or fire burnt (vr_smoulder)
+        }
         const int   viewSeat = CL_SeatIndex();
         const float darkness = lowceil::frame(viewSeat, s);
         comfortfade::frame(V_SeatViewOf(viewSeat)->comfort, darkness);
@@ -7646,19 +7667,17 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     // The screen may be redrawn more than once per frame (a modal dialog): the entities added only once, for each seat
     // (its own hands, weapons and body in its view). What the seats share moves on once a frame, with the world's step,
     // and is drawn into every seat's scene.
-    const SeatStep* const own = pass.seatStep();
     if (!own)
     {
         return;
     }
     lighter::flame();
     qvr::dynamite::frame(); // after carried props follow the drawn hands, once per seat
-    const WorldStep* const world = pass.worldStep();
 
     // The muzzle flashes on the weapons as drawn now (vr_weaponfx.cpp).
     {
         QVR_PROFILE("view muzzle flashes");
-        weaponfx::frame(entities().weapon, entities().muzzleFlash, entities().enemyFlash);
+        weaponfx::frame(*own, world, entities().weapon, entities().muzzleFlash, entities().enemyFlash);
         gunsfx::frame(); // the shots' haptic punches' tails
         // Incandescent blades and hot barrels: their light, embers and trails from the weapons as drawn now (not before
         // the view entities are set up: a frame behind, they trailed the gun turning or moving with the stick).
@@ -7724,7 +7743,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         {
             blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
         }
-        explosiondebris::frame(); // (each seat's own glows)
+        explosiondebris::frame(*own); // (each seat's own glows)
         {
             QVR_PROFILE("rubble");
             if (world)

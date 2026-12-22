@@ -1,3 +1,4 @@
+#include "vr_framestep.hpp"
 #include "vr_geomod_replay.hpp"
 // vr_drillsound.cpp -- the drill's motor and its bit's grind on a wall (vr_drillsound.hpp).
 
@@ -80,13 +81,13 @@ struct Voice
     double     runningSince{-1e9};
     double     traced{-1e9};
     double     lastTime{-1.0}; // (cl.time as last driven)
-    int        frame{-1};      // (host_framecount as last driven)
+    bool       live{false};    // driven since it last fell silent
+    bool       driven{false};  // ... and in this frame
 };
 
 struct DrillsoundState
 {
     sfx_t* sfx[LayerCount]{};
-    int    frame{-1}; // the last frame the drills were heard (frame)
     float  peakLevel[LayerCount]{};
     float  peakLoad{0.f};
     int    remoteFrames{0};
@@ -219,9 +220,9 @@ void lookAtWall(Voice& v, const view::ViewEntity& ve, int flags)
 // player's at his drill.
 void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, bool on)
 {
-    const float dt     = v.lastTime >= 0.0 ? za::clamp(static_cast<float>(cl.time - v.lastTime), 0.f, 0.1f) : 0.f;
-    v.lastTime         = cl.time;
-    v.frame            = host_framecount;
+    const float dt = v.lastTime >= 0.0 ? za::clamp(static_cast<float>(cl.time - v.lastTime), 0.f, 0.1f) : 0.f;
+    v.lastTime     = cl.time;
+    v.live = v.driven  = true;
     const bool drill   = on && ve && (flags & flagDrill);
     const bool running = drill && (flags & flagRunning);
     const bool chain   = running && (flags & flagChain);
@@ -311,27 +312,29 @@ void prepare()
 
 // Each local player's view drives his own two drills, and any other player's (a remote one's, a bot's) that it draws
 // and no other view has driven this frame: a drill has one voice, stepped once a frame, however many views hear it.
-void frame()
+void step(const WorldStep&)
 {
-    if (st.frame != host_framecount)
+    // A drill nobody drove last time (its player gone, out of sight) falls silent.
+    for (int p = 1; p <= MAX_SCOREBOARD; p++)
     {
-        // The frame's first view: a drill nobody drove last time (its player gone, out of sight) falls silent.
-        for (int p = 1; p <= MAX_SCOREBOARD; p++)
+        for (int h = 0; h < 2; h++)
         {
-            for (int h = 0; h < 2; h++)
+            Voice& v = voices[p][h];
+            if (v.live && !v.driven)
             {
-                if (Voice& v = voices[p][h]; v.frame >= 0 && v.frame != st.frame)
+                for (int l = 0; l < LayerCount; l++)
                 {
-                    for (int l = 0; l < LayerCount; l++)
-                    {
-                        stopLayer(v, p, h, l);
-                    }
-                    v = Voice{};
+                    stopLayer(v, p, h, l);
                 }
+                v = Voice{};
             }
+            v.driven = false;
         }
-        st.frame = host_framecount;
     }
+}
+
+void frame(const SeatStep&)
+{
     const bool on = vr_drill_sound_old.value == 0.f && cls.signon == SIGNONS && !cl.paused && cl.viewentity > 0;
     if (cl.viewentity <= 0 || cl.viewentity > MAX_SCOREBOARD)
     {
@@ -360,7 +363,7 @@ void frame()
             const view::ViewEntity* ve = av && av->valid && mpavatar::drawnNow(p) ? mpavatar::drawnWeapon(p, h) : nullptr;
             const bool drawn = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill) &&
                                av->look[h].has(VrGunLook::gunBit);
-            if (!drawn || v.frame == host_framecount)
+            if (!drawn || v.driven)
             {
                 continue;
             }

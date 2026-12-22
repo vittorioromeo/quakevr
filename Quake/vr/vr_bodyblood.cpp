@@ -1,5 +1,6 @@
 // vr_bodyblood.cpp -- see vr_bodyblood.hpp.
 
+#include "vr_framestep.hpp"
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bodyblood.hpp"
@@ -110,7 +111,6 @@ struct Emitter
     float            burst      = 0.f;     // a recent hit: more drops, fading
     int              lastHealth = 0;
     double           lastTime   = -1.0;
-    int              lastFrame  = -1;
     const qmodel_t*  lastWorld  = nullptr;
     double           lastMark{-1.0};
     lightcache_t     shadeLight{};
@@ -385,14 +385,9 @@ void draw(Emitter& emitter, const hands::State& s)
 
 } // namespace
 
-void update(const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage)
+void update(const SeatStep& own, const hands::State& s, const avatar::HandPose* const drawnHands[2], int damage)
 {
-    auto& emitter = currentEmitter();
-    if (host_framecount == emitter.lastFrame)
-    {
-        return; // once per frame, however often the view is set up
-    }
-    emitter.lastFrame = host_framecount;
+    Emitter& emitter = emitters.get(own.ctx());
 
     if (!vr_body_blood.value || cl.worldmodel != emitter.lastWorld)
     {

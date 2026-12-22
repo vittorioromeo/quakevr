@@ -11,6 +11,12 @@
 // one-shots (the start, the bind, the stop) and the loop of the bit in a body. Tunables: Debug > Tunables > Weapons >
 // Drill Sound (vr_drillsnd_*); vr_drill_sound_old 1: none of it (the old synthesised loops, the game's).
 
+namespace qvr
+{
+class SeatStep;
+class WorldStep;
+} // namespace qvr
+
 namespace qvr::drillsound
 {
 
@@ -33,7 +39,8 @@ inline constexpr int channelBase = 1020;
 // The map's load (vr_main.cpp's prepare list): the layers' sounds.
 void prepare();
 // Once a local player's view a frame, after its weapons are placed (vr_view.cpp, beside drill::viewFrame).
-void frame();
+void step(const WorldStep& world); // the frame's, before the seats': a drill nobody drove last time falls silent
+void frame(const SeatStep& own);
 
 // How hard the wall loads player entity `ent`'s drill in `hand` (0 free .. 1 pushed deep: the motor bogs down with it).
 [[nodiscard]] float loadOf(int ent, int hand);

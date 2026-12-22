@@ -6,6 +6,11 @@
 // of the body as drawn now, so they follow it as it moves, dies and lies as a ragdoll (vr_particles.cpp smoulderSmoke).
 #pragma once
 
+namespace qvr
+{
+class WorldStep;
+}
+
 namespace qvr::smoulder
 {
 // Lightning struck entity `num` (each hit's arcs or its lasting shock): it smokes vr_smoulder_time s from now.
@@ -17,7 +22,7 @@ void burning(int num, float left, bool doused);
 // numbers into `out`, how many returned. vr_amb_fx.cpp's embers rise off them.
 int burningNow(int* out, int max);
 // Once a frame (the view setup): the smoke due from each smouldering body.
-void frame();
+void frame(const WorldStep& step);
 // Forgets them all (a new map, a disconnect).
 void clear();
 // vr_smoulder_info: the smouldering bodies, how much each smokes, the wisps made since the last print;

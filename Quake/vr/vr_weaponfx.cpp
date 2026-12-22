@@ -1,5 +1,6 @@
 // vr_weaponfx.cpp -- see vr_weaponfx.hpp.
 
+#include "vr_framestep.hpp"
 #include "vr_revspin.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -179,8 +180,6 @@ constexpr int maxTracers = 128; // two hands of super shotgun pellets and a room
 Tracer        tracers[maxTracers];
 int           nextTracer  = 0;
 int           liveTracers = 0;
-
-int lastFrame[MAX_SPLITSEATS]{-1, -1, -1, -1}; // by seat (CL_SeatIndex)
 
 // Visual randomness (no sequence that matters): 0..1.
 unsigned seed = 0x2545F491u;
@@ -1210,21 +1209,16 @@ void adGunBurst(const view::ViewEntity& w, int slot, const adguns::FireFeel& fee
 }
 } // namespace
 
-void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2], view::ViewEntity (&enemies)[maxEnemyFlashes])
+void frame(const SeatStep&  own,
+           const WorldStep* world,
+           const view::ViewEntity (&weapons)[2],
+           view::ViewEntity (&flashes)[2],
+           view::ViewEntity (&enemies)[maxEnemyFlashes])
 {
-    const int seat = CL_SeatIndex();
-    if (lastFrame[seat] == host_framecount)
-    {
-        return;
-    }
+    const int seat = own.ctx().index();
     // Splitscreen: each seat places its own flashes; what is shared, and the guns' smoke and heat (vr_gunfx.cpp: one
-    // player's hands), runs in the frame's first seat's pass.
-    bool runs = true;
-    for (const int done : lastFrame)
-    {
-        runs = runs && done != host_framecount;
-    }
-    lastFrame[seat] = host_framecount;
+    // player's hands), runs with the world's step.
+    const bool runs = world != nullptr;
     QVR_PROFILE("weapon fx");
 
     // The held guns' poses with their models' own kick out (a model read again: cut again).

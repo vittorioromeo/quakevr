@@ -1,3 +1,4 @@
+#include "vr_framestep.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_solo.hpp"
 #include "q_types.h"
@@ -562,7 +563,6 @@ struct FlashlightState
     // body, vr_body_collide; out of models; knocked, shaken): what a press is judged on, so what lights the lamp too.
     hands::State            game;
     int                     gameFrame{-1};
-    int                     viewFrame{-1};      // the frame setupView last ran in (once a frame)
     int                     viewGeneration{-1}; // the map's (worldGeneration) setupView last saw
     const view::ViewEntity* model{nullptr}; // the torch's drawn model (setupView): its lit lens goes with it (drawLens)
     int                     lensFrame{-100}; // the frame drawLens last drew the lit lens in (vr_flashlight_probe)
@@ -2813,14 +2813,8 @@ void noteGameHands(const hands::State& s)
     st().gameFrame = host_framecount;
 }
 
-void setupView(const hands::State& s, view::ViewEntity& ve)
+void setupView(const SeatStep&, const hands::State& s, view::ViewEntity& ve)
 {
-    int& lastFrame = st().viewFrame;
-    if (lastFrame == host_framecount)
-    {
-        return; // once per frame, however often the view is set up
-    }
-    lastFrame  = host_framecount;
     st().model = &ve;
     // The hands the game reads (the drawn `s` may be pushed out of the body, round the lamp on it): what lights the
     // lamp and what a press is judged on; their speed too (a drawn hand let go by the body jumps).

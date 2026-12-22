@@ -11,6 +11,7 @@
 #include "cvar.h"
 #include "cmd.h"
 #include "console.h"
+#include "client.h"
 #include "wad.h"
 #include "screen.h"
 #include "draw.h"
