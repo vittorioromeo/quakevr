@@ -349,7 +349,7 @@ constexpr Rule rules[] = {
 [[nodiscard]] bool isTargetCategory(const char* category)
 {
     return ZA_STRSTR(category, "target") || ZA_STRSTR(category, "swapchain") || ZA_STRSTR(category, "post:") ||
-           ZA_STRSTR(category, "shadows") || ZA_STRSTR(category, "gates");
+           ZA_STRSTR(category, "shadow atlases") || ZA_STRSTR(category, "gates");
 }
 
 [[nodiscard]] const char* categoryOf(const Object& o)

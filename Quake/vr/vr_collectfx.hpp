@@ -46,8 +46,6 @@ void clear();
 // One of the copies: how much it is shrunk, about its origin (vr_render.cpp); 1 otherwise.
 [[nodiscard]] float shrink(const entity_t* e);
 
-[[nodiscard]] int liveCount();
-
 // A shell is still being drawn sliding into chamber `chamber` of the heavy revolver in `hand` (vr_reload_insert_time,
 // game time): the chamber's own shell shows only when it ends (vr_view.cpp setupRevolverParts).
 [[nodiscard]] bool chamberFilling(int hand, int chamber);

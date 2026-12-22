@@ -548,9 +548,10 @@ void precache()
     {
         g = Indices{};
     }
-    state.plants   = Indices{};
-    state.thuds    = Indices{};
-    state.ropeCuts = Indices{};
+    state.plants    = Indices{};
+    state.thuds     = Indices{};
+    state.ropeCuts  = Indices{};
+    state.wallKicks = Indices{};
     if (!progs::bindings().isVrProgs || sv.state != ss_loading)
     {
         return;

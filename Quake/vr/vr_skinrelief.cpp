@@ -784,8 +784,17 @@ extern "C" byte* VR_SkinRelief(gltexture_t* glt, byte* data)
     }
     else if (pendingUnits > 0.f)
     {
-        mapUnits[mapUnitsNext] = {glt, units};
-        mapUnitsNext           = (mapUnitsNext + 1) % (int)countof(mapUnits);
+        int at = 0; // (its entry of before, or of the texture that had its place: one a texture, the newest)
+        while (at < (int)countof(mapUnits) && mapUnits[at].glt != glt)
+        {
+            at++;
+        }
+        if (at == (int)countof(mapUnits))
+        {
+            at           = mapUnitsNext;
+            mapUnitsNext = (mapUnitsNext + 1) % (int)countof(mapUnits);
+        }
+        mapUnits[at] = {glt, units};
     }
 
     int                mw = 0, mh = 0;

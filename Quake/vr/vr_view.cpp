@@ -1299,9 +1299,13 @@ bool view::heldWeaponLine(int hand, glm::vec3& handle, glm::vec3& tip)
 
 bool view::heldWeaponPoint(int hand, float fraction, float cm, glm::vec3& out)
 {
+    if (hand < 0 || hand > 1)
+    {
+        return false;
+    }
     const view::ViewEntity& w    = entities().weapon[hand];
     const int               slot = weapons::slotForModel(w.ent.model);
-    if (hand < 0 || hand > 1 || !w.ent.model || w.ent.model->type != mod_alias || slot < 0 || slot == weapons::fistSlot())
+    if (!w.ent.model || w.ent.model->type != mod_alias || slot < 0 || slot == weapons::fistSlot())
     {
         return false;
     }
@@ -7772,9 +7776,9 @@ extern "C" void VR_SetupViewEntities()
         bloodstream::frame(sharedOnce);
         stumpjet::frame(ctx, sharedOnce);    // the stumps' jets (vr_stumpjet.cpp)
         gorestrands::frame(ctx, sharedOnce); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
+        goresound::frame(ctx, sharedOnce); // the streams' splatter; each player's wet steps, gibs taken (vr_goresound.cpp)
         if (sharedOnce)
         {
-            goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
             grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
             weather::frame();     // the rain's shelter after a carve, its sounds (vr_weather.cpp)
             ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
@@ -7782,6 +7786,7 @@ extern "C" void VR_SetupViewEntities()
     }
     if (!sharedOnce)
     {
+        drips::frame(ctx, false, s.head); // (their own hands', body's and weapons')
         return;
     }
 
@@ -7802,8 +7807,8 @@ extern "C" void VR_SetupViewEntities()
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.
     QVR_PROFILE("view wounds");
     wounds::frame();
-    drips::frame(s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
-    playergore::frame();  // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
+    drips::frame(ctx, true, s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
+    playergore::frame();             // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
 }
 
 // vr_attach_report (vr_view_diag.cpp): every attachment drawn last frame, a line each, then the count (mp_test.py attach).

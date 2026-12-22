@@ -19,6 +19,7 @@
 #include "render.h"
 
 #include "vr_mem.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_walltorch.hpp"
 
 namespace qvr::hot
@@ -34,6 +35,7 @@ struct Track
     double    seen{-1.0};       // cl.time last seen
     double    stillSince{-1.0}; // cl.time it came to rest (moved under 1 u since)
     bool      moved{false};     // it has moved since it was first seen
+    int       round{0};         // State::round it was last gathered in (one player's entities, then the next's: once)
 };
 
 struct TestThing
@@ -50,6 +52,7 @@ struct State
     Track                 testTracks[8];
     za::Vector<TestThing> tests;
     int                   frame{-1}; // host_framecount gathered at
+    int                   round{0};  // gatherings so far
     double                time{-1.0};
 };
 // seat-shared: one world's hot things (the seats see the same entities).
@@ -116,14 +119,14 @@ void add(const qmodel_t*  model,
     st.sources.pushBack(s);
 }
 
-void gather(const double now)
+// The hot things the current seat's client draws, those another's gave already left out.
+void gatherSeen(const double now)
 {
-    st.sources.clear();
-    st.time = now;
     if (!cl.worldmodel)
     {
         return;
     }
+    const za::SizeT before = st.sources.size(); // (the other players')
     if (st.tracks.size() < static_cast<za::SizeT>(cl_max_edicts))
     {
         st.tracks.resize(static_cast<za::SizeT>(cl_max_edicts), Track{});
@@ -139,6 +142,15 @@ void gather(const double now)
         const int   num   = isEnt ? static_cast<int>(e - cl_entities) : -1;
         const float scale = e->scale ? ENTSCALE_DECODE(e->scale) : 1.f;
         Track       loose; // (a temporary entity: no track, never moving or lying)
+        if (num >= 0)
+        {
+            Track& t = st.tracks[static_cast<za::SizeT>(num)];
+            if (t.round == st.round)
+            {
+                continue;
+            }
+            t.round = st.round;
+        }
         add(e->model,
             e->model->name,
             glm::vec3{e->origin[0], e->origin[1], e->origin[2]},
@@ -147,7 +159,29 @@ void gather(const double now)
             num,
             num >= 0 ? st.tracks[static_cast<za::SizeT>(num)] : loose,
             now);
+        for (za::SizeT k = 0; num < 0 && k < before && before < st.sources.size(); ++k)
+        {
+            // (each client has its own copy of a temporary entity, a map's flame: one is enough)
+            if (st.sources[k].kind == st.sources.back().kind && glm::distance(st.sources[k].at, st.sources.back().at) < 1.f)
+            {
+                st.sources.popBack();
+                break;
+            }
+        }
     }
+}
+
+// Every local player's (a fire only the second one sees burns what is beside it too).
+void gather(const double now)
+{
+    st.sources.clear();
+    st.time = now;
+    st.round++;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        const seat::Scope scope{ctx.mutableSeat()};
+        gatherSeen(now);
+    });
     for (za::SizeT i = 0; i < st.tests.size() && i < 8; ++i)
     {
         const TestThing& t = st.tests[i];
