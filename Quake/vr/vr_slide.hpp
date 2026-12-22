@@ -224,7 +224,7 @@ struct StickGesture
 };
 [[nodiscard]] bool stickDown(StickGesture& g, const glm::vec2& st, bool allowed, bool& started);
 
-// VR_Init: vr_slide_test.
+// VR_ClientInit: vr_slide_test.
 void init();
 // Every frame (vr_input.cpp): the running test.
 void frame();

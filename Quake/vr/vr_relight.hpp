@@ -27,7 +27,7 @@ bool firstStart();
 // map in play reloaded.
 void poll();
 
-// VR_Shutdown: the light processes still running stopped, their half-made files removed (the maps done are kept).
+// VR_ClientShutdown: the light processes still running stopped, their half-made files removed (the maps done are kept).
 void shutdown();
 
 // A relighting (one map or a batch) is running.

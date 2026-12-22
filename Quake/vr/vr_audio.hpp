@@ -348,7 +348,7 @@ void test_f();
 // The output stage's own test (vr_audiotest_out.cpp): vr_snd_outtest.
 void outTest_f();
 
-// VR_Init (the commands), VR_Shutdown (Steam Audio's objects, the library).
+// VR_ClientInit (the commands), VR_ClientShutdown (Steam Audio's objects, the library).
 void init();
 void carveTest_f(); // vr_geomodaudio_test on an interactive host
 void shutdown();

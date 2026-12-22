@@ -956,7 +956,7 @@ void bodyLightCheck_f();
 void dumpView_f();
 
 // The view's debug and test commands (vr_view_diag.cpp: vr_dumpview, vr_grasp_*, vr_ragdoll_hand_probe,
-// vr_model_reload, vr_anchor_where, vr_weapon_hotspot_here, vr_hotspot_fit), registered (VR_Init).
+// vr_model_reload, vr_anchor_where, vr_weapon_hotspot_here, vr_hotspot_fit), registered (VR_ClientInit).
 void registerDiagCommands();
 
 // vr_pose_check (vr_posing.cpp): the hand holding the weapon now (`weaponTarget`: the weapon hand; else the other hand,

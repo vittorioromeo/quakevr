@@ -41,7 +41,7 @@
 namespace qvr::flatsight
 {
 
-// VR_Init (through flatplay::init): the vr_flat_aim command.
+// VR_ClientInit (through flatplay::init): the vr_flat_aim command.
 void init();
 
 // flatplay::frame: the mouse wheel's button edge (K_MOUSE3), once a frame.

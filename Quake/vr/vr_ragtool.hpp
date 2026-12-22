@@ -19,7 +19,7 @@ namespace qvr::ragtool
 [[nodiscard]] int  ownerSeat(); // -1 without a virtual hand
 // -ragtool was given (vr_flatplay.cpp: it implies -flatscreenmode).
 [[nodiscard]] bool flagGiven();
-// VR_Init: reads the flag, registers the commands.
+// VR_ServerInit: reads the flag, registers the commands.
 void init();
 // The server's frame (vr_box3d_step.cpp, with ragtest::frame): the behaviour under way's next step, the hand, the log.
 void serverFrame();

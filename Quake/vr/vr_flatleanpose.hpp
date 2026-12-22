@@ -17,7 +17,7 @@
 namespace qvr::flatleanpose
 {
 
-// VR_Init (through flatplay::init): the command.
+// VR_ClientInit (through flatplay::init): the command.
 void init();
 
 // Every frame flatscreen play runs (flatplay::frame): the test's next step, when one runs.

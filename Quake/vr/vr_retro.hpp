@@ -59,7 +59,7 @@ constexpr int categoryCount = static_cast<int>(Category::Count);
 constexpr int bodyPartCount = 4;
 constexpr int paramCount    = static_cast<int>(Param::Count);
 
-// VR_Init: the categories' and the editor's cvars and the commands (vr_retro_reset, vr_retro_list, vr_retro_pick,
+// VR_ClientInit: the categories' and the editor's cvars and the commands (vr_retro_reset, vr_retro_list, vr_retro_pick,
 // vr_retro_override, vr_retro_overrides_reload).
 void registerCvars();
 

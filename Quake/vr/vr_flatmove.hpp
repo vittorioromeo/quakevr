@@ -28,7 +28,7 @@ struct Seat;
 namespace qvr::flatmove
 {
 
-// VR_Init: the cvars' commands (+flatleanleft, ..., vr_flatslide_selftest, vr_flatslide_test, vr_flatlean_test,
+// VR_ClientInit: the cvars' commands (+flatleanleft, ..., vr_flatslide_selftest, vr_flatslide_test, vr_flatlean_test,
 // vr_flatmove_status).
 void init();
 

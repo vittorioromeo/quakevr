@@ -15,7 +15,7 @@
 namespace qvr::detail
 {
 
-// VR_Init: the vr_detail_reload command.
+// VR_ClientInit: the vr_detail_reload command.
 void init();
 
 // A map's load (VR_NewMap): detail.cfg read for it and the images' array made, as VR_DetailView would in the first frame.

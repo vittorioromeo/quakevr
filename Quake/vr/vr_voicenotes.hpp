@@ -54,7 +54,7 @@ void                wantMicLevel();
 [[nodiscard]] bool mouth(glm::vec3& at, glm::vec3& facing);
 
 void shutdown();
-// Waits for the files still being saved on the pool (notes' sounds, screenshots) and reports them (VR_Shutdown).
+// Waits for the files still being saved on the pool (notes' sounds, screenshots) and reports them (VR_ClientShutdown).
 void finishWrites();
 
 // A menu note: the note icon on each row at developer level (vr_menu.cpp) records one, tagged with that screen and

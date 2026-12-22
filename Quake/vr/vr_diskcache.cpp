@@ -1056,7 +1056,7 @@ extern "C" void VR_NoteModelLoad(const char* name, double seconds)
     Con_DPrintf("model loaded in play: %s, %.1f ms\n", name, ms);
 }
 
-// The files still being written finished (VR_Shutdown, before the pool goes).
+// The files still being written finished (VR_ServerShutdown, before the pool goes).
 extern "C" void VR_TexCacheFinishWrites(void)
 {
     writes.finish();

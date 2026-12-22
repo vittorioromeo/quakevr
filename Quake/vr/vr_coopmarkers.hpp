@@ -15,7 +15,7 @@
 namespace qvr::coopmarkers
 {
 
-// VR_Init: the report and the test's commands.
+// VR_ClientInit: the report and the test's commands.
 void init();
 
 // Once a frame (vr_main.cpp, after text3d::clear): in a headset, the markers queued for this frame's eyes; the test's step.

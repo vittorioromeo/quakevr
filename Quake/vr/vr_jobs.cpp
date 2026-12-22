@@ -752,7 +752,7 @@ void parallelFor(Site& site, za::SizeT count, za::SizeT chunk, FunctionRef<void(
         p->parallelFor(count, chunk, body, split && parallel(), &site);
         return;
     }
-    // No pool (before VR_Init, after VR_Shutdown): the caller alone, as Pool's serial path.
+    // No pool (before VR_ServerInit, after VR_ServerShutdown): the caller alone, as Pool's serial path.
     if (count == 0)
     {
         return;

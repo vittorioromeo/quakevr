@@ -13,7 +13,7 @@ namespace qvr::obs
 
 void registerCommands(); // vr_obs_status, vr_obs_toggle, vr_obs_connect, vr_obs_request
 void poll();             // each frame (VR_HostFrameEnd): the menus' state to the thread, its answers back
-void finish();           // the thread stopped and joined (VR_StopDownloads: before the engine's winsock goes)
+void finish();           // the thread stopped and joined (VR_ClientStopDownloads: before the engine's winsock goes)
 
 // The menus' sidebar button (vr_menuui.cpp, menulayout): whether it shows, its label (15 letters at most: "OBS: Idle",
 // "OBS: 00:12:34" while recording), and whether OBS is recording (its light). Main thread, no allocation.

@@ -31,7 +31,7 @@
 namespace qvr::hull
 {
 
-// VR_Init: the vr_hull_stats and vr_hull_bench commands, the setting's callback.
+// VR_ServerInit: the vr_hull_stats and vr_hull_bench commands, the setting's callback.
 void init();
 void registerDiagCommands(); // the hull tests and benches (vr_hull_diag.cpp)
 // vr_hull_holes_show: the gap blockers drawn round the view, and their counts in front of it (vr_hull_holes.cpp).

@@ -22,7 +22,7 @@ replacements); the toolgun lists the knights while their settings are on.
 | The layer: pool, picking, prop, firing, melee, ammo, reloads, drops, AI | `Quake/game/vr_armedgrunt.cpp` |
 | Its poses and attacks (punches, swings, the chainsaw; sent to clients) | `Quake/game/vr_armedgrunt_pose.cpp` |
 | Disarming, tugs, falls, reach | `Quake/game/vr_armedgrunt_play.cpp` |
-| Shooting the weapon out (hits on the held weapon or its hand adding up, the roll) | `Quake/game/vr_armedgrunt_shot.cpp` (hooks: `vr_armedgrunt_shot_defs.qc`) |
+| Shooting the weapon out (hits on the held weapon or its hand adding up, the roll) | `Quake/game/vr_armedgrunt_shot.cpp` (its functions: `decls/vr_armedgrunt.h`) |
 | Fields and hooks other files call | `Quake/game/vr_armedgrunt_defs.cpp` |
 | Tests (`vr_agrunt_test N`, `vr_agrunt_test_kind` the row) | `Quake/game/vr_armedgrunt_test.cpp`, `Quake/game/vr_armedgrunt_play_test.cpp` |
 | The engine's table (the hands' IK, the held weapon drawn on the body) | `Quake/vr/vr_hitreact.cpp` `armedRigs` |
