@@ -723,9 +723,10 @@ bool fireGrab(edict_t* t, Run& run)
         return false;
     }
     moveTo(other, at, yawOf(-away));
-    force(run.num).grab = true; // (its chance made sure for this death)
-    run.then            = killBody;
-    run.thenAt          = sv.qcvm.time + placeSettle;
+    force(run.num).grab  = true; // (its chance made sure for this death)
+    force(run.num).baked = 1;    // (deathproc: the fall back sure, not a procedural reel past a grab's first 1.2 s)
+    run.then             = killBody;
+    run.thenAt           = sv.qcvm.time + placeSettle;
     return true;
 }
 
