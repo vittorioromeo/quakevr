@@ -13704,7 +13704,9 @@ GEARPIECE_RE = re.compile(r"mp_gearpiece: ent=\d+ holster=(\d+) (gun|sheath) at=
 # from the other's and from the defaults)
 HOLSTERSYNC_PREFS = {"A": "vr_hip_offset_y 16; vr_upper_holster_offset_z 13",
                      "B": "vr_hip_offset_z -4; vr_upper_holster_offset_y 4"}
-HOLSTERSYNC_DEFAULTS = "vr_hip_offset_y 11.5; vr_upper_holster_offset_z 8.5; vr_hip_offset_z 0; vr_upper_holster_offset_y 7.5"
+# (back to the shipped values by their names: numbers here went stale when the uppers' height changed, 8.5 to 7)
+HOLSTERSYNC_DEFAULTS = ("reset vr_hip_offset_y; reset vr_upper_holster_offset_z; reset vr_hip_offset_z; "
+                        "reset vr_upper_holster_offset_y")
 
 
 def gear_pieces(g, which):
@@ -15189,6 +15191,8 @@ def overflow(s):
     srv.cmd("disconnect; maxplayers 4; listen 1; coop 0; deathmatch 1; fraglimit 0; timelimit 0; skill 3; map %s; "
             "vr_mp_status" % OVERFLOW_MAP)
     srv.wait(r"mp_server: map=%s" % OVERFLOW_MAP, 120, what="the host on %s" % OVERFLOW_MAP)
+    # (the host in his own game before he asks for a bot: "mp_server" comes while he still loads, an impulse then is lost)
+    a.wait(r"mp_event: .*joined map=%s" % OVERFLOW_MAP, 120, what="A in his own game")
     for i in range(OVERFLOW_BOTS):
         a.cmd("impulse 100")
         while len(frag_table(a)) < 2 + i:  # (A's own line, then each bot's)
