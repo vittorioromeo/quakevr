@@ -381,6 +381,11 @@ bool syncFile(FILE* f)
 #endif
 }
 
+extern "C" int VR_SyncFile(FILE* f)
+{
+    return syncFile(f) ? 1 : 0;
+}
+
 bool identity(FILE* f, Identity& out)
 {
     out = Identity{};

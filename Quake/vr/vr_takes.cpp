@@ -1277,6 +1277,7 @@ int    retakesStarted = 0; // (vr_takes_test)
 void retake_f()
 {
     const za::String name = snapshotName();
+    Host_WaitForSaveThread(); // (vr_take_setup's save just asked for: its file is there once whole)
     if (!files::exists(files::join(com_gamedir, (name + ".sav").toStringView()).cStr()))
     {
         Con_Printf("vr_take_retake: scene %s has no snapshot (vr_take_setup first)\n", sceneName().cStr());

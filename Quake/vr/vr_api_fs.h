@@ -24,6 +24,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #define QVR_VR_API_FS_H
 
 #include "vr_api_types.h"
+#include "../q_filefwd.h" // FILE without <stdio.h>
 
 #ifdef __cplusplus
 extern "C"
@@ -47,7 +48,8 @@ extern "C"
     int VR_AddonForMapCommand(const char* map); // Host_Map_f: the map package the map is played from made the active one (0: refused)
     void VR_AddonForSave(const char* text,
                          const char* savepath,
-                         const char* map);     // Host_Loadgame_f: the save's map package made the active one
+                         const char* map); // Host_Loadgame_f: the save's map package made the active one
+    int  VR_SyncFile(FILE* f); // Host_WriteSnapshot: files::syncFile (a file's bytes on the disk before its rename)
     void VR_AddonOnSave(const char* savepath); // Host_Savegame_f: the active map package noted beside the save
     void VR_NoteMapSpawn(const char* map); // SV_SpawnServer: the map and the map package mounted, the crash report's context line
     void VR_SetCrashContext(const char* what); // vr_crash.cpp: that line (qvr_crash.txt's second)
