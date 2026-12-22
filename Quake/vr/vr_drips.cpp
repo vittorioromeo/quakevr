@@ -377,15 +377,16 @@ void soak(Wet& w, int kind, const glm::vec3& lo, const glm::vec3& hi)
     return rainLevel > 0.f && rainmap::rainsAt({0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), hi.z + 1.f});
 }
 
-// Looks at one thing: its box, its speed, in its liquid or not.
-void look(Wet& w, const glm::vec3& lo, const glm::vec3& hi, float dt)
+// Looks at one thing, `dt` s after the last time: its box, its speed (`newest`: the newest one's share in its
+// smoothing), in its liquid or not.
+void look(Wet& w, const glm::vec3& lo, const glm::vec3& hi, float dt, float newest)
 {
     const glm::vec3 c = 0.5f * (lo + hi);
     if (w.havePos && dt > 0.f)
     {
         const glm::vec3 moved = c - w.lastPos;
         const glm::vec3 v     = glm::length(moved) > 64.f ? glm::vec3{0.f} : moved / dt; // (a teleport)
-        w.vel                 = glm::mix(w.vel, v, 0.5f);
+        w.vel                 = glm::mix(w.vel, v, newest);
     }
     w.lastPos      = c;
     w.havePos      = true;
@@ -455,7 +456,7 @@ void lookThing(int i, float dt)
             return;
         }
     }
-    look(*w, lo, hi, dt);
+    look(*w, lo, hi, dt, 0.5f); // (looked at every scanEvery s, whatever the frame rate)
 }
 
 // This frame's share of the sweep (`frameDt` s of it: every entity once in scanEvery s), from where the last left off;
@@ -514,7 +515,7 @@ void lookOwn(float dt)
                 return;
             }
         }
-        look(*w, lo, hi, dt);
+        look(*w, lo, hi, dt, geom::shareAt72(0.5f, dt));
     };
     if (mine[0])
     {
@@ -1473,7 +1474,7 @@ void soak_f()
         }
         if (Wet* w = add(&e, i, What::Thing, -1))
         {
-            look(*w, lo, hi, 0.f);
+            look(*w, lo, hi, 0.f, 0.f);
             w->wet       = 1.f;
             w->waterline = hi.z - lo.z;
             w->lastIn    = cl.time - 1.0;
@@ -1601,7 +1602,7 @@ void frame(const glm::vec3& head)
             glm::vec3 lo, hi;
             if (boxOf(*w.ent, lo, hi))
             {
-                look(w, lo, hi, dt);
+                look(w, lo, hi, dt, geom::shareAt72(0.5f, dt));
             }
         }
     }
