@@ -11,7 +11,6 @@ import concurrent.futures
 import glob
 import os
 import re
-import shlex
 import subprocess
 import sys
 
@@ -27,13 +26,12 @@ CWD = qvr_paths.bin_dir('compdb')  # (the entries' own folder: their relative pa
 def clang_cmd():
     for e in compile_db.entries('compdb'):
         if os.path.normcase(e['file']).endswith(os.path.normcase(os.path.join('Quake', 'game', 'game_table.cpp'))):
-            cmd = e['command'] if 'command' in e else ' '.join('"%s"' % a for a in e['arguments'])
+            args = e['arguments']
             break
     else:
         sys.exit('game_types_strict: no game_table.cpp in compile_commands.json (compile_db.py, the preset compdb)')
-    args = [a.strip('"') for a in shlex.split(cmd, posix=False)]
     keep = [a for a in args[1:] if not a.upper().endswith('.CPP') and not a.upper().startswith(('/FO', '/FD', '/FP'))
-            and a.upper() not in ('/Z7', '/ZI', '/C', '--', '-C')]
+            and a.upper() not in ('/Z7', '/ZI', '/C')]
     return [args[0]] + keep + ['/Zs', '/clang:-ferror-limit=0']
 
 
