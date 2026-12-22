@@ -561,6 +561,7 @@ void upload(int slot, Entry* e)
     if (!e || !e->built || e->built->surfaces.empty())
     {
         QVR_CARVE_PERF(Upload);
+        permdecals::releasePiece(slot);
         R_RuntimeBrushUpload(slot, nullptr, 0, nullptr, 0, nullptr, 0);
         if (e)
         {
@@ -584,6 +585,13 @@ void upload(int slot, Entry* e)
     const float rx = static_cast<float>(r->lmxy[slot * 2]), ry = static_cast<float>(r->lmxy[slot * 2 + 1]);
     const float lw = static_cast<float>(r->lmwidth), lh = static_cast<float>(r->lmheight);
     const int   numSurfaces = static_cast<int>(b.surfaces.size());
+    // (not a door's pieces: they move)
+    const bool worldPiece = geomod::isWorldPiece(e->brush.group) && !geomod::isEntityPiece(e->brush.group);
+    if (!worldPiece)
+    {
+        permdecals::releasePiece(slot);
+    }
+    za::Vector<glm::vec3> facePoly;
     // The vertices a face at a time; the indices a texture at a time (its command's range).
     for (int k = 0; k < numSurfaces; k++)
     {
@@ -611,12 +619,25 @@ void upload(int slot, Entry* e)
                                 (static_cast<unsigned>(m.styles[2]) << 16) | (static_cast<unsigned>(m.styles[3]) << 24);
         // Preserve baked permanent decals (blood, scorches) on untouched exterior faces of geomod-promoted brushes
         // right up to the edge of the carved hole!
-        int worldSurf = -1;
+        // A carved piece's other faces (a crater's inside) have pages of their own.
+        int worldSurf = -1, pieceFace = -1;
         if (s.plane && permdecals::on())
         {
             const float     flip = (s.flags & SURF_PLANEBACK) ? -1.f : 1.f;
             const glm::vec3 fn   = geom::vec(s.plane->normal) * flip;
             worldSurf            = permdecals::worldSurfaceForFace(centre + b.origin, fn);
+            if (worldPiece)
+            {
+                facePoly.clear();
+                for (int i = 0; i < s.numedges; i++)
+                {
+                    const int se = b.surfedges[static_cast<za::SizeT>(s.firstedge + i)];
+                    facePoly.pushBack(b.origin + geom::vec(b.vertexes[se >= 0 ? b.edges[static_cast<za::SizeT>(se)].v[0]
+                                                                              : b.edges[static_cast<za::SizeT>(-se)].v[1]]
+                                                               .position));
+                }
+                pieceFace = permdecals::pieceFace(slot, k, facePoly, fn, worldSurf);
+            }
         }
         for (int i = 0; i < s.numedges; i++)
         {
@@ -626,7 +647,11 @@ void upload(int slot, Entry* e)
                                   .position;
             glvert_t     gv{};
             VectorCopy(v, gv.pos);
-            if (worldSurf >= 0)
+            if (pieceFace >= 0)
+            {
+                permdecals::vertexForPieceFace(pieceFace, geom::vec(v) + b.origin, gv.grime);
+            }
+            else if (worldSurf >= 0)
             {
                 permdecals::vertexForWorldSurface(worldSurf, geom::vec(v) + b.origin, gv.grime);
             }
@@ -653,6 +678,7 @@ void upload(int slot, Entry* e)
             verts.pushBack(gv);
         }
     }
+    permdecals::releasePiece(slot, numSurfaces);
     for (int j = 0; j < static_cast<int>(b.used.size()) && j < QVR_BRUSH_SLOT_CMDS; j++)
     {
         bmodel_draw_indirect_t cmd{};
