@@ -21,6 +21,9 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
+
+#include "q_filefwd.h" // FILE without <stdio.h>
 
 namespace qvr::diskcache
 {
@@ -66,6 +69,11 @@ struct Part
 // place; false: not written (nothing left behind). A process killed meanwhile leaves its temp file: sweepTemps.
 bool writeAtomic(const za::String& path, const Part* parts, int count);
 
+// Its two halves, for a file whose bytes are not in memory: `fill` writes them to the temp file beside `path`, made
+// durable (its name; "": not written, nothing left behind), and it is renamed into place (false: removed).
+[[nodiscard]] za::String writeTemp(const za::String& path, za::FunctionRef<bool(FILE* out)> fill);
+bool                     putInPlace(const za::String& temp, const za::String& path);
+
 // The temp files of writes that never finished (`*.tmp` in `dir`, older than 10 minutes: another copy of the game
 // may be writing a younger one) removed; how many. prepare sweeps its build's folder, the program cache its own.
 int sweepTemps(const za::String& dir);
@@ -96,6 +104,94 @@ void noteShippedMiss(Product p, const char* build);
 void               setInPlay(bool inPlay, const char* map = "");
 [[nodiscard]] bool inPlay();
 
+// FNV-1a, 64 bits (the keys' and the builds' hash): `h` 14695981039346656037 to start.
+[[nodiscard]] inline unsigned long long fnv(unsigned long long h, const void* p, za::SizeT n)
+{
+    const unsigned char* bytes = static_cast<const unsigned char*>(p);
+    for (za::SizeT i = 0; i < n; i++)
+    {
+        // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled (the analyzer loses them through the cast)
+        h = (h ^ bytes[i]) * 1099511628211ull;
+    }
+    return h;
+}
+
+constexpr unsigned long long fnvStart = 14695981039346656037ull;
+
+// A key's hash of a large buffer (a skin's texels: FNV-1a's one multiply a byte took 38 ms of vrtesthall's load for
+// its 345 skins' normal maps): four lanes of xxHash64's round over 8-byte words, ~10x faster, then FNV-1a of the lanes,
+// the tail and the length. Another hash than fnv's: a key moved to it is a new key (its product's build bumped).
+// In pieces (a file read a part at a time: Source): the hash of all the bytes added, however they were cut up.
+class WideHash
+{
+public:
+    explicit WideHash(unsigned long long h) : start_{h}, lanes_{h + p1 + p2, h + p2, h, h - p1}
+    {
+    }
+
+    void add(const void* p, za::SizeT n)
+    {
+        const unsigned char* bytes = static_cast<const unsigned char*>(p);
+        const za::SizeT      had   = size_ % sizeof(tail_);
+        size_ += n;
+        if (had != 0)
+        {
+            const za::SizeT more = n < sizeof(tail_) - had ? n : sizeof(tail_) - had;
+            ZA_MEMCPY(tail_ + had, bytes, more);
+            bytes += more;
+            n -= more;
+            if (had + more < sizeof(tail_))
+            {
+                return;
+            }
+            rounds(tail_, 1);
+        }
+        rounds(bytes, n / sizeof(tail_));
+        if (const za::SizeT rest = n % sizeof(tail_); rest != 0)
+        {
+            ZA_MEMCPY(tail_, bytes + (n - rest), rest);
+        }
+    }
+    [[nodiscard]] unsigned long long value() const
+    {
+        unsigned long long h = fnv(start_, lanes_, sizeof(lanes_));
+        h                    = fnv(h, tail_, size_ % sizeof(tail_));
+        return fnv(h, &size_, sizeof(size_));
+    }
+
+private:
+    static constexpr unsigned long long p1 = 0x9E3779B185EBCA87ull, p2 = 0xC2B2AE3D27D4EB4Full;
+
+    void rounds(const unsigned char* bytes, za::SizeT count)
+    {
+        unsigned long long lanes[4] = {lanes_[0], lanes_[1], lanes_[2], lanes_[3]}; // (in registers)
+        for (za::SizeT i = 0; i < count; i++, bytes += 32)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                unsigned long long w;
+                ZA_MEMCPY(&w, bytes + 8 * k, 8);
+                lanes[k] += w * p2;
+                lanes[k] = (lanes[k] << 31) | (lanes[k] >> 33);
+                lanes[k] *= p1;
+            }
+        }
+        ZA_MEMCPY(lanes_, lanes, sizeof(lanes_));
+    }
+
+    unsigned long long start_;
+    unsigned long long lanes_[4];
+    unsigned char      tail_[32]{}; // the bytes of the round under way (size_ % 32 of them)
+    za::SizeT          size_{0};
+};
+
+[[nodiscard]] inline unsigned long long wideHash(unsigned long long h, const void* p, za::SizeT n)
+{
+    WideHash hash{h};
+    hash.add(p, n);
+    return hash.value();
+}
+
 // The file of `key` (`<folder>/<key 16 hex>.<ext>`): 4 bytes of magic, the layout's version, two numbers of the
 // caller's, then the data. read: its two numbers and its data, or false (none, another version, short); a hit or a
 // miss is counted (no file in the player's cache, or one amiss: the shipped cache's, when it has one). write: on the
@@ -110,6 +206,41 @@ void               setInPlay(bool inPlay, const char* map = "");
     unsigned&         b,
     za::Vector<char>& data,
     const char*       what = nullptr);
+// The same file read in pieces, straight to where its data goes (one too large to be in memory twice): `take` is called
+// with its numbers in `a` and `b` and reads all of `from`; false from it: not the file wanted. Its bytes' hash is
+// checked after it, and a file amiss may be followed by the shipped cache's: `take` starts anew each time it is called,
+// and what it filled counts only when readPieces returns true.
+class Source
+{
+public:
+    Source(FILE* file, za::SizeT size, unsigned long long hash) : file_{file}, left_{size}, hash_{hash}
+    {
+    }
+    [[nodiscard]] bool      read(void* out, za::SizeT size); // the next `size` bytes; false: not that many
+    [[nodiscard]] za::SizeT left() const
+    {
+        return left_;
+    }
+    [[nodiscard]] unsigned long long hash() const
+    {
+        return hash_.value();
+    }
+
+private:
+    FILE*     file_;
+    za::SizeT left_;
+    WideHash  hash_;
+};
+[[nodiscard]] bool readPieces(
+    Product            p,
+    const char*        build,
+    unsigned long long key,
+    const char*        ext,
+    const char (&magic)[5],
+    unsigned&                           a,
+    unsigned&                           b,
+    za::FunctionRef<bool(Source& from)> take,
+    const char*                         what = nullptr);
 void write(Product            p,
            const char*        build,
            unsigned long long key,
@@ -183,44 +314,5 @@ void clearPacked(Product p);                          // its packs closed and it
 
 // vr_cache_info: each product's build, setting, this session's counts and its files on disk.
 void info_f();
-
-// FNV-1a, 64 bits (the keys' and the builds' hash): `h` 14695981039346656037 to start.
-[[nodiscard]] inline unsigned long long fnv(unsigned long long h, const void* p, za::SizeT n)
-{
-    const unsigned char* bytes = static_cast<const unsigned char*>(p);
-    for (za::SizeT i = 0; i < n; i++)
-    {
-        // NOLINTNEXTLINE(clang-analyzer-core.UndefinedBinaryOperatorResult): hashes bytes the caller filled (the analyzer loses them through the cast)
-        h = (h ^ bytes[i]) * 1099511628211ull;
-    }
-    return h;
-}
-
-constexpr unsigned long long fnvStart = 14695981039346656037ull;
-
-// A key's hash of a large buffer (a skin's texels: FNV-1a's one multiply a byte took 38 ms of vrtesthall's load for
-// its 345 skins' normal maps): four lanes of xxHash64's round over 8-byte words, ~10x faster, then FNV-1a of the lanes,
-// the tail and the length. Another hash than fnv's: a key moved to it is a new key (its product's build bumped).
-[[nodiscard]] inline unsigned long long wideHash(unsigned long long h, const void* p, za::SizeT n)
-{
-    constexpr unsigned long long p1 = 0x9E3779B185EBCA87ull, p2 = 0xC2B2AE3D27D4EB4Full;
-    const unsigned char*         bytes    = static_cast<const unsigned char*>(p);
-    unsigned long long           lanes[4] = {h + p1 + p2, h + p2, h, h - p1};
-    za::SizeT                    i        = 0;
-    for (; i + 32 <= n; i += 32)
-    {
-        for (int k = 0; k < 4; k++)
-        {
-            unsigned long long w;
-            ZA_MEMCPY(&w, bytes + i + 8 * k, 8);
-            lanes[k] += w * p2;
-            lanes[k] = (lanes[k] << 31) | (lanes[k] >> 33);
-            lanes[k] *= p1;
-        }
-    }
-    h = fnv(h, lanes, sizeof(lanes));
-    h = fnv(h, bytes + i, n - i);
-    return fnv(h, &n, sizeof(n));
-}
 
 } // namespace qvr::diskcache
