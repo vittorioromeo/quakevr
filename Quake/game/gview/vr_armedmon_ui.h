@@ -16,9 +16,7 @@ struct qgv_vr_armedmon_ui
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	int _620[13];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[830];
+	int _634[832];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[84];
 	float cvarh_vr_agdknight; // 1551
@@ -26,7 +24,8 @@ struct qgv_vr_armedmon_ui
 	float cvarh_vr_agknight; // 1553
 	int _1554[2715];
 	float vr_ad_data; // 4269
-	int _4270[32341];
+	int _4270[32340];
+	float vr_am_kind; // 36610
 	game::Str vr_am_name; // 36611
 	game::Str vr_am_spawnname; // 36612
 	int _36613[1];

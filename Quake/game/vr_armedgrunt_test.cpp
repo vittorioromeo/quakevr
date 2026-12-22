@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "../vr/cvars/vr_cvars_misc_g.hpp" // (vr_geomod_explosions)
 #include "cvar.h"
@@ -541,7 +542,7 @@ float VR_AGT_Kind ()
 	F (OFS_PARM0) = 0.0f;
 	F (OFS_PARM1) = F (OFS_RETURN);
 	QCPP_BUILTIN (697957, 2, 58); // max
-	F (OFS_PARM0) = 5.0f;
+	F (OFS_PARM0) = armed::rows - 1.0f;
 	F (OFS_PARM1) = F (OFS_RETURN);
 	QCPP_BUILTIN (697960, 2, 57); // min
 	return F (OFS_RETURN);

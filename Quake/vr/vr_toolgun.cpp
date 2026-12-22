@@ -160,6 +160,7 @@ struct ArmedCatalogue : ArmedRoster
     float       ad{-1.f};
     float       knight{-1.f};  // (vr_agknight as listed: the knight's kind listed only with it on)
     float       dknight{-1.f}; // (vr_agdknight as listed: the death knight's likewise)
+    float       ogre{-1.f};    // (vr_agogre as listed: the ogre's likewise)
     // The studios' models are resolved lazily through the server VM.
     struct Model
     {
@@ -186,7 +187,8 @@ void armedRefresh()
         return;
     }
     const float ad = vr_ad_mounted.value;
-    if (c.valid && c.progs == sv.qcvm.progs && c.ad == ad && c.knight == vr_agknight.value && c.dknight == vr_agdknight.value)
+    if (c.valid && c.progs == sv.qcvm.progs && c.ad == ad && c.knight == vr_agknight.value &&
+        c.dknight == vr_agdknight.value && c.ogre == vr_agogre.value)
     {
         return;
     }
@@ -205,6 +207,7 @@ void armedRefresh()
     c.ad         = ad;
     c.knight     = vr_agknight.value;
     c.dknight    = vr_agdknight.value;
+    c.ogre       = vr_agogre.value;
     c.kindCount  = za::clamp(static_cast<int>(progs::qcFloat(count)), 0, armedMaxKinds);
     for (int k = 0; k < c.kindCount; k++)
     {

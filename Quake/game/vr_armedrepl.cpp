@@ -1,9 +1,12 @@
 // vr_armedrepl.cpp -- the game code of QuakeC's vr_armedrepl.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
+#include "../vr/cvars/vr_cvars_misc_a.hpp"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/orig_mon_enforcer.h"
+#include "decls/orig_mon_ogre.h"
 #include "decls/orig_mon_soldier.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_agarmor.h"
@@ -96,6 +99,7 @@ constexpr game::StrImm monster_army {53651}; // "monster_army"
 constexpr game::StrImm monster_enforcer {53646}; // "monster_enforcer"
 constexpr game::StrImm monster_hell_knight {53638}; // "monster_hell_knight"
 constexpr game::StrImm monster_knight {53524}; // "monster_knight"
+constexpr game::StrImm monster_ogre {53624}; // "monster_ogre"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm progs_backpack_mdl {54033}; // "progs/backpack.mdl"
 constexpr game::StrImm replacement_rolled_s_s_s {72187}; // "replacement rolled: %s%s%s"
@@ -1486,6 +1490,15 @@ float VR_AGR_Replace (float kind)
 	return G->TRUE_;
 }
 
+// `self` spawned as id's own ogre, never its armed version (a test's).
+void VR_AGR_StockOgre (Ent self)
+{
+	QCPP_VM ();
+	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
+	qc::monster_ogre (self);
+	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
+}
+
 // vr_armedrepl.qc:613
 float VR_AKN_Replace ()
 {
@@ -1503,6 +1516,10 @@ float VR_AKN_Replace ()
 		if (QCPP_SEQ (E (G->self)->classname, qstr::monster_hell_knight))
 		{
 			ternary_77501 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+		}
+		else if (QCPP_SEQ (E (G->self)->classname, qstr::monster_ogre) && E (G->self)->vr_mg3_mon == 0.0f)
+		{
+			ternary_77501 = armed::ogre;
 		}
 		else
 		{
@@ -1526,7 +1543,7 @@ float VR_AKN_Replace ()
 		{
 			ternary_77502 = G->cvarh_vr_agdknight;
 		}
-		t1 = !qbi::cvar_hget (ternary_77502);
+		t1 = kind == armed::ogre ? qvr::vr_agogre.value == 0.0f : !qbi::cvar_hget (ternary_77502);
 	}
 	if (QF (t0) || t1)
 	{
@@ -1554,6 +1571,11 @@ float VR_AKN_Replace ()
 	{
 		// return FALSE; // (a campaign switched off, as the grunts; AD's own variants never)
 		return 0.0f;
+	}
+	if (kind == armed::ogre)
+	{
+		qc::monster_vr_ogre (); // (its own chainsaw and launcher, or the map's "weapon"s)
+		return G->TRUE_;
 	}
 	// (runpreset2: one Promote Humanoids made of a grunt or an enforcer holds its old kind's gun, rolled as
 	// VR_AGR_Replace rolls it for that kind; of a knight, the knight's roll)
@@ -2019,6 +2041,10 @@ float VR_AGR_NativeAlone (Ent g_)
 	const FnFrame frame (fnum::VR_AGR_NativeAlone);
 	int t1 = I (87644); // (read before written on a path: the VM's slot)
 	int t0;
+	if (E (g_)->vr_ag_kind == armed::ogre)
+	{
+		return 0.0f; // (its launcher is fired by its posed arms alone: no soldier's frames)
+	}
 	// float(entity g) VR_AGR_NativeAlone = { return g.vr_ag_prop && g.vr_ag_prop.vr_ag_native && !g.vr_ag_prop2; };
 	t0 = E (g_)->vr_ag_prop.ofs ();
 	if (t0)
@@ -2314,8 +2340,12 @@ void VR_AGR_NativeShot (Ent p)
 	G->vr_agr_native_fire = 1.0f;
 	// vr_agr_native_from = from;
 	G->vr_agr_native_from = from;
+	if (E (p)->weapon == armed::grenadeLauncher) // (an armed ogre's: id's ogre's grenade)
+	{
+		qc::OgreFireGrenade (game::self ());
+	}
 	// if(p.weapon == WID_ENFRIFLE)
-	if (E (p)->weapon == 16.0f)
+	else if (E (p)->weapon == 16.0f)
 	{
 		// vector org = from != '0 0 0' ? from : self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
 		if (qvne (from, glm::vec3 (0.0f, 0.0f, 0.0f)))

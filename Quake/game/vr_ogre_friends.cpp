@@ -47,7 +47,7 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 	// entity probe = spawn();
 	probe = bi::spawn ().ofs ();
 	// OgreGrenadeAim(probe);
-	qc::OgreGrenadeAim (self, Ent (probe));
+	qc::OgreGrenadeAim (self, Ent (probe), self->origin);
 	// vector vel = probe.velocity;
 	vel = E (probe)->velocity;
 	// remove(probe);

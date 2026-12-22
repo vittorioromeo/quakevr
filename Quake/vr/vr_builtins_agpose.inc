@@ -431,7 +431,7 @@ void agSetOrigin(edict_t* e, AgV o) // PF_setorigin
 // game's VR_AM_PoseKind the same (qcidiom1: it said 4 for both knights).
 [[nodiscard]] float agPoseKind(float k)
 {
-    if (k < VR_AGK_KIND_ADKNIGHT)
+    if (k < VR_AGK_KIND_ADKNIGHT || k == VR_AGK_KIND_OGRE)
     {
         return k;
     }
@@ -637,10 +637,13 @@ void agTimes(edict_t* g) // VR_AGP_Times
     }
     else if (act == agSaw)
     {
-        tw = 0.3f;
-        ts = 0.15f;
-        th = 0.7f;
-        tr = 0.3f;
+        const onesaw::Times t = onesaw::oneHanded(static_cast<int>(agPoseKind(AF(g, vr_ag_kind))))
+                                    ? onesaw::times(static_cast<int>(AF(g, vr_ag_act_kind)))
+                                    : onesaw::twoHandedTimes;
+        tw                    = t.wind;
+        ts                    = t.blow;
+        th                    = t.hold;
+        tr                    = t.back;
         meleetell::skillTimes(tw, tr); // (meleeskill: its revving up and its way back by the difficulty)
     }
     else if (act == agCast)
@@ -1177,17 +1180,18 @@ void agLeftBlade(edict_t* g, edict_t* pL) // VR_AGP_LeftBlade
 }
 void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_ArmsOne
 {
-    (void)g;
     agGeo(p);
-    const AgV   sh    = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
-    const float arm   = agArmOf(left);
-    const float reach = arm + 2.f;
-    const AgV   side  = left != 0.f ? AgV{0.f, 1.f, 0.f} : AgV{0.f, -1.f, 0.f};
-    const AgV   sh2   = sh - AgV{0.f, 0.f, 3.f} * (arm / 16.7f);
-    const AgV   hold  = sh2 + agNormalize(tl - sh2) * (0.85f * reach);
-    const AgV   low   = sh + agNormalize(AgV{0.35f, 0.f, -0.94f} + side * 0.35f) * (0.8f * reach);
-    const AgV   at    = agLerp(low, hold, a);
-    AgV         d = agNormalize(agLerp(agNormalize(AgV{0.75f, 0.f, -0.65f} + side * 0.1f), agNormalize(tl - at), a));
+    const AgV             sh    = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
+    const float           arm   = agArmOf(left);
+    const float           reach = arm + 2.f;
+    const AgV             side  = left != 0.f ? AgV{0.f, 1.f, 0.f} : AgV{0.f, -1.f, 0.f};
+    const onesaw::AimHold at1   = onesaw::aimHold(static_cast<int>(agPoseKind(AF(g, vr_ag_kind))));
+    const AgV             sh2   = sh - AgV{0.f, 0.f, at1.below * arm};
+    const AgV             hold  = sh2 + agNormalize(tl - sh2) * (at1.out * reach);
+    const AgV             low   = sh + agNormalize(AgV{0.35f, 0.f, -0.94f} + side * 0.35f) * (0.8f * reach);
+    const AgV             at    = agLerp(low, hold, a);
+    const AgV             down  = agV(onesaw::hanging(low.z, AFV(p, vr_agp_muz).x, agGlm(side)));
+    AgV                   d     = agNormalize(agLerp(down, agNormalize(tl - at), a));
     agOrient({1.f, 0.f, 0.f}, d, {0.f, 0.f, 1.f}, {0.f, 0.f, 1.f});
     if (a > 0)
     {
@@ -1251,9 +1255,9 @@ inline constexpr float agReloadShipped = 1.5f;
     return t / elite;
 }
 
-void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
+// Gun `p`'s aim (VR_AGP_ArmsGun's first part): how far its arm is raised, 0..1; `tl` where it aims (body space).
+[[nodiscard]] float agAimAt(edict_t* g, edict_t* p, AgV& tl)
 {
-    agRow(AF(g, vr_ag_kind));
     const AgV aim = AFV(g, vr_ag_aim);
     if (!agZero(aim))
     {
@@ -1262,7 +1266,7 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
     AF(g, vr_ag_aimw) = agEase(AF(g, vr_ag_aimw), !agZero(aim) ? 1.f : 0.f, !agZero(aim) ? 7.f : 4.f);
     const float a     = agSmooth(AF(g, vr_ag_aimw));
     agBody(g);
-    AgV       tl     = agHas(PROG_TO_EDICT(g->v.enemy)) ? agTargetLocal(g) : AgV{200.f, 0.f, 10.f};
+    tl               = agHas(PROG_TO_EDICT(g->v.enemy)) ? agTargetLocal(g) : AgV{200.f, 0.f, 10.f};
     const AgV aimdir = AFV(g, vr_ag_aimdir);
     if (!agZero(aimdir) && agHas(p))
     {
@@ -1275,6 +1279,48 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
         tl.x           = fl * 0.866f;
         tl.y           = fl * ty;
     }
+    return a;
+}
+// Its left hand's gun pL (VR_AGP_ArmsGun's last part): held one-handed, aimed by `a` at tl, kicking; `rl` 0..1 a reload
+// with its other hand full (the ogre's, its saw in it): the gun drawn in to its chest and tipped up, then back; < 0 none.
+void agGunLeft(edict_t* g, edict_t* pL, float a, AgV tl, float rl)
+{
+    agArmsOne(g, pL, 1.f, a, tl);
+    AgV         gL  = AGV(vr_agp_gunat);
+    AgV         fwL = AGV(vr_agp_fw);
+    AgV         upL = AGV(vr_agp_up);
+    const float kl  = 1.f - (agTime() - AF(pL, vr_ag_kick_at)) / 0.2f;
+    if (kl > 0 && AF(pL, vr_ag_kick_at) > 0)
+    {
+        const AgV   rightL = agCross(fwL, upL);
+        const float kkl    = agpose::shotKick(static_cast<int>(pL->v.weapon), kl);
+        gL                 = gL - fwL * (3.f * kkl) + AgV{0.f, 0.f, 1.f} * kkl;
+        fwL                = agRotate(fwL, rightL, 12.f * kkl);
+        upL                = agRotate(upL, rightL, 12.f * kkl);
+    }
+    if (rl >= 0.f && rl <= 1.f)
+    {
+        const float s      = agSin(rl * agPi);
+        const float s2     = agSin(agMin(1.f, rl * 1.6f) * agPi);
+        const AgV   rightL = agCross(fwL, upL);
+        const AgV   home   = AGV(vr_am_sh_l) + AgV{0.42f, -0.18f, -0.42f} * agArmOf(1.f);
+        gL                 = agLerp(gL, home, 0.8f * agSmooth(agMin(1.f, 1.6f * s)));
+        fwL                = agRotate(fwL, rightL, 38.f * s);
+        upL                = agRotate(upL, rightL, 38.f * s);
+        upL                = agRotate(upL, fwL, 28.f * s2);
+    }
+    AGSET(vr_agp_fwl, agToWorld(fwL));
+    AGSET(vr_agp_upl, agToWorld(upL));
+    AG(vr_agp_wl) = 1.f;
+    AGSET(vr_agp_vl, gL - AGV(vr_am_anchor_at));
+    AG(vr_agp_flags) = agOr(agfLeft, agfLeftWpn);
+}
+
+void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
+{
+    agRow(AF(g, vr_ag_kind));
+    AgV         tl;
+    const float a     = agAimAt(g, p, tl);
     const float arm   = AG(vr_am_arm);
     const float scale = arm / 16.7f;
     AgV         gR, fwR, upR;
@@ -1361,27 +1407,97 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
     AG(vr_agp_wo) = 0.f;
     if (agHas(pL))
     {
-        agArmsOne(g, pL, 1.f, a, tl);
-        AgV         gL  = AGV(vr_agp_gunat);
-        AgV         fwL = AGV(vr_agp_fw);
-        AgV         upL = AGV(vr_agp_up);
-        const float kl  = 1.f - (agTime() - AF(pL, vr_ag_kick_at)) / 0.2f;
-        if (kl > 0 && AF(pL, vr_ag_kick_at) > 0)
-        {
-            const AgV   rightL = agCross(fwL, upL);
-            const float kkl    = agpose::shotKick(static_cast<int>(pL->v.weapon), kl);
-            gL                 = gL - fwL * (3.f * kkl) + AgV{0.f, 0.f, 1.f} * kkl;
-            fwL                = agRotate(fwL, rightL, 12.f * kkl);
-            upL                = agRotate(upL, rightL, 12.f * kkl);
-        }
-        AGSET(vr_agp_fwl, agToWorld(fwL));
-        AGSET(vr_agp_upl, agToWorld(upL));
+        agGunLeft(g, pL, a, tl, -1.f);
         AGSET(vr_agp_fw, agToWorld(fwR));
         AGSET(vr_agp_up, agToWorld(upR));
-        AG(vr_agp_wl) = 1.f;
-        AGSET(vr_agp_vl, gL - AGV(vr_am_anchor_at));
-        AG(vr_agp_flags) = agOr(agfLeft, agfLeftWpn);
     }
+}
+
+// ---- The saw in one hand (ogrearmed: vr_agonesaw.hpp; the game's pose code calls these too: VR_QC_AgOneSaw) ----
+[[nodiscard]] bool agOneSaw(edict_t* g, edict_t* p)
+{
+    return agHas(p) && p->v.weapon == WID_CHAINSAW && onesaw::oneHanded(static_cast<int>(agPoseKind(AF(g, vr_ag_kind))));
+}
+// Humanoid g's keyframes now: its stance, or its stroke; `gun` its left hand's gun, or none.
+[[nodiscard]] onesaw::Out agOneSawKeys(edict_t* g, edict_t* gun)
+{
+    onesaw::In in;
+    if (AF(g, vr_ag_act) == agSaw)
+    {
+        agTimes(g);
+        in.stroke = static_cast<int>(AF(g, vr_ag_act_kind));
+        in.s      = agTime() - AF(g, vr_ag_act_at);
+        in.t      = {AG(vr_agp_tw), AG(vr_agp_ts), AG(vr_agp_th), AG(vr_agp_tr)};
+    }
+    agRow(AF(g, vr_ag_kind));
+    in.ready        = AF(g, vr_agp_rdy);
+    in.run          = AF(g, vr_agp_runw);
+    in.aim          = agHas(gun) ? AF(g, vr_ag_aimw) : 0.f;
+    in.gun          = agHas(gun);
+    in.time         = agTime();
+    in.arm          = AG(vr_am_arm);
+    in.armLeft      = agArmOf(1.f);
+    in.shoulder     = agGlm(AGV(vr_am_sh_r));
+    in.shoulderLeft = agGlm(AGV(vr_am_sh_l));
+    in.target       = agGlm(agTargetLocal(g));
+    return onesaw::pose(in);
+}
+// Its arms: the saw in its right hand, its left hand free or holding gun `gun` (its left blade is agLeftBlade's).
+void agSawOne(edict_t* g, edict_t* gun)
+{
+    AF(g, vr_ag_readyw) = agEase(AF(g, vr_ag_readyw), 0.7f, 3.f);
+    AF(g, vr_agp_rdy)   = agEase(AF(g, vr_agp_rdy), agHas(PROG_TO_EDICT(g->v.enemy)) ? 1.f : 0.f, 2.5f);
+    AgV   tl{0.f, 0.f, 0.f};
+    float a = 0.f;
+    if (agHas(gun))
+    {
+        agRow(AF(g, vr_ag_kind));
+        a = agAimAt(g, gun, tl);
+    }
+    const onesaw::Out o = agOneSawKeys(g, gun);
+    agBody(g);
+    if (agHas(gun))
+    {
+        const float rl = AF(g, vr_agp_rl_at) > 0 ? (agTime() - AF(g, vr_agp_rl_at)) / agMax(0.1f, agReloadTime(g)) : -1.f;
+        agGunLeft(g, gun, a, tl, rl);
+        AG(vr_agp_gunpose) = 1.f;
+    }
+    else
+    {
+        AG(vr_agp_flags) = agfLeft;
+        AG(vr_agp_wl)    = 1.f;
+        AGSET(vr_agp_vl, agV(o.left) - AGV(vr_am_anchor_at));
+    }
+    AG(vr_agp_wr) = 1.f;
+    AG(vr_agp_wo) = 0.f;
+    AGSET(vr_agp_v, agV(o.hand) - AGV(vr_am_anchor_at));
+    AGSET(vr_agp_fw, agToWorld(agV(o.fw)));
+    AGSET(vr_agp_up, agToWorld(agV(o.up)));
+}
+// Its body with it (agTorsoNow's): false: no saw in one hand.
+[[nodiscard]] bool agOneSawTorso(edict_t* g)
+{
+    edict_t*   prop = AFE(g, vr_ag_prop);
+    edict_t*   two  = AFE(g, vr_ag_prop2);
+    const bool main = agOneSaw(g, prop);
+    if ((!main && !agOneSaw(g, two)) || g->v.health <= 0 || agHas(AFE(g, vr_ag_tug_pl)))
+    {
+        return false;
+    }
+    if (AF(g, vr_ag_act) == agSwing)
+    {
+        return false; // (its other hand's blade swings: any swing's body)
+    }
+    edict_t*          other = main ? two : prop;
+    const bool        gun   = agHas(other) && agClass(other->v.weapon) != VR_AG_CLASS_MELEE;
+    const onesaw::Out o     = agOneSawKeys(g, gun ? other : agWorld());
+    const AgV         zero{0.f, 0.f, 0.f};
+    AGSET(vr_agp_tq, agV(o.torso));
+    AGSET(vr_agp_drawr, zero);
+    AGSET(vr_agp_drawl, zero);
+    AGSET(vr_agp_elr, agV(o.elbow));
+    AGSET(vr_agp_ell, zero);
+    return true;
 }
 
 void agPhase(edict_t* g) // VR_AGP_Phase
@@ -1435,6 +1551,10 @@ void agPhase(edict_t* g) // VR_AGP_Phase
 }
 [[nodiscard]] bool agTorsoNow(edict_t* g) // VR_AGP_TorsoNow
 {
+    if (agOneSawTorso(g))
+    {
+        return true;
+    }
     const AgV zero{0.f, 0.f, 0.f};
     AGSET(vr_agp_tq, zero);
     AGSET(vr_agp_drawr, zero);
@@ -1530,6 +1650,13 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     {
         tq.x = tq.x - stance * (1.f - ww) * (1.f - wf); // (its stance, given way to the swing's own turn)
     }
+    AgV sawElbow{0.f, 0.f, 0.f};
+    if (act == agSwing && agOneSaw(g, AFE(g, vr_ag_prop)))
+    {
+        const onesaw::Out o = agOneSawKeys(g, agWorld()); // (its saw held as in its stance, its body from it and back)
+        tq                  = tq + agV(o.torso) * ((1.f - ww) * (1.f - wf));
+        sawElbow            = agV(o.elbow);
+    }
     AGSET(vr_agp_tq, tq);
     draw  = draw * (ww * shoulder * b);
     elbow = agNormalize(elbow) * (0.8f * ww * agMin(1.f, shoulder));
@@ -1542,6 +1669,10 @@ void agPhase(edict_t* g) // VR_AGP_Phase
     {
         AGSET(vr_agp_drawl, agMirror(draw));
         AGSET(vr_agp_ell, agMirror(elbow));
+    }
+    if (!agZero(sawElbow))
+    {
+        AGSET(vr_agp_elr, sawElbow);
     }
     return true;
 }
@@ -1627,6 +1758,10 @@ void agPhase(edict_t* g) // VR_AGP_Phase
         return VR_AGK_FISTS;
     }
     const float c = agClass(p->v.weapon);
+    if (agOneSaw(g, p))
+    {
+        return VR_AGK_SAW; // (in one hand, whatever its other holds)
+    }
     if (agHas(AFE(g, vr_ag_prop2)))
     {
         return c == VR_AG_CLASS_MELEE ? VR_AGK_TWOMELEE : VR_AGK_TWOGUNS;
@@ -2321,17 +2456,26 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
     }
     else if (c == VR_AG_CLASS_MELEE)
     {
-        agMelee(g, p);
-        agCallGE(agp.fn_VR_AGPar_Pose, g, p);
-        if (p->v.weapon == WID_CHAINSAW)
+        const bool one  = agOneSaw(g, p);
+        const bool gunL = one && agHas(pL) && agClass(pL->v.weapon) != VR_AG_CLASS_MELEE;
+        if (one)
         {
-            agOrient({1.f, 0.f, 0.f}, AGV(vr_agp_fw), {0.f, 0.f, 1.f}, agToWorld({0.f, 0.f, 1.f}));
+            agSawOne(g, gunL ? pL : agWorld());
         }
         else
         {
+            agMelee(g, p);
+        }
+        agCallGE(agp.fn_VR_AGPar_Pose, g, p);
+        if (!one && p->v.weapon == WID_CHAINSAW)
+        {
+            agOrient({1.f, 0.f, 0.f}, AGV(vr_agp_fw), {0.f, 0.f, 1.f}, agToWorld({0.f, 0.f, 1.f}));
+        }
+        else if (!one)
+        {
             agBladeHand(p, AGV(vr_agp_fw), AGV(vr_agp_up));
         }
-        if (agHas(pL))
+        if (agHas(pL) && !gunL)
         {
             agLeftBlade(g, pL);
         }
@@ -2491,6 +2635,10 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
             const float share = ACV(vr_agrunt_aim_twist) * aw;
             tw.x              = agMax(-25.f, agMin(25.f, share * agAtan2(al.y, al.x) * agToDeg));
             tw.y = agMax(-20.f, agMin(20.f, agNeg(share) * agAtan2(al.z, agVlen({al.x, al.y, 0.f})) * agToDeg));
+        }
+        if (agOneSaw(g, p))
+        {
+            tw.x = tw.x + onesaw::aimTurn * aw; // (its gun's shoulder forward)
         }
         float* twist = AFP(g, vr_agp_twist);
         twist[0]     = agEase(twist[0], tw.x, 60.f);
@@ -3238,6 +3386,22 @@ void agposeRecord(edict_t* g, edict_t* p)
                                                        : rec::Idle;
     const int   klass  = !agHas(p) ? 0 : agClass(p->v.weapon) == VR_AG_CLASS_MELEE ? 1 : 2;
     rec::agpose(g, agHas(p) ? p : nullptr, source, klass, G_FLOAT(OFS_RETURN));
+}
+
+// The game's pose code's (VR_AGP_PoseQC, VR_AGP_TorsoNow: its poses by QuakeC's lines) calls of the saw in one hand
+// (VR_QC_AgOneSaw, VR_QC_AgOneSawTorso).
+[[nodiscard]] bool agOneSawPose(edict_t* g, edict_t* p, edict_t* gun)
+{
+    if (!agpBound() || !agOneSaw(g, p))
+    {
+        return false;
+    }
+    agSawOne(g, gun);
+    return true;
+}
+[[nodiscard]] bool agOneSawBody(edict_t* g)
+{
+    return agpBound() && agOneSawTorso(g);
 }
 
 // float(entity g, entity p) agpose: VR_AGP_Pose by the engine. FALSE: not done (VR_AGP_PoseQC's to do: the cases listed

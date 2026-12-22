@@ -3,6 +3,7 @@
 #include "vr_toolgun_local.hpp"
 #include "vr_replicated_map.hpp"
 #include "vr_agpose_shared.h"
+#include "vr_agonesaw.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
 #include "common.h"
 #include "console.h"
@@ -52,10 +53,15 @@ void copyText(char* dst, za::SizeT size, const char* src)
 
 // The two held one in each hand (QC VR_AM_UiPairs, VR_AG_PairsFor): both pair, and both melee, both guns, or a gun in
 // the right hand and a one-handed blade in the left (a gun and an axe: QC vr_ag_gunaxe, as the replacements' own).
+// The ogre: its saw or drill in the right, any other weapon it can hold in the left.
 [[nodiscard]] bool armedPairs(int kind, int code, int code2)
 {
     const int  f1 = armedFits(kind, code), f2 = armedFits(kind, code2);
     const bool m1 = (f1 >> 2) == VR_AG_CLASS_MELEE, m2 = (f2 >> 2) == VR_AG_CLASS_MELEE;
+    if (onesaw::oneHanded(kind) && onesaw::sawCode(code))
+    {
+        return f1 != 0 && f2 != 0 && code2 > 0 && !onesaw::sawCode(code2);
+    }
     return code > 0 && code2 > 0 && (f1 & 2) && (f2 & 2) && (m1 == m2 || (!m1 && m2));
 }
 

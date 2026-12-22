@@ -67,7 +67,7 @@ struct ArmedRig
     // has sides of 3.0 and 4.0: the crossbow knight's at most the wider of those.
     float torsoWide{0.f};
 };
-extern const ArmedRig armedRigs[6];
+extern const ArmedRig armedRigs[7];
 // Where a bone is on the body, by its name (the seed tables': vr_ragdoll.cpp): the QC's positional parts
 // (vr_region_shared.h), so a hit's part is its region.
 enum class Region : za::U8

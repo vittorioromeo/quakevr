@@ -1,0 +1,524 @@
+qvrrig2 1
+model progs/vrogre.mdl
+# Made by Misc/quakevr/make_rig2.py (its header: the method); hand-editable. Model units, x forward,
+# y left, z up; degrees. bone <name> <parent|-> <root|ball|hinge|fixed> pivot <xyz> end <xyz>
+#   ball: neutral <xyz> fwd <xyz> side <xyz> swingx <min max> swingy <min max> twist <min max>
+#   hinge: axis <xyz> range <min max> (its bend from straight; the rest pose's own bend measured)
+# w <vertex> <bone> <weight> ... (up to 4, summing to 1)
+bone pelvis - root pivot 0.400 0.000 3.500 end 0.961 -0.069 8.500
+bone spine pelvis ball pivot 0.961 -0.069 8.500 end 2.700 -0.630 14.545 neutral 0.275 -0.089 0.957 fwd 0.961 0.025 -0.274 side 0.000 0.996 0.092 swingx -20 35 swingy -20 20 twist -30 30
+bone chest spine ball pivot 2.700 -0.630 14.545 end 6.463 -0.069 25.531 neutral 0.324 0.048 0.945 fwd 0.946 -0.016 -0.323 side 0.000 0.999 -0.051 swingx -20 30 swingy -20 20 twist -35 35
+bone neck chest ball pivot 7.103 -0.046 26.031 end 10.354 0.300 29.031 neutral 0.733 0.078 0.676 fwd 0.681 -0.084 -0.728 side 0.000 0.993 -0.115 swingx -25 30 swingy -20 20 twist -35 35
+bone head neck ball pivot 10.354 0.300 29.031 end 13.262 -0.298 37.031 neutral 0.341 -0.070 0.938 fwd 0.940 0.025 -0.340 side 0.000 0.997 0.075 swingx -25 15 swingy -20 20 twist -25 25
+bone clavicle_l chest ball pivot 5.044 2.757 23.356 end 3.217 12.244 23.081 neutral -0.189 0.982 -0.028 fwd 0.982 0.189 -0.005 side 0.000 0.029 1.000 swingx -15 35 swingy -15 35 twist -65 45
+bone upperarm_l clavicle_l ball pivot 3.217 12.244 23.081 end 4.463 15.983 11.239 neutral 0.000 0.168 -0.986 fwd 1.000 0.000 0.000 side 0.000 0.986 0.168 swingx -60 80 swingy -30 70 twist -40 40
+bone forearm_l upperarm_l hinge pivot 4.463 15.983 11.239 end 10.979 16.765 0.032 axis -0.436 -0.844 -0.312 range 0 140
+bone hand_l forearm_l ball pivot 10.979 16.765 0.032 end 14.241 15.988 -6.957 neutral 0.421 -0.100 -0.902 fwd 0.877 -0.209 0.433 side -0.232 -0.973 0.000 swingx -35 35 swingy -35 35 twist -35 35
+bone clavicle_r chest ball pivot 6.197 -2.931 23.701 end 6.374 -11.894 24.546 neutral 0.020 -0.995 0.094 fwd 1.000 0.020 -0.002 side 0.000 0.094 0.996 swingx -15 35 swingy -15 35 twist -45 65
+bone upperarm_r clavicle_r ball pivot 6.374 -11.894 24.546 end 7.715 -15.915 11.813 neutral 0.000 -0.168 -0.986 fwd 1.000 0.000 0.000 side 0.000 -0.986 0.168 swingx -60 80 swingy -30 70 twist -40 40
+bone forearm_r upperarm_r hinge pivot 7.715 -15.915 11.813 end 14.399 -16.717 0.317 axis 0.436 -0.844 0.312 range 0 140
+bone hand_r forearm_r ball pivot 14.399 -16.717 0.317 end 17.765 -15.916 -6.897 neutral 0.421 0.100 -0.902 fwd 0.877 0.209 0.433 side -0.232 0.973 0.000 swingx -35 35 swingy -35 35 twist -35 35
+bone thigh_l pelvis ball pivot 2.079 6.134 3.000 end 9.990 9.388 -7.298 neutral 0.000 0.080 -0.997 fwd 1.000 0.000 0.000 side 0.000 0.997 0.080 swingx -30 65 swingy -20 45 twist -30 30
+bone shin_l thigh_l hinge pivot 9.990 9.388 -7.298 end 4.500 9.600 -20.000 axis 0.000 1.000 0.000 range 0 130
+bone foot_l shin_l ball pivot 4.500 9.600 -20.000 end 11.427 11.327 -23.000 neutral 0.895 0.223 -0.387 fwd 0.376 0.094 0.922 side -0.242 0.970 0.000 swingx -25 30 swingy -10 10 twist -12 12
+bone thigh_r pelvis ball pivot -0.656 -6.282 2.400 end 3.001 -9.373 -9.015 neutral 0.000 -0.080 -0.997 fwd 1.000 0.000 0.000 side 0.000 -0.997 0.080 swingx -30 65 swingy -20 45 twist -30 30
+bone shin_r thigh_r hinge pivot 3.001 -9.373 -9.015 end -4.500 -9.600 -20.000 axis 0.000 1.000 0.000 range 0 130
+bone foot_r shin_r ball pivot -4.500 -9.600 -20.000 end 1.713 -11.149 -23.000 neutral 0.879 -0.219 -0.424 fwd 0.412 -0.103 0.906 side -0.242 -0.970 0.000 swingx -25 30 swingy -10 10 twist -12 12
+bone weapon hand_r fixed pivot 18.251 -15.043 -5.569 end 30.436 -9.716 -25.887
+w 0 foot_l 0.938 shin_l 0.062
+w 1 foot_l 0.949 shin_l 0.051
+w 2 foot_l 0.966 shin_l 0.034
+w 3 foot_l 0.939 shin_l 0.061
+w 4 foot_l 0.969 shin_l 0.031
+w 5 foot_l 0.943 shin_l 0.057
+w 6 foot_l 0.948 shin_l 0.052
+w 7 foot_l 0.952 shin_l 0.048
+w 8 shin_l 0.962 thigh_l 0.038
+w 9 shin_l 0.94 foot_l 0.06
+w 10 shin_l 1
+w 11 shin_l 0.945 foot_l 0.055
+w 12 shin_l 0.94 thigh_l 0.06
+w 13 shin_l 0.948 foot_l 0.052
+w 14 shin_l 1
+w 15 shin_l 0.924 thigh_l 0.076
+w 16 shin_l 1
+w 17 shin_l 0.92 foot_l 0.08
+w 18 shin_l 1
+w 19 shin_l 0.943 foot_l 0.057
+w 20 shin_l 1
+w 21 shin_l 0.939 foot_l 0.061
+w 22 shin_l 1
+w 23 shin_l 0.945 foot_l 0.055
+w 24 thigh_l 0.855 spine 0.08 pelvis 0.065
+w 25 thigh_l 0.471 pelvis 0.357 spine 0.172
+w 26 thigh_l 0.837 pelvis 0.109 spine 0.054
+w 27 thigh_l 0.514 pelvis 0.375 spine 0.111
+w 28 thigh_l 0.752 spine 0.139 pelvis 0.072 shin_l 0.037
+w 29 spine 0.623 thigh_l 0.218 pelvis 0.125 upperarm_l 0.034
+w 30 spine 0.647 thigh_l 0.189 pelvis 0.164
+w 31 thigh_l 0.622 pelvis 0.225 spine 0.098 shin_l 0.055
+w 32 thigh_l 0.747 pelvis 0.162 spine 0.091
+w 33 pelvis 0.629 spine 0.2 thigh_l 0.171
+w 34 thigh_l 0.778 pelvis 0.124 thigh_r 0.052 spine 0.046
+w 35 thigh_l 0.348 pelvis 0.306 thigh_r 0.273 spine 0.073
+w 36 thigh_l 0.77 spine 0.108 pelvis 0.089 thigh_r 0.033
+w 37 spine 0.454 thigh_l 0.319 pelvis 0.185 thigh_r 0.042
+w 38 thigh_l 0.617 pelvis 0.265 spine 0.083 shin_l 0.035
+w 39 pelvis 0.593 thigh_l 0.2 spine 0.155 thigh_r 0.052
+w 40 thigh_l 0.593 shin_l 0.407
+w 41 thigh_l 0.905 shin_l 0.095
+w 42 thigh_l 0.73 shin_l 0.27
+w 43 thigh_l 0.948 shin_l 0.052
+w 44 shin_l 0.6 thigh_l 0.4
+w 45 thigh_l 0.836 shin_l 0.164
+w 46 thigh_l 0.762 shin_l 0.238
+w 47 shin_l 0.684 thigh_l 0.316
+w 48 thigh_l 0.889 shin_l 0.111
+w 49 thigh_l 0.921 pelvis 0.047 spine 0.032
+w 50 thigh_l 0.628 shin_l 0.372
+w 51 thigh_l 0.862 shin_l 0.098 pelvis 0.04
+w 52 thigh_l 0.801 shin_l 0.199
+w 53 thigh_l 0.918 shin_l 0.049 pelvis 0.033
+w 54 shin_l 0.523 thigh_l 0.477
+w 55 thigh_l 0.802 shin_l 0.153 pelvis 0.045
+w 56 shin_l 1
+w 57 shin_l 0.944 thigh_l 0.056
+w 58 thigh_l 0.564 shin_l 0.436
+w 59 thigh_l 0.652 shin_l 0.348
+w 60 thigh_l 0.691 shin_l 0.309
+w 61 shin_l 0.728 thigh_l 0.272
+w 62 shin_l 0.819 thigh_l 0.181
+w 63 shin_l 0.905 thigh_l 0.095
+w 64 pelvis 0.417 thigh_l 0.381 spine 0.13 thigh_r 0.072
+w 65 pelvis 0.691 spine 0.231 thigh_l 0.078
+w 66 pelvis 0.614 spine 0.279 thigh_l 0.107
+w 67 pelvis 0.332 spine 0.297 thigh_l 0.258 upperarm_l 0.113
+w 68 forearm_l 0.55 hand_l 0.45
+w 69 forearm_l 0.55 hand_l 0.45
+w 70 forearm_l 1
+w 71 forearm_l 1
+w 72 forearm_l 0.55 hand_l 0.45
+w 73 hand_l 1
+w 74 hand_l 1
+w 75 forearm_l 0.55 hand_l 0.45
+w 76 forearm_l 0.7 upperarm_l 0.3
+w 77 forearm_l 1
+w 78 forearm_l 1
+w 79 forearm_l 1
+w 80 forearm_l 0.7 upperarm_l 0.3
+w 81 forearm_l 1
+w 82 forearm_l 0.55 hand_l 0.45
+w 83 forearm_l 0.55 hand_l 0.45
+w 84 forearm_l 1
+w 85 forearm_l 1
+w 86 forearm_l 1
+w 87 forearm_l 1
+w 88 forearm_l 0.7 upperarm_l 0.3
+w 89 forearm_l 1
+w 90 forearm_l 0.7 upperarm_l 0.3
+w 91 forearm_l 1
+w 92 upperarm_l 0.8 clavicle_l 0.2
+w 93 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 94 upperarm_l 0.8 clavicle_l 0.2
+w 95 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 96 upperarm_l 0.8 clavicle_l 0.2
+w 97 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 98 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 99 upperarm_l 0.8 clavicle_l 0.2
+w 100 upperarm_l 0.8 clavicle_l 0.2
+w 101 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 102 upperarm_l 0.8 clavicle_l 0.2
+w 103 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 104 upperarm_l 0.8 clavicle_l 0.2
+w 105 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 106 upperarm_l 0.8 clavicle_l 0.2
+w 107 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 108 upperarm_l 0.45 clavicle_l 0.35 chest 0.2
+w 109 upperarm_l 1
+w 110 upperarm_l 1
+w 111 upperarm_l 1
+w 112 upperarm_l 1
+w 113 upperarm_l 1
+w 114 upperarm_l 1
+w 115 upperarm_l 1
+w 116 upperarm_l 1
+w 117 upperarm_l 0.55 forearm_l 0.45
+w 118 upperarm_l 0.55 forearm_l 0.45
+w 119 upperarm_l 0.55 forearm_l 0.45
+w 120 upperarm_l 0.55 forearm_l 0.45
+w 121 upperarm_l 0.55 forearm_l 0.45
+w 122 upperarm_l 0.55 forearm_l 0.45
+w 123 upperarm_l 0.55 forearm_l 0.45
+w 124 upperarm_l 0.55 forearm_l 0.45
+w 125 upperarm_l 0.291 spine 0.276 clavicle_l 0.226 pelvis 0.207
+w 126 spine 0.659 chest 0.211 pelvis 0.13
+w 127 spine 0.564 pelvis 0.378 chest 0.058
+w 128 spine 0.589 pelvis 0.331 chest 0.043 thigh_r 0.037
+w 129 spine 0.643 chest 0.18 pelvis 0.131 upperarm_l 0.046
+w 130 spine 0.522 pelvis 0.377 chest 0.052 upperarm_l 0.049
+w 131 spine 0.376 upperarm_l 0.241 chest 0.193 clavicle_l 0.19
+w 132 spine 0.409 upperarm_l 0.224 pelvis 0.192 clavicle_l 0.175
+w 133 spine 0.524 pelvis 0.266 upperarm_l 0.118 clavicle_l 0.092
+w 134 spine 0.357 chest 0.265 upperarm_l 0.213 clavicle_l 0.165
+w 135 spine 0.588 pelvis 0.244 chest 0.12 upperarm_l 0.048
+w 136 spine 0.456 chest 0.438 upperarm_l 0.059 pelvis 0.047
+w 137 chest 0.65 spine 0.256 pelvis 0.051 upperarm_l 0.043
+w 138 chest 0.414 spine 0.226 upperarm_l 0.195 clavicle_l 0.165
+w 139 chest 0.438 spine 0.217 upperarm_l 0.194 clavicle_l 0.151
+w 140 chest 0.708 spine 0.183 upperarm_l 0.061 clavicle_l 0.048
+w 141 chest 0.616 head 0.143 spine 0.138 upperarm_l 0.103
+w 142 chest 0.408 upperarm_l 0.239 clavicle_l 0.239 head 0.114
+w 143 chest 0.505 upperarm_l 0.245 clavicle_l 0.191 spine 0.059
+w 144 chest 0.784 upperarm_l 0.075 upperarm_r 0.072 head 0.069
+w 145 thigh_r 0.481 pelvis 0.273 thigh_l 0.201 spine 0.045
+w 146 pelvis 0.61 thigh_r 0.21 thigh_l 0.122 spine 0.058
+w 147 pelvis 0.619 spine 0.211 thigh_r 0.101 thigh_l 0.069
+w 148 spine 0.805 pelvis 0.195
+w 149 spine 0.748 pelvis 0.14 thigh_l 0.077 upperarm_l 0.035
+w 150 pelvis 0.576 spine 0.26 thigh_r 0.096 thigh_l 0.068
+w 151 chest 0.356 head 0.28 upperarm_l 0.189 clavicle_l 0.175
+w 152 head 0.488 chest 0.289 upperarm_l 0.12 clavicle_l 0.103
+w 153 chest 0.291 upperarm_l 0.272 clavicle_l 0.219 head 0.218
+w 154 head 0.89 chest 0.11
+w 155 head 0.962 chest 0.038
+w 156 head 0.56 chest 0.278 upperarm_l 0.089 clavicle_l 0.073
+w 157 head 0.865 chest 0.135
+w 158 head 0.537 chest 0.322 clavicle_l 0.072 upperarm_l 0.069
+w 159 head 0.968 chest 0.032
+w 160 head 1
+w 161 head 1
+w 162 head 0.486 chest 0.376 upperarm_l 0.077 clavicle_l 0.061
+w 163 head 1
+w 164 head 0.779 chest 0.221
+w 165 head 1
+w 166 head 1
+w 167 head 1
+w 168 head 1
+w 169 head 1
+w 170 chest 0.349 head 0.274 upperarm_l 0.21 clavicle_l 0.167
+w 171 chest 0.609 head 0.391
+w 172 head 0.945 chest 0.055
+w 173 chest 0.611 head 0.389
+w 174 chest 0.778 head 0.188 clavicle_l 0.034
+w 175 chest 0.481 head 0.307 clavicle_l 0.132 upperarm_l 0.08
+w 176 chest 0.614 head 0.2 clavicle_l 0.095 upperarm_l 0.091
+w 177 head 1
+w 178 head 0.894 chest 0.106
+w 179 chest 0.719 head 0.281
+w 180 chest 0.801 head 0.199
+w 181 chest 0.627 head 0.214 upperarm_r 0.092 upperarm_l 0.067
+w 182 chest 0.512 head 0.203 upperarm_l 0.16 clavicle_l 0.125
+w 183 chest 0.661 head 0.252 upperarm_r 0.054 upperarm_l 0.033
+w 184 head 0.935 chest 0.065
+w 185 hand_l 1
+w 186 hand_l 1
+w 187 hand_l 1
+w 188 hand_l 1
+w 189 forearm_l 0.55 hand_l 0.45
+w 190 hand_l 1
+w 191 forearm_l 0.55 hand_l 0.45
+w 192 forearm_l 0.55 hand_l 0.45
+w 193 forearm_l 0.55 hand_l 0.45
+w 194 hand_l 1
+w 195 hand_l 1
+w 196 hand_l 1
+w 197 hand_l 1
+w 198 hand_l 1
+w 199 forearm_l 0.55 hand_l 0.45
+w 200 hand_l 1
+w 201 hand_l 1
+w 202 hand_l 1
+w 203 foot_r 0.943 shin_r 0.057
+w 204 foot_r 0.955 shin_r 0.045
+w 205 foot_r 0.965 shin_r 0.035
+w 206 foot_r 0.954 shin_r 0.046
+w 207 foot_r 1
+w 208 foot_r 0.943 shin_r 0.057
+w 209 foot_r 0.95 shin_r 0.05
+w 210 foot_r 1
+w 211 shin_r 1
+w 212 shin_r 0.949 foot_r 0.051
+w 213 shin_r 1
+w 214 shin_r 0.953 foot_r 0.047
+w 215 shin_r 0.956 thigh_r 0.044
+w 216 shin_r 0.933 foot_r 0.067
+w 217 shin_r 0.944 foot_r 0.056
+w 218 shin_r 0.906 thigh_r 0.094
+w 219 shin_r 1
+w 220 shin_r 0.927 foot_r 0.073
+w 221 shin_r 0.914 thigh_r 0.05 foot_r 0.036
+w 222 shin_r 0.813 foot_r 0.187
+w 223 shin_r 0.966 thigh_r 0.034
+w 224 shin_r 0.931 foot_r 0.069
+w 225 shin_r 0.891 thigh_r 0.07 foot_r 0.039
+w 226 foot_r 0.91 shin_r 0.09
+w 227 thigh_r 0.814 pelvis 0.108 spine 0.046 shin_r 0.032
+w 228 thigh_r 0.494 pelvis 0.385 spine 0.121
+w 229 thigh_r 0.87 pelvis 0.095 spine 0.035
+w 230 thigh_r 0.533 pelvis 0.332 spine 0.135
+w 231 thigh_r 0.784 pelvis 0.081 spine 0.08 shin_r 0.055
+w 232 spine 0.585 thigh_r 0.228 pelvis 0.187
+w 233 pelvis 0.495 thigh_r 0.29 spine 0.215
+w 234 thigh_r 0.819 shin_r 0.076 spine 0.059 pelvis 0.046
+w 235 thigh_r 0.868 pelvis 0.096 spine 0.036
+w 236 thigh_r 0.751 pelvis 0.166 spine 0.083
+w 237 pelvis 0.527 thigh_r 0.473
+w 238 thigh_r 0.628 pelvis 0.264 thigh_l 0.072 spine 0.036
+w 239 thigh_r 0.884 pelvis 0.116
+w 240 thigh_r 0.789 pelvis 0.211
+w 241 thigh_r 0.761 pelvis 0.147 spine 0.053 shin_r 0.039
+w 242 pelvis 0.59 thigh_r 0.305 spine 0.105
+w 243 shin_r 0.658 thigh_r 0.342
+w 244 thigh_r 0.847 shin_r 0.153
+w 245 thigh_r 0.842 shin_r 0.158
+w 246 thigh_r 0.924 shin_r 0.046 pelvis 0.03
+w 247 shin_r 0.917 thigh_r 0.083
+w 248 thigh_r 0.746 shin_r 0.254
+w 249 thigh_r 0.767 shin_r 0.233
+w 250 shin_r 0.91 thigh_r 0.09
+w 251 thigh_r 0.931 shin_r 0.069
+w 252 thigh_r 0.957 pelvis 0.043
+w 253 thigh_r 0.538 shin_r 0.462
+w 254 thigh_r 0.813 pelvis 0.099 shin_r 0.088
+w 255 thigh_r 0.876 shin_r 0.124
+w 256 thigh_r 0.9 pelvis 0.066 shin_r 0.034
+w 257 thigh_r 0.681 shin_r 0.319
+w 258 thigh_r 0.844 shin_r 0.115 pelvis 0.041
+w 259 shin_r 0.667 thigh_r 0.333
+w 260 shin_r 0.792 thigh_r 0.208
+w 261 shin_r 0.852 thigh_r 0.148
+w 262 thigh_r 0.585 shin_r 0.415
+w 263 thigh_r 0.717 shin_r 0.283
+w 264 thigh_r 0.639 shin_r 0.361
+w 265 thigh_r 0.621 shin_r 0.379
+w 266 shin_r 0.731 thigh_r 0.269
+w 267 thigh_r 0.602 pelvis 0.344 spine 0.054
+w 268 pelvis 0.548 spine 0.272 thigh_r 0.18
+w 269 spine 0.429 pelvis 0.384 thigh_r 0.187
+w 270 spine 0.453 pelvis 0.381 thigh_r 0.166
+w 271 forearm_r 0.55 hand_r 0.45
+w 272 hand_r 1
+w 273 forearm_r 0.55 hand_r 0.45
+w 274 hand_r 1
+w 275 forearm_r 1
+w 276 forearm_r 0.55 hand_r 0.45
+w 277 forearm_r 0.55 hand_r 0.45
+w 278 forearm_r 1
+w 279 pelvis 1
+w 280 hand_r 1
+w 281 forearm_r 0.55 hand_r 0.45
+w 282 forearm_r 0.55 hand_r 0.45
+w 283 forearm_r 1
+w 284 forearm_r 0.55 hand_r 0.45
+w 285 forearm_r 1
+w 286 forearm_r 0.55 hand_r 0.45
+w 287 forearm_r 1
+w 288 forearm_r 1
+w 289 forearm_r 1
+w 290 forearm_r 1
+w 291 forearm_r 0.7 upperarm_r 0.3
+w 292 forearm_r 0.7 upperarm_r 0.3
+w 293 forearm_r 1
+w 294 forearm_r 0.7 upperarm_r 0.3
+w 295 forearm_r 0.7 upperarm_r 0.3
+w 296 forearm_r 0.7 upperarm_r 0.3
+w 297 forearm_r 0.55 hand_r 0.45
+w 298 upperarm_r 1
+w 299 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 300 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 301 upperarm_r 0.407 chest 0.249 clavicle_r 0.207 head 0.137
+w 302 upperarm_r 1
+w 303 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 304 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 305 upperarm_r 1
+w 306 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 307 chest 0.344 upperarm_r 0.305 head 0.183 clavicle_r 0.168
+w 308 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 309 spine 0.359 upperarm_r 0.309 chest 0.176 clavicle_r 0.156
+w 310 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 311 upperarm_r 0.353 chest 0.292 clavicle_r 0.182 spine 0.173
+w 312 upperarm_r 0.6 clavicle_r 0.3 chest 0.1
+w 313 spine 0.373 upperarm_r 0.29 chest 0.192 clavicle_r 0.145
+w 314 upperarm_r 0.326 chest 0.298 spine 0.212 clavicle_r 0.164
+w 315 upperarm_r 0.75 forearm_r 0.25
+w 316 upperarm_r 1
+w 317 upperarm_r 1
+w 318 upperarm_r 1
+w 319 upperarm_r 1
+w 320 upperarm_r 0.75 forearm_r 0.25
+w 321 upperarm_r 0.75 forearm_r 0.25
+w 322 upperarm_r 1
+w 323 forearm_r 0.7 upperarm_r 0.3
+w 324 forearm_r 0.7 upperarm_r 0.3
+w 325 forearm_r 0.7 upperarm_r 0.3
+w 326 upperarm_r 0.75 forearm_r 0.25
+w 327 upperarm_r 0.75 forearm_r 0.25
+w 328 upperarm_r 0.75 forearm_r 0.25
+w 329 upperarm_r 0.75 forearm_r 0.25
+w 330 upperarm_r 0.75 forearm_r 0.25
+w 331 spine 0.531 pelvis 0.261 upperarm_r 0.105 thigh_r 0.103
+w 332 spine 0.662 pelvis 0.225 chest 0.067 thigh_r 0.046
+w 333 spine 0.607 chest 0.264 pelvis 0.095 upperarm_r 0.034
+w 334 spine 0.618 pelvis 0.258 thigh_r 0.072 chest 0.052
+w 335 spine 0.489 chest 0.228 pelvis 0.143 upperarm_r 0.14
+w 336 spine 0.635 pelvis 0.229 thigh_r 0.071 upperarm_r 0.065
+w 337 spine 0.694 pelvis 0.183 chest 0.08 upperarm_r 0.043
+w 338 spine 0.544 chest 0.312 upperarm_r 0.084 pelvis 0.06
+w 339 chest 0.473 spine 0.305 upperarm_r 0.138 clavicle_r 0.084
+w 340 chest 0.473 spine 0.321 upperarm_r 0.137 clavicle_r 0.069
+w 341 chest 0.478 upperarm_r 0.184 head 0.179 clavicle_r 0.159
+w 342 chest 0.503 upperarm_r 0.261 clavicle_r 0.131 spine 0.105
+w 343 spine 0.738 pelvis 0.178 thigh_r 0.084
+w 344 chest 0.398 head 0.318 upperarm_r 0.178 clavicle_r 0.106
+w 345 head 0.308 chest 0.303 upperarm_r 0.254 clavicle_r 0.135
+w 346 head 0.591 chest 0.238 upperarm_r 0.111 clavicle_r 0.06
+w 347 head 0.664 chest 0.176 upperarm_r 0.105 clavicle_r 0.055
+w 348 head 0.362 chest 0.313 upperarm_r 0.215 clavicle_r 0.11
+w 349 head 0.966 chest 0.034
+w 350 head 1
+w 351 head 0.627 chest 0.337 upperarm_r 0.036
+w 352 head 1
+w 353 head 1
+w 354 head 1
+w 355 head 0.473 chest 0.373 upperarm_r 0.102 clavicle_r 0.052
+w 356 head 1
+w 357 head 0.937 chest 0.063
+w 358 head 1
+w 359 head 1
+w 360 chest 0.539 head 0.461
+w 361 head 0.954 chest 0.046
+w 362 chest 0.564 head 0.436
+w 363 chest 0.564 head 0.386 upperarm_r 0.05
+w 364 pelvis 1
+w 365 chest 0.449 head 0.238 upperarm_r 0.208 clavicle_r 0.105
+w 366 hand_r 1
+w 367 forearm_r 0.55 hand_r 0.45
+w 368 forearm_r 0.55 hand_r 0.45
+w 369 hand_r 1
+w 370 hand_r 1
+w 371 hand_r 1
+w 372 forearm_r 0.55 hand_r 0.45
+w 373 hand_r 1
+w 374 hand_r 1
+w 375 hand_r 1
+w 376 hand_r 1
+w 377 hand_r 1
+w 378 hand_r 1
+w 379 hand_r 1
+w 380 hand_r 1
+w 381 hand_r 1
+w 382 weapon 1
+w 383 weapon 1
+w 384 weapon 1
+w 385 weapon 1
+w 386 weapon 1
+w 387 weapon 1
+w 388 weapon 1
+w 389 weapon 1
+w 390 weapon 1
+w 391 weapon 1
+w 392 weapon 1
+w 393 weapon 1
+w 394 weapon 1
+w 395 weapon 1
+w 396 weapon 1
+w 397 weapon 1
+w 398 weapon 1
+w 399 weapon 1
+w 400 weapon 1
+w 401 weapon 1
+w 402 weapon 1
+w 403 weapon 1
+w 404 weapon 1
+w 405 weapon 1
+w 406 weapon 1
+w 407 weapon 1
+w 408 weapon 1
+w 409 weapon 1
+w 410 weapon 1
+w 411 weapon 1
+w 412 weapon 1
+w 413 weapon 1
+w 414 weapon 1
+w 415 weapon 1
+w 416 weapon 1
+w 417 weapon 1
+w 418 weapon 1
+w 419 weapon 1
+w 420 weapon 1
+w 421 weapon 1
+w 422 weapon 1
+w 423 weapon 1
+w 424 weapon 1
+w 425 weapon 1
+w 426 weapon 1
+w 427 weapon 1
+w 428 weapon 1
+w 429 weapon 1
+w 430 weapon 1
+w 431 weapon 1
+w 432 weapon 1
+w 433 weapon 1
+w 434 weapon 1
+w 435 weapon 1
+w 436 weapon 1
+w 437 weapon 1
+w 438 weapon 1
+w 439 weapon 1
+w 440 weapon 1
+w 441 weapon 1
+w 442 weapon 1
+w 443 weapon 1
+w 444 weapon 1
+w 445 weapon 1
+w 446 weapon 1
+w 447 weapon 1
+w 448 weapon 1
+w 449 weapon 1
+w 450 weapon 1
+w 451 weapon 1
+w 452 weapon 1
+w 453 weapon 1
+w 454 weapon 1
+w 455 weapon 1
+w 456 weapon 1
+w 457 weapon 1
+w 458 weapon 1
+w 459 weapon 1
+w 460 weapon 1
+w 461 weapon 1
+w 462 weapon 1
+w 463 weapon 1
+w 464 weapon 1
+w 465 weapon 1
+w 466 weapon 1
+w 467 weapon 1
+w 468 weapon 1
+w 469 weapon 1
+w 470 weapon 1
+w 471 weapon 1
+w 472 weapon 1
+w 473 weapon 1
+w 474 weapon 1
+w 475 weapon 1
+w 476 weapon 1
+w 477 weapon 1
+w 478 weapon 1
+w 479 weapon 1
+w 480 weapon 1
+w 481 weapon 1
+w 482 weapon 1
+w 483 weapon 1
+w 484 weapon 1
+w 485 weapon 1
+w 486 weapon 1
+w 487 weapon 1
+w 488 weapon 1
+w 489 weapon 1
+w 490 weapon 1
+w 491 weapon 1
+w 492 weapon 1
+w 493 weapon 1
+w 494 weapon 1
+w 495 weapon 1
+w 496 weapon 1

@@ -294,7 +294,7 @@ void VR_FW_Setup ()
 		// self.angles_y = p.v_viewangle_y + 180;
 		QSETF (G->self, fld::angles_y, 307652, E (p)->v_viewangle.y + 180.0f);
 		// monster_ogre();
-		qc::monster_ogre (game::self ());
+		qc::VR_AGR_StockOgre (game::self ());
 		// vr_et_m = self;
 		G->vr_et_m = G->self;
 		// self = p;

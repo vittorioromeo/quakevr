@@ -5,6 +5,7 @@
 #   progs/vrenforcer.mdl  the enforcer (quakevr/progs/enforcer.mdl)
 #   progs/vrknight.mdl    the knight (quakevr/progs/knight.mdl): no sword
 #   progs/vrhknight.mdl   the hell knight (quakevr/progs/hknight.mdl): no sword
+#   progs/vrogre.mdl      the ogre (quakevr/progs/ogre.mdl): no chainsaw, no grenade launcher, his stand made neutral
 #
 # Usage: python Misc/quakevr/make_vrgrunt.py [quakevr progs folder] [model name: vrgrunt, vrenforcer; default all]
 #
@@ -17,6 +18,7 @@
 # Adding an armed monster: a row here (its source model, its vertex and triangle counts, its gun's vertices and the
 # number of triangles they make), then the rest of ARMED_MONSTERS.md.
 
+import importlib
 import os
 import struct
 import sys
@@ -39,6 +41,9 @@ MODELS = {
     # 42.., 332.., 525..) dropped; he holds the player's sword and still casts his fireball volley
     'vrhknight': dict(src='hknight.mdl', counts=(538, 996),  # (996: 4 zero-area triangles gone, archive/ROUND24.md)
                       gun=list(range(42, 59)) + list(range(332, 366)) + list(range(525, 533)), gun_tris=None),
+    # the ogre (ogrearmed): his chainsaw (416..) and his grenade launcher (382..415) dropped, his stand made neutral
+    # (ogre_stand.py: an armed humanoid's first frame is the rest its poses turn from)
+    'vrogre': dict(src='ogre.mdl', counts=(497, 952), gun=list(range(382, 497)), gun_tris=200, stand='ogre_stand'),
 }
 
 
@@ -73,6 +78,8 @@ def make(progs, name, spec):
     open(path, 'wb').write(out)
     print('%s: %d vertices, %d triangles (the gun\'s %d, the pack\'s %d dropped), %d bytes' %
           (path, nverts, len(kept), gunTris, len(packTris), len(out)))
+    if spec.get('stand'):
+        importlib.import_module(spec['stand']).square(path, os.path.join(progs, spec['src']))
 
 
 def makePack(progs, name, data, head, triOff, verts, tris):

@@ -534,6 +534,11 @@ za::Vector<Item> pageDebugAutomation()
                   "careless (Careful of Friends 0), then 15 s careful: friendly hits each (vr_agrunt_friendly_care)."),
         row(opt::vr_agrunt_ik_debug),
         row(opt::vr_agrunt_strike_demo),
+        command("Armed Humanoid Camera: Front", "vr_agcam 1;vr_agcam_yaw 20")
+            .help("Flat-screen: a camera before the nearest armed humanoid, turning with it (vr_agcam, vr_agcam_yaw, _dist, _height)."),
+        command("Armed Humanoid Camera: Side", "vr_agcam 1;vr_agcam_yaw -90")
+            .help("Flat-screen: the same from its right side (vr_agcam_yaw -90)."),
+        command("Armed Humanoid Camera: Off", "vr_agcam 0").help("The view back in your eyes (vr_agcam 0)."),
         row(opt::vr_agrunt_debug),
         row(opt::vr_agrunt_strike_broad),
         row(opt::vr_agrunt_test_kind),

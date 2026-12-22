@@ -1662,6 +1662,18 @@ delay - seconds after first sighting before it attacks (default 10)"
 	weapon(integer) : "Weapon / kind" :  : "A number: see the help for this entity."
 ]
 
+@PointClass color(255 0 0) size(-32 -32 -24, 32 32 64) =
+	monster_vr_ogre : "An armed ogre: an ogre with its chainsaw in its right hand alone and any other weapon in its left.
+'weapon': its weapon (14 the chainsaw, the default; 107 the drill; any weapon as monster_vr_grunt's; -1 its fists).
+'weapon2': its left hand's (unset with the default: its own grenade launcher; any weapon beside the chainsaw or the drill; -1 none). 'weaponflags', 'weaponflags2' as monster_vr_grunt's."
+[
+	spawnflags(flags) =
+	[
+		1 : "Ambush" : 0
+	]
+	weapon(integer) : "Weapon / kind" :  : "A number: see the help for this entity."
+]
+
 @PointClass base(Monster) color(255 0 0) size(-16 -16 -24, 16 16 40) model({ "path": ":progs/wizard.mdl" }) =
 	monster_wizard : "Scrag (wizard)
 

@@ -112,6 +112,7 @@ struct Junction
 struct BeastarmourKind
 {
     char                  model[MAX_QPATH]{};
+    char                  twin[MAX_QPATH]{}; // (another model of the same vertices that wears it too: the armed ogre's)
     int                   group{0};
     int                   mask{0};
     Slot                  slot[maxParts];

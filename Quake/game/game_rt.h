@@ -438,6 +438,10 @@ float VR_QC_ClientPref (int player, float h); // (vr_builtins.cpp; bi::clientpre
 float VR_QC_AgRigBaseOn ();
 float VR_QC_AgRigBaseGen ();
 bool VR_QC_AgRigBase (float kind, const char* model, const char* refModel, float* io);
+// The chainsaw in one hand (the ogre's: vr_agonesaw.hpp), posed by the engine's code (vr_builtins_agpose.inc) for the
+// game's pose too: humanoid g's right saw p and its left hand (`gun` in it, or world); its body. False: not one.
+bool VR_QC_AgOneSaw (edict_t* g, edict_t* p, edict_t* gun);
+bool VR_QC_AgOneSawTorso (edict_t* g);
 extern const float* const* vr_qc_cvar_fast; // (vr_builtins.cpp: each handle's value)
 extern int vr_qc_cvar_count;
 namespace qbi

@@ -1,6 +1,7 @@
-// quakevr/data/beastarmour.txt -- the beasts' armour (Quake/vr/vr_beastarmour.cpp; ROUND26.md, "beastarmour"). Made
+// quakevr/data/beastarmour.txt -- the beasts' armour (Quake/vr/vr_beastarmour.cpp; archive/ROUND26.md, "beastarmour"). Made
 // by Misc/quakevr/make_beastarmour.py with the pieces' models: edit the script's tables and run it again.
 //   kind <monster model> <cuirass group: the slots' bits the roll's cuirass gives>
+//   twin <model>: another of the same vertices that wears the kind above (the armed ogre's)
 //   piece <monster model> <slot 0-9> <its derived rig's bone> <the piece's model> <its middle in the rest pose: x y z>
 //         [a slot's part: its own armour.txt part (tail, shin, plate8_back), else its slot's]
 //   anchors <t0> <t1>: the piece above fitted to its bone's vertices this far along the bone alone (0 pivot, 1 end)
@@ -14,6 +15,7 @@ piece progs/dog.mdl 3 upperleg_fr progs/vrbarmor_dog_3.mdl 12.19 -9.11 -7.58
 piece progs/dog.mdl 6 thigh_bl progs/vrbarmor_dog_6.mdl -7.79 10.02 -5.10
 piece progs/dog.mdl 7 thigh_br progs/vrbarmor_dog_7.mdl -11.08 -9.89 -4.77
 kind progs/ogre.mdl 769
+twin progs/vrogre.mdl
 piece progs/ogre.mdl 0 chest progs/vrbarmor_ogre_0.mdl 6.25 -4.40 18.29
 piece progs/ogre.mdl 8 chest progs/vrbarmor_ogre_8.mdl -2.41 0.85 25.09
 piece progs/ogre.mdl 9 pelvis progs/vrbarmor_ogre_9.mdl 0.91 0.09 10.21

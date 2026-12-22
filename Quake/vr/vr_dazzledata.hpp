@@ -12,7 +12,7 @@
 namespace qvr::dazzledata
 {
 
-inline constexpr int kindCount = 6; // QC's VR_AM_* rows: grunt, enforcer, knight, death knight, AD's death guard, crossbow knight
+inline constexpr int kindCount = 7; // QC's VR_AM_* rows: grunt, enforcer, knight, death knight, AD's death guard, crossbow knight, ogre
 
 // The native pose (PF_agpose): the pose class of the humanoid now posed (agkClass; -1 none: its set's, the melee hint's).
 void setGunClassHint(int poseClass);

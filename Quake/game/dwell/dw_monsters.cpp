@@ -575,7 +575,7 @@ void dw_brute_grenade (Ent self, float hand, float spray)
 	// setorigin(g, org);
 	bi::setorigin (Ent (g_), org);
 	// OgreGrenadeAim(g); // (our ogre's lob, shared: Z-aware toward its enemy)
-	qc::OgreGrenadeAim (self, Ent (g_));
+	qc::OgreGrenadeAim (self, Ent (g_), self->origin);
 	// g.velocity = normalize(g.velocity) * 632 + v_right * (side * 11);
 	v0 = qbi::normalize (E (g_)->velocity) * 632.0f;
 	v0 = v0 + (G->v_right * (side * 11.0f));

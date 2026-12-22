@@ -25,7 +25,9 @@ struct qgv_vr_armedgrunt_shove_test
 	float cvarh_scratch2; // 1442
 	int _1443[318];
 	float cvarh_vr_agrunt_shove; // 1761
-	int _1762[35348];
+	int _1762[19];
+	float cvarh_vr_agrunt_test_kind; // 1781
+	int _1782[35328];
 	glm::vec3 vr_agk_rp; // 37110
 	glm::vec3 vr_agk_rr; // 37113
 	glm::vec3 vr_agk_lp; // 37116

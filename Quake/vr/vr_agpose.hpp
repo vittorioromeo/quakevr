@@ -30,6 +30,7 @@ namespace qvr::agpose
 inline constexpr int      numKinds    = VR_AGK_NUM_KINDS;
 inline constexpr int      adKnight    = VR_AGK_KIND_ADKNIGHT;
 inline constexpr int      adCrossbow  = VR_AGK_KIND_ADCROSSBOW;
+inline constexpr int      ogre        = VR_AGK_KIND_OGRE;
 inline constexpr int      numRowKinds = 4;     // (the kinds that are their own row's: QC VR_AM_COUNT)
 [[nodiscard]] const char* kindName(int kind);  // "grunt", "enforcer"
 [[nodiscard]] const char* kindsName(int kind); // "grunts", "enforcers"

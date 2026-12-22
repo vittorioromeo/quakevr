@@ -2,6 +2,7 @@
 
 #include "vr_agpose.hpp"
 #include "vr_agoffgrip.hpp"
+#include "vr_agonesaw.hpp"
 #include "vr_agrigbase.hpp"
 #include "vr_meleetell.hpp"
 #include "vr_testkit.hpp"
@@ -62,7 +63,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 9205d804e9de840f: 802 keys, 72 IK stretch rows
+// pose_golden b2755813b44c9a1f: 812 keys, 72 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -1675,6 +1676,26 @@ constexpr ShippedRow shipped[] = {
     {522201, {16.99f, 2.983f, 8.34f, 24.2f, 24.9f, 77.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a pole weapon, Shove, recover (unsharead2: the knight's as it shipped, fitted)
     {522202, {5.71f, 4.199f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // ogre, fists, Guard: its fists under its chin, its eyes over them
+    {600010, {0.f, 0.f, -1.f, 0.f, 0.f, 0.f, 0.f, -1.f, -3.f, 0.f, 0.f, 0.f, 0.3f, -0.1f, -0.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // ogre, fists, Run
+    {600020, {3.f, 1.f, 1.f, 0.f, 0.f, 0.f, 3.f, -1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // ogre, the pickup's legs (any weapon): down on its knee, its short thigh under its big body
+    {600031, {0.f, 0.f, 0.f, -8.f, 0.f, 0.f, -2.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // ogre, a rifle, Aim
+    {601010, {2.f, 1.f, -4.f, -3.1f, 1.7f, -2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, the pickup (any weapon): its long arm down to the floor beside its planted foot, its left on its thigh
+    {607030, {0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 6.f, -2.f, -4.f, 0.f, 0.f, 0.f, 0.2f, -0.9f, 0.3f, -0.3f, 0.9f, 0.2f, 12.f, -14.f, 8.f}},
+    // ogre, a pistol, Aim
+    {617010, {2.f, 1.f, -4.f, -1.8f, 1.8f, -1.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, a shoulder launcher, Aim
+    {618010, {2.f, 0.f, -6.f, 0.f, 1.6f, -1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, a sprayer, Aim
+    {619010, {0.f, 1.f, -7.f, 0.3f, -1.2f, -1.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, the laser cannon, Aim
+    {620010, {-2.f, 1.f, -8.f, -1.4f, -0.9f, -1.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, the Widowmaker, Aim
+    {621010, {2.f, 1.f, -4.f, -3.1f, 1.6f, -1.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
     {-1, {}}, // (the end)
 };
 // clang-format on
@@ -1693,7 +1714,8 @@ constexpr glm::vec3 fitScale[agpose::numKinds] =
      glm::vec3{1.f, 1.06f, 1.f},
      glm::vec3{1.f, 1.44f, 1.15f},
      glm::vec3{1.f, 0.95f, 1.f},
-     glm::vec3{1.f, 0.95f, 1.f}};
+     glm::vec3{1.f, 0.95f, 1.f},
+     glm::vec3{1.75f, 1.3f, 1.75f}}; // (the ogre: shoulders 24.2 apart, arms 28)
 
 // The kind whose shipped keys and IK stretch each kind ships (its own: itself): a kind with none of its own, the
 // knight, ships the grunt's, fitted to its body as the Pose Studio's "Copy to the other kind" fits them (fitKey: its
@@ -1716,7 +1738,9 @@ constexpr glm::vec3 fitScale[agpose::numKinds] =
 // took from him (and through him the grunt's), as it shipped and fitted, is now a row of their own, written exactly
 // (the floats as they were: vr_agrunt_pose_dump shipped 4 / 5 the same, bit for bit, before and after); each kind its own
 // (shippedFrom 4, 5), with no row of the knight's in its chain (agpose::shippedBorrowed 0).
-constexpr int shippedFrom[agpose::numKinds] = {0, 1, 0, 0, 4, 5};
+// The ogre ships the grunt's, fitted, for every pose of an ordinary weapon and of his fists; his chainsaw's and drill's
+// (one-handed: the game's and the engine's oneSaw) are his own base poses.
+constexpr int shippedFrom[agpose::numKinds] = {0, 1, 0, 0, 4, 5, 0};
 
 // Key `k` of code `code`, made for kind `from`'s body, fitted to kind `to`'s (its places scaled; its turns as they are).
 void fitKey(agpose::Key& k, int code, int from, int to)
@@ -1993,6 +2017,10 @@ namespace
         {
             return true;
         }
+        if (agpose::classOf(code) == agpose::Saw && onesaw::oneHanded(kind))
+        {
+            return false; // (its saw in one hand, in keyframes of its own: vr_agonesaw.hpp; not the grunt's two-handed keys)
+        }
         if (!shippedOf(from * agpose::kindStride + agpose::withinKind(code), out))
         {
             return false;
@@ -2113,7 +2141,8 @@ constexpr glm::vec3 guardFit[agpose::numKinds] =
      glm::vec3{1.f, 1.06f, 1.f},
      glm::vec3{1.f, 1.44f, 1.f},
      glm::vec3{1.f, 0.95f, 1.f},
-     glm::vec3{1.f, 0.95f, 1.f}};
+     glm::vec3{1.f, 0.95f, 1.f},
+     glm::vec3{1.75f, 1.3f, 1.75f}};
 constexpr glm::vec3 readyAt{10.f, -7.f, 4.f};   // QC VR_AGP_READY
 constexpr glm::vec3 readyFw{0.3f, 0.1f, 0.95f}; // QC VR_AGP_READY_FW (before its normalize)
 
@@ -3472,6 +3501,7 @@ const char* kindName(int kind)
            : kind == 3 ? "death knight"
            : kind == 4 ? "AD death guard"
            : kind == 5 ? "AD crossbow knight"
+           : kind == 6 ? "ogre"
                        : "?";
 }
 
@@ -3483,6 +3513,7 @@ const char* kindsName(int kind)
            : kind == 3 ? "death knights"
            : kind == 4 ? "AD death guards"
            : kind == 5 ? "AD crossbow knights"
+           : kind == 6 ? "ogres"
                        : "?";
 }
 
@@ -3494,6 +3525,7 @@ const char* kindTitle(int kind)
            : kind == 3 ? "Death Knight"
            : kind == 4 ? "AD Death Guard"
            : kind == 5 ? "AD Crossbow Knight"
+           : kind == 6 ? "Ogre"
                        : "?";
 }
 

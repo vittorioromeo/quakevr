@@ -25,8 +25,7 @@ struct qgv_vr_armedgrunt_dazzle
 	int _619[14];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[823];
+	int _635[824];
 	float cvarh_vr_2h_spread_reduction; // 1459
 	int _1460[122];
 	float cvarh_vr_agrunt_dazzle; // 1582

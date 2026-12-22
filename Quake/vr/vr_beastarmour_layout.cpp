@@ -214,6 +214,10 @@ void load()
             fresh.pushBack(k);
             last = -1;
         }
+        else if (!ZA_STRCMP(word, "twin") && sscanf(line, "%*s %63s", model) == 1 && !fresh.empty())
+        {
+            q_strlcpy(fresh.back().twin, model, sizeof(fresh.back().twin));
+        }
         else if (!ZA_STRCMP(word, "anchors") && sscanf(line, "%*s %f %f", &lo, &hi) == 2 && !fresh.empty() &&
                  last >= 0 && lo < hi)
         {
@@ -270,7 +274,8 @@ BeastarmourKind* kindOf(const char* name)
     const za::SizeT len  = hash ? static_cast<za::SizeT>(hash - name) : ZA_STRLEN(name);
     for (BeastarmourKind& k : catalogue())
     {
-        if (ZA_STRLEN(k.model) == len && !ZA_STRNCMP(k.model, name, len))
+        if ((ZA_STRLEN(k.model) == len && !ZA_STRNCMP(k.model, name, len)) ||
+            (ZA_STRLEN(k.twin) == len && !ZA_STRNCMP(k.twin, name, len)))
         {
             return &k;
         }
