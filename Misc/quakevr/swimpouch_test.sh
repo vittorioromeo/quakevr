@@ -1,5 +1,5 @@
 #!/bin/bash
-# swimpouch_test.sh <agent> -- swimpouch (the player's note 2026-12-11, MELEE_AUDIT_1211.md point 3: the ammo pouch out
+# swimpouch_test.sh <agent> -- swimpouch (the player's note 2026-12-11, archive/MELEE_AUDIT_1211.md point 3: the ammo pouch out
 # of reach while swimming): with vr_gear_swim_upright the holsters and pouches stay on the real upright belt and chest
 # while the drawn body swims tilted (vr_body_swim_tilt). Headset mock, fixed frames.
 #   test   vr_gear_swim_test on land: the tilt probed on, off (== the old placement), half, Headset anchor, the ease

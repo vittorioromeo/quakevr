@@ -1,5 +1,5 @@
 // vr_seatgesture_test.cpp -- revseat (docs/vr-port/ROUND28.md "revseat"): vr_seat_gesture_test, what two local players do
-// at once stays each one's own (REVIEW_NEXT_1212.md points 2 and 4).
+// at once stays each one's own (archive/REVIEW_NEXT_1212.md points 2 and 4).
 //
 // Run before `map e1m1` in a local coop game (maxplayers 2 or more; Misc/quakevr/seat_gesture_test.sh), with a sound
 // device (SDL's dummy driver). In the mock headset seat 2 joins as the desk seat (vr_coop_flatseat) and the teleport is

@@ -404,9 +404,10 @@ int                         padRows(PadRow* out, int max, bool fresh, bool alt);
 // run it this frame does, the others skip it (key: the emitter's, e.g. an entity's number). One seat: always.
 enum class SharedFx
 {
-    BloodStreams,
     TorchSparks,
-    Shells, // phase 8: the casings run (vr_shells.cpp; each seat ejects its own)
+    HotBlades,    // a glowing blade lying about or flying: its embers and trail (key: the entity)
+    DebrisTrails, // an explosion's chunks' fire trails (key: the entity)
+    Shells,       // phase 8: the casings run (vr_shells.cpp; each seat ejects its own)
 };
 // Phase 8: the seat whose player is entity `ent` while seats are drawn in tiles (-1: none, or one seat).
 [[nodiscard]] int seatOfPlayer(int ent);

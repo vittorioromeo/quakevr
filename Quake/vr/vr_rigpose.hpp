@@ -19,6 +19,10 @@
 namespace qvr::rigpose
 {
 
+// Armed humanoids posed on a client at once, at most: every table with a place for each (their arm poses, arms, legs,
+// upper bodies, drawn weapons) is this long, so none of them runs out before the others.
+inline constexpr int maxArmedPosed = 128;
+
 // A rigid transform, p' = rot * p + pos (the model's units).
 struct Rigid
 {

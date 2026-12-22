@@ -1827,7 +1827,7 @@ void drawPowerups(int slot, int powerups)
 // The shipped settings' holsters as fillOwnHolsters gives them (a bot's, and anyone's who sent none: never the viewer's
 // own). vr_mp_holster_defaults compares yours with them (0 differ at the defaults) and prints them anew (its 1).
 constexpr int defaultHolsterCal[holsterCalCount] =
-    {356, -135, 98,  356,  135,  98,   -137, -388, 153,  -137, 388, 153, -23,  -253, 166, -23, 253, 166, // the places
+    {356, -135, 98,  356,  135,  98,   -137, -388, 153,  -137, 388, 153, -101, -253, 166, -101, 253, 166, // the places
      1,   -737, 676, 1000, 0,    -1,   264,                                         // the hips' plates
      1,   737,  676, 1000, 0,    -1,   264,  344,  -524, 779,  939, 191, -286, 134, // the uppers'
      344, 524,  779, 939,  -191, -286, 134};
@@ -2062,7 +2062,9 @@ void fillOwnHolsters(Calibration& c)
     }
 }
 
-[[nodiscard]] Calibration ownCalibration(bool full = true)
+// `full` false: the fields before the holsters alone. `holsters` false: all but the holsters (their solve several of
+// the torso's), "hk" 0.
+[[nodiscard]] Calibration ownCalibration(bool full = true, bool holsters = true)
 {
     const auto  arms     = bodycal::ownArms();
     const float values[] = {
@@ -2076,7 +2078,10 @@ void fillOwnHolsters(Calibration& c)
         c.v[i] = calValue(i, values[i]);
     if (full)
     {
-        fillOwnHolsters(c);
+        if (holsters)
+        {
+            fillOwnHolsters(c);
+        }
         for (int i = calHolsterEnd; i < numCalFields; ++i)
             c.v[i] = calValue(i, values[i]);
     }
@@ -2540,6 +2545,22 @@ Avatar blend(const Avatar& p, const Avatar& a, float t)
             {
                 bh.origin[i] = glm::mix(ph.origin[i], bh.origin[i], t);
                 bh.angles[i] = slerpAngles(ph.angles[i], bh.angles[i], t);
+            }
+        }
+    }
+    // His worn gear (the pouches, the sheaths, the wrist's gadget and its straps): eased with the body and the hand
+    // that wear it. A bot's is placed by each client; the gadget moved to the other wrist jumps there.
+    const VrDrawnGear& pg = p.gear;
+    VrDrawnGear&       bg = b.gear;
+    if (!((pg.shown | bg.shown) & VrDrawnGear::solveBit) && pg.wrist == bg.wrist)
+    {
+        for (int i = 0; i < VrDrawnGear::count; i++)
+        {
+            const int bit = 1 << i;
+            if ((pg.shown & bg.shown & bit) && ((pg.mirrored ^ bg.mirrored) & bit) == 0 && pg.model[i] == bg.model[i])
+            {
+                bg.origin[i] = glm::mix(pg.origin[i], bg.origin[i], t);
+                bg.angles[i] = slerpAngles(pg.angles[i], bg.angles[i], t);
             }
         }
     }
@@ -3065,7 +3086,7 @@ void addEntities(const SeatCtx& ctx)
     {
         return;
     }
-    copies().cal.own = ownCalibration(); // (your dead body's: addDolls)
+    copies().cal.own = ownCalibration(true, false); // (your dead body's: addDolls; a dead body wears no holsters)
     if (ctx.client().maxclients > 1)
     {
         forEachVisiblePlayer(ctx,

@@ -1,6 +1,6 @@
-// vr_splitbough_test.cpp -- splitbough (ChatGPT Astra's review of next, follow-up 1; docs/vr-port/REVIEW_NEXT_A915.md):
-// the trees' boughs (vr_treeboughs.cpp, one simulation for every local seat, stepped in the first view) pushed by a
-// body only the second seat sees.
+// vr_splitbough_test.cpp -- splitbough (ChatGPT Astra's review of next, follow-up 1;
+// docs/vr-port/archive/REVIEW_NEXT_A915.md): the trees' boughs (vr_treeboughs.cpp, one simulation for every local seat,
+// stepped in the first view) pushed by a body only the second seat sees.
 //
 // vr_split_bough_test (Misc/quakevr/split_bough_test.sh): run right before `map vrstart` in a local coop game
 // (maxplayers 2, -flatscreenmode). Seat 2 joins by a mock pad; both seats unseen and unhurt (notarget, god), seat 2

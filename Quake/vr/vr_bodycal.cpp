@@ -2969,11 +2969,16 @@ void apply()
         return;
     }
     setPreview(false);
-    const za::Vector<Setting> list = candidate();
+    za::Vector<Setting> list = candidate();
     // The Height as it was before Stand Tall set it at its capture, for Undo and the history (put back for the
-    // snapshots only: the list's write below sets the new one again in the same frame).
+    // snapshots only: the list's write below sets the new one again in the same frame). A seated result has no height
+    // of its own (Stand Tall taken standing, the rest continued seated): the one Stand Tall set goes in its list.
     if (!heightBeforeStand.empty())
     {
+        if (result.seated)
+        {
+            list.pushBack({&vr_height_calibration, vr_height_calibration.string});
+        }
         Cvar_SetQuick(&vr_height_calibration, heightBeforeStand.cStr());
         heightBeforeStand = za::String{};
     }
@@ -3576,7 +3581,8 @@ glm::vec3 warnedShoulders{0.f};
 void warnMeasuredShoulders()
 {
     const glm::vec3 m{vr_bodycal_shoulders_back.value, vr_bodycal_shoulders_up.value, vr_bodycal_shoulders_out.value};
-    if ((measuredShoulderOk(m.x) && measuredShoulderOk(m.y) && measuredShoulderOk(m.z)) || m == warnedShoulders)
+    if ((measuredShoulderOk(m.x) && measuredShoulderOk(m.y) && measuredShoulderOk(m.z)) ||
+        ZA_MEMCMP(&m, &warnedShoulders, sizeof(m)) == 0) // (as bytes: "nan" is never equal)
     {
         return;
     }

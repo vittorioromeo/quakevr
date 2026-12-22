@@ -12,6 +12,7 @@
 #include "gview/vr_smallgibs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_dmgflags.h"
 #include "../vr/cvars/vr_cvars_smallgibs.hpp"
 
@@ -137,7 +138,6 @@ constexpr game::StrImm smallgib_s_s_s_x_2f {55256}; // "smallgib: %s's %s x%.2f:
 constexpr game::StrImm smallgib_s_s_small_gibs_x {55250}; // "smallgib: %s's small gibs x%.2f\n"
 constexpr game::StrImm thrown {55241}; // "thrown"
 constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
-constexpr game::StrImm vr_burn {55234}; // "vr_burn"
 constexpr game::StrImm vr_smallgib {55205}; // "vr_smallgib"
 constexpr game::StrImm vr_squish1_wav {55185}; // "vr/squish1.wav"
 constexpr game::StrImm vr_squish2_wav {55186}; // "vr/squish2.wav"
@@ -9940,7 +9940,8 @@ void VR_SmallGib_Stomp (Ent p, float xSpeed)
 	// float n = 0;
 	n = 0.0f;
 	// for(entity g = findradius(feet, VR_SGIB_STOMP_REACH + 24); g; g = g.chain)
-	g_ = bi::findradius (feet, 36.0f).ofs ();
+	RadiusList inRange (feet, 36.0f);
+	g_ = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -9995,7 +9996,7 @@ void VR_SmallGib_Stomp (Ent p, float xSpeed)
 				// }
 			}
 		}
-		g_ = E (g_)->chain.ofs ();
+		g_ = inRange.next ();
 	}
 	// if(n > 0)
 	if (n > 0.0f)

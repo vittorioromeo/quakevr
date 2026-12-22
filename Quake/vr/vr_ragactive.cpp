@@ -189,20 +189,12 @@ struct ClipPose
     float                                   framePos{0.f};
 };
 
-// The clip's frame position now (held at `start` until t0; backwards if first > last; looped forwards).
+// The clip's frame position now (held at `start` until t0; backwards if first > last).
 [[nodiscard]] float clipPosition(const Clip& c, double now)
 {
     const int   lo = za::min(c.first, c.last), hi = za::max(c.first, c.last);
-    const float run  = static_cast<float>(za::max(now - c.t0, 0.0)) * c.fps;
-    float       f    = c.first > c.last ? c.start - run : c.start + run;
-    const float span = static_cast<float>(hi - lo + 1);
-    if (c.loop && c.first <= c.last && span > 0.f)
-    {
-        while (f >= static_cast<float>(hi + 1))
-        {
-            f -= span;
-        }
-    }
+    const float run = static_cast<float>(za::max(now - c.t0, 0.0)) * c.fps;
+    const float f   = c.first > c.last ? c.start - run : c.start + run;
     return za::clamp(f, static_cast<float>(lo), static_cast<float>(hi));
 }
 
@@ -219,10 +211,9 @@ void clipPose(const State& s, const Parts& p, double now, ClipPose& out)
     const float f      = clipPosition(c, now);
     const int   fa     = static_cast<int>(f);
     const float frac   = f - static_cast<float>(fa);
-    const int   fb     = fa < hi ? fa + 1 : (c.loop ? lo : hi);
+    const int   fb     = fa < hi ? fa + 1 : hi;
     const float way    = c.first > c.last ? -1.f : 1.f; // (backwards: the turn from fb to fa)
-    const bool  moving = now >= c.t0 && c.fps > 0.f &&
-                         (c.loop || (f > static_cast<float>(lo) && f < static_cast<float>(hi)));
+    const bool  moving = now >= c.t0 && c.fps > 0.f && f > static_cast<float>(lo) && f < static_cast<float>(hi);
     const int   pa = ragdoll::poseOfFrame(s.model, fa), pb = ragdoll::poseOfFrame(s.model, fb);
     za::Array<glm::quat, ragdoll::maxBones> ra{}, rb{};
     for (int b = 0; b < p.count; b++)
@@ -4785,7 +4776,7 @@ void livingLedge(State& s, const Parts& p, const Context& c)
     // (the classes' first: stand1): straightened out, not hanging in the crouch or the pain it fell in.
     s.fall.on                                      = false;
     const float t                                  = static_cast<float>(c.now - s.begun);
-    s.clip                                         = Clip{0, 0, 0.f, c.now, 10.f, false};
+    s.clip                                         = Clip{0, 0, 0.f, c.now, 10.f};
     s.fade[static_cast<za::SizeT>(Channel::Arms)]  = Fade{0.9f, 0.9f, t, t};
     s.fade[static_cast<za::SizeT>(Channel::Torso)] = Fade{0.6f, 0.6f, t, t};
     s.fade[static_cast<za::SizeT>(Channel::Head)]  = Fade{0.6f, 0.6f, t, t};
@@ -5576,7 +5567,7 @@ void beginDeath(State& s, const Parts& p, const DeathInfo& di, double now)
         }
     }
     d.length = za::max(static_cast<float>(last) - di.frame + 1.f, 2.f) * 0.1f * stretch;
-    s.clip = Clip{first, last, za::clamp(di.frame, static_cast<float>(first), static_cast<float>(last)), now, 10.f, false};
+    s.clip   = Clip{first, last, za::clamp(di.frame, static_cast<float>(first), static_cast<float>(last)), now, 10.f};
     // A procedural death (deathproc, vr_ragactive_death.cpp procBegin): his death animation's chance missed (or burnt
     // or poisoned to death): the frame he went limp in held, the reel from the blow its own.
     const bool suffers = (di.blow == DeathBlow::Fire && vr_ragdoll_active_fire_death.value > 0.f) ||
@@ -5587,7 +5578,7 @@ void beginDeath(State& s, const Parts& p, const DeathInfo& di, double now)
     if (d.proc)
     {
         // (Its first frame: the most upright; the frame he went limp in is already falling his baked way.)
-        s.clip = Clip{first, first, static_cast<float>(first), now, 10.f, false};
+        s.clip = Clip{first, first, static_cast<float>(first), now, 10.f};
     }
     s.base = di.collapse ? za::clamp(vr_ragdoll_active_headshot.value, 0.f, 1.f) : 1.f;
     // Legs first (the knees give), then the torso, the arms and the head.
@@ -5790,7 +5781,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     {
         g.giveAfter = -1;
     }
-    s.clip = Clip{info.first, info.last >= info.first ? info.last : info.first, static_cast<float>(info.first), now, 10.f, false};
+    s.clip = Clip{info.first, info.last >= info.first ? info.last : info.first, static_cast<float>(info.first), now, 10.f};
     s.base = 1.f;
     // Its legs strong (planted, stepping), its torso by its balance, its arms and head with some give.
     s.fade[static_cast<za::SizeT>(Channel::Legs)] = Fade{1.f, 1.f, 0.f, 0.f};
@@ -5803,8 +5794,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     s.pin.force = za::max(vr_ragdoll_active_stagger_pin.value, 0.f) * (0.1f + 0.9f * hold);
     s.pin.fade  = Fade{1.f, 1.f, 0.f, 0.f};
     // (A backpedal over a ledge goes on longer than its legs alone hold it up: stiffer, or it sits down on its way.)
-    s.pin.hertz  = info.ledge ? za::clamp(vr_knockdown_ledge_backpedal_hertz.value, 1.f, 30.f) : 5.f;
-    s.pin.offset = glm::vec3{0.f};
+    s.pin.hertz = info.ledge ? za::clamp(vr_knockdown_ledge_backpedal_hertz.value, 1.f, 30.f) : 5.f;
     staggerSetDown(s, p, info);
     // Where it stands: its pelvis over its feet (each foot's place and its stance from its middle, level).
     const glm::vec3 pelvis = glmv(b3Body_GetWorldCenter(p.body[0]));
@@ -6012,8 +6002,8 @@ void beginRise(State& s, const Parts& p, const RiseInfo& info, double now)
         r.rollUntil       = now + static_cast<double>(roll);
     }
     const float t = t0 + roll; // (the rest after the roll)
-    s.clip = Clip{info.first, info.last, static_cast<float>(info.first), now + static_cast<double>(roll + prep), fps, false};
-    s.base       = 1.f;
+    s.clip = Clip{info.first, info.last, static_cast<float>(info.first), now + static_cast<double>(roll + prep), fps};
+    s.base = 1.f;
     s.death.on   = false;
     s.stagger.on = false;
     s.fall.on    = false;
@@ -6033,7 +6023,6 @@ void beginRise(State& s, const Parts& p, const RiseInfo& info, double now)
     // (Its turn's spring is the pelvis's own, mass-normalised: stiff enough to turn the body hanging on it, capped.)
     s.pin.turnHertz = 12.f;
     s.pin.turnShare = 1.f;
-    s.pin.offset    = glm::vec3{0.f};
     r.on            = true;
     setMode(s, Mode::Rising);
     r.prep   = prep;

@@ -856,21 +856,20 @@ void findBodies(edict_t* ent, const glm::vec3& com, float reach)
         return;
     }
     constexpr float limbs = 48.f; // (units a limb lies out of its box)
-    progs::forEachEdict(svs.maxclients + 1,
-                        [&](edict_t* e)
+    for (int num = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); num > 0;
+         num     = edictindex::nextFlagged(num, FL_MONSTER))
     {
-        if (e == ent || static_cast<int>(e->v.solid) != SOLID_NOT_BUT_TOUCHABLE ||
-            !(static_cast<int>(e->v.flags) & FL_MONSTER))
+        edict_t* const e = EDICT_NUM(num);
+        if (e == ent || static_cast<int>(e->v.solid) != SOLID_NOT_BUT_TOUCHABLE)
         {
-            return;
+            continue;
         }
         const glm::vec3 lo = vec(e->v.absmin), hi = vec(e->v.absmax);
         if (glm::distance(com, (lo + hi) * 0.5f) <= reach + glm::distance(lo, hi) * 0.5f + limbs && hitmodel::target(e))
         {
-            // NOLINTNEXTLINE(clang-analyzer-core.CallAndMessage): analyzer: a [&] capture/reference seen as unset
-            out.pushBack(NUM_FOR_EDICT(e));
+            out.pushBack(num);
         }
-    });
+    }
 }
 
 // Whether anything (the level, a door, a monster's box, a prop) is within `size` units of the axe's centre `com` along

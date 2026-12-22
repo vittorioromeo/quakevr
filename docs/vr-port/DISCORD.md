@@ -1,13 +1,16 @@
 # Discord Rich Presence
 
+What the game shows on a player's Discord profile, how it is made and how it is tested (current).
+
 The player's Discord profile shows what they play: the campaign, the map, the mode, VR or flat screen, and the time on
-this map. On by default (opt-out: Menu Settings > Discord Status), the application id shipped
-(`vr_discord_appid` 1573451913868087457, the "Quake VR" application). Not on the Quest (Android: nothing tried). Code: `Quake/vr/vr_discord.cpp` (its head comment has the protocol and the threads).
+this map. On by default (opt-out: Advanced Settings > HUD and Menus > Menu > Discord Status), the application id shipped
+(`vr_discord_appid` 1573451913868087457, the "Quake VR" application). Not on the Quest (Android: nothing tried). Code:
+`Quake/vr/vr_discord.cpp` (its head comment has the protocol and the threads).
 
 ## What is shared
 
 Only with the Discord app running on the same PC (its local pipe; nothing goes to the internet from the game), and only
-with **Menu Settings > Discord Status** on (`vr_discord 1`) and an application id set (`vr_discord_appid`):
+with **Discord Status** on (`vr_discord 1`) and an application id set (`vr_discord_appid`):
 
 | Discord's line | What it says |
 |---|---|

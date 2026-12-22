@@ -286,18 +286,22 @@ bool cutRope(const CutAsk& c)
     }
     r.from = r.p;
     r.sent.clear();
-    r.params.pinned = false;
-    r.params.length = sCut;
-    r.params.pieces = static_cast<int>(j + 1);
-    r.params.mass   = r.params.mass * sCut / total;
-    r.cut           = true;
-    r.monkey        = false;
-    r.bottom        = at;
-    r.face[1]       = faceUp;
-    r.faceDir[0]    = endOut(r.p, 0);
-    r.faceDir[1]    = endOut(r.p, 1);
-    r.asleep        = false;
-    r.stillFor      = 0.f;
+    // (geomodropes) Each half keeps its own anchor: the far one's top is the rope's old bottom, turned round above.
+    part.anchorSurveyed = r.anchorSurveyed;
+    part.anchorHeld     = anchored && (r.anchorHeld & 2) ? 1 : 0;
+    r.anchorHeld        = static_cast<za::U8>(r.anchorHeld & 1);
+    r.params.pinned     = false;
+    r.params.length     = sCut;
+    r.params.pieces     = static_cast<int>(j + 1);
+    r.params.mass       = r.params.mass * sCut / total;
+    r.cut               = true;
+    r.monkey            = false;
+    r.bottom            = at;
+    r.face[1]           = faceUp;
+    r.faceDir[0]        = endOut(r.p, 0);
+    r.faceDir[1]        = endOut(r.p, 1);
+    r.asleep            = false;
+    r.stillFor          = 0.f;
     if (r.rider.client >= 0 && r.rider.sLow > sCut)
     {
         r.rider = Rider{}; // (his holds past the cut go with the part: his swing starts afresh there)

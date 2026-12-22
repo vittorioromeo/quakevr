@@ -75,7 +75,4 @@ void                                 testAdd(const char* model, const glm::vec3&
 void                                 testClear();
 [[nodiscard]] za::Span<const Source> gatherAt(double now);
 
-// A new map or server: the entities' tracks forgotten.
-void clientReset();
-
 } // namespace qvr::hot

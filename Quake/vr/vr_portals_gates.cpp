@@ -77,9 +77,13 @@ za::Vector<ClientState> monsters; // by edict number
 ClientState& crossingState(edict_t* ent)
 {
     const int num = NUM_FOR_EDICT(ent);
-    if (num > svs.maxclients && static_cast<za::SizeT>(num) >= monsters.size())
+    // (All of a server's edicts at once: the callers hold the reference while the game's code runs, which can spawn others.)
+    if (num > svs.maxclients)
     {
-        monsters.resize(static_cast<za::SizeT>(za::max(num + 1, qcvm->num_edicts)));
+        if (const za::SizeT edicts = static_cast<za::SizeT>(qcvm->max_edicts); monsters.size() < edicts)
+        {
+            monsters.resize(edicts);
+        }
     }
     ClientState& state = num > svs.maxclients ? monsters[static_cast<za::SizeT>(num)] : clients.get(num - 1);
     if (state.generation != mem::serverWorldGeneration())

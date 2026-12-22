@@ -646,7 +646,6 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
         cells += cutPoint(p, span, minH, -1.f, dir * 300.f, span + 2.f) ? 1 : 0;
     }
     st.stats.cells += static_cast<za::U32>(cells);
-    st.stats.shotCells += static_cast<za::U32>(cells);
     return cells;
 }
 

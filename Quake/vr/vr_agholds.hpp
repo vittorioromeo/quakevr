@@ -9,7 +9,6 @@ namespace qvr::agholds
 inline constexpr int      numKinds = 2;                 // 0 the grunt, 1 the enforcer (QC VR_AM_*)
 [[nodiscard]] int         count();                      // the rows (vr_agholds.inc's, in its order)
 [[nodiscard]] const char* label(int row);               // its weapon's name
-[[nodiscard]] const char* key(int row);                 // its settings' suffix
 [[nodiscard]] int         code(int row);                // QC's code for its weapon
 [[nodiscard]] cvar_t&     setting(int kind, int row);   // 0 Auto, 1 One-Handed, 2 Two-Handed
 [[nodiscard]] int         autoHands(int kind, int row); // Auto's: 1 or 2

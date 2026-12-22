@@ -195,7 +195,7 @@ void IN_UseUp (void) {KeyUp(&CL_SeatInput()->use);}
 void IN_JumpDown (void) {KeyDown(&CL_SeatInput()->jump);}
 void IN_JumpUp (void) {KeyUp(&CL_SeatInput()->jump);}
 
-void IN_Impulse (void) {CL_SeatInput()->impulse=Q_atoi(Cmd_Argv(1));}
+void IN_Impulse (void) {QVR_ImpulseAdd (&CL_SeatInput()->impulses, Q_atoi(Cmd_Argv(1)));} // two in a frame go one a move (vr/vr_impulsequeue.h)
 // QVR END
 
 /*
@@ -412,6 +412,7 @@ void CL_SendMove (const usercmd_t *cmd)
 	seatinput_t	*in = CL_SeatInput (); // QVR: splitscreen: the seat's buttons
 	int		i;
 	int		bits;
+	int		impulse; // QVR
 	sizebuf_t	buf;
 	byte	data[QVR_MOVE_BUFFER]; // QVR: was 128 (then 1024: mpoverflow, vr/vr_api.h)
 
@@ -461,18 +462,18 @@ void CL_SendMove (const usercmd_t *cmd)
 		if (VR_FlatFlycamOwnsInput ()) // QVR: the flatscreen fly camera has the keys (Space flies it up): no fire, no jump, no impulse reaches him
 		{
 			bits = 0;
-			in->impulse = 0;
+			QVR_ImpulseClear (&in->impulses);
 		}
 		// QVR END
 
 		MSG_WriteByte (&buf, bits);
 
 		// QVR BEGIN: splitscreen: the seat's impulse; the VR move extras (vr/vr_netmove.cpp)
-		MSG_WriteByte (&buf, in->impulse);
+		impulse = QVR_ImpulseTake (&in->impulses);
+		MSG_WriteByte (&buf, impulse);
 
 		// QVR: the VR block; a remote client's whole move instead as quantized deltas with repeats (vr/vr_netmove.cpp)
-		VR_WriteMoveExtras (&buf, cmd->forwardmove, cmd->sidemove, cmd->upmove, bits, in->impulse);
-		in->impulse = 0;
+		VR_WriteMoveExtras (&buf, cmd->forwardmove, cmd->sidemove, cmd->upmove, bits, impulse);
 		// QVR END
 	}
 
@@ -490,7 +491,11 @@ void CL_SendMove (const usercmd_t *cmd)
 // from the last level
 //
 	if (++cl.movemessages <= 2)
+	{ // QVR
+		if (cmd) // QVR: (not while the level loads: an impulse given then waits for the first moves, map x; impulse 9)
+			QVR_ImpulseClear (&in->impulses); // QVR
 		return;
+	} // QVR
 
 	if (NET_SendUnreliableMessage (cls.netcon, &buf) == -1)
 	{

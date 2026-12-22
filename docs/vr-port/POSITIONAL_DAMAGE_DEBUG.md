@@ -12,9 +12,11 @@ The lateral and leg boundaries are clipped exactly. A head sphere intersects eac
 
 ## Validation
 
-Release x64 build, QuakeC build (0 warnings), static-state check and diff whitespace check passed. Rendered mock checks covered standing animation, a nonfatal melee hit/pain pose, head priority on/off, xray, combined/decap-only views, precise-off reference fallback, disabling, an animated corpse and map reset.
+Rendered mock checks covered standing animation, a nonfatal melee hit/pain pose, head priority on/off, xray,
+combined/decap-only views, precise-off reference fallback, disabling, an animated corpse and map reset.
 
-`vr_hitzones_check` compares the last view's surface triangle centroids with the actual gameplay `PositionalPointRegion` QC function. It reports colored piece counts, samples, mismatches, sphere-boundary approximations, a hash of animated vertices and fallback models. The tested grunt produced 1,804 checked surface pieces with zero classification mismatches outside the documented sphere approximation; a live grunt plus corpse produced 3,118. The animation and pain hashes differed.
-
-The mock review that rendered and checked these views from a disposable game base (`hitzones_review.ps1` and
-`check_hitzones_review.py`) was removed on 2026-10-09; it is in git history. `vr_hitzones_check` remains.
+`vr_hitzones_check` compares the last view's surface triangle centroids with the actual gameplay `PositionalPointRegion`
+game function. It reports colored piece counts, samples, mismatches, sphere-boundary approximations, a hash of animated
+vertices and fallback models. The tested grunt produced 1,804 checked surface pieces with zero classification mismatches
+outside the documented sphere approximation; a live grunt plus corpse produced 3,118. The animation and pain hashes
+differed.

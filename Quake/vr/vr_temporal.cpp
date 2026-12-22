@@ -30,6 +30,9 @@
 #include "vr_glutil.hpp"
 #include "vr_temporal.hpp"
 #include "vr_dlss.hpp"
+#include "vr_envmap.hpp"
+#include "vr_hands.hpp"
+#include "vr_seat_ctx.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
@@ -426,7 +429,6 @@ struct TemporalState
     const qmodel_t*  worldmodel{nullptr};
     za::Vector<Slot> slots;
     bool             writes{false};
-    bool             reactive{false};
 };
 TemporalState temporalState;
 
@@ -1505,8 +1507,16 @@ extern "C" void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth)
 // jitter, motion vectors, reactive mask, resolve (before the warp, the flat look's bloom and tone curve) and
 // sharpening, as a third view (flatView) in the window's own scene target, the scene's corner the view
 // (vr_flat_render_scale's). The visor, the crosshair and the 2D are drawn after the resolve, never jittered or kept.
-extern "C" void VR_FlatRenderView()
+// `seat`: whose view it is; `turn`: its frame to draw its reflections' cubes (vr_envmap.hpp).
+extern "C" void VR_FlatRenderView(int seat, int turn)
 {
+    seat::withLocalSeat(seat,
+                        [turn](const SeatCtx& ctx)
+    {
+        // (the hands as last posed: this frame's are posed as the view is drawn)
+        const hands::State& at = hands::lastPosed();
+        envmap::update(ctx, {ctx.eye(), (at.pos[0] + at.pos[1]) * 0.5f}, turn != 0);
+    });
     dlss::frameBegin();                               // (vr_dlss.cpp: nothing of DLSS's in this frame's view yet)
     if (temporal::flatWanted() || temporalState.flat) // (once more after it is turned off: the motion target detached)
     {

@@ -33,7 +33,6 @@ namespace bi = game::bi;
 using game::Ent;
 using game::Str;
 
-constexpr float handOff = 0.0f; // QC cVR_OffHand
 constexpr float handMain = 1.0f; // QC cVR_MainHand
 constexpr float widShotgun = 4.0f, widSsg = 5.0f, widNailgun = 6.0f, widRevolver = 31.0f; // QC WID_*
 constexpr int flagSsgOpen = 32; // QVR_WPNFLAG_SSG_OPEN

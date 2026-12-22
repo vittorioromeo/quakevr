@@ -191,9 +191,9 @@ inline Str arenadirname (float a0, float a1)
 	qcpp_builtin (qcvm, 93, a0, a1);
 	return Str (detail::retI ());
 }
-inline float arenadirplan (float a0)
+inline float arenadirplan (float a0, float a1)
 {
-	qcpp_builtin (qcvm, 91, a0);
+	qcpp_builtin (qcvm, 91, a0, a1);
 	return detail::retF ();
 }
 inline float arenadirstart (float a0, float a1, float a2, float a3)
@@ -599,22 +599,6 @@ inline Ent findflagsdue (Ent a0, int a1, float a2, int a3, float a4, int a5)
 inline Ent findflagsinview (Ent a0, int a1, float a2, const glm::vec3 &a3, float a4, float a5)
 {
 	qcpp_builtin (qcvm, 306, a0, a1, a2, a3, a4, a5);
-	return Ent (detail::retI ());
-}
-inline Ent findportalcone (const glm::vec3 &a0, float a1, const glm::vec3 &a2, float a3)
-{
-	qcpp_builtin (qcvm, 256, a0, a1, a2, a3);
-	return Ent (detail::retI ());
-}
-inline Ent findradius (const glm::vec3 &org, float rad)
-{
-	const Ent r = core::findradius (org, rad);
-	detail::setRet (r.ofs ());
-	return r;
-}
-inline Ent findradiusmoving (const glm::vec3 &a0, float a1, float a2)
-{
-	qcpp_builtin (qcvm, 152, a0, a1, a2);
 	return Ent (detail::retI ());
 }
 inline glm::vec3 flashlightbeam (Ent a0, float a1)

@@ -27,9 +27,6 @@ enum class Frame : int
 // runtime's). `runtime`: the runtime's name (a take's "source" while it plays): it seeds vr_angvel_frame -1.
 void fix(TrackingState& t, const char* runtime);
 
-// The frame in use for the last fix() (vr_angvel_frame -1: the detected one).
-[[nodiscard]] Frame current();
-
 // Forgets the detection's evidence and the previous samples (a take starting to play).
 void reset();
 

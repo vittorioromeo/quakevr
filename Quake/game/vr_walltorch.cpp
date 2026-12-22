@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "../vr/vr_lighter_server.hpp"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -7237,7 +7238,8 @@ Ent VR_WallTorch_NearHand (Ent self, float xHand)
 	// float bestD = reach;
 	bestD = reach;
 	// entity t = findradius(hand, reach + 20);
-	t = bi::findradius (hand, reach + 20.0f).ofs ();
+	RadiusList inRange (hand, reach + 20.0f);
+	t = inRange.next ();
 	// while(t != world)
 	for (;;)
 	{
@@ -7265,7 +7267,7 @@ Ent VR_WallTorch_NearHand (Ent self, float xHand)
 			}
 			// t = t.chain;
 		}
-		t = E (t)->chain.ofs ();
+		t = inRange.next ();
 	}
 	// }
 	// vr_wt_near_dist = bestD * 100 / VRMetersToUnits();
@@ -7604,8 +7606,8 @@ game::Str VR_WallTorch_FireAt (Ent t, glm::vec3 xHead)
 		{
 			frame.loop ();
 			const float large = G->vr_fire_spot_large[k];
-			if (large == 3.0f)
-				continue; // a candle: nails only
+			if (large == 3.0f || large < 0.0f)
+				continue; // a candle: nails only; -1: out, its support carved away (VR_Fire_SupportGone)
 			const glm::vec3 spot = G->vr_fire_spot[k];
 			const glm::vec3 d = xHead - spot;
 			if (qdot (d, d) > farSq)
@@ -7642,7 +7644,7 @@ game::Str VR_WallTorch_FireAt (Ent t, glm::vec3 xHead)
 		// vector o = vr_fire_spot[i];
 		o = (qc::ArrayGet_vr_fire_spot ((i * 3.0f) / 3.0f), QV (OFS_RETURN));
 		// if(vr_fire_spot_large[i] == 3)
-		t0 = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN)) == 3.0f;
+		t0 = (qc::ArrayGet_vr_fire_spot_large (i), F (OFS_RETURN)) == 3.0f || F (OFS_RETURN) < 0.0f; // (-1: out, as above)
 		if (QI (t0))
 		{
 			// continue; // a candle: nails only

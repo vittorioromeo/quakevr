@@ -110,13 +110,14 @@ void touchNearby(edict_t* ent, const glm::vec3& from, const glm::vec3& to)
     }
     edict_t* const worldEnt = qcvm->edicts;
     // Fast broadphase: touchNearby only impacts damageable non-world entities. When no damageable entity lies near
-    // the prop's 1-tick swept AABB, skip SV_Move (which clips against the carved world and all static BSPs).
+    // the prop's 1-tick swept AABB, skip SV_Move (which clips against the carved world and all static BSPs). As far
+    // out as SV_Move itself looks: the tolerance, and a model reaching out of its box (an ogre's chainsaw).
     {
-        const float pad = half + 16.f;
-        vec3_t      lo{za::min(from.x, to.x) - pad, za::min(from.y, to.y) - pad, za::min(from.z, to.z) - pad};
-        vec3_t      hi{za::max(from.x, to.x) + pad, za::max(from.y, to.y) + pad, za::max(from.z, to.z) + pad};
-        edict_t*    nearEdicts[64];
-        int         nNear = 0;
+        const float pad = half + hitmodel::tolerance(hitmodel::Class::Thrown) + static_cast<float>(MOVE_HITMODEL_REACH) + 1.f;
+        vec3_t   lo{za::min(from.x, to.x) - pad, za::min(from.y, to.y) - pad, za::min(from.z, to.z) - pad};
+        vec3_t   hi{za::max(from.x, to.x) + pad, za::max(from.y, to.y) + pad, za::max(from.z, to.z) + pad};
+        edict_t* nearEdicts[64];
+        int      nNear = 0;
         SV_AreaEdicts(lo, hi, nearEdicts, &nNear, 64);
         if (nNear < 64)
         {
@@ -1294,11 +1295,6 @@ void noteFallSpeeds(float dt)
 // move in the play space, VrHandMove::vel: not the walk, not the turn) at vr_ragimpact_drag_speed or faster within
 // dragWindow. Its parts bumping the floor, a step or a wall as you walk it along are no blows; a slam swung into a wall is.
 constexpr double dragWindow = 0.4; // s of the player's (in slow motion as long): a slam's swing counts this long after
-struct DragSwings
-{
-    double at[MAX_SCOREBOARD][2]{}; // when each player's hand last swung (the game's time; 0: never)
-};
-DragSwings dragSwings;
 
 void noteDragSwings()
 {
@@ -1312,7 +1308,7 @@ void noteDragSwings()
         const qvr::VrMove* move = qvr::server::clientMove(EDICT_NUM(g.player));
         if (move && glm::length(move->hands[g.hand].vel) >= fast)
         {
-            dragSwings.at[g.player - 1][g.hand] = qcvm->time;
+            world->dragSwungAt[g.player - 1][g.hand] = qcvm->time;
         }
     }
 }
@@ -1333,7 +1329,7 @@ void noteDragSwings()
             continue;
         }
         held            = true;
-        const double at = dragSwings.at[g.player - 1][g.hand];
+        const double at = world->dragSwungAt[g.player - 1][g.hand];
         if (at > 0.0 && qcvm->time - at <= window && qcvm->time >= at)
         {
             return false;

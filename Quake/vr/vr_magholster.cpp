@@ -1,10 +1,10 @@
-#include "vr_svstatus.hpp"
 // vr_magholster.cpp -- see vr_magholster.hpp.
 
 #include "vr_magholster.hpp"
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_seat.hpp"
+#include "vr_serverrules.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -87,13 +87,6 @@ struct Input
     unsigned recallSerial{};
     int      presses{0}; // bind presses taken (bindPresses: the tests)
 };
-// sysaudit2 (Holsters 5): each seat's own (seat::Part::MagHolster): one seat's press or return command was
-// polled by whichever seat came first.
-[[nodiscard]] Input& input()
-{
-    return seat::part<Input>(seat::current(), seat::Part::MagHolster);
-}
-
 enum class Where
 {
     None,    // not seen (another player's hand, a holster not drawn, not sent)
@@ -163,8 +156,24 @@ struct Slot
     gfx::TubeBatch tail; // the tether past vr_magholster_chain_lod along it: a plain thin line on to the weapon
     TetherSim      sim;
 };
-Slot             slots[numSlots];
-int              builtFrame = -1;
+
+// sysaudit2 (Holsters 5): each seat's own (seat::Part::MagHolster): one seat's press or return command was
+// polled by whichever seat came first; and one seat's view restarted the other's chains every frame.
+struct SeatHolsters
+{
+    Input input;
+    Slot  slots[numSlots];
+    int   builtFrame{-1};
+};
+[[nodiscard]] SeatHolsters& holsters()
+{
+    return seat::part<SeatHolsters>(seat::current(), seat::Part::MagHolster);
+}
+[[nodiscard]] Input& input()
+{
+    return holsters().input;
+}
+
 view::ViewEntity worldGun; // a weapon lying about as a view entity (its client entity's copy), for view::modelPoint
 
 struct MagScratch
@@ -205,9 +214,11 @@ mem::Scratch<MagScratch> magholsterScratch{"magholster"};
     }
 }
 
+// (A guest of another machine's game too: his presses go up as "vr_magpoll", his bindings come down as stats.)
 [[nodiscard]] bool inGame()
 {
-    return vr_magholster.value != 0.f && qvr::svstatus::local().active && cls.state == ca_connected &&
+    // (The host's rule; a guest who has them off keeps his presses for their usual action all the same)
+    return vr_magholster.value != 0.f && serverrules::own(&vr_magholster) != 0.f && cls.state == ca_connected &&
            cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] > 0;
 }
 
@@ -414,7 +425,7 @@ void logSway(Slot& c, const hands::State& s)
     const glm::vec3 mid  = (local[n / 2] - local[0]) * mm;
     const glm::vec3 home = local[0] * mm, gun = local[n - 1] * mm;
     Con_Printf("magsway %d move %.1f jerk %.1f mid %.0f %.0f %.0f n %d home %.0f %.0f %.0f gun %.0f %.0f %.0f\n",
-               static_cast<int>(&c - slots),
+               static_cast<int>(&c - holsters().slots),
                move,
                jerk,
                mid.x,
@@ -445,7 +456,7 @@ void logSway(Slot& c, const hands::State& s)
     const float     rest     = t.length / static_cast<float>(n - 1);
     const glm::vec3 chordMid = 0.5f * (t.p[0] + t.p[n - 1]);
     Con_Printf("magpiece %d stretch %.1f squeeze %.1f sag %.1f rest %.1f total %.1f length %.1f home %.1f gun %.1f finite %d\n",
-               static_cast<int>(&c - slots),
+               static_cast<int>(&c - holsters().slots),
                100.f * (longest - rest) / rest,
                100.f * (rest - shortest) / rest,
                (chordMid.z - t.p[n / 2].z) * mm,
@@ -744,7 +755,7 @@ void info_f()
     const float m2u = units::metresToUnits();
     for (int i = 0; i < numSlots; i++)
     {
-        const Slot& c   = slots[i];
+        const Slot& c   = holsters().slots[i];
         const int   uid = cl.stats[protocol::STAT_QVR_MAGBIND0 + i];
         if (!uid)
         {
@@ -1063,9 +1074,10 @@ void setupView(const hands::State& s)
     const float            m2u      = units::metresToUnits();
     body::HolsterPositions homes{};
     bool                   homesKnown = false;
+    SeatHolsters&          mine       = holsters();
     for (int i = 0; i < numSlots; i++)
     {
-        Slot&     c   = slots[i];
+        Slot&     c   = mine.slots[i];
         const int uid = shown ? cl.stats[protocol::STAT_QVR_MAGBIND0 + i] : 0;
         if (uid != c.uid)
         {
@@ -1192,7 +1204,7 @@ void setupView(const hands::State& s)
         {
             for (int k = 0; k < ChainCount; k++)
             {
-                logChain(i, k, slots[i].cords[k], dtMs);
+                logChain(i, k, mine.slots[i].cords[k], dtMs);
             }
         }
     }
@@ -1200,9 +1212,10 @@ void setupView(const hands::State& s)
 
 void drawOpaque()
 {
-    const float alpha   = za::clamp(vr_magholster_chain_alpha.value, 0.f, 1.f);
-    const bool  build   = builtFrame != host_framecount;
-    builtFrame          = host_framecount;
+    const float   alpha = za::clamp(vr_magholster_chain_alpha.value, 0.f, 1.f);
+    SeatHolsters& mine  = holsters();
+    const bool    build = mine.builtFrame != host_framecount;
+    mine.builtFrame     = host_framecount;
     const auto drawSlot = [](Slot& c, bool rebuild, float opacity)
     {
         for (int k = 0; k < ChainCount; k++)
@@ -1247,7 +1260,7 @@ void drawOpaque()
         }
     };
     if (alpha > 0.f)
-        for (Slot& c : slots)
+        for (Slot& c : mine.slots)
             drawSlot(c, build, alpha);
     for (auto gear : {Gear::Lamp, Gear::Lighter})
     {

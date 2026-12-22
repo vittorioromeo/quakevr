@@ -10,6 +10,7 @@
 #include "gview/vr_enemyshove_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -59,7 +60,8 @@ void VR_EnemyShove_TestShoveNearest ()
 	// float bestDist = 200;
 	bestDist = 200.0f;
 	// entity e = findradius(self.origin, 200);
-	e = bi::findradius (E (G->self)->origin, 200.0f).ofs ();
+	RadiusList inRange (E (G->self)->origin, 200.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -86,7 +88,7 @@ void VR_EnemyShove_TestShoveNearest ()
 			bestDist = qbi::vlen (E (e)->origin - E (G->self)->origin);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)

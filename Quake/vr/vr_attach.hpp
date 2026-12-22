@@ -65,10 +65,9 @@ struct MountValues
 // The gun's bayonet mount (mountoffs, his 2026-11-28: "the bayonet/dagger should be positioned where the mount is, and
 // then any bayonet offset should be applied on top of that"): its Weapon Offsets mnt_* keys, in the gun model's own
 // space (frame 0), its scale the bayonet's size on the gun (mnt_size). Every attachment hangs from it: gun -> this
-// mount -> every gun's offset of the kind (globalOffset: vr_attach_<kind>_*, in the mount's units and axes) -> the
+// mount -> every gun's offset of the kind (globalValues: vr_attach_<kind>_*, in the mount's units and axes) -> the
 // gun's own (attN_*, in the same units and axes) -> the kind's frame. `slot` -1: none (zeros).
 [[nodiscard]] MountValues mountValues(int slot);
-[[nodiscard]] MountValues globalOffset(int kind);
 // A gun's values from before mountoffs (vr_wofs_version 81: att1_*/att2_* in the gun's space, mnt_* the drawn mount's move
 // from the bayonet's place in its units) as today's (mnt_* the mount on the gun, attN_* from it past the global offsets at
 // their defaults): the same bayonet and dagger, except that both now sit where an old moved mount put the mount.
@@ -120,7 +119,6 @@ void convertOldMount(int kind, glm::vec3& pos, glm::vec3& angles, float size);
 [[nodiscard]] int attachedUidOf(int uid);
 void              parseEvent();       // QVR_SVC_WEAPONATTACH
 void              forgetUid(int uid); // QVR_SVC_WEAPONGONE
-void              clientClear();      // a new server
 void              registerCommands(); // vr_attach_mdl_dump
 
 // Server: the attachment of the weapon record `rec` (QC vr_weaponinst.qc), and of the record `ent`'s field `refOfs`

@@ -11,6 +11,7 @@
 #include "gview/vr_grenade.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -1561,7 +1562,8 @@ void VR_Grenade_CatchCheck (float xHand, Ent b)
 	// float dt = max(frametime, 0.011);
 	dt = qbi::max_ (G->frametime, 0.0109999999f);
 	// for(entity g = findradius(palm, 160); g; g = g.chain)
-	g_ = bi::findradius (palm, 160.0f).ofs ();
+	RadiusList inRange (palm, 160.0f);
+	g_ = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1598,7 +1600,7 @@ void VR_Grenade_CatchCheck (float xHand, Ent b)
 				// }
 			}
 		}
-		g_ = E (g_)->chain.ofs ();
+		g_ = inRange.next ();
 	}
 	// };
 }

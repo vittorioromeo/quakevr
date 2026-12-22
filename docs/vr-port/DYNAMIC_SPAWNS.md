@@ -81,9 +81,9 @@ The shared code the ideas need is already built; see "Prerequisites available" a
 
 ## Systems ideas from the 2026-11-09 audit
 
-From the systems audit (duplication, wider use, synergies, missing systems). Status: **done** (built in
-`agent/systems1`, see "Prerequisites available"), **partly**, or **open**. Pick from these together with the spawn
-ideas above: most spawn ideas lean on one of them.
+From the systems audit (duplication, wider use, synergies, missing systems). Status: **done** (see "Prerequisites
+available"), **partly**, or **open**. Pick from these together with the spawn ideas above: most spawn ideas lean on one
+of them.
 
 ### Ranked proposals
 
@@ -151,14 +151,15 @@ ideas above: most spawn ideas lean on one of them.
 
 ## Prerequisites available
 
-Built 2026-11-09 (branch `agent/systems1`). Use these instead of new classname checks.
+Built 2026-11-09. Use these instead of new classname checks.
 
 ### Material and property table (built)
 
-- **What:** one material id per entity (`VR_MaterialOf(e)`, QC/vr_crates.qc: `VR_MAT_*` from vr_impact_shared.h) and
-  one property row per material (`Quake/vr/vr_material_shared.h`: `VR_MATP_FLAMMABLE`, `_CONDUCTIVE`, `_BLEEDS`,
-  `_SINKS`, `_SPLINTERS`, `_SPARKS`; the armour plates' buoyancy rate). Both the QC and the engine include the header.
-- **Use (QC, QC/vr_material.qc):** `VR_Mat_Has(e, VR_MATP_FLAMMABLE)`, `VR_Mat_Is(m, bit)`, `VR_Mat_Row(m)`,
+- **What:** one material id per entity (`VR_MaterialOf(e)`, Quake/game/vr_crates.cpp: `VR_MAT_*` from
+  vr_impact_shared.h) and one property row per material (`Quake/vr/vr_material_shared.h`: `VR_MATP_FLAMMABLE`,
+  `_CONDUCTIVE`, `_BLEEDS`, `_SINKS`, `_SPLINTERS`, `_SPARKS`; the armour plates' buoyancy rate). Both the game code and
+  the engine include the header.
+- **Use (Quake/game/vr_material.cpp):** `VR_Mat_Has(e, VR_MATP_FLAMMABLE)`, `VR_Mat_Is(m, bit)`, `VR_Mat_Row(m)`,
   `VR_Mat_Plates(e)` (plates worn). A new kind of thing gets a material in `VR_MaterialOf` and nothing else; a new
   property is a bit in the header and a column in the rows.
 - **Consumers switched:** fire (`VR_Burn_Can`: the flammable bit replaces `VR_Burn_Metal`), hits (`VR_Material_Fleshy`,
@@ -170,7 +171,7 @@ Built 2026-11-09 (branch `agent/systems1`). Use these instead of new classname c
 
 ### Wall mounts (built)
 
-- **What:** QC/vr_mount.qc. `.vr_mount` (the engine reads it), `.vr_mount_detach` (the thing's own detach),
+- **What:** Quake/game/vr_mount.cpp. `.vr_mount` (the engine reads it), `.vr_mount_detach` (the thing's own detach),
   `VR_Mount_Attach(e, fn)`, `VR_Mount_Detach(e, by, dir)`. One detach rule: a physics object of any origin (thrown,
   dropped, flung by a blast) whose mass and speed towards it pass a throw's speed for that mass (`VR_Mount_Strong`,
   the same curve as `VR_Thrown_HitSpeed`), and a ragdoll's body by the same rule through the engine's body hits
@@ -183,9 +184,9 @@ Built 2026-11-09 (branch `agent/systems1`). Use these instead of new classname c
 ### Momentum, not "thrown by a hand" (built)
 
 - Ragdolls: `vr_kdtrig_flung 1` (Gameplay > Knockdowns, "Flung Bodies"; engine, vr_box3d_step.cpp callBodyHits): a
-  body no hand holds, flung by anything, strikes monsters (knockdowns: QC `VR_KdTrig_BodyHit`) and wall-mounted things
+  body no hand holds, flung by anything, strikes monsters (knockdowns: `VR_KdTrig_BodyHit`) and wall-mounted things
   by its momentum, as a thrown one.
-- Props: `VR_Prop_Flung` (vr_carry.qc) hurts by speed and mass whatever moved the prop, and now unbalances the monster
+- Props: `VR_Prop_Flung` (vr_carry.cpp) hurts by speed and mass whatever moved the prop, and now unbalances the monster
   it hits the same way whoever moved it (`VR_HitStagger_Throw` sets `vr_hst_impact`: no player needed). Credit: the
   holder, the hand that let go, a monster that threw it, else the last blast's attacker (`.vr_impulse_by`,
   `.vr_impulse_t`, set by `T_RadiusDamage`).
@@ -195,10 +196,10 @@ Built 2026-11-09 (branch `agent/systems1`). Use these instead of new classname c
 
 ### Status component (built: burning, wet, shocked, stunned)
 
-- **What:** QC/vr_status.qc. `VR_Status(e)` gives `VR_STATUS_*` bits for any entity, the player included, server-side.
-  Burning is the fire's own `.burn_fire`; shocked is `.vr_shock_until`; stunned is a knockdown or a parry stagger;
-  wet is kept here (`.st_wet_t`, `.st_wet_level`) by the client drips' rule (soaked in water or slime, full for a
-  quarter of `vr_wounds_wet_time`, then fading). The player's `WaterMove` and the monsters' liquid look call
+- **What:** Quake/game/vr_status.cpp. `VR_Status(e)` gives `VR_STATUS_*` bits for any entity, the player included,
+  server-side. Burning is the fire's own `.burn_fire`; shocked is `.vr_shock_until`; stunned is a knockdown or a parry
+  stagger; wet is kept here (`.st_wet_t`, `.st_wet_level`) by the client drips' rule (soaked in water or slime, full for
+  a quarter of `vr_wounds_wet_time`, then fading). The player's `WaterMove` and the monsters' liquid look call
   `VR_Status_Soak`; `VR_Status_Wet(e)` also looks itself. Nothing new is networked: the clients draw wetness as before.
 - **Use:** `VR_Status(e) & VR_STATUS_WET`, `VR_Status_Wet(e)` (0..1), `VR_Status_Ignite(e, by)`,
   `VR_Status_Douse(e, why)` (through the fire's own code). Bleeding is a reserved bit, not wired.
@@ -223,8 +224,8 @@ Built 2026-11-09 (branch `agent/systems1`). Use these instead of new classname c
   wizard, skill, metal = runic (E2-E4's metal panels are their runic metal, not E1's base); `*` liquids = water, slime or lava; sky, clip, triggers and the rest unknown). The map is binned once into
   512-unit cells by surface area; an area's style is the heaviest round its cell (its own weights and half its
   neighbours'), a liquid's when liquids are a quarter of it or more.
-- **Use:** QC `mapstyle(p)` returns `VR_STYLE_*` (QC/builtins.qc); C++ `mapstyle::at(p)`. Placement rules for the spawn
-  ideas go on top of it ("on a wall of base texture, 64 units up, near a door"). Nothing reads it yet: no gameplay
+- **Use:** `mapstyle(p)` returns `VR_STYLE_*` (Quake/game/builtins.cpp); C++ `mapstyle::at(p)`. Placement rules for the
+  spawn ideas go on top of it ("on a wall of base texture, 64 units up, near a door"). Nothing reads it yet: no gameplay
   change.
 - **Debug:** `vr_mapstyle [x y z]` (the style where you stand, or at a point, with its weights);
   `vr_mapstyle_dump [1]` (the map's overall style and how many areas of each; 1 lists every area).
@@ -232,11 +233,11 @@ Built 2026-11-09 (branch `agent/systems1`). Use these instead of new classname c
 ### Merged in round 3 (no behaviour change)
 
 - One "a lit thing strikes" path: `VR_Burn_IsSource(thing)` (a lit torch, a thrown incandescent blade) and
-  `VR_Burn_FromThing(victim, thing, by, at, dir)` (vr_burning.qc), used by the corpse blow (combat.qc), a piece struck
-  (`VR_Burn_PieceStruck`), a thrown torch's touch and blow (vr_walltorch.qc) and a thrown hot blade (vr_hotblade.qc).
+  `VR_Burn_FromThing(victim, thing, by, at, dir)` (vr_burning.cpp), used by the corpse blow (combat.cpp), a piece struck
+  (`VR_Burn_PieceStruck`), a thrown torch's touch and blow (vr_walltorch.cpp) and a thrown hot blade (vr_hotblade.cpp).
   The toolgun's flame props keep their own touch (they are always lit and have no "lit" state); a held hot blade is a
   hand's, not a thing's (`VR_HotBlade_Struck`).
-- One set of liquid tests in vr_liquids.qc: `VR_Liquid_Is`, `VR_Liquid_IsWet`, `VR_Liquid_WetAt`, `VR_Liquid_Touches`,
+- One set of liquid tests in vr_liquids.cpp: `VR_Liquid_Is`, `VR_Liquid_IsWet`, `VR_Liquid_WetAt`, `VR_Liquid_Touches`,
   `VR_Liquid_AtFeet`, and the burns' numbers `VR_Liquid_BurnDamage`, `VR_Liquid_BurnEvery`, `VR_Liquid_LandDamage`
   (read by the player's `WaterMove`, the monsters' `VR_Liquid_Monster` and the shove's landing). Gone:
   `VR_LGWater_IsLiquid`, `VR_LGWater_InLiquid`, `VR_Burn_InWater` and the shove's hard-coded lava and slime.
@@ -246,4 +247,3 @@ Built 2026-11-09 (branch `agent/systems1`). Use these instead of new classname c
 - Not moved onto the table: `physsound::materialOf` (model recordings: brick, soft, stone) and `debris::materialOf`
   (wall textures: fieldstone, masonry, natural). Their classes are finer than the table's materials and pick sounds and
   chunks, not properties; folding them would change sounds and debris.
-

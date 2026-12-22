@@ -1393,10 +1393,10 @@ void makePoleBody(World::PoleBody& p, const climbrope::PoleLine& l, bool moving)
     capsule.center1 = b3Vec3_zero;
     capsule.center2 = world->toM(l.b - l.a);
     capsule.radius  = za::max(l.radius, 0.25f) / world->m2u;
-    p.shape         = b3CreateCapsuleShape(p.body, &shape, &capsule);
-    p.a             = l.a;
-    p.b             = l.b;
-    p.radius        = l.radius;
+    b3CreateCapsuleShape(p.body, &shape, &capsule);
+    p.a      = l.a;
+    p.b      = l.b;
+    p.radius = l.radius;
 }
 } // namespace
 

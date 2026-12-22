@@ -271,7 +271,7 @@ elight_textures.cfg`, a new HD pack, VisPatch
 |---|---|
 | Uninstall | removes the manifest's files and the downloaded tools; asks before removing player data (saves, config, relit maps, Map Library downloads, HQ textures). Never touches the Quake folder in layout B. |
 | Integrity | `manifest.json`: SHA-256 of every shipped file; a "Verify / repair" action. Downloads checked against pinned SHA-256 (the VC++ redistributable by its Microsoft signature instead, as `aka.ms` moves). |
-| Offline | a full installer containing the payload; optional components accept local files picked by the player (same hashes). The game itself runs offline (`-nomapindex`, `-noaddons`, `vr_maps_fetch 0`). |
+| Offline | a full installer containing the payload; optional components accept local files picked by the player (same hashes). The game itself runs offline (`-nomapindex`, `vr_maps_fetch 0`). |
 | Disk | payload ~0.2 GB; HQ textures ~0.6 GB; relit maps ~0.21 GB; tools ~0.05 GB; Map Library grows with use. ~1.1 GB for everything. |
 
 ## 6. Out-of-the-box settings
@@ -339,7 +339,7 @@ Keep `QuakeVR.bat` for zip users and for passing arguments; make it pass both ba
 | SteamVR / VD present | `AvailableRuntimes`; tell the player which runtime will be used; link to INSTALL.md's runtime section |
 | Logs | `qconsole.log` (with `-condebug`, in the base dir); crash reports in `<QVR>\quakevr\crash\` (`<date>_<time>.txt` + `.dmp`; the dialog names them; a test run also `qvr_crash.txt` in the working directory); `qvr_error.txt` (engine errors, test runs). A "Collect a bug report" shortcut could zip these with `ironwail.cfg`, `vr_status` output and the newest `profile\memstats_*.csv`. `ironwail.pdb` (34 MB) now ships, so crash stacks have names; the report's second line names the build. |
 | Map Library | `<writable base>\cache\maps\<sha256>.zip`, `cache\maps_installed.txt`, `cache\maps_index.txt`, `qvr_addons\<sha16>\` |
-| Network use (no telemetry) | Quaddicted index at start (`vr_maps_fetch`, `-nomapindex`), Map Library downloads on request, Ironwail's add-on list from `kexquake.s3.amazonaws.com` (`-noaddons`). Nothing is sent about the player. Say so in the installer. |
+| Network use (no telemetry) | Quaddicted index at start (`vr_maps_fetch`, `-nomapindex`), Map Library downloads on request. Nothing is sent about the player. Say so in the installer. |
 | Multiple installs | layout B allows several `<QVR>` folders (stable / test) on one Quake; each has its own config (two copies sharing one config already merge their writes) |
 | Portable mode | layout B on a removable drive with a relative `-basedir` is possible; the installer could write a `portable.txt` and a launcher that resolves paths at start (later) |
 | Voice notes | `quakevr\notes\` (playtesters); transcription stays a separate script |

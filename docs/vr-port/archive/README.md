@@ -1,45 +1,82 @@
 # Archive: finished or superseded, kept for reference, not updated
 
-Moved here on 2026-11-30 (cleanup2) unless a line says otherwise. Links into and out of these files were updated; code
-comments cite them as `archive/<name>.md`. The scripts that only these documents named were removed on 2026-11-30 (the
-text gives the test's name; `git log --diff-filter=D -- <path>` finds the script).
+Code comments cite these as `archive/<name>.md`. Test scripts that only these documents named were removed
+(`git log --diff-filter=D -- <path>` finds one). Search them; the round logs are too long to read.
 
 ## Round logs
 
 | File | Round |
 |---|---|
-| [ROUND21.md](ROUND21.md), [ROUND21_2026-09.md](ROUND21_2026-09.md), [ROUND21_2026-10-01_03.md](ROUND21_2026-10-01_03.md) | Round 21, up to the 1.0.0 release (2026-09 to 2026-10-03): melee from recordings, fitted hands, the flashlight; the two dated files are its early sections |
-| [ROUND22.md](ROUND22.md) | Round 22, after 1.0.0 (October 2026): the native Linux build, the source splits, Quest start, armed monsters begin |
-| [ROUND23.md](ROUND23.md) | Round 23 (late October to early November 2026) |
-| [ROUND24.md](ROUND24.md) | Round 24 (November 2026) |
-| [ROUND25.md](ROUND25.md) | Round 25 (November 2026, to the 1.1 release and the 1.2 betas) |
+| [ROUND21.md](ROUND21.md), [ROUND21_2026-09.md](ROUND21_2026-09.md), [ROUND21_2026-10-01_03.md](ROUND21_2026-10-01_03.md) | Up to the 1.0.0 release (2026-09 to 2026-10-03): melee from recordings, fitted hands, the flashlight; the two dated files are its early sections |
+| [ROUND22.md](ROUND22.md) | After 1.0.0 (October 2026): the native Linux build, the source splits, Quest start, armed monsters begin |
+| [ROUND23.md](ROUND23.md) | Late October to early November 2026 |
+| [ROUND24.md](ROUND24.md) | November 2026 |
+| [ROUND25.md](ROUND25.md) | November 2026, to the 1.1 release and the 1.2 betas |
+| [ROUND26.md](ROUND26.md) | Late November to early December 2026 |
+| [ROUND27.md](ROUND27.md) | From 2026-12-07, towards 1.2 |
 
-The live round is [../ROUND26.md](../ROUND26.md).
+The live round is [../ROUND28.md](../ROUND28.md).
 
-## Release 1.1 and 1.1.1
+## Topic logs
+
+The dated history, measurements and first designs behind a live document of the same name in `../`:
+
+[BENCHMARKS](BENCHMARKS_LOG.md), [BRUSH_TOOL](BRUSH_TOOL_LOG.md), [BUILD_SPEED](BUILD_SPEED_LOG.md),
+[DEFORMATION](DEFORMATION_LOG.md), [DWELL](DWELL_LOG.md), [HULLS](HULLS_LOG.md),
+[IRONWAIL_DIFF](IRONWAIL_DIFF_LOG.md), [IRONWAIL_ISOLATION](IRONWAIL_ISOLATION_LOG.md),
+[MDL_DEQUANT](MDL_DEQUANT_LOG.md), [MG3](MG3_LOG.md), [MODEL_METADATA](MODEL_METADATA_LOG.md),
+[MULTI_MENU](MULTI_MENU_LOG.md), [NAVMESH](NAVMESH_LOG.md), [RAGFIRE](RAGFIRE_LOG.md), [TEMPORAL](TEMPORAL_LOG.md),
+[THROWING](THROWING_LOG.md), [TRACY](TRACY_LOG.md).
+
+[BACKLOG_CLOSED_1222.md](BACKLOG_CLOSED_1222.md): the backlog items closed on 2026-12-22, and what closed each.
+[TESTING_RECIPES.md](TESTING_RECIPES.md): "how to retest feature X", feature by feature.
+
+## Releases 1.1, 1.1.1 and the road to 1.2
 
 [RELEASE_1_1.md](RELEASE_1_1.md), [RELEASE_1_1_READINESS.md](RELEASE_1_1_READINESS.md), [RELEASE_TODO.md](RELEASE_TODO.md),
-[PATCH_NOTES_1.1.md](PATCH_NOTES_1.1.md) and [RELEASE_NOTES_1.1.md](RELEASE_NOTES_1.1.md) (frozen; 1.1.0 is out),
-[PATCH_NOTES_1.1.1.md](PATCH_NOTES_1.1.1.md) (superseded by [../PATCH_NOTES_1.2.md](../PATCH_NOTES_1.2.md): the next release is 1.2),
-[DEVLOG_1_2.md](DEVLOG_1_2.md) (a draft), [SHORTS_IDEAS.md](SHORTS_IDEAS.md).
+[PATCH_NOTES_1.1.md](PATCH_NOTES_1.1.md), [RELEASE_NOTES_1.1.md](RELEASE_NOTES_1.1.md),
+[PATCH_NOTES_1.1.1.md](PATCH_NOTES_1.1.1.md) (superseded by [../PATCH_NOTES_1.2.md](../PATCH_NOTES_1.2.md)),
+[DEVLOG_1_2.md](DEVLOG_1_2.md) and [DEVLOG_1_2_POST.md](DEVLOG_1_2_POST.md) (drafts), [SHORTS_IDEAS.md](SHORTS_IDEAS.md).
 
-## Reviews, reports, measurements
+## Reviews and audits
 
-[PERF_1102.md](PERF_1102.md), [PERF_1_1.md](PERF_1_1.md), [REVIEW_MP_2026-11-18.md](REVIEW_MP_2026-11-18.md),
-[REVIEW_NEXT_2026-11-18.md](REVIEW_NEXT_2026-11-18.md), [TECHDEBT_2026-10-09.md](TECHDEBT_2026-10-09.md),
-[REPO_CLEANUP.md](REPO_CLEANUP.md), [DOCS_REVIEW.md](DOCS_REVIEW.md) (earlier cleanup passes),
-[ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md](ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md) (its evidence links were to files outside the repo and are gone),
-[MENU_REVIEW.md](MENU_REVIEW.md), [FLINCH_RETROSPECTIVE.md](FLINCH_RETROSPECTIVE.md) (a removed system, a record only).
+- **Code reviews of next:** [2026-11-18](REVIEW_NEXT_2026-11-18.md), [its multiplayer part](REVIEW_MP_2026-11-18.md),
+  [2026-12-12](REVIEW_NEXT_1212.md), [2026-12-13](REVIEW_NEXT_1213.md), [2026-12-20](REVIEW_NEXT_1220.md),
+  [through a915577ef7](REVIEW_NEXT_A915.md).
+- **Architecture:** [first](ARCHITECTURE_REVIEW.md), [second](ARCHITECTURE_REVIEW_2.md) and
+  [third (the dedicated host)](ARCHITECTURE_REVIEW_3.md) review, December 2026; [TECHDEBT_2026-10-09.md](TECHDEBT_2026-10-09.md).
+- **Code, settings and files:** [CODEBASE_AUDIT_2026-12.md](CODEBASE_AUDIT_2026-12.md),
+  [CVAR_TUNABLE_AUDIT_2026-12.md](CVAR_TUNABLE_AUDIT_2026-12.md) (what is left of both:
+  [../CLEANUP_FOLLOWUP_2026-12.md](../CLEANUP_FOLLOWUP_2026-12.md)), [AUDIT_CODE.md](AUDIT_CODE.md),
+  [AUDIT_FILES.md](AUDIT_FILES.md), [CVAR_AUDIT.md](CVAR_AUDIT.md), [REPO_CLEANUP.md](REPO_CLEANUP.md),
+  [DOCS_REVIEW.md](DOCS_REVIEW.md).
+- **The game:** [MELEE_AUDIT_1211.md](MELEE_AUDIT_1211.md), [AUDIO_REVIEW.md](AUDIO_REVIEW.md),
+  [MENU_REVIEW.md](MENU_REVIEW.md), [PBR_STOCK_AUDIT.md](PBR_STOCK_AUDIT.md) (its data in `data/`),
+  [FLINCH_RETROSPECTIVE.md](FLINCH_RETROSPECTIVE.md) (a removed system).
+- **Zancle:** [ZANCLE_REPORT.md](ZANCLE_REPORT.md) (issues and proposals for its author),
+  [ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md](ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md),
+  [GLM_TO_ZANCLE.md](GLM_TO_ZANCLE.md) (whether its vectors can replace GLM).
 
-## Plans and designs that were built or superseded
+## Performance measurements
 
-[STEALTH_PLAN.md](STEALTH_PLAN.md), [RELOAD_PLAN.md](RELOAD_PLAN.md), [MG3_PLAN.md](MG3_PLAN.md) (what was built is in
-STEALTH.md, RELOAD.md, MG3.md), [MP_DESIGN.md](MP_DESIGN.md) (superseded by [../MP_PLAN.md](../MP_PLAN.md) where they differ),
-[QC_JIT.md](QC_JIT.md) (the JIT idea; the plan is [../QC_TO_CPP.md](../QC_TO_CPP.md), the guide [../QUAKEC_MIGRATION.md](../QUAKEC_MIGRATION.md)),
-[CHECKLIST_REORG.md](CHECKLIST_REORG.md) (the checklist reorganisation),
-[CHECKLIST_DROPPED_1212.md](CHECKLIST_DROPPED_1212.md) (what became of each line at the 2026-12-12 tidy).
+[PERF_1_1.md](PERF_1_1.md), [PERF_1102.md](PERF_1102.md), [OVERNIGHT_REPORT_2026-12-09.md](OVERNIGHT_REPORT_2026-12-09.md),
+[CARVE_PERF_REVIEW.md](CARVE_PERF_REVIEW.md), [MULTI_SCENARIO_PROFILE.md](MULTI_SCENARIO_PROFILE.md),
+[AD_CASTER_CPU_OPTIMIZATION.md](AD_CASTER_CPU_OPTIMIZATION.md),
+[QC_LIQUID_WOUND_CPU_OPTIMIZATION.md](QC_LIQUID_WOUND_CPU_OPTIMIZATION.md), [GUN_HULL_REUSE.md](GUN_HULL_REUSE.md),
+[VOXEL_OPTIMIZATION.md](VOXEL_OPTIMIZATION.md), [PICKUP_THINKS.md](PICKUP_THINKS.md); `build_reports/` (what each build
+measurement found); `data/` (the Tracy overhead CSVs).
 
-## Other
+## Plans, designs and research, built or superseded
 
-[TESTING_RECIPES.md](TESTING_RECIPES.md): the per-feature "how to retest feature X" recipes (grep-only). `data/`: the PBR
-stock audit JSONs and the Tracy overhead CSVs that PBR_STOCK_AUDIT.md and TRACY.md cite.
+- [PLAN.md](PLAN.md): the port from Quake VR (QuakeSpasm-Spiked) to Ironwail, its principles and decisions.
+- [GRAPHICS.md](GRAPHICS.md): why Quake looks flat in VR, and the graphics plan that followed (now ../LIGHTING.md and others).
+- [STEALTH_PLAN.md](STEALTH_PLAN.md), [RELOAD_PLAN.md](RELOAD_PLAN.md), [MG3_PLAN.md](MG3_PLAN.md): what was built is in
+  STEALTH.md, RELOAD.md and MG3.md.
+- [MP_DESIGN.md](MP_DESIGN.md): superseded by [../MP_PLAN.md](../MP_PLAN.md) where they differ.
+- [SERVER_THREAD.md](SERVER_THREAD.md): the server tick on a worker thread: design and audit; built, then taken out.
+- [DEFORMATION-RESEARCH.md](DEFORMATION-RESEARCH.md): destructible worlds in Doom and Quake III.
+- [MENU_HIERARCHY_PROPOSAL.md](MENU_HIERARCHY_PROPOSAL.md): the settings' hierarchy (now ../MENUS.md).
+- [QC_VM.md](QC_VM.md), [QC_JIT.md](QC_JIT.md), [MODS.md](MODS.md): the QuakeC interpreter, the JIT idea and the
+  compatibility mode for other mods, all gone with the C++ game code ([../QC_TO_CPP.md](../QC_TO_CPP.md)).
+- The playtest checklist's tidies: [CHECKLIST_REORG.md](CHECKLIST_REORG.md), and what each dropped:
+  [12-12](CHECKLIST_DROPPED_1212.md), [12-14](CHECKLIST_DROPPED_1214.md), [12-20](CHECKLIST_DROPPED_1220.md).

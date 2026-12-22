@@ -46,7 +46,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"", nullptr, -18},
 	{"", nullptr, -19},
 	{"", nullptr, -20},
-	{"", nullptr, -22},
+	{"", nullptr, 0}, // (review1222: findradius: vr_radiuslist.h's RadiusList)
 	{"", nullptr, -23},
 	{"", nullptr, -25},
 	{"", nullptr, -26},
@@ -178,7 +178,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"isragdoll", nullptr, 0},
 	{"unseenfar", nullptr, 0},
 	{"thinkruns", nullptr, 0},
-	{"findradiusmoving", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: findradiusmoving: vr_radiuslist.h's RadiusList)
 	{"movernear", nullptr, 0},
 	{"turnrpy", nullptr, 0},
 	{"ragdollgrab", nullptr, 0},
@@ -233,7 +233,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"shapenearest", nullptr, 0},
 	{"loadportof", nullptr, 0},
 	{"modelcentre", nullptr, 0},
-	{"findcone", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: findcone, called nowhere)
 	{"tracebox", nullptr, 0},
 	{"hitmodel_target", nullptr, 0},
 	{"hitmodel_segment", nullptr, 0},
@@ -282,7 +282,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"portal_exit", nullptr, 0},
 	{"portal_turn", nullptr, 0},
 	{"portal_from_image", nullptr, 0},
-	{"findportalcone", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: findportalcone: vr_radiuslist.h's RadiusList)
 	{"portal_pullimage", nullptr, 0},
 	{"portal_pulltarget", nullptr, 0},
 	{"worldtext_hsethalign", nullptr, 0},
@@ -629,7 +629,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_OtherFlags", &qct::VR_OtherFlags},
 	{"CU_Rules", &qct::CU_Rules},
 	{"VR_AD_Code", &qct::VR_AD_Code},
-	{"VR_ScanShare_Check", &qct::VR_ScanShare_Check},
+	{"", nullptr}, // (review1222: VR_ScanShare_Check, named nowhere)
 	{"VR_AG_Still", &qct::VR_AG_Still},
 	{"VR_AG_Freed", &qct::VR_AG_Freed},
 	{"VR_Lean_Weight", &qct::VR_Lean_Weight},
@@ -1052,7 +1052,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_Carry_Regrip", &qct::VR_Carry_Regrip},
 	{"VR_Thrown_Mass", &qct::VR_Thrown_Mass},
 	{"VR_Thrown_Lenient", &qct::VR_Thrown_Lenient},
-	{"VR_Thrown_Own", &qct::VR_Thrown_Own},
+	{"", nullptr}, // (review1222: VR_Thrown_Own, named nowhere)
 	{"VR_Thrown_HitSpeed", &qct::VR_Thrown_HitSpeed},
 	{"VR_Thrown_HeavyMult", &qct::VR_Thrown_HeavyMult},
 	{"VR_Thrown_2hMult", &qct::VR_Thrown_2hMult},
@@ -3081,7 +3081,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_DeathDropOf", &qct::VR_DeathDropOf},
 	{"VR_DeathDrops", &qct::VR_DeathDrops},
 	{"CreateAmmoBoxWeaponDrop", &qct::CreateAmmoBoxWeaponDrop},
-	{"getWeaponMode", &qct::getWeaponMode},
+	{"", nullptr}, // (review1222: getWeaponMode, named nowhere)
 	{"VRAngleBetween", &qct::VRAngleBetween},
 	{"VRThrowAssist", &qct::VRThrowAssist},
 	{"VRThrowSpinCapped", &qct::VRThrowSpinCapped},
@@ -20120,7 +20120,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_AGP_BayonetStab", &qct::VR_AGP_BayonetStab},
 	{"VR_AGP_Strike", &qct::VR_AGP_Strike},
 	{"VR_AGP_Fists", &qct::VR_AGP_Fists},
-	{"VR_AGP_SwingKeys", &qct::VR_AGP_SwingKeys},
+	{"", nullptr}, // (review1222: VR_AGP_SwingKeys, named nowhere)
 	{"VR_AGP_Mirror", &qct::VR_AGP_Mirror},
 	{"VR_AGP_RightSwings", &qct::VR_AGP_RightSwings},
 	{"VR_AGP_SwingOneHand", &qct::VR_AGP_SwingOneHand},
@@ -20143,9 +20143,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_AGP_ArmsOne", &qct::VR_AGP_ArmsOne},
 	{"VR_AGP_SecondReach", &qct::VR_AGP_SecondReach},
 	{"VR_AGP_ArmsGun", &qct::VR_AGP_ArmsGun},
-	{"VR_AGP_WriteDir", &qct::VR_AGP_WriteDir},
-	{"VR_AGP_WriteVec", &qct::VR_AGP_WriteVec},
-	{"VR_AGP_WriteShorts", &qct::VR_AGP_WriteShorts},
+	{"", nullptr}, // (review1222: VR_AGP_WriteDir, named nowhere)
+	{"", nullptr}, // (review1222: VR_AGP_WriteVec, named nowhere)
+	{"", nullptr}, // (review1222: VR_AGP_WriteShorts, named nowhere)
 	{"VR_AGP_Phase", &qct::VR_AGP_Phase},
 	{"VR_AGP_TorsoNow", &qct::VR_AGP_TorsoNow},
 	{"VR_AGP_TurnDir", &qct::VR_AGP_TurnDir},

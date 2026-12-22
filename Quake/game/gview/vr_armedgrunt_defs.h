@@ -13,9 +13,6 @@ struct qgv_vr_armedgrunt_defs
 	float cVR_OffHand; // 616
 	int _617[1002];
 	float cvarh_vr_agrunt_freeze; // 1619
-	int _1620[2933];
-	float vr_scan_share_checks; // 4553
-	float vr_scan_share_diffs; // 4554
 };
 
 #endif

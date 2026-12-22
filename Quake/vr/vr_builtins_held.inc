@@ -1036,7 +1036,7 @@ bool agSwingSend(edict_t* g, edict_t* p); // (vr_builtins_agpose.inc: a swing's 
 // `g`'s pose this server frame (QVR_SVC_ARMPOSE) to MSG_BROADCAST, the fields of QC VR_AGP_Pose, from
 // its globals (vr_agp_*, vr_agk_*; vr_agp_waist) and: `p` its weapon (world: reaching, or fists), `pL` its left one, `fl`
 // the flags byte + 256 x the off-hand block's byte + 65536 with the body's block, `bytes` the IK stretch's byte + 256 x
-// the take's, `gx`, `gy`, `gz` the gun's axes. FALSE: not written (vr_agposesend 0, or a global missing): QC writes it.
+// the take's, `gx`, `gy`, `gz` the gun's axes. FALSE: not written (a global missing).
 void PF_agposesend()
 {
     const Bindings& b   = bindings();
@@ -1044,10 +1044,6 @@ void PF_agposesend()
     if (agSwingSend(G_EDICT(OFS_PARM0), G_EDICT(OFS_PARM1)))
     {
         G_FLOAT(OFS_RETURN) = 1.f; // (a dry run: QuakeC writes nothing either)
-        return;
-    }
-    if (vr_agposesend.value == 0.f)
-    {
         return;
     }
     for (const float* g : b.agPose)
@@ -1129,8 +1125,7 @@ void PF_agposesend()
     agpsScoped = qvr::server::scopedBegin(G_EDICTNUM(OFS_PARM0));
     agpsByte(39); // svc_quakevr
     agpsByte(36); // QVR_SVC_ARMPOSE
-    // A negative grunt number marks compact frames. Single player stays bit-identical, and
-    // QC's fallback writer (vr_agposesend 0 or a missing global) still sends a positive number.
+    // A negative grunt number marks compact frames. Single player's stay a positive number, in full.
     static_assert(MAX_EDICTS <= 32768);
     const int  grunt   = G_EDICTNUM(OFS_PARM0);
     const bool compact = svs.maxclients > 1 && grunt > 0;
@@ -1608,14 +1603,7 @@ void PF_heldbox()
         box3d::heldBox(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), geom::vec(lo), geom::vec(hi), G_FLOAT(OFS_PARM3)));
 }
 
-// entity findradiusmoving(vector org, float rad, float minspeed): findradius's chain, only what moves at `minspeed` or
-// more (any speed for 0), never a player, a monster or a pusher (VR_FindRadiusMoving).
-void PF_findradiusmoving()
-{
-    G_INT(OFS_RETURN) = EDICT_TO_PROG(VR_FindRadiusMoving(G_VECTOR(OFS_PARM0), G_FLOAT(OFS_PARM1), G_FLOAT(OFS_PARM2)));
-}
-
-// float movernear(vector org, float rad): 1 when findradiusmoving(org, rad, 0) could find something (a mover of this
+// float movernear(vector org, float rad): 1 when VR_FoundList_Moving(org, rad, 0) could find something (a mover of this
 // frame's or the last's within rad now; or the lists can't tell yet), 0 when nothing moves within rad
 // (VR_FindRadius_MoverNear: no search). The armed humanoids' think LOD (QC VR_AG_ThinkLod).
 void PF_movernear()

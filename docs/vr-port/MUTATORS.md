@@ -1,5 +1,8 @@
 # Run setup and mutators
 
+For developers: how the Run Setup screen and its mutators work, and how to add one (current). "QC" below means the game
+code, C++ in `Quake/game/` since 2026-11-29.
+
 A **run** is a game from its start to the next start: Single Player > New Game, the Map Library's Play, an Official
 Campaign's row, the hub's teleporter to the start map. Each of those opens the **Run Setup** screen first (a VR page,
 `vr_menu_runsetup.inc`, opened from the flat menus too): Start first (always the first row, the cursor on it), then
@@ -9,10 +12,10 @@ Starting gun and melee weapon and Enemy Count are icon pickers (`vr_menu_icons.i
 hall, every campaign, New Game, the hub): its halls choose, so the screen has no Difficulty at all (Start, then the
 presets and mutators).
 
-Bloody Nightmare (Dawn of the Machine's hidden difficulty) is not in the menus (his call, 2026-11-15): the game's own
-way in only (its hub's relay, Chthon on skill 3: QC `vr_mg3_*`). A save of such a game (`bn=1`) loads and says so in
-its summary; an old config's `vr_maps_skill 4` or `vr_runpick_bn 1` becomes Nightmare. `vr_mg3_bn_start 1` (with skill
-3, before Dawn of the Machine's start map) is left as a console and test aid.
+Bloody Nightmare (Dawn of the Machine's hidden difficulty) is not in the menus (the author's call, 2026-11-15): the
+game's own way in only (its hub's relay, Chthon on skill 3: QC `vr_mg3_*`). A save of such a game (`bn=1`) loads and
+says so in its summary; an old config's `vr_maps_skill 4` or `vr_runpick_bn 1` becomes Nightmare. `vr_mg3_bn_start 1`
+(with skill 3, before Dawn of the Machine's start map) is left as a console and test aid.
 
 ## How a choice works
 
@@ -51,44 +54,44 @@ designated initializers (a line names only the fields it needs; the others defau
 
 1. `Quake/vr/vr_cvars.inc`: `vr_runpick_<id>` (CVAR_ARCHIVE, its default) and `vr_run_<id>` (CVAR_NONE), beside the
    others.
-2. `vr_runsetup.cpp`: one `registry[]` line, e.g.
+2. `vr_run_choices.cpp`: one `registry[]` line, e.g.
    `{.id = "glasscannon", .label = "Glass Cannon", .options = {"Off", "On"}, .tags = {"", "Glass cannon"}, .help = "...",
    .pick = &vr_runpick_glasscannon, .active = &vr_run_glasscannon},`
    (an `apply` only if it sets settings beyond its cvar; a rule as a `forced` function reading the other's
    `vr_runpick_`, with `heldBy`). The screen, the save line, the summary, `vr_run`, a load and the hub's end of a run
    all follow the table: nothing else on the engine's side.
-3. `QC/vr_run_<id>.qc` (listed in `progs.src` after `vr_run.qc`): its gameplay, reading `cvarh_vr_run_<id>`, called from
-   the hooks in `QC/vr_run.qc` (one line each). The game's code calls the hooks only, never a mutator's functions: a
-   place no hook reaches gets a new hook (a row in the table below), not an `if` on the mutator. Run
-   `build/qvr_checks/qvr_checks.exe cvars_qc` after adding a `cvarh_` use.
+3. `Quake/game/vr_run_<id>.cpp` (a new file: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) section 3.6; its cvar handle:
+   section 3.5): its gameplay, reading `cvarh_vr_run_<id>`, called from the hooks in `Quake/game/vr_run.cpp` (one line
+   each). The game's code calls the hooks only, never a mutator's functions: a place no hook reaches gets a new hook (a
+   row in the table below), not an `if` on the mutator.
 4. Tests: a line in `vr_run_check` (or its own), a checklist line and scenario.
 5. `packedRows[]` (vr_run_choices.cpp): its id and bits at the end, for a guest's Next Run panel (1 bit is left;
    `vr_runsetup_test` fails without it).
 
 ### What a new weapon, monster or item needs
 
-- **A weapon** (a row of the weapon table, `VR_WEAPONS` in `vr_weaponutil.qc`): Melee Only classifies it from that
+- **A weapon** (a row of the weapon table, `VR_WEAPONS` in `vr_weaponutil.cpp`): Melee Only classifies it from that
   row (a gun: a weapon that uses ammunition, or an enemy's gun; `VR_RunMeleeOnly_IsGun`), nothing to add. Randomized
   Pickups: a weapon with a map pickup (its row's classname) needs `pickup_tier` in its slot of
   `quakevr/data/weapons.txt` (0 the shotgun's tier .. 3 the rocket launcher's; -1 never swapped: melee, tools, the
   enemies' guns); its ammo is the weapon table's, its spawn function its classname's (`callspawn`). The default, -2, is
   "not classified": `vr_runpickups_test 1` fails ("every weapon with a map pickup classified") until it has one. AD's
-  upgrades are `AD_UPGRADES` rows (`vr_ad_bridge.qc`: their map classname) with their own slots' tier. The armed
+  upgrades are `AD_UPGRADES` rows (`vr_ad_bridge.cpp`: their map classname) with their own slots' tier. The armed
   humanoids' mutators follow the armed humanoids' own weapon tables.
 - **An item** (ammo, health, armour, powerup): Randomized Pickups swaps only the kinds of its item table
-  (`VR_RPK_ITEMS`, `vr_run_pickups.qc`: class, variant, kind, tier, ammo); a new kind stays as the map placed it until
+  (`VR_RPK_ITEMS`, `vr_run_pickups.cpp`: class, variant, kind, tier, ammo); a new kind stays as the map placed it until
   it has a row (no check: items have no table to enumerate). Melee Only refuses an ammo box
   by its touch (`ammo_touch`, AD's `ad_ammo_touch`, `VR_Reload_IsAmmoBox`): a new ammo kind with its own touch
   function adds it in `VR_RunMeleeOnly_RefusesEnt`.
-- **A monster:** a row of `VR_MONSTER_KINDS` (`QC/vr_monster_kinds.qc`, the one monster table): a kind (how it moves,
-  its hull, its threat tier 1-3, whose, its box's top, the file its data needs) that Randomized Enemies swaps and Enemy
-  Count copies, or a never row (tier 0: a boss, a scripted or placed-for-its-trick one, a minion, one not tiered yet).
-  `vr_run_enemies_check` fails ("every monster spawn function a kind or never swapped") on a spawn function named
+- **A monster:** a row of `VR_MONSTER_KINDS` (`Quake/game/vr_monster_kinds.cpp`, the one monster table): a kind (how it
+  moves, its hull, its threat tier 1-3, whose, its box's top, the file its data needs) that Randomized Enemies swaps and
+  Enemy Count copies, or a never row (tier 0: a boss, a scripted or placed-for-its-trick one, a minion, one not tiered
+  yet). `vr_run_enemies_check` fails ("every monster spawn function a kind or never swapped") on a spawn function named
   `monster_*` (AD's `ad_monster_*`) in neither, by the progs' function names (`functionname`); a helper so named goes in
   `VR_MonsterKinds_Helper`. An official expansion's kind (`RUN_ER_EXP`) is swapped either way while its probe file is
   there; an unofficial pack's (`RUN_ER_PACK`, Honey's) is copied, never swapped.
 
-### The QC hooks (`QC/vr_run.qc`)
+### The QC hooks (`Quake/game/vr_run.cpp`)
 
 | hook | called from | for |
 | --- | --- | --- |
@@ -118,24 +121,24 @@ choices themselves are the engine's line.
 | `gore` | My Settings (default), Full, Minimal, Off | the Gore preset |
 | `armed` | As Style, Off, On | `vr_agrunt_repl`, `vr_agknight`, `vr_agdknight` |
 | `smartai` | As Style, Off, On | `vr_ai_enhanced` |
-| `startgun` | Shotgun, Nail Pistol, Heavy Revolver, Nothing | a new game's gun in the hip holster (`vr_run_startgun.qc`); held at Nothing by Melee Only |
-| `startmelee` | Axe, Dagger, Spear, Nothing (values 0, 1, 3, 2: the screen's order, `Mutator::order`; saved picks keep their numbers) | a new game's melee weapon (`vr_run_startgun.qc` too); Nothing and Nothing: bare fists. An old save's `startweapon=N` reads as gun and melee (revolver: Revolver and Axe; axe alone: Nothing and Axe; unarmed: Nothing and Nothing) |
-| `meleeonly` | Off, On | guns and ammunition can't be force grabbed, grabbed, caught or walked over; a gun in the hand only clicks (`vr_run_meleeonly.qc`) |
-| `glasscannon` | Off, On | the player and monsters take double damage (`vr_run_glasscannon.qc`) |
-| `pickups` | Off, Balanced, Anything Goes | the map's pickups swapped as it loads (`vr_run_pickups.qc`, below) |
-| `ironman` | Off, On | no saving; a death restarts the level with what you entered it with (`vr_run_ironman.qc`, below) |
-| `enemycount` | 1x, 2x, 3x | one or two copies of each map monster beside it as the map loads (`vr_run_enemycount.qc`; below) |
-| `enemyrandom` | Off, Balanced, Anything Goes | map monsters swapped as the map loads (`vr_run_enemyrandom.qc`; below) |
-| `rangedknights` | Off, On | knights and death knights spawn with and take up guns (`vr_armedrepl.qc` `VR_AKN_Pick`; below); held Off while Armed Humanoids is off |
+| `startgun` | Shotgun, Nail Pistol, Heavy Revolver, Nothing | a new game's gun in the hip holster (`vr_run_startgun.cpp`); held at Nothing by Melee Only |
+| `startmelee` | Axe, Dagger, Spear, Nothing (values 0, 1, 3, 2: the screen's order, `Mutator::order`; saved picks keep their numbers) | a new game's melee weapon (`vr_run_startgun.cpp` too); Nothing and Nothing: bare fists. An old save's `startweapon=N` reads as gun and melee (revolver: Revolver and Axe; axe alone: Nothing and Axe; unarmed: Nothing and Nothing) |
+| `meleeonly` | Off, On | guns and ammunition can't be force grabbed, grabbed, caught or walked over; a gun in the hand only clicks (`vr_run_meleeonly.cpp`) |
+| `glasscannon` | Off, On | the player and monsters take double damage (`vr_run_glasscannon.cpp`) |
+| `pickups` | Off, Balanced, Anything Goes | the map's pickups swapped as it loads (`vr_run_pickups.cpp`, below) |
+| `ironman` | Off, On | no saving; a death restarts the level with what you entered it with (`vr_run_ironman.cpp`, below) |
+| `enemycount` | 1x, 2x, 3x | one or two copies of each map monster beside it as the map loads (`vr_run_enemycount.cpp`; below) |
+| `enemyrandom` | Off, Balanced, Anything Goes | map monsters swapped as the map loads (`vr_run_enemyrandom.cpp`; below) |
+| `rangedknights` | Off, On | knights and death knights spawn with and take up guns (`vr_armedrepl.cpp` `VR_AKN_Pick`; below); held Off while Armed Humanoids is off |
 | `wildweapons` | Off, On | armed humanoids' rolled weapons ignore what you own and the rare tier's map (`VR_AGR_Eligible`, `VR_AGR_RareOk`); held Off likewise |
-| `armoredfoes` | Off, On | armed humanoids armoured far more often (`vr_agarmor.qc` `VR_AgArmor_Roll`); held Off likewise |
+| `armoredfoes` | Off, On | armed humanoids armoured far more often (`vr_agarmor.cpp` `VR_AgArmor_Roll`); held Off likewise |
 | `promote` | Off, Rare, Common, Extreme | a map's humanoids stepped up the ladder grunt, enforcer, knight, death knight as the map loads, keeping their guns (`vr_run_promote.cpp`; below) |
-| `allelites` | Off, On | every armed humanoid spawns an elite (`vr_run_allelites.qc`): the map's, replacements', copies, swaps, the arena's waves; never the tools' or deathmatch's. Not held by Armed Humanoids (Arena Mode shows it and always has them; without them it changes nothing) |
+| `allelites` | Off, On | every armed humanoid spawns an elite (`vr_run_allelites.cpp`): the map's, replacements', copies, swaps, the arena's waves; never the tools' or deathmatch's. Not held by Armed Humanoids (Arena Mode shows it and always has them; without them it changes nothing) |
 
 ### Randomized Pickups
 
-- **What is swapped:** only the kinds of `vr_run_pickups.qc`'s table (ammo, health, armour, weapons, powerups; Rogue's and
-  Hipnotic's when their data is there: a kind whose spawn function refuses is not tried again on that map, the item
+- **What is swapped:** only the kinds of `vr_run_pickups.cpp`'s table (ammo, health, armour, weapons, powerups; Rogue's
+  and Hipnotic's when their data is there: a kind whose spawn function refuses is not tried again on that map, the item
   stays). Never an item the map names or counts: a targetname, target or killtarget, HONEY's secret items, items a
   trigger brings (trigger-spawned, Dawn of the Machine's SPAWNED, AD's STARTOFF). Keys, runes, sigils, the MG3 upgrades
   are not in the table. Not on Quake VR's own maps (vr*), not in deathmatch.
@@ -170,7 +173,7 @@ choices themselves are the engine's line.
 ### Enemy Count and Randomized Enemies
 
 - **Order:** the swap first, then the copies, of the swapped kind (a copy is its monster's map keys parsed again).
-- **Kinds** (`VR_MONSTER_KINDS`, `vr_monster_kinds.qc`): Quake's, AD's (only while AD's data is mounted, and outside
+- **Kinds** (`VR_MONSTER_KINDS`, `vr_monster_kinds.cpp`): Quake's, AD's (only while AD's data is mounted, and outside
   AD's maps with `vr_ad_everywhere`), the official expansions' (Scourge of Armagon's gremlin and scourge, Dissolution's
   mummy, wrath and eel, Dimension of the Machine's demodog, ranged knight, rocket ogre and orb: while their data is
   there, both ways), Honey's (copied, never swapped); each with how it moves, its width (Quake's two hulls) and its
@@ -194,9 +197,11 @@ choices themselves are the engine's line.
 
 ### Ranged Knights, Wild Weaponry, Armored Foes (the armed humanoids' mutators)
 
+The menu calls them Knights Use Guns, Randomized Enemy Guns and Foes Wear More Armour.
+
 - **Held Off without Armed Humanoids** (`armedOnlyForced`, `heldBy` "Armed Humanoids off"): the screen's Armed
   Humanoids On, or As Style with Unleashed (or My Settings with any of `vr_agrunt_repl`, `vr_agknight`, `vr_agdknight`
-  on) frees them. Their gameplay lives in the armed humanoids' own code (no `vr_run_<id>.qc`): the replacements' rolls.
+  on) frees them. Their gameplay lives in the armed humanoids' own code (no `vr_run_<id>.cpp`): the replacements' rolls.
 - **Ranged Knights** (`vr_run_rangedknights`): a map's knight or death knight with no "weapon" key is rolled from his own
   pool (`VR_AKN_Pick`, through `VR_AGR_Pick`, `VR_AGR_SeedOf`, the pending roll once a player is in: the grunts' path).
   Weights (Combat > Armed Grunts > Armed Humanoid Replacements, "Run Mutators: Ranged Knights"):
@@ -271,7 +276,7 @@ every mode. Tests: mp_test.py guestpanels, guestpanels_dedicated; hub_mode_test.
 
 ## Console and tests
 
-- `vr_runpickups_test 1` ("runpickups: N passed", `vr_run_test.qc`): Balanced on e1m1 with seed 777 (rules, the map's
+- `vr_runpickups_test 1` ("runpickups: N passed", `vr_run_test.cpp`): Balanced on e1m1 with seed 777 (rules, the map's
   named items kept), the same layout on a reload, a save and its load (the run's choice and the items back), e1m2 by
   changelevel, Anything Goes with Melee Only and Glass Cannon (kinds crossed, no new guns, the map's links and monster
   count unchanged, `VR_Run_TestCheck`), a new run without it; every weapon of the weapon table with a map pickup
@@ -304,7 +309,7 @@ every mode. Tests: mp_test.py guestpanels, guestpanels_dedicated; hub_mode_test.
   chains (`VR_Run_EnemiesChains`: targets and killtargets resolved, trigger_counter uses) equal to the same map's first
   check with both off. archive/ROUND25.md "mutenemies" has the scripts.
 - `vr_run_armed_check <rangedknights> <wildweapons> <armoredfoes>` / `verdict` ("runarmed: N passed"; QC
-  `VR_Run_ArmedCheck1..4`, `vr_run_armed_test.qc`): the knights' pool over 1000 seeds in its weights' shares, the
+  `VR_Run_ArmedCheck1..4`, `vr_run_armed_test.cpp`): the knights' pool over 1000 seeds in its weights' shares, the
   grunts' rolls over 800 (nothing unowned or rare-early without Wild Weaponry, some with it), 2000 armour rolls at the
   expected chance, the map's own (every roll resolved, knights' swords / guns and pickups as the run says, most
   armoured with Armored Foes). `vr_runsetup_test` checks the held rows. archive/ROUND25.md "mutknights" has the scripts.

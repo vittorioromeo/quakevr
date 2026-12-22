@@ -1865,12 +1865,12 @@ void reset()
         th().groundSpots[h]                                               = GroundSpot{};
         th().freeGrips[h]                                                 = FreeGrip{};
         th().freeCandidate[h] = th().grabWas[h] = false;
-        th().candidateTime[h] = th().grabStart[h] = th().carryLast[h] = th().retakeFrom[h] = -1.0;
-        th().gripLength[h]                                                                 = 0.f;
-        th().heldWas[h]                                                                    = -1;
-        th().carriedWas[h]                                                                 = false;
-        th().helpingWas[h]                                                                 = false;
-        th().poleSlides[h]                                                                 = PoleSlide{};
+        th().candidateTime[h] = th().grabStart[h] = th().carryLast[h] = th().retakeFrom[h] = th().gripClickLast[h] = -1.0;
+        th().gripLength[h] = 0.f;
+        th().heldWas[h]    = -1;
+        th().carriedWas[h] = false;
+        th().helpingWas[h] = false;
+        th().poleSlides[h] = PoleSlide{};
     }
     th().lastTime   = -1.0;
     th().fastShare  = 0.f;

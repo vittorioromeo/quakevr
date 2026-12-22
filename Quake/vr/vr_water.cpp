@@ -938,9 +938,7 @@ struct MeshFace
     float    mins[3] = {}, maxs[3] = {};
     float    normal[3] = {}, dist = 0.f; // facing where it is seen from
     int      firstLeaf = 0, numLeaves = 0;
-    int      group    = -1;    // its level group's (a kind, a side, a height), -1: not level
     int      pvsFrame = -1;    // r_framecount it was last in the view's PVS (VR_WaterMarkVis)
-    int      lava     = -1;    // its entry in Mesh::lava (the top of a level lava face), -1: none
     int      rise     = -1;    // (geomodwater) >= 0: rise index, <= -2: drain sheet index, -1: static map water
     bool     flood    = false; // (geomodwater2) a flood's surface (vr_geomod_water.cpp), not the map's own face
 };
@@ -2229,7 +2227,6 @@ void placeFaces(MeshBuild& b)
             out.normal[a] = f.normal[a];
         }
         out.dist             = f.dist;
-        out.group            = f.group;
         const texture_t* tex = m->textures[f.texnum];
         if (f.level && tex->type == TEXTYPE_LAVA && f.normal[2] > 0.f)
         {
@@ -2242,7 +2239,6 @@ void placeFaces(MeshBuild& b)
                 top.rim.pushBack(r.a);
                 top.rim.pushBack(r.b);
             }
-            out.lava = static_cast<int>(dst.lava.size());
             dst.lava.pushBack(ZA_MOVE(top));
         }
         if (f.level && !f.submerged && f.normal[2] > 0.f)

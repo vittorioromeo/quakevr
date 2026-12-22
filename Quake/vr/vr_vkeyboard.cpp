@@ -183,7 +183,6 @@ struct Keyboard
 
     bool shift{false}, caps{false};
     bool vrShown{false}, flatShown{false};
-    int  shownFrame{-1};
 
     // In the headset: the quad (bottom left corner, axes across and up), and each hand's laser on it.
     bool      quadValid{false};

@@ -47,6 +47,4 @@ enum class Source : int
 [[nodiscard]] bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 [[nodiscard]] bool armedMeshView(edict_s* ent, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);
 
-[[nodiscard]] const char* sourceName(Source s);
-
 } // namespace qvr::drawnpose

@@ -25,6 +25,7 @@
 #include "gview/vr_armedgrunt.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "decls/combat.h"
 #include "vr_dmgflags.h"
 #include "../vr/tunables/vr_tunables_elite.hpp"
@@ -291,7 +292,6 @@ constexpr game::StrImm taunt {71509}; // "taunt"
 constexpr game::StrImm taunting {71510}; // "taunting"
 constexpr game::StrImm thrown_weapon {53762}; // "thrown_weapon"
 constexpr game::StrImm vr_ag_weapon {54163}; // "vr_ag_weapon"
-constexpr game::StrImm vr_burn {55234}; // "vr_burn"
 constexpr game::StrImm vr_fueltank_worn {55117}; // "vr_fueltank_worn"
 constexpr game::StrImm weapon {54574}; // "weapon"
 constexpr game::StrImm weapon_inst {53470}; // "weapon_inst"
@@ -2290,6 +2290,21 @@ glm::vec3 VR_AG_Rotate (glm::vec3 v, glm::vec3 k, float deg)
 	return v0 + (k * (qdot (k, v) * (1.0f - c)));
 }
 
+// Is `g`'s second weapon the one it took last? Each taken one carries the time its reach began (its own .vr_ag_took_at:
+// VR_AG_TakeBegin), as the hand and the slot don't tell: a gun and an axe go the other way round (VR_AG_ArmLeft), and a
+// blow in the reach may swap the two. Neither marked (a save from before): the left hand's.
+static bool VR_AG_TookSecond (Ent g_)
+{
+	QCPP_VM ();
+	const Ent first = E (g_)->vr_ag_prop, second = E (g_)->vr_ag_prop2;
+	if (!first || !second)
+	{
+		return second ? true : false;
+	}
+	const float a = E (first)->vr_ag_took_at, b = E (second)->vr_ag_took_at;
+	return a != b ? b > a : E (first)->vr_ag_left == 0.0f;
+}
+
 // vr_armedgrunt.qc:835
 void VR_AG_PlaceProp (Ent g_, Ent p)
 {
@@ -2313,15 +2328,9 @@ void VR_AG_PlaceProp (Ent g_, Ent p)
 	{
 		// g.vr_ag_took_at = 0;
 		g_.set (&qfields::vr_ag_took_at, 0.0f);
-		// if(g.vr_ag_prop2 && !g.vr_ag_prop.vr_ag_left)
-		t0 = E (g_)->vr_ag_prop2.bits ();
-		if (QI (t0))
+		if (VR_AG_TookSecond (g_))
 		{
-			t1 = !E (E (g_)->vr_ag_prop)->vr_ag_left;
-		}
-		if (t0 && t1)
-		{
-			// VR_AG_Swap(g); // (its second, its left hand's, was the one it reached for)
+			// VR_AG_Swap(g); // (its second was the one it reached for)
 			qc::VR_AG_Swap (g_);
 		}
 		// entity t = g.vr_ag_prop;
@@ -4982,7 +4991,8 @@ Ent VR_AG_NearMine (Ent self)
 	const FnFrame frame (fnum::VR_AG_NearMine);
 	int e;
 	// entity e = findradius(self.origin, 200);
-	e = bi::findradius (self->origin, 200.0f).ofs ();
+	RadiusList inRange (self->origin, 200.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -5002,7 +5012,7 @@ Ent VR_AG_NearMine (Ent self)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return world;
@@ -6782,6 +6792,9 @@ void VR_AG_TakeBegin ()
 		// self.vr_ag_took_at = time; // (VR_AG_Arm's prop placed: still where it lay)
 	}
 	game::self ().set (&qfields::vr_ag_took_at, G->time);
+	// (The weapon marked as the one it took last: VR_AG_TookSecond.)
+	Ent taken = E (G->self)->vr_ag_prop2 ? E (G->self)->vr_ag_prop2 : E (G->self)->vr_ag_prop;
+	taken.set (&qfields::vr_ag_took_at, G->time);
 	// VR_AG_Log(sprintf("reaching down for %s", wid == self.vr_ag_wid ? self.vr_ag_prop.netname : self.vr_ag_prop2.netname));
 	if (wid == E (G->self)->vr_ag_wid)
 	{
@@ -6933,7 +6946,8 @@ void VR_AG_SpurnDrop (Ent g_, Ent p)
 	qc::VR_AG_SpurnNote (g_, inst);
 	agAmmoSyncStats ().dropKnown++;
 	const glm::vec3 eye = E (g_)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
-	for (Ent e = bi::findradius (E (g_)->origin, kAgSpurnWitness); e; e = E (e)->chain)
+	RadiusList inRange (E (g_)->origin, kAgSpurnWitness);
+	for (Ent e (inRange.next ()); e; e = Ent (inRange.next ()))
 	{
 		if (e == g_ || E (e)->health <= 0.0f || !((int)E (e)->flags & (int)G->FL_MONSTER_))
 			continue;
@@ -6948,7 +6962,7 @@ void VR_AG_SpurnDrop (Ent g_, Ent p)
 void VR_AG_TakeDone (Ent g_)
 {
 	QCPP_VM ();
-	const bool second = E (g_)->vr_ag_prop2 ? true : false;
+	const bool second = VR_AG_TookSecond (g_);
 	const Ent p = second ? E (g_)->vr_ag_prop2 : E (g_)->vr_ag_prop;
 	const Ent inst = p ? E (p)->weaponinst : G->world;
 	if (!p || !inst || E (p)->vr_ag_native != 0.0f || qc::VR_AG_Class (E (p)->weapon) == 1.0f ||
@@ -7218,7 +7232,8 @@ Ent VR_AG_FindWeapon ()
 	// float bestDist = range + 1;
 	bestDist = range + 1.0f;
 	// entity e = findradius(self.origin, range);
-	e = bi::findradius (self->origin, range).ofs ();
+	RadiusList inRange (self->origin, range);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -7340,7 +7355,7 @@ Ent VR_AG_FindWeapon ()
 				// e = e.chain;
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return best;

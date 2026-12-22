@@ -159,13 +159,7 @@ struct Track
         return k;
     }
 
-    // Linear between the samples, the nearest one's past either end.
-    [[nodiscard]] glm::dvec3 valueAt(double t) const
-    {
-        return valueAfter(t, after(t));
-    }
-
-    // valueAt(t), `k` being after(t).
+    // Linear between the samples, the nearest one's past either end; `k` is after(t).
     [[nodiscard]] glm::dvec3 valueAfter(double t, int k) const
     {
         if (k == 0)

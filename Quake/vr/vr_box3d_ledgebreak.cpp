@@ -126,7 +126,6 @@ struct LedgeBreakTest
     int     num{0};    // the hanging ragdoll's entity
     int     frames{0}; // frames left before the check
     double  giveUp{0.0};
-    double  hitAt{0.0};
     float   pelvisZ{0.f}; // units: its pelvis at the hit
     bool    regrabbed{false};
     int     held{0}; // d: the hand it hangs by
@@ -314,7 +313,6 @@ void lbHit(RagdollBodies& r)
 {
     const glm::vec3 left = lbHand(r, 0), right = lbHand(r, 1);
     lbTest.pelvisZ   = world->toU(b3Body_GetWorldCenter(r.body[0])).z;
-    lbTest.hitAt     = sv.qcvm.time;
     lbTest.frames    = lbSettle;
     lbTest.regrabbed = false;
     if (lbTest.seq == 'a')

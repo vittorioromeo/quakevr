@@ -3048,7 +3048,7 @@ QVR_CVAR(vr_contrast, "1", CVAR_ARCHIVE)               // the headset's contrast
 QVR_CVAR(vr_dlight_falloff, "1", CVAR_ARCHIVE)         // dynamic lights: 1 DarkPlaces' (smooth falloff, strong coloured lights), 0 Quake's (linear)
 QVR_CVAR(vr_specular, "0.2", CVAR_ARCHIVE)           // sheen of dynamic lights on the world and models (Blinn, exponent 32; 0 off)
 QVR_CVAR(vr_specular_aa, "1", CVAR_ARCHIVE)            // specular anti-aliasing: the sheen (and the water's glints) widened where bumps are smaller than a pixel, so it doesn't sparkle as the head moves (0 off; 2 stronger)
-QVR_CVAR(vr_normalmap_cache, "1", CVAR_NONE)       // the normal maps made from skins kept on disk (cache/normalmaps: the same texels, 0.2 s less in the first load); 0 made every time; 2 made and compared with the file (vr_diskcache.cpp)
+QVR_CVAR(vr_normalmap_cache, "1", CVAR_NONE)       // the normal maps made from skins kept on disk (cache/normalmaps: the same texels, 0.2 s less in the first load); 0 made every time (vr_diskcache.cpp)
 QVR_CVAR(vr_gl_foveation_parts, "1", CVAR_NONE)   // vr_gl_foveation's attachments (the Quest): 1 the eyes' scene colours, 2 their depth/stencil, 4 the OIT targets (the colours always); an incomplete framebuffer turns foveation off (vr_stereo.cpp; QUEST_OPTIMISATIONS.md 6v)
 QVR_CVAR(vr_program_cache, "1", CVAR_ARCHIVE)      // the GL programs' binaries kept on disk (cache/programs, vr_diskcache.cpp; read before the window opens: a change applies at the next start): 1 on (the Quest: ~51 s of shader compiles at every start; Intel's PC drivers ~100 s), but on the PC not under -glescompat nor GL safe mode; 2 there too; 0 off; never where the driver has no binary format. vr_program_cache_clear removes the packs
 QVR_CVAR(vr_cache_dir, "", CVAR_NONE)              // the derived-data cache's root (vr_diskcache.hpp, docs/vr-port/CACHES.md): empty <base>/cache (shared by every game folder); a folder: that one (tests: an empty folder is a first-ever session)
@@ -3769,11 +3769,8 @@ QVR_CVAR(vr_agarms_lod_distant_at, "600", CVAR_ARCHIVE) // ... from this far off
 QVR_CVAR(vr_agarms_lod_margin, "20", CVAR_ARCHIVE)   // ... in view: within the eyes' views and this much round them (degrees: a turn of the head never meets a stale arm)
 QVR_CVAR(vr_agarms_warm, "0", CVAR_NONE)            // vr_agarms: 1 a free hand's or fist's refinement (its hand turned with its forearm, up to 4 solves) started from its forearm's last turn: mostly 1 or 2 solves, but settled fully, where the full search from the goal's turn stops short (the free hands' turns differ, up to ~25 degrees: off until chosen); 0 from the goal's turn each frame (before)
 QVR_CVAR(vr_agarms_retarget, "0", CVAR_NONE)        // vr_agarms: 1 (off until its off hand is right: adrigs2) a row with arms retargeted to another body's (ArmedRig::armsRef: AD's crossbow knight to the death guard's) has its weapon holds moved so each elbow bends as that body's would on the same key (adrigs2); 0 the key's places as they are (before)
-QVR_CVAR(vr_agrunt_think_lod, "1", CVAR_NONE)       // (aglod) an armed humanoid no player can see (unseenfar: farther than vr_agrunt_pose_lod_near from each, outside each one's view or out of his PVS), nothing moving near its weapons, no attack, aim, parry or guard under way: its weapon's whole think (the shot, throw and strike scans, the parry frame, the pose) runs once every vr_agrunt_think_lod_frames server frames, its weapons carried along between (QC VR_AG_ThinkLod); every frame again the frame anything changes. 0: every frame, as before (the A/B; a cvar, not a tunable: the Quest's release build fixes tunables)
 QVR_CVAR(vr_think_spread, "12", CVAR_NONE)          // (questframe) a server frame runs at most this many monsters' thinks (FL_MONSTER) that fall due in it; the rest wait a frame and run at the next frame's time, each at most vr_think_spread_frames frames: a crowd woken together (all thinking on the same frame every 0.1 s: QuakeC's 10 Hz burst) is spread over frames for good. 0: every due think in its frame, as before (a cvar: the Quest's release build fixes tunables)
 QVR_CVAR(vr_think_spread_frames, "4", CVAR_NONE)   // (questframe) the most server frames one monster's due think may wait under vr_think_spread (then it runs whatever the count)
-QVR_CVAR(vr_agposesend, "1", CVAR_NONE)            // QC VR_AGP_Pose: 1 an armed humanoid's pose message (QVR_SVC_ARMPOSE) written by one builtin, agposesend (the same bytes: vr_agarms_hash); 0 by QuakeC's ~50 Write calls (before)
-QVR_CVAR(vr_agarms_jobs, "1", CVAR_NONE)          // vr_agarms: 1 the armed humanoids' arm solves of a frame on the job threads (gathered and committed on the main thread; the same results bit for bit, vr_agarms_hash); 0 each solved in place on the main thread (before)
 QVR_CVAR(vr_agrunt_upper, "1", CVAR_NONE)           // vr_agarms: 1 armed humanoids' chests (and heads) held on their hips as they stand (the frames' own chest and shoulder motion in shots, reloads, pains and runs, which the posed arms don't follow, taken out; hit flinches and strikes' turns on top; the frames' in a pickup's crouch); 0 the frames' (before)
 QVR_CVAR(vr_agrunt_aim_twist, "0.5", CVAR_NONE)      // ... a gun aimed turns their chest towards its aim by this share of the aim's yaw and pitch off their body's way (at most 25 and 20 degrees; a shot's kick leans it back, a reload turns it towards the off hand); 0 none
 QVR_CVAR(vr_agrunt_upper_hips, "0.3", CVAR_NONE)    // ... their chests turned with their hips by this share of the hips' turn (0 upright as they stand, 1 on the hips as they stand)
@@ -4563,7 +4560,8 @@ QVR_CVAR(vr_forcegrab_button, "0", CVAR_ARCHIVE | QVR_PREF)
 // What an empty hand aims the force grab with (his note 2026-12-20: both at once grabbed unwanted things): 0 Finger,
 // where it points, 1 Palm, where the palm faces. And how lenient the aim is: the cone's width and the reach together
 // times this (1: vr_forcegrab_cone and vr_forcegrab_distance as they are; the server holds it within the tunables
-// vr_forcegrab_lenient_least and _most, the menu's slider too). Flat-screen play: the view, its own reach.
+// vr_forcegrab_lenient_least and _most, the menu's slider too). Flat-screen play: the view, its own cone and distance
+// (vr_forcegrab_flat_cone and _distance), times the leniency too.
 QVR_CVAR(vr_forcegrab_aim, "0", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_forcegrab_leniency, "1", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_forcegrab_bodies_block, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: a monster (alive, or a solid corpse) or a ragdoll between the hand and a thing hides it from a force grab, as a wall does (QC VR_Forcegrab_FindTarget; archive/ROUND22.md, "Force grabs: bodies block the view"); 0: only walls do
@@ -4908,7 +4906,7 @@ QVR_CVAR(vr_cellcord_lance, "1", CVAR_ARCHIVE)         // Dwell's Crystal Lance'
 // holsters"), as RE4VR's: a hand at a holster with a weapon in it presses the bind button, and the weapon is bound to
 // that holster (pressed again: unbound). Thrown or dropped, it flies back into it on its own once it has been out of the
 // hands that long or is that far from the holster, through walls; a hand closing on it on the way takes it.
-QVR_CVAR(vr_magholster, "1", CVAR_ARCHIVE)                  // 0: off (bindings kept, nothing comes back, no chains)
+QVR_CVAR(vr_magholster, "1", CVAR_ARCHIVE | QVR_RULE)       // 0: off (bindings kept, nothing comes back, no chains)
 QVR_CVAR(vr_magholster_button, "0", CVAR_ARCHIVE)           // the bind button: 0 either stick's click, 1 the off hand's stick, 2 the main hand's stick, 3 the lower face button (A, X) of the hand at the holster
 QVR_CVAR(vr_magholster_gear_return_range, "2", CVAR_ARCHIVE | QVR_OWN) // belt lamp and lighter, relative to their pickup zones
 QVR_CVAR(vr_magholster_return_time, "3", CVAR_ARCHIVE)      // seconds out of the hands before it comes back (0: never by time)

@@ -773,6 +773,12 @@ void AD_RulesTest (float request, Ent p)
 		qc::WeaponIdentTest (p.ofs ());
 		return;
 	}
+	// if(request == 239) { VR_Boil_ChainTest(p); return; } // an AD boil bursting near an explosive box: vr_rules_test.cpp
+	if (request == 239.0f)
+	{
+		qc::VR_Boil_ChainTest (p.ofs ());
+		return;
+	}
 	// if(request == 236) { WeaponIdentLay(p); return; } // weaponident's aid: every weapon sharing a weapon id laid for him
 	if (request == 236.0f)
 	{

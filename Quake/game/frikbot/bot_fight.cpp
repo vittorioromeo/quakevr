@@ -13,6 +13,7 @@
 #include "gview/frikbot/bot_fight.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -374,7 +375,8 @@ void bot_dodge_stuff (Ent self)
 			return;
 		}
 		// foe = findradius(self.origin, 9999);
-		foe = bi::findradius (self->origin, 9999.0f).ofs ();
+		RadiusList inRange (self->origin, 9999.0f);
+		foe = inRange.next ();
 		// while(foe)
 		for (;;)
 		{
@@ -409,7 +411,7 @@ void bot_dodge_stuff (Ent self)
 					}
 				}
 			}
-			foe = E (foe)->chain.ofs ();
+			foe = inRange.next ();
 		}
 		// }
 	}
@@ -1223,7 +1225,8 @@ void bot_parry_frame (Ent self)
 		}
 		else
 		{
-			p = bi::findradius (self->origin, G->BOT_PARRY_NEAR_).ofs ();
+			RadiusList inRange (self->origin, G->BOT_PARRY_NEAR_);
+			p = inRange.next ();
 			for (;;)
 			{
 				frame.loop ();
@@ -1256,7 +1259,7 @@ void bot_parry_frame (Ent self)
 					a = ternary;
 				}
 				// }
-				p = E (p)->chain.ofs ();
+				p = inRange.next ();
 			}
 			// if(a)
 		}
@@ -2313,7 +2316,8 @@ void bot_offhand_ai ()
 	// float bestd = BOT_REACH_FAR;
 	bestd = G->VR_MELEE_RIBS_;
 	// for(entity e = findradius(chest, BOT_REACH_FAR); e; e = e.chain)
-	e = bi::findradius (chest, G->VR_MELEE_RIBS_).ofs ();
+	RadiusList inRange (chest, G->VR_MELEE_RIBS_);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2357,7 +2361,7 @@ void bot_offhand_ai ()
 			}
 			// }
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// if(best)
 	if (best)

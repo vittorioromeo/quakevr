@@ -14,6 +14,7 @@
 #include "vr_files.hpp"
 #include "vr_strings.hpp"
 #include "strl_fn.h"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 #include "Zancle/String/StringView.hpp"
 #include "tunables/vr_tunables_agrunt.hpp"
@@ -62,16 +63,25 @@ constexpr int       numSkills = 4;               // Easy, Normal, Hard, Nightmar
     return s;
 }
 
+// tipPeak's last answer for a swing and all it was sampled from
+struct TipPeak
+{
+    Keys  k{};
+    float reach = -1.f; // (none yet: a reach is never below 0)
+    float most  = 0.f;
+};
+
 struct Tuning
 {
-    Set    table    = placeholders();
-    int    gen      = 0;
-    Set    savedSet = placeholders();
-    bool   found    = false;
-    int    lacking  = 0;
-    char   pathText[MAX_OSPATH];
-    double quickUntil = -1.0;
-    float  quickBy    = 1.f;
+    Set     table    = placeholders();
+    int     gen      = 0;
+    Set     savedSet = placeholders();
+    bool    found    = false;
+    int     lacking  = 0;
+    char    pathText[MAX_OSPATH];
+    double  quickUntil = -1.0;
+    float   quickBy    = 1.f;
+    TipPeak tipPeaks[numClasses][numKinds];
 };
 mem::Process<Tuning> tuning;
 
@@ -142,8 +152,14 @@ constexpr float blowShareValue = smoothInverse(blowEased);
 // w -> c -> e, its blade on wfw -> cfw -> efw, both eased by VR_Smooth; the tip `reach` units out along the blade.
 [[nodiscard]] float tipPeak(int wc, float kind, float reach)
 {
-    Keys k              = keys(wc, kind);
-    k.w                 = chamberOf(wc, k.w, k.c);
+    Keys k = keys(wc, kind);
+    k.w    = chamberOf(wc, k.w, k.c);
+    // (kept while its keys, chambered, and its reach are the same bits: every armed swing asks for its times each think)
+    TipPeak& kept = tuning.tipPeaks[clampClass(wc)][kindIndex(kind)];
+    if (kept.reach == reach && ZA_MEMCMP(&kept.k, &k, sizeof(k)) == 0)
+    {
+        return kept.most;
+    }
     const glm::vec3 wfw = glm::normalize(k.wfw), efw = glm::normalize(k.efw);
     const glm::vec3 cfw = glm::normalize(k.c - shoulderR) * 2.f;
     constexpr int   n   = 48;
@@ -156,6 +172,7 @@ constexpr float blowShareValue = smoothInverse(blowEased);
         most               = za::max(most, glm::length(at - was) * n);
         was                = at;
     }
+    kept = TipPeak{k, reach, most};
     return most;
 }
 

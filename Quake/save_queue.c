@@ -36,6 +36,7 @@ typedef struct
 	SDL_mutex *mutex;
 	SDL_cond *changed;
 	qboolean pending, stop;
+	char path[MAX_OSPATH]; // the last submitted save (the main thread's alone)
 	void (*writeSnapshot)(void);
 	void (*idle)(void);
 } save_queue_t;
@@ -97,9 +98,15 @@ qboolean Host_IsSaving (void)
 	return pending;
 }
 
-void SaveQueue_Submit (void)
+qboolean Host_IsSavingTo (const char *path)
+{
+	return Host_IsSaving () && !strcmp (saves.path, path);
+}
+
+void SaveQueue_Submit (const char *path)
 {
 	SDL_LockMutex (saves.mutex);
+	q_strlcpy (saves.path, path, sizeof (saves.path));
 	saves.pending = true;
 	SDL_CondSignal (saves.changed);
 	SDL_UnlockMutex (saves.mutex);

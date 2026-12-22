@@ -132,7 +132,6 @@ struct GunTest
     int       total{0};
     int       still{0};
     glm::vec3 lastHand[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    bool      wasStomp{false};
     bool      stomped{false}; // the case's kick was a stomp
     // The case's stomp: the knee's least distance (and the stage then), the shift's and the turn's peak, first frame,
     // largest step and the value on the frame after the end; through the hold the largest miss off the Raise rows.

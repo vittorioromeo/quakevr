@@ -16,6 +16,7 @@
 #include "gview/vr_pickup_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -898,7 +899,8 @@ void VR_PickupTest_Lying (Ent p)
 	// float n = 0;
 	n = 0.0f;
 	// for(entity e = findradius(p.origin, 400); e; e = e.chain)
-	e = bi::findradius (E (p)->origin, 400.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 400.0f);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -936,7 +938,7 @@ void VR_PickupTest_Lying (Ent p)
 			                         ternary));
 			// }
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// bprint(sprintf("pickuptest: %g weapons lying near\n", n));
 	bi::bprint (bi::sprintf (qstr::pickuptest_g_weapons_lying_near_nl, n));

@@ -47,7 +47,7 @@
 #include "tunables/vr_tunables_grapple.hpp"
 #include "vr_api_host.h"
 #include "vr_api_render.h"
-#include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -146,7 +146,8 @@ void dripBlood(const hands::State& s)
     }
     const bool alive = cl.stats[STAT_HEALTH] > 0;
     bodyblood::update(s, drawn, alive ? damageLevel() : 0);
-    bloodprints::frame(s, drawn); // bloody footprints and handprints (vr_bloodprints.cpp)
+    // Bloody footprints and handprints (vr_bloodprints.cpp).
+    seat::withLocalSeat(CL_SeatIndex(), [&](const SeatCtx& ctx) { bloodprints::frame(ctx, drawn); });
 }
 
 // ----------------------------------------------------------------------------

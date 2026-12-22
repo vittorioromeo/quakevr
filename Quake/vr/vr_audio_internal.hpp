@@ -184,7 +184,6 @@ struct Live
     za::String  sofa;
     int         quality{-1};
     int         reverbDiv{1}; // the reverb's rate divisor its simulation and mixer were made with (reverbDivWanted)
-    float       simUpm{0.f};
 
     za::Array<int, MAX_CHANNELS> voiceOf{};
     bool handsTestSeen{false}; // (vr_snd_hands_test: a peek saw the shotgun's voice since its last check)

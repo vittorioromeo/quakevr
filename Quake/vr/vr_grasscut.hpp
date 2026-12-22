@@ -48,7 +48,6 @@ struct Stats
 {
     za::U32 cells{0};       // cells cut (since the map's start)
     za::U32 sweeps{0};      // sweeps that cut something
-    za::U32 shotCells{0};   // cells nicked by shots' and projectiles' paths (shotLine; cutburn)
     za::U32 flatSwings{0};  // flat screen swings that cut something
     za::U32 clippings{0};   // clippings now
     za::U32 falling{0};     // of those, still falling

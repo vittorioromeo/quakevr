@@ -809,7 +809,10 @@ void parse()
                 const int z        = MSG_ReadShort();
                 const int contents = static_cast<signed char>(MSG_ReadByte());
                 const int volume   = MSG_ReadShort();
-                list.pushBack(geomodwater::SavedInjection{glm::ivec3{x, y, z}, contents, volume});
+                if (contents <= CONTENTS_WATER && contents >= CONTENTS_LAVA && volume > 0) // (a damaged message's: left)
+                {
+                    list.pushBack(geomodwater::SavedInjection{glm::ivec3{x, y, z}, contents, volume});
+                }
             }
             if (!msg_badread)
             {

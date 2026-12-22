@@ -1028,9 +1028,8 @@ struct BrushEnt
     char       classname[64] = {};
     int        sub           = -1; // "*n"
     glm::dvec3 origin{0.0};
-    double     angle = 0.0;
     double     lip = 8.0, height = 0.0;
-    bool       hasLip = false, targeted = false;
+    bool       targeted = false;
 };
 
 const char* nextToken(const char* p, char* out, za::SizeT cap)
@@ -1128,14 +1127,9 @@ void readBrushEnts(const char* text, za::Vector<BrushEnt>& ents)
                     e.origin = glm::dvec3{x, y, z};
                 }
             }
-            else if (!ZA_STRCMP(key, "angle"))
-            {
-                e.angle = atof(value);
-            }
             else if (!ZA_STRCMP(key, "lip"))
             {
-                e.lip    = atof(value);
-                e.hasLip = true;
+                e.lip = atof(value);
             }
             else if (!ZA_STRCMP(key, "height"))
             {

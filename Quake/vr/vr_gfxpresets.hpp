@@ -55,11 +55,6 @@ void apply(int level);
 // My Settings set back; false: none kept.
 bool restoreMine();
 
-// Save as My Settings: the current values of every row kept (written over what was kept).
-void saveMine();
-
-[[nodiscard]] bool hasMine();
-
 // The level the settings match exactly (0..4), or -1.
 [[nodiscard]] int matchingLevel();
 

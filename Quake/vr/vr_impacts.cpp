@@ -516,11 +516,6 @@ void impactsTest_f()
 
 } // namespace
 
-const char* materialName(Material m)
-{
-    return materialNames[za::clamp(static_cast<int>(m), 0, materials - 1)];
-}
-
 void hit(HitKind kind, const glm::vec3& org)
 {
     at(kind, org, glm::vec3{0.f}, 8.f, on(vr_gunfx_impacts), true);

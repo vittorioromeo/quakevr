@@ -1,7 +1,8 @@
 # Launch flags Quake VR adds
 
-Ironwail's own flags (`-window`, `-width`, `-basedir`, `-game`, `-nosound`, `-condebug`, ...) are upstream's and not
-listed here. Naming follows upstream: lowercase, no separators (`-nosound`, `-noclipcontrol`).
+A current reference, for players, packagers and test scripts. Ironwail's own flags (`-window`, `-width`, `-basedir`,
+`-game`, `-nosound`, `-condebug`, ...) are upstream's and not listed here. Naming follows upstream: lowercase, no
+separators (`-nosound`, `-noclipcontrol`).
 
 **Prefer a cvar.** A setting that can wait until the `+` commands run (after the configs) is a `+cvar value` on the
 command line, not a new flag. A flag is for what must be known earlier (before the window, the VR backend, the thread
@@ -29,10 +30,13 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-noglsafe` | No automatic safe mode | Quest APK READMEs |
 | `-ragtool` | The ragdoll tool (vr_ragtool.cpp, RAGTOOL.md) | the author |
 | `-prepare <file>`, `-preparerelight`, `-preparepictures [only[,all\|,missing][,<campaign or arena>]]` | The installer's preparation run (vr_prepare.cpp); the last: the hub gate's pictures, at its end or alone | the installer, `vr_gate_pictures` |
+| `-preparemaps <map,map,...>` | With `-prepare`: only those maps, every cached product written (the shipped cache, CACHES.md) | make_shipped_cache.py |
+| `-preparehulls [map,map,...]` | With `-prepare`: Quake's and the mission packs' maps (or those listed) loaded once for their hull trees | the installer |
 | `-noconfigwrite`, `-noautoexec` | No config written at quit; autoexec.cfg skipped | the installer, the kit, tests |
 | `-foreignconfigs` | Other engines' start-up configs allowed (they run before the `+` commands: no cvar can say it) | kit run.ps1, qvrprof.sh, mp_harness |
 | `-evalcopy` | A background copy of the game the game itself starts (the motion review's, `vr_gate_pictures`'s): never starts copies of its own, and its start-up logs are `startup_copy.log` and `crash/gl_startup_copy.log` | the engine itself |
 | `-nomapindex` | No map index or Slipseer fetch | the installer, ~50 tests |
+| `-noaddons` | The add-on server is not asked for its list | ad_hub_test.sh, dwell_maps.sh, dedicated_smoke.py, the engine's own copies |
 | `-nostartmap` | No tutorial or hub map at start | mp_harness, mp_test |
 | `-loopbackonly` | Networking on 127/8 only (before the drivers start) | the MP tests, scenario_check |
 | `-natgateway <port>` | The NAT test shim (net_dgrm.c) | mp_test, mp_nat |
@@ -40,7 +44,7 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-condebugfile <path>` | `-condebug`'s log somewhere else | mp_harness |
 | `-windowpos x y` | The window's position | mp_local.ps1 |
 | `-nomic` | No microphone capture | the MP harness |
-| `-fakeandroid` (`QVR_FAKE_ANDROID`) | Android's paths and limits on the PC (no child processes among them) | questogg_test.sh, quakevr.props |
+| `-fakeandroid` (`QVR_FAKE_ANDROID`) | Android's paths and limits on the PC (no child processes among them) | questogg_test.sh, questdefaults_test.sh |
 | `-memguard` (`QVR_MEMGUARD`) | Page-guarded allocations (a use-after-free hunt) | debugging only |
 | `-glescompat` (`QVR_GLES_COMPAT`) | The OpenGL ES 3.2 feature set on the PC | gles_render_test.sh, bench cfgs |
 | `-glesclipcontrol` (`QVR_GLES_CLIP_CONTROL`) | Under `-glescompat`: EXT_clip_control kept, as the Quest's driver | gles_render_test.sh |

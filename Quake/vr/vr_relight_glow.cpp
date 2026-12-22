@@ -689,7 +689,7 @@ void lightEntity(za::String& out, const V3& origin, double value, double wait, c
         return out;
     }
     const int count = b.i32(offset);
-    if (count <= 0 || 4 + count * 4 > length)
+    if (count <= 0 || count > (length - 4) / 4)
     {
         return out;
     }

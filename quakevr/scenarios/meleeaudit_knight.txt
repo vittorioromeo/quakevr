@@ -1,4 +1,4 @@
-# meleeaudit: docs/vr-port/MELEE_AUDIT_1211.md. A knight (an armed humanoid by vr_agknight) walks up and swings; log with vr_meleeaudit_log 1
+# meleeaudit: docs/vr-port/archive/MELEE_AUDIT_1211.md. A knight (an armed humanoid by vr_agknight) walks up and swings; log with vr_meleeaudit_log 1
 title Melee audit: a knight's swings, timed
 map vrtesthall
 god

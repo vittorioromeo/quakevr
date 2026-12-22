@@ -51,6 +51,9 @@ extern "C"
     float VR_AD_SkyFog(float mapOwn); // AD support: Fog_SetupFrame, the sky fog AD set (STAT_QVR_ADSKYFOG), else mapOwn
 
     // Client effects (r_part.c): Quake VR's particles in place of Quake's (nonzero if they took it).
+    int VR_RemoteServerText(const char* text, int length); // CL_ParseStuffText, a line that is no server command: 1: a
+                                                           // server in another process sent it, what it may run queued
+                                                           // (vr_servertext.cpp); 0: the caller queues it
     int VR_RunParticleEffect(const float* org, const float* dir, int color, int count); // impacts, blood (svc_particle)
     int VR_ParticleExplosion(const float* org);                                         // TE_EXPLOSION
     int VR_ParticleExplosion2(const float* org, int colorStart, int colorLength);       // TE_EXPLOSION2
@@ -138,8 +141,8 @@ extern "C"
         const char* map); // the Levels list (menu.c): the Run Setup screen for that map, its Start then M_LevelStart
     void M_LevelStart(const char* map, int skill); // menu.c: a fresh start of a map (skill -1: left as it is: the map's
                                                    // own halls choose), the Run Setup screen's Start
-    void M_NewGameStart(void);          // menu.c: the new game itself (map start), the Run Setup screen's Start
-    int  VR_ArenaNoSave(void);          // in Arena Mode (vrarena): no saving of any kind
+    void M_NewGameStart(void); // menu.c: the new game itself (map start), the Run Setup screen's Start
+    int  VR_ArenaNoSave(void); // a Survival Arena runs (vrarena, or an arena on another map): no saving of any kind
     int VR_RunIronmanRefusesSave(void); // Host_Savegame_f: 1 when Ironman refuses it (said on the console and the screen)
     void VR_Menu_Draw(void);            // M_Draw, m_vr
     // Several menu panels (vr_menu.cpp; MULTI_MENU.md): M_Draw draws the first panel's menu (the 2D layer's canvas) whichever

@@ -1,9 +1,10 @@
 # Menus: one Options, mode tags (menumerge, 2026-11-29)
 
-His words (2026-11-30, items 3 and 4): *"The "VR Settings" and "Options" menus should be merged together into a single
-"Options" menu. Please perform some research to see what settings are commonly found in each and how they can be
-logically combined."* and *"VR-specific and flatscreen-specific settings/widgets should be systematically tagged
-accordingly. In each specific mode, settings/widgets not available for that mode should be greyed out."*
+The menus' structure and rules, for whoever adds a page or a row (current). The author (2026-11-30): *"The "VR Settings"
+and "Options" menus should be merged together into a single "Options" menu. Please perform some research to see what
+settings are commonly found in each and how they can be logically combined."* and *"VR-specific and flatscreen-specific
+settings/widgets should be systematically tagged accordingly. In each specific mode, settings/widgets not available for
+that mode should be greyed out."*
 
 ## Death options
 
@@ -114,7 +115,7 @@ item 3, 2026-11-30); a page all of the other mode opened anyway (a menu path, a 
 rather than nothing, and a page opened with its cursor on a hidden row moves it to the first row shown.
 `menu_mode_check.sh` opens every page under Hide in each mode and fails on any row of the other mode shown.
 
-**Quest standalone rows** (menurows, his words 2026-11-30, item 2: *"Quest standalone specific settings should be tagged
+**Quest standalone rows** (the author, 2026-11-30: *"Quest standalone specific settings should be tagged
 accordingly and hidden from PCVR and flatscreen modes."*): `.standaloneOnly()` tags a row VR only and Quest only: on a
 PC (PCVR or the flat screen) it is left out of its page and of Search (`shownAt`), on the Quest it shows as any row.
 Tagged: Display and Graphics > Scaling's Quest Foveation, Quest Foveation: Dynamic, Quest Foveation: Shift, SpaceWarp,
@@ -123,7 +124,7 @@ GPU levels and the refresh rate (`vr_xr_cpu_level`, `vr_xr_gpu_level`, `vr_xr_re
 Graphics Presets' Standalone button stays on every machine (a preset any PC can pick); Debug's renderer switches
 named "... (Quest)" stay too (Debug's tools, not settings: untagged).
 
-## Row moves (menurows, his flat menu pass 2026-11-30)
+## Row moves (2026-11-30)
 
 Quake Renderer's rows but Dynamic Lights to Advanced Settings > Graphics > Models and Effects; Arena In Any Map only on
 Advanced Settings > Combat > Survival Arena; Ranger Head under Advanced Settings > Body; Voice Chat's Testing section
@@ -147,7 +148,7 @@ menu.c (`M_Options_Value`, `M_Options_Adjust`, `M_Options_Enter`, `M_Options_Ena
 `stampMode`, `rowMode`, drawing and changing `Item::Classic`), vr_menu_settings.inc (the pages), vr_menu_table.inc (titles
 "Options - ...", `pageModeTags`), vr_menuui.cpp (the corner's Options button).
 
-## Content column, breadcrumbs, no plaques (menulayout3, his flat menu pass 2026-11-30)
+## Content column, breadcrumbs, no plaques (2026-11-30)
 
 - **Content column** (item 20): with the VR menu style (headset, and the flat screen's VR-style panel) every page sits
   in a fixed column round x 160, `vr_menu_column_width` (640 menu pixels: the Play Custom Map list's ballpark) wide,

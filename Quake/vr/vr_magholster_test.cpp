@@ -118,7 +118,6 @@ struct Test
     bool           saved{false};
     double         dropAt{-1.0};             // sv.qcvm.time it was let go of
     double         wetAt{-1.0};              // sv.qcvm.time it was first in the liquid
-    double         stillAt{-1.0};            // sv.qcvm.time it last moved more than a bob (Watch)
     double         launchAt{-1.0};           // sv.qcvm.time it was called home
     float          lowZ{1e9f}, highZ{-1e9f}; // its height's range afloat, from 2 s after going in
     float          moved{0.f};               // its move in the half second before its launch (units)
@@ -312,9 +311,9 @@ void startCase()
     test.uid      = 0;
     test.prop     = -1;
     test.saved    = false;
-    test.dropAt = test.wetAt = test.stillAt = test.launchAt = -1.0;
-    test.lowZ                                               = 1e9f;
-    test.highZ                                              = -1e9f;
+    test.dropAt = test.wetAt = test.launchAt = -1.0;
+    test.lowZ                                = 1e9f;
+    test.highZ                               = -1e9f;
     test.moved = test.launchDepth = 0.f;
     test.ringN                    = 0;
     Con_Printf("%s: case %s (%s)\n", TEST, c.name, c.map);

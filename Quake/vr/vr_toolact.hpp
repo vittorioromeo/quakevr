@@ -51,11 +51,9 @@ enum class Op : int
 // Spawn's flags.
 inline constexpr int spawnSetModel  = 1 << 0; // the choice's model set on it
 inline constexpr int spawnArmed     = 1 << 1; // an armed monster (armour, infection, elite from `armour`)
-inline constexpr int spawnBeast     = 1 << 2; // a beast with the Monsters page's armour (armour[4], [5])
 inline constexpr int spawnPermanent = 1 << 3; // kept in the map's companion file (vr_permanent.cpp)
 inline constexpr int spawnWall      = 1 << 4; // a ladder against a wall
 inline constexpr int spawnStrung    = 1 << 5; // a two-point rope or pole: strung from `a` to `c`
-inline constexpr int spawnPlaced    = 1 << 6; // a rope hung as the tool hangs one (climbrope::toolgunPlaced)
 inline constexpr int spawnQuiet     = 1 << 7; // no console line
 inline constexpr int spawnSettings  = 1 << 8; // `settings` are the creator's (a ladder's, a rope's): else the server's
 inline constexpr int spawnAltAmmo   = 1 << 9; // an armed monster's weapons loaded with their alternative ammo (altammo)
@@ -145,12 +143,9 @@ struct HostScope
 // console test command, the ghost's probe): qvr_checks toolsync takes the reason.
 #define TOOLACT_HOST_ONLY(why) static_cast<void>(0)
 
-[[nodiscard]] const char* opName(Op op);
-// The counters (vr_toolact_stats, the tests): actions served (by op), refused, sent over the wire, changes outside.
+// The counters (vr_toolact_stats, the tests): actions served (by op), refused.
 [[nodiscard]] int served(Op op);
 [[nodiscard]] int refused();
-[[nodiscard]] int sent();
-[[nodiscard]] int outside();
 
 // vr_toolact (the server's client command), vr_toolact_wire, vr_toolact_stats, vr_toolact_check.
 void registerCommands();

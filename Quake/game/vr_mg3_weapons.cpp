@@ -422,12 +422,12 @@ void MG3_SuperAxe_PlayerFrame (Ent p)
 		oldself = G->self.ofs ();
 		// self = p;
 		G->self = p;
-		// for(float h = cVR_MainHand; h <= cVR_OffHand; h++)
-		h = G->TRUE_;
+		// for(h = cVR_OffHand; h <= cVR_MainHand; h++)
+		h = G->cVR_OffHand;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(h <= G->cVR_OffHand))
+			if (!(h <= G->TRUE_))
 				break;
 			// if(VRGetEntWeapon(p, h) == WID_SUPERAXE)
 			if (((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) == 18.0f)

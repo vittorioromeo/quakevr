@@ -6,21 +6,26 @@ hand's stick and buttons. Its first purpose is fun; its second, as important, is
 layer for the gadget that Doom is the first user of (a later map, menu or settings app on the gadget would use it the
 same way).
 
-Branch `agent/wristdoom` (round 22). Code: `Quake/vr/vr_doom.cpp` (the host), `Quake/vr/vr_touch.cpp` (the
-touchscreen), `Quake/vr/doom/` (the DLL's interface and glue), `Quake/vr/external/doomgeneric/` (Doom itself),
-`quakevr/doom/` (Freedoom, Doom's settings and saves, the WAD drop-in folder).
+A current guide: how to play it, for players, then how it is made. Code: `Quake/vr/vr_doom.cpp` (the host),
+`Quake/vr/vr_touch.cpp` (the touchscreen), `Quake/vr/doom/` (the DLL's interface and glue),
+`Quake/vr/external/doomgeneric/` (Doom itself), `quakevr/doom/` (Freedoom, Doom's settings and saves, the WAD drop-in
+folder).
 
 ## How to play
 
-1. Options > *Doom on the Wrist Gadget* (or Wrist Gadget > *Doom*, or the console: `vr_doom`; bindable) > *Open or
-   Close Doom*. The gadget's screen shows Doom instead of the HUD; Freedoom's title (or your own DOOM's) starts.
+1. Options > HUD, Haptics and Sound > *Doom on the Wrist Gadget* > *Open or Close Doom* (or the console: `vr_doom`;
+   bindable). The gadget's screen shows Doom instead of the HUD; Freedoom's title (or your own DOOM's) starts.
 2. Raise the gadget and look at it (half a second): Doom has the focus. The gadget hand's stick walks and turns,
    trigger fires (in Doom's menu: selects; a question: yes), grip opens doors (in the menu: back), X next weapon (a question: no), Y Doom's menu, stick
    press the automap. Your other hand keeps its Quake weapon. Lower the wrist or look away: half a second later the
    stick and buttons are Quake's again, and Doom keeps running.
 3. Or touch: bring your other hand's index fingertip to the screen. The touch controls appear while your finger is near
    (see "Touch controls"); every touch buzzes your hand. A touch also gives Doom the focus.
-   **The secret handshake**: press the gadget's side button (the light on/off one) 6 times in quick succession (`vr_doom_light_presses` 6, each within `vr_doom_light_gap` 0.4 s of the last; 0: off) and Doom opens on the gadget with a strong buzz. One press of the same button then closes it, toggling nothing. The presses are counted before the button's cooldown (`vr_gadget_button_cooldown` 0.6 s would swallow quick ones), and the light is put back as it was before the first press, so the handshake never leaves it flipped. Test aid: `vr_gadget_button_press` (Debug > Tests).
+   **The secret handshake**: press the gadget's side button (the light on/off one) 6 times in quick succession
+   (`vr_doom_light_presses` 6, each within `vr_doom_light_gap` 0.4 s of the last; 0: off) and Doom opens on the gadget
+   with a strong buzz. One press of the same button then closes it, toggling nothing. The presses are counted before the
+   button's cooldown (`vr_gadget_button_cooldown`, which would swallow quick ones), and the light is put back as it was
+   before the first press, so the handshake never leaves it flipped. Test aid: `vr_gadget_button_press` (Debug > Tests).
 4. Close it the same way, or with the touch bar's X: the HUD is back, Doom waits where it was. Doom's own *Quit Game*
    ends it (its settings saved). Quake's menu, the console or the runtime's menu pause Doom with Quake.
 
@@ -110,7 +115,7 @@ keeps working: it is off the screen. Without a request, everything is as before.
 
 ## Doom, the DLL
 
-Doom is `qvr_doom.dll`, built by the solution (`Windows/VisualStudio/qvr_doom.vcxproj`) from doomgeneric (Chocolate
+Doom is `qvr_doom.dll`, built with the engine (`qvr_doom` in `Quake/vr/vr.cmake`) from doomgeneric (Chocolate
 Doom cut down, GPL-2) and `Quake/vr/doom/qvr_doom_dll.c`, beside `ironwail.exe`. A DLL of its own so that Doom's names
 (Z_Malloc, I_Error, M_Init, ...) never meet Quake's: it exports only `qvr_doom_*` (`qvr_doom_api.h`): init (the IWAD,
 the data folder, more arguments: `vr_doom_args`), tick (ms), the frame (320 x 200 RGBA), keys, a status (menu, level,

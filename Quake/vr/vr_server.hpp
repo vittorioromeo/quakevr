@@ -60,6 +60,8 @@ void testBotLean(int slot, float leanHold);
 // How many of client `clientNum`'s moves came in a server frame that had one of his already (merged: their VR bits
 // ORed, the hands' last pose kept) since he connected: vr_mp_status `merged=` (MP_PLAN.md, B5d: melee at jitter).
 [[nodiscard]] int mergedMoves(int clientNum);
+// His impulses given to the game code since he connected: vr_mp_status `impulses=`.
+[[nodiscard]] int impulsesRun(int clientNum);
 // His string commands since he connected: run, dropped over his budget (VR_ClientCommandBudget), and the fewest his
 // budget had left after one (vr_mp_status's mp_cmds).
 struct CommandCounts

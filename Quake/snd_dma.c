@@ -325,7 +325,6 @@ S_FindName
 static sfx_t *S_FindName (const char *name, qboolean pin) // QVR: pinned: never forgotten (S_ForgetGameSounds)
 {
 	int		i;
-	int		freeslot = -1; // QVR: the first forgotten sound's slot
 	sfx_t	*sfx;
 
 	if (!name)
@@ -335,33 +334,23 @@ static sfx_t *S_FindName (const char *name, qboolean pin) // QVR: pinned: never 
 		Sys_Error ("Sound name too long: %s", name);
 
 // see if already loaded
-	for (i = 0; i < num_sfx; i++)
+	// QVR BEGIN: by its name's hash (was a compare with every name); a forgotten sound slot is the next new one
+	i = S_SfxSlot (name);
+	if (i >= 0)
 	{
-		// QVR BEGIN: a forgotten sound slot is the next new one
-		if (!known_sfx[i].name[0])
-		{
-			if (freeslot < 0)
-				freeslot = i;
-			continue;
-		}
-		// QVR END
-		if (!strcmp(known_sfx[i].name, name))
-		{
-			sfx_pinned[i] |= pin; // QVR: pinned: never forgotten
-			return &known_sfx[i];
-		}
+		sfx_pinned[i] |= pin; // pinned: never forgotten
+		return &known_sfx[i];
 	}
 
-	if (freeslot >= 0) // QVR: a forgotten sound slot first
-		i = freeslot;
-	else if (num_sfx == MAX_SFX)
+	i = S_SfxTakeSlot ();
+	if (i < 0)
 		Sys_Error ("S_FindName: out of sfx_t");
-	else // QVR: a forgotten sound slot first
-		num_sfx++;
 
-	S_MixCheckAt (__FILE__, __LINE__); // QVR: a slot named only joined (S_PrecacheLoaded; a development build ends here)
+	S_MixCheckAt (__FILE__, __LINE__); // a slot named only joined (S_PrecacheLoaded; a development build ends here)
 	sfx = &known_sfx[i];
 	q_strlcpy (sfx->name, name, sizeof(sfx->name));
+	S_SfxLink (i); // found by its name from now on
+	// QVR END
 	sfx->mixgen = 0; // QVR: soundmix: its categories looked up again (a slot renamed)
 	sfx->mixpeak = 0.f; // QVR: soundmix
 	sfx_pinned[i] = pin; // QVR: pinned: never forgotten
@@ -411,31 +400,21 @@ static sfx_t *S_PrecacheLoaded (const char *name, qboolean pin)
 
 	if (!snd_precachenowait.value || !name || strlen (name) >= MAX_QPATH || !VR_OnMainThread ())
 		return NULL; // (S_FindName's errors as before)
-	for (i = 0; i < num_sfx; i++)
-	{
-		if (!known_sfx[i].name[0] || strcmp (known_sfx[i].name, name))
-			continue;
-		if (precache.value && !Cache_Check (&known_sfx[i].cache))
-			return NULL; // (not loaded: the join and the load)
-		sfx_pinned[i] |= pin;
-		snd_precachenowaits++;
-		snd_precachenowaitsposted += snd_mixstats.posted;
-		return &known_sfx[i];
-	}
-	return NULL;
+	i = S_SfxSlot (name);
+	if (i < 0 || (precache.value && !Cache_Check (&known_sfx[i].cache)))
+		return NULL; // (not loaded: the join and the load)
+	sfx_pinned[i] |= pin;
+	snd_precachenowaits++;
+	snd_precachenowaitsposted += snd_mixstats.posted;
+	return &known_sfx[i];
 }
 
 // QVR: the sound named is in the table and loaded (a look, the main thread's: vr_snd_precache_test's new sounds)
 qboolean S_SoundLoaded (const char *name)
 {
-	int	i;
+	const int	i = S_SfxSlot (name);
 
-	for (i = 0; i < num_sfx; i++)
-	{
-		if (known_sfx[i].name[0] && !strcmp (known_sfx[i].name, name))
-			return Cache_Check (&known_sfx[i].cache) != NULL;
-	}
-	return false;
+	return i >= 0 && Cache_Check (&known_sfx[i].cache) != NULL;
 }
 // QVR END
 

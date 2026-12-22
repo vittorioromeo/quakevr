@@ -80,16 +80,3 @@ float M_ContentLeftBelow (float y)
 	M_ContentExtent (&right, &bottom);
 	return y < bottom ? (float) M_ContentLeft () : 1e9f;
 }
-
-// QVR: where the menu shown draws its leftmost text, for the flat screen's banner (vr_menubrand.cpp): the lists' left
-// (their cursor's column); Quake's menus, laid out round the plaque's column, 320 (nothing in its way).
-int M_TextLeft (void)
-{
-	switch (m_state)
-	{
-	case m_maps:
-		return mapsmenu.x - 8;
-	default:
-		return 320;
-	}
-}

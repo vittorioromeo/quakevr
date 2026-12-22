@@ -87,11 +87,6 @@ Source source(int h)
     return validHand(h) ? hsrc().marks[h].source : Source::Tracked;
 }
 
-const char* why(int h)
-{
-    return validHand(h) ? hsrc().marks[h].why : "";
-}
-
 bool gestures(int h)
 {
     return source(h) != Source::Synthesized || vr_handsource_gate.value == 0.f;

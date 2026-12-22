@@ -31,7 +31,9 @@ struct qgv_vr_rules_test
 	game::Fn key_touch; // 5495
 	int _5496[18];
 	game::Fn SUB_Null; // 5514
-	int _5515[11072];
+	int _5515[894];
+	game::Fn barrel_explode; // 6409
+	int _6410[10177];
 	game::Fn wiz_run1; // 16587
 	int _16588[3240];
 	game::Fn wiz_stand1; // 19828

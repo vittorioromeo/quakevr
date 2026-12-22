@@ -233,7 +233,6 @@ extern "C"
     int         VR_HasNativeCampaignDirectory(const char* paths);
     int         VR_CampaignDataAvailable(const char* dir);
     void        VR_OpenCampaignSelector(void);
-    const char* VR_CampaignLabel(int index);
     const char* VR_CampaignTag(int index); // its status in a word or two ("missing"); "" when it is just ready
     const char* VR_CampaignHelp(int index);
     void        VR_SelectCampaign(int index);

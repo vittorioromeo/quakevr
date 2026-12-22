@@ -56,7 +56,7 @@ namespace
 
 using geom::pi;
 constexpr float d2r         = pi / 180.f;
-constexpr int   maxEnts     = 64;
+constexpr int   maxEnts     = rigpose::maxArmedPosed;
 constexpr int   numLegBones = 6; // thigh, shin, foot; the right's then the left's
 
 // The kneel at its lowest (the take's weight 1), for a right hand's reach (the left knee down; mirrored for a left's).

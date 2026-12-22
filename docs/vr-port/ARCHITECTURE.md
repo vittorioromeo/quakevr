@@ -56,7 +56,7 @@ physics, rendering or speed. Where both read a number, it lives in a shared head
 The VM: the server's QC runs in `sv.qcvm`; code outside a server frame that touches edicts or calls QC makes it current
 with `progs::ServerVm vm;` (RAII). The player: `progs::localPlayer()` / `progs::playerEdict()` (CODE_STYLE.md says
 which). There is no interpreter: the server's game code is C++ (Quake/game, [QC_TO_CPP.md](QC_TO_CPP.md)) on the VM's data
-(globals, edicts, strings); a mod's own progs.dat is refused. The old loop: [QC_VM.md](QC_VM.md) (history).
+(globals, edicts, strings); a mod's own progs.dat is refused. The old loop: [archive/QC_VM.md](archive/QC_VM.md) (history).
 
 ## 4. A frame
 
@@ -94,7 +94,7 @@ C++ frames: `VR_OnHostError` (vr_hosterror.cpp) first ends what the jump would l
 Per map: `VR_NewMap` (vr_main.cpp) runs the `prewarmSteps` rows in order; the server's world and the client's state
 are forgotten by the registered resets (`mem::Reset`: `VR_OnClearMemory`, `VR_OnSpawnServerBeforeLoad`,
 `VR_OnClientClearState` run them, by phase and name; `vr_resets` lists them). Threads: the job pool (`vr_jobs.hpp`) for
-mixing, Box3D steps and per-frame batches; the server runs on the main thread ([SERVER_THREAD.md](SERVER_THREAD.md) is a
+mixing, Box3D steps and per-frame batches; the server runs on the main thread ([archive/SERVER_THREAD.md](archive/SERVER_THREAD.md) is a
 shelved design).
 
 **The job system** (`vr_jobs.hpp`, on Zancle's `ThreadPool`; started by VR_ServerInit, joined by VR_ServerShutdown): fixed
@@ -222,4 +222,4 @@ tool is its own small CMake project (`python Misc/quakevr/qvr_paths.py checks --
 
 ## Architecture review and network version 71
 
-See [the December review](ARCHITECTURE_REVIEW.md) for the ownership rules, validation commands, remaining dependencies and regression tests. Version 71 sends tank links and cut state in entity updates. All peers must upgrade together.
+See [the December review](archive/ARCHITECTURE_REVIEW.md) for the ownership rules, validation commands, remaining dependencies and regression tests. Version 71 sends tank links and cut state in entity updates. All peers must upgrade together.

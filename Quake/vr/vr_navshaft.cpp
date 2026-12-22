@@ -124,7 +124,7 @@ bool entityIn(const Shaft& s, const edict_t* e, float m)
 bool hasReason(const edict_t* ent, const Shaft& s, const edict_t* goal = nullptr)
 {
     const float    m     = margin();
-    const edict_t* world = progs::edictAt(0);
+    const edict_t* world = PROG_TO_EDICT(0); // (progs::edictAt(0) is null: the world as a goal is no goal)
     const edict_t* enemy = PROG_TO_EDICT(ent->v.enemy);
     if (enemy != world && enemy != ent && enemy->v.health > 0.f && entityIn(s, enemy, m))
     {

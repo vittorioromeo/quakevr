@@ -202,7 +202,8 @@ struct Override
 using OverrideMap = ankerl::unordered_dense::map<za::String, Override>;
 OverrideMap shipped, user;
 unsigned    generation = 1;
-za::String  loadedGamedir; // the game folder the files were read from ("": not yet)
+za::String  loadedGamedir;     // the game folder the files were read from ("": not yet)
+bool        userDirty = false; // edits not written yet (frame() writes them a second after the last)
 
 // A world texture's name as the overrides know it: an animation's frames ("+0button", "+1button") and alternate frames
 // ("+abutton") all the texture's ("button").
@@ -233,9 +234,9 @@ za::String  loadedGamedir; // the game folder the files were read from ("": not 
     return nullptr;
 }
 
-[[nodiscard]] za::String filePath(bool shippedFile)
+[[nodiscard]] za::String filePath(bool shippedFile, const char* gamedir = com_gamedir)
 {
-    return za::String{com_gamedir} + (shippedFile ? "/retro_overrides_default.txt" : "/retro_overrides.txt");
+    return za::String{gamedir} + (shippedFile ? "/retro_overrides_default.txt" : "/retro_overrides.txt");
 }
 
 [[nodiscard]] int paramByName(za::StringView name)
@@ -259,7 +260,8 @@ za::String  loadedGamedir; // the game folder the files were read from ("": not 
 }
 
 // The file's lines: "model <name> <setting> <op><value> ..." or "texture <name> ...", op '=' replaces, '*'
-// multiplies (a bare number replaces); '#' starts a comment.
+// multiplies (a bare number replaces); '#' at a word's start begins a comment (inside a name it is the name's: a
+// ragdoll's "progs/ogre.mdl#rag").
 void readFile(const char* path, OverrideMap& into)
 {
     za::String text;
@@ -272,9 +274,13 @@ void readFile(const char* path, OverrideMap& into)
                     [&](za::StringView line)
     {
         lineNo++;
-        if (const za::SizeT hash = line.find('#'); hash != za::StringView::nPos)
+        for (za::SizeT i = 0; i < line.size(); i++)
         {
-            line = line.substrByPosLen(0, hash);
+            if (line[i] == '#' && (i == 0 || line[i - 1] == ' ' || line[i - 1] == '\t'))
+            {
+                line = line.substrByPosLen(0, i);
+                break;
+            }
         }
         if (const za::SizeT slashes = line.find("//"); slashes != za::StringView::nPos)
         {
@@ -320,10 +326,17 @@ void loadFiles()
     generation++;
 }
 
+void saveUser();
+
 void ensureLoaded()
 {
     if (loadedGamedir != com_gamedir)
     {
+        if (userDirty) // (the campaign changed within a second of an edit: written in the folder it was made in)
+        {
+            saveUser();
+            userDirty = false;
+        }
         loadFiles();
     }
 }
@@ -354,9 +367,10 @@ void saveUser()
         }
         text += "\n";
     }
-    if (!files::writeText(filePath(false).cStr(), text))
+    const za::String path = filePath(false, loadedGamedir.cStr());
+    if (!files::writeText(path.cStr(), text))
     {
-        Con_Printf("retro textures: couldn't write %s\n", filePath(false).cStr());
+        Con_Printf("retro textures: couldn't write %s\n", path.cStr());
     }
 }
 
@@ -797,7 +811,6 @@ cvar_t     editValues[paramCount];
 cvar_t     editModes[paramCount];
 cvar_t     editKind{"vr_retro_edit_kind", "0", CVAR_NONE}; // 0 the model, 1 the texture
 bool       editorLoading = false;
-bool       userDirty     = false;
 double     userDirtyAt   = 0.0;
 
 [[nodiscard]] bool editingTexture()
@@ -1476,6 +1489,14 @@ void saveNow()
     ensureLoaded();
     saveUser();
     userDirty = false;
+}
+
+void shutdown()
+{
+    if (userDirty)
+    {
+        saveNow();
+    }
 }
 
 void frame()

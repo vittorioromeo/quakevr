@@ -11,6 +11,7 @@
 #include "gview/vr_meleerules_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -109,7 +110,8 @@ void VR_MRT_HuntAll (Ent p)
 	float t0, t1;
 	int m;
 	// entity m = findradius(p.origin, 800);
-	m = bi::findradius (E (p)->origin, 800.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 800.0f);
+	m = inRange.next ();
 	// while(m)
 	for (;;)
 	{
@@ -129,7 +131,7 @@ void VR_MRT_HuntAll (Ent p)
 			qc::VR_AGT_Hunt (Ent (m));
 		}
 		// m = m.chain;
-		m = E (m)->chain.ofs ();
+		m = inRange.next ();
 	}
 	// }
 	// };
@@ -143,7 +145,8 @@ Ent VR_MRT_Shown (Ent p, float rule)
 	float t0, t1;
 	int m;
 	// entity m = findradius(p.origin, 800);
-	m = bi::findradius (E (p)->origin, 800.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 800.0f);
+	m = inRange.next ();
 	// while(m)
 	for (;;)
 	{
@@ -179,7 +182,7 @@ Ent VR_MRT_Shown (Ent p, float rule)
 			return Ent (m);
 		}
 		// m = m.chain;
-		m = E (m)->chain.ofs ();
+		m = inRange.next ();
 	}
 	// }
 	// return world;
@@ -354,7 +357,8 @@ void VR_MRT_Frame ()
 	// entity ag = world;
 	ag = G->world.ofs ();
 	// entity m = findradius(p.origin, 800);
-	m = bi::findradius (E (p)->origin, 800.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 800.0f);
+	m = inRange.next ();
 	// while(m)
 	for (;;)
 	{
@@ -394,7 +398,7 @@ void VR_MRT_Frame ()
 			ag = m;
 		}
 		// m = m.chain;
-		m = E (m)->chain.ofs ();
+		m = inRange.next ();
 	}
 	// }
 	// entity leap = VR_MRT_Shown(p, VR_MELEE_RULE_LEAP);
@@ -675,7 +679,8 @@ void VR_MRT_ParryFrame ()
 			if (G->time >= G->vr_mrt_wait)
 			{
 				// m = findradius(p.origin, 400);
-				m = bi::findradius (E (p)->origin, 400.0f).ofs ();
+				RadiusList inRange (E (p)->origin, 400.0f);
+				m = inRange.next ();
 				// while(m)
 				for (;;)
 				{
@@ -689,7 +694,7 @@ void VR_MRT_ParryFrame ()
 					                                        E (m)->takedamage)
 					                               .bits ())));
 					// m = m.chain;
-					m = E (m)->chain.ofs ();
+					m = inRange.next ();
 				}
 				// }
 				// VR_AGT_Check("meleerules: no lost soul to bite you", FALSE);

@@ -33,6 +33,7 @@
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_grunts.hpp"
 #include "vr_grip.hpp"
 #include "vr_hands.hpp"
@@ -399,14 +400,14 @@ struct Search
 };
 
 // The living monster the fist's spheres (`fist`, their bounds lo, hi) touch with the least gap (no more than `lenient`)
-// and where. Each model near is posed once for all the spheres (hitmodel::pose), and a sphere too far from its bounds to
-// touch it is passed over: the same result as `old`, the old way (each sphere against the model posed anew,
-// hitmodel::nearest: vr_foegrab_debug 2's check), at a fraction of its cost (archive/ROUND22.md, "The grip's search").
-[[nodiscard]] Search search(const za::Vector<glm::vec4>& fist, const glm::vec3& lo, const glm::vec3& hi, float lenient, bool old)
+// and where. Each model near is posed once for all the spheres (hitmodel::pose), and a sphere too far from its bounds
+// to touch it is passed over (archive/ROUND22.md, "The grip's search").
+[[nodiscard]] Search search(const za::Vector<glm::vec4>& fist, const glm::vec3& lo, const glm::vec3& hi, float lenient)
 {
     const float maxInside = maxInsideCm * cm();
     Search      r;
-    for (int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
+    for (int num = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); num > 0;
+         num     = edictindex::nextFlagged(num, FL_MONSTER))
     {
         edict_t* m = EDICT_NUM(num);
         if (!canHold(m))
@@ -423,7 +424,7 @@ struct Search
             continue;
         }
         r.searched++;
-        if (!old && !hitmodel::pose(m))
+        if (!hitmodel::pose(m))
         {
             continue;
         }
@@ -432,15 +433,8 @@ struct Search
             const glm::vec3 c{s};
             hitmodel::Hit   hit;
             float           dist = 0.f;
-            if (old)
-            {
-                if (!hitmodel::nearest(m, c, hit, dist))
-                {
-                    break;
-                }
-            }
             // A sphere farther than this can neither be inside (no deeper than maxInside) nor within `lenient`.
-            else if (!hitmodel::nearestPosed(c, za::max(maxInside, lenient + s.w), hit, dist))
+            if (!hitmodel::nearestPosed(c, za::max(maxInside, lenient + s.w), hit, dist))
             {
                 r.nearestOver = za::min(r.nearestOver, dist - s.w);
                 continue;
@@ -480,7 +474,8 @@ struct PackFound
 [[nodiscard]] PackFound packSearch(const za::Vector<glm::vec4>& fist, const glm::vec3& lo, const glm::vec3& hi, float lenient)
 {
     PackFound r;
-    for (int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
+    for (int num = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); num > 0;
+         num     = edictindex::nextFlagged(num, FL_MONSTER))
     {
         edict_t*  m = EDICT_NUM(num);
         glm::vec3 mid{0.f}, half{0.f};
@@ -645,29 +640,16 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     }
     const float  lenient     = za::max(0.f, vr_foegrab_leniency.value) * cm();
     const auto   searchStart = za::Clock::nowNanoseconds();
-    const Search found       = search(fist, lo, hi, lenient, false);
+    const Search found       = search(fist, lo, hi, lenient);
     if (debug(2))
     {
-        // The search's cost and its result to the bit, and the old search's (each sphere against each model posed anew,
-        // hitmodel::nearest(), no bounds): the same, or "DIFFERS" (the tests' check; the old one's time for comparison).
-        const double ms       = static_cast<double>(za::Clock::nowNanoseconds() - searchStart) * 1e-6;
-        const auto   oldStart = za::Clock::nowNanoseconds();
-        const Search old      = search(fist, lo, hi, lenient, true);
-        const double oldMs    = static_cast<double>(za::Clock::nowNanoseconds() - oldStart) * 1e-6;
-        const bool   same = old.best == found.best && old.bestGap == found.bestGap &&
-                            (!found.best ||
-                             (old.hit.tri == found.hit.tri && old.hit.u == found.hit.u && old.hit.v == found.hit.v &&
-                              old.hit.surface == found.hit.surface && old.hit.normal == found.hit.normal)) &&
-                            old.searched == found.searched &&
-                            (found.nearestGap <= found.nearestOver ? old.nearestGap == found.nearestGap
-                                                                   : old.nearestGap >= found.nearestOver);
-        Con_Printf("foegrab: search %s, %s: %d models, %d spheres, %.3f ms (the old %.3f): %d tri %d u %.6f v %.6f gap %.4f\n",
+        // The search's cost and its result.
+        const double ms = static_cast<double>(za::Clock::nowNanoseconds() - searchStart) * 1e-6;
+        Con_Printf("foegrab: search %s: %d models, %d spheres, %.3f ms: %d tri %d u %.6f v %.6f gap %.4f\n",
                    handName(h),
-                   same ? "same" : "DIFFERS",
                    found.searched,
                    static_cast<int>(fist.size()),
                    ms,
-                   oldMs,
                    found.best ? NUM_FOR_EDICT(found.best) : 0,
                    found.best ? found.hit.tri : -1,
                    found.best ? found.hit.u : 0.f,
@@ -695,7 +677,7 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
         {
             s -= glm::vec4{through, 0.f};
         }
-        inside = search(fist, lo - through, hi - through, lenient, false);
+        inside = search(fist, lo - through, hi - through, lenient);
         if (inside.best != EDICT_NUM(intoBody))
         {
             inside = Search{};
@@ -1534,7 +1516,7 @@ constexpr float     ownArmsPitch[3]{-5.f, 12.f, 4.f};
 // down (shares of its pelvis's height: drawn back and coiled, then thrown in; box3d LimbShove::lunge, sink). Drawn
 // back over the first shoveBodySet of the wind-up, set there (planted) until shoveBodyIn of it, then thrown in through
 // the push. An armed grunt's keys, its hands about its gun, hardly moved its body, and its pushing arm is behind it
-// from the side: held by its gun its wind-up and thrust did not show (review/foeshove/grunt_tell.jpg: before, now).
+// from the side: held by its gun its wind-up and thrust did not show (qvr-kit/review/repo_review/foeshove/grunt_tell.jpg: before, now).
 // clang-format off
 constexpr float shoveBodyPitch[3]{-18.f, 20.f, 6.f};
 constexpr float shoveBodyLunge[3]{-0.32f, 0.42f, 0.15f};
@@ -3790,7 +3772,11 @@ void releaseBroken(int players)
                 continue;
             }
             edict_t* m = EDICT_NUM(g.ent);
-            if (!canHold(m, g.modelindex))
+            if (!svs.clients[c].active)
+            {
+                release(player, h, Why::Lost, "its holder left the game"); // (no preThink of his lets go of it)
+            }
+            else if (!canHold(m, g.modelindex))
             {
                 release(player, h, Why::Lost, "the enemy can't be held now");
             }

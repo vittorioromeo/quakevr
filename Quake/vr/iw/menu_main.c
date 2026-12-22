@@ -118,7 +118,6 @@ static struct
 	int sectEnd[MAIN_SECTIONS];
 	int content;
 	int view;
-	int step;
 } m_main_lay; // QVR: seat-shared: the one main menu's
 static int m_main_scroll; // QVR: seat-shared: the one main menu's
 
@@ -312,7 +311,6 @@ void M_Main_Layout (int *step, int *gap)
 		y += *step;
 	}
 	m_main_lay.content = q_max (end, MAIN_ROW_HEIGHT);
-	m_main_lay.step = *step;
 
 	// the title's top to the last row's bottom, its middle at the panel's, never lower than Quake's place nor above the
 	// panel's top; what does not fit scrolls

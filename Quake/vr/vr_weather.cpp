@@ -743,11 +743,6 @@ float wetGate()
 #endif
 }
 
-namespace
-{
-
-} // namespace
-
 void bindWet()
 {
     rainmap::Binding map{};

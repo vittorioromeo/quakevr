@@ -67,5 +67,6 @@ Windows/**/*.pdb
 /quakevr/menu_shortcuts.txt
 cache/
 *.stackdump
-# shootlights5: the lamp review page holds the games' textures (Misc/quakevr/make_lamp_review.py makes it): never committed
-review/shootlights5/index.html
+# Review pictures, sounds and pages (make_lamp_review.py's holds the games' textures): the kit's, never committed. The ones
+# committed until 2026-12-22 are in qvr-kit/review/repo_review/
+/review/

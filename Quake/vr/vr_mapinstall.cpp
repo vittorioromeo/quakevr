@@ -90,11 +90,11 @@ SDL_atomic_t       progress{};  // 0..100, read while the job runs
 // What the running job is doing, published by its thread for poll() and the page (the Job itself is the thread's own
 // until it is handed off): its phase, the zip's bytes so far, the mirror tried (1-based) of how many, and why it was
 // cancelled (a Cancel reason; 0: it was not).
-SDL_atomic_t livePhase{};
-SDL_atomic_t liveBytes{};
-SDL_atomic_t liveMirror{};
-SDL_atomic_t liveMirrors{};
-SDL_atomic_t cancelReason{};
+SDL_atomic_t        livePhase{};
+za::Atomic<za::U64> liveBytes{0}; // (64 bits: an int stood still past 2 GiB, a stall to the watchdog)
+SDL_atomic_t        liveMirror{};
+SDL_atomic_t        liveMirrors{};
+SDL_atomic_t        cancelReason{};
 
 enum CancelReason
 {
@@ -108,10 +108,10 @@ enum CancelReason
 // host_cmd.c's Download, catches a stalled transfer too; this also covers a mirror that never answers at all).
 constexpr double stallSeconds = 45.0;
 // Main thread: when the job began, and when its bytes last moved (the watchdog's clock).
-double jobStarted = 0.0;
-double lastMoved  = 0.0;
-int    lastBytes  = -1;
-int    lastMirror = 0;
+double  jobStarted = 0.0;
+double  lastMoved  = 0.0;
+za::U64 lastBytes  = 0;
+int     lastMirror = 0;
 
 void requestCancel(CancelReason reason)
 {
@@ -364,7 +364,7 @@ za::SizeT writeChunk(void* buffer, za::SizeT size, za::SizeT nmemb, void* opaque
     }
     st.hasher.update(buffer, static_cast<za::SizeT>(n));
     st.bytes += n;
-    SDL_AtomicSet(&liveBytes, static_cast<int>(za::min(st.bytes, static_cast<za::U64>(0x7fffffff))));
+    liveBytes.storeRelaxed(st.bytes);
     if (request.zipBytes)
     {
         const za::U64 got = st.bytes;
@@ -424,7 +424,7 @@ bool downloadZip(const za::String& part, za::String& why)
             continue;
         }
         SDL_AtomicSet(&liveMirror, mirror);
-        SDL_AtomicSet(&liveBytes, 0);
+        liveBytes.storeRelaxed(0);
         Stream st;
         st.file = Sys_fopen(part.cStr(), "wb");
         if (!st.file)
@@ -600,13 +600,11 @@ struct ZipReader
            !q_strcasecmp(leaf.cStr(), "csprogs.dat") || !q_strcasecmp(leaf.cStr(), "progs.lno");
 }
 
-// The startup scripts and settings a mod's folder carries: never installed (they are not run from a package's folder,
-// and are not the game's to take).
+// The startup scripts and settings a mod's folder carries (quake.rc and every *.cfg, in any folder): never installed. A
+// mounted package's files stand before the game's own, so its vr_bindings.cfg, say, would be run in the place of ours.
 [[nodiscard]] bool startupConfig(const za::String& path)
 {
-    const za::String leaf = baseName(path);
-    return !q_strcasecmp(leaf.cStr(), "quake.rc") || !q_strcasecmp(leaf.cStr(), "autoexec.cfg") ||
-           !q_strcasecmp(leaf.cStr(), "default.cfg") || !q_strcasecmp(leaf.cStr(), "config.cfg");
+    return !q_strcasecmp(baseName(path).cStr(), "quake.rc") || endsFolded(path, ".cfg");
 }
 
 // "pak3.pak" at a package's root: 3 (the order the engine reads them in, a later one over an earlier); -1 otherwise.
@@ -850,6 +848,12 @@ bool extractZip(const za::String& zipFile, Job& job, za::String& why)
             : prefix.size() && !(firstSegment(rel).size() && assetFolder(firstSegment(rel)))
                 ? prefix + "/" + rel
                 : rel);
+        za::String checked;
+        if (!safePath(placed.cStr(), checked)) // (the prefix is the index's own text: "..", a drive)
+        {
+            refused++;
+            continue;
+        }
         const int pakNumber = rootPakNumber(placed);
         if (pakNumber < 0 && endsFolded(placed, ".pak"))
         {
@@ -1355,10 +1359,10 @@ void poll()
         // The running job, as its thread last said (the page shows `current` live), and the watchdog.
         if (jobRunning.loadSeqCst())
         {
-            current.phase    = static_cast<Phase>(SDL_AtomicGet(&livePhase));
-            const int got    = SDL_AtomicGet(&liveBytes);
-            const int mirror = SDL_AtomicGet(&liveMirror);
-            current.gotBytes = static_cast<za::U64>(got);
+            current.phase        = static_cast<Phase>(SDL_AtomicGet(&livePhase));
+            const za::U64 got    = liveBytes.loadRelaxed();
+            const int     mirror = SDL_AtomicGet(&liveMirror);
+            current.gotBytes     = got;
             if (got != lastBytes || mirror != lastMirror || current.phase != Phase::Download)
             {
                 lastBytes  = got;
@@ -1562,7 +1566,7 @@ bool begin(const mapindex::Entry* entry, bool install, za::String* why)
     SDL_AtomicSet(&cancelReason, CancelNone);
     SDL_AtomicSet(&progress, 0);
     SDL_AtomicSet(&livePhase, static_cast<int>(Phase::Download));
-    SDL_AtomicSet(&liveBytes, 0);
+    liveBytes.storeRelaxed(0);
     SDL_AtomicSet(&liveMirror, 0);
     SDL_AtomicSet(&liveMirrors, 0);
     // The page's job is this one from now on (its thread's own Job replaces it when it is done).
@@ -1870,8 +1874,9 @@ bool play(const za::String& sha, const char* map, int skill)
         Cvar_SetValue("skill", static_cast<float>(skill));
     }
     // Cbuf_InsertText, not AddText: this runs next. AddText would put it after the commands already queued (a test
-    // script's `screenshot; quit` would be run first, and the map never started).
-    Cbuf_InsertText((za::String{"map "} + name + "\n").cStr());
+    // script's `screenshot; quit` would be run first, and the map never started). Quoted: the name is a file's of the
+    // package, which may hold a space or a ';' (never a quote: portableSegment).
+    Cbuf_InsertText((za::String{"map \""} + name + "\"\n").cStr());
     return true;
 }
 

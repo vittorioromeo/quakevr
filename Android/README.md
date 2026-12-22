@@ -1,9 +1,10 @@
 # Quake VR on Android (the Quest)
 
-Status and plan: `docs/vr-port/QUEST_OPTIMISATIONS.md` (C3: this build; C4: OpenXR on the headset). With Khronos' loader
-(`QVR_OPENXR_ANDROID_DIR`) the APK is an immersive OpenXR app (C4a: the ES binding, the loader's Android init, the
-Quest's extensions; not booted yet); `QVR_ANDROID_FLAT=1` packages the flat-panel APK (no VR category: a 2D window on
-the headset, for the first boot's files, logcat and crash checks).
+For developers: building, installing and debugging the standalone Quest app. Players use the installer or
+[docs/INSTALL.md](../docs/INSTALL.md#installing-to-a-meta-quest). The plan and the work's history are in
+[docs/vr-port/QUEST_OPTIMISATIONS.md](../docs/vr-port/QUEST_OPTIMISATIONS.md). With Khronos' loader
+(`QVR_OPENXR_ANDROID_DIR`) the APK is an immersive OpenXR app; `QVR_ANDROID_FLAT=1` packages the flat-panel APK (no VR
+category: a 2D window on the headset, for checking files, logcat and crashes).
 
 ## What is here
 
@@ -19,6 +20,8 @@ the headset, for the first boot's files, logcat and crash checks).
 - `build_native.sh`: the two libraries with the NDK's toolchain, the SDK's CMake 3.22.1 and Ninja (no Gradle).
 - `package_apk.sh`: the APK from those libraries with the SDK's build tools and the JDK alone (javac, d8, aapt2,
   zipalign, apksigner; a debug key made once): no Android Gradle Plugin download.
+- `release_apk.sh`: the release APK, signed with the release key (`release-cert.sha256` is its certificate's hash);
+  [RELEASING.md](../docs/vr-port/RELEASING.md) says when it is run. `check_apk.sh` checks an APK.
 
 ## Build
 
@@ -40,7 +43,7 @@ The game code (Quake/game, docs/vr-port/QC_TO_CPP.md) and its built-in progs ima
 no progs.dat on the headset. A release build (`QVR_ANDROID_RELEASE=1`) is the release flavour (`QVR_NO_TESTS`: the
 tests not built in; check_apk.sh checks it). The game's data is the PC's (build it on Windows).
 
-## Install and run (C4: needs the headset in developer mode)
+## Install and run (needs the headset in developer mode)
 
     adb install -r build-android/apk/QuakeVR.apk         # install first: the app's folder is then the app's
     # (Git Bash: MSYS_NO_PATHCONV=1, or it turns /sdcard/... into a Windows path)
@@ -55,9 +58,9 @@ tests not built in; check_apk.sh checks it). The game's data is the PC's (build 
 
 What adb's shell pushes is the shell's: the folders need the chmod above, or the game can't write its crash reports,
 configs and saves there (group ext_data_rw and mode 2777, as Setup's QuestInstaller.cs: a plain 0777 clears the
-set-group-ID bit, and a later push into the folder fails "remote fchown failed"). What the game makes there is 0660 (the system's FUSE layer, whatever the umask), unreadable
-to adb: the console and the OpenXR log go to logcat for that. The quakevr folder: git's files without `xr_layers`
-(the PC's API layers), `doom`, `sound_tests`, the `.map` sources (C4b: 4054 files, 382 MB).
+set-group-ID bit, and a later push into the folder fails "remote fchown failed"). What the game makes there is 0660 (the
+system's FUSE layer, whatever the umask), unreadable to adb: the console and the OpenXR log go to logcat for that. The
+quakevr folder: git's files without `xr_layers` (the PC's API layers), `doom`, `sound_tests` and the `.map` sources.
 The activity adds `-game quakevr` unless the arguments have a `-game`. The flat and the VR APK share one debug key
 (`build-android/debug.keystore`): `adb install -r` replaces one with the other and keeps the app's folder (an
 uninstall deletes it). Unworn, the Quest sleeps after about 15 s and the app pauses (SDL blocks): `adb shell input

@@ -19,6 +19,7 @@ extern "C"
         FILE*        file;
         SDL_atomic_t abort; // < 0 = error, > 0 = aborted by user
         char         path[MAX_OSPATH];
+        char         temp[MAX_OSPATH]; // QVR: the file being written, beside `path`: it replaces it once whole
         char         comment[SAVEGAME_COMMENT_LENGTH + 1];
         char         mapname[64];
         double       time;

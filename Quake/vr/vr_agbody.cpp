@@ -38,7 +38,7 @@ namespace
 // threw the first's away: every solve fitted its model anew)
 constexpr int   maxModels    = 8;
 constexpr float fitShare     = 0.8f; // a radius: this share of its bone's vertices within it along that axis
-constexpr int   maxUppers    = 64;
+constexpr int   maxUppers    = rigpose::maxArmedPosed;
 constexpr float upperEase    = 0.25f; // seconds the procedural upper body takes to come in or go (a pickup's crouch)
 constexpr float breathPeriod = 3.4f;  // seconds a breath
 constexpr float upperTilt = 35.f; // degrees the hips tip (from their rest) past which the frames' chest is kept (falls, deaths)

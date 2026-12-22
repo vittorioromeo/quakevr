@@ -23,6 +23,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "vr_avatar.hpp"
 #include "vr_bodycal.hpp"
+#include "vr_geom.hpp"
 #include "vr_hand.hpp"
 #include "vr_handrig.hpp"
 #include "vr_hands.hpp"
@@ -96,12 +97,6 @@ struct Command
     float  yaw{0.f};
 };
 Command command; // seat-shared
-
-[[nodiscard]] float smooth(float a, float b, float t)
-{
-    const float x = za::clamp((t - a) / (b - a), 0.f, 1.f);
-    return x * x * (3.f - 2.f * x);
-}
 
 [[nodiscard]] glm::vec3 lerp3(const glm::vec3& a, const glm::vec3& b, float k)
 {
@@ -211,11 +206,6 @@ float textDrop(float drop)
     return mapSpot().found ? -roomTextRise : drop;
 }
 
-Pose standing()
-{
-    return Pose{};
-}
-
 Pose floorDemo(float t)
 {
     t = t - floorDemoSeconds * static_cast<float>(static_cast<int>(t / floorDemoSeconds));
@@ -223,7 +213,7 @@ Pose floorDemo(float t)
     // The trigger on your right (the figure's left) is squeezed standing, kept held all the way down and while it rubs
     // the floor, let go of at the floor, then it stands.
     p.trigger[1]     = t >= 0.6f && t < 4.5f;
-    const float down = smooth(1.f, 2.6f, t) * (1.f - smooth(4.7f, 6.2f, t));
+    const float down = geom::smoothstep(1.f, 2.6f, t) * (1.f - geom::smoothstep(4.7f, 6.2f, t));
     p.eye            = lerp3(glm::vec3{0.f, 0.f, 1.646f}, glm::vec3{0.18f, 0.f, 0.86f}, down);
     p.pitch          = 45.f * down;
     // The touching hand: from its side down to the floor in front, the controller's tip down; rubbing there.

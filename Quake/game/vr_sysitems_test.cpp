@@ -28,7 +28,6 @@ constexpr int classname = 28; // (its field offset, as the generated files name 
 } // namespace fld
 
 constexpr float widNailgun = 6.0f; // WID_NAILGUN
-constexpr float widAxe = 2.0f;     // WID_AXE
 constexpr float widShotgun = 4.0f; // WID_SHOTGUN
 
 void check (bool ok, const char* what)

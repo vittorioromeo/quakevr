@@ -7,8 +7,8 @@ Ragdolls on.
 
 Code:
 
-- QC: `QC/vr_knockdown.qc` (the rules), with hooks in `combat.qc` (`Killed`, `T_DamageImpl`, `VR_Push`),
-  `vr_melee.qc` (`VR_Bash_Hit`), and each monster's spawn function (its chance and get-up).
+- Game code: `Quake/game/vr_knockdown.cpp` (the rules), with hooks in `combat.cpp` (`Killed`, `T_DamageImpl`,
+  `VR_Push`), `vr_melee.cpp` (`VR_Bash_Hit`), and each monster's spawn function (its chance and get-up).
 - Engine: `vr_box3d.cpp` "Knockdowns" (`ragdollKnockdown`, `ragdollGetUp`, the recovery blend). Builtins:
   `canragdoll`, `ragdollknockdown`, `ragdollgetup`.
 
@@ -36,8 +36,9 @@ struggle physically; `_frequency` 2.2 Hz, `_pause` 0 s).
 - Not solid, touchable (`SOLID_NOT_BUT_TOUCHABLE`), `.vr_knockdown` 1. The engine makes its ragdoll at once from the
   frame it is drawn in, keeping its motion; the shove's push is scaled by `vr_knockdown_push`. Its weapon is welded to
   its hand.
-- Down knockdowns don't count against `vr_ragdoll_max` in the engine. QC makes room first (`VR_Knockdown_MakeRoom`):
-  the oldest dead ragdoll is removed; if none is left, the oldest knocked-down monster is killed and its body removed.
+- Down knockdowns don't count against `vr_ragdoll_max` in the engine. The game code makes room first
+  (`VR_Knockdown_MakeRoom`): the oldest dead ragdoll is removed; if none is left, the oldest knocked-down monster is
+  killed and its body removed.
 - Hits land on the ragdoll (the precise hits test the limbs as drawn). It reacts as usual: it gets angry, plays its
   pain sound and bleeds. Its pain frames don't play (`T_DamageImpl` keeps its frame and think). Each hit (a punch, a
   shot, a stomp) keeps it down at least `vr_knockdown_hit_time` (1 s) after it; a hand holding it (dragging, lifting)
@@ -50,7 +51,7 @@ struggle physically; `_frequency` 2.2 Hz, `_pause` 0 s).
 
 - `Killed` runs its death code (`th_die`: the scream, the drops) and then plays its death frames' functions at once
   (`VR_Knockdown_FastForwardDeath`). The ragdoll is not remade: it is the same body, now a dead one's. Its welded
-  weapon's part is removed, as QC drops the weapon as an item.
+  weapon's part is removed, as the game drops the weapon as an item.
 - Gibbed: it gibs as usual.
 - Beheaded (a blade) or head popped (a shotgun or lightning headshot): the existing ragdoll loses its head
   (`ragdollDecap` on a live ragdoll) and stays where it lies.
@@ -71,7 +72,7 @@ After `vr_knockdown_time_min` to `_max` seconds (at random), `VR_Knockdown_Think
 
    With no room, it stays down and tries again every `vr_knockdown_retry` seconds. This covers a body dragged into a
    tight corner or under something low.
-3. **Hands let go.** The ragdoll's parts are destroyed, which drops every grab on it. The hands' QC frame sees
+3. **Hands let go.** The ragdoll's parts are destroyed, which drops every grab on it. The hands' server frame sees
    `ragdollheld` 0 and lets go.
 4. **The blend.** For `vr_knockdown_blend` seconds the drawn body blends from the ragdoll's last pose into the
    animation: rotations slerped, pivots lerped, frames lerped. There is no frame of the animated model in between.
@@ -98,7 +99,7 @@ After `vr_knockdown_time_min` to `_max` seconds (at random), `VR_Knockdown_Think
 
    Then it runs. Pain during the get-up plays its sound and the get-up goes on.
 
-## Active staggers, falls and get-ups (feature branch; archive/ROUND22.md, "Active ragdolls: stagger, judo, get-up")
+## Active staggers, falls and get-ups (archive/ROUND22.md, "Active ragdolls: stagger, judo, get-up")
 
 With Active Deaths (`vr_ragdoll_active`) and its classes (grunt, enforcer, knight, death knight, ogre, zombie):
 
@@ -118,16 +119,16 @@ With Active Deaths (`vr_ragdoll_active`) and its classes (grunt, enforcer, knigh
   the way they go, keep some tone in the torso and head, flinch as they land, then go limp (then they struggle,
   `vr_knockdown_wiggle`). A throw's body is slack where the hands held it (0.6 s) and curls.
 - **Get-up** (`vr_ragdoll_active_getup`): `ragdollgetup` (the same fit and room search) starts the body's rise and
-  returns -1 while it goes (the QC asks every 0.05 s; not asked for 0.35 s, it slumps and tries again later); lying the
-  other way up it rolls over first, then it is pulled into the get-up's first frame where it will stand, then risen
-  through the get-up (its own frames up to the first standing one, or the death backwards) and handed back standing
-  (3 or 4: `VR_Knockdown_Afoot`, `th_run`). Not in a liquid, nor `anywhere`: those get up as before.
+  returns -1 while it goes (the game asks every 0.05 s; not asked for 0.35 s, it slumps and tries again later); lying
+  the other way up it rolls over first, then it is pulled into the get-up's first frame where it will stand, then risen
+  through the get-up (its own frames up to the first standing one, or the death backwards) and handed back standing (3
+  or 4: `VR_Knockdown_Afoot`, `th_run`). Not in a liquid, nor `anywhere`: those get up as before.
 
 - **In a liquid** (`vr_ragdoll_active_liquids`): a living knockdown lying in water deep enough paddles at full
   strength, its head held up, pushed by its strokes towards where it can stand (`standSpot`'s liquid search, looked for
   again every second), turning to face it; in lava or slime it flails. Killed meanwhile, its strokes weaken as a death's.
-- **Drowning** (`vr_ragdoll_active_drown`, a chance): one standing out of breath under water (vr_liquids.qc's first
-  drowning tick) is knocked down instead of that tick's damage (QC `VR_Knockdown_Drown`): its living swim, frantic at
+- **Drowning** (`vr_ragdoll_active_drown`, a chance): one standing out of breath under water (vr_liquids.cpp's first
+  drowning tick) is knocked down instead of that tick's damage (`VR_Knockdown_Drown`): its living swim, frantic at
   first, takes it to where it can stand, and it gets up there.
 - **Ledges** (`vr_ragdoll_active_pullup`, a chance; Grab Ledges on): falling past a lip near a hand (a fall, or a body
   dropped or toppled off it) it grabs it, hangs, then pulls itself up onto the top (its pelvis pinned along the way, its
@@ -147,7 +148,7 @@ how it lies. A death's drive is not saved (a loaded dying body lies limp).
 
 ## Tests (headless, `vr_knockdown_test <mode>`)
 
-`vr_knockdown_test` runs QC's `VR_Knockdown_Test` as the first player. The modes:
+`vr_knockdown_test` runs `VR_Knockdown_Test` as the first player. The modes:
 
 | Mode | Does |
 |---|---|

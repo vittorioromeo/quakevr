@@ -11,6 +11,7 @@
 #include "gview/ad/ad_misc.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -2570,7 +2571,8 @@ void ad_misc_shake_think (Ent self)
 		return;
 	}
 	// ad_plyr = findradius(self.origin, self.count);
-	ad_plyr = bi::findradius (self->origin, self->count).ofs ();
+	RadiusList inRange (self->origin, self->count);
+	ad_plyr = inRange.next ();
 	// while(ad_plyr) {
 	for (;;)
 	{
@@ -2620,7 +2622,7 @@ void ad_misc_shake_think (Ent self)
 				// ad_plyr = ad_plyr.chain;
 			}
 		}
-		ad_plyr = E (ad_plyr)->chain.ofs ();
+		ad_plyr = inRange.next ();
 	}
 	// }
 	// self.nextthink = time + 0.1;

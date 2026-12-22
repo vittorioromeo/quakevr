@@ -1,6 +1,6 @@
 # Heavy revolver: art source
 
-The heavy revolver's models and skins, before it is a weapon (no gameplay yet): a six-shot revolver for 12-gauge
+The heavy revolver's models and skins (their source; the weapon is in the game): a six-shot revolver for 12-gauge
 shells after Vittorio's mockup (`qvr-kit/scratch/revolver/mockup.webp`): a dark iron hexagonal barrel with carved
 runes along both flat sides and a blade front sight, a big fluted steel cylinder, a riveted brass octagonal frame plate
 round it, a hooked hammer spur, a brass trigger guard and a curved trigger, a red-brown wooden grip wrapped in worn
@@ -100,9 +100,9 @@ that no left-out face shows (a hole). Round 22 (`agent/rvbarrel`): 26 directions
 
 ## In the game
 
-Not a weapon yet. To look at it in VR, at the size it would be in your hand:
+To look at the model alone in VR, at the size it is in your hand:
 
-- Debug menu > Tools > Model Previews > **Heavy Revolver Art** (rest) and **Heavy Revolver Art: Swung Out**. Console:
+- Debug > Tools > **Heavy Revolver Art** (Model Previews; rest) and **Heavy Revolver Art: Swung Out**. Console:
   `vr_physics_spawn viewthing reach; viewmodel progs/vr_revolver_preview.mdl` then `viewframe 0/1/2` (rest, swung out,
   cocked).
 - The test scenario `vr_scenario revolver_art` (vrtesthall, the shotgun beside it); then `revolver_art`,

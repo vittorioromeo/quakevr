@@ -61,7 +61,6 @@ struct Trip
     float  amount{0.f};         // the share of the way to the hip, before its ease (0 at the pose, 1 at the hip)
     int    hip{body::RightHip}; // the hip holster it goes to (chosen at the start)
     bool   chooseHip{false};    // choose it at the next pose (the hand's place as the trip starts)
-    bool   arrived{false};      // printed its arrival (vr_flat_reload_debug)
     bool   dual{false};         // a dual reload's trip (to the server's holster, its own times) until back in its pose
     float  hipGap{0.f};         // the game hand's distance from its holster at its last pose, and its pitch
     float  pitch{0.f};
@@ -352,7 +351,6 @@ void frame(bool on)
         if (bit && !t.bit)
         {
             t.startAt = vr_gametime;
-            t.arrived = false;
             if (t.amount <= 0.f)
             {
                 t.chooseHip = true;

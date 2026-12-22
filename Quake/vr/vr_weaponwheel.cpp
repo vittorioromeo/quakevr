@@ -1986,7 +1986,10 @@ void frame(const hands::State& s)
         }
     }
     ws().fade = za::clamp(ws().fade + (ws().hand >= 0 ? dt : -dt) / fadeSeconds, 0.f, 1.f);
-    testStep();
+    if (CL_SeatIndex() == 0) // (the test is player 1's, a step a frame)
+    {
+        testStep();
+    }
 }
 
 void render()

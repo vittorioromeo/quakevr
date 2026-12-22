@@ -1244,11 +1244,6 @@ void air_bubbles (Ent self)
 	}
 	// self.count = ceil(self.count);
 	self.set (&qfields::count, qbi::ceil (self->count));
-	// if(!self.waitmin) self.waitmin = 1;
-	if (!QI (self->waitmin))
-	{
-		self.set (&qfields::waitmin, 1.0f);
-	}
 	// self.use = air_bubbles_use;
 	self.set (&qfields::use, G->air_bubbles_use);
 	// self.think = make_bubbles;
@@ -1301,10 +1296,12 @@ void make_bubbles (Ent self)
 	Ent (bubble).set (&qfields::frame, 0.0f);
 	// bubble.cnt = 0;
 	Ent (bubble).set (&qfields::cnt, 0.0f);
+	// bubble.count = self.count;
+	Ent (bubble).set (&qfields::count, self->count);
 	// setsize(bubble, '-8 -8 -8', '8 8 8');
 	bi::setsize (Ent (bubble), glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
-	// self.nextthink = time + self.owner.waitmin + random();
-	t0 = QI (G->time + E (self->owner)->waitmin);
+	// self.nextthink = time + self.waitmin + random(); (no waitmin: 0, a bubble each half second or so)
+	t0 = QI (G->time + self->waitmin);
 	t0 = QI (QF (t0) + qbi::random ());
 	self.set (&qfields::nextthink, QF (t0));
 	// self.think = make_bubbles;
@@ -1349,8 +1346,10 @@ void bubble_split (Ent self)
 	Ent (bubble).set (&qfields::frame, 1.0f);
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
-	// self.cnt = bubble.cnt = self.owner.count * 0.5;
-	t0 = QI (E (self->owner)->count * 0.5f);
+	// bubble.count = self.count;
+	Ent (bubble).set (&qfields::count, self->count);
+	// self.cnt = bubble.cnt = self.count * 0.5;
+	t0 = QI (self->count * 0.5f);
 	Ent (bubble).set (&qfields::cnt, QF (t0));
 	self.set (&qfields::cnt, QF (t0));
 	// setsize(bubble, '-8 -8 -8', '8 8 8');
@@ -1411,8 +1410,8 @@ void bubble_bob (Ent self)
 		// bubble_split();
 		qc::bubble_split (self);
 	}
-	// if(self.cnt >= self.owner.count) { // HONEY
-	if (self->cnt >= E (self->owner)->count)
+	// if(self.cnt >= self.count) { // HONEY (its own: a drowning player's bubbles have no owner)
+	if (self->cnt >= self->count)
 	{
 		// remove(self);
 		bi::remove (self);

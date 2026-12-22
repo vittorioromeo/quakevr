@@ -13,6 +13,7 @@
 #include "gview/vr_stealth.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "../vr/tunables/vr_tunables_stealth.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the noise think's zones)
 
@@ -1523,7 +1524,8 @@ void VR_Stealth_Share (Ent ev)
 	// vector eye = org + ev.view_ofs;
 	eye = org + E (ev)->view_ofs;
 	// for(entity e = findradius(org, reach); e; e = e.chain)
-	e = bi::findradius (org, reach).ofs ();
+	RadiusList inRange (org, reach);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1662,7 +1664,7 @@ void VR_Stealth_Share (Ent ev)
 			}
 		}
 	s163462:
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// };
 }
@@ -4433,7 +4435,8 @@ Ent VR_Stealth_Gather (glm::vec3 org, float rad)
 	// entity last = world;
 	last = G->world.ofs ();
 	// for(entity e = findradius(org, rad); e; e = e.chain)
-	e = bi::findradius (org, rad).ofs ();
+	RadiusList inRange (org, rad);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -4469,7 +4472,7 @@ Ent VR_Stealth_Gather (glm::vec3 org, float rad)
 			last = e;
 			// }
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// return first;
 	return Ent (first);

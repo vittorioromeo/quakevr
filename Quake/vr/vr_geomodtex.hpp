@@ -79,7 +79,6 @@ void load(); // the file read again (each map's load)
 
 [[nodiscard]] int         count();    // textures with marks
 [[nodiscard]] const char* fileName(); // relative to quakevr/
-[[nodiscard]] bool        saved();    // the last change was written
 
 // How `texture` breaks, in words (the Texture Tweaks window's): 0 the material, 1 the crater, 2 the inside, rubble and
 // door weight.

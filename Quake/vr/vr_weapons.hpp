@@ -246,9 +246,8 @@ struct Hotspot
 };
 // field: 0 type, 1..3 x y z, 4 bias, 5..7 pitch yaw roll, 8 style, 9 overlap, 10..12 visual x y z, 13..15 visual pitch
 // yaw roll, 16 manual, 17..21 the fingers' curls, 22 the thumb across, 23 the stickiness (times), 24 a cup's two-handed aim, 25 still (ignores the animation)
-inline constexpr int hotspotFields = 26;
-[[nodiscard]] Key    hotspotKey(int index, int field);
-[[nodiscard]] bool   isGripType(HotspotType type); // a point the other hand holds: Grip or Cup
+[[nodiscard]] Key  hotspotKey(int index, int field);
+[[nodiscard]] bool isGripType(HotspotType type); // a point the other hand holds: Grip or Cup
 // A Blade hotspot's zone along the line from the holding hand to the weapon's tip (shares of the way): from
 // max(0.3, X - 0.3) to its Y, where it ends (0: 1.05, just past the tip; the crowbar's ends short of its hook).
 [[nodiscard]] float   bladeFrom(const Hotspot& h);

@@ -663,12 +663,29 @@ rigpose::Rigid gripRigidOf(const ArmedRig* a, int slot, int hand)
 namespace
 {
 
+// The held weapons as drawn lately (hitreact::drawnWeaponTurn): each one's turn and shift off the server's.
+struct DrawnTurn
+{
+    int       num{0};
+    double    time{0.0};
+    glm::vec3 turn{0.f}, off{0.f};
+    glm::vec3 at{0.f}, fw{1.f, 0.f, 0.f}, up{0.f, 0.f, 1.f}; // where it was drawn (world): hitreact::drawnWeapon
+    double    wasTime{-1.0}; // ... and the drawing before that (hitreact::drawnWeaponVel)
+    glm::vec3 wasAt{0.f}, wasFw{1.f, 0.f, 0.f}, wasUp{0.f, 0.f, 1.f};
+};
+za::Vector<DrawnTurn> drawnTurns;
+
 void noteDrawnTurn(int num, const entity_t& p, const glm::vec3& at, const glm::vec3& fw, const glm::vec3& up);
 
 } // namespace
 
 namespace hitreact_detail
 {
+
+void forgetDrawnTurns()
+{
+    drawnTurns.clear();
+}
 
 // A weapon drawn at `w` (model space of `e`; `kick`: its forearm's hit reaction on it, if any).
 void placeProp(entity_t& p, const entity_t* e, const rigpose::Rigid& w, const rigpose::Rigid* kick)
@@ -697,19 +714,8 @@ void placeProp(entity_t& p, const entity_t* e, const rigpose::Rigid& w, const ri
 namespace
 {
 
-// The held weapons as drawn lately (hitreact::drawnWeaponTurn): each one's turn and shift off the server's.
-struct DrawnTurn
-{
-    int       num{0};
-    double    time{0.0};
-    glm::vec3 turn{0.f}, off{0.f};
-    glm::vec3 at{0.f}, fw{1.f, 0.f, 0.f}, up{0.f, 0.f, 1.f}; // where it was drawn (world): hitreact::drawnWeapon
-    double    wasTime{-1.0}; // ... and the drawing before that (hitreact::drawnWeaponVel)
-    glm::vec3 wasAt{0.f}, wasFw{1.f, 0.f, 0.f}, wasUp{0.f, 0.f, 1.f};
-};
-za::Vector<DrawnTurn> drawnTurns;
-constexpr za::SizeT   maxDrawnTurns = 64;
-constexpr double      drawnFresh    = 0.05; // s: a weapon placed by the arms this lately is drawn there (drawnWeapon)
+constexpr za::SizeT maxDrawnTurns = 2 * rigpose::maxArmedPosed; // (a weapon in each hand)
+constexpr double    drawnFresh    = 0.05; // s: a weapon placed by the arms this lately is drawn there (drawnWeapon)
 
 [[nodiscard]] glm::vec3 forwardOfAngles(const float* angles)
 {
@@ -1418,7 +1424,7 @@ void parseArmPose()
             up                   = axes[2];
             return;
         }
-        // Single player and the game-code fallback (vr_agposesend 0).
+        // Single player.
         for (glm::vec3* v : {&fw, &up})
         {
             for (int i = 0; i < 3; ++i)
@@ -1555,7 +1561,7 @@ void relinkAuthored(const ArmPose& s, const entity_t* e, const qmodel_t* src)
     }
 }
 
-// vr_agarms_jobs: each armed humanoid's skinning held over its arms' solve (relinkArms), how many this frame.
+// the arms' jobs: each armed humanoid's skinning held over its arms' solve (relinkArms), how many this frame.
 constexpr int maxSkinWorks = 64;
 SkinWork      skinWorks[maxSkinWorks];
 int           skinWorkN = 0;
@@ -1861,7 +1867,7 @@ void relinkArms()
         QVR_TRACY_SCOPE(tracySkinned, "armed arms: skinned props");
         if (skinWorkN < maxSkinWorks)
         {
-            // (vr_agarms_jobs: the rest after the frame's solves, below, in this order)
+            // (the arms' jobs: the rest after the frame's solves, below, in this order)
             SkinWork& w = skinWorks[skinWorkN];
             w.sig       = sig;
             w.share     = true;
@@ -2988,18 +2994,20 @@ void armPoseSlots(const char* label)
         const ArmPose* s = armPoseOf(n, false);
         posed += (s && s->frame >= host_framecount - 1) ? 1 : 0;
     }
+    const int noRoom = agarms::takeNoRoom();
     Con_Printf(
         "agslots: %d armed humanoids drawn, %d posed; %d of %d arm pose slots live, %d drawn ones' messages found "
-        "none, %d slots taken from undrawn ones\n",
+        "none, %d slots taken from undrawn ones, %d arm solves without a place\n",
         drawn,
         posed,
         used,
         maxArmPoses,
         armPoses.dropped,
-        armPoses.evicted);
+        armPoses.evicted,
+        noRoom);
     if (label[0])
     {
-        const bool ok = armPoseCheck.check(armPoses.dropped == 0 && posed > 0, "armposecheck", label);
+        const bool ok = armPoseCheck.check(armPoses.dropped == 0 && noRoom == 0 && posed > 0, "armposecheck", label);
         Con_Printf("armposecheck %s: %s\n", label, ok ? "ok" : "failed");
     }
     armPoses.dropped = armPoses.evicted = 0;

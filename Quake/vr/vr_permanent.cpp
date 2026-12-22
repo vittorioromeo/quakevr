@@ -1531,12 +1531,6 @@ void write(client_t& client, int slot)
 }
 } // namespace qvr::mapui
 
-// sv_main.c SV_SpawnServer: right after ED_LoadFromFile (the map's own entities), the companion file's.
-extern "C" void VR_Permanent_SpawnMap(void)
-{
-    qvr::permanent::spawnMap();
-}
-
 // SaveData_Fill: the save's "// qvrperm" lines ("" none; valid until the next).
 extern "C" const char* VR_SavePermanentLines(void)
 {

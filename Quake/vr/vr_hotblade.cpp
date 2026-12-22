@@ -36,6 +36,7 @@
 #include "vr_particles.hpp"
 #include "vr_protocol.hpp"
 #include "vr_render.hpp"
+#include "vr_seat.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
@@ -122,7 +123,8 @@ struct PoseBlade
     bool            ok{false};
 };
 
-float hot[2] = {0.f, 0.f}; // each hand's weapon's glow, 0..1 (STAT_QVR_HOTBLADE, eased)
+// By seat (CL_SeatIndex): queue runs in each seat's pass, over its own hands, holsters and nearest blades.
+float hot[MAX_SPLITSEATS][2]{}; // each hand's weapon's glow, 0..1 (STAT_QVR_HOTBLADE, eased)
 // Each hand's gun's hot barrel as queue placed its light (vr_debug_gunfx 2: how far its drawn muzzle was from it, the
 // times it was drawn glowing).
 struct BarrelSeen
@@ -134,19 +136,19 @@ struct BarrelSeen
     int             pieces{0}; // draws of a part drawn in its place (the auto pump's pieces, the revolver's frame...)
     int             masked{0}; // draws with its barrel mask (vr_barrelmask.cpp)
 };
-BarrelSeen barrelSeen[2];
-float      emberDue[maxSources] = {};
-bool       lit[maxSources]      = {};
-Track      tracks[maxTracks];
+BarrelSeen barrelSeen[MAX_SPLITSEATS][2];
+float      emberDue[MAX_SPLITSEATS][maxSources]{};
+bool       lit[MAX_SPLITSEATS][maxSources]{};
+Track      tracks[MAX_SPLITSEATS][maxTracks];
 PoseBlade  poseCache[poseCacheSize];
 int        poseCacheNext = 0;
-double     lastQueue     = -1.0;
+double     lastQueue[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0};
 // The player at the last frame (carry): the pivot of the play space's turn (hands::State playerOrigin + lean), its turn.
-glm::vec3 lastPlayer{0.f};
-float     lastTurnYaw  = 0.f;
-double    lastPlayerAt = -1.0;
-Seen      seen[maxSources];
-int       seenCount  = 0;
+glm::vec3 lastPlayer[MAX_SPLITSEATS]{};
+float     lastTurnYaw[MAX_SPLITSEATS]{};
+double    lastPlayerAt[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0};
+Seen      seen[MAX_SPLITSEATS][maxSources];
+int       seenCount[MAX_SPLITSEATS]{};
 int       embersMade = 0; // this second's (since statFrom)
 int       trailMade  = 0;
 int       embersLast = 0; // the last full second's
@@ -370,7 +372,9 @@ void matrixOf(const entity_t& e, float m[16])
     {
         return hand;
     }
-    return hand >= 0 && !(hot[hand] > 0.f && vr_hotblade_glow.value > 0.f) && barrelOf(hand, e).glow > 0.f ? hand : -1;
+    return hand >= 0 && !(hot[CL_SeatIndex()][hand] > 0.f && vr_hotblade_glow.value > 0.f) && barrelOf(hand, e).glow > 0.f
+               ? hand
+               : -1;
 }
 
 // The shader's Barrel for hand `hand`'s gun's part `e` (the gun itself or a part drawn in its place, in its space): 1 +
@@ -476,7 +480,7 @@ void matrixOf(const entity_t& e, float m[16])
     const int hand   = view::handOf(e, weapon);
     if (hand >= 0)
     {
-        return weapon ? hot[hand] : 0.f;
+        return weapon ? hot[CL_SeatIndex()][hand] : 0.f;
     }
     if (const int bits = cl.stats[protocol::STAT_QVR_HOTBLADEHOLSTER]; bits != 0)
     {
@@ -641,16 +645,17 @@ void carry(Track& t, const glm::vec3& from, const glm::vec3& to, float turn)
 // Track `key`'s (a hand's or a lying blade's): its last frame, or a new one (an unused slot, else the oldest).
 [[nodiscard]] Track& trackFor(int key, int first, int count)
 {
-    Track* oldest = &tracks[first];
+    Track(&own)[maxTracks] = tracks[CL_SeatIndex()];
+    Track* oldest          = &own[first];
     for (int i = first; i < first + count; i++)
     {
-        if (tracks[i].key == key && tracks[i].seen >= 0.0)
+        if (own[i].key == key && own[i].seen >= 0.0)
         {
-            return tracks[i];
+            return own[i];
         }
-        if (tracks[i].seen < oldest->seen)
+        if (own[i].seen < oldest->seen)
         {
-            oldest = &tracks[i];
+            oldest = &own[i];
         }
     }
     *oldest     = Track{};
@@ -663,7 +668,7 @@ void carry(Track& t, const glm::vec3& from, const glm::vec3& to, float turn)
 // the light was placed from); then this frame's is measured.
 void barrelLine(int hand, const entity_t* e, const Blade& b, float light, float radius)
 {
-    BarrelSeen& s = barrelSeen[hand];
+    BarrelSeen& s = barrelSeen[CL_SeatIndex()][hand];
     if (vr_debug_gunfx.value >= 2.f)
     {
         const gunfx::BarrelHeat h = barrelOf(hand, e);
@@ -690,10 +695,11 @@ void barrelLine(int hand, const entity_t* e, const Blade& b, float light, float 
 
 void queue(const hands::State& s)
 {
-    const float dt = lastQueue < 0.0 || cl.time < lastQueue
-                         ? 0.f
-                         : static_cast<float>(za::clamp(cl.time - lastQueue, 0.0, 0.1));
-    lastQueue      = cl.time;
+    const int   seat = CL_SeatIndex();
+    const float dt   = lastQueue[seat] < 0.0 || cl.time < lastQueue[seat]
+                           ? 0.f
+                           : static_cast<float>(za::clamp(cl.time - lastQueue[seat], 0.0, 0.1));
+    lastQueue[seat]  = cl.time;
     if (statFrom < 0.0 || cl.time < statFrom || cl.time >= statFrom + 1.0)
     {
         embersLast = embersMade;
@@ -708,7 +714,7 @@ void queue(const hands::State& s)
     for (int hand = 0; hand < 2; hand++)
     {
         const float want = static_cast<float>((hotBits >> (8 * hand)) & 255) / 255.f;
-        hot[hand]        = want == 0.f ? 0.f : hot[hand] + (want - hot[hand]) * za::min(1.f, dt * 12.f);
+        hot[seat][hand]  = want == 0.f ? 0.f : hot[seat][hand] + (want - hot[seat][hand]) * za::min(1.f, dt * 12.f);
     }
 
     // The glowing blades drawn this frame: the hands' (else their guns' hot barrels), the holsters', the nearest lying
@@ -718,9 +724,9 @@ void queue(const hands::State& s)
     for (int hand = 0; hand < 2 && on; hand++)
     {
         const view::ViewEntity* ve = view::heldWeapon(hand);
-        if (ve && hot[hand] > 0.f && vr_hotblade_glow.value > 0.f)
+        if (ve && hot[seat][hand] > 0.f && vr_hotblade_glow.value > 0.f)
         {
-            src[n++] = {bladeEntity(&ve->ent), hot[hand], hand, 0};
+            src[n++] = {bladeEntity(&ve->ent), hot[seat][hand], hand, 0};
         }
         else if (ve && barrelHand(&ve->ent) == hand)
         {
@@ -772,7 +778,7 @@ void queue(const hands::State& s)
     const float     rate    = za::max(0.f, vr_hotblade_ember_rate.value);
     const int       perPuff = za::clamp(static_cast<int>(vr_hotblade_embers.value + 0.5f), 0, 32);
     const float     bright  = za::clamp(vr_hotblade_glow.value, 0.f, 2.f);
-    seenCount               = 0;
+    seenCount[seat]         = 0;
     bool litNow[maxSources] = {};
     for (int i = 0; i < n; i++)
     {
@@ -804,19 +810,22 @@ void queue(const hands::State& s)
         if (src1.barrel)
         {
             barrelLine(src1.kind, src1.e, b, light, radius);
-            Seen& w     = seen[seenCount++];
-            w           = Seen{src1.e->model, src1.kind, g, b, light, radius, src1.e, true};
-            emberDue[i] = 0.f;
+            Seen& w           = seen[seat][seenCount[seat]++];
+            w                 = Seen{src1.e->model, src1.kind, g, b, light, radius, src1.e, true};
+            emberDue[seat][i] = 0.f;
             continue; // (no embers, no trail: a barrel)
         }
 
+        // (One lying about is in several seats' views: one of them feeds the shared particles.)
+        const bool feeds = src1.num <= 0 || seat::sharedFxFirst(seat::SharedFx::HotBlades, src1.num);
+
         // Embers off the heated part's surface: puffs of vr_hotblade_embers, vr_hotblade_ember_rate a second at full glow.
-        emberDue[i] += dt * rate * g * g;
-        if (perPuff == 0 || !particles::enabled())
+        emberDue[seat][i] += dt * rate * g * g;
+        if (perPuff == 0 || !particles::enabled() || !feeds)
         {
-            emberDue[i] = 0.f;
+            emberDue[seat][i] = 0.f;
         }
-        for (int puffs = 0; emberDue[i] >= 1.f && puffs < 8; emberDue[i] -= 1.f, puffs++)
+        for (int puffs = 0; emberDue[seat][i] >= 1.f && puffs < 8; emberDue[seat][i] -= 1.f, puffs++)
         {
             for (int k = 0; k < perPuff; k++)
             {
@@ -831,13 +840,13 @@ void queue(const hands::State& s)
                 embersMade++;
             }
         }
-        emberDue[i] = za::min(emberDue[i], 1.f);
+        emberDue[seat][i] = za::min(emberDue[seat][i], 1.f);
 
         // A hand's blade swung, a thrown one flying: fire and sparks left behind its heated part.
         if (src1.kind < 2 || src1.num > 0)
         {
             Track& t = src1.kind < 2 ? trackFor(-1 - src1.kind, src1.kind, 1) : trackFor(src1.num, 2, maxLying);
-            if (t.seen >= 0.0 && cl.time - t.seen < 0.15)
+            if (feeds && t.seen >= 0.0 && cl.time - t.seen < 0.15)
             {
                 // A hand's: its swing relative to the player, not his own motion (walking, running, riding, falling,
                 // turning with the stick): its tip's speed from the hand's own (play space) velocity and turn, and its
@@ -848,9 +857,9 @@ void queue(const hands::State& s)
                     const float     m2u = units::metresToUnits();
                     const glm::vec3 arm = (b.tip - s.pos[src1.kind]) / m2u;
                     ownSpeed            = glm::length(s.vel[src1.kind] + glm::cross(s.angVel[src1.kind], arm)) * m2u;
-                    if (lastPlayerAt >= 0.0)
+                    if (lastPlayerAt[seat] >= 0.0)
                     {
-                        carry(t, lastPlayer, s.playerOrigin + s.lean, za::remainder(s.turnYaw - lastTurnYaw, 360.f));
+                        carry(t, lastPlayer[seat], s.playerOrigin + s.lean, za::remainder(s.turnYaw - lastTurnYaw[seat], 360.f));
                     }
                 }
                 trail(t, *src1.e, m, b, g, dt, color, ownSpeed);
@@ -865,7 +874,7 @@ void queue(const hands::State& s)
             }
         }
 
-        Seen& w  = seen[seenCount++];
+        Seen& w  = seen[seat][seenCount[seat]++];
         w        = Seen{};
         w.model  = src1.e->model;
         w.kind   = src1.kind;
@@ -904,19 +913,19 @@ void queue(const hands::State& s)
                                           za::max(0.f, vr_gunfx_heat_light_radius.value) * (0.6f + 0.4f * h.share));
         }
     }
-    lastPlayer   = s.playerOrigin + s.lean;
-    lastTurnYaw  = s.turnYaw;
-    lastPlayerAt = s.valid ? cl.time : -1.0;
+    lastPlayer[seat]   = s.playerOrigin + s.lean;
+    lastTurnYaw[seat]  = s.turnYaw;
+    lastPlayerAt[seat] = s.valid ? cl.time : -1.0;
     for (int i = 0; i < maxSources; i++)
     {
-        if (lit[i] && !litNow[i])
+        if (lit[seat][i] && !litNow[i])
         {
             emissive::hotBladeLight(i, glm::vec3{0.f}, color, 0.f, 0.f);
         }
-        lit[i] = litNow[i];
+        lit[seat][i] = litNow[i];
         if (i >= n)
         {
-            emberDue[i] = 0.f;
+            emberDue[seat][i] = 0.f;
         }
     }
 }
@@ -971,7 +980,7 @@ void bladePlane(const entity_t* e, const float matrix[16], float out[4], float b
         }
         Blade       b;
         const bool  ok = barrelBlade(*e, matrix, b);
-        BarrelSeen& s  = barrelSeen[hand];
+        BarrelSeen& s  = barrelSeen[CL_SeatIndex()][hand];
         if (ok && s.e == e)
         {
             s.off = za::max(s.off, glm::distance(b.tip, s.tip));
@@ -1027,14 +1036,14 @@ float attachedGlow(int entnum, float& gunGlow)
 void report_f()
 {
     Con_Printf("hotblade: client: %d glowing; embers %d, trail %d in the last second; %d, %d since\n",
-               seenCount,
+               seenCount[CL_SeatIndex()],
                embersLast,
                trailLast,
                embersMade,
                trailMade);
-    for (int i = 0; i < seenCount; i++)
+    for (int i = 0; i < seenCount[CL_SeatIndex()]; i++)
     {
-        const Seen&  w     = seen[i];
+        const Seen&  w     = seen[CL_SeatIndex()][i];
         const Blade& b     = w.blade;
         const char*  where = w.barrel                             ? (w.kind == 0 ? "off barrel" : "main barrel")
                              : w.kind == 0                        ? "off"

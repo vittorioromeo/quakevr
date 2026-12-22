@@ -81,11 +81,10 @@ struct Link
 
 struct Preview
 {
-    entity_t   ent{};
-    bool       on{false};
-    qmodel_t*  world{nullptr}; // the map it was shown in: another map hides it
-    float      yaw{0.f};
-    za::String name;
+    entity_t  ent{};
+    bool      on{false};
+    qmodel_t* world{nullptr}; // the map it was shown in: another map hides it
+    float     yaw{0.f};
 };
 
 Link    link;
@@ -94,7 +93,6 @@ Preview preview;
 // What vr_edit_in_blender runs: the program and its arguments, and what it opens.
 struct Edit
 {
-    za::String model; // progs/<model>.mdl's <model>
     za::String opens; // the .blend, or the file the add-on imports
     bool       imports{false};
     za::String why; // an error when `opens` is empty
@@ -173,8 +171,7 @@ struct Edit
 
 [[nodiscard]] Edit resolve(const za::String& model)
 {
-    Edit e;
-    e.model               = model;
+    Edit             e;
     const za::String root = repoRoot();
     if (root.empty())
     {
@@ -533,7 +530,6 @@ bool showModel(const za::String& name)
     preview.yaw   = ZA_MATH_ATAN2F(-fwd.y, -fwd.x) * 180.f / static_cast<float>(za::piDouble) -
                     showSpin * static_cast<float>(cl.time); // (facing you now)
     preview.world = cl.worldmodel;
-    preview.name  = name;
     preview.on    = true;
     Con_Printf("vr_model_show: %s in front of you, turning (vr_model_show: hide)\n", path.cStr());
     return true;

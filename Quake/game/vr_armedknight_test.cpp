@@ -14,6 +14,7 @@
 #include "gview/vr_armedknight_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -696,7 +697,8 @@ void VR_AKNT_Frame ()
 		if (QI (t0))
 		{
 			// entity e = findradius(g.origin, 300);
-			e = bi::findradius (E (g_)->origin, 300.0f).ofs ();
+			RadiusList inRange (E (g_)->origin, 300.0f);
+			e = inRange.next ();
 			// while(e)
 			for (;;)
 			{
@@ -708,7 +710,7 @@ void VR_AKNT_Frame ()
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::near_s_s_0f, E (e)->classname.bits (), E (e)->model.bits (), F (OFS_RETURN)).bits ())));
 				// e = e.chain;
-				e = E (e)->chain.ofs ();
+				e = inRange.next ();
 			}
 			// }
 		}

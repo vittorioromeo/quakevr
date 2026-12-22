@@ -491,7 +491,7 @@ commit `fcb502b3fa0a`), under the
 - The jointed hand is fitted to Quake VR's own six hand models (`progs/hand_base.mdl` and the five `progs/finger_*.mdl`) by
   `Misc/quakevr/make_hand_rig.py`; no outside assets.
 
-### Graphics (GRAPHICS.md, LIGHTING.md)
+### Graphics (archive/GRAPHICS.md, LIGHTING.md)
 - **DarkPlaces** (LordHavoc and contributors):
   - the shadow-map face-size LOD `radius × precision / √(distance / radius)`;
   - halving and repacking when the atlas is full;

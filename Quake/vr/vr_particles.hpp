@@ -205,8 +205,7 @@ bool gunArcs(const glm::vec3& org, const glm::vec3& dir, int count, float size);
 void shellSplash(const glm::vec3& org, const glm::vec3& dir, float strength);
 
 // Bubbles off a swimming hand under water at `org` (flat-screen swimming's strokes, vr_flatswim.cpp), starting at
-// `vel` (units a second; jittered, slowed by the water): `count` of them (times vr_particle_mult, cut to a whole
-// number), rising. Nothing with vr_particles 0.
+// `vel` (units a second; jittered, slowed by the water): `count` of them (times vr_particle_mult), rising. Nothing with vr_particles 0.
 void swimBubbles(const glm::vec3& org, const glm::vec3& vel, float count);
 
 // Underwater weapon bubble effects (all pop at the water surface; 0 emitted in air or with vr_particles 0):

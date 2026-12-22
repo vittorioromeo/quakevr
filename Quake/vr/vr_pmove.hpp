@@ -168,7 +168,7 @@ struct HangGrip
     float pushZ{0.f};
     // (vrmantle) ... and its hand is empty: the grip closed on the top holds it by the grip from that move on (the
     // frame's climb::gripHand does the same; a replay that kept it a push's let go as the hand rose, a round trip
-    // before the server's state said otherwise: REVIEW_NEXT_1212.md point 7)
+    // before the server's state said otherwise: archive/REVIEW_NEXT_1212.md point 7)
     bool closes{false};
     // The mantle's test (B8j): the ledge, the pull down, the last search that found no room.
     float out[2]{0.f, 0.f};                       // the ledge's way out from the face (level)

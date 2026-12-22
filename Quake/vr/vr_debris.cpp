@@ -747,7 +747,6 @@ struct Spot
 {
     glm::vec3 at;
     glm::vec2 out, along;
-    int       face;
     float     rockWeight, brickWeight;
     glm::vec3 rockLab, brickLab;
     float     light; // the floor's lightmap there (floorLight)
@@ -1125,7 +1124,6 @@ int plan()
                 s.at          = vec(down.endpos);
                 s.out         = out;
                 s.along       = along;
-                s.face        = static_cast<int>(fi);
                 s.rockWeight  = rocks ? za::max(wallRock, floorRock) : 0.f;
                 s.brickWeight = bricks ? za::max(wallBrick, floorBrick) : 0.f;
                 if (s.rockWeight <= 0.f && s.brickWeight <= 0.f)

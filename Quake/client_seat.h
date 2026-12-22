@@ -28,6 +28,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "q_types.h"
 #include "vid_rect.h"
+#include "vr/vr_impulsequeue.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -49,17 +50,17 @@ extern "C"
         int state;   // low bit is down state
     } kbutton_t;
 
-    // QVR: splitscreen (docs/vr-port/SPLITSCREEN.md): the command buttons and the impulse are a seat's own (Ironwail's
+    // QVR: splitscreen (docs/vr-port/SPLITSCREEN.md): the command buttons and the impulses are a seat's own (Ironwail's
     // in_forward, in_attack... globals). Their +commands and the move act on the current seat's (CL_SeatInput); C++
     // reaches them as seat::current().input (vr_seat.hpp).
     typedef struct seatinput_s
     {
-        kbutton_t mlook, klook;
-        kbutton_t left, right, forward, back;
-        kbutton_t lookup, lookdown, moveleft, moveright;
-        kbutton_t strafe, speed, use, jump, attack;
-        kbutton_t up, down;
-        int       impulse;
+        kbutton_t          mlook, klook;
+        kbutton_t          left, right, forward, back;
+        kbutton_t          lookup, lookdown, moveleft, moveright;
+        kbutton_t          strafe, speed, use, jump, attack;
+        kbutton_t          up, down;
+        qvr_impulsequeue_t impulses; // (not sent yet: one goes with each move)
     } seatinput_t;
 
 // QVR: splitscreen phase 3: a seat's view (view.c's globals and statics) and the window area it is drawn in. The view's

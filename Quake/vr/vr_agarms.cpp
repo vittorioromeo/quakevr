@@ -74,7 +74,7 @@ namespace qvr::agarms
 {
 namespace
 {
-void batchFlush(); // (vr_agarms_jobs: the queued solves run now; below)
+void batchFlush(); // (the arms' jobs: the queued solves run now; below)
 } // namespace
 } // namespace qvr::agarms
 
@@ -149,7 +149,8 @@ constexpr float secondEase = 0.25f; // ... taken and let go over this (seconds; 
 constexpr float reachFar  = 1.6f; // vr_agarms_reach_ease: a weapon lying this many arm's lengths off: the hand hanging,
 constexpr float reachNear = 1.15f; // ... this near: reaching for it wholly
 
-constexpr int maxEnts = 64;
+constexpr int maxEnts  = rigpose::maxArmedPosed;
+constexpr int maxBatch = 64;      // vr_agarms_jobs: solves queued at once (one more: solved in place)
 constexpr float lodRadius = 40.f; // vr_agarms_lod: an armed humanoid's size round its origin (units: its weapon held out)
 constexpr int   lodEveryMost = 30;   // ... solved at least every this many frames
 constexpr float lodStill     = 0.3f; // ... reused only while its hands and elbows moved less than this a frame (units)
@@ -306,11 +307,12 @@ struct ArmMeasurements
     int    reusedUnseenN{0};
     int    nearN{0}; // ... solved near, far on its turn
     int    turnN{0};
+    int    noRoom{0};    // solves given up: every place of ents[] taken (vr_agrunt_armpose_check)
     double jerkSum{0.0}; // ... the far ones' drawn right hands' change of step a frame (units; with the setting or not)
     float  jerkMost{0.f};
     int    jerkN{0};
     int    jerkOver{0}; // ... over a unit
-    // vr_agarms_jobs: the solves made on the job threads, in how many batches, the main thread's time in them (us)
+    // the arms' jobs: the solves made on the job threads, in how many batches, the main thread's time in them (us)
     int    batchedN{0}, batchRuns{0};
     double batchUs{0.0};
     // vr_agarms_hash: every solve's and reuse's result (Placed's places and turns, bit for bit) since the last reset,
@@ -334,7 +336,7 @@ void hashBytes(unsigned long long& h, const void* p, int n)
 }
 
 // vr_agarms_hash: a result's places and turns (the floats only: no padding read) and whose, hashed, added to the sum
-// (the same sum in any order: vr_agarms_jobs takes its results after the frame's reuses).
+// (the same sum in any order: the arms' jobs takes its results after the frame's reuses).
 void hashPlaced(const agarms::Placed& o, int num)
 {
     unsigned long long h = 14695981039346656037ull;
@@ -467,6 +469,7 @@ void hashPlaced(const agarms::Placed& o, int num)
     }
     if (!make || !free)
     {
+        state.noRoom += make ? 1 : 0;
         return nullptr;
     }
     *free     = Ent{};
@@ -645,7 +648,7 @@ struct Limits
     float clearMost{armClearMost};
     float stretchMost{1.f}; // the IK stretch (agpose::stretch, eased): the arm lengthened up to this to reach its goal
     // (the settings the solve reads, taken when a Limits is made, on the main thread: a solve on a job thread reads no
-    // cvar, vr_agarms_jobs)
+    // cvar)
     float poleKey{vr_agarms_pole_key.value};
     float wristMost{vr_agarms_wrist_most.value};
     float second{vr_agarms_second.value};
@@ -1820,7 +1823,7 @@ namespace qvr::agarms
 
 namespace
 {
-// One armed humanoid's arms' solve (vr_agarms_jobs): what solvePrepare gathered on the main thread, what solveCore made
+// One armed humanoid's arms' solve (the arms' jobs): what solvePrepare gathered on the main thread, what solveCore made
 // (on a job thread or not), for solveFinish. Its posed bones and kicks are its caller's (kept until it is finished).
 struct SolveJob
 {
@@ -1854,7 +1857,7 @@ struct SolveJob
 };
 mem::ClientScene<SolveJob> soloJob{"solo arm solve"}; // (solveImpl's: one solved in place)
 
-// The arms' solve in three parts (vr_agarms_jobs): solvePrepare on the main thread (its Ent and Lod found or made, its
+// The arms' solve in three parts (the arms' jobs): solvePrepare on the main thread (its Ent and Lod found or made, its
 // clocks, the body's proxies posed, the settings read), solveCore anywhere (its own Ent and Lod and the job only),
 // solveFinish on the main thread (the notes, the counts), in the order they were made.
 bool solvePrepare(SolveJob& j)
@@ -2174,6 +2177,8 @@ void solveCore(SolveJob& j)
     const agbody::Posed& bodyNow     = j.bodyNow;
     Limits limHeld    = lim; // (a hand on a weapon or its grip, a fist: turned out of the torso a little at most)
     limHeld.clearMost = armClearHeldMost;
+    // (the weapons' targets as asked, before retargetGoals moves them: what lodReuse is given on the frames between)
+    const rigpose::Rigid asked[2] = {t.weapon[0], t.weapon[1]};
     // (adrigs2, retarget2: `t` is j.t's; the arm's solve for a hand goal, as below: its clavicle, limits and stretch)
     const Retargeted retargeted = retargetGoals(j.spec,
                                                 *m,
@@ -2807,7 +2812,7 @@ void solveCore(SolveJob& j)
         st->drawnRel[s]      = compose(inverse(C), arms[s].H);
         st->haveDrawn[s]     = true;
         lod.solvedClav[s]    = arms[s].K;
-        lod.solvedTarget[s]  = t.weapon[s];
+        lod.solvedTarget[s]  = asked[s];
     }
     // (vr_agarms_lod: this solve kept for the frames that reuse it)
     lod.solved      = out;
@@ -2820,7 +2825,7 @@ void solveCore(SolveJob& j)
         {
             const bool            held    = out.on[s] && t.goal[s] == Goal::Frame;
             const bool            onRight = s == 1 && !out.on[1] && (out.held2 || out.cupped) && out.on[0];
-            const rigpose::Rigid& by      = held ? t.weapon[s] : onRight ? t.weapon[0] : C;
+            const rigpose::Rigid& by      = held ? asked[s] : onRight ? asked[0] : C;
             still[s]                      = rigpose::apply(inverse(by), out.hand[s].pos);
             still[2 + s]                  = rigpose::apply(inverse(C), out.elbow[s]);
         }
@@ -2973,10 +2978,10 @@ bool solveImpl(const entity_t*       e,
     return solveFinish(j, out);
 }
 
-// vr_agarms_jobs: the frame's queued solves (batchQueue's tickets index them), the first not run yet, whether batching.
+// the arms' jobs: the frame's queued solves (batchQueue's tickets index them), the first not run yet, whether batching.
 struct Batch
 {
-    SolveJob jobs[maxEnts];
+    SolveJob jobs[maxBatch];
     int      n{0};
     int      ran{0};
     bool     on{false};
@@ -2998,7 +3003,7 @@ void batchFlush()
     // The longest first (by each one's last solve, Ent::lastUs): the caller and the helpers
     // then end together, not the caller waiting out one long solve a helper took last (threadpool1: the caller's wait
     // was a third of its share in combat_48). Ties keep the queue's order.
-    int order[maxEnts];
+    int order[maxBatch];
     for (int i = 0; i < count; i++)
     {
         order[i] = from + i;
@@ -3049,9 +3054,8 @@ bool solve(const entity_t*       e,
 void batchBegin()
 {
     batch.get().n = batch.get().ran = 0;
-    // (in place, as before: off, a single thread, or a debug mode that prints or notes from inside the solve)
-    batch.get().on = vr_agarms_jobs.value != 0.f && jobs::workers() > 0 && vr_agrunt_ik_debug.value < 4.f &&
-                     vr_agrunt_ik_tag.value < 0.f;
+    // (in place: a single thread, or a debug mode that prints or notes from inside the solve)
+    batch.get().on = jobs::workers() > 0 && vr_agrunt_ik_debug.value < 4.f && vr_agrunt_ik_tag.value < 0.f;
 }
 
 int batchQueue(const entity_t*       e,
@@ -3063,7 +3067,7 @@ int batchQueue(const entity_t*       e,
                const Targets&        t)
 {
     const int num = client::entityNumber(e);
-    if (!batch.get().on || batch.get().n >= maxEnts || num <= 0 || agglitch::watching(num) || poselive::measuring(num))
+    if (!batch.get().on || batch.get().n >= maxBatch || num <= 0 || agglitch::watching(num) || poselive::measuring(num))
     {
         batchFlush(); // (its state as the ones queued before it leave it: solved in place after them)
         return -1;
@@ -3093,6 +3097,13 @@ int batchQueue(const entity_t*       e,
 void batchRun()
 {
     batchFlush();
+}
+
+int takeNoRoom()
+{
+    const int n  = state.noRoom;
+    state.noRoom = 0;
+    return n;
 }
 
 bool batchTake(int ticket, Placed& out)

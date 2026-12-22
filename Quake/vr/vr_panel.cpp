@@ -253,7 +253,7 @@ void drawCanvas(const glm::mat4&         mvp,
 
 // The canvas on a panel vr_menu_distance in front of the head, the way `angles` look, `height`
 // units high (as wide as `target`'s shape): its corner (0, 0) and the axes spanning it.
-void facingQuad(const hands::State&      s,
+void facingQuad(const glm::vec3&         head,
                 const glm::vec3&         angles,
                 float                    height,
                 glm::vec3&               corner,
@@ -266,7 +266,7 @@ void facingQuad(const hands::State&      s,
 
     const float     width  = height * static_cast<float>(target.width) /
                              static_cast<float>(target.height > 0 ? target.height : 1);
-    const glm::vec3 centre = s.head + fwd * vr_menu_distance.value;
+    const glm::vec3 centre = head + fwd * vr_menu_distance.value;
     corner                 = centre - right * (width * 0.5f) - up * (height * 0.5f);
     xAxis                  = right * width;
     yAxis                  = up * height;
@@ -276,7 +276,7 @@ void facingQuad(const hands::State&      s,
 void drawFacing(const hands::State& s, const glm::vec3& angles, float height, const glm::vec4& mask = noMask)
 {
     glm::vec3 corner, xAxis, yAxis;
-    facingQuad(s, angles, height, corner, xAxis, yAxis);
+    facingQuad(s.head, angles, height, corner, xAxis, yAxis);
     drawCanvas(gfx::sceneViewProjection() * quad(corner, xAxis, yAxis), wholeCanvas, mask);
 }
 
@@ -313,7 +313,7 @@ void menuPanelQuad(const hands::State& s, int instance, glm::vec3& corner, glm::
     const gfx::RenderTarget& target = menuCanvas(instance).tex ? menuCanvas(instance) : canvas; // (its shape: the canvas's)
     if (!placement.placed || (instance == 0 && shownForGame()))
     {
-        facingQuad(s, {0.f, menuPanels[instance].yawOffset + hands::playSpaceYaw(), 0.f}, height, corner, xAxis, yAxis, target);
+        facingQuad(s.head, {0.f, menuPanels[instance].yawOffset + hands::playSpaceYaw(), 0.f}, height, corner, xAxis, yAxis, target);
         return;
     }
     const float     turn   = hands::playSpaceYaw();
@@ -454,7 +454,9 @@ void drawCenterPanel(const hands::State& s)
     const float unit   = menuUnit * za::clamp(vr_center_panel_scale.value, 0.25f, 8.f); // (grown about its top middle)
     const float height = 200.f * menuUnit;
     glm::vec3   corner, xAxis, yAxis;
-    facingQuad(s, {hudAngles.x, hudAngles.y, 0.f}, height, corner, xAxis, yAxis);
+    glm::vec3   head = s.head, facing{hudAngles.x, hudAngles.y, 0.f};
+    deathview::place(s, head, facing); // (dead, the view in the body's head: in front of it, not where you stood)
+    facingQuad(head, facing, height, corner, xAxis, yAxis);
     const glm::vec3 right = glm::normalize(xAxis), up = glm::normalize(yAxis);
     const glm::vec3 middle = corner + xAxis * 0.5f + yAxis * 0.5f;
     // Quake's centre print: its first line at 70 of the screen's 200 rows (48 with more than 4 lines), a margin above it.

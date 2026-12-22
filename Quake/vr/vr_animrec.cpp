@@ -894,11 +894,6 @@ void shutdown()
     }
 }
 
-bool recording()
-{
-    return recorder.rec != Rec::Off;
-}
-
 void toggleRecording()
 {
     if (recorder.rec == Rec::Off)

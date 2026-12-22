@@ -1,7 +1,7 @@
 # Installing Quake VR: UNLEASHED
 
-The [README](../README.md#installation) has the short version. This page covers each step in more detail, the
-optional extras, and what to do when something goes wrong. Quake VR: UNLEASHED is shortened to **QVR:U** below.
+For players: installing, updating and removing Quake VR: UNLEASHED (**QVR:U** below), the optional extras, and what to
+do when something goes wrong. The [README](../README.md#getting-started) has the short version.
 
 - [Requirements](#requirements)
 - [Your copy of Quake](#your-copy-of-quake)
@@ -16,6 +16,7 @@ optional extras, and what to do when something goes wrong. Quake VR: UNLEASHED i
 - [Custom maps and mods](#custom-maps-and-mods)
 - [HD textures (QRP)](#hd-textures-qrp)
 - [Relit maps and see-through water](#relit-maps-and-see-through-water)
+- [Doom on the wrist gadget](#doom-on-the-wrist-gadget)
 - [Voice notes](#voice-notes)
 - [Performance](#performance)
 - [Troubleshooting and bug reports](#troubleshooting-and-bug-reports)
@@ -41,7 +42,8 @@ optional extras, and what to do when something goes wrong. Quake VR: UNLEASHED i
     [aka.ms/vs/17/release/vc_redist.x64.exe](https://aka.ms/vs/17/release/vc_redist.x64.exe) (Microsoft's
     permanent link; [the page listing it](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)).
     Installing it over an older one updates it.
-- **Disk space:** about 0.3 GB for the game, 0.6 GB more for the HD textures, and about 0.2 GB for the relit maps.
+- **Disk space:** about 0.3 GB for the game, 0.6 GB more for the HD textures, about 0.2 GB for the relit maps, about
+  0.15 GB for the prepared collision, and about 0.8 GB each for Dwell and Arcane Dimensions, if you add them.
 
 ## Your copy of Quake
 
@@ -83,8 +85,7 @@ original data. What changes:
 2. **Run it.** It isn't code-signed, so Windows SmartScreen may say "Windows protected your PC": click **More info**,
    then **Run anyway**. The release page lists each file's SHA-256, if you want to check it first
    (`Get-FileHash QuakeVR-Setup.exe` in PowerShell). It needs no administrator rights.
-3. **Statement:** a short statement from the author on how AI was used to make QVR:U, with three points to answer YES
-   or NO. *Continue* unlocks with YES to all three. The answers aren't saved or sent anywhere.
+3. **Statement:** a short statement from the author on how AI was used to make QVR:U.
 4. **Your PC:** what it found, before anything is changed: your Quake (and whether it is the original or the
    re-release), the expansions you own and whether each is ready to play, your OpenXR runtimes (SteamVR, Virtual
    Desktop, Meta Quest Link, Windows Mixed Reality), and the Visual C++ runtime. If Quake is somewhere it didn't
@@ -98,6 +99,11 @@ original data. What changes:
      maps with light from lamps, lava and glowing panels (about a minute on a fast PC; *Skip* leaves it to the game's
      first start, which then relights them in the background). VisPatch's data (about 2.5 MB, from
      SourceForge) comes with it, for see-through water. See [Relit maps](#relit-maps-and-see-through-water).
+   - **Free packs:** *Dwell* (recommended), *Arcane Dimensions* (experimental) and *Quoth* (experimental, needs Arcane
+     Dimensions), downloaded for you. *Make reliefs for Dwell and Quoth* gives their textures depth (a few minutes).
+   - **NVIDIA DLSS:** for flat-screen play on RTX cards, downloaded from NVIDIA.
+   - **Prepare collision for Quake's maps:** they load faster at their first visit (about a minute, about 150 MB;
+     skipped, it is made at each map's first visit).
    - **Shortcuts** on the desktop and in the Start menu, and "Quake VR UNLEASHED (Flat Screen)" beside them: the game
      on your monitor with a mouse and keyboard, no headset (`-flatscreenmode`). The VR one has a small headset on its
      icon, the flat one a monitor. Started any other way (a shortcut of your own, Steam without launch options), the
@@ -107,7 +113,8 @@ original data. What changes:
      `QuakeVR-Setup.exe` is used instead, with no download at all; *Use a local package…* picks one.
 6. **Install:** the files are downloaded, checked and put in place; a failed or cancelled install changes nothing.
    If the Visual C++ runtime is missing or too old, Microsoft's is installed afterwards (one Windows permission prompt).
-7. **Play:** *Play in VR*, *Play on Flat Screen*, or open the folder. It also shows how to add QVR:U to Steam (so it
+7. **Set up the game:** the settings players change most, before the first start. They can all be changed in the game.
+8. **Play:** *Play in VR*, *Play on Flat Screen*, or open the folder. It also shows how to add QVR:U to Steam (so it
    appears in SteamVR's and Virtual Desktop's game lists): Steam > Games > Add a Non-Steam Game to My Library, pick the
    `ironwail.exe` it names, and paste the launch options it gives you into the shortcut's Properties.
 
@@ -116,7 +123,7 @@ The install folder holds everything QVR:U writes:
 ```
 %LOCALAPPDATA%\Programs\QuakeVR\
     ironwail.exe, ironwail.pak, the DLLs
-    quakevr\        QVR:U's game folder: its progs, models, sounds, maps and configs;
+    quakevr\        QVR:U's game folder: its models, sounds, maps and configs;
                     your settings (ironwail.cfg), saves, screenshots, notes and relit maps
     quakevr\tools\  the relight scripts, ericw-tools' light.exe and VisPatch's data
     id1\, hipnotic\, rogue\   only the HD textures, if you chose them
@@ -222,8 +229,9 @@ the new `quakevr` folder over the old one, replacing its files, and run step 3 a
 
 1. Start your OpenXR runtime (SteamVR, or Virtual Desktop connected to the PC) and put the headset on.
 2. Start **Quake VR UNLEASHED** from the desktop or the Start menu. The Start menu folder also has
-   *Quake VR UNLEASHED (flat screen)* (no headset), *Quake VR UNLEASHED (log for bug reports)* (writes `qconsole.log`)
-   and *Quake VR UNLEASHED files* (the `quakevr` folder: screenshots, notes, saves and settings).
+   *Quake VR UNLEASHED (Flat Screen)* (no headset), *(log for bug reports)* (writes `qconsole.log`), *(diagnostics)*
+   and *(Create Bug Report)* (see [Troubleshooting](#troubleshooting-and-bug-reports)), and *Quake VR UNLEASHED files*
+   (the `quakevr` folder: screenshots, notes, saves and settings).
 
 The first time you start with the headset on, **VR Calibration** runs: it measures your height and body, and leads to
 the **VR hub**. If the installer's relight was ticked, the maps are relit in the background meanwhile. The desktop
@@ -245,10 +253,10 @@ window shows a mirror of the left eye. If no headset is found, the game plays on
   yourself is backed up first, in `backups\`. Settings whose default changed are updated once, on the next start,
   unless you changed them yourself. The relight runs again only if the update changes what it uses, and then only
   for the maps whose light changes.
-- **Repair or start over:** the same screen offers *Repair* (for the same version) and *Install again from scratch*,
-  which can also reset your settings, remove your saves and installed maps, and remove your screenshots, voice notes
-  and other files; *Start clean* on that screen ticks all three (a new install's start: the VR Calibration, the
-  tutorial). Whatever it removes is moved into `backups\`, never deleted; relit maps and caches stay.
+- **Repair or start over:** the same screen offers *Repair* (replaces missing or damaged files) and *Reinstall…*
+  (copies every program file again). Reinstall keeps all your data unless you tick what to take out of the game: your
+  settings, saves, installed maps, or personal files (screenshots, voice notes and so on). Whatever it takes out is
+  moved into `backups\`, never deleted, and *Restore Backup…* puts it back.
 - **Uninstalling:** Windows' *Settings > Apps > Installed apps*, **Quake VR: UNLEASHED** > Uninstall, or *Remove…*
   on the installer's first page. It removes the files it installed and the shortcuts; it asks before removing the HD
   textures, and leaves your own files (settings, saves, screenshots, notes, relit maps, backups) in the folder.
@@ -260,7 +268,7 @@ Each release also has the package itself, `QuakeVR.zip`, for people who'd rather
 - Install the [Visual C++ runtime](#requirements) yourself if needed.
 - Unzip it **into your Quake folder**, so that `quakevr` sits next to `id1`, and run **`QuakeVR.bat`** (it runs
   `ironwail.exe -game quakevr -vrmode`; anything you add to its command line goes to the engine), or **`QuakeVR Flat
-  Screen.bat`** to play on your monitor). Since 1.2 starting
+  Screen.bat`** to play on your monitor. Since 1.2 starting
   `ironwail.exe` itself, or a shortcut of your own without `-game quakevr`, works the same: the game adds Quake VR's
   `quakevr` folder whenever it is missing from the command line (under a mod given with `-game <mod>`), and says so
   in every menu when it can't find it (a broken install: reinstall). Your settings, saves,
@@ -273,8 +281,8 @@ Each release also has the package itself, `QuakeVR.zip`, for people who'd rather
   Ironwail does, from Steam, GOG or Epic, and its own folder's `quakevr`.)
 - **Updating:** unzip the new package over the old one. Your settings, saves, relit maps and notes are kept.
 - **Uninstalling:** delete `quakevr`, `ironwail.exe`, `ironwail.pak`, `ironwail.pdb`, `QuakeVR.bat`,
-  `QuakeVR Flat Screen.bat`, the two `.ico` files, `README-QuakeVR.txt`, `manifest.json` and the DLLs from the folder you unzipped it into. Check first that nothing
-  else in that folder uses the DLLs.
+  `QuakeVR Flat Screen.bat`, the two `.ico` files, `README-QuakeVR.txt`, `manifest.json`, `licenses` and the DLLs from
+  the folder you unzipped it into. Check first that nothing else in that folder uses the DLLs.
 
 The package contains:
 
@@ -282,12 +290,13 @@ The package contains:
 |---|---|
 | `ironwail.exe`, `ironwail.pak` | the engine, with QVR:U built in |
 | `ironwail.pdb` | the engine's debug symbols: a crash report names the functions on the stack only with it there |
-| `openxr_loader.dll`, `SDL2.dll` and the audio codec DLLs | libraries the engine needs |
+| `openxr_loader.dll`, `SDL2.dll`, `phonon.dll`, `qvr_dlss.dll`, `qvr_doom.dll` | libraries: OpenXR, SDL, Steam Audio, DLSS support and the wrist gadget's Doom |
+| `licenses\` | the licences of what the package includes |
 | `QuakeVR.bat`, `QuakeVR Flat Screen.bat` | the launchers: in VR (`-vrmode`), or on the flat screen (`-flatscreenmode`) |
 | `QuakeVR-VR.ico`, `QuakeVR-Flat.ico` | the shortcuts' icons (a headset, a monitor) |
 | `README-QuakeVR.txt` | a quick-start note |
 | `manifest.json` | every file's size and checksum, for the installer |
-| `quakevr\` | the game folder: QVR:U's QuakeC (`progs.dat`), models, sounds, textures, maps (hub, tutorial, firing range) and configs |
+| `quakevr\` | the game folder: QVR:U's models, sounds, textures, maps (hub, tutorial, firing range) and configs |
 | `quakevr\tools\` | the scripts that relight your own copy of Quake's maps, and ericw-tools' `light.exe` (in `ericw-tools\`, GPL-3) for the in-game relighting (see [RELIGHTING.md](RELIGHTING.md)) |
 
 ## OpenXR runtimes: SteamVR or Virtual Desktop
@@ -312,7 +321,7 @@ without restarting the game. The line under it says which runtime is in use and 
   in the console.
 
 **Guns at the wrong angle?** Different runtimes report the controllers' pose slightly differently. Adjust *Hand
-Pitch* (and *Hand Yaw*) under *Hand Calibration* in VR Settings.
+Pitch* (and *Hand Yaw*) in **Options > Height and Hand Calibration**.
 
 ## Mission packs
 
@@ -331,24 +340,25 @@ or a damaged archive.
 
 In the hub, press an available campaign's button (Quake, SoA or DoE) and step into the portal. Keep the same pack
 installation when restoring a save: changing the set of packs changes the saved model indices, so an incompatible
-save is rejected before loading. Saves from the earlier merged VR progs require both packs.
+save is rejected before loading.
 
-Use the hub or Official Campaigns selector to start an owned campaign with QVR:U's gameplay. The merged VR
-QuakeC contains Quake, Scourge of Armagon and Dissolution of Eternity; selecting one keeps VR's progs active.
+Use the hub or the Official Campaigns selector to start a campaign you own. QVR:U's game code contains Quake, Scourge of
+Armagon and Dissolution of Eternity, so all three play with QVR:U's gameplay.
 
 ## Official campaigns
 
 Open the main menu's **Select Campaign**, **Advanced Settings > Play > Official Campaigns**, or the hub's campaign board link.
 The selector shows Quake, the two mission packs, Dimension of the Past (`dopa`), Dimension of the Machine (`mg1`)
-and Dawn of the Machine (`mg3`). Each entry reports missing data, incomplete/corrupt data, or installed data with
-its native gameplay readiness. **Dimension of the Past is ready for native single-player VR**, including authored
-normal/secret routes, deferred monsters, fog/exploding geometry, VR inventory carry/save/reset and readable
-completion text/menu. **Dimension of the Machine is ready for native single-player VR** too: its hub and five
+and Dawn of the Machine (`mg3`), and the free packs Dwell (`dwell`), Quoth (`quoth`, needs Arcane Dimensions) and
+Arcane Dimensions (`ad`), which the installer can download. Each entry reports missing data, incomplete/corrupt data, or
+installed data with its native gameplay readiness. **Dimension of the Past is ready for native single-player VR**,
+including authored normal/secret routes, deferred monsters, fog/exploding geometry, VR inventory carry/save/reset and
+readable completion text/menu. **Dimension of the Machine is ready for native single-player VR** too: its hub and five
 episodes through the rune gates to the final gate, mgend and the credits, the electrode puzzle, the seven Horde arenas,
 and VR inventory carry/save/reset. **Dawn of the Machine is ready for native single-player VR** as well: its hub,
 chapters and secret levels through the four runes to Chthon and the credits, the health and ammunition upgrades, the
-Super Axe, axe buttons, bloody shotguns and new monsters, and the hidden Bloody Nightmare difficulty (once found, also
-offered in Official Campaigns) with its own ending. Coop context/join/respawn behavior of these three is not accepted
+Super Axe, axe buttons, bloody shotguns and new monsters, and the hidden Bloody Nightmare difficulty (found in its hub,
+not in the menus) with its own ending. Coop context/join/respawn behavior of these three is not accepted
 yet (MG1's Horde coop is tested between two local processes only; MG3's co-op and `dm1` come later); ordinary launch
 requires `coop 0`, `deathmatch 0`, and `maxplayers 1`. Installed maps alone do not establish support: each campaign
 was made ready on its own.
@@ -378,8 +388,8 @@ Reports > Dopa Finale Text** previews the ending. `vr_campaign_select <folder>` 
 returns to the VR hub and restores the base campaign paths. Saves restore their campaign context, but still require
 the same optional mission-pack set described above. Newer expansion save schemas may change during development.
 
-Official campaign arguments such as `-game mg1` now keep VR's merged progs active; they are not a way
-to opt into the pack's original gameplay code. Developer-only `vr_campaign_native <folder>` bypasses the readiness
+Official campaign arguments such as `-game mg1` play the pack with QVR:U's own game code; the pack's original
+`progs.dat` is never run. Developer-only `vr_campaign_native <folder>` bypasses the readiness
 gate for testing and warns that gameplay/progression is incomplete. Use the normal selector for supported play.
 Current port coverage and outstanding mechanics are recorded in the [expansion audit](vr-port/EXPANSIONS.md).
 
@@ -389,7 +399,7 @@ Command-line options below (`-game <folder>`) go after the shortcut's target (it
 `QuakeVR.bat` for a zip install. Folders such as `quakevr` and `qvr_addons` are in the QVR:U folder (the Quake
 folder for a zip install).
 
-- **The Map Library** (the main menu's *Download Maps*, or the menu corner's *Map Library* button) lists
+- **The Map Library** (*Download Maps* in the main menu and in the menus' corner) lists
   [Quaddicted](https://www.quaddicted.com/)'s archive of custom maps (its index is fetched when the game starts and
   cached in `cache\maps_index.txt`) and [Slipseer](https://www.slipseer.com/)'s maps (its listing is read at a
   person's pace, a page every few seconds, and kept in `cache\slipseer\`; a map's own page is read when you pick it,
@@ -399,19 +409,20 @@ folder for a zip install).
   what it needs (Arcane Dimensions, Copper...), its description and (Slipseer) its screenshot, then **Install**:
   it is downloaded and unpacked in the background, into its own folder `qvr_addons\<id>\`, and
   **Play** starts it. An installed package also has **Uninstall** and **Reinstall** (press twice to confirm).
-  Packages that bring their own `progs.dat` are left out, since QVR:U runs its own gameplay
-  (`vr_maps_allow_progs 1` lists them). The downloads are kept in `cache\maps\`, at most `vr_maps_cache_mb` (512) MB;
-  `vr_maps_fetch 0` (or `-nomapindex`) stops the start-up fetch. The console has the same: `maps_list`, `maps_info`,
-  `maps_install`, `maps_play`, `maps_installed`, `maps_uninstall`, `maps_status`, `maps_cancel`, `maps_fetch`.
+  Packages that bring their own `progs.dat` are left out, since QVR:U can't run them
+  (`vr_maps_allow_progs 1` lists them all the same). The downloads are kept in `cache\maps\`, at most `vr_maps_cache_mb`
+  (512) MB; `vr_maps_fetch 0` (or `-nomapindex`) stops the start-up fetch. The console has the same: `maps_list`,
+  `maps_info`, `maps_install`, `maps_play`, `maps_installed`, `maps_uninstall`, `maps_status`, `maps_cancel`,
+  `maps_fetch`.
 - **A map without its own `progs.dat`:** put its `.bsp` in `quakevr\maps`, then load it with
   `map <name>` in the console or from the main menu's *Play Custom Map*. For a map pack in its own folder, start the
   game with `-game <folder>`: QVR:U's gameplay stays, and the folder's maps, textures and sounds are added on top.
 - **Arcane Dimensions** is played natively (its monsters, items and effects with QVR:U's gameplay) while its 1.80
   (patch 1) folder `ad` is installed in the Quake folder; Map Library maps made for it play the same way, and say so
   on their page, or say that it is needed when it is not installed.
-- **A mod with its own `progs.dat`** (a QuakeC mod we have not ported): not supported. QVR:U has no QuakeC
-  interpreter any more (its game code is C++), so loading such a mod stops at the map with a message saying so. Arcane
-  Dimensions, Copper, Dwell, Rogue and Hipnotic are built in as C++ (the lists above). For modders: the guide to
+- **A mod with its own `progs.dat` doesn't run.** QVR:U has no QuakeC interpreter (its game code is C++), so loading
+  such a mod stops at the map with a message saying so. The mission packs, the re-release's campaigns, Arcane
+  Dimensions, Copper, Dwell and Quoth are built in as C++. For modders: the guide to
   porting a mod's code is [vr-port/QUAKEC_MIGRATION.md](vr-port/QUAKEC_MIGRATION.md).
 
 ## HD textures (QRP)
@@ -494,18 +505,18 @@ QVR:U's own maps (the hub, tutorial and firing range) are already relit in the p
 
 ## Doom on the wrist gadget
 
-The wrist gadget plays Doom (VR Settings > *Doom on the Wrist Gadget*). Freedoom, free and included, is played unless
-you own DOOM: a Steam copy (The Ultimate DOOM, DOOM II, Final DOOM, DOOM + DOOM II) or a GOG one is found by itself.
-Any other copy: drop `DOOM.WAD` (or `DOOM1.WAD`, `DOOM2.WAD`, `TNT.WAD`, `PLUTONIA.WAD`) into `quakevr\doom\wads\`
-(the Doom page's *Open the WAD Folder* opens it); the page shows which one is in use and lets you pick another. Doom's
-settings and saves are in `quakevr\doom\`.
+The wrist gadget plays Doom (**Options > HUD, Haptics and Sound > Doom on the Wrist Gadget**). Freedoom, free and
+included, is played unless you own DOOM: a Steam copy (The Ultimate DOOM, DOOM II, Final DOOM, DOOM + DOOM II) or a GOG
+one is found by itself. Any other copy: drop `DOOM.WAD` (or `DOOM1.WAD`, `DOOM2.WAD`, `TNT.WAD`, `PLUTONIA.WAD`) into
+`quakevr\doom\wads\` (the Doom page's *Open the WAD Folder* opens it); the page shows which one is in use and lets you
+pick another. Doom's settings and saves are in `quakevr\doom\`.
 
 ## Voice notes
 
-Voice notes (see [FEATURES.md](FEATURES.md#playtesting-tools)) are saved as `.wav` files in `quakevr\notes\`. To turn
-them into text, the repository has `Misc\quakevr\transcribe_notes.py`. It runs Whisper locally, through
-[faster-whisper](https://github.com/SYSTRAN/faster-whisper), and writes `quakevr\notes\NOTES.md`: every note with
-its transcript, context and screenshot.
+Voice notes (off by default; see [FEATURES.md](FEATURES.md#playtesting-tools)) are saved as `.wav` files in
+`quakevr\notes\`. To turn them into text, the repository has `Misc\quakevr\transcribe_notes.py`. It runs Whisper
+locally, through [faster-whisper](https://github.com/SYSTRAN/faster-whisper), and writes `quakevr\notes\NOTES.md`: every
+note with its transcript, context and screenshot.
 
 ```
 python -m pip install --user faster-whisper
@@ -518,11 +529,11 @@ The Whisper model (`large-v3-turbo` by default) downloads once, the first time. 
 
 In VR, a missed frame is felt. What helps most:
 
-1. **Graphics preset:** *Advanced Settings > Graphics > Preset* (Menu Detail: Advanced). The presets are *Off (Quake)*,
-   *Low*, *Medium*, *High* and *Ultra*. It sets the shadows, lights and model lighting. You can adjust single
-   settings afterwards.
-2. **Render Scale** (VR Settings, or Advanced Settings > Headset): below 1 renders fewer pixels and upscales them smoothly.
-   Above 1 gives smoother edges if the GPU has headroom.
+1. **Graphics preset:** *Options > Graphics Presets*. The presets are *Off (Quake)*, *Low*, *Medium*, *High* (as
+   shipped), *Ultra* and *Standalone* (the Quest app's). It sets the shadows, lights and model lighting. You can adjust
+   single settings afterwards.
+2. **Render Scale** (Options > Display and Graphics, or Advanced Settings > Headset): below 1 renders fewer pixels and
+   upscales them smoothly. Above 1 gives smoother edges if the GPU has headroom.
 3. **The runtime's resolution:** QVR:U renders at the size the runtime asks for. SteamVR's per-application
    resolution should be 100%. With Virtual Desktop, its quality preset multiplies SteamVR's, so a high preset plus
    SteamVR supersampling can mean over twice the headset's pixels. A lower refresh rate (90 instead of 120 Hz) also
@@ -531,11 +542,11 @@ In VR, a missed frame is felt. What helps most:
 5. **Hide Lens Corners** (Advanced Settings > Headset) skips pixels you can't see. **Anti-aliasing** (Graphics; 4x by
    default) costs GPU time: 2x or off is cheaper.
 
-**Finding out what's slow:** *Graphics > Performance Profile* (`vr_profile 1`) times each part of the frame, on the
-CPU and the GPU, and writes `quakevr\profile\profile_<map>_<date>.csv`. `vr_profile 2` also shows the costliest
-parts on the wrist gadget.
+**Finding out what's slow:** *Advanced Settings > Graphics > Performance Profile* (`vr_profile 1`) times each part of
+the frame, on the CPU and the GPU, and writes `quakevr\profile\profile_<map>_<date>.csv`. `vr_profile 2` also shows the
+costliest parts on the wrist gadget.
 
-**If it gets slower the longer you play:** the *Memory Log* (`vr_memstats_log`, on by default) writes a row a minute
+**If it gets slower the longer you play:** the *Memory Log* (`vr_memstats_log 60`, off by default) writes a row a minute
 to `quakevr\profile\memstats_<date>.csv`, with the game's memory, what it draws, and its frame times next to the
 runtime's. `vr_memstats` prints the same in the console. To tell whether the game or the runtime is at fault:
 once it has slowed down, restart only QVR:U on the same map. If the frame rate is back, it's the game. If it
@@ -553,8 +564,11 @@ zip install. Play until the problem happens, then quit. The game puts everything
 - the crash report, if there is one;
 - copies of SteamVR's and Virtual Desktop's logs from that run.
 
-Zip the folder and attach it. This mode is slower, so use it only for a report. Debug > Crashes > Diagnostics Mode turns
-it on from the next start.
+Zip the folder and attach it. This mode is slower, so use it only for a report. *Advanced Settings > Debug > Profiling
+and Memory > Diagnostics Mode* turns it on from the next start.
+
+**After a problem that has already happened,** the Start menu's **Quake VR UNLEASHED (Create Bug Report)** (or
+*Advanced Settings > Headset > Create Bug Report* in the game) zips the last run's logs into `quakevr\bugreports`.
 
 Start the game with the Start menu's **Quake VR UNLEASHED (log for bug reports)** (or add `-condebug` to its command
 line; `QuakeVR.bat -condebug` for a zip install). The console goes to `qconsole.log` in the folder the game started
@@ -569,16 +583,17 @@ need *Developer*.
 |---|---|
 | Map preparation reports a missing Visual C++ DLL | Check the Visual C++ runtime in [Requirements](#requirements). Running the installer again (*Repair*) also checks it. |
 | Nothing in the headset | Look for the `VR:` lines in the console: they name the OpenXR call that failed. Check that the runtime is running, then `vr_restart`. Try another runtime in Advanced Settings > Headset. |
-| Guns point the wrong way, hands misplaced | Adjust *Hand Pitch* and the other *Hand Calibration* rows in VR Settings. *Weapon Offsets (Held Weapon)* moves a single weapon in the hand. |
-| Double vision, wrong scale | Send the output of `vr_status`, and a screenshot of the desktop mirror with `vr_window_view 3` (both eyes; Graphics > Recording > Window View > Both Eyes (raw)). |
+| Guns point the wrong way, hands misplaced | Adjust *Hand Pitch* and the other *Hand* rows in Options > Height and Hand Calibration. *Weapon Offsets (Held Weapon)* (Weapons, at Menu Detail: Developer) moves a single weapon in the hand. |
+| Double vision, wrong scale | Send the output of `vr_status`, and a screenshot of the desktop mirror with `vr_window_view 3` (both eyes; Advanced Settings > Body and Display > Recording (Window View) > Window View). |
 | Too tall, too short, floor in the wrong place | *Set Height Now* while standing straight, *World Scale*, *Floor Offset*. |
 | Water isn't see-through | Needs maps relit with the VisPatch files (by the installer, the script, or in the game with *See-Through Liquids*), and *Transparency > Water Alpha* below 1 (0.3 by default). See [RELIGHTING.md](RELIGHTING.md#troubleshooting). |
 | No sound | Check the Windows output device (your headset's audio) and Ironwail's volume options. |
 | Slow or stuttering | See [Performance](#performance). |
 | A crash | Run the **Diagnostics** shortcut, make it crash again and send the `quakevr\diagnostics\<date>_<time>` folder. Otherwise send `qconsole.log` up to the crash, the crash report and its `.dmp` (`quakevr\crash\`). Either way, say what you were doing. |
-| VR starts then fails, or crashes at the first frame | Set `vr_xr_api_layers 0` (Debug > Crashes > OpenXR API Layers). This turns off overlays' and toolkits' OpenXR layers. Close overlays such as RivaTuner, Discord's and Steam's. With Virtual Desktop, also try its OpenXR runtime set to SteamVR, with SteamVR started first. `vr_xr_runtime_explain` lists the layers and the other programs' DLLs in the game. |
+| VR starts then fails, or crashes at the first frame | Set `vr_xr_api_layers 0` (Debug > Profiling and Memory > OpenXR API Layers). This turns off overlays' and toolkits' OpenXR layers. Close overlays such as RivaTuner, Discord's and Steam's. With Virtual Desktop, also try its OpenXR runtime set to SteamVR, with SteamVR started first. `vr_xr_runtime_explain` lists the layers and the other programs' DLLs in the game. |
 | Crashes while starting, before the first map (often after a graphics driver update) | Add `-glsafe` to the command line: graphics safe mode for that start, the renderer's riskier features (bindless textures, multi-bind and others) off. The game turns it on by itself after such a crash; `vr_glsafe_status` says what is off and why. |
-| Settings in a mess | *Options > Reset All*, or delete `quakevr\ironwail.cfg` for a completely fresh start (the installer's *Install again from scratch* with *Reset settings* does the same, keeping a backup). |
+| Settings in a mess | *Options > Reset Controls and Every Setting*, or delete `quakevr\ironwail.cfg` for a completely fresh start (the installer's *Reinstall…* with the settings ticked does the same, keeping a backup). |
+| "`<mod>`'s progs.dat is not supported" | The mod brings its own game code, which QVR:U can't run: see [Custom maps and mods](#custom-maps-and-mods). |
 
 Report bugs and ideas on the [GitHub issues page](https://github.com/vittorioromeo/quakevr/issues), with the log,
 your headset and runtime, and, for performance, a profile or memory log.

@@ -349,7 +349,7 @@ constexpr Rule rules[] = {
 [[nodiscard]] bool isTargetCategory(const char* category)
 {
     return ZA_STRSTR(category, "target") || ZA_STRSTR(category, "swapchain") || ZA_STRSTR(category, "post:") ||
-           ZA_STRSTR(category, "shadows") || ZA_STRSTR(category, "gates");
+           ZA_STRSTR(category, "shadow atlases") || ZA_STRSTR(category, "gates");
 }
 
 [[nodiscard]] const char* categoryOf(const Object& o)
@@ -386,7 +386,6 @@ struct Last
     bool                                              scanned{false};
     ankerl::unordered_dense::map<za::U64, za::String> groups; // (kind << 32 | name) -> group, with its bytes below
     ankerl::unordered_dense::map<za::U64, double>     bytes;
-    Totals                                            totals;
 };
 Last last;
 
@@ -740,10 +739,9 @@ void printDiff(const za::Vector<Object>& objects)
     }
 }
 
-// This report kept for the next (diff) and lastTotals.
-void remember(const za::Vector<Object>& objects, const Sums& sums, double selfMb)
+// This report kept for the next (diff).
+void remember(const za::Vector<Object>& objects)
 {
-    const Sum &textures = sums.textures, &total = sums.total, &targets = sums.targets;
     last.groups.clear();
     last.bytes.clear();
     for (const Object& o : objects)
@@ -751,12 +749,7 @@ void remember(const za::Vector<Object>& objects, const Sums& sums, double selfMb
         last.groups[keyOf(o)] = groupOf(o);
         last.bytes[keyOf(o)]  = o.bytes;
     }
-    last.scanned           = true;
-    last.totals.glMb       = mb(total.bytes);
-    last.totals.texturesMb = mb(textures.bytes);
-    last.totals.targetsMb  = mb(targets.bytes);
-    last.totals.processMb  = selfMb;
-    last.totals.objects    = total.count;
+    last.scanned = true;
 }
 
 } // namespace
@@ -793,7 +786,7 @@ void report_f()
     {
         printDiff(objects);
     }
-    remember(objects, sums, pv.selfMb);
+    remember(objects);
     if (csv)
     {
         writeCsv(objects);

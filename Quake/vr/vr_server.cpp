@@ -64,6 +64,7 @@
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
+#include "vr_impulsequeue.h"
 #include "net.h"
 #include "cmd.h"
 #include "pr_comp.h"
@@ -102,6 +103,8 @@
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Algorithm/Erase.hpp"
+#include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -151,6 +154,8 @@ struct ClientBits
     int received{0};
     int moves{0};  // moves read since the server's last frame (VR_MoveMerges): after the first, their bits are ORed
     int merged{0}; // moves merged since he connected (server::mergedMoves)
+    qvr_impulsequeue_t impulses{};     // his impulses not given to the game code yet (VR_GiveImpulse)
+    int                impulsesRun{0}; // ... and those given since he connected (server::impulsesRun)
 };
 
 seat::PerConnection<ClientBits, seat::Replication::Authoritative> clientBits{"clientBits"};
@@ -505,8 +510,9 @@ void sweepWeaponInsts()
 // (B13c) A remote client's share of the broadcast of the frames he got no datagram (vr_net_sendhz), for his next one.
 struct HeldBroadcast
 {
-    za::U8 data[DATAGRAM_MTU]{};
-    int    size{0};
+    za::U8          data[DATAGRAM_MTU]{};
+    int             size{0};
+    za::Vector<int> flashes; // the entities that flashed (EF_MUZZLEFLASH, a frame long) in those frames: VR_HeldFlashes
 };
 seat::PerConnection<HeldBroadcast, seat::Replication::Authoritative> heldBroadcast{"heldBroadcast"};
 struct HeldCounts
@@ -1973,6 +1979,49 @@ extern "C" void VR_HoldBroadcast(client_t* client)
     h.size = buf.cursize;
 }
 
+// The muzzle flashes of the frames he got no datagram, noted at each one's end (VR_HoldFlashes) and shown again while
+// his next datagram's entities are written (VR_HeldFlashes on, then off).
+extern "C" void VR_HoldFlashes(client_t* client)
+{
+    HeldBroadcast& h = heldBroadcast.get(static_cast<int>(client - svs.clients));
+    progs::forEachEdict(1,
+                        [&](edict_t* e)
+    {
+        const int i = NUM_FOR_EDICT(e);
+        if ((static_cast<int>(e->v.effects) & EF_MUZZLEFLASH) != 0 &&
+            za::find(h.flashes.begin(), h.flashes.end(), i) == h.flashes.end())
+        {
+            h.flashes.pushBack(i);
+        }
+    });
+}
+
+extern "C" void VR_HeldFlashes(client_t* client, int on)
+{
+    za::Vector<int>& flashes = heldBroadcast.get(static_cast<int>(client - svs.clients)).flashes;
+    if (flashes.empty())
+    {
+        return;
+    }
+    if (on)
+    {
+        // (one flashing this frame too is sent and cleared as it is)
+        za::vectorEraseIf(flashes, [](const int i) {
+            return EDICT_NUM(i)->free || (static_cast<int>(EDICT_NUM(i)->v.effects) & EF_MUZZLEFLASH) != 0;
+        });
+        for (const int i : flashes)
+        {
+            EDICT_NUM(i)->v.effects = static_cast<float>(static_cast<int>(EDICT_NUM(i)->v.effects) | EF_MUZZLEFLASH);
+        }
+        return;
+    }
+    for (const int i : flashes)
+    {
+        EDICT_NUM(i)->v.effects = static_cast<float>(static_cast<int>(EDICT_NUM(i)->v.effects) & ~EF_MUZZLEFLASH);
+    }
+    flashes.clear();
+}
+
 extern "C" void VR_WriteHeldBroadcast(sizebuf_t* msg, client_t* client)
 {
     const int slot = static_cast<int>(client - svs.clients);
@@ -2002,6 +2051,7 @@ extern "C" void VR_ClearHeldBroadcast(int slot)
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
         heldBroadcast.get(slot).size = 0;
+        heldBroadcast.get(slot).flashes.clear();
     }
 }
 
@@ -2464,6 +2514,37 @@ extern "C" int VR_MoveMerges(client_t* client)
     return merges ? 1 : 0;
 }
 
+extern "C" void VR_QueueImpulse(client_t* client, int impulse)
+{
+    QVR_ImpulseAdd(&clientBits.get(static_cast<int>(client - svs.clients)).impulses, impulse);
+}
+
+extern "C" void VR_GiveImpulse(client_t* client)
+{
+    ClientBits& bits = clientBits.get(static_cast<int>(client - svs.clients));
+    entvars_t&  v    = client->edict->v;
+    if (v.health <= 0.f && bits.impulses.count > 0)
+    {
+        // (dead, the game code takes none: the newest alone waits for his return, as when .impulse was all there was)
+        QVR_ImpulseKeepNewest(&bits.impulses);
+        v.impulse = 0.f;
+    }
+    if (v.impulse != 0.f)
+    {
+        return; // (not taken yet: the world stands, or a mod's code that waits for the weapon to be ready)
+    }
+    if (const int impulse = QVR_ImpulseTake(&bits.impulses))
+    {
+        v.impulse = static_cast<float>(impulse);
+        bits.impulsesRun++;
+    }
+}
+
+extern "C" void VR_ClearImpulses(client_t* client)
+{
+    QVR_ImpulseClear(&clientBits.get(static_cast<int>(client - svs.clients)).impulses);
+}
+
 // SV_ConnectClient into a loaded game (after VR_ClientReset): the grips and buttons held when the game was saved (its
 // player's saved .vrbits0, current bits) count as held the frame before, so a grip still held across the load is no new
 // press. Else the first move's grip was a rising edge: an empty hand at a holster drew its weapon (QC W_Frame's
@@ -2758,7 +2839,10 @@ void applyVrMove(client_t* client, const VrMove& sent)
     setFieldFloat(ent, f.handdrop, move.handDrop);
     setFieldFloat(ent, f.handsynth, move.handSynth); // (vr_handsource.cpp; QC VR_HandMotionTracked)
     setFieldFloat(ent, f.mainhand_hotspot, move.hotspots[1]);
-    setFieldFloat(ent, f.button3, (move.buttons & QVR_BUTTON_OFFHANDATTACK) ? 1.f : 0.f);
+    // (ORed over the moves since the server's last frame, as the main hand's button0 is: VR_ApplyClientMove)
+    const bool offAttack = (move.buttons & QVR_BUTTON_OFFHANDATTACK) != 0 ||
+                           (bits.moves > 1 && fieldFloatOr(ent, f.button3, 0.f) != 0.f);
+    setFieldFloat(ent, f.button3, offAttack ? 1.f : 0.f);
 }
 
 // QVR_CLC_MOVES: each move not run yet, its NetQuake part then its VR block (as a clc_move is).
@@ -3122,6 +3206,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
         statsi[STAT_QVR_MOVESTATE] |= static_cast<int>(strength * localmotion::shoveMax + 0.5f) << localmotion::shoveShift;
     }
     statsi[STAT_QVR_HUBCHOICE] = hubmark::chosenHere() + 1;
+    statsi[STAT_QVR_SKILL]     = static_cast<int>(skill.value + 0.5f) + 1;
     statsi[STAT_QVR_NEXTRUN]   = svs.maxclients > 1 && statsi[STAT_QVR_HUBCHOICE] > 0 ? runsetup::portalValues() : 0;
 }
 
@@ -4022,6 +4107,11 @@ CommandCounts commandCounts(int clientNum)
 int mergedMoves(int clientNum)
 {
     return clientNum >= 0 && clientNum < MAX_SCOREBOARD ? clientBits.get(clientNum).merged : 0;
+}
+
+int impulsesRun(int clientNum)
+{
+    return clientNum >= 0 && clientNum < MAX_SCOREBOARD ? clientBits.get(clientNum).impulsesRun : 0;
 }
 
 void rebaseHands(edict_t* player)

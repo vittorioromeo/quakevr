@@ -181,8 +181,8 @@ struct Bones
     int        chest{-1}, pelvis{-1}, weapon{-1};
     Side       side[2];
 };
-// (each authored rig's in the game: the grunt's two models and the enforcer's two; a fifth takes the oldest's place)
-constexpr int bonesCacheSize = 6;
+// (each authored rig's in the game: 8 humanoids ship one, and the Ranger's doll 4; one more takes the oldest's place)
+constexpr int bonesCacheSize = 16;
 struct BonesCache
 {
     Bones rigs[bonesCacheSize];
