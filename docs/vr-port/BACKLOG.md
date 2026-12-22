@@ -110,6 +110,9 @@ ones the runners know. Keep a test's limits until its cause is known.
   initial stance up to 5.3 off). B's copy of a fast leg move really differs, or the limit is too tight: undecided. Look
   at the first placement across interpolated teleports.
 - **`mp_loss`** 15/1, steady: B's link over 12,288 B/s at 10% loss (the body's sway sends each worn piece again).
+- **With the next change of the network format** (the author, 2026-12-22; `QVR_NET_VERSION` is 77, as in beta 14, so not before):
+  the body's sway sent once and each PC works the worn weapons out from it (`mp_loss` passes then); and the last way a key press
+  gets lost online closed (three lost packets in a row).
 - **Reliable geometry traffic** isn't in the snapshots' budget: at rate 12000, 24,341 B/s with 11,942 of it reliable,
   and 12,345 without the geometry. Keep the collision's order and late joins right.
 - **`mp_predictclimb`** ("B's body rose hanging", 6.75 to 10 units, 8 allowed), **`mp_ragsync`** (a settled ragdoll
