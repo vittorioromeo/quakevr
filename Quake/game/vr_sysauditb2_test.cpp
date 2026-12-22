@@ -126,7 +126,7 @@ void lying (const Ent p)
 		qc::VRGiveEntWeapon (p, handMain, nailgunWid, 0.0f, qc::WeaponIdToBaseClipSize (nailgunWid));
 	}
 	const float wid = p->weapon, flags = p->weaponflags;
-	const float kind = qc::VR_Reload_KindOf (wid, flags);
+	const float kind = qc::VR_Reload_KindOf (p, wid, flags);
 	if (wid == 0.0f || kind < 0.0f || p->weapon2 != 0.0f)
 	{
 		check (false,

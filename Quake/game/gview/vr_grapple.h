@@ -74,7 +74,7 @@ struct qgv_vr_grapple
 	float cvarh_vr_grapple_debug; // 2697
 	float cvarh_vr_grapple_drop_grace; // 2698
 	float cvarh_vr_grapple_hang_drag; // 2699
-	float cvarh_vr_grapple_haptics; // 2700
+	game::PrefHandle cvarh_vr_grapple_haptics; // 2700
 	float cvarh_vr_grapple_hook_scale; // 2701
 	float cvarh_vr_grapple_huge_mass; // 2702
 	float cvarh_vr_grapple_load_drag; // 2703
@@ -106,7 +106,7 @@ struct qgv_vr_grapple
 	float cvarh_vr_grapple_unreel_slack; // 2729
 	float cvarh_vr_grapple_unreel_speed; // 2730
 	int _2731[994];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[1515];
 	float VR_PARRY_ROCK_; // 5241
 	int _5242[272];

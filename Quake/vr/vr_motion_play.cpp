@@ -548,15 +548,15 @@ void applySettings(const Take& take, bool melee)
     collectSettings(h("weapon settings"), false, list);
     // A take from before the hand calibration: the hands as they were then (none), not as calibrated now.
     for (const cvar_t* var :
-         {&vr_handcal_x,
-          &vr_handcal_y,
-          &vr_handcal_z,
-          &vr_handcal_roll,
-          &vr_handcal_off_mirror,
-          &vr_handcal_off_x,
-          &vr_handcal_off_y,
-          &vr_handcal_off_z,
-          &vr_handcal_off_roll})
+         za::InitializerList<const cvar_t*>{&vr_handcal_x,
+                                            &vr_handcal_y,
+                                            &vr_handcal_z,
+                                            &vr_handcal_roll,
+                                            &vr_handcal_off_mirror,
+                                            &vr_handcal_off_x,
+                                            &vr_handcal_off_y,
+                                            &vr_handcal_off_z,
+                                            &vr_handcal_off_roll})
     {
         if (!za::anyOf(list.begin(), list.end(), [&](const auto& kv) { return kv.first == var->name; }))
         {

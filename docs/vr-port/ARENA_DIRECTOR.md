@@ -518,7 +518,8 @@ each skill.
 Co-op online and split screen (`Quake/game/vr_arena_coop.cpp`). With one player in the game every rule below gives
 what the arena did before: the same foes, places and supplies for the same seed.
 
-- **Falling.** One who falls is down until the wave is cleared; the button only shows them that. At the clear they come
+- **Falling.** One who falls is down until the wave is cleared: they are told so once as they fall (not the last one up:
+  the run is over), and again at each press of the button, which does no more. At the clear they come
   back at a start with full health and no weapons, as the run began. The supplies are laid before that, so they look at
   who is still up. One who falls between two waves may come back at once, and does at the next wave's start at the
   latest. All down ends the run: everyone reads "YOU FELL", then it starts again. Who joins a run under way starts with

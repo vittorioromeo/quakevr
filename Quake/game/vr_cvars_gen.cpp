@@ -35,6 +35,23 @@ struct CvarHandleMake
 	int stmt; // the call's statement (vm->xstatement)
 	float QG_VIEW::* handle;
 	const char* text = nullptr; // (name 0: the cvar's name)
+	game::PrefHandle QG_VIEW::* pref = nullptr; // (handle null: a per-player preference's)
+
+	constexpr CvarHandleMake (int n, int s, float QG_VIEW::* h, const char* t = nullptr) :
+	    name (n),
+	    stmt (s),
+	    handle (h),
+	    text (t)
+	{
+	}
+	constexpr CvarHandleMake (int n, int s, game::PrefHandle QG_VIEW::* h, const char* t = nullptr) :
+	    name (n),
+	    stmt (s),
+	    handle (nullptr),
+	    text (t),
+	    pref (h)
+	{
+	}
 };
 constexpr CvarHandleMake cvarHandleMakes[] = {
     {51091, 75516, &QG_VIEW::cvarh_deathmatch}, // deathmatch
@@ -2389,7 +2406,7 @@ void VR_CVars_InitGenerated ()
 	{
 		I (OFS_PARM0) = m.name ? I (m.name) : PR_SetEngineString (m.text);
 		QCPP_CALL (m.stmt, 1, qct::VR_CVar_Make);
-		G->*m.handle = F (OFS_RETURN);
+		(m.pref ? (G->*m.pref).handle : G->*m.handle) = F (OFS_RETURN);
 	}
 }
 } // namespace qc

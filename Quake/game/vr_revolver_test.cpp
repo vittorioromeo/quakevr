@@ -2318,7 +2318,7 @@ void VR_Revolver_TestFrame ()
 		// vr_rvr_spent0 = cvar_hget(cvarh_vr_revolver_spent_first);
 		G->vr_rvr_spent0 = qbi::cvar_hget (G->cvarh_vr_revolver_spent_first);
 		// vr_rvr_pairs0 = cvar_hget(cvarh_vr_revolver_shell_pairs);
-		G->vr_rvr_pairs0 = qbi::cvar_hget (G->cvarh_vr_revolver_shell_pairs);
+		G->vr_rvr_pairs0 = bi::hostpref (G->cvarh_vr_revolver_shell_pairs);
 		// vr_rvt_notarget = (vr_rvt_player.flags & FL_NOTARGET) != 0;
 		G->vr_rvt_notarget = (float)((int)E (G->vr_rvt_player)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f;
 		// if(req == 7)
@@ -2327,7 +2327,7 @@ void VR_Revolver_TestFrame ()
 			// VR_Test_Begin("rvreload");
 			qc::VR_Test_Begin (qstr::rvreload);
 			// vr_rvt_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-			G->vr_rvt_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+			G->vr_rvt_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 			// cvar_set("vr_weapon_grip_mode", "1"); // (as rvtest: the gun stays in the hand without the grip held)
 			bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1_2);
 			// vr_rvt_player.flags = vr_rvt_player.flags | FL_NOTARGET;
@@ -2351,7 +2351,7 @@ void VR_Revolver_TestFrame ()
 		// vr_rvt_mode = cvar_hget(cvarh_vr_reload_mode_revolver);
 		G->vr_rvt_mode = qbi::cvar_hget (G->cvarh_vr_reload_mode_revolver);
 		// vr_rvt_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_rvt_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_rvt_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// vr_rvt_tv = cvar_hget(cvarh_vr_mock_turn_velocity);
 		G->vr_rvt_tv = qbi::cvar_hget (G->cvarh_vr_mock_turn_velocity);
 		// cvar_set("vr_weapon_grip_mode", "1");

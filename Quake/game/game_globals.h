@@ -997,7 +997,7 @@ struct qglobals
 	float cvarh_v_ipitch_level; // 1455
 	float cvarh_v_iroll_level; // 1456
 	float cvarh_v_iyaw_level; // 1457
-	float cvarh_vr_2h_handoff; // 1458
+	game::PrefHandle cvarh_vr_2h_handoff; // 1458
 	float cvarh_vr_2h_spread_reduction; // 1459
 	float cvarh_vr_2h_throw_velocity_mult; // 1460
 	float cvarh_vr_ad_ammo_models; // 1461
@@ -1427,8 +1427,8 @@ struct qglobals
 	float cvarh_vr_ammo_color_seen3; // 1885
 	float cvarh_vr_ammo_color_seen4; // 1886
 	float cvarh_vr_ammo_color_warn; // 1887
-	float cvarh_vr_ammo_pouch_mags_max; // 1888
-	float cvarh_vr_ammo_switch_empty_hand; // 1889
+	game::PrefHandle cvarh_vr_ammo_pouch_mags_max; // 1888
+	game::PrefHandle cvarh_vr_ammo_switch_empty_hand; // 1889
 	float cvarh_vr_ammobox_drops; // 1890
 	float cvarh_vr_ammobox_drops_chance_mult; // 1891
 	float cvarh_vr_ammocolor_test; // 1892
@@ -2059,12 +2059,12 @@ struct qglobals
 	float cvarh_vr_flaregun_gravity; // 2517
 	float cvarh_vr_flaregun_speed; // 2518
 	float cvarh_vr_flaregun_volume; // 2519
-	float cvarh_vr_flat_1h_axe; // 2520
-	float cvarh_vr_flat_1h_dagger; // 2521
+	game::PrefHandle cvarh_vr_flat_1h_axe; // 2520
+	game::PrefHandle cvarh_vr_flat_1h_dagger; // 2521
 	float cvarh_vr_flat_attach_reach_time; // 2522
 	float cvarh_vr_flat_attach_return_time; // 2523
 	float cvarh_vr_flat_attach_slide_time; // 2524
-	float cvarh_vr_flat_autoreload; // 2525
+	game::PrefHandle cvarh_vr_flat_autoreload; // 2525
 	int _2526[1];
 	float cvarh_vr_flat_dual_reload; // 2527
 	float cvarh_vr_flat_dual_reload_down; // 2528
@@ -2095,7 +2095,7 @@ struct qglobals
 	float cvarh_vr_flat_grab_ragdoll_throw; // 2553
 	float cvarh_vr_flat_grab_reach; // 2554
 	float cvarh_vr_flat_grenade; // 2555
-	float cvarh_vr_flat_grenade_arm_mode; // 2556
+	game::PrefHandle cvarh_vr_flat_grenade_arm_mode; // 2556
 	float cvarh_vr_flat_grenade_debug; // 2557
 	float cvarh_vr_flat_grenade_fetch_time; // 2558
 	float cvarh_vr_flat_grenade_speed_max; // 2559
@@ -2104,10 +2104,10 @@ struct qglobals
 	float cvarh_vr_flat_grenade_throw_pitch; // 2562
 	float cvarh_vr_flat_grenade_throw_up; // 2563
 	float cvarh_vr_flat_grenade_wind_full; // 2564
-	float cvarh_vr_flat_holster_drop_ahead; // 2565
-	float cvarh_vr_flat_holsters; // 2566
-	float cvarh_vr_flat_ladder; // 2567
-	float cvarh_vr_flat_mag_eject; // 2568
+	game::PrefHandle cvarh_vr_flat_holster_drop_ahead; // 2565
+	game::PrefHandle cvarh_vr_flat_holsters; // 2566
+	game::PrefHandle cvarh_vr_flat_ladder; // 2567
+	game::PrefHandle cvarh_vr_flat_mag_eject; // 2568
 	float cvarh_vr_flat_mag_eject_delay; // 2569
 	float cvarh_vr_flat_mag_eject_speed; // 2570
 	float cvarh_vr_flat_overhand_2h_damage; // 2571
@@ -2120,13 +2120,13 @@ struct qglobals
 	float cvarh_vr_flat_reload; // 2578
 	float cvarh_vr_flat_reload_close_delay; // 2579
 	float cvarh_vr_flat_reload_down; // 2580
-	float cvarh_vr_flat_reload_hold; // 2581
+	game::PrefHandle cvarh_vr_flat_reload_hold; // 2581
 	float cvarh_vr_flat_reload_up; // 2582
-	float cvarh_vr_flat_revolver_eject; // 2583
+	game::PrefHandle cvarh_vr_flat_revolver_eject; // 2583
 	float cvarh_vr_flat_revolver_eject_delay; // 2584
 	float cvarh_vr_flat_revolver_open_delay; // 2585
 	float cvarh_vr_flat_route_seen; // 2586
-	float cvarh_vr_flat_saw_autostart; // 2587
+	game::PrefHandle cvarh_vr_flat_saw_autostart; // 2587
 	float cvarh_vr_flat_shove; // 2588
 	float cvarh_vr_flat_shove_damage; // 2589
 	float cvarh_vr_flat_shove_push; // 2590
@@ -2137,7 +2137,7 @@ struct qglobals
 	float cvarh_vr_flat_slide_charge; // 2595
 	float cvarh_vr_flat_slide_charge_speed; // 2596
 	float cvarh_vr_flat_slide_charge_stamina; // 2597
-	float cvarh_vr_flat_ssg_break; // 2598
+	game::PrefHandle cvarh_vr_flat_ssg_break; // 2598
 	float cvarh_vr_flat_ssg_break_delay; // 2599
 	float cvarh_vr_flat_ssg_eject_delay; // 2600
 	float cvarh_vr_flat_swap_seen; // 2601
@@ -2188,12 +2188,12 @@ struct qglobals
 	float cvarh_vr_forcegrab_catch_radius; // 2646
 	float cvarh_vr_forcegrab_cone; // 2647
 	float cvarh_vr_forcegrab_distance; // 2648
-	float cvarh_vr_forcegrab_eligible_haptics; // 2649
+	game::PrefHandle cvarh_vr_forcegrab_eligible_haptics; // 2649
 	float cvarh_vr_forcegrab_eligible_particles; // 2650
 	float cvarh_vr_forcegrab_flick_speed; // 2651
 	float cvarh_vr_forcegrab_flick_turn; // 2652
 	float cvarh_vr_forcegrab_miss_speed; // 2653
-	float cvarh_vr_forcegrab_mode; // 2654
+	game::PrefHandle cvarh_vr_forcegrab_mode; // 2654
 	float cvarh_vr_forcegrab_pack_collect; // 2655
 	float cvarh_vr_forcegrab_settle; // 2656
 	float cvarh_vr_forcegrab_speed; // 2657
@@ -2239,7 +2239,7 @@ struct qglobals
 	float cvarh_vr_grapple_debug; // 2697
 	float cvarh_vr_grapple_drop_grace; // 2698
 	float cvarh_vr_grapple_hang_drag; // 2699
-	float cvarh_vr_grapple_haptics; // 2700
+	game::PrefHandle cvarh_vr_grapple_haptics; // 2700
 	float cvarh_vr_grapple_hook_scale; // 2701
 	float cvarh_vr_grapple_huge_mass; // 2702
 	float cvarh_vr_grapple_load_drag; // 2703
@@ -2289,12 +2289,12 @@ struct qglobals
 	float cvarh_vr_grunt_burst_damage; // 2747
 	float cvarh_vr_gruntgun_ammo; // 2748
 	float cvarh_vr_gruntgun_damage; // 2749
-	float cvarh_vr_gunangle; // 2750
+	game::PrefHandle cvarh_vr_gunangle; // 2750
 	float cvarh_vr_gunmodelscale; // 2751
-	float cvarh_vr_gunyaw; // 2752
-	float cvarh_vr_handcal_off_mirror; // 2753
+	game::PrefHandle cvarh_vr_gunyaw; // 2752
+	game::PrefHandle cvarh_vr_handcal_off_mirror; // 2753
 	float cvarh_vr_handgrenade; // 2754
-	float cvarh_vr_handgrenade_arm; // 2755
+	game::PrefHandle cvarh_vr_handgrenade_arm; // 2755
 	float cvarh_vr_haste_full_auto; // 2756
 	float cvarh_vr_head_flies; // 2757
 	float cvarh_vr_headbutt; // 2758
@@ -2325,7 +2325,7 @@ struct qglobals
 	float cvarh_vr_hit_stagger_throw_ref; // 2783
 	float cvarh_vr_hit_tolerance_guns; // 2784
 	float cvarh_vr_holster_haptic_time; // 2785
-	float cvarh_vr_holster_haptics; // 2786
+	game::PrefHandle cvarh_vr_holster_haptics; // 2786
 	float cvarh_vr_holster_mode; // 2787
 	float cvarh_vr_honey_context; // 2788
 	float cvarh_vr_hotblade; // 2789
@@ -2579,7 +2579,7 @@ struct qglobals
 	float cvarh_vr_nailpistol_mag_eject_hand; // 3037
 	float cvarh_vr_nailpistol_mag_eject_speed; // 3038
 	float cvarh_vr_nailpistol_mag_eject_time; // 3039
-	float cvarh_vr_nailpistol_mag_pull; // 3040
+	game::PrefHandle cvarh_vr_nailpistol_mag_pull; // 3040
 	float cvarh_vr_nailpistol_mag_seat_time; // 3041
 	float cvarh_vr_nailpistol_screen_ride; // 3042
 	float cvarh_vr_nailpistol_slide_cycle; // 3043
@@ -2604,8 +2604,8 @@ struct qglobals
 	float cvarh_vr_np_seen_prop; // 3062
 	float cvarh_vr_np_seen_screen; // 3063
 	float cvarh_vr_np_test; // 3064
-	float cvarh_vr_offhandpitch; // 3065
-	float cvarh_vr_offhandyaw; // 3066
+	game::PrefHandle cvarh_vr_offhandpitch; // 3065
+	game::PrefHandle cvarh_vr_offhandyaw; // 3066
 	float cvarh_vr_ogre_aim_height; // 3067
 	float cvarh_vr_ogre_friendly_care; // 3068
 	float cvarh_vr_ogre_friendly_giveup; // 3069
@@ -2670,7 +2670,7 @@ struct qglobals
 	float cvarh_vr_player_disarm_slip; // 3128
 	float cvarh_vr_player_disarm_sound; // 3129
 	float cvarh_vr_player_disarm_window; // 3130
-	float cvarh_vr_player_plates; // 3131
+	game::PrefHandle cvarh_vr_player_plates; // 3131
 	float cvarh_vr_player_plates_morph_time; // 3132
 	float cvarh_vr_pmove_bots; // 3133
 	float cvarh_vr_poise_chances; // 3134
@@ -2786,7 +2786,7 @@ struct qglobals
 	float cvarh_vr_reload_debug; // 3244
 	float cvarh_vr_reload_eject_button; // 3245
 	float cvarh_vr_reload_eject_cooldown; // 3246
-	float cvarh_vr_reload_front; // 3247
+	game::PrefHandle cvarh_vr_reload_front; // 3247
 	float cvarh_vr_reload_front_angle; // 3248
 	float cvarh_vr_reload_haptics; // 3249
 	float cvarh_vr_reload_hit_reach; // 3250
@@ -2859,7 +2859,7 @@ struct qglobals
 	float cvarh_vr_reload_reinsert_time; // 3317
 	float cvarh_vr_reload_shell_pairs; // 3318
 	float cvarh_vr_reload_speed; // 3319
-	float cvarh_vr_reload_ssg_break; // 3320
+	game::PrefHandle cvarh_vr_reload_ssg_break; // 3320
 	float cvarh_vr_reload_ssg_close_auto; // 3321
 	float cvarh_vr_reload_ssg_close_button; // 3322
 	float cvarh_vr_reload_ssg_close_flick; // 3323
@@ -2915,7 +2915,7 @@ struct qglobals
 	float cvarh_vr_revolver_open_flick_speed; // 3373
 	float cvarh_vr_revolver_open_flick_time; // 3374
 	float cvarh_vr_revolver_open_swing_hold; // 3375
-	float cvarh_vr_revolver_shell_pairs; // 3376
+	game::PrefHandle cvarh_vr_revolver_shell_pairs; // 3376
 	float cvarh_vr_revolver_smoke; // 3377
 	float cvarh_vr_revolver_spent_first; // 3378
 	float cvarh_vr_revolver_spin; // 3379
@@ -3263,8 +3263,8 @@ struct qglobals
 	float cvarh_vr_water_jump; // 3721
 	float cvarh_vr_waterzap_test; // 3722
 	float cvarh_vr_weapon_catch_window; // 3723
-	float cvarh_vr_weapon_cycle_mode; // 3724
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_cycle_mode; // 3724
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	float cvarh_vr_weapon_load_grace; // 3726
 	float cvarh_vr_weapon_throw_damage_mult; // 3727
 	float cvarh_vr_weapon_throw_velocity_mult; // 3728
@@ -36114,7 +36114,7 @@ struct qglobals
 	int _76393[162];
 	int ArrayGet_w; // 76555
 	int _76556[11471];
-	float cvarh_vr_pouch_grab_button; // 88027: pouchtrigger (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
+	game::PrefHandle cvarh_vr_pouch_grab_button; // 88027: pouchtrigger (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
 	float cvarh_vr_worn_backpack_enforcer_scale; // 88028: enfpack (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
 	float cvarh_vr_adgun_tank_worn_enforcer_back; // 88029: enftank (as above)
 	float cvarh_vr_adgun_tank_worn_enforcer_side; // 88030: enftank
@@ -36122,9 +36122,9 @@ struct qglobals
 	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032: enftank
 	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033: enftank
 	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034: enftank
-	float cvarh_vr_forcegrab_button; // 88035: gripgrab (as vr_pouch_grab_button's)
-	float cvarh_vr_forcegrab_aim; // 88036
-	float cvarh_vr_forcegrab_leniency; // 88037
+	game::PrefHandle cvarh_vr_forcegrab_button; // 88035: gripgrab (as vr_pouch_grab_button's)
+	game::PrefHandle cvarh_vr_forcegrab_aim; // 88036
+	game::PrefHandle cvarh_vr_forcegrab_leniency; // 88037
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals); each named one has its
 // line in game_defs.cpp. The offsets above are fixed: the game code reads some by number.)

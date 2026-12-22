@@ -95,9 +95,7 @@ void VR_AMT_Save (Ent self)
 	QCPP_BUILTIN (216590, 1, 241); // cvar_hget
 	G->vr_amt_mode = F (OFS_RETURN);
 	// vr_amt_front = cvar_hget(cvarh_vr_reload_front);
-	F (OFS_PARM0) = G->cvarh_vr_reload_front;
-	QCPP_BUILTIN (216596, 1, 241); // cvar_hget
-	G->vr_amt_front = F (OFS_RETURN);
+	G->vr_amt_front = bi::hostpref (G->cvarh_vr_reload_front);
 	// vr_amt_flat = self.vr_flatscreen;
 	G->vr_amt_flat = self->vr_flatscreen;
 	// cvar_set("vr_reload_mode", ftos(QVR_RELOADMODE_IMMERSIVE));

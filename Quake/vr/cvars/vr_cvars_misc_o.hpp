@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -19,8 +20,8 @@ extern cvar_t vr_obsrec_ghost_hands;
 extern cvar_t vr_obsrec_debug;
 extern cvar_t vr_obsrec_messages;
 extern cvar_t vr_obsrec_as_if;
-extern cvar_t vr_offhandpitch;
-extern cvar_t vr_offhandyaw;
+extern PrefCvar vr_offhandpitch;
+extern PrefCvar vr_offhandyaw;
 extern cvar_t vr_ogre_aim_height;
 
 } // namespace qvr

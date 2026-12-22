@@ -57,7 +57,7 @@ struct qgv_vr_wpnholster
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449
 	int _1450[8];
-	float cvarh_vr_2h_handoff; // 1458
+	game::PrefHandle cvarh_vr_2h_handoff; // 1458
 	int _1459[1];
 	float cvarh_vr_2h_throw_velocity_mult; // 1460
 	int _1461[589];
@@ -68,7 +68,7 @@ struct qgv_vr_wpnholster
 	float cvarh_vr_debug_carry; // 2143
 	int _2144[641];
 	float cvarh_vr_holster_haptic_time; // 2785
-	float cvarh_vr_holster_haptics; // 2786
+	game::PrefHandle cvarh_vr_holster_haptics; // 2786
 	int _2787[896];
 	float cvarh_vr_throw_assist; // 3683
 	float cvarh_vr_throw_assist_cone; // 3684
@@ -83,7 +83,7 @@ struct qgv_vr_wpnholster
 	int _3704[19];
 	float cvarh_vr_weapon_catch_window; // 3723
 	int _3724[1];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[2];
 	float cvarh_vr_weapon_throw_velocity_mult; // 3728
 	int _3729[1];

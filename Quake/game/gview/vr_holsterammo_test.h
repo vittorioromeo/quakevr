@@ -26,9 +26,9 @@ struct qgv_vr_holsterammo_test
 	float AID_LAVA_NAILS_; // 634
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
 	int _636[1253];
-	float cvarh_vr_ammo_switch_empty_hand; // 1889
+	game::PrefHandle cvarh_vr_ammo_switch_empty_hand; // 1889
 	int _1890[678];
-	float cvarh_vr_flat_mag_eject; // 2568
+	game::PrefHandle cvarh_vr_flat_mag_eject; // 2568
 	int _2569[9];
 	float cvarh_vr_flat_reload; // 2578
 	int _2579[692];

@@ -616,7 +616,7 @@ void frik_dodge_obstruction (Ent self)
 		self.set (&qfields::keys, t0);
 		// self.origin = org;
 	}
-	self.set (&qfields::origin, org);
+	bi::setorigin (self, org); // (player11: its box too: walkmove left it up to 32 units off, and others walked into it)
 	// self.flags = oflags;
 	self.set (&qfields::flags, oflags);
 	// };

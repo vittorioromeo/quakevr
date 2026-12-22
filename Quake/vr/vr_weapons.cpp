@@ -107,6 +107,14 @@ struct WeaponSettings
 
     int fistCache = -2;
 
+    // Each slot's hotspots as read at a generation (hotspot; the main thread's).
+    struct HotspotMemo
+    {
+        unsigned                        generation = 0;
+        za::Array<Hotspot, maxHotspots> points{};
+    };
+    za::Array<HotspotMemo, numSlots> hotspots{};
+
     // slotForName's and keyByName's last answers (main thread), by the name's hash: the armed monsters ask ~10 times
     // each a frame. A slot's holds for the settings' generation it was found in.
     struct FoundSlot
@@ -1774,6 +1782,7 @@ void registerCvars()
     {
         config.slots.rename(v.slot, v.key, v.name);
     }
+    config.generation++; // (the values as loaded: DataTable::define calls no callback)
     for (int slot = 0; slot < numSlots; slot++)
     {
         config.oldRecoil[slot] = oldRecoilDefault(slot); // (the old recoil values at their old defaults)
@@ -2050,13 +2059,11 @@ bool isGripType(HotspotType type)
     return type == HotspotType::Grip || type == HotspotType::Cup;
 }
 
-Hotspot hotspot(int slot, int index)
+namespace
 {
-    Hotspot h;
-    if (slot < 0 || slot >= numSlots || index < 0 || index >= maxHotspots)
-    {
-        return h;
-    }
+[[nodiscard]] Hotspot readHotspot(int slot, int index)
+{
+    Hotspot   h;
     const int type = static_cast<int>(value(slot, hotspotKey(index, 0)));
     h.type         = type == 1   ? HotspotType::Grip
                      : type == 2 ? HotspotType::Blade
@@ -2079,6 +2086,30 @@ Hotspot hotspot(int slot, int index)
     h.cupAim      = value(slot, hotspotKey(index, 24)) >= 0.5f;
     h.still       = value(slot, hotspotKey(index, 25)) >= 0.5f;
     return h;
+}
+} // namespace
+
+// (Read again once any slot's setting has changed: an inherited value is its parent's.)
+Hotspot hotspot(int slot, int index)
+{
+    if (slot < 0 || slot >= numSlots || index < 0 || index >= maxHotspots)
+    {
+        return {};
+    }
+    if (!VR_OnMainThread())
+    {
+        return readHotspot(slot, index);
+    }
+    WeaponSettings::HotspotMemo& memo = config.hotspots[slot];
+    if (memo.generation != config.generation)
+    {
+        for (int i = 0; i < maxHotspots; i++)
+        {
+            memo.points[i] = readHotspot(slot, i);
+        }
+        memo.generation = config.generation;
+    }
+    return memo.points[index];
 }
 
 void setHotspot(int slot, int index, const Hotspot& h)

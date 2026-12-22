@@ -1096,7 +1096,7 @@ void VR_Reload_SelfTest ()
 	// float pairs = cvar_hget(cvarh_vr_reload_shell_pairs);
 	pairs = qbi::cvar_hget (G->cvarh_vr_reload_shell_pairs);
 	// float ssgBreak = cvar_hget(cvarh_vr_reload_ssg_break);
-	ssgBreak = qbi::cvar_hget (G->cvarh_vr_reload_ssg_break);
+	ssgBreak = bi::hostpref (G->cvarh_vr_reload_ssg_break);
 	// cvar_set("vr_reload_mode", "3");
 	bi::cvar_set (qstr::vr_reload_mode, qstr::n3);
 	// cvar_set("vr_reload_shell_pairs", "0");
@@ -1719,7 +1719,7 @@ void VR_Reload_TestLoosePlace (float xHow)
 	}
 	wid = ternary;
 	// float front = VR_Reload_IsFront(w) ? w : 0;
-	t3 = QI (qc::VR_Reload_IsFront (w) != 0.0f);
+	t3 = QI (qc::VR_Reload_IsFront (game::self (), w) != 0.0f);
 	if (t3)
 	{
 		ternary_77505 = w;
@@ -2200,7 +2200,7 @@ void VR_Reload_TestLying (float xStep)
 		at = E (g_)->loadportpos + glm::vec3 (0.0f, 0.0f, 6.0f);
 	}
 	// vr_reload_make_front = VR_Reload_IsFront(w) ? w : 0;
-	t6 = QI (qc::VR_Reload_IsFront (w) != 0.0f);
+	t6 = QI (qc::VR_Reload_IsFront (game::self (), w) != 0.0f);
 	if (t6)
 	{
 		ternary_77526 = w;
@@ -3391,7 +3391,7 @@ void VR_Reload_TestStartGun (Ent self, float xStep)
 	mclip = qc::VRGetEntWeaponClip (Ent (p), G->TRUE_);
 	// VR_Test_Print(sprintf("startgun: step %g: flat %g holsters %g; ", xStep, VR_FlatPlay(p), cvar_hget(cvarh_vr_flat_holsters)));
 	t2 = qc::VR_FlatPlay (Ent (p));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flat_holsters);
+	F (OFS_RETURN) = bi::clientpref (Ent (p), G->cvarh_vr_flat_holsters);
 	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::startgun_step_g_flat_g_holsters, xStep, t2, F (OFS_RETURN)).bits ())));
 	// mw, mclip, VRGetEntWeapon(p, cVR_OffHand), p.ammo_shells));
 	t4 = E (p)->weapon2;
@@ -3749,7 +3749,7 @@ void VR_Reload_Test ()
 					if (QI (t10))
 					{
 						t13 = E (G->self)->weapon2;
-						F (OFS_RETURN) = qc::VR_Reload_IsFront ((E (G->self)->weapon * 0.0f) + t13);
+						F (OFS_RETURN) = qc::VR_Reload_IsFront (G->self, (E (G->self)->weapon * 0.0f) + t13);
 					}
 					if (t10 && F (OFS_RETURN))
 					{

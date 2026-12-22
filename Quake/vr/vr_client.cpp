@@ -152,6 +152,7 @@
 #include "vr_seat.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_gear_net.hpp"
+#include "vr_entlists.hpp"
 
 namespace qvr::gearNet
 {
@@ -2092,7 +2093,7 @@ void thrownGunRopeStart(int key, float* start)
     const glm::vec3 s{start[0], start[1], start[2]};
     const entity_t* gun  = nullptr;
     float           best = 96.f;
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         const entity_t& e = cl_entities[i];
         if (!e.model || e.model->type != mod_alias || e.msgtime != cl.mtime[0] ||
@@ -2265,7 +2266,7 @@ extern "C" int VR_UpdateBeam(int ent, float* start, float* end)
     // to where the server put the end.
     const entity_t* hook = nullptr;
     float           best = 48.f;
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         const entity_t& e = cl_entities[i];
         if (!e.model || e.msgtime != cl.mtime[0] || !modelmeta::is(e.model, modelmeta::Id::Hook))

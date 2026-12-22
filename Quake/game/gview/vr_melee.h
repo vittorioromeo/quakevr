@@ -57,10 +57,10 @@ struct qgv_vr_melee
 	int _2087[71];
 	float cvarh_vr_debug_melee_blades; // 2158
 	int _2159[591];
-	float cvarh_vr_gunangle; // 2750
+	game::PrefHandle cvarh_vr_gunangle; // 2750
 	int _2751[1];
-	float cvarh_vr_gunyaw; // 2752
-	float cvarh_vr_handcal_off_mirror; // 2753
+	game::PrefHandle cvarh_vr_gunyaw; // 2752
+	game::PrefHandle cvarh_vr_handcal_off_mirror; // 2753
 	int _2754[12];
 	float cvarh_vr_heavy_swing_arc; // 2766
 	float cvarh_vr_heavy_swing_strength; // 2767
@@ -81,8 +81,8 @@ struct qgv_vr_melee
 	float cvarh_vr_melee_wall_hold; // 3003
 	float cvarh_vr_melee_wrist_speed; // 3004
 	int _3005[60];
-	float cvarh_vr_offhandpitch; // 3065
-	float cvarh_vr_offhandyaw; // 3066
+	game::PrefHandle cvarh_vr_offhandpitch; // 3065
+	game::PrefHandle cvarh_vr_offhandyaw; // 3066
 	int _3067[853];
 	float VR_MELEE_RELOAD_DOWN_; // 3920
 	int _3921[317];

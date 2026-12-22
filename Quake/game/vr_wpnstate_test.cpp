@@ -15,6 +15,8 @@
 // "wpnstate: N passed, M failed"; a case's give-up after giveUp seconds of game time is a FAIL "timed out".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "decls/base.h"
+#include "decls/combat.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
@@ -23,6 +25,7 @@
 #include "decls/vr_melee.h"
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
+#include "vr/vr_testkit.hpp"
 #include "gview/vr_wpnstate_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -105,8 +108,40 @@ enum class Step
 };
 
 // the case running (not saved: a test's own)
+namespace stuckaway
+{
+enum class Step
+{
+	Idle,
+	Waiting, // asked, or a map just loaded: until your client is in the game
+	Stab, // VR_EH_Blow's states
+	Settle,
+	Hold, // held in the body
+	Home, // let go of: until the holster has it
+	Arrive, // a teleport or a removal: a few frames
+	Loading, // a level change or a load: until the clock starts over
+	Walk, // into the gate
+	Landed,
+	Body, // the player moved off: the body stays
+};
+
+struct Test
+{
+	Step step = Step::Idle;
+	int index = 0, last = 0, frames = 0, caseFrames = 0;
+	int tries = 0; // set-ups made of the case running
+	bool began = false, second = false, changed = false, over = false;
+	float lastTime = 0.0f;
+	qvr::testkit::Tally tally; // (a level change clears the test's own counters)
+	int player = 0, grunt = 0, stuck[2] = {}; // by hand (0 the off, 1 the main)
+	float uid = 0.0f;
+	glm::vec3 home {0.0f}, body {0.0f};
+};
+} // namespace stuckaway
+
 struct WpnStateTest
 {
+	stuckaway::Test away; // (vr_systems_test 103's)
 	Step step = Step::Idle;
 	float started = 0.0f, caseStart = 0.0f;
 	int player = 0, index = 0, rec = 0, lying = 0, held = 0, frames = 0, presses = 0;
@@ -696,6 +731,806 @@ void begin ()
 	G->vr_et_m = G->world;
 	startCase (0);
 }
+
+//
+// stuckaway -- vr_systems_test 103 (player11: a player's three reports on beta 11, items 2 and 3; map
+// vrtesthall, setpos 0 300 25 0 90 0): a weapon stuck in a grunt, held by its hand (the main, the off, both, or a pair,
+// one in each), and every way it, its holder or the body can go meanwhile:
+//   held      bound to its magnetic holster, held in the body far past the return time: it stays there in the hand; let go
+//             of, the holster calls it: out of the body, home once, both hands free, the body left where it lies
+//   called    the same, the holster's call (its button) given the moment it is let go of
+//   level     home as "called", then a level change: one weapon arrives (the reported duplicate)
+//   removed   the stuck weapon's entity removed under the hand (a deathmatch timeout's SUB_Remove): the hand is free
+//   timeout   deathmatch: a held stuck weapon outlives the thrown weapons' timeout
+//   teleport  the holder through a teleporter: the weapon in the hand that held it
+//   change    a level change with it held in the body; the same with a gib skewered on the blade held
+//   save      saved and loaded held in the body
+//   restart   the map restarted
+//   death     its holder dies: it stays in the body, no hand holds it
+//   gate      backwards through a real see-through teleporter (map vrteleporters, setpos a few units before one, facing
+//             away from it): not run by itself, only asked for (scratch1 26)
+// After each: the weapon there once (hands, holsters and props counted), in the hands that held it (or home), no hand
+// busy, no hold left on the body, and the body does not come along when the player moves.
+// Its state (ws.away) is kept over the level changes; it ends on
+// its verdict line "stuckaway: N passed, M failed"; a case's give-up after giveUp frames is a FAIL "timed out". Its
+// `scratch1`: the first case to run, `scratch2`: how many (0: all). A test file: built only with the tests (QVR_TESTS).
+namespace stuckaway
+{
+constexpr int giveUp = 72 * 25; // frames a case may take
+constexpr float stabSpeed = 6.0f; // m/s: the mock hand's stab (embedghost's)
+constexpr float handMain = 1.0f, handOff = 0.0f; // QC cVR_MainHand, cVR_OffHand
+constexpr int bitMain = 2, bitOff = 1; // VR_Embed_Bit
+constexpr float attBayonet = 1.0f; // QC VR_ATT_BAYONET
+constexpr float widShotgun = 4.0f, widSword = 13.0f;
+constexpr int flGodNotarget = 64 | 128; // FL_GODMODE | FL_NOTARGET
+constexpr float gruntHealth = 1000.0f; // stabbed, never killed by it
+constexpr int holsterSlots = 6;
+constexpr float boundSlot = 3.0f; // the right hip's holster
+constexpr float stabFrom = 54.0f; // units from the grunt to you (VR_EH_Blow's)
+constexpr glm::vec3 mapGun {-384.0f, 456.0f, 24.0f}; // vrtesthall's own shotgun (make_vrtesthall_map.py), a prop at times
+constexpr float mapGunNear = 100.0f; // units it may fall from there
+constexpr int mostTries = 5; // set-ups a case may take (a mock stab may miss, a hand pull its blade out again)
+constexpr int settleFrames = 40; // frames after a stab: the blade at its depth
+constexpr int heldFrames = 72 * 7; // held in the body so long: past vr_magholster_return_time (3), _land_time (1) and the flight
+constexpr int homeFrames = 72 * 7; // frames the holster may take to have it home once let go of
+constexpr int arriveFrames = 20; // frames after a level change or a load before the check
+constexpr float stepAway = 150.0f; // units the player is moved for the body's check
+constexpr float bodyStays = 40.0f; // units the body may shift meanwhile (it settles)
+
+enum class Way
+{
+	Held,
+	Called,
+	Level,
+	Removed,
+	Timeout,
+	Teleport,
+	Portal, // to a place near by
+	Change,
+	Save,
+	Restart,
+	Death,
+	Gate, // a see-through teleporter of the map's
+};
+enum class Hands
+{
+	Main,
+	Off,
+	Both,
+	Pair, // two weapons, one in each hand
+};
+struct Case
+{
+	Way way;
+	Hands hands;
+	float wid;
+	bool gib; // a gib skewered on the main hand's blade (the weapon held, not stuck)
+};
+constexpr Case cases[] {
+    // (the pairs first: their second stab is aimed by the view's own facing, which a teleport turns)
+    {Way::Save, Hands::Pair, widShotgun, false},     {Way::Change, Hands::Pair, widShotgun, false},
+    {Way::Teleport, Hands::Pair, widShotgun, false}, {Way::Held, Hands::Main, widShotgun, false},
+    {Way::Held, Hands::Off, widShotgun, false},      {Way::Held, Hands::Both, widShotgun, false},
+    {Way::Called, Hands::Main, widShotgun, false},   {Way::Called, Hands::Main, widSword, false},
+    {Way::Removed, Hands::Main, widShotgun, false},  {Way::Removed, Hands::Both, widShotgun, false},
+    {Way::Timeout, Hands::Main, widShotgun, false},  {Way::Teleport, Hands::Main, widShotgun, false},
+    {Way::Teleport, Hands::Off, widShotgun, false},  {Way::Teleport, Hands::Both, widShotgun, false},
+    {Way::Death, Hands::Main, widShotgun, false},    {Way::Level, Hands::Main, widShotgun, false},
+    {Way::Change, Hands::Main, widShotgun, false},   {Way::Change, Hands::Off, widShotgun, false},
+    {Way::Change, Hands::Both, widShotgun, false},   {Way::Change, Hands::Main, widSword, false},
+    {Way::Change, Hands::Main, widSword, true},      {Way::Save, Hands::Main, widShotgun, false},
+    {Way::Save, Hands::Off, widShotgun, false},      {Way::Restart, Hands::Main, widShotgun, false},
+    {Way::Portal, Hands::Main, widShotgun, false},   {Way::Portal, Hands::Both, widShotgun, false},
+    {Way::Gate, Hands::Main, widShotgun, false},     {Way::Gate, Hands::Both, widShotgun, false},
+};
+constexpr int gateCases = 2; // the last ones: on their own map
+constexpr float gateWalk = 300.0f; // units a second, backwards into it
+constexpr float gateFar = 100.0f; // units gone in a frame: through it
+constexpr int caseCount = static_cast<int> (sizeof (cases) / sizeof (cases[0]));
+constexpr const char*
+    wayNames[] {"held", "called", "level", "removed", "timeout", "teleport", "portal", "change", "save", "restart", "death", "gate"};
+constexpr const char* handNames[] {"the main hand", "the off hand", "both hands", "a pair"};
+
+
+const Case& now ()
+{
+	return cases[ws.away.index];
+}
+
+// the test's counters as this run left them, whatever map or save was loaded meanwhile
+void counters ()
+{
+	QCPP_VM ();
+	if (!G->vr_test_tag.c_str ()[0])
+		qc::VR_Test_BeginFlags (Str::engine ("stuckaway"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	G->vr_test_pass = static_cast<float> (ws.away.tally.passed);
+	G->vr_test_fail = static_cast<float> (ws.away.tally.failed);
+}
+
+void say (const char* what, bool ok)
+{
+	QCPP_VM ();
+	char line[256];
+	q_snprintf (line,
+	            sizeof (line),
+	            "%s, %s%s%s: %s",
+	            wayNames[static_cast<int> (now ().way)],
+	            handNames[static_cast<int> (now ().hands)],
+	            now ().wid == widSword ? ", the sword" : "",
+	            now ().gib ? ", a gib on it" : "",
+	            what);
+	counters ();
+	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (line));
+	ws.away.tally.check (ok);
+}
+
+void to (Step s)
+{
+	ws.away.step = s;
+	ws.away.frames = 0;
+	ws.away.over = false;
+}
+
+bool holdsStuck (float hand)
+{
+	QCPP_VM ();
+	return qc::VR_Embed_HandHolds (Ent (ws.away.player), hand);
+}
+
+// (G->IID_WETSUIT_: VR_HOLD_EMBED's number)
+bool magnetic ()
+{
+	const Way w = now ().way;
+	return w == Way::Held || w == Way::Called || w == Way::Level;
+}
+
+// the hands that shall hold it (VR_Embed_Bit's)
+int handBits ()
+{
+	const Hands h = now ().hands;
+	return h == Hands::Main ? bitMain : h == Hands::Off ? bitOff : bitMain | bitOff;
+}
+
+// every weapon of the case's kind: in the hands, the holsters, and lying or stuck about
+struct Count
+{
+	int hands = 0, holsters = 0, props = 0, stuck = 0;
+	bool main = false, off = false;
+	int all () const
+	{
+		return hands + holsters + props;
+	}
+};
+Count count ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	Count c;
+	c.main = p->weapon == now ().wid;
+	c.off = p->weapon2 == now ().wid;
+	c.hands = c.main + c.off;
+	for (int s = 0; s < holsterSlots; ++s)
+		c.holsters += qc::getHolsterWeapon (p, qc::VR_FlatHolster_Hotspot (static_cast<float> (s))) == now ().wid;
+	for (int e = bi::nextent (G->world).ofs (); e; e = bi::nextent (Ent (e)).ofs ())
+	{
+		if (ZA_STRCMP (E (e)->classname.c_str (), "thrown_weapon") != 0 || E (e)->weapon != now ().wid)
+			continue;
+		const glm::vec3 at = E (e)->origin;
+		if (qbi::vlen (at - mapGun) < mapGunNear)
+			continue;
+		if (qc::VR_AxeStick_IsStuck (Ent (e)) == 0.0f)
+			Con_Printf ("stuckaway: case %d: one lies at %.0f %.0f %.0f\n", ws.away.index, at.x, at.y, at.z);
+		++c.props;
+		c.stuck += qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f;
+	}
+	return c;
+}
+
+void removeProps ()
+{
+	QCPP_VM ();
+	for (int e = bi::nextent (G->world).ofs (); e;)
+	{
+		const int next = bi::nextent (Ent (e)).ofs ();
+		if (!ZA_STRCMP (E (e)->classname.c_str (), "thrown_weapon") || E (e)->vr_gib != 0.0f)
+		{
+			qc::VR_Embed_DropHands (Ent (e), Str::engine ("test"));
+			bi::remove (Ent (e));
+		}
+		e = next;
+	}
+}
+
+// the weapon in the main hand, a gun with its bayonet on; bound to its holster for the holster's cases
+void give ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	qc::VR_EH_Give (p, now ().wid, 0.0f);
+	const Ent rec (qc::WeaponInst_Ensure (p, qc::VRGetEntWeaponInst (p, handMain), now ().wid, 0.0f));
+	qc::VRSetEntWeaponInst (p, handMain, rec);
+	if (now ().wid == widShotgun)
+	{
+		rec.set (&qfields::wi_attach, attBayonet);
+		p.set (&qfields::weaponmodel, qc::VR_Attach_HandModel (p, handMain));
+	}
+	qc::W_SetCurrentAmmoFor (p, handMain);
+	if (magnetic ())
+	{
+		ws.away.uid = rec->wi_uid;
+		qc::VR_MagHolster_SetBound (p, boundSlot, ws.away.uid);
+	}
+}
+
+void emptyAll ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	qc::VRSetHandEmpty (p, handMain);
+	qc::VRSetHandEmpty (p, handOff);
+	for (int s = 0; s < holsterSlots; ++s)
+	{
+		qc::VR_FlatHolster_Set (p, qc::VR_FlatHolster_Hotspot (static_cast<float> (s)), 0.0f, 0.0f, qc::WeaponInst_New (0.0f));
+		qc::VR_MagHolster_SetBound (p, static_cast<float> (s), 0.0f);
+	}
+	p.set (&qfields::vr_mag_flying, 0.0f);
+	qc::W_SetCurrentAmmo (p);
+}
+
+void verdict ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	removeProps ();
+	Cbuf_AddText ("-grabmain\n-graboff\nvr_mock_hand_to_absolute 0\nvr_mock_hand main\nvr_mock_hand off\n");
+	Cvar_Set ("vr_hit_stagger", "1");
+	Cvar_Set ("vr_melee_push", "1");
+	p.set (&qfields::flags, (float)((int)p->flags & ~flGodNotarget));
+	G->vr_eh_givecmd = Str ();
+	G->vr_ee_target = G->world;
+	counters ();
+	ws.away = Test {};
+	qc::VR_Test_Verdict ();
+}
+
+// the case's start, on whatever map the last one ended
+void setUp ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	removeProps ();
+	if (G->vr_et_m != G->world && !G->vr_et_m.ed ()->free && !ws.away.changed)
+		bi::remove (G->vr_et_m);
+	emptyAll ();
+	ws.away.second = ws.away.changed = false;
+	ws.away.stuck[0] = ws.away.stuck[1] = ws.away.grunt = 0;
+	ws.away.uid = 0.0f;
+	ws.away.caseFrames = 0;
+	p.set (&qfields::vr_flatscreen, 0.0f);
+	p.set (&qfields::flags, (float)((int)p->flags | flGodNotarget));
+	p.set (&qfields::health, 100.0f);
+	p.set (&qfields::ammo_shells, 100.0f);
+	p.set (&qfields::angles, glm::vec3 (0.0f, now ().way == Way::Gate ? 270.0f : 90.0f, 0.0f)); // (a gate: behind you)
+	p.set (&qfields::fixangle, 1.0f);
+	bi::setorigin (p, ws.away.home);
+	G->vr_eh_home = ws.away.home;
+	G->vr_eh_givecmd = Str::engine ("echo stuckaway: the weapon in the hand\n"); // (VR_EH_Blow gives nothing: give ())
+	G->vr_eh_flags = 0.0f;
+	G->vr_ee_target = G->world;
+	G->vr_eh_ahead = G->vr_eh_down = G->vr_eh_along = G->vr_eh_part = 0.0f;
+	G->vr_et_m = G->world;
+	Cvar_Set ("vr_embed", "1");
+	Cvar_Set ("vr_hit_stagger", "0");
+	Cvar_Set ("vr_melee_push", "0");
+	Cbuf_AddText ("-grabmain\n-graboff\nvr_mock_hand main\nvr_mock_hand off\nvr_mock_hand_to_absolute 1\n");
+	qc::VR_ET_To (0.0f);
+	Con_Printf ("stuckaway: case %d: %s, %s\n",
+	            ws.away.index,
+	            wayNames[static_cast<int> (now ().way)],
+	            handNames[static_cast<int> (now ().hands)]);
+	to (Step::Stab);
+}
+
+void nextCase ()
+{
+	ws.away.tries = 0;
+	if (++ws.away.index >= ws.away.last)
+	{
+		--ws.away.index;
+		verdict ();
+		return;
+	}
+	setUp ();
+}
+
+// a set-up that did not come out as the case wants: made again
+bool again ()
+{
+	if (++ws.away.tries >= mostTries)
+		return false;
+	setUp ();
+	return true;
+}
+
+// the off hand brought to the main hand's place and closed there
+void offToMain ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	char cmd[128];
+	q_snprintf (cmd,
+	            sizeof (cmd),
+	            "vr_mock_hand_glide 0\nvr_mock_hand_to off %g %g %g\n+graboff\n",
+	            p->handpos.x,
+	            p->handpos.y,
+	            p->handpos.z);
+	Cbuf_AddText (cmd);
+}
+
+void stabFrame ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const float was = G->vr_et_s;
+	const float done = qc::VR_EH_Blow (now ().wid, stabSpeed, 0.0f, 0.0f, G->time - G->vr_et_t0);
+	if (was == 0.0f && G->vr_et_m != G->world)
+	{
+		G->vr_et_m.set (&qfields::health, gruntHealth);
+		ws.away.grunt = G->vr_et_m.ofs ();
+	}
+	if (was == 1.0f && G->vr_et_s == 2.0f)
+		give ();
+	if (done == 0.0f)
+		return;
+	const Ent w = qc::VR_EH_Blade (p);
+	if (!w)
+	{
+		if (again ())
+			return;
+		say ("stabbed in, it sticks and the hand holds it", false);
+		nextCase ();
+		return;
+	}
+	ws.away.stuck[1] = w.ofs ();
+	if (now ().hands != Hands::Main)
+		offToMain ();
+	to (Step::Settle);
+}
+
+void leave ();
+
+void settleFrame ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const Ent w (ws.away.stuck[1]);
+	const Hands h = now ().hands;
+	if (ws.away.frames == settleFrames / 2 && h != Hands::Main && !ws.away.second)
+	{
+		qc::VR_Embed_TakeHand (w, p, handOff);
+		if (h == Hands::Off || h == Hands::Pair)
+			qc::VR_Embed_DropHand (w, handMain, Str::engine ("the test: the off hand's now"));
+	}
+	if (ws.away.frames < settleFrames)
+		return;
+	if (h == Hands::Pair && !ws.away.second)
+	{
+		// (the off hand has the first one stuck: the second into the same grunt by the main hand)
+		ws.away.second = true;
+		ws.away.stuck[0] = ws.away.stuck[1];
+		G->vr_ee_target = Ent (ws.away.grunt);
+		// (the grunt has shifted on the first blade: you stand as far from him as at the first)
+		const glm::vec3 at = G->vr_ee_target->origin;
+		glm::vec3 way = at - p->origin;
+		way.z = 0.0f;
+		const glm::vec3 beside = at - qbi::normalize (way) * stabFrom;
+		G->vr_eh_home = glm::vec3 (beside.x, beside.y, ws.away.home.z);
+		G->vr_eh_part = 1.0f; // (its head: the first is in the way at its chest)
+		Cbuf_AddText ("-grabmain\nvr_mock_hand main\n");
+		qc::VR_ET_To (0.0f);
+		to (Step::Stab);
+		return;
+	}
+	const bool main = holdsStuck (handMain), off = holdsStuck (handOff);
+	const int bits = handBits ();
+	const bool set = main == ((bits & bitMain) != 0) && off == ((bits & bitOff) != 0);
+	if (!set && again ())
+		return;
+	say ("set up: stuck in him, held so", set);
+	if (now ().hands == Hands::Off)
+	{
+		ws.away.stuck[0] = ws.away.stuck[1];
+		Cbuf_AddText ("-grabmain\nvr_mock_hand main\n");
+	}
+	leave ();
+}
+
+// what the case does with it held in him
+void leave ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const Ent w (ws.away.stuck[now ().hands == Hands::Off ? 0 : 1]);
+	switch (now ().way)
+	{
+		case Way::Held:
+			to (Step::Hold);
+			return;
+		case Way::Called:
+		case Way::Level:
+			// (called while the hand still holds it, then let go of)
+			Cbuf_AddText ("vr_magholster_return\n");
+			to (Step::Hold);
+			ws.away.frames = heldFrames - 36;
+			return;
+		case Way::Removed:
+			bi::remove (w);
+			to (Step::Arrive);
+			return;
+		case Way::Timeout:
+			qc::SetThrownWeaponTimeout (w, G->time + 0.5f);
+			G->deathmatch = 1.0f;
+			to (Step::Arrive);
+			return;
+		case Way::Teleport:
+			bi::makevectors (glm::vec3 (0.0f, p->angles.y, 0.0f));
+			qc::VR_EE_Teleport (p, G->v_forward * -250.0f);
+			// (the exit faces +x: thrown out that way, whatever the hands' weapons turned meanwhile)
+			say ("the teleporter throws you out the way it faces", p->velocity.x > 299.0f && p->velocity.y == 0.0f);
+			to (Step::Arrive);
+			return;
+		case Way::Portal:
+		{
+			// (what the engine calls as you go through one: portalCrossed, 20 units on from the body)
+			const glm::vec3 from = p->origin;
+			bi::makevectors (glm::vec3 (0.0f, p->angles.y, 0.0f));
+			bi::setorigin (p, from - G->v_forward * 20.0f);
+			qc::VR_Carry_Teleported (p, from);
+			to (Step::Arrive);
+			return;
+		}
+		case Way::Gate:
+			ws.away.body = p->origin;
+			to (Step::Walk);
+			return;
+		case Way::Change:
+			if (now ().gib)
+			{
+				// (out into the hand; then a gib on the blade)
+				qc::VR_Embed_Free (w, Str::engine ("the test: pulled out"));
+				G->self = p;
+				const Ent g = bi::spawn ();
+				g.set (&qfields::classname, Str::engine ("gib"));
+				bi::setmodel (g, Str::engine ("progs/gib1.mdl"));
+				bi::setorigin (g, p->handpos);
+				g.set (&qfields::vr_gib, 1.0f);
+				qc::VR_Skewer_Take (g, p, handMain);
+			}
+			Cbuf_AddText ("changelevel vrtesthall\n");
+			to (Step::Loading);
+			return;
+		case Way::Save:
+			Cbuf_AddText ("save stuckaway_test\n");
+			to (Step::Loading);
+			return;
+		case Way::Restart:
+			Cbuf_AddText ("restart\n");
+			to (Step::Loading);
+			return;
+		case Way::Death:
+			p.set (&qfields::flags, (float)((int)p->flags & ~64));
+			p.set (&qfields::health, -1.0f);
+			to (Step::Arrive);
+			return;
+	}
+}
+
+// what must be so after any of them
+void checkLeft (int want, bool inHands)
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const Count c = count ();
+	const Ent m (ws.away.grunt);
+	Con_Printf (
+	    "stuckaway: case %d: %d in the hands (main %d, off %d), %d in holsters, %d props (%d stuck); stuck in the "
+	    "hands %d %d\n",
+	    ws.away.index,
+	    c.hands,
+	    c.main,
+	    c.off,
+	    c.holsters,
+	    c.props,
+	    c.stuck,
+	    holdsStuck (handOff),
+	    holdsStuck (handMain));
+	say (want == 1   ? "the weapon is there once"
+	     : want == 0 ? "the weapon is gone"
+	                 : "both weapons are there once",
+	     c.all () == want);
+	if (inHands)
+	{
+		const int bits = handBits ();
+		const bool main = now ().hands == Hands::Both ? c.main || c.off : c.main == ((bits & bitMain) != 0);
+		const bool off = now ().hands == Hands::Both ? true : c.off == ((bits & bitOff) != 0);
+		say ("in the hand that held it", main && off && c.stuck == 0);
+	}
+	say ("no hand is left busy",
+	     !holdsStuck (handMain) && !holdsStuck (handOff) && (c.main || qc::VR_Hand_Free (p, handMain, 0.0f) != 0.0f) &&
+	         (c.off || qc::VR_Hand_Free (p, handOff, 0.0f) != 0.0f));
+	if (ws.away.grunt && !ws.away.changed && !m.ed ()->free)
+	{
+		// (-1: no such hold)
+		say ("no hold is left on the body",
+		     qc::ragdolltug (m, p, handMain, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6)) < 0.0f &&
+		         qc::ragdolltug (m, p, handOff, 1.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6)) < 0.0f);
+	}
+}
+
+void holdFrame ()
+{
+	QCPP_VM ();
+	if (G->vr_et_m != G->world && G->vr_et_m->health > 0.0f)
+		G->vr_et_m.set (&qfields::health, gruntHealth);
+	if (ws.away.frames == 30 && now ().way == Way::Held)
+	{
+		// (killed on the blade: the reported ragdoll. The hold goes on in the corpse.)
+		const Ent m (ws.away.grunt);
+		const Ent p (ws.away.player);
+		m.set (&qfields::health, 1.0f);
+		qc::T_Damage (m, p, p, 5.0f);
+	}
+	if (ws.away.frames < heldFrames)
+		return;
+	const Ent w (ws.away.stuck[now ().hands == Hands::Off ? 0 : 1]);
+	const bool there = !w.ed ()->free && !ZA_STRCMP (w->classname.c_str (), "thrown_weapon");
+	const int bits = handBits ();
+	Con_Printf ("stuckaway: case %d: held on: %s, stuck %g, hands %g, its flight %g\n",
+	            ws.away.index,
+	            there ? "there" : "gone",
+	            w->vr_stick_kind,
+	            w->vr_hold_hands,
+	            w->vr_mag_fly);
+	say ("held in him, the holster does not call it back",
+	     there && qc::VR_AxeStick_IsStuck (w) != 0.0f && w->vr_mag_fly == 0.0f && (int)w->vr_hold_hands == bits);
+	Cbuf_AddText ("-grabmain\n-graboff\n");
+	to (Step::Home);
+}
+
+void homeFrame ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const float hs = qc::VR_FlatHolster_Hotspot (boundSlot);
+	if (ws.away.frames == 4 && now ().way != Way::Held)
+		Cbuf_AddText ("vr_magholster_return\n");
+	if (qc::getHolsterWeapon (p, hs) != now ().wid && ws.away.frames < homeFrames)
+		return;
+	const Count c = count ();
+	say ("let go of, it comes home to its holster", c.holsters == 1 && c.props == 0);
+	if (now ().way == Way::Level)
+	{
+		Cbuf_AddText ("changelevel vrtesthall\n");
+		to (Step::Loading);
+		return;
+	}
+	checkLeft (1, false);
+	const Ent m (ws.away.grunt);
+	ws.away.body = m->origin;
+	bi::makevectors (glm::vec3 (0.0f, p->angles.y, 0.0f));
+	bi::setorigin (p, p->origin - G->v_forward * stepAway);
+	to (Step::Body);
+}
+
+void bodyFrame ()
+{
+	QCPP_VM ();
+	if (ws.away.frames < 72)
+		return;
+	const Ent m (ws.away.grunt);
+	const float went = m.ed ()->free ? 0.0f : qbi::vlen (m->origin - ws.away.body);
+	Con_Printf ("stuckaway: case %d: the body went %.1f units as you went %.0f\n", ws.away.index, went, stepAway);
+	say ("the body does not follow you", went < bodyStays);
+	nextCase ();
+}
+
+// backwards into the gate behind you, till it has carried you
+void walkFrame ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const float went = qbi::vlen (p->origin - ws.away.body);
+	ws.away.body = p->origin;
+	if (went > gateFar)
+	{
+		Con_Printf ("stuckaway: case %d: through the gate at frame %d, %.0f units off\n", ws.away.index, ws.away.frames, went);
+		say ("the gate carries you", true);
+		p.set (&qfields::velocity, glm::vec3 (0.0f));
+		to (Step::Arrive);
+		return;
+	}
+	// (270: the way in is +y)
+	p.set (&qfields::velocity, glm::vec3 (0.0f, gateWalk, p->velocity.z));
+	if (ws.away.frames > 72 * 3)
+	{
+		say ("the gate carries you", false);
+		nextCase ();
+	}
+}
+
+void arriveFrame ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const Way way = now ().way;
+	if (ws.away.frames < (way == Way::Timeout ? 72 : arriveFrames * 2))
+		return;
+	const Ent w (ws.away.stuck[now ().hands == Hands::Off ? 0 : 1]);
+	if (way == Way::Timeout)
+	{
+		G->deathmatch = 0.0f;
+		say ("a held stuck weapon outlives the thrown weapons' timeout",
+		     !w.ed ()->free && (int)w->vr_hold_hands == handBits ());
+		qc::VR_Embed_DropHands (w, Str::engine ("test"));
+	}
+	else if (way == Way::Death)
+	{
+		say ("its holder dead, it stays in him, no hand on it",
+		     !w.ed ()->free && qc::VR_AxeStick_IsStuck (w) != 0.0f && w->vr_hold_hands == 0.0f);
+		checkLeft (1, false);
+		p.set (&qfields::health, 100.0f);
+		p.set (&qfields::deadflag, 0.0f);
+	}
+	else
+		checkLeft (way == Way::Removed           ? 0
+		           : now ().hands == Hands::Pair ? 2
+		                                         : 1,
+		           way == Way::Teleport || way == Way::Portal || way == Way::Gate);
+	nextCase ();
+}
+
+void landedFrame ()
+{
+	QCPP_VM ();
+	const Way way = now ().way;
+	if (ws.away.frames < arriveFrames)
+		return;
+	const Count c = count ();
+	const int want = now ().hands == Hands::Pair ? 2 : 1;
+	if (way == Way::Level)
+	{
+		checkLeft (1, false);
+		say ("in its holster", c.holsters == 1);
+	}
+	else if (way == Way::Save)
+	{
+		// (held on in the body as saved, or let go of in it, or out in the hand: there once, and no hand stuck to nothing)
+		const Ent p (ws.away.player);
+		bool sound = true;
+		for (int hand = 0; hand < 2; ++hand)
+			sound = sound && (!holdsStuck (static_cast<float> (hand)) ||
+			                  qc::VR_Hand_BusyHolds (p, static_cast<float> (hand), G->IID_WETSUIT_) != 0.0f);
+		Con_Printf ("stuckaway: case %d: loaded: %d in the hands, %d in holsters, %d props (%d stuck), stuck in the hands %d %d\n",
+		            ws.away.index,
+		            c.hands,
+		            c.holsters,
+		            c.props,
+		            c.stuck,
+		            holdsStuck (handOff),
+		            holdsStuck (handMain));
+		say (want == 1 ? "the weapon is there once" : "both weapons are there once", c.all () == want);
+		say ("a hand on it holds what is there", sound);
+	}
+	else if (way == Way::Restart)
+	{
+		say ("nothing of it left behind", c.props == 0);
+		say ("no hand is left busy", !holdsStuck (handMain) && !holdsStuck (handOff));
+	}
+	else
+		checkLeft (want, true);
+	nextCase ();
+}
+
+void begin ()
+{
+	QCPP_VM ();
+	const int first = static_cast<int> (Cvar_VariableValue ("scratch1"));
+	const int many = static_cast<int> (Cvar_VariableValue ("scratch2"));
+	const Ent p (ws.away.player);
+	ws.away.index = first >= 0 && first < caseCount ? first : 0;
+	const int end = ws.away.index < caseCount - gateCases ? caseCount - gateCases : caseCount;
+	ws.away.last = many > 0 && ws.away.index + many < end ? ws.away.index + many : end;
+	ws.away.began = true;
+	ws.away.home = p->origin;
+	setUp ();
+}
+
+void start ()
+{
+	qc::VR_Test_BeginFlags (Str::engine ("stuckaway"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
+	ws.away = Test {};
+	to (Step::Waiting);
+}
+
+void frame ()
+{
+	if (ws.away.step == Step::Idle)
+		return;
+	QCPP_VM ();
+	ws.away.over = ws.away.over || G->time < ws.away.lastTime; // (the clock starts over: another map, or a save's)
+	ws.away.lastTime = G->time;
+	ws.away.frames++;
+	if (++ws.away.caseFrames > giveUp)
+	{
+		say ("timed out", false);
+		Con_Printf ("stuckaway: case %d timed out at step %d\n", ws.away.index, static_cast<int> (ws.away.step));
+		ws.away.caseFrames = 0;
+		if (!ws.away.player || !ws.away.began)
+		{
+			counters ();
+			ws.away = Test {};
+			qc::VR_Test_Verdict ();
+			return;
+		}
+		const Ent was = G->self;
+		G->self = Ent (ws.away.player);
+		nextCase ();
+		G->self = was;
+		return;
+	}
+	if (!(svs.maxclients >= 1 && svs.clients[0].active && svs.clients[0].spawned))
+		return;
+	ws.away.player = Ent (EDICT_TO_PROG (EDICT_NUM (1))).ofs ();
+	const Ent was = G->self;
+	G->self = Ent (ws.away.player);
+	switch (ws.away.step)
+	{
+		case Step::Waiting:
+			begin ();
+			break;
+		case Step::Loading:
+			if (now ().way == Way::Save && !ws.away.over && ws.away.frames == 30)
+				Cbuf_AddText ("load stuckaway_test\n"); // (30 frames on: the clock is seen to go back)
+			if (ws.away.over)
+			{
+				ws.away.changed = true;
+				to (Step::Landed);
+			}
+			break;
+		case Step::Stab:
+			qc::VR_PE_HoldStill ();
+			stabFrame ();
+			break;
+		case Step::Settle:
+			qc::VR_PE_HoldStill ();
+			settleFrame ();
+			break;
+		case Step::Hold:
+			qc::VR_PE_HoldStill ();
+			holdFrame ();
+			break;
+		case Step::Home:
+			homeFrame ();
+			break;
+		case Step::Walk:
+			walkFrame ();
+			break;
+		case Step::Arrive:
+			arriveFrame ();
+			break;
+		case Step::Landed:
+			landedFrame ();
+			break;
+		case Step::Body:
+			bodyFrame ();
+			break;
+		case Step::Idle:
+			break;
+	}
+	G->self = was;
+}
+
+} // namespace stuckaway
 } // namespace
 
 namespace qc
@@ -770,6 +1605,16 @@ void VR_WpnStateTest_Frame ()
 	else if (ws.step == Step::HolsterOpen || ws.step == Step::HolsterShut)
 		holsterFrame ();
 	G->self = was;
+}
+
+void VR_StuckAwayTest_Start ()
+{
+	stuckaway::start ();
+}
+
+void VR_StuckAwayTest_Frame ()
+{
+	stuckaway::frame ();
 }
 } // namespace qc
 #endif // QVR_TESTS

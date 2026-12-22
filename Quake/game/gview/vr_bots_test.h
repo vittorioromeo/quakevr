@@ -25,7 +25,9 @@ struct qgv_vr_bots_test
 	float VR_ATT_DAGGER_; // 618
 	int _619[1];
 	float FL_CLIENT_; // 620
-	int _621[36];
+	int _621[5];
+	float FL_ONGROUND_; // 626
+	int _627[30];
 	glm::vec3 VEC_HULL_MIN_; // 657
 	glm::vec3 VEC_HULL_MAX_; // 660
 	int _663[782];

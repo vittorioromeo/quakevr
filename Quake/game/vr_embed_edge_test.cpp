@@ -260,18 +260,51 @@ void VR_EE_NextCase (Ent self)
 	// };
 }
 
+namespace
+{
+constexpr float mostStabs = 4.0f; // stabs a case may take
+} // namespace
+
 // vr_embed_edge_test.qc:63
 void VR_EE_Stab (float xSpeed, float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EE_Stab);
 	float t0, t1;
+	// (its grunt in front of the headset: in VR .angles is the main hand's aim, wherever the last case left it, and a stab
+	// to the side or behind misses more often)
+	if (G->vr_et_s == 0.0f)
+		G->self.set (&qfields::angles, glm::vec3 (0.0f, G->self->v_viewangle.y, 0.0f));
+	if (G->vr_et_s == 3.0f && (G->vr_et_case == 8.0f || G->vr_et_case == 9.0f))
+	{
+		// (the hand drawn back waits here for a moment: a staggering or falling body has moved on meanwhile, and the
+		// thrust went by it. The thrust is VR_EH_Blow's own: 10 units past the target.)
+		const Ent b = qc::VR_Blow (G->self, G->TRUE_);
+		const glm::vec3 line = b->mh_far - b->mh_grip;
+		const glm::vec3 end = qc::VR_EH_Target (G->vr_et_m) - line + (G->vr_eh_fw * 10.0f);
+		if (const glm::vec3 moved = end - G->vr_eh_end; qbi::vlen (moved) > 0.5f)
+		{
+			G->vr_eh_end = end;
+			G->vr_eh_start = G->vr_eh_start + moved;
+			qc::VR_EH_HandTo (G->vr_eh_start, 0.0f);
+		}
+	}
 	// if(VR_EH_Blow(WID_SWORD, xSpeed, 0, FALSE, t))
 	t0 = qc::VR_EH_Blow (13.0f, xSpeed, 0.0f, G->cVR_OffHand, t) != 0.0f;
 	if (QI (t0))
 	{
 		// vr_et_w = VR_EH_Blade();
 		G->vr_et_w = qc::VR_EH_Blade (game::self ());
+		if (const float tries = E (G->vr_et_m)->count + 1.0f;
+		    G->vr_et_w == G->world && tries < mostStabs && E (G->vr_et_m)->health > 0.0f)
+		{
+			G->vr_et_m.set (&qfields::count, tries); // (no monster's own: a new body starts at 0)
+			// (a mock stab may miss, a body on its feet or going down: the same body again)
+			Con_Printf ("embededge: case %g: stab %g missed, once more\n", G->vr_et_case, tries);
+			G->vr_ee_target = G->vr_et_m;
+			qc::VR_ET_To (0.0f);
+			return;
+		}
 		// VR_Test_Check(vr_et_w != world, sprintf("case %g: stuck (holds %g)", vr_et_case, VRGetEntWeapon(self, cVR_MainHand)));
 		t0 = G->vr_et_w != G->world;
 		t1 = E (G->self)->weapon;
@@ -1609,6 +1642,9 @@ void VR_EE_Scene ()
 		                         F (OFS_RETURN)));
 		// bprint("embedsave: ready\n");
 		bi::bprint (qstr::embedsave_ready_nl);
+		// (player11: the script's own alias, to save and load: a script waiting for the line above holds up the test's
+		// commands too, its grip never closed: alias embed_ready "save x;wait10;load x;wait60;vr_embed_test 15")
+		bi::localcmd (Str::engine ("embed_ready\n"));
 		// vr_et_on = 0;
 		G->vr_et_on = 0.0f;
 	}

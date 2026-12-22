@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -32,7 +33,7 @@ extern cvar_t vr_reload_mag_collide;
 extern cvar_t vr_reload_battery_sparks;
 extern cvar_t vr_reload_battery_smoke_time;
 extern cvar_t vr_reload_insert_time;
-extern cvar_t vr_reload_ssg_break;
+extern PrefCvar vr_reload_ssg_break;
 extern cvar_t vr_reload_ssg_open_angle;
 extern cvar_t vr_reload_ssg_open_flick;
 extern cvar_t vr_reload_ssg_pry;
@@ -55,7 +56,7 @@ extern cvar_t vr_reload_eject_button;
 extern cvar_t vr_reload_contact;
 extern cvar_t vr_reload_contact_leniency;
 extern cvar_t vr_reload_eject_cooldown;
-extern cvar_t vr_reload_front;
+extern PrefCvar vr_reload_front;
 extern cvar_t vr_reload_front_angle;
 extern cvar_t vr_reload_pouch_shot;
 extern cvar_t vr_reload_pouch_sshot;

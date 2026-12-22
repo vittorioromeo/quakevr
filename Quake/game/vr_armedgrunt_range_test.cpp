@@ -681,7 +681,7 @@ void VR_AGRG_Frame ()
 		// vr_agrg_keepw2 = p.weapon2;
 		G->vr_agrg_keepw2 = E (p)->weapon2;
 		// vr_agrg_keepgrip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_agrg_keepgrip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_agrg_keepgrip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// vr_agrg_w = (one >= 1 && one <= VR_AGRG_N) ? one - 1 : 0;

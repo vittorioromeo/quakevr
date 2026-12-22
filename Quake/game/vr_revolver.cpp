@@ -1482,7 +1482,7 @@ float VR_Revolver_LoadInto (float xGunHand, Ent xRound, float xHeld)
 	t4 = E (xRound)->vr_ammo_count >= 2.0f;
 	if (QI (t4))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_revolver_shell_pairs);
+		F (OFS_RETURN) = bi::clientpref (G->self, G->cvarh_vr_revolver_shell_pairs);
 	}
 	if (t4 && F (OFS_RETURN))
 	{

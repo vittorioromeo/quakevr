@@ -1127,13 +1127,13 @@ extern "C" int VR_PortalReachMove(
     VectorCopy(mins, slo);
     VectorCopy(maxs, shi);
     VectorCopy(end, sb);
-    trace_t     here = SV_MovePortalHalf(sa, slo, shi, sb, type, player, plane);
+    trace_t     here = SV_MovePortalHalf(sa, slo, shi, sb, type, player, plane, PORTAL_BODY_NONE);
     const float destPlane[4]{exit.normal.x, exit.normal.y, exit.normal.z, exit.dist};
-    trace_t     there   = destHalf(sd, carried(sd, a), carried(sd, b), mins, maxs, type, player, destPlane);
-    const bool  destHit = there.startsolid || (!here.startsolid && there.fraction < here.fraction);
-    *result             = destHit ? there : here;
-    result->startsolid  = here.startsolid || there.startsolid;
-    result->allsolid    = here.allsolid || there.allsolid;
+    trace_t there = destHalf(sd, carried(sd, a), carried(sd, b), mins, maxs, type, player, destPlane, PORTAL_BODY_NONE);
+    const bool destHit = there.startsolid || (!here.startsolid && there.fraction < here.fraction);
+    *result            = destHit ? there : here;
+    result->startsolid = here.startsolid || there.startsolid;
+    result->allsolid   = here.allsolid || there.allsolid;
     if (destHit)
     {
         const glm::vec3 n = glm::transpose(sd.turn) * vec(there.plane.normal);

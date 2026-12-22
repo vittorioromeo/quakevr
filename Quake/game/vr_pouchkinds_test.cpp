@@ -66,7 +66,8 @@ Ent pkHeld (const Ent& p, const Ent& r)
 bool pkTouch (const Ent& p, float upCm, float deg)
 {
 	QCPP_VM ();
-	const float n = qc::VR_Reload_PouchMagCount (pkWidNailgun,
+	const float n = qc::VR_Reload_PouchMagCount (p,
+	                                             pkWidNailgun,
 	                                             qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (p),
 	                                                                                   qc::VR_Reload_KindAid (Ent (p),
 	                                                                                                          pkHandMain,

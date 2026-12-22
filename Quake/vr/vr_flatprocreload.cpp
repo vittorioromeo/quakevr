@@ -820,8 +820,8 @@ void measureDest(int g, const Reload& r)
     const auto empty = [&](int i) { return ((bits >> (2 * (i % rvChambers))) & 3) == 0; };
     const int  ent   = ps().trip.on ? carriedEnt(ps().trip.free) : 0;
     const qmodel_t* inHand = ent > 0 && ent < cl.num_entities ? cl_entities[ent].model : nullptr;
-    const bool      pair   = inHand ? ZA_STRSTR(inHand->name, "pair") != nullptr : vr_revolver_shell_pairs.value != 0.f;
-    int             first = -1, second = -1;
+    const bool pair = inHand ? ZA_STRSTR(inHand->name, "pair") != nullptr : vr_revolver_shell_pairs.ofThisSeat() != 0.f;
+    int        first = -1, second = -1;
     for (int i = 0; i < rvChambers && second < 0; i++)
     {
         if (empty(i) && pair && empty(i + 1))
@@ -1385,10 +1385,13 @@ void target(const hands::State& s,
             rot = s.rot[f] + mirrorRot(k.handRot, side);
             return;
         case Target::Pouch:
-            pos = body::ammoPouchPosition(s) + fromBody({k.handOfs.x, side * k.handOfs.y, k.handOfs.z}, s.bodyYaw);
-            ps().tracePouch = toBody(body::ammoPouchPosition(s) - s.playerOrigin, s.bodyYaw); // (the posetrace's)
-            rot             = glm::vec3{0.f, s.bodyYaw, 0.f} + mirrorRot(k.handRot, side);
+        {
+            const glm::vec3 pouch = body::ammoPouchPosition(s);
+            pos                   = pouch + fromBody({k.handOfs.x, side * k.handOfs.y, k.handOfs.z}, s.bodyYaw);
+            ps().tracePouch       = toBody(pouch - s.playerOrigin, s.bodyYaw); // (the posetrace's)
+            rot                   = glm::vec3{0.f, s.bodyYaw, 0.f} + mirrorRot(k.handRot, side);
             return;
+        }
         case Target::Mouth:
         case Target::Dest:
         {
@@ -2526,7 +2529,7 @@ const char* lockItemModelFor(int rid)
         case WID_PROXIMITY_GUN:
             return "progs/proxbomb.mdl";
         case WID_REVOLVER:
-            return vr_revolver_shell_pairs.value != 0.f ? "progs/vr_shell_pair.mdl" : "progs/vr_shell_live.mdl";
+            return vr_revolver_shell_pairs.ofThisSeat() != 0.f ? "progs/vr_shell_pair.mdl" : "progs/vr_shell_live.mdl";
         default:
             return "progs/vr_shell_pair.mdl";
     }

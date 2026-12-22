@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -27,7 +28,7 @@ extern cvar_t vr_revolver_eject_rod;
 extern cvar_t vr_revolver_eject_rod_reach;
 extern cvar_t vr_revolver_eject_rod_speed;
 extern cvar_t vr_revolver_spent_first;
-extern cvar_t vr_revolver_shell_pairs;
+extern PrefCvar vr_revolver_shell_pairs;
 extern cvar_t vr_revolver_spin;
 extern cvar_t vr_revolver_spin_speed;
 extern cvar_t vr_revolver_twirl_debug;

@@ -5559,7 +5559,7 @@ void flatTest_f()
                           flatTest.crouchDrop;
     if (flatTest.wall)
     {
-        flatTest.flatRopeWas = vr_flat_rope.value;
+        flatTest.flatRopeWas = vr_flat_rope.ofThisSeat();
         Cvar_SetValueQuick(&vr_flat_rope, 0.f);
     }
     flatTest.shots       = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "shots");
@@ -6265,7 +6265,7 @@ void fallTest_f()
     fallTest.only        = Cmd_Argc() > 3 ? Q_atoi(Cmd_Argv(3)) : -1;
     edict_t* player      = firstPlayer();
     fallTest.flat        = player && hull::isFlat(player);
-    fallTest.flatRopeWas = vr_flat_rope.value;
+    fallTest.flatRopeWas = vr_flat_rope.ofThisSeat();
     fallTest.stage       = 1;
 }
 

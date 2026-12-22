@@ -1147,7 +1147,7 @@ void VR_NailPistol_TestFrame ()
 		// VR_Test_Begin("nphaste");
 		qc::VR_Test_Begin (qstr::nphaste);
 		// vr_nph_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_nph_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_nph_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// vr_npt_player.flags = vr_npt_player.flags | FL_NOTARGET;
@@ -1206,7 +1206,7 @@ void VR_NailPistol_TestFrame ()
 		// vr_npa_spread = cvar_hget(cvarh_vr_nailpistol_spread);
 		G->vr_npa_spread = qbi::cvar_hget (G->cvarh_vr_nailpistol_spread);
 		// vr_npa_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_npa_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_npa_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_nailpistol_spread", "0");
 		bi::cvar_set (qstr::vr_nailpistol_spread, qstr::n0);
 		// cvar_set("vr_weapon_grip_mode", "1");
@@ -1334,7 +1334,7 @@ void VR_NailPistol_TestFrame ()
 		// localcmd("tune vr_nailpistol_slide_delay 0\n"); // (steps 1-12: the rack at once, as before the delay; step 13: 0.25)
 		bi::localcmd (qstr::tune_vr_nailpistol_slide_delay_0);
 		// vr_npt_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_npt_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_npt_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// vr_npt_notarget = (vr_npt_player.flags & FL_NOTARGET) != 0;
@@ -1738,7 +1738,7 @@ void VR_NailPistol_TestFrame ()
 		// float vb5 = p.vrbits0;
 		vb5 = E (p)->vrbits0;
 		// float pullWas = cvar_hget(cvarh_vr_nailpistol_mag_pull);
-		pullWas = qbi::cvar_hget (G->cvarh_vr_nailpistol_mag_pull);
+		pullWas = bi::hostpref (G->cvarh_vr_nailpistol_mag_pull);
 		// entity os5 = self;
 		os5_77518 = G->self.ofs ();
 		// self = p;

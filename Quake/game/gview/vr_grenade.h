@@ -72,7 +72,7 @@ struct qgv_vr_grenade
 	float cvarh_vr_grenade_shoot_pad; // 2744
 	int _2745[9];
 	float cvarh_vr_handgrenade; // 2754
-	float cvarh_vr_handgrenade_arm; // 2755
+	game::PrefHandle cvarh_vr_handgrenade_arm; // 2755
 	int _2756[311];
 	float cvarh_vr_ogre_aim_height; // 3067
 	int _3068[1170];

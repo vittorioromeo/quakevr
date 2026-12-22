@@ -208,7 +208,7 @@ Ent VR_GFT_Launch (Ent p)
 		// g.velocity = '0 0 0';
 		Ent (g_).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VR_HandGrenade_Arm(g, cVR_MainHand, "the test's pin");
-		qc::VR_HandGrenade_Arm (Ent (g_), G->TRUE_, qstr::the_test_s_pin);
+		qc::VR_HandGrenade_Arm (p, Ent (g_), G->TRUE_, qstr::the_test_s_pin);
 		// return g;
 		return Ent (g_);
 	}

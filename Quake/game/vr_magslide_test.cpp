@@ -312,7 +312,7 @@ void VR_MagSlide_TestFrame ()
 		// vr_mst_mode1 = cvar_hget(cvarh_vr_reload_mode_nail);
 		G->vr_mst_mode1 = qbi::cvar_hget (G->cvarh_vr_reload_mode_nail);
 		// vr_mst_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_mst_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_mst_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// vr_mst_eject0 = cvar_hget(cvarh_vr_nailpistol_mag_eject_time);
 		G->vr_mst_eject0 = qbi::cvar_hget (G->cvarh_vr_nailpistol_mag_eject_time);
 		// vr_mst_seat0 = cvar_hget(cvarh_vr_nailpistol_mag_seat_time);

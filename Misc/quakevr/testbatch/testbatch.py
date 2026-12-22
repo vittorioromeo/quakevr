@@ -376,7 +376,8 @@ class Batch:
     def __init__(self, agent, name):
         self.agent = agent
         tree = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-        self.dir = os.path.join(tree, "scratch", "testbatch", name)
+        lane = os.environ.get("QVR_LANE", "")  # (a lane its own folder, as testbatch.sh's)
+        self.dir = os.path.join(tree, "scratch", "testbatch", name + (".lane" + lane if lane else ""))
         os.makedirs(self.dir, exist_ok=True)
         for f in os.listdir(self.dir):
             if re.match(r"^(case_\d+\.args|out_\d+\.txt)$", f):
@@ -446,7 +447,7 @@ def run_sh(agent, args, exclusive=False):
             used.add(n)
             if n in b.outs:
                 return b.outs[n]
-        solo = Batch(agent, os.path.basename(b.dir) + "_solo")
+        solo = Batch(agent, os.path.basename(b.dir).split(".lane")[0] + "_solo")
         solo.case(args)
         solo.run()
         return solo.output(1)

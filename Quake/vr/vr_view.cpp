@@ -659,7 +659,7 @@ bool ammoFollowsRoundsHere(const qmodel_t* model)
         return false;
     }
     const bool launcher = gun == AmmoGun::Grenade || gun == AmmoGun::Rocket;
-    if (launcher && vr_reload_front.value == 0.f)
+    if (launcher && vr_reload_front.ofThisSeat() == 0.f)
     {
         return false; // (the launchers loaded at the muzzle only with vr_reload_front: else they reload at the hips)
     }
@@ -751,7 +751,7 @@ ClientStamp           rvPrinted;                // (setupRevolverParts' debug pr
 [[nodiscard]] bool ssgBreaks()
 {
     // (Flat-screen play: vr_flatreload.qc breaks it open after its shot, vr_flat_ssg_break.)
-    return (cl.stats[protocol::STAT_QVR_RELOADMODE] == 3 && vr_reload_ssg_break.value != 0.f) || flatplay::active();
+    return (cl.stats[protocol::STAT_QVR_RELOADMODE] == 3 && vr_reload_ssg_break.ofThisSeat() != 0.f) || flatplay::active();
 }
 
 // How far a super shotgun in the world (lying, thrown, carried as a prop) is drawn broken open, by its networked state:
@@ -1011,21 +1011,27 @@ namespace view_detail
 
 } // namespace view_detail
 
-void view::prepareWorldWeapons()
+void view::forEachPrecachedGun(const za::FunctionRef<void(qmodel_t* model, int slot)> visit)
 {
-    // As setupWorldWeapons' idleAttachments asks for them: each precached gun's button and screen anchors.
     for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
     {
-        const qmodel_t* model = cl.model_precache[i];
+        qmodel_t* model = cl.model_precache[i];
         if (model->type != mod_alias || !modelmeta::has(model, modelmeta::Trait::ViewWeapon))
         {
             continue;
         }
-        const int slot = weapons::slotForModel(model);
-        if (slot < 0)
+        if (const int slot = weapons::slotForModel(model); slot >= 0)
         {
-            continue;
+            visit(model, slot);
         }
+    }
+}
+
+void view::prepareWorldWeapons()
+{
+    // As setupWorldWeapons' idleAttachments asks for them: each precached gun's button and screen anchors.
+    forEachPrecachedGun([](qmodel_t* model, int slot)
+    {
         anchor::prepare(model, weapons::anchor(slot, Key::WpnButtonAnchor));
         anchor::prepare(model, weapons::anchor(slot, Key::WpnTextAnchor));
         kickcancel::prepare(model); // (its firing frames' kick fitted now, not as it is first drawn)
@@ -1034,7 +1040,7 @@ void view::prepareWorldWeapons()
             kickcancel::preparePart(viewModel(pumpBodyModelName), model);
             kickcancel::preparePart(viewModel(pumpModelName), model);
         }
-    }
+    });
 }
 
 void view::prepareModels()
@@ -1097,7 +1103,7 @@ void view::prepareModels()
     // The body's armour shells ("<body>#armor", agarmor::playerArmorModel): view::drawBody makes them as the body first
     // shows, armour or not, and that was the first frame's `view body` (40-70 ms). The body setupBody draws: the bare
     // forearms' with the jointed hands, as vr_body_bracers 0 asks.
-    if (qvr::body::mode() >= 1 && vr_player_plates.value != 0.f)
+    if (qvr::body::mode() >= 1 && vr_player_plates.ofThisSeat() != 0.f)
     {
         const int build = avatar::bodyBuild();
         qmodel_t* body  = bareForearms() ? viewModel(bodyModelName(build, true)) : nullptr;
@@ -2433,19 +2439,18 @@ void idleAttachments(
 // back, facing the body's surface there (straight back without the body), turned by vr_grenade_pouch_pitch/yaw/roll
 // about where the hand reaches for it (the holsters' axes: out, up, and the body's right as "outwards"). Frame 0 full
 // (you have rockets), 1 empty (flat); lit up while a hand is at it, as a holster is.
-void setupPouch(const hands::State& s)
+// `gear`: where the pouches are (setupPouches).
+void setupPouch(const hands::State& s, qmodel_t* model, const body::PouchPlaces& gear)
 {
     view::ViewEntity& ve = entities().pouch;
-    // Dead: not drawn, as the holsters and the ammo pouch (body::gearHiddenForDeath).
-    qmodel_t* const model = body::pouchEnabled() && !body::gearHiddenForDeath() ? viewModel("progs/vrpouch.mdl") : nullptr;
     if (!model)
     {
         ve.visible = false;
         return;
     }
-    body::HolsterPlate plate;
-    const glm::vec3    pos = body::pouchPosition(s, &plate);
-    glm::vec3          fwd, right, up;
+    const body::HolsterPlate& plate = gear.pouchPlate;
+    const glm::vec3           pos   = gear.pouch;
+    glm::vec3                 fwd, right, up;
     hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, up);
     glm::vec3 out       = plate.out != glm::vec3{0.f} ? plate.out : -fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
@@ -3836,23 +3841,19 @@ bool placePrlItem(int hand, const glm::vec3& pos, const glm::vec3& rot)
 namespace
 {
 
-[[gnu::noinline]] void setupAmmoPouch(const SeatStep* own, const hands::State& s)
+[[gnu::noinline]] void setupAmmoPouch(const SeatStep* own, const hands::State& s, qmodel_t* model, const body::PouchPlaces& gear)
 {
     view::ViewEntity& ve = entities().ammoPouch;
-    // (Placed even when not drawn, vr_ammo_pouch_show 0: it still works where it is, pouch reloading too.)
-    qmodel_t* const model = body::ammoPouchEnabled() && !body::gearHiddenForDeath()
-                                ? viewModel("progs/vrpouch_ammo.mdl")
-                                : nullptr;
-    ammoPouchPlaced()     = false;
+    ammoPouchPlaced()    = false;
     if (!model)
     {
         ve.visible = false;
         setupAmmoPouchItems(ve, false);
         return;
     }
-    body::HolsterPlate plate;
-    const glm::vec3    pos = body::ammoPouchPosition(s, &plate);
-    glm::vec3          fwd, right, up;
+    const body::HolsterPlate& plate = gear.ammoPlate;
+    const glm::vec3           pos   = gear.ammoPouch;
+    glm::vec3                 fwd, right, up;
     hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, up);
     glm::vec3 out       = plate.out != glm::vec3{0.f} ? plate.out : fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
@@ -3976,6 +3977,19 @@ namespace
                       0.1f * vr_ammo_pouch_counter_scale.value * k,
                       vr_weapon_screen.value != 0.f);
     }
+}
+
+// The two pouches on the belt, their places from one body solve. Dead: not drawn, as the holsters
+// (body::gearHiddenForDeath). The ammo pouch is placed even when not drawn (vr_ammo_pouch_show 0): it still works where
+// it is, pouch reloading too.
+void setupPouches(const SeatStep* own, const hands::State& s)
+{
+    const bool              hidden = body::gearHiddenForDeath();
+    qmodel_t* const         pouch  = body::pouchEnabled() && !hidden ? viewModel("progs/vrpouch.mdl") : nullptr;
+    qmodel_t* const         ammo = body::ammoPouchEnabled() && !hidden ? viewModel("progs/vrpouch_ammo.mdl") : nullptr;
+    const body::PouchPlaces gear = body::pouchPlaces(s, pouch != nullptr, ammo != nullptr);
+    setupPouch(s, pouch, gear);
+    setupAmmoPouch(own, s, ammo, gear);
 }
 
 // The rounds' box in the ammo pouch (view::ammoPouchRounds), in its model units (make_ammo_pouch.py: +x out of the
@@ -7412,8 +7426,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
                 entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;
             }
         }
-        setupPouch(s);
-        setupAmmoPouch(own, s);
+        setupPouches(own, s);
         setupPrlPair(s);
     }
     {

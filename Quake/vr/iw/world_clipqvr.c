@@ -15,7 +15,7 @@ static trace_t SV_ClipMoveToEntityQVR (edict_t *ent, vec3_t start, vec3_t mins, 
 	trace_t		trace;
 
 	if (clip->portalplane && VR_HullClipPortal (ent, start, clip->bspmins, clip->bspmaxs,
-		end, clip->portalplane, clip->portalturned, &trace))
+		end, clip->portalplane, clip->portalturned, NULL, NULL, &trace))
 		return trace;
 	// The carved world (vr/vr_geomod.cpp): a world move reaching a promoted box meets the world's brushes less the
 	// promoted ones (with the move's narrower box, if it has one)
@@ -122,6 +122,59 @@ static trace_t SV_ClipMoveToBoxEntityQVR (edict_t *touch, vec3_t mins, vec3_t ma
 	if (trace.fraction < 1 || trace.startsolid)
 		trace.ent = touch;
 	return trace;
+}
+
+/*
+==================
+SV_ClipMoveToPortalEntityQVR
+
+QVR: half of a move at a teleporter's gate (SV_MovePortalHalf) against an entity's box (not SOLID_BSP). A body's half
+meets it exactly where the whole body does in the room (SV_ClipMoveToBoxEntityQVR's boxes: a player's narrower one, a
+player's and a monster's bodies closer still): with its raw box, two bodies side by side were "in each other" as soon
+as one of them reached into a gate, and neither could move (docs/vr-port/ROUND28.md, player11).
+==================
+*/
+static qboolean SV_ClipMoveToPortalEntityQVR (edict_t *touch, const moveclip_t *clip, trace_t *trace)
+{
+	vec3_t		tmins, tmaxs, emins, emaxs, hullmins, hullmaxs, start_l, end_l;
+	edict_t		*mover = clip->passedict;
+	qboolean	narrow, enarrow, pair;
+	float		mid, half;
+	int			i;
+
+	narrow = clip->bodymove && VR_HullTouchBox (touch, mover, tmins, tmaxs);
+	if (!clip->bodymove || !clip->portalbody || !mover)
+		return VR_HullClipPortal (touch, clip->start, clip->bspmins, clip->bspmaxs, clip->end, clip->portalplane,
+			clip->portalturned, narrow ? tmins : NULL, narrow ? tmaxs : NULL, trace);
+	pair = VR_BodyContactHull (mover, touch, mover->v.mins, mover->v.maxs, hullmins, hullmaxs);
+	if (!pair)
+	{
+		enarrow = VR_HullEntBox (mover, mover->v.mins, mover->v.maxs, emins, emaxs);
+		VectorSubtract (narrow ? tmins : touch->v.mins, enarrow ? emaxs : mover->v.maxs, hullmins);
+		VectorSubtract (narrow ? tmaxs : touch->v.maxs, enarrow ? emins : mover->v.mins, hullmaxs);
+	}
+	// The box that the half (the body's box against the map, which the gate's plane cuts) meets in that hull
+	for (i = 0; i < 3; i++)
+	{
+		mid = (clip->bspmins[i] + clip->bspmaxs[i]) * 0.5f;
+		half = clip->portalturned ? clip->portalturned[9 + i] : (clip->bspmaxs[i] - clip->bspmins[i]) * 0.5f;
+		tmins[i] = hullmins[i] + mid + half;
+		tmaxs[i] = hullmaxs[i] + mid - half;
+		if (tmins[i] > tmaxs[i])
+			tmins[i] = tmaxs[i] = (tmins[i] + tmaxs[i]) * 0.5f;
+	}
+	if (!VR_HullClipPortal (touch, clip->start, clip->bspmins, clip->bspmaxs, clip->end, clip->portalplane,
+			clip->portalturned, tmins, tmaxs, trace))
+		return false;
+	VectorSubtract (clip->start, touch->v.origin, start_l);
+	VectorSubtract (clip->end, touch->v.origin, end_l);
+	if (pair && trace->startsolid && VR_BodyContactLetsOut (mover, touch, hullmins, hullmaxs, start_l, end_l))
+	{
+		memset (trace, 0, sizeof(trace_t));
+		trace->fraction = 1;
+		VectorCopy (clip->end, trace->endpos);
+	}
+	return true;
 }
 
 /*

@@ -50,6 +50,7 @@
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
 #include "vr_view.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -307,9 +308,13 @@ void locate(Slot& c)
     if (!lying(c.entity))
     {
         c.entity = 0;
-        for (int n = 1; n < cl.num_entities && !c.entity; n++)
+        for (const int n : entlists::here(ENTLIST_MODEL))
         {
-            c.entity = lying(n) ? n : 0;
+            if (lying(n))
+            {
+                c.entity = n;
+                break;
+            }
         }
     }
     if (c.entity)
@@ -884,9 +889,9 @@ bool returningToBelt(float ratio)
 void gearHover(int hand, bool active, bool& previous)
 {
     // Same preference and pulse envelope as VRHolsterHaptic and VR_Haptic_HolsterHover.
-    if (active && vr_holster_haptics.value == 1.f)
+    if (active && vr_holster_haptics.ofThisSeat() == 1.f)
         qvr::input::queueHaptic(hand, 0.f, 0.1f, 75.f, 0.02f);
-    else if (active && !previous && vr_holster_haptics.value == 2.f)
+    else if (active && !previous && vr_holster_haptics.ofThisSeat() == 2.f)
     {
         const float t = za::max(0.05f, vr_holster_haptic_time.value);
         qvr::input::queueHaptic(hand, 0.f, t * 0.45f, 80.f, 0.65f);

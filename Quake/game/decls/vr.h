@@ -363,7 +363,7 @@ void VR_HandGrenade_AmmoChanged (game::Ent);
 game::Str VR_HandGrenade_Model (float, float);
 void VR_HandGrenade_Look (game::Ent);
 void VR_HandGrenade_GoLive (game::Ent);
-void VR_HandGrenade_Arm (game::Ent, float, game::Str);
+void VR_HandGrenade_Arm (game::Ent, game::Ent, float, game::Str);
 game::Ent VR_HandGrenade_Make (game::Ent, float, float, glm::vec3, glm::vec3);
 void VR_HandGrenade_Mine (game::Ent, game::Ent);
 void VR_HandGrenade_Take (float);
@@ -612,7 +612,7 @@ game::Str VR_FlatReload_HandName (float);
 float VR_FlatReload_NewGameCycles (game::Ent);
 float VR_FlatReload_Busy (game::Ent, float);
 float VR_FlatReload_DownTime ();
-float VR_FlatReload_HoldTime ();
+float VR_FlatReload_HoldTime (game::Ent);
 float VR_FlatReload_UpTime ();
 float VR_FlatReload_Storage (game::Ent, float);
 float VR_FlatReload_Can (game::Ent, float);
@@ -1138,6 +1138,7 @@ void VR_AxeStick_Stuck (float, float);
 void VR_AxeStick_WoundRun (game::Ent);
 void VR_AxeStick_Free (game::Ent, glm::vec3);
 void VR_AxeStick_PulledOut (game::Ent);
+void VR_AxeStick_TakeOut (game::Ent, game::Str);
 void VR_AxeStick_Fall (game::Ent);
 void VR_AxeStick_Tug (game::Ent, game::Ent, float);
 float VR_AxeStick_BoneCut (game::Ent, float);
@@ -1197,6 +1198,8 @@ float VR_Embed_Try (float, game::Ent, float, glm::vec3, glm::vec3);
 void VR_Embed_BlowsDone (float);
 void VR_Embed_WaitFrame (float);
 void VR_Embed_LevelEnd (game::Ent);
+void VR_Embed_TakeBack (game::Ent, game::Str);
+bool VR_Embed_HandHolds (game::Ent, float); // (C++ only)
 float VR_PropFire_Capable (game::Ent);
 game::Ent VR_PropFire_Held (game::Ent, float);
 glm::vec3 VR_PropFire_Muzzle (game::Ent);
@@ -3116,6 +3119,8 @@ void VR_BayoThrowTest_Start (); // (vr_bayothrow_test.cpp: vr_systems_test 93; C
 void VR_BayoThrowTest_Frame ();
 void VR_CloseSwingTest_Start (); // (vr_closeswing_test.cpp: vr_systems_test 102; C++ only, no table line)
 void VR_CloseSwingTest_Frame ();
+void VR_StuckAwayTest_Start (); // (vr_wpnstate_test.cpp: vr_systems_test 103; C++ only, no table line)
+void VR_StuckAwayTest_Frame ();
 void VR_PropGunsTest_Start (); // (vr_propguns_test.cpp: vr_systems_test 88; C++ only, no table line)
 void VR_PropGunsTest_Frame ();
 void VR_SysAuditB2Test_Start (); // (vr_sysauditb2_test.cpp: vr_systems_test 57; C++ only, no table line)

@@ -109,10 +109,13 @@ trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, e
 
 // QVR BEGIN: SV_Move cut at a teleporter's plane (vr/vr_portals.cpp)
 trace_t SV_MovePortalHalf (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type,
-    edict_t *passedict, const float plane[4]);
+    edict_t *passedict, const float plane[4], int body); // body: PORTAL_BODY_...
 // and a box turned about the middle of mins..maxs (its bound): turned, 9 floats its axes (columns), 3 its half size.
 trace_t SV_MovePortalTurned (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type,
-	edict_t *passedict, const float plane[4], const float turned[12]);
+	edict_t *passedict, const float plane[4], const float turned[12], int body);
+#define PORTAL_BODY_NONE	0	// not a body's own move (a hand's reach, a thing's place)
+#define PORTAL_BODY_HERE	1	// a body's own move: its half where it stands, meeting other bodies as in the room
+#define PORTAL_BODY_THERE	2	// ... its half out of the other gate
 // QVR END
 
 #endif // !QVR_CLIENT_TU

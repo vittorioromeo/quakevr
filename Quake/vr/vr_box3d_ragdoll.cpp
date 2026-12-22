@@ -33,6 +33,7 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_ad_monsters.hpp"
 #include "vr_convex.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_held.hpp"
 #include "vr_jobs.hpp"
 #include "vr_ledges.hpp"
@@ -1494,6 +1495,7 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
         touch && fields().handtouch >= 0 && !fieldFunc(ent, fields().handtouch))
     {
         fieldInt(ent, fields().handtouch) = static_cast<int>(touch);
+        edictindex::fieldStored(ent, fields().handtouch);
     }
     if (vr_debug_ragdoll.value)
     {

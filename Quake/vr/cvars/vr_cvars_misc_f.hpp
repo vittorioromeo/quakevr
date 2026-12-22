@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -50,14 +51,14 @@ extern cvar_t vr_forcegrab_pack_collect;
 extern cvar_t vr_forcegrab_fx;
 extern cvar_t vr_forcegrab_hue;
 extern cvar_t vr_forcegrab_saturation;
-extern cvar_t vr_forcegrab_mode;
-extern cvar_t vr_forcegrab_button;
-extern cvar_t vr_forcegrab_aim;
-extern cvar_t vr_forcegrab_leniency;
+extern PrefCvar vr_forcegrab_mode;
+extern PrefCvar vr_forcegrab_button;
+extern PrefCvar vr_forcegrab_aim;
+extern PrefCvar vr_forcegrab_leniency;
 extern cvar_t vr_forcegrab_bodies_block;
 extern cvar_t vr_forcegrab_catch_late;
 extern cvar_t vr_forcegrab_eligible_particles;
-extern cvar_t vr_forcegrab_eligible_haptics;
+extern PrefCvar vr_forcegrab_eligible_haptics;
 extern cvar_t vr_finger_grip_bias;
 extern cvar_t vr_forcegrabbable_box_scale;
 extern cvar_t vr_finger_auto_close_thumb;

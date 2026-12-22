@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -30,7 +31,7 @@ extern cvar_t vr_handcal_x;
 extern cvar_t vr_handcal_y;
 extern cvar_t vr_handcal_z;
 extern cvar_t vr_handcal_roll;
-extern cvar_t vr_handcal_off_mirror;
+extern PrefCvar vr_handcal_off_mirror;
 extern cvar_t vr_handcal_off_x;
 extern cvar_t vr_handcal_off_y;
 extern cvar_t vr_handcal_off_z;
@@ -88,7 +89,7 @@ extern cvar_t vr_headshot_mult;
 extern cvar_t vr_hit_push;
 extern cvar_t vr_heartbeat;
 extern cvar_t vr_handgrenade;
-extern cvar_t vr_handgrenade_arm;
+extern PrefCvar vr_handgrenade_arm;
 extern cvar_t vr_hand_fit;
 extern cvar_t vr_hand_fit_thumb_wide;
 extern cvar_t vr_hand_fit_thumb_outside;

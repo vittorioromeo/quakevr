@@ -1205,6 +1205,37 @@ void VR_BT_Run (float ask)
 }
 
 // vr_bots_test.qc:455
+// (player11) 29: a bot held up (AI_OBSTRUCTED: by a player it presses against, all through a melee) tries a step of 32
+// units and is put back: its box must be where it stands, or others walk into it.
+static void botDodge ()
+{
+	QCPP_VM ();
+	constexpr float obstructed = 1.0f;
+	if (!qc::VR_BT_Find (0.0f))
+		return; // (asked again next frame)
+	qc::VR_Test_BeginFlags (qstr::dmtest, 5.0f);
+	const Ent bot = G->vr_dmt_bot;
+	const SelfScope selfScope (bot);
+	float steps = 0.0f, off = 0.0f;
+	for (int i = 0; i < 4; i++)
+	{
+		const float way = i & 1 ? -1.0f : 1.0f;
+		bot.set (&qfields::obs_dir, i < 2 ? glm::vec3 (way, 0.0f, 0.0f) : glm::vec3 (0.0f, way, 0.0f));
+		bot.set (&qfields::b_aiflags, obstructed);
+		bot.set (&qfields::flags, (float)((int)bot->flags | (int)G->FL_ONGROUND_));
+		qc::frik_dodge_obstruction (bot);
+		steps += bot->b_aiflags == 0.0f ? 1.0f : 0.0f; // (the step it tried was free)
+		const glm::vec3 stands = (bot->absmin + bot->absmax) * 0.5f - (bot->mins + bot->maxs) * 0.5f;
+		off = qbi::max_ (off, qbi::vlen (stands - bot->origin));
+	}
+	bot.set (&qfields::b_aiflags, 0.0f);
+	Con_Printf ("dmtest: a held up bot: %g steps of 4 free, its box %.2f units off at most\n", steps, off);
+	qc::VR_Test_Check (steps > 0.0f, Str::engine ("a held up bot tries a step"));
+	qc::VR_Test_Check (off < 0.1f, Str::engine ("its box is where it stands"));
+	qc::VR_Test_Verdict ();
+	bi::cvar_set (qstr::vr_dm_test, qstr::n0);
+}
+
 void VR_BotsTest_Frame ()
 {
 	QCPP_VM ();
@@ -1212,6 +1243,11 @@ void VR_BotsTest_Frame ()
 	float ask;
 	// float ask = cvar_hget(cvarh_vr_dm_test);
 	ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	// if(ask == 29) // (player11) a held up bot has its box with it
+	if (ask == 29.0f)
+	{
+		botDodge ();
+	}
 	// if(ask >= 13 && ask <= 15) { VR_BT_Run(ask); }
 	if ((ask >= 13.0f) && (ask <= 15.0f))
 	{

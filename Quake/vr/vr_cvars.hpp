@@ -12,6 +12,7 @@
 // Only the cvar type (no C library, no cvar functions: cvar.h): modules that need nothing else of the engine stay free
 // of its headers.
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 #include "vr_reload_mode.hpp"
 
 #include "Zancle/Base/InitializerList.hpp"
@@ -31,7 +32,7 @@ inline constexpr unsigned QVR_PREF    = 1u << 29;
 inline constexpr unsigned QVR_OWN     = 1u << 30;
 inline constexpr unsigned qvrKindMask = QVR_RULE | QVR_PREF | QVR_OWN;
 
-#define QVR_CVAR(name, def, flags) extern cvar_t name;
+#define QVR_CVAR(name, def, flags) extern CvarKind<((flags) & QVR_PREF) != 0>::Type name;
 #include "vr_cvars.inc"
 #undef QVR_CVAR
 

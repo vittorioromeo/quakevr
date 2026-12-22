@@ -452,31 +452,23 @@ int                rebinds = 0, unbound = 0; // since the map began
     return true;
 }
 
-// Vertex `v` of the stream's body as drawn now (a ragdoll's, else the animated model's through matrix `m`); for a
-// ragdoll its bone's turn too.
+// Whether an armed humanoid may be drawn alive on the authored rig (the local server's: drawnpose::armedMesh).
+[[nodiscard]] bool armedNow()
+{
+    return svstatus::local().active && cls.state == ca_connected;
+}
+
 // `ent`, an armed humanoid drawn alive on the authored rig ("#rig2": no .mdl pose to read), its vertices as drawn (the
 // world) into `out`, in the .mdl's order; false if it isn't (the local server's: drawnpose::armedMesh).
 [[nodiscard]] bool armedAsDrawn(int ent, za::Vector<glm::vec3>& out)
 {
-    return svstatus::local().active && cls.state == ca_connected && drawnpose::armedMesh(ent, out, nullptr) &&
-           !out.empty();
+    return armedNow() && drawnpose::armedMesh(ent, out, nullptr) && !out.empty();
 }
 
-[[nodiscard]] bool vertexNow(
-    const Stream&   s,
-    const entity_t& e,
-    bool            rag,
-    bool            live,
-    const float     m[16],
-    int             v,
-    glm::vec3&      at,
-    glm::quat&      rot)
+// Vertex `v` of the stream's body as drawn now (a ragdoll's, else the animated model's through matrix `m`); for a
+// ragdoll its bone's turn too.
+[[nodiscard]] bool vertexNow(const Stream& s, const entity_t& e, bool rag, const float m[16], int v, glm::vec3& at, glm::quat& rot)
 {
-    if (live)
-    {
-        at = scratchNow[static_cast<za::SizeT>(v)];
-        return true;
-    }
     if (rag)
     {
         return ragdollVertex(s.ent, v, at, rot);
@@ -552,13 +544,8 @@ int                rebinds = 0, unbound = 0; // since the map began
             s.pose     = Pose::Animated;
         }
         s.outWorld = yawTurn(s.outLocal, drawnTurn.y);
-        live       = armedAsDrawn(s.ent, scratchNow) &&
-                     za::max(s.corner[0], za::max(s.corner[1], s.corner[2])) < static_cast<int>(scratchNow.size());
-        if (live)
-        {
-            p[0] = scratchNow[static_cast<za::SizeT>(s.corner[0])];
-        }
-        else
+        live       = armedNow() && drawnpose::armedPoints(s.ent, s.corner, 3, p); // (its corners alone, not its body)
+        if (!live)
         {
             render::drawnEntityMatrix(*e, e->scale ? e->scale : ENTSCALE_DEFAULT, m);
             p[0] = bytePoint(m, anchor::posedVertex(*e, s.corner[0], 0.f));
@@ -574,7 +561,7 @@ int                rebinds = 0, unbound = 0; // since the map began
     glm::quat r2;
     for (int k = 1; k < 3; k++)
     {
-        if (!vertexNow(s, *e, rag, live, m, s.corner[k], p[k], r2))
+        if (!live && !vertexNow(s, *e, rag, m, s.corner[k], p[k], r2))
         {
             p[k] = p[0];
         }
@@ -1841,7 +1828,7 @@ void info_f()
             {
                 render::drawnEntityMatrix(*e, e->scale ? e->scale : ENTSCALE_DEFAULT, m);
             }
-            if (!vertexNow(s, *e, rag, false, m, s.oldVertex, old, rot))
+            if (!vertexNow(s, *e, rag, m, s.oldVertex, old, rot))
             {
                 old = surf;
             }

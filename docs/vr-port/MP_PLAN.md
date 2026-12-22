@@ -498,9 +498,8 @@ What changed:
   `vr_flat_reload_hold`, `vr_flat_grenade_arm_mode`, `vr_flat_holster_drop_ahead`, `vr_flat_holsters`,
   `vr_flat_saw_autostart`). Up as the `vr_prefs` client command (reliable, whitelisted in `sv_user.c`) when one changes,
   at most every `vr_net_avatarcal_interval`; the server keeps them per slot (forgotten with the slot: `VR_ClientReset`).
-- The QC reads them unchanged: `cvar_hget` of a preference, in multiplayer, answers with the value of the player in
-  `self`, else in `other` (a touch: the item is `self`), else the server's; `clientpref(player, handle)` (new builtin)
-  names the player (used by the grip mode's two reads, `vr_wpnholster.qc`). Single player, demos, a slot whose prefs have
+- The game code names the player: `bi::clientpref (player, handle)` (since 2026-12-22 the only way: `cvar_hget`, which
+  guessed from `self` and `other`, doesn't take a preference). Single player, demos, a slot whose prefs have
   not come yet: the server's settings, as before (one compare more in `cvar_hget`).
 - The rig up: each hand's fist as the client poses it (`held::fist`: the closed jointed hand's spheres in the hand's
   frame) as `vr_rig` commands (64ths of a unit, 24 spheres a command, one a frame, only with room in the reliable buffer;

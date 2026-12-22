@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -24,10 +25,10 @@ extern cvar_t vr_glsafe;
 extern cvar_t vr_gl_workarounds;
 extern cvar_t vr_gl_sample_shading;
 extern cvar_t vr_gl_passes;
-extern cvar_t vr_gunangle;
+extern PrefCvar vr_gunangle;
 extern cvar_t vr_gunmodelscale;
 extern cvar_t vr_gunmodely;
-extern cvar_t vr_gunyaw;
+extern PrefCvar vr_gunyaw;
 extern cvar_t vr_gun_z_offset;
 extern cvar_t vr_gear_lights;
 extern cvar_t vr_gear_lights_dim;
@@ -127,7 +128,7 @@ extern cvar_t vr_grapple_rope;
 extern cvar_t vr_grapple_unreel_airborne;
 extern cvar_t vr_grapple_stagger;
 extern cvar_t vr_grapple_stamina;
-extern cvar_t vr_grapple_haptics;
+extern PrefCvar vr_grapple_haptics;
 extern cvar_t vr_grapple_drop_grace;
 extern cvar_t vr_grapple_rope_sim;
 extern cvar_t vr_grapple_trigger_release;

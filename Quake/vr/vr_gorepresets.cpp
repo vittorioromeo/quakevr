@@ -80,22 +80,22 @@ void testCmd()
 
     // A shot: Minimal bleeds a little, and leaves no stain or stream.
     decals::clear();
-    const int   stainsBefore = decals::liveCount();
-    const float tallyBefore  = vr_blood_tally.value;
+    const int stainsBefore = decals::liveCount();
+    const int tallyBefore  = particles::bloodTally();
     (void)particles::spawn(org, dir, particles::Preset::Blood, 20);
-    const float minimalBlood = vr_blood_tally.value - tallyBefore;
+    const int minimalBlood = particles::bloodTally() - tallyBefore;
     (void)gore::event(org, dir, gore::EventHit, 40);
     (void)gore::event(org, dir, gore::EventBurst, 20);
     (void)gore::event(org, dir, gore::EventCorpse, 0);
     const int afterEvents = decals::liveCount(); // (the gore events: sprays, pools, runs; none at vr_gore 0)
     decals::fromEffect(org, dir, particles::Preset::Blood, 20); // (the hit's own small splats: kept)
-    Con_Printf("gorepreset: Minimal: %.0f blood particles, stains %d -> %d -> %d, vr_gore_streams %.0f\n",
+    Con_Printf("gorepreset: Minimal: %d blood particles, stains %d -> %d -> %d, vr_gore_streams %.0f\n",
                minimalBlood,
                stainsBefore,
                afterEvents,
                decals::liveCount(),
                vr_gore_streams.value);
-    t.check(minimalBlood > 0.f, name, "Minimal: a hit still bleeds");
+    t.check(minimalBlood > 0, name, "Minimal: a hit still bleeds");
     t.check(afterEvents == stainsBefore && decals::liveCount() - stainsBefore <= 2,
             name,
             "Minimal: no blood stain, only the hit's small splats");
@@ -108,23 +108,23 @@ void testCmd()
     // Full: back to the defaults, and a hit bleeds in full.
     Cvar_SetValue("vr_gore_preset", static_cast<float>(choiceFull));
     t.check(matching() == choiceFull, name, "Full matches the defaults");
-    const float fullBefore = vr_blood_tally.value;
+    const int fullBefore = particles::bloodTally();
     (void)particles::spawn(org, dir, particles::Preset::Blood, 20);
-    const float fullBlood = vr_blood_tally.value - fullBefore;
+    const int fullBlood = particles::bloodTally() - fullBefore;
     t.check(fullBlood > minimalBlood, name, "Full bleeds more than Minimal");
     t.check(vr_gore_dents.value != 0.f, name, "Full: model dents on");
 
     // Off: no blood at all.
     Cvar_SetValue("vr_gore_preset", static_cast<float>(choiceOff));
     t.check(matching() == choiceOff, name, "Off matches");
-    const float offBefore = vr_blood_tally.value;
+    const int offBefore = particles::bloodTally();
     (void)particles::spawn(org, dir, particles::Preset::Blood, 20);
-    t.check(vr_blood_tally.value == offBefore, name, "Off: no blood at all");
+    t.check(particles::bloodTally() == offBefore, name, "Off: no blood at all");
     t.check(vr_gore_dents.value == 0.f, name, "Off: no model dents");
-    Con_Printf("gorepreset: blood particles: Full %.0f, Minimal %.0f, Off %.0f\n",
+    Con_Printf("gorepreset: blood particles: Full %d, Minimal %d, Off %d\n",
                fullBlood,
                minimalBlood,
-               vr_blood_tally.value - offBefore);
+               particles::bloodTally() - offBefore);
 
     Cvar_SetValue("vr_gore_preset", static_cast<float>(choiceFull)); // (as shipped again)
     kind().useTestFile(false);

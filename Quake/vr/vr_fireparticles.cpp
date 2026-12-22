@@ -22,6 +22,7 @@
 #include "vr_particles.hpp"
 #include "vr_held.hpp"
 #include "vr_geom.hpp"
+#include "vr_entlists.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -208,7 +209,7 @@ void frame(const WorldStep&)
             ++staticSources;
         }
     }
-    for (int i = 1; i < cl.num_entities; ++i)
+    for (const int i : entlists::here(ENTLIST_FIRE))
     {
         const entity_t& e = cl_entities[i];
         if (e.msgtime == cl.mtime[0] && flame(e))

@@ -295,7 +295,7 @@ void MG3_WT_BurstStep ()
 		t1 = QCPP_ADDRESS (p, fld::flags, 352478);
 		QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
 		// mg3wt_gripmode = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->mg3wt_gripmode = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->mg3wt_gripmode = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// MG3_WT_GiveMain(p);

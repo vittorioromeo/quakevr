@@ -600,38 +600,23 @@ void PF_cvar_hmake()
     }
 
     cvarHandles.pushBack(var);
-    const int pref = clientprefs::indexOf(var);
-    cvarPrefs.pushBack(pref);
-    cvarFast.pushBack(pref >= 0 ? nullptr : &var->value);
+    cvarPrefs.pushBack(clientprefs::indexOf(var));
+    cvarFast.pushBack(&var->value);
     vr_qc_cvar_fast     = cvarFast.data();
     vr_qc_cvar_count    = static_cast<int>(cvarFast.size());
     G_FLOAT(OFS_RETURN) = static_cast<float>(cvarHandles.size() - 1);
 }
 
-// A per-player preference (vr_clientprefs.hpp): the value of the player the QC runs for (`self` when a player, else
-// `other`), the server's own when neither is a player or his have not come (a bot's, a just-joined player's: never
-// another's; single player: always the game's own, no slot has any).
+// The server's own value, of a per-player preference too: whose that is, only VR_QC_ClientPref answers.
 float cvarHGet(float h)
 {
-    const int     i   = static_cast<int>(h);
     const cvar_t* var = cvarFromHandle(h);
-    if (var && cvarPrefs[i] >= 0)
-        return clientprefs::forQc(cvarPrefs[i], var);
     return var ? var->value : 0.f;
 }
 
 void PF_cvar_hget()
 {
     G_FLOAT(OFS_RETURN) = cvarHGet(G_FLOAT(OFS_PARM0));
-}
-
-// clientpref(player, handle): cvar_hget's setting as `player` chose it (a per-player preference, multiplayer), else as
-// cvar_hget.
-void PF_clientpref()
-{
-    const int     i     = static_cast<int>(G_FLOAT(OFS_PARM1));
-    const cvar_t* var   = cvarFromHandle(G_FLOAT(OFS_PARM1));
-    G_FLOAT(OFS_RETURN) = var ? clientprefs::value(cvarPrefs[i], var, G_EDICT(OFS_PARM0)) : 0.f;
 }
 
 void PF_cvar_hclear()
@@ -1057,7 +1042,6 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"cvar_hmake", PF_cvar_hmake},
     {"cvar_hget", PF_cvar_hget},
     {"cvar_hclear", PF_cvar_hclear},
-    {"clientpref", PF_clientpref},
     {"worldtext_hmake", PF_worldtext_hmake},
     {"worldtext_hsettext", PF_worldtext_hsettext},
     {"worldtext_hgettext", PF_worldtext_hgettext},
@@ -1343,6 +1327,14 @@ mem::Reset serverWorldReset{"builtins", mem::ResetEvent::ServerWorld, mem::Reset
 float VR_QC_CvarHGet(float h)
 {
     return qvr::progs::cvarHGet(h);
+}
+
+// bi::clientpref (Quake/game/game_types.h): preference `h` as `player` (an entity's offset) chose it.
+float VR_QC_ClientPref(int player, float h)
+{
+    using namespace qvr;
+    const cvar_t* var = progs::cvarFromHandle(h);
+    return var ? clientprefs::value(progs::cvarPrefs[static_cast<int>(h)], var, PROG_TO_EDICT(player)) : 0.f;
 }
 
 // ----------------------------------------------------------------------------

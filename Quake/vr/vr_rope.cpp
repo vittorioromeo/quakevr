@@ -47,6 +47,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "vr_zancle.hpp"
+#include "vr_entlists.hpp"
 #include "vr_api_host.h"
 #include "vr_api_proto.h"
 #include "vr_api_render.h"
@@ -954,7 +955,7 @@ bool hookTail(const glm::vec3& b, glm::vec3& out, glm::vec3& dir)
     const float     tailLength = za::clamp(vr_grapple_rope_tail.value, 0.f, 16.f);
     const entity_t* best       = nullptr;
     float           bestD      = 12.f;
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         const entity_t& e = cl_entities[i];
         if (!e.model || e.msgtime != cl.mtime[0] || !modelmeta::is(e.model, modelmeta::Id::Hook))

@@ -35,7 +35,7 @@ struct qgv_vr_nailpistol_test
 	int _637[2398];
 	float cvarh_vr_nailpistol_cooldown; // 3035
 	int _3036[4];
-	float cvarh_vr_nailpistol_mag_pull; // 3040
+	game::PrefHandle cvarh_vr_nailpistol_mag_pull; // 3040
 	int _3041[1];
 	float cvarh_vr_nailpistol_screen_ride; // 3042
 	int _3043[1];
@@ -51,7 +51,7 @@ struct qgv_vr_nailpistol_test
 	int _3065[211];
 	float cvarh_vr_reload_mode_npistol; // 3276
 	int _3277[448];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[11541];
 	float vr_np_shots; // 15267
 	float vr_np_dry; // 15268

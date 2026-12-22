@@ -42,6 +42,8 @@ enum class Source : int
 [[nodiscard]] bool armedMesh(edict_s* ent, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build = nullptr);
 // The same by its entity number (the client's own code, outside the server's VM: the blood streams).
 [[nodiscard]] bool armedMesh(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, za::U32* build = nullptr);
+// `count` of those vertices alone (a blood stream's three corners), placed in the world; false too if it has no such vertex.
+[[nodiscard]] bool armedPoints(int num, const int* vertices, int count, glm::vec3* out);
 // The same with its normals, not copied (hitmodel: a frame's traces ask for the same body hundreds of times,
 // archive/PERF_1102.md): `pos` and `nor` (`count` of each) are good until the next armedMesh or armedMeshView call.
 [[nodiscard]] bool armedMeshView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build);

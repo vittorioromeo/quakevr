@@ -38,6 +38,7 @@
 // Start is a new run. (The old skill menu's Resume row is gone: menu.c.)
 
 #include "vr_campaign_hosted.hpp"
+#include "vr_campaign_registry.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
 #include "q_defs.h"
 #include "q_limits.h"
@@ -99,6 +100,7 @@ struct ContinueSave
     float  played{0.f};    // seconds into the level
     char   run[160]{};     // its run's summary ("Hard / Classic"; runsetup::saveSummary), "" when it says none
     int    coopPlayers{0}; // a coop save (format 2: vr_coopsave.cpp): the players in it; 0 a single player save
+    bool   coop{false};    // its format is a coop save's
 };
 
 // The Load Autosave menu's list (menu.c M_Autosaves, the death menu; vr_autosave_list): the loadable autosaves, newest
@@ -155,6 +157,7 @@ struct SaveIndex
     int        candidateCount = 0;
     LaunchSave launchSaves[maxLaunchSaves];
     int        launchSaveCount = 0;
+    za::U32    campaigns       = 0; // which campaigns could be played as the refresh began (noteCampaigns)
 };
 qvr::mem::Process<SaveIndex> saveIndex;
 
@@ -354,8 +357,9 @@ bool inspect(const Candidate& c, ContinueSave& out, bool verbose, bool coopToo =
     const char* qvr    = ZA_STRSTR(text.data(), "\n// qvr_save ");
     int         format = 0;
     // (a coop save, format 2, is not single player's to continue: Load Autosave lists it (coopToo), as Load does)
-    if (!qvr || sscanf(qvr + 1, "// qvr_save %d", &format) != 1 ||
-        format > (coopToo ? VR_SAVE_FORMAT : VR_SAVE_FORMAT_SINGLE))
+    const bool says = qvr && sscanf(qvr + 1, "// qvr_save %d", &format) == 1;
+    out.coop        = says && format > VR_SAVE_FORMAT_SINGLE;
+    if (!says || format > (coopToo ? VR_SAVE_FORMAT : VR_SAVE_FORMAT_SINGLE))
     {
         return refused("no qvr_save line, or its format");
     }
@@ -442,8 +446,21 @@ void sayMissing()
     saveIndex.missingNames[0] = 0;
 }
 
-void refreshSaves(bool verbose);
-void refresh(bool verbose)
+// Which campaigns can be played now: a save refused for its campaign is read again once they change (inspected).
+void noteCampaigns()
+{
+    za::U32 playable = 0;
+    for (int i = 0; i < qvr::catalog::count; ++i)
+    {
+        playable = playable << 2 | (VR_CampaignUnavailable(i) ? 0u : 1u) | (VR_CampaignInstalled(i) ? 2u : 0u);
+    }
+    saveIndex.campaigns = playable;
+}
+
+[[nodiscard]] bool refusedBefore(const Candidate& c);
+void               noteRefused(const Candidate& c, const ContinueSave& read);
+void               refreshSaves(bool verbose);
+void               refresh(bool verbose)
 {
     refreshSaves(verbose);
     sayMissing();
@@ -454,7 +471,9 @@ void refreshSaves(bool verbose)
     saveIndex.candidateCount = 0;
     addCandidates("");
     addCandidates("autosave");
-    // Newest first: the first one that would load is Continue's (the same file as last time: not read again).
+    noteCampaigns();
+    // Newest first: the first one that would load is Continue's (the same file as last time: not read again, nor one
+    // refused before; vr_continue_info reads each).
     for (int tried = 0; tried < saveIndex.candidateCount; ++tried)
     {
         int best = -1;
@@ -481,6 +500,11 @@ void refreshSaves(bool verbose)
             }
             return;
         }
+        if (!verbose && refusedBefore(c))
+        {
+            c.when = -1;
+            continue;
+        }
         ContinueSave found;
         if (inspect(c, found, verbose))
         {
@@ -498,6 +522,7 @@ void refreshSaves(bool verbose)
         {
             Con_Printf("continue: %s passed over (not loadable here, or a Quake VR map's)\n", c.relname);
         }
+        noteRefused(c, found);
         c.when = -1; // (tried)
     }
     saveIndex.continueSave    = ContinueSave{};
@@ -587,15 +612,18 @@ void saveInfo()
     Con_Printf("vr_save_info: %d saves in %s\n", count, com_gamedir);
 }
 
-// Each autosave file as last inspected (its path and time; whether it would load, and what it is): the list is read
-// again at each opening of the menu, a file not changed since (nor its map package installed or removed) not read again.
+// Each autosave file as last inspected (its path and time; whether it would load, and what it is), and each save
+// Continue refused: the list is read again at each opening of the menu, a file not changed since (nor its map package
+// installed or removed, nor the campaigns that can be played if it was refused for its own) not read again.
 struct InspectedAutosave
 {
-    char         path[MAX_OSPATH]{};
-    time_t       when{0};
-    bool         loadable{false};
-    bool         packageWasHere{false};
-    const char*  refusal{""}; // (why not: inspectRefusal)
+    char    path[MAX_OSPATH]{};
+    time_t  when{0};
+    bool    loadable{false};
+    bool    packageWasHere{false};
+    bool    byContinue{false}; // (read for Continue, which refuses every coop save: the lists read those themselves)
+    za::U32 campaigns{0};      // saveIndex.campaigns then
+    const char*  refusal{""};  // (why not: inspectRefusal)
     ContinueSave save;
 };
 // (as many as the folder has: a fixed 128 were read again at every refresh once the folder had more, 257 saves twice as
@@ -603,23 +631,29 @@ struct InspectedAutosave
 constexpr int                 maxInspected = 4096;
 za::Vector<InspectedAutosave> inspected;
 
-bool inspectAutosave(const Candidate& c, ContinueSave& out)
+// `c`'s file as inspected (its path and time the same); null: not yet.
+[[nodiscard]] InspectedAutosave* inspectedOf(const Candidate& c)
 {
-    InspectedAutosave* known = nullptr;
     for (InspectedAutosave& e : inspected)
     {
         if (e.when == c.when && !ZA_STRCMP(e.path, c.path))
         {
-            if (e.packageWasHere == packageHere(e.save.packageSha))
-            {
-                out            = e.save;
-                inspectRefusal = e.refusal;
-                return e.loadable;
-            }
-            known = &e;
-            break;
+            return &e;
         }
     }
+    return nullptr;
+}
+
+// Whether what it was found to be still holds: its package and its campaign (-1: refused for it) as then.
+[[nodiscard]] bool stillSo(const InspectedAutosave& e)
+{
+    return e.packageWasHere == packageHere(e.save.packageSha) &&
+           (e.save.campaign >= 0 || e.campaigns == saveIndex.campaigns);
+}
+
+// `known` (null: a new one) to hold `c`'s file as read now.
+[[nodiscard]] InspectedAutosave& inspectedAnew(InspectedAutosave* known, const Candidate& c)
+{
     if (!known)
     {
         if (inspected.size() >= maxInspected)
@@ -629,15 +663,49 @@ bool inspectAutosave(const Candidate& c, ContinueSave& out)
         inspected.pushBack(InspectedAutosave{});
         known = &inspected.back();
     }
-    InspectedAutosave& e = *known;
-    q_strlcpy(e.path, c.path, sizeof(e.path));
-    e.when           = c.when;
-    e.save           = ContinueSave{};
-    e.loadable       = inspect(c, e.save, false, true); // (coop saves too: the launch rows pass over them)
-    e.refusal        = e.loadable ? "" : inspectRefusal;
-    e.packageWasHere = packageHere(e.save.packageSha);
-    out              = e.save;
+    *known = InspectedAutosave{};
+    q_strlcpy(known->path, c.path, sizeof(known->path));
+    known->when      = c.when;
+    known->campaigns = saveIndex.campaigns;
+    return *known;
+}
+
+bool inspectAutosave(const Candidate& c, ContinueSave& out)
+{
+    InspectedAutosave* const known = inspectedOf(c);
+    if (known && stillSo(*known) && !(known->byContinue && known->save.coop))
+    {
+        out            = known->save;
+        inspectRefusal = known->refusal;
+        return known->loadable;
+    }
+    InspectedAutosave& e = inspectedAnew(known, c);
+    e.loadable           = inspect(c, e.save, false, true); // (coop saves too: the launch rows pass over them)
+    e.refusal            = e.loadable ? "" : inspectRefusal;
+    e.packageWasHere     = packageHere(e.save.packageSha);
+    out                  = e.save;
     return e.loadable;
+}
+
+// Whether Continue would refuse `c` again: refused by it or by the lists before, or a coop save.
+bool refusedBefore(const Candidate& c)
+{
+    const InspectedAutosave* const e = inspectedOf(c);
+    return e && stillSo(*e) && (!e->loadable || e->save.coop);
+}
+
+// Continue refused `c` (inspectRefusal), found to be `read`. (Not one it couldn't read: tried again.)
+void noteRefused(const Candidate& c, const ContinueSave& read)
+{
+    if (!ZA_STRCMP(inspectRefusal, "unreadable") || refusedBefore(c))
+    {
+        return;
+    }
+    InspectedAutosave& e = inspectedAnew(inspectedOf(c), c);
+    e.byContinue         = true;
+    e.save               = read;
+    e.refusal            = inspectRefusal;
+    e.packageWasHere     = packageHere(read.packageSha);
 }
 
 // Whether a save is of the game played now: its map package the active one, else (none either side) its campaign the
@@ -660,6 +728,7 @@ void refreshAutosaves(bool verbose = false)
     saveIndex.autosaveHidden = 0;
     saveIndex.candidateCount = 0;
     addCandidates("autosave");
+    noteCampaigns();
     const bool all = qvr::vr_autosave_list_all.value != 0.f;
     for (int i = 0; i < saveIndex.candidateCount; ++i)
     {
@@ -819,6 +888,7 @@ void refreshLaunchSaves()
     saveIndex.launchSaveCount = 0;
     saveIndex.candidateCount  = 0;
     addCandidates("autosave");
+    noteCampaigns();
     for (int i = 0; i < saveIndex.candidateCount; ++i)
     {
         const Candidate& c = saveIndex.candidates[i];

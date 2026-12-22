@@ -44,7 +44,7 @@ LIP=${LIP:-330 -556 56 0 180 0}   # (its grunts on the step's lip by their boxes
 # (vr_knockdown_surprise 0: the shoves here are of fresh, unaware monsters, which since staggerfix always go down; the
 # surprise knockdown has its own cases, vr_kdtrig_test 8-11.)
 PRE="sv_random_seed ${SEED:-7};map vrfiringrange;wait30;god;notarget;developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0${EXTRA:+;$EXTRA}"
-OUT="$TREE/scratch/stagger_test_out.txt"
+OUT="$TREE/scratch/stagger_test_out${QVR_LANE:+.lane$QVR_LANE}.txt" # (its cases in parallel lanes: run_baseline.py PARTS)
 mkdir -p "$TREE/scratch"
 FAILS=0
 PASSES=0

@@ -15,7 +15,7 @@
 #   TB_SLOW=1   every run by run.sh, one after another, as before the batches (a suite's reference results)
 #   TB_FIXED=0  real-time frames in the batches (default: vr_fixed_frames 1, unpaced: the same game time a frame)
 #   TB_JOBS=N   copies of the game at most (default 8; the kit's free slots decide)
-# The batch's cases, outputs and stats.json: <tree>/scratch/testbatch/<suite>/.
+# The batch's cases, outputs and stats.json: <tree>/scratch/testbatch/<suite>/ (in a lane <suite>.lane<n>/).
 #   TB_COLLECT_STUBS=1  (a suite sets it) the collect pass's log-reading tools are no-ops: its outputs are empty and
 #               thrown away, and each grep/sed/python a case cost seconds on a loaded machine. Safe: a run whose
 #               arguments came out different without them (built from a file or an earlier run's output with one of
@@ -45,7 +45,8 @@ tb_main()
     fi
     local suite
     suite=$(basename "$(dirname "$0")")_$(basename "$0" | sed 's/\.[a-z]*$//')
-    TB_DIR="$TB_HERE/../../../scratch/testbatch/$suite"
+    # (a lane its own folder: one suite's parts, or two runs of it, side by side took each other's outputs)
+    TB_DIR="$TB_HERE/../../../scratch/testbatch/$suite${QVR_LANE:+.lane$QVR_LANE}"
     mkdir -p "$TB_DIR/solo"
     local f
     for f in "$TB_DIR"/case_*.args "$TB_DIR"/out_*.txt; do [ -e "$f" ] && : > "$f"; done

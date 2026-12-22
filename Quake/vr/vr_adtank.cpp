@@ -51,6 +51,7 @@
 #include "vr_view.hpp"
 #include "vr_seat.hpp"
 #include "vr_geom.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -1274,7 +1275,7 @@ void updateSeen(const glm::vec3& eye)
     auto&        localTank = tankState();
     const float  m2u       = units::metresToUnits();
     const double now       = vr_gametime;
-    for (int n = 1; n < cl.num_entities; n++)
+    for (const int n : entlists::here(ENTLIST_TANK))
     {
         const entity_t& e = cl_entities[n];
         if (!e.model || e.model->type != mod_alias || !modelmeta::has(e.model, modelmeta::Trait::FuelTank) ||

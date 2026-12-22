@@ -532,7 +532,7 @@ void VR_AmmoColor_TestFrame ()
 		// vr_act_debug = cvar_hget(cvarh_vr_ammo_color_debug);
 		G->vr_act_debug = qbi::cvar_hget (G->cvarh_vr_ammo_color_debug);
 		// vr_act_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-		G->vr_act_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+		G->vr_act_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1_2);
 		// vr_act_npText = cvar_hget(cvarh_vr_wofs_wpntxtmode_37);

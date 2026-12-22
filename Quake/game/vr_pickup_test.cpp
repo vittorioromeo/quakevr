@@ -1429,7 +1429,7 @@ void VR_FgBusyTest_Run ()
 	}
 	// }
 	// if(e == world || !cvar_hget(cvarh_vr_forcegrab_mode))
-	if (e == G->world.ofs () || !qbi::cvar_hget (G->cvarh_vr_forcegrab_mode))
+	if (e == G->world.ofs () || !bi::hostpref (G->cvarh_vr_forcegrab_mode))
 	{
 		// VR_Test_Check(FALSE, "a thing to force grab on the level (and vr_forcegrab_mode 1)");
 		qc::VR_Test_Check (G->cVR_OffHand, qstr::a_thing_to_force_grab_on);

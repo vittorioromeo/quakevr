@@ -9,7 +9,7 @@ struct ConsolePage
 {
     int           scroll{0};       // rows up from the newest
     int           visibleRows{1};  // as last drawn
-    int           rows{0};         // the console's rows as last drawn (wrapped to the page)
+    int           fit{0};          // the letters a row took as last drawn
     textedit::Box box;             // the line's box as last drawn (the mouse's and the laser's clicks: vr_textedit.hpp)
     int           drawnFrame{-10}; // host_framecount it was last drawn (menu_vr consolepagetest)
     float         drawnLeft{0.f}, drawnRight{0.f}; // its edges then (menu x)
@@ -71,7 +71,8 @@ void typeInConsole(char ch)
 }
 
 // The console's rows, newest first, each line cut to `fit` letters a row (con_text's lines are as wide as the desktop
-// console). The newest line left out while empty (the one being printed to).
+// console). The newest line left out while empty (the one being printed to). Only as many lines as make `most` rows
+// (all of them if they make fewer).
 struct ConsoleRow
 {
     const char* text;
@@ -90,14 +91,15 @@ struct MenuConsoleScratch
 };
 mem::Scratch<MenuConsoleScratch> consoleScratch{"menu console rows"};
 
-void consoleRows(int fit, za::Vector<ConsoleRow>& out)
+void consoleRows(int fit, int most, za::Vector<ConsoleRow>& out)
 {
     out.clear();
     if (!con_text || con_linewidth <= 0 || con_totallines <= 0 || fit <= 0)
     {
         return;
     }
-    for (int line = con_current; line >= 0 && line > con_current - con_totallines; line--)
+    for (int line = con_current; line >= 0 && line > con_current - con_totallines && static_cast<int>(out.size()) < most;
+         line--)
     {
         const char* text   = con_text + (line % con_totallines) * con_linewidth;
         int         length = con_linewidth;
@@ -117,6 +119,15 @@ void consoleRows(int fit, za::Vector<ConsoleRow>& out)
     }
 }
 
+// The page scrolled `scroll` rows up, as far as there are any: the console's rows down to the last it shows there.
+za::Vector<ConsoleRow>& consoleScrollTo(int scroll)
+{
+    za::Vector<ConsoleRow>& rows = consoleScratch.rows;
+    consoleRows(consolePage.fit, q_max(scroll, 0) + consolePage.visibleRows, rows);
+    consolePage.scroll = CLAMP(0, scroll, q_max(static_cast<int>(rows.size()) - consolePage.visibleRows, 0));
+    return rows;
+}
+
 void drawConsolePage()
 {
     const ConsoleLayout      c = consoleLayout();
@@ -128,17 +139,14 @@ void drawConsolePage()
     // The console's text, on a dark panel: the newest at the bottom.
     const float textHalf = (c.textBottom - c.textTop) * 0.5f;
     p.rounded(c.left, c.right, c.textTop + textHalf, textHalf * c.k, 3.f, colors::boxFill);
-    const int               fit  = static_cast<int>((c.right - c.left - 6.f) / consoleTextSize);
-    za::Vector<ConsoleRow>& rows = consoleScratch.rows;
-    consoleRows(fit, rows);
-    consolePage.rows        = static_cast<int>(rows.size());
+    consolePage.fit         = static_cast<int>((c.right - c.left - 6.f) / consoleTextSize);
     consolePage.visibleRows = q_max(static_cast<int>((c.textBottom - c.textTop - 4.f) / consoleRowHeight), 1);
-    consolePage.scroll      = CLAMP(0, consolePage.scroll, q_max(consolePage.rows - consolePage.visibleRows, 0));
-    const int note          = consolePage.scroll > 0 ? 1 : 0; // (scrolled up: the bottom row says so)
+    const za::Vector<ConsoleRow>& rows = consoleScrollTo(consolePage.scroll);
+    const int                     note = consolePage.scroll > 0 ? 1 : 0; // (scrolled up: the bottom row says so)
     for (int i = 0; i < consolePage.visibleRows - note; i++)
     {
         const int r = consolePage.scroll + i;
-        if (r >= consolePage.rows)
+        if (r >= static_cast<int>(rows.size()))
         {
             break;
         }
@@ -188,7 +196,7 @@ void drawConsolePage()
 // The console's text scrolled by `rows` (up: older).
 void consoleScroll(int rows)
 {
-    consolePage.scroll = CLAMP(0, consolePage.scroll + rows, q_max(consolePage.rows - consolePage.visibleRows, 0));
+    consoleScrollTo(consolePage.scroll + rows);
 }
 
 // The keys: the console's own (Enter runs the line and keeps it in the history, Tab completes, Up and Down walk the

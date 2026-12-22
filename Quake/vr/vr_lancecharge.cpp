@@ -338,8 +338,8 @@ void hum(Charge& c, int ent, int hand, const glm::vec3& at, float k)
     geom::store(at, ch->origin);
 }
 
-// Sparks gathering into the tip `at`, the light there (`k` the charge eased, `full` charged and held).
-void look(Charge& c, int p, int hand, const glm::vec3& at, float k, bool full, float dt)
+// Sparks gathering into the tip `at` (`sparks`), the light there (`k` the charge eased, `full` charged and held).
+void look(Charge& c, int p, int hand, const glm::vec3& at, float k, bool full, float dt, bool sparks)
 {
     const float pulse = full ? 0.82f + 0.18f * za::sin(static_cast<float>(cl.time) * 17.f + static_cast<float>(p * 2 + hand))
                              : 1.f;
@@ -352,7 +352,7 @@ void look(Charge& c, int p, int hand, const glm::vec3& at, float k, bool full, f
     {
         emissive::lanceChargeLight(p, hand, at, lit, (0.2f + 1.1f * k) * pulse, 20.f + 90.f * k);
     }
-    if (!particles::enabled())
+    if (!sparks || !particles::enabled())
     {
         return;
     }
@@ -587,8 +587,19 @@ static void chargeFrame(Charge& c, int p, int hand, const Drawn& drawn)
         haptics::pulse(hand, 0.06f, za::min(vr_dw_lance_haptic_charge.value, 1.f) * (0.25f + 0.75f * k), 140.f);
         st().buzzes++;
     }
-    look(c, p, hand, m.at, k, c.charging && c.level >= 1.f, dt);
-    hum(c, p, hand, m.at, k);
+    // Splitscreen: every seat's view has its light; its sparks and hum, which all of them share, come once: from the
+    // seat whose own it is, or, if it is no local player's, from the first that draws it.
+    const bool feeds = p == cl.viewentity ||
+                       (seat::seatOfPlayer(p) < 0 && seat::sharedFxFirst(seat::SharedFx::LanceCharge, p * 2 + hand));
+    look(c, p, hand, m.at, k, c.charging && c.level >= 1.f, dt, feeds);
+    if (feeds)
+    {
+        hum(c, p, hand, m.at, k);
+    }
+    else
+    {
+        stopHum(c, p, hand);
+    }
 }
 
 void frame(const view::ViewEntity (&own)[2])

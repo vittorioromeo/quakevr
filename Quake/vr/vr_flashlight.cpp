@@ -40,6 +40,7 @@
 // vr_flashlight.cpp -- see vr_flashlight.hpp.
 
 #include "vr_flashlight.hpp"
+#include "cvars/vr_cvars_misc_e.hpp"
 #include "vr_lighter.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flycam.hpp"
@@ -907,8 +908,13 @@ struct GripAdjust
 
 constexpr float lensBack = 0.01f; // metres the lens is behind a gun's muzzle
 
-// Each gun's spot for the torch (findGunSpot), by model name and size.
-ankerl::unordered_dense::map<za::String, GunSpot> gunSpots;
+// Each gun's spot for the torch (findGunSpot), by model name and size, at the weapon settings of `generation`.
+struct GunSpots
+{
+    ankerl::unordered_dense::map<za::String, GunSpot> spots;
+    unsigned                                          generation{0}; // weapons::settingsGeneration
+};
+GunSpots gunSpots;
 
 // Where the torch goes on a gun (metres from the line the gun aims along to the torch's axis): under it (`down`) or,
 // when the gun's underside there goes too deep (a super nailgun's drum), beside it on the side away from the body
@@ -916,7 +922,9 @@ ankerl::unordered_dense::map<za::String, GunSpot> gunSpots;
 // closer) over the torch's length, the lens 1 cm behind the muzzle: under, the lowest of those within its reach
 // sideways; beside, the outermost within its reach up and down; each with the torch's radius there and 3 mm. Under
 // at least 4.5 cm, beside at least 3.5; under unless beside is nearer by 2 cm. Once per gun model and size (the
-// weapons' scale), cached.
+// weapons' scale), cached: at the map's load (prepareGunSpots), or here for a gun or a setting new since.
+[[nodiscard]] GunSpot spotOn(const view::WeaponMount& m, const view::ViewEntity& gun);
+
 [[nodiscard]] GunSpot findGunSpot(const view::WeaponMount& m)
 {
     // The gun's own view entity: the one drawing its model, mirrored as it is, nearest the hand.
@@ -939,10 +947,22 @@ ankerl::unordered_dense::map<za::String, GunSpot> gunSpots;
     {
         return {}; // (not cached: it is drawn from the next frame)
     }
-    ankerl::unordered_dense::map<za::String, GunSpot>& cache = gunSpots;
-    const float      size = glm::distance(view::modelPoint(*gun, glm::vec3{0.f}),
-                                          view::modelPoint(*gun, glm::vec3{1.f, 0.f, 0.f}));
-    const za::String key  = za::String{m.model->name} + va("/%.4f", size);
+    return spotOn(m, *gun);
+}
+
+GunSpot spotOn(const view::WeaponMount& m, const view::ViewEntity& gun)
+{
+    if (const unsigned now = weapons::settingsGeneration(); gunSpots.generation != now)
+    {
+        gunSpots.spots.clear(); // (its muzzle or its turn in the hand may have been moved)
+        gunSpots.generation = now;
+    }
+    ankerl::unordered_dense::map<za::String, GunSpot>& cache = gunSpots.spots;
+    // (Its size in thousandths: far from the world's origin the two points' distance is good to a few ten-thousandths,
+    // and a finer key missed the gun's own spot from place to place.)
+    const view::ModelSpace space{gun};
+    const float            size = glm::distance(space.point(glm::vec3{0.f}), space.point(glm::vec3{1.f, 0.f, 0.f}));
+    const za::String key = za::String{m.model->name} + va("/%d", static_cast<int>(za::floor(size * 1000.f + 0.5f)));
     if (const auto it = cache.find(key); it != cache.end())
     {
         return it->second;
@@ -952,7 +972,7 @@ ankerl::unordered_dense::map<za::String, GunSpot> gunSpots;
     hands::angleVectors(m.rot, fwd, right, up);
     const glm::vec3 outward = right * (m.mirrored ? -1.f : 1.f);
     const float     u2m     = 1.f / units::metresToUnits();
-    const auto*     hdr     = static_cast<const aliashdr_t*>(Mod_Extradata(gun->ent.model));
+    const auto*     hdr     = static_cast<const aliashdr_t*>(Mod_Extradata(gun.ent.model));
     if (hdr->poseverttype != aliashdr_t::PV_QUAKE1 || hdr->numposes < 1)
     {
         return {};
@@ -965,7 +985,7 @@ ankerl::unordered_dense::map<za::String, GunSpot> gunSpots;
         const trivertx_t& t = verts[mesh[indexes[i]].vertindex];
         const glm::vec3 p{t.v[0] * hdr->scale[0] + hdr->scale_origin[0], t.v[1] * hdr->scale[1] + hdr->scale_origin[1],
             t.v[2] * hdr->scale[2] + hdr->scale_origin[2]};
-        const glm::vec3 d = (view::modelPoint(*gun, p) - m.muzzle) * u2m;
+        const glm::vec3 d = (space.point(p) - m.muzzle) * u2m;
         return glm::vec3{-glm::dot(d, fwd) - lensBack, glm::dot(d, outward), glm::dot(d, up)};
     };
     float       down = 0.045f, side = 0.035f;
@@ -2808,6 +2828,23 @@ void prepare()
     (void)shape();
 }
 
+void prepareGunSpots()
+{
+    if (vr_flashlight.value == 0.f || vr_enabled.value == 0.f || headMode())
+    {
+        return; // (it is not clipped on a gun)
+    }
+    view::forEachPrecachedGun([](qmodel_t* model, int slot)
+    {
+        view::ViewEntity        ve;
+        const view::WeaponMount m = view::restMount(model, slot, ve);
+        if (canClipOn(m))
+        {
+            (void)spotOn(m, ve);
+        }
+    });
+}
+
 void noteGameHands(const hands::State& s)
 {
     st().game      = s;
@@ -3564,7 +3601,7 @@ void lateGrips()
         const int fg = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_FGMAIN : protocol::STAT_QVR_FGOFF] & 3;
         if (st().mode == Mode::Held || st().mode == Mode::OnGun || hand == st().gunHand || !handEmpty(hand) ||
             held::heldEntity(hand) != 0 || (cl.stats[protocol::STAT_QVR_CLIMB] & (1 << hand)) != 0 ||
-            fg >= (vr_forcegrab_button.value != 0.f ? 3 : 2)) // (a grip's own lock: the torch at the hand wins)
+            fg >= (vr_forcegrab_button.ofThisSeat() != 0.f ? 3 : 2)) // (a grip's own lock: the torch at the hand wins)
         {
             end("the game's (a weapon, a hold, a force grab) or the torch taken");
             continue;
@@ -3714,13 +3751,13 @@ void restoreState()
 
 void onGameDirChanged()
 {
-    gunSpots.clear(); // keyed by model name: another game's model of the same name may differ
+    gunSpots.spots.clear(); // keyed by model name: another game's model of the same name may differ
     shape_.read = false;
 }
 
 void onModelsReloaded(bool torch)
 {
-    gunSpots.clear(); // a gun's shape may have changed
+    gunSpots.spots.clear(); // a gun's shape may have changed
     if (!torch)
     {
         return;

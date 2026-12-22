@@ -28,7 +28,18 @@ void init(); // the settings' callbacks, the commands (vr_voice_test, vr_voice_e
 [[nodiscard]] const char* feminineBase(const char* name);
 
 // `in` (-1..1 at inRate) pitched up `semitones` with its formants raised `formantPercent`, into `out` (at outRate,
-// the same duration). Anything the main thread's: no shared state.
-void transform(const za::Vector<float>& in, int inRate, int outRate, float semitones, float formantPercent, za::Vector<float>& out);
+// the same duration); `voicing`: YIN's threshold (vr_voice_voicing). Any thread's: no shared state.
+void transform(const za::Vector<float>& in,
+               int                      inRate,
+               int                      outRate,
+               float                    semitones,
+               float                    formantPercent,
+               float                    voicing,
+               za::Vector<float>&       out);
+
+// The feminine copies made before their first use (a transform is 1-11 ms on a PC, in the frame of the pain or jump).
+void prepare();   // a map's load, vr_voice 1: all made on the job pool and loaded; nothing for those loaded already
+void heardSoon(); // another player has that voice (his calibration came in): made by frame()
+void frame();     // once a host frame: after heardSoon or a changed setting, one begun and one taken in a frame
 
 } // namespace qvr::voice

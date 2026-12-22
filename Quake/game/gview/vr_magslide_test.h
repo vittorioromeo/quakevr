@@ -41,7 +41,7 @@ struct qgv_vr_magslide_test
 	float cvarh_vr_test_magslide_y; // 3659
 	float cvarh_vr_test_magslide_z; // 3660
 	int _3661[64];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[4666];
 	float vr_reload_out_hand_most; // 8392
 	game::Ent vr_reload_out_r; // 8393

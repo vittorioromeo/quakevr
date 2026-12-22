@@ -72,6 +72,7 @@ typedef struct
 	float		hitmodel;		// QVR: MOVE_HITMODEL: its class's tolerance (-1: not precise, the boxes)
 	int			hittype;		// QVR: (its type, with the class)
 	const float	*portalturned;	// QVR: with portalplane: the box is turned (SV_MovePortalTurned)
+	int			portalbody;		// QVR: with portalplane: PORTAL_BODY_...
 	qboolean	bspbox;			// QVR: the player's narrower box against BSP models (vr_hull_width; vr/vr_hull.cpp)
 	qboolean	rocket;			// QVR: sweep against solid geometry only, ignoring player clip brushes
 	vec3_t		bspmins, bspmaxs;
@@ -881,8 +882,7 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 		if (clip->passedict && VR_HitModelMoveFlags (touch) && VR_HitModelTarget (clip->passedict))
 			continue;
 		if (clip->portalplane && touch->v.solid != SOLID_BSP &&
-			VR_HullClipPortal (touch, clip->start, clip->bspmins, clip->bspmaxs, clip->end,
-				clip->portalplane, clip->portalturned, &trace))
+			SV_ClipMoveToPortalEntityQVR (touch, clip, &trace)) // QVR
 		{
 			// The clipped portion has already been tested against this solid.
 		}
@@ -926,9 +926,9 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 			VR_PropLetsOut (clip->passedict, touch, clip->start, clip->mins, clip->maxs, clip->end, propshape))
 			continue;
 		// QVR (spawnspread): two living players in each other (one arrived where no place beside the other was free)
-		// pass through each other until they are apart: their bodies' moves, never a shot; not in deathmatch
+		// pass through each other until they are apart: their bodies' moves, never a shot
 		// (vr/vr_spawnspread.cpp)
-		if (trace.startsolid && clip->bodymove && clip->passedict && VR_TeammatesLetOut (clip->passedict, touch))
+		if (trace.startsolid && clip->bodymove && clip->passedict && VR_PlayersLetOut (clip->passedict, touch, clip->portalbody == PORTAL_BODY_THERE))
 			continue;
 		// QVR END
 		if (trace.allsolid || trace.startsolid ||
@@ -989,7 +989,7 @@ void SV_MoveBounds (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, vec3_t b
 SV_Move
 ==================
 */
-static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned);
+static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned, int portalbody);
 
 // QVR BEGIN: counted for the profiler; with vr_profile_detail 2, each timed ("trace"); the teleporters' moves
 trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict)
@@ -1003,7 +1003,7 @@ trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, e
 	{
 		if (vr_profile_fine)
 			VR_ProfileBegin ("trace");
-		trace = SV_MoveRun (start, mins, maxs, end, type, passedict, NULL, NULL);
+		trace = SV_MoveRun (start, mins, maxs, end, type, passedict, NULL, NULL, PORTAL_BODY_NONE);
 		if (vr_profile_fine)
 			VR_ProfileEnd ();
 	}
@@ -1013,15 +1013,15 @@ trace_t SV_Move (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, e
 }
 
 trace_t SV_MovePortalHalf (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type,
-	edict_t *passedict, const float plane[4])
+	edict_t *passedict, const float plane[4], int body)
 {
-	return SV_MoveRun (start, mins, maxs, end, type, passedict, plane, NULL);
+	return SV_MoveRun (start, mins, maxs, end, type, passedict, plane, NULL, body);
 }
 
 trace_t SV_MovePortalTurned (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type,
-	edict_t *passedict, const float plane[4], const float turned[12])
+	edict_t *passedict, const float plane[4], const float turned[12], int body)
 {
-	return SV_MoveRun (start, mins, maxs, end, type, passedict, plane, turned);
+	return SV_MoveRun (start, mins, maxs, end, type, passedict, plane, turned, body);
 }
 
 /*
@@ -1073,7 +1073,7 @@ static void SV_ClipToLeanBoxes (moveclip_t *clip)
 	}
 }
 
-static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned)
+static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, int type, edict_t *passedict, const float *portalplane, const float *portalturned, int portalbody)
 // QVR END
 {
 	moveclip_t	clip;
@@ -1097,6 +1097,7 @@ static trace_t SV_MoveRun (vec3_t start, vec3_t mins, vec3_t maxs, vec3_t end, i
 	// QVR BEGIN: the player's narrower box
 	clip.portalplane = portalplane;
 	clip.portalturned = portalturned;
+	clip.portalbody = portalbody;
 	if (portalplane)
 	{
 		VectorCopy (mins, clip.bspmins);

@@ -128,6 +128,8 @@ float VR_AxeStick_TuggedBy (Ent e, Ent xPlayer, float xHand)
 	const FnFrame frame (fnum::VR_AxeStick_TuggedBy);
 	float t0, t1;
 	// return VR_AxeStick_Tugging(e) && e.vr_stick_tugger == xPlayer && e.vr_stick_tughand == xHand;
+	if (e.ed ()->free) // (removed: its fields still read as they were)
+		return 0.0f;
 	t0 = qc::VR_AxeStick_Tugging (e);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -663,6 +665,19 @@ void VR_AxeStick_PulledOut (Ent e)
 	// };
 }
 
+// (player11) The one way a stuck thing comes out of what it is stuck in, whoever takes it (a hand, its magnetic holster,
+// an axe's tug): the hands that hold it in there let go first (their springs on the body, their busy slots), then its
+// blood and sound, then it is no longer stuck. (The holster called a held bayonet home with none of the first: the hand
+// stayed busy with a weapon that was gone, the body on its spring.)
+void VR_AxeStick_TakeOut (Ent e, Str xWhy)
+{
+	qc::VR_Embed_DropHands (e, xWhy);
+	if (qc::VR_AxeStick_IsStuck (e) == 0.0f)
+		return;
+	qc::VR_AxeStick_PulledOut (e);
+	qc::VR_AxeStick_Free (e, glm::vec3 (0.0f));
+}
+
 // vr_axestick.qc:299
 void VR_AxeStick_Fall (Ent e)
 {
@@ -883,10 +898,7 @@ void VR_AxeStick_Think ()
 		p = E (G->self)->vr_stick_tugger.ofs ();
 		// float hand = self.vr_stick_tughand;
 		hand = E (G->self)->vr_stick_tughand;
-		// VR_AxeStick_PulledOut(axe);
-		qc::VR_AxeStick_PulledOut (Ent (axe));
-		// VR_AxeStick_Free(axe, '0 0 0');
-		qc::VR_AxeStick_Free (Ent (axe), glm::vec3 (0.0f, 0.0f, 0.0f));
+		qc::VR_AxeStick_TakeOut (Ent (axe), Str::engine ("tugged out"));
 		// if(p.classname == "player" && p.health > 0 && VR_Hand_Free(p, hand, VR_HANDFREE_LOCKED))
 		if ((QCPP_SEQ (E (p)->classname, qstr::player) && E (p)->health > 0.0f) &&
 		    qc::VR_Hand_Free (Ent (p), hand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))

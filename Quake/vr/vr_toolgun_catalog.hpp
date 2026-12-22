@@ -1,5 +1,8 @@
 #pragma once
 #include "vr_weapon_ids.h"
+
+#include "Zancle/Vocabulary/FunctionRef.hpp"
+
 namespace qvr::toolact
 {
 enum class Op : int;
@@ -18,6 +21,11 @@ int               toolOps(int tool, toolact::Op* out, int max);
 // tile is pressed, and by vr_toolgun_spawnlist.
 [[nodiscard]] const char* spawnableUnavailableWhy(int i);
 [[nodiscard]] bool        spawnableAvailable(int i); // AD support
+// The same, `exists` answering whether a model's file is on the search path (modelOnDisk, or its answers kept while
+// searchPathsStamp stays the same: the panel's page, laid out twice a frame).
+[[nodiscard]] bool        spawnableAvailable(int i, za::FunctionRef<bool(const char* model)> exists);
+[[nodiscard]] bool        modelOnDisk(const char* model);
+[[nodiscard]] unsigned    searchPathsStamp(); // of the game folders and paks files are looked for in
 [[nodiscard]] const char* spawnableSection(int i);
 [[nodiscard]] const char* spawnableClass(int i); // AD support
 [[nodiscard]] int         spawnableCount();

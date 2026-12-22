@@ -118,6 +118,7 @@
 #include "vr_seat.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_gear_net.hpp"
+#include "vr_voice.hpp"
 
 namespace qvr::gearNet
 {
@@ -1976,7 +1977,7 @@ void setupBody(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm::
     // 2: his own morphs' state; taken as they come when his copy is first drawn). His dead body's: its own, his as he
     // died (vrnotes1122a: the server's word on the body's entity, d.doll; never his living plates again).
     view::BodyPlates& p      = b.plates;
-    const bool        on     = vr_player_plates.value != 0.f;
+    const bool        on     = vr_player_plates.ofThisSeat() != 0.f;
     const int         worn   = doll ? d.doll : e;
     const int         type   = on && worn > 0 ? za::max(agarmor::clientState(worn, 0), 0) : 0;
     const int         pieces = type > 0 ? za::max(agarmor::clientState(worn, 1), 0) : 0;
@@ -2332,6 +2333,10 @@ void parseCalibration()
     {
         copies().cal.of[ent]  = c;
         copies().cal.has[ent] = has;
+        if (has && c.v[calVoice] == 1)
+        {
+            voice::heardSoon();
+        }
     }
 }
 
@@ -3356,8 +3361,7 @@ void syncReport_f()
         const int slid   = own ? (flatmove::slidePose() || slide::headsetPose() ? 1 : 0) : (a->sliding ? 1 : 0);
         const int guess  = own && flatmove::guessedSlide() ? 1 : 0; // (the old guess from his input: the red check)
         // (his guns' smoke wisps: each hand's still smoking, a bit each)
-        const int wisps = own ? (muzzlewisps::smoking(0) ? 1 : 0) | (muzzlewisps::smoking(1) ? 2 : 0)
-                              : (muzzlewisps::otherSmoking(ent, 0) ? 1 : 0) | (muzzlewisps::otherSmoking(ent, 1) ? 2 : 0);
+        const int wisps = (muzzlewisps::playerSmoking(ent, 0) ? 1 : 0) | (muzzlewisps::playerSmoking(ent, 1) ? 2 : 0);
         Con_Printf("mp_sync: seen_by %d ent %d voice %d fg %d %d slide %d guess %d wisps %d\n",
                    cl.viewentity,
                    ent,

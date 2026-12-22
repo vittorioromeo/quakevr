@@ -91,7 +91,7 @@ struct qgv_vr_revolver
 	float cvarh_vr_revolver_open_flick_speed; // 3373
 	float cvarh_vr_revolver_open_flick_time; // 3374
 	float cvarh_vr_revolver_open_swing_hold; // 3375
-	float cvarh_vr_revolver_shell_pairs; // 3376
+	game::PrefHandle cvarh_vr_revolver_shell_pairs; // 3376
 	float cvarh_vr_revolver_smoke; // 3377
 	float cvarh_vr_revolver_spent_first; // 3378
 	float cvarh_vr_revolver_spin; // 3379

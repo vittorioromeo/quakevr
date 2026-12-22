@@ -18230,6 +18230,42 @@ the toolgun's weapon list and as a map's `weapon`; not in the random pool nor th
 - **Dwell's**: the record's `wi_dwvar` (`VR_AG_DecodedInst`), which the shot, the name, the drawn model and the drop
   already took. The lance shoots each 1.4 s (yours), not as a beam, has no charge-up to see, and never pairs.
 
+## player11: a weapon held stuck in a body and its magnetic holster; every way it can go (branch agent/player11, 2026-12-22)
+
+A player's reports on beta 11, all in VR.
+
+- **The magnetic holster called home a weapon stuck in a body and held there.** The hand stayed busy with the removed
+  weapon (nothing else could be gripped) and its spring stayed on the body, which followed the player. Now
+  `VR_MagHolster_Watch` leaves a weapon held stuck, or tugged at, alone; its time starts as it is let go of.
+- **One way out of a body:** `VR_AxeStick_TakeOut` (the hands' holds and springs end, then the blade comes out), used by the
+  tug, the grab, the carry, the holster's call and `VR_Embed_Free`. A removed weapon is held by nobody
+  (`VR_Embed_HeldBy`, `VR_AxeStick_TuggedBy`: a freed edict keeps its fields), so it no longer came back in the hand, twice.
+- **`VR_Embed_TakeBack`** (what the hands hold stuck comes back into them): the level's end, as before, and now a
+  teleporter or a see-through gate (`VR_Carry_Teleported`). In deathmatch a weapon held stuck does not time out.
+- `vr_systems_test` 103 (`stuckaway:`, vr_wpnstate_test.cpp): 26 cases: held, called, the level's end, removed, timed out,
+  teleported, changelevel, save and load, restart, death; the main hand, the off hand, both, a pair; a skewered gib.
+  And a drawn see-through gate (map vrteleporters, 12 checks) and a coop level change (cases 16-20).
+- **A teleporter threw the player the wrong way** with a blade stuck: taking it back turned `v_forward`. Fixed.
+- **Melee beside a teleporter froze a player ("tiny jumps, jitter, until they die and respawn").** A body reaching into
+  a gate is traced as two halves (`VR_PortalBodyMove`), and a half met others by their raw 32 units box; everywhere else
+  two players meet by 16 units boxes. With somebody 16 to 24 units away, as in any melee, they were "in each other" the
+  moment one reached into the gate: `SV_CheckStuck` undid every move ("player is stuck."), for both. Now a half meets a
+  body where the whole body does (`SV_ClipMoveToPortalEntityQVR`; a player and a monster too: `VR_BodyContactHull`).
+  `SV_MovePortalHalf` and `_Turned` are told whether the move is a body's (`PORTAL_BODY_...`). Test `mp_dmgate` (dm2).
+- **Two living players in each other walk apart in deathmatch too** (`VR_PlayersLetOut`, was coop only), only of a body in
+  the other where it stands: `SV_movestep` has no sweep and "starts inside" whoever stands at the place it asks for.
+  A half out of the far gate is let out always (who walks up there doesn't meet it). Tests `mp_dminside`, `_listen`.
+- **A bot held up left its box up to 32 units off** (`frik_dodge_obstruction` put back only its origin): others walked into
+  the bot. Now `setorigin`. Test: `vr_dm_test 29`, run by `mp_dminside`.
+- **Nothing a blow sets on a player stays:** the player's whole edict before and after six kinds of fight, and its standing
+  and walk (0 units, 231-234 units a second), are the same.
+- `vr_embed_test` 13: its stabs into a moving body missed on both sides (the hand waited while the body moved on; the grunt
+  stood where the last case's sword pointed). The test now follows the body and stabs again, 4 times at most.
+- `vr_embed_test` 14 runs the alias `embed_ready` when its scene is ready: a script in a `wait` holds up the test's own
+  console commands, its grip never closed. In a cfg: `alias embed_ready "save x;...;load x;...;vr_embed_test 15"`.
+  **Open, older than this:** 15 then finds the blade out of the body after the load (3 of 3 seeds, with and without this).
+- **Open, not melee:** dm4 has a solid sliver 0.1 units wide in its 24x56 hull, at `vr_stuck_test 1026.1113 -661.0557
+  -66.8453`: a player falling along that wall, stick into it, is held up (47 frames once) until they push another way.
 ## agcharge: the drill's hold, the Rotary Shotgun's rate, the Crystal Lance's charge (2026-12-22)
 
 His test of agdrill: the drill's hands detached and the drill oddly placed; the rotary to fire at the player's rate; the
@@ -18408,6 +18444,18 @@ Known, not solved: vr_embed_test 34 (the off hand takes the gib only 2.25 units 
 drawn hand then snaps 8.3 cm, 6 allowed: `carry2h::reaches` and `held::surfaceFit` measure the fist differently there), agrunt
 248 (AD's plasma gun, defender and crossbow: first shot from the floor 2.03 to 2.51 s, 2.0 allowed), 264 (the crossbow knight,
 moving), 271 (the rocket launcher's last shots, half the runs), ragimpact, vr_arena_test 36.
+
+## guards2: whose setting (branch agent/review1222w8, 2026-12-22)
+
+Step 9 of ARCHITECTURE_GUARDS.md, section 5.
+
+- **In the game code** a preference's handle is a `game::PrefHandle`: `bi::clientpref (player, handle)` reads that player's
+  choice, `bi::hostpref (handle)` this game's own. `cvar_hget` no longer guesses the player, for any setting.
+  `VR_Reload_IsFront`, `_KindOf`, `_PropTakes`, `_PouchMagCount` and `VR_HandGrenade_Arm` take the player (`self`) first.
+- **In the engine** its cvar is a `PrefCvar` (vr_prefcvar.hpp): no `.value`; `.ofThisSeat ()` or `clientprefs::of`.
+- **Pointing Haptics** (the tick as a hand points at something it can pull) is each player's own, online and in splitscreen;
+  the host's went for everyone. Sent at the end of the preferences: the network version is the same.
+- **`vr_mp_prefs_of <player> <cvar>`** in place of `vr_mp_prefs_qc <self> <other> <cvar>` (the harness's `mp_prefs`).
 ## ropeswim: every swimming stroke heard, a rope that creaks under your weight (branch agent/ropeswim, 2026-12-22)
 
 A player's words (2026-12-20): "no 'woosh' for stroking"; "the rope could have a satisfying tensing". Both from recordings
@@ -18471,3 +18519,20 @@ An edit of the QuakeC VM's struct recompiled nearly the whole game: 1,382 of the
   50 sources would leave, for some 440 edits or a pointer load at each use), `vr_progs.hpp`, `vr_box3d_internal.hpp`,
   `vr_hitmodel_internal.hpp`, `vr_entclass.hpp` (VM macros or `PR_GetString` in inline code).
 - Checked: the 350 comparable objects of part 2 are byte-identical before and after (`obj_compare.py --old-tree`).
+
+## gunfxseat: every split-screen player's own gun smoke, sparks and heat (branch agent/review1222w11-gunfx, 2026-12-22)
+
+- **Players 2 to 4 had none of their own**: the hands' step of vr_gunfx.cpp ran with the world's step, so for seat 1 alone.
+  `weaponfx::frame` now runs `gunfx::handFrame`, an AD gun's burst, `gunfx::looseFrame` and `lancecharge::frame` in every
+  seat's step. A shot's budget, the guns let go still smoking and the wisps are the seat's (`Part::GunFx`,
+  `Part::MuzzleWisps`).
+- **Every view shows every local player's smoke, once.** His own seat makes it, at his own gun. `gunfx::otherFired`
+  (another player's copy) makes nothing for a local seat's player.
+- **The wisps move on once a frame**, in the first drawn seat's pass, all seats' together. A gun counts as drawn if it was
+  in its owner's last pass (`seat::lastStepFrame`): the last frame's for the seats after the first.
+- **Heat:** another view asking for a local player's barrel (`gunfx::otherBarrelHeat`: glow and light on his copy) reads his
+  own seat's; a remote player's shot read by two seats' clients heats his barrel once. The drill's bit needs no second copy.
+- **The Crystal Lance's charge:** each view has its light; its sparks and hum come from its owner's seat, a remote player's
+  or an armed monster's from the first seat that draws it (`SharedFx::LanceCharge`).
+- **Tests:** `vr_seat_render_test 2 guns` has a step with seat 2 firing, and checks heat, its copy's heat and the smoke.
+- **The co-op arena** tells who falls "YOU ARE DOWN" at the fall too (`VR_ARENA_Fell`, from PlayerDie); mp_arena checks it.

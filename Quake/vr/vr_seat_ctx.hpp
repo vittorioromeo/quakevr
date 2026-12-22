@@ -57,6 +57,10 @@ public:
     {
         return net_.entities;
     }
+    [[nodiscard]] const clentlists_t& entityLists() const // its entities by kind (vr_entlists.hpp)
+    {
+        return *CL_EntListsOf(&net_);
+    }
     [[nodiscard]] int visibleCount() const
     {
         return net_.numvisedicts;

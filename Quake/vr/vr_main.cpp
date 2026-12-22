@@ -2437,6 +2437,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"gunfire layers", gunsfx::prepare}, // (the shots' thumps, tails, casings: made as they load)
     {"impact sounds", impacts::prepare}, // (the surfaces' hit sounds: made as they load)
     {"gore sounds", goresound::prepare},
+    {"feminine voice", voice::prepare}, // (the first pain's or jump's frame transformed it)
     {"auto pump", autopump::prepare},
     {"AD crossbow", adcrossbow::prepare}, // AD support: its next bolt's sound
     {"Widowmaker", adweapons::prepare},   // AD support: its barrels' motor
@@ -2453,14 +2454,15 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"carved rock", geomod::prepareRock}, // (the bedrock and core textures: 8-15 ms of a promote's frame, geomodcutpool)
     {"muzzle flash", weaponfx::prepare},
     {"wall torches", walltorch::prepare},
-    {"rope shadows", ropeshadow::warm},           // (their depth program, when Rope Shadows is on)
-    {"cords", gfx::prepareTube},                  // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
-    {"smooth rigs", animsmooth::prepare},         // 6-27 ms a monster kind's first smooth draw
-    {"rig2 models", rig2::prepare},               // prebuild #rig2 skinned models (avoids mid-combat relink hitch)
-    {"armour shells", agarmor::prepare},          // prebuild #armor/#bridge shells (avoids mid-combat relink hitch)
-    {"env cube world", envmap::prepare},          // 2-12 ms the first frame
-    {"gun anchors", view::prepareWorldWeapons},   // ~10 ms the first gun lying near
-    {"skin masks", VR_PrewarmSkinMasks},          // 17-75 ms the first frame (your hands' glove paint read again)
+    {"rope shadows", ropeshadow::warm},         // (their depth program, when Rope Shadows is on)
+    {"cords", gfx::prepareTube},                // (the torch's cord's first draw: 25.6 ms mid-game, Tracy qvr_gpu1)
+    {"smooth rigs", animsmooth::prepare},       // 6-27 ms a monster kind's first smooth draw
+    {"rig2 models", rig2::prepare},             // prebuild #rig2 skinned models (avoids mid-combat relink hitch)
+    {"armour shells", agarmor::prepare},        // prebuild #armor/#bridge shells (avoids mid-combat relink hitch)
+    {"env cube world", envmap::prepare},        // 2-12 ms the first frame
+    {"gun anchors", view::prepareWorldWeapons}, // ~10 ms the first gun lying near
+    {"torch on the guns", flashlight::prepareGunSpots}, // 1-2 ms the first time it came near each gun
+    {"skin masks", VR_PrewarmSkinMasks},                // 17-75 ms the first frame (your hands' glove paint read again)
     {"teleporter views", stereo::preparePortals}, // 47-613 ms the first gate seen (perf2, Tracy mp_bots8); deeppc2: the
                                                   // eyes' made now too (12-14 ms of the first frame)
     {"shadow atlases", lighting::prepareShadows}, // ~15 ms the first frame with shadows (deeppc2)
@@ -3280,6 +3282,7 @@ extern "C" void VR_BeginFrame()
         {
             QVR_TRACY_SCOPE(zoneSampleCounts, "texts: sample counts");
             sampleCounts(); // vr_memstats: the last frame's, before its texts are cleared
+            particles::publishBloodTally();
         }
         {
             QVR_TRACY_SCOPE(zoneTextClear, "texts: clear");
@@ -3289,6 +3292,7 @@ extern "C" void VR_BeginFrame()
         {
             QVR_TRACY_SCOPE(zoneNotesTips, "texts: notes, tips, highlights");
             voicenotes::frame();  // after the clear: its indicator is queued anew each frame
+            voice::frame();       // the feminine voice's sounds made ahead of their first use (vr_voice.cpp)
             voicechat::frame();   // (multiplayer: capture, play-out, the talking indicators, B10v)
             coopmarkers::frame(); // the other players' markers in a headset (vr_coop_markers); its test
             msgtokens::frame();   // vr_msgtokens_test's run (before the tips queue their texts)

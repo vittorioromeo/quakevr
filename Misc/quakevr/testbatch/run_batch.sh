@@ -26,7 +26,8 @@ for i in $(seq 1 9e3); do
     sleep .2
 done
 local want=${TB_JOBS:-8}; [ "$want" -gt "$n" ] && want=$n; [ "$want" -lt 1 ] && want=1
-acquire_many "$want"
+# (slots.sh waits up to MANY_WAIT s for 4 copies: worth 2 s a case, 90 at most)
+MANY_WAIT=${MANY_WAIT:-$((n * 2 < 90 ? n * 2 : 90))} acquire_many "$want"
 trap 'release "$AL"' EXIT
 python "$HERE/testbatch.py" exec "$DIR" "$AGENT" "$NHELD"
 }

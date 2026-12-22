@@ -28,11 +28,11 @@ struct qgv_vr_flatreload
 	int _635[41];
 	float IID_EMPATHY_SHIELDS_; // 676
 	int _677[1848];
-	float cvarh_vr_flat_autoreload; // 2525
+	game::PrefHandle cvarh_vr_flat_autoreload; // 2525
 	int _2526[40];
-	float cvarh_vr_flat_holsters; // 2566
+	game::PrefHandle cvarh_vr_flat_holsters; // 2566
 	int _2567[1];
-	float cvarh_vr_flat_mag_eject; // 2568
+	game::PrefHandle cvarh_vr_flat_mag_eject; // 2568
 	float cvarh_vr_flat_mag_eject_delay; // 2569
 	float cvarh_vr_flat_mag_eject_speed; // 2570
 	int _2571[5];
@@ -41,13 +41,13 @@ struct qgv_vr_flatreload
 	int _2578[1];
 	float cvarh_vr_flat_reload_close_delay; // 2579
 	float cvarh_vr_flat_reload_down; // 2580
-	float cvarh_vr_flat_reload_hold; // 2581
+	game::PrefHandle cvarh_vr_flat_reload_hold; // 2581
 	float cvarh_vr_flat_reload_up; // 2582
-	float cvarh_vr_flat_revolver_eject; // 2583
+	game::PrefHandle cvarh_vr_flat_revolver_eject; // 2583
 	float cvarh_vr_flat_revolver_eject_delay; // 2584
 	float cvarh_vr_flat_revolver_open_delay; // 2585
 	int _2586[12];
-	float cvarh_vr_flat_ssg_break; // 2598
+	game::PrefHandle cvarh_vr_flat_ssg_break; // 2598
 	float cvarh_vr_flat_ssg_break_delay; // 2599
 	int _2600[21];
 	float cvarh_vr_flatplay; // 2621

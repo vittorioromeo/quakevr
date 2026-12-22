@@ -2756,7 +2756,7 @@ QVR_CVAR(vr_particle_threads, "1", CVAR_NONE) // the particles' motion and recor
 QVR_CVAR(vr_particle_trim, "0", CVAR_ARCHIVE) // opt-in conservative transparent-margin geometry; 0: full quads
 QVR_CVAR(vr_particle_near_fade, "0", CVAR_ARCHIVE) // cm from the eye at which particles start fading out (to nothing at vr_particle_near_cull; 0: no fade)
 QVR_CVAR(vr_particle_near_cull, "0", CVAR_ARCHIVE) // cm: particles nearer the eye than this are not drawn (0: all drawn)
-QVR_CVAR(vr_blood_tally, "0", CVAR_COUNTER)        // diagnostics (written by the game): blood particles made so far, every emitter's (impact blood, mist, trails, the gore's drips, specks, droplets); vr_flatblood_test reads it
+QVR_CVAR(vr_blood_tally, "0", CVAR_COUNTER)        // diagnostics (written by the game): blood particles made so far, every emitter's (impact blood, mist, trails, the gore's drips, specks, droplets), written once a frame; vr_flatblood_test reads it
 QVR_CVAR(vr_blood_tally_drawn, "0", CVAR_COUNTER)  // diagnostics (written by the game): of those, the ones made where the view draws them (ahead of the eye past vr_nearclip, not inside vr_particle_near_cull)
 QVR_CVAR(vr_particle_max_screen, "0.15", CVAR_ARCHIVE) // the largest a particle is drawn, as a fraction of the view's height across: a larger one shrunk round its centre (0: no cap)
 QVR_CVAR(vr_debug_particle_waste, "0", CVAR_NONE) // debug: count the particles' shaded fragments that show nothing (vr_particle_waste_report); slows the draw
@@ -4568,7 +4568,7 @@ QVR_CVAR(vr_forcegrab_leniency, "1", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_forcegrab_bodies_block, "1", CVAR_ARCHIVE | QVR_RULE)     // 1: a monster (alive, or a solid corpse) or a ragdoll between the hand and a thing hides it from a force grab, as a wall does (QC VR_Forcegrab_FindTarget; archive/ROUND22.md, "Force grabs: bodies block the view"); 0: only walls do
 QVR_CVAR(vr_forcegrab_catch_late, "0.15", CVAR_ARCHIVE | QVR_RULE)    // or this late
 QVR_CVAR(vr_forcegrab_eligible_particles, "1", CVAR_ARCHIVE | QVR_RULE)
-QVR_CVAR(vr_forcegrab_eligible_haptics, "1", CVAR_ARCHIVE | QVR_OWN)
+QVR_CVAR(vr_forcegrab_eligible_haptics, "1", CVAR_ARCHIVE | QVR_PREF)
 QVR_CVAR(vr_grapple_rope, "1", CVAR_ARCHIVE | QVR_RULE)             // grappling hook (QC vr_grapple.qc): 1 a rope, held at its length, that reels in only while the hand's B/Y is held; 0 Rogue's grapple, pulling you in as soon as it hooks
 QVR_CVAR(vr_grapple_unreel_airborne, "1", CVAR_ARCHIVE | QVR_RULE)  // the unreel button (A/X) doesn't unreel as it jumps (A, by default: it unreels only in the air); X (the reload) unreels on the ground too; 0: anywhere (its key still pressed)
 QVR_CVAR(vr_grapple_stagger, "1", CVAR_ARCHIVE | QVR_RULE)          // small monsters reeled in are staggered (their pain, forced; again every second of reeling)

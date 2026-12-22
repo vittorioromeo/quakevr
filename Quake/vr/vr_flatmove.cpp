@@ -2333,13 +2333,13 @@ constexpr float mantleStandY    = -18.f; // his place in front of a block: its l
     {
         return false;
     }
-    const hands::State&          s     = hands::current();
-    const body::HolsterPositions hips  = body::holsterPositions(s);
-    const glm::vec3              at[4] = {hips[body::LeftHip] + body::drawnHolsterRide(s, body::LeftHip),
-                                          hips[body::RightHip] + body::drawnHolsterRide(s, body::RightHip),
-                                          body::ammoPouchPosition(s) + body::drawnGearRide(s),
-                                          body::pouchPosition(s) + body::drawnGearRide(s)};
-    const glm::mat3              back  = glm::transpose(sk.pelvisFrame.rot);
+    const hands::State&       s     = hands::current();
+    const body::GearPositions gear  = body::gearPositions(s, true, true); // (one body solve)
+    const glm::vec3           at[4] = {gear.holsters[body::LeftHip] + body::drawnHolsterRide(s, body::LeftHip),
+                                       gear.holsters[body::RightHip] + body::drawnHolsterRide(s, body::RightHip),
+                                       gear.ammoPouch + body::drawnGearRide(s),
+                                       gear.pouch + body::drawnGearRide(s)};
+    const glm::mat3           back  = glm::transpose(sk.pelvisFrame.rot);
     for (int i = 0; i < 4; i++)
     {
         out[i] = back * (at[i] - sk.pelvisFrame.pos);
@@ -5004,7 +5004,7 @@ bool qvr::flatplay::keyActive(const cvar_t& c)
     const bool holsterKey = &c == &vr_flat_key_cycle_left || &c == &vr_flat_key_cycle_right ||
                             &c == &vr_flat_key_holster_left || &c == &vr_flat_key_holster_right ||
                             &c == &vr_flat_key_drop_left || &c == &vr_flat_key_drop_right;
-    return !holsterKey || vr_flat_holsters.value != 0.f;
+    return !holsterKey || vr_flat_holsters.ofThisSeat() != 0.f;
 }
 
 extern "C" int VR_FlatKeyCount(void)
@@ -5075,7 +5075,7 @@ extern "C" int VR_FlatKeyOwned(int key)
         }
     }
     // The holsters on (vr_flatholster.cpp): the number keys pick no weapon (3 is the swap's, above).
-    if (vr_flat_holsters.value != 0.f && key >= '0' && key <= '9')
+    if (vr_flat_holsters.ofThisSeat() != 0.f && key >= '0' && key <= '9')
     {
         return 1;
     }

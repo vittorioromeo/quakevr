@@ -420,7 +420,7 @@ void VR_PP_Frame (Ent p)
 	const FnFrame frame (fnum::VR_PP_Frame);
 	float tier, want, have, shedTier, ternary, crack, k, b, last, t0, t1;
 	// if(!cvar_hget(cvarh_vr_player_plates))
-	t0 = qbi::cvar_hget (G->cvarh_vr_player_plates);
+	t0 = bi::clientpref (p, G->cvarh_vr_player_plates);
 	if (!QI (t0))
 	{
 		// p.vr_pp_type = 0;
@@ -512,7 +512,7 @@ void VR_PP_Precache ()
 	const FnFrame frame (fnum::VR_PP_Precache);
 	bool t0;
 	// if(cvar_hget(cvarh_vr_player_plates))
-	t0 = qbi::cvar_hget (G->cvarh_vr_player_plates) != 0.0f;
+	t0 = bi::hostpref (G->cvarh_vr_player_plates) != 0.0f;
 	if (t0)
 	{
 		// VR_AgArmor_PrecacheOf("progs/vrbody.mdl");

@@ -35,7 +35,7 @@ TYPED = re.compile(r"'(?:const )?(game::(?:Ent|Str|Fn))'")
 def member_types(name, struct):
     out = {}
     for l in open(os.path.join(GAME, name), encoding='latin1'):
-        g = re.match(r'\t(game::Str|game::Ent|game::Fn|float|int|glm::vec3) (\w+)[;\[]', l)
+        g = re.match(r'\t(game::Str|game::Ent|game::Fn|game::PrefHandle|float|int|glm::vec3) (\w+)[;\[]', l)
         if g:
             out[g.group(2)] = g.group(1)
     return out

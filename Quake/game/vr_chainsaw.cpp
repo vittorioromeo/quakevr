@@ -1315,7 +1315,8 @@ void VR_Chainsaw_Frame (float xHand)
 			}
 		}
 	}
-	if ((((!running) && (fuel > 0.0f)) && qc::VR_FlatPlay (G->self)) && qbi::cvar_hget (G->cvarh_vr_flat_saw_autostart))
+	if ((((!running) && (fuel > 0.0f)) && qc::VR_FlatPlay (G->self)) &&
+	    bi::clientpref (G->self, G->cvarh_vr_flat_saw_autostart))
 	{
 		// running = TRUE;
 		running = G->TRUE_;
