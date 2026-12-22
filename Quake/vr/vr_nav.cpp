@@ -632,17 +632,26 @@ void gatherRides(const za::Vector<int>& movers, Geometry& g)
         }
         else if ((!ZA_STRCMP(klass, "train") || !ZA_STRCMP(klass, "func_train")) && e->v.target && wait >= 0)
         {
-            za::Vector<glm::vec3> stops;
-            const char*           name  = PR_GetString(e->v.target);
-            const edict_t*        first = nullptr;
+            za::Vector<glm::vec3>      stops;
+            za::Vector<const edict_t*> corners;
+            za::Vector<za::SizeT>      stopsBefore; // each corner's: the stops found before it
+            za::SizeT                  back = 0; // the stop after the last one (a path into a loop: the loop's first)
+            const char*                name = PR_GetString(e->v.target);
             for (int k = 0; k < 64 && name && name[0]; ++k)
             {
-                edict_t* corner = findByTargetname(name);
-                if (!corner || corner == first)
+                edict_t*  corner = findByTargetname(name);
+                za::SizeT seen   = 0;
+                while (seen < corners.size() && corners[seen] != corner)
                 {
+                    ++seen;
+                }
+                if (!corner || seen < corners.size())
+                {
+                    back = corner ? stopsBefore[seen] : 0;
                     break;
                 }
-                first = first ? first : corner;
+                corners.pushBack(corner);
+                stopsBefore.pushBack(stops.size());
                 if (progs::fieldFloat(corner, wait) > 0.f)
                 {
                     stops.pushBack(geom::vec(corner->v.origin) - mins); // (train_next: the corner less its mins)
@@ -651,7 +660,11 @@ void gatherRides(const za::Vector<int>& movers, Geometry& g)
             }
             for (za::SizeT k = 0; stops.size() >= 2 && k < stops.size(); ++k)
             {
-                g.rides.pushBack(Ride{num, stops[k], stops[(k + 1) % stops.size()], mins, maxs, false});
+                const za::SizeT next = k + 1 < stops.size() ? k + 1 : back;
+                if (next < stops.size() && next != k) // (a loop with one stop, or none: no ride from the last)
+                {
+                    g.rides.pushBack(Ride{num, stops[k], stops[next], mins, maxs, false});
+                }
             }
         }
     }
