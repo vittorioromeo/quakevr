@@ -496,7 +496,7 @@ void poserec_f()
     Cmd_ExecuteString("vr_setup_stop", src_command);
     setup::holdRoom(true);
     ses.pending = true;
-    Cbuf_InsertText(va("disconnect\nmaxplayers 1\ndeathmatch 0\ncoop 0\nmap %s\n", roomMap));
+    Cbuf_InsertText(va("disconnect\nmaxplayers 1\ndeathmatch 0\ncoop 0\nmap %s\n", Cmd_Quote(roomMap)));
 }
 
 void test_f()

@@ -129,7 +129,7 @@ void runSetupStart()
             {
                 // Arcane Dimensions, Dwell (experimental, confirmed before the screen): the developer launch, as the
                 // menu's row did before it went through this screen.
-                Cbuf_InsertText(va("vr_campaign_native %s\n", VR_CampaignFolder(runSetup.campaign)));
+                Cbuf_InsertText(va("vr_campaign_native %s\n", Cmd_Quote(VR_CampaignFolder(runSetup.campaign))));
                 return;
             }
             VR_SelectCampaign(runSetup.campaign);

@@ -128,7 +128,7 @@ static void Host_CheckCoopAutosave (void)
 	VR_AutosaveName (sv.name, single, sizeof (single));
 	q_snprintf (autosavename, sizeof (autosavename), "autosave/coop~%s", single + strlen ("autosave/"));
 	Con_DPrintf ("Autosave: coop, %d players\n", players);
-	Cbuf_AddText (va ("save \"%s\" 0 rotate\n", autosavename));
+	Cbuf_AddText (va ("save %s 0 rotate\n", Cmd_Quote (autosavename)));
 }
 
 static qboolean Host_AutosaveWaitFor (int unsafe, const char *reason)

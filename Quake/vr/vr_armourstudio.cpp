@@ -793,7 +793,7 @@ void testStep2()
             "the hand-edited file read: the right bracer not moved forward 2");
     test.hashHand = s ? s->hash : 0u;
     // A map change: the tweaks still there.
-    Cbuf_AddText(va("map %s\n", test.mapWas));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(test.mapWas)));
     test.step  = 3;
     test.since = realtime;
 }

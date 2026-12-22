@@ -257,6 +257,19 @@ void Cbuf_InsertText (const char *text)
 	}
 }
 
+// QVR BEGIN: a name from outside in a command (cmd.h)
+const char *Cmd_Quote (const char *text)
+{
+	char	name[512]; // (half of what va holds: the command has room for its closing quote and its line's end)
+	size_t	n = 0;
+
+	for (; *text && n < sizeof (name) - 1; text++)
+		name[n++] = *text == '"' ? '\'' : (*text == '\n' || *text == '\r') ? ' ' : *text;
+	name[n] = 0;
+	return va ("\"%s\"", name);
+}
+// QVR END
+
 //Spike: for renderer/server isolation
 void Cbuf_Waited(void)
 {

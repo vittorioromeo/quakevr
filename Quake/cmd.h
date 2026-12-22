@@ -57,6 +57,13 @@ void Cbuf_AddText (const char *text);
 // the text is added to the end of the command buffer.
 
 void Cbuf_InsertText (const char *text);
+// QVR BEGIN: a name from outside in a command
+// A name (a map's, a save's, a player's, a server's address) as one word of a command: every such name goes through this,
+// so none can end the word and begin a command of its own (the source check command-name). In quotes; a quote in it comes
+// out as ', a line break as a space, neither of which a command can hold. One of va's texts: up to 7 in one command.
+//     Cbuf_AddText (va ("map %s\n", Cmd_Quote (name)));
+const char *Cmd_Quote (const char *text);
+// QVR END
 // QVR BEGIN: the length of the text still to run
 int Cbuf_Pending (void);			// QVR: the length of the text still to run
 const char *Cbuf_PendingText (void);	// QVR: that text (Cbuf_Pending bytes, not NUL-terminated)

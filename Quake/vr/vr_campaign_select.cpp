@@ -94,7 +94,7 @@ bool selectCampaign(int selected, bool developer, bool start, bool syncHub)
     }
     if (start)
     {
-        Cbuf_InsertText(va("map %s\n", c.start));
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(c.start)));
     }
     return true;
 }

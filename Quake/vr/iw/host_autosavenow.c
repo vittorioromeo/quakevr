@@ -54,5 +54,5 @@ static void Host_AutosaveNow_f (void)
 	sv.autosave.wait_since = 0.;
 	sv.autosave.wait_reason = NULL;
 	Con_Printf ("vr_autosave_now: %s%s\n", autosavename, sv_autosave.value ? "" : " (sv_autosave is 0: the game makes none itself)");
-	Cbuf_InsertText (va ("save \"%s\" 0 rotate\n", autosavename)); // (next, before any queued command)
+	Cbuf_InsertText (va ("save %s 0 rotate\n", Cmd_Quote (autosavename))); // (next, before any queued command)
 }

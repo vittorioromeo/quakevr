@@ -96,7 +96,7 @@ za::String sceneFor(int kind)
     za::String  t;
     const char* name = A::kindName(kind);
     t += va("title Pose Line-up: %s, one per weapon category\n", name);
-    t += va("map %s\n", lineupMap);
+    t += va("map %s\n", Cmd_Quote(lineupMap));
     t += "god\nnotarget\ncvar vr_agrunt_freeze 1\ncvar vr_agrunt_grip_scope 0\ncvar vr_agrunt_dual_chance 0\n";
     za::String list;
     for (int i = 0; i < n; i++)
@@ -124,7 +124,7 @@ void lineup_f()
     if (!qvr::svstatus::local().active)
     {
         Cbuf_InsertText(va("map %s\nwait\nwait\nwait\nwait\nwait\nwait\nwait\nwait\nvr_pose_lineup %s\n",
-                           lineupMap,
+                           Cmd_Quote(lineupMap),
                            Cmd_Argc() > 1 ? Cmd_Argv(1) : "0"));
         return;
     }

@@ -271,7 +271,7 @@ za::Vector<za::String> modelNames(const char* folder)
             return za::String{m.command};
         }
     }
-    return za::String{"maxplayers 1; deathmatch 0; coop 0; map "} + name + "\n";
+    return va("maxplayers 1; deathmatch 0; coop 0; map %s\n", Cmd_Quote(name));
 }
 
 void line(const char* text)
@@ -687,8 +687,8 @@ void frame()
             {
                 line("step models");
             }
-            Cbuf_AddText(
-                run.campaign ? va("vr_prepare_models %s\n", VR_CampaignFolder(run.campaign)) : "vr_prepare_models\n");
+            Cbuf_AddText(run.campaign ? va("vr_prepare_models %s\n", Cmd_Quote(VR_CampaignFolder(run.campaign)))
+                                      : "vr_prepare_models\n");
             run.since  = now;
             run.frames = 0;
             run.step   = Step::ModelsWait;
@@ -757,7 +757,7 @@ void frame()
                 run.campaignsNone++;
                 return;
             }
-            Cbuf_AddText(va("maxplayers 1; deathmatch 0; coop 0; map %s\n", VR_CampaignStartMap(c)));
+            Cbuf_AddText(va("maxplayers 1; deathmatch 0; coop 0; map %s\n", Cmd_Quote(VR_CampaignStartMap(c))));
             run.since    = now;
             run.signedOn = -1.0;
             run.step     = Step::CampaignWait;
@@ -852,7 +852,7 @@ void frame()
                 run.hullCampaign = m.campaign;
             }
             // (Hard: the most monsters, so the most of their boxes' trees; the deathmatch flags off as the maps' step's)
-            Cbuf_AddText(va("maxplayers 1; deathmatch 0; coop 0; skill 2; map %s\n", m.map.cStr()));
+            Cbuf_AddText(va("maxplayers 1; deathmatch 0; coop 0; skill 2; map %s\n", Cmd_Quote(m.map.cStr())));
             run.since  = now;
             run.frames = 0;
             run.step   = Step::HullsWait;

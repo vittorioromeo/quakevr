@@ -1498,7 +1498,7 @@ void burnTest_f()
     Cvar_SetQuick(&vr_grass, "1");
     testTunables(true);
     burnTest.step = TestStep::Load;
-    Cbuf_AddText(va("map %s\n", burnTest.map.cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(burnTest.map.cStr())));
 }
 
 // vr_grass_burn_here [scale]: an explosion's burn 96 ahead of you, 8 over your feet's height (a rocket's on the floor:

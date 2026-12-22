@@ -635,7 +635,7 @@ static void Host_Randmap_f (void)
 		if (i == randlevel)
 		{
 			Con_Printf ("Starting map %s...\n", level->name);
-			Cbuf_AddText (va("map \"%s\"\n", level->name)); // QVR: quoted: a file name may hold a space or a ';'
+			Cbuf_AddText (va("map %s\n", Cmd_Quote (level->name))); // QVR: Cmd_Quote
 			return;
 		}
 	}
@@ -672,7 +672,7 @@ static qboolean Host_AutoLoad (void)
 	q_snprintf (cmdline, sizeof (cmdline), "%s %s", Cmd_Argv (0), Cmd_Args () ? Cmd_Args () : "");
 	sv.autoloading = true;
 	Con_Printf ("Autoloading...\n");
-	Cbuf_AddText (va ("load \"%s\"\n", sv.lastsave));
+	Cbuf_AddText (va ("load %s\n", Cmd_Quote (sv.lastsave))); // QVR: Cmd_Quote
 	Cbuf_Execute ();
 	Cmd_TokenizeString (cmdline); // QVR: the autoload's own arguments back (the load tokenized its own)
 

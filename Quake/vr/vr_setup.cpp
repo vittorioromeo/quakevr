@@ -508,7 +508,7 @@ void startBody()
     // Tests: a take of raw tracking played alongside, from the calibration's first frame (TESTING.md, "Body calibration").
     if (vr_setup_test_take.string[0])
     {
-        Cmd_ExecuteString(va("vr_motion_play \"%s\" watch noplace", vr_setup_test_take.string), src_command);
+        Cmd_ExecuteString(va("vr_motion_play %s watch noplace", Cmd_Quote(vr_setup_test_take.string)), src_command);
     }
     if (!bodycal::restart(-1))
     {
@@ -862,7 +862,7 @@ void setup_f()
     stop(nullptr);
     flow.pending = true;
     // Next, before anything else queued (a test script's next commands).
-    Cbuf_InsertText(va("disconnect\nmaxplayers 1\ndeathmatch 0\ncoop 0\nmap %s\n", roomMap));
+    Cbuf_InsertText(va("disconnect\nmaxplayers 1\ndeathmatch 0\ncoop 0\nmap %s\n", Cmd_Quote(roomMap)));
 }
 
 void skip_f()

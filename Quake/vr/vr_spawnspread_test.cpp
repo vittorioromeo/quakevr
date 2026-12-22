@@ -466,7 +466,7 @@ void spreadTestFrame()
     }
     else
     {
-        Cbuf_AddText(va("changelevel %s\n", next.map));
+        Cbuf_AddText(va("changelevel %s\n", Cmd_Quote(next.map)));
     }
     t.frames  = 0;
     t.settled = 0;

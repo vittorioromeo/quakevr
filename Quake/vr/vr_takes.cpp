@@ -1260,7 +1260,7 @@ void setup_f()
         Con_Printf("vr_take_setup: not in a game (a snapshot is a savegame)\n");
         return;
     }
-    Cbuf_InsertText(va("save %s\n", snapshotName().cStr()));
+    Cbuf_InsertText(va("save %s\n", Cmd_Quote(snapshotName().cStr())));
     Con_Printf("takes: scene %s set up (vr_take_retake loads it and starts a take)\n", sceneName().cStr());
 }
 
@@ -1287,7 +1287,7 @@ void retake_f()
     {
         (void)obs::request("StopRecord"); // (the take before ends: the retake is a new one)
     }
-    Cbuf_InsertText(va("load %s\n", name.cStr()));
+    Cbuf_InsertText(va("load %s\n", Cmd_Quote(name.cStr())));
     retake.stage = 1;
     retake.at    = realtime;
     if (!obs::ready())

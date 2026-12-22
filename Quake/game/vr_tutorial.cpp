@@ -1,6 +1,8 @@
 // vr_tutorial.cpp -- the game code of QuakeC's vr_tutorial.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "cmd.h"
+#include "common.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -92,7 +94,6 @@ constexpr game::StrImm item_rockets {51083}; // "item_rockets"
 constexpr game::StrImm item_shells {51081}; // "item_shells"
 constexpr game::StrImm item_spikes {51082}; // "item_spikes"
 constexpr game::StrImm items_itembk2_wav {53877}; // "items/itembk2.wav"
-constexpr game::StrImm load_s_nl {56892}; // "load %s\n"
 constexpr game::StrImm message_sent_at_g_for_g {56897}; // "message: sent at %g, for %g s\n"
 constexpr game::StrImm misc_talk_wav {54050}; // "misc/talk.wav"
 constexpr game::StrImm monster_vr_grunt {56874}; // "monster_vr_grunt"
@@ -106,7 +107,6 @@ constexpr game::StrImm restock_a_new_s_at_v {56884}; // "restock: a new %s at %v
 constexpr game::StrImm restock_a_new_s_at_v_2 {56885}; // "restock: a new %s at %v could not be made\n"
 constexpr game::StrImm restock_g_s_near_v_of {56883}; // "restock: %g %s near %v (of %g)\n"
 constexpr game::StrImm sav {56890}; // ".sav"
-constexpr game::StrImm save_s_nl {56888}; // "save %s\n"
 constexpr game::StrImm spawner_s_all_dead_fires_s {56876}; // "spawner %s: all dead, fires %s\n"
 constexpr game::StrImm spawner_s_its_s_stranded_out {56873}; // "spawner %s: its %s stranded out of sight at %v: back at %v\n"
 constexpr game::StrImm spawner_s_made_a_s_at {56875}; // "spawner %s: made a %s at %v, %g to come\n"
@@ -1532,8 +1532,7 @@ void VR_Checkpoint_Take (Ent self)
 	if (t0 && (!G->deathmatch))
 	{
 		// localcmd(sprintf("save %s\n", VR_Checkpoint_SaveName()));
-		I (OFS_RETURN) = qc::VR_Checkpoint_SaveName ().id ();
-		bi::localcmd (bi::sprintf (qstr::save_s_nl, F (OFS_RETURN)));
+		Cbuf_AddText (va ("save %s\n", Cmd_Quote (qc::VR_Checkpoint_SaveName ().c_str ()))); // (its name is the map's)
 		// entity p = VR_Player();
 		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// if(self.message != NULLSTR && p != world)
@@ -1698,8 +1697,7 @@ float VR_Checkpoint_Respawn ()
 			// dprint(sprintf("checkpoint: %s, loading %s\n", cp.targetname, save));
 			bi::dprint (bi::sprintf (qstr::checkpoint_s_loading_s_nl, E (cp)->targetname.bits (), save));
 			// localcmd(sprintf("load %s\n", VR_Checkpoint_SaveName()));
-			I (OFS_RETURN) = qc::VR_Checkpoint_SaveName ().id ();
-			bi::localcmd (bi::sprintf (qstr::load_s_nl, F (OFS_RETURN)));
+			Cbuf_AddText (va ("load %s\n", Cmd_Quote (qc::VR_Checkpoint_SaveName ().c_str ()))); // (its name is the map's)
 		}
 		// return TRUE;
 		return G->TRUE_;

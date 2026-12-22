@@ -185,7 +185,7 @@ void gridTestTick()
                 timedOut("the grid before the map change");
                 return;
             }
-            Cbuf_AddText(va("map %s\n", svstatus::local().mapOr("")));
+            Cbuf_AddText(va("map %s\n", Cmd_Quote(svstatus::local().mapOr(""))));
             next();
             return;
         case 12:

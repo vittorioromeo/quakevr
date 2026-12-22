@@ -348,7 +348,7 @@ void startNow()
     Cbuf_AddText(va("deathmatch %d\ncoop %d\n", screen.dm ? 1 : 0, screen.dm ? 0 : 1));
     Cbuf_AddText(va("skill %d\n", screen.skill));
     Cbuf_AddText("campaign 0\n");
-    Cbuf_AddText(va("map \"%s\"\n", splitMapName())); // (quoted: a file name may hold a space or a ';')
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(splitMapName())));
     Con_Printf("splitscreen: %s on %s, %d seat(s)\n", screen.dm ? "deathmatch" : "coop", splitMapName(), inPlay());
 }
 

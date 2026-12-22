@@ -1791,7 +1791,7 @@ is defined in VA_NUM_BUFFS.
 FIXME: make this buffer size safe someday
 ============
 */
-#define	VA_NUM_BUFFS	4
+#define	VA_NUM_BUFFS	8 // QVR: was 4 (Cmd_Quote: several names in one command)
 #define	VA_BUFFERLEN	1024
 
 static char *get_va_buffer(void)
@@ -3269,7 +3269,7 @@ static qboolean COM_PatchCmdLine (const char *fullpath)
 					return false;
 				}
 				memmove (qpath, qpath + 5, strlen (qpath + 5) + 1);
-				Cbuf_AddText (va ("menu_maps \"%s\"\n", qpath));
+				Cbuf_AddText (va ("menu_maps %s\n", Cmd_Quote (qpath))); // QVR: Cmd_Quote
 				return true;
 			}
 
@@ -3277,7 +3277,7 @@ static qboolean COM_PatchCmdLine (const char *fullpath)
 			if (q_strcasecmp (ext, "sav") == 0)
 			{
 				const char *kex = game[0] ? "" : "kex";
-				Cbuf_AddText (va ("load \"%s\" %s\n", qpath, kex));
+				Cbuf_AddText (va ("load %s %s\n", Cmd_Quote (qpath), kex)); // QVR: Cmd_Quote
 				return true;
 			}
 
@@ -3289,7 +3289,7 @@ static qboolean COM_PatchCmdLine (const char *fullpath)
 					Con_SafePrintf ("Demo \"%s\" not in a mod dir, ignoring.\n", printpath);
 					return false;
 				}
-				Cbuf_AddText (va ("playdemo \"%s\"\n", qpath));
+				Cbuf_AddText (va ("playdemo %s\n", Cmd_Quote (qpath))); // QVR: Cmd_Quote
 				return true;
 			}
 

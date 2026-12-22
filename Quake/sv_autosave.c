@@ -111,7 +111,7 @@ void SV_CheckAutosave (void)
 			VR_AutosaveName (sv.name, autosavename, sizeof (autosavename));
 			sv.autosave.time = qcvm->time;
 			sv.autosave.cheat = 0;
-			Cbuf_InsertText (va ("save \"%s\" 0 rotate\n", autosavename)); // (next, before any queued command)
+			Cbuf_InsertText (va ("save %s 0 rotate\n", Cmd_Quote (autosavename))); // (next, before any queued command)
 			return;
 		}
 	}
@@ -164,5 +164,5 @@ void SV_CheckAutosave (void)
 	sv.autosave.time = qcvm->time;
 	sv.autosave.cheat = 0;
 	VR_AutosaveName (sv.name, autosavename, sizeof (autosavename)); // QVR: autosave/<folder>~<map> for the other campaigns, <package>~<map> for a map package
-	Cbuf_AddText (va ("save \"%s\" 0 rotate\n", autosavename)); // QVR: rotate: the older ones kept (vr_autosave_slots)
+	Cbuf_AddText (va ("save %s 0 rotate\n", Cmd_Quote (autosavename))); // QVR: rotate: the older ones kept (vr_autosave_slots)
 }

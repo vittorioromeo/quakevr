@@ -467,7 +467,7 @@ void relit()
     test.t.check(test.siblingLight >= 0 && !off(test.siblingLight), name, "another tlight02 lamp's light still on");
     test.t.check(sum(now) < test.before * 0.95f, name, "the floor under it darker (relit)");
     test.was = carveobs::view().lighting.counts();
-    Cbuf_InsertText(va("save %s\nload %s\nwait\nwait\nvr_shootlights_test loaded\n", save, save));
+    Cbuf_InsertText(va("save %s\nload %s\nwait\nwait\nvr_shootlights_test loaded\n", Cmd_Quote(save), Cmd_Quote(save)));
 }
 
 void loaded()
@@ -1526,7 +1526,7 @@ void walkList(const char* what, const char* phase, void (*line)(const char* what
         verdicts.t.verdict(what);
         return;
     }
-    za::String q = va("map %s\n", next.cStr());
+    za::String q = va("map %s\n", Cmd_Quote(next.cStr()));
     for (int k = 0; k < 15; k++)
     {
         q += "wait\n";
@@ -1828,7 +1828,8 @@ void screensShot2()
     const Counts& now = carveobs::view().lighting.counts();
     test.t.check(now.breakSounds == test.was.breakSounds + 1, shotName, "one break sound");
     test.was = now;
-    Cbuf_InsertText(va("save %s\nload %s\nwait\nwait\nvr_shootlights_test screens_shot3\n", save, save));
+    Cbuf_InsertText(
+        va("save %s\nload %s\nwait\nwait\nvr_shootlights_test screens_shot3\n", Cmd_Quote(save), Cmd_Quote(save)));
 }
 
 void screensShot3()

@@ -657,7 +657,7 @@ void CL_Record_f (void)
 	// start the map up
 	if (c > 2)
 	{
-		Cmd_ExecuteString ( va("map %s", Cmd_Argv(2)), src_command);
+		Cmd_ExecuteString ( va("map %s", Cmd_Quote (Cmd_Argv(2))), src_command); // QVR: Cmd_Quote
 		if (cls.state != ca_connected)
 			return;
 	}
