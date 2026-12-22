@@ -1694,91 +1694,9 @@ extern "C" float* VR_MoveAngles(edict_t* ent, float* fallback)
     return head ? head : fallback;
 }
 
-// Compatibility mode (unused now: a mod's own progs.dat is refused, vr_qccpp.cpp): a mod's weapons fire from the
-// player's origin plus '0 0 16' (rockets 8 units further along the aim; bullets at 70% of the player's height) in the
-// aim's direction, which is the hand's (.v_angle). While PlayerPostThink runs its weapon code, the player is moved --
-// not relinked: nothing touches it, and traces skip it anyway -- so that point is the main hand's muzzle; then moved
-// back.
-namespace
-{
-struct PostThinkShift
-{
-    bool      active{false};
-    edict_t*  ent{nullptr};
-    glm::vec3 origin{0.f}, absmin{0.f}, absmax{0.f}, delta{0.f};
-};
-PostThinkShift shift;
-} // namespace
-
-bool qvr::physics::onHostError()
-{
-    const bool open = shift.active;
-    shift.active    = false;
-    return open;
-}
-
 extern "C" void VR_BeforePlayerPostThink(edict_t* ent)
 {
     server::rebaseHands(ent);
-    shift.active       = false;
-    const VrMove* move = server::clientMove(ent);
-    if (active() || !move || !vr_compat_muzzle.value)
-    {
-        return;
-    }
-
-    glm::vec3 muzzle = move->muzzlePos[1];
-    if (muzzle == glm::vec3{0.f})
-    {
-        muzzle = move->hands[1].pos;
-    }
-    if (muzzle == glm::vec3{0.f})
-    {
-        return;
-    }
-
-    vec3_t fwd, right, up;
-    AngleVectors(ent->v.v_angle, fwd, right, up);
-    const glm::vec3 shotPoint = vec(ent->v.origin) + glm::vec3{0.f, 0.f, 16.f};
-    const glm::vec3 delta     = (muzzle - vec(fwd) * 8.f) - shotPoint;
-    if (!(glm::length(delta) <= 96.f)) // (a NaN turned away too)
-    {
-        return; // not where the player is (a teleport, a respawn)
-    }
-
-    shift = {true, ent, vec(ent->v.origin), vec(ent->v.absmin), vec(ent->v.absmax), delta};
-    if (developer.value >= 2)
-    {
-        Con_Printf("VR compat: shots from %.1f %.1f %.1f (moved %.1f)\n", muzzle.x, muzzle.y, muzzle.z, glm::length(delta));
-    }
-    for (int i = 0; i < 3; i++)
-    {
-        ent->v.origin[i] += delta[i];
-        ent->v.absmin[i] += delta[i];
-        ent->v.absmax[i] += delta[i];
-    }
-    VR_FindRadius_Dirty(ent); // (moved without a link while the progs run: findradius tests it by itself)
-}
-
-extern "C" void VR_AfterPlayerPostThink(edict_t* ent)
-{
-    if (!shift.active || shift.ent != ent || ent->free)
-    {
-        shift.active = false;
-        return;
-    }
-    shift.active = false;
-
-    // Back where it was, unless the progs moved it meanwhile.
-    if (vec(ent->v.origin) == shift.origin + shift.delta)
-    {
-        for (int i = 0; i < 3; i++)
-        {
-            ent->v.origin[i] = shift.origin[i];
-            ent->v.absmin[i] = shift.absmin[i];
-            ent->v.absmax[i] = shift.absmax[i];
-        }
-    }
 }
 
 extern "C" float VR_StepSize(float fallback)

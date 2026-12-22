@@ -86,7 +86,7 @@ fixed-player Quake/vr/vr_toolsync_server_test.cpp 1  # Two-seat synchronization 
 
 # --- field-by-name: use progs::fields().x (add the field to vr_fields.inc)
 field-by-name Quake/vr/vr_portals.cpp 1  # `mangle`: also read with non-VR progs (ROUND23 A2, left on purpose)
-field-by-name Quake/vr/vr_progs.cpp 5  # the binder itself: mh_* fields and the isVrProgs probe
+field-by-name Quake/vr/vr_progs.cpp 4  # the binder itself: mh_* fields and the isVrProgs probe
 field-by-name Quake/vr/vr_edictindex.cpp 1  # nextthink2: its watch is set up before VR_OnProgsLoaded fills progs::fields()
 
 # --- cpp-test-verdict: use testkit::Tally / testkit::verdict (vr_testkit.hpp)

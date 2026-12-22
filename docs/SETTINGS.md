@@ -653,7 +653,7 @@ changed yourself is left alone.
 | `vr_debug_throw 1` | Print each throw's measurement |
 | `vr_ragdoll_act <name>` | An active-ragdoll behaviour (a death by zone, a stumble, a crawl, a lost limb, a swim, a ledge hang, a stagger, a get-up, ...) on the nearest supported monster, and whether it began; no name: the list (Debug > Tests > Ragdoll Behaviours) |
 | `vr_menu_press <page> > <button>` | A menu button pressed from the console (tests) |
-| `developer 1` | More messages: force grab pulls and catches, throws, compatibility mode |
+| `developer 1` | More messages: force grab pulls and catches, throws |
 
 For the rest, the developer notes in [vr-port/](vr-port/) describe each system and its variables:
 [PLAYTEST.md](vr-port/PLAYTEST.md) (the playtest guide), [LIGHTING.md](vr-port/LIGHTING.md),

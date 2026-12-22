@@ -90,9 +90,7 @@ extern "C"
                                 int*        crc,
                                 qboolean fatal); // vr_qccpp.cpp: the server progs, the built-in image, *crc progs.dat's
                                                  // at the switch (nullptr: refused: CSQC, a mod's own progs.dat)
-    qboolean VR_QCCpp_BuiltinLoaded(
-        void); // vr_qccpp.cpp: the server's progs came from the built-in image (vr_progs.cpp's game code check)
-    void VR_EdictIndex_TopLevelDone(void); // PR_ExecuteProgram, the server's outermost call returned
+    void VR_EdictIndex_TopLevelDone(void);       // PR_ExecuteProgram, the server's outermost call returned
     int VR_EdictIndex_Find(int start, int field, const char* s); // PF_Find: the next match after start (0: none), -1 to walk
     int VR_EdictIndex_FindFlags(int start, int field, int flags); // PF_findflags: the same
     // SV_Physics's loop through the awake edicts only (questopt5-4; vr_edictindex.cpp physActive): the first awake edict in

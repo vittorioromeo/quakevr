@@ -41,7 +41,7 @@ qvr::clientworld::LoadNotices& qvr::clientworld::notices()
 }
 const char* qvr::clientworld::takeLoadNotice()
 {
-    za::String& notice = !pending.savedGame.empty() ? pending.savedGame : pending.gameCode;
+    za::String& notice = pending.savedGame;
     if (notice.empty())
         return nullptr;
     const char* text = va("%s", notice.cStr());

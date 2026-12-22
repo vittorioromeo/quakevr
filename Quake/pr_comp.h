@@ -159,21 +159,6 @@ typedef struct
 	int		s_name;
 } ddef_t;
 
-// QVR BEGIN: on disk: id's version 6 (and FTE's 16-bit extended) format; PR_LoadProgs widens it.
-typedef struct
-{
-	unsigned short	op;
-	unsigned short	a, b, c;
-} dstatement16_t;
-
-typedef struct
-{
-	unsigned short	type;
-	unsigned short	ofs;
-	int		s_name;
-} ddef16_t;
-// QVR END
-
 #define	DEF_SAVEGLOBAL	(1<<15)
 
 #define	MAX_PARMS	8
@@ -222,10 +207,9 @@ typedef struct
 } dprograms_t;
 
 // QVR BEGIN: FTE's extended progs (FTEQCC's fte/qss targets, its overflow fallback, or our -Ffte32): version 7, the version 6
-// header followed by these. PR_LoadProgs reads the uncompressed 16- and 32-bit kinds (32-bit: dstatement_t and
-// ddef_t as they are in memory).
+// header followed by these. The built-in image (vr_qccpp.cpp) is the uncompressed 32-bit kind: dstatement_t and
+// ddef_t as they are in memory.
 #define	PROG_EXTENDEDVERSION	7
-#define	PROG_SECONDARYVERSION16	((('1'<<0)|('F'<<8)|('T'<<16)|('E'<<24))^(('P'<<0)|('R'<<8)|('O'<<16)|('G'<<24)))
 #define	PROG_SECONDARYVERSION32	((('1'<<0)|('F'<<8)|('T'<<16)|('E'<<24))^(('3'<<0)|('2'<<8)|('B'<<16)|(' '<<24)))
 typedef struct
 {

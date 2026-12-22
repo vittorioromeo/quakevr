@@ -6,7 +6,8 @@ run time (va("VR_Run_ArmedCheck%d", part)), against the rows of Quake/game/game_
 A scan for unused functions sees neither, so a function only such a lookup names can be taken out with nothing failing
 (qcidiom2 did it to vr_run_armed_check's four). Fails when a name in quotes has no row, when no row matches a built name,
 and when a built or quoted name is a row that was blanked (`{"", nullptr}, // (why: name, ...)`). A name with a %s is
-some map's classname: one row that matches is enough. OPTIONAL: names only another game's progs may have."""
+some map's classname: one row that matches is enough. OPTIONAL: names only another game's progs may have. The entity
+fields the engine binds by name (Quake/vr/vr_fields.inc) each have a row too."""
 import os
 import re
 import sys
@@ -26,6 +27,12 @@ def main():
         print("game_names: FAIL no functions read from game_table.cpp (its rows' form changed?)")
         return 1
     bad, names, built = [], 0, []
+    fields = set(re.findall(r'^\s*\{"([^"]+)", ', table[table.index("qcpp_fields["):], re.M))
+    inc = open(os.path.join(ROOT, "Quake", "vr", "vr_fields.inc"), encoding="utf-8").read()
+    bound = re.findall(r"^\s*QVR_FIELD\((\w+)\)", inc, re.M)
+    bad += ["Quake/vr/vr_fields.inc: no game field %s" % s for s in bound if s not in fields]
+    if not bound:
+        bad.append("no fields read from vr_fields.inc (its rows' form changed?)")
     for folder, dirs, files in os.walk(os.path.join(ROOT, "Quake")):
         dirs[:] = [d for d in dirs if d not in ("external", "game")]
         for f in files:
@@ -57,7 +64,7 @@ def main():
         print("\n".join(built))
     for b in bad:
         print("game_names: " + b)
-    print("game_names: %d names in quotes, %d built, %d wrong" % (names, len(built), len(bad)))
+    print("game_names: %d names in quotes, %d built, %d fields, %d wrong" % (names, len(built), len(bound), len(bad)))
     return 1 if bad else 0
 
 

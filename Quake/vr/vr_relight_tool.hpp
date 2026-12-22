@@ -40,7 +40,7 @@ void poll();
 [[nodiscard]] const char* progressText();
 [[nodiscard]] const char* statusLine();
 
-// Host_Shutdown (VR_ClientStopDownloads) and VR_ClientShutdown: a download cancelled, waited for 3 s, its half-made folder removed.
+// Host_Shutdown (VR_ClientStopDownloads) and VR_ClientShutdown: a download cancelled, waited for (3 s), its folder removed.
 void finish();
 
 // vr_relight_get_tool [cancel | status].
