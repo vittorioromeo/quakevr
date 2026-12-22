@@ -1168,6 +1168,8 @@ void leave ()
 		case Way::Teleport:
 			bi::makevectors (glm::vec3 (0.0f, p->angles.y, 0.0f));
 			qc::VR_EE_Teleport (p, G->v_forward * -250.0f);
+			// (the exit faces +x: thrown out that way, whatever the hands' weapons turned meanwhile)
+			say ("the teleporter throws you out the way it faces", p->velocity.x > 299.0f && p->velocity.y == 0.0f);
 			to (Step::Arrive);
 			return;
 		case Way::Portal:

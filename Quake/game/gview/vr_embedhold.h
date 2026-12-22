@@ -13,7 +13,9 @@ struct qgv_vr_embedhold
 	game::Ent world; // 30
 	float time; // 31
 	float frametime; // 32
-	int _33[32];
+	int _33[26];
+	glm::vec3 v_forward; // 59
+	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
