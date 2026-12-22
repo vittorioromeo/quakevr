@@ -2312,7 +2312,6 @@ static const QCppDef globaldefs[] = {
 	{"cvarh_vr_embed_probe_step", QG(cvarh_vr_embed_probe_step), ev_float | QSAVE},
 	{"cvarh_vr_embed_probe_wstep", QG(cvarh_vr_embed_probe_wstep), ev_float | QSAVE},
 	{"cvarh_vr_embed_prop_force", QG(cvarh_vr_embed_prop_force), ev_float | QSAVE},
-	{"cvarh_vr_embed_prop_hertz", QG(cvarh_vr_embed_prop_hertz), ev_float | QSAVE},
 	{"cvarh_vr_embed_prop_lift", QG(cvarh_vr_embed_prop_lift), ev_float | QSAVE},
 	{"cvarh_vr_embed_prop_stick", QG(cvarh_vr_embed_prop_stick), ev_float | QSAVE},
 	{"cvarh_vr_embed_props", QG(cvarh_vr_embed_props), ev_float | QSAVE},

@@ -6077,7 +6077,6 @@ vr_embed_brake_speed|2|Tunables|Running Stab: Speed|Advanced Settings > Debug > 
 vr_embed_props|2|Tunables|Crates: Blades Stick|Advanced Settings > Debug > Tunables > Crates: Blades Stick
 vr_embed_prop_force|2|Tunables|Crates: Pull|Advanced Settings > Debug > Tunables > Crates: Pull
 vr_embed_prop_lift|2|Tunables|Crates: Lift|Advanced Settings > Debug > Tunables > Crates: Lift
-vr_embed_prop_hertz|2|Tunables|Crates: Stiffness|Advanced Settings > Debug > Tunables > Crates: Stiffness
 vr_embed_prop_stick|2|Tunables|Crates: Wood's Grip|Advanced Settings > Debug > Tunables > Crates: Wood's Grip
 vr_embed_move_sword_lift|2|Tunables|Moving: Sword's Lift|Advanced Settings > Debug > Tunables > Moving: Sword's Lift
 vr_embed_move_sword_lift_deep|2|Tunables|Moving: Sword's Lift, Deep|Advanced Settings > Debug > Tunables > Moving: Sword's Lift, Deep

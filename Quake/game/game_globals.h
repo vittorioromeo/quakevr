@@ -1945,7 +1945,7 @@ struct qglobals
 	float cvarh_vr_embed_probe_step; // 2402
 	float cvarh_vr_embed_probe_wstep; // 2403
 	float cvarh_vr_embed_prop_force; // 2404
-	float cvarh_vr_embed_prop_hertz; // 2405
+	int _2405[1];
 	float cvarh_vr_embed_prop_lift; // 2406
 	float cvarh_vr_embed_prop_stick; // 2407
 	float cvarh_vr_embed_props; // 2408
