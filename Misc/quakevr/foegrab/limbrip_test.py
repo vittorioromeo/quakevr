@@ -9,7 +9,7 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   both     both arms: each hand in turn tears its own (the second off the body the first killed).
   elbow    both hands on one arm, pulled apart: it gives at the elbow, or higher.
   quad     a grunt's arm with Quad Damage.   berserk  with Berserk (vr_foegrab_berserk).
-  kinds    a knight's, an enforcer's, a death knight's, AD's death guard's and crossbow knight's arm with Quad.
+  kinds    a knight's, an enforcer's, a death knight's, arm with Quad.   ad  AD's death guard's and crossbow knight's, with it and without.
   always   a grunt's arm at Tear Limbs Off: Always.
   slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank.
   seat2    flat, by the second seat of a splitscreen coop game.
@@ -143,13 +143,25 @@ def case_berserk():
 
 
 def case_kinds():
-    for name, mon in (("knight", 5), ("enforcer", 8), ("hknight", "monster_hell_knight"), ("dguard", "ad_monster_dguard"),
-                      ("dcrossbow", "ad_monster_dcrossbow")):
+    for name, mon in (("knight", 5), ("enforcer", 8), ("hknight", "monster_hell_knight")):
         flat = go("kind_" + name, mon, GRUNT_HARD, QUAD)
         if rg.taken(flat)[0] is None:
             print(f"limbrip: SKIP {name}: not taken (not spawned here?)")
             continue
         is_torn(f"{name}'s arm with Quad Damage", flat, mon)
+
+
+def case_ad():
+    """AD's own (knights by class here, by their own models): with Quad Damage torn off, without it holding."""
+    for name in ("dguard", "dcrossbow"):
+        for quad in (True, False):
+            flat = go(f"ad_{name}{'_quad' if quad else ''}", "ad_monster_" + name, GRUNT_HARD, QUAD if quad else "")
+            if f"{name}.mdl" not in flat:
+                verdict(False, f"AD's {name}: {rg.taken(flat)[0]} taken, not its model")
+            elif quad:
+                is_torn(f"AD's {name}'s arm with Quad Damage", flat, name)
+            else:
+                not_torn(f"AD's {name}'s arm, no powerup", flat, held="it holds (no Quad Damage, no Berserk)")
 
 
 def case_always():
@@ -209,9 +221,9 @@ def flatscreen(name, mon, seat=0):
     """Flat-screen play: `mon` knocked down and held with Grab / Pull (both hands), then the punch key; `seat` 2: by the
     second splitscreen seat of a local coop game (the first stands by)."""
     by = f"seat {seat} " if seat else ""
-    begin = f"coop 1;maxplayers 4;map vrtesthall;wait60;setpos -300 300 24 0 0 0;seat_fill {seat};wait150;god;notarget;" if seat else "map vrtesthall;wait60;"
+    begin = f"coop 1;maxplayers 4;map vrtesthall;wait60;setpos -349 -34 24 35 0 0;seat_fill {seat};wait150;god;notarget;" if seat else "map vrtesthall;wait60;"
     script = (f"sv_random_seed 7;{begin}{by}setpos -300 0 24 35 0 0;wait5;{by}noclip 0;wait10;{by}god;{by}notarget;developer 1;"
-              f"{EXTRA};vr_test_spawn_facing 1;vr_test_spawn {mon};vr_test_spawn_dist 44;{by}impulse 241;wait40;vr_knockdown_test 0;"
+              f"{EXTRA};vr_test_spawn_facing 1;{by}vr_physics_spawn {mon} 44;wait40;vr_knockdown_test 0;"
               f"wait110;{by}setpos -116 -2 24 60 0 0;wait10;{by}impulse 96;wait40;{by}vr_flat_punch main;wait60;echo MARK end;wait600;"
               "vr_ragdoll_list;toggleconsole;quit")
     out = rg.testbatch.run_sh(rg.AGENT, ["-ExtraArgs", "-flatscreenmode -noudp" if seat else "-flatscreenmode", "-Script", script, "-Filter", rg.FILTER + "|flat grab",
@@ -222,14 +234,14 @@ def flatscreen(name, mon, seat=0):
 
 
 def case_flat():
-    flat = flatscreen("flat", ZOMBIE)
+    flat = flatscreen("flat", "monster_zombie")
     tears, dead, count = torn(flat)
     verdict(tears == dead == count == in_hand(flat) == 1 and "rises through its get-up" not in flat[flat.find("pulls at"):] and not bad(flat),
             f"flat-screen, a held zombie, the punch key: {tears} torn off, {dead} dying of it, {count} kills, {in_hand(flat)} in the hands")
 
 
 def case_seat2():
-    flat = flatscreen("seat2", ZOMBIE, seat=2)
+    flat = flatscreen("seat2", "monster_zombie", seat=2)
     is2 = "player 2's" in flat
     tears, dead, count = torn(flat)
     verdict(tears == dead == count == 1 and is2 and not bad(flat),
@@ -237,7 +249,7 @@ def case_seat2():
 
 
 def case_flatnone():
-    flat = flatscreen("flatnone", GRUNT)
+    flat = flatscreen("flatnone", "monster_army")
     held = "it holds (no Quad Damage, no Berserk)" in flat
     verdict(held and not torn(flat)[0] and not bad(flat), f"flat-screen, a held grunt, no powerup: it holds {held}, {torn(flat)[0]} torn off")
 

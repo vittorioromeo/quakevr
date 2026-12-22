@@ -18264,7 +18264,7 @@ it; the other humanoids too, by default under Quad Damage or Berserk.
   hand that tore it (the carry's as-held pose). The other hand keeps its hold and can tear another off the dead body.
 - **Which bodies**: `vr_foegrab_rip` (Combat > Holding Enemies > Tear Limbs Off): 0 off, 1 by group, 2 every group that is
   not Never, no powerup asked. By group (Monster Groups, `limbrip`): zombies and mummies always; grunts, enforcers, knights
-  (AD's death guards and crossbow knights are in it) and death knights with Quad Damage or Berserk; the rest never.
+  (AD's crossbow knights are of it) and death knights (AD's death guards are of it) with Quad Damage or Berserk; the rest never.
 - **Flat-screen**: its enemy hold is Grab / Pull on one that is down; the punch key while it holds one is the hard yank
   (`.handsynth`'s strike bit), by the same function. No flat hold of a standing enemy exists, so none there.
 - **RagdollHold::target** is now filled for every hold (it was only for the leg pull's).
