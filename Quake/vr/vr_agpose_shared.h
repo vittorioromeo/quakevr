@@ -1,7 +1,6 @@
-// vr_agpose_shared.h -- the armed humanoids' weapon classes and pose numbers both the engine (vr_agpose.hpp's
-// agpose::Class, Pose, OffMode; the toolgun's fits) and the QuakeC (QC/vr_armedgrunt.qc, vr_armedgrunt_pose.qc) use,
-// defined here only. Included by both: only #defines and // comments (FTEQCC's preprocessor reads them as C's; the
-// pattern of vr_melee_shared.h). The QC reads the values as floats, the engine as ints: the same numbers.
+// vr_agpose_shared.h -- the armed humanoids' weapon classes and pose numbers: the engine's (vr_agpose.hpp's
+// agpose::Class, Pose, OffMode; the toolgun's fits) and the game's vr_armedmon.cpp's, which include this. The rest of
+// the game code (Quake/game/vr_armedgrunt*.cpp) has the same values as plain numbers: change both.
 
 #ifndef VR_AGPOSE_SHARED_H
 #define VR_AGPOSE_SHARED_H

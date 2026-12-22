@@ -52,7 +52,7 @@ and each difference prints a warning. Setting 0: never read nor written (made ev
 Not cached, on purpose: limb models (built from the .mdl in well under a millisecond; their skins' normal maps, poses
 and occlusion go through the products above), decoded textures (raw RGBA is gigabytes for a texture pack; the image
 look-ahead decodes them on the pool instead, `vr_texture_prefetch`), runtime prop hulls (one per gib size and frame:
-built ahead on the pool, `vr_box3d_hulls_ahead`).
+built ahead on the pool).
 
 Gun pieces are prepared at a map's load for every weapon the map can give (lying, its monsters' drops, backpacks, the
 player's hands and holsters; `prepareHeldGuns`, `Quake/game/vr_gunprep.cpp`), read from the file or cut on
@@ -71,7 +71,7 @@ hash, cut short, another layout version) is removed and its records made again; 
 and written to a newer segment (read first). New records wait in memory and go into one new segment on the pool when a
 map's load ends, past 32 MB, and at shutdown; past 8 segments at a first read they are merged into one (the product's
 budget kept). The older loose `.dqt` files are read once and moved into the next segment. `vr_model_cache_clear`
-(Debug > Startup) removes the packed products; `vr_disk_pack_test` checks the layer (25 checks); `vr_cache_info` prints
+(Debug > Profiling and Memory) removes the packed products; `vr_disk_pack_test` checks the layer (25 checks); `vr_cache_info` prints
 each open product's segments and records.
 
 ## The shipped cache

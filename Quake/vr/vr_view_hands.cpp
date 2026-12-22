@@ -3624,9 +3624,9 @@ bool tugGrab(int hand, const LimbHold& limb, TugGrab& out)
     return true;
 }
 
-// A hand holding a blade in a body (STAT_QVR_EMBED*: VR_HOLD_EMBED, QC/vr_embedhold.qc): drawn on it, as it is drawn.
-// The first hand on it holds it by its handle, as a weapon in the hand is held (setupWeapon's place and turn undone:
-// the same hand on the same weapon); another where it took hold of it.
+// A hand holding a blade in a body (STAT_QVR_EMBED*: VR_HOLD_EMBED, Quake/game/vr_embedhold.cpp): drawn on it, as it is
+// drawn. The first hand on it holds it by its handle, as a weapon in the hand is held (setupWeapon's place and turn
+// undone: the same hand on the same weapon); another where it took hold of it.
 namespace
 {
 constexpr float embedPinIn = 0.06f; // s
@@ -5376,7 +5376,7 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
     const float onHold = climb::drawnHand(s, hand, anglesBasis(weaponAngleOffsets(fist, mirrored)), controllerPos, controllerRot, lightShift);
     // A hand holding an enemy: drawn on the spot it holds, as the model moves (vr_foegrab.cpp).
     (void)foegrab::drawnHand(s, hand, controllerPos, controllerRot);
-    // A hand holding a blade in a body: drawn on it (QC/vr_embedhold.qc).
+    // A hand holding a blade in a body: drawn on it (Quake/game/vr_embedhold.cpp).
     embedDrawnHand(s, hand, mirrored, controllerPos, controllerRot);
     // A hand holding a gib skewered on a blade: drawn on the gib (QC vr_skewer.qc).
     skewerDrawnHand(s, hand, controllerPos, controllerRot);
@@ -5962,7 +5962,7 @@ void ropeHeld(int hand, Held& held)
     }
     else if (vh().embedPins[hand].weight > 0.f && embedPinUsable(vh().embedPins[hand]))
     {
-        // A blade in a body (QC/vr_embedhold.qc): by its handle, as a weapon in the hand; else wrapped where the hand is on it.
+        // A blade in a body (Quake/game/vr_embedhold.cpp): by its handle, as a weapon in the hand; else wrapped where the hand is on it.
         const EmbedPin& pin = vh().embedPins[hand];
         held                = {&cl_entities[pin.ent], false, -1, true};
         if (const int embedSlot = embedHandleSlot(hand); embedSlot >= 0 && embedSlot != fist)

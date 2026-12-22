@@ -2858,7 +2858,7 @@ SceneDraw prepareScene()
                                               static_cast<float>(d.viewport[3])};
     const bool allowHalf = d.retroSet > 0 ? vr_particle_retro_halfres.value != 0.f : vr_particle_halfres.value != 0.f;
     // (Also in the frames composited in reverse order, the densest: at 2784 an eye 1.4 against 5.0 ms at full size,
-    // archive/ROUND22.md "Half resolution in the densest frames"; vr_particle_halfres_dense 0, full size there, retired.)
+    // archive/ROUND22.md "Half resolution in the densest frames".)
     d.half = d.inView && allowHalf &&
              (GL_NeedsSceneEffects() || (GL_NeedsPostprocess() && !stereo::directEye())) && // (direct: no
              halfResThisFrame(d.split, d.viewport); // colour texture of ours to put them over at half size)

@@ -4435,7 +4435,7 @@ void mapTestFrame()
                              p.halfH * 2.f));
             if (p.bindScreen)
             {
-                next(6); // (no menu rows on it: its labels are vr_worldui_session_test's)
+                next(6); // (no menu rows on it)
                 return;
             }
             t.scanV = 0.02f;

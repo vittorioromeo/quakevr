@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """menu_paths.py -- Misc/quakevr/menu_paths.txt: where each setting, page and button is in the VR menus.
 
-The game's `vr_menu_dump_paths` prints Search's index (every page and row under the VR Settings and the Advanced
-Options, whatever Menu Detail shows, nearest the roots first) as MP| console lines; this keeps them in menu_paths.txt,
+The game's `vr_menu_dump_paths` prints Search's index (every page and row under Options and the Advanced
+Settings, whatever Menu Detail shows, nearest the roots first) as MP| console lines; this keeps them in menu_paths.txt,
 one per line, `<cvar, @page or empty>|<menu detail level>|<page title>|<row label>|<path>`, for the scripts: the board
 maps' {menu:...} (make_vrcalibration_map.py: a setting's row named by its cvar, not by its page's title and label, which
 a rename changes) and settings_schema.py (the cvar comments' paths). Regenerate it after a menu change:

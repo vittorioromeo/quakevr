@@ -100,7 +100,7 @@ constexpr float looseSpeck = 4.f;
 // The seed tables: per model, its bones (where they are in the rest pose, pose 0) and joints. Numbers of ours (measured
 // on the model, archive/ROUND21.md "Ragdolls"), not the model's.
 //
-// Decapitation (archive/ROUND21.md, "Decapitation"; vr_box3d.cpp cutHead, QC vr_decap.qc) comes with every table: its
+// Decapitation (archive/ROUND21.md, "Decapitation"; vr_box3d.hpp ragdollCutLimb, Quake/game/vr_decap.cpp) comes with every table: its
 // bone named "head" (Rig::head) is what a slash cuts off, its pivot the neck the stump is at, the bones on it (a
 // rottweiler's jaw) go with it. A new monster's table gets it by naming its head "head", its pivot where the head meets
 // the chest; QC's VR_Decap_HeadModel names its head gib (else none is thrown) and PositionalHead its head zone.

@@ -234,7 +234,7 @@ extern "C" void VR_ItemTextureClamp(qmodel_t* loadmodel)
 
 /*
 ===============
-Mod_SkinIslands -- a skin's islands (the texels its triangles cover) for its normal map's heights and bumps
+Mod_SkinIslandsInto -- a skin's islands (the texels its triangles cover) for its normal map's heights and bumps
 (VR_SetHeightMask), on the hunk: per texel of a w x h skin, how many texels it lies inside (0 outside). `corners`:
 each triangle's three corners in texels (x, y), `numtris` of them. A texel within 0.7 of a texel of a triangle is in.
 A change here changes the skins' normal maps: bump NORMALCACHE_VERSION (vr_normalmaps.cpp; their disk cache).
@@ -591,7 +591,7 @@ extern "C" void VR_SkinsBegin(void)
 /*
 ===============
 Mod_MD5SkinNormalMap -- an MD5 mesh's skin (`name`: progs/hand_rig_00_00; the jointed hands, the body) gets its
-normal map as an alias model's does (Mod_LoadSkinNormalMaps): an authored name_norm or name_bump (or `shared`'s, the
+normal map as an alias model's does: an authored name_norm or name_bump (or `shared`'s, the
 first skin's: progs/hand_rig_00_00), else one made from its colours within its islands (from the mesh's texture
 coordinates).
 ===============

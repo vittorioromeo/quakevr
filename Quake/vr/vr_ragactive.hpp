@@ -768,7 +768,7 @@ struct Goal
     float     weight{0.f}; // its ease this frame (in, then out once past `until`)
     float     path{0.f};   // its path's progress this frame (0..1, min-jerk)
     za::U32   bones{0u};   // the bones it drives this frame
-    // Its report (goalReport): its error now to its target (m: Hand; rad: the rest; -1 not yet), to its path's point,
+    // Its report: its error now to its target (m: Hand; rad: the rest; -1 not yet), to its path's point,
     // the best, when it got within tolerance (-1 not), blocked (past its time, outside tolerance, no better lately).
     float  err{-1.f}, pathErr{-1.f}, best{1e30f};
     double bestAt{0.0}, reachedAt{-1.0};
@@ -794,7 +794,7 @@ void                      setGoal(State& s, const Goal& g, double now, float hol
 void                      goalsStats_f(); // vr_raggoals_stats [reset]
 void                      goalsCheck_f(); // vr_raggoals_check (test 239)
 
-// ---- Struggling in the hands (vr_struggle; vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md) ----
+// ---- Struggling in the hands (vr_ragstruggle.cpp; docs/vr-port/STRUGGLE.md) ----
 // A living knockdown a player's hand holds (lifted, dragged, held by the head, the legs or an arm) fights the hold: a
 // layer of behaviours, each giving its limbs' reaches, its torso's and head's bends and their strengths, blended by
 // weights from what holds it and where it is (sensed each frame), smoothed, with each enemy's own rhythm, effort,
@@ -968,7 +968,7 @@ struct State
     Aim aim;
     // Its goals (vr_raggoals.cpp: the aim's, vr_raggoals 1).
     Goals goals;
-    // Struggling in a player's hands (vr_struggle).
+    // Struggling in a player's hands.
     Struggle struggle;
     // Its shoulders' cones widened while it struggles (vr_struggle_arm_reach: its hands over its head; the rig's 85
     // degrees about the hanging arm reach no higher than its shoulders), eased back after: each arm's rig cone (rad; <
@@ -1010,7 +1010,7 @@ struct Context
     za::U64 othersMask{0};
     bool (*graspable)(int num){nullptr};
     bool grabSure{false}; // its chance made sure (a test's: vr_ragdoll_act grab)
-    // Its struggle in a player's hands (vr_struggle; null: none wanted, a struggle going ends).
+    // Its struggle in a player's hands (null: none wanted, a struggle going ends).
     const StruggleInput* struggle{nullptr};
     // Its held main weapon (vr_box3d_gunbody.cpp): the part its hand is (-1 none), and a two-handed one's second grip
     // (its first Grip hotspot, or a front handle: view::secondGrip's point) where the gun's box is now (world, metres).

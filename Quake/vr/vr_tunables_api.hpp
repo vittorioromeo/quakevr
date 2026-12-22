@@ -25,9 +25,9 @@ namespace qvr
 //   "Live tuning"): each name is a reference into tunables[] (by its TunableId), set by `tune <name> <value>`, the
 //   Debug > Tunables page or tunables.cfg (the changed ones, written at quit, read after the config); a read is one
 //   load from a fixed address.
-// - A release build (QVR_RELEASE: make_release.ps1's /p:QvrReleaseVersion, or /p:QvrRelease=1) makes each a constexpr
+// - A release build (QVR_RELEASE: the CMake presets release-dist and release-check) makes each a constexpr
 //   Tunable, its default folded in; no tune, no page, no tunables.cfg.
-// The QC reads them by name in both (cvar(), cvar_hmake: tunableFind's stand-in cvars), so progs.dat is the same; an
+// The game code reads them by name in both (cvar(), cvar_hmake: tunableFind's stand-in cvars); an
 // old config's line for one is ignored. New defaults: Misc/quakevr/tune_promote.py writes a tunables.cfg's values
 // into vr_tunables.inc (a source edit, on a worker's tree; the game never writes sources).
 // Their type, Tunable, and tunableValue: vr_tunable_type.hpp; their names by area: tunables/vr_tunables_<area>.hpp.

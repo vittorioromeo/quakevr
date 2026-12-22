@@ -9933,7 +9933,7 @@ void toolgunPlaced(edict_t* e, const glm::vec3& at, float yaw, const SpawnSettin
 }
 
 } // namespace qvr::climbrope
-// (ropes8c) SV_Move's shots, nails and blows against the chains' links (world.c SV_ClipToChains).
+// (ropes8c) SV_Move's shots, nails and blows against the chains' links (world.c SV_Move).
 extern "C" int VR_ChainShotClip(const float* start, const float* mins, const float* maxs, const float* end, edict_t* pass, trace_t* trace)
 {
     if (!sv.active || !progs::bindings().isVrProgs)

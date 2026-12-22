@@ -899,7 +899,7 @@ extern "C" const byte* VR_SkinIslands(int* width, int* height)
 
 /*
 ================
-TexMgr_NormalCacheBuild, TexMgr_SkinNormalsKey -- the normal maps made from skins kept on disk (vr_texcache.cpp).
+TexMgr_NormalCacheBuild, TexMgr_SkinNormalsKey -- the normal maps made from skins kept on disk (vr_diskcache.cpp).
 The build: NORMALCACHE_VERSION, BUMPED whenever a change could make another normal map from the same inputs: the maker
 here (TexMgr_SkinToNormals and its constants) or the islands' mask (vr_modelload.cpp, Mod_SkinIslandsMalloc). Until
 2026-10-16 it was this file's compile time: every new build made every skin's normal map again in its first session
@@ -976,7 +976,7 @@ static unsigned long long TexMgr_SkinNormalsKey(const byte* data, int width, int
 
 /*
 ================
-TexMgr_AlphaCoverageMip -- coverage-preserving mipmaps (Castano; vr_alpha_coverage): a mip level of an
+VR_AlphaCoverageMip -- coverage-preserving mipmaps (Castano; vr_alpha_coverage): a mip level of an
 alpha-tested texture (`in`, `count` texels) copied into `out` with its alpha scaled so that the share of its texels
 that pass the alpha test is the top level's, `coverage`. The box filter averages thin bars and wires into alphas
 under the cutoff: fences and grates thin out and vanish with distance, and crawl as they come and go. The scale is
@@ -1301,7 +1301,7 @@ extern "C" void VR_LoadJobsJoinFrame(void)
 VR_MakeNormalMap -- a normal map's texels (`data`, RGBA, glt's size once mipmapped down) made: the world's normal maps
 (NORMALMAP_HEIGHTS) carry the heights parallax mapping walks (vr_parallax) in alpha: made ones from the shading,
 authored ones their own alpha (DarkPlaces' convention; 255, flat, if they have none: NORMALMAP_FLAT set in the kind
-returned). A skin's (NORMALMAP_SKIN) are kept on disk (vr_texcache.cpp: 3-4 ms a skin; the world's textures' take a
+returned). A skin's (NORMALMAP_SKIN) are kept on disk (vr_diskcache.cpp: 3-4 ms a skin; the world's textures' take a
 few hundredths of that).
 ================
 */

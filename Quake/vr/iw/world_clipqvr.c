@@ -131,7 +131,7 @@ SV_ClipMoveToPortalEntityQVR
 QVR: half of a move at a teleporter's gate (SV_MovePortalHalf) against an entity's box (not SOLID_BSP). A body's half
 meets it exactly where the whole body does in the room (SV_ClipMoveToBoxEntityQVR's boxes: a player's narrower one, a
 player's and a monster's bodies closer still): with its raw box, two bodies side by side were "in each other" as soon
-as one of them reached into a gate, and neither could move (docs/vr-port/ROUND28.md, player11).
+as one of them reached into a gate, and neither could move (docs/vr-port/archive/ROUND28.md, player11).
 ==================
 */
 static qboolean SV_ClipMoveToPortalEntityQVR (edict_t *touch, const moveclip_t *clip, trace_t *trace)

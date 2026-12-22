@@ -1,6 +1,5 @@
 #!/bin/bash
-# qvrprof.sh -- one benchmark scenario (qvrbench.py) under a profiler, gameplay and loading kept apart
-# (docs/vr-port/PROFILING_2026-10.md).
+# qvrprof.sh -- one benchmark scenario (qvrbench.py) under a profiler, gameplay and loading kept apart.
 #   bash Misc/quakevr/bench/qvrprof.sh <agent> <tool> <scenario> <outdir> [frames]
 #   tool: vtune-hotspots | vtune-threading | nsys | none
 #   env:  MODE=1 (default) VTune collects the benchmark window only; MODE=2 the map loads only (command to first frame);

@@ -73,8 +73,7 @@ declared there, defined where they were) and a `registerDiagCommands()` called f
 | vr_mem_diag.cpp | vr_resets (the registered resets: list, trace, record, check, test; not a move: new with them, 2026-11-19; vr_mem.hpp's own functions, no internal header) |
 | vr_ragdoll_diag.cpp | vr_drawn_motion_test (its recorder, recordMotion, and report) and vr_ragdoll_info; still registered in vr_box3d_diag.cpp |
 
-The build systems take the new files by wildcard (vr.cmake and vr.mk glob `vr/*.cpp`; the VS project's quakevr.props
-includes `Quake\vr\*.cpp`), so none lists them. Test and bench registrations still in vr_main.cpp belong to modules not in
+The build systems take the new files by wildcard (vr.cmake and vr.mk glob `vr/*.cpp`), so none lists them. Test and bench registrations still in vr_main.cpp belong to modules not in
 this pass (modelcollide, selfcollide, modelmetadata, gore, decals, ...).
 
 ## The cvar and tunable headers (what was vr_cvars.hpp; build speed, 2026-11-10)
@@ -108,7 +107,7 @@ are in `.inc` files included where they were:
 | vr_menu_physics.inc | Throwing, Carrying, Burning (wall torches, AD), rocks and bricks, crates, gibs, corpse damage, the ragdoll pages |
 | vr_menu_debug.inc | Debug: Views, Logging, Profiling, Reports, Tools |
 | vr_menu_debug_tests.inc | Debug > Tests, spawn weapons, horde and MG3 tests (includes vr_menu_automation.inc) |
-| vr_menu_settings.inc | VR Settings: the main page, its parts, the headset, Advanced, the hubs |
+| vr_menu_settings.inc | Options: the main page, its parts, the headset, Advanced, the hubs |
 | vr_menu_wofs.inc | Weapon Offsets: the editor's actions and pages |
 
 The older ones: vr_menu_props, _pages, _recording, _cheats, _toolgun, _stealth, _ragtests, _ad_monsters, _ad_guns,

@@ -1,5 +1,5 @@
 #!/bin/bash
-# seat_gesture_test.sh <agent> [mixed|flat ...] -- revseat (docs/vr-port/ROUND28.md "revseat"; Quake/vr/vr_seatgesture_test.cpp
+# seat_gesture_test.sh <agent> [mixed|flat ...] -- revseat (docs/vr-port/archive/ROUND28.md "revseat"; Quake/vr/vr_seatgesture_test.cpp
 # vr_seat_gesture_test): two local players' teleport aims and drills kept each one's own, coop e1m1, maxplayers 2, a dummy
 # sound device. mixed: the mock headset (seat 1) and the desk player (seat 2): a teleport let go while the other turns,
 # the other's, both at once; a drill each, one put away, one leaving. flat: two flat-screen players, the drills alone.

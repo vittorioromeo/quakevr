@@ -13,6 +13,7 @@ small mock eyes, write no config (-noconfigwrite) and keep real time: several pr
 wall clock, so these tests are real-time by nature (vr_fixed_frames 0); every wait is still on a condition.
 """
 
+import itertools
 import json
 import os
 import re
@@ -453,8 +454,16 @@ class Session:
         self.server_exe = os.path.abspath(server_exe) if server_exe else self.exe
         self.base = os.path.abspath(base)
         self.test = test
-        self.out = os.path.abspath(os.path.join(out, "%s_%s" % (test, time.strftime("%Y%m%d_%H%M%S"))))
-        os.makedirs(self.out, exist_ok=True)
+        # A folder of its own: suites started in the same second once shared one, its .inbox files with it, and one
+        # game's "quit" closed another's (every suite begins with mp_netsafe).
+        stem = os.path.abspath(os.path.join(out, "%s_%s" % (test, time.strftime("%Y%m%d_%H%M%S"))))
+        for n in itertools.count(1):
+            self.out = stem if n == 1 else "%s_%d" % (stem, n)
+            try:
+                os.makedirs(self.out)
+                break
+            except FileExistsError:
+                continue
         self.port = port
         self.next_port = port + 1
         self.time_scale = time_scale

@@ -4,7 +4,7 @@ How explosions, drills and the test commands carve the map's own walls while the
 it is built like this. For anyone who works on the carved world. "Path 3" below is the current system; Path 1 (walls of
 fine chunks) still works and lends it its CSG; Path 2 was removed. The dated history, with every measurement, is in
 [archive/DEFORMATION_LOG.md](archive/DEFORMATION_LOG.md) and, by work item ("geomodcap2", "carvefast6"...), in
-[ROUND28.md](ROUND28.md).
+[ROUND28.md](archive/ROUND28.md).
 
 The request (2026-12-09): "subtract" any three-dimensional shape from the existing brush geometry at run time, cleanly,
 adjusting every aspect of the geometry (collisions, baked lighting, navmesh...); connect two rooms by making a hole in
@@ -227,9 +227,9 @@ I can see them."):
   the map's solid ends within 256 units, by each way's cosine to the face, plus half the openings' mean light thrown
   back by the crater's own faces; made at every other luxel each way; taken where the lights' own light is less,
   never added to it). A luxel under a
-  neighbouring piece takes its lit neighbours' light (`spreadFace`). ROUND28.md "carvelight".
+  neighbouring piece takes its lit neighbours' light (`spreadFace`). archive/ROUND28.md "carvelight".
   A face on the map's own surface copies that surface's luxels and light directions, each at its own place, also past the
-  piece's edges; the map lights' cached world depth holds the pieces (ROUND28.md "darksquare").
+  piece's edges; the map lights' cached world depth holds the pieces (archive/ROUND28.md "darksquare").
 - A round hole flush with a floor cannot hold a standing box: the walk-through test's hole dips 16 under the floor.
 
 ## Path 3 stage C: explosions carve the world

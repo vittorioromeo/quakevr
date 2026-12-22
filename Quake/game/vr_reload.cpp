@@ -7884,7 +7884,7 @@ float VR_Reload_PouchMagCount (Ent self, float xWeapon, float xHave)
 	// float most = max(1, min(6, floor(cvar_hget(cvarh_vr_ammo_pouch_mags_max))));
 	most = qbi::max_ (1.0f, qbi::min_ (6.0f, qbi::floor (bi::clientpref (self, G->cvarh_vr_ammo_pouch_mags_max))));
 	// sysweap (B Reloading 5): a magazine holds the weapon's clip (the nail pistol's vr_nailpistol_mag: sysauditB2) (was:
-	// 24 the nailgun, 36 the others, as literals); vr_pouchitems.cpp magRounds draws the same.
+	// 24 the nailgun, 36 the others, as literals); vr_pouchitems.cpp roundsPerMag draws the same.
 	each = qbi::max_ (1.0f, qc::WeaponIdToBaseClipSize (xWeapon));
 	// return min(most, floor((xHave + each - 1) / each));
 	return qbi::min_ (most, qbi::floor (((xHave + each) - 1.0f) / each));

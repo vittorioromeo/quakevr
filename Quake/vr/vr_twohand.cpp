@@ -568,7 +568,7 @@ void applySword(hands::State& s, const glm::vec3 (&originalRots)[2], int holding
     }
     // (Flatscreen play: the blade only in the parry's guard, where the pose puts the free hand on it
     // (flatplay::bladeAsked, vr_flat_parry_blade; his notes 2026-11-23), and it lets go as the guard ends. Else never:
-    // a melee weapon's two-handed hold is on its grip there (vr_flat_melee_grip; his notes 2026-11-10: it took the
+    // a melee weapon's two-handed hold is on its grip there (his notes 2026-11-10: it took the
     // blade, the "sword" spot); the view chooses that grip, vr_view_weapon.cpp's chooseGrip.)
     const bool flat      = flatplay::active();
     const bool flatBlade = flat && flatplay::bladeAsked(holding);

@@ -199,7 +199,7 @@ typedef struct qcvm_s
 
 	// QVR BEGIN: the edict index's field watch and the C++ game code's loop count
 	// the server's fields whose stores the edict index follows (vr_edictindex.cpp): fieldwatch[field offset] is
-	// nonzero for one (NULL: none, the client VM); watchpending counts the OP_ADDRESSes of them not yet stored into.
+	// nonzero for one (NULL: none, the client VM); watchpending counts the QCPP_ADDRESSes of them not yet stored into.
 	const unsigned char	*fieldwatch;
 	int			fieldwatch_n;
 	int			watchpending;

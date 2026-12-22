@@ -11,7 +11,7 @@ hands".
 `box3d::livingStruggle` runs each frame for each ragdoll from `driveActive`, before the drive. It wants a struggle when
 all of these hold:
 
-- `vr_struggle` is on and `vr_ragdoll_active` is on.
+- `vr_ragdoll_active` is on.
 - The enemy is alive and knocked down (its ragdoll stands for it). Its class has a struggle profile and its monster group's Struggle is on (`vr_mgrp_<group>_struggle`).
 - A player's hand holds a part of it (`World::ragdollGrabs`). That covers the generic limb hold, a throw held on, a
   lift and a leg lift (`handOver`).

@@ -1,6 +1,5 @@
-// vr_weapon_ids.h -- the weapon ids (a hand's .weapon, STAT_QVR_WEAPON, a weapon prop's record) both the engine and the
-// QuakeC (QC/vr_defs.qc) use, defined here only. Included by both: only #defines and // comments (FTEQCC's
-// preprocessor reads them as C's). The QC reads the values as floats; the engine as ints, the same values.
+// vr_weapon_ids.h -- the engine's weapon ids (a hand's .weapon, STAT_QVR_WEAPON, a weapon prop's record). The game code
+// has the same ids as plain numbers (only vr_humscheme_test.cpp includes this): never renumber one side alone.
 
 #ifndef VR_WEAPON_IDS_H
 #define VR_WEAPON_IDS_H

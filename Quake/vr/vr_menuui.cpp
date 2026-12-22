@@ -684,13 +684,13 @@ void appendStrip(za::Vector<gfx::Vertex>& v,
 }
 
 // ----------------------------------------------------------------------------
-// The corner's buttons: Back to game, Search, Console, VR Settings, Advanced Settings, Levels, Map Library, Relighting,
+// The corner's buttons: Back to game, Search, Console, Options, Advanced Settings, Levels, Map Library, Relighting,
 // Checklist
 // ----------------------------------------------------------------------------
 
 // A column at the panel's top left, over every menu: "Back to game" (closes the menu, which reopens where it was),
 // "Quicksave" and "Quickload" (the same quick slot as the keyboard bindings), "Search" and "Console" (Quake's console
-// with a keyboard: commands typed in the headset), "VR Settings" (the VR Settings page), "Advanced Settings" (the
+// with a keyboard: commands typed in the headset), "Options" (the Options page), "Advanced Settings" (the
 // Advanced Settings page), "Download Maps" (the Map Library), "Play Custom Map" (Ironwail's level list), "Relighting"
 // (Graphics > Relighting) and, at Menu Detail: Developer, "Toolgun", "Save Default" (the settings changed from their
 // defaults written for review, a second press confirming: vr_propose_defaults.hpp) and "Checklist" (the playtest
@@ -4198,7 +4198,7 @@ void backToGame(int hand)
 }
 
 // A corner button pressed (`hand` its pulse). The jumps go where the menus' own links go, so Back
-// from there walks up the menus as always (Advanced Settings: to the VR Settings; the levels: to
+// from there walks up the menus as always (Advanced Settings: to the main menu; the levels: to
 // Single Player), never round in a loop; the page left keeps its selection and scroll for when it is
 // shown again.
 void useTool(int tool, int hand)
@@ -6309,7 +6309,7 @@ extern "C" int VR_MenuReopen()
 }
 
 // Live preview (Ironwail's ui_live_preview, on by default): in VR, a single player game keeps
-// running under the settings pages (the options and their pages, the VR Settings), so that what
+// running under the settings pages (Options, Advanced Settings and their pages), so that what
 // they change can be seen in motion (water, lights, effects). The main menu and the others still
 // pause it, and so do the settings pages while a monster is after the player: the menu is still a
 // safe pause in a fight. (Lava, slime and drowning go on hurting under it.)

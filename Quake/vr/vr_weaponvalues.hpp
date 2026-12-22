@@ -6,7 +6,7 @@
 #include "cvar_type.h"
 #include "q_defs.h"
 #include "cvar.h"
-#include "vr_cvars.hpp" // weaponSlotCount (kept there: gen_vr_cvars_qc reads it from that file)
+#include "vr_cvars.hpp" // weaponSlotCount
 
 namespace qvr
 {

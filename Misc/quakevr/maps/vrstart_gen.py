@@ -2072,7 +2072,7 @@ CAMPAIGNS = [("QUAKE","vr_activestartpaknameidx 0; echo Quake selected: step int
 # which reads the marks below from the map (`_vr_mark`, `_vr_choice` the campaign, `origin` the lectern's top).
 CHOICE_MARK = "ray"
 
-# the pavilion's settings: menu panels (func_vr_worldui: the engine's vr_worldui.cpp draws a VR Settings page on each,
+# the pavilion's settings: menu panels (func_vr_worldui: the engine's vr_worldui.cpp draws a VR menu page on each,
 # pointed at with a hand's laser or, on a desktop screen, the view's middle; the trigger or attack clicks), in place of
 # its two walls of setting buttons and Classic Quake's (his note vrstart_2026-11-30_17-01-41). Their pages show the
 # active mode's rows alone. (page, x of its middle, side): the north side faces south, the south side north. The old

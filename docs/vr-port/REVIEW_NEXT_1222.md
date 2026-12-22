@@ -1,7 +1,7 @@
 # Review of `next`, 2026-12-22
 
 **What became of it:** merged into `next` on 22 December 2026 (edafbdb82f, from `agent/review1222w7`), together with what was
-decided about the numbered items below. This file is the review as it was written; the items' present state is in ROUND28.md
+decided about the numbered items below. This file is the review as it was written; the items' present state is in archive/ROUND28.md
 and, for the guards against such mistakes, in ARCHITECTURE_GUARDS.md.
 
 - The review was made without running a game. Before the merge the full suite, the split-screen scripts, the multiplayer

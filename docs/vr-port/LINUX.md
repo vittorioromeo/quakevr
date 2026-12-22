@@ -235,7 +235,7 @@ and the OpenXR loader, checked headless in WSL (a SteamVR manifest whose library
   write it: the Steam folder is read-only there) and `vrserver.txt`.
 - **A failed SteamVR start says what to try** (`runtimeUnavailable`): start SteamVR first and wait for the headset,
   then `vr_restart`; in the Flatpak without the host's `/dev/shm`, the override; the logs; Monado or WiVRn instead.
-- **`vr_xr_debug 1`** (Debug > Startup, "OpenXR Loader Log"; saved): `XR_LOADER_DEBUG=all` before VR starts (on Linux
+- **`vr_xr_debug 1`** (Debug > Profiling and Memory, "OpenXR Loader Log"; saved): `XR_LOADER_DEBUG=all` before VR starts (on Linux
   before video init, the config read early), every loader message in `qvr_openxr.txt`. The loader reads the variable
   once, at its first message: from the next game start when VR already started. `flatpak run
   --env=XR_LOADER_DEBUG=all io.github.vittorioromeo.QuakeVR` does the same from outside.

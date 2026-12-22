@@ -7,7 +7,7 @@
 namespace qvr
 {
 // The magazines drawn in the magazine guns (immersive reloading's phase 2; QC vr_reload.qc): each gun's attached
-// magazine model (make_mags.py: vr_mag_on_<gun>.mdl, made in the gun's model space; its Scale and offsets the gun's:
+// magazine model (vr_mag_on_<gun>.mdl, made in the gun's model space; its Scale and offsets the gun's:
 // vr_weapons.cpp makeModelTransform), drawn with the gun's place, turn and mirroring while the server's mode is
 // Immersive and the gun has its magazine in (not QVR_WPNFLAG_NOMAG). `anchor`: a point of the gun's body by the
 // magazine (vr_anchor.hpp) whose move from frame 0 (the firing animation's kick) moves it too. `well`: its

@@ -55,7 +55,7 @@ enum DirparryvizKind : int
     Gap       = 7, // the two lines' nearest points
 };
 
-// The verdicts (vr_dirparry.qc VR_DRP_SHOW_*: keep in step): a strike's 0..2; live + 10; its blow held back.
+// The verdicts (plain numbers in Quake/game/vr_dirparry.cpp: keep in step): a strike's 0..2; live + 10; its blow held back.
 constexpr int verdictMiss = 0, verdictPartial = 1, verdictParried = 2, verdictLive = 10, verdictHeld = 13;
 
 struct Line

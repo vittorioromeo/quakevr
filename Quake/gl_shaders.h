@@ -56,7 +56,7 @@ static const char gui_vertex_shader[] =
 
 ////////////////////////////////////////////////////////////////
 
-// QVR BEGIN: MenuRecolor (vr/vr_menubrand.cpp, vr_menu_recolor): while the menus draw, their browns, tans, oranges
+// QVR BEGIN: MenuRecolor (vr/vr_menubrand.cpp): while the menus draw, their browns, tans, oranges
 // and yellows (Oklab hues 40 to 115 degrees, fading out to 10 and 150) have their hue turned towards a target hue,
 // in Oklab's lightness, chroma and hue: the lightness kept as it is (highlights stay bright, shadows dark, the
 // contrast the same), the chroma times z (less only where the target's hue has no such colour in sRGB). Greys stay
@@ -4424,7 +4424,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "	uint	framecount;\n"
 // QVR BEGIN: single-pass stereo: the other eye's (else vieworg)
 "	vec3	vieworg2; // QVR: single-pass stereo: the other eye's (else vieworg)\n"
-"#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's split by surface (C4v, r_world.c R_WorldLitSplit)
+"#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's split by surface (C4v, r_world.c VR_WorldLitSpheres)
 "	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences), w the marked faces' bits after vis (its word; 0: none)\n"
 "	vec4	litspheres[" QS_STRINGIFY (QVR_WORLD_LIT_SPHERES) "]; // the lights reaching the world: centre, radius\n"
 "#endif\n"

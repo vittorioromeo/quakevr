@@ -1246,7 +1246,7 @@ struct LimbGroup
     return l;
 }
 
-// Limb grabs (vr_foegrab_ragdoll; archive note ROUND28.md "grabragdoll"): hand `h` of `player` just took hold of `m`, a
+// Limb grabs (vr_foegrab_ragdoll; archive/ROUND28.md "grabragdoll"): hand `h` of `player` just took hold of `m`, a
 // living humanoid of a group whose Limb Grab is on, standing: it becomes an active ragdoll at once (QC
 // VR_FoeGrab_RagGrab: its knockdown's ragdoll made from the pose it is drawn in, a stagger begun where it stands, no
 // carry), held by that hand at the limb under it (handOver, a soft hold of vr_foegrab_raggrab_hold of its weight over

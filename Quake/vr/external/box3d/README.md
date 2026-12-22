@@ -58,7 +58,7 @@ CMake files are left out. The changes:
   the bodies touching it (b3DestroyShape wakes them). A carve remakes the level's part (a cube of
   `vr_box3d_level_chunk` units) without waking every gib and prop lying in it; the new shape is made with
   `invokeContactCreation` and the bodies near the carved boxes are woken by the caller (`vr_box3d_carve.cpp` take;
-  ROUND28.md, "geomodperf4").
+  archive/ROUND28.md, "geomodperf4").
 - b3World_EnableMeshGhostHandling (`src/physics_world.h`, `src/physics_world.c`, `src/mesh_contact.c`,
   `include/box3d/box3d.h`): #212's ghost collision handling for mesh contacts on (upstream's default) or off (as
   `B3_FORCE_GHOST_COLLISIONS` 1) per world, at run time. Quake VR sets it before each step from `vr_box3d_mesh_ghosts`
@@ -73,7 +73,7 @@ CMake files are left out. The changes:
   other triangles' edges and corners get the angles their neighbours give them. Quake VR's level is in chunks
   (`vr_box3d_carve.cpp` chunksOf), each chunk's mesh with the triangles round it as context, so its seams have the
   whole mesh's edge angles (no ghost bumps there) and a carve makes again only the chunks it meets
-  (docs/vr-port/ROUND28.md, "geomodbox3d").
+  (docs/vr-port/archive/ROUND28.md, "geomodbox3d").
 
 Quake VR uses it in `Quake/vr/vr_box3d.cpp` (see `docs/vr-port/archive/ROUND21.md`, "Box3D
 physics"). Build settings (`Quake/vr/vr.cmake`):

@@ -1,7 +1,7 @@
-// vr_region_shared.h -- where on a body a hit struck: one vocabulary for the QuakeC (positional damage's part,
-// PositionalRegion and VR_RegionPick, weapons.qc; the hit record's hit_zone, combat.qc) and the engine (the hit
+// vr_region_shared.h -- where on a body a hit struck: one vocabulary for the game code (positional damage's part,
+// PositionalRegion and VR_RegionPick, weapons.cpp; the hit record's hit_zone, combat.cpp) and the engine (the hit
 // reaction's bone regions, vr_hitreact.cpp: Region, regionOf). The part crosses as a number (QVR_SVC_HITREACT's part),
-// so both sides read these. Only #defines and // comments (FTEQCC's preprocessor reads them as C's). Design review 6
+// so both sides must agree: the engine reads these, the game code has them as plain numbers: change both. Design review 6
 // ("one location vocabulary"; archive/ROUND23.md "One hit record").
 
 #ifndef VR_REGION_SHARED_H

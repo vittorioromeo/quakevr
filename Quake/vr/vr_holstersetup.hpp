@@ -23,7 +23,7 @@ void init(); // the commands
 // The game paused for it (host.c and sv_user.c through VR_RuntimeMenuPause): while active (single player only).
 [[nodiscard]] bool pausesGame();
 
-// Enters it; `returnPage`: the VR Settings page reopened on leaving (-1: none). False (said why) if it can't.
+// Enters it; `returnPage`: the VR menu page reopened on leaving (-1: none). False (said why) if it can't.
 bool start(int returnPage);
 // Leaves it: `keep` (Done) keeps every change, else (Cancel) puts back every setting as it was on entering.
 void finish(bool keep);

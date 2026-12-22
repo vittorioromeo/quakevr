@@ -118,7 +118,7 @@ extern "C"
     void VR_SpeedPressed(
         void); // IN_SpeedDown, on the speed button's going down (not a second key's, not a repeat): vr_sprint_toggle's switch
     int VR_SpeedButton(int held); // every run-or-walk choice (cl_input.c, in_sdl.c, VR_AdjustMove): the speed button's
-                                  // state, held (in_speed's) in, vr_sprint_toggle's switch out while it is on
+                                  // state, held in, vr_sprint_toggle's switch out while it is on
     void VR_ReadMoveExtras(struct client_s* client); // end of SV_ReadClientMove
     void VR_NoteEntitiesBegin(void);                 // SV_WriteEntitiesToClient: a client's walk of the entities begins
     void VR_NoteEntityInSight(int ent); // ... this one is in its PVS (its messages go to it: VR_WriteScoped)
@@ -301,7 +301,7 @@ extern "C"
                          float* blend); // r_alias.c: its frame lerp advanced as drawing it would (vr_rig2_game.cpp)
     void VR_Rig2Restore(
         void); // after SCR_UpdateScreen: the entities swapped to the authored rig's copy given their own models back (vr_rig2.cpp)
-    void VR_Rig2Latch(void); // SV_SpawnServer: vr_rig2 read for the map (the grunt's rig, authored or old: vr_rig2.cpp)
+    void VR_Rig2Latch(void);       // SV_SpawnServer: the authored rigs' files looked at again (vr_ragdoll_rigs.cpp)
     void VR_RelinkWornTanks(void); // ... then their back tanks on their drawn backs (vr_adtank.cpp)
     void VR_RagdollRestore(void);  // CL_ReadFromServer, first: their own models back before the server's messages
     unsigned char* VR_DerivedModelFile(

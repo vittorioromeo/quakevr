@@ -55,7 +55,7 @@ packager's folder (custom maps, mod folders, saves, configs, screenshots, notes,
 | Game folder | `quakevr\`: `progs.dat` (1.9 MB, built), `progs\` (66 MB of models and skins), `sound\` (4.5 MB), `maps\` (6 MB: hub, tutorial, firing range, calibration room, already relit), `textures\`, `textures_quetoo\` (47 MB, CC BY-SA 4.0), `gfx\`, `wads\`, `motions\`, `quake.rc`, `default.cfg`, `quakevr.cfg`, `vr_defaults.cfg`, `vr_bindings.cfg`, `retro_overrides_default.txt`, `bindlist.lst`, `checklist.txt` | 124 MB tracked | |
 | Relight scripts | `quakevr\tools\`: `relight_maps.py`, `vis_maps.py`, `quakepak.py`, `quakeimage.py`, `relight_probe.py`, and `ericw-tools\` (`light.exe` and its DLLs, for the in-game relighting); `relight_textures.cfg` is in `quakevr\` | | Python 3.7+, standard library only |
 | Symbols | `ironwail.pdb` (34 MB, full: clang-cl `/Z7` objects linked by lld-link `/DEBUG`) | | shipped beside the exe: the crash report (`quakevr\crash\<date>_<time>.txt`) names the functions on the stack (DbgHelp looks in the exe's folder, then the working directory), and its `.dmp` opens in a debugger with it |
-| Build version | baked into the exe (`quakevr.props`, `QvrBuildVersion`: the last commit's date and short hash, `-dirty` with uncommitted changes) | | printed at start and by `version`, on the last line of VR Settings, and in `qvr_crash.txt`'s second line |
+| Build version | baked into the exe (`Quake/vr/qvr_buildinfo.cmake`: the last commit's date and short hash, `-dirty` with uncommitted changes) | | printed at start and by `version`, on the last line of Options, and in `qvr_crash.txt`'s second line |
 
 About 195 MB unpacked; the zip is a GitHub release asset (with `QuakeVR-Setup.exe` and `latest.json`).
 
@@ -471,7 +471,7 @@ Found by the research; the ones marked **fixed** were fixed on branch `agent/rel
 | A pack folder holding only `textures\` reads as "incomplete" | `inspectPack` in `vr_gamedir.cpp` (`directory ? 2 : 0`) | **fixed**: "incomplete" now needs a pak or one of the pack's files; a data-less rerelease campaign folder no longer hides a lower root's real copy |
 | The package copies every untracked file of the game folder | `package-quakevr.ps1` (file walk with an exclude list) | **fixed**: the game folder is an allowlist (tracked files plus `progs.dat`); a dry run on the author's checkout lists none of its untracked files |
 | No `.pdb` in the package | `package-quakevr.ps1` copies `.exe/.dll/.pak` only | **fixed**: `ironwail.pdb` ships (the packager fails without it); DbgHelp also looks beside the exe |
-| No version number in the build | | **fixed**: the commit date and short hash (`-dirty` when changed) in the console, VR Settings and `qvr_crash.txt` |
+| No version number in the build | | **fixed**: the commit date and short hash (`-dirty` when changed) in the console, Options and `qvr_crash.txt` |
 | Map Library downloads are not checked against their sha256 | `vr_mapinstall.cpp` (`Download()` result used as is; the sha256 is an identifier) | **fixed**: a zip whose SHA-256 differs from the index's is neither kept nor unpacked (that mirror fails, the next is tried); `vr_sha256_test` |
 | Epic rerelease not in `ownedRoots` | `vr_gamedir.cpp` | **fixed**: the launcher's manifests are read (`-noepic`) |
 | `build.sh` fails on HEAD `4504c684` | QC precedence check: `VR_Pack_Refresh`, `QC/vr_packutil.qc:50` | unrelated to this document |

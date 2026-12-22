@@ -549,7 +549,7 @@ void M_DrawQuakeCursor (int cx, int cy)
 	M_DrawTransPic (cx, cy, pic);
 }
 
-// QVR BEGIN: Menu Look: a big-letter menu's selected row's soft bar behind it (vr_menu_big_hl): rows of picture `pic` from x, y,
+// QVR BEGIN: Menu Look: a big-letter menu's selected row's soft bar behind it: rows of picture `pic` from x, y,
 // 20 apart, the spinning cursor 18 left of them.
 static void M_DrawBigRowBar (int x, int y, const char *pic, int cursor)
 {
@@ -2403,7 +2403,7 @@ void M_MultiPlayer_Key (int key)
 		m_entersound = true;
 		switch (m_multiplayer_cursor)
 		{
-		// QVR: Join Game and Host Game straight to their page (Quake's IPX / TCP/IP page is gone: IPX is long dead,
+		// QVR: Join a Game and New Game straight to their page (Quake's IPX / TCP/IP page is gone: IPX is long dead,
 		// and "TCP/IP" was always UDP datagrams, net_wins.c / net_udp.c)
 		// QVR BEGIN: Join and Host straight to the LAN page (was M_Menu_Net_f)
 		case 0:
@@ -6116,7 +6116,7 @@ void M_LanConfig_Draw (void)
 		M_DrawTextBox (basex+8, lanConfig_cursor_table[2]-8, 22, 1);
 		// QVR BEGIN: (textedit) the address's caret; (B23) the room code's box
 		M_DrawField (basex+16, lanConfig_cursor_table[2], lanConfig_joinname, sizeof (lanConfig_joinname), lanConfig_cursor == 2);
-		M_Print (basex, 140, "Join by room code:"); // QVR: (B23) the host's Host Game page shows it
+		M_Print (basex, 140, "Join by room code:"); // QVR: (B23) the host's New Game page shows it
 		M_DrawTextBox (basex+8, lanConfig_cursor_table[3]-8, 6, 1);
 		M_DrawField (basex+16, lanConfig_cursor_table[3], lanConfig_roomcode, sizeof (lanConfig_roomcode), lanConfig_cursor == 3);
 		// QVR END
@@ -6424,7 +6424,7 @@ episode_t	rogueepisodes[] =
 	{"Deathmatch Arena", 16, 1}
 };
 
-// QVR BEGIN: splitscreen phase 10: the Host Game page's levels for the join screen (vr/vr_splitjoin.cpp), the game's own
+// QVR BEGIN: splitscreen phase 10: the New Game page's levels for the join screen (vr/vr_splitjoin.cpp), the game's own
 static const level_t *M_NetLevels (int *count)
 {
 	if (hipnotic)
@@ -6935,7 +6935,7 @@ static void UI_Mouse_f (cvar_t *cvar)
 	}
 }
 
-// QVR BEGIN: (B24) Multiplayer > Join Game and Host Game straight from the console ("menu_joingame [CODE]" fills the room
+// QVR BEGIN: (B24) Multiplayer > Join a Game and New Game straight from the console ("menu_joingame [CODE]" fills the room
 // code's box; the harness's room-code screenshots, mp_test.py roomui)
 static void M_Menu_JoinGame_f (void)
 {
@@ -7041,7 +7041,7 @@ void M_RefreshBounds (void)
 M_BeginMenuLook, M_EndMenuLook
 
 QVR: the menus' look, one for every menu drawn: seat 1's full menu (M_DrawPanel) and, splitscreen, seats 2-4's own
-menus in their tiles (vr_seatmenu.cpp; splitmenu, item 8). The browns turned red (vr_menu_recolor: Quake VR:
+menus in their tiles (vr_seatmenu.cpp; splitmenu, item 8). The browns turned red (Quake VR:
 UNLEASHED's colours), and over a see-through background (scr_menubgalpha below about a half) the text gets a dark
 outline, the stronger the fainter the background, to stay readable over the game. Begin returns whether the red was
 on before it, for End to put back.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # dlmapviews_test.sh <agent> -- the world's dynamic lights in a texture (vr_gl_world_dlmap, the Quest's; on the PC through
-# vr_gl_pc_forms 4) hold what each view needs (Quake/vr/vr_dlightmap.cpp; ROUND28.md "astralights"):
+# vr_gl_pc_forms 4) hold what each view needs (Quake/vr/vr_dlightmap.cpp; archive/ROUND28.md "astralights"):
 #  - swap: a red light replaced by a blue one in its place: the texture has the blue one the very next frame, also with the
 #    light held at 36 Hz; a small change of brightness, a torch's flicker, still waits a frame (quest90's gain);
 #  - eyes: turned all round by a door, the Quest 3's field of view (each eye sees past the other's inner edge): no door a

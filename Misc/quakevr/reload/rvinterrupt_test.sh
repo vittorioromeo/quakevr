@@ -6,7 +6,7 @@
 # (part), R, a shot N frames into the reload, settled (the cylinder home: the server's 1 s close or the end's flick), the
 # HUD's clip read (vr_flathud_report), then 7 trigger pulls. The check: the counter (the clip) equals the rounds that fire
 # before the first click (vr_debug_shots' "fired" lines before a click, a dry click or the fired-empty swing-out): the
-# cylinder swings home with its live rounds lined up behind the hammer (QC/C++ VR_Revolver_LineUp, vr_revolver.cpp).
+# cylinder swings home with its live rounds lined up behind the hammer (VR_Revolver_LineUp, vr_revolver.cpp).
 # Points (fixed frames, vr_fixed_frames 1: the same every run): empty 12 (swung out, before the eject), 55 (the first pair
 # in the hand), 70, 85 (1 pair in), 115, 130 (2 pairs in), 170 (just after the full reload closed); part 8 (before its
 # 2 spent are out), 30 (after), 60 (a pair in the hand). Each run ends on its own end line (-QuitOn); the verdict

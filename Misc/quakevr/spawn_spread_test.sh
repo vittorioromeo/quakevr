@@ -1,5 +1,5 @@
 #!/bin/bash
-# spawn_spread_test.sh <agent> [runs: 1 2 3 4 desk] -- spawnspread (docs/vr-port/ROUND28.md; Quake/vr/vr_spawnspread_test.cpp
+# spawn_spread_test.sh <agent> [runs: 1 2 3 4 desk] -- spawnspread (docs/vr-port/archive/ROUND28.md; Quake/vr/vr_spawnspread_test.cpp
 # vr_spawn_spread_test; Quake/game/vr_spawnplace.cpp): players arriving where another stands, with 1-4 seats (default:
 # 2 3 4 and desk; desk: seat 1 in the mock headset, seat 2 the flat seat beside it). The seats join one by one, then
 # arrive together by changelevel on the hub, start, e1m1, the destruction and tutorial maps, the test hall and

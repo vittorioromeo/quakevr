@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# highlights_test.sh [agent] -- the main menu's "Update highlights" panel (vr_updatepanel.cpp; ROUND28.md, "highlights"):
+# highlights_test.sh [agent] -- the main menu's "Update highlights" panel (vr_updatepanel.cpp; archive/ROUND28.md, "highlights"):
 #  - the panel closed, then from the hub (a first map sets the player's colour: in the config before too) each card's
 #    scene started, the config written in each, and the game quit inside the last one: the configs are the one written
 #    before any scene (a scene's vr_geomod, hint time... never saved);

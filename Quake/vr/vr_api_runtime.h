@@ -196,8 +196,8 @@ extern "C"
                                             // at its legs (vr/vr_avatar_legstest.cpp; legs3); else the view is left
     void VR_FlatFlycamLook(const float* before, float* angles); // CL_AccumulateCmd: (on) the frame's look turns the
                                                                 // camera, and his angles go back to `before`
-    int VR_MoveJump(int jumpstate);   // CL_SendMove's jump bit: in_jump.state in, the bit out (flatscreen play, lying
-                                      // down: the jump press stands him up and no jump is sent: flatplay::jumpBit)
+    int VR_MoveJump(int jumpstate); // CL_SendMove's jump bit: the jump button's state in, the bit out (flatscreen play,
+                                    // lying down: the jump press stands him up and no jump is sent: flatplay::jumpBit)
     int VR_FlatFlycamOwnsInput(void); // CL_SendMove: nonzero while the camera has the keys (no buttons, no impulse sent)
 
     // Images decoded ahead on worker threads (vr_imgprefetch.cpp; image.c Image_LoadImage).
@@ -226,7 +226,7 @@ extern "C"
                          int            width,
                          int            height); // ... and kept now (1: the cache frees pixels)
 
-    // The normal maps made from skins, kept on disk (vr_texcache.cpp; gl_texmgr.c TexMgr_LoadImage32).
+    // The normal maps made from skins, kept on disk (vr_diskcache.cpp; gl_texmgr.c TexMgr_LoadImage32).
     int VR_NormalCacheMode(void); // vr_normalmap_cache: 0 off, 1 on
     int VR_NormalCacheLoad(const char* build, unsigned long long key, unsigned char* rgba, int width, int height);
     void VR_NormalCacheStore(const char* build, unsigned long long key, const unsigned char* rgba, int width, int height);
@@ -237,7 +237,7 @@ extern "C"
                            int                height); // vr_skinrelief's (cache/reliefmaps)
     void VR_ReliefCacheStore(const char* build, unsigned long long key, const unsigned char* rgba, int width, int height);
     void VR_NoteModelLoad(const char* name, double seconds); // a model's load from its file; counted while a map is in play
-    void VR_TexCacheFinishWrites(void); // the cache files still being written finished (VR_Shutdown)
+    void VR_TexCacheFinishWrites(void); // the cache files still being written finished (VR_ServerShutdown)
     // The GL programs' binaries (gl_shaders.c; vr_diskcache.cpp; QUEST_OPTIMISATIONS.md, C4d): one pack file per GL driver under the
     // cache root (<root>/programs/<driver hash>.bin), read once, written when a program was made: the Quest's ~51 s of
     // shader compiles at every start; Intel's ~100 s on the PC. vr_program_cache (default 1: on, but on the PC not under

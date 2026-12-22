@@ -4,7 +4,7 @@
 // logic is shared; the calls into Android go through `os` below, whose Android forms compile only in an Android build
 // and whose PC forms stand in for them, so that the layer compiles and runs on the PC: in the fake-Android mode
 // (-fakeandroid, QVR_FAKE_ANDROID=1 in the environment, or a build with QVR_FAKE_ANDROID defined). Off on the PC by
-// default: nothing here changes a PC run without the switch. vr_android_test checks the layer (Debug > Startup).
+// default: nothing here changes a PC run without the switch. vr_android_test checks the layer (Debug > Profiling and Memory).
 
 #include "vr_process.hpp"
 #include "vr_api_runtime.h"
@@ -306,10 +306,10 @@ void androidTest_f()
     t.verdict(name);
 }
 
-// vr_android_export <path> (Debug > Startup): a file or a folder's files under the game folder (eyeshots, a save,
-// a log) copied into the app's internal files folder's export/, which a debuggable APK's `adb shell run-as` reads
-// (what the game writes in its external folder is 0660 to adb's shell: section 6i of QUEST_OPTIMISATIONS.md). Also what
-// the game writes in the app's own files (resolveExport: "perf", the perf recorder's CSVs).
+// vr_android_export <path> (Debug > Profiling and Memory): a file or a folder's files under the game folder (eyeshots,
+// a save, a log) copied into the app's internal files folder's export/, which a debuggable APK's `adb shell run-as`
+// reads (what the game writes in its external folder is 0660 to adb's shell: section 6i of QUEST_OPTIMISATIONS.md).
+// Also what the game writes in the app's own files (resolveExport: "perf", the perf recorder's CSVs).
 void export_f()
 {
     if (Cmd_Argc() < 2)
@@ -461,9 +461,9 @@ void shareTree(const char* path, gid_t group, ShareCount& n)
 }
 #endif
 
-// vr_android_share [folder under the base folder] (Debug > Startup): the base folder (the app's external files) or
-// the given folder under it opened to adb, all of it (shareTree): a full backup by `adb pull` before an uninstall
-// (a development APK's switch to a release one, ANDROID_RELEASE.md), in any build.
+// vr_android_share [folder under the base folder] (Debug > Profiling and Memory): the base folder (the app's external
+// files) or the given folder under it opened to adb, all of it (shareTree): a full backup by `adb pull` before an
+// uninstall (a development APK's switch to a release one, ANDROID_RELEASE.md), in any build.
 void share_f()
 {
 #ifdef __ANDROID__

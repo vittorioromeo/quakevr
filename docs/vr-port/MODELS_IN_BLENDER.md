@@ -407,7 +407,6 @@ game draws the athletic body instead (or no body, if that's the one).
 
 Useful checks after a weapon edit:
 
-- `vr_hotspots_check` compares every slot's hotspots, muzzle and hand with the shipped placement;
 - `vr_dumpview` prints each hand's placement while holding the weapon;
 - `vr_anchor_info progs/v_shot.mdl <anchor>` says where an anchor binds;
 - `vr_anchor_nearest progs/v_shot.mdl <x> <y> <z>` gives the anchor of the surface point nearest a point.

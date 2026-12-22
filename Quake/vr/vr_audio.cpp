@@ -2834,7 +2834,7 @@ namespace
 
 // The render's mix on the pool (snd_dma.c S_MixKick .. S_MixJoin; archive/ROUND22.md, "Sound mix off the render path").
 jobs::Task mixTask;
-// The mix's own thread (mixstall, 2026-12-12; docs/vr-port/ROUND28.md): on a Quest the pool has 2 workers, a blast's
+// The mix's own thread (mixstall, 2026-12-12; docs/vr-port/archive/ROUND28.md): on a Quest the pool has 2 workers, a blast's
 // carve keeps both busy for its 100-450 ms, and the mix posted to that pool waited 5-9 ms in its queue, until the
 // frame's join ran all of it on the main thread (3.3-5.9 ms a blast frame). On its own thread it starts when it is
 // posted and is done when the frame comes for it (the join's wait there: 0.01 ms). Its loops over the voices still

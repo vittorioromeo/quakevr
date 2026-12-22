@@ -13,7 +13,7 @@
 //     gl_startup.log and qvr_openxr.txt, copied.
 // Diagnostics mode (vr_diagnostics.cpp) keeps the rest: the debug GL context, the validation layer, XR_LOADER_DEBUG.
 //
-// The bug report: the console's bugreport, Options > Create Bug Report, Options > Headset > Create Bug Report; or
+// The bug report: the console's bugreport, Advanced Settings > Headset > Create Bug Report; or
 // -bugreport (the installer's "Quake VR UNLEASHED (Create Bug Report)"): the last run's, made without starting the
 // game. <game folder>/bugreports/<date>_<time>.zip (stored, not compressed: the tree's miniz only reads) with the
 // newest two runs' folders, the crash reports since, gl_startup.log, the config, the runtimes' logs written since, the

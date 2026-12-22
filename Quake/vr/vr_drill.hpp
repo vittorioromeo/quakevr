@@ -1,4 +1,4 @@
-// vr_drill.hpp -- the drill's bit in the world (drillgun, docs/vr-port/ROUND28.md "drill"). The drill is the chainsaw's
+// vr_drill.hpp -- the drill's bit in the world (drillgun, docs/vr-port/archive/ROUND28.md "drill"). The drill is the chainsaw's
 // weapon id with QVR_WPNFLAG_USE_SECONDARY_AMMO (its model progs/v_drill.mdl, Misc/quakevr/models_src/drill): the game
 // runs its cord, fuel, engine, sounds and its grind of what it meets as the chainsaw's (Quake/game/vr_chainsaw.cpp);
 // the client its cord and spin frames (vr_chainsaw.cpp). Here: its bit against the map's walls.

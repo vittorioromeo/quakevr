@@ -81,8 +81,8 @@ za::Vector<Item> pageDebugAutomation()
         command("Arcane Dimensions: Backpacks Test", "vr_ad_test 62")
             .help("Report map backpacks; create an AD dropped bag, test walkover immunity and grab/holster collection."),
         command("Arcane Dimensions: Ladder Movement Test", "vr_ad_test 63")
-            .help("Verify tracked hands bypass AD jump/velocity ladder movement only while Hand Climbing and Hand-Climbed "
-                  "Ladders are both on (either off: AD's own climb lifts you)."),
+            .help("Verify tracked hands bypass AD jump/velocity ladder movement only while Hand-Climbed Ladders "
+                  "is on (off: AD's own climb lifts you)."),
         command("Arcane Dimensions: Flat Ladder Test", "vr_ad_test 64")
             .help("Make the nearest wall west of you a ladder with no rungs: grip it anywhere to climb (the fallback for "
                   "flat ladder walls)."),
@@ -750,12 +750,12 @@ za::Vector<Item> pageDebugAutomation()
         command("Chainsaw a Second", "vr_smallgibs_test 6"),
         command("Burst a Gib and a Head", "vr_smallgibs_test 7"),
         command("Brain Chunks Ahead", "vr_smallgibs_test 21")
-            .help("vr_smallgibs_test 21: a head pop's brain chunks (Small Gibs > From a Head Pop) burst just ahead of you, to look at, pick up and throw."),
+            .help("vr_smallgibs_test 21: a head pop's brain chunks (Debug > Tunables: From a Head Pop) burst just ahead of you, to look at, pick up and throw."),
         command("Popped Underfoot", "vr_smallgibs_test 26")
             .help("vr_smallgibs_test 26: three meat and two brain chunks round your feet; you are dropped 8 units (too "
                   "soft: they stay), then 64 (they pop). The console (sgibtest: underfoot)."),
         command("Brain Jiggle Info", "vr_brain_jiggle_info")
-            .help("vr_brain_jiggle_info: the brain chunks followed, those wobbling, the knocks that kicked them and the most squash since the last (Small Gibs > Brain Chunk Jiggle)."),
+            .help("vr_brain_jiggle_info: the brain chunks followed, those wobbling, the knocks that kicked them and the most squash since the last (Debug > Tunables: Brain Chunk Jiggle)."),
         command("Most Lying About", "vr_smallgibs_test 8")
             .help("vr_smallgibs_test 8: 15 made with Most Lying About 10: the five oldest go."),
         command("Held, Then Let Go", "vr_smallgibs_test 9")
@@ -1147,7 +1147,7 @@ za::Vector<Item> pageDebugAutomation()
                   "across into the other slowly (nothing) then fast (sparks, the clang and a tink): clashtest2 lines."),
         header("Wall Torches Shot Off Their Walls (developer 1: walltorch: ...)"),
         command("Shoot the Nearest Wall Torch (a Pellet)", "developer 1; vr_test_walltorch_shot 10")
-            .help("vr_test_walltorch_shot 10: the wall torch nearest you shot from your eyes with a shotgun's pellets: it comes off its wall and falls lit (Options > Combat > Wall Torches > Shot Off Its Wall)."),
+            .help("vr_test_walltorch_shot 10: the wall torch nearest you shot from your eyes with a shotgun's pellets: it comes off its wall and falls lit (Carrying and Throwing > Wall Torches > Shot Off Its Wall)."),
         command("Shoot It (a Nail)", "developer 1; vr_test_walltorch_shot 1").help("vr_test_walltorch_shot 1: the same, with a nail."),
         command("Shoot It (a Rocket)", "developer 1; vr_test_walltorch_shot 0")
             .help("vr_test_walltorch_shot 0: the same, with a rocket."),

@@ -72,7 +72,7 @@ QVR_SLIDER_BYNAME(vr_adgun_plasma_fx,
                   "%.2fx",
                   noExt,
                   "Small lightning arcs crackling round the plasma bolts (the Plasma Gun's, the plasma soldiers' and "
-                  "centurions'). 0: none. Their blue light: Projectile Lights.")
+                  "centurions'). 0: none. Their blue light: Projectile Light.")
 QVR_TOGGLE_BYNAME(vr_adgun_hose,
                   "Fuel Tank and Hose",
                   "Holding the pyro's flamethrower or the fumigator's poison sprayer: a small fuel tank on your back and "
@@ -412,7 +412,7 @@ QVR_CYCLE(vr_body_crouch_preview,
           {1.f, "Full"})
 QVR_CYCLE(vr_death_view,
           "Death View",
-          "When you die (not gibbed) your body falls as a ragdoll (also on VR Settings, Comfort). Off: no body. "
+          "When you die (not gibbed) your body falls as a ragdoll (also on Options, Comfort). Off: no body. "
           "Third Person: your view stays where your eyes were. Immersive: your view goes into your body's head "
           "(Third Person while a menu is open).",
           {0.f, "Off"},
@@ -1957,7 +1957,7 @@ QVR_TOGGLE(vr_chainsaw_model_handle,
 QVR_TOGGLE(vr_agrunt_freeze,
            "Freeze Them",
            "Armed grunts and enforcers hold still in their idle pose, weapons ready, while you tune (spawn one with "
-           "the toolgun's Armed Humanoid page, or Debug > Tests > Test Scenarios: Armed Grip Editor). "
+           "the toolgun's Armed Humanoid page). "
            "(vr_agrunt_freeze)")
 QVR_CYCLE(vr_agrunt_grip_hand,
           "Hand",
@@ -2569,7 +2569,7 @@ QVR_CYCLE_BYNAME(skill,
                  "skill: the game's difficulty, which the arena's waves follow through the Difficulty Impact above (its "
                  "own knob: the arena's scaling is nothing to do with vr_agrunt_ai_skill). The opening line names it "
                  "(ARENA - Nightmare: unarmed, wave 1 coming). From the next map, or Restart the Map (Debug > "
-                 "Cheats).",
+                 "Cheats and Recording).",
                  {0.f, "Easy"},
                  {1.f, "Normal"},
                  {2.f, "Hard"},
@@ -2614,8 +2614,7 @@ QVR_SLIDER(vr_arena_wave_size,
            "%.2fx",
            noExt,
            "A wave's crowds (its grunts, enforcers and the like) times this; its one signature foe and its boss "
-           "stay one. 1 is the ladder's own counts; at 1.75 (the default) wave 10 brings 10 foes instead of 6 "
-           "and wave 20 brings 13 instead of 7. "
+           "stay one. 1 is the ladder's own counts; 1.8 (the default) brings nearly twice as many. "
            "The difficulty then takes its share as it does of every count (vr_arena_wave_size).")
 QVR_SLIDER(vr_arena_alive_max,
            "Alive Pool",
@@ -3627,7 +3626,7 @@ QVR_SLIDER(vr_snd_hrtf_gain,
            0.05f,
            "%.2fx",
            ext(0.f, 4.f),
-           "The binaural sounds' volume against the others (1.25: as loud as Quake's panning, all round; 1.5 by default: a little louder).")
+           "The binaural sounds' volume against the others (1.25: as loud as Quake's panning, all round; 2 by default: louder).")
 QVR_SLIDER(vr_snd_voices,
            "Spatial Voices",
            4.f,
@@ -4055,7 +4054,7 @@ QVR_SLIDER_BYNAME(
     0.05f,
     "%.2f",
     noExt,
-    "Chance a one-handed parry knocks the weapon out of your hand (two hands: never). Not used with Parry Stamina on (Parry, Bash and Headbutt), which replaces it.")
+    "Chance a one-handed parry knocks the weapon out of your hand (two hands: never). Not used with Parry Stamina on (Combat > Stamina), which replaces it.")
 QVR_SLIDER_BYNAME(vr_parry_wobble, "Parry Arm Knock", 0.f, 2.f, 0.1f, "%.1f", ext(), "How much a parried blow knocks your hand and arm.")
 QVR_TOGGLE(vr_parry_unarmed, "Unarmed Parry", "Cross your arms in an X in front of you to block a blow with your forearms.")
 QVR_TOGGLE(vr_parry_cooldown_attack, "Parry Cooldown: Whole Attack", nullptr)
@@ -4142,12 +4141,12 @@ QVR_SLIDER(vr_counter_sound,
            "Volume of a blade's shing as the window opens and of the heavy strike as a counter lands (0 off).")
 QVR_TOGGLE(vr_counter_glow,
            "Counter Window Glow",
-           "While the counter's window is open, what your hands hold (a bare fist too) glows gold round its edges and sheds golden embers, fading as the window closes. Off as shipped.")
+           "While the counter's window is open, what your hands hold (a bare fist too) glows gold round its edges and sheds golden embers, fading as the window closes. On as shipped.")
 
 // vr_menu_gameplay.inc: pageStamina
 QVR_TOGGLE(vr_parry_stamina,
            "Parry Stamina",
-           "Parrying tires you: each parry with a weapon costs stamina (less with the weapon in two hands), and the parry that leaves you none knocks the weapon out of your hand. It comes back once you stop parrying for a moment. On, it replaces the Parry Drop Chance (Melee Settings). Crossed arms cost nothing.")
+           "Parrying tires you: each parry with a weapon costs stamina (less with the weapon in two hands), and the parry that leaves you none knocks the weapon out of your hand. It comes back once you stop parrying for a moment. On, it replaces the Parry Drop Chance (Parry and Bash). Crossed arms cost nothing.")
 QVR_TOGGLE(vr_shove_stamina,
            "Shove Stamina",
            "Shoves and bashes that land cost stamina from the same pool as parries. Without enough left, they throw back less and hurt less (Exhausted Knockback, Exhausted Damage).")
@@ -4439,7 +4438,7 @@ QVR_SLIDER(vr_decap_pop_body_speed,
            "%.2fx",
            ext(0.f, 2.f),
            "A popped head's body: how much of the shot's knock its headless ragdoll keeps (its own motion, as it ran, "
-           "in full: Keeps Its Own Motion). The shot's force went into the head, so it slumps where it stood; 1: flung "
+           "always in full). The shot's force went into the head, so it slumps where it stood; 1: flung "
            "as before (vr_decap_pop_body_speed).")
 QVR_SLIDER(vr_decap_chance_scale,
            "Head Chance",
@@ -5416,7 +5415,7 @@ QVR_TOGGLE(vr_dummy_streams,
            "A clean training dummy pours blood streams from its bullet holes all the same (at Stream Chance): for trying the streams. One that bleeds pours them as its enemy anyway (vr_dummy_streams).")
 QVR_TOGGLE(vr_dummy_gib,
            "Dummy Dies",
-           "The hit that takes the last of its health (Dummy Health) kills the training dummy as its enemy: beheaded, its head popped, dying, lying as a ragdoll or gibbed exactly as that monster would be. Then it stands again. No loot. Off: it stays at 0 health (\"would kill\"). On as shipped.")
+           "The hit that takes the last of its health (Dummy Health) kills the training dummy as its enemy: beheaded, its head popped, dying, lying as a ragdoll or gibbed exactly as that monster would be. Then it stands again. No loot. Off: it stays at 0 health (\"would kill\"). Off as shipped.")
 QVR_SLIDER(vr_dummy_gib_respawn,
            "Dummy Stands Again",
            0.5f,
@@ -5463,7 +5462,7 @@ QVR_SLIDER(vr_decal_life, "Decal Lifetime", 10.f, 600.f, 10.f, "%.0f s", ext(), 
 QVR_TOGGLE(vr_decal_carve,
            "Carved Holes and Craters",
            "Bullet, nail and blast marks carved into walls and floors: a pit, hole or crater with a raised rim and a dark middle, its texture seen deeper in and lit by the world's light. Pellets leave small pits, nails narrow deeper holes (the super nailgun's and lava nails' larger), rockets and grenades wide shallow craters, the lightning gun a scorch only. Look only: nothing to bump into.")
-QVR_SLIDER(vr_decal_carve_depth, "Carved Depth", 0.25f, 4.f, 0.25f, "%.2fx", ext(0.f, 4.f), "How deep the holes and craters look (1 shipped: shallow).")
+QVR_SLIDER(vr_decal_carve_depth, "Carved Depth", 0.25f, 4.f, 0.25f, "%.2fx", ext(0.f, 4.f), "How deep the holes and craters look (0.75 shipped: shallow).")
 QVR_SLIDER(vr_decal_carve_size, "Carved Size", 0.5f, 2.f, 0.1f, "%.1fx", noExt, "How wide the holes and craters made from now on are (1 shipped).")
 QVR_SLIDER(vr_decal_carve_rim, "Carved Rim", 0.f, 3.f, 0.25f, "%.2fx", ext(0.f, 4.f), "How high the broken rim round each hole and crater stands (0 none).")
 QVR_SLIDER(vr_decal_carve_steps,
@@ -5473,7 +5472,7 @@ QVR_SLIDER(vr_decal_carve_steps,
            4.f,
            "%.0f steps",
            noExt,
-           "The most steps a pixel's look into a hole takes (fewer where it is small on the screen): more are smoother at grazing angles and cost more GPU time where many are in view (16 shipped).")
+           "The most steps a pixel's look into a hole takes (fewer where it is small on the screen): more are smoother at grazing angles and cost more GPU time where many are in view (8 shipped).")
 QVR_SLIDER(vr_decal_carve_fade,
            "Carving Distance",
            128.f,
@@ -5489,7 +5488,7 @@ QVR_SLIDER(vr_decal_carve_max,
            32.f,
            "%.0f",
            noExt,
-           "How many of the newest holes and craters stay carved; the older ones stay, flat (256 shipped).")
+           "How many of the newest holes and craters stay carved; the older ones stay, flat (128 shipped).")
 QVR_CYCLE(vr_decal_carve_style,
           "Carve Style",
           "How holes, craters, dents and grooves are carved. Smooth: round and smooth. Retro: pixelated like the walls, block by block on the wall's own texels, their depth in steps. Faceted: low-poly, flat sides (8 round, 3 rings out). Auto, as shipped: Retro on walls with Retro Textures' blocks, else Smooth.",
@@ -6292,7 +6291,7 @@ QVR_SLIDER(vr_turn_speed, "Turn Speed", 1.f, 8.f, 0.25f, "%.2f", ext(), "Smooth 
 QVR_TOGGLE_BYNAME(
     vr_enable_joystick_turn,
     "Enable Joystick Turn",
-    "Allows turning using the thumbstick. Off: the stick never turns you, in any state (menus, climbing, swimming), so you turn in real life; the stick's other uses stay. The same as VR Settings' Turning Mode: Off.")
+    "Allows turning using the thumbstick. Off: the stick never turns you, in any state (menus, climbing, swimming), so you turn in real life; the stick's other uses stay. The same as Turning Mode: Off.")
 QVR_CYCLE(vr_teleport_enabled,
           "Teleport",
           "Jump to the spot you point at. Bound Button: while a button you bind to +teleport is held, the off hand aims. "
@@ -6762,7 +6761,7 @@ QVR_TOGGLE_BYNAME(vr_show_controller,
                   "Draws each real controller, translucent, where the game tracks it, with its axes (red along the handle, "
                   "green left, blue up) and its point (white: the middle of the handle); a yellow line to the hand's "
                   "point when the calibration moves it. If the preview itself is off your real controller, line it up "
-                  "first (Weapon Offsets > Controller Preview). Not saved.")
+                  "first (Weapon Offsets > Hand and Grip > Controller Preview). Not saved.")
 QVR_SLIDER_BYNAME(vr_handcal_x, "Main Hand X (forward)", -5.f, 5.f, 0.1f, "%+.1f cm", ext(), nullptr)
 QVR_SLIDER_BYNAME(vr_handcal_y, "Main Hand Y (left)", -5.f, 5.f, 0.1f, "%+.1f cm", ext(), nullptr)
 QVR_SLIDER_BYNAME(vr_handcal_z, "Main Hand Z (up)", -5.f, 5.f, 0.1f, "%+.1f cm", ext(), nullptr)
@@ -7175,7 +7174,7 @@ QVR_SLIDER(vr_haptics_strength, "Vibration Strength", 0.f, 1.f, 0.1f, "%.1f", ex
 QVR_CYCLE_BYNAME(
     vr_reload_mode,
     "Weapon Reloading Mode",
-    "Weapons have magazines. All Holsters, Hip Holsters: a gun held at a holster reloads. Immersive: the shotgun is loaded by hand, a shell at a time from the ammo pouch on your belt; the other guns reload at the hip holsters (Weapons > Reloading). Reloading only works with 'immersive' weapon mode.",
+    "Weapons have magazines. All Holsters, Hip Holsters: a gun held at a holster reloads. Immersive: the shotgun is loaded by hand, a shell at a time from the ammo pouch on your belt; the other guns reload at the hip holsters (Weapons > Reloading).",
     {0.f, "None"},
     {1.f, "All Holsters"},
     {2.f, "Hip Holsters"},
@@ -7193,8 +7192,7 @@ QVR_TOGGLE_BYNAME(vr_weapondrop_particles,
 QVR_TOGGLE(vr_magholster,
            "Magnetic Holsters",
            "As in RE4VR: with a hand at a holster that has a weapon in it, press the bind button to bind the weapon to that "
-           "holster (press it again to unbind). Thrown or dropped, it flies back into the holster on its own. Weapon "
-           "Mode Immersive.")
+           "holster (press it again to unbind). Thrown or dropped, it flies back into the holster on its own.")
 QVR_CYCLE(vr_magholster_button,
           "Bind Button",
           "Pressed by the hand at the holster. The press is taken only there (its usual action elsewhere). Lower Face "
@@ -9216,7 +9214,7 @@ QVR_SLIDER_BYNAME(
     0.125f,
     "%.3f",
     ext(),
-    "How deep monsters, pickups and weapons without baked maps look carved, their heights guessed from the skin's paint, in their own units (0 off, the default: on Quake's blocky skins it bends the texels).")
+    "How deep monsters, pickups and weapons without baked maps look carved, their heights guessed from the skin's paint, in their own units (0 off; 0.25 the default: on Quake's blocky skins it bends the texels).")
 QVR_SLIDER_BYNAME(
     vr_parallax_authored,
     "Parallax Depth: Authored Models",
@@ -10144,7 +10142,7 @@ QVR_TOGGLE_BYNAME(vr_retrolight,
                   "Retro Lighting",
                   "The light in Quake's coarse look: the baked light in a few levels (bands), the lightmap's blocky grid, "
                   "dynamic lights in levels and on blocks, hard blocky shadows. Fixed to the surfaces, so nothing swims "
-                  "as your head moves. Goes with Retro Textures. Debug > Views > Retro Lighting A/B compares.")
+                  "as your head moves. Goes with Retro Textures.")
 QVR_SLIDER_BYNAME(vr_retrolight_edge_soft,
                   "Block Edge Softness",
                   0.f,
@@ -10830,10 +10828,10 @@ QVR_SLIDER(vr_ad_tints,
            "cinematic cameras' fades to black always play (Graphics' colour shift settings apply to all).")
 QVR_TOGGLE(vr_climb_ladders,
            "Hand-Climbed Ladders",
-           "Arcane Dimensions' ladders climbed with your hands, as ledges (Hand Climbing on): grip an actual "
+           "Arcane Dimensions' ladders climbed with your hands, as ledges: grip an actual "
            "rung, pull yourself up hand over hand, mantle at its top; a ladder with no rung within reach (a flat "
            "ladder wall) is held anywhere on it. While hands climb ladders, keyboard ladder movement and jump "
-           "climbing are off; with this or Hand Climbing off, ladders climb Arcane Dimensions' way (hold jump).")
+           "climbing are off; with this off, ladders climb Arcane Dimensions' way (hold jump).")
 QVR_CYCLE(vr_ad_everywhere,
           "Additional Content",
           "Arcane Dimensions' monsters, new artifacts, custom keys, health vials and gems, custom items, ladders and "
@@ -13616,7 +13614,7 @@ QVR_SLIDER(vr_crouch_height,
            "the teleporter test map: 40) (vr_crouch_height).")
 QVR_TOGGLE(vr_crouch_sight,
            "Monsters See Your Eyes",
-           "Crouched (with the crouched hitbox), monsters look for you at your real eyes, not at a standing "
+           "Crouched, monsters look for you at your real eyes, not at a standing "
            "player's: crouched behind cover lower than you stand, you are out of their sight, as Arcane "
            "Dimensions' height-aware monsters check (vr_crouch_sight). Standing: Quake's as ever.")
 QVR_CYCLE(vr_crouch_step,
@@ -13631,7 +13629,7 @@ QVR_TOGGLE(vr_prone,
            "Lie Down and Crawl",
            "Lie down for real (your eyes under Lying Down Below) and your box is very low: you crawl under what even a "
            "crouch can't pass, slowly, and you can't jump. Getting up needs room for a crouch over you. Flat-screen: the "
-           "prone key (X) lies down and gets up. Needs the Crouched Hitbox. Off: never lying down (vr_prone).")
+           "prone key (X) lies down and gets up. Off: never lying down (vr_prone).")
 QVR_SLIDER(vr_prone_eye,
            "Lying Down Below",
            8.f,
@@ -14046,7 +14044,7 @@ QVR_CYCLE(vr_debug_hitzones,
           "Show Hit Zones",
           "Positional Damage colors the animated model surface: head red, body green, extremities yellow, legs blue. "
           "Uses the same standing-pose mapping and Head Priority as precise shots and positional melee. "
-          "Precise hits off: box/ray reference zones. Decapitation colors, on the animated model too, where a "
+          "Decapitation colors, on the animated model too, where a "
           "slash beheads (magenta: the melee's zone, Head Size and Neck) and the head that shots, lasers and "
           "thrown axes pop (red); Both outlines the magenta over Positional Damage's colors. Every head and limb "
           "test maps the point struck to the standing pose, so these zones move with the model.",
@@ -14328,8 +14326,8 @@ QVR_CYCLE(vr_temporal_debug,
 QVR_TOGGLE_BYNAME(vr_parallax_debug,
                   "Show Parallax Depth",
                   "vr_parallax_debug: where the walls' parallax writes the depth of the carving it shows (Graphics > Surfaces > "
-                  "Parallax Depth Write): red, brighter the deeper below the surface; green, brighter the higher over it "
-                  "(Parallax Surface Level); dark blue: the surface's own depth.")
+                  "Parallax Depth Write): red, brighter the deeper below the surface; green, brighter the higher over "
+                  "it; dark blue: the surface's own depth.")
 QVR_TOGGLE_BYNAME(r_showbboxes,
                   "Show Entity Boxes",
                   "Every entity's bounding box, as the game collides with it (monsters, items, missiles, triggers), through "
@@ -14385,7 +14383,7 @@ QVR_CYCLE(vr_drill_sound_old,
           {1.f, "Old (Synthesised)"})
 QVR_CYCLE(vr_debug_flame_wobble,
           "Flame Wobble",
-          "Flames stirred by a fast hand (Graphics > Fire Model Particles > Flames in the Air): each push (the "
+          "Flames stirred by a fast hand (Combat > Burning > Fire Particles > Flames in the Air): each push (the "
           "flame, the hand, how near and fast); And Every Frame's Lean: each swinging flame's lean every frame.",
           {0.f, "Off"},
           {1.f, "Each Push"},
@@ -14861,7 +14859,7 @@ QVR_CYCLE(vr_wounds_budget,
           "Wound Painting Budget",
           "vr_wounds_budget: the wounds painted at most this long a frame, the rest of a burst (an explosion's, a "
           "dismembering's: hundreds at once) painted over the next frames where they struck their bodies, all "
-          "within vr_wounds_budget_wait (0.15 s); Off: all in the frame they came, as before. Wounds (Debug > Info) "
+          "within vr_wounds_budget_wait (0.15 s); Off: all in the frame they came, as before. Wounds (Debug > Reports) "
           "shows the queue.",
           {0.f, "Off"},
           {0.5f, "0.5 ms"},
@@ -14871,7 +14869,7 @@ QVR_CYCLE(vr_wounds_splash_budget,
           "Blood Splash Budget",
           "vr_wounds_splash_budget: the splashes of blood onto what lies near a wound (a crowd gibbed at once: "
           "hundreds) painted at most this long a frame, the rest over the next frames; Off: all in their frame, "
-          "as before. Wounds (Debug > Info) shows how often it cut a frame short.",
+          "as before. Wounds (Debug > Reports) shows how often it cut a frame short.",
           {0.f, "Off"},
           {0.5f, "0.5 ms"},
           {1.f, "1 ms"},
@@ -15012,7 +15010,7 @@ QVR_TOGGLE(vr_stereo_single,
            "Single-Pass Stereo (Experimental)",
            "vr_stereo_single: the opaque world, brush models and the models away from the eyes drawn once for both "
            "eyes (GL_OVR_multiview2) instead of once per eye; the rest is still drawn per eye. Less CPU per frame, "
-           "the same images (docs/vr-port/STEREO.md). Off with MSAA, or when the driver lacks multiview.")
+           "the same images (docs/vr-port/STEREO.md). Once per eye all the same where the driver has no multiview, or none with MSAA while MSAA is on.")
 QVR_TOGGLE(vr_xr_foveation_bits_log,
            "Foveation Bits Log",
            "vr_xr_foveation_bits_log: on the Quest, each headset image's foveation read every time it is about to be drawn: "
@@ -15268,7 +15266,7 @@ QVR_TOGGLE(vr_xr_skip_incompatible_layers,
            "each said in the console and qvr_openxr.txt. Off: allowed.")
 QVR_TOGGLE(vr_flat_crouch_fire,
            "Crouch Keys Keep Binds",
-           "Playing on the desktop screen (-flatscreenmode), the crouch keys (C and Left Ctrl: Options > Controls) crouch. Off: "
+           "Playing on the desktop screen (-flatscreenmode), the crouch keys (C and Left Ctrl: Key Setup) crouch. Off: "
            "that is all they do. On: they keep their own binds too, so Left Ctrl fires as it crouches (vr_flat_crouch_fire).")
 QVR_TOGGLE(vr_flat_crouch_swim,
            "Crouch Keys Swim Down",
@@ -15316,7 +15314,7 @@ QVR_CYCLE(
     "Right Click Aim",
     "Playing on the desktop screen: what aiming with the right mouse button does. Ironsight: the gun comes up to your eye "
     "on its sights and the crosshair fades. Zoom: the same narrowing of the view, the gun stays where it is and the "
-    "crosshair stays. Per Weapon: each gun's own (Weapon Offsets > Sights, Flat-Screen Aim: zoom for the guns with no "
+    "crosshair stays. Per Weapon: each gun's own (Weapon Offsets > Muzzle and Sights, Flat-Screen Aim: zoom for the guns with no "
     "sights to look down: the nailguns, the grenade, rocket and proximity launchers, the laser cannon) (vr_flat_aim_zoom).",
     {-1.f, "Per Weapon"},
     {0.f, "Ironsight"},
@@ -15599,7 +15597,7 @@ QVR_SLIDER(vr_flat_holster_menu_size,
            "The holster menu's height, a share of the screen's (vr_flat_holster_menu_size).")
 QVR_TOGGLE(vr_flat_holster_menu_levelbar,
            "Holster Menu Level Bar",
-           "While the holster menu is open (MMB or TAB held), a bar at the bottom of the screen shows the level's name, kills, "
+           "While the holster menu is open (TAB held), a bar at the bottom of the screen shows the level's name, kills, "
            "secrets, skill and time (a deathmatch: everyone's frags): TAB's old scoreboard (vr_flat_holster_menu_levelbar).")
 QVR_SLIDER(vr_flat_holster_menu_fade_time,
            "Holster Menu Fade Time",
@@ -16321,8 +16319,8 @@ QVR_TOGGLE(vr_flat_death_vomit_look,
 QVR_TOGGLE(vr_flat_mantle,
            "Mantle",
            "Playing on the desktop screen (-flatscreenmode): after a jump, keep the jump key held and look slightly up at a "
-           "ledge in reach to pull yourself up onto it, as a headset's climbing mantle does (needs Climbing on; "
-           "vr_flat_mantle).")
+           "ledge in reach to pull yourself up onto it, as a headset's climbing mantle does "
+           "(vr_flat_mantle).")
 QVR_SLIDER(vr_flat_mantle_reach,
            "Mantle Reach",
            2.f,
@@ -16362,7 +16360,7 @@ QVR_TOGGLE(vr_flat_ladder,
            "Ladders",
            "Playing on the desktop screen (-flatscreenmode): walk forward into a ladder of rungs or stacked ledges to take "
            "hold of it, as a headset's hands do. Forward climbs it hand over hand (looking down, or back: down), jump pushes "
-           "off, and at the top you climb over (needs Climbing on; tuning: Debug > Tunables; vr_flat_ladder).")
+           "off, and at the top you climb over (tuning: Debug > Tunables; vr_flat_ladder).")
 QVR_TOGGLE(vr_flat_rope,
            "Ropes",
            "Playing on the desktop screen (-flatscreenmode): walk or jump into a climbable rope or chain to take hold of it. "
@@ -16385,7 +16383,7 @@ QVR_SLIDER(vr_flat_body_height,
            "%.2f m",
            noExt,
            "Playing on the desktop screen: the body's eye height. The body, its poses and the weapons you hold are sized to "
-           "it; the headset's Height (VR Settings) is for VR only (vr_flat_body_height).")
+           "it; the headset's Height (Options) is for VR only (vr_flat_body_height).")
 QVR_SLIDER(vr_flat_mantle_grunt_delay,
            "Mantle Grunt Delay",
            0.f,
@@ -17372,7 +17370,7 @@ QVR_CYCLE_BYNAME(
     {2.f, "Spectator Camera"})
 QVR_TOGGLE_BYNAME(vr_window_hud_mirror,
                   "Flat HUD on the Mirror",
-                  "The flat status bar over the window's raw and smoothed eye views (on by default).")
+                  "The flat status bar over the window's raw and smoothed eye views (off by default).")
 QVR_TOGGLE_BYNAME(vr_window_hud_spectator,
                   "Flat HUD on the Spectator Camera",
                   "The flat status bar over the Spectator Camera (off by default: the recording shows the game as the "
@@ -17380,7 +17378,7 @@ QVR_TOGGLE_BYNAME(vr_window_hud_spectator,
 QVR_TOGGLE_BYNAME(vr_mirror_hide_hud_text,
                   "Hide Head Text on the Mirror",
                   "Hides the text that floats in front of your head (pickup messages, centre prints, notify lines) in the "
-                  "window's raw and smoothed eye views (off by default; in the raw views also the window's own copy of "
+                  "window's raw and smoothed eye views (on by default; in the raw views also the window's own copy of "
                   "that text, at its top). The headset still shows it.")
 QVR_TOGGLE_BYNAME(vr_spectator_hide_hud_text,
                   "Hide Head Text on the Spectator Camera",
@@ -17435,7 +17433,7 @@ QVR_TOGGLE_BYNAME(vr_obsrec_ghost_hands,
 QVR_TOGGLE_BYNAME(vr_obsrec_debug,
                   "No Debug Markers While Recording",
                   "While OBS records, the debug aids drawn in the world are left out: the weapons' hotspot marks (Show "
-                  "Weapon Hotspots) and the profiler's panel. On by default (vr_obsrec_debug).")
+                  "Hotspots) and the profiler's panel. On by default (vr_obsrec_debug).")
 QVR_TOGGLE_BYNAME(vr_obsrec_messages,
                   "Recording Mode While Recording",
                   "While OBS records, Recording Mode is on by itself: no tips, no messages on the wrist gadget and no "
@@ -17870,7 +17868,7 @@ QVR_TOGGLE_BYNAME(vr_bullettime_trails_enemy,
                   "Enforcers' lasers, scrags' spit, knights' flames, vores' balls, zombies' flesh and grunts' bullets.")
 
 // vr_menu_voicechat.inc: Voice Chat's Push-to-Talk key, a bind name in its cvar; enter or a click waits for a key, Backspace
-// clears. (The other flat keys: Options > Controls, its "Quake VR (flat screen)" group, menu.c; this one is there too.)
+// clears. (The other flat keys: Key Setup, its "Quake VR (flat screen)" group, menu.c; this one is there too.)
 QVR_KEY(vr_flat_key_voicechat,
         "Push-to-Talk",
         "Multiplayer voice chat: the key you hold to talk (also read in VR, with a keyboard at hand).")

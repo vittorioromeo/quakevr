@@ -12,7 +12,7 @@ The **FULL PATCH NOTES** button on the main menu opens the [cumulative changes s
 - **Quest standalone** players on betas 3 to 13 can update in place. If you still have beta 1 or 2, back up your saves and uninstall the old app once before installing. See the beta 3 instructions in the [release history](https://github.com/vittorioromeo/quakevr/blob/next/docs/vr-port/RELEASE_NOTES_1.2.md).
 - **Destructible World is on Normal by default and is experimental.** For intact maps, select **Off** in **Options > Gameplay > Destructible World (Experimental)**.
 - Mods that supply their own `progs.dat` are not supported. Arcane Dimensions, Quoth and Dwell are built in.
-- Please report problems through **Options > Create Bug Report**. Attach the ZIP and tell us the map, game mode and what you were doing.
+- Please report problems through **Advanced Settings > Headset > Create Bug Report**. Attach the ZIP and tell us the map, game mode and what you were doing.
 
 # New in beta 14
 

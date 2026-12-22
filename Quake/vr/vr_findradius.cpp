@@ -8,7 +8,7 @@
 // edict that is not SOLID_NOT and has been linked since its origin, size and solid last changed, in a box holding its
 // middle. Every other edict is "dirty", listed, and tested by itself at each search:
 // - QuakeC's stores of .origin, .mins, .maxs (any component) and .solid: the edict index's field watch
-//   (vr_edictindex.cpp: OP_ADDRESS, then the STOREP or STOREP_V after the write) marks the edict (markDirty);
+//   (vr_edictindex.cpp: QCPP_ADDRESS, then the QCPP_STOREP or QCPP_STOREPV after the write) marks the edict (markDirty);
 // - the engine's: an edict unlinked (SV_UnlinkEdict), freed, taken, cleared or parsed (VR_EdictIndex_Touch), a .solid
 //   set back in C (sv_phys.c's pusher, vr_propthink.cpp): VR_FindRadius_Dirty;
 // - SV_LinkEdict makes it clean again (VR_FindRadius_Linked), unless its middle is outside its box (NaN, mins > maxs);
@@ -55,7 +55,7 @@ namespace
 
 // The stats' clock, read twice in every findradius: the TSC on x86; AArch64's virtual counter (the Quest: a register
 // read, not clock_gettime's call each time); elsewhere the monotonic clock in nanoseconds. stats_f converts ticks by
-// the wall clock either way (pr_exec.c's QCPROF_TICKS: the same on x86).
+// the wall clock either way.
 unsigned long long ticks()
 {
 #if defined(_MSC_VER) && !defined(__clang__)

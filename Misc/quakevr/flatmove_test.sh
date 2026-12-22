@@ -1,7 +1,7 @@
 #!/bin/bash
 # flatmove_test.sh <agent> -- flatscreen play's crouch speed and swimming (-flatscreenmode; docs/vr-port/FLATPLAY.md,
 # "Crouched, slower" and "Swimming"), headless, through the client's own keys (+forward, +flatcrouch, +jump; the look
-# set with setpos) and measured by vr_flatmove_test (QC/vr_flatmove_test.qc). Prints PASS/FAIL, exits 1 on a failure.
+# set with setpos) and measured by vr_flatmove_test (Quake/game/vr_flatmove_test.cpp). Prints PASS/FAIL, exits 1 on a failure.
 #   (Every case runs, cl_alwaysrun 1 as he plays: the shipped default walks, which the tests' baseline has since
 #   6d47923de; the headset's cases and the swimming too, or a walking 200 is compared with a running 320.)
 #   crouch  running (cl_alwaysrun 1, as he plays) on the start map, standing and with Left Ctrl held: the crouched top speed

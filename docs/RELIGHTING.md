@@ -411,5 +411,5 @@ was built; source branch `qvr-fast` of https://github.com/vittorioromeo/ericw-to
 Relight times with the defaults (bounced light 1.2), 31 threads. Stock -> qvr1, through the game's own relight:
 e1m1 8.0 -> 4.0 s, e3m5 20.6 -> 8.5 s, ad_mountain 95-113 -> 50 s (ROUND25.md, "ericw-tools fork"). qvr1 -> qvr2, `light`
 alone on an idle PC, another day: e1m1 2.3 -> 1.4 s, e3m5 6.8 -> 2.7 s, ad_mountain 44 -> 18 s; with 4 threads 8.5 -> 5.2,
-19.5 -> 10.8 and 96 -> 42 s (ROUND28.md, "lightgrid"). The relight no longer asks for the light grid, which the game
+19.5 -> 10.8 and 96 -> 42 s (archive/ROUND28.md, "lightgrid"). The relight no longer asks for the light grid, which the game
 never read: that step (up to 3 s on ad_mountain) is saved too.

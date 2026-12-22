@@ -261,7 +261,7 @@ struct BrushSet
 // from in place of the map's own brushes there. `removed` [Geometry::solids index]: a world brush a box took a part of
 // (its triangles and fill left out of such a tile); `set`: what stands in their place -- their pieces outside the boxes
 // (hull::navCarved) and the world's runtime pieces inside them (the shown ones) -- triangulated on the pool by each
-// class with its own slope (NavClass::carveGeo). Taken on the main thread when a batch needs a newer one.
+// class with its own slope (the job's localCarveGeo). Taken on the main thread when a batch needs a newer one.
 struct CarveSrc
 {
     za::U32                   gen = 0; // NavState::carveGen it was taken at (0: none)
@@ -332,8 +332,8 @@ struct NavClass
     int obsBatches                               = 0; // batches started (its first lands on vr_nav_job_frames_first)
     // The carve (geomodnav), per tile: reached by a carve's box (its batches build it from the carved world and never
     // give its first data back), flagged by a carve since its last batch. The snapshot its batches build with (its
-    // copy of NavState::carveSnap, taken at a batch's start), and that snapshot triangulated (on the pool, when newer:
-    // carveGeoGen); the running batch's tiles a carve flagged.
+    // copy of NavState::carveSnap, taken at a batch's start), and that snapshot triangulated (on the pool, when
+    // newer); the running batch's tiles a carve flagged.
     za::Vector<unsigned char> carved, carveDirty;
     CarveSrc                  carveSrc;
     int                       obsCarveTiles  = 0;
@@ -1056,7 +1056,7 @@ void markObstacles(rcContext& ctx, const za::Vector<Obstacle>& obstacles, const 
     }
 }
 
-// A tile built from the carved world (geomodnav): the carve's geometry (a CarveSrc triangulated, NavClass::carveGeo:
+// A tile built from the carved world (geomodnav): the carve's geometry (a CarveSrc triangulated, localCarveGeo:
 // its bmin the map's, so binTiles bins it on the class's grid) and its bins for the tile; the map's brushes `removed`
 // (its faces and fills) left out.
 struct CarveTile

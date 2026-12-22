@@ -460,7 +460,7 @@ const Skin* skinOf(const qmodel_t* model, const aliashdr_t* hdr, const ragdoll::
     }
     // The clavicles (vr_agarms_clavicle): each pivots near the neck, a little way from between the shoulders towards
     // its own; the shoulder's top (the arm's vertices about the joint and the body's next to them, above the armpit) is
-    // carried by it by a share (packed in restRow's w), all of it at the joint, none an upper arm's length off.
+    // carried by it by a share (packed in restRows' w), all of it at the joint, none an upper arm's length off.
     m.clav.resize(static_cast<za::SizeT>(nv), 0.f);
     const glm::vec3 between = (m.side[0].S + m.side[1].S) * 0.5f;
     for (int s = 0; s < 2; s++)

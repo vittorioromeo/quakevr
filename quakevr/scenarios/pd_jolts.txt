@@ -1,4 +1,4 @@
-# pd_jolts: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (QC/vr_playerdisarm.qc, "PvE's own rule"; the full check is vr_pd_test 3)
+# pd_jolts: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (Quake/game/vr_playerdisarm.cpp, "PvE's own rule"; the full check is vr_pd_test 3)
 title Enemies disarm you by jolts: a knight's sword, an armed grunt's fists, an enforcer's laser; a shotgun in hand
 map vrtesthall
 health 250

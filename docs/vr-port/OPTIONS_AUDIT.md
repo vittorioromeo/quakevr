@@ -15,7 +15,7 @@ Map, Ranger Head, Voice Chat's Testing, Menu Background, Quit Prompt), hid the Q
 ## Left to do
 
 1. **Crosshair's extra flat choices**: the flat Crosshair row offers Visor / Classic / Off (`vr_menu_flat_crosshair`);
-   the headset's 3D dot or laser (`vr_crosshair`, `crosshair::queueFlat`) is still drawn in flat play by the headset's
+   the headset's 3D dot or laser (`vr_crosshair`, `crosshair::queue`) is still drawn in flat play by the headset's
    value. Either a flat copy of it (Dot, Laser as more choices) or no 3D crosshair in flat play: for him.
 2. **joy_rumble** kept on Ironwail's Controller screen (the sound-driven rumble); the haptic events now play over it.
    Replacing it outright is for him.

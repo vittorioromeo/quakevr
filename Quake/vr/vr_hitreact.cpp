@@ -3050,7 +3050,7 @@ void armErr_f()
 
 } // namespace
 // vr_agrunt_ragweapon_err (vr_agrunt_ragweapon_check's numbers): `clear` forgets them; `<label>` prints them since the
-// last (a case of vr_agrunt_test 88) and counts it passed (grip within vr_agrunt_ragweapon_most units and 12 degrees,
+// last (a case of vr_agrunt_test 88) and counts it passed (grip within `most` units and 12 degrees,
 // hand and weapon within it of the torso's surface, some frames measured) or failed; `done` prints the cases' verdict.
 namespace
 {

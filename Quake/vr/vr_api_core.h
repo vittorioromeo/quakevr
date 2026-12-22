@@ -41,7 +41,7 @@ extern "C"
 #define QVR_LEAF_TELEPORTER 2 // mleaf_t::tele_liquid: a teleporter's inside, all of the leaf
 
 // PROTOCOL_RMQ flags (see vr/vr_protocol.hpp): the VR protocol (a server for VR clients, whatever
-// its progs), and progs implementing Quake VR's gameplay (without it, VR in compatibility mode).
+// its progs), and progs implementing Quake VR's gameplay (always so for a server of this engine).
 #define PRFL_QUAKEVR             (1 << 16)
 #define PRFL_QUAKEVR_PROGS       (1 << 17)
 #define VR_ENTITY_UPDATE_MAXSIZE 48 // bytes VR_WriteEntityUpdate may add

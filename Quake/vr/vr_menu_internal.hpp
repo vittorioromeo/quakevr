@@ -307,7 +307,7 @@ struct Item
     // The mode a row is for (his words 2026-11-30, item 4; menumerge, docs/vr-port/MENUS.md "Mode tags"): its own tag
     // (vrOnly(), flatOnly(), bothModes()), else its cvar's (rowMode's lists, vr_menu.cpp), else its page's
     // (pageModeTags, vr_menu_table.inc; a link: the page it opens). Stamped on every row as its page is built
-    // (stampMode): none is left AnyMode there (vr_menu_mode_check counts them). The other mode's rows are dimmed, their
+    // (stampMode): none is left AnyMode there. The other mode's rows are dimmed, their
     // help saying so, still changed from here (a headset's settings set up from the desktop).
     enum Mode : unsigned char
     {

@@ -169,7 +169,7 @@ the light counts with your headset's frame timing.
 - `gl_rlight.c`: `VR_DlightShadow` for each light and `VR_PushMapLights` after them.
 - `r_alias.c`: `VR_ModelDlightsPerPixel` skips the flat add, and map-light entries are skipped there; a spot light's
   flat add is times its cone (`VR_SpotCone`).
-- Spot lights: `Light.spot` / `gpulight_t.spot`, `SpotCone` and `SpotShadow` in `SHADOW_FUNCTIONS`, the cone's
+- Spot lights: `Light.spot` / `gpulight_t.spot`, `SpotCone` and `SpotShadowAt` in `SHADOW_FUNCTIONS`, the cone's
   bounding sphere in the light clustering compute shader (see "The chest flashlight").
 - `Quake/vr/vr_lighting.cpp`: all the rest. It is renderer-specific (OpenGL, Ironwail's buffers); a vkQuake port
   rewrites it and the shader parts (see [PORTING.md](PORTING.md)).
@@ -493,7 +493,7 @@ Now it is lit as games light torches, with no traces:
 over `cos inner - cos outer`, w `cos inner` over the same; zero for a point light, so every other light is exactly as
 before). `LightShadow` in `SHADOW_FUNCTIONS` returns the cone times the shadow, so the world's (both falloffs) and the
 models' light loops apply it with no other change: one `inversesqrt`, a dot product and a smoothstep per light. A spot
-with a shadow has `shadow2.x`, the tangent of its tile's half angle; `SpotShadow` projects onto its one tile (its right
+with a shadow has `shadow2.x`, the tangent of its tile's half angle; `SpotShadowAt` projects onto its one tile (its right
 and up from the direction by a fixed rule, `spotFrame` on the CPU) with the same filter (`ShadowFilter`, taken out of
 `ShadowLookup`) and normal-offset bias. The light clustering compute shader culls a spot by the smallest sphere round
 its cone (`R / (2 cos outer)` for cones up to 45 degrees: 0.55 of the range for the flashlight), not the full range.
@@ -612,7 +612,7 @@ with its own dial.
   (lava nails, multi rockets, plasma: 8-bit, no replacement textures) get heights even when drawn sharp: their depth
   is a texel or two.
 - **Models:** the skins' normal maps carry heights too (RGBA8: 8.5 MB more). A skin's islands (the texels its
-  triangles cover, the back's seam vertices half a skin right; `Mod_LoadSkinNormalMaps`) rise to the top over their
+  triangles cover, the back's seam vertices half a skin right) rise to the top over their
   outer 2 texels, so that a ray stops at a seam instead of reading the skin's other parts (without it the shotgun's
   edges got dark bands and a red streak from the sights at depth 1.5). A normal map remade by `vid_restart` has no
   rims. The alias shader walks the same `ParallaxUV` in the triangle's own frame (its derivatives), with half the
@@ -663,7 +663,7 @@ axes are the texinfo's as they are: on walls whose texture is projected from the
 against the map's lights (`e1m1`: the direction rebuilt from the file and the direction to the lights that reach each of
 7232 luxels, occlusion ignored, agree to 3.7 degrees at the median; with the t axis's sign flipped, 46).
 
-**Loading** (`vr_modelload.cpp`, `VR_LoadLux`): from the same folder as the map (`VR_ModelFile`: the relit one), only
+**Loading** (`gl_model.c`, `Mod_LoadLux`): from the same folder as the map (`VR_ModelFile`: the relit one), only
 from the map's own game folder or one searched before it, and only if it is 8 + 3 x the lighting lump (a `.lux` of
 another lighting of the map is refused); the faces get `luxsamples` beside `samples`. **The texture** (`r_brush.c`,
 `VR_FillSurfaceLux`): `luxmap`, RGBA8 the size of the lightmap atlas, each face's directions where its first style's

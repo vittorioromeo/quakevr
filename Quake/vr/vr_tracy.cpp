@@ -858,13 +858,14 @@ void beginStatic(const ___tracy_source_location_data* data, [[maybe_unused]] boo
         o.cpu = {};
 }
 
-// QC zones (vr_tracy_qc_detail). Each QC function and builtin of a VM gets one persistent source location when its
-// progs load (VR_TracyQCProgs, server and client VMs, every load), interned by name, kind and file: Tracy reads a
+// QC zones (vr_tracy_qc_detail). Each game function the engine calls gets one persistent source location when the
+// image loads (VR_TracyQCProgs, server and client VMs, every load), interned by name, kind and file: Tracy reads a
 // location lazily on its own thread, so none is ever freed, and a map change reuses the same ones (one row per function
 // across loads). A call then costs a table lookup and Tracy's plain zone begin/end: no allocation, no string copy, no
-// zone text, and never a callstack (it would be the interpreter's own loop, the same for every call). The kind is the
+// zone text, and never a callstack. The kind is the
 // location's function field ("QC function" / "QC builtin"); the progs' source file is its file.
-// Levels: 1 QC functions; 2 + the builtins not listed below; 3 every builtin too (the old coverage).
+// Levels: 1 the engine's calls into the game code. 2 and 3 add nothing now (docs/vr-port/TRACY.md): the builtins below
+// were theirs.
 // Trivial builtins, zoned only at level 3: called often and done in well under a microsecond, so their zones cost
 // about what they measure and add nothing to a timing. Picked from level-3 captures of combat_48, play_e1m1_fight and
 // play_ad_tfuma_fight by calls a frame x mean time (docs/vr-port/TRACY.md, "QC zones"). Matched by name: the progs'

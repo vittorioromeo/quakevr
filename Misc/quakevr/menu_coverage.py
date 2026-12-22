@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The VR menus' coverage check (archive/ROUND21.md, "Menus reorganized").
 
-`menu_vr dump` prints every page reached from the VR Settings through the pages' links: MDPAGE lines (number, depth,
+`menu_vr dump` prints every page reached from Options through the pages' links: MDPAGE lines (number, depth,
 the page linking it first, title, rows, settings), MDROW lines (page, title, kind, header above, label, cvar, page
 opened) and MDLINKS lines (the links into each page). Run it in a game (a gun in the main hand, so that the weapon
 pages are built the same way each time) and keep the console log:

@@ -1,7 +1,7 @@
 // vr_walltorch.hpp -- wall torches taken off their walls: the engine's side (QC vr_walltorch.qc; docs/vr-port/archive/ROUND21.md,
 // "Wall torches you can take").
 //
-// A wall torch (on its wall and taken) is drawn with our stick (progs/vrtorch.mdl, make_walltorch.py, its skin id's
+// A wall torch (on its wall and taken) is drawn with our stick (progs/vrtorch.mdl, its skin id's
 // torch's, copied in from progs/flame.mdl as it loads); the server sends how big its fire is as the stick's frame (0 out,
 // 1..16 sixteenths; 17: on its wall, a full fire). The client draws the fire over the
 // stick's head: id's wall torch's own flame (progs/flame.mdl without its stick, made from that file as it loads:
@@ -23,7 +23,7 @@ struct FlameTouch;
 namespace qvr::walltorch
 {
 
-// The stick (make_walltorch.py): along its +x, its pit (where the fire sits) at x 0.9..1.8; its head this far along it
+// The stick: along its +x, its pit (where the fire sits) at x 0.9..1.8; its head this far along it
 // (the flame's foot, the client's; the flat torch-to-muzzle pose places it: vr_flatfgrab.cpp).
 inline constexpr float stickHeadX = 1.2f;
 

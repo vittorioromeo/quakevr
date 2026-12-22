@@ -1724,7 +1724,7 @@ void drawDestruction(const bool maskKeys)
             0.f,
             4.f,
             "The light its lamps give, times: the map's lights by its lamps (a light by several textures' lamps: by their "
-            "area) relit that strong round them, at once, no reload (Advanced > Destructible World > Shootable Lights "
+            "area) relit that strong round them, at once, no reload (Advanced Settings > World > Shootable Lights "
             "on). Also the glow lights vr_relight makes of it, at the map's next relight. Its own look (its glowing "
             "texels' brightness): Look > Brightness.",
             [](Settings& s) -> float& { return s.marks.lightStrength; });

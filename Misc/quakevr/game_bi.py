@@ -127,14 +127,14 @@ def gen_header(sigs):
 
 def probe(path):
     import game_types_strict
-    cmd = game_types_strict.clang_cmd() + ['/DQVR_BI_PROBE', '/clang:-Wdeprecated-declarations', path]
-    r = subprocess.run(cmd, cwd=game_types_strict.VS, capture_output=True, text=True, errors='replace')
+    cmd = game_types_strict.clang_cmd(path) + ['/DQVR_BI_PROBE', '/clang:-Wdeprecated-declarations', path]
+    r = subprocess.run(cmd, cwd=game_types_strict.CWD, capture_output=True, text=True, errors='replace')
     d = re.compile(r"^(.*?)\((\d+),(\d+)\): (?:error|warning): 'qcpp_bi_probe<(-?\d+)(.*?)>' is deprecated")
     base = os.path.normcase(os.path.abspath(path))
     sites = {}
     for l in (r.stdout + r.stderr).split('\n'):
         m = d.match(l.strip())
-        if not m or os.path.normcase(os.path.abspath(os.path.join(game_types_strict.VS, m.group(1)))) != base:
+        if not m or os.path.normcase(os.path.abspath(os.path.join(game_types_strict.CWD, m.group(1)))) != base:
             continue
         sites[(int(m.group(2)), int(m.group(3)))] = (int(m.group(4)), split_types(m.group(5).lstrip(',')))
     return sites

@@ -4,23 +4,24 @@
 // of the wrist gadget's hologram messages (vr_tips 2: it waits there until you look at the gadget, which chimes and
 // buzzes your hand meanwhile; the screen when there is no hologram). The tips shown are kept in
 // <gamedir>/tips_seen.txt (one key a line, no limit), emptied by
-// vr_tips_reset (Options > Tips > Show Tips Again).
+// vr_tips_reset (Advanced Settings > Tips > Show Tips Again).
 //
 // The built-in tips (vr_tips.cpp, `tips`): a wall torch on its wall (vr_walltorch.cpp: it can be taken and sets
 // enemies on fire). A new one: its name, text and what it is about (a client entity's test); a tip for an action done
 // the first time would call show() from where the action is noticed.
 //
-// The map's tips (`MapTip`, below): placed in a map as a func_vr_tip (QC/vr_tips.qc), with its text, range, and what
-// it follows (an entity, or a fixed point) in its spawnkeys. Like the world texts (vr_worldtext.hpp), the server owns
-// the list (made by the vr_tip_* builtins while the map spawns), broadcasts it, and replays the whole list to each
-// client as it spawns; the client keeps a mirror and takes part in the frame loop above, after the built-in tips. A
-// map tip shows as the floating screen whatever vr_tips is (1 or 2), unless its Hologram flag asks for the gadget. Its
-// key in tips_seen.txt is <mapname>:<tipname> (or <mapname>#<index> when it has no name), so it is forgotten by
-// vr_tips_reset with the rest, and cleared with the map.
+// The map's tips (`MapTip`, below): placed in a map as a func_vr_tip (Quake/game/vr_tips.cpp), with its text, range,
+// and what it follows (an entity, or a fixed point) in its spawnkeys. Like the world texts (vr_worldtext.hpp), the
+// server owns the list (made by the vr_tip_* builtins while the map spawns), broadcasts it, and replays the whole list
+// to each client as it spawns; the client keeps a mirror and takes part in the frame loop above, after the built-in
+// tips. A map tip shows as the floating screen whatever vr_tips is (1 or 2), unless its Hologram flag asks for the
+// gadget. Its key in tips_seen.txt is <mapname>:<tipname> (or <mapname>#<index> when it has no name), so it is
+// forgotten by vr_tips_reset with the rest, and cleared with the map.
 
 #pragma once
 
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include "q_defs.h"
 #include "common.h"
 
@@ -30,7 +31,7 @@
 namespace qvr::tips
 {
 
-// func_vr_tip's spawnflags (the same bits in QC/vr_tips.qc and the entity definition).
+// func_vr_tip's spawnflags (the same bits in Quake/game/vr_tips.cpp and the entity definition).
 enum Flags : int
 {
     Repeat   = 1 << 0, // shown every time you come near, not remembered
@@ -63,7 +64,7 @@ struct MapTip
     za::String followClass;      // server: the classname of the entity it follows (another in its slot: gone)
 };
 
-// Server side (the vr_tip_* builtins, while the map spawns; QC/vr_tips.qc func_vr_tip).
+// Server side (the vr_tip_* builtins, while the map spawns; Quake/game/vr_tips.cpp func_vr_tip).
 // A map spawned (SV_SpawnServer, after its entities): a worldspawn "_vr_tips_reset_on_start" 1 forgets the map's
 // tips shown (tips_seen.txt's <mapname>:... and <mapname>#...), so each play of it from its start (map, changelevel,
 // restart, a new game into it) shows them all again; not for a saved game of it (fromSave), which keeps its play's.

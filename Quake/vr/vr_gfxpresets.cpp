@@ -479,9 +479,9 @@ void revertTestCmd()
                static_cast<double>(pickUndo.testMs));
 }
 
-// vr_quest_check (Android starts, after the saved config; Debug > Startup): the Standalone rows that differ from the
-// nearest Standalone level printed (the log names what a slow start runs with), and the must-haves above set back, each
-// said; with vr_quest_guard 0 only printed.
+// vr_quest_check (Android starts, after the saved config; Debug > Profiling and Memory): the Standalone rows that
+// differ from the nearest Standalone level printed (the log names what a slow start runs with), and the must-haves
+// above set back, each said; with vr_quest_guard 0 only printed.
 void questCheckCmd()
 {
     if (!VR_GLESCompat() && !VR_Android())

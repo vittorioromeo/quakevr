@@ -1,4 +1,4 @@
-// vr_texstudio.hpp -- the Texture Tweaks window (vr_texstudio; vr_texstudio_window.cpp, docs/vr-port/ROUND28.md): a map
+// vr_texstudio.hpp -- the Texture Tweaks window (vr_texstudio; vr_texstudio_window.cpp, docs/vr-port/archive/ROUND28.md): a map
 // texture's look, destruction, grass and moss set by hand, one texture or a family of them by name.
 #pragma once
 

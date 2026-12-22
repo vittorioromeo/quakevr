@@ -296,7 +296,7 @@ int cubeViews(glm::vec2 origin, float size, ShadowView out[6])
     return 6;
 }
 
-// A spot light's frame: must match SpotShadow in gl_shaders.h.
+// A spot light's frame: must match SpotShadowAt in vr_glsl_lighting.h and GrassShadow in gl_shaders.h.
 void spotFrame(const glm::vec3& dir, glm::vec3& right, glm::vec3& up)
 {
     right = glm::normalize(glm::cross(dir, za::abs(dir.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}));

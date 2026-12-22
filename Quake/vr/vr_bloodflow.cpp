@@ -5,6 +5,7 @@
 #include "q_types.h"
 #include "vr_decals.hpp"
 #include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"
 #include "vr_gravity.hpp"

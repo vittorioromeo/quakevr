@@ -1,5 +1,5 @@
 """crouchfps_test.py <agent> -- a flat-screen crouch against a thick wall costs no more than standing in the open
-(docs/vr-port/ROUND28.md, "crouchfps"; his note 2026-12-10: "a huge FPS drop if you crouch and look at the wall").
+(docs/vr-port/archive/ROUND28.md, "crouchfps"; his note 2026-12-10: "a huge FPS drop if you crouch and look at the wall").
 
 e3m1 at his save's spot (the Termination Central passage, 1976 -296), -flatscreenmode, the shotgun in hand:
   open    standing, looking down the corridor (yaw 90): the gun meets nothing;

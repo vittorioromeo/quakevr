@@ -821,7 +821,7 @@ void noteUp_f()
     }
 }
 
-// +voicenote: the keyboard's hold-to-record key (M by default; Key Bindings, Misc), the flat screen's way to a note (a
+// +voicenote: the keyboard's hold-to-record key (M by default; Key Setup), the flat screen's way to a note (a
 // headset's too). With Voice Notes off it says so and records nothing: the microphone is never opened unasked. (Its key
 // works with a menu open too: Quake/keys.c, Key_IsVoiceNote.) -voicenote: noteUp_f.
 void voiceNoteDown_f()

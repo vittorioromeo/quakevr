@@ -1318,8 +1318,8 @@ void finish()
 {
     // Quitting never waits on the network: the job is cancelled (a download stops within a second, an unpacking before
     // its next file) and given 3 s; one still running then (a blocking lookup inside curl) is let go, not joined, so
-    // the process ends anyway. Host_Shutdown calls this (VR_StopDownloads) before NET_Shutdown's curl_global_cleanup,
-    // and VR_Shutdown again.
+    // the process ends anyway. Host_Shutdown calls this (VR_ClientStopDownloads) before NET_Shutdown's
+    // curl_global_cleanup, and VR_ClientShutdown again.
     if (!worker.joinable())
     {
         return; // (no job started, or it was joined or let go already)

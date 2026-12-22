@@ -1526,7 +1526,7 @@ extern "C" void Key_SeatCopyBindings(const int to, const int from)
 // seat's for good: the config saves them (Key_WriteBindings: "seat_unbindall 2", then "seat_bind 2 KEY command" for each
 // bound pad button) and a later join, in this run or the next, gets them over the copy (Key_SeatCopyBindings). Per seat,
 // not per controller: two pads of one model share SDL's GUID, and the seat ("Player 2") is what the screens name.
-// Keyboard and mouse keys stay seat 1's (the config's binds, Options > Controls).
+// Keyboard and mouse keys stay seat 1's (the config's binds, Key Setup).
 
 namespace
 {

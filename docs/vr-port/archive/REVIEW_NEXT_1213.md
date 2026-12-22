@@ -30,4 +30,4 @@ The range starts after the last review's cutoff, 7a8bd41912, and includes the ch
 
 ## Verification
 
-See [ROUND28](../ROUND28.md) under rev1213 for the fixes and test results. Coverage included mock VR, desktop, local split-screen and loopback multiplayer. Physical headset behavior, two-machine play, and frame-time impact remain unverified.
+See [ROUND28](ROUND28.md) under rev1213 for the fixes and test results. Coverage included mock VR, desktop, local split-screen and loopback multiplayer. Physical headset behavior, two-machine play, and frame-time impact remain unverified.

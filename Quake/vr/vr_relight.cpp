@@ -800,7 +800,7 @@ enum class Started
 
 // How far a light run is (0..1) by its stage and the stage's percentage: light's stages, in their order, each with its
 // usual share of the run's time, without and with bounced light (the bounces then take over half of it). Measured with
-// 2.0.0-alpha11-qvr2 on e1m1, e3m5 and ad_mountain (ROUND28.md, "relight2").
+// 2.0.0-alpha11-qvr2 on e1m1, e3m5 and ad_mountain (archive/ROUND28.md, "relight2").
 [[nodiscard]] float stageFraction(const char* stage, int percent, bool bounce)
 {
     struct StageSpan

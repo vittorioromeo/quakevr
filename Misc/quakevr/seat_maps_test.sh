@@ -1,5 +1,5 @@
 #!/bin/bash
-# seat_maps_test.sh <agent> [runs: 1 2 3 4 desk] -- splitcrash (docs/vr-port/ROUND28.md; Quake/vr/vr_seatmaps_test.cpp
+# seat_maps_test.sh <agent> [runs: 1 2 3 4 desk] -- splitcrash (docs/vr-port/archive/ROUND28.md; Quake/vr/vr_seatmaps_test.cpp
 # vr_seat_maps_test): the level changed every way there is with the world carved and 1-4 seats in the game (default: 1 2 4
 # and desk; desk: seat 1 in the mock headset, seat 2 the flat seat beside it): changelevel (done carving, and a crater
 # under way), map, restart, a save's load, disconnect, a demo, the game folders mounted again, and quit at the end.

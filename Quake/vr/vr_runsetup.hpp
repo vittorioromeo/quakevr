@@ -116,7 +116,7 @@ void newGame(const char* map);
 
 // VR_OnSpawnServerBeforeLoad, before a map's entities spawn: a map started (not a saved game) in a game begun without
 // the Run Setup's Start (a map from the console, `vr_run <id> <value>`) gets its run seed now, so its restarts and
-// changelevels keep one layout too; the run's values it spawns with are kept (spawnedWith: vr_runlaunch_test).
+// changelevels keep one layout too; the run's values it spawns with are kept (vr_runlaunch_test).
 void beforeMapLoad(bool loadingSave);
 
 

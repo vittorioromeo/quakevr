@@ -153,7 +153,7 @@ The table explains most of them; `python Misc/quakevr/bench/qvrbench.py list` pr
 | `menu_open_e1m1` | features | e1m1 | idle_e1m1 with the VR settings menu open: the 3D text and panels' cost. |
 | `gore_slash_32` | gore/core | vrfiringrange | `vr_limb_test 4` on 32 grunts at once (`vr_gore_test_crowd`): 32 limbs cut, 32 ragdolls made in one frame; then the falling. Marks `before`, `blow` (6 frames), `after`. |
 | `gore_dismember_16` | gore | vrfiringrange | 16 corpses (slashed in the set-up, settled) cut apart in one frame (`vr_limb_test 3`: whole limbs, then the head). |
-| `gore_blast_crowd_32` | gore/physics | vrfiringrange | Four 120-damage blasts (`vr_physics_blast`) among 32 grunts, knights, enforcers and ogres: kills, limbs popped (`vr_limbs_blast 1`), gibs, ragdolls. |
+| `gore_blast_crowd_32` | gore/physics | vrfiringrange | Four 120-damage blasts (`vr_physics_blast`) among 32 grunts, knights, enforcers and ogres: kills, limbs popped (`vr_limbs_blast_chance`), gibs, ragdolls. |
 | `gore_gib_limbs1_24` | gore | vrfiringrange | 24 grunts gibbed at once (`vr_limb_test 10`) with `vr_gib_limbs 1`: their limbs besides Quake's gibs. |
 | `gore_gib_limbs2_24` | gore | vrfiringrange | The same with `vr_gib_limbs 2`: the limbs instead of the meat gibs. |
 | `gore_gib_limbs0_24` | gore/control | vrfiringrange | The same with `vr_gib_limbs 0`: Quake's gibs only (the limbs' share by difference). |
@@ -239,7 +239,7 @@ playable in the agent's game folders with links, no copies:
 `vrwip` (the author's work in progress) is linked too but has no tour (23 edicts). Candidates worth installing
 through the Map Library for heavier geometry (not downloaded; sizes from the Quaddicted index): **Ter Shibboleth**
 (Orl, 69 MB, id1 maps: famously dense brushwork), **Honey** (czg, 20 MB), **The Forgotten Sepulcher** (Giftmacher and
-sock, 29 MB, needs Arcane Dimensions), **Arcane Dimensions 1.81** (306 MB, a mod: compatibility mode), **Alkaline 1.2**
+sock, 29 MB, needs Arcane Dimensions), **Arcane Dimensions 1.81** (306 MB, played by Quake VR's own game code), **Alkaline 1.2**
 (383 MB), **Coppertone Summer Jam 2** (195 MB). Once installed, `bsp_waypoints.py <bsp>` gives the tour's waypoints.
 
 ### Gore
@@ -326,8 +326,8 @@ Their numbers are of old builds: compare two builds with a new A/B, not with tho
 | Overnight profiling round (2026-10-25) | No single hot spot in a steady frame. Slow frames in ad_tears' swap were the hidden test window with the spectator view, not the game |
 | GPU benchmark (2026-10-25) | Below |
 | Spectator camera (2026-10-25) | It costs nothing while the window is minimized; its cost follows its pixels |
-| Frame spikes (2026-10-25) | Most were first-use work, now done in the map's load (`vr_load_prewarm`) |
-| Performance batch 3 (2026-10-25) | Restarts keep the crates' and rocks' layouts (`vr_place_keep`); AD monsters' death assets load at their spawn |
+| Frame spikes (2026-10-25) | Most were first-use work, now done in the map's load |
+| Performance batch 3 (2026-10-25) | Restarts keep the crates' and rocks' layouts; AD monsters' death assets load at their spawn |
 | Flat profile (2026-12-03) | Flat play is limited by the CPU, not the GPU, at 3440x1440 on an RTX 4090 |
 
 ### GPU benchmark

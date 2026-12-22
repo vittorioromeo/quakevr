@@ -10,7 +10,7 @@ The IK-posed skeletal models (VR_AliasBonePoses: your body, its mirror image, th
 never culled: their bones place them, past the model's bounds (a ragdoll's model says +-64). Their box: each bone's
 box round the vertices it moves (in the bind pose, kept by model: R_AliasBoneBoxes) through the bone's matrix, all
 together, then through the model's. A vertex is a blend of its bones' places with weights that sum to one, each of
-them inside its bone's box so moved: inside their union. The cull (R_AliasCullPosed) is the eyes' (R_CullBox) and the
+them inside its bone's box so moved: inside their union. The cull (R_AliasPosedBoxTimed) is the eyes' (R_CullBox) and the
 layered shadow faces' (R_AliasFacesOf); vr_alias_cull_posed 0 culls none, as before.
 =================
 */
@@ -23,7 +23,7 @@ typedef struct {
 	unsigned	sig;		// a sample of the vertices (a ragdoll's model made again where another one was)
 	int			frame;		// host_framecount when the signature last matched (checked once a frame)
 	float		*box;		// numbones x 6: mins, maxs (mins above maxs: no vertex on it)
-	unsigned	gen;		// questopt5-10: aliasboneboxgen when made (a kept posed box's key: R_AliasPosedKept)
+	unsigned	gen;		// questopt5-10: aliasboneboxgen when made (a kept posed box's key: R_AliasPosedKeptSlot)
 } aliasbonebox_t;
 static aliasbonebox_t	aliasboneboxes[ALIASBONEBOX_CACHE];
 static int				aliasboneboxnext;

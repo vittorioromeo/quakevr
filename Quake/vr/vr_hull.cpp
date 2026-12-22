@@ -108,7 +108,7 @@ namespace
 
 constexpr double onEpsilon = 0.001;    // a winding's point this close to a plane is on it (the build)
 constexpr double bogus     = 262144.0; // a plane's first winding, far past any map (BSP2's included)
-constexpr float headTop = 5.f; // units: the top of a player's head over the headset's middle (hitBox; QC VR_SHOT_OVER_HEAD)
+constexpr float headTop = 5.f; // units: the top of a player's head over the headset's middle (hitBox; as the plain number in Quake/game/vr_crates.cpp)
 
 // Its heap bytes (a kept map's: KeptMap).
 
@@ -117,7 +117,7 @@ constexpr float headTop = 5.f; // units: the top of a player's head over the hea
 // split by each node's plane on the way down; at a solid (or sky: solid to Quake's clipping hulls) leaf what is
 // left is that leaf's brush.
 
-// A face's points, in place up to 5 (PROFILING_2026-10.md, "Hull build: the containers": a winding starts as 4 points
+// A face's points, in place up to 5 (a winding starts as 4 points
 // and gains one at most a cut; measured on warden, ad_grendel, e4m7 and e1m1: 4.1-4.6 points on average, 9 at the 99th
 // percentile, 24 at most). Over 5 they spill to the heap. It was 8 (98.5% of warden's and 99.97% of the others' fit),
 // but the pieces held at once are most of a big map's build memory, a face's in place points most of a piece's bytes:
@@ -2028,7 +2028,7 @@ long long planeKey(float d)
 cvar_t vr_hull_audit = {"vr_hull_audit", "0", CVAR_NONE};
 
 // ---------------------------------------------------------------------------------------------------------------
-// Kept for a reload (vr_hull_keep; PROFILING_2026-10.md, decision 1): at a map change the map's brushes and trees are
+// Kept for a reload (vr_hull_keep): at a map change the map's brushes and trees are
 // kept, under the world's content (keyOf), for the next load of a map with the same (a death's reload, restart, a
 // save's load, a changelevel back). They are the load's own results: the brushes of the world's models (external
 // models' let go), each tree as the load left it (checkpoint: its world's tree and the models prepared with the map;
@@ -2194,7 +2194,7 @@ struct Frag
     const Brush* brush = nullptr; // the brush it is a piece of
     ZA_ENABLE_TRIVIAL_RELOCATION_IF(za::isTriviallyRelocatable<Poly>);
 };
-// A node's pieces, in place up to 4 (PROFILING_2026-10.md, "Hull build: the containers": a split's sides hold 3 at the
+// A node's pieces, in place up to 4 (a split's sides hold 3 at the
 // median, 4.4-6.1 on average; in place, a node's two sides cost no allocation two times in three).
 using Frags = za::SmallVector<Frag, 4>;
 

@@ -70,7 +70,7 @@ the Quest's), before the first other mod's ("-game quakevr -game <mod>": the mod
 dir with Quake VR's game data (a broken install): none added, and the player told (VR_NoteGameDataMissing).
 =================
 */
-// Where "quakevr" goes in a list of game folders (the -game arguments in order; a game command's, the Mods menu's,
+// Where "quakevr" goes in a list of game folders (the -game arguments in order; a game command's,
 // COM_WithVRGame): after the campaign folders leading it (id1, hipnotic, rogue, ad...), before the first other mod's.
 // -1: quakevr is in it already.
 static int COM_VRGameInsertAt (const char **games, int count)
@@ -142,7 +142,7 @@ static void COM_AddVRGameArg (void)
 		at + 2 < com_argc ? ", under the mod given" : "", com_basedirs[found]);
 }
 
-// A game switch's folders ("id1;<mod>": the game command's, the Mods menu's, a save's) with quakevr where
+// A game switch's folders ("id1;<mod>": the game command's, a save's) with quakevr where
 // COM_AddVRGameArg puts it ("id1;quakevr;<mod>", campaign folders under it): the mod over Quake VR, not id1's game
 // code alone. False: unchanged (quakevr in it, or no base dir has Quake VR's game data: a broken install).
 static qboolean COM_WithVRGame (const char *paths, char *out, size_t size)
