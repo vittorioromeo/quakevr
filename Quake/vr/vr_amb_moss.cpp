@@ -1013,16 +1013,46 @@ void addPusher(const glm::vec3& camPos,
     pusherCands.pushBack(PusherCand{glm::vec4{x, y, zlo, radius}, glm::vec4{zhi, 1.f, sweep}, glm::dot(d, d)});
 }
 
+// The first of the points 4 k units under `p`, k0 <= k <= k1, that is not in open air under `node`; -1: none. One walk
+// down the tree for them all: they lie on a line, so each plane parts them once (openAir's own test, Mod_PointInLeaf's).
+[[nodiscard]] int firstNotAir(const mnode_t* node, const glm::vec3& p, int k0, int k1)
+{
+    while (node->contents >= 0)
+    {
+        const mplane_t& plane = *node->plane;
+        const auto      front = [&](const int k)
+        {
+            const vec3_t v{p.x, p.y, p.z - 4.f * static_cast<float>(k)};
+            const float  d = DotProduct(v, plane.normal) - plane.dist;
+            return d > 0;
+        };
+        const bool first = front(k0);
+        if (front(k1) == first)
+        {
+            node = node->children[first ? 0 : 1];
+            continue;
+        }
+        int lo = k0, hi = k1; // (lo on the first one's side, hi past the plane)
+        while (hi - lo > 1)
+        {
+            const int mid                   = (lo + hi) / 2;
+            (front(mid) == first ? lo : hi) = mid;
+        }
+        if (const int found = firstNotAir(node->children[first ? 0 : 1], p, k0, lo); found >= 0)
+        {
+            return found;
+        }
+        node = node->children[first ? 1 : 0];
+        k0   = hi;
+    }
+    return node->contents == CONTENTS_EMPTY ? -1 : k0;
+}
+
 [[nodiscard]] float floorUnder(const glm::vec3& p)
 {
-    for (float dz = 4.f; dz < 2048.f; dz += 4.f)
-    {
-        if (!openAir(p - glm::vec3{0.f, 0.f, dz}))
-        {
-            return p.z - dz + 2.f;
-        }
-    }
-    return p.z - 2048.f;
+    constexpr int most = 511; // (2044 units down)
+    const int     k    = firstNotAir(state.model->nodes, p, 1, most);
+    return k < 0 ? p.z - 2048.f : p.z - 4.f * static_cast<float>(k) + 2.f;
 }
 
 void spawnPiece(const MossInstance& from, const glm::vec3& top, const float len, const glm::vec3& vel)
