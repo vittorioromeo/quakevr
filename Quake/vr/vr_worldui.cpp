@@ -1284,7 +1284,8 @@ namespace qvr::worldui
 
 bool pointing()
 {
-    return st.ptrs[HAND_MAIN].hit.valid || st.ptrs[HAND_OFF].hit.valid;
+    // (the pointer is player 1's: another splitscreen player's crosshair and tips are not its)
+    return CL_SeatIndex() == 0 && (st.ptrs[HAND_MAIN].hit.valid || st.ptrs[HAND_OFF].hit.valid);
 }
 
 bool showsPage(int page)
@@ -1714,11 +1715,19 @@ bool stick(int hand, float y)
 
 float flatPointShare(int hand)
 {
-    return hand >= 0 && hand == fp.hand && !vrActive() && flatplay::active() ? geom::smooth01(fp.share) : 0.f;
+    return CL_SeatIndex() == 0 && hand >= 0 && hand == fp.hand && !vrActive() && flatplay::active()
+               ? geom::smooth01(fp.share)
+               : 0.f;
 }
 
 void flatPose(hands::State& s, const glm::vec3& aim)
 {
+    // The pose is player 1's, as the pointer is: every splitscreen seat poses its hands through here, and player 2's
+    // took it too (and moved its easing on twice a frame).
+    if (CL_SeatIndex() != 0)
+    {
+        return;
+    }
     const double dt = fp.last >= 0.0 ? za::clamp(cl.time - fp.last, 0.0, 0.1) : 0.0;
     fp.last         = cl.time;
     // (btnhand5: aiming down the sights or zooming, the hand goes back onto the weapon: flathand::aimTakesBack.)

@@ -51,7 +51,7 @@ void drawInEye(const hands::State& s);
 // the walking hand's: hands::moveHand). True when taken (the stick's up and down then do nothing else).
 [[nodiscard]] bool stick(int hand, float y);
 
-// A panel is pointed at now (either hand).
+// A panel is pointed at now (either hand) by the current seat: player 1's alone ever is.
 [[nodiscard]] bool pointing();
 
 // A panel of this map shows menu page `page` now (the panels on, its page with a row of this mode's): vrstart's Next
@@ -60,7 +60,7 @@ void drawInEye(const hands::State& s);
 
 // Flat-screen play (his words 2026-12-01): pointing at a panel with both hands empty, the main hand points its index
 // finger at the cursor and the other rests at his side (vr_flat_wuipoint_*), eased in and out. After flatplay's other
-// poses (flatplay::poseHands); `aim` the view's angles.
+// poses (flatplay::poseHands); `aim` the view's angles. Player 1's hands alone, as the pointer.
 void flatPose(hands::State& s, const glm::vec3& aim);
 // How far `hand`'s fingers are in the pointing pose, 0..1 (the index out, the others closed: vr_view.cpp's finger curls).
 [[nodiscard]] float flatPointShare(int hand);

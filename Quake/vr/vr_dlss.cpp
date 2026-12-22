@@ -63,17 +63,31 @@ constexpr const char* kNoDll =
     "NVIDIA DLSS, which downloads it from NVIDIA.";
 constexpr const char* kStarting = "NVIDIA DLSS is starting (a few seconds after the game starts).";
 
-// The depth (the depth/stencil texture's depth) into the shared R32F texture
+// DLSS's inputs into its shared textures: the depth (the depth/stencil texture's) into the R32F one, the scene's colour
+// and the motion with every texel that is not a number made 0. One such texel stays in DLSS's own history and spreads
+// over the view, black until its feature is made again (vid_restart); the TAA's resolve drops them the same way.
 constexpr const char* depthCopyCs = R"(#version 430
 layout(local_size_x = 16, local_size_y = 16) in;
 layout(binding = 0) uniform sampler2D Depth;
+layout(binding = 1) uniform sampler2D Color;
+layout(binding = 2) uniform sampler2D Motion;
 layout(binding = 0, r32f) uniform writeonly image2D DepthOut;
+layout(binding = 1, rgba16f) uniform writeonly image2D ColorOut;
+layout(binding = 2, rg16f) uniform writeonly image2D MotionOut;
 void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     if (any(greaterThanEqual(p, imageSize(DepthOut))))
         return;
     imageStore(DepthOut, p, vec4(texelFetch(Depth, p, 0).r));
+    vec4 c = texelFetch(Color, p, 0);
+    if (any(isnan(c)) || any(isinf(c)))
+        c = vec4(0.0, 0.0, 0.0, 1.0);
+    imageStore(ColorOut, p, clamp(c, vec4(-65504.0), vec4(65504.0)));
+    vec2 m = texelFetch(Motion, p, 0).rg;
+    if (any(isnan(m)) || any(isinf(m)))
+        m = vec2(0.0);
+    imageStore(MotionOut, p, vec4(m, 0.0, 0.0));
 }
 )";
 
@@ -333,10 +347,10 @@ void fail(const char* what)
         d3dbridge::idle();
         d.resizeIdles++;
     }
-    // (the depth and reactive mask are written by GL's compute passes, the output by DLSS: unordered-access)
-    const bool ok = d3dbridge::makeShared(v.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT) &&
+    // (the inputs are written by GL's compute passes, the output by DLSS: unordered-access)
+    const bool ok = d3dbridge::makeShared(v.color, rw, rh, DXGI_FORMAT_R16G16B16A16_FLOAT, true) &&
                     d3dbridge::makeShared(v.depth, rw, rh, DXGI_FORMAT_R32_FLOAT, true) &&
-                    d3dbridge::makeShared(v.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT) &&
+                    d3dbridge::makeShared(v.motion, rw, rh, DXGI_FORMAT_R16G16_FLOAT, true) &&
                     d3dbridge::makeShared(v.mask, rw, rh, DXGI_FORMAT_R8_UNORM, true) &&
                     d3dbridge::makeShared(v.out, ow, oh, DXGI_FORMAT_R16G16B16A16_FLOAT, true);
     if (!ok)
@@ -502,15 +516,6 @@ bool evaluate(const Inputs& in)
             fail("Couldn't lock DLSS's inputs for GL.");
             return false;
         }
-        if (canCopyColor)
-        {
-            d.copyImage(in.colorTex, GL_TEXTURE_2D, 0, 0, 0, 0, v.color.gl, GL_TEXTURE_2D, 0, 0, 0, 0, rw, rh, 1);
-        }
-        else
-        {
-            blitInto(0, in.sceneFbo, v.color.gl, rw, rh);
-        }
-        blitInto(in.motionTex, 0, v.motion.gl, rw, rh);
         const GLuint groupsX = static_cast<GLuint>((rw + 15) / 16), groupsY = static_cast<GLuint>((rh + 15) / 16);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, in.depthTex);
         if (in.maskProgram)
@@ -534,10 +539,16 @@ bool evaluate(const Inputs& in)
             }
         }
         GL_UseProgram(d.depthProgram);
+        GL_BindNative(GL_TEXTURE1, GL_TEXTURE_2D, in.colorTex);
+        GL_BindNative(GL_TEXTURE2, GL_TEXTURE_2D, in.motionTex);
         GL_BindImageTextureFunc(0, v.depth.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
+        GL_BindImageTextureFunc(1, v.color.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
+        GL_BindImageTextureFunc(2, v.motion.gl, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RG16F);
         GL_DispatchComputeFunc(groupsX, groupsY, 1);
         GL_MemoryBarrierFunc(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
         GL_BindImageTextureFunc(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R32F);
+        GL_BindImageTextureFunc(1, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
+        GL_BindImageTextureFunc(2, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RG16F);
         if (in.maskProgram)
         {
             GL_BindImageTextureFunc(3, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_R8);

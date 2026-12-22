@@ -1278,7 +1278,7 @@ QVR_CVAR(vr_tips_distance, "175", CVAR_ARCHIVE)       // (150 before vr_cfg_vers
 QVR_CVAR(vr_tips_line_of_sight, "1", CVAR_ARCHIVE)    // 1: only when nothing hides it from your eyes (the world's walls)
 QVR_CVAR(vr_tips_view_angle, "35", CVAR_ARCHIVE)      // degrees from where you look it must be within (0: anywhere)
 QVR_CVAR(vr_tips_delay, "0.35", CVAR_ARCHIVE)         // (0.5 before vr_cfg_version 120) seconds it must stay near and seen before the tip shows
-QVR_CVAR(vr_tips_time, "10", CVAR_ARCHIVE)            // seconds a tip shows (the hologram's: once seen)
+QVR_CVAR(vr_tips_time, "6", CVAR_ARCHIVE)             // (10 before 2026-12-22) seconds a tip shows (the hologram's: once seen)
 QVR_CVAR(vr_tips_facing, "0", CVAR_ARCHIVE)           // the floating screen: 0 turned towards your eyes and level, 1 square to your view (flat in front of you, tilting with your head)
 QVR_CVAR(vr_tips_size, "1", CVAR_ARCHIVE)             // the floating panel's text size (1: about 1.5 degrees a character)
 QVR_CVAR(vr_sbar_offset_x, "-12", CVAR_ARCHIVE)

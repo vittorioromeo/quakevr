@@ -97,7 +97,8 @@ Also: `vr_crate`'s **`contents`** (what it holds instead of the random box: a cl
 `none`), **`contents_name`** (the targetname given to what it holds: a tip's `target`) and **`target`** (fired as it
 breaks); `func_vr_tip`'s **TRIGGERED** flag (8: not shown until its `targetname` is fired, a monster's death or a
 crate broken; a saved game keeps it shown) and **GRABBED** flag (16: not shown until a hand takes what it follows, its
-`target`; then on it at once, gone with it: the tutorial's keycard, `t2_key_held`, with ANYANGLE and `tip_delay` 0).
+`target`; then on it at once, gone with it: the tutorial's keycard, `t2_key_held`, with ANYANGLE and `tip_delay` 0); **OFF** (32: never shown by itself) and **HEADSET** (64: not in
+flat-screen play).
 A tip let out either way takes over from the tip showing; the one cut short comes back if it was up for less than
 `vr_tips_read_time` (3 s). A TRIGGERED tip's `tip_delay` runs from its firing. What a tip is about out of the view:
 its screen stays within `vr_tips_keep_angle` (22 degrees) of it, without the cable. A tip about no place (the

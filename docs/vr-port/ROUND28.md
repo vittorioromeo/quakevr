@@ -18168,3 +18168,29 @@ too much overhead?", then "Build both". `vr_gore_relief` (1; 0..2, 0 off and on 
   normal maps.
 
 Built with the source checks; the built exe's world fragment shader compiled by the driver in 34 forms (no game run, no timing).
+
+## splitfeedback, tipcut: splitscreen session and tutorial tips (2026-12-22)
+
+The user's splitscreen session and flat tutorial playthrough, four reports:
+
+- **"The second player's hand incorrectly changes its pose and orientation to match the first player's"** at a world panel: the
+  pointer is player 1's, but every seat's hands go through `worldui::flatPose` and its one state. Player 1's alone now;
+  `worldui::pointing()` too (player 2's crosshair went while player 1 pointed).
+- **"Player two attacking player one with the spear dealt no damage"**: the `split_coop` scene had `god`, which is player 1's.
+  Taken out. Both can be hurt there.
+- **Player two's half black, `vid_restart` needed**, after player one's punch: **not reproduced, the cause not proven**. Their log
+  has no Direct3D, DLSS or GL error. They play with DLSS, each tile a history of its own, and it took the scene's colour and the motion as
+  they were: one texel that is not a number stays in that history and turns the view black until the feature is made again.
+  The TAA's resolve has always dropped such texels. DLSS's inputs are now written by the compute pass that wrote the depth, with
+  those texels 0 (it replaces a copy and a blit). If it comes back, the fault is elsewhere: `vr_flat_upscale 1` tells DLSS from the rest.
+- **"When player one was sliding into walls, player two's controller was producing haptic feedback"**: `in_haptic` was one for
+  all pads. By seat now: an event plays on the pad of the seat it came for (a keyboard player with no pad: nowhere). The rumble
+  from sound (`joy_rumble`) stays each seat's own hearing: a loud thud close by is still felt a little.
+- **"Way too many floating tips and they last too long"** (both modes): of the tutorial's 56, 12 are left in a headset (menu, crouch,
+  spectator camera, wrist gadget, keycard, parry and its counter, limbs and neck snap, one-use guns, chained holsters, the beam giving you
+  away, chainsaw, kick) and 6 on a flat screen (crouch, parry, one-use guns, beam, chainsaw, kick). The boards say the rest.
+  The hub's 4 are gone. The one-use gun's tip now also says what its own second tip said. A tip shows 6 s, was 10 (`vr_tips_time`).
+  The others stay in the maps with a new OFF flag (32), so that saves' entities keep their numbers and `vr_tips_test` still shows them;
+  HEADSET (64) is not shown in flat play. Entities only: every other lump of both BSPs is byte for byte as it was.
+
+Built with the source checks; not run. `tutorial_steps_test.sh` is changed to match and has not been run either.

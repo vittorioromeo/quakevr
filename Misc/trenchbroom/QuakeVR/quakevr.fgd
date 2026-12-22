@@ -2731,6 +2731,8 @@ this tip. Try one with vr_tips_test <tipname>."
 		4 : "Ignore sight and view" : 0 : "Shown even out of the view angle or hidden behind the world."
 		8 : "Triggered" : 0 : "Not shown until its targetname is fired (a monster's death, a crate broken...); then it takes over from the tip showing."
 		16 : "When grabbed" : 0 : "Not shown until a hand takes what it follows (its target: an item's targetname, a vr_crate's contents_name); then on it at once, over the tip showing, and gone with it. Set Ignore sight and view and Delay 0 with it."
+		32 : "Off" : 0 : "Never shown by itself (vr_tips_test shows it): a tip kept only so that saved games hold."
+		64 : "Headset only" : 0 : "Not shown in flat-screen play."
 	]
 	message(string) : "Text" :  : "The tip's text. \n starts a new line."
 	distance(float) : "Range (units)" : 0 : "How near the player must come for it to show (0: his own setting)."

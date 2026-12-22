@@ -3,4 +3,3 @@ title Flat-screen splitscreen: two players in coop
 hint Play with -flatscreenmode. Press A (or Start) on a second controller: player 2 joins in his own tile. His Start opens his own menu (Resume, Controls, Controller Bindings, Customize, Leave Seat).
 map e1m1
 mp coop
-god
