@@ -3343,12 +3343,13 @@ extern "C" void VR_BeginFrame()
         QVR_TRACY_SCOPE(zoneToolgunAndBrushes, "frame setup: toolgun and brushes"); // (profiling builds only)
         input::roomscaleJump(hands::current());
         toolgun::frame(hands::current());        // the toolgun's tools, with the hands of this frame
-        for (int s = 1; s < seat::maxSeats; s++) // (toolsync) each other seat's toolgun: its own aim, tools and panel
+        for (int s = 1; s < seat::maxSeats; s++) // each other seat's toolgun (its own aim, tools, panel) and weapon wheel
         {
             if (seat::plays(s))
             {
                 const seat::Scope in(seat::at(s));
                 toolgun::frame(hands::current());
+                weaponwheel::frame(hands::current());
             }
         }
         arenacards::frame(hands::current());  // the Survival Arena's perk cards: the offer, the panel, the lasers
