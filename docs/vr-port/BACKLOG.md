@@ -47,6 +47,10 @@ ones the runners know. Keep a test's limits until its cause is known.
 - **The bridge in vrstart**: a small sphere carve changed 101 of 120,183 pixels outside its hole, beside the right-hand
   plank gap (12-16; not grass or water). The hub was rebuilt since: check it is still there, then the surface and depth
   buffers.
+- **An armed grunt's drawn arm rests in one of two places**, by map load, the forearm 1.8 units apart (12-22). In the higher
+  one a shotgun blast at the forearm disarms about 0.2 of the time instead of 0.54, so a player can meet both. Seen best with
+  agrunt 50 four times in one game. Not `vr_agarms_lod`, not the elbow kept by entity number, not the frame count; start at
+  the state in vr_agarms.cpp and vr_drawnpose.cpp.
 - **The grunt's mesh**: `vr_rig2_check` on e1m1 gives 22 passes and 13 failures for progs/vrgrunt.mdl (six single
   joints, six pairs, random poses). Look at those vertices before changing weights; the live motion test passes.
 - **The classic helmet's skin mask**: with `vr_body_ranger_head 1` and `vr_body_ranger_head_model 0` on vrtesthall,
@@ -81,8 +85,9 @@ ones the runners know. Keep a test's limits until its cause is known.
 - **Armed mantle poses**: the hand contacts at the 64 lip pass; the joint angle checks (elbow, wrist) fail.
 - **agrunt**: 248 varies at the same seed (22 to 26 of 26 on 12-22: the first shots of AD's plasma gun, defender and
   crossbow come late, 2.0 s allowed; look for what carries over between cases before changing aim or limits); 264 (the
-  moving crossbow knight) in every run since 12-14; 71 in every run since 12-02 (9/1, "drops enforcer"); 91 in some full
-  runs, never in small ones.
+  moving crossbow knight) in every run since 12-14; 91 in some full runs, never in small ones; 1 on and off: the last two
+  weapons of its 17, the Burst Rifle and the Enforcer's Laser Rifle, fire late or not at all in their 5 seconds (perhaps
+  the same late first shots as 248's).
 - **Other flips**: `ragdoll_guard`, `vr_systems_test 15` (the blast's body doesn't knock the torch off), `vr_dm_test 19`
   (the bots' navmesh chase), the two-holder shove slipping before its wind-up, `wpnstate`'s off-grip pickups.
 - **`twohand_regrip_test.sh`** 1/6: pick 0 is never held in both hands; the others move over a unit when one lets go.
@@ -93,8 +98,6 @@ ones the runners know. Keep a test's limits until its cause is known.
   and its glowing vertices 295 -> 172 with no model change; the author should look before the numbers move.
 - **`geomoddoors_test.sh`**: at some seeds the mock's hand misses a light piece or takes a piece with one hand of two
   (ROUND28 "seedfails"). **`geomod_test.sh`** 12/2: e1m1 has no outer wall with bedrock behind it for its checks.
-- **`decal_stack_test.sh`**: 19 to 663 pixels come out lighter after new marks, on and off, the same with the split of the
-  unmarked walls off (12-15, 12-22). Not understood. **`gibprops_test.sh`** stops at its own line 9, "2: map" (12-22).
 - **r2m1 (Rogue)**: `vr_run_enemies_check` needs an exemption: one counted monster is no monster edict, in id's own map.
 - **`vr_nav_toptest`** takes a cut brush's box top as its top (none on shipped maps).
 - **To write**: a teardown test with a held worker beside `world_switch_test.sh`; a steep or drop spawn map; a drill bit

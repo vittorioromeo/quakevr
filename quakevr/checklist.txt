@@ -36,7 +36,7 @@ Flat-screen or VR: Advanced Settings > World > Destructible World cycles Off, No
 Flat-screen or VR: Host a co-op game on a map without its own weather and let a friend join: you both get the same random weather; his own Weather Effects Off turns it off for him alone. {tags:flatscreen,vr,multiplayer} {test:grass_cut_e1m3}
 Flat-screen: Turn on Graphics > Recording > Log Highlights: the whole window flashes white once with a beep, and no text is left over the picture. {tags:flatscreen,recording} {test:flat_trailer_tools}
 Flat-screen: With Log Highlights on, press Y right after a kill: nothing appears on the screen; turn the log off and the newest file in quakevr/highlights has a "mark" row. {tags:flatscreen,recording} {test:flat_trailer_tools}
-Flat-screen: Options > Controls lists "Mark this moment" under Quake bindings, on Y. {tags:flatscreen,menus,recording} {test:flat_trailer_tools}
+Flat-screen: Options > Keyboard, Mouse and Controller > Key Setup lists "Mark this moment" under Quake bindings, on Y. {tags:flatscreen,menus,recording} {test:flat_trailer_tools}
 Flat-screen or VR: In third person (F10), run vr_appearance_random (or Player Appearance > Randomize) several times: the body shape, skin, gloves, bracers, pauldrons, armour plates, your colour and the voice change, and every look is a tidy one. {tags:flatscreen,vr,body,recording} {test:flat_trailer_tools}
 Flat-screen or VR: open Debug > Cheats and Recording and press Infinite Stamina (right under God Mode; or type infstamina in the console): it says "Infinite stamina ON" and the page's top line lists Infinite Stamina; parry, shove, kick and strike the grunts as long as you like: the gadget's stamina row stays full, no tired gasp, your weapon is never knocked away and you never run slower. {tags:weapons,enemies} {test:agrunt_parry}
 Flat-screen or VR: with Infinite Stamina on, hang from vrclimb's walls and holds for a long while: the gadget never shows HANGING draining, the hands never tire, shake or slip off; press Infinite Stamina again ("Infinite stamina OFF") and a hang drains the row as before. {tags:vr,flatscreen} {test:climb_prop_mantle}
@@ -131,8 +131,8 @@ Flat-screen or VR: As a guest in the hub, watch the Next Run panel while the hos
 Flat-screen or VR: Host co-op in the hub, pick Glass Cannon and Randomized Pickups on the Next Run panel, and let the guest walk into the portal: the run has your choices, with both of you in it. {tags:flatscreen,vr,multiplayer,menus} {test:vrstart_runpanel}
 Flat-screen or VR: Leave a friend's game and start the hub on your own: the Next Run panel has your own choices again, as you left them. {tags:flatscreen,vr,multiplayer,menus} {test:vrstart_runpanel}
 ## Hosting and joining
-Flat-screen or VR: Multiplayer > Host Game with UDP port 26000 open: the status says it is open. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
-Flat-screen or VR: Multiplayer > Host Game with UDP port 26000 closed: the status says it is closed. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
+Flat-screen or VR: Multiplayer > New Game with UDP port 26000 open: the status says it is open. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
+Flat-screen or VR: Multiplayer > New Game with UDP port 26000 closed: the status says it is closed. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
 Flat-screen or VR: Host with vr_net_test_version 1 and join from another PC: the error names the version you need. {tags:flatscreen,vr,multiplayer,menus} {test:hub_start}
 Flat-screen or VR: Join a friend who plays another campaign, then leave: your own campaign and autosaves are as before. {tags:flatscreen,vr,multiplayer,mods} {test:mp_coop_passive}
 Flat-screen or VR: Join a friend who plays a campaign you don't have: the message names it. {tags:flatscreen,vr,multiplayer,mods} {test:mp_coop_passive}
