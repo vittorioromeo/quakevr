@@ -252,6 +252,7 @@ int PR_AllocString (int bufferlength, char **ptr);
 edict_t *ED_Alloc (void);
 void ED_Free (edict_t *ed);
 void ED_ClearEdict (edict_t *e);
+void ED_NewLife (edict_t *e); // QVR: another entity has this edict from here on (vr/vr_entref.hpp)
 
 qboolean ED_IsRelevantField (edict_t *ed, ddef_t *d);
 const char *ED_FieldValueString (edict_t *ed, ddef_t *d);

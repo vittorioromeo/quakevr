@@ -219,6 +219,16 @@ static void ED_RemoveFromFreeList (edict_t *ed)
 	}
 }
 
+// QVR BEGIN: a life count for each entity, so one kept past the frame can be told from the next with its number
+// (vr/vr_entref.hpp). Goes up through every map and game: no two entities ever have the same. 0: none.
+void ED_NewLife (edict_t *e)
+{
+	if (!++svs.vr_lives)
+		svs.vr_lives = 1;
+	e->vr_life = svs.vr_lives;
+}
+// QVR END
+
 /*
 =================
 ED_ClearEdict
@@ -233,9 +243,12 @@ void ED_ClearEdict (edict_t *e)
 	else
 		ED_RemoveFromFreeList (e);
 	memset (&e->v, 0, qcvm->progs->entityfields * 4);
-	e->thinkcount = 0; // QVR
-	e->thinkdefer = 0; // QVR
-	VR_EdictIndex_Touch (e); // QVR
+	// QVR BEGIN
+	e->thinkcount = 0;
+	e->thinkdefer = 0;
+	ED_NewLife (e);
+	VR_EdictIndex_Touch (e);
+	// QVR END
 }
 
 /*
@@ -275,9 +288,12 @@ edict_t *ED_Alloc (void)
 	e = EDICT_NUM(qcvm->num_edicts++);
 	memset(e, 0, qcvm->edict_size); // ericw -- switched sv.edicts to malloc(), so we are accessing uninitialized memory and must fully zero it, not just ED_ClearEdict
 	e->baseline.scale = ENTSCALE_DEFAULT;
-	VR_EdictIndex_Touch (e); // QVR
-	VR_OnEdictAlloc (e); // QVR
-	SV_PushGridAllocated (e); // QVR
+	// QVR BEGIN
+	ED_NewLife (e);
+	VR_EdictIndex_Touch (e);
+	VR_OnEdictAlloc (e);
+	SV_PushGridAllocated (e);
+	// QVR END
 
 	return e;
 }

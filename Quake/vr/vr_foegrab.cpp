@@ -34,6 +34,7 @@
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
 #include "vr_edictindex.hpp"
+#include "vr_entref.hpp"
 #include "vr_grunts.hpp"
 #include "vr_grip.hpp"
 #include "vr_hands.hpp"
@@ -1464,7 +1465,7 @@ void breakFree(int c, edict_t* m, bool shoved = false)
 // wind-up, its time starts again; let go of during the wind-up, nothing lands.
 struct ShoveOff
 {
-    int       num{0};             // the enemy
+    EntRef    foe;                // the enemy
     int       target{0};          // the holder it pushes at (an edict)
     double    from{0.0};          // its wind-up's start
     float     t[4]{};             // s: the wind-up (the tell), the push, the hold, the way back
@@ -1483,7 +1484,7 @@ int           numShoveOffs = 0;        // seat-shared: the server's (shoveOffs)
 {
     for (int i = 0; i < numShoveOffs; i++)
     {
-        if (shoveOffs[i].num == num)
+        if (shoveOffs[i].foe.number() == num)
         {
             return &shoveOffs[i];
         }
@@ -1665,7 +1666,7 @@ void shoveOffCheck(int c, edict_t* m)
     }
     edict_t* player = EDICT_NUM(c + 1);
     ShoveOff o;
-    o.num    = hd.carried;
+    o.foe    = EntRef{m};
     o.target = c + 1;
     o.from   = time;
     o.at     = vec(player->v.origin);
@@ -1701,7 +1702,7 @@ void shoveOffCheck(int c, edict_t* m)
             "foegrab: shove-off: %s (%d) winds up after %.2f s held, leaning %.0f of %.0f degrees: the push in "
             "%.2f s (%s)\n",
             PR_GetString(m->v.classname),
-            o.num,
+            o.foe.number(),
             time - hd.carriedSince,
             lean,
             limit,
@@ -1715,8 +1716,8 @@ void shoveOffCheck(int c, edict_t* m)
 // One shove-off's frame (serverFrame, after the holders' carry steps). False: over.
 [[nodiscard]] bool shoveOffFrame(ShoveOff& o, int players)
 {
-    edict_t* m = o.num > 0 && o.num < qcvm->num_edicts ? EDICT_NUM(o.num) : nullptr;
-    if (!m || m->free || m->v.health <= 0.f)
+    edict_t* const m = o.foe.get();
+    if (!m || m->v.health <= 0.f)
     {
         return false;
     }
@@ -1732,7 +1733,7 @@ void shoveOffCheck(int c, edict_t* m)
         {
             Con_Printf("foegrab: shove-off: %s (%d) called off %.2f s in: it went over\n",
                        PR_GetString(m->v.classname),
-                       o.num,
+                       o.foe.number(),
                        s);
         }
         return false;
@@ -1743,7 +1744,7 @@ void shoveOffCheck(int c, edict_t* m)
         bool target = false;
         for (int c = 0; c < players; c++)
         {
-            const bool holds = holders[c].carry == Carry::Limb && holders[c].carried == o.num;
+            const bool holds = holders[c].carry == Carry::Limb && holders[c].carried == o.foe.number();
             held += holds;
             target = target || (holds && c + 1 == o.target);
         }
@@ -1753,7 +1754,7 @@ void shoveOffCheck(int c, edict_t* m)
         {
             for (int c = 0; c < players; c++)
             {
-                if (holders[c].carry == Carry::Limb && holders[c].carried == o.num)
+                if (holders[c].carry == Carry::Limb && holders[c].carried == o.foe.number())
                 {
                     holders[c].breakAt    = time + shoveOffTime(m);
                     holders[c].shoveLeant = true;
@@ -1763,7 +1764,7 @@ void shoveOffCheck(int c, edict_t* m)
             {
                 Con_Printf("foegrab: shove-off: %s (%d) called off %.2f s in: %s\n",
                            PR_GetString(m->v.classname),
-                           o.num,
+                           o.foe.number(),
                            s,
                            held == 0 ? "let go of" : va("yanked (the hand %.2f m/s): its time starts again", st.hand));
             }
@@ -1771,7 +1772,7 @@ void shoveOffCheck(int c, edict_t* m)
         }
         for (int c = 0; c < players && !target; c++)
         {
-            if (holders[c].carry == Carry::Limb && holders[c].carried == o.num)
+            if (holders[c].carry == Carry::Limb && holders[c].carried == o.foe.number())
             {
                 o.target = c + 1; // (the one it pushed at let go: the next holder)
                 target   = true;
@@ -1789,7 +1790,7 @@ void shoveOffCheck(int c, edict_t* m)
             {
                 for (int c = 0; c < players; c++)
                 {
-                    const bool limb = holders[c].carry == Carry::Limb && holders[c].carried == o.num;
+                    const bool limb = holders[c].carry == Carry::Limb && holders[c].carried == o.foe.number();
                     if (limb == (pass == 1) && (limb || carryingHands(c, m) > 0))
                     {
                         breakFree(c, m, true);
@@ -1801,7 +1802,7 @@ void shoveOffCheck(int c, edict_t* m)
             {
                 Con_Printf("foegrab: shove-off: %s (%d) lands %.2f s in on %d holder%s, leaning %.0f of %.0f degrees\n",
                            PR_GetString(m->v.classname),
-                           o.num,
+                           o.foe.number(),
                            s,
                            pushed,
                            pushed == 1 ? "" : "s",
