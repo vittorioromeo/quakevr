@@ -2471,10 +2471,16 @@ QVR_TUNABLE(vr_flat_kick_cam_down, "3") // Units the eye goes down at full exten
 QVR_TUNABLE(vr_flat_kick_cam_impact_pitch, "-2.5") // The impact's jolt: degrees the view tips as the foot lands (negative: up), then settles.
 QVR_TUNABLE(vr_flat_kick_cam_impact_back, "2") // The impact's jolt: units the eye goes back as the foot lands, then settles.
 QVR_TUNABLE(vr_flat_kick_cam_settle, "0.22") // Seconds the impact's jolt takes to settle.
-QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // Times the base two-hand stamina cost. Desktop shoves pay half the base.
-QVR_TUNABLE(vr_flat_kick_push, "1.5") // Times base two-hand push. Desktop shoves get 10% extra.
-QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // Times the base knockdown chance. Desktop scales 1.75 to 2, shoves use half the base.
-QVR_TUNABLE(vr_flat_kick_damage, "2") // Times base damage. Desktop kicks get another 25%, shoves use half the base.
+QVR_TUNABLE(vr_flat_kick_stamina, "1.5") // Times the base two-hand stamina cost.
+QVR_TUNABLE(vr_flat_kick_push, "1.5") // Times base two-hand push.
+QVR_TUNABLE(vr_flat_kick_knockdown, "1.75") // Times the base knockdown chance. On a flat screen times vr_flat_kick_scale_knockdown too (together 2).
+QVR_TUNABLE(vr_flat_kick_damage, "2") // Times base damage. On a flat screen times vr_flat_kick_scale_damage too (together 2.5).
+QVR_TUNABLE(vr_flat_kick_scale_damage, "1.25") // A flat-screen player's kick: its damage times this more (a headset's kick shares the numbers above).
+QVR_TUNABLE(vr_flat_kick_scale_knockdown, "1.1428572") // And its knockdown chance (with vr_flat_kick_knockdown 1.75: 2).
+QVR_TUNABLE(vr_flat_shove_scale_stamina, "0.5") // A flat-screen player's shove: its stamina, times the headset's shove's.
+QVR_TUNABLE(vr_flat_shove_scale_push, "1.1") // And its push (times Shove Push too).
+QVR_TUNABLE(vr_flat_shove_scale_damage, "0.5") // And its damage (times Shove Damage too); a light monster's pause after it is shorter with it.
+QVR_TUNABLE(vr_flat_shove_scale_knockdown, "0.5") // And its knockdown chance.
 QVR_TUNABLE(vr_flat_kick_quad_damage, "1.5") // With Quad Damage on: the kick's (and the stomp's) damage times this on top of quad's own (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_quad_push, "1.5") // With Quad Damage on: how hard the kick throws what it reaches back, times this (his words: 1.5x).
 QVR_TUNABLE(vr_flat_kick_sweep_reach, "1.3") // How far the kick reaches, times the headset shove's (the flat shove's is Shove Reach).

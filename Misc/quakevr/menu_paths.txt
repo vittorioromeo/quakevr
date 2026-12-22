@@ -5161,6 +5161,12 @@ vr_flat_kick_stamina|2|Tunables|Front Kick: Game: Stamina|Advanced Settings > De
 vr_flat_kick_push|2|Tunables|Front Kick: Game: Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Push
 vr_flat_kick_knockdown|2|Tunables|Front Kick: Game: Knockdown Chance|Advanced Settings > Debug > Tunables > Front Kick: Game: Knockdown Chance
 vr_flat_kick_damage|2|Tunables|Front Kick: Game: Damage|Advanced Settings > Debug > Tunables > Front Kick: Game: Damage
+vr_flat_kick_scale_damage|2|Tunables|Front Kick: Flat Screen: Damage|Advanced Settings > Debug > Tunables > Front Kick: Flat Screen: Damage
+vr_flat_kick_scale_knockdown|2|Tunables|Front Kick: Flat Screen: Knockdown Chance|Advanced Settings > Debug > Tunables > Front Kick: Flat Screen: Knockdown Chance
+vr_flat_shove_scale_stamina|2|Tunables|Shove: Flat Screen: Stamina|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Stamina
+vr_flat_shove_scale_push|2|Tunables|Shove: Flat Screen: Push|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Push
+vr_flat_shove_scale_damage|2|Tunables|Shove: Flat Screen: Damage|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Damage
+vr_flat_shove_scale_knockdown|2|Tunables|Shove: Flat Screen: Knockdown Chance|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Knockdown Chance
 vr_flat_kick_quad_damage|2|Tunables|Front Kick: Game: Quad Damage|Advanced Settings > Debug > Tunables > Front Kick: Game: Quad Damage
 vr_flat_kick_quad_push|2|Tunables|Front Kick: Game: Quad Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Quad Push
 vr_flat_kick_sweep_reach|2|Tunables|Front Kick: Game: Reach|Advanced Settings > Debug > Tunables > Front Kick: Game: Reach

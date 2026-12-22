@@ -1948,7 +1948,7 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 		chance = chance * qbi::max_ (0.0f, qvr::vr_flat_kick_knockdown.value);
 	}
 	if (qvr::flatkick::gameFlatBlow () && E (G->self)->vr_flatscreen)
-		chance *= qvr::flatkick::gameKicking () ? 2.f / 1.75f : 0.5f;
+		chance *= qvr::flatkick::flatScale (qvr::flatkick::gameKicking ()).knockdown;
 	qvr::flatkick::gameReport ().chance = chance;
 	// if(xKind != QVR_HITKIND_SHOVE)
 	if (xKind != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)

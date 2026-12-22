@@ -1693,15 +1693,15 @@ Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_
 Both start from the shove's base numbers, the headset's: the stamina (`vr_shove_stamina_cost`, `_cost_2h` with both hands),
 the push (`vr_shove_push_onehand`, `_twohand`, times `vr_flat_shove_push`), the damage (times `vr_flat_shove_damage`) and the
 knockdown chance (`vr_knockdown_onehand`, `_twohand`). The kick is always a two-handed one. Since 2026-12-16 (435c0dc186: quick
-shoves, heavy kicks) a flat player's blow is also multiplied by numbers fixed in the code (vr_melee_bash.cpp, vr_knockdown.cpp),
-so the kick's tunables alone do not say what it does:
+shoves, heavy kicks) a flat player's blow is also multiplied by numbers of its own (`flatkick::flatScale`; Tunables > Front
+Kick: Flat Screen and Shove: Flat Screen), as a headset's kick shares the kick's others:
 
 | Times the base | Shove | Front kick |
 |---|---|---|
-| Stamina | 0.5 | 1.5 (`vr_flat_kick_stamina`) |
-| Push | 1.1 | 1.5 (`vr_flat_kick_push`) |
-| Damage | 0.5 | 2.5 (`vr_flat_kick_damage` 2, times 1.25) |
-| Knockdown chance | 0.5 | 2 (`vr_flat_kick_knockdown` 1.75, times 2 / 1.75) |
+| Stamina | 0.5 (`vr_flat_shove_scale_stamina`) | 1.5 (`vr_flat_kick_stamina`) |
+| Push | 1.1 (`vr_flat_shove_scale_push`) | 1.5 (`vr_flat_kick_push`) |
+| Damage | 0.5 (`vr_flat_shove_scale_damage`) | 2.5 (`vr_flat_kick_damage` 2, times `vr_flat_kick_scale_damage` 1.25) |
+| Knockdown chance | 0.5 (`vr_flat_shove_scale_knockdown`) | 2 (`vr_flat_kick_knockdown` 1.75, times `vr_flat_kick_scale_knockdown` 1.1428572) |
 
 A jumping kick's stamina, push and damage are 1.2 times those (`vr_flat_kick_jump_*`).
 

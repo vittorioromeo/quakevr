@@ -296,9 +296,10 @@ void testEnd()
         rollTrials);
     testCheck(sp[0] > sp[1] && sp[1] > 1.f, "the kick pushes the grunt faster than the two-handed shove");
     testCheck(t.push[0] > t.push[1], "the kick's push asked is over the shove's");
-    const float want = 2.f * t.stamina[1] * za::clamp(vr_flat_kick_stamina.value, 0.f, 10.f);
+    const FlatScale ofKick = flatScale(true), ofShove = flatScale(false);
+    const float     want = t.stamina[1] / ofShove.stamina * za::clamp(vr_flat_kick_stamina.value, 0.f, 10.f);
     testCheck(t.stamina[1] > 0.f && za::abs(t.stamina[0] - want) < 0.01f,
-              "the kick costs twice vr_flat_kick_stamina times the two-handed shove's stamina");
+              "the kick costs vr_flat_kick_stamina times the two-handed shove's stamina before its flat-screen scale");
     // (The chance itself, not the falls counted: the seeded draws are not the same ones for both series once anything else
     // on the server draws in between: 8/16 against 9/16 was seen at 0.70 against 0.40, flatkick2.)
     // (Over the blows that rolled: a grunt the kick's own stagger toppled before the roll has none, the chance not asked.
@@ -306,7 +307,9 @@ void testEnd()
     // 0.388 against 0.413.)
     const float kickChance  = t.rolls[0] > 0 ? t.chanceSum[0] / static_cast<float>(t.rolls[0]) : 0.f;
     const float shoveChance = t.rolls[1] > 0 ? t.chanceSum[1] / static_cast<float>(t.rolls[1]) : 0.f;
-    const float wantChance = za::min(1.f, shoveChance * (4.f / 1.75f) * za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
+    const float wantChance  = za::min(1.f,
+                                      shoveChance * (ofKick.knockdown / ofShove.knockdown) *
+                                          za::clamp(vr_flat_kick_knockdown.value, 0.f, 20.f));
     Con_Printf("flat_kick_test: knockdown chance kick %.3f (%d rolled) shove %.3f (%d rolled) (want %.3f)\n",
                kickChance,
                t.rolls[0],
@@ -1044,7 +1047,7 @@ void hitChecks(const TestView& input, HitTest& t)
         case 7:
         {
             const float cost = vr_shove_stamina_cost_2h.value *
-                               (t.series == 6 ? za::max(0.f, vr_flat_kick_stamina.value) : 0.5f);
+                               (t.series == 6 ? za::max(0.f, vr_flat_kick_stamina.value) : flatScale(false).stamina);
             const float want = cost * za::max(0.f, vr_flat_blow_miss_stamina.value);
             Con_Printf("flat_kick_hit_test: %s at nothing: missed %d, stamina asked %.2f (want %.2f)\n",
                        t.series == 6 ? "kick" : "shove",
@@ -1785,6 +1788,19 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
         c.normal = glm::length(ph.normal) > 1e-3f ? glm::normalize(ph.normal) : -dir;
     }
     if (c.hit)
+FlatScale flatScale(bool kick)
+{
+    if (kick)
+    {
+        return {.damage    = za::max(0.f, vr_flat_kick_scale_damage.value),
+                .knockdown = za::max(0.f, vr_flat_kick_scale_knockdown.value)};
+    }
+    return {.stamina   = za::max(0.f, vr_flat_shove_scale_stamina.value),
+            .push      = za::max(0.f, vr_flat_shove_scale_push.value),
+            .damage    = za::max(0.f, vr_flat_shove_scale_damage.value),
+            .knockdown = za::max(0.f, vr_flat_shove_scale_knockdown.value)};
+}
+
     {
         c.dist = best;
         c.stop = za::clamp((best - radius) / len, 0.f, 1.f);

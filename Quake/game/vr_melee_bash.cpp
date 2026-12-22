@@ -2267,7 +2267,7 @@ void VR_Bash_Pay (Ent self, float xBoth, float xArmed)
 			t0 = t0 * qvr::flatkick::gameStaminaMul (); // (jumpkick: a jumping kick's times vr_flat_kick_jump_stamina)
 		}
 		else if (qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self))
-			t0 *= 0.5f;
+			t0 *= qvr::flatkick::flatScale (false).stamina;
 		qvr::flatkick::gameReport ().stamina = t0;
 		if (xArmed != 0.0f)
 		{
@@ -3491,7 +3491,7 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 		cost = cost * qvr::flatkick::gameStaminaMul ();
 	}
 	else if (qc::VR_FlatPlay (G->self))
-		cost *= 0.5f;
+		cost *= qvr::flatkick::flatScale (false).stamina;
 	cost = cost * xShare;
 	kickReport.missPaid = cost;
 	qc::VR_Stamina_Effort (game::self (), cost, qstr::shove);
@@ -3802,9 +3802,9 @@ void VR_FlatShove (float xHand, float xBoth)
 	// The headset kick shares these base tunings. Apply the desktop balance only on its player's seat.
 	if (qc::VR_FlatPlay (self))
 	{
-		t3 *= kick ? 1.25f : 0.5f;
-		if (!kick)
-			t4 *= 1.1f;
+		const qvr::flatkick::FlatScale scale = qvr::flatkick::flatScale (kick);
+		t3 *= scale.damage;
+		t4 *= scale.push;
 	}
 	kickReport.push = t4;
 	if (kick)
