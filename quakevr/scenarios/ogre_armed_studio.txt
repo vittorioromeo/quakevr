@@ -1,0 +1,9 @@
+# ogre_armed_studio: the Rig Studio open on the armed ogre (ogrearmed; docs/vr-port/ARMED_MONSTERS.md, "The ogre")
+title Rig Studio: the armed ogre, its saw and its grenade launcher
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cmd vr_rigstudio monster_vr_ogre 14 8
+cmd vr_rigstudio_panel posedata 1
+hint Play with -flatscreenmode. The armed ogre holds its saw and a grenade launcher. Pose Studio Data: Class says Chainsaw; Pose lists its stances and its three strokes (Saw Thrust, Saw Swing, Saw Smash). With the Pose Keys tool (O) drag a hand, press Play in the Strike window, Ctrl+Z undoes. Subject > Weapon gives it any other weapon.
