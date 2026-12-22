@@ -6277,6 +6277,10 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
     {
         if (gun == &entities().holster[h].ent)
         {
+            if (rvHolsters()[h].parts) // (a holstered heavy revolver swung out: setupHolsterRevolvers)
+            {
+                return both(entities().rvHolsterFrame[h], entities().rvHolsterCyl[h]);
+            }
             return ssgHolsters()[h].parts ? both(entities().holsterSsgFrame[h], entities().holsterSsgBarrels[h]) : 0;
         }
     }
@@ -6285,6 +6289,13 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
         if (gun == worldSsgSource()[i])
         {
             return both(entities().worldSsgFrame[i], entities().worldSsgBarrels[i]);
+        }
+    }
+    for (int i = 0; i < maxWorldRevolvers; i++)
+    {
+        if (gun == rvWorldSource()[i]) // (a heavy revolver lying about swung out: setupWorldRevolvers)
+        {
+            return both(entities().rvWorldFrame[i], entities().rvWorldCyl[i]);
         }
     }
     for (int hand = 0; hand < 2; hand++)
@@ -6319,7 +6330,9 @@ const entity_t* gunPartSource(const entity_t* part)
     }
     for (int h = 0; h < HolsterCount; h++)
     {
-        if (part == &entities().holsterSsgFrame[h].ent || part == &entities().holsterSsgBarrels[h].ent)
+        if (part == &entities().holsterSsgFrame[h].ent || part == &entities().holsterSsgBarrels[h].ent ||
+            part == &entities().rvHolsterFrame[h].ent || part == &entities().rvHolsterCrane[h].ent ||
+            part == &entities().rvHolsterCyl[h].ent)
         {
             return &entities().holster[h].ent;
         }
@@ -6329,6 +6342,14 @@ const entity_t* gunPartSource(const entity_t* part)
         if (part == &entities().worldSsgFrame[i].ent || part == &entities().worldSsgBarrels[i].ent)
         {
             return worldSsgSource()[i];
+        }
+    }
+    for (int i = 0; i < maxWorldRevolvers; i++)
+    {
+        if (part == &entities().rvWorldFrame[i].ent || part == &entities().rvWorldCrane[i].ent ||
+            part == &entities().rvWorldCyl[i].ent)
+        {
+            return rvWorldSource()[i];
         }
     }
     return nullptr;
