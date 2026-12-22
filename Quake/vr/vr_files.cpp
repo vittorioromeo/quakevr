@@ -166,7 +166,10 @@ bool createDirectories(const char* path)
                 // the result below says it.
                 VR_FileCacheForget(); // (thread-safe: another thread's only asks the main thread to)
 #ifdef _WIN32
-                CreateDirectoryA(level.cStr(), nullptr);
+                if (wchar_t w[MAX_PATH]; wide(level.cStr(), w))
+                {
+                    CreateDirectoryW(w, nullptr);
+                }
 #else
                 mkdir(level.cStr(), 0777);
 #endif
