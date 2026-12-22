@@ -6445,7 +6445,7 @@ His note start_2026-12-12_17-07-34: posing the drill's grip hotspot and moving i
 - Voice notes retain one sample rate across fallback microphones. Silence checking stops at the first audible sample. Finishing a note waits only for its own context before appending metadata.
 - Removed the obsolete one-mesh audio experiment and multiplayer test startup comparison switches. Kept the clock-sensitive startup paths. Cross-platform comparison rejects mismatched IDs, missing hash fields, broken face records and duplicate brushes. The sweep waits for the last queued cut.
 - Navigation compares the common leading pairs once before checking the tails against both complete sets. The isolated clang-cl /O2 append benchmark used the extracted loops, GLM and vector storage, nine interleaved pairs per size. Median microseconds at 64 / 512 / 2048 / 4096 boxes went from 1.74 / 81.92 / 1244.9 / 4939.74 to 0.15 / 1.11 / 4.40 / 8.78. 10,000 randomized comparisons agreed. These are CPU loop times only.
-- Targeted checks include geomodnav 6/6, geomodbatch 6/6, geomodaudio 16/16, multiplayer geomod 30/30, mixed VR/flat co-op 12/12 on repeat, multiplayer drill 12/12, voice notes with tone and silence, and all four dump pairs matching the unmodified PC build. Water and cross-platform fixture failures reproduced on the pinned base. See [the review](REVIEW_NEXT_1212.md) for all remaining findings.
+- Targeted checks include geomodnav 6/6, geomodbatch 6/6, geomodaudio 16/16, multiplayer geomod 30/30, mixed VR/flat co-op 12/12 on repeat, multiplayer drill 12/12, voice notes with tone and silence, and all four dump pairs matching the unmodified PC build. Water and cross-platform fixture failures reproduced on the pinned base. See [the review](archive/REVIEW_NEXT_1212.md) for all remaining findings.
 
 ## grassvr, second round: other players' feet, the bodies test, the teleporter run, the wake's limit (branch agent/grassvr, 2026-12-12)
 
@@ -11671,12 +11671,12 @@ Docs only; still "1.2 — draft". Added, each checked against vr_menu_rows.inc, 
 - Restore stripped BSP textures and relief from populated pixels. Keep Texture Studio mark edits and undo from rewriting hand-edited looks. Maptex passed 7/7, textweaks 43/43 in both modes and texstudio 44/44.
 - Compare exact skylight settings and clear stale slots after rollback. Removed an unused constant. Vrdestruct improved from 53/54 to 54/54. Worldrelight and geomodwater passed 21/21 each, multiplayer skylight 13/13.
 - Reject steep or unsupported adjacent co-op spawn candidates and align drill strain effects with server contact timing. Spawn spread passed 98/98, hold 6/6 and drill save coverage 38/38.
-- Combined checks passed for jobs 20/20, seat gestures 10/10, multiplayer door loops 13/13, e1m1 smoke and both release builds. See [review follow-ups](REVIEW_NEXT_1213.md).
+- Combined checks passed for jobs 20/20, seat gestures 10/10, multiplayer door loops 13/13, e1m1 smoke and both release builds. See [review follow-ups](archive/REVIEW_NEXT_1213.md).
 
 ## revseven, follow-ups to the review through ed5882971d
 
 - Retry reliable loop stops under buffer pressure and cancel superseded stops. Drive remote drill effects from the first local seat seeing each hand. Store motion with each live ragdoll grab and return diagnostic slots on worker exit.
-- Rebake runtime brushes in vacated skylight bounds, reuse map-local search storage and label columns in place. Added compile-time spawn and contact checks. See [the seven results and remaining validation](REVIEW_NEXT_1213.md).
+- Rebake runtime brushes in vacated skylight bounds, reuse map-local search storage and label columns in place. Added compile-time spawn and contact checks. See [the seven results and remaining validation](archive/REVIEW_NEXT_1213.md).
 - Passed both release configurations, jobs 21/21, sound 24/24 and 10/10 including pressure and reuse, raggrab 33/33, drill 44/44, spawn 98/98, vrdestruct 54/54, worldrelight 21/21, seat gestures 24/24 and 10/10, loopback drill 15/15 and doorloop 13/13.
 
 ## flatseven, destruction yard feedback
@@ -12327,7 +12327,7 @@ Windows dev, both release-check builds, Android native, module policy, seat-stat
 
 ## 15 December 2026 — architecture review and protocol 71
 
-- [Verified AR-01 through AR-20](ARCHITECTURE_REVIEW.md). Synchronized map readers, fixed seat join and reset ownership, separated view histories and blood effects, reduced reset stack use and strengthened header, storage and object dependency checks.
+- [Verified AR-01 through AR-20](archive/ARCHITECTURE_REVIEW.md). Synchronized map readers, fixed seat join and reset ownership, separated view histories and blood effects, reduced reset stack use and strengthened header, storage and object dependency checks.
 - Protocol 71 carries fuel and poison tank links, length and broken ends. Both dedicated late-join tests passed 12/12. Older clients need matching servers. No beta release changed.
 - Passed Windows development and both release validation builds, Android native compilation, 79 individual compile checks, boundary checks, four-seat joins, wound and portal tests, and targeted network scenarios. See BACKLOG.md for the existing sync and bandwidth failures. No headset or sanitizer validation.
 
@@ -12510,7 +12510,7 @@ Directory mounting, owned PAK lookup, localization, relief paths and campaign di
 
 - Reinstall preserves personal data by default. Separate save and map choices, review, extra confirmation for saves, verified category recovery and optional previous-install import. See INSTALLER.md.
 - Options and Advanced Settings link to Settings Shortcuts. Pin a cvar row with its star, Insert or LB+X. Use the changed mark or Delete to restore defaults. Recent edits and visits use a local menu profile. Ctrl+F opens Search, aliases supplement literal matches, and Back returns to the results.
-- The [hierarchy audit](MENU_HIERARCHY_PROPOSAL.md) proposes future moves for approval. Existing page locations stay in place.
+- The [hierarchy audit](archive/MENU_HIERARCHY_PROPOSAL.md) proposes future moves for approval. Existing page locations stay in place.
 
 ### Dedicated wall materials and brush models (2026-12-15)
 
@@ -12808,7 +12808,7 @@ Restored release-tracy after the split by passing the VM identity, function tabl
 - Paused vrstart shader comparison with temporal filtering off: 0.19 mean absolute RGB channel difference in 8-bit values, 99th percentile 1. Same baked light hash. The existing e1m5 mote coverage check also reports 66/397 empty sample grids on the unmodified build.
 ### Second architecture review (2026-12-16)
 
-- [Findings and dispositions](ARCHITECTURE_REVIEW_2.md). Joined the remaining world readers before map teardown, cleared interrupted tool dispatch, checked current tank snapshots, invalidated model metadata on reload and fixed a missing console declaration in the release build.
+- [Findings and dispositions](archive/ARCHITECTURE_REVIEW_2.md). Joined the remaining world readers before map teardown, cleared interrupted tool dispatch, checked current tank snapshots, invalidated model metadata on reload and fixed a missing console declaration in the release build.
 - Added real loopback startup to dedicated CI, reverse symbol checks, native C state ceilings, scanner and compiler regressions, and the world switch test. Moved heat classification and pouch capacity out of client code. The client-free link probe dropped from 135 to 133 unresolved symbols.
 - Windows PCH and non-PCH, dedicated, both release checks, Android native, 84 standalone compiles and the boundary suite passed. The wider multiplayer run passed 327 checks in 22 suites. After integration with the latest shadow changes, 148 checks in 12 suites passed, plus world switch 4/4, model space 837/837, host error 15/15 and systems 58 12/12. The existing final vrstart small-carve screenshot failure matched the review baseline exactly.
 
@@ -16077,11 +16077,11 @@ The VR hub has a light rain. Any map can have one: a line in `quakevr/data/weath
 
 ## 2026-12-20 - Dedicated server review
 
-[Architecture review 3](ARCHITECTURE_REVIEW_3.md) covers the 14-commit dedicated migration and subsequent integration. Shared the hub selection query to restore standalone linking, registered four commands in both dedicated modes, and restricted hand sampling to the client with an optional strike diagnostic. Hardened dependency checks and removed duplicate cleanup. Windows and Android native builds passed, along with 292 multiplayer checks and seven rope checks. See BACKLOG.md for the remaining host parity work.
+[Architecture review 3](archive/ARCHITECTURE_REVIEW_3.md) covers the 14-commit dedicated migration and subsequent integration. Shared the hub selection query to restore standalone linking, registered four commands in both dedicated modes, and restricted hand sampling to the client with an optional strike diagnostic. Hardened dependency checks and removed duplicate cleanup. Windows and Android native builds passed, along with 292 multiplayer checks and seven rope checks. See BACKLOG.md for the remaining host parity work.
 
 ## 2026-12-20 - Host contact parity
 
-[Review 3 follow-up](ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
+[Review 3 follow-up](archive/ARCHITECTURE_REVIEW_3.md). A remote peer puts the whole match on shared pose hit zones, carrier-specific flame contacts and a socket-to-socket hose curve. Offline seats keep exact local skeleton and rope queries. Local input, tick scheduling and network format unchanged. Moved the acoustic carve probe to the client and tightened interactive imports from 127 to 114.
 
 Windows builds with and without PCH, dedicated server, both release checks and Android arm64 built. Contact regression 20/0 on both hosts, hit pose 45/0, seat fire and zones 8/0, split fire 7/0, map and portable flame 16/0, flat flame and torch/nails 6/0 each, audio carve 16/0, tank seats 1/0. Multiplayer checks covered both host types, both tanks, body, seats, lag compensation, body actions and disarm. The old build reproduced both stale fixtures before the pose and moss setup corrections. Live headset feel and cuts near uneven terrain remain manual checks.
 

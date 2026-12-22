@@ -2,31 +2,20 @@
 
 Blood, scorches and chips baked for good into a layer of the map's own faces (the author, 2026-10-14: "make blood and
 bullet hole decals permanently 'embedded/mapped' in the level's textures, both to make them never disappear but also
-avoid performance issues with multiple static decals"). Spec: `C:/OHWorkspace/qvr-kit/scratch/PERMDECALS.md`.
-Branch `agent/permdecals`, pushed to `feature/permdecals`; the follow-up (slowdowns, atlas full, on/off) on
-`agent/permdecals3` (2026-10-15).
+avoid performance issues with multiple static decals"). How the layer works, how it is tested and why it is
+so, for whoever changes it (current).
 
-## Status (keep current: another agent resumes from here)
+## What is built and what is not
 
-- Phase 1 (world + brush models layer, atlas, GPU bake, shader, cvar): **done and tested** (see Tests).
-- Phase 2 (saves): **done and tested**: the stamps go into the save as comment lines, baked again after the load; the
-  live ring's marks not baked yet go in too (2026-10-15).
-- Slowdowns, atlas full, on/off (2026-10-15): **done and tested**: no glGet in the bake (the slowdown), the page table
-  sent in changed runs, emptied slots in one draw, a bake budget; the atlas grows by layers; one on/off rule.
-- Phase 3 (instanced b_*.bsp models, alias props): not started. Idea: a per-entity page set keyed by the entity
-  (stamps with an entity key instead of a model), the instance's flag choosing it in the shader; props (alias) keep
-  the live decals or the wound masks.
-- Phase 4 (coop): not started. The stamps are the events: a server message per stamp (or the clients bake from the
-  replicated decal effects as they do now, each its own layer).
-- Leftovers (2026-10-15, `agent/permdecals4`): **done and tested**: the layer read on the texture's blocks (retro
-  textures, nearest texture mode: "Retro and nearest textures"); gore's late marks on doors and lifts baked when they
-  show; a stamp whose pages were all dropped kept for the saves. Marks on the brush tool's boxes stay live by decision
-  (Decisions).
-- Open: the layer is not pulled to Quake's palette (Retro Palette): it multiplies a texture that is already; marks on
-  instanced b_*.bsp models and props (phase 3); a mark lying on both the world and a brush tool box stays live whole
-  (its world part too).
+Built: the layer on the world and brush models, saves, atlas growth, retro and nearest textures, late marks on doors.
 
-## How it works
+Open:
+
+- Instanced b_*.bsp models and props have no layer: they keep live decals or wound masks. Idea: a page set per entity
+  (stamps with an entity key instead of a model), chosen in the shader by the instance's flag.
+- Coop: nothing is sent; each client bakes from the replicated decal effects. The stamps could be the messages.
+- The layer is not pulled to Quake's palette (Retro Palette): it multiplies a texture that is already.
+- A mark lying on both the world and a brush tool box stays live whole (its world part too).
 
 - `Quake/vr/vr_permdecals.cpp` (the header has the overview). Each lit world-model face (the world and submodels *n:
   doors, lifts) gets a planar layout at map load (`VR_PermDecalsLayout`, from `GL_BuildBModelVertexBuffer`): axes
@@ -82,7 +71,7 @@ space when made, waiting, `bakeDue` once a frame; the saves keep the waiting one
 past `vr_permdecal_bake_max` pages (1024) in a frame the rest wait (live) for the next frames. Never: marks on the
 boxes made in the game (vr_brushes.cpp) and marks with no face of the layer under them stay live (and fade as before).
 So a fresh pool under a corpse stays a live mark for 8 s, then becomes part of the wall; a live mark left out of a full
-bucket (a pile of over `vr_decal_bucket_max`, 24, in one spot) is unseen until it bakes.
+bucket (a pile of over `vr_decal_bucket_max`, 128, in one spot) is unseen until it bakes.
 
 ## On and off (removed)
 
@@ -126,14 +115,15 @@ bakes) 0.01 ms average, 0.1-0.6 worst; the live ring's grid rebuild 0.04 / 0.37 
 
 ## Tests (headless)
 
-`Misc/quakevr/permdecal_test.sh <agent>` is the regression (8 runs, ~3 min; (5) below): (1) marks past a live cap of 16 all baked,
-two on brush entities, the same stamps after a load in the same game and in a new one; (2) the burst budget (above);
-(3) at density 0.25 a 1024 atlas grows to 4 layers with none given up, its frame the same as one 4096 layer's (peak 1);
-(4) the on/off rule in exact frames (`permdecal_shots.py`, peaks): on -> off -> on the same frame (1), off the same as
-the layer off from the start (1), vr_decals 0 the same as no marks at all (1) and 1 the same as before (1), marks made
-while off kept and baked once on; (5) a 3 s late mark on vrclimb's lift (`vr_decal_at ... blood 24 3`) waiting, then
-baked; a brush tool box's mark live after 10 s, gone with `vr_brush_set`. One-off scripts in the worktree's scratch/
-(git-ignored):
+`Misc/quakevr/permdecal_test.sh <agent>` is the regression (~3 min): (1) marks past a live cap of 16 all baked,
+ two on brush entities, the same stamps after a load in the same game and in a new one; (2) the burst budget
+(above); (3) at density 0.25 a 1024 atlas grows to 4 layers with none given up, its frame the same as one 4096 layer's
+(peak 1); (4) in exact frames (`permdecal_shots.py`, peaks) vr_decals 0 is the same as no marks at all (1) and 1 the same
+as before (1); (5) a 3 s late mark on vrclimb's lift (`vr_decal_at ... blood 24 3`)
+waiting, then baked; a brush tool box's mark live after 10 s, gone with `vr_brush_set`; (6) the page
+table's buffer ring gives the frame the table changed in place does.
+
+What one-off scripts measured (2026-10-15; the scripts were not kept):
 
 - Retro and nearest (`pd4_retro.sh`, 2026-10-15): the lift up close with retro blocks of 2 texels, nearest, linear:
   the baked marks blocky with the texture in the first two, smooth in the third (before: smooth in all three).
@@ -163,9 +153,7 @@ baked; a brush tool box's mark live after 10 s, gone with `vr_brush_set`. One-of
   GPU in every frame that baked); the frame rate where blood piles up stays as it was with none.
 - Up close: baked marks a little softer than fresh ones (0.5 units a texel); `vr_permdecal_density 0.25` (next map)
   sharper, at four times the atlas's use.
-- Permanent Decals off in the middle of a bloody room: the newest marks stay (as many as Max Decals), the rest go; on
-  again: all back, nothing doubled darker. Marks made while off are there too once on.
-- Shoot or bleed on a door or lift, then ride or open it: the marks move with it (hidden while the layer is off).
+- Shoot or bleed on a door or lift, then ride or open it: the marks move with it.
 - Save, load (also after quitting): the marks come back, the freshest ones too.
 - Debug > Tools > Show Permanent Decal Pages: where the layer has texels.
 - Retro textures on (and nearest texture filtering): baked blood and holes have the wall's blocks up close.

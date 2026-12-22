@@ -1,15 +1,16 @@
 # Blades: one drawn shape for every system
 
-His words (2026-11-21): "Cuts should definitely follow the drawn blade shape. Why do we have multiple systems? Isn't the
-drawn blade shape enough for everything?" It is: since bladeone (archive/ROUND25.md, 2026-11-22) every QC system that asks where a
-blade is reads the shape drawn in Edit Blade Shape (vr_bladeedit.cpp; keys `bl_*` in quakevr/data/weapons.txt,
-vr_weapons.inc "The blade's shape"; QC reads them through `weapondrawnpose 7`, `admeleehead`, `admeleebend`).
+How the game knows where a weapon's blade is, for whoever adds or changes one (current). The author (2026-11-21): "Cuts
+should definitely follow the drawn blade shape. Why do we have multiple systems? Isn't the drawn blade shape enough for
+everything?" It is: since bladeone (archive/ROUND25.md, 2026-11-22) every system of the game that asks where a blade is
+reads the shape drawn in Edit Blade Shape (vr_bladeedit.cpp; keys `bl_*` in quakevr/data/weapons.txt, vr_weapons.inc
+"The blade's shape"; the game code reads them through `weapondrawnpose 7`, `admeleehead`, `admeleebend`).
 
 ## The drawn shape
 
 - **The line**: from the holding hand (or its own Line Start, `bl_org_*`) to the muzzle (or its own Blade Tip,
-  `bl_tip_*`); the near end `bl_near` of it behind the hand (a pommel, a handle's end, a butt). QC `VR_Melee_Line`
-  (vr_melee_params.qc): `vr_mline_grip`, `_far`, `_near`.
+  `bl_tip_*`); the near end `bl_near` of it behind the hand (a pommel, a handle's end, a butt). `VR_Melee_Line`
+  (vr_melee_params.cpp): `vr_mline_grip`, `_far`, `_near`.
 - **The curve**: `bl_spine` and five points (`bl_s1..5_*`), else the model's own (AD's curved swords), else straight.
   `VR_Melee_At(f)`: share `f` of the line on the curve.
 - **The Blade Start**: `bl_from` (with its bend `bl_from_off/_side`): where the blade proper begins, a share of the line.
@@ -17,11 +18,11 @@ vr_weapons.inc "The blade's shape"; QC reads them through `weapondrawnpose 7`, `
   gun 0.5): its first striking point, where the editor draws its purple Blade Start "(kind's)".
 - **Width** `bl_width` (the swept points' radius) and a **head box** `bl_head*` (hammers, maces).
 
-## The functions (vr_melee_params.qc, after VR_Melee_Layout)
+## The functions (vr_melee_params.cpp, after VR_Melee_Layout)
 
 | Function | Answers |
 |---|---|
-| `VR_Blade_From(thing, own)` | where the blade proper starts: his `bl_from` exactly, else the kind's. No floor, no per-system start |
+| `VR_Blade_From(thing, own)` | where the blade proper starts: the weapon's `bl_from` exactly, else the kind's. No floor, no per-system start |
 | `VR_Blade_KindFrom(thing)` | the kind's start (the table above; a fist's 1: its knuckles) |
 | `VR_Blade_Along(grip, far, at)` | a point's place along the line (0 the grip, 1 the tip, below 0 the pommel) |
 | `VR_Blade_OnEdge(thing, own, f, slack)` | whether share `f` is on the blade proper |
@@ -35,23 +36,23 @@ a pommel or hilt strike (the blow's kind); the speeds (`vr_decap_speed`, `vr_emb
 
 | System | Where | Geometry before bladeone | Now |
 |---|---|---|---|
-| Melee striking points | vr_melee_params.qc `VR_Melee_Layout`, `_LayoutFrom`, `VR_Melee_At` | drawn line, curve, Blade From; per-kind point shares as literals | the same; the kind's first striking point is `VR_BLADE_FROM_*` |
-| Melee sweep and contact | vr_melee.qc `VR_Melee_Sweep`, ribs | drawn: points' swept lines, `bl_width`, head box | unchanged |
-| Which swept line counts first | vr_melee.qc `VR_Melee_RibScore` | fixed 0.4 of the line for every weapon | `VR_Blade_From` |
-| Pommel touch waits for the blade | vr_melee.qc `VR_Melee_Sweep` (pommel wait) | fixed 0.4 | `VR_Blade_From` |
-| Stab or swing | vr_melee.qc `VR_Melee_DecideOn` | motion (along the line) and a point in the line's outer half (`f >= 0.5`) | kept (motion; see below) |
+| Melee striking points | vr_melee_params.cpp `VR_Melee_Layout`, `_LayoutFrom`, `VR_Melee_At` | drawn line, curve, Blade From; per-kind point shares as literals | the same; the kind's first striking point is `VR_BLADE_FROM_*` |
+| Melee sweep and contact | vr_melee.cpp `VR_Melee_Sweep`, ribs | drawn: points' swept lines, `bl_width`, head box | unchanged |
+| Which swept line counts first | vr_melee.cpp `VR_Melee_RibScore` | fixed 0.4 of the line for every weapon | `VR_Blade_From` |
+| Pommel touch waits for the blade | vr_melee.cpp `VR_Melee_Sweep` (pommel wait) | fixed 0.4 | `VR_Blade_From` |
+| Stab or swing | vr_melee.cpp `VR_Melee_DecideOn` | motion (along the line) and a point in the line's outer half (`f >= 0.5`) | kept (motion; see below) |
 | Part struck, blunt or sharp | `VR_Melee_PartAt` (corpse strikes, a weapon carried off its handle) | fixed: sword 0.2, axe 0.6, chainsaw 0.45 | `VR_Blade_From` |
 | Corpse strike | `VR_Corpse_StrikeAlong` | traces along the drawn line's ends | unchanged; its part from `VR_Melee_PartAt` |
-| Beheading (live, corpse) | vr_decap.qc `VR_Decap_Slash` | `VR_Decap_BladeFrom`: sword 0.4 (a sword's own never nearer), axe 0.6 or its own; chainsaw `VR_SAW_BAR_START` 0.55 | `VR_Blade_From`; slash angle and speed kept |
-| Limb cuts | vr_limbs.qc via `VR_Decap_Slash` | as beheading | as beheading |
-| Cut limb sticks to the blade | vr_skewer.qc `VR_Skewer_CutOn` | straight line from `VR_Decap_BladeFrom` | `VR_Blade_EdgePoint` (on the curve) |
-| Hose cut | vr_ad_enemyguns.qc `VR_HoseCut_Melee` | `VR_SAW_BAR_START` or `VR_Decap_BladeFrom` | `VR_Blade_From` |
-| Chainsaw's running cut | vr_chainsaw.qc `VR_Chainsaw_Cut` | raw hand to muzzle, 0.55 of it | the drawn line (`VR_Melee_Line`) and `VR_Blade_From` |
-| Embedding by a stab | vr_embedhold.qc `VR_Embed_StabWhy` | the drawn line; tip within `vr_embed_stab_tip` % of it | kept (a stab by the tip: motion) |
-| Embedding by the edge, a thrown blade's contact, a thrown axe's beheading | engine vr_axestick.cpp `bladeFromKeys` | `bl_from`, else a guessed 0.25 | point blades (`embed` 1, a sword's kind): `bl_from`, else `blade::swordKindFrom` (vr_blade.hpp, = QC `VR_BLADE_FROM_SWORD`); edge blades use their drawn `em_*` edges |
+| Beheading (live, corpse) | vr_decap.cpp `VR_Decap_Slash` | `VR_Decap_BladeFrom`: sword 0.4 (a sword's own never nearer), axe 0.6 or its own; chainsaw `VR_SAW_BAR_START` 0.55 | `VR_Blade_From`; slash angle and speed kept |
+| Limb cuts | vr_limbs.cpp via `VR_Decap_Slash` | as beheading | as beheading |
+| Cut limb sticks to the blade | vr_skewer.cpp `VR_Skewer_CutOn` | straight line from `VR_Decap_BladeFrom` | `VR_Blade_EdgePoint` (on the curve) |
+| Hose cut | vr_ad_enemyguns.cpp `VR_HoseCut_Melee` | `VR_SAW_BAR_START` or `VR_Decap_BladeFrom` | `VR_Blade_From` |
+| Chainsaw's running cut | vr_chainsaw.cpp `VR_Chainsaw_Cut` | raw hand to muzzle, 0.55 of it | the drawn line (`VR_Melee_Line`) and `VR_Blade_From` |
+| Embedding by a stab | vr_embedhold.cpp `VR_Embed_StabWhy` | the drawn line; tip within `vr_embed_stab_tip` % of it | kept (a stab by the tip: motion) |
+| Embedding by the edge, a thrown blade's contact, a thrown axe's beheading | engine vr_axestick.cpp `bladeFromKeys` | `bl_from`, else a guessed 0.25 | point blades (`embed` 1, a sword's kind): `bl_from`, else `blade::swordKindFrom` (vr_blade.hpp, = `VR_BLADE_FROM_SWORD`); edge blades use their drawn `em_*` edges |
 | Reversed grip's guard | engine vr_view_weapon.cpp | `bl_from`, else 0.15 | open: where the guard is, not where the edge starts (his reversed-grip offsets are tuned on it) |
 | Two-handed grip on a blade | engine vr_weapons.cpp `bladeFrom(Hotspot)`, vr_twohand.cpp | the blade hotspot's own range (at least 0.3) | not blade geometry: his hotspots |
-| Blade on blade, parries | vr_armedgrunt_parry.qc | the grunt's weapon line, `vr_agrunt_blade_hand_zone` (m from the hand) | kept (a hand zone, not a shape) |
+| Blade on blade, parries | vr_armedgrunt_parry.cpp | the grunt's weapon line, `vr_agrunt_blade_hand_zone` (m from the hand) | kept (a hand zone, not a shape) |
 
 The engine has no weapon kind; its only stand-in is `embed` (1 by the point: a sword's kind; 2 by the edge, drawn edges of
 its own), so vr_axestick.cpp takes the sword's start from one engine constant kept equal to QC's. Open: vr_view_weapon.cpp's

@@ -1,12 +1,13 @@
 # A smaller player hitbox on unmodified maps
 
-Your notes `vrclimb_2026-09-29_20-06-59` and `20-07-38`: Quake's player box is 32x32x56 units, so you stop 16 units
-(0.6 m at Quake VR's scale) from every wall and ledge. You asked how to make it smaller on the maps as they are (no
-recompiling), with Quake's collision speed, smoothness and accuracy.
+How Quake VR moves the player and monsters with boxes narrower than Quake's, on maps as they are (no recompiling), with
+Quake's collision speed and accuracy. For anyone who changes collision. The problem (the author's notes of 2026-09-29):
+Quake's player box is 32x32x56 units, so you stop 16 units (0.6 m at Quake VR's scale) from every wall and ledge.
 
-This page lists the ways to do it, with their pros and cons, what I recommend, the prototype that is in the build
-(on by default since round 21's "Player hitbox defaults": 16 wide, the compiled hull; shots hit a 24-wide box), and the
-numbers.
+**What is in the game**: the player's box is 16 wide against walls and bodies, with a compiled hull (method A below),
+and shots hit a 24-wide box; crouched and lying, the box is lower; monsters move at their own boxes' widths; gaps that
+Quake's box never fit are closed at load. The per-map measurements and the first prototypes' walks are in
+[archive/HULLS_LOG.md](archive/HULLS_LOG.md).
 
 ## Why Quake can't just use a smaller box
 
@@ -31,8 +32,9 @@ Two more details matter for anything that replaces hull 1:
 
 ## The candidates
 
-For each: correctness (sealed corners, bevels, slopes, moving brush models), load-time cost, per-trace cost, memory,
-compatibility (saves, demos, network), and risk to QuakeC and monster movement.
+A was built on top of B's brushes and is the method in use. For each: correctness (sealed corners, bevels, slopes,
+moving brush models), load-time cost, per-trace cost, memory, compatibility (saves, demos, network), and risk to QuakeC
+and monster movement.
 
 ### A. Build a new clipping hull at map load
 
@@ -43,16 +45,15 @@ compiler on the result at load time, into a new set of clipnodes (the BSP format
 - Correctness: as good as qbsp's own hull 1 (qbsp does exactly this). Sealed, because the input pieces tile the solid
   space exactly. Slopes and bevels as in qbsp. Moving brush models: each submodel's tree is built the same way.
   Clip brushes are missing (not in hull 0), so they need recovering from hull 1 (see B).
-- Load time: the expensive part. It is a CSG and BSP build (qbsp's `brush.c`, `csg4.c`, `solidbsp.c`, `merge.c`,
-  about 4-6k lines to port) on thousands of pieces: I estimate 0.1-1 s a map on a modern CPU, per width. Changing the
-  width means building again.
+- Load time: the expensive part, a CSG and BSP build on thousands of pieces, for each width (measured: "Numbers").
+  Changing the width means building again.
 - Per trace: identical to Quake's (the same `SV_RecursiveHullCheck`).
 - Memory: one more clipnode tree per width (hull 1 is some 20-40 KB on id's maps).
 - Compatibility: nothing changes outside the engine's collision; saves and demos unaffected.
-- Risk: the CSG's own numerical problems (qbsp's hulls have sticky spots and leaks of their own), and a large port. Its
+- Risk: the CSG's own numerical problems (qbsp's hulls have sticky spots and leaks of their own). Its
   input is exactly what B builds, so B is the first half of A.
 
-### B. Box-against-brush collision, the brushes rebuilt from hull 0 (Quake 2 / Quake 3 style) — recommended
+### B. Box-against-brush collision, the brushes rebuilt from hull 0 (Quake 2 / Quake 3 style)
 
 Walk hull 0's tree once at load, cutting a big box by each node's plane on the way down. What is left at each solid
 (or sky) leaf is a convex brush. Add Quake 2's bevels (axial planes at its bounds, and planes through each slanted edge
@@ -77,8 +78,8 @@ walk hull 0's tree with the box's extent, and clip the box against the brush of 
   narrow box fits, when the setting is turned off (or the save is loaded without it), starts stuck; Quake's
   `SV_CheckStuck` nudges them out.
 - Risk: floating-point seams between neighbouring brushes (Quake 2 and 3 live with the same, and the 1/32 back-off
-  handles it); the clip brush recovery is a heuristic (below). QuakeC sees the same traces (only the player's world
-  clipping is narrower); monsters are untouched until we choose to use it for them.
+  handles it); the clip brush recovery is a heuristic (below). QuakeC sees the same traces (only the
+  world clipping is narrower).
 
 ### C. Point or capsule traces against hull 0, plus checks
 
@@ -120,7 +121,7 @@ brushes, no recovery) and fall back to the rebuild otherwise.
 
 ## Clip brushes
 
-Hull 0 has no clip brushes, so B alone would let the player through them. The prototype recovers them from hull 1:
+Hull 0 has no clip brushes, so its brushes alone would let the player through them. They are recovered from hull 1:
 it cuts hull 1 into its convex solid leaves the same way, and a leaf where Quake's 32 box somewhere meets none of
 hull 0's brushes (tested at its centre, near its corners, just inside each face that faces the open, and on a
 lattice) is kept as a clip brush. It is kept as it is in hull 1 (already grown by the 32 box), and a narrower box meets
@@ -136,23 +137,10 @@ player can get a few units further into a clip brush there than Quake allows. A 
 hull 1 stops a move sooner at a spot where the 32 box meets no brush, take hull 1's answer (a second trace, about 250
 ns, only while the player is 16 units or more from walls).
 
-## In the game (round 2: everywhere, two methods, a settings page)
+## In the game
 
-Your note after trying 16: the new collision only worked against plain walls; the walls holding vrfiringrange's
-buttons still stopped you at 32 (from the side too), and you wanted it against props, monsters and players as well,
-with settings to play with.
-
-**Why the button walls stayed at 32.** The first prototype narrowed only the brush models whose hull 0 is the world's
-(the world and its `*n` submodels: doors, lifts, func_walls built into the map). vrfiringrange's second row of monster
-panels and buttons, the "dummy attacks" button and the prop area's table and wall are *external* brush models
-(`maps/vr_spawnpanel.bsp`, `vr_spawnbutton.bsp`, `vr_panel_north.bsp`, `vr_button_north.bsp`, `vr_proptable.bsp`,
-`vr_propwall.bsp`: `make_spawn_buttons.py`, `make_prop_area.py`), each a separate .bsp with its own hull 0 and hull 1.
-The prototype had built brushes only from the world's hull 0, so for these `clipBSP` found no brushes and fell back
-to the model's own hull 1: Quake's 32 box, from every side. Id's ammo and health boxes (`maps/b_*.bsp`) are the same
-kind of model (they are triggers, so it did not show there; the explosive boxes are solid boxes, below).
-
-**Now every brush model** gets the narrow box: the world's submodels as before, and each external .bsp model the first
-time something meets it (its hull 0 walked into brushes the same way: a few brushes, well under a millisecond; its
+**Every brush model** gets the narrow box: the world's submodels, and each external .bsp model (vrfiringrange's button
+panels, id's ammo boxes) (its hull 0 walked into brushes the same way: a few brushes, well under a millisecond; its
 leaves get their own range in the brush tables). Func_wall, doors, plats, trains, buttons and rotating brush models all
 go through the same code (Quake doesn't turn brush models' collision, and neither does this).
 
@@ -166,24 +154,19 @@ go through the same code (Quake doesn't turn brush models' collision, and neithe
 - Loose Box3D props (rocks, bricks, weapons on the floor) never block the player in Quake's movement (they are
   touchable, not solid); the player pushes them with a Box3D capsule of `vr_box3d_player_radius` (15 cm: about 8 units
   wide, already narrower than any of these boxes). It is on the new page as Prop Push Radius; not tied to the width.
-- **What shots and missiles hit** on the player is its own width, `vr_hull_hit_width` (Width Shots Hit, 24 by default;
-  0 Quake's 32): any move that isn't a body's (hitscan traces, missiles, grenades, gibs: points and MOVE_MISSILE) meets
-  the player's box narrowed to it about its centre, its height kept (`hull::hitBox`, `SV_ClipMoveToBoxEntityQVR`).
-  The author's note (e1m3_2026-09-30_02-34-18): "still a bit of leniency for enemies to hit you". What doesn't use it:
-  monsters' melee (id's `ai_melee`, the dog's bite, the ogre's chainsaw, the fiend's claws: distances between origins,
-  60 or 100 units), splash damage (`T_RadiusDamage`: the distance to the box's centre, and `CanDamage`'s nomonsters
-  traces), monsters' sight (`visible`: nomonsters) and range checks (origins), and their pathing (`SV_CloseEnough`
-  compares the goal's `absmin`/`absmax`, which stay Quake's 32 box). `CheckAttack`'s traceline (a monster's eye to the
-  player's, which must hit the player) ends at the box's centre line, inside any width. A fiend's leap is a body's move
-  (the entity width). What the player touches (items, triggers: its own `absmin`/`absmax`) stays Quake's 32 box.
+- **What shots and missiles hit** on the player is its own width, `vr_hull_hit_width` (Width Shots Hit, 24 by default; 0
+  Quake's 32): any move that isn't a body's (hitscan traces, missiles, grenades, gibs: points and MOVE_MISSILE) meets
+  the player's box narrowed to it about its centre, its height kept (`hull::hitBox`, `SV_ClipMoveToBoxEntityQVR`). The
+  author: "still a bit of leniency for enemies to hit you". What doesn't use it: monsters' melee (id's `ai_melee`, the
+  dog's bite, the ogre's chainsaw, the fiend's claws: distances between origins, 60 or 100 units), splash damage
+  (`T_RadiusDamage`: the distance to the box's centre, and `CanDamage`'s nomonsters traces), monsters' sight (`visible`:
+  nomonsters) and range checks (origins), and their pathing (`SV_CloseEnough` compares the goal's `absmin`/`absmax`,
+  which stay Quake's 32 box). `CheckAttack`'s traceline (a monster's eye to the player's, which must hit the player)
+  ends at the box's centre line, inside any width. A fiend's leap is a body's move (the entity width). What the player
+  touches (items, triggers: its own `absmin`/`absmax`) stays Quake's 32 box.
 
-**The player inside a monster at 16** (the first prototype's random walk, an ogre in e1m2 and a shambler in e2m2): I
-could not reproduce it (random walks with fixed frames take other paths: 0 in 2 runs, e1m2 and e2m2, at 16 with the
-entities at 32, the old setup). The likely cause was the mismatch itself: 16 wide against walls but 32 against monsters, the player's
-box reached 8 units further than its world clipping, through thin geometry (grates, bars, thin trims under 8 units)
-into the space of a monster standing behind it. With the same width against both there is no such reach. Separately,
-the walk now closes the level's exits while it runs: in round 2's first runs it walked into e1m3's and e4m7's exits,
-and the intermission put the player at its camera spot, in a ceiling (433 "stuck" frames that were not collision).
+**Keep the width against walls and against bodies the same.** With 16 against walls and 32 against monsters, the box
+reaches 8 units further than its world clipping, through grates and thin trims, into a monster standing behind them.
 
 **Method A, the compiled hull** (the only one since 2026-10-16: `vr_hull_method` and B's move path retired, B's sweep
 kept for the portals' clipping and `vr_hull_bench`; archive/ROUND22.md, "A/B switches removed"): the same brushes as B (hull 0's, with Quake 2's
@@ -198,27 +181,26 @@ face lying on a splitting plane goes to both sides of the split, and on the side
 "piece" that counted as filling its leaf (a solid leaf out in the open, found by the bench at 1% of moves): pieces
 reaching less than 0.01 units past the plane are dropped now.
 
-A and B agree on 99.99% of moves (the rest are grazing contacts, which Quake's hull traces have too: A at 32 wide against
-hull 1 disagree on 0.07%, mostly clip brushes). A is a little faster per trace (251 ns against B's 276, hull 1 238),
-costs about 90 ms more at load (mean; 170 at most, e2m2) and 165 KB (mean). I made A the default method since you
-expect it to be more robust for Quake 1: it is Quake's own trace, with its behaviour on edges, corners and
-`startsolid`, and the walks found nothing for either.
+A and B agree on 99.99% of moves (the rest are grazing contacts, which Quake's hull traces have too: A at 32 wide
+against hull 1 disagree on 0.07%, mostly clip brushes). A is a little faster per trace (251 ns against B's 276, hull 1
+238), costs about 90 ms more at load (mean; 170 at most, e2m2) and 165 KB (mean). A is the method in use because the
+author expects it to be more robust for Quake 1: it is Quake's own trace, with its behaviour on edges, corners and
+`startsolid`.
 
-**Settings**: **Movement > Player Hitbox** (and a link from Debug > Tests):
+**Settings**: **Advanced Settings > Movement > Player Hitbox** (and a link from Debug > Tests):
 
 | Setting | cvar | Default | What |
 |---|---|---|---|
-| Width Against Walls | `vr_hull_width` | 16 (0 before config 51) | 0 Quake's 32, 8, 12, 16, 20, 24, 28, 32: against the world and brush models |
-| Method | `vr_hull_method` | 1 (Compiled Hull) | 0 Brush Sweep (B), 1 Compiled Hull (A) |
+| Width Against Walls | `vr_hull_width` | 16 | 0 Quake's 32, 8, 12, 16, 20, 24, 28, 32: against the world and brush models |
 | Doors, Lifts and Walls Too | `vr_hull_brushmodels` | 1 | off: brush models other than the world meet Quake's box |
 | Width Against Them | `vr_hull_ent_width` | -1 (Same as Walls) | 0 Quake's 32, or 8-32: against monsters, players, solid boxes |
-| (Monsters / Other Players / Solid Boxes) | (`vr_hull_monsters`, `_players`, `_boxes`: retired 2026-11-02) | - | the width holds against all, both ways |
 | Width Shots Hit | `vr_hull_hit_width` | 24 | 0 Quake's 32, or 8-28: the box shots and missiles hit |
+| Height Shots Hit: Your Head's | `vr_hull_hit_head` | 1 | the height of that box follows your head |
 | Prop Push Radius | `vr_box3d_player_radius` | 15 cm | the Box3D capsule that pushes loose props |
 
 Plus Hitbox Stats, Hitbox Approach and Random Walk (60 s) on the page, and Bench and Probe on Debug > Tests.
 
-Files: `Quake/vr/vr_hull.cpp` and `.hpp` (the brushes, both methods, the test aids), `Quake/world.c`
+Files: `Quake/vr/vr_hull.cpp` and `.hpp` (the brushes, the compiled trees, the test aids), `Quake/world.c`
 (`SV_ClipMoveToEntityQVR`, `SV_ClipMoveToBoxEntityQVR`, `moveclip_t`'s narrow boxes), `Quake/vr/vr_api.h`,
 `vr_cvars.inc`, `vr_menu.cpp` (Movement > Player Hitbox), `vr_trace.cpp` (lean), `vr_physics.cpp` and `vr_progs.cpp`
 (hooks).
@@ -239,12 +221,11 @@ Test aids (Debug > Tests; the approach and the walk also on the page):
 ### Kept for a reload of the same map (`vr_hull_keep`, 2026-10-06)
 
 The map's brushes and compiled hulls (the player's and the monsters' trees) are kept in memory when the map is left,
-under a hash of the world's content, and a load whose world hashes the same gets them back instead of building them:
-a death's reload (`restart`, the autosave's `load`), a changelevel back, the same map again (warden's
-`restart` 2.1 s to 0.4 s, ad_grendel's 1.3 s to 0.3 s). `vr_hull_keep` (default 1, Debug > Keep Hitboxes for Reloads) is how many maps are
-kept; 0 is off. A width changed in between is compiled again; external `.bsp` models' brushes and trees are made
-again. `vr_hull_keeptest` rebuilds everything from scratch and checks the hashes match. Details and numbers:
-the removed PROFILING_2026-10.md (git history), "Hull build, follow-up".
+under a hash of the world's content, and a load whose world hashes the same gets them back instead of building them: a
+death's reload (`restart`, the autosave's `load`), a changelevel back, the same map again (warden's `restart` 2.1 s to
+0.4 s, ad_grendel's 1.3 s to 0.3 s). `vr_hull_keep` (default 1, Debug > Keep Hitboxes for Reloads) is how many maps are
+kept; 0 is off. A width changed in between is compiled again; external `.bsp` models' brushes and trees are made again.
+`vr_hull_keeptest` rebuilds everything from scratch and checks the hashes match.
 
 ### Kept on disk (`vr_hull_cache`, 2026-10-07)
 
@@ -263,195 +244,36 @@ skips the per-point pass: vrstart's seven trees 10.5 s to 3.3 s waited (the same
 
 ## Numbers
 
-### Load and trace cost, and agreement with hull 1 (32 box), all 32 id1 maps
+Means over the 32 id1 maps (the tables a map at a time are in the log):
 
-`vr_hull_bench 20000 20`, `--exclusive`. "Agree": the 32-wide brush sweep and hull 1 end within 1 unit of each other.
-"Hull 1 sooner": hull 1 stops 1+ units earlier (8+ in brackets): clip brushes not recovered. "Brush sooner": the
-other way; almost all of them start inside thick solid where hull 1 has empty pockets that no player can reach (the
-bench starts moves wherever hull 1 is empty; at every one I checked, every point of the 32 box was inside hull 0's
-solid).
-
-| map | build ms (clips) | brushes | clip brushes | hull1 ns | brush32 ns | brush20 ns | agree % | hull1 sooner (8+) | brush sooner (startsolid) | narrow sooner |
-|---|---|---|---|---|---|---|---|---|---|---|
-| start | 35.0 (26.5) | 1397 | 45 | 229 | 356 | 323 | 100.00 | 0 (0) | 1 (0) | 0 |
-| e1m1 | 45.0 (36.8) | 1278 | 30 | 278 | 418 | 360 | 100.00 | 1 (0) | 0 (0) | 0 |
-| e1m2 | 43.3 (35.1) | 1392 | 33 | 248 | 362 | 332 | 99.58 | 4 (4) | 80 (87) | 0 |
-| e1m3 | 43.0 (33.3) | 1360 | 43 | 262 | 397 | 363 | 99.99 | 0 (0) | 2 (1) | 0 |
-| e1m4 | 57.3 (46.9) | 1469 | 83 | 384 | 387 | 361 | 99.94 | 2 (1) | 9 (9) | 0 |
-| e1m5 | 37.4 (29.5) | 1271 | 2 | 295 | 270 | 244 | 99.72 | 2 (2) | 55 (59) | 0 |
-| e1m6 | 21.2 (14.0) | 1085 | 8 | 174 | 279 | 257 | 99.98 | 0 (0) | 4 (5) | 0 |
-| e1m7 | 8.9 (6.4) | 383 | 10 | 138 | 181 | 168 | 99.99 | 2 (1) | 0 (0) | 0 |
-| e1m8 | 18.0 (14.4) | 648 | 59 | 144 | 241 | 213 | 100.00 | 1 (1) | 0 (0) | 0 |
-| e2m1 | 68.0 (57.7) | 1588 | 7 | 260 | 381 | 357 | 99.99 | 1 (1) | 1 (0) | 0 |
-| e2m2 | 74.3 (63.4) | 1741 | 47 | 308 | 443 | 410 | 99.97 | 4 (4) | 1 (0) | 0 |
-| e2m3 | 68.8 (58.7) | 1657 | 70 | 205 | 358 | 334 | 99.99 | 1 (0) | 1 (0) | 0 |
-| e2m4 | 69.3 (59.1) | 1672 | 58 | 276 | 352 | 322 | 99.99 | 0 (0) | 2 (0) | 0 |
-| e2m5 | 44.6 (36.1) | 1320 | 47 | 195 | 285 | 254 | 99.98 | 3 (2) | 0 (0) | 0 |
-| e2m6 | 39.2 (30.0) | 1518 | 34 | 208 | 285 | 260 | 100.00 | 1 (1) | 0 (0) | 0 |
-| e2m7 | 51.8 (41.6) | 1577 | 54 | 276 | 365 | 341 | 99.94 | 3 (2) | 10 (10) | 0 |
-| e3m1 | 62.6 (53.7) | 1293 | 23 | 213 | 334 | 321 | 99.91 | 4 (4) | 14 (17) | 0 |
-| e3m2 | 23.3 (17.1) | 994 | 2 | 185 | 264 | 237 | 100.00 | 1 (1) | 0 (0) | 0 |
-| e3m3 | 27.8 (21.0) | 1136 | 15 | 216 | 325 | 298 | 99.99 | 1 (1) | 1 (0) | 0 |
-| e3m4 | 55.6 (45.0) | 1634 | 11 | 214 | 349 | 312 | 99.99 | 0 (0) | 2 (0) | 0 |
-| e3m5 | 97.9 (85.9) | 1718 | 38 | 214 | 388 | 354 | 99.99 | 2 (2) | 0 (0) | 0 |
-| e3m6 | 45.6 (35.5) | 1732 | 15 | 183 | 270 | 249 | 99.48 | 6 (4) | 97 (100) | 0 |
-| e3m7 | 33.4 (25.3) | 1380 | 6 | 216 | 372 | 330 | 100.00 | 0 (0) | 0 (0) | 0 |
-| e4m1 | 44.2 (34.3) | 1424 | 19 | 471 | 364 | 326 | 99.97 | 0 (0) | 5 (2) | 0 |
-| e4m2 | 56.0 (48.1) | 1044 | 81 | 222 | 338 | 299 | 99.86 | 26 (19) | 1 (0) | 0 |
-| e4m3 | 45.8 (37.7) | 1175 | 72 | 249 | 359 | 332 | 99.98 | 3 (3) | 1 (0) | 0 |
-| e4m4 | 54.1 (45.7) | 1237 | 263 | 209 | 343 | 333 | 99.95 | 9 (7) | 0 (0) | 0 |
-| e4m5 | 38.5 (30.5) | 1105 | 69 | 200 | 297 | 268 | 100.00 | 1 (1) | 0 (0) | 0 |
-| e4m6 | 35.9 (29.4) | 903 | 22 | 248 | 297 | 271 | 99.98 | 1 (1) | 2 (0) | 0 |
-| e4m7 | 83.9 (71.8) | 1554 | 68 | 382 | 405 | 378 | 99.70 | 4 (4) | 56 (60) | 0 |
-| e4m8 | 44.7 (36.3) | 1167 | 83 | 201 | 289 | 272 | 99.97 | 3 (3) | 4 (5) | 0 |
-| end | 11.4 (8.0) | 376 | 0 | 126 | 216 | 192 | 100.00 | 0 (0) | 0 (0) | 0 |
-
-Mean over the 32 maps: build 46.4 ms, hull1 238 ns, brush32 330 ns (x1.39), brush20 302 ns (x1.27)
-
-### Random walk (stuck and fall-through)
-
-`vr_hull_walktest 90 11` on a fresh load of each map, `god; notarget`, at Quake's hull (32) and at 20 and 16 wide:
-about 90 seconds and 20000 units of running into walls, corners, stairs, slopes and ledges on each, and 16-19 drops
-somewhere random (half of them next to a door, lift, train or button). Nothing stuck in the map, nothing inside a
-wall, nothing outside the map.
-
-| map | width | frames | units walked | hops | stuck in the map | in monsters | embedded | outside |
-|---|---|---|---|---|---|---|---|---|
-| e1m1 | 32 | 5620 | 19164 | 17 | 0 | 0 | 0 | 0 |
-| e1m2 | 32 | 5624 | 23328 | 17 | 0 | 0 | 0 | 0 |
-| e1m3 | 32 | 5623 | 19882 | 17 | 0 | 0 | 0 | 0 |
-| e2m2 | 32 | 5623 | 12832 | 18 | 0 | 0 | 0 | 0 |
-| e3m3 | 32 | 5623 | 17288 | 18 | 0 | 0 | 0 | 0 |
-| e4m3 | 32 | 5625 | 18902 | 17 | 0 | 0 | 0 | 0 |
-| e4m7 | 32 | 5622 | 18839 | 18 | 0 | 0 | 0 | 0 |
-| e1m1 | 20 | 5436 | 21804 | 16 | 0 | 0 | 0 | 0 |
-| e1m2 | 20 | 5265 | 21243 | 17 | 0 | 0 | 0 | 0 |
-| e1m3 | 20 | 5623 | 18074 | 17 | 0 | 0 | 0 | 0 |
-| e2m2 | 20 | 5624 | 17912 | 18 | 0 | 0 | 0 | 0 |
-| e3m3 | 20 | 5624 | 19255 | 18 | 0 | 0 | 0 | 0 |
-| e4m3 | 20 | 5436 | 19854 | 18 | 0 | 0 | 0 | 0 |
-| e4m7 | 20 | 5461 | 20810 | 19 | 0 | 0 | 0 | 0 |
-| e1m1 | 16 | 5617 | 20002 | 18 | 0 | 0 | 0 | 0 |
-| e1m2 | 16 | 5017 | 21361 | 16 | 0 | 0 | 0 | 0 |
-| e1m3 | 16 | 5622 | 19454 | 16 | 0 | 0 | 0 | 0 |
-| e2m2 | 16 | 5622 | 18755 | 18 | 0 | 0 | 0 | 0 |
-| e3m3 | 16 | 5620 | 17648 | 18 | 0 | 0 | 0 | 0 |
-| e4m3 | 16 | 5388 | 17431 | 18 | 0 | 0 | 0 | 0 |
-| e4m7 | 16 | 5502 | 22446 | 19 | 0 | 0 | 0 | 0 |
-
-An earlier run (before the fix to Quake 2's fraction above) found the sloped-wall case in e4m3 at 20 wide. It also put
-the player inside a monster's box twice at 16 wide (an ogre in e1m2, a shambler in e2m2), never at 32. My guess, not
-checked: the player's box against entities stays 32 wide, so at 16 wide it reaches 8 units into walls, and through a
-thin wall or grate into a monster standing behind it. Round 2 narrows the box against entities too (above).
-
-### Round 2: both methods at 16 wide, all 32 id1 maps
-
-`vr_hull_bench 20000 16`, one `--exclusive` run. "B build": the brushes (both methods need them). "A build": compiling
-the world's hull for the 16 box on top of that. "A32 vs hull1": the hull compiled for Quake's own box against qbsp's
-hull 1 (within a unit along the move). "A16 vs B16": the two methods at 16 (moves more than a unit apart, and moves
-whose start one calls solid and the other not).
-
-| map | B build ms | A build ms (16) | A nodes (16) / hulls 1-2 clipnodes | A KB | hull1 ns | B16 ns | A16 ns | A32 vs hull1 % | A16 vs B16 % (apart, startsolid) |
-|---|---|---|---|---|---|---|---|---|---|
-| start | 35.4 | 86.9 | 8726 / 5326 | 173 | 227 | 305 | 267 | 99.99 | 100.00 (1, 0) |
-| e1m1 | 45.4 | 81.6 | 8476 / 5408 | 173 | 259 | 337 | 274 | 99.99 | 99.98 (4, 0) |
-| e1m2 | 43.8 | 91.2 | 9076 / 8148 | 173 | 254 | 312 | 276 | 99.56 | 99.94 (11, 0) |
-| e1m3 | 44.5 | 114.5 | 11306 / 5858 | 189 | 274 | 343 | 272 | 100.00 | 99.98 (4, 0) |
-| e1m4 | 60.8 | 120.1 | 12410 / 6948 | 284 | 381 | 333 | 278 | 99.94 | 100.00 (1, 0) |
-| e1m5 | 37.5 | 79.7 | 7810 / 5303 | 142 | 294 | 217 | 223 | 99.72 | 99.97 (6, 0) |
-| e1m6 | 19.3 | 47.2 | 4474 / 4152 | 77 | 175 | 230 | 230 | 99.98 | 100.00 (0, 0) |
-| e1m7 | 9.0 | 17.5 | 1894 / 1907 | 37 | 139 | 141 | 155 | 99.99 | 100.00 (1, 0) |
-| e1m8 | 18.2 | 32.6 | 3589 / 3120 | 56 | 138 | 174 | 162 | 100.00 | 99.99 (2, 0) |
-| e2m1 | 66.1 | 117.0 | 11522 / 6117 | 173 | 261 | 337 | 276 | 100.00 | 100.00 (0, 0) |
-| e2m2 | 76.2 | 169.5 | 15401 / 6710 | 284 | 310 | 342 | 301 | 99.98 | 100.00 (0, 0) |
-| e2m3 | 71.1 | 135.5 | 13580 / 7260 | 260 | 207 | 312 | 265 | 99.99 | 100.00 (1, 0) |
-| e2m4 | 66.9 | 117.4 | 11249 / 7702 | 173 | 264 | 280 | 260 | 99.98 | 99.99 (2, 0) |
-| e2m5 | 43.4 | 90.0 | 9374 / 6687 | 173 | 192 | 227 | 228 | 99.98 | 99.98 (3, 0) |
-| e2m6 | 41.4 | 111.9 | 11309 / 6161 | 173 | 214 | 240 | 262 | 100.00 | 100.00 (0, 0) |
-| e2m7 | 54.7 | 126.5 | 12129 / 6113 | 189 | 298 | 321 | 288 | 99.94 | 99.97 (6, 0) |
-| e3m1 | 60.6 | 84.2 | 8528 / 6170 | 173 | 218 | 292 | 249 | 99.90 | 99.97 (6, 0) |
-| e3m2 | 23.5 | 43.6 | 4004 / 3988 | 77 | 191 | 206 | 223 | 100.00 | 100.00 (1, 0) |
-| e3m3 | 27.7 | 64.7 | 6757 / 3996 | 116 | 217 | 272 | 271 | 99.99 | 99.99 (2, 0) |
-| e3m4 | 54.0 | 91.0 | 9828 / 7472 | 163 | 211 | 275 | 265 | 100.00 | 100.00 (1, 0) |
-| e3m5 | 100.4 | 156.4 | 14799 / 8081 | 260 | 211 | 330 | 250 | 100.00 | 100.00 (1, 0) |
-| e3m6 | 47.3 | 110.1 | 10270 / 6462 | 189 | 185 | 225 | 221 | 99.50 | 99.95 (9, 0) |
-| e3m7 | 34.5 | 86.3 | 8301 / 3905 | 163 | 204 | 315 | 264 | 100.00 | 100.00 (0, 0) |
-| e4m1 | 48.6 | 92.4 | 9086 / 5656 | 173 | 444 | 303 | 241 | 99.97 | 100.00 (0, 0) |
-| e4m2 | 40.1 | 65.6 | 7704 / 6035 | 126 | 218 | 280 | 258 | 99.88 | 100.00 (1, 0) |
-| e4m3 | 45.5 | 77.0 | 7991 / 6168 | 126 | 257 | 346 | 270 | 99.99 | 99.98 (3, 0) |
-| e4m4 | 56.1 | 110.9 | 11371 / 7446 | 189 | 224 | 296 | 244 | 99.95 | 100.00 (1, 0) |
-| e4m5 | 38.8 | 74.1 | 8513 / 7561 | 173 | 204 | 244 | 266 | 100.00 | 99.99 (2, 0) |
-| e4m6 | 37.2 | 55.7 | 6398 / 5486 | 116 | 238 | 239 | 261 | 99.99 | 99.98 (4, 0) |
-| e4m7 | 87.0 | 133.1 | 13257 / 7640 | 260 | 377 | 342 | 293 | 99.69 | 100.00 (1, 0) |
-| e4m8 | 43.4 | 77.0 | 8320 / 6157 | 173 | 201 | 242 | 266 | 99.96 | 100.00 (1, 0) |
-| end | 11.2 | 26.8 | 2951 / 2038 | 63 | 123 | 166 | 169 | 100.00 | 100.00 (1, 0) |
-
-Mean over 32 maps: B build 46.5 ms, A build 90.2 ms, A 165 KB, hull1 238 ns, B16 276 ns, A16 251 ns, A32 254 ns; A32 vs hull1 99.93%, A16 vs B16 99.99%; max A build 169.5 ms
-
-### Round 2: how close the box gets (vr_hull_approach)
-
-The gap from the player's centre to the surface it stopped at, straight on (45 degrees: the box's corner, x1.41).
-Both methods gave the same numbers.
-
-| what | Quake (32) | 16 | 20 |
+| | Load | Trace | Agreement |
 |---|---|---|---|
-| e1m1's walls round the start (worldspawn) | 16 | 8.00 | 10.00 |
-| a door (e1m2, `*2`) | 16 | 8.00 | 10.00 |
-| a grunt (the player moving; e1m1, e1m2) | 16 | 8.00 | 10.00 |
-| a dog moved into the player (e1m1) | 16 | 8.00 | 10.00 |
-| vrfiringrange's monster panels (`vr_spawnpanel.bsp`), their side and front | 16 | 8.00 | 10.00 |
-| the "dummy attacks" panel (`vr_panel_north.bsp`) | 16 | 8.00 | 10.00 |
-| a monster button (`vr_spawnbutton.bsp`) | 16 | 8.00 | 10.00 |
-| an explosive box (`misc_explobox`, a solid box) | 16 | 8.00 | 10.00 |
-| an item (`item_shells`: a trigger) | touched at 16 | touched at 16 | touched at 16 |
+| Quake's hull 1 (32) | - | 238 ns | - |
+| B at 16, the brush sweep | 46 ms | 276 ns | with A 99.99% of moves |
+| A at 16, the compiled hull | 90 ms more (170 at most) and 165 KB | 251 ns | A at 32 with hull 1 99.93%, mostly clip brushes |
 
-### Round 2: random walks at 16
+- Random walks at 32, 20 and 16 wide (`vr_hull_walktest`, 90 s on each of 7 maps): never stuck, embedded or outside the
+  map.
+- The gap from the player's centre to a wall, door, button, monster or explosive box is 8 units at 16 wide, from every
+  side, where Quake's is 16. Items are still touched at 16.
+- The server's traces took 0.015 ms a frame against 0.012 with hull 1.
 
-`vr_hull_walktest 90 11` with `god; notarget`, `vr_fixed_frames 1`, both methods, the entities at 16 too: 6481 frames
-and 12000-25000 units walked each, 16-20 hops (half of them next to doors, lifts, trains and buttons).
+## What was decided
 
-| map | A: stuck / in monsters / embedded / outside | B: the same |
-|---|---|---|
-| e1m1 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| e1m2 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| e1m3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| e2m2 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| e3m3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| e4m3 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
-| e4m7 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+1. **Width**: 16 (20 was the first suggestion). It puts you 0.3 m from walls and fits 16-unit gaps; those Quake's box
+   never passed are closed ("Holes").
+2. **Height**: 56 standing; lower when crouched or lying.
+3. **Against bodies**: the same width, both ways. Shots and missiles hit a 24-wide box; melee and splash go by distance;
+   item pickups keep Quake's 32 box.
+4. **Clip brushes**: the recovery's small residue is accepted.
+5. **Monsters**: their own boxes' widths, a setting for each class.
+6. **Method**: A, the compiled hull: it is Quake's own trace.
 
-(e1m2 and e2m2 again with the entities at 32, the first prototype's setup: 0 as well.)
+## Crouching
 
-### Round 2: the cost a frame
-
-e1m1, a 30 s random walk each, `vr_profile_detail 2`, `--exclusive`: the server's traces took 0.012 ms a frame with
-Quake's hull 1, 0.015 with B at 16 and 0.015 with A at 16 (29 traces and 66-73 hull traces a frame; physics 0.020 against
-0.021 ms). Neither method allocates while tracing; the builds do (at load, or when the width or method changes).
-
-## What to decide
-
-1. **Width.** 20 is my suggestion to try first (10 units from walls instead of 16: 0.38 m instead of 0.61 m). 16 fits
-   through 16-unit gaps and puts you 0.3 m from walls. 8 and 12 are there to try; below 16 the box is narrower than
-   many of Quake's gaps (bars, grates, windows) were made to stop.
-2. **Height.** Kept at hull 1's 56 standing; crouched, lower (2026-10-08: "Crouching" above). Before that: the same
-   machinery can make it follow the headset (crouching under things), but
-   QuakeC and the maps assume 56 in places (doorways, vents); a separate decision.
-3. **The player's box against monsters and players** (round 2): narrowed by default, the same width both ways
-   (Width Against Them, per category). Decided (round 21): shots and missiles hit a 24-wide box (Width Shots Hit);
-   melee and splash go by distance; item pickups keep Quake's 32 box.
-4. **Clip brushes.** Accept the heuristic's residue, or add the hull 1 fallback (a second trace).
-5. **Monsters.** Round 3 ("Monsters" below): per class (Movement > Monster Hitbox, on by default since 2026-09-30).
-6. **Method.** A (the compiled hull) is the default: Quake's own trace, a little faster, 90 ms more at load (170 at
-   most). B stays selectable for comparing.
-7. **On by default?** Decided (round 21, NOTES.md e1m1_2026-09-30_02-19-27, e1m3_2026-09-30_02-34-01): 16 wide with
-   the compiled hull is the default (config 51 moves a config's old 0 to 16). The load-time build (B's brushes and A's
-   hull: 137 ms on average, 257 at most on id's maps) could move to a worker thread before it is on by default.
-
-## Crouching (2026-10-08; always since 2026-11-11, its switch `vr_crouch_hull` retired)
-
-Your note (vrteleporters_2026-10-08_14-46-51): crouching in real life should get you through a small teleporter and any
-low opening, but the box stayed standing. Now, crouched, the box is lower: the same compiled-hull machinery as the width
-(method A, or B's sweep), with boxes of a few fixed heights, each compiled at the map's load beside the standing one.
+The author's note (2026-10-08): crouching in real life should get you through a small teleporter and any low opening.
+Crouched, the box is lower: the same compiled-hull machinery as the width, with boxes of a few fixed heights, each
+compiled at the map's load beside the standing one.
 
 - **When.** Each client move (`vr_server.cpp`) measures your eyes over your feet (the headset; standing, the mock's 1.7 m
   is 55.5 units, 1.3 m 42.9, 1.0 m 33.5). Your eyes under one of the crouched heights (the lowest `vr_crouch_height`, 36;
@@ -463,10 +285,11 @@ low opening, but the box stayed standing. Now, crouched, the box is lower: the s
   that fits; if none fits you keep yours: standing up under the tunnel you stay at 36 until you walk out. Halfway into
   a 48-high teleporter, standing up gives the 44 box (the opening's room), not the standing one.
 - **What it changes.** Your box against the map and brush models (`moveBox`, Quake's 32 width with `vr_hull_width` 0),
-  against monsters, players and solid boxes both ways (`entBox`, `touchBox`), and what shots and missiles hit
-  (`hitBox`: no higher than the crouched box, besides your head, `vr_hull_hit_head`); the client's lean recentring
+  against monsters, players and solid boxes both ways (`entBox`, `touchBox`), and what shots and missiles hit (`hitBox`:
+  no higher than the crouched box, besides your head, `vr_hull_hit_head`); the client's lean recentring
   (`playerBoxFits`), and a teleporter's crossing (`vr_portals.cpp` takes your box from `moveBox`). Triggers and items
-  still touch Quake's box (`absmin`/`absmax`), and monsters' sight still looks at Quake's eye height (`view_ofs`).
+  still touch Quake's box (`absmin`/`absmax`), and monsters' sight looks at your real eyes (`vr_crouch_sight` 1; 0: at
+  Quake's eye height, `view_ofs`).
 - **Monsters' aim.** QuakeC sees it as `.vrbits0` bit 23 (`QVR_VRBITS0_CROUCHED`). Their bullets (`VR_Crate_ShotAim`)
   aim no higher than 60% of the lowest crouched height over your feet (21.6 units: Quake's aim at your origin passes
   you at 35.7 from a grunt 250 units away): behind waist-high cover the bullets hit the cover. Missiles aim at your
@@ -483,19 +306,19 @@ Settings (Movement > Player Hitbox > Crouching):
 | Heights Above It | `vr_crouch_step` | 8 | 0 (that one only), 4, 8, 12 |
 | Crouch Status | `vr_crouch_status` | | your eyes' height, your box's (0 standing), whether you could stand |
 
-**Lying down** (`vr_prone`, 2026-11-07; archive/ROUND24.md, "Lying down and crawling"): your eyes under `vr_prone_eye` (18)
-over your feet, the box is `vr_prone_height` (24: the lowest the clip recovery is grown for) and stays so until your eyes
-are 2 over it *and* the lowest crouched box fits (then the crouch's own rise). The same `crouchBox` slot, so moveBox,
-entBox, touchBox, hitBox and the trees (an extra 16x24 one) follow; QC sees `.vr_prone` (no jumps). Settings: Player
-Hitbox > Lying Down; `vr_prone_status`; test `Misc/quakevr/prone_test.py <agent>`.
+**Lying down** (`vr_prone`, 2026-11-07; archive/ROUND24.md, "Lying down and crawling"): your eyes under `vr_prone_eye`
+(18) over your feet, the box is `vr_prone_height` (16) and stays so until your eyes are 2 over it *and* the lowest
+crouched box fits (then the crouch's own rise). The same `crouchBox` slot, so moveBox, entBox, touchBox, hitBox and the
+trees (one extra size) follow; QC sees `.vr_prone` (no jumps). Settings: Player Hitbox > Lying Down; `vr_prone_status`;
+test `Misc/quakevr/prone_test.py <agent>`.
 
 Tests: `Misc/quakevr/teleporters/crouch_test.sh <agent>` in vrteleporters' crouching room (east of the hub: a 40-high
 tunnel, a 48-high gap, cover 32 and 48 high, a 48x48 teleporter pair); `vr_crouch_test <n>` (Debug > Tests > Crouch
-Shots, `vr_crouch_test.qc`): a grunt ahead fires n bullets as it aims them.
+Shots, `vr_crouch_test.cpp`): a grunt ahead fires n bullets as it aims them.
 
-## Monsters (round 3: their own widths against walls)
+## Monsters
 
-NOTES.md vrclimb_2026-09-30_00-58: "smaller hitboxes also for the enemies so that they actually match their models a bit
+The author (2026-09-30): "smaller hitboxes also for the enemies so that they actually match their models a bit
 better. Right now they're quite large."
 
 ### Which of a monster's boxes matters where
@@ -549,13 +372,13 @@ frame: ad_tears' 40 x 88 and 28 x 56 stalled the game 1.4-2.1 s each. Off (0): t
 2026-11-26): a map load waits for the map's brushes and the player's boxes' trees (standing, crouched, lying: posted
 together at beforeLoad, built at once on the pool within `vr_hull_build_mb`); the monsters' sizes (those the spawned map
 asked for) are then made the same way, in one job on the pool, one after another, each usable as soon as it is made,
-monsters moving with Quake's hull meanwhile (as above). A player's box is never in a job, so play never waits for a
-tree (loadprof2 deferred the crouched and lying ones too: a crouch right after a cold load waited for its tree, 8.6 s
-on a Quest 3's ad_sepulcher; his call: a pause in play is worse than a longer load). `developer 1`'s `hull: a 16x36
+monsters moving with Quake's hull meanwhile (as above). A player's box is never in a job, so play never waits for a tree
+(loadprof2 deferred the crouched and lying ones too: a crouch right after a cold load waited for its tree, 8.6 s on a
+Quest 3's ad_sepulcher; the author's call: a pause in play is worse than a longer load). `developer 1`'s `hull: a 16x36
 trace waited ...` stays as the guard. While a load waits a second or more, the loading panel (headset and window,
-`vr_load_panel`) shows what is being built ("Building collision for crouching (3 of 6)") and a bar driven by the
-builds' own progress (each tree's brushes grown, then its top's units built, each worth its share of the split).
-Off (0): the monsters' trees waited for by the load too.
+`vr_load_panel`) shows what is being built ("Building collision for crouching (3 of 6)") and a bar driven by the builds'
+own progress (each tree's brushes grown, then its top's units built, each worth its share of the split). Off (0): the
+monsters' trees waited for by the load too.
 
 Files: `vr_hull.cpp` (the classes, `monsterWidth`, `moveBox`/`entBox`/`touchBox`/`footprint`, the trees by size,
 `vr_mhull_walktest`), `sv_move.c` (`SV_CheckBottom`: `VR_HullFootprint`), `world.c` (`VR_HullNarrowsAgainst` takes the
@@ -579,75 +402,24 @@ that box's centre (the piece, its brush); `vr_hull_probe [entity]` takes a monst
 
 Every player weapon, missile (FLYMISSILE and BOUNCE: nails, rockets, grenades, the hook, thrown weapons and props),
 melee blow and shove meets the model. What doesn't: splash damage (`T_RadiusDamage`, the distance to the box's centre;
-`CanDamage`'s rays to the origin), the headbutt (`client.qc` ~2676: `findradius` 30 around the head, loose on purpose),
+`CanDamage`'s rays to the origin), the headbutt (`client.cpp`: `findradius` 30 around the head, loose on purpose),
 the Hipnotic proximity grenade (MOVETYPE_TOSS: `VR_HitModelMoveFlags` lets only FLYMISSILE and BOUNCE through, and
 letting TOSS through would also switch explosive boxes and grabbable weapons, which are TOSS bounding boxes), Box3D's
 own contact reports for flung props (`vr_box3d.cpp`: a convex hull of the monster's first frame, turned by yaw),
 Mjolnir's chain lightning choosing its target by box, telefrags and the power shield (by design). Made precise now
-(cheap): striking a corpse with a hand or what it holds (`VR_Corpse_StrikeFrame`, `combat.qc`: its two traces take
-`MOVE_HITMODEL_MELEE`, so a hand passing a live monster's box without touching its model finds the corpse behind).
-
+(cheap): striking a corpse with a hand or what it holds (`VR_Corpse_StrikeFrame`, `combat.cpp`: its two traces take
 ### Numbers
 
-`vr_mhull_walktest` (Monster Hitbox page: Monster Walk, Monster Patrol) on 24 id maps (e1m1-e1m6, e2m1-e2m6, e3m1-e3m5,
-e4m1-e4m7), fresh loads, `god; notarget`, three settings: **off** (Quake's hulls), **box** (on, Its Box: the default
-widths), **narrow** (on, every hull 1 class 16 and every hull 2 class 32, bodies and ledges at those widths too: the
-risky end). Random walk: each monster's AI stopped and `movetogoal` (16 units a tenth of a second) sent to a floor spot
-96-384 units away in a random direction, a new one on arrival or after 8 s, 60 s a map. Patrol: their own AI, 45 s a
-map. Stuck: 2-second spells moving under 16 units; drops: 20 units lower in a tenth of a second; in solid: tenths of a
-second their box (as they move with it) is in something; goals: spots reached of those given.
-
-Random walk (off / box / narrow; the widths against walls in the second column):
-
-| Class (monsters) | Walls | Stuck | Drops | In solid | Goals reached |
-|---|---|---|---|---|---|
-| Ogre (192) | 64 / 40 / 32 | 430 / 363 / 309 | 37 / 49 / 43 | 54 / 2 / 5 | 51% / 62% / 63% |
-| Zombie (192) | 32 / 32 / 16 | 898 / 828 / 759 | 0 / 0 / 3 | 6608 / 6609 / 6609 | 54% / 56% / 56% |
-| Fiend (108) | 32 / 32 / 16 | 189 / 167 / 136 | 372 / 373 / 145 | 604 / 598 / 598 | 71% / 73% / 72% |
-| Grunt (102) | 32 / 24 / 16 | 110 / 89 / 93 | 16 / 16 / 16 | 3 / 0 / 0 | 72% / 75% / 75% |
-| Knight (96) | 32 / 24 / 16 | 90 / 104 / 52 | 0 / 11 / 7 | 3 / 2 / 1 | 73% / 75% / 76% |
-| Scrag (94) | 32 / 24 / 16 | 249 / 190 / 180 | 0 / 0 / 0 | 1236 / 778 / 11 | 65% / 66% / 66% |
-| Death Knight (90) | 32 / 24 / 16 | 124 / 96 / 86 | 37 / 22 / 22 | 0 / 0 / 2 | 71% / 73% / 74% |
-| Spawn (54) | 32 / 24 / 16 | 131 / 118 / 93 | 60 / 54 / 62 | 0 / 15 / 0 | 74% / 73% / 75% |
-| Enforcer (48) | 32 / 28 / 16 | 153 / 136 / 82 | 0 / 0 / 0 | 1 / 1 / 8 | 62% / 61% / 60% |
-| Rotfish (32) | 32 / 32 / 16 | 18 / 23 / 11 | 0 / 0 / 0 | 11 / 11 / 5 | 85% / 82% / 88% |
-| Vore (25) | 64 / 64 / 32 | 116 / 99 / 37 | 121 / 76 / 26 | 338 / 352 / 1 | 51% / 56% / 70% |
-| Rottweiler (21) | 32 / 24 / 16 | 19 / 23 / 16 | 0 / 0 / 0 | 8 / 1 / 0 | 74% / 73% / 73% |
-| Shambler (15) | 64 / 64 / 32 | 20 / 25 / 40 | 13 / 11 / 11 | 0 / 0 / 0 | 61% / 58% / 72% |
-| All (1069) | | 2547 / 2261 / 1894 | 656 / 612 / 335 | 8866 / 8369 / 7240 | 65% / 68% / 69% |
-
-Zombies, fiends and rotfish keep Quake's width at "box" (their boxes are 32; some zombies' are 24); the differences
-there are the other monsters around them. Most zombie "in solid" are the crucified ones, in their walls on purpose; the
-fiends' are the same in all three. Off, ogres are "in solid" because hull 2 puts their feet 2 units into the floor
-(they move anyway, as traces starting in solid do); scrags fly into walls with hull 1 (their origins embedded in the
-world: 1140 / 751 / 6). Walkers' origins were never in a wall, and nothing ended outside the map, in any of the three.
-
-Patrol (their own AI; corners reached, off / box / narrow): every class reached the same corners within 1-5 (Ogre, 35
-patrolling: 171 / 174 / 174; Fiend 31: 273 / 272 / 273; Grunt 42: 151 / 151 / 151; Knight 30: 175 / 176 / 176; Death
-Knight 33: 181 / 181 / 181; Scrag 23: 118 / 119 / 120; the rest 0-78 each, equal), no drops in any, stuck the same or
-fewer (ogres 87 / 50 / 57; shamblers 5 / 5 / 21 at narrow), in solid fewer (ogres 11705 / 900 / 900: hull 2's floor
-overlap again).
-
-Cost: the monsters' hulls at Its Box take 186 ms to compile on average when a map loads (361 ms at most, maps with all
-three sizes), 312 KB (568 KB at most); narrow (one size besides the player's) 84 ms and 138 KB. A trace costs what the
-player's does (Quake's own `SV_RecursiveHullCheck`). With the setting off: nothing compiled, one test a move.
-
-### What to decide
-
-1. **On by default?** The numbers say Its Box is as safe as Quake's hulls: goals reached 65% to 68%, stuck 11% fewer,
-   drops about even (656 to 612; knights 0 to 11, death knights 37 to 22, vores 121 to 76), patrols the same. The cost
-   is the load, 186 ms more on average. My suggestion: on, at Its Box, once you've watched ogres and grunts along walls
-   and in corridors in VR (the visual risk: arms and weapons sticking out of the box now go into walls a little, as
-   they already do at corners). The enforcer's 28 could round down to 24 to share the grunts' hull (a third of the load).
-2. **Narrower than their boxes** (a class below Its Box): there to try; at 16/32 the walks were fine too (fewer stuck,
-   fewer drops), but a dog or a fiend at 16 puts half its body into walls, and bodies meet the narrower box.
-3. **Height.** Kept at Quake's (56, 88): a dog's box is 40 tall but it still can't go under 56. Following the box's
-   height is one more setting away, but maps were made for 56 and 88.
+On 24 id maps (`vr_mhull_walktest`; Quake's hulls against "Its Box"), monsters sent to random spots reached 68% of them
+where Quake's hulls gave 65%, were stuck 11% less often and dropped off ledges about as often (612 against 656).
+Patrolling on their own AI, every class reached the same corners. The hulls took 186 ms to compile on average when a map
+loads (361 at most) and 312 KB. Narrower widths (16 and 32) also walked well, but put half of a dog's or a fiend's body
+into walls. The table is in the log. The height is kept at Quake's 56 and 88, because maps were made for them.
 
 ## Holes: gaps Quake's box never fit, closed at load (`vr_hull_holes`, 2026-11-21)
 
-Your note (2026-11-21): grates, gates, pillars and lifts let the player and monsters pass or fall through since the
-boxes got narrower. The compiled hulls are exact for the narrower box, so a 16-wide box really does fit between bars
+The author's note (2026-11-21): grates, gates, pillars and lifts let the player and monsters pass or fall through since
+the boxes got narrower. The compiled hulls are exact for the narrower box, so a 16-wide box really does fit between bars
 24 apart, where Quake's 32 box never did. `Quake/vr/vr_hull_holes.cpp` (`addHoles`, run at the end of `build`) adds
 invisible blocker brushes there. They go into the compiled trees only: hull 0, shots, sight, drawing and the navmesh
 input don't have them.
@@ -671,16 +443,16 @@ input don't have them.
 - **Cost and caching.** The search runs on the pool (`hull holes` site), over a 64-unit grid of the solids over x
   and y; the checks and the brush models run on it too. The blockers are part of the map's brushes, so
   they are kept for a reload (`vr_hull_keep`) and are inside the disk-cached trees. `keyOf` mixes in `holesKey` (the
-  setting and the entity string), with `buildVersion` 3.
+  settings and the entity string).
 - **Setting.** Movement > Player Hitbox > Close Gaps Quake's Box Never Fit (`vr_hull_holes`, 1). It takes effect at the
   next map load.
 - **Debug view.** Debug > Show Gap Blockers (`vr_hull_holes_show`; `vr_hull_holes_show_range` 1024) draws them
   round you as translucent boxes: the world's cyan, between the world and a brush model yellow, a brush model's own
   magenta (where it is now), and the ones dropped because Quake's box reaches them red. The counts float in front of
   you. Scene `brushholes_show`. Since holes2 the world's over a fall are green, and the diagonal ones are drawn turned.
-- **holes2 (2026-11-22): the misses closed, the limits tunable.** Your note: "a few that I can still fall through".
-  Four more searches; every blocker they add is kept only where hull 1 shows Quake's box can't reach into it (the
-  drop test above, now "Quake's box less the reach on every side meets the blocker", the same shape the census tests):
+- **Four more searches** (holes2, 2026-11-22; the author: "a few that I can still fall through"); every blocker they add
+  is kept only where hull 1 shows Quake's box can't reach into it (the drop test above, now "Quake's box less the reach
+  on every side meets the blocker", the same shape the census tests):
   - *Diagonals* (`vr_hull_holes_diag` 1): between two upright prisms with a face turned in x and y (slanted bars,
     turned grates, a round hole's wedges, a turned wall; not rocks' or arches' pieces), along both 45-degree lines,
     under 45.25 (32 x 1.414: for parallel faces at any angle that is exactly where Quake's box stops fitting). The
@@ -699,10 +471,8 @@ input don't have them.
   `holes_rebuild` and loads it, one player only): `vr_hull_holes_max` 32 (wider kept only where hull 1 says so; with
   brush models never past 32), `vr_hull_holes_min` 8, `vr_hull_holes_wide` 48, `vr_hull_holes_diag`, `_models`,
   `_vert` 1 (Movement > Player Hitbox); `vr_hull_holes_cells` 64 (tests a slanted pair), `vr_hull_holes_cell` 2,
-  `vr_hull_holes_reach` 2 (Debug, beside Show Gap Blockers). `holesKey` has them all; `buildVersion` 4.
-- **Report a miss:** Debug > Print My Position (`viewpos`) gives the place. (The old `vr_hull_holes_mark`, which also
-  dumped the solids and gaps round you into `quakevr/hull_holes_marks.txt`, is gone since fbmisc1123: his verdict, the
-  mark "isn't meaningful"; the file stays as the record of past marks.)
+  `vr_hull_holes_reach` 2 (Debug, beside Show Gap Blockers).
+- **Report a miss:** Debug > Print My Position (`viewpos`) gives the place.
 - **Aids.** On Debug > Tests > Player Hitbox:
   - `vr_hull_holes_census`: counts, time, and whether Quake's box reaches into any of the world's own blockers on a
     17-point-a-side lattice. Its `HOLECENSUS|...` line has the same numbers.
@@ -711,27 +481,26 @@ input don't have them.
 - **Test map.** `maps/vrbrushholes` (`Misc/quakevr/make_vrbrushholes_map.py`) has a grate over a pit, a bar gate (a
   shut func_door), a lift held up with 20-unit slots, and a row of pillars; since holes2 also a diagonal grate (bars
   turned 45 degrees, 30 apart across them: 42 along x and y), a louvred grate (bars at z -8..0 with 48-unit gaps, one
-  at z -16..-8 under each: 20 from above) and two func_walls 24 apart. Its checklist scenes are `brushholes_grate`,
+  at z -16..-8 under each: 20 from above) and two func_walls 24 apart. Its scenes are `brushholes_grate`,
   `_gate`, `_lift`, `_pillars`, `_diag`, `_louvre` and `_walls`. `vr_hull_holes_test` has 27 checks (on and off);
   since backlog1122 it also has Quoth start's drain copied (the `drain` checks: a frame round a 32 x 32 hole).
-- **backlog1122 (2026-11-22): a hole exactly Quake's box's width.** Your mark in Quoth's `start` (-0.2, 2273.8, -392):
-  you fell through a ground decoration, a frame of 8-wide bars round a 32 x 32 hole over a 16-high pit. Two misses:
-  the line test took gaps *under* the limit (32), so a gap of exactly 32 was never a blocker, though Quake's box only
-  bridges it (hull 1 is solid there, the clip brush recovery didn't fill it); and at a wider limit (your 46) the
-  hole's blocker was merged with a neighbour's that Quake's box reaches, and the merged box was dropped whole. Now a
-  model's own gaps count up to the limit itself (hull 1's check as before; with brush models still under 32, the line
-  test alone there), and a dropped merged box is put back as its pieces, each checked on its own and the kept ones
-  merged again (`splitDropped`). `buildVersion` 5.
-- **backlog1122d (2026-11-22): a lift's corner, and doors' blockers.** Your mark on vrbrushholes (580, 36): the lift's
+- **A hole exactly Quake's box's width** (2026-11-22). In Quoth's `start` (-0.2, 2273.8, -392) the author fell through a
+  ground decoration, a frame of 8-wide bars round a 32 x 32 hole over a 16-high pit. Two misses: the line test took gaps
+  *under* the limit (32), so a gap of exactly 32 was never a blocker, though Quake's box only bridges it (hull 1 is
+  solid there, the clip brush recovery didn't fill it); and at a wider limit (46) the hole's blocker was merged with a
+  neighbour's that Quake's box reaches, and the merged box was dropped whole. Now a model's own gaps count up to the
+  limit itself (hull 1's check as before; with brush models still under 32, the line test alone there), and a dropped
+  merged box is put back as its pieces, each checked on its own and the kept ones merged again (`splitDropped`).
+- **A lift's corner, and doors' blockers** (2026-11-22). On vrbrushholes (580, 36) the lift's
   slots east and north were each blocked, but the 20 x 20 square between them was not (no pair faces across it: the
   plat's corner is diagonal to the shaft's) and a 16 box fell down there. A blocker is space no point of Quake's box
   was ever in, so it can count as a solid: `crossCorners` pairs each blocker with a brush model with the solids near
-  it (both ways, along x and y; the line test alone, as those pairs) and adds the gaps under the limit. Your mark on
-  DM1 (431.5, 1344): the grate's two middle bars are func_doors that sink into the floor, and their blockers were
+  it (both ways, along x and y; the line test alone, as those pairs) and adds the gaps under the limit. On
+  DM1 (431.5, 1344) the grate's two middle bars are func_doors that sink into the floor, and their blockers were
   found against each door's whole travel as a box, in the world's tree, so they stayed standing in the opened way.
   Now a door's pairs use its closed box and their blockers go in the door's own tree (`Solid::attach`), moving with
   it; lifts keep their whole travel (the shaft's slots stay shut wherever the plat is). `vr_hull_holes_test` has a
-  lift-corner check (29 on and off) and, on dm1, the grate shut and opened (`brushholes_dm1`). `buildVersion` 6.
+  lift-corner check (29 on and off) and, on dm1, the grate shut and opened (`brushholes_dm1`).
 
 Census (`vr_hull_cache 0`, a low-impact run, so the times are rough):
 
@@ -774,5 +543,3 @@ demand-filled.
 
 Checks: `vr_hull_preloadtest` compares traces against freshly built trees without filling the cache;
 `vr_hull_audit 1` prints the preparation's counts, bytes and time; `vr_startup_times` includes the phase.
-(`Misc/quakevr/hull_preload_test.py`, which ran both over several maps, was removed 2026-10-09 with the perf_suite
-scripts it built on; git history.) The full report, `HULL_PRELOAD_20261005.md`, was removed 2026-10-06 and is in git history.

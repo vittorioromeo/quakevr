@@ -1,18 +1,16 @@
 # Making a release
 
-One script builds, checks, packages and publishes a release of Quake VR: UNLEASHED:
-`Misc\release\make_release.ps1` (PowerShell, Windows). It uses the branch that is checked out (no branch name is
-written in it). Everything it writes goes under `out\release\<version>\` (git-ignored). From Git Bash,
-`bash Misc/release/make_release.sh ...` runs the same script. The version released is the repository's `VERSION` file
-("Versions" below).
+The current guide to making and publishing a release, for the maintainer. One script builds, checks, packages and
+publishes a release of Quake VR: UNLEASHED: `Misc\release\make_release.ps1` (PowerShell, Windows). It uses the branch
+that is checked out (no branch name is written in it). Everything it writes goes under `out\release\<version>\`
+(git-ignored). From Git Bash, `bash Misc/release/make_release.sh ...` runs the same script. The version released is the
+repository's `VERSION` file ("Versions" below).
 
 ## Branches
 
-Since 2026-10-10:
-
 | Branch | What |
 |---|---|
-| `vr-ironwail` | staging: all work lands here, and releases are made from it |
+| `next` | staging: all work lands here, and releases are made from it |
 | `master` | the release branch (GitHub's default): it moves only at releases, always to the commit of the last final release |
 | `quakevr-old` | the original Quake VR, never touched |
 
@@ -21,7 +19,7 @@ create`: `git push origin "v<version>^{commit}:refs/heads/master"`, never forced
 branch). Prereleases, rehearsals, drafts and `-NoDraft` releases never move it (`PUBLISH.txt` gives the command for a
 draft once it is published). Because it is never forced, `master` must be an ancestor of the commit released: the
 checks stop the release **before building** when it is not (someone committed to `master` directly, e.g. on GitHub):
-merge `origin/master` into `vr-ironwail`, push, release again; or `-NoReleaseBranch` to release without moving it and
+merge `origin/master` into `next`, push, release again; or `-NoReleaseBranch` to release without moving it and
 move it by hand later. If `master` diverges between the checks and the push, the script stops with `STOPPED (master)`
 after publishing and prints the merge to run instead ("If it stops"). `-CheckOnline` reports whether `master` holds the
 release (read only) and prints the fast-forward when it is behind.
@@ -38,14 +36,14 @@ make_release.ps1 -Bump patch -Publish -Final -RunTests          # 3. the release
 `-Version x.y.z -BumpVersion`, or neither to release `VERSION` as it is.) Step 3 runs, stopping at the first failure:
 
 1. **Checks** (nothing changed yet): the tree is clean, HEAD is on its upstream or ahead of it (not diverged), the tag
-   and the GitHub release don't exist yet, `gh auth status`, the tools, no tuned value left unpromoted (`-TunablesCfg`), the notes are edited (no DRAFT line), the test
-   worktree holds this commit's files, `origin/master` is an ancestor of HEAD ("Branches"), the Quake for the smoke
-   launch (below).
+   and the GitHub release don't exist yet, `gh auth status`, the tools, no tuned value left
+   unpromoted (`-TunablesCfg`), the notes are edited (no DRAFT line), the test worktree holds this commit's files,
+   `origin/master` is an ancestor of HEAD ("Branches"), the Quake for the smoke launch (below).
 2. **Tests** (`-RunTests`, "Tests before publishing"): the headless suite in parallel lanes (a beta: its smoke
    profile); a failure stops here.
 3. **VERSION** (with `-Bump`/`-BumpVersion`): `VERSION` = the new version, committed alone ("Version x.y.z"), locally.
-4. **Build and check** ("What the script does"): engine, QuakeC, package, installer, their self-tests, the zip against
-   the allowlist, latest.json, the packaged installer's install, the smoke launch.
+4. **Build and check** ("What the script does"): engine and game code, package, installer, their self-tests, the zip
+   against the allowlist, latest.json, the packaged installer's install, the smoke launch.
 5. **Push the branch** to its upstream when HEAD is ahead of it (the version commit): a fast-forward, never forced.
    Nothing leaves the PC before the build and its checks passed.
 6. **Tag** `v<version>` (annotated) and push the tag alone.
@@ -81,7 +79,7 @@ uploaded is `release-body.md`: the notes plus the files' sizes and SHA-256.
 ### Tests before publishing
 
 `-RunTests` runs `Misc\release\run_test_suite.py` before anything is built: the Misc\quakevr test scripts that give a
-verdict (41: reloading, melee, carry and grabs, parry, throws, teleporter chase, stealth, the update notice, the OpenXR
+verdict (50: reloading, melee, carry and grabs, parry, throws, teleporter chase, stealth, the update notice, the OpenXR
 runtime choice...; `python Misc\release\run_test_suite.py --list`), in parallel lanes (`-TestJobs N`; default by the
 CPU count, at most 4; TESTING.md, "The release suite: lanes and profiles") through the kit's headless mock headset, on
 a **kit worktree** holding this commit's files: `-TestAgent <name>` (or `QVR_TEST_AGENT`; default this
@@ -100,13 +98,13 @@ handful of core gameplay tests (pickup_mag, reload_eject, throw_spin, mapgun_pic
 With multiple lanes, the beta runner splits the checklist into independent groups. The first group validates
 the whole list. Each group checks its requested scene IDs against the verdicts, including explicit skips.
 A scene which starts a generated scene reports the original file ID. The summary counts each group separately.
-The scenario harness seeds server randomness with 7 for reproducibility. Set `SCENARIO_CHECK_SEED=0` to explore clock-seeded behaviour.
-Use `-TestJobs 1` for a continuous run through all scenes in one process. The full profile always keeps that run.
+The scenario harness seeds server randomness with 7 for reproducibility. Set `SCENARIO_CHECK_SEED=0` to explore
+clock-seeded behaviour. Use `-TestJobs 1` for a continuous run through all scenes in one process. The full profile
+always keeps that run. `-TestProfile full` runs everything for a beta too.
 
 The release log shows elapsed time at each step. For Android native build timings, the first two columns of
 `build-android-release/.ninja_log` are start and finish in milliseconds. Check the last `libquakevr.so` row
 for the ThinLTO link. Reusing the build directory keeps the linker's `lto-cache` across releases.
-`-TestProfile full` runs everything for a beta too.
 
 ### Beta 10 timing baseline
 
@@ -151,11 +149,11 @@ the update check's feed) never serves it; its own feed is
 `make_release.ps1 -Version 1.1.0-beta.1 -BumpVersion -Publish -NoDraft` publishes it as a prerelease (`-Final` refuses
 one), then checks that it is a published prerelease and not Latest (`gh release list`; nothing edited) and runs the
 online check against its own feed (step 10's checks). `-CheckOnline` does the same for a prerelease. A prerelease's own
-`QuakeVR-Setup.exe` (and its `qvr-setup`) reads its own tag's feed first, then Latest's (`InstallerSettings.DefaultFeedUrls`:
-the build's informational version, `/p:Version`, has the suffix; a final release reads Latest's alone), so a plain run
-installs that prerelease; another build points at it with `QVR_SETUP_FEED` or `qvr-setup install --feed`. The game's
-update notice still reads Latest's feed only (a prerelease game is told about the next final release). GitHub notifies
-the repository's release watchers of a published prerelease too.
+`QuakeVR-Setup.exe` (and its `qvr-setup`) reads its own tag's feed first, then Latest's
+(`InstallerSettings.DefaultFeedUrls`: the build's informational version, `/p:Version`, has the suffix; a final release
+reads Latest's alone), so a plain run installs that prerelease; another build points at it with `QVR_SETUP_FEED` or
+`qvr-setup install --feed`. The game's update notice still reads Latest's feed only (a prerelease game is told about the
+next final release). GitHub notifies the repository's release watchers of a published prerelease too.
 
 **The Quest APK** (from 1.2.0-beta2): `-Apk build` builds the release APK from the release's commit, after the version
 commit (`Android/release_apk.sh build`: Release, `QVR_RELEASE`, ThinLTO, not debuggable, signed with the release key
@@ -184,7 +182,8 @@ Before publishing, install the release the way a player gets it, without GitHub 
    It writes `out\release\<v>-local\`, whose `latest.json` points at `http://127.0.0.1:8517/<file>` (`-LocalPort` to
    change it). Never upload those assets. Its `hdtextures` still points at the hosted pack on GitHub ("Support files"
    below: the local server does not have it), so ticking HD textures downloads the real 0.6 GB; `-Textures <zip>`
-   serves a copy locally instead, `-NoTextures` leaves it out (the installer then downloads its built-in pack, the same hosted zip).
+   serves a copy locally instead, `-NoTextures` leaves it out (the installer then downloads its built-in pack, the same
+   hosted zip).
 2. With `-RunInstaller` it then runs `Misc\release\test_local_release.ps1`: a small server (`qvr-setup serve`, its own
    window, 127.0.0.1 only) serves `assets\`, and the built `QuakeVR-Setup.exe` starts with
    `--feed http://127.0.0.1:8517/latest.json --sandbox %TEMP%\QuakeVR-test-<v>-<time>`. A yellow **TEST FEED /
@@ -221,9 +220,9 @@ reports them):
 | `ericw_source` | `ericw-tools-2.0.0-alpha11-qvr2-src.zip` (86,890,419 bytes, `assets-2026-11-17`) | the release notes' "Source of ericw-tools' light.exe" link (GPL-3: the package ships the fork's `light.exe`) |
 | `ericw_win64` | `ericw-tools-2.0.0-alpha11-qvr2-win64.zip` (13,330,209 bytes, `assets-2026-11-17`) | the in-game Download ericw-tools (its only URL: `vr_relight_tool.cpp` pins it separately); the package takes the same binaries from `Tools\ericw-tools` (committed, its README.md) |
 
-**Adding the fork's qvr2 zips to `assets-2026-11-17`** (before the first release, test build or push of a branch whose game
-pins them: until they are up, the in-game download fails and the release notes' source link is dead; the package's own
-`light.exe` is unaffected). The files, their list and the exact commands are in `F:\QVR-Work\lightgrid\publish`
+**Adding the fork's qvr2 zips to `assets-2026-11-17`** (before the first release, test build or push of a branch whose
+game pins them: until they are up, the in-game download fails and the release notes' source link is dead; the package's
+own `light.exe` is unaffected). The files, their list and the exact commands are in `F:\QVR-Work\lightgrid\publish`
 (`PUBLISH.txt`). The fork's source first (a plain push, no force), then the two zips beside qvr1's:
 
 ```powershell
@@ -241,7 +240,8 @@ The `gh api` line must print the sizes and `sha256:` digests of `support_assets.
 nothing from it: `package-quakevr.ps1` and `make_release.ps1` take the fork's `light.exe` and DLLs from the repo's
 `Tools\ericw-tools` (or `QVR_ERICW_TOOLS`; they warn if the `light.exe` they find is not the fork). Its source
 branch must be public first: the fork's `qvr-fast` branch and `2.0.0-alpha11-qvr2` tag pushed to
-https://github.com/vittorioromeo/ericw-tools (Tools/ericw-tools/README.md names it). Keep `assets-2026-10-08`'s ericw-tools files: older game builds pin them.
+https://github.com/vittorioromeo/ericw-tools (Tools/ericw-tools/README.md names it). Keep `assets-2026-10-08`'s
+ericw-tools files: older game builds pin them.
 
 - By default the script writes latest.json's `hdtextures` from that file (the hosted URL first, then each `-UrlBase`
   that is not GitHub's or local, with the support tag), and links the source zip from the release notes. Before a
@@ -273,8 +273,8 @@ https://github.com/vittorioromeo/ericw-tools (Tools/ericw-tools/README.md names 
 (`assets-*`, `textures-*`) never is.** `https://github.com/vittorioromeo/quakevr/releases/latest/download/latest.json`
 is the installer's first feed and the game's update check's only one (Quake/vr/vr_update.cpp): it serves the Latest
 release's `latest.json`. A support release marked Latest has no `latest.json`, so both get a 404 there: the game shows
-no update notice, and the installer's HD textures broke this way once. When you create a support release, untick "Set as the
-latest release" (`gh release create ... --latest=false`); if one was marked by mistake,
+no update notice, and the installer's HD textures broke this way once. When you create a support release, untick "Set as
+the latest release" (`gh release create ... --latest=false`); if one was marked by mistake,
 `gh release edit v<version> --repo vittorioromeo/quakevr --latest` puts the game release back.
 
 **The Latest guard** does it after every `-Publish -Final` (and `-CheckOnline`): it lists the releases
@@ -296,21 +296,20 @@ server), then in the game `vr_update_url http://127.0.0.1:<port>/latest.json; vr
    / `QVR_QUAKE_DIR`; without one the launch is skipped with a warning. Its paks are linked (or copied) into
    `out\release\<version>\checks\smoke`, never uploaded; nothing is written into the Quake folder. For `-RunTests`, a
    kit worktree at the commit to release (`-TestAgent`, "Tests before publishing").
-2. **Commit and push** the branch you release from (`vr-ironwail`, "Branches"; the script reads the current branch and
-   its upstream, and moves `master` itself). The tree must be clean (tracked files): the build names its commit. Commits not pushed
-   yet are pushed by `-Publish` (a fast-forward, after the checks). **His tuned values promoted first:** the script
-   stops before building when his `quakevr/tunables.cfg` (`-TunablesCfg`, default his checkout's; absent: a warning) has
-   a value `vr_tunables.inc` does not, and prints each one and the `tune_promote.py` command; commit the result and run
-   again. `-AllowUnpromotedTunables` releases without them (a deliberate local-only tweak; printed loudly). `-Local`
-   and `-DryRun` only warn.
+2. **Commit and push** the branch you release from (`next`, "Branches"; the script reads the current branch and
+   its upstream, and moves `master` itself). The tree must be clean (tracked files): the build names its commit. Commits
+   not pushed yet are pushed by `-Publish` (a fast-forward, after the checks). **The author's tuned values promoted
+   first:** the script stops before building when their `quakevr/tunables.cfg` (`-TunablesCfg`, default their
+   checkout's; absent: a warning) has a value `vr_tunables.inc` does not, and prints each one and the `tune_promote.py`
+   command; commit the result and run again. `-AllowUnpromotedTunables` releases without them (a deliberate local-only
+   tweak; printed loudly). `-Local` and `-DryRun` only warn.
 3. **Pick the version** ("Versions" below): `-Bump patch|minor|major` computes it from `VERSION` (a prerelease bumps to
    the release it leads to: `1.1.0-rc.1` patch or minor is `1.1.0`); `-Version x.y.z -BumpVersion` names it. Either
    commits `VERSION` alone ("Version x.y.z"; the tree must be otherwise clean) after the tests, before the build.
    Without them the script releases `VERSION` as it is; a `-Version` other than `VERSION`'s without `-BumpVersion`
    stops it.
 4. **Draft the notes**: `make_release.ps1 -DraftNotes -Bump patch`, edit `out\release\<v>\release-notes.md`, delete its
-   DRAFT line ("The release notes"). For the first release (the ~1900 commits since the local-only `v0.8.2` tag)
-   rewrite it rather than trim it.
+   DRAFT line ("The release notes").
 5. **Dry run**: `make_release.ps1 -Bump patch -Publish -Final -RunTests -DryRun`: the read-only checks and the
    numbered list of commands. Fix every `PROBLEM` line (warnings in a dry run).
 6. **Release**: the same without `-DryRun` ("One command"). It takes the tests' hour plus a few minutes; read
@@ -321,20 +320,21 @@ server), then in the game `vr_update_url http://127.0.0.1:<port>/latest.json; vr
 **Without `-Final`** (the older route, a draft first): `make_release.ps1 -Publish` creates a **draft**; check it on
 https://github.com/vittorioromeo/quakevr/releases and publish it there (or `gh release edit v1.0.0 --repo
 vittorioromeo/quakevr --draft=false --latest`), then `make_release.ps1 -Version 1.0.0 -CheckOnline` (the Latest guard
-and the online check). `-NoDraft` publishes at once without the checks after it (a prerelease: with them, against its own feed). The installer's only feed,
-`https://github.com/vittorioromeo/quakevr/releases/latest/download/latest.json`, serves a release only once it is
-published, not a prerelease, and marked Latest. Without `-Publish` nothing leaves the PC (build and check only).
+and the online check). `-NoDraft` publishes at once without the checks after it (a prerelease: with them, against its
+own feed). The installer's only feed, `https://github.com/vittorioromeo/quakevr/releases/latest/download/latest.json`,
+serves a release only once it is published, not a prerelease, and marked Latest. Without `-Publish` nothing leaves the
+PC (build and check only).
 
 ## What the script does
 
 | Step | What |
 |---|---|
-| Preconditions | the version (`-Version`, default `VERSION`'s) is `x.y.z` or `x.y.z-suffix` (a prerelease) and `VERSION`'s (else `-BumpVersion`/`-Bump` commits it after the tests, refusing an older one); the tree is clean; HEAD is on the current branch's upstream or ahead of it (fetched first; ahead: pushed by `-Publish`/`-PushTag`, diverged: a problem); the tag `v<version>` is not on another commit, here or on the remote; the remote is `-Repo` (default `vittorioromeo/quakevr`, the installer's feeds); with `-Final`, the remote's `master` (`-ReleaseBranch`) is an ancestor of HEAD or missing ("Branches"); `gh` is installed and logged in (`gh auth status`, `-DryRun` too), and has no release of that tag (and, `-DryRun`/`-Final`, what is Latest now); the notes are not a DRAFT (`-Publish`); the test worktree (`-RunTests`); the Quake for the smoke launch (`-QuakeDir`, `QVR_QUAKE_DIR`, else `qvr-setup detect`); CMake with Visual Studio's clang-cl (`Misc\quakevr\qvr_paths.py cmake`: QVR_CMAKE, else Visual Studio's), the .NET SDK of `Installer\global.json`, Python, fteqcc (`-Fteqcc`, `FTEQCC`, `Tools\fteqcc\fteqcc64.exe`, `PATH`). Without `-Publish`/`-PushTag` the ones only publishing needs (upstream, gh, ericw source) are warnings; `-DryRun` turns every problem into a warning |
+| Preconditions | the version (`-Version`, default `VERSION`'s) is `x.y.z` or `x.y.z-suffix` (a prerelease) and `VERSION`'s (else `-BumpVersion`/`-Bump` commits it after the tests, refusing an older one); the tree is clean; HEAD is on the current branch's upstream or ahead of it (fetched first; ahead: pushed by `-Publish`/`-PushTag`, diverged: a problem); the tag `v<version>` is not on another commit, here or on the remote; the remote is `-Repo` (default `vittorioromeo/quakevr`, the installer's feeds); with `-Final`, the remote's `master` (`-ReleaseBranch`) is an ancestor of HEAD or missing ("Branches"); `gh` is installed and logged in (`gh auth status`, `-DryRun` too), and has no release of that tag (and, `-DryRun`/`-Final`, what is Latest now); the notes are not a DRAFT (`-Publish`); the test worktree (`-RunTests`); the Quake for the smoke launch (`-QuakeDir`, `QVR_QUAKE_DIR`, else `qvr-setup detect`); CMake with Visual Studio's clang-cl (`Misc\quakevr\qvr_paths.py cmake`: QVR_CMAKE, else Visual Studio's), the .NET SDK of `Installer\global.json`, Python. Without `-Publish`/`-PushTag` the ones only publishing needs (upstream, gh, ericw source) are warnings; `-DryRun` turns every problem into a warning |
 | Tests | `-RunTests`: `run_test_suite.py <agent> --build` ("Tests before publishing"); then the version commit (`-Bump`/`-BumpVersion`) |
-| Source checks | `qvr_checks statics`, `qvr_checks qc_precedence`, `qvr_checks release_qc` (the `-DQVR_NO_TESTS` QC compiles clean), `fgdgen.py --check` (as `build.sh`) |
-| Release code | the preset `release-dist` defines `QVR_RELEASE` (CMakePresets.json, vr.cmake; its version is `VERSION`'s, checked against `-Version`): the tuning constants (`vr_tunables.inc`) constexpr with their defaults folded in, and no live tuning (no `tune`, Tunables page or `tunables.cfg`; CODE_STYLE.md, "Settings and the config"). After the build the exe is refused if it holds `tune_reset` or `tunables.cfg` (a development exe left by an incremental build). The author's tuned values reach a release only as defaults: `Misc/quakevr/tune_promote.py <his tunables.cfg>` on a worker's tree, committed; the script's checks stop on one not promoted (`tune_promote.py <file> --check --quiet`: exit 2). `cmake --preset release -DQVR_RELEASE=ON` (another folder: `-B build/win-relcode`) builds the release code without a version (a check that it compiles) |
+| Source checks | `qvr_checks statics`, `fgdgen.py --check` (as `build.sh`) |
+| Release code | the preset `release-dist` defines `QVR_RELEASE` (CMakePresets.json, vr.cmake; its version is `VERSION`'s, checked against `-Version`): the tuning constants (`vr_tunables.inc`) constexpr with their defaults folded in, and no live tuning (no `tune`, Tunables page or `tunables.cfg`; CODE_STYLE.md, "Settings and the config"). After the build the exe is refused if it holds `tune_reset` or `tunables.cfg` (a development exe left by an incremental build). The author's tuned values reach a release only as defaults: `Misc/quakevr/tune_promote.py <their tunables.cfg>` on a worker's tree, committed; the script's checks stop on one not promoted (`tune_promote.py <file> --check --quiet`: exit 2). `cmake --preset release -DQVR_RELEASE=ON` (another folder: `-B build/win-relcode`) builds the release code without a version (a check that it compiles) |
 | Engine + game code | `python Misc\quakevr\qvr_paths.py build release-dist`: CMake + Ninja, the preset release-dist (ThinLTO, `QVR_RELEASE`, `QVR_NO_TESTS`) into `build\win-release-dist` (incremental; `-Rebuild` for a clean one); `Tools/qvr_checks` built the same way (its own CMake project) |
-| Package | `Windows\package-quakevr.ps1 -Dist out\release\<v>\package\QuakeVR -NoZip -Version "<v> (<date> <hash>)"`: the allowlist (tracked files under `quakevr\`, less development data, plus progs.dat), the engine files, the relighting tools, ericw-tools' light.exe, `manifest.json` |
+| Package | `Windows\package-quakevr.ps1 -Dist out\release\<v>\package\QuakeVR -NoZip -Version "<v> (<date> <hash>)"`: the allowlist (tracked files under `quakevr\`, less development data; the game code is in the exe, no progs.dat is shipped), the engine files, the relighting tools, ericw-tools' light.exe, `manifest.json` |
 | Installer | `dotnet publish` of `QuakeVR.Installer`, Release, win-x64, self-contained, single file (native libraries inside, compressed), `/p:Version=<version>`; fails if anything but `QuakeVR-Setup.exe` (and its .pdb) is left beside it; then the installer's self-tests (`tests\QuakeVR.Installer.SelfTest`) |
 | Shipped cache | `Misc\release\make_shipped_cache.py` (after the installer, as it needs the Quake folder; `-SkipShippedCache` skips it, a warning): the packaged `ironwail.exe` loads vrcalibration, vrtutorial and vrstart one at a time (`-prepare -preparemaps <map>`, a copy of the package's `quakevr` under `checks\shipped_cache`, an empty `vr_cache_dir`), and their hull trees and light grids go into the package's `quakevr\cache_shipped` with its `index.txt` (CACHES.md, "The shipped cache": ~183 MB, ~80 MB in the zip); `write-package-manifest.ps1` runs again. The Quest gets them with the game's files (Setup's Quest step) |
 | Assets | `Misc\quakevr\make_release.py`: `QuakeVR.zip` (zipped from the package after checking every file against the manifest), `QuakeVR-Setup.exe`, `-Textures` / `-EricwSource` copies and `-Assets` if given, and `latest.json` (schema 1, the installer's `ReleaseFeed`; `hdtextures` the hosted pack of `support_assets.json` by default) |
@@ -352,8 +352,9 @@ and `checks\` (the self-tests' scratch, the harness's install and pages, the smo
 One source of truth: the `VERSION` file at the repository's root, one line, `MAJOR.MINOR.PATCH` (semantic versioning),
 a prerelease as `MAJOR.MINOR.PATCH-beta.N` (or `-rc.N`). Every build reads it:
 
-- the engine (`Quake\vr\qvr_buildinfo.cmake`, into `qvr_buildver.h`; `vr.mk` for the Makefile build): `VR_Version` ("1.0.0", the menus' corner label) and `VR_BuildVersion`
-  (the console's "Quake VR" line, the Advanced Settings page's last line, crash reports, saves);
+- the engine (`Quake\vr\qvr_buildinfo.cmake`, into `qvr_buildver.h`; `vr.mk` for the Makefile build): `VR_Version`
+  ("1.0.0", the menus' corner label) and `VR_BuildVersion` (the console's "Quake VR" line, the Advanced Settings page's
+  last line, crash reports, saves);
 - the installer (`Installer\Directory.Build.props`): `QuakeVR-Setup.exe`'s file and assembly version (its window's
   footer, "Installer 1.0.0");
 - a package made by hand (`Windows\package-quakevr.ps1`, `write-package-manifest.ps1`): `manifest.json`'s version;
@@ -361,13 +362,13 @@ a prerelease as `MAJOR.MINOR.PATCH-beta.N` (or `-rc.N`). Every build reads it:
 
 **Dev and release builds.** Every build is a dev build except the release script's: `VR_BuildVersion` reads
 `1.0.0-dev (2026-10-07 afd53921)` (the commit's date and short hash, `-dirty` with uncommitted changes), and the menus'
-corner label "Quake VR: UNLEASHED - v1.0-dev" (the "-dev" fainter). The release script builds with
-`/p:QvrReleaseVersion=<VERSION>` (the build refuses one that is not `VERSION`'s): `1.0.0 (2026-10-07 afd53921)` and
+corner label "Quake VR: UNLEASHED - v1.0-dev" (the "-dev" fainter). The release script builds the
+CMake preset `release-dist` (`QVR_RELEASE`; its version is `VERSION`'s): `1.0.0 (2026-10-07 afd53921)` and
 "v1.0"; `manifest.json` and `latest.json` carry the same text, the installer's version is `1.0.0`, and the annotated
 tag `v1.0.0` records it. Between releases `VERSION` names the last release (or the one being prepared): a dev build's
 `-dev` plus its commit tell it apart.
 
-**The corner label** (`vr_menu_version`, Options > Advanced Settings > HUD and Menus > Menu: "Version Label")
+**The corner label** (`vr_menu_version`, Advanced Settings > HUD and Menus > Menu > Version Label)
 shows `vMAJOR.MINOR` while PATCH is 0 ("v1.0", "v1.1") and the whole version otherwise ("v1.0.1", "v1.1.0-beta.1").
 
 **When to bump** (in the release's own commit: `-Bump patch|minor|major`, or `-Version x.y.z -BumpVersion`):
@@ -381,8 +382,8 @@ shows `vMAJOR.MINOR` while PATCH is 0 ("v1.0", "v1.1") and the whole version oth
 - **Prereleases** (`1.0.0-beta.1`, `-beta.2`, `-rc.1`): test builds of the version named; GitHub marks them as
   prereleases. The final release drops the suffix (1.0.0-rc.2 to 1.0.0).
 
-The first Ironwail-based release is **1.0.0** (decided 2026-10-08): the old Quake VR's tags reached v0.8.2, and UNLEASHED
-is the release called finished, so it starts at 1.0.0 rather than below it.
+The first Ironwail-based release is **1.0.0** (decided 2026-10-08): the old Quake VR's tags reached v0.8.2, and
+UNLEASHED is the release called finished, so it starts at 1.0.0 rather than below it.
 
 ## What an update replaces
 
@@ -397,21 +398,22 @@ Setup started over an install opens on the Update screen (`qvr-setup update` fro
 - **Marking a file as a program file** means shipping it: `Windows\package-quakevr.ps1`'s allowlist (git-tracked files
   under `quakevr\`, less `$devOnly`, plus `$generated`; the engine's exe, DLLs, pak and pdb; `$toolFiles`; ericw-tools'
   files) writes it into `manifest.json`. So:
-  - **never ship a file the game writes** (the paths in `quakevr\.gitignore`: `ironwail.cfg`, `*.sav`, `checklist_ticks.txt`,
-    `retro_overrides.txt`, `bodycal\`, `relit_custom\`, `cache\`...): it would become a program file, replaced by every
-    update. Settings the release changes go in the shipped defaults (`vr_defaults.cfg`, `quakevr.cfg`), which the player
-    is not meant to edit;
+  - **never ship a file the game writes** (the paths in `quakevr\.gitignore`: `ironwail.cfg`, `*.sav`,
+    `checklist_ticks.txt`, `retro_overrides.txt`, `bodycal\`, `relit_custom\`, `cache\`...): it would become a program
+    file, replaced by every update. Settings the release changes go in the shipped defaults (`vr_defaults.cfg`,
+    `quakevr.cfg`), which the player is not meant to edit;
   - a shipped file the player edited anyway, or the player's own file at a path a new release starts shipping, is copied
     into `<QVR>\backups\<date> update\` (listed with its SHA-256 in `backup.json`) before it is replaced;
   - a file dropped from the allowlist is removed from installs at their next update (kept when the player changed it).
 - **The relight's inputs** (`MaintenancePlanner.IsRelightInput`): `quakevr\tools\ericw-tools\*`,
   `quakevr\tools\vispatch\*` and `quakevr\relight_textures.cfg`. A release that changes one of them (or a new HD pack)
-  makes the update ask the game for the first-start relight again (players who chose it at install); otherwise none. If a
-  release changes the relight in the engine itself (light's options, the settings hashed in `.relight` notes), the game's
-  batch notices per map when the player relights; add a file to the list above only if the installer must force it.
+  makes the update ask the game for the first-start relight again (players who chose it at install); otherwise none. If
+  a release changes the relight in the engine itself (light's options, the settings hashed in `.relight` notes), the
+  game's batch notices per map when the player relights; add a file to the list above only if the installer must force
+  it.
 - **HD textures:** install.json records the pack's SHA-256; an update downloads the pack only when the target's
-  (`latest.json`'s `hdtextures`, else the built-in pin) differs. Bumping the pinned pack (above, "Support files") is what
-  makes updates fetch it.
+  (`latest.json`'s `hdtextures`, else the built-in pin) differs. Bumping the pinned pack (above, "Support files") is
+  what makes updates fetch it.
 - **Versions:** the order is MAJOR.MINOR.PATCH, then the prerelease (`1.0.0-rc.1` < `1.0.0`; `beta.9` < `beta.10`), then
   the build's date: `manifest.json`'s version text must keep the `x.y.z (<date> <hash>)` form the script writes.
 - **Check before publishing:** install the previous release into a sandbox, then
@@ -425,8 +427,9 @@ Setup started over an install opens on the Update screen (`qvr-setup update` fro
 - `-DryRun` builds, commits, pushes and tags nothing; its only `gh` calls read (`auth status`, `release view`,
   `release list`). Without `-Publish` or `-PushTag` nothing leaves the PC.
 - Pushes are the tag, the branch when HEAD is ahead of its upstream, and (`-Final`, after the release is created)
-  `master` to the tag: fast-forwards only, never forced, after the build and its checks. A re-run with the same version reuses a tag already on HEAD and stops if the tag is on another
-  commit or the GitHub release exists (finish that one with `-CheckOnline`, or delete it on GitHub first).
+  `master` to the tag: fast-forwards only, never forced, after the build and its checks. A re-run with the same version
+  reuses a tag already on HEAD and stops if the tag is on another commit or the GitHub release exists (finish that one
+  with `-CheckOnline`, or delete it on GitHub first).
 - The online check installs into `out\release\<v>\checks\online-<time>\sandbox` only (no registry, shortcuts in the
   sandbox, Quake only read).
 - Nothing is deleted: an earlier `out\release\<version>\` is moved aside to `<version>.old-<time>` (delete those

@@ -1,4 +1,4 @@
-"""Melee audit (docs/vr-port/MELEE_AUDIT_1211.md): the armed humanoids' swings from vr_meleeaudit_log lines.
+"""Melee audit (docs/vr-port/archive/MELEE_AUDIT_1211.md): the armed humanoids' swings from vr_meleeaudit_log lines.
 
 Usage: python swings.py <kind>=<log> [...] [--sheet out.png --guard out.png --shots <dir with <kind>/ folders>]
 

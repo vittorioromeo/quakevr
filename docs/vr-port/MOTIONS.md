@@ -1,16 +1,18 @@
 # Motion takes: the motion recorder
 
-The melee (swords, weapons used as clubs, fists, parries, bashes, shoves) keeps reading some real motions as
-the wrong thing. The motion recorder lets you record takes of your own motions in the headset, each labelled with
-what it should do ("expected slash", "no hit", ...), in front of the melee recording room's central training dummy. Played back in
-the mock headset against the same dummy, the takes test the melee code: each should register what its label
-says, and the "no hit" ones nothing.
+The guide to the motion recorder and the melee evaluation (current), for whoever records takes or tunes the melee. The
+melee (swords, weapons used as clubs, fists, parries, bashes, shoves) can read a real motion as the wrong thing. The
+recorder lets you record takes of your own motions in the headset, each labelled with what it should do ("expected
+slash", "no hit", ...), in front of the melee recording room's central training dummy. Played back in the mock headset
+against the same dummy, the takes test the melee code: each should register what its label says, and the "no hit" ones
+nothing.
 
 - `Quake/vr/vr_motion.cpp`: recording, the take file, the menu's helpers (`vr_motion.hpp`, `vr_motion_take.hpp`).
 - `Quake/vr/vr_motion_play.cpp`: playback and evaluation.
 - `Quake/vr/vr_motion_review.cpp`: reviewing the takes in the game (the Review Takes page, the ghost, the verdicts'
   file); `vr_motion_child.cpp`: its re-evaluation in a second copy of the game.
-- `QC/vr_motion.qc`: what the QC tells the recorder (the melee's events, striking points and parry state).
+- `Quake/game/vr_motion.cpp`: what the game code tells the recorder (the melee's events, striking points and parry
+  state).
 - Takes: `quakevr/motions/<label>_<YYYY-MM-DD_HH-MM-SS>.csv`: your own data, like `notes/`: not in git, not in
   the package.
 
@@ -48,7 +50,7 @@ that must do nothing: wiggles, weak or slow swings, reloading, aiming, walking w
 dummy. **Other** is for anything else: say what it is with `vr_motion_note "..."` in the console (it goes into
 every take's header until you clear it: `vr_motion_note ""`).
 
-**The dummy's attacks** (`vr_dummy_attacks 1`, or the existing Dummy Attacks setting) are off unless you turn them on, and off again at every
+**The dummy's attacks** (`vr_dummy_attacks 1`) are off unless you turn them on, and off again at every
 map load. With them on, your takes can hold real parries and counters (a counter bash is a `parrybash`); the take
 says so (`dummy attacks: on`) and records each of its blows, and its replays have the dummy strike at the same
 moments. Takes that should not depend on the dummy (all the categories but Parry Bash and Other) are best recorded
@@ -83,12 +85,11 @@ with them off.
 | Other | `other` | anything else (`vr_motion_note`) | |
 
 The poses the evaluation reads, each server frame of the replay's labelled part (phase `rec`): the guard is `guard` >= 0
-(QC `VR_Bash_Stance`: the weapon's line level, across and in front, `VR_Parry_Blocks`: the bash's stance, and what a blow
-with no line is parried by), crossed empty arms `parry_arms` (`VR_Parry_ArmsCrossed`). Expected Guard Pose needs one of
-them in at least half of those frames; Not Guard Pose neither in any, nor any melee event. A weapon's parry of a blow
-with a line (QC `vr_dirparry.qc`) has no pose to record: it is your weapon across that blow's way, where they meet
-(test 78). The categories keep their ids (`parry_pose`...) so his takes keep their labels; until 2026-11-03 the replay
-also tested each hand towards the target (columns `m_parry`, `o_parry`: gone).
+(QC `VR_Bash_Stance`: the weapon's line level, across and in front, `VR_Parry_Blocks`: the bash's stance, and what a
+blow with no line is parried by), crossed empty arms `parry_arms` (`VR_Parry_ArmsCrossed`). Expected Guard Pose needs
+one of them in at least half of those frames; Not Guard Pose neither in any, nor any melee event. A weapon's parry of a
+blow with a line (QC `vr_dirparry.cpp`) has no pose to record: it is your weapon across that blow's way, where they meet
+(test 78). The categories keep their ids (`parry_pose`...) so the takes already recorded keep their labels.
 
 ### Decapitation takes
 
@@ -110,16 +111,17 @@ rules as if it killed (QC `VR_Decap_Judge`, the same tests `VR_Decap_Blow` makes
 | `kind slash` | the melee's call: slash, stab, pommel |
 | `- refused (a stab)` | why not, when it doesn't behead |
 
-How to record: Firing Range, the sword (or the axe), Motion Recorder > Category **Decapitation** (Detail: the slash's
-direction) for cuts across the dummy's neck that should take its head off; **No Decapitation** (Detail: stab, pommel,
-hilt, flat, slow, body, shoulder) for blows at the head and neck (or just below) that must not: a stab into the neck, the
-pommel or the hilt on the head, the blade's flat slapped against the neck, a slow cut, a cut at the chest or the
-shoulder. Several of each, at different angles and speeds, one- and two-handed. The verdicts (`expect.cfg`):
-**Decapitation** passes if a blow beheads (`decap/yes`); **No Decapitation** if a blade blow lands and none beheads
-(`decap/no`, never `decap/yes`). With another weapon (fists, a gun) the take is N/A. `vr_motion_eval decapitation_*`
-and `vr_motion_eval no_decapitation_*` evaluate them; the table's `events` column has each blow's detail: the data to
-set the rules by (a range of slash or tilt angles, the edge rather than the flat). Against a monster that can lose its
-head (`target <classname>`) the blows are judged the same way (it loses its head only if the blow also kills it).
+How to record: the Melee Recording Room, the sword (or the axe), Motion Recorder > Category **Decapitation** (Detail:
+the slash's direction) for cuts across the dummy's neck that should take its head off; **No Decapitation** (Detail:
+stab, pommel, hilt, flat, slow, body, shoulder) for blows at the head and neck (or just below) that must not: a stab
+into the neck, the pommel or the hilt on the head, the blade's flat slapped against the neck, a slow cut, a cut at the
+chest or the shoulder. Several of each, at different angles and speeds, one- and two-handed. The verdicts
+(`expect.cfg`): **Decapitation** passes if a blow beheads (`decap/yes`); **No Decapitation** if a blade blow lands and
+none beheads (`decap/no`, never `decap/yes`). With another weapon (fists, a gun) the take is N/A. `vr_motion_eval
+decapitation_*` and `vr_motion_eval no_decapitation_*` evaluate them; the table's `events` column has each blow's
+detail: the data to set the rules by (a range of slash or tilt angles, the edge rather than the flat). Against a monster
+that can lose its head (`target <classname>`) the blows are judged the same way (it loses its head only if the blow also
+kills it).
 
 ### Neck snap takes
 
@@ -200,12 +202,12 @@ armed (`vr_input.cpp` asks `motion::stickClick` first), so it never reaches the 
 also in the middle of a two-handed grip. Press to start and press to end (not hold), so the thumb is free during
 the motion.
 
-**Other record buttons** (2026-09-30, "the thumbstick can be annoying to press"): `vr_motion_button` (Advanced Settings >
-Motion Recorder, Record Button) also picks A, B, X, Y, either grip, or a combination: hold B (Y) and pull the
-main (off) trigger. Whichever it is, while armed it is the recorder's: its key never reaches the game (A: no jump; B,
-Y: no weapon change; X: no reload; a grip: no grab), and a press it took has its release taken too (`vr_input.cpp` asks
-`motion::button` for every button). For a combination the face button alone does nothing, and the trigger pulled
-without it fires as usual. Y at the mouth still records a voice note. The HUD's prompt names the button ("armed: slash
+**Other record buttons** (the author: "the thumbstick can be annoying to press"): `vr_motion_button` (Advanced Settings
+> Motion Recorder, Record Button) also picks A, B, X, Y, either grip, or a combination: hold B (Y) and pull the main
+(off) trigger. Whichever it is, while armed it is the recorder's: its key never reaches the game (A: no jump; B, Y: no
+weapon change; X: no reload; a grip: no grab), and a press it took has its release taken too (`vr_input.cpp` asks
+`motion::button` for every button). For a combination the face button alone does nothing, and the trigger pulled without
+it fires as usual. Y at the mouth still records a voice note. The HUD's prompt names the button ("armed: slash
 #4 (hold B, pull the main trigger)"). A take recorded with a grip bound keeps that grip out of its rows (`m_grip` 0 too),
 so a replay never grabs with it.
 
@@ -237,7 +239,7 @@ meaning).
 | `origin0` | the player's world origin at `t` = 0 |
 | `target` | the nearest monster at `t` = 0: classname, entity number, targetname, origin, angles, box |
 | `dummy attacks` | `on`: the training dummy was striking back at some moment of the take (`vr_dummy_attacks`, the firing range's button; archive/ROUND21.md, "Dummy attacks"). Its blows are the `strike` events, and a replay has it strike exactly then. Not written when it wasn't |
-| `dummy` | when the target is the training dummy: `vr_dummy_type` (its enemy: 0 grunt .. 18 electric eel, 19.. Dawn of the Machine's, QC/vr_dummy_types.qc), `vr_dummy_health`, `vr_dummy_gore`, `vr_dummy_gib`, `vr_dummy_regen`. Playback stands the dummy as that enemy, of that health, before placing the take (both are in `settings` too; a take without them: a grunt, of a grunt's health) |
+| `dummy` | when the target is the training dummy: `vr_dummy_type` (its enemy: 0 grunt .. 18 electric eel, 19.. Dawn of the Machine's, Quake/game/vr_dummy_types.cpp), `vr_dummy_health`, `vr_dummy_gore`, `vr_dummy_gib`, `vr_dummy_regen`. Playback stands the dummy as that enemy, of that health, before placing the take (both are in `settings` too; a take without them: a grunt, of a grunt's health) |
 | `melee settings` | every `vr_melee_*`, `vr_bash*`, `vr_shove*`, `vr_parry*`, `vr_deflect*`, `vr_headbutt*` cvar |
 | `settings` | every archived `vr_*` setting (`name=value`, spaces as `_`) and `host_maxfps`: what playback sets again |
 | `weapon settings` | the weapon offsets (`vr_wofs_*`) of the empty hand's slot and of the weapons in the hands as the take is saved |
@@ -328,7 +330,7 @@ The melee's state (QC, the last server frame):
 | Column | |
 |---|---|
 | `parry_arms` | crossed empty arms would parry |
-| `guard` | the bash's guard held now (`VR_Bash_Guard`: the hand, 0 off, 1 main, -1 none) |
+| `guard` | the bash's guard held now (`VR_Bash_Stance`: the hand, 0 off, 1 main, -1 none) |
 | `guard_hand`, `guard_ready` | the guard the bash follows, and 1 while it is ready to push (held still long enough) |
 | `qc` | more values from `VR_Motion_Sample` as `key=x:y:z;...`: `m_blow`, `o_blow` = the hand's stroke: wrist speed (m/s), the stroke's peak (0: none), how fast the weapon turns (degrees/s) |
 
@@ -367,11 +369,11 @@ The runtime's tracking (tracking space, see above):
 | `raw_head_valid`, `raw_head_vvalid` | the pose and its velocities are valid |
 | `raw_m_*`, `raw_o_*` | the same for each hand's controller, and `gx/gy/gz`, `gvalid`: the palm's velocity (with `vr_controller_legacy_pose`) |
 
-For the QC side (the melee agent): the events come from `VR_Motion_Event` calls in `T_DamageImpl` (the hits: kinds
-from `VR_Hit_Begin`), `PlayerVRMeleeImpl` (strokes), `VR_Bash` (pushes), `VR_Parry`, `VR_Deflect_Send` and the
-training dummy's attacks (`QC/vr_dummy.qc`: strikes), and the
-points and values from `VR_Motion_Sample` (`QC/vr_motion.qc`). Keep them when the melee changes (the evaluation's
-expectations are written in these kinds), or change both.
+On the game code's side the events come from `VR_Motion_Event` calls in `T_DamageImpl` (the hits: kinds from
+`VR_Hit_Begin`), `PlayerVRMeleeImpl` (strokes), `VR_Bash` (pushes), `VR_Parry`, `VR_Deflect_Send` and the training
+dummy's attacks (`Quake/game/vr_dummy.cpp`: strikes), and the points and values from `VR_Motion_Sample`
+(`Quake/game/vr_motion.cpp`). Keep them when the melee changes (the evaluation's expectations are written in these
+kinds), or change both.
 
 ## Playback (the mock headset)
 
@@ -455,17 +457,17 @@ afresh (`vrmelee-recording`, or `map <name>`: the same start every time), judges
 | `same_hits_as_recorded` | `yes` when the replay hit exactly as the take did live (`-` for a synthetic take) |
 | `frames`, `hand_error_u` | the take's frames, and the hands' largest distance from the take's (relative to the dummy, units) |
 
-The console prints a line per take, the totals, the pass rate of each category, and how many replays hit as their
-takes did live. Options: `recorded` (the takes' melee settings: to check that the replays reproduce the live
-events), `rate <hz>` (every take resampled, as above), `save` (every replay as a take), `verbose` (each playback's report), `watch`, `map <name>`, `out <file>`,
-`quit` (quits when done: for scripts), `list <file>` (the takes named in a file, a path a line; relative to `motions/`),
-`progress <file>` (a file told `k/N <take>` after each take and `done N` at the end: the review's re-evaluation).
-Test options (`vr_motion_play` takes them too): `at <x> <y> <z> <yaw>` (the take's dummy put at that point, not at a
-target: the player in front of it as of a thing there facing `yaw`; stepped back where his box would be in a wall),
-`weapon <id>` (the main hand's weapon another, QC `WID_*`). A `list` line may carry its own after a bar
-(`<take> | at 0 652 24 270 weapon 17`; the console's and the table's `file` show them): one evaluation, each take at its
-spot (`Misc/quakevr/melee_wall_takes.sh`: his takes swung into a wall).
-`vr_motion_eval stop` stops it (and writes what it has).
+The console prints a line per take, the totals, the pass rate of each category, and how many replays hit as their takes
+did live. Options: `recorded` (the takes' melee settings: to check that the replays reproduce the live events), `rate
+<hz>` (every take resampled, as above), `save` (every replay as a take), `verbose` (each playback's report), `watch`,
+`map <name>`, `out <file>`, `quit` (quits when done: for scripts), `list <file>` (the takes named in a file, a path a
+line; relative to `motions/`), `progress <file>` (a file told `k/N <take>` after each take and `done N` at the end: the
+review's re-evaluation). Test options (`vr_motion_play` takes them too): `at <x> <y> <z> <yaw>` (the take's dummy put at
+that point, not at a target: the player in front of it as of a thing there facing `yaw`; stepped back where his box
+would be in a wall), `weapon <id>` (the main hand's weapon another, QC `WID_*`). A `list` line may carry its own after a
+bar (`<take> | at 0 652 24 270 weapon 17`; the console's and the table's `file` show them): one evaluation, each take at
+its spot (`Misc/quakevr/melee_wall_takes.sh`: takes swung into a wall). `vr_motion_eval stop` stops it (and writes what
+it has).
 
 Besides the table, each take's verdict goes into **`eval_status.csv` next to the takes** (`motions/eval_status.csv`;
 for a folder, in that folder): the verdict, the reason, the expectation, the replay's and the take's own events, when it
@@ -481,7 +483,9 @@ vr_motion_eval punch_*                  // one category
 vr_motion_eval C:/some/folder recorded  // a folder, with the melee settings as recorded
 ```
 
-From the agent kit: `bash <kit>/run.sh <agent> -Script "map vrmelee-recording;wait60;vr_motion_eval <folder> quit" -Timeout 900 -Filter "eval:|PASS|FAIL"`.
+`eval.sh` in these sections is the agent kit's (`<kit>/eval.sh`; without current takes it says so and passes). From the
+agent kit: `bash <kit>/run.sh <agent> -Script "map vrmelee-recording;wait60;vr_motion_eval <folder> quit" -Timeout 900
+-Filter "eval:|PASS|FAIL"`.
 
 ### expect.cfg
 
@@ -582,9 +586,9 @@ The decapitation presets (`decap`): `decapitation_horizontal_rtl`, `_ltr`, `_dia
 dummy's neck), `no_decapitation_flat` (the same with the flat leading), `_body` (35 cm lower), `_stab` (a thrust into the
 neck); `--neck` (0.62 m) the hand's height below the eye.
 
-The lift and judo throw presets (`liftjudo`; `scratch/synth_*`, never his folder): `lift_straight`, `lift_fast`,
-`no_lift_slow`, `no_lift_sideways`, `judo_throw_left`, `_right`, `_towards`, `no_judo_throw_slow`, `_small`;
-both fists on the dummy's shoulders (`--head`, `--necksnap-distance`).
+The lift and judo throw presets (`liftjudo`; into `scratch/synth_*`, never the author's folder): `lift_straight`,
+`lift_fast`, `no_lift_slow`, `no_lift_sideways`, `judo_throw_left`, `_right`, `_towards`, `no_judo_throw_slow`,
+`_small`; both fists on the dummy's shoulders (`--head`, `--necksnap-distance`).
 
 The neck snap presets (`necksnap`; keep them out of the author's folder, e.g. `--out scratch/synth_necksnap`):
 `neck_snap_turn` (both fists at the dummy's head, gripped after the setup, turned 90 degrees about the vertical in 0.2
@@ -593,7 +597,10 @@ only, `neck_snap_push_pull` (a 25 cm push-pull, the wrists turning 100 degrees: 
 settings, 2026-10-15). `--head` (1.39 m) the head's middle above the floor, `--necksnap-distance` (0.7 m) the dummy's.
 `EVAL_TAKES=<that folder> bash kit/eval.sh <agent>` runs them through eval.sh's neck snap section.
 
-The leg sweep presets (`legsweep`; `scratch/synth_legsweep`, never his folder): `leg_sweep_shotgun` (the shotgun held low, pointing forward and down, 0.8 m across the dummy's shins in 0.25 s: sweeps), `no_leg_sweep_axe` (the same with the axe: a blade), `no_leg_sweep_slow` (the shotgun across in 1.9 s). `--sweep-height` (0.45 m) the hand over the floor.
+The leg sweep presets (`legsweep`; into `scratch/synth_legsweep`, never the author's folder): `leg_sweep_shotgun` (the
+shotgun held low, pointing forward and down, 0.8 m across the dummy's shins in 0.25 s: sweeps), `no_leg_sweep_axe` (the
+same with the axe: a blade), `no_leg_sweep_slow` (the shotgun across in 1.9 s). `--sweep-height` (0.45 m) the hand over
+the floor.
 
 Options: `--out <folder>`, `--duration <s>` (the motion; 0.3, a thrust 0.15), `--distance <m>` (from the head to the
 dummy's middle, straight ahead), `--rate <Hz>` (90), `--world-scale` (1.25), `--eye-height` (1.646),

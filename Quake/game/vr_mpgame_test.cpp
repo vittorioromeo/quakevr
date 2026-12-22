@@ -1,4 +1,4 @@
-// vr_mpgame_test.cpp -- vr_systems_test 99-101 (mpgame; his MP feedback 2026-12-07, items 6-8; ROUND27.md "mpgame").
+// vr_mpgame_test.cpp -- vr_systems_test 99-101 (mpgame; his MP feedback 2026-12-07, items 6-8; archive/ROUND27.md "mpgame").
 //   99 lancebot (a listen game: coop 1, a bot added with impulse 100, the Crystal Lance in the main hand: vr_ad_test 207,
 //      flat-screen): the bot held 44 units in front of you, your thrust (the V key) hurts it, as it hurts another human.
 //   100 infectdog (any open floor; -game ad: AD's crossbow knight, monster_dcrossbow, as a map spawns it; else the knight):

@@ -1,4 +1,4 @@
-"""meleedisarm_test.py -- meleedisarm (docs/vr-port/ROUND28.md, "meleedisarm"; MELEE_AUDIT_1211.md part 2): a sword slash
+"""meleedisarm_test.py -- meleedisarm (docs/vr-port/ROUND28.md, "meleedisarm"; archive/MELEE_AUDIT_1211.md part 2): a sword slash
 no longer reads as a stab, so it never lodges; a real thrust still lodges; a blade stuck by a blow that the
 follow-through pulls past the arm's reach comes back to the hand. vr_embed_keepblade 0 gives the old behaviour.
 

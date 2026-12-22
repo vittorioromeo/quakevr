@@ -1,4 +1,4 @@
-# meleeaudit: docs/vr-port/MELEE_AUDIT_1211.md, part 2 (Misc/quakevr/meleeaudit/slash_sweep.py plays slashes at it)
+# meleeaudit: docs/vr-port/archive/MELEE_AUDIT_1211.md, part 2 (Misc/quakevr/meleeaudit/slash_sweep.py plays slashes at it)
 title Melee audit: slash a grunt with the Axe (does it stick, does the hand lose it?)
 map vrtesthall
 god

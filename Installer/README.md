@@ -1,5 +1,8 @@
 # Quake VR: UNLEASHED installer
 
+For developers: the installer's code, build, command lines and tests. How to use it is in
+[docs/INSTALL.md](../docs/INSTALL.md#installing-with-the-installer).
+
 A Windows installer for Quake VR: UNLEASHED, written in C# with WPF (.NET 9). It finds the player's Quake and its expansions,
 checks their VR setup, installs Quake VR into its own folder without touching Quake's files, makes the shortcuts, and
 can update or remove what it installed. The design, the research behind it and the author's decisions are in
@@ -10,7 +13,7 @@ can update or remove what it installed. The design, the research behind it and t
 | Folder | What |
 |---|---|
 | `src/QuakeVR.Installer.Core` | Everything that is not UI, testable without a window: detection (`Detection/`), packages, manifests, local packages, install/update/uninstall and downloads (`Packaging/`), shortcuts (`Shortcuts/`), the registry and special folders behind an interface (`Platform/`), Quake's file formats for the skin (`Assets/`: PAK, palette, WAD2, BSP textures, WAV), the sounds' mixer (`Audio/`, no device) |
-| `src/QuakeVR.Installer` | The wizard window (`QuakeVR-Setup.exe`): Welcome, Statement, Your PC, Options, Install, Play, Thanks. `ViewModels/MainViewModel.cs` holds the state; `Views/` the pages; `Themes/Theme.xaml` the look; `Skin/` the textures (from the player's Quake, or generated), flames, lava and the frame clock; `Audio/` the sounds and the wave-out device; `Fonts/` and `Assets/` the embedded fonts (SIL OFL), logos, icon, Ko-fi logo (the sidebar's Ko-fi and Discord buttons) and the author's photo (`author.jpg`, the Statement page); the window is 1200 x 800 (`MainWindow.DefaultWidth`/`DefaultHeight`), never larger than the screen's work area (the pages and the sidebar then scroll); `ScreenshotHarness.cs` renders the pages to PNG |
+| `src/QuakeVR.Installer` | The wizard window (`QuakeVR-Setup.exe`): Welcome, Statement, Your PC, Options, Install, Settings ("Set up the game"), Done (Play), Support. `ViewModels/MainViewModel.cs` holds the state; `Views/` the pages; `Themes/Theme.xaml` the look; `Skin/` the textures (from the player's Quake, or generated), flames, lava and the frame clock; `Audio/` the sounds and the wave-out device; `Fonts/` and `Assets/` the embedded fonts (SIL OFL), logos, icon, Ko-fi logo (the sidebar's Ko-fi and Discord buttons) and the author's photo (`author.jpg`, the Statement page); the window is 1200 x 800 (`MainWindow.DefaultWidth`/`DefaultHeight`), never larger than the screen's work area (the pages and the sidebar then scroll); `ScreenshotHarness.cs` renders the pages to PNG |
 | `src/QuakeVR.Installer.Cli` | `qvr-setup.exe`: the core from a console (detection report, install/uninstall/verify from a local package, manifests, downloads) |
 | `tests/QuakeVR.Installer.SelfTest` | The core's tests, as a console program (see "Tests") |
 
@@ -106,27 +109,31 @@ The console never writes the real desktop or Start menu: shortcuts only with `--
 dotnet run --project tests/QuakeVR.Installer.SelfTest -- <scratch folder> [name filter]
 ```
 
-Tests: the Statement page's answers (all 9 mixes of unanswered/YES/NO: Continue only with YES to both, no way back to unanswered), VDF parsing, a fake Steam (libraries, app manifests), GOG and Epic, id1 kinds, the engine's resource checks
-and pack states (ported from `Quake/vr/vr_gamedir.cpp`), expansion roots and priorities, the expansions' readiness labels (checked against the engine's `campaigns[]` and `soloOnly()` in `Quake/vr/vr_gamedir.cpp`), OpenXR/Virtual Desktop/VC++
-detection (the registry key and the three DLLs the relight tool imports), the VC++ redistributable's install (the real
-Authenticode check on files already here; the download, signature and version checks, exit codes and dry run with a local
-server and a fake runner: nothing is ever run elevated), the first-start relight's marker, the Apps & Features entry (in a made-up registry root: values, update from Setup's
-own copy, removed by the uninstall only when it is this install's) and Setup's copy in the install, launch arguments and shortcut plans, `.lnk` round trips, manifest safety (paths outside the folder
-refused), install target rules, install/verify/update/uninstall end to end (zip and folder packages, player files kept,
-the Quake folder unchanged), damaged and cancelled installs, HD textures for owned packs only, downloads (mirror
-fall-back, a wrong file skipped, resume with HTTP Range, pinned SHA-256) and the release feed, all against a local
-HTTP server; the skin's readers (pak search order, palette, WAD2 pictures and CONCHARS, a BSP's textures, 8/16-bit WAV,
-junk refused) on made-up files, the sounds' mixer (no step in the output: voice fades, stolen voices, the loop's seam, the mute and Play's 0.3 s fade, a smooth limiter), local packages (found beside the installer, checked for a manifest, texture packs
-skipped), and VisPatch's data (made-up `.tgz` archives from a local server: mirror order, pinned hash, safe unpacking,
-installed where the game looks, kept by updates, removed by uninstall). The machine is a `MemorySystemProbe`: no test reads the real registry or writes outside the scratch folder.
-Arcane Dimensions: the pin (built in = `support_assets.json`'s `thirdParty.ad` = the engine's pak2 pin in
-`Quake/vr/vr_ad_data.inc`; the real 1.80p1 on this PC checked read-only when present), a copy found in the owned roots
-(1.80p1 used, an older or incomplete one offers the download, the game's root order), a sandboxed install from a local
-server with a small fake zip (size and SHA-256 pinned, a wrong one refused, unpacked unmodified into `ad\`, recorded,
-kept by updates, restored by a repair, the player's own file never overwritten, removed by the uninstall), and a failed
-or cancelled download that leaves the install as it was.
-xUnit/MSTest were not used because their NuGet packages are not available offline here; moving the tests to xUnit later
-is mechanical.
+Tests: the Statement page's text (its paragraphs, its pledge and the emphasis in it), VDF parsing, a fake Steam
+(libraries, app manifests), GOG and Epic, id1 kinds, the engine's resource checks and pack states (ported from
+`Quake/vr/vr_gamedir.cpp`), expansion roots and priorities, the expansions' readiness labels (checked against the
+engine's `campaigns[]` and `soloOnly()` in `Quake/vr/vr_campaign_registry.cpp`), OpenXR/Virtual Desktop/VC++ detection
+(the registry key and the three DLLs the relight tool imports), the VC++ redistributable's install (the real
+Authenticode check on files already here; the download, signature and version checks, exit codes and dry run with a
+local server and a fake runner: nothing is ever run elevated), the first-start relight's marker, the Apps & Features
+entry (in a made-up registry root: values, update from Setup's own copy, removed by the uninstall only when it is this
+install's) and Setup's copy in the install, launch arguments and shortcut plans, `.lnk` round trips, manifest safety
+(paths outside the folder refused), install target rules, install/verify/update/uninstall end to end (zip and folder
+packages, player files kept, the Quake folder unchanged), damaged and cancelled installs, HD textures for owned packs
+only, downloads (mirror fall-back, a wrong file skipped, resume with HTTP Range, pinned SHA-256) and the release feed,
+all against a local HTTP server; the skin's readers (pak search order, palette, WAD2 pictures and CONCHARS, a BSP's
+textures, 8/16-bit WAV, junk refused) on made-up files, the sounds' mixer (no step in the output: voice fades, stolen
+voices, the loop's seam, the mute and Play's 0.3 s fade, a smooth limiter), local packages (found beside the installer,
+checked for a manifest, texture packs skipped), and VisPatch's data (made-up `.tgz` archives from a local server: mirror
+order, pinned hash, safe unpacking, installed where the game looks, kept by updates, removed by uninstall). The machine
+is a `MemorySystemProbe`: no test reads the real registry or writes outside the scratch folder. Arcane Dimensions: the
+pin (built in = `support_assets.json`'s `thirdParty.ad` = the engine's pak2 pin in `Quake/vr/vr_ad_data.inc`; the real
+1.80p1 on this PC checked read-only when present), a copy found in the owned roots (1.80p1 used, an older or incomplete
+one offers the download, the game's root order), a sandboxed install from a local server with a small fake zip (size and
+SHA-256 pinned, a wrong one refused, unpacked unmodified into `ad\`, recorded, kept by updates, restored by a repair,
+the player's own file never overwritten, removed by the uninstall), and a failed or cancelled download that leaves the
+install as it was. xUnit/MSTest were not used because their NuGet packages are not available offline here; moving the
+tests to xUnit later is mechanical.
 
 ## Quest (install to a Meta Quest)
 
@@ -232,8 +239,8 @@ progs.dat's hash, Track107). The game plays it as campaign 7, `dwell` (Select Ca
 
 ## NVIDIA DLSS (optional, off by default)
 
-His decision (2026-12-01, docs/vr-port/TEMPORAL.md section 12 question 9): "Fetched by the installer, optionally".
-Quake VR ships its own DLSS module, `qvr_dlss.dll` (our MIT code, in the package beside the exe with
+The author's decision (2026-12-01, docs/vr-port/TEMPORAL.md section 12 question 9): "Fetched by the installer,
+optionally". Quake VR ships its own DLSS module, `qvr_dlss.dll` (our MIT code, in the package beside the exe with
 `licenses/nvidia-dlss.txt`), but never NVIDIA's runtime `nvngx_dlss.dll` (`Windows/package-quakevr.ps1` leaves out every
 `nvngx_*.dll`; `make_release.ps1` refuses a zip with one). The Options page's "NVIDIA DLSS (downloads from NVIDIA)" box
 (PC installs only) is **unticked by default** (`NvidiaDlss.OnByDefault`); NVIDIA's terms are shown with it (a summary and
@@ -270,7 +277,7 @@ the real zip from `qvr-kit/downloads/modsurvey/quoth/`: install, repair, update,
 
 AD's surface relief comes from a bundle made on the developer's machine (`Misc/quakevr/pbr_generate.py`,
 docs/vr-port/PBR_PIPELINE.md) and shipped in `quakevr/textures/pbr`. Dwell's and Quoth's cannot be shipped (made from
-their textures: DWELL.md section 1, QUOTH.md), so Setup makes them on the player's PC from his own copies
+their textures: DWELL.md section 1, QUOTH.md), so Setup makes them on the player's PC from their own copies
 (`Core/Reliefs/ReliefMaker.cs`; DWELL.md 9.9, option A). The Options page's "Make reliefs for Dwell and Quoth" row sits
 under Dwell's: **ticked** wherever Dwell or Quoth will be there (ticked, found, or in the install: `ReliefsPossible`),
 greyed otherwise. Its step runs last, after Quoth's: the Dwell and Quoth folders the game plays (the install's own, else

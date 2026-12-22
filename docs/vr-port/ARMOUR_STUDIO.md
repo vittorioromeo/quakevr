@@ -1,8 +1,9 @@
 # Armour Studio
 
 The armour's plates tweaked by hand, per wearer kind and per piece, laid over what the generator makes
-(`Quake/vr/vr_agarmor.cpp` `buildShell`). The tweaks live in `quakevr/data/armour.txt`; with nothing in it the armour is the
-generator's exactly (the same shells, byte for byte: every wearer's shell hash checked against `origin/next`'s).
+(`Quake/vr/vr_agarmor.cpp` `buildShell`). The tweaks live in `quakevr/data/armour.txt`; with nothing in it the armour is
+the generator's exactly (the same shells, byte for byte: every wearer's shell hash checked against the build before the
+studio).
 
 ## Where
 
@@ -17,13 +18,13 @@ Debug > Tools > Armour Studio (VR Settings menu: the headset's laser or the flat
    upper part's and the lower part's). A limb's part is edited on both sides at once (the left's values; the right gets the mirror
    image) or on one side alone (its own values, over the both-sides ones, value by value).
 4. The sliders (below), live: each change makes the kind's armour again (a grunt's in about 40 ms).
-5. **Undo** (a slider's run of steps on one value is one step), **Reset Part**, **Reset Kind**, **Save** (writes armour.txt),
-   **Reload the File**, **Print the Tweaks**, **Close** (the subject removed, the armed humanoids move again).
-   Since 2026-11-10 (his note: "After closing the armour studio it seems that armed humanoids do not recover their
-   AI/damageability") leaving the menu closes it too, once the menu has been open since it started, and so does closing
-   its window (Close With the Menu or Window, `vr_armourstudio_autoclose` 1; 0: it runs until Close, as before). While it
-   runs every armed humanoid is held still (`vr_agrunt_freeze` 1): the menu or the window closed used to leave it running,
-   and them frozen. Test: `armourstudio_close_test`.
+5. **Undo** (a slider's run of steps on one value is one step), **Reset Part**, **Reset Kind**, **Save** (writes
+   armour.txt), **Reload the File**, **Print the Tweaks**, **Close** (the subject removed, the armed humanoids move
+   again). Since 2026-11-10 (the author's note: "After closing the armour studio it seems that armed humanoids do not
+   recover their AI/damageability") leaving the menu closes it too, once the menu has been open since it started, and so
+   does closing its window (Close With the Menu or Window, `vr_armourstudio_autoclose` 1; 0: it runs until Close, as
+   before). While it runs every armed humanoid is held still (`vr_agrunt_freeze` 1): the menu or the window closed used
+   to leave it running, and them frozen. Test: `armourstudio_close_test`.
 
 ## The ImGui window (flat screen)
 
@@ -78,12 +79,13 @@ test's last step drags across 80 px and down 40 px: -40 deg Turn, +20 deg Pitch.
 ## Animations
 
 The subject plays its model's animations with its plates on, as in play (Animation on the page, the window's Animation
-header): **Play an Animation** (`vr_armourstudio_anim`; off, it stands still), **Animation** (`vr_armourstudio_anim_group`:
-the model's frames grouped by name: stand, walk, run, pain, death, attacks...; the generated vr models' unnamed frames take
-the names of the Quake model they were made from), **Play / Pause** (`vr_armourstudio_anim_play`), **Speed**
-(`vr_armourstudio_anim_speed`, 1 = 10 frames a second, below 0 backwards), **Frame** (`vr_armourstudio_anim_frame`: scrubbing
-pauses). The engine sets the subject's frame; the QC's freeze keeps its stand frame otherwise (vr_armedgrunt_pose.qc).
-`vr_armourstudio_anim_info` prints the animations and the subject's frame.
+header): **Play an Animation** (`vr_armourstudio_anim`; off, it stands still), **Animation**
+(`vr_armourstudio_anim_group`: the model's frames grouped by name: stand, walk, run, pain, death, attacks...; the
+generated vr models' unnamed frames take the names of the Quake model they were made from), **Play / Pause**
+(`vr_armourstudio_anim_play`), **Speed** (`vr_armourstudio_anim_speed`, 1 = 10 frames a second, below 0 backwards),
+**Frame** (`vr_armourstudio_anim_frame`: scrubbing pauses). The engine sets the subject's frame; the game's freeze keeps
+its stand frame otherwise (vr_armedgrunt_pose.cpp). `vr_armourstudio_anim_info` prints the animations and the subject's
+frame.
 
 ## Your own body (the player's kind)
 

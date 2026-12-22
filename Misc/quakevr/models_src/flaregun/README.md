@@ -1,6 +1,6 @@
 # Flare gun: art source
 
-The disposable double-barrelled flare gun's model and skin, before it is a weapon (no gameplay yet): two short fat
+The disposable double-barrelled flare gun's model and skin (its source; the weapon is in the game): two short fat
 over-and-under barrels with wide bores, a stamped sheet-iron body in rusty signal orange-red paint (rust patches, chipped
 paint, bare metal at the worn edges), a break-open hinge block with a bolted strap on each side, a plain flat stamped-iron
 top over the breeches ending in a low hump with the rear sight notch, a curved wooden grip with bolts, a small trigger.
@@ -95,9 +95,9 @@ mockup's three-quarter beside ours).
 
 ## In the game
 
-Not a weapon yet. To look at it, in VR, at the size it would be in your hand:
+To look at the model alone, in VR, at the size it is in your hand:
 
-- Debug menu > Tools > Model Previews > **Flare Gun Art**: the preview model floats ahead at arm's reach (walk around
+- Debug > Tools > **Flare Gun Art** (Model Previews): the preview model floats ahead at arm's reach (walk around
   it). Console: `vr_physics_spawn viewthing reach; viewmodel progs/vr_flaregun_preview.mdl`.
 - The test scenario `vr_scenario flaregun_art` (vrtesthall): the same, with the nail pistol and the shotgun on the floor
   beyond it to compare (pick them up and hold them next to it); `flaregun_art` in the console shows it again.

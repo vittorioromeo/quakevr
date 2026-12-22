@@ -1,6 +1,7 @@
-# Pose Studio parity: the flat Rig Studio's features in VR (posepar, 2026-12-03)
+# Pose Studio parity: the flat Rig Studio's features in VR
 
-His note (vrragtriggers 2026-12-02 17:20): "The VR pose studio should have feature parity with the flat screen rig
+What each page of the VR Pose Studio does, and the table that the build checks against the flat Rig Studio (current).
+The author's request (2026-12-02): "The VR pose studio should have feature parity with the flat screen rig
 studio ... everything that's available on the IMGUI UI on the flat screen rig studio should also in some way be
 available on the VR pose studio so that I can do many of the changes that I need directly in VR."
 
@@ -13,7 +14,7 @@ once and both print the same code (`vr_agrunt_pose_dump`, `vr_agrunt_grip_dump`)
 ## The VR panel's pages
 
 The bottom row on every page: **Page** (opens the **Pages** index: every page by name, touch one to open it; there the
-button says Back and returns to the page you came from; `vr_posestudio_page <name>`; posepar3), **Print** (the
+button says Back and returns to the page you came from; `vr_posestudio_page <name>`), **Print** (the
 pose keys and grips as code, the console), **Redo**. Undo (B/Y, the Pose page) and Redo cover every edit below,
 Cancel puts all of it back. A run of presses on one value is one undo step.
 
@@ -29,11 +30,11 @@ Cancel puts all of it back. A run of presses on one value is one undo step.
   is the subject's own: its kind, class, the pose shown and (a strike) the key shown.
 - **Snapshots** (the Snapshots window): Save New (named by its time), < Newer / Older >, six rows of the name,
   Restore (one undo step), Forget; the same file as the Rig Studio's (`quakevr/rigstudio_snapshots.txt`).
-- **Subject** (the menu bar's Subject menu; posepar2, `Quake/vr/vr_posepages.cpp`): < Kind >, < Right > (Fists first),
+- **Subject** (the menu bar's Subject menu; `Quake/vr/vr_posepages.cpp`): < Kind >, < Right > (Fists first),
   < Left > (None first; what pairs with the right), Bayonet (As Spawned, On, Off: kept on its one gun), Armour (None,
   Green, Yellow, Red: live), Respawn (the subject removed with what it owns and made again where it stood, as picked),
   < Piece > and the piece's On / Off, All Pieces, No Pieces, From Subject (the picks read from the subject again). A
-  kind or weapon pick makes the subject again at once, as the flat studio's menu does (posepar3). The picks follow the
+  kind or weapon pick makes the subject again at once, as the flat studio's menu does. The picks follow the
   subject you walk up to.
 - **Aim** (Tools > Aim Target, Align to Target, the Dazzle Shield's Live and Subject Aims): Aim (the subject aims at the
   target in every aimed pose: QC's `.vr_rs_aim`, as the flat studio's subject; on by default as the flat studio's, the
@@ -45,7 +46,7 @@ Cancel puts all of it back. A run of presses on one value is one undo step.
   too: the other pages edit the key shown), `[-] Place [+]` (the key's place in its act, by 1, 5 or 25% of a phase),
   Default Time, Add Key After (an in-between halfway to the next key, set to the keys' blend there: by places, the
   phases' lengths taken as equal), Remove Key, |< First Key, Last Key >|.
-- **Compare** (rigqol's Compare and Ghost, the strike tools' IK ghost and onion skin; posepar3,
+- **Compare** (rigqol's Compare and Ghost, the strike tools' IK ghost and onion skin;
   `Quake/vr/vr_posecompare.cpp`): Compare (every other kind that holds the class spawned beside the subject, facing
   as it does, held in the key shown and aimed as it is; never taken as the subject; Their Problems counted), < Source >
   (Shipped, Before Last Edit, Previous Key, Another Kind) and < Ghost Kind >, Capture (the source's key shown a moment,
@@ -67,7 +68,7 @@ Cancel puts all of it back. A run of presses on one value is one undo step.
   Here (undone to before that step; Redo brings them back).
 - **View** (the Tools window's Layers): Arms on Weapons, Legs (kneel), Upper Body Held, Smoothing, Hit Reactions (each
   put back as it was when you leave), Frozen.
-- **The bone pages** (posepar4, `Quake/vr/vr_posebones.cpp`): the flat studio's own document (its model's rig data,
+- **The bone pages** (`Quake/vr/vr_posebones.cpp`): the flat studio's own document (its model's rig data,
   sequences, override tracks, named poses, weights; `rigstudio::vrBind`) bound to the subject while one of them is
   shown, so every edit is the flat studio's code and writes the same files. The subject is drawn in the document's pose
   (the game's own pose again on leaving them). On every bone page: point at a bone and pull the trigger to select it
@@ -112,7 +113,7 @@ fields; the first string literal of its label, up to `##`) and this table. It fa
 - a **VR** row's first `code` token is not in the VR studio's sources (`Quake/vr/vr_pose*.cpp`);
 - an **n/a** row gives no reason;
 - the **gap** rows are more than the gap ceiling below (a new gap is a new feature without VR: lower the ceiling as
-  gaps close; raising it is a decision for him).
+  gaps close; raising it is the author's decision).
 
 Status: **VR** it has a VR counterpart; **n/a** it has no meaning in VR (the desk camera, ImGui itself); **gap** not in
 VR yet. A label several widgets share has one row (Where lists them; the text says which part is a gap).

@@ -1,9 +1,9 @@
 # The Sound Mixer: every sound in a category, a loudness per category
 
-His words (2026-12-20): "Categorize every sound and provide a category-based mixer I can use to tweak the loudness of
-each". Branch agent/soundmix. Code: `Quake/vr/vr_soundmix.cpp` (+ `.hpp`), the page `Quake/vr/vr_menu_soundmix.inc`,
-the test `Quake/vr/vr_soundmix_test.cpp`, the rules `quakevr/data/sound_categories.txt`, the list
-`Misc/quakevr/sound_list.py`.
+How the mixer works, for whoever adds a sound or a category (current). The author (2026-12-20): "Categorize every sound
+and provide a category-based mixer I can use to tweak the loudness of each". Code: `Quake/vr/vr_soundmix.cpp` (+
+`.hpp`), the page `Quake/vr/vr_menu_soundmix.inc`, the test `Quake/vr/vr_soundmix_test.cpp`, the rules
+`quakevr/data/sound_categories.txt`, the list `Misc/quakevr/sound_list.py`.
 
 ## The categories
 
@@ -75,8 +75,8 @@ Once a frame per channel, before spatialisation and reverb, so the dry sound and
 - `vr_soundmix_test` (`soundmix_test: N passed, M failed`, on a map): the rules' choices for a few sounds, then the
   monster voice example soloed (music off, limiter off) at 0, -6, 0 dB and muted, summed from the final mix, wet (the
   spatial voice) then dry (`vr_snd_spatial 0`): -6 dB measured 6.02 dB quieter dry, about 6.0 wet; 0 dB again identical
-  dry (0.000) and within 0.2 dB wet (the voice's own variation); muted silent. Run: `scratch/soundmix/run_mixtest.sh`
-  style, `map e1m1;wait15;vr_soundmix_test`, VR mock and `-flatscreenmode`.
+  dry (0.000) and within 0.2 dB wet (the voice's own variation); muted silent. Run: `map e1m1;wait15;vr_soundmix_test`,
+  VR mock and `-flatscreenmode`.
 
 ## A smaller set for players (not built)
 

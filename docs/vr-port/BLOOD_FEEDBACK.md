@@ -1,20 +1,23 @@
 # Blood feedback
 
-Options > Blood Feedback exposes two independent, archived effects. They use the local player's
-STAT_HEALTH and the original svc_damage payload. They work in VR and flat-screen mode. They never change
+The red vignettes when you are hit or low on health: their settings, for players, and how they are made and tested, for
+developers (current).
+
+Options > Comfort, Teleport and Turning > Blood Feedback exposes two independent, archived effects. They use the local
+player's STAT_HEALTH and the original svc_damage payload. They work in VR and flat-screen mode. They never change
 damage, aim, legacy view kicks, hand knocks, or haptics.
 
 | Setting | Default | Meaning / runtime range |
 |---|---:|---|
 | vr_blood_hit | 1 | Hit vignette on/off |
-| vr_blood_hit_duration | 0.45 | Seconds to fade out, 0–5; 0 disables |
-| vr_blood_hit_intensity | 0.22 | Maximum single-hit edge opacity, 0–0.8 |
-| vr_blood_hit_size | 0.65 | Hit coverage, 0-1; 0 hides it, 1 widest |
-| vr_blood_hit_bias | 0.75 | Directional preference, 0–1; 0 is even |
+| vr_blood_hit_duration | 0.4 | Seconds to fade out, 0–5; 0 disables |
+| vr_blood_hit_intensity | 0.4 | Maximum single-hit edge opacity, 0–0.8 |
+| vr_blood_hit_size | 0.6 | Hit coverage, 0-1; 0 hides it, 1 widest |
+| vr_blood_hit_bias | 0.9 | Directional preference, 0–1; 0 is even |
 | vr_blood_health | 1 | Low-health vignette on/off |
 | vr_blood_health_threshold | 35 | Health below which pulses appear, 1–200 |
-| vr_blood_health_intensity | 0.25 | Peak opacity approaching zero health, 0–0.8 |
-| vr_blood_health_size | 0.65 | Independent health coverage, 0-1; 0 hides it, 1 widest |
+| vr_blood_health_intensity | 0.3 | Peak opacity approaching zero health, 0–0.8 |
+| vr_blood_health_size | 0.75 | Independent health coverage, 0-1; 0 hides it, 1 widest |
 | vr_blood_health_duration | 0.25 | Individual beat width in seconds, 0.05–2 |
 | vr_blood_health_rate | 0.75 | Frequency near threshold in Hz, 0.1–3 |
 | vr_blood_health_rate_scale | 2 | Extra frequency as severity increases, 0–4 |
@@ -32,8 +35,8 @@ Eight overlapping hits retain separate world directions. Their lobes add within 
 Hit and health alpha compose as 1 − (1 − hit) × (1 − health), limited to 0.8. The inner circle
 stays untouched by these effects. Hit Coverage and Health Coverage independently control how far each
 effect reaches inward, without changing peak intensity, direction, hit duration or pulse timing.
-The wider defaults start at radius 0.4125 and reach full strength at 0.8475 in normalized screen
-coordinates; previously the fixed radii were 0.6 and 1.162. At maximum coverage the inner clear
+At size 0.65 the effect starts at radius 0.4125 and reaches full strength at 0.8475 in normalized
+screen coordinates. At maximum coverage the inner clear
 radius is still 0.15, with full strength from 0.55. At small positive sizes the effect retreats
 to the outer edges/corners. Size zero hides only that effect; its existing toggle remains independent.
 Values are clamped to 0-1; NaN is treated as zero.

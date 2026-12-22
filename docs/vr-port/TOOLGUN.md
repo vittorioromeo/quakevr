@@ -1,8 +1,11 @@
 # The toolgun
 
+A current guide: how to use it, for players, then how it is made and tested, for developers. "QC" below means the game
+code, C++ in `Quake/game/` since 2026-11-29.
+
 A debug and sandbox tool held as a pistol, after Garry's Mod's toolgun and physgun (the author's request of
-2026-10-09: `kit/briefs/toolgun_request.md`). A weapon like any other: held, holstered, dropped, thrown, taken. It has
-no ammunition and fires nothing; its hand's buttons are the tool's. Single player.
+2026-10-09). A weapon like any other: held, holstered, dropped, thrown, taken. It has no ammunition and fires nothing;
+its hand's buttons are the tool's. It works in single player, splitscreen and multiplayer ("Sync: tool actions" below).
 
 ## Getting one
 
@@ -26,7 +29,7 @@ again: its weapon fires). While the physgun holds a prop, the other hand's trigg
 
 ## The panel
 
-Its own small panel (not the VR Settings): `vr_toolgun_panel_size` units wide (6, about 23 cm), over the gun as
+Its own small panel (not the game's menu): `vr_toolgun_panel_size` units wide (6, about 23 cm), over the gun as
 `vr_toolgun_menu_up`, `_forward` and `_tilt` place it. The game goes on while it is open: you can walk, and the gun's
 trigger still uses the tool. A menu opened meanwhile hides it until it closes.
 
@@ -130,7 +133,6 @@ walk with one and turn with the other as ever, and its ghost is held by the hand
 | `vr_toolgun_brush_mode` | 0 | the Brush tool: 0 create, 1 move, 2 resize, 3 paint, 4 copy, 5 delete |
 | `vr_toolgun_brush_grid` | 8 | its grid (units) |
 | `vr_toolgun_brush_paint_all` | 1 | Paint: the whole box (0: the face shot) |
-| `vr_brush_max` | 256 | boxes a map may have at once (slots made at its load) |
 | `vr_brush_shade` | 1 | boxes' flat light shaded by each face's way |
 | `vr_toolgun_joint` | 0 | 0 weld, 1 ball, 2 hinge, 3 slider, 4 rope, 5 spring, 6 unjoin |
 | `vr_toolgun_scale_uniform` | 1 | Proportional |
@@ -156,8 +158,8 @@ tests: `vr_brush_spawn`, `vr_brush_ent`, `vr_brush_trace`, `brush_test [--shots]
 
 ## How it is made
 
-- QC: `WID_TOOLGUN` 19 (`IID_TOOLGUN` 49, `HIP_IT_TOOLGUN`), `QC/vr_toolgun.qc` (`weapon_toolgun`,
-  `VR_Toolgun_Remove`), `weapons.qc` W_AttackImpl does nothing for it. Weapon settings slot 26 (`vr_wofs_*_27`,
+- QC: `WID_TOOLGUN` 19 (`IID_TOOLGUN` 49, `HIP_IT_TOOLGUN`), `Quake/game/vr_toolgun.cpp` (`weapon_toolgun`,
+  `VR_Toolgun_Remove`), `weapons.cpp` W_AttackImpl does nothing for it. Weapon settings slot 26 (`vr_wofs_*_27`,
   `vr_weapons.inc`: the grunts' gun's, its Offset moved for the model's bounds; `vr_wofs_version` 40).
 - The model: `Misc/quakevr/src_models/blend/v_toolgun/v_toolgun.blend` (its source; Ctrl+S exports; mdlgen boxes made it once; the grunts' gun's model space: the grip at the origin).
 - The engine: `Quake/vr/vr_toolgun.cpp` (the tools, the aim, the ghost, the glow, the gun's screen, the physgun's
@@ -198,19 +200,20 @@ offsets, turn and which hand holds it).
   the gun in the off hand (archive/ROUND22.md, "The spawn tool's ghost, held by a hand").
 - `toolgun_spawnall_test [<first> [<last>]]`: every spawn entry made once, eight at a time on a
   ring around the player (`vr_toolgun_spawn_test <first> <last>`, then `vr_toolgun_spawn_test check`: each still
-  there, then all removed; Debug > Toolgun's "Spawn Every Toolgun Entry"): each printed spawned and alive, gone,
-  failed or unavailable; an alive one the client does not draw (no model there, or a brush model loaded after the map)
-  is "invisible" and fails; the server's precaches the client lacks are printed. `MAPCMD="vr_campaign_native mg3;map
-  map1"` for Dawn of the Machine's campaign-only ones (archive/ROUND22.md, "Every expansion's entities in the toolgun's spawn
-  panel").
-- `vr_toolgun_spawn_trace [entry] [frames]` (Debug > Toolgun, "Trace the Chosen Spawn"): one entry made ahead of you,
+  there, then all removed; Debug > Automation & Self-Tests, "Spawn Every Toolgun Entry"): each printed spawned and
+  alive, gone, failed or unavailable; an alive one the client does not draw (no model there, or a brush model loaded
+  after the map) is "invisible" and fails; the server's precaches the client lacks are printed.
+  `MAPCMD="vr_campaign_native mg3;map map1"` for Dawn of the Machine's campaign-only ones (archive/ROUND22.md, "Every
+  expansion's entities in the toolgun's spawn panel").
+- `vr_toolgun_spawn_trace [entry] [frames]` (Debug > Tools, "Trace the Chosen Spawn"): one entry made ahead of you,
   its server model, scale, box and place and its client model and scale printed each frame (a pop, an invisible one).
   With `developer 1` each spawn prints where it was placed, at what scale and offset; `vr_toolgun_status` prints the
   ghost as drawn: the two match (archive/ROUND22.md, "The toolgun's spawns: loaded, placed and drawn at once").
 
 ## Permanent entities
 
-His ask (2026-12-01): ropes and other entities added to official Quake maps with the toolgun, shipped with the game.
+The author's request (2026-12-01): ropes and other entities added to official Quake maps with the toolgun, shipped with
+the game.
 
 - **The switch:** the spawn tool's **Permanent** button at the right of the panel's info line (`vr_toolgun_permanent`,
   not saved in the config). While it is lit each spawn is also written to the map's companion file; the console says
@@ -262,8 +265,8 @@ His ask (2026-12-01): ropes and other entities added to official Quake maps with
 
 ## Ladders
 
-His ask (2026-12-01): "A way to spawn climbable ladders from the toolgun would be nice. The ladder in vrtutorial is a good
-example." (`vr_ladders.cpp`.)
+The author's request (2026-12-01): "A way to spawn climbable ladders from the toolgun would be nice. The ladder in
+vrtutorial is a good example." (`vr_ladders.cpp`.)
 
 - **Spawning:** Spawn > Props > Ropes > **Ladder**; its settings on the Rope, Pole and Ladder Settings page's **Ladder** tab:
   Ladder Length (`vr_ladder_spawn_length`, 128), Ladder Width (`_width`, 24 between the rails), Rung Spacing (`_spacing`,
@@ -285,7 +288,7 @@ example." (`vr_ladders.cpp`.)
 - **Permanent:** kept as `{ "classname" "vr_ladder" "origin" ... "angles" ... "length" "width" "spacing" "rail" "rung"
   "material" "wall" }`.
 - **Limits:** listen server only (as the runtime brushes: a remote client neither sees nor collides with it); its brushes
-  count against `vr_brush_max` (256 a map: 2 + its rungs, + 4 brackets on a wall, each) and the Brush tool's Undo can take a rung.
+  (2 + its rungs, + 4 brackets on a wall, each) count as the map's boxes and the Brush tool's Undo can take a rung.
 - **Tests:** `Misc/quakevr/ladder_test.sh <tree>`: `vr_ladder_test flat|vr wood|metal [play]` in e1m1 (against a wall
   found round the player; flat: walked into, the flat ladder climbs 64; VR: climb_plays.py `ladderclimb` on a ladder
   of 23 spacing (the play's pull), both hands on its rungs, hand over hand 40 up; its brushes once, drawn with the look, no tubes), and `vr_toolgun_permanent_test` (a ladder among the permanent ones; the
@@ -294,7 +297,7 @@ example." (`vr_ladders.cpp`.)
 
 ## Two-point ropes and poles
 
-His ask (2026-12-01): ropes and poles "by clicking on two points with the toolgun", as their own tiles
+The author's request (2026-12-01): ropes and poles "by clicking on two points with the toolgun", as their own tiles
 (`vr_toolgun_tworope.inc`).
 
 - **Spawning:** Spawn > Props > Ropes > **Two-Point Rope** / **Two-Point Pole** (the group's second row; the settings
@@ -314,12 +317,13 @@ His ask (2026-12-01): ropes and poles "by clicking on two points with the toolgu
   cancelled by the panel and by another tile; the map reloaded: both back, then removed (16 checks). `climb`:
   `vr_rope_flat_test strung|strungpole toolgun` and the mock's monkey_drop / pole_monkey plays with `... toolgun`, the
   rope strung by `toolgunStrung`.
-- **Two-Point Chain** (twochain, his ask 2026-12-04): the third two-point tile, a strung `vr_chain` made exactly as the
-  Two-Point Rope (same ghost, now drawn as a chain; same slack and cancel rules), with a chain's weight (20 kg unless the
-  Mass setting), look, grip sounds and sparks, cut only as chains are. A map's `vr_chain` takes `target` / `rope_end` /
-  `rope_slack` as `vr_rope` does (both ends pinned). The test strings one wall to wall too (a level chain: a monkey
-  traverse), checks it is a chain on the server and the client, and saves and loads the game (each one there once,
-  drawn). MP: `mp_test.py ropes` strings one on the dedicated server (`vr_rope_spawn 1 0 strung`): B has it, a chain.
+- **Two-Point Chain** (the author's request, 2026-12-04): the third two-point tile, a strung `vr_chain` made exactly as
+  the Two-Point Rope (same ghost, now drawn as a chain; same slack and cancel rules), with a chain's weight (20 kg
+  unless the Mass setting), look, grip sounds and sparks, cut only as chains are. A map's `vr_chain` takes `target` /
+  `rope_end` / `rope_slack` as `vr_rope` does (both ends pinned). The test strings one wall to wall too (a level chain:
+  a monkey traverse), checks it is a chain on the server and the client, and saves and loads the game (each one there
+  once, drawn). MP: `mp_test.py ropes` strings one on the dedicated server (`vr_rope_spawn 1 0 strung`): B has it, a
+  chain.
 
 ## Known limits
 
@@ -368,7 +372,7 @@ change a tool makes to the game goes through ONE path, the tool actions (`Quake/
   every action carries its seat). The Brush tool needs the host's game: a remote client has no copy of the boxes
   (BRUSH_TOOL.md, "Coop / multiplayer": said when fired).
 - A Spawn of a ladder or a rope carries its creator's spawn panel settings (`Action::settings`, flag
-  `spawnSettings`: `ladders::toNumbers`, `climbrope::SpawnSettings`): a remote player's are his own, not the host's.
+  `spawnSettings`: `ladders::toNumbers`, `climbrope::SpawnSettings`): a remote player's are their own, not the host's.
 - Every client command has to be on the server's allow list (sv_user.c, clc_stringcmd: `vr_toolact` was not, and
   every remote action was dropped unseen until toolsync3); `qvr_checks toolsync` checks each
   `Cmd_AddCommand_ClientCommand` is. A remote client's freeze (the other trigger while the physgun

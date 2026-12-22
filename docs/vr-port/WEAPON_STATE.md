@@ -1,8 +1,9 @@
 # A weapon's state: one copy, the record's
 
-His request (vrtesthall_2026-12-02_17-38-46): "the state of the weapon should be defined in a single place and it should
-be shared regardless of where or whether I'm using the weapon in my hand or holding it from any arbitrary part of it or if
-it's a prop or if it's embedded so that there is no possibility of the state being inconsistent between all these states".
+Where a weapon's state is kept and the rules for touching it (current). The author's request (2026-12-02): "the state of
+the weapon should be defined in a single place and it should be shared regardless of where or whether I'm using the
+weapon in my hand or holding it from any arbitrary part of it or if it's a prop or if it's embedded so that there is no
+possibility of the state being inconsistent between all these states".
 
 ## The model
 

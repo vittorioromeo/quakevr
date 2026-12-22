@@ -55,9 +55,9 @@ The same intro without the idling grunt and the thrown axe: `composite.py --vari
 
 ## The decapitated head (an overlay on top of the kill and the no-grunt intro)
 
-Quake VR's grunt head gib (`quakevr/progs/h_guard.mdl`, the head `vr_decap.qc` throws for `monster_army`) flies off
-the neck, tumbling up and to the right, spurting from the stump (a burst at the cut, then about four arterial spurts
-a second, dying away over 1.3 s), with a slight motion blur. It leaves the frame on the right at about frame 78.
+Quake VR's grunt head gib (`quakevr/progs/h_guard.mdl`, the head `Quake/game/vr_decap.cpp` throws for `monster_army`)
+flies off the neck, tumbling up and to the right, spurting from the stump (a burst at the cut, then about four arterial
+spurts a second, dying away over 1.3 s), with a slight motion blur. It leaves the frame on the right at about frame 78.
 
 - `blender_scene.py --pass head` (night lighting: a blue-grey moon from above, flickering warm torch rims from the
   left and the right, vrstart's colours; switch to `vrtrailer`'s once that map ships), then `head_clip.py` (the blood,

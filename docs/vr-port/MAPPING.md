@@ -1,7 +1,10 @@
 # Making maps for Quake VR with TrenchBroom
 
+For mappers, and for whoever changes the game's entities or its generated maps (current). "QC" below means the game
+code, C++ in `Quake/game/` since 2026-11-29.
+
 TrenchBroom has no plugins: Quake VR is a **game configuration** ("Quake VR") with its own **entity definitions**
-(`quakevr.fgd`), generated from the QuakeC so that every entity the mod can spawn is in TrenchBroom's entity
+(`quakevr.fgd`), generated from the game code so that every entity the game can spawn is in TrenchBroom's entity
 browser with help, key types, choices and a model preview.
 
 ## Your steps (the author's)
@@ -62,16 +65,15 @@ browser with help, key types, choices and a model preview.
 | `quakevr/maps/vrclimb.map` (`.bsp`, `.lit`, `.lux`) | the climbing test map (`Misc/quakevr/climb/make_vrclimb_map.py`) |
 | `quakevr/maps/vrteleporters.map` (`.bsp`, `.lit`, `.lux`) | the teleporter test map, id's textures (`Misc/quakevr/teleporters/make_vrteleporters_map.py`; archive/ROUND21.md, "Teleporter test map") |
 | `quakevr/maps/vrstart.map` (`.bsp`, `.lit`, `.lux`) | the island hub at night (`Misc/quakevr/maps/vrstart_gen.py`, its geometry library `mapgeom.py`; the sky box `make_vs2_sky.py`, `quakevr/gfx/env/vs2night*.png`): below |
-| `quakevr/maps/vrtrailer.map` (`.bsp`, `.lit`, `.lux`) | the trailer's opening scene: a bridge across a night lake, the Super Axe on a pedestal, a grunt on the far islet (`Misc/quakevr/maps/vrtrailer_gen.py`, vrstart's parts; QC `vr_trailer.qc`): below |
+| `quakevr/maps/vrtrailer.map` (`.bsp`, `.lit`, `.lux`) | the trailer's opening scene: a bridge across a night lake, the Super Axe on a pedestal, a grunt on the far islet (`Misc/quakevr/maps/vrtrailer_gen.py`, vrstart's parts; QC `vr_trailer.cpp`): below |
 | `quakevr/maps/vrtrailer2.map` (`.bsp`, `.lit`, `.lux`) | vrtrailer, shorter (the recording's timing): `vrtrailer_gen.py --variant 2`, below |
-| `Misc/trenchbroom/make_id_wad.py` | writes `quakevr/wads/id_textures.wad` (git-ignored) from your paks: above |
 
 ## The entities
 
-`quakevr.fgd` has **244** entities: every spawn function of the QuakeC (237: 102 of id's Quake, 65 of the Scourge
-of Armagon, 38 of the Dissolution of Eternity, 24 of Honey, 8 of Quake VR's own) and 7 compiler entities (func_group,
-func_detail and its ericw-tools variants, func_illusionary_visblocker, misc_external_map). Six QC functions look like
-spawn functions but are not entities (`//! internal` in `entities.fgd`, with the reason).
+`quakevr.fgd` has every spawn function of the game code (id's Quake, the mission packs, the other packs Quake VR runs
+natively, Quake VR's own; `fgdgen.py --check` prints the count, 458 on 2026-12-22) and the compiler entities
+(func_group, func_detail and its ericw-tools variants, func_illusionary_visblocker, misc_external_map). Functions that
+look like spawn functions but are not entities have a `//! internal` line in `entities.fgd`, with the reason.
 
 **Quake VR's own:**
 
@@ -158,7 +160,8 @@ engine finds them when the map loads, `vr_debug_ledges 1` shows them):
 
 ## VR scale
 
-- **1 metre = 32.8 units** at the default `vr_world_scale` 1.25 (26.25 units x the scale). The player's collision
+- **1 metre = 31.5 units** at the default `vr_world_scale` 1.2 (26.25 units x the scale; the generated maps below were
+  measured at 1.25, 32.8 units). The player's collision
   box is Quake's (32 x 32 x 56, the origin 24 units above the floor): corridors and doors as in Quake, but in VR the
   player sees them at real scale, so rooms feel small: give them height (the example's ceiling is at 160, ~4.9 m).
 - **Hand reach** is the player's real arm: roughly 0.6-0.7 m (20-23 units) from the body. A hand takes a box, a weapon or
@@ -299,8 +302,9 @@ lightning on the sky, the rain and the models only, not on the ground and the wa
 
 ## Adding an entity
 
-1. Write its spawn function in the QuakeC. Give it a `/*QUAKED name (r g b) (mins) (maxs) FLAG1 FLAG2 ... help */`
-   comment (`?` in place of the sizes for a brush entity): colour, size, flags and help come from it.
+1. Write its spawn function in the game code ([QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) section 3.4). Give it a
+   `/*QUAKED name (r g b) (mins) (maxs) FLAG1 FLAG2 ... help */` comment (`?` in place of the sizes for a brush entity):
+   colour, size, flags and help come from it.
 2. If it has no QUAKED comment, or to do better (key types, choices, a model preview, better help), add a definition to
    `Misc/trenchbroom/entities.fgd` (FGD syntax; it is merged into the generated one, key by key). A model preview
    that depends on keys uses TrenchBroom's expression language: `&&` and `||` take Booleans only, so test a bit as
@@ -309,9 +313,9 @@ lightning on the sky, the rain and the models only, not on the ground and the wa
    no definition documents; `--verify-models <Quake folder>` checks every model path in the paks and folders.
 4. Run `install.ps1` again (TrenchBroom closed).
 
-**The check.** `QC/build.sh`, `QC/build.bat`, `Windows/package-quakevr.ps1` (and the agent kit's `build.sh`) run
-`fgdgen.py --check` after compiling the QuakeC (0.3 s; skipped without Python; `NO_FGD_CHECK=1` skips it). It fails when
-a spawn function has no definition, when `quakevr.fgd` lacks an entity or has one the QuakeC no longer spawns, when a
+**The check.** `Windows/package-quakevr.ps1` and the source checks (`qvr_checks fgd`; there it only warns) run
+`fgdgen.py --check`. It fails when
+a spawn function has no definition, when `quakevr.fgd` lacks an entity or has one the game code no longer spawns, when a
 definition in `entities.fgd` names no spawn function, and when the FGD or the game config is broken: classes defined
 twice, unknown base classes, missing help, repeated keys, spawnflags that are not single bits, and every `model()`
 expression evaluated the way TrenchBroom does (types included) for each value of the keys it reads (unset, each
@@ -332,7 +336,7 @@ map entity's prefix (`info_`, `item_`, `weapon_`, `monster_`, `func_`, `trigger_
 3. Place its boards: `info_arena_banner` (origin the middle of the face, `angle` the way it faces, `worldtext_scale`:
    units a pixel of its 250 x 40 face, default 2.2: 550 x 88, 566 x 104 with its bezel, 5.6 x the scale deep). They need
    nothing else: the engine lays their numbers out with the wrist gadget's screen code (`vr_gadget_panel.inc`).
-4. A menu row for it, beside Survival Arena's in `pagePlay()`, if players should reach it from there.
+4. A menu row for it, if players should reach it from the menus.
 
 ## vrstart: the island hub (a generated map)
 
@@ -391,8 +395,8 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
   the island in its middle (about 3100 x 2200), and the path from the south-west: the pier (the player's start) ->
   the arrival beach (welcome board, PLAY TUTORIAL and VR CALIBRATION buttons, a campfire; VR CALIBRATION's label starts `{vronly}`: greyed
   and not pressable on a flat screen, vr_msgtokens.hpp) -> a staircase up the bank ->
-  the campaign terrace (six lecterns, the teleporter) -> a bridge over the ravine -> the settings pavilion (20
-  `vr_setup_option` buttons, each with its value screen) -> a staircase down -> the firing range (guns and
+  the campaign terrace (six lecterns, the teleporter) -> a bridge over the ravine -> the settings pavilion (four menu
+  panels, `func_vr_worldui`: `SETTINGS_PANELS`) -> a staircase down -> the firing range (guns and
   ammunition on the benches; boards, crates, a dummy, an explosive box, rocks on a shelf) -> the shore path -> the
   lookout tower (a ladder of rungs at vrclimb's heights; a diving board over deep water). The places are dicts at the
   top of the script (`PIER`, `TERRACE`, `GATE`, `BRIDGE`, `PAVILION`, `RANGE`, `TOWER`, `STAIR1`, `STAIR2`).
@@ -417,12 +421,10 @@ is one whose face no leaf the ray's start can see (by vis) lists; and every worl
   the Next Run panel shows its choices). A ray of light stands on the chosen lectern, up to the sky: an `info_null` on each one's top,
   `_vr_choice` its number and `_vr_mark` `ray` (vr_hubmark.hpp). Its button stays in, glowing yellow, until another is chosen
   (a `func_button` whose command starts `vr_activestartpaknameidx `: buttons.cpp `VR_Buttons_ChoiceFrame`) (the labels:
-  QC buttons.qc `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3, 4 and 5 have game
+  QC buttons.cpp `button_campaign_unavailable` adds "(unavailable)" without the campaign's data). 3, 4 and 5 have game
   folders of their own: at a hub the teleporter's changelevel runs `vr_campaign_select dopa`, `mg1` or `mg3` instead
   (`VR_CanChangeCampaignMap`), which starts e5start or the campaign's start; one left over anywhere else is ignored.
-- **The hub**: it is `vrstart`, the hub VR starts in and the menus' VR Hub returns to (`VR_HubMap`). The maps have
-  their final names: no aliases (2026-10-09: the old hub `vrstart_old`, the setting `vr_hub_map` and `VR_MapAlias`,
-  which loaded `vrstart2` and `vrslipgates` under their new names, removed; old saves on those names don't load).
+- **The hub**: it is `vrstart`, the hub VR starts in and the menus' VR Hub returns to (`VR_HubMap`).
 - **Checks**: `vr_menu_path_check maps/vrstart.map` (the boards' `{menu:...}` names: 4 found, 0 missing).
 
 ## vrtrailer: the trailer's opening scene (a generated map)
@@ -454,19 +456,19 @@ bash Misc/quakevr/vrtrailer_test.sh <agent> ["vr_ai_enhanced 0"]       # the hea
   first half (start to pedestal) 25% shorter, its second half (pedestal to land) 50%, the north islet 30% smaller (all
   on it scaled about its centre): deck y -352..235, start (0, -326, 66), grunt (0, 429, 60) with ~77 units of water
   ahead, torch pillars' pairs at y -180, 0, 180. `--variant 1` (the default) writes vrtrailer.map unchanged.
-- **The scene** (`info_vr_trailer`, QC `vr_trailer.qc`): recording mode on while the map is loaded
+- **The scene** (`info_vr_trailer`, QC `vr_trailer.cpp`): recording mode on while the map is loaded
   (`vr_recording_clean_map 1`, set at every map load: 0 elsewhere): no tips, no wrist-gadget messages (log and
-  hologram), no head-locked text, in the headset too (Graphics > Recording > Recording Mode is the player's own switch,
-  `vr_recording_clean`). The player starts empty-handed (no weapons in hands, holsters or inventory). `vr_trailer_reset 1`
-  (Debug > Tests > Trailer Scene > Reset Trailer Scene) puts it back for a retake: the grunt again where he stood (his
-  body, head, gibs, gun and backpack taken away), the Super Axe on its pedestal (out of your hands and holsters), you at
-  the start facing along the bridge, health 100. `vr_trailer_log 1` prints the grunt's state and the axe's and your
-  places four times a second.
+  hologram), no head-locked text, in the headset too (Body and Display > Recording (Window View) > Recording Mode is the
+  player's own switch, `vr_recording_clean`). The player starts empty-handed (no weapons in hands, holsters or
+  inventory). `vr_trailer_reset 1` (Debug > Tests > Reset Trailer Scene) puts it back for a retake: the grunt again
+  where he stood (his body, head, gibs, gun and backpack taken away), the Super Axe on its pedestal (out of your hands
+  and holsters), you at the start facing along the bridge, health 100. `vr_trailer_log 1` prints the grunt's state and
+  the axe's and your places four times a second.
 - **The grunt is oblivious until hurt** (`vr_oblivious`, any monster): FindTarget never sees anyone, no shove, and the
   stealth AI leaves him out (`VR_Stealth_Applies`: no meter, noise, footsteps, touch, bodies, beams); the first damage
   clears it (T_Damage). A beheading cut on him always kills (`VR_Trailer_Take`: the blow's damage raised to his health
   when it is armed to behead), so the cut that beheads never leaves him alive. What beheads is decapitation's own rule
-  (vr_decap.qc): the Super Axe's head (not its handle) swung across his head's sphere (3 forward, 23 up of his origin,
+  (vr_decap.cpp): the Super Axe's head (not its handle) swung across his head's sphere (3 forward, 23 up of his origin,
   7.2 + 3.5 round: z 77-98 here) at `vr_decap_speed` or more, held by its handle (a weapon carried by a hotspot never
   beheads: hence spawnflag 2). A swing at his shoulders (lower) kills him without beheading.
 - **The headless take** (`Misc/quakevr/vrtrailer_test.sh`; the swing `Misc/quakevr/vrtrailer_swing.py` ->
@@ -561,10 +563,11 @@ puts it).
 
 Everything a gate uses has a supply that comes back (`func_vr_restock`: health, shells, nails, rockets, rocks and bricks,
 the shotgun, the nailgun); a player who dies comes back at the lesson's checkpoint (`info_vr_checkpoint`), his keycard
-kept. He starts with no weapon, armour or shells and 100 health (client.qc's tutorial parms). Music (Quake's CD tracks from the player's own install; `MUSIC`, `MUSIC_ARENA` in the generator): 3 through the
-lessons, Scourge of Armagon's track 4 ("Ranger Infiltration", `MUSIC_ARENA_FOLDER`; none in the player's Quake: 3 plays
-on) from the arena's door shutting until it is cleared (`target_vr_music`); a welcome in the middle of the view
-for 8 s at the start (`target_vr_message`; the tips wait). The calibration room plays 6 (`make_vrcalibration_map.py`'s `MUSIC`).
+kept. He starts with no weapon, armour or shells and 100 health (client.cpp's tutorial parms). Music (Quake's CD tracks
+from the player's own install; `MUSIC`, `MUSIC_ARENA` in the generator): 3 through the lessons, Scourge of Armagon's
+track 4 ("Ranger Infiltration", `MUSIC_ARENA_FOLDER`; none in the player's Quake: 3 plays on) from the arena's door
+shutting until it is cleared (`target_vr_music`); a welcome in the middle of the view for 8 s at the start
+(`target_vr_message`; the tips wait). The calibration room plays 6 (`make_vrcalibration_map.py`'s `MUSIC`).
 
 **The start flow**: `vr_tutorial_started` (archived; 0 in a new install's config, 1 in any config from before
 vr_cfg_version 103) sends `vr_startgame` (and the first calibration's way out: QC changelevel_touch) to `skill 0; map

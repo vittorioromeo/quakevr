@@ -1,21 +1,23 @@
 # Voice notes: what each note keeps
 
-Recording a note (off hand at the mouth, hold Y; [PLAYTEST.md](PLAYTEST.md), "Voice notes while playing") saves, in
-`quakevr/notes/` (his data, like `motions/`: not in git, not in the package):
+For playtesters and developers: the spoken notes a player records in the game, the files each one writes and how to read
+them. How to record one in a headset (off hand at the mouth, hold Y) is in [PLAYTEST.md](PLAYTEST.md), "Voice notes
+while playing". Voice Notes are off by default (`vr_notes`; Advanced Settings > Debug > Voice Notes). A note's files go
+in `quakevr/notes/` (the player's data, like `motions/`: not in git, not in the package); the table below lists them.
 
-On the flat screen (flatvoice, 2026-12-04), or from any keyboard, hold **M** (`+voicenote`; Key Bindings > Misc >
-"Voice note (hold)"; bound once where M was free, `vr_note_keys`) with Voice Notes on (`vr_notes 1`; off: it says so and
-opens no microphone). It works with a menu open too (not while a menu text field takes typing, nor in the console: M
-types there), fires and moves nothing. The flat screen shows "REC 0:12  voice note" at its top middle once the note's
-screenshot is taken (the screenshot is the plain view), then "Voice note saved" (or "too short") for 2 s. Every note's
-`.txt` begins with `mode: VR` or `mode: flat-screen`; `transcribe_notes.py` puts it in each NOTES.md heading. Test:
-`vr_note_test [menu]` (Debug > Check Voice Note Key; a 440 Hz tone for the microphone, `vr_test_note_tone`).
+On the flat screen, or from any keyboard, hold **M** (`+voicenote`, "Voice note (hold)" in the key bindings; bound once
+where M was free, `vr_note_keys`) with Voice Notes on (off: it says so and opens no microphone). It works with a menu
+open too (not while a menu text field takes typing, nor in the console: M types there), fires and moves nothing. The
+flat screen shows "REC 0:12  voice note" at its top middle once the note's screenshot is taken (the screenshot is the
+plain view), then "Voice note saved" (or "too short") for 2 s. Every note's `.txt` begins with `mode: VR` or `mode:
+flat-screen`; `transcribe_notes.py` puts it in each NOTES.md heading. Test: `vr_note_test [menu]` (Debug > Reports >
+Check Voice Note Key; a 440 Hz tone for the microphone, `vr_test_note_tone`).
 
 At the developer menu detail (`vr_menu_level 2`) each menu row, section header and button grows a small record dot just
 right of its label; a click on it (or the VR trigger) records a note tagged with where it came from: the `.txt` gets
 `menu:` (the screen), `menu item:` (the entry) and, when they apply, `menu section:`, `menu cvar:` and `menu kind:` lines
 (below). Enter, a click or the trigger stops it, and the menu is inert while it records. `vr_menu_note_test` (Debug >
-Check Menu Note) tests it.
+Reports > Check Menu Note) tests it.
 
 | File | |
 |---|---|
@@ -77,8 +79,8 @@ ammo, an armed grunt's `vr_ag_wid`).
 
 ## Cost
 
-Measured headless (vrfiringrange, a grunt near, a shotgun, an enemy held; `vr_note_replay_stats`, Debug > Save Note
-Context / Note Replay Cost): about 3 us a host frame (the row) and 1.2 us a server frame (the sample and the snapshot);
+Measured headless (vrfiringrange, a grunt near, a shotgun, an enemy held; `vr_note_replay_stats`, Debug > Reports >
+Note Replay Cost): about 3 us a host frame (the row) and 1.2 us a server frame (the sample and the snapshot);
 the rows take about 2.2 KB each: 30 s at 90 Hz about 6 MB, at 120 Hz 8 MB (the ring keeps its capacity); the entity ring
 under 1 MB, the console ring (2048 prints) about 0.15 MB, the frame ring 0.12 MB. A note's start gathers everything in
 about 1 ms (the text, the rings handed over, the settings copied; the take's settings lines made on the pool), less than
@@ -91,5 +93,5 @@ the screenshot it takes. Off (`vr_notes 0` or `vr_note_replay 0`): nothing is ke
 | `vr_note_replay 0/1` | the instant replay (with `vr_notes` on) |
 | `vr_note_replay_seconds 30` | its length (also the console's and the frame times'; at most 600) |
 | `vr_note_context` | a note's context and sidecars saved now without a sound (tests; Debug > Save Note Context) |
-| `vr_note_replay_stats` | `NOTESTATS|` the rings' cost, rows and memory (Debug > Note Replay Cost) |
-| `vr_menu_note_test` | a menu row's record dot at the developer level, and the note a click on it records (Debug > Check Menu Note) |
+| `vr_note_replay_stats` | `NOTESTATS|` the rings' cost, rows and memory (Debug > Reports > Note Replay Cost) |
+| `vr_menu_note_test` | a menu row's record dot at the developer level, and the note a click on it records (Debug > Reports > Check Menu Note) |
