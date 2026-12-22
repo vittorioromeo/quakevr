@@ -202,6 +202,7 @@ the toolgun's `weapon` / `weapon2` gives it any other.
 - **Every other weapon** follows the grunt's pose keys fitted to its body (`shippedFrom`, `fitScale`), but for its own keys:
   the aims (at its chest: its head is before its shoulders, a gun at the eyes hid its face), the fists and the pickup (its arms and its
   knee on the floor).
+- **Shove**: the layer's (`VR_AGP_Shove`) though id's ogre has none of its own: `VR_EnemyShove_Can`.
 - **Armour**: the beasts' (`beastarmour.txt`, `twin`), not the humanoids' plates.
 - **See it**: `vr_agcam 1` (the camera round the nearest armed one), `vr_agrunt_strike_demo 1..4` (its strokes in the air:
   any, thrust, swing, smash), `Misc/quakevr/agcam_strip.py` (picture strips). Scenes `ogre_armed`, `ogre_armed_calm`,

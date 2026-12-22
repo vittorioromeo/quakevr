@@ -18264,4 +18264,7 @@ How it is made: ARMED_MONSTERS.md, "The ogre".
 - **vr_agcam** works in the drawn frames; `agcam_strip.py` shows the rigged body, not the .mdl's fallback arms.
 - **Tests**: `vr_agrunt_test_kind 6` runs every armed test on it. Tests that need id's own ogre spawn it with
   `VR_AGR_StockOgre`. Some tests place the hand or the monster for a grunt's size and fail on the ogre as on the knights
-  (31, 39, 65, 92, 96, 238).
+  (20, 31, 36, 39, 65, 92, 238). Tests 79, 84, 85 and 203 go
+  through kinds of their own, or run on the one asked for when it is past those.
+- **Shove**: id's ogre has none, so an armed one never shoved. `VR_EnemyShove_Can` asks it in one place: a monster's own
+  shove, or the layer's for a kind that holds the saw in one hand.
