@@ -617,7 +617,9 @@ void VR_RAT_Map (float rk, float af)
 					}
 					t1 = t1 && t2;
 				}
-				if (t0 || t1)
+				// (one he took up off the floor is no roll of his: an axe beside his sword, with Ranged Knights off)
+				const Ent other = QI (t0) ? E (e)->vr_ag_prop : E (e)->vr_ag_prop2;
+				if ((t0 || t1) && (rk || other->vr_ag_took_at == 0.0f))
 				{
 					// ranged = ranged + 1;
 					ranged = ranged + 1.0f;
