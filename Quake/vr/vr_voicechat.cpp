@@ -2772,11 +2772,6 @@ void chooseDevice(int i)
     Cvar_SetQuick(&vr_note_device, i > 0 && i < devices.count ? devices.names[i] : "");
 }
 
-bool micTesting()
-{
-    return micTest.on;
-}
-
 float micTestLevel()
 {
     if (!micTest.on)

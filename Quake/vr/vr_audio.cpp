@@ -1376,22 +1376,11 @@ void HalfBand::interpolate(const float* in, float* out, int n)
 // ----------------------------------------------------------------------------
 // The game's mixer
 
-namespace
-{
-
-
-} // namespace
-
 namespace detail
 {
 BandLimitStats bandLimitStats; // (vr_audio_internal.hpp)
 } // namespace detail
 
-namespace
-{
-
-
-} // namespace
 namespace detail
 {
 Live* live{nullptr};
@@ -1408,6 +1397,48 @@ struct Duck
 };
 Duck duck;
 
+// The hands as the sounds need them, and the player they are of. The mix on its own thread reads the copy made as it is
+// posted (VR_SndJobPost, the main thread): hands::current() poses them when it is a frame's first asker, over the main
+// thread's own poses of the same frame (a crash on mge2m1, 2026-12-21: the flat gun's shape built by both); and beside
+// a headset the main thread draws the desk seat's view meanwhile, that seat's client current (cl, VR_IsActive).
+struct SoundHands
+{
+    bool      valid{false};
+    glm::vec3 pos[2]{};
+    glm::vec3 muzzle[2]{};
+    bool      muzzleValid[2]{false, false};
+    // (the copy's alone)
+    int       player{0}; // cl.viewentity
+    qmodel_t* world{nullptr};
+    bool      vr{false};
+    bool      heard{false}; // handsHeard
+};
+
+SoundHands mixHands; // seat-shared: the mix's (one mix), written with none posted
+
+// The render's mix is posted (the main thread's; the mix's own thread never asks: it always reads the copy).
+bool mixPosted = false;
+
+bool onMixCopy()
+{
+    return !VR_OnMainThread() || mixPosted; // (the join runs a mix still queued on the main thread)
+}
+
+int playerEnt()
+{
+    return onMixCopy() ? mixHands.player : cl.viewentity;
+}
+
+qmodel_t* playerWorld()
+{
+    return onMixCopy() ? mixHands.world : cl.worldmodel;
+}
+
+bool playerInVr()
+{
+    return onMixCopy() ? mixHands.vr : VR_IsActive() != 0;
+}
+
 } // namespace
 namespace detail
 {
@@ -1418,7 +1449,7 @@ bool wanted()
     {
         return false;
     }
-    if (vr_snd_spatial.value < 2.f && !VR_IsActive())
+    if (vr_snd_spatial.value < 2.f && !playerInVr())
     {
         return false;
     }
@@ -1568,21 +1599,12 @@ constexpr int chanWeapon2 = 5; // QC CHAN_WEAPON2: the off hand's gun
 // of the head stays); vr_snd_flat_hands 0 keeps them there in flat-screen play too.
 bool handsHeard()
 {
+    if (onMixCopy())
+    {
+        return mixHands.heard;
+    }
     return VR_IsActive() || (vr_snd_flat_hands.value != 0.f && flatplay::active() && detail::wanted());
 }
-
-// The hands as the sounds need them. The mix on its own thread reads the copy made as it is posted (VR_SndJobPost, the
-// main thread): hands::current() poses them when it is a frame's first asker, over the main thread's own poses of the
-// same frame (a crash on mge2m1, 2026-12-21: the flat gun's shape built by both).
-struct SoundHands
-{
-    bool      valid{false};
-    glm::vec3 pos[2]{};
-    glm::vec3 muzzle[2]{};
-    bool      muzzleValid[2]{false, false};
-};
-
-SoundHands mixHands; // seat-shared: the mix's (one mix), written with none posted
 
 SoundHands soundHandsFrom(const hands::State& hs)
 {
@@ -1591,12 +1613,12 @@ SoundHands soundHandsFrom(const hands::State& hs)
 
 SoundHands soundHands()
 {
-    return VR_OnMainThread() ? soundHandsFrom(hands::current()) : mixHands;
+    return onMixCopy() ? mixHands : soundHandsFrom(hands::current());
 }
 
 int handOf(const channel_t* ch)
 {
-    if (vr_snd_hands.value == 0.f || ch->entnum != cl.viewentity || cl.viewentity <= 0 || !handsHeard())
+    if (vr_snd_hands.value == 0.f || ch->entnum != playerEnt() || ch->entnum <= 0 || !handsHeard())
     {
         return -1;
     }
@@ -1654,14 +1676,15 @@ float flatHandsLevel()
 // distance). Up to 32 units (a metre) along the line to the head, in 2-unit steps; one deeper in stays where it is.
 glm::vec3 outOfSolid(const glm::vec3& at, const glm::vec3& head)
 {
-    if (!cl.worldmodel)
+    qmodel_t* const world = playerWorld();
+    if (!world)
     {
         return at;
     }
-    const auto solid = [](const glm::vec3& p)
+    const auto solid = [world](const glm::vec3& p)
     {
         vec3_t         q{p.x, p.y, p.z};
-        const mleaf_t* leaf = Mod_PointInLeaf(q, cl.worldmodel);
+        const mleaf_t* leaf = Mod_PointInLeaf(q, world);
         return leaf && leaf->contents == CONTENTS_SOLID;
     };
     if (!solid(at))
@@ -1699,7 +1722,7 @@ bool eligible(const channel_t* ch)
     {
         return false;
     }
-    if (ch->entnum == cl.viewentity && cl.viewentity > 0)
+    if (ch->entnum > 0 && ch->entnum == playerEnt())
     {
         return handOf(ch) >= 0; // (the player's other sounds stay in the middle of the head)
     }
@@ -1878,7 +1901,7 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
     in.gain = static_cast<float>(ch->master_vol) * falloff * volume * ch->mixgain * // (soundmix: its category's gain)
               spatialLevel();
     in.attached = handOf(ch) >= 0;
-    if (in.attached && !VR_IsActive())
+    if (in.attached && !playerInVr())
     {
         in.gain *= flatHandsLevel(); // (flatownsound: flat play's hand voices against VR's, 0 dB by default)
     }
@@ -1890,7 +1913,8 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
     const double lockStart = bench::now();
     in.hasDirect           = L.sim.direct(v, L.serial[v], in.direct);
     bench::add(bench::Lock, lockStart);
-    if (!in.hasDirect && f.occlusion > 0.f && L.sim.hasScene() && cl.worldmodel)
+    qmodel_t* const world = playerWorld();
+    if (!in.hasDirect && f.occlusion > 0.f && L.sim.hasScene() && world)
     {
         // Until the simulation's first result (a frame or two): the world's own line of sight (hull 0), so that a
         // sound starting behind a wall doesn't start at full volume.
@@ -1903,7 +1927,7 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
             const glm::vec3 out = outOfSolid(in.pos, L.listener.pos);
             vec3_t          from{L.listener.pos.x, L.listener.pos.y, L.listener.pos.z};
             vec3_t          to{out.x, out.y, out.z};
-            SV_RecursiveHullCheck(cl.worldmodel->hulls, 0, 0.f, 1.f, from, to, &trace);
+            SV_RecursiveHullCheck(world->hulls, 0, 0.f, 1.f, from, to, &trace);
             L.guess[v] = DirectResult{};
             if (trace.fraction < 1.f || trace.allsolid)
             {
@@ -2810,7 +2834,6 @@ namespace
 
 // The render's mix on the pool (snd_dma.c S_MixKick .. S_MixJoin; archive/ROUND22.md, "Sound mix off the render path").
 jobs::Task mixTask;
-bool       mixPosted = false;
 // The mix's own thread (mixstall, 2026-12-12; docs/vr-port/ROUND28.md): on a Quest the pool has 2 workers, a blast's
 // carve keeps both busy for its 100-450 ms, and the mix posted to that pool waited 5-9 ms in its queue, until the
 // frame's join ran all of it on the main thread (3.3-5.9 ms a blast frame). On its own thread it starts when it is
@@ -2838,6 +2861,10 @@ extern "C" int VR_SndJobPost(void (*fn)(void*))
         mixLane = jobs::makeLane("qvr mix", jobs::waitedNice);
     }
     mixHands = soundHandsFrom(hands::lastPosed()); // (as they stand: at most a frame old, never posed for the sound)
+    mixHands.player = cl.viewentity;
+    mixHands.world  = cl.worldmodel;
+    mixHands.vr     = VR_IsActive() != 0;
+    mixHands.heard  = handsHeard();
     mixTask.post(*mixLane, fn, nullptr);
     mixPosted = true;
     return 1;

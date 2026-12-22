@@ -544,11 +544,6 @@ int lastAsh()
     return motesState.ash;
 }
 
-int lastMoving()
-{
-    return motesState.moving;
-}
-
 int lastSun()
 {
     return motesState.sun;

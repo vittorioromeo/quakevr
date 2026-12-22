@@ -1475,9 +1475,10 @@ struct LyingScratch
 {
     za::Vector<LyingLane>               lanes; // [0] the main thread's when alone
     za::Vector<za::Vector<gfx::Vertex>> chunks;
+    za::Vector<za::SizeT>               counts; // each chunk's vertices
     auto                                members()
     {
-        return qvr::mem::list(lanes, chunks);
+        return qvr::mem::list(lanes, chunks, counts);
     }
 };
 mem::Scratch<LyingScratch> lyingScratch{"particles"};
@@ -2298,7 +2299,8 @@ void buildLying()
     {
         lyingScratch.lanes.resize(numLanes);
     }
-    za::Vector<za::SizeT> counts(numChunks, 0);
+    za::Vector<za::SizeT>& counts = lyingScratch.counts;
+    counts.assign(numChunks, 0);
     za::Atomic<za::SizeT> nextChunk{0};
     jobs::parallelFor(instanceSite,
                       numLanes,

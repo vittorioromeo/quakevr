@@ -39,8 +39,6 @@ void draw(za::Span<const Volume> volumes);
 [[nodiscard]] int lastDrawn();
 [[nodiscard]] int lastDraws();
 [[nodiscard]] int lastAsh();
-// The last view's motes in a moving light (your torch's beam).
-[[nodiscard]] int lastMoving();
 // The last view's motes in the sun volume's lit cubes (drawn: lit and unlit).
 [[nodiscard]] int lastSun();
 // Of the sun cubes' motes in `volumes` now, how many are lit (the shader's placement mirrored; `light` their least

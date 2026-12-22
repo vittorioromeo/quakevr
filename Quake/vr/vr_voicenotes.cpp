@@ -709,6 +709,7 @@ void takeOpenedMeter()
         meter            = opened.id;
         meterRate        = opened.rate;
         meterLastSamples = realtime;
+        meterRetryAt     = 0.0; // (it opened: once closed, wanted again, opened again at once)
     }
     if (vr_debug_gunfx.value != 0.f)
     {

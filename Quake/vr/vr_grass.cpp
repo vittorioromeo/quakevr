@@ -178,7 +178,6 @@ struct GrassChunk
     GLuint    vbo{0}; // (none: no blades grew on it)
     za::I32   cx{0};  // its key
     za::I32   cy{0};
-    za::U64   hash{0}; // its blades' (vr_grass_stream_test: grown alone the same as in the whole map)
 };
 
 // The streaming's numbers (vr_grass_info, vr_grass_stream_test).
@@ -1847,13 +1846,24 @@ void indexFaces(const qmodel_t* model, double& landArea)
     });
 }
 
-// A chunk's blades' hash (FNV-1a over their instance bytes): grown alone or in the whole map, the same.
-[[nodiscard]] za::U64 bladesHash(const za::Vector<BuiltBlade>& list)
+[[nodiscard]] const GrassInstance& instanceOf(const BuiltBlade& b)
+{
+    return b.inst;
+}
+[[nodiscard]] const GrassInstance& instanceOf(const GrassInstance& b)
+{
+    return b;
+}
+
+// A chunk's blades' hash (FNV-1a over their instance bytes): grown alone or in the whole map, the same (T: BuiltBlade,
+// or the GrassInstance a kept chunk holds of each).
+template <typename T>
+[[nodiscard]] za::U64 bladesHash(const za::Vector<T>& list)
 {
     za::U64 h = 1469598103934665603ull;
-    for (const BuiltBlade& b : list)
+    for (const T& b : list)
     {
-        const auto* bytes = reinterpret_cast<const unsigned char*>(&b.inst);
+        const auto* bytes = reinterpret_cast<const unsigned char*>(&instanceOf(b));
         for (za::SizeT i = 0; i < sizeof(GrassInstance); ++i)
         {
             h = (h ^ bytes[i]) * 1099511628211ull;
@@ -1880,7 +1890,6 @@ void indexFaces(const qmodel_t* model, double& landArea)
         c.mins          = glm::min(c.mins, p - glm::vec3{pad, pad, 4.f});
         c.maxs          = glm::max(c.maxs, p + glm::vec3{pad, pad, pad});
     }
-    c.hash = bladesHash(list);
     return c;
 }
 
@@ -6358,9 +6367,12 @@ void streamTestFrame()
             int same = 0, differ = 0, buffers = 0;
             for (const GrassChunk& c : state.chunks)
             {
-                const auto it = grassIndex.wholeHash.find(ChunkKey{c.cx, c.cy});
-                const bool ok = c.count == 0 ? it == grassIndex.wholeHash.end()
-                                             : (it != grassIndex.wholeHash.end() && it->second == c.hash);
+                const ChunkKey key{c.cx, c.cy};
+                const auto     it   = grassIndex.wholeHash.find(key);
+                const auto     kept = chunkBlades.find(key);
+                const bool     ok   = c.count == 0 ? it == grassIndex.wholeHash.end()
+                                                   : (it != grassIndex.wholeHash.end() && kept != chunkBlades.end() &&
+                                                      it->second == bladesHash(kept->second.all));
                 (ok ? same : differ)++;
                 buffers += c.vbo ? 1 : 0;
             }
