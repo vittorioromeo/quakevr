@@ -5,7 +5,8 @@ Strips of an armed humanoid's motion from any side (ogrearmed): runs the scene (
 the kit's runner (run.sh, flat-screen, 72 fixed frames a second), waits --from frames, runs --pre, then takes --n
 pictures every --every frames with vr_agcam's camera round the humanoid, from each of --yaws (0 its front, 90 its left,
 -90 its right) in turn, and lays them out: a row a side, time left to right. --arm: a command run right before the
-first picture (an attack begun). Prints the log's errors.
+first picture (an attack begun). --trim 18: of the --n moments taken, 18 from where something moves. Prints the log's
+errors.
 """
 import argparse
 import os
@@ -13,12 +14,22 @@ import re
 import subprocess
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TREE = os.path.normpath(os.path.join(HERE, '..', '..'))
 KIT = 'C:/OHWorkspace/qvr-kit'
 BASH = 'C:/Program Files/Git/bin/bash.exe'
+
+
+def moving(names, per, keep):
+    """The pictures (`per` a moment) of the `keep` moments from the last one like the first, and how many moments."""
+    small = [Image.open(os.path.join(TREE, 'quakevr', 'screenshots', n)).convert('L').resize((96, 54))
+             for n in names[per - 1::per]]
+    first = next((i for i, m in enumerate(small)
+                  if sum(1 for v in ImageChops.difference(m, small[0]).tobytes() if v > 40) > 12), 1)
+    first = max(0, min(first - 1, len(small) - keep))
+    return names[first * per:(first + keep) * per], min(keep, len(small))
 
 
 def main():
@@ -39,6 +50,7 @@ def main():
     ap.add_argument('--crop', default='330x400')
     ap.add_argument('--cols', type=int, default=0)
     ap.add_argument('--filter', default='')
+    ap.add_argument('--trim', type=int, default=0)  # (of the --n taken, this many from the first that moves on)
     ap.add_argument('--scale', type=float, default=1)
     a = ap.parse_args()
     yaws = [float(y) for y in a.yaws.split(',')]
@@ -71,6 +83,8 @@ def main():
         print('no pictures', r.stderr[-600:])
         sys.exit(1)
     cw, ch = (int(v) for v in a.crop.split('x'))
+    if a.trim:
+        names, a.n = moving(names, len(views), a.trim)
     cols = a.cols or a.n
     blocks = (a.n + cols - 1) // cols
     # (one moment of several humanoids: a column each, its sides under one another)

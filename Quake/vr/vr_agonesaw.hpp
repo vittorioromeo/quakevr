@@ -39,7 +39,7 @@ inline constexpr float aimTurn = -14.f;
 // From when on in a stroke its bar cuts (seconds; `t` its phases as played, slowed by the difficulty).
 [[nodiscard]] float cutsFrom(int stroke, const Times& t);
 
-// The monster model's frame its legs take `s` seconds into a stroke (its own swing's and smash's), or -1: its stand's.
+// The monster model's frame its legs take `s` seconds into a stroke (a step of its own walk), or -1: its stand's.
 [[nodiscard]] float legsFrame(int stroke, float s, const Times& t);
 
 // What the pose is made from.

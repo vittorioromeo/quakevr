@@ -61,6 +61,16 @@ constexpr Key smashKeys[] = {
     {2.00f, { 0.76f,  0.12f, -0.42f}, {0.88f,  0.04f, -0.46f}, {0.46f, -0.05f, 0.88f}, { 16.f, 28.f,  8.f}, { 0.f, -0.6f,-0.3f}, {0.02f, 0.56f, -0.60f}},
     {3.00f, { 0.72f,  0.12f, -0.50f}, {0.90f,  0.04f, -0.42f}, {0.42f, -0.05f, 0.90f}, { 16.f, 30.f,  8.f}, { 0.f, -0.6f,-0.3f}, {0.02f, 0.56f, -0.62f}},
 };
+// Its legs under a stroke: from `at` (the keys' time) on the model's frame, steps of its own walk, whose hips stay ahead
+// (its own swing and smash turn them right round). The last frame, 0, is its stand.
+struct Step
+{
+    float at;
+    int   frame;
+};
+// The right foot put forward under the thrust, the left under the swing and the smash; and drawn back.
+constexpr Step rightIn[] = {{0.55f, 21}, {0.80f, 22}, {0.95f, 23}, {1.35f, 24}, {3.15f, 23}, {3.40f, 22}, {3.70f, 21}, {3.92f, 0}};
+constexpr Step leftIn[]  = {{0.60f, 14}, {0.85f, 15}, {1.10f, 16}, {1.60f, 17}, {3.20f, 16}, {3.50f, 15}, {3.80f, 14}, {3.95f, 0}};
 struct StrokeData
 {
     const Key* keys;
@@ -70,12 +80,13 @@ struct StrokeData
     float      lift;      // the share of its target's height its blow takes
     float      aims;      // how much of the blow's line turns to its target (the thrust's whole)
     float      shake;     // units, the bar's shudder while it cuts
-    int        legs, legsN; // its legs' frames (the model's own stroke's), 0: its stand's
+    const Step* steps;
+    int         nSteps;
 };
 constexpr StrokeData strokes[NumStrokes] = {
-    {thrustKeys, 4, {0.32f, 0.16f, 0.70f, 0.34f}, 1.6f, 1.f,  1.f,  0.9f,  0,  0},
-    {swingKeys,  8, {0.46f, 0.26f, 0.40f, 0.40f}, 1.3f, .8f,  0.f,  0.3f,  0,  0},
-    {smashKeys,  6, {0.50f, 0.20f, 0.34f, 0.46f}, 1.5f, .6f, 0.f,  0.7f,  0,  0},
+    {thrustKeys, 4, {0.32f, 0.16f, 0.70f, 0.34f}, 1.6f, 1.f,  1.f,  0.9f, rightIn, 8},
+    {swingKeys,  8, {0.46f, 0.26f, 0.40f, 0.40f}, 1.3f, .8f,  0.f,  0.3f, leftIn,  8},
+    {smashKeys,  6, {0.50f, 0.20f, 0.34f, 0.46f}, 1.5f, .6f, 0.f,  0.7f, leftIn,  8},
 };
 // clang-format on
 
@@ -220,14 +231,14 @@ float cutsFrom(int stroke, const Times& t)
 
 float legsFrame(int stroke, float s, const Times& t)
 {
-    const StrokeData& d = dataOf(stroke);
-    if (d.legsN == 0)
+    const StrokeData& d     = dataOf(stroke);
+    const float       x     = keyTime(s, t);
+    int               frame = 0;
+    for (int i = 0; i < d.nSteps && x >= d.steps[i].at; i++)
     {
-        return -1.f;
+        frame = d.steps[i].frame;
     }
-    const float all = t.wind + t.blow + t.hold + t.back;
-    const int   i   = static_cast<int>(za::clamp(s / za::max(all, 0.01f), 0.f, 0.999f) * static_cast<float>(d.legsN));
-    return static_cast<float>(d.legs + i);
+    return frame > 0 ? static_cast<float>(frame) : -1.f;
 }
 
 Out pose(const In& in)

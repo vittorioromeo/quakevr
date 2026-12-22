@@ -7177,6 +7177,9 @@ void VR_AGP_Begin (float act)
 			{
 				stroke = stroke + 1.0f < strokes ? stroke + 1.0f : 0.0f;
 			}
+			// (the strike demo's chosen one: 2 the thrust, 3 the swing, 4 the smash)
+			const float shown = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) - 2.0f;
+			stroke = game::self ()->vr_ag_demo != 0.0f && shown >= 0.0f && shown < strokes ? shown : stroke;
 		}
 		game::self ().set (&qfields::vr_ag_act_kind, stroke);
 		// self.vr_ag_act_at = time;
@@ -7780,7 +7783,9 @@ void VR_AGP_Demo (Ent g_, float c)
 		// g.vr_ag_demo_next = time + 1 + random();
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random ();
-		g_.set (&qfields::vr_ag_demo_next, t0);
+		// (2 and up: one stroke again and again, every 2.5 s of the level's clock)
+		const bool shown = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) >= 2.0f;
+		g_.set (&qfields::vr_ag_demo_next, shown ? (qbi::floor (G->time / 2.5f) + 1.0f) * 2.5f : t0);
 		// return;
 		return;
 	}
@@ -7794,6 +7799,10 @@ void VR_AGP_Demo (Ent g_, float c)
 	t0 = G->time + 1.60000002f;
 	t1 = QI (qbi::random () * 0.800000012f);
 	t0 = t0 + QF (t1);
+	if (qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) >= 2.0f)
+	{
+		t0 = (qbi::floor (G->time / 2.5f) + 1.0f) * 2.5f;
+	}
 	g_.set (&qfields::vr_ag_demo_next, t0);
 	// entity oldself = self;
 	// self = g;
