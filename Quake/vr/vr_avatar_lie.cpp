@@ -224,6 +224,9 @@ struct LieTest
     int   slideFrames{0};
     float pelvisMin{1e9f}, pelvisMax{-1e9f};
     int   pelvisMinAt{0}, pelvisMaxAt{0}; // the slide's frames they were at
+    float pelvisTop{-1e9f},
+        pelvisFell{0.f}; // its highest so far, from the pose's first frame, and the most it came down from that
+    float leanLast{0.f}; // the last frame's lean: settled when it no longer turns
     float eyeMin{1e9f}, eyeMax{-1e9f};
     float yawMax{0.f}, bendMax{0.f}, footMax{0.f};
     int   bendAt{0};
@@ -469,13 +472,16 @@ void testFrame()
                 }
                 const float k = probe.body.m2w;
                 check(test.footMax < 0.16f * k, "slide: the feet on the floor (at most %.1f units over it)", test.footMax);
-                check(test.pelvisMax - test.pelvisMin < 1.f,
-                      "slide: no bob (the pelvis over the floor %.2f .. %.2f, frames %d and %d of %d)",
+                // (Into the pose the hips rise once, with the lean's last degrees, 2.6 to 4.5 over 15 frames: no bob.
+                // There they may not come down again; from the lean settled on, they stay.)
+                check(test.pelvisMax - test.pelvisMin < 1.f && test.pelvisFell < 0.5f,
+                      "slide: no bob (the pelvis over the floor %.2f .. %.2f, frames %d and %d of %d; down again by %.2f at most)",
                       test.pelvisMin,
                       test.pelvisMax,
                       test.pelvisMinAt,
                       test.pelvisMaxAt,
-                      test.slideFrames);
+                      test.slideFrames,
+                      test.pelvisFell);
                 check(test.eyeMax - test.eyeMin < 1.f,
                       "slide: no view bob (the eye over the origin %.2f .. %.2f)",
                       test.eyeMin,
@@ -523,8 +529,6 @@ void testFrame()
                           m.spine);
                 }
                 test.slideFrames++;
-                test.pelvisMinAt = m.pelvis < test.pelvisMin ? test.slideFrames : test.pelvisMinAt;
-                test.pelvisMaxAt = m.pelvis > test.pelvisMax ? test.slideFrames : test.pelvisMaxAt;
                 {
                     Con_DPrintf("body_lie_test slide %d: pelvis %.2f, floor %.2f, origin %.2f, lean %.2f, sliding %.3f, at %.0f %.0f\n",
                                 test.slideFrames,
@@ -536,8 +540,16 @@ void testFrame()
                                 pl.origin[0],
                                 pl.origin[1]);
                 }
-                test.pelvisMin  = za::min(test.pelvisMin, m.pelvis);
-                test.pelvisMax  = za::max(test.pelvisMax, m.pelvis);
+                test.pelvisTop  = za::max(test.pelvisTop, m.pelvis);
+                test.pelvisFell = za::max(test.pelvisFell, test.pelvisTop - m.pelvis);
+                if (test.slideFrames > 1 && za::abs(bodyPitch.angle - test.leanLast) < 0.1f)
+                {
+                    test.pelvisMinAt = m.pelvis < test.pelvisMin ? test.slideFrames : test.pelvisMinAt;
+                    test.pelvisMaxAt = m.pelvis > test.pelvisMax ? test.slideFrames : test.pelvisMaxAt;
+                    test.pelvisMin   = za::min(test.pelvisMin, m.pelvis);
+                    test.pelvisMax   = za::max(test.pelvisMax, m.pelvis);
+                }
+                test.leanLast   = bodyPitch.angle;
                 const float eye = r_refdef.vieworg[2] - cl_entities[cl.viewentity].origin[2];
                 test.eyeMin     = za::min(test.eyeMin, eye);
                 test.eyeMax     = za::max(test.eyeMax, eye);
