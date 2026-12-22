@@ -1,3 +1,4 @@
+#include "vr_clientstamp.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_hand_observations.hpp"
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
@@ -699,9 +700,9 @@ constexpr const char* pumpBodyModelName = "progs/vr_pumpbody_on_v_shot.mdl";
 constexpr int   weaponFlagSsgOpen = 32;    // QC's QVR_WPNFLAG_SSG_OPEN (vr_defs.qc)
 constexpr float ssgOpenSpeed      = 450.f; // degrees a second the barrels drop open,
 constexpr float ssgCloseSpeed     = 900.f; // and snap shut
-double          worldSsgPrinted   = -1.0;  // (setupWorldSsgs' debug print: once a second)
-double          worldMagPrinted   = -1.0;  // (setupMagazines' debug print of a lying gun's magazine: once a second)
-double worldScreenPrinted = -1.0; // (setupWorldWeapons' debug print of a lying gun's ammo screen: once a second)
+ClientStamp     worldSsgPrinted;           // (setupWorldSsgs' debug print: once a second)
+ClientStamp     worldMagPrinted;           // (setupMagazines' debug print of a lying gun's magazine: once a second)
+ClientStamp     worldScreenPrinted; // (setupWorldWeapons' debug print of a lying gun's ammo screen: once a second)
 
 // The heavy revolver (QC vr_revolver.qc; Misc/quakevr/models_src/revolver/README.md: the parts, their origins): drawn in
 // the hands in its parts (setupRevolverParts): the frame with the hammer and trigger (frames 0 rest, 1 cocked, 2 the
@@ -716,7 +717,7 @@ constexpr float       rvTurnSpeed = 1440.f;     // degrees a second at least the
 constexpr int         rvOpenBit   = 4096;       // QC .vr_rv_hud: swung out,
 constexpr int         rvRodBit    = 8192;       // its ejector rod pushed,
 constexpr int         rvHeldBit   = 131072;     // a revolver in that hand
-double                rvPrinted   = -1.0;       // (setupRevolverParts' debug print: once a second)
+ClientStamp           rvPrinted;                // (setupRevolverParts' debug print: once a second)
 
 
 // Chamber `i`'s axis off the cylinder's (rvChamberPitch round it, `back` along it from the back face), the cylinder
@@ -2702,9 +2703,9 @@ void setupWorldSsgs()
                        CLAMP(0.f, vr_reload_ssg_open_angle.value, 80.f),
                        CLAMP(0, net->ssgLoaded, 2));
             worldSsgSource()[n] = e;
-            if (vr_reload_debug.value >= 1 && developer.value && cl.time >= worldSsgPrinted + 1.0)
+            if (vr_reload_debug.value >= 1 && developer.value && !worldSsgPrinted.within(1.0))
             {
-                worldSsgPrinted = cl.time;
+                worldSsgPrinted.mark();
                 Con_Printf("ssg: a super shotgun lying open (entity %d), %d loaded, drawn in its parts\n",
                            static_cast<int>(e - cl_entities),
                            net->ssgLoaded);
@@ -2868,9 +2869,9 @@ bool revolverParts(const view::ViewEntity& gun,
             err = za::max(err, setRevolverPart(sh, gun, rvShellModel, at, turn, 0, c == 2 ? 3 : 1, false));
             loaded++;
         }
-        if (vr_reload_debug.value >= 2 && developer.value && cl.time >= rvPrinted + 1.0)
+        if (vr_reload_debug.value >= 2 && developer.value && !rvPrinted.within(1.0))
         {
-            rvPrinted = cl.time;
+            rvPrinted.mark();
             Con_Printf("revolver: hand %d swung %.1f deg, cylinder %.1f deg, %d shells drawn, parts placed %.4f units off\n",
                        hand,
                        static_cast<double>(st.swing),
@@ -3024,9 +3025,9 @@ void setupWorldRevolvers()
                               -1))
             {
                 rvWorldSource()[n] = e;
-                if (vr_reload_debug.value >= 1 && developer.value && cl.time >= rvPrinted + 1.0)
+                if (vr_reload_debug.value >= 1 && developer.value && !rvPrinted.within(1.0))
                 {
-                    rvPrinted = cl.time;
+                    rvPrinted.mark();
                     Con_Printf("revolver: a heavy revolver not in a hand swung out (entity %d), chambers %d, drawn in its parts\n",
                                static_cast<int>(e - cl_entities),
                                net->ssgLoaded & 63);
@@ -3514,13 +3515,10 @@ void setupWorldRails()
                     holsterStat(h, protocol::STAT_QVR_HOLSTERWEAPONCLIP0));
         setMagazine(entities().holsterWell[h], entities().holster[h], on, true);
     }
-    // (and at once when cl.time went back, a new map: the last map's later time held the print off for that long, so a
-    // batched run of worldparts_test.sh read "34 screens and 0 magazines"; the screens' print already did this)
-    const bool printMags = vr_reload_debug.value >= 1 && developer.value &&
-                           (cl.time >= worldMagPrinted + 1.0 || cl.time < worldMagPrinted);
+    const bool printMags = vr_reload_debug.value >= 1 && developer.value && !worldMagPrinted.within(1.0);
     if (printMags)
     {
-        worldMagPrinted = cl.time;
+        worldMagPrinted.mark();
     }
     for (int i = 0; i < maxWorldWeapons; i++)
     {
@@ -4047,12 +4045,10 @@ void setupSawHandle()
     }
 
     int lights = 0;
-    // (cl.time behind the last print: a new map, or the next run of a test batch in the same process; print at once)
-    const bool printScreens = queueTexts && vr_reload_debug.value >= 1 && developer.value &&
-                              (cl.time >= worldScreenPrinted + 1.0 || cl.time < worldScreenPrinted);
+    const bool printScreens = queueTexts && vr_reload_debug.value >= 1 && developer.value && !worldScreenPrinted.within(1.0);
     if (printScreens)
     {
-        worldScreenPrinted = cl.time;
+        worldScreenPrinted.mark();
     }
     for (int i = 0; i < maxWorldWeapons; i++)
     {

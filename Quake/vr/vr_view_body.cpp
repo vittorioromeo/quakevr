@@ -419,9 +419,9 @@ void pressWeaponButtons(const hands::State& s)
                            static_cast<double>(vr_weapon_button_cone.value));
             }
         }
-        else if (hover && !st.hover && cl.time - st.lastPress >= buttonRepeat)
+        else if (hover && !st.hover && !st.lastPress.within(buttonRepeat))
         {
-            st.lastPress = cl.time;
+            st.lastPress.mark();
             if (developer.value)
             {
                 Con_Printf("weapon button %d%s: pressed, the fingertip came %.0f deg off its face\n",

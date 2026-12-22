@@ -8,6 +8,7 @@
 // and defined in the file that owns them.
 
 #include "cvar_type.h"
+#include "vr_clientstamp.hpp"
 #include "vr_load_geometry.hpp"
 #include "vr_held_geometry.hpp"
 #include "vr_view.hpp"
@@ -887,16 +888,16 @@ struct LimbEase
     // the thing's frame, its point and outward normal, and where the ease to it began (layEase 0..1 along it); when it
     // was last weighed (cl.time) and the thing's turn off the player's yaw then; a limb's grip channel's way along it
     // (the thing's frame; 0: none chosen); what it is on.
-    glm::vec3 layAt{0.f}, layN{0.f}, layFromAt{0.f}, layFromN{0.f};
-    float     layEase{1.f}, layEaseTime{0.2f}; // (the ease's length, s)
-    double    layCheck{-1.0};
-    glm::quat layThingRel{1.f, 0.f, 0.f, 0.f};
-    glm::vec3 layAlong{0.f};
-    int       layNum{0}, layPart{-1};
-    bool      layHas{false};
-    glm::vec3 layDrawnLocal{0.f}; // the laid hand's place last frame (the thing's frame), while layDrawnHas
-    bool      layDrawnHas{false};
-    bool      clamped{false}; // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
+    glm::vec3   layAt{0.f}, layN{0.f}, layFromAt{0.f}, layFromN{0.f};
+    float       layEase{1.f}, layEaseTime{0.2f}; // (the ease's length, s)
+    ClientStamp layCheck;
+    glm::quat   layThingRel{1.f, 0.f, 0.f, 0.f};
+    glm::vec3   layAlong{0.f};
+    int         layNum{0}, layPart{-1};
+    bool        layHas{false};
+    glm::vec3   layDrawnLocal{0.f}; // the laid hand's place last frame (the thing's frame), while layDrawnHas
+    bool        layDrawnHas{false};
+    bool clamped{false}; // (the probe) the hand held short of where it is laid this frame (at the hold's farthest)
     bool layForce{false}; // (vr_flat_grab_repose_probe move) weighed next frame, the best other place taken whatever it saves
     // (vr_flat_grab_repose_probe, read and cleared by it) while laid and fully drawn on: frames, re-poses, the hand's
     // turn off its hold pose at most (degrees), its palm's facing away from the eyes at least and summed (dot), its
@@ -1042,8 +1043,8 @@ void                      showPlayerState(view::ViewEntity& ve, const hands::Sta
 // past its face, and refused as from behind: the author pressed it about once in a hundred).
 struct ButtonState
 {
-    bool   hover{false};    // the other fingertip within reach of it (until it is buttonLeave units further out)
-    double lastPress{-1.0}; // cl.time
+    bool        hover{false}; // the other fingertip within reach of it (until it is buttonLeave units further out)
+    ClientStamp lastPress;
 };
 constexpr float  buttonReach  = 2.7f; // units from the button's middle a fingertip presses it at
 constexpr float  buttonLeave  = 0.5f; // and further out than that again it leaves it (no flicker at the edge)

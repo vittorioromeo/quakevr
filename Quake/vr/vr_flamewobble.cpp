@@ -1,5 +1,6 @@
 // vr_flamewobble.cpp -- see vr_flamewobble.hpp.
 
+#include "vr_clientstamp.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec2.hpp>
@@ -73,11 +74,11 @@ constexpr za::UIntPtrT sourceBit = za::UIntPtrT{1} << (sizeof(za::UIntPtrT) * 8 
 
 struct Wobble
 {
-    glm::vec2 lean{0.f}, rate{0.f};
-    glm::vec2 force{0.f};       // this frame's push
-    int       pushedFrame{-1};  // host_framecount it was last pushed in
-    double    pushedTime{-1.0}; // cl.time ...
-    float     peak{0.f};        // the most it leant since vr_flame_wobble_info
+    glm::vec2   lean{0.f}, rate{0.f};
+    glm::vec2   force{0.f};      // this frame's push
+    int         pushedFrame{-1}; // host_framecount it was last pushed in
+    ClientStamp pushedTime;      // cl.time ...
+    float       peak{0.f};       // the most it leant since vr_flame_wobble_info
 };
 
 struct Source
@@ -236,8 +237,7 @@ void pushFlame(za::UIntPtrT key, const glm::vec3& foot, const glm::vec3& tip, fl
         return;
     }
     Wobble& wb = springs.wobbles[key];
-    if (vr_debug_flame_wobble.value >= 1.f &&
-        (wb.pushedTime < 0.0 || cl.time - wb.pushedTime > 0.1 || cl.time < wb.pushedTime))
+    if (vr_debug_flame_wobble.value >= 1.f && !wb.pushedTime.within(0.1))
     {
         char what[48];
         describe(key, what, sizeof(what));
@@ -250,7 +250,7 @@ void pushFlame(za::UIntPtrT key, const glm::vec3& foot, const glm::vec3& tip, fl
     }
     wb.force += force;
     wb.pushedFrame = host_framecount;
-    wb.pushedTime  = cl.time;
+    wb.pushedTime.mark();
     pushes++;
 }
 

@@ -11,6 +11,7 @@
 // (enterLiquid), and the liquid takes most of its speed: it then sinks slowly.
 
 #include "q_types.h"
+#include "vr_clientstamp.hpp"
 #include "vr_hand.hpp"
 #include "vr_random.hpp"
 #include "vr_mem.hpp"
@@ -739,9 +740,9 @@ void tink(Shell& s, float impact, const glm::vec3& normal)
 // enterLiquid's limits: at most a few splashes and two sounds each tenth of a second (cl.time), never the same plip twice.
 struct Landings
 {
-    double window   = -1.0;
-    int    splashes = 0, sounds = 0;
-    int    lastPlip = -1;
+    ClientStamp window;
+    int         splashes = 0, sounds = 0;
+    int         lastPlip = -1;
 };
 Landings landings;
 
@@ -758,12 +759,12 @@ void enterLiquid(Shell& s, glm::vec3 dry, glm::vec3 wet)
     const float     strength = za::clamp((speed / upm - 0.5f) / 3.5f, 0.f, 1.f); // 0.5 .. 4 m/s
     const glm::vec3 dir      = speed > 1e-3f ? s.vel / speed : glm::vec3{0.f, 0.f, -1.f};
 
-    double& window   = landings.window;
-    int&    splashes = landings.splashes;
-    int&    sounds   = landings.sounds;
-    if (cl.time - window > 0.1 || cl.time < window)
+    auto& window   = landings.window;
+    int&  splashes = landings.splashes;
+    int&  sounds   = landings.sounds;
+    if (!window.within(0.1))
     {
-        window   = cl.time;
+        window.mark();
         splashes = sounds = 0;
     }
     const bool splashed = splashes < 4;

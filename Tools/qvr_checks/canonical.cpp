@@ -251,6 +251,18 @@ za::Vector<Family> families()
          "the edict it is about, as a parameter",
          "if ((int)sv_player->v.flags & FL_WATERJUMP)\n",
          "if ((int)ent->v.flags & FL_WATERJUMP)\n"},
+        // The client's time put away as a bare number: cl.time starts again with each map, and "a moment since the last
+        // press" stays untrue until the new map is as old as the last (the grapple's front button, the grip's click).
+        // (Not `die`: what the engine's own lists end by, emptied with the map.)
+        {"client-time-kept",
+         "cpp",
+         {{R"([ \t]*(?!return\b)(?![^=\n]*\bdie\b)[A-Za-z_][\w.\[\]()>:-]*[ \t]*=[ \t]*(?:static_cast<float>\()?cl\.time\b)",
+           true,
+           ""}},
+         {{"cl.time"}},
+         "ClientStamp (vr_clientstamp.hpp): last.mark (), last.within (seconds), last.age ()",
+         "    st.lastPress = cl.time;\n",
+         "    const double now = cl.time;\n    st.lastPress.mark();\n"},
         // What a seat alone knows of its own player, read where any player's body is posed: right only behind
         // "nobody else's is posed now". ownSeat() gives the seat then and nothing otherwise, for a function that takes it.
         {"own-body-input",

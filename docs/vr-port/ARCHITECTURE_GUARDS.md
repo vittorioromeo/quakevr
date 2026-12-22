@@ -182,8 +182,11 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    bool today and the blocks beside them: about 10 files. Then the 125 files with frame tests, a family at a time. *Risk:* middle, the order of steps
    in a frame. *Proof:* one seat pixel and particle hashes equal; the split scenes with a picture of each tile. *Then:*
    the falling count. *With:* H (particles, bubbles).
-4. **`ClientStamp`** for kept state. About 40 files, mechanical. *Risk:* low. *Proof:* a map change at 600 s, then every
-   button. *Then:* `cl.time` stored in a file-scope float is a check error. *Can run beside 1, 3 and 5.*
+4. **`ClientStamp`** for kept state. Done where it decides something (`vr_clientstamp.hpp`; 22 modules): button presses,
+   buzzes, clicks, a gun's pry and flick, prints "once a second". The engine numbers each run of `cl.time` where it starts
+   again (`CL_ClearState`), a stamp from another run is long ago, and so is another seat's. The resets and the "or the clock
+   went back" tests it made needless are gone. *Then:* `client-time-kept` counts the bare numbers left: steps between two
+   frames, already clamped, and things that live and die with their map.
 5. **Recipients of messages.** 43 files, mechanical. *Risk:* low. *Proof:* the message log of a coop run equal. *Then:*
    `msg_entity` doesn't compile. *With:* I (mod files).
 6. **One blow.** The shove first; G is doing it now, so take what they make as the pattern. Then the kick and the

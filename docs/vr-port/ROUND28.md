@@ -18250,3 +18250,16 @@ lance to charge as the player's.
 - **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
+
+## guards: three guards from the review's plan (branch agent/review1222w6-guards, 2026-12-22)
+
+Steps 1, 8 and 4 of ARCHITECTURE_GUARDS.md, section 5, which says what each did and left.
+
+- **Checks:** the ten rules that read the gone QC folder read `Quake/game` as `game-*`; `game-first-player` is new; a check
+  that finds no files, or a rule that misses its own example, is an error. Also new: `seat-index`, `sv-player`,
+  `own-body-input`, `client-time-kept`: today's counts are ceilings in `canonical_allowlist.txt`.
+- **Whose body:** in the avatar, what is your own body's alone comes through `ownSeat()`, null while another's is posed.
+- **`ClientStamp`** (vr_clientstamp.hpp): `mark ()`, `within (s)`, `age ()`, `set ()`. For a moment of `cl.time` kept over
+  frames, in 22 modules. Two were still stuck after a map change until the new map was as old as the last: a flare's sparks
+  and smoke (vr_emissive.cpp, the same entity number burning again) and the ease of a hand held off a wall (vr_held.cpp),
+  and the "once a second" debug prints of a gun lying open. The others had a reset or a test for it, now needless.

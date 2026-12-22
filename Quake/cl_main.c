@@ -149,6 +149,7 @@ void CL_ClearState (void)
 
 // wipe the entire cl structure
 	CL_FreeState ();
+	CL_ClockRestarted (); // QVR: a time kept from the last map is long ago in this one (vr_clientstamp.hpp)
 
 	SZ_Clear (&cls.message);
 

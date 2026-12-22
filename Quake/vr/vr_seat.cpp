@@ -27,6 +27,7 @@ bool checkMapReset();
 
 #include "vr_avatar.hpp"
 #include "vr_bindsetup.hpp"
+#include "vr_clientstamp.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "mathlib.h"
@@ -116,6 +117,7 @@ struct Seats
     int      pad[maxSeats] = {-1, -1, -1, -1}; // the pad driving each seat 1-3 (-1: none; phase 6's joins)
     int desk = -1; // mixedseats: the seat 1-3 that joined as the desk seat (the desktop's flat player beside a headset; -1: none)
     clientseat_t                net0{};         // seat 0's client: the game's (CL_Init's, Host_Init's), as before
+    int                         clockRuns{0};   // the seats' runs of cl.time so far (vr_clientstamp.hpp)
     za::UniquePtr<clientseat_t> nets[maxSeats]; // seats 1-3's, made on first use (~3 MB each: the entity tables)
 } seats;                                        // seat-shared: the seats' owner
 
@@ -667,6 +669,11 @@ void testNet()
     const auto          slot      = [](Seat& s, const Part p) { return s.parts[static_cast<int>(p)].get(); };
     clientseat_t* const n0        = &netOf(s0);
     const auto          currentIs = [](const clientseat_t* net) { return cl_seat == net; };
+    // A kept moment of the client's clock (vr_clientstamp.hpp): a map change at 600 s must not hold a button shut till 600.
+    ClientStamp pressed;
+    check(!pressed.set() && !pressed.within(1e6), "a stamp never marked is long ago");
+    pressed.mark();
+    check(pressed.set() && pressed.age() == 0.0 && pressed.within(0.25), "a stamp just marked is within any time");
     check(currentIs(n0) && &cl == &n0->cstate && &cls == &n0->cstatic, "seat 0's client is the current one");
     const cactive_t state0  = cls.state;
     const int       msg0    = cls.message.cursize;
@@ -686,6 +693,7 @@ void testNet()
     {
         const Scope         in1(s1);
         clientseat_t* const n1 = &netOf(s1);
+        check(!pressed.set(), "... and long ago by seat 1's clock");
         check(currentIs(n1) && n1 != n0 && &cl == &n1->cstate && &cl_dlights[0] == &n1->dlights[0],
               "a scope makes seat 1's client current");
         check(cls.state == ca_disconnected && cls.demonum == -1 && cls.message.data == n1->messagebuf &&
@@ -714,6 +722,11 @@ void testNet()
         cl_dlights[0].radius = 0.f;
         SZ_Clear(&cls.message);
     }
+    check(pressed.set(), "seat 0's stamp is its own again");
+    CL_ClockRestarted();
+    check(!pressed.set() && !pressed.within(0.25), "a new map: the last map's stamp is long ago, whatever its time was");
+    pressed.mark();
+    check(pressed.within(0.25), "... and marks again");
     check(currentIs(n0) && cls.state == state0 && cls.message.cursize == msg0 && cl.time == time0 &&
               cl_numvisedicts == vis0 && cl_dlights[0].radius == radius0 && cl_entities == ents0,
           "seat 0's client unchanged by seat 1's writes (state, message, time, visible entities, lights, entities)");
@@ -1027,6 +1040,26 @@ extern "C" seathud_t* SCR_SeatHud()
 extern "C" seathud_t* SCR_SeatHudOf(const int seat)
 {
     return &qvr::seat::at(seat).hud;
+}
+
+// The runs of the seats' clocks (vr_clientstamp.hpp), numbered together: one seat's moment is long ago by another's clock.
+extern "C" void CL_ClockRestarted(void)
+{
+    cl_seat->clockrun = ++qvr::seat::seats.clockRuns;
+}
+
+extern "C" void CL_ClockMark(double* at, int* run)
+{
+    const clientseat_t& net = *cl_seat;
+    *at                     = net.cstate.time;
+    *run                    = net.clockrun;
+}
+
+// The seconds since; below 0: from another run of the clock, or never marked (run 0).
+extern "C" double CL_ClockAge(double at, int run)
+{
+    const clientseat_t& net = *cl_seat;
+    return run != 0 && run == net.clockrun ? net.cstate.time - at : -1.0;
 }
 
 extern "C" int CL_SeatIndex()

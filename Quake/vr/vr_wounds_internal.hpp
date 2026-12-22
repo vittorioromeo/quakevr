@@ -5,6 +5,7 @@
 // wounds::detail: its types and variables here (each variable one object: inline), its functions declared here
 // and defined in the file that owns them.
 
+#include "vr_clientstamp.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_wounds.hpp"
 #include "vr_dents.hpp"
@@ -111,7 +112,7 @@ struct LoggedWound
 
 inline za::Vector<LoggedWound> playerWounds; // the player's wounds not healed yet, oldest first
 
-inline double lastWash = -1e9; // cl.time the player was last being washed
+inline ClientStamp lastWash; // the player was last being washed
 
 inline bool reopenPending = false; // washed while hurt: the wounds re-open
 

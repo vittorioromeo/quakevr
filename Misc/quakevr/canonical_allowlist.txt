@@ -528,7 +528,7 @@ seat-index Quake/vr/vr_flatpress.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_flatsight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_flatsweep.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_flattp.cpp 8  # 8 asks for this seat
-seat-index Quake/vr/vr_flick.cpp 8  # 8 asks for this seat
+seat-index Quake/vr/vr_flick.cpp 7  # 8 asks for this seat
 seat-index Quake/vr/vr_flycam.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_gadgetlock.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_geomod_net.cpp 1  # 1 asks for this seat
@@ -609,3 +609,84 @@ own-body-input Quake/vr/vr_avatar_climb.cpp 1  # behind posingOther() / localFla
 own-body-input Quake/vr/vr_avatar_legs.cpp 10  # behind posingOther() / localFlat() / subject
 own-body-input Quake/vr/vr_avatar_motion.cpp 2  # behind posingOther() / localFlat() / subject
 own-body-input Quake/vr/vr_avatar_pitch.cpp 8  # behind posingOther() / localFlat() / subject
+
+# --- client-time-kept: a ClientStamp (vr_clientstamp.hpp); a count only falls
+client-time-kept Quake/vr/vr_ad_client.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_adcrossbow.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_adweapons.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_agarms.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_agbody.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_agglitch.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_aglegs.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_amb_webs.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_animsmooth.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_arenacards.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_autopump.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_blood.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bloodflow.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bloodstream.cpp 13  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bodyblood.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_bttrails.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_burnfx.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_climbhands_test.cpp 4  # a test's own clock
+client-time-kept Quake/vr/vr_climbrope_view.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_decals.cpp 9  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_drillfx.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_drillsound.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_drips.cpp 13  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_emissive.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_fireparticles.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_flathit.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_flatpress.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_flick.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_gore.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_grasshands.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_grassslide_test.cpp 5  # a test's own clock
+client-time-kept Quake/vr/vr_gunfx.cpp 8  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_held.cpp 6  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hitreact.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hitreact_arms.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hitreact_skin.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_hotblade.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_humlook.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_impacts.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_kickcancel.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_lancecharge.cpp 5  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_lightstyle.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_lookout_test.cpp 1  # a test's own clock
+client-time-kept Quake/vr/vr_meleeaudit_view.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_modelcollide.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_mptest.cpp 2  # a test's own clock
+client-time-kept Quake/vr/vr_muzzlewisps.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_painknock.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_particles.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_particles_trails.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_playergore.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_posecheck.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_poselive.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_poserec.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_pouchitems.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_ragdoll.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_rainsound.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_rope.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_rubble.cpp 8  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_seatrender.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_shells.cpp 7  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_shootlights_client.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_slidesound.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_smoulder.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_stealth.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_twohand.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_view.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_view_hands.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_walljump_view.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_walltorch.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_water.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_weaponfx.cpp 9  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_weather_test.cpp 1  # a test's own clock
+client-time-kept Quake/vr/vr_wind.cpp 1  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_worldtext.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_worldui.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_wounds.cpp 3  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_wounds_diag.cpp 4  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back
+client-time-kept Quake/vr/vr_wounds_net.cpp 2  # what starts, ends or steps with the map's own things, or is clamped or looked at for a clock gone back

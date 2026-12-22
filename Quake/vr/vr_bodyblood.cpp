@@ -1,5 +1,6 @@
 // vr_bodyblood.cpp -- see vr_bodyblood.hpp.
 
+#include "vr_clientstamp.hpp"
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_bodyblood.hpp"
@@ -113,7 +114,7 @@ struct Emitter
     double           lastTime   = -1.0;
     int              lastFrame  = -1;
     const qmodel_t*  lastWorld  = nullptr;
-    double           lastMark{-1.0};
+    ClientStamp      lastMark;
     lightcache_t     shadeLight{};
 };
 seat::PerSeat<Emitter, seat::Lifetime::Client, seat::Replication::Local> emitters{"body blood"};
@@ -235,10 +236,9 @@ void land(Emitter& emitter, const Drop& d, const glm::vec3& where, const glm::ve
     }
     const float amount = za::clamp(vr_body_blood_amount.value, 0.25f, 4.f);
     goresound::drip(where, za::clamp(0.6f + 0.4f * d.size, 0.6f, 1.f));
-    if (vrand::range(rng, 0.f, 1.f) < za::clamp(vr_body_blood_marks.value, 0.f, 1.f) &&
-        (cl.time < emitter.lastMark || cl.time - emitter.lastMark > 0.08))
+    if (vrand::range(rng, 0.f, 1.f) < za::clamp(vr_body_blood_marks.value, 0.f, 1.f) && !emitter.lastMark.within(0.08))
     {
-        emitter.lastMark = cl.time;
+        emitter.lastMark.mark();
         decals::drop(where,
                      vrand::range(rng, 3.5f, 6.5f) * za::clamp(vr_body_blood_mark_size.value, 0.25f, 4.f) *
                          za::sqrt(amount));
@@ -508,7 +508,6 @@ void clear()
     auto& emitter = currentEmitter();
     emitter.drops.clear();
     emitter.lastHealth = 0;
-    emitter.lastMark   = -1.0;
     emitter.pending[0] = emitter.pending[1] = 0.f;
     emitter.haveLastWrist[0] = emitter.haveLastWrist[1] = false;
     emitter.handVel[0] = emitter.handVel[1] = glm::vec3{0.f};

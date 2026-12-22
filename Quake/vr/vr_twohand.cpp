@@ -1,3 +1,4 @@
+#include "vr_clientstamp.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_hand_observations.hpp"
@@ -298,9 +299,9 @@ struct TwoHand
     bool carriedWas[2]{false, false};
 
     // The grip's feedback (gripFeedback): each hand's helping last frame, and when it last clicked (cl.time; -1 never).
-    bool   helpingWas[2]{false, false};
-    double gripClickLast[2]{-1.0, -1.0};
-    float  frameDt = 0.f; // advances once per client frame, however often the hands are recomputed
+    bool        helpingWas[2]{false, false};
+    ClientStamp gripClickLast[2];
+    float       frameDt = 0.f; // advances once per client frame, however often the hands are recomputed
 
     // (Flatscreen play's guard: whether the free hand on the blade is turned end for end, its fingers away from him;
     // decided while the guard asks for the grip, kept while it lets go: the way away from him turns as the blade swings
@@ -1530,11 +1531,11 @@ void gripFeedback(const hands::State& s)
         }
         th().helpingWas[h] = now;
         const float vol    = za::clamp(vr_2h_grip_sound.value, 0.f, 1.f) * (now ? 1.f : 0.5f);
-        if (cl.time - th().gripClickLast[h] < 0.25 && th().gripClickLast[h] >= 0.0)
+        if (th().gripClickLast[h].within(0.25))
         {
             continue;
         }
-        th().gripClickLast[h] = cl.time;
+        th().gripClickLast[h].mark();
         Con_DPrintf("2h click: %s hand %s\n", h == HAND_MAIN ? "main" : "off", now ? "takes hold" : "lets go");
         if (now)
         {
@@ -1865,12 +1866,12 @@ void reset()
         th().groundSpots[h]                                               = GroundSpot{};
         th().freeGrips[h]                                                 = FreeGrip{};
         th().freeCandidate[h] = th().grabWas[h] = false;
-        th().candidateTime[h] = th().grabStart[h] = th().carryLast[h] = th().retakeFrom[h] = th().gripClickLast[h] = -1.0;
-        th().gripLength[h] = 0.f;
-        th().heldWas[h]    = -1;
-        th().carriedWas[h] = false;
-        th().helpingWas[h] = false;
-        th().poleSlides[h] = PoleSlide{};
+        th().candidateTime[h] = th().grabStart[h] = th().carryLast[h] = th().retakeFrom[h] = -1.0;
+        th().gripLength[h]                                                                 = 0.f;
+        th().heldWas[h]                                                                    = -1;
+        th().carriedWas[h]                                                                 = false;
+        th().helpingWas[h]                                                                 = false;
+        th().poleSlides[h]                                                                 = PoleSlide{};
     }
     th().lastTime   = -1.0;
     th().fastShare  = 0.f;
