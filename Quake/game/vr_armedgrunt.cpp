@@ -2264,6 +2264,21 @@ glm::vec3 VR_AG_Rotate (glm::vec3 v, glm::vec3 k, float deg)
 	return v0 + (k * (qdot (k, v) * (1.0f - c)));
 }
 
+// Is `g`'s second weapon the one it took last? Each taken one carries the time its reach began (its own .vr_ag_took_at:
+// VR_AG_TakeBegin), as the hand and the slot don't tell: a gun and an axe go the other way round (VR_AG_ArmLeft), and a
+// blow in the reach may swap the two. Neither marked (a save from before): the left hand's.
+static bool VR_AG_TookSecond (Ent g_)
+{
+	QCPP_VM ();
+	const Ent first = E (g_)->vr_ag_prop, second = E (g_)->vr_ag_prop2;
+	if (!first || !second)
+	{
+		return second ? true : false;
+	}
+	const float a = E (first)->vr_ag_took_at, b = E (second)->vr_ag_took_at;
+	return a != b ? b > a : E (first)->vr_ag_left == 0.0f;
+}
+
 // vr_armedgrunt.qc:835
 void VR_AG_PlaceProp (Ent g_, Ent p)
 {
@@ -2287,15 +2302,9 @@ void VR_AG_PlaceProp (Ent g_, Ent p)
 	{
 		// g.vr_ag_took_at = 0;
 		g_.set (&qfields::vr_ag_took_at, 0.0f);
-		// if(g.vr_ag_prop2 && !g.vr_ag_prop.vr_ag_left)
-		t0 = E (g_)->vr_ag_prop2.bits ();
-		if (QI (t0))
+		if (VR_AG_TookSecond (g_))
 		{
-			t1 = !E (E (g_)->vr_ag_prop)->vr_ag_left;
-		}
-		if (t0 && t1)
-		{
-			// VR_AG_Swap(g); // (its second, its left hand's, was the one it reached for)
+			// VR_AG_Swap(g); // (its second was the one it reached for)
 			qc::VR_AG_Swap (g_);
 		}
 		// entity t = g.vr_ag_prop;
@@ -6669,6 +6678,9 @@ void VR_AG_TakeBegin ()
 		// self.vr_ag_took_at = time; // (VR_AG_Arm's prop placed: still where it lay)
 	}
 	game::self ().set (&qfields::vr_ag_took_at, G->time);
+	// (The weapon marked as the one it took last: VR_AG_TookSecond.)
+	Ent taken = E (G->self)->vr_ag_prop2 ? E (G->self)->vr_ag_prop2 : E (G->self)->vr_ag_prop;
+	taken.set (&qfields::vr_ag_took_at, G->time);
 	// VR_AG_Log(sprintf("reaching down for %s", wid == self.vr_ag_wid ? self.vr_ag_prop.netname : self.vr_ag_prop2.netname));
 	if (wid == E (G->self)->vr_ag_wid)
 	{
@@ -6835,7 +6847,7 @@ void VR_AG_SpurnDrop (Ent g_, Ent p)
 void VR_AG_TakeDone (Ent g_)
 {
 	QCPP_VM ();
-	const bool second = E (g_)->vr_ag_prop2 ? true : false;
+	const bool second = VR_AG_TookSecond (g_);
 	const Ent p = second ? E (g_)->vr_ag_prop2 : E (g_)->vr_ag_prop;
 	const Ent inst = p ? E (p)->weaponinst : G->world;
 	if (!p || !inst || E (p)->vr_ag_native != 0.0f || qc::VR_AG_Class (E (p)->weapon) == 1.0f ||
