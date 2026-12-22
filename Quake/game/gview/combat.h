@@ -77,9 +77,7 @@ struct qgv_combat
 	float cvarh_sv_gravity; // 1449
 	int _1450[79];
 	float cvarh_vr_agarmor_impulse; // 1529
-	int _1530[424];
-	float cvarh_vr_bash_sound; // 1954
-	int _1955[113];
+	int _1530[538];
 	float cvarh_vr_climb_blast_letgo; // 2068
 	int _2069[16];
 	float cvarh_vr_corpse_dying; // 2085

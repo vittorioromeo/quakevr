@@ -1,6 +1,7 @@
 // vr_melee_bash.cpp -- the game code of QuakeC's vr_melee_bash.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_shootlights.hpp" // (shootlights2: a blow on a lamp)
 #include "../vr/tunables/vr_tunables_shootlights.hpp"
@@ -1238,7 +1239,7 @@ void VR_Counter_Open (Ent p, float hand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Counter_Open);
-	float window, volume, ternary, t0;
+	float window, ternary, t0;
 	int ternary_77504;
 	// float window = cvar_hget(cvarh_vr_counter_window) * VR_Parry_TimingShare(); // (a directional parry early or late: shorter)
 	t0 = qbi::cvar_hget (G->cvarh_vr_counter_window);
@@ -1256,23 +1257,17 @@ void VR_Counter_Open (Ent p, float hand)
 	p.set (&qfields::vr_counter_until, G->time + window);
 	// p.vr_counter_pulse_at = time + VR_COUNTER_PULSE_FIRST;
 	p.set (&qfields::vr_counter_pulse_at, G->time + G->VR_MELEE_POMMEL_RUN_);
-	// float volume = min(1, max(0, cvar_hget(cvarh_vr_counter_sound)));
-	volume = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_counter_sound)));
-	// if(volume > 0)
-	if (volume > 0.0f)
+	// sound(p, hand >= 0 ? VRGetHandChannel(hand) : CHAN_AUTO, "vr/counter_open.wav", ..., ATTN_NORM);
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+	if (hand >= 0.0f)
 	{
-		// sound(p, hand >= 0 ? VRGetHandChannel(hand) : CHAN_AUTO, "vr/counter_open.wav", volume, ATTN_NORM);
-		if (hand >= 0.0f)
-		{
-			ternary = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) +
-			          (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
-		}
-		else
-		{
-			ternary = G->cVR_OffHand;
-		}
-		qc::sound (p, ternary, qstr::vr_counter_open_wav, volume, G->TRUE_);
+		ternary = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
 	}
+	else
+	{
+		ternary = G->cVR_OffHand;
+	}
+	qc::sound (p, ternary, qstr::vr_counter_open_wav, qvr::ownvolume::counterSent, G->TRUE_ + qvr::ownvolume::mark);
 	// dprint(sprintf("counter: open for %.2f s (%s)\n", window, hand < 0 ? "crossed arms" : sprintf("hand %g", hand)));
 	if (hand < 0.0f)
 	{
@@ -1306,7 +1301,7 @@ float VR_Counter_Use (Ent self, Str xWhat, Ent xOn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Counter_Use);
-	float mult, volume;
+	float mult;
 	// float mult = max(0.1, cvar_hget(cvarh_vr_counter_damage));
 	mult = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_counter_damage));
 	// time - self.vr_counter_since));
@@ -1316,14 +1311,9 @@ float VR_Counter_Use (Ent self, Str xWhat, Ent xOn)
 	self.set (&qfields::vr_counter_until, 0.0f);
 	// VR_Highlight_Counter(xWhat, xOn);
 	qc::VR_Highlight_Counter (self, xWhat, xOn);
-	// float volume = min(1, max(0, cvar_hget(cvarh_vr_counter_sound)));
-	volume = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_counter_sound)));
-	// if(volume > 0)
-	if (volume > 0.0f)
-	{
-		// sound(self, CHAN_AUTO, "vr/counter.wav", volume, ATTN_NORM);
-		qc::sound (self, G->cVR_OffHand, qstr::vr_counter_wav, volume, G->TRUE_);
-	}
+	// sound(self, CHAN_AUTO, "vr/counter.wav", ..., ATTN_NORM);
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+	qc::sound (self, G->cVR_OffHand, qstr::vr_counter_wav, qvr::ownvolume::counterSent, G->TRUE_ + qvr::ownvolume::mark);
 	// return mult;
 	return mult;
 }
@@ -2682,7 +2672,7 @@ void VR_Bash_Land ()
 	float xHits = F (OFS_PARM3);
 	float xScale = F (OFS_PARM6);
 	float xPush = F (OFS_PARM7);
-	float xPushSpeed, xPushDist, counter, scale, push, ternary_77522, ternary_77523, bashSound, bashChan, ternary_77526,
+	float xPushSpeed, xPushDist, counter, scale, push, ternary_77522, ternary_77523, bashChan, ternary_77526,
 	    ternary_77529, ternary_77530, t0;
 	int ternary, e, next, ternary_77527, ternary_77528, ternary_77531, ternary_77532, ternary_77533, ternary_77534,
 	    ternary_77535;
@@ -2778,8 +2768,6 @@ void VR_Bash_Land ()
 	// self.vr_bash_time = VR_PlayerTime() + VR_BASH_COOLDOWN;
 	F (OFS_RETURN) = qc::VR_PlayerTime ();
 	game::self ().set (&qfields::vr_bash_time, F (OFS_RETURN) + G->VR_MELEE_RELOAD_DOWN_);
-	// float bashSound = min(1, cvar_hget(cvarh_vr_bash_sound));
-	bashSound = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_bash_sound));
 	// float bashChan = xBoth ? CHAN_AUTO : VRGetHandChannel(xHand); // (both hands: in front of the chest)
 	if (xBoth != 0.0f)
 	{
@@ -2791,37 +2779,34 @@ void VR_Bash_Land ()
 		                (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
 	}
 	bashChan = ternary_77526;
-	// if(bashSound > 0)
-	if (bashSound > 0.0f)
+	// sound(self, bashChan, (counter && xArmed) ? "vr/bash_parry.wav" : (xArmed ? "vr/bash.wav" : "vr/shove.wav"),
+	if (counter && xArmed)
 	{
-		// sound(self, bashChan, (counter && xArmed) ? "vr/bash_parry.wav" : (xArmed ? "vr/bash.wav" : "vr/shove.wav"),
-		if (counter && xArmed)
-		{
-			ternary_77527 = qstr::vr_bash_parry_wav.id ();
-		}
-		else
-		{
-			if (xArmed != 0.0f)
-			{
-				ternary_77528 = qstr::vr_bash_wav.id ();
-			}
-			else
-			{
-				ternary_77528 = qstr::vr_shove_wav.id ();
-			}
-			ternary_77527 = ternary_77528;
-			// bashSound * (xBoth ? 1 : 0.7), ATTN_NORM);
-		}
-		if (xBoth != 0.0f)
-		{
-			ternary_77529 = 1.0f;
-		}
-		else
-		{
-			ternary_77529 = 0.699999988f;
-		}
-		qc::sound (G->self, bashChan, Str (ternary_77527), bashSound * ternary_77529, G->TRUE_);
+		ternary_77527 = qstr::vr_bash_parry_wav.id ();
 	}
+	else
+	{
+		if (xArmed != 0.0f)
+		{
+			ternary_77528 = qstr::vr_bash_wav.id ();
+		}
+		else
+		{
+			ternary_77528 = qstr::vr_shove_wav.id ();
+		}
+		ternary_77527 = ternary_77528;
+		// ... * (xBoth ? 1 : 0.7), ATTN_NORM);
+	}
+	if (xBoth != 0.0f)
+	{
+		ternary_77529 = 1.0f;
+	}
+	else
+	{
+		ternary_77529 = 0.699999988f;
+	}
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+	qc::sound (G->self, bashChan, Str (ternary_77527), qvr::ownvolume::bashSent * ternary_77529, G->TRUE_ + qvr::ownvolume::mark);
 	// if(xBoth)
 	if (xBoth != 0.0f)
 	{

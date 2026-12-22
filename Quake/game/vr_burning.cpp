@@ -1,6 +1,7 @@
 // vr_burning.cpp -- the game code of QuakeC's vr_burning.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -3468,30 +3469,25 @@ void VR_Burn_NailToLava (Ent n, glm::vec3 xFlame, Ent xTorch)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_NailToLava);
-	float vol, t0;
+	float t0;
 	int ternary, ternary_77506, ternary_77507;
 	// if(!vr_have_lava) { return; }
 	if (!QI (G->vr_have_lava))
 	{
 		return;
 	}
-	// float vol = cvar_hget(cvarh_vr_burn_nail_sound);
-	vol = qbi::cvar_hget (G->cvarh_vr_burn_nail_sound);
-	// if(vol > 0)
-	if (vol > 0.0f)
+	// sound(xTorch, CHAN_AUTO, random() < 0.5 ? "vr/nail_sizzle1.wav" : "vr/nail_sizzle2.wav", ..., ATTN_IDLE);
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+	t0 = qbi::random () < 0.5f;
+	if (QI (t0))
 	{
-		// sound(xTorch, CHAN_AUTO, random() < 0.5 ? "vr/nail_sizzle1.wav" : "vr/nail_sizzle2.wav", min(1, vol), ATTN_IDLE);
-		t0 = qbi::random () < 0.5f;
-		if (QI (t0))
-		{
-			ternary = qstr::vr_nail_sizzle1_wav.id ();
-		}
-		else
-		{
-			ternary = qstr::vr_nail_sizzle2_wav.id ();
-		}
-		qc::sound (xTorch, G->cVR_OffHand, Str (ternary), qbi::min_ (1.0f, vol), G->VR_ATT_DAGGER_);
+		ternary = qstr::vr_nail_sizzle1_wav.id ();
 	}
+	else
+	{
+		ternary = qstr::vr_nail_sizzle2_wav.id ();
+	}
+	qc::sound (xTorch, G->cVR_OffHand, Str (ternary), qvr::ownvolume::nailSent, G->VR_ATT_DAGGER_ + qvr::ownvolume::mark);
 	// n.classname = "lava_spike";
 	n.set (&qfields::classname, qstr::lava_spike);
 	// if(n.touch != VR_NailPistol_SpikeTouch) // (the nail pistol's: its own touch, a lava nail by its class: nplava)
@@ -3954,18 +3950,17 @@ void VR_Burn_Doused (glm::vec3 at, float n, Ent xFrom)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Burn_Doused);
-	float vol, t0;
+	float t0;
 	int ternary;
 	// particle2(at, '0 0 0', QVR_PARTICLE_PRESET_STEAM, n);
 	bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 0.0f), G->IID_NAILS_, n);
-	// float vol = cvar_hget(cvarh_vr_burn_nail_sound);
-	vol = qbi::cvar_hget (G->cvarh_vr_burn_nail_sound);
-	// if(vol > 0 && time >= vr_burn_hiss_next)
-	if ((vol > 0.0f) && (G->time >= G->vr_burn_hiss_next))
+	// if(time >= vr_burn_hiss_next)
+	if (G->time >= G->vr_burn_hiss_next)
 	{
 		// vr_burn_hiss_next = time + 0.12;
 		G->vr_burn_hiss_next = G->time + 0.119999997f;
-		// sound(xFrom, CHAN_AUTO, random() < 0.5 ? "vr/nail_sizzle1.wav" : "vr/nail_sizzle2.wav", min(1, vol * 0.7), ATTN_STATIC);
+		// sound(xFrom, CHAN_AUTO, random() < 0.5 ? "vr/nail_sizzle1.wav" : "vr/nail_sizzle2.wav", ... * 0.7, ATTN_STATIC);
+		// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
 		{
@@ -3975,7 +3970,11 @@ void VR_Burn_Doused (glm::vec3 at, float n, Ent xFrom)
 		{
 			ternary = qstr::vr_nail_sizzle2_wav.id ();
 		}
-		qc::sound (xFrom, G->cVR_OffHand, Str (ternary), qbi::min_ (1.0f, vol * 0.699999988f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (xFrom,
+		           G->cVR_OffHand,
+		           Str (ternary),
+		           qvr::ownvolume::nailSent * 0.699999988f,
+		           G->QVR_HS_LEFT_SHOULDER_HOLSTER_ + qvr::ownvolume::mark);
 	}
 	// };
 }

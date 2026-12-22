@@ -1487,8 +1487,11 @@ static void S_PlayVol (void)
 			q_strlcat(name, ".wav", sizeof(name));
 		}
 		sfx = S_PrecacheGameSound(name); // QVR: (not kept)
-		vol = atof(Cmd_Argv(i + 1));
-		S_StartSound(hash++, 0, sfx, listener_origin, vol, 1.0);
+		// QVR BEGIN: the disarm's sting at the player's own volume; a silent one takes no channel
+		vol = VR_SndOwnPlayVol (name, atof(Cmd_Argv(i + 1)));
+		if (vol > 0.f)
+			S_StartSound(hash++, 0, sfx, listener_origin, vol, 1.0);
+		// QVR END
 		i += 2;
 	}
 }
