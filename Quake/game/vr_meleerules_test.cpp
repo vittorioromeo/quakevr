@@ -748,6 +748,13 @@ void VR_MRT_ParryFrame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
+	// (The player turns to what bites them: a ram that missed, off an edge of the floor, leaves the soul biting from the side,
+	// where a guard held across the front rightly parries nothing.)
+	if (chomping && E (mon)->frame == 48.0f)
+	{
+		Ent (p).set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (E (mon)->origin - E (p)->origin), 0.0f));
+		Ent (p).set (&qfields::fixangle, 1.0f);
+	}
 	// if(chomping && !cvar_hget(cvarh_vr_parry_test_guard))
 	t0 = chomping != 0.0f;
 	if (QI (t0))
