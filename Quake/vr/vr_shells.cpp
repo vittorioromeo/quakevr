@@ -1279,9 +1279,9 @@ mem::Reset shellsClientStateReset{"shells", mem::ResetEvent::ClientWorld, mem::R
 static mem::Reset shellsViewReset{"shells view",
                                   mem::ResetEvent::ClientState,
                                   mem::ResetPhase::State,
-                                  []
+                                  [](const SeatCtx& ctx)
 {
-    for (Track& t : seatTracks())
+    for (Track& t : tracks[ctx.index()])
         t = Track{};
 }}; // seat-shared: registration
 

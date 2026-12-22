@@ -290,9 +290,13 @@ struct Copies
     Copies();
 };
 [[gnu::noinline]] Copies::Copies() = default;
+[[nodiscard]] Copies& copies(seat::Seat& s)
+{
+    return seat::part<Copies>(s, seat::Part::MpAvatars);
+}
 [[nodiscard]] Copies& copies()
 {
-    return seat::part<Copies>(seat::current(), seat::Part::MpAvatars);
+    return copies(seat::current());
 }
 
 // How long an avatar is drawn after its last message (an unchanged one comes every vr_net_avatar_keyframe frames).
@@ -3301,29 +3305,30 @@ const view::ViewEntity* find(const entity_t* e)
 }
 
 
-void clear()
+static void clear(const SeatCtx& ctx)
 {
-    for (Avatar& a : copies().avatars)
+    Copies& own = copies(ctx.mutableSeat());
+    for (Avatar& a : own.avatars)
     {
         a = Avatar{};
     }
-    for (Drawn& d : copies().drawn.of)
+    for (Drawn& d : own.drawn.of)
     {
         d.morph = view::PlateMorphs{}; // (his plates as they come on the new server)
     }
-    for (Avatar& a : copies().previousAvatars)
+    for (Avatar& a : own.previousAvatars)
     {
         a = Avatar{};
     }
-    for (AvatarHistory& h : copies().avatarHistories)
+    for (AvatarHistory& h : own.avatarHistories)
     {
         h.n = 0;
     }
-    for (bool& h : copies().cal.has)
+    for (bool& h : own.cal.has)
     {
         h = false; // (the server sends them all at the spawn)
     }
-    copies().sent = false; // (this seat's client's own goes up again)
+    own.sent = false; // (this seat's client's own goes up again)
 }
 
 namespace

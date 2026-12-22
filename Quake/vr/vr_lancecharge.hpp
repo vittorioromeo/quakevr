@@ -41,7 +41,4 @@ void shake(int hand, float& kick, float& sideways);
 // Charge and release sounds loaded (vr_main.cpp's map preparation).
 void prepare();
 
-// Everything forgotten (the client's state cleared).
-void clear();
-
 } // namespace qvr::lancecharge

@@ -5,6 +5,7 @@
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_backend.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
@@ -303,9 +304,13 @@ struct GunSfxSeat
 {
     GunSfxState state;
 };
+[[nodiscard]] GunSfxSeat& sfxSeat(seat::Seat& s)
+{
+    return seat::part<GunSfxSeat>(s, seat::Part::GunSfx);
+}
 [[nodiscard]] GunSfxSeat& sfxSeat()
 {
-    return seat::part<GunSfxSeat>(seat::current(), seat::Part::GunSfx);
+    return sfxSeat(seat::current());
 }
 
 [[nodiscard]] bool on()
@@ -716,9 +721,8 @@ void prepare()
     }
 }
 
-void clear()
+static void clear(GunSfxState& st)
 {
-    GunSfxState& st = sfxSeat().state;
     for (Recent& r : st.recent)
         r = Recent{};
     for (Punch& p : st.punches)
@@ -727,8 +731,12 @@ void clear()
 
 namespace
 {
+void clientReset(const SeatCtx& ctx)
+{
+    clear(sfxSeat(ctx.mutableSeat()).state);
+}
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the guns' recent shots and punches.
-mem::Reset gunsfxClientStateReset{"gunsfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset gunsfxClientStateReset{"gunsfx", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
 } // namespace qvr::gunsfx

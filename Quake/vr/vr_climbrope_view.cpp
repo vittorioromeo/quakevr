@@ -63,6 +63,7 @@
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_client.hpp"
 #include "tunables/vr_tunables_flat.hpp"
@@ -200,7 +201,8 @@ const glm::vec3 keyLight = glm::normalize(glm::vec3{0.3f, 0.2f, 1.f}); // (the m
 mem::Reset handReset{"rope hand",
                      mem::ResetEvent::ClientState,
                      mem::ResetPhase::State,
-                     [] { ropeSeat().parts[static_cast<int>(seat::Part::ClimbRope)] = {}; }}; // seat-shared: registration
+                     [](const SeatCtx& ctx)
+{ ctx.mutableSeat().parts[static_cast<int>(seat::Part::ClimbRope)] = {}; }}; // seat-shared: registration
 
 void clientReset()
 {

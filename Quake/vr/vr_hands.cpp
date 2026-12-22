@@ -262,9 +262,13 @@ struct Rig
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Hands)
+[[nodiscard]] Rig& rig(seat::Seat& s)
+{
+    return seat::part<Rig>(s, seat::Part::Hands);
+}
 [[nodiscard]] Rig& rig()
 {
-    return seat::part<Rig>(seat::current(), seat::Part::Hands);
+    return rig(seat::current());
 }
 
 void resetLean()
@@ -1256,14 +1260,23 @@ void recenter_f()
     Con_Printf("vr_recenter: lean %.1f units\n", glm::length(rig().lean));
 }
 
-void resetClientState()
+namespace
 {
-    rig().stairSmoothZ      = 0.f;
-    rig().stairLastTime     = -1.0;
-    rig().previous.valid    = false;
-    rig().portalJumpPending = false; // (the old map's gate; its time is on the old map's clock: easeStairs)
-    rig().stateFrame        = -1;
+// What follows the client's time (a new map: it starts over).
+void forgetTimes(Rig& r)
+{
+    r.stairSmoothZ      = 0.f;
+    r.stairLastTime     = -1.0;
+    r.previous.valid    = false;
+    r.portalJumpPending = false; // (the old map's gate; its time is on the old map's clock: easeStairs)
+    r.stateFrame        = -1;
 }
+
+void resetClientState(const SeatCtx& ctx)
+{
+    forgetTimes(rig(ctx.mutableSeat()));
+}
+} // namespace
 
 namespace
 {
@@ -1274,7 +1287,7 @@ mem::Reset handsClientStateReset{"hands", mem::ResetEvent::ClientState, mem::Res
 
 void resetForPlayback()
 {
-    resetClientState();
+    forgetTimes(rig());
     rig().lastHeadValid = false; // (the last take's head: not a step into this one)
     torso::reset();
     rig().roomscaleMove = glm::vec3{0.f};

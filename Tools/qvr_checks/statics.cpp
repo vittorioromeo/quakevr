@@ -562,6 +562,52 @@ za::Vector<za::StringView> mutableNames(const za::Vector<za::StringView>& t)
     return unique;
 }
 
+// A ClientState reset is one player's (mem::Reset hands it the SeatCtx): forEachStored in it, or in the function it
+// names, would clear the other players' state too. Never allowed: no source has a count for it. (Deeper down: PerSeat
+// itself refuses as it runs.)
+void everySeatInSeatReset(Scan& result, const za::Vector<Tok>& toks)
+{
+    const auto at = [&](za::SizeT i) { return i < toks.size() ? toks[i].t : za::StringView{}; };
+    // The tokens from `i` to the end of the braces or parentheses it is in (`depth` 0) or opens (1).
+    const auto visits = [&](za::SizeT i, int depth, Set<za::String>* handlers)
+    {
+        bool every = false;
+        for (; i < toks.size(); ++i)
+        {
+            const auto t = at(i);
+            depth += (t == "{" || t == "(") - (t == "}" || t == ")");
+            if (depth < 0)
+                break;
+            every |= t == "forEachStored";
+            if (handlers && t == "&" && (at(i - 1) == "," || at(i - 1) == "("))
+            {
+                auto name = i + 1;
+                while (at(name + 1) == "::")
+                    name += 2;
+                handlers->insert(za::String{at(name)});
+            }
+        }
+        return every;
+    };
+    Set<za::String> handlers;
+    int             found = 0;
+    for (za::SizeT i = 2; i < toks.size(); ++i)
+        if (at(i) == "ClientState" && at(i - 1) == "::" && at(i - 2) == "ResetEvent")
+            found += visits(i, 0, &handlers);
+    for (za::SizeT i = 0; i < toks.size(); ++i)
+    {
+        if (!handlers.contains(za::String{at(i)}) || at(i + 1) != "(" || at(i + 2) != "const" || at(i + 3) != "SeatCtx")
+            continue;
+        auto body = i + 4;
+        while (body < toks.size() && at(body) != "{" && at(body) != ";")
+            ++body;
+        if (at(body) == "{")
+            found += visits(body + 1, 0, nullptr);
+    }
+    if (found)
+        result.accesses["forEachStored in a ClientState reset"] = found;
+}
+
 // Count ambient access separately per kind and source. Loop keys also include the header, so removing one
 // player loop cannot buy a different one. Ignore strings, comments and formatting as elsewhere in scan().
 void seatAccesses(Scan& result, const za::Vector<Tok>& toks, bool game)
@@ -689,6 +735,7 @@ void seatAccesses(Scan& result, const za::Vector<Tok>& toks, bool game)
             ++result.accesses[key];
         }
     }
+    everySeatInSeatReset(result, toks);
 }
 
 Scan scan(const fs::path& path, bool seats = false, bool game = false, bool native = false)

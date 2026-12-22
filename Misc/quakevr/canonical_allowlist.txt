@@ -530,7 +530,7 @@ seat-index Quake/vr/vr_flatpress.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_flatsight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_flatsweep.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_flattp.cpp 8  # 8 asks for this seat
-seat-index Quake/vr/vr_flick.cpp 7  # 8 asks for this seat
+seat-index Quake/vr/vr_flick.cpp 6  # 8 asks for this seat
 seat-index Quake/vr/vr_flycam.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_gadgetlock.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_geomod_net.cpp 1  # 1 asks for this seat
@@ -540,7 +540,7 @@ seat-index Quake/vr/vr_held.cpp 7  # 7 asks for this seat
 seat-index Quake/vr/vr_hotblade.cpp 9  # 9 asks for this seat
 seat-index Quake/vr/vr_humlook.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_humstudio.cpp 1  # 1 asks for this seat
-seat-index Quake/vr/vr_input.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_input.cpp 9  # 10 asks for this seat
 seat-index Quake/vr/vr_inputlag.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_lowceil.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_main.cpp 1  # 1 asks for this seat
@@ -595,7 +595,7 @@ seat-index Quake/vr/vr_weight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_wetlights.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_worldtext.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_worldui.cpp 6  # 6 asks for this seat
-seat-index Quake/vr/vr_wounds.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_wounds.cpp 5  # 6 asks for this seat
 
 # --- sv-player: take the edict as a parameter (sv_player: the client whose input was read last)
 sv-player Quake/host_cmd.c 118  # the client whose command it is (Host_Client)

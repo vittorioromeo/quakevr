@@ -30,9 +30,6 @@ void fired(int hand);
 // Every frame, the guns placed: the hands' crossbows' frames and their bolts.
 void frame(view::ViewEntity (&weapons)[2], view::ViewEntity (&bolts)[2]);
 
-// A new map, a disconnect.
-void clear();
-
 // vr_adgun_crossbow_info.
 void registerCommands();
 

@@ -4,6 +4,7 @@
 // (fully black at first, gone at the end), in real time; the engine's own decay of it in between is overridden the next frame.
 
 #include "vr_comfortfade.hpp"
+#include "vr_seat_ctx.hpp"
 #include "client_seat.h"
 #include "common.h"
 #include "cmd.h"
@@ -86,9 +87,9 @@ void frame(seatcomfort_t& fade, float holdShare)
     shift.percent      = 255.f * k; // (its own: a bonus flash meanwhile is lost in the black)
 }
 
-void clear()
+void clear(const SeatCtx& ctx)
 {
-    V_SeatView()->comfort = {};
+    ctx.mutableSeat().view.comfort = {};
 }
 
 namespace

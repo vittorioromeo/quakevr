@@ -154,9 +154,13 @@ struct SeatBlood
     float rainOwed{0.f};       // the blood the rain has yet to take off: less than a step the masks can show (rainStep)
     bool  washedByRain{false}; // his last wash was the rain's: his wounds wait until he is dry (reopen)
 };
+[[nodiscard]] SeatBlood& seatBlood(seat::Seat& s)
+{
+    return seat::part<SeatBlood>(s, seat::Part::WoundsSeat);
+}
 [[nodiscard]] SeatBlood& seatBlood()
 {
-    return seat::part<SeatBlood>(seat::current(), seat::Part::WoundsSeat);
+    return seatBlood(seat::current());
 }
 // Every seat's: this frame's spatters forgotten (each frame), and with `gibs` the gibs seen round him too (a new map:
 // resetGear). (rvrag H1: the gibs seen are kept from frame to frame: their speed and their last strike's cooldown are
@@ -4546,13 +4550,13 @@ mem::Reset woundsClientStateReset{"wounds", mem::ResetEvent::ClientWorld, mem::R
 static mem::Reset woundsViewReset{"wounds view",
                                   mem::ResetEvent::ClientState,
                                   mem::ResetPhase::State,
-                                  []
+                                  [](const SeatCtx& ctx)
 {
-    const int i = CL_SeatIndex();
+    const int i = ctx.index();
     for (CopyWounds& cw : copyWounds[i])
         cw = CopyWounds{};
-    seatHealth[i] = 0;
-    seatBlood()   = SeatBlood{};
+    seatHealth[i]                = 0;
+    seatBlood(ctx.mutableSeat()) = SeatBlood{};
 }}; // seat-shared: registration
 
 } // namespace

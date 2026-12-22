@@ -257,9 +257,14 @@ namespace
 {
 } // namespace
 
+SeatView& seatView(seat::Seat& s)
+{
+    return qvr::seat::part<SeatView>(s, qvr::seat::Part::View);
+}
+
 SeatView& seatView()
 {
-    return qvr::seat::part<SeatView>(qvr::seat::current(), qvr::seat::Part::View);
+    return seatView(qvr::seat::current());
 }
 
 SeatView& seatViewOf(const int s)
@@ -6614,9 +6619,13 @@ struct HandImpacts
 {
     HandImpact hand[2];
 };
+[[nodiscard]] HandImpacts& handImpacts(seat::Seat& s)
+{
+    return seat::part<HandImpacts>(s, seat::Part::HandImpact);
+}
 [[nodiscard]] HandImpacts& handImpacts()
 {
-    return seat::part<HandImpacts>(seat::current(), seat::Part::HandImpact);
+    return handImpacts(seat::current());
 }
 
 } // namespace
@@ -6628,27 +6637,30 @@ struct HandImpacts
 // drawn hand and its weapon, moving the weapon's far end and the melee's striking points); and what is eased
 // from frame to frame (or solved from the last frame's solution, the grasp) starts from nothing, as on the first
 // map: the same start on every map.
-void view::resetClientState()
+namespace
 {
+void resetClientState(const SeatCtx& ctx)
+{
+    SeatView& own = seatView(ctx.mutableSeat());
     drawblend::reset();
-    embedPinsReset();
-    for (HandImpact& h : handImpacts().hand)
+    embedPinsReset(ctx);
+    for (HandImpact& h : handImpacts(ctx.mutableSeat()).hand)
     {
         h = HandImpact{};
     }
-    for (ButtonState& b : buttonStates())
+    for (ButtonState& b : own.buttonStates)
     {
         b = ButtonState{};
     }
-    for (ButtonState& b : frontButtonStates())
+    for (ButtonState& b : own.frontButtonStates)
     {
         b = ButtonState{};
     }
-    for (Morph& m : morphs())
+    for (Morph& m : own.morphs)
     {
         m = Morph{};
     }
-    for (RigHand& rh : rigHands())
+    for (RigHand& rh : own.rigHands)
     {
         rh.grasp = Grasp{};
         rh.held  = Held{}; // (a pointer into cl_entities, which the new map's client state replaces)
@@ -6670,25 +6682,27 @@ void view::resetClientState()
     {
         for (int f = 0; f < FingerCount; f++)
         {
-            fingerFrames()[h][f] = 0.f;
-            fingerBias()[h][f]   = 0.f;
+            own.fingerFrames[h][f] = 0.f;
+            own.fingerBias[h][f]   = 0.f;
         }
-        chosenGrip()[h]     = -1;
-        chosenGripSlot()[h] = -1;
+        own.chosenGrip[h]     = -1;
+        own.chosenGripSlot[h] = -1;
     }
-    fingerFramesTime() = -1.0;
-    forEachEntity([](view::ViewEntity& ve)
+    own.fingerFramesTime = -1.0;
+    forEachEntity(own.entities,
+                  [](view::ViewEntity& ve)
     {
         ve.lastModel = nullptr; // (its animation's lerp starts over: LERP_RESETANIM)
         ve.morph     = 0.f;
     });
 }
+} // namespace
 
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the view's per-hand states and the view entities'
 // (a pointer into cl_entities).
-mem::Reset viewClientStateReset{"view", mem::ResetEvent::ClientState, mem::ResetPhase::State, &view::resetClientState};
+mem::Reset viewClientStateReset{"view", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetClientState};
 } // namespace
 
 namespace view_detail

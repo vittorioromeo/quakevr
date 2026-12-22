@@ -388,9 +388,14 @@ void visitEntity(F& f, const EntityZip<Visit, A...>& z)
 
 // f(ve) for every view entity, in Entities::members' order.
 template <typename F>
+void forEachEntity(Entities& of, F&& f)
+{
+    of.members([&f](auto&&... m) { (visitEntity(f, m), ...); });
+}
+template <typename F>
 void forEachEntity(F&& f)
 {
-    entities().members([&f](auto&&... m) { (visitEntity(f, m), ...); });
+    forEachEntity(entities(), f);
 }
 
 // Flat play's procedural reload locked at a key (the Reload Studio): its item placed on `hand` as drawn at (`pos`,
@@ -942,7 +947,7 @@ struct EmbedEase
     glm::vec3 offset{0.f};
     glm::quat turn{1.f, 0.f, 0.f, 0.f};
 };
-void embedPinsReset();
+void embedPinsReset(const SeatCtx& ctx);
 void embedPinStep(const hands::State& s, int hand);
 // holdpoint (c): each hand holding a gun stuck in a body by its handle has that gun's magazine box, and the other hand
 // on it is on its magazine (vr_view_weapon.cpp; after the weapons are placed).
@@ -1128,7 +1133,8 @@ struct SeatView
     int  ammoPouchItems  = 0;     // the rounds placed in it (setupAmmoPouchItems: entities.ammoPouchItem's first)
     const entity_t* worldWeaponsNear[maxWorldWeapons]{}; // setupWorldWeapons' nearest, for their magazines (setupMagazines)
 };
-[[nodiscard]] SeatView& seatView();        // the current seat's (vr_view.cpp)
+[[nodiscard]] SeatView& seatView();              // the current seat's (vr_view.cpp)
+[[nodiscard]] SeatView& seatView(seat::Seat& s); // `s`'s own
 [[nodiscard]] SeatView& seatViewOf(int s); // seat s's (-1: the current seat's; sysseat: the server's code for a seat's player)
 inline double& fingerFramesTime();
 inline SsgDrawn (&ssgHolsters())[HolsterCount];

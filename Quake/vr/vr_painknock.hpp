@@ -23,9 +23,6 @@ void onDamage(int armor, int blood, const float from[3]);
 // Hand `hand`'s knock this frame: world units and degrees (pitch, yaw, roll) added to the drawn hand. Zero without one.
 void offset(int hand, glm::vec3& pos, glm::vec3& angles);
 
-// A new map (VR_OnClientClearState): the client's time starts over, the knocks are forgotten.
-void reset();
-
 // hitflinch: the current seat's hands are being knocked now (a hit on its own player; vr_seat_local_test's "hit").
 [[nodiscard]] bool knocked();
 

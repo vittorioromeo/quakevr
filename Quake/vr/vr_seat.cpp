@@ -265,7 +265,7 @@ void testButtons()
         resetProbe.get(secondView) = 12;
         for (auto* hook = mem::Reset::first(); hook; hook = hook->next())
             if (!ZA_STRCMP(hook->system(), "seat reset probe"))
-                hook->run(-1);
+                hook->run(-1, &secondView);
         check(resetProbe.get(firstView) == 11 && resetProbe.get(secondView) == 0, "a client reset clears only its seat");
         isolated.get(secondView) = 23;
         check(firstView.index() == 0 && secondView.index() == 1 && isolated.get(firstView) == 17 &&

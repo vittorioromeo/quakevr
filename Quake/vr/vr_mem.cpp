@@ -35,6 +35,7 @@ struct ResetState
     int                   serverGeneration{};
     bool                  trace{false};
     bool                  record{false};
+    bool                  inSeat{false}; // resetSeat runs
     za::Vector<ResetCall> calls;
 };
 mem::Process<ResetState> resets;
@@ -184,11 +185,6 @@ const char* name(ResetPhase phase)
     return "?";
 }
 
-Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept :
-    Reset(system, event, phase, forget, nullptr, nullptr)
-{
-}
-
 Reset::Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)(), void* owner, void (*clear)(void*)) noexcept
     :
     system_(system),
@@ -227,7 +223,7 @@ const Reset* Reset::first()
     return registries.resets;
 }
 
-static void dispatchResets(ResetEvent event, int slot)
+static void dispatchResets(ResetEvent event, int slot, const SeatCtx* seat = nullptr)
 {
     ResetState& w = resets;
     if (w.trace)
@@ -252,7 +248,7 @@ static void dispatchResets(ResetEvent event, int slot)
         {
             w.calls.pushBack(ResetCall{event, r});
         }
-        r->run(slot);
+        r->run(slot, seat);
     }
 }
 
@@ -261,13 +257,28 @@ int serverWorldGeneration()
     return resets.serverGeneration;
 }
 
-void resetAll(ResetEvent event)
+void resetAll(const SharedEvent shared)
 {
+    const ResetEvent event = shared.event;
     if (event == ResetEvent::ServerConnection)
         Sys_Error("A connection reset needs a server slot");
     dispatchResets(event, -1);
     if (event == ResetEvent::ServerWorld)
         resets.serverGeneration = resets.serverGeneration == 0x7fffffff ? 1 : resets.serverGeneration + 1;
+}
+void resetSeat(const SeatCtx& ctx)
+{
+    resets.inSeat = true;
+    dispatchResets(ResetEvent::ClientState, -1, &ctx);
+    resets.inSeat = false;
+}
+bool inSeatReset()
+{
+    return resets.inSeat;
+}
+void everySeatInSeatReset()
+{
+    Sys_Error("PerSeat::forEachStored in a ClientState reset: it would clear the other players' too");
 }
 void resetConnection(int slot)
 {

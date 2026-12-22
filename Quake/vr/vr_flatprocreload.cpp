@@ -42,6 +42,7 @@
 #include "vr_flatprocreload.hpp"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 
 #include "vr_api_host.h"
 #include "vr_body.hpp"
@@ -380,9 +381,13 @@ struct SeatState
     Lock       lk;
 };
 
+[[nodiscard]] SeatState& seatState(seat::Seat& s)
+{
+    return seat::part<SeatState>(s, seat::Part::FlatProcReload);
+}
 [[nodiscard]] SeatState& seatState()
 {
-    return seat::part<SeatState>(seat::current(), seat::Part::FlatProcReload);
+    return seatState(seat::current());
 }
 
 ProcState& ps()
@@ -425,16 +430,13 @@ void putOff(SeatState& s)
 // at once (each seat's in its own clear; a player joining ends no one else's), as the server ends its own with the
 // level (VR_Reload_LevelEnd: a round in the hand back to the reserve, the rounds already in stay): no trip, no ending
 // keys played, carried into the next map (whose server reload bits start at 0).
-void clearSeats()
+void clearSeat(const SeatCtx& ctx)
 {
-    putOff(seatState());
+    putOff(seatState(ctx.mutableSeat()));
 }
 
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets: VR_OnClearMemory, CL_ParseServerInfo).
-mem::Reset flatprocreloadClientStateReset{"flatprocreload",
-                                          mem::ResetEvent::ClientState,
-                                          mem::ResetPhase::State,
-                                          &clearSeats}; // seat-shared: a registration
+mem::Reset flatprocreloadClientStateReset{"flatprocreload", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clearSeat}; // seat-shared: a registration
 
 constexpr int procBitBase = 16; // STAT_QVR_FLATRELOAD: 16 the off hand's gun, 32 the main's (QC VR_FlatReload_ProcBit)
 constexpr int procOnBit   = 64; // the procedural reload on: the pouch shown (QC VR_FLATRL_PROC_ON)

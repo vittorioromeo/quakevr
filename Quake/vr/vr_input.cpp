@@ -3475,18 +3475,18 @@ void roomscaleJump(const hands::State& s)
     }
 }
 
-void resetSprintToggle()
+namespace
 {
-    // (the signing-on seat's own: another player joining leaves the others' running as it is)
-    sprintToggles.forEachStored([](int s, SprintToggle& t) { t = s == CL_SeatIndex() ? SprintToggle{} : t; });
+// (The signing-on seat's own: another player joining leaves the others' running as it is.)
+void resetSprintToggle(const SeatCtx& ctx)
+{
+    sprintToggles.get(ctx) = SprintToggle{};
     if (!seat::currentIsDesk())
     {
         doubleTap = {};
     }
 }
 
-namespace
-{
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the sprint toggle (a new map or a load waits for
 // you to move again).
 mem::Reset inputClientStateReset{"input", mem::ResetEvent::ClientState, mem::ResetPhase::State, &resetSprintToggle};

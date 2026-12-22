@@ -9,9 +9,8 @@ namespace qvr::netmove
 // instead of writing clc_move. `record`: this move is sent (not one of the two dumped after a signon, not a demo's).
 [[nodiscard]] bool clientUses();
 void               writeMoves(sizebuf_t* buf, const WireMove& m, bool record);
-// QVR_SVC_MOVEACK's body; a new connection's or map's state (VR_OnClientClearState).
+// QVR_SVC_MOVEACK's body.
 void parseAck();
-void clientClear();
 // (B13) The moves' acknowledgements' round trip in seconds, smoothed (0: none yet on this connection); `newest`: the last.
 [[nodiscard]] double clientRoundTrip(double* newest = nullptr);
 // The newest move sent (0: none yet) and a sent move by number, as the server reads it (false: gone from the ring).

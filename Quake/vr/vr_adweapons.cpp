@@ -25,6 +25,7 @@
 #include "glquake.h"
 #include "vr_view.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_adweapons.hpp"
 
 #include "vr_client.hpp"
@@ -95,9 +96,13 @@ struct AdSpinsSeat
     Spin  spins[2];
     Drawn drawn[2];
 };
+[[nodiscard]] AdSpinsSeat& spinSeat(seat::Seat& s)
+{
+    return seat::part<AdSpinsSeat>(s, seat::Part::AdSpins);
+}
 [[nodiscard]] AdSpinsSeat& spinSeat()
 {
-    return seat::part<AdSpinsSeat>(seat::current(), seat::Part::AdSpins);
+    return spinSeat(seat::current());
 }
 
 
@@ -254,9 +259,13 @@ struct AdMotorSeat
 {
     Motor motor;
 };
+[[nodiscard]] AdMotorSeat& motorSeat(seat::Seat& s)
+{
+    return seat::part<AdMotorSeat>(s, seat::Part::AdMotor);
+}
 [[nodiscard]] AdMotorSeat& motorSeat()
 {
-    return seat::part<AdMotorSeat>(seat::current(), seat::Part::AdMotor);
+    return motorSeat(seat::current());
 }
 
 [[nodiscard]] int motorChannel(int hand)
@@ -265,27 +274,26 @@ struct AdMotorSeat
 }
 
 // The channel still playing `hand`'s motor (another sound may have taken it since), or null. The mix done (S_MixJoin).
-[[nodiscard]] channel_t* motorPlaying(int hand)
+[[nodiscard]] channel_t* motorPlaying(const Motor& motor, int hand)
 {
-    channel_t* ch = motorSeat().motor.ch[hand];
-    return ch && motorSeat().motor.sfx && ch->sfx == motorSeat().motor.sfx && ch->entnum == cl.viewentity &&
-                   ch->entchannel == motorChannel(hand)
+    channel_t* ch = motor.ch[hand];
+    return ch && motor.sfx && ch->sfx == motor.sfx && ch->entnum == cl.viewentity && ch->entchannel == motorChannel(hand)
                ? ch
                : nullptr;
 }
 
-void motorStop(int hand)
+void motorStop(Motor& motor, int hand)
 {
-    if (motorSeat().motor.ch[hand])
+    if (motor.ch[hand])
     {
         S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-        if (channel_t* ch = motorPlaying(hand))
+        if (channel_t* ch = motorPlaying(motor, hand))
         {
             ch->sfx = nullptr;
         }
     }
-    motorSeat().motor.ch[hand]     = nullptr;
-    motorSeat().motor.volume[hand] = 0.f;
+    motor.ch[hand]     = nullptr;
+    motor.volume[hand] = 0.f;
 }
 
 // Every frame: `hand`'s motor as its barrels spin (`s`; not held: at rest), at `share` of Motor Volume (the super
@@ -307,7 +315,7 @@ void motorFrame(int hand, const Spin& s, const SpinModel& spinModel, float share
     motorSeat().motor.wanted[hand] = volume;
     if (!motorSeat().motor.sfx || volume < motorRest || cl.viewentity <= 0)
     {
-        motorStop(hand);
+        motorStop(motorSeat().motor, hand);
         return;
     }
     if (s.held)
@@ -315,7 +323,7 @@ void motorFrame(int hand, const Spin& s, const SpinModel& spinModel, float share
         motorSeat().motor.pitch[hand] = motorPitchLow + (1.f - motorPitchLow) * u;
     }
     S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-    channel_t* ch = motorPlaying(hand);
+    channel_t* ch = motorPlaying(motorSeat().motor, hand);
     if (!ch)
     {
         vec3_t org;
@@ -418,13 +426,14 @@ void spinFrame(view::ViewEntity (&weapons)[2])
     }
 }
 
-void clear()
+static void clear(const SeatCtx& ctx)
 {
-    spinSeat() = AdSpinsSeat{};
+    spinSeat(ctx.mutableSeat()) = AdSpinsSeat{};
+    Motor& motor                = motorSeat(ctx.mutableSeat()).motor;
     for (int hand = 0; hand < 2; hand++)
     {
-        motorStop(hand);
-        motorSeat().motor.lastTime[hand] = -1.0;
+        motorStop(motor, hand);
+        motor.lastTime[hand] = -1.0;
     }
 }
 

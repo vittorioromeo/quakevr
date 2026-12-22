@@ -124,14 +124,22 @@ struct SeatGhosts : Ghosts
 {
     return seat::current();
 }
+[[nodiscard]] ToolgunState& tg(seat::Seat& s)
+{
+    return seat::part<ToolgunState>(s, seat::Part::Toolgun);
+}
 [[nodiscard]] ToolgunState& tg()
 {
-    return seat::part<ToolgunState>(toolSeat(), seat::Part::Toolgun);
+    return tg(toolSeat());
 }
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::ToolgunGhosts)
+[[nodiscard]] SeatGhosts& seatGhosts(seat::Seat& s)
+{
+    return seat::part<SeatGhosts>(s, seat::Part::ToolgunGhosts);
+}
 [[nodiscard]] SeatGhosts& seatGhosts()
 {
-    return seat::part<SeatGhosts>(toolSeat(), seat::Part::ToolgunGhosts);
+    return seatGhosts(toolSeat());
 }
 // (toolsync) Seat 1's tool and joint are the cvars (the config's, the menus', the tests'); another seat's its own.
 Ghosts& gh()
@@ -261,25 +269,26 @@ void seen_f()
 
 namespace
 {
-void clearLocalTools()
+void clearLocalTools(const SeatCtx& ctx)
 {
-    tg().pendingArmed = false;
-    tg().nextRoster = tg().nextPose = 0;
+    ToolgunState& own = tg(ctx.mutableSeat());
+    own.pendingArmed  = false;
+    own.nextRoster = own.nextPose = 0;
     panel::invalidateArmedLists();
-    tg().drag       = {};
-    tg().gizmo      = {};
-    tg().jointFirst = 0;
-    tg().glowNum = tg().glow2 = 0;
-    tg().ghost                = false;
-    tg().aim                  = {};
-    tg().ghostEnt             = nullptr;
-    tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
-    tg().ghostLooked                        = false;
-    tg().sentTo = tg().sentAngles = tg().sentPoint = {};
-    tg().moveStream                                = {};
-    tg().scaleStream                               = {};
-    gh()                                           = {};
-    tg().twoSet                                    = false;
+    own.drag       = {};
+    own.gizmo      = {};
+    own.jointFirst = 0;
+    own.glowNum = own.glow2 = 0;
+    own.ghost               = false;
+    own.aim                 = {};
+    own.ghostEnt            = nullptr;
+    own.ghostParts[0] = own.ghostParts[1] = nullptr;
+    own.ghostLooked                       = false;
+    own.sentTo = own.sentAngles = own.sentPoint         = {};
+    own.moveStream                                      = {};
+    own.scaleStream                                     = {};
+    static_cast<Ghosts&>(seatGhosts(ctx.mutableSeat())) = {};
+    own.twoSet                                          = false;
     toolgun::brushtool::reset();
 }
 mem::Reset toolSeatReset{"toolgun seat",

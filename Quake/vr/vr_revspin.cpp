@@ -22,6 +22,7 @@
 #include "vr_mem.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_timescale.hpp"
 #include "cvars/vr_cvars_revolver.hpp"
 #include "tunables/vr_tunables_revolver.hpp"
@@ -819,9 +820,9 @@ void noteDodge(int hand, int finger, float pose, float dodge, float drawn)
     }
 }
 
-void reset()
+static void reset(const SeatCtx& ctx)
 {
-    st() = SeatState{}; // (the signing-on seat's: another player joining stops no one else's spin)
+    seatStates[ctx.index()] = SeatState{}; // (the signing-on seat's: another player joining stops no one else's spin)
 }
 
 namespace

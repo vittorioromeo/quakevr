@@ -29,6 +29,4 @@ void spin(int hand);
 // back, 270 down), or -1 when it is not spinning (vr_shells.cpp times a flick's casings by it).
 [[nodiscard]] float spinAngle(int hand);
 
-void reset();
-
 } // namespace qvr::flick

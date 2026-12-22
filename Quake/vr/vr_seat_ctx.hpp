@@ -112,6 +112,11 @@ const T& PerSeat<T, Lifetime::Managed, policy>::get(const SeatCtx& ctx) const
 {
     return entries_[checked(ctx.index())].value;
 }
+template <class T, Replication policy>
+void PerSeat<T, Lifetime::Client, policy>::clear(const SeatCtx& ctx)
+{
+    mem::reconstruct(storage_.entries_[storage_.checked(ctx.index())]);
+}
 
 // Only the active view's refdef lives outside the seat. A secondary view becomes usable
 // after its first render pass. Neither operation switches views or samples player input.

@@ -100,10 +100,14 @@ public:
     [[nodiscard]] T&       get(const SeatCtx&);
     [[nodiscard]] const T& get(const SeatCtx&) const;
 
-    // Resource teardown/flush includes slots with no active client.
+    // Resource teardown/flush includes slots with no active client. Never in a ClientState reset (one player's).
     template <class Fn>
     void forEachStored(Fn&& fn)
     {
+#ifndef QVR_NO_TESTS
+        if (mem::inSeatReset())
+            mem::everySeatInSeatReset();
+#endif
         for (int i = 0; i < maxSeats; ++i)
             fn(i, entries_[i].value);
     }
@@ -318,25 +322,20 @@ template <typename T>
 }
 
 Seat& current(); // the seat the running code is for (seat 0 outside a seat loop)
-// ClientState fires in the clearing seat's scope. Other seats may
+// ClientState is one seat's (the reset is handed it). Other seats may
 // still be playing. Composition also handles arrays of small values.
 template <class T, Replication policy>
 class PerSeat<T, Lifetime::Client, policy> final
 {
     PerSeat<T, Lifetime::Managed, policy> storage_;
     mem::Reset                            reset_;
+    void                                  clear(const SeatCtx&);
 
 public:
     explicit PerSeat(const char* name) :
-        reset_(name,
-               mem::ResetEvent::ClientState,
-               mem::ResetPhase::State,
-               this,
-               [](void* storage)
-    {
-        auto& data = static_cast<PerSeat*>(storage)->storage_;
-        mem::reconstruct(data.entries_[data.checked(current().index)]);
-    })
+        reset_(name, mem::ResetEvent::ClientState, mem::ResetPhase::State, this, [](void* storage, const SeatCtx& ctx) {
+            static_cast<PerSeat*>(storage)->clear(ctx);
+        })
     {
     }
     [[nodiscard]] T& get(const SeatCtx& ctx)

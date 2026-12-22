@@ -1707,8 +1707,11 @@ void seatSwitched(seat::Seat& from, seat::Seat& to)
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the body's contacts and fits (a slot may be
-// another model's).
-mem::Reset selfcollideClientStateReset{"selfcollide", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+// another model's). (The state in the file's variables is this seat's while its code runs: seatSwitched.)
+mem::Reset selfcollideClientStateReset{"selfcollide",
+                                       mem::ResetEvent::ClientState,
+                                       mem::ResetPhase::State,
+                                       [](const SeatCtx&) { reset(); }};
 } // namespace
 
 void bench_f()

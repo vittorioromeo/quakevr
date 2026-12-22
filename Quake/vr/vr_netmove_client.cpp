@@ -87,9 +87,13 @@ struct SeatNetMove // the seat's (seat::Part::NetMove; splitscreen phase 5)
 {
     return seat::currentCtx(glm::vec3{0.f});
 }
+SeatNetMove& seatNetMove(const SeatCtx& ctx)
+{
+    return qvr::seat::part<SeatNetMove>(ctx.mutableSeat(), qvr::seat::Part::NetMove);
+}
 SeatNetMove& seatNetMove()
 {
-    return qvr::seat::part<SeatNetMove>(connectionContext().mutableSeat(), qvr::seat::Part::NetMove);
+    return seatNetMove(connectionContext());
 }
 
 } // namespace
@@ -189,9 +193,9 @@ void parseAck()
     }
 }
 
-void clientClear()
+static void clientClear(const SeatCtx& ctx)
 {
-    ClientState& c = seatNetMove().clientState;
+    ClientState& c = seatNetMove(ctx).clientState;
     c.acked        = 0;
     c.first        = 0;
     c.rtt = c.rttLast = 0.0;

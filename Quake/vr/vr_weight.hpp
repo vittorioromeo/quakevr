@@ -22,6 +22,11 @@
 #pragma once
 
 #include <glm/vec3.hpp>
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::hands
 {
 struct State;
@@ -91,7 +96,7 @@ struct Offset
 };
 [[nodiscard]] Offset offset(int hand);
 
-void reset();
+void reset(const SeatCtx& ctx);
 
 // Weight and damage: a melee blow's or a throw's damage multiplier for a thing of `mass` kg (vr_weight_damage_*: 1
 // between the light and heavy masses and for no mass; more for heavier, less for lighter, sublinear, clamped).

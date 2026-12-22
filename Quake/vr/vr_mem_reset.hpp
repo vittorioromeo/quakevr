@@ -2,6 +2,11 @@
 #include "Zancle/Base/PlacementNew.hpp"
 #include "Zancle/Trait/IsConst.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::mem
 {
 // Changes only at a server-world boundary, even when a map reuses the same model.
@@ -49,24 +54,64 @@ enum class ResetPhase
 [[nodiscard]] const char* name(ResetEvent event);
 [[nodiscard]] const char* name(ResetPhase phase);
 
+// A client's state is one player's: its resets are handed the seat it is for, and all the others, which know no seat,
+// can't be registered for it. Both are checked as the registration compiles (the names below are the error's text: they
+// exist nowhere).
+void a_ClientState_reset_takes_the_SeatCtx_it_is_for();
+void only_a_ClientState_reset_takes_a_SeatCtx();
+struct SharedEvent
+{
+    ResetEvent event;
+    consteval SharedEvent(const ResetEvent e) : event(e)
+    {
+        if (e == ResetEvent::ClientState)
+            a_ClientState_reset_takes_the_SeatCtx_it_is_for();
+    }
+};
+struct SeatEvent
+{
+    ResetEvent event;
+    consteval SeatEvent(const ResetEvent e) : event(e)
+    {
+        if (e != ResetEvent::ClientState)
+            only_a_ClientState_reset_takes_a_SeatCtx();
+    }
+};
+
 // A registered reset. Static storage (a file's namespace scope, not const: the list links through it), except the
 // test's own; never copied. The list is kept in order as each is made (event, phase, system's name), so it is the same
 // whichever file's initialiser runs first.
 class Reset
 {
 public:
-    Reset(const char* system, ResetEvent event, ResetPhase phase, void (*forget)()) noexcept;
-    Reset(const char* system, ResetEvent event, ResetPhase phase, void* owner, void (*clear)(void*)) noexcept :
-        Reset(system, event, phase, nullptr, owner, clear)
+    Reset(const char* system, SharedEvent event, ResetPhase phase, void (*forget)()) noexcept :
+        Reset(system, event.event, phase, forget, nullptr, nullptr)
     {
+    }
+    Reset(const char* system, SharedEvent event, ResetPhase phase, void* owner, void (*clear)(void*)) noexcept :
+        Reset(system, event.event, phase, nullptr, owner, clear)
+    {
+    }
+    // One player's (ClientState): `forgetSeat` clears what it is handed and no one else's. PerSeat::forEachStored,
+    // which reaches every seat, is refused in it (qvr_checks seat_state; in a build with the tests, also as it runs).
+    Reset(const char* system, SeatEvent event, ResetPhase phase, void (*forgetSeat)(const SeatCtx&)) noexcept :
+        Reset(system, event.event, phase, nullptr, nullptr, nullptr)
+    {
+        forgetSeat_ = forgetSeat;
+    }
+    Reset(const char* system, SeatEvent event, ResetPhase phase, void* owner, void (*clearSeat)(void*, const SeatCtx&)) noexcept
+        :
+        Reset(system, event.event, phase, nullptr, owner, nullptr)
+    {
+        clearSeat_ = clearSeat;
     }
     // A SharedWorld registration clears its own value without a second file-scope handle.
     struct ClearValue
     {
     };
     template <class T>
-    Reset(const char* system, ResetEvent event, ResetPhase phase, ClearValue, T& value) noexcept :
-        Reset(system, event, phase, nullptr, &value, [](void* owner) { reconstruct(*static_cast<T*>(owner)); })
+    Reset(const char* system, SharedEvent event, ResetPhase phase, ClearValue, T& value) noexcept :
+        Reset(system, event.event, phase, nullptr, &value, [](void* owner) { reconstruct(*static_cast<T*>(owner)); })
     {
     }
     Reset(const char* system, void* owner, void (*clearSlot)(void*, int)) noexcept :
@@ -90,9 +135,14 @@ public:
     {
         return phase_;
     }
-    void run(int slot) const
+    // `slot`: a ServerConnection reset's; `seat`: a ClientState reset's.
+    void run(int slot, const SeatCtx* seat = nullptr) const
     {
-        if (clearSlot_)
+        if (forgetSeat_)
+            forgetSeat_(*seat);
+        else if (clearSeat_)
+            clearSeat_(owner_, *seat);
+        else if (clearSlot_)
             clearSlot_(owner_, slot);
         else if (clear_)
             clear_(owner_);
@@ -117,6 +167,12 @@ private:
     void*  owner_{};
     void (*clear_)(void*){};
     void (*clearSlot_)(void*, int){};
+    void (*forgetSeat_)(const SeatCtx&){};
+    void (*clearSeat_)(void*, const SeatCtx&){};
 };
+
+// A ClientState reset is running (PerSeat::forEachStored refuses to).
+[[nodiscard]] bool inSeatReset();
+[[noreturn]] void  everySeatInSeatReset();
 
 } // namespace qvr::mem

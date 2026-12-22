@@ -8,6 +8,7 @@
 // barrel going up and back towards the player first (the old engine's TurnVector(fwd, up, a)).
 
 #include "vr_clientstamp.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_flick.hpp"
 #include "vr_hand.hpp"
 #include "vr_handsource.hpp"
@@ -370,9 +371,9 @@ float spinAngle(int hand)
     return left > 0.f ? 360.f - left : -1.f;
 }
 
-void reset()
+static void reset(const SeatCtx& ctx)
 {
-    const int seat = CL_SeatIndex();
+    const int seat = ctx.index();
     for (int h = 0; h < 2; h++)
     {
         current[seat][h]  = false;
