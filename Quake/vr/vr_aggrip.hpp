@@ -54,6 +54,8 @@ void frame(int owner, int kind, int mainSlot, int offSlot);
 void setPreview(int kind, int slot, int hand, const Offset& o);
 void clearPreview();
 void set(int kind, int slot, int hand, const Offset& o);
+// The entry the Grip Editor shows back to its default (vr_agrunt_grip_reset; its page's Reset This Page).
+void resetShown();
 // Every hand's entry of (kind, slot) back to its default (slot allWeapons: the kind's global ones).
 void resetEntries(int kind, int slot);
 // Kind `from`'s changes laid on kind `to` (its own dropped): an Every Weapon entry as its change from `from`'s default

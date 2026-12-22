@@ -2319,6 +2319,20 @@ cvars::Override::~Override()
     }
 }
 
+bool cvars::slidersReset(cvar_t* const* sliders, const float* shown, int count)
+{
+    int moved = 0;
+    for (int i = 0; i < count; i++)
+    {
+        if (sliders[i]->value != static_cast<float>(atof(sliders[i]->default_string)))
+        {
+            return false;
+        }
+        moved += sliders[i]->value != shown[i] ? 1 : 0;
+    }
+    return moved > 1;
+}
+
 int cvars::Override::putBackAll()
 {
     int n = 0;

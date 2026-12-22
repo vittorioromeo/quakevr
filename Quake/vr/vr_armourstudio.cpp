@@ -18,6 +18,7 @@
 #include "cvars/vr_cvars_armourstudio.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_misc_a.hpp"
+#include "vr_cvars_util.hpp"
 #include "q_limits.h"
 #include "strl_fn.h"
 #include "common.h"
@@ -278,27 +279,11 @@ void showFields()
     return side == SideLeft ? 1 << left : side == SideRight ? 1 << (left + 1) : (1 << left) | (1 << (left + 1));
 }
 
-// The settings were reset (`resetall`), not a slider moved: several at once, every one at its default, the studio not
-// in use (as the Texture Studio's: vr_humstudio.cpp syncSliders).
+// The settings were reset (cvars::slidersReset), the studio not in use.
 [[nodiscard]] bool fieldsReset()
 {
-    int moved = 0;
-    for (int f = 0; f < NumFields; f++)
-    {
-        moved += fieldCvars[f]->value != st.shown[f] ? 1 : 0;
-    }
-    if (moved < 2 || st.running || windowOpen() || menu::armourStudioPage())
-    {
-        return false;
-    }
-    for (const cvar_t* c : fieldCvars)
-    {
-        if (c->value != static_cast<float>(atof(c->default_string)))
-        {
-            return false;
-        }
-    }
-    return true;
+    return !st.running && !windowOpen() && !menu::armourStudioPage() &&
+           cvars::slidersReset(fieldCvars, st.shown, NumFields);
 }
 
 // The sliders against the table: a new selection (or the table changed elsewhere) shows its values; a moved slider sets its value.
