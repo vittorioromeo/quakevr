@@ -406,7 +406,7 @@ void serverStatus()
             }
             Con_Printf(
                 "mp_client: slot=%d name=\"%s\" spawned=%d org=%.1f %.1f %.1f inv=%d,%d,%d,%d,%d,%d,%d,%d,%d moves=%d "
-                "merged=%d\n",
+                "merged=%d impulses=%d\n",
                 i,
                 c.name,
                 c.spawned ? 1 : 0,
@@ -423,7 +423,8 @@ void serverStatus()
                 v ? static_cast<int>(v->weapon) : 0,
                 clip,
                 c.edict ? qvr::mpavatar::movesByte(c.edict, false) : 0,
-                qvr::server::mergedMoves(i));
+                qvr::server::mergedMoves(i),
+                qvr::server::impulsesRun(i));
             // (his own values held to a body's bounds, MP_DESIGN P2-6: vr_moveguard.hpp; an honest player's all 0)
             const qvr::moveguard::Counts g = qvr::moveguard::counts(i);
             Con_Printf("mp_guard: slot=%d moves=%d places=%d speeds=%d walks=%d fists=%d spots=%d rewinds=%d\n",

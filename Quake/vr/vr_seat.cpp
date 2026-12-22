@@ -16,6 +16,7 @@ bool checkMapReset();
 #include "q_types.h"
 #include "vid_rect.h"
 #include "client_seat.h"
+#include "vr_impulsequeue.h"
 #include "keys_seat.h"
 #include "menu.h"
 #include <stdio.h>
@@ -236,7 +237,7 @@ void testButtons()
 {
     Seat&     s0       = at(0);
     Seat&     s1       = at(1);
-    const int impulse0 = s0.input.impulse;
+    const int waiting0 = s0.input.impulses.count;
 
     PerSeat<int, seat::Lifetime::Client, seat::Replication::Local> resetProbe{"seat reset probe"};
     const auto                                                     firstView = currentCtx();
@@ -272,9 +273,22 @@ void testButtons()
         run("+forward 200");
         run("+attack 201");
         run("impulse 7");
+        run("impulse 98");
         check(held(s1.input.forward) && !held(s0.input.forward), "+forward in seat 1: seat 1's held, seat 0's not");
         check(held(s1.input.attack) && !held(s0.input.attack), "+attack in seat 1: seat 1's held, seat 0's not");
-        check(s1.input.impulse == 7 && s0.input.impulse == impulse0, "impulse 7 in seat 1: seat 0's unchanged");
+        qvr_impulsequeue_t& waiting = s1.input.impulses;
+        check(waiting.count == 2 && s0.input.impulses.count == waiting0, "two impulses in seat 1: seat 0's unchanged");
+        check(QVR_ImpulseTake(&waiting) == 7 && QVR_ImpulseTake(&waiting) == 98 && QVR_ImpulseTake(&waiting) == 0,
+              "two impulses in one frame: both kept, taken in order, once");
+        for (int i = 1; i <= QVR_IMPULSES_MAX + 2; i++)
+        {
+            QVR_ImpulseAdd(&waiting, i);
+        }
+        check(waiting.count == QVR_IMPULSES_MAX && waiting.waiting[0] == 3 &&
+                  waiting.waiting[QVR_IMPULSES_MAX - 1] == QVR_IMPULSES_MAX + 2,
+              "more impulses than fit: the oldest go");
+        QVR_ImpulseKeepNewest(&waiting);
+        check(QVR_ImpulseTake(&waiting) == QVR_IMPULSES_MAX + 2 && waiting.count == 0, "only the newest kept");
         check(CL_KeyState(&s1.input.forward) == 0.5f && CL_KeyState(&s0.input.forward) == 0.f,
               "CL_KeyState: seat 1 pressed this frame, seat 0 up");
         {
@@ -294,7 +308,6 @@ void testButtons()
         check(!held(s1.input.forward) && held(s0.input.back), "the release in seat 1: seat 1's let go, seat 0's held");
         run("-attack 201");
         check(!held(s1.input.attack), "-attack in seat 1 lets go of seat 1's");
-        s1.input.impulse = 0;
     }
     run("-back 202");
     check(!held(s0.input.back) && CL_MoveButtonsHeld() == 0, "-back in seat 0: nothing held");

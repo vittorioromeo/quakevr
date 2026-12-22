@@ -156,6 +156,10 @@ extern "C"
     int VR_InterpEntity(int num, float* origin, float* angles); // ... entity `num` placed from it (a remote server's
                                                                 // others, a delay behind): 1, or 0 NetQuake's lerp
     int VR_MoveMerges(struct client_s* client); // SV_ReadClientMove, at its buttons: not the first move since the server's last frame (its buttons ORed)
+    // A client's impulses, one given to the game code a server frame (.impulse), in order: vr_impulsequeue.h.
+    void VR_QueueImpulse(struct client_s* client, int impulse); // VR_ApplyClientMove: a move's (0: none)
+    void VR_GiveImpulse(struct client_s* client);               // SV_RunClients, his moves read
+    void VR_ClearImpulses(struct client_s* client);             // ... while he is not in the game yet
     void VR_ClientLoadedBits(
         struct client_s* client); // SV_ConnectClient into a loaded game: the saved player's held grips (no new press)
     void VR_ClientReset(struct client_s* client); // SV_ConnectClient, SV_DropClient: the slot's per-client VR state cleared
