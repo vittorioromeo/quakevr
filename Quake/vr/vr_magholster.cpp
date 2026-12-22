@@ -4,6 +4,7 @@
 #include "cvar_type.h"
 #include "keys_seat.h"
 #include "vr_seat.hpp"
+#include "vr_serverrules.hpp"
 #include "vr_hand.hpp"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -216,8 +217,9 @@ mem::Scratch<MagScratch> magholsterScratch{"magholster"};
 // (A guest of another machine's game too: his presses go up as "vr_magpoll", his bindings come down as stats.)
 [[nodiscard]] bool inGame()
 {
-    return vr_magholster.value != 0.f && cls.state == ca_connected && cls.signon == SIGNONS && !cl.intermission &&
-           cl.stats[STAT_HEALTH] > 0;
+    // (The host's rule; a guest who has them off keeps his presses for their usual action all the same)
+    return vr_magholster.value != 0.f && serverrules::own(&vr_magholster) != 0.f && cls.state == ca_connected &&
+           cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] > 0;
 }
 
 // Whether `hand`'s press of the stick (else the lower face button) is the bind button's, at a holster that has a
