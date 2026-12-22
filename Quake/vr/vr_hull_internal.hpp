@@ -26,8 +26,17 @@
 namespace qvr::hull::detail
 {
 
-// A table's planes by planeKey(dist), each key's in the order they were added.
-using PlaneIndex                = ankerl::unordered_dense::map<long long, za::Vector<int>>;
+// A table's planes by planeKey(dist), each key's in the order they were added: the table's first ones packed
+// (packIndex: 4 bytes a plane, found by bisection), those added since in a map.
+struct PlaneIndex
+{
+    za::Vector<int> packed; // the planes 0 .. packed.size() - 1, by key then number
+    ankerl::unordered_dense::map<long long, za::Vector<int>> added;
+    auto                                                     members()
+    {
+        return qvr::mem::list(packed, added);
+    }
+};
 inline constexpr float minWidth = 8.f, maxWidth = 32.f;
 // The lowest box the player ever has (the lying-down box's least, vr_prone_height): the recovered clip brushes' faces
 // that move with a box's height (recoverClips) have their bounds grown for it. Quake's box is 56 tall (half 28).
@@ -40,7 +49,7 @@ struct Tree
     za::Vector<int>         heads; // [sub]: its tree's root in nodes; -1 not built yet
     // Its planes' index (TreeBuilder), kept from one model's build to the next: the first `indexed` planes are in it.
     // Made again for each model's build it was most of a big map's allocations (ad_grendel: 5.2 million of 8.5, its 440
-    // brush models times two trees, each indexing all the tree's planes again).
+    // brush models times two trees, each indexing all the tree's planes again); a model built in play needs it too.
     PlaneIndex index;
     za::SizeT  indexed = 0;
     // What a load of the same map gets back (keepForReload): the tree as the load left it (its world's tree, and the

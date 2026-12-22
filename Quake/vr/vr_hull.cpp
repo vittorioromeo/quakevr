@@ -65,6 +65,8 @@
 #include "vr_progs.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
+#include "Zancle/Algorithm/LowerBound.hpp"
+#include "Zancle/Algorithm/Remove.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/StablePartition.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -2055,25 +2057,77 @@ bool keepable(const Tree& t)
 } // namespace
 namespace detail
 {
+// The tree's planes all in its index's packed part: those not in it yet sorted, then merged in from the back.
+void packIndex(Tree& t)
+{
+    struct Item
+    {
+        long long key = 0;
+        int       id  = 0;
+    };
+    za::Vector<int>& packed = t.index.packed;
+    const za::SizeT  before = packed.size();
+    za::Vector<Item> items;
+    items.reserve(t.planes.size() - before);
+    for (za::SizeT i = before; i < t.planes.size(); ++i)
+    {
+        items.pushBack(Item{planeKey(t.planes[i].dist), static_cast<int>(i)});
+    }
+    za::quickSort(items.begin(), items.end(), [](const Item& a, const Item& b) {
+        return a.key != b.key ? a.key < b.key : a.id < b.id;
+    });
+    packed.reserve(t.planes.size());
+    packed.resize(t.planes.size());
+    za::SizeT old = before;
+    za::SizeT at  = packed.size();
+    for (za::SizeT i = items.size(); i-- > 0;)
+    {
+        // (a key's older planes stay before its newer ones)
+        while (old > 0 && planeKey(t.planes[static_cast<za::SizeT>(packed[old - 1])].dist) > items[i].key)
+        {
+            packed[--at] = packed[--old];
+        }
+        packed[--at] = items[i].id;
+    }
+    mem::release(t.index.added);
+    t.indexed = t.planes.size();
+}
+
+// v's room cut to what it holds and a little more (a model built in play then moves none of it).
+template <typename T>
+void trimRoom(za::Vector<T>& v)
+{
+    const za::SizeT room = v.size() + v.size() / 64 + 4096;
+    if (v.capacity() > room + room / 64)
+    {
+        za::Vector<T> trimmed;
+        trimmed.reserve(room);
+        trimmed.resize(v.size());
+        ZA_MEMCPY(trimmed.data(), v.data(), v.size() * sizeof(T));
+        v = ZA_MOVE(trimmed);
+    }
+}
+
+// A tree whose load's builds are done: its index packed, its arrays' room cut (ad_tears: 8 MB of 31 a tree compiled).
+void finishTree(Tree& t)
+{
+    packIndex(t);
+    trimRoom(t.planes);
+    trimRoom(t.nodes);
+}
+
 void cutBack(Tree& t)
 {
-    if (t.indexed == t.planes.size())
+    za::Vector<int>& packed = t.index.packed;
+    if (packed.size() > t.keptPlanes)
     {
-        for (za::SizeT i = t.planes.size(); i-- > t.keptPlanes;)
-        {
-            const auto found = t.index.find(planeKey(t.planes[i].dist));
-            if (found != t.index.end() && !found->second.empty())
-            {
-                found->second.popBack(); // (the plane added last is its key's last)
-            }
-        }
-        t.indexed = t.keptPlanes;
+        packed.erase(za::removeIf(packed.begin(),
+                                  packed.end(),
+                                  [&t](int id) { return static_cast<za::SizeT>(id) >= t.keptPlanes; }),
+                     packed.end());
     }
-    else
-    {
-        t.index.clear();
-        t.indexed = 0;
-    }
+    mem::release(t.index.added);
+    t.indexed = packed.size(); // (the load's checkpoint is taken after finishTree: every kept plane)
     t.planes.resize(t.keptPlanes);
     t.nodes.resize(t.keptNodes);
     t.heads        = t.keptHeads;
@@ -2223,14 +2277,13 @@ public:
     {
         if (t.indexed > planes_->size())
         {
-            t.index.clear();
+            t.index   = {};
             t.indexed = 0;
         }
-        for (za::SizeT i = t.indexed; i < planes_->size(); ++i)
+        if (t.indexed < planes_->size())
         {
-            (*index_)[key((*planes_)[i].dist)].pushBack(static_cast<int>(i));
+            packIndex(t);
         }
-        t.indexed = planes_->size();
     }
 
     // A builder on the pool over `base` (its table as it is now, only read: base does not change while this one works):
@@ -2313,7 +2366,7 @@ public:
             p.type = static_cast<byte>(a.x > 1.0 - 1e-6 ? 0 : (a.y > 1.0 - 1e-6 ? 1 : (a.z > 1.0 - 1e-6 ? 2 : 3 + major)));
             planes_->pushBack(p);
             id = static_cast<int>(count()) - 1;
-            (*index_)[k].pushBack(id);
+            index_->added[k].pushBack(id);
             if (indexed_)
             {
                 *indexed_ = planes_->size();
@@ -2340,7 +2393,7 @@ public:
         {
             planes_->pushBack(as);
             id = static_cast<int>(count()) - 1;
-            (*index_)[k].pushBack(id);
+            index_->added[k].pushBack(id);
         }
         log_->pushBack(PlaneAsk{n, d, id});
         return id;
@@ -2351,7 +2404,7 @@ public:
     {
         while (planes_->size() > to)
         {
-            (*index_)[key(planes_->back().dist)].popBack(); // (the plane added last is its key's last)
+            index_->added[key(planes_->back().dist)].popBack(); // (the plane added last is its key's last)
             planes_->popBack();
         }
         if (indexed_)
@@ -2574,22 +2627,13 @@ private:
                 return id;
             }
         }
-        const auto found = index_->find(kk);
-        if (found == index_->end())
+        return firstOf(kk,
+                       [&](const mplane_t& p)
         {
-            return -1;
-        }
-        for (const int id : found->second)
-        {
-            const mplane_t& p = planeAt(id);
             // qbsp's epsilons (a normal's components, not their dot: far from the origin a small turn is far off)
-            if (za::abs(p.dist - d) < 0.01 && za::abs(p.normal[0] - n.x) < 1e-5 && za::abs(p.normal[1] - n.y) < 1e-5 &&
-                za::abs(p.normal[2] - n.z) < 1e-5)
-            {
-                return id;
-            }
-        }
-        return -1;
+            return za::abs(p.dist - d) < 0.01 && za::abs(p.normal[0] - n.x) < 1e-5 &&
+                   za::abs(p.normal[1] - n.y) < 1e-5 && za::abs(p.normal[2] - n.z) < 1e-5;
+        });
     }
 
     // The first plane of the key's with these values (base's first), else -1.
@@ -2602,16 +2646,37 @@ private:
                 return id;
             }
         }
-        const auto found = index_->find(kk);
-        if (found == index_->end())
+        return firstOf(kk,
+                       [&](const mplane_t& p)
+        {
+            return (p.normal[0] == as.normal[0] && p.normal[1] == as.normal[1] && p.normal[2] == as.normal[2] &&
+                    p.dist == as.dist && p.type == as.type && p.signbits == as.signbits);
+        });
+    }
+
+    // The first of this table's own planes of the key's that `is` takes, else -1.
+    template <typename F>
+    int firstOf(long long kk, F&& is) const
+    {
+        const za::Vector<int>& packed = index_->packed; // (a tree's own: its numbers are planes_' places)
+        const auto             keyAt  = [this](int id) { return key((*planes_)[static_cast<za::SizeT>(id)].dist); };
+        for (auto i = za::lowerBound(packed.begin(), packed.end(), kk, [&](int id, long long k) { return keyAt(id) < k; });
+             i != packed.end() && keyAt(*i) == kk;
+             ++i)
+        {
+            if (is(planeAt(*i)))
+            {
+                return *i;
+            }
+        }
+        const auto found = index_->added.find(kk);
+        if (found == index_->added.end())
         {
             return -1;
         }
         for (const int id : found->second)
         {
-            const mplane_t& p = planeAt(id);
-            if (p.normal[0] == as.normal[0] && p.normal[1] == as.normal[1] && p.normal[2] == as.normal[2] &&
-                p.dist == as.dist && p.type == as.type && p.signbits == as.signbits)
+            if (is(planeAt(id)))
             {
                 return id;
             }
@@ -3661,7 +3726,8 @@ void buildModelsAtOnce(const za::Vector<Tree*>& sizes, const Brushes& b, const z
     {
         za::SizeT size = 0, sub = 0;
     };
-    za::Vector<Job> work;
+    za::Vector<Job>       work;
+    za::Vector<za::SizeT> asked(sizes.size(), 0); // [tree]: its models to build
     // (each made by its tree's task below, which brings the tree's plane index up to date: a tree read from the disk
     // cache indexes all its planes, 300,000 on vrstart; done before the units read it)
     za::Vector<za::UniquePtr<TreeBuilder>> bases(sizes.size());
@@ -3677,6 +3743,7 @@ void buildModelsAtOnce(const za::Vector<Tree*>& sizes, const Brushes& b, const z
             if (t.heads[sub] < 0)
             {
                 work.pushBack(Job{i, sub});
+                asked[i]++;
             }
         }
     }
@@ -3692,6 +3759,10 @@ void buildModelsAtOnce(const za::Vector<Tree*>& sizes, const Brushes& b, const z
     {
         for (za::SizeT i = begin; i < end; ++i)
         {
+            if (asked[i] == 0)
+            {
+                continue; // (kept from the last load: its index not made for nothing)
+            }
             bases[i] = za::makeUnique<TreeBuilder>(*sizes[i]);
             za::Vector<mplane_t>    planes;
             za::Vector<mclipnode_t> nodes;
@@ -3762,7 +3833,12 @@ void buildModelsAtOnce(const za::Vector<Tree*>& sizes, const Brushes& b, const z
     {
         for (za::SizeT i = begin; i < end; ++i)
         {
-            Tree&       t = *sizes[i];
+            Tree& t = *sizes[i];
+            if (asked[i] == 0)
+            {
+                finishTree(t);
+                continue;
+            }
             TreeBuilder tb{t};
             for (za::SizeT k = 0; k < work.size(); ++k)
             {
@@ -3793,6 +3869,7 @@ void buildModelsAtOnce(const za::Vector<Tree*>& sizes, const Brushes& b, const z
                 }
                 ++counts[i];
             }
+            finishTree(t);
         }
     });
 }
@@ -4667,9 +4744,9 @@ int diskReadAt(Tree& t, const DiskJob& d, const za::String& path, int& rebounded
         return 2;
     }
     diskcache::noteHit(diskcache::Product::Hulls, static_cast<za::SizeT>(size), Sys_DoubleTime() - t0);
-    t.nodes  = ZA_MOVE(nodes);
-    t.planes = ZA_MOVE(planes);
-    t.index.clear(); // (made again by the next build that needs it: TreeBuilder)
+    t.nodes       = ZA_MOVE(nodes);
+    t.planes      = ZA_MOVE(planes);
+    t.index       = {}; // (made again by the next build that needs it: TreeBuilder)
     t.indexed     = 0;
     t.heads[0]    = h.root;
     t.solidLeaves = h.solid;
@@ -5421,7 +5498,7 @@ void startJob(za::Vector<Tree*> trees, bool load)
         {
             Tree& t = *trees[i];
             diskOrCompile(t, built, gateWork(t, built, ZA_MOVE(disks[i]), budget));
-            if (!subs.empty() && !t.heads.empty() && t.heads[0] >= 0)
+            if (!t.heads.empty() && t.heads[0] >= 0)
             {
                 za::Vector<Tree*> one;
                 one.pushBack(&t);
