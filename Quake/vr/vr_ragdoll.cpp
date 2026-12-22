@@ -58,6 +58,7 @@
 #include "vr_mem.hpp"
 #include "vr_protocol.hpp"
 #include "vr_rig2.hpp"
+#include "vr_entlists.hpp"
 #include "vr_region_shared.h"
 
 #include "Zancle/Algorithm/Find.hpp"
@@ -1155,8 +1156,12 @@ void swapModels()
         return;
     }
     recordMotion();
-    for (int num = 1; num < static_cast<int>(draw.byNum.size()) && num < cl.num_entities; num++)
+    for (const int num : entlists::here(ENTLIST_MODEL))
     {
+        if (num >= static_cast<int>(draw.byNum.size()))
+        {
+            break;
+        }
         Published& p = draw.byNum[static_cast<za::SizeT>(num)];
         entity_t*  e = &cl_entities[num];
         if (!p.rig || e->model != p.rig->model)

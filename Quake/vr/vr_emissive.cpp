@@ -52,6 +52,7 @@
 #include "vr_portals.hpp"
 #include "vr_shock.hpp"
 #include "vr_weapons.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Algorithm/MaxElement.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
@@ -1222,7 +1223,8 @@ extern "C" void VR_TorchLights(void)
             }
             efrags += count;
         }
-        for (int i = 1; i < cl.num_entities; i++)
+        // (Seats 2-4 look at every one with a model: walltorch::fire answers for the first seat's torches too.)
+        for (const int i : entlists::here(seat == 0 ? ENTLIST_FIRE : ENTLIST_MODEL))
         {
             const entity_t&  e    = cl_entities[i];
             const TorchKind* kind = e.model && i != cl.viewentity ? torchKind(e) : nullptr;

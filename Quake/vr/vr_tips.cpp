@@ -38,6 +38,7 @@
 #include "vr_worldtext.hpp"
 #include "vr_worldui.hpp"
 #include "vr_geom.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Algorithm/LowerBound.hpp"
 #include "Zancle/Algorithm/StableSort.hpp"
@@ -482,7 +483,7 @@ struct Subject
     int       best         = 0;
     float     bestDistance = 1e9f;
     glm::vec3 bestPoint{0.f};
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): t < tipTotal: built-in when not a map tip
         if (const entity_t* e = entityFor(tips[tip], i))

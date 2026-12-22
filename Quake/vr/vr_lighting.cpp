@@ -100,6 +100,7 @@
 #include "q_gltypes.h"
 #include "vr_api_render.h"
 #include "vr_weather.hpp"
+#include "vr_entlists.hpp"
 
 
 using namespace qvr;
@@ -474,7 +475,7 @@ using BrushCandidates = za::Vector<BrushCandidate>; // (shadowScratch's: its roo
 
 void collectBrushCandidates(BrushCandidates& candidates)
 {
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_BRUSH))
     {
         entity_t* e = &cl_entities[i];
         if (!e->model || e->model->type != mod_brush || e->model == cl.worldmodel || e->msgtime != cl.mtime[0])
@@ -735,7 +736,7 @@ void collectAliases(const glm::vec3& light, float radius, int ownEntity, bool se
     // The camera's list has been culled to one room. Virtual-light shadows need blockers on both path segments.
     if (bothRooms)
     {
-        for (int i = 1; i < cl.num_entities; i++)
+        for (const int i : entlists::here(ENTLIST_MODEL))
         {
             entity_t* e = &cl_entities[i];
             if (!e->model || e->model->type != mod_alias || e->msgtime != cl.mtime[0] || (e->model->flags & MOD_NOSHADOW) ||

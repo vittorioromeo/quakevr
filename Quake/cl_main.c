@@ -67,6 +67,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
 #include "cvar_type.h"
+#include "vr/vr_modelmetadata.h" // QVR: the entities by kind (vr/iw/cl_entlists.c)
 // QVR END
 
 // we need to declare some mouse variables here, because the menu system
@@ -125,6 +126,8 @@ void CL_SeatNetReady (clientseat_t *net)
 extern cvar_t	r_lerpmodels, r_lerpmove; //johnfitz // QVR: was also host_netinterval, v_punchangles (host.h; the seat's view)
 
 
+#include "vr/iw/cl_entlists.c" // QVR: the client's entities by kind (CL_EntLists), for the effects that look at every one each frame
+
 void CL_FreeState(void)
 {
 	int i;
@@ -163,6 +166,7 @@ void CL_ClearState (void)
 	cl_max_edicts = CLAMP (MIN_EDICTS,(int)max_edicts.value,MAX_EDICTS);
 	cl_entities = (entity_t *) Hunk_AllocName (cl_max_edicts*sizeof(entity_t), "cl_entities");
 	//johnfitz
+	CL_AllocEntLists (&cl_entlists, cl_max_edicts, cl_entityupdates); // QVR: the entities by kind
 
 	// QVR BEGIN: the seat's view
 	memset (V_SeatView ()->punchangles, 0, sizeof (V_SeatView ()->punchangles)); // QVR: the seat's view

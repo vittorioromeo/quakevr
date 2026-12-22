@@ -27,6 +27,7 @@
 #include "vr_glutil.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/IntTypes.hpp"
@@ -1023,7 +1024,7 @@ int bakeEntities(const Stamp& s, double due)
     }
     const bool later = due > cl.time; // (shown later: kept waiting, in the model's space as it is now)
     int        faces = 0;
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_BRUSH))
     {
         entity_t*       e = &cl_entities[i];
         const qmodel_t* m = e->model;

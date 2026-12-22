@@ -21,6 +21,7 @@
 #include "vr_audiosim.hpp"
 #include "vr_brushes.hpp"
 #include "vr_geom.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Erase.hpp"
@@ -1120,7 +1121,7 @@ int trackBrushEntities(Simulation& sim, float unitsPerMetre)
     int         seen = 0;
     MakeContext ctx{unitsPerMetre};
     sim.beginInstances();
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_BRUSH))
     {
         const entity_t* e = &cl_entities[i];
         const qmodel_t* m = e->model;
