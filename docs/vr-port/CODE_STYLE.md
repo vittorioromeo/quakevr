@@ -54,6 +54,9 @@ clang-tidy checks to our first-party code", from Zancle's configurations). The t
 - The QuakeC VM's struct (`qcvm_t`, progs.h) reaches every game file, so an edit of it recompiles nearly everything. A
   new field that only the VM's own files read goes in `qcvm_private_t` (`progs_private.h`: 9 includers), which lies
   inside `qcvm_t` (`qcvm_priv->x`: no extra load); its size there is fixed with room to spare.
+- A file that only holds or reads entities (`edict_t`, `eval_t`) includes `edict.h`, not progs.h; progs.h is for the VM
+  itself (`qcvm`, `G_FLOAT`, `EDICT_TO_PROG`, `PR_*`, `ED_*`). server.h and `game/game_rt.h` still bring progs.h: `sv`
+  holds the server's `qcvm_t` by value, and the game code's inline entries, calls and stores work on it.
 - Include the narrowest header (the tables' headers are the hot ones: an edit of a table recompiles every file that
   includes its header): a cvar by name its area's `cvars/vr_cvars_<area>.hpp` (vr_cvars.hpp: all), a tuning constant
   by name its area's `tunables/vr_tunables_<area>.hpp` (vr_tunables.hpp: all, with the numbers), their type and

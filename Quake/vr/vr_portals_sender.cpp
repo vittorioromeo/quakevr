@@ -4,7 +4,7 @@
 #include "q_limits.h"
 #include "common.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "vr_portals_internal.hpp"
 #include "vr_map_resources.hpp"

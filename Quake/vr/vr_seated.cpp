@@ -34,7 +34,7 @@
 #include <glm/geometric.hpp>
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "keys.h"
 #include "host.h"

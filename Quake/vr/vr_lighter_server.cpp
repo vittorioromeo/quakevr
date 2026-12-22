@@ -5,7 +5,7 @@
 #include "q_types.h"
 #include "q_defs.h"
 #include "mathlib.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "world.h"
 #include "vr_hand.hpp"

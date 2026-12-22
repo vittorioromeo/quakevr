@@ -43,7 +43,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
-#include "progs.h"
+#include "edict.h"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strstr.hpp"

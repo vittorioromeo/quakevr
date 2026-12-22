@@ -4,7 +4,7 @@
 #include "vr_box3d.hpp"
 #include "vr_progs.hpp"
 #include "common.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "gl_model.h"
 #include "Zancle/Base/Strcmp.hpp"

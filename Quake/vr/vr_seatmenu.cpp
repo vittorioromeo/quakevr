@@ -51,7 +51,7 @@
 #include "protocol.h"
 #include "net.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "screen.h"
 #include "draw.h"

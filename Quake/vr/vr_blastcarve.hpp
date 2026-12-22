@@ -21,7 +21,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Container/Vector.hpp"
-#include "progs.h"
+#include "edict.h"
 #include "vr_blastkinds.hpp"
 #include "vr_deform.hpp"
 

@@ -43,7 +43,7 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "q_sound.h"
 #include "client.h"

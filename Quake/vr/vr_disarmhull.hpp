@@ -21,7 +21,7 @@
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 
 #include "Zancle/Container/Vector.hpp"
 

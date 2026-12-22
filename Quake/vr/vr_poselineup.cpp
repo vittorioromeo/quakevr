@@ -12,7 +12,7 @@
 #include "strl_fn.h"
 #include "vr_agpose.hpp"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 #include "vr_poselineup_probe.hpp"
 #include "vr_posestudio.hpp"
 #include "vr_scenario.hpp"

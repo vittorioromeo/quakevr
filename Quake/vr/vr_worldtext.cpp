@@ -12,7 +12,7 @@
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include "common.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "screen.h"
 #include "client.h"

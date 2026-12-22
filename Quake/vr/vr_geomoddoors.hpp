@@ -49,7 +49,7 @@
 #include <glm/vec3.hpp>
 
 #include "Zancle/Container/Vector.hpp"
-#include "progs.h"
+#include "edict.h"
 
 namespace qvr::geomoddoors
 {

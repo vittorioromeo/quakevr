@@ -6,7 +6,7 @@
 // other's box (trace.startsolid, with the boxes the clip used); once apart they meet as ever.
 
 #include "q_types.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "vr_api_phys.h"
 #include "vr_progs.hpp"

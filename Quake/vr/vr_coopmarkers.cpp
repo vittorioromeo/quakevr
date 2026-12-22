@@ -14,7 +14,7 @@
 #include "cvar.h"     // (its .inc files)
 #include "input.h"    // (its .inc files)
 #include "net.h"      // (its .inc files)
-#include "progs.h"    // (its .inc files)
+#include "edict.h"    // (its .inc files)
 #include "q_limits.h"
 #include "common.h"
 #include "mathlib.h"

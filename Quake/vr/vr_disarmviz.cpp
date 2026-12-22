@@ -13,7 +13,7 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "client.h"
 #include "host.h"

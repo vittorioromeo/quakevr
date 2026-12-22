@@ -24,7 +24,7 @@
 #include "common.h"
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "gl_model.h"
 #include "vr_cvars.hpp"
