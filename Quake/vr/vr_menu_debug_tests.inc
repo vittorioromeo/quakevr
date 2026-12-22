@@ -1355,13 +1355,21 @@ za::Vector<Item> pageDebugTests()
             .help("vr_legsweep_table: every weapon's and some props' length, cross-section, slenderness and blade, and "
                   "whether it sweeps legs (Combat > Knockdowns > Leg Sweep)."),
         row(opt::vr_foegrab_debug),
-        command("Tear Limbs Off: A Zombie Ahead", "vr_test_spawn 2; vr_test_spawn_facing 1; vr_test_spawn_dist 48; impulse 241")
-            .help("A zombie an arm's length ahead: hold an arm, a leg or its head and yank very hard, or hold it with the "
-                  "other hand too and pull the hands apart (Combat > Holding Enemies > Tear Limbs Off; Limb Grab Print on: "
-                  "each pull's speed)."),
+        command("Scene: Tear a Zombie's Limbs Off", "vr_scenario limbrip_zombie")
+            .help("A zombie an arm's length ahead, Tear Limbs Off on for the scene: hold an arm, a leg or its head and yank "
+                  "very hard, or hold it with the other hand too and pull the hands apart (Limb Grab Print on: each pull's "
+                  "speed)."),
+        command("Scene: Tear a Grunt's Limbs Off", "vr_scenario limbrip_grunt")
+            .help("A grunt an arm's length ahead, Tear Limbs Off on for the scene and Berserk on you for 10 minutes: a "
+                  "soldier's limbs give way only with it or with Quad Damage."),
+        command("Scene: Tear Limbs Off, Every Kind", "vr_scenario limbrip_lineup")
+            .help("Zombies, grunts, an enforcer, a knight and a death knight side by side, standing still, Tear "
+                  "Limbs Off at Always for the scene: try an arm, a leg and the head of each."),
+        command("Tear Limbs Off: A Zombie Ahead", "vr_test_spawn 2; vr_test_spawn_facing 1; vr_test_spawn_dist 40; impulse 241")
+            .help("A zombie an arm's length ahead of you where you are. Tear Limbs Off must be on (Combat > Holding Enemies)."),
         command("Berserk for 30 Seconds", "vr_foegrab_berserk 30")
             .help("vr_foegrab_berserk 30: Dwell's Berserk on you without its item: grunts, knights, enforcers and death "
-                  "knights can have a limb torn off (Tear Limbs Off at its default)."),
+                  "knights can have a limb torn off (Tear Limbs Off on)."),
         toggle("Neck Snap Diagnostic", "vr_foegrab_necksnap_debug")
             .help("vr_foegrab_necksnap_debug: over the humanoid you hold (else the nearest), its head zone, where each "
                   "hand holds, the hand line's twist against Twist Angle (Combat > Holding Enemies > Neck Snap, Show "
