@@ -33,7 +33,7 @@ Android first (three times on 12-22).
 - **agrunt 71**: counted only the old backpack model; the enforcer has its own since 12-02. Balance untouched.
 - **agrunt 50 to 59**, "hand only, the forearm": 40 dice against a limit near their mean, 1 to 7 of ten failed in every full run.
   Now 100, and the chance itself is checked against what the damage gives. It found that the grunt's drawn arm rests in one of
-  two places (BACKLOG.md).
+  two places (see twoarms).
 - Off the flaky list after 18 to 61 passes in a row: arena_11, agrunt 65, 66, 67.
 - **mp_test**: every scenario's run has a folder of its own. Suites started in the same second shared one, and one game's quit
   closed another's.
@@ -43,3 +43,28 @@ Android first (three times on 12-22).
 About 350 places: menu help, console lines and scenario texts give today's page paths and keys; comments and docs no longer name
 retired settings, functions and QuakeC files. No code changed. Left for the next time those maps are built: the words baked into
 vrtutorial, vrcrush and vrarena.
+
+## twoarms: a grunt's grip after a reset (branch agent/twoarms, 2026-12-22)
+
+- Resetting all settings near an armed grunt (`resetall`, the menu's too) put the Grip Editor's six sliders at 0, and the editor
+  took that for an edit: the grunt held its gun 3 units off, and the zero grip was saved. A reset is now told from an edit in
+  one place for the three studios (`cvars::slidersReset`). This was BACKLOG's "drawn arm rests in one of two places".
+- A config that saved the zero grip is mended once, when it is loaded (configVersion 233, `aggrip::dropZeroed`).
+- agrunt 50 to 59 check the forearm's chance more narrowly, so the wrong place fails them.
+- Tests: vr_agrunt_grip_sliders_test 6/0 (new), vr_adunshare_test 20/0, vr_agrunt_grip_handframe_test 37/0: all three are in the
+  baseline suite now. agrunt 74 is off the flaky list.
+
+## lateshots: launchers no longer dig up the test's floor (branch agent/lateshots, 2026-12-22)
+
+The late first shots in agrunt 1, 12 and 248 were craters: the launchers tested first dug a pit round you, and the guns after
+them had no line of fire. These tests run with `vr_geomod_explosions 0` now. In the game nothing changed: beside such a pit the
+grunts find a line and hit you within about 5 seconds, at all four seeds tried.
+
+## leftovers: broken and dead leftovers (branch agent/leftovers, 2026-12-22)
+
+- `vr_run_armed_check` works again: its game functions had been taken out because only a name built at run time used them. A new
+  build check, `game_names`, finds such names: every game function and field looked up by name has to exist.
+- Gone: the three QuakeC importers (`ad_import.py`, `copper_import.py`, `qc_import.py`; in the history at bbc88b192), 16-bit
+  programs, compatibility mode's server half and `vr_compat_muzzle`. A mod's own progs.dat is refused as before.
+- Eight scripts that still read QC/ read the C++ now. ragdoll_ragtest's "grab" asks for the death animation (43/0).
+- agrunt 67's running foe comes again, up to three times, if it was on you before your hand closed.

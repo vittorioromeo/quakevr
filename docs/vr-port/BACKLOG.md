@@ -47,10 +47,8 @@ ones the runners know. Keep a test's limits until its cause is known.
 - **The bridge in vrstart**: a small sphere carve changed 101 of 120,183 pixels outside its hole, beside the right-hand
   plank gap (12-16; not grass or water). The hub was rebuilt since: check it is still there, then the surface and depth
   buffers.
-- **An armed grunt's drawn arm rests in one of two places**, by map load, the forearm 1.8 units apart (12-22). In the higher
-  one a shotgun blast at the forearm disarms about 0.2 of the time instead of 0.54, so a player can meet both. Seen best with
-  agrunt 50 four times in one game. Not `vr_agarms_lod`, not the elbow kept by entity number, not the frame count; start at
-  the state in vr_agarms.cpp and vr_drawnpose.cpp.
+- **A game's first map load poses two of 32 grunts a little differently** from the later ones: the chest up to 0.5 units apart
+  while they flinch or are hit. The first solved arm is the same. Cause not found.
 - **The grunt's mesh**: `vr_rig2_check` on e1m1 gives 22 passes and 13 failures for progs/vrgrunt.mdl (six single
   joints, six pairs, random poses). Look at those vertices before changing weights; the live motion test passes.
 - **The classic helmet's skin mask**: with `vr_body_ranger_head 1` and `vr_body_ranger_head_model 0` on vrtesthall,
@@ -83,11 +81,14 @@ ones the runners know. Keep a test's limits until its cause is known.
   `flat_kick_jump_test` measures 5.05 units on landing against 4 (different retraction phases compared); the disarm
   fixture times out on the moving pose. Compare like phases and steady the placement first.
 - **Armed mantle poses**: the hand contacts at the 64 lip pass; the joint angle checks (elbow, wrist) fail.
-- **agrunt**: 248 varies at the same seed (22 to 26 of 26 on 12-22: the first shots of AD's plasma gun, defender and
-  crossbow come late, 2.0 s allowed; look for what carries over between cases before changing aim or limits); 264 (the
-  moving crossbow knight) in every run since 12-14; 91 in some full runs, never in small ones; 1 on and off: the last two
-  weapons of its 17, the Burst Rifle and the Enforcer's Laser Rifle, fire late or not at all in their 5 seconds (perhaps
-  the same late first shots as 248's).
+- **agrunt**: 264 (the moving crossbow knight) in every run since 12-14; 91 in some full runs, never in small ones; 248's AD
+  crossbow has little room (its first shot at 1.55 to 1.96 s, 2.0 allowed); 12 at seed 3 (the suite plays seed 1): the test
+  player's open palm stops the grenade. **To write**: armed humanoids firing round a fresh crater, with a longer window than
+  5 seconds (1, 12 and 248 no longer meet one).
+- **A mod given with -game after quakevr** is no longer in the search path after a `map` command: its progs.dat isn't refused and
+  the built-in game plays. Is that meant?
+- **The builtins `clientpref` and `waterclimb`**: developer 1 says at each load that they are not implemented; their rows in
+  game_table.cpp look dead.
 - **Other flips**: `ragdoll_guard`, `vr_systems_test 15` (the blast's body doesn't knock the torch off), `vr_dm_test 19`
   (the bots' navmesh chase), the two-holder shove slipping before its wind-up, `wpnstate`'s off-grip pickups.
 - **`twohand_regrip_test.sh`** 1/6: pick 0 is never held in both hands; the others move over a unit when one lets go.
