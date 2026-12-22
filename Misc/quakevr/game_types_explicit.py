@@ -47,7 +47,7 @@ GLOBALS = member_types('game_globals.h', 'qglobals')
 
 def compile_errors(path):
     cmd = game_types_strict.clang_cmd(path) + ['/DQVR_GAME_TYPES_STRICT', '/clang:-fdiagnostics-print-source-range-info',
-                                           path]
+                                               path]
     r = subprocess.run(cmd, cwd=CWD, capture_output=True, text=True, errors='replace')
     out = []
     base = os.path.normcase(os.path.abspath(path))
@@ -327,7 +327,6 @@ def main():
     dry = '--dry' in sys.argv
     jobs = max(1, (os.cpu_count() or 8) // 2)
     grand = 0
-    game_types_strict.commands()  # (made once, before the threads ask)
     import concurrent.futures
     with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
         results = list(ex.map(lambda f: convert(os.path.join(TREE, f), dry), args))

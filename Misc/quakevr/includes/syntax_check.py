@@ -116,6 +116,8 @@ def main():
         what = "all ours" if a.all else a.regex
     sel, known = [], set()
     for e in compile_db.entries("compdb"):
+        if "arguments" not in e:  # (the .rc; a source without a clang-cl line is named below, not passed over)
+            continue
         f = rel(os.path.join(e["directory"], e["file"]))
         known.add(f.lower())
         if a.changed:
@@ -124,12 +126,14 @@ def main():
             take = OURS.match(f)
         else:
             take = re.search(a.regex, os.path.join(TREE, f).replace("\\", "/"))
-        if take and "arguments" in e and (not a.grep or a.grep in read(f)):
+        if take and (not a.grep or a.grep in read(f)):
             sel.append((f, e))
     if a.changed:
         left = sorted(n for n in changed if n.lower() not in known)
         if left:
-            print("not in the Windows build, not checked: %s%s" % (", ".join(left[:6]), " ..." if len(left) > 6 else ""))
+            print("no compile of their own on Windows, %s: %s%s" % (
+                "not checked" if a.no_includers else "checked only in the files that include them",
+                ", ".join(left[:6]), " ..." if len(left) > 6 else ""))
     elif not sel:
         print("syntax_check: no file for %s" % what)
         return 2

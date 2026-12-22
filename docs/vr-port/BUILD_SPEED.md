@@ -172,10 +172,11 @@ The unity groups hide a missing include or `using` line: a neighbour in the grou
 file alone and stops on it. `python Misc/quakevr/includes/syntax_check.py --changed` finds it here: each file changed
 since the merge base with `origin/next` (`--base REF`: another), and each file whose includes reach a changed one
 (`--no-includers`: not those), is compiled alone with its own flags, syntax only; exit 1 when one fails. `--all` does it
-for all our own files (about 1,900, one and a half to two minutes). The kit's `build.sh` runs `--changed` after a good
-compile; a merge done by hand runs it too, before `next` is pushed, and `--all` comes after a merge of many branches and
-before a Quest build. It sees neither the code under `__ANDROID__` nor the link: `release-check` and the real Android
-build stay.
+for all our own files (about 1,900, one and a half to two minutes). The kit's `build.sh` runs it
+with `--no-includers` after a good release compile, so a changed header that breaks an unchanged file shows only in the
+full `--changed`: `ship_any.sh` runs that, a merge done by hand runs it before `next` is pushed, and `--all` comes after
+a merge of many branches and before a Quest build. It sees neither the code under `__ANDROID__` nor the link:
+`release-check` and the real Android build stay.
 
 ### windows.h behind vr_platform.h
 

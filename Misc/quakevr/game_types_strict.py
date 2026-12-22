@@ -14,6 +14,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 
 TREE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 TABLES = ('game_table.cpp', 'game_defs.cpp')
@@ -24,8 +25,17 @@ import qvr_paths  # noqa: E402
 CWD = qvr_paths.bin_dir('compdb')  # (the entries' own folder: their relative paths are from there)
 
 
-@functools.lru_cache(1)
+_ONE = threading.Lock()
+
+
 def commands():
+    """Each source's own command line. Made once: the tools ask from many threads, and two CMakes in one folder clash."""
+    with _ONE:
+        return _commands()
+
+
+@functools.lru_cache(1)
+def _commands():
     return {os.path.normcase(os.path.abspath(e['file'])): e['arguments']
             for e in compile_db.entries('compdb') if 'arguments' in e}  # (the .rc has none)
 
@@ -59,7 +69,6 @@ def main():
         files = sorted(os.path.relpath(f, TREE).replace('\\', '/') for f in glob.glob(os.path.join(TREE, 'Quake/game/**/*.cpp'), recursive=True)
                        if os.path.basename(f) not in TABLES)
     extra = ['/DQVR_GAME_TYPES_STRICT'] if strict else []
-    commands()  # (made once, before the threads ask)
 
     def one(f):
         path = os.path.join(TREE, f)
