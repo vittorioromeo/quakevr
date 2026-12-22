@@ -222,7 +222,7 @@ struct GripTarget
     void  consider(const entity_t* e, int modelKind, int mainSlot, int offSlot);
 };
 void relinkSkinned(const ArmPose& s, const entity_t* e, const aliashdr_t* hdr, int pose1, int pose2, float blend, GripTarget* target);
-// relinkSkinned in two (vr_agarms_jobs): its bones and targets up to the arms' solve (Begin: false nothing more; with
+// relinkSkinned in two (the arms' jobs): its bones and targets up to the arms' solve (Begin: false nothing more; with
 // `batch` its solve queued, agarms::batchQueue), then the rest with its result (End, after agarms::batchRun).
 struct SkinWork
 {

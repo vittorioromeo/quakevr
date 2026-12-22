@@ -222,7 +222,7 @@ bool solve(const entity_t*       e,
            const Targets&        t,
            Placed&               out);
 
-// vr_agarms_jobs: a frame's solves on the job threads, all on the main thread but the solves themselves. batchBegin,
+// the arms' jobs: a frame's solves on the job threads, all on the main thread but the solves themselves. batchBegin,
 // then for each armed humanoid batchQueue (its state gathered now; `posed` and `kick` kept by the caller until it is
 // taken): a ticket, or -1 (solve it in place now: batching off, a debug mode, the batch full); batchRun runs every
 // queued solve (on the pool); batchTake each ticket's result (solve's: false none), in any order; batchEnd. The results

@@ -74,7 +74,7 @@ namespace qvr::agarms
 {
 namespace
 {
-void batchFlush(); // (vr_agarms_jobs: the queued solves run now; below)
+void batchFlush(); // (the arms' jobs: the queued solves run now; below)
 } // namespace
 } // namespace qvr::agarms
 
@@ -310,7 +310,7 @@ struct ArmMeasurements
     float  jerkMost{0.f};
     int    jerkN{0};
     int    jerkOver{0}; // ... over a unit
-    // vr_agarms_jobs: the solves made on the job threads, in how many batches, the main thread's time in them (us)
+    // the arms' jobs: the solves made on the job threads, in how many batches, the main thread's time in them (us)
     int    batchedN{0}, batchRuns{0};
     double batchUs{0.0};
     // vr_agarms_hash: every solve's and reuse's result (Placed's places and turns, bit for bit) since the last reset,
@@ -334,7 +334,7 @@ void hashBytes(unsigned long long& h, const void* p, int n)
 }
 
 // vr_agarms_hash: a result's places and turns (the floats only: no padding read) and whose, hashed, added to the sum
-// (the same sum in any order: vr_agarms_jobs takes its results after the frame's reuses).
+// (the same sum in any order: the arms' jobs takes its results after the frame's reuses).
 void hashPlaced(const agarms::Placed& o, int num)
 {
     unsigned long long h = 14695981039346656037ull;
@@ -645,7 +645,7 @@ struct Limits
     float clearMost{armClearMost};
     float stretchMost{1.f}; // the IK stretch (agpose::stretch, eased): the arm lengthened up to this to reach its goal
     // (the settings the solve reads, taken when a Limits is made, on the main thread: a solve on a job thread reads no
-    // cvar, vr_agarms_jobs)
+    // cvar)
     float poleKey{vr_agarms_pole_key.value};
     float wristMost{vr_agarms_wrist_most.value};
     float second{vr_agarms_second.value};
@@ -1820,7 +1820,7 @@ namespace qvr::agarms
 
 namespace
 {
-// One armed humanoid's arms' solve (vr_agarms_jobs): what solvePrepare gathered on the main thread, what solveCore made
+// One armed humanoid's arms' solve (the arms' jobs): what solvePrepare gathered on the main thread, what solveCore made
 // (on a job thread or not), for solveFinish. Its posed bones and kicks are its caller's (kept until it is finished).
 struct SolveJob
 {
@@ -1854,7 +1854,7 @@ struct SolveJob
 };
 mem::ClientScene<SolveJob> soloJob{"solo arm solve"}; // (solveImpl's: one solved in place)
 
-// The arms' solve in three parts (vr_agarms_jobs): solvePrepare on the main thread (its Ent and Lod found or made, its
+// The arms' solve in three parts (the arms' jobs): solvePrepare on the main thread (its Ent and Lod found or made, its
 // clocks, the body's proxies posed, the settings read), solveCore anywhere (its own Ent and Lod and the job only),
 // solveFinish on the main thread (the notes, the counts), in the order they were made.
 bool solvePrepare(SolveJob& j)
@@ -2975,7 +2975,7 @@ bool solveImpl(const entity_t*       e,
     return solveFinish(j, out);
 }
 
-// vr_agarms_jobs: the frame's queued solves (batchQueue's tickets index them), the first not run yet, whether batching.
+// the arms' jobs: the frame's queued solves (batchQueue's tickets index them), the first not run yet, whether batching.
 struct Batch
 {
     SolveJob jobs[maxEnts];
@@ -3051,9 +3051,8 @@ bool solve(const entity_t*       e,
 void batchBegin()
 {
     batch.get().n = batch.get().ran = 0;
-    // (in place, as before: off, a single thread, or a debug mode that prints or notes from inside the solve)
-    batch.get().on = vr_agarms_jobs.value != 0.f && jobs::workers() > 0 && vr_agrunt_ik_debug.value < 4.f &&
-                     vr_agrunt_ik_tag.value < 0.f;
+    // (in place: a single thread, or a debug mode that prints or notes from inside the solve)
+    batch.get().on = jobs::workers() > 0 && vr_agrunt_ik_debug.value < 4.f && vr_agrunt_ik_tag.value < 0.f;
 }
 
 int batchQueue(const entity_t*       e,
