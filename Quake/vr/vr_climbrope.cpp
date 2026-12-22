@@ -72,6 +72,7 @@
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_body.hpp"
 #include "tunables/vr_tunables_rope.hpp"
+#include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_random.hpp"
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
@@ -155,7 +156,9 @@ constexpr float chainHitGrow = 1.f; // (ropes8c) units beyond a chain's thicknes
 constexpr float maxHandSpeed  = 1000.f; // units/s a hand's speed counts at most (a teleport: none)
 constexpr float poleThickness = 3.f;    // units across: a pole's (vr_pole) unless its rope_thickness
 using qvr::climbrope::placement::poleThickest;
-constexpr float polePiece   = 32.f; // units: a pole's points this far apart (it never bends)
+constexpr float polePiece = 32.f; // units: a pole's points this far apart (it never bends)
+constexpr float strainArmLeast = 24.f; // (ropeswim) units: a rider nearer than this to what he swings about: no swing's creak
+constexpr float strainGap   = 0.5f; // (ropeswim) seconds: a rope's creaks, one at most in this long
 constexpr float monkeyEase  = 60.f; // units/s a monkey rider's weight moves along the rope to his hands' middle at most
 constexpr float riderBelow  = 24.f; // units: a climber's weight this far below his highest hand (the swing's radius)
 constexpr float riderTopGap = 4.f;  // (ropecut3) units under its top a rider's weight swings at most (layRider)
@@ -217,6 +220,11 @@ struct Rider
     bool      wrapped{false};
     glm::vec3 pivot{0.f};
     float     pivotAt{0.f};
+    // (ropeswim) Its creak as it takes his weight (strainRider): how fast he was falling away from it as he took hold
+    // (units/s), whether that was heard, and whether this swing down was.
+    float caught{0.f};
+    bool  weighed{false};
+    bool  strained{false};
 };
 
 struct Rope
@@ -243,6 +251,7 @@ struct Rope
     float handsWas[2]{-1.f, -1.f}; // (ropes8b) its rider's highest and lowest hands along it last frame (-1: none)
     bool  monkey{false}; // (ropes7) traversed hanging under it: pinned at both ends, slanted past vr_rope_monkey_angle
     Rider rider;
+    float strainWait{0.f};         // (ropeswim) seconds before it may creak again (strainRider)
     za::Vector<int> solids;        // (ropes8a) a pole's boxes (QC vr_pole_solid: placeSolids)
     int             solidOwner{0}; // the player let through them (passSolids), 0 none
     za::U64 solidPass{0}; // (ropes8d) every player let through them (bit client - 1: VR_PoleSolidPasses), the owner too
@@ -1382,6 +1391,7 @@ void startRider(Rope& r, float h)
         const float m = playerMass(), mr = r.params.mass;
         glm::vec3   v = (rd.grabVel * m + ropeVel * mr) / (m + mr);
         v.z = za::min(v.z, 0.f); // (a jump up to it doesn't throw the rope up: the hands meet it at the jump's top)
+        rd.caught = -v.z;
         if (glm::length(v) > maxRiderSpeed)
         {
             v *= maxRiderSpeed / glm::length(v);
@@ -1402,6 +1412,7 @@ void startRider(Rope& r, float h)
     rd.bob              = r.top + dir * rd.radius;
     const float m = playerMass(), mr = r.params.mass;
     glm::vec3   v = (rd.grabVel * m + ropeVel * mr) / (m + mr) * (rd.radius / za::max(rd.dLow, 1.f));
+    rd.caught     = za::max(glm::dot(rd.grabVel, dir), 0.f);
     v -= dir * glm::dot(v, dir);
     if (glm::length(v) > maxRiderSpeed)
     {
@@ -6994,10 +7005,12 @@ void pauseTest_f()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// vr_rope_sound_test (ropes5, ROPES.md "Tests"; single player, best in vrropes): a free rope and a free chain made ahead,
-// settled; still, both quiet; a headset's grip on each (the rope silent, the chain's metal grip), a flat-screen one (the
-// rope's slap, the chain's metal grip; a second at once on the chain held back); both pushed swinging, the chain's links
-// clink (rate-limited), the rope stays quiet. Counted server frames; the sounds as physsound sent them (ropeSoundInfo).
+// vr_rope_sound_test (ropes5, ROPES.md "Tests"; single player, best in vrropes): a free rope and a free chain made
+// ahead, settled; still, both quiet; a headset's grip on each (the rope silent, the chain's metal grip), a flat-screen
+// one (the rope's slap, the chain's metal grip; a second at once on the chain held back); both pushed swinging, the
+// chain's links clink (rate-limited), the rope stays quiet; (ropeswim) the player's weight on the rope: it creaks
+// caught in a fall, taken standing and at a swing's low points, not held still, and a chain never. Counted server
+// frames; the sounds as physsound sent them (ropeSoundInfo).
 struct SoundTest
 {
     int            stage{0}; // 0 off
@@ -7005,6 +7018,7 @@ struct SoundTest
     testkit::Tally tally;
     int            rope{0}, chain{0};
     int            ropeCount{0}, chainCount{0}; // their sounds at the mark
+    int            strains{0};                  // (ropeswim) the rope's creaks at the mark
 };
 SoundTest             soundTest; // seat-shared: a test's state
 constexpr const char* soundTestName = "vr_rope_sound_test";
@@ -7037,7 +7051,12 @@ void soundTestFrame()
         soundTest.ropeCount  = rn;
         soundTest.chainCount = cn;
     };
-    const auto mid = [](const Rope* x) { return x->p[x->p.size() / 2]; };
+    const auto mid  = [](const Rope* x) { return x->p[x->p.size() / 2]; };
+    const auto hold = [player](int ent, float fall)
+    {
+        float high = 60.f, low = 75.f;
+        (void)qvr::climbrope::ride(NUM_FOR_EDICT(player) - 1, ent, high, 60.f, low, 75.f, glm::vec3{0.f, 0.f, -fall});
+    };
     switch (t.stage)
     {
         case 1:
@@ -7137,6 +7156,68 @@ void soundTestFrame()
                 check(clinks >= 1 && clinks <= 9 && ZA_STRSTR(cLast, "metal_l"),
                       va("shoved, the chain's links clink: %d in 2 s (1 to 9: as knocked, rate-limited), %s", clinks, cLast));
                 check(rn == t.ropeCount, va("swung, the rope stays quiet (%d)", rn - t.ropeCount));
+                next(8);
+            }
+            break;
+        // (ropeswim) The player's weight on it, held as his hands hold it (ride), 60 and 75 units down.
+        case 8: // caught at 400 units/s: one creak, its hardest
+            hold(t.rope, 400.f);
+            if (t.frames >= 72)
+            {
+                const physsound::RopeStrains s = physsound::ropeStrainInfo(t.rope);
+                check(s.count == 1 && ZA_STRSTR(s.last, "rope_strain") && s.load >= 0.9f,
+                      va("caught in a fall, the rope strains once (%d: %s, load %.2f)", s.count, s.last, s.load));
+                t.strains = s.count;
+                next(9);
+            }
+            break;
+        case 9: // let go a second, taken standing, held still
+            if (t.frames == 72 && r)
+            {
+                // (Hung straight and still first: the shove before still swung it, and him with it.)
+                float arc = 0.f;
+                for (za::SizeT i = 0; i < r->p.size(); arc += r->rest[za::min(i, r->rest.size() - 1)], i++)
+                {
+                    r->p[i] = r->prev[i] = r->from[i] = r->top - glm::vec3{0.f, 0.f, arc};
+                }
+            }
+            if (t.frames > 72)
+            {
+                hold(t.rope, 0.f);
+            }
+            if (t.frames >= 72 + 144)
+            {
+                const physsound::RopeStrains s = physsound::ropeStrainInfo(t.rope);
+                check(s.count == t.strains + 1 && ZA_STRSTR(s.last, "rope_creak") && s.load <= 0.1f,
+                      va("taken standing, it creaks once, then holds quiet (%d: %s, load %.2f)",
+                         s.count - t.strains,
+                         s.last,
+                         s.load));
+                t.strains = s.count;
+                if (r && r->rider.started && r->lastStep > 0.f)
+                {
+                    r->rider.bobPrev -= glm::vec3{250.f * r->lastStep, 0.f, 0.f};
+                }
+                next(10);
+            }
+            break;
+        case 10: // swung at 250 units/s three seconds (a second a way): a creak each way down
+            hold(t.rope, 0.f);
+            if (t.frames >= 216)
+            {
+                const physsound::RopeStrains s = physsound::ropeStrainInfo(t.rope);
+                const int                    n = s.count - t.strains;
+                check(n >= 2 && n <= 4 && s.load >= 0.5f,
+                      va("swung, it creaks once each way down (%d in 3 s, 2 to 4: %s, load %.2f)", n, s.last, s.load));
+                next(11);
+            }
+            break;
+        case 11: // the chain: its links' own sounds
+            hold(t.chain, 400.f);
+            if (t.frames >= 72)
+            {
+                const int n = physsound::ropeStrainInfo(t.chain).count;
+                check(n == 0 && c && c->rider.started, va("caught by the chain, no rope's creak (%d)", n));
                 next(99);
             }
             break;
@@ -9056,6 +9137,72 @@ void makeNew()
 
 } // namespace
 
+namespace
+{
+
+// (ropeswim, a player's words 2026-12-20: "the rope could have a satisfying tensing") Rope `r` (entity `num`) creaks as
+// it takes its rider's weight: as he takes hold, the harder the faster he was falling (vr_physsound_strain_catch), and
+// once a swing down, as its pull grows towards the low point, by what it will be there over his weight standing still
+// (vr_physsound_strain_from, _full). Headset and flat-screen riders alike. A chain's links clink instead (chainMoves).
+void strainRider(int num, Rope& r, float dt)
+{
+    Rider& rd    = r.rider;
+    r.strainWait = za::max(r.strainWait - dt, 0.f);
+    if (rd.client < 0 || !rd.started || r.params.chain)
+    {
+        return;
+    }
+    const auto creak = [&](const glm::vec3& at, float load)
+    {
+        if (r.strainWait <= 0.f)
+        {
+            r.strainWait = strainGap;
+            physsound::ropeStrain(rd.client + 1, at, num, load);
+        }
+    };
+    const glm::vec3 hands = rd.monkey ? rd.bob : riderAt(r, rd.bob, rd.dHigh);
+    if (!rd.weighed)
+    {
+        rd.weighed = true;
+        creak(hands, rd.caught / za::max(vr_physsound_strain_catch.value, 1.f));
+        return;
+    }
+    // What he swings about: the rope's top, the edge it lies over, or (a rope strung between two ends) the line between
+    // them.
+    glm::vec3 about = rd.wrapped ? rd.pivot : r.top;
+    if (rd.monkey)
+    {
+        const glm::vec3 across = r.p.back() - r.top;
+        about = r.top +
+                across * za::clamp(glm::dot(rd.bob - r.top, across) / za::max(glm::dot(across, across), 1.f), 0.f, 1.f);
+    }
+    const glm::vec3 arm = rd.bob - about;
+    const float     len = glm::length(arm);
+    if (len < strainArmLeast || r.lastStep <= 0.f)
+    {
+        return;
+    }
+    const glm::vec3 vel = (rd.bob - rd.bobPrev) / r.lastStep;
+    if (vel.z >= 0.f)
+    {
+        rd.strained = false; // (rising: the next way down creaks again)
+        return;
+    }
+    // Over his weight, in weights: now (the turn's pull, less what his lean takes off), and at the low point, where the
+    // height he has left is speed too.
+    const float turn = glm::dot(vel, vel) / (za::max(sv_gravity.value, 1.f) * len);
+    const float lean = 1.f + arm.z / len; // 0 straight under it
+    const float most = turn + 2.f * lean;
+    if (rd.strained || most < vr_physsound_strain_from.value || turn - lean < 0.5f * most)
+    {
+        return;
+    }
+    rd.strained = true;
+    creak(hands, most / za::max(vr_physsound_strain_full.value, 0.01f));
+}
+
+} // namespace
+
 void serverFrame(bool worldRan)
 {
     if (!sv.active || sv.paused || !progs::bindings().isVrProgs || progs::fields().rope_length < 0)
@@ -9188,6 +9335,7 @@ void serverFrame(bool worldRan)
         r.monkey = monkeyOf(r);
         r.self   = kv.first;
         step(r, dt);
+        strainRider(kv.first, r, dt);
         if (r.cut)
         {
             carryFaces(r); // (ropefray)

@@ -126,6 +126,12 @@ grip, pulled down), down (a lower grip, pushed up); stamina drains as on any hol
 - **Sounds** (ropes6): a hand taking a rope makes a soft thud (the soft material's impacts, `vr_physsound_grab`), a chain
   the metal grip, a headset's grip and flat play's alike. No exertion grunt on ropes, chains or poles (his VR note
   2026-11-26: the pull grunt, `vr_rope_grunt`/`vr_pole_grunt`, removed in ROUND26 vrmisc).
+- **It creaks under his weight** (ropeswim; `strainRider`, `physsound::ropeStrain`; `vr/rope_creak*`, `vr/rope_strain*`):
+  as he takes hold, a quiet creak standing, up to a full strain caught at `vr_physsound_strain_catch` (400) units/s; and
+  once each way down a swing, as its pull grows towards the low point, by the weight it adds there
+  (`vr_physsound_strain_from` 0.1 of his own, none under it; full at `vr_physsound_strain_full` 0.9). Louder and a little
+  higher with the load, one at most every 0.5 s a rope, heard at his hands by everyone near; `vr_physsound_strain` (0.7)
+  its volume. Rope only: a chain clinks, a pole stands. A second climber on the rope adds none (one rider a rope).
 - **Regrabs barely move it** (ropes6): a body a little short of where the pull took it (`riderBlocked`'s miss) moves the
   bob back with its last place (it had kicked the swing 30-60 units/s at each regrab).
 - A hand on a rope and the other on a ledge: the ledge holds him (no ride); the rope's hold follows its points.
@@ -434,7 +440,8 @@ His copy's pelvis now hangs within half a unit of where his own game has his (`m
 - `rope_sound_test` (ropes5b; `vr_rope_sound_test`): a rope and a chain made ahead; still:
   quiet; a grip on each (the rope's soft_m thud, the chain's grab_metal; ropes6: a headset's and flat play's alike),
   again (a second at once on the chain held back); both pushed swinging (the chain's metal_l clinks: 5 in 2 s; the rope
-  quiet). 6 passed.
+  quiet); (ropeswim) the player's weight on the rope: caught at 400 units/s one full strain, taken standing one light
+  creak then quiet held still, swung at 250 units/s one each way down, none from the chain. 10 passed.
 - (ropes8b) `rope_flat_test` hanging still also checks the hip holsters stay on the hips (35.4 cm from the hip
   joints, standing 35.5; were 42.4, the guns turned out with the thighs); `strung` / `strungpole` the hands overhand
   under it (knuckles up 0.97, palms 0.8 under the axis, the body's arms reaching them: 0.0 cm past); `chain` a chain

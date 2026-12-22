@@ -154,15 +154,18 @@ struct SwimState
 constexpr int         underCount = 3, surfaceCount = 4;
 constexpr const char* softNames[underCount] = {"vr/swim_soft1.wav", "vr/swim_soft2.wav", "vr/swim_soft3.wav"};
 constexpr const char* hardNames[underCount] = {"vr/swim_hard1.wav", "vr/swim_hard2.wav", "vr/swim_hard3.wav"};
+constexpr const char* topNames[underCount]  = {"vr/swim_top1.wav", "vr/swim_top2.wav", "vr/swim_top3.wav"};
 constexpr const char* surfaceNames[surfaceCount] = {"vr/stroke1.wav", "vr/stroke2.wav", "vr/stroke3.wav", "vr/stroke4.wav"};
 struct StrokeSounds
 {
     sfx_t* soft[underCount]{};
     sfx_t* hard[underCount]{};
     sfx_t* surface[surfaceCount]{};
+    sfx_t* top[underCount]{};
 };
 StrokeSounds strokeSounds;           // seat-shared: the sounds precached (the same for every seat)
 constexpr float strokeStart = 0.04f; // the cycle's share where the power begins to tell: the sound (the power: 0 .. 0.5)
+constexpr float slowStroke = 0.6f;   // (ropeswim) the slowest stroke's (treading's) share of the sound's volume
 constexpr float bubbleRate = 16.f; // bubbles a second off a hand through the power, at full speed and vr_flat_swim_bubbles 1
 
 [[nodiscard]] const char* handName(int h)
@@ -289,25 +292,32 @@ void addPose(Pose& sum, const Pose& p, float w)
 }
 
 // A stroke's water sound, heard in the head (your own swimming): under water a whoosh, soft or brisk by the speed; at
-// the surface a stroke's splash. Louder the faster he swims.
+// the surface its own whoosh, with a brisk stroke's splash over it (ropeswim: as the headset's, vr_physics_water.cpp
+// strokeFeedback). Louder the faster he swims, a slow stroke still heard.
 localmotion::Sample swimMotion()
 {
     return localmotion::sample(seat::currentCtx({}));
 }
 void strokeSound()
 {
-    const float volume = za::clamp(vr_flat_swim_sound.value, 0.f, 1.f) * (0.35f + 0.65f * sw().move);
+    const float volume = za::clamp(vr_flat_swim_sound.value, 0.f, 1.f) * (slowStroke + (1.f - slowStroke) * sw().move);
     const auto  local  = swimMotion();
     if (volume <= 0.f || !local.valid)
     {
         return;
     }
     const bool   under = static_cast<int>(local.waterLevel) >= 3;
+    const bool   brisk = sw().move >= 0.5f;
     const int    k     = sw().strokes;
-    sfx_t* const sfx   = !under              ? strokeSounds.surface[k % surfaceCount]
-                         : sw().move >= 0.5f ? strokeSounds.hard[k % underCount]
-                                             : strokeSounds.soft[k % underCount];
-    audio::playLocal(sfx, volume);
+    sfx_t* const sfx   = !under  ? strokeSounds.top[k % underCount]
+                         : brisk ? strokeSounds.hard[k % underCount]
+                                 : strokeSounds.soft[k % underCount];
+    // (At the surface the whoosh no louder under a brisk one's recording, which grows with it.)
+    audio::playLocal(sfx, !under && brisk ? volume * slowStroke : volume);
+    if (!under && brisk)
+    {
+        audio::playLocal(strokeSounds.surface[k % surfaceCount], volume);
+    }
     sw().sounds++;
     sw().lastSound = under ? 0 : 1;
 }
@@ -654,6 +664,7 @@ void prepare()
     {
         strokeSounds.soft[i] = S_PrecacheSound(softNames[i]);
         strokeSounds.hard[i] = S_PrecacheSound(hardNames[i]);
+        strokeSounds.top[i]  = S_PrecacheSound(topNames[i]);
     }
     for (int i = 0; i < surfaceCount; i++)
     {
