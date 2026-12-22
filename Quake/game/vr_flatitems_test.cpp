@@ -1872,6 +1872,16 @@ void VR_FFX_Blow (Ent p, float xMelee)
 }
 
 // vr_flatitems_test.qc:660
+// The item kept where he looks until the grab takes it: put there with nothing under it, it falls (a prop no longer hangs in
+// the air), out of the grab's way before the hand has turned its palm out (0.27 s).
+static void heldUpToGrab (const Ent& p, const Ent& item)
+{
+	if (item->fg_state == 0.0f)
+	{
+		qc::VR_FFX_LookAt (p, item);
+	}
+}
+
 void VR_FFX_PropFist (Ent p)
 {
 	QCPP_VM ();
@@ -1918,14 +1928,6 @@ void VR_FFX_PropFist (Ent p)
 		qc::vr_debris_piece (game::self ());
 		// self = oldself;
 		G->self = Ent (oldself);
-		// (It falls: a prop with nothing under it no longer hangs in the air. Looked at once it lies still.)
-		// VR_FFX_To(21, 144);
-		qc::VR_FFX_To (21.0f, 144.0f);
-		// return;
-		return;
-	}
-	if (G->vr_ffx_s == 21.0f)
-	{
 		// VR_FFX_LookAt(p, vr_ffx_item);
 		qc::VR_FFX_LookAt (p, G->vr_ffx_item);
 		// VR_FFX_To(2, 2);
@@ -1955,6 +1957,10 @@ void VR_FFX_PropFist (Ent p)
 			G->vr_ffx_frames = 0.0f;
 			// VR_FFX_To(4, 0);
 			qc::VR_FFX_To (4.0f, 0.0f);
+		}
+		else
+		{
+			heldUpToGrab (p, G->vr_ffx_item);
 		}
 		// return;
 		return;
@@ -2213,6 +2219,10 @@ void VR_FFX_PropFist (Ent p)
 		{
 			// VR_FFX_To(13, 72);
 			qc::VR_FFX_To (13.0f, 72.0f);
+		}
+		else
+		{
+			heldUpToGrab (p, G->vr_ffx_item2);
 		}
 		// return;
 		return;
