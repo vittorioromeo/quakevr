@@ -135,7 +135,7 @@ extern "C"
     const char* VR_SndDerived(const char* name, float* rate); // S_LoadSound, no file of `name`: the Quake sound it is
                                                               // made from, played at `rate` (slower: lower), or NULL
     int VR_SndFullBand(void); // vr_snd_fullband: 0 Quake's 11 kHz lowpass on every sound, 1 not on the voices, 2 on
-                              // none (Quake's channels painted from the band-limited copy)
+                              // none (Quake's channels painted band-limited)
     void VR_SndBypass(portable_samplepair_t* buffer, int count); // S_PaintChannels, after Quake's lowpass: the voices
                                                                  // held out of it (vr_snd_fullband) added, halved as VR_SndBus
     void VR_SndAddVoices(

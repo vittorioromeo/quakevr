@@ -244,8 +244,18 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 
 	// QVR END
 	stepscale = (float)info.rate / shm->speed;
-	len = info.samples / stepscale; // QVR: in samples of the mix (was the bytes of them)
 
+	// QVR BEGIN: a broken file's rate (or none): under a 256th of the mix's its step is 0, which says "at the mix's rate", and
+	// the mix would read past its samples (sfxcache_t)
+	if (stepscale * 256 < 1)
+	{
+		VR_HeapFree (data);
+		Con_Printf ("%s has a bad rate (%d)\n", s->name, info.rate);
+		return NULL;
+	}
+	// QVR END
+
+	len = info.samples / stepscale; // QVR: in samples of the mix (was the bytes of them)
 	if (info.samples == 0 || len == 0)
 	{
 		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
