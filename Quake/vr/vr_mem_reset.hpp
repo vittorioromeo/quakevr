@@ -135,8 +135,8 @@ public:
     {
         return phase_;
     }
-    // `slot`: a ServerConnection reset's; `seat`: a ClientState reset's.
-    void run(int slot, const SeatCtx* seat = nullptr) const
+    // `slot`: a ServerConnection reset's (-1: every slot); `seat`: a ClientState reset's (null for the others).
+    void run(int slot, const SeatCtx* seat) const
     {
         if (forgetSeat_)
             forgetSeat_(*seat);

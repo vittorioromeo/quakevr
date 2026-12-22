@@ -298,12 +298,12 @@ mem::Reset toolSeatReset{"toolgun seat",
 } // namespace
 
 #ifndef QVR_NO_TESTS
-bool checkMapReset()
+bool checkMapReset(const SeatCtx& ctx)
 {
-    auto& local    = tg();
+    auto& local    = tg(ctx.mutableSeat());
     local.drag.num = local.gizmo.num = local.jointFirst = 71;
     local.moveStream.pending = local.scaleStream.pending = local.twoSet = true;
-    toolSeatReset.run(-1);
+    toolSeatReset.run(-1, &ctx);
     return !local.drag.num && !local.gizmo.num && !local.jointFirst && !local.twoSet && !local.moveStream.pending &&
            !local.scaleStream.pending;
 }
