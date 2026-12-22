@@ -2738,7 +2738,8 @@ void VR_AGP_ArmsOne (Ent, Ent p, float left, float a, glm::vec3 tl)
 	// vector at = VR_Lerp(low, hold, a);
 	at = low + ((hold - low) * a);
 	// vector d = normalize(VR_Lerp(normalize('0.75 0 -0.65' + side * 0.1), normalize(tl - at), a));
-	v2 = qbi::normalize (glm::vec3 (0.75f, 0.0f, -0.649999976f) + (side * 0.100000001f));
+	// (a long gun's muzzle kept off the floor)
+	v2 = qvr::onesaw::hanging (low.z, E (p)->vr_agp_muz.x, side);
 	v3 = qbi::normalize (tl - at);
 	d = qbi::normalize (v2 + ((v3 - v2) * a));
 	// VR_AGP_Orient('1 0 0', d, '0 0 1', '0 0 1');

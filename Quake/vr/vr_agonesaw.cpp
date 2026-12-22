@@ -241,6 +241,14 @@ float legsFrame(int stroke, float s, const Times& t)
     return frame > 0 ? static_cast<float>(frame) : -1.f;
 }
 
+glm::vec3 hanging(float handZ, float muzzle, const glm::vec3& side)
+{
+    constexpr float floorAt = -24.f, clear = 4.f;
+    const glm::vec3 low   = glm::normalize(glm::vec3{0.75f, 0.f, -0.65f} + side * 0.1f);
+    const float     least = (floorAt + clear - handZ) / za::max(muzzle, 1.f);
+    return low.z >= least ? low : glm::normalize(glm::vec3{low.x, low.y, za::min(least, 0.f)});
+}
+
 Out pose(const In& in)
 {
     // the stance: at its side, ready, running, beside an aimed gun

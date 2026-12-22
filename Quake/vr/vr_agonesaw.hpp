@@ -71,4 +71,8 @@ struct Out
 
 [[nodiscard]] Out pose(const In& in);
 
+// A gun hanging in one hand at height `handZ` (its holder's origin 0, the floor 24 under it), its muzzle `muzzle` units
+// before the hand: the way it points, `side` out to its own side: down as far as every kind's pistol does, a long one
+// only as far as its muzzle stays off the floor.
+[[nodiscard]] glm::vec3 hanging(float handZ, float muzzle, const glm::vec3& side);
 } // namespace qvr::onesaw

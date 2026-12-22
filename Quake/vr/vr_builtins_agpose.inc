@@ -1199,7 +1199,8 @@ void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_Ar
     const AgV   hold  = sh2 + agNormalize(tl - sh2) * (0.85f * reach);
     const AgV   low   = sh + agNormalize(AgV{0.35f, 0.f, -0.94f} + side * 0.35f) * (0.8f * reach);
     const AgV   at    = agLerp(low, hold, a);
-    AgV         d = agNormalize(agLerp(agNormalize(AgV{0.75f, 0.f, -0.65f} + side * 0.1f), agNormalize(tl - at), a));
+    const AgV   down  = agV(onesaw::hanging(low.z, AFV(p, vr_agp_muz).x, agGlm(side)));
+    AgV         d     = agNormalize(agLerp(down, agNormalize(tl - at), a));
     agOrient({1.f, 0.f, 0.f}, d, {0.f, 0.f, 1.f}, {0.f, 0.f, 1.f});
     if (a > 0)
     {
