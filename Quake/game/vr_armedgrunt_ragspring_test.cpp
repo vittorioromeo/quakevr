@@ -88,7 +88,6 @@ struct RagSpring
 	Frame f[kMaxF];
 	float seen; // vr_ag_rf_fired as last seen
 	int shots;
-	int passed, failed;
 	// over every case, by scene: summed for the summary line
 	float sumOver[kNScenes], sumSettle[kNScenes], sumBob[kNScenes];
 	int sumSwings[kNScenes], sumN[kNScenes];

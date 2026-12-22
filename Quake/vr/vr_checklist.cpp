@@ -798,11 +798,6 @@ const char* text(int item)
     return item >= 0 && item < itemCount() ? checklistState.texts[item].cStr() : "";
 }
 
-const char* tags(int item)
-{
-    return item >= 0 && item < itemCount() ? checklistState.itemTagTexts[item].cStr() : "";
-}
-
 int tagCount()
 {
     return static_cast<int>(checklistState.tagNames.size());

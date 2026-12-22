@@ -77,10 +77,9 @@ double windingOf(const glm::vec3& p, const glm::vec3& a3, const glm::vec3& b3, c
 
 struct Reference
 {
-    float     distance{0.f};
-    bool      inside{false};
-    double    winding{0.0};
-    glm::vec3 at{0.f};
+    float  distance{0.f};
+    bool   inside{false};
+    double winding{0.0};
 };
 
 // The point p's (the thing's space) nearest distance to the mesh and whether it is inside, brute force.
@@ -99,7 +98,6 @@ Reference reference(const glm::vec3& p, float outwards)
         if (d < r.distance)
         {
             r.distance = d;
-            r.at       = q;
         }
         w += windingOf(p, a, b, c);
     }

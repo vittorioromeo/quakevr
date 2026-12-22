@@ -5794,8 +5794,7 @@ void beginStagger(State& s, const Parts& p, const StaggerInfo& info, double now)
     s.pin.force = za::max(vr_ragdoll_active_stagger_pin.value, 0.f) * (0.1f + 0.9f * hold);
     s.pin.fade  = Fade{1.f, 1.f, 0.f, 0.f};
     // (A backpedal over a ledge goes on longer than its legs alone hold it up: stiffer, or it sits down on its way.)
-    s.pin.hertz  = info.ledge ? za::clamp(vr_knockdown_ledge_backpedal_hertz.value, 1.f, 30.f) : 5.f;
-    s.pin.offset = glm::vec3{0.f};
+    s.pin.hertz = info.ledge ? za::clamp(vr_knockdown_ledge_backpedal_hertz.value, 1.f, 30.f) : 5.f;
     staggerSetDown(s, p, info);
     // Where it stands: its pelvis over its feet (each foot's place and its stance from its middle, level).
     const glm::vec3 pelvis = glmv(b3Body_GetWorldCenter(p.body[0]));
@@ -6024,7 +6023,6 @@ void beginRise(State& s, const Parts& p, const RiseInfo& info, double now)
     // (Its turn's spring is the pelvis's own, mass-normalised: stiff enough to turn the body hanging on it, capped.)
     s.pin.turnHertz = 12.f;
     s.pin.turnShare = 1.f;
-    s.pin.offset    = glm::vec3{0.f};
     r.on            = true;
     setMode(s, Mode::Rising);
     r.prep   = prep;

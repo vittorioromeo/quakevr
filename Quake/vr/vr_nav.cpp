@@ -335,8 +335,6 @@ struct NavClass
     // carveGeoGen); the running batch's tiles a carve flagged.
     za::Vector<unsigned char> carved, carveDirty;
     CarveSrc                  carveSrc;
-    Geometry                  carveGeo;
-    za::U32                   carveGeoGen    = 0;
     int                       obsCarveTiles  = 0;
     double                    obsCarveSnapMs = 0.0;
 };

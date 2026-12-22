@@ -1468,19 +1468,4 @@ const char* scanLine()
     return lineBuf[3];
 }
 
-const char* statusLine(int which)
-{
-    switch (which)
-    {
-        case 0:
-            return embersLine();
-        case 1:
-            return steamLine();
-        case 2:
-            return dripsLine();
-        default:
-            return scanLine();
-    }
-}
-
 } // namespace qvr::ambfx

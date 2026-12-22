@@ -155,7 +155,6 @@ extern "C"
     void     M_Menu_Setup_f(void);
     void     M_Options_Init(m_state_e state);
     void     M_Menu_Keys_f(void);
-    void     M_Menu_Mods_f(void);
     void     M_Menu_Help_f(void);
     qboolean M_ScrollList(int rows);
     qboolean M_ListPosition(int* cursor, int* scroll, qboolean set);

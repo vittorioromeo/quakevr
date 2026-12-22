@@ -1052,7 +1052,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_Carry_Regrip", &qct::VR_Carry_Regrip},
 	{"VR_Thrown_Mass", &qct::VR_Thrown_Mass},
 	{"VR_Thrown_Lenient", &qct::VR_Thrown_Lenient},
-	{"VR_Thrown_Own", &qct::VR_Thrown_Own},
+	{"", nullptr}, // (review1222: VR_Thrown_Own, named nowhere)
 	{"VR_Thrown_HitSpeed", &qct::VR_Thrown_HitSpeed},
 	{"VR_Thrown_HeavyMult", &qct::VR_Thrown_HeavyMult},
 	{"VR_Thrown_2hMult", &qct::VR_Thrown_2hMult},
@@ -3081,7 +3081,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_DeathDropOf", &qct::VR_DeathDropOf},
 	{"VR_DeathDrops", &qct::VR_DeathDrops},
 	{"CreateAmmoBoxWeaponDrop", &qct::CreateAmmoBoxWeaponDrop},
-	{"getWeaponMode", &qct::getWeaponMode},
+	{"", nullptr}, // (review1222: getWeaponMode, named nowhere)
 	{"VRAngleBetween", &qct::VRAngleBetween},
 	{"VRThrowAssist", &qct::VRThrowAssist},
 	{"VRThrowSpinCapped", &qct::VRThrowSpinCapped},
@@ -20120,7 +20120,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_AGP_BayonetStab", &qct::VR_AGP_BayonetStab},
 	{"VR_AGP_Strike", &qct::VR_AGP_Strike},
 	{"VR_AGP_Fists", &qct::VR_AGP_Fists},
-	{"VR_AGP_SwingKeys", &qct::VR_AGP_SwingKeys},
+	{"", nullptr}, // (review1222: VR_AGP_SwingKeys, named nowhere)
 	{"VR_AGP_Mirror", &qct::VR_AGP_Mirror},
 	{"VR_AGP_RightSwings", &qct::VR_AGP_RightSwings},
 	{"VR_AGP_SwingOneHand", &qct::VR_AGP_SwingOneHand},

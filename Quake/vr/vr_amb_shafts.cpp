@@ -388,7 +388,6 @@ void pickSun(const qmodel_t* m, glm::vec3 sun)
     // The openings: their faces (members), area, middle, normal into the room, narrower width.
     struct Opening
     {
-        int       root{0};
         za::SizeT first{0}, count{0}; // in openingFaces
         float     area{0.f}, width{0.f};
         glm::vec3 centre{0.f}, n{0.f};
@@ -402,7 +401,6 @@ void pickSun(const qmodel_t* m, glm::vec3 sun)
             continue;
         }
         Opening o;
-        o.root  = static_cast<int>(root);
         o.first = openingFaces.size();
         for (za::SizeT i = root; i < faces.size(); ++i)
         {

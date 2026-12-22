@@ -88,9 +88,8 @@ void statusLines(za::Vector<za::String>& out);
 // warning over vr_xr_res_warn (lines beginning with '!').
 void eyeSizeLines(const Backend& b, za::Vector<za::String>& out);
 
-// The runtime's own menu has the focus (or vr_debug_runtime_menu), and a single player game is paused for it
-// (vr_xr_unfocused_pause): as of this frame's VR_BeginFrame.
-[[nodiscard]] bool runtimeMenuOpen();
+// A single player game is paused for the runtime's own menu, which has the focus (vr_xr_unfocused_pause; or
+// vr_debug_runtime_menu): as of this frame's VR_BeginFrame.
 [[nodiscard]] bool runtimeMenuPaused();
 
 } // namespace qvr

@@ -605,7 +605,6 @@ Caught burnDisc(const glm::vec2& centre, const float radius, const float strengt
                             }
                             burns.hot.pushBack(
                                 HotCell{keyOf(cx, cy), static_cast<za::U32>(i), cl.time + static_cast<double>(wait)});
-                            ++burns.stats.hotTotal;
                         }
                         chunk->hasFixed = chunk->hasFixed || fixed;
                         caught.any      = true;

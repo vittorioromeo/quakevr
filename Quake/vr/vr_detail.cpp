@@ -97,7 +97,6 @@ bool                   cfgLoaded = false;
 
 GLuint array      = 0;
 bool   arrayTried = false;
-int    arraySize  = 0;
 
 // A texture's detail as the shader takes it (VR_DetailCall), and how it was chosen (vr_detail_list).
 struct Entry
@@ -319,7 +318,6 @@ void deleteArray()
         array = 0;
     }
     arrayTried = false;
-    arraySize  = 0;
 }
 
 // The kinds' images (their red), all the same power-of-two size, in one mipmapped array: a missing one is flat.
@@ -393,7 +391,6 @@ void buildArray()
     {
         glTexParameterf(GL_TEXTURE_2D_ARRAY, GL_TEXTURE_MAX_ANISOTROPY_EXT, za::min(gl_max_anisotropy, 8.f));
     }
-    arraySize = size;
     Con_DPrintf("VR: detail textures: %d kinds, %d x %d\n", static_cast<int>(kinds.size()), size, size);
 }
 

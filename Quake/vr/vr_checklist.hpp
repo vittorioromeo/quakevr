@@ -65,7 +65,6 @@ void              toggle(int item); // press(item, Passed): a tick, or an untick
 // Tags (archive/ROUND26.md, "cltags"): an item's "{tags:a,b}" before its {test:} (not part of its text, its key or what
 // is drawn); the tags are the file's "# Tags: a b c" line's, in that order (the menu's chips), then any other an item
 // names. Each tag's open and total items (every item, the filter aside).
-[[nodiscard]] const char* tags(int item); // as written ("" none)
 [[nodiscard]] int         tagCount();
 [[nodiscard]] const char* tagName(int tag);
 [[nodiscard]] int         tagOpen(int tag);

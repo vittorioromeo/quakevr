@@ -206,11 +206,6 @@ float textDrop(float drop)
     return mapSpot().found ? -roomTextRise : drop;
 }
 
-Pose standing()
-{
-    return Pose{};
-}
-
 Pose floorDemo(float t)
 {
     t = t - floorDemoSeconds * static_cast<float>(static_cast<int>(t / floorDemoSeconds));

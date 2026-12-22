@@ -146,11 +146,6 @@ void reset()
     votes = detected == Frame::Controller ? voteDecide : -voteDecide;
 }
 
-Frame current()
-{
-    return inUse;
-}
-
 void fix(TrackingState& t, const char* runtime)
 {
     if (!seeded || ZA_STRCMP(seededFor, runtime ? runtime : "") != 0)

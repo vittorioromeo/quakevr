@@ -74,7 +74,4 @@ void setTaking(Taking taking);
 // `choice`'s picture was made anew (by another copy of the game): the hub's gate reads it again if it shows it.
 void refresh(int choice);
 
-// VR_Shutdown, before the GL context and the pool go: what the pool still reads or writes finished.
-void shutdown();
-
 } // namespace qvr::gatepicture

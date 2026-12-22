@@ -93,7 +93,6 @@ struct FlatspeedfovTest
     float          easeSecs{0.f};
     int            hops{0};
     bool           airborne{false};
-    bool           jumpHeld{false};
     float          hopSpeeds[bhopHops]{};
     float          bhopPeak{0.f}, bhopFovPeak{0.f};
 };
@@ -266,7 +265,6 @@ void testFrame(float dt)
                 t.airborne    = false;
                 t.biggestStep = t.biggestRatio = 0.f;
                 Cbuf_InsertText("+jump\n");
-                t.jumpHeld = true;
                 nextPhase(6);
             }
             break;
@@ -284,7 +282,6 @@ void testFrame(float dt)
                     Cbuf_InsertText("-forward\n+moveright\n");
                 }
                 Cbuf_InsertText("-jump\n");
-                t.jumpHeld = false;
             }
             else if (ground && t.airborne)
             {
@@ -294,7 +291,6 @@ void testFrame(float dt)
                 if (t.hops < bhopHops)
                 {
                     Cbuf_InsertText("+jump\n");
-                    t.jumpHeld = true;
                 }
             }
             t.bhopPeak    = za::max(t.bhopPeak, speed);

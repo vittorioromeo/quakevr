@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "5def94840e575fc2")
+#pragma detect_mismatch("qvr_tunables_table", "45f74d6ce007a7f1")
 #endif
 
 namespace qvr
@@ -121,7 +121,6 @@ inline constexpr Tunable vr_embed_brake_speed{"vr_embed_brake_speed", "0.5", tun
 inline constexpr Tunable vr_embed_props{"vr_embed_props", "1", tunableValue("1")};
 inline constexpr Tunable vr_embed_prop_force{"vr_embed_prop_force", "700", tunableValue("700")};
 inline constexpr Tunable vr_embed_prop_lift{"vr_embed_prop_lift", "0.5", tunableValue("0.5")};
-inline constexpr Tunable vr_embed_prop_hertz{"vr_embed_prop_hertz", "4", tunableValue("4")};
 inline constexpr Tunable vr_embed_prop_stick{"vr_embed_prop_stick", "2", tunableValue("2")};
 inline constexpr Tunable vr_embed_move_sword_lift{"vr_embed_move_sword_lift", "1", tunableValue("1")};
 inline constexpr Tunable vr_embed_move_sword_lift_deep{"vr_embed_move_sword_lift_deep", "2.5", tunableValue("2.5")};
@@ -137,7 +136,7 @@ inline constexpr Tunable vr_embed_followthrough_time{"vr_embed_followthrough_tim
 inline constexpr Tunable vr_embed_handle_free{"vr_embed_handle_free", "1", tunableValue("1")};
 inline constexpr Tunable vr_embed_tether_far{"vr_embed_tether_far", "10", tunableValue("10")};
 #else
-extern Tunable tunables[3954]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3953]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_embed_sword_speed = tunables[2959];
 inline constexpr Tunable& vr_embed_sword_tip = tunables[2960];
 inline constexpr Tunable& vr_embed_sword_angle = tunables[2961];
@@ -245,21 +244,20 @@ inline constexpr Tunable& vr_embed_brake_speed = tunables[3066];
 inline constexpr Tunable& vr_embed_props = tunables[3067];
 inline constexpr Tunable& vr_embed_prop_force = tunables[3068];
 inline constexpr Tunable& vr_embed_prop_lift = tunables[3069];
-inline constexpr Tunable& vr_embed_prop_hertz = tunables[3070];
-inline constexpr Tunable& vr_embed_prop_stick = tunables[3071];
-inline constexpr Tunable& vr_embed_move_sword_lift = tunables[3072];
-inline constexpr Tunable& vr_embed_move_sword_lift_deep = tunables[3073];
-inline constexpr Tunable& vr_embed_lean_sword = tunables[3074];
-inline constexpr Tunable& vr_embed_free_ease = tunables[3075];
-inline constexpr Tunable& vr_embed_ragdoll_smooth_time = tunables[3076];
-inline constexpr Tunable& vr_embed_ragdoll_smooth_max_pos = tunables[3077];
-inline constexpr Tunable& vr_embed_ragdoll_smooth_max_deg = tunables[3078];
-inline constexpr Tunable& vr_embed_arm_stretch = tunables[3079];
-inline constexpr Tunable& vr_embed_arm_stretch_ease = tunables[3080];
-inline constexpr Tunable& vr_embed_arm_letgo = tunables[3081];
-inline constexpr Tunable& vr_embed_followthrough_time = tunables[3082];
-inline constexpr Tunable& vr_embed_handle_free = tunables[3083];
-inline constexpr Tunable& vr_embed_tether_far = tunables[3084];
+inline constexpr Tunable& vr_embed_prop_stick = tunables[3070];
+inline constexpr Tunable& vr_embed_move_sword_lift = tunables[3071];
+inline constexpr Tunable& vr_embed_move_sword_lift_deep = tunables[3072];
+inline constexpr Tunable& vr_embed_lean_sword = tunables[3073];
+inline constexpr Tunable& vr_embed_free_ease = tunables[3074];
+inline constexpr Tunable& vr_embed_ragdoll_smooth_time = tunables[3075];
+inline constexpr Tunable& vr_embed_ragdoll_smooth_max_pos = tunables[3076];
+inline constexpr Tunable& vr_embed_ragdoll_smooth_max_deg = tunables[3077];
+inline constexpr Tunable& vr_embed_arm_stretch = tunables[3078];
+inline constexpr Tunable& vr_embed_arm_stretch_ease = tunables[3079];
+inline constexpr Tunable& vr_embed_arm_letgo = tunables[3080];
+inline constexpr Tunable& vr_embed_followthrough_time = tunables[3081];
+inline constexpr Tunable& vr_embed_handle_free = tunables[3082];
+inline constexpr Tunable& vr_embed_tether_far = tunables[3083];
 #endif
 
 } // namespace qvr

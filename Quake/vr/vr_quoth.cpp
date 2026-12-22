@@ -102,18 +102,4 @@ bool skipOutside(const char* filename)
            !(startsWith(filename, "progs/") || startsWith(filename, "sound/") || startsWith(filename, "gfx/env/"));
 }
 
-bool folderMounted()
-{
-    for (const searchpath_t* s = com_searchpaths; s; s = s->next)
-    {
-        char name[MAX_OSPATH];
-        VR_GameFolderName(s->pack ? s->pack->filename : s->filename, name, sizeof(name));
-        if (!q_strcasecmp(name, "quoth"))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 } // namespace qvr::quoth

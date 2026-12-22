@@ -237,7 +237,6 @@ struct FlatState
     float     shoveSpeed{1.f}; // its animation's speed, set as it starts (kickhit: tiredSpeed)
     bool      shoveSent{true};
     double    shoveReady{-1e9};
-    int       shoves{0};
     bool      keyShove{false}; // the shove key, last frame
     bool      keyKick{false};  // the kick key (vr_flat_key_kick), last frame
     // The guard's bash (vr_flat_bash_*: the fire button in the parry's guard, startBash) runs on the shove's clock: the shove
@@ -3291,7 +3290,6 @@ void startShove(const char* from)
     fs().shoveAt         = vr_gametime;
     fs().shoveSent       = false;
     fs().shoveReady      = vr_gametime + za::fmax(vr_flat_shove_cooldown.value, shoveTotal());
-    fs().shoves++;
     if (vr_flatplay_debug.value)
     {
         Con_Printf("flatplay: shove (%s): %s (holding: off %d, main %d)\n",

@@ -119,7 +119,6 @@ void convertOldMount(int kind, glm::vec3& pos, glm::vec3& angles, float size);
 [[nodiscard]] int attachedUidOf(int uid);
 void              parseEvent();       // QVR_SVC_WEAPONATTACH
 void              forgetUid(int uid); // QVR_SVC_WEAPONGONE
-void              clientClear();      // a new server
 void              registerCommands(); // vr_attach_mdl_dump
 
 // Server: the attachment of the weapon record `rec` (QC vr_weaponinst.qc), and of the record `ent`'s field `refOfs`

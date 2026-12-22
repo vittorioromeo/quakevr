@@ -1848,11 +1848,6 @@ struct RuntimeMenuState
 };
 RuntimeMenuState runtimeMenu;
 
-bool runtimeMenuOpen()
-{
-    return runtimeMenu.open;
-}
-
 bool runtimeMenuPaused()
 {
     return runtimeMenu.paused;

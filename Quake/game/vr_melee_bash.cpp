@@ -3951,7 +3951,6 @@ void VR_FlatStomp ()
 	                                    r.sounds);
 	if (!s.found)
 	{
-		r.missed++;
 		if (qvr::vr_flatplay_debug.value != 0.0f)
 		{
 			Con_Printf ("flatstomp: nothing lying at %.0f %.0f %.0f, stamina %.1f, the floor's sound %s\n",

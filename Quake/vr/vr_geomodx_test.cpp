@@ -621,11 +621,10 @@ bool perfCheck(testkit::Tally& t)
 // printed: on a shared machine a frame waits 100-600 ms for the GPU now and then, "frame fence wait", "swap").
 struct SoakFrame
 {
-    unsigned long long serial{0};
-    float              cpu{0.f};
-    float              gpu{-1.f};
-    float              carve{0.f};
-    float              period{0.f}; // (questnight: the frame's period, the 72 Hz budget's misses)
+    float cpu{0.f};
+    float gpu{-1.f};
+    float carve{0.f};
+    float period{0.f}; // (questnight: the frame's period, the 72 Hz budget's misses)
 };
 constexpr double soakCarveBudgetMs = 8.0; // a carve frame's work the soak counts over (geomodperf4: the target on vrstart)
 constexpr double soakFrameBudgetMs = 13.9; // questnight: a frame at 72 Hz (the Quest's); the soak counts those over it
@@ -706,7 +705,7 @@ void soakHarvest(bool all)
         {
             continue;
         }
-        SoakFrame        f{serial, s.cpuMs, s.gpuMs, 0.f, s.periodMs};
+        SoakFrame        f{s.cpuMs, s.gpuMs, 0.f, s.periodMs};
         carveperf::Frame c;
         for (int back = 0; carveperf::frame(back, c) && c.serial >= serial; ++back)
         {

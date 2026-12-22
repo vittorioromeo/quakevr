@@ -110,11 +110,6 @@ void Window::add(double time, const glm::vec3* v, double keep)
     }
 }
 
-glm::vec3 Window::last(int c) const
-{
-    return times.empty() ? glm::vec3{0.f} : values[(times.size() - 1) * spec.size() + static_cast<za::SizeT>(c)];
-}
-
 bool Window::still(double now, double seconds, za::Vector<glm::vec3>& mean, int minSamples)
 {
     const za::SizeT nc = spec.size();

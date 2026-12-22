@@ -278,7 +278,6 @@ struct MatchedTexture
     za::U32          surfaces{0};
     za::U32          blades{0};
     bool             underwaterOnly{false};
-    bool             grout{false};
 };
 
 // How grass grows on a texture (grassgrout): turf, kelp only, weeds in its grout lines, or nothing.
@@ -329,7 +328,6 @@ struct GrassState
     float                      builtDensity{-1.f};
     za::Array<float, SHAPE_COUNT> builtShape{}; // the tunables the build read (buildShape): changed, it rebuilds
     za::Vector<TextureKind>       kinds;        // this map's textures' kinds (grassgrout; cleared with the model)
-    const qmodel_t*               kindsModel{nullptr};
     za::U32                       groutBlades{0};
     za::U32                       groutSurfaces{0};
     za::U32                       landTufts{0}; // tufts and their blades on land (vr_grass_test: blades per tuft)
@@ -1035,7 +1033,6 @@ void releaseWorldIndex()
     grassIndex.chunkFaces.clear();
     grassIndex.keys.clear();
     state.kinds.clear();
-    state.kindsModel = nullptr;
 }
 
 // A point's leaf 2 units over the floor: usable (not solid, lava, slime or sky), and water or not.
@@ -1799,8 +1796,7 @@ void indexFaces(const qmodel_t* model, double& landArea)
         if (texSlot < 0)
         {
             texSlot = static_cast<int>(state.matchedTextures.size());
-            state.matchedTextures.pushBack(
-                MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly, kind == SurfaceKind::Grout});
+            state.matchedTextures.pushBack(MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly});
         }
         ++state.matchedTextures[static_cast<za::SizeT>(texSlot)].surfaces;
         const bool swampy = containsCI(tx->name, "swamp") || containsCI(tx->name, "bog") || containsCI(tx->name, "mud");
@@ -2594,7 +2590,6 @@ void buildForWorld(const qmodel_t* model)
     const double t0 = Sys_DoubleTime();
     releaseGpuBuffers();
     releaseWorldIndex(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
-    state.kindsModel    = model;
     state.groutBlades   = 0;
     state.groutSurfaces = 0;
     state.stream        = StreamStats{};
@@ -3960,7 +3955,6 @@ struct GrassWalkaway
     float     heldTo{0.f};   // units: the farthest the blade still held its crush
     float     upAt{-1.f};    // units: the nearest it stood again (-1: never)
     float     mostRise{0.f}; // degrees: the most it rose in a frame
-    float     lastDist{0.f};
     int       frames{0};
     bool      done{false};
 };
@@ -4053,7 +4047,6 @@ void walkawayStep(const float dt)
     ++w.frames;
     w.mostRise = za::max(w.mostRise, w.prev - a);
     w.prev     = a;
-    w.lastDist = d;
     if (a >= w.crushed * WALKAWAY_HELD_SHARE)
     {
         w.heldTo = d;
@@ -4108,11 +4101,10 @@ struct BendWatchPoint
     glm::vec3                        root{0.f};
     float                            angle{0.f};
     glm::vec2                        push{0.f};
-    float                            mostStep{0.f};    // degrees: the angle's most change in a frame
-    float                            mostPush{0.f};    // radians: the push's most change in a frame
-    int                              stirredFrames{0}; // frames not counted: a body by it moving
-    float                            lastStep{0.f};    // degrees, signed: its last counted change
-    int                              reversals{0};     // a move one way then the other the next frame (jitter)
+    float                            mostStep{0.f}; // degrees: the angle's most change in a frame
+    float                            mostPush{0.f}; // radians: the push's most change in a frame
+    float                            lastStep{0.f}; // degrees, signed: its last counted change
+    int                              reversals{0};  // a move one way then the other the next frame (jitter)
     bool                             stirred{false};
     int                              mostAt{0}; // the frame of its most change, and its angle before it
     float                            mostFrom{0.f};
@@ -4124,7 +4116,6 @@ struct GrassBendWatch
 {
     bool                                        active{false};
     bool                                        watching{false};
-    bool                                        done{false};
     bool                                        timedOut{false};
     int                                         printLeft{0}; // moves still to print (`print`: each move's texel)
     int                                         want{288};
@@ -4172,7 +4163,6 @@ void bendWatchTrack(BendWatchPoint& p, const int frame, const bool stirred)
         p.angle    = angle;
         p.push     = push;
         p.lastStep = 0.f;
-        ++p.stirredFrames;
         return;
     }
     if (step > p.mostStep)
@@ -4322,7 +4312,6 @@ void bendWatchEnd()
 {
     GrassBendWatch& w = bendWatch;
     w.active          = false;
-    w.done            = true;
     int worst         = -1;
     for (int i = 0; i < w.count; ++i)
     {

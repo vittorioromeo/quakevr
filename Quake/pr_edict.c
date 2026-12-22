@@ -313,22 +313,7 @@ void ED_Free (edict_t *ed)
 
 //===========================================================================
 
-/*
-============
-ED_GlobalAtOfs
-============
-*/
-static ddef_t *ED_GlobalAtOfs (int ofs)
-{
-	if (ofs < 0 || ofs > qcvm->maxglobalofs)
-		return NULL;
-
-	ofs = qcvm->ofstoglobal[ofs];
-	if (ofs < 0)
-		return NULL;
-
-	return &qcvm->globaldefs[ofs];
-}
+// QVR: was ED_GlobalAtOfs (only the interpreter's trace asked it)
 
 /*
 ============
@@ -719,69 +704,7 @@ static const char *PR_UglySaveValueString (savedata_t *save, int type, eval_t *v
 	return line;
 }
 
-/*
-============
-PR_GlobalString
-
-Returns a string with a description and the contents of a global,
-padded to 20 field width
-============
-*/
-const char *PR_GlobalString (int ofs)
-{
-	static char	line[512];
-	static const int lastchari = Q_COUNTOF(line) - 2;
-	const char	*s;
-	int		i;
-	ddef_t		*def;
-	void		*val;
-
-	val = (void *)&qcvm->globals[ofs];
-	def = ED_GlobalAtOfs(ofs);
-	if (!def)
-		q_snprintf (line, sizeof(line), "%i(?)", ofs);
-	else
-	{
-		s = PR_ValueString (def->type, (eval_t *)val);
-		q_snprintf (line, sizeof(line), "%i(%s)%s", ofs, PR_GetString(def->s_name), s);
-	}
-
-	i = strlen(line);
-	for ( ; i < 20; i++)
-		strcat (line, " ");
-
-	if (i < lastchari)
-		strcat (line, " ");
-	else
-		line[lastchari] = ' ';
-
-	return line;
-}
-
-const char *PR_GlobalStringNoContents (int ofs)
-{
-	static char	line[512];
-	static const int lastchari = Q_COUNTOF(line) - 2;
-	int		i;
-	ddef_t		*def;
-
-	def = ED_GlobalAtOfs(ofs);
-	if (!def)
-		q_snprintf (line, sizeof(line), "%i(?)", ofs);
-	else
-		q_snprintf (line, sizeof(line), "%i(%s)", ofs, PR_GetString(def->s_name));
-
-	i = strlen(line);
-	for ( ; i < 20; i++)
-		strcat (line, " ");
-
-	if (i < lastchari)
-		strcat (line, " ");
-	else
-		line[lastchari] = ' ';
-
-	return line;
-}
+// QVR: was PR_GlobalString, PR_GlobalStringNoContents (the interpreter's trace)
 
 /*
 =============
@@ -2405,7 +2328,7 @@ static void PR_FillOffsetTables (void)
 	passes[] =
 	{
 		{ &qcvm->ofstofield,	&qcvm->maxfieldofs,		qcvm->progs->numfielddefs,	qcvm->fielddefs,	"ofstofield"	},
-		{ &qcvm->ofstoglobal,	&qcvm->maxglobalofs,	qcvm->progs->numglobaldefs,	qcvm->globaldefs,	"ofstoglobal"	},
+		// QVR: was ofstoglobal too (ED_GlobalAtOfs, for the interpreter's trace)
 	};
 
 	for (pass = 0; pass < (int) Q_COUNTOF (passes); pass++)

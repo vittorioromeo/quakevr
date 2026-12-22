@@ -71,7 +71,6 @@ constexpr int VR_AGP_Thrusts = 20090;
 constexpr int VR_AGP_BayonetStab = 20091;
 constexpr int VR_AGP_Strike = 20092;
 constexpr int VR_AGP_Fists = 20093;
-constexpr int VR_AGP_SwingKeys = 20094;
 constexpr int VR_AGP_Mirror = 20095;
 constexpr int VR_AGP_RightSwings = 20096;
 constexpr int VR_AGP_SwingOneHand = 20097;
@@ -1482,21 +1481,6 @@ void VR_AGP_Fists (Ent g_, glm::vec3)
 	v7 = qc::VR_AM_Fit (g_, l);
 	G->vr_agp_vl = (v4 + ((v7 - v4) * kg)) - G->vr_am_anchor_at;
 	// };
-}
-
-// vr_armedgrunt_pose.qc:617
-void VR_AGP_SwingKeys (float kind)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGP_SwingKeys);
-	// (the four directions' keys: meleetell::keys, the one table, the engine's agSwingKeys too; a humanoid's own
-	// class's through VR_AGP_SwingKeysOf, a QC caller's the sword's)
-	const qvr::meleetell::Keys& k = qvr::meleetell::keys (qvr::meleetell::classSword, kind);
-	G->vr_agp_kw = k.w;
-	G->vr_agp_kwfw = k.wfw;
-	G->vr_agp_kc = k.c;
-	G->vr_agp_ke = k.e;
-	G->vr_agp_kefw = k.efw;
 }
 
 // vr_armedgrunt_pose.qc:623
@@ -7926,12 +7910,6 @@ void VR_AGP_Fists ()
 {
 	float* const qg = qcvm->globals;
 	qc::VR_AGP_Fists (Ent (I (OFS_PARM0)), QV (OFS_PARM1));
-	QCPP_DONEG ();
-}
-void VR_AGP_SwingKeys ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGP_SwingKeys (F (OFS_PARM0));
 	QCPP_DONEG ();
 }
 void VR_AGP_Mirror ()

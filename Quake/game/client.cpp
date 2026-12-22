@@ -335,7 +335,6 @@ constexpr game::StrImm was_smashed_by {56676}; // " was smashed by "
 constexpr game::StrImm was_squished_nl {56669}; // " was squished\n"
 constexpr game::StrImm was_swatted_by_a_vore_nl {56662}; // " was swatted by a Vore\n"
 constexpr game::StrImm was_telefragged_by {56629}; // " was telefragged by "
-constexpr game::StrImm waterjump_climbed_out_by_hand_g {56570}; // "waterjump: climbed out by hand %g, the top %.1f above the..."
 constexpr game::StrImm waterjump_out_of_the_water_at {56569}; // "waterjump: out of the water at %v\n"
 constexpr game::StrImm you_have_suicided_too_much_already {56538}; // "You have suicided too much already.\n"
 } // namespace qstr

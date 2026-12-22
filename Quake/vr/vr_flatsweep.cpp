@@ -149,13 +149,12 @@ struct Sweep
     float         step{5.f};
     int           frames{0};
     int           calm{0};
-    float moved{0.f}; // the most anything the row reads moved in the last frame, and the most since the step's 100th frame:
-    float                     movedMost{0.f}; // what a pose that won't settle swings by
-    glm::vec3                 last[4]{};
-    float                     lastShares[3]{};
-    int                       rows{0};
-    int                       unsettled{0};
-    int                       shots{0};
+    float         movedMost{0.f}; // the most anything the row reads moved in a frame since the step's 100th frame
+    glm::vec3     last[4]{};
+    float         lastShares[3]{};
+    int           rows{0};
+    int           unsettled{0};
+    int           shots{0};
     za::Vector<glm::vec3>     verts;
     za::Vector<unsigned>      tris;
     za::Vector<unsigned char> parts;
@@ -602,7 +601,6 @@ void writeRow(const Config& c, bool settled)
         moved            = za::max(moved, d < 0.f ? -d : d);
         sw.lastShares[i] = shares[i];
     }
-    sw.moved     = moved;
     sw.movedMost = sw.frames > 100 ? za::max(sw.movedMost, moved) : 0.f;
     sw.calm      = moved < calmMove ? sw.calm + 1 : 0;
     return sw.calm >= calmNeeded;

@@ -48,7 +48,6 @@ void               finishVram(); // VR_Shutdown, before the pool's: a read under
 struct ProgramVram
 {
     za::String name;
-    unsigned   pid{0};
     double     dedicatedMb{0.0};
     double     sharedMb{0.0};
     bool       self{false};
