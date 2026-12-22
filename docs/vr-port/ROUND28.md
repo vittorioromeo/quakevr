@@ -18324,3 +18324,15 @@ the game had; before and after to listen to: the kit's `review/ropeswim/index.ht
   monster's own shove: any armed one can, by the layer's (`VR_AGP_Shove`; the knights' rows already had its frames). With
   fists or a blade they strike, as before. agent/ogrearmed has the same function for its ogre: at that merge keep this one.
 - The licence notices stay as they are ("No, leave the files as they are"). No game was run.
+
+
+## questperf28: the Quest profiled in many scenes, its worst costs cut (branch agent/bloodreview, 2026-12-22)
+
+- **Blood round a crater** (`d4b3c70295`): marks on the carved world's pieces are baked into the permanent layer too.
+- **Walls without a mark** (`eac9813c5f`): drawn by a form of the world's shader without the marks' code
+  (`Quake/vr/iw/r_world_marksplit.c`); 1.5 to 2.5 ms of GPU a frame where few walls are marked. `r_perf_off 536870912`
+  draws them whole. Test: `marksplit_test.sh`.
+- **Blob shadows** (`7bddbd9294`): the doors' and lifts' boxes gathered once a frame.
+- **Searches by name** (`512dc6607b`): known strings, entity fields, a model's kind, a weapon's slot and key are
+  remembered instead of searched for in every frame.
+- The numbers, and what was tried and dropped: QUEST_OPTIMISATIONS.md, "Scenes, marks and names (questperf28)".

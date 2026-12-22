@@ -3420,3 +3420,43 @@ two/sdir/sdir/two/two/sdir after a 72-frame settle; `scratch/q6f/mk.py`, not com
   launches' autosaves and cfg moved to `/data/local/tmp/q6_parked/`, the hub's eyeshots to `q6_parked/q6f_eyeshots_a`
   (they reused the names vrstart_000..002 of questopt6e's leftover shots from 05:20, which they overwrote: test shots, not
   his saves); no headset setting changed.
+
+
+## Scenes, marks and names (questperf28, 2026-12-22)
+
+Quest 3, unworn, `next` of 2026-12-22. A survey first (72 Hz): 72 fps held in e1m1, e2m2, e4m3, hip1m1, hip2m3, r1m5, r2m6,
+e5m1, e1m1quoth, vrdestruct and vrarena; below it the hub's bridge (65), ad_tears (50-67), ad_magna (59-65, all monsters
+awake 34), ad_sepulcher (67-72, awake 32), 48 monsters in one room (35) and a room of gibs (41).
+
+**The marks' code out of the unmarked walls** (`r_world_marksplit.c`, always on). The blood marks', craters' and baked
+layer's code costs its registers on every pixel, marks in sight or not. The cull writes the faces with a mark to their own
+commands; the rest use a program without that code. GPU ms, switched within a launch at a fixed scale:
+
+| scene | whole | split |
+|---|---|---|
+| vrstart, the bridge | 13.73 | 11.54 |
+| e1m1 | 10.68 | 8.22 |
+| vrdestruct, a wreck | 10.74 | 9.06 |
+| ad_tears | 13.84 | 11.30 |
+| ad_magna | 12.69 | 12.46 |
+| a floor covered in blood | 13.36 | 13.21 |
+
+**Marks on carved pieces baked** (GPU ms at the end of six fights round a crater, two launches): 18.1, 18.0 -> 15.3, 16.6.
+
+**Blob shadows' boxes once a frame** (their CPU ms in ad_magna): calm 0.67 -> 0.39, a fight 0.85 -> 0.49.
+
+**Searches by name** (CPU ms a frame, all monsters awake in the fights; one launch a figure):
+
+| scene | before | after |
+|---|---|---|
+| ad_sepulcher, fight | 30.3, 31.4 | 23.7, 25.5 |
+| ad_sepulcher, calm | 13.7, 13.2 | 12.4, 12.0 |
+| ad_magna, fight | 28.2, 30.9, 33.8 | 24.0, 25.6, 26.2, 26.9 |
+| ad_magna, calm | 15.4, 16.4, 18.5 | 13.7, 14.4, 15.1, 15.3 |
+
+One more ad_magna launch after (fight 14.7, calm 11.6) is left out: it drew about half the models, so not the same
+fight. The known strings' walk (`PR_SetEngineString`) alone was 6.4% of ad_sepulcher's frame.
+
+**Dropped**: the dynamic lights' lightmap step in vector code: the step is 0.28 ms at most, no gain to measure.
+**Left**: the fights' CPU is now flat, server physics about a third to a half and the monsters' models an eighth to a
+quarter, no single function over a few percent.
