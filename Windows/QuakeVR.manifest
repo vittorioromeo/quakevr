@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- QVR: the game's own part of its manifest (CMake merges it with the linker's). activeCodePage: the "ANSI" functions and the
+     C runtime's fopen read a path as UTF-8, as the whole engine writes them, so a folder with accented or non-Latin
+     letters works everywhere (Windows 10 1903 and later; an older one ignores it). -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
+  <asmv3:application>
+    <asmv3:windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </asmv3:windowsSettings>
+  </asmv3:application>
+</assembly>

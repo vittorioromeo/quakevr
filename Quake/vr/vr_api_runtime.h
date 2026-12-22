@@ -227,7 +227,7 @@ extern "C"
                          int            height); // ... and kept now (1: the cache frees pixels)
 
     // The normal maps made from skins, kept on disk (vr_texcache.cpp; gl_texmgr.c TexMgr_LoadImage32).
-    int VR_NormalCacheMode(void); // vr_normalmap_cache: 0 off, 1 on, 2 check
+    int VR_NormalCacheMode(void); // vr_normalmap_cache: 0 off, 1 on
     int VR_NormalCacheLoad(const char* build, unsigned long long key, unsigned char* rgba, int width, int height);
     void VR_NormalCacheStore(const char* build, unsigned long long key, const unsigned char* rgba, int width, int height);
     int VR_ReliefCacheLoad(const char*        build,
@@ -289,10 +289,6 @@ extern "C"
     unsigned long long VR_GLShaderHash(unsigned long long h,
                                        int                count,
                                        const char* const* strings); // vr_glsafe.cpp: the text VR_GLShaderSource gives the driver
-    void VR_NormalCacheChecked(
-        int         same,
-        const char* name); // vr_normalmap_cache 2: a map made again against its file	// end of _Host_Frame: the first
-                           // frame drawn ends the start-up, and a load once signed on
 
 #ifdef __cplusplus
 }

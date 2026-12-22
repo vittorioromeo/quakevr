@@ -8,12 +8,14 @@
 //
 // The planner is here; QC's director (QC/vr_arena.qc VR_ARENA_DirectorPlan) reads a wave's plan through the builtins
 // below and spawns it with its own machinery (places, the alive pool, armour plates, the boss's bulk). A run's plans
-// depend only on its seed and the waves before (never on the player), so a wave is planned by replaying the run from
-// wave 1 when it is not the next one: nothing of the director is saved.
+// depend only on its seed, the waves before and how many players each was for (never on how a player is doing), so a
+// wave is planned by replaying the run from wave 1 when it is not the next one: nothing of the director is saved. Each
+// further player adds vr_arena_coop_foes of the budget and the foe cap, and vr_arena_coop_supplies of the supplies.
 //
 // The QC builtins (QC/builtins.qc):
 //   arenadirstart(skill, seed, rowsOk)   a run begins: rowsOk one '0'/'1' per weapon ladder row (VR_ARENA_GunOk); 1: ok
-//   arenadirplan(wave)                   the wave's plan; its foes' count (0: no data)
+//   arenadirplan(wave, players)          the wave's plan for so many players (0: for as many as it was planned for
+//                                        last); its foes' count (0: no data)
 //   arenadirget(what, i, field)          a number of it (`What`, `FoeField`, `WaveField` below)
 //   arenadirname(what, i)                its theme's word (what 0), its boss's name (what 1)
 //   arenadirsupply(wave, threat, hp, dom) a clear's supplies: how many items (arenadirget(WhatSupply, i, 0): its code)

@@ -199,10 +199,8 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    draw a body: the avatar reads the seat at one place (`posingSeat`), and what is your own body's alone comes from
    `ownSeat()`, which is nothing while another player's body is posed; the armour, the beasts' and the armed humanoids'
    arms get the seat from where their frame starts. `own-body-input` counts what the posing files still ask without it (72,
-   each looked at: all behind "nobody else's is posed"). *Not done:* the assert off
-   the main thread. Tried in a run of e1m1: a million such reads, from 25 places (occlusion, rigs, lights, grass, the
-   ambience), nearly all in jobs the main thread waits for, where the seat can't change. An assert would stop every debug
-   build. It has to know the jobs nobody waits for (the sound mix) and refuse the read in those.
+   each looked at: all behind "nobody else's is posed"). *Left out for good:* the assert off the main thread: a run of e1m1 makes a million such reads from 25 places, nearly
+   all in jobs the main thread waits for, where the seat can't change, so it would stop every debug build.
    *Left:* `ViewBodies&` handed through the avatar's 160 functions (54 files call
    them): a big change for a trap that `ownSeat()` and the count now mark.
 9. **Settings by owner.** Mark the list first, generated; then the server's reads. *Risk:* middle: it can change what a

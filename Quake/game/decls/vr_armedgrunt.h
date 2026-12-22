@@ -7,7 +7,6 @@
 
 namespace qc
 {
-void VR_ScanShare_Check (float);
 float VR_AG_Still (game::Ent);
 float VR_AG_Freed (game::Ent);
 float VR_AGAI_Skill (float, float, float);
@@ -756,7 +755,6 @@ void ArrayGet_vr_agpc_rp0 (float);
 } // namespace qc
 namespace qct
 {
-void VR_ScanShare_Check ();
 void VR_AG_Still ();
 void VR_AG_Freed ();
 void VR_AGAI_Skill ();

@@ -27,12 +27,14 @@ static void Host_AutosaveNow_f (void)
 		Con_Printf ("vr_autosave_now: none in a multiplayer game (%d players: co-op and deathmatch make no autosaves)\n", svs.maxclients);
 		return;
 	}
+	if (VR_ArenaNoSave ()) // (Arena Mode: never an autosave, his call 2026-11-15; an arena on another map neither)
+	{
+		Con_Printf ("vr_autosave_now: none in Arena Mode (the arena never autosaves)\n");
+		return;
+	}
 	if (!VR_AutosaveAllowed (sv.name))
 	{
-		if (!q_strcasecmp (sv.name, "vrarena")) // (Arena Mode: never an autosave, his call 2026-11-15)
-			Con_Printf ("vr_autosave_now: none in Arena Mode (the arena never autosaves)\n");
-		else
-			Con_Printf ("vr_autosave_now: none on Quake VR's own maps (%s)\n", sv.name);
+		Con_Printf ("vr_autosave_now: none on Quake VR's own maps (%s)\n", sv.name);
 		return;
 	}
 	if (VR_RunIronman ())

@@ -3,7 +3,8 @@
 A per-feature reference: current behaviour only. Round 27 is `ROUND27.md`; earlier rounds: `archive/`. Grep them; never
 read one whole. Each section: one feature or fix, appended at the end (branch, date in its title).
 
-Open work and bugs: BACKLOG.md.
+Open work and bugs: BACKLOG.md. A picture or sound named `review/...` here or in an earlier round is in the kit:
+`qvr-kit/review/`, or `qvr-kit/review/repo_review/` for those that were in the repository until 2026-12-22.
 
 ## reviewfix: menu notes' tag and keys; a monster's stand/walk loop in a lift shaft, at its root (branch agent/reviewfix, 2026-12-10)
 
@@ -18263,3 +18264,39 @@ Steps 1, 8 and 4 of ARCHITECTURE_GUARDS.md, section 5, which says what each did 
   frames, in 22 modules. Two were still stuck after a map change until the new map was as old as the last: a flare's sparks
   and smoke (vr_emissive.cpp, the same entity number burning again) and the ease of a hand held off a wall (vr_held.cpp),
   and the "once a second" debug prints of a gun lying open. The others had a reset or a test for it, now needless.
+
+## review1222w5-old: old code and four small faults (decisions 19-22, 24 and 26; branch agent/review1222w5-old, 2026-12-22)
+
+- **Rogue's mummies** are zombies for heads too: `VR_Decap_IsZombie` is `VR_Limb_IsZombie`, one rule. Decapitation's
+  Zombies setting covers them, a blow under 25 spares the head, one that takes it ends them for good, a flat shove breaks
+  their attack as a zombie's. `decap_test.sh`: case `mummy`.
+- **An AD boil** beside id1's explosive box or a loose fuel tank lost victims: those burst at once and their own blast links
+  `.chain` anew. It lists its victims first now (`RadiusList`). `vr_ad_test 239`. The other three walks compared with the
+  mods' sources (AD's shockwave, Copper's downed zombies and Shub's gibs) do as their originals: left.
+- **MG3's Shub**: her shot stopped by a door or lift goes away (it stayed for good), and the cleaner of her zombies ends
+  once none is left. Her zombies' spots and spheres are MG3's own. `vr_mg3_shubtest 4`.
+- **A sound's name** is found by its hash (`sfx_t` `hashhead`, `hashnext`, in the sound table itself: no new global).
+- **Gone**, the shipped side kept: the enemy grab's old search, `vr_agposesend` (and the game code's own writer of the pose
+  message), `vr_agarms_jobs`, `vr_agrunt_think_lod` (`vr_agrunt_think_lod_frames 1` is every frame), mode 2 of
+  `vr_qc_scan_share`, `vr_hitmodel_points_subset` and `vr_normalmap_cache` (a config's 2 counts as on). The three removed
+  cvars are in `retiredCvars`: an old config loads silently. `vr_agrunt_upper` stays.
+- **`review/`** and nine files nothing used are in the kit, `qvr-kit/review/repo_review/`.
+## reviewsmall: the review's small leftovers (branch agent/review1222w5-small, 2026-12-22)
+
+- **Folders with accented or non-Latin letters (Windows)**: `Windows/QuakeVR.manifest` makes the process's code page
+  UTF-8, so the paths the engine passes to `fopen` and the rest open there (no log and few files were found before).
+- **Damaged map and model files**: `Mod_FileDamage` (`Quake/vr/iw/gl_model_check.c`) checks a .bsp, .mdl, .spr or .md3's
+  offsets, counts and indices once it is read. A damaged one is refused with its name (a Host_Error where the model is
+  needed, else a warning); a damaged .md3 leaves the .mdl. Up to about 35 ms for a 58 MB map.
+- **Over 64 armed humanoids in sight**: every table with a place for each posed one is `rigpose::maxArmedPosed` (128)
+  long. `vr_agrunt_armpose_check` fails too when a solve finds no place.
+- **Grass lights**: past 16 near, the farthest are left out (it was the last of the list).
+- **Split screen**: `goresound::frame` and `drips::frame` run in each player's pass, with `sharedOnce` for what is stepped
+  once a frame; a wet thing of a player's own has its `seat` (`// qvrwet` lines: a 7th number for players 2 to 4).
+  `hot::gather` takes every local player's entities, each once. `developer 1`: a line when over 512 shared effects in a
+  frame are remembered (`CL_SeatEffectFirst`).
+- **Online**: another player's worn gear (pouches, gadget and its straps, sheaths) is eased as the holstered weapons are
+  (`vr_mpavatar.cpp` `blend`). With `vr_net_sendhz` under 72 the muzzle flashes of a client's held frames flash in their
+  next datagram (`VR_HoldFlashes`, `VR_HeldFlashes`).
+- **Retro overrides** edited in the last second before a quit or a campaign change are written first, in their folder.
+- **A relight whose save can't be written** says so; it loaded the older autosave/relight before.

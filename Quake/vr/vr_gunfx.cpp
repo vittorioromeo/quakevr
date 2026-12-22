@@ -9,6 +9,7 @@
 #include "vr_body.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_gunfx.hpp"
+#include "cvars/vr_cvars_particle.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_n.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
@@ -1965,6 +1966,24 @@ void watergunfxCheck_f()
     const int wetProj = particles::projectileBubbleTrail(wetPos, wetPos + glm::vec3{48.f, 0.f, 0.f}, 3.f, 0.8f, 1.5f);
     tally.check(dryProj == 0, kName, "air projectile trail emits 0 underwater bubbles");
     tally.check(wetProj > 0, kName, "underwater projectile trail emits bubbles");
+
+    // One particle a call, vr_particle_mult at 1 and at 0.6 (the Standalone presets'): every call, 60% of them
+    const float mult    = vr_particle_mult.value;
+    const auto  singles = [&](float at)
+    {
+        Cvar_SetValueQuick(&vr_particle_mult, at);
+        int n = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            n += particles::muzzleBubbles(wetPos, glm::vec3{1.f, 0.f, 0.f}, 1);
+        }
+        return n;
+    };
+    const int whole = singles(1.f), part = singles(0.6f);
+    Cvar_SetValueQuick(&vr_particle_mult, mult);
+    Con_Printf("%s: 400 single particles: %d at multiplier 1, %d at 0.6\n", kName, whole, part);
+    tally.check(whole == 400, kName, "single particles all made at multiplier 1");
+    tally.check(part > 190 && part < 290, kName, "single particles made by chance at multiplier 0.6");
 
     Con_Printf("%s: wisps dry=%d wet=%d | heatSmoke dry=%d wet=%d | wetShotSmoke=%d | muzzleBub dry=%d wet=%d | hitBub dry=%d wet=%d pellet=%d | projBub dry=%d wet=%d\n",
                kName,

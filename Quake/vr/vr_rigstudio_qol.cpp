@@ -4295,11 +4295,6 @@ void qolPickKind(int kind)
     }
 }
 
-bool qolModal()
-{
-    return q.modal.on;
-}
-
 bool qolKeys()
 {
     ImGuiIO& io = ImGui::GetIO();

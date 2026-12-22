@@ -3581,7 +3581,8 @@ glm::vec3 warnedShoulders{0.f};
 void warnMeasuredShoulders()
 {
     const glm::vec3 m{vr_bodycal_shoulders_back.value, vr_bodycal_shoulders_up.value, vr_bodycal_shoulders_out.value};
-    if ((measuredShoulderOk(m.x) && measuredShoulderOk(m.y) && measuredShoulderOk(m.z)) || m == warnedShoulders)
+    if ((measuredShoulderOk(m.x) && measuredShoulderOk(m.y) && measuredShoulderOk(m.z)) ||
+        ZA_MEMCMP(&m, &warnedShoulders, sizeof(m)) == 0) // (as bytes: "nan" is never equal)
     {
         return;
     }

@@ -521,8 +521,7 @@ bool drawnSkeleton(rigpose::Rigid* F);
 void pushSetUndo(const char* what); // every key, grip and stretch about to change (a named snapshot restored)
 
 // vr_rigstudio_qol.cpp: the posing helpers (rigqol; RIGSTUDIO.md "Posing helpers")
-bool                qolKeys();  // keyInput's (after the fields): the shortcuts, the modal's keys; true: taken
-[[nodiscard]] bool  qolModal(); // a modal G / R running
+bool                qolKeys(); // keyInput's (after the fields): the shortcuts, the modal's keys; true: taken
 bool                qolModalMouse(const glm::vec2& m); // viewport's: the modal's mouse (true: the clicks its)
 bool                qolFrameKey();                     // F with a Pose Keys part picked: that part framed (true)
 void                qolDraw(ImDrawList* dl); // the ghost, the grid's labels, the problems, the modal's readout

@@ -59,8 +59,7 @@ struct qgv_vr_armedgrunt_guard
 	float cvarh_vr_agrunt_preparry_recover_max; // 1686
 	float cvarh_vr_agrunt_preparry_recover_min; // 1687
 	float cvarh_vr_agrunt_preparry_shove; // 1688
-	int _1689[93];
-	float cvarh_vr_agrunt_think_lod; // 1782
+	int _1689[94];
 	float cvarh_vr_agrunt_think_lod_frames; // 1783
 	int _1784[77];
 	float cvarh_vr_agrunt_windup_ahead; // 1861

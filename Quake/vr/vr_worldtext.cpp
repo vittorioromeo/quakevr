@@ -152,14 +152,18 @@ void clientParseViewMessage(bool arena)
     // The arena's, in the headset: the wrist gadget's hologram (vr_arena_wrist), unless it has none (another HUD, the
     // hologram off, recording mode): then in view as before.
     const bool wrist = arena && vrActive() && vr_arena_wrist.value != 0.f && gadget::arenaMessage(text, seconds);
-    Con_DPrintf("%s message: %.1f s at %.2f (%s)\n",
+    const int  seat  = CL_SeatIndex(); // (whose message is being read)
+    Con_DPrintf("%s message: %.1f s at %.2f (%s) seat %d: %.*s\n",
                 arena ? "arena" : "view",
                 seconds,
                 cl.time,
                 wrist        ? "on the wrist"
                 : vrActive() ? "in view"
-                             : "centre print");
-    ViewMessage& mine = viewMessage[CL_SeatIndex()];
+                             : "centre print",
+                seat + 1,
+                static_cast<int>(strcspn(text, "\n")),
+                text);
+    ViewMessage& mine = viewMessage[seat];
     if (wrist)
     {
         if (mine.arena)

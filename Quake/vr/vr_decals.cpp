@@ -8,6 +8,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_decals.hpp"
 #include "vr_brushes.hpp"
+#include "vr_geomod.hpp"
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -197,7 +198,7 @@ struct Decal
     za::Vector<za::U32> reach;
     za::U32             reachOf = 0;
     int                 brush = 0; // the runtime brush (vr_brushes.cpp) it lies on, by id (0: none; -1: more than one)
-    bool                permTried = false; // baked into the permanent layer and found no face there (it stays live)
+    bool                permTried = false; // the permanent layer has no face there or can't show it (it stays live)
     // Carved (vr_decal_carve; the shader's Decal.carve): its crater's depth in units (0: flat), radius in units, rim's
     // height over its depth, dark core's part of the radius + 2 x its shape (0 a pit, 1 a nail's hole, 2 a blast's).
     glm::vec4 carve{0.f};
@@ -1339,11 +1340,40 @@ bool addOnEntity(int ent, const Decal& d)
     return {d.centre, d.u, d.v, d.normal, d.depth, 1.f - d.darken, d.cell, 0};
 }
 
+// Whether the permanent layer shows mark `d` wherever it lies: on the world's own faces and the carved world's pieces'
+// (vr_brush_upload.cpp's upload gives each its pages), not on a box made in the game nor a door's pieces (they move).
+// (Until 2026-12-22 no mark on a piece was baked: round a crater a fight's blood stayed live for good, each pixel of
+// the floor walking dozens of marks: about 3 ms of a frame on the Quest.)
+[[nodiscard]] bool layerShows(const Decal& d)
+{
+    if (d.brush == 0)
+    {
+        return true;
+    }
+    const glm::vec3 extent = glm::abs(d.u) + glm::abs(d.v) + glm::abs(d.normal) * d.depth;
+    bool            shows  = true;
+    brushes::facesIn(d.centre - extent,
+                     d.centre + extent,
+                     [&](const za::Vector<glm::vec3>& face, const glm::vec3& sn, int id)
+    {
+        // (the faces clipToWorld laid it on)
+        if (!shows || face.size() < 3 || glm::dot(sn, d.normal) < 0.5f ||
+            za::fabs(glm::dot(d.centre - face[0], sn)) > d.depth)
+        {
+            return;
+        }
+        const brushes::Brush* b = brushes::find(id);
+        shows                   = b && geomod::isWorldPiece(b->group) && !geomod::isEntityPiece(b->group) &&
+                                  permdecals::pieceFaceShows(face, sn);
+    });
+    return shows;
+}
+
 // A live mark the ring lets go of (to the cap, a drop's limit, its life) before it was baked: baked as it would have
 // settled with the permanent layer on, not lost.
 void bakeEarly(const Decal& d)
 {
-    if (d.brush != 0 || d.permTried || !permdecals::on())
+    if (d.permTried || !permdecals::on() || !layerShows(d))
     {
         return;
     }
@@ -2851,9 +2881,9 @@ void bakeSettled()
             const bool   isPool  = d.cell >= firstCell[Pool] && d.cell < firstCell[Pool] + cellCount[Pool];
             const bool   slow    = d.darken > 0.f && (isPool || !permdecals::isBloodCell(d.cell));
             const double settled = d.born + za::max(0.25f, d.grow, slow ? za::max(d.grow, 8.f) : 0.f);
-            if (d.brush == 0 && !d.permTried && cl.time >= settled && permdecals::pendingPages() < budget)
+            if (!d.permTried && cl.time >= settled && permdecals::pendingPages() < budget)
             {
-                if (permdecals::bakeWorld(stampOf(d)) > 0)
+                if (layerShows(d) && permdecals::bakeWorld(stampOf(d)) > 0)
                 {
                     bakedNow[i] = 1;
                     gone++;
@@ -3642,7 +3672,7 @@ void liveStamps(za::Vector<permdecals::Stamp>& out)
     for (za::SizeT k = 0; k < decals.size(); k++)
     {
         const Decal& d = decals[k];
-        if (d.brush == 0 && !d.permTried && !d.tris.empty())
+        if (!d.permTried && !d.tris.empty() && layerShows(d))
         {
             out.pushBack(stampOf(d));
         }

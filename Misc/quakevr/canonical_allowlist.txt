@@ -221,8 +221,8 @@ game-find-player Quake/game/vr_ad_bridge.cpp 1  # a QuakeC walk over the players
 game-find-player Quake/game/vr_ad_monsters.cpp 1  # a QuakeC walk over the players, translated
 game-find-player Quake/game/vr_ad_player.cpp 4  # a QuakeC walk over the players, translated
 game-find-player Quake/game/vr_aimcone.cpp 2  # a QuakeC walk over the players, translated
-game-find-player Quake/game/vr_arena.cpp 10  # a QuakeC walk over the players, translated
-game-find-player Quake/game/vr_arena_director.cpp 4  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_arena.cpp 8  # a QuakeC walk over the players, translated
+game-find-player Quake/game/vr_arena_director.cpp 2  # a QuakeC walk over the players, translated
 game-find-player Quake/game/vr_arena_perks.cpp 6  # a QuakeC walk over the players, translated
 game-find-player Quake/game/vr_armedgrunt_dazzle.cpp 2  # a QuakeC walk over the players, translated
 game-find-player Quake/game/vr_armedgrunt_guard.cpp 2  # a QuakeC walk over the players, translated
@@ -284,10 +284,10 @@ game-first-player Quake/game/items.cpp 1  # a box rolled by the map: is a player
 game-first-player Quake/game/rogue_s_wrath.cpp 1  # the Overlord's jump round player 1, as the mod has it
 game-first-player Quake/game/vr_ad_bridge.cpp 1  # is a player in yet
 game-first-player Quake/game/vr_ad_monsters.cpp 1  # a boss from the dispenser woken by no player: somebody must be the activator
-game-first-player Quake/game/vr_arena.cpp 8  # the arena in co-op: agent/review1222w4-F (places, foes and drops look at every player)
-game-first-player Quake/game/vr_arena_director.cpp 3  # the arena in co-op: agent/review1222w4-F
+game-first-player Quake/game/vr_arena.cpp 4  # the arena in co-op: agent/review1222w4-F (places, foes and drops look at every player)
+game-first-player Quake/game/vr_arena_coop.cpp 1  # where VR_ARENA_PlayerTurn's round of all the living starts
 game-first-player Quake/game/vr_arena_perks.cpp 1  # the arena in co-op: agent/review1222w4-F (no perk cards there)
-game-first-player Quake/game/vr_arena_supply.cpp 2  # the arena in co-op: agent/review1222w4-F
+game-first-player Quake/game/vr_arena_supply.cpp 1  # the arena in co-op: agent/review1222w4-F
 game-first-player Quake/game/vr_armedgrunt_pose.cpp 2  # the Rig Studio's live preview: god and notarget for the one who poses
 game-first-player Quake/game/vr_armedrepl.cpp 4  # is a player in yet
 game-first-player Quake/game/vr_attrs.cpp 1  # a console tool: the monster nearest to player 1
@@ -325,6 +325,7 @@ game-test-check Quake/game/vr_agdrop_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agposecache_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_aihear_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ammosync_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_arena_coop_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_arena_perks_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_arena_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_armedgrunt_altammo_test.cpp 1  # the test's own
@@ -481,7 +482,7 @@ seat-index Quake/console.c 2  # 2 engine code of the current client
 seat-index Quake/gl_model_view.c 1  # 1 engine code of the current client
 seat-index Quake/gl_rmain.c 1  # 1 engine code of the current client
 seat-index Quake/gl_rmisc.c 1  # 1 engine code of the current client
-seat-index Quake/gl_screen.c 3  # 3 engine code of the current client
+seat-index Quake/gl_screen.c 4  # 4 engine code of the current client; the one view's picture (VR_FlatRenderView)
 seat-index Quake/in_sdl.c 11  # 11 engine code of the current client
 seat-index Quake/keys.c 3  # 3 engine code of the current client
 seat-index Quake/menu.c 2  # 2 engine code of the current client
@@ -511,6 +512,7 @@ seat-index Quake/vr/vr_closeup_diag.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_collectfx.cpp 4  # 4 asks for this seat
 seat-index Quake/vr/vr_coopmarkers.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_drill_view.cpp 1  # 1 asks for this seat
+seat-index Quake/vr/vr_drips.cpp 1  # vr_drips_soak, a console test: whoever typed it
 seat-index Quake/vr/vr_dynamite_fx.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_emissive.cpp 8  # 8 asks for this seat
 seat-index Quake/vr/vr_fgfx.cpp 3  # 3 asks for this seat
@@ -600,7 +602,7 @@ seat-index Quake/vr/vr_wounds.cpp 6  # 6 asks for this seat
 # --- sv-player: take the edict as a parameter (sv_player: the client whose input was read last)
 sv-player Quake/host_cmd.c 118  # the client whose command it is (Host_Client)
 sv-player Quake/server.h 1  # the client being run
-sv-player Quake/sv_user.c 70  # the client whose input is being read
+sv-player Quake/sv_user.c 61  # the client whose input is being read
 sv-player Quake/vr/vr_cheats.cpp 1  # the client being run
 
 # --- own-body-input: a function given *ownSeat() (vr_avatar_internal.hpp); these are behind posingOther() or localFlat(), looked at 2026-12-22

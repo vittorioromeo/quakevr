@@ -118,6 +118,7 @@ float VR_ARENA_PlaceTaken (glm::vec3);
 game::Ent VR_ARENA_ItemSpot (float);
 float VR_ARENA_HasFloor (glm::vec3);
 float VR_ARENA_PlaceSeen (glm::vec3);
+float VR_ARENA_PlaceSeenBy (glm::vec3, game::Ent);
 glm::vec3 VR_ARENA_SpawnPlace (float);
 glm::vec3 VR_ARENA_DropAside (float);
 glm::vec3 VR_ARENA_FreeNear (glm::vec3);
@@ -165,9 +166,24 @@ void VR_ARENA_Frame ();
 void VR_ARENA_FastForward (float);
 void info_arena_spawn (game::Ent);
 void info_arena_item ();
+// vr_arena_coop.cpp: several players
+float VR_ARENA_Players (); // in the game, living or down (at least 1)
+float VR_ARENA_Crowd (float); // 1 + this for each further player
+game::Ent VR_ARENA_PlayerNear (glm::vec3); // the nearest living player (world: none)
+game::Ent VR_ARENA_PlayerTurn (float); // the n-th living player, counting round
+float VR_ARENA_LowestHealth (float); // of the living, with this much of their armour (0: none)
+game::Ent VR_ARENA_Target (); // whom the group coming in now goes round
+void VR_ARENA_AmbushSay (float);
+float VR_ARENA_StaysDown (game::Ent); // respawn: not now
+void VR_ARENA_BringBack (); // everyone down comes back
+void VR_ARENA_PlayerIn (game::Ent); // a player spawned into the run
+void VR_AT44_Begin (); // vr_arena_coop_test.cpp
+void VR_AT44_Frame ();
 float VR_ARENA_DirOn ();
 void VR_ARENA_DirStart ();
 float VR_ARENA_DirMask (float);
+void VR_ARENA_StripPlayer (game::Ent);
+void VR_ARENA_DirAsk (float);
 void VR_ARENA_DirPlan (float);
 game::Str VR_ARENA_DirTheme (float);
 void VR_ARENA_DirWaveStart ();

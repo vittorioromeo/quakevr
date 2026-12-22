@@ -74,7 +74,7 @@ SV_SetIdealPitch
 ===============
 */
 #define	MAX_FORWARD	6
-void SV_SetIdealPitch (void)
+void SV_SetIdealPitch (edict_t *ent) // QVR: ent, not sv_player, all through it
 {
 	float	angleval, sinval, cosval;
 	trace_t	tr;
@@ -83,24 +83,24 @@ void SV_SetIdealPitch (void)
 	int		i, j;
 	int		step, dir, steps;
 
-	if (!((int)sv_player->v.flags & FL_ONGROUND))
+	if (!((int)ent->v.flags & FL_ONGROUND)) // QVR
 		return;
 
-	angleval = sv_player->v.angles[YAW] * M_PI*2 / 360;
+	angleval = ent->v.angles[YAW] * M_PI*2 / 360; // QVR
 	sinval = sin(angleval);
 	cosval = cos(angleval);
 
 	for (i=0 ; i<MAX_FORWARD ; i++)
 	{
-		top[0] = sv_player->v.origin[0] + cosval*(i+3)*12;
-		top[1] = sv_player->v.origin[1] + sinval*(i+3)*12;
-		top[2] = sv_player->v.origin[2] + sv_player->v.view_ofs[2];
+		top[0] = ent->v.origin[0] + cosval*(i+3)*12; // QVR
+		top[1] = ent->v.origin[1] + sinval*(i+3)*12; // QVR
+		top[2] = ent->v.origin[2] + ent->v.view_ofs[2]; // QVR
 
 		bottom[0] = top[0];
 		bottom[1] = top[1];
 		bottom[2] = top[2] - 160;
 
-		tr = SV_Move (top, vec3_origin, vec3_origin, bottom, 1, sv_player);
+		tr = SV_Move (top, vec3_origin, vec3_origin, bottom, 1, ent); // QVR
 		if (tr.allsolid)
 			return;	// looking at a wall, leave ideal the way is was
 
@@ -127,13 +127,13 @@ void SV_SetIdealPitch (void)
 
 	if (!dir)
 	{
-		sv_player->v.idealpitch = 0;
+		ent->v.idealpitch = 0; // QVR
 		return;
 	}
 
 	if (steps < 2)
 		return;
-	sv_player->v.idealpitch = -dir * sv_idealpitchscale.value;
+	ent->v.idealpitch = -dir * sv_idealpitchscale.value; // QVR
 }
 
 

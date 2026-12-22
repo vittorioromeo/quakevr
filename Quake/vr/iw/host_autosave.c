@@ -101,7 +101,7 @@ static void Host_CheckCoopAutosave (void)
 
 	if (sv.autosave.level_started || !sv_autosave.value || deathmatch.value || !coop.value || qcvm->time < 2.5)
 		return;
-	if (!Cvar_VariableValue ("vr_autosave_level_start") || !VR_AutosaveAllowed (sv.name) || VR_RunIronman () ||
+	if (!Cvar_VariableValue ("vr_autosave_level_start") || !VR_AutosaveAllowed (sv.name) || VR_RunIronman () || VR_ArenaNoSave () ||
 		COM_PrepareRun ())
 	{
 		sv.autosave.level_started = true;

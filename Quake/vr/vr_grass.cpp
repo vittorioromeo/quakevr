@@ -3181,20 +3181,50 @@ void fillDlights(GrassUbo& ubo)
 {
     const glm::vec3 camPos  = portals::cameraOrigin();
     const float     maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
-    int             dlCount = 0;
-    for (int i = 0; i < MAX_DLIGHTS && dlCount < GRASS_MAX_DLIGHTS; ++i)
+    // The lights that reach the live grass, in their slots' order; past GRASS_MAX_DLIGHTS of them the one that starts
+    // farthest from the camera gives its place up (`gap`: from the camera to its sphere).
+    int   slots[GRASS_MAX_DLIGHTS];
+    float gap[GRASS_MAX_DLIGHTS];
+    int   near = 0;
+    for (int i = 0; i < MAX_DLIGHTS; ++i)
     {
         const dlight_t& dl = cl_dlights[i];
         if (dl.die < cl.time || dl.radius <= 1.f)
         {
             continue;
         }
-        const glm::vec3 p{dl.origin[0], dl.origin[1], dl.origin[2]};
-        const glm::vec3 d = p - camPos;
+        const glm::vec3 d = glm::vec3{dl.origin[0], dl.origin[1], dl.origin[2]} - camPos;
         if (glm::dot(d, d) > (maxDist + dl.radius) * (maxDist + dl.radius))
         {
             continue;
         }
+        const float g = glm::length(d) - dl.radius;
+        if (near == GRASS_MAX_DLIGHTS)
+        {
+            int far = 0;
+            for (int k = 1; k < near; ++k)
+            {
+                far = gap[k] > gap[far] ? k : far;
+            }
+            if (g >= gap[far])
+            {
+                continue;
+            }
+            for (int k = far + 1; k < near; ++k)
+            {
+                slots[k - 1] = slots[k];
+                gap[k - 1]   = gap[k];
+            }
+            --near;
+        }
+        slots[near] = i;
+        gap[near++] = g;
+    }
+    for (int dlCount = 0; dlCount < near; ++dlCount)
+    {
+        const int       i  = slots[dlCount];
+        const dlight_t& dl = cl_dlights[i];
+        const glm::vec3 p{dl.origin[0], dl.origin[1], dl.origin[2]};
         // Its cone and shadow as the world gets them (a spot light, the flashlight, lights only its cone)
         gpulight_t gpu{};
         VR_DlightShadow(i, &gpu);
@@ -3204,9 +3234,8 @@ void fillDlights(GrassUbo& ubo)
         ubo.dlightShadow[dlCount] = lighting::shadowAtlasTexture() != 0
                                         ? glm::vec4{gpu.shadow[0], gpu.shadow[1], gpu.shadow[2], gpu.shadow2[0]}
                                         : glm::vec4{0.f};
-        ++dlCount;
     }
-    ubo.params2.x = static_cast<float>(dlCount);
+    ubo.params2.x = static_cast<float>(near);
 }
 
 // ---- The textures' marks (grassmarks; the Texture Tweaks window) --------------------------------------------------

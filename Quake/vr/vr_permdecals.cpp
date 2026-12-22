@@ -78,6 +78,111 @@ struct Layout
     za::U16   across = 0, down = 0; // its pages (0: none)
 };
 
+// A face of the carved world's pieces with pages of its own (pieceFace), in world space.
+struct PieceFace
+{
+    int                   slot = -1, k = 0; // the GPU slot that holds it (vr_brush_upload.cpp), which of its faces
+    za::Vector<glm::vec3> poly;
+    glm::vec3             normal{0.f}, middle{0.f}, lo{0.f}, hi{0.f};
+    Layout                l;
+};
+// Pages of the table in a row.
+struct PageRange
+{
+    za::U32 first = 0, count = 0;
+};
+// The table's pages kept for them after the world's (a fight's craters: a few thousand; past it their marks stay live).
+constexpr za::U32 piecePages = 65536;
+
+// Boxes by the cells they reach (hashed), to look through only those near a place: a box is in each of its cells' lists;
+// forNear visits it once (in the lowest cell it and the place share). `loOf(i)`: the low corner it was added with.
+struct BoxGrid
+{
+    static constexpr float     cell = 128.f;
+    static constexpr za::SizeT size = 1024; // lists (a power of two)
+    za::Vector<za::U32>        lists[size];
+
+    [[nodiscard]] static glm::ivec3 cellOf(const glm::vec3& p)
+    {
+        return glm::ivec3{glm::floor(p / cell)};
+    }
+    [[nodiscard]] za::Vector<za::U32>& at(const glm::ivec3& c)
+    {
+        return lists[(static_cast<za::U32>(c.x) * 73856093u ^ static_cast<za::U32>(c.y) * 19349663u ^
+                      static_cast<za::U32>(c.z) * 83492791u) &
+                     (size - 1)];
+    }
+    template <class Fn>
+    void cells(const glm::vec3& lo, const glm::vec3& hi, Fn&& fn)
+    {
+        const glm::ivec3 a = cellOf(lo), b = cellOf(hi);
+        for (int z = a.z; z <= b.z; z++)
+        {
+            for (int y = a.y; y <= b.y; y++)
+            {
+                for (int x = a.x; x <= b.x; x++)
+                {
+                    fn(glm::ivec3{x, y, z});
+                }
+            }
+        }
+    }
+    void add(za::U32 i, const glm::vec3& lo, const glm::vec3& hi)
+    {
+        cells(lo,
+              hi,
+              [&](const glm::ivec3& c)
+        {
+            za::Vector<za::U32>& l = at(c);
+            if (l.empty() || l.back() != i) // (two of its cells in one list)
+            {
+                l.pushBack(i);
+            }
+        });
+    }
+    void remove(za::U32 i, const glm::vec3& lo, const glm::vec3& hi)
+    {
+        cells(lo,
+              hi,
+              [&](const glm::ivec3& c)
+        {
+            za::Vector<za::U32>& l = at(c);
+            for (za::SizeT k = 0; k < l.size(); k++)
+            {
+                if (l[k] == i)
+                {
+                    l.eraseAt(k);
+                    break;
+                }
+            }
+        });
+    }
+    template <class LoOf, class Fn>
+    void forNear(const glm::vec3& lo, const glm::vec3& hi, LoOf&& loOf, Fn&& fn)
+    {
+        const glm::ivec3 first = cellOf(lo);
+        cells(lo,
+              hi,
+              [&](const glm::ivec3& c)
+        {
+            for (const za::U32 i : at(c))
+            {
+                if (c == glm::max(first, cellOf(loOf(i))))
+                {
+                    fn(i);
+                }
+            }
+        });
+    }
+    void clear()
+    {
+        for (za::Vector<za::U32>& l : lists)
+        {
+            l.clear();
+        }
+    }
+};
+
 // The map laid out (the main thread's): made with the brush models' vertex buffer (VR_PermDecalsLayout), kept while
 // the same map is loaded again with the same density.
 struct MapLayout
@@ -89,6 +194,12 @@ struct MapLayout
     za::Vector<Layout>          faces;     // by the world model's surface index (its brush models' too)
     za::Vector<za::U32>         table;     // each page's slot + 1 (0: none)
     za::Vector<const qmodel_t*> submodels; // by number (*n)
+    za::Vector<PieceFace>       pieces;    // (slot -1: free, in piecesFree)
+    za::Vector<za::U32>         piecesFree;
+    za::Vector<za::Vector<int>> bySlot;    // a GPU slot's pieces, by its faces (-1: none)
+    BoxGrid                     pieceGrid; // the pieces in use
+    BoxGrid                     stampGrid; // the kept marks (stamps) on the world, by their boxes
+    za::Vector<PageRange>       pieceFree; // of the pieces' pages, in order, never two that touch
 };
 MapLayout map;
 
@@ -114,7 +225,8 @@ struct Atlas
     int                 textureSize = 0, textureLayers = 0; // the texture's
     za::SizeT           perLayer = 0;
     za::Vector<Slot>    slots;
-    za::Vector<za::U32> free;                             // free slots, the last taken first
+    za::Vector<za::U32> free;  // free slots, the last taken first
+    za::Vector<za::U32> freed; // given back since the last flush (what is queued for them drawn first): free after it
     za::U32             oldest = noSlot, newest = noSlot; // the slots in use, baked least and most recently
     za::U32             serial = 1; // flushes so far: a slot baked since the last is not given up (its bake is pending)
 };
@@ -156,7 +268,7 @@ struct Pending
 Pending pending;
 bool    bloodBaked = false; // anyBlood
 
-// What was baked, for the saves (in its model's space); the newest last.
+// What was baked, for the saves (in its model's space); the newest last (map.stampGrid: the world's).
 za::Vector<Stamp> stamps;
 
 // Marks on brush models (doors, lifts) that show later (the gore's flying blood: vr_decals.cpp's delay), in their
@@ -320,6 +432,7 @@ void freeAllSlots(int layers)
     atlas.layers = layers;
     atlas.slots.assign(atlas.perLayer * static_cast<za::SizeT>(layers), Slot{});
     atlas.free.clear();
+    atlas.freed.clear();
     for (za::SizeT i = atlas.slots.size(); i-- > 0;)
     {
         atlas.free.pushBack(static_cast<za::U32>(i));
@@ -493,6 +606,7 @@ void quad(int slot, int px, int py, const Layout& l, const Stamp& s, const Frame
 // near the face's plane, its rectangle over the face: as vr_decals.cpp's clipToWorld lays the live marks). True if it
 // lies on it, even with its pages' slots all dropped (the atlas full: the stamp still kept, for the saves). `dry`: only
 // whether it lies on it, nothing baked.
+bool bakePolygon(const Layout& l, const Stamp& s, const Frame& f, bool dry);
 bool bakeFace(const qmodel_t* m, int index, const Stamp& s, const Frame& f, bool dry)
 {
     if (index < 0 || index >= static_cast<int>(map.faces.size()))
@@ -517,8 +631,7 @@ bool bakeFace(const qmodel_t* m, int index, const Stamp& s, const Frame& f, bool
     {
         return false;
     }
-    za::Vector<glm::vec3>& poly    = permdecalsScratch.poly;
-    za::Vector<glm::vec3>& clipped = permdecalsScratch.clipped;
+    za::Vector<glm::vec3>& poly = permdecalsScratch.poly;
     poly.clear();
     for (int e = 0; e < surf.numedges; e++)
     {
@@ -527,6 +640,26 @@ bool bakeFace(const qmodel_t* m, int index, const Stamp& s, const Frame& f, bool
         const float*       p  = m->vertexes[vi].position;
         poly.pushBack({p[0], p[1], p[2]});
     }
+    return bakePolygon(l, s, f, dry);
+}
+
+// ... on a carved piece's face with pages of its own.
+bool bakePiece(const PieceFace& p, const Stamp& s, const Frame& f)
+{
+    if (glm::any(glm::lessThan(p.hi, f.lo)) || glm::any(glm::greaterThan(p.lo, f.hi)) ||
+        glm::dot(p.normal, s.normal) < 0.5f || za::fabs(glm::dot(s.centre - p.middle, p.normal)) > s.depth)
+    {
+        return false;
+    }
+    permdecalsScratch.poly = p.poly;
+    return bakePolygon(p.l, s, f, false);
+}
+
+// The scratch polygon (the face laid out as `l`) cut to mark `s` and baked into the pages it reaches.
+bool bakePolygon(const Layout& l, const Stamp& s, const Frame& f, bool dry)
+{
+    za::Vector<glm::vec3>& poly    = permdecalsScratch.poly;
+    za::Vector<glm::vec3>& clipped = permdecalsScratch.clipped;
     for (int k = 0; k < 4 && poly.size() >= 3; k++)
     {
         clipPolygon(poly, f.sideNormal[k], f.sideDist[k], clipped);
@@ -620,6 +753,12 @@ int bakeOn(const Stamp& s, bool dry = false)
                 faces += bakeFace(world, static_cast<int>(node->firstsurface + i), s, f, dry);
             }
         }
+        if (!dry)
+        {
+            map.pieceGrid.forNear(f.lo, f.hi, [](za::U32 i) { return map.pieces[i].lo; }, [&](za::U32 i) {
+                faces += bakePiece(map.pieces[i], s, f);
+            });
+        }
         return faces;
     }
     if (s.model < 0 || s.model >= static_cast<int>(map.submodels.size()) || !map.submodels[static_cast<za::SizeT>(s.model)])
@@ -639,13 +778,32 @@ void bakeStamp(const Stamp& s)
     (void)bakeOn(s);
 }
 
+[[nodiscard]] glm::vec3 reachOf(const Stamp& s)
+{
+    return glm::abs(s.u) + glm::abs(s.v) + glm::abs(s.normal) * s.depth;
+}
+
+void gridStamp(za::SizeT i)
+{
+    if (const Stamp& s = stamps[i]; s.model == 0)
+    {
+        map.stampGrid.add(static_cast<za::U32>(i), s.centre - reachOf(s), s.centre + reachOf(s));
+    }
+}
+
 void keep(const Stamp& s)
 {
     if (stamps.size() >= stampsMax)
     {
         stamps.erase(stamps.begin(), stamps.begin() + stampsMax / 8);
+        map.stampGrid.clear();
+        for (za::SizeT i = 0; i < stamps.size(); i++)
+        {
+            gridStamp(i);
+        }
     }
     stamps.pushBack(s);
+    gridStamp(stamps.size() - 1);
     counts.stamps++;
 }
 
@@ -1213,9 +1371,18 @@ void flush(unsigned decalAtlas)
     }
     const bool draws = anyIn(pending.quads) || anyIn(pending.bloodQuads) || anyIn(pending.clears);
     const bool textureOld = atlas.layers > 0 && (atlas.textureSize != atlas.size || atlas.textureLayers != atlas.layers);
+    const auto drawn = [] // (nothing queued any more for the slots given back)
+    {
+        for (const za::U32 slot : atlas.freed)
+        {
+            atlas.free.pushBack(slot);
+        }
+        atlas.freed.clear();
+        atlas.serial++;
+    };
     if (atlas.layers == 0 || (!draws && !textureOld && pending.table.empty() && !pending.tableAll))
     {
-        atlas.serial++;
+        drawn();
         return;
     }
     QVR_GPU_PROFILE("permanent decals bake");
@@ -1311,7 +1478,7 @@ void flush(unsigned decalAtlas)
         v.clear();
     }
     pending.quadCount = 0;
-    atlas.serial++;
+    drawn();
     const double ms = static_cast<double>(za::Clock::nowNanoseconds() - started) / 1e6;
     counts.worstMs  = za::max(counts.worstMs, ms);
     counts.slowFlushes += ms > 0.5;
@@ -1330,6 +1497,7 @@ void bind()
 void clear()
 {
     stamps.clear();
+    map.stampGrid.clear();
     waiting.clear();
     counts     = Counts{};
     bloodBaked = false;
@@ -1413,6 +1581,284 @@ int worldSurfaceForFace(const glm::vec3& worldCentre, const glm::vec3& normal)
     return best;
 }
 
+namespace
+{
+
+// Whether `poly` (on its plane) lies within world surface `worldSurf`.
+[[nodiscard]] bool worldSurfaceHolds(int worldSurf, const za::Vector<glm::vec3>& poly)
+{
+    if (!laidOut() || worldSurf < 0 || worldSurf >= static_cast<int>(map.faces.size()))
+    {
+        return false;
+    }
+    const qmodel_t*   m      = map.model;
+    const msurface_t& surf   = m->surfaces[worldSurf];
+    const glm::vec3   n      = geom::vec(surf.plane->normal);
+    const auto        corner = [&](int e)
+    {
+        const int se = m->surfedges[surf.firstedge + e % surf.numedges];
+        return geom::vec(m->vertexes[se >= 0 ? m->edges[se].v[0] : m->edges[-se].v[1]].position);
+    };
+    glm::vec3 middle{0.f};
+    for (int e = 0; e < surf.numedges; e++)
+    {
+        middle += corner(e) / static_cast<float>(surf.numedges);
+    }
+    for (int e = 0; e < surf.numedges; e++)
+    {
+        const glm::vec3 a    = corner(e);
+        glm::vec3       side = glm::cross(n, corner(e + 1) - a); // in the plane, across the edge
+        const float     len  = glm::length(side);
+        if (len < 1e-3f)
+        {
+            continue;
+        }
+        side *= (glm::dot(middle - a, side) < 0.f ? -1.f : 1.f) / len; // (inwards)
+        for (const glm::vec3& p : poly)
+        {
+            if (glm::dot(p - a, side) < -0.25f)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+[[nodiscard]] glm::vec3 middleOf(const za::Vector<glm::vec3>& poly)
+{
+    glm::vec3 middle{0.f};
+    for (const glm::vec3& p : poly)
+    {
+        middle += p / static_cast<float>(poly.size());
+    }
+    return middle;
+}
+
+// `count` of the pieces' pages in a row; false: none left so long.
+[[nodiscard]] bool takePages(za::U32 count, za::U32& first)
+{
+    for (za::SizeT i = 0; i < map.pieceFree.size(); i++)
+    {
+        PageRange& r = map.pieceFree[i];
+        if (r.count < count)
+        {
+            continue;
+        }
+        first = r.first;
+        r.first += count;
+        r.count -= count;
+        if (r.count == 0)
+        {
+            map.pieceFree.eraseAt(i);
+        }
+        return true;
+    }
+    return false;
+}
+
+// ... given back, their slots with them.
+void givePages(za::U32 first, za::U32 count)
+{
+    for (za::U32 page = first; page < first + count; page++)
+    {
+        const za::U32 e = map.table[page];
+        if (e == 0)
+        {
+            continue;
+        }
+        unlink(e - 1);
+        atlas.slots[e - 1] = Slot{};
+        atlas.freed.pushBack(e - 1);
+        map.table[page] = 0;
+        tableChanged(page);
+    }
+    za::SizeT i = 0;
+    while (i < map.pieceFree.size() && map.pieceFree[i].first < first)
+    {
+        i++;
+    }
+    const bool before = i > 0 && map.pieceFree[i - 1].first + map.pieceFree[i - 1].count == first;
+    const bool after  = i < map.pieceFree.size() && first + count == map.pieceFree[i].first;
+    if (before)
+    {
+        map.pieceFree[i - 1].count += count + (after ? map.pieceFree[i].count : 0u);
+        if (after)
+        {
+            map.pieceFree.eraseAt(i);
+        }
+    }
+    else if (after)
+    {
+        map.pieceFree[i].first = first;
+        map.pieceFree[i].count += count;
+    }
+    else
+    {
+        map.pieceFree.pushBack({});
+        for (za::SizeT j = map.pieceFree.size() - 1; j > i; j--)
+        {
+            map.pieceFree[j] = map.pieceFree[j - 1];
+        }
+        map.pieceFree[i] = {first, count};
+    }
+}
+
+void releaseFace(int i)
+{
+    PieceFace& p = map.pieces[static_cast<za::SizeT>(i)];
+    givePages(p.l.table, static_cast<za::U32>(p.l.across) * p.l.down);
+    map.pieceGrid.remove(static_cast<za::U32>(i), p.lo, p.hi);
+    map.bySlot[static_cast<za::SizeT>(p.slot)][static_cast<za::SizeT>(p.k)] = -1;
+    p.slot                                                                  = -1;
+    map.piecesFree.pushBack(static_cast<za::U32>(i));
+}
+
+void vertexOn(const Layout& l, const glm::vec3& p, float out[4])
+{
+    out[0] = (glm::dot(p, l.t) - l.t0) / map.density;
+    out[1] = (glm::dot(p, l.b) - l.b0) / map.density;
+    out[2] = static_cast<float>(l.table);
+    out[3] = static_cast<float>(l.across) + static_cast<float>(l.down) * static_cast<float>(pagesDown);
+}
+
+} // namespace
+
+int pieceFace(int slot, int k, const za::Vector<glm::vec3>& poly, const glm::vec3& normal, int worldSurf)
+{
+    if (!laidOut() || poly.size() < 3 || slot < 0 || k < 0 || !ensureAtlas())
+    {
+        return -1;
+    }
+    if (map.bySlot.size() <= static_cast<za::SizeT>(slot))
+    {
+        map.bySlot.resize(static_cast<za::SizeT>(slot) + 1);
+    }
+    za::Vector<int>& faces = map.bySlot[static_cast<za::SizeT>(slot)];
+    if (faces.size() <= static_cast<za::SizeT>(k))
+    {
+        faces.resize(static_cast<za::SizeT>(k) + 1, -1);
+    }
+    const bool held = worldSurfaceHolds(worldSurf, poly);
+    if (const int i = faces[static_cast<za::SizeT>(k)]; i >= 0)
+    {
+        const PieceFace& p    = map.pieces[static_cast<za::SizeT>(i)];
+        bool             same = !held && p.poly.size() == poly.size();
+        for (za::SizeT c = 0; same && c < poly.size(); c++)
+        {
+            same = p.poly[c] == poly[c];
+        }
+        if (same)
+        {
+            return i; // (uploaded again as it was: its light)
+        }
+        releaseFace(i);
+    }
+    if (held)
+    {
+        return -1;
+    }
+    PieceFace p;
+    p.slot   = slot;
+    p.k      = k;
+    p.poly   = poly;
+    p.normal = normal;
+    p.middle = middleOf(poly);
+    p.lo = p.hi = poly[0];
+    Layout& l   = p.l;
+    l.t         = glm::normalize(
+        glm::cross(normal, za::fabs(normal.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{0.f, 1.f, 0.f}));
+    l.b      = glm::cross(normal, l.t);
+    float t1 = -1e30f, b1 = -1e30f;
+    l.t0 = l.b0 = 1e30f;
+    for (const glm::vec3& c : poly)
+    {
+        p.lo = glm::min(p.lo, c);
+        p.hi = glm::max(p.hi, c);
+        l.t0 = za::min(l.t0, glm::dot(c, l.t));
+        t1   = za::max(t1, glm::dot(c, l.t));
+        l.b0 = za::min(l.b0, glm::dot(c, l.b));
+        b1   = za::max(b1, glm::dot(c, l.b));
+    }
+    const int across = za::max(1, static_cast<int>(za::ceil((t1 - l.t0) / map.density / pageTexels - 1e-4f)));
+    const int down   = za::max(1, static_cast<int>(za::ceil((b1 - l.b0) / map.density / pageTexels - 1e-4f)));
+    if (across >= pagesDown || down >= pagesDown ||
+        !takePages(static_cast<za::U32>(across) * static_cast<za::U32>(down), l.table))
+    {
+        return -1;
+    }
+    l.origin   = normal * glm::dot(poly[0], normal) + l.t * l.t0 + l.b * l.b0;
+    l.across   = static_cast<za::U16>(across);
+    l.down     = static_cast<za::U16>(down);
+    za::U32 at = 0;
+    if (map.piecesFree.empty())
+    {
+        at = static_cast<za::U32>(map.pieces.size());
+        map.pieces.pushBack(ZA_MOVE(p));
+    }
+    else
+    {
+        at = map.piecesFree.back();
+        map.piecesFree.popBack();
+        map.pieces[at] = ZA_MOVE(p);
+    }
+    const PieceFace& made            = map.pieces[at];
+    faces[static_cast<za::SizeT>(k)] = static_cast<int>(at);
+    map.pieceGrid.add(at, made.lo, made.hi);
+    // The marks kept that lie in its plane, as they lay on what it was cut from (not old blood on fresh rock).
+    map.stampGrid.forNear(made.lo,
+                          made.hi,
+                          [](za::U32 i) { return stamps[i].centre - reachOf(stamps[i]); },
+                          [&](za::U32 i)
+    {
+        const Stamp& st = stamps[i];
+        Frame        f;
+        if (za::fabs(glm::dot(st.centre - made.middle, made.normal)) < 1.f &&
+            glm::dot(st.normal, made.normal) > 0.98f && frameOf(st, f))
+        {
+            (void)bakePiece(made, st, f);
+        }
+    });
+    return static_cast<int>(at);
+}
+
+void vertexForPieceFace(int face, const glm::vec3& worldPos, float out[4])
+{
+    vertexOn(map.pieces[static_cast<za::SizeT>(face)].l, worldPos, out);
+}
+
+void releasePiece(int slot, int first)
+{
+    if (slot < 0 || static_cast<za::SizeT>(slot) >= map.bySlot.size())
+    {
+        return;
+    }
+    const za::Vector<int>& faces = map.bySlot[static_cast<za::SizeT>(slot)];
+    for (za::SizeT k = static_cast<za::SizeT>(first); k < faces.size(); k++)
+    {
+        if (faces[k] >= 0)
+        {
+            releaseFace(faces[k]);
+        }
+    }
+}
+
+bool pieceFaceShows(const za::Vector<glm::vec3>& poly, const glm::vec3& normal)
+{
+    const glm::vec3 middle = middleOf(poly);
+    bool            own    = false;
+    map.pieceGrid.forNear(middle - glm::vec3{0.05f},
+                          middle + glm::vec3{0.05f},
+                          [](za::U32 i) { return map.pieces[i].lo; },
+                          [&](za::U32 i)
+    {
+        const PieceFace& p = map.pieces[i];
+        own                = own || (glm::dot(p.normal, normal) > 0.999f &&
+                                     glm::all(glm::lessThan(glm::abs(p.middle - middle), glm::vec3{0.05f})));
+    });
+    return own || worldSurfaceHolds(worldSurfaceForFace(middle, normal), poly);
+}
+
 void vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4])
 {
     out[0] = out[1] = out[2] = out[3] = 0.f;
@@ -1425,10 +1871,7 @@ void vertexForWorldSurface(int worldSurf, const glm::vec3& worldPos, float out[4
     {
         return;
     }
-    out[0] = (glm::dot(worldPos, l.t) - l.t0) / map.density;
-    out[1] = (glm::dot(worldPos, l.b) - l.b0) / map.density;
-    out[2] = static_cast<float>(l.table);
-    out[3] = static_cast<float>(l.across) + static_cast<float>(l.down) * static_cast<float>(pagesDown);
+    vertexOn(l, worldPos, out);
 }
 
 // decalring: the page table buffer bind() binds read back (waiting for the GPU) and compared with the CPU's table, as
@@ -1674,8 +2117,17 @@ extern "C" void VR_PermDecalsLayout(void)
     saves.mapLoads++; // (a saved game's marks wait for its map: restore)
     if (map.model == m && map.surfaces == m->numsurfaces && map.density == density && !ZA_STRCMP(map.name, m->name))
     {
+        for (za::SizeT slot = 0; slot < map.bySlot.size(); slot++)
+        {
+            releasePiece(static_cast<int>(slot)); // (the world whole again: the pieces' slots are written anew)
+        }
         return;
     }
+    map.pieces.clear();
+    map.piecesFree.clear();
+    map.bySlot.clear();
+    map.pieceGrid.clear();
+    map.pieceFree.clear();
     q_strlcpy(map.name, m->name, sizeof(map.name));
     map.model    = m;
     map.surfaces = m->numsurfaces;
@@ -1741,7 +2193,13 @@ extern "C" void VR_PermDecalsLayout(void)
         l.down    = static_cast<za::U16>(down);
         map.table.resize(map.table.size() + static_cast<za::SizeT>(across) * static_cast<za::SizeT>(down), 0u);
     }
+    if (map.table.size() + piecePages <= tableMax)
+    {
+        map.pieceFree.pushBack({static_cast<za::U32>(map.table.size()), piecePages});
+        map.table.resize(map.table.size() + piecePages, 0u);
+    }
     stamps.clear();
+    map.stampGrid.clear();
     waiting.clear();
     counts     = Counts{};
     bloodBaked = false;

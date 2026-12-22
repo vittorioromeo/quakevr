@@ -729,10 +729,9 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
                          (1.f - climbing.weight) * (1.f - ropeHang());
     gait.legWorld      = legWorld;
     const bool walking = ground && rawSpeed > 0.3f && vr_body_walk.value;
-    // (terrainik) ikGrounded already includes groundGrace hysteresis for slope/stair micro-flickers; never keep gait
-    // running into a genuine jump launch.
-    const bool flicker = false;
-    gait.stopping      = false; // (set below while finishing the step)
+    // (terrainik) ikGrounded already includes groundGrace hysteresis for slope/stair micro-flickers; the gait never
+    // runs on into a genuine jump launch.
+    gait.stopping = false; // (set below while finishing the step)
 
     const float ease    = 1.f - za::exp(-8.f * dt);
     const float airEase = 1.f - za::exp(-(ground ? 16.f : 14.f) * dt);
@@ -747,7 +746,7 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
         const float stroke = za::clamp(vr_flat_crawl_stride.value, 0.1f, 6.f);
         gait.crawlPhase = za::fmod(gait.crawlPhase + rawSpeed / stroke * dt * glm::two_pi<float>(), glm::two_pi<float>());
     }
-    if (walking || flicker)
+    if (walking)
     {
         // (gaitfix) Smooth gait.dir (by angle, so 180-deg reversals never stall at an antiparallel fixed point)
         // and gait.speed so WASD/diagonal/stair velocity jitter never shakes the swing target.
@@ -803,11 +802,11 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
         gait.legsBlend = 0.f;
         gait.drop      = 0.f;
     }
-    else if ((!ground && !flicker) || !vr_body_walk.value)
+    else if (!ground || !vr_body_walk.value)
     {
         gait.legs = 0.f; // (in the air: the feet tuck under the body; landing, the cycle starts again from them)
     }
-    else if (!walking && !flicker && gait.legs > 0.f)
+    else if (!walking && gait.legs > 0.f)
     {
         // Stopped: the swinging foot finishes its step (to under the body: the stance's ground shrinks with the speed),
         // then both stand where they are (updateStance). (gemrev4: a planted foot stays down -- gaitFoot, Gait::stopping

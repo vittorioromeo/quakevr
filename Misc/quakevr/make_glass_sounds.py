@@ -12,7 +12,7 @@
 #       418194  "Hard Glass Impact", deleted_user_3656686           https://freesound.org/people/deleted_user_3656686/sounds/418194/
 #       608677  "Small Crack", eben-frostey                         https://freesound.org/people/eben-frostey/sounds/608677/
 #       778608  "Glass_Shards_Impact_05", BlondPanda               https://freesound.org/people/BlondPanda/sounds/778608/
-#   breaks (his picks from review/glasssounds, 2026-12-18: break1 and break3 were the runners-up)
+#   breaks (his picks from qvr-kit/review/repo_review/glasssounds, 2026-12-18: break1 and break3 were the runners-up)
 #       126465  "lightbulb_smash.wav", pillonoise                  https://freesound.org/people/pillonoise/sounds/126465/
 #       558969  "Fluorescent Lightbulb Break.wav", sandb1ns         https://freesound.org/people/sandb1ns/sounds/558969/
 #       365097  "Fluorescent Bulb Drop_Empty Room.wav", filmsndfx   https://freesound.org/people/filmsndfx/sounds/365097/

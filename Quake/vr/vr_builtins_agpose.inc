@@ -2192,7 +2192,7 @@ bool agShieldSend(edict_t* g, edict_t* p, edict_t* pL, int sendFl, float& stretc
 // VR_AGP_Pose. False: left to QuakeC (nothing done).
 [[nodiscard]] bool agPose(edict_t* g, edict_t* p)
 {
-    if (AG(vr_agp_quiet) != 0.f || ACV(vr_agrunt_debug) >= 2 || AG(vr_agk_test_hold) != 0.f || vr_agposesend.value == 0.f)
+    if (AG(vr_agp_quiet) != 0.f || ACV(vr_agrunt_debug) >= 2 || AG(vr_agk_test_hold) != 0.f)
     {
         return false;
     }

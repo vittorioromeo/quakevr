@@ -1300,9 +1300,13 @@ bool view::heldWeaponLine(int hand, glm::vec3& handle, glm::vec3& tip)
 
 bool view::heldWeaponPoint(int hand, float fraction, float cm, glm::vec3& out)
 {
+    if (hand < 0 || hand > 1)
+    {
+        return false;
+    }
     const view::ViewEntity& w    = entities().weapon[hand];
     const int               slot = weapons::slotForModel(w.ent.model);
-    if (hand < 0 || hand > 1 || !w.ent.model || w.ent.model->type != mod_alias || slot < 0 || slot == weapons::fistSlot())
+    if (!w.ent.model || w.ent.model->type != mod_alias || slot < 0 || slot == weapons::fistSlot())
     {
         return false;
     }
@@ -4381,7 +4385,8 @@ namespace
 }
 
 // Quad damage: electric arcs crawling over the hands and forearms, reshaped every frame (the same
-// in both eyes); now and then a longer one jumps between the fingers and the elbow (vr_shock.cpp).
+// in both eyes); now and then a longer one jumps between the fingers and the elbow (vr_shock.cpp). With the body off
+// (vr_body_mode 0) on the hands drawn, alone.
 void quadArcs(const hands::State& s)
 {
     int& lastFrame = oncePerFrame().quadArcs;
@@ -4389,8 +4394,21 @@ void quadArcs(const hands::State& s)
     {
         return; // once per frame, however often the view is set up
     }
-    lastFrame = host_framecount;
-    shock::armArcs(s, static_cast<unsigned>(host_framecount) * 2654435761u, 5, 0.2f);
+    lastFrame           = host_framecount;
+    const unsigned seed = static_cast<unsigned>(host_framecount) * 2654435761u;
+    if (entities().body.visible)
+    {
+        shock::armArcs(s, seed, 5, 0.2f);
+        return;
+    }
+    for (int hand = 0; hand < 2; hand++)
+    {
+        if (entities().hand[hand].visible)
+        {
+            const avatar::HandPose hp = drawnHand(s, hand);
+            shock::bareHandArcs(hp.wrist, hp.forward, seed + static_cast<unsigned>(hand) * 0x5bd1e995u, 5, 0.2f);
+        }
+    }
 }
 
 // The four body skins are the armour states. Wounds use the dynamic overlay.
@@ -4408,7 +4426,7 @@ namespace
 qvr::view::PowerupLook viewLookOf(int items); // (below)
 } // namespace
 
-void showPlayerState(view::ViewEntity& ve, const hands::State& s)
+void showPlayerState(view::ViewEntity& ve, const hands::State&)
 {
     ve.ent.skinnum = vr_body_state.value ? armorWorn() : 0;
 
@@ -4431,14 +4449,10 @@ void showPlayerState(view::ViewEntity& ve, const hands::State& s)
         ve.lightMultiply = true;
         ve.lightMod      = glm::vec3{0.8f, 1.25f, 0.8f};
     }
-    const qvr::view::PowerupLook look = viewLookOf(cl.items & (IT_INVISIBILITY | IT_QUAD)); // (the ring's fade, Quad's arcs)
+    const qvr::view::PowerupLook look = viewLookOf(cl.items & IT_INVISIBILITY); // (the ring's fade)
     if (look.alpha < 1.f)
     {
         ve.ent.alpha = ENTALPHA_ENCODE(look.alpha);
-    }
-    if (look.arcs)
-    {
-        quadArcs(s);
     }
 }
 
@@ -4545,6 +4559,10 @@ void powerupGlow(const hands::State& s)
     const bool              can = cl.stats[STAT_HEALTH] > 0 && !cl.intermission && s.valid && !deathview::immersive();
     qvr::view::PowerupLook& g   = powerupGlowState();
     g                           = can ? viewLookOf(cl.items) : qvr::view::PowerupLook{};
+    if (g.arcs)
+    {
+        quadArcs(s);
+    }
     for (int hand = 0; hand < 2; hand++) // (the body's own: Quake's blue quad and red pentagram lights round you, cl_main.c)
     {
         // (inside the hand: lights the world, not it)
@@ -7754,9 +7772,9 @@ extern "C" void VR_SetupViewEntities()
         bloodstream::frame(sharedOnce);
         stumpjet::frame(ctx, sharedOnce);    // the stumps' jets (vr_stumpjet.cpp)
         gorestrands::frame(ctx, sharedOnce); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
+        goresound::frame(ctx, sharedOnce); // the streams' splatter; each player's wet steps, gibs taken (vr_goresound.cpp)
         if (sharedOnce)
         {
-            goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
             grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
             weather::frame();     // the rain's shelter after a carve, its sounds (vr_weather.cpp)
             ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
@@ -7764,6 +7782,7 @@ extern "C" void VR_SetupViewEntities()
     }
     if (!sharedOnce)
     {
+        drips::frame(ctx, false, s.head); // (their own hands', body's and weapons')
         return;
     }
 
@@ -7784,8 +7803,8 @@ extern "C" void VR_SetupViewEntities()
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.
     QVR_PROFILE("view wounds");
     wounds::frame();
-    drips::frame(s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
-    playergore::frame();  // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
+    drips::frame(ctx, true, s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
+    playergore::frame();             // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
 }
 
 // vr_attach_report (vr_view_diag.cpp): every attachment drawn last frame, a line each, then the count (mp_test.py attach).

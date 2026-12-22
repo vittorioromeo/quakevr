@@ -1151,6 +1151,7 @@ struct World
         glm::vec3 bodyWas{0.f}; // ... and where that was kept last step (units)
     };
     za::Vector<RagdollGrab> ragdollGrabs;
+    double dragSwungAt[MAX_SCOREBOARD][2]{}; // when each player's hand last swung a held body (the game's time; 0: never)
     // A hand's blade held in a crate or a barrel by its handle (QC embedprophold; vr_box3d_ragparts.cpp, "A blade held
     // in a prop"): a ragdoll's handle hold (RagdollGrab::bladeHandle) on a prop's body.
     struct PropBlade

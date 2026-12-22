@@ -14,6 +14,7 @@ float ragdollaim (game::Ent, glm::vec3, float, glm::vec3, float, glm::vec3, glm:
 float ragdollpace (game::Ent, float, float);
 void WeaponIdentTest (int); // (weaponident_test.cpp: the tests only)
 void WeaponIdentLay (int);
+void VR_Boil_ChainTest (int); // (vr_rules_test.cpp: the tests only)
 void movetarget_f (game::Ent);
 void path_corner (game::Ent);
 void t_movetarget ();

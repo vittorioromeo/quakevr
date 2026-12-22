@@ -2396,6 +2396,22 @@ namespace
 // the liquids' volume and mesh (20-100 ms each map), the particles' atlas, the detail textures, the torch's shape, the
 // casings' model and sounds; the models' rig data, the reflections' world buffers, the guns' screen anchors and your
 // skin masks (archive/ROUND22.md "Frame spikes": each first use's frame, Tracy).
+
+// Sounds that nothing else loads before they are first heard, in a fight as likely as not: a file read each, and a wait
+// for the mix (0.8-1.6 ms on the PC). A sound stays for the session: only its first map loads them.
+void prepareLooseSounds()
+{
+    for (const char* name :
+         {"vr/flashlight_on.wav",     "vr/flashlight_off.wav",    "vr/flashlight_grab.wav", "vr/flashlight_flip.wav",
+          "vr/flashlight_attach.wav", "vr/flashlight_detach.wav", "vr/gadget_click_on.wav", "vr/gadget_click_off.wav",
+          "vr/gadget_tap.wav",        "vr/gadget_tap_on.wav",     "vr/glass_hit1.wav",      "vr/glass_hit2.wav",
+          "vr/glass_hit3.wav",        "vr/glass_break1.wav",      "vr/glass_break2.wav",    "vr/glass_break3.wav",
+          "vr/revspin_whoosh.wav",    "vr/revspin_catch.wav",     "vr/visor_boot.wav",      "vr/sync_beep.wav"})
+    {
+        (void)S_PrecacheSound(name);
+    }
+}
+
 struct PrewarmStep
 {
     const char* name;
@@ -2422,8 +2438,9 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"impact sounds", impacts::prepare}, // (the surfaces' hit sounds: made as they load)
     {"gore sounds", goresound::prepare},
     {"auto pump", autopump::prepare},
-    {"AD crossbow", adcrossbow::prepare},  // AD support: its next bolt's sound
-    {"Widowmaker", adweapons::prepare},    // AD support: its barrels' motor
+    {"AD crossbow", adcrossbow::prepare}, // AD support: its next bolt's sound
+    {"Widowmaker", adweapons::prepare},   // AD support: its barrels' motor
+    {"loose sounds", prepareLooseSounds}, // (the flashlight's, the gadget's, lamps' glass, the revolver's twirl, the visor's)
     {"slide sound", slidesound::prepare},  // flat-screen play's slide scrape (vr_slidesound.cpp)
     {"burning growth", burnfx::prepare},   // burning grass, moss and cobwebs: their crackle and whoosh (vr_burnfx.cpp)
     {"drill sounds", drillsound::prepare}, // the drill's motor and grind layers (vr_drillsound.cpp)
@@ -2485,11 +2502,33 @@ extern "C" void VR_NewMap()
 // The client's signon 3 (the server's spawn data in: the world texts, the stats): its next frame is still the loading
 // screen's, the one after draws the world. What that first frame did on first use, done here instead: the models'
 // occlusion bakes finished in the load taken in (their vertex buffers built again: ao::upload's, 17-35 ms).
+// The models the map's entities start with (seat 1's client: every seat's are the same), to dents::prepare.
+static void prepareFlesh()
+{
+    const clientseat_t* net = seat::netIfMade(0);
+    if (!net || !net->entities)
+    {
+        return;
+    }
+    za::Vector<const qmodel_t*> models;
+    for (int i = 1; i < net->cstate.num_entities; i++)
+    {
+        const int index = net->entities[i].baseline.modelindex;
+        if (index > 0 && index < MAX_MODELS)
+        {
+            models.pushBack(net->cstate.model_precache[index]);
+        }
+    }
+    dents::prepare(models);
+}
+
 extern "C" void VR_SignonPrewarm()
 {
     QVR_PROFILE("vr signon prewarm");
     ao::integrateFinished();
     VR_TimeMark("signon prewarm: occlusion bakes taken in");
+    prepareFlesh(); // (the first blow on each kind of monster)
+    VR_TimeMark("signon prewarm: the monsters' flesh");
     decals::prepareTranslucent(); // (the baselines are in: the map's translucent brush models known)
     VR_TimeMark("signon prewarm: translucent decal programs");
     view::prepareBodySkin(); // (deeppc2: 5-9 ms of the first frame drawn)
@@ -3093,6 +3132,7 @@ extern "C" void VR_ClientStopDownloads()
 
 extern "C" void VR_ClientShutdown()
 {
+    retro::shutdown(); // (an override edited just now written)
     waveeditor::shutdown();
     texstudio::shutdown(); // (the Texture Tweaks window: likewise)
     weatherstudio::shutdown();

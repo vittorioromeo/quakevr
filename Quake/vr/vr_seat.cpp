@@ -1158,7 +1158,8 @@ struct EffectsFed
 {
     EffectFed ring[effectsRemembered];
     int       next = 0;
-} effectsFed; // seat-shared: the shared effects' feed, across the seats
+    int       lost = 0; // those of this frame forgotten for newer ones: a later view may show them twice
+} effectsFed;           // seat-shared: the shared effects' feed, across the seats
 } // namespace
 
 extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const float* org)
@@ -1187,7 +1188,11 @@ extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const floa
     }
     EffectFed& slot = effectsFed.ring[effectsFed.next];
     effectsFed.next = (effectsFed.next + 1) % effectsRemembered;
-    slot            = EffectFed{kind, key, seat, host_framecount, {at[0], at[1], at[2]}};
+    if (slot.frame == host_framecount && effectsFed.lost++ % effectsRemembered == 0)
+    {
+        Con_DPrintf("split screen: over %d effects in a frame (%d forgotten so far)\n", effectsRemembered, effectsFed.lost);
+    }
+    slot = EffectFed{kind, key, seat, host_framecount, {at[0], at[1], at[2]}};
     return true;
 }
 

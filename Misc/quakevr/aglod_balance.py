@@ -1,4 +1,4 @@
-"""aglod_balance.py -- the armed humanoids' think LOD (vr_agrunt_think_lod) on against off in scripted fights: each
+"""aglod_balance.py -- the armed humanoids' think LOD (vr_agrunt_think_lod_frames 4) on against off (1) in scripted fights: each
 scenario and seed run twice, LOD off then on, vr_agrunt_test 235's census read from each (QC/vr_armedgrunt_lod_test.qc:
 over 30 s the damage the player took, the frames he was hit in, the armed humanoids' shots, the kills, the skipped
 weapon thinks, a hash of the game alone). The same hash with the LOD on and off: the same fight frame for frame.
@@ -14,7 +14,7 @@ import qvrtest  # noqa: E402
 
 TREE = os.path.basename(os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 W = "vr_waituntil host_framerate == 99 %d"
-SEEDS = "sv_random_seed {s};vr_particle_seed {s};vr_map_seed {s};skill 2;developer 0;vr_agrunt_think_lod {l}"
+SEEDS = "sv_random_seed {s};vr_particle_seed {s};vr_map_seed {s};skill 2;developer 0;vr_agrunt_think_lod_frames {l}"
 END = "vr_agrunt_test 235;vr_waitprint 9000 \"aglod census\";toggleconsole;quit"
 MIXED = ("monster_army", "monster_ogre", "monster_knight", "monster_wizard")
 def grid(x0):
@@ -36,7 +36,7 @@ FIELDS = ("think_lod", "frames", "dmg", "hits", "shots", "kills", "skips", "mons
 
 
 def run(scen, seed, lod):
-    script = SEEDS.format(s=seed, l=lod) + ";" + SCEN[scen] + ";" + END
+    script = SEEDS.format(s=seed, l="4" if lod == "1" else "1") + ";" + SCEN[scen] + ";" + END
     text = qvrtest.run_sh(TREE, ["-Timeout", "600", "-QuitOn", "aglod census", "-Filter",
                                  "aglod census|Host_Error|SV_Error|TIMEOUT", "-Script", script], timeout=900)
     m = re.search(r"aglod census: " + r"\s+".join(f + r"\s+(-?[0-9.]+)" for f in FIELDS), text)  # (a long line may wrap)

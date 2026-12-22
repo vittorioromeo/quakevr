@@ -16,6 +16,7 @@
 #include "gview/vr_arena_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_host_status.h" // (VR_ArenaNoSave)
 #include "Zancle/Math/Fmin.hpp" // (za::fmin: the t6 drops probe)
 
 #ifdef QVR_TESTS
@@ -6037,8 +6038,8 @@ void VR_AT_Check (float ok, Str what)
 float VR_AT_Classic (float c)
 {
 	const FnFrame frame (fnum::VR_AT_Classic);
-	// float(float c) VR_AT_Classic = { return c != 6 && c != 42; }
-	return (c != 6.0f) && (c != 42.0f);
+	// float(float c) VR_AT_Classic = { return c != 6 && c != 42; } (44: vr_arena_coop_test.cpp)
+	return (c != 6.0f) && (c != 42.0f) && (c != 44.0f);
 }
 
 // vr_arena_test.qc:168
@@ -10620,6 +10621,7 @@ void VR_AT8_Begin ()
 		qc::VR_AT_End ();
 		return;
 	}
+	qc::VR_AT_Check (VR_ArenaNoSave () == 0 ? 1.0f : 0.0f, Str::engine ("the same map saves with no arena"));
 	// float n = 0;
 	n = 0.0f;
 	// entity e = findflags(world, flags, FL_MONSTER);
@@ -12136,6 +12138,7 @@ void VR_AT11_Begin ()
 		qc::VR_AT_End ();
 		return;
 	}
+	qc::VR_AT_Check (VR_ArenaNoSave () != 0 ? 1.0f : 0.0f, Str::engine ("no saving while an arena runs on an ordinary map"));
 	// cvar_set("vr_enemy_drops", ftos(QVR_ENEMYDROPS_WHENELIGIBLE));
 	bi::cvar_set (qstr::vr_enemy_drops, Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// cvar_set("vr_ammobox_drops", ftos(QVR_AMMOBOXDROPS_WHENELIGIBLE));
@@ -19434,6 +19437,12 @@ void VR_ARENA_Test_Frame ()
 			qc::VR_AT43_Begin ();
 			return;
 		}
+		// if(c == 44) { VR_AT44_Begin(); return; } // (vr_arena_coop_test.cpp)
+		if (c == 44.0f)
+		{
+			qc::VR_AT44_Begin ();
+			return;
+		}
 		// VR_AT_Check(FALSE, "no such arena test");
 		qc::VR_AT_Check (G->cVR_OffHand, qstr::no_such_arena_test);
 		// VR_AT_End();
@@ -19622,6 +19631,11 @@ void VR_ARENA_Test_Frame ()
 	if (G->vr_at_case == 43.0f)
 	{
 		qc::VR_AT43_Frame ();
+		return;
+	}
+	if (G->vr_at_case == 44.0f)
+	{
+		qc::VR_AT44_Frame ();
 		return;
 	}
 	// }

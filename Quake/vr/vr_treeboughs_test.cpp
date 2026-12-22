@@ -316,6 +316,11 @@ void test_f()
     }
     test()     = Test{};
     test().map = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "vrstart"};
+    // Smoothing by the clock (geom::shareAt72: the boughs', the drips', the sounds' speeds): as set at 72 Hz, and two
+    // frames at 144 as far as one at 72
+    const float half = 1.f - geom::shareAt72(0.3f, 1.f / 144.f);
+    check(za::fabs(geom::shareAt72(0.3f, 1.f / 72.f) - 0.3f) < 1e-5f, "smoothing at 72 Hz as set");
+    check(za::fabs(1.f - half * half - 0.3f) < 1e-5f, "smoothing at 144 Hz as fast as at 72");
     Cbuf_AddText(va("map %s\n", test().map.cStr()));
     go(Step::Load);
 }

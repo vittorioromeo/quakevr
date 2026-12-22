@@ -599,7 +599,7 @@ QVR_TUNABLE(vr_agrunt_pose_lod, "1") // armed humanoids: one no player can see (
 QVR_TUNABLE(vr_agrunt_pose_lod_frames, "8") // ... server frames: posed once in this many (2: every other, as before 1.1.1; an alert one's or a chainsaw's at most 2: its engine's sound is in its pose); 0 or 1 every frame, no LOD
 QVR_TUNABLE(vr_agrunt_pose_lod_near, "384") // ... units: always posed within this of a player's eyes
 QVR_TUNABLE(vr_agrunt_pose_lod_cone, "80") // ... degrees: in a player's view within this of where he looks (a headset's widest corner ~60-65 and a margin); unseenfar
-QVR_TUNABLE(vr_agrunt_think_lod_frames, "4") // vr_agrunt_think_lod: a far, unseen, quiet armed humanoid's weapon think runs once in this many server frames (alert ones too: the pose's own LOD poses those every other frame); 0 or 1 every frame
+QVR_TUNABLE(vr_agrunt_think_lod_frames, "4") // (aglod) a far, unseen, quiet armed humanoid's whole weapon think (the shot, throw and strike scans, the parry frame, the pose) runs once in this many server frames, its weapons carried along between, every frame again the frame anything changes (QC VR_AG_ThinkLod) (alert ones too: the pose's own LOD poses those every other frame); 0 or 1 every frame
 QVR_TUNABLE(vr_worn_backpack_lod_near, "1500") // a worn backpack farther than this from every player and outside each one's view (vr_agrunt_pose_lod_cone) is not placed on its wearer that frame (placed again as it comes near or into view); 0 always placed
 QVR_TUNABLE(vr_ragdoll_per_frame, "4") // the most new ragdolls made in one server frame (0.7 ms each: a rocket into a crowd, a mass kill); the rest wait for the next frames, oldest death first, playing their death frames meanwhile; knockdowns at once; 0: no limit
 QVR_TUNABLE(vr_ragdoll_sleep_skip, "1") // a ragdoll asleep and unchanged is not written again each step (box3d writeRagdoll: only its message time moves on); 0 written every step (the A/B and determinism check)
@@ -1868,6 +1868,8 @@ QVR_TUNABLE(vr_stealth_corpses, "700") // units: corpses and gibs seen this near
 // Combat > Survival Arena
 QVR_TUNABLE(vr_arena_cards_distance, "34") // the perk cards' panel (vr_arenacards.cpp): how far in front of the head (units; 34 about 1.3 m)
 QVR_TUNABLE(vr_arena_cards_width, "32") // ... and how wide (units; its height five eighths of it)
+QVR_TUNABLE(vr_arena_coop_foes, "0.6") // co-op, split screen: this much of one player's foes more for each further player (their budget, the wave's most and the most alive)
+QVR_TUNABLE(vr_arena_coop_supplies, "0.6") // ... and this much of one player's supplies after a wave
 
 // Combat > Weapon Damage
 QVR_TUNABLE(vr_throw_2h_damage, "1.25") // a weapon or prop thrown with both hands: its hit damage times this (QC VR_Thrown_Damage; NOTES.md vrfiringrange_2026-10-09_15-44-39: they hurt no more than one-handed ones)
@@ -2124,7 +2126,7 @@ QVR_TUNABLE(vr_anim_smooth_rig_error, "1.5") // ... a bone whose fit to a frame 
 QVR_TUNABLE(vr_anim_smooth_rebuild_error, "0.5") // ... a vertex off its bone's fits by more than this (rms over the frames, units) is rebuilt less (not at twice it); a model with too few vertices rebuilt draws as before
 QVR_TUNABLE(vr_anim_smooth_rebuild_blend, "1") // ... a vertex its own bone fits badly (round a joint, the ogre's skin) rebuilt from two bones blended (its own and its parent or a child, the weight fitted to the frames) when that fits it much better; 0: one bone each (ROUND26 "ogredequant")
 QVR_TUNABLE(vr_hitmodel_points_subset, "1") // (questopt) the armour's and worn packs' anchor points (hitmodel::drawnVertexPoints) work out just their vertices of the drawn body (animsmooth::serverPoints on them: the same values), not the whole body's shape each frame; 0: the whole shape, as before (the A/B)
-QVR_TUNABLE(vr_qc_scan_share, "1") // (questopt2) QuakeC scans reuse an answer that settles a second one (exact): the armed humanoids' throw scan skipped when the shot scan's first look found nothing moving round the weapon; the lean sight's seven body points from one shape (playerbodypoint 16+); 0: each worked out, as before (the A/B); 2: both, compared (bprint "scanshare:")
+QVR_TUNABLE(vr_qc_scan_share, "1") // (questopt2) QuakeC scans reuse an answer that settles a second one (exact): the armed humanoids' throw scan skipped when the shot scan's first look found nothing moving round the weapon; the lean sight's seven body points from one shape (playerbodypoint 16+); 0: each worked out, as before (the A/B)
 QVR_TUNABLE(vr_hitmodel_drawn, "1") // shots, blows and the server's armour queries (pieceHit, pieceAt, posedAnchors, the debris' start) meet a monster's body as the renderer draws it (the smooth spline, the limbs' swing, the skeleton rebuild: animsmooth::serverPoints from the server's own lerp); 0: the frames' stored bytes, Quake's blend (before ROUND26 "drawnhits")
 QVR_TUNABLE(vr_armour_on_drawn, "1") // the beasts' armour (pieces, leather) placed on the body as the shader draws it (the smooth spline, the limbs' swing, the skeleton rebuild: vr_animsmooth.cpp's drawnPoints, the renderer's own rows); 0: on the frames' stored bytes, Quake's blend (before ROUND26 "armourrebuild")
 
