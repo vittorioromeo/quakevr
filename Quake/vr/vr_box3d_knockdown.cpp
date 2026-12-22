@@ -638,7 +638,7 @@ void startFall(edict_t* ent, RagdollBodies& r, const glm::vec3& dir, za::U32 sla
     {
         beginLiving(r, ent);
         const int frame = static_cast<int>(ent->v.frame); // (the pose it went down in: its tone holds it)
-        r.active.clip   = ragactive::Clip{frame, frame, static_cast<float>(frame), qcvm->time, 10.f, false};
+        r.active.clip   = ragactive::Clip{frame, frame, static_cast<float>(frame), qcvm->time, 10.f};
     }
     ragactive::beginFall(r.active, activeParts(r), dir, slack, slackTime, curl, qcvm->time, legsHold);
     if (vr_debug_ragdoll.value || vr_knockdown_debug.value)

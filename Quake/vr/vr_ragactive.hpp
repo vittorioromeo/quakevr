@@ -107,16 +107,14 @@ struct Fade
 [[nodiscard]] float fadeAt(const Fade& f, float t);
 
 // The pose the joints are driven towards: the model's frames `first`..`last` played at `fps` from frame position
-// `start` (a frame and a share of the next) at time `t0` (held at `start` until then), held at `last` (or looped back
-// to `first`). first > last: played backwards (a death backwards: a get-up). first < 0: none (each joint holds its own
-// turn; only the reaches move limbs).
+// `start` (a frame and a share of the next) at time `t0` (held at `start` until then), held at `last`. first > last: played
+// backwards (a death backwards: a get-up). first < 0: none (each joint holds its own turn; only the reaches move limbs).
 struct Clip
 {
     int    first{-1}, last{-1};
     float  start{0.f};
     double t0{0.0};
     float  fps{10.f};
-    bool   loop{false};
 };
 
 // A limb reaching for a point (world, metres), blended over the clip's pose by `weight` (0..1); its bones' strength at
