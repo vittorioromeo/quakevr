@@ -571,8 +571,7 @@ void VR_ApplyClientMove (client_t *client, float time, const float *angle, int f
 	client->edict->v.button0 = bits & 1;
 	client->edict->v.button2 = (bits & 2)>>1;
 
-	if (impulse)
-		client->edict->v.impulse = impulse;
+	VR_QueueImpulse (client, impulse); // (two moves in a server frame, each with one: the second took the first's place)
 	// QVR END
 }
 
@@ -836,9 +835,12 @@ void SV_RunClients (void)
 		{
 		// clear client movement until a new packet is received
 			memset (&host_client->cmd, 0, sizeof(host_client->cmd));
+			VR_ClearImpulses (host_client); // QVR
 			continue;
 		}
 		VR_LockstepRunMove (host_client); // QVR: the harness's lockstep: a stepping frame's one move of his, by number (B14b)
+
+		VR_GiveImpulse (host_client); // QVR: the oldest impulse waiting, once the game code has taken the last one
 
 // always pause in single player if in console or menus
 // QVR: unless the game runs on under the menu (live preview): his moves (0 there: VR_AdjustMove) still think, so his

@@ -1155,7 +1155,12 @@ static void CL_DumpPacket (void)
 static void CL_ParseStuffText(const char *msg)
 {
 	const char *str;
-	q_strlcat(cl.stuffcmdbuf, msg, sizeof(cl.stuffcmdbuf));
+	// QVR BEGIN: a line too long to end in here dropped (the full buffer took none of the lines after it either)
+	char *const pending = cl.stuffcmdbuf;
+	const size_t room = sizeof(cl.stuffcmdbuf);
+	if (q_strlcat(pending, msg, room) >= room && !strchr(pending, '\n'))
+		pending[0] = 0;
+	// QVR END
 	for (; (str = strchr(cl.stuffcmdbuf, '\n')); memmove(cl.stuffcmdbuf, str, Q_strlen(str)+1))
 	{
 		qboolean handled = false;
@@ -1180,7 +1185,7 @@ static void CL_ParseStuffText(const char *msg)
 			handled = Cmd_ExecuteString(cl.stuffcmdbuf, src_server);
 
 		//let the server exec general user commands (massive security hole)
-		if (!handled)
+		if (!handled && !VR_RemoteServerText(pending, str-pending)) // QVR: a server in another process: a short list only (vr/vr_servertext.cpp)
 			Cbuf_AddTextLen(cl.stuffcmdbuf, str-cl.stuffcmdbuf);
 	}
 }

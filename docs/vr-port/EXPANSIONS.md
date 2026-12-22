@@ -412,8 +412,8 @@ metadata still needs renderer adaptation. MG3's `func_breakable` is boss-specifi
 not an ordinary destructible wall, and stays with the future boss port. MG3 corpse rune/coop inhibition also
 awaits the shared authored spawn-filter work.
 
-Fog integrates player spawnpoints (world fallback), intermission cameras and teleport destinations. Ironwail
-filters server-stuffed commands, so native fog uses its reliable `svc_fog` message (8-bit density/RGB and 0.01 s
+Fog integrates player spawnpoints (world fallback), intermission cameras and teleport destinations. A server
+you join runs only a short list of console commands in your game (`vr_servertext.cpp`; `fog` is on it), and native fog uses its reliable `svc_fog` message (8-bit density/RGB and 0.01 s
 fade timing). `Host_Spawn_f` sends saved fog after clearing spawn-QC messages; this handles fresh signon and
 completed save loads without changing base/Honey fog. Geometry links after its final collision type is set;
 `func_hurt` tests tracked main/off-hand points against the brush hull as well as its existing body touch,

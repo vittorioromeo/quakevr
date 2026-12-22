@@ -64,6 +64,7 @@
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
+#include "vr_impulsequeue.h"
 #include "net.h"
 #include "cmd.h"
 #include "pr_comp.h"
@@ -151,6 +152,8 @@ struct ClientBits
     int received{0};
     int moves{0};  // moves read since the server's last frame (VR_MoveMerges): after the first, their bits are ORed
     int merged{0}; // moves merged since he connected (server::mergedMoves)
+    qvr_impulsequeue_t impulses{};     // his impulses not given to the game code yet (VR_GiveImpulse)
+    int                impulsesRun{0}; // ... and those given since he connected (server::impulsesRun)
 };
 
 seat::PerConnection<ClientBits, seat::Replication::Authoritative> clientBits{"clientBits"};
@@ -2464,6 +2467,37 @@ extern "C" int VR_MoveMerges(client_t* client)
     return merges ? 1 : 0;
 }
 
+extern "C" void VR_QueueImpulse(client_t* client, int impulse)
+{
+    QVR_ImpulseAdd(&clientBits.get(static_cast<int>(client - svs.clients)).impulses, impulse);
+}
+
+extern "C" void VR_GiveImpulse(client_t* client)
+{
+    ClientBits& bits = clientBits.get(static_cast<int>(client - svs.clients));
+    entvars_t&  v    = client->edict->v;
+    if (v.health <= 0.f && bits.impulses.count > 0)
+    {
+        // (dead, the game code takes none: the newest alone waits for his return, as when .impulse was all there was)
+        QVR_ImpulseKeepNewest(&bits.impulses);
+        v.impulse = 0.f;
+    }
+    if (v.impulse != 0.f)
+    {
+        return; // (not taken yet: the world stands, or a mod's code that waits for the weapon to be ready)
+    }
+    if (const int impulse = QVR_ImpulseTake(&bits.impulses))
+    {
+        v.impulse = static_cast<float>(impulse);
+        bits.impulsesRun++;
+    }
+}
+
+extern "C" void VR_ClearImpulses(client_t* client)
+{
+    QVR_ImpulseClear(&clientBits.get(static_cast<int>(client - svs.clients)).impulses);
+}
+
 // SV_ConnectClient into a loaded game (after VR_ClientReset): the grips and buttons held when the game was saved (its
 // player's saved .vrbits0, current bits) count as held the frame before, so a grip still held across the load is no new
 // press. Else the first move's grip was a rising edge: an empty hand at a holster drew its weapon (QC W_Frame's
@@ -4026,6 +4060,11 @@ CommandCounts commandCounts(int clientNum)
 int mergedMoves(int clientNum)
 {
     return clientNum >= 0 && clientNum < MAX_SCOREBOARD ? clientBits.get(clientNum).merged : 0;
+}
+
+int impulsesRun(int clientNum)
+{
+    return clientNum >= 0 && clientNum < MAX_SCOREBOARD ? clientBits.get(clientNum).impulsesRun : 0;
 }
 
 void rebaseHands(edict_t* player)
