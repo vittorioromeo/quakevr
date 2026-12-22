@@ -931,6 +931,7 @@ vr_dm_test       25       vr_attach_test.cpp                attach5 (mp_test.py 
 vr_dm_test       26       vr_attach_test.cpp                attach5: every player's carried records' attachments and every thrown weapon's (dropped, thrown, stuck), `attachmp:` lines, one-shot
 vr_dm_test       27       vr_attach_test.cpp                attach5: player vr_dm_test_who put at vr_dm_test_x/y/z facing the nearest other living player (deathmatch: no setpos), one-shot
 vr_dm_test       28       vr_attach_test.cpp                mpsync (mp_test.py mpsync): a dagger (Daggers as Bayonets) given into player vr_dm_test_who's empty off hand, one-shot
+vr_dm_test       29       vr_bots_test.cpp                  player11 (mp_test.py mp_dminside): a bot held up tries a step and is put back, its box with it, one-shot
 
 vr_projinherit_test 1     vr_projinherit_test.cpp           projectiles keep your motion: strafing, nails and rockets on the aim, grenades their share; a hand swing in grenades only
 vr_grenfuse_test 1        vr_grenfuse_test.cpp              one fuse for every grenade: hand, launcher and ogre grenades go off together after arming, each lit with its countdown (none with vr_grenade_countdown 0)
