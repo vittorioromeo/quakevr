@@ -18268,5 +18268,5 @@ it; the other humanoids too, by default under Quad Damage or Berserk.
 - **Flat-screen**: its enemy hold is Grab / Pull on one that is down; the punch key while it holds one is the hard yank
   (`.handsynth`'s strike bit), by the same function. No flat hold of a standing enemy exists, so none there.
 - **RagdollHold::target** is now filled for every hold (it was only for the leg pull's).
-- **Tests**: `foegrab/limbrip_test.py` (torn: each limb, both hands, the kinds, slow motion, flat; not torn: firm pull,
-  both hands thrown one way, drag, stick turns, turning on the spot, a corpse, Off, no powerup).
+- **Tests**: `foegrab/limbrip_test.py` (torn: each limb, both hands, the kinds, slow motion, flat, seat 2; not torn: firm pull,
+  both hands thrown one way, drag, stick turns, turning on the spot, a corpse, Off, no powerup); a guest: `mp_test.py limbrip`.
