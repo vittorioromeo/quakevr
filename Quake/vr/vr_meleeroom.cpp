@@ -40,7 +40,7 @@ PageState state; // One menu page is built for all views.
 {
     const int n = kindCount();
     const int k = static_cast<int>(vr_melee_room_enemy.value);
-    return n <= 0 ? 0 : (k < 0 ? 0 : (k >= n ? n - 1 : k));
+    return n > 0 && armed::listed(k) ? k : 0;
 }
 
 [[nodiscard]] int chosenWeapon()
@@ -79,7 +79,7 @@ void next_f()
     }
     else
     {
-        kind = (kind + 1) % n;
+        kind = nextKind(kind);
         code = validWeapon(kind, code);
     }
     Cvar_SetValueQuick(&vr_melee_room_enemy, static_cast<float>(kind));
@@ -96,8 +96,13 @@ void info_f()
         Con_Printf("meleeroom: no game running here\n");
         return;
     }
-    const int    n      = kindCount();
+    const int    rows   = kindCount();
     const Report report = localpose::host().actors.roomReport();
+    int          n      = 0;
+    for (int k = 0; k < rows; k++)
+    {
+        n += armed::listed(k) ? 1 : 0;
+    }
     Con_Printf("meleeroom: %d monsters alive in %s\n", report.monsters, host.mapName);
     Con_Printf("meleeroom: %d enemies; chosen %s with %s; random enemy %d, random weapon %d; enemy edict %d\n",
                n,
@@ -106,8 +111,12 @@ void info_f()
                vr_melee_room_random_enemy.value != 0.f,
                vr_melee_room_random_weapon.value != 0.f,
                report.enemy);
-    for (int k = 0; k < n; k++)
+    for (int k = 0; k < rows; k++)
     {
+        if (!armed::listed(k))
+        {
+            continue;
+        }
         char list[512] = "Fists";
         for (int c = 1; c < mostCodes; c++)
         {
@@ -130,7 +139,7 @@ int enemyCount()
 
 const char* enemyName(int k)
 {
-    return armed::kindName(k);
+    return armed::listed(k) ? armed::kindName(k) : nullptr;
 }
 
 int weaponCount()

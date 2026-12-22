@@ -4099,6 +4099,11 @@ void VR_AGK_Keys (Ent g_, Ent p)
 		}
 	}
 	act = E (g_)->vr_ag_act;
+	const bool oneSaw = cls_ == 4.0f && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind);
+	if (oneSaw && act == qk::VR_AGP_SWING)
+	{
+		return; // (its other hand's blade swung: the saw's keys are its saw's strokes')
+	}
 	// if(act == VR_AGP_PUNCH || act == VR_AGP_SWING || act == VR_AGP_SAW)
 	t0 = (act == G->TRUE_) || (act == G->VR_ATT_DAGGER_);
 	t2 = act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -4107,7 +4112,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 		// float k = g.vr_ag_act_kind;
 		k = E (g_)->vr_ag_act_kind;
 		// float pose = VR_AGK_SAWTHRUST;
-		pose = 18.0f;
+		pose = oneSaw ? static_cast<float> (qvr::onesaw::strokePose (static_cast<int> (k))) : 18.0f;
 		// float mir = FALSE;
 		mir = 0.0f;
 		// if(act == VR_AGP_PUNCH)
@@ -4619,6 +4624,15 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		ternary_77526 = ternary_77527;
 	}
 	g_.set (&qfields::vr_ag_act_kind, ternary_77526);
+	const int stroke = cls_ == 4.0f && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind)
+	                       ? qvr::onesaw::strokeOf (static_cast<int> (pose))
+	                       : -1;
+	if (stroke >= 0)
+	{
+		// (the ogre's saw in one hand: each of its strokes by its own keys' pose)
+		g_.set (&qfields::vr_ag_act, armed::actSaw);
+		g_.set (&qfields::vr_ag_act_kind, static_cast<float> (stroke));
+	}
 	// g.vr_ag_act_hand = pose == 19 ? 2 : 0;
 	if (pose == 19.0f)
 	{
@@ -5601,6 +5615,17 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	{
 		// VR_AGK_Hold(g, p); // (the Pose Studio's pose picked on its panel)
 		qc::VR_AGK_Hold (g_, p);
+		if (G->vr_agk_hpose >= 10.0f && E (g_)->vr_ag_act == armed::actSaw && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind))
+		{
+			// (its legs' own step under the stroke, as in a fight: VR_AGP_Attack)
+			const float legs = qvr::onesaw::legsFrame (static_cast<int> (E (g_)->vr_ag_act_kind),
+			                                           G->time - E (g_)->vr_ag_act_at,
+			                                           {G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_th, G->vr_agp_tr});
+			if (legs >= 0.0f)
+			{
+				g_.set (&qfields::frame, legs);
+			}
+		}
 		// else if(g.vr_agk_held && !vr_agp_quiet)
 	}
 	else

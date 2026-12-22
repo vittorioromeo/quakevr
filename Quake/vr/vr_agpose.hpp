@@ -273,6 +273,13 @@ inline constexpr int        kindStride = VR_AGK_KIND;
     return (pose >= Overhead && pose <= Backhand) || pose == Dual;
 }
 
+// Whether pose `pose` of class `klass` is timed as an armed swing: its poses are (isSwing), but a saw's on those
+// numbers are its one-handed strokes (onesaw::strokePose), timed as its thrust.
+[[nodiscard]] constexpr bool swingTimed(int klass, int pose)
+{
+    return isSwing(pose) && klass != Saw;
+}
+
 // A punch's pose (QC VR_AGP_PUNCH: the jab, the cross, the hook, the uppercut): its strike and follow-through timed
 // by the unarmed attacks' multipliers (meleetell::punchFrac).
 [[nodiscard]] constexpr bool isPunch(int pose)
@@ -558,8 +565,9 @@ void setStretch(int kind, int klass, float by); // (rounded to 0.01; the shipped
 [[nodiscard]] const char* poseName(int klass, int pose);
 [[nodiscard]] const char* phaseName(int phase);
 [[nodiscard]] const char* phaseName(int pose, int phase); // (the Shove's: "wind-up", "push", "recover"; 3..9 "in-between")
-// The poses class `klass` steps through (the Pose Studio's < Pose >), in order; returns how many (at most `max`).
-int posesOf(int klass, int* out, int max);
+// The poses kind `kind`'s class `klass` steps through (the Pose Studio's < Pose >), in order; returns how many (at most
+// `max`). `kind` -1: the ones every kind has.
+int posesOf(int kind, int klass, int* out, int max);
 
 void registerCommands(); // vr_agrunt_pose_dump
 

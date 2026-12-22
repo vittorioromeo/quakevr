@@ -862,7 +862,7 @@ void PF_agposekey()
 static agpose::ActTimes actTimesParm(int vecParm, int recParm, int code)
 {
     agpose::ActTimes a;
-    a.swing        = agpose::isSwing(agpose::poseOf(code));
+    a.swing        = agpose::swingTimed(agpose::classOf(code), agpose::poseOf(code));
     a.punch        = agpose::isPunch(agpose::poseOf(code));
     const float* v = G_VECTOR(vecParm);
     a.t[0]         = v[0];

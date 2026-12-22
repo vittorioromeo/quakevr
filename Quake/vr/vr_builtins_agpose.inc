@@ -1966,10 +1966,15 @@ void agkKeys(edict_t* g, edict_t* p) // VR_AGK_Keys
             AG(vr_agk_mode) = agkMode(base);
         }
     }
+    const bool oneSaw = kclass == VR_AGK_SAW && onesaw::oneHanded(static_cast<int>(kind));
+    if (oneSaw && act == agSwing)
+    {
+        return; // (its other hand's blade swung: the saw's keys are its saw's strokes')
+    }
     if (act == agPunch || act == agSwing || act == agSaw)
     {
         const float k    = AF(g, vr_ag_act_kind);
-        float       pose = VR_AGK_SAWTHRUST;
+        float       pose = oneSaw ? static_cast<float>(onesaw::strokePose(static_cast<int>(k))) : VR_AGK_SAWTHRUST;
         bool        mir  = false;
         if (act == agPunch)
         {

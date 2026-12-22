@@ -243,6 +243,16 @@ float legsFrame(int stroke, float s, const Times& t)
     return frame > 0 ? static_cast<float>(frame) : -1.f;
 }
 
+int strokePose(int stroke)
+{
+    return stroke == Swing ? VR_AGK_HORIZONTAL : stroke == Smash ? VR_AGK_OVERHEAD : VR_AGK_SAWTHRUST;
+}
+
+int strokeOf(int pose)
+{
+    return pose == VR_AGK_SAWTHRUST ? Thrust : pose == VR_AGK_HORIZONTAL ? Swing : pose == VR_AGK_OVERHEAD ? Smash : -1;
+}
+
 glm::vec3 hanging(float handZ, float muzzle, const glm::vec3& side)
 {
     constexpr float floorAt = -24.f, clear = 4.f;

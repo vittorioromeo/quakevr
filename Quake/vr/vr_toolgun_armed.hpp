@@ -17,8 +17,9 @@ void parseCatalogue();
 bool respond(const toolact::Action& a, sizebuf_s& msg, int slot);
 #endif
 void                      refresh();
-[[nodiscard]] int         generation(); // counts the lists' rebuilds
-[[nodiscard]] int         kindCount();
+[[nodiscard]] int         generation();  // counts the lists' rebuilds
+[[nodiscard]] int         kindCount();   // the table's rows, by number; the ones not `listed` are not offered
+[[nodiscard]] bool        listed(int k); // offered now (it may hold something): a list of kinds skips the others
 [[nodiscard]] const char* kindName(int k);
 [[nodiscard]] const char* kindModel(int k);
 [[nodiscard]] const char* kindSpawn(int k); // its spawn function (classname: monster_vr_grunt)

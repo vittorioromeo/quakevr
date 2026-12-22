@@ -718,7 +718,7 @@ int subjectPoses(const Note* n, int* out)
         out[0] = agpose::Carry;
         return 1;
     }
-    return agpose::posesOf(klass, out, agpose::NumPoses);
+    return agpose::posesOf(n->kind, klass, out, agpose::NumPoses);
 }
 
 [[nodiscard]] int poseIndex(const Note* n, int* count)
@@ -4337,7 +4337,7 @@ glm::vec3 qcHoldImpl(int ent, int kind, int klass)
         return glm::vec3{-1.f, 0.f, 0.f}; // (Let Go: the game's own)
     }
     int       poses[agpose::NumPoses];
-    const int count = agpose::posesOf(klass, poses, agpose::NumPoses);
+    const int count = agpose::posesOf(n->kind, klass, poses, agpose::NumPoses);
     bool      ok    = false;
     for (int i = 0; i < count; i++)
     {

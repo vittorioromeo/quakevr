@@ -41,6 +41,7 @@
 #include "vr_climbrope.hpp"
 
 #include "vr_agpose_shared.h"
+#include "vr_agonesaw.hpp"
 #include "vr_backend.hpp"
 #include "vr_box3d.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
@@ -1154,7 +1155,8 @@ struct ArmedLists
     int                                          kind{-1};
     int                                          code{0}; // the right hand's: the left's list is its pairs
     za::InPlaceVector<const char*, 8>            kinds;
-    za::InPlaceVector<const char*, armedListMax> right; // Random from Pool, Unarmed, its weapons
+    za::InPlaceVector<int, 8>                    kindRow; // each one's row of the armed monsters' table
+    za::InPlaceVector<const char*, armedListMax> right;   // Random from Pool, Unarmed, its weapons
     za::InPlaceVector<int, armedListMax>         rightCode;
     za::InPlaceVector<const char*, armedListMax> left; // None, the weapons that pair with the right hand's
     za::InPlaceVector<int, armedListMax>         leftCode;
@@ -1181,7 +1183,11 @@ const ArmedLists& armedListsFor(int kind, int code)
     }
     for (int k = 0; k < toolgun::armed::kindCount() && l.kinds.size() < l.kinds.capacity(); k++)
     {
-        l.kinds.pushBack(toolgun::armed::kindName(k));
+        if (toolgun::armed::listed(k))
+        {
+            l.kinds.pushBack(toolgun::armed::kindName(k));
+            l.kindRow.pushBack(k);
+        }
     }
     for (const int code : {0, -1})
     {
@@ -1227,7 +1233,8 @@ template <typename Codes>
 // them, a word on what it will do; Back to the grid.
 void armedPage(Ui& ui)
 {
-    const int kind = za::clamp(static_cast<int>(vr_toolgun_armed_kind.value), 0, za::max(0, toolgun::armed::kindCount() - 1));
+    const int         asked = static_cast<int>(vr_toolgun_armed_kind.value);
+    const int         kind  = toolgun::armed::listed(asked) ? asked : 0;
     const int         code  = static_cast<int>(vr_toolgun_armed_weapon.value);
     const int         code2 = static_cast<int>(vr_toolgun_armed_weapon2.value);
     const ArmedLists& l     = armedListsFor(kind, code);
@@ -1241,10 +1248,15 @@ void armedPage(Ui& ui)
     }
     else
     {
-        const int k = dropdown(ui, Rect{x0, 63.f, x1, 75.f}, "Kind", l.kinds.data(), static_cast<int>(l.kinds.size()), kind);
+        const int k = dropdown(ui,
+                               Rect{x0, 63.f, x1, 75.f},
+                               "Kind",
+                               l.kinds.data(),
+                               static_cast<int>(l.kinds.size()),
+                               za::max(0, indexOfCode(l.kindRow, kind)));
         if (k >= 0)
         {
-            Cvar_SetValueQuick(&vr_toolgun_armed_kind, static_cast<float>(k));
+            Cvar_SetValueQuick(&vr_toolgun_armed_kind, static_cast<float>(l.kindRow[k]));
             toolgun::armed::choose();
         }
         const int r = dropdown(ui,
@@ -1258,7 +1270,8 @@ void armedPage(Ui& ui)
             Cvar_SetValueQuick(&vr_toolgun_armed_weapon, static_cast<float>(l.rightCode[r]));
             toolgun::armed::choose();
         }
-        const bool pairs = code > 0 && toolgun::armed::oneHanded(kind, code);
+        const bool pairs = l.left.size() > 1; // (something goes in the left hand beside it)
+        const bool saw   = onesaw::oneHanded(kind) && onesaw::sawCode(code);
         const bool melee = (toolgun::armed::fits(kind, code) >> 2) == VR_AG_CLASS_MELEE;
         const int  lc    = dropdown(ui,
                                     Rect{x0, 91.f, x1, 103.f},
@@ -1357,6 +1370,15 @@ void armedPage(Ui& ui)
             else if (code < 0)
             {
                 q_strlcpy(note, "Unarmed: it fights with its fists.", sizeof(note));
+            }
+            else if (saw)
+            {
+                q_strlcpy(note,
+                          code2 <= 0 ? "Its saw in one hand: any other weapon can go in its left hand."
+                          : (toolgun::armed::fits(kind, code2) >> 2) == VR_AG_CLASS_MELEE
+                              ? "A saw and a blade: it closes in and swings one, then the other."
+                              : "A saw and a gun: it shoots from afar and saws up close.",
+                          sizeof(note));
             }
             else if (pairs && code2 > 0 && !melee && (toolgun::armed::fits(kind, code2) >> 2) == VR_AG_CLASS_MELEE)
             {

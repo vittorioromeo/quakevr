@@ -56,6 +56,10 @@ struct AimHold
 // The monster model's frame its legs take `s` seconds into a stroke (a step of its own walk), or -1: its stand's.
 [[nodiscard]] float legsFrame(int stroke, float s, const Times& t);
 
+// The pose keys (agpose::Pose, the Rig Studio's) laid on a stroke, and the stroke a pose's keys are laid on (-1: none).
+[[nodiscard]] int strokePose(int stroke);
+[[nodiscard]] int strokeOf(int pose);
+
 // What the pose is made from.
 struct In
 {

@@ -3645,11 +3645,11 @@ const char* poseName(int klass, int pose)
         case Uppercut:
             return "Uppercut";
         case Overhead:
-            return klass == Pole ? "Thrust" : "Overhead";
+            return klass == Pole ? "Thrust" : klass == Saw ? "Saw Smash" : "Overhead";
         case Diagonal:
             return "Diagonal";
         case Horizontal:
-            return "Horizontal";
+            return klass == Saw ? "Saw Swing" : "Horizontal";
         case Backhand:
             return "Backhand";
         case SawThrust:
@@ -3683,7 +3683,7 @@ const char* phaseName(int pose, int phase)
     return phaseName(phase);
 }
 
-int posesOf(int klass, int* out, int max)
+int posesOf(int kind, int klass, int* out, int max)
 {
     int        n   = 0;
     const auto add = [&](int p)
@@ -3720,6 +3720,11 @@ int posesOf(int klass, int* out, int max)
     if (klass == Saw)
     {
         add(SawThrust);
+        if (onesaw::oneHanded(kind))
+        {
+            add(onesaw::strokePose(onesaw::Swing)); // (in one hand: its two other strokes)
+            add(onesaw::strokePose(onesaw::Smash));
+        }
     }
     if (klass == TwoMelee)
     {
@@ -4288,7 +4293,7 @@ void splitTest_f()
                     a.t[1]  = 0.2f;
                     a.t[2]  = 0.1f;
                     a.t[3]  = 0.35f;
-                    a.swing = agpose::isSwing(pose);
+                    a.swing = agpose::swingTimed(klass, pose);
                     a.punch = agpose::isPunch(pose);
                     for (int i = 0; i <= 44; i++)
                     {
@@ -4311,7 +4316,7 @@ void splitTest_f()
                 over = over && agpose::hasOverride(kind, klass, sp) == agpose::hasOverride(kind, agpose::Melee, sp);
             }
             int       pn[32], pm[32];
-            const int nn = agpose::posesOf(klass, pn, 32), nm = agpose::posesOf(agpose::Melee, pm, 32);
+            const int nn = agpose::posesOf(kind, klass, pn, 32), nm = agpose::posesOf(kind, agpose::Melee, pm, 32);
             bool      poses = nn == nm;
             for (int i = 0; i < nn && poses; i++)
             {

@@ -113,6 +113,10 @@ za::Vector<Item> pageDebugPoseLineup()
     }
     for (int k = 0; k < n; k++)
     {
+        if (!poselineup::kindLabel(k))
+        {
+            continue; // (not offered now)
+        }
         rows.pushBack(command(poselineup::kindLabel(k), poselineup::kindCommand(k))
                           .help("vr_pose_lineup <kind>: loads vrragtriggers with this kind frozen in a line, one per weapon "
                                 "category, the Pose Studio on. Walk along it and pose each hold."));

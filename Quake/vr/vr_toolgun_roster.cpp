@@ -65,6 +65,18 @@ void copyText(char* dst, za::SizeT size, const char* src)
     return code > 0 && code2 > 0 && (f1 & 2) && (f2 & 2) && (m1 == m2 || (!m1 && m2));
 }
 
+[[nodiscard]] bool armedListed(int kind)
+{
+    for (const ArmedWeapon& w : roster().weapons)
+    {
+        if (kind >= 0 && kind < roster().kindCount && w.fits[kind])
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 [[nodiscard]] const char* armedCodeName(int code)
 {
     if (code == 0)
@@ -100,7 +112,8 @@ bool armedChoose(Selection& sel)
         Con_Printf("toolgun: no armed monsters here (no game running)\n");
         return false;
     }
-    const int kind  = za::clamp(static_cast<int>(vr_toolgun_armed_kind.value), 0, c.kindCount - 1);
+    const int asked = za::clamp(static_cast<int>(vr_toolgun_armed_kind.value), 0, c.kindCount - 1);
+    const int kind  = armedListed(asked) ? asked : 0;
     int       code  = static_cast<int>(vr_toolgun_armed_weapon.value);
     int       code2 = static_cast<int>(vr_toolgun_armed_weapon2.value);
     code            = code < 0 ? -1 : (code > 0 && !armedFits(kind, code) ? 0 : code);
@@ -184,6 +197,10 @@ int generation()
 int kindCount()
 {
     return roster().valid ? roster().kindCount : 0;
+}
+bool listed(int k)
+{
+    return roster().valid && armedListed(k);
 }
 const char* kindName(int k)
 {

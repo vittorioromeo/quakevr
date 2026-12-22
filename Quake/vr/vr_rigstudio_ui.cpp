@@ -264,6 +264,10 @@ void menuBar()
         ImGui::TextDisabled("The armed humanoids");
         for (int k = 0; k < kinds; k++)
         {
+            if (!toolgun::armed::listed(k))
+            {
+                continue;
+            }
             const bool on = !ZA_STRCMP(st.choice.spawn, toolgun::armed::kindSpawn(k));
             if (ImGui::MenuItem(toolgun::armed::kindName(k), toolgun::armed::kindSpawn(k), on))
             {
@@ -276,7 +280,7 @@ void menuBar()
         const char* others[][2] = {{"Grunt (plain)", "monster_army"},
                                    {"Enforcer (plain)", "monster_enforcer"},
                                    {"Knight (plain)", "monster_knight"},
-                                   {"Ogre", "monster_ogre"},
+                                   {"Ogre (plain)", "monster_ogre"},
                                    {"Zombie", "monster_zombie"}};
         for (const auto& o : others)
         {
@@ -1699,7 +1703,7 @@ void poseDataWindow()
                 }
             }
             int       poses[agpose::NumPoses];
-            const int np = agpose::posesOf(st.pdClass, poses, agpose::NumPoses);
+            const int np = agpose::posesOf(st.pdKind, st.pdClass, poses, agpose::NumPoses);
             if (ImGui::BeginCombo("Pose", agpose::poseTitle(st.pdKind, st.pdClass, st.pdPose)))
             {
                 for (int i = 0; i < np; i++)

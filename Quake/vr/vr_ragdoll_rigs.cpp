@@ -646,9 +646,9 @@ constexpr SeedTable seedTables[] = {
     {modelmeta::Id::VrGrunt, 555, gruntSeeds, static_cast<int>(sizeof(gruntSeeds) / sizeof(gruntSeeds[0])), 2, {8, 18}, {17, 28}},
     {modelmeta::Id::Knight, 655, knightSeeds, static_cast<int>(sizeof(knightSeeds) / sizeof(knightSeeds[0])), 2, {76, 86}, {85, 96}},
     {modelmeta::Id::Ogre, 497, ogreSeeds, static_cast<int>(sizeof(ogreSeeds) / sizeof(ogreSeeds[0])), 2, {112, 126}, {125, 135}},
-    // (the armed ogre, vr_agogre: the ogre's model without his weapons' triangles, his stand made neutral:
-    // quakevr/rigs/vrogre.rig2.txt)
-    {modelmeta::Id::VrOgre, 497, ogreSeeds, static_cast<int>(sizeof(ogreSeeds) / sizeof(ogreSeeds[0])), 2, {112, 126}, {125, 135}},
+    // (the armed ogre: the ogre's model without his weapons' triangles, his stand made neutral: rigged by its authored
+    // rig only, quakevr/rigs/vrogre.rig2.txt; the ogre's seeds are of his own stand)
+    {modelmeta::Id::VrOgre, 497, nullptr, 0, 2, {112, 126}, {125, 135}},
     {modelmeta::Id::Enforcer, 479, enforcerSeeds, static_cast<int>(sizeof(enforcerSeeds) / sizeof(enforcerSeeds[0])), 2, {41, 55}, {54, 65}},
     // clang-format on
     // The armed enforcer (QC vr_armedmon.qc): the enforcer's model without its rifle's triangles (as the armed grunt).

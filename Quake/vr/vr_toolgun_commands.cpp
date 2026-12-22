@@ -284,6 +284,10 @@ void armedIconsTest_f()
     toolgun::icons::makePending(armed::kindCount() * 2);
     for (int k = 0; k < armed::kindCount(); k++)
     {
+        if (!armed::listed(k))
+        {
+            continue; // (not offered now)
+        }
         const bool ok = toolgun::icons::get(armed::kindModel(k), 0, false) != nullptr;
         Con_Printf("toolgun armed icons test: %s: %s (%s)\n", ok ? "PASS" : "FAIL", armed::kindName(k), armed::kindModel(k));
         (ok ? passed : failed)++;

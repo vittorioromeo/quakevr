@@ -114,8 +114,8 @@ void setGameplayRows(cvar_t* const* vars, int n, int value)
 
 void applyArmed(int value, Phase)
 {
-    cvar_t* const vars[] = {&vr_agrunt_repl, &vr_agknight, &vr_agdknight, &vr_agogre};
-    setGameplayRows(vars, 4, value);
+    cvar_t* const vars[] = {&vr_agrunt_repl, &vr_agknight, &vr_agdknight};
+    setGameplayRows(vars, 3, value);
 }
 
 void applySmartAi(int value, Phase)
@@ -142,8 +142,7 @@ bool armedPicked()
     const int style = cvarInt(vr_runpick_style);
     if (style == 0)
     {
-        return vr_agrunt_repl.value != 0.f || vr_agknight.value != 0.f || vr_agdknight.value != 0.f ||
-               vr_agogre.value != 0.f;
+        return vr_agrunt_repl.value != 0.f || vr_agknight.value != 0.f || vr_agdknight.value != 0.f;
     }
     return style == 3;
 }

@@ -29,6 +29,7 @@
 #include "vr_toolgun_session.hpp"
 #include "vr_toolgun_local.hpp"
 #include "vr_toolgun_roster.hpp"
+#include "vr_agpose.hpp"
 #include "q_types.h"
 
 #include "vr_hand.hpp"
@@ -160,7 +161,6 @@ struct ArmedCatalogue : ArmedRoster
     float       ad{-1.f};
     float       knight{-1.f};  // (vr_agknight as listed: the knight's kind listed only with it on)
     float       dknight{-1.f}; // (vr_agdknight as listed: the death knight's likewise)
-    float       ogre{-1.f};    // (vr_agogre as listed: the ogre's likewise)
     // The studios' models are resolved lazily through the server VM.
     struct Model
     {
@@ -177,7 +177,27 @@ struct ReplyTimes
 };
 seat::PerMapConnection<ReplyTimes, seat::Replication::Authoritative> nextArmedReply{"toolgun.armedReply"};
 
-// The catalogue made again when the map, the progs or AD's data changed (the host frame, a game running).
+// Whether kind `k` is offered: the knights only while a map's are armed, AD's while its data is there too; the grunt,
+// the enforcer and the ogre always (the ogre whatever vr_agogre says: that is for the ogres a map spawns).
+[[nodiscard]] bool kindOffered(int k)
+{
+    const bool knight = vr_agknight.value != 0.f, dknight = vr_agdknight.value != 0.f;
+    switch (k)
+    {
+        case 2:
+            return knight || dknight;
+        case 3:
+            return dknight;
+        case agpose::adKnight:
+        case agpose::adCrossbow:
+            return knight && dknight && vr_ad_mounted.value != 0.f;
+        default:
+            return true;
+    }
+}
+
+// The catalogue made again when the map, the progs or AD's data changed (the host frame, a game running). Its kinds are
+// the armed monsters' table's rows by number; one not offered holds no weapon in it (armed::listed).
 void armedRefresh()
 {
     ArmedCatalogue& c = catalogue.get();
@@ -187,8 +207,7 @@ void armedRefresh()
         return;
     }
     const float ad = vr_ad_mounted.value;
-    if (c.valid && c.progs == sv.qcvm.progs && c.ad == ad && c.knight == vr_agknight.value &&
-        c.dknight == vr_agdknight.value && c.ogre == vr_agogre.value)
+    if (c.valid && c.progs == sv.qcvm.progs && c.ad == ad && c.knight == vr_agknight.value && c.dknight == vr_agdknight.value)
     {
         return;
     }
@@ -207,7 +226,6 @@ void armedRefresh()
     c.ad         = ad;
     c.knight     = vr_agknight.value;
     c.dknight    = vr_agdknight.value;
-    c.ogre       = vr_agogre.value;
     c.kindCount  = za::clamp(static_cast<int>(progs::qcFloat(count)), 0, armedMaxKinds);
     for (int k = 0; k < c.kindCount; k++)
     {
@@ -234,7 +252,9 @@ void armedRefresh()
         bool any = false;
         for (int k = 0; k < c.kindCount; k++)
         {
-            w.fits[k] = static_cast<int>(progs::qcFloat(weapon, static_cast<float>(k), static_cast<float>(code)));
+            w.fits[k] = kindOffered(k)
+                            ? static_cast<int>(progs::qcFloat(weapon, static_cast<float>(k), static_cast<float>(code)))
+                            : 0;
             any       = any || w.fits[k] != 0;
         }
         if (!any)

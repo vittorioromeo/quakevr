@@ -318,7 +318,9 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
     const agpose::Key k      = legKey(st.kind, mirror);
     const float       hh     = m.hipH;
     // The pelvis: down, forward and turned about its pivot (rest -> now), at its lowest; eased by the weight.
-    const float     drop     = za::max(pelvisDrop * hh, hh * (1.f - kneelGround) - m.side[kneel].L1);
+    // (the ogre's thighs are short: down till its knee is on the ground)
+    const float     toKnee   = hh * (1.f - kneelGround) - m.side[kneel].L1;
+    const float     drop     = st.kind == agpose::ogre ? za::max(pelvisDrop * hh, toKnee) : pelvisDrop * hh;
     const glm::vec3 off1     = glm::vec3{pelvisForward * hh, 0.f, -drop} + k.v[agpose::LegPelvis];
     const glm::vec3 turn1    = glm::vec3{pelvisYaw * my, pelvisPitch, pelvisRoll * my} + k.v[agpose::LegPelvisTurn];
     const glm::quat q1       = turnQuat(turn1);

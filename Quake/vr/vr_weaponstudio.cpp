@@ -842,7 +842,7 @@ void makePreview()
         Con_Printf("weaponstudio preview: the armed humanoid list is not loaded yet (it comes from QC once a map runs)\n");
         return;
     }
-    st.previewKind    = za::clamp(st.previewKind, 0, kinds - 1);
+    st.previewKind    = toolgun::armed::listed(st.previewKind) ? st.previewKind : 0;
     const char* spawn = toolgun::armed::kindSpawn(st.previewKind);
     if (!spawn || !spawn[0])
     {
