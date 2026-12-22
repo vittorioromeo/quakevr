@@ -23,7 +23,7 @@ inline constexpr Tunable vr_ragdoll_drag_lava{"vr_ragdoll_drag_lava", "5", tunab
 inline constexpr Tunable vr_ragdoll_grab{"vr_ragdoll_grab", "1", tunableValue("1")};
 inline constexpr Tunable vr_ragdoll_grab_force{"vr_ragdoll_grab_force", "4000", tunableValue("4000")};
 inline constexpr Tunable vr_ragdoll_grab_fit{"vr_ragdoll_grab_fit", "1", tunableValue("1")};
-inline constexpr Tunable vr_ragdoll_hand_stick{"vr_ragdoll_hand_stick", "30", tunableValue("30")};
+inline constexpr Tunable vr_ragdoll_hand_stick{"vr_ragdoll_hand_stick", "80", tunableValue("80")};
 inline constexpr Tunable vr_ragdoll_hand_turn{"vr_ragdoll_hand_turn", "70", tunableValue("70")};
 inline constexpr Tunable vr_ragdoll_hand_rest{"vr_ragdoll_hand_rest", "6", tunableValue("6")};
 inline constexpr Tunable vr_ragdoll_throw{"vr_ragdoll_throw", "1", tunableValue("1")};

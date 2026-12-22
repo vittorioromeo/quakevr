@@ -3496,18 +3496,29 @@ namespace
 entity_t placedTorch[2]; // (setupHand: the torch as it is placed this frame, per hand)
 } // namespace
 
+namespace
+{
+// In a game this machine's own server runs: its holds are known as they are.
+[[nodiscard]] bool hosting()
+{
+    return svstatus::local().active && cls.state == ca_connected;
+}
+
+// The body a guest's hand holds (another machine's server: it says which, no more). 0: none, or not a guest.
+[[nodiscard]] int guestBody(int hand)
+{
+    return !svstatus::local().active && cls.state == ca_connected ? netrag::heldBody(CL_SeatIndex(), hand) : 0;
+}
+} // namespace
+
 bool holdsBody(int hand)
 {
-    if (foegrab::holding(hand))
+    if (foegrab::holding(hand) || guestBody(hand) != 0)
     {
         return true;
     }
-    if (cls.state != ca_connected)
-        return false;
-    if (!svstatus::local().active)
-        return netrag::heldBody(CL_SeatIndex(), hand) != 0;
     box3d::RagdollHold h;
-    return qvr::localpose::host().hands.body(CL_SeatIndex(), hand, h);
+    return hosting() && qvr::localpose::host().hands.body(CL_SeatIndex(), hand, h);
 }
 
 namespace
@@ -3524,14 +3535,83 @@ namespace
 }
 } // namespace
 
-// The limb the local player's `hand` holds (a listen server's ragdoll: box3d::ragdollHold), as drawn now; or the big
-// prop it drags by its surface (flat-screen Grab / Pull: box3d::propDragHold), drawn on it as on a limb. False: none.
+namespace
+{
+// Ragdoll `num`'s part `part` as drawn now: its mesh and where it is drawn, and the hold's place on it (`at`, `turn`,
+// in the part's frame). False: not drawn.
+[[nodiscard]] bool limbPart(int num, int part, const glm::vec3& at, const glm::quat& turn, LimbHold& out)
+{
+    glm::quat           rot;
+    glm::vec3           pos;
+    float               scale = 1.f;
+    const ragdoll::Rig* rig   = nullptr;
+    if (!ragdoll::drawnPart(num, part, rot, pos, scale, &rig) || !rig)
+    {
+        return false;
+    }
+    out.num  = num;
+    out.part = part;
+    out.pos  = rot * at + pos;
+    out.turn = glm::normalize(rot * turn);
+    out.toWorld = glm::translate(glm::mat4{1.f}, pos) * glm::mat4_cast(rot) * glm::scale(glm::mat4{1.f}, glm::vec3{scale});
+    const int id = -2 - part; // (grasp::keptShape's ids: negative)
+    out.shape    = grasp::keptShape(rig->model, id);
+    if (!out.shape)
+    {
+        ragdoll::boneTriangles(*rig, part, scratch.limbPoints);
+        za::Vector<grasp::Triangle>& tris = scratch.limbTris;
+        tris.clear();
+        for (za::SizeT i = 0; i + 2 < scratch.limbPoints.size(); i += 3)
+        {
+            tris.pushBack({{scratch.limbPoints[i], scratch.limbPoints[i + 1], scratch.limbPoints[i + 2]}});
+        }
+        out.shape = grasp::keptShape(rig->model, id, &tris);
+    }
+    return true;
+}
+
+// A guest's hand (another machine's server): which body it holds is replicated (netrag::heldBody), not which part nor
+// where. Taken: the drawn part nearest its palm, held where the hand is now; kept while it holds that body (limbHold).
+void guestGrip(int hand, const glm::vec3& pos, const glm::quat& controller, LimbEase& e)
+{
+    const int num = guestBody(hand);
+    if (num == 0 || (num == e.guestNum && ragdoll::partShown(num, e.guestPart)))
+    {
+        e.guestNum = num;
+        return;
+    }
+    e.guestNum           = 0;
+    const glm::vec3 palm = pos + glm::mat3_cast(controller) * grip::handFrame(hand, hand == HAND_OFF, true).palm;
+    float           best = 1e9f;
+    for (int part = 0; part < ragdoll::maxBones; part++)
+    {
+        LimbHold  h;
+        float     d = 0.f;
+        glm::vec3 at, n;
+        if (!ragdoll::partShown(num, part) || !limbPart(num, part, glm::vec3{0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}, h) ||
+            !h.shape || !grasp::signedDistance(*h.shape, h.toWorld, palm, units::metresToUnits(), d, at, n) || d >= best)
+        {
+            continue;
+        }
+        best        = d;
+        e.guestNum  = num;
+        e.guestPart = part;
+        e.guestAt   = glm::inverse(h.turn) * (pos - h.pos);
+        e.guestTurn = glm::normalize(glm::inverse(h.turn) * controller);
+    }
+}
+} // namespace
+
+// The limb the local player's `hand` holds (a listen server's ragdoll: box3d::ragdollHold; a guest's: guestGrip), as
+// drawn now; or the big prop it drags by its surface (flat-screen Grab / Pull: box3d::propDragHold), drawn on it as on
+// a limb. False: none.
 [[nodiscard]] bool limbHold(int hand, LimbHold& out)
 {
     out = LimbHold{};
-    if (!svstatus::local().active || cls.state != ca_connected)
+    if (!hosting())
     {
-        return false;
+        const LimbEase& e = limbEase()[hand];
+        return e.guestNum != 0 && limbPart(e.guestNum, e.guestPart, e.guestAt, e.guestTurn, out);
     }
     if (box3d::PropDragHold d; qvr::localpose::host().hands.drag(CL_SeatIndex(), hand, d) && d.num > 0 &&
                                d.num < cl.num_entities && cl_entities[d.num].model)
@@ -3568,35 +3648,9 @@ namespace
     {
         return false;
     }
-    glm::quat           rot;
-    glm::vec3           pos;
-    float               scale = 1.f;
-    const ragdoll::Rig* rig   = nullptr;
-    if (!ragdoll::drawnPart(h.num, h.part, rot, pos, scale, &rig) || !rig)
-    {
-        return false;
-    }
-    out.num  = h.num;
-    out.part = h.part;
-    out.pos  = rot * h.at + pos;
-    out.turn = glm::normalize(rot * h.turn);
     out.tug  = h.tug;
     out.kept = h.kept;
-    out.toWorld = glm::translate(glm::mat4{1.f}, pos) * glm::mat4_cast(rot) * glm::scale(glm::mat4{1.f}, glm::vec3{scale});
-    const int id = -2 - h.part; // (grasp::keptShape's ids: negative)
-    out.shape    = grasp::keptShape(rig->model, id);
-    if (!out.shape)
-    {
-        ragdoll::boneTriangles(*rig, h.part, scratch.limbPoints);
-        za::Vector<grasp::Triangle>& tris = scratch.limbTris;
-        tris.clear();
-        for (za::SizeT i = 0; i + 2 < scratch.limbPoints.size(); i += 3)
-        {
-            tris.pushBack({{scratch.limbPoints[i], scratch.limbPoints[i + 1], scratch.limbPoints[i + 2]}});
-        }
-        out.shape = grasp::keptShape(rig->model, id, &tris);
-    }
-    return true;
+    return limbPart(h.num, h.part, h.at, h.turn, out);
 }
 
 bool tugGrab(int hand, const LimbHold& limb, TugGrab& out)
@@ -3937,8 +3991,8 @@ void embedHandleRoll(EmbedPin& pin, const entity_t& e, const glm::vec3& ctlRot, 
 // Flat play (embedhold2/embedholdfix, his flat note 2026-11-25: "the hand can become detached from the wrist"): `pos`,
 // a hand of `hand` drawn on a blade or easing off one at controller angles `ctlRot`, brought back along its way from
 // `from` (its own place) so its actual wrist joint (`pos + wristOffsetFor`) stays within the arm's reach from the
-// shoulder (avatar::embedReachNow). VR: unchanged. Returns how far (units) the wrist was past the reach before (0:
-// within it, or not flat play).
+// shoulder (avatar::embedReachNow). A headset's hand: only while it is drawn on a body it holds (limbDrawnHand), else
+// unchanged. Returns how far (units) the wrist was past the reach before (0: within it, or left alone).
 // (ropefix4) How far (units) keepOnArm found each hand drawn on a hold (a rope, a pole, a ledge: climb::drawnHand) past
 // its arm's reach, last drawn: pulled back off the hold by that much (view::holdPulled). The last drawn seat's.
 struct HoldPull
@@ -3963,7 +4017,7 @@ float keepOnArm(int hand, const glm::vec3& from, glm::vec3& pos, const glm::vec3
 {
     glm::vec3 shoulder{0.f};
     float     most = 0.f;
-    if (!flatplay::active() || !avatar::embedReachNow(hand, reachHead(), shoulder, most))
+    if ((!flatplay::active() && !view::onHeldBody(hand)) || !avatar::embedReachNow(hand, reachHead(), shoulder, most))
     {
         return 0.f;
     }
@@ -4769,13 +4823,24 @@ constexpr float layPalmWeight   = 1.5f;  // per the palm's facing towards the ey
 constexpr float layMoveWeight   = 0.3f;  // per layReach from the present place,
 constexpr float layHandWeight   = 0.2f;  // per layReach from where the hold pose has the hand
 constexpr int   layMostContacts = 18;
-constexpr float layForceMove    = 3.f;  // (vr_flat_grab_repose_probe move) cm: the least a forced move goes,
-constexpr float layForceWorse   = 0.3f; // and the most it may cost over the present place
+constexpr float layAlongMost = 40.f; // degrees a headset's hand is turned at most to lie along a limb (it may hold it across)
+constexpr float layPalmFar    = 15.f; // cm: its palm going this far to its place costs as much as turning it 90 degrees
+constexpr float layRealEvery  = 0.25f; // s: the least between two of its moves to another place
+constexpr float layInside     = 3.f;   // cm: the places round it are looked for about this far under the surface
+constexpr float layForceMove  = 3.f;   // (vr_flat_grab_repose_probe move) cm: the least a forced move goes,
+constexpr float layForceWorse = 0.3f;  // and the most it may cost over the present place
 
 struct LayContact
 {
     glm::vec3 at{0.f}, n{0.f}; // a surface point (world) and its outward normal
 };
+
+// Degrees of the turn `q` (the shorter way).
+[[nodiscard]] float turnDegrees(glm::quat q)
+{
+    q = glm::normalize(q);
+    return glm::degrees(2.f * za::acos(za::fmin(1.f, za::fabs(q.w))));
+}
 
 // The way `hand`'s fingers point, in its frame (across the grip channel from the palm; the off hand's frame is mirrored).
 [[nodiscard]] glm::vec3 fingersWay(int hand, const grip::HandFrame& frame)
@@ -4788,7 +4853,8 @@ struct LayContact
 // palm to it, then about the normal so the fingers go on the way the arm reaches (`reach`, from the shoulder, across the
 // surface: the wrist least bent; as it reaches more straight into the surface, the hold pose's roll kept); on a limb
 // (`length` its length's way, non-zero) the grip channel then turned along it, the way `along` (kept unless the channel is
-// well past across it, then the nearer; 0: the nearer) and `along` set to the way taken.
+// well past across it, then the nearer; 0: the nearer) and `along` set to the way taken. At most `alongMost` degrees of
+// that turn (a headset's hand: a real one, that may hold a limb across).
 [[nodiscard]] glm::quat laidTurn(
     int                    hand,
     const grip::HandFrame& frame,
@@ -4796,7 +4862,8 @@ struct LayContact
     const glm::vec3&       n,
     const glm::vec3&       reach,
     const glm::vec3&       length,
-    glm::vec3&             along)
+    glm::vec3&             along,
+    float                  alongMost = 180.f)
 {
     glm::quat q = glm::normalize(turnBetween(glm::normalize(glm::mat3_cast(controller) * frame.palmNormal), -n) * controller);
     {
@@ -4833,17 +4900,12 @@ struct LayContact
         {
             a = glm::dot(channel, a) < 0.f ? -a : a;
         }
-        along = a;
-        q     = glm::normalize(turnBetween(channel, a) * q);
+        along              = a;
+        const glm::quat to = turnBetween(channel, a);
+        const float     by = turnDegrees(to);
+        q = glm::normalize((by > alongMost ? glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, to, alongMost / by) : to) * q);
     }
     return q;
-}
-
-// Degrees of the turn `q` (the shorter way).
-[[nodiscard]] float turnDegrees(glm::quat q)
-{
-    q = glm::normalize(q);
-    return glm::degrees(2.f * za::acos(za::fmin(1.f, za::fabs(q.w))));
 }
 
 // Where `hand`'s arm reaches from: its shoulder at rest (avatar::restShoulders; flat play stands the hands on these).
@@ -4922,6 +4984,69 @@ struct LayContact
     return found;
 }
 
+// Where a headset's hand is laid on what it holds, its palm at `palm` (the real one as it takes hold, the drawn one's
+// place as it moves on): the place round there (the surface nearest it, the one the real palm faces, and those about:
+// layContacts) that asks the least of the real hand, by how far the palm goes and how far the hand turns to lie there.
+// False: no surface near.
+[[nodiscard]] bool palmContact(
+    int                    hand,
+    const LimbHold&        h,
+    const grip::HandFrame& frame,
+    const glm::quat&       controller,
+    const glm::vec3&       palm,
+    const glm::vec3&       eye,
+    const glm::vec3&       length,
+    glm::vec3&             at,
+    glm::vec3&             n)
+{
+    const float     cm     = 0.01f * units::metresToUnits();
+    const glm::vec3 facing = glm::normalize(glm::mat3_cast(controller) * frame.palmNormal);
+    LayContact      near;
+    float           d = 0.f;
+    if (!grasp::signedDistance(*h.shape, h.toWorld, palm, layReach * cm, d, near.at, near.n) || glm::length(near.n) < 0.5f)
+    {
+        return false;
+    }
+    near.n            = glm::normalize(near.n);
+    const auto costOf = [&](const LayContact& c)
+    {
+        glm::vec3       along{0.f};
+        const glm::quat q = laidTurn(hand, frame, controller, c.n, glm::vec3{0.f}, length, along, layAlongMost);
+        return turnDegrees(glm::inverse(controller) * q) / 90.f + glm::distance(c.at, palm) / (layPalmFar * cm);
+    };
+    LayContact best = near;
+    float      cost = costOf(near);
+    const auto take = [&](const LayContact& c)
+    {
+        if (const float k = costOf(c); k < cost)
+        {
+            best = c;
+            cost = k;
+        }
+    };
+    LayContact      ahead;
+    bool            entering = false;
+    const glm::vec3 from = palm - facing * (layPalmFar * cm), to = palm + facing * (layPalmFar * 2.f * cm);
+    if (grasp::rayHit(*h.shape, h.toWorld, from, to, ahead.at, ahead.n, entering) && entering && glm::length(ahead.n) > 0.5f)
+    {
+        ahead.n = glm::normalize(ahead.n);
+        take(ahead);
+    }
+    LimbHold round = h;
+    round.pos      = near.at - near.n * (layInside * cm);
+    LayContact found[layMostContacts];
+    const int  count = layContacts(round, palm, eye, length, found);
+    for (int i = 0; i < count; i++)
+    {
+        take(found[i]);
+    }
+    at = best.at;
+    n  = best.n;
+    return true;
+}
+
+// A headset's hand (`own` false: flat play's, that has no real hand behind it) keeps the place it took (palmContact),
+// and its own roll about the surface: only what puts its palm there is added to the controller's turn.
 [[nodiscard]] bool reposeOnSurface(
     int              hand,
     const LimbHold&  h,
@@ -4947,16 +5072,19 @@ struct LayContact
         length = glm::vec3{0.f};
     }
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const glm::vec3 shoulder = handShoulder(hand);
-    const auto      reachTo  = [&](const glm::vec3& p)
-    { return glm::length(p - shoulder) > 1e-3f ? glm::normalize(p - shoulder) : glm::vec3{0.f}; };
+    const bool      real      = !flatplay::active();
+    const float     alongMost = real ? layAlongMost : 180.f;
+    const glm::vec3 shoulder  = handShoulder(hand);
+    const auto      reachTo   = [&](const glm::vec3& p)
+    { return !real && glm::length(p - shoulder) > 1e-3f ? glm::normalize(p - shoulder) : glm::vec3{0.f}; };
     const glm::quat thingRel = glm::normalize(
         glm::inverse(glm::angleAxis(glm::radians(cl.viewangles[YAW]), glm::vec3{0.f, 0.f, 1.f})) * thing);
     // (Taken: the contact as layOnSurface first finds it, the pose he liked.)
     if (!e.laid || !e.layHas || e.layNum != h.num || e.layPart != h.part)
     {
-        glm::vec3 at, n;
-        if (!firstContact(h, pos, at, n))
+        glm::vec3       at, n;
+        const glm::vec3 palm = pos + glm::mat3_cast(controller) * frame.palm;
+        if (!(real ? palmContact(hand, h, frame, controller, palm, eye, length, at, n) : firstContact(h, pos, at, n)))
         {
             e.laid = e.layHas = false;
             return false;
@@ -4999,8 +5127,9 @@ struct LayContact
     glm::vec3 along = glm::length(e.layAlong) > 0.5f ? glm::normalize(thing * e.layAlong) : glm::vec3{0.f};
     // Weighed again: every vr_flat_grab_repose_time, or the thing turned vr_flat_grab_repose_angle seen from the player.
     const float every = vr_flat_grab_repose_time.value, angle = vr_flat_grab_repose_angle.value;
-    if (e.layEase >= 1.f && (e.layForce || (every > 0.f && !e.layCheck.within(every)) ||
-                             (angle > 0.f && turnDegrees(glm::inverse(e.layThingRel) * thingRel) >= angle)))
+    if (!real && e.layEase >= 1.f &&
+        (e.layForce || (every > 0.f && !e.layCheck.within(every)) ||
+         (angle > 0.f && turnDegrees(glm::inverse(e.layThingRel) * thingRel) >= angle)))
     {
         const bool force = e.layForce;
         e.layForce       = false;
@@ -5047,8 +5176,28 @@ struct LayContact
             e.probeMoves++;
         }
     }
-    glm::quat q = laidTurn(hand, frame, controller, n, reachTo(at), length, along);
-    e.layAlong  = glm::length(along) > 0.5f ? glm::inverse(thing) * along : glm::vec3{0.f};
+    glm::quat q = laidTurn(hand, frame, controller, n, reachTo(at), length, along, alongMost);
+    // A headset's hand, the thing twisted under it (a body falling over, the wrist turned): on to the place its palm
+    // would take now, once lying where it is would turn it further off the real hand than vr_ragdoll_hand_turn.
+    if (real && e.layEase >= 1.f && !e.layCheck.within(layRealEvery) &&
+        turnDegrees(glm::inverse(controller) * q) > za::fmax(vr_ragdoll_hand_turn.value, 0.f))
+    {
+        e.layCheck.mark();
+        glm::vec3 nextAt, nextN;
+        if (palmContact(hand, h, frame, controller, at, eye, length, nextAt, nextN))
+        {
+            e.layFromAt   = atLocal;
+            e.layFromN    = nLocal;
+            e.layAt       = glm::vec3{toLocal * glm::vec4{nextAt, 1.f}};
+            e.layN        = glm::inverse(thing) * nextN;
+            e.layEase     = 0.f;
+            e.layEaseTime = za::fmax(vr_flat_grab_repose_ease.value,
+                                     glm::distance(nextAt, at) / (layMoveSpeed * units::metresToUnits()));
+            along         = glm::vec3{0.f};
+            e.probeMoves++;
+        }
+    }
+    e.layAlong = glm::length(along) > 0.5f ? glm::inverse(thing) * along : glm::vec3{0.f};
     // (Eased in the thing's frame, as layOnSurface's, and no faster than layTurnSpeed on it: no snap.)
     glm::quat local = glm::normalize(glm::inverse(thing) * q);
     if (e.laid)
@@ -5130,6 +5279,7 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
     LimbEase&   e  = limbEase()[hand];
     const float dt = e.time >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - e.time, 0.1)) : 0.f;
     e.time         = cl.time;
+    guestGrip(hand, pos, glm::normalize(glm::quat_cast(anglesBasis(angles))), e);
     float    stick = za::fmax(vr_ragdoll_hand_stick.value, 0.f) * 0.01f * units::metresToUnits();
     LimbHold h;
     bool     on = limbHold(hand, h);
@@ -5177,11 +5327,12 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         const glm::vec3 channel = grip::handFrame(hand, hand == HAND_OFF, true).channelPoint; // (the hand's frame)
         const glm::vec3 contact = h.pos + glm::mat3_cast(h.turn) * channel;
         glm::vec3       offset  = contact - glm::mat3_cast(turn * controller) * channel - pos;
-        // (Flat play: laid on the surface, palm to it: layOnSurface.)
-        // (Re-found as the thing moves and turns: reposeOnSurface.)
-        if (!flatplay::active() || tug ||
-            !(vr_flat_grab_repose.value != 0.f ? reposeOnSurface(hand, h, controller, pos, dt, e, turn, offset)
-                                               : layOnSurface(hand, h, controller, pos, dt, e, turn, offset)))
+        // (Laid on the surface, palm to it: layOnSurface; re-found as the thing moves and turns: reposeOnSurface. A
+        // headset's hand too, at the place its palm took: it held on where the controller was as it gripped, 10 to 15
+        // cm off the limb with the fingers' tips against it, open.)
+        if (tug || !(!flatplay::active() || vr_flat_grab_repose.value != 0.f
+                         ? reposeOnSurface(hand, h, controller, pos, dt, e, turn, offset)
+                         : layOnSurface(hand, h, controller, pos, dt, e, turn, offset)))
         {
             e.laid = false;
         }
@@ -5243,6 +5394,10 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         e.offset += e.rest;
     }
     e.blend = on ? za::fmin(1.f, e.blend + dt / limbEaseTime) : za::fmax(0.f, e.blend - dt / limbEaseTime);
+    if (!on && held::heldEntity(hand) != 0)
+    {
+        e.blend = 0.f; // (the limb came off in it, or the body is carried now: the hand is on that, at its controller)
+    }
     if (!on || !e.laid)
     {
         e.laid = e.layHas = e.layDrawnHas = e.probeHas = false;

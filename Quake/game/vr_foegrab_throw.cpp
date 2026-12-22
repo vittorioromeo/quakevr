@@ -782,10 +782,9 @@ float VR_FoeGrab_LimbRip (Ent m, float xHand, float xBone, glm::vec3 xWay)
 	qc::VR_Haptic_NeckBreak (xHand);
 	if (piece != G->world)
 	{
+		// (Taken as a loose limb is, onto the palm: where the ragdoll's hold had it, it hung beside the hand.)
 		bi::setorigin (piece, E (piece)->origin + xWay);
-		G->vr_carry_asheld = 1.0f; // (as it was in the hand)
 		qc::VR_Carry_Start (p, xHand, piece);
-		G->vr_carry_asheld = 0.0f;
 	}
 	return 1.0f;
 }

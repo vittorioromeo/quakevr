@@ -40,9 +40,7 @@ struct qgv_vr_foegrab_throw
 	game::Fn VR_Haptic_NeckBreak; // 3972
 	int _3973[1125];
 	game::Fn VR_Decap_ZombieDie; // 5098
-	int _5099[1192];
-	float vr_carry_asheld; // 6291
-	int _6292[5960];
+	int _5099[7153];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
