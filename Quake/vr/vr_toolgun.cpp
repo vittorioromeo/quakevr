@@ -820,7 +820,12 @@ void sweepFrame(const SpawnView& view)
                                 player->v.origin[1] + za::sin(glm::radians(yaw)) * 128.f,
                                 player->v.origin[2] + player->v.mins[2]};
     const progs::ToolSpawn plain;
-    edict_t*               e = toolgun::spawnEntryAt(player, w.entry, feet, yaw + 180.f);
+    if (!remoteMayAsk(w.entry))
+    {
+        Con_Printf("spawnsweep: FAIL %d \"%s\": refused to a remote player\n", w.entry, spawnables[w.entry].label);
+        w.tally.check(false);
+    }
+    edict_t* e = toolgun::spawnEntryAt(player, w.entry, feet, yaw + 180.f);
     if (!e)
     {
         // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): entry <= last < spawnableTotal

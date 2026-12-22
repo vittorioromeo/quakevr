@@ -1405,6 +1405,10 @@ void M_ScanSaves (void)
 		strcpy (m_filenames[i], "--- UNUSED SLOT ---");
 		loadable[i] = false;
 		q_snprintf (path, sizeof(path), "%s/s%i.sav", com_gamedir, i); // QVR: path (name reads the save's title below; VR_SaveMenuLabel)
+		// QVR BEGIN: just saved: its own title, not the save's before it
+		if (Host_IsSavingTo (path))
+			Host_WaitForSaveThread ();
+		// QVR END
 		f = Sys_fopen (path, "r");
 		if (!f) {
 			continue;
