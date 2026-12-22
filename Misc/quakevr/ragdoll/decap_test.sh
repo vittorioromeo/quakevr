@@ -3,7 +3,8 @@
 # Cases: live (a sword's slash kills a grunt), axe (an axe's slash), refuse (a stab, a pommel strike, a slow slash: none
 # behead), corpse (a slash at a ragdoll's head), saw (the chainsaw's bar), zombie (a slash at a zombie at full health),
 # thrown (an axe thrown edge first at a grunt's head), gib (a headless corpse gibbed: no head thrown), save (beheaded,
-# saved, loaded: headless again, then gibbed), monsters (a slash on each rigged monster), sweep (the melee's head zone swept on
+# saved, loaded: headless again, then gibbed), mummy (Rogue's, a zombie to both rules: a slash at full health takes its
+# head and ends it; Zombies off: its head stays on), monsters (a slash on each rigged monster), sweep (the melee's head zone swept on
 # each monster, vr_decap_test 19, at each Head Zone Size:Neck in ZONES); head pops (shots at the head:
 # "Head pops"): pop (vr_decap_test 12-18), popoff (each weapon's option off: 12-15 not popped), popzombie (a zombie's
 # head shot at its 60: popped, dead for good; Zombies off: not). MON (0): the monster (Dawn of the Machine's, its data
@@ -12,7 +13,7 @@ AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 # (The body: tb_main plays its runs as batches, testbatch.sh; TB_SLOW=1: each alone by run.sh, as before.)
 tb_body() {
-CASES=${*:-live axe refuse corpse saw zombie thrown gib save monsters pop popoff popzombie}
+CASES=${*:-live axe refuse corpse saw zombie mummy thrown gib save monsters pop popoff popzombie}
 MON=${MON:-0}
 PRE="wait30;god;notarget;developer 1;vr_debug_ragdoll 1;vr_test_spawn_dist 80"
 SPAWN() { echo "vr_test_spawn ${1:-$MON};impulse 241;wait20"; }
@@ -27,6 +28,7 @@ for c in $CASES; do
     corpse) run "map e1m1;$PRE;$(SPAWN);vr_test_spawn_dead 1;impulse 241;wait3;vr_test_spawn_dead 0;wait200;vr_decap_test 5;wait30;vr_ragdoll_list 1" ;;
     saw) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 6;wait5;$(SPAWN);vr_test_spawn_dead 1;impulse 241;wait3;vr_test_spawn_dead 0;wait200;vr_decap_test 10" ;;
     zombie) run "map vrfiringrange;$PRE;$(SPAWN 2);vr_decap_test 7;wait120;vr_ragdoll_list 1;wait200;vr_decap_test 8" ;;
+    mummy) run "map vrfiringrange;$PRE;$(SPAWN 14);vr_decap_test 7;wait120;vr_decap_zombies 0;$(SPAWN 14);vr_decap_test 1;wait20;vr_decap_zombies 1" ;;
     thrown) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 11;wait2;vr_debug_axestick 1;vr_test_axe_up 15;vr_test_axe_at 1;vr_test_axe_dist 70;vr_test_axe_speed 9;vr_test_axe 0;impulse 209;wait120;vr_ragdoll_list 1" ;;
     gib) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 1;wait200;vr_decap_test 8;wait5;vr_ragdoll_list" ;;
     save) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 1;wait200;save decaptest;wait5;load decaptest;wait60;echo loaded;vr_ragdoll_list 1;vr_decap_test 8" ;;

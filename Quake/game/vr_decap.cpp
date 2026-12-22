@@ -982,17 +982,8 @@ Str VR_Decap_HowName (float xHow)
 // vr_decap.qc:85
 float VR_Decap_IsZombie (Ent e)
 {
-	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_IsZombie);
-	float t1 = F (82722); // (read before written on a path: the VM's slot)
-	int t0;
-	// return e.classname == "monster_zombie" || (e.vr_ad_mon & VR_ADM_ZOMBIE);
-	t0 = QI (QCPP_SEQ (E (e)->classname, qstr::monster_zombie));
-	if (!t0)
-	{
-		t1 = (float)((int)E (e)->vr_ad_mon & (int)G->FL_CLIENT_);
-	}
-	return QF (t0) || t1;
+	return qc::VR_Limb_IsZombie (e); // (one rule for heads and limbs: Rogue's mummies too)
 }
 
 // vr_decap.qc:91
@@ -2135,7 +2126,7 @@ void VR_Decap_After (Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_After);
-	float zombie, oldHealth, cut, ternary, t0, t1;
+	float oldHealth, cut, ternary, t0, t1;
 	int by;
 	// if(vr_decap_ent != targ)
 	if (G->vr_decap_ent != targ)
@@ -2143,14 +2134,7 @@ void VR_Decap_After (Ent targ)
 		// return;
 		return;
 	}
-	// float zombie = VR_Decap_IsZombie(targ) || (vr_decap_limb >= 0 && VR_Limb_IsZombie(targ)); // (a limb: a mummy too)
-	t0 = qc::VR_Decap_IsZombie (targ);
-	t1 = t0 != 0.0f;
-	if (!QI (t1))
-	{
-		t1 = G->vr_decap_limb >= 0.0f && qc::VR_Limb_IsZombie (targ);
-	}
-	zombie = t0 || t1;
+	const bool zombie = qc::VR_Decap_IsZombie (targ) != 0.0f;
 	// if(vr_decap_time == time && zombie && targ.health > 0 && !targ.vr_gib &&
 	t0 = (G->vr_decap_time == G->time) && zombie;
 	if (QI (t0))
