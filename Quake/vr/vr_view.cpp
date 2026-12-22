@@ -6642,7 +6642,7 @@ namespace
 void resetClientState(const SeatCtx& ctx)
 {
     SeatView& own = seatView(ctx.mutableSeat());
-    drawblend::reset();
+    drawblend::reset(ctx);
     embedPinsReset(ctx);
     for (HandImpact& h : handImpacts(ctx.mutableSeat()).hand)
     {
