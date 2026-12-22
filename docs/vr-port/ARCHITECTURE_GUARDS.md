@@ -160,6 +160,7 @@ grab's leniency.
 `EntRef` holds an entity's number and its life's count. `get()` gives the entity or nothing, and has to be asked again
 after game code ran. `PerEdict<T>` starts afresh when a new entity takes the number. The world is never "null" in one
 place and "entity 0" in another. *Catches* 4 of 5 where used. Only for what is *kept*: a local pointer stays a pointer.
+Both are in `Quake/vr/vr_entref.hpp`, for the server's entities; what uses them and what doesn't: step 11.
 
 ### 3.8 Who is told, whose setting
 
@@ -171,8 +172,9 @@ host's own value, for tests and what a map loads.
 
 ### 3.9 Outside data and text (kinds I and J)
 
-`MSG_ReadIndex (limit)` in place of a byte used as an index. Command text with a name in it only through one quoting
-function. Numbers that are read back written by one function that keeps them exact. *Catches* 7 of the 9.
+`MSG_ReadIndex (bytes, limit, what)` in place of a byte used as an index. Command text with a name in it only through one
+quoting function, `Cmd_Quote`. Numbers that are read back written by one function that keeps them exact,
+`COM_ExactFloats`. *Catches* 7 of the 9. Done: step 10.
 
 ## 4. What it would have caught
 
@@ -231,9 +233,23 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    with different settings. *Left:* the three that are tuning constants have the type in the game code only; seven settings
    marked as the player's own (`QVR_OWN`) are read by the server's code, so by the host's value: six volumes and a flare's
    burning time (a rule, really).
-10. **Outside data and text.** `cl_parse.c`, the menus that start maps, the savers. *Risk:* low. *With:* E, which has the
-    add-on list and the packages' `.cfg` now: after it.
-11. **`EntRef` and `PerEdict`** for state kept between frames. Navigation first, then grabs. *Risk:* middle. *With:* F, G.
+10. **Outside data and text.** Done. *Indexes:* `MSG_ReadIndex` ends the connection on a number past the limit, as the
+    checks before it did; `MSG_TryIndex` is for a reader that refuses in its own way. The rule `msg-index` refuses a
+    number read raw and then used in brackets. Written down there: 22 reads in 18 files that look at the number first, most to leave out that
+    one effect (a server may have more entities than this client draws; ending the game for a spark would be worse).
+    *Names:* the rule `command-name` refuses a `%s`, or a `+`, after a command that takes a name; no site is left.
+    *Numbers:* a save's, all of them; the text is the old one wherever that was exact already, so old saves load and
+    old builds read new ones. *Found:* a server could name a weapon model past the list by a console line it sends
+    ("//st"), and the client read past the list's end; a gun setting under 0.0001 was written "3e-06" and read as 3; an
+    explosion's colour range could read past the palette. *Left out:* a mod's own `localcmd` with text from its map (that is
+    what the feature is); settings are kept as the text the game plays by, so there is nothing to lose.
+11. **`EntRef` and `PerEdict`** for state kept between frames. Done where a kept entity decides something: the walkers'
+    paths and their goals, the bots' goals, the enemy that shoves its holder off. `edict_t::vr_life` is set where an edict gets an
+    entity (`ED_ClearEdict`, `ED_Alloc`, a new player, a load) and never used twice, not by the next map either. *Left out,
+    and why:* a hand's holds, climbs and carried props look at their entity every server frame and are forgotten when it is
+    removed (`onEdictFree`), and a number waits half a second before it is used again, so they can't meet the next one;
+    they are also in the per-hand files of step 7. The hit models' tracks, the lag compensation and the physics props compare
+    `freetime` with a time of their own, which is right for them. *For new code:* an entity kept in a struct is an `EntRef`.
 
 1, 4, 5 and 8 can run side by side. 3 and 7 touch the same files and go one after the other.
 

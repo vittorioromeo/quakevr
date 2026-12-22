@@ -478,6 +478,14 @@ One implementation each; new code uses these, a local copy is a review finding. 
 - Never `.chain` (rule `game-chain`): it is a mod's own links. `SharedChain` is for an imported blast that must be cut
   short as its mod's is, with a line saying so. Why: ARCHITECTURE_GUARDS.md, 3.1.
 
+### Outside data, and entities that may be gone
+
+- A number from a message used as an index: `MSG_ReadIndex (bytes, limit, "what")`, or `MSG_TryIndex` (common.h; rule
+  `msg-index`). A name in a command's text: `va ("map %s\n", Cmd_Quote (name))` (cmd.h; rule `command-name`), without quotes
+  of your own. Numbers written to be read back: `COM_ExactFloats` (common.h), never "%g" (`Q_atof` reads no exponent).
+- An entity kept past the frame on the server: `EntRef`; something kept for each entity: `PerEdict<T>`
+  (`Quake/vr/vr_entref.hpp`). A local `edict_t*` stays one. Why: ARCHITECTURE_GUARDS.md, steps 10 and 11.
+
 ### Weapon settings (`Quake/vr/vr_weapons.hpp`, namespace `qvr::weapons`)
 
 - Reads: `weapons::value(slot, key)` (and `hotspot`, `vec`, `anchor`). Edits of a weapon's setting: `weapons::editCvar(slot,
