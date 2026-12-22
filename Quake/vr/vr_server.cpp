@@ -2758,7 +2758,10 @@ void applyVrMove(client_t* client, const VrMove& sent)
     setFieldFloat(ent, f.handdrop, move.handDrop);
     setFieldFloat(ent, f.handsynth, move.handSynth); // (vr_handsource.cpp; QC VR_HandMotionTracked)
     setFieldFloat(ent, f.mainhand_hotspot, move.hotspots[1]);
-    setFieldFloat(ent, f.button3, (move.buttons & QVR_BUTTON_OFFHANDATTACK) ? 1.f : 0.f);
+    // (ORed over the moves since the server's last frame, as the main hand's button0 is: VR_ApplyClientMove)
+    const bool offAttack = (move.buttons & QVR_BUTTON_OFFHANDATTACK) != 0 ||
+                           (bits.moves > 1 && fieldFloatOr(ent, f.button3, 0.f) != 0.f);
+    setFieldFloat(ent, f.button3, offAttack ? 1.f : 0.f);
 }
 
 // QVR_CLC_MOVES: each move not run yet, its NetQuake part then its VR block (as a clc_move is).
