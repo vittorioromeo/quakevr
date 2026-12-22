@@ -186,7 +186,10 @@ extern "C"
                              int                    surface,
                              const float*           pos,
                              float out[4]); // ... a vertex's coordinates in it (glvert_t.grime; zero: none)
-    int  VR_PermDecalsOn(void); // R_DrawBrushModels_Real: the layer read (attribute 6 enabled in the solid pass)
+    void VR_WorldMarkedSurfaces(unsigned* bits, int words); // R_WorldMarkSplit: the map's faces with a mark on them
+                                                            // this frame (live or baked), a bit each, into bits
+    int VR_WorldModelMarked(const qmodel_t* m); // R_BModelMarked: nonzero: a baked mark on a face of the map's brush model m
+    int VR_PermDecalsOn(void); // R_DrawBrushModels_Real: the layer read (attribute 6 enabled in the solid pass)
     void VR_PermDecalsFrame(float out[4]); // R_SetupView: the layer's settings (PermDecals), after VR_DecalsFrame baked what settled
     struct entity_s;
     void VR_BModelMatrix(struct entity_s* ent, float mat[16]); // r_world.c: a brush entity's matrix as drawn (R_BModelMatrix)

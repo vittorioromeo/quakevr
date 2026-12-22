@@ -173,7 +173,7 @@ markers dropped), the physics hash identical. Lines added vs `v0.8.2` before and
 |---|---:|---:|---|
 | `Quake/menu.c` | 2369 | 1410 | `menu_main.c` (the VR main menu section, 560), `menu_autosaves.c` (Load Autosave menu, 332) |
 | `Quake/r_alias.c` | 1960 | 1524 | `r_alias_caches.c` (depth, eye and frame caches, frame lerp finish, pose history; 426) |
-| `Quake/r_world.c` | 1886 | 1429 | `r_world_litgrid.c` (the lit-surface split by the lights, C4v; 458) |
+| `Quake/r_world.c` | 1886 | 1429 | `r_world_litgrid.c` (the lit-surface split by the lights, C4v; 458); `r_world_marksplit.c` (new: the unlit world's split by its marks) |
 | `Quake/gl_shaders.c` | 1517 | 991 | `gl_shaders_cache.c` (registry, binary cache, keys, limits; 228), `gl_shaders_queue.c` (deferred checks, queued compiles; 154), `gl_shaders_programs.c` (decal retro programs, lazy getters; 147) |
 | `Quake/host.c` | 807 | 489 | `host_tick.c` (fixed server tick and its stats; 161), `host_autosave.c` (autosave waits, co-op autosaves; 159) |
 | `Quake/gl_texmgr.c` | 776 | 478 | `gl_texmgr_normalmaps.c` (normal maps as textures, memory count; 217), `gl_texmgr_imagehash.c` (texture checksums, readback test; 83) |

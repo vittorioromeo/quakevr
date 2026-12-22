@@ -21,6 +21,7 @@ static struct { // QVR: R_WorldLitTextures' last inputs (questperf: the second e
 	vec4_t		spheres[QVR_WORLD_LIT_SPHERES];
 	byte		*vis;			// the view's PVS, a bit a leaf
 	size_t		viscap;
+	size_t		marksplit;		// this view's: the world split by its marks instead (R_WorldMarkSplit): their bits' bytes, else 0
 } r_litreuse; // seat-shared: the renderer's lit-world reuse
 static int r_world_littexcap; // seat-shared: the renderer's lit texture's size
 #define LITGRID_DIM		32	// QVR: the lit walk's grid: cells an axis at most
@@ -402,5 +403,3 @@ static qboolean R_WorldLitTextures (const byte *vis, const vec4_t *spheres, int 
 	r_litreuse.valid = true;
 	return true;
 }
-
-
