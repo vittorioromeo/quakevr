@@ -1299,6 +1299,9 @@ void CL_SetStat_f (void)
 			Host_Error ("CL_SetStat_f: stnum(%d) >= MAX_CL_STATS\n", stnum);
 
 		value = atof (Cmd_Argv (i + 1));
+		// QVR: the weapon in the hand is a model's number (V_CalcRefdef's cl.model_precache[]), as in svc_updatestat
+		if (stnum == STAT_WEAPON && !(value >= 0 && value < MAX_MODELS))
+			Host_Error ("CL_SetStat_f: weapon model %g >= MAX_MODELS\n", value);
 		cl.statsf[stnum] = (float)value;
 		cl.stats[stnum] = (int)value;
 	}
