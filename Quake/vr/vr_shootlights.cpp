@@ -815,10 +815,10 @@ int World::find(int surface, int region, int ti, int tj) const
 
 Place placeOf(const float* origin, const float* angles)
 {
-    // (as R_RotateForEntity turns a brush model: yaw about z, -pitch about y, roll about x)
+    // (as a brush model is drawn, R_BModelMatrix, and met, AngleVectors: yaw about z, pitch about y, roll about x)
     Place            p;
     const double     y = glm::radians(static_cast<double>(angles[1]));
-    const double     x = glm::radians(-static_cast<double>(angles[0]));
+    const double     x = glm::radians(static_cast<double>(angles[0]));
     const double     r = glm::radians(static_cast<double>(angles[2]));
     const glm::dmat3 yaw{glm::cos(y), glm::sin(y), 0.0, -glm::sin(y), glm::cos(y), 0.0, 0.0, 0.0, 1.0};
     const glm::dmat3 pitch{glm::cos(x), 0.0, -glm::sin(x), 0.0, 1.0, 0.0, glm::sin(x), 0.0, glm::cos(x)};
