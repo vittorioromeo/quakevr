@@ -3598,20 +3598,22 @@ bool buildShell(qmodel_t* src, Shell& s)
     const auto*      sh  = src && src->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(src)) : nullptr;
     s.verts.clear();
     s.tris.clear();
-    s.ok                = false;
-    s.numSlots          = 0;
+    s.ok       = false;
+    s.numSlots = 0;
+    if (rig) // (what it was made from, one that can't be made too: not tried again each frame)
+    {
+        s.generation = rig->generation;
+        s.tweaks     = armourdata::signature(src->name);
+        s.tweaksGen  = armourdata::generation();
+        s.headPlaced = headPlacing();
+    }
     const bool skeletal = rig && sh && isPlayerBody(src->name) && sh->poseverttype == aliashdr_t::PV_IQM;
     if (!rig || !sh || (!skeletal && sh->poseverttype != aliashdr_t::PV_QUAKE1) ||
         !(skeletal ? buildSkeletalBody(sh, *rig, s.body) : buildBody(src, sh, *rig, s.body)))
     {
-        s.generation = rig ? rig->generation : s.generation; // (not tried again each frame)
         return false;
     }
-    s.generation = rig->generation;
-    s.tweaks     = armourdata::signature(src->name);
-    s.tweaksGen  = armourdata::generation();
-    s.headPlaced = headPlacing();
-    s.helmClear  = -1.f; // (helmetFitted sets it: the player's)
+    s.helmClear = -1.f; // (helmetFitted sets it: the player's)
     // (armour.txt's tweaks: each piece's plates' and its sleeve's; nothing set, nothing applied)
     armourdata::Override tweak[NumPieces], sleeveTweak[NumPieces];
     for (int piece = 0; piece < NumPieces; piece++)
