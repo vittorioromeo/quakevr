@@ -309,9 +309,8 @@ void deathviewStatus_f()
 
 } // namespace
 
-void eyeView(const hands::State& s, int eye, glm::vec3& origin, glm::vec3& angles)
+void place(const hands::State& s, glm::vec3& origin, glm::vec3& angles)
 {
-    update(s);
     if (state().active && vomit())
     {
         // Vomit Mode: the eye where the head bone's eyes are, its spacing from your head's centre turned from your
@@ -342,6 +341,12 @@ void eyeView(const hands::State& s, int eye, glm::vec3& origin, glm::vec3& angle
         origin            = glm::mix(origin, state().anchor + glm::vec3{c * d.x - n * d.y, n * d.x + c * d.y, d.z}, w);
         angles.y += state().yaw * w;
     }
+}
+
+void eyeView(const hands::State& s, int eye, glm::vec3& origin, glm::vec3& angles)
+{
+    update(s);
+    place(s, origin, angles);
     if (eye == 0)
     {
         state().eye0       = origin;

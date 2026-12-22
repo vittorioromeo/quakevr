@@ -543,4 +543,6 @@ what the arena did before: the same foes, places and supplies for the same seed.
 **No saving.** While an arena runs, on `vrarena` or on any other map, every save is refused with "No saving in Arena
 Mode" and no autosave is made (`VR_ArenaNoSave`): the director's memory of a run is not in a save.
 
-Tests: `vr_arena_test 44` (`maxplayers 2;coop 1;map vrarena`; a bot is the second player) and the planner's own checks.
+Tests: `vr_arena_test 44` (`maxplayers 2;coop 1;map vrarena`; a bot is the second player), the planner's own checks, and
+with real players and their buttons `Misc/quakevr/mp/mp_test.py arena` (a VR host, a flat client, a third joining in the
+middle of a wave) and `arena_seats` (split screen: keyboard, a gamepad, a second gamepad joining in the middle).

@@ -942,7 +942,9 @@ void useSlot(LayerPass& lp, const PanelLayer& pl, int s)
                                                         static_cast<unsigned>(p) * 97u)
                                        : 1.f;
     const float bootIn      = smoothstep(0.f, 1.f, state().bootIn) * bootFlicker;
-    const float fade        = state().fade * flicker * stutter * hide * bootIn * gatetransition::hudShare();
+    // (dead: the panels faded out, the centre print's popup not: a dead player is told things, "YOU ARE DOWN")
+    const float power = p == gadget::VisorCenter ? 1.f : state().fade;
+    const float fade  = power * flicker * stutter * hide * bootIn * gatetransition::hudShare();
     return {fade, state().bootSeq ? fade : fade * smoothstep(0.f, 0.2f, b)};
 }
 

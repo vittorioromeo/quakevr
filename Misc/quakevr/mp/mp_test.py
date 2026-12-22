@@ -158,6 +158,9 @@ Tests:
     deathlook  (vrnotes1122a) a VR listen host and a flat client B in yellow armour: B killed whole, his body in yellow
              plates at both; B respawned in red armour: his old body still yellow, the same pieces (its own state, sent
              for its entity); the ragdoll body (vr_death_view 1), then Quake's body queue (vr_death_view 0).
+    arena / arena_seats  (review1222) the Survival Arena in co-op, a host, a client and a late one / three seats on
+             one PC: a fallen player stays down until the wave is cleared, then is back with full health and no
+             weapons; everyone down ends the run once and the next one starts with everyone in it.
     coopbots (MP bots phase 1) a dedicated coop server on e1m1: A adds a bot (impulse 100); the server's QC test brings a
              grunt in front of it: it kills it, never taking a player for its enemy; A through e1m1's exit: on e1m2 the
              bot is back with what it had (its super nailgun).
@@ -7134,6 +7137,240 @@ def beastmp(s, listen=True):
                 settled(beasts, debris, said3), "%s" % beasts)
     placed_check(got, BEAST_AT_DEAD, "corpses settled")
     same_check("corpses settled", "ragdoll", BEAST_SAME_RAG_UNITS, BEAST_SAME_RAG_DEGREES)
+
+
+class ArenaPlayer:
+    """mp_arena's player: `slot` on the server, seat `seat` of `inst`; `press(down)` is its fire button; `centre`: the
+    console command that says whether the panel in the middle of its view is drawn, and the line that says it is."""
+
+    def __init__(self, name, inst, slot, press, seat=1, centre=None):
+        self.name, self.inst, self.slot, self.press, self.seat, self.centre = name, inst, slot, press, seat, centre
+
+
+ARENA_CENTRE_FLAT = ("vr_flat_visor_report", r"visor: panel center drawn (\d)", "1")
+ARENA_CENTRE_VR = ("vr_center_panel_info", r"center popup: .*; shown (\d) texture", "1")
+
+
+ARENA_WEAPONS = 1 | 2 | 4 | 8 | 16 | 32 | 64  # (the shotgun to the lightning gun: IT_*)
+ARENA_AMMO = ("shells", "nails", "rockets", "cells")
+
+
+def arena_line(srv, pattern, timeout, since, what):
+    """srv.wait, its line (the step fails without it)."""
+    return srv.wait(pattern, timeout, since, what)[1].strip()
+
+
+def arena_presses(p, times=4):
+    """`p` presses fire and lets go, each held and let go long enough for the server to see both."""
+    for _ in range(times):
+        p.press(True)
+        time.sleep(0.15)
+        p.press(False)
+        time.sleep(0.15)
+
+
+def arena_stays_down(s, srv, p, what):
+    """`p`, fallen, presses fire: still down after it, by the server's word."""
+    arena_presses(p)
+    inv, _ = inventories(srv)
+    s.check(what, inv.get(p.slot, {}).get("health", 1) <= 0, "health %s" % inv.get(p.slot, {}).get("health"))
+
+
+def arena_clear(srv, wave, since):
+    """Wave `wave`'s foes shot dead one by one as they come in (vr_test_kill) until the wave is cleared."""
+    for _ in range(1200):
+        srv.cmd("vr_test_kill 1")
+        got = wait_or_none(srv, r"arena: wave %d clear" % wave, 0.1, since)
+        if got:
+            return got.strip()
+    raise StepFailed("wave %d never cleared" % wave)
+
+
+def arena_fresh(p, inv, health=100):
+    """Whether player `p` has full health, no gun and no ammo in `inv`, and what they have."""
+    have = inv.get(p.slot, {})
+    bare = have.get("health") == health and not have.get("items", 0) & ARENA_WEAPONS and \
+        all(have.get(k) == 0 for k in ARENA_AMMO)
+    return bare, "%s: %s" % (p.name, have)
+
+
+ARENA_START = "developer 1; vr_arena_wave_rest 10; vr_arena_countdown 10; sv_autosave 0"
+ARENA_QUICK = "vr_arena_wave_rest 3; vr_arena_countdown 2"
+
+
+def arena_run(s, srv, a, b, late):
+    """mp_arena's and mp_arena_seats's play: `a` the host, `b` the second player, both in before the first wave;
+    `late()` brings a third player in (-> ArenaPlayer)."""
+    both = [a, b]
+    views = []  # (each log once: seats share one)
+    for p in both:
+        if p.inst not in views:
+            views.append(p.inst)
+
+    def told(p, text, since, what):
+        """`text` came to `p`'s own view (their wrist, a headset's panel, a flat screen's)."""
+        got = wait_or_none(p.inst, r"arena message: .* seat %d: %s" % (p.seat, text), 15, since[p.inst])
+        s.check(what, got is not None, got.strip() if got else "no such message in %s's log" % p.inst.name)
+
+    def god(on):
+        at = a.inst.mark()
+        a.inst.cmd("god")
+        a.inst.wait(r"godmode %s" % ("ON" if on else "OFF"), 10, at)
+
+    def falls(p, others):
+        """`p` killed (their body whole) with others still up: down, whatever they press, and told why; the run goes on."""
+        since, since_srv = marks(), srv.mark()
+        srv.cmd("vr_hurt 110 %d" % p.slot)
+        arena_line(srv, r"vr_hurt: .* dead", 10, since_srv, "%s dead" % p.name)
+        time.sleep(1.5)  # (the fall's animation: the button works after it)
+        arena_stays_down(s, srv, p, "%s falls and presses fire: still down" % p.name)
+        told(p, r"YOU ARE DOWN", since, "%s is told they are down until the wave is cleared" % p.name)
+        if p.centre:
+            command, pattern, drawn = p.centre
+            at = p.inst.mark()
+            p.inst.cmd(command)
+            _, line = p.inst.wait(pattern, 10, at)
+            s.check("%s sees that message, dead as they are" % p.name, re.search(pattern, line).group(1) == drawn, line.strip())
+        if p.seat == 1:  # (the console's command is seat 1's)
+            p.inst.cmd("vr_death_view_status")
+            _, look = p.inst.wait(r"deathview: mode", 10, since[p.inst])
+            s.check("%s looks out of their fallen body's head" % p.name, " immersive 1 " in look, look.strip())
+        for v in views:
+            v.screenshot("%s_down" % p.name.replace(" ", ""))
+        s.check("%s down, %s up: the run goes on" % (p.name, " and ".join(o.name for o in others)),
+                srv.find(r"arena: fell wave", since_srv) is None, "")
+
+    def marks():
+        return {v: v.mark() for v in views}
+
+    # 1. the first wave, for both
+    line = arena_line(srv, r"arena: wave 1 score", 60, 0, "wave 1's start")
+    inv, _ = inventories(srv)
+    s.note("wave 1: %s" % line)
+    for p in both:
+        ok, have = arena_fresh(p, inv)
+        s.check("wave 1 starts with %s in it: alive, full health, no weapons" % p.name, ok, have)
+        s.check("%s is told of wave 1" % p.name,
+                wait_or_none(p.inst, r"arena message: .* seat %d: (WAVE 1|Wave 1 in)" % p.seat, 10, 0) is not None, "")
+    srv.cmd(ARENA_QUICK)
+
+    # 2. b falls
+    god(True)  # (a: the foes do them no harm meanwhile)
+    if b.inst is not a.inst:  # (a gun and rockets of their own to lose; the console's `give` is seat 1's)
+        b.inst.cmd("give 7; give r 20")
+        inv, _ = inventories_until(srv, lambda inv, m: inv.get(b.slot, {}).get("items", 0) & IT_ROCKET_LAUNCHER and
+                                   inv[b.slot]["rockets"] > 0)
+        s.check("%s has a rocket launcher and rockets" % b.name, not arena_fresh(b, inv)[0], "%s" % inv.get(b.slot))
+    falls(b, [a])
+
+    # 3. a third player in the middle of the wave
+    since_late = srv.mark()
+    c = late()
+    both.append(c)
+    if c.inst not in views:
+        views.append(c.inst)
+    inv, _ = inventories_until(srv, lambda inv, m: inv.get(c.slot, {}).get("health", 0) > 0)
+    ok, have = arena_fresh(c, inv)
+    s.check("%s joins in the middle of the wave: alive, full health, no weapons" % c.name, ok, have)
+    s.check("the wave goes on as they join (none cleared, none started)",
+            srv.find(r"arena: wave \d+ (clear|score)", since_late) is None, "")
+    s.check("%s is still down as %s joins" % (b.name, c.name), inv.get(b.slot, {}).get("health", 1) <= 0, "%s" % inv.get(b.slot))
+
+    # 4. the wave cleared: b back, by the respawn
+    since, since_srv = marks(), srv.mark()
+    line = arena_clear(srv, 1, since_srv)
+    s.note(line)
+    back = wait_or_none(srv, r"arena: .* is back \(wave 1\)", 10, since_srv)
+    s.check("the wave cleared: %s is back" % b.name, back is not None, back.strip() if back else "no 'is back' line")
+    s.check("nobody else was brought back", len([l for l in srv.lines[since_srv:] if " is back (wave" in l]) == 1, "")
+    inv, _ = inventories_until(srv, lambda inv, m: inv.get(b.slot, {}).get("health", 0) > 0)
+    ok, have = arena_fresh(b, inv)
+    s.check("%s back with full health and no weapons" % b.name, ok, have)
+    for p in both:
+        told(p, r"WAVE 1 CLEAR", since, "%s is told the wave is cleared" % p.name)
+    arena_line(srv, r"arena: wave 2 score", 30, since_srv, "wave 2's start")
+    s.note(srv.find(r"arena: wave 2 score", since_srv)[1].strip())
+
+    # 5. the host falls first, then everyone: over once, no way back by the button, the next run by itself
+    god(False)
+    falls(a, [b, c])
+    since, since_srv = marks(), srv.mark()
+    for p in (b, c):
+        srv.cmd("vr_hurt 110 %d" % p.slot)
+    fell = arena_line(srv, r"arena: fell wave", 10, since_srv, "the run's end")
+    s.note(fell)
+    for p in both:
+        told(p, r"YOU FELL", since, "%s is told the run is over" % p.name)
+    time.sleep(1.5)
+    for p in both:
+        arena_stays_down(s, srv, p, "the run over: %s's button does not bring them back" % p.name)
+    joined = {v: wait_or_none(v, r"mp_event: .*joined map=vrarena", 60, since[v]) for v in views}
+    s.check("the next run starts by itself, everyone along", all(joined.values()), "%s" % {v.name: j for v, j in joined.items()})
+    inv, _ = inventories_until(srv, lambda inv, m: all(inv.get(p.slot, {}).get("health", 0) > 0 for p in both))
+    line = arena_line(srv, r"arena: wave 1 score", 60, since_srv, "the next run's wave 1")
+    s.note("the next run: %s" % line)
+    inv, _ = inventories(srv)
+    for p in both:
+        have = inv.get(p.slot, {})
+        s.check("the next run: %s is in it, alive, no weapons" % p.name,
+                have.get("health", 0) > 0 and not have.get("items", 0) & ARENA_WEAPONS and
+                all(have.get(k) == 0 for k in ARENA_AMMO), "%s" % have)
+    ends = len([l for l in srv.lines[since_srv:] if "arena: fell wave" in l])
+    starts = len([l for l in srv.lines[since_srv:] if re.search(r"arena: vrarena on", l)])
+    s.check("the run ended once and one new one started", ends == 1 and starts == 1, "%d ends, %d starts" % (ends, starts))
+
+
+def arena(s):
+    """(review1222) The Survival Arena in co-op with real players: a VR listen host A, a flat client B, and C who joins
+    in the middle of the wave (arena_run: the wave starts for both; B falls, stays down whatever they press and is told
+    why; C in the wave with full health and no weapons; the wave cleared: B back the same way, C and A told; everyone
+    down: the run ends once, no button brings anyone back, the next run starts by itself with everyone in it)."""
+    srv, a, b, ea, eb = join(s, listen=True, flat="B", level="vrarena", srv_first=ARENA_START,
+                             b_first="developer 1")
+
+    def vr_fire(inst):
+        return lambda down: inst.cmd("vr_mock_button main trigger %d" % down)
+
+    def flat_fire(inst):
+        return lambda down: inst.cmd("+attack" if down else "-attack")
+
+    def late():
+        c = s.client("C").start()
+        c.cmd("developer 1")
+        c.cmd(s.connect_cmd(c))
+        _, jc = c.wait(r"mp_event: .*joined map=vrarena", 120, what="C joined vrarena")
+        return ArenaPlayer("C", c, int(fields(jc)["self"]) - 1, vr_fire(c), centre=ARENA_CENTRE_VR)
+
+    arena_run(s, srv, ArenaPlayer("A", a, ea - 1, vr_fire(a), centre=ARENA_CENTRE_VR),
+              ArenaPlayer("B", b, eb - 1, flat_fire(b), centre=ARENA_CENTRE_FLAT), late)
+
+
+def arena_seats(s):
+    """(review1222) mp_arena's play on one PC: seat 1 on keyboard and mouse, seat 2 on a (mock) gamepad, seat 3 on
+    another who joins in the middle of the wave; no network client."""
+    a = srv = s.server(dedicated=False, flat=True, name="A")
+    a.size = (1280, 720)
+    srv.start()
+    srv.cmd("disconnect; maxplayers 4; listen 1; coop 1; deathmatch 0; skill 1; %s; map vrarena" % ARENA_START)
+    a.wait(r"mp_event: .*joined map=vrarena", 120, what="seat 1 in vrarena")
+
+    def seat(n):
+        pad = n - 2
+        a.cmd("seat_mockpad %d 1; seat_join %d" % (pad, pad))
+        for _ in range(60):
+            since = a.mark()
+            a.cmd("seat_status; echo seat_status_done")
+            end, _ = a.wait(r"seat_status_done", 10, since)
+            m = next((re.search(r"seat %d: plays pad \d+, connected, signon 4, slot (\d+)" % n, l)
+                      for l in a.lines[since:end] if l.startswith("seat %d: plays" % n)), None)
+            if m:
+                return ArenaPlayer("seat %d" % n, a, int(m.group(1)),
+                                   lambda down: a.cmd("seat_mockpad %d 1 0 0 0 0 0 %d" % (pad, down)), seat=n)
+            time.sleep(0.2)
+        raise StepFailed("seat %d never in the game" % n)
+
+    one = ArenaPlayer("seat 1", a, 0, lambda down: a.cmd("+attack" if down else "-attack"), centre=ARENA_CENTRE_FLAT)
+    arena_run(s, srv, one, seat(2), lambda: seat(3))
 
 
 def coopbots(s):
@@ -16419,6 +16656,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             debugviz(s, False)
         elif test == "mp_debugviz_listen":
             debugviz(s, True)
+        elif test == "mp_arena":
+            arena(s)
+        elif test == "mp_arena_seats":
+            arena_seats(s)
         elif test == "mp_coopbots":
             coopbots(s)
         elif test == "mp_wristscore":
@@ -16573,6 +16814,8 @@ SUITE = [
     ("mp_meleearcs", ()),
     ("mp_ammosync", ()),
     ("mp_coopspawn", ()),
+    ("mp_arena", ()),
+    ("mp_arena_seats", ()),
     ("mp_beastmp", ()),
     ("mp_debugviz_listen", ()),
     ("mp_wristscore", ()),
