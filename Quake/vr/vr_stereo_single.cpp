@@ -332,8 +332,11 @@ bool ensureTargets(int width, int height, int samples)
                                                    stereoSingleState.viewDepth[eye],
                                                    samples) &&
                                            complete;
-        complete = makeFbo(stereoSingleState.fboOit[eye], eyes.oit.mrt, 2, stereoSingleState.viewDepth[eye], samples) &&
-                   complete;
+        if (eyes.oit.accum_tex) // (only with r_oit: switching it makes the eyes' targets again, a new generation)
+        {
+            complete = makeFbo(stereoSingleState.fboOit[eye], eyes.oit.mrt, 2, stereoSingleState.viewDepth[eye], samples) &&
+                       complete;
+        }
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
     if (!complete)

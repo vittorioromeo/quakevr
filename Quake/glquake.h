@@ -830,6 +830,7 @@ extern int gl_framebufs_serial; // QVR (flatscale): one more each GL_CreateFrame
 
 void GL_CreateFrameBuffers (void);
 void GL_DeleteFrameBuffers (void);
+qboolean GL_OitTargetsFit (const glframebufs_t *fb); // QVR: the OIT pair is there with r_oit, and only then
 void R_SceneDrawnSize (int *w, int *h); // QVR (flatscale): the part of the scene targets the view is drawn in (r_refdef.vrect / r_refdef.scale)
 
 void GLLight_CreateResources (void);

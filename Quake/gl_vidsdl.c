@@ -1713,6 +1713,13 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 		GL_DeleteFrameBuffers ();
 		GL_CreateFrameBuffers ();
 	}
+	// QVR BEGIN: r_oit switched: the pair made, or given back
+	if (!GL_OitTargetsFit (&framebufs))
+	{
+		GL_DeleteFrameBuffers ();
+		GL_CreateFrameBuffers ();
+	}
+	// QVR END
 
 	*x = *y = 0;
 	*width = vid.width;

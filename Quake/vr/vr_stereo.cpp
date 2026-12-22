@@ -527,11 +527,12 @@ unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (
             (p & 4) ? t.fb.oit.revealage_tex : 0u};
 }
 
-// Whether `t` is already made for this size, MSAA and format (and foveation: its bits can't be taken off a texture).
+// Whether `t` is already made for this size, MSAA and format (and foveation: its bits can't be taken off a texture),
+// and has the OIT pair only with r_oit.
 [[nodiscard]] bool sceneTargetsFit(const SceneTargets& t, int allocatedWidth, int allocatedHeight, float fsaa, bool foveate = false)
 {
     return t.allocatedWidth == allocatedWidth && t.allocatedHeight == allocatedHeight && t.fsaa == fsaa &&
-           t.format == tonemap::sceneFormat() && t.depth == sceneDepthFormat() &&
+           t.format == tonemap::sceneFormat() && t.depth == sceneDepthFormat() && GL_OitTargetsFit(&t.fb) &&
            t.foveated == (foveate && fsaa < 2.f && foveationLevel() > 0) &&
            (!t.foveated || t.foveatedParts == foveationParts());
 }

@@ -319,6 +319,10 @@ void GL_CreateFrameBuffers (void)
 	);
 
 	/* weighted blended order-independent transparency (accum + revealage, potentially multisampled */
+	// QVR BEGIN: only while the translucent pass draws into them (9 bytes a pixel: GL_OitTargetsFit)
+	if (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT)
+	{
+	// QVR END
 	framebufs.oit.accum_tex = GL_CreateFBOAttachmentSized (GL_RGBA16F, framebufs.scene.samples, GL_NEAREST, "oit accum", scenew, sceneh); // QVR: flatscale: the scene's targets' size (VR_SceneTargetFactor)
 	framebufs.oit.revealage_tex = GL_CreateFBOAttachmentSized (GL_R8, framebufs.scene.samples, GL_NEAREST, "oit revealage", scenew, sceneh);
 	framebufs.oit.fbo_scene = GL_CreateFBO (framebufs.scene.samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D,
@@ -327,6 +331,7 @@ void GL_CreateFrameBuffers (void)
 		framebufs.scene.depth_stencil_tex,
 		"oit scene fbo"
 	);
+	} // QVR
 
 	/* resolved scene framebuffer (color only) */
 	if (framebufs.scene.samples > 1)
@@ -339,6 +344,7 @@ void GL_CreateFrameBuffers (void)
 		framebufs.resolved_scene.color_tex = 0;
 		framebufs.resolved_scene.fbo = 0;
 
+		if (framebufs.oit.accum_tex) // QVR
 		framebufs.oit.fbo_composite = GL_CreateFBO (GL_TEXTURE_2D,
 			framebufs.oit.mrt, 2,
 			framebufs.composite.depth_stencil_tex,
@@ -350,6 +356,21 @@ void GL_CreateFrameBuffers (void)
 	GL_BindFramebufferFunc (GL_FRAMEBUFFER, 0);
 	GL_BindNative (GL_TEXTURE0, GL_TEXTURE_2D, 0);
 }
+
+// QVR BEGIN: GL_OitTargetsFit
+/*
+=============
+GL_OitTargetsFit -- QVR
+
+Whether `fb` has the OIT pair as the alpha mode now wants it: with r_oit, and only then. Who draws into a set asks before
+a frame, and makes it again if not (the window's: GL_BeginRendering; the eyes' and the like: vr_stereo.cpp).
+=============
+*/
+qboolean GL_OitTargetsFit (const glframebufs_t *fb)
+{
+	return (fb->oit.accum_tex != 0) == (R_GetEffectiveAlphaMode () == ALPHAMODE_OIT);
+}
+// QVR END
 
 /*
 =============
