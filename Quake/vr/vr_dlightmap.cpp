@@ -244,9 +244,10 @@ void makeTexture()
         GL_DeleteNativeTexture(dlTexture);
         dlTexture = 0;
     }
-    dlWidth                    = lightmap_width;
-    dlHeight                   = lightmap_height;
-    za::Vector<unsigned>& dark = dlightmapScratch.texels;
+    dlWidth  = lightmap_width;
+    dlHeight = lightmap_height;
+    // (its own, freed after the upload: as big as the lightmap, 45 MB in ad_tears, for this one call a map)
+    za::Vector<unsigned> dark;
     dark.assign(static_cast<za::SizeT>(dlWidth) * static_cast<za::SizeT>(dlHeight), 0u);
     glGenTextures(1, &dlTexture);
     bindLightmap();

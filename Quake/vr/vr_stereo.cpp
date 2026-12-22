@@ -527,11 +527,12 @@ unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (
             (p & 4) ? t.fb.oit.revealage_tex : 0u};
 }
 
-// Whether `t` is already made for this size, MSAA and format (and foveation: its bits can't be taken off a texture).
+// Whether `t` is already made for this size, MSAA and format (and foveation: its bits can't be taken off a texture),
+// and has the OIT pair only with r_oit.
 [[nodiscard]] bool sceneTargetsFit(const SceneTargets& t, int allocatedWidth, int allocatedHeight, float fsaa, bool foveate = false)
 {
     return t.allocatedWidth == allocatedWidth && t.allocatedHeight == allocatedHeight && t.fsaa == fsaa &&
-           t.format == tonemap::sceneFormat() && t.depth == sceneDepthFormat() &&
+           t.format == tonemap::sceneFormat() && t.depth == sceneDepthFormat() && GL_OitTargetsFit(&t.fb) &&
            t.foveated == (foveate && fsaa < 2.f && foveationLevel() > 0) &&
            (!t.foveated || t.foveatedParts == foveationParts());
 }
@@ -2745,6 +2746,12 @@ extern "C" unsigned VR_SceneColorFormat(unsigned format)
 extern "C" float VR_SceneTargetFactor(void)
 {
     return stereo::creatingSceneTargets ? 1.f : upscale::sceneTargetFactor();
+}
+
+// GL_CreateFrameBuffers: the window's own targets (not an eye's nor another set of ours) while no window is shown.
+extern "C" int VR_WindowTargetsToken(void)
+{
+    return !stereo::creatingSceneTargets && VR_NoWindow() ? 1 : 0;
 }
 
 extern "C" unsigned VR_SceneDepthFormat(unsigned format)

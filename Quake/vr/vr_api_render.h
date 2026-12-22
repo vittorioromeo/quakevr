@@ -936,6 +936,7 @@ extern "C"
                                                    // float one: vr_depth_float; flatscreen play's too)
     float VR_SceneTargetFactor(void); // GL_CreateFrameBuffers: the scene targets' size over vid's (the window's:
                                       // vr_flat_render_scale above 1; vr_stereo.cpp)
+    int VR_WindowTargetsToken(void); // GL_CreateFrameBuffers: the window's own targets, with no window shown (VR_NoWindow)
     float VR_FlatViewDivisor(void); // SCR_UpdateScreen: the window's r_refdef.scale, 1 / vr_flat_render_scale (vr_upscale.cpp)
     int VR_FrameGenShownPerReal(
         void); // SCR_DrawFPS: frames shown per drawn one (frame generation's multiplier while it generates, else 1)
