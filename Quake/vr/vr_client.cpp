@@ -962,6 +962,10 @@ void parsePrecacheModel()
     {
         Host_Error("svc_quakevr: bad model precache index %d", index);
     }
+    if (!name[0]) // (Mod_FindName's Sys_Error would close the program)
+    {
+        Host_Error("svc_quakevr: model %d has no name", index);
+    }
 
     if (cl.model_precache[index] && !ZA_STRCMP(cl.model_precache[index]->name, name))
     {
