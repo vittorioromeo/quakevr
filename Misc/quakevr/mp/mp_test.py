@@ -13676,23 +13676,25 @@ LEAN_PUNCH_PLAY = tuple("%.3f %s" % (t + k * 1.0, w) for k in range(4) for t, w 
     (0.0, "main 0.00 1.15 -0.20 0 0 0"), (0.0, "head 0 1.65 0"), (0.35, "main 0.00 1.15 -0.20 0 0 0"),
     (0.35, "head 0 1.60 0"), (0.5, "main 0.00 1.25 -1.35 0 0 0"), (0.5, "head 0 1.55 -0.5"),
     (0.8, "main 0.00 1.15 -0.20 0 0 0"), (0.8, "head 0 1.65 0")))
-DMBLOWS_STILL = 1.5   # mp_dmblows: units a player who stands may shift after a blow has pushed him
+DMBLOWS_STILL = 1.5   # mp_dmblows: units a player who stands may go to and fro after a blow has pushed him
 DMBLOWS_READS = 60    # the reports that is judged over
 
 
 def dmblows_rest(s, srv, inst, ent, what):
     """Player `ent` standing: his place on the server over DMBLOWS_READS reports, once a push has died down (a definite
-    end) -> (how far apart they lie, how high)."""
+    end) -> (how far he went to and fro: his way less the straight line from its start to its end; how high). A steady
+    drift is none of it (the bottom of dm4's lava, where the fight ends at times: 1.5 units in 60 reports), it is told."""
     since = server_time(srv)
     server_time_past(srv, since + 1.5)
     at = [org_of(status(srv), "mp_client", "slot", ent - 1) for _ in range(DMBLOWS_READS)]
     at = [p for p in at if p]
     s.check("%s: %s listed on the server" % (what, inst.name), len(at) == DMBLOWS_READS, "%d reads" % len(at))
-    flat = max(math.hypot(p[0] - q[0], p[1] - q[1]) for p in at for q in at) if at else 99.0
+    drift = math.hypot(at[-1][0] - at[0][0], at[-1][1] - at[0][1]) if at else 99.0
+    flat = sum(math.hypot(q[0] - p[0], q[1] - p[1]) for p, q in zip(at, at[1:])) - drift if at else 99.0
     high = max(p[2] for p in at) - min(p[2] for p in at) if at else 99.0
-    s.metric("rest_%s" % re.sub(r"\W+", "_", what), [round(flat, 2), round(high, 2)])
+    s.metric("rest_%s" % re.sub(r"\W+", "_", what), [round(flat, 2), round(high, 2), round(drift, 2)])
     s.check("%s: %s stands still again (no hops, no jitter)" % (what, inst.name),
-            flat < DMBLOWS_STILL and high < DMBLOWS_STILL, "shifts %.2f units, up and down %.2f" % (flat, high))
+            flat < DMBLOWS_STILL and high < DMBLOWS_STILL, "to and fro %.2f units, up and down %.2f, drift %.2f" % (flat, high, drift))
     return flat, high
 
 

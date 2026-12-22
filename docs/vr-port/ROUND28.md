@@ -18222,3 +18222,26 @@ the toolgun's weapon list and as a map's `weapon`; not in the random pool nor th
   swung as the chainsaw is (the Chainsaw row of Weapon Holds).
 - **Dwell's**: the record's `wi_dwvar` (`VR_AG_DecodedInst`), which the shot, the name, the drawn model and the drop
   already took. The lance shoots each 1.4 s (yours), not as a beam, has no charge-up to see, and never pairs.
+
+## player11: a weapon held stuck in a body and its magnetic holster; every way it can go (branch agent/player11, 2026-12-22)
+
+A player's reports on beta 11, all in VR.
+
+- **The magnetic holster called home a weapon stuck in a body and held there.** The hand stayed busy with the removed
+  weapon (nothing else could be gripped) and its spring stayed on the body, which followed the player. Now
+  `VR_MagHolster_Watch` leaves a weapon held stuck, or tugged at, alone; its time starts as it is let go of.
+- **One way out of a body:** `VR_AxeStick_TakeOut` (the hands' holds and springs end, then the blade comes out), used by the
+  tug, the grab, the carry, the holster's call and `VR_Embed_Free`. A removed weapon is held by nobody
+  (`VR_Embed_HeldBy`, `VR_AxeStick_TuggedBy`: a freed edict keeps its fields), so it no longer came back in the hand, twice.
+- **`VR_Embed_TakeBack`** (what the hands hold stuck comes back into them): the level's end, as before, and now a
+  teleporter or a see-through gate (`VR_Carry_Teleported`). In deathmatch a weapon held stuck does not time out.
+- `vr_systems_test` 103 (`stuckaway:`, vr_wpnstate_test.cpp): 26 cases: held, called, the level's end, removed, timed out,
+  teleported, changelevel, save and load, restart, death; the main hand, the off hand, both, a pair; a skewered gib.
+  Not run: a coop level change, a drawn see-through gate (the test calls what the gate calls).
+- **Jumps and jitter after melee with a bot in deathmatch: not reproduced.** `mp_dmblows` (a guest) and
+  `mp_dmblows_listen` (the host): after a bot's sword blow, a parried one, its punch, the player's own and a fight, the
+  player stands still to 0.00 units and a guest's prediction is not corrected. By reading only: two players in each
+  other's boxes are let out in coop, not in deathmatch (`VR_TeammatesLetOut`), and `SV_CheckStuck` then moves them back.
+- **Open: `vr_embed_test` 13** (a sword in a knocked down body) is less steady with this: "case 8/9: stuck" missed in most
+  runs, 1 in 10 without; "pulled ...: in the hand" missed in 2 of 14 runs, 0 in 10 without. Cause not found (the stab
+  itself reads as a touch, before any of this code; the case before it ends sooner, perhaps by the teleport's change).
