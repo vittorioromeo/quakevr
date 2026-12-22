@@ -4,6 +4,7 @@
 #include "vr/vr_host_status.h"
 #include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "decls/vr_arena.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/dwell.h"
@@ -2657,6 +2658,11 @@ void respawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::respawn);
 	float t0;
+	// (a co-op arena: down until the wave is cleared -- vr_arena_coop.cpp)
+	if (qc::VR_ARENA_StaysDown (game::self ()) != 0.0f)
+	{
+		return;
+	}
 	// if(VR_Checkpoint_Respawn())
 	t0 = qc::VR_Checkpoint_Respawn () != 0.0f;
 	if (QI (t0))
@@ -3782,6 +3788,8 @@ void PutClientInServer ()
 	qc::SpawnAllAmmoBoxWeapons (G->self);
 	// CU_PlayerSpawnedAt(spot); // Copper's rules: its spawn point's targets (vr_copper_bridge.qc)
 	qc::CU_PlayerSpawnedAt (game::self (), Ent (spot));
+	// (a co-op arena's run under way: with their fists, as it began -- vr_arena_coop.cpp)
+	qc::VR_ARENA_PlayerIn (game::self ());
 	// };
 }
 

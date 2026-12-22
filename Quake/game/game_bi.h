@@ -191,9 +191,9 @@ inline Str arenadirname (float a0, float a1)
 	qcpp_builtin (qcvm, 93, a0, a1);
 	return Str (detail::retI ());
 }
-inline float arenadirplan (float a0)
+inline float arenadirplan (float a0, float a1)
 {
-	qcpp_builtin (qcvm, 91, a0);
+	qcpp_builtin (qcvm, 91, a0, a1);
 	return detail::retF ();
 }
 inline float arenadirstart (float a0, float a1, float a2, float a3)

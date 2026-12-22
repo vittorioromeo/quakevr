@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "45f74d6ce007a7f1")
+#pragma detect_mismatch("qvr_tunables_table", "51ee9b7514c1716b")
 #endif
 
 namespace qvr
@@ -87,7 +87,7 @@ inline constexpr Tunable vr_handprint_count{"vr_handprint_count", "8", tunableVa
 inline constexpr Tunable vr_handprint_size{"vr_handprint_size", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_hit_player_fatten{"vr_hit_player_fatten", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3953]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3955]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_heavy_auto_from = tunables[65];
 inline constexpr Tunable& vr_heavy_auto_full = tunables[66];
 inline constexpr Tunable& vr_held_fit_gaps = tunables[113];
@@ -153,13 +153,13 @@ inline constexpr Tunable& vr_hit_stagger_head = tunables[1405];
 inline constexpr Tunable& vr_hit_stagger_resist = tunables[1406];
 inline constexpr Tunable& vr_hit_stagger_cooldown = tunables[1407];
 inline constexpr Tunable& vr_headbutt_damage = tunables[1464];
-inline constexpr Tunable& vr_hull_build_mb = tunables[1841];
-inline constexpr Tunable& vr_heap_load_hold = tunables[1842];
-inline constexpr Tunable& vr_hitmodel_points_subset = tunables[1847];
-inline constexpr Tunable& vr_hitmodel_drawn = tunables[1849];
-inline constexpr Tunable& vr_handprint_count = tunables[1876];
-inline constexpr Tunable& vr_handprint_size = tunables[1877];
-inline constexpr Tunable& vr_hit_player_fatten = tunables[3255];
+inline constexpr Tunable& vr_hull_build_mb = tunables[1843];
+inline constexpr Tunable& vr_heap_load_hold = tunables[1844];
+inline constexpr Tunable& vr_hitmodel_points_subset = tunables[1849];
+inline constexpr Tunable& vr_hitmodel_drawn = tunables[1851];
+inline constexpr Tunable& vr_handprint_count = tunables[1878];
+inline constexpr Tunable& vr_handprint_size = tunables[1879];
+inline constexpr Tunable& vr_hit_player_fatten = tunables[3257];
 #endif
 
 } // namespace qvr

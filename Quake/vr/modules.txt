@@ -110,7 +110,8 @@ server authoritative game/vr_ad_world_test game/vr_adtankworn game/vr_agarmor ga
 server authoritative game/vr_agarmor_shot_test game/vr_agarmor_test game/vr_agdrop_test game/vr_agposecache_test
 server authoritative game/vr_agtune_test game/vr_ai_props game/vr_aihear_test game/vr_aimcone game/vr_aimcone_test
 server authoritative game/vr_airskewer_test game/vr_ammocolor_test game/vr_ammomags_test game/vr_ammosync_test
-server authoritative game/vr_ammoutil game/vr_arena game/vr_arena_banners game/vr_arena_director game/vr_arena_nav
+server authoritative game/vr_ammoutil game/vr_arena game/vr_arena_banners game/vr_arena_coop game/vr_arena_coop_test
+server authoritative game/vr_arena_director game/vr_arena_nav
 server authoritative game/vr_arena_perks game/vr_arena_perks_test game/vr_arena_supply game/vr_arena_test
 server authoritative game/vr_armedgrunt game/vr_armedgrunt_adpose_test game/vr_armedgrunt_ai
 server authoritative game/vr_armedgrunt_ai_test game/vr_armedgrunt_altammo game/vr_armedgrunt_altammo_test

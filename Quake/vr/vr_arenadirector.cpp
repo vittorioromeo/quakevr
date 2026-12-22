@@ -5,6 +5,7 @@
 #include "q_types.h"
 
 #include "cvars/vr_cvars_arena.hpp"
+#include "tunables/vr_tunables_misc_a.hpp"
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
@@ -22,6 +23,7 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Pow.hpp"
@@ -395,7 +397,8 @@ struct Run
     int     skill{1};
     za::U32 seed{1};
     bool    rowOk[gunRows]{};
-    int     planned{0}; // the last wave planned (0: none)
+    int     planned{0};          // the last wave planned (0: none)
+    za::U8  players[maxWaves]{}; // how many each wave was planned for (0: never planned, as the wave before it)
     // The memory (a pure function of the seed and the waves planned).
     int   seenBody[maxItems]{}; // the wave it was last in (0: never)
     int   seenWeapon[maxItems]{};
@@ -445,6 +448,28 @@ char  nameText[2][96]{}; // arenadirname's answers
 [[nodiscard]] float waveSize()
 {
     return za::clamp(vr_arena_wave_size.value, 0.25f, 4.f);
+}
+
+// How many players wave w was planned for.
+[[nodiscard]] int playersOf(int w)
+{
+    for (int k = za::min(w, maxWaves - 1); k > 0; k--)
+    {
+        if (run.players[k])
+        {
+            return run.players[k];
+        }
+    }
+    return 1;
+}
+// ... and how many times one player's amount that makes: `more` more for each further one.
+[[nodiscard]] float crowd(int players, float more)
+{
+    return 1.f + za::max(0.f, more) * static_cast<float>(players - 1);
+}
+[[nodiscard]] float foeCrowd(int w)
+{
+    return crowd(playersOf(w), vr_arena_coop_foes.value);
 }
 
 [[nodiscard]] int bossEvery()
@@ -529,7 +554,7 @@ char  nameText[2][96]{}; // arenadirname's answers
     return !ZA_STRCMP(weapon(wi).str("family"), "blades");
 }
 
-// The threat curve with its sawtooth, by the skill and the wave size.
+// The threat curve with its sawtooth, by the skill and the wave size: one player's.
 [[nodiscard]] float threat(int w)
 {
     const Block& t = *data.threat;
@@ -1189,18 +1214,22 @@ void resetRun()
     const int     skill = run.skill;
     const za::U32 seed  = run.seed;
     bool          rows[gunRows];
+    za::U8        players[maxWaves];
     ZA_MEMCPY(rows, run.rowOk, sizeof(rows));
+    ZA_MEMCPY(players, run.players, sizeof(players));
     run       = Run{};
     run.on    = on;
     run.skill = skill;
     run.seed  = seed;
     ZA_MEMCPY(run.rowOk, rows, sizeof(rows));
+    ZA_MEMCPY(run.players, players, sizeof(players));
 }
 
 void planOne(int w)
 {
     Rng         rng{mix(run.seed, static_cast<za::U32>(w) * 7919u + 1u)};
-    const float total = threat(w) + run.carry;
+    const float times = foeCrowd(w);
+    const float total = threat(w) * times + run.carry;
     run.nFoes         = 0;
     ZA_MEMSET(run.spentBody, 0, sizeof(run.spentBody));
     ZA_MEMSET(run.spentWeapon, 0, sizeof(run.spentWeapon));
@@ -1236,7 +1265,9 @@ void planOne(int w)
     }
     float a[2] = {3.f, 0.5f};
     floats(data.threat->str("count", "3 0.5"), a, 2);
-    run.cap = za::clamp(static_cast<int>((a[0] + a[1] * static_cast<float>(w)) * waveSize() * factor() + 0.5f), 1, maxPlan);
+    run.cap = za::clamp(static_cast<int>((a[0] + a[1] * static_cast<float>(w)) * waveSize() * factor() * times + 0.5f),
+                        1,
+                        maxPlan);
     run.budget = total;
 
     float budget = total;
@@ -1287,7 +1318,7 @@ void planOne(int w)
     {
         left = upgrades(rng, left, w, total); // (a full wave: its budget left turned into upgrades)
     }
-    run.carry = za::min(left, data.threat->num("carry_max", 0.25f) * threat(w + 1)); // (negative: the overshoot's debt)
+    run.carry = za::min(left, data.threat->num("carry_max", 0.25f) * threat(w + 1) * times); // (negative: the overshoot's debt)
 
     // The order QC brings them in: the wave's own first with its bosses at their middle, then each surge.
     Foe ordered[maxPlan];
@@ -1396,11 +1427,26 @@ void logPlan(int w)
     }
 }
 
-bool plan(int w)
+// players 0: as many as the wave was planned for last.
+bool plan(int w, int players)
 {
     if (!run.on || !data.loaded || w < 1)
     {
         return false;
+    }
+    if (players > 0 && w < maxWaves)
+    {
+        players = za::min(players, MAX_SCOREBOARD);
+        if (playersOf(w) != players && w <= run.planned)
+        {
+            // Someone came or left since it was planned: planned again, the supplies' own memory kept.
+            const float bank      = run.bank;
+            const int   lastPower = run.lastPower;
+            resetRun();
+            run.bank      = bank;
+            run.lastPower = lastPower;
+        }
+        run.players[w] = static_cast<za::U8>(players);
     }
     if (w == run.planned)
     {
@@ -1435,6 +1481,7 @@ bool start(int skill, za::U32 seed, const char* rows)
         run.rowOk[i] = rows && static_cast<int>(ZA_STRLEN(rows)) > i ? rows[i] == '1' : true;
     }
     run.on = true;
+    ZA_MEMSET(run.players, 0, sizeof(run.players));
     resetRun();
     return true;
 }
@@ -1445,9 +1492,10 @@ bool start(int skill, za::U32 seed, const char* rows)
 float supplyPlan(int w, float threatBeaten, float hp, float dom, float spent[4])
 {
     const Block& s = *data.supply;
-    float pts      = za::min(s.num("max", 60),
-                             (s.num("base", 8) + s.num("per_threat", 0.06f) * threatBeaten) / za::max(0.1f, factor()));
-    pts *= za::clamp(vr_arena_supply_scale.value, 0.f, 4.f);
+    // One player's share of the threat beaten buys one player's supplies; then the further players' are added.
+    const float one = threatBeaten / foeCrowd(w);
+    float pts = za::min(s.num("max", 60), (s.num("base", 8) + s.num("per_threat", 0.06f) * one) / za::max(0.1f, factor()));
+    pts *= za::clamp(vr_arena_supply_scale.value, 0.f, 4.f) * crowd(playersOf(w), vr_arena_coop_supplies.value);
     if (vr_arena_supply_reactive.value == 0.f || s.num("reactive", 1) == 0.f)
     {
         hp  = 0.5f;
@@ -1579,6 +1627,74 @@ void reload_f()
                                      (f.weapon2 + 1) * 1009 + (f.infected ? 5003 : 0)));
     }
     return mix(h, static_cast<za::U32>(run.theme));
+}
+
+// Several players (vr_arena_coop_foes, vr_arena_coop_supplies): one player's plans are the plans without a count, more
+// players' have so many times the budget and the supplies, and a wave keeps the count it was planned for.
+void coopChecks(testkit::Tally& t, const char* name)
+{
+    char what[256];
+    int  oneOff   = 0;
+    int  budget   = 0;
+    int  replayed = 0;
+    int  supply   = 0;
+    int  foes[2]{};
+    for (int skill = 0; skill < 4; skill++)
+    {
+        for (za::U32 seed = 1; seed <= 10; seed++)
+        {
+            za::U32 alone[13]{};
+            float   aloneBudget[13]{};
+            start(skill, seed, allRows);
+            for (int w = 1; w <= 12; w++)
+            {
+                planOne(w);
+                alone[w]       = planHash();
+                aloneBudget[w] = run.budget;
+                foes[0] += run.nFoes;
+            }
+            start(skill, seed, allRows);
+            for (int w = 1; w <= 12; w++)
+            {
+                oneOff += plan(w, 1) && planHash() == alone[w] ? 0 : 1;
+            }
+            // Four from the first wave on: the first wave (no carry yet) has exactly their share more.
+            start(skill, seed, allRows);
+            plan(1, 4);
+            budget += za::fabs(run.budget - aloneBudget[1] * crowd(4, vr_arena_coop_foes.value)) < 0.01f ? 0 : 1;
+            for (int w = 1; w <= 12; w++)
+            {
+                plan(w, 4);
+                foes[1] += run.nFoes;
+                float       spent[4];
+                const float pts  = supplyPlan(w, run.spent, 0.5f, 0.5f, spent);
+                const float each = pts / crowd(4, vr_arena_coop_supplies.value);
+                supply += run.nSupply <= 48 && pts > 0.f &&
+                                  each <= data.supply->num("max", 60) * za::clamp(vr_arena_supply_scale.value, 0.f, 4.f) + 0.01f
+                              ? 0
+                              : 1;
+            }
+            // A second player from wave 6 on: the waves before stay as they were, and theirs is asked for again (0).
+            start(skill, seed, allRows);
+            for (int w = 1; w <= 6; w++)
+            {
+                plan(w, w < 6 ? 1 : 2);
+            }
+            const za::U32 six = planHash();
+            bool          ok  = plan(5, 0) && planHash() == alone[5];
+            ok                = ok && plan(6, 0) && planHash() == six && playersOf(6) == 2 && playersOf(5) == 1;
+            ok                = ok && plan(6, 1) && planHash() == alone[6]; // (they left before it began)
+            replayed += ok ? 0 : 1;
+        }
+    }
+    snprintf(what, sizeof(what), "one player: %d waves unlike the plan without a count", oneOff);
+    t.check(oneOff == 0, name, what);
+    snprintf(what, sizeof(what), "four players: %d first budgets wrong, %d foes for one player's %d", budget, foes[1], foes[0]);
+    t.check(budget == 0 && (vr_arena_coop_foes.value <= 0.f || foes[1] > foes[0]), name, what);
+    snprintf(what, sizeof(what), "a player come or gone: %d runs planned wrong", replayed);
+    t.check(replayed == 0, name, what);
+    snprintf(what, sizeof(what), "four players: %d supplies past their bounds", supply);
+    t.check(supply == 0, name, what);
 }
 
 // The director's own checks (vr_arena_director_test): plans for many seeds at every skill, waves 1-30.
@@ -1714,7 +1830,7 @@ void arenadirectorTest_f()
                 same = same && planHash() == hashes[w];
             }
             run.planned = 30;
-            plan(12);
+            plan(12, 0);
             same = same && planHash() == hashes[12];
             snprintf(what, sizeof(what), "skill %d seed %u: the same seed plans the same waves (replayed too)", skill, seed);
             t.check(same, name, what);
@@ -1768,6 +1884,7 @@ void arenadirectorTest_f()
     }
     snprintf(what, sizeof(what), "a missing row: %d rocket launchers planned", rl);
     t.check(rl == 0, name, what);
+    coopChecks(t, name);
     Con_Printf(
         "arena director test: knights with guns %d, death knights with guns %d, red death knight bosses %d, "
         "Knightfall waves %d, surge foes %.0f\n",
@@ -1809,7 +1926,7 @@ void pfStart()
 void pfPlan()
 {
     const int w         = static_cast<int>(G_FLOAT(OFS_PARM0));
-    G_FLOAT(OFS_RETURN) = plan(w) ? static_cast<float>(run.nFoes) : 0.f;
+    G_FLOAT(OFS_RETURN) = plan(w, static_cast<int>(G_FLOAT(OFS_PARM1))) ? static_cast<float>(run.nFoes) : 0.f;
 }
 
 void pfGet()

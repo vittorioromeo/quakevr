@@ -6037,8 +6037,8 @@ void VR_AT_Check (float ok, Str what)
 float VR_AT_Classic (float c)
 {
 	const FnFrame frame (fnum::VR_AT_Classic);
-	// float(float c) VR_AT_Classic = { return c != 6 && c != 42; }
-	return (c != 6.0f) && (c != 42.0f);
+	// float(float c) VR_AT_Classic = { return c != 6 && c != 42; } (44: vr_arena_coop_test.cpp)
+	return (c != 6.0f) && (c != 42.0f) && (c != 44.0f);
 }
 
 // vr_arena_test.qc:168
@@ -19434,6 +19434,12 @@ void VR_ARENA_Test_Frame ()
 			qc::VR_AT43_Begin ();
 			return;
 		}
+		// if(c == 44) { VR_AT44_Begin(); return; } // (vr_arena_coop_test.cpp)
+		if (c == 44.0f)
+		{
+			qc::VR_AT44_Begin ();
+			return;
+		}
 		// VR_AT_Check(FALSE, "no such arena test");
 		qc::VR_AT_Check (G->cVR_OffHand, qstr::no_such_arena_test);
 		// VR_AT_End();
@@ -19622,6 +19628,11 @@ void VR_ARENA_Test_Frame ()
 	if (G->vr_at_case == 43.0f)
 	{
 		qc::VR_AT43_Frame ();
+		return;
+	}
+	if (G->vr_at_case == 44.0f)
+	{
+		qc::VR_AT44_Frame ();
 		return;
 	}
 	// }

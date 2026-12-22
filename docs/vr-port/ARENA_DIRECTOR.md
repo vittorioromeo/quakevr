@@ -3,9 +3,11 @@
 Status: **built** (2026-11-11, branch `agent/arenabudget`), as `vr_arena_director 1`, the default since 2026-11-11 (your "Can we enable the arena director by default?");
 `vr_arena_director 0` is the classic director.
 Approved with every open question at its recommendation. Section 13 has what was built, your two additions (knights
-and death knights with guns, the spawn cadence), and their numbers. Sections 1-12 are the design as reviewed.
+and death knights with guns, the spawn cadence), and their numbers. Section 14 is the arena with several players
+(2026-12-22). Sections 1-12 are the design as reviewed ("QC" there is today's game code, `Quake/game`).
 Files: the data file `quakevr/data/arena_director.txt` (`vr_arena_director_reload` rereads it); the planner
-`Quake/vr/vr_arenadirector.cpp`; its QC side `QC/vr_arena_director.qc`; the simulation
+`Quake/vr/vr_arenadirector.cpp`; the game's side `Quake/game/vr_arena_director.cpp` (its places and waves
+`vr_arena.cpp`, its supplies `vr_arena_supply.cpp`, several players `vr_arena_coop.cpp`); the simulation
 `Misc/quakevr/arena_director_sim.py` (`python Misc/quakevr/arena_director_sim.py [--seeds 400] [--skill 0..3]
 [--wave-size 1.75] [--no-reactive] [--cadence]`, reading the shipped data file). `Misc/quakevr/arena_director_draft.txt`
 is the reviewed draft, kept for the record.
@@ -371,9 +373,10 @@ enforcer 83%, zombie 67%, dog 43%, the classic launchers and LG 24-29%, the bott
 ## 13. As built (2026-11-11)
 
 **Where things are.** The planner is `Quake/vr/vr_arenadirector.cpp`, a port of the simulation's `Budget` class.
-A wave's plan depends only on the seed and the waves before it, so a wave that isn't the next one gets replayed from
-wave 1 and nothing is saved. QC reads the plan through five builtins: `arenadirstart`, `arenadirplan`, `arenadirget`,
-`arenadirname` and `arenadirsupply` (`QC/builtins.qc`). `QC/vr_arena_director.qc` turns it into the plan arrays the
+A wave's plan depends only on the seed, the waves before it and how many players each was for, so a wave that isn't
+the next one gets replayed from wave 1. The game reads the plan through five builtins: `arenadirstart`,
+`arenadirplan(wave, players)`, `arenadirget`, `arenadirname` and `arenadirsupply` (`Quake/game/game_bi.h`).
+`Quake/game/vr_arena_director.cpp` turns it into the plan arrays the
 classic and preset waves already fill (`ar_plan_*`), so placing, armour plates (`VR_AgArmor_Give`), the boss's bulk,
 the cleanup and the banners are unchanged.
 
@@ -403,12 +406,12 @@ once; `vr_arena_supply_scale` is the knob.
 
 **Supplies.** Small medkit, medkit, megahealth (only when he's under 35% health), shards, green/yellow/red armour, a
 box of shells for "ammo", quad, ring and pentagram, all through `VR_ARENA_SpawnDrop` and the scatter. The reactive lean
-reads his health at the clear (hp) and his health plus half his armour against the wave's start ("dom": 1 means
-untouched).
+reads the player's health at the clear (hp) and their health plus half their armour against the wave's start ("dom":
+1 means untouched). With several players it reads the living one with the least.
 
 ### Knights and death knights with guns (your ask)
 
-1. **Can they carry guns today?** Yes. Both rows (`VR_AM_Row` in `QC/vr_armedmon.qc`) take every weapon class.
+1. **Can they carry guns today?** Yes. Both rows (`VR_AM_Row` in `Quake/game/vr_armedmon.cpp`) take every weapon class.
    `monster_vr_knight` and `monster_vr_hknight` hold a gun given by `weapon`, aim and fire it with their posed arms
    over their stand frames (no aiming frames of their own: `vr_am_atk_stand`), wear the pack, and drop it on death.
    They don't reload (no reload frames: they stand). The death knight still casts his volley on a cooldown while he
@@ -452,9 +455,9 @@ overridable per theme):
 - **Surges.** 30% of the budget (Melee Rush 35%, Ambush 40%) is held back for one surge a wave (two from wave 25;
   Melee Rush two, three late; Elite none). A surge is announced ("SURGE!", or "AMBUSH! behind you"), with a low horn,
   2 s before it comes in all at once. Its foes are placed in different sixths round the player; an ambush takes the
-  three behind him first (`VR_ARENA_DirSector`). Spread themes (Melee Rush, Siege, Ambush) spread their ordinary
+  three behind them first (`VR_ARENA_DirSector`). Spread themes (Melee Rush, Siege, Ambush) spread their ordinary
   groups the same way.
-- **Places.** Singles keep the classic order: out of his sight and not within 320 units first.
+- **Places.** Singles keep the classic order: out of every living player's sight and not within 320 units of one first.
 - **Cues.** Every arrival keeps the arena's teleport flash and sound at its place (`VR_ARENA_Tfog`: Quake's
   `misc/r_tele` sounds, heard at normal attenuation, about 1000 units).
 - **Quick kills.** A kill within 4 s of the foe's arrival pays 25% more. The clear's line says "N quick kills: +score".
@@ -501,9 +504,43 @@ See the report's numbers. The planner's own test is `vr_arena_director_test` (C+
 - gun knights, gun death knights, red gun death knight bosses and Knightfall all appear;
 - surges come;
 - supplies stay within budget, and power-ups at least 3 waves apart;
-- a row the game lacks is never planned.
+- a row the game lacks is never planned;
+- a plan for one player is the plan without a count; four players have their share more of the budget and the
+  supplies, within the lists' bounds; a wave keeps the count it was planned for when a player comes or goes.
 
 Arena test 42 is the gun knights scene (`vrarena`): a knight with a shotgun, a knight with a super nailgun, and a
 red-armoured death knight boss with a rocket launcher. Each must hold its gun, fire it at the player, and drop it when
 felled; it takes a screenshot as the boss fires. Arena test 6 (the 32-wave soak) runs with `vr_arena_director 1` at
 each skill.
+
+## 14. Several players (2026-12-22)
+
+Co-op online and split screen (`Quake/game/vr_arena_coop.cpp`). With one player in the game every rule below gives
+what the arena did before: the same foes, places and supplies for the same seed.
+
+- **Falling.** One who falls is down until the wave is cleared; the button only shows them that. At the clear they come
+  back at a start with full health and no weapons, as the run began. The supplies are laid before that, so they look at
+  who is still up. One who falls between two waves may come back at once, and does at the next wave's start at the
+  latest. All down ends the run: everyone reads "YOU FELL", then it starts again. Who joins a run under way starts with
+  their fists too.
+- **More of everything.** Each further player in the game, up or down, adds a share of one player's amount: 60% of
+  the foes (`vr_arena_coop_foes`) and 60% of the supplies (`vr_arena_coop_supplies`), both tunables.
+  - The budget director: the wave's threat, its foe cap and `vr_arena_alive_cap` for the foes; the points after a
+    clear for the supplies (one player's part of the threat beaten first, then the share).
+  - The classic director: the foes' counts, the pool and the field cap; the medkits, the shards and the armour once a
+    wave has one.
+  - A preset's own list of foes stays as it is written (as `vr_arena_wave_size` leaves it); its supplies follow.
+  - A wave is planned for who is in the game as it starts; who comes or goes during it changes the next one.
+  - The limits stay: 40 foes in a plan and at once, 16 on the field in the classic director. Past them a wave of the
+    budget director buys better foes instead of more, which begins early with several players.
+- **Whom the foes go for.** The nearest living player. They appear out of sight of every living player, and not within
+  320 units of any. Each group and each surge comes round one player, in turn. An ambush says "behind you" to that one
+  and "behind <name>" to the others.
+- **Supplies** look at the living player with the least health (`hp`) and the least health and armour (`dom`), and are
+  not laid within 256 units of any living player.
+- **Perk cards** are for a game with room for one player: with more there is no offer, and no message of one.
+
+**No saving.** While an arena runs, on `vrarena` or on any other map, every save is refused with "No saving in Arena
+Mode" and no autosave is made (`VR_ArenaNoSave`): the director's memory of a run is not in a save.
+
+Tests: `vr_arena_test 44` (`maxplayers 2;coop 1;map vrarena`; a bot is the second player) and the planner's own checks.
