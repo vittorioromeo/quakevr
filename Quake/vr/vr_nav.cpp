@@ -318,6 +318,7 @@ struct NavClass
     int                       tilesX = 0, tilesY = 0;
     bool                      obsInit = false; // the marks there were when its mesh came made its first batch
     za::Vector<unsigned char> dirty;
+    bool                      anyDirty = false; // a tile was marked since the last batch looked at them
     za::Vector<za::Vector<unsigned char>> original;
     za::Vector<za::Vector<Link>>          originalLinks;
     za::Vector<za::Vector<int>>           obsBins, obsBrushBins;
@@ -337,12 +338,13 @@ struct NavClass
     Geometry                  carveGeo;
     za::U32                   carveGeoGen    = 0;
     int                       obsCarveTiles  = 0;
-    double                    obsCarveTileMs = 0.0, obsCarveSnapMs = 0.0;
+    double                    obsCarveSnapMs = 0.0;
 };
 
 // A monster's path (by edict number).
 struct Agent
 {
+    float freedAt = 0.f; // its edict's freetime: another one, and the path was an earlier monster's in that slot (steer)
     int    klass    = -1;
     int    goal     = 0;
     double repathAt = 0.0;
@@ -630,17 +632,26 @@ void gatherRides(const za::Vector<int>& movers, Geometry& g)
         }
         else if ((!ZA_STRCMP(klass, "train") || !ZA_STRCMP(klass, "func_train")) && e->v.target && wait >= 0)
         {
-            za::Vector<glm::vec3> stops;
-            const char*           name  = PR_GetString(e->v.target);
-            const edict_t*        first = nullptr;
+            za::Vector<glm::vec3>      stops;
+            za::Vector<const edict_t*> corners;
+            za::Vector<za::SizeT>      stopsBefore; // each corner's: the stops found before it
+            za::SizeT                  back = 0; // the stop after the last one (a path into a loop: the loop's first)
+            const char*                name = PR_GetString(e->v.target);
             for (int k = 0; k < 64 && name && name[0]; ++k)
             {
-                edict_t* corner = findByTargetname(name);
-                if (!corner || corner == first)
+                edict_t*  corner = findByTargetname(name);
+                za::SizeT seen   = 0;
+                while (seen < corners.size() && corners[seen] != corner)
                 {
+                    ++seen;
+                }
+                if (!corner || seen < corners.size())
+                {
+                    back = corner ? stopsBefore[seen] : 0;
                     break;
                 }
-                first = first ? first : corner;
+                corners.pushBack(corner);
+                stopsBefore.pushBack(stops.size());
                 if (progs::fieldFloat(corner, wait) > 0.f)
                 {
                     stops.pushBack(geom::vec(corner->v.origin) - mins); // (train_next: the corner less its mins)
@@ -649,7 +660,11 @@ void gatherRides(const za::Vector<int>& movers, Geometry& g)
             }
             for (za::SizeT k = 0; stops.size() >= 2 && k < stops.size(); ++k)
             {
-                g.rides.pushBack(Ride{num, stops[k], stops[(k + 1) % stops.size()], mins, maxs, false});
+                const za::SizeT next = k + 1 < stops.size() ? k + 1 : back;
+                if (next < stops.size() && next != k) // (a loop with one stop, or none: no ride from the last)
+                {
+                    g.rides.pushBack(Ride{num, stops[k], stops[next], mins, maxs, false});
+                }
             }
         }
     }
@@ -837,6 +852,28 @@ void triangulate(BrushSet& set, Geometry& g, float slope)
     h         = diskcache::wideHash(h, g.tris.data(), g.tris.size() * sizeof(int));
     h         = diskcache::wideHash(h, g.walkable.data(), g.walkable.size());
     g.hash    = h;
+}
+
+// The map's liquids into the geometry's hash (the disk cache's key): areaAt gives the polygons their areas from them, and
+// no solid's face tells them apart (a pool's lava made water: the same triangles). A map without any keeps its hash.
+void hashLiquids(Geometry& g)
+{
+    for (int i = 1; i <= g.world->numleafs; ++i)
+    {
+        const mleaf_t& leaf = g.world->leafs[i];
+        if (leaf.contents <= CONTENTS_WATER && leaf.contents != CONTENTS_SKY)
+        {
+            const float v[] = {static_cast<float>(leaf.contents),
+                               static_cast<float>(leaf.tele_liquid),
+                               leaf.minmaxs[0],
+                               leaf.minmaxs[1],
+                               leaf.minmaxs[2],
+                               leaf.minmaxs[3],
+                               leaf.minmaxs[4],
+                               leaf.minmaxs[5]};
+            g.hash          = diskcache::fnv(g.hash, v, sizeof(v));
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -2525,7 +2562,7 @@ void refreshMovers()
     refreshProps(now); // (and the props come to rest or moved on: props as obstacles)
     for (NavClass& c : navState.classes)
     {
-        if (c.pending || !c.mesh)
+        if (c.pending || !c.query) // (a mesh read from the disk whose query could not be made has none: a failed class)
         {
             continue;
         }
@@ -2720,6 +2757,10 @@ void refreshMovers()
 int outlineOf(za::Vector<glm::vec2>& pts, float* out)
 {
     const za::SizeT n = pts.size();
+    if (n < 3)
+    {
+        return 0; // (no outline; with no point at all the walk back from the last one would never end)
+    }
     for (za::SizeT i = 1; i < n; ++i) // (a prop's few points: insertion sort)
     {
         const glm::vec2 p = pts[i];
@@ -2844,6 +2885,13 @@ bool obstacleOfBrush(const brushes::Brush& b, Obstacle& o)
     return true;
 }
 
+// Marks the class's tile for its next batch (startObstacleBatch).
+void markDirty(NavClass& c, int ti)
+{
+    c.dirty[static_cast<za::SizeT>(ti)] = 1;
+    c.anyDirty                          = true;
+}
+
 // The class's tiles an obstacle's outline reaches (with the tiles' border: the clearance round it reaches into them).
 // ... a flat box's (Quake's x, y lo..hi).
 template <typename F>
@@ -2878,7 +2926,7 @@ void dirtyFor(const Obstacle& o)
     {
         if (c.obsInit)
         {
-            obstacleTiles(c, o, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
+            obstacleTiles(c, o, [&c](int ti) { markDirty(c, ti); });
         }
     }
 }
@@ -2897,7 +2945,7 @@ void flagCarveTile(NavClass& c, int ti)
         ++navState.carve.touched;
     }
     c.carved[i] = 1;
-    c.dirty[i]  = 1;
+    markDirty(c, ti);
 }
 
 void dirtyCarve(const glm::vec2& lo, const glm::vec2& hi)
@@ -3200,9 +3248,23 @@ void restoreTile(NavClass& c, za::SizeT ti)
     if (data)
     {
         ZA_MEMCPY(data, orig.data(), orig.size());
-        if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), DT_TILE_FREE_DATA, 0, nullptr)))
+        dtTileRef ref = 0;
+        if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), DT_TILE_FREE_DATA, 0, &ref)))
         {
             dtFree(data);
+        }
+        else
+        {
+            // (Its polygons a mover blocked when it was kept are blocked in it still: the next refreshMovers' to clear.)
+            const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTileByRef(ref);
+            const dtPolyRef   base = c.mesh->getPolyRefBase(tile);
+            for (int p = 0; p < tile->header->polyCount; ++p)
+            {
+                if (tile->polys[p].getType() == DT_POLYTYPE_GROUND && (tile->polys[p].flags & flagBlocked))
+                {
+                    c.blocked.pushBack(base | static_cast<dtPolyRef>(p));
+                }
+            }
         }
     }
     orig = za::Vector<unsigned char>{};
@@ -3431,6 +3493,11 @@ void applyObstacleBatch(NavClass& c, int ci)
 void startObstacleBatch(NavClass& c, int ci, double now)
 {
     c.obsTiles.clear();
+    if (!c.anyDirty) // (asked by every steer: the tiles only looked through when one was marked)
+    {
+        return;
+    }
+    c.anyDirty    = false;
     bool restored = false;
     for (za::SizeT ti = 0; ti < c.dirty.size(); ++ti)
     {
@@ -3569,12 +3636,12 @@ void pollObstacles(double now)
             {
                 if (p.marked)
                 {
-                    obstacleTiles(c, p.mark, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
+                    obstacleTiles(c, p.mark, [&c](int ti) { markDirty(c, ti); });
                 }
             }
             for (const BrushObstacle& bo : navState.brushObs)
             {
-                obstacleTiles(c, bo.mark, [&c](int ti) { c.dirty[static_cast<za::SizeT>(ti)] = 1; });
+                obstacleTiles(c, bo.mark, [&c](int ti) { markDirty(c, ti); });
             }
         }
         if (c.obsPending)
@@ -4560,6 +4627,7 @@ void afterLoad()
     g.shafts      = navshaft::shafts();
     g.shaftMargin = settingsNow().shaftMargin;
     triangulate(set, g, vr_nav_slope.value);
+    hashLiquids(g);
     const float spanReach = static_cast<float>(RC_SPAN_MAX_HEIGHT) * settingsNow().ch;
     if (g.bmax.y - g.bmin.y > spanReach) // (Recast's spans hold 13 bits: anything higher is cut off the mesh)
     {
@@ -5422,11 +5490,17 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     }
     // At a lift's top with the lift resting at its bottom: called up (QC VR_NAV_CallLift), as nothing else brings it
     // (Quake's plats rise only for one standing on them below).
-    // Not while another walker waits at its bottom or is boarding there: it goes up with that one soon enough.
+    // Not while another walker waits at its bottom or is boarding there: it goes up with that one soon enough (one
+    // killed there keeps its link: not counted).
     bool below = false;
-    for (const Agent& o : navState.agents)
+    for (za::SizeT k = 0; k < navState.agents.size() && !below; ++k)
     {
-        below = below || (&o != &a && o.ride == a.ride && (o.link || o.waitLink) && o.board == a.leave);
+        const Agent& o = navState.agents[k];
+        if (&o != &a && o.ride == a.ride && (o.link || o.waitLink) && o.board == a.leave)
+        {
+            const edict_t* e = progs::edictAt(static_cast<int>(k));
+            below            = e && walker(e) && e->v.health > 0.f;
+        }
     }
     if (ride.both && a.board == ride.b && moverAt(m, a.leave) && !below)
     {
@@ -6006,7 +6080,12 @@ float steer(edict_t* ent, edict_t* goal)
     {
         navState.agents.resize(static_cast<za::SizeT>(num) + 1);
     }
-    Agent&          a     = navState.agents[static_cast<za::SizeT>(num)];
+    Agent& a = navState.agents[static_cast<za::SizeT>(num)];
+    if (a.freedAt != ent->freetime)
+    {
+        a         = Agent{};
+        a.freedAt = ent->freetime;
+    }
     const int       klass = static_cast<int>(c - navState.classes.data());
     const glm::vec3 pos = feet(ent), goalPos = feet(goal);
     const double    now = sv.qcvm.time;

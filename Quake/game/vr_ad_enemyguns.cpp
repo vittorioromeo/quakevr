@@ -21,6 +21,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_dmgflags.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -2519,7 +2520,8 @@ void VR_TankField_Damage (Ent f)
 	// float reach = VR_TankField_Reach(f);
 	reach = qc::VR_TankField_Reach (f);
 	// for(entity e = findradius(f.origin, reach + 24); e; e = e.chain)
-	e = bi::findradius (E (f)->origin, reach + 24.0f).ofs ();
+	RadiusList victims (E (f)->origin, reach + 24.0f); // (listed first: a victim's own blast links .chain anew)
+	e = victims.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2681,7 +2683,7 @@ void VR_TankField_Damage (Ent f)
 				}
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = victims.next ();
 	}
 	// };
 }
@@ -3563,7 +3565,8 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	}
 	field = qc::VR_TankField_Make (at, poison, s, fuel, xBy).ofs ();
 	// for(entity e = findradius(at, radius); e; e = e.chain)
-	e = bi::findradius (at, radius).ofs ();
+	RadiusList victims (at, radius); // (listed first: a victim's own blast links .chain anew)
+	e = victims.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -3677,7 +3680,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 				}
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = victims.next ();
 	}
 	// if(cvar_hget(cvarh_developer))
 	t0 = qbi::cvar_hget (G->cvarh_developer) != 0.0f;

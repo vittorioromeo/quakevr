@@ -140,6 +140,7 @@ void checkContext()
         results.prepared.clear();
         results.missingFiles.clear();
         results.frames.clear();
+        results.matTexts.clear(); // (by their base names: the other folder has its own)
         results.context = context;
     }
 }
