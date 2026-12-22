@@ -784,8 +784,16 @@ def g15_ropes():
     w(10)
     grab("off", 2040, -1100, LOW + 56)
     grab("main", 2040, -1108, LOW + 70)
-    c("vr_mock_walk_to 1600 -1104 4")   # off the edge: hanging; the stick pushes the swing west (pumping)
-    w(72 * 8)
+    # off the edge: hanging; the stick west while he swings west and let go while he swings back, three times (held all the
+    # while, the push holds him still at the first swing's west end): 1998, then 1915 at the west end, and over the pit
+    west = "vr_mock_walk_to 1600 -1104 4"
+    c(west)
+    w(150)
+    for frames in (170, 120):
+        c("vr_mock_walk_to off")
+        w(170)
+        c(west)
+        w(frames)
     c("+jump")
     w(5)
     c("-jump")
@@ -794,7 +802,7 @@ def g15_ropes():
     w(150)
     c("vr_mock_walk_to off", "vr_mock_hand main", "vr_mock_hand off")
     pos("rope")
-    # (in the pit, short: put across so that the rest goes on; the gate reads the position above)
+    # (short, in the pit: put across so that the rest goes on; the gate reads the position above)
     c("setpos 1700 -1104 %d 0 180 0" % (LOW + 24), "noclip 0")   # (setpos turns noclip on)
     w(20)
     walk(1600, -1334, 3, 300)           # at the armour's table (1600 -1372; its front at y -1352)
@@ -1186,8 +1194,7 @@ CHECKS = [
     ("blades", "a thrown axe pressed the high target: its door opened", lambda p: p[0] > 2192),
     ("bash_h", "survived the armed grunt", lambda h: h > 0),
     ("bash", "the grunt dead: out of room 13's south door", lambda p: p[1] < -896),
-    ("rope", "jumped off the rope at the pit (across: not yet by the mock, which stays on the edge holding it)",
-     lambda p: p[1] < -896 and p[2] > LOW - 8),
+    ("rope", "swung over the pit on the rope and landed past it", lambda p: p[0] < 1792 and p[1] < -896 and p[2] > LOW - 8),
     ("ropes", "past the pit, at the armour", lambda p: p[0] < 1792),
     ("arena_h", "alive after the arena's waves", lambda h: h > 0),
     ("arena", "the arena cleared: its way out open", lambda p: p[1] < -1560),
