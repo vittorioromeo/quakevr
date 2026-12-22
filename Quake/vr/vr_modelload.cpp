@@ -519,8 +519,8 @@ static gltexture_t* Mod_LoadExternalSkin(qmodel_t* loadmodel, const char* name, 
 /*
 ===============
 VR_ExternalSkin -- skin i (frame j of a group; -1 a single skin) of the alias model being loaded, just loaded
-from its 8-bit pixels: replaced by an external full-colour one if there is one (Mod_LoadExternalSkin; the 8-bit
-skin's fullbrights kept unless it brings its own), and its normal map queued (Mod_SkinNormalMapLater) by that name.
+from its 8-bit pixels: replaced (and freed) by an external full-colour one if there is one (Mod_LoadExternalSkin; the
+8-bit skin's fullbrights kept unless it brings its own), and its normal map queued (Mod_SkinNormalMapLater) by that name.
 ===============
 */
 extern "C" void VR_ExternalSkin(
@@ -572,9 +572,15 @@ extern "C" void VR_ExternalSkin(
                                  offset,
                                  (texflags & ~TEXPREF_ALPHA) | TEXPREF_FULLBRIGHT);
     }
+    // (the 8-bit skin and its glow just uploaded, drawn by nothing now: not kept as long as the model)
+    TexMgr_FreeTexture(*skin);
     *skin = ext;
     if (extfb)
+    {
+        if (*fb)
+            TexMgr_FreeTexture(*fb);
         *fb = extfb;
+    }
 }
 
 
