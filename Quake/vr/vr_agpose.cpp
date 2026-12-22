@@ -63,7 +63,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 74476c241106c018: 804 keys, 72 IK stretch rows
+// pose_golden 88016076e2bb2e77: 810 keys, 72 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -1678,8 +1678,20 @@ constexpr ShippedRow shipped[] = {
     {522202, {5.71f, 4.199f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // ogre, the pickup's legs (any weapon): down on its knee, its short thigh under its big body
     {600031, {0.f, 0.f, 0.f, -8.f, 0.f, 0.f, -2.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // ogre, a rifle, Aim
+    {601010, {2.f, 1.f, -4.f, -3.1f, 1.7f, -2.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
     // ogre, the pickup (any weapon): its long arm down to the floor beside its planted foot, its left on its thigh
     {607030, {0.f, 0.f, 2.f, 0.f, 0.f, 0.f, 6.f, -2.f, -4.f, 0.f, 0.f, 0.f, 0.2f, -0.9f, 0.3f, -0.3f, 0.9f, 0.2f, 12.f, -14.f, 8.f}},
+    // ogre, a pistol, Aim
+    {617010, {2.f, 1.f, -4.f, -1.8f, 1.8f, -1.8f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, a shoulder launcher, Aim
+    {618010, {2.f, 0.f, -6.f, 0.f, 1.6f, -1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, a sprayer, Aim
+    {619010, {0.f, 1.f, -7.f, 0.3f, -1.2f, -1.1f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, the laser cannon, Aim
+    {620010, {-2.f, 1.f, -8.f, -1.4f, -0.9f, -1.5f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
+    // ogre, the Widowmaker, Aim
+    {621010, {2.f, 1.f, -4.f, -3.1f, 1.6f, -1.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, -0.7f, -0.7f, -0.2f, 0.5f, -0.85f, 0.f, 0.f, 0.f}},
     {-1, {}}, // (the end)
 };
 // clang-format on
