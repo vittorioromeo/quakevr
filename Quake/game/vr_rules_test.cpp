@@ -79,6 +79,8 @@ constexpr game::StrImm yellow_over_green_180_g_copper {76588}; // "yellow over g
 } // namespace qstr
 using game::Ent;
 using game::FnFrame;
+using game::SelfScope;
+using game::Str;
 namespace bi = game::bi;
 } // namespace
 
