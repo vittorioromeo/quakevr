@@ -13671,6 +13671,121 @@ def debugviz(s, listen):
         debugviz_case(s, srv, a, 0, bots[0] + 1, "the bot", listen)
 
 
+# The fist and the head driven forward together, half a metre of a lean, and back.
+LEAN_PUNCH_PLAY = tuple("%.3f %s" % (t + k * 1.0, w) for k in range(4) for t, w in (
+    (0.0, "main 0.00 1.15 -0.20 0 0 0"), (0.0, "head 0 1.65 0"), (0.35, "main 0.00 1.15 -0.20 0 0 0"),
+    (0.35, "head 0 1.60 0"), (0.5, "main 0.00 1.25 -1.35 0 0 0"), (0.5, "head 0 1.55 -0.5"),
+    (0.8, "main 0.00 1.15 -0.20 0 0 0"), (0.8, "head 0 1.65 0")))
+DMBLOWS_STILL = 1.5   # mp_dmblows: units a player who stands may shift after a blow has pushed him
+DMBLOWS_READS = 60    # the reports that is judged over
+
+
+def dmblows_rest(s, srv, inst, ent, what):
+    """Player `ent` standing: his place on the server over DMBLOWS_READS reports, once a push has died down (a definite
+    end) -> (how far apart they lie, how high)."""
+    since = server_time(srv)
+    server_time_past(srv, since + 1.5)
+    at = [org_of(status(srv), "mp_client", "slot", ent - 1) for _ in range(DMBLOWS_READS)]
+    at = [p for p in at if p]
+    s.check("%s: %s listed on the server" % (what, inst.name), len(at) == DMBLOWS_READS, "%d reads" % len(at))
+    flat = max(math.hypot(p[0] - q[0], p[1] - q[1]) for p in at for q in at) if at else 99.0
+    high = max(p[2] for p in at) - min(p[2] for p in at) if at else 99.0
+    s.metric("rest_%s" % re.sub(r"\W+", "_", what), [round(flat, 2), round(high, 2)])
+    s.check("%s: %s stands still again (no hops, no jitter)" % (what, inst.name),
+            flat < DMBLOWS_STILL and high < DMBLOWS_STILL, "shifts %.2f units, up and down %.2f" % (flat, high))
+    return flat, high
+
+
+DMBLOWS_FIGHT_S = 25.0  # the server's seconds of the free fight
+
+
+def dmblows_fight(s, srv, a, ea):
+    """A fight: the bot, with melee weapons only, put before A each round, strikes him while he punches on and on, leaning in,
+    then walks; the bot stopped where it is, he stands still. ("stuck", a number only: most are the bot, held by the
+    test 40 units before A, in a wall there.)"""
+    s.check("the fight: A alive for it", respawn_if_dead(srv, a, ea), "")
+    srv.cmd("vr_dm_test 0; vr_run_meleeonly 1; vr_melee_dmg_multiplier 0.02")
+    a.cmd("vr_mock_button main grip 1")
+    since, t0 = srv.mark(), server_time(srv)
+    seen, rounds = [], 0
+    while server_time(srv) < t0 + DMBLOWS_FIGHT_S:
+        # (brought before him by vr_dm_test 4, its punch thrown there; then it fights on by itself, he walks into it)
+        srv.cmd("vr_dm_test 4")
+        play(s, a, "lean", LEAN_PUNCH_PLAY)
+        for k in range(40):
+            if k == 12:
+                srv.cmd("vr_dm_test 0")
+                a.cmd("vr_mock_stick off 0 1")
+            if k == 24:
+                a.cmd("vr_mock_stick off 0 0")
+            p = org_of(status(srv), "mp_client", "slot", ea - 1)
+            seen += [p] if p else []
+        rounds += 1
+    lines = [l.strip() for l in srv.lines[since:]]
+    stuck = [l for l in lines if l in ("Unstuck.", "player is stuck.") or l.startswith("unstick")]
+    blows = [l for l in lines if "by a melee blow" in l]
+    hops = sum(1 for p, q in zip(seen, seen[1:]) if q[2] - p[2] > 0.5)
+    s.metric("fight", {"rounds": rounds, "blows": len(blows), "stuck": len(stuck), "hops": hops, "reads": len(seen), "last": stuck[-3:]})
+    s.check("the fight: blows fell", len(blows) >= 3, "%d" % len(blows))
+    srv.cmd("vr_bot_freeze 1")
+    a.cmd("vr_mock_play; vr_mock_button main grip 0; %s" % EMPTY_HAND)
+    dmblows_rest(s, srv, a, ea, "after the fight")
+    srv.cmd("vr_bot_freeze 0; vr_run_meleeonly 0; vr_melee_dmg_multiplier 1")
+
+
+def dmblows(s, listen=False, flat=""):
+    """(player11: "receiving melee attacks from bots or performing melee attacks against bots screws up the player's
+    movement until they die and respawn ... a lot of tiny jumps and jittering") A deathmatch, A (the listen host with
+    `listen`, else a guest) and a bot: after the bot's sword blow, its blow parried, its punch and A's own punches at it, A
+    stands as still as before, a guest's prediction not corrected; the same after a fight
+    of some rounds. (The fault itself was not seen with it: ROUND28.md, player11.)"""
+    level = "developer 1; coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d; skill 1; map %s; vr_mp_status" % (
+        DM_TIMELIMIT, DM_MAP)
+    if listen:
+        a = srv = s.server(dedicated=False, flat="A" in flat, name="A")
+        srv.start()
+        srv.cmd("disconnect; maxplayers 4; listen 1; " + level)
+    else:
+        srv = s.server(dedicated=True)
+        srv.start()
+        srv.cmd(level)
+    srv.wait(r"mp_server: map=%s" % DM_MAP, 120, what="the server on %s" % DM_MAP)
+    if not listen:
+        a = s.client("A", flat="A" in flat).start()
+        a.cmd(s.connect_cmd(a))
+    _, ja = a.wait(r"mp_event: .*joined map=%s" % DM_MAP, 120, what="A joined %s" % DM_MAP)
+    ea = int(fields(ja)["self"])
+    a.cmd("name A; %s" % EMPTY_HAND)
+    since_a = a.mark()
+    a.cmd("impulse 100")
+    a.wait(r"mp_frags: .*named=1", 10, since_a, "the bot named at A")
+    srv.cmd("vr_debug_carry 2; vr_debug_shots 1")
+    dmblows_rest(s, srv, a, ea, "before")
+    for test, pose, grip, what in ((2, EMPTY_HAND, 1, "the bot's sword blow"), (3, LEVEL_GUARD, 1, "the bot's blow parried"),
+                                   (4, EMPTY_HAND, 0, "the bot's punch"), (4, None, 1, "A's punches at the bot")):
+        s.check("%s: A alive for it" % what, respawn_if_dead(srv, a, ea), "")
+        a.cmd("vr_mock_button main grip 0")
+        a.cmd("%s; vr_mock_button main grip %d" % (pose or "vr_mock_hand main 0.00 1.15 -0.20 0 0 0", grip))
+        since = srv.mark()
+        if not pose:
+            play(s, a, "punch", PUNCH_PLAY)
+        srv.cmd("vr_dm_test %d" % test)
+        _, verdict = srv.wait(r"dmtest: \d+ passed, \d+ failed", 30, since, "vr_dm_test %d's verdict" % test)
+        blows = [l.strip()[:140] for l in srv.lines[since:] if "melee blow" in l or "parry: " in l or "bash hit" in l]
+        s.note("%s: %s %s" % (what, verdict.strip(), blows[-6:]))
+        srv.cmd("vr_dm_test 0; vr_bot_freeze 1")
+        a.cmd("vr_mock_play")
+        if not listen:
+            a.cmd("vr_mp_predict_report reset")
+        dmblows_rest(s, srv, a, ea, what)
+        if not listen:
+            pr = predict_report(a)
+            s.metric("predict_%s" % re.sub(r"\W+", "_", what), {k: pr.get(k) for k in ("corr_n", "corr_max", "err_max", "exact_miss")})
+            s.check("%s: A's prediction not corrected as he stands" % what, float(pr.get("corr_max", 99)) < 1.0, "%s" % pr)
+        srv.cmd("vr_bot_freeze 0")
+    dmblows_fight(s, srv, a, ea)
+
+
 def deathmatch(s):
     """(B11) A dedicated deathmatch server (deathmatch 1, fraglimit 3) on dm4: A and B (B through the proxy) join at
     deathmatch starts; A adds two FrikBot bots (impulse 100): both clients list four players, the bots move;
@@ -16405,6 +16520,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             deathlook(s)
         elif test == "mp_botgrab":
             botgrab(s)
+        elif test == "mp_dmblows":
+            dmblows(s)
+        elif test == "mp_dmblows_listen":
+            dmblows(s, True)
         elif test == "mp_meleearcs":
             meleearcs(s)
         elif test == "mp_ammosync":
@@ -16538,6 +16657,8 @@ SUITE = [
     ("mp_dm", ()),
     ("mp_coopbots", ()),
     ("mp_botgrab", ()),
+    ("mp_dmblows", ()),
+    ("mp_dmblows_listen", ()),
     ("mp_botgear", ()),
     ("mp_holstersync", ()),
     ("mp_holstersway", ()),
