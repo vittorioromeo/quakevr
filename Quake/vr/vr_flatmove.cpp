@@ -2333,13 +2333,13 @@ constexpr float mantleStandY    = -18.f; // his place in front of a block: its l
     {
         return false;
     }
-    const hands::State&          s     = hands::current();
-    const body::HolsterPositions hips  = body::holsterPositions(s);
-    const glm::vec3              at[4] = {hips[body::LeftHip] + body::drawnHolsterRide(s, body::LeftHip),
-                                          hips[body::RightHip] + body::drawnHolsterRide(s, body::RightHip),
-                                          body::ammoPouchPosition(s) + body::drawnGearRide(s),
-                                          body::pouchPosition(s) + body::drawnGearRide(s)};
-    const glm::mat3              back  = glm::transpose(sk.pelvisFrame.rot);
+    const hands::State&       s     = hands::current();
+    const body::GearPositions gear  = body::gearPositions(s, true, true); // (one body solve)
+    const glm::vec3           at[4] = {gear.holsters[body::LeftHip] + body::drawnHolsterRide(s, body::LeftHip),
+                                       gear.holsters[body::RightHip] + body::drawnHolsterRide(s, body::RightHip),
+                                       gear.ammoPouch + body::drawnGearRide(s),
+                                       gear.pouch + body::drawnGearRide(s)};
+    const glm::mat3           back  = glm::transpose(sk.pelvisFrame.rot);
     for (int i = 0; i < 4; i++)
     {
         out[i] = back * (at[i] - sk.pelvisFrame.pos);

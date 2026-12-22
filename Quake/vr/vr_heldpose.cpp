@@ -264,9 +264,13 @@ bool measureLocal(int own)
     hs.placed    = cls.state == ca_connected;
     hs.valid     = hs.placed && hands::current().valid;
     static_assert(body::HolsterCount == sizeof(hs.at) / sizeof(hs.at[0]));
-    for (int i = 0; i < body::HolsterCount && hs.valid; i++)
+    if (hs.valid)
     {
-        hs.at[i] = body::holsterPosition(hands::current(), static_cast<body::Holster>(i));
+        const body::HolsterPositions at = body::holsterPositions(hands::current()); // (one body solve for all)
+        for (int i = 0; i < body::HolsterCount; i++)
+        {
+            hs.at[i] = at[i];
+        }
     }
 
     return mpavatar::calibration::publishLocal(own, pose);

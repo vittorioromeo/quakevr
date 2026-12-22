@@ -901,30 +901,20 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
     const bool freeH[2] = {freeHand(s, 0), freeHand(s, 1)};
     const bool brushes = vr_hand_collide.value > 0.f; // vr_view.cpp's pushOut takes a free hand against the other weapon
 
-    body::HolsterPositions holsters{};
-    glm::vec3              pouch{0.f};
-    glm::vec3              ammoPouch{0.f};
-    bool                   holstersMade = false;
-    const auto             away         = [&](int h, bool weapon)
+    body::GearPositions gear;
+    bool                holstersMade = false;
+    const auto          away         = [&](int h, bool weapon)
     {
         if (!holstersMade)
         {
-            holsters = body::holsterPositions(s);
-            if (body::pouchEnabled())
-            {
-                pouch = body::pouchPosition(s);
-            }
-            if (body::ammoPouchEnabled())
-            {
-                ammoPouch = body::ammoPouchPosition(s);
-            }
+            gear         = body::gearPositions(s, body::pouchEnabled(), body::ammoPouchEnabled()); // (one body solve)
             holstersMade = true;
         }
         return awayFromHolsters(s,
                                 h,
-                                holsters,
-                                body::pouchEnabled() ? &pouch : nullptr,
-                                body::ammoPouchEnabled() ? &ammoPouch : nullptr,
+                                gear.holsters,
+                                body::pouchEnabled() ? &gear.pouch : nullptr,
+                                body::ammoPouchEnabled() ? &gear.ammoPouch : nullptr,
                                 weapon);
     };
 

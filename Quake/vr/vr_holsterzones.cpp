@@ -649,11 +649,8 @@ bool drawnPoint(const hands::State& s, int zone, const glm::vec3& offset, glm::v
     {
         return false;
     }
-    const body::HolsterPositions holsters = body::holsterPositions(s);
-    const glm::vec3              grenade  = body::pouchEnabled() ? body::pouchPosition(s) : glm::vec3{0.f};
-    const glm::vec3              ammo     = body::ammoPouchEnabled() ? body::ammoPouchPosition(s) : glm::vec3{0.f};
-    glm::vec3                    pivot;
-    if (!pivotOf(zone, holsters, body::pouchEnabled() ? &grenade : nullptr, body::ammoPouchEnabled() ? &ammo : nullptr, pivot))
+    glm::vec3 pivot;
+    if (!pivotNow(s, zone, pivot)) // (this zone's alone: one body solve)
     {
         return false;
     }
@@ -669,11 +666,8 @@ bool boxMiddle(const hands::State& s, int zone, glm::vec3& out, const glm::vec3&
     {
         return false;
     }
-    const body::HolsterPositions holsters = body::holsterPositions(s);
-    const glm::vec3              grenade  = body::pouchEnabled() ? body::pouchPosition(s) : glm::vec3{0.f};
-    const glm::vec3              ammo     = body::ammoPouchEnabled() ? body::ammoPouchPosition(s) : glm::vec3{0.f};
-    glm::vec3                    pivot;
-    if (!pivotOf(zone, holsters, body::pouchEnabled() ? &grenade : nullptr, body::ammoPouchEnabled() ? &ammo : nullptr, pivot))
+    glm::vec3 pivot;
+    if (!pivotNow(s, zone, pivot)) // (this zone's alone: one body solve)
     {
         return false;
     }
@@ -688,7 +682,7 @@ bool gripPoint(const hands::State& s, int zone, glm::vec3& out)
     {
         return false;
     }
-    return gripOf(s, zone, body::holsterPositions(s)[zone], out);
+    return gripOf(s, zone, body::holsterPosition(s, static_cast<body::Holster>(zone)), out);
 }
 
 bool dragGrip(int hand, bool down)
@@ -787,12 +781,11 @@ void queueDebug(const hands::State& s)
     {
         return;
     }
-    const body::HolsterPositions holsters    = body::holsterPositions(s);
-    const bool                   withGrenade = body::pouchEnabled();
-    const bool                   withAmmo    = body::ammoPouchEnabled();
-    const glm::vec3              grenade     = withGrenade ? body::pouchPosition(s) : glm::vec3{0.f};
-    const glm::vec3              ammo        = withAmmo ? body::ammoPouchPosition(s) : glm::vec3{0.f};
-    const glm::vec4              idle{0.65f, 0.65f, 0.65f, 0.6f}, occupied{0.3f, 0.6f, 1.f, 0.85f},
+    const bool                withGrenade = body::pouchEnabled();
+    const bool                withAmmo    = body::ammoPouchEnabled();
+    const body::GearPositions gear        = body::gearPositions(s, withGrenade, withAmmo); // (one body solve)
+    const auto& [holsters, grenade, ammo] = gear;
+    const glm::vec4 idle{0.65f, 0.65f, 0.65f, 0.6f}, occupied{0.3f, 0.6f, 1.f, 0.85f},
         candidate{1.f, 0.85f, 0.15f, 0.9f}, accept{0.2f, 1.f, 0.3f, 1.f};
     // A kind dragged by hand (vr_holster_zone_<kind>_drag): orange, cyan while held; the item-sized boxes magenta.
     const glm::vec4 draggable{1.f, 0.5f, 0.1f, 0.85f}, held{0.2f, 1.f, 1.f, 1.f}, itemBox{1.f, 0.25f, 0.9f, 0.8f};
@@ -878,11 +871,10 @@ void report_f()
         const glm::vec3 d = p - s.head;
         return glm::vec3{glm::dot(d, fwd), glm::dot(d, right), glm::dot(d, up)};
     };
-    const body::HolsterPositions holsters    = body::holsterPositions(s);
-    const bool                   withGrenade = body::pouchEnabled();
-    const bool                   withAmmo    = body::ammoPouchEnabled();
-    const glm::vec3              grenade     = withGrenade ? body::pouchPosition(s) : glm::vec3{0.f};
-    const glm::vec3              ammo        = withAmmo ? body::ammoPouchPosition(s) : glm::vec3{0.f};
+    const bool                withGrenade = body::pouchEnabled();
+    const bool                withAmmo    = body::ammoPouchEnabled();
+    const body::GearPositions gear        = body::gearPositions(s, withGrenade, withAmmo); // (one body solve)
+    const auto& [holsters, grenade, ammo] = gear;
     Con_Printf("holster zones: %s (vr_holster_zones %g), units from the eyes: forward right up\n",
                enabled() ? "boxes" : "old spheres",
                vr_holster_zones.value);

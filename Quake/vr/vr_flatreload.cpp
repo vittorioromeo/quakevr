@@ -493,8 +493,9 @@ void apply(hands::State& s)
         if (t.chooseHip)
         {
             // The nearer hip holster to the hand where its trip starts (its own side, as the hands rest).
-            const glm::vec3 left  = body::holsterPosition(s, body::LeftHip);
-            const glm::vec3 right = body::holsterPosition(s, body::RightHip);
+            const body::HolsterPositions hips  = body::holsterPositions(s); // (one body solve)
+            const glm::vec3              left  = hips[body::LeftHip];
+            const glm::vec3              right = hips[body::RightHip];
             t.hip = glm::distance(s.pos[h], left) < glm::distance(s.pos[h], right) ? body::LeftHip : body::RightHip;
             t.chooseHip = false;
         }
