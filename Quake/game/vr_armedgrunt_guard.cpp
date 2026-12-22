@@ -4,6 +4,7 @@
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
+#include "decls/vr.h" // (VR_EnemyShove_Can)
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_armedgrunt_pose.h"
 #include "decls/vr_melee.h"
