@@ -618,10 +618,10 @@ static const char *PR_UglyValueString (int type, eval_t *val)
 		q_snprintf (line, sizeof(line), "void");
 		break;
 	case ev_float:
-		q_snprintf (line, sizeof(line), "%f", val->_float);
+		COM_ExactFloats (line, sizeof(line), &val->_float, 1); // QVR: was "%f"
 		break;
 	case ev_vector:
-		q_snprintf (line, sizeof(line), "%f %f %f", val->vector[0], val->vector[1], val->vector[2]);
+		COM_ExactFloats (line, sizeof(line), val->vector, 3); // QVR: was "%f %f %f"
 		break;
 	default:
 		q_snprintf (line, sizeof(line), "bad type %i", type);
@@ -700,10 +700,10 @@ static const char *PR_UglySaveValueString (savedata_t *save, int type, eval_t *v
 		q_snprintf (line, sizeof(line), "void");
 		break;
 	case ev_float:
-		q_snprintf (line, sizeof(line), "%f", val->_float);
+		COM_ExactFloats (line, sizeof(line), &val->_float, 1); // QVR: was "%f"
 		break;
 	case ev_vector:
-		q_snprintf (line, sizeof(line), "%f %f %f", val->vector[0], val->vector[1], val->vector[2]);
+		COM_ExactFloats (line, sizeof(line), val->vector, 3); // QVR: was "%f %f %f"
 		break;
 	default:
 		q_snprintf (line, sizeof(line), "bad type %i", type);
@@ -1273,7 +1273,7 @@ returns false if error
 static qboolean ED_ParseEpair (void *base, ddef_t *key, const char *s, qboolean zoned)
 {
 	int		i;
-	char	string[128];
+	char	string[256]; // QVR: was 128 (COM_ExactFloats: three numbers of up to 60 characters)
 	ddef_t	*def;
 	char	*v, *w;
 	char	*end;
@@ -2999,8 +2999,14 @@ void SaveData_WriteHeader (savedata_t *save)
 	fprintf (save->file, "%i\n", SAVEGAME_VERSION);
 	fprintf (save->file, "%s\n", save->comment);
 
+	// QVR BEGIN: exact (was "%f": 6 decimals)
 	for (i = 0; i < NUM_SPAWN_PARMS; i++)
-		fprintf (save->file, "%f\n", save->spawn_parms[i]);
+	{
+		char parm[64];
+		COM_ExactFloats (parm, sizeof (parm), &save->spawn_parms[i], 1);
+		fprintf (save->file, "%s\n", parm);
+	}
+	// QVR END
 
 	fprintf (save->file, "%d\n", save->skill);
 	fprintf (save->file, "%s\n", save->mapname);

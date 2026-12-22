@@ -272,6 +272,11 @@ int Q_strcmp (const char *s1, const char *s2);
 int Q_strncmp (const char *s1, const char *s2, int count);
 int	Q_atoi (const char *str);
 float Q_atof (const char *str);
+// QVR BEGIN: numbers written to be read back (a save's)
+// `count` numbers with a space between, each read back exactly the same: as "%f" writes it, with more decimals only
+// where its 6 lose something (0.0000004, 0.12345679). Never an exponent, which Q_atof does not read. 64 characters each.
+void COM_ExactFloats (char *out, size_t size, const float *values, int count);
+// QVR END
 
 
 #include "strl_fn.h"

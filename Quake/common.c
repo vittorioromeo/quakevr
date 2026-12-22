@@ -624,6 +624,29 @@ int Q_atoi (const char *str)
 }
 
 
+// QVR BEGIN: numbers written to be read back (common.h)
+void COM_ExactFloats (char *out, size_t size, const float *values, int count)
+{
+	size_t	n = 0;
+	int		i, decimals;
+
+	if (size)
+		*out = 0;
+	for (i = 0; i < count && n + 1 < size; i++)
+	{
+		const float v = values[i];
+		if (i)
+			out[n++] = ' ';
+		q_snprintf (out + n, size - n, "%f", v);
+		// (most are whole and so exact already; not a number and the infinities are written as ever)
+		if (isfinite (v) && !(fabsf (v) < 16777216.f && v == (float)(int)v))
+			for (decimals = 9; decimals <= 54 && strtof (out + n, NULL) != v; decimals += 3)
+				q_snprintf (out + n, size - n, "%.*f", decimals, v);
+		n += strlen (out + n);
+	}
+}
+// QVR END
+
 float Q_atof (const char *str)
 {
 	double		val;
