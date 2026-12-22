@@ -1,4 +1,4 @@
-# aglod_test.py -- aglod_test.sh's verdict: every run's checks passed (4 runs: the 4th vr_agrunt_think_lod 0, "test 228 over: N passed, 0 failed") and
+# aglod_test.py -- aglod_test.sh's verdict: every run's checks passed (4 runs: the 4th vr_agrunt_think_lod_frames 1, "test 228 over: N passed, 0 failed") and
 # the wake traces of the three runs agree, trial by trial. Prints `aglod_test: N passed, M failed`.
 import re
 import sys
@@ -33,7 +33,7 @@ check(len(hs) == 4 and len(set(hs)) == 1, "trial 0 (seen): the same trace in all
 hs = by.get("1", [])
 check(len(hs) == 4 and hs[0] == hs[1], "trial 1 (shot): the same trace with 8 frames and 2 (as before): %s" % " ".join(hs))
 # The game alone (its place, frame, turn, state, shots, his health; not its weapon's place): the same in all four runs,
-# trial by trial: the think LOD (vr_agrunt_think_lod 0 in run 4) and the pose LOD change nothing a player could notice.
+# trial by trial: the think LOD (vr_agrunt_think_lod_frames 1 in run 4) and the pose LOD change nothing a player could notice.
 games = re.findall(r"aglod wake (\d) game (-?[0-9.]+)", text)
 gb = {}
 for trial, h in games:

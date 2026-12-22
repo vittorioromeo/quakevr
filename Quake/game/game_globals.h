@@ -1322,7 +1322,7 @@ struct qglobals
 	float cvarh_vr_agrunt_test; // 1779
 	float cvarh_vr_agrunt_test_from; // 1780
 	float cvarh_vr_agrunt_test_kind; // 1781
-	float cvarh_vr_agrunt_think_lod; // 1782
+	int _1782[1];
 	float cvarh_vr_agrunt_think_lod_frames; // 1783
 	float cvarh_vr_agrunt_thrust_back_t; // 1784
 	float cvarh_vr_agrunt_thrust_draw_t; // 1785

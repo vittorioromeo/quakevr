@@ -1691,7 +1691,6 @@ static const QCppDef globaldefs[] = {
 	{"cvarh_vr_agrunt_test", QG(cvarh_vr_agrunt_test), ev_float | QSAVE},
 	{"cvarh_vr_agrunt_test_from", QG(cvarh_vr_agrunt_test_from), ev_float | QSAVE},
 	{"cvarh_vr_agrunt_test_kind", QG(cvarh_vr_agrunt_test_kind), ev_float | QSAVE},
-	{"cvarh_vr_agrunt_think_lod", QG(cvarh_vr_agrunt_think_lod), ev_float | QSAVE},
 	{"cvarh_vr_agrunt_think_lod_frames", QG(cvarh_vr_agrunt_think_lod_frames), ev_float | QSAVE},
 	{"cvarh_vr_agrunt_thrust_back_t", QG(cvarh_vr_agrunt_thrust_back_t), ev_float | QSAVE},
 	{"cvarh_vr_agrunt_thrust_draw_t", QG(cvarh_vr_agrunt_thrust_draw_t), ev_float | QSAVE},

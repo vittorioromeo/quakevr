@@ -7467,7 +7467,6 @@ vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow K
 vr_agpose_rigbase|2|Debug - Profiling and Memory|Armed Humanoids: Rig-Derived Base Pose|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Rig-Derived Base Pose
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
-vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
 vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
 vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads

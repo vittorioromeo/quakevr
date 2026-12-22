@@ -389,7 +389,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {51441, 76566, &QG_VIEW::cvarh_vr_agrunt_test}, // vr_agrunt_test
     {51442, 76569, &QG_VIEW::cvarh_vr_agrunt_test_from}, // vr_agrunt_test_from
     {51443, 76572, &QG_VIEW::cvarh_vr_agrunt_test_kind}, // vr_agrunt_test_kind
-    {51444, 76575, &QG_VIEW::cvarh_vr_agrunt_think_lod}, // vr_agrunt_think_lod
     {51445, 76578, &QG_VIEW::cvarh_vr_agrunt_think_lod_frames}, // vr_agrunt_think_lod_frames
     {51446, 76581, &QG_VIEW::cvarh_vr_agrunt_thrust_back_t}, // vr_agrunt_thrust_back_t
     {51447, 76584, &QG_VIEW::cvarh_vr_agrunt_thrust_draw_t}, // vr_agrunt_thrust_draw_t

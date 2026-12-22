@@ -761,9 +761,8 @@ void VR_AGLOD_WakeFrame ()
 		G->aglod_every = ternary_77504;
 		// float thinkEvery = floor(cvar_hget(cvarh_vr_agrunt_think_lod_frames));
 		thinkEvery = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames));
-		// if(cvar_hget(cvarh_vr_agrunt_think_lod) && thinkEvery > aglod_every && g.vr_ag_prop) // (armed: its weapon's think)
-		t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod);
-		t0 = t0 && (thinkEvery > G->aglod_every);
+		// if(thinkEvery > aglod_every && g.vr_ag_prop) // (armed: its weapon's think)
+		t0 = thinkEvery > G->aglod_every;
 		if (t0 && E (g_)->vr_ag_prop.bits ())
 		{
 			// aglod_every = thinkEvery;
@@ -1346,8 +1345,8 @@ void VR_AGLOD_CensusFrame ()
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// }
-	// string head = sprintf("think_lod %g frames %g dmg %g hits %g shots %g", cvar_hget(cvarh_vr_agrunt_think_lod),
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod);
+	// string head = sprintf("think_lod %g frames %g dmg %g hits %g shots %g", cvar_hget(cvarh_vr_agrunt_think_lod_frames),
+	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames);
 	// aglodc_frames, 100000 - p.health, aglodc_hits, aglodc_shots);
 	head = bi::sprintf (qstr::think_lod_g_frames_g_dmg,
 	                    F (OFS_RETURN),
