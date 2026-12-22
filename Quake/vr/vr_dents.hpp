@@ -56,9 +56,6 @@ void forget(const entity_s* e);
 // A new map, a disconnect, a game directory change: every body's dents forgotten.
 void clear();
 
-// How many bodies have dents now, and how many dents in all (vr_scene_count, the info).
-[[nodiscard]] int bodyCount();
-
 // vr_gore_dents_info: the bodies with dents, their dents, the buffer's writes.
 void info_f();
 

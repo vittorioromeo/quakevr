@@ -793,11 +793,6 @@ void clear()
     dentsState.bodies.clear();
 }
 
-int bodyCount()
-{
-    return static_cast<int>(dentsState.bodies.size());
-}
-
 void info_f()
 {
     int dents = 0;

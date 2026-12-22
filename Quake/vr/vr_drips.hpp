@@ -73,9 +73,6 @@ void noteBloodLanding();
 // How wet the wettest of your own is (body, hands, weapons): the rain test's.
 [[nodiscard]] float ownWet();
 
-// How wet `e` is (0 dry .. 1 soaked; a thing not looked at: 0).
-[[nodiscard]] float wetness(const entity_s* e);
-
 // All gone (a new map, vr_drips 0).
 void clear();
 

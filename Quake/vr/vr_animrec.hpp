@@ -44,8 +44,6 @@ void event(const char* kind, int hand, const char* detail);
 // Flat-screen play: the preview's pose put on the hands (vr_hands.cpp, after flatplay::poseHands), blended with it.
 void applyPreview(hands::State& s);
 
-[[nodiscard]] bool recording(); // counting down or recording
-
 // For the menu (Debug > Animation Recorder).
 void                      toggleRecording();
 void                      playLast();

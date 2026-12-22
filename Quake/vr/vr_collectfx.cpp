@@ -667,14 +667,4 @@ entity_t* liveCopy(int i)
     return it.live && it.seat == CL_SeatIndex() && it.drawnFrame == host_framecount && it.ent.model ? &it.ent : nullptr;
 }
 
-int liveCount()
-{
-    int n = 0;
-    for (const Item& it : items)
-    {
-        n += it.live ? 1 : 0;
-    }
-    return n;
-}
-
 } // namespace qvr::collectfx

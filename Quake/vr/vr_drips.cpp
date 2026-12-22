@@ -1781,12 +1781,6 @@ float ownWet()
     return most;
 }
 
-float wetness(const entity_s* e)
-{
-    const Wet* w = find(e);
-    return w ? w->wet : 0.f;
-}
-
 void clear()
 {
     za::vectorEraseIf(wets, [](const Wet& w) { return w.what == What::Probe && test.phase > 0; });

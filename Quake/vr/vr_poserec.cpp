@@ -520,11 +520,6 @@ void init()
     Cmd_AddCommand("vr_poserec_test", test_f);
 }
 
-bool active()
-{
-    return ses.active;
-}
-
 bool button(int hand, posing::Button b, bool down)
 {
     const int i = static_cast<int>(b);
