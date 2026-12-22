@@ -9,7 +9,8 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   both     both arms: each hand in turn tears its own (the second off the body the first killed).
   elbow    both hands on one arm, pulled apart: it gives at the elbow, or higher.
   quad     a grunt's arm with Quad Damage.   berserk  with Berserk (vr_foegrab_berserk).
-  kinds    a knight's, an enforcer's, a death knight's, arm with Quad.   ad  AD's death guard's and crossbow knight's, with it and without.
+  kinds    a knight's, an enforcer's, a death knight's, AD's death guard's and crossbow knight's arm with Quad: torn;
+           with no powerup: not.
   always   a grunt's arm at Tear Limbs Off: Always.
   slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank.
   seat2    flat, by the second seat of a splitscreen coop game.
@@ -143,25 +144,15 @@ def case_berserk():
 
 
 def case_kinds():
-    for name, mon in (("knight", 5), ("enforcer", 8), ("hknight", "monster_hell_knight")):
+    """Each kind with Quad Damage: torn; with no powerup: it holds. (AD's two are knights by class here, by their own
+    models: drawn from "<name>.mdl", its rig made once a game.)"""
+    for name, mon in (("knight", 5), ("enforcer", 8), ("hknight", "monster_hell_knight"), ("dguard", "ad_monster_dguard"),
+                      ("dcrossbow", "ad_monster_dcrossbow")):
         flat = go("kind_" + name, mon, GRUNT_HARD, QUAD)
-        if rg.taken(flat)[0] is None:
-            print(f"limbrip: SKIP {name}: not taken (not spawned here?)")
-            continue
+        if name.startswith("d") and name + ".mdl" not in flat:
+            verdict(False, f"{name}: {rg.taken(flat)[0]} taken, not its model")
         is_torn(f"{name}'s arm with Quad Damage", flat, mon)
-
-
-def case_ad():
-    """AD's own (knights by class here, by their own models): with Quad Damage torn off, without it holding."""
-    for name in ("dguard", "dcrossbow"):
-        for quad in (True, False):
-            flat = go(f"ad_{name}{'_quad' if quad else ''}", "ad_monster_" + name, GRUNT_HARD, QUAD if quad else "")
-            if f"{name}.mdl" not in flat:
-                verdict(False, f"AD's {name}: {rg.taken(flat)[0]} taken, not its model")
-            elif quad:
-                is_torn(f"AD's {name}'s arm with Quad Damage", flat, name)
-            else:
-                not_torn(f"AD's {name}'s arm, no powerup", flat, held="it holds (no Quad Damage, no Berserk)")
+        not_torn(f"{name}'s arm, no powerup", go("kind_" + name + "_none", mon, GRUNT_HARD), held="it holds (no Quad Damage, no Berserk)")
 
 
 def case_always():
@@ -221,7 +212,7 @@ def flatscreen(name, mon, seat=0):
     """Flat-screen play: `mon` knocked down and held with Grab / Pull (both hands), then the punch key; `seat` 2: by the
     second splitscreen seat of a local coop game (the first stands by)."""
     by = f"seat {seat} " if seat else ""
-    begin = f"coop 1;maxplayers 4;map vrtesthall;wait60;setpos -349 -34 24 35 0 0;seat_fill {seat};wait150;god;notarget;" if seat else "map vrtesthall;wait60;"
+    begin = f"coop 1;maxplayers 4;map vrtesthall;wait60;setpos -360 0 24 35 0 0;seat_fill {seat};wait150;god;notarget;" if seat else "map vrtesthall;wait60;"
     script = (f"sv_random_seed 7;{begin}{by}setpos -300 0 24 35 0 0;wait5;{by}noclip 0;wait10;{by}god;{by}notarget;developer 1;"
               f"{EXTRA};vr_test_spawn_facing 1;{by}vr_physics_spawn {mon} 44;wait40;vr_knockdown_test 0;"
               f"wait110;{by}setpos -116 -2 24 60 0 0;wait10;{by}impulse 96;wait40;{by}vr_flat_punch main;wait60;echo MARK end;wait600;"
