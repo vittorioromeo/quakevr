@@ -1056,7 +1056,7 @@ void SV_WalkMove (edict_t *ent)
 	if (sv_nostep.value)
 		return;
 
-	if ( (int)sv_player->v.flags & FL_WATERJUMP )
+	if ( (int)ent->v.flags & FL_WATERJUMP ) // QVR: was sv_player's: the last client whose input was read, not the one moving
 		return;
 
 	VectorCopy (ent->v.origin, nosteporg);
