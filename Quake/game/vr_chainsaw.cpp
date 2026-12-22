@@ -180,7 +180,7 @@ void VR_Chainsaw_Precache ()
 	}
 	// The recorded set's (drillsound): the game's one-shots and loops; the client precaches its own layers.
 	constexpr const char* drillRecorded[] =
-	    {"vr/drill/start.wav", "vr/drill/stop.wav", "vr/drill/bind.wav", "vr/drill/flesh.wav", "vr/drill/idle.wav"};
+	    {"vr/drill/start.wav", "vr/drill/stop.wav", "vr/drill/bind.wav", "vr/drill/flesh.wav", "vr/drill/idle.wav", "vr/drill/run.wav"};
 	for (const char* s : drillRecorded)
 	{
 		bi::precache_sound (Str::engine (s));
@@ -684,6 +684,27 @@ void VR_Saw_HitFx (Ent e, float m, glm::vec3 at, float dmg, float bleed)
 	// VR_ImpactFx(m, VR_HIT_SAW, e, at, spray, dmg * 2 * bleed);
 	qc::VR_ImpactFx (m, 8.0f, e, at, spray, (dmg * 2.0f) * bleed);
 	// };
+}
+
+// An armed humanoid's chainsaw's or drill's (`flags`) sound: its engine idling (1), revving (2), cutting (3), stopping (0).
+// (Yours: the drill's motor is layers made on the client, vr_drillsound.cpp; a monster's, one loop.)
+Str VR_Saw_MonsterSound (float flags, float loop)
+{
+	QCPP_VM ();
+	const bool drill = ((int)flags & drillFlag) != 0;
+	if (loop == 3.0f)
+	{
+		return drill ? drillSound ("vr/drill/flesh.wav", "vr/drill_grind.wav") : Str (qstr::vr_saw_cut_wav);
+	}
+	if (loop == 2.0f)
+	{
+		return drill ? drillSound ("vr/drill/run.wav", "vr/drill_run.wav") : Str (qstr::vr_saw_run_wav);
+	}
+	if (loop == 1.0f)
+	{
+		return drill ? drillSound ("vr/drill/idle.wav", "vr/drill_idle.wav") : Str (qstr::vr_saw_idle_wav);
+	}
+	return drill ? drillSound ("vr/drill/stop.wav", "vr/saw_stall.wav") : Str (qstr::vr_saw_stall_wav);
 }
 
 // A corpse `e` the chain or the bit has just cut (`off`: a limb or the head came off it): held in it about

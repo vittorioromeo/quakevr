@@ -2024,6 +2024,18 @@ float VR_AG_Decode (float code)
 		return G->TRUE_;
 	}
 	// if(code == VR_AG_CODE_SPEAR)
+	if (code == VR_AG_CODE_DRILL)
+	{
+		G->vr_ag_dec_wid = 14.0f; // (weapon_drill's: the chainsaw's id with the secondary flag, every campaign)
+		G->vr_ag_dec_flags = qk::QVR_WPNFLAG_USE_SECONDARY_AMMO;
+		return G->TRUE_;
+	}
+	if (code == VR_AG_CODE_ROTARY || code == VR_AG_CODE_LANCE)
+	{
+		G->vr_ag_dec_wid = code == VR_AG_CODE_ROTARY ? 5.0f : 11.0f;
+		G->vr_ag_dec_up = -qc::DW_VariantFor (G->vr_ag_dec_wid); // (below 0: Dwell's variant, VR_AG_DecodedInst)
+		return qc::DW_Data () != 0.0f && qc::VR_Pack_WeaponAvailable (G->vr_ag_dec_wid) != 0.0f;
+	}
 	if (code == qk::VR_AG_CODE_SPEAR)
 	{
 		// vr_ag_dec_wid = WID_SWORD;
@@ -2054,6 +2066,19 @@ float VR_AG_Decode (float code)
 	}
 	// return VR_AG_Usable(code);
 	return qc::VR_AG_Usable (code);
+}
+
+// The variant the last decoded code asks for, on its weapon's record: vr_ag_dec_up, AD's upgrade (above 0) or Dwell's
+// weapon (below 0).
+void VR_AG_DecodedInst (Ent inst)
+{
+	QCPP_VM ();
+	if (G->vr_ag_dec_up < 0.0f)
+	{
+		inst.set (&qfields::wi_dwvar, -G->vr_ag_dec_up);
+		return;
+	}
+	inst.set (&qfields::wi_adup, G->vr_ag_dec_up);
 }
 
 // vr_armedgrunt.qc:727
@@ -5962,6 +5987,10 @@ float VR_AG_FireInterval (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_FireInterval);
+	if (E (p)->weapon == 11.0f && E (E (p)->weaponinst)->wi_dwvar == qc::DW_VariantFor (11.0f))
+	{
+		return 1.4f; // (Dwell's Crystal Lance: a shot, not a beam: your refire, DW_FireVariant)
+	}
 	// if(p.weapon == WID_LIGHTNING && !(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) && AD_PlasmaGunInst(p.weaponinst))
 	if ((E (p)->weapon == 11.0f && !(float)((int)E (p)->weaponflags & (int)G->TRUE_)) &&
 	    qc::AD_PlasmaGunInst (self, E (p)->weaponinst))
@@ -8794,7 +8823,8 @@ An armed grunt (experimental): a grunt holding one of your weapons. "weapon": it
 5 super shotgun, 6 nailgun, 7 super nailgun, 8 grenade launcher, 10 rocket launcher, 11 thunderbolt, 13 sword,
 14 chainsaw, 15 grunt's rifle, 16 laser rifle, 17 crowbar; with Arcane Dimensions' data 20 AD rocket launcher, 21 AD
 grenade launcher, 22 plasma rifle, 23 defender's shotgun, 25 centurion's plasma gun, 26 flamethrower, 27 poison sprayer,
-28 crossbow, 101 Shadow Axe, 102 Widowmaker, 103 Plasma Gun, 111..116 AD's swords, hammer and mace, 118 Dark Prince's
+28 crossbow, 101 Shadow Axe, 102 Widowmaker, 103 Plasma Gun, 107 drill (any campaign), 108 and 109 Dwell's
+Rotary Shotgun and Crystal Lance (with Dwell's data), 111..116 AD's swords, hammer and mace, 118 Dark Prince's
 sword, 119 justice knight's, 120 judicator's; with Rogue's data 117 Phantom sword; any campaign 104 the death knight's
 sword (13 with its secondary flag); -1 its fists; 0 or unset: one from
 the pool). "weaponflags": that weapon's flags. "weapon2", "weaponflags2": a second weapon in its left hand (both
@@ -9041,7 +9071,7 @@ void VR_AM_Spawn (float kind)
 				// inst = WeaponInst_New(0);
 				inst = qc::WeaponInst_New (0.0f).ofs ();
 				// inst.wi_adup = vr_ag_dec_up;
-				Ent (inst).set (&qfields::wi_adup, G->vr_ag_dec_up);
+				qc::VR_AG_DecodedInst (Ent (inst));
 				// inst.wi_clip = VR_AG_ClipOf(want, inst);
 				F (OFS_RETURN) = qc::VR_AG_ClipOf (game::self (), want, Ent (inst));
 				Ent (inst).set (&qfields::wi_clip, F (OFS_RETURN));
@@ -9187,7 +9217,7 @@ void VR_AM_ArmAll (float want, float flags, Ent inst, float want2, float flags2)
 			// inst2 = WeaponInst_New(0);
 			inst2 = qc::WeaponInst_New (0.0f).ofs ();
 			// inst2.wi_adup = vr_ag_dec_up;
-			Ent (inst2).set (&qfields::wi_adup, G->vr_ag_dec_up);
+			qc::VR_AG_DecodedInst (Ent (inst2));
 			// inst2.wi_clip = VR_AG_ClipOf(vr_ag_dec_wid, inst2); // (the Plasma Gun's, the Widowmaker's: full)
 			F (OFS_RETURN) = qc::VR_AG_ClipOf (game::self (), G->vr_ag_dec_wid, Ent (inst2));
 			Ent (inst2).set (&qfields::wi_clip, F (OFS_RETURN));

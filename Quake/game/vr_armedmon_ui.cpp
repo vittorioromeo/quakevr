@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "decls/vr.h"
+#include "decls/dwell.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_pose.h"
@@ -188,7 +189,7 @@ float VR_AM_UiWeapon (float k, float code)
 		return 0.0f;
 	}
 	// return 1 + (VR_AG_Pairable(vr_ag_dec_wid, vr_ag_dec_flags) ? 2 : 0) + 4 * c;
-	t0 = qc::VR_AG_Pairable (G->vr_ag_dec_wid, G->vr_ag_dec_flags) != 0.0f;
+	t0 = code != VR_AG_CODE_LANCE && qc::VR_AG_Pairable (G->vr_ag_dec_wid, G->vr_ag_dec_flags) != 0.0f; // (its pole: two hands)
 	if (QI (t0))
 	{
 		ternary = 2.0f;
@@ -222,6 +223,10 @@ Str VR_AM_UiWeaponName (float code)
 	{
 		return qstr::plasma_gun;
 	}
+	if (G->vr_ag_dec_up < 0.0f)
+	{
+		return qc::DW_VariantName (-G->vr_ag_dec_up);
+	}
 	// return VR_AG_NameOf(vr_ag_dec_wid, vr_ag_dec_flags, world);
 	return qc::VR_AG_NameOf (G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world);
 }
@@ -251,7 +256,11 @@ Ent VR_AM_UiProp (Ent g_, float code)
 	// string m = WeaponIdToModel(p.weapon, p.weaponflags);
 	m = qc::WeaponIdToModel (E (p)->weapon, E (p)->weaponflags).id ();
 	// if(vr_ag_dec_up && vr_ad_data)
-	if (G->vr_ag_dec_up && G->vr_ad_data)
+	if (G->vr_ag_dec_up < 0.0f)
+	{
+		m = qc::DW_VRModelOf (E (p)->weapon).id (); // (Dwell's weapons)
+	}
+	else if (G->vr_ag_dec_up && G->vr_ad_data)
 	{
 		// m = AD_VRModelName(p.weapon); // (an upgrade's: AD_WeaponModel's, with no record made for it)
 		m = qc::AD_VRModelName (E (p)->weapon).id ();

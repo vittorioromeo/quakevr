@@ -18210,3 +18210,15 @@ Built with the source checks; not run. `tutorial_steps_test.sh` is changed to ma
 - **Flow**: its steps, its marks' growth and its age go by `sv_gravity` / 800 (0..4; at 0 it stands still).
 - **Chainsaw, drill**: `vr_gore_saw_gib_time` (2 s) held in a corpse gibs it whole; a limb or the head off, or 0.5 s out of
   it, starts it again (`.vr_saw_worn`, `.vr_saw_worn_at`). Not through unbroken armour.
+
+## agdrill: the drill and Dwell's weapons for armed humanoids (2026-12-22)
+
+New codes (`VR_AG_Decode`): 107 the drill, 108 Dwell's Rotary Shotgun, 109 its Crystal Lance (both with Dwell's data). In
+the toolgun's weapon list and as a map's `weapon`; not in the random pool nor the replacements.
+
+- **Drill**: the chainsaw's id with its flag, so its model, cut, damage, grip, drop and fuel were there already.
+  `VR_AGP_Saw` played the chainsaw's sounds by name: now the drill's (`VR_Saw_MonsterSound`; one loop, not yours made of
+  layers); its bit turns through the model's spin frames while it revs; its smoke comes off its own pipe. It is held and
+  swung as the chainsaw is (the Chainsaw row of Weapon Holds).
+- **Dwell's**: the record's `wi_dwvar` (`VR_AG_DecodedInst`), which the shot, the name, the drawn model and the drop
+  already took. The lance shoots each 1.4 s (yours), not as a beam, has no charge-up to see, and never pairs.
