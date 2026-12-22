@@ -130,8 +130,8 @@ void next()
     Cvar_SetValueQuick(&vr_activestartpaknameidx, static_cast<float>(choice));
     Host_ClockTo(campaignClock * (choice + 1)); // (the same picture alone, or after others)
     walk.generation = worldGeneration();
-    Cbuf_AddText(
-        va("vr_bench_seed 1; maxplayers 1; deathmatch 0; coop 0; skill 1; map %s\n", gatepicture::firstMap(choice)));
+    Cbuf_AddText(va("vr_bench_seed 1; maxplayers 1; deathmatch 0; coop 0; skill 1; map %s\n",
+                    Cmd_Quote(gatepicture::firstMap(choice))));
     walk.step = Step::Wait;
 }
 

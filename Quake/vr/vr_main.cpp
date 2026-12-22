@@ -674,7 +674,7 @@ void startGameCommands()
             Cbuf_InsertText("maxplayers 1; deathmatch 0; coop 0; skill 0; map vrtutorial\n");
             return;
         }
-        Cbuf_InsertText(va("maxplayers 1; deathmatch 0; coop 0; map %s\n", VR_HubMap()));
+        Cbuf_InsertText(va("maxplayers 1; deathmatch 0; coop 0; map %s\n", Cmd_Quote(VR_HubMap())));
         return;
     }
 

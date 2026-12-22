@@ -1392,7 +1392,7 @@ void play_f()
         }
         // Direct replay and Review Takes use the same room as evaluation. The take's placement
         // remains relative to its target; its header and hand settings are left intact.
-        za::String script = "map " + playMap + '\n';
+        za::String script = va("map %s\n", Cmd_Quote(playMap.cStr()));
         for (int i = 0; i < 60; i++)
         {
             script += "wait\n";

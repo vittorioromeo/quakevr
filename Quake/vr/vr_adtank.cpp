@@ -1566,11 +1566,11 @@ int crossLocalHoseImpl(int seatIndex, int tank, int gun, const glm::vec3& p0, co
     });
     return found;
 }
-void clearLinks()
+void clearLinks(const SeatCtx& ctx)
 {
-    if (!tankSeat().parts[static_cast<int>(seat::Part::AdTank)])
+    if (!ctx.seat().parts[static_cast<int>(seat::Part::AdTank)])
         return;
-    auto& state = tankState();
+    auto& state = seat::part<TankState>(ctx.mutableSeat(), seat::Part::AdTank);
     state.links.clear();
     state.wornCount = 0;
     for (auto& h : state.worldHoses)

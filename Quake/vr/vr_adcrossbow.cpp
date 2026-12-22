@@ -4,6 +4,7 @@
 #include "vr_adguns.hpp"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -78,9 +79,13 @@ struct AdCrossbowSeat
 {
     Hand handState[2];
 };
+[[nodiscard]] AdCrossbowSeat& bowSeat(seat::Seat& s)
+{
+    return seat::part<AdCrossbowSeat>(s, seat::Part::AdCrossbow);
+}
 [[nodiscard]] AdCrossbowSeat& bowSeat()
 {
-    return seat::part<AdCrossbowSeat>(seat::current(), seat::Part::AdCrossbow);
+    return bowSeat(seat::current());
 }
 
 // The next bolt's shimmer as it morphs in (Misc/quakevr/make_adweapon_sounds.py; vr_adgun_crossbow_bolt_sound).
@@ -388,10 +393,10 @@ void frame(view::ViewEntity (&weapons)[2], view::ViewEntity (&bolts)[2])
     }
 }
 
-void clear()
+static void clear(const SeatCtx& ctx)
 {
-    bowSeat()      = AdCrossbowSeat{};
-    crossbow.known = Known{};
+    bowSeat(ctx.mutableSeat()) = AdCrossbowSeat{};
+    crossbow.known             = Known{};
 }
 
 namespace

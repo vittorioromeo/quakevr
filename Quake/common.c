@@ -624,6 +624,29 @@ int Q_atoi (const char *str)
 }
 
 
+// QVR BEGIN: numbers written to be read back (common.h)
+void COM_ExactFloats (char *out, size_t size, const float *values, int count)
+{
+	size_t	n = 0;
+	int		i, decimals;
+
+	if (size)
+		*out = 0;
+	for (i = 0; i < count && n + 1 < size; i++)
+	{
+		const float v = values[i];
+		if (i)
+			out[n++] = ' ';
+		q_snprintf (out + n, size - n, "%f", v);
+		// (most are whole and so exact already; not a number and the infinities are written as ever)
+		if (isfinite (v) && !(fabsf (v) < 16777216.f && v == (float)(int)v))
+			for (decimals = 9; decimals <= 54 && strtof (out + n, NULL) != v; decimals += 3)
+				q_snprintf (out + n, size - n, "%.*f", decimals, v);
+		n += strlen (out + n);
+	}
+}
+// QVR END
+
 float Q_atof (const char *str)
 {
 	double		val;
@@ -915,6 +938,28 @@ int MSG_ReadLong (void)
 
 	return c;
 }
+
+// QVR BEGIN: a number of the message that is used as an index (common.h)
+qboolean MSG_TryIndex (int bytes, int limit, int *index)
+{
+	const int	start = msg_readcount;
+	const int	read = bytes == 1 ? MSG_ReadByte () : (unsigned short) MSG_ReadShort ();
+
+	if (msg_readcount == start || read >= limit) // (nothing read: the message ended)
+		return false;
+	*index = read;
+	return true;
+}
+
+int MSG_ReadIndex (int bytes, int limit, const char *what)
+{
+	int	index = 0;
+
+	if (!MSG_TryIndex (bytes, limit, &index))
+		Host_Error ("%s: a number outside 0 to %i%s", what, limit - 1, msg_badread ? " (the message ends there)" : "");
+	return index;
+}
+// QVR END
 
 float MSG_ReadFloat (void)
 {
@@ -1769,7 +1814,7 @@ is defined in VA_NUM_BUFFS.
 FIXME: make this buffer size safe someday
 ============
 */
-#define	VA_NUM_BUFFS	4
+#define	VA_NUM_BUFFS	8 // QVR: was 4 (Cmd_Quote: several names in one command)
 #define	VA_BUFFERLEN	1024
 
 static char *get_va_buffer(void)
@@ -3247,7 +3292,7 @@ static qboolean COM_PatchCmdLine (const char *fullpath)
 					return false;
 				}
 				memmove (qpath, qpath + 5, strlen (qpath + 5) + 1);
-				Cbuf_AddText (va ("menu_maps \"%s\"\n", qpath));
+				Cbuf_AddText (va ("menu_maps %s\n", Cmd_Quote (qpath))); // QVR: Cmd_Quote
 				return true;
 			}
 
@@ -3255,7 +3300,7 @@ static qboolean COM_PatchCmdLine (const char *fullpath)
 			if (q_strcasecmp (ext, "sav") == 0)
 			{
 				const char *kex = game[0] ? "" : "kex";
-				Cbuf_AddText (va ("load \"%s\" %s\n", qpath, kex));
+				Cbuf_AddText (va ("load %s %s\n", Cmd_Quote (qpath), kex)); // QVR: Cmd_Quote
 				return true;
 			}
 
@@ -3267,7 +3312,7 @@ static qboolean COM_PatchCmdLine (const char *fullpath)
 					Con_SafePrintf ("Demo \"%s\" not in a mod dir, ignoring.\n", printpath);
 					return false;
 				}
-				Cbuf_AddText (va ("playdemo \"%s\"\n", qpath));
+				Cbuf_AddText (va ("playdemo %s\n", Cmd_Quote (qpath))); // QVR: Cmd_Quote
 				return true;
 			}
 

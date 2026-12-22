@@ -605,7 +605,7 @@ void testFrame()
             bool climbing   = false;
             test.flatBefore = climb::flatLadders(pl, climbing);
             test.maxFeet    = pl->v.origin[2] + pl->v.mins[2];
-            Cbuf_AddText(test.vr ? va("vr_mock_play \"%s\"\n", test.play) : "+forward\n");
+            Cbuf_AddText(test.vr ? va("vr_mock_play %s\n", Cmd_Quote(test.play)) : "+forward\n");
             test.stage  = 3;
             test.frames = 0;
             return;

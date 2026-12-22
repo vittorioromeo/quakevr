@@ -417,7 +417,7 @@ void twoPointTestFrame()
                 }
                 t.aiming   = false;
                 t.worldsAt = mem::serverWorldGeneration();
-                Cbuf_AddText(va("map %s\n", diagnostics().ropeTestMap()));
+                Cbuf_AddText(va("map %s\n", Cmd_Quote(diagnostics().ropeTestMap())));
                 twoTestNext(40);
             }
             break;
@@ -460,7 +460,7 @@ void twoPointTestFrame()
             }
             // (twochain) The game saved and loaded.
             t.worldsAt = mem::serverWorldGeneration();
-            Cbuf_AddText(va("save %s\nload %s\n", twoTestName, twoTestName));
+            Cbuf_AddText(va("save %s\nload %s\n", Cmd_Quote(twoTestName), Cmd_Quote(twoTestName)));
             twoTestNext(42);
             break;
         case 42: // loaded: each one there once, where it was, the chain still a chain (the server's, the client's)
@@ -526,7 +526,8 @@ void twoPointTest_f()
     {
         // (never the shipped files: the test's own folder, git-ignored; the map again so its file is that one)
         Cvar_Set("vr_toolgun_permanent_dir", "permanent_test");
-        Cbuf_InsertText(va("map %s\n%s %s\n", diagnostics().ropeTestMap(), twoTestName, Cmd_Argc() > 1 ? Cmd_Argv(1) : ""));
+        Cbuf_InsertText(
+            va("map %s\n%s %s\n", Cmd_Quote(diagnostics().ropeTestMap()), twoTestName, Cmd_Argc() > 1 ? Cmd_Argv(1) : ""));
         return;
     }
     twoTest       = TwoPointTest{};

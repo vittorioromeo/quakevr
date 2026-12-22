@@ -570,7 +570,7 @@ client local vr/vr_motion
 server authoritative vr/vr_motion_capture
 client local vr/vr_motion_play
 server authoritative vr/vr_motion_stage
-server authoritative vr/vr_playerhit vr/vr_contact_test
+server authoritative vr/vr_playerhit vr/vr_contact_test vr/vr_outside_test
 server interactive vr/vr_playerhit_test
 client local vr/vr_playerhit_view
 shared stateless vr/vr_playerhit_geometry

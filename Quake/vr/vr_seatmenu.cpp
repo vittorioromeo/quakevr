@@ -1528,7 +1528,8 @@ void lookStage()
         case 6:
             kcheck(flashKeyIn(1), "7: menu shut: seat 2's d-pad up is its game's (the flashlight's key held)");
             IN_MockPadButton(seatPad, SDL_CONTROLLER_BUTTON_DPAD_UP, false);
-            Cbuf_AddText(va("seat 2 name \"%s\"; seat 2 color %d %d\n", lookName2, lookColour2 >> 4, lookColour2 & 15));
+            Cbuf_AddText(
+                va("seat 2 name %s; seat 2 color %d %d\n", Cmd_Quote(lookName2), lookColour2 >> 4, lookColour2 & 15));
             press(seatPad, SDL_CONTROLLER_BUTTON_START);
             knext(4);
             return;

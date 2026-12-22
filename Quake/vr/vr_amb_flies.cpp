@@ -704,7 +704,7 @@ void test_f()
     test.map      = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "e1m1"};
     test.oldLevel = vr_amb_flies.value;
     Cvar_SetValueQuick(&vr_amb_flies, 2.f);
-    Cbuf_AddText(va("map %s\n", test.map.cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(test.map.cStr())));
     testGo(Step::Load);
 }
 

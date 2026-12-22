@@ -34,6 +34,7 @@
 #include "tunables/vr_tunables_misc_w.hpp"
 #include "vr_geom.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_view.hpp"
 #include "vr_view_internal.hpp"
 
@@ -376,12 +377,9 @@ void parseCatch()
     c.on             = true;
 }
 
-void reset()
+void reset(const SeatCtx& ctx)
 {
-    for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split18)
-    {
-        seat::resetPart<SeatBlends>(seat::at(i), seat::Part::DrawBlend);
-    }
+    seat::resetPart<SeatBlends>(ctx.mutableSeat(), seat::Part::DrawBlend);
 }
 
 } // namespace qvr::drawblend

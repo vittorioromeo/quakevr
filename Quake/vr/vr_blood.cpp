@@ -60,9 +60,13 @@ struct BloodState
     int  told{0};         // QVR_SVC_DAMAGEFROM messages read (vr_blood_info: the tests)
     int  lastNeutral{-1}; // the last hit's: 1 no direction, 0 a direction (-1 none yet)
 };
+[[nodiscard]] BloodState& st(seat::Seat& s)
+{
+    return seat::part<BloodState>(s, seat::Part::Blood);
+}
 [[nodiscard]] BloodState& st()
 {
-    return seat::part<BloodState>(seat::current(), seat::Part::Blood);
+    return st(seat::current());
 }
 
 float setting(const cvar_t& v, float lo, float hi)
@@ -303,10 +307,15 @@ void clear()
     st() = BloodState{};
 }
 
+static void clientReset(const SeatCtx& ctx)
+{
+    st(ctx.mutableSeat()) = BloodState{};
+}
+
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the hits' blood (the current seat's).
-mem::Reset bloodClientStateReset{"blood", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clear};
+mem::Reset bloodClientStateReset{"blood", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 void parseDamageFrom()
 {

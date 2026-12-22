@@ -546,7 +546,7 @@ void testFrame_()
         case Step::SavedOld:
             if (fx.saves != test.saves && !Host_IsSaving())
             {
-                Cbuf_AddText(va("map %s\n", q_strcasecmp(test.map, "e1m1") ? "e1m1" : "e1m2"));
+                Cbuf_AddText(va("map %s\n", Cmd_Quote(q_strcasecmp(test.map, "e1m1") ? "e1m1" : "e1m2")));
                 q_strlcpy(test.mapNow, q_strcasecmp(test.map, "e1m1") ? "e1m1" : "e1m2", sizeof(test.mapNow));
                 go(Step::OtherMap);
             }
@@ -606,7 +606,7 @@ QVR_DEBUG_CMD void test_f()
                TEST_NAME,
                test.map,
                q_strcasecmp(test.map, "e1m1") ? "e1m1" : "e1m2");
-    Cbuf_AddText(va("map %s\n", test.map));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(test.map)));
     go(Step::MapIn);
 }
 

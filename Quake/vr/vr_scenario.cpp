@@ -1597,7 +1597,7 @@ static bool launch(const char* id, const char* hint)
         {
             state.slotsBefore = 0;
         }
-        Cbuf_InsertText(va("disconnect\nvr_scenario slots %d\nmap %s\n", slots, state.run.map.cStr()));
+        Cbuf_InsertText(va("disconnect\nvr_scenario slots %d\nmap %s\n", slots, Cmd_Quote(state.run.map.cStr())));
     }
     else
     {
@@ -1605,7 +1605,7 @@ static bool launch(const char* id, const char* hint)
         {
             state.slotsBefore = 0;
         }
-        Cbuf_InsertText(va("map %s\n", state.run.map.cStr())); // (next: before the rest of a script)
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(state.run.map.cStr()))); // (next: before the rest of a script)
     }
     if (!state.runAll)
     {

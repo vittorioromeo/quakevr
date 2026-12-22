@@ -35,6 +35,7 @@
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "vr_diskcache.hpp"
+#include "vr_entref.hpp"
 #include "vr_geom.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
@@ -339,12 +340,11 @@ struct NavClass
     double                    obsCarveSnapMs = 0.0;
 };
 
-// A monster's path (by edict number).
+// A monster's path.
 struct Agent
 {
-    float freedAt = 0.f; // its edict's freetime: another one, and the path was an earlier monster's in that slot (steer)
-    int    klass    = -1;
-    int    goal     = 0;
+    int    klass = -1;
+    EntRef goal;
     double repathAt = 0.0;
     // navshare's backoff: while its foe stays unreachable (the same foe polygon, the class's gen unchanged) each repath
     // waits twice as long as the last, up to vr_nav_unreach_backoff_max; repathBase is when the plain interval ends (a
@@ -463,7 +463,7 @@ struct NavState
     Geometry                  geo;
     za::Vector<NavClass>      classes;
     za::Vector<int>           movers; // brush entities left out of the mesh: doors, lifts, trains (edict numbers)
-    za::Vector<Agent>         agents;
+    PerEdict<Agent>           agents;
     double                    moversAt = 0.0;
     za::Vector<char>          deferredSeen;   // the edicts classForDeferred classed this map (each once)
     bool                      ready  = false; // a map's geometry gathered
@@ -3212,12 +3212,14 @@ void refreshProps(double now)
 // After tiles of class `ci` changed: walkers whose path crossed one find theirs again, the movers' flags are set again.
 void afterTilesChanged(const NavClass& c, int ci)
 {
-    for (Agent& a : navState.agents)
+    for (int n = 1; n < navState.agents.end(); ++n)
     {
-        if (a.klass != ci)
+        Agent* const found = navState.agents.find(n);
+        if (!found || found->klass != ci)
         {
             continue;
         }
+        Agent& a = *found;
         for (const dtPolyRef r : a.path)
         {
             if (!c.mesh->isValidPolyRef(r))
@@ -3752,22 +3754,25 @@ void hash_f()
     }
     za::U64 paths  = diskcache::fnvStart;
     int     agents = 0;
-    for (za::SizeT n = 0; n < navState.agents.size(); n++)
+    for (int n = 1; n < navState.agents.end(); ++n)
     {
-        const Agent& a = navState.agents[n];
-        if (a.klass < 0)
+        const Agent* const found = navState.agents.find(n);
+        if (!found || found->klass < 0)
         {
             continue;
         }
+        const Agent& a    = *found;
+        const int    goal = a.goal.number();
         agents++;
         // (scalars one by one: no struct padding hashed)
-        paths = diskcache::fnv(paths, &n, sizeof(n));
-        paths = diskcache::fnv(paths, &a.goal, sizeof(a.goal));
-        paths = diskcache::fnv(paths, a.path.data(), a.path.size() * sizeof(dtPolyRef));
-        paths = diskcache::fnv(paths, a.corners, sizeof(float) * 3 * static_cast<za::SizeT>(a.cornerCount));
-        paths = diskcache::fnv(paths, &a.next, sizeof(a.next));
-        paths = diskcache::fnv(paths, &a.link, sizeof(a.link));
-        paths = diskcache::fnv(paths, &a.phase, sizeof(a.phase));
+        const auto number = static_cast<za::SizeT>(n);
+        paths             = diskcache::fnv(paths, &number, sizeof(number));
+        paths             = diskcache::fnv(paths, &goal, sizeof(goal));
+        paths             = diskcache::fnv(paths, a.path.data(), a.path.size() * sizeof(dtPolyRef));
+        paths             = diskcache::fnv(paths, a.corners, sizeof(float) * 3 * static_cast<za::SizeT>(a.cornerCount));
+        paths             = diskcache::fnv(paths, &a.next, sizeof(a.next));
+        paths             = diskcache::fnv(paths, &a.link, sizeof(a.link));
+        paths             = diskcache::fnv(paths, &a.phase, sizeof(a.phase));
     }
     Con_Printf("vr_nav_hash: %d classes, %d tiles, mesh %016llx; %d agents, paths %016llx (%d found)\n",
                static_cast<int>(navState.classes.size()),
@@ -5181,7 +5186,7 @@ void crowdCheck()
                 ++crowdTest.samples;
                 if (glm::length(glm::vec3{l} - at) < 8.f)
                 {
-                    const Agent* a = n < navState.agents.size() ? &navState.agents[n] : nullptr;
+                    const Agent* a = navState.agents.find(e);
                     const Cause  c = stallCause(e, a, w, p);
                     ++t.stalls;
                     ++t.causes[c];
@@ -5491,12 +5496,12 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     // Not while another walker waits at its bottom or is boarding there: it goes up with that one soon enough (one
     // killed there keeps its link: not counted).
     bool below = false;
-    for (za::SizeT k = 0; k < navState.agents.size() && !below; ++k)
+    for (int k = 1; k < navState.agents.end() && !below; ++k)
     {
-        const Agent& o = navState.agents[k];
-        if (&o != &a && o.ride == a.ride && (o.link || o.waitLink) && o.board == a.leave)
+        const Agent* const o = navState.agents.find(k);
+        if (o && o != &a && o->ride == a.ride && (o->link || o->waitLink) && o->board == a.leave)
         {
-            const edict_t* e = progs::edictAt(static_cast<int>(k));
+            const edict_t* e = progs::edictAt(k);
             below            = e && walker(e) && e->v.health > 0.f;
         }
     }
@@ -5561,12 +5566,12 @@ glm::vec3 approach(edict_t* ent, const NavClass& c, Agent& a, int num, int goalN
         return goalPos;
     }
     unsigned taken = 0;
-    for (za::SizeT i = 0; i < navState.agents.size(); ++i)
+    for (int i = 1; i < navState.agents.end(); ++i)
     {
-        const Agent& o = navState.agents[i];
-        if (static_cast<int>(i) != num && o.slot >= 0 && o.slot < k && o.slotGoal == goalNum && now - o.slotAt < 0.5)
+        const Agent* const o = navState.agents.find(i);
+        if (o && i != num && o->slot >= 0 && o->slot < k && o->slotGoal == goalNum && now - o->slotAt < 0.5)
         {
-            taken |= 1u << static_cast<unsigned>(o.slot);
+            taken |= 1u << static_cast<unsigned>(o->slot);
         }
     }
     const float step = glm::two_pi<float>() / static_cast<float>(k);
@@ -6073,17 +6078,8 @@ float steer(edict_t* ent, edict_t* goal)
     }
     tickWorld();
     setCosts();
-    const int num = NUM_FOR_EDICT(ent);
-    if (navState.agents.size() <= static_cast<za::SizeT>(num))
-    {
-        navState.agents.resize(static_cast<za::SizeT>(num) + 1);
-    }
-    Agent& a = navState.agents[static_cast<za::SizeT>(num)];
-    if (a.freedAt != ent->freetime)
-    {
-        a         = Agent{};
-        a.freedAt = ent->freetime;
-    }
+    const int       num   = NUM_FOR_EDICT(ent);
+    Agent&          a     = navState.agents.of(ent); // (afresh when another monster took its number)
     const int       klass = static_cast<int>(c - navState.classes.data());
     const glm::vec3 pos = feet(ent), goalPos = feet(goal);
     const double    now = sv.qcvm.time;
@@ -6117,10 +6113,10 @@ float steer(edict_t* ent, edict_t* goal)
         ++navState.fallbacks;
         return -1.f;
     }
-    int why = a.klass != klass || a.goal != goalNum || a.path.empty() || a.slot != slotBefore ? repathNew
-              : glm::length(goalPos - a.goalAt) > vr_nav_repath_move.value                    ? repathMoved
-              : now >= a.repathAt                                                             ? repathTimer
-                                                                                              : -1;
+    int why = a.klass != klass || a.goal != EntRef{goal} || a.path.empty() || a.slot != slotBefore ? repathNew
+              : glm::length(goalPos - a.goalAt) > vr_nav_repath_move.value                         ? repathMoved
+              : now >= a.repathAt                                                                  ? repathTimer
+                                                                                                   : -1;
     // navshare's backoff ended at once: the mesh changed (a door opened, a lift moved), it was hurt, or (once its plain
     // interval is over) it no longer sees its foe. It is back on its plain interval: it repaths now if that is over,
     // else when it ends (never sooner than without the backoff).
@@ -6194,7 +6190,7 @@ float steer(edict_t* ent, edict_t* goal)
         }
         ZA_MEMCPY(a.endRc, endPt, sizeof(a.endRc));
         a.klass  = klass;
-        a.goal   = goalNum;
+        a.goal   = EntRef{goal};
         a.goalAt = goalPos;
         // Staggered: each monster's interval a little longer or shorter by its number.
         const float jitter = 0.75f + 0.5f * static_cast<float>((num * 37) % 64) / 64.f;
@@ -6317,20 +6313,18 @@ float steer(edict_t* ent, edict_t* goal)
 
 int action(const edict_t* ent)
 {
-    const int num = ent ? NUM_FOR_EDICT(const_cast<edict_t*>(ent)) : 0;
-    return num > 0 && static_cast<za::SizeT>(num) < navState.agents.size()
-               ? navState.agents[static_cast<za::SizeT>(num)].action
-               : 0;
+    const Agent* const a = navState.agents.find(ent);
+    return a ? a->action : 0;
 }
 
 bool wantsRide(const edict_t* ent, const edict_t* mover)
 {
-    const int num = ent ? NUM_FOR_EDICT(const_cast<edict_t*>(ent)) : 0;
-    if (num <= 0 || static_cast<za::SizeT>(num) >= navState.agents.size() || !mover)
+    const Agent* const found = navState.agents.find(ent);
+    if (!found || !mover)
     {
         return false;
     }
-    const Agent& a = navState.agents[static_cast<za::SizeT>(num)];
+    const Agent& a = *found;
     return (a.link || a.waitLink) && a.linkArea == areaLift && a.phase < 2 && a.ride >= 0 &&
            rideMover(a.ride) == mover && moverAt(mover, a.board);
 }
@@ -6707,11 +6701,7 @@ bool teleTrialStart()
         ++t.skipped;
         return false;
     }
-    const int num = NUM_FOR_EDICT(e);
-    if (static_cast<za::SizeT>(num) < navState.agents.size())
-    {
-        navState.agents[static_cast<za::SizeT>(num)] = Agent{};
-    }
+    navState.agents.of(e) = Agent{};
     VectorCopy(&org.x, e->v.origin);
     VectorCopy(vec3_origin, e->v.velocity);
     e->v.angles[1] = yawTo(org, entry);
@@ -6734,7 +6724,7 @@ bool teleTrialStart()
         pr_global_struct->self = oldSelf;
     }
     e->v.nextthink = za::min(e->v.nextthink, static_cast<float>(sv.qcvm.time) + 0.1f);
-    t.active       = num;
+    t.active       = NUM_FOR_EDICT(e);
     t.since = t.sampleTime = sv.qcvm.time;
     t.sampleAt = t.lastPos = feet(e);
     t.stuck                = 0.f;
@@ -6848,9 +6838,8 @@ void teleTestTick()
             // (why 0 / no agent: not steering by the navmesh: Quake's own chase, or a goal other than its enemy, such
             // as the stealth AI's trail marker.)
             const Agent    none{};
-            const Agent&   a    = static_cast<za::SizeT>(t.active) < navState.agents.size()
-                                      ? navState.agents[static_cast<za::SizeT>(t.active)]
-                                      : none;
+            const Agent*   kept = navState.agents.find(static_cast<int>(t.active));
+            const Agent&   a    = kept ? *kept : none;
             const edict_t* goal = PROG_TO_EDICT(e->v.goalentity);
             Con_Printf("navtt-step|%.2f|%.0f %.0f %.0f|why %d|link %d|phase %d|yaw %.0f|next %d of %d|think %.2f|goal %s %.0f %.0f %.0f\n",
                        now - t.since,
@@ -7113,12 +7102,14 @@ void debugDraw(const glm::vec3& view)
         return;
     }
     const glm::vec4 yellow{1.f, 0.9f, 0.1f, 1.f}, white{1.f, 1.f, 1.f, 1.f}, cyan{0.1f, 0.9f, 0.95f, 1.f};
-    for (const Agent& a : navState.agents)
+    for (int n = 1; n < navState.agents.end(); ++n)
     {
-        if (a.drawUntil < sv.qcvm.time || a.cornerCount < 2)
+        const Agent* const found = navState.agents.find(n);
+        if (!found || found->drawUntil < sv.qcvm.time || found->cornerCount < 2)
         {
             continue;
         }
+        const Agent&    a = *found;
         const glm::vec3 up{0.f, 0.f, 6.f};
         // Its whole plan (planToDraw): yellow on the mesh and along drops and rides; a teleporter's yellow to the
         // trigger's middle (where it walks in), then a dashed cyan jump to the destination, yellow on from there.

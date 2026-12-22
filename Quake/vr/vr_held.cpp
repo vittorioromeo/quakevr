@@ -65,6 +65,7 @@
 #include "vr_netsnap.hpp"
 #include "vr_protocol.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_throw.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
@@ -312,9 +313,13 @@ struct HeldSeat
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Held)
+[[nodiscard]] HeldSeat& hs(seat::Seat& s)
+{
+    return seat::part<HeldSeat>(s, seat::Part::Held);
+}
 [[nodiscard]] HeldSeat& hs()
 {
-    return seat::part<HeldSeat>(seat::current(), seat::Part::Held);
+    return hs(seat::current());
 }
 
 const za::Vector<glm::vec4> noFist; // (fist: a hand that is neither)
@@ -524,18 +529,18 @@ struct Box
     return true;
 }
 
-void reset()
+void reset(held::HeldSeat& own)
 {
     for (int h = 0; h < 2; h++)
     {
-        hs().holding[h]     = Held{};
-        hs().easing[h]      = Easing{};
-        hs().handEase[h]    = HandEase{};
-        hs().bothRelease[h] = BothRelease{};
-        hs().netPlaces[h]   = NetPlace{};
+        own.holding[h]     = Held{};
+        own.easing[h]      = Easing{};
+        own.handEase[h]    = HandEase{};
+        own.bothRelease[h] = BothRelease{};
+        own.netPlaces[h]   = NetPlace{};
     }
-    hs().both = Both{};
-    hs().meet = Meet{};
+    own.both = Both{};
+    own.meet = Meet{};
 }
 
 // The weapon drawn in hand `h` as a box in the world: where it is in the hand as drawn last frame (view::drawnWeapon),
@@ -1693,16 +1698,20 @@ bool bothHandsThrow(int hand, double at, bool release, throwing::Estimate& out)
     return true;
 }
 
-void resetClientState()
+namespace
 {
-    hs().carryCheckGaps[0] = hs().carryCheckGaps[1] = 999.f;
-    hs().carryCheckHandles[0] = hs().carryCheckHandles[1] = 999.f;
-    reset();
-    hs().loads[0] = hs().loads[1] = glm::vec3{0.f};
-    hs().carried[0] = hs().carried[1] = 0;
-    hs().bothCentre                   = glm::vec3{0.f};
-    hs().playerFrames                 = 0;
+void resetClientState(const SeatCtx& ctx)
+{
+    HeldSeat& own         = hs(ctx.mutableSeat());
+    own.carryCheckGaps[0] = own.carryCheckGaps[1] = 999.f;
+    own.carryCheckHandles[0] = own.carryCheckHandles[1] = 999.f;
+    reset(own);
+    own.loads[0] = own.loads[1] = glm::vec3{0.f};
+    own.carried[0] = own.carried[1] = 0;
+    own.bothCentre                  = glm::vec3{0.f};
+    own.playerFrames                = 0;
 }
+} // namespace
 
 namespace
 {
@@ -1966,7 +1975,7 @@ extern "C" void VR_RelinkHeld(void)
 {
     if (!(cl.protocolflags & PRFL_QUAKEVR) || cls.state != ca_connected || cls.demoplayback)
     {
-        reset();
+        reset(hs());
         hs().loads[0] = hs().loads[1] = glm::vec3{0.f};
         hs().carried[0] = hs().carried[1] = 0;
         hs().skewerDrawnCount             = 0;
@@ -1984,7 +1993,7 @@ extern "C" void VR_RelinkHeld(void)
     const int bothEnt       = hs().carried[1] && hs().carried[1] == hs().carried[0] ? hs().carried[1] : 0;
     if (!vr_carry_local.value)
     {
-        reset();
+        reset(hs());
     }
     else
     {

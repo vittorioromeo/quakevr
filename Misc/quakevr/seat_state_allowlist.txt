@@ -351,7 +351,7 @@ Quake/vr/vr_shock.cpp|shockClientStateReset mem::Reset ClientWorld State registr
 Quake/vr/vr_slide_server.cpp|serverWorldReset mem::Reset ServerWorld State registration for slide calls resetServer.
 Quake/vr/vr_smoulder.cpp|smoulderClientStateReset mem::Reset ClientWorld State registration for smoulder calls clear.
 Quake/vr/vr_throw.cpp|throwClientStateReset mem::Reset ClientState State registration for throwing calls reset.
-Quake/vr/vr_tips.cpp|tipsClientStateReset mem::Reset ClientState State registration for tips calls clientReset.
+Quake/vr/vr_tips.cpp|tipsClientStateReset mem::Reset ClientWorld State registration for tips calls clientReset.
 Quake/vr/vr_toolgun_view.cpp|toolSeatReset mem::Reset ClientState State registration for toolgun seat calls clearLocalTools.
 Quake/vr/vr_twohand.cpp|twohandClientStateReset mem::Reset ClientState State registration for twohand calls reset.
 Quake/vr/vr_view.cpp|viewClientStateReset mem::Reset ClientState State registration for view calls view::resetClientState.
@@ -366,7 +366,6 @@ Quake/vr/vr_climbrope_view.cpp|handReset mem::Reset ClientState drops the signin
 Quake/vr/vr_foegrab.cpp|serverWorldReset mem::Reset ServerWorld drops foegrab references before edict reuse.
 Quake/vr/vr_gunfx.cpp|gunfxViewReset mem::Reset ClientState clears the signing-on seat effects.
 Quake/vr/vr_hitreact_arms.cpp|armPosesClientStateReset mem::Reset ClientWorld releases arm pose history for the shared map.
-Quake/vr/vr_shells.cpp|shellsViewReset mem::Reset ClientState clears the signing-on seat casing tracks.
 Quake/vr/vr_weaponfx.cpp|weaponfxViewReset mem::Reset ClientState clears the signing-on seat weapon effects.
 Quake/vr/vr_wounds.cpp|woundsViewReset mem::Reset ClientState drops wound references for the signing-on seat.
 Quake/vr/vr_ao.cpp|aoModelSlotsReset mem::Reset ModelSlots State registration for ao calls ao::onGameDirChanged.

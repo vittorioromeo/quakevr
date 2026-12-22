@@ -136,9 +136,13 @@ struct WeaponFxSeat
 {
     HandFx handFx[2];
 };
+[[nodiscard]] WeaponFxSeat& fxSeat(seat::Seat& s)
+{
+    return seat::part<WeaponFxSeat>(s, seat::Part::WeaponFx);
+}
 [[nodiscard]] WeaponFxSeat& fxSeat()
 {
-    return seat::part<WeaponFxSeat>(seat::current(), seat::Part::WeaponFx);
+    return fxSeat(seat::current());
 }
 
 // The AD gun variant `hand` holds (vr_adgunart.cpp), else -1.
@@ -1570,7 +1574,8 @@ mem::Reset weaponfxClientStateReset{"weaponfx", mem::ResetEvent::ClientWorld, me
 static mem::Reset weaponfxViewReset{"weaponfx view",
                                     mem::ResetEvent::ClientState,
                                     mem::ResetPhase::State,
-                                    [] { fxSeat() = WeaponFxSeat{}; }}; // seat-shared: registration
+                                    [](const SeatCtx& ctx)
+{ fxSeat(ctx.mutableSeat()) = WeaponFxSeat{}; }}; // seat-shared: registration
 
 } // namespace
 

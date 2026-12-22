@@ -1042,7 +1042,7 @@ void openWindow()
         st.wantMap = true;
         st.phase   = Phase::Idle;
         st.subject = 0;
-        Cbuf_InsertText(va("map %s\n", hallMap)); // (next: ahead of what a script still has waiting)
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(hallMap))); // (next: ahead of what a script still has waiting)
     }
     Con_Printf("deathstudio: window open (the test hall) -- vr_deathstudio toggles it, its X closes it\n");
 }

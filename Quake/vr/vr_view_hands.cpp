@@ -1,4 +1,5 @@
 #include "vr_pose_hosts.hpp"
+#include "vr_seat_ctx.hpp"
 // vr_view_hands.cpp -- the hands' set-up: fingers and grasps, pushing against walls and props, the rigged hand
 // (setupRigHand), ground and free spots, limb holds, setupHand and drawHand.
 // Split from vr_view.cpp (a pure move); what they share is in vr_view_internal.hpp.
@@ -3752,9 +3753,13 @@ struct ViewHands
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::ViewHands)
+[[nodiscard]] ViewHands& vh(seat::Seat& s)
+{
+    return seat::part<ViewHands>(s, seat::Part::ViewHands);
+}
 [[nodiscard]] ViewHands& vh()
 {
-    return seat::part<ViewHands>(seat::current(), seat::Part::ViewHands);
+    return vh(seat::current());
 }
 
 PoleGripLast (&poleGrips())[2]
@@ -4207,13 +4212,14 @@ void embedSmoothStep()
     }
 }
 
-void embedPinsReset()
+void embedPinsReset(const SeatCtx& ctx)
 {
-    for (EmbedPin& pin : vh().embedPins)
+    ViewHands& own = vh(ctx.mutableSeat());
+    for (EmbedPin& pin : own.embedPins)
     {
         pin = EmbedPin{};
     }
-    for (EmbedSmooth& sm : vh().embedSmooths)
+    for (EmbedSmooth& sm : own.embedSmooths)
     {
         sm = EmbedSmooth{};
     }

@@ -294,8 +294,9 @@ void                 printLargest(int count); // "  <system> <kind> <KiB>", the 
 // An event's resets run in their phases' order, those of one phase by their systems' names: never in the static
 // initialisation's order (unspecified across files). `vr_resets` lists them; CODE_STYLE.md, "Scratch buffers and caches".
 
-// Every reset of the event, in order.
-void              resetAll(ResetEvent event);
+// Every reset of the event, in order; a ClientState's: resetSeat's, for that seat alone.
+void              resetAll(SharedEvent event);
+void              resetSeat(const SeatCtx& ctx);
 void              resetConnection(int slot);
 [[nodiscard]] int resetCount(ResetEvent event); // (vr_memstats)
 

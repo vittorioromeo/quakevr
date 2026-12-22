@@ -45,7 +45,6 @@ void frame();
 [[nodiscard]] bool punchOwns(int hand);
 
 void prepare(); // (map start: the layers loaded)
-void clear();
 void registerCommands();
 
 } // namespace qvr::gunsfx

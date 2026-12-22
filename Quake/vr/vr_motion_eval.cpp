@@ -674,7 +674,7 @@ void evalFrame()
             fixedLoading = true;
             srand(1);
             qvr::seatobs::fixture().seedNextMap(1u); // (the map's QC random(): its spawns' draws)
-            Cbuf_AddText(va("map %s\n", evalMap.cStr()));
+            Cbuf_AddText(va("map %s\n", Cmd_Quote(evalMap.cStr())));
             evalWait = 0;
             return;
         }

@@ -379,7 +379,7 @@ void test_f()
                            static_cast<float>(atof(Cmd_Argv(4)))};
     }
     // (the hub's pines hang over its grass: the held torch lights them too, and they tell theirs: vr_tree_test)
-    Cbuf_AddText(va("vr_tree_burn 0\nmap %s\n", t.map.cStr()));
+    Cbuf_AddText(va("vr_tree_burn 0\nmap %s\n", Cmd_Quote(t.map.cStr())));
     go(Step::Load);
 }
 

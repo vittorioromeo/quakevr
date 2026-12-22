@@ -47,7 +47,9 @@
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
+#include "vr_hand.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -112,11 +114,6 @@ mem::Scratch<ShockScratch> shockScratch{"shock"};
 constexpr int maxEffects = 32; // (lasting shocks on a room's monsters, each hit's, the water's)
 Effect        effects[maxEffects];
 
-// What is the player's own is kept by seat (CL_SeatIndex): one of splitscreen's players struck, not all of them.
-// His own shock (KindSelf): from when, until when (cl.time).
-double selfStart[MAX_SPLITSEATS]{};
-double selfUntil[MAX_SPLITSEATS]{};
-
 // The player struck by lightning (KindSelfHit; vr_shock_self_*): the first bolt of this shock and the last (cl.time),
 // until when it crackles, how hard (by the damage: 0.5..1.5, the arcs' number), and last frame's arcs by part
 // (vr_shock_self_info).
@@ -135,14 +132,11 @@ struct Struck
                       glm::vec3{0.f}}; // each hand's wrist: forward, right, up of the drawn view (vr_shock_self_info)
     glm::vec3 seenHand[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // and the hand, the same way
 };
-Struck struck[MAX_SPLITSEATS];
 
 bool arcOverScene = false; // while drawing the arcs on your own hands and arms in flatscreen play (arc, ownArmArcs)
 const glm::vec3* arcEye      = nullptr; // while drawing electrified water: arcs near this eye are thinned (arc)
 constexpr float  arcEyeClear = 96.f;    // units from the eye inside which they thin out
 int surfaceDraws = 0; // electrified water's effects drawn so far, a frame each (QC watershockdrawn: vr_waterzap_test)
-double gunBuzzAt[MAX_SPLITSEATS][2]{}; // a crackling gun's hand: when its next buzz is due (frame: gunShake)
-int    gunBuzzes[MAX_SPLITSEATS][2]{}; // and the buzzes sent so far (vr_shock_info)
 
 // vr_shock_info: the next frame measures where the bodies' arcs lie against their surfaces (measureArcs); meanwhile
 // arc() keeps its points in arcRecord.
@@ -155,7 +149,20 @@ struct BeamSeen
     glm::vec3 a{0.f}, b{0.f};
     int       frame{-10}; // host_framecount it was drawn in
 };
-BeamSeen        beamsSeen[MAX_SPLITSEATS][MAX_BEAMS];
+
+// What is a player's own: one of splitscreen's players struck, not all of them.
+struct OwnShock
+{
+    // His own shock (KindSelf): from when, until when (cl.time).
+    double          start{0.0};
+    double          until{0.0};
+    Struck          struck;
+    PerHand<double> buzzAt;           // a crackling gun's hand: when its next buzz is due (frame: gunShake)
+    PerHand<int>    buzzes;           // and the buzzes sent so far (vr_shock_info)
+    BeamSeen        beams[MAX_BEAMS]; // as his client drew them
+};
+seat::PerSeat<OwnShock, seat::Lifetime::Client, seat::Replication::Local> ownShocks{"own shock"};
+
 constexpr float beamArcSpacing = 24.f; // units of beam an arc at vr_beam_arcs 1
 constexpr float beamArcClear   = 12.f; // units from the beam's start without arcs (the gun's muzzle)
 constexpr int   maxBeamArcs    = 96;   // a beam's at most
@@ -734,16 +741,14 @@ void drawBurst(int index, const Effect& e, Random& rnd)
 
 // The player shocked: a flickering blue flash over the view (Quake's colour shift, as the pickup flash), a few arcs in
 // front of the eyes, arcs over the hands and forearms (thicker than Quad's) and round the body.
-void drawSelf(const hands::State& s, Random& rnd)
+void drawSelf(const OwnShock& own, const hands::State& s, Random& rnd)
 {
-    const double now  = cl.time;
-    const int    seat = CL_SeatIndex();
-    if (now >= selfUntil[seat])
+    const double now = cl.time;
+    if (now >= own.until)
     {
         return;
     }
-    const float k = static_cast<float>(
-        za::clamp((selfUntil[seat] - now) / za::max(0.05, selfUntil[seat] - selfStart[seat]), 0.0, 1.0));
+    const float k = static_cast<float>(za::clamp((own.until - now) / za::max(0.05, own.until - own.start), 0.0, 1.0));
     const float flash = za::clamp(vr_lg_water_flash.value, 0.f, 1.f);
 
     if (flash > 0.f)
@@ -891,9 +896,8 @@ int limbArcs(Random&          rnd,
 // The player struck by lightning: Quad Damage's arcs over the hands and forearms (drawn over all, as Quad's), the upper
 // arms, the torso and the legs of the drawn body (hidden behind what is in front of them), fewer as it wears off; a
 // soft flickering blue light round the body. No flash over the view, and none right in front of the eyes (ViewKeep).
-void drawStruck(const hands::State& s, unsigned seed)
+void drawStruck(Struck& own, const hands::State& s, unsigned seed)
 {
-    Struck& own = struck[CL_SeatIndex()];
     own.hands = own.forearms = own.upperArms = own.torso = own.legs = own.kept = 0;
     const double now                                                           = cl.time;
     if (now >= own.until || vr_shock_self_time.value <= 0.f || !s.valid)
@@ -1016,14 +1020,14 @@ void drawStruck(const hands::State& s, unsigned seed)
 }
 
 // Struck by a bolt of `damage`: the arcs on you go on (or start), for longer the harder it was.
-void struckBy(float damage)
+void struckBy(const SeatCtx& ctx, float damage)
 {
     const float base = vr_shock_self_time.value;
     if (base <= 0.f || damage <= 0.f)
     {
         return;
     }
-    Struck&      own      = struck[CL_SeatIndex()];
+    Struck&      own      = ownShocks.get(ctx).struck;
     const double now      = cl.time;
     const float  duration = base * za::clamp(za::sqrt(damage / 10.f), 0.5f, 3.f);
     const float  power    = za::clamp(0.5f + damage / 40.f, 0.5f, 1.5f);
@@ -1040,22 +1044,18 @@ void struckBy(float damage)
 }
 
 // vr_shock_self_test [damage]: struck by a bolt of that much (10: a shambler's), as the QC would send it.
-void selfTest_f()
+void selfTest(const SeatCtx& ctx)
 {
-    if (cls.state != ca_connected)
-    {
-        return;
-    }
     const float damage = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 10.f;
-    struckBy(damage);
-    const Struck& own = struck[CL_SeatIndex()];
+    struckBy(ctx, damage);
+    const Struck& own = ownShocks.get(ctx).struck;
     Con_Printf("vr_shock_self_test: %.0f damage, %.2f s\n", damage, own.until > cl.time ? own.until - cl.time : 0.0);
 }
 
 // vr_shock_self_info: the arcs on you last frame, by part, and what is left.
-void selfInfo_f()
+void selfInfo(const SeatCtx& ctx)
 {
-    const Struck& own   = struck[CL_SeatIndex()];
+    const Struck& own   = ownShocks.get(ctx).struck;
     const int     total = own.hands + own.forearms + own.upperArms + own.torso + own.legs;
     Con_Printf(
         "selfshock: arcs=%d hands=%d forearms=%d upperarms=%d torso=%d legs=%d kept=%d body=%d bolts=%d "
@@ -1089,23 +1089,23 @@ void selfInfo_f()
                own.seenHand[HAND_MAIN].z);
 }
 
-void add(int kind, const glm::vec3& org, float radius, float duration)
+void add(const SeatCtx& ctx, int kind, const glm::vec3& org, float radius, float duration)
 {
-    const double now  = cl.time;
-    const int    seat = CL_SeatIndex();
+    const double now = cl.time;
     if (kind == KindSelf)
     {
-        if (now >= selfUntil[seat])
+        OwnShock& own = ownShocks.get(ctx);
+        if (now >= own.until)
         {
-            selfStart[seat] = now;
+            own.start = now;
         }
-        selfUntil[seat] = za::max(selfUntil[seat], now + duration);
+        own.until = za::max(own.until, now + duration);
         return;
     }
 
     // One a place: the next bolt going in there keeps it going.
     const bool body  = kind == KindBody || kind == KindBodyDeath;
-    const int  owner = body && gunHandOf(static_cast<int>(radius)) >= 0 ? seat : -1;
+    const int  owner = body && gunHandOf(static_cast<int>(radius)) >= 0 ? ctx.index() : -1;
     int        slot  = -1;
     for (int i = 0; i < maxEffects; i++)
     {
@@ -1146,7 +1146,7 @@ void add(int kind, const glm::vec3& org, float radius, float duration)
 }
 
 // vr_shock_test <kind> [radius] [duration]
-void shockTest_f()
+void shockTest(const SeatCtx& ctx)
 {
     if (cls.state != ca_connected || !cl.worldmodel)
     {
@@ -1196,7 +1196,7 @@ void shockTest_f()
         }
     }
     Con_Printf("vr_shock_test: kind %d at %.0f %.0f %.0f, radius %.0f, %.1f s\n", kind, at.x, at.y, at.z, radius, duration);
-    add(kind, at, radius, duration);
+    add(ctx, kind, at, radius, duration);
 }
 
 } // namespace
@@ -1296,7 +1296,7 @@ void otherArmArcs(const glm::vec3 wrist[2], const glm::vec3 along[2], unsigned s
     }
 }
 
-void parse()
+void parse(const SeatCtx& ctx)
 {
     const int kind = MSG_ReadByte();
     vec3_t    org;
@@ -1308,7 +1308,7 @@ void parse()
     const float duration = static_cast<float>(MSG_ReadByte()) / (quarterSeconds(kind) ? 4.f : 50.f);
     if (kind == KindSelfHit)
     {
-        struckBy(radius); // (the damage)
+        struckBy(ctx, radius); // (the damage)
         return;
     }
     if (CL_SeatFxRepeat() != 0 && kind != KindGunShock)
@@ -1323,7 +1323,8 @@ void parse()
     if (kind == KindGunShock)
     {
         // (A lasting shock over the gun in that hand: as a body's, keyed by the hand.)
-        add(KindBodyDeath,
+        add(ctx,
+            KindBodyDeath,
             {org[0], org[1], org[2]},
             static_cast<float>(gunKey - za::clamp(static_cast<int>(radius), 0, 1)),
             duration);
@@ -1333,7 +1334,7 @@ void parse()
     {
         smoulder::struck(static_cast<int>(radius)); // (the burns it leaves smoke a while: vr_smoulder.cpp)
     }
-    add(kind, {org[0], org[1], org[2]}, radius, duration);
+    add(ctx, kind, {org[0], org[1], org[2]}, radius, duration);
 }
 
 // Whether `p` is inside the closed surface `tris`: the most of three rays out of it cross it an odd number of times.
@@ -1405,36 +1406,37 @@ void measureArcs(int num, const za::Vector<glm::vec3>& tris, za::SizeT first, za
 void frame(const SeatStep& own, const WorldStep* world, const hands::State& s)
 {
     const int  seat = own.ctx().index();
+    OwnShock&  mine = ownShocks.get(own.ctx());
     const bool runs = world != nullptr; // (the counts, a body's end: once a frame)
     QVR_PROFILE("shock arcs");
 
     // A crackling gun buzzes in its hand, a short pulse every 60 ms, fading with its arcs.
-    for (int hand = 0; hand < 2; hand++)
+    for (const Hand hand : bothHands)
     {
         const float k = gunShake(hand);
         if (k <= 0.f || vr_enemygun_spent_haptics.value <= 0.f || vr_disablehaptics.value)
         {
-            gunBuzzAt[seat][hand] = 0.0;
+            mine.buzzAt[hand] = 0.0;
             continue;
         }
-        if (realtime < gunBuzzAt[seat][hand])
+        if (realtime < mine.buzzAt[hand])
         {
             continue;
         }
-        gunBuzzAt[seat][hand] = realtime + 0.06;
+        mine.buzzAt[hand] = realtime + 0.06;
         if (Backend* be = seat::currentIsDesk() ? nullptr : backend()) // (the headset's hands are seat 0's)
         {
             be->haptic(hand, 0.04f, 120.f, za::clamp(k * vr_enemygun_spent_haptics.value, 0.f, 1.f));
-            gunBuzzes[seat][hand]++;
+            mine.buzzes[hand]++;
         }
     }
 
     Random rnd{static_cast<unsigned>(host_framecount) * 2246822519u + 7u};
-    drawSelf(s, rnd);
-    drawStruck(s, rnd.seed ^ 0x2c1b3c6du); // (its own numbers: the others' as they were)
+    drawSelf(mine, s, rnd);
+    drawStruck(mine.struck, s, rnd.seed ^ 0x2c1b3c6du); // (its own numbers: the others' as they were)
     for (int i = 0; i < MAX_BEAMS; i++)
     {
-        const BeamSeen& b = beamsSeen[seat][i];
+        const BeamSeen& b = mine.beams[i];
         if (host_framecount - b.frame <= 1) // (drawn this frame, or the last if the view comes first)
         {
             drawBeamArcs(i, b.a, b.b);
@@ -1512,15 +1514,11 @@ void clear()
     {
         e = Effect{};
     }
-    for (int seat = 0; seat < MAX_SPLITSEATS; seat++)
-    {
-        for (BeamSeen& b : beamsSeen[seat])
-        {
-            b = BeamSeen{};
-        }
-        selfStart[seat] = selfUntil[seat] = 0.0;
-        struck[seat]                      = Struck{};
-    }
+}
+
+void clearOwn(const SeatCtx& ctx)
+{
+    ownShocks.get(ctx) = OwnShock{};
 }
 
 namespace
@@ -1560,7 +1558,7 @@ float gunShake(int hand)
 
 // vr_shock_info: the bodies with arcs on them now: entity, kind (3 a hit's, 4 lasting), triangles, arcs drawn last
 // frame, seconds left.
-void info_f()
+void info(const SeatCtx& ctx)
 {
     int active = 0;
     for (const auto& effect : effects)
@@ -1578,8 +1576,7 @@ void info_f()
                        effect.arcs,
                        effect.until - cl.time,
                        gunShake(hand),
-                       // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): gunHandOf: 0..1 here
-                       gunBuzzes[CL_SeatIndex()][hand]);
+                       ownShocks.get(ctx).buzzes[toHand(hand)]);
             continue;
         }
         if (num <= 0 || num >= cl.num_entities)
@@ -1607,10 +1604,10 @@ int surfaceDrawCountImpl()
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_shock_test", shockTest_f);
-    Cmd_AddCommand("vr_shock_info", info_f);
-    Cmd_AddCommand("vr_shock_self_test", selfTest_f);
-    Cmd_AddCommand("vr_shock_self_info", selfInfo_f);
+    Cmd_AddCommand("vr_shock_test", [] { seat::withLocalSeat(CL_SeatIndex(), shockTest); });
+    Cmd_AddCommand("vr_shock_info", [] { seat::withLocalSeat(CL_SeatIndex(), info); });
+    Cmd_AddCommand("vr_shock_self_test", [] { seat::withLocalSeat(CL_SeatIndex(), selfTest); });
+    Cmd_AddCommand("vr_shock_self_info", [] { seat::withLocalSeat(CL_SeatIndex(), selfInfo); });
 }
 
 } // namespace qvr::shock
@@ -1623,8 +1620,7 @@ extern "C" void VR_BeamDrawn(int index, qmodel_t* model, const float* start, con
     {
         return;
     }
-    qvr::shock::BeamSeen& b = qvr::shock::beamsSeen[CL_SeatIndex()][index];
-    b.a                     = qvr::geom::vec(start);
-    b.b                     = qvr::geom::vec(end);
-    b.frame                 = host_framecount;
+    qvr::seat::withLocalSeat(CL_SeatIndex(), [&](const qvr::SeatCtx& ctx) {
+        qvr::shock::ownShocks.get(ctx).beams[index] = {qvr::geom::vec(start), qvr::geom::vec(end), host_framecount};
+    });
 }

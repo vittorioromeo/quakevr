@@ -19,6 +19,7 @@
 #include "vr_throw.hpp"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
 #include "vr_mem.hpp"
 #include "tunables/vr_tunables_throw.hpp"
@@ -693,9 +694,13 @@ struct ThrowSeat
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Throw)
+[[nodiscard]] ThrowSeat& ts(seat::Seat& s)
+{
+    return seat::part<ThrowSeat>(s, seat::Part::Throw);
+}
 [[nodiscard]] ThrowSeat& ts()
 {
-    return seat::part<ThrowSeat>(seat::current(), seat::Part::Throw);
+    return ts(seat::current());
 }
 
 } // namespace
@@ -851,18 +856,19 @@ double releaseTime(int hand)
     return ts().grips[hand].released;
 }
 
-void reset()
+void reset(const SeatCtx& ctx)
 {
-    for (History& h : ts().histories)
+    ThrowSeat& own = ts(ctx.mutableSeat());
+    for (History& h : own.histories)
     {
         h.clear();
     }
-    for (History& h : ts().ownHistories)
+    for (History& h : own.ownHistories)
     {
         h.clear();
     }
-    ts().pointHistory.clear();
-    for (Grip& g : ts().grips)
+    own.pointHistory.clear();
+    for (Grip& g : own.grips)
     {
         g = Grip{};
     }

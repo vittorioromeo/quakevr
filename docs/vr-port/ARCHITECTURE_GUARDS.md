@@ -114,14 +114,34 @@ what it needs by hand (`cl.`, `r_refdef` in a step: `seat_state`'s ceilings).
 same digests before and after, to the last frame. Four tiles: two runs of one build part after some 1,100 views, so equal
 up to there.
 
-### 3.3 One player's state (kind C)
+### 3.3 One player's state (kind C; done, by worth)
 
-The storage types stay. Three gaps close:
+The storage types stay. What closes the gaps:
 
-- The check counts `[maxSeats]` arrays and `[CL_SeatIndex()]` as unmoved state (49 and 51 places), so that a fix is a move.
-- A `ClientState` reset is handed the `SeatCtx` it is for (41 resets), and `forEachStored`, which reaches every seat, is
-  not allowed in one.
-- `PerHand<T>`, indexed only by a `Hand`, for what each hand has: the same mistake one level down.
+- **A `ClientState` reset is handed the `SeatCtx` it is for**, every other event's takes none. The event is a type of its
+  own (`SeatEvent`, `SharedEvent`: consteval), so a function of the wrong kind doesn't compile, and neither does running
+  one without a player (`Reset::run`, `mem::resetSeat(ctx)`).
+- **`forEachStored`, which reaches every seat, is not allowed in one.** The `seat_state` check refuses it in the reset's
+  braces and in the function it names; deeper down, a build with tests stops at run time. (No compile error: whether a
+  function runs in a reset isn't in its type.)
+- **One a hand: `PerHand<T>`** (`vr_hand.hpp`), indexed only by a `Hand`. An int (a seat, a weapon's slot) or a bool
+  doesn't compile. With `bothHands`, `otherHand` and `toHand` (for a message's number, checked first).
+- `[maxSeats]` arrays count as unmoved state in the check already, by name.
+
+**Moved** (the seat is an argument, not looked up): the flicks and pries, the casings' ports, the cell cords, a player's own
+shock, buzzes and beams, the revolver's spin, the wetness of what the hands hold.
+
+**Left, and why:**
+
+- *Read by the drawing code, which has no `SeatCtx`* (`vr_hotblade`, `vr_emissive`, `vr_walltorch`, `vr_fgfx`,
+  `vr_wetlights`, `vr_rain`, `vr_rig2`, `vr_dynamite_fx`, the ragdolls' swapped models, the world's text): each is
+  indexed by the seat being drawn. To move them the renderer has to hand a `SeatCtx` down to each model's draw:
+  worth it when that code is opened for another reason, not for this. 35 `[CL_SeatIndex ()]` in 11 files (49 in 15 before).
+- *A table over all seats on purpose:* GL targets, the water's warps, the other players' wounds, the tests' notes.
+- *The headset's own* (the wrist gadget, `vr_input`, `vr_angvel`, the mock, the panels' hits): one headset, one player.
+- *Hands as `int`:* about 3,000 `int hand` parameters. The big states of the hands (`vr_hands`, `vr_held`, `vr_twohand`,
+  `vr_throw`, `vr_weight`) are the seat's parts already; their `[2]` arrays are read with those ints. This pass found no
+  mix-up in one, but did not read them all. A new one, or one whose readers know the `Hand`, takes `PerHand`.
 
 *Catches* the 9, once the file has moved. *Doesn't catch* two things in one value that aren't seats or hands.
 
@@ -160,6 +180,7 @@ grab's leniency.
 `EntRef` holds an entity's number and its life's count. `get()` gives the entity or nothing, and has to be asked again
 after game code ran. `PerEdict<T>` starts afresh when a new entity takes the number. The world is never "null" in one
 place and "entity 0" in another. *Catches* 4 of 5 where used. Only for what is *kept*: a local pointer stays a pointer.
+Both are in `Quake/vr/vr_entref.hpp`, for the server's entities; what uses them and what doesn't: step 11.
 
 ### 3.8 Who is told, whose setting
 
@@ -171,8 +192,9 @@ host's own value, for tests and what a map loads.
 
 ### 3.9 Outside data and text (kinds I and J)
 
-`MSG_ReadIndex (limit)` in place of a byte used as an index. Command text with a name in it only through one quoting
-function. Numbers that are read back written by one function that keeps them exact. *Catches* 7 of the 9.
+`MSG_ReadIndex (bytes, limit, what)` in place of a byte used as an index. Command text with a name in it only through one
+quoting function, `Cmd_Quote`. Numbers that are read back written by one function that keeps them exact,
+`COM_ExactFloats`. *Catches* 7 of the 9. Done: step 10.
 
 ## 4. What it would have caught
 
@@ -213,9 +235,11 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    frames; none held a write to one player), and `msgto_test.sh` for those: two players, each write in its own buffer alone.
 6. **One blow.** The shove first; G is doing it now, so take what they make as the pattern. Then the kick and the
    leniency. *Risk:* middle, the feel. *Proof:* the shove, kick and force-grab tests in both modes from one table. *With:* G.
-7. **Finish the seat move, by worth and not by the list's order.** The gaps of 3.3 first (one check, 41 resets). Then only
-   files whose state is a player's: the 18 with `[maxSeats]`, then hands, weapons and wrist. *Risk:* low a file. *Proof:*
-   `seat_state_test.py`, the split tests. *With:* H, G. *Not at the same time as 3 in the same file.*
+7. **Finish the seat move, by worth and not by the list's order.** Done (22 December 2026) as far as the worth goes: 3.3
+   says what moved, what is left and why. *Found on the way:* a player joining closed the tip player 1 was reading, and cut
+   his holster draw short; player 1's wet hands made player 2's gun shine, player 2's own never did; `vr_seat_test` ran a
+   player's reset without a player. *Proof:* `seat_state_test.py`, the split tests, `vr_bench_statehash` equal before and
+   after on e1m1 in VR and flat.
 8. **Say who.** Done but for the avatar's whole length. `seat::current()` had its ceilings already (the `seat_state`
    check); `seat-index` (`CL_SeatIndex ()`, 387 in 124 files) and `sv-player` (190 in 4) are new. In the files that pose or
    draw a body: the avatar reads the seat at one place (`posingSeat`), and what is your own body's alone comes from
@@ -231,9 +255,23 @@ Best value for its risk first. Each step ships alone. "With" names the group of 
    with different settings. *Left:* the three that are tuning constants have the type in the game code only; seven settings
    marked as the player's own (`QVR_OWN`) are read by the server's code, so by the host's value: six volumes and a flare's
    burning time (a rule, really).
-10. **Outside data and text.** `cl_parse.c`, the menus that start maps, the savers. *Risk:* low. *With:* E, which has the
-    add-on list and the packages' `.cfg` now: after it.
-11. **`EntRef` and `PerEdict`** for state kept between frames. Navigation first, then grabs. *Risk:* middle. *With:* F, G.
+10. **Outside data and text.** Done. *Indexes:* `MSG_ReadIndex` ends the connection on a number past the limit, as the
+    checks before it did; `MSG_TryIndex` is for a reader that refuses in its own way. The rule `msg-index` refuses a
+    number read raw and then used in brackets. Written down there: 22 reads in 18 files that look at the number first, most to leave out that
+    one effect (a server may have more entities than this client draws; ending the game for a spark would be worse).
+    *Names:* the rule `command-name` refuses a `%s`, or a `+`, after a command that takes a name; no site is left.
+    *Numbers:* a save's, all of them; the text is the old one wherever that was exact already, so old saves load and
+    old builds read new ones. *Found:* a server could name a weapon model past the list by a console line it sends
+    ("//st"), and the client read past the list's end; a gun setting under 0.0001 was written "3e-06" and read as 3; an
+    explosion's colour range could read past the palette. *Left out:* a mod's own `localcmd` with text from its map (that is
+    what the feature is); settings are kept as the text the game plays by, so there is nothing to lose.
+11. **`EntRef` and `PerEdict`** for state kept between frames. Done where a kept entity decides something: the walkers'
+    paths and their goals, the bots' goals, the enemy that shoves its holder off. `edict_t::vr_life` is set where an edict gets an
+    entity (`ED_ClearEdict`, `ED_Alloc`, a new player, a load) and never used twice, not by the next map either. *Left out,
+    and why:* a hand's holds, climbs and carried props look at their entity every server frame and are forgotten when it is
+    removed (`onEdictFree`), and a number waits half a second before it is used again, so they can't meet the next one;
+    they are also in the per-hand files of step 7. The hit models' tracks, the lag compensation and the physics props compare
+    `freetime` with a time of their own, which is right for them. *For new code:* an entity kept in a struct is an `EntRef`.
 
 1, 4, 5 and 8 can run side by side. 3 and 7 touch the same files and go one after the other.
 

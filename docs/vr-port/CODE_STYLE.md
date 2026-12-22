@@ -168,8 +168,9 @@ state instead:
 3. **Reset** (what a system keeps about the world it was made in, forgotten by its own function: a map keyed by entity
    number, by model, a hold, a time on the client's clock): `mem::Reset` next to the state, for its event and in its
    phase (archive/REVIEW_NEXT_2026-11-18.md, finding 20). `mem::ResetEvent::ServerWorld` runs at the server's world reset
-   (`VR_OnClearMemory`, `VR_OnSpawnServerBeforeLoad`: a map, a changelevel, a loaded game), `ClientState` when the
-   client's state is cleared (`VR_OnClientClearState`). An event's resets run by phase, then by the system's name (the
+   (`VR_OnClearMemory`, `VR_OnSpawnServerBeforeLoad`: a map, a changelevel, a loaded game), `ClientWorld` when
+   seat 0's client is cleared (`VR_OnClientClearState`: what all players share), `ClientState` when any one player's is: its
+   function takes the `const SeatCtx&` it is for and clears that player's only (another kind doesn't compile). An event's resets run by phase, then by the system's name (the
    list is kept sorted as each is made: never the static initialisation's order): `World` (Box3D's world, first),
    `State` (a reset that touches only its own state: nearly all), `Settings` (last: settings put back, whose change
    hooks reach other systems). A reset that reads or changes another system's state needs its phase, or a new one;
@@ -477,6 +478,14 @@ One implementation each; new code uses these, a local copy is a review finding. 
   flies, `RadiusList::portalCone` for the force grab. The list is yours: the body may hurt, remove and search again.
 - Never `.chain` (rule `game-chain`): it is a mod's own links. `SharedChain` is for an imported blast that must be cut
   short as its mod's is, with a line saying so. Why: ARCHITECTURE_GUARDS.md, 3.1.
+
+### Outside data, and entities that may be gone
+
+- A number from a message used as an index: `MSG_ReadIndex (bytes, limit, "what")`, or `MSG_TryIndex` (common.h; rule
+  `msg-index`). A name in a command's text: `va ("map %s\n", Cmd_Quote (name))` (cmd.h; rule `command-name`), without quotes
+  of your own. Numbers written to be read back: `COM_ExactFloats` (common.h), never "%g" (`Q_atof` reads no exponent).
+- An entity kept past the frame on the server: `EntRef`; something kept for each entity: `PerEdict<T>`
+  (`Quake/vr/vr_entref.hpp`). A local `edict_t*` stays one. Why: ARCHITECTURE_GUARDS.md, steps 10 and 11.
 
 ### Weapon settings (`Quake/vr/vr_weapons.hpp`, namespace `qvr::weapons`)
 

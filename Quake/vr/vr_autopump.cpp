@@ -8,6 +8,7 @@
 #include "vr_hand.hpp"
 #include "vr_animrec.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_autopump.hpp"
 #include <glm/vec3.hpp>
 #include "q_limits.h"
@@ -64,9 +65,13 @@ struct AutoPumpSeat
 {
     Stroke strokes[2];
 };
+[[nodiscard]] AutoPumpSeat& pumpSeat(seat::Seat& s)
+{
+    return seat::part<AutoPumpSeat>(s, seat::Part::AutoPump);
+}
 [[nodiscard]] AutoPumpSeat& pumpSeat()
 {
-    return seat::part<AutoPumpSeat>(seat::current(), seat::Part::AutoPump);
+    return pumpSeat(seat::current());
 }
 // The other players' shotguns' strokes (syncfix5): from each one's shot (QVR_SVC_FIRED), timed as yours, their clacks
 // heard at his copy's gun, its fore-end drawn stroking (otherTravel, mpopen).
@@ -351,7 +356,8 @@ mem::Reset autopumpClientStateReset{"autopump", mem::ResetEvent::ClientWorld, me
 static mem::Reset autopumpViewReset{"autopump view",
                                     mem::ResetEvent::ClientState,
                                     mem::ResetPhase::State,
-                                    [] { pumpSeat() = AutoPumpSeat{}; }}; // seat-shared: registration
+                                    [](const SeatCtx& ctx)
+{ pumpSeat(ctx.mutableSeat()) = AutoPumpSeat{}; }}; // seat-shared: registration
 
 } // namespace
 

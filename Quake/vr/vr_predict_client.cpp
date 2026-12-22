@@ -1261,9 +1261,8 @@ void parseState()
     cp.states++;
 }
 
-void clientClear()
+static void clientClear(const SeatCtx& ctx)
 {
-    const auto          ctx  = predictionContext();
     auto&               cp   = prediction(ctx);
     const ClientPredict keep = cp; // (the report's counts and a probe span connections)
     cp                       = ClientPredict{};

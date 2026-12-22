@@ -385,9 +385,8 @@ void parse(const SeatCtx& ctx)
     interpArrive(ip, ctx.client().mtime[0]);
 }
 
-void clientClear()
+static void clientClear(const SeatCtx& ctx)
 {
-    const auto ctx = snapshotContext();
     netrag::clientClear(ctx);
     if (auto* c = seat::partIfMade<ClientState>(ctx.mutableSeat(), seat::Part::NetSnap))
     {

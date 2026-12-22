@@ -597,7 +597,7 @@ void start_f()
         tool.staged  = false;
         tool.wantMap = true;
         tool.subject = 0;
-        Cbuf_InsertText(va("map %s\n", vr_ragtool_map.string)); // (next: ahead of what a script still has waiting)
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(vr_ragtool_map.string))); // (next: ahead of what a script still has waiting)
     }
     Con_Printf("ragtool: on (%d monsters with a rig; Tab: its menu page)\n", tool.modelCount);
 }

@@ -3270,7 +3270,7 @@ void climbTestFrame()
                 {
                     t.made = r->p;
                 }
-                Cbuf_AddText(va("vr_mock_play \"%s\"\n", t.play));
+                Cbuf_AddText(va("vr_mock_play %s\n", Cmd_Quote(t.play)));
                 t.stage = 3;
             }
             return;

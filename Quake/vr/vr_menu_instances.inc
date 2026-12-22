@@ -1646,7 +1646,7 @@ void runLaunchGo(const RunLaunchStep& s)
             openRunSetup(runsetup::Launch::Hub, za::String{}, nullptr, -1, true);
             break;
         case RunLaunchWay::Map:
-            Cbuf_AddText(va("map %s\n", s.map));
+            Cbuf_AddText(va("map %s\n", Cmd_Quote(s.map)));
             return;
         case RunLaunchWay::Load:
             Cbuf_AddText("load rf_launch_b\n");
@@ -1663,7 +1663,7 @@ void runLaunchGo(const RunLaunchStep& s)
             {
                 runLaunch.expect[i] = runsetup::activeValue(i); // (the run as set by hand, the picks not)
             }
-            Cbuf_AddText(va("map %s\n", s.map));
+            Cbuf_AddText(va("map %s\n", Cmd_Quote(s.map)));
             return;
     }
     runSetupStart();
@@ -1722,7 +1722,7 @@ void runLaunchArenaCheck()
     const char* nosaveProbe = "an_arena_nosave";
     char        probePath[MAX_OSPATH];
     q_snprintf(probePath, sizeof(probePath), "%s/%s.sav", com_gamedir, nosaveProbe);
-    Cmd_ExecuteString(va("save %s", nosaveProbe), src_command);
+    Cmd_ExecuteString(va("save %s", Cmd_Quote(nosaveProbe)), src_command);
     Cmd_ExecuteString("save quick", src_command);
     Host_WaitForSaveThread();
     Con_Printf("runlaunch: nosave: arena %d, probe %d, quick %d\n",
@@ -2053,7 +2053,7 @@ void qvr::menu::continueRowsTest_f()
         }
         q_strlcpy(t.summary, runsetup::summary(false), sizeof(t.summary));
         q_snprintf(t.label, sizeof(t.label), "Continue (just now): %s", t.summary); // (the Map Library's button)
-        Cbuf_AddText(va("save %s\nvr_continue_rows_test check\n", continueTestSave));
+        Cbuf_AddText(va("save %s\nvr_continue_rows_test check\n", Cmd_Quote(continueTestSave)));
         return;
     }
     if (!strcmp(phase, "check"))

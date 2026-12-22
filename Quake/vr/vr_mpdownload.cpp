@@ -106,7 +106,7 @@ void joinAgain(const char* tag, const char* done)
     {
         Con_Printf("%s: %s; joining again (%s)\n", tag, done, pending.address.cStr());
         joiningAgain = true;
-        Cbuf_AddText((za::String{"connect "} + pending.address + "\n").cStr());
+        Cbuf_AddText(va("connect %s\n", Cmd_Quote(pending.address.cStr())));
     }
     stop();
 }

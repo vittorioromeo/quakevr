@@ -1714,7 +1714,7 @@ void test_f()
     state.testStep   = TestLoad;
     state.testWait   = 0;
     state.testFrames = 0;
-    Cbuf_AddText(va("map %s\n", state.testMap));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(state.testMap)));
 }
 
 void testStartProbe()

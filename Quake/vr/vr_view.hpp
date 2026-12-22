@@ -286,7 +286,6 @@ void bareShade(const entity_t* e, float lightdir[4], float ambient[6][4]);
 // vr_reload_mag_<kind>_x/y/z, and its radius in `radius`; a shell's middle, radius -1), as drawn. False: it holds none.
 [[nodiscard]] bool heldRoundRef(int hand, glm::vec3& out, float* radius = nullptr);
 
-
 // wpnany: the attachments drawn now (the hands' guns', the holsters', the lying guns'), at most `max`: each one's entity
 // in `out` and its gun's record id in `gunUid` (vr_wounds.cpp: a dagger on a gun shows its own blood). Their count.
 [[nodiscard]] int attachmentsDrawn(entity_t* out[], int gunUid[], int max);
@@ -345,7 +344,6 @@ bool worldRevolverChamber(int ent, int chamber, float back, ViewEntity& gun, flo
 // propguns3 (tests): the gap vr_attach_report prints for the attachment or mount drawn last frame at `where`
 // ("rail_world", "lying", "rail_hand_main"...) of entity `ent`: units off its point on the gun as drawn; -2 not drawn.
 [[nodiscard]] float drawnAttachGap(const char* where, int ent);
-
 
 // The gun drawn in `hand` this frame (its model's space: as its frames' vertices; none: false): a point of it in the
 // world, a world point in it, and its turn (forward, left, up: its angles', not mirrored). Immersive reloading's shells
@@ -723,7 +721,6 @@ struct DrawnWeapon
 // On joining a hold, transfer the previous collision offset to the grip transition.
 [[nodiscard]] glm::vec3 takePropPush(int hand, const entity_t& prop);
 
-
 void anchorWhere_f(); // vr_anchor_where
 
 // vr_weapon_hotspot_here <1..4> [<type>] [main|off]: hotspot n of the weapon in the main hand (or the named one) put
@@ -979,9 +976,6 @@ void holsterPoseCheck(weapons::HolsterKind kind,
                       const glm::vec3&     inFwd,
                       const glm::vec3&     inUp);
 
-// A new map (VR_OnClientClearState): the per-hand states timed by the client's time or eased frame to frame start
-// afresh (a parried blow's knock, the weapons' button hover and morph, the drawn hands' grasp and curls).
-void resetClientState();
 void graspDump_f();
 
 // Mod_ForName(name, false) for a model asked for every frame, `name` a string constant (its address is the key): kept

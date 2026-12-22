@@ -1941,7 +1941,7 @@ float shellTrail()
 static mem::Reset gunfxViewReset{"gunfx view",
                                  mem::ResetEvent::ClientState,
                                  mem::ResetPhase::State,
-                                 [] { forget(here()); }}; // seat-shared: registration
+                                 [](const SeatCtx& ctx) { forget(ctx.mutableSeat()); }}; // seat-shared: registration
 
 void clear()
 {

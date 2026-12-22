@@ -18,6 +18,10 @@
 #include "gl_model.h"
 #include "vr_hands.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
 
 namespace qvr::cellcord
 {
@@ -29,9 +33,9 @@ void init(); // vr_cellcord_info
 [[nodiscard]] glm::vec3 weaponBottom(const qmodel_t* model);
 
 // Once a frame, as the view is set up, after the weapons and the ammo pouch are placed: the cords' ends, their lines.
-void setupView(const hands::State& s);
+void setupView(const SeatCtx& ctx, const hands::State& s);
 
 // The cords and their plugs, in each eye's opaque scene.
-void drawOpaque();
+void drawOpaque(const SeatCtx& ctx);
 
 } // namespace qvr::cellcord

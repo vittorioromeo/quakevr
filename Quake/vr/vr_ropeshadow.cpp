@@ -847,7 +847,7 @@ void test_f()
     test      = Test{};
     test.map  = za::String{Cmd_Argc() > 1 ? Cmd_Argv(1) : "vrropesdemo"};
     test.step = Step::Load;
-    Cbuf_AddText(va("map %s\n", test.map.cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(test.map.cStr())));
 }
 
 // ----------------------------------------------------------------------------

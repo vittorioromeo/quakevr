@@ -702,11 +702,6 @@ void drawShowing()
 
 [[nodiscard]] MapTip& clientTip(int handle)
 {
-    if (handle < 0 || handle >= maxMapTips)
-    {
-        Host_Error("svc_quakevr: bad tip handle %d", handle);
-    }
-
     if (handle >= static_cast<int>(mapTips.size()))
     {
         mapTips.resize(static_cast<za::SizeT>(handle) + 1);
@@ -759,8 +754,9 @@ void clientReset()
 
 namespace
 {
-// Forgotten when the client's state is cleared (vr_mem.hpp's resets): the map's tips.
-mem::Reset tipsClientStateReset{"tips", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+// Forgotten with the client's map (vr_mem.hpp's resets), not with each seat's client: the list and the tip showing are
+// one for all, so a player joining in would take the tip another is reading.
+mem::Reset tipsClientStateReset{"tips", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 } // namespace
 
 // Map tip `handle` let out of its wait (a TRIGGERED tip fired, a GRABBED one's thing taken in a hand: QC, vr_tips.qc):
@@ -784,7 +780,7 @@ void fired(int handle)
 
 void clientParse(int subcmd)
 {
-    const int handle = MSG_ReadShort();
+    const int handle = MSG_ReadIndex(2, maxMapTips, "svc_quakevr: tip");
     MapTip&   mt     = clientTip(handle);
 
     switch (subcmd)

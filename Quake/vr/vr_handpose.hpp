@@ -112,6 +112,4 @@ inline constexpr float gunDepthWhole = 1e30f; // stopPast: every point (the deep
 // model's points past the surfaces the lines from the hand to them meet), and how far the walls held the hand out.
 void gunWallDepth_f();
 
-void reset();
-
 } // namespace qvr::handpose

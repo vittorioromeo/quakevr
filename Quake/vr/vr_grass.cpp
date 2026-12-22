@@ -4670,7 +4670,7 @@ void testStartMap()
     grassTest.phase   = TestPhase::LoadMap;
     grassTest.frames  = 0;
     grassTest.settled = 0;
-    Cbuf_AddText(va("map %s\n", grassTest.maps[grassTest.mapIdx].cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(grassTest.maps[grassTest.mapIdx].cStr())));
 }
 
 void testFinish()
@@ -5980,7 +5980,7 @@ void styleTest_f()
     Cvar_SetQuick(&vr_grass, "1");
     state.keepCpuCopy = true;
     styleTest.step    = StyleStep::Load;
-    Cbuf_AddText(va("map %s\n", styleTest.map.cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(styleTest.map.cStr())));
 }
 
 constexpr int SHADOW_BENCH_WARM = 60; // frames before each half's measure (the change settled)
@@ -6427,7 +6427,7 @@ void streamTest_f()
     streamTest.savedGrass = za::String{vr_grass.string};
     Cvar_SetQuick(&vr_grass, "1");
     streamTest.step = StreamStep::Load;
-    Cbuf_AddText(va("map %s\n", streamTest.map.cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(streamTest.map.cStr())));
 }
 
 } // namespace
@@ -6853,9 +6853,8 @@ void shutdown()
 namespace
 {
 // The client's state cleared (a new map, a disconnect): the blasts and the wake trail belong to the old one.
-void clientReset()
+void clientReset(const SeatCtx& ctx)
 {
-    const auto ctx       = seat::currentCtx();
     state.views.get(ctx) = {};
     bendmap::clear(ctx);
 }

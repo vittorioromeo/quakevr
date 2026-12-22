@@ -1558,7 +1558,7 @@ void open_f()
     }
     if (!svstatus::local().active)
     {
-        Cbuf_InsertText(va("map %s\n", aw::defaultArenaMap())); // (the game's lists come with a map)
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(aw::defaultArenaMap()))); // (the game's lists come with a map)
     }
     else
     {

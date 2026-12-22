@@ -855,9 +855,9 @@ void init()
     Cmd_AddCommand("vr_chainsaw_cord_pulled", cordPulled_f);
 }
 
-void reset()
+static void reset(const SeatCtx& ctx)
 {
-    auto& ownerSaw      = currentSaw();
+    auto& ownerSaw      = saws.get(ctx);
     auto& st            = ownerSaw.st;
     auto& dangle        = ownerSaw.dangle;
     auto& cord          = ownerSaw.cord;

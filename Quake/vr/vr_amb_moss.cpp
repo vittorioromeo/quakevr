@@ -1979,7 +1979,7 @@ void testLoad()
     test.phase   = Phase::Load;
     test.frames  = 0;
     test.settled = 0;
-    Cbuf_AddText(va("map %s\n", test.maps[test.mapIdx].cStr()));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(test.maps[test.mapIdx].cStr())));
 }
 
 void testFinish()

@@ -7,6 +7,11 @@
 #include "render.h"
 #include "vr_hands.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::drawblend
 {
 
@@ -24,7 +29,8 @@ void holster(const hands::State& s, int holster, entity_t* e, bool live);
 // from where the weapon was drawn into the hand over vr_forcegrab_catch_blend seconds, as a draw from a holster does.
 void parseCatch();
 
-// A new map (the entities' poses are the old map's).
-void reset();
+// A new map (the entities' poses are the old map's): that player's draws and catches, no other's (another joining cut
+// player 1's draw short: the gun jumped into the hand).
+void reset(const SeatCtx& ctx);
 
 } // namespace qvr::drawblend

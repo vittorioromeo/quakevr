@@ -164,7 +164,7 @@ void test()
         probe.get(1) = 23;
         for (auto* r = Reset::first(); r; r = r->next())
             if (r->event() == ResetEvent::ServerConnection && !ZA_STRCMP(r->system(), "slot reset probe"))
-                r->run(1);
+                r->run(1, nullptr);
         check(probe.get(0) == 17 && probe.get(1) == 0, "a connection reset clears just the recycled slot");
     }
     {
@@ -175,7 +175,7 @@ void test()
         {
             for (auto* r = Reset::first(); r; r = r->next())
                 if (r->event() == event && !ZA_STRCMP(r->system(), "map slot probe"))
-                    r->run(slot);
+                    r->run(slot, nullptr);
         };
         runProbe(ResetEvent::ServerConnection, 1);
         check(probe.get(0) == 17 && !probe.get(1), "map input reset isolates the recycled slot");

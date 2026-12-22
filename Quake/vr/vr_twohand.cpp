@@ -93,6 +93,7 @@
 #include "vr_axestick.hpp"
 #include "vr_weapons.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_weapon_ids.h"
 
@@ -313,9 +314,13 @@ struct TwoHand
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::TwoHand)
+[[nodiscard]] TwoHand& th(seat::Seat& s)
+{
+    return seat::part<TwoHand>(s, seat::Part::TwoHand);
+}
 [[nodiscard]] TwoHand& th()
 {
-    return seat::part<TwoHand>(seat::current(), seat::Part::TwoHand);
+    return th(seat::current());
 }
 
 // A turn as the hands' angles (hands::angleVectors: the columns forward, left, up), and back; as carry2h's frames.
@@ -1854,35 +1859,48 @@ void bladeGripOn(int              slot,
     pos               = tip + d * along + hands::redirect(o, rot);
 }
 
-void reset()
+namespace
+{
+void forget(TwoHand& t)
 {
     for (int h = 0; h < 2; h++)
     {
-        th().aimTransition[h] = th().stockTransition[h] = 0.f;
-        th().shouldAim[h] = th().helpingHand[h] = false;
-        th().grip[h]                            = GRIP_FOREGRIP;
-        th().help[h]                            = HelpRecord{};
-        th().carryWasOn[h] = th().carryPoseValid[h] = th().handleValid[h] = false;
-        th().groundSpots[h]                                               = GroundSpot{};
-        th().freeGrips[h]                                                 = FreeGrip{};
-        th().freeCandidate[h] = th().grabWas[h] = false;
-        th().candidateTime[h] = th().grabStart[h] = th().carryLast[h] = th().retakeFrom[h] = -1.0;
-        th().gripLength[h]                                                                 = 0.f;
-        th().heldWas[h]                                                                    = -1;
-        th().carriedWas[h]                                                                 = false;
-        th().helpingWas[h]                                                                 = false;
-        th().poleSlides[h]                                                                 = PoleSlide{};
+        t.aimTransition[h] = t.stockTransition[h] = 0.f;
+        t.shouldAim[h] = t.helpingHand[h] = false;
+        t.grip[h]                         = GRIP_FOREGRIP;
+        t.help[h]                         = HelpRecord{};
+        t.carryWasOn[h] = t.carryPoseValid[h] = t.handleValid[h] = false;
+        t.groundSpots[h]                                         = GroundSpot{};
+        t.freeGrips[h]                                           = FreeGrip{};
+        t.freeCandidate[h] = t.grabWas[h] = false;
+        t.candidateTime[h] = t.grabStart[h] = t.carryLast[h] = t.retakeFrom[h] = -1.0;
+        t.gripLength[h]                                                        = 0.f;
+        t.heldWas[h]                                                           = -1;
+        t.carriedWas[h]                                                        = false;
+        t.helpingWas[h]                                                        = false;
+        t.poleSlides[h]                                                        = PoleSlide{};
     }
-    th().lastTime   = -1.0;
-    th().fastShare  = 0.f;
-    th().stickiness = 1.f;
+    t.lastTime   = -1.0;
+    t.fastShare  = 0.f;
+    t.stickiness = 1.f;
+}
+} // namespace
+
+void reset()
+{
+    forget(th());
+}
+
+static void clientReset(const SeatCtx& ctx)
+{
+    forget(th(ctx.mutableSeat()));
 }
 
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the two-handed grips.
 // seat-shared: the reset hook (it resets the current seat's)
-mem::Reset twohandClientStateReset{"twohand", mem::ResetEvent::ClientState, mem::ResetPhase::State, &reset};
+mem::Reset twohandClientStateReset{"twohand", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
 bool carrying(int hand)

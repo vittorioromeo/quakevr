@@ -881,7 +881,7 @@ void cmd_f()
         Cbuf_AddText("vr_grass 1\n");
         return;
     }
-    Cbuf_AddText(va("vr_grass 1\nmap %s\n", bt.map.cStr()));
+    Cbuf_AddText(va("vr_grass 1\nmap %s\n", Cmd_Quote(bt.map.cStr())));
 }
 
 } // namespace bodies

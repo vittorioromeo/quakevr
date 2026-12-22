@@ -176,7 +176,6 @@ struct Calibration
 [[nodiscard]] int moveHand();   // the moving stick's hand: HAND_OFF (the left), or HAND_MAIN with vr_stick_swap 1
 [[nodiscard]] int gadgetHand(); // the wrist gadget's arm: HAND_OFF (the left), or HAND_MAIN with vr_gadget_arm 1
 
-
 // Where a hand's palm is (State::palmLocal), or its point if not known.
 [[nodiscard]] glm::vec3 palmPoint(const State& s, int hand);
 
@@ -212,8 +211,6 @@ void setPlaySpaceYaw(float yaw);
 // menu's laser).
 [[nodiscard]] glm::quat aimedController(const glm::quat& controller, int hand);
 
-// A new map (VR_OnClientClearState): what follows the client's time (cl.time starts over) begins afresh.
-void resetClientState();
 // Motion playback (vr_motion_play.cpp): a take starts afresh, as in a new game, whatever played before: the head's last
 // position (not a step into this take), the lean, the torso and the hands' velocities.
 void resetForPlayback();

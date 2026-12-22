@@ -978,7 +978,7 @@ void flattpTest_f()
     if (!svstatus::local().active && cls.state != ca_connected && !sceneLoading())
     {
         Con_Printf("flattp: no game: loading %s\n", testMap);
-        Cbuf_InsertText(va("map %s\n", testMap)); // (ahead of what a script still has waiting)
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(testMap))); // (ahead of what a script still has waiting)
     }
     test.phase = readyPhase; // (not nextPhase: it prints his place, and with no map there is none)
 }
@@ -1208,7 +1208,7 @@ void wallTestFrame()
             if (!t.mapAsked)
             {
                 t.mapAsked = true;
-                Cbuf_InsertText(va("map %s\n", wallMap));
+                Cbuf_InsertText(va("map %s\n", Cmd_Quote(wallMap)));
             }
             return;
         }
@@ -1343,7 +1343,7 @@ void flattpWallTest_f()
     wallTest.tpWas = vr_flat_tp.value;
     if (!svstatus::local().active && cls.state != ca_connected && !sceneLoading())
     {
-        Cbuf_InsertText(va("map %s\n", wallMap));
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(wallMap)));
         wallTest.mapAsked = true;
     }
     wallTest.step = WallStep::Ready;

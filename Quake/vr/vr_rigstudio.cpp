@@ -423,7 +423,7 @@ void open_f()
     else
     {
         st.wantMap = true;
-        Cbuf_InsertText(va("map %s\n", vr_rigstudio_map.string));
+        Cbuf_InsertText(va("map %s\n", Cmd_Quote(vr_rigstudio_map.string)));
     }
     key_dest = key_game;
     Con_Printf("rigstudio: open (%s, weapons %d %d)\n", st.choice.spawn, st.choice.weapon, st.choice.weapon2);
@@ -1226,7 +1226,7 @@ void subjectStepStart()
     stest.waitFrames     = 0;
     if (s.action == 1)
     {
-        Cbuf_AddText(va("map %s\n", svstatus::local().mapOr("")));
+        Cbuf_AddText(va("map %s\n", Cmd_Quote(svstatus::local().mapOr(""))));
     }
     else if (s.action == 2)
     {

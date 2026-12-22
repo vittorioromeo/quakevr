@@ -317,7 +317,7 @@ void startCase()
     test.moved = test.launchDepth = 0.f;
     test.ringN                    = 0;
     Con_Printf("%s: case %s (%s)\n", TEST, c.name, c.map);
-    Cbuf_AddText(va("map %s\n", c.map));
+    Cbuf_AddText(va("map %s\n", Cmd_Quote(c.map)));
     go(Step::Load);
 }
 
@@ -677,7 +677,7 @@ void stepFrame(HolsterView stats)
             }
             else
             {
-                Cbuf_AddText(va("save %s\nload %s\n", SAVE, SAVE));
+                Cbuf_AddText(va("save %s\nload %s\n", Cmd_Quote(SAVE), Cmd_Quote(SAVE)));
             }
             go(Step::Loading);
             break;

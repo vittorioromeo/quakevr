@@ -83,6 +83,4 @@ void fired(int hand);
 // The self-test's notes of a finger's dodge this frame (curls a joint, the means): the pose, the dodge found, drawn.
 void noteDodge(int hand, int finger, float pose, float dodge, float drawn);
 
-void reset();
-
 } // namespace qvr::revspin

@@ -16,7 +16,6 @@ void                 initClient();
 // Client. ack: the newest snapshot read (QVR_CLC_MOVES), 0 none. parse: QVR_SVC_SNAPSHOT's body (its records parsed).
 [[nodiscard]] za::U32 clientAck();
 void                  parse(const SeatCtx& ctx);
-void                  clientClear();
 // A demo begun mid-game (VR_WriteDemoState): none acknowledged until a whole snapshot comes, so the demo has one to
 // start from (the deltas before it are kept as they are read).
 void clientWantWhole();

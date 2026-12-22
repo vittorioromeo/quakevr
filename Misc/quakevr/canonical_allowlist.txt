@@ -503,7 +503,7 @@ seat-index Quake/vr/vr_avatar_situp.cpp 3  # tests
 seat-index Quake/vr/vr_backend_mock.cpp 12  # the mock headset
 seat-index Quake/vr/vr_bindsetup.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_bloodprints.cpp 2  # 2 asks for this seat
-seat-index Quake/vr/vr_cellcord.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_cellcord.cpp 1  # 3 asks for this seat
 seat-index Quake/vr/vr_client.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_clientprefs.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_climb_view.cpp 2  # 2 asks for this seat
@@ -530,7 +530,6 @@ seat-index Quake/vr/vr_flatpress.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_flatsight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_flatsweep.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_flattp.cpp 8  # 8 asks for this seat
-seat-index Quake/vr/vr_flick.cpp 7  # 8 asks for this seat
 seat-index Quake/vr/vr_flycam.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_gadgetlock.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_geomod_net.cpp 1  # 1 asks for this seat
@@ -540,7 +539,7 @@ seat-index Quake/vr/vr_held.cpp 7  # 7 asks for this seat
 seat-index Quake/vr/vr_hotblade.cpp 9  # 9 asks for this seat
 seat-index Quake/vr/vr_humlook.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_humstudio.cpp 1  # 1 asks for this seat
-seat-index Quake/vr/vr_input.cpp 10  # 10 asks for this seat
+seat-index Quake/vr/vr_input.cpp 9  # 10 asks for this seat
 seat-index Quake/vr/vr_inputlag.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_lowceil.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_main.cpp 1  # 1 asks for this seat
@@ -568,7 +567,7 @@ seat-index Quake/vr/vr_seated.cpp 5  # 5 asks for this seat
 seat-index Quake/vr/vr_seatmixed_test.cpp 3  # tests
 seat-index Quake/vr/vr_seatplay.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_seatrender.cpp 2  # 2 asks for this seat
-seat-index Quake/vr/vr_shock.cpp 9  # 10 asks for this seat
+seat-index Quake/vr/vr_shock.cpp 6  # 10 asks for this seat
 seat-index Quake/vr/vr_shootlights_client.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_sights.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_temporal.cpp 1  # 1 asks for this seat
@@ -595,7 +594,7 @@ seat-index Quake/vr/vr_weight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_wetlights.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_worldtext.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_worldui.cpp 6  # 6 asks for this seat
-seat-index Quake/vr/vr_wounds.cpp 6  # 6 asks for this seat
+seat-index Quake/vr/vr_wounds.cpp 5  # 6 asks for this seat
 
 # --- sv-player: take the edict as a parameter (sv_player: the client whose input was read last)
 sv-player Quake/host_cmd.c 118  # the client whose command it is (Host_Client)
@@ -807,3 +806,23 @@ frame-test Quake/vr/vr_weaponfx.cpp 1  # as found
 frame-test Quake/vr/vr_wetlights.cpp 1  # as found
 frame-test Quake/vr/vr_worldui.cpp 1  # as found
 frame-test Quake/vr/vr_wounds.cpp 1  # as found
+
+# --- msg-index: use MSG_ReadIndex, or MSG_TryIndex (common.h)
+msg-index Quake/cl_parse.c 2  # a message's number, looked at at once; a model number's high byte, looked at whole
+msg-index Quake/vr/vr_arenaxray.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_climbrope_view.cpp 1  # a key of maps, no array
+msg-index Quake/vr/vr_collectfx.cpp 2  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_coopmarkers.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_drawblend.cpp 2  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_hitreact.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_humlook.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_lancecharge.cpp 2  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_mpavatar.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_navfollow_client.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_netmove_client.cpp 1  # a ring: masked to its size
+msg-index Quake/vr/vr_netragdoll.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_playercolour.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_view.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_voicechat.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
+msg-index Quake/vr/vr_voicerelay.cpp 1  # a test's own reader: looked at
+msg-index Quake/vr/vr_weaponfx.cpp 1  # read whole, looked at, that one effect left out (a server may have more entities)
