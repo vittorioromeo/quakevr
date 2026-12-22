@@ -161,15 +161,17 @@ void trim(za::SizeT cap)
 }
 
 // Whether `name` is asked for again while the game runs: the world's textures, their material maps and the skies (freed
-// or looked up again with each map), and the skins of the body and the hands, read again as pixels (vr_humlook.cpp at the
-// first frame in an armour, vr_handrig_view.cpp, vr_render.cpp). The rest (monsters', items' and weapons' skins,
+// or looked up again with each map), and the skins of the body and the hands, read again as pixels (vr_humlook.cpp at
+// the first frame in an armour, vr_handrig_view.cpp, vr_render.cpp), and a pack's skin for the players (read again in
+// play as one respawns or changes colours: R_TranslateNewPlayerSkin). The rest (monsters', items' and weapons' skins,
 // the controllers, the interface) is decoded once for a texture that stays: again only if its model is loaded again (a
 // campaign with its own) or the textures' settings change.
 [[nodiscard]] bool askedAgain(const char* name)
 {
-    for (const char* folder : {"textures/", "vrext/", "gfx/env/", "progs/vrbody", "progs/hand_rig"})
+    for (const char* start :
+         {"textures/", "vrext/", "gfx/env/", "progs/vrbody", "progs/hand_rig", "progs/player.mdl_", "progs/h_player.mdl_"})
     {
-        if (qvr::strings::startsWith(name, folder))
+        if (qvr::strings::startsWith(name, start))
         {
             return true;
         }
