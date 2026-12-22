@@ -1345,7 +1345,12 @@ void _Host_Frame (double time)
 		if (cls.signon == SIGNONS)
 		{
 			S_Update (r_origin, vpn, vright, vup);
-			CL_DecayLights ();
+			for (seat = 0; seat >= 0; seat = Host_NextSeat (seat)) // QVR: splitscreen: each seat's own lights fade (cl_dlights)
+			{
+				CL_SeatSet (seat);
+				CL_DecayLights ();
+			}
+			CL_SeatSet (0);
 		}
 		else
 			S_Update (vec3_origin, vec3_origin, vec3_origin, vec3_origin);
