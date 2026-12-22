@@ -16,7 +16,7 @@ agrunt_209
 # The enforcer's damage a shot within 20%: on its edge on some merges (archive/ROUND23.md, "Flaky tests", round 3). Its balance is
 # measured at range 0: the replaced ones' fighting distance is his decision, 2026-11-03, "Leave as is". (11-27: 3/5.)
 # 12-22: it failed every time from 12-02 on for another reason, found and fixed: enfpack gave the enforcer's backpack its
-# own model that day and the test's "drops" line counted only the old one (9/1; 10/0 since, one run). Left on for the
+# own model that day and the test's "drops" line counted only the old one (9/1; 10/0 since, alone and in a batch). Left on for the
 # balance lines: the grunt's damage a second lies near its 25% limit.
 agrunt_71
 # Found flaky in the 11-27 sweep (5 unseeded runs): agrunt_91 3/5 (raggrab 8/9, 9/10). 12-22: 8 of 10 won in two full runs,

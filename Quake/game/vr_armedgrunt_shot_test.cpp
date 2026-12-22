@@ -607,14 +607,15 @@ void VR_AGST_Report ()
 	// in one of two places, the same for a whole map and changing from one map load to the next in one game (why is not
 	// found; not vr_agarms_lod, not the elbow kept from the last grunt of its number). In the one 5.3 to 5.6 of the 6
 	// pellets count on the hand and about 0.54 of the shots disarm, in the other, the forearm 1.8 units higher, 3.4 to 3.9
-	// and about 0.2. So the chance is checked against the damage each shot did to the hand, and the dice against it.)
+	// and about 0.2 (0.17 at the least of ten runs of 100 shots). So the chance is checked against the damage each shot did to
+	// the hand, and the dice against it; and it is over 0.1 in either place: pellets that count for too little fail.)
 	if (c == 10.0f)
 	{
 		const float mean = G->vr_agpj_csum / n, want = G->vr_agst_small / n;
-		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, mean chance %.3f (want %.3f by its damage)"),
+		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, mean chance %.3f (want %.3f by its damage, over 0.1)"),
 		                                mean,
 		                                want),
-		                   float (want > 0.0f && qbi::fabs (mean - want) < 0.01f));
+		                   float (want > 0.1f && qbi::fabs (mean - want) < 0.01f));
 		// (4 standard deviations: once in 16000 by chance)
 		const float off = qbi::fabs (G->vr_agst_dis - G->vr_agpj_csum), most = 4.0f * qbi::sqrt (G->vr_agst_wrong);
 		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, disarmed as rolled (%.1f off, %.1f at most)"),
