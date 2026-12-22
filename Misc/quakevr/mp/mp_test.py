@@ -15205,8 +15205,8 @@ def overflow(s):
     srv.cmd("disconnect; maxplayers 4; listen 1; coop 0; deathmatch 1; fraglimit 0; timelimit 0; skill 3; map %s; "
             "vr_mp_status" % OVERFLOW_MAP)
     srv.wait(r"mp_server: map=%s" % OVERFLOW_MAP, 120, what="the host on %s" % OVERFLOW_MAP)
-    # (the host in his own game before he asks for a bot: "mp_server" comes while he still loads, an impulse then is lost)
-    a.wait(r"mp_event: .*joined map=%s" % OVERFLOW_MAP, 120, what="A in his own game")
+    # (the first bot asked for while the host's own game still loads, on purpose: an impulse given then must wait for his
+    # first move, CL_SendMove; for a few hours of 2026-12-22 it was lost and no bot came)
     for i in range(OVERFLOW_BOTS):
         a.cmd("impulse 100")
         while len(frag_table(a)) < 2 + i:  # (A's own line, then each bot's)
