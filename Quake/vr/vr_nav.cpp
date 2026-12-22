@@ -2549,7 +2549,7 @@ void refreshMovers()
     refreshProps(now); // (and the props come to rest or moved on: props as obstacles)
     for (NavClass& c : navState.classes)
     {
-        if (c.pending || !c.mesh)
+        if (c.pending || !c.query) // (a mesh read from the disk whose query could not be made has none: a failed class)
         {
             continue;
         }
