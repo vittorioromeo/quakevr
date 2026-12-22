@@ -1376,22 +1376,11 @@ void HalfBand::interpolate(const float* in, float* out, int n)
 // ----------------------------------------------------------------------------
 // The game's mixer
 
-namespace
-{
-
-
-} // namespace
-
 namespace detail
 {
 BandLimitStats bandLimitStats; // (vr_audio_internal.hpp)
 } // namespace detail
 
-namespace
-{
-
-
-} // namespace
 namespace detail
 {
 Live* live{nullptr};

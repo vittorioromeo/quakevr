@@ -694,11 +694,6 @@ void buildSpot(const Ent& e, const glm::vec3& dir)
                     static_cast<double>(e.origin.y),
                     static_cast<double>(e.origin.z),
                     static_cast<double>(anchor));
-        Con_DPrintf("vr_amb_shafts: spot light at (%.0f %.0f %.0f) has no solid within %.0f units: no cone\n",
-                    static_cast<double>(e.origin.x),
-                    static_cast<double>(e.origin.y),
-                    static_cast<double>(e.origin.z),
-                    static_cast<double>(anchor));
         return;
     }
     const float half  = za::clamp(e.angle, 10.f, 120.f) * 0.5f * (PI / 180.f);
