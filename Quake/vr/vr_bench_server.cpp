@@ -121,7 +121,7 @@ void stateHash_f()
 // differ; qcleak, ROUND26). First "n" and the fields' names; each tick: "t <host frame> <server time> <tick length>
 // <realtime> <edicts> <hash>" (times as %a: exact), then "f" and each field's hash over the edicts in use (field
 // order), then "e" and each edict's hash (0 free). The clocks are on the line for reading, not in the hashes. A string
-// field goes in by its text, not its number: the numbers of the same texts differ from one build to the next.
+// field goes in by its text and an entity field by its edict number: what they hold differs from build to build.
 struct StateTrace
 {
     FILE*   file{nullptr};
@@ -181,7 +181,7 @@ void stateTraceTick()
     }
     za::U64             whole = basis;
     za::Vector<za::U64> ofField, ofEdict;
-    za::Vector<int>     is; // an edict's fields, its strings' numbers replaced by hashes of their texts
+    za::Vector<int>     is; // an edict's fields: a string is a hash of its text, an entity its edict's number
     ofField.resize(static_cast<za::SizeT>(fields), basis);
     ofEdict.resize(static_cast<za::SizeT>(edicts), 0);
     is.resize(words, 0);
@@ -200,10 +200,15 @@ void stateTraceTick()
         {
             const ddef_t&     def  = qcvm->fielddefs[f];
             int&              word = is[static_cast<za::SizeT>(def.ofs)];
-            const char* const text = (def.type & ~DEF_SAVEGLOBAL) == ev_string ? PR_StringIfAny(word) : nullptr;
+            const int         type = def.type & ~DEF_SAVEGLOBAL;
+            const char* const text = type == ev_string ? PR_StringIfAny(word) : nullptr;
             if (text)
             {
                 word = static_cast<int>(mix(basis, reinterpret_cast<const unsigned char*>(text), ZA_STRLEN(text)));
+            }
+            else if (type == ev_entity && word % qcvm->edict_size == 0)
+            {
+                word /= qcvm->edict_size; // (its place in memory: another build's edicts may be larger)
             }
         }
         for (int f = 1; f < fields; f++)
