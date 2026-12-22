@@ -12,6 +12,7 @@
 #include "gview/vr_wpnforcegrab.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "../vr/tunables/vr_tunables_misc_f.hpp"
 
 namespace
@@ -662,7 +663,8 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
 	// float bestScore = 0;
 	bestScore = 0.0f;
 	// for(entity e = findportalcone(handPos, range, aim, minCos); e; e = e.chain)
-	e = bi::findportalcone (handPos, range, aim, minCos).ofs ();
+	RadiusList inCone = RadiusList::portalCone (handPos, range, aim, minCos);
+	e = inCone.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -789,7 +791,7 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
 			}
 		}
 	s103002:
-		e = E (e)->chain.ofs ();
+		e = inCone.next ();
 	}
 	// return best;
 	return Ent (best);

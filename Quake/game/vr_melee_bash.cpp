@@ -19,6 +19,7 @@
 #include "gview/vr_melee_bash.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_progs.hpp"
@@ -1451,7 +1452,8 @@ void VR_Parry_TestBlow ()
 	// float bestDist = 150;
 	bestDist = 150.0f;
 	// entity e = findradius(self.origin, 150);
-	e = bi::findradius (E (G->self)->origin, 150.0f).ofs ();
+	RadiusList inRange (E (G->self)->origin, 150.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -1477,7 +1479,7 @@ void VR_Parry_TestBlow ()
 			bestDist = qbi::vlen (E (e)->origin - E (G->self)->origin);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)
@@ -1752,7 +1754,8 @@ float VR_Bash_FindNow (Ent self, float, Ent b, glm::vec3 xForward)
 	// entity e = findradius((a + c) * 0.5 + xForward * reach * 0.5, reach + vlen(c - a) * 0.5 + 64);
 	v0 = ((a + c) * 0.5f) + ((xForward * reach) * 0.5f);
 	t0 = qbi::vlen (c - a) * 0.5f;
-	e = bi::findradius (v0, (reach + t0) + 64.0f).ofs ();
+	RadiusList inRange (v0, (reach + t0) + 64.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -1850,7 +1853,7 @@ float VR_Bash_FindNow (Ent self, float, Ent b, glm::vec3 xForward)
 			}
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return hits;
@@ -2475,7 +2478,8 @@ void VR_Bash_Deflect (Ent self, glm::vec3 xForward)
 	// vector head = VRGetHeadPos(self);
 	head = qc::VRGetHeadPos (self);
 	// entity e = findradius((mh + oh) * 0.5, 200);
-	e = bi::findradius ((mh + oh) * 0.5f, 200.0f).ofs ();
+	RadiusList inRange ((mh + oh) * 0.5f, 200.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2603,7 +2607,7 @@ void VR_Bash_Deflect (Ent self, glm::vec3 xForward)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// };
@@ -3574,7 +3578,8 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 	int n = 0;
 	const float reach = qbi::vlen (xTo - xFrom) * 0.5f + 64.0f;
 	kickReport.weaponNear = 0;
-	for (int e = bi::findradius ((xFrom + xTo) * 0.5f, reach).ofs (); e && n < 8; e = E (e)->chain.ofs ())
+	RadiusList inRange ((xFrom + xTo) * 0.5f, reach);
+	for (int e = inRange.next (); e && n < 8; e = inRange.next ())
 	{
 		kickReport.weaponNear += (float)((int)E (e)->flags & (int)G->FL_MONSTER_) != 0.0f ? 1 : 0;
 		if (e != G->self.ofs () && E (e)->vr_ag != 0.0f && E (e)->vr_ag_prop && E (e)->health > 0.0f)

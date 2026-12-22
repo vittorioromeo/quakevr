@@ -209,7 +209,8 @@ tests, the cores), the 5 state hashes identical to the base each time; saveload 
 
 **The cores:** 13 builtins call the engine's value function with no OFS_PARM stores and no dispatch: makevectors
 (returns `bi::Vectors {forward, right, up}` as well as setting the globals), setorigin, setsize, vectoyaw,
-vectoangles, spawn, remove, traceline, checkclient, find, findradius, pointcontents, nextent (pr_cmds.c's `PFC_*`,
+vectoangles, spawn, remove, traceline, checkclient, find, findradius (a `RadiusList` since, no builtin:
+ARCHITECTURE_GUARDS.md, 3.1), pointcontents, nextent (pr_cmds.c's `PFC_*`,
 declared in Quake/pr_bicore.h; `game_bicore.h` the typed side; the PF_* reads OFS_PARM into its core). A core copies its
 vector arguments first (a game reference may be the entity's own field: `setsize (self, self->mins, self->maxs)`). The
 wrapper still writes the value to OFS_RETURN for the bare call's readers. (`sound` is not in the table: no game file calls it as a builtin.) qcidiom9 split 5 more, the movement builtins:

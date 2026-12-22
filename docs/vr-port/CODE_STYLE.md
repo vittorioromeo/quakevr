@@ -464,6 +464,13 @@ One implementation each; new code uses these, a local copy is a review finding. 
 `qvr_checks canonical` (run by the kit's build.sh) fails the build on a new copy of the main families
 (ARCHITECTURE.md, "Checks the build runs"; today's left sites: `Misc/quakevr/canonical_allowlist.txt`).
 
+### What is near a point, in game code (`Quake/game/vr_radiuslist.h`)
+
+- `RadiusList inRange (at, radius); for (int e = inRange.next (); e; e = inRange.next ())`; `RadiusList::moving` for what
+  flies, `RadiusList::portalCone` for the force grab. The list is yours: the body may hurt, remove and search again.
+- Never `.chain` (rule `game-chain`): it is a mod's own links. `SharedChain` is for an imported blast that must be cut
+  short as its mod's is, with a line saying so. Why: ARCHITECTURE_GUARDS.md, 3.1.
+
 ### Weapon settings (`Quake/vr/vr_weapons.hpp`, namespace `qvr::weapons`)
 
 - Reads: `weapons::value(slot, key)` (and `hotspot`, `vec`, `anchor`). Edits of a weapon's setting: `weapons::editCvar(slot,

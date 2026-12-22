@@ -15,6 +15,7 @@
 #include "gview/vr_arena.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -11725,7 +11726,8 @@ Ent VR_ARENA_BoxBlocker (glm::vec3 xLo, glm::vec3 xHi, Ent xSkip)
 	// entity e = findradius(0.5 * (xLo + xHi), AR_CLEAR_R + 0.5 * vlen(xHi - xLo));
 	v0 = 0.5f * (xLo + xHi);
 	t0 = 0.5f * qbi::vlen (xHi - xLo);
-	e = bi::findradius (v0, G->ad_SPEED_ROCSTEERDIS + t0).ofs ();
+	RadiusList inRange (v0, G->ad_SPEED_ROCSTEERDIS + t0);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -11786,7 +11788,7 @@ Ent VR_ARENA_BoxBlocker (glm::vec3 xLo, glm::vec3 xHi, Ent xSkip)
 			return Ent (e);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return world;

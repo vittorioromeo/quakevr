@@ -9,6 +9,7 @@
 #include "gview/frikbot/bot_ai.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -1377,7 +1378,8 @@ void bot_look_for_crap (float scope)
 	// entity best = NULLENT;
 	best = G->world.ofs ();
 	// entity foe = findradius(self.origin, radius);
-	foe = bi::findradius (E (G->self)->origin, radius).ofs ();
+	RadiusList inRange (E (G->self)->origin, radius);
+	foe = inRange.next ();
 	// float bestp = 1;
 	bestp = 1.0f;
 	// while(foe)
@@ -1419,7 +1421,7 @@ void bot_look_for_crap (float scope)
 			dist = qbi::vlen (E (G->self)->origin - E (foe)->origin);
 		}
 		// foe = foe.chain;
-		foe = E (foe)->chain.ofs ();
+		foe = inRange.next ();
 	}
 	// }
 	// if(best == world)

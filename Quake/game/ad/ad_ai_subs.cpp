@@ -11,6 +11,7 @@
 #include "gview/ad/ad_ai_subs.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -2043,7 +2044,9 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	v0 = E (G->self)->origin;
 	ad_impact = v0 + qc::ad_attack_vector (ad_imp_vec);
 	// ad_sjump = findradius(ad_impact, ad_imp_radius);
-	ad_sjump = bi::findradius (ad_impact, ad_imp_radius).ofs ();
+	// (AD's own walk of the shared chain: one that blows up in it cuts the rest off, as in AD)
+	SharedChain inRange (ad_impact, ad_imp_radius);
+	ad_sjump = inRange.next ();
 	// while(ad_sjump) {
 	for (;;)
 	{
@@ -2181,7 +2184,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 				}
 			}
 		}
-		ad_sjump = E (ad_sjump)->chain.ofs ();
+		ad_sjump = inRange.next ();
 	}
 	// }
 	// ad_swave = spawn();

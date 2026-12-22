@@ -31,6 +31,7 @@
 #include "gview/client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_mpwpnhands.h"
 
 namespace
@@ -2815,7 +2816,8 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 	float t1;
 	int thing, t0;
 	// entity thing = findradius(org, 64);
-	thing = bi::findradius (org, 64.0f).ofs ();
+	RadiusList inRange (org, 64.0f);
+	thing = inRange.next ();
 	// while(thing)
 	for (;;)
 	{
@@ -2840,7 +2842,7 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 			return G->TRUE_;
 		}
 		// thing = thing.chain;
-		thing = E (thing)->chain.ofs ();
+		thing = inRange.next ();
 	}
 	// }
 	// return FALSE;
@@ -6628,7 +6630,8 @@ Ent VR_Headbutt_TargetNow (Ent self, glm::vec3 xHead, glm::vec3 xDir)
 	// float bestDist = 99999;
 	bestDist = 99999.0f;
 	// entity e = findradius(xHead + xDir * 14, 30);
-	e = bi::findradius (xHead + (xDir * 14.0f), 30.0f).ofs ();
+	RadiusList inRange (xHead + (xDir * 14.0f), 30.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -6682,7 +6685,7 @@ Ent VR_Headbutt_TargetNow (Ent self, glm::vec3 xHead, glm::vec3 xDir)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return best;

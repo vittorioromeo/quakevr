@@ -11,6 +11,7 @@
 #include "gview/hip_mon_arma.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -2770,7 +2771,8 @@ void armagon_repulse_attack ()
 	if (E (G->self)->state == 1.0f)
 	{
 		// head = findradius(self.origin, 300);
-		head = bi::findradius (E (G->self)->origin, 300.0f).ofs ();
+		RadiusList inRange (E (G->self)->origin, 300.0f);
+		head = inRange.next ();
 		// while(head)
 		for (;;)
 		{
@@ -2803,7 +2805,7 @@ void armagon_repulse_attack ()
 				}
 				// head = head.chain;
 			}
-			head = E (head)->chain.ofs ();
+			head = inRange.next ();
 		}
 		// }
 		// T_RadiusDamage(self, self, 60, self);

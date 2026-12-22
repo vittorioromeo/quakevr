@@ -9,6 +9,7 @@
 #include "gview/vr_playerdisarm.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -1070,7 +1071,7 @@ void VR_PD_Projectiles (Ent pl)
 	const FnFrame frame (fnum::VR_PD_Projectiles);
 	float rolls, near_, ternary, kind, dmg, w, ternary_77515, f, ternary_77519, ternary_77520, chance, r, ternary_77523,
 	    t0, t1;
-	int e, next, st, what, ternary_77517;
+	int e, st, what, ternary_77517;
 	glm::vec3 a, b;
 	// float rolls = cvar_hget(cvarh_vr_agrunt_shotdisarm_proj);
 	rolls = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj);
@@ -1086,15 +1087,14 @@ void VR_PD_Projectiles (Ent pl)
 	}
 	near_ = qbi::max_ (0.0f, ternary);
 	// entity e = findradius(pl.origin + '0 0 16', 112);
-	e = bi::findradius (E (pl)->origin + glm::vec3 (0.0f, 0.0f, 16.0f), 112.0f).ofs ();
+	RadiusList inRange (E (pl)->origin + glm::vec3 (0.0f, 0.0f, 16.0f), 112.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e)
 			break;
-		// entity next = e.chain;
-		next = E (e)->chain.ofs ();
 		// float kind = VR_PD_ProjKind(e, pl);
 		kind = qc::VR_PD_ProjKind (Ent (e), pl);
 		// if(kind >= 0 && VR_PD_ByOn(e.owner)) // (a player's projectile: PvP; a monster's: PvE)
@@ -1226,7 +1226,7 @@ void VR_PD_Projectiles (Ent pl)
 				}
 			}
 		}
-		e = next;
+		e = inRange.next ();
 	}
 	// }
 	// };

@@ -2298,7 +2298,8 @@ void HIP_LightningThink ()
 		// cur_dist = self.distance;
 		cur_dist = E (G->self)->distance;
 		// head = findradius(self.owner.origin, self.distance);
-		head = bi::findradius (E (E (G->self)->owner)->origin, E (G->self)->distance).ofs ();
+		RadiusList inRange (E (E (G->self)->owner)->origin, E (G->self)->distance);
+		head = inRange.next ();
 		// while(head)
 		for (;;)
 		{
@@ -2351,7 +2352,7 @@ void HIP_LightningThink ()
 					// head = head.chain;
 				}
 			}
-			head = E (head)->chain.ofs ();
+			head = inRange.next ();
 		}
 		// }
 		// if(selected != world)
@@ -6294,7 +6295,8 @@ void ProximityBomb ()
 	// self.takedamage = DAMAGE_YES;
 	game::self ().set (&qfields::takedamage, G->TRUE_);
 	// head = findradius(self.origin, 140);
-	head = bi::findradius (E (G->self)->origin, 140.0f).ofs ();
+	RadiusList inRange (E (G->self)->origin, 140.0f);
+	head = inRange.next ();
 	// blowup = 0;
 	blowup = 0.0f;
 	// while(head)
@@ -6352,7 +6354,7 @@ void ProximityBomb ()
 			return;
 		}
 		// head = head.chain;
-		head = E (head)->chain.ofs ();
+		head = inRange.next ();
 	}
 	// }
 	// self.nextthink = time + 0.25;

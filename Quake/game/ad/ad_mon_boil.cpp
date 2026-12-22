@@ -10,6 +10,7 @@
 #include "gview/ad/ad_mon_boil.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -1081,7 +1082,9 @@ void ad_boil_explode ()
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1;
 	// self.ad_enemytarget = findradius(self.origin, self.ad_death_dmg+40);
-	game::self ().set (&qfields::ad_enemytarget, bi::findradius (E (G->self)->origin, E (G->self)->ad_death_dmg + 40.0f));
+	// (AD's own walk of the shared chain: one that blows up in it cuts the rest off, as in AD)
+	SharedChain inRange (E (G->self)->origin, E (G->self)->ad_death_dmg + 40.0f);
+	game::self ().set (&qfields::ad_enemytarget, Ent (inRange.next ()));
 	// while(self.ad_enemytarget) {
 	for (;;)
 	{
@@ -1190,8 +1193,7 @@ void ad_boil_explode ()
 				}
 			}
 		}
-		t1 = QCPP_ADDRESS (G->self, fld::ad_enemytarget, 550780);
-		QCPP_STOREP (t1, E (E (G->self)->ad_enemytarget)->chain);
+		game::self ().set (&qfields::ad_enemytarget, Ent (inRange.next ()));
 	}
 	// }
 	// if (self.ad_poisonous) {

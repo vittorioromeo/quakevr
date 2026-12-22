@@ -12,6 +12,7 @@
 #include "gview/vr_grapple.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -2758,7 +2759,8 @@ float VR_Grapple_FlightProps (Ent h)
 	// float bestT = before;
 	bestT = before;
 	// entity e = findradius((a + b) * 0.5, len * 0.5 + 64);
-	e = bi::findradius ((a + b) * 0.5f, (len * 0.5f) + 64.0f).ofs ();
+	RadiusList inRange ((a + b) * 0.5f, (len * 0.5f) + 64.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2881,7 +2883,7 @@ float VR_Grapple_FlightProps (Ent h)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)

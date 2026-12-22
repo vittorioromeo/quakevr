@@ -16,6 +16,7 @@
 #include "gview/vr_kdtrig.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "console.h"
 #include "vr_dmgflags.h"
 
@@ -3396,7 +3397,8 @@ Ent VR_KdTrig_ChargeFind (Ent self, glm::vec3 run, float speed)
 	// float bestD = 100000;
 	bestD = 100000.0f;
 	// for(entity e = findradius(self.origin + run * reach, reach + 96); e; e = e.chain)
-	e = bi::findradius (self->origin + (run * reach), reach + 96.0f).ofs ();
+	RadiusList inRange (self->origin + (run * reach), reach + 96.0f);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -3466,7 +3468,7 @@ Ent VR_KdTrig_ChargeFind (Ent self, glm::vec3 run, float speed)
 				}
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// return best;
 	return Ent (best);

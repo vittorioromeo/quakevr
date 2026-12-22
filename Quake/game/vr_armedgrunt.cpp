@@ -25,6 +25,7 @@
 #include "gview/vr_armedgrunt.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "decls/combat.h"
 #include "vr_dmgflags.h"
 #include "../vr/tunables/vr_tunables_elite.hpp"
@@ -4965,7 +4966,8 @@ Ent VR_AG_NearMine (Ent self)
 	const FnFrame frame (fnum::VR_AG_NearMine);
 	int e;
 	// entity e = findradius(self.origin, 200);
-	e = bi::findradius (self->origin, 200.0f).ofs ();
+	RadiusList inRange (self->origin, 200.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -4985,7 +4987,7 @@ Ent VR_AG_NearMine (Ent self)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return world;
@@ -6832,7 +6834,8 @@ void VR_AG_SpurnDrop (Ent g_, Ent p)
 	qc::VR_AG_SpurnNote (g_, inst);
 	agAmmoSyncStats ().dropKnown++;
 	const glm::vec3 eye = E (g_)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
-	for (Ent e = bi::findradius (E (g_)->origin, kAgSpurnWitness); e; e = E (e)->chain)
+	RadiusList inRange (E (g_)->origin, kAgSpurnWitness);
+	for (Ent e (inRange.next ()); e; e = Ent (inRange.next ()))
 	{
 		if (e == g_ || E (e)->health <= 0.0f || !((int)E (e)->flags & (int)G->FL_MONSTER_))
 			continue;
@@ -7117,7 +7120,8 @@ Ent VR_AG_FindWeapon ()
 	// float bestDist = range + 1;
 	bestDist = range + 1.0f;
 	// entity e = findradius(self.origin, range);
-	e = bi::findradius (self->origin, range).ofs ();
+	RadiusList inRange (self->origin, range);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -7239,7 +7243,7 @@ Ent VR_AG_FindWeapon ()
 				// e = e.chain;
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return best;

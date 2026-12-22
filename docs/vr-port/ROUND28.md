@@ -18194,3 +18194,10 @@ The user's splitscreen session and flat tutorial playthrough, four reports:
   HEADSET (64) is not shown in flat play. Entities only: every other lump of both BSPs is byte for byte as it was.
 
 Built with the source checks; not run. `tutorial_steps_test.sh` is changed to match and has not been run either.
+
+## review1222-arch: a search round a point has its own list (branch agent/review1222-arch, 2026-12-22)
+
+`findradius`, `findradiusmoving` and `findportalcone` no longer return entities linked through `.chain`: `RadiusList`
+(Quake/game/vr_radiuslist.h) holds what each search found, so a loop whose body sets off another search keeps the rest of
+its own. All loops use it; four blasts of AD and Copper walk the shared chain as in their mods (`SharedChain`). Why, what
+it guards against, and the plan for the review's other kinds of mistakes: ARCHITECTURE_GUARDS.md.

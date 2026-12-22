@@ -6,6 +6,7 @@
 #include "gview/copper/cu_w_lightning.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -56,7 +57,8 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 	// cu_dir = normalize(cu_start - self.origin); // self still attacker (player)
 	cu_dir = qbi::normalize (cu_start - self->origin);
 	// cu_head = findradius(cu_start + cu_dir * 120, 100);
-	cu_head = bi::findradius (cu_start + (cu_dir * 120.0f), 100.0f).ofs ();
+	RadiusList inRange (cu_start + (cu_dir * 120.0f), 100.0f);
+	cu_head = inRange.next ();
 	// cu_targ = cu_from;
 	cu_targ = cu_from.ofs ();
 	// cu_len = cu_A_SHITLOAD;
@@ -140,7 +142,7 @@ void cu_W_ChainLightning (Ent self, glm::vec3 cu_start, Ent cu_from, float dmg)
 				}
 			}
 		}
-		cu_head = E (cu_head)->chain.ofs ();
+		cu_head = inRange.next ();
 	}
 	// }
 	// if (cu_targ != cu_from)
