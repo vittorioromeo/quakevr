@@ -898,10 +898,10 @@ void CL_RelinkEntities (void)
 		else
 		{
 			// QVR BEGIN: splitscreen: one seat's trail a frame; explosion debris and underwater projectile bubble trails
+			VR_ExplosionDebrisTrail (i); // an explosion's chunk: its fire trail (one seat's), each seat's own glow
 			if (CL_SeatEffectFirst (SEATFX_DEBRIS, i, NULL))
 			{
 				VR_BrainChunkTrail (i, ent->model); // a brain chunk's blood: drops, splats where it lands (vr/vr_decals.cpp)
-				VR_ExplosionDebrisTrail (i); // an explosion's chunk: its fire trail from where it was drawn last
 				VR_ProjectileWaterTrail (i); // underwater bubble trail for nails, bolts, lasers, plasma
 			}
 			// QVR END

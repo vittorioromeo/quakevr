@@ -14,6 +14,7 @@
 
 #include "vr_explosiondebris_detail.hpp"
 #include "vr_seat_dispatch.hpp"
+#include "vr_seat.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_explosiondebris.hpp"
 #include "q_types.h"
@@ -324,7 +325,8 @@ extern "C" void VR_ExplosionDebrisTrail(int num)
     {
         c.glows[c.glowCount++] = Glow{to, za::clamp(remaining / za::min(1.5f, age + remaining), 0.f, 1.f)};
     }
-    if (glm::length(to - from) > 0.01f && vr_explosion_debris_trail.value > 0.f && vr_particles.value && r_particles.value)
+    if (glm::length(to - from) > 0.01f && vr_explosion_debris_trail.value > 0.f && vr_particles.value &&
+        r_particles.value && seat::sharedFxFirst(seat::SharedFx::DebrisTrails, num))
     {
         const float extent = za::max(e->model->maxs[0] - e->model->mins[0],
                                      e->model->maxs[1] - e->model->mins[1],
