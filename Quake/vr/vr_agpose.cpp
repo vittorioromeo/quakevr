@@ -63,7 +63,7 @@ struct ShippedRow
     int   code;
     float v[agpose::NumParts * 3];
 };
-// pose_golden 88016076e2bb2e77: 810 keys, 72 IK stretch rows
+// pose_golden b2755813b44c9a1f: 812 keys, 72 IK stretch rows
 // clang-format off
 constexpr ShippedRow shipped[] = {
     // grunt, fists, Guard
@@ -1676,6 +1676,10 @@ constexpr ShippedRow shipped[] = {
     {522201, {16.99f, 2.983f, 8.34f, 24.2f, 24.9f, 77.3f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // AD Crossbow Knight, a pole weapon, Shove, recover (unsharead2: the knight's as it shipped, fitted)
     {522202, {5.71f, 4.199f, 7.22f, 41.7f, 31.6f, 74.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // ogre, fists, Guard: its fists under its chin, its eyes over them
+    {600010, {0.f, 0.f, -1.f, 0.f, 0.f, 0.f, 0.f, -1.f, -3.f, 0.f, 0.f, 0.f, 0.3f, -0.1f, -0.9f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
+    // ogre, fists, Run
+    {600020, {3.f, 1.f, 1.f, 0.f, 0.f, 0.f, 3.f, -1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // ogre, the pickup's legs (any weapon): down on its knee, its short thigh under its big body
     {600031, {0.f, 0.f, 0.f, -8.f, 0.f, 0.f, -2.f, 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f}},
     // ogre, a rifle, Aim

@@ -1489,6 +1489,15 @@ float VR_AGR_Replace (float kind)
 	return G->TRUE_;
 }
 
+// `self` spawned as id's own ogre, never its armed version (a test's).
+void VR_AGR_StockOgre (Ent self)
+{
+	QCPP_VM ();
+	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
+	qc::monster_ogre (self);
+	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
+}
+
 // vr_armedrepl.qc:613
 float VR_AKN_Replace ()
 {

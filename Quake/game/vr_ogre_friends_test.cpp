@@ -486,7 +486,7 @@ Ent VR_OGFT_Spawn (glm::vec3 at, float rocket)
 	}
 	else
 	{
-		qc::monster_ogre (game::self ());
+		qc::VR_AGR_StockOgre (game::self ());
 		// entity o = self;
 	}
 	o = G->self.ofs ();

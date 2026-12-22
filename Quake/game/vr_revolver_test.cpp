@@ -568,7 +568,7 @@ Ent VR_RVT_Monster (float xDist, float xYaw, float xOgre)
 	// if(xOgre) { monster_ogre(); } else { monster_army(); }
 	if (xOgre != 0.0f)
 	{
-		qc::monster_ogre (game::self ());
+		qc::VR_AGR_StockOgre (game::self ());
 	}
 	else
 	{
