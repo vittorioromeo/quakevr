@@ -25,6 +25,7 @@
 #include "decls/vr_melee.h"
 #include "decls/vr_util.h"
 #include "decls/vr_wpnholster.h"
+#include "vr/vr_testkit.hpp"
 #include "gview/vr_wpnstate_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -131,7 +132,7 @@ struct Test
 	int tries = 0; // set-ups made of the case running
 	bool began = false, second = false, changed = false, over = false;
 	float lastTime = 0.0f;
-	float passed = 0.0f, failed = 0.0f; // (a level change clears the test's own counters)
+	qvr::testkit::Tally tally; // (a level change clears the test's own counters)
 	int player = 0, grunt = 0, stuck[2] = {}; // by hand (0 the off, 1 the main)
 	float uid = 0.0f;
 	glm::vec3 home {0.0f}, body {0.0f};
@@ -842,8 +843,8 @@ void counters ()
 	QCPP_VM ();
 	if (!G->vr_test_tag.c_str ()[0])
 		qc::VR_Test_BeginFlags (Str::engine ("stuckaway"), 1.0f); // (VR_TEST_LOUD: seen with developer 0)
-	G->vr_test_pass = ws.away.passed;
-	G->vr_test_fail = ws.away.failed;
+	G->vr_test_pass = static_cast<float> (ws.away.tally.passed);
+	G->vr_test_fail = static_cast<float> (ws.away.tally.failed);
 }
 
 void say (const char* what, bool ok)
@@ -860,8 +861,7 @@ void say (const char* what, bool ok)
 	            what);
 	counters ();
 	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (line));
-	ws.away.passed = G->vr_test_pass;
-	ws.away.failed = G->vr_test_fail;
+	ws.away.tally.check (ok);
 }
 
 void to (Step s)
@@ -871,11 +871,10 @@ void to (Step s)
 	ws.away.over = false;
 }
 
-float kindOf (float hand)
+bool holdsStuck (float hand)
 {
 	QCPP_VM ();
-	const Ent p (ws.away.player);
-	return hand == handOff ? p->vr_hold_kind_off : p->vr_hold_kind_main;
+	return qc::VR_Embed_HandHolds (Ent (ws.away.player), hand);
 }
 
 // (G->IID_WETSUIT_: VR_HOLD_EMBED's number)
@@ -1132,7 +1131,7 @@ void settleFrame ()
 		to (Step::Stab);
 		return;
 	}
-	const bool main = kindOf (handMain) == G->IID_WETSUIT_, off = kindOf (handOff) == G->IID_WETSUIT_;
+	const bool main = holdsStuck (handMain), off = holdsStuck (handOff);
 	const int bits = handBits ();
 	const bool set = main == ((bits & bitMain) != 0) && off == ((bits & bitOff) != 0);
 	if (!set && again ())
@@ -1234,8 +1233,8 @@ void checkLeft (int want, bool inHands)
 	const Count c = count ();
 	const Ent m (ws.away.grunt);
 	Con_Printf (
-	    "stuckaway: case %d: %d in the hands (main %d, off %d), %d in holsters, %d props (%d stuck); the hands' kinds "
-	    "%g %g\n",
+	    "stuckaway: case %d: %d in the hands (main %d, off %d), %d in holsters, %d props (%d stuck); stuck in the "
+	    "hands %d %d\n",
 	    ws.away.index,
 	    c.hands,
 	    c.main,
@@ -1243,8 +1242,8 @@ void checkLeft (int want, bool inHands)
 	    c.holsters,
 	    c.props,
 	    c.stuck,
-	    kindOf (handOff),
-	    kindOf (handMain));
+	    holdsStuck (handOff),
+	    holdsStuck (handMain));
 	say (want == 1   ? "the weapon is there once"
 	     : want == 0 ? "the weapon is gone"
 	                 : "both weapons are there once",
@@ -1257,8 +1256,7 @@ void checkLeft (int want, bool inHands)
 		say ("in the hand that held it", main && off && c.stuck == 0);
 	}
 	say ("no hand is left busy",
-	     kindOf (handMain) != G->IID_WETSUIT_ && kindOf (handOff) != G->IID_WETSUIT_ &&
-	         (c.main || qc::VR_Hand_Free (p, handMain, 0.0f) != 0.0f) &&
+	     !holdsStuck (handMain) && !holdsStuck (handOff) && (c.main || qc::VR_Hand_Free (p, handMain, 0.0f) != 0.0f) &&
 	         (c.off || qc::VR_Hand_Free (p, handOff, 0.0f) != 0.0f));
 	if (ws.away.grunt && !ws.away.changed && !m.ed ()->free)
 	{
@@ -1410,23 +1408,23 @@ void landedFrame ()
 		const Ent p (ws.away.player);
 		bool sound = true;
 		for (int hand = 0; hand < 2; ++hand)
-			sound = sound && (kindOf (static_cast<float> (hand)) != G->IID_WETSUIT_ ||
+			sound = sound && (!holdsStuck (static_cast<float> (hand)) ||
 			                  qc::VR_Hand_BusyHolds (p, static_cast<float> (hand), G->IID_WETSUIT_) != 0.0f);
-		Con_Printf ("stuckaway: case %d: loaded: %d in the hands, %d in holsters, %d props (%d stuck), the hands' kinds %g %g\n",
+		Con_Printf ("stuckaway: case %d: loaded: %d in the hands, %d in holsters, %d props (%d stuck), stuck in the hands %d %d\n",
 		            ws.away.index,
 		            c.hands,
 		            c.holsters,
 		            c.props,
 		            c.stuck,
-		            kindOf (handOff),
-		            kindOf (handMain));
+		            holdsStuck (handOff),
+		            holdsStuck (handMain));
 		say (want == 1 ? "the weapon is there once" : "both weapons are there once", c.all () == want);
 		say ("a hand on it holds what is there", sound);
 	}
 	else if (way == Way::Restart)
 	{
 		say ("nothing of it left behind", c.props == 0);
-		say ("no hand is left busy", kindOf (handMain) != G->IID_WETSUIT_ && kindOf (handOff) != G->IID_WETSUIT_);
+		say ("no hand is left busy", !holdsStuck (handMain) && !holdsStuck (handOff));
 	}
 	else
 		checkLeft (want, true);

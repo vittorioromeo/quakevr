@@ -1198,6 +1198,7 @@ void VR_Embed_BlowsDone (float);
 void VR_Embed_WaitFrame (float);
 void VR_Embed_LevelEnd (game::Ent);
 void VR_Embed_TakeBack (game::Ent, game::Str);
+bool VR_Embed_HandHolds (game::Ent, float); // (C++ only)
 float VR_PropFire_Capable (game::Ent);
 game::Ent VR_PropFire_Held (game::Ent, float);
 glm::vec3 VR_PropFire_Muzzle (game::Ent);

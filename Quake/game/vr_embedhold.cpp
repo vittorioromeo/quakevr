@@ -4834,6 +4834,13 @@ void VR_Embed_WaitFrame (float xHand)
 	// };
 }
 
+// p's hand holds something stuck in a body (VR_HOLD_EMBED, IID_WETSUIT_'s number)
+bool VR_Embed_HandHolds (Ent p, float xHand)
+{
+	QCPP_VM ();
+	return (xHand == G->cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main) == G->IID_WETSUIT_;
+}
+
 // (player11) What p's hands hold stuck in a body comes out of it, back into the hand that holds it: the level's end, a
 // teleporter, a see-through portal. The view's vectors stay as they were: a teleporter throws you out along v_forward
 // after it calls this, and taking the weapon turns them.
@@ -4847,8 +4854,7 @@ void VR_Embed_TakeBack (Ent p, Str xWhy)
 	for (const float hand : {G->TRUE_, G->cVR_OffHand})
 	{
 		const Ent held (hand == G->cVR_OffHand ? E (p)->vr_hold_ent_off.ofs () : E (p)->vr_hold_ent_main.ofs ());
-		const float kind = hand == G->cVR_OffHand ? E (p)->vr_hold_kind_off : E (p)->vr_hold_kind_main;
-		if (kind == G->IID_WETSUIT_ && qc::VR_Embed_HeldBy (held, p, hand) != 0.0f)
+		if (qc::VR_Embed_HandHolds (p, hand) && qc::VR_Embed_HeldBy (held, p, hand) != 0.0f)
 			qc::VR_Embed_Free (held, xWhy);
 	}
 	G->self = was;
