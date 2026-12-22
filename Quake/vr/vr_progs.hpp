@@ -31,13 +31,11 @@ namespace qvr::progs
 {
 
 inline constexpr int firstExtSpawnParm = 17;
-inline constexpr int lastExtSpawnParm  = 77; // (77: the carried weapons' attachments, Quake/game/vr_attach.cpp; 51..56:
-                                             // Dawn of the Machine's upgrades and bloody weapons,
-                                             // Quake/game/vr_mg3_defs.cpp; 57..72: Arcane Dimensions' level state,
-                                             // Quake/game/vr_ad_bridge.cpp; 73: the magnetic holsters' bindings,
-// Quake/game/vr_magholster.cpp; 74: bullet time's meter, Quake/game/client.cpp;
-// 75: the armour plates shown, Quake/game/client.cpp; 76: Dwell's weapon
-// variants carried, Quake/game/dwell/dw_items.cpp)
+// (51..56: Dawn of the Machine's upgrades and bloody weapons, Quake/game/vr_mg3_defs.cpp; 57..72: Arcane Dimensions'
+// level state, Quake/game/vr_ad_bridge.cpp; 73: the magnetic holsters' bindings, Quake/game/vr_magholster.cpp; 74:
+// bullet time's meter, Quake/game/client.cpp; 75: the armour plates shown, Quake/game/client.cpp; 76: Dwell's weapon
+// variants carried, Quake/game/dwell/dw_items.cpp; 77: the carried weapons' attachments, Quake/game/vr_attach.cpp)
+inline constexpr int lastExtSpawnParm = 77;
 inline constexpr int numExtSpawnParms = lastExtSpawnParm - firstExtSpawnParm + 1;
 
 // Offsets (in floats, from edict_t::v) of the VR entity fields; -1 when absent.

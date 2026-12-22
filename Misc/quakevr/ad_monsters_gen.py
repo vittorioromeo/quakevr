@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes the generated parts of Arcane Dimensions' monsters' Quake VR support (ARCANE_DIMENSIONS.md section 17) from
-one monster table plus standalone pickups: the debug spawner's AD entities (Quake/game/vr_ad_monsters.cpp, between its "ad_monsters_gen.py" markers), the Debug
+one monster table plus standalone pickups: the debug spawner's AD entities (QuakeC, in a QC/vr_ad_monsters.qc that is gone: the C++ in
+Quake/game/vr_ad_monsters.cpp is edited by hand, and this script stops there until it writes C++), the Debug
 menu's spawns and shared engine catalog (Quake/vr/vr_menu_ad_monsters.inc, between its markers).
     python Misc/quakevr/ad_monsters_gen.py
 A monster: its spawner number (200.., in order of AD's maps' use), its classname, its model (the spawner's "installed"

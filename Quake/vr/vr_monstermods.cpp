@@ -604,7 +604,7 @@ struct ArmedAdModel
     ArmedSeg    segs[11];
 };
 constexpr int armedFrames = 97;
-// (AD's frames: Quake/game/ad/ad_mon_dguard.cpp, ad_mon_dcrossbow.qc $frame lists. Neither has a kneel: the take bends
+// (AD's frames: Quake/game/ad/ad_mon_dguard.cpp, ad_mon_dcrossbow.cpp $frame lists. Neither has a kneel: the take bends
 // over as its forward death starts, as the armed death knight's does; standing is its pain's getting up.)
 constexpr ArmedAdModel armedAdModels[] = {
     {qvr::modelmeta::Id::VrDguard,
