@@ -4894,14 +4894,12 @@ Dwell's Crystal Lance (for now a lightning gun firing Dwell's piercing beam: 150
 // Other point entities
 //
 
-@PointClass base(Appearflags) color(0 150 220) size(-8 -8 -8, 8 8 8) model({ "path": ":progs/s_bubble.spr" }) =
-	air_bubbles : "Air bubbles
-
-testing air bubbles"
+@PointClass base(Appearflags, Targetname) color(0 150 220) size(-8 -8 -8, 8 8 8) model({ "path": ":progs/s_bubble.spr" }) =
+	air_bubbles : "Air bubbles rising from here."
 [
+	count(integer) : "How long a bubble lasts, in its steps"
+	waitmin(float) : "Shortest wait between bubbles" :  : "Seconds, with up to one more at random. Unset: no shortest wait, a bubble about every half second."
 	speed(float) : "Speed" :  : "Speed (units per second) or rate: see the help for this entity."
-	count(integer) : "Count" :  : "A count: see the help for this entity."
-	targetname(target_source) : "Name" :  : "The name that other entities' target and killtarget use to trigger this one."
 ]
 
 @PointClass base(Appearflags) color(150 0 150) size(-10 -10 -8, 10 10 8) =
