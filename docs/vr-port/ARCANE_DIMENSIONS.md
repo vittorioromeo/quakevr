@@ -229,8 +229,14 @@ Detection was checked with `detect.py` and `detect_fp.py`:
 
 ### 5.2 Namespacing AD's QC (a scripted import, not a hand port)
 
+(Done, once. AD's code is the C++ in `Quake/game/ad/` since the source switch of 2026-11-29, edited there by hand. The
+import scripts named here and below, `ad_import.py`, `qc_import.py` and `copper_import.py`, wrote QuakeC, which nothing
+takes in any more: they left the tree on 2026-12-22 and are in git at bbc88b192, with `QC/ad/` and its `AD_IMPORT.txt`.
+[QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) 10.1 says how to bring in another version of AD. The engine's list of AD's
+files is `Misc/quakevr/ad_data.py`'s now.)
+
 AD is about 100k lines once the CSQC and extension headers are dropped. Hand-porting it file by file the way MG3 was
-ported (11k lines) would take many rounds and drift from upstream. Proposal: a **reproducible import tool**,
+ported (11k lines) would take many rounds and drift from upstream. The proposal was a **reproducible import tool**,
 `Misc/quakevr/ad_import.py`, that:
 
 1. Reads AD's `my_progs/` (the 1.80p1 snapshot; SHA-256 of each file recorded, as for MG3's `quakec_mg3`).
@@ -658,23 +664,12 @@ from Ironwail. Anything in shared engine or QC code carries a clear `// AD suppo
 
 **What exists.**
 
-- `Misc/quakevr/ad_import.py` regenerates `QC/ad/` (139 files plus `ad_builtins.qc`, about 106k lines) and the AD
-  block at the end of `QC/progs.src` from the official release.
-  - The release's `pak0.pak`, `pak2.pak` and `ad_1_8.fgd` are SHA-256 pinned. `--release <dir>` points at the unpacked
-    zip; the default is the worktree's `scratch/ad/ad`.
-  - `QC/ad/AD_IMPORT.txt` lists what was kept, renamed and dropped.
-  - `--verify-frames` (after a build) checks every AD frame function against AD's own `progs.dat`. Current result:
-    7,311 of 7,311 equal.
-  - **Before committing a QC/ad change**: never edit `QC/ad/` by hand. Make the change in the importer (`PATCHES`,
-    `FUNC_PATCHES`, `ARC_HITS` or a hook in `main`; names of ours it calls go in `QVR_NAMES`), regenerate, then run
-    `python Misc/quakevr/ad_import.py --release <dir> --check` (writes to `scratch/ad_check`, diffs it against
-    `QC/ad/` and `progs.src`; must say `0 of N files differ`). The Steam copy of AD 1.80p1
-    (`steamapps/common/Quake/ad`) holds the pinned paks and works as `--release` (read only). The 2026-10-16 cleanup
-    moved the earlier hand edits (melee arc, melee space, AD guns' effects, toolgun live torches) into the importer;
-    the 2026-11-19 one (Copper's import) moved 17 files' later hand edits (leap deaths, Melee Only, the knights' bolt
-    speed, the rocket soldier's tube effects, lightning on water, no blood on non-flesh, the axe-hit voice).
-  - Since 2026-11-19 the import itself is `Misc/quakevr/qc_import.py`, shared with Copper's (`copper_import.py`,
-    `QC/copper/`, DWELL.md 9.1); `ad_import.py` is AD's configuration on it, and its output is unchanged.
+- `ad_import.py` generated `QC/ad/` (139 files plus `ad_builtins.qc`, about 106k lines) and the AD block at the end of
+  `QC/progs.src` from the official release (its `pak0.pak`, `pak2.pak` and `ad_1_8.fgd` SHA-256 pinned). `QC/ad` was
+  converted to `Quake/game/ad/` with the rest of the game (2026-11-29): the C++ is the source, and a change is made
+  there. The scripts are in the history (5.2).
+  - `QC/ad/AD_IMPORT.txt` (there too) lists what was kept, renamed, dropped and patched.
+  - Every AD frame function's number was checked against AD's own `progs.dat`: 7,311 of 7,311 equal.
 - `Quake/game/vr_ad_bridge.cpp` holds the two switches, `VR_Pack_AD()` and `AD_Rules()`. Both return FALSE until P1b.
 - CREDITS.md credits AD's QC (GPL-2.0-or-later).
 
@@ -794,7 +789,7 @@ cases, which compile to `NE_F`+`IF` instead of `NOT_F`+`IFNOT`, which is equival
   its header and directory (cheap at start-up). Another version is refused with a console line naming
   `ad_v1_80p1final.zip` (status 3: `vr_ad_status 3`, "another version" in `vr_campaign_status`).
 - **AD supplies only its own files.** Mounted while AD is the campaign (above Quake's and the packs', under quakevr), its
-  folder skips the 82 files an official pak also has (`vr_ad_data.inc`, written by `ad_import.py --engine-lists`
+  folder skips the 82 files an official pak also has (`vr_ad_data.inc`, written by `Misc/quakevr/ad_data.py`
   from the paks' names: AD's menu art, weapon models, heads, `player.mdl`, 23 sounds, `progs.dat`), its own
   `quake.rc` (impulse binds, `max_edicts`) and `csprogs.dat`. AD's `start.bsp` is its hub.
 - **`vr_ad_rules`** (ROM; QC `AD_Rules()`), set before each spawn, a saved game's too: the AD campaign, or a map whose
@@ -808,7 +803,7 @@ cases, which compile to `NE_F`+`IF` instead of `NOT_F`+`IFNOT`, which is equival
 - `vr_ad_info` prints the data, the rules (and why) and the spawn counts.
 
 **QC**: `Quake/game/vr_ad_defs.cpp` (the switches and the bridge's declarations, early) and `Quake/game/vr_ad_bridge.cpp` (after AD's
-files). `ad_import.py` applies 8 reviewed bridge patches to AD's code (listed in `QC/ad/AD_IMPORT.txt`); every
+files). `ad_import.py` applied 8 reviewed bridge patches to AD's code (listed in `QC/ad/AD_IMPORT.txt`); every
 `VR_AD_` name is kept by the renaming.
 
 | Area | In an AD map |
@@ -883,7 +878,7 @@ frames, the waiting ones brought in, woken again, all killed, 300 frames more):
 - **0 missing spawn functions** on every map (P0's probe: 13-3,178 a map), no object errors, no QC or engine error.
 - The first full run found one engine-side error in AD's big fights (`ad_tears`, `ad_magna`, `ad_metmon`: a client
   `Host_Error`, the message stream one byte off): Quake VR's beam temp entities carry a beam id byte after the entity
-  (`VR_ParseBeamEntity`), AD's 17 beam writes did not. `ad_import.py` now adds it (a mechanical rule, counted in
+  (`VR_ParseBeamEntity`), AD's 17 beam writes did not. `ad_import.py` added it (a mechanical rule, counted in
   `AD_IMPORT.txt`), and the server's broadcast boundaries (`vr_server.cpp tempEntityLength`) count that byte for
   every beam: they put a boundary one byte early for Quake VR's own beams too, which a full datagram could cut there.
 - **Weapons** (`vr_ad_test 3/4` on `ad_e1m1`): the Widowmaker fires 22 projectiles (21 pellets and AD's tracer), its
@@ -936,8 +931,8 @@ Engine: `Quake/vr/vr_ad.cpp/.hpp`, `vr_ad_data.inc` (generated), `vr_pack_ad.inc
 `gl_rmisc.c`, `vr_gamedir.cpp`, `vr_progs.cpp/.hpp`, `vr_main.cpp`, `vr_api.h`, `vr_engine.hpp`, `vr_cvars.inc`,
 `vr_menu.cpp`, `vr_server.cpp`. QC: `vr_ad_defs.qc`, `vr_ad_bridge.qc`, AD support lines in `world.qc`, `client.qc`,
 `combat.qc`, `weapons.qc`, `items.qc`, `subs.qc`, `monsters.qc`, `vr_reload.qc`, `vr_monsters_test.qc`, `defs.qc`
-(parm57..72), and the 76 `VR_OtherFlags` gates. Importer: `Misc/quakevr/ad_import.py` (8 bridge patches, the beam
-rule, `--engine-lists`). Installer: `ExpansionDetector.cs` (the row).
+(parm57..72), and the 76 `VR_OtherFlags` gates. Importer: `ad_import.py` (8 bridge patches, the beam
+rule, the engine's list of AD's files, `ad_data.py` now). Installer: `ExpansionDetector.cs` (the row).
 
 ### 15.5 AD's shipped bugs met (decision 12: one by one, Vittorio decides)
 
@@ -988,7 +983,7 @@ own entities (a reduced world setup on first use). (Both built for the rules' fo
 Branch `agent/adrules` (from `feature/arcane`); AD's monsters' VR rigs and hooks (decision 13) are another worker's
 (`admon`) and are not touched here. Every AD-specific line is in AD's own files (`Quake/game/vr_ad_items.cpp`,
 `Quake/game/vr_ad_player.cpp`, `Quake/game/vr_ad_test.cpp`, `Quake/game/vr_spawnflags.cpp`, `Quake/vr/vr_ad.cpp`); a call from shared code
-carries "AD support". `ad_import.py` has 9 more reviewed bridge patches (17 in all, listed in `QC/ad/AD_IMPORT.txt`).
+carries "AD support". `ad_import.py` had 9 more reviewed bridge patches (17 in all, listed in `QC/ad/AD_IMPORT.txt`).
 
 ### 16.1 AD's data and content in every map
 
@@ -1280,7 +1275,7 @@ Not wired (left as AD's): AD's own floor-body gibbing by touch (`monster_flrbody
 registered monsters; the training dummy's AD types; hull widths (AD's bounding boxes are kept: `vr_mhull_*` not
 applied); "big ones" highlight bonus by AD class; enemy shoves by AD's soldiers.
 
-**Importer patches** (`Misc/quakevr/ad_import.py` `MON_PATCHES`, after the bridge's): `monster_start`
+**Importer patches** (`ad_import.py` `MON_PATCHES`, after the bridge's): `monster_start`
 (`VR_AD_MonsterSetup`), `T_Damage` (`VR_AD_KdSave` before the damage, `VR_AD_PainDown` before the pain), `Killed`
 (`VR_AD_Dying` / `VR_AD_Died` around the death function), `monster_death_postcheck` (`VR_AD_BodySolid`).
 
@@ -1340,8 +1335,8 @@ Rigs made with `Misc/quakevr/ragdoll/rig.py` on AD's models (`RIG_PAK` = a pak o
 - `Misc/quakevr/ad_monsters_test.sh <agent> [choices]` (headless, the AD campaign's `start`): per monster spawn (its
   data), down (knocked down, hit there, up), downkill, decap, limbs (slash, fist, shotgun, bolt, explosion, gibbed),
   corpse (killed whole, lying, gibbed). `vr_ad_mtest 1-4`; the debug spawner's AD monsters from 200
-  (`Misc/quakevr/ad_monsters_gen.py` writes the spawner's list and the Debug menu's: Debug > Tests > Arcane Dimensions
-  Monsters).
+  (the list is by hand, `Quake/game/vr_ad_monsters.cpp`; `Misc/quakevr/ad_monsters_gen.py` writes the Debug menu's, Debug
+  > Tests > Arcane Dimensions Monsters, and the toolgun's).
 - Regression: e1m1, hip1m1, r1m1, MG1's mge1m1 and MG3's map1 (`vr_test_monsters` wake, fight, kill: 23, 58, 46,
   90 + 20 and 75 + 13 monsters, as before; no errors) and the grunt's beheading (`decap_test.sh live`) unchanged. Quake
   VR's own monsters read none of the new fields (`vr_ad_mon` 0).

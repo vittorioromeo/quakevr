@@ -7,7 +7,7 @@ The release's pin (progs.dat's size and SHA-256: v2.2's) and Dwell's files an of
 has (names only, no content): the engine skips those in Dwell's folder, so Dwell supplies only its own files and our VR
 models, heads and sounds stay Quake's, AD's models AD's (Dwell's mon_knight, mon_enforcer... are other meshes than the
 ones AD's rigs and frames are made for; the same rule as quoth_data.py's), except KEEP (DWELL.md 3; AD's
-vr_ad_data.inc is the same list for AD, written by ad_import.py --engine-lists).
+vr_ad_data.inc is the same list for AD, written by ad_data.py).
 maps/start.bsp is Dwell's own (the campaign's start), never skipped. Dwell's files are read as data, never run.
 """
 
@@ -17,7 +17,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import qc_import  # noqa: E402
+import quakepak  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "Quake", "vr", "vr_dwell_data.inc")
@@ -29,7 +29,7 @@ def dwell_names(folder):
         for fn in files:
             rel = os.path.relpath(os.path.join(dirpath, fn), folder).replace("\\", "/").lower()
             if re.match(r"pak\d+\.pak$", rel):
-                names |= {n.lower() for n in qc_import.read_pak(os.path.join(dirpath, fn))}
+                names |= set(quakepak.read_pak(os.path.join(dirpath, fn)))
             else:
                 names.add(rel)
     return names
@@ -43,8 +43,8 @@ def official_owners(quake):
         if game in ("id1", "ad") and not paks:
             sys.exit("dwell_data: no %s paks in %s" % (game, quake))
         for fn in paks:
-            for n in qc_import.read_pak(os.path.join(folder, fn)):
-                owner.setdefault(n.lower(), tag)
+            for n in quakepak.read_pak(os.path.join(folder, fn)):
+                owner.setdefault(n, tag)
     return owner
 
 

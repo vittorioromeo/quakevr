@@ -271,8 +271,9 @@ csprogs.dat; ours has none).
   files or the function table; data scripts that read QC constants or tables (agammo_table.py, monsters_data.py,
   groups_data.py, cvar_inventory.py, the check_*_entities.py, dwell_data.py) get their regexes re-pointed; each is
   checked by running it once.
-- *Importers that write QuakeC* (ad_import.py, copper_import.py, qc_import.py, ad_monsters_gen.py): their imports
-  are done; retired (kept in history) unless a mod update needs one, then it writes C++.
+- *Importers that write QuakeC* (ad_import.py, copper_import.py, qc_import.py): their imports are done; retired
+  (2026-12-22, kept in history: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) 10.1). ad_monsters_gen.py keeps the engine's
+  lists only.
 - *Engine bytecode tools:* `vr_qcexec_bench`/`_run`/`_stats`/`_fuse`, `traceon`, `vr_blowline_dump` and the
   interpreter's fused instructions leave with the interpreter (or stay for foreign progs until it goes); `profile`,
   `vr_qcprofile`/`profile_qc` and `vr_qcexec_time` keep working on the C++ (they already measure it).

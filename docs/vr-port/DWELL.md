@@ -323,8 +323,8 @@ results of each are in the log under the same headings.
 ### 9.1 P1a: Copper's code, inert
 
 Copper's code is `Quake/game/copper/` (`cu_<file>.cpp`), every name prefixed `cu_`. It came through a scripted import of
-the pinned QuakeC (`Misc/quakevr/copper_import.py`; AD's `ad_import.py` is another configuration of the same
-`qc_import.py`) and was then converted to C++ with the rest of the game (2026-11-29, [QC_TO_CPP.md](QC_TO_CPP.md)).
+the pinned QuakeC (`copper_import.py`; in the history with AD's `ad_import.py` since 2026-12-22: ARCANE_DIMENSIONS.md
+5.2) and was then converted to C++ with the rest of the game (2026-11-29, [QC_TO_CPP.md](QC_TO_CPP.md)).
 Copper's CSQC and its `test.qc` were left out. Its spawn functions are reached only through the COPPER row and the
 toolgun's explicit `cu_` names. Map keys Quake VR already has with the same type stay bare (`wait`, `delay`,
 `speed`...); the others are `cu_<key>` fields. `check_copper_entities.py` checks Dwell's 24 maps' classnames and keys
