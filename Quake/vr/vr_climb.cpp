@@ -536,6 +536,13 @@ struct FrameBox
     bool  made{false};
 };
 
+// Another candidate's box in the frame of the one freePoint looks at.
+struct Blocker
+{
+    Box              box;
+    const Candidate* k;
+};
+
 // The hold search's buffers (the server's frame: the main thread).
 struct ClimbScratch
 {
@@ -546,11 +553,12 @@ struct ClimbScratch
     za::Vector<const Candidate*> order;      // those the hand is at, the first taken first (findHold)
     za::Vector<Scored>           scored;     // the lenient ones (findHold)
     za::Vector<FrameBox>         frameBoxes; // the found ones' frames and boxes, by index (findHold, freePoint)
+    za::Vector<Blocker>          blockers;   // the boxes round one candidate (freePoint)
     ledges::Map                  props;      // the props' ledges round the hand as they lie now (gather),
     za::Vector<int>              propNums;   // and each one's prop
     auto                         members()
     {
-        return qvr::mem::list(nearby, areaEdicts, found, movers, order, scored, frameBoxes, props, propNums);
+        return qvr::mem::list(nearby, areaEdicts, found, movers, order, scored, frameBoxes, blockers, props, propNums);
     }
 };
 mem::Scratch<ClimbScratch> scratch{"climb"};
@@ -767,13 +775,9 @@ enum class Check
         const Place other = placeAt(k, world);
         return other.dist <= 1e-3f && takenBefore(other, placeAt(c, world));
     };
-    struct Blocker
-    {
-        Box              box;
-        const Candidate* k;
-    };
-    za::Vector<Blocker> blockers;
-    const bool          flat = za::abs(e.dir.z) < 1e-3f;
+    za::Vector<Blocker>& blockers = scratch.blockers;
+    blockers.clear();
+    const bool flat = za::abs(e.dir.z) < 1e-3f;
     if (flat)
     {
         for (const Candidate& k : all)
