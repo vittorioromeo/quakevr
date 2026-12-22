@@ -8,7 +8,7 @@
 
 #include <glm/vec3.hpp>
 #include "Zancle/Base/IntTypes.hpp"
-#include "progs.h"
+#include "edict.h"
 
 namespace qvr::agposerec
 {

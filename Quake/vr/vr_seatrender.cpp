@@ -41,7 +41,7 @@
 #include "cvar.h"
 #include "net.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"
@@ -61,6 +61,7 @@
 #include "vr_lines.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_muzzlewisps.hpp"
 #include "vr_particles.hpp"
 #include "vr_protocol.hpp"
 #include "vr_gunfx.hpp"
@@ -97,6 +98,7 @@ enum class Step
     AnimDead,    // killed: its ragdoll drawn in both passes of each frame, the same pose
     AnimOneNear, // seat 2 turned away: seat 1 draws the ragdoll (never the standing pose) each frame
     GunsSame,    // split18 (guns): both seats a nail pistol in the main hand; seat 1 fires: seat 2's gun never animates
+    GunsSecond,  // ... seat 2 fires: its own gun's kick, heat and smoke, seat 1's gun left alone
     GunsApart,   // seat 2's nail pistol in its off hand: each seat's drawn in its own hand every frame, seat 1 firing
     TorchOne,    // split18 (guns): seat 2 switches its flashlight on: its own lit, seat 1's still off
     TorchBoth,   // seat 1 switches its own on too: both lit, each at its own player
@@ -176,9 +178,12 @@ struct RenderTest
     float   gunFar[maxSeats]     = {}; // the farthest it was from that hand
     int     gunChanges[maxSeats] = {}; // its pose changed from the frame before
     za::U32 gunLast[maxSeats]    = {};
-    float   gunHeat[maxSeats]    = {};  // split19: its barrel's heat at most (vr_gunfx), as its seat's state has it
-    float   gunKick[maxSeats]    = {};  // ... its recoil's kick at most (vr_weaponfx: units + degrees)
-    float   frameRate            = 0.f; // split18: vr_fixed_frames_rate before the anim run set its own (0: not set)
+    float   gunHeat[maxSeats]    = {}; // split19: its barrel's heat at most (vr_gunfx), as its seat's state has it
+    float   gunWarm[maxSeats]    = {}; // ... its heat at the step's first read (an earlier step's shots)
+    float   gunCopy           = 0.f; // the firing gun's heat on its copy in the other seat's view: at most this far off
+    bool    gunSmoke          = false; // the firing gun's wisps charged
+    float   gunKick[maxSeats] = {};    // ... its recoil's kick at most (vr_weaponfx: units + degrees)
+    float   frameRate         = 0.f;   // split18: vr_fixed_frames_rate before the anim run set its own (0: not set)
 } renderTest;
 
 constexpr int animFramesWanted = 16; // split13: drawn frames read in each anim step
@@ -1052,11 +1057,20 @@ void readAnim()
     }
 }
 
+// The seat that fires in this guns step; the other's gun is idle.
+[[nodiscard]] int gunShooter()
+{
+    return renderTest.step == Step::GunsSecond ? 1 : 0;
+}
+
 // split18: the guns steps' read of one drawn frame: each seat's nail pistol (in t.gunHand[s]) drawn in its pass that
 // frame, near its own hand, and its pose against the frame before.
 void readGuns()
 {
-    RenderTest& t = renderTest;
+    RenderTest&               t       = renderTest;
+    const int                 shooter = gunShooter();
+    const clientseat_t* const net     = netIfMade(shooter);
+    const int                 player  = net ? net->cstate.viewentity : 0;
     t.gunRead++;
     for (int s = 0; s < t.seats; s++)
     {
@@ -1079,7 +1093,14 @@ void readGuns()
         t.gunChanges[s] += t.gunRead > 1 && g.hash != t.gunLast[s] ? 1 : 0;
         t.gunLast[s] = g.hash;
         // split19: the hand's shot effects as this seat has them (its own shots alone)
-        t.gunHeat[s] = za::max(t.gunHeat[s], gunfx::barrelHeat(h, weapons::heldSlot(h)).heat);
+        const float heat = gunfx::barrelHeat(h, weapons::heldSlot(h)).heat;
+        t.gunHeat[s]     = za::max(t.gunHeat[s], heat);
+        t.gunWarm[s]     = t.gunRead == 1 ? heat : t.gunWarm[s];
+        if (s == shooter)
+        {
+            t.gunCopy = za::max(t.gunCopy, za::abs(heat - gunfx::otherBarrelHeat(player, h, weapons::heldSlot(h)).heat));
+            t.gunSmoke = t.gunSmoke || muzzlewisps::playerSmoking(player, h);
+        }
         glm::vec3 kickPos{0.f}, kickAng{0.f};
         weaponfx::recoilOffset(h, glm::vec3{0.f}, kickPos, kickAng);
         t.gunKick[s] = za::max(t.gunKick[s], glm::length(kickPos) + glm::length(kickAng));
@@ -1093,17 +1114,20 @@ void gunsGo(const Step s)
     for (int i = 0; i < maxSeats; i++)
     {
         t.gunDrawn[i] = t.gunNear[i] = t.gunChanges[i] = 0;
-        t.gunFar[i] = t.gunHeat[i] = t.gunKick[i] = 0.f;
-        t.gunLast[i]                              = 0;
+        t.gunFar[i] = t.gunHeat[i] = t.gunWarm[i] = t.gunKick[i] = 0.f;
+        t.gunLast[i]                                             = 0;
     }
+    t.gunCopy  = 0.f;
+    t.gunSmoke = false;
     go(s);
 }
 
-// The guns steps' checks: each seat's nail pistol drawn every frame in its own hand; seat 1's (firing) animating and
-// seat 2's (idle) not.
+// The guns steps' checks: each seat's nail pistol drawn every frame in its own hand; the firing one animating, the idle
+// one not.
 void checkGuns(const char* what)
 {
-    RenderTest& t = renderTest;
+    RenderTest& t  = renderTest;
+    const int   on = gunShooter(), idle = 1 - on;
     for (int s = 0; s < t.seats; s++)
     {
         check(t.gunDrawn[s] == t.gunRead && t.gunNear[s] == t.gunRead,
@@ -1116,19 +1140,36 @@ void checkGuns(const char* what)
                  t.gunNear[s],
                  static_cast<double>(t.gunFar[s])));
     }
-    check(t.gunChanges[0] > 0 && t.gunChanges[1] == 0,
-          va("%s: seat 1 firing animates its own nail pistol alone (%d pose changes; seat 2's idle one %d)",
+    check(t.gunChanges[on] > 0 && t.gunChanges[idle] == 0,
+          va("%s: seat %d firing animates its own nail pistol alone (%d pose changes; seat %d's idle one %d)",
              what,
-             t.gunChanges[0],
-             t.gunChanges[1]));
-    // split19: seat 1's shots kick and heat its own gun alone (vr_weaponfx's and vr_gunfx's hands are each seat's)
-    check(t.gunKick[0] > 0.f && t.gunKick[1] == 0.f && t.gunHeat[1] == 0.f,
-          va("%s: seat 1's shots kick its own gun alone (kick %.2f; seat 2's %.2f), seat 2's barrel cold (heat %.2f; seat 1's %.2f)",
+             on + 1,
+             t.gunChanges[on],
+             idle + 1,
+             t.gunChanges[idle]));
+    // split19: a seat's shots kick and heat its own gun alone (vr_weaponfx's and vr_gunfx's hands are each seat's)
+    check(t.gunKick[on] > 0.f && t.gunKick[idle] == 0.f,
+          va("%s: seat %d's shots kick its own gun alone (kick %.2f; seat %d's %.2f)",
              what,
-             static_cast<double>(t.gunKick[0]),
-             static_cast<double>(t.gunKick[1]),
-             static_cast<double>(t.gunHeat[1]),
-             static_cast<double>(t.gunHeat[0])));
+             on + 1,
+             static_cast<double>(t.gunKick[on]),
+             idle + 1,
+             static_cast<double>(t.gunKick[idle])));
+    check(t.gunHeat[on] > t.gunWarm[on] && t.gunHeat[idle] <= t.gunWarm[idle],
+          va("%s: seat %d's shots heat its own barrel alone (%.2f from %.2f; seat %d's %.2f from %.2f)",
+             what,
+             on + 1,
+             static_cast<double>(t.gunHeat[on]),
+             static_cast<double>(t.gunWarm[on]),
+             idle + 1,
+             static_cast<double>(t.gunHeat[idle]),
+             static_cast<double>(t.gunWarm[idle])));
+    check(t.gunCopy == 0.f && t.gunSmoke,
+          va("%s: that gun is as hot in seat %d's view (%.3f off at most) and its smoke gathers (%d)",
+             what,
+             idle + 1,
+             static_cast<double>(t.gunCopy),
+             t.gunSmoke ? 1 : 0));
 }
 
 void animGo(const Step s)
@@ -1377,6 +1418,7 @@ void testFrame()
             go(Step::WaitBooted);
             return;
         case Step::GunsSame:
+        case Step::GunsSecond:
         case Step::GunsApart:
         {
             if (t.frames < gunSettleFrames)
@@ -1385,8 +1427,8 @@ void testFrame()
             }
             if (t.frames == gunSettleFrames)
             {
-                Cbuf_AddText("seat 1 +attack\n"); // (seat 1 fires its main hand's nail pistol; seat 2 never fires)
-                (void)newFrameDrawn();            // (the frames read from the next drawn one)
+                Cbuf_AddText(va("seat %d +attack\n", gunShooter() + 1)); // (its main hand's nail pistol)
+                (void)newFrameDrawn();                                   // (the frames read from the next drawn one)
                 return;
             }
             if (!newFrameDrawn())
@@ -1398,10 +1440,16 @@ void testFrame()
             {
                 return;
             }
-            Cbuf_AddText("seat 1 -attack\n");
+            Cbuf_AddText(va("seat %d -attack\n", gunShooter() + 1));
             if (t.step == Step::GunsSame)
             {
                 checkGuns("same hand");
+                gunsGo(Step::GunsSecond);
+                return;
+            }
+            if (t.step == Step::GunsSecond)
+            {
+                checkGuns("the other seat");
                 // seat 2's nail pistol to its off hand (impulse 48: the hands' weapons swapped, QC VR_FlatSwapHands)
                 Cbuf_AddText("seat 2 impulse 48\n");
                 t.gunHand[1] = HAND_OFF;

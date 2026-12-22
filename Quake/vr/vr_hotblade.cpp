@@ -40,6 +40,7 @@
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -748,7 +749,7 @@ void queue(const hands::State& s)
         }
         const int firstLying       = n;
         float     dist[maxSources] = {};
-        for (int num = 1; num < cl.num_entities; num++)
+        for (const int num : entlists::here(ENTLIST_MODEL))
         {
             const entity_t*         e   = &cl_entities[num];
             const client::EntityVr* net = e->model ? client::entityVr(num) : nullptr;

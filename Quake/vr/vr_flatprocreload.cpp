@@ -1385,10 +1385,13 @@ void target(const hands::State& s,
             rot = s.rot[f] + mirrorRot(k.handRot, side);
             return;
         case Target::Pouch:
-            pos = body::ammoPouchPosition(s) + fromBody({k.handOfs.x, side * k.handOfs.y, k.handOfs.z}, s.bodyYaw);
-            ps().tracePouch = toBody(body::ammoPouchPosition(s) - s.playerOrigin, s.bodyYaw); // (the posetrace's)
-            rot             = glm::vec3{0.f, s.bodyYaw, 0.f} + mirrorRot(k.handRot, side);
+        {
+            const glm::vec3 pouch = body::ammoPouchPosition(s);
+            pos                   = pouch + fromBody({k.handOfs.x, side * k.handOfs.y, k.handOfs.z}, s.bodyYaw);
+            ps().tracePouch       = toBody(pouch - s.playerOrigin, s.bodyYaw); // (the posetrace's)
+            rot                   = glm::vec3{0.f, s.bodyYaw, 0.f} + mirrorRot(k.handRot, side);
             return;
+        }
         case Target::Mouth:
         case Target::Dest:
         {

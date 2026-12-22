@@ -73,6 +73,20 @@ namespace qvr::worldtrace
 // world's geometry alone, then `tr` (that part's) cut short by the moving brush models as world() does.
 // world(s, e) == withBrushEntities(worldOnly(s, e), s, e).
 [[nodiscard]] trace_t worldOnly(const glm::vec3& start, const glm::vec3& end);
+
+// For a caller with many lines while nothing moves (a frame's blob shadows: ~200 lines, each past every door and lift of
+// the map): the moving brush models world() meets, their boxes as they stand now, gathered once.
+// withBrushBoxes(tr, s, e, boxes) == withBrushEntities(tr, s, e).
+struct BrushBox
+{
+    glm::vec3 mins;
+    glm::vec3 maxs;
+    glm::vec3 origin;
+    qmodel_t* model;
+};
+void brushBoxes(za::Vector<BrushBox>& boxes);
+[[nodiscard]] trace_t withBrushBoxes(trace_t tr, const glm::vec3& start, const glm::vec3& end, const za::Vector<BrushBox>& boxes);
+
 [[nodiscard]] trace_t withBrushEntities(
     trace_t          tr,
     const glm::vec3& start,

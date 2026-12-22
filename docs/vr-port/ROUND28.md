@@ -18456,3 +18456,83 @@ Step 9 of ARCHITECTURE_GUARDS.md, section 5.
 - **Pointing Haptics** (the tick as a hand points at something it can pull) is each player's own, online and in splitscreen;
   the host's went for everyone. Sent at the end of the preferences: the network version is the same.
 - **`vr_mp_prefs_of <player> <cvar>`** in place of `vr_mp_prefs_qc <self> <other> <cvar>` (the harness's `mp_prefs`).
+## ropeswim: every swimming stroke heard, a rope that creaks under your weight (branch agent/ropeswim, 2026-12-22)
+
+A player's words (2026-12-20): "no 'woosh' for stroking"; "the rope could have a satisfying tensing". Both from recordings
+the game had; before and after to listen to: the kit's `review/ropeswim/index.html`.
+
+- **Strokes, headset** (vr_physics_water.cpp): a stroke was heard only past the swimming's power gate, about 1.35 m/s at the
+  hand; of ten pulls from 0.7 to 2.8 m/s the first six were silent. `hearStroke` now follows each hand for the sound alone:
+  any stroke of `vr_swim_sound_min` (0.5 m/s) and 12 cm or more, once, as the hand passes its fastest or stops; not the arm's
+  slower return against the last one heard. What pushes the player is as it was. Its volume starts at `vr_swim_sound_floor`
+  (0.45; was 0.25), a fast one's is 0.9 as before: a slow stroke is about as loud as a footstep.
+- **At the surface**: a whoosh of its own, `vr/swim_top1..3.wav` (make_sounds.py `swim_stroke`, kind "top": the recorded
+  surface strokes, slowed and swelling in), at the floor's volume; from 1.2 m/s the recorded stroke and the splash over it, as
+  before.
+- **Strokes, flat** (vr_flatswim.cpp): the same whoosh at the surface, the recording over it from half speed; the slowest
+  stroke and treading at 0.6 of `vr_flat_swim_sound` (was 0.35). In your own head only, as before; the headset's are the
+  server's, heard by everyone near.
+- **The rope** (ROPES.md, "Climbing", "It creaks under his weight"): `strainRider` once a frame after the rope's step, for the
+  headset's and flat play's rider alike: taking hold (louder out of a fall) and each swing down. The swing's load is the
+  pendulum's own: the turn's pull now (v2 / g r) and what the height left will add, so the creak starts before the low point
+  and swells through it. `vr/rope_creak1..3.wav`, `vr/rope_strain1..3.wav` by `make_rope_sounds.py`: thread pops of the torn
+  cloth (`pack_rip.wav`) laid out as the fibres' slips, quicker as the load grows, over dragged wood.
+- Tests: `vr_rope_sound_test` (4 more: 10), `swim/swim_sound_test.sh` (1 more: 12, three gentle strokes heard, their returns
+  not).
+
+## replies1222: his answers on the questions page (2026-12-22)
+
+- **ropeswim merged** ("Good, but the rope creak quieter"): Rope Creak (`vr_physsound_strain`) 0.7 -> 0.4.
+- **Reflections** ("Turn the reflections down a little"): Reflection Strength (`vr_weapon_reflections_strength`) 1.2 -> 1,
+  the headset and the flat screen alike. The water's are apart, unchanged.
+- **One relight look** ("Match the script to the game"): relight_maps.py's defaults are the game's: ambient occlusion 0.5,
+  bounced light 1.2, lava 0.5, the map's own lights 0.6, its sun 0 (`--lava-scale`, `--map-lights`, `--sunlight`;
+  `scaled_lights` is vr_relight_bsp.cpp's scaledLights). `relight_stamp_test.py` compares the numbers with vr_cvars.inc.
+  Maps it relit before are relit at its next run. The committed maps' look (relight_quakevr_maps.py) is their own, unchanged.
+- **Knights with guns shove** ("Yes, let them shove"): `VR_EnemyShove_Can`, asked in the three places that looked for the
+  monster's own shove: any armed one can, by the layer's (`VR_AGP_Shove`; the knights' rows already had its frames). With
+  fists or a blade they strike, as before. agent/ogrearmed has the same function for its ogre: at that merge keep this one.
+- The licence notices stay as they are ("No, leave the files as they are"). No game was run.
+
+
+## questperf28: the Quest profiled in many scenes, its worst costs cut (branch agent/bloodreview, 2026-12-22)
+
+- **Blood round a crater** (`d4b3c70295`): marks on the carved world's pieces are baked into the permanent layer too.
+- **Walls without a mark** (`eac9813c5f`): drawn by a form of the world's shader without the marks' code
+  (`Quake/vr/iw/r_world_marksplit.c`); 1.5 to 2.5 ms of GPU a frame where few walls are marked. `r_perf_off 536870912`
+  draws them whole. Test: `marksplit_test.sh`.
+- **Blob shadows** (`7bddbd9294`): the doors' and lifts' boxes gathered once a frame.
+- **Searches by name** (`512dc6607b`): known strings, entity fields, a model's kind, a weapon's slot and key are
+  remembered instead of searched for in every frame.
+- The numbers, and what was tried and dropped: QUEST_OPTIMISATIONS.md, "Scenes, marks and names (questperf28)".
+## progs.h split (agent/progsplit, 2026-12-22)
+
+An edit of the QuakeC VM's struct recompiled nearly the whole game: 1,382 of the 1,932 first-party sources reach progs.h.
+
+- `progs_private.h` (`qcvm_private_t`): the fields only the VM's own files read (the known strings, the zoned-string
+  bitmap, the three name tables, the extension warnings). 9 sources see it. It lies inside `qcvm_t` as a fixed 8 KB
+  member (`QCVM_PRIVATE_SIZE`, about 2.5 KB of it free; a static assert says when it is full), so `qcvm_priv->x` is the
+  same single load as `qcvm->x` was, and a VM is still cleared and freed whole.
+- `edict.h` (`eval_t`, `edict_t`): 44 headers (world.h among them) and 92 sources include it instead of progs.h. progs.h
+  now reaches 1,040 sources: 771 game files, 251 VR files (591 before), 18 engine files.
+- Still on progs.h: `game/game_rt.h` (its inline code uses `qcvm`), server.h (`server_t` holds the VM by value: about
+  50 sources would leave, for some 440 edits or a pointer load at each use), `vr_progs.hpp`, `vr_box3d_internal.hpp`,
+  `vr_hitmodel_internal.hpp`, `vr_entclass.hpp` (VM macros or `PR_GetString` in inline code).
+- Checked: the 350 comparable objects of part 2 are byte-identical before and after (`obj_compare.py --old-tree`).
+
+## gunfxseat: every split-screen player's own gun smoke, sparks and heat (branch agent/review1222w11-gunfx, 2026-12-22)
+
+- **Players 2 to 4 had none of their own**: the hands' step of vr_gunfx.cpp ran with the world's step, so for seat 1 alone.
+  `weaponfx::frame` now runs `gunfx::handFrame`, an AD gun's burst, `gunfx::looseFrame` and `lancecharge::frame` in every
+  seat's step. A shot's budget, the guns let go still smoking and the wisps are the seat's (`Part::GunFx`,
+  `Part::MuzzleWisps`).
+- **Every view shows every local player's smoke, once.** His own seat makes it, at his own gun. `gunfx::otherFired`
+  (another player's copy) makes nothing for a local seat's player.
+- **The wisps move on once a frame**, in the first drawn seat's pass, all seats' together. A gun counts as drawn if it was
+  in its owner's last pass (`seat::lastStepFrame`): the last frame's for the seats after the first.
+- **Heat:** another view asking for a local player's barrel (`gunfx::otherBarrelHeat`: glow and light on his copy) reads his
+  own seat's; a remote player's shot read by two seats' clients heats his barrel once. The drill's bit needs no second copy.
+- **The Crystal Lance's charge:** each view has its light; its sparks and hum come from its owner's seat, a remote player's
+  or an armed monster's from the first seat that draws it (`SharedFx::LanceCharge`).
+- **Tests:** `vr_seat_render_test 2 guns` has a step with seat 2 firing, and checks heat, its copy's heat and the smoke.
+- **The co-op arena** tells who falls "YOU ARE DOWN" at the fall too (`VR_ARENA_Fell`, from PlayerDie); mp_arena checks it.

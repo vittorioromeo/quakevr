@@ -31,7 +31,7 @@
 #include "cvar.h"
 #include "protocol.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -3361,8 +3361,7 @@ void syncReport_f()
         const int slid   = own ? (flatmove::slidePose() || slide::headsetPose() ? 1 : 0) : (a->sliding ? 1 : 0);
         const int guess  = own && flatmove::guessedSlide() ? 1 : 0; // (the old guess from his input: the red check)
         // (his guns' smoke wisps: each hand's still smoking, a bit each)
-        const int wisps = own ? (muzzlewisps::smoking(0) ? 1 : 0) | (muzzlewisps::smoking(1) ? 2 : 0)
-                              : (muzzlewisps::otherSmoking(ent, 0) ? 1 : 0) | (muzzlewisps::otherSmoking(ent, 1) ? 2 : 0);
+        const int wisps = (muzzlewisps::playerSmoking(ent, 0) ? 1 : 0) | (muzzlewisps::playerSmoking(ent, 1) ? 2 : 0);
         Con_Printf("mp_sync: seen_by %d ent %d voice %d fg %d %d slide %d guess %d wisps %d\n",
                    cl.viewentity,
                    ent,

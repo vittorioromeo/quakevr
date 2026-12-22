@@ -62,6 +62,23 @@ GLuint GL_WorldUnlitDecalRetroProgram (int dither)
 
 /*
 =============
+GL_WorldUnlitNoMarksProgram -- QVR
+
+The unlit world's solid program without the marks' code (QVR_NOMARKS: no craters, live marks, permanent layer, blood
+sheen), for the faces no mark is on (r_world_marksplit.c). The same picture there; the code compiled in
+cost the Quest 2.15 ms of 14.0 in the hub with no mark in sight. 0 where the unlit forms are not made (the PC).
+=============
+*/
+GLuint GL_WorldUnlitNoMarksProgram (int dither)
+{
+	GLuint *program = &glprogs.world_unlit_nomarks[dither];
+	if (!*program && GL_WorldUnlitForms ())
+		*program = GL_CreateProgram (world_vertex_shader, world_fragment_shader, "world|OIT 0; DITHER %d; MODE %d; QVR_NOLIGHTS 1; QVR_NOMARKS 1; NO_DECAL_RETRO 1%s", dither, WORLDSHADER_SOLID, GL_WorldLiteDefines ());
+	return *program;
+}
+
+/*
+=============
 GL_ShadersLazyStart, GL_WorldProgram, GL_AliasProgram, GL_AliasFormProgram, GL_WaterProgram, GL_ParticlesProgram -- QVR
 
 The ES profile (the Quest) makes these groups' variants when they are first asked for, not all at the start: of its

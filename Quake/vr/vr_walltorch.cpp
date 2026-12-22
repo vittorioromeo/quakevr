@@ -16,7 +16,7 @@
 #include "mathlib.h"
 #include "protocol.h"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "render.h"
 #include "q_sound.h"
@@ -51,6 +51,7 @@
 #include "Zancle/Math/Abs.hpp"
 #include "vr_selfcollide.hpp"
 #include "vr_geom.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Algorithm/AnyOf.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
@@ -519,7 +520,7 @@ extern "C" void VR_WallTorchFlames(void)
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const bool      onYou     = vr_burn_self.value != 0.f || vr_burn_drop.value != 0.f;
     const int       heldBy[2] = {held::heldEntity(0), held::heldEntity(1)};
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_FIRE))
     {
         const entity_t& e = cl_entities[i];
         if (!e.model || e.msgtime != cl.mtime[0])

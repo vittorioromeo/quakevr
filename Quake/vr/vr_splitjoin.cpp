@@ -54,7 +54,7 @@
 #include "host.h"
 #include "vr_api_host.h"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 
 #include "SDL_gamecontroller.h"
 

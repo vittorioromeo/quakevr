@@ -20,7 +20,7 @@
 #include "common.h"
 #include "console.h"
 #include "host.h"
-#include "progs.h"
+#include "edict.h"
 #include "sys.h"
 
 #include "vr_amb_moss.hpp"

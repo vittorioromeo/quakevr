@@ -19,7 +19,7 @@
 #include <glm/mat3x3.hpp>
 #include <glm/mat4x4.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 
 #include "vr_throw.hpp"

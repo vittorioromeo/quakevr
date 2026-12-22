@@ -39,7 +39,7 @@
 #include "console.h"
 #include "client.h"
 #include "input.h"
-#include "progs.h"
+#include "edict.h"
 #include "render.h"
 #include "gl_model.h"
 #include "host.h"

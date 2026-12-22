@@ -32,6 +32,7 @@
 #include "vr_seat_ctx.hpp"
 #include "vr_units.hpp"
 #include "vr_wounds.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -150,7 +151,7 @@ seat::PerSeat<BloodprintsState, seat::Lifetime::Client, seat::Replication::Local
 // A bloody body (a ragdoll or a corpse with blood painted on it) under `at`.
 [[nodiscard]] int bloodyBodyAt(const glm::vec3& at)
 {
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         const entity_t& e = cl_entities[i];
         if (i == cl.viewentity || !e.model || e.model->type != mod_alias || e.msgtime < cl.mtime[1] - 0.2)

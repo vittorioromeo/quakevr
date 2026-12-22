@@ -2,7 +2,9 @@
 
 #include "q_types.h"
 #include "vr_ambient.hpp"
+#include "vr_framestep.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_gunfx.hpp"
 #include "vr_gunvariants.hpp"
 #include "vr_adguns.hpp"
@@ -44,6 +46,7 @@
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -217,13 +220,14 @@ constexpr ModelId modelIds[] = {
     {"progs/v_revolver.mdl", WID_REVOLVER},
 };
 
-// Each shooter's last shot (the fire rate's budget): your hands, then the monsters' (the oldest given up).
+// Each shooter's last shot (the fire rate's budget): the monsters' and the other players' (the oldest given up). Your
+// hands' are in HandState.
 struct Shooter
 {
     int    key{-1};
     double last{-1.0};
 };
-constexpr int maxShooters = 18;
+constexpr int maxShooters = 16;
 Shooter       shooters[maxShooters];
 
 // Your hands: a shot due at the next frame, the barrel's heat.
@@ -231,29 +235,62 @@ struct HandState
 {
     bool      due{false};
     int       slot{-1};
-    float     heat{0.f};      // the barrel's heat, 0 cold .. 1 full (heatShot, heatCool)
-    float     peak{0.f};      // (its heat at its last shot: vr_debug_gunfx's "cold" line)
-    double    lastShot{-1.0}; // cl.time of its last shot (cooling waits a shot's interval after it)
-    float     wisps{0.f};     // the wisps owed (fractions carried)
-    float     vent{0.f};      // the nail pistol's vents still smoking, seconds (each shot adds)
-    float     exhaust{0.f};   // a rocket launcher's exhaust still smoking, seconds
-    float     ventOwed{0.f};  // (their puffs owed, fractions carried)
+    float     heat{0.f};       // the barrel's heat, 0 cold .. 1 full (heatShot, heatCool)
+    float     peak{0.f};       // (its heat at its last shot: vr_debug_gunfx's "cold" line)
+    double    lastShot{-1.0};  // cl.time of its last shot (cooling waits a shot's interval after it)
+    double    lastBurst{-1.0}; // cl.time its last shot's particles were made (the fire rate's budget: rateScale)
+    float     wisps{0.f};      // the wisps owed (fractions carried)
+    float     vent{0.f};       // the nail pistol's vents still smoking, seconds (each shot adds)
+    float     exhaust{0.f};    // a rocket launcher's exhaust still smoking, seconds
+    float     ventOwed{0.f};   // (their puffs owed, fractions carried)
     double    lastFrame{-1.0};
     bool      wet{false}; // quench2: its muzzle in water or slime at its last frame (a quench once per dip: quenchAt)
     int       wid{-1};    // the gun's weapon id, its muzzle last placed (a gun leaving the hand smoking: LooseGun)
     glm::vec3 muzzle{0.f};
 };
-// split19: each seat's (seat::Part::GunFx): your hands' shots due and barrels' heat.
+
+// A gun that left your hand still smoking (muzzlewisps::release): found on the prop it became (QC's thrown_weapon:
+// the same weapon's model, thrown or dropped) or in a holster, the nearest to where its muzzle was, within
+// kLooseSearch seconds; then followed (by entity number, or holster) while it is there.
+struct LooseGun
+{
+    int              slot{-1}; // its weapon settings (-1: none followed)
+    int              wid{-1};
+    double           since{-1.0}; // cl.time it left the hand
+    glm::vec3        last{0.f};   // its muzzle then, then as found last
+    int              ent{0};      // the prop's client entity (0: none)
+    int              holster{-1}; // ... or its holster (view::holsterGun's index)
+    view::ViewEntity prop;        // (the prop as drawn: muzzleOf's)
+};
+
+// Each seat's (seat::Part::GunFx): your hands' shots due and barrels' heat, the guns you let go still smoking.
 struct GunFxSeat
 {
     HandState hands[2];
+    LooseGun  loose[muzzlewisps::maxLoose];
 };
+[[nodiscard]] seat::Seat& here()
+{
+    return seat::current();
+}
+[[nodiscard]] GunFxSeat& fxOf(seat::Seat& s)
+{
+    return seat::part<GunFxSeat>(s, seat::Part::GunFx);
+}
 [[nodiscard]] GunFxSeat& fxHands()
 {
-    return seat::part<GunFxSeat>(seat::current(), seat::Part::GunFx);
+    return fxOf(here());
 }
 
-// The other players' barrels (syncfix5): heated by their shots (QVR_SVC_FIRED), cooling as yours (otherBarrelHeat).
+// A seat's guns' effects forgotten.
+void forget(seat::Seat& s)
+{
+    seat::resetPart<GunFxSeat>(s, seat::Part::GunFx);
+    muzzlewisps::forget(s);
+}
+
+// The other players' barrels (syncfix5): heated by their shots (QVR_SVC_FIRED), cooling as yours (otherBarrelHeat). Not
+// those of the players beside you in splitscreen: theirs are in their seats' HandState, whichever view asks.
 struct OtherHeat
 {
     int       slot{-1};
@@ -324,25 +361,35 @@ struct Tune
     return static_cast<int>(static_cast<float>(n) * za::max(k, 0.f) + 0.5f);
 }
 
-// The budget of a shot by `key`: 1 at a shot every 0.3 s or slower, down to 0.35 at the super nailgun's rate and faster.
-[[nodiscard]] float rateScale(int key)
+// When `key` (shot's shooter) last shot (cl.time; -1: not lately).
+[[nodiscard]] double& lastShotOf(int key)
 {
+    if (key >= 0 && key < 2)
+    {
+        return fxHands().hands[key].lastBurst;
+    }
     Shooter* s = &shooters[0];
     for (Shooter& o : shooters)
     {
         if (o.key == key)
         {
-            s = &o;
-            break;
+            return o.last;
         }
         if (o.last < s->last)
         {
             s = &o;
         }
     }
-    const double since = s->key == key && s->last >= 0.0 ? cl.time - s->last : 1.0;
-    s->key             = key;
-    s->last            = cl.time;
+    *s = Shooter{key};
+    return s->last;
+}
+
+// The budget of a shot by `key`: 1 at a shot every 0.3 s or slower, down to 0.35 at the super nailgun's rate and faster.
+[[nodiscard]] float rateScale(int key)
+{
+    double&      last  = lastShotOf(key);
+    const double since = last >= 0.0 ? cl.time - last : 1.0;
+    last               = cl.time;
     return za::clamp(static_cast<float>(since) / 0.3f, 0.35f, 1.f);
 }
 
@@ -1355,20 +1402,6 @@ void openBarrels(Muzzle& m, float deg, int hand)
     }
 }
 
-// A gun that left your hand still smoking (muzzlewisps::release): found on the prop it became (QC's thrown_weapon:
-// the same weapon's model, thrown or dropped) or in a holster, the nearest to where its muzzle was, within
-// kLooseSearch seconds; then followed (by entity number, or holster) while it is there.
-struct LooseGun
-{
-    int              slot{-1}; // its weapon settings (-1: none followed)
-    int              wid{-1};
-    double           since{-1.0}; // cl.time it left the hand
-    glm::vec3        last{0.f};   // its muzzle then, then as found last
-    int              ent{0};      // the prop's client entity (0: none)
-    int              holster{-1}; // ... or its holster (view::holsterGun's index)
-    view::ViewEntity prop;        // (the prop as drawn: muzzleOf's)
-};
-LooseGun         looseGuns[muzzlewisps::maxLoose];
 constexpr double kLooseSearch = 0.5;   // seconds a loose gun is looked for
 constexpr float  kLooseReach  = 160.f; // units from its muzzle's last place it may be found (a throw's first frames)
 
@@ -1414,7 +1447,7 @@ constexpr float  kLooseReach  = 160.f; // units from its muzzle's last place it 
     }
     float            best = kLooseReach * kLooseReach;
     view::ViewEntity ve;
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         if (!propOf(i, l.slot, ve))
         {
@@ -1452,17 +1485,17 @@ constexpr float  kLooseReach  = 160.f; // units from its muzzle's last place it 
     return l.ent > 0 ? &l.prop : l.holster >= 0 ? holsteredOf(l.holster, l.slot) : nullptr;
 }
 
-// Once a frame: the loose guns' wisps where the guns are now.
-void looseFrames()
+// Once a frame: `ctx`'s player's loose guns' wisps where the guns are now.
+void looseFrames(const SeatCtx& ctx)
 {
     for (int i = 0; i < muzzlewisps::maxLoose; i++)
     {
-        LooseGun& l = looseGuns[i];
+        LooseGun& l = fxOf(ctx.mutableSeat()).loose[i];
         if (l.slot < 0)
         {
             continue;
         }
-        if (!muzzlewisps::looseSmoking(i))
+        if (!muzzlewisps::looseSmoking(ctx, i))
         {
             l = LooseGun{}; // (spent: what it let go fades on)
             continue;
@@ -1474,7 +1507,7 @@ void looseFrames()
             continue; // (not found yet, or not drawn now: picked up, gone; its smoke stops, what it let go fades)
         }
         l.last = m.at;
-        muzzlewisps::looseFrame(i, wispGun(m, l.wid, l.slot));
+        muzzlewisps::looseFrame(ctx, i, wispGun(m, l.wid, l.slot));
         if (vr_debug_gunfx.value >= 2.f)
         {
             Con_Printf("gunfx wisps loose %d at %.1f %.1f %.1f on %.1f %.1f %.1f\n",
@@ -1580,13 +1613,26 @@ BarrelHeat otherBarrelHeat(int ent, int hand, int slot)
     {
         return b;
     }
-    OtherHeat& o = otherHeats[ent][hand];
-    coolOther(o);
-    if (o.slot != slot || o.heat <= 0.f)
+    if (const int s = seat::seatOfPlayer(ent); s >= 0)
     {
+        seat::withLocalSeat(s,
+                            [&](const SeatCtx& his)
+        {
+            const HandState& h = fxOf(his.mutableSeat()).hands[hand];
+            b.heat             = h.slot == slot ? h.heat : 0.f;
+        });
+    }
+    else
+    {
+        OtherHeat& o = otherHeats[ent][hand];
+        coolOther(o);
+        b.heat = o.slot == slot ? o.heat : 0.f;
+    }
+    if (b.heat <= 0.f)
+    {
+        b.heat = 0.f;
         return b;
     }
-    b.heat  = o.heat;
     b.share = za::clamp((b.heat - kHeatGlowFrom) / (1.f - kHeatGlowFrom), 0.f, 1.f);
     b.glow  = heatGlow(b.heat);
     b.color = glm::mix(glm::vec3{0.8f, 0.12f, 0.03f}, glm::vec3{1.f, 0.42f, 0.1f}, b.share); // (as yours: barrelHeat)
@@ -1652,9 +1698,10 @@ BarrelHeat barrelHeat(int hand, int slot)
     return b;
 }
 
-void handFrame(int hand, const view::ViewEntity& w, int slot)
+void handFrame(const SeatCtx& ctx, int hand, const view::ViewEntity& w, int slot)
 {
-    HandState&  h  = fxHands().hands[hand];
+    GunFxSeat&  fx = fxOf(ctx.mutableSeat());
+    HandState&  h  = fx.hands[hand];
     const float dt = h.lastFrame >= 0.0 ? za::clamp(static_cast<float>(cl.time - h.lastFrame), 0.f, 0.1f) : 0.f;
     h.lastFrame    = cl.time;
     if (slot != h.slot)
@@ -1662,9 +1709,9 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
         // The gun left the hand (thrown, dropped, holstered, another drawn) still smoking: its wisps go with it.
         if (h.slot >= 0 && h.wid >= 0)
         {
-            if (const int k = muzzlewisps::release(hand); k >= 0)
+            if (const int k = muzzlewisps::release(ctx, hand); k >= 0)
             {
-                LooseGun& l = looseGuns[k];
+                LooseGun& l = fx.loose[k];
                 l           = LooseGun{};
                 l.slot      = h.slot;
                 l.wid       = h.wid;
@@ -1683,7 +1730,7 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
     const bool due = h.due;
     h.due          = false;
     if (slot < 0 || !w.visible || !w.ent.model ||
-        (!due && h.heat <= 0.f && h.vent <= 0.f && h.exhaust <= 0.f && !muzzlewisps::smoking(hand)))
+        (!due && h.heat <= 0.f && h.vent <= 0.f && h.exhaust <= 0.f && !muzzlewisps::smoking(ctx, hand)))
     {
         return;
     }
@@ -1757,14 +1804,15 @@ void handFrame(int hand, const view::ViewEntity& w, int slot)
         const muzzlewisps::Gun gun = wispGun(m, wid, slot);
         (void)heatEffects(h, m, kind, slot, hand, wid, dt, wet, submerged);
         afterSmoke(h, m, wid, dt, submerged);
-        muzzlewisps::handFrame(hand, gun, due);
+        muzzlewisps::handFrame(ctx, hand, gun, due);
     }
 }
 
 namespace
 {
 // mpsync (his item 4): the other players' guns' wisps, once a frame: each gun that fired lately (otherHeats: his shots,
-// QVR_SVC_FIRED) where his copy draws it now, its smoke charged by his shots as yours by yours.
+// QVR_SVC_FIRED) where his copy draws it now, its smoke charged by his shots as yours by yours. (A player beside you in
+// splitscreen has his own guns' wisps, in every view.)
 void othersFrame()
 {
     if (!on(vr_gunfx_enemies))
@@ -1776,7 +1824,7 @@ void othersFrame()
         for (int hand = 0; hand < 2; hand++)
         {
             OtherHeat& o = otherHeats[ent][hand];
-            if (o.slot < 0 || (!o.wispDue && !muzzlewisps::otherSmoking(ent, hand)))
+            if (o.slot < 0 || (!o.wispDue && !muzzlewisps::otherSmoking(ent, hand)) || seat::seatOfPlayer(ent) >= 0)
             {
                 continue;
             }
@@ -1794,11 +1842,15 @@ void othersFrame()
 }
 } // namespace
 
-void looseFrame()
+void looseFrame(const SeatCtx& ctx, const WorldStep* world)
 {
-    if (on(vr_gunfx))
+    if (!on(vr_gunfx))
     {
-        looseFrames();
+        return;
+    }
+    looseFrames(ctx);
+    if (world)
+    {
         othersFrame();
     }
 }
@@ -1819,6 +1871,10 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
     {
         return;
     }
+    if (seat::seatOfPlayer(ent) >= 0)
+    {
+        return; // (splitscreen: his own seat makes them at his own gun, for every view: handFrame)
+    }
     const int wid = weaponIdOf(w.ent.model);
     Muzzle    m;
     if (kindOf(wid) == GunfxKind::None || !muzzleOf(w, slot, m))
@@ -1829,13 +1885,15 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
     {
         OtherHeat& o = otherHeats[ent][hand];
         coolOther(o);
+        // (splitscreen: another seat's client may have read this very shot, now)
+        const bool fed = CL_SeatFxRepeat() != 0 && o.lastShot == o.lastCool;
         if (o.slot != slot)
         {
             o      = OtherHeat{};
             o.slot = slot;
         }
         o.kind = kindOf(wid);
-        if (!muzzleWet(m.at)) // (quench2: as yours, a shot under water heats nothing)
+        if (!fed && !muzzleWet(m.at)) // (quench2: as yours, a shot under water heats nothing)
         {
             o.heat = za::min(o.heat + heatShot(o.kind, slot), 1.f);
         }
@@ -1883,7 +1941,7 @@ float shellTrail()
 static mem::Reset gunfxViewReset{"gunfx view",
                                  mem::ResetEvent::ClientState,
                                  mem::ResetPhase::State,
-                                 [] { fxHands() = GunFxSeat{}; }}; // seat-shared: registration
+                                 [] { forget(here()); }}; // seat-shared: registration
 
 void clear()
 {
@@ -1893,7 +1951,7 @@ void clear()
     }
     for (int i = 0; i < seat::maxSeats; i++) // (every seat's: split19)
     {
-        seat::resetPart<GunFxSeat>(seat::at(i), seat::Part::GunFx);
+        forget(seat::at(i));
     }
     for (auto& player : otherHeats)
     {
@@ -1901,10 +1959,6 @@ void clear()
         {
             o = OtherHeat{};
         }
-    }
-    for (LooseGun& l : looseGuns)
-    {
-        l = LooseGun{};
     }
     impacts::clear();
     muzzlewisps::clear();

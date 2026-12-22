@@ -39,7 +39,7 @@ game or every map, in the background (see [Relighting in the game](#relighting-i
 3. **ericw-tools 2.0.0-alpha11**, the tools that compute the light. The package has its `light.exe` in
    `quakevr\tools\ericw-tools\` (and the game can download it: see [Relighting in the game](#relighting-in-the-game)):
    pass that to `--light`. It is Quake VR's fork, 2.0.0-alpha11-qvr2 ([below](#quake-vrs-fork-of-light)): the same
-   light, and with bounced light (`--bright`) several times faster. Otherwise download
+   light, and with bounced light (the default) several times faster. Otherwise download
    `ericw-tools-2.0.0-alpha11-qvr2-win64.zip` (13.3 MB) from Quake VR's
    [support-files release](https://github.com/vittorioromeo/quakevr/releases/tag/assets-2026-11-17), or ericw-tools'
    own `ericw-tools-2.0.0-alpha11-win64.zip` from
@@ -179,7 +179,9 @@ If you write the paths as `--quake .` from inside the Quake folder, that works t
 | `--games id1 hipnotic rogue` | Which games' maps to relight (the default is all three). |
 | `--only e1m1 e1m2` | Only these maps, for trying things out. |
 | `--force` | Relight every map, even those that are up to date. |
-| `--bright` | A brighter look: some bounced light and weaker ambient occlusion (Quake VR's look before its tenth playtest round). |
+| `--bright` | Quake VR's look before its tenth playtest round: some bounced light, everything at full strength. |
+| `--lava-scale 1`, `--map-lights 1`, `--sunlight 1` | Lava's and slime's light, the mapper's own lights, and the sun: as the game's Lava (0.5), Map Lights (0.6) and Sunlight (0), the defaults. |
+| `--light-args "..."` | `light`'s own options for the look. The script's look until 2026-12-22 (darker corners, no bounced light): `--light-args "-extra4 -dirt -dirtscale 1.5 -dirtdepth 96 -lit" --lava-scale 1 --map-lights 1 --sunlight 1`. |
 | `--no-luma` | Don't use the HD textures' glow images to find what glows. |
 | `--light-texture-strength 1.5` | Every light from a texture (lamps, light panels, glowing buttons, lava) 1.5 times as bright. The default is 1.2, as the game's Light Textures. `--glow-scale` is the same. |
 | `--basedir <folder>` | Another folder the game reads (its own `-basedir`, with `id1`, `quakevr`...) for textures. Several are allowed. |
@@ -290,8 +292,8 @@ The settings:
 | Shadow Quality | `vr_relight_quality` (1) | Smooth (soft edges) or Fast (about four times quicker). |
 | See-Through Liquids | `vr_relight_seethrough` (1) | id's maps (Quake and the mission packs) get VisPatch's water visibility, so their water, slime, teleporters and lava can be see-through (how much: *Transparency*'s alphas). Off: their liquids stay opaque. Needs the VisPatch files: without them the row is dimmed, and its help says where to get them. |
 
-The game's defaults are not the relight script's: by default the script has no bounced light, ambient occlusion at 1.5,
-and the lava, map lights and sun at full strength, so its maps look darker in the corners and different from the game's.
+The relight script's defaults are the same since 2026-12-22, so a map looks the same whichever made it. Maps the script
+relit before have its old, moodier look; running it again relights them.
 *Defaults* puts the game's back. The console has the same: `vr_relight` (the map in play, or `vr_relight e1m2` for
 another one, which is not reloaded), `vr_relight_cancel`, `vr_relight_status`, `vr_relight_defaults`,
 `vr_relight_revert`.

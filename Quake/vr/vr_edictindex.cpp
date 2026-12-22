@@ -26,6 +26,7 @@
 #include "pr_comp.h"
 #include "progdefs.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "server.h"
 #include "console.h"
 #include "host.h"
@@ -63,7 +64,7 @@ struct WatchedFloat
     int         mask{}; // the bits indexed: those only QuakeC writes
     // Indexed as one bit, "not 0" (the engine's own loops: nextNonzero), instead of its bits; findflags() on it walks.
     bool nonzero{false};
-    // A string field (nonzero only): "not 0" is its string_t's (an int: read as a float, a small one is a denormal that
+    // A string or function field (nonzero only): "not 0" is its int's (read as a float, a small one is a denormal that
     // a flush-to-zero CPU reads as 0).
     bool text{false};
 };
@@ -96,6 +97,7 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_stick_kind", 1, true},   // the thrown blades stuck in things (vr_axestick.cpp serverFrame; setStickKind)
     {"vr_rigseq", 1, true, true}, // the Rig Studio sequences QuakeC asks for (a string; vr_rigseq.cpp serverFrame)
     {"vr_climb_ladder", 1, true}, // the ladders' volumes: every handhold search asks for them (vr_climb.cpp)
+    {"handtouch", 1, true, true}, // what a hand's touch does something to: each flatscreen player's button search
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
 using Mask              = za::U32; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
@@ -296,7 +298,7 @@ void setBit(za::U64* bits, int e, bool on)
         return s < sv.qcvm.stringssize;
     }
     const int slot = -1 - s;
-    return slot < sv.qcvm.numknownstrings && slot < static_cast<int>(watch.stableSlot.size()) &&
+    return slot < QCVM_PRIVATE(&sv.qcvm)->numknownstrings && slot < static_cast<int>(watch.stableSlot.size()) &&
            watch.stableSlot[slot] != 0;
 }
 
@@ -542,7 +544,8 @@ void VR_EdictIndex_ProgsLoaded()
                 break;
             }
         }
-        if (!def || (def->type & ~DEF_SAVEGLOBAL) != (w.text ? ev_string : ev_float))
+        const int type = def ? def->type & ~DEF_SAVEGLOBAL : ev_void;
+        if (w.text ? type != ev_string && type != ev_function : type != ev_float)
         {
             continue;
         }
@@ -1127,6 +1130,13 @@ int nextNonzero(int from, int field)
         }
     }
     return 0;
+}
+
+int nextAwake(int from, int end)
+{
+    const EdictIndex* ix = ready();
+    const int         e  = ix ? nextBit(ix->physActive.data(), from + 1, za::min(end, ix->maxEdicts)) : from + 1;
+    return e < end ? e : 0;
 }
 
 int nextFlagged(int from, int bits)

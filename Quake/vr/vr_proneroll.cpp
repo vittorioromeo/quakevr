@@ -7,7 +7,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "progs.h"
+#include "edict.h"
 #include "client.h"
 #include "vr_geom_closest.hpp"
 #include "vr_hands.hpp"

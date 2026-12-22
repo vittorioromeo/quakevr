@@ -26,6 +26,7 @@
 #include "vr_main.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_walltorch.hpp"
+#include "vr_entlists.hpp"
 
 namespace qvr::wetlights
 {
@@ -181,7 +182,7 @@ void followTorches(const float step)
     {
         l.wanted = !l.torch && l.entity < 0; // (here: whether there is a light at all)
     }
-    for (int i = 1; i < cl.num_entities; ++i)
+    for (const int i : entlists::here(ENTLIST_FIRE))
     {
         const entity_t& e = cl_entities[i];
         if (!walltorch::isStick(e) || e.msgtime != cl.mtime[0])

@@ -50,6 +50,7 @@
 #include "vr_units.hpp"
 #include "vr_verlet.hpp"
 #include "vr_view.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -307,9 +308,13 @@ void locate(Slot& c)
     if (!lying(c.entity))
     {
         c.entity = 0;
-        for (int n = 1; n < cl.num_entities && !c.entity; n++)
+        for (const int n : entlists::here(ENTLIST_MODEL))
         {
-            c.entity = lying(n) ? n : 0;
+            if (lying(n))
+            {
+                c.entity = n;
+                break;
+            }
         }
     }
     if (c.entity)

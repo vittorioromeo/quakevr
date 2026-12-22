@@ -3,7 +3,7 @@
 #include "common.h"
 #include "mathlib.h"
 #include "bspfile.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 #include "vr_physsound.hpp"
 #include "vr_debris.hpp"

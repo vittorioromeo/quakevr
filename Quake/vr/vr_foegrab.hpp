@@ -33,7 +33,7 @@
 
 #include <glm/vec3.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 
 #include "Zancle/String/String.hpp"
 #include "vr_api_phys.h"

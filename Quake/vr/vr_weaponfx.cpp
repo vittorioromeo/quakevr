@@ -1216,8 +1216,8 @@ void frame(const SeatStep&  own,
            view::ViewEntity (&enemies)[maxEnemyFlashes])
 {
     const int seat = own.ctx().index();
-    // Splitscreen: each seat places its own flashes; what is shared, and the guns' smoke and heat (vr_gunfx.cpp: one
-    // player's hands), runs with the world's step.
+    // Splitscreen: each seat has its own flashes and its own guns' smoke, sparks and heat (vr_gunfx.cpp); what is
+    // shared runs with the world's step.
     const bool runs = world != nullptr;
     QVR_PROFILE("weapon fx");
 
@@ -1277,11 +1277,8 @@ void frame(const SeatStep&  own,
         const view::ViewEntity& w    = weapons[hand];
         const int               slot = w.visible && w.ent.model ? weapons::slotForModel(w.ent.model) : -1;
         const adguns::FireFeel  feel = h.variant >= 0 ? adguns::fireFeel(h.variant) : adguns::FireFeel{};
-        if (runs)
-        {
-            gunfx::handFrame(hand, w, slot); // (its shot's sparks and smoke, its barrel's heat: vr_gunfx.cpp)
-        }
-        if (runs && h.burst)
+        gunfx::handFrame(own.ctx(), hand, w, slot); // (its shot's sparks and smoke, its barrel's heat: vr_gunfx.cpp)
+        if (h.burst)
         {
             h.burst = false;
             if (slot == h.slot && slot >= 0)
@@ -1349,11 +1346,8 @@ void frame(const SeatStep&  own,
               h.flashRoll,
               perUnit / weaponScale * za::max(weapons::value(slot, Key::FlashSize), 0.f) * feel.flash * h.flashJitter);
     }
-    if (runs)
-    {
-        gunfx::looseFrame();         // (guns that left a hand smoking: their wisps on the prop or in the holster)
-        lancecharge::frame(weapons); // (Dwell's Crystal Lance charging: yours and the other players')
-    }
+    gunfx::looseFrame(own.ctx(), world); // (guns that left a hand smoking: their wisps on the prop or in the holster)
+    lancecharge::frame(weapons);         // (Dwell's Crystal Lance charging: yours and the other players')
     model = view::viewModel(flashModelName);
 
     // The grunts'.

@@ -11,12 +11,33 @@ R_AddBModelPassCallsSplit -- QVR
 C4v (QUEST_OPTIMISATIONS.md 6zb): the pass's calls, after R_ResetBModelCalls (program). Split by surface (r_world_litsplit,
 the ES profile's vr_gl_world_unlit 2) with `program` the world's plain one: the world's unlit surfaces (and the brush
 entities unless a light touches one) with its form without the lights' loop, the lit ones with `program`, in one
-flush. Else every call with `program` (the lit commands too: the cull filled them).
+flush. Else every call with `program` (the lit commands too: the cull filled them). Split by the marks (R_WorldMarkSplit)
+with `program` the unlit world's: likewise, the unmarked faces and brush entities with its form without the marks' code.
 =============
 */
+static void R_AddBModelPassCallsSplit (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass, GLuint program);
+
+/*
+=============
+R_BModelMarked -- QVR
+
+Whether a mark can show on a batch of brush entities (instances filled from `baseinst` on): those that take the live ones
+(the boxes made in the game, the map's own entities carved as the world: retro[3]), or a baked page on one of its faces.
+=============
+*/
+static qboolean R_BModelMarked (const qmodel_t *model, int baseinst, int numinst)
+{
+	int i;
+	for (i = 0; i < numinst; i++)
+		if (bmodel_instances[baseinst + i].retro[3] > 0.f)
+			return true;
+	return VR_WorldModelMarked (model) != 0;
+}
+
 static void R_AddBModelPassCallsSplit (entity_t **ents, int count, textype_t texbegin, textype_t texend, brushpass_t pass, GLuint program)
 {
 	int dither, alphatest = pass == BP_ALPHATEST;
+	GLuint first = 0; // the program of the first part of a split (0: none), `program` the second's
 	if (r_world_litsplit >= 0 && (pass == BP_SOLID || pass == BP_ALPHATEST))
 	{
 		GLuint plain, unlit;
@@ -28,17 +49,25 @@ static void R_AddBModelPassCallsSplit (entity_t **ents, int count, textype_t tex
 			plain = program;
 			unlit = unlit ? GL_WorldBoughsProgram (0, dither, 1) : 0;
 		}
-		if (program == plain && unlit && num_bmodel_calls == 0)
-		{
-			bmodel_batch_program = unlit;
-			bmodel_lit_mode = 1;
-			R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
-			R_BModelCallsSegment (program);
-			bmodel_lit_mode = 2;
-			R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
-			bmodel_lit_mode = 0;
-			return;
-		}
+		if (program == plain)
+			first = unlit;
+	}
+	else if (r_litreuse.marksplit && pass == BP_SOLID) // the marks' (R_WorldMarkSplit)
+	{
+		dither = R_WorldDither ();
+		if (program == glprogs.world_unlit[dither][0] || program == glprogs.world_unlit_decal_retro[dither])
+			first = GL_WorldUnlitNoMarksProgram (dither);
+	}
+	if (first && num_bmodel_calls == 0)
+	{
+		bmodel_batch_program = first;
+		bmodel_lit_mode = 1;
+		R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
+		R_BModelCallsSegment (program);
+		bmodel_lit_mode = 2;
+		R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
+		bmodel_lit_mode = 0;
+		return;
 	}
 	R_AddBModelPassCalls (ents, count, texbegin, texend, pass);
 }

@@ -188,7 +188,7 @@ enum class Part
     // split19: the rest of the hands' and their weapons' drawn state.
     Lighter,     // pocket lighter controls and lid animation
     HandPose,    // vr_handpose.cpp: the hands' memories, walls and strikes, the frames' clock
-    GunFx,       // vr_gunfx.cpp: the hands' shots due and barrels' heat
+    GunFx,       // vr_gunfx.cpp: the hands' shots due and barrels' heat, the guns let go still smoking
     WeaponFx,    // vr_weaponfx.cpp: the hands' kicks, streams and flashes
     Weight,      // vr_weight.cpp: the hands' weights' springs, wrenches and held masses
     WeightEase,  // vr_weight.cpp: the weights' eased share
@@ -239,6 +239,8 @@ enum class Part
     TeleportBoth, // primary headset mock stick test
     TeleportSnap, // lazily allocated by vr_teleport_snap_test
     Teleport,     // vr_teleport.cpp: the aim held, where it lands
+    // gunfxseat:
+    MuzzleWisps, // vr_muzzlewisps.cpp: the smoke off the seat's own guns' barrels, in its hands and let go still smoking
     Count
 };
 
@@ -417,6 +419,7 @@ enum class SharedFx
     TorchSparks,
     HotBlades,    // a glowing blade lying about or flying: its embers and trail (key: the entity)
     DebrisTrails, // an explosion's chunks' fire trails (key: the entity)
+    LanceCharge,  // a Lance charging that is no local player's: its sparks and hum (key: the entity * 2 + the hand)
 };
 // Phase 8: the seat whose player is entity `ent` while seats are drawn in tiles (-1: none, or one seat).
 [[nodiscard]] int seatOfPlayer(int ent);

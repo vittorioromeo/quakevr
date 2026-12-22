@@ -239,6 +239,13 @@ void VR_EnemyShove_Play ()
 	// };
 }
 
+// Monster m shoves a player too close: its own shove, or any armed one's, the layer's (VR_AGP_Shove: id's knights have none
+// of their own). With its fists or a melee weapon it strikes instead (VR_EnemyShove_Check, VR_AG_ShoveClose).
+bool VR_EnemyShove_Can (Ent m)
+{
+	return m->th_vrshove || m->vr_ag != 0.0f;
+}
+
 // vr_enemyshove.qc:105
 float VR_EnemyShove_Check ()
 {
@@ -269,7 +276,7 @@ float VR_EnemyShove_Check ()
 	}
 	// if(!self.th_vrshove || self.vr_oblivious)
 	t1 = E (G->self)->vr_oblivious;
-	if ((!(E (G->self)->th_vrshove)) || t1)
+	if (!qc::VR_EnemyShove_Can (game::self ()) || t1)
 	{
 		// return FALSE; // (oblivious until hurt: it never shoves, however near you stand)
 		return 0.0f;

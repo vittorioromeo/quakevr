@@ -45,6 +45,7 @@
 #include "host.h"
 #include "vr_gravity.hpp"
 #include "vr_wind.hpp"
+#include "vr_entlists.hpp"
 #include "sys.h"
 
 namespace qvr::ambfx
@@ -753,7 +754,7 @@ void flamesAndBodies(const SeatCtx& seat, const Eyes& eyes, int k, float dt, flo
         {
             one(seat.statics()[i]);
         }
-        for (int i = 1; i < c.num_entities; ++i)
+        for (const int i : entlists::of(seat.entityLists(), ENTLIST_FIRE))
         {
             if (seat.entities()[i].msgtime == c.mtime[0])
             {

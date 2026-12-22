@@ -30,7 +30,7 @@
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"
@@ -63,6 +63,7 @@
 #include "vr_mem.hpp"
 #include "vr_selfshot.hpp"
 #include "vr_mpavatar.hpp"
+#include "vr_entlists.hpp"
 
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Remove.hpp"
@@ -3235,7 +3236,7 @@ void gearFrame()
             show(it->second, inHolster[stat]);
         }
     }
-    for (int num = 1; num < cl.num_entities; num++)
+    for (const int num : entlists::here(ENTLIST_MODEL))
     {
         const int weapon = entityWeapon(num);
         entity_t& e      = cl_entities[num];
@@ -3829,8 +3830,12 @@ void gibContacts(double now)
     const PlayerCapsules caps = playerCapsules(own);
     const glm::vec3      me   = originOf(cl_entities[cl.viewentity]);
     const int            carried[2]{cl.stats[protocol::STAT_QVR_CARRYOFF], cl.stats[protocol::STAT_QVR_CARRYMAIN]};
-    for (int i = 1; i < cl.num_entities && !caps.empty(); i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
+        if (caps.empty())
+        {
+            break;
+        }
         entity_t& e = cl_entities[i];
         if (!e.model || e.model->type != mod_alias || e.msgtime < cl.mtime[1] - 0.2 || i == carried[0] || i == carried[1])
         {

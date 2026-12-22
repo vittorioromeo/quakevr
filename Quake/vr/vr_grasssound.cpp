@@ -13,6 +13,7 @@
 #include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 #include "vr_treeboughs.hpp"
+#include "vr_entlists.hpp"
 
 #include <glm/geometric.hpp>
 #include <glm/vec2.hpp>
@@ -438,7 +439,7 @@ void othersFrame(const float dt, const double now)
     const float msgDt = za::max(static_cast<float>(cl.mtime[0] - cl.mtime[1]), 0.01f);
     // (the entities themselves, not the drawn list: that one holds the view's own models too, and is the last frame's
     // while the view is set up)
-    for (int num = 1; num < cl.num_entities; ++num)
+    for (const int num : entlists::here(ENTLIST_MODEL))
     {
         const entity_t* e = &cl_entities[num];
         if (num == cl.viewentity || !e->model || e->msgtime != cl.mtime[0] || e->model->type != mod_alias)

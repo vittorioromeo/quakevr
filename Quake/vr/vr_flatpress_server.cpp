@@ -23,6 +23,7 @@
 #include "server.h"
 #include "world.h"
 #include "console.h"
+#include "vr_edictindex.hpp"
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
 #include "vr_move.hpp"
@@ -77,7 +78,8 @@ namespace
     const float margin   = za::clamp(vr_flat_press_switch_margin.value, 0.f, 45.f);
     int         best     = 0;
     float       bestOff  = 1e9f;
-    for (int i = 1; i < qcvm->num_edicts; i++)
+    const int   touch    = progs::fields().handtouch;
+    for (int i = touch < 0 ? 0 : edictindex::nextNonzero(0, touch); i > 0; i = edictindex::nextNonzero(i, touch))
     {
         edict_t* e = EDICT_NUM(i);
         if (e->free || !progs::handButton(e) || vrOnly(e))

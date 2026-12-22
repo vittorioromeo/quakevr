@@ -1,6 +1,6 @@
 #pragma once
 #include "q_types.h"
-#include "progs.h"
+#include "edict.h"
 
 #include "Zancle/Base/SizeT.hpp"
 

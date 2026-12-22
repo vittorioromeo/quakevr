@@ -5,7 +5,7 @@
 #include "q_defs.h"
 #include "bspfile.h"
 #include "mathlib.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "world.h"
 #include "gl_model.h"

@@ -5,7 +5,7 @@
 // defined in vr_physics_water.cpp.
 #include <glm/vec3.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"

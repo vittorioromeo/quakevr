@@ -29,7 +29,7 @@
 #include "q_stdinc.h"
 #include "q_ctype.h"
 #include "client.h"
-#include "progs.h"
+#include "edict.h"
 #include "cmd.h"
 #include "common.h"
 #include "console.h"

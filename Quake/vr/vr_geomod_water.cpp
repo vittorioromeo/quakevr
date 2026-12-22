@@ -17,7 +17,7 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "console.h"
-#include "progs.h"
+#include "edict.h"
 #include "world.h"
 
 #include "gl_model.h"

@@ -1362,9 +1362,7 @@ so each seat's frame or pass overwrote or undid the other's.
   that seat's client) kicked and heated the other seat's gun in the same hand, and a seat with no gun in that hand forgot
   the other seat's kick every frame (seat 1's kick read 0 with seat 2's gun in the other hand). Each file's clear resets
   every seat's.
-- **Left shared on purpose**: the loose guns' smoke and the wisps (vr_muzzlewisps.cpp `hands`: hands 0-1 then the loose
-  guns, one table; the wisps are world effects both tiles draw; a seat's wisps follow that seat's muzzle while it holds the
-  gun, and both seats firing the same hand's gun at once can pull the wisps between the two muzzles), the hand shapes
+- **Left shared on purpose** (the loose guns' smoke and the wisps are each seat's since gunfxseat, ROUND28.md): the hand shapes
   (vr_handpose.cpp `shape`, rebuilt before each use), the model caches, the tracers and enemy flashes (world effects).
   Other per-hand entries still on the allowlist (vr_wounds.cpp's hand blood, vr_blowline.cpp, vr_bodyblood.cpp,
   vr_flamewobble.cpp, vr_view.cpp `handImpacts`/`unposedHands`, vr_teleport.cpp, vr_shock.cpp) are the next candidates.

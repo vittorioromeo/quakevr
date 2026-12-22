@@ -15,6 +15,7 @@
 #include "vr_surfheight.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_wounds.hpp"
+#include "vr_entlists.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "tunables/vr_tunables_gore.hpp"
@@ -839,7 +840,7 @@ void scanMovingBodies()
         }
         return false;
     };
-    for (int i = 1; i < cl.num_entities; i++)
+    for (const int i : entlists::here(ENTLIST_MODEL))
     {
         if (i == players[0].num)
         {

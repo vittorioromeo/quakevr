@@ -10,7 +10,7 @@
 #include <glm/geometric.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 
 #include "Zancle/Base/IntTypes.hpp"

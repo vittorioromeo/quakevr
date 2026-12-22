@@ -10,7 +10,7 @@
 // half of a body in a teleporter's gate that is out of the other one: whoever walks up there doesn't meet it.)
 
 #include "q_types.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "vr_api_phys.h"
 #include "vr_progs.hpp"

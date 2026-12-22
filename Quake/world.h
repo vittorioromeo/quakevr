@@ -25,7 +25,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 // QVR BEGIN: includes and C linkage (the quakedef.h split; C++ includers)
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 
 #ifdef __cplusplus

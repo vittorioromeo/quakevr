@@ -2439,19 +2439,18 @@ void idleAttachments(
 // back, facing the body's surface there (straight back without the body), turned by vr_grenade_pouch_pitch/yaw/roll
 // about where the hand reaches for it (the holsters' axes: out, up, and the body's right as "outwards"). Frame 0 full
 // (you have rockets), 1 empty (flat); lit up while a hand is at it, as a holster is.
-void setupPouch(const hands::State& s)
+// `gear`: where the pouches are (setupPouches).
+void setupPouch(const hands::State& s, qmodel_t* model, const body::PouchPlaces& gear)
 {
     view::ViewEntity& ve = entities().pouch;
-    // Dead: not drawn, as the holsters and the ammo pouch (body::gearHiddenForDeath).
-    qmodel_t* const model = body::pouchEnabled() && !body::gearHiddenForDeath() ? viewModel("progs/vrpouch.mdl") : nullptr;
     if (!model)
     {
         ve.visible = false;
         return;
     }
-    body::HolsterPlate plate;
-    const glm::vec3    pos = body::pouchPosition(s, &plate);
-    glm::vec3          fwd, right, up;
+    const body::HolsterPlate& plate = gear.pouchPlate;
+    const glm::vec3           pos   = gear.pouch;
+    glm::vec3                 fwd, right, up;
     hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, up);
     glm::vec3 out       = plate.out != glm::vec3{0.f} ? plate.out : -fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
@@ -3842,23 +3841,19 @@ bool placePrlItem(int hand, const glm::vec3& pos, const glm::vec3& rot)
 namespace
 {
 
-[[gnu::noinline]] void setupAmmoPouch(const SeatStep* own, const hands::State& s)
+[[gnu::noinline]] void setupAmmoPouch(const SeatStep* own, const hands::State& s, qmodel_t* model, const body::PouchPlaces& gear)
 {
     view::ViewEntity& ve = entities().ammoPouch;
-    // (Placed even when not drawn, vr_ammo_pouch_show 0: it still works where it is, pouch reloading too.)
-    qmodel_t* const model = body::ammoPouchEnabled() && !body::gearHiddenForDeath()
-                                ? viewModel("progs/vrpouch_ammo.mdl")
-                                : nullptr;
-    ammoPouchPlaced()     = false;
+    ammoPouchPlaced()    = false;
     if (!model)
     {
         ve.visible = false;
         setupAmmoPouchItems(ve, false);
         return;
     }
-    body::HolsterPlate plate;
-    const glm::vec3    pos = body::ammoPouchPosition(s, &plate);
-    glm::vec3          fwd, right, up;
+    const body::HolsterPlate& plate = gear.ammoPlate;
+    const glm::vec3           pos   = gear.ammoPouch;
+    glm::vec3                 fwd, right, up;
     hands::angleVectors({0.f, body::gearYaw(s), 0.f}, fwd, right, up);
     glm::vec3 out       = plate.out != glm::vec3{0.f} ? plate.out : fwd;
     glm::vec3 surfaceUp = plate.out != glm::vec3{0.f} ? plate.up : up;
@@ -3982,6 +3977,19 @@ namespace
                       0.1f * vr_ammo_pouch_counter_scale.value * k,
                       vr_weapon_screen.value != 0.f);
     }
+}
+
+// The two pouches on the belt, their places from one body solve. Dead: not drawn, as the holsters
+// (body::gearHiddenForDeath). The ammo pouch is placed even when not drawn (vr_ammo_pouch_show 0): it still works where
+// it is, pouch reloading too.
+void setupPouches(const SeatStep* own, const hands::State& s)
+{
+    const bool              hidden = body::gearHiddenForDeath();
+    qmodel_t* const         pouch  = body::pouchEnabled() && !hidden ? viewModel("progs/vrpouch.mdl") : nullptr;
+    qmodel_t* const         ammo = body::ammoPouchEnabled() && !hidden ? viewModel("progs/vrpouch_ammo.mdl") : nullptr;
+    const body::PouchPlaces gear = body::pouchPlaces(s, pouch != nullptr, ammo != nullptr);
+    setupPouch(s, pouch, gear);
+    setupAmmoPouch(own, s, ammo, gear);
 }
 
 // The rounds' box in the ammo pouch (view::ammoPouchRounds), in its model units (make_ammo_pouch.py: +x out of the
@@ -7418,8 +7426,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
                 entities().weapon[hand].ent.lerpflags |= LERP_RESETANIM;
             }
         }
-        setupPouch(s);
-        setupAmmoPouch(own, s);
+        setupPouches(own, s);
         setupPrlPair(s);
     }
     {

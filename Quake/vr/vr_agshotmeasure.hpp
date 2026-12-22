@@ -5,7 +5,7 @@
 #pragma once
 
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 
 #include <glm/vec3.hpp>
 
