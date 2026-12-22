@@ -103,6 +103,8 @@
 #include "Zancle/Base/GetArraySize.hpp"
 #include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Algorithm/Erase.hpp"
+#include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -508,8 +510,9 @@ void sweepWeaponInsts()
 // (B13c) A remote client's share of the broadcast of the frames he got no datagram (vr_net_sendhz), for his next one.
 struct HeldBroadcast
 {
-    za::U8 data[DATAGRAM_MTU]{};
-    int    size{0};
+    za::U8          data[DATAGRAM_MTU]{};
+    int             size{0};
+    za::Vector<int> flashes; // the entities that flashed (EF_MUZZLEFLASH, a frame long) in those frames: VR_HeldFlashes
 };
 seat::PerConnection<HeldBroadcast, seat::Replication::Authoritative> heldBroadcast{"heldBroadcast"};
 struct HeldCounts
@@ -1976,6 +1979,49 @@ extern "C" void VR_HoldBroadcast(client_t* client)
     h.size = buf.cursize;
 }
 
+// The muzzle flashes of the frames he got no datagram, noted at each one's end (VR_HoldFlashes) and shown again while
+// his next datagram's entities are written (VR_HeldFlashes on, then off).
+extern "C" void VR_HoldFlashes(client_t* client)
+{
+    HeldBroadcast& h = heldBroadcast.get(static_cast<int>(client - svs.clients));
+    progs::forEachEdict(1,
+                        [&](edict_t* e)
+    {
+        const int i = NUM_FOR_EDICT(e);
+        if ((static_cast<int>(e->v.effects) & EF_MUZZLEFLASH) != 0 &&
+            za::find(h.flashes.begin(), h.flashes.end(), i) == h.flashes.end())
+        {
+            h.flashes.pushBack(i);
+        }
+    });
+}
+
+extern "C" void VR_HeldFlashes(client_t* client, int on)
+{
+    za::Vector<int>& flashes = heldBroadcast.get(static_cast<int>(client - svs.clients)).flashes;
+    if (flashes.empty())
+    {
+        return;
+    }
+    if (on)
+    {
+        // (one flashing this frame too is sent and cleared as it is)
+        za::vectorEraseIf(flashes, [](const int i) {
+            return EDICT_NUM(i)->free || (static_cast<int>(EDICT_NUM(i)->v.effects) & EF_MUZZLEFLASH) != 0;
+        });
+        for (const int i : flashes)
+        {
+            EDICT_NUM(i)->v.effects = static_cast<float>(static_cast<int>(EDICT_NUM(i)->v.effects) | EF_MUZZLEFLASH);
+        }
+        return;
+    }
+    for (const int i : flashes)
+    {
+        EDICT_NUM(i)->v.effects = static_cast<float>(static_cast<int>(EDICT_NUM(i)->v.effects) & ~EF_MUZZLEFLASH);
+    }
+    flashes.clear();
+}
+
 extern "C" void VR_WriteHeldBroadcast(sizebuf_t* msg, client_t* client)
 {
     const int slot = static_cast<int>(client - svs.clients);
@@ -2005,6 +2051,7 @@ extern "C" void VR_ClearHeldBroadcast(int slot)
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
         heldBroadcast.get(slot).size = 0;
+        heldBroadcast.get(slot).flashes.clear();
     }
 }
 

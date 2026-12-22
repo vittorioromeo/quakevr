@@ -1361,7 +1361,11 @@ qboolean SV_SendClientDatagram (client_t *client)
 	VR_WriteHeldPlaces (&msg, client); // QVR: ... and where the server has what his hands hold (vr/vr_held.cpp, B27)
 
 	VR_ProfileBegin ("send entities"); // QVR: profile
+	// QVR BEGIN: with the muzzle flashes of the frames he got no datagram (vr_net_sendhz)
+	VR_HeldFlashes (client, 1);
 	SV_WriteEntitiesToClient (client->edict, &msg);
+	VR_HeldFlashes (client, 0);
+	// QVR END
 	VR_ProfileEnd (); // QVR
 	if (snap)
 		VR_SnapEnd (&msg); // QVR: ... with the avatars it sees, delta-coded against the one it acknowledged
@@ -1563,6 +1567,7 @@ static void SV_HoldClientDatagram (client_t *client)
 	VR_PortalAddPVS (pvs, org);
 	VR_NoteClientSight (client->edict, pvs, org);
 	VR_HoldBroadcast (client);
+	VR_HoldFlashes (client);
 }
 // QVR END
 

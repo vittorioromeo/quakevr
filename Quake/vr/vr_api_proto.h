@@ -139,6 +139,8 @@ extern "C"
     // or holds his share of the frame's broadcast for the next one (0: VR_HoldBroadcast; VR_WriteHeldBroadcast writes it).
     int  VR_SendsDatagramNow(struct client_s* client);
     void VR_HoldBroadcast(struct client_s* client);
+    void VR_HoldFlashes(struct client_s* client);         // ... and which entities' muzzles flashed in that frame;
+    void VR_HeldFlashes(struct client_s* client, int on); // set again round his next datagram's entities (1, then 0)
     void VR_WriteHeldBroadcast(struct sizebuf_s* msg, struct client_s* client);
     int  VR_HeldBroadcastBytes(int slot);
     void VR_ClearHeldBroadcast(int slot); // (a new connection's, a new map's: vr_netsnap.cpp serverReset)
