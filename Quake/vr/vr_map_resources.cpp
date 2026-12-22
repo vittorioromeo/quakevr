@@ -161,5 +161,5 @@ extern "C" int VR_AllowLatePrecache()
 
 extern "C" int VR_ArenaNoSave()
 {
-    return qvr::svstatus::local().onMap("vrarena");
+    return qvr::svstatus::local().onMap("vrarena") || qvr::svstatus::queries().arenaRuns();
 }

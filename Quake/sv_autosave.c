@@ -33,6 +33,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_game_settings.h"
 #include "vr/vr_api_progs.h"
 #include "vr/vr_api_content.h"
+#include "vr/vr_host_status.h" // QVR: VR_ArenaNoSave
 
 extern cvar_t sv_autosave, sv_autosave_interval;
 
@@ -60,7 +61,7 @@ void SV_CheckAutosave (void)
 
 	if (!VR_AutosaveAllowed (sv.name)) // QVR: none on Quake VR's own maps (the hub, the tutorial...: vr_continue.cpp)
 		return;
-	if (VR_RunIronman ()) // QVR: none in an Ironman run (its saves are refused: vr_runsetup.cpp)
+	if (VR_RunIronman () || VR_ArenaNoSave ()) // QVR: none in an Ironman run or an arena (its saves are refused: vr_runsetup.cpp)
 		return;
 	// QVR: none in Setup's preparation (-prepare, vr_prepare.cpp): it loads the newer campaigns' start maps, and their
 	// level-start autosaves made Continue offer a game the player never played.
