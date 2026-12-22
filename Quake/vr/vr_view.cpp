@@ -4345,9 +4345,10 @@ namespace
 // alike), never a frame behind or ahead of what is seen (NOTES.md vrfiringrange_2026-10-09_11-01-21). Not while posing
 // (the hands are moved for the view only). Then the debug drawing (vr_debug_gadget_button), as tested; with 3, each
 // frame, how far the zone is from the drawn gadget's screen and how far off the tap's old test at the frame's start was.
+// (Not for the desk seat beside the headset: it has no gadget, and its pass let go of the button the headset's held.)
 [[gnu::noinline]] void gadgetTouches(const hands::State& s, bool posingNow)
 {
-    if (oncePerFrame().gadgetTouches != host_framecount && !posingNow)
+    if (oncePerFrame().gadgetTouches != host_framecount && !posingNow && !seat::currentIsDesk())
     {
         oncePerFrame().gadgetTouches = host_framecount;
         touch::viewFrame(s); // the touchscreen (an app on the gadget: Doom), before the screen tap it overrides
