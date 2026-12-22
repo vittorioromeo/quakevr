@@ -1285,12 +1285,17 @@ void makeLevelBar()
     }
     else
     {
-        q_snprintf(v, sizeof(v), "%d/%d", cl.stats[STAT_MONSTERS], cl.stats[STAT_TOTALMONSTERS]);
+        const int* const stats = cl.stats;
+        q_snprintf(v, sizeof(v), "%d/%d", stats[STAT_MONSTERS], stats[STAT_TOTALMONSTERS]);
         addBarItem("KILLS", v);
-        q_snprintf(v, sizeof(v), "%d/%d", cl.stats[STAT_SECRETS], cl.stats[STAT_TOTALSECRETS]);
+        q_snprintf(v, sizeof(v), "%d/%d", stats[STAT_SECRETS], stats[STAT_TOTALSECRETS]);
         addBarItem("SECRETS", v);
-        q_snprintf(v, sizeof(v), "%d", static_cast<int>(Cvar_VariableValue("skill") + 0.5f));
-        addBarItem("SKILL", v);
+        // (The game's, not a guest's own setting; an older server doesn't say it: left out)
+        if (const int gameSkill = stats[protocol::STAT_QVR_SKILL]; gameSkill > 0)
+        {
+            q_snprintf(v, sizeof(v), "%d", gameSkill - 1);
+            addBarItem("SKILL", v);
+        }
     }
     const int secs = za::max(static_cast<int>(cl.time), 0);
     q_snprintf(v, sizeof(v), "%d:%02d", secs / 60, secs % 60);
