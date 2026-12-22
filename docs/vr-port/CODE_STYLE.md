@@ -51,6 +51,9 @@ clang-tidy checks to our first-party code", from Zancle's configurations). The t
   not `<windows.h>`, or declares the few functions it calls (as `vr_ao.cpp` does). New code includes the focused
   header (`q_limits.h`, `host.h`, `filelist.h`, `download.h`, ...) instead of quakedef.h where that is enough;
   `Misc/quakevr/includes/include_check.py <files>` (clang-include-cleaner) lists what a file includes and doesn't use.
+- The QuakeC VM's struct (`qcvm_t`, progs.h) reaches every game file, so an edit of it recompiles nearly everything. A
+  new field that only the VM's own files read goes in `qcvm_private_t` (`progs_private.h`: 9 includers), which lies
+  inside `qcvm_t` (`qcvm_priv->x`: no extra load); its size there is fixed with room to spare.
 - Include the narrowest header (the tables' headers are the hot ones: an edit of a table recompiles every file that
   includes its header): a cvar by name its area's `cvars/vr_cvars_<area>.hpp` (vr_cvars.hpp: all), a tuning constant
   by name its area's `tunables/vr_tunables_<area>.hpp` (vr_tunables.hpp: all, with the numbers), their type and

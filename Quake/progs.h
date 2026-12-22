@@ -96,12 +96,7 @@ typedef struct
 	dfunction_t	*f;
 } prstack_t;
 
-typedef struct prhashtable_s
-{
-	int			capacity;
-	const char	**strings;
-	int			*indices;
-} prhashtable_t;
+// QVR: was prhashtable_t (progs_private.h)
 
 struct pr_extfuncs_s
 {
@@ -177,6 +172,9 @@ typedef enum
 	QCEXT_COUNT,
 } qcextension_t;
 
+// QVR: the bytes kept in qcvm_t for the VM's private fields (progs_private.h: to add one there needs no change here)
+#define QCVM_PRIVATE_SIZE	8192
+
 typedef struct qcvm_s
 {
 	dprograms_t		*progs;
@@ -205,27 +203,16 @@ typedef struct qcvm_s
 	// QVR: server VM only
 	struct pr_extfields_s extfields;
 
-	qcextension_t	builtin_ext[MAX_BUILTINS];
-	uint32_t		warned_builtin[2][(MAX_BUILTINS + 31) / 32];
-	uint32_t		checked_ext[(QCEXT_COUNT + 31) / 32];
-	uint32_t		advertised_ext[(QCEXT_COUNT + 31) / 32];
+	void			*priv[QCVM_PRIVATE_SIZE / sizeof (void *)];	// QVR: was builtin_ext, warned_builtin, checked_ext, advertised_ext (qcvm_private_t)
 
 	//was static inside pr_edict
 	char			*strings;
 	int				stringssize;
-	const char		**knownstrings;
-	int				maxknownstrings;
-	int				numknownstrings;
-	const char		**firstfreeknownstring; // free list (singly linked)
-
-	unsigned char	*knownzone;
-	size_t			knownzonesize;
+	// QVR: was knownstrings and its counts, knownzone, knownzonesize (qcvm_private_t)
 
 	ddef_t			*globaldefs;
 
-	prhashtable_t	ht_fields;
-	prhashtable_t	ht_functions;
-	prhashtable_t	ht_globals;
+	// QVR: was ht_fields, ht_functions, ht_globals (qcvm_private_t)
 
 	//originally defined in pr_exec, but moved into the switchable qcvm struct
 #define	MAX_STACK_DEPTH		1024 /*was 64*/	/* was 32 */

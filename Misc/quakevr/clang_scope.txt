@@ -38,6 +38,7 @@
 + Quake/host.h
 + Quake/keys_seat.h
 + Quake/pr_bicore.h
++ Quake/progs_private.h
 + Quake/q_cbase.h
 + Quake/q_defs.h
 + Quake/q_endian.h
