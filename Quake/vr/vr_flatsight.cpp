@@ -1903,7 +1903,7 @@ void eachFound(WallFound& f, int h, F&& both)
         // Within a single frame, flatplay::poseHands runs up to 3x (frame start, move, view); reuse when the weapon
         // pose only shifted slightly (e.g. walk bob / sub-frame move) instead of re-tracing ~1,300 lines.
         return near3(a.head, b.head, 1.0f) && near3(a.pos, b.pos, 1.0f) && near3(a.playerOrigin, b.playerOrigin, 1.0f) &&
-               glm::dot(a.aim, b.aim) >= 0.9995f && za::abs(a.adsT - b.adsT) <= 0.02f;
+               near3(a.aim, b.aim, 0.0625f) && za::abs(a.adsT - b.adsT) <= 0.02f;
     }
     // Across frames above 120 Hz, reuse when the player and weapon are nearly stationary.
     if (realtime < lastTime || realtime - lastTime >= (1.0 / 120.0))
@@ -1912,10 +1912,9 @@ void eachFound(WallFound& f, int h, F&& both)
     }
     return near3(a.head, b.head, 0.0625f) && near3(a.pos, b.pos, 0.0625f) &&
            near3(a.playerOrigin, b.playerOrigin, 0.0625f) && near3(a.muzzle, b.muzzle, 0.0625f) &&
-           near3(a.viewAngles, b.viewAngles, 0.0625f) && near3(a.rot, b.rot, 0.0625f) &&
-           glm::dot(a.aim, b.aim) >= 0.9999f && za::abs(a.adsT - b.adsT) <= 0.01f &&
-           za::abs(a.wallOn - b.wallOn) <= 0.01f && za::abs(a.slide - b.slide) <= 0.01f &&
-           za::abs(a.tilt - b.tilt) <= 0.01f;
+           near3(a.viewAngles, b.viewAngles, 0.0625f) && near3(a.rot, b.rot, 0.0625f) && near3(a.aim, b.aim, 0.0625f) &&
+           za::abs(a.adsT - b.adsT) <= 0.01f && za::abs(a.wallOn - b.wallOn) <= 0.01f &&
+           za::abs(a.slide - b.slide) <= 0.01f && za::abs(a.tilt - b.tilt) <= 0.01f;
 }
 
 // What wallSearch found for this hand earlier in the frame from the same reads (WallMemo), else its search.
