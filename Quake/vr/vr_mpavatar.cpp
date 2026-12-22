@@ -1827,7 +1827,7 @@ void drawPowerups(int slot, int powerups)
 // The shipped settings' holsters as fillOwnHolsters gives them (a bot's, and anyone's who sent none: never the viewer's
 // own). vr_mp_holster_defaults compares yours with them (0 differ at the defaults) and prints them anew (its 1).
 constexpr int defaultHolsterCal[holsterCalCount] =
-    {356, -135, 98,  356,  135,  98,   -137, -388, 153,  -137, 388, 153, -23,  -253, 166, -23, 253, 166, // the places
+    {356, -135, 98,  356,  135,  98,   -137, -388, 153,  -137, 388, 153, -101, -253, 166, -101, 253, 166, // the places
      1,   -737, 676, 1000, 0,    -1,   264,                                         // the hips' plates
      1,   737,  676, 1000, 0,    -1,   264,  344,  -524, 779,  939, 191, -286, 134, // the uppers'
      344, 524,  779, 939,  -191, -286, 134};
