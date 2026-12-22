@@ -59,8 +59,9 @@ constexpr const char* testName       = "rigstudio_dazzle";
 constexpr const char* sweepName      = "dazzlesweep";
 constexpr int         stepFramesMost = 900; // frames a step may wait for its condition (a safety net: FAIL "timed out")
 constexpr float       subjectAhead   = 56.f; // units the subject stands ahead of you (the Dazzle Studio's)
-constexpr int kindCount = 6; // QC's VR_AM_* rows: grunt, enforcer, knight, death knight, AD's death guard, crossbow knight
-constexpr const char* kindLabels[kindCount] = {"Grunt", "Enforcer", "Knight", "Death Knight", "AD Death Guard", "AD Crossbow Knight"};
+constexpr int kindCount = 7; // QC's VR_AM_* rows: grunt, enforcer, knight, death knight, AD's death guard, crossbow knight, ogre
+constexpr const char* kindLabels[kindCount] =
+    {"Grunt", "Enforcer", "Knight", "Death Knight", "AD Death Guard", "AD Crossbow Knight", "Ogre"};
 // The Dazzle Shield key classes (agpose::dazzleClass's own): one key each per kind.
 constexpr int dazzleKeyClasses[] =
     {agpose::Gun, agpose::Pistol, agpose::Launcher, agpose::Melee, agpose::Fists, agpose::TwoGuns, agpose::TwoMelee};

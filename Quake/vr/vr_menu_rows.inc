@@ -2175,6 +2175,12 @@ QVR_TOGGLE(vr_agdknight,
            "Every death knight (hell knight) a map spawns is an armed humanoid holding his sword: swung, parried, "
            "disarmed, tugged and grabbed like the armed humanoids', dropped when he dies; at range he still casts "
            "his fireball volley. Off: the game's own death knights. Takes effect at the next map load (vr_agdknight).")
+QVR_TOGGLE(vr_agogre,
+           "Armed Ogres",
+           "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
+           "the other: it parries, can be disarmed, tugged and grabbed like the armed humanoids, takes up any weapon "
+           "lying about in its free hand, and drops what it holds when it dies. Off: the game's own ogres. Takes "
+           "effect at the next map load (vr_agogre).")
 QVR_SLIDER(
     vr_agdknight_cast_cooldown,
     "Armed Death Knights: Gun Cast Cooldown",

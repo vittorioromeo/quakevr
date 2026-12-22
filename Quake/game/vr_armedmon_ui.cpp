@@ -1,6 +1,8 @@
 // vr_armedmon_ui.cpp -- the game code of QuakeC's vr_armedmon_ui.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
+#include "../vr/cvars/vr_cvars_misc_a.hpp"
 #include "decls/vr.h"
 #include "decls/dwell.h"
 #include "decls/vr_ad.h"
@@ -62,6 +64,10 @@ float VR_AM_UiCount ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiCount);
 	float ternary, ternary_77500, t0;
+	if (qvr::vr_agogre.value != 0.0f)
+	{
+		return armed::rows; // (the ogre: the last row; every one before it listed too)
+	}
 	// if(cvar_hget(cvarh_vr_agdknight) && cvar_hget(cvarh_vr_agknight) && cvar_hget(cvarh_vr_ad_mounted))
 	t0 = qbi::cvar_hget (G->cvarh_vr_agdknight);
 	if (t0 != 0.0f)
@@ -71,7 +77,7 @@ float VR_AM_UiCount ()
 	if ((t0 && F (OFS_RETURN)) && qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 	{
 		// return VR_AM_ROWS; // (AD's armed death guard and crossbow knight too)
-		return G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		return armed::rows;
 	}
 	// return cvar_hget(cvarh_vr_agdknight) ? VR_AM_COUNT : cvar_hget(cvarh_vr_agknight) ? VR_AM_DKNIGHT : VR_AM_GUN_KINDS;
 	t0 = qbi::cvar_hget (G->cvarh_vr_agdknight) != 0.0f;
@@ -100,6 +106,10 @@ Str VR_AM_UiKindName (float k)
 	const FnFrame frame (fnum::VR_AM_UiKindName);
 	// string(float k) VR_AM_UiKindName = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row (k);
+	if (G->vr_am_kind != k)
+	{
+		return game::Str::engine (k == 4.0f ? "Death Guard (needs AD)" : "Crossbow Knight (needs AD)"); // (the knight stands in)
+	}
 	return G->vr_am_name;
 }
 

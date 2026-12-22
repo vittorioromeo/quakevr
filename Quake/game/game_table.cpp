@@ -25253,6 +25253,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_DoorBit_Setup", &qct::VR_DoorBit_Setup}, // (doorgrab: the engine's vr_geomoddoors.cpp sets a piece up by it)
 	{"VR_FoeGrab_ShoveKeys", &qct::VR_FoeGrab_ShoveKeys}, // (foeshove2: the engine's shoveOffStep asks it)
 	{"worldtext_hsetlook", nullptr, 0}, // (hubtext)
+	{"monster_vr_ogre", &qct::monster_vr_ogre},
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},

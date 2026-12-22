@@ -137,6 +137,7 @@ constexpr presetcore::Row rows[] = {
     {&vr_agrunt_repl,                   {"0",     "0",   D}}, // armed grunts and enforcers
     {&vr_agknight,                      {"0",     "0",   D}}, // armed knights
     {&vr_agdknight,                     {"0",     "0",   D}}, // armed death knights
+    {&vr_agogre,                        {"0",     "0",   D}}, // armed ogres
     {&vr_grunt_burst,                   {"0",     "0",   D}}, // grunts' 3-round bursts (0: id's shotgun)
     {&vr_enemy_drops,                   {"2",     "2",   D}}, // monsters drop their weapons (2: never)
     {&vr_enemy_held_drops,              {"0",     D,     D}}, // a dying monster's own weapon to take (0: scenery)

@@ -1,5 +1,7 @@
 // vr_flatmove.cpp -- flatscreen play's slide and lean (vr_flatmove.hpp; docs/vr-port/FLATPLAY.md, "Sliding" and "Leaning").
 
+#include "vr_agcam.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_posture_queries.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_local_motion_client.hpp"
@@ -5100,6 +5102,10 @@ extern "C" void VR_FlatViewLean(float* vieworg, float* viewangles)
 {
     flatmove::SeenView& seen = flatmove::seatView().seen;
     seen.roll                = 0.f;
+    if (vr_agcam.value != 0.f && agcam::view(flatmove::motionSeat(), vieworg, viewangles))
+    {
+        return; // (the debug camera round an armed humanoid)
+    }
     if (!flatplay::active() || chase_active.value)
     {
         return;

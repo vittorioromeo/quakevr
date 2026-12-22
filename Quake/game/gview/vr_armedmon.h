@@ -16,8 +16,7 @@ struct qgv_vr_armedmon
 	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
 	int _620[13];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[831];
+	int _634[832];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[87];
 	float cvarh_vr_agknight_ranged_pickup; // 1554
@@ -27,7 +26,9 @@ struct qgv_vr_armedmon
 	float cvarh_vr_run_rangedknights; // 3400
 	int _3401[2113];
 	game::Fn SUB_Null; // 5514
-	int _5515[13357];
+	int _5515[11251];
+	game::Fn monster_ogre; // 16766
+	int _16767[2105];
 	game::Fn monster_enforcer; // 18872
 	int _18873[190];
 	game::Fn hknight_magicc1; // 19063

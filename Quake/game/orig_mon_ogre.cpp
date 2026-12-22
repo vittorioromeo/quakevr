@@ -280,7 +280,7 @@ void OgreGrenadeTouch ()
 }
 
 // orig_mon_ogre.qc:93
-void OgreGrenadeAim (Ent self, Ent missile)
+void OgreGrenadeAim (Ent self, Ent missile, glm::vec3 from)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::OgreGrenadeAim);
@@ -289,7 +289,7 @@ void OgreGrenadeAim (Ent self, Ent missile)
 	glm::vec3 trajectory, nozdistancedelta, v0;
 	// trajectory = VR_AI_Origin(self.enemy) - self.origin;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
-	trajectory = QV (OFS_RETURN) - self->origin;
+	trajectory = QV (OFS_RETURN) - from;
 	// missile.velocity = normalize(trajectory);
 	missile.set (&qfields::velocity, qbi::normalize (trajectory));
 	// if(VR_IsHoneyMarksman(self))
@@ -349,7 +349,7 @@ void OgreGrenadeAim (Ent self, Ent missile)
 		// missile.velocity_z = 200;
 		QSETF (missile, fld::velocity_z, 359192, 200.0f);
 		// VR_Lob_Aim(missile, self.origin); // QVR: at the enemy's height (vr_ogre_aim_height)
-		qc::VR_Lob_Aim (self, missile, self->origin);
+		qc::VR_Lob_Aim (self, missile, from);
 		// missile.velocity = MG3_OgreBurstVelocity(missile.velocity); // QVR: Dawn of the Machine's Bloody Nightmare burst
 		missile.set (&qfields::velocity, qc::MG3_OgreBurstVelocity (self, E (missile)->velocity));
 		// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
@@ -365,8 +365,12 @@ void OgreFireGrenade (Ent self)
 	const FnFrame frame (fnum::OgreFireGrenade);
 	float vol, t0;
 	int missile, t1;
+	// (VR: an armed one's leave its launcher's muzzle, VR_AGR_NativeShot; any other's its middle, as id's)
+	const glm::vec3 from = G->vr_agr_native_fire != 0.0f && qvne (G->vr_agr_native_from, glm::vec3 (0.0f))
+	                           ? G->vr_agr_native_from
+	                           : self->origin;
 	// if(!VR_AI_ShotReady(self.origin)) { return; }
-	t0 = qc::VR_AI_ShotReady (self, self->origin);
+	t0 = qc::VR_AI_ShotReady (self, from);
 	if (!QI (t0))
 	{
 		return;
@@ -389,7 +393,7 @@ void OgreFireGrenade (Ent self)
 	// missile.classname = "ogre_grenade";
 	Ent (missile).set (&qfields::classname, qstr::ogre_grenade);
 	// OgreGrenadeAim(missile);
-	qc::OgreGrenadeAim (self, Ent (missile));
+	qc::OgreGrenadeAim (self, Ent (missile), from);
 	// if(VR_IsHoneyMarksman(self))
 	t0 = qc::VR_IsHoneyMarksman (self) != 0.0f;
 	if (QI (t0))
@@ -436,7 +440,7 @@ void OgreFireGrenade (Ent self)
 		// setsize(missile, '0 0 0', '0 0 0');
 		bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 		// setorigin(missile, self.origin);
-		bi::setorigin (Ent (missile), self->origin);
+		bi::setorigin (Ent (missile), from);
 		// missile.classname = "MultiGrenade";
 		Ent (missile).set (&qfields::classname, qstr::multigrenade);
 		// VR_Grenade_Make(missile, MultiGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
@@ -456,7 +460,7 @@ void OgreFireGrenade (Ent self)
 	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(missile, self.origin);
-	bi::setorigin (Ent (missile), self->origin);
+	bi::setorigin (Ent (missile), from);
 	// VR_Grenade_Make(missile, OgreGrenadeExplode, missile.nextthink - time, FALSE); // QVR: a physics object you can catch (vr_grenade_catch)
 	qc::VR_Grenade_Make (Ent (missile), G->OgreGrenadeExplode, E (missile)->nextthink - G->time, G->cVR_OffHand);
 	// };
@@ -853,6 +857,11 @@ void ogre_run1 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ogre_run1);
 	bool t0;
+	if (game::self ()->vr_ag != 0.0f)
+	{
+		QCALLD (game::self ()->th_run); // VR: an armed one's run is its layer's (after its pains)
+		return;
+	}
 	// void() ogre_run1    =[    $run1,        ogre_run2    ] {ai_run(9);
 	game::self ().state (25.0f, G->ogre_run2);
 	qc::ai_run (9.0f);
@@ -1863,6 +1872,10 @@ void OgreDrop ()
 	const FnFrame frame (fnum::OgreDrop);
 	const Ent self = game::self ();
 	int entPlayer, t0;
+	if (qc::VR_AG_SoldierDrop (self) != 0.0f)
+	{
+		return; // (VR: an armed one's rounds, in the pack it wears)
+	}
 	// entPlayer = FindEntPlayerForDrop();
 	entPlayer = qc::FindEntPlayerForDrop ().ofs ();
 	// self.solid = SOLID_NOT;
@@ -2204,7 +2217,10 @@ void ogre_die ()
 	const Ent self = game::self ();
 	float t0;
 	// VR_DropOgreChainsaw();
-	qc::VR_DropOgreChainsaw (self);
+	if (qc::VR_AG_Dying () == 0.0f) // (VR: an armed one drops what it holds)
+	{
+		qc::VR_DropOgreChainsaw (self);
+	}
 	// ogre_crown_die();
 	qc::ogre_crown_die (self);
 	// if(self.health < -80)
@@ -2416,6 +2432,10 @@ void monster_ogre (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ogre);
 	float t0;
+	if (qc::VR_AKN_Replace () != 0.0f)
+	{
+		return; // VR: its armed version, its chainsaw and its launcher in its hands (vr_agogre: vr_armedrepl.cpp)
+	}
 	// if(VR_SF_SpawnInhibited()) return;
 	t0 = qc::VR_SF_SpawnInhibited (self) != 0.0f;
 	if (QI (t0))
@@ -2448,7 +2468,7 @@ void OgreGrenadeTouch ()
 void OgreGrenadeAim ()
 {
 	float* const qg = qcvm->globals;
-	qc::OgreGrenadeAim (game::self (), Ent (I (OFS_PARM0)));
+	qc::OgreGrenadeAim (game::self (), Ent (I (OFS_PARM0)), game::self ()->origin);
 	QCPP_DONEG ();
 }
 void OgreFireGrenade ()

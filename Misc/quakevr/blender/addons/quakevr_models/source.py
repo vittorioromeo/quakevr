@@ -65,7 +65,8 @@ for _n in ("grenade", "mervup", "proxbomb"):
     SPECS[_n + ".mdl"] = {"post": ("make_grenade_skins", "grenade_skins")}
 # Models made from another's exported model by a generator's code ("derived", as the super shotgun's open halves): the
 # armed monsters without their own weapon (make_vrgrunt.py), the explosion's molten debris (make_explosion_debris.py).
-for _n, _d in (("soldier", "vrgrunt"), ("enforcer", "vrenforcer"), ("knight", "vrknight"), ("hknight", "vrhknight")):
+for _n, _d in (("soldier", "vrgrunt"), ("enforcer", "vrenforcer"), ("knight", "vrknight"), ("hknight", "vrhknight"),
+               ("ogre", "vrogre")):
     SPECS[_n + ".mdl"] = {"derived": ("make_vrgrunt", (_d + ".mdl",))}
 SPECS["vr_rock1.mdl"] = {"derived": ("make_explosion_debris", ("vr_explosion_debris.mdl",))}
 

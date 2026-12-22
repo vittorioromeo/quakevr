@@ -3399,7 +3399,8 @@ constexpr float fistHeldApart = 3.f;
 // same for both hands on every model: the grunt, the enforcer and the death knight; not the knight, nor AD's two, one
 // body; the crossbow knight's left the other way from the death guard's: his arms' bones retargeted, adrigs2, so its
 // hinge leans the other way). A new model: false, then Rig Studio's Seed from Hotspot shows which way its fist closes.
-constexpr bool fistThumbFlipped[][2] = {{true, true}, {true, true}, {false, false}, {true, true}, {false, false}, {false, true}};
+constexpr bool fistThumbFlipped[][2] =
+    {{true, true}, {true, true}, {false, false}, {true, true}, {false, false}, {false, true}, {false, false}};
 
 // Hand `side`'s rest frame from its elbow's hinge (restHand's: x from the wrist to the hand's middle, y the hinge
 // square to it), as columns.

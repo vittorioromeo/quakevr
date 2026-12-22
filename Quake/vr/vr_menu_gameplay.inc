@@ -642,6 +642,7 @@ void armedGripsDragMode()
         row(opt::vr_agrunt_repl),
         row(opt::vr_agknight),
         row(opt::vr_agdknight),
+        row(opt::vr_agogre),
         row(opt::vr_agdknight_cast_cooldown),
         row(opt::vr_agknight_ranged_pickup),
         header("Weapon Variety (on top)"),

@@ -253,7 +253,7 @@ client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_m
 # Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
 shared process vr/vr_modelmetadata vr/vr_derived_models vr/vr_client_view_sink
 client local vr/vr_client_view_attach
-shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
+shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest vr/vr_agonesaw
 shared stateless vr/vr_monstermods
 shared process vr/vr_music
 client local vr/vr_motion_child vr/vr_normalmaps vr/vr_obs vr/vr_painknock
@@ -305,7 +305,7 @@ server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
 server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
 client local vr/vr_agarmor_check
-client local vr/vr_aggrip_view
+client local vr/vr_aggrip_view vr/vr_agcam
 shared process vr/vr_agholds
 shared process vr/vr_aggrip vr/vr_mgroup_data
 shared process vr/vr_agoffgrip

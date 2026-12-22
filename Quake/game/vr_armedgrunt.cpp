@@ -1,6 +1,8 @@
 // vr_armedgrunt.cpp -- the game code of QuakeC's vr_armedgrunt.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
+#include "vr/vr_agonesaw.hpp"
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_hitreact.hpp" // (drawnWeaponVel: the grab)
@@ -217,6 +219,7 @@ constexpr int monster_vr_knight = 20058;
 constexpr int monster_vr_dguard = 20059;
 constexpr int monster_vr_dcrossbow = 20060;
 constexpr int monster_vr_hknight = 20061;
+constexpr int monster_vr_ogre = 25227;
 constexpr int VR_AM_Spawn = 20062;
 constexpr int VR_AM_ArmAll = 20063;
 } // namespace fnum
@@ -2865,12 +2868,22 @@ float VR_AG_DualGuns (Ent g_)
 	return QF (t0) && t1;
 }
 
+// Row `kind` holds the chainsaw and the drill in its right hand alone (vr_agonesaw.hpp: the ogre).
+bool VR_AM_OneSaw (float kind)
+{
+	return qvr::onesaw::oneHanded (static_cast<int> (qc::VR_AM_PoseKind (kind)));
+}
+
 // vr_armedgrunt.qc:1102
 float VR_AG_PairsFor (Ent g_, float w1, float f1, float w2, float f2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_PairsFor);
 	float t0, t1, t2;
+	if (qc::VR_AM_OneSaw (E (g_)->vr_ag_kind) && ((w1 == armed::chainsaw) != (w2 == armed::chainsaw)))
+	{
+		return G->TRUE_; // (the ogre: its chainsaw or its drill in one hand, any other weapon in the other)
+	}
 	// if(VR_AG_Pairs(w1, f1, w2, f2))
 	t0 = qc::VR_AG_Pairs (w1, f1, w2, f2) != 0.0f;
 	if (QI (t0))
@@ -3027,8 +3040,19 @@ float VR_AG_ArmLeft (Ent g_, float wid, float flags, Ent inst)
 	E (g_)->vr_ag_prop2.set (&qfields::vr_ag_left, 1.0f);
 	// g.vr_ag_prop.vr_ag_left = 0;
 	E (g_)->vr_ag_prop.set (&qfields::vr_ag_left, 0.0f);
+	const float mainWid = E (g_)->vr_ag_wid;
+	const bool sawPair = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind) &&
+	                     ((wid == armed::chainsaw) != (mainWid == armed::chainsaw));
+	if (sawPair)
+	{
+		// (its saw always in its right hand; with a gun in the other it fights as a gun and an axe: VR_AGR_GunAxe)
+		const float other = wid == armed::chainsaw ? mainWid : wid;
+		g_.set (&qfields::vr_ag_gunaxe, qc::VR_AG_Class (other) != armed::classMelee ? 1.0f : 0.0f);
+		E (g_)->vr_ag_prop2.set (&qfields::vr_ag_left, wid == armed::chainsaw ? 0.0f : 1.0f);
+		E (g_)->vr_ag_prop.set (&qfields::vr_ag_left, wid == armed::chainsaw ? 1.0f : 0.0f);
+	}
 	// if(g.vr_ag_gunaxe && VR_AG_Class(wid) != VR_AG_CLASS_MELEE && VR_AG_Class(g.vr_ag_wid) == VR_AG_CLASS_MELEE)
-	t0 = QI (E (g_)->vr_ag_gunaxe);
+	t0 = QI (!sawPair && E (g_)->vr_ag_gunaxe != 0.0f ? 1.0f : 0.0f);
 	t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
@@ -9038,6 +9062,46 @@ void monster_vr_hknight ()
 	// };
 }
 
+/*QUAKED monster_vr_ogre (1 0 0) (-32 -32 -24) (32 32 64) Ambush
+An armed ogre: an ogre with its chainsaw in its right hand alone and any other weapon in its left.
+"weapon": its weapon (14 the chainsaw, the default; 107 the drill; any weapon as monster_vr_grunt's; -1 its fists).
+"weapon2": its left hand's (unset with the default: its own grenade launcher; any weapon beside the chainsaw or the
+drill; -1 none). "weaponflags", "weaponflags2" as monster_vr_grunt's.
+*/
+// vr_armedgrunt.qc:3540
+void monster_vr_ogre ()
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::monster_vr_ogre);
+	const Ent self = game::self ();
+	const bool own = self->weapon == 0.0f && self->weapon2 == 0.0f;
+	if (self->weapon == 0.0f)
+	{
+		self.set (&qfields::weapon, armed::chainsaw);
+	}
+	if (own)
+	{
+		self.set (&qfields::weapon2, armed::grenadeLauncher);
+	}
+	qc::VR_AM_Spawn (armed::ogre);
+	if (own)
+	{
+		qc::VR_AM_OgreOwn (self);
+	}
+}
+
+// Armed ogre g's launcher made its own: it fires id's ogre's grenades, as many as it likes (VR_AGR_NativeShot).
+void VR_AM_OgreOwn (Ent g_)
+{
+	for (const Ent p : {Ent (E (g_)->vr_ag_prop), Ent (E (g_)->vr_ag_prop2)})
+	{
+		if (p && E (p)->weapon == armed::grenadeLauncher)
+		{
+			p.set (&qfields::vr_ag_native, 1.0f);
+		}
+	}
+}
+
 // vr_armedgrunt.qc:3542
 void VR_AM_Spawn (float kind)
 {
@@ -10355,6 +10419,12 @@ void monster_vr_hknight ()
 {
 	float* const qg = qcvm->globals;
 	qc::monster_vr_hknight ();
+	QCPP_DONEG ();
+}
+void monster_vr_ogre ()
+{
+	float* const qg = qcvm->globals;
+	qc::monster_vr_ogre ();
 	QCPP_DONEG ();
 }
 void VR_AM_Spawn ()

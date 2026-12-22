@@ -136,6 +136,26 @@ const ArmedRig armedRigs[] = {
      {{0.8973f, 0.3567f, -0.2089f, 0.1548f}, {1.f, 0.f, 0.f, 0.f}},
      {{2.5f, -7.4f, 17.2f, 6.52f, 11.08f}, {2.5f, 10.1f, 16.7f, 6.41f, 11.21f}},
      4.f},
+    // (the ogre, vr_agogre: his grenade launcher 382..415, his chainsaw 416..496, its motor's back 451/456, its bar's
+    // tip 418/430, its sides 445/447 the roll; his fist 371, 368, 381 (0.6-1.2 units still in the saw's space over his
+    // living frames); the chest's front 176; his own pose kind, agpose::ogre)
+    {modelmeta::Id::VrOgre,
+     497,
+     {371, 368, 381},
+     {{382, 496}},
+     1,
+     {451, 456},
+     {418, 430},
+     445,
+     447,
+     "upperarm_r",
+     "forearm_r",
+     "upperarm_l",
+     "forearm_l",
+     176,
+     1.f,
+     0.5f,
+     0.f},
 };
 
 // The kind whose pose keys and grips row `a` takes (agpose, aggrip).

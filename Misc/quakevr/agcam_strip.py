@@ -1,0 +1,91 @@
+"""agcam_strip.py <tree name> <scene> <out.png> [--yaws 0,-90] [--from 120] [--n 10] [--every 7] [--pre "<commands>"]
+        [--ent 0] [--dist 110] [--height 14] [--look 8] [--crop 330x400] [--cols 0] [--arm "<command>"] [--at 0,3,5]
+
+Strips of an armed humanoid's motion from any side (ogrearmed): runs the scene (quakevr/scenarios/<scene>.txt) hidden in
+the kit's runner (run.sh, flat-screen, 72 fixed frames a second), waits --from frames, runs --pre, then takes --n
+pictures every --every frames with vr_agcam's camera round the humanoid, from each of --yaws (0 its front, 90 its left,
+-90 its right) in turn, and lays them out: a row a side, time left to right. --arm: a command run right before the
+first picture (an attack begun). Prints the log's errors.
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+from PIL import Image, ImageDraw
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TREE = os.path.normpath(os.path.join(HERE, '..', '..'))
+KIT = 'C:/OHWorkspace/qvr-kit'
+BASH = 'C:/Program Files/Git/bin/bash.exe'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('name')
+    ap.add_argument('scene')
+    ap.add_argument('out')
+    ap.add_argument('--yaws', default='0,-90')
+    ap.add_argument('--from', dest='start', type=int, default=120)
+    ap.add_argument('--n', type=int, default=10)
+    ap.add_argument('--every', type=int, default=7)
+    ap.add_argument('--pre', default='')
+    ap.add_argument('--arm', default='')
+    ap.add_argument('--ent', type=int, default=0)
+    ap.add_argument('--dist', type=float, default=110)
+    ap.add_argument('--height', type=float, default=14)
+    ap.add_argument('--look', type=float, default=8)
+    ap.add_argument('--crop', default='330x400')
+    ap.add_argument('--cols', type=int, default=0)
+    ap.add_argument('--filter', default='')
+    a = ap.parse_args()
+    yaws = [float(y) for y in a.yaws.split(',')]
+    cmds = ['vr_scenario_hint_time 0', 'crosshair 0', 'vr_scenario ' + a.scene, 'wait%d' % a.start, 'viewsize 130', 'vr_agcam 1',
+            'vr_agcam_ent %d' % a.ent, 'vr_agcam_dist %g' % a.dist, 'vr_agcam_height %g' % a.height, 'vr_agcam_look %g' % a.look,
+            'cl_drawviewmodel 0', 'r_drawviewmodel 0', 'scr_showfps 0']
+    if a.pre:
+        cmds.append(a.pre)
+    cmds.append('vr_agcam_yaw %g' % yaws[0])
+    cmds.append('wait2')
+    if a.arm:
+        cmds.append(a.arm)
+    left = a.every - len(yaws)
+    for _ in range(a.n):
+        for y in yaws:
+            cmds += ['vr_agcam_yaw %g' % y, 'wait1', 'screenshot']
+        if left > 0:
+            cmds.append('wait%d' % left)
+    cmds.append('quit')
+    pat = 'Wrote screenshots|rror|SCN|WARNING' + ('|' + a.filter if a.filter else '')
+    r = subprocess.run([BASH, KIT + '/run.sh', a.name, '-Clean', '-ExtraArgs', '-flatscreenmode', '-Timeout', '150', '-Script',
+                        ';'.join(cmds), '-Filter', pat], capture_output=True, text=True, errors='replace', stdin=subprocess.DEVNULL)
+    names = re.findall(r'Wrote screenshots/(\S+?\.(?:png|tga|jpg))', r.stdout)
+    for line in r.stdout.splitlines():
+        if 'Wrote screenshots' not in line and line.strip():
+            print(line[:220])
+    if not names:
+        print('no pictures', r.stderr[-600:])
+        sys.exit(1)
+    cw, ch = (int(v) for v in a.crop.split('x'))
+    cols = a.cols or a.n
+    blocks = (a.n + cols - 1) // cols
+    sheet = Image.new('RGB', (cols * cw, blocks * len(yaws) * ch), (30, 30, 30))
+    d = ImageDraw.Draw(sheet)
+    for i, n in enumerate(names):
+        img = Image.open(os.path.join(TREE, 'quakevr', 'screenshots', n)).convert('RGB')
+        s = 540 / img.height
+        if abs(s - 1) > 0.01:
+            img = img.resize((round(img.width * s), 540))
+        x0, y0 = (img.width - cw) // 2, (img.height - ch) // 2
+        k, row = divmod(i, len(yaws))
+        at = ((k % cols) * cw, (k // cols * len(yaws) + row) * ch)
+        sheet.paste(img.crop((x0, y0, x0 + cw, y0 + ch)), at)
+        if row == 0:
+            d.text((at[0] + 4, at[1] + 3), '%.2f s' % (k * a.every / 72), fill=(255, 255, 80))
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    sheet.save(a.out)
+    print('wrote', a.out, sheet.size)
+
+
+main()

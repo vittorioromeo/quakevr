@@ -8,7 +8,7 @@ namespace qc
 {
 void OgreGrenadeExplode ();
 void OgreGrenadeTouch ();
-void OgreGrenadeAim (game::Ent, game::Ent);
+void OgreGrenadeAim (game::Ent, game::Ent, glm::vec3 from);
 void OgreFireGrenade (game::Ent);
 void chainsaw (float);
 void ogre_stand1 ();

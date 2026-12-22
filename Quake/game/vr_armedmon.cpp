@@ -1,6 +1,7 @@
 // vr_armedmon.cpp -- the game code of QuakeC's vr_armedmon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "gview/vr_armedmon.h"
@@ -81,6 +82,12 @@ constexpr game::StrImm soldier_pain2_wav {55585}; // "soldier/pain2.wav"
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
+
+// Row `k` is one of AD's knights' (the knight's without AD's data).
+[[nodiscard]] bool adKnight (float k)
+{
+	return k == qk::VR_AM_DGUARD || k == qk::VR_AM_DCROSSBOW;
+}
 } // namespace
 
 namespace qc
@@ -212,6 +219,59 @@ void VR_AM_RigBase (float k)
 	G->vr_am_fit_shift = glm::vec3 (io[16], io[17], io[18]);
 }
 
+// The ogre's row (ogrearmed; docs/vr-port/ARMED_MONSTERS.md, "The ogre"). Its model (make_vrgrunt.py, ogre_stand.py) is
+// id's without the chainsaw and the launcher, its stand squared to its front: its rest numbers are of that stand.
+void VR_AM_OgreRow ()
+{
+	QCPP_VM ();
+	G->vr_am_name = game::Str::engine ("Ogre");
+	G->vr_am_spawnname = game::Str::engine ("monster_vr_ogre");
+	G->vr_am_classname = game::Str::engine ("monster_ogre");
+	G->vr_am_model = game::Str::engine ("progs/vrogre.mdl");
+	G->vr_am_spawn = G->monster_ogre;
+	G->vr_am_hand = glm::vec3 (371.0f, 368.0f, 381.0f);
+	G->vr_am_gun_rear = glm::vec3 (451.0f, 456.0f, 0.0f); // (the saw's vertices, still in the mesh, undrawn)
+	G->vr_am_gun_muzzle = glm::vec3 (418.0f, 430.0f, 0.0f);
+	G->vr_am_gun_roll = glm::vec3 (445.0f, 447.0f, 0.0f);
+	G->vr_am_f_stand = 0.0f; // stand1..9
+	G->vr_am_n_stand = 9.0f;
+	G->vr_am_f_run = 25.0f; // run1..8, id's steps
+	constexpr float steps[8] = {9.0f, 12.0f, 8.0f, 22.0f, 16.0f, 4.0f, 13.0f, 24.0f};
+	for (int i = 0; i < 8; i++)
+	{
+		G->vr_am_rund[i] = steps[i];
+	}
+	G->vr_am_f_atk = 0.0f; // (its stand, its posed arms aim)
+	G->vr_am_atk_stand = 1.0f;
+	G->vr_am_f_shove = 35.0f; // swing3..8: its step in under a gun's butt
+	G->vr_am_f_reload = 0.0f;
+	G->vr_am_n_reload = 9.0f;
+	G->vr_am_f_take = 53.0f; // smash7..11: bent over its blow, its hands low
+	G->vr_am_n_take = 5.0f;
+	G->vr_am_pain1 = game::Str::engine ("ogre/ogpain1.wav");
+	G->vr_am_pain2 = game::Str::engine ("ogre/ogpain1.wav");
+	G->vr_am_loot_aid = armed::aidRockets; // (id's two rockets)
+	G->vr_am_loot_n = 2.0f;
+	G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
+	G->vr_am_takes_ranged = 1.0f;
+	G->vr_am_back_lo = glm::vec3 (343.0f, 148.0f, 0.0f);
+	G->vr_am_back_hi = glm::vec3 (134.0f, 338.0f, 0.0f);
+	G->vr_am_anchor = 176.0f;
+	G->vr_am_anchor_at = glm::vec3 (12.3f, -0.1f, 20.8f);
+	G->vr_am_sh_r = glm::vec3 (6.4f, -11.9f, 24.5f);
+	G->vr_am_sh_l = glm::vec3 (3.2f, 12.2f, 23.1f);
+	G->vr_am_arm = 28.0f; // (upper arm 13.6, forearm 16.5)
+	G->vr_am_eye = glm::vec3 (17.5f, -0.3f, 33.5f);
+	// (the grunt's places on its bigger body: its arms' reach, its shoulders' width, clear of its belly)
+	G->vr_am_fit_scale = glm::vec3 (1.7f, 1.35f, 1.65f);
+	G->vr_am_fit_shift = glm::vec3 (5.5f, 0.4f, -1.5f);
+	G->vr_am_grip_r = glm::vec3 (17.0f, -10.0f, 5.0f); // (a gun carried across its belly in both hands)
+	G->vr_am_grip_l = glm::vec3 (26.0f, 5.0f, 2.0f);
+	G->vr_am_gun_fw = glm::vec3 (0.76f, 0.56f, -0.33f);
+	G->vr_am_range = 1.0f;
+	G->vr_am_range_threat = 1.3f;
+}
+
 // (VR_AM_Row's: on its every return, its row given its rig's base: VR_AM_RigBase)
 struct VR_AM_RigBaseAfter
 {
@@ -227,8 +287,8 @@ void VR_AM_Row (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Row);
-	// if(k >= VR_AM_DGUARD && !cvar_hget(cvarh_vr_ad_mounted))
-	if (k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	// if((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !cvar_hget(cvarh_vr_ad_mounted))
+	if (adKnight (k) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 	{
 		// k = VR_AM_KNIGHT; // (AD's armed knights without AD's data: the knight; VR_AM_Resolve)
 		k = G->VR_ATT_DAGGER_;
@@ -247,8 +307,13 @@ void VR_AM_Row (float k)
 	const VR_AM_RigBaseAfter rigBase {k}; // (rigauto3)
 	// vr_am_spell = SUB_Null;
 	G->vr_am_spell = G->SUB_Null;
+	if (k == armed::ogre)
+	{
+		VR_AM_OgreRow ();
+		return;
+	}
 	// if(k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW)
-	if ((k == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (k == G->AID_LAVA_NAILS_))
+	if (adKnight (k))
 	{
 		// vr_am_classname = "monster_knight";
 		G->vr_am_classname = qstr::monster_knight;
@@ -769,8 +834,8 @@ float VR_AM_Resolve (float k)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Resolve);
 	float ternary;
-	// return (k >= VR_AM_DGUARD && !cvar_hget(cvarh_vr_ad_mounted)) ? VR_AM_KNIGHT : k;
-	if (k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	// return ((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !cvar_hget(cvarh_vr_ad_mounted)) ? VR_AM_KNIGHT : k;
+	if (adKnight (k) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 	{
 		ternary = G->VR_ATT_DAGGER_;
 		return ternary;
@@ -786,15 +851,7 @@ float VR_AM_PoseKind (float k)
 {
 	const FnFrame frame (fnum::VR_AM_PoseKind);
 	k = qc::VR_AM_Resolve (k); // (without AD's data: the knight's)
-	if (k >= VR_AGK_KIND_ADCROSSBOW)
-	{
-		return static_cast<float> (VR_AGK_KIND_ADCROSSBOW);
-	}
-	if (k >= VR_AGK_KIND_ADKNIGHT)
-	{
-		return static_cast<float> (VR_AGK_KIND_ADKNIGHT);
-	}
-	return k;
+	return k; // (the rows and the pose kinds are numbered alike)
 }
 
 // vr_armedmon.qc:418
@@ -802,8 +859,8 @@ float VR_AM_KnightBody (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_KnightBody);
-	// return k == VR_AM_KNIGHT || k >= VR_AM_DGUARD;
-	return (k == G->VR_ATT_DAGGER_) || (k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	// return k == VR_AM_KNIGHT || k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW;
+	return (k == G->VR_ATT_DAGGER_) || adKnight (k);
 }
 
 // vr_armedmon.qc:424

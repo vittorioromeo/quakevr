@@ -17,8 +17,8 @@
 namespace qvr::aggrip
 {
 
-inline constexpr int numKinds = 6; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's
-                                   // death guard, 5 AD's crossbow knight: his own since unsharead)
+inline constexpr int numKinds = 7; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's
+                                   // death guard, 5 AD's crossbow knight: his own since unsharead, 6 the ogre)
 enum Hand : int
 {
     Main     = 0, // the weapon in its main (right) hand, relative to that hand
