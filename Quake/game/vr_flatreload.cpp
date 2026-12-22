@@ -152,6 +152,13 @@ namespace
 struct ReloadInput
 {
 	bool released[2] {};
+
+	// The rounds a gun was switched away with (Immersive), by weapon id: they wait in the reserve, and the gun is taken out
+	// again with that many (VR_FlatReload_CycleOut, _CycleIn). A switch makes a new record for the next gun
+	// (VRCycleEntWeaponInst): what was left in the old record's clip was lost. (After a load: such a gun comes out empty, its
+	// rounds in the reserve.)
+	static constexpr int weapons = 64;
+	float putAway[weapons] {};
 };
 qvr::seat::PerMapConnection<ReloadInput, qvr::seat::Replication::Authoritative> prlFireUps {"reload input"};
 
@@ -173,6 +180,14 @@ bool prlFireUp (const Ent& p, float xHand)
 {
 	const int n = prlFireSlot (p);
 	return n < 0 || prlFireUps.get (n).released[xHand == 1.0f ? 1 : 0];
+}
+
+// (null: not a player, or no weapon id)
+float* putAwayClip (const Ent& p, float wid)
+{
+	const int n = prlFireSlot (p);
+	const int w = (int)wid;
+	return n >= 0 && w > 0 && w < ReloadInput::weapons ? &prlFireUps.get (n).putAway[w] : nullptr;
 }
 } // namespace
 
@@ -2082,16 +2097,17 @@ void VR_FlatReload_CycleOut (Ent self, float xHand, float xWeapon, float xWeapon
 		// return;
 		return;
 	}
-	// sysweap (B top 4): the switch's reload follows the reload mode: in Immersive (loaded by hand) a gun put away keeps
-	// its clip in its record and comes back with it (VR_FlatReload_CycleIn), no instant free reload; the holster modes
+	// sysweap (B top 4): the switch's reload follows the reload mode: in Immersive (loaded by hand) a gun comes back with
+	// the clip it was put away with (putAwayClip, VR_FlatReload_CycleIn), no instant free reload; the holster modes
 	// (a gun put away at a holster reloads: their rule) keep it.
-	if (qc::VR_Reload_ImmersiveForInst (xWeapon, qc::VRGetEntWeaponInst (self, xHand)) != 0.0f)
-	{
-		return;
-	}
+	const bool immersive = qc::VR_Reload_ImmersiveForInst (xWeapon, qc::VRGetEntWeaponInst (self, xHand)) != 0.0f;
 	// float clip = VR_FlatReload_ClipBack(xHand, xWeapon, xWeaponFlags, FALSE);
 	// (sysauditB2: capped: the reserve never past its most; what doesn't fit stays in the gun's clip, its record's)
 	clip = qc::VR_FlatReload_ClipBack (self, xHand, xWeapon, xWeaponFlags, G->TRUE_);
+	if (float* const kept = putAwayClip (self, xWeapon))
+	{
+		*kept = immersive ? clip : 0.0f;
+	}
 	// dprint(sprintf("flat reload: %s hand put weapon %g away: %g rounds back into the reserve\n", VR_FlatReload_HandName(xHand),
 	// xWeapon, clip));
 	bi::dprint (
@@ -2221,17 +2237,23 @@ void VR_FlatReload_CycleIn (Ent self, float xHand)
 		// return;
 		return;
 	}
-	// sysweap (B top 4): Immersive: taken out with the clip it was put away with (VR_FlatReload_CycleOut), not filled
 	t11 = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
-	if (qc::VR_Reload_ImmersiveForInst (t11, qc::VRGetEntWeaponInst (self, xHand)) != 0.0f)
-	{
-		return;
-	}
+	const bool immersive = qc::VR_Reload_ImmersiveForInst (t11, qc::VRGetEntWeaponInst (self, xHand)) != 0.0f;
+	float* const kept = putAwayClip (self, t11);
 	// float clip = VRGetEntWeaponClip(self, xHand);
 	clip = qc::VRGetEntWeaponClip (self, xHand);
 	// float n = max(0, min(VR_ClipSizeIn(self, xHand) - clip, VR_FlatReload_Storage(xHand)));
 	t0 = qc::VR_ClipSizeIn (self, xHand) - clip;
 	n = qbi::max_ (0.0f, qbi::min_ (t0, qc::VR_FlatReload_Storage (self, xHand)));
+	// sysweap (B top 4): Immersive: taken out with the clip it was put away with (VR_FlatReload_CycleOut), not filled
+	if (immersive)
+	{
+		n = qbi::min_ (n, kept ? *kept : 0.0f);
+	}
+	if (kept)
+	{
+		*kept = 0.0f;
+	}
 	// if(n > 0)
 	if (n > 0.0f)
 	{
