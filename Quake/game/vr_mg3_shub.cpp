@@ -2076,8 +2076,8 @@ void oldnew_cleanup_zombies ()
 		// };
 		return;
 	}
-	// self.nextthink = time + 1.5;
-	game::self ().set (&qfields::nextthink, G->time + 1.5f);
+	// (None left, and she raises no more: made at her death, oldnew_cleanup. It looked again every 1.5 s for good.)
+	bi::remove (G->self);
 	// };
 }
 
@@ -2426,6 +2426,10 @@ void oldnew_spam_touch ()
 		G->mg3_shub_spamhits = G->mg3_shub_spamhits + 1.0f;
 		// remove(self);
 		bi::remove (G->self);
+	}
+	else if (constexpr float solidBsp = 4.0f; E (G->other)->solid == solidBsp)
+	{
+		bi::remove (G->self); // (stopped by a door or a lift: it lay there for good, neither armed nor gone)
 	}
 	// };
 }
