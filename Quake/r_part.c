@@ -236,7 +236,7 @@ void R_ParseParticleEffect (void)
 	for (i=0 ; i<3 ; i++)
 		dir[i] = MSG_ReadChar () * (1.0/16);
 	msgcount = MSG_ReadByte ();
-	color = MSG_ReadByte ();
+	color = MSG_ReadIndex (1, 256, "svc_particle: colour"); // QVR: into the palette
 
 	if (msgcount == 255)
 		count = 1024;
@@ -316,7 +316,7 @@ void R_ParticleExplosion2 (vec3_t org, int colorStart, int colorLength)
 			return;
 
 		p->die = cl.time + 0.3;
-		p->color = colorStart + (colorMod % colorLength);
+		p->color = (colorStart + (colorMod % colorLength)) & 255; // QVR: within the palette (255 + 254 was sent and read past it)
 		colorMod++;
 
 		p->type = pt_blob;

@@ -916,6 +916,28 @@ int MSG_ReadLong (void)
 	return c;
 }
 
+// QVR BEGIN: a number of the message that is used as an index (common.h)
+qboolean MSG_TryIndex (int bytes, int limit, int *index)
+{
+	const int	start = msg_readcount;
+	const int	read = bytes == 1 ? MSG_ReadByte () : (unsigned short) MSG_ReadShort ();
+
+	if (msg_readcount == start || read >= limit) // (nothing read: the message ended)
+		return false;
+	*index = read;
+	return true;
+}
+
+int MSG_ReadIndex (int bytes, int limit, const char *what)
+{
+	int	index = 0;
+
+	if (!MSG_TryIndex (bytes, limit, &index))
+		Host_Error ("%s: a number outside 0 to %i%s", what, limit - 1, msg_badread ? " (the message ends there)" : "");
+	return index;
+}
+// QVR END
+
 float MSG_ReadFloat (void)
 {
 	union

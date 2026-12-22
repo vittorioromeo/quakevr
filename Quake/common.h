@@ -243,6 +243,14 @@ int MSG_ReadChar (void);
 int MSG_ReadByte (void);
 int MSG_ReadShort (void);
 int MSG_ReadLong (void);
+// QVR BEGIN: a number of the message that is used as an index
+// A byte (bytes 1) or a short (2, unsigned) that will index something: 0 to limit - 1, or the message is refused
+// (Host_Error, saying `what`) and nothing comes back. The client's: a player's message must not end the server's game.
+int MSG_ReadIndex (int bytes, int limit, const char *what);
+// For a reader that refuses in its own way (the server drops the player): false, and *index left alone, where it is
+// not 0 to limit - 1 or the message ended (msg_badread then).
+qboolean MSG_TryIndex (int bytes, int limit, int *index);
+// QVR END
 float MSG_ReadFloat (void);
 const char *MSG_ReadString (void);
 

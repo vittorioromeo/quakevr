@@ -70,11 +70,6 @@ int         arenaInView = 0;             // the arena's messages shown in the mi
 
 [[nodiscard]] WorldText& clientText(int handle)
 {
-    if (handle < 0 || handle >= maxWorldTexts)
-    {
-        Host_Error("svc_quakevr: bad world text handle %d", handle);
-    }
-
     if (handle >= static_cast<int>(clientTextList.size()))
     {
         clientTextList.resize(handle + 1);
@@ -242,7 +237,7 @@ const za::Vector<FloatText>& clientFloatTexts(double now)
 
 void clientParse(int subcmd)
 {
-    WorldText& wt = clientText(MSG_ReadShort());
+    WorldText& wt = clientText(MSG_ReadIndex(2, maxWorldTexts, "svc_quakevr: world text"));
 
     switch (subcmd)
     {
