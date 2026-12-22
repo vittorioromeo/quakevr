@@ -1278,7 +1278,7 @@ QVR_CVAR(vr_tips_distance, "175", CVAR_ARCHIVE)       // (150 before vr_cfg_vers
 QVR_CVAR(vr_tips_line_of_sight, "1", CVAR_ARCHIVE)    // 1: only when nothing hides it from your eyes (the world's walls)
 QVR_CVAR(vr_tips_view_angle, "35", CVAR_ARCHIVE)      // degrees from where you look it must be within (0: anywhere)
 QVR_CVAR(vr_tips_delay, "0.35", CVAR_ARCHIVE)         // (0.5 before vr_cfg_version 120) seconds it must stay near and seen before the tip shows
-QVR_CVAR(vr_tips_time, "10", CVAR_ARCHIVE)            // seconds a tip shows (the hologram's: once seen)
+QVR_CVAR(vr_tips_time, "6", CVAR_ARCHIVE)             // (10 before 2026-12-22) seconds a tip shows (the hologram's: once seen)
 QVR_CVAR(vr_tips_facing, "0", CVAR_ARCHIVE)           // the floating screen: 0 turned towards your eyes and level, 1 square to your view (flat in front of you, tilting with your head)
 QVR_CVAR(vr_tips_size, "1", CVAR_ARCHIVE)             // the floating panel's text size (1: about 1.5 degrees a character)
 QVR_CVAR(vr_sbar_offset_x, "-12", CVAR_ARCHIVE)
@@ -2030,7 +2030,7 @@ QVR_CVAR(vr_wounds_own_res, "0", CVAR_ARCHIVE)     // your own body's and hands'
 QVR_CVAR(vr_wounds_bump_burns, "3", CVAR_ARCHIVE)     // ... the relief of their burns and char (crusted, cracked), times the default (0 flat)
 QVR_CVAR(vr_wounds_bump_blood, "1.5", CVAR_ARCHIVE)     // ... and of their bleeding wounds (sunk into the skin), times the default (0 flat)
 QVR_CVAR(vr_wounds_blood_alpha, "0.8", CVAR_ARCHIVE)   // how opaque painted blood is over the skins (0..1)
-QVR_CVAR(vr_wounds_debug, "0", CVAR_NONE)           // 1: print each wound painted
+QVR_CVAR(vr_wounds_debug, "0", CVAR_NONE)           // 1: print each wound painted; -1: your body's and hands' masks painted and cooled all in one frame (a test's control)
 QVR_CVAR(vr_drips, "1", CVAR_ARCHIVE)                // water (and slime) dripping off what was in it once out: you, your hands and weapons, monsters, corpses, gibs, props (vr_drips.cpp; vr_drips_* tuning)
 QVR_CVAR(vr_drips_debug, "0", CVAR_NONE)            // 1: print each wet thing coming out of its liquid and drying; 2: each drop too
 // Debug > Profiling and Memory > Wound Painting Budget: the wounds' events painted at most this many ms of a frame (a

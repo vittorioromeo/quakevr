@@ -574,8 +574,8 @@ FLAT_TIPS = {
     "t2_key_held": "Don't carry it in your hand: " + DROP + N + "lets go; walk over it to keep it.",
     "t2_parry": "PARRY: hold " + AIMKEY + " to guard (a melee" + N + "weapon in hand): a blocked blow staggers" + N +
                 "it. Strike within 1 s: a counter, 1.75x.",
-    "t2_rifle": "Take its rifle: walk over it or press" + N + GRAB + " at it; " + FIRE + " fires. One use: its" + N +
-                "amber screen counts down; a red X: empty.",
+    "t2_rifle": "ONE USE: an enemy's gun has one load." + N + "Its amber screen counts down; a red X" + N +
+                "and sparks: empty, drop it (" + DROP + ").",
     "t2_limbs": "Up close, shove it (" + K("vr_flat_key_shove") + ") off" + N + "balance, then strike.",
     "t2_oneuse": "Empty, a one-use gun sparks: drop it" + N + "(" + DROP + "). A chainsaw out of fuel sparks" + N +
                  "too, its cord hanging out.",
@@ -713,6 +713,13 @@ def check_flat_wording():
 
 
 
+# tipcut (2026-12-22): the tips that still show: what no board says. The others said it a second time; they stay in the map
+# with the OFF flag (32: a save's entities keep their numbers, vr_tips_test shows them). HEADSET_TIPS: the HEADSET flag
+# (64), nothing new in them for a flat-screen player.
+HEADSET_TIPS = {"t1_menu", "t1_spectator", "t2_wrist", "t2_key", "t2_limbs", "t2_magholster"}
+SHOWN_TIPS = HEADSET_TIPS | {"t1_crouch", "t2_parry", "t2_rifle", "t2_beam", "t3_chainsaw", "t3_kick"}
+
+
 def tip(name, message, x, y, z, distance=200, target=None, size=None, flags=0, delay=None, trig=None):
     """A map tip (func_vr_tip), shown within `distance` (times TIP_REACH). `trig`: shown only once that targetname is
     fired (QC: its TRIGGERED flag, 8)."""
@@ -720,6 +727,10 @@ def tip(name, message, x, y, z, distance=200, target=None, size=None, flags=0, d
         _flat_used.add(name)
     k = {"tipname": name, "message": with_flat(message, FLAT_TIPS.get(name)),
          "distance": int(distance * TIP_REACH + 0.5)}
+    if name not in SHOWN_TIPS:
+        flags |= 32
+    elif name in HEADSET_TIPS:
+        flags |= 64
     if trig:
         k["targetname"] = trig
         flags |= 8
@@ -1682,8 +1693,8 @@ def build_room7():
     tip("t2_parry", "PARRY: hold your fist or weapon across" + N + "an enemy's blow: it staggers. Strike" + N +
         "within a second: a counter, 1.75x.", 5216, 780, LOW + 70, 220)
     # (crouchtut: the one-use guns' amber screen and its red X, oneusescreen)
-    tip("t2_rifle", "Take its rifle: {btn:grip}grip it by its handle," + N + "aim, pull the {btn:trigger}trigger. One use: its amber" + N +
-        "screen counts down; a red X: empty.", 5216, 640, LOW + 40, 500, delay=0, trig="r7_dead")
+    tip("t2_rifle", "ONE USE: an enemy's gun has one load." + N + "Its amber screen counts down; a red X" + N +
+        "and sparks: empty, let go of it.", 5216, 640, LOW + 40, 500, delay=0, trig="r7_dead")
     # three targets to shoot (shootable buttons) on the west wall
     for y in (544, 672, 800):
         button("", None, r["x0"], y, LOW + 120, 180, size=28, target="r7_count", tex=TX["shoot"], health=1,

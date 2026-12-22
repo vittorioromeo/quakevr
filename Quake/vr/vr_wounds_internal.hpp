@@ -23,6 +23,7 @@
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"
 #include "vr_held.hpp"
+#include "vr_selfshot.hpp"
 
 #include "Zancle/Algorithm/Copy.hpp"
 #include "Zancle/Algorithm/Remove.hpp"
@@ -93,6 +94,9 @@ struct Mask
     int   weapon{0};     // a weapon's: its id (QC vr_weaponinst.qc), whatever shows it (0: an entity's own mask)
     int   otherSlot{-1}; // chunky (your body's or hand's in the pool): its layer of bloodArray, the blood on it not
                          // yours (-1 none; a fine mask's is its own layer there)
+
+    // Yours: what drying, cooling and healing have still to take off each of its layers (ownFrame).
+    glm::vec4 owed[2]{glm::vec4{0.f}, glm::vec4{0.f}};
 };
 
 inline GLuint array = 0;
@@ -176,7 +180,6 @@ void                rainTestFrame(); // once a frame: vr_gore_rain_test (vr_woun
 void                smearHand(int hand, int blots, float amount, bool theirs = true);
 void                paint(int layer, entity_t* e, const za::Vector<Splat>& splats);
 void                clearMask(int layer); // all of it, both sides, its blood not its own too (the tests)
-void                bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats);
 [[nodiscard]] bool  isGib(int num);
 [[nodiscard]] int   maskCount();
 [[nodiscard]] Splat woundSplat(
@@ -189,9 +192,15 @@ void                bridgeOwnWound(entity_t* source, const za::Vector<Splat>& sp
     float            facing,
     float            run,
     const glm::vec4& what);
-[[nodiscard]] bool      hasOther(int layer);
-void                    attachBlood(GLenum target, int in);
-void                    attach(GLenum target, int layer);
+[[nodiscard]] bool hasOther(int layer);
+void               attachBlood(GLenum target, int in);
+void               attach(GLenum target, int layer);
+
+// Your burns' paints waiting for a later frame on layer `in`, drawn now.
+void drawLater(int in);
+// `caps`: the capsules round the body and hands (null: painted on all of them, near or not)
+void bridgeOwnWound(entity_t* source, const za::Vector<Splat>& splats, const selfshot::Capsules* caps = nullptr);
+
 void                    flushPaints(); // the frame's paints drawn (paint queues them: the same mask's together)
 void                    holstered(entity_t* out[protocol::numHolsters], int weapon[protocol::numHolsters]);
 [[nodiscard]] int       parkIndex(const entity_t* e);

@@ -826,15 +826,23 @@ static struct
 {
 	double	until[2];
 	float	amount[2];
-} in_haptic; // QVR: seat-shared: a haptic event carries no seat (haptics::pulse); every active pad plays it
+} in_haptic[MAX_SPLITSEATS]; // QVR: seat-shared: a table by seat: an event plays on the pad of the seat it came for (the current one: haptics::pulse)
 
 void IN_HapticPulse (int motor, float seconds, float amount)
 {
+	const int seat = CL_SeatIndex ();
 	motor = motor ? 1 : 0;
-	if (realtime >= in_haptic.until[motor] || amount > in_haptic.amount[motor])
-		in_haptic.amount[motor] = amount;
-	in_haptic.until[motor] = q_max (in_haptic.until[motor], realtime + q_max (seconds, 0.05f));
+	if (realtime >= in_haptic[seat].until[motor] || amount > in_haptic[seat].amount[motor])
+		in_haptic[seat].amount[motor] = amount;
+	in_haptic[seat].until[motor] = q_max (in_haptic[seat].until[motor], realtime + q_max (seconds, 0.05f));
 // QVR END
+}
+
+// QVR: until when the pad's own seat's haptic event drives `motor` (0: a pad no seat has)
+static double IN_HapticUntil (const joypad_t *pad, int motor)
+{
+	const int seat = IN_PadSeat (IN_PadIndex (pad));
+	return seat >= 0 && seat < MAX_SPLITSEATS ? in_haptic[seat].until[motor] : 0.0;
 }
 
 qboolean IN_HasRumble (void)
@@ -1396,7 +1404,7 @@ static void IN_PadPoll (joypad_t *pad)
 	// QVR: optfix: the game's haptic events (shots, holsters, impacts: vr_main.cpp haptics::pulse) on the flat screen too,
 	// over the sound's rumble (joy_rumble), the off hand's on the low motor, the main hand's on the high one
 	if (pad->controller && pad->has_rumble && !IN_IsCalibratingGyro () && IN_JoyActive (pad) &&
-		(joy_rumble.value > 0.f || realtime < in_haptic.until[0] || realtime < in_haptic.until[1]))
+		(joy_rumble.value > 0.f || IN_HapticUntil (pad, 0) > realtime || IN_HapticUntil (pad, 1) > realtime))
 	// QVR END
 	{
 		float strength = CLAMP (0.f, joy_rumble.value, 1.f) * 0xffff;
@@ -1406,10 +1414,10 @@ static void IN_PadPoll (joypad_t *pad)
 		lofreq = GetClampedFraction (lolevel, 0.067f, 0.45f) * strength;
 		hifreq = GetClampedFraction (hilevel, 0.061f, 0.45f);
 		hifreq *= hifreq * strength;
-		if (realtime < in_haptic.until[0])
-			lofreq = q_max (lofreq, CLAMP (0.f, in_haptic.amount[0], 1.f) * 0xffff);
-		if (realtime < in_haptic.until[1])
-			hifreq = q_max (hifreq, CLAMP (0.f, in_haptic.amount[1], 1.f) * 0xffff);
+		if (realtime < IN_HapticUntil (pad, 0))
+			lofreq = q_max (lofreq, CLAMP (0.f, in_haptic[IN_PadSeat (IN_PadIndex (pad))].amount[0], 1.f) * 0xffff);
+		if (realtime < IN_HapticUntil (pad, 1))
+			hifreq = q_max (hifreq, CLAMP (0.f, in_haptic[IN_PadSeat (IN_PadIndex (pad))].amount[1], 1.f) * 0xffff);
 		SDL_GameControllerRumble (pad->controller, lofreq, hifreq, 100);
 		// QVR END
 	}

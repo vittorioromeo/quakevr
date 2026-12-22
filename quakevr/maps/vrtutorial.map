@@ -28579,6 +28579,7 @@
 // entity 58
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "220 256 60"
 "tipname" "t2_move"
 "message" "Push the {btn:stick_l}left stick to walk.\nPush the {btn:stick_r}right stick sideways to turn.{flat}Walk with {key:+forward} {key:+moveleft} {key:+back} {key:+moveright};\nturn with the mouse."
@@ -28625,6 +28626,7 @@
 // entity 64
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "700 256 60"
 "tipname" "t2_turn"
 "message" "The hall bends: turn with the {btn:stick_r}right stick\n(or turn your body) to follow it.{flat}The hall bends: turn with the mouse\nto follow it."
@@ -28734,6 +28736,7 @@
 // entity 73
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "1428 592 76"
 "tipname" "t2_button"
 "message" "Reach out and push the button\nwith your hand.{flat}Walk into the button\nto press it."
@@ -28850,6 +28853,7 @@
 // entity 87
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2716 704 56"
 "tipname" "t2_mantle"
 "message" "{btn:grip}Grip the fence's top with an empty\nhand and pull down to climb over it.{flat}Jump at the fence and keep the jump\nheld, looking up a little, to mantle over."
@@ -28949,6 +28953,7 @@
 // entity 99
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2376 704 56"
 "tipname" "t2_jump"
 "message" "Press {btn:a}A, or jump for real, to jump.\nJump over the yellow barriers.{flat}Press {key:+jump} to jump.\nJump over the yellow barriers."
@@ -28957,6 +28962,7 @@
 // entity 100
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2944 704 70"
 "tipname" "t2_climb"
 "message" "{btn:grip}Grip a rung with an empty hand, pull\ndown; {btn:grip}grip the next one with the other.{flat}Walk into the rungs to climb them;\nback (or look down) climbs down."
@@ -28965,6 +28971,7 @@
 // entity 101
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "3144 704 216"
 "tipname" "t2_catch"
 "message" "Jump, reach up and {btn:grip}grip the edge\nas you rise: then pull yourself up.{flat}Jump, hold {key:+jump} and look up at the\nedge: you pull yourself up onto it."
@@ -29053,6 +29060,7 @@
 // entity 112
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "3760 930 320"
 "tipname" "t2_swim"
 "message" "Immersive swimming: pull your arms\nthrough the water like a breast stroke.\nVanilla (on the panel): the {btn:stick_l}stick instead.{flat}Swim where you look with the move\nkeys; hold {key:+jump} to rise."
@@ -29061,6 +29069,7 @@
 // entity 113
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "3920 800 296"
 "tipname" "t2_dive"
 "message" "Dive in here: the way on is\nunder the water, to the north."
@@ -29109,6 +29118,7 @@
 // entity 119
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "4160 1184 286"
 "tipname" "t2_out"
 "message" "Climb out: {btn:grip}grip the edge and pull,\nor swim to the steps.{flat}Climb out: swim at the edge\nand jump, or swim to the steps."
@@ -29158,6 +29168,7 @@
 // entity 125
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "4600 1200 306"
 "tipname" "t2_hole"
 "message" "Step into the hole. Falling this far\ncosts you a little health."
@@ -29258,6 +29269,7 @@
 // entity 138
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "4544 1380 -74"
 "tipname" "t2_health"
 "message" "You are hurt. Take a health kit:\n{btn:grip}grip it, then hold it to your belly\nor a holster.{flat}You are hurt. Walk over a health\nkit to use it."
@@ -29266,6 +29278,7 @@
 // entity 139
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "4880 1400 -68"
 "tipname" "t2_forcegrab"
 "message" "{fg:Aim} the kit on the shelf,\nhold the {fg:button} and flick your hand up:\nit flies to you. {fg:catch}{flat}Point at the kit on the shelf and\npress {key:vr_flat_key_grab}: it flies to you."
@@ -29396,6 +29409,7 @@
 // entity 151
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "5380 1216 -84"
 "tipname" "t2_punch"
 "message" "Make a fist ({btn:grip}grip and {btn:trigger}trigger)\nand punch the crate until it breaks.{flat}Press {key:vr_flat_key_punch} (or {key:+attack}) to punch;\nbreak the crate."
@@ -29409,7 +29423,7 @@
 "message" "A keycard! {btn:grip}Grip it, then hold it\nto a holster to keep it.{flat}A keycard! Walk over it\nto keep it."
 "distance" "345"
 "targetname" "r6_crate"
-"spawnflags" "8"
+"spawnflags" "72"
 "tip_delay" "0"
 }
 // entity 153
@@ -29420,7 +29434,7 @@
 "message" "Don't carry it to the door: let go of it\nat a holster first, to keep it.{flat}Don't carry it in your hand: {key:vr_flat_key_throw}\nlets go; walk over it to keep it."
 "distance" "173"
 "target" "r6_key"
-"spawnflags" "20"
+"spawnflags" "52"
 "tip_delay" "0"
 }
 // entity 154
@@ -29603,6 +29617,7 @@
 // entity 170
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "5408 908 -68"
 "tipname" "t2_newenemy"
 "message" "Out of bullets, or want practice?\nPress for another enemy."
@@ -29621,7 +29636,7 @@
 "classname" "func_vr_tip"
 "origin" "5216 640 -104"
 "tipname" "t2_rifle"
-"message" "Take its rifle: {btn:grip}grip it by its handle,\naim, pull the {btn:trigger}trigger. One use: its amber\nscreen counts down; a red X: empty.{flat}Take its rifle: walk over it or press\n{key:vr_flat_key_grab} at it; {key:+attack} fires. One use: its\namber screen counts down; a red X: empty."
+"message" "ONE USE: an enemy's gun has one load.\nIts amber screen counts down; a red X\nand sparks: empty, let go of it.{flat}ONE USE: an enemy's gun has one load.\nIts amber screen counts down; a red X\nand sparks: empty, drop it ({key:vr_flat_key_throw})."
 "distance" "575"
 "targetname" "r7_dead"
 "spawnflags" "8"
@@ -30086,6 +30101,7 @@
 // entity 214
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "4880 350 -74"
 "tipname" "t2_shotgun"
 "message" "{btn:grip}Grip the shotgun to take it.{flat}Press {key:vr_flat_key_grab} at the shotgun\nto take it."
@@ -30094,6 +30110,7 @@
 // entity 215
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "5008 350 -74"
 "tipname" "t2_shells"
 "message" "Shells: {btn:grip}grip the box and hold it to\na holster (or your belly): they go\nto your ammo pouch.{flat}Shells: walk over the box (or press\n{key:vr_flat_key_grab} at it): they go to your ammo."
@@ -30102,6 +30119,7 @@
 // entity 216
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "5216 260 -84"
 "tipname" "t2_reload"
 "message" "To load: with your other hand {btn:grip_l}grip at\nyour belly pouch for a shell, then push it\ninto the port under the gun.{flat}To load: press {key:vr_flat_key_reload}."
@@ -30110,6 +30128,7 @@
 // entity 217
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "5216 190 -80"
 "tipname" "t2_range"
 "message" "Each target needs a good hit. The gun\nholds 8 shells: reload when it clicks.{flat}Each target needs a good hit. The gun\nholds 8 shells: {key:vr_flat_key_reload} reloads."
@@ -30186,7 +30205,7 @@
 "message" "Take your flashlight: {btn:grip}grip it on your torso\n(its side: on the panel), {btn:trigger}trigger\nto switch it on.{flat}It's dark: press {key:vr_flat_key_flashlight}\nto switch on your flashlight."
 "distance" "230"
 "targetname" "r9v_in"
-"spawnflags" "12"
+"spawnflags" "44"
 }
 // entity 224
 {
@@ -30241,11 +30260,12 @@
 "message" "Press {btn:b}B or {btn:y}Y with the flashlight in hand\nto flip it round in your fist.{flat}{key:vr_flat_key_flashlight} switches your flashlight\non and off."
 "distance" "184"
 "targetname" "r9_in"
-"spawnflags" "12"
+"spawnflags" "44"
 }
 // entity 228
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "4136 -260 -84"
 "tipname" "t2_clipgun"
 "message" "Hold the flashlight to a gun in your other\nhand and press {btn:b}B or {btn:y}Y: it clips on.{flat}Your flashlight lights where you\nlook: aim where you shoot."
@@ -30254,6 +30274,7 @@
 // entity 229
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "3880 260 -84"
 "tipname" "t2_cliphead"
 "message" "Hold it to your temple and press {btn:b}B or {btn:y}Y:\na head torch, both hands free.{flat}Your flashlight is at your temple:\nboth hands stay free."
@@ -30262,6 +30283,7 @@
 // entity 230
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "3600 -200 -84"
 "tipname" "t2_climbdark"
 "message" "Climb in the dark: light the edge first."
@@ -30424,6 +30446,7 @@
 // entity 246
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2800 -260 -74"
 "tipname" "t2_throw"
 "message" "{btn:grip}Grip a rock, swing your arm and let go\nas it comes forward. Hit the button.{flat}Take a rock ({key:vr_flat_key_grab} at it). Hold {key:vr_flat_key_throw}\nand let go to throw: hit the button."
@@ -30460,6 +30483,7 @@
 // entity 251
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "3264 -296 -80"
 "tipname" "t2_grenade"
 "message" "Take the rockets (hold the box to a holster).\nThen reach for the pouch on your lower\nback: a grenade.{flat}Take the rockets (walk over the box).\nThen press {key:vr_flat_key_grenade}: a grenade in a free\nhand. {key:+attack} arms it; let go to throw."
@@ -30705,6 +30729,7 @@
 // entity 279
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2272 -264 -80"
 "tipname" "t2_torch_take"
 "message" "{btn:grip}Grip a torch and pull it off the wall.{flat}Press {key:vr_flat_key_grab} at a torch\nto take it off the wall."
@@ -30713,6 +30738,7 @@
 // entity 280
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2200 0 -80"
 "tipname" "t2_burn"
 "message" "Touch the crates with the flame\nor hit them with the torch.{flat}Touch the crates with the flame\nor hit them with the torch ({key:+attack})."
@@ -30815,6 +30841,7 @@
 // entity 293
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "1840 200 -74"
 "tipname" "t2_lavanails"
 "message" "Hold a torch in front of the nailgun\nand fire through the flame."
@@ -31297,6 +31324,7 @@
 // entity 348
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "1340 -760 -74"
 "tipname" "t2_arena"
 "message" "Take a gun and ammunition here\nbefore you step further in."
@@ -31619,6 +31647,7 @@
 // entity 376
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2400 -624 -84"
 "tipname" "t3_bash"
 "message" "From a guard (a weapon level across),\npush hard: a bash. Shove it off!{flat}Press {key:vr_flat_key_shove} to shove:\npush it off the bridge!"
@@ -31632,7 +31661,7 @@
 "message" "Disarm it: {btn:grip}grip its axe and pull hard.\nIt holds on: a tug of war.{flat}It holds an axe: shove it off\nthe bridge, or beat it."
 "distance" "345"
 "targetname" "r13_spawn"
-"spawnflags" "8"
+"spawnflags" "40"
 "tip_delay" "3"
 }
 // entity 378
@@ -31643,7 +31672,7 @@
 "message" "Swing your weapon or fist through\nthe spike to send it back.{flat}Swing your weapon ({key:+attack}) or punch\n({key:vr_flat_key_punch}) as the spike comes: it flies back."
 "distance" "184"
 "targetname" "r13_spike"
-"spawnflags" "8"
+"spawnflags" "40"
 "tip_delay" "0"
 }
 // entity 379
@@ -31654,7 +31683,7 @@
 "message" "Catch the grenade with an empty hand\nand throw it back before it bursts.{flat}A grenade! Get clear\nbefore it bursts."
 "distance" "184"
 "targetname" "r13_grenade"
-"spawnflags" "8"
+"spawnflags" "40"
 "tip_delay" "0"
 }
 // entity 380
@@ -31848,6 +31877,7 @@
 // entity 401
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "2080 -1104 -84"
 "tipname" "t3_rope"
 "message" "{btn:grip}Grip the rope, step off the edge, push\nthe {btn:stick_l}stick to swing, then jump.{flat}Jump into the rope, swing it with\n{key:+moveleft} {key:+moveright}, then {key:+jump} to let go."
@@ -31879,6 +31909,7 @@
 // entity 405
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "1600 -1340 -84"
 "tipname" "t3_armor"
 "message" "Hold the armour to your chest\nand let go to put it on.{flat}Walk over the armour\nto put it on."
@@ -31892,7 +31923,7 @@
 "message" "Or disarm it: {btn:grip}grip its rifle while it\nlives and pull hard.{flat}Its rifle drops when it dies:\ntake it then."
 "distance" "299"
 "targetname" "r7_spawn"
-"spawnflags" "8"
+"spawnflags" "40"
 "tip_delay" "4"
 }
 // entity 407
@@ -31903,7 +31934,7 @@
 "message" "Too many at once? Double-tap your\nwrist gadget: bullet time.{flat}Too many at once? Press\n{key:vr_flat_key_bullettime}: bullet time."
 "distance" "460"
 "targetname" "r12_go"
-"spawnflags" "8"
+"spawnflags" "40"
 "tip_delay" "3"
 }
 // entity 408
@@ -32261,6 +32292,7 @@
 // entity 446
 {
 "classname" "func_vr_tip"
+"spawnflags" "64"
 "origin" "4688 1112 -84"
 "tipname" "t2_wrist"
 "message" "The fall hurt. Look at your wrist:\nraise your forearm as if reading a watch.\nThe gadget there shows your health.{flat}The fall hurt. Your health is\nat the top left of the screen."
@@ -32345,6 +32377,7 @@
 // entity 455
 {
 "classname" "func_vr_tip"
+"spawnflags" "64"
 "origin" "520 256 60"
 "tipname" "t1_menu"
 "message" "The menu: the {btn:menu}menu button,\nor click both sticks ({btn:click_l}{btn:click_r}) together.{flat}The menu: press {key:togglemenu}."
@@ -32476,6 +32509,7 @@
 // entity 470
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "1750 -512 -84"
 "tipname" "t3_blades"
 "message" "Take a blade by its handle and swing\nthe edge through the dummy.{flat}Take a blade ({key:vr_flat_key_grab} at it), then\n{key:+attack} swings it through the dummy."
@@ -32484,6 +32518,7 @@
 // entity 471
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "1920 -520 -84"
 "tipname" "t3_stab"
 "message" "Thrust the point in: it sticks.\n{btn:grip}Grip the handle again to pull it out.{flat}A point that sticks in stays there:\nforce-grab it ({key:vr_flat_key_grab}) to pull it out."
@@ -32497,12 +32532,13 @@
 "message" "{btn:b}B ({btn:y}Y on the off hand) turns the dagger\npoint down, for stabbing down.{flat}{key:vr_flat_key_ammo} turns the dagger point down,\nfor stabbing down."
 "distance" "173"
 "target" "r12_dagger"
-"spawnflags" "20"
+"spawnflags" "52"
 "tip_delay" "0"
 }
 // entity 473
 {
 "classname" "func_vr_tip"
+"spawnflags" "32"
 "origin" "1920 -690 -84"
 "tipname" "t3_axe"
 "message" "Throw the axe at the target: swing and\nlet go. {btn:grip}Grip it to pull it back out.{flat}Throw the axe at the target: hold {key:vr_flat_key_throw}\nand let go. {key:vr_flat_key_grab} pulls it back out."
@@ -32609,7 +32645,7 @@
 "tipname" "t1_spectator"
 "message" "Recording a video? Switch on the\nSpectator Camera (bottom left of the\nmenu); Recording settings tune it.{flat}Recording a video? The menu's\nRecording settings tune the window."
 "distance" "345"
-"spawnflags" "4"
+"spawnflags" "68"
 }
 // entity 485
 {
@@ -32619,7 +32655,7 @@
 "message" "Grab an arm or a leg and pull it off\nbalance. Both hands on its head, twist\nhard: a neck snap.{flat}Up close, shove it ({key:vr_flat_key_shove}) off\nbalance, then strike."
 "distance" "345"
 "targetname" "r7_spawn"
-"spawnflags" "12"
+"spawnflags" "76"
 "tip_delay" "10"
 }
 // entity 486
@@ -32630,12 +32666,13 @@
 "message" "Empty, a one-use gun sparks: let it\ngo. A chainsaw out of fuel sparks too,\nits cord hanging out.{flat}Empty, a one-use gun sparks: drop it\n({key:vr_flat_key_throw}). A chainsaw out of fuel sparks\ntoo, its cord hanging out."
 "distance" "575"
 "targetname" "r7_dead"
-"spawnflags" "12"
+"spawnflags" "44"
 "tip_delay" "12"
 }
 // entity 487
 {
 "classname" "func_vr_tip"
+"spawnflags" "64"
 "origin" "4928 384 -74"
 "tipname" "t2_magholster"
 "message" "Chain a gun to its holster: hold it\nthere, click the {btn:click_l}left stick. Let go\nanywhere: it comes back on its chain.{flat}In a headset a gun can be chained to\nits holster: let go, it comes back."

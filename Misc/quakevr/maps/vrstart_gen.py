@@ -2036,7 +2036,8 @@ def sign(mw, text, x, y, z, angle, width, tall, scale="1"):
 
 
 def tip(mw, name, message, x, y, z, distance=200, target=None, size=None):
-    k = {"classname": "func_vr_tip", "tipname": name, "message": message, "distance": str(distance),
+    # (tipcut, 2026-12-22: the hub's tips OFF, 32: its boards and the tutorial say it; kept for the saves' entities)
+    k = {"classname": "func_vr_tip", "spawnflags": "32", "tipname": name, "message": message, "distance": str(distance),
          "origin": "%d %d %d" % (x, y, z)}
     if target:
         k["target"] = target

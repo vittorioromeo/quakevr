@@ -36,7 +36,9 @@ enum Flags : int
     Repeat   = 1 << 0, // shown every time you come near, not remembered
     Hologram = 1 << 1, // in the wrist gadget's hologram, not the floating screen
     AnyAngle = 1 << 2, // shown even out of vr_tips_view_angle or hidden by the world
-    Waiting  = 1 << 3  // not shown yet: a TRIGGERED tip not used (QC VR_Tip_Use clears it; vrtutorial's)
+    Waiting  = 1 << 3, // not shown yet: a TRIGGERED tip not used (QC VR_Tip_Use clears it; vrtutorial's)
+    Off      = 1 << 4, // never by itself (vr_tips_test alone): a tip that said what a board by it says
+    VrOnly   = 1 << 5  // not in flat-screen play
 };
 
 // MapTip::ent for a tip whose entity is gone (freed, or its slot taken by another): it never shows again.

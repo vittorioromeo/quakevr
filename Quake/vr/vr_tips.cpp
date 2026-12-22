@@ -533,6 +533,12 @@ constexpr float repeatRearm = 1.25f;
     return mt->firedAt >= 0.0 ? za::min(mt->delay, settle) : mt->delay;
 }
 
+// A tip that never comes by itself here (its OFF flag; HEADSET, in flat-screen play).
+[[nodiscard]] bool silent(const MapTip* mt)
+{
+    return mt && ((mt->flags & Off) != 0 || ((mt->flags & VrOnly) != 0 && flatplay::active()));
+}
+
 // Whether a fired tip's delay since its firing is over (any other tip: yes).
 [[nodiscard]] bool firedYet(const MapTip* mt)
 {
@@ -763,7 +769,7 @@ void fired(int handle)
 {
     const int     t  = tipCount + handle;
     const MapTip& mt = mapTips[static_cast<za::SizeT>(handle)];
-    if ((mt.flags & Repeat) == 0 && seen(seenKeyOf(t)))
+    if (silent(&mt) || ((mt.flags & Repeat) == 0 && seen(seenKeyOf(t))))
     {
         return;
     }
@@ -920,6 +926,10 @@ void frame()
             continue;
         }
         MapTip* mt = mapTipOf(t);
+        if (silent(mt))
+        {
+            continue;
+        }
         if (mt && (mt->flags & Repeat) != 0)
         {
             if (mt->shownNear)
@@ -1003,7 +1013,7 @@ void listTips()
                                                    : va("at %.0f %.0f %.0f", mt.pos.x, mt.pos.y, mt.pos.z);
         const char*   shown = (mt.flags & Repeat) != 0 ? ", repeats" : seen(seenKeyOf(i)) ? ", seen" : "";
         const char* delay = mt.delay >= 0.f ? va(", delay %g s", static_cast<double>(mt.delay)) : ""; // (its tip_delay)
-        Con_Printf("  %s: %s, range %.0f%s%s%s%s%s\n",
+        Con_Printf("  %s: %s, range %.0f%s%s%s%s%s%s%s\n",
                    mt.name.empty() ? va("#%d", i - tipCount) : mt.name.cStr(),
                    about,
                    rangeOf(mt.distance),
@@ -1011,7 +1021,9 @@ void listTips()
                    (mt.flags & Hologram) != 0 ? ", hologram" : "",
                    (mt.flags & AnyAngle) != 0 ? ", any angle" : "",
                    shown,
-                   (mt.flags & Waiting) != 0 ? ", waiting for its trigger" : "");
+                   (mt.flags & Waiting) != 0 ? ", waiting for its trigger" : "",
+                   (mt.flags & Off) != 0 ? ", off" : "",
+                   (mt.flags & VrOnly) != 0 ? ", headset only" : "");
     }
 }
 

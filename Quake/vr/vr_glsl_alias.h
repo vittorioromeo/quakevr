@@ -664,7 +664,7 @@
     "	float face = blast ? dot(nrm, -v / max(d, 1e-3)) : dot(nrm, s1.xyz);\n"                                                                 \
     "	if (face < s4.y || d >= s0.w)\n"                                                                                                        \
     "		return 0.0;\n"                                                                                                                         \
-    "	vec3 x = p * s4.z + s3.w;\n"                                                                                                            \
+    "	vec3 x = (p - s3.xyz) * s4.z + s3.w; // s3.xyz: how far it moved since it was struck\n"                                                 \
     "	float n = PaintNoise(x) * 0.65 + PaintNoise(x * 2.3 + 5.1) * 0.35;\n"                                                                   \
     "	float t = clamp((s0.w - d) / max(s0.w - s4.x, 1e-3), 0.0, 1.0); // 1 within s4.x of the centre, 0 at the radius\n"                      \
     "	return clamp(t * 1.1 + (n - 0.5) * 2.2 - 0.35, 0.0, 1.0); // blotchy: holes, and deeper patches\n"                                      \

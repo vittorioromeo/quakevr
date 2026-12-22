@@ -1,7 +1,7 @@
 # tutorial_steps_check.py <composed png> -- tutorial_steps_test.sh's picture check: its first two pictures are the same
 # view with the crouch tip up and at once without it (run.ps1 -Out: two 480 x 270 tiles side by side). What differs must
 # be a screen's worth of pixels, whole inside the view, and greener with the tip. Prints "ok ..." or "bad ...".
-# With --texts <tree>: every tip a flat-screen player can get (the maps' func_vr_tip, vr_tips.cpp's own) has words for a flat
+# With --texts <tree>: every tip, the OFF ones too, as a flat-screen player would read it (the maps' func_vr_tip, vr_tips.cpp's own) has words for a flat
 # screen: none of a headset's buttons, sticks, grips, triggers, pouches or holsters in what he reads.
 import glob
 import os

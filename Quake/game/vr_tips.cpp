@@ -123,6 +123,15 @@ float VR_Tip_Flags (Ent xTip)
 		// flags = flags + QVR_TIP_ANYANGLE;
 		flags = flags + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
+	// OFF, HEADSET (tipcut): tips::Off, tips::VrOnly
+	if ((float)((int)E (xTip)->spawnflags & 32) != 0.0f)
+	{
+		flags = flags + 16.0f;
+	}
+	if ((float)((int)E (xTip)->spawnflags & 64) != 0.0f)
+	{
+		flags = flags + 32.0f;
+	}
 	// if((xTip.spawnflags & (VR_TIP_TRIGGERED | VR_TIP_GRABBED)) && !xTip.tip_on)
 	t0 = (float)((int)E (xTip)->spawnflags & (int)24.0f);
 	t1 = t0 != 0.0f;
@@ -264,7 +273,7 @@ void VR_Tips_Reapply ()
 	// };
 }
 
-/*QUAKED func_vr_tip (0.2 0.7 0.9) (-8 -8 -8) (8 8 8) REPEAT HOLOGRAM ANYANGLE TRIGGERED GRABBED
+/*QUAKED func_vr_tip (0.2 0.7 0.9) (-8 -8 -8) (8 8 8) REPEAT HOLOGRAM ANYANGLE TRIGGERED GRABBED OFF HEADSET
 Quake VR: a tip for new players, placed by hand. A small CRT screen floating near the player, with a cable to what it
 is about, shown when he comes within `distance` of it: the first time only, unless REPEAT or the map's worldspawn
 _vr_tips_repeat (the worldspawn's _vr_tips_reset_on_start: once in each play of the map from its start). "message": its text (\n starts a new line). "distance": how near in units (0: the player's own
@@ -278,7 +287,8 @@ floating screen. ANYANGLE: shown even out of the view angle or hidden from his e
 fired (a monster's death, a crate broken...); then as any tip (the tutorial's "take its rifle"). GRABBED: not shown
 until a hand takes what it follows (its target: an item's targetname, a vr_crate's contents_name), then on it at once
 (set ANYANGLE and "tip_delay" 0 with it); gone with it (the tutorial's keycard: keep it, don't carry it to the door).
-A fired or grabbed tip takes over from the one showing.
+A fired or grabbed tip takes over from the one showing. OFF: never shown by itself (vr_tips_test shows it; kept in
+the map so that a save's entities hold). HEADSET: not in flat-screen play.
 */
 // vr_tips.qc:134
 void func_vr_tip (Ent self)
