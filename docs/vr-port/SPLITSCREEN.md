@@ -987,7 +987,7 @@ full menu, the other seats their own small menu.
 - **The screen** (vr/vr_splitjoin.cpp, `m_splitscreen`, appended to `m_state_e` so no menu's number changes): seat 1
   "Keyboard and mouse", seats 2-4 their controller's name or "A on a controller joins"; the layout's picture
   (`SCR_LayoutTileOf`, gl_screen.c's own tiles for n seats, the window's aspect, `scr_splitlayout`) in the seats'
-  colours; rows Game, Map (the Host Game page's levels, the game's own: id1, hipnotic, rogue), Skill, Layout, Start
+  colours; rows Game, Map (the New Game page's levels, the game's own: id1, hipnotic, rogue), Skill, Layout, Start
   Game, and with a local multiplayer game running Back to the Game. Start Game: `maxplayers 4` (room for a later
   drop-in), coop or deathmatch, skill, `campaign 0`, the map; a game already running is ended after a question.
 - **The pads are the screen's** while it is up (`M_Splitscreen_OwnsPads`; in_sdl.c `IN_PadsToJoinScreen`): no pad's

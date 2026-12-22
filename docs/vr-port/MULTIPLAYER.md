@@ -38,7 +38,7 @@ This is the players' guide. Splitscreen (up to 4 players on one PC) has its own 
      Then forward **UDP port 26000** on your router to your PC (your router's "port forwarding" page; the port is
      `-port` / `net_hostport` if you changed it) and give them your public address (search "what is my IP" in a
      browser) or a dynamic-DNS name; or use a virtual LAN between you.
-   - **Is my port reachable?** While you host with the room service on, Host Game shows **Port 26000: reachable**
+   - **Is my port reachable?** While you host with the room service on, New Game shows **Port 26000: reachable**
      (anyone can join, whatever their router), **not reachable from the internet** (forward UDP 26000 for the players
      behind strict routers; room codes still work for most), or **unknown** (the room service is off, too old, or not
      answering). The net HUD (`vr_net_hud 1`) shows it while you host (`port 26000 reachable`) and the console says it
