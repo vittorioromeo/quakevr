@@ -7734,9 +7734,9 @@ extern "C" void VR_SetupViewEntities()
     // Those given `sharedOnce` move what they share once a frame and draw it into each seat's scene.
     {
         QVR_PROFILE("view effects");
+        collectfx::frame(s); // each seat's things put away, going into its holster or pouch (vr_collectfx.cpp)
         if (sharedOnce)
         {
-            collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
             blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
         }
         explosiondebris::frame(); // (each seat's own glows)

@@ -34,7 +34,7 @@ inline constexpr int revolverChambers   = 6;
 // QVR_SVC_COLLECT: [byte hand][byte hotspot][short entity][short modelindex][float3 origin][float3 angles].
 void parse();
 
-// Each frame (the view's, once): the copies going in added to the scene, placed by the body as drawn (`s`).
+// Each frame, once a seat (the view's): its copies going in added to its scene, placed by its body as drawn (`s`).
 void frame(const hands::State& s);
 
 // A new map (the models are the old map's).
@@ -52,8 +52,8 @@ void clear();
 // game time): the chamber's own shell shows only when it ends (vr_view.cpp setupRevolverParts).
 [[nodiscard]] bool chamberFilling(int hand, int chamber);
 
-// The copies drawn this frame (copy `i` of maxCopies, null if none): the box ones cast shadows as the boxes do
-// (vr_lighting.cpp collectBrushes; the alias ones are in cl_visedicts).
+// The current seat's copies drawn this frame (copy `i` of maxCopies, null if none): the box ones cast shadows as the
+// boxes do (vr_lighting.cpp collectBrushes; the alias ones are in cl_visedicts).
 inline constexpr int    maxCopies = 8;
 [[nodiscard]] entity_t* liveCopy(int i);
 
