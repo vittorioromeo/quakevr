@@ -49,6 +49,7 @@
 #include "vr_rig2.hpp"
 #include "vr_seat.hpp"
 #include "vr_testkit.hpp"
+#include "vr_cvars_util.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
 
@@ -298,22 +299,20 @@ void syncSliders()
         }
         return;
     }
-    int  numMoved   = 0;
-    bool atDefaults = true;
-    for (int i = 0; i < 6; i++)
+    if (cvars::slidersReset(valueCvars, st.vals, 6))
     {
-        numMoved += valueCvars[i]->value != st.vals[i] ? 1 : 0;
-        atDefaults = atDefaults && valueCvars[i]->value == static_cast<float>(atof(valueCvars[i]->default_string));
-        st.vals[i] = valueCvars[i]->value;
-    }
-    if (numMoved > 1 && atDefaults)
-    {
-        // (the settings reset -- resetall, a batch's vr_test_reset --, not a slider moved, one at a time: the row's
-        // values shown again. Laid in, the defaults' strength 0 undyed the row picked: the grunt's explosive clothes)
+        // (the row's values shown again. Laid in, the defaults' strength 0 undyed the row picked: the grunt's explosive
+        // clothes)
         st.sel[0] = -1;
         return;
     }
-    if (numMoved > 0)
+    bool moved = false;
+    for (int i = 0; i < 6; i++)
+    {
+        moved      = moved || valueCvars[i]->value != st.vals[i];
+        st.vals[i] = valueCvars[i]->value;
+    }
+    if (moved)
     {
         s->set = true;
         for (int i = 0; i < 3; i++)

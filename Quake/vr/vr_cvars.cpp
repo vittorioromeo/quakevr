@@ -536,7 +536,9 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // 232 (volname, his answer 2026-12-21: "Yes, default 1.0"): the menu's Sound Volume (Quake's `volume`) defaults to 1.0
 // instead of 0.7. An engine setting, written in every config whatever its value: a config still at the old 0.7 takes
 // 1.0 (older than 1.0.1 too: resetOldConfig keeps the engine settings), any other value is the player's and stays.
-constexpr int configVersion = 232;
+// 233 (twoarms): an armed monster's main grip saved as all zeros is dropped (aggrip::dropZeroed): resetting the settings
+// near one wrote it (Reset All to Defaults, resetall, the Grip Editor's Reset This Page), its gun held 3 units off.
+constexpr int configVersion = 233;
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -1185,6 +1187,11 @@ void migrateConfig()
     }
     // (229: nothing left to set: vr_holster_mode is gone (quickslotrm), its config line dropped quietly by
     // retiredCvars; the holsters are the one weapon mode.)
+    if (from < 233)
+    {
+        const int zeroed = aggrip::dropZeroed();
+        Con_DPrintf("VR: armed grunts: %d zero grips a settings reset had written dropped\n", zeroed);
+    }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
 
@@ -2317,6 +2324,20 @@ cvars::Override::~Override()
     {
         *link = older;
     }
+}
+
+bool cvars::slidersReset(cvar_t* const* sliders, const float* shown, int count)
+{
+    int moved = 0;
+    for (int i = 0; i < count; i++)
+    {
+        if (sliders[i]->value != static_cast<float>(atof(sliders[i]->default_string)))
+        {
+            return false;
+        }
+        moved += sliders[i]->value != shown[i] ? 1 : 0;
+    }
+    return moved > 1;
 }
 
 int cvars::Override::putBackAll()

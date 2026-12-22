@@ -6,6 +6,7 @@
 #include "vr_agpose.hpp"
 #include "vr_weapons.hpp"
 #include "vr_testkit.hpp"
+#include "vr_cvars_util.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "common.h"
 #include "console.h"
@@ -484,10 +485,67 @@ void handframeTest_f()
     t.verdict("handframe test");
 }
 
+// vr_agrunt_grip_sliders_test (twoarms; no map needed): the Grip Editor's sliders show the grunt's main grip; all of
+// them reset at once (resetall, Reset All, a batch's next case) leave it as it was and are shown again, one moved
+// changes it. (Taken for an edit, the reset wrote a zero grip: the grunt's drawn arm rested in one of two places by map
+// load.) Puts the cvars back; ends on "grip sliders: N passed, M failed".
+QVR_DEBUG_CMD void slidersTest_f()
+{
+    constexpr int         owner = -2; // (no seat's: the editor's next frame loads its own subject again)
+    testkit::Tally        t;
+    const za::String      grips{vr_agrunt_grips.string};
+    const cvars::Override hand{vr_agrunt_grip_hand, 0.f}, scope{vr_agrunt_grip_scope, 0.f};
+    cvar_t* const         sliders[] = {&vr_agrunt_grip_x,
+                                       &vr_agrunt_grip_y,
+                                       &vr_agrunt_grip_z,
+                                       &vr_agrunt_grip_pitch,
+                                       &vr_agrunt_grip_yaw,
+                                       &vr_agrunt_grip_roll};
+    Cvar_SetQuick(&vr_agrunt_grips, "");
+    const Offset ships = shipped(0, allWeapons, Main);
+    const auto   shown = [&]
+    {
+        return sameOffset(Offset{glm::vec3{sliders[0]->value, sliders[1]->value, sliders[2]->value},
+                                 glm::vec3{sliders[3]->value, sliders[4]->value, sliders[5]->value}},
+                          global(0, Main));
+    };
+    frame(owner, 0, 0, -1);
+    t.check(shown() && sameOffset(global(0, Main), ships), "grip sliders", "the grunt's shipped main grip shown");
+    for (cvar_t* c : sliders)
+    {
+        Cvar_SetQuick(c, c->default_string);
+    }
+    frame(owner, 0, 0, -1);
+    t.check(!*vr_agrunt_grips.string && sameOffset(global(0, Main), ships),
+            "grip sliders",
+            va("the sliders reset: the grip as it was (\"%s\")", vr_agrunt_grips.string));
+    t.check(shown(), "grip sliders", "... and shown again");
+    Cvar_SetValueQuick(sliders[0], ships.pos.x + 1.f);
+    frame(owner, 0, 0, -1);
+    t.check(za::abs(global(0, Main).pos.x - ships.pos.x - 1.f) < 0.001f, "grip sliders", "one slider moved: the grip changed");
+    // (Reset This Page: the sliders at their defaults, then the grip they showed)
+    frame(owner, 0, 0, -1);
+    for (cvar_t* c : sliders)
+    {
+        Cvar_SetQuick(c, c->default_string);
+    }
+    resetShown();
+    frame(owner, 0, 0, -1);
+    t.check(sameOffset(global(0, Main), ships) && shown(), "grip sliders", "its page reset: the shipped grip again, shown");
+    // (a config from before configVersion 233 with the zero grip the reset wrote: only that entry dropped)
+    Cvar_SetQuick(&vr_agrunt_grips, "adsplit;0 * 0 0 0 0 0 0 0;0 * 2 0 0 0 0 0 0;1 * 0 0 0 0 0 0 1;");
+    t.check(dropZeroed() == 1 && !ZA_STRCMP(vr_agrunt_grips.string, "adsplit;0 * 2 0 0 0 0 0 0;1 * 0 0 0 0 0 0 1;"),
+            "grip sliders",
+            va("an old config's zero main grip dropped, the others kept (\"%s\")", vr_agrunt_grips.string));
+    Cvar_SetQuick(&vr_agrunt_grips, grips.cStr());
+    t.verdict("grip sliders");
+}
+
 } // namespace
 
 void registerCommands()
 {
+    Cmd_AddCommand("vr_agrunt_grip_sliders_test", slidersTest_f);
     Cmd_AddCommand("vr_agrunt_grip_handframe_report", handframeReport_f);
     Cmd_AddCommand("vr_agrunt_grip_handframe_test", handframeTest_f);
     Cmd_AddCommand("vr_adunshare_test", adUnshareTest_f);

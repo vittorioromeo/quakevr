@@ -603,19 +603,18 @@ void VR_AGST_Report ()
 	{
 		qc::VR_AGST_Check (qstr::hand_only_the_muzzle_end_0, float (rate <= 0.0500000007f));
 	}
-	// (2026-12-22: "over 0.2" of 40 shots before, which failed on and off. The share isn't one number: the drawn arm rests
-	// in one of two places, the same for a whole map and changing from one map load to the next in one game (why is not
-	// found; not vr_agarms_lod, not the elbow kept from the last grunt of its number). In the one 5.3 to 5.6 of the 6
-	// pellets count on the hand and about 0.54 of the shots disarm, in the other, the forearm 1.8 units higher, 3.4 to 3.9
-	// and about 0.2 (0.17 at the least of ten runs of 100 shots). So the chance is checked against the damage each shot did to
-	// the hand, and the dice against it; and it is over 0.1 in either place: pellets that count for too little fail.)
+	// (The chance is checked against the damage each shot did to the hand, and the dice against it. 5.3 to 5.6 of the 6
+	// pellets count on the hand with the arm where its shipped grip has it, and about 0.54 of the shots disarm. Until
+	// twoarms every second case of a batch held the gun by a zero grip (aggrip::frame took the Grip Editor's sliders reset
+	// for an edit; vr_agrunt_grip_sliders_test), the forearm 1.8 units higher: 3.4 to 3.9 pellets, 0.17 to 0.21. The two
+	// floors lie between: that place fails.)
 	if (c == 10.0f)
 	{
 		const float mean = G->vr_agpj_csum / n, want = G->vr_agst_small / n;
-		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, mean chance %.3f (want %.3f by its damage, over 0.1)"),
+		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, mean chance %.3f (want %.3f by its damage, over 0.35)"),
 		                                mean,
 		                                want),
-		                   float (want > 0.1f && qbi::fabs (mean - want) < 0.01f));
+		                   float (want > 0.35f && qbi::fabs (mean - want) < 0.01f));
 		// (4 standard deviations: once in 16000 by chance)
 		const float off = qbi::fabs (G->vr_agst_dis - G->vr_agpj_csum), most = 4.0f * qbi::sqrt (G->vr_agst_wrong);
 		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, disarmed as rolled (%.1f off, %.1f at most)"),
@@ -623,8 +622,8 @@ void VR_AGST_Report ()
 		                                most),
 		                   float (off <= most));
 		const float hits = (G->vr_ags_hits_h - G->vr_agst_hh0) / n;
-		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, %.2f of 6 pellets on it (over 2.5)"), hits),
-		                   float (hits > 2.5f));
+		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, %.2f of 6 pellets on it (over 4.6)"), hits),
+		                   float (hits > 4.6f));
 	}
 	// if(c == 12) { vr_agst_small = rate; }
 	if (c == 12.0f)

@@ -4181,6 +4181,10 @@ void resetThisPage()
     {
         slotPageReset(PageRef::at(ui().page));
     }
+    if (PageRef::at(ui().page) == pageArmedGrips)
+    {
+        aggrip::resetShown(); // (its sliders show a grip: that grip's shipped default, not the sliders' own zeros)
+    }
     menuPages.done[ui().page] = false;
 }
 
