@@ -1291,14 +1291,14 @@ WORLDUI_PANEL_WIDTH = 112
 # The force grab's corner in the settings room (gripgrab, his note vrstart_2026-12-20_04-03-08: "on the right side of the
 # room that currently has nothing ... the force grab settings there in a separate screen and have a table with a bunch of
 # rocks or bricks ... and explain how the force grab works again"): a panel (vr_menu_pages.inc pageTutorialForceGrab) on
-# the south wall, its board beside it and two tables east of it, the first 9 m from where the panel is used (in reach as
-# made), the second 15 m (more leniency, or some steps). Off the way through (the arrows' line, y 704), and clear of the
-# tests' panel (1776 385: vr_worldui.cpp testPanel).
+# the south wall, its board beside it and two tables east of it, the first 7 m from where the panel is used (in reach as
+# made, on a flat screen too: 7.5 m there), the second 15 m (more leniency, or some steps). Off the way through (the
+# arrows' line, y 704), and clear of the tests' panel (1776 385: vr_worldui.cpp testPanel).
 WORLDUI_FORCEGRAB = "Force Grab Practice"
 FG_PANEL_X = 1660
 FG_BOARD_X = 1536
 # (x0 y0 x1 y1, what is on it; the far one beside the near one as seen from the panel, not behind it)
-FG_TABLES = ((1880, 396, 1920, 540, ("vr_rock1", "vr_brick1", "vr_rock3", "vr_brick2")),
+FG_TABLES = ((1824, 396, 1864, 540, ("vr_rock1", "vr_brick1", "vr_rock3", "vr_brick2")),
              (2040, 544, 2076, 612, ("vr_rock5", "vr_brick1")))
 FG_LAMP = 275   # (the near table's middle at the bake's most, about 1.9 times the grid's light alone; its dim end 2.6)
 
