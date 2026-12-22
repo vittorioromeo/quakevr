@@ -1953,21 +1953,33 @@ static void VR_FlatKick_Sound (int xEnt, glm::vec3 xAt, glm::vec3 xNormal)
 	edict_t* const ent = PROG_TO_EDICT (xEnt);
 	report.wallSounds = 0;
 	report.wallMaterial = "";
+	bool thing = false; // (a crate, a body)
 	if (VR_FlatKick_OnBrush (xEnt))
 	{
 		edict_t* const wall = xEnt == G->world.ofs () ? nullptr : ent;
 		report.wallMaterial = qvr::physsound::wallKick (G->self.ed (), from, xNormal, wall, volume, report.wallSounds);
-		return;
 	}
-	if (E (xEnt)->takedamage == 0.0f)
+	else if (E (xEnt)->takedamage == 0.0f)
 	{
 		report.wallMaterial = qvr::physsound::wallKickOff (G->self.ed (), from, ent, volume, report.wallSounds);
+	}
+	else
+	{
+		thing = true;
+	}
+	if (report.wallSounds > 0)
+	{
 		return;
 	}
+	// (Physics Sounds at 0 (vr_physsound) silences the wall jump's impact: the fist's hit alone then, not the dust's
+	// ricochet with no blow under it.)
 	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
 	const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, G->cVR_OffHand);
 	qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
-	qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+	if (thing)
+	{
+		qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+	}
 }
 
 // kickmelee2 (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as other

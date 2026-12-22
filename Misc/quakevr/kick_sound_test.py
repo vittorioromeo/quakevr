@@ -9,6 +9,7 @@ units from the face (setpos), kicks once, and every sound of his own, of the blo
 compared with what is meant:
 - a wall, a door, a brush: the wall jump's dull impact (vr/wallkick*) from the contact and, on wood or metal, its lighter
   knock; no whoosh, no fist, no body's slap, no bullet's hit or ricochet; the dust still thrown up ("gunfx impact");
+- the metal wall with Physics Sounds at 0 (vr_physsound): a fist's hit, not the dust's ricochet alone;
 - a crate: its own hit on his channel, no wall's impact, no whoosh;
 - nothing: the whoosh alone.
 --log judges that run's saved output instead of playing (an older build's). Prints PASS/FAIL lines and
@@ -53,6 +54,8 @@ def script(mode):
             was = level
         s += ";setpos %d %d %d 0 %d 0;noclip;wait80;vr_scenario where;echo KICKAT %s;%s;wait90;echo KICKEND" % (
             x, y, z, yaw, name, key)
+    s += (";map e1m2;wait40;%s;vr_physsound 0;setpos %d %d %d 0 %d 0;noclip;wait80;echo KICKAT quiet;%s;wait90;echo KICKEND"
+          ";vr_physsound 2") % ((SETUP,) + WALLS[1][2] + (key,))
     s += ";map vrtesthall;wait40;%s;echo KICKAT air;%s;wait90;echo KICKEND" % (SETUP, key)
     s += ";vr_physics_spawn vr_crate 36;wait100;echo KICKAT crate;%s;wait90;echo KICKEND" % key
     return s + ";echo KICKSOUND end;toggleconsole;quit"
@@ -93,6 +96,9 @@ def judge(mode, text):
         if name in ("stone", "metal", "wood"):
             check(len(c["fx"]) == 1 and c["fx"][0][0] == material and c["fx"][0][1] > 0,
                   "%s: its dust as before (%s)" % (mode, c["fx"]))
+    heard = [h[2] for h in cases.get("quiet", {"heard": []})["heard"] if h[0] == 1]
+    check(heard == ["fisthit.wav"], "%s: with Physics Sounds at 0 a kick on a wall is still a blow, a fist's: %s" % (
+        mode, ", ".join(heard) or "nothing"))
     heard = [h[2] for h in cases.get("air", {"heard": []})["heard"]]
     check(len(heard) == 1 and heard[0].startswith("knight/sword"), "%s: a kick at nothing is its whoosh: %s" % (
         mode, ", ".join(heard) or "nothing"))
