@@ -77,7 +77,7 @@ struct ServerrulesState
     // with its default and the gameplay presets' values; no row: any finite number.
     za::Vector<float> lo;
     za::Vector<float> hi;
-    // Client: the settings the remote server's console text set, and what of it was refused.
+    // Client: the settings the remote server's or the demo's console text set, and what of it was refused.
     servertext::State text;
 };
 ServerrulesState state;
@@ -567,21 +567,25 @@ extern "C" void VR_ServerRulesConfigWrite(int begin)
     state.swapped = begin != 0;
 }
 
-// CL_Disconnect: left the server: the player's own values back.
+// CL_Disconnect: left the server, CL_StopPlayback: the demo ended: the player's own values back.
 extern "C" void VR_ServerRulesLeft(void)
 {
     qvr::serverrules::clientLeft();
     qvr::servertext::left(qvr::serverrules::state.text);
 }
 
-// CL_ParseStuffText, a whole line that is no server command: 1: from a server in another process, dealt with; 0: the
-// caller queues it for the console.
+// CL_ParseStuffText, a whole line that is no server command: 1: from a server in another process or a demo, dealt with;
+// 0: the caller queues it for the console.
 extern "C" int VR_RemoteServerText(const char* text, int length)
 {
-    if (!qvr::serverrules::remote())
+    const bool demo = cls.demoplayback;
+    if (!demo && !qvr::serverrules::remote())
     {
         return 0;
     }
-    qvr::servertext::fromRemote(qvr::serverrules::state.text, text, static_cast<za::SizeT>(length));
+    qvr::servertext::fromRemote(qvr::serverrules::state.text,
+                                demo ? qvr::servertext::From::Demo : qvr::servertext::From::Server,
+                                text,
+                                static_cast<za::SizeT>(length));
     return 1;
 }

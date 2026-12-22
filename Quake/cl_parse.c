@@ -1163,7 +1163,7 @@ static void CL_ParseStuffText(const char *msg)
 			handled = Cmd_ExecuteString(cl.stuffcmdbuf, src_server);
 
 		//let the server exec general user commands (massive security hole)
-		if (!handled && !VR_RemoteServerText(pending, str-pending)) // QVR: a server in another process: a short list only (vr/vr_servertext.cpp)
+		if (!handled && !VR_RemoteServerText(pending, str-pending)) // QVR: a server in another process, a demo: a short list only (vr/vr_servertext.cpp)
 			Cbuf_AddTextLen(cl.stuffcmdbuf, str-cl.stuffcmdbuf);
 	}
 }

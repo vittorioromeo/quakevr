@@ -23,8 +23,8 @@ extern "C"
                                                    // its line (a vr_ one only if changed from its default)
     void VR_ServerRulesConfigWrite(
         int begin); // around Cvar_WriteVariables: a remote server's rules written as the player's own (vr_serverrules.cpp)
-    void VR_ServerRulesLeft(
-        void); // CL_Disconnect: a remote server's rules no longer govern: the player's own back (vr_serverrules.cpp)
+    void VR_ServerRulesLeft(void); // CL_Disconnect: a remote server's rules no longer govern: the player's own back;
+                                   // CL_StopPlayback: what a demo's text set too (vr_serverrules.cpp)
     void VR_ScenarioConfigWrite(
         int begin); // around Cvar_WriteVariables: a test scene's settings written as they were before it (vr_scenario.cpp)
     const struct cvar_s* VR_TunableFind(const char* name); // Cvar_VariableValue/String, a name not found: a tuning
