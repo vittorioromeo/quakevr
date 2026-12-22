@@ -134,6 +134,10 @@ constexpr Set thudSet  = {{"vr/step_thud1.wav", "vr/step_thud2.wav", "vr/step_th
 constexpr Set wallKickSet = {{"vr/wallkick1.wav", "vr/wallkick2.wav", "vr/wallkick3.wav", "vr/wallkick4.wav"}, 4};
 // (ropecut) A rope cut by a blade: its fibres ripped (the worn backpack's rip).
 constexpr Set ropeCutSet = {{"vr/pack_rip.wav"}, 1};
+// (ropeswim) A climbable rope taking a player's weight (Misc/quakevr/make_rope_sounds.py): its fibres' creak under a light
+// load, their strain under a heavy one.
+constexpr Set ropeCreakSet  = {{"vr/rope_creak1.wav", "vr/rope_creak2.wav", "vr/rope_creak3.wav"}, 3};
+constexpr Set ropeStrainSet = {{"vr/rope_strain1.wav", "vr/rope_strain2.wav", "vr/rope_strain3.wav"}, 3};
 // clang-format on
 
 // A set's recordings' precache indices (this server's; 0: not precached) and the one played last.
@@ -161,6 +165,7 @@ struct Body
     const char* ropeLast{""};        // its last one's recording (the tests: ropeSoundInfo)
     int         ropeClinks{0}; // (ropes8b) a climbable chain's clinks so far (chainMoves; the tests: ropeSoundInfo)
     int         ropeSounds{0};
+    physsound::RopeStrains ropeStrains; // (ropeswim) a climbable rope's creaks so far (the tests)
 };
 
 struct Hit
@@ -192,7 +197,9 @@ struct PhyssoundState
     Indices           grabs[static_cast<int>(GrabKind::Count)];
     Indices           plants; // (plantSet, thudSet)
     Indices           thuds;
-    Indices           ropeCuts;  // (ropeCutSet)
+    Indices           ropeCuts; // (ropeCutSet)
+    Indices           ropeCreaks;
+    Indices           ropeTaut;  // (ropeStrainSet)
     Indices           wallKicks; // (wallKickSet)
     za::Vector<Body>  bodies;    // by edict number
     za::Vector<int>   scraping;  // the props scraping now
@@ -548,10 +555,12 @@ void precache()
     {
         g = Indices{};
     }
-    state.plants    = Indices{};
-    state.thuds     = Indices{};
-    state.ropeCuts  = Indices{};
-    state.wallKicks = Indices{};
+    state.plants     = Indices{};
+    state.thuds      = Indices{};
+    state.ropeCuts   = Indices{};
+    state.ropeCreaks = Indices{};
+    state.ropeTaut   = Indices{};
+    state.wallKicks  = Indices{};
     if (!progs::bindings().isVrProgs || sv.state != ss_loading)
     {
         return;
@@ -571,6 +580,8 @@ void precache()
     precacheSet(plantSet, state.plants);
     precacheSet(thudSet, state.thuds);
     precacheSet(ropeCutSet, state.ropeCuts);
+    precacheSet(ropeCreakSet, state.ropeCreaks);
+    precacheSet(ropeStrainSet, state.ropeTaut);
     precacheSet(wallKickSet, state.wallKicks);
 }
 
@@ -1119,6 +1130,31 @@ void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial mater
     }
 }
 
+void ropeStrain(int player, const glm::vec3& at, int rope, float load)
+{
+    const float hard   = za::clamp(load, 0.f, 1.f);
+    const float volume = master() * za::clamp(vr_physsound_strain.value, 0.f, 1.f) * (0.35f + 0.65f * hard);
+    if (volume <= 0.f || rope <= 0)
+    {
+        return;
+    }
+    // Tighter, higher: a rope's fibres as a string's.
+    const float pitch = jitterPitch() * (0.94f + 0.12f * hard);
+    const char* name  = "";
+    const int   index = hard >= 0.5f ? pick(ropeStrainSet, state.ropeTaut, &name)
+                                     : pick(ropeCreakSet, state.ropeCreaks, &name);
+    if (!emit(0, 0, index, volume, 1.5f, at, pitch))
+    {
+        return;
+    }
+    RopeStrains& strains = bodyOf(rope).ropeStrains;
+    strains              = RopeStrains{strains.count + 1, name, hard};
+    if (debug())
+    {
+        Con_Printf("physsound: %d strains rope %d: %s, load %.2f, volume %.2f\n", player, rope, name, load, volume);
+    }
+}
+
 bool ropeSlideGrain(edict_t* player, int rope, RopeMaterial material)
 {
     const float volume = master() * ropeSlideGain;
@@ -1206,6 +1242,11 @@ const char* ropeSoundInfo(int num, int& count, int* clinks)
         *clinks = state.bodies[num].ropeClinks;
     }
     return state.bodies[num].ropeLast;
+}
+
+RopeStrains ropeStrainInfo(int num)
+{
+    return num > 0 && num < static_cast<int>(state.bodies.size()) ? state.bodies[num].ropeStrains : RopeStrains{};
 }
 
 } // namespace qvr::physsound

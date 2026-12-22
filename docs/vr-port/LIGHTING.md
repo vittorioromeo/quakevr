@@ -285,7 +285,8 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
   OpenXR backend logs the swapchain format once and warns if it isn't sRGB (the compositor would then show the image
   paler and brighter). The palettized software-emulation modes still use the desktop's values.
 - **Moodier relight** (`relight_maps.py`): no bounced light, ambient occlusion 1.5 (was 1.0), glowing textures half
-  the light (`--glow-budget 300`, was 600). `--bright` gives the earlier look. The relight was rerun for every map.
+  the light (`--glow-budget 300`, was 600). `--bright` gives the earlier look. (Since 2026-12-22 the script
+  has the game's own relighting's look instead: some bounced light, weaker occlusion.) The relight was rerun for every map.
 - **Smooth replacement textures** (`vr_texture_smooth` 1): images from `textures/` (QRP's 512² ones) and normal maps
   are linear with trilinear mipmaps; Quake's own 8-bit textures keep `gl_texturemode` (2: all textures smooth).
 - **Models lit as the world** (`vr_model_light_parity`): the light at a model's feet over 128 (the world's full light),

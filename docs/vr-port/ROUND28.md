@@ -18287,3 +18287,40 @@ lance to charge as the player's.
   next datagram (`VR_HoldFlashes`, `VR_HeldFlashes`).
 - **Retro overrides** edited in the last second before a quit or a campaign change are written first, in their folder.
 - **A relight whose save can't be written** says so; it loaded the older autosave/relight before.
+## ropeswim: every swimming stroke heard, a rope that creaks under your weight (branch agent/ropeswim, 2026-12-22)
+
+A player's words (2026-12-20): "no 'woosh' for stroking"; "the rope could have a satisfying tensing". Both from recordings
+the game had; before and after to listen to: the kit's `review/ropeswim/index.html`.
+
+- **Strokes, headset** (vr_physics_water.cpp): a stroke was heard only past the swimming's power gate, about 1.35 m/s at the
+  hand; of ten pulls from 0.7 to 2.8 m/s the first six were silent. `hearStroke` now follows each hand for the sound alone:
+  any stroke of `vr_swim_sound_min` (0.5 m/s) and 12 cm or more, once, as the hand passes its fastest or stops; not the arm's
+  slower return against the last one heard. What pushes the player is as it was. Its volume starts at `vr_swim_sound_floor`
+  (0.45; was 0.25), a fast one's is 0.9 as before: a slow stroke is about as loud as a footstep.
+- **At the surface**: a whoosh of its own, `vr/swim_top1..3.wav` (make_sounds.py `swim_stroke`, kind "top": the recorded
+  surface strokes, slowed and swelling in), at the floor's volume; from 1.2 m/s the recorded stroke and the splash over it, as
+  before.
+- **Strokes, flat** (vr_flatswim.cpp): the same whoosh at the surface, the recording over it from half speed; the slowest
+  stroke and treading at 0.6 of `vr_flat_swim_sound` (was 0.35). In your own head only, as before; the headset's are the
+  server's, heard by everyone near.
+- **The rope** (ROPES.md, "Climbing", "It creaks under his weight"): `strainRider` once a frame after the rope's step, for the
+  headset's and flat play's rider alike: taking hold (louder out of a fall) and each swing down. The swing's load is the
+  pendulum's own: the turn's pull now (v2 / g r) and what the height left will add, so the creak starts before the low point
+  and swells through it. `vr/rope_creak1..3.wav`, `vr/rope_strain1..3.wav` by `make_rope_sounds.py`: thread pops of the torn
+  cloth (`pack_rip.wav`) laid out as the fibres' slips, quicker as the load grows, over dragged wood.
+- Tests: `vr_rope_sound_test` (4 more: 10), `swim/swim_sound_test.sh` (1 more: 12, three gentle strokes heard, their returns
+  not).
+
+## replies1222: his answers on the questions page (2026-12-22)
+
+- **ropeswim merged** ("Good, but the rope creak quieter"): Rope Creak (`vr_physsound_strain`) 0.7 -> 0.4.
+- **Reflections** ("Turn the reflections down a little"): Reflection Strength (`vr_weapon_reflections_strength`) 1.2 -> 1,
+  the headset and the flat screen alike. The water's are apart, unchanged.
+- **One relight look** ("Match the script to the game"): relight_maps.py's defaults are the game's: ambient occlusion 0.5,
+  bounced light 1.2, lava 0.5, the map's own lights 0.6, its sun 0 (`--lava-scale`, `--map-lights`, `--sunlight`;
+  `scaled_lights` is vr_relight_bsp.cpp's scaledLights). `relight_stamp_test.py` compares the numbers with vr_cvars.inc.
+  Maps it relit before are relit at its next run. The committed maps' look (relight_quakevr_maps.py) is their own, unchanged.
+- **Knights with guns shove** ("Yes, let them shove"): `VR_EnemyShove_Can`, asked in the three places that looked for the
+  monster's own shove: any armed one can, by the layer's (`VR_AGP_Shove`; the knights' rows already had its frames). With
+  fists or a blade they strike, as before. agent/ogrearmed has the same function for its ogre: at that merge keep this one.
+- The licence notices stay as they are ("No, leave the files as they are"). No game was run.

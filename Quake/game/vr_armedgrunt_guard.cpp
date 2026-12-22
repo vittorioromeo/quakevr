@@ -1050,7 +1050,7 @@ float VR_AGG_Frame (Ent self, Ent g_)
 		t0 = !qbi::cvar_hget (G->cvarh_vr_enemy_shove);
 		if (!QI (t0))
 		{
-			t1 = !(E (g_)->th_vrshove);
+			t1 = !qc::VR_EnemyShove_Can (Ent (g_));
 		}
 		t0 = t0 || t1;
 		if (!QI (t0))
