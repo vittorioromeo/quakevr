@@ -7,7 +7,7 @@
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 
 extern "C" int VR_ClientClimb(edict_t* ent); // VR_ClientSpecialMove: 1 hung or mantled instead of the move, -1 freed
 

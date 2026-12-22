@@ -1,7 +1,7 @@
 #include "q_types.h"
 #include "q_defs.h"
 #include "common.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "vr_hull.hpp"
 #include "vr_progs.hpp"

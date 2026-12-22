@@ -18445,3 +18445,29 @@ the game had; before and after to listen to: the kit's `review/ropeswim/index.ht
   monster's own shove: any armed one can, by the layer's (`VR_AGP_Shove`; the knights' rows already had its frames). With
   fists or a blade they strike, as before. agent/ogrearmed has the same function for its ogre: at that merge keep this one.
 - The licence notices stay as they are ("No, leave the files as they are"). No game was run.
+
+
+## questperf28: the Quest profiled in many scenes, its worst costs cut (branch agent/bloodreview, 2026-12-22)
+
+- **Blood round a crater** (`d4b3c70295`): marks on the carved world's pieces are baked into the permanent layer too.
+- **Walls without a mark** (`eac9813c5f`): drawn by a form of the world's shader without the marks' code
+  (`Quake/vr/iw/r_world_marksplit.c`); 1.5 to 2.5 ms of GPU a frame where few walls are marked. `r_perf_off 536870912`
+  draws them whole. Test: `marksplit_test.sh`.
+- **Blob shadows** (`7bddbd9294`): the doors' and lifts' boxes gathered once a frame.
+- **Searches by name** (`512dc6607b`): known strings, entity fields, a model's kind, a weapon's slot and key are
+  remembered instead of searched for in every frame.
+- The numbers, and what was tried and dropped: QUEST_OPTIMISATIONS.md, "Scenes, marks and names (questperf28)".
+## progs.h split (agent/progsplit, 2026-12-22)
+
+An edit of the QuakeC VM's struct recompiled nearly the whole game: 1,382 of the 1,932 first-party sources reach progs.h.
+
+- `progs_private.h` (`qcvm_private_t`): the fields only the VM's own files read (the known strings, the zoned-string
+  bitmap, the three name tables, the extension warnings). 9 sources see it. It lies inside `qcvm_t` as a fixed 8 KB
+  member (`QCVM_PRIVATE_SIZE`, about 2.5 KB of it free; a static assert says when it is full), so `qcvm_priv->x` is the
+  same single load as `qcvm->x` was, and a VM is still cleared and freed whole.
+- `edict.h` (`eval_t`, `edict_t`): 44 headers (world.h among them) and 92 sources include it instead of progs.h. progs.h
+  now reaches 1,040 sources: 771 game files, 251 VR files (591 before), 18 engine files.
+- Still on progs.h: `game/game_rt.h` (its inline code uses `qcvm`), server.h (`server_t` holds the VM by value: about
+  50 sources would leave, for some 440 edits or a pointer load at each use), `vr_progs.hpp`, `vr_box3d_internal.hpp`,
+  `vr_hitmodel_internal.hpp`, `vr_entclass.hpp` (VM macros or `PR_GetString` in inline code).
+- Checked: the 350 comparable objects of part 2 are byte-identical before and after (`obj_compare.py --old-tree`).

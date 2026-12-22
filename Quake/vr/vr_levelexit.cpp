@@ -6,7 +6,7 @@
 #include "vr_svstatus.hpp"
 
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 extern "C"
 {
 #include "host_local.h"

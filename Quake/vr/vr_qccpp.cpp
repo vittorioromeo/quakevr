@@ -22,6 +22,7 @@
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "server.h"
 #include "console.h"
 #include "host.h"
@@ -142,7 +143,7 @@ void bindBuiltins(const qcvm_t* vm)
     for (int i = 1; i < vm->progs->numfunctions && i < QCPP_MAXFUNCS; i++)
     {
         const int b = -vm->functions[i].first_statement;
-        if (b > 0 && b < vm->numbuiltins && !vm->builtin_ext[b])
+        if (b > 0 && b < vm->numbuiltins && !QCVM_PRIVATE(vm)->builtin_ext[b])
             qcpp_builtins[i] = vm->builtins[b];
     }
 }

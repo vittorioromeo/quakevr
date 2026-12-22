@@ -45,6 +45,7 @@
 #include "vr_api_render.h"
 #include "vr_geom.hpp"
 #include "vr_mem.hpp"
+#include "vr_modelmetadata.hpp"
 #include "vr_profile.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hash.hpp"
@@ -151,11 +152,6 @@ mem::Reset clientStateReset{"ambflies", mem::ResetEvent::ClientWorld, mem::Reset
     return t * t * (3.f - 2.f * t);
 }
 
-[[nodiscard]] bool named(const char* name, const char* part)
-{
-    return ZA_STRSTR(name, part) != nullptr;
-}
-
 // What a model is to the flies: a monster's or a player's body, a gib or a head, or nothing.
 [[nodiscard]] BodyKind kindOf(const qmodel_t* m)
 {
@@ -163,35 +159,12 @@ mem::Reset clientStateReset{"ambflies", mem::ResetEvent::ClientWorld, mem::Reset
     {
         return BodyKind::None;
     }
-    const char* n = m->name;
-    if (named(n, "/gib") || named(n, "/h_") || named(n, "zom_gib"))
+    const modelmeta::ModelMetadata& meta = modelmeta::get(m);
+    if (meta.fleshPiece)
     {
         return vr_amb_flies_gibs.value != 0.f ? BodyKind::Gib : BodyKind::None;
     }
-    for (const char* b :
-         {"/soldier",
-          "/dog",
-          "/ogre",
-          "/knight",
-          "/hknight",
-          "/demon",
-          "/shambler",
-          "/wizard",
-          "/zombie",
-          "/enforcer",
-          "/fish",
-          "/shalrath",
-          "/player",
-          "/mon_",
-          "/grunt",
-          "/army"})
-    {
-        if (named(n, b))
-        {
-            return BodyKind::Corpse;
-        }
-    }
-    return BodyKind::None;
+    return meta.fleshBody ? BodyKind::Corpse : BodyKind::None;
 }
 
 // Nothing of the world between the view and p (a body there would be seen: in the view's PVS).

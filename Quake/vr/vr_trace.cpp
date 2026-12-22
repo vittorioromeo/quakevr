@@ -17,7 +17,7 @@
 #include <glm/matrix.hpp>
 #include "mathlib.h"
 #include "protocol.h"
-#include "progs.h"
+#include "edict.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"

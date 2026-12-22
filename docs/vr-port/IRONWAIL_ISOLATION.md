@@ -47,7 +47,7 @@ both (`qvr_checks iw_markers`).
 | `Quake/vr/iw/*.c` | about 150 | **out**: Ironwail-style C moved as-is (included into Ironwail's files; they compile as part of them) |
 | `Quake/game/**` (QuakeC-turned-C++) | 523 top + 134 `ad` + 58 `copper` + 9 + 6 + 5 | in scope by path, no rename (they are not `vr_`-prefixed on purpose: the game's own namespace) |
 | `Quake/game/gview/*.h` (706), `Quake/game/decls/*.h` (123) | 829 | **generated** (`game_gview.py`): exclude |
-| `Quake/q_*.h`, `client_seat.h`, `cvar_type.h`, `download.h`, `filelist.h`, `host.h`, `keys_seat.h`, `pr_bicore.h`, `refdef.h`, `savedata.h`, `vid_rect.h` | 25 | first-party headers split out of Ironwail's; keep the names (Ironwail's files include them: a `vr_` prefix would make every include line a diff): include in scope by path |
+| `Quake/q_*.h`, `client_seat.h`, `cvar_type.h`, `download.h`, `edict.h` (Ironwail's types as they were: not formatted), `filelist.h`, `host.h`, `keys_seat.h`, `pr_bicore.h`, `progs_private.h`, `refdef.h`, `savedata.h`, `vid_rect.h` | 27 | first-party headers split out of Ironwail's; keep the names (Ironwail's files include them: a `vr_` prefix would make every include line a diff): include in scope by path |
 | `Quake/vr/external/**`, `Quake/thirdparty/**` | ~1370 + 17 | third-party: out (a `.clang-format-ignore`/path exclusion) |
 | `Windows/OpenXR`, `Android`, `Installer` (C#) | | out of the C++ scope (Installer has its own C# rules, if any) |
 | `Tools/qvr_checks/*.{cpp,hpp}` | 9 | in scope |

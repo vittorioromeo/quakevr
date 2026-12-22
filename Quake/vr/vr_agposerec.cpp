@@ -3,6 +3,7 @@
 #include "vr_agposerec.hpp"
 #include "vr_diskcache.hpp"
 #include "q_defs.h"
+#include "progs.h"
 #include "console.h"
 
 namespace qvr::agposerec

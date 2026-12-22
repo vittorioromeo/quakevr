@@ -10,7 +10,7 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "console.h"
-#include "progs.h"
+#include "edict.h"
 #include "client.h"
 #include "render.h"
 #include "gl_model.h"

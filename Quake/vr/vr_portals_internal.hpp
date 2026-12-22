@@ -12,7 +12,7 @@
 #include <glm/vec4.hpp>
 #include <glm/mat3x3.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 #include "world.h"
 #include "vr_files.hpp"

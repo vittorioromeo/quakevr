@@ -26,6 +26,7 @@
 #include "pr_comp.h"
 #include "progdefs.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "server.h"
 #include "console.h"
 #include "host.h"
@@ -296,7 +297,7 @@ void setBit(za::U64* bits, int e, bool on)
         return s < sv.qcvm.stringssize;
     }
     const int slot = -1 - s;
-    return slot < sv.qcvm.numknownstrings && slot < static_cast<int>(watch.stableSlot.size()) &&
+    return slot < QCVM_PRIVATE(&sv.qcvm)->numknownstrings && slot < static_cast<int>(watch.stableSlot.size()) &&
            watch.stableSlot[slot] != 0;
 }
 

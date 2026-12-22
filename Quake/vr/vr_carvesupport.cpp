@@ -11,7 +11,7 @@
 #include "console.h"
 #include "bspfile.h"
 #include "protocol.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 #include "vr_carvedecor.hpp"
 #include "vr_mem.hpp"

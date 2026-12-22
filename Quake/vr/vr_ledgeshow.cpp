@@ -7,7 +7,7 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 #include <glm/trigonometric.hpp>
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "world.h"
 #include "vr_geom.hpp"
