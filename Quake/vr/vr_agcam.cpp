@@ -28,7 +28,8 @@ namespace
     return e.model && e.msgtime == ctx.client().mtime[0] && hitreact_detail::armedRigOf(e.model);
 }
 
-[[nodiscard]] int nearest(const SeatCtx& ctx, const float* eye)
+// The nearest to `eye`, or the `nth` of them (1 the first; by their entity numbers).
+[[nodiscard]] int find(const SeatCtx& ctx, const float* eye, int nth)
 {
     int       best  = 0;
     float     least = 1e9f;
@@ -38,6 +39,10 @@ namespace
         if (!armed(ctx, i))
         {
             continue;
+        }
+        if (nth > 0 && --nth == 0)
+        {
+            return i;
         }
         const float* o = ctx.entities()[i].origin;
         const float  d = glm::length(glm::vec3{o[0] - eye[0], o[1] - eye[1], o[2] - eye[2]});
@@ -58,7 +63,7 @@ bool view(const SeatCtx& ctx, float* eye, float* angles)
         return false;
     }
     const int asked = static_cast<int>(vr_agcam_ent.value);
-    const int ent   = asked > 0 && asked < ctx.client().num_entities && armed(ctx, asked) ? asked : nearest(ctx, eye);
+    const int ent = asked > 0 && asked < ctx.client().num_entities && armed(ctx, asked) ? asked : find(ctx, eye, -asked);
     if (ent <= 0)
     {
         return false;

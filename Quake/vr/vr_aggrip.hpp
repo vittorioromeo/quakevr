@@ -77,7 +77,7 @@ int dropDefaultEqual();
 // hand's turn; the caller adds the point). autoOffset: the same as entry (kind, slot, hand)'s offset (a weapon's own:
 // on top of its kind's All Weapons one), the Rig Studio's Seed from Hotspot; false: that kind not drawn yet.
 [[nodiscard]] bool           autoUsed(int kind, int slot, int hand);
-[[nodiscard]] rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen);
+[[nodiscard]] rigpose::Rigid autoGrip(int kind, int hand, int slot, const rigpose::Rigid& gripInFist, float handLen);
 [[nodiscard]] bool           autoOffset(int kind, int slot, int hand, Offset& out);
 
 void registerCommands();

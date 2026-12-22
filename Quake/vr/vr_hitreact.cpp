@@ -645,7 +645,7 @@ rigpose::Rigid gripRigidOf(const ArmedRig* a, int slot, int hand)
         float          handLen = 1.f;
         if (agarms::restFist(static_cast<int>(a - armedRigs), hand == aggrip::Main ? 0 : 1, gripInFist, handLen))
         {
-            return aggrip::autoGrip(hand, slot, gripInFist, handLen);
+            return aggrip::autoGrip(kind, hand, slot, gripInFist, handLen);
         }
     }
     return gripRigid(kind, slot, hand);

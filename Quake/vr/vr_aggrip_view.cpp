@@ -57,14 +57,18 @@ void fit_f()
 // into its kind's fist (vr_agrunt_grip_handframe_report prints these rows and how far each kind's row is from them).
 struct FistRow
 {
+    int   kind; // (-1: every kind without its own)
     int   hand;
     float x, y, z, pitch, yaw, roll;
 };
 // clang-format off
 constexpr FistRow fistGrips[] = {
-    {aggrip::Main, 0.026f, 0.267f, -0.600f, -4.8f, 33.5f, -152.8f},
-    {aggrip::Off, 0.073f, -0.456f, 0.389f, -13.7f, -0.5f, 73.2f},
-    {aggrip::Second, 0.036f, 0.109f, -0.151f, -1.1f, -69.8f, -87.0f}, // (the fist's frame in the second grip's, his Second rows')
+    // (the ogre's, off id's own fists: the hole through each runs fore and aft on a hanging arm, its launcher's bar in it)
+    {agpose::ogre, aggrip::Main, 0.f, -0.24f, 0.3f, -8.0f, 0.f, 0.f},
+    {agpose::ogre, aggrip::Off, 0.f, -0.24f, 0.3f, -8.0f, 0.f, 0.f},
+    {-1, aggrip::Main, 0.026f, 0.267f, -0.600f, -4.8f, 33.5f, -152.8f},
+    {-1, aggrip::Off, 0.073f, -0.456f, 0.389f, -13.7f, -0.5f, 73.2f},
+    {-1, aggrip::Second, 0.036f, 0.109f, -0.151f, -1.1f, -69.8f, -87.0f}, // (the fist's frame in the second grip's, his Second rows')
 };
 // clang-format on
 
@@ -79,11 +83,11 @@ constexpr FistRow fistGrips[] = {
     return rigpose::Rigid{r, -(r * a.pos)};
 }
 
-[[nodiscard]] rigpose::Rigid fistGrip(int hand, float handLen)
+[[nodiscard]] rigpose::Rigid fistGrip(int kind, int hand, float handLen)
 {
     for (const FistRow& f : fistGrips)
     {
-        if (f.hand == hand)
+        if (f.hand == hand && (f.kind == kind || f.kind < 0))
         {
             return aggrip::toRigid(aggrip::Offset{glm::vec3{f.x, f.y, f.z} * handLen, glm::vec3{f.pitch, f.yaw, f.roll}});
         }
@@ -107,15 +111,16 @@ constexpr FistRow fistGrips[] = {
 
 } // namespace
 
-rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen)
+rigpose::Rigid autoGrip(int kind, int hand, int slot, const rigpose::Rigid& gripInFist, float handLen)
 {
     if (hand == Second)
     {
         // The off hand's grip frame in the second grip's (its point added by the caller): its fist turned as the
         // hotspot's helping hand is, held as its own weapon would be (the Off row's).
-        return rigidMul(rigpose::Rigid{hotspotTurn(slot), glm::vec3{0.f}}, rigidMul(fistGrip(Second, handLen), gripInFist));
+        return rigidMul(rigpose::Rigid{hotspotTurn(slot), glm::vec3{0.f}},
+                        rigidMul(fistGrip(kind, Second, handLen), gripInFist));
     }
-    return rigidMul(rigidInv(gripInFist), fistGrip(hand, handLen));
+    return rigidMul(rigidInv(gripInFist), fistGrip(kind, hand, handLen));
 }
 
 bool autoOffset(int kind, int slot, int hand, Offset& out)
@@ -126,7 +131,7 @@ bool autoOffset(int kind, int slot, int hand, Offset& out)
     {
         return false;
     }
-    rigpose::Rigid a = autoGrip(hand, slot, gif, len);
+    rigpose::Rigid a = autoGrip(kind, hand, slot, gif, len);
     if (slot != allWeapons)
     {
         a = rigidMul(rigidInv(toRigid(global(kind, hand))), a); // (a weapon's own entry: on top of the kind's)
@@ -396,7 +401,7 @@ void handframeReport_f()
             off(back(s[k].inFist, meanOf(s, true, k)), d[2], u[2]);
             off(back(s[k].inHinge, s[0].ok ? s[0].hinge : rigpose::Rigid{}), d[3], u[3]);
             off(back(s[k].inFist, s[0].ok ? s[0].fist : rigpose::Rigid{}), d[4], u[4]);
-            off(aggrip::autoGrip(hand, -1, s[k].inFist, L), d[5], u[5]);
+            off(aggrip::autoGrip(k, hand, -1, s[k].inFist, L), d[5], u[5]);
             const aggrip::Offset f = aggrip::fromRigid(s[k].fist);
             Con_Printf(
                 "handframe %s %d: none %.0f/%.1f hingeMean %.0f/%.1f fistMean %.0f/%.1f hingeGrunt %.0f/%.1f "
@@ -464,14 +469,14 @@ void handframeTest_f()
                 continue;
             }
             drawn++;
-            const rigpose::Rigid want = aggrip::autoGrip(hand, -1, gif, len);
+            const rigpose::Rigid want = aggrip::autoGrip(k, hand, -1, gif, len);
             aggrip::Offset       o;
             t.check(aggrip::autoOffset(k, aggrip::allWeapons, hand, o) && near(aggrip::toRigid(o), want),
                     "handframe test",
                     va("kind %d hand %d: the seeded All Weapons entry is not the carried grip", k, hand));
             if (shot >= 0)
             {
-                const rigpose::Rigid wantShot = aggrip::autoGrip(hand, shot, gif, len);
+                const rigpose::Rigid wantShot = aggrip::autoGrip(k, hand, shot, gif, len);
                 t.check(aggrip::autoOffset(k, shot, hand, o) &&
                             near(rigidMul(aggrip::toRigid(aggrip::global(k, hand)), aggrip::toRigid(o)), wantShot),
                         "handframe test",

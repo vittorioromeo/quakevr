@@ -40,20 +40,20 @@ SKELETON = [
          radius=8.0, sx=(-25, 15), sy=(-20, 20), tw=(-25, 25), **_SPLAY),
     dict(name='clavicle_l', parent='chest', joint='ball', pivot=(5.2, -1.0, 23.5), end=(9.6, 7.6, 23.8), blend=2.5,
          radius=8.0, fwd=(1, 0, 0), side=(0, 0, 1), sx=(-15, 35), sy=(-15, 35), tw=(-65, 45)),
-    dict(name='upperarm_l', parent='clavicle_l', joint='ball', pivot=(9.6, 7.6, 23.8), end=(15.2, 14.2, 14.1),
+    dict(name='upperarm_l', parent='clavicle_l', joint='ball', pivot=(9.6, 7.6, 23.8), end=(12.2, 14.6, 13.8),
          blend=4.0, radius=9.0, neutral=(0, 0.17, -1), sx=(-60, 80), sy=(-30, 70), tw=(-40, 40), **_SPLAY),
-    dict(name='forearm_l', parent='upperarm_l', joint='hinge', pivot=(15.2, 14.2, 14.1), end=(25.1, 13.5, 1.4),
-         refine=True, blend=2.2, radius=6.0, range=(0, 140)),
-    dict(name='hand_l', parent='forearm_l', joint='ball', pivot=(24.4, 14.2, 3.0), end=(31.0, 11.8, 3.5), refine=True,
+    dict(name='forearm_l', parent='upperarm_l', joint='hinge', pivot=(12.2, 14.6, 13.8), end=(20.8, 16.2, 4.2),
+         blend=2.2, radius=6.0, range=(0, 140)),
+    dict(name='hand_l', parent='forearm_l', joint='ball', pivot=(20.8, 16.2, 4.2), end=(27.8, 18.0, 1.4),
          blend=1.0, radius=5.0, fwd=(0, 0, 1), side=(0, -1, 0), sx=(-35, 35), sy=(-35, 35), tw=(-35, 35)),
     dict(name='clavicle_r', parent='chest', joint='ball', pivot=(2.6, -6.2, 23.5), end=(-2.8, -13.4, 23.8), blend=2.5,
          radius=8.0, fwd=(1, 0, 0), side=(0, 0, 1), sx=(-15, 35), sy=(-15, 35), tw=(-45, 65)),
-    dict(name='upperarm_r', parent='clavicle_r', joint='ball', pivot=(-2.8, -13.4, 23.8), end=(-14.0, -17.2, 17.2),
+    dict(name='upperarm_r', parent='clavicle_r', joint='ball', pivot=(-2.8, -13.4, 23.8), end=(-14.4, -14.8, 17.2),
          blend=4.0, radius=9.0, neutral=(0, -0.17, -1), fwd=(1, 0, 0), side=(0, -1, 0), sx=(-60, 80), sy=(-30, 70),
          tw=(-40, 40)),
-    dict(name='forearm_r', parent='upperarm_r', joint='hinge', pivot=(-14.0, -17.2, 17.2), end=(-25.0, -16.4, 8.8),
-         refine=True, blend=2.2, radius=6.0, range=(0, 140)),
-    dict(name='hand_r', parent='forearm_r', joint='ball', pivot=(-24.8, -16.4, 9.0), end=(-28.9, -16.9, 3.0), refine=True,
+    dict(name='forearm_r', parent='upperarm_r', joint='hinge', pivot=(-14.4, -14.8, 17.2), end=(-24.6, -16.5, 8.8),
+         blend=2.2, radius=6.0, range=(0, 140)),
+    dict(name='hand_r', parent='forearm_r', joint='ball', pivot=(-24.6, -16.5, 8.8), end=(-30.5, -16.7, 3.4),
          blend=1.0, radius=5.0, fwd=(0, 0, 1), side=(0, 1, 0), sx=(-35, 35), sy=(-35, 35), tw=(-35, 35)),
     dict(name='thigh_l', parent='pelvis', joint='ball', pivot=(5.5, 4.2, 3.0), end=(14.4, 4.4, -7.0), blend=3.2,
          radius=9.0, neutral=(0, 0.08, -1), sx=(-30, 65), sy=(-20, 45), tw=(-30, 30), **_SPLAY),
@@ -73,7 +73,33 @@ SKELETON = [
 GUN = list(range(382, 497))      # (the grenade launcher 382..415, the chainsaw 416..496)
 LAUNCHER = range(382, 416)
 
-RIG = dict(gun=GUN, max_hops=3, weld_gun=False, shoulder_web=15.0,
+# The arms' weights, a ring of the mesh at a time from the fist up (his arms hang close to his trunk in his first frame:
+# measured by the bones alone, the trunk's and the forearm's reached the upper arm, and a raised arm was torn).
+def _rings(s, rings):
+    return {v: {n + s if n != 'chest' else n: w for n, w in ws.items()} for vs, ws in rings for v in vs}
+
+
+_FIST, _WRIST, _FORE = dict(hand_=1.0), dict(hand_=0.45, forearm_=0.55), dict(forearm_=1.0)
+ARMS = {
+    **_rings('l', [
+        ((197, 185, 186, 190, 194, 202, 73, 74, 187, 188, 195, 196, 198, 200, 201), _FIST),
+        ((68, 69, 72, 75, 82, 83, 189, 191, 192, 193, 199), _WRIST),
+        ((70, 71, 77, 78, 79, 81, 84, 85, 86, 87, 89, 91), _FORE),
+        ((76, 80, 88, 90), dict(forearm_=0.7, upperarm_=0.3)),
+        ((117, 118, 119, 120, 121, 122, 123, 124), dict(forearm_=0.45, upperarm_=0.55)),
+        ((109, 110, 111, 112, 113, 114, 115, 116), dict(upperarm_=1.0)),
+        ((92, 94, 96, 99, 100, 102, 104, 106), dict(upperarm_=0.8, clavicle_=0.2)),
+        ((93, 95, 97, 98, 101, 103, 105, 107, 108), dict(upperarm_=0.45, clavicle_=0.35, chest=0.2))]),
+    **_rings('r', [
+        ((379, 366, 369, 370, 381, 272, 274, 371, 373, 374, 375, 376, 377, 378, 380), _FIST),
+        ((271, 273, 276, 277, 281, 282, 284, 286, 367, 368, 372), _WRIST),
+        ((275, 278, 283, 285, 287, 288, 289, 290, 293), _FORE),
+        ((291, 292, 294, 295, 296, 323, 324, 325), dict(forearm_=0.7, upperarm_=0.3)),
+        ((315, 320, 321, 326, 327, 328, 329, 330), dict(forearm_=0.25, upperarm_=0.75)),
+        ((298, 302, 305, 316, 317, 318, 319, 322), dict(upperarm_=1.0)),
+        ((299, 300, 303, 304, 306, 308, 310, 312), dict(upperarm_=0.6, clavicle_=0.3, chest=0.1))])}
+
+RIG = dict(gun=GUN, weights_fix=ARMS, region_fix={v: max(w, key=w.get) for v, w in ARMS.items()}, max_hops=3, weld_gun=False, shoulder_web=15.0,
            # (the soles' ring the feet's: half the shin's, a foot stood on its heel as the leg took its place)
            region_rules=[('foot_l', lambda p, r: p[2] <= -20.0 and r == 'shin_l'),
                          ('foot_r', lambda p, r: p[2] <= -20.0 and r == 'shin_r')],

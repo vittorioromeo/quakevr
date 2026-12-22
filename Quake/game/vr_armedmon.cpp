@@ -229,7 +229,7 @@ void VR_AM_OgreRow ()
 	G->vr_am_classname = game::Str::engine ("monster_ogre");
 	G->vr_am_model = game::Str::engine ("progs/vrogre.mdl");
 	G->vr_am_spawn = G->monster_ogre;
-	G->vr_am_hand = glm::vec3 (371.0f, 368.0f, 381.0f);
+	G->vr_am_hand = glm::vec3 (371.0f, 375.0f, 381.0f);
 	G->vr_am_gun_rear = glm::vec3 (451.0f, 456.0f, 0.0f); // (the saw's vertices, still in the mesh, undrawn)
 	G->vr_am_gun_muzzle = glm::vec3 (418.0f, 430.0f, 0.0f);
 	G->vr_am_gun_roll = glm::vec3 (445.0f, 447.0f, 0.0f);
