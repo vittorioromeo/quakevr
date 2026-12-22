@@ -7702,6 +7702,9 @@ extern "C" void VR_SetupViewEntities()
     }
     emissive::treeFireLights(ctx); // (a burning tree lights what is round it: each seat's own lights)
     hubmark::frame(ctx);           // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
+    // Spent casings thrown out of the weapons (vr_shells.cpp): each seat's out of its own, all drawn in each seat's
+    // scene (they are moved once a frame: seat::SharedFx::Shells).
+    shells::frame(entities().weapon);
     if (!sharedOnce)
     {
         return;
@@ -7709,8 +7712,6 @@ extern "C" void VR_SetupViewEntities()
 
     {
         QVR_PROFILE("view effects");
-        // Spent casings thrown out of the weapons (vr_shells.cpp).
-        shells::frame(entities().weapon);
         collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
         blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
         explosiondebris::frame();
