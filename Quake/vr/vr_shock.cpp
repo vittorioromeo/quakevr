@@ -46,6 +46,7 @@
 #include "vr_main.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
+#include "vr_seat.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -84,6 +85,7 @@ constexpr int maxCrawlers = 16;
 struct Effect
 {
     int       kind{KindSurface};
+    int       seat{-1}; // a gun in a hand's (gunKey): the seat whose hand; -1: every seat's
     glm::vec3 org{0.f};
     float     radius{0.f};
     double    start{0.0};
@@ -109,9 +111,10 @@ mem::Scratch<ShockScratch> shockScratch{"shock"};
 constexpr int maxEffects = 32; // (lasting shocks on a room's monsters, each hit's, the water's)
 Effect        effects[maxEffects];
 
-// The player's own shock (KindSelf): from when, until when (cl.time).
-double selfStart = 0.0;
-double selfUntil = 0.0;
+// What is the player's own is kept by seat (CL_SeatIndex): one of splitscreen's players struck, not all of them.
+// His own shock (KindSelf): from when, until when (cl.time).
+double selfStart[MAX_SPLITSEATS]{};
+double selfUntil[MAX_SPLITSEATS]{};
 
 // The player struck by lightning (KindSelfHit; vr_shock_self_*): the first bolt of this shock and the last (cl.time),
 // until when it crackles, how hard (by the damage: 0.5..1.5, the arcs' number), and last frame's arcs by part
@@ -131,15 +134,15 @@ struct Struck
                       glm::vec3{0.f}}; // each hand's wrist: forward, right, up of the drawn view (vr_shock_self_info)
     glm::vec3 seenHand[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // and the hand, the same way
 };
-Struck struck;
+Struck struck[MAX_SPLITSEATS];
 
 bool arcOverScene = false; // while drawing the arcs on your own hands and arms in flatscreen play (arc, ownArmArcs)
 const glm::vec3* arcEye      = nullptr; // while drawing electrified water: arcs near this eye are thinned (arc)
 constexpr float  arcEyeClear = 96.f;    // units from the eye inside which they thin out
-int surfaceDraws = 0;  // electrified water's effects drawn so far, a frame each (QC watershockdrawn: vr_waterzap_test)
-int lastFrame    = -1; // effects drawn once a frame, however often the view is set up
-double gunBuzzAt[2]{0.0, 0.0}; // a crackling gun's hand: when its next buzz is due (frame: gunShake)
-int    gunBuzzes[2]{0, 0};     // and the buzzes sent so far (vr_shock_info)
+int surfaceDraws = 0; // electrified water's effects drawn so far, a frame each (QC watershockdrawn: vr_waterzap_test)
+int lastFrame[MAX_SPLITSEATS]{-1, -1, -1, -1}; // drawn once a seat a frame, however often its view is set up
+double gunBuzzAt[MAX_SPLITSEATS][2]{};         // a crackling gun's hand: when its next buzz is due (frame: gunShake)
+int    gunBuzzes[MAX_SPLITSEATS][2]{};         // and the buzzes sent so far (vr_shock_info)
 
 // vr_shock_info: the next frame measures where the bodies' arcs lie against their surfaces (measureArcs); meanwhile
 // arc() keeps its points in arcRecord.
@@ -152,7 +155,7 @@ struct BeamSeen
     glm::vec3 a{0.f}, b{0.f};
     int       frame{-10}; // host_framecount it was drawn in
 };
-BeamSeen        beamsSeen[MAX_BEAMS];
+BeamSeen        beamsSeen[MAX_SPLITSEATS][MAX_BEAMS];
 constexpr float beamArcSpacing = 24.f; // units of beam an arc at vr_beam_arcs 1
 constexpr float beamArcClear   = 12.f; // units from the beam's start without arcs (the gun's muzzle)
 constexpr int   maxBeamArcs    = 96;   // a beam's at most
@@ -420,8 +423,9 @@ constexpr float   gunArcSize = 0.35f; // (a gun is a few hands long: a body's ar
 
 // A body's surface as drawn now (KindBody, KindBodyDeath): its triangles into `tris`; false if it is not there to draw
 // on (gone, out of the last update; another model in its slot now: the effect ends). A gun in a hand (gunKey): the
-// gun as drawn there (none drawn: nothing this frame; another gun: the effect ends).
-[[nodiscard]] bool bodyTriangles(Effect& e, za::Vector<glm::vec3>& tris)
+// gun as drawn there (none drawn: nothing this frame; another gun: the effect ends). `runs`: a body's effect may end
+// (the frame's first seat to draw it; for the others it is not drawn).
+[[nodiscard]] bool bodyTriangles(Effect& e, za::Vector<glm::vec3>& tris, bool runs)
 {
     const int num = static_cast<int>(e.radius);
     if (const int hand = gunHandOf(num); hand >= 0)
@@ -457,7 +461,7 @@ constexpr float   gunArcSize = 0.35f; // (a gun is a few hands long: a body's ar
     }
     else if (e.model != ent.model && !sameBody(e.model, ent.model))
     {
-        e.until = 0.0; // (gibbed, or removed and its slot taken: not this body any more)
+        e.until = runs ? 0.0 : e.until; // (gibbed, or removed and its slot taken: not this body any more)
         return false;
     }
     return modelcollide::drawnTriangles(ent, num, tris) && tris.size() >= 3;
@@ -732,12 +736,14 @@ void drawBurst(int index, const Effect& e, Random& rnd)
 // front of the eyes, arcs over the hands and forearms (thicker than Quad's) and round the body.
 void drawSelf(const hands::State& s, Random& rnd)
 {
-    const double now = cl.time;
-    if (now >= selfUntil)
+    const double now  = cl.time;
+    const int    seat = CL_SeatIndex();
+    if (now >= selfUntil[seat])
     {
         return;
     }
-    const float k = static_cast<float>(za::clamp((selfUntil - now) / za::max(0.05, selfUntil - selfStart), 0.0, 1.0));
+    const float k = static_cast<float>(
+        za::clamp((selfUntil[seat] - now) / za::max(0.05, selfUntil[seat] - selfStart[seat]), 0.0, 1.0));
     const float flash = za::clamp(vr_lg_water_flash.value, 0.f, 1.f);
 
     if (flash > 0.f)
@@ -887,25 +893,25 @@ int limbArcs(Random&          rnd,
 // soft flickering blue light round the body. No flash over the view, and none right in front of the eyes (ViewKeep).
 void drawStruck(const hands::State& s, unsigned seed)
 {
-    struck.hands = struck.forearms = struck.upperArms = struck.torso = struck.legs = struck.kept = 0;
-    const double now                                                                             = cl.time;
-    if (now >= struck.until || vr_shock_self_time.value <= 0.f || !s.valid)
+    Struck& own = struck[CL_SeatIndex()];
+    own.hands = own.forearms = own.upperArms = own.torso = own.legs = own.kept = 0;
+    const double now                                                           = cl.time;
+    if (now >= own.until || vr_shock_self_time.value <= 0.f || !s.valid)
     {
         return;
     }
     Random      rnd{seed};
-    const float in = static_cast<float>(za::clamp((now - struck.start) / 0.04, 0.0, 1.0));
-    const float k  = static_cast<float>(
-        za::clamp((struck.until - now) / za::max(0.05, struck.until - struck.last), 0.0, 1.0));
-    const float fade  = in * za::min(1.f, k * 4.f); // (out over its last quarter)
-    const float many  = za::max(0.f, vr_shock_self_arcs.value) * struck.power * (0.35f + 0.65f * k);
+    const float in   = static_cast<float>(za::clamp((now - own.start) / 0.04, 0.0, 1.0));
+    const float k    = static_cast<float>(za::clamp((own.until - now) / za::max(0.05, own.until - own.last), 0.0, 1.0));
+    const float fade = in * za::min(1.f, k * 4.f); // (out over its last quarter)
+    const float many = za::max(0.f, vr_shock_self_arcs.value) * own.power * (0.35f + 0.65f * k);
     const auto  count = [&](float n) { return static_cast<int>(n * many + rnd()); };
 
     avatar::Skeleton sk;
-    struck.body = avatar::skeleton(sk);
+    own.body = avatar::skeleton(sk);
     ViewKeep keep;
     keep.eye = s.head;
-    keep.m2w = struck.body ? sk.m2w : units::metresToUnits() * units::bodyScale();
+    keep.m2w = own.body ? sk.m2w : units::metresToUnits() * units::bodyScale();
     {
         glm::vec3 right, up;
         hands::angleVectors(s.headAngles, keep.fwd, right, up);
@@ -922,22 +928,22 @@ void drawStruck(const hands::State& s, unsigned seed)
             wrist = w;
             dir   = glm::normalize(d);
         }
-        const glm::vec3 elbow   = struck.body ? sk.elbow[hand] : wrist - dir * (0.26f * m2w);
+        const glm::vec3 elbow   = own.body ? sk.elbow[hand] : wrist - dir * (0.26f * m2w);
         const glm::vec3 fingers = ownFingers(s, hand, wrist, dir, 0.09f * m2w, m2w);
         ownArmArcs(true);
         {
             glm::vec3 viewFwd, viewRight, viewUp;
             hands::angleVectors(geom::vec(r_refdef.viewangles), viewFwd, viewRight, viewUp);
-            const glm::vec3 d     = wrist - geom::vec(r_refdef.vieworg);
-            struck.seen[hand]     = {glm::dot(d, viewFwd), glm::dot(d, viewRight), glm::dot(d, viewUp)};
-            const glm::vec3 dh    = s.pos[hand] - geom::vec(r_refdef.vieworg);
-            struck.seenHand[hand] = {glm::dot(dh, viewFwd), glm::dot(dh, viewRight), glm::dot(dh, viewUp)};
+            const glm::vec3 d  = wrist - geom::vec(r_refdef.vieworg);
+            own.seen[hand]     = {glm::dot(d, viewFwd), glm::dot(d, viewRight), glm::dot(d, viewUp)};
+            const glm::vec3 dh = s.pos[hand] - geom::vec(r_refdef.vieworg);
+            own.seenHand[hand] = {glm::dot(dh, viewFwd), glm::dot(dh, viewRight), glm::dot(dh, viewUp)};
         }
         // (A flat screen shows one hand and little arm, at most: more on them. A headset's number as it was.)
         const float armMore = flatplay::active() ? za::max(0.f, vr_shock_self_flat_arcs.value) : 1.f;
-        struck.hands += limbArcs(rnd, keep, wrist, fingers, 0.03f * m2w, count(3.f * armMore), fade, false, struck.kept);
-        struck.forearms += limbArcs(rnd, keep, elbow, wrist, 0.04f * m2w, count(4.f * armMore), fade, false, struck.kept);
-        if (rnd() < 0.35f * struck.power * k)
+        own.hands += limbArcs(rnd, keep, wrist, fingers, 0.03f * m2w, count(3.f * armMore), fade, false, own.kept);
+        own.forearms += limbArcs(rnd, keep, elbow, wrist, 0.04f * m2w, count(4.f * armMore), fade, false, own.kept);
+        if (rnd() < 0.35f * own.power * k)
         {
             // A longer one jumping between the fingers and the elbow (as Quad's).
             const glm::vec3 a = fingers + rnd.dir() * (0.02f * m2w);
@@ -945,31 +951,23 @@ void drawStruck(const hands::State& s, unsigned seed)
             if (const float shown = arcOverScene ? 1.f : keep(a, b); shown > 0.f)
             {
                 arc(rnd, a, b, 8, 0.02f * m2w, fade * shown);
-                struck.forearms++;
+                own.forearms++;
             }
             else
             {
-                struck.kept++;
+                own.kept++;
             }
         }
         ownArmArcs(false);
-        if (struck.body)
+        if (own.body)
         {
-            struck.upperArms += limbArcs(rnd,
-                                         keep,
-                                         sk.shoulder[hand],
-                                         sk.elbow[hand],
-                                         0.05f * m2w,
-                                         count(2.f),
-                                         fade,
-                                         true,
-                                         struck.kept);
+            own.upperArms += limbArcs(rnd, keep, sk.shoulder[hand], sk.elbow[hand], 0.05f * m2w, count(2.f), fade, true, own.kept);
         }
     }
 
     // The torso (the drawn body's, shoulders to hips; else where the chest would be, under the head) and the legs.
     glm::vec3 top, bottom, side;
-    if (struck.body)
+    if (own.body)
     {
         top    = (sk.shoulder[0] + sk.shoulder[1]) * 0.5f;
         bottom = (sk.hip[0] + sk.hip[1]) * 0.5f;
@@ -988,24 +986,14 @@ void drawStruck(const hands::State& s, unsigned seed)
     if (glm::length(side) > 1e-3f)
     {
         side = glm::normalize(side);
-        struck.torso += limbArcs(rnd,
-                                 keep,
-                                 top,
-                                 bottom,
-                                 0.16f * m2w,
-                                 count(struck.body ? 8.f : 4.f),
-                                 fade,
-                                 true,
-                                 struck.kept,
-                                 &side,
-                                 0.1f * m2w);
+        own.torso += limbArcs(rnd, keep, top, bottom, 0.16f * m2w, count(own.body ? 8.f : 4.f), fade, true, own.kept, &side, 0.1f * m2w);
     }
-    if (struck.body && sk.legs)
+    if (own.body && sk.legs)
     {
         for (int leg = 0; leg < 2; leg++)
         {
-            struck.legs += limbArcs(rnd, keep, sk.hip[leg], sk.knee[leg], 0.07f * m2w, count(3.f), fade, true, struck.kept);
-            struck.legs += limbArcs(rnd, keep, sk.knee[leg], sk.ankle[leg], 0.05f * m2w, count(2.f), fade, true, struck.kept);
+            own.legs += limbArcs(rnd, keep, sk.hip[leg], sk.knee[leg], 0.07f * m2w, count(3.f), fade, true, own.kept);
+            own.legs += limbArcs(rnd, keep, sk.knee[leg], sk.ankle[leg], 0.05f * m2w, count(2.f), fade, true, own.kept);
         }
     }
 
@@ -1017,7 +1005,7 @@ void drawStruck(const hands::State& s, unsigned seed)
         dl->origin[0]      = at.x;
         dl->origin[1]      = at.y;
         dl->origin[2]      = at.z;
-        dl->radius         = (60.f + 90.f * struck.power) * light * fade * (0.75f + 0.25f * rnd());
+        dl->radius         = (60.f + 90.f * own.power) * light * fade * (0.75f + 0.25f * rnd());
         dl->die            = static_cast<float>(cl.time + 0.05);
         dl->decay          = 0.f;
         dl->minlight       = 0.f;
@@ -1035,19 +1023,20 @@ void struckBy(float damage)
     {
         return;
     }
+    Struck&      own      = struck[CL_SeatIndex()];
     const double now      = cl.time;
     const float  duration = base * za::clamp(za::sqrt(damage / 10.f), 0.5f, 3.f);
     const float  power    = za::clamp(0.5f + damage / 40.f, 0.5f, 1.5f);
-    if (now >= struck.until)
+    if (now >= own.until)
     {
-        struck       = Struck{};
-        struck.start = now;
+        own       = Struck{};
+        own.start = now;
     }
-    struck.last   = now;
-    struck.until  = za::max(struck.until, now + duration);
-    struck.power  = za::max(struck.power, power);
-    struck.damage = damage;
-    struck.bolts++;
+    own.last   = now;
+    own.until  = za::max(own.until, now + duration);
+    own.power  = za::max(own.power, power);
+    own.damage = damage;
+    own.bolts++;
 }
 
 // vr_shock_self_test [damage]: struck by a bolt of that much (10: a shambler's), as the QC would send it.
@@ -1059,65 +1048,70 @@ void selfTest_f()
     }
     const float damage = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 10.f;
     struckBy(damage);
-    Con_Printf("vr_shock_self_test: %.0f damage, %.2f s\n", damage, struck.until > cl.time ? struck.until - cl.time : 0.0);
+    const Struck& own = struck[CL_SeatIndex()];
+    Con_Printf("vr_shock_self_test: %.0f damage, %.2f s\n", damage, own.until > cl.time ? own.until - cl.time : 0.0);
 }
 
 // vr_shock_self_info: the arcs on you last frame, by part, and what is left.
 void selfInfo_f()
 {
-    const int total = struck.hands + struck.forearms + struck.upperArms + struck.torso + struck.legs;
+    const Struck& own   = struck[CL_SeatIndex()];
+    const int     total = own.hands + own.forearms + own.upperArms + own.torso + own.legs;
     Con_Printf(
         "selfshock: arcs=%d hands=%d forearms=%d upperarms=%d torso=%d legs=%d kept=%d body=%d bolts=%d "
         "damage=%.0f power=%.2f remaining=%.2f\n",
         total,
-        struck.hands,
-        struck.forearms,
-        struck.upperArms,
-        struck.torso,
-        struck.legs,
-        struck.kept,
-        struck.body ? 1 : 0,
-        struck.bolts,
-        struck.damage,
-        struck.power,
-        za::max(0.0, struck.until - cl.time));
+        own.hands,
+        own.forearms,
+        own.upperArms,
+        own.torso,
+        own.legs,
+        own.kept,
+        own.body ? 1 : 0,
+        own.bolts,
+        own.damage,
+        own.power,
+        za::max(0.0, own.until - cl.time));
     // (Forward, right and up of the drawn view: where the arcs are anchored.)
     Con_Printf("selfshock: wrist off %.1f %.1f %.1f main %.1f %.1f %.1f\n",
-               struck.seen[HAND_OFF].x,
-               struck.seen[HAND_OFF].y,
-               struck.seen[HAND_OFF].z,
-               struck.seen[HAND_MAIN].x,
-               struck.seen[HAND_MAIN].y,
-               struck.seen[HAND_MAIN].z);
+               own.seen[HAND_OFF].x,
+               own.seen[HAND_OFF].y,
+               own.seen[HAND_OFF].z,
+               own.seen[HAND_MAIN].x,
+               own.seen[HAND_MAIN].y,
+               own.seen[HAND_MAIN].z);
     Con_Printf("selfshock: hand off %.1f %.1f %.1f main %.1f %.1f %.1f\n",
-               struck.seenHand[HAND_OFF].x,
-               struck.seenHand[HAND_OFF].y,
-               struck.seenHand[HAND_OFF].z,
-               struck.seenHand[HAND_MAIN].x,
-               struck.seenHand[HAND_MAIN].y,
-               struck.seenHand[HAND_MAIN].z);
+               own.seenHand[HAND_OFF].x,
+               own.seenHand[HAND_OFF].y,
+               own.seenHand[HAND_OFF].z,
+               own.seenHand[HAND_MAIN].x,
+               own.seenHand[HAND_MAIN].y,
+               own.seenHand[HAND_MAIN].z);
 }
 
 void add(int kind, const glm::vec3& org, float radius, float duration)
 {
-    const double now = cl.time;
+    const double now  = cl.time;
+    const int    seat = CL_SeatIndex();
     if (kind == KindSelf)
     {
-        if (now >= selfUntil)
+        if (now >= selfUntil[seat])
         {
-            selfStart = now;
+            selfStart[seat] = now;
         }
-        selfUntil = za::max(selfUntil, now + duration);
+        selfUntil[seat] = za::max(selfUntil[seat], now + duration);
         return;
     }
 
     // One a place: the next bolt going in there keeps it going.
-    int slot = -1;
+    const bool body  = kind == KindBody || kind == KindBodyDeath;
+    const int  owner = body && gunHandOf(static_cast<int>(radius)) >= 0 ? seat : -1;
+    int        slot  = -1;
     for (int i = 0; i < maxEffects; i++)
     {
-        const Effect& e    = effects[i];
-        const bool    body = kind == KindBody || kind == KindBodyDeath;
-        if (e.until > now && e.kind == kind && (body ? e.radius == radius : glm::distance(e.org, org) < 24.f))
+        const Effect& e = effects[i];
+        if (e.until > now && e.kind == kind && e.seat == owner &&
+            (body ? e.radius == radius : glm::distance(e.org, org) < 24.f))
         {
             slot = i;
             break;
@@ -1141,6 +1135,7 @@ void add(int kind, const glm::vec3& org, float radius, float duration)
         }
         effects[slot]       = Effect{};
         effects[slot].start = now;
+        effects[slot].seat  = owner;
     }
     Effect& e = effects[slot];
     e.fresh   = now; // (a lasting shock struck again: wearing off from now)
@@ -1396,11 +1391,17 @@ void measureArcs(int num, const za::Vector<glm::vec3>& tris, za::SizeT first, za
 
 void frame(const hands::State& s)
 {
-    if (host_framecount == lastFrame)
+    const int seat = CL_SeatIndex();
+    if (host_framecount == lastFrame[seat])
     {
         return;
     }
-    lastFrame = host_framecount;
+    bool runs = true; // the frame's first seat (the counts, a body's end)
+    for (const int seen : lastFrame)
+    {
+        runs = runs && seen != host_framecount;
+    }
+    lastFrame[seat] = host_framecount;
     QVR_PROFILE("shock arcs");
 
     // A crackling gun buzzes in its hand, a short pulse every 60 ms, fading with its arcs.
@@ -1409,18 +1410,18 @@ void frame(const hands::State& s)
         const float k = gunShake(hand);
         if (k <= 0.f || vr_enemygun_spent_haptics.value <= 0.f || vr_disablehaptics.value)
         {
-            gunBuzzAt[hand] = 0.0;
+            gunBuzzAt[seat][hand] = 0.0;
             continue;
         }
-        if (realtime < gunBuzzAt[hand])
+        if (realtime < gunBuzzAt[seat][hand])
         {
             continue;
         }
-        gunBuzzAt[hand] = realtime + 0.06;
-        if (Backend* be = backend())
+        gunBuzzAt[seat][hand] = realtime + 0.06;
+        if (Backend* be = seat::currentIsDesk() ? nullptr : backend()) // (the headset's hands are seat 0's)
         {
             be->haptic(hand, 0.04f, 120.f, za::clamp(k * vr_enemygun_spent_haptics.value, 0.f, 1.f));
-            gunBuzzes[hand]++;
+            gunBuzzes[seat][hand]++;
         }
     }
 
@@ -1429,7 +1430,7 @@ void frame(const hands::State& s)
     drawStruck(s, rnd.seed ^ 0x2c1b3c6du); // (its own numbers: the others' as they were)
     for (int i = 0; i < MAX_BEAMS; i++)
     {
-        const BeamSeen& b = beamsSeen[i];
+        const BeamSeen& b = beamsSeen[seat][i];
         if (host_framecount - b.frame <= 1) // (drawn this frame, or the last if the view comes first)
         {
             drawBeamArcs(i, b.a, b.b);
@@ -1437,11 +1438,12 @@ void frame(const hands::State& s)
     }
     const double now     = cl.time;
     const bool   measure = measureNext;
+    const int    counted = surfaceDraws;
     measureNext          = false;
     for (int i = 0; i < maxEffects; i++)
     {
         Effect& e = effects[i];
-        if (e.until <= now)
+        if (e.until <= now || (e.seat >= 0 && e.seat != seat))
         {
             continue;
         }
@@ -1449,7 +1451,7 @@ void frame(const hands::State& s)
         {
             za::Vector<glm::vec3>& tris = shockScratch.tris;
             e.arcs                      = 0;
-            if ((e.kind == KindBodyDeath && vr_shock_arcs.value <= 0.f) || !bodyTriangles(e, tris))
+            if ((e.kind == KindBodyDeath && vr_shock_arcs.value <= 0.f) || !bodyTriangles(e, tris, runs))
             {
                 continue;
             }
@@ -1497,6 +1499,7 @@ void frame(const hands::State& s)
             drawSurface(i, e, rnd);
         }
     }
+    surfaceDraws = runs ? surfaceDraws : counted; // (a frame each, not a seat's view)
 }
 
 void clear()
@@ -1505,12 +1508,15 @@ void clear()
     {
         e = Effect{};
     }
-    for (BeamSeen& b : beamsSeen)
+    for (int seat = 0; seat < MAX_SPLITSEATS; seat++)
     {
-        b = BeamSeen{};
+        for (BeamSeen& b : beamsSeen[seat])
+        {
+            b = BeamSeen{};
+        }
+        selfStart[seat] = selfUntil[seat] = 0.0;
+        struck[seat]                      = Struck{};
     }
-    selfStart = selfUntil = 0.0;
-    struck                = Struck{};
 }
 
 namespace
@@ -1533,7 +1539,8 @@ float gunShake(int hand)
     const double now = cl.time;
     for (const Effect& e : effects)
     {
-        if (e.kind != KindBodyDeath || e.until <= now || gunHandOf(static_cast<int>(e.radius)) != hand)
+        if (e.kind != KindBodyDeath || e.until <= now || e.seat != CL_SeatIndex() ||
+            gunHandOf(static_cast<int>(e.radius)) != hand)
         {
             continue;
         }
@@ -1568,7 +1575,7 @@ void info_f()
                        effect.until - cl.time,
                        gunShake(hand),
                        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): gunHandOf: 0..1 here
-                       gunBuzzes[hand]);
+                       gunBuzzes[CL_SeatIndex()][hand]);
             continue;
         }
         if (num <= 0 || num >= cl.num_entities)
@@ -1612,7 +1619,7 @@ extern "C" void VR_BeamDrawn(int index, qmodel_t* model, const float* start, con
     {
         return;
     }
-    qvr::shock::BeamSeen& b = qvr::shock::beamsSeen[index];
+    qvr::shock::BeamSeen& b = qvr::shock::beamsSeen[CL_SeatIndex()][index];
     b.a                     = qvr::geom::vec(start);
     b.b                     = qvr::geom::vec(end);
     b.frame                 = host_framecount;
