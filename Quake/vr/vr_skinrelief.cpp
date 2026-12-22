@@ -804,7 +804,7 @@ extern "C" byte* VR_SkinRelief(gltexture_t* glt, byte* data)
             key = qvr::diskcache::fnv(key, mask, (za::SizeT)mw * mh);
         }
     }
-    const bool hit = cache == 1 && VR_ReliefCacheLoad(cacheBuild, key, map, W, H);
+    const bool hit = cache && VR_ReliefCacheLoad(cacheBuild, key, map, W, H);
     if (!hit)
     {
         Floats cov(n);
