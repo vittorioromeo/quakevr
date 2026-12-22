@@ -15,6 +15,7 @@
 
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
+#include "vr_rig2.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 
@@ -25,7 +26,10 @@ namespace
 [[nodiscard]] bool armed(const SeatCtx& ctx, int i)
 {
     const entity_t& e = ctx.entities()[i];
-    return e.model && e.msgtime == ctx.client().mtime[0] && hitreact_detail::armedRigOf(e.model);
+    // (while a frame draws, its model is its copy on the authored rig: rig2::swapModels)
+    const qmodel_t* source = rig2::sourceModel(&e);
+    const qmodel_t* m      = source ? source : e.model;
+    return m && e.msgtime == ctx.client().mtime[0] && hitreact_detail::armedRigOf(m);
 }
 
 // The nearest to `eye`, or the `nth` of them (1 the first; by their entity numbers).

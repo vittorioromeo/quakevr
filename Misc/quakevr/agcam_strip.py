@@ -27,7 +27,7 @@ def moving(names, per, keep):
     small = [Image.open(os.path.join(TREE, 'quakevr', 'screenshots', n)).convert('L').resize((96, 54))
              for n in names[per - 1::per]]
     first = next((i for i, m in enumerate(small)
-                  if sum(1 for v in ImageChops.difference(m, small[0]).tobytes() if v > 40) > 12), 1)
+                  if sum(1 for v in ImageChops.difference(m, small[0]).tobytes() if v > 40) > 150), 1)
     first = max(0, min(first - 1, len(small) - keep))
     return names[first * per:(first + keep) * per], min(keep, len(small))
 
@@ -54,7 +54,8 @@ def main():
     ap.add_argument('--scale', type=float, default=1)
     a = ap.parse_args()
     yaws = [float(y) for y in a.yaws.split(',')]
-    cmds = ['vr_scenario_hint_time 0', 'crosshair 0', 'vr_scenario ' + a.scene, 'wait%d' % a.start, 'viewsize 130', 'vr_agcam 1',
+    # (viewsize 120, not 130: at 130 a screenshot is drawn again after the frame, armed humanoids by their .mdl's arms)
+    cmds = ['vr_scenario_hint_time 0', 'crosshair 0', 'vr_scenario ' + a.scene, 'wait%d' % a.start, 'viewsize 120', 'vr_agcam 1',
             'vr_agcam_dist %g' % a.dist, 'vr_agcam_height %g' % a.height, 'vr_agcam_look %g' % a.look,
             'cl_drawviewmodel 0', 'r_drawviewmodel 0', 'scr_showfps 0']
     if a.pre:
