@@ -14,9 +14,9 @@ const edict_t* neutralInflictor(const edict_t* player)
     { return ref >= 0 && ref % vm.edict_size == 0 && ref / vm.edict_size < vm.num_edicts; };
     if (!valid(player->v.dmg_inflictor))
         return nullptr;
-    const auto* source = SAVE_PROG_TO_EDICT((&vm), player->v.dmg_inflictor);
+    const auto* source = VM_PROG_TO_EDICT(&vm, player->v.dmg_inflictor);
     return source == vm.edicts || source == player ||
-                   (valid(source->v.owner) && SAVE_PROG_TO_EDICT((&vm), source->v.owner) == player)
+                   (valid(source->v.owner) && VM_PROG_TO_EDICT(&vm, source->v.owner) == player)
                ? source
                : nullptr;
 }
