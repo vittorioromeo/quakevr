@@ -1295,11 +1295,6 @@ void noteFallSpeeds(float dt)
 // move in the play space, VrHandMove::vel: not the walk, not the turn) at vr_ragimpact_drag_speed or faster within
 // dragWindow. Its parts bumping the floor, a step or a wall as you walk it along are no blows; a slam swung into a wall is.
 constexpr double dragWindow = 0.4; // s of the player's (in slow motion as long): a slam's swing counts this long after
-struct DragSwings
-{
-    double at[MAX_SCOREBOARD][2]{}; // when each player's hand last swung (the game's time; 0: never)
-};
-DragSwings dragSwings;
 
 void noteDragSwings()
 {
@@ -1313,7 +1308,7 @@ void noteDragSwings()
         const qvr::VrMove* move = qvr::server::clientMove(EDICT_NUM(g.player));
         if (move && glm::length(move->hands[g.hand].vel) >= fast)
         {
-            dragSwings.at[g.player - 1][g.hand] = qcvm->time;
+            world->dragSwungAt[g.player - 1][g.hand] = qcvm->time;
         }
     }
 }
@@ -1334,7 +1329,7 @@ void noteDragSwings()
             continue;
         }
         held            = true;
-        const double at = dragSwings.at[g.player - 1][g.hand];
+        const double at = world->dragSwungAt[g.player - 1][g.hand];
         if (at > 0.0 && qcvm->time - at <= window && qcvm->time >= at)
         {
             return false;

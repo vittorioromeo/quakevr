@@ -3604,6 +3604,7 @@ bool buildShell(qmodel_t* src, Shell& s)
     if (!rig || !sh || (!skeletal && sh->poseverttype != aliashdr_t::PV_QUAKE1) ||
         !(skeletal ? buildSkeletalBody(sh, *rig, s.body) : buildBody(src, sh, *rig, s.body)))
     {
+        s.generation = rig ? rig->generation : s.generation; // (not tried again each frame)
         return false;
     }
     s.generation = rig->generation;

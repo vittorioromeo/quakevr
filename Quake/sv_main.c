@@ -1155,6 +1155,7 @@ void SV_WriteClientdataToMessage (edict_t *ent, sizebuf_t *msg)
 //
 // send the current viewpos offset from the view entity
 //
+	sv_player = ent; // QVR: this message's player (was the last client run)
 	SV_SetIdealPitch ();		// how much to look up / down ideally
 
 // a fixangle might get lost in a dropped packet.  Oh well.
@@ -2097,7 +2098,7 @@ static void SV_PrintMapChecklist (void)
 	if (track == 0)
 		SV_PrintMapCheck (MAPCHECK_FAILED, "music track (worldspawn \"sounds\" field)");
 	else if (track < 2 || track > 255) 
-		SV_PrintMapCheck (MAPCHECK_FAILED, "music track (%d, should be between 2 and 255)");
+		SV_PrintMapCheck (MAPCHECK_FAILED, "music track (%d, should be between 2 and 255)", track); // QVR: (the number: left out before)
 	else
 		SV_PrintMapCheck (MAPCHECK_OK, "music track (%d)", track);
 

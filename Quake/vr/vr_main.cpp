@@ -3093,6 +3093,7 @@ extern "C" void VR_ClientStopDownloads()
 
 extern "C" void VR_ClientShutdown()
 {
+    retro::shutdown(); // (an override edited just now written)
     waveeditor::shutdown();
     texstudio::shutdown(); // (the Texture Tweaks window: likewise)
     weatherstudio::shutdown();

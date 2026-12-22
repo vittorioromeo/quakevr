@@ -84,6 +84,7 @@ struct World
         void (*refresh)(wavecatalog::Catalogue&);
         wavecatalog::Playback (*playback)();
         bool (*saveForRelight)();
+        bool (*savedForRelight)();
     } map;
 };
 

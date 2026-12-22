@@ -121,6 +121,9 @@ void                      allCheckCategories(bool on);
 [[nodiscard]] float particleTrimBlock(int set);
 void                bindForDraw(int lutUnit);
 
+// The game quits: edits made in the last second written.
+void shutdown();
+
 [[nodiscard]] cvar_s&     cvarOf(Category c, Param p);
 [[nodiscard]] const char* categoryLabel(Category c);
 [[nodiscard]] const char* categoryHelp(Category c);
