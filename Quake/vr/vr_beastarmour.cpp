@@ -606,17 +606,17 @@ int bonePoses(const entity_t* e, const float** matrices)
     // (split20: the leather entity is in the seat whose relink added it: any seat's pass, shadows included, finds it)
     for (int i = 0; i < seat::maxSeats; i++)
     {
-        const BeastArmourSeat& bs = seat::part<BeastArmourSeat>(seat::at(i), seat::Part::BeastArmour);
-        if (bs.numLeather <= 0 || e < &bs.leatherEnts[0] || e >= &bs.leatherEnts[bs.numLeather])
+        const auto* bs = seat::partIfMade<BeastArmourSeat>(seat::at(i), seat::Part::BeastArmour);
+        if (!bs || bs->numLeather <= 0 || e < &bs->leatherEnts[0] || e >= &bs->leatherEnts[bs->numLeather])
         {
             continue;
         }
-        const int k = static_cast<int>(e - &bs.leatherEnts[0]);
+        const int k = static_cast<int>(e - &bs->leatherEnts[0]);
         if (matrices)
         {
-            *matrices = bs.leatherBones[k];
+            *matrices = bs->leatherBones[k];
         }
-        return bs.leatherBoneCount[k];
+        return bs->leatherBoneCount[k];
     }
     return 0;
 }

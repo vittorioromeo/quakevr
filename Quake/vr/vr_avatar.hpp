@@ -56,7 +56,8 @@ struct Torso
 [[nodiscard]] glm::vec3 gearPoint(const glm::vec3& onBody, const glm::vec3& steady, const glm::vec3 hand[2]);
 // Where each arm's shoulder joint stands from the head alone, before a hand lifts it (usable before the hands are placed: the
 // flatscreen pose stands the hands on these). out[side]: 0 the off hand's, 1 the main hand's, as Skeleton::shoulder.
-void restShoulders(const hands::State& s, glm::vec3 out[2]);
+// `walkMotion`: the share of the walk's trunk motion and the lean into it they move with (torso's), 1 as drawn.
+void restShoulders(const hands::State& s, glm::vec3 out[2], float walkMotion);
 // For its scope, the body solved (torso, restShoulders) without flat-screen play's slide in it -- the trunk's lean back
 // about the neck, the neck back -- as he crouches at the same eye: the slide's arms are posed as crouched, then taken
 // over to the slid chest (flatplay::poseHands' SlideRig; FLATPLAY.md, "Sliding"). `on` false: nothing.

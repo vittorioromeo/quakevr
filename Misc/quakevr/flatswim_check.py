@@ -183,6 +183,7 @@ check(st is not None and st["swimming"] == 0 and "off" in h and h["off"]["stance
 # lookup: the eye at every pitch swimming off the bottom (the body tilted forward).
 VIEW = r"flatswim: view pitch (-?\d+): the shoulders (-?[\d.]+) ahead of the eye along the view, (\d+) deg off it; the eye (-?[\d.]+) ahead of the head joint; body pitch (-?[\d.]+)"
 look = cases("lookup")
+up89 = 0.0  # the eye ahead of the head joint looking up as far as it goes
 for p in (-89, -60, -30, 0, 30, 60, 89):
     m = [re.search(VIEW, l) for l in look.get("pitch%s" % str(p).replace("-", "m"), [])]
     m = [x for x in m if x]
@@ -190,11 +191,13 @@ for p in (-89, -60, -30, 0, 30, 60, 89):
         check(False, "lookup pitch %d: no view line" % p)
         continue
     sh, eye, body = float(m[0].group(2)), float(m[0].group(4)), float(m[0].group(5))
+    up89 = eye if p == -89 else up89
     check(body > 30 and eye >= 0 and sh <= 0.5,
           "lookup pitch %d (view %s): swimming tilted (body %.1f), the eye at the head (%.1f ahead of its joint), the shoulders "
           "not ahead of it (%.1f)" % (p, m[0].group(1), body, eye, sh))
 m = [x for x in (re.search(VIEW, l) for l in look.get("oldm89", [])) if x]
-check(bool(m) and float(m[0].group(4)) < -2,
+# (the old eye fails the check above, and stands well behind the new one: 6.0 units, 2026-12-22, the look up stopping at 85)
+check(bool(m) and float(m[0].group(4)) < 0 and float(m[0].group(4)) < up89 - 4,
       "lookup old eye (vr_flat_eye_pitched_body 0) at -89: carried back over the trunk (%s ahead of the head joint): the "
       "measure sees the old fault" % (m[0].group(4) if m else "?"))
 

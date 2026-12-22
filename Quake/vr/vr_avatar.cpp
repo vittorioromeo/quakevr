@@ -2926,10 +2926,10 @@ Torso torso(const hands::State& s, bool crouchPose, float walkMotion)
     return {{b.bones[Pelvis].pos, b.bones[Pelvis].rot}, {b.bones[Chest].pos, b.bones[Chest].rot}, b.crouchPose};
 }
 
-void restShoulders(const hands::State& s, glm::vec3 out[2])
+void restShoulders(const hands::State& s, glm::vec3 out[2], float walkMotion)
 {
     Body b;
-    solveTorso(s, b);
+    solveTorso(s, b, 0.f, true, walkMotion);
     for (int side = 0; side < 2; side++)
     {
         const int          clav = side == 0 ? ClavicleL : ClavicleR;

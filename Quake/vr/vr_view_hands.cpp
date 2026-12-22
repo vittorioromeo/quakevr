@@ -4844,7 +4844,7 @@ struct LayContact
 [[nodiscard]] glm::vec3 handShoulder(int hand)
 {
     glm::vec3 shoulders[2];
-    avatar::restShoulders(hands::current(), shoulders);
+    avatar::restShoulders(hands::current(), shoulders, 1.f);
     return shoulders[hand == HAND_OFF ? 0 : 1];
 }
 

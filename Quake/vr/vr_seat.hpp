@@ -294,6 +294,16 @@ template <typename T>
     return slot ? &static_cast<PartOf<T>&>(*slot).value : nullptr;
 }
 
+// A seat's part as fresh, for the resets that go over every seat: a seat whose code never ran gets none made.
+template <typename T>
+void resetPart(Seat& s, const Part p)
+{
+    if (T* const made = partIfMade<T>(s, p))
+    {
+        *made = T{};
+    }
+}
+
 template <typename T>
 [[nodiscard]] T& part(Seat& s, const Part p)
 {

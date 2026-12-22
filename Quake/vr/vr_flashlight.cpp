@@ -3898,14 +3898,17 @@ bool ownsLight(int key)
 
 namespace
 {
-// split18: every seat's torch (each seat wears its own); one seat: seat 0's alone, as before.
+// split18: every seat's torch (each seat wears its own); one seat: seat 0's alone, as before. (A seat that plays, or
+// did: an unused one's client is made too, and its torch and lighter with it here.)
 void forEachTorchSeat(void (*fn)())
 {
     for (int i = 0; i < CL_SeatCount(); i++)
     {
-        if (i == 0 || qvr::seat::netIfMade(i))
+        auto&      owner = qvr::seat::at(i);
+        const bool worn  = owner.parts[static_cast<int>(qvr::seat::Part::Flashlight)] != nullptr;
+        if (i == 0 || (qvr::seat::netIfMade(i) && (qvr::seat::plays(i) || worn)))
         {
-            const qvr::seat::Scope scope{qvr::seat::at(i)};
+            const qvr::seat::Scope scope{owner};
             fn();
         }
     }

@@ -18353,3 +18353,34 @@ Tools: `QVR_RANDOM_SEED` (environment) and `vr_debug_scene_digest`, for before-a
 - **Open, mp_loss** (B's link up over 12288 B/s at 10% loss): the body's sway moves the worn gear and the holsters on the
   body, and each is sent again. A packet's mean is 184 to 202 B with `vr_body_motion_vr` 0.5 and `vr_body_holster_sway`
   0.25 (the defaults), 129 B with both at 0. The limit is unchanged.
+## review1222 tests2: the failing flat play, look and tutorial tests (branch agent/review1222w5-tests2, 2026-12-22)
+
+Every row was traced to its cause. The game was wrong in six:
+
+- **Weapon Bob 0 did not lock the hands to the view.** The hands stand on the shoulders, which turn, sway and lean with each
+  step: 0.84 units off, strafing. The hands take that motion by `vr_flat_bob` now (`handsWalkShare`, vr_flatplay.cpp).
+- **Lying down went on into the next map or a new game**, and the first jump there only got the player up
+  (`standBetweenMaps`). It was flatmantle's case 0: the case before it had left the body lying.
+- **Holster menu off, Immersive: a gun switched away lost its loaded rounds.** They wait in the reserve and go back in when
+  it is taken out (`ReloadInput::putAway`, vr_flatreload.cpp). The direct weapon keys with `vr_flat_holsters 0` make a new
+  record too and were not changed.
+- **Hand and flat play data was made for split screen seats nobody plays** (`resetPart`, vr_seat.hpp).
+- **GL errors at start and load** (`-gldebug` works in a release build). A detailed body's `_glow`/`_luma` skin was made with
+  no size, for TexMgr_LoadImage reads no file: read by Image_LoadImage now, none made when there is none. GL_BindNative
+  skipped a bind without making its unit current, so the upload after it went to another unit's texture.
+- **vr_flat_eye_pitched_body 0** was not the old eye any more, which flatswim_test's control measures.
+
+The test was wrong in the others:
+
+- flatplay's punch presses were counted from the game's start; now from before the first punch.
+- geomodledge looked before the crater's ledges were made; visor_test's water had moved; flat_bodyview looks 80 degrees down.
+- flatreload's waits: the shotgun's cycle is 0.625 s. flatinput's shove: the grunt stood at the edge of the reach.
+- flatitems 7: a prop with nothing under it falls now, and was gone before the palm had turned. The test holds it up.
+- vr_body_lie_test's slide: the hips rise once into the pose (2.6 to 4.5, 15 frames). The level is measured from the lean
+  settled on, and a new check says they never come down again by 0.5.
+- flatslide's sights asked for the shotgun in the map's first frame: an impulse sent before the player is in the game is
+  dropped since the impulse queue (183cd1a00f). It waits 15 frames.
+- vr_worldui_map_test clicks a row's middle, knows a page of one row, and a key's row that waits for its key.
+- The tutorial's play-through: the off hand still held the flashlight at the rope, and the stick was held west all the while.
+  Held, the push keeps the swing still at its west end, so it never built up. Pumped with the swing three times it crosses
+  the pit; the gate now asks for that, not for staying on the edge.
