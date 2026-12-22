@@ -259,7 +259,8 @@ za::String  loadedGamedir; // the game folder the files were read from ("": not 
 }
 
 // The file's lines: "model <name> <setting> <op><value> ..." or "texture <name> ...", op '=' replaces, '*'
-// multiplies (a bare number replaces); '#' starts a comment.
+// multiplies (a bare number replaces); '#' at a word's start begins a comment (inside a name it is the name's: a
+// ragdoll's "progs/ogre.mdl#rag").
 void readFile(const char* path, OverrideMap& into)
 {
     za::String text;
@@ -272,9 +273,13 @@ void readFile(const char* path, OverrideMap& into)
                     [&](za::StringView line)
     {
         lineNo++;
-        if (const za::SizeT hash = line.find('#'); hash != za::StringView::nPos)
+        for (za::SizeT i = 0; i < line.size(); i++)
         {
-            line = line.substrByPosLen(0, hash);
+            if (line[i] == '#' && (i == 0 || line[i - 1] == ' ' || line[i - 1] == '\t'))
+            {
+                line = line.substrByPosLen(0, i);
+                break;
+            }
         }
         if (const za::SizeT slashes = line.find("//"); slashes != za::StringView::nPos)
         {
