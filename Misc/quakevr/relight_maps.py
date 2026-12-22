@@ -4,9 +4,9 @@
 # Quake's 1996 lightmaps have no ambient occlusion, no bounced light and no colour, which makes
 # the world look flat in VR. `light` can re-light a compiled .bsp from the light entities inside
 # it: this script does that for every map of the installed campaigns (id1, hipnotic, rogue, or the
-# folders you name), with smooth shadows (-extra4), strong ambient occlusion (-dirt) and coloured
-# light (-lit), and no bounced light: shade stays dark, as in DarkPlaces (--bright: the earlier,
-# brighter look, with bounce and weaker ambient occlusion). Geometry and entities stay as they are:
+# folders you name), with smooth shadows (-extra4), ambient occlusion (-dirt), bounced and coloured light (-lit): the
+# look of the game's own relighting at its defaults (Relighting, vr_relight_*), since 2026-12-22. (--bright: the look
+# before round 10.) Geometry and entities stay as they are:
 # only the light changes.
 #
 # Glowing textures light their surroundings (on by default; --no-glow): textures with fullbright pixels
@@ -47,7 +47,7 @@
 #       [--light C:/tools/ericw-tools-2.0.0-alpha11-win64/light.exe] [--games id1 hipnotic rogue] [--out quakevr/relit]
 #       [--light-args "..."] [--force] [--only e1m1 ...] [--no-glow] [--glow-scale 1.0]
 #       [--glow-budget 300] [--fixture-scale 1.0] [--fixture-lit 0.5] [--textures <cfg>] [--no-luma]
-#       [--light-texture-strength 1.2] [--basedir <folder> ...] [--extmaps-dir textures_quetoo]
+#       [--light-texture-strength 1.2] [--lava-scale 0.5] [--map-lights 0.6] [--sunlight 0] [--basedir <folder> ...] [--extmaps-dir textures_quetoo]
 #       [--list-glows [--list-textures]] [--bright] [--vis-dir <folder with id1.vis hipnotic.vis rogue.vis>]
 #
 # ericw-tools 2.0.0-alpha11 (GPL): https://github.com/ericwa/ericw-tools/releases/tag/2.0.0-alpha11 (v0.18.1
@@ -83,11 +83,13 @@ import quakeimage
 import quakepak
 import vis_maps
 
-# Smooth shadow edges, strong ambient occlusion in corners, coloured .lit output. No bounced light:
-# it fills the shade and brightens maps (which the 2021 re-release was criticised for), where
-# DarkPlaces, the moodier look, has none. ericw-tools 2.0.0-alpha11 gives the same light as v0.18.1 did
-# with these (round 17: the luxels of e1m1, e1m2, e1m6, e2m1 and start agree to within 1%).
-DEFAULT_LIGHT_ARGS = "-extra4 -dirt -dirtscale 1.5 -dirtdepth 96 -lit"
+# The game's own relighting at its defaults (the author, 2026-12-22: one look for both): smooth shadow edges, weak
+# ambient occlusion, bounced light (vr_relight_ao, vr_relight_bounce: vr_relight.cpp's lookOptions), and the lava, the
+# map's own lights and its sun as the game scales them (vr_relight_liquids, _maplights, _sunlight). Change them together
+# (relight_stamp_test.py compares them). The script's look before (moodier, as DarkPlaces: no bounced light):
+# --light-args "-extra4 -dirt -dirtscale 1.5 -dirtdepth 96 -lit" --lava-scale 1 --map-lights 1 --sunlight 1
+DEFAULT_LIGHT_ARGS = "-extra4 -dirt -dirtscale 0.5 -dirtdepth 96 -bounce -bouncescale 1.2 -lit"
+DEFAULT_LAVA_SCALE, DEFAULT_MAP_LIGHTS, DEFAULT_SUNLIGHT = 0.5, 0.6, 0.0
 # The look before round 10 (--bright): weaker ambient occlusion and a little bounced light.
 BRIGHT_LIGHT_ARGS = "-extra4 -dirt -dirtscale 1.0 -dirtdepth 96 -bounce -bouncescale 0.5 -lit"
 # What else `light` writes (round 17; ericw-tools 2): the light's direction at each luxel (.lux beside the
@@ -177,6 +179,39 @@ def without_map_light_settings(text):
         return text
     block = re.sub(r'\s*"_[^"]*"\s+"[^"]*"', "", first.group(0))
     return text[: first.start()] + block + text[first.end() :]
+
+
+def with_keys(block, keys):
+    """An entity's text with `keys` set, each once, at its end."""
+    block = re.sub(r'\s*"([^"]*)"\s+"[^"]*"', lambda m: "" if m.group(1) in keys else m.group(0), block)
+    return block[:-1].rstrip() + "".join('\n"%s" "%s"' % k for k in keys.items()) + "\n}"
+
+
+def scaled_lights(text, map_scale, sun_scale):
+    """The map's own lights `map_scale` times as bright (their linear falloff as long: "wait" with it) and its sun
+    `sun_scale` times, as the game's vr_relight_maplights and _sunlight (vr_relight_bsp.cpp's scaledLights). For
+    `light` only: the relit map keeps its own entities."""
+    def number(value, default):
+        try:
+            return float(value)
+        except ValueError:
+            return default
+
+    def scaled(match):
+        block = match.group(0)
+        keys = dict(re.findall(r'"([^"]*)"\s+"([^"]*)"', block))
+        new = {}
+        words = keys.get("light", "300").split()
+        if keys.get("classname", "").startswith("light") and map_scale != 1 and words and number(words[-1], None) is not None:
+            new["light"] = " ".join(words[:-1] + ["%g" % (float(words[-1]) * map_scale)])
+            if number(keys.get("delay", "0"), 1.0) == 0:
+                new["wait"] = "%g" % (number(keys.get("wait", "1"), 1.0) * map_scale)
+        elif keys.get("classname") == "worldspawn" and sun_scale != 1:
+            for name in ("_sunlight", "_sun_light", "_sunlight2", "_sunlight3", "_sun2"):
+                if number(keys.get(name, ""), None) is not None:
+                    new[name] = "%g" % (float(keys[name]) * sun_scale)
+        return with_keys(block, new) if new else block
+    return re.sub(r"\{[^{}]*\}", scaled, text)
 
 
 def with_ambient(text, level):
@@ -793,7 +828,7 @@ def light_entity(origin, value, wait, colour, extra=""):
 
 
 def glow_lights(data, palette, scale, budget_base, fixture_scale=1.0, fixture_lit=FIXTURE_LIT, rules=None,
-                where=("*", "*"), lumas=None, report=None):
+                where=("*", "*"), lumas=None, report=None, lava_scale=1.0):
     """Light entities for the map's glowing textures: fullbright pixels (palette 224-254), or else the
     glowing part of a replacement texture's glow image (`lumas`, a Glows), in the colour of what glows.
 
@@ -888,7 +923,7 @@ def glow_lights(data, palette, scale, budget_base, fixture_scale=1.0, fixture_li
             # (the edge of the pool, where it meets the walls, is a corner that -dirt would darken).
             top = max(r, g, b, 1.0)
             colour = "%d %d %d" % (r * 255 / top, g * 255 / top, b * 255 / top)
-            value = rule.get("light", LIQUID_LIGHT) * rule.get("scale", 1.0) * scale * kinds["liquid"]
+            value = rule.get("light", LIQUID_LIGHT) * rule.get("scale", 1.0) * scale * kinds["liquid"] * lava_scale
             spots = liquid_spots(used, contents) if value >= 12 else []
             made = []
             for p in spots:
@@ -1069,6 +1104,12 @@ def main():
     parser.add_argument("--light-texture-strength", "--glow-scale", dest="glow_scale", type=float, default=1.2,
                         help="brightness of all light from textures (lamps, glowing panels, lava), times the "
                              "strengths of relight_textures.cfg (default 1.2, as the game's Light Textures)")
+    parser.add_argument("--lava-scale", type=float, help="brightness of lava's and slime's light, times "
+                        "--light-texture-strength (default %g; the game's Lava)" % DEFAULT_LAVA_SCALE)
+    parser.add_argument("--map-lights", type=float, help="the mapper's own lights, this much brighter "
+                        "(default %g; the game's Map Lights)" % DEFAULT_MAP_LIGHTS)
+    parser.add_argument("--sunlight", type=float, help="the sun and sky light of maps that have them "
+                        "(default %g; the game's Sunlight)" % DEFAULT_SUNLIGHT)
     parser.add_argument("--glow-budget", type=float,
                         help="light a glowing texture shares out (default %g)" % DEFAULT_GLOW_BUDGET)
     parser.add_argument("--fixture-scale", type=float, default=1.0,
@@ -1110,6 +1151,9 @@ def main():
     args = parser.parse_args()
     if args.light_args is None:
         args.light_args = BRIGHT_LIGHT_ARGS if args.bright else DEFAULT_LIGHT_ARGS
+    for name, value in (("lava_scale", DEFAULT_LAVA_SCALE), ("map_lights", DEFAULT_MAP_LIGHTS), ("sunlight", DEFAULT_SUNLIGHT)):
+        if getattr(args, name) is None:
+            setattr(args, name, 1.0 if args.bright else value)
     if args.glow_budget is None:
         args.glow_budget = BRIGHT_GLOW_BUDGET if args.bright else DEFAULT_GLOW_BUDGET
 
@@ -1152,7 +1196,7 @@ def main():
             # The glowing textures' lights are in the stamp: a change to how they are made relights.
             report = [] if args.list_glows else None
             lights = glow_lights(data, palette, args.glow_scale, args.glow_budget, args.fixture_scale,
-                                 args.fixture_lit, rules, (game, base), lumas, report) if palette else ""
+                                 args.fixture_lit, rules, (game, base), lumas, report, args.lava_scale) if palette else ""
             if args.list_glows:
                 print("%s/%s:" % (game, base))
                 for line in report or ["  (nothing glows)"]:
@@ -1160,6 +1204,8 @@ def main():
                 continue
             # So are `light`'s version and options: a `light` that lights differently relights every map once.
             ambient = (" ambient %g" % args.ambient) if args.ambient > 0 else "" # (none: the stamps as before)
+            if args.map_lights != 1 or args.sunlight != 1:
+                ambient += " maplights %g sunlight %g" % (args.map_lights, args.sunlight)
             stamp_value = hashlib.sha1(data + (stamp_options(command[1:], version) + lights + REVISION + ambient).encode("latin-1")).hexdigest()
             out_bsp = os.path.join(out_dir, base + ".bsp")
             out_lit = os.path.join(out_dir, base + ".lit")
@@ -1174,8 +1220,9 @@ def main():
             with tempfile.TemporaryDirectory() as tmp:
                 work = os.path.join(tmp, base + ".bsp")
                 with open(work, "wb") as f:
-                    f.write(with_entities(data, with_ambient(id_light_values(without_map_light_settings(entities_text(data))),
-                                                             args.ambient) + lights, light_grid=False))
+                    f.write(with_entities(data, with_ambient(scaled_lights(
+                        id_light_values(without_map_light_settings(entities_text(data))), args.map_lights, args.sunlight),
+                        args.ambient) + lights, light_grid=False))
                 print("%s/%s ..." % (game, base), end=" ", flush=True)
                 result = subprocess.run(command + [work], cwd=tmp, stdout=subprocess.PIPE,
                     stderr=subprocess.STDOUT, text=True, errors="replace")

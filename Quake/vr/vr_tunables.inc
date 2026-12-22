@@ -456,7 +456,7 @@ QVR_TUNABLE(vr_physsound_body_min_speed, "2") // m/s, the slowest hit of a body'
 QVR_TUNABLE(vr_physsound_scrape, "0.8") // props sliding with friction (dragged, shoved, skidding): volume (0 off)
 QVR_TUNABLE(vr_physsound_scrape_min, "0.3") // m/s, the slowest slide that scrapes
 QVR_TUNABLE(vr_physsound_scrape_full, "3") // m/s, a slide this fast or faster at full volume
-QVR_TUNABLE(vr_physsound_strain, "0.7") // a climbable rope's creak as it takes a player's weight (a grab, a swing's low point): volume (0 off)
+QVR_TUNABLE(vr_physsound_strain, "0.4") // a climbable rope's creak as it takes a player's weight (a grab, a swing's low point): volume (0 off)
 QVR_TUNABLE(vr_physsound_strain_catch, "400") // units/s, the fall a rope catches at full strain (a drop of 100 units)
 QVR_TUNABLE(vr_physsound_strain_from, "0.1") // of the player's weight, the least a swing's low point adds that creaks (a sway: none)
 QVR_TUNABLE(vr_physsound_strain_full, "0.9") // of the player's weight, a swing's low point adding this much at full strain

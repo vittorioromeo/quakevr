@@ -130,7 +130,7 @@ grip, pulled down), down (a lower grip, pushed up); stamina drains as on any hol
   as he takes hold, a quiet creak standing, up to a full strain caught at `vr_physsound_strain_catch` (400) units/s; and
   once each way down a swing, as its pull grows towards the low point, by the weight it adds there
   (`vr_physsound_strain_from` 0.1 of his own, none under it; full at `vr_physsound_strain_full` 0.9). Louder and a little
-  higher with the load, one at most every 0.5 s a rope, heard at his hands by everyone near; `vr_physsound_strain` (0.7)
+  higher with the load, one at most every 0.5 s a rope, heard at his hands by everyone near; `vr_physsound_strain` (0.4)
   its volume. Rope only: a chain clinks, a pole stands. A second climber on the rope adds none (one rider a rope).
 - **Regrabs barely move it** (ropes6): a body a little short of where the pull took it (`riderBlocked`'s miss) moves the
   bob back with its last place (it had kicked the swing 30-60 units/s at each regrab).
