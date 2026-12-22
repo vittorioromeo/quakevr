@@ -663,7 +663,7 @@ extern "C" void VR_PmoveTrace(edict_t* ent)
     {
         return;
     }
-    // (the server's time, the walk's state after the physics: two runs' lines compared one by one, Misc/quakevr/mp/pmtrace_cmp.py)
+    // (the server's time, the walk's state after the physics: to compare two runs' lines one by one)
     Con_Printf("pmtrace: e=%d t=%.4f o=%.4f %.4f %.4f v=%.3f %.3f %.3f fl=%d wl=%d ge=%d m=%d\n",
                NUM_FOR_EDICT(ent),
                qcvm->time,

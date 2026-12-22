@@ -1910,6 +1910,9 @@ clc_move again: single player is sv_phys.c's SV_WalkMove and QuakeC's PlayerPreT
 
 What changed:
 
+(Since 2026-12-09 `vr_pmove_own` is gone, always on: this game's own headset player walks through the moves, a flat one keeps
+sv_phys.c's walk. The pmtrace scripts below, which compared it off and on, were taken out with it; `vr_pmove_trace` stays.)
+
 - **`vr_pmove_own`** (default 0, 1 since B11c part 2: his call; Debug > Network, "Movement: Own Walk Through Moves"): this game's own player
   (`clientprefs::ownSlot()`) walks through the remote client's code path (VR_PredictThink, VR_PredictPhysics,
   vr_pmove.cpp): one move a frame, built from his clc_move (`host_client->cmd`, the jump and attack bits) and his VR
@@ -2542,8 +2545,8 @@ every datagram under the cap: 304 of 360) and `mp_dm` 13/3 (the bot's shot, the 
 
 ## For him (B11b)
 
-**His answer (2026-11-16): on.** `vr_pmove_own` defaults to 1 since B11c part 2; 0 stays as the fallback (Debug >
-Network, "Movement: Own Walk Through Moves"). The checks with the new default are in "B11c results, part 2". What he
+**His answer (2026-11-16): on.** `vr_pmove_own` defaults to 1 since B11c part 2; the setting and its fallback 0 were taken
+out on 2026-12-09, with the pmtrace scripts. The checks with the new default are in "B11c results, part 2". What he
 was asked (as of B11b):
 
 `vr_pmove_own` stays 0 (Debug > Network, "Movement: Own Walk Through Moves"). If it were 1, single player would walk
@@ -2581,8 +2584,8 @@ QuakeC's PlayerPreThink parts. Exactly what would change:
   hooks, while single player and the listen host's own client keep sv_phys.c's path untouched: the two the prediction
   must agree on (his server and his client) run the same code to the bit, and single player cannot change by
   construction. Moving single player onto the module too is possible later with the hash audits. (Since B11c part 2,
-  his call: single player and the listen host walk through the module too, `vr_pmove_own` 1, frame-identical in the
-  traces; sv_phys.c's path is the fallback, 0.)
+  his call: single player and the listen host walk through the module too, frame-identical in the traces; since 2026-12-09
+  with no setting to turn it off. sv_phys.c's path is left to a flat player on the server's own machine.)
 
 - Server rules (B6) are found by page, not listed: every setting under a balance page is one unless it is a preference,
   unsaved, or named as a player's own (`ownParts`); a misfiled setting is one word there. A remote server's client plays by
@@ -3881,9 +3884,9 @@ coopsave, voicechat/voicerelay, serverbrowser, netlookup...; changed: climb, vie
 the cvar table's QVR_RULE/QVR_PREF/QVR_OWN flags on 880 rows).
 
 **Risks for single player** (each checked by the SP runs above, none seen failing; his play is the real test):
-- `vr_pmove_own 1` (his call, B11b): single player walks through `vr_pmove.cpp`, not sv_phys.c's walk. Frame-identical
-  in the traces (pmtrace_all.sh); the hands' swim strokes and crawl pulls push one frame later; the room-scale walk
-  not traced (the mock does not walk). Fallback: Debug > Network, "Movement: Own Walk Through Moves" off.
+- The own walk (his call, B11b): single player in a headset walks through `vr_pmove.cpp`, not sv_phys.c's walk.
+  Frame-identical in the traces then made; the hands' swim strokes and crawl pulls push one frame later; the room-scale walk
+  not traced (the mock does not walk). No fallback since 2026-12-09 (`vr_pmove_own` taken out).
 - The own player through per-player state: the body, hands and held weapons posed through per-slot swaps (B2d,
   B11c), the own player read from `progs::hostSlot` (finding 3), `cvar_hget` stopping at a player `self` (finding 13:
   a touch function whose `self` is the player no longer reads `other`'s preference).
