@@ -1193,8 +1193,10 @@ void VR_DMT_Run (float ask)
 			// him.handpos = mid + away;
 			Ent (him).set (&qfields::handpos, mid + away);
 			// him.handvel = away * (cvar_hget(cvarh_vr_player_disarm_pull) + 1); // (m/s; his body still: the hand's pull)
-			t15 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f;
-			v0 = away * t15;
+			// (Against the bot's own hand, and over VR_PD_HoldFactor: a bot holding its Axe in both hands halves the
+			// pull, 2.5 m/s was 1.25 of the 1.5 asked. As vr_botgrab_test.cpp's.)
+			t15 = (qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f) / qc::VR_PD_HoldFactor (Ent (bot), G->TRUE_);
+			v0 = E (bot)->handvel + away * t15;
 			Ent (him).set (&qfields::handvel, v0);
 			// him.velocity = '0 0 0';
 			Ent (him).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));

@@ -496,8 +496,10 @@ void printAvatar(int e, const Avatar& a, bool hands)
     const Drawn& d = copies().drawn.of[e];
     if (((a.hands[0].flags | a.hands[1].flags) & VrDrawnHand::solveBit) && d.frame >= host_framecount - 1)
     {
-        // A bot's hands as placed here (view::solveHands): each jointed hand drawn, how far from its controller (as
-        // received, on his entity as drawn), and its weapon's model and how far from the hand.
+        // A bot's hands as placed here (view::solveHands): each jointed hand drawn, how far from the controller it was
+        // placed on (smoothedOf's, not the newest received: a swinging hand is drawn that far behind it), and its
+        // weapon's model and how far from the hand.
+        const Avatar& from = copies().smoothed[e];
         Con_Printf("mp_solved: ent=%d", e);
         for (int side = 0; side < 2; side++)
         {
@@ -509,7 +511,7 @@ void printAvatar(int e, const Avatar& a, bool hands)
                        side,
                        h.visible ? 1 : 0,
                        side,
-                       glm::length(ho - (d.placedAt + a.hands[side].handOrigin)),
+                       glm::length(ho - (d.placedAt + from.hands[side].handOrigin)),
                        side,
                        w.visible && w.ent.model ? w.ent.model->name : "-",
                        side,
