@@ -759,8 +759,9 @@ void clientReset()
 
 namespace
 {
-// Forgotten when the client's state is cleared (vr_mem.hpp's resets): the map's tips.
-mem::Reset tipsClientStateReset{"tips", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
+// Forgotten with the client's map (vr_mem.hpp's resets), not with each seat's client: the list and the tip showing are
+// one for all, so a player joining in would take the tip another is reading.
+mem::Reset tipsClientStateReset{"tips", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
 } // namespace
 
 // Map tip `handle` let out of its wait (a TRIGGERED tip fired, a GRABBED one's thing taken in a hand: QC, vr_tips.qc):

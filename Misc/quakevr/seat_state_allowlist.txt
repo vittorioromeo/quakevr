@@ -351,7 +351,7 @@ Quake/vr/vr_shock.cpp|shockClientStateReset mem::Reset ClientWorld State registr
 Quake/vr/vr_slide_server.cpp|serverWorldReset mem::Reset ServerWorld State registration for slide calls resetServer.
 Quake/vr/vr_smoulder.cpp|smoulderClientStateReset mem::Reset ClientWorld State registration for smoulder calls clear.
 Quake/vr/vr_throw.cpp|throwClientStateReset mem::Reset ClientState State registration for throwing calls reset.
-Quake/vr/vr_tips.cpp|tipsClientStateReset mem::Reset ClientState State registration for tips calls clientReset.
+Quake/vr/vr_tips.cpp|tipsClientStateReset mem::Reset ClientWorld State registration for tips calls clientReset.
 Quake/vr/vr_toolgun_view.cpp|toolSeatReset mem::Reset ClientState State registration for toolgun seat calls clearLocalTools.
 Quake/vr/vr_twohand.cpp|twohandClientStateReset mem::Reset ClientState State registration for twohand calls reset.
 Quake/vr/vr_view.cpp|viewClientStateReset mem::Reset ClientState State registration for view calls view::resetClientState.
