@@ -46,6 +46,7 @@ void init();
 
 // A map's load (VR_NewMap): the torch's model loaded and its shape read from it, not in the map's first frame.
 void prepare();
+void prepareGunSpots(); // the map's load, after the guns: where it clips on each (1-2 ms a gun, as it first came near)
 
 // Once per frame, as the view is set up, before it moves the drawn hands (out of the body, out of models, knocked,
 // shaken): the hands the game reads, what lights the lamp up for a hand (as a press there is judged on them).

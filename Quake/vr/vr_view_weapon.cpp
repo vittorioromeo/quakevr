@@ -1855,4 +1855,19 @@ int attachmentsDrawn(entity_t* out[], int gunUid[], int max)
     }
     return n;
 }
+WeaponMount restMount(qmodel_t* model, int slot, ViewEntity& ve)
+{
+    const glm::vec3 wt = view_detail::weaponTurn(glm::vec3{0.f}, slot, false);
+    view_detail::place(ve, model, glm::vec3{0.f}, {-wt.x, wt.y, wt.z}, 0, false);
+    ve.zeroBlend = 0.f;
+    WeaponMount m;
+    m.model = model;
+    m.slot  = slot;
+    m.hand  = HAND_MAIN;
+    m.muzzle = anchorPosition(ve,
+                              weapons::anchor(slot, weapons::Key::MuzzleAnchor),
+                              weapons::vec(slot, weapons::Key::MuzzleOffsetX, weapons::Key::MuzzleOffsetY, weapons::Key::MuzzleOffsetZ));
+    return m;
+}
+
 } // namespace qvr::view

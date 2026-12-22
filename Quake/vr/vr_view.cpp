@@ -1011,21 +1011,27 @@ namespace view_detail
 
 } // namespace view_detail
 
-void view::prepareWorldWeapons()
+void view::forEachPrecachedGun(const za::FunctionRef<void(qmodel_t* model, int slot)> visit)
 {
-    // As setupWorldWeapons' idleAttachments asks for them: each precached gun's button and screen anchors.
     for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
     {
-        const qmodel_t* model = cl.model_precache[i];
+        qmodel_t* model = cl.model_precache[i];
         if (model->type != mod_alias || !modelmeta::has(model, modelmeta::Trait::ViewWeapon))
         {
             continue;
         }
-        const int slot = weapons::slotForModel(model);
-        if (slot < 0)
+        if (const int slot = weapons::slotForModel(model); slot >= 0)
         {
-            continue;
+            visit(model, slot);
         }
+    }
+}
+
+void view::prepareWorldWeapons()
+{
+    // As setupWorldWeapons' idleAttachments asks for them: each precached gun's button and screen anchors.
+    forEachPrecachedGun([](qmodel_t* model, int slot)
+    {
         anchor::prepare(model, weapons::anchor(slot, Key::WpnButtonAnchor));
         anchor::prepare(model, weapons::anchor(slot, Key::WpnTextAnchor));
         kickcancel::prepare(model); // (its firing frames' kick fitted now, not as it is first drawn)
@@ -1034,7 +1040,7 @@ void view::prepareWorldWeapons()
             kickcancel::preparePart(viewModel(pumpBodyModelName), model);
             kickcancel::preparePart(viewModel(pumpModelName), model);
         }
-    }
+    });
 }
 
 void view::prepareModels()

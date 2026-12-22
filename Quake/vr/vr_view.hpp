@@ -28,6 +28,7 @@
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
+#include "Zancle/Vocabulary/FunctionRef.hpp"
 
 namespace qvr::avatar
 {
@@ -412,6 +413,9 @@ struct WeaponMount
     int             hand{-1}; // the hand it is in (ssgBarrelsCarry: the super shotgun broken open)
 };
 [[nodiscard]] bool weaponMount(int hand, WeaponMount& out);
+
+// The gun `model` (of `slot`) as the main hand at the world's origin, unturned, holds it at rest: placed into `ve`.
+[[nodiscard]] WeaponMount restMount(qmodel_t* model, int slot, ViewEntity& ve);
 
 // The muzzle of the weapon drawn in `hand` this frame with Muzzle X/Y/Z `offset` instead of its own (the blade shape
 // editor's tip handle: how the offset moves it, vr_bladeedit.cpp). False when the hand holds no weapon.
@@ -991,6 +995,9 @@ void prepareModels();
 // A map's load (VR_NewMap's prewarm): the precached guns' button and screen anchors bound, as the
 // first gun lying near you would (~10 ms in that frame: archive/ROUND22.md "Frame spikes").
 void prepareWorldWeapons();
+
+// Each gun among the map's precached models that has a slot of weapon settings.
+void forEachPrecachedGun(za::FunctionRef<void(qmodel_t* model, int slot)> visit);
 
 // The signon's prewarm (VR_SignonPrewarm, deeppc2): your body's clothes mask for the skin it will wear, made now.
 void prepareBodySkin();
