@@ -273,7 +273,6 @@ Quake/vr/vr_rainmap.cpp|worldReset mem::Reset ClientWorld State registration for
 Quake/vr/vr_autopump.cpp|autopumpClientStateReset mem::Reset ClientWorld State registration for autopump calls clear.
 Quake/vr/vr_blastcarve.cpp|serverWorldReset mem::Reset ServerWorld State registration for blastcarve calls reset.
 Quake/vr/vr_blood.cpp|bloodClientStateReset mem::Reset ClientState State registration for blood calls clear.
-Quake/vr/vr_bloodprints.cpp|bloodprintsClientStateReset mem::Reset ClientWorld State registration for bloodprints calls clear.
 Quake/vr/vr_box3d_api.cpp|serverWorldReset mem::Reset ServerWorld World registration for box3d calls reset.
 Quake/vr/vr_brush_upload.cpp|layServerStop mem::Reset ServerWorld World registration for brush light layouts calls dropLayoutsReset.
 Quake/vr/vr_brush_upload.cpp|layClientStop mem::Reset ClientWorld World registration for brush light layouts calls dropLayoutsReset.

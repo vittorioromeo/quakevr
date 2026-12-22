@@ -46,6 +46,7 @@
 #include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/String/String.hpp"
+#include "vr_glutil.hpp"
 #include "vr_startlog.hpp"
 #include "vr_crash_graphics.hpp"
 #include "vr_api_runtime.h"
