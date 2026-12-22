@@ -7660,7 +7660,7 @@ extern "C" void VR_SetupViewEntities()
 
     // The screen may be redrawn more than once per frame (a modal dialog); add the entities only once. Splitscreen
     // (split11): once a seat: each seat's pass adds its own hands, weapons and body to its view (seats 2-4 had none
-    // drawn); the shared memories' effects below stay once a frame (sharedOnce).
+    // drawn). The shared memories' effects below run once a frame (sharedOnce) and are drawn into every seat's scene.
     const SeatCtx ctx        = seat::currentCtx(s.head);
     int&          addedFrame = lastAddedFrame[ctx.index()];
     if (addedFrame == host_framecount)
@@ -7730,34 +7730,44 @@ extern "C" void VR_SetupViewEntities()
     // Spent casings thrown out of the weapons (vr_shells.cpp): each seat's out of its own, all drawn in each seat's
     // scene (they are moved once a frame: seat::SharedFx::Shells).
     shells::frame(entities().weapon);
-    if (!sharedOnce)
-    {
-        return;
-    }
 
+    // Those given `sharedOnce` move what they share once a frame and draw it into each seat's scene.
     {
         QVR_PROFILE("view effects");
-        collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
-        blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
-        explosiondebris::frame();
+        if (sharedOnce)
+        {
+            collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
+            blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
+        }
+        explosiondebris::frame(); // (each seat's own glows)
         {
             QVR_PROFILE("rubble");
-            rubble::frame(); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
+            rubble::frame(sharedOnce); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
         }
         geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
-        geomodwater::addToScene(ctx.client().worldmodel != nullptr, ctx.client().time); // the floods (vr_geomod_water.cpp)
-        fireparticles::frame();
+        // The floods (vr_geomod_water.cpp).
+        geomodwater::addToScene(sharedOnce, ctx.client().worldmodel != nullptr, ctx.client().time);
+        if (sharedOnce)
         {
+            fireparticles::frame();
             QVR_PROFILE("flame wobble");
             flamewobble::frame(); // flames stirred by a fast hand, bent by the wind (vr_flamewobble.cpp)
         }
-        bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
-        stumpjet::frame(ctx); // the stumps' jets (vr_stumpjet.cpp)
-        gorestrands::frame(ctx); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
-        goresound::frame();      // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
-        grasssound::frame();     // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
-        weather::frame();        // the rain's shelter after a carve, its sounds (vr_weather.cpp)
-        ambfx::frame(s.head);    // embers, steam and drips round you (vr_amb_fx.cpp)
+        // Blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed.
+        bloodstream::frame(sharedOnce);
+        stumpjet::frame(ctx, sharedOnce);    // the stumps' jets (vr_stumpjet.cpp)
+        gorestrands::frame(ctx, sharedOnce); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
+        if (sharedOnce)
+        {
+            goresound::frame();   // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
+            grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+            weather::frame();     // the rain's shelter after a carve, its sounds (vr_weather.cpp)
+            ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
+        }
+    }
+    if (!sharedOnce)
+    {
+        return;
     }
 
     // vr_flat_crouch_trace's gun sample (adscrouch): the main hand's weapon as drawn, in the drawn view's frame.

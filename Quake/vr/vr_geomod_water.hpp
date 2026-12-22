@@ -41,8 +41,9 @@ namespace qvr::geomodwater
 // Server frame end (vr_server.cpp): the floods worked out again after the carved world changed; the rising floods'
 // splashes and sounds (sent to every client).
 void serverFrame();
-// A view's scene (vr_view.cpp): a remote client's floods worked out again; the surfaces' models made and added.
-void addToScene(bool hasWorld, double clientTime);
+// Each seat's scene (vr_view.cpp): in the frame's first (`runs`) a remote client's floods worked out again and the
+// surfaces' models made; added.
+void addToScene(bool runs, bool hasWorld, double clientTime);
 
 // The liquid a flood has at p (`c`: the carved world's contents there -- CONTENTS_EMPTY in a crater, or the compiled
 // leaf's CONTENTS_SOLID for a view in one: VR_LiquidContents), else `c`. Cheap without a flood.

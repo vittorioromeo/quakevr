@@ -642,8 +642,16 @@ void forgetColours()
     state.colours.clear();
 }
 
-void frame()
+void frame(const bool runs)
 {
+    if (!runs)
+    {
+        for (Chunk& c : state.chunks)
+        {
+            addToScene(c);
+        }
+        return;
+    }
     if (!cl.worldmodel || state.chunks.empty())
     {
         state.lastTime = cl.time;
