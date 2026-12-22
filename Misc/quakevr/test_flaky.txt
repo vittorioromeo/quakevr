@@ -20,7 +20,7 @@ agrunt_209
 # balance lines: the grunt's damage a second lies near its 25% limit.
 agrunt_71
 # Found flaky in the 11-27 sweep (5 unseeded runs): agrunt_91 3/5 (raggrab 8/9, 9/10). 12-22: 8 of 10 won in two full runs,
-# the two alike; 10/10 when replayed after the same cases in one game (three of those lists): not reproduced.
+# the two alike; 10/10 when replayed after the same cases in one game (four of those lists): not reproduced.
 agrunt_91
 # agrunt_74 (downtug), testdebt 2026-12-04: passes alone and first in a game every time (5 seeds alike); in a batch it
 # flips by what played before it in the same game: 74 three times in one game gave PASS / FAIL 16/21 / PASS 22/23, and
