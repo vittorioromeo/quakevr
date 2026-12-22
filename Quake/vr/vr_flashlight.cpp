@@ -2111,12 +2111,13 @@ void lightBeam(const Pose& p)
 // springs and relaxed length), springy and sagging, swinging as the hand moves; drawn lit in the opaque scene
 // (drawOpaque), depth-tested. It leaves the clip where the torch hung (down along the stored torch) and goes into the tail cap.
 
-void updateCord(const Pose& mount, const Pose& lamp)
+void updateCord(const SeatStep& own, const Pose& mount, const Pose& lamp)
 {
     if (vr_flashlight_cord.value != 2.f)
     {
         cord().hide();
-        magholster::gearChain(magholster::Gear::Lamp,
+        magholster::gearChain(own,
+                              magholster::Gear::Lamp,
                               hands::current(),
                               modelPointAt(mount, shape().cap),
                               modelPointAt(lamp, shape().cap),
@@ -2813,7 +2814,7 @@ void noteGameHands(const hands::State& s)
     st().gameFrame = host_framecount;
 }
 
-void setupView(const SeatStep&, const hands::State& s, view::ViewEntity& ve)
+void setupView(const SeatStep& own, const hands::State& s, view::ViewEntity& ve)
 {
     st().model = &ve;
     // The hands the game reads (the drawn `s` may be pushed out of the body, round the lamp on it): what lights the
@@ -3025,7 +3026,7 @@ void setupView(const SeatStep&, const hands::State& s, view::ViewEntity& ve)
     if (st().mode != Mode::Mounted && st().mode != Mode::OnHead &&
         vr_flashlight_cord.value != 0.f) // (on the head, the cord runs behind the neck)
     {
-        updateCord(drawnMount, drawn);
+        updateCord(own, drawnMount, drawn);
     }
     else
     {

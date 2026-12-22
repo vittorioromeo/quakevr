@@ -1,3 +1,4 @@
+#include "vr_framestep.hpp"
 #include "vr_seat_observations.hpp"
 // vr_lootbeams.cpp -- see vr_lootbeams.hpp.
 
@@ -143,7 +144,6 @@ struct Counts
 
 struct LootbeamsState
 {
-    int               builtFrame{-1};  // host_framecount of the last update
     double            lastTime{-1.0};  // its ctx.client().time
     double            printedAt{-1.0}; // vr_lootbeam_debug's last line (realtime)
     Counts            counts;
@@ -579,13 +579,13 @@ void lootbeamsReport_f()
 #ifndef QVR_NO_TESTS
 bool checkSeats(const SeatCtx& a, const SeatCtx& b)
 {
-    auto&     first  = perView.get(a);
-    auto&     second = perView.get(b);
-    const int old    = first.builtFrame;
-    const int other  = second.builtFrame;
-    first.builtFrame = other == 0 ? 1 : 0;
-    const bool separate = second.builtFrame == other && &first.beams != &second.beams && &first.tracks != &second.tracks;
-    first.builtFrame = old;
+    auto&        first  = perView.get(a);
+    auto&        second = perView.get(b);
+    const double old    = first.lastTime;
+    const double other  = second.lastTime;
+    first.lastTime      = other + 1.0;
+    const bool separate = second.lastTime == other && &first.beams != &second.beams && &first.tracks != &second.tracks;
+    first.lastTime      = old;
     return separate;
 }
 #endif
@@ -594,17 +594,17 @@ void init()
     Cmd_AddCommand("vr_lootbeams_report", lootbeamsReport_f);
 }
 
+void frame(const SeatStep& own)
+{
+    update(own.ctx(), perView.get(own.ctx()));
+}
+
 void drawTranslucent()
 {
     if (portals::viewing())
         return;
-    const auto ctx = seat::currentCtx({});
-    auto&      s   = perView.get(ctx);
-    if (s.builtFrame != host_framecount)
-    {
-        s.builtFrame = host_framecount;
-        update(ctx, s);
-    }
+    const auto  ctx = seat::currentCtx({});
+    const auto& s   = perView.get(ctx);
     if (s.beams.empty() || vr_lootbeams.value == 0.f)
     {
         return;

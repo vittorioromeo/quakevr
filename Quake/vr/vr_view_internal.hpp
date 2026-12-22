@@ -488,12 +488,6 @@ inline bool             otherSubject{false};
 
 // Floating ammo counter on a weapon (old engine's V_SetupWpnTextViewEnt and the weapon text
 // in R_DrawViewModels): the clip big over the ammo left, smaller and dimmer, when reloading is on, else the ammo.
-// What is done once a frame however often the view is set up: the frame each last ran in (host_framecount).
-struct OncePerFrame
-{
-    int weaponText[2]{-1, -1}; // queueWeaponText, per hand
-};
-inline OncePerFrame& oncePerFrame();
 inline glm::vec3 (&carriedTip())[2];
 inline bool (&carriedTipValid())[2];
 inline glm::vec3 (&carriedAngles())[2];
@@ -638,8 +632,8 @@ struct GhostDrawn
     int       frame{-1}; // host_framecount drawn in
 };
 inline GhostDrawn (&ghostDrawn())[2]; // (each seat's: SeatView)
-void              setupGhostHands(const hands::State& s);
-void              setupWeapon(hands::State& s, int hand, qmodel_t* model, int frame, bool floating = false);
+void setupGhostHands(const hands::State& s);
+void setupWeapon(const SeatStep* turn, hands::State& s, int hand, qmodel_t* model, int frame, bool floating = false);
 [[nodiscard]] int damageLevel();
 
 // ----------------------------------------------------------------------------
@@ -1100,7 +1094,6 @@ struct SeatView
     float     lastLedgeDistance{-2.f};
     bool      weaponCarried[2]{}; // the weapon in the hand is a gun carried by its foregrip (twohand::carriedWeapon)
     twohand::HeldAs drawnAs[2]{{glm::vec3{0.f}, glm::vec3{0.f}, true}, {glm::vec3{0.f}, glm::vec3{0.f}, false}};
-    OncePerFrame    oncePerFrame;
     glm::vec3       carriedTip[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // a carried weapon's tip as drawn (setupWeapon)
     bool            carriedTipValid[2]{false, false};
     glm::vec3 carriedAngles[2]{glm::vec3{0.f},
@@ -1130,7 +1123,6 @@ struct SeatView
     const entity_t* worldSsgSource[maxWorldSsgs]{}; // the lying gun each of entities.worldSsg* stands for (its blood's key)
     bool                   holsterLive[HolsterCount]{};
     qvr::view::PowerupLook powerupGlowState; // yours, as drawn this frame
-    int pouchCounterFrame = -1; // the ammo pouch's counter queued in this frame (setupAmmoPouch: the view may be set up twice)
     bool ammoPouchPlaced = false; // the ammo pouch placed last frame, drawn or not (setupAmmoPouch; ammoPouchRounds)
     int  ammoPouchItems  = 0;     // the rounds placed in it (setupAmmoPouchItems: entities.ammoPouchItem's first)
     const entity_t* worldWeaponsNear[maxWorldWeapons]{}; // setupWorldWeapons' nearest, for their magazines (setupMagazines)
@@ -1142,7 +1134,6 @@ inline SsgDrawn (&ssgHolsters())[HolsterCount];
 inline const entity_t* (&worldSsgSource())[maxWorldSsgs];
 inline bool (&holsterLive())[HolsterCount];
 inline qvr::view::PowerupLook& powerupGlowState();
-inline int&                    pouchCounterFrame();
 inline bool&                   ammoPouchPlaced();
 inline int&                    ammoPouchItems();
 inline const entity_t* (&worldWeaponsNear())[maxWorldWeapons];
@@ -1188,10 +1179,6 @@ inline bool (&weaponCarried())[2]
 inline twohand::HeldAs (&drawnAs())[2]
 {
     return seatView().drawnAs;
-}
-inline OncePerFrame& oncePerFrame()
-{
-    return seatView().oncePerFrame;
 }
 inline glm::vec3 (&carriedTip())[2]
 {
@@ -1291,10 +1278,6 @@ inline SsgDrawn (&ssgHolsters()) [HolsterCount]
 { return seatView().holsterLive; } inline qvr::view::PowerupLook& powerupGlowState()
 {
     return seatView().powerupGlowState;
-}
-inline int& pouchCounterFrame()
-{
-    return seatView().pouchCounterFrame;
 }
 inline bool& ammoPouchPlaced()
 {

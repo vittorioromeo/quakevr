@@ -1,3 +1,5 @@
+#include "vr_muzzlewisps.hpp"
+#include "vr_lootbeams.hpp"
 #include "vr_pose_hosts.hpp"
 #include "vr_hand_observations.hpp"
 // vr_view.cpp -- see vr_view.hpp. Ported from the old engine's view.cpp (V_RenderView_*).
@@ -1677,11 +1679,11 @@ void posingMarks(const hands::State& s, const glm::vec3& aimRot)
 // Posing the weapon in a holster (posing::HolsterSession): both hands drawn empty at their controllers; the hand whose
 // grip took the weapon carries it (its place in that hand taken on the first frame after the grip). The floating
 // holster and the weapon in it are drawn by setupHolsters (floatingHolster), which places them on their first frame.
-void setupHolsterPosing(hands::State& s)
+void setupHolsterPosing(const SeatStep* own, hands::State& s)
 {
     posing::HolsterSession& h = posing::session().holster;
-    setupWeapon(s, HAND_MAIN, viewModel("progs/hand.mdl"), 0);
-    setupWeapon(s, HAND_OFF, viewModel("progs/hand.mdl"), 0);
+    setupWeapon(own, s, HAND_MAIN, viewModel("progs/hand.mdl"), 0);
+    setupWeapon(own, s, HAND_OFF, viewModel("progs/hand.mdl"), 0);
     s.grip2HValid[HAND_OFF] = s.grip2HValid[HAND_MAIN] = false;
     setupHand(s, HAND_MAIN);
     setupHand(s, HAND_OFF);
@@ -1708,12 +1710,12 @@ void setupHolsterPosing(hands::State& s)
 // Posing: the floating weapon (in the weapon hand's view entity), the hands (the posing one at its controller; the
 // other confirming, or, posing a hotspot, drawn holding the weapon), and the marks. `s` is changed for the view only
 // (VR_SetupViewEntities puts it back).
-[[gnu::noinline]] void setupPosing(hands::State& s)
+[[gnu::noinline]] void setupPosing(const SeatStep* own, hands::State& s)
 {
     posing::Session& ps = posing::session();
     if (ps.target == posing::Target::Holster)
     {
-        setupHolsterPosing(s);
+        setupHolsterPosing(own, s);
         return;
     }
     const int  wh = ps.weaponHand, oh = 1 - wh;
@@ -1735,17 +1737,18 @@ void setupHolsterPosing(hands::State& s)
         placeFloating(s, ps);
     }
     holdFloating(s, ps);
-    setupWeapon(s, wh, ps.model, 0, true);
+    setupWeapon(own, s, wh, ps.model, 0, true);
     if (weaponTarget)
     {
-        setupWeapon(s,
+        setupWeapon(own,
+                    s,
                     oh,
                     precachedModel(cl.stats[oh == HAND_MAIN ? int{STAT_WEAPON} : int{STAT_QVR_WEAPONMODEL2}]),
                     cl.stats[oh == HAND_MAIN ? int{STAT_WEAPONFRAME} : int{STAT_QVR_WEAPONFRAME2}]);
     }
     else
     {
-        setupWeapon(s, oh, viewModel("progs/hand.mdl"), 0); // the posing hand holds nothing of its own
+        setupWeapon(own, s, oh, viewModel("progs/hand.mdl"), 0); // the posing hand holds nothing of its own
     }
     // No two-handed grip on either (the posing hand isn't taking one).
     s.grip2HValid[HAND_OFF] = s.grip2HValid[HAND_MAIN] = false;
@@ -3831,7 +3834,7 @@ bool placePrlItem(int hand, const glm::vec3& pos, const glm::vec3& rot)
 namespace
 {
 
-[[gnu::noinline]] void setupAmmoPouch(const hands::State& s)
+[[gnu::noinline]] void setupAmmoPouch(const SeatStep* own, const hands::State& s)
 {
     view::ViewEntity& ve = entities().ammoPouch;
     // (Placed even when not drawn, vr_ammo_pouch_show 0: it still works where it is, pouch reloading too.)
@@ -3936,10 +3939,9 @@ namespace
     // Its counter (vr_ammo_pouch_counter): how many of what it gives are left, on a small screen as the guns' ammo
     // counters, at vr_ammo_pouch_counter_x/y/z off the pouch (out of the body, to the right, up; x off its front: as
     // far out again as its frame is deeper than 2.5) facing the eyes as they look down at it, turned by
-    // vr_ammo_pouch_counter_pitch/yaw/roll. Queued once a frame.
-    if (vr_ammo_pouch_counter.value && cl.stats[protocol::STAT_QVR_POUCHKIND] > 0 && pouchCounterFrame() != host_framecount)
+    // vr_ammo_pouch_counter_pitch/yaw/roll.
+    if (own && vr_ammo_pouch_counter.value && cl.stats[protocol::STAT_QVR_POUCHKIND] > 0)
     {
-        pouchCounterFrame()    = host_framecount;
         const float     k      = CLAMP(0.25f, flatprocreload::pouchScale(vr_ammo_pouch_scale.value), 4.f);
         const float     deeper = pouchitems::shapeOf(ammoPouchFrame()).depth - 2.5f;
         const glm::vec3 side   = glm::normalize(glm::cross(frame.up, frame.out)); // (the body's right, looking out)
@@ -7264,7 +7266,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     wholeTurn()[HAND_MAIN] = s.wholeTurn[HAND_MAIN] * s.calTurn[HAND_MAIN];
     if (posingNow)
     {
-        setupPosing(s);
+        setupPosing(own, s);
         entities().ghostHand[0].visible = entities().ghostHand[1].visible = false;
     }
     else
@@ -7278,8 +7280,8 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
             embedSmoothStep();          // (the held blade's drawn place, smoothed, before anything is drawn on it)
             embedPinStep(s, HAND_MAIN); // (a blade just out of a body: the weapon eased into the hand with the hand)
             embedPinStep(s, HAND_OFF);
-            setupWeapon(s, HAND_MAIN, precachedModel(cl.stats[STAT_WEAPON]), cl.stats[STAT_WEAPONFRAME]);
-            setupWeapon(s, HAND_OFF, precachedModel(cl.stats[STAT_QVR_WEAPONMODEL2]), cl.stats[STAT_QVR_WEAPONFRAME2]);
+            setupWeapon(own, s, HAND_MAIN, precachedModel(cl.stats[STAT_WEAPON]), cl.stats[STAT_WEAPONFRAME]);
+            setupWeapon(own, s, HAND_OFF, precachedModel(cl.stats[STAT_QVR_WEAPONMODEL2]), cl.stats[STAT_QVR_WEAPONFRAME2]);
         }
         {
             QVR_PROFILE("view held mags");
@@ -7411,7 +7413,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
             }
         }
         setupPouch(s);
-        setupAmmoPouch(s);
+        setupAmmoPouch(own, s);
         setupPrlPair(s);
     }
     {
@@ -7844,11 +7846,16 @@ extern "C" void VR_SetupViewEntities()
     const SeatCtx   ctx = seat::currentCtx(s.head);
     seat::FramePass pass(ctx);
     setupOwnView(pass, ctx, s);
-    if (pass.seatStep())
+    if (const SeatStep* own = pass.seatStep())
     {
+        lootbeams::frame(*own);       // the pillars of light over loot lying about (vr_lootbeams.cpp)
         mpavatar::addEntities(ctx);   // the other players' hands and weapons, as their clients drew them
         caldemo::addEntities();       // the calibration's demonstration figure (vr_caldemo.cpp)
         humlook::studioAddEntities(); // the Texture Studio's lineup of player bodies (vr_humstudio.cpp)
+        if (const WorldStep* world = pass.worldStep())
+        {
+            muzzlewisps::step(*world); // the smoke off the barrels, every gun placed (vr_muzzlewisps.cpp)
+        }
         if (vr_debug_scene_digest.value != 0.f)
         {
             seat::printSceneDigest(ctx);

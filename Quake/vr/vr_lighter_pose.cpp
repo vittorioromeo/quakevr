@@ -238,7 +238,7 @@ void drawOther(const glm::vec3& origin, const glm::quat& rot, int frame, view::V
     ve.lightMod      = glm::vec3{1.f};
 }
 
-void setupView(const SeatStep&, const hands::State& s, view::ViewEntity& ve)
+void setupView(const SeatStep& own, const hands::State& s, view::ViewEntity& ve)
 {
     Chain& c  = chain();
     c.updated = host_framecount;
@@ -270,7 +270,7 @@ void setupView(const SeatStep&, const hands::State& s, view::ViewEntity& ve)
     if (vr_lighter_cord.value != 2.f)
     {
         c.cord.hide();
-        magholster::gearChain(magholster::Gear::Lighter, s, anchor, tail, lighter::loose());
+        magholster::gearChain(own, magholster::Gear::Lighter, s, anchor, tail, lighter::loose());
         return;
     }
     magholster::gearCord(magholster::Gear::Lighter).hide();

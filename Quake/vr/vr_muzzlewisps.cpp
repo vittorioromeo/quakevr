@@ -1,5 +1,6 @@
 // vr_muzzlewisps.cpp -- see vr_muzzlewisps.hpp.
 
+#include "vr_framestep.hpp"
 #include "vr_ambient.hpp"
 #include "vr_muzzlewisps.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -110,8 +111,6 @@ HandWisps     hands[kSources]; // your hands', then the loose guns' (2 + their i
 int otherKeys[maxOthers]{-1, -1, -1, -1}; // seat-shared: whose gun each other player's source follows (player * 2 + hand)
 static_assert(maxOthers == 4);
 
-int          advancedFrame = -1;
-double       lastTime      = -1.0;
 lightcache_t lightCache; // (placeLight's)
 
 struct WispScratch
@@ -683,16 +682,14 @@ bool looseSmoking(int index)
     return index >= 0 && index < maxLoose && hands[2 + index].charge > 0.f && wanted();
 }
 
+void step(const WorldStep& world)
+{
+    QVR_PROFILE("muzzle wisps");
+    advance(world.seconds(0.1));
+}
+
 void drawTranslucent()
 {
-    if (advancedFrame != host_framecount)
-    {
-        advancedFrame  = host_framecount;
-        const float dt = lastTime >= 0.0 ? za::clamp(static_cast<float>(cl.time - lastTime), 0.f, 0.1f) : 0.f;
-        lastTime       = cl.time;
-        QVR_PROFILE("muzzle wisps");
-        advance(dt);
-    }
     if (!wanted() || portals::viewing())
     {
         return;
@@ -745,8 +742,6 @@ void clear()
             hands[i].strands[b].phase = 1.7f * static_cast<float>(i * maxBarrels + b);
         }
     }
-    advancedFrame = -1;
-    lastTime      = -1.0;
 }
 
 } // namespace qvr::muzzlewisps
