@@ -607,14 +607,6 @@ struct Shapes
 mem::Cache<Shapes> shapes{"hit model drawn shapes",
                           mem::MapChange | mem::ModelReload}; // seat-shared: the drawn shapes by entity number (model data)
 
-// vr_hitmodel_points_subset 2's check (drawnVertexPoints: the vertices alone against the whole shape's)
-struct PointsCheck
-{
-    int compared{0};
-    int differed{0};
-};
-PointsCheck pointsCheck; // seat-shared: a debug comparison's counts
-
 // Shape s's vertex normals (the posed triangles', area-weighted), from its world vertices.
 void shapeNormalsMade(Shape& s, const Mesh& m)
 {
@@ -1736,25 +1728,6 @@ bool drawnVertexPoints(edict_t* ent, const int* verts, int n, glm::vec3* out)
             for (int i = 0; i < n; i++)
             {
                 out[i] = d.A * out[i] + d.b;
-            }
-            if (vr_hitmodel_points_subset.value == 2.f) // the check: the whole shape's too, compared bit for bit
-            {
-                Drawn       whole;
-                bool        same = drawnOf(ent, whole) && whole.mesh == d.mesh;
-                const Verts wv   = vertsOf(whole);
-                for (int i = 0; same && i < n; i++)
-                {
-                    const glm::vec3 w = wv.at(whole, verts[i], 0.f);
-                    same              = !ZA_MEMCMP(&w, &out[i], sizeof(w));
-                }
-                pointsCheck.compared++;
-                pointsCheck.differed += same ? 0 : 1;
-                if (pointsCheck.compared % 2000 == 0)
-                {
-                    Con_Printf("vr_hitmodel_points_subset check: %d compared, %d differed\n",
-                               pointsCheck.compared,
-                               pointsCheck.differed);
-                }
             }
             return true;
         }
