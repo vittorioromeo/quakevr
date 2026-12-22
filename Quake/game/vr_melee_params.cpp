@@ -4072,6 +4072,14 @@ float VR_Melee_FreeLine (Ent p, float xHand, float xThing, glm::vec3 xHandPos)
 	// (a stab that stays in, VR_Embed_Blow); swung any other way, its pommel (a hilt blow), as before.
 	if (G->vr_mline_tip == 0.0f && xThing == G->TRUE_ && qc::VR_Melee_ThrustsPointFirst (p, xHand, t - e1) != 0.0f)
 		G->vr_mline_tip = G->TRUE_;
+	// (Held at its very point or past it, that end is the hand itself: the parts' places, measured from the hand to the
+	// striking end (VR_Melee_FreeLayout), were divided by 0 and the weapon struck nothing.)
+	constexpr float hsMost = 0.999f;
+	if (G->vr_mline_tip != 0.0f && G->vr_mline_hs > hsMost)
+	{
+		G->vr_mline_hs = hsMost;
+		G->vr_mline_grip = e1 + (ax * hsMost);
+	}
 	// if(vr_mline_tip)
 	if (G->vr_mline_tip != 0.0f)
 	{
