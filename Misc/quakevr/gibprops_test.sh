@@ -1,12 +1,16 @@
 #!/bin/bash
-# gibprops_test.sh <agent> <map> <alive|corpse> <choice ...> -- every monster's head and gibs are Quake VR's props
+# gibprops_test.sh <agent> [<map> <alive|corpse> <choice ...>] -- every monster's head and gibs are Quake VR's props
 # (archive/ROUND22.md, "Gib props"; QC vr_gibprops_test.qc), headless: for each monster the debug spawner makes (vr_test_spawn
 # <choice>, impulse 241; AD's from 200 in an AD map: PRE="vr_campaign_native ad"), gibbed alive (alive: past its gib
 # health) or killed whole and its corpse gibbed (corpse); its head's prop checks: grabbable and destroyable, a Box3D body
 # once landed, taken by the main hand's grip (the carry's hand touch with the mock's grip held), held (its held body),
 # let go (a loose body again), shot (armed, burst, the small gibs made); its gibs grabbable and destroyable; AD's own gibs
 # left AD's. Prints the table (Misc/quakevr/gibprops_table.py); the raw lines go to scratch/gibprops_<map>_<mode>.txt.
-AGENT=${1:?agent}; MAP=${2:?map}; MODE=${3:?alive or corpse}; shift 3
+# With only <agent>: vrfiringrange, alive, id1's nine first (0-8). Ends on "gibprops: N passed, M failed", a check a monster:
+# every column of its row 1, all its gibs props (its head's "Box3D (landed)" is let off, some are still in the air then:
+# "let go: ... box3d 1", in "loose", is not).
+AGENT=${1:?agent}; MAP=${2:-vrfiringrange}; MODE=${3:-alive}
+if [ $# -gt 3 ]; then shift 3; else set -- 0 1 2 3 4 5 6 7 8; fi
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
 S="${PRE:-}${PRE:+;}skill 1;wait30;map $MAP;wait60;god;notarget;developer 1;vr_test_spawn_dist 110;vr_decap_pop_roll 0;wait2"
