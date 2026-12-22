@@ -18244,3 +18244,29 @@ lance to charge as the player's.
 - **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
+
+## limbrip: a held enemy's arm, leg or head torn off by the hands (branch agent/limbrip, 2026-12-22)
+
+The user's: a yank that is really hard with one hand, or the other hand holding another part of it; every limb; it dies of
+it; the other humanoids too, by default under Quad Damage or Berserk.
+
+- **The pull** (`limbRipCheck`, vr_foegrab_rip.cpp; each server frame, each player): for a hand on a ragdoll that was alive
+  when it was taken (a limb grab's, a knocked-down or a lifted one), the hand's own speed (the controller's: no walking,
+  stick turning or being carried; turning on the spot is taken out) away from the joint the limb hangs by, on average over
+  `vr_foegrab_rip_time` (0.12 s). One hand on the body: `vr_foegrab_rip_yank` (3.5 m/s). Both on it, on two parts: how fast
+  they part, `vr_foegrab_rip_apart` (1.6 m/s); the hand pulling harder tears its limb. In either the hand must be
+  `vr_foegrab_rip_stretch` (4 cm) ahead of what it holds. Two hands going the same way (a throw, a lift, a drag) or
+  turning (the neck snap) have no parting speed. Real seconds: slow motion asks for the same yank.
+- **Which joint**: a hand on an arm or a leg: its shoulder or hip; the elbow or knee when the other hand holds the same limb
+  above it; the head: its neck; the torso: none (it is only the other hand's hold).
+- **The tear** (QC `VR_FoeGrab_LimbRip`): the dismemberment's own cut (`VR_Limb_Arm`, `VR_Decap_Arm`: stump, blood, gibs
+  setting), the neck snap's kill (`killHeld`: the player's credit, a zombie for good), its haptic, and the piece into the
+  hand that tore it (the carry's as-held pose). The other hand keeps its hold and can tear another off the dead body.
+- **Which bodies**: `vr_foegrab_rip` (Combat > Holding Enemies > Tear Limbs Off): 0 off, 1 by group, 2 every group that is
+  not Never, no powerup asked. By group (Monster Groups, `limbrip`): zombies and mummies always; grunts, enforcers, knights
+  (AD's death guards and crossbow knights are in it) and death knights with Quad Damage or Berserk; the rest never.
+- **Flat-screen**: its enemy hold is Grab / Pull on one that is down; the punch key while it holds one is the hard yank
+  (`.handsynth`'s strike bit), by the same function. No flat hold of a standing enemy exists, so none there.
+- **RagdollHold::target** is now filled for every hold (it was only for the leg pull's).
+- **Tests**: `foegrab/limbrip_test.py` (torn: each limb, both hands, the kinds, slow motion, flat; not torn: firm pull,
+  both hands thrown one way, drag, stick turns, turning on the spot, a corpse, Off, no powerup).

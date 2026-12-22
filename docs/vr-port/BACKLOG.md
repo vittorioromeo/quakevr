@@ -195,10 +195,6 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
   wounded monsters bleeding a trail, big ones split and crawling.
 - **Flies on corpses and gibs** (2026-10-02): flies and their particles on every body after a few seconds; Armagon's
   head flies are off (`vr_head_flies` 0).
-- **Zombie arms torn off by a hard yank** (2026-12-12, his: "sounds fun"): a zombie held by an arm (limb grabs,
-  vr_foegrab_ragdoll) and yanked hard loses the arm (the dismember's cut at its shoulder joint, the arm left in the
-  hand as a limb to throw); it fights on one-armed. Needs: a yank measure on the held arm (the hand's speed or the
-  hold's load over a threshold, as the leg's yank), the cut on a living active ragdoll, its one-armed animation.
 - **Swimming strokes heard more** (2026-12-20, a player's: "no 'woosh' for stroking"): strokes do play today, VR
   (vr_physics_water.cpp, past its power gate, loud as the stroke was fast) and flat (vr_flatswim.cpp): under water
   vr/swim_soft / swim_hard, at the surface the recorded strokes. Suggestion: a lower power gate and a floor on the

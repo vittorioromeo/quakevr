@@ -53,7 +53,7 @@ inline constexpr Tunable vr_foegrab_necksnap_cone{"vr_foegrab_necksnap_cone", "1
 inline constexpr Tunable vr_foegrab_necksnap_twist{"vr_foegrab_necksnap_twist", "140", tunableValue("140")};
 inline constexpr Tunable vr_foegrab_necksnap_friction{"vr_foegrab_necksnap_friction", "0.1", tunableValue("0.1")};
 inline constexpr Tunable vr_foegrab_necksnap_tough{"vr_foegrab_necksnap_tough", "0.25", tunableValue("0.25")};
-inline constexpr Tunable vr_foegrab_rip_yank{"vr_foegrab_rip_yank", "4", tunableValue("4")};
+inline constexpr Tunable vr_foegrab_rip_yank{"vr_foegrab_rip_yank", "3.5", tunableValue("3.5")};
 inline constexpr Tunable vr_foegrab_rip_apart{"vr_foegrab_rip_apart", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_foegrab_rip_time{"vr_foegrab_rip_time", "0.12", tunableValue("0.12")};
 inline constexpr Tunable vr_foegrab_rip_stretch{"vr_foegrab_rip_stretch", "4", tunableValue("4")};

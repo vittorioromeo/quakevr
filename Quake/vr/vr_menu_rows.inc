@@ -1499,7 +1499,7 @@ QVR_CYCLE(vr_foegrab_rip,
           "Tear Limbs Off",
           "Tear an arm, a leg or the head off an enemy you hold by it: one very hard yank with one hand, or hold it "
           "somewhere else with the other hand too and pull your hands apart. It dies of it and the limb stays in your "
-          "hand. Zombies and mummies always; grunts, enforcers, knights and death knights only while you have Quad "
+          "hand. Flat-screen: punch while you hold one that is down (Grab / Pull). Zombies and mummies always; grunts, enforcers, knights and death knights only while you have Quad "
           "Damage or Berserk, or always (each kind: Monster Groups > Tear Limbs Off). Needs Limb Gore.",
           {0.f, "Off"},
           {1.f, "Zombies; Others With a Powerup"},

@@ -16,6 +16,7 @@
 #include "vr_box3d.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_geom.hpp"
+#include "vr_hull.hpp"
 #include "vr_foegrab_internal.hpp"
 #include "vr_move.hpp"
 #include "vr_progs.hpp"
@@ -82,8 +83,8 @@ template <typename Of>
     return sum / window;
 }
 
-// Hand `h` of player `c` tears the limb it holds off `m`: `speed` the pull's mean, for the log.
-void limbRip(int c, edict_t* m, const Grip& g, int h, bool twoHands, float speed, float stretch)
+// Hand `h` of player `c` tears the limb it holds off `m`; `how` and `speed` (the pull's mean) for the log.
+void limbRip(int c, edict_t* m, const Grip& g, int h, const char* how, float speed, float stretch)
 {
     Holder&     hd     = holders[c];
     edict_t*    player = EDICT_NUM(c + 1);
@@ -104,7 +105,7 @@ void limbRip(int c, edict_t* m, const Grip& g, int h, bool twoHands, float speed
                    PR_GetString(m->v.classname),
                    g.num,
                    g.part,
-                   twoHands ? "both hands apart at" : "one hand's yank at",
+                   how,
                    speed,
                    vr_foegrab_rip_time.value,
                    stretch,
@@ -119,7 +120,6 @@ void limbRip(int c, edict_t* m, const Grip& g, int h, bool twoHands, float speed
         return;
     }
     hd.rip.ent[h] = 0;
-    hd.rip.tears++;
 }
 } // namespace
 
@@ -168,6 +168,9 @@ void limbRipCheck(int c, float dt)
     const float yaw  = move->headAngles.y - move->vrYaw;
     const float turn = s.count > 0 ? glm::radians(geom::yawDelta(yaw, s.yaw)) / real : 0.f;
     s.yaw            = yaw;
+    const int punch  = hull::isFlat(player) ? (move->handSynth >> 2) & 3 : 0; // (.handsynth 4 the off hand, 8 the main)
+    const int struck = punch & ~s.punch & ((grips[0].num ? 1 : 0) | (grips[1].num ? 2 : 0));
+    s.punch          = punch;
     if (!grips[0].num && !grips[1].num)
     {
         return;
@@ -231,6 +234,20 @@ void limbRipCheck(int c, float dt)
                    stretch[0],
                    stretch[1]);
     }
+    // (Flat-screen play has no hand of its own to yank with: the punch key, a hand that holds it told to strike, is the
+    // hard yank.)
+    if (const int held = (grips[0].joint != noJoint ? 1 : 0) | (grips[1].joint != noJoint ? 2 : 0); struck != 0 && held != 0)
+    {
+        const int h = (held & 2) != 0 ? 1 : 0;
+        limbRip(c,
+                EDICT_NUM(grips[h].num),
+                grips[h],
+                h,
+                "the punch key's yank, taken as",
+                za::max(vr_foegrab_rip_yank.value, 0.1f),
+                stretch[h]);
+        return;
+    }
     if (both)
     {
         const float apart  = ripMean(s, [](const RipSample& p) { return p.apart; });
@@ -239,7 +256,7 @@ void limbRipCheck(int c, float dt)
         if ((can[0] || can[1]) && apart >= za::max(vr_foegrab_rip_apart.value, 0.1f) && off >= vr_foegrab_rip_stretch.value)
         {
             const int h = !can[0] || (can[1] && own[1] > own[0]) ? 1 : 0;
-            limbRip(c, EDICT_NUM(grips[h].num), grips[h], h, true, apart, off);
+            limbRip(c, EDICT_NUM(grips[h].num), grips[h], h, "both hands apart at", apart, off);
         }
         return;
     }
@@ -248,7 +265,7 @@ void limbRipCheck(int c, float dt)
         if (grips[h].joint != noJoint && own[h] >= za::max(vr_foegrab_rip_yank.value, 0.1f) &&
             stretch[h] >= vr_foegrab_rip_stretch.value)
         {
-            limbRip(c, EDICT_NUM(grips[h].num), grips[h], h, false, own[h], stretch[h]);
+            limbRip(c, EDICT_NUM(grips[h].num), grips[h], h, "one hand's yank at", own[h], stretch[h]);
             return;
         }
     }

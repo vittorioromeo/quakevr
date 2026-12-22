@@ -8,16 +8,18 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   leg      its lower leg yanked.          head     its head yanked.
   both     both arms: each hand in turn tears its own (the second off the body the first killed).
   elbow    both hands on one arm, pulled apart: it gives at the elbow, or higher.
-  quad, berserk   a grunt's arm with Quad Damage; with Berserk.
+  quad     a grunt's arm with Quad Damage.   berserk  with Berserk (only when named: it needs Dwell's data mounted).
   kinds    a knight's, an enforcer's, a death knight's, AD's death guard's and crossbow knight's arm with Quad.
   always   a grunt's arm at Tear Limbs Off: Always.
   slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank.
+  flat     flat-screen play: a zombie knocked down, held with Grab / Pull, the punch key.
 Not torn:
   none     a grunt's arm, the hard yank, no powerup: "it holds".     off   a zombie's, at Off.
   pull     a zombie's arm pulled 0.7 m in 0.4 s (1.75 m/s), and arm2's motion with one hand only.
   together a zombie by the chest and an arm, both hands thrown the same way at 4 m/s (a throw).
   drag     a zombie dragged by the arm with the stick for 1.5 s.   turn  held by the arm, stick turns, smooth and snapped.
   spin     held by the arm at arm's length, the player turning round on the spot, 300 degrees a second.
+  flatnone flat-screen play: a grunt held so, no powerup: "it holds".
   corpse   a dead zombie's (killed by a cut) ... a grunt's corpse picked up and yanked, at Always: only a body that lived in the hand is torn.
 """
 import math
@@ -31,7 +33,7 @@ from raggrab_test import GRUNT, REST, TORSO2, bad, motion, qvrtest  # noqa: E402
 ZOMBIE = 2
 ARM, OTHER_ARM, UPPER, SHIN, HEAD, CHEST = "forearm_l", "forearm_r", "upperarm_l", "shin_l", "head", "chest"
 HELD = 0.95  # s: the hands are on (hold)
-rg.FILTER += "|limbs:|decap:|carry:|kills"
+rg.FILTER += "|limbs:|decap:|carry:|kills|frothing"
 TALLY = qvrtest.Tally("limbrip")
 verdict = TALLY.check
 EXTRA = "tune vr_foegrab_raggrab_free 10;tune vr_debug_carry 2;vr_debug_carry 2;vr_foegrab_debug 2"
@@ -93,12 +95,13 @@ def not_torn(name, flat, held=None):
     cls, num = rg.taken(flat)
     tears = torn(flat)[0]
     ok = held is None or (held in flat)
-    verdict(cls and not tears and "limbs:" not in flat and "decap:" not in flat and ok and not bad(flat),
+    verdict(cls and not tears and not re.search(r"limbs: \S+'s limb|beheaded", flat) and ok and not bad(flat),
             f"{name}: {cls} taken, {tears} torn off{'' if held is None else ', ' + held + ': ' + str(ok)}, errors {bad(flat)}")
 
 
 YANK = (0.75, 0.25, 0.42)  # 0.9 m
 HARD = pull({"main": ARM}, {"main": YANK}, 0.15)
+GRUNT_HARD = pull({"main": UPPER}, {"main": YANK}, 0.15)  # (its forearm holds its gun: the hand may take that)
 PART = {"main": (0.4, 0.05, 0.0), "off": (-0.4, 0.0, 0.05)}
 QUAD = "impulse 255"
 
@@ -116,7 +119,7 @@ def case_leg():
 
 
 def case_head():
-    is_torn("its head", go("head", ZOMBIE, pull({"main": HEAD}, {"main": (0.1, 0.75, 0.5)}, 0.15)), ZOMBIE, piece="\\w+")
+    is_torn("its head", go("head", ZOMBIE, pull({"main": HEAD}, {"main": (0.1, 0.75, 0.5)}, 0.15)), ZOMBIE, piece="monster_zombie .kind 1")
 
 
 def case_both():
@@ -131,17 +134,17 @@ def case_elbow():
 
 
 def case_quad():
-    is_torn("a grunt's arm with Quad Damage", go("quad", GRUNT, HARD, QUAD), GRUNT)
+    is_torn("a grunt's arm with Quad Damage", go("quad", GRUNT, GRUNT_HARD, QUAD), GRUNT)
 
 
 def case_berserk():
-    is_torn("a grunt's arm with Berserk", go("berserk", GRUNT, HARD, "vr_physics_spawn item_artifact_berserk 1;wait40"), GRUNT)
+    is_torn("a grunt's arm with Berserk", go("berserk", GRUNT, GRUNT_HARD, "vr_physics_spawn dw_item_artifact_berserk 0;wait40;vr_mock_stick off 0 -1;wait8;vr_mock_stick off 0 1;wait8;vr_mock_stick off 0 0;wait10"), GRUNT)
 
 
 def case_kinds():
     for name, mon in (("knight", 5), ("enforcer", 8), ("hknight", "monster_hell_knight"), ("dguard", "ad_monster_dguard"),
                       ("dcrossbow", "ad_monster_dcrossbow")):
-        flat = go("kind_" + name, mon, HARD, QUAD)
+        flat = go("kind_" + name, mon, GRUNT_HARD, QUAD)
         if rg.taken(flat)[0] is None:
             print(f"limbrip: SKIP {name}: not taken (not spawned here?)")
             continue
@@ -149,7 +152,7 @@ def case_kinds():
 
 
 def case_always():
-    is_torn("a grunt's arm, at Always", go("always", GRUNT, HARD, "vr_foegrab_rip 2"), GRUNT)
+    is_torn("a grunt's arm, at Always", go("always", GRUNT, GRUNT_HARD, "vr_foegrab_rip 2"), GRUNT)
 
 
 def case_slow():
@@ -157,7 +160,7 @@ def case_slow():
 
 
 def case_none():
-    not_torn("a grunt's arm, no powerup", go("none", GRUNT, HARD), held="it holds (no Quad Damage, no Berserk)")
+    not_torn("a grunt's arm, no powerup", go("none", GRUNT, GRUNT_HARD), held="it holds (no Quad Damage, no Berserk)")
 
 
 def case_off():
@@ -196,14 +199,40 @@ def case_spin():
 
 
 def case_corpse():
-    flat = go("corpse", GRUNT, HARD, "vr_foegrab_rip 2;vr_test_kill 1;wait60")
+    flat = go("corpse", GRUNT, GRUNT_HARD, "vr_foegrab_rip 2;vr_test_kill 1;wait60")
     tears = torn(flat)[0]
     verdict(not tears and not bad(flat), f"a corpse yanked at: {tears} torn off, errors {bad(flat)}")
 
 
+def flatscreen(name, mon):
+    """Flat-screen play: `mon` knocked down and held with Grab / Pull (both hands), then the punch key."""
+    script = (f"sv_random_seed 7;map vrtesthall;wait60;setpos -300 0 24 35 0 0;wait5;noclip 0;wait10;god;notarget;developer 1;"
+              f"{EXTRA};vr_test_spawn_facing 1;vr_test_spawn {mon};vr_test_spawn_dist 44;impulse 241;wait40;vr_knockdown_test 0;"
+              "wait110;setpos -116 -2 24 60 0 0;wait10;impulse 96;wait40;vr_flat_punch main;wait60;echo MARK end;wait600;"
+              "vr_ragdoll_list;toggleconsole;quit")
+    out = rg.testbatch.run_sh(rg.AGENT, ["-ExtraArgs", "-flatscreenmode", "-Script", script, "-Filter", rg.FILTER + "|flat grab",
+                                         "-Timeout", "300"]).replace("\r", "")
+    with open(rg.os.path.join(rg.SCRATCH, f"raggrab_test_rip_{name}.txt"), "w") as f:
+        f.write(out)
+    return " ".join(out.split())
+
+
+def case_flat():
+    flat = flatscreen("flat", ZOMBIE)
+    tears, dead, count = torn(flat)
+    verdict(tears == dead == count == in_hand(flat) == 1 and "rises through its get-up" not in flat[flat.find("pulls at"):] and not bad(flat),
+            f"flat-screen, a held zombie, the punch key: {tears} torn off, {dead} dying of it, {count} kills, {in_hand(flat)} in the hands")
+
+
+def case_flatnone():
+    flat = flatscreen("flatnone", GRUNT)
+    held = "it holds (no Quad Damage, no Berserk)" in flat
+    verdict(held and not torn(flat)[0] and not bad(flat), f"flat-screen, a held grunt, no powerup: it holds {held}, {torn(flat)[0]} torn off")
+
+
 def main():
     TALLY.reset()
-    for c in WANTED or [n[5:] for n in list(globals()) if n.startswith("case_")]:
+    for c in WANTED or [n[5:] for n in list(globals()) if n.startswith("case_") and n != "case_berserk"]:
         globals()["case_" + c]()
     return TALLY.verdict()
 

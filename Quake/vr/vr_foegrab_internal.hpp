@@ -123,7 +123,7 @@ struct RipState
     int       count{0};
     float     yaw{0.f};  // degrees, the turn by the stick or snap taken out
     float     wait{0.f}; // real s: no try before it is over
-    int       tears{0};  // limbs torn off (vr_foegrab_rip_status: the tests)
+    int       punch{0};  // the hands striking last frame (flat-screen play: a bit each, 1 the off hand)
 };
 
 struct Holder
