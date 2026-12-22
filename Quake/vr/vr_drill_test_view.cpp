@@ -37,6 +37,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_weapon_names.hpp"
 #include "vr_testkit.hpp"
+#include "vr_twohand.hpp"
 #include "vr_seat.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -49,16 +50,30 @@
 #include "vr_drill_test_view.hpp"
 namespace qvr::drill::probe
 {
-// The model's points (models_src/drill/README.md): the handlebar's top bar (its tube's axis, radius 1.15), from its
-// left end to its right; the pilot's tip.
-constexpr glm::vec3 barLeft{26.8f, 5.4f, 14.2f};
-constexpr glm::vec3 barRight{31.2f, -5.4f, 14.2f};
+// The model's points (models_src/drill/README.md): the handlebar's tube's axis (radius 1.15), from its left foot up,
+// over the top and down to its right foot; the pilot's tip.
+constexpr glm::vec3 bar[]{{24.6f, 6.5f, -3.6f}, {26.8f, 5.4f, 14.2f}, {31.2f, -5.4f, 14.2f}, {33.4f, -6.5f, -1.6f}};
 constexpr glm::vec3 pilotTip{69.4f, 0.f, -3.f};
 [[nodiscard]] float distToSegment(const glm::vec3& p, const glm::vec3& a, const glm::vec3& b)
 {
     const glm::vec3 ab = b - a;
     const float     t  = glm::clamp(glm::dot(p - a, ab) / za::max(glm::dot(ab, ab), 1e-6f), 0.f, 1.f);
     return glm::distance(p, a + ab * t);
+}
+// How far `p` is off the handlebar's axis, `along` the way the bar runs there.
+[[nodiscard]] float offBar(const glm::vec3& p, glm::vec3& along)
+{
+    float best = 1e9f;
+    for (int i = 0; i < 3; i++)
+    {
+        const float d = distToSegment(p, bar[i], bar[i + 1]);
+        if (d < best)
+        {
+            best  = d;
+            along = glm::normalize(bar[i + 1] - bar[i]);
+        }
+    }
+    return best;
 }
 // The held drill as drawn: its model point `p` in the world, and back.
 struct DrawnFrame
@@ -108,7 +123,8 @@ void measure(testkit::Tally& t, const char* name, bool sb, const glm::vec3& hand
         Con_Printf("drill_measure: the server's muzzle %.2f units from the drawn pilot's tip\n", off);
         t.check(off < 1.5f, name, "the muzzle at the drawn pilot's tip");
     }
-    // The hotspots: in the model's space, on the handlebar's top bar (within its tube's radius and a little).
+    // The hotspots: where the other hand's point goes, posed so its fist closes on the handlebar (the point itself is a
+    // hand's offset from the bar: offgrip measures the fist).
     const glm::mat3 inv   = glm::inverse(df.m);
     int             grips = 0;
     for (int i = 0; i < weapons::maxHotspots; i++)
@@ -118,8 +134,9 @@ void measure(testkit::Tally& t, const char* name, bool sb, const glm::vec3& hand
         {
             continue;
         }
-        const glm::vec3 pm  = inv * (h.pos - df.o);
-        const float     off = distToSegment(pm, barLeft, barRight);
+        const glm::vec3 pm = inv * (h.pos - df.o);
+        glm::vec3       along{0.f};
+        const float     off = offBar(pm, along);
         Con_Printf("drill_measure: hotspot %d (type %d) at %.2f %.2f %.2f (model), %.2f off the handlebar's axis\n",
                    i + 1,
                    h.type,
@@ -127,7 +144,6 @@ void measure(testkit::Tally& t, const char* name, bool sb, const glm::vec3& hand
                    pm.y,
                    pm.z,
                    off);
-        t.check(off < 1.6f, name, "a hotspot on the handlebar's top bar");
         grips++;
     }
     t.check(grips >= 1, name, "a hotspot on the drill");
@@ -258,6 +274,38 @@ bool viewTest(testkit::Tally& t, const char* name, const char* phase, int& fxCar
                    f.pitAt[2]);
         t.check(f.pitFrames > 0, name, "a held spot's pit laid here");
         t.check(f.pitGone >= 1, name, "a pit gone with the wall's face (the hole in its place)");
+        t.verdict(name);
+        return true;
+    }
+    if (!strcmp(phase, "offgrip"))
+    {
+        // The other hand holding a hotspot (the script takes it): its drawn fist's hole round the handlebar (its top or a
+        // side) -- the bar's axis within the tube's radius and a little of the fist's middle, the fist's hole along it.
+        const view::ViewEntity* ve = view::heldWeapon(HAND_MAIN);
+        glm::vec3               centre, dir;
+        const bool              drill = ve && ve->ent.model && modelmeta::is(ve->ent.model, modelmeta::Id::VDrill);
+        if (t.check(drill, name, "the drill drawn") &&
+            t.check(twohand::helping(HAND_OFF), name, "the other hand holds the drill") &&
+            t.check(view::drawnGripChannel(HAND_OFF, centre, dir), name, "the other hand's fist drawn"))
+        {
+            const DrawnFrame df  = drawnFrame(*ve);
+            const glm::mat3  inv = glm::inverse(df.m);
+            const glm::vec3  pm  = inv * (centre - df.o);
+            glm::vec3        along{0.f};
+            const float      off   = offBar(pm, along);
+            const float      turn  = za::abs(glm::dot(glm::normalize(inv * dir), along));
+            const float      angle = glm::degrees(glm::acos(za::min(turn, 1.f)));
+            Con_Printf(
+                "drill_offgrip: the other fist at %.2f %.2f %.2f (model), %.2f off the handlebar's axis, %.0f "
+                "degrees across it\n",
+                pm.x,
+                pm.y,
+                pm.z,
+                off,
+                angle);
+            t.check(off < 1.6f, name, "the other fist on the handlebar");
+            t.check(angle < 35.f, name, "the other fist closed along the bar");
+        }
         t.verdict(name);
         return true;
     }
