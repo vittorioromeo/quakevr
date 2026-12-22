@@ -18,4 +18,4 @@ cvar vr_nav_teleports 1
 cvar vr_portals_walk 0
 cmd vr_nav_reachtest nav_tele 160 60 tele monster_dog
 cmd vr_mock_walk_to 1312 1092 8
-hint You walk into the teleporter by the exit; the dog behind you follows you through it and comes out near you (teleporter links: cyan posts, its path yellow). A dog that lost you follows your trail through it too (VR Settings > Stealth AI > Follows Through Teleporters).
+hint You walk into the teleporter by the exit; the dog behind you follows you through it and comes out near you (teleporter links: cyan posts, its path yellow). A dog that lost you follows your trail through it too (Combat > Stealth AI > Follows Through Teleporters).

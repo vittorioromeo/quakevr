@@ -239,7 +239,7 @@ void callSpawnServerEntryPoint(func_t fn)
     {
         Con_Warning(
             "VR: the progs' melee history (mh_hfar, mh_hgrip, mh_hwrist, mh_hdt) is not %d long, as the engine's "
-            "(vr_melee_shared.h): rebuild the QC\n",
+            "(vr_melee_shared.h): rebuild the game code\n",
             VR_MELEE_HISTORY);
     }
     return m;
@@ -590,7 +590,7 @@ extern "C" void VR_OnProgsLoaded()
     {
         // Ours compiles to the 32-bit format (QC/defs.qc's fte32 pragma; qvr_checks progs_format fails the build
         // otherwise): a 16-bit one came from a stock FTEQCC, and stops compiling at 65,536 globals.
-        Con_Warning("progs.dat is the 16-bit format: compile the QC with Tools/fteqcc (its fte32 flag)\n");
+        Con_Warning("VR: the game code is in the 16-bit format: Quake VR's is the 32-bit one\n");
     }
     if (b.isVrProgs)
     {

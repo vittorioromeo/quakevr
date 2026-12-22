@@ -19,8 +19,8 @@ const char* bodytrackAvailability(int)
         header("Body"),
         open("Body: Body and Display", pageIndex(pageBodyDisplay)).help("The body on or off is on Body and Display."),
         open("Build, Skin, Bracers, Gloves: Player Appearance", pageIndex(pageVrsAppearance))
-            .help("How you look: the body's build, the skin tone, the bracers, gloves and their colour, the pauldrons (VR "
-                  "Settings > Player Appearance)."),
+            .help("How you look: the body's build, the skin tone, the bracers, gloves and their colour, the pauldrons "
+                  "(Options > Player Appearance)."),
         row(opt::vr_body_walk),
         row(opt::vr_body_step_rate),
         row(opt::vr_body_step_run),

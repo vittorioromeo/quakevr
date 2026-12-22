@@ -1132,7 +1132,7 @@ za::Vector<Item> pageDebugTests()
                   "\"not bound\"), its board too, the jump tip follows +jump moved from SPACE to U (all put back after); a "
                   "headset: the headset's wording. Ends on \"msgtokens: N passed, M failed\"."),
         command("Flat Keys", "vr_flatkeys_test 1")
-            .help("vr_flatkeys_test 1 (-flatscreenmode only, Player > Flat Play): whether Left Ctrl has him crouched, how "
+            .help("vr_flatkeys_test 1 (-flatscreenmode only): whether Left Ctrl has him crouched, how "
                   "upright the game sees him (.vr_stand), the height of your eyes over your feet, what each hand holds and "
                   "whether the flashlight is still lit after F (hold Left Ctrl, or +flatcrouch, before asking; flatkeys: "
                   "lines). vr_flatkeys_test 2 sends G: what your main hand held, and whether it is gone after (flat drop: "
@@ -1648,7 +1648,7 @@ za::Vector<Item> pageDebugTests()
                   "lies on shows."),
         command("Floating Pickup Ahead", "vr_pickup_test 6")
             .help("vr_pickup_test 6: a super shotgun pickup hanging 40 units ahead of you, watched: reach into it slowly and "
-                  "grip (Floating Pickup Grace), or swat it; whether it was taken or knocked loose prints (floatgrab: in the "
+                  "grip (Debug > Tunables: Floating Grace Time), or swat it; whether it was taken or knocked loose prints (floatgrab: in the "
                   "console; developer 1 also prints each hand's reach and knock)."),
         header("Damage Credit (dmgcredit: ... in the console)"),
         command("Every Model and Limb Precached", "vr_prepare_models")
@@ -1724,7 +1724,7 @@ za::Vector<Item> pageDebugTests()
         command("Nail Pistol Aim Test", "vr_np_test 5")
             .help("Headless (it moves the mock hands): its nails along the shot line (the red laser), flight and impact within "
                   "0.2 degrees, at several poses and distances, both hands (\"npaim: N passed, M failed\"). In the headset: "
-                  "Developer Shots (vr_debug_shots 1) prints each nail's angle off the shot line and what it carried."),
+                  "Shots and Damage (vr_debug_shots 1) prints each nail's angle off the shot line and what it carried."),
         header("Ammo Screen Colours"),
         command("Low and Empty Guns in Hand", "vr_ammocolor_test 2")
             .help("A shotgun with a fifth of its magazine in the main hand (its numbers orange) and an empty nailgun in the "

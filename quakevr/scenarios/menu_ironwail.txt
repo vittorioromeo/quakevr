@@ -5,4 +5,4 @@ map vrtesthall
 god
 notarget
 cmd vr_menu_ironwail_test
-hint Options > Keyboard, Mouse and Controller: change Mouse Speed: a * appears by it and it is listed on Changed Settings; Reset This Page (press twice) puts it back to 3. Search "sensitivity" or "Field Of View": the Ironwail row is found and opens on its row; the page's filter box finds it too.
+hint Options > Keyboard, Mouse and Controller: change Mouse Speed: a * appears by it and it is listed on All Modified Settings; Reset This Page (press twice) puts it back to 3. Search "sensitivity" or "Field Of View": the Ironwail row is found and opens on its row; the page's filter box finds it too.

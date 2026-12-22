@@ -620,7 +620,7 @@ void heightFrame(double now, za::String& text)
     Cvar_SetValueQuick(seated() ? &vr_seated_height : &vr_height_calibration, eyes);
     Con_Printf("VR Calibration: height set: your eyes at %.2f m%s\n",
                eyes,
-               seated() ? va(" seated (standing: %.2f m, Height in VR Settings)", vr_height_calibration.value) : "");
+               seated() ? va(" seated (standing: %.2f m, Height in Options)", vr_height_calibration.value) : "");
     if (!seated() && eyes < 1.3f)
     {
         Con_Printf(
@@ -1127,7 +1127,7 @@ void frame()
         (!svstatus::local().active || svstatus::local().onMap(VR_HubMap())) && !running() && !flow.pending)
     {
         Cvar_SetValueQuick(&vr_setup_pending, 0.f);
-        Con_Printf("VR: a first start: VR Calibration (the main menu's first row runs it again)\n");
+        Con_Printf("VR: a first start: VR Calibration (the main menu's VR Calibration runs it again)\n");
         Cbuf_AddText("vr_setup\n");
     }
     flowFrame();

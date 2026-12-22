@@ -2,7 +2,7 @@
 # bindpanel_test.sh <agent> -- the bindings reminder panels (vr_bindpanel.cpp; ROUND26 "wheelui", "bindpanel2").
 # Flat (-flatscreenmode): its rows and their keys as bound now (the defaults: R reloads, C and CTRL crouch, LMB fires, 1
 # and 2 hold the wheel), shown in flat play; the main menu's panel (a screenshot) and its Setup Bindings
-# (vr_bindpanel_setup: Options > Controls at the flat keys while no controller screen opens); with a pad the device in
+# (vr_bindpanel_setup: Key Setup at the flat keys while no controller screen opens); with a pad the device in
 # use (vr_bindpanel_device xboxone / playstation: as if one were connected) the rows are its bound buttons with that pad's
 # glyphs (Kenney's Xbox ones; our drawn PlayStation ones), the main menu's too (a second screenshot).
 # VR (the mock headset): the weapon wheel's panel for a Quest 3 and an Index: both hands' pictures, every bound button a
@@ -41,8 +41,8 @@ check $(has '^bindpanel: row 18 "Front kick" keys "MMB" "" minor$') "the front k
 check $(has '^bindpanel: row 19 "Lie down" keys "X" "" minor$') "lie down on X"
 check $(has '^bindpanel: row 20 "Lighter" keys "L" "" minor$') "lighter on L"
 check $(has '^bindpanel: row 21 "Flashlight" keys "F" "" minor$') "flashlight on F"
-check $(has "^bindpanel: 22 rows, shown 1, menu keys") "Setup Bindings opens Options > Controls"
-check $(has "^bindpanel: Setup Bindings: Options > Controls") "Setup Bindings said where it went"
+check $(has "^bindpanel: 22 rows, shown 1, menu keys") "Setup Bindings opens Key Setup"
+check $(has "^bindpanel: Setup Bindings: Key Setup") "Setup Bindings said where it went"
 # The menus' panel (panelfix): the main menu, Options too, clear of the bottom corner's rows (OBS's shown: the mock),
 # nothing else under Setup Bindings, the keyboard's and the pad's bottom at the same place.
 K=$(part bindpanel_kb bindpanel_setup)

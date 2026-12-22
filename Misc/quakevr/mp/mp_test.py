@@ -1618,7 +1618,7 @@ def anyaddr(s):
 
 def roomui(s):
     """(B24, not in the suite) The room-code menus as a player sees them, flatscreen: a listen host (4 players) with the
-    room service run here gets his code; his Host Game page shows it (host_roomcode.png); a player's Join Game page with
+    room service run here gets his code; his New Game page shows it (host_roomcode.png); a player's Join a Game page with
     that code typed in its box (joiner_roomcode.png); then the player joins by it."""
     rport = s.take_port()
     service = subprocess.Popen([sys.executable, os.path.join(RENDEZVOUS, "qvr_rendezvous.py"), "--bind", "127.0.0.1",
@@ -1644,7 +1644,7 @@ def roomui(s):
         h.cmd("con_notifytime 0; menu_hostgame; wait; wait; wait; echo roomui_menu_open")  # (drawn before the shot)
         h.wait(r"roomui_menu_open", 30, since, "the host's menu open")
         shot = h.screenshot("roomcode")
-        s.note("Host Game page: %s" % shot)
+        s.note("New Game page: %s" % shot)
         j = s.client("joiner", flat=True, extra=room)
         j.size = (960, 540)
         j.start()
@@ -1653,10 +1653,10 @@ def roomui(s):
         j.cmd("con_notifytime 0; menu_joingame %s; wait; wait; wait; echo roomui_menu_open" % code)
         j.wait(r"roomui_menu_open", 30, since, "the joiner's menu open")
         shot = j.screenshot("roomcode")
-        s.note("Join Game page: %s" % shot)
+        s.note("Join a Game page: %s" % shot)
         j.cmd("togglemenu; name J; connect @%s" % code)
         j.wait(r"mp_event: .*joined map=e1m1", 120, what="the joiner in by the code")
-        s.check("the player joins by the code typed on the Join Game page", True)
+        s.check("the player joins by the code typed on the Join a Game page", True)
     finally:
         service.terminate()
         service.wait(10)
@@ -13097,7 +13097,7 @@ def voice(s, listen=False, lag=0.0, jitter=0.0, loss=0.0):
     b.cmd("vr_voicechat_radio 0")
     put_at(srv, a, ea, OPEN_SPOT)
 
-    # his volume, then muted: from his row on B's Voice Chat page (VR Settings > HUD, Haptics and Sound > Voice Chat),
+    # his volume, then muted: from his row on B's Voice Chat page (Options > HUD, Haptics and Sound > Voice Chat),
     # its buttons pressed as a click would (vr_menu_press "<row> / <button>"; B10v part 2)
     _, lit = voice_until(s, b, sa, lambda send, sp: sp and sp.get("row", "").startswith(VOICE_NAME), "A's row on B's page")
     s.check("B's Voice Chat page: A's row, lit while he talks", "talking" in lit["row"] and "100%" in lit["row"],

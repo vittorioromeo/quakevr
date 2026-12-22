@@ -674,8 +674,8 @@ extern "C" void VR_GLStartupBegin(void)
     if (glsafe.safe)
     {
         Con_Printf(
-            "\x02GL safe mode %s: optional GL features off (gl_startup.log; Debug > Startup; vr_glsafe_retry, "
-            "or delete gl_startup.log, tries the full renderer again)\n",
+            "\x02GL safe mode %s: optional GL features off (gl_startup.log; Debug > Profiling and Memory; "
+            "vr_glsafe_retry, or delete gl_startup.log, tries the full renderer again)\n",
             glsafe.why + 3);
     }
     else if (ZA_STRCMP(glsafe.why, "off") != 0)

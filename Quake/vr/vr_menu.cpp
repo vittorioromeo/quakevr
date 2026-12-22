@@ -919,8 +919,8 @@ template za::Vector<Item> pageMonsterParam<static_cast<int>(mgroups::Param::Thro
 {
     return {
         open("Doom", pageIndex(pageDoom)).help("Play Doom on the gadget's screen: a touchscreen under your fingertip."),
-        open("HUD and Gadget Arm: VR Settings, Body and Display", pageIndex(pageVrsHudHapticsSound))
-            .help("The HUD's kind is on VR Settings; the gadget's arm on Body and Display."),
+        open("HUD and Gadget Arm: Options, Body and Display", pageIndex(pageVrsHudHapticsSound))
+            .help("The HUD's kind is on Options > HUD, Haptics and Sound; the gadget's arm on Body and Display."),
         row(opt::vr_gadget_scale),
         header("Placement"),
         row(opt::vr_gadget_x),

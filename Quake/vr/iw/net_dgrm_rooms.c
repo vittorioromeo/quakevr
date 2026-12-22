@@ -437,7 +437,7 @@ static qboolean RoomHostRead (const byte *pkt, int length, struct qsockaddr *fro
 			memcpy (room.code, pkt + 8, ROOM_CODE_LEN);
 			room.code[ROOM_CODE_LEN] = 0;
 			RoomAddr (pkt, &peer);
-			Con_Printf ("Room code: %s (players join with it at Multiplayer > Join Game; you are %s to the room "
+			Con_Printf ("Room code: %s (players join with it at Multiplayer > Join a Game; you are %s to the room "
 				"service %s)\n", room.code, dfunc.AddrToString (&peer), room.service);
 		}
 		room.nextRegister = net_time + ROOM_REGISTER_EVERY;
@@ -659,7 +659,7 @@ static qboolean RoomJoin (sys_socket_t sock, const char *typed, struct qsockaddr
 
 	if (!RoomCleanCode (typed, code))
 	{
-		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > Host Game page "
+		Con_Printf ("\"%s\" is not a room code: a room code is %d letters (the host's Multiplayer > New Game page "
 			"shows it)\n", typed, ROOM_CODE_LEN);
 		q_strlcpy (request->reason, "A room code is 6 letters", sizeof (request->reason));
 		return false;

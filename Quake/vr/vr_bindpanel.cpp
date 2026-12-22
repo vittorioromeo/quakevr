@@ -447,7 +447,7 @@ void setupBindings()
         return;
     }
     M_Menu_Keys_At("vr_flat_key_lean_left"); // (the flat keys' first row: their group)
-    Con_DPrintf("bindpanel: Setup Bindings: Options > Controls, flat keys\n");
+    Con_DPrintf("bindpanel: Setup Bindings: Key Setup, flat keys\n");
 }
 
 bindsetup::Model headsetModel()

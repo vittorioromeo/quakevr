@@ -201,7 +201,7 @@ constexpr const char* flatHeightWhy =
         row(opt::vr_menu_hands_roll).help(handHelp),
         action("Reset Hand Offsets", resetHandOffsets)
             .help("Both hands' moves and turns back to the shipped calibration. Each hand's own values: Advanced "
-                  "Options > Weapons > Hand/Gun Calibration."),
+                  "Settings > Weapons > Hand/Gun Calibration."),
     };
 }
 
@@ -240,7 +240,7 @@ constexpr const char* flatHeightWhy =
         row(opt::vr_menu_holster_pouch_y).help(pouchHelp),
         row(opt::vr_menu_holster_pouch_z).help(pouchHelp),
         open("Seated Holsters", pageIndex(pageSeatedHolsters))
-            .help("Playing seated (Height > Seated Play): where the holsters and pouches go then, on top of these."),
+            .help("Playing seated (Height and Hand Calibration > Seated Play): where the holsters and pouches go then, on top of these."),
         action("Reset Holsters", resetHolsters)
             .help("Every pair of holsters and the ammo pouch back to their shipped places. Each pair's own values (its turn and reach too): "
                   "Advanced Settings > Weapons > Hip Holsters, and > Hotspots."),
@@ -285,7 +285,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         info(gameplaypresets::menuStateLine),
         open("Gameplay Presets", pageIndex(pageGameplayPresets))
             .help("Classic, Light and Unleashed (as shipped) set the gameplay switches at once; My Settings sets yours "
-                  "back. Also on VR Settings."),
+                  "back. Also on Options."),
         header("World"),
         row(opt::vr_geomod),
         header("Enemies"),
@@ -718,7 +718,7 @@ void resetBodyEquipment()
         toggle("Jump Out of Water", "vr_water_jump")
             .bothModes() // (the author: here too, as on Movement > Swimming)
             .help("On (Quake's): swimming against an edge with room above it lifts you out. Off: you climb out with your "
-                  "hands, grabbing the edge (needs Climbing on; with Climbing off, Quake's jump out stays)."),
+                  "hands, grabbing the edge."),
     };
 }
 
@@ -1643,7 +1643,7 @@ za::Vector<Item> pageAdvanced()
         open("World", pageIndex(pageGameplay)).help("Monsters, the weapons they drop, weapon drops, rumble and heartbeat."),
         open("Gore", pageIndex(pageGore)),
         header("Body and Weapons"),
-        open("Body", pageIndex(pageBody)).help("The body, its arms and pauldrons, body and player calibration, the Death View."),
+        open("Body", pageIndex(pageBody)).help("The body, its arms and pauldrons, body calibration, the Death View."),
         open("Flashlight", pageIndex(pageFlashlight)),
         open("Weapons", pageIndex(pageWeaponsHub))
             .help("Weapon offsets and weights, hand/gun calibration, fingers, aiming, weight, holsters and immersion."),
@@ -1698,7 +1698,7 @@ za::Vector<Item> pageCombat()
         open("Worn Backpacks", pageIndex(pageArmedPacks)).help("Backpack behaviour and fit by monster family."),
         open("Armed Humanoid Replacements", pageIndex(pageArmedRepl))
             .help("A map's grunts and enforcers as armed ones holding their own guns (their balance kept), and weapon "
-                  "variety on top. All off by default."),
+                  "variety on top. On by default."),
         open("Armed Humanoids' AI Behaviour", pageIndex(pageArmedAI))
             .help("How armed grunts and enforcers fight: aggressiveness, accuracy, reaction time, fire rate, retreat, "
                   "weapon search, and how much the skill level changes them (Difficulty Impact)."),
@@ -1742,8 +1742,7 @@ za::Vector<Item> pageMovement()
         open("Swimming", pageIndex(pageSwimSettings)),
         open("Grappling Hook", pageIndex(pageGrapple)),
         open("Player Hitbox", pageIndex(pageHitbox)).help("How wide you are against walls, doors, monsters and players."),
-        open("Monster Hitbox", pageIndex(pageMonsterHitbox))
-            .help("How wide monsters are against walls (a prototype, off by default)."),
+        open("Monster Hitbox", pageIndex(pageMonsterHitbox)).help("How wide monsters are against walls (on by default)."),
     };
 }
 
