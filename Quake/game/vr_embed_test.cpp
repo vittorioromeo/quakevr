@@ -507,7 +507,7 @@ constexpr game::StrImm the_real_hand_back_to_the {59099}; // "the real hand back
 constexpr game::StrImm the_real_hand_back_to_the_2 {59176}; // "the real hand back to the drawn one moves nothing (%.2f t..."
 constexpr game::StrImm the_rest_stay_on_the_blade {59402}; // "the rest stay on the blade"
 constexpr game::StrImm the_s_fell_off_the_blade {59484}; // "the %s fell off the blade, moved slowly (state %g)"
-constexpr game::StrImm the_second_hand_20_cm_off {59451}; // "the second hand 20 cm off is drawn on its grip hotspot: %..."
+constexpr game::StrImm the_second_hand_20_cm_off {59451}; // "the second hand 8 cm off is drawn on its grip hotspot: %.1..."
 constexpr game::StrImm the_super_axe {59132}; // "the Super Axe"
 constexpr game::StrImm the_swing_the_mouse_button_s {59499}; // "the swing (the mouse button's): the head comes off the ax..."
 constexpr game::StrImm the_three_blades_there_g {59143}; // "the three blades there (%g)"
@@ -10270,22 +10270,28 @@ void VR_EF_Step ()
 				G->vr_ef_max = 0.0f;
 				// cvar_set("vr_embed_probe", "reset");
 				bi::cvar_set (qstr::vr_embed_probe, qstr::reset);
-				// vr_ef_hand = VRGetHandPos(cVR_MainHand);
-				G->vr_ef_hand = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
-				// vr_ef_at = vr_ef_hand - w.vr_stick_dir * (w.vr_stick_depth + cvar_hget(cvarh_vr_embed_hold_axe_stick) * cm + 30 * cm + max(0, w.vr_hold_err)); // (the hand may
-				v3 = E (w)->vr_stick_dir;
-				t0 = E (w)->vr_stick_depth;
-				t1 = qbi::cvar_hget (G->cvarh_vr_embed_hold_axe_stick) * cm;
-				t0 = t0 + t1;
-				t0 = t0 + (30.0f * cm);
-				t0 = t0 + qbi::max_ (0.0f, E (w)->vr_hold_err);
-				G->vr_ef_at = G->vr_ef_hand - (v3 * t0);
 				// localcmd("vr_mock_hand_glide 0\n");
 				bi::localcmd (qstr::vr_mock_hand_glide_0_nl_2);
 				// VR_ET_To(10);
 				qc::VR_ET_To (10.0f);
 			}
 			// return;
+			return;
+		}
+		// (the pull measured from where the hand comes to rest: the blow's own move takes it on 8 units after the axe has
+		// stuck, and a target set at the contact ended short of the tug's distance)
+		if (G->vr_et_s == 10.0f && t < 0.200000003f)
+		{
+			// vr_ef_hand = VRGetHandPos(cVR_MainHand);
+			G->vr_ef_hand = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
+			// vr_ef_at = vr_ef_hand - w.vr_stick_dir * (w.vr_stick_depth + cvar_hget(cvarh_vr_embed_hold_axe_stick) * cm + 30 * cm + max(0, w.vr_hold_err)); // (the hand may
+			v3 = E (G->vr_et_w)->vr_stick_dir;
+			t0 = E (G->vr_et_w)->vr_stick_depth;
+			t1 = qbi::cvar_hget (G->cvarh_vr_embed_hold_axe_stick) * cm;
+			t0 = t0 + t1;
+			t0 = t0 + (30.0f * cm);
+			t0 = t0 + qbi::max_ (0.0f, E (G->vr_et_w)->vr_hold_err);
+			G->vr_ef_at = G->vr_ef_hand - (v3 * t0);
 			return;
 		}
 		// vr_ef_max = max(vr_ef_max, vr_et_w.vr_stick_shake);
@@ -10547,9 +10553,33 @@ void VR_EF_Step ()
 			// return;
 			return;
 		}
+		// (holdpoint, the player's note of 2026-12-03: a hand past a two-handed grip's take of its hotspot holds the blade from
+		// the exact point, not drawn on the hotspot; nearer it is)
+		if ((G->vr_et_s == 14.0f) && (t > 0.300000012f))
+		{
+			const float spot = qbi::cvar_hget (G->cvarh_vr_embed_probe_spot);
+			qc::VR_Test_Check (E (G->vr_et_w)->vr_hold_hands == 3.0f && spot < 0.0f,
+			                   Str::engine (va ("the second hand 20 cm off holds it where it is, not on its grip hotspot (%.1f, hands %g)",
+			                                    spot,
+			                                    E (G->vr_et_w)->vr_hold_hands)));
+			qc::VR_Embed_DropHand (G->vr_et_w, G->cVR_OffHand, qstr::test);
+			// (8 cm aside of the sword's own second grip, 4.5 units back from its handle along the blade)
+			G->vr_ef_hand = E (G->vr_et_w)->origin - (E (G->vr_et_w)->vr_stick_dir * 4.5f) +
+			                (qc::VR_AxeStick_Turn (G->vr_eh_fw, glm::vec3 (0.0f, 0.0f, 1.0f), 90.0f) * (8.0f * cm));
+			bi::localcmd (bi::sprintf (qstr::vr_mock_hand_to_off_v, G->vr_ef_hand));
+			qc::VR_ET_To (14.25f);
+			return;
+		}
+		if ((G->vr_et_s == 14.25f) && (t > 0.200000003f))
+		{
+			qc::VR_Embed_TakeHand (G->vr_et_w, Ent (p), G->cVR_OffHand);
+			bi::cvar_set (qstr::vr_embed_probe, qstr::reset);
+			qc::VR_ET_To (14.5f);
+			return;
+		}
 		// else if(vr_et_s == 14 && t > 0.3)
 		t9 = t > 0.300000012f;
-		if ((G->vr_et_s == 14.0f) && t9)
+		if ((G->vr_et_s == 14.5f) && t9)
 		{
 			// VR_Test_Check(vr_et_w.vr_hold_hands == 3 && cvar_hget(cvarh_vr_embed_probe_spot) >= 0 && cvar_hget(cvarh_vr_embed_probe_spot) < 6,
 			t6 = E (G->vr_et_w)->vr_hold_hands == 3.0f;
@@ -10563,7 +10593,7 @@ void VR_EF_Step ()
 				t9 = qbi::cvar_hget (G->cvarh_vr_embed_probe_spot) < 6.0f;
 			}
 			t6 = t6 && t9;
-			// sprintf("the second hand 20 cm off is drawn on its grip hotspot: %.1f cm from it (hands %g)", cvar_hget(cvarh_vr_embed_probe_spot), vr_et_w.vr_hold_hands));
+			// sprintf("the second hand 8 cm off is drawn on its grip hotspot: %.1f cm from it (hands %g)", cvar_hget(cvarh_vr_embed_probe_spot), vr_et_w.vr_hold_hands));
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_probe_spot);
 			bi::sprintf (qstr::the_second_hand_20_cm_off, F (OFS_RETURN), E (G->vr_et_w)->vr_hold_hands);
 			qc::VR_Test_Check (t6, Str (QI (F (OFS_RETURN))));
