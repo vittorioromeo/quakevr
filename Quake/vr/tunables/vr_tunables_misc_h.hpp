@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "5ab645b707675d67")
+#pragma detect_mismatch("qvr_tunables_table", "63296c2b01542872")
 #endif
 
 namespace qvr
@@ -87,7 +87,7 @@ inline constexpr Tunable vr_handprint_count{"vr_handprint_count", "8", tunableVa
 inline constexpr Tunable vr_handprint_size{"vr_handprint_size", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_hit_player_fatten{"vr_hit_player_fatten", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3959]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3964]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_heavy_auto_from = tunables[65];
 inline constexpr Tunable& vr_heavy_auto_full = tunables[66];
 inline constexpr Tunable& vr_held_fit_gaps = tunables[113];

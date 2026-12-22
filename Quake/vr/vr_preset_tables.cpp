@@ -276,7 +276,7 @@ constexpr presetcore::Row rows[] = {
     // Dents pressed into the models
     {&vr_gore_dents, {D, "0", "0"}},
     // The blood of a hit, and painted on the models
-    {&vr_blood_amount, {D, "0.6", "0"}},
+    {&vr_blood_amount, {D, "0.4", "0"}},
     {&vr_wounds, {D, D, "0"}},
 };
 // clang-format on

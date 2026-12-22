@@ -1712,7 +1712,7 @@ void VR_AGR_Resolve (Ent g_)
 		// inst = WeaponInst_New(0);
 		inst = qc::WeaponInst_New (0.0f).ofs ();
 		// inst.wi_adup = vr_ag_dec_up;
-		Ent (inst).set (&qfields::wi_adup, G->vr_ag_dec_up);
+		qc::VR_AG_DecodedInst (Ent (inst));
 		// inst.wi_clip = VR_AG_ClipOf(want, inst);
 		Ent (inst).set (&qfields::wi_clip, qc::VR_AG_ClipOf (game::self (), want, Ent (inst)));
 	}

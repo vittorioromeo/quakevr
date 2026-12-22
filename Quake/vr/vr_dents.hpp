@@ -42,7 +42,8 @@ void struck(const entity_s*           e,
             const glm::vec3&          n,
             const glm::vec3&          way,
             int                       kind,
-            float                     amount);
+            float                     amount,
+            float                     scale = 1.f); // (its size and depth, times this)
 
 // How far the dents of `e` push its surface in at rest point `p` (its model's pose 0, units) whose rest normal is `rn`:
 // the vertex shader's push (DentDepth), on the CPU (0: none). What is drawn at a wound sits on the dented surface

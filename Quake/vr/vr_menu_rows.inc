@@ -4843,7 +4843,9 @@ QVR_CYCLE(vr_gore_preset,
           {1.f, "Full"},
           {2.f, "Minimal"},
           {3.f, "Off"})
-QVR_SLIDER(vr_blood_amount, "Hit Blood", 0.f, 2.f, 0.1f, "%.1fx", ext(), "How much blood a hit or a cut throws (0 none at all).")
+QVR_SLIDER(vr_blood_amount, "Blood Amount", 0.f, 2.f, 0.05f, "%.2fx", ext(), "How many blood particles hits, cuts and gibs throw (0 none at all).")
+QVR_SLIDER(vr_blood_speed, "Blood Speed", 0.f, 3.f, 0.05f, "%.2fx", ext(), "How fast the blood particles fly.")
+QVR_SLIDER(vr_blood_size, "Blood Size", 0.25f, 3.f, 0.05f, "%.2fx", ext(), "How big the blood particles are (the mist has its own size).")
 QVR_SLIDER(vr_gore_decal_dark,
            "Stain Darkness",
            0.f,

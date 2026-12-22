@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "5ab645b707675d67")
+#pragma detect_mismatch("qvr_tunables_table", "63296c2b01542872")
 #endif
 
 namespace qvr
@@ -76,8 +76,13 @@ inline constexpr Tunable vr_gore_gib_ribbon_stain_gap{"vr_gore_gib_ribbon_stain_
 inline constexpr Tunable vr_gore_mist_haze_life{"vr_gore_mist_haze_life", "1.0", tunableValue("1.0")};
 inline constexpr Tunable vr_gore_mist_haze_size{"vr_gore_mist_haze_size", "1.0", tunableValue("1.0")};
 inline constexpr Tunable vr_gore_mist_haze_drops{"vr_gore_mist_haze_drops", "1.0", tunableValue("1.0")};
+inline constexpr Tunable vr_gore_mist_blast_size{"vr_gore_mist_blast_size", "1.25", tunableValue("1.25")};
+inline constexpr Tunable vr_gore_mist_blast_life{"vr_gore_mist_blast_life", "1.25", tunableValue("1.25")};
+inline constexpr Tunable vr_gore_direct_dents{"vr_gore_direct_dents", "1.25", tunableValue("1.25")};
+inline constexpr Tunable vr_gore_direct_limbs{"vr_gore_direct_limbs", "0.75", tunableValue("0.75")};
+inline constexpr Tunable vr_gore_saw_gib_time{"vr_gore_saw_gib_time", "2", tunableValue("2")};
 #else
-extern Tunable tunables[3959]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3964]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_gore_streams_pools = tunables[78];
 inline constexpr Tunable& vr_gore_streams_chance = tunables[1851];
 inline constexpr Tunable& vr_gore_streams_melee_blunt = tunables[1852];
@@ -140,6 +145,11 @@ inline constexpr Tunable& vr_gore_gib_ribbon_stain_gap = tunables[3955];
 inline constexpr Tunable& vr_gore_mist_haze_life = tunables[3956];
 inline constexpr Tunable& vr_gore_mist_haze_size = tunables[3957];
 inline constexpr Tunable& vr_gore_mist_haze_drops = tunables[3958];
+inline constexpr Tunable& vr_gore_mist_blast_size = tunables[3959];
+inline constexpr Tunable& vr_gore_mist_blast_life = tunables[3960];
+inline constexpr Tunable& vr_gore_direct_dents = tunables[3961];
+inline constexpr Tunable& vr_gore_direct_limbs = tunables[3962];
+inline constexpr Tunable& vr_gore_saw_gib_time = tunables[3963];
 #endif
 
 } // namespace qvr

@@ -57,9 +57,12 @@ constexpr float       firedFade     = 0.06f; // s the charge's look goes out ove
 constexpr float       quakeBeamLife = 0.2f;  // (cl_tent.c's)
 constexpr double lostGrace = 0.25; // s a charge's Lance may be found nowhere (a frame between the hand and its stuck
                                    // prop, embedfire) before it is gone with it
-constexpr int   maxSparksFrame = 12;
-const glm::vec3 violet{0.62f, 0.32f, 1.f};
-const glm::vec3 paleViolet{0.88f, 0.75f, 1.f};
+constexpr int    maxSparksFrame = 12;
+constexpr int    maxProps       = 16; // armed humanoids' Lances charging at once
+constexpr double propTold = 0.35;     // s after the server last told of a prop's charge it is let go (told each 0.1 s)
+constexpr double propKept = 1.0;      // s its slot is kept after (its bolt's start: boltStart)
+const glm::vec3  violet{0.62f, 0.32f, 1.f};
+const glm::vec3  paleViolet{0.88f, 0.75f, 1.f};
 
 // One player's charge in one hand.
 struct Charge
@@ -76,6 +79,14 @@ struct Charge
     double     fired{-1.0};     // cl.time it last fired (yours: shake's)
     double     buzzNext{-1.0};  // yours: the charge's next buzz
     double     lost{-1.0};      // cl.time its Lance was first found nowhere (-1: drawn)
+};
+
+// An armed humanoid's Lance charging: its prop's.
+struct PropCharge
+{
+    int    ent{0};     // the prop (0: a free slot)
+    double told{-1.0}; // cl.time the server last told of it
+    Charge c;
 };
 
 // A Lance model's middle crystal's tip (his note 2026-11-23: the charge's light and sparks came from a little off it):
@@ -104,12 +115,14 @@ Shared shared;
 // split15: the charges as each seat's client read them (seat::Part::LanceCharge).
 struct LancechargeState
 {
-    Charge  of[MAX_SCOREBOARD + 1][2];
-    za::U32 seed{0x1a2b3c4du};
-    bool    boltLog[MAX_SCOREBOARD + 1][2]{}; // a new bolt's start to print (vr_debug_gunfx: beamLife, then boltStart)
-    float   shakeMost{0.f};    // yours: the most shake given (kicks) since the last vr_debug_gunfx event print (lance3)
-    int     buzzes{0};         // yours: the charge's and the shot's buzzes started (printed with it)
+    Charge     of[MAX_SCOREBOARD + 1][2];
+    PropCharge props[maxProps];
+    za::U32    seed{0x1a2b3c4du};
+    bool  boltLog[MAX_SCOREBOARD + 1][2]{}; // a new bolt's start to print (vr_debug_gunfx: beamLife, then boltStart)
+    float shakeMost{0.f};      // yours: the most shake given (kicks) since the last vr_debug_gunfx event print (lance3)
+    int   buzzes{0};           // yours: the charge's and the shot's buzzes started (printed with it)
     view::ViewEntity stuck[2]; // your hands' Lance stuck in a body as drawn (stuckLance's)
+    view::ViewEntity prop;     // an armed humanoid's Lance as drawn (propLance's)
     bool propBoltLog{false};   // a prop's new bolt's start to print (vr_debug_gunfx: beamLife, then boltStart)
 };
 
@@ -123,21 +136,60 @@ struct LancechargeState
     return m && (ZA_STRSTR(m->name, "dw_lance") || ZA_STRSTR(m->name, "dw_rail"));
 }
 
-// The Lance stuck in a body that your `hand` holds (embedfire: it charges and fires there, QC vr_propfire.qc), as
-// drawn: its client entity (axestick::heldEnt) in st.stuck[hand]; else null.
-[[nodiscard]] const view::ViewEntity* stuckLance(int hand)
+// Whether entity `e` is beyond the players: a prop's charge or bolt.
+[[nodiscard]] bool isProp(int e)
 {
-    const int e = axestick::heldEnt(hand);
+    return e > cl.maxclients;
+}
+
+// Prop `e`, a Lance, as drawn in `w` (a client entity: an armed humanoid's is moved to its drawn arms each frame,
+// vr_hitreact.cpp placeProp); null: not one, or not sent.
+[[nodiscard]] const view::ViewEntity* lanceEntity(int e, view::ViewEntity& w)
+{
     if (e <= 0 || e >= cl.num_entities || !isLance(cl_entities[e].model))
     {
         return nullptr;
     }
-    view::ViewEntity& w = st().stuck[hand];
-    w                   = view::ViewEntity{};
-    w.ent               = cl_entities[e];
-    w.visible           = true;
-    w.netEntity         = e; // (its networked scale and offset, as a lying gun's)
+    w           = view::ViewEntity{};
+    w.ent       = cl_entities[e];
+    w.visible   = true;
+    w.netEntity = e; // (its networked scale and offset, as a lying gun's)
     return &w;
+}
+[[nodiscard]] const view::ViewEntity* propLance(int e)
+{
+    return lanceEntity(e, st().prop);
+}
+
+// The slot of prop `ent`'s charge; null: none (`make`: a free one taken, null when all are).
+[[nodiscard]] PropCharge* propCharge(int ent, bool make)
+{
+    PropCharge* free = nullptr;
+    for (PropCharge& q : st().props)
+    {
+        if (q.ent == ent)
+        {
+            return &q;
+        }
+        if (q.ent == 0 && !free)
+        {
+            free = &q;
+        }
+    }
+    if (make && free)
+    {
+        *free     = PropCharge{};
+        free->ent = ent;
+        return free;
+    }
+    return nullptr;
+}
+
+// The Lance stuck in a body that your `hand` holds (embedfire: it charges and fires there, QC vr_propfire.qc), as
+// drawn: its client entity (axestick::heldEnt) in st.stuck[hand]; else null.
+[[nodiscard]] const view::ViewEntity* stuckLance(int hand)
+{
+    return lanceEntity(axestick::heldEnt(hand), st().stuck[hand]);
 }
 
 // Player `p`'s Lance in `hand` as drawn this frame (yours: `own`, or the Lance stuck in a body that hand holds; another
@@ -290,7 +342,15 @@ void look(Charge& c, int p, int hand, const glm::vec3& at, float k, bool full, f
 {
     const float pulse = full ? 0.82f + 0.18f * za::sin(static_cast<float>(cl.time) * 17.f + static_cast<float>(p * 2 + hand))
                              : 1.f;
-    emissive::lanceChargeLight(p, hand, at, glm::mix(violet, paleViolet, 0.35f * k), (0.2f + 1.1f * k) * pulse, 20.f + 90.f * k);
+    const glm::vec3 lit = glm::mix(violet, paleViolet, 0.35f * k);
+    if (const PropCharge* q = isProp(p) ? propCharge(p, false) : nullptr)
+    {
+        emissive::lancePropLight(static_cast<int>(q - st().props), at, lit, (0.2f + 1.1f * k) * pulse, 20.f + 90.f * k);
+    }
+    else
+    {
+        emissive::lanceChargeLight(p, hand, at, lit, (0.2f + 1.1f * k) * pulse, 20.f + 90.f * k);
+    }
     if (!particles::enabled())
     {
         return;
@@ -356,12 +416,25 @@ void parse()
     const int   hand    = MSG_ReadByte();
     const int   state   = MSG_ReadByte();
     const float seconds = static_cast<float>(MSG_ReadByte()) / 50.f;
-    if (p < 1 || p > MAX_SCOREBOARD || hand < 0 || hand > 1)
+    if (p < 1 || hand < 0 || hand > 1)
     {
         return;
     }
-    Charge& c = st().of[p][hand];
+    PropCharge* const q = isProp(p) ? propCharge(p, true) : nullptr; // (an armed humanoid's Lance)
+    if (!q && (isProp(p) || p > MAX_SCOREBOARD))
+    {
+        return;
+    }
+    Charge& c = q ? q->c : st().of[p][hand];
     c.seconds = za::max(seconds, 0.02f);
+    if (q)
+    {
+        q->told = cl.time;
+        if (state == 1 && c.charging)
+        {
+            return; // (told again: it goes on)
+        }
+    }
     if (state == 1)
     {
         c.charging = true;
@@ -378,7 +451,7 @@ void parse()
         c.fired = cl.time;
         // Only a completed charge discharges. Use the same hand for every seat and keep the weapon
         // channel clear for the original lightning hit. The hum last tracked the tip, even on a stuck Lance.
-        if (shared.release && p < cl.num_entities && p <= cl.maxclients)
+        if (shared.release && p < cl.num_entities)
         {
             S_MixJoin();
             const channel_t* ch = playing(c, p, hand);
@@ -432,93 +505,121 @@ void shake(int hand, float& kick, float& sideways)
     st().shakeMost = za::max(st().shakeMost, amount);
 }
 
+// Entity `p`'s charge `c` in `hand` this frame, drawn and heard at its Lance as drawn, `drawn()` (null: found nowhere).
+template <typename Drawn>
+static void chargeFrame(Charge& c, int p, int hand, const Drawn& drawn)
+{
+    if (!c.charging && c.level <= 0.f && !c.ch)
+    {
+        c.last = -1.0;
+        return;
+    }
+    const float dt            = c.last >= 0.0 ? za::clamp(static_cast<float>(cl.time - c.last), 0.f, 0.1f) : 0.f;
+    c.last                    = cl.time;
+    const view::ViewEntity* w = drawn();
+    gunfx::Muzzle           m;
+    if (!w || !gunfx::drawnMuzzle(*w, weapons::slotForModel(w->ent.model), m))
+    {
+        // Found nowhere a moment (the frame the hand's Lance became its stuck prop, or came back out:
+        // embedfire): the charge kept, not drawn.
+        if (c.charging && (c.lost < 0.0 || cl.time - c.lost < lostGrace))
+        {
+            if (c.lost < 0.0)
+            {
+                c.lost = cl.time;
+            }
+            return;
+        }
+        // The Lance left the hand (thrown, dropped, holstered, his copy not drawn): nothing to draw it on.
+        c.lost = -1.0;
+        if (c.charging || c.level > 0.f)
+        {
+            debugPrint("gone with the Lance", p, hand, c);
+        }
+        c.charging = false;
+        c.level    = 0.f;
+        stopHum(c, p, hand);
+        return;
+    }
+    c.lost          = -1.0;
+    const float was = c.level;
+    c.level         = c.charging ? za::clamp(static_cast<float>(cl.time - c.start) / c.seconds, 0.f, 1.f)
+                                 : za::max(0.f, c.level - dt / c.fade);
+    // Drawn from the middle crystal's tip as drawn (Tip).
+    const glm::vec3 muzzle = m.at;
+    const int       tip    = tipAt(*w, m.at);
+    if (vr_debug_gunfx.value && c.charging && was <= 0.f && c.level > 0.f && tip >= 0 &&
+        tip < static_cast<int>(shared.rest.size()))
+    {
+        const auto*     hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(w->ent.model)));
+        const glm::vec3 r   = shared.rest[tip] * glm::vec3{hdr->scale[0], hdr->scale[1], hdr->scale[2]} +
+                              glm::vec3{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
+        Con_Printf(
+            "lancecharge: origin at the middle crystal's tip (%s vertex %d, at rest %.2f %.2f %.2f); the muzzle "
+            "anchor %.3f from it\n",
+            w->ent.model->name,
+            tip,
+            r.x,
+            r.y,
+            r.z,
+            glm::distance(muzzle, m.at));
+    }
+    if (c.logFired)
+    {
+        c.logFired = false;
+        Con_Printf("lancecharge: the charge fired ent %d hand %d at %.2f %.2f %.2f\n", p, hand, m.at.x, m.at.y, m.at.z);
+    }
+    if (c.charging && c.level >= 1.f && was < 1.f)
+    {
+        debugPrint("full", p, hand, c);
+    }
+    if (c.level <= 0.f)
+    {
+        stopHum(c, p, hand);
+        return;
+    }
+    const float k = c.level * c.level * (3.f - 2.f * c.level); // (eased in and out)
+    // Your hand's buzz as it charges (lance3): a light one growing with the charge, renewed every 50 ms.
+    if (p == cl.viewentity && c.charging && vr_dw_lance_haptic_charge.value > 0.f && cl.time >= c.buzzNext)
+    {
+        c.buzzNext = cl.time + 0.05;
+        haptics::pulse(hand, 0.06f, za::min(vr_dw_lance_haptic_charge.value, 1.f) * (0.25f + 0.75f * k), 140.f);
+        st().buzzes++;
+    }
+    look(c, p, hand, m.at, k, c.charging && c.level >= 1.f, dt);
+    hum(c, p, hand, m.at, k);
+}
+
 void frame(const view::ViewEntity (&own)[2])
 {
-    const int players = za::min(cl.maxclients, MAX_SCOREBOARD);
+    const bool on      = cls.signon == SIGNONS;
+    const int  players = za::min(cl.maxclients, MAX_SCOREBOARD);
     for (int p = 1; p <= players; p++)
     {
         for (int hand = 0; hand < 2; hand++)
         {
-            Charge& c = st().of[p][hand];
-            if (!c.charging && c.level <= 0.f && !c.ch)
-            {
-                c.last = -1.0;
-                continue;
-            }
-            const float dt = c.last >= 0.0 ? za::clamp(static_cast<float>(cl.time - c.last), 0.f, 0.1f) : 0.f;
-            c.last         = cl.time;
-            const view::ViewEntity* w = cls.signon == SIGNONS ? drawnLance(p, hand, own) : nullptr;
-            gunfx::Muzzle           m;
-            if (!w || !gunfx::drawnMuzzle(*w, weapons::slotForModel(w->ent.model), m))
-            {
-                // Found nowhere a moment (the frame the hand's Lance became its stuck prop, or came back out:
-                // embedfire): the charge kept, not drawn.
-                if (c.charging && (c.lost < 0.0 || cl.time - c.lost < lostGrace))
-                {
-                    if (c.lost < 0.0)
-                    {
-                        c.lost = cl.time;
-                    }
-                    continue;
-                }
-                // The Lance left the hand (thrown, dropped, holstered, his copy not drawn): nothing to draw it on.
-                c.lost = -1.0;
-                if (c.charging || c.level > 0.f)
-                {
-                    debugPrint("gone with the Lance", p, hand, c);
-                }
-                c.charging = false;
-                c.level    = 0.f;
-                stopHum(c, p, hand);
-                continue;
-            }
-            c.lost          = -1.0;
-            const float was = c.level;
-            c.level         = c.charging ? za::clamp(static_cast<float>(cl.time - c.start) / c.seconds, 0.f, 1.f)
-                                         : za::max(0.f, c.level - dt / c.fade);
-            // Drawn from the middle crystal's tip as drawn (Tip).
-            const glm::vec3 muzzle = m.at;
-            const int       tip    = tipAt(*w, m.at);
-            if (vr_debug_gunfx.value && c.charging && was <= 0.f && c.level > 0.f && tip >= 0 &&
-                tip < static_cast<int>(shared.rest.size()))
-            {
-                const auto* hdr   = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(w->ent.model)));
-                const glm::vec3 r = shared.rest[tip] * glm::vec3{hdr->scale[0], hdr->scale[1], hdr->scale[2]} +
-                                    glm::vec3{hdr->scale_origin[0], hdr->scale_origin[1], hdr->scale_origin[2]};
-                Con_Printf(
-                    "lancecharge: origin at the middle crystal's tip (%s vertex %d, at rest %.2f %.2f %.2f); the muzzle "
-                    "anchor %.3f from it\n",
-                    w->ent.model->name,
-                    tip,
-                    r.x,
-                    r.y,
-                    r.z,
-                    glm::distance(muzzle, m.at));
-            }
-            if (c.logFired)
-            {
-                c.logFired = false;
-                Con_Printf("lancecharge: the charge fired ent %d hand %d at %.2f %.2f %.2f\n", p, hand, m.at.x, m.at.y, m.at.z);
-            }
-            if (c.charging && c.level >= 1.f && was < 1.f)
-            {
-                debugPrint("full", p, hand, c);
-            }
-            if (c.level <= 0.f)
-            {
-                stopHum(c, p, hand);
-                continue;
-            }
-            const float k = c.level * c.level * (3.f - 2.f * c.level); // (eased in and out)
-            // Your hand's buzz as it charges (lance3): a light one growing with the charge, renewed every 50 ms.
-            if (p == cl.viewentity && c.charging && vr_dw_lance_haptic_charge.value > 0.f && cl.time >= c.buzzNext)
-            {
-                c.buzzNext = cl.time + 0.05;
-                haptics::pulse(hand, 0.06f, za::min(vr_dw_lance_haptic_charge.value, 1.f) * (0.25f + 0.75f * k), 140.f);
-                st().buzzes++;
-            }
-            look(c, p, hand, m.at, k, c.charging && c.level >= 1.f, dt);
-            hum(c, p, hand, m.at, k);
+            chargeFrame(st().of[p][hand], p, hand, [&] { return on ? drawnLance(p, hand, own) : nullptr; });
+        }
+    }
+    // The armed humanoids': told by the server as they go on; no longer (hurt, its target lost, dropped, dead), let go.
+    for (PropCharge& q : st().props)
+    {
+        if (q.ent == 0)
+        {
+            continue;
+        }
+        Charge&      c     = q.c;
+        const double since = cl.time - q.told;
+        if (c.charging && (since > propTold || since < 0.0))
+        {
+            c.charging = false;
+            c.fade     = za::max(vr_dw_lance_charge_fade.value, 0.02f);
+            debugPrint("let go short", q.ent, HAND_MAIN, c);
+        }
+        chargeFrame(c, q.ent, HAND_MAIN, [&] { return on ? propLance(q.ent) : nullptr; });
+        if (!c.charging && c.level <= 0.f && !c.ch && (since > propKept || since < 0.0))
+        {
+            q = PropCharge{};
         }
     }
 }
@@ -532,7 +633,7 @@ float beamLife(int ent)
         return quakeBeamLife;
     }
     const qmodel_t* m = nullptr;
-    if (e > MAX_SCOREBOARD || e > cl.maxclients)
+    if (e > MAX_SCOREBOARD || isProp(e))
     {
         m = cl_entities[e].model; // (an armed grunt's Lance prop)
     }
@@ -566,10 +667,10 @@ float beamLife(int ent)
 
 bool boltStart(int ent, int hand, const glm::vec3& muzzle, glm::vec3& out)
 {
-    if (ent > cl.maxclients && ent < cl.num_entities)
+    if (isProp(ent) && ent < cl.num_entities)
     {
         // A prop's bolt (embedfire): the Lance stuck in a body that your hand holds and fires (QC vr_propfire.qc), from
-        // its tip as drawn. (Not an armed grunt's: its gun is drawn by its arms, away from its entity.)
+        // its tip as drawn.
         for (int h = 0; h < 2; h++)
         {
             if (axestick::heldEnt(h) != ent)
@@ -598,9 +699,20 @@ bool boltStart(int ent, int hand, const glm::vec3& muzzle, glm::vec3& out)
             }
             return true;
         }
+        if (propCharge(ent, false))
+        {
+            // An armed humanoid's Lance, fired: from the tip its charge gathered at.
+            const view::ViewEntity* w = propLance(ent);
+            gunfx::Muzzle           m;
+            if (w && gunfx::drawnMuzzle(*w, weapons::slotForModel(w->ent.model), m) && tipAt(*w, m.at) >= 0)
+            {
+                out = m.at;
+                return true;
+            }
+        }
         return false;
     }
-    if (ent < 1 || ent > MAX_SCOREBOARD || ent > cl.maxclients || hand < 0 || hand > 1)
+    if (ent < 1 || ent > MAX_SCOREBOARD || isProp(ent) || hand < 0 || hand > 1)
     {
         return false;
     }
@@ -648,6 +760,11 @@ void clear()
             st().of[p][hand]      = Charge{};
             st().boltLog[p][hand] = false;
         }
+    }
+    for (PropCharge& q : st().props)
+    {
+        stopHum(q.c, q.ent, HAND_MAIN);
+        q = PropCharge{};
     }
 }
 

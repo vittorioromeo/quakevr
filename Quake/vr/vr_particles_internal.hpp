@@ -206,7 +206,7 @@ inline void setColor(Particle& p, int index, float alpha255)
 inline const glm::vec3 scragGreen{0.45f, 1.f, 0.2f};
 inline const glm::vec3 knightOrange{1.f, 0.52f, 0.16f};
 inline const glm::vec3 vorePurple{0.95f, 0.4f, 0.9f};
-extern glm::vec3       lastMistOrg; // the last clouds' place and time
+extern glm::vec4       lastMistOrg; // the last clouds' place, their size (w) and their time
 extern double          lastMistTime;
 
 // vr_particles.cpp
@@ -220,7 +220,7 @@ void soak(Particle& p, float lifeMult = 1.f); // (vr_particles_blood.cpp)
 [[nodiscard]] float nearBloodKeep(const glm::vec3& org);
 // ... a drop at org made or not by that share (always made when it is 1: no random number taken).
 [[nodiscard]] bool nearBloodMade(const glm::vec3& org);
-void               blood(const glm::vec3& org, const glm::vec3& dir, int count);
+void               blood(const glm::vec3& org, const glm::vec3& dir, int count, int mistCount);
 // The blood emitters (vr_blood_emitters' tally by emitter; vr_particles_blood.cpp).
 enum class BloodFrom
 {
@@ -271,7 +271,8 @@ void teleportSplash(const glm::vec3& org);
 [[nodiscard]] bool  surfaceAbove(const glm::vec3& p, float range, glm::vec3& out);
 [[nodiscard]] float shadeAt(const glm::vec3& org);
 void mist(const glm::vec3& org, const glm::vec3& dir, int count, bool wet = false); // the gore's blood mist
-void splash(const glm::vec3& org, const glm::vec3& dir, int count);
+[[nodiscard]] float     mistScale(int count); // ... how big a bleed of `count` makes it, of the usual
+void                    splash(const glm::vec3& org, const glm::vec3& dir, int count);
 [[nodiscard]] int       underwaterExplosion(const glm::vec3& org, glm::vec3& surface);
 [[nodiscard]] float     someOf(float n);
 void                    adStreamFire(const glm::vec3& org, const glm::vec3& dir, int count, bool poison);

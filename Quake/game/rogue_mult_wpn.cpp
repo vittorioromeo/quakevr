@@ -9,6 +9,7 @@
 #include "decls/vr_mg3_supershambler.h"
 #include "decls/vr_util.h"
 #include "decls/weapons.h"
+#include "vr_gibblast.h"
 #include "gview/rogue_mult_wpn.h"
 #include "game_fields.h"
 #include "game_ent.h"
@@ -219,6 +220,7 @@ void MultiGrenadeTouch ()
 			// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 			qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
 			// MiniGrenadeExplode();
+			const gibblast::DirectScope directHit (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())));
 			qc::MiniGrenadeExplode ();
 			// return;
 			return;
@@ -227,6 +229,7 @@ void MultiGrenadeTouch ()
 		if (QCPP_SEQ (E (E (G->self)->owner)->classname, qstr::player))
 		{
 			// GrenadeExplode();
+			const gibblast::DirectScope directHit (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())));
 			qc::GrenadeExplode ();
 			// return;
 			return;

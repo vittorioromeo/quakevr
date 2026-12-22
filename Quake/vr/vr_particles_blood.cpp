@@ -22,6 +22,7 @@
 #include "vr_water.hpp"
 #include "vr_particles_internal.hpp"
 #include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_blood.hpp"
 #include "tunables/vr_tunables_gore.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
@@ -133,11 +134,27 @@ void soak(Particle& p, float lifeMult)
     p.plink  = false;
 }
 
-void blood(const glm::vec3& org, const glm::vec3& dir, int count)
+// Blood Speed and Blood Size (vr_blood_speed, vr_blood_size) on a drop just set up.
+void tuneBlood(Particle& p)
+{
+    const float size = za::clamp(vr_blood_size.value, 0.1f, 4.f);
+    p.vel *= za::clamp(vr_blood_speed.value, 0.f, 4.f);
+    p.scale *= size;
+    p.grow *= size;
+}
+
+// Whether one of the drops made singly (the streams', the gore's) is, by vr_blood_amount.
+[[nodiscard]] bool bloodAmountMade()
+{
+    return vr_blood_amount.value >= 1.f || vrand::range(rng, 0.f, 1.f) < vr_blood_amount.value;
+}
+
+// `count` its drops, `mistCount` how big a hit it is for its mist (vr_blood_amount is not the mist's).
+void blood(const glm::vec3& org, const glm::vec3& dir, int count, int mistCount)
 {
     const BloodTally tally{BloodFrom::Hit}; // (vr_blood_tally)
     const bool       wet = water::bloodInLiquid(org);
-    mist(org, dir, count, wet);
+    mist(org, dir, mistCount, wet);
     const float     dLen  = glm::length(dir);
     const glm::vec3 dWay  = dLen > 1e-3f ? dir / dLen : glm::vec3{0.f, 0.f, 0.4f};
     const float     shade = shadeAt(org);
@@ -163,6 +180,7 @@ void blood(const glm::vec3& org, const glm::vec3& dir, int count)
         p.org            = org + inBox(2.f);
         p.vel            = dWay * vrand::range(rng, 45.f, 135.f) + onSphere() * vrand::range(rng, 18.f, 68.f) +
                            glm::vec3{0.f, 0.f, vrand::range(rng, 8.f, 45.f)};
+        tuneBlood(p);
         if (wet)
         {
             soak(p);
@@ -188,6 +206,7 @@ void blood(const glm::vec3& org, const glm::vec3& dir, int count)
         p.org            = org + inBox(1.8f);
         p.vel            = dWay * vrand::range(rng, 60.f, 175.f) + onSphere() * vrand::range(rng, 22.f, 82.f) +
                            glm::vec3{0.f, 0.f, vrand::range(rng, 15.f, 65.f)};
+        tuneBlood(p);
         if (wet)
         {
             soak(p, 0.6f);
@@ -201,7 +220,7 @@ void blood(const glm::vec3& org, const glm::vec3& dir, int count)
         p.cell = CellBloodMist;
         setColor(p, 225, 38);
         p.die   = cl.time + 2.0;
-        p.scale = vrand::range(rng, 1.1f, 2.4f) * 15.f;
+        p.scale = vrand::range(rng, 1.1f, 2.4f) * 15.f * mistScale(mistCount);
         p.acc   = gravity(-0.03f);
         p.type  = TxSmoke;
         p.org   = org + glm::vec3{vrand::range(rng, -8, 8), vrand::range(rng, -8, 8), vrand::range(rng, -8, 8)};
@@ -240,6 +259,7 @@ void bloodTrail(const glm::vec3& org, const glm::vec3& dir, int count, BloodFrom
         p.acc            = gravity(0.35f);
         p.org            = org + inBox(1.5f);
         p.vel            = dir * vrand::range(rng, 0.f, 18.f) + inBox(6.f);
+        tuneBlood(p);
         if (wet)
         {
             soak(p);
@@ -267,6 +287,7 @@ void bloodTrail(const glm::vec3& org, const glm::vec3& dir, int count, BloodFrom
         p.org            = org + inBox(3.f);
         p.vel = dir * vrand::range(rng, 0.f, 30.f) +
                 glm::vec3{vrand::range(rng, -12.f, 12.f), vrand::range(rng, -12.f, 12.f), vrand::range(rng, -6.f, 16.f)};
+        tuneBlood(p);
     });
 }
 
@@ -433,7 +454,7 @@ void bloodMist(const glm::vec3& org, const glm::vec3& dir, int count)
 
 namespace
 {
-glm::vec3 lastBurstOrg{0.f}; // the last burst's place and time (bloodMistBurst)
+glm::vec4 lastBurstOrg{0.f}; // the last burst's place, its size (w) and its time (bloodMistBurst)
 double    lastBurstTime = -1.0;
 } // namespace
 
@@ -447,16 +468,28 @@ void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity,
     }
     // One blow's bursts in one place are one cloud (a body gibbed by a blast sends the blast's and the gib's): big
     // faint quads, each of them laid over the others for seconds.
-    if (cl.time >= lastBurstTime && cl.time - lastBurstTime < 0.08 && glm::distance(org, lastBurstOrg) < 40.f)
+    // (A small gib's little puff never stands for the big one after it.)
+    const float scale = za::clamp(intensity, 0.35f, 2.2f);
+    if (cl.time >= lastBurstTime && cl.time - lastBurstTime < 0.08 &&
+        glm::distance(org, glm::vec3{lastBurstOrg}) < 40.f && scale < lastBurstOrg.w * 1.5f)
     {
         return;
     }
-    lastBurstTime         = cl.time;
-    lastBurstOrg          = org;
-    const bool      wet   = water::bloodInLiquid(org);
-    const float     scale = za::clamp(intensity, 0.35f, 2.2f);
-    const float     size  = za::max(0.2f, vr_gore_mist_size.value) * za::clamp(vr_gore_mist_haze_size.value, 0.2f, 4.f);
-    const float     lifeMult  = za::clamp(vr_gore_mist_haze_life.value, 0.1f, 4.f);
+    lastBurstTime  = cl.time;
+    lastBurstOrg   = glm::vec4{org, scale};
+    const bool wet = water::bloodInLiquid(org);
+    // A small gib's, a brain chunk's or a stump's (scale under 0.7) is as much smaller, and sooner gone; a blast's and
+    // a gibbing's bigger and longer (vr_gore_mist_blast_size, vr_gore_mist_blast_life).
+    const bool      small = scale < 0.7f;
+    const float     puff  = small ? scale : za::sqrt(scale);
+    const bool      blast = radial && !small;
+    const float     size = za::max(0.2f, vr_gore_mist_size.value) * za::clamp(vr_gore_mist_haze_size.value, 0.2f, 4.f) *
+                           (blast ? za::clamp(vr_gore_mist_blast_size.value, 0.2f, 4.f) : 1.f);
+    const float     spreading = size * (small ? scale : 1.f);
+    const float     lifeMult  = za::clamp(vr_gore_mist_haze_life.value, 0.1f, 4.f) *
+                                (blast   ? za::clamp(vr_gore_mist_blast_life.value, 0.2f, 4.f)
+                                 : small ? 0.6f
+                                         : 1.f);
     const float     dropsMult = za::clamp(vr_gore_mist_haze_drops.value, 0.f, 4.f);
     const float     dark      = za::clamp(vr_gore_mist_dark.value, 0.f, 1.f);
     const float     shade     = shadeAt(org);
@@ -477,8 +510,8 @@ void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity,
         const float life  = vrand::range(rng, 2.2f, 3.6f) * lifeMult * (wet ? 1.6f : 1.f);
         p.fade            = -alpha / life;
         p.die             = cl.time + life;
-        p.scale           = vrand::range(rng, 16.f, 28.f) * size * za::sqrt(scale);
-        p.grow            = vrand::range(rng, 18.f, 32.f) * size;
+        p.scale           = vrand::range(rng, 16.f, 28.f) * size * puff;
+        p.grow            = vrand::range(rng, 18.f, 32.f) * spreading;
         p.drag            = wet ? 3.5f : 2.3f;
         p.spin            = vrand::range(rng, -0.55f, 0.55f);
         p.acc             = glm::vec3{0.f, 0.f, -5.f * p.drag};
@@ -500,8 +533,8 @@ void bloodMistBurst(const glm::vec3& org, const glm::vec3& dir, float intensity,
         const float life  = vrand::range(rng, 3.8f, 5.8f) * lifeMult * (wet ? 1.5f : 1.f);
         p.fade            = -alpha / life;
         p.die             = cl.time + life;
-        p.scale           = vrand::range(rng, 28.f, 46.f) * size * za::sqrt(scale);
-        p.grow            = vrand::range(rng, 14.f, 24.f) * size;
+        p.scale           = vrand::range(rng, 28.f, 46.f) * size * puff;
+        p.grow            = vrand::range(rng, 14.f, 24.f) * spreading;
         p.drag            = wet ? 3.f : 1.5f;
         p.spin            = vrand::range(rng, -0.3f, 0.3f);
         p.acc             = glm::vec3{0.f, 0.f, -3.f * p.drag};
@@ -562,7 +595,7 @@ void bloodDrip(const glm::vec3& org, float fall, float floorZ, float size, const
 void bloodSpecks(const glm::vec3& org, const glm::vec3& normal, int count, const glm::vec3& color, float alpha)
 {
     const BloodTally tally{BloodFrom::Specks}; // (vr_blood_tally)
-    if (!vr_particles.value || !ensureAtlas() || !nearBloodMade(org))
+    if (!vr_particles.value || !bloodAmountMade() || !ensureAtlas() || !nearBloodMade(org))
     {
         return;
     }
@@ -580,6 +613,7 @@ void bloodSpecks(const glm::vec3& org, const glm::vec3& normal, int count, const
                         normal * vrand::range(rng, 25.f, 50.f);
         p.die         = cl.time + vrand::range(rng, 0.15f, 0.3f);
         p.floor       = org.z - 0.5f;
+        tuneBlood(p);
         pool.pushBack(p);
     }
 }
@@ -587,7 +621,7 @@ void bloodSpecks(const glm::vec3& org, const glm::vec3& normal, int count, const
 void bloodDroplet(const glm::vec3& org, const glm::vec3& vel, float size, float life, const glm::vec3& color, float floorZ, bool wet)
 {
     const BloodTally tally{BloodFrom::Droplet}; // (vr_blood_tally)
-    if (!vr_particles.value || pool.size() >= maxParticles || !ensureAtlas() || !nearBloodMade(org))
+    if (!vr_particles.value || pool.size() >= maxParticles || !bloodAmountMade() || !ensureAtlas() || !nearBloodMade(org))
     {
         return;
     }
@@ -606,6 +640,7 @@ void bloodDroplet(const glm::vec3& org, const glm::vec3& vel, float size, float 
     p.vel      = vel;
     p.die      = cl.time + life;
     p.floor    = floorZ;
+    tuneBlood(p);
     if (wet)
     {
         soak(p);

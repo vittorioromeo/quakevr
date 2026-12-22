@@ -127,7 +127,7 @@ float VR_AG_RagFireInterval (int g_, int p, float first)
 	const FnFrame frame (fnum::VR_AG_RagFireInterval);
 	float rate, iv, fr;
 	rate = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_rate));
-	if (first == 0.0f && qc::VR_AG_Class (E (p)->weapon) == 4.0f && (int)(E (g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
+	if (first == 0.0f && qc::VR_AG_FireClass (Ent (p)) == 4.0f && (int)(E (g_)->vr_ag_rf_shots + 1.0f) % 5 != 0)
 	{
 		iv = qc::VR_AG_FireInterval (game::self (), Ent (p));
 		if (iv <= 0.0f)
@@ -391,10 +391,14 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// ragfire2 (night): empty, it reloads lying (the super shotgun's, the launchers' one or two rounds: they fired once
 	// a knockdown before): its clip filled from its reserve as its shot comes due, the shot one reload time on
 	// (VR_AG_ReloadTime, the standing one's, times vr_agrunt_ragfire_reload; 0: never lying, as before).
-	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < 1.0f)
+	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < qc::VR_AG_ShotRounds (p))
 	{
 		const float rl = RagReload (g_, p); // (knocked down with it empty)
 		g_.set (&qfields::vr_ag_rf_next, G->time + (rl >= 0.0f ? rl : 0.5f)); // (nothing to load: looked at again later)
+		return;
+	}
+	if (!qc::VR_AG_LanceCharge (p)) // (Dwell's Crystal Lance: charged first)
+	{
 		return;
 	}
 	// if(ang > cvar_hget(cvarh_vr_agrunt_ragfire_cone))
@@ -521,7 +525,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	F (OFS_RETURN) = qc::VR_AG_RagFireInterval (g_.ofs (), p.ofs (), 0.0f);
 	g_.set (&qfields::vr_ag_rf_next, G->time + F (OFS_RETURN));
 	// (ragfire2 night: emptied, it reloads at once, lying: its next shot the reload time on if that is longer)
-	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < 1.0f)
+	if (!E (p)->vr_ag_native && E (E (p)->weaponinst)->wi_clip < qc::VR_AG_ShotRounds (p))
 	{
 		const float rl = RagReload (g_, p);
 		if (rl >= 0.0f)

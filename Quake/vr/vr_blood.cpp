@@ -7,6 +7,7 @@
 #include "cvar_type.h"
 #include "vr_geom.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
+#include "cvars/vr_cvars_blood.hpp"
 #include "vr_mem.hpp"
 #include "vr_seat.hpp"
 #include "tunables/vr_tunables_flat.hpp"

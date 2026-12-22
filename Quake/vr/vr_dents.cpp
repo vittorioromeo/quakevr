@@ -620,7 +620,8 @@ void struck(const entity_t*           e,
             const glm::vec3&          n,
             const glm::vec3&          way,
             int                       kind,
-            float                     amount)
+            float                     amount,
+            float                     scale)
 {
     if (!vr_gore_dents.value || !e || !e->model || tris.size() < 3)
     {
@@ -674,8 +675,10 @@ void struck(const entity_t*           e,
     const glm::vec3  restN  = outward(ra, rb, rc);
     const glm::vec3  point  = a * bary.x + b * bary.y + c * bary.z;
 
-    const Size s = sizeOf(kind, amount);
-    Dent       d;
+    Size s = sizeOf(kind, amount);
+    s.r *= scale;
+    s.depth *= scale;
+    Dent d;
     d.c       = ra * bary.x + rb * bary.y + rc * bary.z;
     d.r       = s.r;
     d.n       = restN;
@@ -695,7 +698,7 @@ void struck(const entity_t*           e,
     {
         d.rmax = thick * blastThickShare;
     }
-    d.rmax  = za::max(d.rmax, 1.5f);
+    d.rmax  = za::max(d.rmax * scale, 1.5f);
     d.r     = za::min(d.r, d.rmax);
     d.depth = za::min(s.depth, d.r * maxDepthShare);
     if (thick < 1e29f)
