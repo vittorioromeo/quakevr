@@ -1128,6 +1128,9 @@ static void Host_Loadgame_f (void)
 			if (!Modlist_IsInstalled (com_token))
 			{
 				Con_Printf ("ERROR: mod \"%s\" is not installed.\n", com_token);
+				VR_HeapFree (start); // QVR: the text freed and the plaque taken down, as by the other refusals
+				start = NULL;
+				if (local) local->endLoading (); // QVR: local plaque
 				return;
 			}
 			COM_SwitchGame (com_token);
