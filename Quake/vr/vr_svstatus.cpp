@@ -101,7 +101,7 @@ bool arenaRuns()
     return {nav::geometryBytes(), box3d::meshBytes(), static_cast<za::SizeT>(Host_SaveBufferBytes()), countEdicts().bytes};
 }
 
-int freeSlots()
+[[nodiscard]] int freeSlots()
 {
     int n = 0;
     for (int i = 0; sv.active && svs.clients && i < svs.maxclients; i++)

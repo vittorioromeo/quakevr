@@ -1014,12 +1014,14 @@ void printProcess()
                static_cast<double>(swapped) / 1024.0);
     #if defined(__ANDROID__) || (defined(__GLIBC__) && (__GLIBC__ > 2 || __GLIBC_MINOR__ >= 33))
         #if defined(__ANDROID__)
-    const struct mallinfo heap = mallinfo();
+    const struct mallinfo heap  = mallinfo();
+    const auto            inUse = heap.uordblks; // (bionic's: every block; its hblkhd is all that is mapped, these too)
         #else
-    const struct mallinfo2 heap = mallinfo2();
+    const struct mallinfo2 heap  = mallinfo2();
+    const auto             inUse = heap.uordblks + heap.hblkhd; // (glibc's large blocks, mapped, are counted apart)
         #endif
     Con_Printf("  RAM   allocator: %.1f MB in use, %.1f MB free but held\n",
-               static_cast<double>(heap.uordblks + heap.hblkhd) / 1048576.0,
+               static_cast<double>(inUse) / 1048576.0,
                static_cast<double>(heap.fordblks) / 1048576.0);
     #endif
 }
