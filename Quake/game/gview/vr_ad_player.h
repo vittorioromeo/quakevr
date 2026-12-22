@@ -37,7 +37,7 @@ struct qgv_vr_ad_player
 	int _1476[593];
 	float cvarh_vr_climb_ladders; // 2069
 	int _2070[497];
-	float cvarh_vr_flat_ladder; // 2567
+	game::PrefHandle cvarh_vr_flat_ladder; // 2567
 	int _2568[1701];
 	float vr_ad_data; // 4269
 	int _4270[11];

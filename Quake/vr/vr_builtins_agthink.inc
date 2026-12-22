@@ -31,7 +31,7 @@ struct AgtBind
     bool               ok{false};
 #define AGT_DECL_FIELD(n)  int fo_##n{-1};
 #define AGT_DECL_GLOBAL(n) float* g_##n{nullptr};
-#define AGT_DECL_CVAR(n)   AgpCvar cv_##n;
+#define AGT_DECL_CVAR(n)   const cvar_t* cv_##n{nullptr};
     AGT_FIELDS(AGT_DECL_FIELD)
     AGT_GLOBALS(AGT_DECL_GLOBAL)
     AGT_CVARS(AGT_DECL_CVAR)
@@ -69,22 +69,22 @@ AgtBind agt; // seat-shared: the server VM's bindings ((the server's VM: the mai
     {                                       \
         missing("global", #n);              \
     }
-#define AGT_BIND_CVAR(n)                                           \
-    {                                                              \
-        const cvar_t* v = Cvar_FindVar(#n);                        \
-        if (!v)                                                    \
-        {                                                          \
-            v = tunableFind(#n);                                   \
-        }                                                          \
-        if (!v)                                                    \
-        {                                                          \
-            v = localeffects::dedicatedClientCvar(#n);             \
-        }                                                          \
-        if (!v)                                                    \
-        {                                                          \
-            missing("cvar", #n);                                   \
-        }                                                          \
-        agt.cv_##n = AgpCvar{v, v ? clientprefs::indexOf(v) : -1}; \
+#define AGT_BIND_CVAR(n)                               \
+    {                                                  \
+        const cvar_t* v = Cvar_FindVar(#n);            \
+        if (!v)                                        \
+        {                                              \
+            v = tunableFind(#n);                       \
+        }                                              \
+        if (!v)                                        \
+        {                                              \
+            v = localeffects::dedicatedClientCvar(#n); \
+        }                                              \
+        if (!v)                                        \
+        {                                              \
+            missing("cvar", #n);                       \
+        }                                              \
+        agt.cv_##n = v;                                \
     }
     AGT_FIELDS(AGT_BIND_FIELD)
     AGT_GLOBALS(AGT_BIND_GLOBAL)

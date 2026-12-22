@@ -5321,28 +5321,27 @@ def weapons_held(s, srv, ea, eb, keeper, dropper, label, need=5, tries=30):
         "the server's main-hand weapons (%s, %s) by report: %s" % (name[keeper], name[dropper], seen[-12:]))
 
 
-def prefs_qc(srv, self_ent, other_ent, name):
-    """The server's QC read of preference `name` (cvar_hget) with self and other those entities -> its value."""
+def prefs_of(srv, ent, name):
+    """The server's read of preference `name` for the player entity `ent` (clientprefs::of, bi::clientpref) -> its value."""
     since = srv.mark()
-    srv.cmd("vr_mp_prefs_qc %d %d %s" % (self_ent, other_ent, name))
-    _, l = srv.wait(r"^mp_prefs_qc: self=%d other=%d " % (self_ent, other_ent), 10, since, "the server's QC read")
+    srv.cmd("vr_mp_prefs_of %d %s" % (ent, name))
+    _, l = srv.wait(r"^mp_prefs_of: ent=%d " % ent, 10, since, "the server's read")
     return float(fields(l)["value"])
 
 
-def prefs_qc_checks(s, srv, ea, eb):
-    """(Review 2026-11-18, finding 13) cvar_hget's player: self when he is one, else other. A (Sticky, 1) and B (the
-    server's Hold, 0) have theirs; an empty slot's player entity has none (as a bot, or a player whose have not come):
-    with self that one and other A, the server's own -- A's no longer (self's fall-through to other)."""
+def prefs_of_checks(s, srv, ea, eb):
+    """Whose preference: A (Sticky, 1) and B (the server's Hold, 0) have theirs; an empty slot's player entity has none (as
+    a bot, or a player whose have not come), and the world is no player: the server's own, never a player's."""
     empty = max(e for e in range(1, 5) if e not in (ea, eb))
     got = {
-        "self A, other B": prefs_qc(srv, ea, eb, "vr_weapon_grip_mode"),
-        "self B, other A": prefs_qc(srv, eb, ea, "vr_weapon_grip_mode"),
-        "self world, other A (a touch: self the item)": prefs_qc(srv, 0, ea, "vr_weapon_grip_mode"),
-        "self a player without preferences (%d), other A" % empty: prefs_qc(srv, empty, ea, "vr_weapon_grip_mode"),
+        "A": prefs_of(srv, ea, "vr_weapon_grip_mode"),
+        "B": prefs_of(srv, eb, "vr_weapon_grip_mode"),
+        "the world": prefs_of(srv, 0, "vr_weapon_grip_mode"),
+        "a player without preferences (%d)" % empty: prefs_of(srv, empty, "vr_weapon_grip_mode"),
     }
-    want = [1.0, 0.0, 1.0, 0.0]
-    s.check("cvar_hget's player: self's own when a player (a player without preferences: the server's, never other's), "
-            "else other's", list(got.values()) == want, "%s (want %s)" % (got, want))
+    want = [1.0, 0.0, 0.0, 0.0]
+    s.check("a preference is the named player's own; without any, or for no player, the server's", list(got.values()) == want,
+            "%s (want %s)" % (got, want))
 
 
 def prefs(s):
@@ -5366,7 +5365,7 @@ def prefs(s):
     s.check("the server has both players' preferences, A's Sticky grip his own, B's the defaults",
             got.get(ea, {}).get("vr_weapon_grip_mode") == 1.0 and got.get(eb, {}).get("has") == 1 and
             "vr_weapon_grip_mode" not in got.get(eb, {}), "server: %s" % got)
-    prefs_qc_checks(s, srv, ea, eb)
+    prefs_of_checks(s, srv, ea, eb)
     since = a.mark()
     a.cmd("vr_mp_prefs; echo mp_prefs_done")
     n, _ = a.wait(r"mp_prefs_done", 10, since, "A's prefs")
@@ -5400,7 +5399,7 @@ def prefs(s):
         got = prefs_report(s, srv)
         if got.get(eb, {}).get("vr_forcegrab_button") == 1.0:
             break
-    fb, fa = prefs_qc(srv, eb, ea, "vr_forcegrab_button"), prefs_qc(srv, ea, eb, "vr_forcegrab_button")
+    fb, fa = prefs_of(srv, eb, "vr_forcegrab_button"), prefs_of(srv, ea, "vr_forcegrab_button")
     s.check("the force grab's button: B's the grip, A's the trigger",
             got.get(eb, {}).get("vr_forcegrab_button") == 1.0 and fb == 1.0 and fa == 0.0,
             "server: %s, QC: B %s, A %s" % (got, fb, fa))
@@ -5417,7 +5416,7 @@ def prefs(s):
         got = prefs_report(s, srv)
         if got.get(eb, {}).get("vr_grapple_haptics") == 0.25:
             break
-    hb, ha = prefs_qc(srv, eb, ea, "vr_grapple_haptics"), prefs_qc(srv, ea, eb, "vr_grapple_haptics")
+    hb, ha = prefs_of(srv, eb, "vr_grapple_haptics"), prefs_of(srv, ea, "vr_grapple_haptics")
     s.check("the grapple's haptics are each player's own (the server's QC read: B 0.25, A the default 1)",
             hb == 0.25 and ha == 1.0, "B %s, A %s; the server's B: %s" % (hb, ha, got.get(eb)))
 
@@ -5426,21 +5425,22 @@ def prefs(s):
     # super shotgun's break and one-handed dagger off, 3 pouch magazines; A keeps the defaults. vr_reload_mode is the
     # host's rule now (the server's read answers "is no per-player preference").
     own = {"vr_flat_mantle": 0.0, "vr_flat_rope": 0.0, "vr_flat_mantle_reach": 12.0, "vr_reload_ssg_break": 0.0,
-           "vr_flat_1h_dagger": 0.0, "vr_ammo_pouch_mags_max": 3.0}
+           "vr_flat_1h_dagger": 0.0, "vr_ammo_pouch_mags_max": 3.0, "vr_forcegrab_eligible_haptics": 0.0}
     defaults = {"vr_flat_mantle": 1.0, "vr_flat_rope": 1.0, "vr_flat_mantle_reach": 20.0, "vr_reload_ssg_break": 1.0,
-                "vr_flat_1h_dagger": 1.0, "vr_ammo_pouch_mags_max": 6.0}
+                "vr_flat_1h_dagger": 1.0, "vr_ammo_pouch_mags_max": 6.0,
+                "vr_forcegrab_eligible_haptics": 1.0}
     b.cmd("; ".join("%s %g" % kv for kv in own.items()))
     got = {}
     for _ in range(20):  # (a definite end: at most 20 reports)
         got = prefs_report(s, srv)
         if all(got.get(eb, {}).get(k) == v for k, v in own.items()):
             break
-    vb = {k: prefs_qc(srv, eb, ea, k) for k in own}
-    vother = {k: prefs_qc(srv, ea, eb, k) for k in own}
+    vb = {k: prefs_of(srv, eb, k) for k in own}
+    vother = {k: prefs_of(srv, ea, k) for k in own}
     s.check("the flat locomotion and reload hand choices are each player's own (the server's read: B his, A the defaults)",
             vb == own and vother == defaults, "B %s, A %s; the server's B: %s" % (vb, vother, got.get(eb)))
     since = srv.mark()
-    srv.cmd("vr_mp_prefs_qc %d %d vr_reload_mode" % (eb, ea))
+    srv.cmd("vr_mp_prefs_of %d vr_reload_mode" % eb)
     _, l = srv.wait(r"vr_reload_mode is no per-player preference", 10, since, "vr_reload_mode a rule")
     s.check("vr_reload_mode is the host's rule (no per-player preference)", bool(l), l)
 

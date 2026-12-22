@@ -54,7 +54,7 @@ struct qgv_vr_ad_melee
 	float cvarh_vr_flail_rattle; // 2508
 	float cvarh_vr_flail_world; // 2509
 	int _2510[1215];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[610];
 	float vr_flail_damage; // 4336
 	int _4337[450];

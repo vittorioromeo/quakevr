@@ -130,8 +130,8 @@ void pouchMag ()
 	for (const Gun& g : guns)
 	{
 		const float clip = qc::WeaponIdToBaseClipSize (g.wid);
-		const float one = qc::VR_Reload_PouchMagCount (g.wid, clip);
-		const float two = qc::VR_Reload_PouchMagCount (g.wid, clip + 1.0f);
+		const float one = qc::VR_Reload_PouchMagCount (G->world, g.wid, clip);
+		const float two = qc::VR_Reload_PouchMagCount (G->world, g.wid, clip + 1.0f);
 		const int drawn = qvr::pouchitems::roundsPerMag (g.kind);
 		Con_Printf ("sysweap: pouchmag: wid %g clip %g: %g magazine(s) for a clip, %g for one more; drawn %d a magazine\n",
 		            g.wid,
@@ -139,7 +139,7 @@ void pouchMag ()
 		            one,
 		            two,
 		            drawn);
-		ok = ok && one == 1.0f && (two == 2.0f || qbi::cvar_hget (G->cvarh_vr_ammo_pouch_mags_max) < 2.0f) &&
+		ok = ok && one == 1.0f && (two == 2.0f || bi::hostpref (G->cvarh_vr_ammo_pouch_mags_max) < 2.0f) &&
 		     (float)drawn == clip;
 	}
 	check (ok, "pouchmag: a pouch magazine holds the weapon's clip, as the client draws it");

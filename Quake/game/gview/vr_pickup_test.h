@@ -47,7 +47,7 @@ struct qgv_vr_pickup_test
 	int _1453[172];
 	float cvarh_vr_agrunt_grab_speed; // 1625
 	int _1626[1028];
-	float cvarh_vr_forcegrab_mode; // 2654
+	game::PrefHandle cvarh_vr_forcegrab_mode; // 2654
 	int _2655[461];
 	float cvarh_vr_pickup_prop_models; // 3116
 	int _3117[1];

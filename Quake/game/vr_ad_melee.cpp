@@ -3142,7 +3142,7 @@ void AD_MeleeTest (float request, Ent p)
 	// vr_admelee_ok = TRUE;
 	G->vr_admelee_ok = G->TRUE_;
 	// vr_admelee_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-	G->vr_admelee_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+	G->vr_admelee_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 	// cvar_set("vr_weapon_grip_mode", "1"); // (the weapons stay in hands not gripping; as it was again at the end)
 	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 	// t.think = VR_ADMelee_Think;

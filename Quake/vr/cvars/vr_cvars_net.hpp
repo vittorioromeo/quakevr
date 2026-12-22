@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -21,7 +22,7 @@ extern cvar_t vr_net_movebuffer_max;
 extern cvar_t vr_net_permove_skip;
 extern cvar_t vr_net_snapposes;
 extern cvar_t vr_net_cullbroadcast;
-extern cvar_t vr_net_rate;
+extern PrefCvar vr_net_rate;
 extern cvar_t vr_net_rate_max;
 extern cvar_t vr_net_sendhz;
 extern cvar_t vr_net_test_hold;

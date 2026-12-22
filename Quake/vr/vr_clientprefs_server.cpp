@@ -56,13 +56,6 @@ struct Received
 };
 seat::PerConnection<Received, seat::Replication::Authoritative> received{"client preferences"};
 
-// The slot of player edict number `num` whose preferences the server has, or -1.
-[[nodiscard]] int slotWithPrefs(int num)
-{
-    const int slot = progs::clientSlotOfNum(num);
-    return slot >= 0 && received.get(slot).has ? slot : -1;
-}
-
 constexpr float prefMost = 1e9f; // a preference's magnitude at most (none is near it)
 
 // Preference `i`'s default (an older client sends none for one added since).
@@ -221,33 +214,24 @@ void rigFrame_f()
     grip::setPlayerFrame(slot, hand, f);
 }
 
-// "vr_mp_prefs_qc <self> <other> <cvar>": the server's QC read of a preference (cvar_hget: forQc) with self and other
-// those entity numbers ("mp_prefs_qc:", the harness's mp_prefs: a player without preferences -- a bot, a slot whose
-// have not come -- reads the server's, never other's).
-void prefsQc_f()
+// "vr_mp_prefs_of <player> <cvar>": the preference as the server's code reads it for entity `player` ("mp_prefs_of:",
+// the harness's mp_prefs): their own; the server's for a player without any (a bot, one just joined) and for no player.
+void prefsOf_f()
 {
-    if (Cmd_Argc() != 4 || !sv.active)
+    if (Cmd_Argc() != 3 || !sv.active)
     {
-        Con_Printf(
-            "vr_mp_prefs_qc <self> <other> <cvar>: cvar_hget's value of a per-player preference with those self, other\n");
+        Con_Printf("vr_mp_prefs_of <player> <cvar>: a per-player preference as the server reads it for that entity\n");
         return;
     }
-    const cvar_t* var  = Cvar_FindVar(Cmd_Argv(3));
-    const int     pref = indexOf(var);
-    const int     self = Q_atoi(Cmd_Argv(1)), other = Q_atoi(Cmd_Argv(2));
-    if (pref < 0 || self < 0 || other < 0 || self >= sv.qcvm.num_edicts || other >= sv.qcvm.num_edicts)
+    const cvar_t* var = Cvar_FindVar(Cmd_Argv(2));
+    const int     num = Q_atoi(Cmd_Argv(1));
+    if (indexOf(var) < 0 || num < 0 || num >= sv.qcvm.num_edicts)
     {
-        Con_Printf("vr_mp_prefs_qc: %s is no per-player preference, or no such entity\n", Cmd_Argv(3));
+        Con_Printf("vr_mp_prefs_of: %s is no per-player preference, or no such entity\n", Cmd_Argv(2));
         return;
     }
     const progs::ServerVm vm;
-    const int             oldSelf = pr_global_struct->self, oldOther = pr_global_struct->other;
-    pr_global_struct->self  = self * qcvm->edict_size;
-    pr_global_struct->other = other * qcvm->edict_size;
-    const float v           = forQc(pref, var);
-    pr_global_struct->self  = oldSelf;
-    pr_global_struct->other = oldOther;
-    Con_Printf("mp_prefs_qc: self=%d other=%d name=%s value=%g server=%g\n", self, other, var->name, v, var->value);
+    Con_Printf("mp_prefs_of: ent=%d name=%s value=%g server=%g\n", num, var->name, of(*var, EDICT_NUM(num)), var->value);
 }
 
 } // namespace
@@ -323,27 +307,6 @@ float of(const cvar_t& var, const edict_t* player)
     return value(indexOf(&var), &var, player);
 }
 
-float forQc(int pref, const cvar_t* var)
-{
-    if (pref >= 0 && pref < prefCount && sv.active && qcvm == &sv.qcvm)
-    {
-        for (const int e : {pr_global_struct->self, pr_global_struct->other})
-        {
-            const int num  = e / qcvm->edict_size;
-            const int slot = slotWithPrefs(num);
-            if (slot >= 0)
-            {
-                return received.get(slot).values[pref];
-            }
-            if (progs::clientSlotOfNum(num) >= 0)
-            {
-                break; // (self a player -- a bot, one whose preferences have not come: the server's, never other's)
-            }
-        }
-    }
-    return var ? var->value : 0.f;
-}
-
 // Keep the full-precision local sample synchronous. The receiver writes directly
 // to the same per-connection storage as the network command handlers.
 static bool publish(int                          slot,
@@ -373,7 +336,7 @@ void serverCommands()
                                        .printCalibration = mpavatar::calibration::printSlots};
     attach(receiver);
     Cmd_AddCommand("vr_grip_fit_last", gripfit::last_f);
-    Cmd_AddCommand("vr_mp_prefs_qc", prefsQc_f);
+    Cmd_AddCommand("vr_mp_prefs_of", prefsOf_f);
     Cmd_AddCommand_ClientCommand("vr_skewer_load",
                                  []
     {

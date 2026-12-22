@@ -1156,7 +1156,7 @@ void VR_SlotTest_Run ()
 	}
 	qc::VR_Test_Check (float (t2 && t3), qstr::an_unarmed_pouch_grenade_held_a);
 	// VR_HandGrenade_Arm(g, h, "slot test");
-	qc::VR_HandGrenade_Arm (Ent (g_), h, qstr::slot_test);
+	qc::VR_HandGrenade_Arm (G->self, Ent (g_), h, qstr::slot_test);
 	// VR_Test_Check(VR_Hand_Thing(self, h) == g && VR_Hand_Kind(self, h) == VR_HOLD_GRENADE, "armed: the hand's kind a grenade's at once");
 	if (h == G->cVR_OffHand)
 	{

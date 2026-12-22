@@ -602,7 +602,7 @@ void VR_MRT_ParryFrame ()
 				// self = wasGive;
 			}
 			// vr_mrt_grip0 = cvar_hget(cvarh_vr_weapon_grip_mode);
-			G->vr_mrt_grip0 = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+			G->vr_mrt_grip0 = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 			// cvar_set("vr_weapon_grip_mode", "1");
 			bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 			// float d = 0;

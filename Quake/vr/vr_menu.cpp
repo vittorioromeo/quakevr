@@ -2140,7 +2140,7 @@ void onWrapperSet(cvar_t* var)
         {
             Cvar_SetValueQuick(w.off, defaultOf(*w.off) + w.offSign * var->value);
         }
-        else if (vr_handcal_off_mirror.value == 0.f)
+        else if (vr_handcal_off_mirror.ofThisSeat() == 0.f)
         {
             Cvar_SetValueQuick(&vr_handcal_off_mirror, 1.f); // one set for both hands: the off hand mirrors the main one
         }
@@ -2214,19 +2214,19 @@ void onWrapperSet(cvar_t* var)
 void resetHandOffsets()
 {
     for (cvar_t* var :
-         {&vr_handcal_x,
-          &vr_handcal_y,
-          &vr_handcal_z,
-          &vr_handcal_roll,
-          &vr_handcal_off_mirror,
-          &vr_handcal_off_x,
-          &vr_handcal_off_y,
-          &vr_handcal_off_z,
-          &vr_handcal_off_roll,
-          &vr_gunangle,
-          &vr_gunyaw,
-          &vr_offhandpitch,
-          &vr_offhandyaw})
+         za::InitializerList<cvar_t*>{&vr_handcal_x,
+                                      &vr_handcal_y,
+                                      &vr_handcal_z,
+                                      &vr_handcal_roll,
+                                      &vr_handcal_off_mirror,
+                                      &vr_handcal_off_x,
+                                      &vr_handcal_off_y,
+                                      &vr_handcal_off_z,
+                                      &vr_handcal_off_roll,
+                                      &vr_gunangle,
+                                      &vr_gunyaw,
+                                      &vr_offhandpitch,
+                                      &vr_offhandyaw})
     {
         Cvar_SetQuick(var, var->default_string);
     }
@@ -2399,7 +2399,7 @@ void randomAppearance()
         "Randomized: bracers %s, plates %s, pauldrons %s (style %.0f size %.2f), clothes in colour %s, colour %s "
         "(hue %.0f sat %.2f light %.2f), glove thickness %.2f paint %.0f retro %.0f relief %.1f\n",
         vr_body_bracers.value != 0.f ? "on" : "off",
-        vr_player_plates.value != 0.f ? "on" : "off",
+        vr_player_plates.ofThisSeat() != 0.f ? "on" : "off",
         pauldrons ? "on" : "off",
         vr_body_pauldron_style.value,
         vr_body_pauldron_size.value,
@@ -2463,21 +2463,21 @@ void resetHolsters()
         return true;
     }
     for (const cvar_t* kept :
-         {&vr_menu_level,
-          &vr_menu_positions,
-          &vr_setup_pending,
-          &vr_enabled,
-          &vr_xr_runtime,
-          &vr_height_calibration,
-          &vr_floor_offset,
-          &vr_body_arm_length,
-          &vr_body_eye_forward,
-          &vr_body_eye_up,
-          &vr_body_torso_back,
-          &vr_gunangle,
-          &vr_gunyaw,
-          &vr_offhandpitch,
-          &vr_offhandyaw})
+         za::InitializerList<const cvar_t*>{&vr_menu_level,
+                                            &vr_menu_positions,
+                                            &vr_setup_pending,
+                                            &vr_enabled,
+                                            &vr_xr_runtime,
+                                            &vr_height_calibration,
+                                            &vr_floor_offset,
+                                            &vr_body_arm_length,
+                                            &vr_body_eye_forward,
+                                            &vr_body_eye_up,
+                                            &vr_body_torso_back,
+                                            &vr_gunangle,
+                                            &vr_gunyaw,
+                                            &vr_offhandpitch,
+                                            &vr_offhandyaw})
     {
         if (&var == kept)
         {
@@ -3171,7 +3171,7 @@ void applyFolds(int page, za::Vector<Item>& list)
         done[page] = false; // a grip's Fingers choice: its curls or its overlap shown
     }
     if (page == pageIndex(pageHandGunCalibration) && handCalPageOwn >= 0 &&
-        (vr_handcal_off_mirror.value == 0.f ? 1 : 0) != handCalPageOwn)
+        (vr_handcal_off_mirror.ofThisSeat() == 0.f ? 1 : 0) != handCalPageOwn)
     {
         done[page] = false; // the off hand's own sliders shown or not
     }

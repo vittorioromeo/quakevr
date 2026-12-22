@@ -50,7 +50,7 @@ struct qgv_vr_mg3_weapons_test
 	int _3017[583];
 	float cvarh_vr_superaxe_burst_window; // 3600
 	int _3601[124];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[1788];
 	game::Fn SUB_Null; // 5514
 	int _5515[626];

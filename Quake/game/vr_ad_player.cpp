@@ -742,7 +742,7 @@ float VR_AD_LadderManual (Ent p)
 		t0 = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flat_ladder);
+			F (OFS_RETURN) = bi::clientpref (p, G->cvarh_vr_flat_ladder);
 		}
 		return t0 && F (OFS_RETURN);
 	}

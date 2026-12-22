@@ -2280,7 +2280,7 @@ void VR_AGPT_Parry ()
 		if (!QI (G->vr_agpt_gripset))
 		{
 			// vr_agpt_grip0 = cvar_hget(cvarh_vr_weapon_grip_mode);
-			G->vr_agpt_grip0 = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+			G->vr_agpt_grip0 = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 			// vr_agpt_gripset = 1;
 			G->vr_agpt_gripset = 1.0f;
 			// cvar_set("vr_weapon_grip_mode", "1");

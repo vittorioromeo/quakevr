@@ -7,8 +7,10 @@
 
 struct qgv_vr_sysweap_test
 {
-	int _0[1888];
-	float cvarh_vr_ammo_pouch_mags_max; // 1888
+	int _0[30];
+	game::Ent world; // 30
+	int _31[1857];
+	game::PrefHandle cvarh_vr_ammo_pouch_mags_max; // 1888
 };
 
 #endif

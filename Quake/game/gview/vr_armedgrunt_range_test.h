@@ -33,7 +33,7 @@ struct qgv_vr_armedgrunt_range_test
 	int _1703[27];
 	float cvarh_vr_agrunt_saw_start; // 1730
 	int _1731[1994];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[32961];
 	float vr_am_range; // 36687
 	int _36688[46];

@@ -117,7 +117,7 @@ void teleportUp_f()
 
 [[nodiscard]] int mode()
 {
-    return static_cast<int>(vr_teleport_enabled.value);
+    return static_cast<int>(vr_teleport_enabled.ofThisSeat());
 }
 
 // Smooth + Teleport's rule: from the ground only (this machine's server's player, or a remote client's own as his

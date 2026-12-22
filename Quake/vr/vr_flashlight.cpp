@@ -3564,7 +3564,7 @@ void lateGrips()
         const int fg = cl.stats[hand == HAND_MAIN ? protocol::STAT_QVR_FGMAIN : protocol::STAT_QVR_FGOFF] & 3;
         if (st().mode == Mode::Held || st().mode == Mode::OnGun || hand == st().gunHand || !handEmpty(hand) ||
             held::heldEntity(hand) != 0 || (cl.stats[protocol::STAT_QVR_CLIMB] & (1 << hand)) != 0 ||
-            fg >= (vr_forcegrab_button.value != 0.f ? 3 : 2)) // (a grip's own lock: the torch at the hand wins)
+            fg >= (vr_forcegrab_button.ofThisSeat() != 0.f ? 3 : 2)) // (a grip's own lock: the torch at the hand wins)
         {
             end("the game's (a weapon, a hold, a force grab) or the torch taken");
             continue;

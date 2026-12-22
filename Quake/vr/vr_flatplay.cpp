@@ -4533,8 +4533,8 @@ bool oneHandOnly(int h)
         return true;
     }
     const int wid = heldWid(h);
-    return (vr_flat_1h_dagger.value != 0.f && isDagger(h)) ||
-           (vr_flat_1h_axe.value != 0.f && (wid == WID_AXE || wid == WID_SUPERAXE));
+    return (vr_flat_1h_dagger.ofThisSeat() != 0.f && isDagger(h)) ||
+           (vr_flat_1h_axe.ofThisSeat() != 0.f && (wid == WID_AXE || wid == WID_SUPERAXE));
 }
 
 bool freeHandBusy(int holding, int helping)
@@ -7780,7 +7780,7 @@ void status_f()
         "  the game code: reloading %s (R; auto %s), body interactions on, 1, 2 and the wheel cycle (empty hand "
         "included) the weapons collected into the left and right hand, an ammo or health box grabbed with E taken at once.\n",
         vr_flat_reload.value != 0.f ? "at the hip holsters" : "off",
-        vr_flat_autoreload.value != 0.f ? "on" : "off");
+        vr_flat_autoreload.ofThisSeat() != 0.f ? "on" : "off");
     Con_Printf(
         "  the flashlight: worn on the head, out at the start; F lights it and puts it out, and it stays as F left "
         "it (a level change, a saved game).\n");

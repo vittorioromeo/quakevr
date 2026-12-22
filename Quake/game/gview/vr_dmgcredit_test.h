@@ -44,7 +44,7 @@ struct qgv_vr_dmgcredit_test
 	int _1431[844];
 	float cvarh_vr_dmgcredit_test; // 2275
 	int _2276[1449];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[53];
 	float vr_have_lava; // 3779
 	float vr_have_multirockets; // 3780

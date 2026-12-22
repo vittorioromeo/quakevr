@@ -98,7 +98,7 @@ struct qgv_weapons
 	float cvarh_vr_agrunt_melee_dmg_hammer; // 1632
 	float cvarh_vr_agrunt_melee_dmg_sword; // 1633
 	int _1634[255];
-	float cvarh_vr_ammo_switch_empty_hand; // 1889
+	game::PrefHandle cvarh_vr_ammo_switch_empty_hand; // 1889
 	int _1890[242];
 	float cvarh_vr_crowbar_damage; // 2132
 	int _2133[26];
@@ -186,7 +186,7 @@ struct qgv_weapons
 	int _3633[80];
 	float cvarh_vr_walltorch_damage; // 3713
 	int _3714[10];
-	float cvarh_vr_weapon_cycle_mode; // 3724
+	game::PrefHandle cvarh_vr_weapon_cycle_mode; // 3724
 	int _3725[144];
 	game::Ent vr_fire_prop; // 3869
 	int _3870[50];

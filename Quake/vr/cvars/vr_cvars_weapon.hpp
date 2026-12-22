@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -20,8 +21,8 @@ extern cvar_t vr_weapon_catch_handle_leniency;
 extern cvar_t vr_weapon_grab_anywhere;
 extern cvar_t vr_weapon_grab_anywhere_min;
 extern cvar_t vr_weapon_anygrip_mode;
-extern cvar_t vr_weapon_grip_mode;
-extern cvar_t vr_weapon_cycle_mode;
+extern PrefCvar vr_weapon_grip_mode;
+extern PrefCvar vr_weapon_cycle_mode;
 extern cvar_t vr_weapon_hotspot;
 extern cvar_t vr_weapon_holster;
 extern cvar_t vr_weapon_holster_preview;

@@ -134,8 +134,8 @@ struct qgv_vr_embedhold
 	float cvarh_vr_embed_touch_wait; // 2447
 	float cvarh_vr_embed_tug_shake_from; // 2448
 	int _2449[71];
-	float cvarh_vr_flat_1h_axe; // 2520
-	float cvarh_vr_flat_1h_dagger; // 2521
+	game::PrefHandle cvarh_vr_flat_1h_axe; // 2520
+	game::PrefHandle cvarh_vr_flat_1h_dagger; // 2521
 	int _2522[9];
 	float cvarh_vr_flat_embed_arm; // 2531
 	float cvarh_vr_flat_embed_arm_slip; // 2532
@@ -147,7 +147,7 @@ struct qgv_vr_embedhold
 	int _2538[352];
 	float cvarh_vr_knockdown; // 2890
 	int _2891[834];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[2564];
 	float vr_carry_quiet; // 6290
 	int _6291[181];

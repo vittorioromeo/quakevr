@@ -164,7 +164,7 @@ bool stepsUp(const Slide& s)
 
 bool slideOn()
 {
-    return vr_flat_slide.value != 0.f;
+    return vr_flat_slide.ofThisSeat() != 0.f;
 }
 
 

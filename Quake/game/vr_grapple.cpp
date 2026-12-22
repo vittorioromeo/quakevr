@@ -355,7 +355,7 @@ void VR_Grapple_Haptic (Ent self, float xHand, float xDuration, float xFrequency
 		return;
 	}
 	// float k = min(1, max(0, cvar_hget(cvarh_vr_grapple_haptics)));
-	k = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_grapple_haptics)));
+	k = qbi::min_ (1.0f, qbi::max_ (0.0f, bi::clientpref (self, G->cvarh_vr_grapple_haptics)));
 	// if(k > 0 && xAmplitude > 0)
 	if ((k > 0.0f) && (xAmplitude > 0.0f))
 	{
@@ -5351,7 +5351,7 @@ float VR_Grapple_Trigger (Ent h, float xHand)
 		// float o = 1 - xHand;
 		o = 1.0f - xHand;
 		// if((cvar_hget(cvarh_vr_weapon_grip_mode) != 1 && !vr_grip_sticky_test && !VRIsEntHandGrabbingBit(self, xHand)) ||
-		t4 = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode) != 1.0f;
+		t4 = bi::clientpref (self, G->cvarh_vr_weapon_grip_mode) != 1.0f;
 		t4 = (t4 && (!G->vr_grip_sticky_test)) &&
 		     !(((!(!(float)((int)self->vrbits0 & (int)G->FL_CLIENT_))) * (xHand != G->cVR_OffHand)) +
 		       ((!(!(float)((int)self->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (xHand == G->cVR_OffHand)));

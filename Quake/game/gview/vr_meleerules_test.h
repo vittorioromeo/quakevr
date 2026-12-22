@@ -33,7 +33,7 @@ struct qgv_vr_meleerules_test
 	int _2469[633];
 	float cvarh_vr_parry_test_guard; // 3102
 	int _3103[622];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[1487];
 	float vr_parry_count; // 5213
 	game::Ent vr_parry_count_by; // 5214

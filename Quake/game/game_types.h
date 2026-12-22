@@ -18,6 +18,13 @@
 namespace game
 {
 
+// A per-player preference's handle (a global cvarh_<name>; the list: vr_prefs_wire.hpp): how a player holds, reloads,
+// grabs, moves. No qbi::cvar_hget takes it: bi::clientpref (player, handle) reads that player's own choice.
+struct PrefHandle
+{
+	float handle;
+};
+
 using ::qcpp_i; // (game_rt.h's int one, beside this namespace's typed ones below)
 
 // A VM string (string_t: an offset in the progs' string table, or an engine string). Saves keep its text; QuakeC
@@ -266,3 +273,18 @@ static_assert (__is_trivially_constructible (Ent) && __is_trivial (Ent), "Ent: t
 static_assert (__is_trivially_constructible (Fn) && __is_trivial (Fn), "Fn: trivially default-constructible");
 
 } // namespace game
+
+namespace game::bi
+{
+// Preference `h` as `player` chose it: their own when they sent it, else (a bot, one just joined, single player) the
+// server's.
+inline float clientpref (game::Ent player, game::PrefHandle h)
+{
+	return VR_QC_ClientPref (player.ofs (), h.handle);
+}
+// ... this game's own setting, nobody's in particular: what a test puts back, what a map's load goes by.
+inline float hostpref (game::PrefHandle h)
+{
+	return qbi::cvar_hget (h.handle);
+}
+} // namespace game::bi

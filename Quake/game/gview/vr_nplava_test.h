@@ -27,7 +27,7 @@ struct qgv_vr_nplava_test
 	int _2266[1010];
 	float cvarh_vr_reload_mode_npistol; // 3276
 	int _3277[448];
-	float cvarh_vr_weapon_grip_mode; // 3725
+	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[53];
 	float vr_have_lava; // 3779
 	int _3780[4536];

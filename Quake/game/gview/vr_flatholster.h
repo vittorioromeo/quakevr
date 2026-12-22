@@ -39,8 +39,8 @@ struct qgv_vr_flatholster
 	int _654[26];
 	game::Str string_null; // 680
 	int _681[1884];
-	float cvarh_vr_flat_holster_drop_ahead; // 2565
-	float cvarh_vr_flat_holsters; // 2566
+	game::PrefHandle cvarh_vr_flat_holster_drop_ahead; // 2565
+	game::PrefHandle cvarh_vr_flat_holsters; // 2566
 	int _2567[48];
 	float cvarh_vr_flat_unload_volume; // 2615
 	int _2616[11765];

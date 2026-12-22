@@ -9,10 +9,10 @@
 namespace qvr::clientprefs::wire
 {
 
-// The per-player preferences: settings of how a player's own hands and controls work that the server's QC reads (each
-// of them through cvar_hget). Balance stays the server's (server rules: vr_serverrules.cpp, B6); what only his own
-// client reads needs no sending. The list's order is the "vr_prefs" command's: QVR_NET_VERSION changes with it, except
-// for one added at its end (prefCountFirst, below).
+// The per-player preferences: settings of how a player's own hands and controls work that the server's code reads (each
+// by the player's name: bi::clientpref, clientprefs::of; vr_prefcvar.hpp). Balance stays the server's (server rules:
+// vr_serverrules.cpp, B6); what only his own client reads needs no sending. The list's order is the "vr_prefs"
+// command's: QVR_NET_VERSION changes with it, except for one added at its end (prefCountFirst, below).
 inline constexpr const char* prefNames[] = {
     // how he holds the guns (each hand's aim)
     "vr_gunangle",
@@ -75,7 +75,9 @@ inline constexpr const char* prefNames[] = {
     // the force grab: its button, what aims it, how leniently (gripgrab; the server holds the last within its bounds)
     "vr_forcegrab_button",
     "vr_forcegrab_aim",
-    "vr_forcegrab_leniency"};
+    "vr_forcegrab_leniency",
+    // ... its tick as the hand points at something it can pull (guards2: went by the host's for everyone)
+    "vr_forcegrab_eligible_haptics"};
 constexpr int prefCount = static_cast<int>(sizeof(prefNames) / sizeof(prefNames[0]));
 // A preference's place in prefNames by name, at compile time (-1: none).
 [[nodiscard]] constexpr int prefIndex(const char* name)

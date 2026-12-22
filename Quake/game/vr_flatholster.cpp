@@ -266,7 +266,7 @@ void VR_FlatHolster_Drop (Ent self, float hs)
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_angle.y);
 	// vector org = self.origin + v_forward * cvar_hget(cvarh_vr_flat_holster_drop_ahead) + '0 0 8';
 	v0 = self->origin;
-	org = (v0 + (G->v_forward * qbi::cvar_hget (G->cvarh_vr_flat_holster_drop_ahead))) + glm::vec3 (0.0f, 0.0f, 8.0f);
+	org = (v0 + (G->v_forward * bi::clientpref (self, G->cvarh_vr_flat_holster_drop_ahead))) + glm::vec3 (0.0f, 0.0f, 8.0f);
 	// traceline(self.origin + '0 0 8', org, TRUE, self);
 	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 8.0f), org, G->TRUE_, self);
 	// org = trace_endpos - v_forward * 4; // (short of a wall)

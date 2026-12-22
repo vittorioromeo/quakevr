@@ -63,12 +63,12 @@ struct qgv_vr_wpnforcegrab
 	float cvarh_vr_forcegrab_catch_radius; // 2646
 	float cvarh_vr_forcegrab_cone; // 2647
 	float cvarh_vr_forcegrab_distance; // 2648
-	float cvarh_vr_forcegrab_eligible_haptics; // 2649
+	game::PrefHandle cvarh_vr_forcegrab_eligible_haptics; // 2649
 	float cvarh_vr_forcegrab_eligible_particles; // 2650
 	float cvarh_vr_forcegrab_flick_speed; // 2651
 	float cvarh_vr_forcegrab_flick_turn; // 2652
 	float cvarh_vr_forcegrab_miss_speed; // 2653
-	float cvarh_vr_forcegrab_mode; // 2654
+	game::PrefHandle cvarh_vr_forcegrab_mode; // 2654
 	int _2655[1];
 	float cvarh_vr_forcegrab_settle; // 2656
 	float cvarh_vr_forcegrab_speed; // 2657
@@ -88,9 +88,9 @@ struct qgv_vr_wpnforcegrab
 	int _6186[190];
 	game::Fn VR_Carry_Handtouch; // 6376
 	int _6377[81658];
-	float cvarh_vr_forcegrab_button; // 88035
-	float cvarh_vr_forcegrab_aim; // 88036
-	float cvarh_vr_forcegrab_leniency; // 88037
+	game::PrefHandle cvarh_vr_forcegrab_button; // 88035
+	game::PrefHandle cvarh_vr_forcegrab_aim; // 88036
+	game::PrefHandle cvarh_vr_forcegrab_leniency; // 88037
 };
 
 #endif

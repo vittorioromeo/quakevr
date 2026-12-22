@@ -55,7 +55,7 @@ struct qgv_vr_flatgrenade
 	float cvarh_vr_flat_grab_ragdoll_throw; // 2553
 	int _2554[1];
 	float cvarh_vr_flat_grenade; // 2555
-	float cvarh_vr_flat_grenade_arm_mode; // 2556
+	game::PrefHandle cvarh_vr_flat_grenade_arm_mode; // 2556
 	float cvarh_vr_flat_grenade_debug; // 2557
 	float cvarh_vr_flat_grenade_fetch_time; // 2558
 	float cvarh_vr_flat_grenade_speed_max; // 2559

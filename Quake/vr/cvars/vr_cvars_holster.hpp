@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -82,6 +83,6 @@ extern cvar_t vr_holster_size_lupper;
 extern cvar_t vr_holster_size_rupper;
 extern cvar_t vr_holster_size_ammopouch;
 extern cvar_t vr_holster_size_grenadepouch;
-extern cvar_t vr_holster_haptics;
+extern PrefCvar vr_holster_haptics;
 
 } // namespace qvr

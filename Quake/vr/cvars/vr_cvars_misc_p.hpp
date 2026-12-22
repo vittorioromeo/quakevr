@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -122,7 +123,7 @@ extern cvar_t vr_pose_weapon_hand;
 extern cvar_t vr_pose_reset_offsets;
 extern cvar_t vr_probe_kinds;
 extern cvar_t vr_probe_test_spawn;
-extern cvar_t vr_pouch_grab_button;
+extern PrefCvar vr_pouch_grab_button;
 extern cvar_t vr_prox_scale;
 
 } // namespace qvr

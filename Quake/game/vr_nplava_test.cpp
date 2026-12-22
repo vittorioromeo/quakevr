@@ -749,7 +749,7 @@ void VR_NPL_Begin ()
 	// vr_npl_mode = cvar_hget(cvarh_vr_reload_mode_npistol);
 	G->vr_npl_mode = qbi::cvar_hget (G->cvarh_vr_reload_mode_npistol);
 	// vr_npl_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
-	G->vr_npl_grip = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+	G->vr_npl_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 	// cvar_set("vr_weapon_grip_mode", "1"); // (the mock's hands keep what they hold)
 	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1_2);
 	// vr_npt_player.flags = vr_npt_player.flags | FL_NOTARGET;

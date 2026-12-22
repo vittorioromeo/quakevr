@@ -18444,3 +18444,15 @@ Known, not solved: vr_embed_test 34 (the off hand takes the gib only 2.25 units 
 drawn hand then snaps 8.3 cm, 6 allowed: `carry2h::reaches` and `held::surfaceFit` measure the fist differently there), agrunt
 248 (AD's plasma gun, defender and crossbow: first shot from the floor 2.03 to 2.51 s, 2.0 allowed), 264 (the crossbow knight,
 moving), 271 (the rocket launcher's last shots, half the runs), ragimpact, vr_arena_test 36.
+
+## guards2: whose setting (branch agent/review1222w8, 2026-12-22)
+
+Step 9 of ARCHITECTURE_GUARDS.md, section 5.
+
+- **In the game code** a preference's handle is a `game::PrefHandle`: `bi::clientpref (player, handle)` reads that player's
+  choice, `bi::hostpref (handle)` this game's own. `cvar_hget` no longer guesses the player, for any setting.
+  `VR_Reload_IsFront`, `_KindOf`, `_PropTakes`, `_PouchMagCount` and `VR_HandGrenade_Arm` take the player (`self`) first.
+- **In the engine** its cvar is a `PrefCvar` (vr_prefcvar.hpp): no `.value`; `.ofThisSeat ()` or `clientprefs::of`.
+- **Pointing Haptics** (the tick as a hand points at something it can pull) is each player's own, online and in splitscreen;
+  the host's went for everyone. Sent at the end of the preferences: the network version is the same.
+- **`vr_mp_prefs_of <player> <cvar>`** in place of `vr_mp_prefs_qc <self> <other> <cvar>` (the harness's `mp_prefs`).

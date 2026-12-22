@@ -4,6 +4,7 @@
 #pragma once
 
 #include "cvar_type.h"
+#include "vr_prefcvar.hpp"
 
 namespace qvr
 {
@@ -16,7 +17,7 @@ extern cvar_t vr_2h_sticky_fast_from;
 extern cvar_t vr_2h_sticky_fast_full;
 extern cvar_t vr_2h_sticky_fast_hold;
 extern cvar_t vr_2h_throw_velocity_mult;
-extern cvar_t vr_2h_handoff;
+extern PrefCvar vr_2h_handoff;
 extern cvar_t vr_2h_grip_sound;
 
 } // namespace qvr

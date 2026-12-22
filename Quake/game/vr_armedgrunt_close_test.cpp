@@ -380,7 +380,7 @@ void VR_AGCT_Grab ()
 			if (G->vr_agct_case == G->AID_LAVA_NAILS_)
 			{
 				// vr_agct_keep3 = cvar_hget(cvarh_vr_weapon_grip_mode);
-				G->vr_agct_keep3 = qbi::cvar_hget (G->cvarh_vr_weapon_grip_mode);
+				G->vr_agct_keep3 = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 				// cvar_set("vr_weapon_grip_mode", "1");
 				bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_AXE, 0, 0);

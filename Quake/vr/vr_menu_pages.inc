@@ -864,7 +864,7 @@ void matchControllerPreview()
 {
     const hands::State& s       = hands::current();
     const float         cm      = 0.01f * units::metresToUnits();
-    const bool          own     = vr_handcal_off_mirror.value == 0.f;
+    const bool          own     = vr_handcal_off_mirror.ofThisSeat() == 0.f;
     int                 matched = 0;
     for (const int hand : {HAND_MAIN, HAND_OFF})
     {
@@ -949,7 +949,7 @@ void resetHandMoves()
         row(opt::vr_handcal_roll).help(rollHelp),
         row(opt::vr_handcal_off_mirror),
     };
-    handCalPageOwn = vr_handcal_off_mirror.value == 0.f ? 1 : 0;
+    handCalPageOwn = vr_handcal_off_mirror.ofThisSeat() == 0.f ? 1 : 0;
     if (handCalPageOwn)
     {
         list.pushBackMultiple(row(opt::vr_handcal_off_x).help(moveHelp),

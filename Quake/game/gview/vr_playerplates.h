@@ -24,7 +24,7 @@ struct qgv_vr_playerplates
 	float cvarh_vr_agrunt_armor_crack_attn; // 1567
 	float cvarh_vr_agrunt_armor_crack_volume; // 1568
 	int _1569[1562];
-	float cvarh_vr_player_plates; // 3131
+	game::PrefHandle cvarh_vr_player_plates; // 3131
 	int _3132[11861];
 	int VR_AR_BREAK_SOUND_; // 14993
 	int _14994[166];
