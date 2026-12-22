@@ -6605,6 +6605,10 @@ void view::resetClientState()
     {
         b = ButtonState{};
     }
+    for (ButtonState& b : frontButtonStates())
+    {
+        b = ButtonState{};
+    }
     for (Morph& m : morphs())
     {
         m = Morph{};
