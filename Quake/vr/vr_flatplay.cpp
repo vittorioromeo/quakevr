@@ -4044,7 +4044,7 @@ void pollKeysFlat()
     keyState().ratio = crouchShape(keyState().lin);
     // Lying down (vr_flat_key_prone): down while asked, up when not, each way in vr_prone_body_time; off
     // (vr_prone 0) it never goes down.
-    // (Dead, between maps, or under water: exit prone cleanly into the regular standing/swimming pose.)
+    // (Dead or under water: exit prone cleanly into the regular standing/swimming pose. Between maps: standBetweenMaps.)
     if (vr_prone.value == 0.f || cls.signon != SIGNONS || cl.stats[STAT_HEALTH] <= 0)
     {
         keyState().prone      = false;
@@ -5026,18 +5026,36 @@ void init()
                        // told it is flatscreen play only
 }
 
+namespace
+{
+
+// Between two maps (nothing of the mode steps there: frame, seatFrame): a body lying down stands, or the next map, a
+// new game too, began lying down, and its first jump only got him up.
+void standBetweenMaps()
+{
+    FlatKeys& keys  = keyState();
+    keys.prone      = false;
+    keys.riseWanted = false;
+    keys.proneLin   = 0.f;
+    keys.proneRatio = 0.f;
+}
+
+} // namespace
+
 void frame()
 {
     const bool on = active();
     Cvar_SetValue("vr_flatplay", on ? 1.f : 0.f);
     // reloadcrash (2026-12-05, his words: "Got this crash when I was leaving the tutorial via the final portal, I was
-    // reloading as well"): between a map's end and the next map's signon (Host_ClearMemory: cl_entities gone, cls.signon
-    // 0; a changelevel, a portal's map, a loaded game, a connect) nothing of the mode steps: its parts read the player
-    // and the hands' entities. They are held as they were (a toggled crouch, the lean, the ironsight go on in the next
-    // map); what belongs to the old world resets itself with the client's state (mem::ResetEvent::ClientState: the
-    // procedural reload's trip, vr_flatprocreload.cpp). As seatFrame does for the other seats.
+    // reloading as well"): between a map's end and the next map's signon (Host_ClearMemory: cl_entities gone,
+    // cls.signon 0; a changelevel, a portal's map, a loaded game, a connect) nothing of the mode steps: its parts read
+    // the player and the hands' entities. They are held as they were (a toggled crouch, the lean, the ironsight go on
+    // in the next map; lying down does not: standBetweenMaps); what belongs to the old world resets itself with the
+    // client's state (mem::ResetEvent::ClientState: the procedural reload's trip, vr_flatprocreload.cpp). As seatFrame
+    // does for the other seats.
     if (on && (cls.signon != SIGNONS || cl_entities == nullptr))
     {
+        standBetweenMaps();
         return;
     }
     flycam::frame(on); // the fly camera (vr_flat_flycam; vr_flycam.cpp): its key, the flight. While it flies nothing of
@@ -5144,8 +5162,13 @@ void seatFrame()
     // buttons' commands stepped as seat 1's are (the holster menu, crouch, reload, the force grab, the grenade, the
     // swap, the lean, the ironsight), from its own parts. The mode's settings, the fly camera, the tests, the Ctrl bind
     // and the slide's scrape (one listener's) stay seat 1's frame().
-    if (!active() || cls.signon != SIGNONS)
+    if (!active())
     {
+        return;
+    }
+    if (cls.signon != SIGNONS)
+    {
+        standBetweenMaps();
         return;
     }
     flatsight::frame();
@@ -5281,14 +5304,15 @@ glm::vec3 crouchNeck(const glm::vec3& levelFwd, float pitch)
 // swimming or lying trunk, lookUpShare: there the eye stays; here it is the trunk that goes, so the gun and the hands
 // keep their place in the view through the crouch's ease): the eye over the shoulders as at a level look.
 // (avatarikfix moved the crouched shoulders 2.5 back and 2 down for it: 3.9 and 1.2 short.) vr_flat_bodyview_test.
+// (vr_flat_eye_pitched_body 0: the old eye and the old trunk both, what flatswim_test's control measures.)
 glm::vec3 lookUpCarry(const glm::vec3& lookAngles, float trunkTip)
 {
     const float full = za::clamp(vr_flat_eye_pitched_body.value, 0.f, 90.f);
-    if (!active() || !bodyPose() || lookAngles.x >= 0.f || trunkTip <= 0.f)
+    if (!active() || !bodyPose() || lookAngles.x >= 0.f || trunkTip <= 0.f || full <= 0.f)
     {
         return glm::vec3{0.f};
     }
-    return neckPivotShift(lookAngles) * (full > 0.f ? za::min(trunkTip / full, 1.f) : 1.f);
+    return neckPivotShift(lookAngles) * za::min(trunkTip / full, 1.f);
 }
 
 bool onBody()
