@@ -17,7 +17,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "q_types.h"
-#include "progs.h"
+#include "edict.h"
 #include "vr_brushes.hpp"
 #include "vr_deform.hpp"
 

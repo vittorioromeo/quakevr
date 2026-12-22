@@ -27,6 +27,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "common.h"
 #include "cvar.h"
 #include "protocol.h"
+#include "edict.h" /* eval_t, edict_t */
 // QVR END
 
 #include "pr_comp.h"	/* defs shared with qcc */
@@ -37,53 +38,7 @@ extern "C" {
 
 // QVR: highlight state belongs to the debug view
 
-typedef union eval_s
-{
-	string_t	string;
-	float		_float;
-	float		vector[3];
-	func_t		function;
-	int		_int;
-	int		edict;
-} eval_t;
-
-#define	MAX_ENT_LEAFS	32
-typedef struct edict_s
-{
-	qboolean	free;			/* don't modify directly, use ED_AddToFreeList/ED_RemoveFromFreeList */
-	link_t		freechain;
-	link_t		area;			/* linked to a division node or leaf */
-	int		areanode, areaslot;	/* QVR: and where in that node's array (world.c, SV_AreaEdictsUnordered) */
-
-	int		num_leafs;
-	int		leafnums[MAX_ENT_LEAFS];
-
-	entity_state_t	baseline;
-	unsigned char	alpha;			/* johnfitz -- hack to support alpha since it's not part of entvars_t */
-	unsigned char	scale;			/* Quakespasm: added for model scale support. */
-	qboolean	forcewater;			/* mod overrides waterlevel */
-	qboolean	sendforcewater;		/* waterlevel override has changed and needs to be sent over to the client */
-	qboolean	sendinterval;		/* johnfitz -- send time until nextthink to client for better lerp timing */
-	float		oldframe;
-	float		oldthinktime;
-
-	// QVR: debug queries leave simulation state untouched
-
-	float		freetime;		/* sv.time when the object was freed */
-	double		thinkcount;		/* QVR: its thinks run (SV_RunThink; the game's thinkcount: the armed grunts' census) */
-	unsigned char	thinkdefer;	/* QVR: server frames its due think has waited (vr_think_spread: VR_ThinkSpreadDefer) */
-	// QVR BEGIN: self-validating cached classname classification (vr_entclass.hpp)
-	string_t	vr_cls_str;
-	unsigned int	vr_cls_gen;
-	unsigned char	vr_cls_kind;
-	unsigned char	vr_cls_flags;
-	// QVR END
-	entvars_t	v;			/* C exported fields from progs */
-
-	/* other fields from progs come immediately after */
-} edict_t;
-
-#define	EDICT_FROM_AREA(l)	STRUCT_FROM_LINK(l,edict_t,area)
+// QVR: was eval_t, MAX_ENT_LEAFS, edict_t, EDICT_FROM_AREA (edict.h: many files need only those)
 
 //============================================================================
 
@@ -96,12 +51,7 @@ typedef struct
 	dfunction_t	*f;
 } prstack_t;
 
-typedef struct prhashtable_s
-{
-	int			capacity;
-	const char	**strings;
-	int			*indices;
-} prhashtable_t;
+// QVR: was prhashtable_t (progs_private.h)
 
 struct pr_extfuncs_s
 {
@@ -177,6 +127,9 @@ typedef enum
 	QCEXT_COUNT,
 } qcextension_t;
 
+// QVR: the bytes kept in qcvm_t for the VM's private fields (progs_private.h: to add one there needs no change here)
+#define QCVM_PRIVATE_SIZE	8192
+
 typedef struct qcvm_s
 {
 	dprograms_t		*progs;
@@ -205,27 +158,16 @@ typedef struct qcvm_s
 	// QVR: server VM only
 	struct pr_extfields_s extfields;
 
-	qcextension_t	builtin_ext[MAX_BUILTINS];
-	uint32_t		warned_builtin[2][(MAX_BUILTINS + 31) / 32];
-	uint32_t		checked_ext[(QCEXT_COUNT + 31) / 32];
-	uint32_t		advertised_ext[(QCEXT_COUNT + 31) / 32];
+	void			*priv[QCVM_PRIVATE_SIZE / sizeof (void *)];	// QVR: was builtin_ext, warned_builtin, checked_ext, advertised_ext (qcvm_private_t)
 
 	//was static inside pr_edict
 	char			*strings;
 	int				stringssize;
-	const char		**knownstrings;
-	int				maxknownstrings;
-	int				numknownstrings;
-	const char		**firstfreeknownstring; // free list (singly linked)
-
-	unsigned char	*knownzone;
-	size_t			knownzonesize;
+	// QVR: was knownstrings and its counts, knownzone, knownzonesize (qcvm_private_t)
 
 	ddef_t			*globaldefs;
 
-	prhashtable_t	ht_fields;
-	prhashtable_t	ht_functions;
-	prhashtable_t	ht_globals;
+	// QVR: was ht_fields, ht_functions, ht_globals (qcvm_private_t)
 
 	//originally defined in pr_exec, but moved into the switchable qcvm struct
 #define	MAX_STACK_DEPTH		1024 /*was 64*/	/* was 32 */

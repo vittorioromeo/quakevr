@@ -30,7 +30,7 @@
 #include "cmd.h"
 #include "console.h"
 #include "client.h"
-#include "progs.h"
+#include "edict.h"
 #include "vr_flatplay.hpp"
 #include "vr_geom_closest.hpp"
 #include "vr_flatsight.hpp"

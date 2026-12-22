@@ -96,6 +96,7 @@ static byte *r_stereovis; // QVR: single-pass stereo: both eyes' PVS (R_MarkSurf
 static size_t r_stereovissize;
 static byte *r_lightsvis; // QVR: the view's PVS kept for R_PushDlights' reach test (VR_WorldLightsCheck, C4u)
 static size_t r_lightsvissize;
+#include "vr/iw/r_world_marksplit.c" // QVR: the unlit world split by its marks (R_WorldMarkSplit)
 
 /*
 ================
@@ -148,6 +149,7 @@ static void R_MarkVisSurfaces (byte* vis)
 	r_world_litsplit = -1; // QVR
 	r_world_litskip = false;
 	r_world_litbmodels = false;
+	r_litreuse.marksplit = 0;
 	if (gl_bmodel_litcmd_first >= 0) // QVR: the ES profile's split by surface: after R_PushDlights (R_MarkSurfacesLate)
 	{
 		r_markframe = frame;
@@ -178,6 +180,7 @@ void R_MarkSurfacesLate (void)
 	r_world_litskip = r_world_litsplit >= 0 && R_WorldLitTextures (r_lightsvis, r_markframe.litspheres, r_world_litsplit); // QVR: C4w
 	r_markframe.litinfo[1] = (GLuint) gl_bmodel_litcmd_first;
 	r_markframe.litinfo[2] = (GLuint) gl_bmodel_litcmd_count;
+	R_WorldMarkSplit (cl.worldmodel); // QVR: else the split by the marks
 	VR_ProfileBegin ("mark surfaces"); // QVR: profile
 	R_DispatchMarkSurfaces (r_lightsvis, &r_markframe);
 	VR_ProfileEnd ();
@@ -199,13 +202,14 @@ static void R_DispatchMarkSurfaces (const byte* vis, const gpumark_frame_t *fram
 	COMPILE_TIME_ASSERT (vis_alignment_must_be_power_of_2, (VIS_ALIGN & (VIS_ALIGN - 1)) == 0);
 	COMPILE_TIME_ASSERT (vis_alignment_must_be_multiple_of_uint, (VIS_ALIGN & 3) == 0);
 	vissize = (vissize + VIS_ALIGN_MASK) & ~VIS_ALIGN_MASK; // round up
+	vissize += r_litreuse.marksplit; // QVR: the marked faces' bits after it (R_WorldMarkSplit)
 
 	GL_BeginGroup ("cs: clear indirect draws"); // QVR: (vr_gl_markers)
 	GL_UseProgram (glprogs.clear_indirect);
 	// QVR BEGIN: the ES profile's clear (QVR_LITSPLIT; the PC's with vr_gl_pc_forms 4)
 	if (GL_WorldUnlitForms ()) // QVR: the ES profile's clear (QVR_LITSPLIT; the PC's with vr_gl_pc_forms 4): the whole buffer bound, the world's lit commands cleared too (C4v)
 	{
-		int litcount = r_world_litsplit >= 0 ? gl_bmodel_litcmd_count : 0;
+		int litcount = r_world_litsplit >= 0 || r_litreuse.marksplit ? gl_bmodel_litcmd_count : 0;
 		GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, gl_bmodel_indirect_buffer, 0, gl_bmodel_indirect_buffer_size);
 		GL_Uniform1iFunc (0, R_CulledCommands ());
 		GL_Uniform1iFunc (1, q_max (gl_bmodel_litcmd_first, 0));
@@ -337,13 +341,14 @@ void R_MarkSurfaces (void)
 	if (glprogs.world_unlit[0][0] || gl_bmodel_litcmd_first >= 0)
 	{
 		size_t size = (((cl.worldmodel->numleafs + 7) >> 3) + VIS_ALIGN_MASK) & ~VIS_ALIGN_MASK; // (as the vis buffers)
-		if (r_lightsvissize < size)
+		size_t room = size + R_WorldMarkBytes (cl.worldmodel); // (the marked faces' bits after it: R_WorldMarkSplit)
+		if (r_lightsvissize < room)
 		{
 			free (r_lightsvis);
-			r_lightsvis = (byte *) malloc (size);
+			r_lightsvis = (byte *) malloc (room);
 			if (!r_lightsvis)
-				Sys_Error ("R_MarkSurfaces: out of memory (the view's PVS, %d bytes)", (int) size);
-			r_lightsvissize = size;
+				Sys_Error ("R_MarkSurfaces: out of memory (the view's PVS, %d bytes)", (int) room);
+			r_lightsvissize = room;
 		}
 		memcpy (r_lightsvis, vis, size);
 	}
@@ -651,6 +656,11 @@ static void R_FlushBModelCalls (void)
 		if (seg < num_bmodel_calls) // QVR: the second program's (C4v)
 		{
 			GL_UseProgram (bmodel_seg_program);
+			if (seg > 0) // (gl_DrawID starts at 0 again: its calls' own numbers from there)
+			{
+				GL_Upload (GL_SHADER_STORAGE_BUFFER, &bmodel_calls.bindless.params[seg], sizeof (bmodel_calls.bindless.params[0]) * (num_bmodel_calls - seg), &buf, &ofs);
+				GL_BindBufferRange (GL_SHADER_STORAGE_BUFFER, 1, buf, (GLintptr)ofs, sizeof (bmodel_calls.bindless.params[0]) * (num_bmodel_calls - seg));
+			}
 			GL_MultiDrawElementsIndirectFunc (GL_TRIANGLES, GL_UNSIGNED_INT, (const void *)(dstcmdofs + seg * sizeof (bmodel_draw_indirect_t)), num_bmodel_calls - seg, sizeof (bmodel_draw_indirect_t));
 		}
 		// QVR END
@@ -924,6 +934,8 @@ static void R_PrewarmArrayTwins (void)
 	for (alphatest = 0; alphatest < 2; alphatest++)
 		if (glprogs.world_unlit[dither][alphatest]) // (the split's batch program: R_AddBModelPassCallsSplit)
 			GL_WorldArraysProgram (glprogs.world_unlit[dither][alphatest], &depthonly);
+	if (glprogs.world_unlit_nomarks[dither]) // QVR: the marks' split's
+		GL_WorldArraysProgram (glprogs.world_unlit_nomarks[dither], &depthonly);
 	if (glprogs.world_unlit_decal_retro[dither]) // qworld
 		GL_WorldArraysProgram (glprogs.world_unlit_decal_retro[dither], &depthonly);
 	for (oit = 0; oit < 4; oit++) // (the trees' boughs': those made, R_PrewarmBoughPrograms)
@@ -990,6 +1002,7 @@ void R_PrewarmSelectedPrograms (void)
 	const int coarse = softemu == SOFTEMU_COARSE;
 	const int amode = R_AliasShaderMode ();
 	int oit, mode, alphatest, poseverttype, form;
+	GL_WorldUnlitNoMarksProgram (dither);
 	if (GL_ShadersLazyStart (1, 1, 1))
 		return;
 	for (oit = 0; oit < oits; oit++)
@@ -1031,9 +1044,9 @@ const char *R_WorldSolidProgramName (void) // QVR: qworld, which of the opaque w
 	if (!p)
 		return "none yet";
 	if (p == glprogs.world_unlit_decal_retro[dither])
-		return "world unlit decal retro";
+		return r_litreuse.marksplit ? "world unlit decal retro, the unmarked faces without the marks' code" : "world unlit decal retro";
 	if (p == glprogs.world_unlit[dither][0])
-		return "world unlit";
+		return r_litreuse.marksplit ? "world unlit, the unmarked faces without the marks' code" : "world unlit";
 	if (p == glprogs.world_decal_retro[0][dither])
 		return "world decal retro (lit)";
 	if (p == glprogs.world_pdo_decal_retro[dither])
@@ -1317,13 +1330,15 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 			continue;
 		}
 		texture_t *off = offbuttons && !isworld ? VR_OffButtonTexture (e) : NULL; // (hubmode)
+		// its part of a split (bmodel_lit_mode): by a mark on it, else by the lights
+		const qboolean second = r_litreuse.marksplit ? bmodel_lit_mode && !isworld && R_BModelMarked (model, baseinst, numinst) : r_world_litbmodels;
 		// QVR END
 
 		for (j = model->texofs[texbegin]; j < model->texofs[texend]; j++)
 		{
 			texture_t *t = model->textures[model->usedtextures[j]];
 			// QVR BEGIN: split by surface (C4v): its lit command too, or alone
-			if (isworld && r_world_litsplit >= 0 && j < gl_bmodel_litcmd_count) // QVR: split by surface (C4v): its lit command too, or alone
+			if (isworld && (r_world_litsplit >= 0 || r_litreuse.marksplit) && j < gl_bmodel_litcmd_count) // QVR: split by surface (C4v): its lit command too, or alone
 			{
 				if (bmodel_lit_mode != 2)
 					R_AddBModelCall (model->firstcmd + j, baseinst, numinst, pass != BP_SHOWTRIS ? R_TextureAnimation (t, frame) : 0, zfix, e);
@@ -1331,7 +1346,7 @@ static void R_AddBModelPassCalls (entity_t **ents, int count, textype_t texbegin
 					R_AddBModelCall (gl_bmodel_litcmd_first + j, baseinst, numinst, pass != BP_SHOWTRIS ? R_TextureAnimation (t, frame) : 0, zfix, e);
 				continue;
 			}
-			if (bmodel_lit_mode && (isworld ? bmodel_lit_mode == 2 : (bmodel_lit_mode == 2) != r_world_litbmodels)) // QVR: not in this part
+			if (bmodel_lit_mode && (isworld ? bmodel_lit_mode == 2 : (bmodel_lit_mode == 2) != second)) // QVR: not in this part
 				continue;
 			R_AddBModelCall (model->firstcmd + j, baseinst, numinst, pass != BP_SHOWTRIS ? (off && t->anim_total ? off : R_TextureAnimation (t, frame)) : 0, zfix, e);
 			// QVR END

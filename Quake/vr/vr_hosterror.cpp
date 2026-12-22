@@ -20,7 +20,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 #include "server.h"
 #include "console.h"
 #include "host.h"

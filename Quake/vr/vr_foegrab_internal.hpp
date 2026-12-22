@@ -10,7 +10,7 @@
 #include <glm/geometric.hpp>
 #include "q_defs.h"
 #include "q_limits.h"
-#include "progs.h"
+#include "edict.h"
 #include "Zancle/Base/IntTypes.hpp"
 
 #include "vr_mgroups.hpp"

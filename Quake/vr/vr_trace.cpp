@@ -17,7 +17,7 @@
 #include <glm/matrix.hpp>
 #include "mathlib.h"
 #include "protocol.h"
-#include "progs.h"
+#include "edict.h"
 #include "render.h"
 #include "client.h"
 #include "gl_model.h"
@@ -375,6 +375,12 @@ trace_t worldOnly(const glm::vec3& start, const glm::vec3& end)
     return mapLine(start, end);
 }
 
+// An entity of brushEntityList's, the current seat's.
+static entity_t& listedEntity(int i)
+{
+    return cl_entities[i];
+}
+
 trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& end, bool ownFiles, int skipA, int skipB, int* hitEntity)
 {
     if (hitEntity)
@@ -393,7 +399,7 @@ trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& e
     const bool skipGroups = geomodnet::worldTraceMeetsPieces();
     for (const int i : brushEntityList())
     {
-        entity_t& e = cl_entities[i];
+        entity_t& e = listedEntity(i);
         if (i == skipA || i == skipB || !e.model || e.model->type != mod_brush || e.model == cl.worldmodel ||
             e.msgtime != cl.mtime[0])
         {
@@ -426,6 +432,51 @@ trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& e
             {
                 *hitEntity = i;
             }
+        }
+    }
+    return tr;
+}
+
+void brushBoxes(za::Vector<BrushBox>& boxes)
+{
+    boxes.clear();
+    for (const int i : brushEntityList()) // (each a brush model of the last message's, not the world's)
+    {
+        const entity_t& e = listedEntity(i);
+        if (!e.model || !qvr::modelmeta::isSubmodel(e.model) ||
+            (brushes::isGroup(e.model) && geomodnet::worldTraceMeetsPieces()))
+        {
+            continue;
+        }
+        if (const client::EntityVr* net = client::entityVr(i);
+            (e.scale != 0 && e.scale != ENTSCALE_DEFAULT) ||
+            (net && (net->noRotate || net->scale != glm::vec3{0.f} || net->offset != glm::vec3{0.f})))
+        {
+            continue;
+        }
+        const glm::vec3 origin = geom::vec(e.origin);
+        boxes.pushBack({origin + geom::vec(e.model->mins), origin + geom::vec(e.model->maxs), origin, e.model});
+    }
+}
+
+trace_t withBrushBoxes(trace_t tr, const glm::vec3& start, const glm::vec3& end, const za::Vector<BrushBox>& boxes)
+{
+    if (tr.startsolid)
+    {
+        return tr;
+    }
+    const glm::vec3 lo = glm::min(start, end);
+    const glm::vec3 hi = glm::max(start, end);
+    for (const BrushBox& box : boxes)
+    {
+        if (glm::any(glm::lessThan(box.maxs, lo)) || glm::any(glm::greaterThan(box.mins, hi)))
+        {
+            continue;
+        }
+        const trace_t t = hullTrace(box.model, box.origin, start, end);
+        if (t.fraction < tr.fraction && !t.startsolid)
+        {
+            tr = t;
         }
     }
     return tr;

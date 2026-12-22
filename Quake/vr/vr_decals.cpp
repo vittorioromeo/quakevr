@@ -2359,7 +2359,12 @@ constexpr int worldReachPerfOff = 33554432;
 // r_perf_off 67108864 (a measure: the marks gone): no face walks, the vertex shader's reads kept (what the reached faces cost).
 constexpr int worldReachPerfNone = 67108864;
 za::Vector<za::U32> worldReachBase; // seat-shared: the world's grid's (every view's). This map's: 1 but on the world model's own faces' vertices
-za::Vector<za::U32> worldReachBits;    // seat-shared: the last grid's: the base, and the faces a listed mark reaches
+struct ReachBits
+{
+    za::Vector<za::U32> vertices; // the base, and the faces a listed mark reaches (the shader's)
+    za::Vector<za::U32> surfaces; // those faces, a bit a surface of the map (VR_WorldMarkedSurfaces)
+};
+ReachBits           worldReachBits;    // seat-shared: the last grid's
 za::Vector<za::U32> worldReachStamp;   // seat-shared: each world surface: the build that found a mark reaching it
 za::U32             worldReachGen = 0; // seat-shared: (worldReachStamp's)
 za::U32         worldReachBaseGen = 0; // seat-shared: the base's generation (Decal::reachOf: its faces found for it)
@@ -2570,16 +2575,18 @@ void worldReachBuild()
         worldReachMakeBase();
     }
     worldReachFaces = 0;
+    worldReachBits.surfaces.assign((worldReachStamp.size() + 31) / 32, 0u);
     if (!worldReachOn || !cl.worldmodel || !cl.worldmodel->nodes)
     {
-        worldReachBits.assign(worldReachBase.size(), ~0u);
-        gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+        worldReachBits.vertices.assign(worldReachBase.size(), ~0u);
+        worldReachBits.surfaces.assign(worldReachBits.surfaces.size(), ~0u);
+        gfx::upload(worldReachBuffer, worldReachBits.vertices.data(), worldReachBits.vertices.size() * sizeof(za::U32));
         return;
     }
-    worldReachBits = worldReachBase;
+    worldReachBits.vertices = worldReachBase;
     if (worldReachPerf & worldReachPerfNone)
     {
-        gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+        gfx::upload(worldReachBuffer, worldReachBits.vertices.data(), worldReachBits.vertices.size() * sizeof(za::U32));
         return;
     }
     if (++worldReachGen == 0)
@@ -2608,6 +2615,7 @@ void worldReachBuild()
                 continue;
             }
             worldReachStamp[index] = worldReachGen;
+            worldReachBits.surfaces[index >> 5] |= 1u << (index & 31u);
             worldReachFaces++;
             const msurface_t& s = m->surfaces[index];
             for (int e = 0; e < s.numedges; e++)
@@ -2615,12 +2623,12 @@ void worldReachBuild()
                 const za::SizeT at = static_cast<za::SizeT>(s.vbo_firstvert) + static_cast<za::SizeT>(e);
                 if (s.vbo_firstvert >= 0 && at < worldReachVerts)
                 {
-                    worldReachBits[at >> 5] |= 1u << (at & 31u);
+                    worldReachBits.vertices[at >> 5] |= 1u << (at & 31u);
                 }
             }
         }
     }
-    gfx::upload(worldReachBuffer, worldReachBits.data(), worldReachBits.size() * sizeof(za::U32));
+    gfx::upload(worldReachBuffer, worldReachBits.vertices.data(), worldReachBits.vertices.size() * sizeof(za::U32));
 }
 
 // The marks and their grid made again and uploaded (when marks came or went).
@@ -4012,6 +4020,26 @@ extern "C" void VR_DecalsFrame(float clock[4])
     // 2: with no permanent layer to bake them the marks stay live, and darken and dry in their own time (DecalsAt).
     clock[2] = (static_cast<int>(r_perf_off.value) & 16777216) ? 0.f : (permdecals::on() ? 1.f : 2.f);
     clock[3] = static_cast<float>(retro::categorySet(retro::Category::Decals)); // their retro set (0 none)
+}
+
+// R_WorldMarkSplit (r_world_marksplit.c), after VR_DecalsFrame and VR_PermDecalsFrame: the map's faces with a mark on them,
+// a bit a surface: those a live mark reaches (while they are drawn: DecalClock.z), those with a page baked (PermDecals.x).
+extern "C" void VR_WorldMarkedSurfaces(unsigned* bits, int words)
+{
+    using namespace qvr::decals;
+    if (r_framedata.decalclock[2] > 0.f)
+    {
+        const za::Vector<za::U32>& live = worldReachBits.surfaces;
+        const bool                 fits = live.size() == static_cast<za::SizeT>(words); // (else: every face)
+        for (int i = 0; i < words; i++)
+        {
+            bits[i] |= fits ? live[static_cast<za::SizeT>(i)] : ~0u;
+        }
+    }
+    if (r_framedata.permdecals[0] > 0.f)
+    {
+        qvr::permdecals::markedFaces(bits, words);
+    }
 }
 
 // R_SetupView: the carved marks' settings (DecalCarve, vr_glsl.h's CarveAt): the depth's multiplier (0: off, flat), the

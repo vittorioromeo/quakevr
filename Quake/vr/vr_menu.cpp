@@ -39,7 +39,7 @@
 #include <glm/trigonometric.hpp>
 #include "q_stdinc.h"        /* (the C library its included pieces call) */
 #include "gl_texmgr.h"       // (its .inc files)
-#include "progs.h"           // (its .inc files)
+#include "edict.h"           // (its .inc files)
 #include "q_items.h"         // (its .inc files)
 #include "q_limits.h"        // (its .inc files)
 #include "q_sound.h"         // (its .inc files)

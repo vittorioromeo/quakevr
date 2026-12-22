@@ -13,7 +13,7 @@
 #include "q_defs.h"
 #include "cvar.h"
 #include "pr_comp.h"
-#include "progs.h"
+#include "edict.h"
 #include "world.h"
 #include "gl_model.h"
 

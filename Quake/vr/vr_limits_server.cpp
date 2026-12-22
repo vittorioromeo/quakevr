@@ -2,6 +2,7 @@
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
+#include "progs_private.h"
 #include "server.h"
 #include "vr_limits.hpp"
 namespace qvr::limits
@@ -37,8 +38,8 @@ ServerUsage serverUsage()
         if (vm.progs)
         {
             out.hasProgs   = true;
-            out.strings    = vm.numknownstrings;
-            out.maxStrings = vm.maxknownstrings;
+            out.strings    = QCVM_PRIVATE(&vm)->numknownstrings;
+            out.maxStrings = QCVM_PRIVATE(&vm)->maxknownstrings;
             out.fields     = vm.progs->entityfields;
             out.globals    = vm.progs->numglobals;
         }

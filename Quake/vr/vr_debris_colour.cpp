@@ -1,7 +1,7 @@
 #include "q_types.h"
 #include "common.h"
 #include "bspfile.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 #include "vr_palette.h"
 #include "vr_mem.hpp"

@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // sv_phys.c
 
 // QVR BEGIN: includes (the quakedef.h split: this file's own)
+#include "vr/iw/pr_extfields.h" // QVR
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include "cmd.h" // (vr/iw/*.c, included below)
 #include <math.h>
@@ -465,7 +466,7 @@ void SV_AddGravity (edict_t *ent)
 	float	ent_gravity;
 	eval_t	*val;
 
-	val = GetEdictFieldValueByName(ent, "gravity");
+	val = GetEdictGravity (ent); // QVR: not found by name each time
 	if (val && val->_float)
 		ent_gravity = val->_float;
 	else

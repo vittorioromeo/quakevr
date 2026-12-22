@@ -29,7 +29,7 @@
 // QC/vr_grab.qc's VR_GRAB_* are these numbers (build.sh checks nothing: keep them in step).
 
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 
 #include "Zancle/Base/IntTypes.hpp"
 

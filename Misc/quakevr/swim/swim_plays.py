@@ -8,6 +8,7 @@
 #                                      then the hand brought forward edge-on at 1 m/s, or (backhand) with the back of the
 #                                      hand leading, as brisk; viewpos at 1 s and 7 s: the distance swum in 6 s
 #   intent.txt                         a backhand, then 0.4 s later a slower pull the other way with the palm leading
+#   slow.txt                           three gentle pulls (0.7 m/s), each brought back slower
 #   air.txt                            put under water at Air Supply 1, 1.5, 2 and 3 in turn (setpos: gravity off)
 # Mock poses: x right, y up, -z forward; pitch up, yaw left, roll. With Gun Angle 70, pitch 70 is level and -20 points
 # the hand straight down. The main hand's palm faces the controller's left, the off hand's its right: pointing down,
@@ -81,6 +82,16 @@ def intent():
     ])
 
 
+def slow():
+    # (ropeswim) three gentle pulls of the main hand, 0.6 m at 0.7 m/s, each brought back edge-on at 0.55 m/s
+    L, t = [f"0 off -0.25 {Y} 0.0 70 0 0"], 0.5
+    for _ in range(3):
+        L += [f"{t:.3f} main 0.25 {Y} -0.45 -20 90 0", f"{t + 0.857:.3f} main 0.25 {Y} 0.15 -20 90 0",
+              f"{t + 0.95:.3f} main 0.25 {Y} 0.15 -20 0 0", f"{t + 2.04:.3f} main 0.25 {Y} -0.45 -20 0 0"]
+        t += 2.2
+    write("slow.txt", L + [f"{t:.3f} main 0.25 {Y} -0.45 -20 90 0"])
+
+
 def air():
     L, t = [], 0.5
     for m in (1, 1.5, 2, 3):
@@ -99,4 +110,5 @@ if __name__ == "__main__":
     cycle("edge")
     cycle("backhand")
     intent()
+    slow()
     print(f"written; air.txt plays {air():.0f} s")

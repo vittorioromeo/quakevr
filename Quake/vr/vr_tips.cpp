@@ -14,7 +14,7 @@
 #include <glm/trigonometric.hpp>
 #include "common.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "screen.h"
 #include "render.h"

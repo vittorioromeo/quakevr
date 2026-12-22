@@ -14,7 +14,7 @@
 #include "vr_rope_placement.hpp"
 #include "q_defs.h"
 #include "common.h"
-#include "progs.h"
+#include "edict.h"
 #include "world.h"
 #include "vr_physsound.hpp"
 #include "Zancle/Container/Vector.hpp"
