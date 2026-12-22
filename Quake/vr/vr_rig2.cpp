@@ -32,6 +32,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Atan2.hpp"
@@ -63,7 +64,7 @@ constexpr const char* skinnedSuffix = "#rig2";
 // A drawn subject (drawPosed), swapped while a frame draws (swapModels / restoreModels).
 struct Drawn
 {
-    int             num{0};
+    int             num{-1}; // its entity (-1: a fresh slot, nobody's yet)
     const qmodel_t* model{nullptr};
     int             frame{-1}; // host_framecount it was published at
     int             bones{0};
@@ -130,9 +131,10 @@ za::U32   drawnSerial = 0; // publishDrawn's count (the main thread): each publi
 // The generation each skinned model was made from (rebuilt when the rig's weights change: a reload)
 struct Made
 {
-    qmodel_t* mod{nullptr};
-    int       generation{-1};
-    double    aoLookedAt{-1.0}; // its occlusion looked for (made before it was baked: once a second until it is)
+    qmodel_t*       mod{nullptr};
+    const qmodel_t* src{nullptr}; // the .mdl it was made of (skinnedOf)
+    int             generation{-1};
+    double          aoLookedAt{-1.0}; // its occlusion looked for (made before it was baked: once a second until it is)
 };
 za::Vector<Made> made;
 
@@ -188,8 +190,20 @@ void catchUpAO(qmodel_t* sk, qmodel_t* src)
     }
 }
 
+// `model`'s skinned model: the one made of it while it still is (loaded, its data cached, its name, asked for in this
+// map as `model` was: Mod_EmptyOldSlots), else Mod_ForName's (which loads it again). As the ragdolls' (vr_ragdoll.cpp).
 [[nodiscard]] qmodel_t* skinnedOf(const qmodel_t* model)
 {
+    for (const Made& m : made)
+    {
+        const za::SizeT len = m.src == model ? ZA_STRLEN(model->name) : 0;
+        if (len > 0 && !m.mod->needload && m.mod->type == mod_alias && m.mod->lastmap == model->lastmap &&
+            !ZA_STRNCMP(m.mod->name, model->name, len) && !ZA_STRCMP(m.mod->name + len, skinnedSuffix) &&
+            Cache_Check(&m.mod->cache))
+        {
+            return m.mod;
+        }
+    }
     char name[MAX_QPATH];
     q_snprintf(name, sizeof(name), "%s%s", model->name, skinnedSuffix);
     return Mod_ForName(name, false);
@@ -234,6 +248,10 @@ void publishDrawn(int                   entnum,
                   za::U32               hidden = 0,
                   const Stretches*      st     = nullptr)
 {
+    if (entnum < 0)
+    {
+        return; // (no entity: no slot of its own to find again)
+    }
     Drawn* d = drawnOf(entnum);
     if (d && !studio && d->studioFrame >= host_framecount - 1)
     {
@@ -346,6 +364,7 @@ qmodel_t* skinnedFor(const qmodel_t* model)
         if (m.mod == sk)
         {
             fresh = true;
+            m.src = model;
             if (m.generation != rig->generation)
             {
                 Cache_Free(&sk->cache, false);
@@ -356,7 +375,7 @@ qmodel_t* skinnedFor(const qmodel_t* model)
     }
     if (!fresh)
     {
-        made.pushBack(Made{sk, rig->generation});
+        made.pushBack(Made{sk, model, rig->generation});
     }
     if (!sk || sk->type != mod_alias)
     {
@@ -565,15 +584,11 @@ const qmodel_t* studioPosedModel(const entity_t* e)
     {
         return nullptr;
     }
-    for (const Drawn& d : drawn.slots)
-    {
-        if (e == &cl_entities[d.num] && d.studioFrame >= host_framecount - 1 && d.model &&
-            (e->model == d.model || (d.here().swapped && e->model == d.skinned)))
-        {
-            return d.model;
-        }
-    }
-    return nullptr;
+    const Drawn* d = drawnOf(client::entityNumber(e, cl_max_edicts));
+    return d && d->studioFrame >= host_framecount - 1 && d->model &&
+                   (e->model == d->model || (d->here().swapped && e->model == d->skinned))
+               ? d->model
+               : nullptr;
 }
 
 void drawInfo()
