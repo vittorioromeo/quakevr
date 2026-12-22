@@ -12,7 +12,6 @@
 #include "vr_anchor.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_w.hpp"
-#include "vr_seat.hpp"
 #include "tunables/vr_tunables_gore.hpp"
 #include "tunables/vr_tunables_misc_p.hpp"
 #include "vr_decals.hpp"
@@ -1320,6 +1319,38 @@ struct GibRibbon
 };
 GibRibbon gibRibbons[maxGibRibbons];
 
+void drawGibRibbon(const GibRibbon& r)
+{
+    const GibPt* newer = nullptr;
+    for (int k = 0; k < r.count; k++)
+    {
+        const GibPt& p = r.pts[(r.head - k + maxGibPts) % maxGibPts];
+        if (p.age >= p.life)
+        {
+            newer = nullptr;
+            continue;
+        }
+        if (newer)
+        {
+            const float len = glm::distance(newer->pos, p.pos);
+            if (len > 0.1f && len < 64.f)
+            {
+                const float     t    = za::clamp(1.f - p.age / za::max(p.life, 0.05f), 0.f, 1.f);
+                const float     segW = p.width * (0.25f + 0.75f * t);
+                const glm::vec4 c{r.color * 0.86f, 0.92f * t};
+                lines::sceneLine(newer->pos, p.pos, segW, c, c);
+                if (vr_gore_sheen.value > 0.f && segW > 0.3f)
+                {
+                    const glm::vec3 hi = glm::min(r.color * 1.28f + glm::vec3{0.03f, 0.008f, 0.006f}, glm::vec3{0.9f});
+                    const glm::vec4 ch{hi, 0.28f * t * za::clamp(vr_gore_sheen.value, 0.f, 1.f)};
+                    lines::sceneLine(newer->pos, p.pos, segW * 0.34f, ch, ch);
+                }
+            }
+        }
+        newer = &p;
+    }
+}
+
 void updateAndDrawGibRibbons(float dt)
 {
     const float g = gravity();
@@ -1346,34 +1377,7 @@ void updateAndDrawGibRibbons(float dt)
             r.used = false;
             continue;
         }
-        const GibPt* newer = nullptr;
-        for (int k = 0; k < r.count; k++)
-        {
-            const GibPt& p = r.pts[(r.head - k + maxGibPts) % maxGibPts];
-            if (p.age >= p.life)
-            {
-                newer = nullptr;
-                continue;
-            }
-            if (newer)
-            {
-                const float len = glm::distance(newer->pos, p.pos);
-                if (len > 0.1f && len < 64.f)
-                {
-                    const float     t    = za::clamp(1.f - p.age / za::max(p.life, 0.05f), 0.f, 1.f);
-                    const float     segW = p.width * (0.25f + 0.75f * t);
-                    const glm::vec4 c{r.color * 0.86f, 0.92f * t};
-                    lines::sceneLine(newer->pos, p.pos, segW, c, c);
-                    if (vr_gore_sheen.value > 0.f && segW > 0.3f)
-                    {
-                        const glm::vec3 hi = glm::min(r.color * 1.28f + glm::vec3{0.03f, 0.008f, 0.006f}, glm::vec3{0.9f});
-                        const glm::vec4 ch{hi, 0.28f * t * za::clamp(vr_gore_sheen.value, 0.f, 1.f)};
-                        lines::sceneLine(newer->pos, p.pos, segW * 0.34f, ch, ch);
-                    }
-                }
-            }
-            newer = &p;
-        }
+        drawGibRibbon(r);
     }
 }
 
@@ -1664,13 +1668,29 @@ void gibTrailRibbon(int ent, const glm::vec3& pos, const glm::vec3& vel)
     }
 }
 
-void frame()
+void frame(const bool runs)
 {
-    if (!seat::sharedFxFirst(seat::SharedFx::BloodStreams)) // (splitscreen: the shared streams run by one seat a frame)
+    QVR_PROFILE("bloodstreams");
+    if (!runs)
     {
+        const StretchStats counted = stretch; // (each piece counted once a frame)
+        for (const Stream& s : streams)
+        {
+            if (s.used)
+            {
+                draw(s);
+            }
+        }
+        for (const GibRibbon& r : gibRibbons)
+        {
+            if (r.used)
+            {
+                drawGibRibbon(r);
+            }
+        }
+        stretch = counted;
         return;
     }
-    QVR_PROFILE("bloodstreams");
     const double dtd = lastTime < 0.0 ? 0.0 : cl.time - lastTime;
     lastTime         = cl.time;
     if (!enabled())

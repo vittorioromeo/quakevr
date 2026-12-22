@@ -19,7 +19,7 @@ namespace qvr::stumpjet
 // gore::EventStump: entity `ent`'s ragdoll, cut at joint `bone` (-1 the neck), pours at `strength` (0..1) now.
 void word(int ent, int bone, float strength);
 
-// Once a frame, the ragdolls posed (vr_view.cpp): the jets moved, drawn, landed.
-void frame(const SeatCtx& ctx);
+// Each seat's pass, the ragdolls posed (vr_view.cpp): the jets moved and landed in the frame's first (`runs`), drawn.
+void frame(const SeatCtx& ctx, bool runs);
 
 } // namespace qvr::stumpjet

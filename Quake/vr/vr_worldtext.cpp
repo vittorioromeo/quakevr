@@ -64,8 +64,8 @@ struct ViewMessage
     double     end{0.0};
     bool       arena{false}; // the Survival Arena's (QVR_SVC_ARENAMESSAGE)
 };
-ViewMessage viewMessage;
-int         arenaInView = 0; // the arena's messages shown in the middle of the view (arenaInViewCount)
+ViewMessage viewMessage[MAX_SPLITSEATS]; // by seat (CL_SeatIndex)
+int         arenaInView = 0;             // the arena's messages shown in the middle of the view (arenaInViewCount)
 
 [[nodiscard]] WorldText& clientText(int handle)
 {
@@ -105,7 +105,10 @@ void clientReset()
 {
     clientTextList.clear();
     clientFloatTextList.clear();
-    viewMessage          = ViewMessage{};
+    for (ViewMessage& m : viewMessage)
+    {
+        m = ViewMessage{};
+    }
     clientListGeneration = clientListGeneration == ~0u ? 1u : clientListGeneration + 1u;
 }
 
@@ -156,11 +159,12 @@ void clientParseViewMessage(bool arena)
                 wrist        ? "on the wrist"
                 : vrActive() ? "in view"
                              : "centre print");
+    ViewMessage& mine = viewMessage[CL_SeatIndex()];
     if (wrist)
     {
-        if (viewMessage.arena)
+        if (mine.arena)
         {
-            viewMessage = ViewMessage{}; // (an arena line still up in view, the option just turned on: gone)
+            mine = ViewMessage{}; // (an arena line still up in view, the option just turned on: gone)
         }
         return;
     }
@@ -172,18 +176,18 @@ void clientParseViewMessage(bool arena)
     {
         // A flat screen: the centre print, held that long.
         SCR_CenterPrintFor(text, seconds);
-        viewMessage = ViewMessage{};
+        mine = ViewMessage{};
         return;
     }
-    viewMessage.arena = arena;
-    viewMessage.text.clear();
+    mine.arena = arena;
+    mine.text.clear();
     const char* blank = ZA_STRSTR(text, "\n\n");
     for (const char* c = text; *c; c++)
     {
-        viewMessage.text += static_cast<char>(blank && c < blank ? (*c | 0x80) : *c);
+        mine.text += static_cast<char>(blank && c < blank ? (*c | 0x80) : *c);
     }
-    viewMessage.start = cl.time;
-    viewMessage.end   = cl.time + seconds;
+    mine.start = cl.time;
+    mine.end   = cl.time + seconds;
 }
 
 int arenaInViewCount()
@@ -194,7 +198,8 @@ int arenaInViewCount()
 bool viewMessageShowing()
 {
     // (Not from before a jump back in time: a demo restarted.)
-    return !viewMessage.text.empty() && cl.time < viewMessage.end && cl.time >= viewMessage.start - 1.0 && !cl.intermission;
+    const ViewMessage& m = viewMessage[CL_SeatIndex()];
+    return !m.text.empty() && cl.time < m.end && cl.time >= m.start - 1.0 && !cl.intermission;
 }
 
 void viewMessageFrame()
@@ -204,21 +209,22 @@ void viewMessageFrame()
     {
         return;
     }
+    const ViewMessage& mine = viewMessage[CL_SeatIndex()];
     if (vr_center_panel.value != 0.f)
     {
         // The flat screen's centre print style (vr_center_panel): the same panel as the game's centre prints, Quake's fade at
         // the end of its time (con_notifyfade). (The blank-line marking's high bits off: that coloured the first paragraph.)
         za::String plain;
-        for (const char c : viewMessage.text)
+        for (const char c : mine.text)
         {
             plain += static_cast<char>(c & 0x7f);
         }
         const float fade = za::max(con_notifyfade.value * con_notifyfadetime.value, 0.f);
-        const float left = static_cast<float>(viewMessage.end - cl.time);
+        const float left = static_cast<float>(mine.end - cl.time);
         panel::centerShow(plain.cStr(), fade > 0.f ? za::min(left / fade, 1.f) : 1.f);
         return;
     }
-    setup::drawViewText(viewMessage.text, 0.f); // as the calibration's welcome
+    setup::drawViewText(mine.text, 0.f); // as the calibration's welcome
 }
 
 const za::Vector<FloatText>& clientFloatTexts(double now)

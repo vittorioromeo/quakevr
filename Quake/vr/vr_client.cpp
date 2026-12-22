@@ -1575,9 +1575,9 @@ extern "C" int VR_ModelSpins(int num)
 namespace
 {
 // The Quake VR messages whose handlers write only shared memories (gore, wounds and their streams and drips, hit
-// reactions, gore sounds): a repeat (splitscreen: another drawn seat's client read the same event this frame,
-// CL_SeatFxRepeat) is skipped whole. The others parse a repeat, keeping their seat's own part (tracers, shocks, the gun
-// effects, casings: their handlers ask CL_SeatFxRepeat).
+// reactions, gore sounds, the floating numbers): a repeat (splitscreen: another drawn seat's client read the same event
+// this frame, CL_SeatFxRepeat) is skipped whole. The others parse a repeat, keeping their seat's own part (tracers,
+// shocks, the gun effects, casings: their handlers ask CL_SeatFxRepeat).
 [[nodiscard]] bool repeatSkipped(const int subcmd)
 {
     switch (subcmd)
@@ -1589,6 +1589,7 @@ namespace
         case QVR_SVC_WEAPONGONE:
         case QVR_SVC_HITREACT:
         case QVR_SVC_GORESOUND:
+        case QVR_SVC_FLOATTEXT:
             return true;
         default:
             return false;

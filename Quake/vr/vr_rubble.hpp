@@ -30,7 +30,8 @@ void fling(const char* texture, const glm::vec3& at, const glm::vec3& vel, float
 bool colourOf(const char* texture, glm::vec3& out);
 void forgetColours(); // (textweaks: a look changed) ... worked out again when next asked for
 
-void frame();   // each frame (the view's effects): moved, settled, faded, added to the scene
+// Each seat's pass (the view's effects): moved, settled and faded in the frame's first (`runs`), added to its scene.
+void frame(bool runs);
 void prepare(); // a map's load: the last one's gone
 void clear();   // every chunk gone now (Debug > Cheats' cleanups)
 

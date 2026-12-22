@@ -64,7 +64,12 @@ struct State
     int              start{1};
     glm::vec4        lights[QVR_WET_LIGHTS * 2]{};
 };
-State state; // seat-shared: for the frame's first eye
+State state[MAX_SPLITSEATS]; // by seat (CL_SeatIndex), for the frame's first eye of it
+
+[[nodiscard]] State& mine()
+{
+    return state[CL_SeatIndex()];
+}
 
 // A light's colour deeper in its hue: as it is, over dark stone its reflection looks washed out.
 [[nodiscard]] glm::vec3 deeper(const glm::vec3& c)
@@ -93,9 +98,9 @@ State state; // seat-shared: for the frame's first eye
 
 void read()
 {
-    state            = State{};
-    state.world      = cl.worldmodel;
-    state.generation = worldGeneration();
+    mine()            = State{};
+    mine().world      = cl.worldmodel;
+    mine().generation = worldGeneration();
     glm::dvec3 way{0.0}, skyColour{1.0}, colour{1.0};
     double     sky = 0.0, sun = 0.0;
     if (brushlight::sunWay(way))
@@ -105,7 +110,7 @@ void read()
         l.at     = glm::vec3{way};
         l.colour = deeper(glm::vec3{colour}) * za::min(static_cast<float>(sun) / 320.f, 1.5f);
         l.sun    = true;
-        state.lamps.pushBack(l);
+        mine().lamps.pushBack(l);
     }
     for (int i = 0, n = brushlight::lightCount(); i < n; ++i)
     {
@@ -119,7 +124,7 @@ void read()
         l.colour = deeper(glm::vec3{v.colour}) * za::min(static_cast<float>(v.value) / 200.f, 1.5f);
         l.light  = i;
         l.torch  = carvesupport::itemAt(v.origin) >= 0 && !isStatic(l.at); // (a standing flame is static too)
-        state.lamps.pushBack(l);
+        mine().lamps.pushBack(l);
     }
 }
 
@@ -128,7 +133,7 @@ void read()
 {
     Lamp *wall = nullptr, *unused = nullptr;
     float nearest = 24.f;
-    for (Lamp& l : state.lamps)
+    for (Lamp& l : mine().lamps)
     {
         if (l.entity == entity)
         {
@@ -152,7 +157,7 @@ void read()
     Lamp fresh;
     fresh.entity = entity;
     fresh.colour = deeper(glm::vec3{1.f, 0.62f, 0.3f}); // (one that came from another map: no light of this one's)
-    for (const Lamp& l : state.lamps)
+    for (const Lamp& l : mine().lamps)
     {
         if (l.torch)
         {
@@ -165,14 +170,14 @@ void read()
         *unused = fresh;
         return *unused;
     }
-    state.lamps.pushBack(fresh);
-    return state.lamps.back();
+    mine().lamps.pushBack(fresh);
+    return mine().lamps.back();
 }
 
 // Where the torches are now, and which burn.
 void followTorches(const float step)
 {
-    for (Lamp& l : state.lamps)
+    for (Lamp& l : mine().lamps)
     {
         l.wanted = !l.torch && l.entity < 0; // (here: whether there is a light at all)
     }
@@ -199,7 +204,7 @@ void followTorches(const float step)
             l.at = at;
         }
     }
-    for (Lamp& l : state.lamps)
+    for (Lamp& l : mine().lamps)
     {
         l.there = za::clamp(l.there + (l.wanted ? step : -step), 0.f, 1.f);
     }
@@ -220,16 +225,16 @@ void followTorches(const float step)
 // The next few lines asked, each light in reach in its turn.
 void look(const glm::vec3& eye)
 {
-    state.start = state.start % (LINES - 1) + 1; // (1 to 4; 0 is the eye itself)
-    const int k = state.start;
+    mine().start = mine().start % (LINES - 1) + 1; // (1 to 4; 0 is the eye itself)
+    const int k  = mine().start;
     const glm::vec3 side = k < 3 ? glm::vec3{k == 1 ? STEP : -STEP, 0.f, 0.f} : glm::vec3{0.f, k == 3 ? STEP : -STEP, 0.f};
-    state.starts[k]       = side * za::max(worldtrace::line(eye, eye + side) - 0.1f, 0.f);
-    const za::SizeT total = state.lamps.size();
+    mine().starts[k]      = side * za::max(worldtrace::line(eye, eye + side) - 0.1f, 0.f);
+    const za::SizeT total = mine().lamps.size();
     int             left  = LINES_DONE;
     for (za::SizeT i = 0; i < total && left > 0; ++i)
     {
-        state.turn = (state.turn + 1) % total;
-        Lamp& l    = state.lamps[state.turn];
+        mine().turn = (mine().turn + 1) % total;
+        Lamp& l     = mine().lamps[mine().turn];
         if (l.sun)
         {
             l.clear = brushlight::sunSeen(glm::dvec3{eye}) ? (1u << LINES) - 1u : 0u;
@@ -240,7 +245,7 @@ void look(const glm::vec3& eye)
         {
             continue;
         }
-        const glm::vec3 from   = eye + state.starts[l.line];
+        const glm::vec3 from   = eye + mine().starts[l.line];
         const float     length = glm::length(l.at - from);
         const bool      clear  = length <= FLAME || worldtrace::line(from, l.at) * length >= length - FLAME;
         l.clear                = (l.clear & ~(1u << l.line)) | (clear ? 1u << l.line : 0u);
@@ -256,7 +261,7 @@ void choose()
     const float     step  = za::clamp(static_cast<float>(host_frametime) / SECONDS, 0.f, 1.f);
     const int       most  = za::clamp(static_cast<int>(vr_rain_wet_count.value), 0, QVR_WET_LIGHTS);
     followTorches(step);
-    for (Lamp& l : state.lamps)
+    for (Lamp& l : mine().lamps)
     {
         const float away = l.sun ? 0.f : glm::length(l.at - eye);
         l.front = l.sun || away < 1.f ? 1.f : glm::smoothstep(-0.35f, 0.1f, glm::dot(l.at - eye, ahead) / away);
@@ -266,7 +271,7 @@ void choose()
     }
     look(eye);
     int held = 0;
-    for (Lamp& l : state.lamps)
+    for (Lamp& l : mine().lamps)
     {
         int lines = 0;
         for (int k = 0; k < LINES; ++k)
@@ -284,7 +289,7 @@ void choose()
     for (int k = 0; k < most; ++k)
     {
         Lamp* best = nullptr;
-        for (Lamp& l : state.lamps)
+        for (Lamp& l : mine().lamps)
         {
             if (!l.wanted && l.worth > 0.f &&
                 (!best || l.worth * (l.holds ? HOLD : 1.f) > best->worth * (best->holds ? HOLD : 1.f)))
@@ -298,7 +303,7 @@ void choose()
         }
         best->wanted = true;
     }
-    for (Lamp& l : state.lamps)
+    for (Lamp& l : mine().lamps)
     {
         if (l.holds)
         {
@@ -311,8 +316,8 @@ void choose()
             }
         }
     }
-    state.count = 0;
-    for (Lamp& l : state.lamps)
+    mine().count = 0;
+    for (Lamp& l : mine().lamps)
     {
         if (l.wanted && !l.holds && held < most)
         {
@@ -321,11 +326,11 @@ void choose()
             ++held;
         }
         const float strength = l.holds ? l.front * l.seen * l.lit * l.slot : 0.f;
-        if (strength > 0.004f && state.count < QVR_WET_LIGHTS)
+        if (strength > 0.004f && mine().count < QVR_WET_LIGHTS)
         {
-            state.lights[state.count * 2]     = glm::vec4{l.at, l.sun ? 0.f : 1.f};
-            state.lights[state.count * 2 + 1] = glm::vec4{l.colour * strength, 0.f};
-            ++state.count;
+            mine().lights[mine().count * 2]     = glm::vec4{l.at, l.sun ? 0.f : 1.f};
+            mine().lights[mine().count * 2 + 1] = glm::vec4{l.colour * strength, 0.f};
+            ++mine().count;
         }
     }
 }
@@ -334,7 +339,7 @@ void choose()
 
 void prepare()
 {
-    if (state.world != cl.worldmodel || state.generation != worldGeneration())
+    if (mine().world != cl.worldmodel || mine().generation != worldGeneration())
     {
         read();
     }
@@ -343,33 +348,36 @@ void prepare()
 Lights frame()
 {
     prepare();
-    if (state.frame != host_framecount)
+    if (mine().frame != host_framecount)
     {
-        state.frame = host_framecount;
+        mine().frame = host_framecount;
         choose();
     }
-    return {state.count, state.lights};
+    return {mine().count, mine().lights};
 }
 
 int count()
 {
-    return static_cast<int>(state.lamps.size());
+    return static_cast<int>(mine().lamps.size());
 }
 
 View view(const int i)
 {
-    const Lamp& l = state.lamps[static_cast<za::SizeT>(i)];
+    const Lamp& l = mine().lamps[static_cast<za::SizeT>(i)];
     return {l.at, l.entity, l.taken, l.seen, l.holds ? l.front * l.seen * l.lit * l.slot : 0.f, (l.clear & 1u) != 0u, l.worth};
 }
 
 void forget()
 {
-    state = State{};
+    for (State& s : state)
+    {
+        s = State{};
+    }
 }
 
 void print(const bool all)
 {
-    Con_Printf("  mirrored on wet ground: %d of %d lights (at most %d)\n", state.count, count(), QVR_WET_LIGHTS);
+    Con_Printf("  mirrored on wet ground: %d of %d lights (at most %d)\n", mine().count, count(), QVR_WET_LIGHTS);
     if (!all)
     {
         return;
@@ -378,7 +386,7 @@ void print(const bool all)
     for (int i = 0; i < count(); ++i)
     {
         const View  v    = view(i);
-        const Lamp& l    = state.lamps[static_cast<za::SizeT>(i)];
+        const Lamp& l    = mine().lamps[static_cast<za::SizeT>(i)];
         const float away = l.sun ? 0.f : glm::distance(v.at, eye);
         if (away < reach * 1.4f)
         {
