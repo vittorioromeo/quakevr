@@ -8,10 +8,11 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   leg      its lower leg yanked.          head     its head yanked.
   both     both arms: each hand in turn tears its own (the second off the body the first killed).
   elbow    both hands on one arm, pulled apart: it gives at the elbow, or higher.
-  quad     a grunt's arm with Quad Damage.   berserk  with Berserk (only when named: it needs Dwell's data mounted).
+  quad     a grunt's arm with Quad Damage.   berserk  with Berserk (vr_foegrab_berserk_test).
   kinds    a knight's, an enforcer's, a death knight's, AD's death guard's and crossbow knight's arm with Quad.
   always   a grunt's arm at Tear Limbs Off: Always.
   slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank.
+  seat2    flat, by the second seat of a splitscreen coop game.
   flat     flat-screen play: a zombie knocked down, held with Grab / Pull, the punch key.
 Not torn:
   none     a grunt's arm, the hard yank, no powerup: "it holds".     off   a zombie's, at Off.
@@ -138,7 +139,7 @@ def case_quad():
 
 
 def case_berserk():
-    is_torn("a grunt's arm with Berserk", go("berserk", GRUNT, GRUNT_HARD, "vr_physics_spawn dw_item_artifact_berserk 0;wait40;vr_mock_stick off 0 -1;wait8;vr_mock_stick off 0 1;wait8;vr_mock_stick off 0 0;wait10"), GRUNT)
+    is_torn("a grunt's arm with Berserk", go("berserk", GRUNT, GRUNT_HARD, "vr_foegrab_berserk_test 60"), GRUNT)
 
 
 def case_kinds():
@@ -204,13 +205,16 @@ def case_corpse():
     verdict(not tears and not bad(flat), f"a corpse yanked at: {tears} torn off, errors {bad(flat)}")
 
 
-def flatscreen(name, mon):
-    """Flat-screen play: `mon` knocked down and held with Grab / Pull (both hands), then the punch key."""
-    script = (f"sv_random_seed 7;map vrtesthall;wait60;setpos -300 0 24 35 0 0;wait5;noclip 0;wait10;god;notarget;developer 1;"
-              f"{EXTRA};vr_test_spawn_facing 1;vr_test_spawn {mon};vr_test_spawn_dist 44;impulse 241;wait40;vr_knockdown_test 0;"
-              "wait110;setpos -116 -2 24 60 0 0;wait10;impulse 96;wait40;vr_flat_punch main;wait60;echo MARK end;wait600;"
+def flatscreen(name, mon, seat=0):
+    """Flat-screen play: `mon` knocked down and held with Grab / Pull (both hands), then the punch key; `seat` 2: by the
+    second splitscreen seat of a local coop game (the first stands by)."""
+    by = f"seat {seat} " if seat else ""
+    begin = f"coop 1;maxplayers 4;map vrtesthall;wait60;setpos -300 300 24 0 0 0;seat_fill {seat};wait150;god;notarget;" if seat else "map vrtesthall;wait60;"
+    script = (f"sv_random_seed 7;{begin}{by}setpos -300 0 24 35 0 0;wait5;{by}noclip 0;wait10;{by}god;{by}notarget;developer 1;"
+              f"{EXTRA};vr_test_spawn_facing 1;vr_test_spawn {mon};vr_test_spawn_dist 44;{by}impulse 241;wait40;vr_knockdown_test 0;"
+              f"wait110;{by}setpos -116 -2 24 60 0 0;wait10;{by}impulse 96;wait40;{by}vr_flat_punch main;wait60;echo MARK end;wait600;"
               "vr_ragdoll_list;toggleconsole;quit")
-    out = rg.testbatch.run_sh(rg.AGENT, ["-ExtraArgs", "-flatscreenmode", "-Script", script, "-Filter", rg.FILTER + "|flat grab",
+    out = rg.testbatch.run_sh(rg.AGENT, ["-ExtraArgs", "-flatscreenmode -noudp" if seat else "-flatscreenmode", "-Script", script, "-Filter", rg.FILTER + "|flat grab",
                                          "-Timeout", "300"]).replace("\r", "")
     with open(rg.os.path.join(rg.SCRATCH, f"raggrab_test_rip_{name}.txt"), "w") as f:
         f.write(out)
@@ -224,6 +228,14 @@ def case_flat():
             f"flat-screen, a held zombie, the punch key: {tears} torn off, {dead} dying of it, {count} kills, {in_hand(flat)} in the hands")
 
 
+def case_seat2():
+    flat = flatscreen("seat2", ZOMBIE, seat=2)
+    is2 = "player 2's" in flat
+    tears, dead, count = torn(flat)
+    verdict(tears == dead == count == 1 and is2 and not bad(flat),
+            f"splitscreen's second seat, a held zombie, the punch key: {tears} torn off, by the second seat {is2}, {count} kills")
+
+
 def case_flatnone():
     flat = flatscreen("flatnone", GRUNT)
     held = "it holds (no Quad Damage, no Berserk)" in flat
@@ -232,7 +244,7 @@ def case_flatnone():
 
 def main():
     TALLY.reset()
-    for c in WANTED or [n[5:] for n in list(globals()) if n.startswith("case_") and n != "case_berserk"]:
+    for c in WANTED or [n[5:] for n in list(globals()) if n.startswith("case_")]:
         globals()["case_" + c]()
     return TALLY.verdict()
 
