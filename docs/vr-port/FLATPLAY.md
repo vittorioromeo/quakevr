@@ -1654,8 +1654,9 @@ What the game decides otherwise for a flat player (QC `VR_FlatPlay`), beside wha
 - **No headbutt** (client.cpp).
 - **No shooting yourself:** `vr_selfshot` counts only with tracked hands in a headset (vr_selfshot.cpp).
 - **Force grab** (vr_wpnforcegrab.cpp): it aims by the view, `vr_forcegrab_flat_distance` (200) units far and
-  `vr_forcegrab_flat_cone` (15) degrees round the middle. The headset's `vr_forcegrab_distance` and `_cone` and the player's
-  leniency aid (`vr_forcegrab_leniency`) do not change what it finds.
+  `vr_forcegrab_flat_cone` (15) degrees round the middle, both times the player's leniency (`vr_forcegrab_leniency`), where a
+  hand has `vr_forcegrab_distance` and `_cone`. The search is the headset's (`VR_Forcegrab_FindTarget`; `fgReach` has the
+  numbers). vrtutorial's Force Grab Practice panel shows the leniency and `vr_flat_grab_preview`.
 - **The two-fisted blow** (`V` with both hands empty) does `vr_flat_overhand_2h_damage` (2) times one fist's damage: one hit
   for both fists (weapons.cpp).
 - **A shove breaks a humanoid's attack** for 0.28 s, 0.14 s when it was broken less than 1.2 s before. Zombies and monsters

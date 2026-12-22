@@ -160,6 +160,24 @@ float fgLeniency (Ent p)
 	                  qvr::vr_forcegrab_lenient_most.value);
 }
 
+// How far, and how far off the aim, a player's force grab finds a thing: the hand's numbers or the flat screen's view's
+// (forcegrab3), either times the player's leniency.
+struct FgReach
+{
+	float distance, cone; // units, degrees
+};
+FgReach fgReach (Ent p)
+{
+	QCPP_VM ();
+	const float lenient = fgLeniency (p);
+	if (qc::VR_FlatPlay (p) != 0.0f)
+	{
+		return {qvr::vr_forcegrab_flat_distance.value * lenient, qvr::vr_forcegrab_flat_cone.value * lenient};
+	}
+	return {qbi::cvar_hget (G->cvarh_vr_forcegrab_distance) * lenient,
+	        qbi::cvar_hget (G->cvarh_vr_forcegrab_cone) * lenient};
+}
+
 // The grip is something else's until it opens.
 void fgGripTaken (Ent p, bool off)
 {
@@ -613,11 +631,16 @@ float VR_Grab_TouchPickup (Ent e)
 // both the open palm and finger direction work at the same time ... can lead to unexpected results"): 0 where the fingers
 // point (the hand's forward), 1 where the palm faces. The palm faces out of the hand's side: the right controller's left,
 // the left controller's right (the main hand is the right controller, left-handed too; vr_grip_default.cpp's palm normal).
-// v_forward is left the hand's forward, as before.
+// v_forward is left the hand's forward, as before. On a flat screen either hand aims by the view, from the eyes.
 Ent VR_Forcegrab_FindTarget (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Forcegrab_FindTarget);
+	if (qc::VR_FlatPlay (self) != 0.0f)
+	{
+		bi::makeforward (self->v_angle);
+		return qc::VR_Forcegrab_FindTargetAlong (self, qc::VRGetHeadPos (self), G->v_forward);
+	}
 	const bool offHand = xHand == G->cVR_OffHand;
 	const glm::vec3 handRot = offHand ? self->offhandrot : self->handrot;
 	const glm::vec3 handPos = offHand ? self->offhandpos : self->handpos;
@@ -646,17 +669,9 @@ Ent VR_Forcegrab_FindTargetAlong (Ent self, glm::vec3 handPos, glm::vec3 aim)
 	float range, minCos, bestScore, dist, cosAngle, score;
 	int best, e, t0;
 	glm::vec3 c;
-	// float range = cvar_hget(cvarh_vr_forcegrab_distance);
-	const float lenient = fgLeniency (self);
-	range = qbi::cvar_hget (G->cvarh_vr_forcegrab_distance) * lenient;
-	// float minCos = cos(cvar_hget(cvarh_vr_forcegrab_cone) * 0.0174533);
-	minCos = qbi::cos (qbi::cvar_hget (G->cvarh_vr_forcegrab_cone) * lenient * 0.0174532998f);
-	if (qc::VR_FlatPlay (self) != 0.0f)
-	{
-		// (forcegrab3) flat-screen play aims by the view: its own reach and cone, the old 200 units and 15 degrees
-		range = qvr::vr_forcegrab_flat_distance.value;
-		minCos = qbi::cos (qvr::vr_forcegrab_flat_cone.value * 0.0174532998f);
-	}
+	const FgReach reach = fgReach (self);
+	range = reach.distance;
+	minCos = qbi::cos (reach.cone * 0.0174532998f);
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestScore = 0;
@@ -940,12 +955,7 @@ void VR_Forcegrab_FlatGrab (Ent self, float xWant)
 			// makeforward(self.v_angle);
 		}
 	}
-	bi::makeforward (self->v_angle);
-	// entity g = VR_Forcegrab_FindTargetAlong(VRGetHeadPos(self), v_forward);
-	QSETV (OFS_PARM0, qc::VRGetHeadPos (self));
-	QSETV (OFS_PARM1, G->v_forward);
-	QCPP_CALL (103151, 2, qct::VR_Forcegrab_FindTargetAlong);
-	g_ = I (OFS_RETURN);
+	g_ = qc::VR_Forcegrab_FindTarget (self, xHand).ofs ();
 	// if(g == world || !VR_Forcegrab_IsEligible(g))
 	if (g_ == G->world.ofs () || !qc::VR_Forcegrab_IsEligible (Ent (g_)))
 	{
@@ -1001,13 +1011,7 @@ void VR_Forcegrab_FlatPreview (Ent self, float xHand)
 	}
 	if (t0 && t1)
 	{
-		// makeforward(self.v_angle);
-		bi::makeforward (self->v_angle);
-		// best = VR_Forcegrab_FindTargetAlong(VRGetHeadPos(self), v_forward);
-		QSETV (OFS_PARM0, qc::VRGetHeadPos (self));
-		QSETV (OFS_PARM1, G->v_forward);
-		QCPP_CALL (103211, 2, qct::VR_Forcegrab_FindTargetAlong);
-		best = I (OFS_RETURN);
+		best = qc::VR_Forcegrab_FindTarget (self, xHand).ofs ();
 	}
 	// VR_Forcegrab_Set(xHand, best, FALSE);
 	qc::VR_Forcegrab_Set (self, xHand, Ent (best), G->cVR_OffHand);
@@ -1877,7 +1881,7 @@ void VR_Forcegrab_HandFrame (Ent self, float xHand)
 			// cvar_hget(cvarh_vr_forcegrab_distance) * 1.25)
 			t19 = qbi::vlen (v6 - ((self->handpos * float (xHand != G->cVR_OffHand)) +
 			                       (self->offhandpos * float (xHand == G->cVR_OffHand))));
-			t20 = qbi::cvar_hget (G->cvarh_vr_forcegrab_distance) * fgLeniency (self) * 1.25f;
+			t20 = fgReach (self).distance * 1.25f;
 			t19 = t19 > t20;
 		}
 		if (t16 || t19)
