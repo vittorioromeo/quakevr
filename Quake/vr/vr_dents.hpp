@@ -20,6 +20,7 @@
 #include <glm/vec3.hpp>
 
 struct entity_s;
+struct qmodel_s;
 
 namespace qvr::dents
 {
@@ -43,6 +44,10 @@ void struck(const entity_s*           e,
             const glm::vec3&          way,
             int                       kind,
             float                     amount);
+
+// The flesh tables of the map's monsters (`models` the models its entities start with, null or repeated ones too) made
+// now, in the load, not in the frame of the first blow on each kind (0.3-2 ms each on the PC).
+void prepare(za::Span<const qmodel_s* const> models);
 
 // How far the dents of `e` push its surface in at rest point `p` (its model's pose 0, units) whose rest normal is `rn`:
 // the vertex shader's push (DentDepth), on the CPU (0: none). What is drawn at a wound sits on the dented surface

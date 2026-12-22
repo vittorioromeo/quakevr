@@ -614,6 +614,21 @@ void writeRows(const Body& b, float depthScale, float sizeScale)
 
 } // namespace
 
+void prepare(za::Span<const qmodel_t* const> models)
+{
+    if (!vr_gore_dents.value)
+    {
+        return;
+    }
+    for (const qmodel_t* model : models)
+    {
+        if (model && ragdoll::eligible(model) && restOf(model))
+        {
+            (void)fleshOf(model, static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model))));
+        }
+    }
+}
+
 void struck(const entity_t*           e,
             za::Span<const glm::vec3> tris,
             const glm::vec3&          at,
