@@ -3562,6 +3562,20 @@ void clear()
     pitEnd     = 0;
     gibs.clear();
     holes.clear();
+    // What the spots marked have taken (a stack of scorches or burns, a blow just now), and the limbs seen, with them.
+    for (glm::vec3& at : flameHits)
+    {
+        at = glm::vec3{1e9f};
+    }
+    for (glm::vec3& at : burnHits)
+    {
+        at = glm::vec3{1e9f};
+    }
+    for (RecentMelee& blow : recentMelee)
+    {
+        blow = RecentMelee{};
+    }
+    limbs.clear();
     gore::clear();
     permdecals::clear(); // (and those baked for good)
 }
