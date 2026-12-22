@@ -18519,3 +18519,20 @@ An edit of the QuakeC VM's struct recompiled nearly the whole game: 1,382 of the
   50 sources would leave, for some 440 edits or a pointer load at each use), `vr_progs.hpp`, `vr_box3d_internal.hpp`,
   `vr_hitmodel_internal.hpp`, `vr_entclass.hpp` (VM macros or `PR_GetString` in inline code).
 - Checked: the 350 comparable objects of part 2 are byte-identical before and after (`obj_compare.py --old-tree`).
+
+## gunfxseat: every split-screen player's own gun smoke, sparks and heat (branch agent/review1222w11-gunfx, 2026-12-22)
+
+- **Players 2 to 4 had none of their own**: the hands' step of vr_gunfx.cpp ran with the world's step, so for seat 1 alone.
+  `weaponfx::frame` now runs `gunfx::handFrame`, an AD gun's burst, `gunfx::looseFrame` and `lancecharge::frame` in every
+  seat's step. A shot's budget, the guns let go still smoking and the wisps are the seat's (`Part::GunFx`,
+  `Part::MuzzleWisps`).
+- **Every view shows every local player's smoke, once.** His own seat makes it, at his own gun. `gunfx::otherFired`
+  (another player's copy) makes nothing for a local seat's player.
+- **The wisps move on once a frame**, in the first drawn seat's pass, all seats' together. A gun counts as drawn if it was
+  in its owner's last pass (`seat::lastStepFrame`): the last frame's for the seats after the first.
+- **Heat:** another view asking for a local player's barrel (`gunfx::otherBarrelHeat`: glow and light on his copy) reads his
+  own seat's; a remote player's shot read by two seats' clients heats his barrel once. The drill's bit needs no second copy.
+- **The Crystal Lance's charge:** each view has its light; its sparks and hum come from its owner's seat, a remote player's
+  or an armed monster's from the first seat that draws it (`SharedFx::LanceCharge`).
+- **Tests:** `vr_seat_render_test 2 guns` has a step with seat 2 firing, and checks heat, its copy's heat and the smoke.
+- **The co-op arena** tells who falls "YOU ARE DOWN" at the fall too (`VR_ARENA_Fell`, from PlayerDie); mp_arena checks it.

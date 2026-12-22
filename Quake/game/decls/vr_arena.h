@@ -174,6 +174,7 @@ game::Ent VR_ARENA_PlayerTurn (float); // the n-th living player, counting round
 float VR_ARENA_LowestHealth (float); // of the living, with this much of their armour (0: none)
 game::Ent VR_ARENA_Target (); // whom the group coming in now goes round
 void VR_ARENA_AmbushSay (float);
+void VR_ARENA_Fell (game::Ent); // a player died
 float VR_ARENA_StaysDown (game::Ent); // respawn: not now
 void VR_ARENA_BringBack (); // everyone down comes back
 void VR_ARENA_PlayerIn (game::Ent); // a player spawned into the run

@@ -7228,8 +7228,13 @@ def arena_run(s, srv, a, b, late):
         srv.cmd("vr_hurt 110 %d" % p.slot)
         arena_line(srv, r"vr_hurt: .* dead", 10, since_srv, "%s dead" % p.name)
         time.sleep(1.5)  # (the fall's animation: the button works after it)
+        pressing = marks()
+        at_fall = [l for l in p.inst.lines[since[p.inst]:pressing[p.inst]]
+                   if re.search(r"arena message: .* seat \d+: YOU ARE DOWN", l)]
+        s.check("%s, and nobody else, is told at the fall that they are down, once, no button pressed" % p.name,
+                len(at_fall) == 1 and " seat %d: " % p.seat in at_fall[0], "%s" % at_fall)
         arena_stays_down(s, srv, p, "%s falls and presses fire: still down" % p.name)
-        told(p, r"YOU ARE DOWN", since, "%s is told they are down until the wave is cleared" % p.name)
+        told(p, r"YOU ARE DOWN", pressing, "%s is told it again at the press" % p.name)
         if p.centre:
             command, pattern, drawn = p.centre
             at = p.inst.mark()

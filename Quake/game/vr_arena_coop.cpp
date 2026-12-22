@@ -2,7 +2,8 @@
 // surge comes round, how much more comes for each further player, and what happens to one who falls
 // (docs/vr-port/ARENA_DIRECTOR.md, "Several players"). With one player every answer here is what the arena did before.
 //
-// One who falls stays down until the wave is cleared (VR_ARENA_StaysDown, asked by client.cpp's respawn), then comes
+// One who falls is told so (VR_ARENA_Fell, player.cpp's PlayerDie) and stays down until the wave is cleared
+// (VR_ARENA_StaysDown, asked by client.cpp's respawn: a press says it again), then comes
 // back at a start with full health and no weapons (VR_ARENA_BringBack); all down ends the run (VR_ARENA_ManagerThink).
 // Who comes in once the run has begun, back from a death or new to the game, starts it as the first ones did: with
 // their fists (VR_ARENA_PlayerIn, asked by PutClientInServer).
@@ -58,6 +59,18 @@ constexpr float saySecs = 3.0f;
 {
 	QCPP_VM ();
 	return G->ar_mgr && G->coop != 0.0f;
+}
+
+// A wave is on: not the rest or the countdown between two, nor a run that is over.
+[[nodiscard]] bool waveOn ()
+{
+	QCPP_VM ();
+	return G->ar_down == 0.0f && G->ar_mgr->think == G->VR_ARENA_ManagerThink;
+}
+
+void sayDown (Ent p)
+{
+	qc::VR_ARENA_Show (p, Str::engine ("YOU ARE DOWN\n\nyou are back when the wave is cleared\n"), saySecs);
 }
 } // namespace arenacoop
 } // namespace
@@ -164,6 +177,15 @@ void VR_ARENA_AmbushSay (float xSecs)
 	}
 }
 
+// PlayerDie: one falls in a wave with others still up. (The last one is told of the run's end: VR_ARENA_ManagerThink.)
+void VR_ARENA_Fell (Ent self)
+{
+	if (arenacoop::coopRun () && arenacoop::waveOn () && qc::VR_ARENA_AnyPlayerUp ())
+	{
+		arenacoop::sayDown (self);
+	}
+}
+
 // respawn: whether this player has to stay down: a wave is on, or the run is over and starts again by itself. (Between
 // two waves, or once a preset's waves are all beaten, they come back at the press as in any co-op game.)
 float VR_ARENA_StaysDown (Ent self)
@@ -173,15 +195,15 @@ float VR_ARENA_StaysDown (Ent self)
 	{
 		return 0.0f;
 	}
-	const bool over = G->ar_down != 0.0f;
-	if (!over && G->ar_mgr->think != G->VR_ARENA_ManagerThink)
+	const bool on = arenacoop::waveOn ();
+	if (!on && G->ar_down == 0.0f)
 	{
 		return 0.0f;
 	}
 	self.set (&qfields::deadflag, arenacoop::dead);
-	if (!over)
+	if (on)
 	{
-		qc::VR_ARENA_Show (self, Str::engine ("YOU ARE DOWN\n\nyou are back when the wave is cleared\n"), arenacoop::saySecs);
+		arenacoop::sayDown (self);
 	}
 	return 1.0f;
 }

@@ -24,6 +24,7 @@
 #include "vr_portals.hpp"
 #include "vr_profile.hpp"
 #include "vr_ribbons.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_units.hpp"
@@ -68,11 +69,10 @@ struct Node
 // A barrel's trail: a ring of points, the oldest at `first`.
 struct Strand
 {
-    Node  nodes[kMaxNodes];
-    int   first{0};
-    int   count{0};
-    float phase{0.f};    // its own offset in the flow
-    bool  restart{true}; // the next point starts a new trail
+    Node nodes[kMaxNodes];
+    int  first{0};
+    int  count{0};
+    bool restart{true}; // the next point starts a new trail
 
     [[nodiscard]] Node& at(int i)
     {
@@ -94,7 +94,7 @@ struct HandWisps
 {
     Strand    strands[maxBarrels];
     Gun       gun;
-    int       seenFrame{-1};  // host_framecount of the last handFrame
+    int       seenFrame{-1};  // host_framecount of the last sourceFrame
     double    lastShot{-1.0}; // cl.time
     float     charge{0.f};    // 0 .. 1: the smoke the shots left in the barrels
     bool      emitting{false};
@@ -105,11 +105,50 @@ struct HandWisps
     double    activeSince{-1.0}; // cl.time they started (-1: none left)
     int       peakPoints{0}, peakDrawn{0};
 };
-constexpr int kSources = 2 + maxLoose + maxOthers;
-constexpr int kOthers  = 2 + maxLoose;
-HandWisps     hands[kSources]; // your hands', then the loose guns' (2 + their index), then the other players' (mpsync)
+// Each seat's (seat::Part::MuzzleWisps; vr_gunfx.cpp forgets them with its own, forget): your hands' guns', then the
+// loose guns' you let go (2 + their index).
+constexpr int kOwn = 2 + maxLoose;
+struct SeatWisps
+{
+    HandWisps guns[kOwn];
+};
+[[nodiscard]] SeatWisps& wispsOf(const SeatCtx& ctx)
+{
+    return seat::part<SeatWisps>(ctx.mutableSeat(), seat::Part::MuzzleWisps);
+}
+HandWisps hands[maxOthers]; // seat-shared: the other players' hands' (mpsync), one copy for every seat's view
 int otherKeys[maxOthers]{-1, -1, -1, -1}; // seat-shared: whose gun each other player's source follows (player * 2 + hand)
 static_assert(maxOthers == 4);
+
+// Every gun's wisps: each local player's own (every view shows them all), then the other players'. `fn` is given the
+// wisps, their number among their owner's (vr_debug_gunfx's), the first of their barrels' numbers among all (each
+// trail's own way in the flow: phaseOf) and the frame their gun was placed in if it is drawn: a player's own last pass
+// (for the seats after the first, the last frame's: advance runs in the first one's), the others' this frame.
+template <typename Fn>
+void forEachGun(Fn&& fn)
+{
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        if (SeatWisps* const own = seat::partIfMade<SeatWisps>(ctx.mutableSeat(), seat::Part::MuzzleWisps))
+        {
+            const int frame = seat::lastStepFrame(ctx.index());
+            for (int i = 0; i < kOwn; i++)
+            {
+                fn(own->guns[i], i, (ctx.index() * (kOwn + maxOthers) + i) * maxBarrels, frame);
+            }
+        }
+    });
+    for (int i = 0; i < maxOthers; i++)
+    {
+        fn(hands[i], kOwn + i, (kOwn + i) * maxBarrels, host_framecount);
+    }
+}
+
+// Barrel `number`'s own offset in the flow.
+[[nodiscard]] float phaseOf(int number)
+{
+    return 1.7f * static_cast<float>(number);
+}
 
 lightcache_t lightCache; // (placeLight's)
 
@@ -197,7 +236,7 @@ int   blowListens = 0;   // frames the microphone was wanted (vr_smoke_blow_chec
     bool closeBy = false;
     if (vr_smoke_blow.value != 0.f && wanted() && voicenotes::mouth(b.mouth, b.facing))
     {
-        for (HandWisps& h : hands)
+        forEachGun([&](HandWisps& h, int, int, int)
         {
             for (Strand& s : h.strands)
             {
@@ -206,7 +245,7 @@ int   blowListens = 0;   // frames the microphone was wanted (vr_smoke_blow_chec
                     closeBy = glm::distance(s.at(i).pos, b.mouth) < 2.f * b.reach;
                 }
             }
-        }
+        });
     }
     if (!closeBy)
     {
@@ -225,7 +264,7 @@ int   blowListens = 0;   // frames the microphone was wanted (vr_smoke_blow_chec
     return b;
 }
 
-// Once a frame (`dt` seconds of the game's time): each hand's barrels let go of points while they smoke, the points
+// Once a frame (`dt` seconds of the game's time): every gun's barrels let go of points while they smoke, the points
 // carried up and about, the old ones forgotten.
 void advance(float dt)
 {
@@ -240,11 +279,10 @@ void advance(float dt)
     const Blow  blow     = blowFrame(dt);
     const float blowPush = za::clamp(vr_smoke_blow_push.value, 0.f, 100.f) * m2u;
     const float blowFade = za::clamp(vr_smoke_blow_fade.value, 0.f, 50.f);
-    for (int hand = 0; hand < kSources; hand++)
+    forEachGun([&](HandWisps& h, int hand, int barrel0, int frame)
     {
-        HandWisps& h = hands[hand];
-        // Smoking: the gun in the hand (drawn this frame), its last shot a while ago and its smoke not spent.
-        const bool  seen     = h.seenFrame == host_framecount && h.gun.barrels > 0;
+        // Smoking: the gun in the hand (drawn in its owner's last view), its last shot a while ago, its smoke not spent.
+        const bool  seen     = h.seenFrame == frame && h.gun.barrels > 0;
         const float since    = h.lastShot >= 0.0 ? static_cast<float>(cl.time - h.lastShot) : 1e9f;
         const float t        = since - delay;
         const float lasts    = time * (0.4f + 0.6f * h.charge);
@@ -306,7 +344,7 @@ void advance(float dt)
                     Node n;
                     n.pos = h.gun.at[b] + h.gun.fwd * 0.2f;
                     // (the air at the muzzle wavers: the stream let go sways, so even a still gun's wisp snakes up)
-                    const float     w = clock * 1.f + s.phase * 3.f;
+                    const float     w = clock * 1.f + phaseOf(barrel0 + b) * 3.f;
                     const glm::vec3 sway{za::sin(w * 2.1f) + 0.6f * za::sin(w * 3.7f + 1.f),
                                          za::cos(w * 1.7f) + 0.6f * za::sin(w * 4.3f),
                                          0.f};
@@ -320,8 +358,10 @@ void advance(float dt)
         }
         // The points: up with the warm air, about in the flow (more as they age: a plume breaking up), forgotten once faded.
         int points = 0;
-        for (Strand& s : h.strands)
+        for (int b = 0; b < maxBarrels; b++)
         {
+            Strand&     s     = h.strands[b];
+            const float phase = phaseOf(barrel0 + b);
             for (int i = 0; i < s.count; i++)
             {
                 Node& n = s.at(i);
@@ -335,7 +375,7 @@ void advance(float dt)
                 }
                 n.age += dt;
                 const float swirl = turb * glm::smoothstep(0.f, 0.5f, n.age) * (0.6f + n.age / fade);
-                n.vel += (glm::vec3{0.f, 0.f, rise} - n.vel) * relax + flow(n.pos, clock + s.phase) * (swirl * dt);
+                n.vel += (glm::vec3{0.f, 0.f, rise} - n.vel) * relax + flow(n.pos, clock + phase) * (swirl * dt);
                 n.pos += n.vel * dt;
             }
             while (s.count > 0 && s.at(0).age >= fade)
@@ -351,7 +391,7 @@ void advance(float dt)
             report("faded", hand, h, cl.time - h.activeSince);
             h.activeSince = -1.0;
         }
-    }
+    });
 }
 
 // A trail's points from its oldest, a ribbon each time a trail starts, the newest at the muzzle now while it smokes.
@@ -418,7 +458,7 @@ struct Probe
     glm::vec3 mouth{0.f}, facing{1.f, 0.f, 0.f};
     (void)voicenotes::mouth(mouth, facing);
     const float reach = za::clamp(vr_smoke_blow_reach.value, 0.01f, 2.f) * units::metresToUnits();
-    Strand&     s     = hands[kSources - 1].strands[0];
+    Strand&     s     = hands[maxOthers - 1].strands[0];
     s                 = Strand{};
     Node n;
     n.strength = 1.f;
@@ -498,7 +538,7 @@ void probeUnderwater(const glm::vec3& dryPos, const glm::vec3& wetPos, int& dryN
 {
     const auto runAt = [](const glm::vec3& pos)
     {
-        HandWisps&      h     = hands[kSources - 1];
+        HandWisps&      h     = hands[maxOthers - 1];
         const HandWisps saved = h;
         h                     = HandWisps{};
         h.gun.at[0]           = pos;
@@ -528,11 +568,9 @@ void init()
 
 namespace
 {
-// Source `index`'s gun as drawn this frame (a hand's, an other player's).
-void sourceFrame(int index, const Gun& gun, bool fired)
+// The gun of wisps `h` (`hand` their number: forEachGun's) as drawn this frame (a hand's, an other player's).
+void sourceFrame(HandWisps& h, int hand, const Gun& gun, bool fired)
 {
-    const int  hand = index;
-    HandWisps& h    = hands[index];
     if (gun.barrels != h.gun.barrels || gun.charge != h.gun.charge || gun.alpha != h.gun.alpha)
     {
         h.charge   = 0.f; // (another gun: the last one's smoke stays with what it let go)
@@ -553,11 +591,11 @@ void sourceFrame(int index, const Gun& gun, bool fired)
 }
 } // namespace
 
-void handFrame(int hand, const Gun& gun, bool fired)
+void handFrame(const SeatCtx& ctx, int hand, const Gun& gun, bool fired)
 {
     if (hand >= 0 && hand <= 1)
     {
-        sourceFrame(hand, gun, fired);
+        sourceFrame(wispsOf(ctx).guns[hand], hand, gun, fired);
     }
 }
 
@@ -579,8 +617,8 @@ void otherFrame(int player, int hand, const Gun& gun, bool fired)
         slot = 0;
         for (int i = 0; i < maxOthers; i++)
         {
-            const HandWisps& o = hands[kOthers + i];
-            if (otherKeys[i] < 0 || o.charge < hands[kOthers + slot].charge)
+            const HandWisps& o = hands[i];
+            if (otherKeys[i] < 0 || o.charge < hands[slot].charge)
             {
                 slot = i;
                 if (otherKeys[i] < 0)
@@ -589,13 +627,13 @@ void otherFrame(int player, int hand, const Gun& gun, bool fired)
                 }
             }
         }
-        HandWisps& o    = hands[kOthers + slot];
+        HandWisps& o    = hands[slot];
         o.gun           = Gun{};
         o.charge        = 0.f;
         o.lastShot      = -1.0;
         otherKeys[slot] = key;
     }
-    sourceFrame(kOthers + slot, gun, fired);
+    sourceFrame(hands[slot], kOwn + slot, gun, fired);
 }
 
 bool otherSmoking(int player, int hand)
@@ -605,30 +643,45 @@ bool otherSmoking(int player, int hand)
     {
         if (otherKeys[i] == key)
         {
-            return hands[kOthers + i].charge > 0.f && wanted();
+            return hands[i].charge > 0.f && wanted();
         }
     }
     return false;
 }
 
-bool smoking(int hand)
+bool smoking(const SeatCtx& ctx, int hand)
 {
-    return hand >= 0 && hand < 2 && hands[hand].charge > 0.f && wanted();
+    return hand >= 0 && hand < 2 && wispsOf(ctx).guns[hand].charge > 0.f && wanted();
 }
 
-int release(int hand)
+bool playerSmoking(int player, int hand)
 {
-    if (!smoking(hand))
+    bool here = false, smokes = false;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx)
+    {
+        if (ctx.viewEntity() == player)
+        {
+            here   = true;
+            smokes = smoking(ctx, hand);
+        }
+    });
+    return here ? smokes : otherSmoking(player, hand);
+}
+
+int release(const SeatCtx& ctx, int hand)
+{
+    if (!smoking(ctx, hand))
     {
         return -1;
     }
+    HandWisps* const loose = wispsOf(ctx).guns + 2;
     // A free loose gun's place, else the one with the least smoke left (its wisps let go fade on with it).
     int best = 0;
     for (int i = 0; i < maxLoose; i++)
     {
-        const HandWisps& l    = hands[2 + i];
+        const HandWisps& l    = loose[i];
         const bool       free = l.charge <= 0.f && l.activeSince < 0.0;
-        if (free || l.charge < hands[2 + best].charge)
+        if (free || l.charge < loose[best].charge)
         {
             best = i;
             if (free)
@@ -637,26 +690,10 @@ int release(int hand)
             }
         }
     }
-    HandWisps& h = hands[hand];
-    HandWisps& l = hands[2 + best];
-    float      phases[maxBarrels];
-    for (int b = 0; b < maxBarrels; b++)
-    {
-        phases[b] = l.strands[b].phase;
-    }
+    HandWisps& h = wispsOf(ctx).guns[hand];
+    HandWisps& l = loose[best];
     l = h; // (its trails, its smoke and time left: the trail goes on to where the gun is found, a new one if it went far)
-    for (int b = 0; b < maxBarrels; b++)
-    {
-        const float own    = h.strands[b].phase;
-        h.strands[b]       = Strand{};
-        h.strands[b].phase = own;
-        l.strands[b].phase = phases[b];
-    }
-    h.gun         = Gun{};
-    h.charge      = 0.f;
-    h.lastShot    = -1.0;
-    h.emitting    = false;
-    h.activeSince = -1.0;
+    h = HandWisps{};
     if (vr_debug_gunfx.value != 0.f)
     {
         Con_Printf("gunfx wisps loose hand %d as %d charge %.2f\n", hand, best, l.charge);
@@ -664,22 +701,22 @@ int release(int hand)
     return best;
 }
 
-void looseFrame(int index, const Gun& gun)
+void looseFrame(const SeatCtx& ctx, int index, const Gun& gun)
 {
     if (index < 0 || index >= maxLoose)
     {
         return;
     }
-    HandWisps& l       = hands[2 + index];
+    HandWisps& l       = wispsOf(ctx).guns[2 + index];
     const int  barrels = l.gun.barrels;
     l.gun              = gun;
     l.gun.barrels      = za::clamp(barrels, 0, maxBarrels); // (as many as it had in the hand)
     l.seenFrame        = host_framecount;
 }
 
-bool looseSmoking(int index)
+bool looseSmoking(const SeatCtx& ctx, int index)
 {
-    return index >= 0 && index < maxLoose && hands[2 + index].charge > 0.f && wanted();
+    return index >= 0 && index < maxLoose && wispsOf(ctx).guns[2 + index].charge > 0.f && wanted();
 }
 
 void step(const WorldStep& world)
@@ -695,13 +732,13 @@ void drawTranslucent()
         return;
     }
     bool any = false;
-    for (const HandWisps& h : hands)
+    forEachGun([&any](const HandWisps& h, int, int, int)
     {
         for (const Strand& s : h.strands)
         {
             any = any || s.count > 0;
         }
-    }
+    });
     if (!any)
     {
         return;
@@ -713,7 +750,7 @@ void drawTranslucent()
     // Faded out only this near the eye (vr_gunfx_wisp_near; the ribbons' own 6 units, about 18 cm, hid the smoke of a
     // gun held at the mouth, where you blow on it: his message, 2026-11-08).
     view.nearFade = za::clamp(vr_gunfx_wisp_near.value, 0.5f, 30.f) * 0.01f * units::metresToUnits();
-    for (HandWisps& h : hands)
+    forEachGun([&](HandWisps& h, int, int, int)
     {
         int drawn = 0;
         for (int b = 0; b < maxBarrels; b++)
@@ -721,8 +758,13 @@ void drawTranslucent()
             drawn += build(h, h.strands[b], b, view, out);
         }
         h.peakDrawn = za::max(h.peakDrawn, drawn);
-    }
+    });
     ribbons::draw({out.data(), out.size()}, false);
+}
+
+void forget(seat::Seat& s)
+{
+    seat::resetPart<SeatWisps>(s, seat::Part::MuzzleWisps);
 }
 
 void clear()
@@ -734,13 +776,6 @@ void clear()
     for (int& k : otherKeys)
     {
         k = -1;
-    }
-    for (int i = 0; i < kSources; i++)
-    {
-        for (int b = 0; b < maxBarrels; b++)
-        {
-            hands[i].strands[b].phase = 1.7f * static_cast<float>(i * maxBarrels + b);
-        }
     }
 }
 
