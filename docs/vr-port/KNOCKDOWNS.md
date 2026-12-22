@@ -54,7 +54,7 @@ struggle physically; `_frequency` 2.2 Hz, `_pause` 0 s).
   weapon's part is removed, as the game drops the weapon as an item.
 - Gibbed: it gibs as usual.
 - Beheaded (a blade) or head popped (a shotgun or lightning headshot): the existing ragdoll loses its head
-  (`ragdollDecap` on a live ragdoll) and stays where it lies.
+  (`ragdollCutLimb` on a live ragdoll) and stays where it lies.
 
 ## Getting up
 

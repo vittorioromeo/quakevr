@@ -49,7 +49,7 @@ page's settings back to their defaults (press it twice, within 3 seconds).
 
 **First start:** with no saved config, VR Calibration starts the first time the headset is on (`vr_setup_pending`): your
 height, your body, and the room's buttons for the main options. *Run VR Calibration Again* (Advanced Settings > Setup) or the
-main menu's first row runs it again.
+main menu's *VR Calibration* runs it again.
 
 **Live preview:** changes show in the game as you make them. In single player the game keeps running under the
 settings pages, and it pauses while a monster is after you (Menu page > *Live Preview*).
@@ -354,9 +354,9 @@ your config like everything else.
 
 ## Controls and bindings
 
-Controller buttons are ordinary Quake keys, so they can be bound to any command or alias, in **Options > Key
-Setup** (press the controller button when asked for a key) or with `bind` in the console. They are named after a
-gamepad's buttons, **by role**: the main hand is the gamepad's right half, the off hand its left half. With *Left
+Controller buttons are ordinary Quake keys, so they can be bound to any command or alias, in **Options > Locomotion
+and Controls > Controller Bindings** or **Options > Keyboard, Mouse and Controller > Key Setup** (press the
+controller button when asked for a key) or with `bind` in the console. They are named after a gamepad's buttons, **by role**: the main hand is the gamepad's right half, the off hand its left half. With *Left
 Handed* on, nothing needs rebinding.
 
 | Control | Main hand key | Off hand key | Default (main / off) |
@@ -393,10 +393,10 @@ Handed* on, nothing needs rebinding.
   it). Each opens the menu, and closes it from any page; *Menu Button Only* turns them off.
 - **Useful extra commands to bind:** `+teleport` (with *Teleport* on), `vr_flashlight_toggle`, `+vr_note` (record a
   voice note from any key).
-- **Desktop keys** (flat-screen play and testing): `k`/`l` grab with the left/right hand, `n`/`m` reload, `o`/`i`
-  flick-reload, and the mouse buttons fire the two hands.
+- **Desktop keys** (flat-screen play and testing): `k`/`l` grab with the left/right hand, `o`/`i` flick-reload, `m`
+  records a voice note (flat-screen play: `r` reloads, `n` changes ammo), and the mouse buttons fire the two hands.
 - The default bindings are in `quakevr\vr_bindings.cfg`. They are applied once, on top of any config you had
-  before. *Options > Reset All* applies them again.
+  before. *Options > Reset Controls and Every Setting* applies them again.
 
 ## The console
 
@@ -424,7 +424,6 @@ built-in ones.
 | `vr_roomscale_jump` | 1 | jump for real |
 | `vr_lean_radius` | 12 | how far (units) your head can lean before the body follows |
 | `vr_swim` | 1 | swimming with arm strokes |
-| `vr_climb` | 1 (shipped) | climbing: ledges and rungs, hand over hand |
 
 ### Body and calibration
 
@@ -453,11 +452,9 @@ built-in ones.
 |---|---|---|
 | `vr_gunangle`, `vr_gunyaw` | 39.5, 4 | main hand's weapon pitch and yaw to the controller |
 | `vr_offhandpitch`, `vr_offhandyaw` | 40.25, -4 | the same for the off hand |
-| `vr_controller_legacy_pose` | 1 | the hands follow the controller pose the original Quake VR was tuned for; 0 uses OpenXR's grip pose as it is |
 | `vr_weapon_grip_mode` | 0 | 1 sticky grip |
 | `vr_2h_mode` | 2 | two-handed: 0 off, 1 basic, 2 virtual stock |
 | `vr_2h_handoff` | 1 | two-handed hand-off |
-| `vr_holster_mode` | 0 | 0 immersive holsters; 1 quick slots: retired from the menus and not saved (a test switch; a saved 1 becomes 0, configVersion 229) |
 | `vr_holster_weapons_draw_hip`, `_upper`, `_shoulder` | 1, 1, 0 | each pair's holstered guns drawn (0: hidden, still taken and put away there) |
 | `vr_reload_mode` | 2 | reloading: 0 none, 1 all holsters, 2 hip holsters |
 | `vr_crosshair` | 0 | 0 off, 1 dot, 2 laser, 3 soft laser |
@@ -632,7 +629,7 @@ changed yourself is left alone.
 
 **Resetting:**
 
-- Everything: *Options > Reset All*, or quit and delete `quakevr\ironwail.cfg`.
+- Everything: *Options > Reset Controls and Every Setting*, or quit and delete `quakevr\ironwail.cfg`.
 - One variable: `reset <name>` (back to its shipped default).
 - One weapon's offsets: *Reset This Weapon* on the Weapon Offsets page.
 - The swimming settings: *Reset Swimming to Defaults* on the Swimming page.

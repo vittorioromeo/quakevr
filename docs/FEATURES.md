@@ -278,8 +278,8 @@ gun with an axe or a dagger.
 
 ## Body and hands
 
-- **Body** (Options > Body and Flashlight > *Body Type*; more on the *Body* page): *Off*, *Torso and arms*, or *Full
-  body* (the default), with legs that walk and step round as you turn. Your arms reach your hands (inverse kinematics),
+- **Body** (Options > Body and Flashlight > *Body Type*; more on the *Body* page): *Only Hands*, *Torso and Arms*, or *Full
+  Body* (the default), with legs that walk and step round as you turn. Your arms reach your hands (inverse kinematics),
   the elbows stay tucked when you aim by your face, and the body crouches and leans with your head. It casts a shadow,
   head and all. Hands, arms, the gadget and held weapons stop at each other instead of passing through.
 - **Build:** lean, athletic or brawny.
@@ -493,9 +493,9 @@ and aimed at the crosshair from the muzzle.
 - **Mouse:** with one weapon, left click fires and right click aims down the sights (hold, or a toggle); dual
   wielding, each button fires one hand.
 - **Keys:** Q / E lean (round corners, over a gun at a wall), 3 swaps hands, crouch at a run slides, X lies down, V
-  melee, G drop, mouse 4 or R force grab, mouse 5 shove, Z bullet time, F7 the toolgun, the middle mouse button the
-  holster menu; hold jump at a ledge in reach to mantle onto it. Every key is set in Movement > Locomotion > *Desktop
-  Screen Play* > *Flat Keys*.
+  melee, B throws (a tap drops), G a grenade, R reloads, mouse 4 force grab, mouse 5 shove, Z bullet time, F7 the
+  toolgun, the middle mouse button kicks, Tab the holster menu; hold jump at a ledge in reach to mantle onto it.
+  Every key is set in Options > Keyboard, Mouse and Controller > *Key Setup*.
 - Melee weapons with the other hand empty take a two-handed stance; punches, shoves and parries work as in VR.
 - The menus use the headset's layout in a panel, the mouse as the laser (HUD and Menus > Menu > *Flat Menu Panel Size*).
 

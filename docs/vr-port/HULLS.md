@@ -381,8 +381,8 @@ own progress (each tree's brushes grown, then its top's units built, each worth 
 monsters' trees waited for by the load too.
 
 Files: `vr_hull.cpp` (the classes, `monsterWidth`, `moveBox`/`entBox`/`touchBox`/`footprint`, the trees by size,
-`vr_mhull_walktest`), `sv_move.c` (`SV_CheckBottom`: `VR_HullFootprint`), `world.c` (`VR_HullNarrowsAgainst` takes the
-mover), `vr_cvars.inc`, `vr_menu.cpp` (Movement > Monster Hitbox, also linked from Debug > Tests).
+`vr_mhull_walktest`), `sv_move.c` (`SV_CheckBottom`: `VR_HullFootprint`),
+`vr_cvars.inc`, `vr_menu.cpp` (Movement > Monster Hitbox, also linked from Debug > Tests).
 
 ### A compiled hull bug found on the way (the player's hull too)
 

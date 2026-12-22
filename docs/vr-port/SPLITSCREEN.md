@@ -1394,7 +1394,7 @@ player to rebind their own controller binds with the newly added screens."
    Splitscreen, A on the second pad to join, Start to begin.
 3. **Player 1's pad**: Esc (or the pad's Start) > Options > Controller Bindings (or the main menu's bindings panel's
    Setup Bindings) as on next. While two play, its title reads "Controller Bindings - Player 1". His keyboard keys stay
-   Options > Controls.
+   Key Setup's.
 4. **Player 2's own**: on the second pad press Start: Player 2's seat menu in its tile. Down to **Controller Bindings**, A.
    Player 2's own screen opens in his tile, "Controller Bindings - Player 2", with his pad's picture (Xbox, PlayStation,
    Switch or generic, by SDL's type). D-pad moves between the labels; A picks the button's action from the list (d-pad,
@@ -2085,7 +2085,7 @@ His items 3, 4 and 5 of 2026-11-30 (kit `fb1127n/words_1130d.md`).
 
 1. Flat-screen, two controllers, Multiplayer > Splitscreen (or the checklist's `split_coop`): player 2's Start opens his
    menu in his tile. **His left stick moves the cursor over his own menu**: rows light under it, the corner's shortcut
-   buttons (Back to game, VR Settings, Levels...) light under it, A clicks there (a switch flips, a choice steps or opens
+   buttons (Back to game, Options, Levels...) light under it, A clicks there (a switch flips, a choice steps or opens
    its list, a slider is set where it points, a link opens). The d-pad still steps the rows (the cursor hides) and A
    operates the row selected. Player 1's A never clicks in player 2's menu.
 2. Options > HUD, Haptics and Sound has **Player Effects Hue** too (under the player markers it colours); each
@@ -2124,7 +2124,7 @@ His items 3, 4 and 5 of 2026-11-30 (kit `fb1127n/words_1130d.md`).
 
 - **`vr_seat_menupad_test`** (Misc/quakevr/seat_menupad_test.sh, new; picture scratch/splitmenu2_menupad.png): seat 2's
   HUD page driven by its pad alone through the real input path (mock pad axes and buttons): the stick onto a switch, a
-  choice, the hue slider, a link and the corner's VR Settings button: each lit (selected) under the cursor, the cursor in
+  choice, the hue slider, a link and the corner's Options button: each lit (selected) under the cursor, the cursor in
   seat 2's tile with the menu's mouse under it (within 2.5 px, mapped as the tile drew the menu), A operating each (seat
   1's values kept); the d-pad and A. 15/0; without the window fix it times out at the first row (the bug).
 - `vr_coop_markers_test` (coopmarkers_test.sh flat): the grid adds the seats' starting hues a quarter apart, every
@@ -2408,7 +2408,7 @@ hand does: down and up in one frame put the up after the menu it opened, whose k
 As phase 3 (host coop in the headset, Debug > Reports "Local Co-op: Flat-Screen Player" on, or `mp_coop_flatseat`). By
 default the desk player's sound **shares your output**: what he is near and you are not (his gun, his footsteps, a
 monster by him) is mixed into your headset at half volume; what you both hear is not doubled. To give him **his own
-sound**, pick his speakers or headphones in Options > Sound > **Desk Player Audio Output** (his menu or yours): he hears
+sound**, pick his speakers or headphones in Options > HUD, Haptics and Sound > **Desk Player Audio Output** (his menu or yours): he hears
 the game from his own view on that device, you hear it from your head in the headset. **Desk Player Volume** sets his
 share when shared (0: you never hear his side). `vr_coop_flatseat_audio_devices` lists the outputs.
 
@@ -2441,7 +2441,7 @@ share when shared (0: you never hear his side). `vr_coop_flatseat_audio_devices`
   `S_OutputStats`: each output's level (dB, peak) and the mix's and the desk mix's CPU since a reset.
 - `vr_deskaudio.cpp/.hpp` (new): the mode, his device opened and fed, the device list, the test's sink.
 - `vr_seat.cpp`: `CL_DeskListener`. `vr_seatplay.cpp`: `deskaudio::frame` in `deskFrame`.
-- Menu: Options > Sound "Desk Player Audio Output" (wrapper `vr_menu_desk_audio` for the saved name) and "Desk Player
+- Menu: Options > HUD, Haptics and Sound "Desk Player Audio Output" (wrapper `vr_menu_desk_audio` for the saved name) and "Desk Player
   Volume". Cvars: `vr_coop_flatseat_audio` (""), `vr_coop_flatseat_audio_level` (0.5), both saved, the player's own.
 
 #### Tests

@@ -99,7 +99,7 @@ Nobody but you creates or types its password; no script stores it, the repositor
 
 What the game writes in its folder (saves, `autosave/`, its config) is owned by the app, 0660: adb's shell can list it
 but not read it, and `run-as` can't enter the external folder either (checked on the Quest 3, 2026-11-23). The beta's
-own `vr_android_export` (Debug > Startup) copies a folder's files into the app's internal `export/`, which `run-as`
+own `vr_android_export` (Debug > Profiling and Memory) copies a folder's files into the app's internal `export/`, which `run-as`
 reads on a debuggable APK. With the headset connected (USB debugging on, as for Setup's Quest install):
 
     adb shell am start -n com.vittorioromeo.quakevr/.QuakeVRActivity --es args "'+vr_android_export . +vr_android_export autosave +quit'"
@@ -115,7 +115,7 @@ Setup, unpack `quest-saves.tar` on the PC and push the saves back, e.g. for each
 (adb's copies need the `chmod` for the game to read and write them, as Android/README.md does for the game data.)
 A release APK is not debuggable: this route does not work on it, so back up before the switch.
 
-**The whole folder**: `vr_android_share` (Debug > Startup > Android: Open the Game's Files to adb, any build) opens
+**The whole folder**: `vr_android_share` (Debug > Profiling and Memory > Android: Open the Game's Files to adb, any build) opens
 everything the game made in its folder to adb (folders 2777, files 0666, the storage's group: Setup's modes), so one
 `adb pull` of `/sdcard/Android/data/com.vittorioromeo.quakevr` backs up all of it (saves, autosave/, configs, logs,
 caches, Map Library packages). Launch it with `--es args "'-unattended -noconfigwrite +vr_android_share'"` and

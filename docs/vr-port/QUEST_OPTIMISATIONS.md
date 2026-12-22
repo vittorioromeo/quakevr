@@ -243,7 +243,7 @@ is the same build with a lower preset (half the GPU) [I].
   ES guarantees (RGBA bytes from normalized textures, RGBA floats from float ones), then converted to what was asked
   (RGB, the pack alignment); a depth texture is drawn first, as bits (`floatBitsToUint`), into an R32UI texture and
   read in 256-row strips as `RGBA_INTEGER` (ES reads no depth). Integer and compressed textures cannot be read the ES
-  way (zeros; 16 such textures at vrstart). **`vr_gles_readback_test`** (Debug > Startup) reads everything both ways
+  way (zeros; 16 such textures at vrstart). **`vr_gles_readback_test`** (Debug > Profiling and Memory) reads everything both ways
   and compares bytes: PC 4243 passed, 0 failed (4199 textures, 42 envmap face levels, 2 shadow atlases, bit for
   bit); `-glescompat -glesclipcontrol` the same 4243/0; plain `-glescompat` 4199/0 (no envmap or atlases: below).
 - **The other rows:** `glMultiDrawElementsIndirect` replaced under `-glescompat` by a `glDrawElementsIndirect` loop
@@ -290,7 +290,7 @@ is the same build with a lower preset (half the GPU) [I].
   one `os` namespace whose Android forms compile only under `__ANDROID__` (C3 is their first compile) and whose PC
   forms stand in: `QVR_FAKE_ANDROID_DIR` as the external folder, stderr as the log, the signal handlers recorded but
   not installed (the PC's own crash handler stays). On the PC the layer is off unless **`-fakeandroid`** (or
-  `QVR_FAKE_ANDROID=1`, or a build defining `QVR_FAKE_ANDROID`). **`vr_android_test`** (Debug > Startup): under
+  `QVR_FAKE_ANDROID=1`, or a build defining `QVR_FAKE_ANDROID`). **`vr_android_test`** (Debug > Profiling and Memory): under
   `-fakeandroid` 14 passed, 0 failed (folders, every signal's handler, a report written and read back as a crash
   writes it, no child processes).
 - **No child processes** (`VR_ChildProcesses()`): none on Android, under `-fakeandroid` or with
@@ -420,7 +420,7 @@ with clip control (`kit/benchresults/c2d_*`). GPU 3D ms averages:
 
 ## 6c. C2d: the Quest preset's draft and the expected budget (C6 groundwork; no installs)
 
-**`vr_quest_preset <0|1|2|mine>`** (vr_gfxpresets.cpp, a second table on the presets' machinery; Debug > Startup:
+**`vr_quest_preset <0|1|2|mine>`** (vr_gfxpresets.cpp, a second table on the presets' machinery; Debug > Profiling and Memory:
 "Quest Preset: Quest 3 72 Hz"): the Low graphics preset, then 27 rows, at Quest 3 72 Hz, Quest 3 90 Hz, Quest 2 72 Hz;
 `mine` sets back what was there (`quest_my_settings.cfg`, then the graphics one). **Only under `-glescompat` or on
 Android**: on the PC it refuses and changes nothing (checked: the PC's values stay their defaults). Bench settings:
@@ -797,7 +797,7 @@ the sleeping compositor).
 His first look (2026-11-15, VR APK, e1m1): the ammo screens, the wrist gadget, loot beams and the menu panel drawn,
 the world and the models pitch black, some menu shapes missing; ~55 s to the first frame; 24 FPS; the menu blurry.
 
-- **Tools made for it** (both stay; Debug > Startup): the VR APK is **debuggable** (`adb shell run-as` reads the
+- **Tools made for it** (both stay; Debug > Profiling and Memory): the VR APK is **debuggable** (`adb shell run-as` reads the
   app's internal folder; simpleperf can attach), **`vr_android_export <path>`** copies game files (eyeshots, saves)
   into the internal `export/` folder (what the game writes in its external folder is 0660 to adb's shell), and
   **`vr_gl_probe 1`**: the next frame's eye framebuffers by numbers (complete or not, the share of pixels not black
@@ -827,7 +827,7 @@ the world and the models pitch black, some menu shapes missing; ~55 s to the fir
   Next probes: `GL_ANY_SAMPLES_PASSED` around the world alone (the mask's draw passes samples too), the eye's clear
   colour made non-black to see whether the clear lands, `vr_visibility_mask 0`, the world fragment shader with a
   constant output. Boot: still ~53-55 s on relaunches after a reinstall; FPS and the menu's sharpness: not reached.
-- **The bisection (C4c continued, 2026-11-14; `vr_gl_probe` 2 to 8, `vr_gl_probe_fix`, Debug > Startup)**, e1m1's
+- **The bisection (C4c continued, 2026-11-14; `vr_gl_probe` 2 to 8, `vr_gl_probe_fix`, Debug > Profiling and Memory)**, e1m1's
   start, both eyes, every result the same in each eye:
   - **2** (blue painted after the clear, no depth test): the composite is 100% blue (0.25 0.5 1.0) after the scene:
     the scene target, its copy to the composite and the readback all work, and **not one scene fragment lands**.
@@ -1692,7 +1692,7 @@ with the session's near monsters; `c4y_fz1..4.sh`), `c4y_pcskin.sh` / `c4y_pcvl.
   vid_fsaa 4, TAA, OIT, bloom, vr_tonemap 1, dynres off at scale 1. The engine's diff of the 1.1.0 merge was relight and
   installer code only. His numbers (GPU and CPU both mostly idle) point to a wait off the GL: a sleep, I/O or a join.
   His smooth launch also had no sound (being asked): `-nosound` is the next launch to try.
-- **`vr_quest_check`** (each Android start after the saved config; Debug > Startup): the Quest rows that differ from
+- **`vr_quest_check`** (each Android start after the saved config; Debug > Profiling and Memory): the Quest rows that differ from
   the nearest Quest preset in the log, and MSAA (`vid_fsaa`: ~100 ms a frame, C4e) and bloom (squares, C4f) set back
   to 0, each said; `vr_quest_guard 0` only says. PC runs untouched (Android or `-fakeandroid` only).
 - **The program cache's reason** in the start-up trace (`VR_StepNote`): "no pack for this driver yet", a damaged or
@@ -1773,7 +1773,7 @@ with the session's near monsters; `c4y_fz1..4.sh`), `c4y_pcskin.sh` / `c4y_pcvl.
   retrievable programs more slowly) over 1331-2027 frames, longest 25-39 ms (one earlier cold run 1.56 s: not seen
   again), warm 145 from the cache in 602-672 ms, 14 ms; `-noparallelshaders` 651 ms over 49 frames, 14.8 ms. 4/0 each.
   First loading frame at +0.55 s from the process start (was: the first frame after the whole compile).
-- Debug > Startup > Recompile Shaders (Loading Panel) (`vr_shader_reload_queued`): the panel on demand (in e1m1 on the
+- Debug > Profiling and Memory > Recompile Shaders (Loading Panel) (`vr_shader_reload_queued`): the panel on demand (in e1m1 on the
   PC: set 2, 145 programs in 467 ms over 35 frames, the scene the same after).
 - Package `<kit>/scratch/quest_apk4/` (bf2b1e90d; README: what changed, the log line to send). APK 0 warnings,
   check_apk 18/0. PC dev build 0 warnings; scenario_check PASS (136, 0 failed); load_models_test 4/0;

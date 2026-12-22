@@ -135,7 +135,7 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 | client sounds; UI clicks | `audio::playAt`, `audio::playLocal`; `menuui::uiSound(UiSound::...)` | vr_audio.hpp, vr_menuui.hpp |
 | GL targets and programs | `gfx::RenderTarget`; programs: gl_shaders.c `GL_CreateProgram` (its multiview twin; `gfx::linkProgram` only where none is needed: CODE_STYLE.md, "Rendering stays multiview-ready") | vr_glutil.hpp, gl_shaders.c |
 | in-world tool panels | `toolpanel::Frame/Grid/buttonUnder/pushUndo/say/textFit` | vr_toolpanel.hpp |
-| per-slot cvars | `SlotTable<Key, Slots, Keys>` | vr_slottable.hpp |
+| per-slot cvars | `DataTable<Key, Slots, Keys>` | vr_slottable.hpp |
 | particles, debris, decals, wounds | `particles::` emitters, `debris::add`, `decals::`, `wounds::` | their headers |
 | C++ test verdicts | `testkit::Tally`, `testkit::verdict` | vr_testkit.hpp |
 | game code: the player (g) | `VR_Player()`, `VR_NextPlayer(p)`, `VR_PlayerAlive()` (never `find(world, classname, "player")`) | Quake/game/vr_util.cpp |
@@ -214,7 +214,7 @@ tool is its own small CMake project (`python Misc/quakevr/qvr_paths.py checks --
   diffs verdicts and counts against `baseline.tsv`. Cases known to vary run to run (its `FLAKY` set) are reported
   apart as "FLAKY CHANGED" and do not fail the compare. `baseline_phase0.tsv` is the refactor's starting point.
 - **Benches**: `bench.sh <agent>` (exclusive, ThinLTO build: `build.sh --lto`); scenarios and records in
-  BENCHMARKS.md. **A/B method** for a change's cost: build both sides once (exe + progs.dat saved per side), run them
+  BENCHMARKS.md. **A/B method** for a change's cost: build both sides once (the exe saved per side), run them
   interleaved (`ABBAABBAAB`, one rep each: `qvr-kit/scratch/refactor/ab_bench.sh`) so drift and thermal state hit
   both alike, then compare medians per scenario (`ab_stats.py`); a single before/after pair is not evidence.
 - **Profiling**: `vr_profile` (in-game zones), Tracy builds (TRACY.md), `host_tickstats`.

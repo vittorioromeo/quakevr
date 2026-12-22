@@ -109,10 +109,10 @@ Engine: `Quake/vr/vr_raggoals.cpp` / `.hpp` (namespace `qvr::ragactive`), driven
   drives did); strengths and motor caps from the goal (strength x weight, drive); gravity compensation torque pairs
   for the goal's joints (the weight of everything below each, times the goal's gravity share and strength, capped at
   the joint's motor cap), kept in `Parts::torque` and re-applied on every step piece (`RagdollBodies::driveTorque`).
-- **API** (vr_ragactive.hpp): `setGoal(State&, const Goal&, now, hold)` (refresh by effector and key), `clearGoals`,
+- **API** (vr_ragactive.hpp): `setGoal(State&, const Goal&, now, hold)` (refresh by effector and key),
   `goalOf`; reports in the `Goal`. Debug: `vr_debug_ragdoll 2` prints each goal's line a frame (`raggoal:`);
   `vr_raggoals_stats [reset]` the measures (Debug menu: "Ragdoll Goals: ..."); `vr_raggoals_check` test 239's checks.
-- **Reports** (`goalReport`): error now to the target (m or deg), error to the trajectory point, the best error, reached
+- **Reports**: error now to the target (m or deg), error to the trajectory point, the best error, reached
   (within tolerance), the time it got there, blocked (past its deadline by 0.3 s, outside tolerance, and no better by 5%
   for 0.3 s: something is in the way or it cannot get there).
 
@@ -213,7 +213,7 @@ vr_ragactive.cpp's stagger (staggerGround, staggerBalance, staggerFeet, reachTar
 - **Steps:** sized by the push: the capture point uses its pin's carry speed where that is faster than its body; the
   longest stride is `vr_ragdoll_active_stagger_stride` (1.3) times three quarters of a leg from where the hip will be; the
   swing's path is kept within its stride of the hip (no leg straight at an unreachable point), lifted highest a little
-  before mid-swing; a steady one's stance widens (`staggerWiden`) as it catches itself.
+  before mid-swing; a steady one's stance widens as it catches itself.
 - **Upper body as goals** (vr_raggoals 1; `vr_raggoals 0` keeps the old arm reaches): a Torso goal bends it against the
   shove (`vr_ragdoll_active_stagger_counterlean` 18 degrees at its least steady, by the share of the shove along its
   facing; the hips lead, carried by the pin), a Head goal holds the head level looking ahead

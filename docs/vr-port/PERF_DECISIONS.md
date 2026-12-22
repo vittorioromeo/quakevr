@@ -91,7 +91,7 @@ the pixels off by more than 8 levels (the chunks' retro blocks and the square sp
 whoever prefers the frames.
 
 **Revisited 2026-10-17** (approved; archive/ROUND22.md "Half resolution in the densest frames"): half resolution is now
-on for retro particles and also takes the reverse-order frames (`vr_particle_halfres_dense` 1): with today's code a near
+on for retro particles and also takes the reverse-order frames (always): with today's code a near
 burst at 2784 an eye costs 1.4 against 5.0 ms, five bursts 2.2 against 8.2, `particles_dense` 3.9 against 5.4.
 
 Before:
@@ -154,7 +154,7 @@ bodies); `find(p, classname, "player")` after the first player (`VR_EnemyShove_T
   (2026-10-08), exact**: the edict index (`vr_edictindex`, vr_edictindex.cpp; archive/ROUND21.md, "QuakeC's scans
   through an index"). `find()` on .classname and `findflags()` on .flags' QuakeC bits, `wt_state`, `stl_notice`,
   `vr_letgo_fall`, `vr_throw_self` and `MG_registered` step through bitsets kept up to date by every store into those
-  fields (OP_ADDRESS/OP_STOREP) and every engine change (free, clear, parse, Box3D's classnames); classnames whose
+  fields (game_rt.h's QCPP_ADDRESS / QCPP_STOREP) and every engine change (free, clear, parse, Box3D's classnames); classnames whose
   text can change under the same string (temp, zoned, engine strings) are compared at the search, as before. Checked
   against the walk (a switch removed since): 0 differences in 839,217 searches of secret2's fight and in the stealth,
   map flame, reload, wall torch, enemy shove and grapple tests.

@@ -48,7 +48,7 @@ The settled knobs of CVAR audit §3.4, the one block this round did **not** reti
 
 **2026-12-21 (settings audit):** `vr_agarms_jobs_order` and `vr_agarms_fast` retired (their default sides kept; every arm
 pose bit for bit the same either way over 9,100 and 9,600 solves), `vr_agarms_elbow_rate` a tuning constant (720). The
-other five stay.
+other five stay. **2026-12-22:** `vr_agrunt_think_lod`, `vr_agposesend` and `vr_agarms_jobs` retired too.
 
 **Kept with them, per your instruction:** `vr_agarms_warm` (:3569, 0) and `vr_agarms_retarget`
 (:3571, 0) — the two experiments, each still pending its adopt-or-drop decision on its own
@@ -135,7 +135,8 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 ## 5. Entangled with shared machinery
 
-- `vr_normalmap_cache` mode 2 (the compare mode): `VR_NormalCacheChecked` (declared in
+- **Done (2026-12-22, 2f1791bcb5: the compare mode is gone, 0/1 stays).** `vr_normalmap_cache` mode 2 (the compare
+  mode): `VR_NormalCacheChecked` (declared in
   `vr_api_render.h`, defined in `vr_diskcache.cpp`, called twice in `vr_normalmaps.cpp`), the
   `same` field and the memcpy gate, a second compare path, a `vr_skinrelief.cpp` consumer, and
   the disk cache's same/differed counters that the hull/mdl paths share too. Retiring the mode

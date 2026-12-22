@@ -57,7 +57,6 @@ Useful settings:
 | Cvar | Default | |
 |---|---|---|
 | `vr_snap_turn` | 0 | degrees per snap; 0 = smooth turning at `vr_turn_speed` |
-| `vr_controller_legacy_pose` | 1 | the hands follow the controller pose the old engine used (SteamVR's raw pose, rebuilt from OpenXR's grip pose for Touch/Quest and Index controllers), so the old tuned offsets line up; 0 uses the grip pose as is |
 | `vr_gunangle`, `vr_offhandpitch` | 70, 40.25 | weapon pitch relative to the controller (70: `vr_defaults.cfg`'s shipped value): Advanced Settings > Weapons > Hand/Gun Calibration (both hands at once: Options > Height and Hand Calibration > Hand Pitch) |
 | `vr_world_scale` | 1.2 | |
 | `vr_height_calibration`, `vr_floor_offset` | 1.646, -22 | |

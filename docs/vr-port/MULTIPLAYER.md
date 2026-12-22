@@ -12,16 +12,16 @@ This is the players' guide. Splitscreen (up to 4 players on one PC) has its own 
 
 - **Everyone needs Quake VR, the same version.** A game of another Quake VR version is refused with the reason;
   plain Quake clients can't join.
-- **One player hosts** (main menu, Multiplayer > New Game: the Host Game page) and plays in their own game; the others
+- **One player hosts** (main menu, Multiplayer > New Game) and plays in their own game; the others
   **join** (Multiplayer > Join a Game: the Server Browser, or the host's address).
-- **Over the internet: a room code.** The Host Game page shows a 6-letter room code; the others type it at
+- **Over the internet: a room code.** The New Game page shows a 6-letter room code; the others type it at
   Join a Game. Most home routers need nothing more; when they do, the host forwards UDP port 26000. On a LAN nothing is
   needed.
 - Coop or deathmatch, up to 16 players; bots for deathmatch; proximity voice chat.
 
 ## Hosting a game
 
-1. **Multiplayer > New Game** (the Host Game page). Set:
+1. **Multiplayer > New Game**. Set:
    - **Max players**: how many can play, you included (2-16).
    - **Game Type**: Cooperative (the campaign together, against its monsters) or Deathmatch (each other).
    - **Skill** (coop), **Frag Limit** and **Time Limit** (deathmatch), **Teamplay**.
