@@ -82403,7 +82403,7 @@ static const QCppInitS initstrings[] = {
 	{59448, "No Ghost on Stuck Blades off: it shows (%.3f)"},
 	{59449, "vr_ghost_hands_ignore_embed 1\nvr_ghost_hands 0\n"},
 	{59450, "vr_mock_hand_to off %v\n"},
-	{59451, "the second hand 20 cm off is drawn on its grip hotspot: %.1f cm from it (hands %g)"},
+	{59451, "the second hand 8 cm off is drawn on its grip hotspot: %.1f cm from it (hands %g)"},
 	{59452, "past the arm's stretch it lets go: %.1f cm past it (Let Go Past %.1f), let go %g"},
 	{59453, "case 5: it stays in"},
 	{59454, "tune vr_embed_arm_letgo 1000\n"},

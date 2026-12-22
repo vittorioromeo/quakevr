@@ -4,7 +4,8 @@
 //   held     the main hand holds the drill (the chainsaw's id with its second-ammo flag), drawn as progs/v_drill.mdl
 //            and not the chainsaw; its names ("drill" in the holsters, "Drill" lying and in the obituaries)
 //   measure  the drawn drill against its model: the units a model unit is drawn (the client's and the server's alike),
-//            the bit's steps in world units, the muzzle at the pilot's tip, each hotspot on the handlebar's tube
+//            the bit's steps in world units, the muzzle at the pilot's tip, the hotspots
+//   offgrip  the other hand holding one of them (the script takes it): its drawn fist round the handlebar, along it
 //   face     the player moved (not turned: the mock hand keeps its way) so the bit's line meets a broad wall of the
 //            world head-on, the tip 48 units short of it
 //   approach the pilot's tip moved to the wall (the player moved along the bit)
@@ -74,6 +75,10 @@ namespace
 
 constexpr int   faceSideSteps = 20;     // face: the bit's line slid up to this many 24-unit steps either side
 constexpr float faceReach     = 1000.f; // the farthest wall face looks for
+constexpr float faceFloor     = 2.f;    // face: the floor at most this far under the player's feet there
+constexpr float faceDrop      = 256.f;  // face: the floor under a spot looked for this far down
+constexpr float faceBored     = 20.f;   // face: the bit goes this far into the wall (the first sphere's bottom and on)
+constexpr float faceThick     = 72.f;   // face: a wall that thick wanted (three spheres deep, and the bit still in it)
 constexpr float faceStandOff  = 48.f;   // face: the tip this far short of the wall along the bit
 
 struct DrillTestState
@@ -82,6 +87,7 @@ struct DrillTestState
     float     faceRound{12.f};   // face: the wall is flat this far round where the bit's line meets it (wallKind)
     glm::vec3 wallAt{0.f};       // where the faced wall was met
     glm::vec3 wallNormal{0.f};   // its normal (horizontal)
+    float     wallThick{0.f};    // how thick it is along the bit (128: that or more)
     glm::vec3 standAt{0.f};      // the face's spot
     bool      rough{false};      // face: the wall found is not flat round the hole (none flat in reach)
     bool      holeSet{false};    // back: the hole's mouth found (the bit's line from the approach's spot)
@@ -147,6 +153,13 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
         return false;
     }
     dist = glm::dot(geom::vec(tr.endpos) - tip, dir);
+    Con_Printf("drill_ahead: %.1f on, ent %d %s, normal %.2f %.2f %.2f\n",
+               dist,
+               tr.ent ? NUM_FOR_EDICT(tr.ent) : -1,
+               tr.ent ? PR_GetString(tr.ent->v.classname) : "-",
+               tr.plane.normal[0],
+               tr.plane.normal[1],
+               tr.plane.normal[2]);
     return true;
 }
 
@@ -198,10 +211,37 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
     return flat ? 2 : 1;
 }
 
+// The player's box dropped from `at`, `most` units at most: startsolid where it is stuck, fraction 1 over a drop.
+[[nodiscard]] trace_t dropped(edict_t* p, const glm::vec3& at, float most)
+{
+    vec3_t from{at.x, at.y, at.z};
+    vec3_t to{at.x, at.y, at.z - most};
+    return SV_Move(from, p->v.mins, p->v.maxs, to, MOVE_NOMONSTERS, p);
+}
+
+[[nodiscard]] bool solidAt(const glm::vec3& v)
+{
+    vec3_t q{v.x, v.y, v.z};
+    return SV_PointContents(q) == CONTENTS_SOLID;
+}
+
+// How far on along `d` from a wall's face `at` it is solid (128: that or more).
+[[nodiscard]] float thickness(const glm::vec3& at, const glm::vec3& d)
+{
+    for (float k = 2.f; k < 128.f; k += 2.f)
+    {
+        if (!solidAt(at + d * k))
+        {
+            return k;
+        }
+    }
+    return 128.f;
+}
+
 // A wall the bit can be put to, the bit's way as it is now (the mock hand keeps its own way in the play space: turning
 // the player does not aim it, 2026-12-11): the bit's line, slid sideways up to 480 units either way (faceReach
-// long), meets a wall that faces it head-on (its normal within 14 degrees of against it); for each, the player moved (his height
-// kept) so the bit's tip is faceStandOff units short of it along the bit, then the bit's own line traced from the hand
+// long), meets a wall that faces it head-on (its normal within 14 degrees of against it); for each, the player moved (stood on
+// the floor there) so the bit's tip is faceStandOff units short of it along the bit, then the bit's own line traced from the hand
 // there: it must meet that wall's broad, textured face, the player's box free. The nearest such spot taken.
 [[nodiscard]] bool face(edict_t* p, testkit::Tally& t, const char* name)
 {
@@ -262,6 +302,15 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
         {
             continue;
         }
+        // (stood on the floor there: a ledge's or a pit's lower one is as good, but over it he would fall, and the bit
+        // leave the wall)
+        const trace_t down = dropped(p, origin + shift, faceDrop);
+        if (down.startsolid || down.allsolid || down.fraction >= 1.f)
+        {
+            rejected[3]++;
+            continue;
+        }
+        shift.z += down.endpos[2] - (origin.z + shift.z);
         // The bit's own line (it dips: where it meets the wall may be a step of it nearer or farther): the player moved
         // on along it till the tip is faceStandOff short of what it meets (a few tries).
         trace_t bit{};
@@ -276,9 +325,15 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
             shift += glm::vec3{dir.x, dir.y, 0.f} * off;
         }
         const glm::vec3 at = origin + shift;
-        vec3_t          s{at.x, at.y, at.z};
-        const trace_t   box = SV_Move(s, p->v.mins, p->v.maxs, s, MOVE_NOMONSTERS, p);
-        const glm::vec3 hit = geom::vec(bit.endpos);
+        // (moved on, and with the bit in the wall: the floor still at his feet, no step off a ledge on the way in)
+        const trace_t   box   = dropped(p, at, faceFloor);
+        const trace_t   there = dropped(p, at + bitWay * (faceStandOff + faceBored), faceFloor);
+        const glm::vec3 hit   = geom::vec(bit.endpos);
+        if (box.fraction >= 1.f || there.fraction >= 1.f || there.startsolid)
+        {
+            rejected[3]++;
+            continue;
+        }
         if (box.startsolid || box.allsolid || bit.fraction >= 1.f || bit.startsolid ||
             glm::dot(geom::vec(bit.plane.normal), n) < 0.99f || (bit.ent && bit.ent != qcvm->edicts) ||
             za::abs(glm::distance(hit, tip + shift) - faceStandOff) > 4.f)
@@ -303,9 +358,11 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
                 glm::distance(hit, tip + shift));
             continue;
         }
-        // (a flat wall wanted; the nearest rough one only when no flat one is in reach)
-        const int   kind = wallKind(p, hit, n);
-        const float cost = moved + (kind == 2 ? 0.f : 1e5f);
+        // (a flat wall wanted, thick enough for the test's holes; the nearest rough or thin one only when there is none
+        // in reach)
+        const int   kind  = wallKind(p, hit, n);
+        const float thick = thickness(hit, dir);
+        const float cost  = moved + (kind == 2 ? 0.f : 1e5f) + (thick >= faceThick ? 0.f : 1e4f);
         if (kind == 0 || cost >= best)
         {
             rejected[1] += kind == 0 ? 1 : 0;
@@ -315,13 +372,14 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
         dts.rough      = kind != 2;
         dts.wallAt     = hit;
         dts.wallNormal = n;
+        dts.wallThick  = thick;
         dts.standAt    = at;
     }
     if (!t.check(best < 1e9f, name, "a wall of the world facing the bit, room before it"))
     {
         Con_Printf(
             "drill_face: from %.0f %.0f %.0f, the bit's way %.2f %.2f: %d none or not facing it, %d not textured "
-            "or sky, %d no room or the bit's line misses\n",
+            "or sky, %d no room or the bit's line misses, %d over a drop\n",
             origin.x,
             origin.y,
             origin.z,
@@ -329,7 +387,8 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
             bitWay.y,
             rejected[0],
             rejected[1],
-            rejected[2]);
+            rejected[2],
+            rejected[3]);
         return false;
     }
     dts.faced = true;
@@ -337,7 +396,7 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
     char tex[16];
     (void)geomod::textureAt(glm::dvec3{dts.wallAt}, glm::dvec3{dts.wallNormal}, tex);
     Con_Printf(
-        "drill_face: the wall at %.0f %.0f %.0f (normal %.2f %.2f, %s, %s); the player moved %.0f units to %.0f %.0f "
+        "drill_face: the wall at %.0f %.0f %.0f (normal %.2f %.2f, %s, %s, %s%.0f thick); the player moved %.0f units to %.0f %.0f "
         "%.0f\n",
         dts.wallAt.x,
         dts.wallAt.y,
@@ -346,7 +405,9 @@ void placePlayer(edict_t* p, const glm::vec3& at, float yaw, float pitch)
         dts.wallNormal.y,
         tex,
         dts.rough ? "rough" : "flat",
-        dts.rough ? best - 1e5f : best,
+        dts.wallThick >= 128.f ? "over " : "",
+        dts.wallThick,
+        best - (dts.rough ? 1e5f : 0.f) - (dts.wallThick >= faceThick ? 0.f : 1e4f),
         dts.standAt.x,
         dts.standAt.y,
         dts.standAt.z);
@@ -558,12 +619,6 @@ struct ThroughHit
     float     thick{0.f}; // solid along the line past `at` (128: that or more)
 };
 
-[[nodiscard]] bool solidAt(const glm::vec3& v)
-{
-    vec3_t q{v.x, v.y, v.z};
-    return SV_PointContents(q) == CONTENTS_SOLID;
-}
-
 [[nodiscard]] ThroughHit throughRay(edict_t* p, const glm::vec3& o, const glm::vec3& d)
 {
     ThroughHit    h;
@@ -581,15 +636,7 @@ struct ThroughHit
     }
     h.ok    = true;
     h.dist  = glm::distance(o, h.at);
-    h.thick = 128.f;
-    for (float k = 2.f; k < 128.f; k += 2.f)
-    {
-        if (!solidAt(h.at + d * k))
-        {
-            h.thick = k;
-            break;
-        }
-    }
+    h.thick = thickness(h.at, d);
     return h;
 }
 

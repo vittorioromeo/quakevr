@@ -18384,3 +18384,27 @@ The test was wrong in the others:
 - The tutorial's play-through: the off hand still held the flashlight at the rope, and the stick was held west all the while.
   Held, the push keeps the swing still at its west end, so it never built up. Pumped with the swing three times it crosses
   the pit; the gate now asks for that, not for staying on the edge.
+## review1222/tests1: known test failures, each by its cause (2026-12-22)
+
+Every one solved here was the test's or its set-up's; no game code changed.
+
+- **drill_test** (23 failures): its spots had a step or a pit under the player, its grips were checked against the old ones,
+  and the bit climbed the wall as the player walked in. `face` now wants a floor without a step and a wall 72 units thick.
+- **vr_embed_test 7**: ran on settings changed since; its own numbers are pinned (`pinHeld`), its grunts stand in the arm's
+  reach. **24**: a second hand past 5.5 units of a grip holds where it is since 2026-12-03 (holdpoint): both are checked, 20 cm
+  and 8 cm off. Its axe's pull was measured from the hand at the contact, 8 units before it came to rest.
+- **vr_embed_test 71, 72, 75**: need vrtesthall (`setpos 0 300 25 0 90 0`), not vrfiringrange, and Dwell's data in the test
+  base (`dwellv2p2`): without it the "Lance" is the plain Lightning Gun. `vr_ad_test 207` now prints a FAIL line saying so.
+- **agrunt 213**: a lost soul whose ram hit an edge of the floor bites from the side (89 degrees), where the guard across the
+  front rightly parries nothing: the player turns to it.
+- **agrunt 283**: its rockets and blasts all at one spot dug a crater; the later dogs died of the fall or of the rubble. Seed 2:
+  292/18, with `vr_geomod 0` 313/0, now set by the test.
+- **agrunt 259**: a grunt toppled backwards lay with its barrel through its own pelvis and rightly held its fire (ragclear);
+  that case falls again, a quarter turn on, at most 4 times, all but the shot asked of each fall.
+- **plasma_ball_test, gibprops_test, flash_grab, vr_brush_selftest**: the carved door, the verdict line, the grab range as
+  shipped, the messages. The selftest's many-textured prism needs a map of more than 8 textures: e1m1.
+
+Known, not solved: vr_embed_test 34 (the off hand takes the gib only 2.25 units inside its drawn surface, 2 allowed; the
+drawn hand then snaps 8.3 cm, 6 allowed: `carry2h::reaches` and `held::surfaceFit` measure the fist differently there), agrunt
+248 (AD's plasma gun, defender and crossbow: first shot from the floor 2.03 to 2.51 s, 2.0 allowed), 264 (the crossbow knight,
+moving), 271 (the rocket launcher's last shots, half the runs), ragimpact, vr_arena_test 36.

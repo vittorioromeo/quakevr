@@ -1675,6 +1675,13 @@ void DW_ModelsTest (Ent p, float xRequest)
 	}
 	// bprint(sprintf("dwmodels: %s in the main hand\n", DW_VariantName(DW_VariantFor(wid))));
 	bi::bprint (bi::sprintf (qstr::dwmodels_s_in_the_main_hand, qc::DW_VariantName (qc::DW_VariantFor (wid)).bits ()));
+	// (Without Dwell's data the gun stays the game's own, and every check of the Lance after this fails as if the Lance were at
+	// fault: say so)
+	if (!qc::DW_Data ())
+	{
+		bi::bprint (Str::engine (
+		    "dwmodels: FAIL Dwell's data isn't here (dwellv2p2 in the game's folder): this is the game's own gun\n"));
+	}
 	// };
 }
 
