@@ -7730,6 +7730,8 @@ def rejoin_keep(s):
 
 DL_TITLE = "QVR MP Download"
 DL_MAP = "qvrmpdl"  # the package's one map (Quake VR's own vrexample.bsp under another name: no id asset in it)
+DL_CONFIGS = ("quake.rc", "autoexec.cfg", "vr_bindings.cfg", "Extra.CFG", "maps/%s.cfg" % DL_MAP)  # ... and in it, unwanted
+DL_PAK_CONFIG = "installer_settings.cfg"
 INDEX_URL = "https://www.quaddicted.com/api/v1/"  # the default vr_maps_index_url (a test run reads its cache only)
 
 
@@ -7740,6 +7742,7 @@ def dl_package(s, port):
     import hashlib
     import http.server
     import socketserver
+    import struct
     import threading
     import zipfile
     serve = os.path.join(s.out, "www")
@@ -7747,6 +7750,12 @@ def dl_package(s, port):
     zpath = os.path.join(serve, "qvrmpdl.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(REPO, "quakevr", "maps", "vrexample.bsp"), "maps/%s.bsp" % DL_MAP)
+        # (review1222) startup configs, loose and in a pak: none of them is installed
+        for name in DL_CONFIGS:
+            z.writestr(name, "echo mp_package_config_ran\n")
+        text = b"echo mp_package_config_ran\n"
+        z.writestr("pak0.pak", struct.pack("<4sii", b"PACK", 12 + len(text), 64) + text +
+                   struct.pack("<56sii", DL_PAK_CONFIG.encode("ascii"), 12, len(text)))
     with open(zpath, "rb") as f:
         sha = hashlib.sha256(f.read()).hexdigest()
     # sha title author date types modes sizes themes bytes startmap extract progs urls description files rating userRating
@@ -7822,6 +7831,10 @@ def download(s):
                 "%s; %s" % (wrote.strip(), again.strip()))
         bsp = os.path.join(users["B"], "qvr_addons", sha[:16], "maps", DL_MAP + ".bsp")
         s.check("B's copy is in his own package folder, as the Map Library installs it", os.path.isfile(bsp), bsp)
+        there = sorted(n for _, _, names in os.walk(os.path.join(users["B"], "qvr_addons", sha[:16])) for n in names)
+        s.check("the package's quake.rc and *.cfg files, loose and in its pak, are left out",
+                not any(n.lower().endswith((".cfg", ".rc")) for n in there) and
+                "%d config file(s) left out" % (len(DL_CONFIGS) + 1) in wrote, "%r; %s" % (there, wrote.strip()))
         spawned = [l for l in status(srv) if re.match(r"mp_client: .*spawned=1", l)]
         s.check("the server has B in its game", len(spawned) == 1, "; ".join(spawned))
     finally:
