@@ -246,6 +246,15 @@ za::Vector<Family> families()
          {{"Program"}, false, false, '('},
          "a program in gl_shaders.c (GL_CreateProgram: its twin is made and checked by vr_multiview_check); a compute "
          "or per-eye-for-good program: its allowlist line, with why"},
+        // Whose turn it is in a drawn frame (ARCHITECTURE_GUARDS.md 3.2): a frame number kept and compared decides it by
+        // who comes first, so in splitscreen player 1 has the effect and the others go without, or it moves on once a
+        // player. What moves on takes the step the view's set-up gives. Left: "drawn in this frame", what is worked out
+        // when first asked for, tests. The counts only fall.
+        {"frame-test",
+         "cpp",
+         {{R"([=!]=\s*host_framecount\b(?!\s*[-+]))", false, "=!"}, {R"(\bhost_framecount\s*[=!]=)", false, "h"}},
+         {{"host_framecount"}},
+         "a step of seat::FramePass (vr_framestep.hpp): WorldStep for what the players share, SeatStep for each one's own"},
     };
 }
 
