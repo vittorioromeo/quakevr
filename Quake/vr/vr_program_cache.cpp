@@ -4,6 +4,7 @@
 #include "vr_diskcache.hpp"
 #include "vr_files.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_testkit.hpp"
 #include "vr_api_fs.h"
 #include "vr_api_runtime.h"
@@ -12,7 +13,10 @@
 #include "sys.h"
 #include "common.h"
 #include "console.h"
+#include <stdio.h>
 #include "Zancle/Concurrency/Atomic.hpp"
+#include "Zancle/Concurrency/AtomicMutex.hpp"
+#include "Zancle/Concurrency/LockGuard.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -25,27 +29,28 @@
 // The GL programs' binaries (vr_api.h VR_ProgCache*; gl_shaders.c; QUEST_OPTIMISATIONS.md, C4d): the Quest's Adreno
 // compiles the start's ~120 programs in ~51 s at every start (its EGL blob cache keeps nothing: no shaders_cache file
 // in the app's cache folder); the driver gives each one back (glProgramBinary) from one pack file per driver identity
-// (vendor, renderer, version: another driver, or an update of it, never reads it), read once a session. A program's key
-// hashes the very text the driver compiles (VR_GLShaderHash: the ES rewrite and its switches included). Pack: "QVPB",
-// its layout's version, the count, the session's number (version 2), then each program's key (8 bytes), format, length,
-// the last session that used it (version 2) and binary. Main thread only (GL).
-// Several shader sets live side by side (2026-11-17, his adb session: safe mode on and off, vr_shadow_dlights, MSAA
-// each a set of ~120 programs, 45-75 s to compile on the Quest 3): a program is dropped only when no session used it
-// for progKeepSessions sessions, or the oldest first past progMaxBytes (a version 1 pack is read: its programs as
-// last used by the session before).
-// (From harness4's stash: on the PC it saved nothing, 273 vs 296 ms, so it was off there by default. startupcache,
-// 2026-12-06: on there too, as 1.2.0's Intel players wait ~100 s for the set at every start (ROUND26 "startupcache"),
-// except under -glescompat and GL safe mode; never where the driver has no binary format.)
-// Not keyed by the build: a program has no state from the engine but its text (no glBindAttribLocation, no
-// transform feedback, no separable programs), which the key hashes; so an update compiles only the shaders it changed.
-// Other drivers' packs: the newest progKeepPacks kept (a laptop's two GPUs, a driver rolled back), the rest go when a
-// new driver's pack is made (a driver update).
+// (vendor, renderer, version: another driver, or an update of it, never reads it). The pack holds every set of the last
+// sessions (up to 128 MB) and a session uses one: only the programs' heads are read at the start and kept, a program's
+// binary is read from its place in the file when it is asked for (its hash checked there), and a write of the pack
+// copies the others from the old file. A program's key hashes the very text the driver compiles (VR_GLShaderHash: the
+// ES rewrite and its switches included). Pack: "QVPB", its layout's version, the count, the session's number (version
+// 2), then each program's key (8 bytes), format, length, the last session that used it (version 2) and binary. Main
+// thread only (GL). Several shader sets live side by side (2026-11-17, his adb session: safe mode on and off,
+// vr_shadow_dlights, MSAA each a set of ~120 programs, 45-75 s to compile on the Quest 3): a program is dropped only
+// when no session used it for progKeepSessions sessions, or the oldest first past progMaxBytes (a version 1 pack is
+// read: its programs as last used by the session before). (From harness4's stash: on the PC it saved nothing, 273 vs
+// 296 ms, so it was off there by default. startupcache, 2026-12-06: on there too, as 1.2.0's Intel players wait ~100 s
+// for the set at every start (ROUND26 "startupcache"), except under -glescompat and GL safe mode; never where the
+// driver has no binary format.) Not keyed by the build: a program has no state from the engine but its text (no
+// glBindAttribLocation, no transform feedback, no separable programs), which the key hashes; so an update compiles only
+// the shaders it changed. Other drivers' packs: the newest progKeepPacks kept (a laptop's two GPUs, a driver rolled
+// back), the rest go when a new driver's pack is made (a driver update).
 namespace
 {
 
 // Version 3 (questcache, 2026-12-18): each program's head carries its hash (8 bytes after the session: wideHash of its
-// key, format, length and binary), checked at the read: a program whose bytes changed on disk is dropped there (made
-// from its sources), never handed to the driver (an Adreno given a damaged binary may accept it and crash drawing).
+// key, format, length and binary), checked when its binary is read: a program whose bytes changed on disk is dropped there
+// (made from its sources), never handed to the driver (an Adreno given a damaged binary may accept it and crash drawing).
 constexpr char      progMagic[4]     = {'Q', 'V', 'P', 'B'};
 constexpr unsigned  progVersion      = 3;
 constexpr unsigned  progKeepSessions = 24;                        // a set unused this many sessions goes
@@ -56,27 +61,34 @@ struct ProgEntry
 {
     unsigned long long key;
     unsigned           format;
-    za::Vector<char>   data;
-    bool               used;    // asked for, or made, this session
+    unsigned           length;  // its binary's
     unsigned           session; // the last session that used it
-    unsigned long long hash;    // progHash (version 3's check), made once: at its read or its add
+    unsigned long long hash;    // progHash (version 3's check)
+    bool               used;    // asked for, or made, this session
+    long long          at;      // its binary's place in the pack's file (-1: not there)
+    za::Vector<char>   data;    // its binary, made this session and not in the file yet; else empty
 };
 
 struct ProgCache
 {
-    // One writer per device. A second pack waits for the previous rename.
+    // `entries`, `file`, `damaged` and the pack's file itself: the main thread's and the write's (progWriteJob)
+    za::AtomicMutex       lock;
+    za::Vector<ProgEntry> entries;
+    qvr::files::Identity  file; // the file `at` counts in (another copy of the game may have written it anew since)
+    int                   damaged = 0; // programs dropped for their bytes, not told yet (progTell)
+    za::Atomic<bool>      writeFailed{false};
+    za::Vector<char>      given;        // the binary VR_ProgCacheFind gave last (good until the next)
+    unsigned long long    driver   = 0; // the pack's driver identity (its file's name)
+    unsigned              session  = 1; // this session's number (the pack's, plus one)
+    bool                  loaded   = false;
+    bool                  batch    = false; // inside GL_CreateShaders: written at its end
+    bool                  dirty    = false;
+    const char*           loadNote = ""; // the pack's read, for the start-up trace (VR_StepNote)
+    int  hits = 0, misses = 0;           // this batch's programs given back / not in the pack (VR_ProgCacheEnd's note)
+    int  rejects   = 0;                  // this batch's binaries the driver refused (counted in misses: compiled)
+    bool noFormats = false;              // the driver has no binary format (GL_NUM_PROGRAM_BINARY_FORMATS 0): off
+    // One writer per device. A second pack waits for the previous rename. (Last: ended before the rest goes.)
     qvr::jobs::Future<void> writing;
-    za::Atomic<bool>        writeFailed{false};
-    za::Vector<ProgEntry>   entries;
-    unsigned long long      driver   = 0; // the pack's driver identity (its file's name)
-    unsigned                session  = 1; // this session's number (the pack's, plus one)
-    bool                    loaded   = false;
-    bool                    batch    = false; // inside GL_CreateShaders: written at its end
-    bool                    dirty    = false;
-    const char*             loadNote = ""; // the pack's read, for the start-up trace (VR_StepNote)
-    int  hits = 0, misses = 0; // this batch's programs given back / not in the pack (VR_ProgCacheEnd's note)
-    int  rejects   = 0;        // this batch's binaries the driver refused (counted in misses: compiled)
-    bool noFormats = false;    // the driver has no binary format (GL_NUM_PROGRAM_BINARY_FORMATS 0): off
 };
 qvr::mem::Device<ProgCache> progCache;
 
@@ -99,13 +111,20 @@ bool progIsPackName(const char* name)
 }
 
 // A program's hash in the pack (version 3): its key, format, length and binary.
-unsigned long long progHash(const ProgEntry& e)
+unsigned long long progHash(const ProgEntry& e, const char* binary)
 {
-    const unsigned     length = static_cast<unsigned>(e.data.size());
-    unsigned long long h      = qvr::diskcache::fnv(qvr::diskcache::fnvStart, &e.key, sizeof(e.key));
-    h                         = qvr::diskcache::fnv(h, &e.format, sizeof(e.format));
-    h                         = qvr::diskcache::fnv(h, &length, sizeof(length));
-    return qvr::diskcache::wideHash(h, e.data.data(), e.data.size());
+    unsigned long long h = qvr::diskcache::fnv(qvr::diskcache::fnvStart, &e.key, sizeof(e.key));
+    h                    = qvr::diskcache::fnv(h, &e.format, sizeof(e.format));
+    h                    = qvr::diskcache::fnv(h, &e.length, sizeof(e.length));
+    return qvr::diskcache::wideHash(h, binary, e.length);
+}
+
+// The binary of `e` at its place in the pack's file; false: not there, or its bytes changed.
+bool progReadAt(FILE* in, const ProgEntry& e, za::Vector<char>& out)
+{
+    out.resize(e.length);
+    return e.at >= 0 && Sys_fseek(in, e.at, SEEK_SET) == 0 && fread(out.data(), 1, e.length, in) == e.length &&
+           progHash(e, out.data()) == e.hash;
 }
 
 // Other drivers' packs past the newest progKeepPacks removed (called when this driver had none: a new driver).
@@ -142,90 +161,133 @@ void progPruneOthers()
     }
 }
 
+// The programs' heads in a pack's file, each with its binary's place there; what the read says of it, or null (none of it
+// is a pack's). `damaged`: 1 if it is cut short. `current`: this layout (an older one's binaries are read for their hashes).
+struct ProgHeads
+{
+    za::Vector<ProgEntry> entries;
+    unsigned              session = 0;
+    int                   damaged = 0;
+    bool                  current = false;
+    const char*           note    = "";
+};
+ProgHeads progReadHeads(FILE* in)
+{
+    ProgHeads out;
+    Sys_fseek(in, 0, SEEK_END);
+    const long long size = static_cast<long long>(Sys_ftell(in));
+    Sys_fseek(in, 0, SEEK_SET);
+    char     magic[4];
+    unsigned header[2]; // the layout's version, the count
+    if (fread(magic, 1, 4, in) != 4 || fread(header, 1, 8, in) != 8 || ZA_MEMCMP(magic, progMagic, 4) != 0)
+    {
+        out.note = "the pack is not one (cut short or damaged): every program made again";
+        return out;
+    }
+    if (header[0] < 1 || header[0] > progVersion)
+    {
+        out.note = "the pack is another layout (a newer game's, or damaged): every program made again";
+        return out;
+    }
+    const bool stamped = header[0] >= 2; // version 2: the session's number, and each program's last session
+    out.current        = header[0] >= 3; // version 3: each program's hash
+    if (stamped && fread(&out.session, 1, 4, in) != 4)
+    {
+        out.note = "the pack is not one (cut short or damaged): every program made again";
+        return out;
+    }
+    out.note              = stamped ? "read" : "read (version 1: its programs kept as the last session's)";
+    long long        at   = stamped ? 16 : 12;
+    const long long  head = out.current ? 28 : stamped ? 20 : 16;
+    za::Vector<char> binary;
+    for (unsigned i = 0; i < header[1]; i++)
+    {
+        ProgEntry e{};
+        e.session = out.session;
+        const bool ok = Sys_fseek(in, at, SEEK_SET) == 0 && fread(&e.key, 1, 8, in) == 8 &&
+                        fread(&e.format, 1, 4, in) == 4 && fread(&e.length, 1, 4, in) == 4 &&
+                        (!stamped || fread(&e.session, 1, 4, in) == 4) && (!out.current || fread(&e.hash, 1, 8, in) == 8);
+        e.at = at + head;
+        if (!ok || e.length > size - e.at)
+        {
+            out.damaged = 1; // (cut short: the rest made again)
+            break;
+        }
+        at = e.at + e.length;
+        if (!out.current)
+        {
+            binary.resize(e.length);
+            if (fread(binary.data(), 1, e.length, in) != e.length)
+            {
+                out.damaged = 1;
+                break;
+            }
+            e.hash = progHash(e, binary.data());
+        }
+        out.entries.pushBack(static_cast<ProgEntry&&>(e));
+    }
+    return out;
+}
+
+// `list`'s places made the ones of `in`, when it is not the file they count in (another copy of the game wrote the pack
+// since): the same program's by its key and hash.
+void progPlaces(FILE* in, qvr::files::Identity& file, za::Vector<ProgEntry>& list)
+{
+    qvr::files::Identity now;
+    if (!qvr::files::identity(in, now) || now == file)
+    {
+        return;
+    }
+    file                  = now;
+    const ProgHeads heads = progReadHeads(in);
+    for (ProgEntry& e : list)
+    {
+        e.at = -1;
+        for (const ProgEntry& h : heads.entries)
+        {
+            if (h.key == e.key && h.hash == e.hash)
+            {
+                e.at = h.at;
+                break;
+            }
+        }
+    }
+}
+
 void progLoad()
 {
+    za::LockGuard guard(progCache.lock);
     progCache.entries.clear();
     progCache.session = 1;
-    za::Vector<char> bytes;
-    if (!qvr::files::readBytes(progPath(progCache.driver).cStr(), bytes))
+    progCache.file    = {};
+    FILE* in          = Sys_fopen(progPath(progCache.driver).cStr(), "rb");
+    if (!in)
     {
         progCache.loadNote = "no pack for this driver yet (the first start, a new driver or a cleared cache)";
         return;
     }
-    if (bytes.size() < 12 || ZA_MEMCMP(bytes.data(), progMagic, 4) != 0)
+    (void)qvr::files::identity(in, progCache.file);
+    ProgHeads heads = progReadHeads(in);
+    fclose(in);
+    progCache.entries  = static_cast<za::Vector<ProgEntry>&&>(heads.entries);
+    progCache.session  = heads.session + 1;
+    progCache.loadNote = heads.damaged ? "read, cut short (the rest made again from their sources)" : heads.note;
+    progCache.damaged += heads.damaged;
+    // (an older layout written again as this one, with its hashes, at the set's end)
+    progCache.dirty = heads.damaged || (!heads.current && !progCache.entries.empty());
+}
+
+// The programs whose bytes were amiss, said (the main thread; the write finds some too).
+void progTell()
+{
+    int damaged = 0;
     {
-        progCache.loadNote = "the pack is not one (cut short or damaged): every program made again";
-        return;
+        za::LockGuard guard(progCache.lock);
+        damaged           = progCache.damaged;
+        progCache.damaged = 0;
     }
-    unsigned header[2];
-    ZA_MEMCPY(header, bytes.data() + 4, sizeof(header));
-    if (header[0] < 1 || header[0] > progVersion)
-    {
-        progCache.loadNote = "the pack is another layout (a newer game's, or damaged): every program made again";
-        return;
-    }
-    const bool stamped     = header[0] >= 2; // version 2: the session's number, and each program's last session
-    const bool hashed      = header[0] >= 3; // version 3: each program's hash
-    int        damaged     = 0;
-    unsigned   packSession = 0;
-    za::SizeT  at          = 12;
-    if (stamped)
-    {
-        if (bytes.size() < 16)
-        {
-            progCache.loadNote = "the pack is not one (cut short or damaged): every program made again";
-            return;
-        }
-        ZA_MEMCPY(&packSession, bytes.data() + 12, 4);
-        at = 16;
-    }
-    progCache.session         = packSession + 1;
-    progCache.loadNote        = stamped ? "read" : "read (version 1: its programs kept as the last session's)";
-    const za::SizeT entryHead = hashed ? 28 : stamped ? 20 : 16;
-    for (unsigned i = 0; i < header[1]; i++)
-    {
-        ProgEntry          e{};
-        unsigned           length = 0;
-        unsigned long long stored = 0;
-        if (at + entryHead > bytes.size())
-        {
-            damaged++; // (cut short: the rest made again)
-            break;
-        }
-        ZA_MEMCPY(&e.key, bytes.data() + at, 8);
-        ZA_MEMCPY(&e.format, bytes.data() + at + 8, 4);
-        ZA_MEMCPY(&length, bytes.data() + at + 12, 4);
-        e.session = packSession;
-        if (stamped)
-        {
-            ZA_MEMCPY(&e.session, bytes.data() + at + 16, 4);
-        }
-        if (hashed)
-        {
-            ZA_MEMCPY(&stored, bytes.data() + at + 20, 8);
-        }
-        at += entryHead;
-        if (length > bytes.size() - at)
-        {
-            damaged++;
-            break;
-        }
-        e.data.resize(length);
-        ZA_MEMCPY(e.data.data(), bytes.data() + at, length);
-        at += length;
-        e.hash = progHash(e);
-        if (hashed && stored != e.hash)
-        {
-            damaged++; // (its bytes changed on disk: made from its sources, the pack written again)
-            continue;
-        }
-        progCache.entries.pushBack(static_cast<ProgEntry&&>(e));
-    }
-    progCache.dirty = !hashed; // (an older layout written again as this one, with its hashes, at the set's end)
     if (damaged)
     {
-        progCache.dirty    = true;
-        progCache.loadNote = "read, its damaged programs dropped (made again from their sources)";
         Con_SafePrintf("vr_program_cache: %d damaged program(s) in %s dropped: made again from their sources\n",
                        damaged,
                        progPath(progCache.driver).cStr());
@@ -233,7 +295,8 @@ void progLoad()
 }
 
 // The programs kept: those used in the last progKeepSessions sessions (each shader set a session used: safe mode on
-// and off, the lite forms, MSAA), then the most recently used first up to progMaxBytes. Returns how many went.
+// and off, the lite forms, MSAA), then the most recently used first up to progMaxBytes. Returns how many went (locked
+// by the caller).
 int progPrune()
 {
     const unsigned        now = progCache.session;
@@ -253,7 +316,7 @@ int progPrune()
     za::SizeT total = 0;
     for (const ProgEntry& e : kept)
     {
-        total += e.data.size();
+        total += e.length;
     }
     while (total > progMaxBytes)
     {
@@ -269,7 +332,7 @@ int progPrune()
         {
             break; // (this session's own: all kept)
         }
-        total -= kept[oldest].data.size();
+        total -= kept[oldest].length;
         kept.erase(kept.begin() + oldest);
         dropped++;
     }
@@ -277,53 +340,106 @@ int progPrune()
     return dropped;
 }
 
-void progWrite()
+// The pack written anew on the game's pool (up to 128 MB: a program made in play, or a queued set's every-10-s save,
+// waited for it on the main thread): `list` in order, a program made this session from its bytes, the others copied
+// from the old file (one whose bytes changed there is left out). The new file is put in place and the entries' places
+// made its own in one step for the main thread (the lock); a write that fails leaves both as they were.
+void progWriteJob(const za::String& path, za::Vector<ProgEntry>& list, qvr::files::Identity file, unsigned session)
 {
-    progPrune();
-    za::Vector<char> bytes;
-    const unsigned   header[3] = {progVersion, static_cast<unsigned>(progCache.entries.size()), progCache.session};
-    bytes.resize(16);
-    ZA_MEMCPY(bytes.data(), progMagic, 4);
-    ZA_MEMCPY(bytes.data() + 4, header, sizeof(header));
-    for (const ProgEntry& e : progCache.entries)
+    QVR_TRACY_SCOPE(tracyScope, "program pack write async");
+    qvr::files::createDirectories(progDir().cStr()); // (thread-safe: the map installer's workers call it)
+    int        damaged = 0;
+    const auto fill    = [&](FILE* out)
     {
-        const za::SizeT          at      = bytes.size();
-        const unsigned           length  = static_cast<unsigned>(e.data.size());
-        const unsigned           session = e.used ? progCache.session : e.session;
-        const unsigned long long hash    = e.hash;
-        bytes.resize(at + 28 + length);
-        ZA_MEMCPY(bytes.data() + at, &e.key, 8);
-        ZA_MEMCPY(bytes.data() + at + 8, &e.format, 4);
-        ZA_MEMCPY(bytes.data() + at + 12, &length, 4);
-        ZA_MEMCPY(bytes.data() + at + 16, &session, 4);
-        ZA_MEMCPY(bytes.data() + at + 20, &hash, 8);
-        if (length)
+        FILE* old = Sys_fopen(path.cStr(), "rb");
+        if (old)
         {
-            ZA_MEMCPY(bytes.data() + at + 28, e.data.data(), length);
+            progPlaces(old, file, list);
+        }
+        unsigned       count     = 0;
+        const unsigned header[3] = {progVersion, count, session};
+        bool      ok = fwrite(progMagic, 1, 4, out) == 4 && fwrite(header, 1, sizeof(header), out) == sizeof(header);
+        long long at = 16;
+        za::Vector<char> copied;
+        for (ProgEntry& e : list)
+        {
+            const bool made = !e.data.empty();
+            if (!made && (!old || !progReadAt(old, e, copied)))
+            {
+                damaged++;
+                e.at = -1;
+                continue;
+            }
+            const za::Vector<char>& binary = made ? e.data : copied;
+            ok   = ok && fwrite(&e.key, 1, 8, out) == 8 && fwrite(&e.format, 1, 4, out) == 4 &&
+                   fwrite(&e.length, 1, 4, out) == 4 && fwrite(&e.session, 1, 4, out) == 4 &&
+                   fwrite(&e.hash, 1, 8, out) == 8 && fwrite(binary.data(), 1, e.length, out) == e.length;
+            e.at = at + 28;
+            at   = e.at + e.length;
+            count++;
+        }
+        if (old)
+        {
+            fclose(old); // (before the new one takes its name: Windows)
+        }
+        return ok && Sys_fseek(out, 8, SEEK_SET) == 0 && fwrite(&count, 1, 4, out) == 4;
+    };
+    const za::String temp = qvr::diskcache::writeTemp(path, fill);
+    za::LockGuard    guard(progCache.lock);
+    progCache.damaged += damaged;
+    if (temp.empty() || !qvr::diskcache::putInPlace(temp, path))
+    {
+        progCache.writeFailed.storeSeqCst(true);
+        return;
+    }
+    if (FILE* in = Sys_fopen(path.cStr(), "rb"))
+    {
+        (void)qvr::files::identity(in, progCache.file);
+        fclose(in);
+    }
+    za::SizeT next = 0; // (the lists are in the same order: the main thread drops programs, or adds them at the end)
+    for (ProgEntry& e : progCache.entries)
+    {
+        za::SizeT k = next;
+        while (k < list.size() && (list[k].key != e.key || list[k].hash != e.hash))
+        {
+            k++;
+        }
+        e.at = k < list.size() ? list[k].at : -1;
+        if (k < list.size())
+        {
+            next = k + 1;
+            qvr::mem::release(e.data);
         }
     }
-    // The file written on the game's pool (the pack is up to 128 MB: a program made in play, or a queued set's
-    // every-10-s save, waited for it on the main thread); its bytes made here, from the entries the main thread changes.
-    const za::String dir  = progDir();
+}
+
+void progWrite()
+{
     const za::String path = progPath(progCache.driver);
     if (progCache.writeFailed.exchangeSeqCst(false))
     {
         Con_DPrintf("vr_program_cache: %s not written (the last time)\n", path.cStr());
     }
     progCache.writing.wait(); // (the last pack's write done first)
-    progCache.writing = qvr::jobs::async([dir, path, bytes = ZA_MOVE(bytes)]
+    za::Vector<ProgEntry> list;
+    qvr::files::Identity  file;
     {
-        QVR_TRACY_SCOPE(tracyScope, "program pack write async");
-        qvr::files::createDirectories(dir.cStr()); // (thread-safe: the map installer's workers call it)
-        const qvr::diskcache::Part part{bytes.data(), bytes.size()};
-        if (!qvr::diskcache::writeAtomic(path, &part, 1))
-        {
-            progCache.writeFailed.storeSeqCst(true);
-        }
-    });
+        za::LockGuard guard(progCache.lock);
+        progPrune();
+        list = progCache.entries; // (a copy: the main thread changes them meanwhile)
+        file = progCache.file;
+    }
+    for (ProgEntry& e : list)
+    {
+        e.session = e.used ? progCache.session : e.session;
+    }
+    progCache.writing = qvr::jobs::async([path, list = ZA_MOVE(list), file, session = progCache.session]() mutable
+    { progWriteJob(path, list, file, session); });
     progCache.dirty   = false;
 }
 
+// (Locked by the caller, as the two below.)
 ProgEntry* progFind(unsigned long long key)
 {
     for (ProgEntry& e : progCache.entries)
@@ -334,6 +450,42 @@ ProgEntry* progFind(unsigned long long key)
         }
     }
     return nullptr;
+}
+
+// The binaries in memory (those made this session, until they are written).
+za::SizeT progHeld()
+{
+    za::SizeT bytes = 0;
+    for (const ProgEntry& e : progCache.entries)
+    {
+        bytes += qvr::mem::heldBytes(e.data);
+    }
+    return bytes;
+}
+
+void progDrop(const ProgEntry* e)
+{
+    progCache.entries.erase(progCache.entries.begin() + (e - progCache.entries.data()));
+    progCache.dirty = true;
+}
+
+// The binary of `e` into `out`, from memory or from the pack's file; false: gone, or its bytes changed.
+bool progRead(ProgEntry& e, za::Vector<char>& out)
+{
+    if (!e.data.empty())
+    {
+        out = e.data;
+        return true;
+    }
+    FILE* in = Sys_fopen(progPath(progCache.driver).cStr(), "rb");
+    if (!in)
+    {
+        return false;
+    }
+    progPlaces(in, progCache.file, progCache.entries);
+    const bool ok = progReadAt(in, e, out);
+    fclose(in);
+    return ok;
 }
 
 } // namespace
@@ -406,8 +558,15 @@ extern "C" void VR_ProgCacheBegin(const char* vendor, const char* renderer, cons
 
 extern "C" const void* VR_ProgCacheFind(unsigned long long key, unsigned* format, int* length)
 {
-    ProgEntry* e = progCache.loaded ? progFind(key) : nullptr;
-    if (!e || e->data.empty())
+    za::LockGuard guard(progCache.lock);
+    ProgEntry*    e = progCache.loaded ? progFind(key) : nullptr;
+    if (e && !progRead(*e, progCache.given))
+    {
+        progCache.damaged++; // (its bytes changed on disk: made from its sources, the pack written again)
+        progDrop(e);
+        e = nullptr;
+    }
+    if (!e)
     {
         progCache.misses++;
         return nullptr;
@@ -415,8 +574,8 @@ extern "C" const void* VR_ProgCacheFind(unsigned long long key, unsigned* format
     progCache.hits++;
     e->used = true;
     *format = e->format;
-    *length = static_cast<int>(e->data.size());
-    return e->data.data();
+    *length = static_cast<int>(e->length);
+    return progCache.given.data();
 }
 
 extern "C" void VR_ProgCacheReject(unsigned long long key)
@@ -425,14 +584,10 @@ extern "C" void VR_ProgCacheReject(unsigned long long key)
     progCache.hits--;
     progCache.misses++;
     progCache.rejects++;
-    for (za::SizeT i = 0; i < progCache.entries.size(); i++)
+    za::LockGuard guard(progCache.lock);
+    if (const ProgEntry* e = progFind(key))
     {
-        if (progCache.entries[i].key == key)
-        {
-            progCache.entries.erase(progCache.entries.begin() + i);
-            progCache.dirty = true;
-            return;
-        }
+        progDrop(e);
     }
 }
 
@@ -442,17 +597,19 @@ extern "C" void VR_ProgCacheAdd(unsigned long long key, unsigned format, const v
     {
         return;
     }
-    ProgEntry* e = progFind(key);
-    if (!e)
     {
-        progCache.entries.pushBack(ProgEntry{key, 0, {}, true, progCache.session, 0});
-        e = &progCache.entries.back();
+        za::LockGuard guard(progCache.lock);
+        if (const ProgEntry* e = progFind(key))
+        {
+            progDrop(e); // (made anew: at the list's end, as progWriteJob has it)
+        }
+        progCache.entries.pushBack(
+            ProgEntry{key, format, static_cast<unsigned>(length), progCache.session, 0, true, -1, {}});
+        ProgEntry& e = progCache.entries.back();
+        e.data.resize(static_cast<za::SizeT>(length));
+        ZA_MEMCPY(e.data.data(), data, static_cast<za::SizeT>(length));
+        e.hash = progHash(e, e.data.data());
     }
-    e->format = format;
-    e->used   = true;
-    e->data.resize(static_cast<za::SizeT>(length));
-    ZA_MEMCPY(e->data.data(), data, static_cast<za::SizeT>(length));
-    e->hash         = progHash(*e);
     progCache.dirty = true;
     if (!progCache.batch)
     {
@@ -463,6 +620,8 @@ extern "C" void VR_ProgCacheAdd(unsigned long long key, unsigned format, const v
 extern "C" void VR_ProgCacheEnd(void)
 {
     progCache.batch = false;
+    qvr::mem::release(progCache.given);
+    progTell();
     if (progCache.misses)
     {
         // (a pack read but programs missing from it: their text changed since it was written, a new build's shaders or
@@ -560,11 +719,12 @@ namespace
 
 enum class ProgDamage
 {
-    Truncate, // cut in the middle of a program's binary (a write stopped short)
-    Garble,   // the layout whole, every binary's bytes changed (their hashes no longer match: dropped at the read)
-    Rehash,   // as Garble, their hashes made again to match (the driver must refuse them)
-    NotAPack, // another file's bytes
-    Empty,    // nothing
+    Truncate,  // cut in the middle of a program's binary (a write stopped short)
+    Garble,    // the layout whole, every binary's bytes changed (their hashes no longer match: dropped at the read)
+    GarbleOne, // as Garble, the first program's alone
+    Rehash,    // as Garble, their hashes made again to match (the driver must refuse them)
+    NotAPack,  // another file's bytes
+    Empty,     // nothing
 };
 
 // The pack on disk damaged as `how`; the next GL_CreateShaders reads it again. False: no pack to damage.
@@ -581,19 +741,20 @@ bool progDamage(ProgDamage how)
     {
         bytes.resize(bytes.size() / 2);
     }
-    else if (how == ProgDamage::Garble || how == ProgDamage::Rehash)
+    else if (how == ProgDamage::Garble || how == ProgDamage::GarbleOne || how == ProgDamage::Rehash)
     {
         unsigned count = 0;
         ZA_MEMCPY(&count, bytes.data() + 8, 4);
+        count        = how == ProgDamage::GarbleOne ? 1 : count;
         za::SizeT at = 16;
         for (unsigned i = 0; i < count && at + 28 <= bytes.size(); i++)
         {
             ProgEntry       e{};
-            unsigned        length = 0;
-            const za::SizeT head   = at;
+            const za::SizeT head = at;
             ZA_MEMCPY(&e.key, bytes.data() + at, 8);
             ZA_MEMCPY(&e.format, bytes.data() + at + 8, 4);
-            ZA_MEMCPY(&length, bytes.data() + at + 12, 4);
+            ZA_MEMCPY(&e.length, bytes.data() + at + 12, 4);
+            const unsigned length = e.length;
             at += 28;
             for (za::SizeT b = 0; b < length && at + b < bytes.size(); b++)
             {
@@ -601,9 +762,7 @@ bool progDamage(ProgDamage how)
             }
             if (how == ProgDamage::Rehash && at + length <= bytes.size())
             {
-                e.data.resize(length);
-                ZA_MEMCPY(e.data.data(), bytes.data() + at, length);
-                const unsigned long long hash = progHash(e);
+                const unsigned long long hash = progHash(e, bytes.data() + at);
                 ZA_MEMCPY(bytes.data() + head + 20, &hash, 8);
             }
             at += length;
@@ -707,6 +866,72 @@ extern "C" void VR_ProgCacheTest_f(void)
         warm(what);
     }
 
+    // The binaries stay in the file: after a warm start none is in memory, and a pack with one program damaged gives the
+    // others back; written again, the programs this session did not ask for are copied from the old file as they were.
+    {
+        const auto inMemory = []
+        {
+            za::LockGuard guard(progCache.lock);
+            za::SizeT     bytes = 0;
+            for (const ProgEntry& e : progCache.entries)
+            {
+                bytes += e.data.size();
+            }
+            return bytes;
+        };
+        check(inMemory() == 0, "warm: no binary kept in memory");
+        // (another session's programs: the set's own under other keys, never asked for)
+        constexpr unsigned long long otherKeys = 0x5555555555555555ull;
+        int                          others    = 0;
+        {
+            za::LockGuard         guard(progCache.lock);
+            za::Vector<ProgEntry> added;
+            for (ProgEntry& e : progCache.entries)
+            {
+                ProgEntry o{e.key ^ otherKeys, e.format, e.length, progCache.session, 0, false, -1, {}};
+                if (progRead(e, o.data))
+                {
+                    o.hash = progHash(o, o.data.data());
+                    added.pushBack(static_cast<ProgEntry&&>(o));
+                }
+            }
+            for (ProgEntry& o : added)
+            {
+                progCache.entries.pushBack(static_cast<ProgEntry&&>(o));
+                others++;
+            }
+        }
+        progWrite();
+        const int both = progPackCount();
+        check(others >= total && both == others * 2 && inMemory() == 0, "another set beside it, written and let go");
+        const bool damaged = progDamage(ProgDamage::GarbleOne);
+        GL_ReloadShadersFor("vr_program_cache_test");
+        progCache.writing.wait();
+        check(damaged && progCache.hits + progCache.misses == total && progCache.misses <= 1 && progCache.rejects == 0,
+              "one program damaged: the others from their binaries");
+        progWrite(); // (whatever was damaged, asked for or not: left out or made again)
+        check(progPackCount() >= both - 1, "one program damaged: the rest copied to the new pack");
+        int good = 0;
+        {
+            za::Vector<char> binary;
+            za::LockGuard    guard(progCache.lock);
+            for (ProgEntry& e : progCache.entries)
+            {
+                good += !e.used && progRead(e, binary) ? 1 : 0;
+            }
+            for (za::SizeT i = progCache.entries.size(); i-- > 0;)
+            {
+                if (!progCache.entries[i].used) // (the test's own: out of the player's pack again)
+                {
+                    progDrop(&progCache.entries[i]);
+                }
+            }
+        }
+        check(good >= others - 1, "one program damaged: the other set's read whole from the new pack");
+        progWrite();
+        warm("the other set dropped: then every program from its binary");
+    }
+
     // questcache: a killed pack write's temp file swept (an old one; a young one may be another copy's write)
     {
         const za::String oldTemp   = progPath(progCache.driver) + ".1.test.tmp";
@@ -734,6 +959,12 @@ extern "C" void VR_ProgCacheTest_f(void)
         (void)qvr::files::remove(bad.cStr());
     }
     tally.verdict(testName);
+}
+
+za::SizeT qvr::diskcache::programPackBytes()
+{
+    za::LockGuard guard(progCache.lock);
+    return qvr::mem::heldBytes(progCache.given) + progCache.entries.capacity() * sizeof(ProgEntry) + progHeld();
 }
 
 void qvr::diskcache::finishProgramWrites()
