@@ -598,11 +598,6 @@ int grind(const Grinder& g, bool grinding, float dt)
         if (yours)
         {
             gunfx::frictionHeat(g.hand, weapons::heldSlot(g.hand), add);
-            // The same drill on its owner's avatar in another local view (hotblade::otherBarrelOf).
-            if (seat::inPlay() > 1)
-            {
-                gunfx::otherFrictionHeat(cl.viewentity, g.hand, slot, add);
-            }
             counts.peakHeat = za::max(counts.peakHeat, heat);
         }
         else

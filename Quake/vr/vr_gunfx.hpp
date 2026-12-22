@@ -32,6 +32,12 @@
 
 struct qmodel_s;
 
+namespace qvr
+{
+class SeatCtx;
+class WorldStep;
+} // namespace qvr
+
 namespace qvr::gunfx
 {
 
@@ -69,9 +75,9 @@ int firingBarrelOf(const view::ViewEntity& w, glm::vec3& at);
 
 // Your hand `hand` fired (vr_weaponfx.cpp): its particles at its drawn muzzle at the next handFrame.
 void playerFired(int hand);
-// Once a frame, each hand's drawn weapon `w` (vr_weaponfx.cpp frame; `slot` its weapon settings, -1 none): its shot
-// due, its barrel's heat.
-void handFrame(int hand, const view::ViewEntity& w, int slot);
+// Once a frame, each of `ctx`'s player's hands' drawn weapon `w` (vr_weaponfx.cpp frame; `slot` its weapon settings, -1
+// none): its shot due, its barrel's heat.
+void handFrame(const SeatCtx& ctx, int hand, const view::ViewEntity& w, int slot);
 // Your hand `hand`'s barrel's heat if it holds weapon settings `slot` (else all 0): drawn on the gun's barrel by
 // vr_hotblade.cpp (the incandescent blades' glow on the model's own surface, and their light).
 struct BarrelHeat
@@ -87,14 +93,16 @@ struct BarrelHeat
 void frictionHeat(int hand, int slot, float add);
 void otherFrictionHeat(int ent, int hand, int slot, float add);
 // Once a frame after both hands' handFrame: the guns that left a hand still smoking (thrown, dropped, holstered), their
-// wisps following them on the prop or in the holster (vr_muzzlewisps.hpp release).
-void looseFrame();
+// wisps following them on the prop or in the holster (vr_muzzlewisps.hpp release); with the world's step, the wisps off
+// the other players' guns.
+void looseFrame(const SeatCtx& ctx, const WorldStep* world);
 
 // A monster's gun fired, its muzzle `m` (vr_weaponfx.cpp: a grunt's, an enforcer's, an armed grunt's held weapon of
 // model `model`, null for a monster's own gun of weapon `wid`).
 void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m);
 // Another player's shot (syncfix2): its sparks and smoke at his copy's weapon `w` (of slot `slot`), as a monster's
-// (vr_gunfx_enemies), from its drawn muzzle as yours; his barrel in `hand` heats as yours would (syncfix5: otherBarrelHeat).
+// (vr_gunfx_enemies), from its drawn muzzle as yours; his barrel in `hand` heats as yours would (syncfix5:
+// otherBarrelHeat). Nothing for a player beside you in splitscreen: his own seat makes them (handFrame).
 void otherFired(int ent, const view::ViewEntity& w, int slot, int hand);
 // (syncfix5) Player `ent`'s barrel in `hand` if it holds weapon settings `slot` (else all 0): heated by his shots as
 // they come (QVR_SVC_FIRED), cooling as yours; lit and glowing on his copy's gun by vr_hotblade.cpp as yours are.

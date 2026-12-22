@@ -1817,7 +1817,7 @@ Quake/vr/vr_drill_view.cpp|@cl 12
 Quake/vr/vr_drill_view.cpp|@loop:for(inte=1;e<=cl.maxclients&&e<=maxPlayers;e++) 1
 Quake/vr/vr_drill_view.cpp|@r_refdef 1
 Quake/vr/vr_drill_view.cpp|@seat::current 1
-Quake/vr/vr_drillfx.cpp|@cl 20
+Quake/vr/vr_drillfx.cpp|@cl 11
 Quake/vr/vr_drillfx.cpp|@seat::at 1
 Quake/vr/vr_drillfx.cpp|@seat::current 3
 Quake/vr/vr_drillsound.cpp|@cl 22
@@ -2392,7 +2392,6 @@ Quake/vr/vr_gunfx.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
 Quake/vr/vr_gunfx.cpp|@r_refdef 4
 Quake/vr/vr_gunfx.cpp|@seat::at 1
 Quake/vr/vr_gunfx.cpp|@seat::current 1
-Quake/vr/vr_gunfx.cpp|looseGuns 1
 Quake/vr/vr_gunfx.cpp|placeCache 1
 Quake/vr/vr_gunfx.cpp|rng 1
 Quake/vr/vr_gunfx.cpp|shooters 1
@@ -2651,7 +2650,7 @@ Quake/vr/vr_lagcomp.cpp|@qcvm 8
 Quake/vr/vr_lagcomp.cpp|@sv 7
 Quake/vr/vr_lagcomp_client.cpp|@cls 8
 Quake/vr/vr_lagcomp_client.cpp|@currentCtx 2
-Quake/vr/vr_lancecharge.cpp|@cl 32
+Quake/vr/vr_lancecharge.cpp|@cl 30
 Quake/vr/vr_lancecharge.cpp|@cl_entities 5
 Quake/vr/vr_lancecharge.cpp|@cls 1
 Quake/vr/vr_lancecharge.cpp|@loop:for(intp=1;p<=players;p++) 1
@@ -3015,11 +3014,10 @@ Quake/vr/vr_mpavatar.cpp|@cl_entities 5
 Quake/vr/vr_mpavatar.cpp|@cl_numvisedicts 3
 Quake/vr/vr_mpavatar.cpp|@cl_visedicts 5
 Quake/vr/vr_mpavatar.cpp|@cls 10
-Quake/vr/vr_mpavatar.cpp|@currentCtx 1
 Quake/vr/vr_mpavatar.cpp|@loop:for(intent=1;ent<=za::min(cl.maxclients,MAX_SCOREBOARD);ent++) 1
 Quake/vr/vr_mpavatar.cpp|@loop:for(inti=0;i<cl_numvisedicts&&!replaced;i++) 1
 Quake/vr/vr_mpavatar.cpp|@seat::at 1
-Quake/vr/vr_mpavatar.cpp|@seat::current 3
+Quake/vr/vr_mpavatar.cpp|@seat::current 2
 Quake/vr/vr_mpavatar.cpp|holsterCheckSaved 1
 Quake/vr/vr_mpavatar_server.cpp|@sv 8
 Quake/vr/vr_mpdownload.cpp|@cls 3
@@ -3044,12 +3042,10 @@ Quake/vr/vr_mptest_server.cpp|@sv 12
 Quake/vr/vr_msgtokens.cpp|@cls 1
 Quake/vr/vr_msgtokens.cpp|expandedForC 1
 Quake/vr/vr_msgtokens.cpp|testRun 1
-Quake/vr/vr_muzzlewisps.cpp|@cl 9
-Quake/vr/vr_muzzlewisps.cpp|advancedFrame 1
+Quake/vr/vr_muzzlewisps.cpp|@cl 7
 Quake/vr/vr_muzzlewisps.cpp|blowHeld 1
 Quake/vr/vr_muzzlewisps.cpp|blowListens 1
 Quake/vr/vr_muzzlewisps.cpp|hands 1
-Quake/vr/vr_muzzlewisps.cpp|lastTime 1
 Quake/vr/vr_muzzlewisps.cpp|lightCache 1
 Quake/vr/vr_nailslide.cpp|@cl 3
 Quake/vr/vr_nailslide.cpp|@cl_entities 6
@@ -4293,7 +4289,6 @@ Quake/vr/vr_weaponfx.cpp|@r_refdef 3
 Quake/vr/vr_weaponfx.cpp|@seat::at 1
 Quake/vr/vr_weaponfx.cpp|@seat::current 1
 Quake/vr/vr_weaponfx.cpp|enemyFlashes 1
-Quake/vr/vr_weaponfx.cpp|lastFrame 1
 Quake/vr/vr_weaponfx.cpp|liveTracers 1
 Quake/vr/vr_weaponfx.cpp|nextTracer 1
 Quake/vr/vr_weaponfx.cpp|seed 1
