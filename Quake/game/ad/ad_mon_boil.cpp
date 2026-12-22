@@ -10,6 +10,7 @@
 #include "gview/ad/ad_mon_boil.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -1081,7 +1082,10 @@ void ad_boil_explode ()
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1;
 	// self.ad_enemytarget = findradius(self.origin, self.ad_death_dmg+40);
-	game::self ().set (&qfields::ad_enemytarget, bi::findradius (E (G->self)->origin, E (G->self)->ad_death_dmg + 40.0f));
+	// (Listed first, as ad_T_RadiusDamage's: what blows up at once here, a loose fuel tank or id1's own box, links .chain
+	// anew. AD's boxes burst a moment later, so AD's boil never lost a victim to one.)
+	RadiusList victims (E (G->self)->origin, E (G->self)->ad_death_dmg + 40.0f);
+	game::self ().set (&qfields::ad_enemytarget, Ent (victims.next ()));
 	// while(self.ad_enemytarget) {
 	for (;;)
 	{
@@ -1190,8 +1194,7 @@ void ad_boil_explode ()
 				}
 			}
 		}
-		t1 = QCPP_ADDRESS (G->self, fld::ad_enemytarget, 550780);
-		QCPP_STOREP (t1, E (E (G->self)->ad_enemytarget)->chain);
+		game::self ().set (&qfields::ad_enemytarget, Ent (victims.next ()));
 	}
 	// }
 	// if (self.ad_poisonous) {

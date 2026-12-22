@@ -1168,11 +1168,6 @@ void beginStruggle(State& s, const Parts& p, const Context& c)
     }
 }
 
-bool struggling(const State& s)
-{
-    return s.on && s.struggle.on;
-}
-
 bool struggleFrame(State& s, const Parts& p, const Context& c, float t)
 {
     Struggle&            g  = s.struggle;

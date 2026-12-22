@@ -56,6 +56,31 @@ namespace
 }
 #endif
 
+// Whether `path` is itself a link to a directory (a symbolic link, a Windows junction), its target there or not.
+[[nodiscard]] bool isDirectoryLink(const char* path)
+{
+#ifdef _WIN32
+    wchar_t w[MAX_PATH];
+    if (!wide(path, w))
+    {
+        return false;
+    }
+    WIN32_FIND_DATAW data; // (its tag: a cloud folder is a reparse point too, and no link)
+    const HANDLE     h = FindFirstFileW(w, &data);
+    if (h == INVALID_HANDLE_VALUE)
+    {
+        return false;
+    }
+    FindClose(h);
+    constexpr DWORD linked = FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT;
+    return (data.dwFileAttributes & linked) == linked &&
+           (data.dwReserved0 == IO_REPARSE_TAG_SYMLINK || data.dwReserved0 == IO_REPARSE_TAG_MOUNT_POINT);
+#else
+    struct stat st;
+    return lstat(path, &st) == 0 && S_ISLNK(st.st_mode);
+#endif
+}
+
 bool removeDirectory(const char* path)
 {
 #ifdef _WIN32
@@ -166,7 +191,10 @@ bool createDirectories(const char* path)
                 // the result below says it.
                 VR_FileCacheForget(); // (thread-safe: another thread's only asks the main thread to)
 #ifdef _WIN32
-                CreateDirectoryA(level.cStr(), nullptr);
+                if (wchar_t w[MAX_PATH]; wide(level.cStr(), w))
+                {
+                    CreateDirectoryW(w, nullptr);
+                }
 #else
                 mkdir(level.cStr(), 0777);
 #endif
@@ -218,6 +246,14 @@ bool remove(const char* path)
 
 bool removeAll(const char* path)
 {
+    if (isDirectoryLink(path)) // (the link alone: what it points to is the player's, not this folder's)
+    {
+#ifdef _WIN32
+        return removeDirectory(path);
+#else
+        return Sys_remove(path) == 0;
+#endif
+    }
     if (isDirectory(path))
     {
         za::Vector<za::String> entries;
@@ -343,6 +379,11 @@ bool syncFile(FILE* f)
 #else
     return fsync(fileno(f)) == 0;
 #endif
+}
+
+extern "C" int VR_SyncFile(FILE* f)
+{
+    return syncFile(f) ? 1 : 0;
 }
 
 bool identity(FILE* f, Identity& out)

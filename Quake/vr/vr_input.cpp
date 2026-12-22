@@ -697,7 +697,7 @@ struct SprintToggle
     bool   moved{false};     // moved across the ground since (only then does stopping end it)
     double stillSince{-1.0}; // realtime the last move ended (-1: moving, or not yet moved)
 };
-// resetSprintToggle() also clears offline slots on a global input reset.
+// (Managed: resetSprintToggle clears the signing-on seat's.)
 seat::PerSeat<SprintToggle, seat::Lifetime::Managed, seat::Replication::Local> sprintToggles;
 [[nodiscard]] SprintToggle&                                                    sprintToggle()
 {
@@ -3477,8 +3477,12 @@ void roomscaleJump(const hands::State& s)
 
 void resetSprintToggle()
 {
-    sprintToggles.forEachStored([](int, SprintToggle& t) { t = {}; });
-    doubleTap = {};
+    // (the signing-on seat's own: another player joining leaves the others' running as it is)
+    sprintToggles.forEachStored([](int s, SprintToggle& t) { t = s == CL_SeatIndex() ? SprintToggle{} : t; });
+    if (!seat::currentIsDesk())
+    {
+        doubleTap = {};
+    }
 }
 
 namespace

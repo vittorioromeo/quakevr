@@ -9,6 +9,7 @@
 #include "gview/fight.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -960,7 +961,8 @@ void VR_MeleeArc_ShowFrame ()
 		if (!p)
 			break;
 		// entity m = findradius(p.origin, 600);
-		m = bi::findradius (E (p)->origin, 600.0f).ofs ();
+		RadiusList inRange (E (p)->origin, 600.0f);
+		m = inRange.next ();
 		// while(m)
 		for (;;)
 		{
@@ -1105,7 +1107,7 @@ void VR_MeleeArc_ShowFrame ()
 				G->self = Ent (oself);
 			}
 			// m = m.chain;
-			m = E (m)->chain.ofs ();
+			m = inRange.next ();
 		}
 		// }
 		// p = VR_NextPlayer(p);

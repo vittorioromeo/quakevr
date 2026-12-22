@@ -96,10 +96,9 @@ struct Kick
     // jumping kick's leg held at full extension (its clock stopped at the impact: `at` moved on each frame) until the foot
     // meets something (the game's blow sent then), the ground within Jumping Retract Height, or the cap.
     JumpHold hold;
-    int      cancels{0}; // vrkick2: kicks stopped before their blow (cancelPress: the menu's both sticks)
-    bool vr{false}; // vrkick: pressed with a headset on (vr_kick: the right stick's click; vr_stick_up): the view's angles the head's
-    bool stomp{false}; // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
-                       // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
+    int      cancels{0};   // vrkick2: kicks stopped before their blow (cancelPress: the menu's both sticks)
+    bool     stomp{false}; // kickstomp: looking down past vr_flat_kick_stomp_pitch at the press: the foot down, not out
+                           // (aimRel then the stomp's height off his origin: his floor, or the body stomped)
     // Each leg's pose on the ground (off the hip, on the view's level frame: forward, left, up; the knee's way
     // likewise), what the kicking leg starts from and goes back to in the air instead of the jump's tucked legs.
     glm::vec3 restOff[2]{glm::vec3{0.f}, glm::vec3{0.f}};

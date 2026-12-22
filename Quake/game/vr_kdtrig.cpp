@@ -16,6 +16,7 @@
 #include "gview/vr_kdtrig.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "console.h"
 #include "vr_dmgflags.h"
 
@@ -179,7 +180,6 @@ constexpr game::StrImm too_heavy_s {63847}; // "too heavy: %s"
 constexpr game::StrImm too_slow {63871}; // "too slow"
 constexpr game::StrImm too_weak_s {63848}; // "too weak: %s"
 constexpr game::StrImm up_again_in_2f_s {63832}; // ", up again in %.2f s"
-constexpr game::StrImm vr_burn {55234}; // "vr_burn"
 constexpr game::StrImm vr_kdtrig_test {52523}; // "vr_kdtrig_test"
 constexpr game::StrImm vr_kdtrig_testblast {63889}; // "vr_kdtrig_testblast"
 constexpr game::StrImm vr_kdtrig_trials {63906}; // "vr_kdtrig_trials"
@@ -3397,7 +3397,8 @@ Ent VR_KdTrig_ChargeFind (Ent self, glm::vec3 run, float speed)
 	// float bestD = 100000;
 	bestD = 100000.0f;
 	// for(entity e = findradius(self.origin + run * reach, reach + 96); e; e = e.chain)
-	e = bi::findradius (self->origin + (run * reach), reach + 96.0f).ofs ();
+	RadiusList inRange (self->origin + (run * reach), reach + 96.0f);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -3467,7 +3468,7 @@ Ent VR_KdTrig_ChargeFind (Ent self, glm::vec3 run, float speed)
 				}
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// return best;
 	return Ent (best);

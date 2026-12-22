@@ -8,6 +8,7 @@
 #include "gview/copper/cu_m_oldone.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -1103,7 +1104,9 @@ void cu_shub_gibnearby ()
 	const FnFrame frame (fnum::cu_shub_gibnearby);
 	int cu_head;
 	// cu_head = findradius(self.origin, 272);
-	cu_head = bi::findradius (E (G->self)->origin, 272.0f).ofs ();
+	// (Copper's own walk of the shared chain: one that blows up in it cuts the rest off, as in Copper)
+	SharedChain inRange (E (G->self)->origin, 272.0f);
+	cu_head = inRange.next ();
 	// while (cu_head)
 	for (;;)
 	{
@@ -1117,11 +1120,12 @@ void cu_shub_gibnearby ()
 			qc::cu_monster_kill (Ent (cu_head));
 		}
 		// cu_head = cu_head.chain;
-		cu_head = E (cu_head)->chain.ofs ();
+		cu_head = inRange.next ();
 	}
 	// }
 	// cu_head = cu_findradiusplus(self.origin, 272, model, "progs/backpack.mdl");
-	cu_head = qc::cu_findradiusplus (E (G->self)->origin, 272.0f, fld::model, qstr::progs_backpack_mdl).ofs ();
+	SharedChain packs (qc::cu_findradiusplus (E (G->self)->origin, 272.0f, fld::model, qstr::progs_backpack_mdl));
+	cu_head = packs.next ();
 	// while (cu_head)
 	for (;;)
 	{
@@ -1131,7 +1135,7 @@ void cu_shub_gibnearby ()
 		// remove(cu_head);
 		bi::remove (Ent (cu_head));
 		// cu_head = cu_head.chain;
-		cu_head = E (cu_head)->chain.ofs ();
+		cu_head = packs.next ();
 	}
 	// }
 	// }

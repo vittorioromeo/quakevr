@@ -9,7 +9,8 @@
 //   him), and the grunt's own shots for some seconds: seat 2's own player's wounds drip (playergore's part), the blood
 //   of the grunt's hit is thrown onto him (wounds' per-seat spatters); then the grunt gibbed beside him (the gibs that
 //   fly into him counted: they may miss). Seats 1, 3 and 4's gore states unchanged by all of it.
-// - A hit on seat 1: its wounds drip; seat 2's unchanged.
+// - A hit on seat 1: its wounds drip; seat 2's unchanged. Its feet bloodied, it walks: its steps come (seat 2 far
+//   away: with one state for both, each looked like a teleport of the other), and seat 2's feet stay clean.
 // - The map again (`map e1m1`, the seats stay): every seat's own wounds forgotten, the game goes on.
 // - Seat 4 leaves and joins again: a hit on it drips in its own part.
 // Each step waits on its condition (the seats signed on, drawn, a state reached) or a counted number of frames the game
@@ -22,7 +23,7 @@
 #include "cvar_type.h"
 #include "vid_rect.h"
 #include "client_seat.h"
-#include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 
 #include "common.h"
 #include "cvar.h"
@@ -32,6 +33,7 @@
 #include "input.h"
 #include "pr_comp.h"
 #include "host.h"
+#include "vr_bloodprints.hpp"
 #include "vr_playergore.hpp"
 #include "vr_testkit.hpp"
 #include "vr_wounds.hpp"
@@ -85,6 +87,8 @@ struct BloodTest
     Step           step   = Step::Off;
     int            frames = 0;
     int            grunt  = 0; // the start's grunt's entity
+    int            feet   = 0; // seat 2's bloody footprints still to leave, before seat 1 walks
+    int            steps  = 0; // ... and seat 1's steps
     int            drawnAt[seat::maxSeats]{};
     Gore           base[seat::maxSeats]{};
 } test;
@@ -141,6 +145,13 @@ void go(const Step s)
     }
     wounds::seatBloodCounts(s, g.spatters, g.gibHits);
     return g;
+}
+
+[[nodiscard]] bloodprints::Counts printsOf(const int s)
+{
+    bloodprints::Counts c;
+    seat::withLocalSeat(s, [&](const SeatCtx& ctx) { c = bloodprints::counts(ctx); });
+    return c;
 }
 
 [[nodiscard]] bool same(const Gore& a, const Gore& b)
@@ -270,18 +281,25 @@ void testFrame()
             t.base[1] = g;
             t.base[0] = goreOf(0);
             seatobs::fixture().setHealth(0, 95.f);
-            Cbuf_AddText("vr_wounds_test self 1 20\n");
+            t.feet  = printsOf(1).feetLeft;
+            t.steps = printsOf(0).steps;
+            Cbuf_AddText("vr_wounds_test self 1 20\nvr_bloodprints_test feet 32\n+forward\n");
             go(Step::Reverse);
             return;
         }
         case Step::Reverse:
         {
             seatobs::fixture().maintainHealth(1);
-            const Gore g0 = goreOf(0);
-            if (g0.wounds <= t.base[0].wounds)
+            const Gore                g0     = goreOf(0);
+            const bloodprints::Counts walked = printsOf(0);
+            if (g0.wounds <= t.base[0].wounds || walked.steps <= t.steps)
             {
                 return;
             }
+            Cbuf_AddText("-forward\n");
+            const int feet = printsOf(1).feetLeft;
+            check(true, va("seat 1's steps come as it walks, seat 2 far away (%d)", walked.steps - t.steps));
+            check(feet <= t.feet, va("seat 2's feet not bloodied by seat 1's (%d -> %d prints left)", t.feet, feet));
             const Gore g1 = goreOf(1);
             check(true, va("seat 1's own wounds drip after its hit (%d)", g0.wounds));
             check(g1.wounds == t.base[1].wounds && g1.spatters == t.base[1].spatters,

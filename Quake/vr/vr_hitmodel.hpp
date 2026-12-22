@@ -101,9 +101,7 @@ bool restPoint(edict_s* ent, const glm::vec3& p, glm::vec3& out);
 
 // The point of `ent`'s model as drawn now nearest `p`: its triangle and where on it (out.tri, .u, .v: anchorFrame's),
 // the point (out.surface, .point), the triangle's outward normal, and how far `p` is from it (`dist`; inside or out).
-// False: `ent` is no target. (Holding enemies, vr_foegrab.cpp: where a hand takes hold.)
-bool nearest(edict_s* ent, const glm::vec3& p, Hit& out, float& dist);
-// ... any entity's Quake .mdl as drawn (a ragdoll's as its parts carry it), the option on or off (a fire's flames: QC
+// Any entity's Quake .mdl as drawn (a ragdoll's as its parts carry it), the option on or off (a fire's flames: QC
 // modelnearest). False: no such model.
 bool nearestAny(edict_s* ent, const glm::vec3& p, Hit& out, float& dist);
 // Where on `ent`'s model as drawn now triangle `tri`'s point (corner 0 + u (1 - 0) + v (2 - 0)) is (a point nearestAny
@@ -152,10 +150,10 @@ bool drawnVertexPoints(edict_s* ent, const DrawnLerp& lerp, const int* verts, in
 // 0..1 along it, -1 none (the armour's "a plate before the skin", vr_agarmor.cpp shotPiece).
 [[nodiscard]] float skinCrossing(edict_s* ent, const glm::vec3& a, const glm::vec3& b);
 
-// nearest() for many points against one pose: pose() takes `ent`'s model as drawn now (its vertices posed once, each
-// triangle's bounds), then nearestPosed() finds a point's nearest on it, its result nearest()'s to the bit (the
+// nearestAny() for many points against one pose of a target: pose() takes `ent`'s model as drawn now (its vertices posed once, each
+// triangle's bounds), then nearestPosed() finds a point's nearest on it, its result nearestAny()'s to the bit (the
 // triangles whose bounds can't be nearer passed over). A point farther than `beyond` from the posed model's bounds is
-// not searched: false, `dist` that bound's distance (no more than nearest()'s). pose()'s false: `ent` is no target
+// not searched: false, `dist` that bound's distance (no more than nearestAny()'s). pose()'s false: `ent` is no target
 // (call nearestPosed() only after a true; the next pose() replaces it). (A hand's fist's spheres, vr_foegrab.cpp.)
 bool pose(edict_s* ent);
 bool nearestPosed(const glm::vec3& p, float beyond, Hit& out, float& dist);

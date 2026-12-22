@@ -421,15 +421,13 @@ void putOff(SeatState& s)
 }
 
 // reloadcrash (2026-12-05, his words: "Got this crash when I was leaving the tutorial via the final portal, I was
-// reloading as well"): a map change (a changelevel, a portal's map, a loaded game, a disconnect) ends every seat's reload
-// at once, as the server ends its own with the level (VR_Reload_LevelEnd: a round in the hand back to the reserve, the
-// rounds already in stay): no trip, no ending keys played, carried into the next map (whose server reload bits start at 0).
+// reloading as well"): a map change (a changelevel, a portal's map, a loaded game, a disconnect) ends the seat's reload
+// at once (each seat's in its own clear; a player joining ends no one else's), as the server ends its own with the
+// level (VR_Reload_LevelEnd: a round in the hand back to the reserve, the rounds already in stay): no trip, no ending
+// keys played, carried into the next map (whose server reload bits start at 0).
 void clearSeats()
 {
-    for (int i = 0; i < seat::maxSeats; i++)
-    {
-        putOff(seat::part<SeatState>(seat::at(i), seat::Part::FlatProcReload));
-    }
+    putOff(seatState());
 }
 
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets: VR_OnClearMemory, CL_ParseServerInfo).

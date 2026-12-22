@@ -114,6 +114,7 @@ extern "C"
     void     Host_WaitForSaveThread(void);
     void     Host_ShutdownSave(void);
     qboolean Host_IsSaving(void);
+    qboolean Host_IsSavingTo(const char* path); // QVR: that save is being written (its file is the one before it)
 
     extern int current_skill; // skill level for currently loaded level (in case
                               //  the user changes the cvar while the level is

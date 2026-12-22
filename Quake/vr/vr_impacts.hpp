@@ -66,8 +66,6 @@ enum class HitKind : int
     Count
 };
 
-[[nodiscard]] const char* materialName(Material m);
-
 // A hit of `kind` at `org` (just off the surface it hit: Quake's puff point): the table's effects for the material
 // of the surface nearest it.
 void hit(HitKind kind, const glm::vec3& org);

@@ -6,6 +6,11 @@
 #include "Zancle/Base/Strcmp.hpp"
 namespace qvr::relight
 {
+bool savedForReload()
+{
+    return !ZA_STRCMP(sv.lastsave, "autosave/relight.sav"); // (forgotten when its writing failed: host_cmd.c Host_SaveIdle)
+}
+
 bool saveForReload()
 {
     if (!sv.active || sv.nomonsters || svs.maxclients != 1 || !svs.clients)
@@ -15,6 +20,6 @@ bool saveForReload()
         return false;
     sv.lastsave[0] = 0;
     Cmd_ExecuteString("save \"autosave/relight\" 0", src_command);
-    return !ZA_STRCMP(sv.lastsave, "autosave/relight.sav");
+    return savedForReload();
 }
 } // namespace qvr::relight

@@ -2,6 +2,7 @@
 // ops' table, the dispatch (the server's), the wire (a seat's actions as "vr_toolact" client commands), the counters
 // and the run-time check of the tables.
 
+#include <stdlib.h> // strtof
 #include "initializer_list"
 #include "vr_toolact_local.hpp"
 #include "vr_toolact.hpp"
@@ -29,6 +30,7 @@
 #include "vr_weapon_ids.h"
 
 #include "Zancle/Base/Assert.hpp"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strpbrk.hpp"
@@ -338,7 +340,12 @@ void copyArg(char* dst, za::SizeT size, int arg)
     float v[numberCount]{};
     for (int i = 0; i < used; i++)
     {
-        v[i] = Q_atof(Cmd_Argv(3 + i));
+        // (Not Q_atof: it reads no exponent, and wireText's %.7g writes one under 1e-4: -4.37e-08 came out -4.37.)
+        v[i] = strtof(Cmd_Argv(3 + i), nullptr);
+        if (!ZA_ISFINITE_BITS(v[i]))
+        {
+            return false;
+        }
     }
     fromNumbers(a, v);
     const int t = 3 + used;
@@ -438,6 +445,7 @@ QVR_DEBUG_CMD void check_f()
         a.num                         = 17 + i;
         a.flags                       = spawnArmed | spawnPermanent;
         a.c                           = glm::vec3{-1.5f, 2.25f, 1024.125f};
+        a.d                           = glm::vec3{-4.371139e-08f, 1.f, 3.5e-05f}; // (exponents: a beam along an axis)
         a.armour[5]                   = 3.f;
         a.seat                        = 2;    // (toolsync3: the seat, a reply's way back)
         a.settings[settingsCount - 1] = 7.5f; // (and the creator's settings: the wire's last numbers)
@@ -451,8 +459,9 @@ QVR_DEBUG_CMD void check_f()
             Cmd_TokenizeString(text);
             Action b;
             ok = ok && fromArgs(b) && !ZA_STRCMP(Cmd_Argv(0), command);
-            ok = ok && b.op == a.op && b.num == a.num && b.flags == a.flags && b.c == a.c && b.armour[5] == a.armour[5] &&
-                 b.seat == a.seat && b.settings[settingsCount - 1] == a.settings[settingsCount - 1] &&
+            ok = ok && b.op == a.op && b.num == a.num && b.flags == a.flags && b.c == a.c && b.d == a.d &&
+                 b.armour[5] == a.armour[5] && b.seat == a.seat &&
+                 b.settings[settingsCount - 1] == a.settings[settingsCount - 1] &&
                  !ZA_STRCMP(b.classname, a.classname) && !ZA_STRCMP(b.key2, a.key2) && !b.model[0];
             v.check(ok, name, va("%s does not go over the wire whole (%s)", entries[i].name, command));
         }
@@ -490,12 +499,6 @@ QVR_DEBUG_CMD void check_f()
 }
 
 } // namespace
-
-const char* opName(Op op)
-{
-    const int i = static_cast<int>(op);
-    return i >= 0 && i < opCount ? entries[i].name : "?";
-}
 
 static bool locallyHosted()
 {
@@ -637,16 +640,6 @@ int served(Op op)
 int refused()
 {
     return counters.refused;
-}
-
-int sent()
-{
-    return counters.sent;
-}
-
-int outside()
-{
-    return counters.outside;
 }
 
 void forgetLocalEntity(int num)

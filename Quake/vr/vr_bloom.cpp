@@ -408,37 +408,6 @@ bool result(unsigned& texture, glm::vec4& view)
     return resultValid;
 }
 
-void shutdown()
-{
-    for (Chain& chain : chains)
-    {
-        for (Target& t : chain.down)
-        {
-            destroy(t);
-        }
-        for (Target& t : chain.up)
-        {
-            destroy(t);
-        }
-        destroy(chain.mean);
-    }
-    for (GLuint* p : {&brightProgram, &downProgram, &upProgram, &meanProgram})
-    {
-        if (*p)
-        {
-            GL_DeleteProgramFunc(*p);
-            *p = 0;
-        }
-    }
-    if (linearSampler)
-    {
-        GL_DeleteSamplersFunc(1, &linearSampler);
-        linearSampler = 0;
-    }
-    resultValid = false;
-    failed      = false;
-}
-
 void releaseTargets()
 {
     for (int c = 0; c < 2; c++) // (not flatscreen play's window's)

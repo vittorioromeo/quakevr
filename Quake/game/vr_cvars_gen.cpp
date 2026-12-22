@@ -389,7 +389,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {51441, 76566, &QG_VIEW::cvarh_vr_agrunt_test}, // vr_agrunt_test
     {51442, 76569, &QG_VIEW::cvarh_vr_agrunt_test_from}, // vr_agrunt_test_from
     {51443, 76572, &QG_VIEW::cvarh_vr_agrunt_test_kind}, // vr_agrunt_test_kind
-    {51444, 76575, &QG_VIEW::cvarh_vr_agrunt_think_lod}, // vr_agrunt_think_lod
     {51445, 76578, &QG_VIEW::cvarh_vr_agrunt_think_lod_frames}, // vr_agrunt_think_lod_frames
     {51446, 76581, &QG_VIEW::cvarh_vr_agrunt_thrust_back_t}, // vr_agrunt_thrust_back_t
     {51447, 76584, &QG_VIEW::cvarh_vr_agrunt_thrust_draw_t}, // vr_agrunt_thrust_draw_t
@@ -1010,7 +1009,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {52064, 78435, &QG_VIEW::cvarh_vr_embed_probe_step}, // vr_embed_probe_step
     {52065, 78438, &QG_VIEW::cvarh_vr_embed_probe_wstep}, // vr_embed_probe_wstep
     {52066, 78441, &QG_VIEW::cvarh_vr_embed_prop_force}, // vr_embed_prop_force
-    {52067, 78444, &QG_VIEW::cvarh_vr_embed_prop_hertz}, // vr_embed_prop_hertz
     {52068, 78447, &QG_VIEW::cvarh_vr_embed_prop_lift}, // vr_embed_prop_lift
     {52069, 78450, &QG_VIEW::cvarh_vr_embed_prop_stick}, // vr_embed_prop_stick
     {52070, 78453, &QG_VIEW::cvarh_vr_embed_props}, // vr_embed_props

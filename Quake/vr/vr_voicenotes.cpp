@@ -709,6 +709,7 @@ void takeOpenedMeter()
         meter            = opened.id;
         meterRate        = opened.rate;
         meterLastSamples = realtime;
+        meterRetryAt     = 0.0; // (it opened: once closed, wanted again, opened again at once)
     }
     if (vr_debug_gunfx.value != 0.f)
     {
@@ -919,7 +920,6 @@ struct NoteTest
     za::String     oldBind; // the key's binding, put back after
     float          notes = 0.f, tone = 0.f;
     glm::vec3      origin{0.f};
-    int            ammo       = 0;
     bool           silent     = false; // vr_note_test silent: the source gives zeros (vr_test_note_silent)
     float          keptSilent = 0.f;
     bool           warned     = false; // the silence warning came up while recording

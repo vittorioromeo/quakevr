@@ -674,7 +674,7 @@ void init()
 Status status()
 {
     const Gesture& g = gesture();
-    return {g.wasHeld, g.impactValid, g.impact, g.sent, g.lastAim.landing == Landing::Snapped};
+    return {g.wasHeld, g.impactValid, g.impact, g.sent};
 }
 
 void playerBox(int seat, glm::vec3& lo, glm::vec3& hi)

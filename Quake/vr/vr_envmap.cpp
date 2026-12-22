@@ -37,9 +37,10 @@
 #include "cvars/vr_cvars_water.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
 #include "vr_gfx.hpp"
-#include "vr_hands.hpp"
 #include "vr_lighting.hpp"
 #include "vr_profile.hpp"
+#include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_view.hpp"
 #include "vr_weapons.hpp"
 #include "vr_api_render.h"
@@ -80,15 +81,11 @@ constexpr int   wantedFrames = 30;  // frames the cube is kept up to date after 
 constexpr int   numStyles = static_cast<int>(sizeof(r_lightbuffer.lightstyles) / sizeof(r_lightbuffer.lightstyles[0]));
 static_assert(2 + numStyles <= 96, "the shaders' Styles[] would run into their Textured and Centre (locations 96, 97)");
 
-GLuint  cube         = 0;
-GLuint  faceViews[6] = {}; // each face of the cube as a 2D texture with its levels (glTextureView): its own mipmaps
-GLuint  depth        = 0;
-GLuint  fbo          = 0;
-GLuint  program      = 0;
-GLuint  colorBuffer  = 0; // per vertex of the brush models' vertex buffer: albedo, emissive (RGBA8 each)
-GLuint  indexBuffer  = 0; // the world's faces but the sky, as triangles, a texture's together
-GLsizei numIndices   = 0;
-bool    failed       = false;
+GLuint  program     = 0;
+GLuint  colorBuffer = 0; // per vertex of the brush models' vertex buffer: albedo, emissive (RGBA8 each)
+GLuint  indexBuffer = 0; // the world's faces but the sky, as triangles, a texture's together
+GLsizei numIndices  = 0;
+bool    failed      = false; // the program
 
 // A texture's triangles in the index buffer (the water cube draws them with it bound).
 struct TexRange
@@ -115,14 +112,60 @@ int             builtGeneration = -1;
 GLuint          builtVbo        = 0;
 za::SizeT       builtVboSize    = 0;
 
-// The cube: its faces done since it was made (6: usable), the next face, where the current round of faces is seen
-// from, frames since the last face.
-int       facesDone = 0;
-int       nextFace  = 0;
-glm::vec3 centre{0.f};
-bool      centreValid = false;
-int       sinceFace   = 0;
-int       lastWanted  = -1000; // host_framecount a model last asked for reflections
+// The weapons' cube of one seat.
+struct WeaponCube
+{
+    GLuint cube         = 0;
+    GLuint faceViews[6] = {}; // each face of the cube as a 2D texture with its levels (glTextureView): its own mipmaps
+    GLuint depth        = 0;
+    GLuint fbo          = 0;
+    bool   failed       = false;
+    // Its faces done since it was made (6: usable), the next face, where the current round of faces is seen from,
+    // frames since the last face.
+    int       facesDone = 0;
+    int       nextFace  = 0;
+    glm::vec3 centre{0.f};
+    bool      centreValid = false;
+    int       sinceFace   = 0;
+    int       lastWanted  = -1000; // host_framecount a model last asked for reflections
+
+    [[nodiscard]] bool ready() const
+    {
+        return cube && facesDone >= 6;
+    }
+};
+
+// The water's two cubes of one seat (namespace wet).
+struct WaterCubes
+{
+    struct Cube
+    {
+        GLuint    tex = 0;
+        glm::vec3 centre{0.f};
+        float     planeZ = 0.f;
+        bool      valid  = false;
+    };
+    Cube   cubes[2];
+    int    front      = 0;
+    GLuint depth      = 0;
+    GLuint fbo        = 0;
+    bool   failed     = false;
+    bool   active     = false; // a surface was chosen this frame (the shaders read the front cube)
+    bool   inRound    = false; // a round of faces under way into the back cube
+    int    nextFace   = 0;
+    int    sinceRound = 0;
+};
+
+struct SeatCubes
+{
+    WeaponCube weapon;
+    WaterCubes water;
+};
+// Each seat's own (its hands and the water near it are not the others'), made as it first needs them; freed by
+// shutdown(), their contents forgotten with the map's buffers (destroyWorld).
+SeatCubes cubes[seat::maxSeats];
+// The cubes the shaders read: the seat's last given to update(), as each view is drawn right after its own.
+SeatCubes* active = nullptr;
 
 // The cube map's faces (GL's order, +X -X +Y -Y +Z -Z): where each looks, and its up (as GL samples cube maps).
 const glm::vec3 faceForward[6] =
@@ -372,11 +415,8 @@ void averageColors(za::Span<const gltexture_t* const>                           
     }
 }
 
-void resetWater();
-
 void destroyWorld()
 {
-    resetWater();
     for (GLuint* b : {&colorBuffer, &indexBuffer})
     {
         if (*b)
@@ -391,8 +431,17 @@ void destroyWorld()
     builtWorld   = nullptr;
     builtVbo     = 0;
     builtVboSize = 0;
-    facesDone    = 0;
-    centreValid  = false;
+    for (SeatCubes& c : cubes)
+    {
+        c.weapon.facesDone   = 0;
+        c.weapon.centreValid = false;
+        for (WaterCubes::Cube& w : c.water.cubes)
+        {
+            w.valid = false;
+        }
+        c.water.inRound = false;
+        c.water.active  = false;
+    }
 }
 
 // The world's faces (not its brush entities, not the sky: the cube is cleared to the sky's colour), each in its
@@ -557,19 +606,47 @@ void buildWorld()
                 (Sys_DoubleTime() - start) * 1000.0);
 }
 
-[[nodiscard]] bool ensureTargets()
+[[nodiscard]] bool ensureProgram()
 {
-    if (cube || failed)
+    if (!program && !failed)
     {
-        return !failed;
+        program = gfx::glProgram(vertexShader().cStr(), fragmentShader, "vr envmap");
+        failed  = !program;
     }
-    program = gfx::glProgram(vertexShader().cStr(), fragmentShader, "vr envmap");
-    if (!program)
-    {
-        failed = true;
-        return false;
-    }
+    return !failed;
+}
 
+void destroy(WeaponCube& c)
+{
+    if (c.fbo)
+    {
+        GL_DeleteFramebuffersFunc(1, &c.fbo);
+    }
+    for (const GLuint v : c.faceViews)
+    {
+        if (v)
+        {
+            GL_DeleteNativeTexture(v);
+        }
+    }
+    for (const GLuint t : {c.cube, c.depth})
+    {
+        if (t)
+        {
+            GL_DeleteNativeTexture(t);
+        }
+    }
+    c = {};
+}
+
+[[nodiscard]] bool ensureTargets(WeaponCube& c)
+{
+    if (c.cube || c.failed)
+    {
+        return !c.failed;
+    }
+    GLuint& cube  = c.cube;
+    GLuint& depth = c.depth;
     glGenTextures(1, &cube);
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, cube);
     GL_TexStorage2DFunc(GL_TEXTURE_CUBE_MAP, levels, GL_R11F_G11F_B10F, size, size);
@@ -588,11 +665,11 @@ void buildWorld()
                                      ? nullptr
                                      : reinterpret_cast<TextureViewFn>(SDL_GL_GetProcAddress("glTextureView")))
     {
-        glGenTextures(6, faceViews);
+        glGenTextures(6, c.faceViews);
         for (int f = 0; f < 6; f++)
         {
-            textureView(faceViews[f], GL_TEXTURE_2D, cube, GL_R11F_G11F_B10F, 0, levels, static_cast<GLuint>(f), 1);
-            GL_ObjectLabelFunc(GL_TEXTURE, faceViews[f], -1, "envmap face view"); // (vr_vram_report: no storage of its own)
+            textureView(c.faceViews[f], GL_TEXTURE_2D, cube, GL_R11F_G11F_B10F, 0, levels, static_cast<GLuint>(f), 1);
+            GL_ObjectLabelFunc(GL_TEXTURE, c.faceViews[f], -1, "envmap face view"); // (vr_vram_report: no storage of its own)
         }
     }
 
@@ -602,8 +679,8 @@ void buildWorld()
     GL_ObjectLabelFunc(GL_TEXTURE, depth, -1, "envmap depth"); // (vr_vram_report)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
 
-    GL_GenFramebuffersFunc(1, &fbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    GL_GenFramebuffersFunc(1, &c.fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, c.fbo);
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X, cube, 0);
     GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
     const bool ok = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
@@ -611,25 +688,18 @@ void buildWorld()
     if (!ok)
     {
         Con_Warning("VR envmap: framebuffer incomplete\n");
-        shutdown();
-        failed = true;
+        destroy(c);
+        c.failed = true;
         return false;
     }
-    facesDone = 0;
     return true;
 }
 
-// Where the cube is seen from: between the hands (the weapons), or the head if that is in a wall.
-[[nodiscard]] glm::vec3 viewPoint()
+// Where the weapons' cube is seen from: between the hands, or the eye if that is in a wall.
+[[nodiscard]] glm::vec3 weaponPlace(const SeatCtx& ctx, const Place& at)
 {
-    const hands::State& s = hands::current();
-    glm::vec3           p = (s.pos[0] + s.pos[1]) * 0.5f;
-    vec3_t              q{p.x, p.y, p.z};
-    if (Mod_PointInLeaf(q, cl.worldmodel)->contents == CONTENTS_SOLID)
-    {
-        p = s.head;
-    }
-    return p;
+    vec3_t q{at.hands.x, at.hands.y, at.hands.z};
+    return Mod_PointInLeaf(q, ctx.client().worldmodel)->contents == CONTENTS_SOLID ? at.eye : at.hands;
 }
 
 // Draws a face of a cube seen from `at`: its texture's level 0 attached to the framebuffer bound, cleared to `clear`
@@ -680,6 +750,7 @@ void drawFace(GLuint tex, int face, const glm::vec3& at, const GLfloat clear[4],
 void bindWorld()
 {
     GL_SetState(GLS_BLEND_OPAQUE | GLS_CULL_NONE | GLS_ATTRIBS(6));
+    glDisable(GL_SCISSOR_TEST); // (a 2D pass before a tile's view)
     GL_UseProgram(program);
     GL_Uniform1fFunc(1, lighting::lightContrast());
     GL_Uniform1fFunc(98, lighting::ambientFloor()); // the reflections are lit as the room is
@@ -710,17 +781,17 @@ void bindWorld()
         QVR_PROFILE("env cube build");
         buildWorld();
     }
-    return numIndices && ensureTargets();
+    return numIndices && ensureProgram();
 }
 
 // ----------------------------------------------------------------------------
-// The water's cube (vr_water_reflections): the room round the level water or slime nearest the head that it sees
+// The water's cube (vr_water_reflections): the room round the level water or slime nearest the eye that it sees
 // from above, as seen from just over that surface (`above` units), textured (the weapons' cube has each texture's
 // average colour: fine on a gun's small curved metal, blotchy in a calm pool), its texels' distances from its centre
 // in alpha. The liquid shaders (vr_glsl.h, LiquidReflection) follow the reflected ray from each point of the surface
 // out to the distances it gives, for a reflection where things are (not at infinity, as a plain cube map's). Two
 // cubes in turn: a round of six faces (two a frame) is drawn into the back one from one place while the front one
-// is read, then they swap, so the faces read are all seen from where the shaders think. Once a frame, for both eyes.
+// is read, then they swap, so the faces read are all seen from where the shaders think.
 namespace wet
 {
 
@@ -735,30 +806,15 @@ constexpr int   refreshEvery  = 12; // frames between rounds while the place sta
 constexpr float skyDistance   = 8192.f;
 constexpr float fadeDistance  = 1280.f; // how far across from its centre the reflection fades out (from 0.6 of it)
 
-struct Cube
-{
-    GLuint    tex = 0;
-    glm::vec3 centre{0.f};
-    float     planeZ = 0.f;
-    bool      valid  = false;
-};
-Cube   cubes[2];
-int    front      = 0;
-GLuint depth      = 0;
-GLuint fbo        = 0;
-bool   failed     = false;
-bool   active     = false; // a surface was chosen this frame (the shaders read the front cube)
-bool   inRound    = false; // a round of faces under way into the back cube
-int    nextFace   = 0;
-int    sinceRound = 0;
+using Cube = WaterCubes::Cube;
 
-[[nodiscard]] bool ensureTargets()
+[[nodiscard]] bool ensureTargets(WaterCubes& w)
 {
-    if (fbo || failed)
+    if (w.fbo || w.failed)
     {
-        return !failed;
+        return !w.failed;
     }
-    for (Cube& c : cubes)
+    for (Cube& c : w.cubes)
     {
         glGenTextures(1, &c.tex);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, c.tex);
@@ -774,67 +830,56 @@ int    sinceRound = 0;
     }
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
 
-    glGenTextures(1, &depth);
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, depth);
+    glGenTextures(1, &w.depth);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, w.depth);
     GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, GL_DEPTH_COMPONENT32F, size, size);
-    GL_ObjectLabelFunc(GL_TEXTURE, depth, -1, "envmap probe depth"); // (vr_vram_report)
+    GL_ObjectLabelFunc(GL_TEXTURE, w.depth, -1, "envmap probe depth"); // (vr_vram_report)
     GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
 
-    GL_GenFramebuffersFunc(1, &fbo);
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X, cubes[0].tex, 0);
-    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, depth, 0);
+    GL_GenFramebuffersFunc(1, &w.fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, w.fbo);
+    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_CUBE_MAP_POSITIVE_X, w.cubes[0].tex, 0);
+    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, w.depth, 0);
     const bool ok = GL_CheckFramebufferStatusFunc(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE;
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
     if (!ok)
     {
         Con_Warning("VR water cube: framebuffer incomplete\n");
-        failed = true;
+        w.failed = true;
         return false;
     }
     return true;
 }
 
-void destroy()
+void destroy(WaterCubes& w)
 {
-    if (fbo)
+    if (w.fbo)
     {
-        GL_DeleteFramebuffersFunc(1, &fbo);
-        fbo = 0;
+        GL_DeleteFramebuffersFunc(1, &w.fbo);
     }
-    for (Cube& c : cubes)
+    for (const GLuint t : {w.cubes[0].tex, w.cubes[1].tex, w.depth})
     {
-        if (c.tex)
+        if (t)
         {
-            GL_DeleteNativeTexture(c.tex);
-            c.tex = 0;
+            GL_DeleteNativeTexture(t);
         }
-        c.valid = false;
     }
-    if (depth)
-    {
-        GL_DeleteNativeTexture(depth);
-        depth = 0;
-    }
-    failed  = false;
-    active  = false;
-    inRound = false;
+    w = {};
 }
 
 // Where the cube is wanted: over the level water or slime nearest the head (within `range`) that is below it and in
 // its PVS, at the point of that face nearest the head (its centroid if that is in a wall); keeping to the height of
 // the cube read unless another's is clearly nearer. False: none (or the head in a wall or a liquid).
-[[nodiscard]] bool wantedPlace(glm::vec3& at, float& planeZ)
+[[nodiscard]] bool wantedPlace(const WaterCubes& w, qmodel_t* world, const glm::vec3& head, glm::vec3& at, float& planeZ)
 {
-    const glm::vec3 head = hands::current().head;
-    vec3_t          h{head.x, head.y, head.z};
-    mleaf_t*        leaf = Mod_PointInLeaf(h, cl.worldmodel);
+    vec3_t   h{head.x, head.y, head.z};
+    mleaf_t* leaf = Mod_PointInLeaf(h, world);
     if (!leaf || leaf->contents != CONTENTS_EMPTY)
     {
         return false;
     }
-    const byte*        vis      = Mod_LeafPVS(leaf, cl.worldmodel);
-    const Cube&        f        = cubes[front];
+    const byte*        vis      = Mod_LeafPVS(leaf, world);
+    const Cube&        f        = w.cubes[w.front];
     const LevelLiquid* best     = nullptr;
     const LevelLiquid* bestHere = nullptr; // at the front cube's height
     float              bestDist = range, bestHereDist = range;
@@ -868,84 +913,80 @@ void destroy()
     planeZ = best->z;
     at     = glm::vec3{glm::clamp(glm::vec2{head}, best->mins, best->maxs), best->z + above};
     vec3_t p{at.x, at.y, at.z};
-    if (Mod_PointInLeaf(p, cl.worldmodel)->contents == CONTENTS_SOLID)
+    if (Mod_PointInLeaf(p, world)->contents == CONTENTS_SOLID)
     {
         at = glm::vec3{best->mid, best->z + above};
     }
     return true;
 }
 
-void update()
+void update(WaterCubes& w, const SeatCtx& ctx, const glm::vec3& eye, bool turn)
 {
-    active = false;
-    if (vr_water_reflections.value <= 0.f || vr_water_fresnel.value <= 0.f || !cl.worldmodel || !gl_clipcontrol_able ||
+    w.active        = false;
+    qmodel_t* world = ctx.client().worldmodel;
+    if (vr_water_reflections.value <= 0.f || vr_water_fresnel.value <= 0.f || !world || !gl_clipcontrol_able ||
         !lightmap_texture)
     {
         return;
     }
-    if (!ensureWorld() || levelLiquids.empty() || !ensureTargets())
+    if (!ensureWorld() || levelLiquids.empty() || !ensureTargets(w))
     {
         return;
     }
     glm::vec3 at;
     float     planeZ = 0.f;
-    if (!wantedPlace(at, planeZ))
+    if (!wantedPlace(w, world, eye, at, planeZ))
     {
         return;
     }
-    active = true;
+    w.active = true;
 
-    Cube& f = cubes[front];
-    Cube& b = cubes[1 - front];
-    if (!inRound)
+    Cube& f = w.cubes[w.front];
+    Cube& b = w.cubes[1 - w.front];
+    if (!w.inRound)
     {
         const bool moved = !f.valid || za::fabs(planeZ - f.planeZ) > 0.5f || glm::distance(at, f.centre) > moveUnits;
-        if (!moved && ++sinceRound < refreshEvery)
+        w.sinceRound += !moved;
+        if (!turn || (!moved && w.sinceRound < refreshEvery))
         {
             return;
         }
-        inRound    = true;
-        nextFace   = 0;
-        sinceRound = 0;
-        b.valid    = false;
-        b.centre   = moved ? at : f.centre;
-        b.planeZ   = moved ? planeZ : f.planeZ;
+        w.inRound    = true;
+        w.nextFace   = 0;
+        w.sinceRound = 0;
+        b.valid      = false;
+        b.centre     = moved ? at : f.centre;
+        b.planeZ     = moved ? planeZ : f.planeZ;
+    }
+    if (!turn)
+    {
+        return;
     }
 
     QVR_GPU_PROFILE("water cube");
     GL_BeginGroup("VR water cube");
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, w.fbo);
     glViewport(0, 0, size, size);
     bindWorld();
     const GLfloat sky[4] = {skyflatcolor[0], skyflatcolor[1], skyflatcolor[2], skyDistance};
-    for (int i = 0; i < facesPerFrame && nextFace < 6; i++)
+    for (int i = 0; i < facesPerFrame && w.nextFace < 6; i++)
     {
-        drawFace(b.tex, nextFace++, b.centre, sky, true);
+        drawFace(b.tex, w.nextFace++, b.centre, sky, true);
     }
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (nextFace >= 6)
+    if (w.nextFace >= 6)
     {
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, b.tex);
         GL_GenerateMipmapFunc(GL_TEXTURE_CUBE_MAP);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
-        b.valid = true;
-        front   = 1 - front;
-        inRound = false;
+        b.valid   = true;
+        w.front   = 1 - w.front;
+        w.inRound = false;
     }
     GL_EndGroup();
 }
 
 } // namespace wet
-
-void resetWater()
-{
-    for (wet::Cube& c : wet::cubes)
-    {
-        c.valid = false;
-    }
-    wet::inRound = false;
-    wet::active  = false;
-}
 
 } // namespace
 
@@ -955,73 +996,119 @@ void prepare()
         gl_clipcontrol_able && lightmap_texture)
     {
         QVR_PROFILE("env cube build");
-        (void)ensureWorld();
+        if (!ensureWorld())
+        {
+            return;
+        }
+        for (int i = 0; i < seat::maxSeats; i++)
+        {
+            if (!seat::plays(i))
+            {
+                continue; // (one who joins later: made as its first view is drawn)
+            }
+            if (vr_weapon_reflections.value > 0.f)
+            {
+                (void)ensureTargets(cubes[i].weapon);
+            }
+            if (vr_water_reflections.value > 0.f && !levelLiquids.empty())
+            {
+                (void)wet::ensureTargets(cubes[i].water);
+            }
+        }
     }
 }
 
-void update()
+void update(const SeatCtx& ctx, const Place& at, bool turn)
 {
-    wet::update(); // the water's (vr_water_reflections)
+    SeatCubes& seat = cubes[ctx.index()];
+    active          = &seat;
+    wet::update(seat.water, ctx, at.eye, turn); // the water's (vr_water_reflections)
 
-    if (vr_weapon_reflections.value <= 0.f || !cl.worldmodel || !gl_clipcontrol_able || !lightmap_texture ||
-        host_framecount - lastWanted > wantedFrames)
+    WeaponCube& w = seat.weapon;
+    if (vr_weapon_reflections.value <= 0.f || !ctx.client().worldmodel || !gl_clipcontrol_able || !lightmap_texture ||
+        host_framecount - w.lastWanted > wantedFrames)
     {
         return;
     }
-    if (!ensureWorld())
+    if (!ensureWorld() || !ensureTargets(w))
     {
         return;
     }
 
     // One face a frame while the cube's round is under way or the hands have moved, else one every few frames
     // (flickering lights, doors); each round of six faces is seen from one place.
-    const glm::vec3 p     = viewPoint();
-    const bool      moved = !centreValid || glm::distance(p, centre) > moveUnits;
-    ++sinceFace;
-    if (facesDone >= 6 && !moved && sinceFace < stillEvery)
+    const glm::vec3 p     = weaponPlace(ctx, at);
+    const bool      moved = !w.centreValid || glm::distance(p, w.centre) > moveUnits;
+    ++w.sinceFace;
+    if (!turn || (w.facesDone >= 6 && !moved && w.sinceFace < stillEvery))
     {
         return;
     }
-    if (nextFace == 0)
+    if (w.nextFace == 0)
     {
-        centre      = p;
-        centreValid = true;
+        w.centre      = p;
+        w.centreValid = true;
     }
-    sinceFace = 0;
+    w.sinceFace = 0;
 
     QVR_GPU_PROFILE("env cube");
     GL_BeginGroup("VR envmap");
-    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, w.fbo);
     glViewport(0, 0, size, size);
     bindWorld();
 
-    const int     face   = nextFace;
+    const int     face   = w.nextFace;
     const GLfloat sky[4] = {0.16f, 0.17f, 0.2f, 1.f};
-    drawFace(cube, face, centre, sky, false);
-    nextFace  = (nextFace + 1) % 6;
-    facesDone = za::min(facesDone + 1, 1 << 20);
+    drawFace(w.cube, face, w.centre, sky, false);
+    w.nextFace  = (w.nextFace + 1) % 6;
+    w.facesDone = za::min(w.facesDone + 1, 1 << 20);
 
     GL_BindFramebufferFunc(GL_FRAMEBUFFER, 0);
-    if (faceViews[face])
+    if (w.faceViews[face])
     {
         // That face's levels only: the others' are as they were made.
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, faceViews[face]);
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, w.faceViews[face]);
         GL_GenerateMipmapFunc(GL_TEXTURE_2D);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_2D, 0);
     }
     else
     {
-        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, cube);
+        GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, w.cube);
         GL_GenerateMipmapFunc(GL_TEXTURE_CUBE_MAP);
         GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, 0);
     }
     GL_EndGroup();
 }
 
+// What the shaders read now (none: no seat's cubes made yet).
+[[nodiscard]] bool ready()
+{
+    return active && active->weapon.ready();
+}
+
+[[nodiscard]] unsigned texture()
+{
+    return active ? active->weapon.cube : 0u;
+}
+
+[[nodiscard]] glm::vec3 place()
+{
+    return active ? active->weapon.centre : glm::vec3{0.f};
+}
+
+[[nodiscard]] const WaterCubes::Cube* waterCube()
+{
+    if (!active || !active->water.active || !active->water.cubes[active->water.front].valid)
+    {
+        return nullptr;
+    }
+    return &active->water.cubes[active->water.front];
+}
+
 // vr_envmap_dump: the cube's faces (+X -X +Y -Y +Z -Z, as GL samples them) side by side into <gamedir>/envmap.tga.
 void dump_f()
 {
-    if (!cube || facesDone < 6)
+    if (!ready())
     {
         Con_Printf("vr_envmap_dump: no cube yet (hold a weapon, vr_weapon_reflections 1)\n");
         return;
@@ -1034,7 +1121,7 @@ void dump_f()
     img[14] = static_cast<za::U8>(size & 255);
     img[15] = static_cast<za::U8>(size >> 8);
     img[16] = 24;
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, cube);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, texture());
     for (int f = 0; f < 6; f++)
     {
         VR_GLGetTexImage(GL_TEXTURE_CUBE_MAP_POSITIVE_X + f, 0, GL_RGB, GL_FLOAT, face.data());
@@ -1056,7 +1143,7 @@ void dump_f()
     {
         fwrite(img.data(), 1, img.size(), file);
         fclose(file);
-        Con_Printf("Wrote %s (centre %.0f %.0f %.0f)\n", path, centre.x, centre.y, centre.z);
+        Con_Printf("Wrote %s (centre %.0f %.0f %.0f)\n", path, place().x, place().y, place().z);
     }
 }
 
@@ -1067,11 +1154,11 @@ void init()
 
 void readbackTest(int& passed, int& failed)
 {
-    if (!cube || facesDone < 6)
+    if (!ready())
     {
         return;
     }
-    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, cube);
+    GL_BindNative(GL_TEXTURE0, GL_TEXTURE_CUBE_MAP, texture());
     for (int f = 0; f < 6; f++)
     {
         for (int level = 0; level < levels; level++)
@@ -1086,65 +1173,34 @@ void readbackTest(int& passed, int& failed)
 void shutdown()
 {
     destroyWorld();
-    wet::destroy();
-    if (fbo)
+    for (SeatCubes& c : cubes)
     {
-        GL_DeleteFramebuffersFunc(1, &fbo);
-        fbo = 0;
-    }
-    for (GLuint& v : faceViews)
-    {
-        if (v)
-        {
-            GL_DeleteNativeTexture(v);
-            v = 0;
-        }
-    }
-    for (GLuint* t : {&cube, &depth})
-    {
-        if (*t)
-        {
-            GL_DeleteNativeTexture(*t);
-            *t = 0;
-        }
+        destroy(c.weapon);
+        wet::destroy(c.water);
     }
     if (program)
     {
         GL_DeleteProgramFunc(program);
         program = 0;
     }
-    facesDone = 0;
-    nextFace  = 0;
-    failed    = false;
-}
-
-[[nodiscard]] bool ready()
-{
-    return cube && facesDone >= 6;
-}
-
-[[nodiscard]] unsigned texture()
-{
-    return cube;
-}
-
-[[nodiscard]] const glm::vec3& place()
-{
-    return centre;
+    failed = false;
 }
 
 void wanted()
 {
-    lastWanted = host_framecount;
+    if (active)
+    {
+        active->weapon.lastWanted = host_framecount;
+    }
 }
 
 void waterFrameData(float out[4], float out2[4], bool eyeInLiquid)
 {
-    const wet::Cube& f  = wet::cubes[wet::front];
-    const bool       on = wet::active && f.valid && !eyeInLiquid;
-    geom::store(f.centre, out);
+    const WaterCubes::Cube* f  = waterCube();
+    const bool              on = f && !eyeInLiquid;
+    geom::store(f ? f->centre : glm::vec3{0.f}, out);
     out[3]  = on ? za::clamp(vr_water_reflections.value, 0.f, 1.f) : 0.f;
-    out2[0] = f.planeZ;
+    out2[0] = f ? f->planeZ : 0.f;
     out2[1] = wet::fadeDistance;
     out2[2] = 0.5f; // a little softer than its texels: they are coarse
     out2[3] = static_cast<float>(wet::levels - 1);
@@ -1152,8 +1208,8 @@ void waterFrameData(float out[4], float out2[4], bool eyeInLiquid)
 
 unsigned waterCubeTexture()
 {
-    const wet::Cube& f = wet::cubes[wet::front];
-    return wet::active && f.valid ? f.tex : 0u;
+    const WaterCubes::Cube* f = waterCube();
+    return f ? f->tex : 0u;
 }
 
 } // namespace qvr::envmap

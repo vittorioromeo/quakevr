@@ -59,8 +59,6 @@ extern cvar_t vr_agarms_lod_distant_at;
 extern cvar_t vr_agarms_lod_margin;
 extern cvar_t vr_agarms_warm;
 extern cvar_t vr_agarms_retarget;
-extern cvar_t vr_agposesend;
-extern cvar_t vr_agarms_jobs;
 extern cvar_t vr_agglitch_ent;
 extern cvar_t vr_agglitch_subject;
 extern cvar_t vr_agglitch_state;

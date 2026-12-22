@@ -44,9 +44,8 @@ void beginFrame(bool tracked);
 // mark of the frame is kept: Action > Synthesized > Tracked.
 void mark(int h, Source s, const char* why);
 
-// This frame's source of hand `h`'s motion, and the mark that set it.
-[[nodiscard]] Source      source(int h);
-[[nodiscard]] const char* why(int h);
+// This frame's source of hand `h`'s motion.
+[[nodiscard]] Source source(int h);
 
 // THE rule: whether motion-triggered gestures may read hand `h`'s motion this frame (Tracked or Action).
 [[nodiscard]] bool gestures(int h);

@@ -68,7 +68,6 @@ namespace
         }
         ragactive::StruggleHold& h = in.hold[static_cast<za::SizeT>(in.holds++)];
         h.part                     = g.part;
-        h.hand                     = toolHand ? 1 : g.hand;
         h.at                       = glmv(b3Body_GetPosition(g.anchor));
         h.grip = glmv(b3Body_GetWorldPoint(r.body[static_cast<za::SizeT>(g.part)], b3Joint_GetLocalFrameB(g.joint).p));
         if (!player)

@@ -784,8 +784,17 @@ extern "C" byte* VR_SkinRelief(gltexture_t* glt, byte* data)
     }
     else if (pendingUnits > 0.f)
     {
-        mapUnits[mapUnitsNext] = {glt, units};
-        mapUnitsNext           = (mapUnitsNext + 1) % (int)countof(mapUnits);
+        int at = 0; // (its entry of before, or of the texture that had its place: one a texture, the newest)
+        while (at < (int)countof(mapUnits) && mapUnits[at].glt != glt)
+        {
+            at++;
+        }
+        if (at == (int)countof(mapUnits))
+        {
+            at           = mapUnitsNext;
+            mapUnitsNext = (mapUnitsNext + 1) % (int)countof(mapUnits);
+        }
+        mapUnits[at] = {glt, units};
     }
 
     int                mw = 0, mh = 0;
@@ -804,7 +813,7 @@ extern "C" byte* VR_SkinRelief(gltexture_t* glt, byte* data)
             key = qvr::diskcache::fnv(key, mask, (za::SizeT)mw * mh);
         }
     }
-    const bool hit = cache == 1 && VR_ReliefCacheLoad(cacheBuild, key, map, W, H);
+    const bool hit = cache && VR_ReliefCacheLoad(cacheBuild, key, map, W, H);
     if (!hit)
     {
         Floats cov(n);

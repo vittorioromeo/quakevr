@@ -924,7 +924,8 @@ frames, the waiting ones brought in, woken again, all killed, 300 frames more):
   cameras are not used.
 - **AD's stuffed commands stay filtered** (screen tints of debuffs, books and powerups; `r_skyfog`; the skybox change;
   `bf` flashes): only fog is routed (`svc_fog`). *Since decision 32 the tints are ported (16.14); `bf` is a plain
-  client command and plays; `r_skyfog` and the skybox change remain.*
+  client command and plays; `r_skyfog` and the skybox change remain.* *(2026-12-22: on a server in another process a
+  player's game takes only the commands listed in `vr_servertext.cpp`: a new `stuffcmd` needs its line there.)*
 - **The vanilla monsters' projectiles follow the Projectile Rules** (decision 22): AD's speeds by skill for the hell
   knight's spikes, the scrag's, the ogre's grenades and the zombie's flesh, AD's pellets for the grunt's shotgun (in AD
   maps by Auto). The others (enforcer lasers, vore balls, shambler lightning) have no AD skill scaling.

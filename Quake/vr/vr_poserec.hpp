@@ -25,8 +25,7 @@ namespace qvr::poserec
 
 void init(); // the commands: vr_poserec, vr_poserec_test
 // Once a frame (vr_main.cpp, before VR Calibration's): the prompts, the captures.
-void               frame();
-[[nodiscard]] bool active();
+void frame();
 // A controller button while it runs: taken (true) or the game's (false). vr_input.cpp's buttonChanged.
 bool button(int hand, posing::Button b, bool down);
 

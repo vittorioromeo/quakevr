@@ -283,6 +283,25 @@ void remoteSpawn(const bool permanentToo)
     (void)toolact::submit(a);
 }
 
+// (review1222) And what no client's panel sends: a function field as its key, a class that is no entity's. Sent before
+// the crate, so served before it.
+void remoteForged()
+{
+    const Scope     in(at(0));
+    toolact::Action a;
+    a.op    = toolact::Op::Spawn;
+    a.num   = -1;
+    a.a     = toolsyncTest.ahead + glm::vec3{0.f, 0.f, 64.f};
+    a.value = 7.f;
+    q_strlcpy(a.classname, "vr_crate", sizeof(a.classname));
+    q_strlcpy(a.key, "think", sizeof(a.key));
+    (void)toolact::submit(a);
+    a.key[0] = '\0';
+    a.value  = 0.f;
+    q_strlcpy(a.classname, "SUB_Null", sizeof(a.classname));
+    (void)toolact::submit(a);
+}
+
 void remoteRemove()
 {
     const Scope     in(at(0));
@@ -704,6 +723,7 @@ void stageFrame()
                 return;
             }
             t.served = toolgun::local::diagnostics().served(toolact::Op::Spawn);
+            remoteForged();
             remoteSpawn(true);
             next(52);
             return;
@@ -713,6 +733,9 @@ void stageFrame()
             {
                 return;
             }
+            check(toolgun::local::diagnostics().served(toolact::Op::Spawn) == t.served + 1,
+                  va("a remote seat's forged spawns (a function field set, a class off the list) are refused: %d served",
+                     toolgun::local::diagnostics().served(toolact::Op::Spawn) - t.served));
             check(toolgun::local::diagnostics().entryOf(t.crate) == 0,
                   va("a remote seat's Permanent crate (entity %d) is made, kept out of the map's file "
                      "(sv_toolgun_permanent_remote 0): entry %d",

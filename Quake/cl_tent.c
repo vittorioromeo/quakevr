@@ -328,6 +328,8 @@ void CL_ParseTEnt (void)
 		CL_SeatDecalTE (QVR_DECAL_TE_EXPLOSION, pos); // QVR: a mark
 		colorStart = MSG_ReadByte ();
 		colorLength = MSG_ReadByte ();
+		if (colorLength < 1) // QVR: 0 divided by zero (R_ParticleExplosion2)
+			colorLength = 1;
 		R_ParticleExplosion2 (pos, colorStart, colorLength);
 		dl = CL_AllocDlight (0);
 		VectorCopy (pos, dl->origin);

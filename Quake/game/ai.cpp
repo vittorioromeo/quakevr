@@ -19,6 +19,7 @@
 #include "../vr/tunables/vr_tunables_stealth.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -1169,7 +1170,8 @@ s87915:
 		// dist = CHARMED_RADIUS;
 		dist = G->CHARMED_RADIUS_;
 		// head = findradius(self.origin, CHARMED_RADIUS);
-		head = bi::findradius (self->origin, G->CHARMED_RADIUS_).ofs ();
+		RadiusList inRange (self->origin, G->CHARMED_RADIUS_);
+		head = inRange.next ();
 		// while(head)
 		for (;;)
 		{
@@ -1215,7 +1217,7 @@ s87915:
 					// head = head.chain;
 				}
 			}
-			head = E (head)->chain.ofs ();
+			head = inRange.next ();
 		}
 		// }
 		// if(selected == world)

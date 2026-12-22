@@ -20,6 +20,7 @@
 #include <glm/vec3.hpp>
 
 struct entity_s;
+struct qmodel_s;
 
 namespace qvr::dents
 {
@@ -45,6 +46,10 @@ void struck(const entity_s*           e,
             float                     amount,
             float                     scale = 1.f); // (its size and depth, times this)
 
+// The flesh tables of the map's monsters (`models` the models its entities start with, null or repeated ones too) made
+// now, in the load, not in the frame of the first blow on each kind (0.3-2 ms each on the PC).
+void prepare(za::Span<const qmodel_s* const> models);
+
 // How far the dents of `e` push its surface in at rest point `p` (its model's pose 0, units) whose rest normal is `rn`:
 // the vertex shader's push (DentDepth), on the CPU (0: none). What is drawn at a wound sits on the dented surface
 // (vr_bloodstream.cpp).
@@ -55,9 +60,6 @@ void forget(const entity_s* e);
 
 // A new map, a disconnect, a game directory change: every body's dents forgotten.
 void clear();
-
-// How many bodies have dents now, and how many dents in all (vr_scene_count, the info).
-[[nodiscard]] int bodyCount();
 
 // vr_gore_dents_info: the bodies with dents, their dents, the buffer's writes.
 void info_f();

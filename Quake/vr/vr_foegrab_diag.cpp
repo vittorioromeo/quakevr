@@ -201,7 +201,6 @@ void liftTry(int c, edict_t* m, bool ok, const char* last, float up, float off)
     g.liftTried = true;
     g.tryEnt    = NUM_FOR_EDICT(m);
     g.liftAt    = qcvm->time;
-    g.lifted    = ok;
     q_strlcpy(g.liftLast, last, sizeof(g.liftLast));
     if (liftDiagOn())
     {
@@ -229,7 +228,6 @@ void throwTry(int c, edict_t* m, bool ok, const char* last, float twist, float s
     g.throwTried = true;
     g.tryEnt     = NUM_FOR_EDICT(m);
     g.throwAt    = qcvm->time;
-    g.thrown     = ok;
     q_strlcpy(g.throwLast, last, sizeof(g.throwLast));
     if (throwDiagOn())
     {

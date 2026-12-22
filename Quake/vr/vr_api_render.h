@@ -305,7 +305,9 @@ extern "C"
     void VR_TemporalMotionWrites(int on); // the following draws write the motion target (the eye's scene bound)
     void VR_TemporalReactive(int on);     // the following draws mark their pixels reactive (stencil bit 4)
     void VR_TemporalResolve(unsigned fbo, unsigned color, unsigned depth); // R_RenderView: after the scene
-    void VR_FlatRenderView(void); // SCR_UpdateScreen: the window's V_RenderView, with flat-screen play's TAA (vr_flat_taa) around it
+    // SCR_UpdateScreen: seat `seat`'s V_RenderView in the window, with flat-screen play's TAA (vr_flat_taa) around it
+    // and its reflections' cubes brought up to date first (drawn in this frame if it is its `turn`: one tile's a frame)
+    void VR_FlatRenderView(int seat, int turn);
     int VR_FlatTaaActive(void); // GL_NeedsSceneEffects: 1 while the window's view is drawn under it (the scene in its own target)
     void VR_DebugAliasPose(const struct entity_s* e,
                            const void*            aliashdr,

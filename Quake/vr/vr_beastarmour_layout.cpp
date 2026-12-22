@@ -808,6 +808,12 @@ bool resolve(BeastarmourKind& k)
         rest[static_cast<za::SizeT>(za::clamp(static_cast<int>(desc[v].vertindex), 0, nm - 1))] = geom::vec(xyz);
     }
     k.body = rest;
+    // A piece without its bone or its vertices: not made, its bit cleared
+    const auto off = [&k](Slot& s)
+    {
+        s.on = false;
+        k.mask &= &s - k.slot < numSlots || s.bit != s.owner ? ~(1 << bitOf(s)) : ~0;
+    };
     for (Slot& s : k.slot)
     {
         if (!s.on)
@@ -821,8 +827,7 @@ bool resolve(BeastarmourKind& k)
         if (s.boneIndex < 0)
         {
             Con_Printf("beastarmour: %s: no bone \"%s\"\n", k.model, s.bone);
-            s.on = false;
-            k.mask &= &s - k.slot < numSlots || s.bit != s.owner ? ~(1 << bitOf(s)) : ~0;
+            off(s);
             continue;
         }
         s.along = geom::safeNormalize(rig->bones[s.boneIndex].end - rig->bones[s.boneIndex].pivot,
@@ -842,7 +847,7 @@ bool resolve(BeastarmourKind& k)
         }
         if (mine.size() < 3)
         {
-            s.on = false;
+            off(s);
             continue;
         }
         int   first = mine[0];

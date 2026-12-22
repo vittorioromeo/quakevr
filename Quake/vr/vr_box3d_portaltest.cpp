@@ -269,7 +269,6 @@ struct GunShapesTest
 {
     bool           on{false};
     int            gun{0};
-    int            shapes{0};
     int            frames{0};
     testkit::Tally tally;
 };
@@ -334,8 +333,7 @@ void gunShapesTest_f()
     edict_t* e = EDICT_NUM(gunTest.gun);
     store(glm::vec3{-256.f, 640.f, 24.f}, e->v.origin);
     store(glm::vec3{0.f, 90.f, 0.f}, e->v.angles);
-    gunTest.shapes = most;
-    gunTest.on     = true;
+    gunTest.on = true;
 }
 
 // Each server frame, before the step: the gun's copy, made by the last step's syncPortalCopies.

@@ -16,6 +16,7 @@
 #include "gview/vr_tutorial.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -671,7 +672,8 @@ void VR_Spawner_Unstrand (Ent xSpawner)
 			{
 				clear = G->TRUE_;
 				// for(entity o = findradius(org, 40); o; o = o.chain)
-				o = bi::findradius (org, 40.0f).ofs ();
+				RadiusList inRange (org, 40.0f);
+				o = inRange.next ();
 				for (;;)
 				{
 					frame.loop ();
@@ -700,7 +702,7 @@ void VR_Spawner_Unstrand (Ent xSpawner)
 						clear = G->cVR_OffHand;
 					}
 					// }
-					o = E (o)->chain.ofs ();
+					o = inRange.next ();
 				}
 				// if(!clear)
 				if (!QI (clear))
@@ -752,7 +754,8 @@ void VR_Spawner_Make ()
 	// vector org = sp.origin;
 	org = E (sp)->origin;
 	// for(entity e = findradius(org, 40); e; e = e.chain)
-	e = bi::findradius (org, 40.0f).ofs ();
+	RadiusList inRange (org, 40.0f);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -776,7 +779,7 @@ void VR_Spawner_Make ()
 			return;
 		}
 		// }
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
@@ -1553,7 +1556,8 @@ void info_vr_checkpoint_think (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::nextthink, 191818);
 	QCPP_STOREP (t1, QI (G->time + 0.25f));
 	// for(entity e = findradius(self.origin, self.distance); e; e = e.chain)
-	e = bi::findradius (self->origin, self->distance).ofs ();
+	RadiusList inRange (self->origin, self->distance);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1573,7 +1577,7 @@ void info_vr_checkpoint_think (Ent self)
 			return;
 		}
 		// }
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// };
 }

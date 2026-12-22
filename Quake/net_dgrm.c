@@ -731,14 +731,14 @@ static void Test_Poll (void *unused)
 			break;
 
 		if (MSG_ReadByte() != CCREP_PLAYER_INFO)
-			Sys_Error("Unexpected response to Player Info request\n");
+			break; // QVR: was Sys_Error (any host's datagram closed the program)
 
 		MSG_ReadByte(); /* playerNumber */
-		Q_strcpy(name, MSG_ReadString());
+		q_strlcpy(name, MSG_ReadString(), sizeof(name)); // QVR: bounded (a remote server's: up to 2047 characters)
 		colors = MSG_ReadLong();
 		frags = MSG_ReadLong();
 		connectTime = MSG_ReadLong();
-		Q_strcpy(address, MSG_ReadString());
+		q_strlcpy(address, MSG_ReadString(), sizeof(address)); // QVR: bounded
 
 		Con_Printf("%s\n  frags:%3i  colors:%d %d  time:%d\n  %s\n", name, frags, colors >> 4, colors & 0x0f, connectTime / 60, address);
 	}
@@ -864,10 +864,10 @@ static void Test2_Poll (void *unused)
 	if (MSG_ReadByte() != CCREP_RULE_INFO)
 		goto Error;
 
-	Q_strcpy(name, MSG_ReadString());
+	q_strlcpy(name, MSG_ReadString(), sizeof(name)); // QVR: bounded (a remote server's)
 	if (name[0] == 0)
 		goto Done;
-	Q_strcpy(value, MSG_ReadString());
+	q_strlcpy(value, MSG_ReadString(), sizeof(value)); // QVR: bounded
 
 	Con_Printf("%-16.16s  %-16.16s\n", name, value);
 

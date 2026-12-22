@@ -61,6 +61,8 @@ void frame(const hands::State& s);
 // Arcs crawling over the hands and forearms (Quad Damage's, and the shock's): `bolts` for each hand, and a longer one
 // from the fingers to the elbow at `longChance`; `seed` shapes them (the same in both eyes: once per frame).
 void armArcs(const hands::State& s, unsigned seed, int bolts, float longChance);
+// The same on one of your hands alone, no arm drawn behind it (vr_body_mode 0): the drawn hand's wrist and the way it points.
+void bareHandArcs(const glm::vec3& wrist, const glm::vec3& along, unsigned seed, int bolts, float longChance);
 // The same on another player's copy (syncfix: his Quad): each wrist ([0] off, [1] main) and the way its hand points.
 void otherArmArcs(const glm::vec3 wrist[2], const glm::vec3 along[2], unsigned seed, int bolts, float longChance);
 

@@ -226,7 +226,6 @@ struct MixedTest
     int            drawn0 = 0, drawn1 = 0; // the seats' drawn frames as the view step began
     // (phase 3) the play steps' marks
     int          items0  = 0;               // seat 1's items as seat 2's nail gun was laid down
-    float        weapon1 = 0.f;             // seat 2's weapon last seen
     int          presses = 0, changes = 0;  // its holster menu's clicks sent, the weapons it took
     float        want   = 0.f;              // the weapon a click is to bring into its hand (0: none sent yet)
     float        nails1 = 0.f, ammo0 = 0.f; // seat 2's nails, seat 1's shells + nails as the shooting began
@@ -1147,7 +1146,6 @@ void testFrame()
             }
             check(true, va("seat 2 force-grabbed the nail gun (%d frames; in its hand: weapon %.0f)", t.frames, p1.weapon));
             check(static_cast<int>(seatobs::fixture().player(0).items) == t.items0, "seat 1's items kept");
-            t.weapon1 = p1.weapon;
             go(Step::Switch);
             return;
         }

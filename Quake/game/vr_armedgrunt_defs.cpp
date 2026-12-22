@@ -21,7 +21,6 @@ namespace qb
 // the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
 namespace fnum
 {
-constexpr int VR_ScanShare_Check = 603;
 constexpr int VR_AG_Still = 604;
 constexpr int VR_AG_Freed = 605;
 } // namespace fnum
@@ -29,7 +28,6 @@ constexpr int VR_AG_Freed = 605;
 namespace qstr
 {
 constexpr game::StrImm bounds_check_failed_0_g_g {76598}; // "bounds check failed (0 <= %g < %g is false)\n"
-constexpr game::StrImm scanshare_g_compared_g_differed_nl {53613}; // "scanshare: %g compared, %g differed\n"
 } // namespace qstr
 using game::FnFrame;
 namespace bi = game::bi;
@@ -136,34 +134,6 @@ void ArrayGet_vr_ar_hp (float __indexg)
 }
 
 
-// vr_armedgrunt_defs.qc:108
-void VR_ScanShare_Check (float differs)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_ScanShare_Check);
-	float ternary, t0;
-	// vr_scan_share_checks = vr_scan_share_checks + 1;
-	G->vr_scan_share_checks = G->vr_scan_share_checks + 1.0f;
-	// vr_scan_share_diffs = vr_scan_share_diffs + (differs ? 1 : 0);
-	if (differs != 0.0f)
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		ternary = 0.0f;
-	}
-	G->vr_scan_share_diffs = G->vr_scan_share_diffs + ternary;
-	// if(vr_scan_share_checks == floor(vr_scan_share_checks / 4000) * 4000)
-	t0 = qbi::floor (G->vr_scan_share_checks / 4000.0f) * 4000.0f;
-	if (G->vr_scan_share_checks == t0)
-	{
-		// bprint(sprintf("scanshare: %g compared, %g differed\n", vr_scan_share_checks, vr_scan_share_diffs));
-		bi::bprint (bi::sprintf (qstr::scanshare_g_compared_g_differed_nl, G->vr_scan_share_checks, G->vr_scan_share_diffs));
-	}
-	// };
-}
-
 // vr_armedgrunt_defs.qc:270
 float VR_AG_Still (game::Ent g_)
 {
@@ -224,12 +194,6 @@ void ArrayGet_vr_ar_hp ()
 {
 	float* const qg = qcvm->globals;
 	qc::ArrayGet_vr_ar_hp (F (OFS_PARM0));
-}
-void VR_ScanShare_Check ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_ScanShare_Check (F (OFS_PARM0));
-	QCPP_DONEG ();
 }
 void VR_AG_Still ()
 {

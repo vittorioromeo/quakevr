@@ -371,10 +371,21 @@ void moved(int ent, const entity_t& e, const glm::vec3& at)
     r->ent = 0;
 }
 
-void frame(const SeatCtx& ctx)
+void frame(const SeatCtx& ctx, const bool runs)
 {
     QVR_PROFILE("gore strands");
-    State&       st  = scene.get();
+    State& st = scene.get();
+    if (!runs)
+    {
+        for (const Strand& s : st.strands)
+        {
+            if (s.used)
+            {
+                draw(s);
+            }
+        }
+        return;
+    }
     const double now = ctx.client().time;
     const float  dt  = st.lastTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - st.lastTime, 0.0, 0.05));
     st.lastTime      = now;

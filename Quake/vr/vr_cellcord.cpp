@@ -202,7 +202,7 @@ struct HandCord
     int            sides{0};
     int            builtFrame{-1};
 };
-HandCord cords[2];
+HandCord cords[MAX_SPLITSEATS][2]; // by seat (CL_SeatIndex)
 
 struct CellCordScratch
 {
@@ -266,7 +266,7 @@ void info_f()
                view::ammoPouchCells());
     for (int h = 0; h < 2; h++)
     {
-        const HandCord& c    = cords[h];
+        const HandCord& c    = cords[CL_SeatIndex()][h];
         const char*     hand = h == HAND_MAIN ? "main" : "off";
         if (!c.cord.visible())
         {
@@ -330,7 +330,7 @@ void setupView(const hands::State& s)
     const float m2u   = units::metresToUnits();
     for (int h = 0; h < 2; h++)
     {
-        HandCord& c = cords[h];
+        HandCord& c = cords[CL_SeatIndex()][h];
         if (want[h] == Weapon::None)
         {
             hide(c);
@@ -404,7 +404,7 @@ void setupView(const hands::State& s)
 
 void drawOpaque()
 {
-    for (HandCord& c : cords)
+    for (HandCord& c : cords[CL_SeatIndex()])
     {
         if (!c.cord.visible())
         {

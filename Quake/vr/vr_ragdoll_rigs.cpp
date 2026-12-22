@@ -883,7 +883,6 @@ struct WeightedFit
 
 struct Mesh
 {
-    const aliashdr_t*     hdr{nullptr};
     int                   nv{0}, np{0};
     za::Vector<glm::vec3> p;             // [pose * nv + v]
     za::Vector<int>       rep;           // each vertex's welded representative (the first of its place in every pose)
@@ -897,7 +896,6 @@ struct Mesh
 
 bool loadMesh(const aliashdr_t* hdr, Mesh& m)
 {
-    m.hdr          = hdr;
     m.nv           = hdr->numverts;
     m.np           = hdr->numposes;
     const auto* tv = reinterpret_cast<const trivertx_t*>(reinterpret_cast<const byte*>(hdr) + hdr->vertexes);

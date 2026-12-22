@@ -55,7 +55,4 @@ void forget(int num);
 // A new server: every rope forgotten.
 void reset();
 
-// The profiler's count: the ropes stepped this frame and their points (the ends and the corners).
-void profileCounts(int& ropes, int& points);
-
 } // namespace qvr::ropesim

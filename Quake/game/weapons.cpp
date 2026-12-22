@@ -31,6 +31,7 @@
 #include "gview/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "console.h"
 #include "../vr/vr_flatlegsweep.hpp"
 #include "../vr/vr_axestick.hpp"
@@ -2298,7 +2299,8 @@ void HIP_LightningThink ()
 		// cur_dist = self.distance;
 		cur_dist = E (G->self)->distance;
 		// head = findradius(self.owner.origin, self.distance);
-		head = bi::findradius (E (E (G->self)->owner)->origin, E (G->self)->distance).ofs ();
+		RadiusList inRange (E (E (G->self)->owner)->origin, E (G->self)->distance);
+		head = inRange.next ();
 		// while(head)
 		for (;;)
 		{
@@ -2351,7 +2353,7 @@ void HIP_LightningThink ()
 					// head = head.chain;
 				}
 			}
-			head = E (head)->chain.ofs ();
+			head = inRange.next ();
 		}
 		// }
 		// if(selected != world)
@@ -5470,7 +5472,9 @@ float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, Ent xSkip)
 	// discharged = 1; // a wetsuit keeps it off (T_DamageImpl)
 	G->discharged = 1.0f;
 	// entity head = findradius(xAt, xRadius);
-	head = bi::findradius (xAt, xRadius).ofs ();
+	// (listed first: a victim that blows up, an explosive box, links .chain anew, as in T_RadiusDamage)
+	RadiusList victims (xAt, xRadius);
+	head = victims.next ();
 	// while(head)
 	for (;;)
 	{
@@ -5532,7 +5536,7 @@ float VR_LGWater_Spread (glm::vec3 xAt, float xDamage, float xRadius, Ent xSkip)
 			}
 			// head = head.chain;
 		}
-		head = E (head)->chain.ofs ();
+		head = victims.next ();
 	}
 	// }
 	// discharged = 0;
@@ -6297,7 +6301,8 @@ void ProximityBomb ()
 	// self.takedamage = DAMAGE_YES;
 	game::self ().set (&qfields::takedamage, G->TRUE_);
 	// head = findradius(self.origin, 140);
-	head = bi::findradius (E (G->self)->origin, 140.0f).ofs ();
+	RadiusList inRange (E (G->self)->origin, 140.0f);
+	head = inRange.next ();
 	// blowup = 0;
 	blowup = 0.0f;
 	// while(head)
@@ -6355,7 +6360,7 @@ void ProximityBomb ()
 			return;
 		}
 		// head = head.chain;
-		head = E (head)->chain.ofs ();
+		head = inRange.next ();
 	}
 	// }
 	// self.nextthink = time + 0.25;

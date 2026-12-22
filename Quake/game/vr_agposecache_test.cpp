@@ -57,7 +57,6 @@ struct PoseCache
 	int cs; // the case
 	float t0; // when the step began
 	float nextHit; // the pain step's next hit
-	int casePosed; // agpose calls in this case
 	int callsAtStart; // agpose's count when the case began
 	float flagsWas; // the player's flags as they were
 	char msgs[kMsgs][300];

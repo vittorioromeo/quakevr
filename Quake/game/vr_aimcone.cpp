@@ -6,6 +6,7 @@
 #include "gview/vr_aimcone.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -627,7 +628,8 @@ void VR_AimCone_ShowFrame ()
 		if (!p)
 			break;
 		// entity m = findradius(p.origin, 1000);
-		m = bi::findradius (E (p)->origin, 1000.0f).ofs ();
+		RadiusList inRange (E (p)->origin, 1000.0f);
+		m = inRange.next ();
 		// while(m)
 		for (;;)
 		{
@@ -720,7 +722,7 @@ void VR_AimCone_ShowFrame ()
 					// m = m.chain;
 				}
 			}
-			m = E (m)->chain.ofs ();
+			m = inRange.next ();
 		}
 		// }
 		// p = VR_NextPlayer(p);

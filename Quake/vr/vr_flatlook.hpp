@@ -20,9 +20,6 @@ namespace qvr::flatlook
 // Whether the window's targets are float and flatscreen play runs: what the world may write above 1 there.
 [[nodiscard]] bool floatScene();
 
-// The passes run so far (vr_flatlook_info; the tests check the eyes add none).
-[[nodiscard]] long long passes();
-
 void init();
 
 // Its program made now (gfx::precompilePrograms, at start-up): not at the first flat frame.

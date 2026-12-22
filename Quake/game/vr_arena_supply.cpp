@@ -564,8 +564,6 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	{
 		return glm::vec3 (0.0f, 0.0f, 0.0f);
 	}
-	// entity p = VR_PlayerAlive();
-	p = qc::VR_PlayerAlive ().ofs ();
 	// float high = ar_nav_hi_n > 0 && VR_ARENA_DropRand() < AR_SCATTER_HIGH;
 	t0 = G->ar_nav_hi_n > 0.0f;
 	if (QI (t0))
@@ -601,7 +599,8 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 		else
 		{
 			f = o - glm::vec3 (0.0f, 0.0f, 24.0f);
-			// if(p != world && vlen(o - p.origin) < AR_SCATTER_NEAR) { continue; }
+			// if(p != world && vlen(o - p.origin) < AR_SCATTER_NEAR) { continue; } (any living player)
+			p = qc::VR_ARENA_PlayerNear (o).ofs ();
 			t0 = p != G->world.ofs ();
 			if (QI (t0))
 			{

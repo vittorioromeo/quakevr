@@ -222,7 +222,7 @@ bool solve(const entity_t*       e,
            const Targets&        t,
            Placed&               out);
 
-// vr_agarms_jobs: a frame's solves on the job threads, all on the main thread but the solves themselves. batchBegin,
+// the arms' jobs: a frame's solves on the job threads, all on the main thread but the solves themselves. batchBegin,
 // then for each armed humanoid batchQueue (its state gathered now; `posed` and `kick` kept by the caller until it is
 // taken): a ticket, or -1 (solve it in place now: batching off, a debug mode, the batch full); batchRun runs every
 // queued solve (on the pool); batchTake each ticket's result (solve's: false none), in any order; batchEnd. The results
@@ -316,6 +316,8 @@ void              setOldWays(int bits);
     return 0;
 }
 #endif
+// How many solves were given up since the last call for want of a place (vr_agrunt_armpose_check)
+[[nodiscard]] int takeNoRoom();
 // vr_agarms_hash: an ARMPOSE message's bytes as read (vr_client.cpp)
 void hashMessage(const void* bytes, int n);
 

@@ -465,8 +465,9 @@ glm::mat3 bodyPitchTurn(const Body& b, float share)
 glm::mat3 bodyLeanRollTurn(const Body& b)
 {
     auto& bodyPitch = qvr::avatar::detail::activeMotion().bodyPitch;
-    // (+ right: about the forward, a positive turn takes the left side up and the right side down.)
-    const float roll = flatmove::proneLeanRoll() * bodyPitch.lying;
+    // (+ right: about the forward, a positive turn takes the left side up and the right side down. Your own lean: never
+    // on another player's lying body.)
+    const float roll = posingOther() ? 0.f : flatmove::proneLeanRoll() * bodyPitch.lying;
     if (roll == 0.f)
     {
         return glm::mat3{1.f};

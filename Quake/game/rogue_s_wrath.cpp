@@ -13,6 +13,7 @@
 #include "gview/rogue_s_wrath.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -199,7 +200,8 @@ float isSpawnPointEmpty (Ent thePoint)
 	const FnFrame frame (fnum::isSpawnPointEmpty);
 	int neighbors, start;
 	// neighbors = findradius (thePoint.origin, 64);
-	neighbors = bi::findradius (E (thePoint)->origin, 64.0f).ofs ();
+	RadiusList inRange (E (thePoint)->origin, 64.0f);
+	neighbors = inRange.next ();
 	// if(neighbors == world)
 	if (neighbors == G->world.ofs ())
 	{
@@ -236,7 +238,7 @@ s389665:
 			}
 			// neighbors = neighbors.chain;
 		}
-		neighbors = E (neighbors)->chain.ofs ();
+		neighbors = inRange.next ();
 		// if(neighbors == start)
 		if (!(neighbors == start))
 			goto s389665;

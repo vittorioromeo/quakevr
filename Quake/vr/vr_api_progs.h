@@ -53,7 +53,6 @@ extern "C"
     void VR_MonsterHealth_Frame(void); // SV_Physics, after the edicts: Monster Health's cut on monsters seen first (vr_mgroups.cpp)
     int         VR_AD_PelletsPass(const struct edict_s* mover,
                                   const struct edict_s* target); // AD support: projectile pellets pass one another
-    int         VR_AD_RulesOn(void); // AD support (vr_ad.cpp): the map spawning plays by Arcane Dimensions' rules
     const char* VR_Rules_SpawnName(const char* classname,
                                    int ours); // the spawn function's name by the map's ruleset (vr_rules.cpp): Quake
                                               // VR's, an imported ruleset's (ad_<classname>) or NULL
@@ -112,12 +111,11 @@ extern "C"
     int VR_EdictIndex_NextModel(int from);
     // findradius through the area grid (vr_findradius.cpp): an edict is tested by itself while it is "dirty" (its
     // origin, size or solid changed since it was linked, or it isn't linked); the rest are found through the grid.
-    edict_t* VR_FindRadius(const float* org, float rad); // PF_findradius: the chain (the walk's, exactly)
-    edict_t* VR_FindRadiusMoving(const float* org, float rad, float minSpeed); // QC findradiusmoving: only what flies
-    void     VR_FindRadius_Dirty(edict_t* ed);  // the engine changed the edict's origin, size or solid, or unlinked it
-    void     VR_FindRadius_Linked(edict_t* ed); // SV_LinkEdict: its abs box set, about to go into the grid
-    void     VR_FindRadius_Reset(void);         // SV_ClearWorld: nothing linked
-    void     VR_FindRadius_MayMove(
+    // (The searches themselves: pr_bicore.h's VR_FoundList_*, read through the game's RadiusList.)
+    void VR_FindRadius_Dirty(edict_t* ed);  // the engine changed the edict's origin, size or solid, or unlinked it
+    void VR_FindRadius_Linked(edict_t* ed); // SV_LinkEdict: its abs box set, about to go into the grid
+    void VR_FindRadius_Reset(void);         // SV_ClearWorld: nothing linked
+    void VR_FindRadius_MayMove(
         edict_t* ed); // the engine stored its velocity (or cleared FL_MONSTER/FL_CLIENT): findradiusmoving lists it
     int VR_FindRadius_MoverNear(const float* org,
                                 float rad); // QC movernear: a mover within rad (this frame's or the last's movers)

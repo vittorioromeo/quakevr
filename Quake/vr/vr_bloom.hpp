@@ -31,9 +31,6 @@ void apply(GLuint sceneTex, const stereo::ViewSize& size);
 // texture's (the post-process's BloomView, the mirror's).
 [[nodiscard]] bool result(unsigned& texture, glm::vec4& view);
 
-// Frees the GL objects (when the GL context goes away).
-void shutdown();
-
 // VR stopped (stereo::releaseTargets): the eyes' and the spectator camera's chains freed (made again at their next use).
 void releaseTargets();
 

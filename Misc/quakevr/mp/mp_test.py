@@ -108,6 +108,8 @@ Tests:
              then deathmatch: B's thrust hurts A (vr_attach_report; the server's vr_dm_test 25/26).
     forcegrab  force grab of a weapon of the level in coop: a super shotgun pickup ahead (vr_test_spawn 116); B's force
              grab (point, trigger, flick, grip) brings it to his hand and the pickup stays for the others; then A's.
+    netcmds  (review1222) B's impulses, two a frame at 10% loss: each reaches the game code once; the console text a
+             server sends: only the short list runs, its settings B's own again when he leaves.
     rules    server rules (B6): B joins with his own balance settings and plays by the server's (his rows and the
              Gameplay Presets' buttons locked, his config keeps his own); the server changes two: B follows; B leaves:
              his own back. A preference and a sound on a rule page stay his.
@@ -158,6 +160,9 @@ Tests:
     deathlook  (vrnotes1122a) a VR listen host and a flat client B in yellow armour: B killed whole, his body in yellow
              plates at both; B respawned in red armour: his old body still yellow, the same pieces (its own state, sent
              for its entity); the ragdoll body (vr_death_view 1), then Quake's body queue (vr_death_view 0).
+    arena / arena_seats  (review1222) the Survival Arena in co-op, a host, a client and a late one / three seats on
+             one PC: a fallen player stays down until the wave is cleared, then is back with full health and no
+             weapons; everyone down ends the run once and the next one starts with everyone in it.
     coopbots (MP bots phase 1) a dedicated coop server on e1m1: A adds a bot (impulse 100); the server's QC test brings a
              grunt in front of it: it kills it, never taking a player for its enemy; A through e1m1's exit: on e1m2 the
              bot is back with what it had (its super nailgun).
@@ -2731,6 +2736,8 @@ RULES = {
     "vr_blastkind_rocket": ("2", "0.5", "2"),
     "vr_blastmat_metal": ("0.25", "1", "0.25"),
     "vr_adgun_tank_worn_enforcer_up": ("2", "5", "2"),
+    # (review1222: off on the host, a guest's bind click was taken and did nothing)
+    "vr_magholster": ("0", "1", "0"),
 }
 # (the rubble: each client's own, thrown from the host's records)
 NOT_RULES = {"vr_gunangle": "55", "vr_bash_sound": "0.2", "vr_movement_mode": "0", "vr_move_curve": "1.5",
@@ -3040,6 +3047,11 @@ def rules(s):
                 hs.get("count"), h.get("count")))
     # (Review 2026-11-18, finding 14: each setting's kind written where it is declared, vr_cvars.inc's QVR_RULE, QVR_PREF,
     # QVR_OWN; every setting on a rule page has one, the old substring list only the check's guess)
+    # (review1222) the flat level bar shows the game's skill (1: join), not his own setting
+    since = b.mark()
+    b.cmd("skill 3; vr_flat_holster_menu_dump")
+    _, bar = b.wait(r"level bar \(", 10, since, "B's level bar")
+    s.check("B's level bar shows the game's skill, not his own", "SKILL 1," in bar, bar.strip())
     kinds = {k: rs.get(k, {}).get("kind") for k in list(RULES) + ["vr_gunangle", "vr_bash_sound", "vr_geomod_rubble",
                                                              "vr_geomod_rubble_amount"]}
     want = dict({k: "rule" for k in RULES}, vr_gunangle="pref", vr_bash_sound="own", vr_geomod_rubble="own",
@@ -5575,6 +5587,15 @@ def propgrip(s):
     a.cmd("-grabright; vr_mock_button main grip 0; vr_mock_hand main 0.38 1.3 -0.45 70 0 0")
     sync_wait(srv, .65)
     verify("handover", (0,))
+    # (review1222) `kill` respawns him in the same frame: the brick in his hand let go first, as at any death
+    mark = srv.mark()
+    srv.cmd("developer 1")
+    mark_a = a.mark()
+    a.cmd("kill")
+    a.wait(r"suicides", 10, mark_a, "A's kill")
+    sync_wait(srv, .3)
+    s.check("kill: the brick held is let go of", srv.find(r"carry: dead, let go", mark) is not None, "")
+    srv.cmd("developer 0")
 
 
 def grab(s):
@@ -7120,6 +7141,240 @@ def beastmp(s, listen=True):
     same_check("corpses settled", "ragdoll", BEAST_SAME_RAG_UNITS, BEAST_SAME_RAG_DEGREES)
 
 
+class ArenaPlayer:
+    """mp_arena's player: `slot` on the server, seat `seat` of `inst`; `press(down)` is its fire button; `centre`: the
+    console command that says whether the panel in the middle of its view is drawn, and the line that says it is."""
+
+    def __init__(self, name, inst, slot, press, seat=1, centre=None):
+        self.name, self.inst, self.slot, self.press, self.seat, self.centre = name, inst, slot, press, seat, centre
+
+
+ARENA_CENTRE_FLAT = ("vr_flat_visor_report", r"visor: panel center drawn (\d)", "1")
+ARENA_CENTRE_VR = ("vr_center_panel_info", r"center popup: .*; shown (\d) texture", "1")
+
+
+ARENA_WEAPONS = 1 | 2 | 4 | 8 | 16 | 32 | 64  # (the shotgun to the lightning gun: IT_*)
+ARENA_AMMO = ("shells", "nails", "rockets", "cells")
+
+
+def arena_line(srv, pattern, timeout, since, what):
+    """srv.wait, its line (the step fails without it)."""
+    return srv.wait(pattern, timeout, since, what)[1].strip()
+
+
+def arena_presses(p, times=4):
+    """`p` presses fire and lets go, each held and let go long enough for the server to see both."""
+    for _ in range(times):
+        p.press(True)
+        time.sleep(0.15)
+        p.press(False)
+        time.sleep(0.15)
+
+
+def arena_stays_down(s, srv, p, what):
+    """`p`, fallen, presses fire: still down after it, by the server's word."""
+    arena_presses(p)
+    inv, _ = inventories(srv)
+    s.check(what, inv.get(p.slot, {}).get("health", 1) <= 0, "health %s" % inv.get(p.slot, {}).get("health"))
+
+
+def arena_clear(srv, wave, since):
+    """Wave `wave`'s foes shot dead one by one as they come in (vr_test_kill) until the wave is cleared."""
+    for _ in range(1200):
+        srv.cmd("vr_test_kill 1")
+        got = wait_or_none(srv, r"arena: wave %d clear" % wave, 0.1, since)
+        if got:
+            return got.strip()
+    raise StepFailed("wave %d never cleared" % wave)
+
+
+def arena_fresh(p, inv, health=100):
+    """Whether player `p` has full health, no gun and no ammo in `inv`, and what they have."""
+    have = inv.get(p.slot, {})
+    bare = have.get("health") == health and not have.get("items", 0) & ARENA_WEAPONS and \
+        all(have.get(k) == 0 for k in ARENA_AMMO)
+    return bare, "%s: %s" % (p.name, have)
+
+
+ARENA_START = "developer 1; vr_arena_wave_rest 10; vr_arena_countdown 10; sv_autosave 0"
+ARENA_QUICK = "vr_arena_wave_rest 3; vr_arena_countdown 2"
+
+
+def arena_run(s, srv, a, b, late):
+    """mp_arena's and mp_arena_seats's play: `a` the host, `b` the second player, both in before the first wave;
+    `late()` brings a third player in (-> ArenaPlayer)."""
+    both = [a, b]
+    views = []  # (each log once: seats share one)
+    for p in both:
+        if p.inst not in views:
+            views.append(p.inst)
+
+    def told(p, text, since, what):
+        """`text` came to `p`'s own view (their wrist, a headset's panel, a flat screen's)."""
+        got = wait_or_none(p.inst, r"arena message: .* seat %d: %s" % (p.seat, text), 15, since[p.inst])
+        s.check(what, got is not None, got.strip() if got else "no such message in %s's log" % p.inst.name)
+
+    def god(on):
+        at = a.inst.mark()
+        a.inst.cmd("god")
+        a.inst.wait(r"godmode %s" % ("ON" if on else "OFF"), 10, at)
+
+    def falls(p, others):
+        """`p` killed (their body whole) with others still up: down, whatever they press, and told why; the run goes on."""
+        since, since_srv = marks(), srv.mark()
+        srv.cmd("vr_hurt 110 %d" % p.slot)
+        arena_line(srv, r"vr_hurt: .* dead", 10, since_srv, "%s dead" % p.name)
+        time.sleep(1.5)  # (the fall's animation: the button works after it)
+        arena_stays_down(s, srv, p, "%s falls and presses fire: still down" % p.name)
+        told(p, r"YOU ARE DOWN", since, "%s is told they are down until the wave is cleared" % p.name)
+        if p.centre:
+            command, pattern, drawn = p.centre
+            at = p.inst.mark()
+            p.inst.cmd(command)
+            _, line = p.inst.wait(pattern, 10, at)
+            s.check("%s sees that message, dead as they are" % p.name, re.search(pattern, line).group(1) == drawn, line.strip())
+        if p.seat == 1:  # (the console's command is seat 1's)
+            p.inst.cmd("vr_death_view_status")
+            _, look = p.inst.wait(r"deathview: mode", 10, since[p.inst])
+            s.check("%s looks out of their fallen body's head" % p.name, " immersive 1 " in look, look.strip())
+        for v in views:
+            v.screenshot("%s_down" % p.name.replace(" ", ""))
+        s.check("%s down, %s up: the run goes on" % (p.name, " and ".join(o.name for o in others)),
+                srv.find(r"arena: fell wave", since_srv) is None, "")
+
+    def marks():
+        return {v: v.mark() for v in views}
+
+    # 1. the first wave, for both
+    line = arena_line(srv, r"arena: wave 1 score", 60, 0, "wave 1's start")
+    inv, _ = inventories(srv)
+    s.note("wave 1: %s" % line)
+    for p in both:
+        ok, have = arena_fresh(p, inv)
+        s.check("wave 1 starts with %s in it: alive, full health, no weapons" % p.name, ok, have)
+        s.check("%s is told of wave 1" % p.name,
+                wait_or_none(p.inst, r"arena message: .* seat %d: (WAVE 1|Wave 1 in)" % p.seat, 10, 0) is not None, "")
+    srv.cmd(ARENA_QUICK)
+
+    # 2. b falls
+    god(True)  # (a: the foes do them no harm meanwhile)
+    if b.inst is not a.inst:  # (a gun and rockets of their own to lose; the console's `give` is seat 1's)
+        b.inst.cmd("give 7; give r 20")
+        inv, _ = inventories_until(srv, lambda inv, m: inv.get(b.slot, {}).get("items", 0) & IT_ROCKET_LAUNCHER and
+                                   inv[b.slot]["rockets"] > 0)
+        s.check("%s has a rocket launcher and rockets" % b.name, not arena_fresh(b, inv)[0], "%s" % inv.get(b.slot))
+    falls(b, [a])
+
+    # 3. a third player in the middle of the wave
+    since_late = srv.mark()
+    c = late()
+    both.append(c)
+    if c.inst not in views:
+        views.append(c.inst)
+    inv, _ = inventories_until(srv, lambda inv, m: inv.get(c.slot, {}).get("health", 0) > 0)
+    ok, have = arena_fresh(c, inv)
+    s.check("%s joins in the middle of the wave: alive, full health, no weapons" % c.name, ok, have)
+    s.check("the wave goes on as they join (none cleared, none started)",
+            srv.find(r"arena: wave \d+ (clear|score)", since_late) is None, "")
+    s.check("%s is still down as %s joins" % (b.name, c.name), inv.get(b.slot, {}).get("health", 1) <= 0, "%s" % inv.get(b.slot))
+
+    # 4. the wave cleared: b back, by the respawn
+    since, since_srv = marks(), srv.mark()
+    line = arena_clear(srv, 1, since_srv)
+    s.note(line)
+    back = wait_or_none(srv, r"arena: .* is back \(wave 1\)", 10, since_srv)
+    s.check("the wave cleared: %s is back" % b.name, back is not None, back.strip() if back else "no 'is back' line")
+    s.check("nobody else was brought back", len([l for l in srv.lines[since_srv:] if " is back (wave" in l]) == 1, "")
+    inv, _ = inventories_until(srv, lambda inv, m: inv.get(b.slot, {}).get("health", 0) > 0)
+    ok, have = arena_fresh(b, inv)
+    s.check("%s back with full health and no weapons" % b.name, ok, have)
+    for p in both:
+        told(p, r"WAVE 1 CLEAR", since, "%s is told the wave is cleared" % p.name)
+    arena_line(srv, r"arena: wave 2 score", 30, since_srv, "wave 2's start")
+    s.note(srv.find(r"arena: wave 2 score", since_srv)[1].strip())
+
+    # 5. the host falls first, then everyone: over once, no way back by the button, the next run by itself
+    god(False)
+    falls(a, [b, c])
+    since, since_srv = marks(), srv.mark()
+    for p in (b, c):
+        srv.cmd("vr_hurt 110 %d" % p.slot)
+    fell = arena_line(srv, r"arena: fell wave", 10, since_srv, "the run's end")
+    s.note(fell)
+    for p in both:
+        told(p, r"YOU FELL", since, "%s is told the run is over" % p.name)
+    time.sleep(1.5)
+    for p in both:
+        arena_stays_down(s, srv, p, "the run over: %s's button does not bring them back" % p.name)
+    joined = {v: wait_or_none(v, r"mp_event: .*joined map=vrarena", 60, since[v]) for v in views}
+    s.check("the next run starts by itself, everyone along", all(joined.values()), "%s" % {v.name: j for v, j in joined.items()})
+    inv, _ = inventories_until(srv, lambda inv, m: all(inv.get(p.slot, {}).get("health", 0) > 0 for p in both))
+    line = arena_line(srv, r"arena: wave 1 score", 60, since_srv, "the next run's wave 1")
+    s.note("the next run: %s" % line)
+    inv, _ = inventories(srv)
+    for p in both:
+        have = inv.get(p.slot, {})
+        s.check("the next run: %s is in it, alive, no weapons" % p.name,
+                have.get("health", 0) > 0 and not have.get("items", 0) & ARENA_WEAPONS and
+                all(have.get(k) == 0 for k in ARENA_AMMO), "%s" % have)
+    ends = len([l for l in srv.lines[since_srv:] if "arena: fell wave" in l])
+    starts = len([l for l in srv.lines[since_srv:] if re.search(r"arena: vrarena on", l)])
+    s.check("the run ended once and one new one started", ends == 1 and starts == 1, "%d ends, %d starts" % (ends, starts))
+
+
+def arena(s):
+    """(review1222) The Survival Arena in co-op with real players: a VR listen host A, a flat client B, and C who joins
+    in the middle of the wave (arena_run: the wave starts for both; B falls, stays down whatever they press and is told
+    why; C in the wave with full health and no weapons; the wave cleared: B back the same way, C and A told; everyone
+    down: the run ends once, no button brings anyone back, the next run starts by itself with everyone in it)."""
+    srv, a, b, ea, eb = join(s, listen=True, flat="B", level="vrarena", srv_first=ARENA_START,
+                             b_first="developer 1")
+
+    def vr_fire(inst):
+        return lambda down: inst.cmd("vr_mock_button main trigger %d" % down)
+
+    def flat_fire(inst):
+        return lambda down: inst.cmd("+attack" if down else "-attack")
+
+    def late():
+        c = s.client("C").start()
+        c.cmd("developer 1")
+        c.cmd(s.connect_cmd(c))
+        _, jc = c.wait(r"mp_event: .*joined map=vrarena", 120, what="C joined vrarena")
+        return ArenaPlayer("C", c, int(fields(jc)["self"]) - 1, vr_fire(c), centre=ARENA_CENTRE_VR)
+
+    arena_run(s, srv, ArenaPlayer("A", a, ea - 1, vr_fire(a), centre=ARENA_CENTRE_VR),
+              ArenaPlayer("B", b, eb - 1, flat_fire(b), centre=ARENA_CENTRE_FLAT), late)
+
+
+def arena_seats(s):
+    """(review1222) mp_arena's play on one PC: seat 1 on keyboard and mouse, seat 2 on a (mock) gamepad, seat 3 on
+    another who joins in the middle of the wave; no network client."""
+    a = srv = s.server(dedicated=False, flat=True, name="A")
+    a.size = (1280, 720)
+    srv.start()
+    srv.cmd("disconnect; maxplayers 4; listen 1; coop 1; deathmatch 0; skill 1; %s; map vrarena" % ARENA_START)
+    a.wait(r"mp_event: .*joined map=vrarena", 120, what="seat 1 in vrarena")
+
+    def seat(n):
+        pad = n - 2
+        a.cmd("seat_mockpad %d 1; seat_join %d" % (pad, pad))
+        for _ in range(60):
+            since = a.mark()
+            a.cmd("seat_status; echo seat_status_done")
+            end, _ = a.wait(r"seat_status_done", 10, since)
+            m = next((re.search(r"seat %d: plays pad \d+, connected, signon 4, slot (\d+)" % n, l)
+                      for l in a.lines[since:end] if l.startswith("seat %d: plays" % n)), None)
+            if m:
+                return ArenaPlayer("seat %d" % n, a, int(m.group(1)),
+                                   lambda down: a.cmd("seat_mockpad %d 1 0 0 0 0 0 %d" % (pad, down)), seat=n)
+            time.sleep(0.2)
+        raise StepFailed("seat %d never in the game" % n)
+
+    one = ArenaPlayer("seat 1", a, 0, lambda down: a.cmd("+attack" if down else "-attack"), centre=ARENA_CENTRE_FLAT)
+    arena_run(s, srv, one, seat(2), lambda: seat(3))
+
+
 def coopbots(s):
     """(MP bots phase 1) Bots in a coop game (FrikBot's coop rules, the hands of a flat-screen player): on a dedicated
     coop server on e1m1 A adds a bot (impulse 100): three players listed at A; the server's QC test (vr_dm_test 11)
@@ -7712,6 +7967,8 @@ def rejoin_keep(s):
 
 DL_TITLE = "QVR MP Download"
 DL_MAP = "qvrmpdl"  # the package's one map (Quake VR's own vrexample.bsp under another name: no id asset in it)
+DL_CONFIGS = ("quake.rc", "autoexec.cfg", "vr_bindings.cfg", "Extra.CFG", "maps/%s.cfg" % DL_MAP)  # ... and in it, unwanted
+DL_PAK_CONFIG = "installer_settings.cfg"
 INDEX_URL = "https://www.quaddicted.com/api/v1/"  # the default vr_maps_index_url (a test run reads its cache only)
 
 
@@ -7722,6 +7979,7 @@ def dl_package(s, port):
     import hashlib
     import http.server
     import socketserver
+    import struct
     import threading
     import zipfile
     serve = os.path.join(s.out, "www")
@@ -7729,6 +7987,12 @@ def dl_package(s, port):
     zpath = os.path.join(serve, "qvrmpdl.zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(os.path.join(REPO, "quakevr", "maps", "vrexample.bsp"), "maps/%s.bsp" % DL_MAP)
+        # (review1222) startup configs, loose and in a pak: none of them is installed
+        for name in DL_CONFIGS:
+            z.writestr(name, "echo mp_package_config_ran\n")
+        text = b"echo mp_package_config_ran\n"
+        z.writestr("pak0.pak", struct.pack("<4sii", b"PACK", 12 + len(text), 64) + text +
+                   struct.pack("<56sii", DL_PAK_CONFIG.encode("ascii"), 12, len(text)))
     with open(zpath, "rb") as f:
         sha = hashlib.sha256(f.read()).hexdigest()
     # sha title author date types modes sizes themes bytes startmap extract progs urls description files rating userRating
@@ -7804,6 +8068,10 @@ def download(s):
                 "%s; %s" % (wrote.strip(), again.strip()))
         bsp = os.path.join(users["B"], "qvr_addons", sha[:16], "maps", DL_MAP + ".bsp")
         s.check("B's copy is in his own package folder, as the Map Library installs it", os.path.isfile(bsp), bsp)
+        there = sorted(n for _, _, names in os.walk(os.path.join(users["B"], "qvr_addons", sha[:16])) for n in names)
+        s.check("the package's quake.rc and *.cfg files, loose and in its pak, are left out",
+                not any(n.lower().endswith((".cfg", ".rc")) for n in there) and
+                "%d config file(s) left out" % (len(DL_CONFIGS) + 1) in wrote, "%r; %s" % (there, wrote.strip()))
         spawned = [l for l in status(srv) if re.match(r"mp_client: .*spawned=1", l)]
         s.check("the server has B in its game", len(spawned) == 1, "; ".join(spawned))
     finally:
@@ -9965,6 +10233,79 @@ def geomoddoors_ad(s):
                      ("vr_geomoddoors_test adbreak *4", "geomoddoors_adbreak"))
 
 
+def adjoin(s):
+    """(review1222) Arcane Dimensions: the host's sky changed by a trigger (vr_ad_test 66: AD's own call) before B joins:
+    B gets that sky, and AD's fog as the host has it (the server's own mark that it was sent him)."""
+    s.games = ["-game", "ad", "-game", "quakevr"]
+
+    def change_sky(srv, a, ea):
+        since = a.mark()
+        a.cmd("vr_ad_test 66")
+        a.wait(r"adrules: sky adgreensky sent 1", 30, since, "the host's sky changed")
+
+    srv, a, b, ea, eb = join(s, listen=True, level="ad_sepulcher", first=change_sky)
+
+    def looks(inst):
+        since = inst.mark()
+        inst.cmd("sky; fog; echo mp_sky_said")
+        n, _ = inst.wait(r"mp_sky_said", 10, since, "%s's sky and fog" % inst.name)
+        text = "\n".join(inst.lines[since:n])
+        sky = re.search(r'"sky" is "([^"]*)"', text)
+        return sky.group(1) if sky else None, re.findall(r'"(?:density|red|green|blue)"\s+is "([^"]*)"', text)
+
+    got = None, []
+    for _ in range(20):  # (a definite end)
+        got = looks(b)
+        if got[0] == "adgreensky":
+            break
+    host = looks(a)
+    s.check("B, joined after the change, has the host's sky", got[0] == "adgreensky" == host[0], "B %s, host %s" % (got, host))
+    s.check("B has the host's fog", got[1] == host[1], "B %s, host %s" % (got[1], host[1]))
+    # (the map's own fog is the same: his set to another, then told again as he spawns)
+    b.cmd("fog 0.5 1 0 0; kill")
+    for _ in range(20):
+        got = looks(b)
+        if got[1] == host[1]:
+            break
+    s.check("AD's fog is sent to B as he spawns", got[1] == host[1], "B %s, host %s" % (got[1], host[1]))
+
+
+def offtrigger(s):
+    """(review1222) Quick pulls of the off hand's trigger, each pressed and let go between two of the server's frames
+    (four a second, no move buffer): none lost, as none of the main hand's is."""
+    srv, a, b, ea, eb = join(s)
+    b.cmd("vr_mock_hand main 0.20 1.2 -0.45 0 0 0; vr_mock_hand off -0.20 1.2 -0.45 0 0 0")
+    grip_then_give(srv, b, "vr_mock_button main grip 1; vr_mock_button off grip 1", hand="off", impulse=170 + 4)
+
+    def clips():
+        (lines,) = reports(s, [b])
+        got = gun_lines(lines, "mp_gun_own", eb)
+        return [int(got.get(side, {}).get("clip", -1)) for side in (0, 1)]
+
+    for side, give in ((0, ""), (1, "impulse 154")):  # (one after the other: an impulse replaces one not run yet)
+        b.cmd(give)
+        for _ in range(30):
+            if clips()[side] > 0:
+                break
+    srv.cmd("vr_net_movebuffer 0; host_fixedtick 0; sys_ticrate 0.25")
+    sync_wait(srv, 1.5)
+    pulls = 4
+    for side, hand in ((1, "main"), (0, "off")):
+        seen = [clips()[side]]
+        for _ in range(pulls):
+            b.cmd("vr_mock_button %s trigger 1; wait; wait; wait; vr_mock_button %s trigger 0" % (hand, hand))
+            sync_wait(srv, 1.5)
+            left = clips()[side]
+            for _ in range(20):  # (the count's way to B at four messages a second)
+                if left < seen[-1]:
+                    break
+                left = clips()[side]
+            seen.append(left)
+        s.check("each quick pull of the %s hand's trigger fires" % hand,
+                seen[0] > 0 and all(y < x for x, y in zip(seen, seen[1:])), "its clip: %s" % seen)
+    srv.cmd("sys_ticrate 0.05; host_fixedtick 1; developer 0; vr_debug_carry 0")
+
+
 def forcegrab(s):
     """Force grab of a weapon of the level in coop, by each player: a super shotgun pickup (the map's kind, vr_test_spawn
     116) 150 units ahead of B; B's force grab (the mock's: point, trigger, flick, grip) brings it to his hand, his; it is
@@ -10879,6 +11220,103 @@ def melee(s, only_blade=False):
         shove(s, srv, att, dfd, e1, e2, label)
     blade(s, srv, a, b, ea, eb)
     srv.cmd("developer 0; vr_debug_shots 0")
+
+
+IMPULSE_PAIRS = 20        # mp_netcmds: B's pairs of impulses, each pair in one frame of his
+IMPULSE_PAIR = (130, 131)  # ... two the game code does nothing for
+
+
+def impulses_given(srv, ent):
+    """How many impulses the server has given player `ent`'s game code (mp_client impulses=); -1: none said."""
+    for l in status(srv):
+        m = re.match(r"mp_client: slot=(\d+) .*impulses=(\d+)", l)
+        if m and int(m.group(1)) == ent - 1:
+            return int(m.group(2))
+    return -1
+
+
+def cvar_value(inst, name):
+    since = inst.mark()
+    inst.cmd(name)
+    _, line = inst.wait(r'"%s" is "' % name, 10, since, "%s's %s" % (inst.name, name))
+    return re.search(r'is "([^"]*)"', line).group(1)
+
+
+def server_text(b, text):
+    """`text` sent to B as his server's console text (svc_stufftext, after a packet's message) -> what B printed after."""
+    p = b.proxy
+    since = b.mark()
+    before = p.injected["down"]
+    p.inject["down"].append(bytes([9]) + text.encode("latin-1") + b"\0")
+    t0 = time.monotonic()
+    while p.injected["down"] == before and time.monotonic() - t0 < 10:
+        time.sleep(0.02)
+    b.cmd("echo mp_text_seen")
+    b.cmd("wait; wait; echo mp_text_after")
+    b.wait(r"^mp_text_after", 30, since, "B after the server's text")
+    b.read()
+    return [l.strip() for l in b.lines[since:]]
+
+
+def netcmds(s):
+    """(review1222) What a move and the server's console text carry. B's pairs of impulses in one frame, his link losing
+    10% of the packets: the server gives his game code every one, once (all but those of a move it never had), with its
+    move buffer and without it (his moves then run as they come, several in a server frame). Then the server's text: a
+    command B may not be sent is refused and said once, the rest of its line runs; a setting it may change is B's own
+    again in his config, and once he has left."""
+    srv, a, b, ea, eb = join(s, loss=LOSS)
+    b.cmd("host_maxfps 250")
+    wanted = 2 * IMPULSE_PAIRS
+    for buffer in (2, 0):
+        what = "the server's move buffer %s" % ("on" if buffer else "off")
+        srv.cmd("vr_net_movebuffer %d" % buffer)
+        was, lost, merged = impulses_given(srv, eb), moves_lost(srv, eb), merged_moves(srv, eb)
+        since = b.mark()
+        pair = "impulse %d; impulse %d; " % IMPULSE_PAIR
+        for _ in range(IMPULSE_PAIRS):
+            b.cmd(pair + "wait; " * 20)
+        b.cmd("echo mp_pairs_sent")
+        b.wait(r"^mp_pairs_sent", 60, since, "B's impulses sent")
+        got = -1
+        for _ in range(40):  # (a definite end; the last ones are on their way)
+            got = impulses_given(srv, eb) - was
+            if got >= wanted:
+                break
+        time.sleep(0.3)
+        got = impulses_given(srv, eb) - was
+        lost = moves_lost(srv, eb) - lost
+        s.metric("impulses_buffer%d" % buffer, {"given": got, "lost_moves": lost, "merged": merged_moves(srv, eb) - merged})
+        s.check("%d impulses of B, two a frame, at %d%% loss, %s: each given to the game code once" % (
+            wanted, LOSS * 100, what), wanted - lost <= got <= wanted, "%d given; %d of his moves never came" % (got, lost))
+    srv.cmd("vr_net_movebuffer 2")
+
+    b.proxy.loss = 0.0
+    b.cmd("r_wateralpha 0.9; sensitivity 7")
+    said = server_text(b, "bf; sensitivity 99; echo mp_hostile_ran;r_wateralpha 0.4\n")
+    refused = [l for l in said if "not a command a server may run" in l]
+    s.check("the server's text: `sensitivity` and `echo` refused, each said once", len(refused) == 2, repr(refused))
+    s.check("... neither ran", cvar_value(b, "sensitivity") == "7" and "mp_hostile_ran" not in said, repr(said[-4:]))
+    s.check("... the rest of its line did (r_wateralpha 0.4)", cvar_value(b, "r_wateralpha") == "0.4",
+            cvar_value(b, "r_wateralpha"))
+    said = server_text(b, "sensitivity 98\n")
+    s.check("the same command again: refused in silence", cvar_value(b, "sensitivity") == "7" and
+            not any("not a command a server may run" in l for l in said), repr(said))
+    said = server_text(b, "x" * 1500)
+    said = server_text(b, "r_wateralpha 0.3\n")
+    s.check("after a line without an end, longer than the client holds, the next one runs",
+            cvar_value(b, "r_wateralpha") == "0.3", cvar_value(b, "r_wateralpha"))
+    since = b.mark()
+    b.cmd("writeconfig mp_netcmds_b; echo mp_netcmds_written")
+    b.wait(r"mp_netcmds_written", 10, since, "B's config written")
+    with open(os.path.join(s.base, "quakevr", "mp_netcmds_b.cfg"), encoding="ascii", errors="replace") as f:
+        text = f.read()
+    s.check("B's config holds his own r_wateralpha, not the server's", 'r_wateralpha "0.9"' in text,
+            repr(re.findall(r"r_wateralpha.*", text)))
+    s.check("... and the game goes on with the server's", cvar_value(b, "r_wateralpha") == "0.3")
+    since = b.mark()
+    b.cmd("disconnect; echo mp_b_left")
+    b.wait(r"^mp_b_left", 30, since, "B left")
+    s.check("B leaves: his own r_wateralpha back", cvar_value(b, "r_wateralpha") == "0.9", cvar_value(b, "r_wateralpha"))
 
 
 def flatparry(s):
@@ -16148,6 +16586,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             melee(s)
         elif test == "mp_flatparry":
             flatparry(s)
+        elif test == "mp_netcmds":
+            netcmds(s)
         elif test == "mp_blade":
             melee(s, only_blade=True)
         elif test == "mp_climb":
@@ -16276,6 +16716,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             geomoddoors(s)
         elif test == "mp_geomoddoors_ad":
             geomoddoors_ad(s)
+        elif test == "mp_adjoin":
+            adjoin(s)
+        elif test == "mp_offtrigger":
+            offtrigger(s)
         elif test == "mp_telecarve":
             telecarve(s)
         elif test == "mp_geomodwater":
@@ -16326,6 +16770,10 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             debugviz(s, False)
         elif test == "mp_debugviz_listen":
             debugviz(s, True)
+        elif test == "mp_arena":
+            arena(s)
+        elif test == "mp_arena_seats":
+            arena_seats(s)
         elif test == "mp_coopbots":
             coopbots(s)
         elif test == "mp_wristscore":
@@ -16413,6 +16861,7 @@ SUITE = [
     ("mp_weaponwheel", ()),
     ("mp_melee", ()),
     ("mp_flatparry", ()),
+    ("mp_netcmds", ()),
     ("mp_moves", ()),
     ("mp_flatswim", ()),
     ("mp_climb", ()),
@@ -16457,6 +16906,8 @@ SUITE = [
     ("mp_geomod", ()),
     ("mp_geomoddoors", ()),
     ("mp_geomoddoors_ad", ()),
+    ("mp_adjoin", ()),
+    ("mp_offtrigger", ()),
     ("mp_geomodwater", ()),
     ("mp_telecarve", ()),
     ("mp_geomodflood", ()),
@@ -16478,6 +16929,8 @@ SUITE = [
     ("mp_meleearcs", ()),
     ("mp_ammosync", ()),
     ("mp_coopspawn", ()),
+    ("mp_arena", ()),
+    ("mp_arena_seats", ()),
     ("mp_beastmp", ()),
     ("mp_debugviz_listen", ()),
     ("mp_wristscore", ()),

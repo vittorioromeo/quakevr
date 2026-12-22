@@ -365,10 +365,8 @@ struct GrabDiag
     bool        throwTried{false};
     int         tryEnt{0};    // the enemy last tried
     double      liftAt{-1.0}; // the last try: when, its result (the panel's "last", a while)
-    bool        lifted{false};
     char        liftLast[48]{};
     double      throwAt{-1.0};
-    bool        thrown{false};
     char        throwLast[48]{};
     // The leg grabs' (legCheck; vr_foegrab_leggrab_debug): the part each hand holds (or the palm is at), the grip's
     // weight (0: not a leg grip), its mass's factor, the pull towards you, how far the stroke came (cm), the needs.

@@ -1155,6 +1155,50 @@ void VR_AGRT_Remove (Ent g_)
 	// };
 }
 
+// An armed grunt's reach for a weapon on the floor cut short (its think no longer the take's, as in pain): that weapon stays
+// there and it keeps the one it held, whichever hand each is for (a gun and an axe, `melee`; two guns), and whether or not a
+// blow on the weapons `swapped` the two in between.
+static void VR_AGRT_ReachCut (bool melee, bool swapped, const char* what)
+{
+	QCPP_VM ();
+	qc::VR_AGRT_Set (melee ? 0.0f : 1.0f, 0.0f, 0.0f, melee ? 0.0f : 1.0f, melee ? 1.0f : 0.0f);
+	bi::cvar_set (qstr::vr_agrunt_w_axe, qstr::n1);
+	const Ent g_ = qc::VR_AGRT_Make (0.0f, qc::VR_AGRT_Ahead (200.0f, 0.0f), G->TRUE_);
+	const Ent lying = qc::VR_AG_DropHeld (g_, glm::vec3 (0.0f)); // (its gun: the other one is its first now)
+	const Ent gun = lying ? E (lying)->weaponinst : G->world;
+	const Ent held = E (g_)->vr_ag_prop ? E (E (g_)->vr_ag_prop)->weaponinst : G->world;
+	bool reached = false, kept = false;
+	if (gun && held)
+	{
+		const SelfScope selfScope (g_);
+		const auto think = E (g_)->think;
+		g_.set (&qfields::think, G->vr_ag_takestep);
+		g_.set (&qfields::vr_ag_seek, lying);
+		qc::VR_AG_TakeBegin ();
+		const Ent second = E (g_)->vr_ag_prop2;
+		reached = second && E (second)->weaponinst == gun;
+		if (swapped)
+		{
+			qc::VR_AG_Swap (g_);
+		}
+		g_.set (&qfields::think, think);
+		qc::VR_AG_PlaceProp (g_, E (g_)->vr_ag_prop);
+		const Ent left = E (g_)->vr_ag_prop;
+		kept = left && !E (g_)->vr_ag_prop2 && E (left)->weaponinst == held;
+	}
+	qc::VR_AGT_Check (game::Str (PR_SetEngineString (what)), reached && kept ? 1.0f : 0.0f);
+	for (Ent e = bi::nextent (G->world); e;)
+	{
+		const Ent next = bi::nextent (e);
+		if (gun && E (e)->weaponinst == gun && QCPP_SEQ (E (e)->classname, qstr::thrown_weapon))
+		{
+			bi::remove (e);
+		}
+		e = next;
+	}
+	qc::VR_AGRT_Remove (g_);
+}
+
 // vr_armedrepl_test.qc:185
 void VR_AGRT_Stats ()
 {
@@ -1616,6 +1660,10 @@ void VR_AGRT_Stats ()
 		// tplain && vr_agr_hold == 0);
 		t0 = bi::sprintf (qstr::spawns_vr_test_spawn_0_with, tplain, G->vr_agr_hold).bits ();
 		qc::VR_AGT_Check (Str (QI (t0)), float (tplain && (G->vr_agr_hold == 0.0f)));
+		VR_AGRT_ReachCut (true, false, "a reach cut short: a gun-and-axe grunt keeps its axe, the gun stays on the floor");
+		VR_AGRT_ReachCut (true, true, "a reach cut short after a blow swapped the two: the axe kept all the same");
+		VR_AGRT_ReachCut (false, false, "a reach cut short: a two-gun grunt keeps the gun it held");
+		VR_AGRT_ReachCut (false, true, "a reach cut short after a blow swapped the two: the gun it held kept all the same");
 		// VR_AGRT_Restore();
 		qc::VR_AGRT_Restore ();
 		// cvar_set("vr_agrunt_test", "0");

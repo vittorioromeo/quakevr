@@ -198,6 +198,7 @@
 #include "host.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Round.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_engine_server.hpp"
 #include "vr_profile.h"
 #include "vr_hands.hpp"
@@ -536,6 +537,13 @@ struct FrameBox
     bool  made{false};
 };
 
+// Another candidate's box in the frame of the one freePoint looks at.
+struct Blocker
+{
+    Box              box;
+    const Candidate* k;
+};
+
 // The hold search's buffers (the server's frame: the main thread).
 struct ClimbScratch
 {
@@ -546,11 +554,12 @@ struct ClimbScratch
     za::Vector<const Candidate*> order;      // those the hand is at, the first taken first (findHold)
     za::Vector<Scored>           scored;     // the lenient ones (findHold)
     za::Vector<FrameBox>         frameBoxes; // the found ones' frames and boxes, by index (findHold, freePoint)
+    za::Vector<Blocker>          blockers;   // the boxes round one candidate (freePoint)
     ledges::Map                  props;      // the props' ledges round the hand as they lie now (gather),
     za::Vector<int>              propNums;   // and each one's prop
     auto                         members()
     {
-        return qvr::mem::list(nearby, areaEdicts, found, movers, order, scored, frameBoxes, props, propNums);
+        return qvr::mem::list(nearby, areaEdicts, found, movers, order, scored, frameBoxes, blockers, props, propNums);
     }
 };
 mem::Scratch<ClimbScratch> scratch{"climb"};
@@ -767,13 +776,9 @@ enum class Check
         const Place other = placeAt(k, world);
         return other.dist <= 1e-3f && takenBefore(other, placeAt(c, world));
     };
-    struct Blocker
-    {
-        Box              box;
-        const Candidate* k;
-    };
-    za::Vector<Blocker> blockers;
-    const bool          flat = za::abs(e.dir.z) < 1e-3f;
+    za::Vector<Blocker>& blockers = scratch.blockers;
+    blockers.clear();
+    const bool flat = za::abs(e.dir.z) < 1e-3f;
     if (flat)
     {
         for (const Candidate& k : all)
@@ -883,7 +888,7 @@ enum class Check
     {
         return false;
     }
-    for (int i = 1; i < qcvm->num_edicts; ++i)
+    for (int i = edictindex::nextNonzero(0, ofs); i > 0; i = edictindex::nextNonzero(i, ofs))
     {
         edict_t* e = EDICT_NUM(i);
         if (e->free || progs::fieldFloat(e, ofs) <= 0.f || static_cast<int>(e->v.solid) != SOLID_TRIGGER)
@@ -1149,7 +1154,7 @@ constexpr float ladderWallSlack = 8.f; // units: how much deeper than the compil
     // (A hand pushed into the wall a thin trigger_ladder brush stands in front of holds it too.)
     glm::vec3   probe  = hand;
     const float across = slack + (SV_PointContents(&probe[0]) == CONTENTS_SOLID ? ladderInWall : 0.f);
-    for (int i = 1; i < qcvm->num_edicts; ++i)
+    for (int i = edictindex::nextNonzero(0, ofs); i > 0; i = edictindex::nextNonzero(i, ofs))
     {
         edict_t* e = EDICT_NUM(i);
         if (e->free || progs::fieldFloat(e, ofs) <= 0.f || static_cast<int>(e->v.solid) != SOLID_TRIGGER)
@@ -2720,7 +2725,7 @@ void pullProps(edict_t* ent, const Climber& c)
     if (g.ledge.volume)
     {
         const int ofs = progs::fields().vr_climb_ladder;
-        for (int i = 1; ofs >= 0 && i < qcvm->num_edicts; ++i)
+        for (int i = ofs >= 0 ? edictindex::nextNonzero(0, ofs) : 0; i > 0; i = edictindex::nextNonzero(i, ofs))
         {
             edict_t* e  = EDICT_NUM(i);
             bool inside = !e->free && progs::fieldFloat(e, ofs) > 0.f && static_cast<int>(e->v.solid) == SOLID_TRIGGER;

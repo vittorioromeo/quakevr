@@ -1763,16 +1763,23 @@ void prepare()
     startClassify();
 }
 
-void finishLoads()
+void joinHullReaders()
 {
     // Both jobs borrow the current map. Keep their results available for normal adoption.
     if (staged.job.valid())
+    {
         staged.job.wait();
-    geomodwater::finishLoads();
+    }
     if (preparing.job.valid())
     {
         preparing.job.wait(); // (its result stays for adopt, or the reset drops it)
     }
+}
+
+void finishLoads()
+{
+    joinHullReaders();
+    geomodwater::finishLoads();
 }
 
 bool classified()

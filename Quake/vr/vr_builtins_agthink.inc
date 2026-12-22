@@ -122,11 +122,10 @@ AgtBind agt; // seat-shared: the server VM's bindings ((the server's VM: the mai
     return false;
 }
 
-// findradiusmoving(org, rad, speed) == world (the same search: its chain written only when it finds something, and then
-// QuakeC's own call, the same, writes it again).
+// RadiusList::moving(org, rad, speed) would be empty (the same search).
 [[nodiscard]] bool agtNothingMoving(const float* org, float rad, float speed)
 {
-    return VR_FindRadiusMoving(org, rad, speed) == agWorld();
+    return !VR_FindRadius_AnyMoving(org, rad, speed);
 }
 
 // What VR_AG_WeaponStruck's quiet run writes (agstruck: QuakeC's answer FALSE).
@@ -185,13 +184,9 @@ struct AgtStruckQuiet
         return true;
     }
     const float share = TCV(vr_qc_scan_share);
-    if (out.looked && share == 1.f)
+    if (out.looked && share != 0.f)
     {
         return true;
-    }
-    if (out.looked && share == 2.f)
-    {
-        return false; // (looked for all the same and compared: VR_ScanShare_Check)
     }
     return agtNothingMoving(p->v.origin, 48.f + agtc_VR_AG_LINE_REACH, 99.f);
 }

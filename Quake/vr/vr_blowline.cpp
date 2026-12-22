@@ -87,7 +87,6 @@ struct PoseBlow
 struct Run
 {
     za::Vector<int> poses;
-    bool            analysed{false};
     bool chained{true}; // the progs' chain's; else the dequantiser's, kept for its one pose: a chain read later replaces it
     Striker striker[2];
     int     strikers{0};
@@ -245,7 +244,6 @@ bool rigidLine(const aliashdr_t* hdr, const Run& run, int tip, float tolerance, 
 // Run `r`'s strikers and each of its poses' blows (see the top).
 void analyse(ModelBlows& m, Run& r)
 {
-    r.analysed              = true;
     const aliashdr_t* hdr   = headerOf(m.model);
     const int         count = static_cast<int>(r.poses.size());
     if (count < 3)

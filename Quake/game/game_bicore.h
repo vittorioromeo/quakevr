@@ -63,11 +63,6 @@ inline Ent checkclient ()
 {
 	return Ent (PFC_checkclient ());
 }
-inline Ent findradius (const glm::vec3& org, float rad)
-{
-	const SvProfScope prof (SVP_BI_FINDRADIUS); // (vr_svtickprof)
-	return Ent (PFC_findradius (&org.x, rad));
-}
 inline Ent spawn ()
 {
 	const SvProfScope prof (SVP_BI_SPAWN); // (vr_svtickprof)

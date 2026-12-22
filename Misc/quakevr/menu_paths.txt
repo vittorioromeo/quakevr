@@ -5161,6 +5161,12 @@ vr_flat_kick_stamina|2|Tunables|Front Kick: Game: Stamina|Advanced Settings > De
 vr_flat_kick_push|2|Tunables|Front Kick: Game: Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Push
 vr_flat_kick_knockdown|2|Tunables|Front Kick: Game: Knockdown Chance|Advanced Settings > Debug > Tunables > Front Kick: Game: Knockdown Chance
 vr_flat_kick_damage|2|Tunables|Front Kick: Game: Damage|Advanced Settings > Debug > Tunables > Front Kick: Game: Damage
+vr_flat_kick_scale_damage|2|Tunables|Front Kick: Flat Screen: Damage|Advanced Settings > Debug > Tunables > Front Kick: Flat Screen: Damage
+vr_flat_kick_scale_knockdown|2|Tunables|Front Kick: Flat Screen: Knockdown Chance|Advanced Settings > Debug > Tunables > Front Kick: Flat Screen: Knockdown Chance
+vr_flat_shove_scale_stamina|2|Tunables|Shove: Flat Screen: Stamina|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Stamina
+vr_flat_shove_scale_push|2|Tunables|Shove: Flat Screen: Push|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Push
+vr_flat_shove_scale_damage|2|Tunables|Shove: Flat Screen: Damage|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Damage
+vr_flat_shove_scale_knockdown|2|Tunables|Shove: Flat Screen: Knockdown Chance|Advanced Settings > Debug > Tunables > Shove: Flat Screen: Knockdown Chance
 vr_flat_kick_quad_damage|2|Tunables|Front Kick: Game: Quad Damage|Advanced Settings > Debug > Tunables > Front Kick: Game: Quad Damage
 vr_flat_kick_quad_push|2|Tunables|Front Kick: Game: Quad Push|Advanced Settings > Debug > Tunables > Front Kick: Game: Quad Push
 vr_flat_kick_sweep_reach|2|Tunables|Front Kick: Game: Reach|Advanced Settings > Debug > Tunables > Front Kick: Game: Reach
@@ -6077,7 +6083,6 @@ vr_embed_brake_speed|2|Tunables|Running Stab: Speed|Advanced Settings > Debug > 
 vr_embed_props|2|Tunables|Crates: Blades Stick|Advanced Settings > Debug > Tunables > Crates: Blades Stick
 vr_embed_prop_force|2|Tunables|Crates: Pull|Advanced Settings > Debug > Tunables > Crates: Pull
 vr_embed_prop_lift|2|Tunables|Crates: Lift|Advanced Settings > Debug > Tunables > Crates: Lift
-vr_embed_prop_hertz|2|Tunables|Crates: Stiffness|Advanced Settings > Debug > Tunables > Crates: Stiffness
 vr_embed_prop_stick|2|Tunables|Crates: Wood's Grip|Advanced Settings > Debug > Tunables > Crates: Wood's Grip
 vr_embed_move_sword_lift|2|Tunables|Moving: Sword's Lift|Advanced Settings > Debug > Tunables > Moving: Sword's Lift
 vr_embed_move_sword_lift_deep|2|Tunables|Moving: Sword's Lift, Deep|Advanced Settings > Debug > Tunables > Moving: Sword's Lift, Deep
@@ -7462,9 +7467,6 @@ vr_agarms_retarget|2|Debug - Profiling and Memory|Armed Humanoids: AD Crossbow K
 vr_agpose_rigbase|2|Debug - Profiling and Memory|Armed Humanoids: Rig-Derived Base Pose|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Rig-Derived Base Pose
 vr_think_spread|2|Debug - Profiling and Memory|Monsters' Thinks Spread over Frames|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks Spread over Frames
 |2|Debug - Profiling and Memory|Monsters' Thinks a Frame|Advanced Settings > Debug > Profiling and Memory > Monsters' Thinks a Frame
-vr_agrunt_think_lod|2|Debug - Profiling and Memory|Armed Humanoids: Far Unseen Weapon Thinks Less Often|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Far Unseen Weapon Thinks Less Often
-vr_agposesend|2|Debug - Profiling and Memory|Armed Humanoids: Pose Message in One Builtin|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Pose Message in One Builtin
-vr_agarms_jobs|2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solves on Job Threads|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solves on Job Threads
 vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Threads|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders on Job Threads
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
 vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads

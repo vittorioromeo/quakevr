@@ -493,6 +493,10 @@ struct Mesh
         int members = 1;
         if (type != 0)
         {
+            if (at + 4 > size)
+            {
+                return false;
+            }
             members = za::max(qvr::bytes::le32(b, at), 1);
             at += 4 + 8 + static_cast<za::SizeT>(members) * 4;
         }

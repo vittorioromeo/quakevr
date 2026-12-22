@@ -430,12 +430,10 @@ void Simulation::applyParts(PartsBuilt&& p)
     {
         st.triangles += w.triangles;
     }
-    st.built     = static_cast<int>(p.built.size());
     st.builtTris = builtTris;
     st.makeMs    = p.makeMs;
     st.buildMs   = p.buildMs;
     st.applyMs   = (Sys_DoubleTime() - start) * 1000.0;
-    st.builds++;
 }
 
 void Simulation::releaseScene()

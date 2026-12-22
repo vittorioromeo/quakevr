@@ -510,9 +510,9 @@ bool push(const glm::vec3& foot, const float top, const float radius, const glm:
         glm::vec3   way      = away + vel * (0.8f / (50.f + glm::length(vel)));
         const float l        = glm::length(way);
         way                  = l > 0.05f ? way / l : glm::vec3{0.f, 0.f, 1.f};
-        const glm::vec3 step = way * (most / arm * za::min(1.f, dt * 18.f));
-        b.bend += step;
-        b.vel += (step * (0.3f / za::max(dt, 0.002f)) - b.vel) * 0.5f;
+        const glm::vec3 full = way * (most / arm); // (all the way out of it)
+        b.bend += full * geom::shareAt72(0.25f, dt);
+        b.vel += (full * 5.4f - b.vel) * geom::shareAt72(0.5f, dt);
         clampBend(b);
         wake(b);
     });

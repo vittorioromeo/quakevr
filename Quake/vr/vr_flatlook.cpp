@@ -298,11 +298,6 @@ bool floatScene()
     return windowFloat && flatplay::active();
 }
 
-long long passes()
-{
-    return passCount;
-}
-
 void init()
 {
     Cmd_AddCommand("vr_flatlook_info", info_f);

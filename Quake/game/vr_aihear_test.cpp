@@ -611,13 +611,6 @@ void fightFrame ()
 
 // ---- 34: a fixed set of noises, timed, with who heard what ----------------------------------------------------------
 
-} // namespace
-namespace qc
-{
-void VR_Stealth_SnprofPrint ();
-} // namespace qc
-namespace
-{
 constexpr int benchMonsters = 96; // monsters a round's noises are made beside (the first ones in edict order)
 constexpr int benchRounds = 3; // rounds over them (each noise's kind and side turned by the round)
 constexpr float benchAside = 160.0f; // units: a noise this far beside its monster (short of a wall)

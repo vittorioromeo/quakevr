@@ -977,7 +977,7 @@ using qvr::diskcache::Product;
 
 extern "C" int VR_NormalCacheMode(void)
 {
-    return qvr::diskcache::modeOf(Product::NormalMaps);
+    return qvr::diskcache::modeOf(Product::NormalMaps) != 0;
 }
 
 namespace
@@ -1163,9 +1163,4 @@ extern "C" void VR_DiskCacheTest_f(void)
           "an hour-old unfinished write swept, a young one kept");
     qvr::files::removeAll(dir.cStr());
     tally.verdict(testName);
-}
-
-extern "C" void VR_NormalCacheChecked(int same, const char* name)
-{
-    qvr::diskcache::noteChecked(Product::NormalMaps, same != 0, name);
 }

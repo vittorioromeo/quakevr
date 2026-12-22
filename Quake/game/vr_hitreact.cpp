@@ -8,6 +8,7 @@
 #include "gview/vr_hitreact.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_dmgflags.h"
 
 namespace
@@ -53,7 +54,6 @@ constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm player {53483}; // "player"
 constexpr game::StrImm standing {58499}; // "standing"
 constexpr game::StrImm taken {57365}; // "taken"
-constexpr game::StrImm vr_burn {55234}; // "vr_burn"
 constexpr game::StrImm vr_test_guard {53299}; // "vr_test_guard"
 } // namespace qstr
 using game::Ent;
@@ -501,7 +501,8 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 	// float chance = cvar_hget(cvarh_vr_ragdoll_active_guard);
 	chance = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_guard);
 	// entity m = findradius(hp, VR_GUARD_NEAR + speed * VR_GUARD_UPM * VR_GUARD_AHEAD + 48);
-	m = bi::findradius (hp, (G->VR_GUARD_NEAR_ + ((speed * G->FL_MONSTER_) * G->VR_CARRY_GRIP_WINDOW_)) + 48.0f).ofs ();
+	RadiusList inRange (hp, (G->VR_GUARD_NEAR_ + ((speed * G->FL_MONSTER_) * G->VR_CARRY_GRIP_WINDOW_)) + 48.0f);
+	m = inRange.next ();
 	// while(m)
 	for (;;)
 	{
@@ -582,7 +583,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 				// m = m.chain;
 			}
 		}
-		m = E (m)->chain.ofs ();
+		m = inRange.next ();
 	}
 	// }
 	// };

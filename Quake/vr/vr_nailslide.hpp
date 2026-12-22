@@ -20,9 +20,6 @@ namespace qvr::nailslide
 // Each frame, from setupWeapon: the gun drawn in hand `hand` (`gun` its model, `frame` the server's frame for it).
 void step(int hand, const qmodel_s* gun, int frame);
 
-// Its place in hand `hand` now: 0 home .. 1 back by the travel (tests, the debug print).
-[[nodiscard]] float position(int hand);
-
 // A holstered gun (`model`, its holster's clip and weapon flags stats; clip -1: a preview, a pose): a nail pistol with
 // no round to fire, its slide locked back as it was in the hand (QC VR_NailPistol_Empty: reloading on, its clip empty
 // or its magazine out; off, your nails spent). Drawn as frame 1 (vr_view.cpp setupHolsters).

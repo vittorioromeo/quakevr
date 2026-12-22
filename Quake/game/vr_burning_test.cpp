@@ -10,6 +10,7 @@
 #include "gview/vr_burning_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -148,7 +149,8 @@ void VR_Burn_TestPieces ()
 			}
 			burning = burning + ternary_77506;
 			// entity o = findradius((e.absmin + e.absmax) * 0.5, 128);
-			o = bi::findradius ((E (e)->absmin + E (e)->absmax) * 0.5f, 128.0f).ofs ();
+			RadiusList inRange ((E (e)->absmin + E (e)->absmax) * 0.5f, 128.0f);
+			o = inRange.next ();
 			// while(o)
 			for (;;)
 			{
@@ -196,7 +198,7 @@ void VR_Burn_TestPieces ()
 					break;
 				}
 				// o = o.chain;
-				o = E (o)->chain.ofs ();
+				o = inRange.next ();
 			}
 			// }
 		}
@@ -222,7 +224,8 @@ void VR_Burn_TestCrate (Ent p, float xAsk)
 	// float bestd = 100000;
 	bestd = 100000.0f;
 	// entity e = findradius(p.origin, 1024);
-	e = bi::findradius (E (p)->origin, 1024.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 1024.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -245,7 +248,7 @@ void VR_Burn_TestCrate (Ent p, float xAsk)
 			bestd = qbi::vlen (E (e)->origin - E (p)->origin);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)
@@ -938,7 +941,8 @@ void VR_Burn_TestFrame ()
 	// float bestd = 100000;
 	bestd = 100000.0f;
 	// entity e = findradius(p.origin, 1024);
-	e = bi::findradius (E (p)->origin, 1024.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 1024.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -969,7 +973,7 @@ void VR_Burn_TestFrame ()
 			bestd = qbi::vlen (emid - E (p)->origin);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)

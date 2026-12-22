@@ -155,7 +155,6 @@ extern "C"
     void     M_Menu_Setup_f(void);
     void     M_Options_Init(m_state_e state);
     void     M_Menu_Keys_f(void);
-    void     M_Menu_Mods_f(void);
     void     M_Menu_Help_f(void);
     qboolean M_ScrollList(int rows);
     qboolean M_ListPosition(int* cursor, int* scroll, qboolean set);
@@ -4076,16 +4075,6 @@ float toolbarRight()
 float toolbarLeft()
 {
     return toolbarShown() ? toolbarLayout().bx0(0) : -1e9f;
-}
-
-float toolbarTop()
-{
-    if (!toolbarShown())
-    {
-        return -1e9f;
-    }
-    const ToolbarLayout l = toolbarLayout();
-    return l.yc(0) - l.bh() / l.k;
 }
 
 bool toolbarBeside()

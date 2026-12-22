@@ -1112,11 +1112,6 @@ void packBoxSized(const glm::vec3& lo, const glm::vec3& hi, float size, glm::vec
 }
 } // namespace
 
-void packModelBoxSized(float size, glm::vec3& mid, glm::vec3& half)
-{
-    packBoxSized(packLo, packHi, size, mid, half);
-}
-
 void packModelBox(edict_t* ent, glm::vec3& mid, glm::vec3& half)
 {
     const PackFit& fit = packFitOf(baseOf(ent));

@@ -33,6 +33,7 @@ struct FloodModel
     int                    drain = -1; // >= 0: index into Scene::drainSheets (ephemeral floor-breach drain)
     za::U32                epoch{0};
     bool                   uploaded{false};
+    bool                   shown{false}; // drawn this frame (addToScene: added to each seat's scene)
 };
 
 struct CascadeModel
@@ -44,6 +45,7 @@ struct CascadeModel
     int                    cascade = 0;
     za::U32                epoch{0};
     bool                   lightUploaded{false};
+    bool                   shown{false}; // (FloodModel's)
 };
 
 struct FloodRender
@@ -960,9 +962,32 @@ void flowEffects(Scene& state, double now, double clientTime)
     }
 }
 
-} // namespace
-void addToScene(bool hasWorld, double clientTime)
+// The models shown this frame, into the current seat's scene.
+void addShown()
 {
+    const auto add = [](const auto& models)
+    {
+        for (const auto& m : models)
+        {
+            if (m->shown && cl_numvisedicts < MAX_VISEDICTS)
+            {
+                cl_visedicts[cl_numvisedicts++] = &m->ent;
+            }
+        }
+    };
+    add(floodRender.models);
+    add(floodRender.cascades);
+    add(floodRender.flows);
+}
+
+} // namespace
+void addToScene(const bool runs, const bool hasWorld, const double clientTime)
+{
+    if (!runs)
+    {
+        addShown();
+        return;
+    }
     if (!svstatus::local().active)
     {
         updateFloods(false);
@@ -1023,15 +1048,9 @@ void addToScene(bool hasWorld, double clientTime)
         makeModels(state, hasWorld);
         costAdd(CostStep::Models, (Sys_DoubleTime() - t0) * 1000.0);
     }
-    const auto pushVisEdict = [](entity_t& e)
-    {
-        if (cl_numvisedicts < MAX_VISEDICTS)
-        {
-            cl_visedicts[cl_numvisedicts++] = &e;
-        }
-    };
     for (const za::UniquePtr<FloodModel>& m : floodRender.models)
     {
+        m->shown = false;
         if (!m->uploaded)
         {
             upload(*m, hasWorld);
@@ -1076,10 +1095,11 @@ void addToScene(bool hasWorld, double clientTime)
             e.angles[i] = 0.f;
         }
         e.origin[2] = dz;
-        pushVisEdict(e);
+        m->shown    = true;
     }
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.cascades)
     {
+        cm->shown = false;
         if (cm->cascade < 0 || static_cast<za::SizeT>(cm->cascade) >= state.cascades.size())
         {
             continue;
@@ -1099,11 +1119,12 @@ void addToScene(bool hasWorld, double clientTime)
             e.origin[i] = 0.f;
             e.angles[i] = 0.f;
         }
-        pushVisEdict(e);
+        cm->shown = true;
     }
     state.flowsShown = 0;
     for (const za::UniquePtr<CascadeModel>& cm : floodRender.flows)
     {
+        cm->shown = false;
         if (cm->cascade < 0 || static_cast<za::SizeT>(cm->cascade) >= state.flows.size())
         {
             continue;
@@ -1123,9 +1144,10 @@ void addToScene(bool hasWorld, double clientTime)
             e.origin[i] = 0.f;
             e.angles[i] = 0.f;
         }
-        pushVisEdict(e);
+        cm->shown = true;
         ++state.flowsShown;
     }
+    addShown();
 }
 
 void reupload()

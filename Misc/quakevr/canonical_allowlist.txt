@@ -162,3 +162,11 @@ gl-program-no-twin Quake/vr/vr_stereo.cpp 2  # the desktop mirror window: per ey
 gl-program-no-twin Quake/vr/vr_foveated.cpp 2  # foveation's debug overlay (debug only); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_dynres.cpp 2  # dynamic resolution's load test (a test aid); precompilePrograms makes it at start-up too
 gl-program-no-twin Quake/vr/vr_ropeshadow.cpp 1  # ropeshadow: the ropes' shadow tubes, depth only into the shadow atlas: drawn per light, not an eye's view (no twin needed); made in the map's load (VR_NewMap prewarm)
+
+# --- game-chain: use RadiusList (Quake/game/vr_radiuslist.h): the search's own list
+game-chain Quake/game/vr_radiuslist.h 1  # SharedChain: the imported blasts that walk QuakeC's shared chain as their mod does (each use says which)
+game-chain Quake/game/copper/cu_utility.cpp 11  # Copper's own chains (cu_findalltargets, cu_findradiusplus and the like), linked by itself
+game-chain Quake/game/copper/cu_dev.cpp 1  # Copper's developer command walking cu_findalltargets's chain
+game-chain Quake/game/copper/cu_fx.cpp 7  # Copper's target_fade keeps its faders linked through .chain
+game-chain Quake/game/hip_subs.cpp 2  # hipnotic's CopyEnt copies every field
+game-chain Quake/game/vr_mg_rope.cpp 10  # Dawn of the Machine's ropes: their segments linked for good (never found by a search: SOLID_NOT)

@@ -11,6 +11,7 @@
 #include "gview/vr_melee.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "console.h"
@@ -8716,7 +8717,8 @@ float VR_Melee_SweepNow (Ent self, float xHand, Ent b)
 	F (OFS_RETURN) = qbi::vlen (QCPP_LOADV3 (b, QI (v0.x)) - mid);
 	reach = qbi::max_ (t1, qbi::max_ (t2, F (OFS_RETURN)));
 	// entity e = findradius(mid, reach + vr_rib_rmax + 96);
-	e = bi::findradius (mid, (reach + G->vr_rib_rmax) + 96.0f).ofs ();
+	RadiusList inRange (mid, (reach + G->vr_rib_rmax) + 96.0f);
+	e = inRange.next ();
 	// float corpses = VR_Melee_Multi(b); // (corpses too: VR_Melee_CorpseTarget)
 	corpses = qc::VR_Melee_Multi (b);
 	// while(e)
@@ -9028,7 +9030,7 @@ float VR_Melee_SweepNow (Ent self, float xHand, Ent b)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(traceEnt != world && (edgeEnt == traceEnt || traceScore < edgeScore))

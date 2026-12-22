@@ -362,11 +362,6 @@ extern "C" int VR_DiagnosticsOn(void)
     return diag.on ? 1 : 0;
 }
 
-extern "C" const char* VR_DiagnosticsDir(void)
-{
-    return diag.on ? diag.dir : "";
-}
-
 extern "C" void VR_DiagnosticsGL(unsigned source, unsigned type, unsigned id, unsigned severity, const char* message)
 {
     if (!diag.gl)

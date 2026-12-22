@@ -42,15 +42,21 @@ namespace
 
 constexpr int widSuperShotgun = WID_SUPER_SHOTGUN;
 
-bool current[2]{false, false};
+// All of it by seat (CL_SeatIndex): each player's hands.
+bool current[MAX_SPLITSEATS][2]{};
 // cl.time the super shotgun that breaks open was last flicked (its bit held flickHold seconds: one frame's bit was lost
 // among the moves the server reads at its own tick, a flick seen late in its swing doing nothing), -1 none.
-double           flickedAt[2]{-1.0, -1.0};
+double           flickedAt[MAX_SPLITSEATS][2]{{-1.0, -1.0}, {-1.0, -1.0}, {-1.0, -1.0}, {-1.0, -1.0}};
 constexpr double flickHold = 0.12;
-float            spinLeft[2]{0.f, 0.f}; // degrees of the visual spin still to go
-glm::vec3        restUp[2]{glm::vec3{0.f, 0.f, 1.f}, glm::vec3{0.f, 0.f, 1.f}}; // hand's up while still
-double           lastTime     = -1.0;                                           // cl.time of the last detection
-double           lastSpinTime = -1.0; // vr_gametime of the last spin step: every rendered frame, smoothly
+float            spinLeft[MAX_SPLITSEATS][2]{}; // degrees of the visual spin still to go
+// The hand's up while still.
+struct RestUp
+{
+    glm::vec3 up{0.f, 0.f, 1.f};
+};
+RestUp restUp[MAX_SPLITSEATS][2];
+double lastTime[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0}; // cl.time of the last detection
+double lastSpinTime[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0}; // vr_gametime of the last spin step: every rendered frame, smoothly
 
 constexpr int weaponFlagSsgOpen = 32; // QC's QVR_WPNFLAG_SSG_OPEN
 
@@ -143,8 +149,8 @@ struct Pry
     double liftSince{-1.0}; // cl.time the barrels were first lifted far and fast enough (vr_reload_ssg_lift_hold)
     bool   cupGrab{false};  // the other hand's grab (its grip held since) has held the gun as a cup: it never pries
 };
-Pry    pries[2];
-double prevTime = -1.0; // cl.time of the detection before this one
+Pry    pries[MAX_SPLITSEATS][2];
+double prevTime[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0}; // cl.time of the detection before this one
 
 [[nodiscard]] float pryAngle(const hands::State& s, int hand)
 {
@@ -158,7 +164,7 @@ double prevTime = -1.0; // cl.time of the detection before this one
 void updatePry(const hands::State& s, int hand, float dt)
 {
     using namespace protocol;
-    Pry&       p     = pries[hand];
+    Pry&       p     = pries[CL_SeatIndex()][hand];
     const bool main  = hand == HAND_MAIN;
     const int  other = 1 - hand;
     const bool ssg   = cl.stats[main ? STAT_QVR_WEAPON : STAT_QVR_WEAPON2] == widSuperShotgun && breaksOpen() &&
@@ -262,25 +268,27 @@ void updatePry(const hands::State& s, int hand, float dt)
 
 bool pried(int hand)
 {
-    const Pry& p = pries[hand];
+    const Pry& p = pries[CL_SeatIndex()][hand];
     return p.sentAt >= 0.0 && cl.time >= p.sentAt && cl.time < p.sentAt + 0.12;
 }
 
 void update(hands::State& s)
 {
-    const bool newFrame = cl.time != lastTime;
+    const int  seat     = CL_SeatIndex();
+    const bool newFrame = cl.time != lastTime[seat];
     if (newFrame)
     {
-        const float dt = prevTime >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - lastTime, 0.1)) : 0.f;
-        prevTime       = cl.time;
+        const float dt = prevTime[seat] >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - lastTime[seat], 0.1)) : 0.f;
+        prevTime[seat] = cl.time;
         for (int h = 0; h < HAND_COUNT; h++)
         {
             updatePry(s, h, dt);
         }
     }
-    lastTime           = cl.time;
-    const float spinDt = lastSpinTime >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - lastSpinTime, 0.1)) : 0.f;
-    lastSpinTime       = vr_gametime;
+    lastTime[seat] = cl.time;
+    const float spinDt = lastSpinTime[seat] >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - lastSpinTime[seat], 0.1))
+                                                   : 0.f;
+    lastSpinTime[seat] = vr_gametime;
 
     for (int h = 0; h < HAND_COUNT; h++)
     {
@@ -289,32 +297,32 @@ void update(hands::State& s)
 
         if (newFrame)
         {
-            const bool before = current[h];
-            current[h]        = false;
+            const bool before = current[seat][h];
+            current[seat][h]  = false;
 
             // The hand's up while it is still (restSpeed), whether it may flick now or not: what a flick swings the
             // barrel towards.
             const float speed = glm::length(s.angVel[h]);
             if (speed < restSpeed(h))
             {
-                restUp[h] = up;
+                restUp[seat][h].up = up;
             }
             if (canFlick(h) && handsource::gestures(h)) // (not a hand the game moves: vr_handsource.hpp)
             {
-                current[h] = speed >= flickSpeed(h) && glm::dot(fwd, restUp[h]) > 0.6f;
+                current[seat][h] = speed >= flickSpeed(h) && glm::dot(fwd, restUp[seat][h].up) > 0.6f;
                 if (vr_reload_debug.value >= 2.f && speed >= restSpeed(h))
                 {
                     Con_Printf("flick: %s hand turning %.1f rad/s (needs %.1f), the barrel %.2f towards its up at rest (needs 0.6)\n",
                                h == HAND_MAIN ? "main" : "off",
                                speed,
                                flickSpeed(h),
-                               glm::dot(fwd, restUp[h]));
+                               glm::dot(fwd, restUp[seat][h].up));
                 }
-                if (current[h] && breaksOpen())
+                if (current[seat][h] && breaksOpen())
                 {
-                    flickedAt[h] = cl.time;
+                    flickedAt[seat][h] = cl.time;
                 }
-                if (current[h] && !before && spinLeft[h] <= 0.f)
+                if (current[seat][h] && !before && spinLeft[seat][h] <= 0.f)
                 {
                     Con_DPrintf("flick reload (%s hand, %.1f rad/s)\n", h == HAND_MAIN ? "main" : "off", speed);
                     if (!breaksOpen())
@@ -324,16 +332,17 @@ void update(hands::State& s)
                 }
             }
         }
-        spinLeft[h] = za::fmax(spinLeft[h] - spinDt * vr_spinreload_pitch_speed.value, 0.f);
+        float& left = spinLeft[seat][h];
+        left        = za::fmax(left - spinDt * vr_spinreload_pitch_speed.value, 0.f);
 
-        if (spinLeft[h] <= 0.f)
+        if (left <= 0.f)
         {
             s.visualRot[h] = s.rot[h];
             continue;
         }
 
         // Turn the barrel up and back around the hand's right axis.
-        const float     a       = glm::radians(360.f - spinLeft[h]);
+        const float     a       = glm::radians(360.f - left);
         const glm::vec3 spunFwd = fwd * za::cos(a) + up * za::sin(a);
         const glm::vec3 spunUp  = up * za::cos(a) - fwd * za::sin(a);
         s.visualRot[h]          = hands::anglesFromVectors(spunFwd, spunUp);
@@ -342,7 +351,8 @@ void update(hands::State& s)
 
 bool flicking(int hand)
 {
-    return current[hand] || (flickedAt[hand] >= 0.0 && cl.time >= flickedAt[hand] && cl.time < flickedAt[hand] + flickHold);
+    const double at = flickedAt[CL_SeatIndex()][hand];
+    return current[CL_SeatIndex()][hand] || (at >= 0.0 && cl.time >= at && cl.time < at + flickHold);
 }
 
 bool allowed(int hand)
@@ -352,26 +362,28 @@ bool allowed(int hand)
 
 void spin(int hand)
 {
-    spinLeft[hand] = 360.f;
+    spinLeft[CL_SeatIndex()][hand] = 360.f;
 }
 
 float spinAngle(int hand)
 {
-    return spinLeft[hand] > 0.f ? 360.f - spinLeft[hand] : -1.f;
+    const float left = spinLeft[CL_SeatIndex()][hand];
+    return left > 0.f ? 360.f - left : -1.f;
 }
 
 void reset()
 {
+    const int seat = CL_SeatIndex();
     for (int h = 0; h < 2; h++)
     {
-        current[h]   = false;
-        spinLeft[h]  = 0.f;
-        pries[h]     = Pry{};
-        flickedAt[h] = -1.0;
+        current[seat][h]   = false;
+        spinLeft[seat][h]  = 0.f;
+        pries[seat][h]     = Pry{};
+        flickedAt[seat][h] = -1.0;
     }
-    prevTime     = -1.0;
-    lastTime     = -1.0;
-    lastSpinTime = -1.0;
+    prevTime[seat]     = -1.0;
+    lastTime[seat]     = -1.0;
+    lastSpinTime[seat] = -1.0;
 }
 
 namespace

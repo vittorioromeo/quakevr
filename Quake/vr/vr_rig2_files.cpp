@@ -10,6 +10,7 @@
 #include "console.h"
 #include "strl_fn.h"
 #include "Zancle/Base/Macros.hpp"
+#include "vr_name_hash.hpp"
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -27,6 +28,7 @@ namespace
 struct Entry
 {
     za::String         model;       // its name
+    za::U64            hash{0};     // ... hashed (entryOf): asked for by name several times a humanoid a frame
     za::UniquePtr<Rig> rig;         // null: no file
     int                latched{-2}; // its generation (-1: no file) as a map was last spawned; -2: read since (latch)
 };
@@ -39,6 +41,21 @@ struct Catalog
     }
 };
 mem::AssetCache<Catalog> catalog{"authored skeleton files"};
+
+// The entry of `modelName`, else nullptr. The hashes compared first: the list holds every model ever asked for, most
+// with no file, their names alike for their first letters.
+[[nodiscard]] Entry* entryOf(const char* modelName)
+{
+    const za::U64 hash = qza::NameHash{}(modelName);
+    for (Entry& e : catalog.entries)
+    {
+        if (e.hash == hash && !ZA_STRCMP(e.model.cStr(), modelName))
+        {
+            return &e;
+        }
+    }
+    return nullptr;
+}
 
 // ---- Words of a line ----
 struct Words
@@ -419,16 +436,13 @@ bool peek(const char* modelName, Rig& out)
     {
         return false;
     }
-    for (const Entry& e : catalog.entries)
+    if (const Entry* e = entryOf(modelName))
     {
-        if (!ZA_STRCMP(e.model.cStr(), modelName))
+        if (e->rig)
         {
-            if (e.rig)
-            {
-                out = *e.rig;
-            }
-            return e.rig != nullptr;
+            out = *e->rig;
         }
+        return e->rig != nullptr;
     }
     char       path[MAX_OSPATH];
     za::String text, err;
@@ -447,15 +461,13 @@ Rig* rigForName(const char* modelName)
     {
         return nullptr;
     }
-    for (Entry& e : catalog.entries)
+    if (Entry* known = entryOf(modelName))
     {
-        if (!ZA_STRCMP(e.model.cStr(), modelName))
-        {
-            return e.rig.get();
-        }
+        return known->rig.get();
     }
     Entry e;
     e.model = modelName;
+    e.hash  = qza::NameHash{}(modelName);
     char       path[MAX_OSPATH];
     za::String text, err;
     if (!readFileOf(modelName, text, path, sizeof(path)))

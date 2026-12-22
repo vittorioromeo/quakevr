@@ -25,10 +25,12 @@ extern const SwingSet      weaponSwing;
 inline constexpr glm::vec3 anchorFromShoulder{2.5f, -3.f, 12.f};
 inline constexpr float     lookMost = 85.f; // a look straight down, for the arm's move out
 [[nodiscard]] float        poseNum(const Tunable& c);
-[[nodiscard]] glm::vec3    dualProneMove(int h);
-[[nodiscard]] float        gunOutAt(float pitch, float crouched, float prone);
-glm::vec3                  gunBase(float pitch, float deep, float prone);
-glm::vec3                  emptyOffset(float side, float reach, bool otherHolds, float letGo);
+// The share of the way left that an exponential approach at rate `k` (per second) goes in `dt`; dt 0 or less: all of it.
+[[nodiscard]] float     ease(float k, float dt);
+[[nodiscard]] glm::vec3 dualProneMove(int h);
+[[nodiscard]] float     gunOutAt(float pitch, float crouched, float prone);
+glm::vec3               gunBase(float pitch, float deep, float prone);
+glm::vec3               emptyOffset(float side, float reach, bool otherHolds, float letGo);
 struct RopeChop
 {
     glm::vec3 top, end;

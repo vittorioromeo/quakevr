@@ -18,6 +18,7 @@
 #include "gview/vr_wpnholster.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_flatlighter.h"
 #include "vr_mpwpnhands.h"
 #include "console.h"
@@ -134,7 +135,6 @@ constexpr game::StrImm axestick_a_hand_g_on_the {57240}; // "axestick: a hand (%
 constexpr game::StrImm by_its_hotspot_g {57237}; // ", by its hotspot %g"
 constexpr game::StrImm comma_space {54021}; // ", "
 constexpr game::StrImm empty {53425}; // ""
-constexpr game::StrImm fisthit_wav {53746}; // "fisthit.wav"
 constexpr game::StrImm flat_swap_a_hand_is_busy {57273}; // "flat swap: a hand is busy (main %g, off %g): nothing swap..."
 constexpr game::StrImm flat_swap_a_quick_grenade_on {57270}; // "flat swap: a quick grenade on its way (to the pouch, woun..."
 constexpr game::StrImm flat_swap_both_hands_empty_nl {57274}; // "flat swap: both hands empty\n"
@@ -1942,14 +1942,6 @@ void CreateAmmoBoxWeaponDrop (Ent thrower, float xWeapon, glm::vec3 xOrigin)
 	// }
 }
 
-// vr_wpnholster.qc:885
-// The weapon mode, the holsters' (QVR_WEAPONMODE_IMMERSIVE, 0) since quickslotrm removed Quick Slots and
-// vr_holster_mode: nothing calls it; kept for its game_table.cpp line (function numbers are append only).
-float getWeaponMode ()
-{
-	return 0.0f;
-}
-
 // vr_wpnholster.qc:891
 float VRAngleBetween (glm::vec3 xA, glm::vec3 xB)
 {
@@ -2021,7 +2013,8 @@ glm::vec3 VRThrowAssist (Ent xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 	// vector bestPos = '0 0 0';
 	bestPos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// entity e = findradius(xOrigin, range);
-	e = bi::findradius (xOrigin, range).ofs ();
+	RadiusList inRange (xOrigin, range);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2094,7 +2087,7 @@ glm::vec3 VRThrowAssist (Ent xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 				}
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)
@@ -4325,11 +4318,6 @@ void CreateAmmoBoxWeaponDrop ()
 	float* const qg = qcvm->globals;
 	qc::CreateAmmoBoxWeaponDrop (Ent (I (OFS_PARM0)), F (OFS_PARM1), QV (OFS_PARM2));
 	QCPP_DONEG ();
-}
-void getWeaponMode ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::getWeaponMode ();
 }
 void VRAngleBetween ()
 {

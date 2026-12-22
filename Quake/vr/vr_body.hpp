@@ -94,6 +94,15 @@ struct StandingHolsters
 [[nodiscard]] glm::vec3 ammoPouchPosition(const hands::State& s, HolsterPlate* plate = nullptr);
 [[nodiscard]] float     ammoPouchReach(); // world units (vr_ammo_pouch_thresh)
 
+// All of them at once, the body solved once: what holsterPositions, pouchPosition (`withPouch`, else 0) and
+// ammoPouchPosition (`withAmmo`, else 0) give one after the other, each solving it again.
+struct GearPositions
+{
+    HolsterPositions holsters{};
+    glm::vec3        pouch{0.f}, ammoPouch{0.f};
+};
+[[nodiscard]] GearPositions gearPositions(const hands::State& s, bool withPouch, bool withAmmo);
+
 // Flat-screen play: what the drawn belt gear (the hip holsters, the ammo pouch, the grenade pouch) is moved by, on top of
 // where the hands find it, to ride the drawn body on the view's bob (flatplay::bodyRide, which the drawn body and hands ride
 // too) by the share vr_flat_holster_bob_h / _v leave out: 1 each, none (the gear holds still in the world as the view bobs,

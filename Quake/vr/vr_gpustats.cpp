@@ -140,7 +140,6 @@ struct Engines
 
 struct Accum
 {
-    int                samples{0};
     double             gpuClock{0.0}, memClock{0.0}, temperature{0.0}, powerW{0.0}, gpuUtil{0.0}, encUtil{0.0};
     int                nvmlSamples{0};
     unsigned long long reasons{0};
@@ -314,7 +313,6 @@ void run()
         }
 
         za::LockGuard lock{mutex};
-        accum.samples++;
         if (nvmlOk)
         {
             accum.nvmlSamples++;
@@ -424,7 +422,6 @@ void run()
         {
             continue;
         }
-        p.pid  = pid;
         p.self = pid == self;
         p.name = lookUpName(pid);
         out.pushBack(ZA_MOVE(p));

@@ -72,8 +72,9 @@ namespace
 struct Item
 {
     bool             live{false};
-    entity_t         ent{}; // the copy drawn
-    client::EntityVr net{}; // the item's networked scale and offset
+    int              seat{0}; // the seat whose client was told: its hands, body and scene (splitscreen)
+    entity_t         ent{};   // the copy drawn
+    client::EntityVr net{};   // the item's networked scale and offset
     bool             hasNet{false};
     glm::mat3        axes{1.f};        // its turn, kept
     glm::vec3        centreLocal{0.f}; // its drawn middle from its origin, in its axes, at full size
@@ -385,6 +386,7 @@ void parse()
     // As drawn last frame (still held: its removal comes with this update), else as the server had it.
     Item& it         = freeSlot();
     it               = Item{};
+    it.seat          = CL_SeatIndex();
     const bool known = !intoProp && ent > 0 && ent < cl.num_entities; // (into a prop: the entity is the gun)
     const bool drawn = known && cl_entities[ent].model == model;
     if (known)
@@ -475,7 +477,7 @@ bool chamberFilling(int hand, int chamber)
     const float span = vr_reload_insert_time.value;
     for (const Item& it : items)
     {
-        if (it.live && it.chamber == chamber && it.gunHand == hand && it.ent.model && span > 0.f)
+        if (it.live && it.seat == CL_SeatIndex() && it.chamber == chamber && it.gunHand == hand && it.ent.model && span > 0.f)
         {
             const float t = static_cast<float>((vr_gametime - it.start) / span); // (as frame() ends it)
             if (t >= 0.f && t < 1.f)
@@ -494,7 +496,7 @@ void frame(const hands::State& s)
     const float endSize = za::clamp(vr_collect_fx_size.value, 0.01f, 1.f);
     for (Item& it : items)
     {
-        if (!it.live)
+        if (!it.live || it.seat != CL_SeatIndex())
         {
             continue;
         }
@@ -662,17 +664,7 @@ entity_t* liveCopy(int i)
         return nullptr;
     }
     Item& it = items[static_cast<za::SizeT>(i)];
-    return it.live && it.drawnFrame == host_framecount && it.ent.model ? &it.ent : nullptr;
-}
-
-int liveCount()
-{
-    int n = 0;
-    for (const Item& it : items)
-    {
-        n += it.live ? 1 : 0;
-    }
-    return n;
+    return it.live && it.seat == CL_SeatIndex() && it.drawnFrame == host_framecount && it.ent.model ? &it.ent : nullptr;
 }
 
 } // namespace qvr::collectfx

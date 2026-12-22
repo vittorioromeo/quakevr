@@ -8,6 +8,7 @@
 #include "gview/vr_juice.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -810,10 +811,10 @@ void VR_Deflect (float xHand, Ent b)
 	// float dt = max(frametime, 0.011);
 	dt = qbi::max_ (G->frametime, 0.0109999999f);
 	// entity e = findradius(VRGetHandPos(xHand), 160);
-	e = bi::findradius ((self->handpos * float (xHand != G->cVR_OffHand)) +
+	RadiusList inRange ((self->handpos * float (xHand != G->cVR_OffHand)) +
 	                        (self->offhandpos * float (xHand == G->cVR_OffHand)),
-	                    160.0f)
-	        .ofs ();
+	                    160.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -1026,7 +1027,7 @@ void VR_Deflect (float xHand, Ent b)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// };

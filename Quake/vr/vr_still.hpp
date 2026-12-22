@@ -81,8 +81,6 @@ public:
     {
         return devs;
     }
-    // The last sample's value of channel `c` (none: zero).
-    [[nodiscard]] glm::vec3 last(int c) const;
 
 private:
     za::Vector<Channel>   spec;

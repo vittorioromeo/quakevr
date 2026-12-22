@@ -45,7 +45,6 @@ struct Stats
     za::U32 uploads{0};     // tiles sent the last frame
     za::U32 uploadsTotal{0};
     za::U32 hotCells{0};   // drillburn: cells alight now (the fire on their blades: the map's blue)
-    za::U32 hotTotal{0};   // ... since the map's start
     za::U32 hotWaiting{0}; // grassfire: of hotCells, those the fire's front has not reached yet
     za::U32 fireCells{0};  // ... cells the explosions' fires caught since the map's start
     za::U64 fireSum{0};    // ... each one's place and wait for the front, summed (in any order: vr_grass_fire_info)

@@ -106,6 +106,7 @@
 #include "vr_protocol.hpp"
 #include "vr_adtank_hosted.hpp"
 #include "vr_serverrules.hpp"
+#include "vr_servertext.hpp"
 #include "vr_shells.hpp"
 #include "vr_gunsfx.hpp"
 #include "vr_explosiondebris.hpp"
@@ -962,6 +963,10 @@ void parsePrecacheModel()
     {
         Host_Error("svc_quakevr: bad model precache index %d", index);
     }
+    if (!name[0]) // (Mod_FindName's Sys_Error would close the program)
+    {
+        Host_Error("svc_quakevr: model %d has no name", index);
+    }
 
     if (cl.model_precache[index] && !ZA_STRCMP(cl.model_precache[index]->name, name))
     {
@@ -989,6 +994,10 @@ void parsePrecacheSound()
     if (index <= 0 || index >= MAX_SOUNDS)
     {
         Host_Error("svc_quakevr: bad sound precache index %d", index);
+    }
+    if (ZA_STRLEN(name) >= MAX_QPATH) // (S_FindName's Sys_Error would close the program)
+    {
+        Host_Error("svc_quakevr: sound name too long");
     }
 
     if (cl.sound_precache[index] && !ZA_STRCMP(cl.sound_precache[index]->name, name))
@@ -1111,6 +1120,7 @@ void init()
     gunsfx::registerCommands();
     explosiondebris::registerCommands();
     serverrules::registerCommands();
+    servertext::registerCommands();
     fireparticles::registerCommands();
     flamewobble::registerCommands();
     brainjiggle::registerCommands();
@@ -1567,9 +1577,9 @@ extern "C" int VR_ModelSpins(int num)
 namespace
 {
 // The Quake VR messages whose handlers write only shared memories (gore, wounds and their streams and drips, hit
-// reactions, gore sounds): a repeat (splitscreen: another drawn seat's client read the same event this frame,
-// CL_SeatFxRepeat) is skipped whole. The others parse a repeat, keeping their seat's own part (tracers, shocks, the gun
-// effects, casings: their handlers ask CL_SeatFxRepeat).
+// reactions, gore sounds, the floating numbers): a repeat (splitscreen: another drawn seat's client read the same event
+// this frame, CL_SeatFxRepeat) is skipped whole. The others parse a repeat, keeping their seat's own part (tracers,
+// shocks, the gun effects, casings: their handlers ask CL_SeatFxRepeat).
 [[nodiscard]] bool repeatSkipped(const int subcmd)
 {
     switch (subcmd)
@@ -1581,6 +1591,7 @@ namespace
         case QVR_SVC_WEAPONGONE:
         case QVR_SVC_HITREACT:
         case QVR_SVC_GORESOUND:
+        case QVR_SVC_FLOATTEXT:
             return true;
         default:
             return false;

@@ -1913,8 +1913,16 @@ void poll()
         {
             return;
         }
-        Cbuf_InsertText("load \"autosave/relight\"\n");
-        saving = false;
+        saving            = false;
+        const auto* local = studio::local();
+        if (local && local->map.savedForRelight())
+        {
+            Cbuf_InsertText("load \"autosave/relight\"\n");
+        }
+        else
+        {
+            say("the save couldn't be written: the new lighting shows when the map is next loaded");
+        }
         return;
     }
     const double now = Sys_DoubleTime();

@@ -1117,3 +1117,9 @@ on whatever is below its origin (within 128 units), whatever Rocks and Bricks' o
  spawnflags(flags) = [1 : "Start disabled" : 0 2 : "Skip occupied check" : 0]
 ]
 @PointClass base(Target) = horde_manager : "Machine Horde wave manager. Uses authored wave scaling, targets horde_event by default." []
+
+@PointClass base(Appearflags, Targetname) = air_bubbles : "Air bubbles rising from here."
+[
+ count(integer) : "How long a bubble lasts, in its steps"
+ waitmin(float) : "Shortest wait between bubbles" : : "Seconds, with up to one more at random. Unset: no shortest wait, a bubble about every half second."
+]

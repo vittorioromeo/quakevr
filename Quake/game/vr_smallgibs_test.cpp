@@ -18,6 +18,7 @@
 #include "gview/vr_smallgibs_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -2510,7 +2511,8 @@ Ent VR_SmallGib_TestTarget (Ent p)
 	// float bestd = 0;
 	bestd = 0.0f;
 	// entity e = findradius(p.origin, 800);
-	e = bi::findradius (E (p)->origin, 800.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 800.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2562,7 +2564,7 @@ Ent VR_SmallGib_TestTarget (Ent p)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return best;
@@ -3229,7 +3231,8 @@ float VR_SmallGib_TestNearHealth (Ent p, Ent m)
 	// float sum = 0;
 	sum = 0.0f;
 	// entity e = findradius(p.origin, 160);
-	e = bi::findradius (E (p)->origin, 160.0f).ofs ();
+	RadiusList inRange (E (p)->origin, 160.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -3254,7 +3257,7 @@ float VR_SmallGib_TestNearHealth (Ent p, Ent m)
 			sum = sum + E (e)->health;
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return sum;
@@ -5265,7 +5268,8 @@ float VR_SmallGib_TestUnderfoot (Ent self)
 	// float n = 0;
 	n = 0.0f;
 	// for(entity g = findradius(feet, 40); g; g = g.chain)
-	g_ = bi::findradius (feet, 40.0f).ofs ();
+	RadiusList inRange (feet, 40.0f);
+	g_ = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -5292,7 +5296,7 @@ float VR_SmallGib_TestUnderfoot (Ent self)
 			n = n + 1.0f;
 		}
 		// }
-		g_ = E (g_)->chain.ofs ();
+		g_ = inRange.next ();
 	}
 	// return n;
 	return n;
@@ -5645,7 +5649,8 @@ void VR_SmallGib_TestFrame ()
 				// vr_sgib_test_b = vr_sgib_brains_made;
 				G->vr_sgib_test_b = G->vr_sgib_brains_made;
 				// entity e = findradius(g.origin, 400);
-				e_77527 = bi::findradius (E (g_)->origin, 400.0f).ofs ();
+				RadiusList inRange (E (g_)->origin, 400.0f);
+				e_77527 = inRange.next ();
 				// float burst = 0;
 				burst = 0.0f;
 				// while(e)
@@ -5674,7 +5679,7 @@ void VR_SmallGib_TestFrame ()
 						burst = burst + 1.0f;
 					}
 					// e = e.chain;
-					e_77527 = E (e_77527)->chain.ofs ();
+					e_77527 = inRange.next ();
 				}
 				// }
 				// burst, vr_sgib_made - vr_sgib_test_a, cvar_hget(cvarh_vr_smallgibs_burst), vr_sgib_brains_made - vr_sgib_test_b,

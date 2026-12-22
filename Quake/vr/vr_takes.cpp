@@ -363,8 +363,19 @@ void closeSession()
     if (session.replayOurs && session.replayActive && obs::ready())
     {
         (void)obs::request("StopReplayBuffer");
+        session.replayActive = false;
     }
-    session = Session{};
+    // What OBS said of itself stays: it is asked once a connection, which may outlive the session (vr_highlights_auto).
+    Session next;
+    next.recordDir    = ZA_MOVE(session.recordDir);
+    next.fpsNum       = session.fpsNum;
+    next.fpsDen       = session.fpsDen;
+    next.width        = session.width;
+    next.height       = session.height;
+    next.clipSeconds  = session.clipSeconds;
+    next.replayActive = session.replayActive;
+    next.replaySince  = session.replaySince;
+    session           = ZA_MOVE(next);
 }
 
 void prompt(int index)
@@ -1266,6 +1277,7 @@ int    retakesStarted = 0; // (vr_takes_test)
 void retake_f()
 {
     const za::String name = snapshotName();
+    Host_WaitForSaveThread(); // (vr_take_setup's save just asked for: its file is there once whole)
     if (!files::exists(files::join(com_gamedir, (name + ".sav").toStringView()).cStr()))
     {
         Con_Printf("vr_take_retake: scene %s has no snapshot (vr_take_setup first)\n", sceneName().cStr());
@@ -1544,6 +1556,11 @@ void testStep()
                 test.step--;
                 break;
             }
+            check(session.fpsNum == 60 && session.width == 1920 && session.height == 1080 && !session.recordDir.empty(),
+                  va("a new session keeps OBS's frame rate, size and folder (%d fps, %dx%d)",
+                     session.fpsNum,
+                     session.width,
+                     session.height));
             check(last->number == 4 && there(4, "unrated"),
                   va("a new session's take goes on from the files: t04 (t%02d)", last->number));
             if (!check(qvr::svstatus::local().active, "a map runs (the retake's snapshot is a savegame)"))

@@ -45,7 +45,6 @@ constexpr int mostPoints = 8; // a fixture's points towards its corners (its mid
 
 struct Fixture
 {
-    int                    surface{0};
     glm::dvec3             centre{0.0}, normal{0.0, 0.0, 1.0};
     za::Vector<glm::dvec3> points;            // on its plane
     int                    gone{0};           // (update's: its points gone now)
@@ -169,11 +168,10 @@ namespace
 {
     const msurface_t& s = w.surfaces[w.firstmodelsurface + item];
     Fixture           f;
-    f.surface         = item;
-    const double side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
-    f.normal          = glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * side;
-    f.lo              = glm::dvec3{s.mins[0], s.mins[1], s.mins[2]};
-    f.hi              = glm::dvec3{s.maxs[0], s.maxs[1], s.maxs[2]};
+    const double      side = (s.flags & SURF_PLANEBACK) ? -1.0 : 1.0;
+    f.normal               = glm::dvec3{s.plane->normal[0], s.plane->normal[1], s.plane->normal[2]} * side;
+    f.lo                   = glm::dvec3{s.mins[0], s.mins[1], s.mins[2]};
+    f.hi                   = glm::dvec3{s.maxs[0], s.maxs[1], s.maxs[2]};
     za::Vector<glm::dvec3> poly;
     for (int k = 0; k < s.numedges; k++)
     {

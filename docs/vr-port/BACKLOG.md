@@ -250,9 +250,11 @@ ones the runners know. Keep a test's limits until its cause is known.
 
 1. (Formatting: done; CODE_STYLE.md, "Formatting and clang-tidy".)
 2. One player walk (mpreview B4): `vr_pmove.cpp` copies sv_user.c / sv_phys.c's walk, air, swim, gravity and flyMove
-   line for line; a flat-screen player, `vr_pmove_own 0` and remote flat clients still walk the sv_phys.c copy. Route
+   line for line; a flat-screen player on the server's own machine still walks the sv_phys.c copy (so do bots with
+   `vr_pmove_bots 0` and remote clients with `vr_net_permove 0`). Route
    them through `pmove::playerMove` with an EdictBody and drop the QVR-modified SV_WalkMove/SV_AirMove paths (or at
-   least a qvr_checks rule tying each copy to its original), proven by the B11b frame-identical traces.
+   least a qvr_checks rule tying each copy to its original), proven by traces compared frame by frame (`vr_pmove_trace`; the
+   B11b scripts that compared them are gone).
 Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_check`.
 
 3. The object boundary (archive/ARCHITECTURE_REVIEW_3.md): keep both directions at zero; fewer dual-use headers and less

@@ -2068,7 +2068,6 @@ struct Strip
     testkit::Tally tally;
     // reloadstudio6, in motion (vr_reloadstudio strip motion; steps 11-14): the real reload shot as it plays, unheld, at a
     // third and two thirds of each key's first pass; then the lock at each very key and share (the studio's Play there).
-    bool  motion{false};
     int   shots{0};
     int   at{0}; // the shot the lock is on (step 14)
     int   lastKey{-1};
@@ -2348,8 +2347,7 @@ void startStrip(bool motion)
     win.camPan   = glm::vec2{0.f};
     win.key      = 0;
     Cvar_SetValueQuick(&vr_flat_prl_test_miss, 0.f);
-    sp.on     = true;
-    sp.motion = motion;
+    sp.on = true;
     if (motion)
     {
         Cvar_SetValueQuick(&vr_flat_prl_lock, 0.f);

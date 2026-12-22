@@ -208,8 +208,7 @@ struct Edit
 {
     int       zone{-1};
     int       hands{0};
-    bool      live{false}; // the hands moved past DEAD_ZONE: it follows
-    bool      changed{false};
+    bool      live{false};    // the hands moved past DEAD_ZONE: it follows
     bool      snapped{false}; // at its shipped place (SNAP_RADIUS)
     glm::vec3 grabMid{0.f};   // the hands' middle when they took hold (or one let go)
     glm::vec3 pivot0{0.f};    // the zone's reach point then
@@ -689,7 +688,6 @@ void editFrame(const hands::State& s)
         {
             const auto setTurn = e.zone == ZoneLighter ? lighterpose::setBeltTurn : flashlight::setBeltTurn;
             setTurn(s, glm::normalize(turn * e.beltRot0));
-            e.changed = true;
         }
     }
     if (e.live)
@@ -743,7 +741,6 @@ void editFrame(const hands::State& s)
             if (za::fabs(p.c[i]->value - v) > 1e-5f)
             {
                 Cvar_SetValueQuick(p.c[i], v);
-                e.changed = true;
             }
         }
         // A light tick every unit (3 cm) it goes.

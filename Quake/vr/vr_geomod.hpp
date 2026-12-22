@@ -115,6 +115,9 @@ void prepare();
 // prepare's job finished (the server's world about to go: the job reads it). questfinal: a scenario set vr_geomod on in
 // the hub, whose classification was still running as the next map shut its server down.
 void finishLoads();
+// The running jobs that read the hull's brushes (a staged promote's, the classification) waited for, their results
+// kept: before those lists grow (vr_hull.cpp subOf: an external model's brushes).
+void joinHullReaders();
 
 // The destructible world's switch (vr_geomod, experimental, Normal by default; geomodflag): off, nothing carves anew
 // (an explosion, a carve command), the map's brushes are not classified and no carve record goes to remote clients --

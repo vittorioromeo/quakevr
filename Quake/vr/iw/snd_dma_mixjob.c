@@ -75,6 +75,8 @@ void S_MixKick (qboolean extra)
 
 	if (snd_mixstats.posted || snd_noextraupdate.value)
 		return; // (one on the pool at a time: the render's call finds the screen update's posted)
+	if (CL_SeatDesk () > 0 && CL_SeatIndex () != 0)
+		return; // (mixedseats: the desk seat's view being drawn: the mix is the headset player's, S_Update's)
 	if (!snd_mixasync.value || !sound_started || snd_blocked > 0)
 	{
 		if (extra)

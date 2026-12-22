@@ -12,6 +12,7 @@
 #include "gview/vr_hotblade_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -409,7 +410,8 @@ void VR_HotBlade_TestFrame ()
 	else if (ask == 6.0f)
 	{
 		// entity m = findradius(self.origin, 400);
-		m = bi::findradius (E (G->self)->origin, 400.0f).ofs ();
+		RadiusList inRange (E (G->self)->origin, 400.0f);
+		m = inRange.next ();
 		// entity near = world;
 		near_ = G->world.ofs ();
 		// float nearD = 100000;
@@ -436,7 +438,7 @@ void VR_HotBlade_TestFrame ()
 				near_ = m;
 			}
 			// }
-			m = E (m)->chain.ofs ();
+			m = inRange.next ();
 		}
 		// if(near != world)
 		if (near_ != G->world.ofs ())
@@ -525,7 +527,8 @@ void VR_HotBlade_TestFrame ()
 		else if (ask == 9.0f)
 		{
 			// entity t = findradius(self.origin, 1000);
-			t = bi::findradius (E (G->self)->origin, 1000.0f).ofs ();
+			RadiusList inRange (E (G->self)->origin, 1000.0f);
+			t = inRange.next ();
 			// entity best = world;
 			best = G->world.ofs ();
 			// float bestD = 100000;
@@ -555,7 +558,7 @@ void VR_HotBlade_TestFrame ()
 					best = t;
 				}
 				// }
-				t = E (t)->chain.ofs ();
+				t = inRange.next ();
 			}
 			// if(best == world)
 			if (best == G->world.ofs ())
@@ -688,7 +691,8 @@ void VR_HotBlade_TestFrame ()
 				if (ask == 13.0f)
 				{
 					// entity mon = findradius(self.origin, 600);
-					mon = bi::findradius (E (G->self)->origin, 600.0f).ofs ();
+					RadiusList inRange (E (G->self)->origin, 600.0f);
+					mon = inRange.next ();
 					// entity aim = world;
 					aim = G->world.ofs ();
 					// float aimD = 100000;
@@ -715,7 +719,7 @@ void VR_HotBlade_TestFrame ()
 							aim = mon;
 						}
 						// }
-						mon = E (mon)->chain.ofs ();
+						mon = inRange.next ();
 					}
 					// if(aim != world)
 					if (aim != G->world.ofs ())

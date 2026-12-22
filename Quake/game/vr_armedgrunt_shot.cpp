@@ -12,6 +12,7 @@
 #include "gview/vr_armedgrunt_shot.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -1398,11 +1399,10 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGS_Projectiles);
 	float kind, ternary, len, body, ternary_77513, w, ternary_77518, t0, t1;
-	int e, next;
+	int e;
 	glm::vec3 a, b, at;
 	// if(findradiusmoving(p.origin, 128 + VR_AG_LINE_REACH, 0) == world)
-	bi::findradiusmoving (E (p)->origin, 320.0f, 0.0f);
-	if (I (OFS_RETURN) == G->world.ofs ())
+	if (!RadiusList::moving (E (p)->origin, 320.0f, 0.0f).next ())
 	{
 		// vr_ags_quiet = p; // (the throw scan's first look settled too: vr_qc_scan_share)
 		G->vr_ags_quiet = p;
@@ -1414,15 +1414,14 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 	// VR_AG_WeaponLine(p);
 	qc::VR_AG_WeaponLine (p);
 	// entity e = findradiusmoving((vr_ag_wa + vr_ag_wb) * 0.5, 128, 0);
-	e = bi::findradiusmoving ((G->vr_ag_wa + G->vr_ag_wb) * 0.5f, 128.0f, 0.0f).ofs ();
+	RadiusList inRange = RadiusList::moving ((G->vr_ag_wa + G->vr_ag_wb) * 0.5f, 128.0f, 0.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
 		frame.loop ();
 		if (!e)
 			break;
-		// entity next = e.chain;
-		next = E (e)->chain.ofs ();
 		// float kind = ((e.owner.flags & FL_CLIENT) && e.vr_ags_by != p && e.velocity != '0 0 0') ? VR_AGS_ProjKind(e) : -1;
 		// (sysdmg, A Armed 3: anyone's missile, a monster's too (infighting), never its own)
 		// (agregress: "its own" is its holder g's: p is the weapon prop, never a missile's owner; g's own nails and flares,
@@ -1557,7 +1556,7 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 				// e = next;
 			}
 		}
-		e = next;
+		e = inRange.next ();
 	}
 	// }
 	// };

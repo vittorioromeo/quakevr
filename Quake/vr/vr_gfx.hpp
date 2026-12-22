@@ -122,12 +122,8 @@ struct StaticTriangles
     za::SizeT capacity{0}; // bytes
     za::SizeT count{0};    // vertices
     long long uploads{0};  // so far (vr_decal_count)
-    long long uploadedBytes{0};
 };
 void upload(StaticTriangles& triangles, za::Span<const Vertex> vertices);
-// Only `vertices`' `count` from `first` sent, the others as they were uploaded (it fits the buffer: no larger than when
-// last uploaded, or its room to grow).
-void update(StaticTriangles& triangles, za::Span<const Vertex> vertices, za::SizeT first, za::SizeT count);
 void draw(const StaticTriangles& triangles, const glm::mat4& mvp, const State& state, Texture texture = 0);
 
 // A shader storage buffer (std430) an engine shader reads (the decals on the world: vr_decals.cpp), uploaded when its
@@ -385,8 +381,6 @@ void fill(float x, float y, float w, float h, const glm::vec3& rgb);
 void pic(float x, float y, const char* wadName, float scale = 1.f);       // a gfx.wad picture
 void text(float x, float y, float size, const char* text);                // the console font
 void picture(const Picture& picture, float x, float y, float w, float h); // whole, stretched over the rectangle
-// A loaded qpic_t (a control's glyph: bindsetup's pictures) stretched over the rectangle, in `rgb` (its own colours: 1)
-void qpic(const void* pic, float x, float y, float w, float h, const glm::vec3& rgb = glm::vec3{1.f});
 
 // A dry run's signature (a canvas drawn again only when what it would draw changed: the flat-screen visor's panels):
 // between beginSignature and endSignature the calls above draw nothing and fold what they would draw (and `sign`'s

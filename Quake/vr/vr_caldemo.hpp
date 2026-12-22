@@ -48,8 +48,6 @@ struct Pose
 // The figure shown this frame `metres` ahead of where `yaw` looks from `s` (the head), on the floor under it, in pose
 // `p`. False: it can't be (no body model, no jointed hand, not in a game): the caller draws its stickman instead.
 bool show(const hands::State& s, float yaw, const Pose& p);
-// The standing pose (arms down, the controllers pointing down).
-[[nodiscard]] Pose standing();
 // Floor Calibration's demonstration at `t` seconds into it (a loop): squeeze the trigger, crouch, touch the floor with
 // that controller (your right hand's: the figure's left), rub it, let go of the trigger, stand.
 [[nodiscard]] Pose     floorDemo(float t);

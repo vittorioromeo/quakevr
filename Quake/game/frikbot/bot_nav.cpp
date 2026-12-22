@@ -5,6 +5,7 @@
 #include "gview/frikbot/bot_nav.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -404,7 +405,8 @@ float BotNav_Look ()
 	bestp = 1.0f;
 	// for(entity e = findradius(self.origin, cvar_hget(cvarh_vr_bot_navmesh_range)); e; e = e.chain)
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_bot_navmesh_range);
-	e = bi::findradius (E (G->self)->origin, F (OFS_RETURN)).ofs ();
+	RadiusList inRange (E (G->self)->origin, F (OFS_RETURN));
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -434,7 +436,7 @@ float BotNav_Look ()
 			}
 			// }
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// if(!best)
 	if (!best)
