@@ -243,6 +243,95 @@ void armedArmour(edict_t* player, edict_t* e, const ArmourChoice& ac)
 // (systool) The server's "who holds this" (vr_toolgun_physgun.inc holderOf): another player holds `num` (said, with
 // what was not done to it).
 bool heldByOther(int num, const char* what);
+
+// Whether the Spawn action `a` names a choice's class, field, values and (where one is set on it) model.
+[[nodiscard]] bool names(const toolact::Action& a,
+                         const char*            classname,
+                         const char*            key,
+                         float                  value,
+                         float                  weaponFlags,
+                         bool                   setModel,
+                         const char*            model)
+{
+    return !ZA_STRCMP(a.classname, classname) && !ZA_STRCMP(a.key, key ? key : "") && a.value == value &&
+           a.weaponFlags == weaponFlags && !a.key2[0] && ((a.flags & toolact::spawnSetModel) != 0) == setModel &&
+           (!setModel || !ZA_STRCMP(a.model, model));
+}
+
+// (review1222) A remote player's Spawn action `a`: the choice it names, made from the server's own spawn list or read
+// from its entities, never taken as sent (a class is a function to run, a key any field of the entity: a function too).
+// False: the panel offers no such choice.
+[[nodiscard]] bool remoteChoice(const toolact::Action& a, Selection& sel)
+{
+    const auto listed = [&a](int i)
+    {
+        const Spawnable& s = spawnables[i];
+        return names(a, s.classname, s.key, s.value, s.weaponFlags, s.setModel, s.model) && entryAvailable(s);
+    };
+    if (a.num >= 0 && a.num < spawnableTotal && listed(a.num))
+    {
+        buildChoice(a.num, sel);
+        return true;
+    }
+    for (int i = 0; i < spawnableTotal; i++) // (picked, or another build's list: its numbers are not ours)
+    {
+        if (listed(i))
+        {
+            buildChoice(i, sel);
+            return true;
+        }
+    }
+    // Picked: a thing in the game, as the picker reads it.
+    const bool weapon = !ZA_STRCMP(a.classname, "func_weapon_grabbable");
+    bool       found  = false;
+    progs::forEachEdict(svs.maxclients + 1,
+                        [&](edict_t* e)
+    {
+        const char* const klass = PR_GetString(e->v.classname);
+        Selection         p;
+        if (!found && (!ZA_STRCMP(klass, a.classname) || (weapon && !ZA_STRCMP(klass, "thrown_weapon"))) &&
+            pickRead(e, p) && names(a, p.classname, p.key, p.value, p.weaponFlags, p.setModel, p.model))
+        {
+            sel   = p;
+            found = true;
+        }
+    });
+    if (found)
+    {
+        return true;
+    }
+    // Picked, and gone since: a class on the list, with the spawnflags it had (the one field a picked one keeps).
+    const bool flagged = !ZA_STRCMP(a.key, "spawnflags") && a.value >= 0.f && a.value <= 16777215.f;
+    for (int i = 0; i < spawnableTotal; i++)
+    {
+        const Spawnable& s = spawnables[i];
+        if ((flagged || (!a.key[0] && a.value == 0.f)) && (!s.key || !ZA_STRCMP(s.key, "spawnflags")) &&
+            names(a, s.classname, a.key, a.value, 0.f, s.setModel, s.model) && entryAvailable(s))
+        {
+            buildChoice(i, sel);
+            sel.entry = -1;
+            copyText(sel.key, sizeof(sel.key), flagged ? "spawnflags" : "");
+            sel.value       = a.value;
+            sel.weaponFlags = 0.f;
+            return true;
+        }
+    }
+    return false;
+}
+
+// (vr_toolgun_spawn_test every) Whether the entry's Spawn action, its numbers as the wire carries them, is served to a
+// remote player as the same choice.
+[[nodiscard]] bool remoteMayAsk(int entry)
+{
+    Selection sel, got;
+    buildChoice(entry, sel);
+    toolact::Action a = spawnAction(sel, glm::vec3{0.f}, glm::vec3{0.f});
+    a.value           = strtof(va("%.7g", static_cast<double>(a.value)), nullptr);
+    a.weaponFlags     = strtof(va("%.7g", static_cast<double>(a.weaponFlags)), nullptr);
+    return remoteChoice(a, got) && got.entry == entry && !ZA_STRCMP(got.classname, sel.classname) &&
+           !ZA_STRCMP(got.model, sel.model) && !ZA_STRCMP(got.key, sel.key) && got.value == sel.value &&
+           got.weaponFlags == sel.weaponFlags && got.setModel == sel.setModel;
+}
 } // namespace
 
 // The Spawn action served (the server's): the choice made where the seat's ghost stood, for the player who shot it.
@@ -285,6 +374,11 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
         copyText(sel.model, sizeof(sel.model), toolgun::armed::kindModel(sel.kind));
         copyText(sel.key, sizeof(sel.key), "weapon");
         copyText(sel.key2, sizeof(sel.key2), "weapon2");
+    }
+    else if (!toolact::actorIsHost() && !remoteChoice(a, sel))
+    {
+        Con_DPrintf("toolgun: a remote player's Spawn of %s refused: not on the spawn list, nor in the game\n", a.classname);
+        return {};
     }
     const bool permanentToo = (a.flags & spawnPermanent) != 0 && !permanentRefused("Permanent spawn is made, not kept");
     const bool quiet        = (a.flags & spawnQuiet) != 0;
@@ -332,7 +426,7 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
     {
         return {};
     }
-    const bool strung = (a.flags & spawnStrung) != 0;
+    const bool strung = (a.flags & spawnStrung) != 0 && climbrope::isRopeClass(sel.classname);
     // (toolsync3: the creator's rope settings, carried; the host's own console tests send none: its cvars)
     const climbrope::SpawnSettings rs = (a.flags & spawnSettings) ? climbrope::spawnSettingsFromNumbers(a.settings)
                                                                   : climbrope::spawnSettingsFromCvars();
