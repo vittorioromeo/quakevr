@@ -405,6 +405,7 @@ int                         padRows(PadRow* out, int max, bool fresh, bool alt);
 enum class SharedFx
 {
     TorchSparks,
+    HotBlades,    // a glowing blade lying about or flying: its embers and trail (key: the entity)
     DebrisTrails, // an explosion's chunks' fire trails (key: the entity)
     Shells,       // phase 8: the casings run (vr_shells.cpp; each seat ejects its own)
 };
