@@ -130,7 +130,7 @@ void start(const char* mode, const char* folder)
     args.emplaceBack("-preparepictures");
     args.pushBack(za::String{"only,"} + mode + (folder[0] ? "," : "") + folder);
     for (const char* flag :
-         {"-evalcopy", "-noconfigwrite", "-noautoexec", "-nosound", "-nomapindex", "-noaddons", "-window", "-width", "640", "-height", "360"})
+         {"-evalcopy", "-noconfigwrite", "-noautoexec", "-nosound", "-nomapindex", "-window", "-width", "640", "-height", "360"})
     {
         args.emplaceBack(flag);
     }

@@ -8,6 +8,7 @@
 #include "gview/vr_hitreact.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_dmgflags.h"
 
 namespace
@@ -500,7 +501,8 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 	// float chance = cvar_hget(cvarh_vr_ragdoll_active_guard);
 	chance = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_guard);
 	// entity m = findradius(hp, VR_GUARD_NEAR + speed * VR_GUARD_UPM * VR_GUARD_AHEAD + 48);
-	m = bi::findradius (hp, (G->VR_GUARD_NEAR_ + ((speed * G->FL_MONSTER_) * G->VR_CARRY_GRIP_WINDOW_)) + 48.0f).ofs ();
+	RadiusList inRange (hp, (G->VR_GUARD_NEAR_ + ((speed * G->FL_MONSTER_) * G->VR_CARRY_GRIP_WINDOW_)) + 48.0f);
+	m = inRange.next ();
 	// while(m)
 	for (;;)
 	{
@@ -581,7 +583,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 				// m = m.chain;
 			}
 		}
-		m = E (m)->chain.ofs ();
+		m = inRange.next ();
 	}
 	// }
 	// };

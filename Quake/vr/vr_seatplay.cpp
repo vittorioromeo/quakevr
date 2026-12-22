@@ -182,13 +182,14 @@ void leave_f()
     leave(s);
 }
 
-// seat_mockpad <pad> <0|1> [lx ly rx ry]: a pad without a controller (the tests', and a way to try a seat without one):
-// on or off, and its sticks.
+// seat_mockpad <pad> <0|1> [lx ly rx ry [lt rt]]: a pad without a controller (the tests', and a way to try a seat
+// without one): on or off, its sticks and its triggers.
 void mockPad_f()
 {
     if (Cmd_Argc() < 3)
     {
-        Con_Printf("seat_mockpad <pad 0-3> <0|1> [lx ly rx ry] : a pretend controller (tests), its sticks -1..1\n");
+        Con_Printf(
+            "seat_mockpad <pad 0-3> <0|1> [lx ly rx ry [lt rt]] : a pretend controller (tests), its sticks -1..1, its triggers 0..1\n");
         return;
     }
     const int k = Q_atoi(Cmd_Argv(1));
@@ -203,6 +204,10 @@ void mockPad_f()
     if (Cmd_Argc() >= 7)
     {
         IN_MockPadAxes(k, Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4)), Q_atof(Cmd_Argv(5)), Q_atof(Cmd_Argv(6)));
+    }
+    if (Cmd_Argc() >= 9)
+    {
+        IN_MockPadTriggers(k, Q_atof(Cmd_Argv(7)), Q_atof(Cmd_Argv(8)));
     }
 }
 

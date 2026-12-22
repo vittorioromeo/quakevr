@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "../vr/vr_lighter_server.hpp"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -7237,7 +7238,8 @@ Ent VR_WallTorch_NearHand (Ent self, float xHand)
 	// float bestD = reach;
 	bestD = reach;
 	// entity t = findradius(hand, reach + 20);
-	t = bi::findradius (hand, reach + 20.0f).ofs ();
+	RadiusList inRange (hand, reach + 20.0f);
+	t = inRange.next ();
 	// while(t != world)
 	for (;;)
 	{
@@ -7265,7 +7267,7 @@ Ent VR_WallTorch_NearHand (Ent self, float xHand)
 			}
 			// t = t.chain;
 		}
-		t = E (t)->chain.ofs ();
+		t = inRange.next ();
 	}
 	// }
 	// vr_wt_near_dist = bestD * 100 / VRMetersToUnits();

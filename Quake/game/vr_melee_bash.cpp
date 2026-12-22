@@ -19,6 +19,7 @@
 #include "gview/vr_melee_bash.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_progs.hpp"
@@ -1451,7 +1452,8 @@ void VR_Parry_TestBlow ()
 	// float bestDist = 150;
 	bestDist = 150.0f;
 	// entity e = findradius(self.origin, 150);
-	e = bi::findradius (E (G->self)->origin, 150.0f).ofs ();
+	RadiusList inRange (E (G->self)->origin, 150.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -1477,7 +1479,7 @@ void VR_Parry_TestBlow ()
 			bestDist = qbi::vlen (E (e)->origin - E (G->self)->origin);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)
@@ -1752,7 +1754,8 @@ float VR_Bash_FindNow (Ent self, float, Ent b, glm::vec3 xForward)
 	// entity e = findradius((a + c) * 0.5 + xForward * reach * 0.5, reach + vlen(c - a) * 0.5 + 64);
 	v0 = ((a + c) * 0.5f) + ((xForward * reach) * 0.5f);
 	t0 = qbi::vlen (c - a) * 0.5f;
-	e = bi::findradius (v0, (reach + t0) + 64.0f).ofs ();
+	RadiusList inRange (v0, (reach + t0) + 64.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -1850,7 +1853,7 @@ float VR_Bash_FindNow (Ent self, float, Ent b, glm::vec3 xForward)
 			}
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return hits;
@@ -1994,13 +1997,83 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 	return r;
 }
 
+// Where a shove comes from: the headset's arms (its bashes, and any kick, too) or the flat screen's shove key, which may
+// come every 0.4 s and so stops a monster for less.
+enum class ShoveSource
+{
+	Headset,
+	FlatShove
+};
+struct ShoveBlow
+{
+	glm::vec3 way;
+	float damage; // the pain's
+	float pause; // seconds before it attacks again
+	float push; // the knockdown's
+	float kind; // QVR_HITKIND_SHOVE or _BASH
+	float hand; // -1: both
+	ShoveSource source;
+};
+
+// What a shove does to `e` beside its damage and its push, VR and flat alike (the user, 2026-12-22: "the same code paths
+// should be reused"): its attack broken off, a pause before the next one, and the knockdown's roll. The flat shove breaks a
+// humanoid's attack by the parry's short hold instead, and leaves the heavy ones (a shambler, a vore, the bosses) alone.
+static void VR_Shove_React (Ent e, const ShoveBlow& blow)
+{
+	QCPP_VM ();
+	constexpr float holdTime = 0.28f, holdAgainTime = 0.14f; // seconds; the second for one held under `holdAgain` before
+	constexpr float holdAgain = 1.2f;
+	constexpr float heavySize = 2.0f; // VR_FoeGrab_Size's
+	const Ent by = G->self;
+	const int flags = (int)e->flags;
+	const bool standing = e->health > 0.0f && !e->vr_knockdown && !(flags & (int)G->FL_CLIENT_);
+	const bool flat = blow.source == ShoveSource::FlatShove;
+	if (standing && flat && (flags & (int)G->FL_MONSTER_) && qc::VR_Teeth_Humanoid (e) != 0.0f &&
+	    qc::VR_Decap_IsZombie (e) == 0.0f)
+	{
+		if (e->vr_parry_stagger_until <= G->time)
+		{
+			const float last = e->vr_parry_stagger_start;
+			const float duration = last > 0 && G->time - last < holdAgain ? holdAgainTime : holdTime;
+			// Reuse the animation interrupt without a parry's ragdoll roll or rewards.
+			const float previous = G->vr_parry_noragdoll;
+			const float nofall = G->vr_parry_rag_nofall;
+			const float reported = G->vr_parry_last_stagger;
+			G->vr_parry_noragdoll = 1;
+			qc::VR_Parry_InterruptFor (e, by, duration * (G->vr_bash_exhaust_dmg > 0 ? G->vr_bash_exhaust_push : 1.f));
+			G->vr_parry_noragdoll = previous;
+			G->vr_parry_rag_nofall = nofall;
+			G->vr_parry_last_stagger = reported;
+		}
+	}
+	else if (standing && (!flat || ((flags & (int)G->FL_MONSTER_) && qc::VR_FoeGrab_Size (e) < heavySize)))
+	{
+		if (e->th_pain)
+		{
+			const SelfScope selfScope (e);
+			e.set (&qfields::pain_finished, 0.0f);
+			QCALLD (e->th_pain, by, blow.damage);
+			// (The flat shove's pause is short: it never brings an attack due later forward.)
+			const float until = G->time + blow.pause;
+			e.set (&qfields::attack_finished, flat ? qbi::max_ (e->attack_finished, until) : until);
+		}
+		else if (qc::VR_AD_Code (e) != 0.0f)
+		{
+			qc::VR_AD_Pain (e, by, blow.damage, blow.pause); // AD support: AD's pain function (vr_ad_monsters.qc)
+		}
+	}
+	if (qc::VR_Knockdown_GetUpShove (e, blow.way, blow.push) == 0.0f)
+	{
+		qc::VR_Knockdown_Try (e, blow.way, blow.kind, blow.hand, blow.push);
+	}
+}
+
 // vr_melee_bash.qc:875
 void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float xHand, float xScale, float xPush)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Bash_Hit);
 	float push, dmg, stagger, run, ternary, knock, pushSpeed, carried, speedUp, ternary_77525, hands, t0, t3;
-	int oldSelf;
 	glm::vec3 way, runVel;
 	// vr_kd_surprise = VR_Knockdown_Surprised(e, self, xForward);
 	G->vr_kd_surprise = qc::VR_Knockdown_Surprised (e, G->self, xForward);
@@ -2143,63 +2216,16 @@ void VR_Bash_Hit (Ent e, glm::vec3 xAt, glm::vec3 xForward, float xKind, float x
 	F (OFS_RETURN) = qbi::vlen (E (e)->velocity);
 	bi::dprint (
 	    bi::sprintf (qstr::bash_hit_s_1f_damage_knocked, E (e)->classname.bits (), dmg, F (OFS_RETURN), run, stagger));
-	// if(e.health > 0 && e.th_pain && !e.vr_knockdown && !(e.flags & FL_CLIENT))
-	t3 = E (e)->th_pain.bits ();
-	t0 = (E (e)->health > 0.0f) && t3;
-	if (QI (t0))
-	{
-		t3 = !E (e)->vr_knockdown;
-	}
-	// Desktop shoves break ordinary humanoid attacks. Other targets keep their normal damage response.
-	if (!foot && qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self))
-	{
-		if (E (e)->health > 0 && !E (e)->vr_knockdown && E (e)->vr_parry_stagger_until <= G->time &&
-		    ((int)E (e)->flags & (int)G->FL_MONSTER_) && qc::VR_Teeth_Humanoid (e) && !qc::VR_Decap_IsZombie (e))
-		{
-			const float last = E (e)->vr_parry_stagger_start;
-			const float duration = last > 0 && G->time - last < 1.2f ? 0.14f : 0.28f;
-			// Reuse the animation interrupt without a parry's ragdoll roll or rewards.
-			const float previous = G->vr_parry_noragdoll;
-			const float nofall = G->vr_parry_rag_nofall;
-			const float reported = G->vr_parry_last_stagger;
-			G->vr_parry_noragdoll = 1;
-			qc::VR_Parry_InterruptFor (e, G->self, duration * (G->vr_bash_exhaust_dmg > 0 ? G->vr_bash_exhaust_push : 1.f));
-			G->vr_parry_noragdoll = previous;
-			G->vr_parry_rag_nofall = nofall;
-			G->vr_parry_last_stagger = reported;
-		}
-	}
-	else if ((t0 && t3) && !(float)((int)E (e)->flags & (int)G->FL_CLIENT_))
-	{
-		// entity oldSelf = self;
-		oldSelf = G->self.ofs ();
-		// self = e;
-		G->self = e;
-		// e.pain_finished = 0;
-		e.set (&qfields::pain_finished, 0.0f);
-		// e.th_pain(oldSelf, dmg);
-		QCALLD (E (e)->th_pain, oldSelf, dmg);
-		// e.attack_finished = time + stagger;
-		e.set (&qfields::attack_finished, G->time + stagger);
-		// self = oldSelf;
-		G->self = Ent (oldSelf);
-		// else if(e.health > 0 && VR_AD_Code(e) && !e.vr_knockdown)
-	}
-	else
-	{
-		if ((E (e)->health > 0.0f && qc::VR_AD_Code (e)) && !E (e)->vr_knockdown)
-		{
-			// VR_AD_Pain(e, self, dmg, stagger); // AD support: AD's pain function (vr_ad_monsters.qc)
-			qc::VR_AD_Pain (e, G->self, dmg, stagger);
-		}
-		// if(!VR_Knockdown_GetUpShove(e, xForward, push))
-	}
-	t0 = qc::VR_Knockdown_GetUpShove (e, xForward, push);
-	if (!QI (t0))
-	{
-		// VR_Knockdown_Try(e, xForward, xKind, xHand, push);
-		qc::VR_Knockdown_Try (e, xForward, xKind, xHand, push);
-	}
+	// (A kick is a headset's blow here: the foot's own numbers are in its strength.)
+	const bool flatShove = !foot && qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self) != 0.0f;
+	VR_Shove_React (e,
+	                {.way = xForward,
+	                 .damage = dmg,
+	                 .pause = stagger,
+	                 .push = push,
+	                 .kind = xKind,
+	                 .hand = xHand,
+	                 .source = flatShove ? ShoveSource::FlatShove : ShoveSource::Headset});
 	// vr_kd_surprise = 0;
 	G->vr_kd_surprise = 0.0f;
 	// vr_kd_stagger_far = 0;
@@ -2267,7 +2293,7 @@ void VR_Bash_Pay (Ent self, float xBoth, float xArmed)
 			t0 = t0 * qvr::flatkick::gameStaminaMul (); // (jumpkick: a jumping kick's times vr_flat_kick_jump_stamina)
 		}
 		else if (qvr::flatkick::gameFlatBlow () && qc::VR_FlatPlay (G->self))
-			t0 *= 0.5f;
+			t0 *= qvr::flatkick::flatScale (false).stamina;
 		qvr::flatkick::gameReport ().stamina = t0;
 		if (xArmed != 0.0f)
 		{
@@ -2475,7 +2501,8 @@ void VR_Bash_Deflect (Ent self, glm::vec3 xForward)
 	// vector head = VRGetHeadPos(self);
 	head = qc::VRGetHeadPos (self);
 	// entity e = findradius((mh + oh) * 0.5, 200);
-	e = bi::findradius ((mh + oh) * 0.5f, 200.0f).ofs ();
+	RadiusList inRange ((mh + oh) * 0.5f, 200.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2603,7 +2630,7 @@ void VR_Bash_Deflect (Ent self, glm::vec3 xForward)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// };
@@ -3491,7 +3518,7 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 		cost = cost * qvr::flatkick::gameStaminaMul ();
 	}
 	else if (qc::VR_FlatPlay (G->self))
-		cost *= 0.5f;
+		cost *= qvr::flatkick::flatScale (false).stamina;
 	cost = cost * xShare;
 	kickReport.missPaid = cost;
 	qc::VR_Stamina_Effort (game::self (), cost, qstr::shove);
@@ -3574,7 +3601,8 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 	int n = 0;
 	const float reach = qbi::vlen (xTo - xFrom) * 0.5f + 64.0f;
 	kickReport.weaponNear = 0;
-	for (int e = bi::findradius ((xFrom + xTo) * 0.5f, reach).ofs (); e && n < 8; e = E (e)->chain.ofs ())
+	RadiusList inRange ((xFrom + xTo) * 0.5f, reach);
+	for (int e = inRange.next (); e && n < 8; e = inRange.next ())
 	{
 		kickReport.weaponNear += (float)((int)E (e)->flags & (int)G->FL_MONSTER_) != 0.0f ? 1 : 0;
 		if (e != G->self.ofs () && E (e)->vr_ag != 0.0f && E (e)->vr_ag_prop && E (e)->health > 0.0f)
@@ -3802,9 +3830,9 @@ void VR_FlatShove (float xHand, float xBoth)
 	// The headset kick shares these base tunings. Apply the desktop balance only on its player's seat.
 	if (qc::VR_FlatPlay (self))
 	{
-		t3 *= kick ? 1.25f : 0.5f;
-		if (!kick)
-			t4 *= 1.1f;
+		const qvr::flatkick::FlatScale scale = qvr::flatkick::flatScale (kick);
+		t3 *= scale.damage;
+		t4 *= scale.push;
 	}
 	kickReport.push = t4;
 	if (kick)

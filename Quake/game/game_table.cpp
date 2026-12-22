@@ -46,7 +46,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"", nullptr, -18},
 	{"", nullptr, -19},
 	{"", nullptr, -20},
-	{"", nullptr, -22},
+	{"", nullptr, 0}, // (review1222: findradius: vr_radiuslist.h's RadiusList)
 	{"", nullptr, -23},
 	{"", nullptr, -25},
 	{"", nullptr, -26},
@@ -178,7 +178,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"isragdoll", nullptr, 0},
 	{"unseenfar", nullptr, 0},
 	{"thinkruns", nullptr, 0},
-	{"findradiusmoving", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: findradiusmoving: vr_radiuslist.h's RadiusList)
 	{"movernear", nullptr, 0},
 	{"turnrpy", nullptr, 0},
 	{"ragdollgrab", nullptr, 0},
@@ -233,7 +233,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"shapenearest", nullptr, 0},
 	{"loadportof", nullptr, 0},
 	{"modelcentre", nullptr, 0},
-	{"findcone", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: findcone, called nowhere)
 	{"tracebox", nullptr, 0},
 	{"hitmodel_target", nullptr, 0},
 	{"hitmodel_segment", nullptr, 0},
@@ -282,7 +282,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"portal_exit", nullptr, 0},
 	{"portal_turn", nullptr, 0},
 	{"portal_from_image", nullptr, 0},
-	{"findportalcone", nullptr, 0},
+	{"", nullptr, 0}, // (review1222: findportalcone: vr_radiuslist.h's RadiusList)
 	{"portal_pullimage", nullptr, 0},
 	{"portal_pulltarget", nullptr, 0},
 	{"worldtext_hsethalign", nullptr, 0},
@@ -29842,6 +29842,8 @@ static const QCppField qcpp_fields[] = {
 	{"vr_label", 4425, 2},
 	{"vr_saw_worn", 4426, 2},
 	{"vr_saw_worn_at", 4427, 2},
+	{"vr_ag_lc_from", 4428, 2},
+	{"vr_ag_lc_at", 4429, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

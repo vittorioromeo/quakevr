@@ -13,6 +13,7 @@
 #include "gview/vr_dmrules_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -1743,7 +1744,7 @@ void VR_DMT_Hands (float ask)
 	    t21, t22, t26, t29, t31, t36, t38;
 	int t20 = I (77539); // (read before written on a path: the VM's slot)
 	int t27 = I (77546); // (read before written on a path: the VM's slot)
-	int ternary, p, bot, os, g_, c, cn, ternary_77515, ternary_77516, t7, t10, t14, t23, t37;
+	int ternary, p, bot, os, g_, c, ternary_77515, ternary_77516, t7, t10, t14, t23, t37;
 	glm::vec3 spot, v0;
 	// if(vr_dmt_on != ask)
 	if (G->vr_dmt_on != ask)
@@ -2027,15 +2028,14 @@ void VR_DMT_Hands (float ask)
 			// float cleared = 0;
 			cleared = 0.0f;
 			// entity c = findradius(bot.origin, VR_DMT_REACH_CLEAR);
-			c = bi::findradius (E (bot)->origin, G->ad_SPEED_ROCSTEERDIS).ofs ();
+			RadiusList inRange (E (bot)->origin, G->ad_SPEED_ROCSTEERDIS);
+			c = inRange.next ();
 			// while(c)
 			for (;;)
 			{
 				frame.loop ();
 				if (!c)
 					break;
-				// entity cn = c.chain; // (read before the remove)
-				cn = E (c)->chain.ofs ();
 				// if(c != vr_dmt_gun && (c.handtouch == wpnthrow_handtouch || c.handtouch == BackpackTouch))
 				t18 = c != G->vr_dmt_gun.ofs ();
 				if (QI (t18))
@@ -2055,7 +2055,7 @@ void VR_DMT_Hands (float ask)
 					cleared = cleared + 1.0f;
 				}
 				// c = cn;
-				c = cn;
+				c = inRange.next ();
 			}
 			// }
 			// if(cleared > 0)

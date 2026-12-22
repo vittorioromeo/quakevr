@@ -1,8 +1,8 @@
 // vr_findradius.cpp -- QuakeC's findradius(): the edicts whose middles (origin + (mins + maxs) / 2) lie within a
-// radius, not SOLID_NOT, chained in edict order (the last edict first). Quake walks every edict for it; an edict is ~15
-// KB of fields on a big AD map, so each is a page of its own, and 2259 of them cost ~10 us a call, ~230 calls a frame
-// in AD's fights (armed humanoids: three each a frame). Here, on a map with many edicts, the area grid finds them
-// instead: docs/vr-port/archive/ROUND24.md, "findradius through the area grid".
+// radius, not SOLID_NOT, listed in edict order (the last edict first: RadiusList). Quake walks every edict for it; an
+// edict is ~15 KB of fields on a big AD map, so each is a page of its own, and 2259 of them cost ~10 us a call, ~230
+// calls a frame in AD's fights (armed humanoids: three each a frame). Here, on a map with many edicts, the area grid
+// finds them instead: docs/vr-port/archive/ROUND24.md, "findradius through the area grid".
 //
 // Exact, by construction: the grid (world.c's nodes, each keeping its edicts' boxes as they were linked) holds every
 // edict that is not SOLID_NOT and has been linked since its origin, size and solid last changed, in a box holding its
@@ -15,7 +15,7 @@
 // - SV_ClearWorld (a map, a load): every edict dirty until it is linked.
 // A search: the dirty list (dropping the clean, the free and the SOLID_NOT: an edict made solid again is marked), then
 // the grid's candidates in a box round the sphere that are not dirty; each tested exactly as the walk tests it, then
-// sorted into edict order: the walk's chain, field for field.
+// sorted into edict order: the walk's list.
 // Small maps walk (gridMinEdicts): there the walk is as quick.
 
 #include "vr_findradius.hpp"
@@ -24,6 +24,7 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "progs.h"
+#include "pr_bicore.h"
 #include "server.h"
 #include "console.h"
 #include "Zancle/Base/IsFiniteBits.hpp"
@@ -96,10 +97,14 @@ mem::Cache<Tracking> findradiusTracking{"findradius", mem::Never};
 struct Lists
 {
     za::Vector<edict_t*> candidates; // the grid's
-    za::Vector<edict_t*> found;      // the edicts the search chains
-    auto                 members()
+    za::Vector<edict_t*> found;      // the edicts the search found, in edict order
+    // What every search still being read found (RadiusList: each reads its own part, the newest on top; a search made
+    // while another's list is read is above it and gone before that one goes on), as the VM's edict offsets.
+    za::Vector<int> stack;
+    int             shared{0}; // the walks of QuakeC's own chain under way (SharedChain): searches link .chain too
+    auto            members()
     {
-        return mem::list(candidates, found);
+        return mem::list(candidates, found, stack, shared);
     }
 };
 mem::Scratch<Lists> lists{"findradius"};
@@ -341,10 +346,10 @@ void mayMoveAdd(int e)
     return !(lensq > rad);
 }
 
-// VR_FindRadiusMoving's speed for the search under way (-1: every entity found; the server's frame, one call).
+// VR_FoundList_Moving's speed for the search under way (-1: every entity found; the server's frame, one call).
 float moverSpeed = -1.f;
 
-// What the search keeps: in the radius and, for VR_FindRadiusMoving, moving at moverSpeed or more, never a player, a
+// What the search keeps: in the radius and, for VR_FoundList_Moving, moving at moverSpeed or more, never a player, a
 // monster or a pusher. The mover test runs in the search, before the grid's sort (qcpu, 2026-11-23: the armed
 // humanoids' scans found ~50 a call on the firing range, nearly all standing monsters and props, each sorted only to be
 // dropped); the same entities in the same order as testing them after.
@@ -528,9 +533,8 @@ void stats_f()
     stats.seconds0 = Sys_DoubleTime();
 }
 
-} // namespace
-
-extern "C" edict_t* VR_FindRadius(const float* org, float rad)
+// The search: lists.found, in edict order.
+void search(const float* org, float rad)
 {
     rad *= rad;
     const unsigned long long start = ticks();
@@ -601,26 +605,72 @@ extern "C" edict_t* VR_FindRadius(const float* org, float rad)
         walk(org, rad, found);
     }
 
-    edict_t* chain = qcvm->edicts;
-    for (edict_t* ent : found) // (VR_FindRadiusMoving's movers only: wanted, in the search)
-    {
-        ent->v.chain = EDICT_TO_PROG(chain);
-        chain        = ent;
-    }
     moverSpeed = -1.f;
     stats.hits += static_cast<long long>(found.size());
     stats.cycles += ticks() - start;
-    return chain;
 }
 
-// QC findradiusmoving: findradius's chain (the same entities in the same order) with only those moving at `minSpeed`
-// units/s or more (any speed for 0), never a player, a monster or a pusher: what flies (shots, thrown things, gibs).
-// The armed grunts' scans for what comes at their weapons (QC VR_AGS_Projectiles, VR_AG_WeaponStruck): their QC loops
-// see nothing on a quiet frame.
-extern "C" edict_t* VR_FindRadiusMoving(const float* org, float rad, float minSpeed)
+} // namespace
+
+int qvr::findradius::pushList(edict_t* const* found, za::SizeT count)
+{
+    const int begin = static_cast<int>(lists.stack.size());
+    for (za::SizeT i = 0; i < count; i++)
+    {
+        lists.stack.pushBack(EDICT_TO_PROG(found[i]));
+    }
+    if (lists.shared > 0)
+    {
+        edict_t* chain = qcvm->edicts;
+        for (za::SizeT i = 0; i < count; i++)
+        {
+            found[i]->v.chain = EDICT_TO_PROG(chain);
+            chain             = found[i];
+        }
+    }
+    return begin;
+}
+
+extern "C" int VR_FoundList_Near(const float* org, float rad)
+{
+    search(org, rad);
+    return findradius::pushList(lists.found.data(), lists.found.size());
+}
+
+// The same entities in the same order with only those moving at `minSpeed` units/s or more (any speed for 0), never a
+// player, a monster or a pusher: what flies (shots, thrown things, gibs). The armed grunts' scans for what comes at
+// their weapons (VR_AGS_Projectiles, VR_AG_WeaponStruck): their loops see nothing on a quiet frame.
+extern "C" int VR_FoundList_Moving(const float* org, float rad, float minSpeed)
 {
     moverSpeed = za::max(0.f, minSpeed);
-    return VR_FindRadius(org, rad);
+    return VR_FoundList_Near(org, rad);
+}
+
+extern "C" int VR_FoundList_End()
+{
+    return static_cast<int>(lists.stack.size());
+}
+
+extern "C" int VR_FoundList_At(int i)
+{
+    return lists.stack[static_cast<za::SizeT>(i)];
+}
+
+extern "C" void VR_FoundList_Drop(int begin)
+{
+    lists.stack.resize(static_cast<za::SizeT>(begin));
+}
+
+extern "C" void VR_FoundList_Share(int by)
+{
+    lists.shared += by;
+}
+
+extern "C" int VR_FindRadius_AnyMoving(const float* org, float rad, float minSpeed)
+{
+    moverSpeed = za::max(0.f, minSpeed);
+    search(org, rad);
+    return !lists.found.empty();
 }
 
 // QC movernear: whether findradiusmoving(org, rad, 0) could find anything, from the movers' lists alone (the same test
@@ -700,6 +750,8 @@ extern "C" void VR_FindRadius_Linked(edict_t* ed)
 
 extern "C" void VR_FindRadius_Reset()
 {
+    lists.stack.clear(); // (no search is being read here: what a Host_Error's jump left behind)
+    lists.shared = 0;
     if (sv.qcvm.edicts && sv.qcvm.max_edicts > 0)
     {
         resetAll(findradiusTracking);

@@ -26,6 +26,7 @@
 #include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_flatlighter.h"
 
 namespace
@@ -8599,7 +8600,8 @@ void VR_Gib_HeldFrameHand (float xHand)
 	}
 	mid = E (g_)->origin + ((E (g_)->mins + E (g_)->maxs) * 0.5f);
 	// entity e = findradius(mid, 96);
-	e = bi::findradius (mid, 96.0f).ofs ();
+	RadiusList inRange (mid, 96.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -8682,7 +8684,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// };

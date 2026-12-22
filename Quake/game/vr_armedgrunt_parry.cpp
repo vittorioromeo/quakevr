@@ -16,6 +16,7 @@
 #include "../vr/vr_flatkick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -2375,7 +2376,7 @@ void VR_AGPar_FrameQC (Ent g_)
 	float mu, guard, react, byHand, bestD, h, sp, ternary_77528, need, dNow, dWay, near__77535, dm, gh, ternary_77545,
 	    cat, chance, ternary_77557, rt, ternary_77559, ternary_77560, up, ternary_77569, ternary_77570, ternary_77571,
 	    t0, t2;
-	int near_, by, pl, ternary_77536, m, ternary_77538, gp, ternary_77561;
+	int near_, by, pl, ternary_77536, m, gp, ternary_77561;
 	glm::vec3 chest, at, hp, tip, ternary, hv, ahead, tm, ghp, gtip, ternary_77552, tl, ternary_77565, v0, v3, v4, v6, v7;
 	// if(!VR_AGPar_Guards(g))
 	t0 = qc::VR_AGPar_Guards (g_);
@@ -2611,16 +2612,9 @@ void VR_AGPar_FrameQC (Ent g_)
 	}
 	// }
 	// entity m = time - vr_melee_begun_last < 1.5 ? findradius(g.origin, 170) : world;
-	if ((G->time - G->vr_melee_begun_last) < 1.5f)
-	{
-		t1 = bi::findradius (E (g_)->origin, 170.0f).bits ();
-		ternary_77538 = QI (t1);
-	}
-	else
-	{
-		ternary_77538 = G->world.ofs ();
-	}
-	m = ternary_77538;
+	RadiusList inRange = (G->time - G->vr_melee_begun_last) < 1.5f ? RadiusList (E (g_)->origin, 170.0f)
+	                                                               : RadiusList::none ();
+	m = inRange.next ();
 	// while(m)
 	for (;;)
 	{
@@ -2697,7 +2691,7 @@ void VR_AGPar_FrameQC (Ent g_)
 				}
 			}
 		}
-		m = E (m)->chain.ofs ();
+		m = inRange.next ();
 	}
 	// }
 	// if(guard == 2 && g.vr_agg_pl && !(by && VR_AGPar_Able(g, by)))

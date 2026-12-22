@@ -25,6 +25,7 @@
 #include "vr_brushes.hpp"
 #include "vr_ladders.hpp"
 #include "vr_edictindex.hpp"
+#include "vr_findradius.hpp"
 #include "vr_goresound.hpp"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Algorithm/Unique.hpp"
@@ -348,62 +349,6 @@ void PF_shapenearest()
     out[2]     = best.z;
 }
 
-// entity(vector org, float rad, vector dir, float mincos) findcone: findradius's chain (the same entities, in the same
-// order: the last first), less those that have no model or whose drawn middle (modelcentre) is out of the cone from
-// `org` along `dir` (a unit vector) whose cosine is `mincos`, or within a unit of `org`. A little wider than that cone:
-// the caller tests each again as before (QC VR_Forcegrab_FindTarget: everything within reach of a hand, every frame;
-// a pile of props in reach was hundreds of them through QC).
-void PF_findcone()
-{
-    const float*    org = G_VECTOR(OFS_PARM0);
-    const float     rad = G_FLOAT(OFS_PARM1) * G_FLOAT(OFS_PARM1);
-    const glm::vec3 from{org[0], org[1], org[2]};
-    const float*    d = G_VECTOR(OFS_PARM2);
-    const glm::vec3 dir{d[0], d[1], d[2]};
-    const float     minCos = G_FLOAT(OFS_PARM3) - 1e-4f;
-    edict_t*        chain  = qcvm->edicts;
-    edict_t*        ent    = NEXT_EDICT(qcvm->edicts);
-    for (int i = 1; i < qcvm->num_edicts; i++, ent = NEXT_EDICT(ent))
-    {
-        if (ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT)
-        {
-            continue;
-        }
-        // (findradius's test, in its order and precision)
-        float x     = org[0] - (ent->v.origin[0] + (ent->v.mins[0] + ent->v.maxs[0]) * 0.5);
-        float lensq = x * x;
-        if (lensq > rad)
-        {
-            continue;
-        }
-        x = org[1] - (ent->v.origin[1] + (ent->v.mins[1] + ent->v.maxs[1]) * 0.5);
-        lensq += x * x;
-        if (lensq > rad)
-        {
-            continue;
-        }
-        x = org[2] - (ent->v.origin[2] + (ent->v.mins[2] + ent->v.maxs[2]) * 0.5);
-        lensq += x * x;
-        if (lensq > rad)
-        {
-            continue;
-        }
-        if (!ent->v.model || !*PR_GetString(ent->v.model))
-        {
-            continue;
-        }
-        const glm::vec3 to   = physics::modelCentre(ent) - from;
-        const float     dist = glm::length(to);
-        if (dist < 0.999f || glm::dot(to, dir) < minCos * dist)
-        {
-            continue;
-        }
-        ent->v.chain = EDICT_TO_PROG(chain);
-        chain        = ent;
-    }
-    G_INT(OFS_RETURN) = EDICT_TO_PROG(chain);
-}
-
 struct PullSearchScratch
 {
     za::Vector<glm::vec3> origins;
@@ -454,7 +399,7 @@ constexpr float forcegrabGridSlack = 128.f;
     return false;
 }
 
-// findportalcone's test of one edict (the walk's and the area grid's alike): in the cone, within range, near one of
+// listPortalCone's test of one edict (the walk's and the area grid's alike): in the cone, within range, near one of
 // the search's origins (the hand, its images through teleporters).
 [[nodiscard]] bool inPortalCone(edict_t* ent, const glm::vec3& from, float range, const glm::vec3& aim, float minCos)
 {
@@ -473,7 +418,7 @@ constexpr float forcegrabGridSlack = 128.f;
 }
 
 // The edicts the area grid links near the search's origins (every edict that can pass is linked:
-// only SOLID_NOT isn't, as VR_TouchLinks takes it), each once, in edict order (the walk's order, so the same chain).
+// only SOLID_NOT isn't, as VR_TouchLinks takes it), each once, in edict order (the walk's order, so the same list).
 // A box round each origin: the range, nearPullSearch's margin and forcegrabGridSlack.
 void gatherPortalConeCandidates(float range)
 {
@@ -496,55 +441,51 @@ void gatherPortalConeCandidates(float range)
     found.resize(static_cast<za::SizeT>(za::unique(found.data(), found.data() + found.size()) - found.data()));
 }
 
-void PF_findportalcone()
+// The edicts with a model within `range` of `from`, straight or through a teleporter's image, in the cone along `aim`
+// (a unit vector) of cosine `minCos`: a list as findradius's (its start). A little wider than that cone: the force grab
+// tests each again.
+int listPortalCone(const glm::vec3& from, float range, const glm::vec3& aim, float cosine)
 {
-    const float*    p = G_VECTOR(OFS_PARM0);
-    const glm::vec3 from{p[0], p[1], p[2]};
-    const float     range = G_FLOAT(OFS_PARM1);
-    const float*    d     = G_VECTOR(OFS_PARM2);
-    const glm::vec3 aim{d[0], d[1], d[2]};
-    const float     minCos = G_FLOAT(OFS_PARM3) - 1e-4f;
+    const float minCos = cosine - 1e-4f;
     portals::pullSearchOrigins(from, pullSearch.origins, range);
-    edict_t* chain = qcvm->edicts;
+    za::Vector<edict_t*>& found = pullSearch.found;
     // (A range that isn't a number or is below 0: nearPullSearch lets everything through; the walk, as before.)
-    // The grid's chain was checked against the walk's (vr_forcegrab_grid_verify, removed 2026-10-09): 0 differences
+    // The grid's list was checked against the walk's (vr_forcegrab_grid_verify, removed 2026-10-09): 0 differences
     // in 14,186 searches (PERF_DECISIONS.md 11); vr_prop_query_verify still compares it with the full scan.
     const bool grid = range >= 0.f && range < 1e6f;
     forcegrabGridStats.searches++;
     if (grid)
     {
         gatherPortalConeCandidates(range);
-        for (edict_t* ent : pullSearch.found)
+        za::SizeT kept = 0;
+        for (edict_t* ent : found)
         {
             forcegrabGridStats.tested++;
-            if (ent == qcvm->edicts || !inPortalCone(ent, from, range, aim, minCos))
+            if (ent != qcvm->edicts && inPortalCone(ent, from, range, aim, minCos))
             {
-                continue;
+                found[kept++] = ent;
             }
-            ent->v.chain = EDICT_TO_PROG(chain);
-            chain        = ent;
         }
+        found.resize(kept);
     }
     else
     {
+        found.clear();
         edict_t* ent = NEXT_EDICT(qcvm->edicts);
         for (int i = 1; i < qcvm->num_edicts; ++i, ent = NEXT_EDICT(ent))
         {
             forcegrabGridStats.walked++;
-            if (!inPortalCone(ent, from, range, aim, minCos))
+            if (inPortalCone(ent, from, range, aim, minCos))
             {
-                continue;
+                found.pushBack(ent);
             }
-            ent->v.chain = EDICT_TO_PROG(chain);
-            chain        = ent;
         }
     }
     if (vr_prop_query_verify.value)
     {
-        // Re-run the original full scan without the broad phase. Compare the exact
-        // chain (including order), without writing chain fields or calling QC.
-        edict_t* expected = qcvm->edicts;
-        edict_t* ent      = NEXT_EDICT(qcvm->edicts);
+        // Re-run the original full scan without the broad phase: the same list, in the same order.
+        za::SizeT expected = 0;
+        edict_t*  ent      = NEXT_EDICT(qcvm->edicts);
         for (int i = 1; i < qcvm->num_edicts; ++i, ent = NEXT_EDICT(ent))
         {
             if (ent->free || static_cast<int>(ent->v.solid) == SOLID_NOT || !ent->v.model)
@@ -557,18 +498,18 @@ void PF_findportalcone()
             {
                 continue;
             }
-            if (ent->v.chain != EDICT_TO_PROG(expected))
+            if (expected >= found.size() || found[expected] != ent)
             {
-                Sys_Error("force-grab broad phase changed chain at %d", i);
+                Sys_Error("force-grab broad phase changed the list at %d", i);
             }
-            expected = ent;
+            expected++;
         }
-        if (chain != expected)
+        if (found.size() != expected)
         {
-            Sys_Error("force-grab broad phase changed chain head");
+            Sys_Error("force-grab broad phase changed the list's length");
         }
     }
-    G_INT(OFS_RETURN) = EDICT_TO_PROG(chain);
+    return findradius::pushList(found.data(), found.size());
 }
 
 void PF_portal_pullimage()
@@ -1088,8 +1029,6 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"loadportof", PF_loadportof},
     {"drawnbounds", PF_drawnbounds},
     {"modeloffsetto", PF_modeloffsetto},
-    {"findcone", PF_findcone},
-    {"findportalcone", PF_findportalcone},
     {"portal_pullimage", PF_portal_pullimage},
     {"portal_pulltarget", PF_portal_pulltarget},
     {"forcegrabpoint", PF_forcegrabpoint},
@@ -1119,7 +1058,6 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"sightblocked", PF_sightblocked},
     {"unseenfar", PF_unseenfar},
     {"thinkruns", PF_thinkruns},
-    {"findradiusmoving", PF_findradiusmoving},
     {"movernear", PF_movernear},
     {"turnrpy", PF_turnrpy},
     {"heldshape", PF_heldshape},
@@ -1361,22 +1299,16 @@ void propQueriesTest_f()
     const float           verify = vr_prop_query_verify.value;
     vr_prop_query_verify.value   = 1.f;
     physics::testModelQueries();
-    float saved[OFS_PARM3 + 3 - OFS_PARM0];
-    ZA_MEMCPY(saved, qcvm->globals + OFS_PARM0, sizeof(saved));
     const glm::vec3 player = geom::vec(subject->v.origin);
     for (int k = 0; k < 96; k++)
     {
-        const glm::vec3 from = player + glm::vec3{float((k % 8 - 4) * 32), float((k / 8 - 6) * 32), float(k % 3 * 16)};
-        const glm::vec3 aim  = glm::normalize(glm::vec3{float(k % 3 - 1), float(k % 5 - 2), .5f});
-        progs::setVecParm(OFS_PARM0, from);
-        progs::setVecParm(OFS_PARM2, aim);
-        G_FLOAT(OFS_PARM1) = k % 4 == 0 ? 0.f : k % 4 == 1 ? 1.f : k % 4 == 2 ? 200.f : 4096.f;
-        G_FLOAT(OFS_PARM3) = k % 2 == 0 ? -1.f : .85f;
-        PF_findportalcone();
+        const glm::vec3 from  = player + glm::vec3{float((k % 8 - 4) * 32), float((k / 8 - 6) * 32), float(k % 3 * 16)};
+        const glm::vec3 aim   = glm::normalize(glm::vec3{float(k % 3 - 1), float(k % 5 - 2), .5f});
+        const float     range = k % 4 == 0 ? 0.f : k % 4 == 1 ? 1.f : k % 4 == 2 ? 200.f : 4096.f;
+        VR_FoundList_Drop(listPortalCone(from, range, aim, k % 2 == 0 ? -1.f : .85f));
     }
-    ZA_MEMCPY(qcvm->globals + OFS_PARM0, saved, sizeof(saved));
     vr_prop_query_verify.value = verify;
-    Con_Printf("prop force-grab queries: PASS 96 exact ordered-chain comparisons\n");
+    Con_Printf("prop force-grab queries: PASS 96 exact ordered-list comparisons\n");
     testkit::verdict("vr_prop_query_test", 97, 0); // (a difference stops the game, with its numbers: Sys_Error)
 }
 
@@ -1468,6 +1400,11 @@ float VR_QC_CvarHGet(float h)
 // its core; the game's bi:: wrappers (Quake/game/game_bicore.h) call the cores with no OFS_PARM stores.
 
 // makeforward: v_forward only.
+int VR_FoundList_PortalCone(const float* org, float range, const float* aim, float minCos)
+{
+    return qvr::progs::listPortalCone(qvr::geom::vec(org), range, qvr::geom::vec(aim), minCos);
+}
+
 void PFC_makeforward(const float* angles)
 {
     vec3_t a, right, up;

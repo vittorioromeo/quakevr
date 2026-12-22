@@ -17,10 +17,21 @@ extern "C"
     void  PFC_vectoangles(const float* v, float* out);
     void  PFC_traceline(const float* v1, const float* v2, float nomonsters, int ent); /* the trace_* globals */
     int   PFC_checkclient(void);
-    int   PFC_findradius(const float* org, float rad);
-    int   PFC_spawn(void);
-    void  PFC_remove(int ent);
-    int   PFC_find(int start, int field, int match);
+    /* findradius (vr/vr_findradius.cpp): what a search found is a list of its own, on a stack of the lists being read,
+       never linked through .chain. Only Quake/game/vr_radiuslist.h's RadiusList calls these. A search returns its
+       list's start and ends at VR_FoundList_End; read from the end down it is findradius's order (the last edict
+       first). */
+    int  VR_FoundList_Near(const float* org, float rad);
+    int  VR_FoundList_Moving(const float* org, float rad, float minSpeed); /* only what flies, at minSpeed or more */
+    int  VR_FoundList_PortalCone(const float* org, float range, const float* aim, float minCos); /* the force grab's */
+    int  VR_FoundList_End(void);
+    int  VR_FoundList_At(int i);
+    void VR_FoundList_Drop(int begin);
+    void VR_FoundList_Share(int by); /* SharedChain: while over 0 every search links .chain too, as QuakeC's did */
+    int  VR_FindRadius_AnyMoving(const float* org, float rad, float minSpeed); /* VR_FoundList_Moving finds something */
+    int  PFC_spawn(void);
+    void PFC_remove(int ent);
+    int  PFC_find(int start, int field, int match);
     float PFC_pointcontents(const float* p);
     int   PFC_nextent(int start);
     /* qcidiom9: the movement builtins (self is the mover, as the builtin read it) */

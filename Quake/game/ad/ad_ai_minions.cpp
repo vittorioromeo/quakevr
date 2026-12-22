@@ -9,6 +9,7 @@
 #include "gview/ad/ad_ai_minions.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -279,7 +280,8 @@ float ad_find_minionspace (glm::vec3 ad_org)
 	// ad_foundclient = ad_TRUE;
 	ad_foundclient = G->TRUE_;
 	// ad_minstuff = findradius(ad_org, ad_MONAI_RANGESUMMON);
-	ad_minstuff = bi::findradius (ad_org, G->VR_HANDGUARD_MAIN_).ofs ();
+	RadiusList inRange (ad_org, G->VR_HANDGUARD_MAIN_);
+	ad_minstuff = inRange.next ();
 	// while (ad_minstuff) {
 	for (;;)
 	{
@@ -295,7 +297,7 @@ float ad_find_minionspace (glm::vec3 ad_org)
 			ad_minstuff = G->world.ofs ();
 		}
 		// ad_minstuff = ad_minstuff.chain;
-		ad_minstuff = E (ad_minstuff)->chain.ofs ();
+		ad_minstuff = inRange.next ();
 	}
 	// }
 	// return ad_foundclient;

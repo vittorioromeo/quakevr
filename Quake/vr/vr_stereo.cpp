@@ -51,6 +51,7 @@
 #include "vr_gfxpresets.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_haze.hpp"
 #include "vr_lines.hpp"
 #include "vr_closeup.hpp"
@@ -2185,7 +2186,12 @@ extern "C" int VR_RenderView()
     fgfx::queue(hands::current());
     meleehud::queue(hands::current()); // the counter glow (vr_counter_glow)
     body::queueDebug(hands::current());
-    envmap::update(); // the weapons' reflections: a face of the cube, once for both eyes (vr_envmap.cpp)
+    seat::withLocalSeat(0, // (a headset's view is seat 0's) the reflections: a few faces of the cubes, once for both eyes
+                        [](const SeatCtx& ctx)
+    {
+        const hands::State& at = hands::current();
+        envmap::update(ctx, {at.head, (at.pos[0] + at.pos[1]) * 0.5f}, true);
+    });
 
     // The eye's image from the runtime, attached to the target framebuffer (the post-processing's, the UI's). The
     // runtime's calls are GPU scopes too: the GPU time between the eyes' own scopes (the runtime's work on this context,

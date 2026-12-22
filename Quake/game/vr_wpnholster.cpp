@@ -18,6 +18,7 @@
 #include "gview/vr_wpnholster.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_flatlighter.h"
 #include "vr_mpwpnhands.h"
 #include "console.h"
@@ -2014,7 +2015,8 @@ glm::vec3 VRThrowAssist (Ent xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 	// vector bestPos = '0 0 0';
 	bestPos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// entity e = findradius(xOrigin, range);
-	e = bi::findradius (xOrigin, range).ofs ();
+	RadiusList inRange (xOrigin, range);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2087,7 +2089,7 @@ glm::vec3 VRThrowAssist (Ent xThrower, glm::vec3 xOrigin, glm::vec3 xVel, float 
 				}
 			}
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// if(best == world)

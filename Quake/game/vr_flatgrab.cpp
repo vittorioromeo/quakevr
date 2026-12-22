@@ -12,6 +12,7 @@
 #include "gview/vr_flatgrab.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "../vr/vr_geomoddoors.hpp"
 
 namespace
@@ -568,7 +569,8 @@ Ent VR_FlatGrab_FindTarget (Ent self, glm::vec3 eye, glm::vec3 aim)
 	// vector bestPt = '0 0 0';
 	bestPt = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// for(entity e = findradius(eye, reach + 96); e; e = e.chain)
-	e = bi::findradius (eye, reach + 96.0f).ofs ();
+	RadiusList inRange (eye, reach + 96.0f);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -652,7 +654,7 @@ Ent VR_FlatGrab_FindTarget (Ent self, glm::vec3 eye, glm::vec3 aim)
 			}
 		}
 	s221370:
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// vr_flatgrab_hitpt = bestPt;
 	G->vr_flatgrab_hitpt = bestPt;
@@ -1596,7 +1598,8 @@ float VR_FlatGrab_CatchTry ()
 	// float dt = max(frametime, 0.011);
 	dt = qbi::max_ (G->frametime, 0.0109999999f);
 	// for(entity g = findradius(head, reach + 200); g; g = g.chain)
-	g_ = bi::findradius (head, reach + 200.0f).ofs ();
+	RadiusList inRange (head, reach + 200.0f);
+	g_ = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1667,7 +1670,7 @@ float VR_FlatGrab_CatchTry ()
 				// }
 			}
 		}
-		g_ = E (g_)->chain.ofs ();
+		g_ = inRange.next ();
 	}
 	// return FALSE;
 	return 0.0f;

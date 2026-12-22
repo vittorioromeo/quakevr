@@ -13427,7 +13427,8 @@ QVR_SLIDER(vr_forcegrab_leniency,
            "%.2fx",
            noExt,
            "How far off your aim a thing may be, and how far away. 0.50: precise, within 11 degrees and 5 metres. 1.00: 22 "
-           "degrees, 10 metres. 2.00: generous, 44 degrees, 20 metres.")
+           "degrees, 10 metres. 2.00: generous, 44 degrees, 20 metres. On a flat screen, off the middle of the view: 1.00 is "
+           "15 degrees, 7.5 metres.")
 QVR_TOGGLE(vr_forcegrab_bodies_block,
            "Bodies Block",
            "An enemy (or a body) between your hand and an object hides it from the force grab, as a wall does. "

@@ -69,22 +69,7 @@ extern "C"
     qboolean    ExtraMaps_IsStart(maptype_t type);
     const char* ExtraMaps_GetMessage(const filelist_item_t* item);
 
-    typedef enum
-    {
-        MODSTATUS_DOWNLOADABLE,
-        MODSTATUS_INSTALLING,
-        MODSTATUS_INSTALLED,
-    } modstatus_t;
-
-    modstatus_t Modlist_GetStatus(const filelist_item_t* item);
-    float       Modlist_GetDownloadProgress(const filelist_item_t* item);
-    double      Modlist_GetDownloadSize(const filelist_item_t* item);
-    const char* Modlist_GetFullName(const filelist_item_t* item);
-    const char* Modlist_GetDescription(const filelist_item_t* item);
-    const char* Modlist_GetAuthor(const filelist_item_t* item);
-    const char* Modlist_GetDate(const filelist_item_t* item);
-    qboolean    Modlist_StartInstalling(const filelist_item_t* item);
-    qboolean    Modlist_IsInstalling(void);
+    // QVR: was the add-on server's mods: their status, details and installing
 
     extern filelist_item_t** extralevels_sorted;
     extern int              extralevels_generation; // QVR: changes when extralevels_sorted's items are freed or rebuilt
@@ -110,8 +95,7 @@ extern "C"
     void SaveList_Rebuild(void);
     void SkyList_Rebuild(void);
 
-    void Modlist_ShutDown(void);
-
+    // QVR: was Modlist_ShutDown
 
     void M_CheckMods(void);
 

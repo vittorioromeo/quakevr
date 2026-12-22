@@ -777,13 +777,11 @@ Quake/filelist.c|demolist NativeProcess One content catalogue for the active gam
 Quake/filelist.c|extralevels NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/filelist.c|extralevels_generation NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/filelist.c|extralevels_sorted NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
-Quake/filelist.c|knownmods NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/filelist.c|maxlevelnamelen NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/filelist.c|modlist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/filelist.c|savelist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/filelist.c|skylist NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/filelist.c|map_parser NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
-Quake/filelist.c|addons NativeProcess One content catalogue for the active game directory, shared by local menus and commands.
 Quake/host_queue.c|async_queue NativeProcess One queue drained on the game thread.
 Quake/save_queue.c|saves NativeProcess A single background writer serializes local save snapshots.
 Quake/net_transport.c|room_status NativeProcess Read-only datagram driver status and main-thread display text.

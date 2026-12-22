@@ -23,7 +23,9 @@ struct qgv_vr_armedgrunt_deathgun
 	float cVR_Forcegrab_AfterFoe; // 908
 	int _909[572];
 	float cvarh_vr_ad_widowmaker_refire; // 1481
-	int _1482[1034];
+	int _1482[816];
+	float cvarh_vr_dw_lance_charge; // 2298
+	int _2299[217];
 	float cvarh_vr_flaregun_cooldown; // 2516
 	int _2517[518];
 	float cvarh_vr_nailpistol_cooldown; // 3035

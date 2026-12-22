@@ -600,6 +600,12 @@ and now reads the main hand's counter (`VR_AmmoStat`, `Quake/vr/vr_server.cpp`),
 `bash Misc/quakevr/flathud_test.sh <agent>` (counts for the shotgun, the revolver, the grunt's shotgun and dual wielding;
 the layout's pieces found in screenshots by `flathud_check.py`).
 
+**Water and weapons reflect the room, as in a headset** (`vr_water_reflections`, `vr_weapon_reflections`; Quake/vr/vr_envmap.cpp).
+`VR_FlatRenderView` brings the same cube maps up to date before the view: the water's round the water nearest the camera, the
+weapons' round the hands. In splitscreen every player has their own; the players' cubes are drawn in turn, one player a frame, so
+no frame draws more of them than one player's does, and with four tiles a tile's reflections catch up with a move in 12 (water) to
+24 frames (weapons), not in 3 to 6.
+
 **The body presses the buttons it walks into.** `Quake/vr/vr_physics.cpp` lets a flatscreen player's body do the hand
 touch it does for an untracked player, whatever `vr_body_interactions` says.
 
@@ -1654,13 +1660,16 @@ What the game decides otherwise for a flat player (QC `VR_FlatPlay`), beside wha
 - **No headbutt** (client.cpp).
 - **No shooting yourself:** `vr_selfshot` counts only with tracked hands in a headset (vr_selfshot.cpp).
 - **Force grab** (vr_wpnforcegrab.cpp): it aims by the view, `vr_forcegrab_flat_distance` (200) units far and
-  `vr_forcegrab_flat_cone` (15) degrees round the middle. The headset's `vr_forcegrab_distance` and `_cone` and the player's
-  leniency aid (`vr_forcegrab_leniency`) do not change what it finds.
+  `vr_forcegrab_flat_cone` (15) degrees round the middle, both times the player's leniency (`vr_forcegrab_leniency`), where a
+  hand has `vr_forcegrab_distance` and `_cone`. The search is the headset's (`VR_Forcegrab_FindTarget`; `fgReach` has the
+  numbers). vrtutorial's Force Grab Practice panel shows the leniency and `vr_flat_grab_preview`.
 - **The two-fisted blow** (`V` with both hands empty) does `vr_flat_overhand_2h_damage` (2) times one fist's damage: one hit
   for both fists (weapons.cpp).
-- **A shove breaks a humanoid's attack** for 0.28 s, 0.14 s when it was broken less than 1.2 s before. Zombies and monsters
-  that are not humanoids get neither this nor the pain and the pause a headset's shove gives them
-  (vr_melee_bash.cpp).
+- **A shove breaks a humanoid's attack** for 0.28 s, 0.14 s when it was broken less than 1.2 s before. The other monsters up
+  to an ogre's or a fiend's weight (`VR_FoeGrab_Size` under 2: zombies, dogs, scrags, spawns too) get what a headset's shove
+  gives them, by the flat shove's strength: their pain, and at least 0.5 s before their next attack (a headset's
+  two-handed one: 1 s). A shambler, a vore and the bosses go on. What a shove does to a monster is one function for both,
+  `VR_Shove_React` (vr_melee_bash.cpp), told its strength, its way and where it comes from.
 - **A weapon stuck in something** (vr_embedhold.cpp): a pull too slow, or an axe tugged too gently, never makes the hand let
   go: it stays on for another press. The hand always holds it by its handle, never where it happened to grip it.
 - **The chainsaw** starts by itself while it is held and has fuel, with no cord to pull (`vr_flat_saw_autostart`;
@@ -1692,15 +1701,15 @@ Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_
 Both start from the shove's base numbers, the headset's: the stamina (`vr_shove_stamina_cost`, `_cost_2h` with both hands),
 the push (`vr_shove_push_onehand`, `_twohand`, times `vr_flat_shove_push`), the damage (times `vr_flat_shove_damage`) and the
 knockdown chance (`vr_knockdown_onehand`, `_twohand`). The kick is always a two-handed one. Since 2026-12-16 (435c0dc186: quick
-shoves, heavy kicks) a flat player's blow is also multiplied by numbers fixed in the code (vr_melee_bash.cpp, vr_knockdown.cpp),
-so the kick's tunables alone do not say what it does:
+shoves, heavy kicks) a flat player's blow is also multiplied by numbers of its own (`flatkick::flatScale`; Tunables > Front
+Kick: Flat Screen and Shove: Flat Screen), as a headset's kick shares the kick's others:
 
 | Times the base | Shove | Front kick |
 |---|---|---|
-| Stamina | 0.5 | 1.5 (`vr_flat_kick_stamina`) |
-| Push | 1.1 | 1.5 (`vr_flat_kick_push`) |
-| Damage | 0.5 | 2.5 (`vr_flat_kick_damage` 2, times 1.25) |
-| Knockdown chance | 0.5 | 2 (`vr_flat_kick_knockdown` 1.75, times 2 / 1.75) |
+| Stamina | 0.5 (`vr_flat_shove_scale_stamina`) | 1.5 (`vr_flat_kick_stamina`) |
+| Push | 1.1 (`vr_flat_shove_scale_push`) | 1.5 (`vr_flat_kick_push`) |
+| Damage | 0.5 (`vr_flat_shove_scale_damage`) | 2.5 (`vr_flat_kick_damage` 2, times `vr_flat_kick_scale_damage` 1.25) |
+| Knockdown chance | 0.5 (`vr_flat_shove_scale_knockdown`) | 2 (`vr_flat_kick_knockdown` 1.75, times `vr_flat_kick_scale_knockdown` 1.1428572) |
 
 A jumping kick's stamina, push and damage are 1.2 times those (`vr_flat_kick_jump_*`).
 

@@ -5,6 +5,7 @@
 // gathering in, denser as it charges; a violet light growing with the charge (pulsing once full); a hum rising in pitch
 // and volume (vr/lance_charge.wav, looped: Misc/quakevr/make_lance_sounds.py). Let go short, they fade out over
 // vr_dw_lance_charge_fade s. On firing, a matching discharge plays beneath the lightning hit and the bolt lingers.
+// An armed humanoid's Lance (agcharge; QC VR_AG_LanceCharge) charges so too, on its prop as its arms hold it.
 // The same code for flat and VR play, yours and the other players'. vr_debug_gunfx 1 prints "lancecharge: ..." lines.
 
 #pragma once

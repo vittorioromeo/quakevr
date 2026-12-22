@@ -47,6 +47,7 @@ struct Queries
     EdictCounts (*countEdicts)();
     int (*freeSlots)();
     int (*arenaWave)();
+    bool (*arenaRuns)(); // the map runs a Survival Arena (vrarena, or any map under vr_arena or with waves of its own)
     limits::ServerUsage (*usage)();
     void (*describe)(za::String&, int seat);
     void (*benchCounts)(int& edicts, int& monsters);

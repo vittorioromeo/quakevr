@@ -11,6 +11,7 @@
 #include "gview/vr_dirparry.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -2089,7 +2090,8 @@ void VR_DRP_ShowLines (Ent pl)
 	float n, st, ternary, t0, t1;
 	int e;
 	// for(entity e = findradius(pl.origin, 300); e; e = e.chain)
-	e = bi::findradius (E (pl)->origin, 300.0f).ofs ();
+	RadiusList inRange (E (pl)->origin, 300.0f);
+	e = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -2135,7 +2137,7 @@ void VR_DRP_ShowLines (Ent pl)
 			}
 		}
 		// }
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// };
 }

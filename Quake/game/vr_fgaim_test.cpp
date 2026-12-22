@@ -7,6 +7,7 @@
 //       it and from farther back at the leniency's ends (vr_forcegrab_leniency 0.5, 1, 2; past them: held to them); the
 //       hand past a wall of the room pointing at it (the wall between: not); then room 5's floor measured: from how many
 //       of its spots the kit is in reach at the old and the new distance.
+//       On a flat screen (flatAim): the view's aim from the eyes, its cone and distance by the leniency.
 //   27, live (the mock headset): the player stood 170 units off the shelf, the main hand held up open, fingers up and
 //       the palm to the kit (where it points misses it), the aim Palm, the trigger held and the hand flicked back: the kit flies to
 //       the hand (a screenshot a third of the way). Ends on "fgaim live: N passed, M failed".
@@ -178,6 +179,19 @@ Ent aimFrom (Ent p, glm::vec3 pos, glm::vec3 rot, bool palm, float lenient = 1.0
 	return picked;
 }
 
+// VR_Forcegrab_FindTarget for a flat screen's player whose eyes are at `eye`, looking along `rot`
+Ent lookFrom (Ent p, glm::vec3 eye, glm::vec3 rot, float lenient)
+{
+	setCvar ("vr_forcegrab_leniency", lenient);
+	const glm::vec3 oldPos = p->headpos, oldRot = p->v_angle;
+	p.set (&qfields::headpos, eye);
+	p.set (&qfields::v_angle, rot);
+	const Ent picked = qc::VR_Forcegrab_FindTarget (p, mainHand);
+	p.set (&qfields::headpos, oldPos);
+	p.set (&qfields::v_angle, oldRot);
+	return picked;
+}
+
 const char* nameOf (Ent e)
 {
 	QG_VIEW& g = game::glob<QG_VIEW> ();
@@ -193,6 +207,31 @@ void checkPick (bool wantKit, Ent kit, Ent picked, const char* what)
 	            picked == kit ? "the kit taken" : "the kit not taken",
 	            nameOf (picked));
 	check ((picked == kit) == wantKit, fa.checkText);
+}
+
+// 26 on a flat screen: 200 units and 15 degrees as made (vr_forcegrab_flat_distance, _cone), times the leniency
+void flatAim (Ent self, Ent kit, glm::vec3 eye)
+{
+	const glm::vec3 centre = qc::VR_Forcegrab_Centre (kit);
+	const glm::vec3 aim = qbi::normalize (centre - eye);
+	const glm::vec3 side = qbi::normalize (glm::vec3 (aim.y, -aim.x, 0.0f));
+	const auto look = [&] (float degrees)
+	{
+		const float off = degrees * degToRad;
+		return handAngles (aim * qbi::cos (off) + side * qbi::sin (off), glm::vec3 (0.0f, 0.0f, -1.0f));
+	};
+	const glm::vec3 at = look (0.0f), off12 = look (12.0f), off22 = look (22.0f), off40 = look (40.0f);
+	const glm::vec3 nearer = centre - aim * 90.0f, farther = centre - aim * 230.0f;
+	checkPick (true, kit, lookFrom (self, eye, at, 1.0f), "looking at the kit");
+	checkPick (true, kit, lookFrom (self, eye, off12, 1.0f), "looking 12 degrees off it");
+	checkPick (false, kit, lookFrom (self, eye, off22, 1.0f), "looking 22 degrees off it");
+	checkPick (true, kit, lookFrom (self, eye, off22, 2.0f), "looking 22 degrees off it, the leniency 2");
+	checkPick (false, kit, lookFrom (self, eye, off40, 9.0f), "looking 40 degrees off it, a leniency of 9 (held to 2)");
+	checkPick (false, kit, lookFrom (self, eye, at, 0.5f), "looking at it, the leniency 0.5: out of reach");
+	checkPick (true, kit, lookFrom (self, nearer, at, 0.5f), "looking at it from 90 units, the leniency 0.5");
+	checkPick (false, kit, lookFrom (self, nearer, off12, 0.5f), "12 degrees off it from 90 units, the leniency 0.5");
+	checkPick (false, kit, lookFrom (self, farther, at, 1.0f), "looking at it from 230 units");
+	checkPick (true, kit, lookFrom (self, farther, at, 2.0f), "looking at it from 230 units, the leniency 2");
 }
 
 void mockGrip (bool closed)
@@ -263,6 +302,12 @@ void VR_FgAimTest_Run (Ent self)
 		return;
 	}
 	const FgSettings put (self);
+	if (qc::VR_FlatPlay (self) != 0.0f)
+	{
+		flatAim (self, kit, hand);
+		qc::VR_Test_Verdict ();
+		return;
+	}
 	const glm::vec3 centre = qc::VR_Forcegrab_Centre (kit);
 	const glm::vec3 aim = qbi::normalize (centre - hand);
 	const glm::vec3 worldUp (0.0f, 0.0f, 1.0f);

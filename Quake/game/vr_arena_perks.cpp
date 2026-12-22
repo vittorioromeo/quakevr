@@ -1052,6 +1052,11 @@ void VR_ARK_Offer (float xWave)
 	qc::VR_ARK_CloseOffer ();
 	// ark_offer_n = 0;
 	G->ark_offer_n = 0.0f;
+	// (a game for several players has no panel to choose on, arenacards::canOffer: no offer, and nothing said of it)
+	if (svs.maxclients != 1)
+	{
+		return;
+	}
 	// ar_mgr.ark_offer_wave = xWave;
 	G->ar_mgr.set (&qfields::ark_offer_wave, xWave);
 	// if(!VR_ARK_Opt_On())

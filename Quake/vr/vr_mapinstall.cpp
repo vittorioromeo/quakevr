@@ -600,13 +600,11 @@ struct ZipReader
            !q_strcasecmp(leaf.cStr(), "csprogs.dat") || !q_strcasecmp(leaf.cStr(), "progs.lno");
 }
 
-// The startup scripts and settings a mod's folder carries: never installed (they are not run from a package's folder,
-// and are not the game's to take).
+// The startup scripts and settings a mod's folder carries (quake.rc and every *.cfg, in any folder): never installed. A
+// mounted package's files stand before the game's own, so its vr_bindings.cfg, say, would be run in the place of ours.
 [[nodiscard]] bool startupConfig(const za::String& path)
 {
-    const za::String leaf = baseName(path);
-    return !q_strcasecmp(leaf.cStr(), "quake.rc") || !q_strcasecmp(leaf.cStr(), "autoexec.cfg") ||
-           !q_strcasecmp(leaf.cStr(), "default.cfg") || !q_strcasecmp(leaf.cStr(), "config.cfg");
+    return !q_strcasecmp(baseName(path).cStr(), "quake.rc") || endsFolded(path, ".cfg");
 }
 
 // "pak3.pak" at a package's root: 3 (the order the engine reads them in, a later one over an earlier); -1 otherwise.

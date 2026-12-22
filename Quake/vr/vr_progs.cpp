@@ -683,16 +683,17 @@ extern "C" void VR_OnProgsLoaded()
         b.arenaCards.CardsSeen    = findFunction("VR_ARK_CardsSeen");
         b.arenaCards.DebugOffer   = findFunction("VR_ARK_DebugOffer");
 
-        const auto globalFloat = [](const char* name) -> float*
+        const auto globalOf = [](const char* name, int type) -> float*
         {
             ddef_t* def = findGlobalDef(name);
-            if (!def || (def->type & ~DEF_SAVEGLOBAL) != ev_float)
+            if (!def || (def->type & ~DEF_SAVEGLOBAL) != type)
             {
                 return nullptr;
             }
 
             return &qcvm->globals[def->ofs];
         };
+        const auto globalFloat = [&](const char* name) { return globalOf(name, ev_float); };
 
         b.melee = findMeleeHistory();
 
@@ -706,6 +707,7 @@ extern "C" void VR_OnProgsLoaded()
         b.fireSpots               = globalFloat("vr_fire_spots");
         b.arenaWave               = globalFloat("ar_wave");
         b.arenaWaveAt             = globalFloat("ar_wave_at");
+        b.arenaManager            = reinterpret_cast<int*>(globalOf("ar_mgr", ev_entity));
         b.arenaPresetWaves        = globalFloat("ar_preset_n");
         b.agrHold                 = globalFloat("vr_agr_hold");
         b.arHoldRoll              = globalFloat("vr_ar_hold_roll");

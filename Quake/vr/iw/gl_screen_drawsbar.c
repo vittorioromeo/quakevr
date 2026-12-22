@@ -68,8 +68,8 @@ static void SCR_DrawSeatHud (seathud_t *hud)
 static const char *const scr_seatscopes[MAX_SPLITSEATS] = {"seat 1", "seat 2", "seat 3", "seat 4"};
 
 // One seat's pass in `tile` (SCR_DrawSeats' tiles; mixedseats' desk seat in the whole window), that seat current;
-// `was`: the seat current before (its blend is already done).
-static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
+// `was`: the seat current before (its blend is already done); `turn`: its reflections drawn this frame (VR_FlatRenderView).
+static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in, int turn)
 {
 	VR_ProfileBeginGPU (scr_seatscopes[s]);
 	{
@@ -90,7 +90,7 @@ static void SCR_DrawSeatPass (int s, int was, const vrect_t *tile_in)
 			VR_SightsApply (); // (splitopts: its iron sights' colour)
 			VR_ProfileEnd ();
 			VR_WindowViewBegin ();
-			VR_FlatRenderView ();
+			VR_FlatRenderView (s, turn);
 			VR_WaterSeatDrawn (s); // (uwseat: its view's underwater warp, for the post-process over its tile)
 			VR_WindowViewEnd ();
 			VR_FlatFeetSeatDrawn (s); // (flatfeet: its bodies as just posed, for vr_flat_feet_test)
@@ -159,14 +159,14 @@ static void SCR_DrawGapTile (void)
 
 static void SCR_DrawSeats (void)
 {
-	int was = CL_SeatIndex (), s;
+	int was = CL_SeatIndex (), s, n = 0;
 	for (s = 0; s < MAX_SPLITSEATS; s++)
 	{
 		vrect_t tile;
 		if (!CL_SeatPlays (s))
 			continue;
 		SCR_SeatRect (s, &tile);
-		SCR_DrawSeatPass (s, was, &tile);
+		SCR_DrawSeatPass (s, was, &tile, host_framecount % SCR_SeatsDrawn () == n++);
 	}
 	SCR_DrawGapTile ();
 	CL_SeatSet (was);
@@ -187,7 +187,7 @@ static void SCR_DrawDeskSeat (void)
 	vrect_t win;
 	SCR_SeatWindow (&win);
 	VR_ProfileBeginGPU ("desk view");
-	SCR_DrawSeatPass (CL_SeatDesk (), was, &win);
+	SCR_DrawSeatPass (CL_SeatDesk (), was, &win, 1);
 	VR_ProfileEnd ();
 	CL_SeatSet (was);
 	V_UpdateBlend (); // (the headset seat's again, for its 2D)

@@ -18195,6 +18195,12 @@ The user's splitscreen session and flat tutorial playthrough, four reports:
 
 Built with the source checks; not run. `tutorial_steps_test.sh` is changed to match and has not been run either.
 
+## review1222-arch: a search round a point has its own list (branch agent/review1222-arch, 2026-12-22)
+
+`findradius`, `findradiusmoving` and `findportalcone` no longer return entities linked through `.chain`: `RadiusList`
+(Quake/game/vr_radiuslist.h) holds what each search found, so a loop whose body sets off another search keeps the rest of
+its own. All loops use it; four blasts of AD and Copper walk the shared chain as in their mods (`SharedChain`). Why, what
+it guards against, and the plan for the review's other kinds of mistakes: ARCHITECTURE_GUARDS.md.
 ## gore7: particle multipliers, mist sizes, direct hits, the flow's gravity, sawn corpses (2026-12-22)
 
 - **Blood particles**: `vr_blood_amount` (Blood Amount) 0.65, was 1, now also the streams' and the gore's single drops (by
@@ -18245,3 +18251,24 @@ A player's reports on beta 11, all in VR.
 - **Open: `vr_embed_test` 13** (a sword in a knocked down body) is less steady with this: "case 8/9: stuck" missed in most
   runs, 1 in 10 without; "pulled ...: in the hand" missed in 2 of 14 runs, 0 in 10 without. Cause not found (the stab
   itself reads as a touch, before any of this code; the case before it ends sooner, perhaps by the teleport's change).
+## agcharge: the drill's hold, the Rotary Shotgun's rate, the Crystal Lance's charge (2026-12-22)
+
+His test of agdrill: the drill's hands detached and the drill oddly placed; the rotary to fire at the player's rate; the
+lance to charge as the player's.
+
+- **Drill**: its poses were the chainsaw's; the fault was the point its off hand goes to. A humanoid takes a weapon's first
+  two-handed grip: the drill's (weapons.txt slot 60 `hs1`, z -19.39 since ddfec80d6e) is in the air 16 units under the
+  handlebar, and `VR_AGP_SawReach` drew the whole drill along so that the arm reached it. `view::secondGripAt` now takes the
+  grips off the weapon's box (2 units) after those on it: the drill's third, on the bar (of all weapons only the drill's
+  first is off). The enforcer's own chainsaw off-hand row is the drill's too. The player's grips are untouched. Its rear
+  handle is within 1 unit of the chainsaw's from the hand, its bit along the same line.
+- **Rotary Shotgun**: `VR_AG_FireClass`: automatic, a shot each 0.2 s (yours) while it attacks; it was the super shotgun's
+  one an attack.
+- **Crystal Lance**: `VR_AG_LanceCharge`: it stands aiming for `vr_dw_lance_charge` (1 s) before each shot, 1.4 s after the
+  last, with the player's sparks, light, hum and discharge at its tip (QVR_SVC_LANCECHARGE with the prop; told again each
+  0.1 s, let go by the client when no longer told). Hurt, killed, disarmed or its target out of sight: it fades, no shot.
+  The same lying knocked down and for its last shots dying. With under 6 cells it is spent and reloads (it stood there
+  with a gun it could not fire).
+- **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
+  for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
+  overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.

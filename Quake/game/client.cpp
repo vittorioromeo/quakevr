@@ -4,6 +4,7 @@
 #include "vr/vr_host_status.h"
 #include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "decls/vr_arena.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/dwell.h"
@@ -31,6 +32,7 @@
 #include "gview/client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_mpwpnhands.h"
 
 namespace
@@ -2657,6 +2659,11 @@ void respawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::respawn);
 	float t0;
+	// (a co-op arena: down until the wave is cleared -- vr_arena_coop.cpp)
+	if (qc::VR_ARENA_StaysDown (game::self ()) != 0.0f)
+	{
+		return;
+	}
 	// if(VR_Checkpoint_Respawn())
 	t0 = qc::VR_Checkpoint_Respawn () != 0.0f;
 	if (QI (t0))
@@ -2815,7 +2822,8 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 	float t1;
 	int thing, t0;
 	// entity thing = findradius(org, 64);
-	thing = bi::findradius (org, 64.0f).ofs ();
+	RadiusList inRange (org, 64.0f);
+	thing = inRange.next ();
 	// while(thing)
 	for (;;)
 	{
@@ -2840,7 +2848,7 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 			return G->TRUE_;
 		}
 		// thing = thing.chain;
-		thing = E (thing)->chain.ofs ();
+		thing = inRange.next ();
 	}
 	// }
 	// return FALSE;
@@ -3782,6 +3790,8 @@ void PutClientInServer ()
 	qc::SpawnAllAmmoBoxWeapons (G->self);
 	// CU_PlayerSpawnedAt(spot); // Copper's rules: its spawn point's targets (vr_copper_bridge.qc)
 	qc::CU_PlayerSpawnedAt (game::self (), Ent (spot));
+	// (a co-op arena's run under way: with their fists, as it began -- vr_arena_coop.cpp)
+	qc::VR_ARENA_PlayerIn (game::self ());
 	// };
 }
 
@@ -6628,7 +6638,8 @@ Ent VR_Headbutt_TargetNow (Ent self, glm::vec3 xHead, glm::vec3 xDir)
 	// float bestDist = 99999;
 	bestDist = 99999.0f;
 	// entity e = findradius(xHead + xDir * 14, 30);
-	e = bi::findradius (xHead + (xDir * 14.0f), 30.0f).ofs ();
+	RadiusList inRange (xHead + (xDir * 14.0f), 30.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -6682,7 +6693,7 @@ Ent VR_Headbutt_TargetNow (Ent self, glm::vec3 xHead, glm::vec3 xDir)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return best;

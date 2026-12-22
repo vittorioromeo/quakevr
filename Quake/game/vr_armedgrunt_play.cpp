@@ -16,6 +16,7 @@
 #include "gview/vr_armedgrunt_play.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "../vr/vr_flatkick.hpp"
 
 namespace
@@ -2863,8 +2864,7 @@ float VR_AG_WeaponStruckQC (Ent g_, Ent p)
 		return 0.0f;
 	}
 	// float none = findradiusmoving(p.origin, 48 + VR_AG_LINE_REACH, 99) == world;
-	bi::findradiusmoving (E (p)->origin, 240.0f, 99.0f);
-	none = I (OFS_RETURN) == G->world.ofs ();
+	none = !RadiusList::moving (E (p)->origin, 240.0f, 99.0f).next ();
 	// if(quiet && share == 2)
 	if (quiet && (share == 2.0f))
 	{
@@ -2882,7 +2882,8 @@ float VR_AG_WeaponStruckQC (Ent g_, Ent p)
 	// vector mid = (vr_ag_wa + vr_ag_wb) * 0.5;
 	mid = (G->vr_ag_wa + G->vr_ag_wb) * 0.5f;
 	// entity e = findradiusmoving(mid, 48, 99);
-	e = bi::findradiusmoving (mid, 48.0f, 99.0f).ofs ();
+	RadiusList inRange = RadiusList::moving (mid, 48.0f, 99.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2958,7 +2959,7 @@ float VR_AG_WeaponStruckQC (Ent g_, Ent p)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return FALSE;
@@ -3772,7 +3773,7 @@ Ent VR_AG_OwnBack (Ent g_)
 	}
 	t0 = (((t0 || QF (t1)) || qc::VR_EnemyWeapons_Spared (Ent (w))) || qc::VR_AxeStick_Kept (Ent (w))) ||
 	     qc::VR_AG_Shunned (g_, Ent (w));
-	if (!QI (t0) && qc::VR_AG_Spurned (g_, Ent (w)) && E (E (w)->weaponinst)->wi_clip < 1.0f)
+	if (!QI (t0) && qc::VR_AG_Spurned (g_, Ent (w)) && E (E (w)->weaponinst)->wi_clip < qc::VR_AG_ShotRounds (Ent (w)))
 	{
 		t0 = 1.0f; // (ammosync: its own gun, thrown away empty with nothing to load it with: never taken again)
 	}

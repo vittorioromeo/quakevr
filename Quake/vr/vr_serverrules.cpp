@@ -3,6 +3,7 @@
 #include "vr_rule_catalogue.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_serverrules.hpp"
+#include "vr_servertext.hpp"
 #include "cvar_type.h"
 #include "vr_clientprefs.hpp"
 #include "vr_cvars_util.hpp"
@@ -76,6 +77,8 @@ struct ServerrulesState
     // with its default and the gameplay presets' values; no row: any finite number.
     za::Vector<float> lo;
     za::Vector<float> hi;
+    // Client: the settings the remote server's console text set, and what of it was refused.
+    servertext::State text;
 };
 ServerrulesState state;
 
@@ -435,6 +438,12 @@ void list_f()
 
 } // namespace
 
+bool isFiniteNumber(const char* s)
+{
+    double d = 0.0;
+    return isNumber(s, &d) && d >= -ZA_FLOAT_MAX && d <= ZA_FLOAT_MAX; // (not NaN)
+}
+
 bool isRule(const cvar_t* var)
 {
     return indexOf(var) >= 0;
@@ -538,6 +547,7 @@ void registerCommands()
 extern "C" void VR_ServerRulesConfigWrite(int begin)
 {
     using namespace qvr::serverrules;
+    qvr::servertext::configWrite(state.text, begin != 0);
     if ((begin != 0) == state.swapped || (begin && !state.shadowed))
     {
         return;
@@ -561,4 +571,17 @@ extern "C" void VR_ServerRulesConfigWrite(int begin)
 extern "C" void VR_ServerRulesLeft(void)
 {
     qvr::serverrules::clientLeft();
+    qvr::servertext::left(qvr::serverrules::state.text);
+}
+
+// CL_ParseStuffText, a whole line that is no server command: 1: from a server in another process, dealt with; 0: the
+// caller queues it for the console.
+extern "C" int VR_RemoteServerText(const char* text, int length)
+{
+    if (!qvr::serverrules::remote())
+    {
+        return 0;
+    }
+    qvr::servertext::fromRemote(qvr::serverrules::state.text, text, static_cast<za::SizeT>(length));
+    return 1;
 }
