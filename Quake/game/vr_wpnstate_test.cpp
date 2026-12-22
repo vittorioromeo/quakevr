@@ -119,6 +119,7 @@ enum class Step
 	Home, // let go of: until the holster has it
 	Arrive, // a teleport or a removal: a few frames
 	Loading, // a level change or a load: until the clock starts over
+	Walk, // into the gate
 	Landed,
 	Body, // the player moved off: the body stays
 };
@@ -745,6 +746,8 @@ void begin ()
 //   save      saved and loaded held in the body
 //   restart   the map restarted
 //   death     its holder dies: it stays in the body, no hand holds it
+//   gate      backwards through a real see-through teleporter (map vrteleporters, setpos a few units before one, facing
+//             away from it): not run by itself, only asked for (scratch1 26)
 // After each: the weapon there once (hands, holsters and props counted), in the hands that held it (or home), no hand
 // busy, no hold left on the body, and the body does not come along when the player moves.
 // Its state (ws.away) is kept over the level changes; it ends on
@@ -786,6 +789,7 @@ enum class Way
 	Save,
 	Restart,
 	Death,
+	Gate, // a see-through teleporter of the map's
 };
 enum class Hands
 {
@@ -816,10 +820,14 @@ constexpr Case cases[] {
     {Way::Change, Hands::Main, widSword, true},      {Way::Save, Hands::Main, widShotgun, false},
     {Way::Save, Hands::Off, widShotgun, false},      {Way::Restart, Hands::Main, widShotgun, false},
     {Way::Portal, Hands::Main, widShotgun, false},   {Way::Portal, Hands::Both, widShotgun, false},
+    {Way::Gate, Hands::Main, widShotgun, false},     {Way::Gate, Hands::Both, widShotgun, false},
 };
+constexpr int gateCases = 2; // the last ones: on their own map
+constexpr float gateWalk = 300.0f; // units a second, backwards into it
+constexpr float gateFar = 100.0f; // units gone in a frame: through it
 constexpr int caseCount = static_cast<int> (sizeof (cases) / sizeof (cases[0]));
 constexpr const char*
-    wayNames[] {"held", "called", "level", "removed", "timeout", "teleport", "portal", "change", "save", "restart", "death"};
+    wayNames[] {"held", "called", "level", "removed", "timeout", "teleport", "portal", "change", "save", "restart", "death", "gate"};
 constexpr const char* handNames[] {"the main hand", "the off hand", "both hands", "a pair"};
 
 
@@ -1003,7 +1011,7 @@ void setUp ()
 	p.set (&qfields::flags, (float)((int)p->flags | flGodNotarget));
 	p.set (&qfields::health, 100.0f);
 	p.set (&qfields::ammo_shells, 100.0f);
-	p.set (&qfields::angles, glm::vec3 (0.0f, 90.0f, 0.0f));
+	p.set (&qfields::angles, glm::vec3 (0.0f, now ().way == Way::Gate ? 270.0f : 90.0f, 0.0f)); // (a gate: behind you)
 	p.set (&qfields::fixangle, 1.0f);
 	bi::setorigin (p, ws.away.home);
 	G->vr_eh_home = ws.away.home;
@@ -1182,6 +1190,10 @@ void leave ()
 			to (Step::Arrive);
 			return;
 		}
+		case Way::Gate:
+			ws.away.body = p->origin;
+			to (Step::Walk);
+			return;
 		case Way::Change:
 			if (now ().gib)
 			{
@@ -1324,6 +1336,30 @@ void bodyFrame ()
 	nextCase ();
 }
 
+// backwards into the gate behind you, till it has carried you
+void walkFrame ()
+{
+	QCPP_VM ();
+	const Ent p (ws.away.player);
+	const float went = qbi::vlen (p->origin - ws.away.body);
+	ws.away.body = p->origin;
+	if (went > gateFar)
+	{
+		Con_Printf ("stuckaway: case %d: through the gate at frame %d, %.0f units off\n", ws.away.index, ws.away.frames, went);
+		say ("the gate carries you", true);
+		p.set (&qfields::velocity, glm::vec3 (0.0f));
+		to (Step::Arrive);
+		return;
+	}
+	// (270: the way in is +y)
+	p.set (&qfields::velocity, glm::vec3 (0.0f, gateWalk, p->velocity.z));
+	if (ws.away.frames > 72 * 3)
+	{
+		say ("the gate carries you", false);
+		nextCase ();
+	}
+}
+
 void arriveFrame ()
 {
 	QCPP_VM ();
@@ -1351,7 +1387,7 @@ void arriveFrame ()
 		checkLeft (way == Way::Removed           ? 0
 		           : now ().hands == Hands::Pair ? 2
 		                                         : 1,
-		           way == Way::Teleport || way == Way::Portal);
+		           way == Way::Teleport || way == Way::Portal || way == Way::Gate);
 	nextCase ();
 }
 
@@ -1404,7 +1440,8 @@ void begin ()
 	const int many = static_cast<int> (Cvar_VariableValue ("scratch2"));
 	const Ent p (ws.away.player);
 	ws.away.index = first >= 0 && first < caseCount ? first : 0;
-	ws.away.last = many > 0 && ws.away.index + many < caseCount ? ws.away.index + many : caseCount;
+	const int end = ws.away.index < caseCount - gateCases ? caseCount - gateCases : caseCount;
+	ws.away.last = many > 0 && ws.away.index + many < end ? ws.away.index + many : end;
 	ws.away.began = true;
 	ws.away.home = p->origin;
 	setUp ();
@@ -1476,6 +1513,9 @@ void frame ()
 			break;
 		case Step::Home:
 			homeFrame ();
+			break;
+		case Step::Walk:
+			walkFrame ();
 			break;
 		case Step::Arrive:
 			arriveFrame ();
