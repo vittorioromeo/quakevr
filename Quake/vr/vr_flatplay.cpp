@@ -888,11 +888,6 @@ struct ThrustTimes
                                    : punchBack;
 }
 
-[[nodiscard]] float ease(float k, float dt)
-{
-    return dt > 0.f ? 1.f - za::exp(-k * dt) : 1.f;
-}
-
 // `x`, never past `cap` either way: unchanged while small, bending smoothly towards it.
 [[nodiscard]] float softCap(float x, float cap)
 {
