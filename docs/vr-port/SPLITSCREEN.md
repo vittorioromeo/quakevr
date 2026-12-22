@@ -850,8 +850,13 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   `particles::truncate`, `R_ParticleTruncate`). This covers the ~20 files calling `particles::` from those handlers
   without touching each. The temporary entities' decals, material impacts and heat haze are fed once by their type and
   place (cl_tent.c's `CL_SeatDecalTE`, `CL_SeatImpactTE`, `CL_SeatHazeTE`). The per-frame emitters on shared memories
-  run once a frame (`seat::sharedFxFirst`: the blood streams, the torches' sparks and smoke per torch; smoulder, the
-  fire sources and the flames' wobble already ran once a host frame). One seat: nothing taken back.
+  run once a frame (`seat::sharedFxFirst`: the torches' sparks and smoke per torch, a lying hot blade's embers, a debris
+  chunk's fire trail; smoulder, the fire sources and the flames' wobble already ran once a host frame). One seat: nothing
+  taken back.
+- **Shared effects drawn as entities or scene lines** (rubble, the floods, blood streams, stump jets, gore strands) take
+  `runs` in `VR_SetupViewEntities`: moved in the frame's first seat's pass, drawn in every seat's. Never put such a call
+  behind `if (!sharedOnce) return;`: the later seats would not see it. An effect of the player's own (what he puts away,
+  his shocks, his hot blade, his flashes) keeps its state by seat and runs in each seat's pass.
 - **The flat visor per seat in its tile**: `visor::active` no longer off in tiles; each seat's pass renders its visor's
   panels (`VR_VisorSeatPanels`, from its last HUD's input) before its view composites them into its tile (the panels'
   images are one set, each seat's in turn); `VR_End2D` renders them only with one seat. Flat TAA stays off in tiles
