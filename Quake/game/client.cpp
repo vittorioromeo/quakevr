@@ -2794,6 +2794,8 @@ void ClientKill ()
 	// bprint(self.netname);
 	// bprint(" suicides\n");
 	game::bprint (E (G->self)->netname, qstr::suicides_nl);
+	// (QVR: respawn below follows at once, so PlayerPostThink never sees him dead: what the hands carried drops here)
+	qc::VR_Carry_Dead (game::self ());
 	// set_suicide_frame();
 	qc::set_suicide_frame (game::self ());
 	// self.modelindex = modelindex_player;
