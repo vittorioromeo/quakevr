@@ -16,6 +16,11 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::weather
 {
 struct Weather;
@@ -28,6 +33,8 @@ void draw(const weather::Weather& w);
 // Once a host frame in the rain: some of the drops near you on a liquid make a real ripple (water::addRipple), the rest
 // are the shader's rings.
 void ripples(const weather::Weather& w);
+// Whether a roof is over the player's own eyes, coming and going over a third of a second: the drops outside plainer.
+void roof(const SeatStep& own);
 void idle(); // nothing drawn this view: the counts cleared
 void release();
 

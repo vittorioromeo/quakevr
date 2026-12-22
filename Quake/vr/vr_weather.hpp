@@ -26,8 +26,9 @@
 
 namespace qvr
 {
+class SeatStep;
 class WorldStep;
-}
+} // namespace qvr
 
 namespace qvr::weather
 {
@@ -127,6 +128,7 @@ void prepare();
 void prepareLight();
 // Once a host frame: the rain map's changes, the sounds.
 void frame(const WorldStep& step);
+void frame(const SeatStep& own); // each player's: the roof over them
 // Each view, before its world is drawn: the wet look's numbers bound (uniform block 6, the rain map's unit); the gate
 // the shader reads (the frame data's ambient light's w): 0 without it.
 [[nodiscard]] float wetGate();

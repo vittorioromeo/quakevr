@@ -796,6 +796,14 @@ void bindWet()
                        static_cast<GLsizeiptr>(sizeof(b)));
 }
 
+void frame(const SeatStep& own)
+{
+    if (raining() && rainmap::ready())
+    {
+        rain::roof(own);
+    }
+}
+
 void drawTranslucent()
 {
     if (raining() && rainmap::ready())

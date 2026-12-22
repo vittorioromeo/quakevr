@@ -7848,6 +7848,7 @@ extern "C" void VR_SetupViewEntities()
     setupOwnView(pass, ctx, s);
     if (const SeatStep* own = pass.seatStep())
     {
+        weather::frame(*own);         // the roof over their eyes in the rain (vr_weather.cpp)
         lootbeams::frame(*own);       // the pillars of light over loot lying about (vr_lootbeams.cpp)
         mpavatar::addEntities(ctx);   // the other players' hands and weapons, as their clients drew them
         caldemo::addEntities();       // the calibration's demonstration figure (vr_caldemo.cpp)
