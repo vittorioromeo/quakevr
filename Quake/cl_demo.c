@@ -149,8 +149,7 @@ void CL_StopPlayback (void)
 	cls.demofilename[0] = '\0';
 	cls.state = ca_disconnected;
 	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: the playback world is no longer connected
-	if (CL_SeatIndex () == 0) // QVR
-		VR_ServerRulesLeft (); // QVR: the settings the demo's console text set: the player's own back
+	VR_ServerRulesLeft (); // QVR: the settings the demo's console text set: the player's own back
 
 	VEC_CLEAR (demo_rewind.frames);
 	VEC_CLEAR (demo_rewind.frame_events);

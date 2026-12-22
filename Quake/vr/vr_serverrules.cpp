@@ -449,9 +449,14 @@ bool isRule(const cvar_t* var)
     return indexOf(var) >= 0;
 }
 
+bool playingDemo()
+{
+    return cls.demoplayback;
+}
+
 bool remote()
 {
-    return cls.state == ca_connected && !svstatus::local().active && !cls.demoplayback;
+    return cls.state == ca_connected && !svstatus::local().active && !playingDemo();
 }
 
 bool locked(const cvar_t* var)
@@ -578,7 +583,7 @@ extern "C" void VR_ServerRulesLeft(void)
 // 0: the caller queues it for the console.
 extern "C" int VR_RemoteServerText(const char* text, int length)
 {
-    const bool demo = cls.demoplayback;
+    const bool demo = qvr::serverrules::playingDemo();
     if (!demo && !qvr::serverrules::remote())
     {
         return 0;
