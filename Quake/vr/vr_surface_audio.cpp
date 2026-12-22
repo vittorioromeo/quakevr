@@ -103,6 +103,12 @@ Material materialOfTexture(const char* texture)
     }
 }
 
+bool isWallKick(const char* name)
+{
+    constexpr char prefix[] = "vr/wallkick"; // (vr_physsound.cpp wallKickSet)
+    return name && !q_strncasecmp(name, prefix, sizeof prefix - 1);
+}
+
 // A random playback rate within vr_snd_pitch_jitter percent of 1 (the impacts: one recording less alike each time).
 float jitterPitch(za::U32& pickState)
 {

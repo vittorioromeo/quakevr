@@ -30,6 +30,7 @@
 #include "q_sound.h"
 #include "render.h"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/Strcmp.hpp"
 #include "vr_box3d.hpp"
 #include "vr_decals.hpp"
 #include "vr_flatlegsweep.hpp"
@@ -838,7 +839,8 @@ void startKickTest(int seat)
 // 3) a kick and a shove at nothing: vr_flat_blow_miss_stamina of their stamina;
 // 4) low stamina: the speed at none vr_flat_blow_tired_slow, between at half the threshold, 1 rested; the slowed kick's
 //    blow lands as the slowed leg reaches out (its frames from the press);
-// 5) a wall 30 units ahead (him moved there): the foot stops at it, a melee hit there (its sound, a dent);
+// 5) a wall 30 units ahead (him moved there): the foot stops at it, a melee hit there (its sound, the wall jump's impact
+//    alone; a dent);
 // 6) the launch (kickpush3, his words 2026-12-01: "if I kick a dog it can fly for over 7-8 meters"): back where he
 //    began, a dog and a grunt each kicked and shoved at the game's knockdown chance (seeded): each one's farthest over
 //    3 s under hitLaunchMost metres (vr_flat_shove_push 0.6, the kick's times vr_flat_kick_push);
@@ -1153,8 +1155,11 @@ void hitChecks(const TestView& input, HitTest& t)
                 k.stopGap);
             hitCheck(k.stopped && k.stopEnt == 0 && k.stopGap > -1.f && k.stopGap < radius + 3.f,
                      "the kicking foot stops at the wall");
+            Con_Printf("flat_kick_hit_test: the wall's sound: %d of a foot on %s\n", r.wallSounds, r.wallMaterial);
             hitCheck(r.struck == 1 && r.struckSound > 0 && decals > t.decalsWas,
                      "the kick on the wall is a melee hit (its sound, a dent)");
+            hitCheck(r.wallSounds == 1 && !ZA_STRCMP(r.wallMaterial, "stone"),
+                     "the kick on the stone wall is one sound, the wall jump's impact on stone");
             return;
         }
         default:

@@ -888,7 +888,7 @@ void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt)
 
 namespace
 {
-// A foot meeting the world or a brush entity at `at`: a wall jump's (`wall`: wallKick) or a stomp's on the floor.
+// A foot meeting the world or a brush entity at `at`: a wall jump's or a kick's (`wall`: wallKick) or a stomp's on the floor.
 const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played, bool wall)
 {
     played = 0;
@@ -906,10 +906,15 @@ const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& nor
                                         m->textures[s->texinfo->texnum]
                                     ? m->textures[s->texinfo->texnum]->name
                                     : "";
-    const GrabKind    kind    = grabKindOf(texture);
+    // (kicksound: its destruction mark first, materialOfTexture: a wooden door's picture is named as a metal one's.)
+    const Material madeOf = materialOfTexture(texture);
+    const GrabKind kind   = madeOf == Material::Wood    ? GrabKind::Wood
+                            : madeOf == Material::Metal ? GrabKind::Metal
+                                                        : GrabKind::Stone;
     if (wall)
     {
-        // (impacts) A wall jump's: the sole's short dull impact on a hard wall; on wood or metal its knock, lighter.
+        // (impacts) A wall jump's or a kick's: the sole's short dull impact on a hard wall; on wood or metal its knock,
+        // lighter.
         played += emit(0, 0, pick(wallKickSet, state.wallKicks), volume, 1.f, at, jitterPitch()) ? 1 : 0;
         if (kind != GrabKind::Stone)
         {
@@ -942,7 +947,7 @@ const char* footKnock(edict_t* player, const glm::vec3& at, const glm::vec3& nor
         Con_Printf("physsound: %.2f %d %s %s (%s): %s, volume %.2f, %d sounds\n",
                    qcvm->time,
                    player ? NUM_FOR_EDICT(player) : 0,
-                   wall ? "kicks off a wall of" : "stomps on a floor of",
+                   wall ? "kicks a wall of" : "stomps on a floor of",
                    texture[0] ? texture : "?",
                    wallEnt ? PR_GetString(wallEnt->v.classname) : "the world",
                    name,
@@ -981,7 +986,7 @@ const char* wallKickOff(edict_t* player, const glm::vec3& at, edict_t* target, f
     const char* name = prop ? materialName(mat) : "body";
     if (debug())
     {
-        Con_Printf("physsound: %.2f %d kicks off %d (%s): %s, volume %.2f, %d sounds\n",
+        Con_Printf("physsound: %.2f %d kicks %d (%s): %s, volume %.2f, %d sounds\n",
                    qcvm->time,
                    player ? NUM_FOR_EDICT(player) : 0,
                    NUM_FOR_EDICT(target),

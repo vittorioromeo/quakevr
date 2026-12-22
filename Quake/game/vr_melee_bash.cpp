@@ -28,6 +28,7 @@
 #include "../vr/vr_armrun.hpp"
 #include "../vr/vr_fatigue.hpp"
 #include "../vr/tunables/vr_tunables_flat.hpp"
+#include "../vr/tunables/vr_tunables_walljump.hpp"
 #include "../vr/cvars/vr_cvars_flat.hpp"
 #include "../vr/cvars/vr_cvars_misc_f.hpp"
 #include "console.h"
@@ -1927,6 +1928,48 @@ float VR_Knockdown_Surprised (Ent e, Ent by, glm::vec3 xForward)
 	return ternary;
 }
 
+// Whether a kick on `xEnt` is one on the level: the world or a brush entity (a door, a button), not a loose prop.
+static bool VR_FlatKick_OnBrush (int xEnt)
+{
+	QCPP_VM ();
+	return xEnt == G->world.ofs () ||
+	       (E (xEnt)->solid == 4.0f && !qvr::box3d::isBox3DProp (NUM_FOR_EDICT (PROG_TO_EDICT (xEnt))));
+}
+
+// kicksound (a player, 2026-12-22: "The kick sound is weird when you hit a wall": a body's soft slap over a bullet's hit,
+// a ricochet on metal): the sound of the kick's foot on what it met at `xAt` (its surface, normal `xNormal`), one blow:
+// the level (VR_FlatKick_OnBrush) the wall jump's impact on its material, from there, a little louder; a loose thing that
+// takes no damage the wall jump's off a prop (its own material); the rest (a crate, a body) a fist's hit and its layer.
+static void VR_FlatKick_Sound (int xEnt, glm::vec3 xAt, glm::vec3 xNormal)
+{
+	QCPP_VM ();
+	constexpr float overWallJump = 1.25f;
+	// Off the face: a sound right on it counts as behind the wall (vr_snd_occlusion; vr_audio.cpp outOfSolid moves only
+	// one inside), 10 dB down and dull. Under footKnock's 12 units back into the wall, which read its texture.
+	constexpr float offFace = 8.0f;
+	const glm::vec3 from = xAt + (xNormal * offFace);
+	const float volume = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_walljump_volume.value) * overWallJump);
+	qvr::flatkick::GameReport& report = qvr::flatkick::gameReport ();
+	edict_t* const ent = PROG_TO_EDICT (xEnt);
+	report.wallSounds = 0;
+	report.wallMaterial = "";
+	if (VR_FlatKick_OnBrush (xEnt))
+	{
+		edict_t* const wall = xEnt == G->world.ofs () ? nullptr : ent;
+		report.wallMaterial = qvr::physsound::wallKick (G->self.ed (), from, xNormal, wall, volume, report.wallSounds);
+		return;
+	}
+	if (E (xEnt)->takedamage == 0.0f)
+	{
+		report.wallMaterial = qvr::physsound::wallKickOff (G->self.ed (), from, ent, volume, report.wallSounds);
+		return;
+	}
+	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
+	const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, G->cVR_OffHand);
+	qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
+	qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+}
+
 // kickmelee2 (his words 2026-12-01: the kick and the jump-kick "should share the same code paths and interactions as other
 // melee attacks such as punches, but with the added effect of shoving enemies as they do now"): the kick's foot met `xEnt`
 // (a monster, a player, a crate) at `xAt` going `xFwd` for `xDmg`: a punch's hit (W_FistMelee's) with the foot for its hand
@@ -1964,12 +2007,9 @@ float VR_FlatKick_Melee (int xEnt, glm::vec3 xAt, glm::vec3 xFwd, float xDmg)
 	{
 		G->hit_nobleed = G->TRUE_;
 	}
-	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
 	if (!flatStompHit.get ()) // (stomp3: a stomp's sound is its material's, VR_FlatStomp's physsound::stomp)
 	{
-		const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, G->cVR_OffHand);
-		qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
-		qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+		VR_FlatKick_Sound (xEnt, xAt, -xFwd); // (a wall's face met going xFwd: back along it)
 	}
 	Ent (xEnt).set (&qfields::axhitme, 1.0f);
 	if (!bloodless)
@@ -3527,12 +3567,12 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 // kickhit (his words 2026-12-01: "Kicking against geometry ... should ... hit it like a melee attack (impact sound,
 // decals, etc)"; "Kicking a large prop should also count as a melee attack"): the kick's foot met `xEnt` (world, a brush
 // entity, a prop) at `xAt` (its surface, normal `xNormal`) going `xFwd`: a damageable one takes the kick's damage (a crate
-// broken, an explosive box set off) with a fist's hit on its material; the world a blunt dent (vr_decal_melee), the
-// surface's hit sound and layer and the gunshot's puff of dust, as a fist or a gun's bash on a wall (W_FistMelee, W_GunMelee).
+// broken, an explosive box set off); the world a blunt dent (vr_decal_melee) and the gunshot's puff of dust, as a fist or
+// a gun's bash on a wall (W_FistMelee, W_GunMelee); its sound VR_FlatKick_Sound's (the puff's own bullet hit is silent
+// where a foot's impact just played: vr_impacts.cpp soundedAt).
 void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 xFwd, float xDmg)
 {
 	QCPP_VM ();
-	const float chan = G->QVR_HS_RIGHT_UPPER_HOLSTER_; // (the off hand's channel: the kick's blow is the off hand's shove)
 	const glm::vec3 org = xAt - (xFwd * 4.0f);
 	if (xEnt != G->world.ofs () && E (xEnt)->takedamage != 0.0f)
 	{
@@ -3547,9 +3587,7 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 		const float size = qbi::min_ (999.0f, qbi::max_ (1.0f, qbi::rint (xDmg * 4.0f)));
 		bi::particle2 (xAt + (xNormal * 2.0f), xFwd * 7.0f, G->QVR_DECAL_MELEEMARK_, size);
 	}
-	const game::Str snd = qc::VR_Melee_HitSoundOn (game::self (), Ent (xEnt), qstr::fisthit_wav, G->cVR_OffHand);
-	qc::VR_SoundVaried (G->self, chan, Str (snd), 1.0f, G->TRUE_);
-	qc::VR_Blunt_HitLayer (G->self, chan, Ent (xEnt));
+	VR_FlatKick_Sound (xEnt, xAt, xNormal); // (before the puff: soundedAt)
 	qc::BroadcastGunshotEffect (org);
 	qvr::flatkick::gameReport ().struckSound++;
 }
@@ -3702,30 +3740,6 @@ void VR_FlatShove (float xHand, float xBoth)
 	{
 		kickReport.shoves++;
 	}
-	// float swv = clamp(cvar_hget(cvarh_vr_flat_shove_swish), 0, 1);
-	swv = qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_shove_swish), 0.0f, 1.0f);
-	// if(swv > 0)
-	if (swv > 0.0f)
-	{
-		// vr_melee_whoosh_alt = !vr_melee_whoosh_alt;
-		G->vr_melee_whoosh_alt = !G->vr_melee_whoosh_alt;
-		// VR_Swish_Play(vr_melee_whoosh_alt ? "knight/sword2.wav" : "knight/sword1.wav", VRGetHandChannel(xHand), swv,
-		if (G->vr_melee_whoosh_alt != 0.0f)
-		{
-			ternary = qstr::knight_sword2_wav.id ();
-		}
-		else
-		{
-			ternary = qstr::knight_sword1_wav.id ();
-		}
-		t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
-		// clamp(cvar_hget(cvarh_vr_flat_shove_swish_pitch), -30, 30));
-		qc::VR_Swish_Play (self,
-		                   Str (ternary),
-		                   t4,
-		                   swv,
-		                   qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_shove_swish_pitch), -30.0f, 30.0f));
-	}
 	// float m2u = VRMetersToUnits();
 	m2u = qc::VRMetersToUnits ();
 	// vector fwd = VRForwardOf('0 1 0' * self.v_viewangle_y);
@@ -3787,12 +3801,49 @@ void VR_FlatShove (float xHand, float xBoth)
 	if (kick)
 	{
 		qvr::flatkick::footPath (G->self.ed (), self->v_viewangle.y, kickReport.aimZ, lineFrom, lineTo);
-		weapons = qc::VR_FlatKick_Weapons (lineFrom, lineTo, fwd); // (kickmelee: a punch's strike on an armed enemy's weapon)
 	}
 	else
 	{
 		lineFrom = glm::vec3 (self->origin.x, self->origin.y, at.z);
 		lineTo = at + fwd * (G->VR_BLADE_FROM_AXE_ * m2u * G->vr_bash_reach_mul + 2.0f);
+	}
+	// The kick's contact (a wall, a brush, a prop's mesh) when no monster took it: a melee hit there (VR_FlatKick_Strike).
+	const qvr::flatkick::Contact
+	    contact = QI (hits)
+	                  ? qvr::flatkick::Contact {}
+	                  : qvr::flatkick::contact (G->self.ed (),
+	                                            lineFrom,
+	                                            lineTo,
+	                                            kick ? qbi::max_ (0.0f, qvr::vr_flat_kick_foot_radius.value) : 0.0f);
+	// (kicksound: a kick that meets a wall or a prop is its impact alone, no whoosh. Before the blow's sounds: a hit on a
+	// body or a weapon takes the whoosh's channel.)
+	// float swv = clamp(cvar_hget(cvarh_vr_flat_shove_swish), 0, 1);
+	swv = kick && contact.hit ? 0.0f : qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_shove_swish), 0.0f, 1.0f);
+	// if(swv > 0)
+	if (swv > 0.0f)
+	{
+		// vr_melee_whoosh_alt = !vr_melee_whoosh_alt;
+		G->vr_melee_whoosh_alt = !G->vr_melee_whoosh_alt;
+		// VR_Swish_Play(vr_melee_whoosh_alt ? "knight/sword2.wav" : "knight/sword1.wav", VRGetHandChannel(xHand), swv,
+		if (G->vr_melee_whoosh_alt != 0.0f)
+		{
+			ternary = qstr::knight_sword2_wav.id ();
+		}
+		else
+		{
+			ternary = qstr::knight_sword1_wav.id ();
+		}
+		t4 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
+		// clamp(cvar_hget(cvarh_vr_flat_shove_swish_pitch), -30, 30));
+		qc::VR_Swish_Play (self,
+		                   Str (ternary),
+		                   t4,
+		                   swv,
+		                   qc::clamp (qbi::cvar_hget (G->cvarh_vr_flat_shove_swish_pitch), -30.0f, 30.0f));
+	}
+	if (kick)
+	{
+		weapons = qc::VR_FlatKick_Weapons (lineFrom, lineTo, fwd); // (kickmelee: a punch's strike on an armed enemy's weapon)
 	}
 	// vr_bash_reach_mul = 0;
 	G->vr_bash_reach_mul = 0.0f;
@@ -3857,16 +3908,8 @@ void VR_FlatShove (float xHand, float xBoth)
 		}
 		kickReport.propNum = first;
 	}
-	// The kick's contact (a wall, a brush, a prop's mesh) when no monster took it: a melee hit there (VR_FlatKick_Strike).
 	kickReport.struck = 0;
 	kickReport.struckEnt = 0;
-	const qvr::flatkick::Contact
-	    contact = QI (hits)
-	                  ? qvr::flatkick::Contact {}
-	                  : qvr::flatkick::contact (G->self.ed (),
-	                                            lineFrom,
-	                                            lineTo,
-	                                            kick ? qbi::max_ (0.0f, qvr::vr_flat_kick_foot_radius.value) : 0.0f);
 	if (kick && contact.hit)
 	{
 		kickReport.struck = contact.prop ? 2 : 1;

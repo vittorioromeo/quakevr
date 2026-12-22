@@ -70,6 +70,10 @@ enum class HitKind : int
 // of the surface nearest it.
 void hit(HitKind kind, const glm::vec3& org);
 
+// (kicksound) A foot's impact just started at `at` (physsound::isWallKick; the server sends it before the blow's dust,
+// a TE_GUNSHOT): it is the spot's sound, so the dust's bullet hit there is silent, as a second pellet's.
+void soundedAt(const glm::vec3& at);
+
 // A beam (CL_ParseBeam) of model `model` from entity `ent`: the thunderbolt's haze where it ends on a surface.
 void beam(const qmodel_s* model, int ent, const glm::vec3& start, const glm::vec3& end);
 

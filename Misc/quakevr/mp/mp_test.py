@@ -4023,6 +4023,14 @@ def bodysync(s):
     rad = math.radians(270)
     put_at(srv, b, eb, (wall[0] - math.cos(rad) * BODYSYNC_GAP, wall[1] - math.sin(rad) * BODYSYNC_GAP, wall[2]), 270)
     s.note("A against the wall at %.0f %.0f %.0f" % tuple(wall))
+    # (kicksound) His kick at that wall as B hears it: the wall jump's impact from the wall, no bullet's hit with it.
+    b.cmd("vr_debug_sound_log 3")
+    m = b.mark()
+    kick(a)
+    b.wait(r"heardlog: .* ent 0 .*vr/wallkick", 10, m, "B hearing A's kick at the wall")
+    b.quiet(r"heardlog: .*vr/wallkick", 0.3, 5, "A's kick at the wall heard once")
+    s.check("B hears A's kick at the wall with no bullet's hit", not b.find(r"heardlog: .*vr/derived/impact", m))
+    b.cmd("vr_debug_sound_log 0")
     bodysync_case(s, a, b, ea, "walljump", bodysync_walljump(s, srv, a, ea), 3, seconds=8.0)
     a.cmd("-forward")
     # Red: no body action sent.
