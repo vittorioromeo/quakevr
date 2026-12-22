@@ -266,9 +266,13 @@ struct Rig
 {
     return seat::part<Rig>(s, seat::Part::Hands);
 }
+[[nodiscard]] seat::Seat& mySeat()
+{
+    return seat::current();
+}
 [[nodiscard]] Rig& rig()
 {
-    return rig(seat::current());
+    return rig(mySeat());
 }
 
 void resetLean()
@@ -1075,7 +1079,7 @@ void handsUpdate()
     }
 
     QVR_TRACY_CALL("hands: velocities", updateVelocities(vrActive() ? &t : nullptr));
-    QVR_TRACY_CALL("hands: flick", flick::update(rig().state));
+    QVR_TRACY_CALL("hands: flick", flick::update(mySeat(), rig().state));
     QVR_TRACY_CALL("hands: revolver twirl", revspin::update(rig().state)); // (the heavy revolver's spin: vr_revspin.cpp)
 
     // The torso's direction (vr_torso.cpp): the head's, pulled a little by the hands in front of it; with body

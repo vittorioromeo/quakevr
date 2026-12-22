@@ -188,6 +188,8 @@ enum class Part
     LighterPose, // vr_lighter_pose.cpp: this seat's chain and its draw batch
     Flashlight,  // vr_flashlight.cpp: the seat's torch (state, visible beam, cord), switched by its own key
     NailSlide,   // vr_nailslide.cpp: the slides of the nail pistols in the seat's own hands
+    Flick,       // vr_flick.cpp: the seat's hands' wrist flicks, spins and pries
+    RevSpin,     // vr_revspin.cpp: the revolver's (and pistols') spin on each of the seat's hands
     DrawBlend,   // vr_drawblend.cpp: the seat's hands' and holsters' draws eased, the guns its hands caught
     // split19: the rest of the hands' and their weapons' drawn state.
     Lighter,     // pocket lighter controls and lid animation

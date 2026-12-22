@@ -503,7 +503,7 @@ seat-index Quake/vr/vr_avatar_situp.cpp 3  # tests
 seat-index Quake/vr/vr_backend_mock.cpp 12  # the mock headset
 seat-index Quake/vr/vr_bindsetup.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_bloodprints.cpp 2  # 2 asks for this seat
-seat-index Quake/vr/vr_cellcord.cpp 3  # 3 asks for this seat
+seat-index Quake/vr/vr_cellcord.cpp 1  # 3 asks for this seat
 seat-index Quake/vr/vr_client.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_clientprefs.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_climb_view.cpp 2  # 2 asks for this seat
@@ -530,7 +530,6 @@ seat-index Quake/vr/vr_flatpress.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_flatsight.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_flatsweep.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_flattp.cpp 8  # 8 asks for this seat
-seat-index Quake/vr/vr_flick.cpp 6  # 8 asks for this seat
 seat-index Quake/vr/vr_flycam.cpp 2  # 2 asks for this seat
 seat-index Quake/vr/vr_gadgetlock.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_geomod_net.cpp 1  # 1 asks for this seat
@@ -568,7 +567,7 @@ seat-index Quake/vr/vr_seated.cpp 5  # 5 asks for this seat
 seat-index Quake/vr/vr_seatmixed_test.cpp 3  # tests
 seat-index Quake/vr/vr_seatplay.cpp 3  # 3 asks for this seat
 seat-index Quake/vr/vr_seatrender.cpp 2  # 2 asks for this seat
-seat-index Quake/vr/vr_shock.cpp 9  # 10 asks for this seat
+seat-index Quake/vr/vr_shock.cpp 6  # 10 asks for this seat
 seat-index Quake/vr/vr_shootlights_client.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_sights.cpp 1  # 1 asks for this seat
 seat-index Quake/vr/vr_temporal.cpp 1  # 1 asks for this seat

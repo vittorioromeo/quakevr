@@ -73,6 +73,7 @@ void clientPartsImpl(int bits, bool clear)
         flamewobble::clear();
         weaponfx::clear();
         shock::clear();
+        seat::forEachLocalSeat(shock::clearOwn);
         ZA_MEMSET(cl_dlights, 0, sizeof(cl_dlights));
     }
     if (!(bits & (Decals | Wounds | Effects | Fires)))

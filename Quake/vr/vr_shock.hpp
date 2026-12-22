@@ -15,6 +15,13 @@
 
 namespace qvr
 {
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
 class SeatStep;
 class WorldStep;
 } // namespace qvr
@@ -54,7 +61,7 @@ enum Kind : int
 [[nodiscard]] bool sameBody(const qmodel_s* a, const qmodel_s* b);
 
 // QVR_SVC_SHOCK.
-void parse();
+void parse(const SeatCtx& ctx);
 
 // Once per frame, from the view setup: the effects due drawn, the screen flash set; a crackling gun's hand buzzed.
 void frame(const SeatStep& own, const WorldStep* world, const hands::State& s);
@@ -78,7 +85,8 @@ void otherArmArcs(const glm::vec3 wrist[2], const glm::vec3 along[2], unsigned s
 void projectileArcs(int ent, const glm::vec3& at, const glm::vec3& along);
 
 // Forgets them all (a new map, a disconnect).
-void clear();
+void clear();                      // the arcs all see
+void clearOwn(const SeatCtx& ctx); // and that player's own shock, buzzes and beams
 
 // How many times electrified water (KindSurface) has been drawn so far, a frame each (QC watershockdrawn).
 [[nodiscard]] int surfaceDrawCount();

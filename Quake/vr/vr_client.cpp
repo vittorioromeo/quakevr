@@ -530,11 +530,11 @@ void setVrBits(const SeatCtx& ctx, VrMove& move, const hands::State& hs)
     // (Not with the other hand on its barrel or anywhere on it: flick::allowed.)
     // (The super shotgun pried open or lifted shut with both hands on it: the other hand's bit, the front one's, so
     // that the server tells it from a flick: flick::pried; QC vr_reload.qc VR_Reload_SsgFrame.)
-    set(((handButtons(HAND_OFF).flickReload || flick::flicking(HAND_OFF)) && flick::allowed(HAND_OFF)) ||
-            flick::pried(HAND_MAIN),
+    set(((handButtons(HAND_OFF).flickReload || flick::flicking(ctx, HAND_OFF)) && flick::allowed(HAND_OFF)) ||
+            flick::pried(ctx, HAND_MAIN),
         VRBITS0_OFFHAND_RELOADFLICKING);
-    set(((handButtons(HAND_MAIN).flickReload || flick::flicking(HAND_MAIN)) && flick::allowed(HAND_MAIN)) ||
-            flick::pried(HAND_OFF),
+    set(((handButtons(HAND_MAIN).flickReload || flick::flicking(ctx, HAND_MAIN)) && flick::allowed(HAND_MAIN)) ||
+            flick::pried(ctx, HAND_OFF),
         VRBITS0_MAINHAND_RELOADFLICKING);
     set(twohand::aiming(), VRBITS0_2H_AIMING);
     set(teleport::update(ctx, hs, move.teleportTarget), VRBITS0_TELEPORTING);
@@ -1749,10 +1749,10 @@ extern "C" int VR_ParseServerMessage(int cmd)
             tips::clientParse(subcmd);
             break;
         case QVR_SVC_EJECT:
-            shells::parseEject();
+            shells::parseEject(moveSeat());
             break;
         case QVR_SVC_EJECTOTHER:
-            shells::parseEjectOther();
+            shells::parseEjectOther(moveSeat());
             break; // (another player's: syncfix2)
         case QVR_SVC_WOUND:
             wounds::parseEvent();
@@ -1828,7 +1828,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
             rope::parseCorners();
             break;
         case QVR_SVC_SHOCK:
-            shock::parse();
+            shock::parse(moveSeat());
             break;
         case QVR_SVC_FIRED:
             weaponfx::parseFired();

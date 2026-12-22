@@ -15,6 +15,13 @@
 
 namespace qvr
 {
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
+class SeatCtx;
 class SeatStep;
 class WorldStep;
 } // namespace qvr
@@ -23,9 +30,9 @@ namespace qvr::shells
 {
 
 // QVR_SVC_EJECT: casings out of a hand's weapon, now or after a delay.
-void parseEject();
+void parseEject(const SeatCtx& ctx);
 // QVR_SVC_EJECTOTHER: another player's casings out of his copy's weapon (syncfix2: mpavatar::drawnWeapon).
-void parseEjectOther();
+void parseEjectOther(const SeatCtx& ctx);
 
 // A drawn frame, from the view set-up. Each seat's: its weapons' ejection ports followed (their speed goes into the
 // casings) and what is due thrown out; then all the casings moved; then drawn into each seat's scene.

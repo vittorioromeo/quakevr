@@ -7467,7 +7467,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
     }
     {
         QVR_PROFILE("view cords chains");
-        cellcord::setupView(s); // the cell cords, from the laser cannon and the hammers to the pouch (vr_cellcord.cpp)
+        cellcord::setupView(ctx, s); // the cell cords, from the laser cannon and the hammers to the pouch (vr_cellcord.cpp)
         adtank::TankPose tanks[2]{};
         adtank::setupView(s, tanks);
         for (int i = 0; i < 2; i++)
