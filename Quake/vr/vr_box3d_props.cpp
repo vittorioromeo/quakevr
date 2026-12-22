@@ -1323,16 +1323,21 @@ void prebuildPropHulls(const za::Vector<za::U8>& carried)
     for (int num = walk ? svs.maxclients + 1 : VR_EdictIndex_NextModel(svs.maxclients); num > 0 && num < qcvm->num_edicts;
          num = walk ? num + 1 : VR_EdictIndex_NextModel(num))
     {
-        edict_t* ent = EDICT_NUM(num);
-        if (ent->free || (num < static_cast<int>(world->slots.size()) && world->slots[num].kind != Kind::None) ||
+        // (what the slot says before the entity is read: a cache miss each, for most of a big map's)
+        if ((num < static_cast<int>(world->slots.size()) && world->slots[num].kind != Kind::None) ||
             (num < static_cast<int>(carried.size()) && carried[num]))
         {
             continue;
         }
-        qmodel_t* model    = modelOf(ent);
+        edict_t*  ent      = EDICT_NUM(num);
         const int movetype = static_cast<int>(ent->v.movetype);
-        if (!model || (model->type != mod_alias && model->type != mod_brush) || isChunk(model) || !isRigid(ent) ||
-            (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE) || (!toolRecords.pinned.empty() && toolPinned(num)))
+        if (ent->free || (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE) || !isRigid(ent))
+        {
+            continue;
+        }
+        qmodel_t* model = modelOf(ent);
+        if (!model || (model->type != mod_alias && model->type != mod_brush) || isChunk(model) ||
+            (!toolRecords.pinned.empty() && toolPinned(num)))
         {
             continue;
         }

@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // sv_main.c -- server main program
 
 // QVR BEGIN: includes (the quakedef.h split: this file's own)
+#include "vr/iw/pr_extfields.h" // QVR
 #include "q_version.h"
 #include "q_defs.h"
 #include <stdio.h>
@@ -993,7 +994,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 
 		//johnfitz -- alpha
 		// TODO: find a cleaner place to put this code
-		val = GetEdictFieldValueByName(ent, "alpha");
+		val = GetEdictAlpha (ent); // QVR: not found by name each time
 		if (val)
 			ent->alpha = ENTALPHA_ENCODE(val->_float);
 
@@ -1002,7 +1003,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 			continue;
 		//johnfitz
 
-		val = GetEdictFieldValueByName(ent, "scale");
+		val = GetEdictScale (ent); // QVR: likewise
 		if (val)
 			ent->scale = ENTSCALE_ENCODE(val->_float);
 		else

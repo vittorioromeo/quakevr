@@ -57,6 +57,7 @@
 #include "Zancle/Vocabulary/Span.hpp"
 #include "vr_zancle.hpp"
 #include "vr_api_core.h"
+#include "vr_api_runtime.h" // (VR_OnMainThread)
 
 namespace qvr
 {
@@ -106,6 +107,17 @@ struct WeaponSettings
 
     int fistCache = -2;
 
+    // slotForName's and keyByName's last answers (main thread), by the name's hash: the armed monsters ask ~10 times
+    // each a frame. A slot's holds for the settings' generation it was found in.
+    struct FoundSlot
+    {
+        char     name[64]{};
+        unsigned generation = 0;
+        int      slot       = -1;
+    };
+    za::Array<FoundSlot, 64> foundSlots{};
+    za::Array<Key, 256>      foundKeys{}; // (checked by the key's own name)
+
     // The inherited slots' defaults before 48 (weapons.txt's, but vr_weapons_before48.inc's where they changed in 48):
     // a config's value that is still one of these was a placeholder that gave way to the parent's.
     za::Array<const char*, numUninherited * numKeys> oldDefaults{};
@@ -128,6 +140,16 @@ constexpr NamedValue namedValues[] = {
 [[nodiscard]] cvar_t& cvarAt(int slot, Key key)
 {
     return config.slots.at(slot, key);
+}
+
+[[nodiscard]] unsigned nameHash(const char* name) // (FNV-1a)
+{
+    unsigned hash = 2166136261u;
+    for (; *name; ++name)
+    {
+        hash = (hash ^ static_cast<unsigned char>(*name)) * 16777619u;
+    }
+    return hash;
 }
 
 // The recoil settings before vr_wofs_version 74 (OldRecoil; archive/ROUND23.md, "Recoil in cm, degrees and seconds"): each
@@ -2379,22 +2401,52 @@ int slotForName(const char* name)
         return -1;
     }
     migrate();
-    for (int slot = 0; slot < numSlots; slot++)
+    const auto find = [&]
     {
-        if (namesModel(cvarAt(slot, Key::ID).string, name))
+        for (int slot = 0; slot < numSlots; slot++)
         {
-            return slot;
+            if (namesModel(cvarAt(slot, Key::ID).string, name))
+            {
+                return slot;
+            }
         }
+        return -1;
+    };
+    if (!VR_OnMainThread())
+    {
+        return find();
     }
-    return -1;
+    WeaponSettings::FoundSlot& found = config.foundSlots[nameHash(name) % config.foundSlots.size()];
+    if (found.generation == config.generation && !ZA_STRCMP(found.name, name))
+    {
+        return found.slot;
+    }
+    const int slot = find();
+    if (ZA_STRLEN(name) < sizeof(found.name))
+    {
+        q_strlcpy(found.name, name, sizeof(found.name));
+        found.generation = config.generation;
+        found.slot       = slot;
+    }
+    return slot;
 }
 
 Key keyByName(const char* name)
 {
+    const bool main  = VR_OnMainThread() != 0;
+    Key&       found = config.foundKeys[nameHash(name) % config.foundKeys.size()];
+    if (main && !ZA_STRCMP(keyNames[static_cast<int>(found)], name))
+    {
+        return found;
+    }
     for (int key = 0; key < numKeys; key++)
     {
         if (!ZA_STRCMP(keyNames[key], name))
         {
+            if (main)
+            {
+                found = static_cast<Key>(key);
+            }
             return static_cast<Key>(key);
         }
     }

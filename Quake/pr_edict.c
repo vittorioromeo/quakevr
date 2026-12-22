@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // sv_edict.c -- entity dictionary
 
 // QVR BEGIN: includes (the quakedef.h split: this file's own)
+#include "vr/iw/pr_extfields.h" // QVR
 #include "q_stdinc.h" /* (the C library its included pieces call) */
 #include <stdio.h>
 #include <stdlib.h>
@@ -501,6 +502,13 @@ eval_t *GetEdictFieldValueByName(edict_t *ed, const char *name)
 {
 	return GetEdictFieldValue(ed, ED_FindFieldOffset(name));
 }
+
+// QVR BEGIN: GetEdictFieldValueByName of the fields the server asks of every entity every frame, their places known
+// since the progs were loaded (extfields) instead of found by name each time
+eval_t *GetEdictAlpha (edict_t *ed) { return GetEdictFieldValue (ed, qcvm->extfields.alpha); }
+eval_t *GetEdictScale (edict_t *ed) { return GetEdictFieldValue (ed, qcvm->extfields.scale); }
+eval_t *GetEdictGravity (edict_t *ed) { return GetEdictFieldValue (ed, qcvm->extfields.gravity); }
+// QVR END
 
 /*
 ============
@@ -2734,6 +2742,10 @@ void PR_ClearEngineString (int num)
 int PR_SetEngineString (const char *s)
 {
 	int		i;
+	// QVR BEGIN: by the pointer's hash, the slot last found for it (any VM's: always checked against the VM's own table)
+	static int	hints[256];
+	int		*hint = &hints[((uint32_t)(uintptr_t)s * 2654435761u) >> 24];
+	// QVR END
 
 	if (!s)
 		return 0;
@@ -2744,15 +2756,21 @@ int PR_SetEngineString (const char *s)
 	if (s >= qcvm->strings && s <= qcvm->strings + qcvm->stringssize - 2)
 		return (int)(s - qcvm->strings);
 #endif
+	// QVR BEGIN: the slot this pointer had last, if it still has it (a pointer has one slot): the search below walked
+	// thousands of slots for every weapon setting the game's code asks by name (6% of a frame in ad_sepulcher, Quest)
+	if (*hint < qcvm->numknownstrings && qcvm->knownstrings[*hint] == s)
+		return -1 - *hint;
+	// QVR END
 	for (i = 0; i < qcvm->numknownstrings; i++)
 	{
 		if (qcvm->knownstrings[i] == s)
-			return -1 - i;
+			return -1 - (*hint = i); // QVR: remembered
 	}
 	// new unknown engine string
 	//Con_DPrintf ("PR_SetEngineString: new engine string %p\n", s);
 	i = PR_AllocStringSlot ();
 	qcvm->knownstrings[i] = s;
+	*hint = i; // QVR
 	if (qcvm == &sv.qcvm)
 		VR_EdictIndex_StringSlot (i, 0); // QVR: an engine pointer: its text may change
 	return -1 - i;

@@ -380,6 +380,42 @@ struct BoneIndices
     int first{-1}, last{-1};
 };
 
+// ModelMetadata's facts by lists of words.
+constexpr const char* runeNames[] = {"/end1.mdl", "/end2.mdl", "/end3.mdl", "/end4.mdl"};
+constexpr const char* powerupNames[] =
+    {"/quaddama.mdl", "/invulner.mdl", "/invisibl.mdl", "/suit.mdl", "/empathy.mdl", "/wetsuit.mdl", "/horn.mdl", "/sphere.mdl"};
+constexpr const char* pieceNames[] = {"/gib", "/h_", "zom_gib"};
+constexpr const char* bodyNames[] =
+    {"/soldier",
+     "/dog",
+     "/ogre",
+     "/knight",
+     "/hknight",
+     "/demon",
+     "/shambler",
+     "/wizard",
+     "/zombie",
+     "/enforcer",
+     "/fish",
+     "/shalrath",
+     "/player",
+     "/mon_",
+     "/grunt",
+     "/army"};
+
+template <za::SizeT N>
+[[nodiscard]] bool nameHasAny(const char* name, const char* const (&words)[N])
+{
+    for (const char* word : words)
+    {
+        if (ZA_STRSTR(name, word))
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
 struct CachedModel
 {
     ModelMetadata info;
@@ -395,16 +431,33 @@ za::SizeT heldBytes(const CachedModel& model)
 struct Models
 {
     ankerl::unordered_dense::map<const qmodel_t*, za::UniquePtr<CachedModel>> models;
-    auto                                                                      members()
+    // The models last asked for, by their address (recentSlots, a power of two): ~30 questions an entity a frame.
+    struct Recent
     {
-        return mem::list(models);
+        const qmodel_t* model{nullptr};
+        CachedModel*    memo{nullptr}; // (models' own: stable until it is cleared, this with it)
+    };
+    za::Vector<Recent> recent;
+    auto               members()
+    {
+        return mem::list(models, recent);
     }
 };
+constexpr za::SizeT     recentSlots = 1024;
 mem::AssetCache<Models> cache{"model metadata", mem::MapChange | mem::ModelReload};
 const ModelMetadata     empty{};
 
 CachedModel& cached(const qmodel_t* model)
 {
+    if (cache.recent.size() != recentSlots)
+    {
+        cache.recent.resize(recentSlots);
+    }
+    Models::Recent& recent = cache.recent[(reinterpret_cast<za::UIntPtrT>(model) / sizeof(qmodel_t)) & (recentSlots - 1)];
+    if (recent.model == model && recent.memo->ready) // (changed() empties a memo in its place)
+    {
+        return *recent.memo;
+    }
     CachedModel& memo = qza::stableAt<CachedModel>(cache.models, model);
     if (!memo.ready)
     {
@@ -412,6 +465,7 @@ CachedModel& cached(const qmodel_t* model)
         memo.alias = aliasCategory(fileOf(model->name));
         memo.ready = true;
     }
+    recent = {model, &memo};
     return memo;
 }
 } // namespace
@@ -448,6 +502,10 @@ ModelMetadata describePath(const char* name)
         return result;
     }
     result.id            = identifyPath(name);
+    result.rune          = nameHasAny(name, runeNames);
+    result.powerup       = nameHasAny(name, powerupNames);
+    result.fleshPiece    = nameHasAny(name, pieceNames);
+    result.fleshBody     = !result.fleshPiece && nameHasAny(name, bodyNames);
     name                 = packPathOf(name);
     const char*     file = fileOf(name);
     const za::SizeT n    = ZA_STRLEN(name);
