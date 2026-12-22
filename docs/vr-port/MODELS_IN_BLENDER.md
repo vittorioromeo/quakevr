@@ -1,7 +1,7 @@
 # Editing the body, the weapons, the gadget, the flashlight and the other models in Blender
 
-You can open these models in Blender, change their shape and their skins, save them, and see them in the game
-without a restart:
+A current guide for artists; the workflow in short is in [BLENDER_WORKFLOW.md](BLENDER_WORKFLOW.md). You can open these
+models in Blender, change their shape and their skins, save them, and see them in the game without a restart:
 
 | Model | Files in `quakevr/progs` |
 |---|---|
@@ -11,7 +11,7 @@ without a restart:
 | The wrist gadget | `vrgadget.mdl` (the casing) and `vrgadget_strap.mdl` (a strap) |
 | The flashlight, the holster, the pauldrons, the spent shell, the ammo button... | every other `.mdl`: see [the table](#the-flashlight-and-the-other-models) |
 
-The hand's guide: [HANDS_IN_BLENDER.md](HANDS_IN_BLENDER.md) (the same add-on). The workflow in short: [BLENDER_WORKFLOW.md](BLENDER_WORKFLOW.md).
+The hand's guide: [HANDS_IN_BLENDER.md](HANDS_IN_BLENDER.md) (the same add-on).
 
 The rules, in short:
 
@@ -328,10 +328,10 @@ One unit is one Quake unit (a metre is 26.25 units). The feet are at z = 0, the 
 
 ### The three builds
 
-The builds (Body > Build in the game, `vr_body_build`) are meshes with the same vertices, triangles, UVs and weights,
-more or less muscular: `vrbody_lean`, `vrbody` (athletic), `vrbody_brawny` and `vrbody_fem`. In the source .blend
-they are **shape keys** of the one mesh: the basis is `vrbody`, and `vrbody_lean`, `vrbody_brawny`, `vrbody_fem` are
-the others (Object Data > Shape Keys).
+The builds (Options > Player Appearance > Body Shape, `vr_body_build`) are meshes with the same vertices, triangles, UVs
+and weights, more or less muscular: `vrbody_lean`, `vrbody` (athletic), `vrbody_brawny` and `vrbody_fem`. In the source
+.blend they are **shape keys** of the one mesh: the basis is `vrbody`, and `vrbody_lean`, `vrbody_brawny`, `vrbody_fem`
+are the others (Object Data > Shape Keys).
 
 - **Edit the basis** (`vrbody` selected in the shape keys, Edit Mode): Blender moves each vertex by as much in the
   other builds. Weights, UVs and added or deleted geometry are shared by all of them. The export writes the four.
@@ -340,13 +340,14 @@ the others (Object Data > Shape Keys).
 - Without the source (a body imported with Every Build off): tick **The Other Builds Too** on export to carry each
   moved vertex into the other builds' files by as much, as before.
 
-**Bare forearms** (Body > Bracers off, `vr_body_bracers 0`) are three more files, `vrbody_bare`, `vrbody_lean_bare` and
-`vrbody_brawny_bare` (`make_vrbody.py` writes them; it leaves the edited skins alone with `--keep-edited`). They differ
-from the builds only in the forearms: no bracer, the skin running on to the wrist and over the base of the hand,
-fitted round the jointed hand (`hand_rig.md5mesh`, sliced at its wrist). They use the same skins (the arm's block, its
-rows down to the wrist). Edits to the hand's wrist need `make_vrbody.py --keep-edited` run again, so that the arm's
-end fits it; it prints the wrist's colour and size the engine uses (`vr_view.cpp`'s `bareTint`, `vr_avatar.cpp`'s
-`forearmGirth`): repainting the arm's skin round the wrist or the hand changes the colour, so copy the new numbers.
+**Bare forearms** (Options > Player Appearance > Bracers off, `vr_body_bracers 0`) are three more files, `vrbody_bare`,
+`vrbody_lean_bare` and `vrbody_brawny_bare` (`make_vrbody.py` writes them; it leaves the edited skins alone with
+`--keep-edited`). They differ from the builds only in the forearms: no bracer, the skin running on to the wrist and over
+the base of the hand, fitted round the jointed hand (`hand_rig.md5mesh`, sliced at its wrist). They use the same skins
+(the arm's block, its rows down to the wrist). Edits to the hand's wrist need `make_vrbody.py --keep-edited` run again,
+so that the arm's end fits it; it prints the wrist's colour and size the engine uses (`vr_view.cpp`'s `bareTint`,
+`vr_avatar.cpp`'s `forearmGirth`): repainting the arm's skin round the wrist or the hand changes the colour, so copy the
+new numbers.
 
 ### The skins
 
@@ -652,7 +653,7 @@ For every weapon the `.blend` is the source and the shipped files are made from 
 
 | File | What |
 |---|---|
-| `v_shot.blend` (300 KB, compressed) | The model (as Import gives it: frame 0 the mesh, every other frame a shape key named as QuakeC's `$frame` lines, in their order), its anchors and hotspots as empties, the rivets (vertex group `rivets`), which faces are the auto pump's moving fore-end (face attribute `qvr_part`: 1 the pump, 0 the gun without it) |
+| `v_shot.blend` (300 KB, compressed) | The model (as Import gives it: frame 0 the mesh, every other frame a shape key named as the game code's frames, in their order), its anchors and hotspots as empties, the rivets (vertex group `rivets`), which faces are the auto pump's moving fore-end (face attribute `qvr_part`: 1 the pump, 0 the gun without it) |
 | `v_shot_skin0.png` (85 KB) | The skin, in Quake's palette colours. Paint it here or in any editor. |
 | `v_shot_relief.png` (2 KB) | The relief the normal map is baked from (grey: 128 flat, one level a height step; gunlooks.py's wood grain, rust pits and panel lines). |
 
@@ -669,9 +670,9 @@ For every weapon the `.blend` is the source and the shipped files are made from 
 - **New animations:** add an armature and an Armature modifier on the model (weight the vertices to its bones), make an
   action, and give the action a custom property `qvr_frames` with a name (`pumpalt`, at most 12 letters). The export
   bakes it to frames after the model's own, one a scene frame over the action's range (`pumpalt1`, `pumpalt2`...;
-  the shotgun's are 9 on). The model's own frames stay shape keys: QuakeC plays them by number. To see new frames in
-  the game: the Debug menu's Hold the Weapon Frame (`vr_debug_weapon_frame 11`); QuakeC plays them once its `$frame` lines and
-  a `player_*` sequence name them.
+  the shotgun's are 9 on). The model's own frames stay shape keys: the game code plays them by number. To see new frames
+  in the game: Debug > Tests > Hold the Weapon Frame (`vr_debug_weapon_frame 11`); the game plays them once a `player_*`
+  sequence in the game code uses their numbers.
 
 **The loop: edit, Ctrl+S, look.** With the game running, open `v_shot.blend` in Blender, edit, and press **Ctrl+S**.
 Saving exports it (Export on Save, the panel's top box: on by default): a background Blender runs the export below on
@@ -787,7 +788,7 @@ Every other `.mdl` the game ships in `quakevr/progs` has a source .blend too, ma
 edited the same way: open `Misc/quakevr/src_models/blend/<model>/<model>.blend`, edit, **Ctrl+S**, look in the game (the
 game reads any loaded model again when its file changes). An untouched export writes the shipped files byte for byte
 (checked for all 96 sources, 101 files and their normal maps and full-colour skins). What each model's export must keep
-(the points the game's code holds, the frames QuakeC numbers) is the table in
+(the points the game's code holds, the frames the game code numbers) is the table in
 [The flashlight and the other models](#the-flashlight-and-the-other-models).
 
 | Group | Sources (`src_models/blend/<model>/`) | Was made by (now retired for these files) |

@@ -1,8 +1,11 @@
 # Real-time shadows and dynamic lights
 
-The second step of [archive/GRAPHICS.md](archive/GRAPHICS.md): shadows from dynamic lights, shadows of moving things from the map's
-lights, and dynamic lights on models per pixel. Every piece can be turned off or tuned (Advanced > Graphical
-Settings > Lights and Shadows, or the cvars below), with presets from "Off (Quake)" to "Ultra".
+How the lighting works, for whoever changes the renderer: shadows from dynamic lights, shadows of moving things from
+the map's lights, dynamic lights on models per pixel, bumps, parallax and bloom. It is a design record with the reasons
+and measurements of each step ("round N" is the development round it was made in); the settings tables are current.
+Every piece can be turned off or tuned (Advanced Settings > Graphics > Shadows, Lights, Surfaces and Post-processing, or
+the cvars below), with presets from "Off (Quake)" to "Ultra" (Options > Display and Graphics). The step before it is
+[archive/GRAPHICS.md](archive/GRAPHICS.md).
 
 ## Research
 
@@ -17,7 +20,7 @@ Settings > Lights and Shadows, or the cvars below), with presets from "Off (Quak
 | **Quetoo** (Quake 2) | Per pixel, up to 512. | Atlas tiles per light. Each tile is redrawn only when a hash of the light and its casters changes. Poisson PCF with a normal offset. | The closest match to this design. |
 | **q2pro-ng** (Quake 2) | 64 per-pixel lights for world and models. | A D32F atlas with a quadtree allocator; a static atlas caches world-only depth, copied under the moving casters each frame; 4-tap PCF; `glPolygonOffset`. | The closest existing design; ours keeps the two maps separate so the shader can tell world from moving occlusion. |
 | **vkQuake** | Dynamic lights on the GPU into the lightmap. | `r_rtshadows`: ray queries in the lightmap compute shader (Vulkan RT only), shadows at lightmap resolution. | Its author prefers soft, lightmap-resolution shadows for Quake's look. |
-| **RBDOOM-3-BFG** | | An 8192 atlas; LOD from projected radius (`r_shadowMapLodScale`); Vogel-disk PCF with 1�16 samples; point faces at 92�. | |
+| **RBDOOM-3-BFG** | | An 8192 atlas; LOD from projected radius (`r_shadowMapLodScale`); Vogel-disk PCF with 1–16 samples; point faces at 92°. | |
 | **Hexenwail** (an Ironwail fork) | Froxel lights on world and models. | Planned: the top N lights, 64–1024 px. | |
 | **Ironwail** | A GPU-clustered grid (32×16×32, up to 64 lights, one bitmask per cluster), lightmap-style falloff on the world, flat on models. | None. | The base of this work. |
 
@@ -51,19 +54,21 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
 
 ## Design
 
-- **One shadow atlas** (`vr_shadow_atlas`, 8192² by default; D32F, reversed depth `1 / distance`, hardware compare). A shadowed
-  light takes six square faces in a 3×2 block (a spot light, such as the flashlight, one tile round its cone), each
-  with a 4-texel border (the face projection is widened to match), so filtering never reads the next face. The block goes in its light's `gpulight_t.shadow` (origin and
-  size); the world and model shaders read it in the clustered light loop they already have. Everything is once
-  per frame, shared by both eyes (`VR_RenderShadowMaps`, in `R_SetupView` guarded by the host frame).
-- **Shadowed dynamic lights** (`vr_shadow_dlights`, 4):
+- **One shadow atlas** (`vr_shadow_atlas`, 8192² by default; D32F, reversed depth `1 / distance`, hardware compare). A
+  shadowed light takes six square faces in a 3×2 block (a spot light, such as the flashlight, one tile round its cone),
+  each with a 4-texel border (the face projection is widened to match), so filtering never reads the next face. The
+  block goes in its light's `gpulight_t.shadow` (origin and size); the world and model shaders read it in the clustered
+  light loop they already have. Everything is once per frame, shared by both eyes (`VR_RenderShadowMaps`, in
+  `R_SetupView` guarded by the host frame).
+- **Shadowed dynamic lights** (`vr_shadow_dlights`):
   - The chosen lights are those with the largest `radius / distance` (how large what they light looks), with a 30%
     bonus for lights already chosen (hysteresis), which also keep their shadow at least a second.
   - Shadows never switch on or off at once (round 21, the vrstart brazier): a light chosen or dropped fades its shadow
     in or out over 0.4 s (`gpulight_t.shadow2.y`, the share the shadow lets through), keeping its tile until faded
     (at most 2 lights past the budget). A light that has just appeared (an explosion, a muzzle flash) has its shadow
     at once. Shadows also fade out over the last 15% of `vr_shadow_distance`.
-  - Your own muzzle flashes are excluded (`vr_shadow_muzzleflash`), as is anything beyond `vr_shadow_distance`.
+  - Your own muzzle flashes cast shadows with `vr_shadow_muzzleflash` (on by default); nothing beyond
+    `vr_shadow_distance` does.
   - Torches' and flames' lights (`vr_torch_light_shadows` of the `vr_torch_lights`): the same importance, not the
     nearest; a shadowed one keeps its shadow at least a second and until another is 30% more important.
   - Face size uses DarkPlaces' formula, rounded down to a power of two between 64 and `vr_shadow_dlight_size`.
@@ -74,10 +79,10 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
       shader);
     - monsters and items, through Ironwail's own alias renderer with the face's view-projection and frustum.
   - The light's own entity (a rocket) doesn't cast. Your body, hands and guns do (`vr_shadow_self`, since the
-    flashlight shadows in round 21), except from your own lights (muzzle flashes, powerup glows). Faces whose cone can't reach the view
-    are skipped.
+    flashlight shadows in round 21), except from your own lights (muzzle flashes, powerup glows). Faces whose cone can't
+    reach the view are skipped.
   - When the atlas is full, everything is halved and repacked, as in DarkPlaces.
-- **Map lights' shadows of moving things** (`vr_shadow_maplights`, 2). The light entities near you (reaching near
+- **Map lights' shadows of moving things** (`vr_shadow_maplights`). The light entities near you (reaching near
   your eye, in your PVS, brightest there first, with hysteresis) each keep a slot with two depth maps:
   - the **world's** depth, drawn once into `staticAtlas` and cached (a carved world's pieces in it, drawn again after a
     carve near the light: ROUND28 "darksquare");
@@ -99,7 +104,7 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
   - An angle term (`vr_dlight_angle`) and the shadow are added.
   - `vr_dlight_uncapped` lifts Quake's cap against the lightmap (bright walls get more light).
 - **Filtering** (`vr_shadow_filter`): 1, 4, 9 or 16 bilinear compare taps (about 2×2, 3×3, 4×4 and 5×5; since
-  round 19 the last two are read as 4 and 9 taps with the same weights: ROUND19.md, removed 2026-10-06; git history). The
+  round 19 the last two are read as 4 and 9 taps with the same weights). The
   kernels are fixed, so both eyes match. **Bias:**
   - a normal offset of a texel, doubled at grazing angles (`vr_shadow_bias`);
   - a 0.2% depth scale.
@@ -108,18 +113,19 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
 
 | Cvar | Default | |
 |---|---|---|
-| `vr_graphics_preset` | (not saved) | 0 Off (Quake), 1 Low, 2 Medium, 3 High, 4 Ultra: sets the others |
-| `vr_shadow_dlights` | 4 | dynamic lights casting shadows (0 off) |
-| `vr_shadow_dlight_size` | 512 | their largest face, texels |
-| `vr_shadow_precision` | 1 | texels per unit of radius close by |
-| `vr_shadow_muzzleflash` | 0 | your muzzle flashes cast shadows |
-| `vr_shadow_maplights` | 2 | map lights casting the shadows of moving things (0 off) |
-| `vr_shadow_maplight_size` | 512 | their face size |
-| `vr_shadow_maplight_strength` | 0.7 | how dark those shadows get |
+| `vr_graphics_preset` | (not saved) | 0 Off (Quake), 1 Low, 2 Medium, 3 High, 4 Ultra, 5 My Settings: sets the others |
+| `vr_shadow_dlights` | 8 | dynamic lights casting shadows (0 off) |
+| `vr_shadow_dlight_size` | 1024 | their largest face, texels |
+| `vr_shadow_precision` | 1 | texels per unit of radius close by (a tunable) |
+| `vr_shadow_muzzleflash` | 1 | your muzzle flashes cast shadows |
+| `vr_shadow_maplights` | 4 | map lights casting the shadows of moving things (0 off) |
+| `vr_shadow_maplight_size` | 1024 | their face size |
+| `vr_shadow_maplight_strength` | 0.9 | how dark those shadows get |
+| `vr_shadow_maplight_models` | 1 | those shadows fall on models too |
 | `vr_shadow_self` | 2 | your shadow from map lights and dynamic lights (the flashlight): 0 none, 1 body, 2 body, hands and guns |
-| `vr_shadow_filter` | 1 | 0 hard … 3 softest |
+| `vr_shadow_filter` | 3 | 0 hard … 3 softest |
 | `vr_shadow_bias` | 1 | acne vs. peter-panning |
-| `vr_shadow_distance` | 1536 | lights farther away cast none |
+| `vr_shadow_distance` | 3072 | lights farther away cast none |
 | `vr_shadow_atlas` | 8192 | 2048 / 4096 / 8192 (16 / 64 / 256 MB); 8192: 8 lights' 1024 faces, 4096: 8 lights' 512 faces |
 | `vr_dlight_models` | 1 | dynamic lights on models per pixel |
 | `vr_dlight_angle` | 1 | angle falloff of dynamic lights (0: Quake's) |
@@ -134,12 +140,11 @@ renderer notes; Unity HDRP/URP docs; Ironwail issue #329; Hexenwail issues #78 a
 | Off (Quake) | 0 | – | 0 | – | – | – | – | off |
 | Low | 2 | 256 | 0 | – | 4 taps | 4096 | 1024 | on |
 | Medium | 4 | 512 | 2 | 512 | 4 taps | 4096 | 1536 | on |
-| High | 6 | 512 | 4 | 512 | 9 taps | 8192 | 2048 | on |
-| Ultra | 8 | 1024 | 4 | 1024 | 16 taps | 8192 | 3072 | on |
+| High (the defaults) | 8 | 1024 | 4 | 1024 | 16 taps | 8192 | 3072 | on |
+| Ultra | 12 | 1024 | 6 | 1024 | 16 taps | 8192 | 4096 | on |
 
-The compiled defaults are Medium's with an 8192 atlas (the author, 2026-10-09: 4096 fits only 8 of the packer's
-3x2-face blocks at 512, so High's 10 lights halved every tile); the shipped ones (`quakevr/vr_defaults.cfg`) are
-Ultra's shadows.
+The whole table is `presetRows` in `vr_preset_tables.cpp` (the Quest's own presets are in `vr_gfxpresets.cpp`). The
+atlas is 8192 by default because 4096 fits only 8 of the packer's 3x2-face blocks at 512 (the author, 2026-10-09).
 
 ## Cost
 
@@ -173,7 +178,7 @@ the light counts with your headset's frame timing.
 
 A point light's six faces are six tiles of the atlas. Drawn a face at a time, every caster near a light was set up
 (lerp, matrices, bones) and drawn once per face it reached: with 8 shadowed lights, 48 passes, and in the `combined`
-benchmark about 7700 draw calls a frame for the shadows alone (the removed PROFILING_2026-10.md, decision 3).
+benchmark about 7700 draw calls a frame for the shadows alone.
 
 `vr_shadow_layered 1` (the default) draws each caster once per light: each face is a viewport (`glViewportIndexedf`,
 its tile) and the vertex shader picks it (`gl_ViewportIndex`: `GL_ARB_shader_viewport_layer_array`, else
@@ -202,7 +207,7 @@ e1m1 (3 map lights with casters, the flashlight, test lights) and start's telepo
 gate): 0 texels differ in either atlas. Eye images toggled in a paused frame: the same but for the known 1-level noise
 in 1-3 pixels; the spectator's the same.
 
-Measured (`bench.sh` with the author's settings, his 8 lights at 1024 on an 8192 atlas; median of 3 interleaved runs,
+Measured (`bench.sh` with the author's settings, 8 lights at 1024 on an 8192 atlas; median of 3 interleaved runs,
 "shadow maps" phase, paced at 90 Hz):
 
 | scenario | draw calls a frame | shadow CPU ms | shadow GPU ms | GPU 3D ms | frame p50 ms |
@@ -222,20 +227,22 @@ left out of "busy") into the frame's own GL calls (counted as busy); the frame t
 ## The look (round 7)
 
 The shadows and lights worked but the maps still looked flat: Quake's lightmaps light rooms evenly,
-dynamic lights are capped against bright walls, and nothing glows. Four changes, all in Graphics:
+dynamic lights are capped against bright walls, and nothing glows. Four changes, all in Graphics. The numbers here are
+those of the round; today's defaults are in the table under "DarkPlaces look".
 
-- **Light contrast** (`vr_light_contrast`, 2). The static lightmap is raised to a power about Quake's full
+- **Light contrast** (`vr_light_contrast`). The static lightmap is raised to a power about Quake's full
   light (a lightmap value of a half, before the doubling) in the world shader. Shade gets darker, well-lit walls
   stay as they were, and the brightest spots get a little brighter, so the level's own lamps carry the scene.
   Models get the same curve on the light at their feet (`VR_AliasLightCurve`, before the minimum light). 1 is
   Quake's look.
-- **Shooting lights up rooms.** A muzzle flash's light is `vr_flash_scale` (1.8; 1 since round 10) times Quake's size. It fades out
+- **Shooting lights up rooms.** A muzzle flash's light is `vr_flash_scale` times Quake's size. It fades out
   over a tenth of a second rather than blinking off, and is coloured by the weapon: warm for shotguns, orange for
   nailguns, red-orange for rockets, blue for the lightning gun. Explosions and rockets are
-  `vr_explosion_light_scale` (1.5; 1 since round 10) times bigger and warm (`vr_colored_lights`). Dynamic lights are now uncapped
+  `vr_explosion_light_scale` times bigger and warm (`vr_colored_lights`). Dynamic lights are now uncapped
   by default (`vr_dlight_uncapped` 1): Quake's cap hid them on anything already lit. All of this is set by one
   hook, `VR_TuneDlight`, called where Quake sets these lights up.
-- **Bloom** (`vr_bloom` 0.8, `vr_bloom_threshold` 0.6, `vr_bloom_radius`; `vr_bloom.cpp`), per eye, after the
+- **Bloom** (`vr_bloom`, `vr_bloom_threshold`, `vr_bloom_radius`; `vr_bloom.cpp`; the passes were changed since, see
+  "Bloom, faster"), per eye, after the
   scene and before post-processing:
   1. a bright pass at a quarter of the eye's size (the brightest of four taps, with a response that rises
      steeply towards white, since the scene is low dynamic range: a lamp is 1, not 10);
@@ -284,25 +291,25 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
 - **Models lit as the world** (`vr_model_light_parity`): the light at a model's feet over 128 (the world's full light),
   shaded 0.6 .. 1.4 by the normal (on average the light given), instead of over 200 with MH's 0.7 .. 2 and the 96 cap:
   models were 1.5 to 2.6 times as bright as the floor under them. Hands and weapons keep at least
-  `vr_viewmodel_minlight` (8; Quake's 24). `vr_light_contrast`'s curve still applies first.
-- **Models lit from all sides** (`vr_model_light_grid` 1, his decision 2026-11-02; 0 is the floor's light above, console only since 2026-11-11): probes
-  over the map gather the baked light of every surface round them, per light style; a model reads the eight round it.
-  `vr_ambient.cpp`, "The light grid"; archive/ROUND23.md, "Models lit by all baked lights". What's drawn beside models reads the
-  same probes (`ambient::lightPoint`: coils, ropes, gore, blood, impacts, smoke, lit particles), lava, slime and
-  teleporters light them all, and Debug > Tunables > Graphics > Models and Effects > Light Grid has the knobs (archive/ROUND23.md, "The rest follow
-  the light grid").
+  `vr_viewmodel_minlight` (4; Quake's 24). `vr_light_contrast`'s curve still applies first.
+- **Models lit from all sides** (`vr_model_light_grid` 1, the author's decision 2026-11-02; 0 is the floor's light
+  above, console only since 2026-11-11): probes over the map gather the baked light of every surface round them, per
+  light style; a model reads the eight round it. `vr_ambient.cpp`, "The light grid"; archive/ROUND23.md, "Models lit by
+  all baked lights". What's drawn beside models reads the same probes (`ambient::lightPoint`: coils, ropes, gore, blood,
+  impacts, smoke, lit particles), lava, slime and teleporters light them all, and Debug > Tunables > Graphics > Models
+  and Effects > Light Grid has the knobs (archive/ROUND23.md, "The rest follow the light grid").
 - **DarkPlaces' dynamic lights** (`vr_dlight_falloff` 1; 0 is Quake's linear falloff):
   - falloff `clamp((1 - d) × 2 / (1 + d²), 0, 1)`, d = distance / radius: full light to about 40% of the radius, then
     smoothly to none, by the 3D distance, never capped, Lambert's angle term (`vr_dlight_angle`);
   - colours brighter than 1 (`VR_TuneDlight`): muzzle flash radius 150, white 4, fading out over 0.05 s; rocket 200,
     (3, 1.5, 0.5); explosion 350 shrinking 700/s over 0.5 s, (4, 2, 0.5), a quarter of it reaching what faces away.
-    `vr_colored_lights` 0 makes them white as bright; `vr_flash_scale` and `vr_explosion_light_scale` (now 1) scale
-    DarkPlaces' sizes. Lights not tuned (EF_DIMLIGHT, the powerups' glows, `vr_light_test`) get DarkPlaces' 1.5, 3 from a
-    radius of 400 (EF_BRIGHTLIGHT).
+    `vr_colored_lights` 0 makes them white as bright; `vr_flash_scale` and `vr_explosion_light_scale` scale
+    DarkPlaces' sizes. Lights not tuned (EF_DIMLIGHT, the powerups' glows, `vr_light_test`) get DarkPlaces' 1.5, 3 from
+    a radius of 400 (EF_BRIGHTLIGHT).
   - `VR_DlightShadow` hands the shaders the per-light part (the ambient share in `minlight`, the fading colour).
-- **Sheen** (`vr_specular` 0.125): Blinn, exponent 32, white, from dynamic lights only, towards each eye's own
+- **Sheen** (`vr_specular`): Blinn, exponent 32, white, from dynamic lights only, towards each eye's own
   position, on the world and models, shadowed like the light.
-- **Normal maps made at load** (`vr_normalmaps` 1, `vr_normalmap_strength` 1, `vr_normalmap_baked` 1): for world
+- **Normal maps made at load** (`vr_normalmaps`, `vr_normalmap_strength`, `vr_normalmap_baked`): for world
   textures and model skins, from the texture's luminance taken as height (a Sobel gradient; DarkPlaces'
   `r_shadow_bumpscale_basetexture`), 4 units deep from black to white (2 before round 11) for a texture of average
   brightness 0.35, relative to its own (a dark texture up to twice as deep, a bright one down to 0.75); an authored
@@ -316,16 +323,16 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
     where no dynamic light was): a fake deluxe map. The world shader guesses where the baked light comes from: towards
     where the lightmap gets brighter over the surface (the slope of its brightness across the luxels, from a 4x4 gather,
     continuous across luxel lines, times the lightmap coordinates' derivatives: round 15; the screen derivatives of the
-    filtered lightmap stepped up close and drew dashes; times 96 over the brightness) and a little from above, at most 45° off the
-    normal; the light is shaded `dot(bumped, l) / dot(n, l)`, so the flat is as bright as before and bumps facing the
-    light are brighter, those facing away darker. Alpha-tested surfaces have no gradient (after the discard), liquids
-    none of it. DarkPlaces' `r_glsl_deluxemapping 2` is the case of light straight on (floors and ceilings under flat
-    light). Models: see "On models' own light" below.
+    filtered lightmap stepped up close and drew dashes; times 96 over the brightness) and a little from above, at most
+    45° off the normal; the light is shaded `dot(bumped, l) / dot(n, l)`, so the flat is as bright as before and bumps
+    facing the light are brighter, those facing away darker. Alpha-tested surfaces have no gradient (after the discard),
+    liquids none of it. DarkPlaces' `r_glsl_deluxemapping 2` is the case of light straight on (floors and ceilings under
+    flat light). Models: see "On models' own light" below.
   - Round 11 fix: a replacement (RGBA) image is mipmapped in place by its upload, so the normal map was made from a
     scrambled copy (the upper part of the image overwritten by its smaller mips); it is now made from a copy taken
     before.
   - They bend the dynamic lights' angle and sheen as well.
-  - **On models' own light** (round 14, `vr_normalmap_models` 1, "Bumps on Models"; times `vr_normalmap_baked`):
+  - **On models' own light** (round 14, `vr_normalmap_models`, "Bumps on Models"; times `vr_normalmap_baked`):
     the alias shader shades the skin's bumps by the model's light direction (`vr_modellight`'s, or Quake's fixed
     one): `1 + strength x lean`, the lean being the bent normal's part along the surface towards the light (it
     averages out over a skin, so the model is as bright as before), less on the side facing away. Held weapons and
@@ -334,7 +341,7 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
   - **Model skins, round 21** (see "Model skins' normal maps" below): skins' maps are no longer made from
     brightness (`TexMgr_SkinToNormals`: edges, forms, paint and materials); a skin can bring an authored map
     (`progs/ogre.mdl_0_norm`), and MD5 meshes (the jointed hands, the body) get normal maps too.
-- **Bloom by colour** (`vr_bloom_white` 0.5, `vr_bloom_color` 1.5, times `vr_bloom`): the bright pass weighs a pixel
+- **Bloom by colour** (`vr_bloom_white`, `vr_bloom_color`, times `vr_bloom`): the bright pass weighs a pixel
   by its saturation, so red buttons and blue panels glow more, white lamps and flashes less.
 
 | Cvar | Default | Off (Quake) |
@@ -342,18 +349,20 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
 | `vr_gamma`, `vr_contrast` | 1, 1 | (not in presets) |
 | `vr_texture_smooth` | 1 | 0 |
 | `vr_model_light_parity` | 1 | 0 |
-| `vr_viewmodel_minlight` | 8 | 24 |
+| `vr_viewmodel_minlight` | 4 | 24 |
 | `vr_dlight_falloff` | 1 | 0 |
-| `vr_specular` | 0.125 | 0 |
+| `vr_specular` | 0.2 | 0 |
 | `vr_normalmaps` | 1 (0 on Low) | 0 |
-| `vr_normalmap_strength` | 1 | (not in presets) |
+| `vr_normalmap_strength`, `vr_normalmap_models` | 1.5, 1.5 | (not in presets) |
 | `vr_normalmap_baked` | 1 | (not in presets; nothing without `vr_normalmaps`) |
 | `vr_parallax` (see Parallax below) | 1 (0 on Low) | 0 |
-| `vr_parallax_depth`, `vr_parallax_distance`, `vr_parallax_steps`, `vr_parallax_items`, `vr_parallax_models` | 3, 1024 (512 before config 89), 16, 1.5, 0 (0.75 before round 14) | (not in presets) |
-| `vr_parallax_authored` (round 21: models with authored maps carrying heights) | 1 (as baked) | (not in presets) |
-| `vr_bloom_white`, `vr_bloom_color` | 0.5, 1.5 | (bloom off) |
-| `vr_flash_scale`, `vr_explosion_light_scale` | 1, 1 (were 1.8, 1.5; a config holding those takes 1) | 1, 1 |
-| `vr_projectile_lights`, `vr_weapon_screen_light`, `vr_weapon_glow` | 1, 1, 1 | 0, 0, 0 |
+| `vr_parallax_depth`, `vr_parallax_distance`, `vr_parallax_steps`, `vr_parallax_items`, `vr_parallax_models` | 2.5, 1024, 16 (24 on Ultra), 1.5, 0.25 | (not in presets but for the steps) |
+| `vr_parallax_authored` (models with authored maps carrying heights; 1 as baked) | 1.5 | (not in presets) |
+| `vr_light_contrast` | 2.5 | 1 |
+| `vr_bloom`, `vr_bloom_threshold` | 0.08, 0.9 | 0 (bloom off) |
+| `vr_bloom_white`, `vr_bloom_color` | 0.76, 1.25 | (bloom off) |
+| `vr_flash_scale`, `vr_explosion_light_scale` | 1.65, 1.5 | 1, 1 |
+| `vr_projectile_lights`, `vr_weapon_screen_light`, `vr_weapon_glow` | 1, 0.3, 0.3 | 0, 0, 0 |
 | `vr_lavanail_lights`, `vr_beam_lights` | 8, 6 (Low: 4, 0) | 0, 0 |
 
 **Glows** (`vr/vr_emissive.cpp`; small, unshadowed: `lighting::dlightNoShadow` keeps them out of the shadow slots):
@@ -388,21 +397,22 @@ textures are filtered smoothly; and `r_shadow_gloss 2` gives dynamic lights a fa
 
 **Cost.** Per world pixel: one normal map tap and about twenty instructions for the bumps on the baked light (round
 11), and for its slope 4 to 16 lightmap gathers (by the light styles) instead of the two screen derivatives it took
-before round 15 (about 0.02 ms for both 1024² eyes, about 0.2 ms at the headset's size); per model pixel, only where a dynamic light's cluster reaches: one normal map tap; a few
-instructions per dynamic light (four derivatives are taken for every world and model pixel). Loading: a Sobel pass over
-at most 256² per texture, and a look for `_norm`/`_bump` images beside each replacement. Memory: about 24 MB of normal
-maps on e1m1 with QRP before round 11, less since (at most 2 texels a unit).
+before round 15 (about 0.02 ms for both 1024² eyes, about 0.2 ms at the headset's size); per model pixel, only where a
+dynamic light's cluster reaches: one normal map tap; a few instructions per dynamic light (four derivatives are taken
+for every world and model pixel). Loading: a Sobel pass over at most 256² per texture, and a look for `_norm`/`_bump`
+images beside each replacement. Memory: about 24 MB of normal maps on e1m1 with QRP before round 11, less since (at most
+2 texels a unit).
 
 Not done: DarkPlaces' quad-damage explosion colour (the client can't tell).
 
 ### Model skins' normal maps (round 21)
 
 The author: enabling bumps on models barely did anything. Measured (mock eyes 2048², before/after composites in
-archive/ROUND21.md "Model bump maps"): with the flat normals (`vr_normalmap_strength 0`) and the round-14 maps the grunt, ogre
-and shambler were nearly the same under the flashlight and the muzzle flash, and only a little different under a light
-from the side. Two reasons: the maps were weak and noisy where it matters (brightness as height: dithering specks as
-bumps, paint changes as ramps, dark skins shallow), and lights near the eyes (a torch on the head, a muzzle flash)
-light a surface almost straight on, where a tilt of θ only dims it by 1 − cos θ (4% for 17°).
+archive/ROUND21.md "Model bump maps"): with the flat normals (`vr_normalmap_strength 0`) and the round-14 maps the
+grunt, ogre and shambler were nearly the same under the flashlight and the muzzle flash, and only a little different
+under a light from the side. Two reasons: the maps were weak and noisy where it matters (brightness as height: dithering
+specks as bumps, paint changes as ramps, dark skins shallow), and lights near the eyes (a torch on the head, a muzzle
+flash) light a surface almost straight on, where a tilt of θ only dims it by 1 − cos θ (4% for 17°).
 
 - **Made maps** (`TexMgr_SkinToNormals`, `NORMALMAP_SKIN`; the world's are unchanged): from the skin's colours,
   - *edges*: the brightness's slope after a 1 2 1 blur, kept where it is coherent (a line or an edge by the structure
@@ -420,14 +430,14 @@ light a surface almost straight on, where a tilt of θ only dims it by 1 − cos
     across a seam (the heights still come from the dilated brightness, as before).
   `developer 1` prints each skin's relief, noise and time. Cost at load: 7-10 ms for a 256² skin (running-sum box
   blurs), 0.5 s for e1m1's 118 skins; none per frame.
-- **Authored maps** (`VR_LoadNormalMap`, vr_normalmaps.cpp): an alias skin looks for `progs/<model>.mdl_<skin>_norm` (DarkPlaces'
-  names; a group's frames `_<skin>_<frame>`), then `_bump` (a height map: white high), then skin 0's (all skins share
-  the texture coordinates); an MD5 mesh's skin `progs/<shader>_<ss>_<ff>_norm` / `_bump`, then the nearest earlier
-  skin's that has one (`Mod_MD5SharedNormalMap`: the body's armour skins 01-03 take `vrbody_01_00_norm`), then
+- **Authored maps** (`VR_LoadNormalMap`, vr_normalmaps.cpp): an alias skin looks for `progs/<model>.mdl_<skin>_norm`
+  (DarkPlaces' names; a group's frames `_<skin>_<frame>`), then `_bump` (a height map: white high), then skin 0's (all
+  skins share the texture coordinates); an MD5 mesh's skin `progs/<shader>_<ss>_<ff>_norm` / `_bump`, then the nearest
+  earlier skin's that has one (`Mod_MD5SharedNormalMap`: the body's armour skins 01-03 take `vrbody_01_00_norm`), then
   `progs/<shader>_00_00_*`. One file serves all the skins that use it with one texture (`TexMgr_LoadNormalMap` finds
-  it by name among the model's). Any of Ironwail's image formats (tga, png, jpg, pcx, lmp). They work under Quake's 8-bit
-  skin as under a full-colour replacement. They are marked `NORMALMAP_FILE`; the alias instance's `AO.z` carries the
-  map's strength (`VR_ModelNormalMapScale`): a made map's `vr_normalmap_strength`, an authored one's
+  it by name among the model's). Any of Ironwail's image formats (tga, png, jpg, pcx, lmp). They work under Quake's
+  8-bit skin as under a full-colour replacement. They are marked `NORMALMAP_FILE`; the alias instance's `AO.z` carries
+  the map's strength (`VR_ModelNormalMapScale`): a made map's `vr_normalmap_strength`, an authored one's
   `vr_normalmap_authored` (1: as authored; Graphics > "Authored Model Bumps"), and authored maps are not halved on
   held weapons and hands (`VR_ModelBumps`). `BumpedNormalK` is `BumpedNormal` with the strength passed in, and
   (round 21, "Baked normal maps") a frame whose two axes are each of unit length, as a baker's tangent frame has them:
@@ -442,14 +452,18 @@ light a surface almost straight on, where a tilt of θ only dims it by 1 − cos
   its bones) and the body (`vrbody.md5mesh`) had no normal maps at all; they now get one per skin, from their own
   texture coordinates' islands, with the same lighting as any alias model (own light and `vr_modellight`, dynamic
   lights, the flashlight, muzzle flashes; held-hand half for made maps).
-- **Wounds painted on models** (round 21, archive/ROUND21.md "Dynamic wounds, burns and wetness"; `WoundsAt`, `WoundSheen` in
-  the alias fragment shader): before the lighting, the skin's colour takes the wound mask's blood, char and wetness
-  (read at the skin's texel, ordered-dithered edges); blood (0.75) and water (0.5) pull the bumped normal back to the
-  smooth one (they fill the bumps), both add a sheen in the model's own light from its direction (blood a tight
-  one, water a broader one and a little at grazing angles); covered texels lose their fullbright; fresh burns add
+- **Wounds painted on models** (round 21, archive/ROUND21.md "Dynamic wounds, burns and wetness"; `WoundsAt`,
+  `WoundSheen` in the alias fragment shader): before the lighting, the skin's colour takes the wound mask's blood, char
+  and wetness (read at the skin's texel, ordered-dithered edges); blood (0.75) and water (0.5) pull the bumped normal
+  back to the smooth one (they fill the bumps), both add a sheen in the model's own light from its direction (blood a
+  tight one, water a broader one and a little at grazing angles); covered texels lose their fullbright; fresh burns add
   unlit embers after the fullbrights. With no mask the image is as before (checked against the build before it).
 
 ## The chest flashlight
+
+The torch hung on the chest when this was written. Since round 21 it hangs on the belt, on the hip `vr_flashlight_side`
+picks, and can be clipped on a gun or the head (Advanced Settings > Flashlight; `vr_flashlight.cpp`'s comments and
+docs/FEATURES.md have how it is worn and taken). The light, its shadow and the visible beam are still as below.
 
 `vr_flashlight.cpp` (`vr_flashlight`, Body page): a right-angle torch (`progs/vrflashlight.mdl`,
 `Misc/quakevr/make_flashlight.py`) clipped to the chest on the off hand's side, lighting where the torso faces
@@ -462,14 +476,15 @@ grabs nothing else.
 beam over stairs flickered between fully lit and unlit, as the light was placed where one trace from the lens landed).
 Now it is lit as games light torches, with no traces:
 - One **spot light** at the lens (`lighting::dlightSpot`): range `vr_flashlight_range`, full within 10 degrees of the
-  axis and smoothly down to none at 22 (`1 - smoothstep` of the cosine), DarkPlaces' falloff with the distance, per pixel
-  on the world and on models (pickups, monsters, hands and guns in front of the lamp) with the usual angle term, sheen
-  and bumps.
+  axis and smoothly down to none at 22 (`1 - smoothstep` of the cosine), DarkPlaces' falloff with the distance, per
+  pixel on the world and on models (pickups, monsters, hands and guns in front of the lamp) with the usual angle term,
+  sheen and bumps.
 - **Its shadow** (`vr_flashlight_shadows`, on by default): one square tile in the shadow atlas, a perspective
   projection round the cone (tangent of 22 degrees and 6% more), twice a cube face's size (1024 at Medium, at most
   2048): a third of a point light's texels at four times its angular resolution. Its casters are those within the
   cone's bounding sphere (the world by the BSP, doors and lifts, monsters and items; since round 21 also your
-  hands, guns, body and the torch itself: `vr_shadow_self`, archive/ROUND21.md "Flashlight shadows, cord and hand-over"). The lamp is at your eye, so it always ranks first among the shadowed lights.
+  hands, guns, body and the torch itself: `vr_shadow_self`, archive/ROUND21.md "Flashlight shadows, cord and
+  hand-over"). The lamp is at your eye, so it always ranks first among the shadowed lights.
 - A faint **spill** (a tenth, half the range, out to 45 degrees, unshadowed), as a torch's reflector gives round the
   hotspot, and a faint glow just in front of the lamp (half a metre).
 
@@ -495,10 +510,10 @@ Check in the headset: models in the beam (pickups, monsters, the other hand and 
 beam swept over stairs and doorways with no flicker; its shadows (a monster's on the wall behind it) steady; the
 brightness (`vr_flashlight_brightness`), the cone's edge, and how the visible beam lines up with the lit cone.
 
-The beam is visible in the air (`vr_flashlight_beam`, its strength, 0.35 by default; 0 none): two open cones from the
-lens, the spot light's outer 22 degrees and its inner 10-degree core, 16 sides by 10 rings (closer together near the lens), out to
-where the beam lands (at most 10 m; one trace, eased over about an eighth of a second, so it does not jump at an edge),
-added onto each eye's scene after the translucent pass (`VR_DrawSceneTranslucent`),
+The beam is visible in the air (`vr_flashlight_beam`, a tunable, its strength; `vr_flashlight_beams`: whose): two open
+cones from the lens, the spot light's outer 22 degrees and its inner 10-degree core, 16 sides by 10 rings (closer
+together near the lens), out to where the beam lands (at most 10 m; one trace, eased over about an eighth of a second,
+so it does not jump at an edge), added onto each eye's scene after the translucent pass (`VR_DrawSceneTranslucent`),
 depth-tested, writing no depth. Each ring's glow thins as the light spreads (1 / (1 + d / 0.5 m)) and fades out over the
 last third; each eye shades every point by the square of the cosine between its view ray and the cone's surface (seen
 face-on the surface stands for a long way through the lit air, edge-on for none), so it reads as a soft volume with no
@@ -510,10 +525,11 @@ in to the wall and dark there, fading in over the next 30% of the radius: no har
 
 - **Caching dynamic-light faces** whose light and casters didn't move (Quetoo's hash), and rendering only faces with
   receivers and casters (DarkPlaces' side masks).
-- **Map-light shadows on models,** so a monster standing in another's shadow gets darker.
-- **The hidden-area mesh and adaptive render scale** (see "VR rendering" above).
 - **Mapper-placed shadow lights**, as in KEX: `_shadowlight` keys on light entities.
-- **BSPX light grid and direction** for model lighting (archive/GRAPHICS.md #9).
+
+Done since: map-light shadows on models (`vr_shadow_maplight_models`), the hidden-area mesh (`vr_visibility_mask`), the
+adaptive render scale ([TEMPORAL.md](TEMPORAL.md)), and a light grid for models, made by the game and not read from
+BSPX (`vr_model_light_grid`).
 
 ## Bloom, faster (after round 11)
 
@@ -530,23 +546,23 @@ Measured: 0.03 ms an eye at 1024 x 1024 (mostly the fixed cost of the passes), a
 texture reads per pixel, so the saving grows with the headset's larger eyes. The look is the same, with
 slightly tighter halos. The glow now also lies over the HUD panel, as it's added after it.
 
-
 ## Parallax (after round 11)
 
 The author found the bumps flat ("something more advanced than bump mapping that still reacts to light but gives the
 impression of the geometry becoming more 3D"): parallax occlusion mapping (POM; relief mapping), on the world and
-brush models (`vr_parallax`, Graphics page: Parallax, Parallax Depth, Parallax Distance; needs Bump Maps).
+brush models (`vr_parallax`, Graphics > Surfaces: Parallax, Parallax Depth, Parallax Distance; needs Bump Maps).
 
 - **Heights** (`gl_texmgr.c`, `TexMgr_ShadingToHeights`): made with the normal map, from the same luminance ("darker
   is deeper"), blurred a little (1 2 1 across and down, twice when finer than a texel a unit: about a unit either
   side, so grain doesn't make spikes), then stretched to the texture's own range (2% of its texels at the bottom, 2%
   at the top; a range of at least 0.2, so an almost flat texture stays shallow): 1 the surface, 0 the deepest. They
   are the world's normal maps' alpha (RGBA8 instead of RG8: 7.5 MB instead of 3.8 on e1m1 with QRP; skins' were RG8,
-  8.5 MB, and since round 13 carry heights too). An authored `_norm` gives its own alpha (DarkPlaces' convention; none: flat), a `_bump` its luminance.
-  Quake's own 8-bit textures get heights only if drawn smooth (`vr_texture_smooth 2` or a linear `gl_texturemode`):
-  drawn sharp, the shifts bend their square texels into curves. Made as a map loads (the next map, like the bumps).
+  8.5 MB, and since round 13 carry heights too). An authored `_norm` gives its own alpha (DarkPlaces' convention; none:
+  flat), a `_bump` its luminance. Quake's own 8-bit textures get heights only if drawn smooth (`vr_texture_smooth 2` or
+  a linear `gl_texturemode`): drawn sharp, the shifts bend their square texels into curves. Made as a map loads (the
+  next map, like the bumps).
 - **The shader** (`ParallaxUV`, world shader, solid surfaces only: not fences or liquids): the ray from each eye's
-  own position (stereo-correct) through the pixel, down into the height field `vr_parallax_depth` units deep (3). The
+  own position (stereo-correct) through the pixel, down into the height field `vr_parallax_depth` units deep. The
   texture's axes on the surface are the gradients of its coordinates from the screen derivatives (the bumps' frame;
   exact on flat faces, and on moved or rotated brush models). It walks the ray in half `vr_parallax_steps` (16)
   steps looking straight on to twice as many at grazing angles (no more than a step a texel crossed at the mip level
@@ -554,11 +570,11 @@ brush models (`vr_parallax`, Graphics page: Parallax, Parallax Depth, Parallax D
   pass, archive/ROUND21.md "Parallax at grazing angles"). The diffuse, fullbright and normal map are read at the point
   found, with the surface's own mip level (the moved coordinates jump at occlusions); the lightmap is read where it
   was (shifting it too made no visible difference: a few units is a fraction of a 16-unit luxel, and it would put
-  jumps into the baked light's direction guess). It fades out over the last quarter of `vr_parallax_distance` (1024, 512 before config 89;
-  beyond, no cost but the distance test) and over the 12 degrees before `vr_parallax_grazing` (90: no fade, since config 89; 86 before;
-  83 before round 21, which faded from 70); the shift along the surface is at most 8 times the depth (3 before).
-  `vr_parallax_depth_write` (1 since config 89; 0 before) writes the hits' depth (pixel depth offset; archive/ROUND21.md "Parallax pixel depth
-  offset").
+  jumps into the baked light's direction guess). It fades out over the last quarter of `vr_parallax_distance` (1024, 512
+  before config 89; beyond, no cost but the distance test) and over the 12 degrees before `vr_parallax_grazing` (90: no
+  fade, since config 89; 86 before; 83 before round 21, which faded from 70); the shift along the surface is at most 8
+  times the depth (3 before). `vr_parallax_depth_write` (0; on in Ultra only since config 192, for its cost) writes the
+  hits' depth (pixel depth offset; archive/ROUND21.md "Parallax pixel depth offset").
 - **Presets:** off for "Off (Quake)" and Low, on for Medium, High and Ultra.
 - **Cost** (RTX 4090, mock eyes 1024 x 1024; world+brush GPU time for both eyes, off / on): start's riveted wall at
   the note's spot 0.125 / 0.148 ms, its hall 0.096 / 0.121, the wall at a grazing angle 0.122 / 0.156; e1m1's start
@@ -585,9 +601,9 @@ with its own dial.
 - **A depth per instance** (`VR_ParallaxDepth`, vr_lighting.cpp; the brush instance's spare float and the alias
   instance's `Glow.w`): the world `vr_parallax_depth`; the ammo and health boxes (`maps/b_*.bsp`)
   `vr_parallax_items` (1.5) in their own units, times the scale they are drawn at (0.375 units at a quarter size);
-  other brush entities (doors, lifts) the world's times theirs; alias models `vr_parallax_models` (0.75) in their own
+  other brush entities (doors, lifts) the world's times theirs; alias models `vr_parallax_models` in their own
   units times their scale (the entity's, the networked one and the held weapons' own, not the vertex scale). 0 turns
-  each off; all need `vr_parallax`. Graphics page: Parallax Items Depth, Parallax Models Depth.
+  each off; all need `vr_parallax`. Graphics > Surfaces: Parallax Items Depth, Parallax Models Depth.
 - **The boxes' edges** (`VR_ItemTextureClamp`, vr_modelload.cpp): for a `b_*` model, the part of each texture its faces
   show (from the vertices, per axis, moved by whole textures; none on an axis a face tiles), sent with the draw call
   (`uvclamp`, a vec4 in the call data); the shader shrinks the shift so that the ray stays inside it, a half texel
@@ -603,14 +619,14 @@ with its own dial.
   (`r_softemu_mdl_warp`) mode.
 - **Fewer steps:** everywhere, no more than 1.5 steps for each texel of the height field the ray crosses (4 at
   least), and nothing where the whole shift is under a third of a pixel: small boxes and models cross a few texels.
-- **Round 14: models off by default** (`vr_parallax_models` 0; configs holding 0.75 take 0 once). On Quake's
+- **Round 14: models off by default** (`vr_parallax_models` 0 then, 0.25 today). On Quake's
   8-bit skins, drawn sharp, the shifts bend their square texels (the reason the world's 8-bit textures get no heights
   when drawn sharp), and luminance isn't the skins' shape: it looked like the skin swimming. The bumps on the models'
   own light give them relief instead. When on, it now fades out from 50 to 70 degrees off the triangle (a model's
-  sides are grazing all round). See ROUND14.md, "Model bumps and parallax" (removed 2026-10-06; git history).
-- **Round 21: authored heights** (archive/ROUND21.md, "Authored bumps on the body; parallax for authored models"). A model
-  whose skin has an authored normal map with heights in its alpha (Quake VR's own: the hands, the body, the gadget,
-  the flashlight, the weapons, baked by `bake_normals.py`; a model pack's `_norm` with alpha) is carved by those
+  sides are grazing all round).
+- **Round 21: authored heights** (archive/ROUND21.md, "Authored bumps on the body; parallax for authored models"). A
+  model whose skin has an authored normal map with heights in its alpha (Quake VR's own: the hands, the body, the
+  gadget, the flashlight, the weapons, baked by `bake_normals.py`; a model pack's `_norm` with alpha) is carved by those
   heights, not guessed ones: `TexMgr_NormalMapParallax` says which heights a skin's map has (none, made, authored);
   `VR_ParallaxDepth` gives an authored one `AUTHORED_HEIGHT_DEPTH` (0.4 model units at alpha 0, the baker's
   `AUTHORED_DEPTH`) times `vr_parallax_authored` (Graphics > "Parallax Depth: Authored Models", 1 as baked, 0 off),
@@ -634,21 +650,21 @@ where the lightmap gets brighter, and a little from above. The relit maps now ca
 that reach it, each weighted by how much it gives). `vr_deluxemap` 1 (Graphics, "Real Light Directions", after Bumps
 in Map Light) uses it; 0, and every map without one (custom maps, `vr_relit_maps 0`, the item boxes), keeps the guess.
 
-**The file** (`<map>.lux` beside the `.lit`: `quakevr/relit/<game>/maps/`, and the committed `quakevr/maps/vrtutorial.lux`
-and `vrfiringrange.lux`). The format DarkPlaces, FTE and QuakeSpasm-Spiked read: `QLIT`, version 1 (int), then 3 bytes
-for every byte of the lighting lump, in its order: every style of a face has its own directions, like the `.lit`'s
-colours. Each is a unit vector mapped from -1..1 to 0..255 (`(v + 1) * 128`, clamped), **in the face's texture
-space**, not world space: x along the texture's s axis, y along minus its t axis, z the face's normal (ericw-tools
-`light/write.cc`: `dot(dir, snormal), dot(dir, tnormal), dot(dir, plane.normal)`, with `snormal = normalize(vecs[0])`,
-`tnormal = -normalize(vecs[1])`; a luxel no light reaches gets (0, 0, 1)). The texture's axes are the texinfo's as they
-are: on walls whose texture is projected from the side they are not in the face's plane (Quake's axial projection), so
-the three are not orthogonal and the frame has to be inverted, not transposed. Checked against the map's lights
-(`e1m1`: the direction rebuilt from the file and the direction to the lights that reach each of 7232 luxels, occlusion
-ignored, agree to 3.7 degrees at the median; with the t axis's sign flipped, 46).
+**The file** (`<map>.lux` beside the `.lit`: `quakevr/relit/<game>/maps/`, and the committed
+`quakevr/maps/vrtutorial.lux` and `vrfiringrange.lux`). The format DarkPlaces, FTE and QuakeSpasm-Spiked read: `QLIT`,
+version 1 (int), then 3 bytes for every byte of the lighting lump, in its order: every style of a face has its own
+directions, like the `.lit`'s colours. Each is a unit vector mapped from -1..1 to 0..255 (`(v + 1) * 128`,
+clamped), **in the face's texture space**, not world space: x along the texture's s axis, y along minus its t axis, z
+the face's normal (ericw-tools `light/write.cc`: `dot(dir, snormal), dot(dir, tnormal), dot(dir, plane.normal)`, with
+`snormal = normalize(vecs[0])`, `tnormal = -normalize(vecs[1])`; a luxel no light reaches gets (0, 0, 1)). The texture's
+axes are the texinfo's as they are: on walls whose texture is projected from the side they are not in the face's plane
+(Quake's axial projection), so the three are not orthogonal and the frame has to be inverted, not transposed. Checked
+against the map's lights (`e1m1`: the direction rebuilt from the file and the direction to the lights that reach each of
+7232 luxels, occlusion ignored, agree to 3.7 degrees at the median; with the t axis's sign flipped, 46).
 
-**Loading** (`vr_modelload.cpp`, `VR_LoadLux`): from the same folder as the map (`VR_ModelFile`: the relit one), only from
-the map's own game folder or one searched before it, and only if it is 8 + 3 x the lighting lump (a `.lux` of another
-lighting of the map is refused); the faces get `luxsamples` beside `samples`. **The texture** (`r_brush.c`,
+**Loading** (`vr_modelload.cpp`, `VR_LoadLux`): from the same folder as the map (`VR_ModelFile`: the relit one), only
+from the map's own game folder or one searched before it, and only if it is 8 + 3 x the lighting lump (a `.lux` of
+another lighting of the map is refused); the faces get `luxsamples` beside `samples`. **The texture** (`r_brush.c`,
 `VR_FillSurfaceLux`): `luxmap`, RGBA8 the size of the lightmap atlas, each face's directions where its first style's
 lightmap is (the same coordinates: `lmuv`), in the frame the shader can rebuild: x along the texture's s axis *in the
 face's plane*, y the normal crossed with it, z the normal. Each luxel's styles' directions are turned back into world
@@ -673,23 +689,24 @@ slope after their discard).
 
 **The look.** The relief now faces the lamp that lights it: the half-pipes and panels of e1m1's walls lit from the
 lantern beside them rather than from above, e2m1's riveted walls from the blue lights over them, a ledge's stones from
-the torch in front. On the whole as bright as the guess (the mean of nine views within 4%, most within 1%, without the sheen).
+the torch in front. On the whole as bright as the guess (the mean of nine views within 4%, most within 1%, without the
+sheen).
 
 **Cost** (RTX 4090, mock eyes 1024², both eyes' world+brush GPU): start's note spot guess 0.206 ms, deluxemap 0.195,
 bumps off 0.185; e1m1's first corridor 0.284 / 0.248 / 0.235. Cheaper than the guess (one read instead of its gathers):
 about 0.01 ms over no bumps at the mock's size, about 0.1 ms at the headset's (11 times the pixels), where the guess
-cost about twice that. Memory: a second atlas as large as the lightmap's (4 bytes a texel; a few MB), and the `.lux` files
-on disk (as large as the `.lit`s).
+cost about twice that. Memory: a second atlas as large as the lightmap's (4 bytes a texel; a few MB), and the `.lux`
+files on disk (as large as the `.lit`s).
 
 **Light grid.** The relights don't ask `light` for its grid any more (`-lightgrid`, dropped 2026-12-18: the game never
 read it and makes its own from the lightmaps, `vr_ambient.cpp`; without it the lightmaps, `.lit` and `.lux` are the same
-bytes, the relight a step shorter; a grid the map had is left out, being of the old light). Maps relit before and some of
-ours still carry one: the `LIGHTGRID_OCTREE` BSPX lump in the `.bsp` (after its 15 lumps, at a multiple of 4: `BSPX`, a
-count, then 24-byte names with offsets and lengths): the light at points every 32
+bytes, the relight a step shorter; a grid the map had is left out, being of the old light). Maps relit before and some
+of ours still carry one: the `LIGHTGRID_OCTREE` BSPX lump in the `.bsp` (after its 15 lumps, at a multiple of 4: `BSPX`,
+a count, then 24-byte names with offsets and lengths): the light at points every 32
 units (64 in the committed `quakevr/maps`), with no direction: a header (`vec3 grid_dist`, `ivec3 grid_size`, `vec3
 grid_mins`, `uint8 num_styles`, `uint32 root_node`), nodes (`ivec3 division_point`, 8 `uint32` children: bit 31 a
 leaf's index, bit 30 all occluded), leaves (`ivec3 mins, size`, then per point, z-major: `0xff` occluded, else a count
 and per style `uint8 style, uint8 r g b`); ericw-tools' `common/bspxfile.cc`, read by QuakeSpasm-Spiked's
-`BSPX_LightGridLoad` and FTE. `vis_maps.packed` keeps the BSPX lumps where engines look for them when the relight scripts
-replace the entities or the visibility. alpha11 can also write `-lightgrid_format lightgrids` (the `LIGHTGRIDS` lump:
-six directional colours per point, an ambient cube; "wip, non-final" in its source), not used.
+`BSPX_LightGridLoad` and FTE. `vis_maps.packed` keeps the BSPX lumps where engines look for them when the relight
+scripts replace the entities or the visibility. alpha11 can also write `-lightgrid_format lightgrids` (the `LIGHTGRIDS`
+lump: six directional colours per point, an ambient cube; "wip, non-final" in its source), not used.

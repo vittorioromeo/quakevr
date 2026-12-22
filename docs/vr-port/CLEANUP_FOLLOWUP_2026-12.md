@@ -7,14 +7,14 @@ and what it needs.
 
 **State:** cleanup3 `3df1264585`, cleanup4 `1fcdd5d596`, tooling follow-ups `670b638e22`,
 report revisions `2267735704`; §2's confirmations and §7's leftovers applied on top (this
-revision, 2026-12-09). Gates green at source level (`qvr_checks all` EXIT=0,
-`iw_diff --check --strict` 4281/4281). **Nothing has been compiled.**
+revision, 2026-12-09). All of it has been compiled, tested and shipped since, in the 1.2.0 betas.
 
 ---
 
-## 0. Build verification — yours, and first
+## 0. Build verification — done
 
-The `release-check` preset on `next`, then a Quest 3 smoke pass. What the two rounds touched:
+Built with every ship since, and run on the Quest 3 (ROUND28, "perfnight_quest", "questfinal"). What the two
+rounds touched:
 
 - cleanup3: flat-swap, guard-bash, embed-hold, ragdoll knockback (CODEBASE §7's recommendation).
 - cleanup4: render order / pre-pass paths (alias, world, shadow, eye, one-pass), the texture
@@ -35,8 +35,8 @@ frame, the world pre-pass on — the sides the measurements settled on).
 
 ## 1. Family D — the armed-humanoid "(before)" knobs (the main deferred pass)
 
-The eight settled knobs of CVAR audit §3.4, the one block this round did **not** retire.
-Current lines in `Quake/vr/vr_cvars.inc`:
+The settled knobs of CVAR audit §3.4, the one block this round did **not** retire: eight then, five since 2026-12-21
+(below the table). Lines in `Quake/vr/vr_cvars.inc` as of 2026-12-09:
 
 | knob | line | default | the legacy side that would die |
 |---|---|---|---|
@@ -44,10 +44,7 @@ Current lines in `Quake/vr/vr_cvars.inc`:
 | `vr_think_spread` | :3573 | 12 | every due think in its frame, "as before" |
 | `vr_agposesend` | :3575 | 1 | QuakeC's ~50 Write calls "(before)" |
 | `vr_agarms_jobs` | :3576 | 1 | each solved in place on the main thread "(before)" |
-| `vr_agarms_jobs_order` | :3577 | 1 | in the order queued "(before)" |
-| `vr_agarms_elbow_rate` | :3578 | 720 | anywhere at once "(before)" |
 | `vr_agrunt_upper` | :3579 | 1 | the frames' chest/shoulder motion "(before)" |
-| `vr_agarms_fast` | :3570 | 1 | the steps "(before)" |
 
 **2026-12-21 (settings audit):** `vr_agarms_jobs_order` and `vr_agarms_fast` retired (their default sides kept; every arm
 pose bit for bit the same either way over 9,100 and 9,600 solves), `vr_agarms_elbow_rate` a tuning constant (720). The
@@ -112,11 +109,11 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 ## 3. Waiting on other work or your next move
 
-- `vr_qc_scan_share` (tunable, `vr_tunables.inc:1938`, default 1; it also carries a mode-2
+- `vr_qc_scan_share` (tunable, `vr_tunables.inc`, default 1; it also carries a mode-2
   "both, compared", bprint "scanshare:") — waits for the VM work; read at
   `vr_builtins_agthink.inc`. (2026-12-21: 0 of 16,000 more comparisons differed; mode 2 still kept: its check is a game
   function, and game functions are numbered by their place in `game_table.cpp`, so taking it out renumbers all after it.)
-- `vr_bot_navmesh` (`vr_cvars.inc:385`, default 0, ARCHIVE): the default-0 shipped opt-in —
+- `vr_bot_navmesh` (`vr_cvars.inc`, default 0, ARCHIVE): the default-0 shipped opt-in —
   ROUND25:7631 "I still need to try".
 - The menu look numbers (several) — "when he wants".
 - `QVR_DEVCVAR` (flag) — "not now" (2026-11-30).
@@ -125,16 +122,15 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 ## 4. Test-entangled ("do not remove the tests")
 
-- **The bot tuning trio**: `vr_bot_aim_error` (:382, 1), `vr_bot_reaction` (:383, 1),
-  `vr_bot_swing_windup` (:384, 0.3) — `vr_bots_test.cpp` sets them; they are the game-feel
+- **The bot tuning trio**: `vr_bot_aim_error` (1), `vr_bot_reaction` (1),
+  `vr_bot_swing_windup` (0.3) — `vr_bots_test.cpp` sets them; they are the game-feel
   knobs from your 2026-11-21 voice notes. Keep as-is, or retire the knobs and update the test
   — your call.
-- **The pmtrace B11b trio** (`Misc/quakevr/mp/pmtrace_all.sh`, `pmtrace_sp.sh`,
-  `pmtrace_cmp.py`): the test's whole premise is the `vr_pmove_own` 0-vs-1 A/B, retired in
-  cleanup4 — the scripts still name it and were kept. Retire the trio, or keep it as the record
-  of the old A/B. `vr_pmove_bots` (:387, kept — the pmtrace tests depend on it) could follow
-  the trio if it goes.
-- `vr_nav_trail` (tunable, `vr_tunables.inc:3346`, default 1): the stealth/teleport tests set
+- **The pmtrace B11b trio** (`pmtrace_all.sh`, `pmtrace_sp.sh`, `pmtrace_cmp.py`): done, parked
+  out of the repository on 2026-12-09, as the setting it compared (`vr_pmove_own`) was retired in
+  cleanup4. `vr_pmove_trace` and its lines stay. `vr_pmove_bots`, kept for these scripts, could
+  follow them.
+- `vr_nav_trail` (tunable, `vr_tunables.inc`, default 1): the stealth/teleport tests set
   it to 0.
 
 ## 5. Entangled with shared machinery
@@ -147,9 +143,8 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
 
 ## 6. Bigger levers (your call)
 
-- **The QC-compat layer**: now that the source conversion is complete (QC is dead), the
-  `vr_qcexec` remnants and `review_regressions.qc` are the biggest remaining lever (CODEBASE
-  §8). Removal is feature-adjacent — your call.
+- **The QC-compat layer**: the source conversion is complete (QC is dead), and the `vr_qcexec` remnants and
+  `review_regressions.qc` named here before are gone too. What stays is the VM's frame code the C++ still uses (`Quake/pr_exec.c`).
 - **The should-be-static pass**: ~6,362 external-linkage candidates inventoried
   (`scratch/audit_out/dead_code_ext.txt`, `dead_code_triage2.txt`). Compiler-enforced hygiene
   at scale: high volume, low risk, not a cleanup-round item.

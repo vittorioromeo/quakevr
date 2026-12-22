@@ -1,25 +1,21 @@
 # Playtesting in the headset
 
-For the author: building and installing, the controls, voice notes, what to try now and what to do when something
-goes wrong. The testing tools (the mock headset, scripted motions, the test scripts and fixtures) are in
-[TESTING.md](TESTING.md); what the port does is in [FEATURES.md](../FEATURES.md).
+A current guide for the author and playtesters: building and installing, the controls, voice notes, what to try now and
+what to do when something goes wrong. The testing tools (the mock headset, scripted motions, the test scripts and
+fixtures) are in [TESTING.md](TESTING.md); what the port does is in [FEATURES.md](../FEATURES.md).
 
 ## Build and install
 
-The quickest way: `Windows\package-quakevr.ps1 -Build -Fteqcc <path to fteqcc64.exe>` builds everything into
-`dist\QuakeVR` (and `dist\QuakeVR.zip`); copy its contents into your Quake folder and run `QuakeVR.bat`.
-By hand:
+The quickest way: `Windows\package-quakevr.ps1 -Build` builds everything into `dist\QuakeVR` (and `dist\QuakeVR.zip`);
+copy its contents into your Quake folder and run `QuakeVR.bat`. By hand:
 
-1. Build `Windows/VisualStudio/ironwail.sln`, **Release | x64**. The output is
-   `Windows/VisualStudio/Build-ironwail/bin/x64/Release/ironwail.exe`, with `openxr_loader.dll` copied next to it.
-2. The progs: step 1's build already compiles them into `quakevr/progs.dat` (with FTEQCC at `QvrQcCompiler`:
-   [BUILDING.md](../BUILDING.md#building-the-quakec)); `QC/build.bat` (set `FTEQCC` to `fteqcc64.exe`) builds only
-   them, with the checks.
-3. Put the repository's `quakevr` folder in your Quake directory, next to `id1` (a directory junction works:
+1. Build the engine, which has the game code in it: `cmake --preset release`, then `cmake --build --preset release`, or
+   `qvr build` ([BUILDING.md](../BUILDING.md#building-the-engine)). `qvr run` starts what it built.
+2. Put the repository's `quakevr` folder in your Quake directory, next to `id1` (a directory junction works:
    `mklink /J <Quake>\quakevr C:\OHWorkspace\quakevr-iw\quakevr`). `hipnotic` and `rogue` are picked up
    automatically if they are installed.
-4. Start the OpenXR runtime you want to use (Virtual Desktop, SteamVR or Oculus) and make it the active runtime.
-5. Run:
+3. Start the OpenXR runtime you want to use (Virtual Desktop, SteamVR or Meta's).
+4. Run:
 
    ```
    ironwail.exe -basedir <Quake> -game quakevr
@@ -41,7 +37,7 @@ left half. `vr_stick_swap 1` swaps only what the sticks do (the right one moves)
 | Trigger | `RTRIGGER` | `LTRIGGER` | `+attack` / `+offhandattack` |
 | Grip | `RSHOULDER` | `LSHOULDER` | `+grabmain` / `+graboff` |
 | A / X (primary) | `ABUTTON` | `XBUTTON` | `+jump` / unbound (no reload button in VR); held in the air with the grappling hook in: its unreel (the key still pressed) |
-| B / Y (secondary) | `BBUTTON` | `YBUTTON` | `impulse 10` / `impulse 12` (next weapon); held with the grappling hook out: its reel, whatever it is bound to |
+| B / Y (secondary) | `BBUTTON` | `YBUTTON` | `impulse 10` / `impulse 12` (ejects that hand's magazine; the next weapon only with *Weapon Cycle Mode* on); held with the grappling hook out: its reel, whatever it is bound to |
 | Stick click | `RTHUMB` | `LTHUMB` | `vr_kick` / `+speed` |
 | Stick | turn; up/down are `DPAD_UP`/`DPAD_DOWN` (`+moveup`/`+movedown`: swim) | move | |
 | Menu button | Escape (not rebindable) | | |
@@ -49,10 +45,12 @@ left half. `vr_stick_swap 1` swaps only what the sticks do (the right one moves)
 Controllers without some of these: Index has no menu button, so its left B opens the menu. Vive wands use the
 trackpads as sticks and their clicks as A/X, and the right menu button as B. WMR uses the trackpad clicks as A/X
 and the right menu button as B. In menus both sticks navigate, A selects and B goes back. Both sticks clicked
-together open and close the menu on any controller (Options > *Menu Button*, `vr_menu_button`).
+together open and close the menu on any controller (Options > Locomotion and Controls > *Menu Button*,
+`vr_menu_button`).
 
 The defaults live in `quakevr/vr_bindings.cfg`. They are applied once (`vr_bindings_version`) on top of whatever
-config was saved before, including one inherited from `id1`; "Reset to defaults" applies them again.
+config was saved before, including one inherited from `id1`; Debug > Logging > *Restore Controller Bindings* applies
+them again.
 
 Useful settings:
 
@@ -60,7 +58,7 @@ Useful settings:
 |---|---|---|
 | `vr_snap_turn` | 0 | degrees per snap; 0 = smooth turning at `vr_turn_speed` |
 | `vr_controller_legacy_pose` | 1 | the hands follow the controller pose the old engine used (SteamVR's raw pose, rebuilt from OpenXR's grip pose for Touch/Quest and Index controllers), so the old tuned offsets line up; 0 uses the grip pose as is |
-| `vr_gunangle`, `vr_offhandpitch` | 70, 40.25 | weapon pitch relative to the controller (70: `vr_defaults.cfg`'s shipped value): Advanced Settings > Weapons > Hand/Gun Calibration (both hands at once: Options > Hand Pitch) |
+| `vr_gunangle`, `vr_offhandpitch` | 70, 40.25 | weapon pitch relative to the controller (70: `vr_defaults.cfg`'s shipped value): Advanced Settings > Weapons > Hand/Gun Calibration (both hands at once: Options > Height and Hand Calibration > Hand Pitch) |
 | `vr_world_scale` | 1.2 | |
 | `vr_height_calibration`, `vr_floor_offset` | 1.646, -22 | |
 | `vr_mirror` | 1 | desktop window: 0 off, 1 on (`vr_window_view`: 0 left eye, 1 left smoothed, 2 spectator, 3 both eyes, 4 right eye, 5 right smoothed) |
@@ -79,22 +77,23 @@ after the peak the release came. `developer 1` prints the spawned velocity, grav
 |---|---|
 | #31 weapons should stick to hands | `vr_weapon_grip_mode 1`: grip, let go and the weapon stays; grip again and open the hand to throw it (or holster it) |
 | #53 stuck on steps | not reproduced in a quick test (walking off and back up the steps behind the start.bsp spawn, flat and mock VR): please try the E1M1 spot from the issue |
-| #37 force-grabbed BSP items become solid | the QC never makes items solid, and the new engine never blocks on `SOLID_NOT_BUT_TOUCHABLE`: please confirm in the headset |
+| #37 force-grabbed BSP items become solid | the game code never makes items solid, and the new engine never blocks on `SOLID_NOT_BUT_TOUCHABLE`: please confirm in the headset |
 | #34 weapon knockback too strong | the rendered hand follows the weapon's firing animation: please check how it feels |
 | #67 / #40 hands shaking (frame cap, after a break) | OpenVR pose-timing problems; OpenXR predicts poses for the displayed frame: please confirm |
 | #64, #70, #19, #49, #52 | old engine/renderer (SteamVR keyboard, lighting, animated textures, mission-pack launch, black screen): gone with Ironwail |
 | #12 missing bindings | done: the controller buttons are Quake keys (see Controls) |
-| #20, #14 status bar on the hands | done: on the off hand by default (Options > Options > Status Bar for the main hand) |
+| #20, #14 status bar on the hands | done: on the off hand by default (Advanced Settings > Body and Display > Status Bar for the main hand) |
 
 ## Voice notes while playing
 
+Turn them on first: Advanced Settings > Debug > Voice Notes (Menu Detail: Developer; `vr_notes 1`, off by default).
 Raise your off hand to your mouth, like a radio, and hold **Y** to talk; let go to save. "REC" and the
 note's length show low in your view, and the hand buzzes as a note starts and ends. Away from your mouth
 (more than about 30 cm) Y does what it always did; a note shorter than 0.8 s is taken for an accidental press
 and dropped. Each note is saved in `quakevr/notes/` with a screenshot and where you were (map,
-position, view, health, what each hand held). The microphone is Virtual Desktop's
-(`vr_note_device "Virtual Desktop"`; `vr_note_devices` lists them); Gameplay > Voice Notes turns it off.
-`+vr_note` records from a bound key too.
+position, view, health, what each hand held). The microphone is the system's default (`vr_note_device` names another by
+part of its name, `vr_note_devices` lists them). `+vr_note` records from a bound key too, and on a flat screen hold
+**M**.
 
 Each note also keeps what the workers need to find what you meant and do it again ([VOICENOTES.md](VOICENOTES.md)):
 the checklist item you last had the menu's cursor on, what each hand held (weapon, clip, a prop, an enemy and where you
@@ -108,16 +107,17 @@ To turn the notes into text (Whisper, on your PC; the model is already downloade
     python Misc/quakevr/transcribe_notes.py
 
 It transcribes the new notes and writes `quakevr/notes/NOTES.md`, every note with its transcript,
-context and screenshot, ready to paste or to point me at.
+context and screenshot.
 
 ## What to try now
 
 - **The checklist:** Advanced Settings > Debug > Checklist (also the menus' corner button) lists what to test in
   the headset or give feedback on, from `quakevr/checklist.txt`; tick each item as you go.
-- **What changed lately:** [archive/ROUND21.md](archive/ROUND21.md), newest at the end; each section says what to try.
+- **What changed lately:** [ROUND28.md](ROUND28.md), newest at the end; each section says what to try.
 - **What the port does:** [FEATURES.md](../FEATURES.md).
 
-The round logs before round 21 (`ROUND6.md` to `ROUND20.md`) were removed on 2026-10-06; to read one,
+Rounds 21 to 27 are in [archive/](archive/). The logs before them (`ROUND6.md` to `ROUND20.md`) were removed on
+2026-10-06; to read one,
 `git log --diff-filter=D -- docs/vr-port/ROUND20.md` gives the commit that removed it and `git show <commit>^:docs/vr-port/ROUND20.md`
 prints it.
 
@@ -134,24 +134,23 @@ everything in `quakevr\diagnostics\<date>_<time>`, which opens when you quit:
 Send that folder zipped.
 
 Add `-condebug` to the command line (or `QuakeVR.bat -condebug`): the console goes to `qconsole.log` in the Quake folder, which
-is the most useful thing to send me along with a description. In particular:
+is the most useful thing to send along with a description. In particular:
 
 - **Nothing in the headset:** look for the `VR:` lines. They say which OpenXR call failed, with its result code.
   `vr_restart` retries after the headset is on or the runtime is running.
 - **The picture is wrong** (double vision, wrong scale, swimming): `vr_status` output while it happens, and a
   screenshot of the desktop mirror (`vr_window_view 3` shows both eyes).
 - **Hands or weapons are in the wrong place or at the wrong angle:** `vr_status` and `vr_dumpview` while holding the
-  pose. Hand Pitch on VR Settings (Hand Calibration) is the first thing to adjust.
+  pose. Hand Pitch (Options > Height and Hand Calibration) is the first thing to adjust.
 - **Fingers wrong on something held** (through it, or stuck open): `vr_debug_grasp 1` prints each grasp solve;
-  `vr_grasp_dump main hand.obj` writes the drawn hand and the held model as an .obj to send me. Hand/Gun
-  Calibration > Fit Fingers to What You Hold off shows the controller's curls alone, Jointed Hand off the old
-  hands.
+  `vr_grasp_dump main hand.obj` writes the drawn hand and the held model as an .obj to send. Weapons > Fingers and
+  Collisions > Fit Fingers to What You Hold off shows the controller's curls alone.
 - **Controls act like a gamepad's** (the left trigger jumps, a grip changes weapons): another config's bindings. The
   console names a skipped `autoexec.cfg` or `config.cfg` from outside `quakevr` (another source port's in `id1`;
   `vr_foreign_configs 1` runs them) and the start's repair (`no grab on the left controller's keys`); Debug >
   Logging > *Restore Controller Bindings* sets them by hand. Your own overrides go in `quakevr\autoexec.cfg`.
 - **A crash:** the log up to the crash, and what you were doing.
-- **Slower than it should be:** Options > Advanced Settings > Debug > Profiling and Memory: the Profiler
+- **Slower than it should be:** Advanced Settings > Debug > Profiling and Memory: the Profiler
   Panel, a CSV Capture and the Memory Log (what each shows: [BENCHMARKS.md](BENCHMARKS.md), "Profiling in the
   game"). Note the time when it felt slower and send the capture.
 

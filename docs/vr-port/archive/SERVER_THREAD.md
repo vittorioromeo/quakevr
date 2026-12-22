@@ -1,20 +1,17 @@
 # The server tick on a worker thread: design, audit and plan
 
-**Taken up again (2026-12-07, svthread1; his OK for stages S0 + S1 of the kit's review/perf_1207/audit1a.md):** the
-audit is back in the code (`vr_server_thread_check`, vr_servertick.cpp: today's check points, the Box3D queries and the
-ragdoll store's readers, the tick's main-thread services and, at check 2, every `cl` read inside the tick), and
-`vr_server_thread 2` runs the threaded order on the main thread (the frame's last tick and the read after the screen)
-for his latency verdict. The runtime RACE list and mode 2's results: audit1a.md's S0 / S1 sections, archive/ROUND26.md
-"svthread1". The text below is the October design; its check 2 is now `vr_server_thread 2`.
+A design record: the listen server's tick is **not** threaded, and none of the settings, commands or files named here
+(`vr_server_thread`, `vr_server_thread_check`, `vr_server_thread_report`, vr_servertick.cpp, `VR_SERVER_ACCESS`) is in
+the code. It keeps the design and what the audit found, should the work be taken up again.
 
-**SHELVED (2026-10-17).** The threading is not being pursued, and the audit tool was removed with the other perf
-attempts that did not pay off (branch `agent/perfrevert`; archive/ROUND22.md, "Removed perf attempts"). This page stays as the
-design and the audit's findings, should the work be taken up again; `vr_server_thread_check`, vr_servertick.cpp and
-their check points below are in git history (merge bdd2d27d2), not in the code.
+- 2026-10-17: the audit was built, then shelved and removed with the other perf attempts that did not pay off
+  (archive/ROUND22.md, "Removed perf attempts"; in git history, merge bdd2d27d2).
+- 2026-12-07: taken up again (the audit back, with the Box3D queries, the ragdoll store and every `cl` read inside the
+  tick; the threaded order on the main thread), and reverted at the author's decision: too complex for the gain
+  (archive/ROUND26.md, "svthread1 reverted"). The code is kept on the branch `parked/svthread1` (b18563f499), the
+  audit's results in the kit's review/perf_1207/audit1a.md, "S0".
 
-Status before the shelving (2026-10-17, branch `agent/servertick`): **audit shipped, threading not shipped.** This
-page holds the design the audit supports, what the audit found, and the steps left. The tool was
-`vr_server_thread_check` (vr_servertick.cpp, Debug > Profiling: Server Tick Thread Audit / Report).
+The text below is the October design.
 
 ## The cost and the gain
 
@@ -24,8 +21,8 @@ VR_ServerFrameEnd, SV_SendClientMessages), CL_ReadFromServer, SCR_UpdateScreen, 
 
 | Scene | server, main thread, ms a frame | main-thread CPU busy | source |
 |---|---|---|---|
-| hip1m1, his VR play | 1.00-1.07 (2 ms a 72 Hz tick, p99 3.2) | 3.3-3.5 | Tracy, scratch/tracy_gpu1.md item 7 |
-| vrfiringrange `combat_48` (mock, 90 Hz paced) | 0.96 (SV_Physics 0.88) | 3.66 (screen 2.77) | bench.sh, benchresults/servertick_base |
+| hip1m1, the author's VR play | 1.00-1.07 (2 ms a 72 Hz tick, p99 3.2) | 3.3-3.5 | Tracy |
+| vrfiringrange `combat_48` (mock, 90 Hz paced) | 0.96 (SV_Physics 0.88) | 3.66 (screen 2.77) | bench.sh |
 
 Only running the whole tick beside the render takes that time off the main thread: QuakeC is single-threaded and
 touches every edict, and the Box3D step is in the middle of the tick (edicts synced in, stepped, written back, then
@@ -37,7 +34,8 @@ QuakeC's touch callbacks), with its solver already on the job pool.
   ~1 ms. The frame becomes: input, commands, CL_SendCmd, *kick* Host_ServerFrame, screen and particles (the world as
   the last read left it, the head pose new), *join*, CL_ReadFromServer, sound. The server's inputs (the commands and
   the moves) are made before the kick exactly as now, so its results are the same; the world is drawn one tick later
-  (the head and hands' poses are not: they are the frame's own). That latency is a design decision for him.
+  (the head and hands' poses are not: they are the frame's own). That latency is a design decision
+  for the author.
 - **(b) The Box3D step as a job beside the render.** Its results feed the same tick (write-back, QuakeC touches,
   then the snapshot). Moving the step to the next tick changes the order of QuakeC's callbacks and what the snapshot
   carries, so `vr_physics_hash` / `vr_bench_statehash` change; and its solver is already parallel, so the main thread
@@ -47,9 +45,9 @@ QuakeC's touch callbacks), with its solver already on the job pool.
   Box3D's API is single-threaded per world).
 
 Chosen design: **(a)**, in steps that each keep the hashes, behind one setting (`vr_server_thread`, default 0 until
-every check passes). This round ships its first step, the audit.
+every check passes). Only its first step, the audit, was built.
 
-## The audit (shipped)
+## The audit (built, since removed)
 
 `vr_server_thread_check 1` notes, by the frame's phase and the caller's stack (hash, described once):
 - the **server's state touched from the main thread outside the tick**: the server's VM switched in (PR_SwitchQCVM /
@@ -66,7 +64,7 @@ or something the drawing computes reaches the server outside the snapshot.
 
 Off, each choke point tests one int (`vr_servertick_checking`).
 
-### What it found (scratch/audit.sh: fixed frames, seed 7, god mode, 48 or 16 monsters spawned, 600 ticks)
+### What it found (fixed frames, seed 7, god mode, 48 or 16 monsters spawned, 600 ticks)
 
 No client state touched from inside the tick on either map (sounds and effects go through the messages). Server
 state from the drawing, by site (vrfiringrange calls / hip1m1 calls, 600 frames):
@@ -106,7 +104,7 @@ vr_server.cpp:664). Drawn a tick later, they are a tick older. Check 0 and check
 1. **Complete audit.** Under `vr_server_thread_check 3`, protect the edicts' block (page-aligned in that mode) with
    `PAGE_NOACCESS` during `screen`/`particles`, note the faulting stack in a vectored handler, unprotect, single-step,
    protect again: every read, through any pointer. The same for Box3D's world (its allocator's pages). Run it over
-   his recorded motion takes (vr_motion_play) as well as the mock scenes.
+   the author's recorded motion takes (vr_motion_play) as well as the mock scenes.
 2. **Feed-back fixes** so check 2 keeps `vr_bench_statehash`: the ammo pouch's rounds (and the holsters', load
    ports' and anything else `VrMove` takes from the drawing) computed in CL_SendCmd from the frame's own pose, not
    from the last drawing.
@@ -127,8 +125,8 @@ vr_server.cpp:664). Drawn a tick later, they are a tick older. Check 0 and check
    default on: check 2's hashes equal check 0's on the bench's combat, physics and teleporter scenarios and hip1m1;
    the fence never taken in the report; `vr_zone_threadcheck 1` silent (the tick allocates from the zone: that needs
    the zone's lock or the tick's own arena first); eval.sh; Tracy: the main thread's server zone gone, frame time.
-7. **Latency.** The world (not the head or hands) is drawn one tick late in the threaded order. He decides whether
-   that is worth ~1 ms of main thread; `vr_server_thread 0` keeps today's order.
+7. **Latency.** The world (not the head or hands) is drawn one tick late in the threaded order. The author decides
+   whether that is worth ~1 ms of main thread; `vr_server_thread 0` keeps today's order.
 
 Expected gain once done: the main thread loses the tick (0.96-1.07 ms a frame on average) and gains the join's wait,
 which is about nothing while a tick (about 2 ms on hip1m1) is shorter than the screen (2.8 ms on combat_48); a long

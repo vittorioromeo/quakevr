@@ -2,24 +2,29 @@
 
 Status: **no decision, no code.** This page collects what we know about moving Quake VR: UNLEASHED (Ironwail, OpenGL
 4.x) to Vulkan, so the decision can be made later with facts. Update it when a spike or a measurement adds one.
-Written 2026-10-18 (branch `agent/vulkandoc`).
+Written 2026-10-18; its line counts and call counts are from that day.
+
+**What changed since:** the standalone Quest port shipped on OpenGL ES 3.2
+([QUEST_OPTIMISATIONS.md](QUEST_OPTIMISATIONS.md), Android/README.md), so standalone no longer needs Vulkan; it stays
+the fallback should the GLES driver or its foveation limit us. Linux has an EGL binding besides GLX, and players have
+run it on real headsets ([LINUX.md](LINUX.md)).
 
 Legend: **[V]** verified (source named: a file in this repo, a measurement in our docs, or a log), **[I]** inferred or
 from memory (the coordinator's earlier answers, or the brief for this page; not re-checked), **[?]** unknown.
 
 ## 1. Where the question came from (the author's discussions)
 
-From the coordinator transcript (`d630ff27...jsonl`), 2026-10-16 to 2026-10-17:
+From 2026-10-16 to 2026-10-17:
 
 - **Proton VR fails today [V].** A player's log: `err:openxr:wine_xrCreateSession Unhandled graphics binding type:
   1000023000 ... Argument chain does not contain any known graphics bindings`. 1000023000 is
   `XR_TYPE_GRAPHICS_BINDING_OPENGL_WIN32_KHR`, our binding. wineopenxr has no GL binding. Flatscreen under Proton
   should work. Recorded in `LINUX.md` and archive/ROUND22.md ("Native Linux build").
 - **Answer given: Proton's OpenXR bridge supports Vulkan (and D3D) only [I].** Not checked against Proton source.
-  A later log note (archive/ROUND22.md ~l.440) suspects an implicit layer or hook enumerating the swapchain as D3D11/Vulkan
-  images, not proven.
-- **Native Linux is the shipped workaround [V]:** GLX (Xlib) binding, builds with clang, tested on WSL2 Arch with
-  llvmpipe + Monado only; **no real headset has run it** (`LINUX.md`).
+  A later log note (archive/ROUND22.md ~l.440) suspects an implicit layer or hook enumerating the swapchain as
+  D3D11/Vulkan images, not proven.
+- **Native Linux is the shipped workaround [V]:** GLX (Xlib) binding, builds with clang, tested by us on WSL2 Arch
+  with llvmpipe + Monado only (`LINUX.md`; players' reports since).
 - **"Would Vulkan make it faster?" (2026-10-17) [I, but based on our measurements]:** no, not by itself. We are
   GPU-bound on pixel shading (world shading 54-62% of the GPU frame, then particles, body, post) and Ironwail's GL is
   already low-overhead (indirect draws, bindless, compute, persistent buffers); the main thread idles about 2/3 of the
@@ -32,11 +37,11 @@ From the coordinator transcript (`d630ff27...jsonl`), 2026-10-16 to 2026-10-17:
   (GPU-driven indirect, bindless, compute culling, its own transparency) diverged from QuakeSpasm's, so vkQuake's world
   and model code does not drop in. Rebasing onto vkQuake instead was judged worse than porting Ironwail.
   Recommendation then: no port now; do the foveation check and a GL-calls-per-file audit first; if Vulkan becomes a
-  goal, use vkQuake as the backend reference. The same wording is in `BACKLOG.md` l.40-41 [V].
-- **Single-pass stereo did not help on PC [V: transcript 2026-10-17, `STEREO.md`, archive/ROUND22.md l.8818+]:** on the RTX
+  goal, use vkQuake as the backend reference. `BACKLOG.md` ("Rendering") keeps the audit [V].
+- **Single-pass stereo did not help on PC [V: `STEREO.md`]:** on the RTX
   4090 the CPU is not the limit, and NVIDIA desktop GL even added GPU time. Kept as dormant code for a standalone
   port, where CPU submission is the bottleneck. This is the single reason multiview is on the Vulkan list.
-- **Steam Frame (Snapdragon, Adreno) [V: transcript 2026-10-16]:** kblood's PR #75 branches (`staging/frame`,
+- **Steam Frame (Snapdragon, Adreno) [V]:** kblood's PR #75 branches (`staging/frame`,
   `feature/frame-portability`, both merged with next on 2026-10-17) carry ARM64/Linux portability and a controller
   profile. Left out of our tree for now: user presence, **frame synthesis and "the Vulkan bridge"**
   (`vr_openxr_vulkan.hpp`, a GL-rendered image handed to a Vulkan OpenXR runtime), "the Vulkan BSP code", profiler
@@ -44,20 +49,20 @@ From the coordinator transcript (`d630ff27...jsonl`), 2026-10-16 to 2026-10-17:
   slower), 4 Box3D workers best, "force sysmem" and "decals as meshes" are Adreno driver workarounds, a decal-related
   GPU hang. PR #75 has no multiview, no array swapchains (`arraySize = 1`). The `GraphicsImage` boundary
   (`vr_backend.hpp:149`) and pure `overrideEyeProjection` (`vr_synthesis_math.hpp:65`) there would be reusable.
-- **Standalone Quest is a backlog item (`BACKLOG.md` l.272) [V]:** "GLES/Vulkan renderer path, performance budget".
+- **Standalone Quest** was a backlog item then ("GLES/Vulkan renderer path, performance budget"); it shipped on GLES.
 
 ## 2. What our docs already say
 
 - `PORTING.md` [V, but **stale**]: written for a vkQuake port when the module was ~14,000 lines; claims
-  `vr_gfx_gl.cpp` is ~400 lines (it is now 2396) and "about 2,000 lines of adapter code". Useful parts still valid:
-  the hook list (`VR_RenderView`, `VR_RenderingEye`, `VR_PostProcessTarget`, `VR_OverrideProjection`,
-  `VR_DrawSceneOpaque/Translucent`, alias/brush transform hooks), the OpenXR-on-Vulkan checklist (create the XR
-  instance/system before the Vulkan device with `xrCreateVulkanInstanceKHR/DeviceKHR`; `XrGraphicsBindingVulkan2KHR`;
-  `XrSwapchainImageVulkan2KHR`; release eye images only after the frame's queue submit; do not race the runtime's
-  queue), and the warning that vkQuake records on worker threads so hooks must only read state. **Needs rewriting
-  before use** (decision for the author: archive/DOCS_REVIEW.md already flags it).
-- `LIGHTING.md` l.168 [V]: `vr_lighting.cpp` "is renderer-specific (OpenGL, Ironwail's buffers); a vkQuake port"
-  would redo it. l.44: "Multiview matters little for a Quake engine" (older note, before the stereo work).
+  `vr_gfx_gl.cpp` is ~400 lines (2396 on 2026-10-18, about 3500 in 2026-12) and "about 2,000 lines of adapter code".
+  Useful parts still valid: the hook list (`VR_RenderView`, `VR_RenderingEye`, `VR_PostProcessTarget`,
+  `VR_OverrideProjection`, `VR_DrawSceneOpaque/Translucent`, alias/brush transform hooks), the OpenXR-on-Vulkan
+  checklist (create the XR instance/system before the Vulkan device with `xrCreateVulkanInstanceKHR/DeviceKHR`;
+  `XrGraphicsBindingVulkan2KHR`; `XrSwapchainImageVulkan2KHR`; release eye images only after the frame's queue submit;
+  do not race the runtime's queue), and the warning that vkQuake records on worker threads so hooks must only read
+  state. **Needs rewriting before use.**
+- `LIGHTING.md` [V]: `vr_lighting.cpp` "is renderer-specific (OpenGL, Ironwail's buffers); a vkQuake port"
+  would redo it; "Multiview matters little for a Quake engine" (older note, before the stereo work).
 - `archive/GRAPHICS.md` l.44, 85 [V]: vkQuake RT and path tracing are not viable in stereo at 90 Hz.
 - `CREDITS.md` l.326 [V]: we already credit vkQuake (Novum) for the GPU lightmap dynamic-light idea; NVIDIA for VRSS
   and multiview samples.
@@ -79,7 +84,7 @@ Whole-repo scale: ~278k lines in `Quake/vr/`. Of that, files that touch GL are a
 
 | Area | Files | Lines | Notes |
 |---|---|---|---|
-| Shader sources | `vr_glsl.h` | 3313 | GLSL strings for our passes. Vulkan takes GLSL via glslang to SPIR-V, but code using `GL_ARB_bindless_texture`, `image2D`, `layout(binding)` conventions, clustered-light images needs changes |
+| Shader sources | `vr_glsl.h` (since split: `vr_glsl_*.h`) | 3313 | GLSL strings for our passes. Vulkan takes GLSL via glslang to SPIR-V, but code using `GL_ARB_bindless_texture`, `image2D`, `layout(binding)` conventions, clustered-light images needs changes |
 | Module's own draws (the `vr_gfx` implementation) | `vr_gfx_gl.cpp`, `vr_gfx.hpp` | 2396 + 351 | The engine-free interface already exists; the GL implementation grew far beyond the 400 lines in PORTING.md. Most GL calls of any file (156). **The best seam for a backend split** |
 | Stereo | `vr_stereo.cpp`, `vr_stereo_single.cpp` | 1265 + 655 | Per-eye `V_RenderView`; multiview twins of 59 programs (`QVR_MULTIVIEW`, `GL_OVR_multiview2`, texture views of array layers, `QvrStereoUBO` binding 5). Vulkan multiview is the same idea (`VK_KHR_multiview`, `gl_ViewIndex`) |
 | Relight / lighting | `vr_relight*.cpp`, `vr_lighting.cpp`, `vr_shadows.cpp`, `vr_retrolight.cpp`, `vr_flashlight.cpp` | ~4200 relight (+ maps/vis/tool ~1500), 2731, 157, 136, 3142 | Shadow maps/atlas (layered path, ~8 lights), light volumes; lighting.cpp 48 GL calls |
@@ -98,8 +103,9 @@ Whole-repo scale: ~278k lines in `Quake/vr/`. Of that, files that touch GL are a
 
 - `vr_backend_openxr.cpp` (2582): runtime selection, WGL graphics binding `XrGraphicsBindingOpenGLWin32KHR`
   (`XR_KHR_opengl_enable`), swapchain images as GL textures, visibility mask (`XR_KHR_visibility_mask`, l.959+, used by
-  `vr_visibility_mask`), `xrEndFrame`. `vr_xr_linuxgl.cpp`: the Linux GLX and EGL bindings. `vr_backend_mock.cpp` (1941):
-  headless mock whose "eye images" are GL textures (the kit's tests depend on it; a Vulkan backend needs a mock too).
+  `vr_visibility_mask`), `xrEndFrame`. `vr_xr_linuxgl.cpp`: the Linux GLX and EGL bindings. `vr_backend_mock.cpp`
+  (1941): headless mock whose "eye images" are GL textures (the kit's tests depend on it; a Vulkan backend needs a mock
+  too).
 - Visibility mask draws a hidden-area stencil/depth in the eye pass (also in `vr_stereo*`, see `vr_backend_mock.cpp`
   l.1743 for the test mask).
 
@@ -129,7 +135,7 @@ GL call sites per file with `grep -c` is above; no per-pass effort estimate exis
   Vulkan multiview single-pass stereo; `XR_KHR_visibility_mask`; foveation via `VK_KHR_fragment_shading_rate` +
   `XR_EXT_eye_gaze_interaction`, or runtime-managed `XR_FB_foveation` / `XR_META_foveation_eye_tracked`; policy in
   `vr_foveation_policy.h`; upscale pass documented in `docs/migration-vr-upscale.md`. Same repo is cited in BACKLOG
-  (multiplayer section) [V]. Code can be borrowed with copyright headers kept and credit (`BACKLOG.md` l.168) [V].
+  (multiplayer section) [V]. Code can be borrowed with copyright headers kept and credit.
   Best single source for the Vulkan-OpenXR plumbing (instance/device creation order, swapchain, multiview) and the
   fragment-shading-rate foveation that would replace our NVIDIA-only path.
 - **vkQuake** (Novum, GPL-2.0) [I]: Vulkan infrastructure, world/alias/sky/warp/particles/2D passes, GPU lightmaps
@@ -165,7 +171,7 @@ GLX) already covers desktop Linux VR** without Vulkan; Proton VR is the gap only
 3. What does the `xrEndFrame` stall on Virtual Desktop cost per frame exactly (the ~1 ms is an estimate), and is it
    present with Vulkan runtimes? Needs a Tracy comparison of a Vulkan-bound test app.
 4. How much does fragment shading rate buy over our NVIDIA GL foveation (`vr_foveated`), and on Adreno?
-   (Transcript claim "20-40% of shading" is general, not ours [I].)
+   ("20-40% of shading" is a general claim, not ours [I].)
 5. Does Quakespasm-VR actually run well on Frame/Quest hardware, and how does its quality compare? Read it, run it.
 6. License and structure: how much of Quakespasm-VR's VR/OpenXR/foveation code is directly liftable into a Zancle,
    no-`std::`, no-function-local-static C++23 module (our `CODE_STYLE.md`)? Their code is C.
@@ -177,8 +183,8 @@ GLX) already covers desktop Linux VR** without Vulkan; Proton VR is the gap only
 
 ## 7. Suggested first spike (cheap, informative, reversible)
 
-1. **Audit first (the backlog item, `BACKLOG.md` l.40):** produce a table of GL calls per file (the crude counts in 3
-   made precise), flag what goes through `vr_gfx.hpp` and what is raw GL. Sets the real size of option (b).
+1. **Audit first (the backlog item, `BACKLOG.md` "Rendering"):** produce a table of GL calls per file (the crude counts
+   in 3 made precise), flag what goes through `vr_gfx.hpp` and what is raw GL. Sets the real size of option (b).
 2. **Read Quakespasm-VR** (a worker, no code changes in our tree): build it, list its VR files and what is portable
    (instance/device ordering, swapchain, multiview, visibility mask, shading-rate policy), and note GPL headers to keep.
 3. **Smallest working proof, new branch, not merged:** a standalone Vulkan OpenXR sample or the mock backend with a

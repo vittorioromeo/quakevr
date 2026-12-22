@@ -1,7 +1,7 @@
 # Shared model metadata
 
-The model-only cache previously private to `vr_retro.cpp` now lives in
-`Quake/vr/vr_modelmetadata.hpp` and `.cpp`. The shared service supplies exact identities, path traits,
+A current guide, for code that asks what a model is: the per-model cache in `Quake/vr/vr_modelmetadata.hpp`
+and `.cpp`. The shared service supplies exact identities, path traits,
 retro classification, bone-name indices, packed body-part masks and packed right-side bone masks.
 The C engine uses `vr_modelmetadata.h`, included by `vr_api.h`.
 
@@ -20,7 +20,8 @@ copy derived facts; they retain no pointers into the engine's evictable alias ca
 
 `identifyPath` and `describePath` are pure, worker-safe APIs for hooks that run before a model exists.
 Exact identity lookup uses an immutable compile-time hash table with string verification on collisions.
-The 77 identities and 38 traits have a single definition in `vr_modelmetadata.inc`, shared by C and C++.
+The identities and traits have a single definition in `vr_modelmetadata.inc` (Arcane Dimensions' monsters:
+`vr_ad_modelids.inc`), shared by C and C++.
 `path(Id)` supplies the loading/display path for built-in model tables.
 
 Identities are exact and case-sensitive. `Id::Unknown` does not identify a custom model:
@@ -62,34 +63,14 @@ Remaining name comparisons serve different purposes and intentionally keep strin
 | Wounds' base-model/`#rag` relationship | A relationship between arbitrary paths, including custom models; body eligibility uses metadata. |
 | Reload selectors and model/skin/animation file parsing | Interpret dynamic names, extensions, tokens and frame data. |
 | Hand-rig joint validation | Validate input ordering against the rig specification before accepting it. |
-| Texture, sound, classname and QuakeC identifiers | Separate namespaces; they are not model identity queries. |
+| Texture, sound, classname and game code identifiers | Separate namespaces; they are not model identity queries. |
 
 Bounds, animation poses and geometry used by interactions remain live. Replacing those reads with
 name classification would change behavior rather than remove repeated name checks.
 
-## Validation
+## Test
 
-The exact task patch was built from a clean `70e369c3` source snapshot with separate intermediate files
-and output. Concurrent allocator edits in the shared checkout were excluded from that snapshot and
-from this task's commit. The clean executable SHA-256 is recorded in the validation artifacts.
-
-- Release x64 build passed with warnings treated as errors.
-- `modelmetadata_test.py` (removed 2026-10-09 with the perf_suite scripts it built on; git history): five fixtures, 17 sweeps, 1,002,084 metadata checks, 27,291 prop transform
-  cases and 1,632 exact ordered force-grab comparisons. Fixtures cover mixed props, portals,
-  hand transfers, active ragdolls, vanilla models, map transitions and explicit model reload.
-- The engine's new `vr_modelmetadata_test` also checks null/unknown paths, custom prefixes,
-  case sensitivity, synthetic suffixes, live type/flag changes, 512-entry cache growth and erasure,
-  duplicate bone names, the first 48 packed bone slots, and per-model mask/bone invalidation.
-- Fourteen stereo particle fixtures passed their existing reference/repeat-control comparisons,
-  covering fire-related smoke, explosions, blood, sparks, dense particles and retro settings.
-- All seven hand-transfer outcomes matched the pre-refactor executable, including their movement tolerances.
-- The new metadata files pass `qvr_checks statics`. The whole-tree scan still reports the pre-existing
-  `vr_decals.cpp` test command's local `serial`; it was present in the baseline.
-
-Timings are regression samples, not a speedup claim. CPU/GPU timings varied substantially during
-concurrent work; initial mixed-checkout runs were excluded from the final clean-build results.
-Private configs were used throughout, with `-noconfigwrite`; this task did not install an executable
-or modify the player's config or `progs.dat`.
-
-Compact results were in `benchmarks/modelmetadata_20261005/` (removed 2026-10-06; git history). Raw build logs, configs, screenshots and
-CSV captures remain under `build-cmake/modelmetadata-20261005/`.
+`vr_modelmetadata_test` (in the console) checks null and unknown paths, custom prefixes, case sensitivity, synthetic
+suffixes, live type and flag changes, 512-entry cache growth and erasure, duplicate bone names, the first 48 packed bone
+slots, and per-model mask and bone invalidation. How the first version was checked:
+[archive/MODEL_METADATA_LOG.md](archive/MODEL_METADATA_LOG.md).

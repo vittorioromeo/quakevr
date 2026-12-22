@@ -11311,7 +11311,7 @@ the marks stay on the button as it presses in. Gore > Stream Smoothing / Body Mo
 ## Server tick on a worker: the audit first (worktree `permdecals`, branch `agent/servertick`, 2026-10-17)
 
 The approved "server/physics tick on worker threads" (C2, tracy_gpu1.md item 7: 1.0-1.07 ms a frame on hip1m1;
-combat_48 0.96 ms of 3.66 ms main-thread CPU). Design and plan: [SERVER_THREAD.md](../SERVER_THREAD.md). Only the whole
+combat_48 0.96 ms of 3.66 ms main-thread CPU). Design and plan: [SERVER_THREAD.md](SERVER_THREAD.md). Only the whole
 tick beside the drawing of the previous snapshot (option a) gets the ~1 ms; the Box3D step as a job (b) changes the
 order of QuakeC's touches and saves ~0.1 ms; nothing per-edict (c) is self-contained. Threading is **not** shipped:
 the drawing reads the server's state in at least seven places, and the threaded order changes one server field.

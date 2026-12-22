@@ -1,15 +1,15 @@
 # Weapon attachments
 
-Models drawn on a weapon, in the weapon model's own space (+x forward, +y left, +z up, the units of its .mdl), each at
-a mount: a position, angles (pitch, yaw, roll in degrees, Quake's order) and a scale. The attachment system itself is
-agent/attach1's (posebake); this file holds the attachments' models and their measured mounts.
+Models drawn on a weapon, in the weapon model's own space (+x forward, +y left, +z up, the units of its .mdl), each at a
+mount: a position, angles (pitch, yaw, roll in degrees, Quake's order) and a scale. This page (current) describes the
+system, the attachments' models and their measured mounts.
 
-## The system (agent/attach1, 2026-11-26)
+## The system
 
-- **Kinds are data.** `Quake/vr/vr_attach.cpp` `kinds[]`: id, name, model, its tip and its blade's start in its own model
-  space (1 the bayonet). QC `vr_attach.qc`: the prop class of each kind (`VR_Attach_PropKind`: `vr_bayonet`) and what it
-  adds to a weapon. A new kind: a row in `kinds[]` and `mountKeys[]`, its `attN_*` keys in `vr_weapons.inc` and the
-  weapons.txt defaults, its prop, and its effect in QC.
+- **Kinds are data.** `Quake/vr/vr_attach.cpp` `kinds[]`: id, name, model, its tip and its blade's start in its own
+  model space (1 the bayonet). `vr_attach.cpp`: the prop class of each kind (`VR_Attach_PropKind`: `vr_bayonet`) and
+  what it adds to a weapon. A new kind: a row in `kinds[]` and `mountKeys[]`, its `attN_*` keys in `vr_weapons.inc` and
+  the weapons.txt defaults, its prop, and its effect in QC.
 - **Which weapons take it, and where: per weapon in the Weapon Offsets data** (`att1_ok`; the place, one hierarchy since
   mountoffs, `attach::mount`: **gun -> its mount** (`mnt_x/y/z`, `mnt_pitch/yaw/roll`, `mnt_size`: the gun model's space,
   the mount table below) **-> every gun's offset of the kind** (`vr_attach_bayonet_*`, `vr_attach_dagger_*`: x/y/z,
@@ -19,10 +19,10 @@ agent/attach1's (posebake); this file holds the attachments' models and their me
   Attachments** (Bayonet Mount, Bayonet, Every Weapon's Bayonet, Dagger, Every Weapon's Dagger; the attachment drawn on
   the held weapon while the page is open, whether it has one or not: `menu::attachPreview`). vr_wofs_version 81 converts
   a config's old gun-space values (`takeMountOffsets81`).
-- **Part of the weapon's state.** The weapon's record (`vr_weaponinst.qc`) holds it: `.wi_attach`. Hands, holsters, props
-  (dropped, thrown, stuck), the quick slot's copy refer to the record, so it goes everywhere the weapon goes with no code
-  per path; saves keep the field; a level change carries it in **parm77** (3 bits per carried weapon; the engine's
-  `lastExtSpawnParm` 77).
+- **Part of the weapon's state.** The weapon's record (`vr_weaponinst.cpp`) holds it: `.wi_attach`. Hands, holsters,
+  props (dropped, thrown, stuck), the quick slot's copy refer to the record, so it goes everywhere the weapon goes with
+  no code per path; saves keep the field; a level change carries it in **parm77** (3 bits per carried weapon; the
+  engine's `lastExtSpawnParm` 77).
 - **Network (QVR_NET_VERSION 48).** `QVR_SVC_WEAPONATTACH` (58): [long weapon id][byte kind], reliable, sent when a record's
   kind changes (`attach::serverFrame`) and all of them with the spawn state; the client keeps id -> kind
   (`attach::kindOfUid`; `QVR_SVC_WEAPONGONE` forgets it). Your hands and holsters (their id stats) and every lying gun
@@ -54,19 +54,19 @@ agent/attach1's (posebake); this file holds the attachments' models and their me
   attachment draws with its own Scale (`Mount::own`), so its mount scale is 1 / the gun's Scale like the bayonet's.
   Mounts: v_shot 26.56 0 -4.6, v_shot2 20.19 0 -3.22, both pitch -76.46 roll 180 (its blade runs up its model's +z).
 
-### Ideas (his and ours)
+### Ideas (not built unless said elsewhere)
 
-His: scopes (a zoomed view through the lens: a second view or a render-to-texture on the lens), an under-barrel grenade
-launcher (the gun's alt trigger or the off hand's trigger on its grip fires the grenade launcher's grenade; its own
-ammunition), an under-barrel flamethrower (the AD flamethrower's stream from under the barrel), an igniter under the
-nailgun and super nailgun (every nail a lava nail: the Dawn of the Machine / Scourge lava nails), lenses for the lightning
-gun that split the beam (two or three weaker beams fanned out) or focus it (a longer, narrower, harder-hitting beam).
-Ours: a laser sight (a dot where the shots go; a flat-play aim aid), a flashlight mount (the existing flashlight clipped
-as an attachment kind, one path for both), a suppressor (quieter shots: the stealth AI hears less), a foregrip (a 2H hotspot
-the attachment adds: steadier aim), an extended magazine / shell holder on the stock (more rounds, slower to load), a
-choke for the shotguns (tighter spread), a bayonet for the nailguns and the Burst Rifle, a spike or a hatchet on the
-grenade launcher, a grappling hook under the barrel, attachments as loot (found in secret areas, dropped by armed grunts
-whose guns carry them, the Survival Arena's supplies), and armed grunts with bayonets (a grunt's bayonet charge).
+The author's: scopes (a zoomed view through the lens: a second view or a render-to-texture on the lens), an under-barrel
+grenade launcher (the gun's alt trigger or the off hand's trigger on its grip fires the grenade launcher's grenade; its
+own ammunition), an under-barrel flamethrower (the AD flamethrower's stream from under the barrel), an igniter under the
+nailgun and super nailgun (every nail a lava nail: the Dawn of the Machine / Scourge lava nails), lenses for the
+lightning gun that split the beam (two or three weaker beams fanned out) or focus it (a longer, narrower, harder-hitting
+beam). Others: a laser sight (a dot where the shots go; a flat-play aim aid), a flashlight mount (the existing
+flashlight clipped as an attachment kind, one path for both), a suppressor (quieter shots: the stealth AI hears less), a
+foregrip (a 2H hotspot the attachment adds: steadier aim), an extended magazine / shell holder on the stock (more
+rounds, slower to load), a choke for the shotguns (tighter spread), a bayonet for the nailguns and the Burst Rifle, a
+spike or a hatchet on the grenade launcher, a grappling hook under the barrel, and attachments as loot (found in secret
+areas, the Survival Arena's supplies).
 
 ## The bayonet
 
@@ -123,10 +123,10 @@ where a front lip is shorter than the socket, under the body's front):
   g_rock2 21.9 0 28.39 2.249, g_light 20.3 0 34.63 3.0316
 ```
 
-Their dagger mounts (att2): the bayonet's moved by (-2.79, 0.339, -1.47) bayonet units (the shotguns' two tuned ones'
+Their dagger mounts: the bayonet's moved by (-2.79, 0.339, -1.47) bayonet units (the shotguns' two tuned ones'
 mean), level. The bloody shotguns (MG3) are drawn as the shotguns: the same slots, the same mounts.
 
-### The bayonet's mount (bayomounts)
+### The bayonet's mount
 
 `quakevr/progs/bayonet_mount.mdl` (make_bayonet.py `build_mount`, the bayonet's skin): a short iron rail along under the
 barrel behind the socket and a ring round the socket's axis where the socket's back sits, in the bayonet's own space, so
@@ -143,20 +143,21 @@ a mount that follows the gun's recoil wants the barrel's vertices' motion (or th
 The shotgun's auto pump (`vr_pump_on_v_shot.mdl`) slides back from x 30.8, away from the socket. Only the blade's line
 (below the barrel by 0.62 bayonet units) passes the muzzle, so the shot's line is clear.
 
-### Armed humanoids' bayonets (agbayonet, 2026-11-29)
+### Armed humanoids' bayonets
 
 - **Spawn.** One holding a single gun a bayonet fits (its model's `att1_ok` mount) spawns with one on it by the skill's
   chance: `vr_agrunt_bayonet_chance_easy` 0.1, `_normal` 0.2, `_hard` 0.3, `_nm` 0.4 (Combat > Armed Grunts > Loadout).
-  Rolled from the armed replacements' seeded rolls (QC vr_armedrepl.qc `VR_AGR_MaybeBayonet`: the map, the spawn point,
+  Rolled from the armed replacements' seeded rolls (QC vr_armedrepl.cpp `VR_AGR_MaybeBayonet`: the map, the spawn point,
   the run's seed), not the game's random(); every kind (VR_AM_ArmAll). It is its record's `.wi_attach`: drawn on its gun
   by the world guns' attachments (the monster's held gun is among them), kept by saves, the network and its drop.
-- **The thrust.** Where it would shove you or strike with its butt, it thrusts (vr_armedgrunt_pose.qc `VR_AGP_Thrust`, act
-  `VR_AGP_THRUST` 6): its aimed hold (VR_AGP_ArmsGun, every rig and gun) drawn back 7 units along the way to you over
-  0.32 s, driven 15 out in 0.12 s (the blow 60% out), held 0.08 s, back over 0.3 s; the torso's lean and shoulder
-  (VR_AGP_TorsoNow), a short step in (no nearer than 34). Procedural (`VR_AGP_ThrustPose`); the engine's native pose leaves
-  this act to QuakeC (vr_builtins_agpose.inc, as the spear's). Its blow `VR_AGP_BayonetStab`: the line to the blade's tip,
-  `vr_agrunt_melee_dmg_bayonet` 24 (a tunable; the punch 14, the butt 18; times vr_agrunt_damage_scale on a player); a
-  normal melee blow, parried by your guard (VR_Parry_MeleeMonster: its act under way); never stuck in you.
+- **The thrust.** Where it would shove you or strike with its butt, it thrusts (vr_armedgrunt_pose.cpp `VR_AGP_Thrust`,
+  act `VR_AGP_THRUST` 6): its aimed hold (VR_AGP_ArmsGun, every rig and gun) drawn back 7 units along the way to you
+  over 0.32 s, driven 15 out in 0.12 s (the blow 60% out), held 0.08 s, back over 0.3 s; the torso's lean and shoulder
+  (VR_AGP_TorsoNow), a short step in (no nearer than 34). Procedural (`VR_AGP_ThrustPose`); the engine's native pose
+  leaves this act to the game code (vr_builtins_agpose.inc, as the spear's). Its blow `VR_AGP_BayonetStab`: the line to
+  the blade's tip, `vr_agrunt_melee_dmg_bayonet` 24 (a tunable; the punch 14, the butt 18; times vr_agrunt_damage_scale
+  on a player); a normal melee blow, parried by your guard (VR_Parry_MeleeMonster: its act under way); never stuck in
+  you.
 - **Death.** The gun it drops carries the bayonet (the same record): yours to use as it is, or to take it off and put it
   on another gun (the Attach key, or by hand in VR).
 - Tests: `vr_agrunt_test 240` (Misc/quakevr/agbayonet_test.sh), 241 (one to fight; Debug > Tests), 242 the frame strip
@@ -164,7 +165,7 @@ The shotgun's auto pump (`vr_pump_on_v_shot.mdl`) slides back from x 30.8, away 
 
 ### On its own
 
-A small knife-like prop: `vr_bayonet` (QC `vr_bayonet.qc`; the toolgun's Props, "Bayonet"), taken, swung and thrown as
+A small knife-like prop: `vr_bayonet` (`vr_bayonet.cpp`; the toolgun's Props, "Bayonet"), taken, swung and thrown as
 a held object, its hold in `quakevr/data/props.txt` slot 71 (Held Object Offsets, `vr_prop_*_72`): 0.45 kg, held Along
 the Handle from the socket's back (x -0.9) to the guard (x 1.06), one hand, its tip (6.5 0 -0.82) the striking end, the
 socket's back (-0.9 0 -0.4) the butt. In the dagger's terms (weapons.txt slot 51's kind, if it is made a sword kind

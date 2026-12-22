@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # fluidprop_test.sh <agent>: a finite pool's water moves, it is never made anew (vr_geomod_water.cpp's fillBasin;
-# vrliquidtest's bays, docs/vr-port/LIQUID_PROPAGATION_HANDOFF.md). His 2026-12-17 saves fluidbug0..3, each a scene:
+# vrliquidtest's bays, docs/vr-port/LIQUID_PROPAGATION.md). His 2026-12-17 saves fluidbug0..3, each a scene:
 #   order12/order21 -- bay 5's reservoir breached east then west and west then east: the same water (volume), the west
 #                      crater under the reservoir's level wet in both (fluidbug0: the second breach found nothing)
 #   emptied         -- bay 3's floating pool drained through its floor, then the room's floor blasted: no waterfall

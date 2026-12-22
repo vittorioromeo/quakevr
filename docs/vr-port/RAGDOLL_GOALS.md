@@ -1,14 +1,15 @@
-# Ragdoll goals: goal-driven active ragdoll control (`vr_raggoals`, branch agent/raggoals, 2026-11-28)
+# Ragdoll goals: goal-driven active ragdoll control (`vr_raggoals`)
 
-His words (2026-11-28): "Having a system for active ragdolls that applies the forces based on a goal would be great. For
-example ... 'I want the gun to be at this position with this orientation, roughly in 0.75s'. The system would then figure
-out the best and most natural way to apply forces to every related ragdoll limb ... taking into account the fact that it
-might not be possible to fully get there or that there might be an obstacle in the way. Then for stuff like the firing
-while laying down, we could simply implement it as a series of simultaneous desired actions, e.g. 'I want the gun to face
-the player and be held a bit above shoulder length of the downed humanoid in roughly 0.75s'; 'I want the torso to get at
-around 45 deg in about 1s'; 'I want the head to continuously face the player while in this state, turning towards the
-player in around 0.1s'." Later: "Check existing material/libraries ... Maybe there's something good we can draw
-inspiration from." Primary source, his pick: delirium-physics.
+The design of the goal system and of the stagger's balance (in use), for whoever changes how ragdolls move by
+themselves. The author (2026-11-28): "Having a system for active ragdolls that applies the forces based on a goal would
+be great. For example ... 'I want the gun to be at this position with this orientation, roughly in 0.75s'. The system
+would then figure out the best and most natural way to apply forces to every related ragdoll limb ... taking into
+account the fact that it might not be possible to fully get there or that there might be an obstacle in the way. Then
+for stuff like the firing while laying down, we could simply implement it as a series of simultaneous desired actions,
+e.g. 'I want the gun to face the player and be held a bit above shoulder length of the downed humanoid in roughly
+0.75s'; 'I want the torso to get at around 45 deg in about 1s'; 'I want the head to continuously face the player while
+in this state, turning towards the player in around 0.1s'." Later: "Check existing material/libraries ... Maybe there's
+something good we can draw inspiration from." Primary source, the author's pick: delirium-physics.
 
 ## 1. Research: what the references do, and what we borrow
 
@@ -119,19 +120,20 @@ Engine: `Quake/vr/vr_raggoals.cpp` / `.hpp` (namespace `qvr::ragactive`), driven
 
 The QC's `ragdollaim` is unchanged; the engine turns the aim into his three goals each frame:
 1. **Gun** (priority 1): the hand at arm's length from the shoulder towards the player, lifted a bit above the shoulder
-   (`vr_raggoals_gun_lift` 0.12 m), the gun's line at the player, in `vr_raggoals_gun_time` 0.75 s, strength the aim's
-   (`vr_agrunt_ragfire_aim`); its arm brakes (`vr_raggoals_gun_motor` 0) and carries no weight
-   (`vr_raggoals_gun_gravity` 0): measured, driven and carried the arm overshot its aim on its back (21 deg median
-   against the old 4, over 3 seeds), braking it is 10.
+   (`vr_raggoals_gun_lift`, now 0: RAGFIRE.md 4f), the gun's line at the player, in `vr_raggoals_gun_time` 0.55 s,
+   strength the aim's (`vr_agrunt_ragfire_aim`). First built with the arm braking and carrying no weight; since the
+   damping was corrected (RAGFIRE.md 4i) it is driven (`vr_raggoals_gun_motor` 0.3) and carries its weight
+   (`vr_raggoals_gun_gravity` 1).
 2. **Torso** (priority 0, lying only, as ragfire3: fades out on its front): bend/twist towards the player, at most
-   `vr_raggoals_torso_angle` 45 deg, in `vr_raggoals_torso_time` 1 s, strength `vr_agrunt_ragfire_torso`.
+   `vr_raggoals_torso_angle` 50 deg, in `vr_raggoals_torso_time` 0.8 s, strength `vr_agrunt_ragfire_torso`.
 3. **Head** (priority 2, lying only, continuous): faces the player's eyes, turning in `vr_raggoals_head_time` 0.1 s,
-   strength `vr_agrunt_ragfire_head`.
-Their drive is `vr_raggoals_drive` 2 (ragfire2's arm), the torso's and head's weight carried `vr_raggoals_gravity`
-0.8. `vr_raggoals` is a cvar (archived, default 1); `vr_raggoals 0` keeps ragfire2/3's own drives (aimFrame's reach,
-aimWrist, aimBody), unchanged. The tunables: Debug > Tunables, "Ragfire Goals".
+   strength `vr_agrunt_ragfire_head`. Their drive is `vr_raggoals_drive` 2.5, the torso's and head's weight carried
+   `vr_raggoals_gravity` 0.85. `vr_raggoals` is a cvar (archived, default 1); `vr_raggoals 0` keeps ragfire2/3's own
+   drives (aimFrame's reach, aimWrist, aimBody), unchanged. The tunables: Debug > Tunables, "Ragfire Goals".
 
 ## 4. Results (test 237, headless, vrtesthall; each column the mean of 3 seeds)
+
+Measured on 2026-11-28, before RAGFIRE.md 4e to 4i changed the aim's numbers.
 
 Seeds: a negligible tweak (`vr_agrunt_ragfire_lift` 35.01/35.02, `vr_raggoals_torso_angle` 45.01/45.02) changes the
 chaotic falls; single cases swing by 20 degrees between seeds, so no single case is a measure. Angles: the drawn gun's
@@ -160,15 +162,13 @@ aiming ragdoll per frame, PC Release (no LTO), headless.
 - **Stability**: the arm's jitter halved (9785 vs 20340), the head's down a fifth; the torso's up half (34676 vs 23015):
   its motors now lift it (the old torso's motors braked at their cap and it barely moved), and a body lifting on a
   floor shakes more. The overlap test (239) shows no extra shaking from goals that lose.
-- **Reachability is honest**: most frames are "blocked" (past their time, outside tolerance, no better): on its back
-  the 45-degree torso and the look need more than the rig's joints and motor caps give (the grunt's chest stays near its
-  cap: RAGFIRE.md 4c); the reports say so rather than hide it. His "might not be possible to fully get there".
+- **Reachability is honest**: most frames are "blocked" (past their time, outside tolerance, no better): on its back the
+  45-degree torso and the look need more than the rig's joints and motor caps give (the grunt's chest stays near its
+  cap: archive/RAGFIRE_LOG.md 4c); the reports say so rather than hide it. The author's "might not be possible to fully
+  get there".
 - **Cost**: about 3 us more a frame per aiming ragdoll on PC (6.7 vs 3.9, aimFrame included). The Quest was not measured
   (budget; brief_questhead.md): its cores run this kind of scalar code about 3-5x slower, so ~20-35 us per aiming
   ragdoll, under 0.3% of a 72 Hz frame; at most a few lie aiming at once.
-
-Strip (his review): `scratch/raggoals_strip.png`, a grunt revolver on its back, then on its left side, old drives then
-goals, each at 1.5, 2.5, 3.5 and 4.5 s after the knock.
 
 ## 5. Plan: moving the other drives onto goals
 
@@ -190,11 +190,11 @@ compares.
 Needs before 3-5: Pelvis/Foot effectors (the pin is a force today), a Hand goal's own orientation (palm down on the
 floor), and a Torso goal relative to the world (up) rather than to a look point.
 
-## 6. Stagger balance (branch agent/staggerbal, 2026-12-04)
+## 6. Stagger balance
 
-His ask: a shoved or kicked armed humanoid should look like it keeps its balance: longer steps, the torso and arms
-helping, no floating, a beaten grunt taking its 3-4 steps before it goes down. Engine: vr_ragactive.cpp's stagger
-(staggerGround, staggerBalance, staggerFeet, reachTargets), server-side: SP and MP alike.
+The author's ask (2026-12-04): a shoved or kicked armed humanoid should look like it keeps its balance: longer steps,
+the torso and arms helping, no floating, a beaten grunt taking its 3-4 steps before it goes down. Engine:
+vr_ragactive.cpp's stagger (staggerGround, staggerBalance, staggerFeet, reachTargets), server-side: SP and MP alike.
 
 - **Why the legs folded:** a planted leg's reach (two-bone IK) was worked from where its hip *is*: as the pin's carry
   dragged the hip and it sagged, the knee's target followed the sag, so only the pelvis pin held it up (a beaten grunt's

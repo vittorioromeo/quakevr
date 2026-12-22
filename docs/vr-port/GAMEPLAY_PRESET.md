@@ -1,5 +1,8 @@
 # Gameplay preset: Classic, Light, Unleashed (and Classic Quake)
 
+What each level of Options > Gameplay Presets sets, for players who want the details and for whoever changes the table
+(current, with the decisions behind it).
+
 Player feedback: "a preset to make the mod as vanilla Quake as possible... going through so many options can be
 daunting". **The settings list below is the author's decision**: the rows marked "?" are taste calls the first draft
 was unsure of. Change a value in `Quake/vr/vr_gameplaypresets.cpp` (`rows`) and the table here together.
@@ -17,16 +20,15 @@ was unsure of. Change a value in `Quake/vr/vr_gameplaypresets.cpp` (`rows`) and 
 - **VR interaction is the same at every level:** hands, grabbing (props, weapons, force grab), holsters, climbing,
   throwing, swimming, item pickup by hand, the player's VR body (crouch, prone, hull width).
 - **Tunables are not in it:** `vr_tunables.inc`'s constants are compiled in (`constexpr`) in a release build; only cvars.
-- Most QC rows are read as a monster spawns or a map starts (armed replacements, crates, health cut): a level applied
-  mid-map shows fully from the next map (the menu's help says so).
+- Most game-code rows are read as a monster spawns or a map starts (armed replacements, crates, health cut): a level
+  applied mid-map shows fully from the next map (the menu's help says so).
 
 ## Classic Quake
 
-VR Settings' first rows (the desktop's Options > VR Settings is the same page) and the vrstart pavilion's east board
-(`vr_setup_option classic`): **Classic Quake** applies Graphics Off (Quake), Gore Minimal and Gameplay Classic; the line
-under it names what it set and what each was ("Set Graphics Off (Quake), Gore Minimal, Gameplay Classic (were High,
-Full, Unleashed)."); **Back to My Settings** sets the three presets' My Settings back (graphics, gore and gameplay:
-each kept on its first apply). Console: `vr_classic_quake 1` / `0` (it shows 1 while all three match).
+Console: `vr_classic_quake 1` applies Graphics Off (Quake), Gore Minimal and Gameplay Classic together; `0` sets the
+three presets' My Settings back (graphics, gore and gameplay: each kept on its first apply). It shows 1 while all three
+match. It has no menu row and no board in the hub any more (Run Setup and the preset pages set the same three); a map's
+`vr_setup_option classic` button still works.
 
 ## The rows
 
@@ -37,7 +39,7 @@ each kept on its first apply). Console: `vr_classic_quake 1` / `0` (it shows 1 w
 | `vr_agdknight` | death knights spawn as armed humanoids with swords (still casting) | 0 | 0 | 1 |  |
 | `vr_grunt_burst` | grunts fire 3-round bursts (0: id's 4-pellet shotgun) | 0 | 0 | 1 | ? |
 | `vr_enemy_drops` | monsters' random extra weapon drops, id's stock loot (0 when eligible, 1 always, 2 never) | 2 | 2 | 0 | ? |
-| `vr_enemy_held_drops` | a dying monster's own weapon (grunt's burst rifle, enforcer's rifle, knight's sword, ogre's chainsaw, armed humanoids', AD's) falls to be taken; 0: it falls as scenery nobody takes and fades (`vr_enemy_held_drops_linger`, 4 s). His call 2026-11-15: "disable all enemy weapon drops" in Classic; backpacks stay | 0 | 1 | 1 |  |
+| `vr_enemy_held_drops` | a dying monster's own weapon (grunt's burst rifle, enforcer's rifle, knight's sword, ogre's chainsaw, armed humanoids', AD's) falls to be taken; 0: it falls as scenery nobody takes and fades (`vr_enemy_held_drops_linger`, 4 s). The author's call 2026-11-15: "disable all enemy weapon drops" in Classic; backpacks stay | 0 | 1 | 1 |  |
 | `vr_ammobox_drops` | ammo boxes drop weapons (0 when eligible, 1 always, 2 never) | 2 | 2 | 0 | ? |
 | `vr_adgun_drops` | AD soldiers drop their guns | 0 | 0 | 1 | ? |
 | `vr_admelee_drops` | AD melee monsters drop their weapons | 0 | 0 | 1 | ? |

@@ -1,6 +1,11 @@
 # Single-pass stereo (`vr_stereo_single`)
 
-Today every eye walks the scene and issues every draw call on its own (vr_stereo.cpp `VR_RenderView`: one
+For who works on the renderer: how the experimental single-pass path works, what it measured, and the rule and the check
+that keep new rendering multiview-ready. It is off by default everywhere (Advanced Settings > Debug > Profiling and
+Memory > Single-Pass Stereo (Experimental)): it gained nothing on the PC nor, overall, on the Quest. The game draws
+each eye on its own.
+
+By default every eye walks the scene and issues every draw call on its own (vr_stereo.cpp `VR_RenderView`: one
 `V_RenderView` per eye). Single-pass stereo walks it once and has the GPU write both eyes from each draw. The goal is
 the CPU's draw submission halved for what is ported (estimate before measuring: 1-1.5 ms a frame); the GPU's work
 stays about the same. It is also the way standalone headsets render (multiview is standard on Quest).
@@ -12,7 +17,8 @@ Two ways to have one draw write two layers of a texture array:
 - **GL_OVR_multiview2** (chosen): a framebuffer whose attachments are 2 layers of an array
   (`glFramebufferTextureMultiviewOVR`); every draw runs its vertex shader once per view with `gl_ViewID_OVR`. No draw
   call changes, only the shaders (`layout(num_views = 2) in;` and their view's matrices). NVIDIA exposes it on desktop
-  GL (his RTX 4090 and the headless mock run on the same driver; `vr_stereo_single_info` prints what the driver has).
+  GL (the author's RTX 4090 and the headless mock run on the same driver; `vr_stereo_single_info` prints what the driver
+  has).
 - Instancing with `gl_Layer` from the vertex shader (ARB_shader_viewport_layer_array, also present): every draw's
   instance count doubled and every shader's instance index halved. The engine's draws are instanced and indirect (the
   world's are built on the GPU), so every draw path would change. Kept as the fallback for drivers without multiview,
@@ -112,8 +118,8 @@ differs per eye.
 
 ## What the first measurement says (2026-10-16)
 
-Stages 1-3 make the images right but the frame slower (archive/ROUND22.md, "Single-pass stereo"): draw calls -18%, but the CPU
-+0.2 ms and the GPU +2.2 ms a frame in combat_48. Why, and what the next stages must do first:
+Stages 1-3 make the images right but the frame slower (archive/ROUND22.md, "Single-pass stereo"): draw calls -18%, but
+the CPU +0.2 ms and the GPU +2.2 ms a frame in combat_48. Why (the second run, below, did each "Next" here):
 
 - **Draw submission was not where the per-eye CPU goes.** The world is drawn from GPU-built indirect commands (its CPU
   0.02 ms an eye) and alias models are instanced (0.4 ms for both eyes, 0.34 with the pass). Halving them saves under
@@ -135,8 +141,9 @@ Stages 1-3 make the images right but the frame slower (archive/ROUND22.md, "Sing
 Done: the eyes render on into their layers (texture views, no copy), the per-texture caches per eye, the eyes reuse
 the pass's lights and clusters (marks not: 0.002 ms an eye), the twins compiled in the background at toggle-on.
 Images: toggle off as before (0.001% at most against the old build); toggle on identical to off (MSAA 4 with
-`vr_foveated 2`, and no MSAA without foveation: 0.002% at most). Not identical: no MSAA with `vr_foveated` on (his
-settings): 0.2-0.8% of the pixels in the foveated rings differ, in the old copy build too (pre-existing, not found).
+`vr_foveated 2`, and no MSAA without foveation: 0.002% at most). Not identical: no MSAA with `vr_foveated` on (the
+author's settings): 0.2-0.8% of the pixels in the foveated rings differ, in the old copy build too (pre-existing, not
+found).
 
 Bench (Release, 900 frames paced at 90 Hz, exclusive; the machine was shared with other workers' builds, so the
 quietest runs; ms):
@@ -167,11 +174,12 @@ on this driver. On a desktop RTX GPU at 90 Hz single-pass does not pay; it would
 ## Both paths kept; new rendering multiview-ready (2026-11-02)
 
 Asked whether to keep only single-pass (the game should run standalone on Quest and Steam Frame one day): both stay.
-On his RTX the single pass is 0.1-0.3 ms of GPU behind; the views through teleporters, mirrors and drivers without
-multiview need two-pass; a standalone port needs a GLES or Vulkan renderer anyway. What keeps that port from being a
-rewrite is the rule in [CODE_STYLE.md](CODE_STYLE.md), "Rendering stays multiview-ready": per-view values through
-`QvrStereoUBO` / `QVR_VIEW`, every new graphics program with a twin that builds, every new pass placed against the
-multiview pass, no new desktop-only GL without its GLES/Vulkan way noted (below).
+On the author's RTX the single pass is 0.1-0.3 ms of GPU behind; the views through teleporters, mirrors and drivers
+without multiview need two-pass; a standalone port needed a GLES or Vulkan renderer anyway (the Quest's is GLES, below).
+What keeps such a port from being a rewrite is the rule in [CODE_STYLE.md](CODE_STYLE.md), "Rendering stays
+multiview-ready": per-view values through `QvrStereoUBO` / `QVR_VIEW`, every new graphics program with a twin that
+builds, every new pass placed against the multiview pass, no new desktop-only GL without its GLES/Vulkan way noted
+(below).
 
 ### Multiview-ready: the check
 
@@ -186,7 +194,7 @@ failure not on its allow-list (`multiviewExceptions`, vr_stereo_single.cpp: a na
 It sees the programs made by then: the start's and the map load's (the decals' retro world programs when the load
 makes them); a variant first made later is not checked.
 
-Today (2026-11-02, the mock, NVIDIA): 99 of 99 twins build (60 of them a ported pass's); the allow-list is empty.
+On 2026-11-02 (the mock, NVIDIA): 99 of 99 twins build (60 of them a ported pass's); the allow-list is empty.
 Checked that it catches one: a sprites vertex shader broken under `QVR_MULTIVIEW` gave two FAIL lines
 (`sprites|DITHER 0` and `1`), and with `sprites|` on the allow-list `allowed sprites|* (2 failing): ...` and a pass.
 
@@ -223,7 +231,8 @@ each with why (Misc/quakevr/canonical_allowlist.txt), and fails the build on a n
   a bit off draws that pass per eye again (to find which pass a difference comes from).
 - All three are on Debug > Profiling and Memory.
 - The pixel check: `vr_eyeshot 1` with and without the toggle at the same fixed frame (`vr_fixed_frames 1`,
-  `sv_random_seed 1`, `vr_particle_seed 1`, `vr_dither 0`), every eye image compared (archive/ROUND22.md has the numbers).
+  `sv_random_seed 1`, `vr_particle_seed 1`, `vr_dither 0`), every eye image compared (archive/ROUND22.md has the
+  numbers).
 
 ## The Quest (questopt6d, 2026-12-01)
 
@@ -231,10 +240,13 @@ Under the ES profile the layers' views come from GL_OES_texture_view (the Quest 
 The ES profile draws the world through its array twins and the alias models through their forms: both are ported
 (their own multiview twins). On the headset single-pass saves 0.7 ms of GPU and 1.2 of CPU in ad_magna but loses the
 eyes' direct, foveated path (it always goes through the post-process): off. See QUEST_OPTIMISATIONS.md.
+Still wanted there: stages 4-5, so that both eyes are one render pass (the author's decision, 2026-12-07; BACKLOG.md,
+"Single-pass stereo as ONE render pass on the Quest").
 
 ## The models' depth pre-pass in the pass (mvalias, 2026-12-07)
 
 The world's models' depth pre-pass (vr_alias_prepass_world, 2026-10-25) was kept out of the multiview pass (the
 `alias depth` program had no twin), which then shaded every model's overdraw: combat_48's pass models 2.4 ms GPU
 against 0.99 two-pass. `alias depth|` is ported now and the pass draws it: 1.09 ms (1.10x), the pass's GPU 3D 5.20
--> 3.90 ms against two-pass 3.79. Numbers: review/perf_1207/singlepass.md section 7; ROUND26 "mvalias".
+-> 3.90 ms against two-pass 3.79. Numbers: the kit's
+review/perf_1207/singlepass.md section 7; archive/ROUND26.md "mvalias".

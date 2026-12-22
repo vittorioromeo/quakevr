@@ -84,6 +84,6 @@ spin4, the barrels 53 degrees round, from the front), `compare_mockup` (the mock
 ## In the game
 
 The Widowmaker (`progs/v_shot3.mdl#vr`) is this model (without the file, the one made from AD's view model; the
-`vr_ad_widowmaker_art` A/B switch was retired 2026-11-07). Debug > Tools > Model Previews: **Widowmaker Art** (the
+`vr_ad_widowmaker_art` A/B switch was retired 2026-11-07). Debug > Tools > **Widowmaker Art** (the
 preview floats ahead at arm's reach). The scenario `widowmaker_art` (vrtesthall) puts one
 in your hand and the preview ahead. After a re-export, Debug > Tools > Reload Models.

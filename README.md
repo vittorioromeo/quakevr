@@ -18,9 +18,11 @@
 
 Quake VR: UNLEASHED (**QVR:U**) is an opinionated VR mod for Quake (1996) by Vittorio Romeo.
 
-The mod aims to give total freedom to the player, turning most interactions into physics-based one and introducing fun and immersive mechanics such as *dual wielding*, *melee*, *throwing*, *swimming*, *climbing*, and more.
+The mod aims to give total freedom to the player, turning most interactions into physics-based ones and introducing fun
+and immersive mechanics such as *dual wielding*, *melee*, *throwing*, *swimming*, *climbing*, and more.
 
-The original campaign and all official mission packs are fully playable. QVR:U also features an in-game map browser to play custom content from Quaddicted.
+The original campaign and all official mission packs are fully playable. QVR:U also features an in-game map browser to
+play custom content from Quaddicted and Slipseer.
 
 <table align="center">
 <tr>
@@ -43,7 +45,9 @@ through [OpenXR](https://www.khronos.org/openxr/). It is the successor of the
 SteamVR's OpenVR (see [comparison](#compared-with-the-original-quake-vr)).
 
 > [!WARNING]
-> QVR:U is in active development. It was playtested on a Meta Quest 3 through Virtual Desktop. Other headsets and controllers should work through OpenXR but have not been tested. Expect rough edges, and please [report](https://github.com/vittorioromeo/quakevr/issues) any issue.
+> QVR:U is in active development. The PC version was playtested on a Meta Quest 3 through Virtual Desktop. Other
+headsets and controllers should work through OpenXR but have not been tested. Expect rough edges, and please
+[report](https://github.com/vittorioromeo/quakevr/issues) any issue.
 
 ---
 
@@ -74,10 +78,15 @@ The first start runs **VR Calibration**, which measures your height and body, th
 - Download and run the new `QuakeVR-Setup.exe`: it will automatically update your existing installation and keep your saves/settings.
 
 > [!TIP]
-> [docs/INSTALL.md](docs/INSTALL.md) has the details: each installer page, where everything goes, installing from the `QuakeVR.zip` package by hand instead, the official campaigns, custom maps and mods, HD textures, relit maps, performance and troubleshooting.
+> [docs/INSTALL.md](docs/INSTALL.md) has the details: each installer page, where everything goes, installing from the
+`QuakeVR.zip` package by hand instead, the official campaigns, custom maps, HD textures, relit maps, performance and
+troubleshooting.
 
 > [!NOTE]
-> The game connects to the internet, but sends nothing about you or your play. It only goes online for *update checks*, custom *map downloads*, and downloading *relighting tools* when required.
+> The game connects to the internet, but sends nothing about you or your play. It only goes online for *update checks*,
+custom *map downloads*, and downloading *relighting tools* when required, and for multiplayer: while you host an online
+game, a small room service sees your public address so that friends can join by a room code
+([MULTIPLAYER.md](docs/vr-port/MULTIPLAYER.md)).
 
 ## Configuration
 
@@ -87,10 +96,13 @@ The first start runs **VR Calibration**, which measures your height and body, th
 |--------|--------|
 | Left stick | Move |
 | Right stick | Turn |
+| Left stick click | Switch between running and walking |
+| Right stick click | Kick |
 | Trigger | Fire / Curl index finger / Begin force grab (or the grip: *Force Grab Button*) |
 | Grip | Grab / Hold / Climb |
-| A/X | Jump |
-| B/Y | Eject magazine |
+| A | Jump |
+| X | Nothing (free to bind) |
+| B/Y | Eject that hand's magazine |
 | Menu | Open in-game menu |
 
 > [!WARNING]
@@ -99,24 +111,27 @@ The first start runs **VR Calibration**, which measures your height and body, th
 > [!WARNING]
 > The game was only tested on a Meta Quest Touch controller.
 
-Every button can be rebound in-game in **Options > Key Setup** or with `bind` in the console. They are named like gamepad
-keys (`RTRIGGER`, `LSHOULDER`, `ABUTTON`, ...) -- see [docs/SETTINGS.md](docs/SETTINGS.md#controls-and-bindings) for more information.
+Every button can be rebound in-game in **Options > Locomotion and Controls > Controller Bindings** or with `bind` in the
+console. They are named like gamepad keys (`RTRIGGER`, `LSHOULDER`, `ABUTTON`, ...): see
+[docs/SETTINGS.md](docs/SETTINGS.md#controls-and-bindings) for more information. Keyboard keys are in **Options >
+Keyboard, Mouse and Controller > Key Setup**.
 
-The in-game **VR Settings** menu has the settings most people need.
+The main menu's **Options** has the settings most people need.
 
-The main menu's **VR Calibration** entry runs the calibration again. Worth checking first, top to bottom:
+The main menu's **VR Calibration** entry runs the calibration again. Worth checking first, all in **Options**:
 
 1. **Height and hands:** *Height* (stand straight and pick *Set Height Now*), *World Scale*, *Floor Offset*; then
-   *Show Controller* and the *Hand Calibration* rows to line the drawn hands up with your real ones.
-   - If shots go    above or below where the gun seems to point, change *Hand Pitch* first.
+   *Show Controller* and the *Hand* rows (*Hand Forward* to *Hand Roll*) to line the drawn hands up with your real ones.
+   - If shots go above or below where the gun seems to point, change *Hand Pitch* first.
 2. **Moving:** *Move Towards* (head or a hand), *Default Speed*, *Swap Stick Functions*, the comfort *Vignette*,
    *Teleport*, and *Turning Mode* (smooth, or snap 30/45/90 degrees) with its speed or angle.
 3. **Weapons and body:** *Weapon Grip* set to *Sticky* keeps weapons in your hand without holding the grip;
    *Two-Handed*, *Body Type*, *Wrist Gadget Arm*, the *Flashlight* and its side.
 4. **Sound and display:** *Volume*, *Music Volume*, *HUD* (wrist gadget or status bar), *Crosshair*, *Headset Gamma*,
-   *Render Scale* with its upscaling and foveated rendering, and the main graphics switches.
+   *Render Scale* with its upscaling and foveated rendering, and *Graphics Presets*.
 
-Everything else is in the **Advanced VR** menu: there are over 2000 tweakable settings in this mod, so it can be quite overwhelming. The search feature can help.
+Everything else is in the main menu's **Advanced Settings**: there are over 2000 tweakable settings in this mod, so it
+can be quite overwhelming. The search feature can help.
 
 **Search:** the top-left corner's *Search* button finds any setting by its name or what it does, as you type, and opens its
 page on it (a cvar's name works too, e.g. `vr_snap_turn`).
@@ -126,18 +141,22 @@ headset: *Run* runs the line, *Tab* completes it, *Prev* and *Next* go through t
 Page Up and Down scroll the text.
 
 > [!NOTE]
-> The shipped settings are tuned for a fast PC. If frames drop, pick a lower *Preset* (Advanced VR > Graphics, with Menu Detail: Advanced: Off, Low, Medium, High or Ultra) and lower *Render Scale* (VR Settings) below 1.
+> The shipped settings are tuned for a fast PC. If frames drop, pick a lower preset in **Options > Graphics Presets**
+(Off, Low, Medium, High as shipped, or Ultra) and lower *Render Scale* (**Options > Display and Graphics**) below 1.
 
-**More:** every page ends with **Menu Detail**. *Standard* shows common options; *Advanced* shows every gameplay, display and graphics setting; *Developer* adds the tuning pages, recording, debug and tests. A setting you changed has a `*` by it; *Changed Settings* (Advanced VR) lists
-them all, and each page's *Reset This Page* puts its settings back. [docs/SETTINGS.md](docs/SETTINGS.md) covers them.
+**More:** every page ends with **Menu Detail**. *Standard* shows common options; *Advanced* shows every gameplay,
+display and graphics setting; *Developer* adds the tuning pages, recording, debug and tests. A setting you changed has a
+`*` by it; **Options > All Modified Settings** lists them all, and each page's *Reset This Page* puts its settings back.
+[docs/SETTINGS.md](docs/SETTINGS.md) covers them.
 
-**Starting over:** *Options > Reset All* restores the shipped settings and bindings. Your settings are saved in
+**Starting over:** **Options > Reset Controls and Every Setting** restores the shipped settings and bindings (*Reset All
+to Defaults*, above it, keeps your bindings and your calibration). Your settings are saved in
 `quakevr\ironwail.cfg` in the install folder: delete it for a completely fresh start (VR Calibration then runs again).
 
 ## Features
 
 > [!NOTE]
-> For a more detailed explanatioh of each feature, see [docs/FEATURES.md](docs/FEATURES.md).
+> For a more detailed explanation of each feature, see [docs/FEATURES.md](docs/FEATURES.md).
 
 ### Weapons
 
@@ -145,8 +164,8 @@ them all, and each page's *Reset This Page* puts its settings back. [docs/SETTIN
   ammo screen, recoil, muzzle flashes and tracers, and a button on top for a second ammo type.
 - **Two-handed aiming** by the foregrip, an optional virtual stock, and weight: heavy guns lag, want two hands, and
   can be wrenched from your grip. Hands and barrels stop at walls.
-- **Holsters** at your hips, chest and shoulders; reload at a holster or flick the super shotgun open. **Hand
-  grenades** from a pouch at your back.
+- **Holsters** at your hips, chest and shoulders; reload by hand from the ammo pouch on your belt, or at a holster.
+  **Hand grenades** from a pouch at your back.
 - **New weapons to take:** knights' swords, the ogres' chainsaws (pull the cord), the grunts' burst rifles, the
   enforcers' laser rifles, crowbars from crates, and the grappling hook with a physical rope.
 
@@ -183,7 +202,7 @@ them all, and each page's *Reset This Page* puts its settings back. [docs/SETTIN
 
 ### Movement and body
 
-- Smooth or teleport locomotion, smooth or snap turning, comfort presets, and room-scale play with crouching,
+- Smooth or teleport locomotion, smooth or snap turning, comfort options, and room-scale play with crouching,
   real jumps and leaning.
 - **Swimming** with arm strokes, **climbing** ledges and rungs hand over hand, and the **grappling hook**.
 - **Full body** with arms and legs (IK), three builds, your armour, wounds and powerups on it; hands fitted to what
@@ -221,13 +240,14 @@ them all, and each page's *Reset This Page* puts its settings back. [docs/SETTIN
 
 - **Quake and both mission packs** in one game, from a VR hub with a tutorial and a firing range. The re-release's
   **Dimension of the Past**, **Dimension of the Machine** (with its Horde mode) and **Dawn of the Machine** play
-  natively in single player, when you own them.
+  natively in single player, when you own them. The free packs **Dwell**, **Quoth** and **Arcane Dimensions** (the last
+  two experimental) play natively too: the installer offers all three.
 - **Map Library:** browse [Quaddicted](https://www.quaddicted.com/)'s and [Slipseer](https://www.slipseer.com/)'s
-  custom maps and download, install, uninstall and play them in the game. **Other mods** run in a compatibility mode.
-- **Multiplayer and bots** (FrikBot), with a fixed 72 Hz server tick: **work in progress**, expect rough edges and
-  missing features in co-op and deathmatch.
-- **Arcane Dimensions** (experimental) played natively from your own install, and the **Survival Arena**: waves of
-  armed and armoured foes that grow with you.
+  custom maps and download, install, uninstall and play them in the game. **Mods with their own game code don't run**:
+  Quake VR's game code is C++ and has no QuakeC interpreter, so a map or mod that needs its own `progs.dat` is refused.
+- **Multiplayer and bots** (FrikBot), co-op, deathmatch and splitscreen, with a fixed 72 Hz server tick: a **beta**,
+  expect rough edges ([docs/vr-port/MULTIPLAYER.md](docs/vr-port/MULTIPLAYER.md)).
+- The **Survival Arena**: waves of armed and armoured foes that grow with you.
 - **Run Setup** before every new game: difficulty, a Classic / Light / Unleashed style, the gore preset, your
   starting weapons and mutators (Melee Only, Glass Cannon, Ironman, randomized pickups and enemies, more enemies).
 - **VR or flat screen at the start**: the installer's two shortcuts (a headset or a monitor on the icon) say which;
@@ -241,20 +261,21 @@ them all, and each page's *Reset This Page* puts its settings back. [docs/SETTIN
 ## Compared with the original Quake VR
 
 The [original Quake VR](https://github.com/vittorioromeo/quakevr/tree/quakevr-old) (the `quakevr-old` branch, up to
-v0.0.7 beta) was built on QuakeSpasm-Spiked and OpenVR. QVR:U keeps its gameplay and QuakeC and rebuilds the rest.
+v0.0.7 beta) was built on QuakeSpasm-Spiked and OpenVR. QVR:U keeps its gameplay, with the QuakeC converted to
+C++, and rebuilds the rest.
 
 | | Original Quake VR (QSS + OpenVR) | QVR:U (Ironwail + OpenXR) |
 |---|---|---|
 | Engine | QuakeSpasm-Spiked (2020), converted to C++ | Ironwail 0.8.2. The VR code is (mostly) a separate module. |
 | Headset API | OpenVR (SteamVR only) | OpenXR: SteamVR, Virtual Desktop (VDXR), Meta Quest Link and other runtimes, picked automatically |
-| Controls | SteamVR Input bindings | Controller buttons are ordinary Quake keys: rebind them in Key Setup or the console |
+| Controls | SteamVR Input bindings | Controller buttons are ordinary Quake keys: rebind them in the menus or the console |
 | Installation | A separate folder: copy Quake's pak files into it (renamed, for the mission packs) | An installer: its own folder, your Quake read in place and never changed; the mission packs and the re-release's campaigns found automatically; updates replace only what changed |
 | Body | A floating torso | A full body with arms and legs (IK) |
 | HUD | Status bar on a hand | Wrist gadget with a CRT screen, or the status bar |
 | Lighting | Quake's lightmaps (optional external `.lit` files) | Relit maps, real-time shadows, per-pixel lights, bump maps, bloom, tone mapping, a flashlight on your belt |
 | New in combat | | Parry, bash, headbutt, bullet time, ragdolls and knockdowns, enemy weapons, hand grenades, batting projectiles back, physics props, gore |
 | New in movement | | Swimming with strokes, leaning, climbing, the grappling hook's physical rope |
-| Campaigns | Quake and the two mission packs | Also Dimension of the Past, Dimension of the Machine and Dawn of the Machine |
+| Campaigns | Quake and the two mission packs | Also Dimension of the Past, Dimension of the Machine, Dawn of the Machine, Dwell, Quoth and Arcane Dimensions |
 
 > [!WARNING]
 > Saves and configs from the original Quake VR don't carry over.
@@ -264,28 +285,31 @@ v0.0.7 beta) was built on QuakeSpasm-Spiked and OpenVR. QVR:U keeps its gameplay
 For players:
 
 - [docs/INSTALL.md](docs/INSTALL.md): installation in detail (the installer, or the zip by hand), OpenXR runtimes,
-  mission packs and official campaigns, custom maps and mods, HD textures, relit maps, performance, troubleshooting.
+  mission packs and official campaigns, custom maps, HD textures, relit maps, performance, troubleshooting.
 - [docs/RELIGHTING.md](docs/RELIGHTING.md): relighting your own copy of Quake's maps, for the relit look and
   see-through water, step by step.
 - [docs/FEATURES.md](docs/FEATURES.md): every feature, and how to use it.
 - [docs/SETTINGS.md](docs/SETTINGS.md): advanced settings, all the menu pages, console variables, config files.
+- [docs/vr-port/MULTIPLAYER.md](docs/vr-port/MULTIPLAYER.md): hosting and joining games, room codes, dedicated servers,
+  bots.
+- [docs/vr-port/MAPPING.md](docs/vr-port/MAPPING.md): for mappers: making and testing maps for Quake VR.
 
 [docs/README.md](docs/README.md) lists every document, with a line on each.
 
 For developers:
 
-- [docs/BUILDING.md](docs/BUILDING.md): building the engine, the QuakeC and the release package, and the tool
-  scripts.
+- [docs/BUILDING.md](docs/BUILDING.md): building the engine with its C++ game code and the release package, and the
+  tool scripts.
 - [Installer/README.md](Installer/README.md): the installer (C#, WPF): its build, command lines and tests.
 - [docs/vr-port/RELEASING.md](docs/vr-port/RELEASING.md): making a release.
 - [docs/vr-port/](docs/vr-port/): the port's design notes. [PLAYTEST.md](docs/vr-port/PLAYTEST.md) is the playtest
-  guide, [TESTING.md](docs/vr-port/TESTING.md) the testing tools, [archive/ROUND27.md](docs/vr-port/archive/ROUND27.md) the log of
-  the current feedback round (the earlier rounds in archive/ROUND21.md to archive/ROUND25.md), and there are
-  deep dives into graphics, lighting, throwing, hitboxes and body IK.
+  guide, [TESTING.md](docs/vr-port/TESTING.md) the testing tools, [ROUND28.md](docs/vr-port/ROUND28.md) the log of
+  the current feedback round (the earlier rounds are in [archive/](docs/vr-port/archive/)), and there are deep dives
+  into graphics, lighting, throwing, hitboxes and body IK.
 
 ## Building from source
 
-On Windows you need x64, Visual Studio 2022 with the C++ desktop workload and its **C++ Clang tools for Windows** (the
+On Windows you need x64, Visual Studio with the C++ desktop workload and its **C++ Clang tools for Windows** (the
 engine is built by clang-cl). The game code is C++ (`Quake/game/`), built with the engine: no QuakeC compiler, no
 `progs.dat` ([docs/vr-port/QUAKEC_MIGRATION.md](docs/vr-port/QUAKEC_MIGRATION.md) for modders coming from QuakeC).
 
@@ -299,12 +323,11 @@ engine is built by clang-cl). The game code is C++ (`Quake/game/`), built with t
 - **Release:** one command, `Misc\release\make_release.ps1` (builds, tests, packages, tags and publishes on GitHub):
   see [docs/vr-port/RELEASING.md](docs/vr-port/RELEASING.md).
 - **Linux** (VR through OpenXR): install the packages in [docs/vr-port/LINUX.md](docs/vr-port/LINUX.md#build), then
-  `cmake --preset linux-release` and `cmake --build --preset linux-release` build the engine and the QuakeC (clang;
-  the first build downloads and builds the QuakeC compiler). Ready-made: the Flatpak, or the plain tarball
+  `cmake --preset linux-release` and `cmake --build --preset linux-release` build the engine and the game code (with
+  clang). Ready-made: the Flatpak, or the plain tarball
   `QuakeVR-linux-x86_64.tar.gz` (unpack, `./quakevr.sh`; glibc 2.38 or newer, the system's OpenXR runtime), both from
   the Flatpak CI job ([LINUX.md](docs/vr-port/LINUX.md#linux-tarball-2026-11-27)).
-- **CMake** also works on Windows, for development (configure it for clang-cl with `-T ClangCL`). macOS and MinGW
-  (the Makefiles) build with a mock headset only.
+- **macOS and MinGW** (the Makefiles) build with a mock headset only.
 
 [docs/BUILDING.md](docs/BUILDING.md) has the details.
 

@@ -1,9 +1,12 @@
 # Zancle: issues and proposals from the Quake VR migration
 
-For Vittorio Romeo, Zancle's author. This recaps every Zancle bug, portability gap, missing feature and API proposal
+A finished record (October to December 2026), for Vittorio Romeo, Zancle's author. It is not kept up to date: the commit
+vendored today is in `Quake/vr/external/zancle/README.md`, and how to use Zancle is in [ZANCLE.md](../ZANCLE.md).
+
+This recaps every Zancle bug, portability gap, missing feature and API proposal
 found while moving Quake VR's VR code (`Quake/vr`) to Zancle. Each item gives what it is, where it was found, the
 evidence, the proposed fix and its status. Sources: `docs/vr-port/archive/ROUND21.md` (cited by section),
-`C:\OHWorkspace\qvr-kit\ZANCLE_MSVC.md` (cited as "MSVC audit, Rn"), `docs/vr-port/CODE_STYLE.md`,
+the audit `ZANCLE_MSVC.md` (once in the kit, no longer there; cited as "MSVC audit, Rn"), `docs/vr-port/CODE_STYLE.md`,
 `Quake/vr/vr_zancle.hpp`, `Quake/vr/external/zancle/README.md` and `Misc/quakevr/zancle_vendor.py`.
 
 Status keys: **fixed upstream**, **worked around in QVR** (a local change or a `qza` shim), **open** (nothing done
@@ -11,26 +14,29 @@ upstream).
 
 ## Summary
 
-- **Vendored commit:** `d9b7b073518b56e40bd578c8b1167bcda35918a3` (branch `master`, 2026-12-02: the merge of
-  vittorioromeo/zancle#29; `master` is the branch to use): 204 files, about
-  1.5 MB (`external/zancle/README.md`; before it, `826841b2`, 206 files, `2f8a1ca5` with QVR's local edits, 188 files, then `304ea6c3`, `534219bf`, 186 files, and `4ed9c3cc`, 178). It was first vendored at `6b8c6106` (2026-09-28), the concurrency module
-  only (ROUND21, "Zancle, vendored"). `zancle_vendor.py` copies the include closure of what `Quake/vr` uses. It keeps
-  files that are already there unless run with `--update`, which takes every file upstream changed.
-- **Local changes: none since 534219bf** (none at 304ea6c3 either). The three kept at 4ed9c3cc went upstream at `fad225a4`: `Base/InitializerList.hpp`
-  (B1), `Base/MaxAlignT.hpp` (B6) and `src/Zancle/Base/Assert.cpp` (A10, now `za::setAssertHandler`). `Config.hpp` went
-  at 4ed9c3cc (B7).
+- **Vendored commit when this was last updated:** `d9b7b073518b56e40bd578c8b1167bcda35918a3` (branch `master`,
+  2026-12-02: the merge of vittorioromeo/zancle#29; `master` is the branch to use): 204 files, about
+  1.5 MB (`external/zancle/README.md`; before it, `826841b2`, 206 files, `2f8a1ca5` with QVR's local edits, 188 files,
+  then `304ea6c3`, `534219bf`, 186 files, and `4ed9c3cc`, 178). It was first vendored at `6b8c6106` (2026-09-28), the
+  concurrency module only (ROUND21, "Zancle, vendored"). `zancle_vendor.py` copies the include closure of what
+  `Quake/vr` uses. It keeps files that are already there unless run with `--update`, which takes every file upstream
+  changed.
+- **Local changes: none since 534219bf** (none at 304ea6c3 either). The three kept at 4ed9c3cc went upstream at
+  `fad225a4`: `Base/InitializerList.hpp` (B1), `Base/MaxAlignT.hpp` (B6) and `src/Zancle/Base/Assert.cpp` (A10, now
+  `za::setAssertHandler`). `Config.hpp` went at 4ed9c3cc (B7).
 - **Upstream since 4ed9c3cc** (ROUND21, "Zancle update to 534219bf"): `fad225a4` (B1, B2, B3, B5, B6, A10), `8bb74612`
   (A2, A3, A6; M1-M3, M5, M6, M8, M11, M15, parts of A4 and A5), `00019de8` (docs: N3, N4, M9), `dbd1cfa4` (M4),
   `8c3ac3b2` (A8), `534219bf` (M7, M10, M13, M14).
-- **Upstream since 534219bf** (ROUND21, "Zancle update to 304ea6c3"): `bef08e826` and `d434aaac5` (B4: `za::parallelFor`,
-  which QVR's pool now uses), `b95575f0f` (B8, found upstream: lost 64-bit wakeups off Windows; and `AtomicMutex`
-  spins before sleeping), `76cb40ad4` (A4's and A7's documentation), `ce3ce1c34` (A5: `Span::subspan` is now
-  `subspanByPosLen`, as `StringView`'s), `304ea6c3b` (part of A9: `getOptimalWorkerCount` /
+- **Upstream since 534219bf** (ROUND21, "Zancle update to 304ea6c3"): `bef08e826` and `d434aaac5` (B4:
+  `za::parallelFor`, which QVR's pool now uses), `b95575f0f` (B8, found upstream: lost 64-bit wakeups off Windows; and
+  `AtomicMutex` spins before sleeping), `76cb40ad4` (A4's and A7's documentation), `ce3ce1c34` (A5: `Span::subspan` is
+  now `subspanByPosLen`, as `StringView`'s), `304ea6c3b` (part of A9: `getOptimalWorkerCount` /
   `getOptimalThreadCount`, `Thread::usableHardwareConcurrency`). Open: M9 (a node-stable map), M12 (an ordered map),
   M16/M17 (async, a re-postable task), A1, the rest of A9 (worker names, a cap), P2-P13 but P8.
-- **Merged into `master` since 304ea6c3** (first made on a side branch) (`7bd385db` is a format pass outside `Concurrency`): the five
-  defects of `archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, one commit each: `0e23061a5` (B9), `edf931db7` (B10),
-  `95b4fe0e3` (B11), `1f86cc4c2` (B12), `2f8a1ca5b` (B13). Re-vendored: 5 files changed, none added.
+- **Merged into `master` since 304ea6c3** (first made on a side branch) (`7bd385db` is a format pass outside
+  `Concurrency`): the five defects of `archive/ZANCLE_CONCURRENCY_REVIEW_2026-10-04.md`, one commit each: `0e23061a5`
+  (B9), `edf931db7` (B10), `95b4fe0e3` (B11), `1f86cc4c2` (B12), `2f8a1ca5b` (B13). Re-vendored: 5 files changed, none
+  added.
 - **Scale** (ROUND21, "Zancle migration"): `std::` uses in `Quake/vr` went from 7454 to 60, and standard headers from
   708 to 16. After the follow-ups, 48 uses and 8 headers remain, and 19 `ZANCLE-TODO`s (ROUND21, "Zancle
   follow-ups"). The work took 18 commits over 169 files, about +9.5k/-8.4k lines, plus `vr_zancle.hpp` (394 lines)
@@ -153,7 +159,8 @@ upstream).
 **B7. `Config.hpp`'s C++23 check rejects clang-cl**
 - **What:** clang-cl sets `_MSVC_LANG` = 202004 in C++23 mode (with `__cplusplus` = 202400), so `_MSVC_LANG <
   202302L` fires.
-- **Where found:** ROUND21, "Zancle proposals (for upstream; you own it)" #1; confirmed in MSVC audit, "Build and CI changes".
+- **Where found:** ROUND21, "Zancle proposals (for upstream; you own it)" #1; confirmed in MSVC audit, "Build and CI
+  changes".
 - **Fix:** read `__cplusplus` whenever `__clang__` is defined.
 - **Status:** fixed upstream (taken by 4ed9c3cc; QVR's local change dropped).
 
@@ -215,9 +222,9 @@ is built by clang-cl (ROUND21, "Zancle, vendored" and "clang-cl: the whole engin
 
 The full cl audit is `ZANCLE_MSVC.md`. It was made against upstream `20a39d952` (2026-09-30), which is **before**
 `c16b19e` (`ZA_HAS_BUILTIN`), `18fddfb` (`Base/Limits.hpp`) and `13db45220` ("Improve compatibility with MSVC and
-clang-cl"), all ancestors of the vendored 4ed9c3cc and 534219bf. Rechecked against `13db45220` (2026-10-01, by reading the code):
-P1, P3, P5, the `ZA_CPU_RELAX` part of P7 and the `Path` part of P11 are fixed upstream; QVR already has them (its
-vendored files are upstream's 534219bf byte for byte).
+clang-cl"), all ancestors of the vendored 4ed9c3cc and 534219bf. Rechecked against `13db45220` (2026-10-01, by reading
+the code): P1, P3, P5, the `ZA_CPU_RELAX` part of P7 and the `Path` part of P11 are fixed upstream; QVR already has them
+(its vendored files are upstream's 534219bf byte for byte).
 
 Audit baseline: 141 of 432 headers and 130 of 150 `.cpp` files fail. There are 6,768 diagnostics, and 197 fatal
 C1012 errors hide most of the rest. After all the fixes below, only 3 headers and 4 `.cpp` files still fail, all

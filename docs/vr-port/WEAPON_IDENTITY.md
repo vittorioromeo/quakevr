@@ -1,9 +1,10 @@
-# Weapon identity: no weapon ever turns into another (weaponident, 2026-11-30)
+# Weapon identity: no weapon ever turns into another 
 
-His words (2026-11-30): "I've spawned crystal lances, AD plasma guns, and thunderbolts in the same map. Crystal lances and
-AD plasma guns seem fine now, but when I tried to pick up a thunderbolt it became a crystal lance in my hand. All these
-weapons should be completely separate and work together in the same map. Please find a systematic fix that prevents this
-from ever happening again."
+The rule that keeps every weapon itself, and what to do when adding one (current). The author (2026-11-30): "I've
+spawned crystal lances, AD plasma guns, and thunderbolts in the same map. Crystal lances and AD plasma guns seem fine
+now, but when I tried to pick up a thunderbolt it became a crystal lance in my hand. All these weapons should be
+completely separate and work together in the same map. Please find a systematic fix that prevents this from ever
+happening again."
 
 ## The rule
 
@@ -35,11 +36,12 @@ lightning guns picked up the weapon key gives the last one he had; with holsters
 
 ## What was removed
 
-The variant-ownership rule of 2026-11-24 (variantowned): once the player owned the Lance, `WeaponInst_Owned` turned every
-lightning gun record he held into it, on every path and again each frame in PlayerPostThink (`WeaponInst_OwnedSync`), and
-the same for the Rotary Shotgun over every super shotgun. weaponfix exempted records carrying an AD upgrade; plain guns
-were still converted (his bug). Also gone: the weapon key's record as a clone of the hand's old record carrying whatever
-AD upgrades that record had (a Plasma Gun's upgrade riding a shotgun back into a lightning gun).
+The variant-ownership rule of 2026-11-24 (variantowned): once the player owned the Lance, `WeaponInst_Owned` turned
+every lightning gun record he held into it, on every path and again each frame in PlayerPostThink
+(`WeaponInst_OwnedSync`), and the same for the Rotary Shotgun over every super shotgun. weaponfix exempted records
+carrying an AD upgrade; plain guns were still converted (the author's bug). Also gone: the weapon key's record as a
+clone of the hand's old record carrying whatever AD upgrades that record had (a Plasma Gun's upgrade riding a shotgun
+back into a lightning gun).
 
 ## The guard
 

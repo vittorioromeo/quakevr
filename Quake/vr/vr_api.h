@@ -26,7 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #ifndef QVR_VR_API_H
 #define QVR_VR_API_H
 
-// QVR (includes12): by area, vr_api_<area>.h (Misc/quakevr/includes/split_vr_api.py); a file includes the
+// QVR (includes12): by area, vr_api_<area>.h (split by a script); a file includes the
 // areas it calls, this header all of them.
 #include "vr_api_core.h"    // liquids, the VR protocol's flags and network version
 #include "vr_api_host.h"    // host lifetime, pacing, lockstep, LAN servers, slow motion, frame cap, console

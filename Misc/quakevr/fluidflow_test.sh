@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # fluidflow_test.sh <agent>: a flood's flow shows (vr_geomod_water.cpp Flow, vr_geomod_water_client.cpp flowEffects;
-# vrliquidtest's bays, docs/vr-port/LIQUID_PROPAGATION_HANDOFF.md). Each scene a blast, then `flowwatch` every frame:
+# vrliquidtest's bays, docs/vr-port/LIQUID_PROPAGATION.md). Each scene a blast, then `flowwatch` every frame:
 #   breach -- bay 1's wall blasted between its pool and the dry room: a flow pours out of the hole (its sheet and rush)
 #             from the breach on into the room, easing as the levels meet, ending when they settle, nothing left after,
 #             the rush under its cap (flowRateTotal a second)

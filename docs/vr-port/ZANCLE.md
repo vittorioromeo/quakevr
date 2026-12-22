@@ -1,6 +1,8 @@
 # Zancle instead of std:: (the mapping)
 
-His rule (standing; restated 2026-11-22): our C++ (Quake/vr, other Quake/*.cpp/.hpp we own; never
+The lookup table from the standard library to Zancle, for anyone writing Quake VR's C++; current.
+
+The author's rule (standing; restated 2026-11-22): our C++ (Quake/vr, other Quake/*.cpp/.hpp we own; never
 `Quake/vr/external/**` or other third-party code, and C files stay C) uses Zancle
 (`Quake/vr/external/zancle/include/Zancle`) wherever it has an equivalent, and includes only the headers it really
 uses: Zancle's headers are fine-grained (faster to compile), its code is faster in Debug and its stack traces are

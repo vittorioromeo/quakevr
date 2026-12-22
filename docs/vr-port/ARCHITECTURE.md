@@ -94,7 +94,7 @@ C++ frames: `VR_OnHostError` (vr_hosterror.cpp) first ends what the jump would l
 Per map: `VR_NewMap` (vr_main.cpp) runs the `prewarmSteps` rows in order; the server's world and the client's state
 are forgotten by the registered resets (`mem::Reset`: `VR_OnClearMemory`, `VR_OnSpawnServerBeforeLoad`,
 `VR_OnClientClearState` run them, by phase and name; `vr_resets` lists them). Threads: the job pool (`vr_jobs.hpp`) for
-mixing, Box3D steps and per-frame batches; the server runs on the main thread ([SERVER_THREAD.md](SERVER_THREAD.md) is a
+mixing, Box3D steps and per-frame batches; the server runs on the main thread ([archive/SERVER_THREAD.md](archive/SERVER_THREAD.md) is a
 shelved design).
 
 **The job system** (`vr_jobs.hpp`, on Zancle's `ThreadPool`; started by VR_ServerInit, joined by VR_ServerShutdown): fixed

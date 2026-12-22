@@ -1,10 +1,10 @@
 # Quake VR settings
 
-Everything you can adjust, and where to find it. The [README](../README.md#first-steps-and-basic-tweaking) covers
+Everything you can adjust, and where to find it. The [README](../README.md#configuration) covers
 the first things to set. This page goes further: every menu page, the controls, the console, and the config files.
 
-- [The VR Settings menu](#the-vr-settings-menu)
-- [Advanced Settings](#advanced-vr-options)
+- [The Options menu](#the-options-menu)
+- [Advanced Settings](#advanced-settings)
 - [Graphics presets](#graphics-presets)
 - [Weapon offsets](#weapon-offsets)
 - [Controls and bindings](#controls-and-bindings)
@@ -13,12 +13,13 @@ the first things to set. This page goes further: every menu page, the controls, 
 - [Config files, shipped defaults and resetting](#config-files-shipped-defaults-and-resetting)
 - [Diagnostic commands](#diagnostic-commands)
 
-## The VR Settings menu
+## The Options menu
 
 Open the menu with the controller's menu button (on Index controllers, the left B button), or click both sticks
-together (any controller: *Menu Button*, below), and pick **VR Settings**
-(also Options > VR Settings) or **Advanced Settings** (the corner's *Advanced Settings* button too). `menu_vr` in the console opens it directly, and `menu_vr <n>` opens page *n* (0 is VR Settings, 1 is
-Advanced Settings, then the pages in the order listed below; `menu_vr list` prints the numbers).
+together (any controller: *Menu Button*, below), and pick **Options** or **Advanced Settings** (each also a corner
+button). `menu_vr` in the console opens Options directly, and `menu_vr <n>` opens page *n* (0 is Options, 1 is Advanced
+Settings, then the pages in the order listed below; `menu_vr list` prints the numbers). The same Options serve the
+headset and the desktop screen: a row the current mode can't use is greyed.
 
 **Using the menus:** point with the laser from your hand and pull the trigger to click. Drag sliders with the
 trigger held. With the left stick (the off hand's), up and down move between rows, left and right change a value; A
@@ -42,7 +43,7 @@ starts, letters in order and one typo are all matches ("sanp tur" finds *Turning
 it (a result above Menu Detail, marked with its level, raises Menu Detail); Back returns to the results.
 `vr_menu_search <text>` prints the same results in the console.
 
-**Changes:** a setting changed from its default shows a `*` by its label. *Changed Settings* (Advanced Settings > Setup)
+**Changes:** a setting changed from its default shows a `*` by its label. *Options > All Modified Settings*
 lists them all, from every page, and lets you change them there. *Reset This Page* at the bottom of a page puts that
 page's settings back to their defaults (press it twice, within 3 seconds).
 
@@ -53,17 +54,30 @@ main menu's first row runs it again.
 **Live preview:** changes show in the game as you make them. In single player the game keeps running under the
 settings pages, and it pauses while a monster is after you (Menu page > *Live Preview*).
 
-The main page is for a first-time player: a few settings in each section, every one with a line of help. Everything
-else, and each of these again, is under *Advanced Settings* (the main menu's *Advanced Settings* row or the corner's
-*Advanced Settings* button, not a row here; at Menu Detail: Standard they raise Menu Detail to Advanced). Search is the
-corner's *Search* button.
+Options is for a first-time player: its pages hold the settings most people need, every one with a line of help.
+Everything else, and each of these again, is under *Advanced Settings* (at Menu Detail: Standard it raises Menu Detail to
+Advanced). Search is the corner's *Search* button. The main rows of each page:
 
-| Section | Settings |
+| Options page | Settings |
 |---|---|
-| **Height Calibration** | Height, *Set Height Now*, World Scale, Floor Offset |
-| **Hand Calibration** | Show Controller (the real controllers drawn, to line the hands up; not saved), Hand Forward, Hand Inward, Hand Up (cm), Hand Pitch, Hand Yaw, Hand Roll (degrees), *Reset Hand Offsets* |
+| **Height and Hand Calibration** | Height, *Set Height Now*, World Scale, Floor Offset; Show Controller (the real controllers drawn, to line the hands up; not saved), Hand Forward, Inward, Up (cm), Hand Pitch, Yaw, Roll (degrees), *Reset Hand Offsets* |
 | **Body and Equipment** | Height, Legs Fit Your Height, Gear Fits Your Body, *Body Calibration*; the shoulders, torso, belt and flashlight; the ammo pouch's place, size, counter and rounds shown (its wobble: Advanced Settings > Weapons > Reloading > *Ammo Pouch Wobble*); *Reset Body and Equipment* (the holsters too) |
-| **Holster Calibration** (VR Settings > Calibration > *Holster Calibration*) | *Holster Setup (drag and drop)* (the recommended way, below), Hip, Chest and Back Holsters Forward, Inward, Up, *Seated Holsters*, *Reset Holsters*, Shoulder Holster Weapons (the guns in the back pair, over the shoulders, drawn: off by default) |
+| **Holster Calibration** | *Holster Setup (drag and drop)* (the recommended way, below); Hip, Chest and Back Holsters and the Ammo Pouch: Forward, Inward, Up; *Seated Holsters*, *Reset Holsters*, Shoulder Holster Weapons (the guns in the back pair, over the shoulders, drawn: off by default) |
+| **Seated Play** | Position, Seated Height, crouching and reaching the floor from a chair ([SEATED.md](vr-port/SEATED.md)) |
+| **Locomotion and Controls** | Move Towards (Head, Left Hand, Right Hand), Default Speed (run or walk), Stick Deadzone, Swap Stick Functions, Arm-Swing Sprint, Swimming, Menu Button, Turning Stick Up, Crouch Button, *Controller Bindings* |
+| **Keyboard, Mouse and Controller** | *Key Setup*, Mouse Speed, Invert Mouse, *Controller* (flat-screen play) |
+| **Comfort, Teleport and Turning** | Vignette and its strength, Soften Flickering Lights, Death View, Teleport and its range, Turning Mode (smooth or snap), Turn Speed or Snap Angle, *Blood Feedback* |
+| **Weapons and Bullet Time** | Weapon Grip (hold or sticky), Two-Handed (off, basic, virtual stock), Reloading, Shoot Yourself; bullet time's activation and refill |
+| **Gameplay**, **Gameplay Presets** | Destructible World, armed humanoids, knockdowns, parry, Melee Bloodlust, Gore and the other rules; the presets Classic, Light and Unleashed ([GAMEPLAY_PRESET.md](vr-port/GAMEPLAY_PRESET.md)) |
+| **Item Collection** | Item Pickup Mode (Immersive: grip boxes and backpacks to carry them, put them away at a holster; Auto-Collect: a box gripped or force-grabbed is taken at once; Vanilla: walk into them, as in Quake), Backpacks Too (Auto-Collect takes backpacks at once too). The detailed rows: Advanced Settings > Carrying and Throwing > Carrying |
+| **Body and Flashlight** | Body Type (full, torso and arms, only hands), Wrist Gadget Arm, *Reset Position*, Flashlight, Flashlight Side, Belt Lighter |
+| **Player Appearance** | Body Shape, Skin Tone, Bracers, Hand Shape, Voice, Gloves, Armour Plates, Ghost Hands |
+| **HUD, Haptics and Sound** | HUD (wrist gadget or status bar), Crosshair, the desktop screen's HUD, Language, Vibration Strength (0: none), Volume, Music Volume, Spatial Audio |
+| **Voice Chat** | Voice Chat, Push-to-Talk, the microphone's settings and test |
+| **Saves and Autosaves** | Load an Autosave, when to autosave and how many to keep, the Death Menu |
+| **Display and Graphics** | Gamma and Contrast, the window and frame rate, Ambient Light, Dynamic Lights, Render Scale, Upscaling, Sharpening, Foveated Rendering, Retro Textures, Antialiasing, Bloom, Bump and Parallax Mapping, weather and other effects |
+| **Graphics Presets** | The [presets](#graphics-presets) (Off, Low, Medium, High as shipped, Ultra, Standalone), *My Settings*, *Save as My Settings*, and a line saying which the settings match now |
+| on Options itself | *All Modified Settings*, *Reset All to Defaults* and *Reset Controls and Every Setting* (each pressed twice within 3 seconds), *Start Game In*, *Console* |
 
 **Holster Setup (drag and drop)** places the holsters and pouches by hand, no sliders needed. The game pauses (single
 player only) and every holster and pouch shows as a labelled see-through box on your body: grip one with either hand and
@@ -75,30 +89,8 @@ B/Y), **Reset Holster** (the last one held or pointed at), **Reset All**, **Canc
 each holster move from the front. VR Calibration offers it when it finishes (*Set Up Holsters* or *Not Now*). It sets
 the same settings as the sliders; played seated, it sets the seated places. The
 hip, chest and back holsters, the ammo pouch (Immersive reloading) and the grenade pouch (hand grenades) are covered.
-| **Locomotion** | Move Towards (Head, Left Hand, Right Hand), Default Speed (run or walk), Stick Deadzone, Swap Stick Functions |
-| **Comfort** | Vignette (off, moving and turning, moving only, turning only), Vignette Strength |
-| **Teleportation** | Teleport, Teleport Range |
-| **Turning** | Turning Mode (smooth or snap), Turn Speed (smooth) or Snap Angle (30, 45, 90: snap) |
-| **Flashlight** | Flashlight (on your belt), Flashlight Side (left or right hip) |
-| **Lighting** | Ambient Light, Light Contrast |
-| **Weapons** | Weapon Grip (hold or sticky), Two-Handed (off, basic, virtual stock) |
-| **Item Collection** (under Playing) | Item Pickup Mode (Immersive: grip boxes and backpacks to carry them, put them away at a holster; Auto-Collect: a box gripped or force-grabbed is taken at once; Vanilla: walk into them, as in Quake), Backpacks Too (Auto-Collect takes backpacks at once too). The detailed rows: Advanced Settings > Carrying and Throwing > Carrying |
-| **Body** | Body Type (full, torso and arms, only hands), Wrist Gadget Arm, *Reset Position* |
-| **Haptics** | Vibration Strength (0: none) |
-| **HUD** | HUD (wrist gadget or status bar), Crosshair |
-| **Sound** | Volume, Music Volume, Spatial Audio |
-| **Display** | Headset Gamma, Headset Contrast |
-| **Scaling** | Render Scale, Upscaling (bilinear, FSR, NIS), Sharpening, Foveated Rendering (off, conservative, balanced, aggressive) |
-| **Graphics** | Retro Textures, Retro Lighting, Antialiasing (off, 2x, 4x, 8x), Bloom, Tone Mapping, Bump Mapping, Parallax Mapping |
-| **Graphics Presets** | The [presets](#graphics-presets) (Off, Low, Medium, High as shipped, Ultra, Standalone), *My Settings*, *Save as My Settings*, and a line saying which the settings match now |
-| **Reset** | *Reset All to Defaults* (press twice within 3 seconds) |
 
-The settings that were on this page before (October 2026) are on their topic's pages: the Comfort preset, Turning
-(smooth or snap 30/45/90 in one row), Move Towards with the moving stick's hand, Teleport Range and Room Scale on
-**Locomotion**; Handedness on **Body and Display**; Gun Angle and Off Hand Angle on **Hand/Gun Calibration**; Dominant
-Eye, Two-Handed and Two-Handed Hand-Off on **Aiming**; Haptics on or off on **Immersion**; Throw Speed and Throw Gravity
-on **Carrying and Throwing**; Force Grab on **Force Grab**. *Body and Display*,
-*Headset*, *Sound*, *Tips*, *Changed Settings* and *Run VR Calibration Again* are under Advanced Settings > **Setup**.
+Under Advanced Settings > **Setup**:
 
 **Body and Display:** Handedness (a preset: right- or left-handed, or Custom), Swap Stick Functions, Wrist Gadget Arm
 and Flashlight Side (Handedness sets all three), World Scale, Floor Offset (A), Chest Flashlight (Off, Immersive, Always on Head), Body (off, torso and
@@ -109,7 +101,7 @@ Float Depth (A).
 
 Notes:
 
-- **Height:** *Set Height Now* measures you while you stand straight. *World Scale* (1.25 by default) makes the
+- **Height:** *Set Height Now* measures you while you stand straight. *World Scale* (1.2 by default) makes the
   world bigger or smaller around you. *Floor Offset* moves the floor up or down.
 - **Hand Calibration:** one set for both hands, mirrored: *Inward* and *Yaw* are towards the other hand for each. 0 is
   the shipped calibration (`vr_menu_hands_*` stand for `vr_handcal_x/y/z/roll` with `vr_handcal_off_mirror 1`, and
@@ -175,7 +167,7 @@ about a screenful each. Pages marked (D) show only at Menu Detail: Developer.
 
 | Page | What's on it |
 |---|---|
-| **Locomotion** | Movement speed, default speed and run multiplier, joystick turning, lean and its recentre, room-scale jump, the Comfort preset (the vignette is on VR Settings) |
+| **Locomotion** | Movement speed, default speed and run multiplier, joystick turning, lean and its recentre, room-scale jump, the Comfort preset (the vignette: Options > Comfort, Teleport and Turning) |
 | **Climbing** | Climbing ledges and rungs hand over hand (on by default): ledges, grab leniency, mantling onto slopes, the grunt, climbing stamina, the hand's pose on a hold |
 | **Swimming** | The stick's speed in shallow water, wading and swimming; stroke strength, speed curve, palm, recovery; telling a stroke from the return of the arms; *Reset Swimming to Defaults* |
 | **Grappling Hook** | Dissolution of Eternity's hook: the rope (length, physics, thickness), reeling in and out, its buttons, swinging (air drag, top speed), pulling props |
@@ -203,7 +195,7 @@ about a screenful each. Pages marked (D) show only at Menu Detail: Developer.
 | **Gore - Limb Gore** | Limbs cut off or popped: chances, corpses, explosions, limbs lying about, their weight |
 | **Small Gibs** (D) | Small gibs per hit and weapon, brain chunks |
 
-**Gore settings (all on the Gore page, VR Settings > Gore, unless noted)**
+**Gore settings (all on the Gore page, Advanced Settings > Gore, unless noted)**
 
 Gore Preset (`vr_gore_preset`, not saved: the settings are) sets the rows marked * together: **Full** (the defaults),
 **Minimal** (a hit's blood at 0.6x and the small hit splats; no stains, streams, drips, pools, mist, bloody feet and hands,
@@ -267,7 +259,7 @@ row reads **Custom**.
 | **Crosshair** | Crosshair type, depth, size, alpha, hue, height offset |
 | **Menu** | Menu scale and distance, VR menu style, laser hue, row spacing, menu height, live preview, reopen where left |
 
-**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio on VR Settings): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
+**Sound** (Advanced Settings > Setup; Volume, Music Volume and Spatial Audio: Options > HUD, Haptics and Sound): Steam Audio's spatial sound (HRTF, occlusion, air absorption, room
 reverb, sounds from your hands, Doppler, near field), the underwater muffle and the mix limiter.
 
 **Tips** (Advanced Settings > Setup): the first-time tips (distance, line of sight, delay, time shown, the panel), *Show Tips
@@ -281,7 +273,7 @@ death knight, ogre or zombie (`vr_ragdoll_act <name>`; the console says whether 
 
 | Page | What's on it |
 |---|---|
-| **Graphics** | Which [preset](#graphics-presets) the settings match, and a link to the presets; anti-aliasing, smooth textures, fence coverage, relit maps, headset contrast (gamma is on VR Settings); links to the pages below; the performance profile and the FPS counter on the gadget (the memory log is on Debug - Profiling and Memory) |
+| **Graphics** | Which [preset](#graphics-presets) the settings match, and a link to the presets; anti-aliasing, smooth textures, fence coverage, relit maps, headset contrast (gamma: Options > Display and Graphics); links to the pages below; the performance profile and the FPS counter on the gadget (the memory log is on Debug - Profiling and Memory) |
 | **Relighting** | Relighting maps in the game: this map or many, the light sliders, the progress ([RELIGHTING.md](RELIGHTING.md#relighting-in-the-game)) |
 | **Teleporters** | Teleporter views and seamless teleporters (walking through), enemies seeing and shooting through them, the gates' look |
 | **Retro Textures**, **Retro Lighting** | The retro look: blocky, palette-snapped textures per category of thing, and banded, dithered or blocky light (presets: Software Quake, Blocky Lightmaps, Banded and Dithered) |
@@ -297,7 +289,7 @@ death knight, ogre or zombie (`vr_ragdoll_act <name>`; the console says whether 
 
 ## Graphics presets
 
-**VR Settings > Graphics Presets** (also linked from Advanced Settings > Graphics) sets all the graphics settings at
+**Options > Graphics Presets** (also linked from Advanced Settings > Graphics) sets all the graphics settings at
 once: shadows and dynamic lights, the look (contrast, bloom, tone mapping, sheen), lights from torches, flames and
 projectiles, bumps and parallax, carved bullet holes, permanent marks, ambient occlusion, particles, liquids,
 teleporter views and the heat haze. It never touches comfort, gameplay, your body, calibration or sound. Change single
@@ -324,7 +316,7 @@ Standalone also sets settings the other presets leave alone (the image size, MSA
 before are kept in `standalone_my_settings.cfg` and set back when you pick another preset or *My Settings* from it.
 `vr_standalone_preset 1` and `2` pick its Quest 3 90 Hz and Quest 2 levels.
 
-Everything else on the Graphics pages has its own switch or slider. Anti-aliasing is not part of a preset (VR Settings
+Everything else on the Graphics pages has its own switch or slider. Anti-aliasing is not part of a preset (Options
 > Display and Graphics): 2x instead of 4x saves about 15% of the GPU time. For the cost of each effect, see the
 profiler in [INSTALL.md](INSTALL.md#performance).
 
@@ -374,9 +366,9 @@ Handed* on, nothing needs rebinding.
 | A / X | `ABUTTON` | `XBUTTON` | `+jump` / unbound (no reload button in VR: a gun reloads at its holster, or by hand) |
 | B / Y | `BBUTTON` | `YBUTTON` | `impulse 10` / `impulse 12` (next / previous weapon) |
 | Stick click | `RTHUMB` | `LTHUMB` | `vr_kick` (the kick: front, jumping, a stomp looking down) / `+speed` (run/walk) |
-| Stick | turns; up/down are `DPAD_UP` / `DPAD_DOWN` (`+moveup` / `+movedown`: swim up and down); on foot, flicked straight up: nothing by default, or the kick (VR Settings > *Turning Stick Up*, `vr_stick_up` 1) | moves | |
+| Stick | turns; up/down are `DPAD_UP` / `DPAD_DOWN` (`+moveup` / `+movedown`: swim up and down); on foot, flicked straight up: nothing by default, or the kick (Options > Locomotion and Controls > *Turning Stick Up*, `vr_stick_up` 1) | moves | |
 | Menu button | Escape (not rebindable) | | |
-| Both sticks clicked together | the menu, as the menu button (VR Settings > *Menu Button*) | | |
+| Both sticks clicked together | the menu, as the menu button (Options > Locomotion and Controls > *Menu Button*) | | |
 
 - **Index controllers** have no menu button, so their left B opens the menu. **Quest (Touch) controllers under
   SteamVR** reach the game as Index controllers (SteamVR keeps the Touch menu button for its dashboard), so there
@@ -394,7 +386,7 @@ Handed* on, nothing needs rebinding.
   default; 0 never). Another source port's `autoexec.cfg` or `config.cfg` in `id1` is not run (see below). Debug > Logging > *Restore
   Controller Bindings* (`vr_bindings_reset`) sets them by hand. `qvr_openxr.txt` (in `quakevr`) names the controller
   profile the runtime plays each hand as, and the buttons' bindings.
-- **Menu Button** (VR Settings > Controls, and HUD and Menus > Menu; `vr_menu_button`): for a controller whose menu
+- **Menu Button** (Options > Locomotion and Controls, and Advanced Settings > HUD and Menus > Menu; `vr_menu_button`): for a controller whose menu
   button never reaches the game (a Pico under SteamVR, which keeps it for its own menu). *Or Both Sticks* (the
   default): click both sticks together, within a third of a second. *Hold Y* / *Hold B*: hold it for a moment in
   the game (its own action happens first). *Y*: Y is the menu button (no previous weapon, voice notes or reel on
@@ -446,9 +438,9 @@ built-in ones.
 | `vr_flashlight_side` | 0 | the hip the torch hangs on: 0 left, 1 right |
 | `vr_body_mode` | 3 (shipped) | 0 off, 2 torso and arms, 3 full body |
 | `vr_body_build` | 1 | 0 lean, 1 athletic, 2 brawny, 3 feminine (Player Appearance > Body Shape) |
-| `vr_body_bracers` | 0 | the forearms' leather bracers and the wrist gadget's straps; 0 bare forearms, the skin running on into the hands (VR Settings > Player Appearance: Bracers; with the jointed hand) |
-| `vr_skin_tone` | 0 | the skin of the hands and arms darker (-1) or lighter (+1); 0 as painted (VR Settings > Player Appearance) |
-| `vr_gloves` | 0 | leather gloves on the jointed hands: 0 none, 1 fingerless (fingertips bare, in the skin tone), 2 full; with bare forearms a cuff over the wrist (VR Settings > Player Appearance) |
+| `vr_body_bracers` | 0 | the forearms' leather bracers and the wrist gadget's straps; 0 bare forearms, the skin running on into the hands (Options > Player Appearance: Bracers; with the jointed hand) |
+| `vr_skin_tone` | 0 | the skin of the hands and arms darker (-1) or lighter (+1); 0 as painted (Options > Player Appearance) |
+| `vr_gloves` | 0 | leather gloves on the jointed hands: 0 none, 1 fingerless (fingertips bare, in the skin tone), 2 full; with bare forearms a cuff over the wrist (Options > Player Appearance) |
 | `vr_glove_hue`, `vr_glove_saturation`, `vr_glove_lightness` | 25, 0.45, 0.2 | the gloves' colour (hue in degrees; saturation and lightness 0..1); the hand's own shading kept |
 | `vr_body_torso_back`, `vr_body_legs_back` | 0.07, 0.3 (shipped) | body placement, metres behind your head |
 | `vr_bodycal_upper_arm`, `_forearm`, `_shoulders_back/_up/_out`, `_shoulder_rise`, `_swing` | 0 | Body Calibration's measurements (cm, metres, degrees; 0 lengths: not calibrated) |
@@ -488,7 +480,7 @@ built-in ones.
 | `vr_agarms_pole_key` | 10 | An elbow set in the Pose Studio weighed this much against the wrist's comfort and the arm's limits (4 before) |
 | `vr_posestudio_live_warm` | 0.4 | Live, paused: seconds of the tape played again before the frame with your edit (so the arms' easing sees it as in a fight) |
 
-**Setting armed humanoids' grips by hand (the Pose Studio).** VR Settings > Combat > Armed Grunts > Grip Editor > Drag
+**Setting armed humanoids' grips by hand (the Pose Studio).** Advanced Settings > Combat > Armed Grunts > Grip Editor > Drag
 Mode (or the Debug menu's Pose Studio, or `vr_posestudio`). The armed
 grunts and enforcers hold still. Walk up to one: its weapon gets a blue wire box, its hands orange ones, its elbows
 violet ones, its chest a faint green one (a white dot is where each of your controllers takes things: your drawn hand
@@ -607,9 +599,9 @@ Running with `-game quakevr` executes these, in order, from `quakevr\quake.rc`:
 
 1. **`default.cfg`**: Ironwail's default bindings, then `vr_bindings.cfg` (controller bindings), then
    `vr_defaults.cfg` (Quake VR's tuned settings), and a few display defaults (anti-aliasing 4x, gamma, contrast).
-   *Options > Reset All* runs this file.
+   *Options > Reset Controls and Every Setting* runs this file.
 2. **`ironwail.cfg`**: your saved settings. It's written when you quit, and it wins over the defaults.
-3. **`quakevr.cfg`**: settings the Quake VR QuakeC needs (gameplay fixes, item scale, opaque lava) and
+3. **`quakevr.cfg`**: settings Quake VR's game code needs (gameplay fixes, item scale, opaque lava) and
    `vr_enabled 1`. It runs after your config, so these win.
 4. **`autoexec.cfg`**: yours, if you create one, in `quakevr`. Put your personal overrides here: it runs last.
 

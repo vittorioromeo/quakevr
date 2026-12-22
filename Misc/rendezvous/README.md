@@ -1,18 +1,18 @@
 # Quake VR room service
 
 `qvr_rendezvous.py` lets players join a multiplayer game by a **room code** instead of an IP address and a forwarded
-port. A host's game registers with it and gets a 6-letter code (Multiplayer > Host Game shows it); a player types the
-code at Multiplayer > Join Game (or `connect @CODE`). The service tells each the other's public address and port, both
+port. A host's game registers with it and gets a 6-letter code (Multiplayer > New Game shows it); a player types the
+code at Multiplayer > Join a Game (or `connect @CODE`). The service tells each the other's public address and port, both
 games send to each other at once (UDP hole punching), and the game then goes **directly** between them: the service
 never carries game traffic.
 
 - One UDP port: **26100**. One Python 3 process, standard library only, no state on disk.
 - Protocol version 2 (the wire format: the top of `qvr_rendezvous.py`; the game's side: `Quake/net_dgrm.c`): a
   registration makes a room only with the cookie the service gave the address it comes from (one more round trip
-  before a host has his code); a game of version 1 is told the service's version and gets no code. Version 3
+  before a host has their code); a game of version 1 is told the service's version and gets no code. Version 3
   (2026-11-21) adds the port check ("The port check" below); version 2 games are still served.
 - Privacy: it sees each player's public IP address and the room code, keeps them only while the room lives (2 minutes
-  after the host's last registration, which his game sends every 20 s), and never logs an address.
+  after the host's last registration, which their game sends every 20 s), and never logs an address.
 - Abuse limits: requests of exactly 64 bytes with the magic (anything else gets no answer), replies of 32 (no
   amplification), registrations only from addresses that read the service's cookie (spoofed ones make no room), a per-address rate limit (5 a second, bursts of 20), at most 20000 rooms (8 per address), 50000
   tracked addresses, 20 introductions per room in 10 s. Memory stays under a few tens of MB.
@@ -61,7 +61,7 @@ joins by address still work): deploy it with the game's release.
     journalctl -u qvr-rendezvous -f          # its start line, then an hourly count of rooms and requests
     sudo systemctl restart qvr-rendezvous    # rooms re-register by themselves within 20 s, with their codes
 
-Check it from anywhere with Quake VR: host a game (Multiplayer > Host Game, 2 or more players); the console says
+Check it from anywhere with Quake VR: host a game (Multiplayer > New Game, 2 or more players); the console says
 `Room code: ABCDEF (... you are <your public address> to the room service ...)`.
 
 ## Local test mode
@@ -75,7 +75,7 @@ In the game: `vr_mp_rendezvous 127.0.0.1:26100`. The multiplayer harness runs it
 ## When the punch fails, and a relay (design note, not built)
 
 Hole punching works when both routers are "cone" NATs (most home routers). Behind a symmetric NAT (some mobile and
-carrier-grade NATs, some business routers) the joiner is told there is no direct link: the host forwards his UDP port
+carrier-grade NATs, some business routers) the joiner is told there is no direct link: the host forwards their UDP port
 (26000), or they use a virtual LAN. A relay would close that gap: the service (or a second process) forwards the
 datagrams of a pair that couldn't punch, like TURN. It would carry game traffic, about 25 KB/s down per player (16
 players: ~400 KB/s), add a hop of latency, and need its own limits (bytes per room, rooms relayed at once). Worth
@@ -83,14 +83,14 @@ building only if the failures turn out common in practice (in docs/vr-port/BACKL
 
 ## The port check (version 3)
 
-A host asks (PROBECHECK, the one version 3 request) whether his game port is reachable from the internet: the service
-sends one PROBE from a second socket (another source port, `--probe-port`, default any free one) to his outside IP
-address at the game port he names. His router has only ever sent to the service's main port, so the probe gets in only
-through a forward (or a router that lets anything in); the game shows "reachable", "not reachable from the internet"
-(PROBING came back, no probe within 2 s) or "unknown". Limits: one probe per registration (REGISTER, its renewal or
-its move), only from the address that holds the room and only to that address's IP; the replies to a PROBECHECK are
-64 bytes in all, its own size. Version 2 requests (the 1.1 games' REGISTER and JOIN) are still served as version 2;
-a game of this version keeps REGISTER and JOIN at 2 and reads a version 2 service's BADVERSION to its PROBECHECK as
-"unknown" (`--newest 2` runs the service as an old one, for the game's tests). Outgoing UDP from any port must be
-allowed on the server (the usual default; no new inbound port). **Redeploy it with `update.sh`**: until then the
+A host asks (PROBECHECK, the one version 3 request) whether their game port is reachable from the internet: the service
+sends one PROBE from a second socket (another source port, `--probe-port`, default any free one) to their outside IP
+address at the game port they name. Their router has only ever sent to the service's main port, so the probe gets in
+only through a forward (or a router that lets anything in); the game shows "reachable", "not reachable from the
+internet" (PROBING came back, no probe within 2 s) or "unknown". Limits: one probe per registration (REGISTER, its
+renewal or its move), only from the address that holds the room and only to that address's IP; the replies to a
+PROBECHECK are 64 bytes in all, its own size. Version 2 requests (the 1.1 games' REGISTER and JOIN) are still served as
+version 2; a game of this version keeps REGISTER and JOIN at 2 and reads a version 2 service's BADVERSION to its
+PROBECHECK as "unknown" (`--newest 2` runs the service as an old one, for the game's tests). Outgoing UDP from any port
+must be allowed on the server (the usual default; no new inbound port). **Redeploy it with `update.sh`**: until then the
 running version 2 service still gives room codes, and the new games' port check reads unknown.

@@ -1,6 +1,7 @@
 # The derived-data cache
 
-Work the loads would redo every session, kept on disk (`Quake/vr/vr_diskcache.hpp`, `.cpp`). Nothing in it is ever
+A current guide, for who changes a cached maker or a load: work the loads would redo every session, kept on disk
+(`Quake/vr/vr_diskcache.hpp`, `.cpp`). Nothing in it is ever
 committed: everything is derived from the player's own game files. A release ships a read-only part made for Quake VR's
 own maps ("The shipped cache" below).
 
@@ -17,12 +18,12 @@ own maps ("The shipped cache" below).
   product's other builds' folders are removed then, and its oldest files past its budget.
 - **Writes:** beside their place, then renamed (`diskcache::writeAtomic`): another copy of the game never reads half a
   file. Small files are written on the pool (`diskcache::write`).
-- **Interrupted starts (questcache, 2026-12-18; ROUND28):** no cache file can stop a later start. `writeAtomic` syncs
+- **Interrupted starts (2026-12-18):** no cache file can stop a later start. `writeAtomic` syncs
   the temp file to disk (`files::syncFile`) before its rename; the framed files (version 2) end in a hash of their
   numbers and data, the program pack (version 3) carries one per program, the trees, brushes and occlusion bakes had
   their own: a file cut short or damaged is refused, removed (`diskcache::discard`) and made again, said at the load's
-  end (`VR: N damaged <kind> cache file(s) made again`). A killed write's `*.tmp` older than 10 minutes is swept when its
-  folder is first used (`diskcache::sweepTemps`). A start that crashed after giving programs their binaries
+  end (`VR: N damaged <kind> cache file(s) made again`). A killed write's `*.tmp` older than 10 minutes is swept when
+  its folder is first used (`diskcache::sweepTemps`). A start that crashed after giving programs their binaries
   (gl_startup.log) has the next start set the program packs aside as `<name>.bin.bad` and compile from the sources.
   The map library's `maps_installed.txt` and `maps_index.txt` are written with `writeAtomic` too. Tests:
   `vr_disk_cache_test`, `vr_program_cache_test`, `cache_recover_test.py` (three starts, every file damaged between).
@@ -32,14 +33,15 @@ own maps ("The shipped cache" below).
 | product | folder | made by | key (hash of) | version constant | setting | budget |
 |---|---|---|---|---|---|---|
 | skins' normal maps | `normalmaps` | `vr_normalmaps.cpp` TexMgr_SkinToNormals | texels, size, heights, texels per unit, islands | `NORMALCACHE_VERSION` | `vr_normalmap_cache` | - |
-| guns' convex pieces | `gunpieces` | `vr_box3d.cpp` cutGun / `vr_convex.cpp` | triangles, cut settings | `cutVersion` (+ Box3D's) | `vr_gun_pieces_cache` | - |
-| compiled hull trees, and the map's brushes they are compiled from (`<world>.hbr`: the walk, clip brushes and holes; loadprof) | `hulls` | `vr_hull.cpp` | world's nodes and planes, the box (the brushes: `keyOf`, entities and the holes' settings too) | `treeVersion` (+ layout, brushes' `buildVersion`; the brushes' file `brushesVersion`) | `vr_hull_cache` | 1 GB |
+| weapons' relief maps | `reliefmaps` | `vr_skinrelief.cpp` | the skin's texels and mask, the maker's numbers, units a texel | `cacheBuild` |`vr_normalmap_cache` | - |
+| guns' convex pieces | `gunpieces` | `vr_box3d_mesh.cpp` cutGun / `vr_convex.cpp` | triangles, cut settings | `cutVersion` (+ Box3D's) | `vr_gun_pieces_cache` | - |
+| compiled hull trees, and the map's brushes they are compiled from (`<world>.hbr`: the walk, clip brushes and holes) | `hulls` | `vr_hull.cpp` | world's nodes and planes, the box (the brushes: `keyOf`, entities and the holes' settings too) | `treeVersion` (+ layout, brushes' `buildVersion`; the brushes' file `brushesVersion`) | `vr_hull_cache` | 1 GB |
 | big maps' model light grids | `lightgrid` | `vr_ambient.cpp` | lightmaps, styles and planes, the grid's size, `vr_model_light_grid_near`, the lit liquids' colours | `GRID_CACHE_VERSION` | always (no setting) | 256 MB |
 | occlusion bakes | `ao` | `vr_ao.cpp` | SHA-256 of poses, triangles, scale, origin, the bake's numbers | `BAKE_VERSION` | `vr_ao_cache` | 64 MB |
 | skins' edge texels (packed) | `skinedges` | `vr_skinedge.cpp` VR_SkinEdgesModel | skin size, texture coordinates, triangles | `edgeVersion` | `vr_model_cache` | 64 MB |
-| dequantised poses (packed since 2026-12-07) | `dequant` | `vr_mdldequant.cpp` | poses, frames (poses, names), the progs' loops it takes | `dequantVersion` | `vr_mdl_dequant_cache` | 256 MB |
+| dequantised poses (packed since 2026-12-07) | `dequant` | `vr_mdldequant.cpp` | poses, frames (poses, names), the game code's loops it takes | `dequantVersion` | `vr_mdl_dequant_cache` | 256 MB |
 | monsters' navmeshes | `navmesh` | `vr_nav.cpp` | the map's solids as triangles (world, clip brushes, still brush entities), the build's settings, the size class | `navVersion` (+ Detour's `DT_NAVMESH_VERSION`) | `vr_nav_cache` | 256 MB |
-| the hub gate's pictures (hubportal; id's and the mods' art: never shipped, never in the repo) | `gatepictures` | `vr_gatepicture.cpp`; made in advance by Setup and `vr_gate_pictures` (`vr_prepare_pictures.cpp`) | the campaign, its first map, the kind of relighting; inside, a hash of the lightmaps, entities and textures (another: taken again) | `pictureVersion` | always (no setting; not on the Quest) | 192 MB |
+| the hub gate's pictures (id's and the mods' art: never shipped, never in the repo) | `gatepictures` | `vr_gatepicture.cpp`; made in advance by Setup and `vr_gate_pictures` (`vr_prepare_pictures.cpp`) | the campaign, its first map, the kind of relighting; inside, a hash of the lightmaps, entities and textures (another: taken again) | `pictureVersion` | always (no setting; not on the Quest) | 192 MB |
 | ragdoll rigs | `rigs` | `vr_ragdoll.cpp` derive | the seed table, poses, scale and origin, triangles' vertices | `rigVersion` | `vr_ragdoll_rig_cache` | - |
 
 **Bump the version constant** whenever a change could make a different result from the same inputs (the maker, its
@@ -53,24 +55,24 @@ look-ahead decodes them on the pool instead, `vr_texture_prefetch`), runtime pro
 built ahead on the pool, `vr_box3d_hulls_ahead`).
 
 Gun pieces are prepared at a map's load for every weapon the map can give (lying, its monsters' drops, backpacks, the
-player's hands and holsters; `prepareHeldGuns`, QC `vr_gunprep.qc`), read from the file or cut on
+player's hands and holsters; `prepareHeldGuns`, `Quake/game/vr_gunprep.cpp`), read from the file or cut on
 the pool on a miss, so a first pickup in play is a hit (archive/ROUND22.md, "Held guns' convex pieces at map load").
 
 ## Packs
 
 A product with hundreds of small records a load (the dequantised poses: 285 file opens on e1m1, 0.15 ms each on
 Windows; the skins' edge texels) keeps them packed (`vr_diskpack.cpp`, `diskcache::readPacked` / `writePacked`;
-ROUND26 "diskcache"): a few `seg-<time>-<n>.qpk` files in its build's folder (`<time>`: the wall clock's microseconds,
-past the folder's newest; an older build's uptime names come first, by write time: ROUND26 "gemrev4_disk"), each
+archive/ROUND26.md "diskcache"): a few `seg-<time>-<n>.qpk` files in its build's folder (`<time>`: the wall clock's
+microseconds, past the folder's newest; an older build's uptime names come first, by write time), each
 written once and never changed
 (header, an index with its hash, each record's key, magic, two numbers and its data's hash, then the data). A session
-opens them at its first read and keeps them open; a read is a seek and a hash check. A damaged segment (its index's hash,
-cut short, another layout version) is removed and its records made again; a damaged record is a miss, made again and
-written to a newer segment (read first). New records wait in memory and go into one new segment on the pool when a map's
-load ends, past 32 MB, and at shutdown; past 8 segments at a first read they are merged into one (the product's budget
-kept). The older loose `.dqt` files are read once and moved into the next segment. `vr_model_cache_clear` (Debug >
-Startup) removes the packed products; `vr_disk_pack_test` checks the layer (25 checks); `vr_cache_info` prints each open
-product's segments and records.
+opens them at its first read and keeps them open; a read is a seek and a hash check. A damaged segment (its index's
+hash, cut short, another layout version) is removed and its records made again; a damaged record is a miss, made again
+and written to a newer segment (read first). New records wait in memory and go into one new segment on the pool when a
+map's load ends, past 32 MB, and at shutdown; past 8 segments at a first read they are merged into one (the product's
+budget kept). The older loose `.dqt` files are read once and moved into the next segment. `vr_model_cache_clear`
+(Debug > Startup) removes the packed products; `vr_disk_pack_test` checks the layer (25 checks); `vr_cache_info` prints
+each open product's segments and records.
 
 ## The shipped cache
 
@@ -90,7 +92,7 @@ loading Quake VR's own first maps, read where the player's cache has no file (or
   prints `VR: the shipped cache's <product> for <map> missed (N looked up, M shipped): made by another version of the
   game (their format changed)` (no index entry with the build asked for) or `... made from other data (the map, or a
   setting or file they are made from, changed)` (the build, another key): a cache from another release, e.g. an
-  update's APK with the last release's data (hubcold, 2026-12-07). Maps it ships nothing for (id's, AD's) say nothing.
+  update's APK with the last release's data. Maps it ships nothing for (id's, AD's) say nothing.
 - **Made by** `Misc/release/make_shipped_cache.py` (make_release.ps1's "Shipped cache" step, RELEASING.md): the
   packaged game, in a copy of the package's `quakevr` (no player config: the shipped defaults), loads each map alone
   (`-prepare <file> -preparemaps <map>`: the installer's preparation run limited to those maps, then quit;
@@ -99,21 +101,21 @@ loading Quake VR's own first maps, read where the player's cache has no file (or
   however quick it was on this PC (`hull::setWriteEveryTree`, `ambient::setWriteEveryGrid`: the 25 ms and 0.1 s bars
   are skipped) and, before a map ends, finishes what is still on the pool (`hull::finishLoads`: the monsters' deferred
   trees; `nav::finishBuilds`: the navmesh's size classes), so any exe gives the same files byte for byte
-  (shipcachefix, 2026-11-26: 30 files, 169.0 MB; every player and monster box of each map, the three light grids,
+  (2026-11-26: 30 files, 169.0 MB; every player and monster box of each map, the three light grids,
   vrtutorial's and vrstart's navmeshes).
-- **What ships** (2026-11-25, loadprof2): vrstart's 8 hull trees (130.6 MB, 61 MB deflated: the player's and the
+- **What ships** (2026-11-25): vrstart's 8 hull trees (130.6 MB, 61 MB deflated: the player's and the
   monsters' boxes) and light grid (47.7 MB, 21 MB), vrtutorial's light grid (4.7 MB) and 2 small trees (0.4 MB), and the
   three maps' brushes (`.hbr`, the hull's walk, clip brushes and holes: vrstart 15.0 MB, 4.8 MB deflated; vrtutorial
   0.9 MB; vrcalibration 0.1 MB; ~10 s of the Quest 3's hub load): 15 files, 199.4 MB, 84.8 MB deflated. The generator's
   summary lists the brushes apart; no default map builds a navmesh (`navmesh` is in the product list: one made
   would ship, ~240 KB). Only products of our maps' geometry, lightmaps and entities: nothing keyed by a model, skin or
   texture (occlusion, normal maps, poses, rigs, gun pieces), which may be id Software's, and no id map's.
-  vrropesdemo (the ropes demo, Debug menu) joined the default maps on 2026-12-07 (diskcache): 7 files, 4.3 MB (its
+  vrropesdemo (the ropes demo, Debug menu) joined the default maps on 2026-12-07: 7 files, 4.3 MB (its
   brushes 1.5 MB, 5 hull trees 1.1 MB, light grid 1.8 MB).
 - **Platforms:** the files are the same bytes on the PC (x64) and the Quest (arm64): little-endian both; the layouts
   are plain ints, floats and shorts (`mclipnode_t`, `mplane_t`: their sizes are in the hulls' build; `GridEntry`);
   the keys are wyhash/FNV over the same loaded bytes; both builds compile without FP contraction
-  (`-ffp-contract=off`: quakevr.props, Android/android.cmake) and the makers use no libm transcendental. A key that
+  (`-ffp-contract=off`: Quake/vr/vr.cmake, Android/android.cmake) and the makers use no libm transcendental. A key that
   differs on a platform (another texture's liquid colour in the light grid's key, a setting) is only a miss.
 - **Measured (PC, cold `vr_cache_dir`, vrstart):** without (vr_cache_shipped 0) the load 17.4 s (trees 5.4 s, light
   grid 5.8 s); with it 6.1 s (trees 0.14 s, grid 0.04 s: 8 + 1 shipped reads, 0 builds). `vr_hull_cache 2` with the
@@ -126,8 +128,8 @@ loading Quake VR's own first maps, read where the player's cache has no file (or
 session's reads (MB, ms), misses, writes, rejected files and checks; then the warm-up's progress. A miss while a map
 is in play (not during a load) counts as "in play" and, with `developer 1`, prints `cache miss in play: <product>
 <what>`: a first use the loads didn't prepare. Its last line counts the models loaded from their files in play
-("models loaded in play"; `developer 1`: `model loaded in play: <name>, <ms>`), each a frame's hitch. (A load's occlusion bakes finish on their task after the load, so the
-VR-derived models' bakes show there on a first visit.)
+("models loaded in play"; `developer 1`: `model loaded in play: <name>, <ms>`), each a frame's hitch. (A load's
+occlusion bakes finish on their task after the load, so the VR-derived models' bakes show there on a first visit.)
 
 ## The warm-up
 
@@ -141,6 +143,6 @@ on from there (and a finished warm-up lists nothing). Off in test runs (`QVR_TES
 the real loaders and so fills every product.
 
 Only the occlusion bake can be made from a model's file alone; the other products need the loaded model (normal maps:
-the texture manager's skin conversion and islands; dequantised poses: the progs' loops; rigs: the loaded header) or the
-loaded map (hulls). They come from the loads (and the map load's look-ahead: the probes of what can appear later,
+the texture manager's skin conversion and islands; dequantised poses: the game code's loops; rigs: the loaded header) or
+the loaded map (hulls). They come from the loads (and the map load's look-ahead: the probes of what can appear later,
 `vr_probe_kinds`, and the limbs prebuilt, `vr_limbs_prebuild`) and from the installer's preparation run.
