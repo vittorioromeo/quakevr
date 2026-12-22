@@ -62,7 +62,6 @@ constexpr game::StrImm dual_the_left_s_alone_g {72939}; // "dual: the left's alo
 constexpr game::StrImm fail {53507}; // "FAIL"
 constexpr game::StrImm hand_only_shotgun_2_m_on {72920}; // "hand only: shotgun 2 m on the muzzle end"
 constexpr game::StrImm hand_only_shotgun_2_m_on_2 {72921}; // "hand only: shotgun 2 m on the forearm"
-constexpr game::StrImm hand_only_the_forearm_over_0 {72936}; // "hand only, the forearm: over 0.2:"
 constexpr game::StrImm hand_only_the_muzzle_end_0 {72935}; // "hand only, the muzzle end: 0.05 at most:"
 constexpr game::StrImm lava_nail {58142}; // "lava nail"
 constexpr game::StrImm lightning_0_2_s_0_2 {72932}; // "lightning 0.2 s: 0.2..0.6:"
@@ -150,6 +149,21 @@ void VR_AGST_Check (Str what, float ok)
 	// VR_Test_Count(ok);
 	qc::VR_Test_Count (ok);
 	// };
+}
+
+// The roll's chance for a shot that did `damage` to the hand (a pellet beside it counts half), straight from the settings
+// (VR_Disarm_Roll's rule: none under the threshold).
+float VR_AGST_ForearmChance (float damage)
+{
+	QCPP_VM ();
+	const float need = qbi::max_ (0.01f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_damage));
+	if (damage < need)
+	{
+		return 0.0f;
+	}
+	const float chance = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance) +
+	                     (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_chance_scale) * ((damage / need) - 1.0f));
+	return qbi::min_ (G->VR_AGS_MAX_CHANCE_, qbi::max_ (0.0f, chance));
 }
 
 // vr_armedgrunt_shot_test.qc:60
@@ -589,10 +603,27 @@ void VR_AGST_Report ()
 	{
 		qc::VR_AGST_Check (qstr::hand_only_the_muzzle_end_0, float (rate <= 0.0500000007f));
 	}
-	// if(c == 10) { VR_AGST_Check("hand only, the forearm: over 0.2:", rate > 0.2); }
+	// (2026-12-22: "over 0.2" of 40 shots before, which failed on and off. The share isn't one number: the drawn arm rests
+	// in one of two places, the same for a whole map and changing from one map load to the next in one game (why is not
+	// found; not vr_agarms_lod, not the elbow kept from the last grunt of its number). In the one 5.3 to 5.6 of the 6
+	// pellets count on the hand and about 0.54 of the shots disarm, in the other, the forearm 1.8 units higher, 3.4 to 3.9
+	// and about 0.2. So the chance is checked against the damage each shot did to the hand, and the dice against it.)
 	if (c == 10.0f)
 	{
-		qc::VR_AGST_Check (qstr::hand_only_the_forearm_over_0, float (rate > 0.200000003f));
+		const float mean = G->vr_agpj_csum / n, want = G->vr_agst_small / n;
+		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, mean chance %.3f (want %.3f by its damage)"),
+		                                mean,
+		                                want),
+		                   float (want > 0.0f && qbi::fabs (mean - want) < 0.01f));
+		// (4 standard deviations: once in 16000 by chance)
+		const float off = qbi::fabs (G->vr_agst_dis - G->vr_agpj_csum), most = 4.0f * qbi::sqrt (G->vr_agst_wrong);
+		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, disarmed as rolled (%.1f off, %.1f at most)"),
+		                                off,
+		                                most),
+		                   float (off <= most));
+		const float hits = (G->vr_ags_hits_h - G->vr_agst_hh0) / n;
+		qc::VR_AGST_Check (bi::sprintf (Str::engine ("hand only, the forearm, %.2f of 6 pellets on it (over 2.5)"), hits),
+		                   float (hits > 2.5f));
 	}
 	// if(c == 12) { vr_agst_small = rate; }
 	if (c == 12.0f)
@@ -703,7 +734,7 @@ void VR_AGS_TestFrame (float)
 		}
 		else
 		{
-			if (G->vr_agst_case <= 8.0f)
+			if (G->vr_agst_case <= 8.0f || G->vr_agst_case == 10.0f)
 			{
 				ternary_77503 = 100.0f;
 			}
@@ -716,8 +747,10 @@ void VR_AGS_TestFrame (float)
 		G->vr_agst_n = ternary;
 		// vr_agst_trial = 0;
 		G->vr_agst_trial = 0.0f;
-		if (G->vr_agst_case == 5.0f)
+		if (G->vr_agst_case == 5.0f || G->vr_agst_case == 10.0f)
 			G->vr_agpj_csum = 0.0f;
+		if (G->vr_agst_case == 10.0f)
+			G->vr_agst_small = 0.0f; // (the chances wanted, their sum; vr_agst_wrong below: the dice's variance)
 		// vr_agst_dis = 0;
 		G->vr_agst_dis = 0.0f;
 		// vr_agst_wrong = 0;
@@ -785,6 +818,8 @@ void VR_AGS_TestFrame (float)
 			G->vr_agst_d0 = G->vr_ags_disarms;
 			if (G->vr_agst_case == 5.0f)
 				G->vr_ags_last_chance = 0.0f;
+			if (G->vr_agst_case == 10.0f)
+				G->vr_disarm_chance = 0.0f; // (no roll, no chance)
 			// vr_agst_h0 = g.health; // (its spawn may have set its own since)
 			G->vr_agst_h0 = E (g_)->health;
 			// vr_agst_right = vr_agst_dual ? (g.vr_ag_prop == p ? g.vr_ag_prop2 : g.vr_ag_prop) : world;
@@ -811,6 +846,8 @@ void VR_AGS_TestFrame (float)
 		{
 			// VR_AGST_Fire(g, p);
 			qc::VR_AGST_Fire (Ent (g_), Ent (p));
+			if (G->vr_agst_case == 10.0f)
+				G->vr_agst_small += VR_AGST_ForearmChance (E (p)->vr_ags_acc); // (rolled in the frame after)
 		}
 		// vr_agst_shots = vr_agst_shots + 1;
 		G->vr_agst_shots = G->vr_agst_shots + 1.0f;
@@ -847,6 +884,11 @@ void VR_AGS_TestFrame (float)
 	}
 	if (G->vr_agst_case == 5.0f)
 		G->vr_agpj_csum += G->vr_ags_last_chance;
+	if (G->vr_agst_case == 10.0f)
+	{
+		G->vr_agpj_csum += G->vr_disarm_chance;
+		G->vr_agst_wrong += G->vr_disarm_chance * (1.0f - G->vr_disarm_chance);
+	}
 	// if(vr_ags_disarms > vr_agst_d0)
 	if (G->vr_ags_disarms > G->vr_agst_d0)
 	{
