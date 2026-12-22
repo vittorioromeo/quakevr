@@ -2062,7 +2062,9 @@ void fillOwnHolsters(Calibration& c)
     }
 }
 
-[[nodiscard]] Calibration ownCalibration(bool full = true)
+// `full` false: the fields before the holsters alone. `holsters` false: all but the holsters (their solve several of
+// the torso's), "hk" 0.
+[[nodiscard]] Calibration ownCalibration(bool full = true, bool holsters = true)
 {
     const auto  arms     = bodycal::ownArms();
     const float values[] = {
@@ -2076,7 +2078,10 @@ void fillOwnHolsters(Calibration& c)
         c.v[i] = calValue(i, values[i]);
     if (full)
     {
-        fillOwnHolsters(c);
+        if (holsters)
+        {
+            fillOwnHolsters(c);
+        }
         for (int i = calHolsterEnd; i < numCalFields; ++i)
             c.v[i] = calValue(i, values[i]);
     }
@@ -3065,7 +3070,7 @@ void addEntities(const SeatCtx& ctx)
     {
         return;
     }
-    copies().cal.own = ownCalibration(); // (your dead body's: addDolls)
+    copies().cal.own = ownCalibration(true, false); // (your dead body's: addDolls; a dead body wears no holsters)
     if (ctx.client().maxclients > 1)
     {
         forEachVisiblePlayer(ctx,
