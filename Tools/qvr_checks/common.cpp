@@ -48,7 +48,16 @@ za::String readRaw(const fs::path& p, bool* ok)
 
 za::String readText(const fs::path& p, bool* ok)
 {
-    za::String s = readRaw(p, ok);
+    bool       there = false;
+    za::String s     = readRaw(p, &there);
+    if (ok)
+    {
+        *ok = there;
+    }
+    else if (!there)
+    {
+        throw Stop{fmt("can't read {}", genericStr(p))};
+    }
     if (s.find('\r') == npos)
     {
         return s;
@@ -119,6 +128,10 @@ za::Vector<fs::path> listFiles(const fs::path& dir, const za::Vector<za::StringV
                 out.pushBack(it->path());
             }
         }
+    }
+    if (out.empty())
+    {
+        throw Stop{fmt("no such files under {}: the check would pass on nothing", genericStr(dir))};
     }
     return out;
 }

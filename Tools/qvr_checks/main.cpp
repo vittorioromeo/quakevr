@@ -134,6 +134,10 @@ int runCheck(const Check& c, const Ctx& ctx, const Args& args, Out& out)
     try
     {
         return c.fn(ctx, args, out);
+    } catch (const Stop& s)
+    {
+        out.line("{}: {}", c.name, s.why);
+        return 1;
     } catch (const std::exception& e)
     {
         out.line("{}: the check crashed: {}", c.name, e.what());

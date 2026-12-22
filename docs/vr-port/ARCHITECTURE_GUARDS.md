@@ -45,8 +45,8 @@ Splitscreen has guards already: per-seat storage (`PerSeat`, `Part`, `ClientScen
 
 Three more holes:
 
-- **The checks on game code read a folder that is gone.** 10 of the "canonical helpers" rules look at `QC/*.qc`. The game
-  code became C++ on 29 November, so since then they pass on nothing, without a word.
+- **The checks on game code read a folder that is gone** (mended: step 1). 10 of the "canonical helpers" rules looked at
+  `QC/*.qc`. The game code became C++ on 29 November, so since then they passed on nothing, without a word.
 - **The old "first player" rule taught the mistake**: it sent people to `VR_Player()`, which is the first player.
 - **A reset is one function for all seats** unless its writer remembers otherwise.
 
@@ -170,9 +170,13 @@ And none of the 20 of plain logic. These are the numbers with everything moved. 
 
 Best value for its risk first. Each step ships alone. "With" names the group of WAVE4 that has the same files open now.
 
-1. **Wake the dead checks.** Point the 10 `qc-*` rules at `Quake/game`, write today's counts into the allowlist, and make
-   a rule whose folder is empty an error. Add "the first player outside a loop". *Size:* one check, one list. *Risk:*
-   none. *Proof:* the check fails on a planted copy. *With:* nobody.
+1. **Wake the dead checks.** Done. The 10 `qc-*` rules are `game-*` and read `Quake/game`; `game-first-player` is new
+   ("the first player outside a loop", test files left out). A check that finds none of its files is an error in every
+   check of the tool, and so is a rule that doesn't find its own example, written beside it. *Proof:* a planted copy of
+   each of the 11 mistakes was refused, a loop over the players was not. *What the woken rules found:* 967 sites with the old
+   families, all written down with a reason; of the 74 places in 38 files that take the first player, the arena's
+   are wrong in co-op (`agent/review1222w4-F` mends them), the others are "is a player in yet", tools, solo-only code or an
+   imported mod's own rule. No cvar read by name has lost its cvar.
 2. **A search owns what it found.** Done (section 6).
 3. **`WorldStep` and `SeatStep`.** First the types and `VR_SetupViewEntities` with the 6 effects that take the `runs`
    bool today and the blocks beside them: about 10 files. Then the 125 files with frame tests, a family at a time. *Risk:* middle, the order of steps

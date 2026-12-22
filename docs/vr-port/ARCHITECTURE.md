@@ -194,7 +194,7 @@ tool is its own small CMake project (`python Misc/quakevr/qvr_paths.py checks --
 | `Misc/trenchbroom/fgdgen.py --check` | a spawn function (Quake/game) missing from quakevr.fgd (prints only) |
 | `qvr_checks statics` | a mutable function-local static in Quake/vr |
 | `qvr_checks test_numbers` | a test number claimed or dispatched twice, or not registered |
-| `qvr_checks canonical` | a NEW copy of a canonical helper (families: `geom-vec`, `geom-math`, `rnd-wrapper`, `strings-copy`, `haptic-direct`, `qcvm-push`, `player-edict`, `cvar-by-name`, `field-by-name`, `qc-find-player`, `qc-math-copy`, `qc-test-check`, `gl-program-no-twin`, ...): a file holding more sites than `Misc/quakevr/canonical_allowlist.txt` allows. `--list <family>` shows the sites; after migrating some, `--tighten` lowers the allowlist; a meant new site is a hand-written allowlist line with its reason |
+| `qvr_checks canonical` | a NEW copy of a canonical helper (families: `geom-vec`, `geom-math`, `rnd-wrapper`, `strings-copy`, `haptic-direct`, `qcvm-push`, `player-edict`, `cvar-by-name`, `field-by-name`, `game-first-player`, `game-math-copy`, `game-test-check`, `gl-program-no-twin`, ...): a file holding more sites than `Misc/quakevr/canonical_allowlist.txt` allows; a rule that misses its own example or whose folder is empty. `--list <family>` shows the sites; after migrating some, `--tighten` lowers the allowlist; a meant new site is a hand-written allowlist line with its reason |
 | the compile (CMake + Ninja) | errors; warnings are listed (keep 0) |
 
 ## 8. Tests and benches

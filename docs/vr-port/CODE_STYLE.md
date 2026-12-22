@@ -561,33 +561,33 @@ Do not write a local copy (a second `rnd`, `lower`, `trim`, `startsWith`, `appen
 | one client scene shared by all local views, keyed by entity and cleared on client world reset | `mem::ClientScene<T>` for presentation data such as NPC poses. Use per-seat storage for player input and view state. | `vr_client_scene.hpp` |
 | state forgotten with the server's world or when the client's state is cleared (a map, a loaded game) | a `mem::Reset` next to the state (`ResetEvent::ServerWorld` / `ClientState`, its phase); per-map data rebuilt: compare `worldGeneration()` (with the world pointer) | `vr_mem.hpp`, `vr_main.hpp` |
 
-### QC (refactor A4)
+### Game code (refactor A4)
 
-Use these instead of a local copy (refactor 2026-10-29, cluster A4).
+Use these instead of a local copy (refactor 2026-10-29, cluster A4; QuakeC then, C++ in `Quake/game` now).
 
-- `QC/vr_util.qc`, end of file: `VR_Player()` (the first player: never spell `find(world, classname, "player")`),
-  `VR_NextPlayer(p)`, `VR_PlayerAlive()` (the first living one), `clamp(v, lo, hi)`, `VR_Wrap180(a)` (-180 .. 180,
+- All the players: `for (Ent p = VR_Player (); p; p = VR_NextPlayer (p))` (vr_util.cpp). One player is the one it
+  is about (the activator, the owner, the enemy, the nearest), never the first: right alone, wrong in coop and split
+  screen. `VR_Player ()`, `VR_PlayerAlive ()` (the first living one) or a `find` for "player" outside such a loop
+  fails the build (qvr_checks canonical's game-first-player; its allowlist says why each of today's is meant).
+- `vr_util.cpp`: `clamp(v, lo, hi)`, `VR_Wrap180(a)` (-180 .. 180,
   floor form; the base packs' one-step `if(d > 180) d -= 360` wraps are a different rule and stay), `VR_Cross(a, b)`,
   `VR_Lerp(a, b, t)`, `VR_Smooth(x)` (clamped smoothstep), `VR_PointSegmentDistance(p, a, b)`,
   `VR_SegmentDistance(a0, a1, b0, b1)` (closest points in `vr_seg_s`, `vr_seg_t`) and `VR_SegmentDistanceEps` (the
   same with a site's own thresholds).
-- `QC/vr_testutil.qc` (tests only): `VR_Test_Begin("tag")`, `VR_Test_Check(ok, what)` (`<tag>: PASS|FAIL <what>`),
+- `vr_testutil.cpp` (tests only): `VR_Test_Begin("tag")`, `VR_Test_Check(ok, what)` (`<tag>: PASS|FAIL <what>`),
   `VR_Test_Verdict()` (`<tag>: <p> passed, <f> failed`), one tally (`vr_test_pass`, `vr_test_fail`);
   `VR_Test_BeginFlags(tag, VR_TEST_LOUD | VR_TEST_QUIET)`: lines broadcast (bprint), passes unprinted;
   `VR_Test_VerdictPart("part")` (`<tag>: <part> <p> passed, <f> failed`), `VR_Test_Count(ok)` (an older test's own
   check line, counted), `VR_Test_Nest(tag, flags)` / `VR_Test_Unnest()` (a test run inside another: agtest's agshot).
   One spawner: `VR_Test_Spawn(player, kind, at, yaw)` (the dispenser's numbers; impulse 241's). The armed
-  grunts' harness (`VR_AGT_Check/Print/Spawn/Remove/Hunt`, vr_armedgrunt_test.qc) and the arena's `VR_AT_Check` count
-  on that tally. A new test never keeps its own pass/fail globals or verdict line (qvr_checks canonical's test-*
-  families). Scripts: `Misc/quakevr/qvrtest.py` / `qvrtest.sh` (TESTING.md, "Writing a test").
-- Cvars: read with a handle, `cvar_hget(cvarh_<name>)` (`QC/vr_cvars.qc`, compiled right after defs.qc so every file
-  sees it), never `cvar("...")` (qvr_checks canonical's qc-cvar-by-name: only the allowlisted sites, names built at run
-  time or tests' cvar tables put back by name; QC/ad, the import, keeps its own). Every handle is generated: write
-  `cvarh_<name>` and run `build/qvr_checks/qvr_checks.exe cvars_qc` (it writes `QC/vr_cvars_gen.qc`, the global and its
-  make for every handle the QC's code uses and no other: each costs a global; `--check`
-  fails a stale file or a name that is no cvar, tunable, weapon/monster/group value or engine cvar). Handles are made
-  again at every load (their numbers are the session's); one the engine does not find prints `cvar_hmake: unknown
-  cvar` and fails every QC test (VR_CVar_Make, VR_Test_Begin).
+  grunts' harness (`VR_AGT_Check/Print/Spawn/Remove/Hunt`, vr_armedgrunt_test.cpp) and the arena's `VR_AT_Check` count
+  on that tally. A new test never keeps its own pass/fail globals or verdict line (qvr_checks canonical's
+  game-test-* families). Scripts: `Misc/quakevr/qvrtest.py` / `qvrtest.sh` (TESTING.md, "Writing a test").
+- Cvars: the cvar itself (`qvr::vr_x.value`) or its handle (`qbi::cvar_hget (G->cvarh_<name>)`), never `bi::cvar
+  ("...")` (qvr_checks canonical's game-cvar-by-name: only the allowlisted sites, names built at run time, tests' cvar
+  tables put back by name and the imported mods' own). Handles are made again at every load (their numbers are the
+  session's); one the engine does not find prints `cvar_hmake: unknown cvar` and fails every game test (VR_CVar_Make,
+  VR_Test_Begin).
 - A per-hand field of a pair: `VR_HAND_FIELD(e, xHand, loadportpos, offloadportpos)` (vr_util.qc), not a hand-written
   `xHand == cVR_MainHand ? e.loadportpos : e.offloadportpos`.
 - Tables, not if-chains (refactor B1): a weapon's numbers, model, name, ammo and pickup classname are its row of
