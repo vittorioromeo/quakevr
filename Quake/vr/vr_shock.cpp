@@ -1225,10 +1225,12 @@ void projectileArcs(int ent, const glm::vec3& at, const glm::vec3& along)
 
 namespace
 {
-// The arcs on one hand and forearm: from the fingers along the wrist to the elbow (armArcs, otherArmArcs).
-void handArcs(Random& rnd, const glm::vec3& wrist, const glm::vec3& dir, const glm::vec3& fingers, float m2w, int bolts, float longChance)
+constexpr float forearmLength = 0.26f; // metres
+
+// The arcs on one hand and forearm: from the fingers along the wrist to the elbow (armArcs, otherArmArcs; bareHandArcs:
+// to the palm).
+void handArcs(Random& rnd, const glm::vec3& wrist, const glm::vec3& elbow, const glm::vec3& fingers, float m2w, int bolts, float longChance)
 {
-    const glm::vec3 elbow = wrist - dir * (0.26f * m2w);
     for (int bolt = 0; bolt < bolts; bolt++)
     {
         if (rnd() < 0.3f)
@@ -1266,8 +1268,18 @@ void armArcs(const hands::State& s, unsigned seed, int bolts, float longChance)
             wrist = w;
             dir   = glm::normalize(d);
         }
-        handArcs(rnd, wrist, dir, ownFingers(s, hand, wrist, dir, 0.05f * m2w, m2w), m2w, bolts, longChance);
+        const glm::vec3 fingers = ownFingers(s, hand, wrist, dir, 0.05f * m2w, m2w);
+        handArcs(rnd, wrist, wrist - dir * (forearmLength * m2w), fingers, m2w, bolts, longChance);
     }
+    ownArmArcs(false);
+}
+
+void bareHandArcs(const glm::vec3& wrist, const glm::vec3& along, unsigned seed, int bolts, float longChance)
+{
+    Random      rnd{seed};
+    const float m2w = units::metresToUnits() * units::bodyScale();
+    ownArmArcs(true);
+    handArcs(rnd, wrist, wrist + along * (0.1f * m2w), wrist + along * (0.15f * m2w), m2w, bolts, longChance);
     ownArmArcs(false);
 }
 
@@ -1277,9 +1289,10 @@ void otherArmArcs(const glm::vec3 wrist[2], const glm::vec3 along[2], unsigned s
     const float m2w = units::metresToUnits();
     for (int hand = 0; hand < 2; hand++)
     {
-        const float     n   = glm::length(along[hand]);
-        const glm::vec3 dir = n > 1e-4f ? along[hand] / n : glm::vec3{1.f, 0.f, 0.f};
-        handArcs(rnd, wrist[hand], dir, wrist[hand] + dir * (0.15f * m2w), m2w, bolts, longChance);
+        const float     n     = glm::length(along[hand]);
+        const glm::vec3 dir   = n > 1e-4f ? along[hand] / n : glm::vec3{1.f, 0.f, 0.f};
+        const glm::vec3 elbow = wrist[hand] - dir * (forearmLength * m2w);
+        handArcs(rnd, wrist[hand], elbow, wrist[hand] + dir * (0.15f * m2w), m2w, bolts, longChance);
     }
 }
 
