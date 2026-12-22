@@ -160,6 +160,7 @@ struct EnemyFlash
     bool told{false}; // (vr_debug_weaponfx: its place printed)
     int  hand{-1}; // another player's shot (syncfix2): his copy's weapon in this hand (mpavatar::drawnWeapon), as yours
     int  seat{-1}; // splitscreen: ... in this seat's view, whose client read it (-1, a monster's: in every seat's)
+    int  frame{-1}; // the host frame it was fed in
 };
 EnemyFlash enemyFlashes[maxEnemyFlashes];
 
@@ -629,14 +630,15 @@ void monsterGunfx(int ent, int propSlot, bool rocket)
     gunfx::enemyFired(ent, nullptr, wid, m);
 }
 
-void monsterFired(int ent, bool rocket)
+// heldPropSlot of entity `ent` (-1: not one of this client's).
+[[nodiscard]] int monsterPropSlot(int ent)
 {
-    const int propSlot = ent > 0 && ent < cl.num_entities ? heldPropSlot(cl_entities[ent]) : -1;
-    if (propSlot < 0)
-    {
-        monsterSmoke(ent); // (a held weapon's: the QC's, at its muzzle)
-    }
-    monsterGunfx(ent, propSlot, rocket);
+    return ent > 0 && ent < cl.num_entities ? heldPropSlot(cl_entities[ent]) : -1;
+}
+
+// Its muzzle flash alone (`propSlot`: the weapon it holds, monsterPropSlot).
+void monsterFlash(int ent, int propSlot)
+{
     if (!vr_muzzle_flash.value || !vr_muzzle_flash_enemies.value || ent <= 0 || ent >= cl.num_entities ||
         (propSlot < 0 && !monsterGun(cl_entities[ent])))
     {
@@ -656,11 +658,12 @@ void monsterFired(int ent, bool rocket)
             slot = &f;
         }
     }
+    *slot         = EnemyFlash{}; // (it may have been another player's: his hand and seat)
     slot->ent     = ent;
     slot->at      = cl.time;
+    slot->frame   = host_framecount;
     slot->roll    = vrand::lcg01(seed) * 360.f;
     slot->slot    = propSlot;
-    slot->told    = false;
     slot->variant = propSlot >= 0 ? adguns::variantOf(cl_entities[ent].model->name) : -1;
     if (vr_debug_weaponfx.value)
     {
@@ -672,6 +675,31 @@ void monsterFired(int ent, bool rocket)
         Cvar_SetQuick(&vr_eyeshot, "1");
         Cvar_SetQuick(&vr_debug_weaponfx, "1");
     }
+}
+
+void monsterFired(int ent, bool rocket)
+{
+    const int propSlot = monsterPropSlot(ent);
+    if (propSlot < 0)
+    {
+        monsterSmoke(ent); // (a held weapon's: the QC's, at its muzzle)
+    }
+    monsterGunfx(ent, propSlot, rocket);
+    monsterFlash(ent, propSlot);
+}
+
+// splitscreen: another seat's client read the same shot this frame: its flash alone, if the monster was not among the
+// first one's entities and so got none.
+void monsterFiredAgain(int ent)
+{
+    for (const EnemyFlash& f : enemyFlashes)
+    {
+        if (f.at >= 0.0 && f.ent == ent && f.frame == host_framecount)
+        {
+            return;
+        }
+    }
+    monsterFlash(ent, monsterPropSlot(ent));
 }
 
 // Another player's shot from his `hand` (QVR_SVC_FIRED, syncfix2): at his copy's weapon (mpavatar::drawnWeapon) its
@@ -835,6 +863,10 @@ void parseFired()
     if (CL_SeatFxRepeat() == 0) // (splitscreen: a monster's flash fed once, by the first drawn seat's client to read it)
     {
         monsterFired(ent, hand == 4); // (4: its own rocket tube, QC QVR_FIRED_ROCKET)
+    }
+    else
+    {
+        monsterFiredAgain(ent);
     }
 }
 
