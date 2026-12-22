@@ -2548,6 +2548,22 @@ Avatar blend(const Avatar& p, const Avatar& a, float t)
             }
         }
     }
+    // His worn gear (the pouches, the sheaths, the wrist's gadget and its straps): eased with the body and the hand
+    // that wear it. A bot's is placed by each client; the gadget moved to the other wrist jumps there.
+    const VrDrawnGear& pg = p.gear;
+    VrDrawnGear&       bg = b.gear;
+    if (!((pg.shown | bg.shown) & VrDrawnGear::solveBit) && pg.wrist == bg.wrist)
+    {
+        for (int i = 0; i < VrDrawnGear::count; i++)
+        {
+            const int bit = 1 << i;
+            if ((pg.shown & bg.shown & bit) && ((pg.mirrored ^ bg.mirrored) & bit) == 0 && pg.model[i] == bg.model[i])
+            {
+                bg.origin[i] = glm::mix(pg.origin[i], bg.origin[i], t);
+                bg.angles[i] = slerpAngles(pg.angles[i], bg.angles[i], t);
+            }
+        }
+    }
     for (const auto& entry : gearNet::table)
     {
         if (p.lamp.flags & b.lamp.flags & entry.present)
