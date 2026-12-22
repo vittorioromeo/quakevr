@@ -237,7 +237,6 @@ struct FlatState
     float     shoveSpeed{1.f}; // its animation's speed, set as it starts (kickhit: tiredSpeed)
     bool      shoveSent{true};
     double    shoveReady{-1e9};
-    int       shoves{0};
     bool      keyShove{false}; // the shove key, last frame
     bool      keyKick{false};  // the kick key (vr_flat_key_kick), last frame
     // The guard's bash (vr_flat_bash_*: the fire button in the parry's guard, startBash) runs on the shove's clock: the shove
@@ -886,11 +885,6 @@ struct ThrustTimes
     return fs().punchThrust[h]     ? thrustTimesOf(h).back
            : fs().punchOverhead[h] ? swingTimes(swingSet(h)).back
                                    : punchBack;
-}
-
-[[nodiscard]] float ease(float k, float dt)
-{
-    return dt > 0.f ? 1.f - za::exp(-k * dt) : 1.f;
 }
 
 // `x`, never past `cap` either way: unchanged while small, bending smoothly towards it.
@@ -3296,7 +3290,6 @@ void startShove(const char* from)
     fs().shoveAt         = vr_gametime;
     fs().shoveSent       = false;
     fs().shoveReady      = vr_gametime + za::fmax(vr_flat_shove_cooldown.value, shoveTotal());
-    fs().shoves++;
     if (vr_flatplay_debug.value)
     {
         Con_Printf("flatplay: shove (%s): %s (holding: off %d, main %d)\n",
@@ -6463,6 +6456,10 @@ void poseHands(hands::State& s, const glm::vec3& aim)
         // What the crosshair is on, off this shoulder in the frame the hands are placed in: the punch and the shove go there.
         glm::vec3 target{0.f};
         glm::vec3 aimPoint{0.f}; // (and that point itself)
+        if (!punching(h))
+        {
+            fs().ropeChop[h] = false; // (a chop's own: the next swing's rehearsed path, noteStrikePath, is not at that rope)
+        }
         if (punching(h) || shoving(h))
         {
             aimPoint = meleeAimPoint(s, aim, shoulder(s, h) + nudge, punching(h), nullptr, swingLunge(h), swingTip(h), swingBite(h));

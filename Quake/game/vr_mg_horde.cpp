@@ -15,6 +15,7 @@
 #include "gview/vr_mg_horde.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -5344,7 +5345,8 @@ Ent MGH_SelectSpawn (Ent self)
 		if (!spot)
 			break;
 		// entity thing=findradius(spot.origin,64); float blocked=FALSE;
-		thing = bi::findradius (E (spot)->origin, 64.0f).ofs ();
+		RadiusList inRange (E (spot)->origin, 64.0f);
+		thing = inRange.next ();
 		blocked = 0.0f;
 		// while(thing) { if(thing.classname=="player" && thing.health>0 && thing!=self) blocked=TRUE; thing=thing.chain; }
 		for (;;)
@@ -5358,7 +5360,7 @@ Ent MGH_SelectSpawn (Ent self)
 			{
 				blocked = G->TRUE_;
 			}
-			thing = E (thing)->chain.ofs ();
+			thing = inRange.next ();
 		}
 		// if(!blocked) return spot;
 		if (!QI (blocked))

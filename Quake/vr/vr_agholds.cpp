@@ -100,11 +100,6 @@ const char* label(int row)
     return row >= 0 && row < numHoldRows ? holdRows[row].label : "";
 }
 
-const char* key(int row)
-{
-    return row >= 0 && row < numHoldRows ? holdRows[row].key : "";
-}
-
 int code(int row)
 {
     return row >= 0 && row < numHoldRows ? holdRows[row].code : -1;

@@ -2929,8 +2929,7 @@ struct ListFilterTest
 {
     testkit::Tally tally;
     float          panel{1.f};
-    za::String     target; // the level or the word typed
-    int            shown{0};
+    za::String     target;  // the level or the word typed
     int            made{0}; // frames waited for the autosave made
     // listpanelpos: the panel's place on every screen at each window size (geom): the first screen's, the window's own
     FilterLayout first;
@@ -3092,7 +3091,6 @@ void qvr::menu::listFilterTest_f()
                   !q_strcasecmp(lv.rows[static_cast<za::SizeT>(lv.matches[0])].name.cStr(), t.target.cStr()),
               "the exact name the best");
         check(!q_strcasecmp(M_Maps_CursorName(), t.target.cStr()), va("it selected (%s)", M_Maps_CursorName()));
-        t.shown = listed;
         Cbuf_AddText("vr_mock_key backspace\nwait\nwait\nvr_menu_listfilter_test levelsback\n");
         return;
     }
@@ -4201,18 +4199,6 @@ void qvr::menu::jumpToSettings()
         return;
     }
     openFromAnywhere(PageMain);
-}
-
-// (The VR pages' Back stack started again: the main menu is the top, its Back the game.)
-void qvr::menu::jumpToMainMenu()
-{
-    if (m_state == m_main && key_dest == key_menu)
-    {
-        qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
-        return;
-    }
-    navReset();
-    M_Menu_Main_f();
 }
 
 void qvr::menu::jumpToRagtool()

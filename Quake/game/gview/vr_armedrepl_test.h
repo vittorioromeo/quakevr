@@ -53,7 +53,9 @@ struct qgv_vr_armedrepl_test
 	float ad_PARTICLE_STYLE_MEGAH; // 15926
 	int _15927[20807];
 	float vr_ag_player_dmg; // 36734
-	int _36735[1417];
+	int _36735[231];
+	game::Fn vr_ag_takestep; // 36966
+	int _36967[1185];
 	float vr_agr_code; // 38152
 	float vr_agr_code2; // 38153
 	float vr_agr_gunaxe; // 38154

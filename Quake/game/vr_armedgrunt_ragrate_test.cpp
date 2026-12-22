@@ -35,7 +35,6 @@ struct RagRate
 {
 	int cases; // the case running (0: a shotgun, 1: a nailgun)
 	float t0; // when this step began
-	float fired0; // vr_ag_rf_fired at the knockdown
 	float seen; // vr_ag_rf_fired as last seen
 	int n; // shots recorded
 	float times[kMaxShots];

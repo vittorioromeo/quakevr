@@ -109,7 +109,7 @@ struct MapsPage
 
     za::Vector<const mapindex::Entry*> results;
     za::String                         sigQuery;
-    za::String                         sigType, sigSize;
+    za::String                         sigSize;
     int     sigSort{-1}, sigTypeIdx{-1}, sigSizeIdx{-1}, sigRating{-1}, sigShown{-1}, sigSource{-1};
     int     sigProgs{-1};
     za::I64 sigFetched{-1}; // mapindex::generation() (not fetchedAt: a cache read again repeats it, its Entries new)
@@ -273,7 +273,6 @@ void mapsRunSearch()
     }
 
     mapPage.sigQuery     = mapPage.query;
-    mapPage.sigType      = q.type;
     mapPage.sigSize      = q.mapSize;
     mapPage.sigSort      = mapPage.sort;
     mapPage.sigTypeIdx   = mapPage.typeIdx;

@@ -31,7 +31,6 @@ static_assert(sizeof names / sizeof names[0] == Count);
 // The bench's frames (vr_snd_bench: its own data, kept for its report till the next one).
 struct Recording
 {
-    int                                 wanted{0};
     za::Array<double, Count>            current{};
     int                                 currentSamples{0};
     int                                 currentVoices{0};
@@ -92,7 +91,6 @@ void painted(int samples, int voices)
 
 void start(int frames)
 {
-    rec.wanted = frames;
     for (za::Vector<float>& r : rec.rows)
     {
         r.clear();
@@ -167,7 +165,6 @@ Stats stats(int stage, int rate)
     {
         sum += x;
     }
-    st.mean               = sum / n;
     const long long total = samples();
     st.perSecond          = total > 0 && rate > 0 ? sum / (static_cast<double>(total) / rate) : 0.0;
     return st;

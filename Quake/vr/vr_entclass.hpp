@@ -42,9 +42,8 @@ enum class Kind : unsigned char
 
 enum Flag : unsigned char
 {
-    kFlagNone       = 0,
-    kFlagMonster    = 1u << 0, // classname starts with "monster_"
-    kFlagInfoPlayer = 1u << 1, // classname starts with "info_player_"
+    kFlagNone    = 0,
+    kFlagMonster = 1u << 0, // classname starts with "monster_"
 };
 
 inline void refresh(const edict_t* e)
@@ -70,10 +69,6 @@ inline void refresh(const edict_t* e)
         case 'h':
             if (!ZA_STRCMP(s, "hook"))
                 k = Kind::Hook;
-            break;
-        case 'i':
-            if (!ZA_STRNCMP(s, "info_player_", 12))
-                flags |= kFlagInfoPlayer;
             break;
         case 'm':
             if (!ZA_STRNCMP(s, "monster_", 8))
@@ -162,16 +157,6 @@ inline void refresh(const edict_t* e)
     }
     refresh(e);
     return (e->vr_cls_flags & kFlagMonster) != 0;
-}
-
-[[nodiscard]] inline bool isInfoPlayer(const edict_t* e)
-{
-    if (!e)
-    {
-        return false;
-    }
-    refresh(e);
-    return (e->vr_cls_flags & kFlagInfoPlayer) != 0;
 }
 
 } // namespace qvr::entclass

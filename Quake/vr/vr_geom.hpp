@@ -9,6 +9,7 @@
 #include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Pow.hpp"
 #include "Zancle/Math/Round.hpp"
 
 #include <glm/vec3.hpp>
@@ -80,6 +81,19 @@ inline void store(const glm::vec3& g, float* out)
 [[nodiscard]] inline float approachExp(float now, float target, float dt, float tau)
 {
     return now + (target - now) * (1.f - za::exp(-dt / tau));
+}
+
+// How many frames at 72 Hz (the rate the game's feel was tuned at) `dt` seconds are.
+[[nodiscard]] inline float framesAt72(float dt)
+{
+    return dt * 72.f;
+}
+
+// A smoothing that goes `share` of the way to its target each frame at 72 Hz: its share for a frame of `dt` seconds, so
+// that it settles as fast at every frame rate.
+[[nodiscard]] inline float shareAt72(float share, float dt)
+{
+    return 1.f - za::pow(1.f - share, framesAt72(dt));
 }
 
 // `value` (with its `rate`, per second) eased toward `target` by a critically damped spring that covers 95% of a step

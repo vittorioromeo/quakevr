@@ -57,6 +57,7 @@
 #include "vr_lighter_pose.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_gadget.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_grasp.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"
@@ -3415,13 +3416,6 @@ void updateGroundSpots(const hands::State& s)
 
 namespace
 {
-// The distance from `p` to the segment from `a` to `b`.
-[[nodiscard]] float segmentPointDistance(const glm::vec3& p, const glm::vec3& a, const glm::vec3& b)
-{
-    const float len2 = glm::dot(b - a, b - a);
-    return glm::distance(p, len2 > 0.f ? a + (b - a) * za::clamp(glm::dot(p - a, b - a) / len2, 0.f, 1.f) : a);
-}
-
 // seat-shared: a debug readout (one at a time) (vr_debug_2h_grip 2's print timer)
 double freeSpotPrintAt = -1.0; // vr_debug_2h_grip 2: the next print of where an empty hand is on the other's weapon
 } // namespace
@@ -3465,7 +3459,7 @@ void updateFreeSpots(const hands::State& s)
                     }
                     else if (weapons::isGripType(h.type) || h.type == weapons::HotspotType::Blade)
                     {
-                        nearestSpot = za::min(nearestSpot, segmentPointDistance(at, h.pos, h.end));
+                        nearestSpot = za::min(nearestSpot, geom::segmentDistance(at, h.pos, h.end, nullptr, 0.f));
                     }
                 }
             }
@@ -4643,6 +4637,45 @@ constexpr float layFitMost = 1.f; // cm: the grasp's palm fit at most on a flat 
     return true;
 }
 
+// The thing's turn from its frame (`toWorld`, the scale taken out).
+[[nodiscard]] glm::quat thingTurn(const glm::mat4& toWorld)
+{
+    glm::mat3 m{toWorld};
+    for (int i = 0; i < 3; i++)
+    {
+        m[i] = glm::length(m[i]) > 1e-6f ? glm::normalize(m[i]) : m[i];
+    }
+    return glm::normalize(glm::quat_cast(m));
+}
+
+// Where a hand reaching from `pos` is laid on what it holds: the surface point `at` nearest the hold (world) and its
+// unit normal `n`; false: no surface near the hold. A limb: on its side towards the hand (where the hand reaching from
+// its arm, `pos`, through the hold's point meets it first), not the nearest to the hold's point (its far side, maybe:
+// the arm at full stretch, keepOnArm, then drew the hand back through it).
+[[nodiscard]] bool firstContact(const LimbHold& h, const glm::vec3& pos, glm::vec3& at, glm::vec3& n)
+{
+    const float cm   = 0.01f * units::metresToUnits();
+    float       dist = 0.f;
+    if (!h.shape || !grasp::signedDistance(*h.shape, h.toWorld, h.pos, 40.f * cm, dist, at, n) || glm::length(n) < 0.5f)
+    {
+        return false;
+    }
+    if (glm::vec3 hit, normal; !h.drag && glm::distance(pos, h.pos) > 1e-3f)
+    {
+        bool            entering = false;
+        const glm::vec3 way      = glm::normalize(h.pos - pos);
+        if (grasp::rayHit(*h.shape, h.toWorld, pos, h.pos + way * (30.f * cm), hit, normal, entering) && entering &&
+            glm::length(normal) > 0.5f)
+        {
+            at = hit;
+            n  = glm::normalize(normal);
+            n  = glm::dot(n, way) > 0.f ? -n : n; // (its outward side: towards the hand)
+        }
+    }
+    n = glm::normalize(n);
+    return true;
+}
+
 // flatgrabhands (his flat note 2026-11-30: "the hands should sit on the grabbed object's mesh and the fingers should
 // adapt to the object. Reuse the VR code path if possible. At the moment, the hands stay in a closed grip pose and
 // penetrate the object significantly."): flat play's hand holding a limb or dragging a big prop has no real hand to lay
@@ -4663,30 +4696,13 @@ constexpr float layFitMost = 1.f; // cm: the grasp's palm fit at most on a flat 
     glm::quat&       turn,
     glm::vec3&       offset)
 {
-    const float cm   = 0.01f * units::metresToUnits();
-    float       dist = 0.f;
+    const float cm = 0.01f * units::metresToUnits();
     glm::vec3   at, n;
-    if (!h.shape || !grasp::signedDistance(*h.shape, h.toWorld, h.pos, 40.f * cm, dist, at, n) || glm::length(n) < 0.5f)
+    if (!firstContact(h, pos, at, n))
     {
         e.laid = false;
         return false;
     }
-    // A limb: on its side towards the hand (where the hand reaching from its arm, `pos`, through the hold's point meets
-    // it first), not the nearest to the hold's point (its far side, maybe: the arm at full stretch, keepOnArm, then
-    // drew the hand back through it).
-    if (glm::vec3 hit, normal; !h.drag && glm::distance(pos, h.pos) > 1e-3f)
-    {
-        bool            entering = false;
-        const glm::vec3 way      = glm::normalize(h.pos - pos);
-        if (grasp::rayHit(*h.shape, h.toWorld, pos, h.pos + way * (30.f * cm), hit, normal, entering) && entering &&
-            glm::length(normal) > 0.5f)
-        {
-            at = hit;
-            n  = glm::normalize(normal);
-            n  = glm::dot(n, way) > 0.f ? -n : n; // (its outward side: towards the hand)
-        }
-    }
-    n                           = glm::normalize(n);
     const grip::HandFrame frame = grip::handFrame(hand, hand == HAND_OFF, true);
     glm::quat             q     = glm::normalize(turn * controller);
     q = glm::normalize(turnBetween(glm::normalize(glm::mat3_cast(q) * frame.palmNormal), -n) * q);
@@ -4703,12 +4719,7 @@ constexpr float layFitMost = 1.f; // cm: the grasp's palm fit at most on a flat 
         }
     }
     // (Eased in the thing's frame: its turn, the scale taken out.)
-    glm::mat3 m{h.toWorld};
-    for (int i = 0; i < 3; i++)
-    {
-        m[i] = glm::length(m[i]) > 1e-6f ? glm::normalize(m[i]) : m[i];
-    }
-    const glm::quat thing = glm::normalize(glm::quat_cast(m));
+    const glm::quat thing = thingTurn(h.toWorld);
     glm::quat       local = glm::normalize(glm::inverse(thing) * q);
     if (e.laid)
     {
@@ -4759,17 +4770,6 @@ struct LayContact
 {
     glm::vec3 at{0.f}, n{0.f}; // a surface point (world) and its outward normal
 };
-
-// The thing's turn from its frame (`toWorld`, the scale taken out).
-[[nodiscard]] glm::quat thingTurn(const glm::mat4& toWorld)
-{
-    glm::mat3 m{toWorld};
-    for (int i = 0; i < 3; i++)
-    {
-        m[i] = glm::length(m[i]) > 1e-6f ? glm::normalize(m[i]) : m[i];
-    }
-    return glm::normalize(glm::quat_cast(m));
-}
 
 // The way `hand`'s fingers point, in its frame (across the grip channel from the palm; the off hand's frame is mirrored).
 [[nodiscard]] glm::vec3 fingersWay(int hand, const grip::HandFrame& frame)
@@ -4949,28 +4949,15 @@ struct LayContact
     // (Taken: the contact as layOnSurface first finds it, the pose he liked.)
     if (!e.laid || !e.layHas || e.layNum != h.num || e.layPart != h.part)
     {
-        float     dist = 0.f;
         glm::vec3 at, n;
-        if (!grasp::signedDistance(*h.shape, h.toWorld, h.pos, 40.f * cm, dist, at, n) || glm::length(n) < 0.5f)
+        if (!firstContact(h, pos, at, n))
         {
             e.laid = e.layHas = false;
             return false;
         }
-        if (glm::vec3 hit, normal; !h.drag && glm::distance(pos, h.pos) > 1e-3f)
-        {
-            bool            entering = false;
-            const glm::vec3 way      = glm::normalize(h.pos - pos);
-            if (grasp::rayHit(*h.shape, h.toWorld, pos, h.pos + way * (30.f * cm), hit, normal, entering) && entering &&
-                glm::length(normal) > 0.5f)
-            {
-                at = hit;
-                n  = glm::normalize(normal);
-                n  = glm::dot(n, way) > 0.f ? -n : n;
-            }
-        }
         e.laid  = false;
         e.layAt = e.layFromAt = glm::vec3{toLocal * glm::vec4{at, 1.f}};
-        e.layN = e.layFromN = glm::inverse(thing) * glm::normalize(n);
+        e.layN = e.layFromN = glm::inverse(thing) * n;
         e.layEase           = 1.f;
         e.layCheck          = cl.time;
         e.layThingRel       = thingRel;

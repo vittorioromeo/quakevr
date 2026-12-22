@@ -10,6 +10,7 @@
 #include "gview/ad/ad_client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -1400,7 +1401,8 @@ Ent ad_SelectSpawnPoint ()
 		// ad_pcount = 0;
 		ad_pcount = 0.0f;
 		// ad_thing = findradius(ad_spot.origin, 32);
-		ad_thing = bi::findradius (E (ad_spot)->origin, 32.0f).ofs ();
+		RadiusList inRange (E (ad_spot)->origin, 32.0f);
+		ad_thing = inRange.next ();
 		// while(ad_thing) {
 		for (;;)
 		{
@@ -1413,7 +1415,7 @@ Ent ad_SelectSpawnPoint ()
 				ad_pcount = ad_pcount + 1.0f;
 			}
 			// ad_thing = ad_thing.chain;
-			ad_thing = E (ad_thing)->chain.ofs ();
+			ad_thing = inRange.next ();
 		}
 		// }
 		// if (ad_pcount == 0) {
@@ -2380,7 +2382,8 @@ void ad_PlayerPostThink ()
 			t1 = QF (QCPP_ADDRESS (G->self, fld::ad_jumptimer, 490320));
 			QCPP_STOREP (QI (t1), QI (G->time + 0.100000001f));
 			// self.ad_jumptouch = findradius(self.origin, 96);
-			game::self ().set (&qfields::ad_jumptouch, bi::findradius (E (G->self)->origin, 96.0f));
+			RadiusList inRange (E (G->self)->origin, 96.0f);
+			game::self ().set (&qfields::ad_jumptouch, Ent (inRange.next ()));
 			// while (self.ad_jumptouch) {
 			for (;;)
 			{
@@ -2424,8 +2427,7 @@ void ad_PlayerPostThink ()
 						// self.ad_jumptouch = self.ad_jumptouch.chain;
 					}
 				}
-				t1 = QF (QCPP_ADDRESS (G->self, fld::ad_jumptouch, 490380));
-				QCPP_STOREP (QI (t1), E (E (G->self)->ad_jumptouch)->chain);
+				game::self ().set (&qfields::ad_jumptouch, Ent (inRange.next ()));
 			}
 			// }
 		}

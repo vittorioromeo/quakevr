@@ -6,6 +6,7 @@
 #include "gview/copper/cu_w_rockets.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -62,7 +63,9 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 		return;
 	}
 	// cu_head = cu_findradiusplus(cu_org + '0 0 16', cu_rad, cu_type, "zombie");
-	cu_head = qc::cu_findradiusplus (cu_org + glm::vec3 (0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, qstr::zombie).ofs ();
+	// (Copper's own walk of the shared chain: a zombie whose end blows something up cuts the rest off, as in Copper)
+	SharedChain zombies (qc::cu_findradiusplus (cu_org + glm::vec3 (0.0f, 0.0f, 16.0f), cu_rad, fld::cu_type, qstr::zombie));
+	cu_head = zombies.next ();
 	// while(cu_head)
 	for (;;)
 	{
@@ -100,7 +103,7 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 			                 0.0f);
 		}
 		// cu_head = cu_head.chain;
-		cu_head = E (cu_head)->chain.ofs ();
+		cu_head = zombies.next ();
 	}
 	// }
 	// }

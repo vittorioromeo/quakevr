@@ -48,7 +48,7 @@ constexpr float legShare  = 0.4f;  // a monster's legs: the lowest share of its 
 constexpr float maxFeet   = 100.f; // units/s: a swept one's feet slide no faster (as the headset sweep's)
 constexpr float arcStep   = 3.f;   // degrees: the game's sweep tests the leg every this much of the arc
 constexpr int   legPoints = 5;     // ... at this many points from near his middle out to the foot
-constexpr int   maxMet    = 8;     // the monsters one sweep meets (each once)
+constexpr int   maxMet    = 8;     // the monsters one sweep meets (each once; it passes any more by)
 
 // ---- the game's sweep (the server's) --------------------------------------------------------------------------------
 
@@ -220,7 +220,7 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
     const float     yaw    = player->v.v_angle[1];
     const glm::vec3 org    = geom::vec(player->v.origin);
     const float     z      = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
-    for (int e = 1; e < qcvm->num_edicts; e++) // (every edict: a sweep is short)
+    for (int e = 1; e < qcvm->num_edicts && s.metCount < maxMet; e++) // (every edict: a sweep is short)
     {
         edict_t*  m     = EDICT_NUM(e);
         const int solid = static_cast<int>(m->v.solid);
@@ -246,10 +246,7 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
             }
             if (met)
             {
-                if (s.metCount < maxMet)
-                {
-                    s.met[s.metCount++] = e;
-                }
+                s.met[s.metCount++] = e;
                 if (s.rest > 0.f)
                 {
                     // (A leg that meets something costs the rest of the full sweep: the start paid the miss share only.)

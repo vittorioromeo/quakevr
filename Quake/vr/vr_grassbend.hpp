@@ -83,7 +83,6 @@ void release();                 // the texture and the CPU copy freed (grass off
 void verify(int frames);
 
 [[nodiscard]] unsigned texture(); // GLuint, 0 if none
-[[nodiscard]] bool     live();
 // The shader's uniforms: x: texel size, y: size, zw: the window's centre cell.
 [[nodiscard]] glm::vec4 uniform0();
 // The radius (from the view) its bends fade out over: x start, y end (inside the window).

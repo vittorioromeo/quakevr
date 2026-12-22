@@ -185,15 +185,6 @@ void campaignHubCommand()
 }
 } // namespace
 
-extern "C" const char* VR_CampaignLabel(int index)
-{
-    if (index < 0 || index >= qvr::catalog::count)
-        return "";
-    const Campaign& c = campaignAt(index);
-    const char* status = c.status == 1 && !c.nativeReady ? (c.checks.experimental ? "experimental" : "native in progress")
-                                                         : campaignStatus(index);
-    return va("%s: %s", c.title, status);
-}
 // Select Campaign's tag right of a campaign's title (archive/ROUND25.md, "campvis"): only the exceptions, in a word or
 // two (the help line has the whole status); "" while it is just ready to play.
 extern "C" const char* VR_CampaignTag(int index)

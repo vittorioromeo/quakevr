@@ -412,7 +412,6 @@ struct Scene
     glm::vec3 hand{0.2f, 1.3f, -0.45f}; // the mock hand, metres: right, up, back
     float     best{-1.f};               // the brightest place found, its light
     glm::vec3 bestAt{0.f};
-    float     bestLen{0.f};
     float     bestYaw{0.f};
 };
 // seat-shared: one scene at a time, the local game's.
@@ -679,7 +678,7 @@ void sceneFrame()
 // ---- burncost: vr_burnfx_seats_test: two splitscreen seats see the same fire on the moss and the webs ----
 // Run in a local coop game (maxplayers 2 or more), right before its map command (Misc/quakevr/burn_seats_test.sh: map
 // vrstart, -flatscreenmode). Seat 2 joins by a mock pad; both are put on the mossy ledge of the cost runs
-// (review/burncost/bench.sh), unclipped, looking the same way. Unlit, both views draw the moss and the webs, nothing
+// (qvr-kit/review/repo_review/burncost/bench.sh), unclipped, looking the same way. Unlit, both views draw the moss and the webs, nothing
 // alight. Then a blast's burn at the moss and every web near set on fire: 20 frames on, both views drew them on that
 // frame, by one clock, the same strands, and the webs' vertices alight in both (ambmoss::seatDraw, ambwebs::seatDraw).
 constexpr const char* SEATS_TEST = "vr_burnfx_seats_test";

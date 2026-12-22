@@ -13,6 +13,7 @@
 #include "gview/vr_flaregun_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -10186,7 +10187,8 @@ void VR_FLC_List (Str xWhen)
 			// float near = FALSE;
 			near_ = 0.0f;
 			// entity c = findradius(e.origin, 64);
-			c = bi::findradius (E (e)->origin, 64.0f).ofs ();
+			RadiusList inRange (E (e)->origin, 64.0f);
+			c = inRange.next ();
 			// while(c)
 			for (;;)
 			{
@@ -10214,7 +10216,7 @@ void VR_FLC_List (Str xWhen)
 					near_ = G->TRUE_;
 				}
 				// c = c.chain;
-				c = E (c)->chain.ofs ();
+				c = inRange.next ();
 			}
 			// }
 			// if(!near) { vr_flc_far++; }
@@ -10243,7 +10245,8 @@ Ent VR_FLC_CrateUnder (Ent e)
 	int c;
 	glm::vec3 d;
 	// entity c = findradius(e.origin, 64);
-	c = bi::findradius (E (e)->origin, 64.0f).ofs ();
+	RadiusList inRange (E (e)->origin, 64.0f);
+	c = inRange.next ();
 	// while(c)
 	for (;;)
 	{
@@ -10280,7 +10283,7 @@ Ent VR_FLC_CrateUnder (Ent e)
 			return Ent (c);
 		}
 		// c = c.chain;
-		c = E (c)->chain.ofs ();
+		c = inRange.next ();
 	}
 	// }
 	// return world;

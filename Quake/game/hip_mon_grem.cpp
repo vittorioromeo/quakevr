@@ -16,6 +16,7 @@
 #include "gview/hip_mon_grem.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -3729,7 +3730,8 @@ Ent GremlinFindVictim (Ent self)
 	// dist = 1000;
 	dist = 1000.0f;
 	// head = findradius(self.origin, 1000);
-	head = bi::findradius (self->origin, 1000.0f).ofs ();
+	RadiusList inRange (self->origin, 1000.0f);
+	head = inRange.next ();
 	// while(head)
 	for (;;)
 	{
@@ -3793,7 +3795,7 @@ Ent GremlinFindVictim (Ent self)
 				// head = head.chain;
 			}
 		}
-		head = E (head)->chain.ofs ();
+		head = inRange.next ();
 	}
 	// }
 	// self.lastvictim = selected;
@@ -4727,7 +4729,8 @@ s373661:
 		// pos = self.origin + (80 * v_forward);
 		pos = E (G->self)->origin + (80.0f * G->v_forward);
 		// entity head = findradius(pos, 35);
-		head = bi::findradius (pos, 35.0f).ofs ();
+		RadiusList inRange (pos, 35.0f);
+		head = inRange.next ();
 		// float proceed = 1;
 		proceed = 1.0f;
 		// while(head)
@@ -4748,7 +4751,7 @@ s373661:
 				proceed = 0.0f;
 			}
 			// head = head.chain;
-			head = E (head)->chain.ofs ();
+			head = inRange.next ();
 		}
 		// }
 		// traceline(self.origin, pos, FALSE, self);

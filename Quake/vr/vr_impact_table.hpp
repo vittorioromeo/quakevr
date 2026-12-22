@@ -12,14 +12,6 @@ static_assert(static_cast<int>(Material::Count) == VR_MAT_COUNT && static_cast<i
 static_assert(static_cast<int>(HitKind::Count) == VR_HIT_COUNT && static_cast<int>(HitKind::Bolt) == VR_HIT_BOLT &&
               static_cast<int>(HitKind::Pellet) == VR_HIT_PELLET && static_cast<int>(HitKind::Bash) == VR_HIT_BASH);
 
-// A hit's decal: a wall hit's own mark (cl_tent.c VR_DecalTempEntity, carved as the bullet or nail made it), or none
-// (a thing hit: its wound is the QC's, vr_wounds.qc).
-enum class Decal : int
-{
-    None,
-    TempEntity
-};
-
 // A hit's sound sets (impactsound): one sample picked with one of QC's random() numbers (as the QC's own picks did:
 // VR_Metal_Sound, VR_Pick4). The physics sounds' sets are vr/phys/<material>_<weight>1..4.
 enum class Sound : int
@@ -119,7 +111,6 @@ struct Row
     int   sparks{0}; // hot sparks glancing off
     int   chips{0};  // chips of wood, lit by the place
     int   haze{0};   // puffs of the thunderbolt's ozone haze
-    Decal decal{Decal::None};
     Fx    thing;
     Sound sound{Sound::None}; // the hit's own (VR_IMPACT_SOUND)
     Sound layer{Sound::None}; // a blunt blow's second layer (VR_IMPACT_LAYER)
@@ -188,7 +179,6 @@ inline constexpr Table makeTable()
             r.sparks = world[m][k][1];
             r.chips  = world[m][k][2];
             r.haze   = world[m][k][3];
-            r.decal  = k == static_cast<int>(K::Bolt) ? Decal::None : Decal::TempEntity;
         }
     }
     // Their sounds: a bullet's thud, ricochet or knock; a nail's lighter one under Quake's tink (none of ours on metal:

@@ -49,7 +49,7 @@ struct Slot
 {
     bool  in{false};                           // a player in the game when it was saved
     float parms[NUM_SPAWN_PARMS]{};            // his level-start parm1..parm16
-    float ext[qvr::progs::numExtSpawnParms]{}; // parm17..parm75
+    float ext[qvr::progs::numExtSpawnParms]{}; // parm17..parm77
     char  name[32]{};
 };
 
@@ -124,7 +124,8 @@ int    rejoining[MAX_SCOREBOARD]; // a slot's player back as a leaver: his leave
 void appendFloat(za::String& out, float v)
 {
     char buf[32];
-    q_snprintf(buf, sizeof(buf), " %g", static_cast<double>(v));
+    // (%.9g: exact. %g's 6 digits broke a packed parm past a million: parm76, the weapon variants and owned kinds)
+    q_snprintf(buf, sizeof(buf), " %.9g", static_cast<double>(v));
     out += buf;
 }
 

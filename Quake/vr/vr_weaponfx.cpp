@@ -34,6 +34,7 @@
 #include "console.h"
 #include "vid.h"
 #include "render.h"
+#include "screen.h"
 #include "client.h"
 #include "gl_model.h"
 #include "glquake.h"
@@ -158,6 +159,8 @@ struct EnemyFlash
     int  variant{-1};
     bool told{false}; // (vr_debug_weaponfx: its place printed)
     int  hand{-1}; // another player's shot (syncfix2): his copy's weapon in this hand (mpavatar::drawnWeapon), as yours
+    int  seat{-1}; // splitscreen: ... in this seat's view, whose client read it (-1, a monster's: in every seat's)
+    int  frame{-1}; // the host frame it was fed in
 };
 EnemyFlash enemyFlashes[maxEnemyFlashes];
 
@@ -177,7 +180,7 @@ Tracer        tracers[maxTracers];
 int           nextTracer  = 0;
 int           liveTracers = 0;
 
-int lastFrame = -1;
+int lastFrame[MAX_SPLITSEATS]{-1, -1, -1, -1}; // by seat (CL_SeatIndex)
 
 // Visual randomness (no sequence that matters): 0..1.
 unsigned seed = 0x2545F491u;
@@ -627,14 +630,15 @@ void monsterGunfx(int ent, int propSlot, bool rocket)
     gunfx::enemyFired(ent, nullptr, wid, m);
 }
 
-void monsterFired(int ent, bool rocket)
+// heldPropSlot of entity `ent` (-1: not one of this client's).
+[[nodiscard]] int monsterPropSlot(int ent)
 {
-    const int propSlot = ent > 0 && ent < cl.num_entities ? heldPropSlot(cl_entities[ent]) : -1;
-    if (propSlot < 0)
-    {
-        monsterSmoke(ent); // (a held weapon's: the QC's, at its muzzle)
-    }
-    monsterGunfx(ent, propSlot, rocket);
+    return ent > 0 && ent < cl.num_entities ? heldPropSlot(cl_entities[ent]) : -1;
+}
+
+// Its muzzle flash alone (`propSlot`: the weapon it holds, monsterPropSlot).
+void monsterFlash(int ent, int propSlot)
+{
     if (!vr_muzzle_flash.value || !vr_muzzle_flash_enemies.value || ent <= 0 || ent >= cl.num_entities ||
         (propSlot < 0 && !monsterGun(cl_entities[ent])))
     {
@@ -654,11 +658,12 @@ void monsterFired(int ent, bool rocket)
             slot = &f;
         }
     }
+    *slot         = EnemyFlash{}; // (it may have been another player's: his hand and seat)
     slot->ent     = ent;
     slot->at      = cl.time;
+    slot->frame   = host_framecount;
     slot->roll    = vrand::lcg01(seed) * 360.f;
     slot->slot    = propSlot;
-    slot->told    = false;
     slot->variant = propSlot >= 0 ? adguns::variantOf(cl_entities[ent].model->name) : -1;
     if (vr_debug_weaponfx.value)
     {
@@ -670,6 +675,31 @@ void monsterFired(int ent, bool rocket)
         Cvar_SetQuick(&vr_eyeshot, "1");
         Cvar_SetQuick(&vr_debug_weaponfx, "1");
     }
+}
+
+void monsterFired(int ent, bool rocket)
+{
+    const int propSlot = monsterPropSlot(ent);
+    if (propSlot < 0)
+    {
+        monsterSmoke(ent); // (a held weapon's: the QC's, at its muzzle)
+    }
+    monsterGunfx(ent, propSlot, rocket);
+    monsterFlash(ent, propSlot);
+}
+
+// splitscreen: another seat's client read the same shot this frame: its flash alone, if the monster was not among the
+// first one's entities and so got none.
+void monsterFiredAgain(int ent)
+{
+    for (const EnemyFlash& f : enemyFlashes)
+    {
+        if (f.at >= 0.0 && f.ent == ent && f.frame == host_framecount)
+        {
+            return;
+        }
+    }
+    monsterFlash(ent, monsterPropSlot(ent));
 }
 
 // Another player's shot from his `hand` (QVR_SVC_FIRED, syncfix2): at his copy's weapon (mpavatar::drawnWeapon) its
@@ -701,6 +731,7 @@ void otherPlayerFired(int ent, int hand)
     *f         = EnemyFlash{};
     f->ent     = ent;
     f->hand    = hand;
+    f->seat    = CL_SeatIndex();
     f->at      = cl.time;
     f->roll    = vrand::lcg01(seed) * 360.f;
     f->slot    = slot;
@@ -832,6 +863,10 @@ void parseFired()
     if (CL_SeatFxRepeat() == 0) // (splitscreen: a monster's flash fed once, by the first drawn seat's client to read it)
     {
         monsterFired(ent, hand == 4); // (4: its own rocket tube, QC QVR_FIRED_ROCKET)
+    }
+    else
+    {
+        monsterFiredAgain(ent);
     }
 }
 
@@ -1177,11 +1212,19 @@ void adGunBurst(const view::ViewEntity& w, int slot, const adguns::FireFeel& fee
 
 void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2], view::ViewEntity (&enemies)[maxEnemyFlashes])
 {
-    if (lastFrame == host_framecount)
+    const int seat = CL_SeatIndex();
+    if (lastFrame[seat] == host_framecount)
     {
         return;
     }
-    lastFrame = host_framecount;
+    // Splitscreen: each seat places its own flashes; what is shared, and the guns' smoke and heat (vr_gunfx.cpp: one
+    // player's hands), runs in the frame's first seat's pass.
+    bool runs = true;
+    for (const int done : lastFrame)
+    {
+        runs = runs && done != host_framecount;
+    }
+    lastFrame[seat] = host_framecount;
     QVR_PROFILE("weapon fx");
 
     // The held guns' poses with their models' own kick out (a model read again: cut again).
@@ -1192,7 +1235,7 @@ void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
             kickcancel::prepare(w.ent.model);
         }
     }
-    if (vr_debug_weaponfx.value == 4.f)
+    if (runs && vr_debug_weaponfx.value == 4.f)
     {
         trackDrawn(weapons[HAND_MAIN]);
     }
@@ -1240,8 +1283,11 @@ void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
         const view::ViewEntity& w    = weapons[hand];
         const int               slot = w.visible && w.ent.model ? weapons::slotForModel(w.ent.model) : -1;
         const adguns::FireFeel  feel = h.variant >= 0 ? adguns::fireFeel(h.variant) : adguns::FireFeel{};
-        gunfx::handFrame(hand, w, slot); // (its shot's sparks and smoke, its barrel's heat: vr_gunfx.cpp)
-        if (h.burst)
+        if (runs)
+        {
+            gunfx::handFrame(hand, w, slot); // (its shot's sparks and smoke, its barrel's heat: vr_gunfx.cpp)
+        }
+        if (runs && h.burst)
         {
             h.burst = false;
             if (slot == h.slot && slot >= 0)
@@ -1309,8 +1355,11 @@ void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
               h.flashRoll,
               perUnit / weaponScale * za::max(weapons::value(slot, Key::FlashSize), 0.f) * feel.flash * h.flashJitter);
     }
-    gunfx::looseFrame();         // (guns that left a hand smoking: their wisps on the prop or in the holster)
-    lancecharge::frame(weapons); // (Dwell's Crystal Lance charging: yours and the other players')
+    if (runs)
+    {
+        gunfx::looseFrame();         // (guns that left a hand smoking: their wisps on the prop or in the holster)
+        lancecharge::frame(weapons); // (Dwell's Crystal Lance charging: yours and the other players')
+    }
     model = view::viewModel(flashModelName);
 
     // The grunts'.
@@ -1320,13 +1369,15 @@ void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
         EnemyFlash&       f   = enemyFlashes[i];
         view::ViewEntity& fve = enemies[i];
         fve.visible           = false;
-        if (f.at < 0.0)
+        if (f.at < 0.0 || (f.seat >= 0 && f.seat != seat))
         {
             continue;
         }
         const float age = static_cast<float>(cl.time - f.at);
-        glm::vec3   muzzle, dir;
-        float       gunLength;
+        // (A monster not in this seat's view can be in another's: its flash is then not over, only not drawn here.)
+        const bool elsewhere = f.seat < 0 && SCR_ViewsDrawn() > 1;
+        glm::vec3  muzzle, dir;
+        float      gunLength;
         if (f.hand >= 0)
         {
             // Another player's (syncfix2): at his copy's weapon as your hand's flash is placed.
@@ -1369,7 +1420,7 @@ void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
             if (!e || !vr_muzzle_flash.value || !vr_muzzle_flash_enemies.value || heldPropSlot(*e) != f.slot ||
                 age < 0.f || age >= za::max(weapons::value(f.slot, Key::FlashTime) * feel.flashTime, 0.01f))
             {
-                f.at = -1.0;
+                f.at = elsewhere && age < 1.f ? f.at : -1.0;
                 continue;
             }
             const char*     anchor = weapons::anchor(f.slot, Key::MuzzleAnchor);
@@ -1407,7 +1458,7 @@ void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
         if (!vr_muzzle_flash.value || !vr_muzzle_flash_enemies.value || age < 0.f || age >= enemyTime || f.ent <= 0 ||
             f.ent >= cl.num_entities || !monsterMuzzle(cl_entities[f.ent], muzzle, dir, gunLength))
         {
-            f.at = -1.0;
+            f.at = elsewhere && age < 1.f ? f.at : -1.0;
             continue;
         }
         place(fve,
@@ -1416,6 +1467,11 @@ void frame(const view::ViewEntity (&weapons)[2], view::ViewEntity (&flashes)[2],
               glm::vec3{0.f, 0.f, 1.f},
               f.roll,
               flashOfGun * gunLength / flashModelLength * za::max(vr_muzzle_flash_enemy_size.value, 0.f));
+    }
+
+    if (!runs)
+    {
+        return;
     }
 
     // The tracers that ended.

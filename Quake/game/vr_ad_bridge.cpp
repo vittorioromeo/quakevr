@@ -1148,6 +1148,14 @@ Ent AD_SelectSpawnPoint ()
 	return G->vr_ad_spot;
 }
 
+// Each player's bit in vr_ad_firstframe (its bit 0: the map's own first frame done), by his entity number, 1 to 16: set
+// once he has had the sky and the fog as they are, cleared as he spawns (AD_PlayerSpawned). Not saved: after a load each
+// is told again.
+static int adToldBit (Ent player)
+{
+	return 1 << NUM_FOR_EDICT (PROG_TO_EDICT (player.ofs ()));
+}
+
 // vr_ad_bridge.qc:326
 void AD_PlayerSpawned (Ent self)
 {
@@ -1162,6 +1170,7 @@ void AD_PlayerSpawned (Ent self)
 		// return;
 		return;
 	}
+	G->vr_ad_firstframe = (float)((int)G->vr_ad_firstframe & ~adToldBit (self)); // (the sky and the fog told again)
 	// ad_client_ent = self;
 	G->ad_client_ent = self;
 	// self.ad_classtype = ad_CT_PLAYER;
@@ -1300,6 +1309,25 @@ void AD_PlayerPreThink (Ent self)
 	// };
 }
 
+// The sky and the fog AD's triggers have set by now, to one player: he joined after they were sent.
+static void adTellSkyAndFog (Ent player, bool fog)
+{
+	QCPP_VM ();
+	if (G->vr_ad_skysent != 0.0f && QCPP_SNE (G->ad_trig_skybox, qstr::empty))
+	{
+		const Ent oldmsg = G->msg_entity;
+		G->msg_entity = player;
+		qc::WriteByte (1.0f, 37.0f); // MSG_ONE, svc_skybox
+		qc::WriteString (1.0f, G->ad_trig_skybox);
+		G->msg_entity = oldmsg;
+	}
+	// (Fog that only a trigger brought leaves ad_fog_active 0: the controller's player has had it then.)
+	if (fog && G->ad_fog_control && (G->ad_fog_active != 0.0f || E (E (G->ad_fog_control)->owner)->MG_fog_valid != 0.0f))
+	{
+		qc::ad_change_fog (player);
+	}
+}
+
 // vr_ad_bridge.qc:403
 void AD_PlayerPostThink ()
 {
@@ -1333,6 +1361,7 @@ void AD_PlayerPostThink ()
 		// return;
 		return;
 	}
+	const bool mapsFirst = G->vr_ad_firstframe == 0.0f;
 	// if(!vr_ad_firstframe)
 	if (!QI (G->vr_ad_firstframe))
 	{
@@ -1367,6 +1396,11 @@ void AD_PlayerPostThink ()
 			qc::ad_setup_fog_controller (game::self ());
 			// if(self.deadflag || ad_cinematic_running > 0)
 		}
+	}
+	if (const int told = adToldBit (G->self); ((int)G->vr_ad_firstframe & told) == 0)
+	{
+		G->vr_ad_firstframe = (float)((int)G->vr_ad_firstframe | told);
+		adTellSkyAndFog (G->self, !mapsFirst); // (the map's first frame gave him the fog, just above)
 	}
 	t0 = E (G->self)->deadflag;
 	if (t0 || (G->ad_cinematic_running > 0.0f))

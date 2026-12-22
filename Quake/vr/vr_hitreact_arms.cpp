@@ -50,7 +50,8 @@ ArmShareCount armShareCount;          // seat-shared: ... its counts (vr_agarms_
 
 // The client's state cleared (a map, a load, a disconnect: cl_entities and cl.mtime start over): the armed humanoids'
 // arm poses forgotten. Kept by entity number, the next map's entity of that number found the old one's slot (its
-// matching ent first, whatever its time) and eased from the old pose (testdebt: agrunt 74 in a batch).
+// matching ent first, whatever its time) and eased from the old pose (testdebt: agrunt 74 in a batch). Their weapons as
+// drawn too: with a full list of the last map's later times, each one noted was the stalest to the next, which took it.
 void forgetArmPoses()
 {
     armPoses = ArmPoses{};
@@ -59,6 +60,7 @@ void forgetArmPoses()
         armSeen[i]   = ArmSeen{};
         armShared[i] = ArmShared{};
     }
+    forgetDrawnTurns();
 }
 qvr::mem::Reset armPosesClientStateReset{"hitreact arm poses", // seat-shared: a registration
                                          qvr::mem::ResetEvent::ClientWorld,

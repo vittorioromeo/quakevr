@@ -143,7 +143,6 @@ void putf(za::Vector<byte>& out, float v)
 struct Mdl
 {
     const byte* src{nullptr};
-    za::SizeT   size{0};
     glm::vec3   scale{1.f}, origin{0.f};
     int         skinW{0}, skinH{0}, numVerts{0}, numTris{0}, flags{0};
     float       sizeField{0.f};
@@ -178,7 +177,6 @@ struct Mdl
         return false;
     }
     m.src               = src;
-    m.size              = size;
     m.scale             = {qvr::bytes::lef32(src, 8), qvr::bytes::lef32(src, 12), qvr::bytes::lef32(src, 16)};
     m.origin            = {qvr::bytes::lef32(src, 20), qvr::bytes::lef32(src, 24), qvr::bytes::lef32(src, 28)};
     const int numSkins  = qvr::bytes::le32(src, 48);

@@ -41,8 +41,6 @@ bool syncingClassic();
 // The machinery's state for the gameplay table (the run setup, tests).
 [[nodiscard]] presetcore::Kind& kind();
 
-[[nodiscard]] const char* levelName(int level);
-
 // The menu's lines and buttons (as the Graphics Presets page's).
 [[nodiscard]] const char* menuStateLine();
 [[nodiscard]] const char* menuNoteLine();

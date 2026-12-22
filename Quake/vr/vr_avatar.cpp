@@ -2739,10 +2739,15 @@ za::Vector<ModelInfo> infos;
 struct Others
 {
     BodyState list[otherKeys]; // (the players' then the doll slots': vr_avatar.hpp)
+    int       posedFrame{-1};  // the last frame any of them was posed in (poseOther)
 };
+[[nodiscard]] Others& others()
+{
+    return seat::part<Others>(seat::current(), seat::Part::AvatarOthers);
+}
 [[nodiscard]] auto& othersNow()
 {
-    return seat::part<Others>(seat::current(), seat::Part::AvatarOthers).list;
+    return others().list;
 }
 
 // The other player's body drawn as `e` this frame, or null.
@@ -2752,7 +2757,12 @@ struct Others
     {
         return nullptr;
     }
-    for (const BodyState& o : othersNow())
+    const Others& all = others();
+    if (all.posedFrame != host_framecount) // (none this frame: asked for every alias entity, several times a pass)
+    {
+        return nullptr;
+    }
+    for (const BodyState& o : all.list)
     {
         if (o.posed.ent == e && o.frame == host_framecount)
         {
@@ -3746,6 +3756,7 @@ glm::vec3 poseOther(int                 player,
     view.remote            = nullptr;
     o.frame                = host_framecount;
     o.posedAt              = realtime;
+    others().posedFrame    = host_framecount;
     return origin;
 }
 

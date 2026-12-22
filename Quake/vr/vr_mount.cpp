@@ -252,11 +252,6 @@ MountValues mountValues(int slot)
     return v;
 }
 
-MountValues globalOffset(int kind)
-{
-    return info(kind) ? globalValues(kind, false) : MountValues{};
-}
-
 void convertToMountOffsets(MountValues& att1, MountValues& att2, MountValues& mnt)
 {
     const Place a1 = placeOf(att1), a2 = placeOf(att2), old = placeOf(mnt);

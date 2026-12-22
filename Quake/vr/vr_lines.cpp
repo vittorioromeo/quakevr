@@ -96,11 +96,6 @@ void sceneOverLine(const glm::vec3& a, const glm::vec3& b, float width, const gl
     mine().queue.pushBack({a, b, width, colorA, colorB, false, false, true, true});
 }
 
-void sceneOverPoint(const glm::vec3& p, float size, const glm::vec4& color)
-{
-    mine().queue.pushBack({p, p, size, color, color, true, false, true, true});
-}
-
 void triangleImpl(const glm::vec3& a, const glm::vec3& b, const glm::vec3& c, const glm::vec4& color, bool xray)
 {
     auto& out = mine().surfaces[xray];

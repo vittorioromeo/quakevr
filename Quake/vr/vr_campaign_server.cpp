@@ -116,6 +116,12 @@ extern "C" void VR_AutosaveRotate(const char* path)
         }
         return za::String{out};
     };
+    // The newest is not there (the autosave before could not be written: a full disk): its place is free, and moving
+    // the older ones on at each failure would drop them all.
+    if (!qvr::files::exists(slotPath(1).cStr()))
+    {
+        return;
+    }
     // The oldest kept replaced, those past the slots too (vr_autosave_slots lowered); then each one a slot older (the
     // <save>.addon with it; the file's time kept: the newest is still Continue's).
     for (int k = 9; k >= za::max(2, slots); --k)

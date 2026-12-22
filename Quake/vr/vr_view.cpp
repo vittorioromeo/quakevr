@@ -1299,9 +1299,13 @@ bool view::heldWeaponLine(int hand, glm::vec3& handle, glm::vec3& tip)
 
 bool view::heldWeaponPoint(int hand, float fraction, float cm, glm::vec3& out)
 {
+    if (hand < 0 || hand > 1)
+    {
+        return false;
+    }
     const view::ViewEntity& w    = entities().weapon[hand];
     const int               slot = weapons::slotForModel(w.ent.model);
-    if (hand < 0 || hand > 1 || !w.ent.model || w.ent.model->type != mod_alias || slot < 0 || slot == weapons::fistSlot())
+    if (!w.ent.model || w.ent.model->type != mod_alias || slot < 0 || slot == weapons::fistSlot())
     {
         return false;
     }
@@ -4345,9 +4349,10 @@ namespace
 // alike), never a frame behind or ahead of what is seen (NOTES.md vrfiringrange_2026-10-09_11-01-21). Not while posing
 // (the hands are moved for the view only). Then the debug drawing (vr_debug_gadget_button), as tested; with 3, each
 // frame, how far the zone is from the drawn gadget's screen and how far off the tap's old test at the frame's start was.
+// (Not for the desk seat beside the headset: it has no gadget, and its pass let go of the button the headset's held.)
 [[gnu::noinline]] void gadgetTouches(const hands::State& s, bool posingNow)
 {
-    if (oncePerFrame().gadgetTouches != host_framecount && !posingNow)
+    if (oncePerFrame().gadgetTouches != host_framecount && !posingNow && !seat::currentIsDesk())
     {
         oncePerFrame().gadgetTouches = host_framecount;
         touch::viewFrame(s); // the touchscreen (an app on the gadget: Doom), before the screen tap it overrides
@@ -4384,7 +4389,8 @@ namespace
 }
 
 // Quad damage: electric arcs crawling over the hands and forearms, reshaped every frame (the same
-// in both eyes); now and then a longer one jumps between the fingers and the elbow (vr_shock.cpp).
+// in both eyes); now and then a longer one jumps between the fingers and the elbow (vr_shock.cpp). With the body off
+// (vr_body_mode 0) on the hands drawn, alone.
 void quadArcs(const hands::State& s)
 {
     int& lastFrame = oncePerFrame().quadArcs;
@@ -4392,8 +4398,21 @@ void quadArcs(const hands::State& s)
     {
         return; // once per frame, however often the view is set up
     }
-    lastFrame = host_framecount;
-    shock::armArcs(s, static_cast<unsigned>(host_framecount) * 2654435761u, 5, 0.2f);
+    lastFrame           = host_framecount;
+    const unsigned seed = static_cast<unsigned>(host_framecount) * 2654435761u;
+    if (entities().body.visible)
+    {
+        shock::armArcs(s, seed, 5, 0.2f);
+        return;
+    }
+    for (int hand = 0; hand < 2; hand++)
+    {
+        if (entities().hand[hand].visible)
+        {
+            const avatar::HandPose hp = drawnHand(s, hand);
+            shock::bareHandArcs(hp.wrist, hp.forward, seed + static_cast<unsigned>(hand) * 0x5bd1e995u, 5, 0.2f);
+        }
+    }
 }
 
 // The four body skins are the armour states. Wounds use the dynamic overlay.
@@ -4411,7 +4430,7 @@ namespace
 qvr::view::PowerupLook viewLookOf(int items); // (below)
 } // namespace
 
-void showPlayerState(view::ViewEntity& ve, const hands::State& s)
+void showPlayerState(view::ViewEntity& ve, const hands::State&)
 {
     ve.ent.skinnum = vr_body_state.value ? armorWorn() : 0;
 
@@ -4434,14 +4453,10 @@ void showPlayerState(view::ViewEntity& ve, const hands::State& s)
         ve.lightMultiply = true;
         ve.lightMod      = glm::vec3{0.8f, 1.25f, 0.8f};
     }
-    const qvr::view::PowerupLook look = viewLookOf(cl.items & (IT_INVISIBILITY | IT_QUAD)); // (the ring's fade, Quad's arcs)
+    const qvr::view::PowerupLook look = viewLookOf(cl.items & IT_INVISIBILITY); // (the ring's fade)
     if (look.alpha < 1.f)
     {
         ve.ent.alpha = ENTALPHA_ENCODE(look.alpha);
-    }
-    if (look.arcs)
-    {
-        quadArcs(s);
     }
 }
 
@@ -4548,6 +4563,10 @@ void powerupGlow(const hands::State& s)
     const bool              can = cl.stats[STAT_HEALTH] > 0 && !cl.intermission && s.valid && !deathview::immersive();
     qvr::view::PowerupLook& g   = powerupGlowState();
     g                           = can ? viewLookOf(cl.items) : qvr::view::PowerupLook{};
+    if (g.arcs)
+    {
+        quadArcs(s);
+    }
     for (int hand = 0; hand < 2; hand++) // (the body's own: Quake's blue quad and red pentagram lights round you, cl_main.c)
     {
         // (inside the hand: lights the world, not it)
@@ -6277,6 +6296,10 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
     {
         if (gun == &entities().holster[h].ent)
         {
+            if (rvHolsters()[h].parts) // (a holstered heavy revolver swung out: setupHolsterRevolvers)
+            {
+                return both(entities().rvHolsterFrame[h], entities().rvHolsterCyl[h]);
+            }
             return ssgHolsters()[h].parts ? both(entities().holsterSsgFrame[h], entities().holsterSsgBarrels[h]) : 0;
         }
     }
@@ -6285,6 +6308,13 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
         if (gun == worldSsgSource()[i])
         {
             return both(entities().worldSsgFrame[i], entities().worldSsgBarrels[i]);
+        }
+    }
+    for (int i = 0; i < maxWorldRevolvers; i++)
+    {
+        if (gun == rvWorldSource()[i]) // (a heavy revolver lying about swung out: setupWorldRevolvers)
+        {
+            return both(entities().rvWorldFrame[i], entities().rvWorldCyl[i]);
         }
     }
     for (int hand = 0; hand < 2; hand++)
@@ -6319,7 +6349,9 @@ const entity_t* gunPartSource(const entity_t* part)
     }
     for (int h = 0; h < HolsterCount; h++)
     {
-        if (part == &entities().holsterSsgFrame[h].ent || part == &entities().holsterSsgBarrels[h].ent)
+        if (part == &entities().holsterSsgFrame[h].ent || part == &entities().holsterSsgBarrels[h].ent ||
+            part == &entities().rvHolsterFrame[h].ent || part == &entities().rvHolsterCrane[h].ent ||
+            part == &entities().rvHolsterCyl[h].ent)
         {
             return &entities().holster[h].ent;
         }
@@ -6329,6 +6361,14 @@ const entity_t* gunPartSource(const entity_t* part)
         if (part == &entities().worldSsgFrame[i].ent || part == &entities().worldSsgBarrels[i].ent)
         {
             return worldSsgSource()[i];
+        }
+    }
+    for (int i = 0; i < maxWorldRevolvers; i++)
+    {
+        if (part == &entities().rvWorldFrame[i].ent || part == &entities().rvWorldCrane[i].ent ||
+            part == &entities().rvWorldCyl[i].ent)
+        {
+            return rvWorldSource()[i];
         }
     }
     return nullptr;
@@ -6602,6 +6642,10 @@ void view::resetClientState()
         h = HandImpact{};
     }
     for (ButtonState& b : buttonStates())
+    {
+        b = ButtonState{};
+    }
+    for (ButtonState& b : frontButtonStates())
     {
         b = ButtonState{};
     }
@@ -7635,7 +7679,7 @@ extern "C" void VR_SetupViewEntities()
 
     // The screen may be redrawn more than once per frame (a modal dialog); add the entities only once. Splitscreen
     // (split11): once a seat: each seat's pass adds its own hands, weapons and body to its view (seats 2-4 had none
-    // drawn); the shared memories' effects below stay once a frame (sharedOnce).
+    // drawn). The shared memories' effects below run once a frame (sharedOnce) and are drawn into every seat's scene.
     const SeatCtx ctx        = seat::currentCtx(s.head);
     int&          addedFrame = lastAddedFrame[ctx.index()];
     if (addedFrame == host_framecount)
@@ -7702,36 +7746,48 @@ extern "C" void VR_SetupViewEntities()
     }
     emissive::treeFireLights(ctx); // (a burning tree lights what is round it: each seat's own lights)
     hubmark::frame(ctx);           // the ray of light on the hub's chosen pillar (vr_hubmark.cpp)
-    if (!sharedOnce)
-    {
-        return;
-    }
+    // Spent casings thrown out of the weapons (vr_shells.cpp): each seat's out of its own, all drawn in each seat's
+    // scene (they are moved once a frame: seat::SharedFx::Shells).
+    shells::frame(entities().weapon);
 
+    // Those given `sharedOnce` move what they share once a frame and draw it into each seat's scene.
     {
         QVR_PROFILE("view effects");
-        // Spent casings thrown out of the weapons (vr_shells.cpp).
-        shells::frame(entities().weapon);
-        collectfx::frame(s);   // things put away, going into their holster or pouch (vr_collectfx.cpp)
-        blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
-        explosiondebris::frame();
+        collectfx::frame(s); // each seat's things put away, going into its holster or pouch (vr_collectfx.cpp)
+        if (sharedOnce)
+        {
+            blender::addPreview(); // the model vr_model_show shows (vr_blender.cpp)
+        }
+        explosiondebris::frame(); // (each seat's own glows)
         {
             QVR_PROFILE("rubble");
-            rubble::frame(); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
+            rubble::frame(sharedOnce); // a crater's rubble: thrown, settling, fading (vr_rubble.cpp)
         }
         geomodnet::addToScene(); // a remote client's own carved world's pieces (vr_geomod_net.cpp)
-        geomodwater::addToScene(ctx.client().worldmodel != nullptr, ctx.client().time); // the floods (vr_geomod_water.cpp)
-        fireparticles::frame();
+        // The floods (vr_geomod_water.cpp).
+        geomodwater::addToScene(sharedOnce, ctx.client().worldmodel != nullptr, ctx.client().time);
+        if (sharedOnce)
         {
+            fireparticles::frame();
             QVR_PROFILE("flame wobble");
             flamewobble::frame(); // flames stirred by a fast hand, bent by the wind (vr_flamewobble.cpp)
         }
-        bloodstream::frame(); // blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed
-        stumpjet::frame(ctx); // the stumps' jets (vr_stumpjet.cpp)
-        gorestrands::frame(ctx); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
-        goresound::frame();      // the streams' splatter, wet steps, gibs taken (vr_goresound.cpp)
-        grasssound::frame();     // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
-        weather::frame();        // the rain's shelter after a carve, its sounds (vr_weather.cpp)
-        ambfx::frame(s.head);    // embers, steam and drips round you (vr_amb_fx.cpp)
+        // Blood pouring from bullet holes (vr_bloodstream.cpp), the monsters and ragdolls posed.
+        bloodstream::frame(sharedOnce);
+        stumpjet::frame(ctx, sharedOnce);    // the stumps' jets (vr_stumpjet.cpp)
+        gorestrands::frame(ctx, sharedOnce); // strands from a gib pulled off a wall or out of a pool (vr_gorestrands.cpp)
+        goresound::frame(ctx, sharedOnce); // the streams' splatter; each player's wet steps, gibs taken (vr_goresound.cpp)
+        if (sharedOnce)
+        {
+            grasssound::frame();  // rustles moving through grass, a crush landing on it (vr_grasssound.cpp)
+            weather::frame();     // the rain's shelter after a carve, its sounds (vr_weather.cpp)
+            ambfx::frame(s.head); // embers, steam and drips round you (vr_amb_fx.cpp)
+        }
+    }
+    if (!sharedOnce)
+    {
+        drips::frame(ctx, false, s.head); // (their own hands', body's and weapons')
+        return;
     }
 
     // vr_flat_crouch_trace's gun sample (adscrouch): the main hand's weapon as drawn, in the drawn view's frame.
@@ -7751,8 +7807,8 @@ extern "C" void VR_SetupViewEntities()
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.
     QVR_PROFILE("view wounds");
     wounds::frame();
-    drips::frame(s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
-    playergore::frame();  // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
+    drips::frame(ctx, true, s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
+    playergore::frame();             // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
 }
 
 // vr_attach_report (vr_view_diag.cpp): every attachment drawn last frame, a line each, then the count (mp_test.py attach).

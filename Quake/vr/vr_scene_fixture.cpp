@@ -108,7 +108,7 @@ void qvr::studio::registerWorld()
           coopmarkers::hosted::pin,
           coopmarkers::hosted::setTeamRow,
           poselineup::observeLineup},
-         {wavecatalog::refresh, wavecatalog::playback, relight::saveForReload}});
+         {wavecatalog::refresh, wavecatalog::playback, relight::saveForReload, relight::savedForReload}});
     Cmd_AddCommand("vr_rigseq_play", [] { rigseq::playCommand(Cmd_LocalSeat()); });
     Cmd_AddCommand("vr_rigseq_stop", [] { rigseq::stopCommand(Cmd_LocalSeat()); });
 }

@@ -189,12 +189,10 @@ public:
     {
         int    parts{0};     // in the scene now
         int    triangles{0}; // theirs
-        int    built{0};     // the last build's parts
         int    builtTris{0}; // ... and their triangles
         double makeMs{0.0};  // the last build: its meshes made (`make`, on the pool)
         double buildMs{0.0}; // ... their sub-scenes made (on the pool)
         double applyMs{0.0}; // ... put in the scene (the main thread, at the frame's update)
-        int    builds{0};    // the builds applied since the scene was made
     };
     [[nodiscard]] PartStats partStats() const
     {

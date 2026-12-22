@@ -98,16 +98,17 @@ constexpr Glow plasmaBolt{{0.7f, 1.f, 2.2f}, 160.f}; // AD support: a plasma bol
 
 
 // The lava nails' lights: only the nearest vr_lavanail_lights, each frame (the super nailgun has a
-// dozen in the air, two guns twice as many).
+// dozen in the air, two guns twice as many). By seat (CL_SeatIndex), as every choice below: each seat's own dynamic
+// lights, the nearest to its own eye.
 constexpr int maxNailLights = 16;
 struct NailLight
 {
     int   ent;
     float dist2;
 };
-NailLight nailLights[maxNailLights];
-int       nailLightCount = 0;
-int       nailLightFrame = -1;
+NailLight nailLights[MAX_SPLITSEATS][maxNailLights];
+int       nailLightCount[MAX_SPLITSEATS]{};
+int       nailLightFrame[MAX_SPLITSEATS]{-1, -1, -1, -1};
 
 // Where each lava nail was last frame, for its streak.
 struct NailTrail
@@ -256,11 +257,14 @@ void lavaNailTrail(int ent, const entity_t& e)
 // earlier in the frame gives up its light.
 void lavaNailLight(int ent, const entity_t& e, float scale)
 {
-    const int cap = za::clamp(static_cast<int>(vr_lavanail_lights.value), 0, maxNailLights);
-    if (nailLightFrame != host_framecount)
+    const int        cap    = za::clamp(static_cast<int>(vr_lavanail_lights.value), 0, maxNailLights);
+    const int        seat   = CL_SeatIndex();
+    NailLight* const lights = nailLights[seat];
+    int&             count  = nailLightCount[seat];
+    if (nailLightFrame[seat] != host_framecount)
     {
-        nailLightFrame = host_framecount;
-        nailLightCount = 0;
+        nailLightFrame[seat] = host_framecount;
+        count                = 0;
     }
     const float dx = e.origin[0] - r_refdef.vieworg[0];
     const float dy = e.origin[1] - r_refdef.vieworg[1];
@@ -268,14 +272,14 @@ void lavaNailLight(int ent, const entity_t& e, float scale)
     const float d2 = dx * dx + dy * dy + dz * dz;
 
     NailLight* slot = nullptr;
-    if (nailLightCount < cap)
+    if (count < cap)
     {
-        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): nailLightCount is 0..cap
-        slot = &nailLights[nailLightCount++];
+        // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count is 0..cap
+        slot = &lights[count++];
     }
     else if (cap > 0)
     {
-        NailLight* farthest = za::maxElement(nailLights, nailLights + cap, [](const NailLight& a, const NailLight& b) {
+        NailLight* farthest = za::maxElement(lights, lights + cap, [](const NailLight& a, const NailLight& b) {
             return a.dist2 < b.dist2;
         });
         if (d2 < farthest->dist2)
@@ -311,9 +315,9 @@ struct FlareLight
     int   ent;
     float score;
 };
-FlareLight flareLights[maxFlareLights];
-int        flareLightCount = 0;
-int        flareLightFrame = -1;
+FlareLight flareLights[MAX_SPLITSEATS][maxFlareLights];
+int        flareLightCount[MAX_SPLITSEATS]{};
+int        flareLightFrame[MAX_SPLITSEATS]{-1, -1, -1, -1};
 
 // Each flare's sparks and smoke owed since its last frame (a few at a time, whatever the frame rate).
 struct FlareFx
@@ -414,22 +418,25 @@ void flareLight(int ent, const entity_t& e)
         killDlight(ent);
         return;
     }
-    if (flareLightFrame != host_framecount)
+    const int         seat   = CL_SeatIndex();
+    FlareLight* const lights = flareLights[seat];
+    int&              count  = flareLightCount[seat];
+    if (flareLightFrame[seat] != host_framecount)
     {
-        flareLightFrame = host_framecount;
-        flareLightCount = 0;
+        flareLightFrame[seat] = host_framecount;
+        count                 = 0;
     }
     const glm::vec3 eye{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
     const glm::vec3 d     = cap - eye;
     const float     score = glm::dot(d, d) * (kind == 2 ? 0.01f : 1.f);
     FlareLight*     slot  = nullptr;
-    if (flareLightCount < cap_)
+    if (count < cap_)
     {
-        slot = &flareLights[flareLightCount++];
+        slot = &lights[count++];
     }
     else
     {
-        FlareLight* worst = za::maxElement(flareLights, flareLights + cap_, [](const FlareLight& a, const FlareLight& b) {
+        FlareLight* worst = za::maxElement(lights, lights + cap_, [](const FlareLight& a, const FlareLight& b) {
             return a.score < b.score;
         });
         if (score < worst->score)
@@ -540,17 +547,18 @@ struct TorchState
     bool             lit        = false;
     unsigned         seed       = 0;
 };
-ankerl::unordered_dense::map<int, TorchState> torches;
-const qmodel_t*                               torchWorld      = nullptr;
-int                                           torchGeneration = -1;
-double                                        torchLastTime   = 0.0;
+ankerl::unordered_dense::map<int, TorchState> torches[MAX_SPLITSEATS]; // by seat: chosen by its eye, faded by its clock
+const qmodel_t*                               torchWorld[MAX_SPLITSEATS]{};
+int                                           torchGeneration[MAX_SPLITSEATS]{-1, -1, -1, -1};
+double                                        torchLastTime[MAX_SPLITSEATS]{};
 bool torchListRegistered = false; // vr_torch_lights_list (registered on the first VR_TorchLights: no init hook here)
 
 // vr_torch_lights_list: the torch lights lit now (Debug > Reports > Torch Lights; tests).
 void torchLightsList_f()
 {
-    int lit = 0;
-    for (const auto& [id, st] : torches)
+    const auto& mine = torches[CL_SeatIndex()];
+    int         lit  = 0;
+    for (const auto& [id, st] : mine)
     {
         if (st.weight <= 0.f || !st.kind)
         {
@@ -568,7 +576,7 @@ void torchLightsList_f()
                    st.weight,
                    st.taken ? ", taken" : "");
     }
-    Con_Printf("torch lights: %d lit of %d seen\n", lit, static_cast<int>(torches.size()));
+    Con_Printf("torch lights: %d lit of %d seen\n", lit, static_cast<int>(mine.size()));
 }
 
 // Smooth value noise in -1..1 (a random value at each whole x, eased between).
@@ -703,16 +711,17 @@ struct FlameLight
     float     target       = 0.f; // this frame's level to go to
     float     targetRadius = 0.f;
 };
-FlameLight flameLights[maxFlameLights];
-double     flameLastTime       = 0.0;
+FlameLight flameLights[MAX_SPLITSEATS][maxFlameLights]; // by seat
+double     flameLastTime[MAX_SPLITSEATS]{};
 bool       flameInfoRegistered = false; // vr_flame_lights_info (registered on the first VR_FlameLights)
 int        flameInfoPuffs      = 0;     // last frame's flames and clusters (vr_flame_lights_info)
 int        flameInfoClusters   = 0;
 
 void flameLightsInfo_f()
 {
-    int live = 0;
-    for (const FlameLight& l : flameLights)
+    const auto& lights = flameLights[CL_SeatIndex()];
+    int         live   = 0;
+    for (const FlameLight& l : lights)
     {
         live += l.live ? 1 : 0;
     }
@@ -723,7 +732,7 @@ void flameLightsInfo_f()
                static_cast<double>(vr_flame_lights.value));
     for (int k = 0; k < maxFlameLights; k++)
     {
-        const FlameLight& l = flameLights[k];
+        const FlameLight& l = lights[k];
         if (l.live)
         {
             Con_Printf("  %d: at %.0f %.0f %.0f level %.2f radius %.0f\n",
@@ -739,11 +748,12 @@ void flameLightsInfo_f()
 
 void killFlameLight(int k)
 {
-    if (flameLights[k].live)
+    FlameLight& l = flameLights[CL_SeatIndex()][k];
+    if (l.live)
     {
         killDlight(flameLightKey - k);
     }
-    flameLights[k] = FlameLight{};
+    l = FlameLight{};
 }
 
 } // namespace
@@ -758,21 +768,23 @@ extern "C" void VR_FlameLights(void)
         flameInfoRegistered = true;
         Cmd_AddCommand("vr_flame_lights_info", flameLightsInfo_f);
     }
-    const int count = flamePuffCount;
-    flamePuffCount  = 0;
-    const int cap   = za::clamp(static_cast<int>(vr_flame_lights.value), 0, maxFlameLights);
-    if (cls.state != ca_connected || cap == 0 || cl.time < flameLastTime)
+    const int count  = flamePuffCount;
+    flamePuffCount   = 0;
+    const int cap    = za::clamp(static_cast<int>(vr_flame_lights.value), 0, maxFlameLights);
+    auto&     lights = flameLights[CL_SeatIndex()];
+    double&   last   = flameLastTime[CL_SeatIndex()];
+    if (cls.state != ca_connected || cap == 0 || cl.time < last)
     {
         for (int k = 0; k < maxFlameLights; k++)
         {
             killFlameLight(k);
         }
-        flameLastTime  = cl.time;
+        last           = cl.time;
         flameInfoPuffs = flameInfoClusters = 0;
         return;
     }
-    const float dt = static_cast<float>(za::clamp(cl.time - flameLastTime, 0.0, 0.1));
-    flameLastTime  = cl.time;
+    const float dt = static_cast<float>(za::clamp(cl.time - last, 0.0, 0.1));
+    last           = cl.time;
 
     // The clusters: each flame joins the nearest within flameJoin (none: a cluster of its own, or the nearest when full).
     FlameCluster clusters[maxFlameClusters];
@@ -851,7 +863,7 @@ extern "C" void VR_FlameLights(void)
     flameInfoClusters = n;
 
     // Each cluster to the light nearest it (within flameFollow), or a light out now; the lights left die down.
-    for (FlameLight& l : flameLights)
+    for (FlameLight& l : lights)
     {
         l.target = 0.f;
     }
@@ -871,7 +883,7 @@ extern "C" void VR_FlameLights(void)
         float bestD2 = flameFollow * flameFollow;
         for (int k = 0; k < cap; k++)
         {
-            const FlameLight& l = flameLights[k];
+            const FlameLight& l = lights[k];
             const glm::vec3   d = l.pos - at;
             if (l.live && !taken[k] && glm::dot(d, d) < bestD2)
             {
@@ -883,7 +895,7 @@ extern "C" void VR_FlameLights(void)
         {
             for (int k = 0; k < cap && best < 0; k++)
             {
-                if (!flameLights[k].live)
+                if (!lights[k].live)
                 {
                     best = k;
                 }
@@ -894,7 +906,7 @@ extern "C" void VR_FlameLights(void)
             continue;
         }
         taken[best]   = true;
-        FlameLight& l = flameLights[best];
+        FlameLight& l = lights[best];
         // Four fresh flames make a full light; a few old ones a dim one.
         l.target       = za::clamp(za::sqrt(cu.weight / 4.f), 0.f, 1.25f);
         l.targetRadius = za::min(streamFlame.radius + spread * 1.2f, 2.f * streamFlame.radius);
@@ -914,7 +926,7 @@ extern "C" void VR_FlameLights(void)
     const float scale = za::max(0.f, vr_flame_light_scale.value);
     for (int k = 0; k < maxFlameLights; k++)
     {
-        FlameLight& l = flameLights[k];
+        FlameLight& l = lights[k];
         if (!l.live)
         {
             continue;
@@ -1115,16 +1127,18 @@ extern "C" void VR_TorchLights(void)
     {
         return;
     }
-    if (cl.worldmodel != torchWorld || worldGeneration() != torchGeneration || cl.time < torchLastTime)
+    const int seat = CL_SeatIndex();
+    auto&     mine = torches[seat];
+    if (cl.worldmodel != torchWorld[seat] || worldGeneration() != torchGeneration[seat] || cl.time < torchLastTime[seat])
     {
-        torches.clear(); // a new map (its lights were cleared with the client's state)
-        torchWorld      = cl.worldmodel;
-        torchGeneration = worldGeneration();
-        torchLastTime   = cl.time;
+        mine.clear(); // a new map (its lights were cleared with the client's state)
+        torchWorld[seat]      = cl.worldmodel;
+        torchGeneration[seat] = worldGeneration();
+        torchLastTime[seat]   = cl.time;
     }
-    const float dt = static_cast<float>(za::clamp(cl.time - torchLastTime, 0.0, 0.1));
-    torchLastTime  = cl.time;
-    if (cap == 0 && torches.empty())
+    const float dt      = static_cast<float>(za::clamp(cl.time - torchLastTime[seat], 0.0, 0.1));
+    torchLastTime[seat] = cl.time;
+    if (cap == 0 && mine.empty())
     {
         return;
     }
@@ -1145,7 +1159,7 @@ extern "C" void VR_TorchLights(void)
         {
             return;
         }
-        TorchState& st = torches[id];
+        TorchState& st = mine[id];
         st.distance    = distance;
         // A flame that moves (a burning monster's, QC vr_burning.qc): its light goes with it.
         const bool moved = id >= torchDynamicId && !takenFire && st.kind == kind && glm::distance(org, st.org) > 0.5f;
@@ -1243,14 +1257,14 @@ extern "C" void VR_TorchLights(void)
         return a.score < b.score;
     });
 
-    for (auto& [id, st] : torches)
+    for (auto& [id, st] : mine)
     {
         st.chosen = false;
         st.rank   = -1;
     }
     for (za::SizeT c = 0; c < chosenCount; c++)
     {
-        TorchState& st = torches[candidates[c].id];
+        TorchState& st = mine[candidates[c].id];
         st.chosen      = true;
         st.rank        = static_cast<int>(c);
     }
@@ -1262,7 +1276,7 @@ extern "C" void VR_TorchLights(void)
     shadowCandidates.clear();
     for (za::SizeT c = 0; c < chosenCount; c++)
     {
-        const TorchState& st     = torches[candidates[c].id];
+        const TorchState& st     = mine[candidates[c].id];
         const float       radius = st.kind ? st.kind->radius * st.scale : 1.f;
         float             score  = radius / za::max(st.distance, 0.5f * radius);
         if (st.shadowed)
@@ -1278,7 +1292,7 @@ extern "C" void VR_TorchLights(void)
     za::quickSort(shadowCandidates.begin(), shadowCandidates.end(), [](const TorchCandidate& a, const TorchCandidate& b) {
         return a.score > b.score;
     });
-    for (auto& [id, st] : torches)
+    for (auto& [id, st] : mine)
     {
         const bool was = st.shadowed;
         st.shadowed    = false;
@@ -1295,7 +1309,7 @@ extern "C" void VR_TorchLights(void)
     const float                          step   = dt / torchFadeTime;
     za::Vector<EmissiveScratch::Fading>& fading = emissiveScratch.fading;
     fading.clear();
-    for (auto& [id, st] : torches)
+    for (auto& [id, st] : mine)
     {
         const float d = st.distance;
         const float target = st.chosen ? za::clamp((torchLightDistance - d) / (0.25f * torchLightDistance), 0.f, 1.f) : 0.f;
@@ -1310,7 +1324,7 @@ extern "C" void VR_TorchLights(void)
         za::quickSort(fading.begin(), fading.end(), [](const auto& a, const auto& b) { return a.weight > b.weight; });
         for (za::SizeT f = 4; f < fading.size(); f++)
         {
-            torches[fading[f].id].weight = 0.f;
+            mine[fading[f].id].weight = 0.f;
         }
     }
 
@@ -1321,7 +1335,7 @@ extern "C" void VR_TorchLights(void)
     // Quest's dynamic lightmap is not built again on those frames (vr_dlightmap.cpp: unchanged lights, no build).
     const double rate = static_cast<double>(vr_torch_flicker_rate.value);
     const double t    = rate > 0.0 ? za::floor(cl.time * rate + 1e-6) / rate : cl.time;
-    for (auto& [id, st] : torches)
+    for (auto& [id, st] : mine)
     {
         if (st.weight <= 0.f || scale <= 0.f || !st.kind)
         {
@@ -1792,7 +1806,10 @@ extern "C" float VR_EntityFullbrightBoost(const entity_t* e)
 
 void emissive::onGameDirChanged()
 {
-    torches.clear();
-    torchWorld      = nullptr;
-    torchGeneration = -1;
+    for (int s = 0; s < MAX_SPLITSEATS; s++)
+    {
+        torches[s].clear();
+        torchWorld[s]      = nullptr;
+        torchGeneration[s] = -1;
+    }
 }

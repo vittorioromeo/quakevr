@@ -22,7 +22,4 @@ void frame();
 // After the eyes were submitted (vr_stereo.cpp): `eyes` when the frame had the eye images (the notice in them).
 void submitted(bool eyes);
 
-// Whether a level change's command waits for the notice.
-[[nodiscard]] bool waiting();
-
 } // namespace qvr::loading

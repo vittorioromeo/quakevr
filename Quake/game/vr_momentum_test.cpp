@@ -83,7 +83,6 @@ enum class Live
 };
 
 constexpr float floorFlags = 512.0f; // QC FL_ONGROUND
-constexpr float rocketSide = 160.0f; // units aside the rocket jump starts
 constexpr float rocketDamage = 120.0f; // a rocket's (T_RadiusDamage, W_Rocket_Touch)
 constexpr float roomLook = 600.0f; // units looked along either side for the rocket jump's room
 constexpr float runSpeed = 320.0f; // a run (sv_maxspeed)
@@ -151,7 +150,6 @@ struct MomentumTest
 	bool live = false;
 	Live at = Live::RocketDry;
 	glm::vec3 gruntHome {0.0f}, across {0.0f}, fwLevel {0.0f}, aimDir {0.0f}, start {0.0f}, place {0.0f}, tip0 {0.0f};
-	glm::vec3 askRel {0.0f}; // fallstick: the hand's place asked (corrected), from your origin
 	glm::vec3 trail[trailMax] {};
 	int trailN = 0, lowered = 0;
 	float yaw0 = 0.0f, contact = 0.0f, contactBody = 0.0f, health0 = 0.0f, landed = 0.0f;
@@ -801,7 +799,6 @@ void liveFrame ()
 				{
 					// (the hand's tracked point isn't the grip: asked again off by what the grip missed by)
 					const glm::vec3 ask = mt.place + (mt.place - b->mh_grip);
-					mt.askRel = ask - p->origin;
 					Cbuf_AddText (va ("vr_mock_hand_to main %f %f %f\n", ask.x, ask.y, ask.z));
 					mt.corrected = true;
 					break;

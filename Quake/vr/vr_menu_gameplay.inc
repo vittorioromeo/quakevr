@@ -1347,7 +1347,8 @@ void ikStretchReset()
                   "0.55 about half as far as 0.8). More makes room; less keeps it within reach of a counter-attack. "
                   "Separate from shoves (Shove and Bash Push below)."),
         row(opt::vr_parry_reduction),
-        row(opt::vr_parry_drop_chance),
+        row(opt::vr_parry_drop_chance)
+            .unavailableBecause(vr_parry_stamina.value != 0.f ? "Parry Stamina is on: it replaces the chance." : nullptr),
         row(opt::vr_parry_wobble),
         row(opt::vr_parry_unarmed),
         row(opt::vr_parry_cooldown_attack)

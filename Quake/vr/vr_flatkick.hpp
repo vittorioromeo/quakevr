@@ -299,6 +299,15 @@ void setGameKicking(bool on, bool jump = false);
 [[nodiscard]] float gameStaminaMul();
 [[nodiscard]] float gamePushMul();
 [[nodiscard]] float gameDamageMul();
+// What a flat-screen player's kick or shove is times the headset's (vr_flat_kick_scale_*, vr_flat_shove_scale_*).
+struct FlatScale
+{
+    float stamina{1.f};
+    float push{1.f};
+    float damage{1.f};
+    float knockdown{1.f};
+};
+[[nodiscard]] FlatScale flatScale(bool kick);
 // While a flat blow (the kick, a flat shove: VR_FlatShove's VR_Bash_Land) lands (kickhit: a monster out of the
 // stamina's stagger slides only as far as its stagger would have carried it, VR_Knockdown_Try).
 [[nodiscard]] bool gameFlatBlow();
@@ -442,7 +451,6 @@ struct StompReport
 {
     int   stomps{0};    // VR_FlatStomp calls
     int   hits{0};      // ... that met a body
-    int   missed{0};    // ... that met nothing
     int   target{0};    // the last one's target (0: none)
     float asked{0.f};   // ... the damage it dealt (before the hit zone and armour)
     float damage{0.f};  // ... the health the target lost

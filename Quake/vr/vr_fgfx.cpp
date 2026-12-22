@@ -63,8 +63,9 @@ struct Target
     int state{None};
 };
 
-ankerl::unordered_dense::map<int, float> glows; // entity -> current glow
-double                                   lastTime = -1.0;
+// By seat (CL_SeatIndex): each player's own aim.
+ankerl::unordered_dense::map<int, float> glows[MAX_SPLITSEATS]; // entity -> current glow
+double                                   lastTime[MAX_SPLITSEATS]{-1.0, -1.0, -1.0, -1.0};
 
 // Flatscreen play (vr_flatplay.cpp) has no UI pass to draw the eyes' glow lines in: its beams go into the scene's
 // translucent pass instead (lines::sceneGlow), the same beams, tendril and trail as in the headset.
@@ -254,23 +255,14 @@ void queueOthers()
 
 } // namespace
 
-int othersShown()
-{
-    int n = 0;
-    for (int ent = 1; ent <= za::min(cl.maxclients, MAX_SCOREBOARD); ent++)
-    {
-        const mpavatar::Avatar* a = ent == cl.viewentity ? nullptr : mpavatar::of(ent);
-        n += a && a->valid && (a->forceGrab[0] || a->forceGrab[1]) ? 1 : 0;
-    }
-    return n;
-}
-
 void queue(const hands::State& s, bool flat)
 {
     flatPass         = flat;
+    auto&        own = glows[CL_SeatIndex()];
+    double&      was = lastTime[CL_SeatIndex()];
     const double now = cl.time;
-    const float  dt  = lastTime < 0.0 ? 0.f : static_cast<float>(za::clamp(now - lastTime, 0.0, 0.1));
-    lastTime         = now;
+    const float  dt  = was < 0.0 ? 0.f : static_cast<float>(za::clamp(now - was, 0.0, 0.1));
+    was              = now;
 
     // The glows fade towards each hand's target: aimed at, softly; locked on or flying, fully.
     Target targets[2] = {target(protocol::STAT_QVR_FGOFF), target(protocol::STAT_QVR_FGMAIN)};
@@ -300,17 +292,17 @@ void queue(const hands::State& s, bool flat)
     {
         if (wanted(t))
         {
-            glows.try_emplace(t.ent, 0.f);
+            own.try_emplace(t.ent, 0.f);
         }
     }
     const float k = 1.f - za::exp(-dt * 8.f);
-    for (auto it = glows.begin(); it != glows.end();)
+    for (auto it = own.begin(); it != own.end();)
     {
         const float goal = goalOf(it->first);
         it->second += (goal - it->second) * k;
         if (goal == 0.f && it->second < 0.01f)
         {
-            it = glows.erase(it);
+            it = own.erase(it);
         }
         else
         {
@@ -372,12 +364,13 @@ void queue(const hands::State& s, bool flat)
 
 float entityGlow(const entity_t* e)
 {
-    if (!e || e < cl_entities || e >= cl_entities + cl.num_entities || glows.empty())
+    const auto& own = glows[CL_SeatIndex()];
+    if (!e || e < cl_entities || e >= cl_entities + cl.num_entities || own.empty())
     {
         return 0.f;
     }
-    const auto it = glows.find(static_cast<int>(e - cl_entities));
-    if (it == glows.end())
+    const auto it = own.find(static_cast<int>(e - cl_entities));
+    if (it == own.end())
     {
         return 0.f;
     }

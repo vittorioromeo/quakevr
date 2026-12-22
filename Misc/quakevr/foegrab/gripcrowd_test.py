@@ -45,13 +45,11 @@ lines = [l for l in out.splitlines() if "foegrab: search" in l]
 with open(os.path.join(TREE, "scratch", f"gripcrowd_{TAG}.txt"), "w") as f:
     f.write(out)
 ms = [float(m.group(1)) for l in lines if (m := re.search(r", ([0-9.]+) ms", l))]
-old = sorted(float(m.group(1)) for l in lines if (m := re.search(r"\(the old ([0-9.]+)\)", l)))
-same = sum(1 for l in lines if ", same:" in l)
 models = [int(m.group(1)) for l in lines if (m := re.search(r": (\d+) models", l))]
 takes = sum(1 for l in out.splitlines() if "takes hold" in l)
 ms.sort()
 if ms:
     print(f"{TAG}: {len(ms)} searches, {takes} takes, models avg {sum(models) / len(models):.1f} max {max(models)}; "
-          f"ms avg {sum(ms) / len(ms):.3f} median {ms[len(ms) // 2]:.3f} p95 {ms[int(len(ms) * 0.95)]:.3f} max {ms[-1]:.3f}" + (f"; old ms avg {sum(old) / len(old):.3f} median {old[len(old) // 2]:.3f} p95 {old[int(len(old) * 0.95)]:.3f} max {old[-1]:.3f}; same {same}/{len(lines)}" if old else ""))
+          f"ms avg {sum(ms) / len(ms):.3f} median {ms[len(ms) // 2]:.3f} p95 {ms[int(len(ms) * 0.95)]:.3f} max {ms[-1]:.3f}")
 else:
     print(f"{TAG}: no searches; tail:\n" + "\n".join(out.splitlines()[-8:]))

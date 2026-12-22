@@ -285,12 +285,6 @@ extern "C"
         state.slots[slot].open++;
     }
 
-    void VR_SvProfPushFn(int fnum)
-    {
-        // (a function past the slots sized at start, a larger progs loaded since: lost, not a named part's slot)
-        VR_SvProfPush(fnum >= 0 && fnum < state.functionSlots ? SVP_COUNT + fnum : -1);
-    }
-
     void VR_SvProfPop(void)
     {
         if (state.overflow > 0)

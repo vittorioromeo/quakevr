@@ -535,7 +535,6 @@ struct Bodies
     int            grunt{0}; // edict numbers
     int            crate{0};
     int            other{0};
-    int            second{0};
     int            still{0};
     glm::vec3      crateFrom{0.f};
     glm::vec3      gruntAt{0.f};
@@ -826,7 +825,6 @@ void frame()
                 finish();
                 return;
             }
-            bt.second   = second.num;
             bt.secondAt = second.origin;
             actors.damage(second.num, 500.f);
             next(Step::Gibs);

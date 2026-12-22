@@ -230,6 +230,14 @@ za::Vector<Family> families()
          {{R"re("(?:VR|QVR)_[A-Z][A-Z0-9_]*"\s*,\s*(?:glm::vec3\s*)?[{(]?\s*-?\.?[0-9])re", false, "\""}},
          {{"\"VR_", "\"QVR_"}},
          "a #define in a Quake/vr/*_shared.h that the QC #includes too (vr_agpose_shared.h VR_AGPS_*)"},
+        // A search round a point leaves a list of its own (vr_radiuslist.h), never links through .chain: one link an
+        // entity for the whole game, which a nested search (a blast's victim that blows up) links anew. Allowed: a mod's
+        // links of its own, and SharedChain.
+        {"game-chain",
+         "game",
+         {{R"((?:->|\.|qfields::|fld::)chain\b)", false, "-.qf"}},
+         {{"chain"}},
+         "RadiusList (Quake/game/vr_radiuslist.h): the search's own list"},
         // Rendering stays multiview-ready (CODE_STYLE.md, "Rendering stays multiview-ready"; STEREO.md): a GL program
         // made outside gl_shaders.c's GL_CreateProgram has no multiview twin, and vr_multiview_check cannot see it.
         {"gl-program-no-twin",
@@ -441,6 +449,8 @@ Found scan(const Ctx& ctx, const za::Vector<Family>& fams)
             }
         }
         sortStrings(cpp);
+        files["game"] = globPosix(ctx, "Quake/game", {".cpp", ".h"}, true);
+        sortStrings(files["game"]);
         za::Vector<za::String> qc;
         for (auto& p : globPosix(ctx, "QC", {".qc"}, false))
         {

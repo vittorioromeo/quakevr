@@ -3,7 +3,6 @@
 #include "vr_bloodprints.hpp"
 #include "vr_bloodflow.hpp"
 #include "vr_geom.hpp"
-#include "vr_mem.hpp"
 #include "vr_trace_client.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -29,6 +28,7 @@
 #include "vr_goresound.hpp"
 #include "vr_profile.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_units.hpp"
 #include "vr_wounds.hpp"
 
@@ -122,7 +122,8 @@ struct BloodprintsState
     double    seconds = 0.0, worst = 0.0;           // their time in all, the worst frame's (vr_bloodprints_info)
     double    searchWorst = 0.0, placeWorst = 0.0;  // the worst bloody body search, footprint laid
 };
-BloodprintsState st;
+// Each split-screen seat's own (frame runs in each seat's view setup). Forgotten with its client's state.
+seat::PerSeat<BloodprintsState, seat::Lifetime::Client, seat::Replication::Local> prints{"blood prints"};
 
 [[nodiscard]] float metres()
 {
@@ -171,7 +172,7 @@ BloodprintsState st;
 
 // A foot came down at `ankle` (its toe at `toe`, the ankle `sole` over the sole), `side` 0 the left: blood taken up
 // there, or a print left.
-void footDown_(int side, const glm::vec3& ankle, const glm::vec3& toe, float sole)
+void footDown_(BloodprintsState& st, int side, const glm::vec3& ankle, const glm::vec3& toe, float sole)
 {
     const float m2w = metres();
     glm::vec3   where, normal;
@@ -267,7 +268,7 @@ void footDown_(int side, const glm::vec3& ankle, const glm::vec3& toe, float sol
 }
 
 // The feet: each comes down after it was lifted (the body's legs), or every stride without them.
-void feetFrame()
+void feetFrame(BloodprintsState& st)
 {
     const entity_t& pl = cl_entities[cl.viewentity];
     const glm::vec3 origin{pl.origin[0], pl.origin[1], pl.origin[2]};
@@ -308,7 +309,7 @@ void feetFrame()
                 }
                 else if (cl.onground)
                 {
-                    footDown_(side, k.ankle[side], k.toe[side], k.sole[side]);
+                    footDown_(st, side, k.ankle[side], k.toe[side], k.sole[side]);
                 }
             }
             st.legSteps[side] = k.steps[side];
@@ -375,7 +376,7 @@ void feetFrame()
         sole = k.sole[side];
     }
     const glm::vec3 ankle = origin + glm::vec3{0.f, 0.f, -24.f + sole} + left * ((side == 0 ? 1.f : -1.f) * apart);
-    footDown_(side, ankle, ankle + fwd * foot, sole);
+    footDown_(st, side, ankle, ankle + fwd * foot, sole);
 }
 
 // A handprint laid at `centre` on a face (`normal`), `along` its length, `halfLen` by `halfWidth` (`width` across, as
@@ -471,7 +472,7 @@ int wrapPrint(const glm::vec3&           centre,
 }
 
 // A hand's palm on the world: a print at a new touch (or one slid along), its blood used up.
-void handFrame(int hand, const avatar::HandPose& hp)
+void handFrame(BloodprintsState& st, int hand, const avatar::HandPose& hp)
 {
     Hand&           h   = st.hands[hand];
     const float     m2w = metres();
@@ -616,9 +617,10 @@ void handFrame(int hand, const avatar::HandPose& hp)
 
 // vr_bloodprints_test feet [n] | hands [amount] | pool [size]: your feet bloodied for `n` prints (vr_footprint_count),
 // both hands soaked (1: full), a pool of blood laid under you (a size in units: 48).
-void bloodprintsTest_f()
+void test(const SeatCtx& ctx)
 {
-    const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
+    BloodprintsState& st   = prints.get(ctx);
+    const char*       what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "";
     if (!ZA_STRCMP(what, "feet"))
     {
         st.feetFrom = st.feetLeft = za::clamp(Cmd_Argc() > 2 ? atoi(Cmd_Argv(2)) : static_cast<int>(vr_footprint_count.value),
@@ -727,8 +729,9 @@ void bloodprintsTest_f()
 }
 
 // vr_bloodprints_info: the feet's prints left, the hands' blood, the prints laid since the map began.
-void info_f()
+void info(const SeatCtx& ctx)
 {
+    BloodprintsState& st = prints.get(ctx);
     Con_Printf(
         "bloodprints: feet %d of %d left, hands' blood %.2f %.2f; %d footprints, %d handprints laid (%d parts round "
         "an edge, %d on props), %d grips painted, feet bloodied %d times\n",
@@ -792,26 +795,28 @@ void info_f()
 
 } // namespace
 
-void bloodyHand(int hand, float amount)
+void bloodyHand(const SeatCtx& ctx, int hand, float amount)
 {
     if (hand >= 0 && hand < 2)
     {
-        st.hands[hand].blood = za::min(1.f, st.hands[hand].blood + amount * 0.25f);
+        float& blood = prints.get(ctx).hands[hand].blood;
+        blood        = za::min(1.f, blood + amount * 0.25f);
     }
 }
 
-void rainOnHand(int hand, float amount)
+void rainOnHand(const SeatCtx& ctx, int hand, float amount)
 {
     if (hand >= 0 && hand < 2)
     {
-        st.hands[hand].blood = za::max(0.f, st.hands[hand].blood - amount);
+        float& blood = prints.get(ctx).hands[hand].blood;
+        blood        = za::max(0.f, blood - amount);
     }
 }
 
-void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2])
+void frame(const SeatCtx& ctx, const avatar::HandPose* const drawnHands[2])
 {
-    (void)s;
     QVR_PROFILE("blood prints");
+    BloodprintsState& st = prints.get(ctx);
     if (cls.state != ca_connected || !cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities ||
         cl.stats[STAT_HEALTH] <= 0 || !vr_decals.value)
     {
@@ -829,7 +834,7 @@ void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2])
     st.frames++;
     if (vr_footprints.value)
     {
-        feetFrame();
+        feetFrame(st);
     }
     else
     {
@@ -839,7 +844,7 @@ void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2])
     {
         if (drawnHands[hand])
         {
-            handFrame(hand, *drawnHands[hand]);
+            handFrame(st, hand, *drawnHands[hand]);
         }
     }
     const double took = Sys_DoubleTime() - t0;
@@ -847,21 +852,16 @@ void frame(const hands::State& s, const avatar::HandPose* const drawnHands[2])
     st.worst = za::max(st.worst, took);
 }
 
-void clear()
+Counts counts(const SeatCtx& ctx)
 {
-    st = BloodprintsState{};
+    const BloodprintsState& st = prints.get(ctx);
+    return {st.feetLeft, st.steps};
 }
-
-namespace
-{
-// Forgotten when the client's state is cleared (vr_mem.hpp's resets): the blood prints.
-mem::Reset bloodprintsClientStateReset{"bloodprints", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clear};
-} // namespace
 
 void registerCommands()
 {
-    Cmd_AddCommand("vr_bloodprints_test", bloodprintsTest_f);
-    Cmd_AddCommand("vr_bloodprints_info", info_f);
+    Cmd_AddCommand("vr_bloodprints_test", [] { seat::withLocalSeat(CL_SeatIndex(), test); });
+    Cmd_AddCommand("vr_bloodprints_info", [] { seat::withLocalSeat(CL_SeatIndex(), info); });
 }
 
 } // namespace qvr::bloodprints

@@ -275,11 +275,6 @@ void frame(bool on)
     }
 }
 
-bool busy()
-{
-    return st().running;
-}
-
 bool action(bodyaction::State& out)
 {
     const Sweep& s = seatSweep();

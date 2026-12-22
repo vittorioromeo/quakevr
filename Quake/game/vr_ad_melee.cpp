@@ -13,6 +13,7 @@
 #include "gview/vr_ad_melee.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -2453,7 +2454,8 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 		// entity lying = world;
 		lying = G->world.ofs ();
 		// for(entity e = findradius(p.origin, 96); e; e = e.chain)
-		e = bi::findradius (E (p)->origin, 96.0f).ofs ();
+		RadiusList inRange (E (p)->origin, 96.0f);
+		e = inRange.next ();
 		for (;;)
 		{
 			frame.loop ();
@@ -2476,7 +2478,7 @@ void VR_ADMelee_HolsterTest (Ent p, float xNew)
 				lying = e;
 			}
 			// }
-			e = E (e)->chain.ofs ();
+			e = inRange.next ();
 		}
 		// self = was;
 		G->self = Ent (was);

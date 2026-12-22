@@ -79,7 +79,6 @@ struct Test
     za::Vector<Roof> roofs;
     Roof             blown;
     float            players{1.f}; // his vr_rain
-    int              clicked{0};
     weather::Weather before;
     float            gustMost{0.f}, gustApart{0.f}; // watched: the strongest at the middle; the shaders' from the CPU's
     double           gustTime{0.0}, gustBegan{0.0};

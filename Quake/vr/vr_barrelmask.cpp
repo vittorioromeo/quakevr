@@ -1073,16 +1073,6 @@ void frame()
     drawPanel();
 }
 
-bool buttonPoint(int index, glm::vec3& out)
-{
-    if (!active() || index < 0 || index >= BtnCount)
-    {
-        return false;
-    }
-    out = buttonAt(index);
-    return true;
-}
-
 } // namespace qvr::barrelmask
 
 extern "C" void VR_BarrelMaskBind(void)

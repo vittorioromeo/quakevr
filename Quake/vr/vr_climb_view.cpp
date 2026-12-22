@@ -164,7 +164,6 @@ struct Pin
         bool      released{false};
         float     plant{0.f}, release{0.f};
         glm::vec3 elbow{0.f}, palm{0.f};
-        glm::quat turn{1.f, 0.f, 0.f, 0.f}; // the hand's turn planted (palm down, or the weapon level along the ledge)
         float     elbowWeight{0.f};
         float     keep{1.f}; // the hand's weight on the ledge (1 - the push off)
         float     topZ{0.f}; // the ledge's top (the test's elbow check)

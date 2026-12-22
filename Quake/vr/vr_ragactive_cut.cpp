@@ -130,7 +130,7 @@ void startBalance(State& s, const Parts& p, const Context& c, float t, int lostL
     m.plant = limbEnd(s, p, stand);
     m.line0 = bodyLine(p, m.plant);
     // The pose he stood in, held; every strength full; the pin.
-    s.clip = Clip{m.liveFrame, m.liveFrame, static_cast<float>(m.liveFrame), c.now, 10.f, false};
+    s.clip = Clip{m.liveFrame, m.liveFrame, static_cast<float>(m.liveFrame), c.now, 10.f};
     for (Fade& f : s.fade)
     {
         f = Fade{1.f, 1.f, 0.f, 0.f};

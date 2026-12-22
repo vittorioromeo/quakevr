@@ -9,6 +9,7 @@
 #include "gview/vr_v1116_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -359,7 +360,8 @@ void VR_V16_Wet (Ent p)
 		// float n = 0;
 		n = 0.0f;
 		// entity e = findradius(p.origin, 700);
-		e = bi::findradius (E (p)->origin, 700.0f).ofs ();
+		RadiusList inRange (E (p)->origin, 700.0f);
+		e = inRange.next ();
 		// while(e)
 		for (;;)
 		{
@@ -381,7 +383,7 @@ void VR_V16_Wet (Ent p)
 				n = n + 1.0f;
 			}
 			// e = e.chain;
-			e = E (e)->chain.ofs ();
+			e = inRange.next ();
 		}
 		// }
 		// dprint(sprintf("v16wet: %g monsters killed\n", n));

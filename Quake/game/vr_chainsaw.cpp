@@ -15,6 +15,7 @@
 #include "gview/vr_chainsaw.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "../vr/cvars/vr_cvars_misc_d.hpp"
 #include "../vr/tunables/vr_tunables_drill.hpp"
 #include "../vr/tunables/vr_tunables_gore.hpp"
@@ -768,7 +769,8 @@ static float sawCut (float xHand, float& drillBind)
 	list = G->world.ofs ();
 	// entity e = findradius(mid, vlen(tip - root) * 0.5 + VR_HITMODEL_REACH);
 	t2 = qbi::vlen (tip - root) * 0.5f;
-	e = bi::findradius (mid, t2 + G->HIT_NEAR_).ofs ();
+	RadiusList inRange (mid, t2 + G->HIT_NEAR_);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -859,7 +861,7 @@ static float sawCut (float xHand, float& drillBind)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// e = find(world, classname, "monster_zombie");

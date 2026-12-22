@@ -175,12 +175,6 @@ void registerCommands()
 
 } // namespace qvr::ad
 
-// pr_edict.c ED_LoadFromFile (AD support): whether AD's rules are on for the map spawning.
-extern "C" int VR_AD_RulesOn(void)
-{
-    return mapState.rules ? 1 : 0;
-}
-
 // vr_rules.cpp VR_Rules_SpawnName and box3d::spawnClass (AD support), outside AD's rules, for a classname Quake VR has no
 // spawn function for: whether AD's ad_<classname> spawns it (everywhereClasses, while AD's data is mounted). The first
 // one of a map runs AD's reduced world setup first (QC VR_AD_WorldOnDemand: what AD's entities read of AD's world).

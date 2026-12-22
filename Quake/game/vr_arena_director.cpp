@@ -9,6 +9,7 @@
 #include "gview/vr_arena_director.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_misc_a.hpp"
 
 namespace
 {
@@ -47,7 +48,6 @@ constexpr int VR_ARENA_DirDrops = 20693;
 namespace qstr
 {
 constexpr game::StrImm a_boss_is_coming_nl_nl {72341}; // "A BOSS IS COMING\n\n%s\n"
-constexpr game::StrImm ambush_nl_nl_behind_you_nl {72351}; // "AMBUSH!\n\nbehind you\n"
 constexpr game::StrImm arena_budget_director_no_data_arena {72347}; // "arena: budget director: no data/arena_director.txt: the c..."
 constexpr game::StrImm arena_budget_director_on_seed_g {72348}; // "arena: budget director on, seed %g\n"
 constexpr game::StrImm arena_group_g_of_g_foes {72349}; // "arena: group %g of %g foes, next gap %.1f s (x%.2f now), ..."
@@ -235,6 +235,14 @@ float VR_ARENA_DirMask (float n)
 	return mask;
 }
 
+// A wave's plan made ready for arenadirget and arenadirname: one still to come for the players in the game now, the one
+// under way as it was planned (0), whoever has come or gone since.
+void VR_ARENA_DirAsk (float xWave)
+{
+	QCPP_VM ();
+	bi::arenadirplan (xWave, xWave > G->ar_wave ? qc::VR_ARENA_Players () : 0.0f);
+}
+
 // vr_arena_director.qc:127
 void VR_ARENA_DirPlan (float xWave)
 {
@@ -247,8 +255,8 @@ void VR_ARENA_DirPlan (float xWave)
 	G->ar_plan_n = 0.0f;
 	// ar_trickle_n = 0;
 	G->ar_trickle_n = 0.0f;
-	// float n = arenadirplan(xWave);
-	n = bi::arenadirplan (xWave);
+	// float n = arenadirplan(xWave); (for the players in the game now: vr_arena_coop.cpp)
+	n = bi::arenadirplan (xWave, qc::VR_ARENA_Players ());
 	// for(i = 0; i < n && ar_plan_n < AR_PLAN_MAX; i++)
 	i = 0.0f;
 	for (;;)
@@ -329,7 +337,7 @@ game::Str VR_ARENA_DirTheme (float xWave)
 		return qstr::empty;
 	}
 	// arenadirplan(xWave);
-	bi::arenadirplan (xWave);
+	qc::VR_ARENA_DirAsk (xWave);
 	// return arenadirname(0, 0);
 	return bi::arenadirname (0.0f, 0.0f);
 }
@@ -340,9 +348,10 @@ void VR_ARENA_DirWaveStart ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirWaveStart);
 	float ternary, t0;
-	int p;
 	// ar_pool = clamp(cvar_hget(cvarh_vr_arena_alive_cap), 1, AR_PLAN_MAX); // (a safety cap, not the pacing)
-	G->ar_pool = qc::clamp (qbi::cvar_hget (G->cvarh_vr_arena_alive_cap), 1.0f, 40.0f);
+	// (each further player: more of them -- vr_arena_coop.cpp)
+	t0 = qc::clamp (qbi::cvar_hget (G->cvarh_vr_arena_alive_cap), 1.0f, 40.0f);
+	G->ar_pool = qbi::min_ (qc::VR_ARENA_SkillWhole (t0 * qc::VR_ARENA_Crowd (qvr::vr_arena_coop_foes.value)), 40.0f);
 	// ar_burst_left = 0;
 	G->ar_burst_left = 0.0f;
 	// ar_dir_last = time - 1000;
@@ -361,18 +370,9 @@ void VR_ARENA_DirWaveStart ()
 	G->ar_dir_surged = 0.0f;
 	// ar_dir_group_max = 0;
 	G->ar_dir_group_max = 0.0f;
-	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// ar_dir_hp0 = p ? max(1, p.health + 0.5 * p.armorvalue) : 100;
-	if (p)
-	{
-		t0 = qbi::max_ (1.0f, E (p)->health + (0.5f * E (p)->armorvalue));
-		ternary = t0;
-	}
-	else
-	{
-		ternary = 100.0f;
-	}
+	// ar_dir_hp0 = p ? max(1, p.health + 0.5 * p.armorvalue) : 100; (the living player in most need)
+	t0 = qc::VR_ARENA_LowestHealth (0.5f);
+	ternary = t0 > 0.0f ? qbi::max_ (1.0f, t0) : 100.0f;
 	G->ar_dir_hp0 = ternary;
 	// }
 }
@@ -475,8 +475,8 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 	{
 		return G->TRUE_;
 	}
-	// entity p = VR_PlayerAlive();
-	p = qc::VR_PlayerAlive ().ofs ();
+	// (the group's own target)
+	p = qc::VR_ARENA_Target ().ofs ();
 	// if(p == world) { return TRUE; }
 	if (p == G->world.ofs ())
 	{
@@ -668,14 +668,16 @@ float VR_ARENA_DirCadence (float xAlive)
 			ambush = bi::arenadirget (1.0f, 0.0f, G->VR_GRAB_GRENADE_POUCH_) != 0.0f;
 			// string say = "SURGE!\n\nthey come from all sides\n";
 			say = qstr::surge_nl_nl_they_come_from.id ();
-			// if(ambush) { say = "AMBUSH!\n\nbehind you\n"; }
+			// if(ambush) { say = "AMBUSH!\n\nbehind you\n"; } (vr_arena_coop.cpp: behind whom)
+			// VR_ARENA_ShowAll(say, max(1, warn));
 			if (ambush != 0.0f)
 			{
-				say = qstr::ambush_nl_nl_behind_you_nl.id ();
+				qc::VR_ARENA_AmbushSay (qbi::max_ (1.0f, warn));
 			}
-			// VR_ARENA_ShowAll(say, max(1, warn));
-			F (OFS_RETURN) = qbi::max_ (1.0f, warn);
-			qc::VR_ARENA_ShowAll (game::Str (say), F (OFS_RETURN));
+			else
+			{
+				qc::VR_ARENA_ShowAll (game::Str (say), qbi::max_ (1.0f, warn));
+			}
 			// entity p = VR_Player();
 			p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 			// while(p) { sound_pitch(p, CHAN_AUTO, AR_BEEP_GO, 1, ATTN_NONE, 60); p = VR_NextPlayer(p); }
@@ -862,34 +864,13 @@ void VR_ARENA_DirDrops (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DirDrops);
-	float hp, ternary, dom, ternary_77504, n, i, code, what, ternary_77512, t0;
-	int p;
+	float hp, dom, n, i, code, what, ternary_77512, t0;
 	glm::vec3 at;
-	// entity p = VR_Player();
-	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// float hp = p ? clamp(p.health / 100, 0, 1) : 0.5;
-	if (p)
-	{
-		t0 = qc::clamp (E (p)->health / 100.0f, 0.0f, 1.0f);
-		ternary = t0;
-	}
-	else
-	{
-		ternary = 0.5f;
-	}
-	hp = ternary;
-	// float dom = p ? clamp((p.health + 0.5 * p.armorvalue) / max(1, ar_dir_hp0), 0, 1) : 0.5;
-	if (p)
-	{
-		t0 = E (p)->health + (0.5f * E (p)->armorvalue);
-		t0 = qc::clamp (t0 / qbi::max_ (1.0f, G->ar_dir_hp0), 0.0f, 1.0f);
-		ternary_77504 = t0;
-	}
-	else
-	{
-		ternary_77504 = 0.5f;
-	}
-	dom = ternary_77504;
+	// (the living player in most need, by health and by health and armour against the wave's start)
+	t0 = qc::VR_ARENA_LowestHealth (0.0f);
+	hp = t0 > 0.0f ? qc::clamp (t0 / 100.0f, 0.0f, 1.0f) : 0.5f;
+	t0 = qc::VR_ARENA_LowestHealth (0.5f);
+	dom = t0 > 0.0f ? qc::clamp (t0 / qbi::max_ (1.0f, G->ar_dir_hp0), 0.0f, 1.0f) : 0.5f;
 	// float n = arenadirsupply(xWave, ar_dir_threat, hp, dom);
 	n = bi::arenadirsupply (xWave, G->ar_dir_threat, hp, dom);
 	// ar_drop_health = 0;

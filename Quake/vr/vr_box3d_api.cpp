@@ -314,13 +314,6 @@ bool isPinned(int num)
     return toolPinned(num);
 }
 
-int unpinAll()
-{
-    const int n = static_cast<int>(toolRecords.pinned.size());
-    toolRecords.pinned.clear();
-    return n;
-}
-
 bool addToolJoint(int a, int b, ToolJoint kind, const glm::vec3& atA, const glm::vec3& atB, const glm::vec3& axis)
 {
     if (!world || a == b)
@@ -1664,9 +1657,11 @@ void ropeTouchers(const glm::vec3& lo, const glm::vec3& hi, RopeTouchers& out)
     // The props, what the hands carry, the corpses and the chunks (each body once).
     struct Found
     {
-        za::Vector<b3BodyId> bodies;
-        za::Vector<int>      nums;
-    } found;
+        za::Vector<b3BodyId>& bodies;
+        za::Vector<int>&      nums;
+    } found{scratch.ropeBodies, scratch.ropeNums};
+    found.bodies.clear();
+    found.nums.clear();
     b3QueryFilter filter = b3DefaultQueryFilter();
     filter.maskBits      = catProp | catSolid | catHeld | catCorpse | catChunk;
     b3World_OverlapAABB(world->id,

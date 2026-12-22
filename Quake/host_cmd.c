@@ -635,7 +635,7 @@ static void Host_Randmap_f (void)
 		if (i == randlevel)
 		{
 			Con_Printf ("Starting map %s...\n", level->name);
-			Cbuf_AddText (va("map %s\n", level->name));
+			Cbuf_AddText (va("map \"%s\"\n", level->name)); // QVR: quoted: a file name may hold a space or a ';'
 			return;
 		}
 	}
@@ -805,7 +805,7 @@ void Host_ShutdownSave (void)
 
 static void Host_SaveIdle (void)
 {
-	if (save_data.abort.value && sv.lastsave[0])
+	if (save_data.abort.value) // QVR: was only while sv.lastsave was set, and never cleared: a later load's name was forgotten too
 	{
 		sv.lastsave[0] = '\0';
 		if (save_data.abort.value < 0)
@@ -814,15 +814,40 @@ static void Host_SaveIdle (void)
 			Con_Printf ("Save error.%s%s\n", pr_save_error[0] ? " " : "", pr_save_error);
 			pr_save_error[0] = 0;
 		}
+		save_data.abort.value = 0; // QVR: told once
 	}
 }
 
+// The first reason the save stopped, said by Host_SaveIdle (the save thread's: no console here).
+static void Host_SaveFailed (savedata_t *save, const char *why)
+{
+	if (SDL_AtomicCAS (&save->abort, 0, -1))
+		q_strlcpy (pr_save_error, why, sizeof (pr_save_error));
+}
+
+// The whole new save in the old one's place. Windows refuses while another program (or a menu's look at the saves) has
+// the old one open: tried for a second.
+static qboolean Host_ReplaceSave (const savedata_t *save)
+{
+	int tries;
+	for (tries = 0; Sys_ReplaceFile (save->temp, save->path) != 0; tries++)
+	{
+		if (tries == 20)
+			return false;
+		SDL_Delay (50);
+	}
+	return true;
+}
+
+// Written beside the save it replaces (save->temp) and swapped in only once whole: a crash, a power cut, a full disk or
+// an abort leaves the save before it as it was.
 static void Host_WriteSnapshot (void)
 {
 	savedata_t *save = &save_data;
 	edict_t *ed;
 	int i;
 	qboolean abort = false;
+	qboolean written;
 
 	PR_SwitchQCVM (&sv.qcvm);
 	SaveData_WriteHeader (save);
@@ -836,14 +861,26 @@ static void Host_WriteSnapshot (void)
 		ED_Write (save, ed);
 		fflush (save->file);
 	}
+	if (SDL_AtomicGet (&save->abort)) // (the last edict's too)
+		abort = true;
 	if (!abort)
 		fprintf (save->file, "// %d edicts\n", save->num_edicts);
 	PR_SwitchQCVM (NULL);
 
-	fclose (save->file);
+	written = !abort && fflush (save->file) == 0 && !ferror (save->file); // (ferror: any write before it that failed)
+	if (written)
+		(void) VR_SyncFile (save->file); // (a disk that can't be told to is no reason to refuse the save)
+	if (fclose (save->file) != 0)
+		written = false;
 	save->file = NULL;
-	if (abort)
-		Sys_remove (save->path);
+	if (!written)
+	{
+		if (!abort)
+			Host_SaveFailed (save, "It could not be written (a full disk?): the save before it was kept.");
+		Sys_remove (save->temp);
+	}
+	else if (!Host_ReplaceSave (save))
+		Host_SaveFailed (save, "The save before it could not be replaced and was kept: the new one is beside it (.sav.tmp).");
 }
 
 static void Host_InitSaveThread (void)
@@ -957,7 +994,6 @@ static void Host_SavegameRun (void)
 		Host_WaitForSaveThread (); // QVR: wait for the previous snapshot
 		VR_AutosaveRotate (name);
 	}
-	VR_AddonOnSave (name); // QVR: <save>.addon names the map package it was made in
 	// QVR END
 
 	// second argument, if present, indicates whether or not text should be printed to the notification area
@@ -972,14 +1008,26 @@ static void Host_SavegameRun (void)
 		Host_WaitForSaveThread (); // QVR: wait for the previous snapshot
 	}
 
-	f = Sys_fopen (name, "w");
+	// QVR BEGIN: the main thread alone prepares the next snapshot; written beside the save, which is replaced once the new
+	// one is whole (Host_WriteSnapshot)
+	Host_WaitForSaveThread ();
+	Host_SaveIdle (); // (the one before failed: said now, before this one's result takes its place)
+	if (save_data.file) // (a Host_Error between a save's opening and its writing)
+	{
+		fclose (save_data.file);
+		save_data.file = NULL;
+	}
+
+	f = NULL;
+	if ((size_t) q_snprintf (save_data.temp, sizeof (save_data.temp), "%s.tmp", name) < sizeof (save_data.temp))
+		f = Sys_fopen (save_data.temp, "w");
 	if (!f)
 	{
 		Con_Printf ("ERROR: couldn't open.\n");
 		return;
 	}
-
-	Host_WaitForSaveThread (); // QVR: the main thread alone prepares the next snapshot
+	VR_AddonOnSave (name); // <save>.addon names the map package it was made in
+	// QVR END
 
 	q_strlcpy (save_data.path, name, sizeof (save_data.path));
 	save_data.file = f;
@@ -993,7 +1041,7 @@ static void Host_SavegameRun (void)
 	SaveData_Fill (&save_data);
 	PR_SwitchQCVM (NULL);
 
-	SaveQueue_Submit (); // QVR: publish the complete snapshot
+	SaveQueue_Submit (save_data.path); // QVR: publish the complete snapshot
 
 	q_strlcpy (sv.lastsave, relname, sizeof (sv.lastsave));
 	COM_StripExtension (sv.lastsave, relname, sizeof (relname));
@@ -1060,6 +1108,7 @@ static void Host_Loadgame_f (void)
 	// QVR BEGIN: a save still being written in the background (a load right after a save) is finished first: read half
 	// written, it fails with "ED_ParseEntity: EOF without closing brace" (collectfx_test.sh's batched case found it)
 	Host_WaitForSaveThread ();
+	Host_SaveIdle (); // (had it failed: said now, and not taken for this load's failure)
 	// QVR END
 
 	q_snprintf (name, sizeof(name), "%s/%s", com_gamedir, relname);
@@ -1128,6 +1177,9 @@ static void Host_Loadgame_f (void)
 			if (!Modlist_IsInstalled (com_token))
 			{
 				Con_Printf ("ERROR: mod \"%s\" is not installed.\n", com_token);
+				VR_HeapFree (start); // QVR: the text freed and the plaque taken down, as by the other refusals
+				start = NULL;
+				if (local) local->endLoading (); // QVR: local plaque
 				return;
 			}
 			COM_SwitchGame (com_token);

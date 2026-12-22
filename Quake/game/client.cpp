@@ -4,6 +4,7 @@
 #include "vr/vr_host_status.h"
 #include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "decls/vr_arena.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/dwell.h"
@@ -31,6 +32,7 @@
 #include "gview/client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_mpwpnhands.h"
 
 namespace
@@ -335,7 +337,6 @@ constexpr game::StrImm was_smashed_by {56676}; // " was smashed by "
 constexpr game::StrImm was_squished_nl {56669}; // " was squished\n"
 constexpr game::StrImm was_swatted_by_a_vore_nl {56662}; // " was swatted by a Vore\n"
 constexpr game::StrImm was_telefragged_by {56629}; // " was telefragged by "
-constexpr game::StrImm waterjump_climbed_out_by_hand_g {56570}; // "waterjump: climbed out by hand %g, the top %.1f above the..."
 constexpr game::StrImm waterjump_out_of_the_water_at {56569}; // "waterjump: out of the water at %v\n"
 constexpr game::StrImm you_have_suicided_too_much_already {56538}; // "You have suicided too much already.\n"
 } // namespace qstr
@@ -2658,6 +2659,11 @@ void respawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::respawn);
 	float t0;
+	// (a co-op arena: down until the wave is cleared -- vr_arena_coop.cpp)
+	if (qc::VR_ARENA_StaysDown (game::self ()) != 0.0f)
+	{
+		return;
+	}
 	// if(VR_Checkpoint_Respawn())
 	t0 = qc::VR_Checkpoint_Respawn () != 0.0f;
 	if (QI (t0))
@@ -2795,6 +2801,8 @@ void ClientKill ()
 	// bprint(self.netname);
 	// bprint(" suicides\n");
 	game::bprint (E (G->self)->netname, qstr::suicides_nl);
+	// (QVR: respawn below follows at once, so PlayerPostThink never sees him dead: what the hands carried drops here)
+	qc::VR_Carry_Dead (game::self ());
 	// set_suicide_frame();
 	qc::set_suicide_frame (game::self ());
 	// self.modelindex = modelindex_player;
@@ -2814,7 +2822,8 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 	float t1;
 	int thing, t0;
 	// entity thing = findradius(org, 64);
-	thing = bi::findradius (org, 64.0f).ofs ();
+	RadiusList inRange (org, 64.0f);
+	thing = inRange.next ();
 	// while(thing)
 	for (;;)
 	{
@@ -2839,7 +2848,7 @@ float VR_DMPlaceBlocked (Ent self, glm::vec3 org)
 			return G->TRUE_;
 		}
 		// thing = thing.chain;
-		thing = E (thing)->chain.ofs ();
+		thing = inRange.next ();
 	}
 	// }
 	// return FALSE;
@@ -3546,6 +3555,9 @@ void PutClientInServer ()
 	game::self ().set (&qfields::vr_spawn_wait, 0.0f);
 	// VR_FlatDual_Clear(); // QVR: a dual reload cut short by death dropped (vr_flatdualreload.qc)
 	qc::VR_FlatDual_Clear (game::self ());
+	// (the weapon the flat toolgun (F7) kept as he died: forgotten, else VR_FlatToolgun_Guard put it in a holster now)
+	game::self ().set (&qfields::vr_flattg_on, 0.0f);
+	game::self ().set (&qfields::vr_flattg_inst, G->world);
 	// self.classname = "player";
 	game::self ().set (&qfields::classname, qstr::player);
 	// self.health = 100;
@@ -3778,6 +3790,8 @@ void PutClientInServer ()
 	qc::SpawnAllAmmoBoxWeapons (G->self);
 	// CU_PlayerSpawnedAt(spot); // Copper's rules: its spawn point's targets (vr_copper_bridge.qc)
 	qc::CU_PlayerSpawnedAt (game::self (), Ent (spot));
+	// (a co-op arena's run under way: with their fists, as it began -- vr_arena_coop.cpp)
+	qc::VR_ARENA_PlayerIn (game::self ());
 	// };
 }
 
@@ -6624,7 +6638,8 @@ Ent VR_Headbutt_TargetNow (Ent self, glm::vec3 xHead, glm::vec3 xDir)
 	// float bestDist = 99999;
 	bestDist = 99999.0f;
 	// entity e = findradius(xHead + xDir * 14, 30);
-	e = bi::findradius (xHead + (xDir * 14.0f), 30.0f).ofs ();
+	RadiusList inRange (xHead + (xDir * 14.0f), 30.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -6678,7 +6693,7 @@ Ent VR_Headbutt_TargetNow (Ent self, glm::vec3 xHead, glm::vec3 xDir)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// return best;

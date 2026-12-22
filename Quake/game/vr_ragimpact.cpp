@@ -14,6 +14,7 @@
 #include "gview/vr_ragimpact.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -1573,7 +1574,8 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 	// float bestPiece = -1;
 	bestPiece = -1.0f;
 	// for(entity m = findradius(feet, 128); m != world; m = m.chain)
-	m = bi::findradius (feet, 128.0f).ofs ();
+	RadiusList inRange (feet, 128.0f);
+	m = inRange.next ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1692,7 +1694,7 @@ float VR_RagImpact_Crush (Ent p, float xSpeed, float xOnGround)
 				// }
 			}
 		}
-		m = E (m)->chain.ofs ();
+		m = inRange.next ();
 	}
 	// if(best == world)
 	if (best == G->world.ofs ())

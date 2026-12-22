@@ -11,6 +11,7 @@
 #include "gview/vr_burning.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_dynamite.h"
 #include "vr_dmgflags.h"
 
@@ -1741,7 +1742,8 @@ void VR_Burn_CrateCatch (Ent xFire)
 	// vector mid = (v.absmin + v.absmax) * 0.5;
 	mid = (E (v)->absmin + E (v)->absmax) * 0.5f;
 	// entity e = findradius(mid, 128);
-	e = bi::findradius (mid, 128.0f).ofs ();
+	RadiusList inRange (mid, 128.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -1813,7 +1815,7 @@ void VR_Burn_CrateCatch (Ent xFire)
 			qc::VR_Burn_Ignite (Ent (e), E (xFire)->owner, at, at - mid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// };
@@ -2721,7 +2723,8 @@ void VR_Burn_TorchTouch (Ent t, glm::vec3 xHead, Ent xBy)
 		return;
 	}
 	// entity e = findradius(xHead, 96);
-	e = bi::findradius (xHead, 96.0f).ofs ();
+	RadiusList inRange (xHead, 96.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -2754,7 +2757,7 @@ void VR_Burn_TorchTouch (Ent t, glm::vec3 xHead, Ent xBy)
 			qc::VR_Burn_Ignite (Ent (e), Ent (ternary), xHead, E (t)->velocity, G->TRUE_);
 		}
 		// e = e.chain;
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// };

@@ -22,6 +22,7 @@
 #include "gview/vr_impulse_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -1238,7 +1239,8 @@ float VR_TestImpulse ()
 		// float lobberDist = 4000;
 		lobberDist = 4000.0f;
 		// for(entity near = findradius(self.origin, 4000); near; near = near.chain)
-		near_ = bi::findradius (E (G->self)->origin, 4000.0f).ofs ();
+		RadiusList inRange (E (G->self)->origin, 4000.0f);
+		near_ = inRange.next ();
 		for (;;)
 		{
 			frame.loop ();
@@ -1275,7 +1277,7 @@ float VR_TestImpulse ()
 				lobberDist = qbi::vlen (E (near_)->origin - E (G->self)->origin);
 			}
 			// }
-			near_ = E (near_)->chain.ofs ();
+			near_ = inRange.next ();
 		}
 		// if(lobber != world)
 		if (lobber != G->world.ofs ())

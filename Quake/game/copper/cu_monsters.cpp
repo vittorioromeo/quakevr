@@ -7,6 +7,7 @@
 #include "gview/copper/cu_monsters.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr_radiuslist.h"
 
 namespace
 {
@@ -357,7 +358,8 @@ Ent cu_find_touching (Ent self, float cu_onlymonsters)
 	int cu_head;
 	// entity cu_head = findradius(cu_BoundsCenter(self), self.size_z + 64);
 	QSETV (OFS_RETURN, qc::cu_BoundsCenter (self));
-	cu_head = bi::findradius (QV (OFS_RETURN), self->size.z + 64.0f).ofs ();
+	RadiusList inRange (QV (OFS_RETURN), self->size.z + 64.0f);
+	cu_head = inRange.next ();
 	// while (cu_head != world)
 	for (;;)
 	{
@@ -393,7 +395,7 @@ Ent cu_find_touching (Ent self, float cu_onlymonsters)
 		if (!(t0 || t1))
 			break;
 		// cu_head = cu_head.chain;
-		cu_head = E (cu_head)->chain.ofs ();
+		cu_head = inRange.next ();
 	}
 	// else return cu_head;
 	return Ent (cu_head);

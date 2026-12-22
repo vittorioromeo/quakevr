@@ -12,6 +12,7 @@
 #include "gview/hip_items.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -426,7 +427,8 @@ void spikemine_Home (Ent self)
 		// cur_dist = 2000;
 		cur_dist = 2000.0f;
 		// head = findradius(self.origin, 2000);
-		head = bi::findradius (self->origin, 2000.0f).ofs ();
+		RadiusList inRange (self->origin, 2000.0f);
+		head = inRange.next ();
 		// while(head)
 		for (;;)
 		{
@@ -463,7 +465,7 @@ void spikemine_Home (Ent self)
 					// head = head.chain;
 				}
 			}
-			head = E (head)->chain.ofs ();
+			head = inRange.next ();
 		}
 		// }
 		// if(selected != world)
@@ -1087,7 +1089,8 @@ void trap_tesla_scan (Ent self)
 	// tesla_numtargets = 0;
 	G->tesla_numtargets = 0.0f;
 	// entity head = findradius(self.origin, self.distance);
-	head = bi::findradius (self->origin, self->distance).ofs ();
+	RadiusList inRange (self->origin, self->distance);
+	head = inRange.next ();
 	// while(head)
 	for (;;)
 	{
@@ -1146,7 +1149,7 @@ void trap_tesla_scan (Ent self)
 				// head = head.chain;
 			}
 		}
-		head = E (head)->chain.ofs ();
+		head = inRange.next ();
 	}
 	// }
 	// };

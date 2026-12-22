@@ -57,7 +57,6 @@ struct Stats
     double p95{0.0};
     double p99{0.0};
     double max{0.0};
-    double mean{0.0};
     double perSecond{0.0}; // ms per second of sound painted (the load)
 };
 [[nodiscard]] Stats     stats(int stage, int rate);

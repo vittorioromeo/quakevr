@@ -105,6 +105,7 @@
 #include "vr_seat_ctx.hpp"
 #include "vr_revspin.hpp"
 #include "vr_flatplay.hpp"
+#include "vr_flat_motion.hpp"
 #include "vr_flycam.hpp"
 #include "vr_geom.hpp"
 #include "vr_handpose.hpp"
@@ -128,7 +129,6 @@
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
-#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -140,6 +140,8 @@ namespace qvr::flatsight
 
 namespace
 {
+
+using flatplay::ease;
 
 // The state for the session (no function-local statics: CODE_STYLE.md).
 struct Sight
@@ -524,11 +526,6 @@ constexpr float sightTiltDownFrom = 0.5f; // sighted, the tilt fades out looking
 constexpr float sightTiltDownTo = 0.766f; // ... to none by 50
 constexpr float floorProneFrom = 0.5f; // lying down past this share, the floor counts for the gun (vr_flat_prone_floor)
 constexpr float floorMarginMax = 6.f;  // vr_flat_prone_floor_margin's range (units)
-
-[[nodiscard]] float ease(float k, float dt)
-{
-    return dt > 0.f ? 1.f - za::exp(-k * dt) : 1.f;
-}
 
 // Lying down (vr_flat_prone_floor), the floor is a wall to the gun: looking down, the gun's end in it showed (standing,
 // it is hidden there; lying down the eye is a hand's width over it). The tilt lays the gun flush on it, the room takes

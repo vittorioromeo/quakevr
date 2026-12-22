@@ -70,8 +70,8 @@ struct RainState
     GLuint  marks[2]{};
     bool    marked{false};
     double  askedAt{-10.0};
-    float   inside{0.f}; // 0 in the open .. 1 under a roof (softly)
-    int     insideFrame{-1};
+    float   inside[MAX_SPLITSEATS]{}; // each seat's eye: 0 in the open .. 1 under a roof (softly)
+    int     insideFrame[MAX_SPLITSEATS]{-1, -1, -1, -1};
     double  gpuMs{0.0};
     float   ripplesOwed{0.f};
     za::U32 rippleSeed{1u};
@@ -169,15 +169,15 @@ struct Blown
 // Whether a roof is over the eye, coming and going over a third of a second.
 [[nodiscard]] float insideNow(const glm::vec3& eye)
 {
-    if (rainState.insideFrame != host_framecount)
+    const int seat   = CL_SeatIndex();
+    float&    inside = rainState.inside[seat];
+    if (rainState.insideFrame[seat] != host_framecount)
     {
-        const float step      = za::clamp(static_cast<float>(host_frametime) * 3.f, 0.f, 1.f);
-        rainState.insideFrame = host_framecount;
-        rainState.inside = za::clamp(rainState.inside + (rainmap::rainsAt(eye) || rainmap::underBoughs(eye) ? -step : step),
-                                     0.f,
-                                     1.f);
+        const float step            = za::clamp(static_cast<float>(host_frametime) * 3.f, 0.f, 1.f);
+        rainState.insideFrame[seat] = host_framecount;
+        inside = za::clamp(inside + (rainmap::rainsAt(eye) || rainmap::underBoughs(eye) ? -step : step), 0.f, 1.f);
     }
-    return rainState.inside;
+    return inside;
 }
 
 int setLights(const glm::vec3& eye)

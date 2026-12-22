@@ -288,7 +288,6 @@ struct Stats
     float   bladeSpeed{0.f}; // the fastest since cleared
     float   bladeLen{0.f};
     bool    bladeHeld{false};
-    za::U32 shotTears{0};  // webs torn by a hitscan shot's line (shotLine), since the map
     za::U32 moverTears{0}; // webs torn at once by a fast mover (a nail, a rocket, a flying gib), since the map
     double  buildMs{0.0};
     double  frameMs{0.0}; // the last frame's CPU (tears, burns, the vertices)
@@ -2446,7 +2445,7 @@ void fireInfo_f()
 }
 
 // burncost: vr_amb_webs_burn_nearest all [radius 600]: every whole web that near the view set on fire where it is
-// nearest the view (the cost runs' "many webs alight": review/burncost/bench.sh). The count.
+// nearest the view (the cost runs' "many webs alight": qvr-kit/review/repo_review/burncost/bench.sh). The count.
 int burnAround(const glm::vec3& view, const float radius)
 {
     int n = 0;
@@ -3237,18 +3236,12 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
         tear(w, q, dir, SHOT_RADIUS);
         ++n;
     }
-    st.stats.shotTears += static_cast<za::U32>(n);
     return n;
 }
 
 burnfx::SeatDraw seatDraw(const SeatCtx& ctx)
 {
     return seatDraws.get(ctx);
-}
-
-int burnNear(const glm::vec3& view, const float radius)
-{
-    return burnAround(view, radius);
 }
 
 void touchFlame(const glm::vec3& at, float radius)

@@ -158,8 +158,7 @@ void M_Menu_Main_f (void);
 		void M_Menu_Keys_f (void);
 		void M_Menu_Video_f (void);
 		void M_Menu_Gamepad_f (void);
-	void M_Menu_Mods_f (void);
-		void M_Menu_ModInfo_f (const filelist_item_t *item);
+	// QVR: was the Mods screen's
 	void M_Menu_Help_f (void);
 	void M_Menu_Quit_f (void);
 
@@ -180,8 +179,7 @@ void M_Main_Draw (void);
 		void M_Keys_Draw (void);
 		//void M_Video_Draw (void);
 		//void M_Gamepad_Draw (void);
-	void M_Mods_Draw (void);
-		void M_ModInfo_Draw (void);
+	// QVR: was the Mods screen's
 	void M_Help_Draw (void);
 	void M_Quit_Draw (void);
 
@@ -202,8 +200,7 @@ void M_Main_Key (int key);
 		void M_Keys_Key (int key);
 		//void M_Video_Key (int key);
 		//void M_Gamepad_Key (int key);
-	void M_Mods_Key (int key);
-		void M_ModInfo_Key (int key);
+	// QVR: was the Mods screen's
 	void M_Help_Key (int key);
 	void M_Quit_Key (int key);
 
@@ -224,7 +221,7 @@ void M_Main_Mousemove (float cx, float cy);
 		void M_Keys_Mousemove (float cx, float cy);
 		//void M_Video_Mousemove (float cx, float cy);
 		//void M_Gamepad_Mousemove (float cx, float cy);
-	void M_Mods_Mousemove (float cx, float cy);
+	// QVR: was the Mods screen's
 	//void M_Help_Mousemove (float cx, float cy);
 	//void M_Quit_Mousemove (float cx, float cy);
 
@@ -1405,6 +1402,10 @@ void M_ScanSaves (void)
 		strcpy (m_filenames[i], "--- UNUSED SLOT ---");
 		loadable[i] = false;
 		q_snprintf (path, sizeof(path), "%s/s%i.sav", com_gamedir, i); // QVR: path (name reads the save's title below; VR_SaveMenuLabel)
+		// QVR BEGIN: just saved: its own title, not the save's before it
+		if (Host_IsSavingTo (path))
+			Host_WaitForSaveThread ();
+		// QVR END
 		f = Sys_fopen (path, "r");
 		if (!f) {
 			continue;
@@ -6861,7 +6862,7 @@ void M_GameOptions_Key (int key)
 			Cbuf_AddText ( va ("maxplayers %u\n", maxplayers) );
 			SCR_BeginLoadingPlaque ();
 
-			Cbuf_AddText (va ("map %s\n", M_GameOptions_MapName ())); // QVR (splitmenu3): an episode's level or a map chosen from the list
+			Cbuf_AddText (va ("map \"%s\"\n", M_GameOptions_MapName ())); // QVR (splitmenu3): an episode's level or a map chosen from the list
 
 			return;
 		}

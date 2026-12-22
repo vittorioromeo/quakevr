@@ -454,10 +454,9 @@ void chestShare(int ent, const ragdoll::Rig& rig, const agarms::Spec& spec, cons
     const glm::vec3 sideAx = posed[chest].rot * glm::vec3{0.f, 1.f, 0.f};
     const auto      turnOf = [&](float yaw, float pitch)
     { return glm::angleAxis(glm::radians(yaw), upAx) * glm::angleAxis(glm::radians(pitch), sideAx); };
-    const auto cost = [&](float yaw, float pitch)
+    const auto cost = [&](float yaw, float pitch, const glm::quat& q)
     {
-        const glm::quat q = turnOf(yaw, pitch);
-        float           c = chestCost * (yaw * yaw + pitch * pitch) / (most * most);
+        float c = chestCost * (yaw * yaw + pitch * pitch) / (most * most);
         for (int s = 0; s < 2; s++)
         {
             const float e = za::max(0.f, glm::length(grip[s] - (J + q * (sh[s] - J))) - reach[s]) / reach[s];
@@ -465,19 +464,31 @@ void chestShare(int ent, const ragdoll::Rig& rig, const agarms::Spec& spec, cons
         }
         return c;
     };
-    glm::vec2 want{0.f};
-    float     best = cost(0.f, 0.f);
-    for (int i = -chestSteps; i <= chestSteps; i++)
+    glm::vec2     want{0.f};
+    float         best  = cost(0.f, 0.f, turnOf(0.f, 0.f));
+    constexpr int tries = 2 * chestSteps + 1;
+    if (best > 1e-6f) // (else both grips within reach: no turn costs less than nothing)
     {
-        for (int k = -chestSteps; k <= chestSteps; k++)
+        // (turnOf's halves, each made once: the search is every two-handed humanoid's, every frame)
+        glm::quat yaws[tries], pitches[tries];
+        for (int i = 0; i < tries; i++)
         {
-            const float yaw   = most * static_cast<float>(i) / chestSteps,
-                        pitch = chestPitch * most * static_cast<float>(k) / chestSteps;
-            const float c     = cost(yaw, pitch);
-            if (c < best - 1e-6f)
+            const float at = static_cast<float>(i - chestSteps);
+            yaws[i]        = glm::angleAxis(glm::radians(most * at / chestSteps), upAx);
+            pitches[i]     = glm::angleAxis(glm::radians(chestPitch * most * at / chestSteps), sideAx);
+        }
+        for (int i = 0; i < tries; i++)
+        {
+            for (int k = 0; k < tries; k++)
             {
-                best = c;
-                want = glm::vec2{yaw, pitch};
+                const float yaw   = most * static_cast<float>(i - chestSteps) / chestSteps,
+                            pitch = chestPitch * most * static_cast<float>(k - chestSteps) / chestSteps;
+                const float c     = cost(yaw, pitch, yaws[i] * pitches[k]);
+                if (c < best - 1e-6f)
+                {
+                    best = c;
+                    want = glm::vec2{yaw, pitch};
+                }
             }
         }
     }
@@ -968,7 +979,7 @@ bool relinkSkinnedBegin(const ArmPose&    s,
     w.secondPoint    = secondPoint;
     if (!agarms::lodReuse(e, hdr, *rig, spec, posed, kicked ? kick : nullptr, t, exact, placed))
     {
-        // (vr_agarms_jobs: queued, solved on the job threads with the frame's others, taken in relinkSkinnedEnd)
+        // (the arms' jobs: queued, solved on the job threads with the frame's others, taken in relinkSkinnedEnd)
         if (batch && (w.ticket = agarms::batchQueue(e, hdr, *rig, spec, posed, kicked ? kick : nullptr, t)) >= 0)
         {
             return true;

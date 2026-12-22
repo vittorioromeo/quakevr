@@ -32,8 +32,7 @@ struct qgv_vr_armedgrunt_lod_test
 	float cvarh_vr_agrunt_pose_lod; // 1674
 	float cvarh_vr_agrunt_pose_lod_frames; // 1675
 	float cvarh_vr_agrunt_pose_lod_near; // 1676
-	int _1677[105];
-	float cvarh_vr_agrunt_think_lod; // 1782
+	int _1677[106];
 	float cvarh_vr_agrunt_think_lod_frames; // 1783
 	int _1784[1970];
 	float cvarh_vr_worn_backpack_lod_near; // 3754

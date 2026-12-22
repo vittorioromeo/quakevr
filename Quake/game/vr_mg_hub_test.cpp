@@ -11,6 +11,7 @@
 #include "gview/vr_mg_hub_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 #ifdef QVR_TESTS
 
@@ -1224,7 +1225,8 @@ void MG1_H_Route (float request)
 					if (request == 37.0f)
 					{
 						// entity m = findradius(p.origin, 500);
-						m = bi::findradius (E (p)->origin, 500.0f).ofs ();
+						RadiusList inRange (E (p)->origin, 500.0f);
+						m = inRange.next ();
 						// while(m) {
 						for (;;)
 						{
@@ -1243,7 +1245,7 @@ void MG1_H_Route (float request)
 								                         E (m)->frame));
 							}
 							// m = m.chain;
-							m = E (m)->chain.ofs ();
+							m = inRange.next ();
 						}
 						// }
 					}

@@ -37,6 +37,9 @@ namespace qvr::serverrules
 // A reason a rule-setting button is locked here (a remote server's rules govern), or nullptr: it works.
 [[nodiscard]] const char* lockedBecause();
 
+// Whether `s` is a finite number and nothing else (what a server sends, checked).
+[[nodiscard]] bool isFiniteNumber(const char* s);
+
 // Server: every rule off its default into a joining client's spawn state.
 void serverWriteAll(struct sizebuf_s* msg);
 

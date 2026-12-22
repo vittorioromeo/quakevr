@@ -156,17 +156,42 @@ extern za::FastNonCryptoRng rng;
     return {0.f, 0.f, -sv_gravity.value * mult};
 }
 
+// `count` particles times vr_particle_mult, a whole number. Below 1 (the Standalone presets' 0.6) it is that share of
+// what 1 makes, the rest left to chance: one particle is made in 60% of the calls, not never.
+[[nodiscard]] inline int multiplied(float count)
+{
+    const float mult = za::max(0.f, vr_particle_mult.value);
+    if (mult >= 1.f)
+    {
+        return static_cast<int>(count * mult);
+    }
+    const float share = za::floor(count) * mult;
+    const int   whole = static_cast<int>(share);
+    const float rest  = share - static_cast<float>(whole);
+    return whole + (rest > 0.f && vrand::range(rng, 0.f, 1.f) < rest ? 1 : 0);
+}
+
 // Makes `count` particles (times vr_particle_mult), each set up by `f(p)`.
 template <typename F>
 inline void make(float count, F&& f, bool multiply = true)
 {
-    const int n = static_cast<int>(count * (multiply ? za::max(0.f, vr_particle_mult.value) : 1.f));
+    const int n = multiply ? multiplied(count) : static_cast<int>(count);
     for (int i = 0; i < n && pool.size() < maxParticles; i++)
     {
         Particle p;
         p.angle = rndAngle();
         f(p, i);
         pool.pushBack(p);
+    }
+}
+
+// The one particle an effect is seen by (a flash, a splash's ring): made whatever vr_particle_mult is, but 0.
+template <typename F>
+inline void makeOne(F&& f)
+{
+    if (vr_particle_mult.value > 0.f)
+    {
+        make(1.f, f, false);
     }
 }
 

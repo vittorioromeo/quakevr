@@ -26,6 +26,7 @@
 #include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 #include "vr_flatlighter.h"
 
 namespace
@@ -41,6 +42,7 @@ constexpr int carry_offset_x = 1097;
 constexpr int carry_offset_y = 1098;
 constexpr int carry_offset_z = 1099;
 constexpr int vr_spin = 351;
+constexpr int vr_gib = 554;
 constexpr int vr_throw_self = 683;
 constexpr int vr_letgo_fall = 685;
 constexpr int carry_teleported = 1108;
@@ -94,7 +96,6 @@ constexpr int VR_Carry_Start = 1022;
 constexpr int VR_Carry_Regrip = 1023;
 constexpr int VR_Thrown_Mass = 1024;
 constexpr int VR_Thrown_Lenient = 1025;
-constexpr int VR_Thrown_Own = 1026;
 constexpr int VR_Thrown_HitSpeed = 1027;
 constexpr int VR_Thrown_HeavyMult = 1028;
 constexpr int VR_Thrown_2hMult = 1029;
@@ -2467,21 +2468,6 @@ float VR_Thrown_Lenient (Ent e)
 	const FnFrame frame (fnum::VR_Thrown_Lenient);
 	// return throwweight(0, VR_Thrown_Mass(e));
 	return bi::throwweight (0.0f, qc::VR_Thrown_Mass (e));
-}
-
-// vr_carry.qc:947
-float VR_Thrown_Own (Ent e, Str xKey)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_Thrown_Own);
-	// if(e.classname == "thrown_weapon")
-	if (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon))
-	{
-		// return weaponvalue(e.model, xKey);
-		return bi::weaponvalue (E (e)->model, xKey);
-	}
-	// return 1;
-	return 1.0f;
 }
 
 // vr_carry.qc:958
@@ -8435,7 +8421,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 		// float near = 1000000;
 		near_ = 1000000.0f;
 		// for(entity s = nextent(world); s; s = nextent(s))
-		s = bi::nextent (G->world).ofs ();
+		s = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -8481,7 +8467,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 				                                         (E (G->self)->offhandpos * t2)));
 			}
 			// }
-			s = bi::nextent (Ent (s)).ofs ();
+			s = bi::findflags (Ent (s), fld::vr_gib, 1.0f).ofs ();
 		}
 		// skewered = g != world;
 		skewered = g_ != G->world.ofs ();
@@ -8610,7 +8596,8 @@ void VR_Gib_HeldFrameHand (float xHand)
 	}
 	mid = E (g_)->origin + ((E (g_)->mins + E (g_)->maxs) * 0.5f);
 	// entity e = findradius(mid, 96);
-	e = bi::findradius (mid, 96.0f).ofs ();
+	RadiusList inRange (mid, 96.0f);
+	e = inRange.next ();
 	// while(e)
 	for (;;)
 	{
@@ -8693,7 +8680,7 @@ void VR_Gib_HeldFrameHand (float xHand)
 			}
 			// e = e.chain;
 		}
-		e = E (e)->chain.ofs ();
+		e = inRange.next ();
 	}
 	// }
 	// };
@@ -8965,11 +8952,6 @@ void VR_Thrown_Lenient ()
 {
 	float* const qg = qcvm->globals;
 	F (OFS_RETURN) = qc::VR_Thrown_Lenient (Ent (I (OFS_PARM0)));
-}
-void VR_Thrown_Own ()
-{
-	float* const qg = qcvm->globals;
-	F (OFS_RETURN) = qc::VR_Thrown_Own (Ent (I (OFS_PARM0)), Str (I (OFS_PARM1)));
 }
 void VR_Thrown_HitSpeed ()
 {

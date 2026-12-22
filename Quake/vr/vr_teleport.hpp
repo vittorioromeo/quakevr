@@ -33,7 +33,6 @@ struct Status
     bool      valid{false};
     glm::vec3 impact{0.f};
     int       sent{0};
-    bool      snapped{false}; // (valid) the spot aimed at snapped to the nearest one he can stand on (teleport2)
 };
 [[nodiscard]] Status status();
 

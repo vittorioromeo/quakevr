@@ -283,9 +283,4 @@ bool armedVertices(int num, bool normals, const za::Vector<glm::vec3>*& pos, con
 }
 } // namespace
 
-const char* sourceName(Source s)
-{
-    return s == Source::Ragdoll ? "ragdoll" : s == Source::Live ? "live" : "none";
-}
-
 } // namespace qvr::drawnpose

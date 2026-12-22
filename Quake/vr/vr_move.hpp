@@ -168,7 +168,6 @@ void                      writeDrawnLamp(sizebuf_t* buf, const VrDrawnLamp& l, c
 // client -- each client places its holstered weapons and sheaths on its body as drawn (mpavatar.cpp, solveBotGear).
 struct VrDrawnGear
 {
-    static constexpr int     sheaths = 6; // (indices 0..5: body::Holster's; the shoulders' have none)
     static constexpr int     gadget = 6, strap = 7, pouch = 9, ammoPouch = 10;
     static constexpr int     count    = 11;
     static constexpr za::U16 solveBit = 0x8000; // in `shown`: a bot's, placed by each client

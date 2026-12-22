@@ -789,7 +789,12 @@ void endFrame(float dt)
     }
     const float in = za::max(0.001f, vr_drill_shake_in.value), out = za::max(0.001f, vr_drill_shake_out.value);
     auto&       hands = local().hands;
-    const bool  last  = seat::current().index + 1 == seat::inPlay();
+    // (the other players' grinds, shared: once, in the last seat's; a seat that left can leave a gap before it)
+    bool last = true;
+    for (int i = seat::current().index + 1; i < seat::maxSeats; i++)
+    {
+        last = last && !seat::plays(i);
+    }
     for (int key = 0; key < (last ? maxGrinders : 2); key++)
     {
         Grind& s = key < 2 ? hands[key] : remote[key - 2];

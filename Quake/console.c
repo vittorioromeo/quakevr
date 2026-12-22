@@ -1035,6 +1035,13 @@ static void Con_Dump_f (void)
 	char	name[MAX_OSPATH];
 
 	q_strlcpy (relname, Cmd_Argc () >= 2 ? Cmd_Argv (1) : "condump.txt", sizeof (relname));
+	// QVR BEGIN: never outside the game folder (as save and load)
+	if (strstr (relname, ".."))
+	{
+		Con_Printf ("Relative pathnames are not allowed.\n");
+		return;
+	}
+	// QVR END
 	COM_AddExtension (relname, ".txt", sizeof (relname));
 	q_snprintf (name, sizeof(name), "%s/%s", com_gamedir, relname);
 	f = Sys_fopen (name, "w");

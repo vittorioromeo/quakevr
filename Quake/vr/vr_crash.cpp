@@ -10,7 +10,14 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "vr_api_runtime.h"
+#include "vr_api_fs.h"
+#include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memset.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strrchr.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 
 // vr_zancle.cpp: Zancle's failed asserts (ZA_ASSERT) reported as a Quake error (za::setAssertHandler).
@@ -24,13 +31,6 @@ extern "C" void VR_InstallZancleAssertHandler(void);
 #if defined(__has_include)
     #if __has_include("qvr_buildver.h")
         #include "qvr_buildver.h"
-        #include "vr_api_runtime.h"
-        #include "vr_api_fs.h"
-        #include "Zancle/Base/Memcpy.hpp"
-        #include "Zancle/Base/Memset.hpp"
-        #include "Zancle/Base/SizeT.hpp"
-        #include "Zancle/Base/Strlen.hpp"
-        #include "Zancle/Base/Strstr.hpp"
     #endif
 #endif
 #ifndef QVR_VERSION

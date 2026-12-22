@@ -243,9 +243,11 @@ Open on 2026-11-28 (notes in archive/ROUND26.md; the named archive/ROUND25.md se
 1. Formatting: clang-format (Zancle configs) on first-party code, `// clang-format off/on` round hand-aligned tables,
    then clang-tidy fixes; one commit in `.git-blame-ignore-revs`. Never Ironwail's code. Hold until agent/split is merged (a mass reformat conflicts with it).
 2. One player walk (mpreview B4): `vr_pmove.cpp` copies sv_user.c / sv_phys.c's walk, air, swim, gravity and flyMove
-   line for line; a flat-screen player, `vr_pmove_own 0` and remote flat clients still walk the sv_phys.c copy. Route
+   line for line; a flat-screen player on the server's own machine still walks the sv_phys.c copy (so do bots with
+   `vr_pmove_bots 0` and remote clients with `vr_net_permove 0`). Route
    them through `pmove::playerMove` with an EdictBody and drop the QVR-modified SV_WalkMove/SV_AirMove paths (or at
-   least a qvr_checks rule tying each copy to its original), proven by the B11b frame-identical traces.
+   least a qvr_checks rule tying each copy to its original), proven by traces compared frame by frame (`vr_pmove_trace`; the
+   B11b scripts that compared them are gone).
 Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_check`.
 
 ## 10. Big features (each needs its own decision)

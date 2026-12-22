@@ -67,9 +67,6 @@ struct Report
     int         reaction{0};   // (wallreact) ... its reaction (gameShove's React bits)
     bool        byBox{false};  // (wallreact) ... found by his box (the waist line passed it)
     int         propPushed{0}; // (wallreact) ... the prop it pushed (0: none)
-    glm::vec3   propAt{0.f};   // (wallreact) ... where
-    // (walljumpdust) The puffs of dust: the server's last point sent, the client's puffs made.
-    glm::vec3 dustSent{0.f};
 };
 Report report; // seat-shared: the server's wall jumps: the tests read it
 
@@ -168,7 +165,6 @@ struct WalljumpTest
     int            pushFrame{-1}; // (After, Late) the frame he is pushed off the wall
     int            pressFrame{-1};
     float          wallWas{1.f}; // vr_walljump before the test
-    bool           tired{false};
     bool           kicked{false};
     int            phase{0};        // (Player) 0 running, 1 jump held, 2 in the air, 3 pressed again, 4 waiting
     int            phaseFrame{0};   // (Player) the frame the phase began
@@ -1270,7 +1266,6 @@ float serverKicked(edict_t* ent, const Kick& k)
         if (box3d::push(prop, point, -k.normal * (into * propKickShare * propPush), kickerMass))
         {
             report.propPushed = NUM_FOR_EDICT(prop);
-            report.propAt     = point;
         }
     }
     const int dustCount = static_cast<int>(za::clamp(vr_walljump_dust_count.value, 0.f, 63.f));
@@ -1282,7 +1277,6 @@ float serverKicked(edict_t* ent, const Kick& k)
                              dir,
                              static_cast<int>(particles::Preset::WallDust),
                              dustCount | (NUM_FOR_EDICT(ent) << dustEntShift));
-        report.dustSent = dust;
     }
     // His client's drawn foot.
     const int slot = progs::clientSlot(ent);

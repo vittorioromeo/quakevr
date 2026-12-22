@@ -78,7 +78,6 @@ void                      chooseDevice(int i);
 // tone), its level metered (RMS and peak after Noise Suppression and Microphone Gain, as it would be sent) and played
 // back to you (no spatialization, through the voices' resampling and Volume). Off when the Voice Chat page is not
 // shown. micTestLevel: the smoothed RMS on the meter's 0..1 (-60..0 dBFS); micTestText: the meter row's text.
-[[nodiscard]] bool        micTesting();
 [[nodiscard]] float       micTestLevel();
 [[nodiscard]] const char* micTestText();
 

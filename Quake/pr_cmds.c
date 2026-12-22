@@ -1096,30 +1096,7 @@ static void PF_cvar_set (void)
 }
 // QVR END
 
-/*
-=================
-PF_findradius
-
-Returns a chain of entities that have origins within a spherical area
-
-findradius (origin, radius)
-=================
-*/
-// QVR BEGIN (qcidiom8/9): PF_findradius split: the value core PFC_findradius for the C++ game code (game_bicore.h)
-// QVR: vr/vr_findradius.cpp: the same walk, or on a big map the area grid with the edicts changed since they were
-// linked: the same chain either way, in the same order.
-int PFC_findradius (const float *org, float rad)
-{
-	vec3_t	o;
-
-	VectorCopy (org, o);
-	return EDICT_TO_PROG(VR_FindRadius (o, rad));
-}
-static void PF_findradius (void)
-{
-	G_INT(OFS_RETURN) = PFC_findradius (G_VECTOR(OFS_PARM0), G_FLOAT(OFS_PARM1));
-}
-// QVR END
+// QVR: PF_findradius removed: what a search finds is a list (Quake/game/vr_radiuslist.h, vr/vr_findradius.cpp)
 
 /*
 =========
@@ -2980,7 +2957,7 @@ builtindef_t pr_builtindefs[] =
 	{"precache_sound",			PF_precache_sound,		19},	// void(string s) precache_sound	= #19
 	{"precache_model",			PF_precache_model,		20},	// void(string s) precache_model	= #20
 	{"stuffcmd",				PF_stuffcmd,			21},	// void(entity client, string s)stuffcmd	= #21
-	{"findradius",				PF_findradius,			22},	// entity(vector org, float rad) findradius	= #22
+	// QVR: findradius (#22) removed: Quake/game/vr_radiuslist.h
 	{"bprint",					PF_bprint,				23},	// void(string s) bprint		= #23
 	{"sprint",					PF_sprint,				24},	// void(entity client, string s) sprint	= #24
 	{"dprint",					PF_dprint,				25},	// void(string s) dprint		= #25

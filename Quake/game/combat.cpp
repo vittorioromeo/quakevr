@@ -8224,6 +8224,9 @@ void T_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ignore)
 						// victim was never hurt; one routed past T_DamageDeal (AD's) left it set for the next bullet,
 						// which then counted as a blast)
 						G->IsExplosionDamage = 1.0f;
+						// (again for each: the blast of a victim before it, an explosive box's, left its own)
+						G->vr_limb_blast_at = inflictor->origin;
+						G->vr_limb_blast_by = attacker;
 						const gibblast::Scope gibScope (inflictor->origin);
 						// if(VR_IsShambler(head))
 						t0 = qc::VR_IsShambler (Ent (head)) != 0.0f;

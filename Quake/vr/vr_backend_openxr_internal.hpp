@@ -364,13 +364,14 @@ private:
     Retired              retired[retiredMax];
     void                 retireSwapchain(Swapchain& sc);
     void destroyRetired(bool all); // after each frame (those retired long enough), or all of them (the session's end)
-    za::I64        colorFormat{GL_RGBA8};
-    bool           panelPending{false}; // an image was released for the frame being finished
-    bool           panelShown{false};   // the panel was in the last submitted frame (keeps its place)
-    double         panelLastShown{-10.0};
-    XrPosef        panelPose{{0.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};
-    Pose           panelPlaced; // the same
-    Pose           lastHead;    // the last valid head pose, which the panel is placed in front of
+    za::I64 colorFormat{GL_RGBA8};
+    bool    panelPending{false}; // an image was released for the frame being finished
+    bool    panelShown{false};   // the panel was in the last submitted frame (keeps its place)
+    double  panelLastShown{-10.0};
+    XrPosef panelPose{{0.f, 0.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};
+    Pose    panelPlaced;  // the same
+    Pose    lastHead;     // the last valid head pose, which the panel is placed in front of
+    Pose    lastHands[2]; // each controller's last valid pose (by side), kept while its tracking is lost (keepLost)
     XrSessionState sessionState{XR_SESSION_STATE_UNKNOWN};
     // The session's last states as they came (sessionStates()), the oldest dropped; and why the session ended.
     static constexpr int stateTrailMax = 12;

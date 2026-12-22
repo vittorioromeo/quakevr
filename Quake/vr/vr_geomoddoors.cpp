@@ -157,6 +157,15 @@ struct Pick
     float score{0.f};
 };
 
+// How much of a door's doorway is solid as compiled (doorway), for the box it was worked out for: neither changes
+// while the map runs, but a group's box can (a leaf of it gone).
+struct Doorway
+{
+    int       master{0};
+    glm::vec3 lo{0.f}, hi{0.f};
+    float     top{0.f}, sides{0.f};
+};
+
 struct State
 {
     const qmodel_t*     world{nullptr}; // the map these are for
@@ -165,7 +174,8 @@ struct State
     za::Vector<Pending> pending;        // groups to come off at the frame's end
     unsigned            version{~0u};   // the carved boxes' version and the craters cut at the last frame check
     int                 carved{-1};
-    za::Vector<Group>   scratch; // groups(): reused
+    za::Vector<Group>   scratch;  // groups(): reused
+    za::Vector<Doorway> doorways; // groups(): each door's, once asked for
     Stats               stats;
     Funcs               funcs;
     bool                watching{false};  // watch(): the bodies made since, said once all are at rest
@@ -272,6 +282,7 @@ void syncMap()
         state.scanned = false;
         state.warm.clear();
         state.warmedSubs.clear();
+        state.doorways.clear();
         state.warmNext = 0.0;
         state.handled.clear();
         state.overSince = -1.0;
@@ -962,6 +973,30 @@ void doorway(const Group& g, float& top, float& sides)
     top   = n[1] ? static_cast<float>(solid[1]) / static_cast<float>(n[1]) : 0.f;
 }
 
+// The same, kept from the last look (the doors are looked at every half second and at every blast, ~100 points each).
+[[nodiscard]] const Doorway& doorwayOf(const Group& g)
+{
+    Doorway* kept = nullptr;
+    for (Doorway& d : state.doorways)
+    {
+        kept = d.master == g.master ? &d : kept;
+    }
+    if (!kept)
+    {
+        state.doorways.pushBack(Doorway{});
+        kept = &state.doorways.back();
+    }
+    else if (kept->lo == g.lo && kept->hi == g.hi)
+    {
+        return *kept;
+    }
+    kept->master = g.master;
+    kept->lo     = g.lo;
+    kept->hi     = g.hi;
+    doorway(g, kept->top, kept->sides);
+    return *kept;
+}
+
 // The share of `g`'s face, moved `d` units off it towards `side` (+1: past hi, -1: past lo, along its thin axis), in
 // the world solid (as it is now: carved): a door stop, a narrower passage, a wall it would be thrown into.
 [[nodiscard]] float blocked(const Group& g, float side, float d)
@@ -1133,10 +1168,9 @@ void groups(za::Vector<Group>& out)
         // and the lifts have open air over them.
         if (g.stay == Stay::No)
         {
-            float top = 0.f, sides = 0.f;
-            doorway(g, top, sides);
-            const float thin = za::min(size.x, size.y);
-            g.stay           = top >= 0.5f || (thin <= 32.f && sides >= 0.5f) ? Stay::No : Stay::Flat;
+            const Doorway& way  = doorwayOf(g);
+            const float    thin = za::min(size.x, size.y);
+            g.stay              = way.top >= 0.5f || (thin <= 32.f && way.sides >= 0.5f) ? Stay::No : Stay::Flat;
         }
     }
 }

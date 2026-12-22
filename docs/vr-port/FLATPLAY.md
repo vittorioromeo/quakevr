@@ -600,6 +600,12 @@ and now reads the main hand's counter (`VR_AmmoStat`, `Quake/vr/vr_server.cpp`),
 `bash Misc/quakevr/flathud_test.sh <agent>` (counts for the shotgun, the revolver, the grunt's shotgun and dual wielding;
 the layout's pieces found in screenshots by `flathud_check.py`).
 
+**Water and weapons reflect the room, as in a headset** (`vr_water_reflections`, `vr_weapon_reflections`; Quake/vr/vr_envmap.cpp).
+`VR_FlatRenderView` brings the same cube maps up to date before the view: the water's round the water nearest the camera, the
+weapons' round the hands. In splitscreen every player has their own; the players' cubes are drawn in turn, one player a frame, so
+no frame draws more of them than one player's does, and with four tiles a tile's reflections catch up with a move in 12 (water) to
+24 frames (weapons), not in 3 to 6.
+
 **The body presses the buttons it walks into.** `Quake/vr/vr_physics.cpp` lets a flatscreen player's body do the hand
 touch it does for an untracked player, whatever `vr_body_interactions` says.
 
@@ -1647,6 +1653,36 @@ an item, a carried body, a stuck blade; vr_flatplay.cpp `fistsOnly`):
 - Tunables > Flatscreen > Fists: Jabs and Guard. `vr_flatplay_status` prints `fists:` (jabs, the guard's share) and
   `fist guard:` (the main fist off the off fist). Test: `Misc/quakevr/flatfists_test.sh` (17 checks).
 
+## Game rules that differ from the headset's
+
+What the game decides otherwise for a flat player (QC `VR_FlatPlay`), beside what the sections of each move say:
+
+- **No headbutt** (client.cpp).
+- **No shooting yourself:** `vr_selfshot` counts only with tracked hands in a headset (vr_selfshot.cpp).
+- **Force grab** (vr_wpnforcegrab.cpp): it aims by the view, `vr_forcegrab_flat_distance` (200) units far and
+  `vr_forcegrab_flat_cone` (15) degrees round the middle, both times the player's leniency (`vr_forcegrab_leniency`), where a
+  hand has `vr_forcegrab_distance` and `_cone`. The search is the headset's (`VR_Forcegrab_FindTarget`; `fgReach` has the
+  numbers). vrtutorial's Force Grab Practice panel shows the leniency and `vr_flat_grab_preview`.
+- **The two-fisted blow** (`V` with both hands empty) does `vr_flat_overhand_2h_damage` (2) times one fist's damage: one hit
+  for both fists (weapons.cpp).
+- **A shove breaks a humanoid's attack** for 0.28 s, 0.14 s when it was broken less than 1.2 s before. The other monsters up
+  to an ogre's or a fiend's weight (`VR_FoeGrab_Size` under 2: zombies, dogs, scrags, spawns too) get what a headset's shove
+  gives them, by the flat shove's strength: their pain, and at least 0.5 s before their next attack (a headset's
+  two-handed one: 1 s). A shambler, a vore and the bosses go on. What a shove does to a monster is one function for both,
+  `VR_Shove_React` (vr_melee_bash.cpp), told its strength, its way and where it comes from.
+- **A weapon stuck in something** (vr_embedhold.cpp): a pull too slow, or an axe tugged too gently, never makes the hand let
+  go: it stays on for another press. The hand always holds it by its handle, never where it happened to grip it.
+- **The chainsaw** starts by itself while it is held and has fuel, with no cord to pull (`vr_flat_saw_autostart`;
+  vr_chainsaw.cpp).
+- **Arcane Dimensions' ladders** are climbed hand over hand with both `vr_climb_ladders` and `vr_flat_ladder` on (the
+  default); with either off they are AD's own (vr_ad_player.cpp).
+- **The ammo switch** works with the other hand full too (`vr_ammo_switch_empty_hand` is not asked), and turns the weapon
+  over in the hand, where it can be held both ways, when it has no other ammo (weapons.cpp).
+- **Pouches** are taken from with the grip only: `vr_pouch_grab_button` is not asked (vr_handgrabutil.cpp).
+- **A button blow with an edge** goes by the faster of the hand and the blade, not the hand alone. A button blow is a
+  pull-back, and does nothing, when the hand goes back towards the player by the way they face, not by the blade's own axis
+  (vr_melee.cpp).
+
 ## The front kick
 
 The kick key (`vr_flat_key_kick`, the middle mouse button; flatkick 2026-12-01) kicks with the right leg (`vr_flat_kick_leg`):
@@ -1656,9 +1692,26 @@ combo): the foot snaps out over the torso height of what is in front (`flatkick:
 the drawn foot `vr_flat_kick_aim_up` over it, near the middle of the view), the thigh and shin stretching up to
 `vr_flat_kick_stretch` to reach; the trunk leans back further, the hands pull down, the view snaps and jolts on the
 impact; then the leg holds, comes back and down. The game's kick (impulse 19, `VR_FlatKick`) is the two-handed
-shove's blow with the kick's numbers: 1.5 times its stamina, 1.25 times its push, 1.75 times its knockdown chance. Every
-time, curve and offset: Tunables > Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
+shove's blow with the kick's own numbers (Kick and shove strength, below). Every time, curve and offset: Tunables >
+Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
 (vr_flatkick.cpp; archive/ROUND26.md, "Flat-screen front kick on MMB").
+
+### Kick and shove strength
+
+Both start from the shove's base numbers, the headset's: the stamina (`vr_shove_stamina_cost`, `_cost_2h` with both hands),
+the push (`vr_shove_push_onehand`, `_twohand`, times `vr_flat_shove_push`), the damage (times `vr_flat_shove_damage`) and the
+knockdown chance (`vr_knockdown_onehand`, `_twohand`). The kick is always a two-handed one. Since 2026-12-16 (435c0dc186: quick
+shoves, heavy kicks) a flat player's blow is also multiplied by numbers of its own (`flatkick::flatScale`; Tunables > Front
+Kick: Flat Screen and Shove: Flat Screen), as a headset's kick shares the kick's others:
+
+| Times the base | Shove | Front kick |
+|---|---|---|
+| Stamina | 0.5 (`vr_flat_shove_scale_stamina`) | 1.5 (`vr_flat_kick_stamina`) |
+| Push | 1.1 (`vr_flat_shove_scale_push`) | 1.5 (`vr_flat_kick_push`) |
+| Damage | 0.5 (`vr_flat_shove_scale_damage`) | 2.5 (`vr_flat_kick_damage` 2, times `vr_flat_kick_scale_damage` 1.25) |
+| Knockdown chance | 0.5 (`vr_flat_shove_scale_knockdown`) | 2 (`vr_flat_kick_knockdown` 1.75, times `vr_flat_kick_scale_knockdown` 1.1428572) |
+
+A jumping kick's stamina, push and damage are 1.2 times those (`vr_flat_kick_jump_*`).
 
 ### Kick tuning
 

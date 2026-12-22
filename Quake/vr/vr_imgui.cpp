@@ -73,8 +73,6 @@ struct IdCheck
     bool      running{false}; // this frame's hooks on
     CheckItem items[maxCheckItems]{};
     int       count{0};
-    int       last{0}; // conflicts in the last frame checked
-    int       seen{0}; // ... in every frame since it began
     ImGuiID   named[maxCheckNamed]{};
     int       namedCount{0};
 };
@@ -92,8 +90,7 @@ void checkFrame()
     {
         return;
     }
-    idc.running   = false;
-    int conflicts = 0;
+    idc.running = false;
     for (int i = 0; i < idc.count; i++)
     {
         for (int j = 0; j < i; j++)
@@ -102,7 +99,6 @@ void checkFrame()
             {
                 continue;
             }
-            conflicts++;
             bool named = false;
             for (int k = 0; k < idc.namedCount; k++)
             {
@@ -119,8 +115,6 @@ void checkFrame()
             break;
         }
     }
-    idc.last = conflicts;
-    idc.seen += conflicts;
 }
 
 void endOpenFrame()

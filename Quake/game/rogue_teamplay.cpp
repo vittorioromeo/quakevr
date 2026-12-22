@@ -9,6 +9,7 @@
 #include "gview/rogue_teamplay.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_radiuslist.h"
 
 namespace
 {
@@ -402,7 +403,8 @@ void TeamAssists (Ent targ, Ent attacker)
 		bi::bprint (qstr::s_flag_carrier_against_an_agressive);
 	}
 	// head = findradius(attacker.origin, CTF_ATTACKER_PROTECT_RADIUS);
-	head = bi::findradius (E (attacker)->origin, G->GH_HOLD_SPEED_).ofs ();
+	RadiusList inRange (E (attacker)->origin, G->GH_HOLD_SPEED_);
+	head = inRange.next ();
 	// while (head) {
 	for (;;)
 	{
@@ -488,11 +490,12 @@ void TeamAssists (Ent targ, Ent attacker)
 			bi::bprint (qstr::flag_nl);
 		}
 		// head = head.chain;
-		head = E (head)->chain.ofs ();
+		head = inRange.next ();
 	}
 	// }
 	// head = findradius(targ.origin, CTF_TARGET_PROTECT_RADIUS);
-	head = bi::findradius (E (targ)->origin, G->GH_HOLD_SPEED_).ofs ();
+	RadiusList inRange2 (E (targ)->origin, G->GH_HOLD_SPEED_);
+	head = inRange2.next ();
 	// while (head) {
 	for (;;)
 	{
@@ -581,7 +584,7 @@ void TeamAssists (Ent targ, Ent attacker)
 			bi::bprint (qstr::flag_nl);
 		}
 		// head = head.chain;
-		head = E (head)->chain.ofs ();
+		head = inRange2.next ();
 	}
 	// }
 	// };

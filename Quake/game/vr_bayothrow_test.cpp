@@ -106,7 +106,6 @@ struct BayoThrowTest
 	glm::vec3 bladeAt {0.0f};
 	glm::vec3 rest {0.0f}; // the main hand's place at the start (forward, right, up of his origin)
 	float health0 = 0.0f, swingStep = 0.0f;
-	bool stuck = false;
 	Tally tally[static_cast<int> (Blade::Count)][static_cast<int> (Target::Count)];
 };
 BayoThrowTest bt;
@@ -326,7 +325,6 @@ void startThrow (int i)
 	}
 	bt.frames = 0;
 	bt.stepStart = G->time;
-	bt.stuck = false;
 	bt.step = Step::Setup;
 }
 
@@ -554,7 +552,6 @@ void flyFrame ()
 		bt.bladeAt = b->origin;
 		bi::makevectors (glm::vec3 (0.0f, Ent (bt.player)->v_angle.y, 0.0f));
 		bi::setorigin (c, c->origin + G->v_right * crateShift);
-		bt.stuck = true;
 		bt.frames = 0;
 		bt.stepStart = G->time;
 		bt.step = Step::Carry;

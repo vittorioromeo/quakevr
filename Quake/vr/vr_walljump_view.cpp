@@ -107,12 +107,6 @@ LegKick seenKick; // seat-shared: filled afresh from each other body's action as
     return seenKick;
 }
 
-[[nodiscard]] float smooth(float x)
-{
-    x = za::clamp(x, 0.f, 1.f);
-    return x * x * (3.f - 2.f * x);
-}
-
 // The kick's share now (0 none), out and back over vr_walljump_leg_time.
 [[nodiscard]] float legShare()
 {
@@ -129,7 +123,7 @@ LegKick seenKick; // seat-shared: filled afresh from each other body's action as
     }
     const float out = za::clamp(vr_walljump_leg_out.value, 0.05f, 0.95f);
     const float u   = since / total;
-    return u < out ? smooth(u / out) : 1.f - smooth((u - out) / (1.f - out));
+    return u < out ? geom::smooth01(u / out) : 1.f - geom::smooth01((u - out) / (1.f - out));
 }
 
 
@@ -236,7 +230,7 @@ bool leg(int side, const glm::vec3& hip, float thigh, float shin, glm::vec3& tar
         {
             const float     beyond = za::max(0.f, tr.fraction * (limit + release) - limit);
             const glm::vec3 wall   = worldtrace::endPos(tr) - way * (beyond / wayLen) + worldtrace::normal(tr) * gap;
-            foot                   = glm::mix(wall, foot, smooth(beyond / release));
+            foot                   = glm::mix(wall, foot, geom::smooth01(beyond / release));
             lengthen               = za::clamp(glm::length(foot - hip) / za::max(len, 1e-3f), 1.f, most);
         }
     }

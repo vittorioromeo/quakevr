@@ -178,7 +178,6 @@ struct GrassChunk
     GLuint    vbo{0}; // (none: no blades grew on it)
     za::I32   cx{0};  // its key
     za::I32   cy{0};
-    za::U64   hash{0}; // its blades' (vr_grass_stream_test: grown alone the same as in the whole map)
 };
 
 // The streaming's numbers (vr_grass_info, vr_grass_stream_test).
@@ -279,7 +278,6 @@ struct MatchedTexture
     za::U32          surfaces{0};
     za::U32          blades{0};
     bool             underwaterOnly{false};
-    bool             grout{false};
 };
 
 // How grass grows on a texture (grassgrout): turf, kelp only, weeds in its grout lines, or nothing.
@@ -330,7 +328,6 @@ struct GrassState
     float                      builtDensity{-1.f};
     za::Array<float, SHAPE_COUNT> builtShape{}; // the tunables the build read (buildShape): changed, it rebuilds
     za::Vector<TextureKind>       kinds;        // this map's textures' kinds (grassgrout; cleared with the model)
-    const qmodel_t*               kindsModel{nullptr};
     za::U32                       groutBlades{0};
     za::U32                       groutSurfaces{0};
     za::U32                       landTufts{0}; // tufts and their blades on land (vr_grass_test: blades per tuft)
@@ -1036,7 +1033,6 @@ void releaseWorldIndex()
     grassIndex.chunkFaces.clear();
     grassIndex.keys.clear();
     state.kinds.clear();
-    state.kindsModel = nullptr;
 }
 
 // A point's leaf 2 units over the floor: usable (not solid, lava, slime or sky), and water or not.
@@ -1800,8 +1796,7 @@ void indexFaces(const qmodel_t* model, double& landArea)
         if (texSlot < 0)
         {
             texSlot = static_cast<int>(state.matchedTextures.size());
-            state.matchedTextures.pushBack(
-                MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly, kind == SurfaceKind::Grout});
+            state.matchedTextures.pushBack(MatchedTexture{tx, 0, 0, kind == SurfaceKind::UnderwaterOnly});
         }
         ++state.matchedTextures[static_cast<za::SizeT>(texSlot)].surfaces;
         const bool swampy = containsCI(tx->name, "swamp") || containsCI(tx->name, "bog") || containsCI(tx->name, "mud");
@@ -1847,13 +1842,24 @@ void indexFaces(const qmodel_t* model, double& landArea)
     });
 }
 
-// A chunk's blades' hash (FNV-1a over their instance bytes): grown alone or in the whole map, the same.
-[[nodiscard]] za::U64 bladesHash(const za::Vector<BuiltBlade>& list)
+[[nodiscard]] const GrassInstance& instanceOf(const BuiltBlade& b)
+{
+    return b.inst;
+}
+[[nodiscard]] const GrassInstance& instanceOf(const GrassInstance& b)
+{
+    return b;
+}
+
+// A chunk's blades' hash (FNV-1a over their instance bytes): grown alone or in the whole map, the same (T: BuiltBlade,
+// or the GrassInstance a kept chunk holds of each).
+template <typename T>
+[[nodiscard]] za::U64 bladesHash(const za::Vector<T>& list)
 {
     za::U64 h = 1469598103934665603ull;
-    for (const BuiltBlade& b : list)
+    for (const T& b : list)
     {
-        const auto* bytes = reinterpret_cast<const unsigned char*>(&b.inst);
+        const auto* bytes = reinterpret_cast<const unsigned char*>(&instanceOf(b));
         for (za::SizeT i = 0; i < sizeof(GrassInstance); ++i)
         {
             h = (h ^ bytes[i]) * 1099511628211ull;
@@ -1880,7 +1886,6 @@ void indexFaces(const qmodel_t* model, double& landArea)
         c.mins          = glm::min(c.mins, p - glm::vec3{pad, pad, 4.f});
         c.maxs          = glm::max(c.maxs, p + glm::vec3{pad, pad, pad});
     }
-    c.hash = bladesHash(list);
     return c;
 }
 
@@ -2585,7 +2590,6 @@ void buildForWorld(const qmodel_t* model)
     const double t0 = Sys_DoubleTime();
     releaseGpuBuffers();
     releaseWorldIndex(); // (marks, bands and the grout tunables may have changed: every texture's kind made again)
-    state.kindsModel    = model;
     state.groutBlades   = 0;
     state.groutSurfaces = 0;
     state.stream        = StreamStats{};
@@ -3177,20 +3181,50 @@ void fillDlights(GrassUbo& ubo)
 {
     const glm::vec3 camPos  = portals::cameraOrigin();
     const float     maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
-    int             dlCount = 0;
-    for (int i = 0; i < MAX_DLIGHTS && dlCount < GRASS_MAX_DLIGHTS; ++i)
+    // The lights that reach the live grass, in their slots' order; past GRASS_MAX_DLIGHTS of them the one that starts
+    // farthest from the camera gives its place up (`gap`: from the camera to its sphere).
+    int   slots[GRASS_MAX_DLIGHTS];
+    float gap[GRASS_MAX_DLIGHTS];
+    int   near = 0;
+    for (int i = 0; i < MAX_DLIGHTS; ++i)
     {
         const dlight_t& dl = cl_dlights[i];
         if (dl.die < cl.time || dl.radius <= 1.f)
         {
             continue;
         }
-        const glm::vec3 p{dl.origin[0], dl.origin[1], dl.origin[2]};
-        const glm::vec3 d = p - camPos;
+        const glm::vec3 d = glm::vec3{dl.origin[0], dl.origin[1], dl.origin[2]} - camPos;
         if (glm::dot(d, d) > (maxDist + dl.radius) * (maxDist + dl.radius))
         {
             continue;
         }
+        const float g = glm::length(d) - dl.radius;
+        if (near == GRASS_MAX_DLIGHTS)
+        {
+            int far = 0;
+            for (int k = 1; k < near; ++k)
+            {
+                far = gap[k] > gap[far] ? k : far;
+            }
+            if (g >= gap[far])
+            {
+                continue;
+            }
+            for (int k = far + 1; k < near; ++k)
+            {
+                slots[k - 1] = slots[k];
+                gap[k - 1]   = gap[k];
+            }
+            --near;
+        }
+        slots[near] = i;
+        gap[near++] = g;
+    }
+    for (int dlCount = 0; dlCount < near; ++dlCount)
+    {
+        const int       i  = slots[dlCount];
+        const dlight_t& dl = cl_dlights[i];
+        const glm::vec3 p{dl.origin[0], dl.origin[1], dl.origin[2]};
         // Its cone and shadow as the world gets them (a spot light, the flashlight, lights only its cone)
         gpulight_t gpu{};
         VR_DlightShadow(i, &gpu);
@@ -3200,9 +3234,8 @@ void fillDlights(GrassUbo& ubo)
         ubo.dlightShadow[dlCount] = lighting::shadowAtlasTexture() != 0
                                         ? glm::vec4{gpu.shadow[0], gpu.shadow[1], gpu.shadow[2], gpu.shadow2[0]}
                                         : glm::vec4{0.f};
-        ++dlCount;
     }
-    ubo.params2.x = static_cast<float>(dlCount);
+    ubo.params2.x = static_cast<float>(near);
 }
 
 // ---- The textures' marks (grassmarks; the Texture Tweaks window) --------------------------------------------------
@@ -3951,7 +3984,6 @@ struct GrassWalkaway
     float     heldTo{0.f};   // units: the farthest the blade still held its crush
     float     upAt{-1.f};    // units: the nearest it stood again (-1: never)
     float     mostRise{0.f}; // degrees: the most it rose in a frame
-    float     lastDist{0.f};
     int       frames{0};
     bool      done{false};
 };
@@ -4044,7 +4076,6 @@ void walkawayStep(const float dt)
     ++w.frames;
     w.mostRise = za::max(w.mostRise, w.prev - a);
     w.prev     = a;
-    w.lastDist = d;
     if (a >= w.crushed * WALKAWAY_HELD_SHARE)
     {
         w.heldTo = d;
@@ -4099,11 +4130,10 @@ struct BendWatchPoint
     glm::vec3                        root{0.f};
     float                            angle{0.f};
     glm::vec2                        push{0.f};
-    float                            mostStep{0.f};    // degrees: the angle's most change in a frame
-    float                            mostPush{0.f};    // radians: the push's most change in a frame
-    int                              stirredFrames{0}; // frames not counted: a body by it moving
-    float                            lastStep{0.f};    // degrees, signed: its last counted change
-    int                              reversals{0};     // a move one way then the other the next frame (jitter)
+    float                            mostStep{0.f}; // degrees: the angle's most change in a frame
+    float                            mostPush{0.f}; // radians: the push's most change in a frame
+    float                            lastStep{0.f}; // degrees, signed: its last counted change
+    int                              reversals{0};  // a move one way then the other the next frame (jitter)
     bool                             stirred{false};
     int                              mostAt{0}; // the frame of its most change, and its angle before it
     float                            mostFrom{0.f};
@@ -4115,7 +4145,6 @@ struct GrassBendWatch
 {
     bool                                        active{false};
     bool                                        watching{false};
-    bool                                        done{false};
     bool                                        timedOut{false};
     int                                         printLeft{0}; // moves still to print (`print`: each move's texel)
     int                                         want{288};
@@ -4163,7 +4192,6 @@ void bendWatchTrack(BendWatchPoint& p, const int frame, const bool stirred)
         p.angle    = angle;
         p.push     = push;
         p.lastStep = 0.f;
-        ++p.stirredFrames;
         return;
     }
     if (step > p.mostStep)
@@ -4313,7 +4341,6 @@ void bendWatchEnd()
 {
     GrassBendWatch& w = bendWatch;
     w.active          = false;
-    w.done            = true;
     int worst         = -1;
     for (int i = 0; i < w.count; ++i)
     {
@@ -6358,9 +6385,12 @@ void streamTestFrame()
             int same = 0, differ = 0, buffers = 0;
             for (const GrassChunk& c : state.chunks)
             {
-                const auto it = grassIndex.wholeHash.find(ChunkKey{c.cx, c.cy});
-                const bool ok = c.count == 0 ? it == grassIndex.wholeHash.end()
-                                             : (it != grassIndex.wholeHash.end() && it->second == c.hash);
+                const ChunkKey key{c.cx, c.cy};
+                const auto     it   = grassIndex.wholeHash.find(key);
+                const auto     kept = chunkBlades.find(key);
+                const bool     ok   = c.count == 0 ? it == grassIndex.wholeHash.end()
+                                                   : (it != grassIndex.wholeHash.end() && kept != chunkBlades.end() &&
+                                                      it->second == bladesHash(kept->second.all));
                 (ok ? same : differ)++;
                 buffers += c.vbo ? 1 : 0;
             }

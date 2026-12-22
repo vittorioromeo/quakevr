@@ -35,8 +35,8 @@ frame, the world pre-pass on — the sides the measurements settled on).
 
 ## 1. Family D — the armed-humanoid "(before)" knobs (the main deferred pass)
 
-The eight settled knobs of CVAR audit §3.4, the one block this round did **not** retire.
-Current lines in `Quake/vr/vr_cvars.inc`:
+The settled knobs of CVAR audit §3.4, the one block this round did **not** retire: eight then, five since 2026-12-21
+(below the table). Lines in `Quake/vr/vr_cvars.inc` as of 2026-12-09:
 
 | knob | line | default | the legacy side that would die |
 |---|---|---|---|
@@ -44,10 +44,7 @@ Current lines in `Quake/vr/vr_cvars.inc`:
 | `vr_think_spread` | :3573 | 12 | every due think in its frame, "as before" |
 | `vr_agposesend` | :3575 | 1 | QuakeC's ~50 Write calls "(before)" |
 | `vr_agarms_jobs` | :3576 | 1 | each solved in place on the main thread "(before)" |
-| `vr_agarms_jobs_order` | :3577 | 1 | in the order queued "(before)" |
-| `vr_agarms_elbow_rate` | :3578 | 720 | anywhere at once "(before)" |
 | `vr_agrunt_upper` | :3579 | 1 | the frames' chest/shoulder motion "(before)" |
-| `vr_agarms_fast` | :3570 | 1 | the steps "(before)" |
 
 **2026-12-21 (settings audit):** `vr_agarms_jobs_order` and `vr_agarms_fast` retired (their default sides kept; every arm
 pose bit for bit the same either way over 9,100 and 9,600 solves), `vr_agarms_elbow_rate` a tuning constant (720). The
@@ -129,11 +126,10 @@ All four settled and applied (the §2/§7 round); the detail is in the commit an
   `vr_bot_swing_windup` (:384, 0.3) — `vr_bots_test.cpp` sets them; they are the game-feel
   knobs from your 2026-11-21 voice notes. Keep as-is, or retire the knobs and update the test
   — your call.
-- **The pmtrace B11b trio** (`Misc/quakevr/mp/pmtrace_all.sh`, `pmtrace_sp.sh`,
-  `pmtrace_cmp.py`): the test's whole premise is the `vr_pmove_own` 0-vs-1 A/B, retired in
-  cleanup4 — the scripts still name it and were kept. Retire the trio, or keep it as the record
-  of the old A/B. `vr_pmove_bots` (:387, kept — the pmtrace tests depend on it) could follow
-  the trio if it goes.
+- **The pmtrace B11b trio** (`pmtrace_all.sh`, `pmtrace_sp.sh`, `pmtrace_cmp.py`): done, parked
+  out of the repository on 2026-12-09, as the setting it compared (`vr_pmove_own`) was retired in
+  cleanup4. `vr_pmove_trace` and its lines stay. `vr_pmove_bots`, kept for these scripts, could
+  follow them.
 - `vr_nav_trail` (tunable, `vr_tunables.inc:3346`, default 1): the stealth/teleport tests set
   it to 0.
 
