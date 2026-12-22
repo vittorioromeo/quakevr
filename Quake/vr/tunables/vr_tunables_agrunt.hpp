@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "2220f41f5354eb73")
+#pragma detect_mismatch("qvr_tunables_table", "8807885d7113fe51")
 #endif
 
 namespace qvr
@@ -235,7 +235,7 @@ inline constexpr Tunable vr_agrunt_ragfire_lift{"vr_agrunt_ragfire_lift", "40", 
 inline constexpr Tunable vr_agrunt_ragfire_head{"vr_agrunt_ragfire_head", "0.8", tunableValue("0.8")};
 inline constexpr Tunable vr_agrunt_ragfire_downmax{"vr_agrunt_ragfire_downmax", "12", tunableValue("12")};
 #else
-extern Tunable tunables[3971]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3975]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_agrunt_second_reach = tunables[107];
 inline constexpr Tunable& vr_agrunt_atk_stand = tunables[108];
 inline constexpr Tunable& vr_agrunt_pose_lod = tunables[500];
@@ -422,40 +422,40 @@ inline constexpr Tunable& vr_agrunt_repl_skill3 = tunables[1167];
 inline constexpr Tunable& vr_agrunt_shove_close = tunables[1313];
 inline constexpr Tunable& vr_agrunt_armor_crack_volume = tunables[1314];
 inline constexpr Tunable& vr_agrunt_armor_crack_attn = tunables[1316];
-inline constexpr Tunable& vr_agrunt_dazzle = tunables[3278];
-inline constexpr Tunable& vr_agrunt_dazzle_cone = tunables[3279];
-inline constexpr Tunable& vr_agrunt_dazzle_near = tunables[3280];
-inline constexpr Tunable& vr_agrunt_dazzle_range = tunables[3281];
-inline constexpr Tunable& vr_agrunt_dazzle_dark = tunables[3282];
-inline constexpr Tunable& vr_agrunt_dazzle_build = tunables[3283];
-inline constexpr Tunable& vr_agrunt_dazzle_fade = tunables[3284];
-inline constexpr Tunable& vr_agrunt_dazzle_threshold = tunables[3285];
-inline constexpr Tunable& vr_agrunt_dazzle_spread = tunables[3286];
-inline constexpr Tunable& vr_agrunt_dazzle_pose = tunables[3287];
-inline constexpr Tunable& vr_agrunt_dazzle_face_fwd = tunables[3296];
-inline constexpr Tunable& vr_agrunt_dazzle_face_left = tunables[3297];
-inline constexpr Tunable& vr_agrunt_dazzle_face_up = tunables[3298];
-inline constexpr Tunable& vr_agrunt_dazzle_bend = tunables[3299];
-inline constexpr Tunable& vr_agrunt_dazzle_elbow = tunables[3300];
-inline constexpr Tunable& vr_agrunt_dazzle_dual = tunables[3301];
-inline constexpr Tunable& vr_agrunt_dazzle_upright = tunables[3302];
-inline constexpr Tunable& vr_agrunt_dazzle_upright_lo = tunables[3303];
-inline constexpr Tunable& vr_agrunt_dazzle_upright_hi = tunables[3304];
-inline constexpr Tunable& vr_agrunt_ragfire_guns = tunables[3324];
-inline constexpr Tunable& vr_agrunt_ragfire_first = tunables[3325];
-inline constexpr Tunable& vr_agrunt_ragfire_reload = tunables[3326];
-inline constexpr Tunable& vr_agrunt_ragfire_cone = tunables[3327];
-inline constexpr Tunable& vr_agrunt_ragfire_steer = tunables[3328];
-inline constexpr Tunable& vr_agrunt_ragfire_corr = tunables[3329];
-inline constexpr Tunable& vr_agrunt_ragfire_rate = tunables[3330];
-inline constexpr Tunable& vr_agrunt_ragfire_error = tunables[3331];
-inline constexpr Tunable& vr_agrunt_ragfire_aim = tunables[3332];
-inline constexpr Tunable& vr_agrunt_ragfire_held = tunables[3333];
-inline constexpr Tunable& vr_agrunt_ragfire_wrist = tunables[3334];
-inline constexpr Tunable& vr_agrunt_ragfire_torso = tunables[3335];
-inline constexpr Tunable& vr_agrunt_ragfire_lift = tunables[3336];
-inline constexpr Tunable& vr_agrunt_ragfire_head = tunables[3354];
-inline constexpr Tunable& vr_agrunt_ragfire_downmax = tunables[3437];
+inline constexpr Tunable& vr_agrunt_dazzle = tunables[3282];
+inline constexpr Tunable& vr_agrunt_dazzle_cone = tunables[3283];
+inline constexpr Tunable& vr_agrunt_dazzle_near = tunables[3284];
+inline constexpr Tunable& vr_agrunt_dazzle_range = tunables[3285];
+inline constexpr Tunable& vr_agrunt_dazzle_dark = tunables[3286];
+inline constexpr Tunable& vr_agrunt_dazzle_build = tunables[3287];
+inline constexpr Tunable& vr_agrunt_dazzle_fade = tunables[3288];
+inline constexpr Tunable& vr_agrunt_dazzle_threshold = tunables[3289];
+inline constexpr Tunable& vr_agrunt_dazzle_spread = tunables[3290];
+inline constexpr Tunable& vr_agrunt_dazzle_pose = tunables[3291];
+inline constexpr Tunable& vr_agrunt_dazzle_face_fwd = tunables[3300];
+inline constexpr Tunable& vr_agrunt_dazzle_face_left = tunables[3301];
+inline constexpr Tunable& vr_agrunt_dazzle_face_up = tunables[3302];
+inline constexpr Tunable& vr_agrunt_dazzle_bend = tunables[3303];
+inline constexpr Tunable& vr_agrunt_dazzle_elbow = tunables[3304];
+inline constexpr Tunable& vr_agrunt_dazzle_dual = tunables[3305];
+inline constexpr Tunable& vr_agrunt_dazzle_upright = tunables[3306];
+inline constexpr Tunable& vr_agrunt_dazzle_upright_lo = tunables[3307];
+inline constexpr Tunable& vr_agrunt_dazzle_upright_hi = tunables[3308];
+inline constexpr Tunable& vr_agrunt_ragfire_guns = tunables[3328];
+inline constexpr Tunable& vr_agrunt_ragfire_first = tunables[3329];
+inline constexpr Tunable& vr_agrunt_ragfire_reload = tunables[3330];
+inline constexpr Tunable& vr_agrunt_ragfire_cone = tunables[3331];
+inline constexpr Tunable& vr_agrunt_ragfire_steer = tunables[3332];
+inline constexpr Tunable& vr_agrunt_ragfire_corr = tunables[3333];
+inline constexpr Tunable& vr_agrunt_ragfire_rate = tunables[3334];
+inline constexpr Tunable& vr_agrunt_ragfire_error = tunables[3335];
+inline constexpr Tunable& vr_agrunt_ragfire_aim = tunables[3336];
+inline constexpr Tunable& vr_agrunt_ragfire_held = tunables[3337];
+inline constexpr Tunable& vr_agrunt_ragfire_wrist = tunables[3338];
+inline constexpr Tunable& vr_agrunt_ragfire_torso = tunables[3339];
+inline constexpr Tunable& vr_agrunt_ragfire_lift = tunables[3340];
+inline constexpr Tunable& vr_agrunt_ragfire_head = tunables[3358];
+inline constexpr Tunable& vr_agrunt_ragfire_downmax = tunables[3441];
 #endif
 
 } // namespace qvr

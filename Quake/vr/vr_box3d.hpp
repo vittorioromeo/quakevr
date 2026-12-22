@@ -790,13 +790,16 @@ struct RagdollHold
     glm::quat turn{1.f, 0.f, 0.f, 0.f};
     bool  tug{false}; // an armed monster's tug-of-war (ragdolltug): the hand holds its weapon, the hold its hand's limb
     float stretch{1.f};    // ... its held arm drawn up to this much longer towards `target` (ragdollTug what 9; 1 none)
-    glm::vec3 target{0.f}; // ... where the hold pulls the limb's point `at` (your hand: world units, the server's step)
+    glm::vec3 target{0.f}; // where the hold pulls the limb's point `at` (your hand: world units, the server's step)
     bool kept{false}; // a flat-screen Grab / Pull's, kept at the grab's arm length (vr_flat_grab_push: up to the reach ahead)
 };
 [[nodiscard]] bool ragdollHold(int player, int hand, RagdollHold& out);
 // Where on the ragdoll that hand's hold grips now (its anchor on the part, world units): the neck snap's head zone test
 // (vr_foegrab.cpp ragdollNeckCheck). False: no ragdoll hold.
 [[nodiscard]] bool ragdollHoldPoint(int player, int hand, glm::vec3& out);
+// The joint edict `num`'s ragdoll's part `bone` hangs by (its shoulder, hip, neck), world units: a limb torn off
+// (vr_foegrab_rip.cpp). False: no ragdoll, no joint or cut already.
+[[nodiscard]] bool ragdollPieceJoint(int num, int bone, glm::vec3& at);
 // A blade's spring on this hand (ragdollTug what 12): where it holds the limb, where it pulls it to, its most force (N). For the debug view.
 [[nodiscard]] bool ragdollBladeSpring(int player, int hand, glm::vec3& limb, glm::vec3& target, float& force);
 // A limb's point (flames on a ragdoll: vr_burning.qc): the limb nearest `at` (-1: not a ragdoll); a point into a limb's

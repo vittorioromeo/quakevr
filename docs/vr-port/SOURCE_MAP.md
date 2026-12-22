@@ -41,6 +41,7 @@ in files by area. This map lists the parts; each part's first comment says the s
 |---|---|
 | vr_foegrab.cpp | the holds, the two-hand moves (neck snap, lift, judo throw, leg grabs), carrying, the per-frame logic |
 | vr_foegrab_internal.hpp | what the two share (the holds' and diagnostics' state, measures) |
+| vr_foegrab_rip.cpp | a held enemy's limb torn off by the hands: the pull measured, the joint that gives |
 | vr_foegrab_diag.cpp | the neck snap's and two-hand moves' diagnostics (measures, panels, drawings), the test commands, init() (their registration) |
 
 ## vr_view (the view entities: weapons, hands, holsters, body)

@@ -32,6 +32,8 @@
 //               raggrab_weight: how heavy it feels (the hands' hold and its stance's give divided by it),
 //               raggrab_balance: its balance 0..1, raggrab_recover: how much harder a let-go must push it to
 //               stagger or topple it, raggrab_free: its break-free time times this (vr_foegrab_raggrab_free)
+//   limbrip     a player's hands can tear its arms, legs and head off (vr_foegrab_rip): 0 never, 1 with Quad
+//               Damage or Berserk (and always at Always), 2 always
 
 defaults
 {
@@ -73,6 +75,7 @@ defaults
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group army // Grunts
@@ -115,6 +118,7 @@ group army // Grunts
     raggrab_balance "0.6"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "1"
 }
 
 group enforcer // Enforcers
@@ -157,6 +161,7 @@ group enforcer // Enforcers
     raggrab_balance "0.65"
     raggrab_recover "1.1"
     raggrab_free "1"
+    limbrip "1"
 }
 
 group knight // Knights
@@ -199,6 +204,7 @@ group knight // Knights
     raggrab_balance "0.8"
     raggrab_recover "1.6"
     raggrab_free "0.8"
+    limbrip "1"
 }
 
 group hknight // Death Knights
@@ -241,6 +247,7 @@ group hknight // Death Knights
     raggrab_balance "0.9"
     raggrab_recover "2.2"
     raggrab_free "0.6"
+    limbrip "1"
 }
 
 // The rare strong humanoids (the author, 2026-10-23: "you cannot just cheese it by turning it into a ragdoll"): the
@@ -286,6 +293,7 @@ group miniboss // Mini Bosses
     raggrab_balance "0.98"
     raggrab_recover "3.5"
     raggrab_free "0.4"
+    limbrip "0"
 }
 
 group eliteknight // Elite Knights
@@ -328,6 +336,7 @@ group eliteknight // Elite Knights
     raggrab_balance "0.95"
     raggrab_recover "2.5"
     raggrab_free "0.5"
+    limbrip "0"
 }
 
 group ogre // Ogres
@@ -370,6 +379,7 @@ group ogre // Ogres
     raggrab_balance "0.95"
     raggrab_recover "2.6"
     raggrab_free "0.6"
+    limbrip "0"
 }
 
 group zombie // Zombies
@@ -412,6 +422,7 @@ group zombie // Zombies
     raggrab_balance "0.45"
     raggrab_recover "0.8"
     raggrab_free "1.5"
+    limbrip "2"
 }
 
 group mummy // Mummies
@@ -454,6 +465,7 @@ group mummy // Mummies
     raggrab_balance "0.7"
     raggrab_recover "1.25"
     raggrab_free "1"
+    limbrip "2"
 }
 
 group dog // Rottweilers
@@ -496,6 +508,7 @@ group dog // Rottweilers
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group demon // Fiends
@@ -538,6 +551,7 @@ group demon // Fiends
     raggrab_balance "0.95"
     raggrab_recover "3"
     raggrab_free "0.3"
+    limbrip "0"
 }
 
 group shambler // Shamblers
@@ -580,6 +594,7 @@ group shambler // Shamblers
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group gremlin // Gremlins
@@ -622,6 +637,7 @@ group gremlin // Gremlins
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group skullwiz // Skull Wizards
@@ -664,6 +680,7 @@ group skullwiz // Skull Wizards
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group crawler // Spiders and Crawlers
@@ -706,6 +723,7 @@ group crawler // Spiders and Crawlers
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group giant // Giants
@@ -748,6 +766,7 @@ group giant // Giants
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group wizard // Scrags and Gargoyles
@@ -790,6 +809,7 @@ group wizard // Scrags and Gargoyles
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group shalrath // Vores
@@ -832,6 +852,7 @@ group shalrath // Vores
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group tarbaby // Spawns
@@ -874,6 +895,7 @@ group tarbaby // Spawns
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group fish // Fish and Eels
@@ -916,6 +938,7 @@ group fish // Fish and Eels
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group floater // Wraiths and Floaters
@@ -958,6 +981,7 @@ group floater // Wraiths and Floaters
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group machine // Machines
@@ -1000,6 +1024,7 @@ group machine // Machines
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group boss // Bosses
@@ -1042,6 +1067,7 @@ group boss // Bosses
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }
 
 group other // Others
@@ -1084,4 +1110,5 @@ group other // Others
     raggrab_balance "0.5"
     raggrab_recover "1"
     raggrab_free "1"
+    limbrip "0"
 }

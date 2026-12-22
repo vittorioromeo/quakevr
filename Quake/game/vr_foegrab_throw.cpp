@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/vr_mgroups.hpp"
+#include "../vr/cvars/vr_cvars_foegrab.hpp"
 
 namespace
 {
@@ -46,6 +47,7 @@ constexpr game::StrImm foegrab_break_free_plays_vr_shove {63921}; // "foegrab: b
 constexpr game::StrImm held_standing {63929}; // "held standing"
 constexpr game::StrImm hurt_it_below_g {63912}; // "hurt it below %g%%"
 constexpr game::StrImm its_neck_holds {63923}; // "its neck holds"
+constexpr game::StrImm letgo {54260}; // "letgo"
 constexpr game::StrImm its_ragdoll_held {63930}; // "its ragdoll held"
 constexpr game::StrImm knocked_down {58549}; // "knocked down"
 constexpr game::StrImm lifted {63920}; // "lifted"
@@ -542,6 +544,68 @@ void VR_FoeGrab_Crack (Ent self, Ent m, float xVolume)
 	// };
 }
 
+namespace
+{
+// `m`, held by player `by`'s hands, dies in them (the neck snapped, a limb torn off): down as a ragdoll first if it
+// stands and can, then killed by `by` as by a blow, a zombie for good. True: its ragdoll is there to hold.
+[[nodiscard]] float killHeld (Ent by, Ent m)
+{
+	QCPP_VM ();
+	float t0, t1;
+	// float down = m.vr_knockdown == 1 && isragdoll(m);
+	t0 = E (m)->vr_knockdown == 1.0f;
+	if (QI (t0))
+	{
+		bi::isragdoll (m);
+	}
+	float down = t0 && F (OFS_RETURN);
+	// if(!down && !m.vr_knockdown && m.vr_kd_chance_h && !(m.flags & (FL_FLY | FL_SWIM)) && canragdoll(m) &&
+	t0 = !down && !E (m)->vr_knockdown;
+	t1 = E (m)->vr_kd_chance_h;
+	t0 = (t0 && t1) && !(float)((int)E (m)->flags & (int)3.0f);
+	if (QI (t0))
+	{
+		bi::canragdoll (m);
+	}
+	t0 = t0 && F (OFS_RETURN);
+	if (QI (t0))
+	{
+		// VR_Knockdown_MakeRoom(m))
+		F (OFS_RETURN) = qc::VR_Knockdown_MakeRoom (m);
+	}
+	if (t0 && F (OFS_RETURN))
+	{
+		// m.velocity = '0 0 0';
+		m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+		// down = VR_Knockdown_Start(m);
+		down = qc::VR_Knockdown_Start (m);
+	}
+	// m.vr_death_hit = 1;
+	m.set (&qfields::vr_death_hit, 1.0f);
+	// m.vr_death_hitpos = '0 0 0';
+	m.set (&qfields::vr_death_hitpos, glm::vec3 (0.0f, 0.0f, 0.0f));
+	// m.health = -1;
+	m.set (&qfields::health, -1.0f);
+	// if(!VR_AD_NeckSnapKilled(m, self)) // AD support: an AD monster dies by AD's Killed (vr_ad_monsters.qc)
+	t0 = qc::VR_AD_NeckSnapKilled (m, by);
+	if (!QI (t0))
+	{
+		// if(VR_Limb_IsZombie(m))
+		t0 = qc::VR_Limb_IsZombie (m) != 0.0f;
+		if (QI (t0))
+		{
+			// m.th_die = VR_Decap_ZombieDie; // (its death code gibs it)
+			m.set (&qfields::th_die, G->VR_Decap_ZombieDie);
+		}
+		// Killed(m, self); (sysdmg, A Damage 12: the kill tail too: T_Kill)
+		qc::T_Kill (m, by, by, 1.0f);
+	}
+	// m.vr_death_hit = 1; // (its ragdoll, made later standing, collapses)
+	m.set (&qfields::vr_death_hit, 1.0f);
+	return down;
+}
+} // namespace
+
 // vr_foegrab_throw.qc:235
 float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 {
@@ -628,56 +692,7 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 		ternary_77507 = qstr::standing.id ();
 	}
 	was = ternary_77507;
-	// float down = m.vr_knockdown == 1 && isragdoll(m);
-	t0 = E (m)->vr_knockdown == 1.0f;
-	if (QI (t0))
-	{
-		bi::isragdoll (m);
-	}
-	down = t0 && F (OFS_RETURN);
-	// if(!down && !m.vr_knockdown && m.vr_kd_chance_h && !(m.flags & (FL_FLY | FL_SWIM)) && canragdoll(m) &&
-	t0 = !down && !E (m)->vr_knockdown;
-	t1 = E (m)->vr_kd_chance_h;
-	t0 = (t0 && t1) && !(float)((int)E (m)->flags & (int)3.0f);
-	if (QI (t0))
-	{
-		bi::canragdoll (m);
-	}
-	t0 = t0 && F (OFS_RETURN);
-	if (QI (t0))
-	{
-		// VR_Knockdown_MakeRoom(m))
-		F (OFS_RETURN) = qc::VR_Knockdown_MakeRoom (m);
-	}
-	if (t0 && F (OFS_RETURN))
-	{
-		// m.velocity = '0 0 0';
-		m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// down = VR_Knockdown_Start(m);
-		down = qc::VR_Knockdown_Start (m);
-	}
-	// m.vr_death_hit = 1;
-	m.set (&qfields::vr_death_hit, 1.0f);
-	// m.vr_death_hitpos = '0 0 0';
-	m.set (&qfields::vr_death_hitpos, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// m.health = -1;
-	m.set (&qfields::health, -1.0f);
-	// if(!VR_AD_NeckSnapKilled(m, self)) // AD support: an AD monster dies by AD's Killed (vr_ad_monsters.qc)
-	t0 = qc::VR_AD_NeckSnapKilled (m, G->self);
-	if (!QI (t0))
-	{
-		// if(VR_Limb_IsZombie(m))
-		t0 = qc::VR_Limb_IsZombie (m) != 0.0f;
-		if (QI (t0))
-		{
-			// m.th_die = VR_Decap_ZombieDie; // (its death code gibs it)
-			m.set (&qfields::th_die, G->VR_Decap_ZombieDie);
-		}
-		// Killed(m, self); (sysdmg, A Damage 12: the kill tail too: T_Kill)
-		qc::T_Kill (m, G->self, G->self, 1.0f);
-	}
-	// m.vr_death_hit = 1; // (its ragdoll, made later standing, collapses)
-	m.set (&qfields::vr_death_hit, 1.0f);
+	down = killHeld (G->self, m);
 	// VR_FoeGrab_Crack(m, xVolume);
 	qc::VR_FoeGrab_Crack (game::self (), m, xVolume);
 	// VR_Haptic_Both(VR_Haptic_NeckBreak);
@@ -709,6 +724,70 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 	}
 	ternary_77511 = 3.0f;
 	return ternary_77511;
+}
+// (limbrip; the engine's vr_foegrab_rip.cpp limbRipCheck measured the pull and calls it) Hand `xHand` of self (a player)
+// tears the limb `xBone` hangs by (its joint's bone; below 0 the head) off `m`, held by it: it dies of it, the player's
+// kill, a zombie for good, by the same cut, stump and piece as a blade's (vr_limbs, vr_decap), and the piece stays in the
+// hand, moved by `xWay` (the limb had fallen behind the hand). One already dead in the hands only loses the limb.
+// 0: not this one (its group, the settings, a limb that can't come off); -1: only with Quad Damage or Berserk; 1: torn.
+float VR_FoeGrab_LimbRip (Ent m, float xHand, float xBone, glm::vec3 xWay)
+{
+	QCPP_VM ();
+	const Ent p = G->self;
+	const bool head = xBone < 0.0f;
+	const float rule = qvr::vr_foegrab_rip.value;
+	const float kind = qvr::mgroups::value (m.ed (), qvr::mgroups::Param::LimbRip);
+	if (rule <= 0.0f || kind <= 0.0f || !(float)((int)E (m)->flags & (int)G->FL_MONSTER_))
+	{
+		return 0.0f;
+	}
+	const bool power = E (p)->super_damage_finished > G->time || E (p)->dw_berserk_finished > G->time;
+	if (kind < 2.0f && rule < 2.0f && !power)
+	{
+		return -1.0f;
+	}
+	const bool live = E (m)->health > 0.0f;
+	if ((live && E (m)->takedamage == 0.0f) || !(head ? qc::VR_Decap_Allowed (m) : qc::VR_Limb_Allowed (m)))
+	{
+		return 0.0f;
+	}
+	const glm::vec3 vel = (xHand == G->cVR_OffHand ? E (p)->offhandthrowvel : E (p)->handthrowvel) * qc::VRMetersToUnits ();
+	const float cutBefore = bi::ragdolllimbs (m, 2.0f);
+	G->vr_limb_last = G->world;
+	G->vr_decap_lasthead = G->world;
+	if (live)
+	{
+		// (Armed as a blow: its death cuts it before the death code asks what is left of it.)
+		if (head)
+		{
+			qc::VR_Decap_Arm (m, p, E (m)->origin, vel, VR_DECAP_TORN);
+		}
+		else
+		{
+			qc::VR_Limb_Arm (m, p, E (m)->origin, vel, VR_DECAP_TORN, xBone);
+		}
+		(void)killHeld (p, m);
+	}
+	if (bi::ragdolllimbs (m, 2.0f) == cutBefore)
+	{
+		// (Dead already, or the gore's chances left it on.)
+		if ((head ? qc::VR_Decap_Cut (m, p, vel, VR_DECAP_TORN)
+		          : qc::VR_Limb_Cut (m, p, vel, VR_DECAP_TORN, xBone, live)) == 0.0f)
+		{
+			return live ? 1.0f : 0.0f;
+		}
+	}
+	const Ent piece = head ? Ent (G->vr_decap_lasthead) : Ent (G->vr_limb_last);
+	qc::VR_Hand_Release (p, xHand, qstr::letgo);
+	qc::VR_Haptic_NeckBreak (xHand);
+	if (piece != G->world)
+	{
+		bi::setorigin (piece, E (piece)->origin + xWay);
+		G->vr_carry_asheld = 1.0f; // (as it was in the hand)
+		qc::VR_Carry_Start (p, xHand, piece);
+		G->vr_carry_asheld = 0.0f;
+	}
+	return 1.0f;
 }
 } // namespace qc
 
@@ -766,5 +845,10 @@ void VR_FoeGrab_NeckSnap ()
 {
 	float* const qg = qcvm->globals;
 	F (OFS_RETURN) = qc::VR_FoeGrab_NeckSnap (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2));
+}
+void VR_FoeGrab_LimbRip ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_FoeGrab_LimbRip (Ent (I (OFS_PARM0)), F (OFS_PARM1), F (OFS_PARM2), QV (OFS_PARM3));
 }
 } // namespace qct

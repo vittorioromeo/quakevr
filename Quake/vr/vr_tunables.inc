@@ -1594,6 +1594,10 @@ QVR_TUNABLE(vr_foegrab_necksnap_cone, "120") // degrees: a snapped neck's swing 
 QVR_TUNABLE(vr_foegrab_necksnap_twist, "140") // degrees: a snapped neck's twist limit either way (a living neck's: 50 for the grunt)
 QVR_TUNABLE(vr_foegrab_necksnap_friction, "0.1") // a snapped neck's joint friction, a share of the body's (no spring: nothing holds the head up)
 QVR_TUNABLE(vr_foegrab_necksnap_tough, "0.25") // a tough one's (its monster group's Neck Snap Kills off: the Mini Bosses) neck holds: the twist deals this share of its full health (QC VR_FoeGrab_NeckSnap)
+QVR_TUNABLE(vr_foegrab_rip_yank, "3.5") // m/s, real: one hand's yank tears the limb it holds off (vr_foegrab_rip), away from its joint, averaged over vr_foegrab_rip_time (a judo throw's pull 3)
+QVR_TUNABLE(vr_foegrab_rip_apart, "1.6") // m/s, real: with the other hand on another part of it, how fast the two hands must part, averaged over vr_foegrab_rip_time
+QVR_TUNABLE(vr_foegrab_rip_time, "0.12") // s, real: the pull that tears a limb off is measured over this long, not one frame
+QVR_TUNABLE(vr_foegrab_rip_stretch, "4") // cm: and the hand (two hands: both together) must be this far off the limb it holds: the limb taut, its body not just coming along
 QVR_TUNABLE(vr_foegrab_raggrab_hold, "1.2") // a limb grab's (vr_foegrab_ragdoll): the most each hand holds it with, a share of its weight, divided by its group's Limb Grab Weight (two at 1.2 lift a grunt)
 QVR_TUNABLE(vr_foegrab_raggrab_hertz, "16") // Hz: how quickly the held limb follows the hand (its spring's rate; 8 let a two-hand lift sag 14 units under the hands)
 QVR_TUNABLE(vr_foegrab_raggrab_pin, "0.35") // held by a limb, standing: what holds its pelvis up and in place (its stagger's pin), this share of its own, times 0.5 + its group's Balance (at most all): a yank overpowers it

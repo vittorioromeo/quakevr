@@ -2969,9 +2969,9 @@ bool ragdollHold(int player, int hand, RagdollHold& out)
     out.turn                 = fromB3(frameB.q);
     out.tug                  = g.tug;
     out.kept                 = g.push.keep;
-    if (g.tug && B3_IS_NON_NULL(g.anchor) && b3Body_IsValid(g.anchor))
+    if (B3_IS_NON_NULL(g.anchor) && b3Body_IsValid(g.anchor))
     {
-        out.stretch = g.tugStretch;
+        out.stretch = g.tug ? g.tugStretch : 1.f;
         out.target  = world->toU(b3Body_GetWorldPoint(g.anchor, b3Joint_GetLocalFrameA(g.joint).p));
     }
     return true;
@@ -3882,6 +3882,23 @@ int ragdollHeadAt(int num, const glm::vec3& at, float neck)
     const b3WorldTransform px     = b3Body_GetTransform(r->body[static_cast<za::SizeT>(parent)]);
     const glm::vec3        neckAt = fromB3(px.q) * (rig.bones[rig.head].pivot * r->scale) + world->toU(px.p);
     return glm::distance(neckAt, at) <= za::max(neckReach * r->scale, neck) ? 1 : 0;
+}
+
+bool ragdollPieceJoint(int num, int bone, glm::vec3& at)
+{
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || bone < 0 || bone >= r->count || partCut(*r, bone))
+    {
+        return false;
+    }
+    const int parent = ragdoll::uncutParent(*r->rig, bone, r->cut);
+    if (parent < 0)
+    {
+        return false;
+    }
+    const b3WorldTransform px = b3Body_GetTransform(r->body[static_cast<za::SizeT>(parent)]);
+    at                        = fromB3(px.q) * (r->rig->bones[bone].pivot * r->scale) + world->toU(px.p);
+    return true;
 }
 
 bool ragdollNeck(int num, glm::vec3& joint, glm::vec3& axis, glm::vec3& head)

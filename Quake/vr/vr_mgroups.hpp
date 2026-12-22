@@ -59,6 +59,7 @@ enum class Param : int
     RagGrabBalance,
     RagGrabRecover,
     RagGrabFree,
+    LimbRip, // a limb torn off by a player's hands (vr_foegrab_rip): 0 never, 1 with Quad Damage or Berserk, 2 always
     Count
 };
 inline constexpr int paramCount = static_cast<int>(Param::Count);

@@ -1355,6 +1355,13 @@ za::Vector<Item> pageDebugTests()
             .help("vr_legsweep_table: every weapon's and some props' length, cross-section, slenderness and blade, and "
                   "whether it sweeps legs (Combat > Knockdowns > Leg Sweep)."),
         row(opt::vr_foegrab_debug),
+        command("Tear Limbs Off: A Zombie Ahead", "vr_test_spawn 2; vr_test_spawn_facing 1; vr_test_spawn_dist 48; impulse 241")
+            .help("A zombie an arm's length ahead: hold an arm, a leg or its head and yank very hard, or hold it with the "
+                  "other hand too and pull the hands apart (Combat > Holding Enemies > Tear Limbs Off; Limb Grab Print on: "
+                  "each pull's speed)."),
+        command("Berserk for 30 Seconds", "vr_foegrab_berserk 30")
+            .help("vr_foegrab_berserk 30: Dwell's Berserk on you without its item: grunts, knights, enforcers and death "
+                  "knights can have a limb torn off (Tear Limbs Off at its default)."),
         toggle("Neck Snap Diagnostic", "vr_foegrab_necksnap_debug")
             .help("vr_foegrab_necksnap_debug: over the humanoid you hold (else the nearest), its head zone, where each "
                   "hand holds, the hand line's twist against Twist Angle (Combat > Holding Enemies > Neck Snap, Show "

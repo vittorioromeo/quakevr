@@ -221,7 +221,7 @@ server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3
 server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail
 server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
-server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag
+server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag vr/vr_foegrab_rip
 server authoritative vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag
 server authoritative vr/vr_host_lifecycle vr/vr_hull_holes vr/vr_lighter_server vr/vr_limbmodel vr/vr_mgroups vr/vr_navshaft
 server authoritative vr/vr_restocktest vr/vr_runsetup vr/vr_server vr/vr_spawnspread vr/vr_svtickprof
