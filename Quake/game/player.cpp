@@ -8,6 +8,7 @@
 #include "decls/rogue.h"
 #include "decls/vr.h"
 #include "decls/vr_agarmor.h"
+#include "decls/vr_arena.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_mg.h"
@@ -2364,6 +2365,7 @@ void PlayerDie ()
 		t0 = t0 + t1;
 		QSETF (G->self, fld::velocity_z, 189434, t0);
 	}
+	qc::VR_ARENA_Fell (self); // (a co-op arena: down until the wave is cleared -- vr_arena_coop.cpp)
 	// if(self.health < -40)
 	if (self->health < -40.0f)
 	{
