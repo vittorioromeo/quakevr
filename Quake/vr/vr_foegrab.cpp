@@ -33,6 +33,7 @@
 #include "vr_agpose.hpp"
 #include "vr_box3d.hpp"
 #include "vr_climb.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_grunts.hpp"
 #include "vr_grip.hpp"
 #include "vr_hands.hpp"
@@ -406,7 +407,8 @@ struct Search
 {
     const float maxInside = maxInsideCm * cm();
     Search      r;
-    for (int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
+    for (int num = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); num > 0;
+         num     = edictindex::nextFlagged(num, FL_MONSTER))
     {
         edict_t* m = EDICT_NUM(num);
         if (!canHold(m))
@@ -480,7 +482,8 @@ struct PackFound
 [[nodiscard]] PackFound packSearch(const za::Vector<glm::vec4>& fist, const glm::vec3& lo, const glm::vec3& hi, float lenient)
 {
     PackFound r;
-    for (int num = svs.maxclients + 1; num < qcvm->num_edicts; num++)
+    for (int num = edictindex::nextFlagged(svs.maxclients, FL_MONSTER); num > 0;
+         num     = edictindex::nextFlagged(num, FL_MONSTER))
     {
         edict_t*  m = EDICT_NUM(num);
         glm::vec3 mid{0.f}, half{0.f};
