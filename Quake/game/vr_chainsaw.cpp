@@ -17,6 +17,7 @@
 #include "game_ent.h"
 #include "../vr/cvars/vr_cvars_misc_d.hpp"
 #include "../vr/tunables/vr_tunables_drill.hpp"
+#include "../vr/tunables/vr_tunables_gore.hpp"
 #include "../vr/vr_drill.hpp"
 
 namespace
@@ -179,7 +180,7 @@ void VR_Chainsaw_Precache ()
 	}
 	// The recorded set's (drillsound): the game's one-shots and loops; the client precaches its own layers.
 	constexpr const char* drillRecorded[] =
-	    {"vr/drill/start.wav", "vr/drill/stop.wav", "vr/drill/bind.wav", "vr/drill/flesh.wav", "vr/drill/idle.wav"};
+	    {"vr/drill/start.wav", "vr/drill/stop.wav", "vr/drill/bind.wav", "vr/drill/flesh.wav", "vr/drill/idle.wav", "vr/drill/run.wav"};
 	for (const char* s : drillRecorded)
 	{
 		bi::precache_sound (Str::engine (s));
@@ -685,6 +686,50 @@ void VR_Saw_HitFx (Ent e, float m, glm::vec3 at, float dmg, float bleed)
 	// };
 }
 
+// An armed humanoid's chainsaw's or drill's (`flags`) sound: its engine idling (1), revving (2), cutting (3), stopping (0).
+// (Yours: the drill's motor is layers made on the client, vr_drillsound.cpp; a monster's, one loop.)
+Str VR_Saw_MonsterSound (float flags, float loop)
+{
+	QCPP_VM ();
+	const bool drill = ((int)flags & drillFlag) != 0;
+	if (loop == 3.0f)
+	{
+		return drill ? drillSound ("vr/drill/flesh.wav", "vr/drill_grind.wav") : Str (qstr::vr_saw_cut_wav);
+	}
+	if (loop == 2.0f)
+	{
+		return drill ? drillSound ("vr/drill/run.wav", "vr/drill_run.wav") : Str (qstr::vr_saw_run_wav);
+	}
+	if (loop == 1.0f)
+	{
+		return drill ? drillSound ("vr/drill/idle.wav", "vr/drill_idle.wav") : Str (qstr::vr_saw_idle_wav);
+	}
+	return drill ? drillSound ("vr/drill/stop.wav", "vr/saw_stall.wav") : Str (qstr::vr_saw_stall_wav);
+}
+
+// A corpse `e` the chain or the bit has just cut (`off`: a limb or the head came off it): held in it about
+// vr_gore_saw_gib_time seconds, it is gibbed whole. A limb off starts the time again; so does half a second out of it.
+static void wearCorpse (Ent e, bool off)
+{
+	QCPP_VM ();
+	const float gibAfter = qvr::vr_gore_saw_gib_time.value;
+	const bool lying = E (e)->vr_corpse == 2.0f || E (e)->vr_corpse_dying != 0.0f; // (not gibbed by this cut already)
+	if (gibAfter <= 0.0f || !lying || !E (e)->takedamage || !qbi::cvar_hget (G->cvarh_vr_corpse_gib) ||
+	    qc::VR_Corpse_NoGib (1.0f) != 0.0f)
+	{
+		return;
+	}
+	const float since = G->time - E (e)->vr_saw_worn_at;
+	const float worn = off || since < 0.0f || since > 0.5f ? 0.0f : E (e)->vr_saw_worn + since;
+	e.set (&qfields::vr_saw_worn_at, G->time);
+	e.set (&qfields::vr_saw_worn, worn);
+	if (worn >= gibAfter && qc::VR_Corpse_Parts (e) != 0.0f)
+	{
+		e.set (&qfields::vr_saw_worn, 0.0f);
+		qc::VR_Corpse_Gib (e, G->self, G->self, 40.0f);
+	}
+}
+
 // vr_chainsaw.qc:338
 static float sawCut (float xHand, float& drillBind)
 {
@@ -915,6 +960,9 @@ static float sawCut (float xHand, float& drillBind)
 		hurt = hurt * qc::VR_Melee_Positional (Ent (e), at, dir);
 		// hurt = VR_Zombie_SawHurt(e, hurt);
 		hurt = qc::VR_Zombie_SawHurt (Ent (e), hurt);
+		const bool corpse = E (e)->vr_corpse == 2.0f || E (e)->vr_corpse_dying != 0.0f;
+		const float limbsBefore = corpse ? bi::ragdolllimbs (Ent (e), 0.0f) : 0.0f;
+		const float headlessBefore = E (e)->vr_headless;
 		// float decap = VR_Decap_Saw(e, xHand, at);
 		decap = qc::VR_Decap_Saw (Ent (e), xHand, at);
 		// if(self.vr_ag && (self.flags & FL_MONSTER) && (e.flags & FL_CLIENT) && decap != 2)
@@ -983,6 +1031,12 @@ static float sawCut (float xHand, float& drillBind)
 		{
 			// VR_HotBlade_Struck(self, xHand, e, alive, at, dir); // an incandescent bar sets it on fire (vr_hotblade.qc)
 			qc::VR_HotBlade_Struck (G->self, xHand, Ent (e), alive, at, dir);
+		}
+		if (corpse && bleed > 0.0f)
+		{
+			wearCorpse (Ent (e),
+			            decap == 2.0f || E (e)->vr_headless != headlessBefore ||
+			                bi::ragdolllimbs (Ent (e), 0.0f) != limbsBefore);
 		}
 		// VR_Hit_End();
 		qc::VR_Hit_End ();

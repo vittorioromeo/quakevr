@@ -3,6 +3,7 @@
 #include "vr_gorepresets.hpp"
 #include "cvar_type.h"
 #include "cvars/vr_cvars_decap.hpp"
+#include "cvars/vr_cvars_blood.hpp"
 #include "cvars/vr_cvars_gore.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"

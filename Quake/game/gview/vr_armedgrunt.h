@@ -172,7 +172,9 @@ struct qgv_vr_armedgrunt
 	float cvarh_vr_agrunt_w_ssg; // 1857
 	float cvarh_vr_agrunt_w_sword; // 1858
 	float cvarh_vr_agrunt_w_widowmaker; // 1859
-	int _1860[604];
+	int _1860[438];
+	float cvarh_vr_dw_lance_charge; // 2298
+	int _2299[165];
 	float cvarh_vr_enemy_melee_ag_reach; // 2464
 	int _2465[2];
 	float cvarh_vr_enemy_melee_arc_debug; // 2467

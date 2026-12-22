@@ -38,6 +38,7 @@
 #include "image.h"
 #include "vr_engine_render.hpp"
 #include "cvars/vr_cvars_adgun.hpp"
+#include "cvars/vr_cvars_blood.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -1055,6 +1056,7 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
                                                       : za::min(0.1f * static_cast<float>(count), 0.3f));
     }
 
+    int mistCount = count; // the hit's own size, for its clouds of mist (vr_blood_amount is its drops')
     if (preset == Preset::Blood || preset == Preset::BloodTrail)
     {
         // Hit Blood (vr_blood_amount): fewer drops, or none (the gore preset Off): Quake's dots too.
@@ -1071,6 +1073,7 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
         {
             const float want  = static_cast<float>(count) * keep;
             const int   whole = static_cast<int>(want);
+            mistCount         = za::max(1, static_cast<int>(static_cast<float>(mistCount) * keep + 0.5f));
             count             = whole + (vrand::range(rng, 0.f, 1.f) < want - static_cast<float>(whole) ? 1 : 0);
             if (count <= 0)
             {
@@ -1090,7 +1093,7 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
             bulletPuff(org, dir, 0, count);
             break;
         case Preset::Blood:
-            blood(org, dir, count);
+            blood(org, dir, count, mistCount);
             break;
         case Preset::Explosion:
             explosion(org);
@@ -1193,7 +1196,7 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
             wallDust(org, glm::length(dir) > 0.01f ? glm::normalize(dir) : glm::vec3{0.f, 0.f, 1.f}, count);
             break;
         default:
-            blood(org, dir, count);
+            blood(org, dir, count, count);
             break;
     }
     return true;

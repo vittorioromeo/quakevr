@@ -20,6 +20,7 @@
 #include "gview/vr_armedgrunt_pose.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_drill.hpp"
 
 namespace
 {
@@ -2104,7 +2105,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 	const FnFrame frame (fnum::VR_AGP_Saw);
 	float t2 = F (87048); // (read before written on a path: the VM's slot)
 	float act, s, revving, cutting, ternary, want, ternary_77508, ternary_77509, ternary_77511, ternary_77514, t0, t1;
-	int inst, ternary_77512, ternary_77513;
+	int inst;
 	glm::vec3 at;
 	// entity inst = p.weaponinst;
 	inst = E (p)->weaponinst.ofs ();
@@ -2253,34 +2254,27 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		if (want == G->cVR_OffHand && E (g_)->vr_ag_saw_snd > 0.0f)
 		{
 			// sound(p, CHAN_WEAPON, "vr/saw_stall.wav", 1, ATTN_NORM);
-			qc::sound (p, G->TRUE_, qstr::vr_saw_stall_wav, 1.0f, G->TRUE_);
+			qc::sound (p, G->TRUE_, qc::VR_Saw_MonsterSound (E (p)->weaponflags, 0.0f), 1.0f, G->TRUE_);
 			// else if(want != VR_SAW_LOOP_NONE)
 		}
 		else if (want != G->cVR_OffHand)
 		{
 			// sound(p, CHAN_WEAPON, want == VR_SAW_LOOP_CUT ? "vr/saw_cut.wav" : want == VR_SAW_LOOP_RUN ? "vr/saw_run.wav" :
-			if (want == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
-			{
-				ternary_77512 = qstr::vr_saw_cut_wav.id ();
-			}
-			else
-			{
-				if (want == G->VR_ATT_DAGGER_)
-				{
-					ternary_77513 = qstr::vr_saw_run_wav.id ();
-					// "vr/saw_idle.wav", 1, ATTN_NORM);
-				}
-				else
-				{
-					ternary_77513 = qstr::vr_saw_idle_wav.id ();
-				}
-				ternary_77512 = ternary_77513;
-			}
-			qc::sound (p, G->TRUE_, game::Str (ternary_77512), 1.0f, G->TRUE_);
+			qc::sound (p, G->TRUE_, qc::VR_Saw_MonsterSound (E (p)->weaponflags, want), 1.0f, G->TRUE_);
 		}
 		// g.vr_ag_saw_snd = want;
 		g_.set (&qfields::vr_ag_saw_snd, want);
 	}
+	// The drill (its flag on the chainsaw's id): its bit turned a frame of its model's 24 spin frames at a time (11 on:
+	// vr_drillspin.cpp, which turns yours) while it revs.
+	const bool drill = ((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0;
+	if (drill)
+	{
+		const float turned = G->time * qbi::max_ (0.0f, qvr::vr_drill_spin_rate.value) / 15.0f;
+		const bool spinning = revving != 0.0f && E (inst)->wi_clip > 0.0f;
+		p.set (&qfields::frame, spinning ? 11.0f + (float)((int)turned % 24) : 0.0f);
+	}
+
 	// if(want != VR_SAW_LOOP_NONE && time >= g.vr_ag_saw_puff)
 	if (want != G->cVR_OffHand && G->time >= E (g_)->vr_ag_saw_puff)
 	{
@@ -2295,7 +2289,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		}
 		g_.set (&qfields::vr_ag_saw_puff, G->time + ternary_77514);
 		// vector at = modelpoint(p, p.angles, VR_SAW_EXHAUST);
-		at = bi::modelpoint (p, E (p)->angles, G->VR_SAW_EXHAUST_);
+		at = bi::modelpoint (p, E (p)->angles, drill ? glm::vec3 (8.3f, -2.6f, 14.2f) : G->VR_SAW_EXHAUST_); // (vr_chainsaw.cpp drillExhaustPoint)
 		// particle2(p.origin + at, '0 0 20', QVR_PARTICLE_PRESET_SAWSMOKE, 1);
 		bi::particle2 (E (p)->origin + at, glm::vec3 (0.0f, 0.0f, 20.0f), G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 1.0f);
 	}

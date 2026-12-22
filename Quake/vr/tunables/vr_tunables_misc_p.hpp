@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "5def94840e575fc2")
+#pragma detect_mismatch("qvr_tunables_table", "e1abd56ff5a0ec48")
 #endif
 
 namespace qvr
@@ -73,7 +73,7 @@ inline constexpr Tunable vr_promote_extreme_normal{"vr_promote_extreme_normal", 
 inline constexpr Tunable vr_promote_extreme_hard{"vr_promote_extreme_hard", "0.55", tunableValue("0.55")};
 inline constexpr Tunable vr_promote_extreme_nightmare{"vr_promote_extreme_nightmare", "0.65", tunableValue("0.65")};
 #else
-extern Tunable tunables[3954]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3959]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parallax_depth_distance = tunables[83];
 inline constexpr Tunable& vr_posestudio_reach = tunables[110];
 inline constexpr Tunable& vr_player_stepsize = tunables[135];

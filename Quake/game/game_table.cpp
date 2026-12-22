@@ -29840,6 +29840,10 @@ static const QCppField qcpp_fields[] = {
 	{"worldtext_at_y", 4423, 2},
 	{"worldtext_at_z", 4424, 2},
 	{"vr_label", 4425, 2},
+	{"vr_saw_worn", 4426, 2},
+	{"vr_saw_worn_at", 4427, 2},
+	{"vr_ag_lc_from", 4428, 2},
+	{"vr_ag_lc_at", 4429, 2},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};
