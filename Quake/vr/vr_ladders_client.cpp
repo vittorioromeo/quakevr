@@ -23,7 +23,7 @@
 #include "vr_api_render.h"
 #include "host.h"
 
-#include "progs.h"
+#include "edict.h"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "vr_coil.hpp"
 #include "vr_gfx.hpp"

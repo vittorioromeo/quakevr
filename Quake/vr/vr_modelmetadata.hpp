@@ -39,6 +39,11 @@ struct ModelMetadata
 {
     Id      id{Id::Unknown};
     za::U64 traits{};
+    // Of the name too, by lists of words (vr_modelmetadata.cpp): the loot beams' (vr_lootbeams.cpp) and the flies'
+    // (vr_amb_flies.cpp), asked of every entity in view each frame.
+    bool rune{false}, powerup{false}; // an episode's rune, a powerup
+    bool fleshPiece{false};           // a gib or a head
+    bool fleshBody{false};            // a monster's or a player's body (not a piece)
 
     [[nodiscard]] bool is(Id value) const
     {

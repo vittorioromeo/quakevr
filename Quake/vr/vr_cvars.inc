@@ -2565,7 +2565,7 @@ QVR_CVAR(vr_agarmor_flat_lights, "0", CVAR_ARCHIVE)
 // second time with all its pixels failing the depth test (its geometry's cost again, nothing shaded).
 QVR_CVAR(vr_debug_armour, "0", CVAR_NONE)
 QVR_CVAR(vr_weapon_reflections, "1", CVAR_ARCHIVE)    // your weapons' metal reflects the room round you (a small cube map of the world, vr_envmap.cpp; 0 off)
-QVR_CVAR(vr_weapon_reflections_strength, "1.2", CVAR_ARCHIVE) // how strongly (0..2)
+QVR_CVAR(vr_weapon_reflections_strength, "1", CVAR_ARCHIVE)   // how strongly (0..2)
 QVR_CVAR(vr_relit_maps, "1", CVAR_ARCHIVE)           // maps re-lit by Misc/quakevr/relight_maps.py, when present (next map)
 // Relighting in the game (vr_relight.cpp; Graphics > Relighting): ericw-tools' light on the map you are in, the result in
 // <game folder>/relit_custom/, then the map reloaded where you are. The defaults are relight_maps.py's look.
@@ -2579,7 +2579,7 @@ QVR_CVAR(vr_relight_glows, "1", CVAR_ARCHIVE)        // ... glowing buttons, pan
 QVR_CVAR(vr_relight_liquids, "0.5", CVAR_ARCHIVE)      // ... lava's and slime's, times that
 QVR_CVAR(vr_relight_maplights, "0.6", CVAR_ARCHIVE)    // the map's own lights (as far, this much brighter)
 QVR_CVAR(vr_relight_sunlight, "0", CVAR_ARCHIVE)     // the map's sunlight and sky light (maps that have them)
-QVR_CVAR(vr_relight_bounce, "1.2", CVAR_ARCHIVE)       // bounced light (light -bounce -bouncescale; 0 none, as relight_maps.py)
+QVR_CVAR(vr_relight_bounce, "1.2", CVAR_ARCHIVE)       // bounced light (light -bounce -bouncescale; 0 none)
 QVR_CVAR(vr_relight_ao, "0.5", CVAR_ARCHIVE)         // ambient occlusion in corners (light -dirt -dirtscale; 0 none)
 QVR_CVAR(vr_relight_minlight, "64", CVAR_ARCHIVE)     // Ambient Light Level: light added everywhere (on top of the worldspawn's own minlight, not darkened by the AO; 0 the map's own)
 QVR_CVAR(vr_relight_quality, "1", CVAR_ARCHIVE)      // shadows' edges: 1 smooth (-extra4, relight_maps.py's), 0 fast (-extra)

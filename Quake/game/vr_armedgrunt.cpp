@@ -1702,7 +1702,7 @@ float VR_AG_ShoveClose (Ent self, Ent g_)
 	{
 		t2 = !qc::VR_AG_HasRanges (E (g_)->vr_ag_wid);
 	}
-	t0 = (t0 || t2) || !(E (g_)->th_vrshove);
+	t0 = (t0 || t2) || !qc::VR_EnemyShove_Can (Ent (g_));
 	// g.vr_oblivious || !(e.flags & FL_CLIENT) || e.health <= 0 || (e.flags & FL_NOTARGET) || time < g.vr_eshove_next ||
 	t2 = E (g_)->vr_oblivious;
 	t0 = t0 || t2;

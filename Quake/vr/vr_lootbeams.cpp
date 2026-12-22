@@ -85,9 +85,6 @@ const Tunable* const categoryHue[categoryCount] =
      &vr_lootbeam_hue_backpacks};
 
 // The power-ups' and runes' models (id's, the mission packs'), by a part of their names.
-constexpr const char* powerupNames[] =
-    {"/quaddama.mdl", "/invulner.mdl", "/invisibl.mdl", "/suit.mdl", "/empathy.mdl", "/wetsuit.mdl", "/horn.mdl", "/sphere.mdl"};
-constexpr const char* runeNames[]  = {"/end1.mdl", "/end2.mdl", "/end3.mdl", "/end4.mdl"};
 constexpr const char* toolgunModel = "_toolgun.mdl"; // a dropped toolgun, drawn as progs/v_toolgun.mdl (vr_toolgun.cpp)
 
 constexpr float  moveSlack   = 4.f;  // units a thing may drift (a rigid body settling, a bob) and still be at rest
@@ -152,18 +149,6 @@ struct LootbeamsState
 };
 seat::PerSeat<LootbeamsState, seat::Lifetime::Client, seat::Replication::Local> perView{"loot beams"};
 
-[[nodiscard]] bool nameHasAny(const char* name, const char* const* parts, int count)
-{
-    for (int i = 0; i < count; i++)
-    {
-        if (ZA_STRSTR(name, parts[i]))
-        {
-            return true;
-        }
-    }
-    return false;
-}
-
 // What `e` is, as loot (None: not loot).
 [[nodiscard]] Category classify(const entity_t& e, const client::EntityVr* net)
 {
@@ -211,12 +196,11 @@ seat::PerSeat<LootbeamsState, seat::Lifetime::Client, seat::Replication::Local> 
     {
         return Category::Armor;
     }
-    if (meta.has(T::ContainsKey) ||
-        nameHasAny(m->name, runeNames, static_cast<int>(sizeof(runeNames) / sizeof(runeNames[0]))))
+    if (meta.has(T::ContainsKey) || meta.rune)
     {
         return Category::Keys;
     }
-    if (nameHasAny(m->name, powerupNames, static_cast<int>(sizeof(powerupNames) / sizeof(powerupNames[0]))))
+    if (meta.powerup)
     {
         return Category::Powerups;
     }

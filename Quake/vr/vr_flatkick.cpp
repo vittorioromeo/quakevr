@@ -29,7 +29,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "host.h"
-#include "progs.h"
+#include "edict.h"
 #include "world.h"
 #include "console.h"
 #include "client.h"

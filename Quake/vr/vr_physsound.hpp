@@ -118,6 +118,19 @@ enum class RopeMaterial
     WoodPole,
 };
 void ropeGrab(edict_t* player, const glm::vec3& at, int rope, RopeMaterial material);
+// (ropeswim) Climbable rope `rope` takes the weight of `player` (his entity's number) at `at` (his hands), `load` 0 (as
+// much as standing on the floor)
+// .. 1 (caught in a long fall, the low point of a big swing: vr_climbrope.cpp strainRider): its fibres creak, the
+// harder the louder and the higher, from the middle their strain. vr_physsound_strain loud.
+void ropeStrain(int player, const glm::vec3& at, int rope, float load);
+// The tests (vr_rope_sound_test): rope entity `num`'s creaks since the map began, the last one's recording and load.
+struct RopeStrains
+{
+    int         count{0};
+    const char* last{""};
+    float       load{0.f};
+};
+[[nodiscard]] RopeStrains ropeStrainInfo(int num);
 // (ropecut) Climbable rope `rope` cut by a blade at `at`: its fibres ripped (heard there).
 void ropeCut(int rope, const glm::vec3& at);
 // (ropes13) A player sliding down climbable rope `rope` (flat play's crouch, vr_climb.cpp): one grain of its material's

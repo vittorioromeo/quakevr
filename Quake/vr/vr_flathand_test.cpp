@@ -16,7 +16,7 @@
 #include <glm/geometric.hpp>
 #include "cvar.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "vr_svstatus.hpp"
 #include "console.h"
 #include "client.h"

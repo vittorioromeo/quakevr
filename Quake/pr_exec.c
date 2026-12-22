@@ -27,6 +27,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "console.h"
 #include "vr/vr_profile.h"
 #include "host.h"
@@ -202,20 +203,20 @@ PR_CheckBuiltinExtension
 static void PR_CheckBuiltinExtension (dfunction_t *func)
 {
 	uint32_t builtin = -func->first_statement;
-	uint32_t extnum = qcvm->builtin_ext[builtin];
+	uint32_t extnum = qcvm_priv->builtin_ext[builtin]; // QVR: progs_private.h
 	uint32_t checked, advertised;
 
 	if (!extnum)
 		return;
 
-	checked = GetBit (qcvm->checked_ext, extnum);
-	advertised = GetBit (qcvm->advertised_ext, extnum);
+	checked = GetBit (qcvm_priv->checked_ext, extnum); // QVR: progs_private.h
+	advertised = GetBit (qcvm_priv->advertised_ext, extnum);
 	if (checked && advertised)
 		return;
 
-	if (GetBit (qcvm->warned_builtin[checked], builtin))
+	if (GetBit (qcvm_priv->warned_builtin[checked], builtin)) // QVR: progs_private.h
 		return;
-	SetBit (qcvm->warned_builtin[checked], builtin);
+	SetBit (qcvm_priv->warned_builtin[checked], builtin); // QVR: progs_private.h
 
 	Con_DWarning (checked ?
 		"[%s] \"%s\" ignored when calling %s (%s: %s)\n" :

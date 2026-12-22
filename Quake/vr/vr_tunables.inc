@@ -456,6 +456,12 @@ QVR_TUNABLE(vr_physsound_body_min_speed, "2") // m/s, the slowest hit of a body'
 QVR_TUNABLE(vr_physsound_scrape, "0.8") // props sliding with friction (dragged, shoved, skidding): volume (0 off)
 QVR_TUNABLE(vr_physsound_scrape_min, "0.3") // m/s, the slowest slide that scrapes
 QVR_TUNABLE(vr_physsound_scrape_full, "3") // m/s, a slide this fast or faster at full volume
+QVR_TUNABLE(vr_physsound_strain, "0.4") // a climbable rope's creak as it takes a player's weight (a grab, a swing's low point): volume (0 off)
+QVR_TUNABLE(vr_physsound_strain_catch, "400") // units/s, the fall a rope catches at full strain (a drop of 100 units)
+QVR_TUNABLE(vr_physsound_strain_from, "0.1") // of the player's weight, the least a swing's low point adds that creaks (a sway: none)
+QVR_TUNABLE(vr_physsound_strain_full, "0.9") // of the player's weight, a swing's low point adding this much at full strain
+QVR_TUNABLE(vr_swim_sound_min, "0.5") // m/s, the slowest swimming stroke of a headset's hand that is heard
+QVR_TUNABLE(vr_swim_sound_floor, "0.45") // the slowest stroke's volume (a fast one's 0.9), times vr_water_sounds
 QVR_TUNABLE(vr_held_collide_max, "5") // with it: cm, the most each hand is drawn moved back (pressed further, they overlap by the rest)
 QVR_TUNABLE(vr_held_collide_wall_max, "40") // with it: cm, the most it and the hand are drawn held back (pushed further, it goes in by the rest; the server drops it 32 units past)
 QVR_TUNABLE(vr_held_fit_gap, "-4.5") // with it: cm between the curled fingers and what they hold (negative: sunk in)

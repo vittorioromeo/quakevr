@@ -30,7 +30,7 @@
 #include "sys.h"
 #include "common.h"
 #include "bspfile.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

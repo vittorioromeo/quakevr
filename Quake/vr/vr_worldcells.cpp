@@ -8,7 +8,7 @@
 #include "mathlib.h"
 #include "cmd.h"
 #include "console.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Math/Clamp.hpp"

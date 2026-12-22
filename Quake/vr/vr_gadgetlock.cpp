@@ -10,7 +10,7 @@
 #include "vr_axestick.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_gadget.hpp"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "client.h"
 #include "host.h"

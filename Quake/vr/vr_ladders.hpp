@@ -20,7 +20,7 @@
 
 #include <glm/vec3.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
 
 struct texture_s; // (gl_model.h)

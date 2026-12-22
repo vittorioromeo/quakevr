@@ -54,7 +54,12 @@ namespace qvr::modelwatch
 {
 namespace
 {
-constexpr double cycleSeconds = 0.5;   // every watched file looked at once in this, while looking
+#ifdef __ANDROID__
+constexpr double cycleSeconds = 10.0; // (always looking, by the file: 0.5% of a frame at the 0.5 s below; a model is
+                                      // rarely changed there while the game runs: it shows within 10 s)
+#else
+constexpr double cycleSeconds = 0.5; // every watched file looked at once in this, while looking
+#endif
 constexpr double listSeconds = 0.0002; // a frame's listing of newly loaded models stops after this (a folder's listing,
                                        // once, can take longer: ~1 ms)
 // The files a model's load reads besides itself, beside it: appended to its name (the normal map, the full-colour skin

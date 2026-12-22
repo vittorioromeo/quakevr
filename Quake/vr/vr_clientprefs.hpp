@@ -9,7 +9,7 @@
 #include "cvar_type.h"
 #include "q_defs.h"
 #include "cvar.h"
-#include "progs.h"
+#include "edict.h"
 
 namespace qvr
 {

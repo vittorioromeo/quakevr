@@ -212,11 +212,6 @@ ones the runners know. Keep a test's limits until its cause is known.
   big ones split and crawling.
 - **Zombie arms torn off by a hard yank** (2026-12-12, the author: "sounds fun"): a zombie held by an arm and yanked
   hard loses it at the shoulder; the arm stays in the hand as a limb to throw, and it fights on one-armed.
-- **Swimming strokes heard more** (2026-12-20, a player: "no 'woosh' for stroking"): strokes play a sound only past the
-  power gate. Suggestion: a lower gate and a floor on the volume, and a short whoosh at the surface too.
-- **Rope tension** (2026-12-20, the same player: "the rope could have a satisfying tensing"): a rope plays only its
-  grip. Suggestion: a creak as it takes the player's weight, louder with the load, from our own recordings (no
-  downloads).
 - **Active ragdoll research** (2026-10-22): archive/FLINCH_RETROSPECTIVE.md, "Open items moved from BACKLOG.md".
 
 ## 8. Weapons, content and art

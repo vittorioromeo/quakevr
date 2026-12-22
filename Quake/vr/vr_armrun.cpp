@@ -67,7 +67,7 @@
 #include "client.h"
 #include "keys.h"
 #include "host.h"
-#include "progs.h"
+#include "edict.h"
 #include "world.h"
 
 namespace qvr::armrun

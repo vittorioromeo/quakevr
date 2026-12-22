@@ -24,7 +24,7 @@
 #include <glm/gtc/type_ptr.hpp>
 #include "common.h"
 #include "cmd.h"
-#include "progs.h"
+#include "edict.h"
 #include "console.h"
 #include "render.h"
 #include "client.h"

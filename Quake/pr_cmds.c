@@ -41,6 +41,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "pr_comp.h"
 #include "progs.h"
+#include "progs_private.h"
 #include "server.h"
 #include "console.h"
 #include "q_devstats.h"
@@ -1847,7 +1848,7 @@ static void PF_checkextension(void)
 	const char *extname = G_STRING(OFS_PARM0);
 	int i = PR_FindExtensionByName (extname);
 	if (i)
-		SetBit (qcvm->checked_ext, i);
+		SetBit (qcvm_priv->checked_ext, i); // QVR: progs_private.h
 
 	// Note: we expose FTE_QC_CHECKCOMMAND so that AD considers the engine
 	// FTE-like instead of DP-like, in order to avoid a bug in the DP codepath
@@ -1855,7 +1856,7 @@ static void PF_checkextension(void)
 	if (i == FTE_QC_CHECKCOMMAND)
 	{
 		G_FLOAT(OFS_RETURN) = true;
-		SetBit (qcvm->advertised_ext, i);
+		SetBit (qcvm_priv->advertised_ext, i); // QVR: progs_private.h
 	}
 	else
 		G_FLOAT(OFS_RETURN) = false;
@@ -2099,9 +2100,9 @@ static void PF_strunzone(void)
 	if (!G_INT(OFS_PARM0))
 		return;	//don't bug out if they gave a null string
 	id = -1-G_INT(OFS_PARM0);
-	if (id < qcvm->knownzonesize && (qcvm->knownzone[id>>3] & (1u<<(id&7))))
+	if (id < qcvm_priv->knownzonesize && (qcvm_priv->knownzone[id>>3] & (1u<<(id&7)))) // QVR: progs_private.h
 	{
-		qcvm->knownzone[id>>3] &= ~(1u<<(id&7));
+		qcvm_priv->knownzone[id>>3] &= ~(1u<<(id&7)); // QVR: progs_private.h
 		PR_ClearEngineString(G_INT(OFS_PARM0));
 		Z_Free((void*)foo);
 	}

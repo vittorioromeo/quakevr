@@ -223,7 +223,7 @@ checkout's `quakevr`). `make_assets.py` makes the same bytes every time (fixed s
 
 The profiles (`CompilationProfiles.cfg`) work in `<game path>\<last mod>\maps` (`quakevr\maps`): the `.bsp`, `.lit` and
 `.lux` land where the game loads them, and the temporary `<map>-compile.map`, `.prt` and `.json` files are deleted.
-**Full**, as for the committed maps (`relight_maps.py`'s look, and its light grid):
+**Full**, as for the committed maps (their own, moodier look: no bounced light; with a light grid):
 
 ```
 qbsp  -nolog -nopercent -wadpath "<Quake>" <map>-compile.map <map>.bsp

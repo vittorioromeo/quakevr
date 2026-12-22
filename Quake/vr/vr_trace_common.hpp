@@ -5,7 +5,7 @@
 #include "q_types.h"
 #include "q_defs.h"
 #include "bspfile.h"
-#include "progs.h"
+#include "edict.h"
 #include "gl_model.h"
 #include "world.h"
 #include "vr_api_core.h"

@@ -19,7 +19,7 @@
 
 #include "q_defs.h"
 #include "common.h"
-#include "progs.h"
+#include "edict.h"
 #include "render.h"
 #include "gl_model.h"
 

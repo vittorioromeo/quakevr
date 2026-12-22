@@ -54,5 +54,17 @@ text = dict(re.findall(r'constexpr const char\* (lightOptions|hashedOptions) = "
 check(text.get("lightOptions", "").split() == ["-lit"] + rm.OUTPUT_ARGS.split(), "the game gives light the script's outputs")
 check(text.get("lightOptions", "") + text.get("hashedOptions", "") == "-lit -lux -lightgrid", "the game's hash has the options of the maps relit before")
 
+# The script's look is the game's at its defaults (2026-12-22).
+with open(os.path.join(HERE, "..", "..", "Quake", "vr", "vr_cvars.inc"), encoding="utf-8") as f:
+    game = {k: float(v) for k, v in re.findall(r'QVR_CVAR\(vr_relight_(ao|bounce|liquids|maplights|sunlight), "([^"]*)"', f.read())}
+look = rm.DEFAULT_LIGHT_ARGS.split()
+script = {"ao": float(look[look.index("-dirtscale") + 1]), "bounce": float(look[look.index("-bouncescale") + 1]),
+          "liquids": rm.DEFAULT_LAVA_SCALE, "maplights": rm.DEFAULT_MAP_LIGHTS, "sunlight": rm.DEFAULT_SUNLIGHT}
+check(game == script, "the script's look is the game's: %s, %s" % (script, game))
+ents = '{\n"classname" "worldspawn"\n"_sunlight" "200"\n}\n{\n"classname" "light"\n"light" "200"\n}\n{\n"classname" "light_torch"\n"delay" "2"\n}\n'
+check(rm.scaled_lights(ents, 0.6, 0) == '{\n"classname" "worldspawn"\n"_sunlight" "0"\n}\n{\n"classname" "light"\n"light" "120"\n"wait" "0.6"\n}\n'
+      '{\n"classname" "light_torch"\n"delay" "2"\n"light" "180"\n}\n', "the map's lights and sun are scaled as the game scales them")
+check(rm.scaled_lights(ents, 1, 1) == ents, "at 1 the entities stay as they are")
+
 print("relight_stamp_test: %d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)

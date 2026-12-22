@@ -14,7 +14,7 @@
 
 #include <glm/vec3.hpp>
 #include "q_defs.h"
-#include "progs.h"
+#include "edict.h"
 #include "vr_nav.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 
