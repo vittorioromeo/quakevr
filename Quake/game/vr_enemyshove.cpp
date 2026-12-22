@@ -239,6 +239,12 @@ void VR_EnemyShove_Play ()
 	// };
 }
 
+// Monster m shoves a player too close: its own shove, or, armed, the layer's (an ogre's: id's has none; VR_AGP_Shove).
+bool VR_EnemyShove_Can (Ent m)
+{
+	return m->th_vrshove || (m->vr_ag != 0.0f && qc::VR_AM_OneSaw (m->vr_ag_kind));
+}
+
 // vr_enemyshove.qc:105
 float VR_EnemyShove_Check ()
 {
@@ -269,7 +275,7 @@ float VR_EnemyShove_Check ()
 	}
 	// if(!self.th_vrshove || self.vr_oblivious)
 	t1 = E (G->self)->vr_oblivious;
-	if ((!(E (G->self)->th_vrshove)) || t1)
+	if (!qc::VR_EnemyShove_Can (game::self ()) || t1)
 	{
 		// return FALSE; // (oblivious until hurt: it never shoves, however near you stand)
 		return 0.0f;

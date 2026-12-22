@@ -18244,3 +18244,24 @@ lance to charge as the player's.
 - **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
+
+## ogrearmed: the ogre as an armed humanoid (branch agent/ogrearmed, 2026-12-22)
+
+The user's words: "Ogre as an armed humanoid, can hold either chainsaw or drill in one hand, and any arbitrary weapon in
+the off hand", "with nice good looking animation, reusing our IK-based pose system with keyframe-based animations".
+How it is made: ARMED_MONSTERS.md, "The ogre".
+
+- **A row, not a copy.** Row 6 in the game's table (`VR_AM_OgreRow`) and the engine's (`armedRigs`). `vr_agogre` 1 (menu:
+  Gameplay > Enemies, "Armed Ogres"), as the knights' switches; 0 or Classic: id's ogre.
+- **The saw in one hand** (`qvr::onesaw`): stances and three strokes as keyframes for the IK arms, the legs stepping in.
+  Other kinds keep the two-handed saw. With a gun in its left hand the saw is lifted overhead only within 140 units of
+  its enemy: it went up and down between every two shots.
+- **Any weapon in the left hand** beside the saw or the drill: guns aim and reload there one-handed; a blade gets 40% of
+  the blows, in turn with the saw. The saw must be its first weapon: an ogre never takes one up as its second.
+- **Its own pose keys** where the grunt's did not fit a big body with its head before its shoulders: the aims, the
+  one-handed aim (`onesaw::aimHold`), the fists' guard, the pickup (one knee and its hand on the floor).
+- **For every kind**: a long gun hanging in one hand keeps its muzzle off the floor (`onesaw::hanging`).
+- **vr_agcam** works in the drawn frames; `agcam_strip.py` shows the rigged body, not the .mdl's fallback arms.
+- **Tests**: `vr_agrunt_test_kind 6` runs every armed test on it. Tests that need id's own ogre spawn it with
+  `VR_AGR_StockOgre`. Some tests place the hand or the monster for a grunt's size and fail on the ogre as on the knights
+  (31, 39, 65, 92, 96, 238).

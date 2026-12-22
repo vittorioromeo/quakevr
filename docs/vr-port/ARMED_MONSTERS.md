@@ -200,7 +200,7 @@ the toolgun's `weapon` / `weapon2` gives it any other.
   while it cuts and the legs stepping in on frames of the ogre's own walk (`Step`). A row whose pose kind says
   `onesaw::oneHanded` uses them; `VR_AG_PairsFor` then lets the saw go with any weapon in the left hand.
 - **Every other weapon** follows the grunt's pose keys fitted to its body (`shippedFrom`, `fitScale`), but for its own keys:
-  the aims (at its chest: its head is before its shoulders, a gun at the eyes hid its face) and the pickup (its arms and its
+  the aims (at its chest: its head is before its shoulders, a gun at the eyes hid its face), the fists and the pickup (its arms and its
   knee on the floor).
 - **Armour**: the beasts' (`beastarmour.txt`, `twin`), not the humanoids' plates.
 - **See it**: `vr_agcam 1` (the camera round the nearest armed one), `vr_agrunt_strike_demo 1..4` (its strokes in the air:

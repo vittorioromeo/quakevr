@@ -524,6 +524,7 @@ void VR_EnemyShove_Play ();
 float VR_EnemyShove_Check ();
 void VR_EnemyShove_Push (game::Ent, glm::vec3, float);
 void VR_EnemyShove_PlayerFrame (game::Ent);
+bool VR_EnemyShove_Can (game::Ent m);
 void VR_EnemyShove_Hit ();
 void VR_EnemyShove_TestShoveNearest ();
 void VR_Climb_TestBlastGo ();
