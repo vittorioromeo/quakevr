@@ -137,6 +137,8 @@ bool OpenXrBackend::beginFrame(TrackingState& tracking, FrameState& frame)
     }
     if (!sessionRunning)
     {
+        // No actions are read until it runs again: a button held as it stopped is let go, as with the headset off (below).
+        tracking.input = InputState{};
         paceUnwaited();
         return true;
     }
