@@ -18244,3 +18244,23 @@ lance to charge as the player's.
 - **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
   for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
   overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.
+
+## reviewsmall: the review's small leftovers (branch agent/review1222w5-small, 2026-12-22)
+
+- **Folders with accented or non-Latin letters (Windows)**: `Windows/QuakeVR.manifest` makes the process's code page
+  UTF-8, so the paths the engine passes to `fopen` and the rest open there (no log and few files were found before).
+- **Damaged map and model files**: `Mod_FileDamage` (`Quake/vr/iw/gl_model_check.c`) checks a .bsp, .mdl, .spr or .md3's
+  offsets, counts and indices once it is read. A damaged one is refused with its name (a Host_Error where the model is
+  needed, else a warning); a damaged .md3 leaves the .mdl. Up to about 35 ms for a 58 MB map.
+- **Over 64 armed humanoids in sight**: every table with a place for each posed one is `rigpose::maxArmedPosed` (128)
+  long. `vr_agrunt_armpose_check` fails too when a solve finds no place.
+- **Grass lights**: past 16 near, the farthest are left out (it was the last of the list).
+- **Split screen**: `goresound::frame` and `drips::frame` run in each player's pass, with `sharedOnce` for what is stepped
+  once a frame; a wet thing of a player's own has its `seat` (`// qvrwet` lines: a 7th number for players 2 to 4).
+  `hot::gather` takes every local player's entities, each once. `developer 1`: a line when over 512 shared effects in a
+  frame are remembered (`CL_SeatEffectFirst`).
+- **Online**: another player's worn gear (pouches, gadget and its straps, sheaths) is eased as the holstered weapons are
+  (`vr_mpavatar.cpp` `blend`). With `vr_net_sendhz` under 72 the muzzle flashes of a client's held frames flash in their
+  next datagram (`VR_HoldFlashes`, `VR_HeldFlashes`).
+- **Retro overrides** edited in the last second before a quit or a campaign change are written first, in their folder.
+- **A relight whose save can't be written** says so; it loaded the older autosave/relight before.
