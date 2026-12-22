@@ -10,6 +10,7 @@
 #include "vr_profile.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_random.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_surfheight.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_wounds.hpp"
@@ -795,18 +796,46 @@ void stepFront(FlowFront& f)
     return &movers[idx];
 }
 
+// A player playing here (one a split-screen seat).
+struct LocalPlayer
+{
+    int       num{0};
+    glm::vec3 at{0.f};
+};
+
 // Scan nearby bloody ragdolls (sampling actual torso/upper/lower body parts!) and props so dragging leaves bold smears.
+// Near any player here: the pools and smears are one world's, drawn in every split-screen view.
 void scanMovingBodies()
 {
     if (!smearEnabled() || !cl.worldmodel || cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
     {
         return;
     }
-    const entity_t& pl   = cl_entities[cl.viewentity];
-    const glm::vec3 pOrg = geom::vec(pl.origin);
+    LocalPlayer players[seat::maxSeats];
+    int         numPlayers = 0;
+    players[numPlayers++]  = {cl.viewentity, geom::vec(cl_entities[cl.viewentity].origin)};
+    seat::forEachLocalSeat([&](const SeatCtx& view)
+    {
+        if (view.viewEntity() != players[0].num && numPlayers < seat::maxSeats)
+        {
+            players[numPlayers++] = {view.viewEntity(), geom::vec(view.entities()[view.viewEntity()].origin)};
+        }
+    });
+    // (a player's own body: from the others)
+    const auto near = [&](const int num, const glm::vec3& at, const float range)
+    {
+        for (int k = 0; k < numPlayers; k++)
+        {
+            if (players[k].num != num && glm::distance(at, players[k].at) <= range)
+            {
+                return true;
+            }
+        }
+        return false;
+    };
     for (int i = 1; i < cl.num_entities; i++)
     {
-        if (i == cl.viewentity)
+        if (i == players[0].num)
         {
             continue;
         }
@@ -821,7 +850,7 @@ void scanMovingBodies()
         float     scale = 1.f;
         if (e.model->type == mod_alias && ragdoll::drawnPart(i, 0, rot, partPos, scale))
         {
-            if (glm::distance(partPos, pOrg) <= 640.f)
+            if (near(i, partPos, 640.f))
             {
                 // Track torso/pelvis (thick heavy smear) and up to 3 major limbs/chest parts.
                 // (a live one only knocked down, unhurt: no blood of its own, as its limbs' trails)
@@ -838,7 +867,7 @@ void scanMovingBodies()
             continue;
         }
         const glm::vec3 org = geom::vec(e.origin);
-        if (glm::distance(org, pOrg) > 512.f)
+        if (!near(i, org, 512.f))
         {
             continue;
         }
