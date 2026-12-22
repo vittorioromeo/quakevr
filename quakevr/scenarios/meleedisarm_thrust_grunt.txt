@@ -1,4 +1,4 @@
-# meleedisarm: docs/vr-port/ROUND28.md, "meleedisarm" (Misc/quakevr/meleedisarm_test.py thrusts at it). A grunt: the
+# meleedisarm: docs/vr-port/archive/ROUND28.md, "meleedisarm" (Misc/quakevr/meleedisarm_test.py thrusts at it). A grunt: the
 # knight's chest plate turns a thrust (an unbroken plate), so its stab never lodges there.
 title Melee: thrust the Knight's Sword into a grunt (a stab lodges; a follow-through gives it back)
 map vrtesthall

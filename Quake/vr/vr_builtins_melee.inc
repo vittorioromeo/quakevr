@@ -757,7 +757,7 @@ void PF_grapplehold()
 }
 
 // float grapplereel(entity h, float dist, float shortest): hook `h`'s reel this frame on a prop or a monster `dist`
-// away (the rope's whole way), pmove::grappleReel (the player's grappleStep's rule: one copy, BACKLOG 9 item 4):
+// away (the rope's whole way), pmove::grappleReel (the player's grappleStep's rule: one copy):
 // h.gh_len shortened at .gh_speed times .gh_stamina_mult ramped since .gh_reel, never under `shortest` -> how fast the
 // load should come (braked as it arrives).
 void PF_grapplereel()

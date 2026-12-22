@@ -14162,7 +14162,7 @@ def dmblows(s, listen=False, flat=""):
     movement until they die and respawn ... a lot of tiny jumps and jittering") A deathmatch, A (the listen host with
     `listen`, else a guest) and a bot: after the bot's sword blow, its blow parried, its punch and A's own punches at it, A
     stands as still as before, a guest's prediction not corrected; the same after a fight
-    of some rounds. (The fault itself was not seen with it: ROUND28.md, player11.)"""
+    of some rounds. (The fault itself was not seen with it: archive/ROUND28.md, player11.)"""
     level = "developer 1; coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d; skill 1; map %s; vr_mp_status" % (
         DM_TIMELIMIT, DM_MAP)
     if listen:

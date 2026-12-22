@@ -1,6 +1,6 @@
 # make_vrspawntest_map.py -- writes quakevr/maps/vrspawntest.map, the test room for players arriving where another stands
 # (spawnspread: Quake/game/vr_spawnplace.cpp, Quake/vr/vr_spawnspread_test.cpp vr_spawn_spread_test,
-# Misc/quakevr/spawn_spread_test.sh; docs/vr-port/ROUND28.md "spawnspread"), and with --compile builds it (qbsp, vis,
+# Misc/quakevr/spawn_spread_test.sh; docs/vr-port/archive/ROUND28.md "spawnspread"), and with --compile builds it (qbsp, vis,
 # light) and copies the .bsp/.lit beside it. quakevr_dev.wad textures only.
 #
 #   python Misc/quakevr/make_vrspawntest_map.py [--compile] [--tools DIR] [--work DIR]

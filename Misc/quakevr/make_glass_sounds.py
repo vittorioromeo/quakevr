@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # make_glass_sounds.py -- the shot-out lights' glass sounds (Quake/vr/vr_shootlights_client.cpp glassSound;
-# docs/vr-port/ROUND28.md, "shootlights", "glasssounds"), cut from recordings (2026-12-18; until then synthesised,
+# docs/vr-port/archive/ROUND28.md, "shootlights", "glasssounds"), cut from recordings (2026-12-18; until then synthesised,
 # the old generator is in git history):
 #   quakevr/sound/vr/glass_hit1..3.wav    a lamp's glass struck and holding: a tink or a knock with a crack
 #   quakevr/sound/vr/glass_break1..3.wav  a lamp breaking: the bulb or tube going, then the shards falling

@@ -1359,7 +1359,7 @@ towards the other side, its tip `_yaw` (10) degrees forward of straight across a
 super axe's leans forward), the hand is first rolled a quarter turn inwards and then turned the least way that lays the
 line there. Only the key parries (flatparry, his words 2026-12-18: "only an intentional parry (default: right-click) should
 count as a parry"): with it up no weapon held, swung or resting parries a blow or cuts it, whatever its pose (QC
-`VR_PoseParries`: each player's own rule, a headset's and a bot's pose parries as ever; ROUND28.md "flatparry"). Not while dual wielding (the button fires the off hand there). Since his notes of 2026-11-10 (item 5: "In flat screen only, parrying should always parry any melee
+`VR_PoseParries`: each player's own rule, a headset's and a bot's pose parries as ever; archive/ROUND28.md "flatparry"). Not while dual wielding (the button fires the off hand there). Since his notes of 2026-11-10 (item 5: "In flat screen only, parrying should always parry any melee
 attack coming from the front of the player (not sides or back), regardless of the direction"), the guard held up (half way
 in and still asked for: the move's `.handsynth` 64 / 128, `handsource::guarding`) parries every melee blow whose attacker
 stands within `vr_flat_parry_cone` (120: the whole cone, centred on the view's yaw) of where he looks, whatever its way

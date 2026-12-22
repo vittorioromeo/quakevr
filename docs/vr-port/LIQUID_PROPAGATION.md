@@ -2,7 +2,7 @@
 
 How water, slime and lava move through a carved world, for whoever changes it (current guide). Finite pools drain, fall
 and level out in the way of Terraria or Minecraft, with no pressure and no fluid simulation. The later work is told in
-[ROUND28.md](ROUND28.md): "fluidprop" (a pool's water moves), "fluidreact" (obsidian plugs), "fluidflow" (the visible
+[ROUND28.md](archive/ROUND28.md): "fluidprop" (a pool's water moves), "fluidreact" (obsidian plugs), "fluidflow" (the visible
 stream).
 
 ## 1. Principles
@@ -62,7 +62,7 @@ Tests: `Misc/quakevr/fluidprop_test.sh`, `fluidflow_test.sh`, `carve_liquid_test
 - **No pressure:** water fills bay 7's sump and does not rise on the far side. Whether it should was left to the author.
 - **Poured liquid on a map without that liquid** has no waves, refraction or foam: `gatherFloods()` in `vr_water.cpp`
   skips faces whose texture the map does not have (`noTex`), so it keeps the fallback model.
-- The solver's other open points are at the end of ROUND28.md's "fluidflow" section.
+- The solver's other open points are at the end of archive/ROUND28.md's "fluidflow" section.
 
 ## 5. Pitfalls
 

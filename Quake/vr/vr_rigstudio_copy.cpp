@@ -1,15 +1,15 @@
-// vr_rigstudio_copy.cpp -- the Rig Studio's Copy Pose window (2026-12-13, rigcopy; RIGSTUDIO.md "Copy Pose"; ROUND28.md
-// "rigcopy"): an armed humanoid's pose keys (vr_agpose.hpp) copied From one kind, class and pose To any others, picked
-// in a kinds x classes grid. What: the key on screen, the pose (a strike's every key, with its times), or every pose
-// of the class; only the parts ticked (the right arm, the left arm and off hand, the torso, a strike's times, the IK
-// stretch); mirrored left to right. On the same humanoid a copy is the numbers as they are. Between humanoids it is
-// "by eye": the source and each target stand beside the subject (qolStandIns), each key is held on them, and the
-// target's key is set so that what is drawn matches: the weapon turned as the source's, the hand at the source's place
-// from its shoulders by the target's own shoulder width and arm length, the elbows' poles and the torso's turn as they
-// are. Keys he tuned himself (agpose::tuned) are marked and kept unless Replace is ticked. Preview leaves the result
-// laid on, the targets standing beside the subject; Apply keeps it as one undo step, Discard puts everything back.
-// Ctrl+C / Ctrl+V (the Pose Keys tool) copy and paste the key on screen. Console: vr_rigstudio_copy; test:
-// vr_rigstudio_test_copy.
+// vr_rigstudio_copy.cpp -- the Rig Studio's Copy Pose window (2026-12-13, rigcopy; RIGSTUDIO.md "Copy Pose";
+// archive/ROUND28.md "rigcopy"): an armed humanoid's pose keys (vr_agpose.hpp) copied From one kind, class and pose To
+// any others, picked in a kinds x classes grid. What: the key on screen, the pose (a strike's every key, with its
+// times), or every pose of the class; only the parts ticked (the right arm, the left arm and off hand, the torso, a
+// strike's times, the IK stretch); mirrored left to right. On the same humanoid a copy is the numbers as they are.
+// Between humanoids it is "by eye": the source and each target stand beside the subject (qolStandIns), each key is held
+// on them, and the target's key is set so that what is drawn matches: the weapon turned as the source's, the hand at
+// the source's place from its shoulders by the target's own shoulder width and arm length, the elbows' poles and the
+// torso's turn as they are. Keys he tuned himself (agpose::tuned) are marked and kept unless Replace is ticked. Preview
+// leaves the result laid on, the targets standing beside the subject; Apply keeps it as one undo step, Discard puts
+// everything back. Ctrl+C / Ctrl+V (the Pose Keys tool) copy and paste the key on screen. Console: vr_rigstudio_copy;
+// test: vr_rigstudio_test_copy.
 
 #include "cvar_type.h"
 #include <stddef.h>

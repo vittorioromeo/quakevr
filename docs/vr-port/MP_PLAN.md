@@ -3947,7 +3947,7 @@ The deep review before agent/mp goes into next (`qvr-kit/scratch/mprev_B.md`, `m
 | D4 (low) | Dead `M_Search_Draw`/`M_Search_Key` | Fixed: removed with their switch cases (the enum value kept) |
 | D5 (low) | Deathmatch's caps rescanned every edict per removal | Fixed: `VR_DMLoose_Cap` chains the candidates in one pass (edicts' order, same tie-break), then removes the oldest from the chain |
 | D6 (low) | A bot's reach kept going to a removed thing | Fixed: `bot_reach_valid` also needs the thing's `modelindex` |
-| D7 (low) | Two copies of the grapple's reel and wind (QC monsters/props, vr_pmove.cpp players) | Left (BACKLOG.md 9) |
+| D7 (low) | Two copies of the grapple's reel and wind (QC monsters/props, vr_pmove.cpp players) | Fixed since: one rule, `pmove::grappleReel` |
 | D8 (low) | A >4 KB inbox line stalled the harness inbox | Fixed: dropped up to its newline with a console line; checked in mp_lagcomp (a 5,000-byte line, then a command that runs) |
 
 Checks: dev and ThinLTO builds 0 warnings (LTO exe relinked); mp_lagcomp + mp_dm alone 17/0 and 27/0 (vr_dm_test 12 3/0, the inbox check); SP scenario_check 136/1 (bench_crowd_ad, the known AD infighting), flatplay 31/0, flatparry 43/0, flathands 76/0, flatmelee 12/0; suite plain 54 of 57 (mp_coop_lag, mp_lagcomp's move view-time check, mp_voice_lossy: real-time checks, the other fixer's runs alongside); those three alone 12/0, 17/0, 28/0. --load 16 (the other fixer's suite running too: round trips up to 1 s): 33 of 57, every failure a latency or timing check, no Host_Error or overflow in any server log; to rerun on a quiet machine.

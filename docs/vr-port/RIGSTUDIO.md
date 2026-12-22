@@ -659,7 +659,7 @@ Code: `vr_rigstudio_qol.cpp`.
 - Console: `vr_rigstudio_qol scan|autofix|ghost|ab|grid|ortho|isolate|step|class|nudge|snapshot`. Test:
   `vr_rigstudio_test_qol` (Debug > Tests > Rig Studio: Posing Helpers Test; open the studio on the shotgun grunt, flat
   screen; ends on `rigstudio_qol: N passed, M failed`).
-- **Sword, Axe, Hammer** (ROUND28.md "rigsplit"): one-handed melee is three classes, by the weapon's readable-swing
+- **Sword, Axe, Hammer** (archive/ROUND28.md "rigsplit"): one-handed melee is three classes, by the weapon's readable-swing
   class (`meleetell::weaponClass`; `agpose::Sword` 23, `Axe` 24, `Hammer` 25). Sword: the swords, the crowbar, the
   daggers (every blade that is not heavy). Axe: the axe, AD's shadow axe, and the heavy blades held in one hand (the
   super axe, the phantom's sword). Hammer: Mjolnir, AD's hammer and mace. Each class reads the old One-Handed Melee keys
@@ -680,7 +680,7 @@ Code: `vr_rigstudio_qol.cpp`.
 
 ## Copy Pose
 
-`vr_rigstudio_copy.cpp`; ROUND28.md "rigcopy". **Window > Copy Pose**, or **Copy Pose...** beside Reset This Pose in
+`vr_rigstudio_copy.cpp`; archive/ROUND28.md "rigcopy". **Window > Copy Pose**, or **Copy Pose...** beside Reset This Pose in
 Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes and other humanoids.
 - **From**: the pose on screen (From what is on screen: the Pose Studio Data's kind, class, pose and key), or picked in
   the window.
@@ -734,7 +734,7 @@ Pose Studio Data: an armed humanoid's pose keys copied to other weapon classes a
 
 ## Off-Hand Grip
 
-`vr_agoffgrip.hpp`; ROUND28.md "riggrip". Which of a weapon's two-handed hotspots (Weapon Offsets: each Grip with a zone
+`vr_agoffgrip.hpp`; archive/ROUND28.md "riggrip". Which of a weapon's two-handed hotspots (Weapon Offsets: each Grip with a zone
 and each Cup, in their order) an armed humanoid's off hand holds. Auto is the first.
 
 - **Pose Studio Data > Off Hand > Off-Hand Grip** (shown when the subject's weapon has more than one): Auto (1), 1, 2 ...

@@ -3,7 +3,7 @@
 Work the author approved or asked about and that is still open, for whoever picks the next task: what is open, why, how
 to see it, and the document with the detail. Remove an item when it ships; keep new ones as short. The section numbers
 are cited from code and other documents: keep them. What was closed on 2026-12-22, and by what:
-[archive/BACKLOG_CLOSED_1222.md](archive/BACKLOG_CLOSED_1222.md). ROUND26 and ROUND27 are in `archive/`.
+[archive/BACKLOG_CLOSED_1222.md](archive/BACKLOG_CLOSED_1222.md). ROUND26, 27 and 28 are in `archive/`.
 By the author's decision (2026-11-05) these stay here: pickup thinks, heart gib and berserk pack, TAA/DLSS in the
 headset. By design, not a bug (2026-11-19): the old hand "keeps aiming" after a hand-to-hand swap (`vr_2h_handoff` 1:
 the gun hangs from its foregrip until the free hand grips the handle).
@@ -15,19 +15,20 @@ ones the runners know. Keep a test's limits until its cause is known.
 
 ### In the game
 
-- **Hands on angled props in PCVR**: thumbs and single fingers sink into a pickup (4.5 cm into a rock at worst), and the
-  cost of the cold contact retry isn't known. `grip_contacts_test.py`, seeds 1427 and 7419, above all rock 51 and brick
-  55 of seed 1427. ROUND28 "Picking up props by their edges".
+- **Hands on angled props in PCVR**: thumbs and single fingers sink into a pickup (4.5 cm into a rock at worst), and a
+  cold contact check takes 1.1 ms at p95 (12 us median; 12-14, on a busy machine): the outliers aren't looked into.
+  `grip_contacts_test.py`, seeds 1427 and 7419, above all rock 51 and brick 55 of seed 1427. ROUND28 "Picking up props by
+  their edges".
 - **Projectile hits (punch, agrunt 93)**: near misses and now and then wrong forearm odds against today's hulls.
 - **The Lance (flat)**: it once stood straight up through all ten thrusts at an ogre 33 units off ("many thrusts: 0
   landed", `flatlance_test`, 1 run of 4 on 12-18), and once left the hand after a shaft hit (section 5, 1 of 10 runs).
 - **Leaning**: monsters' aim at a leaning player isn't wired for Copper, Rogue's eel and lavaman, or AD's own
   checkattack (ROUND26 "leanaim").
-- **Embedded blades**: a dead grunt held by the handle doesn't come to the hand (`vr_embed_test` 33 case 46: the
-  handle-hold motor); a held gib sits 2.25 units off the hand and snaps 8.3 cm (34); how deep a held blade goes, tugs
-  and sliding (7), the second hand 20 cm off (24); an axe swung at a lying corpse can land no blow (28 case 6: the axe's
-  body probably pushes the corpse ahead of its own blow). Unproven: real heavy monsters, the handle hold's off-hand
-  pose.
+- **Embedded blades**: a dead grunt held by the handle doesn't come to the hand from some spots (`vr_embed_test` 33 case
+  46: the handle-hold motor); a held gib sits 2.25 units off the hand and snaps 8.3 cm (34: `carry2h::reaches` and
+  `held::surfaceFit` measure the fist differently; its crate part failed too on 12-22); an axe swung at a lying corpse
+  can land no blow (28 case 6: the axe's body probably pushes the corpse ahead of its own blow). Unproven: real heavy
+  monsters, the handle hold's off-hand pose.
 - **A staggering grunt's off hand** still ends over 6 units from its gun's grip now and then (2 of 12; ROUND28
   "gunfriction").
 - **A dog wedged against a wall** can stay standing with `vr_knockdown_wiggle` 0 (not the default; not reproduced on
@@ -36,11 +37,11 @@ ones the runners know. Keep a test's limits until its cause is known.
   lip"). archive/ROUND25.md "Ragdoll climb leftovers".
 - **ad_sepulcher isn't repeatable with the same seed** (11-30): `vr_bench_seed 7` and fixed frames give another
   `vr_bench_statehash` from run to run (4312 to 4335 edicts at the same frame). One cause, late limb models, was fixed
-  since (ROUND27 "gorehash": one hash there); check whether it still differs.
-- **Finite water**: the main thread's 0.5 ms check fails on big pools (0.8 to 1.6 ms with 37,000 cells); a spill under a
-  lip is unproven (`lipcheck` needs a breach whose tunnel dips); online, a Toolgun brush holds a flood on the host only
-  (clients have no standalone runtime brushes). ROUND28 "floodsync". A light seam of 22.6 (16 allowed) in the saved
-  river cavity, near (-419, -282): measure it again, floodsync fixed one of that kind.
+  since, and three comparisons on 12-07 were equal (ROUND27 "gorehash", "svtickopt", "aditemthink"). To close it: the
+  same scene several times, some beside other games.
+- **Finite water**: a spill under a lip is unproven (`lipcheck` needs a breach whose tunnel dips); online, a Toolgun brush
+  holds a flood on the host only (clients have no standalone runtime brushes). ROUND28 "floodsync". A light seam of 22.6
+  (16 allowed) in the saved river cavity, near (-419, -282): measure it again, floodsync fixed one of that kind.
 - **A grass fire's contact** on a mixed-settings server: the server samples nearby placement on its own and doesn't know
   what a client alone has cut. Compare with the visible grass density and the webs' spacing.
 - **The bridge in vrstart**: a small sphere carve changed 101 of 120,183 pixels outside its hole, beside the right-hand
@@ -56,43 +57,44 @@ ones the runners know. Keep a test's limits until its cause is known.
 
 ### Quest
 
-- CPU-bound in big fights (alias setup ~4 ms; hip1m1 24 ms a frame on 11-28, much of it cut since). Left: the props'
-  think (2.7 ms: a native `VR_AG_PropThink`), `limbpiece` for wearers in view, `navsteer`'s Detour queries, sound
-  spikes.
-- LRZ in the opaque entity pass is lost after your leg holsters' batches. `vr_debug_alias_lrz 62` with
-  `vr_gl_alias_lazy_blend 1` keeps it: bisect that pair (ROUND26 "questperf2").
+- **Memory in ad_tears** (Quest 3, 12-22): 4.0 GB in play with 700 MB free, 4.35 GB with all 674 monsters awake (450 MB
+  free): near where Android closes the game. No leak: the hub stays at 2.3 GB over 30 level changes, and 3.0 to 3.3 GB
+  after 12 maps looks like caches (not traced). What holds it, by the code and the files on disk: the textures (680 MB,
+  the world's kept twice), the hulls (240 to 300), the window's own render targets nobody sees in VR (217, if the driver
+  backs them), the light grid (160, most of it empty cells), the marks' page table and atlas (173).
+- **Big fights**, every monster awake (Quest 3, 12-22): ad_magna (342) 39 to 41 fps, ad_sepulcher (513) about 39,
+  ad_tears (674) about 15, that one not profiled. In the first two the CPU's frame is 24 to 27 ms: server physics a third
+  to a half, the monsters' models an eighth to a quarter, no single function over a few percent (QUEST_OPTIMISATIONS.md,
+  "Scenes, marks and names").
 - A first start without a program cache compiled 100 GL programs in 29-35 s (11-28).
 - Untested by us: Quest 3S. On PC, the Intel HD 630 link fix is unconfirmed on hardware.
 
 ### Tests that fail or flip
 
 - **Flat screen**: `flatwall` "tilted": a shotgun aimed at a wall peaks 0.1125 degrees off the crosshair (limit 0.1),
-  steady: the tilted pose or the measure's precision. `flatthrow` "rock" and "move". `flatslide` (`flatmantle` case 0
-  times out in the batch). The hands 0.84 units off the view while strafing (flatplay). `flatswim`'s old-eye control
-  (6.8 units ahead). `flat_bodyview`: the trunk is seen crouched, walking, looking 70 degrees down. `flateject` `ssg`
-  and `vr`, and `flatmelee_test.sh`'s last check (the shoved grunt's path), from run to run.
+  steady: the tilted pose or the measure's precision (run it again: ff4c1ce694 changed the gun's wall search). From run
+  to run: `flatthrow` "move", `flatslide`'s slide pose "end" on e1m1, `flateject` `ssg` and `vr`, and
+  `flatmelee_test.sh`'s last check (the shoved grunt's path).
 - **Kicks** (vrtesthall, god and notarget): `flat_kick_tilt_test` is marginal or never gets its downed grunt ready;
   `flat_kick_jump_test` measures 5.05 units on landing against 4 (different retraction phases compared); the disarm
   fixture times out on the moving pose. Compare like phases and steady the placement first.
 - **Armed mantle poses**: the hand contacts at the 64 lip pass; the joint angle checks (elbow, wrist) fail.
-- **agrunt**: 248 varies at the same seed (15 to 26 of 26: late cases with AD's and Quoth's guns, the laser cannon, the
-  flare gun; look for what carries over between cases before changing aim or limits); 264 (the moving crossbow knight);
-  66 and 71 flip.
-- **Other flips**: `arena_11` (alone 25/0), `ragdoll_guard`, `vr_systems_test 15` (the blast's body doesn't knock the
-  torch off), `vr_dm_test 19` (the bots' navmesh chase), the two-holder shove slipping before its wind-up, `wpnstate`'s
-  off-grip pickups.
+- **agrunt**: 248 varies at the same seed (22 to 26 of 26 on 12-22: the first shots of AD's plasma gun, defender and
+  crossbow come late, 2.0 s allowed; look for what carries over between cases before changing aim or limits); 264 (the
+  moving crossbow knight) in every run since 12-14; 71 in every run since 12-02 (9/1, "drops enforcer"); 91 in some full
+  runs, never in small ones.
+- **Other flips**: `ragdoll_guard`, `vr_systems_test 15` (the blast's body doesn't knock the torch off), `vr_dm_test 19`
+  (the bots' navmesh chase), the two-holder shove slipping before its wind-up, `wpnstate`'s off-grip pickups.
 - **`twohand_regrip_test.sh`** 1/6: pick 0 is never held in both hands; the others move over a unit when one lets go.
 - **`vr_wornpack_test`**: 21 (the death knight's pack box, and a shot through it) and 33 (no verdict line in 420 s on
   12-10; "thrown: it went N units the way of the throw" before that).
-- **`armjitter_run`**: the tip limits, 4/7.
+- **`armjitter_run`**: the tip limits: 4/0 on 12-13, 4/7 on 12-15 (ROUND28). Not run since.
 - **`hotblade holster`** (the holstered axe found lying). **`blade_parts`/`superaxe`**: the hammer's length 5.9 -> 7.0
   and its glowing vertices 295 -> 172 with no model change; the author should look before the numbers move.
-- **vrtrailer's swing**: a path whose blade crosses the neck sideways is still to find (8 of 9: a stab instead).
 - **`geomoddoors_test.sh`**: at some seeds the mock's hand misses a light piece or takes a piece with one hand of two
   (ROUND28 "seedfails"). **`geomod_test.sh`** 12/2: e1m1 has no outer wall with bedrock behind it for its checks.
-- **`vr_grass_cut_test`** on e1m3: a shot nicks 16 of 16 cells, no screen samples, step 16 times out. Look at the three
-  together.
-- **The stacked decal pixel comparison** came out lighter in 325 and 663 pixels (12-15, the control masks vary).
+- **`decal_stack_test.sh`**: 19 to 663 pixels come out lighter after new marks, on and off, the same with the split of the
+  unmarked walls off (12-15, 12-22). Not understood. **`gibprops_test.sh`** stops at its own line 9, "2: map" (12-22).
 - **r2m1 (Rogue)**: `vr_run_enemies_check` needs an exemption: one counted monster is no monster edict, in id's own map.
 - **`vr_nav_toptest`** takes a cut brush's box top as its top (none on shipped maps).
 - **To write**: a teardown test with a held worker beside `world_switch_test.sh`; a steep or drop spawn map; a drill bit
@@ -109,8 +111,8 @@ ones the runners know. Keep a test's limits until its cause is known.
 - **`mp_predictclimb`** ("B's body rose hanging", 6.75 to 10 units, 8 allowed), **`mp_ragsync`** (a settled ragdoll
   still sends 1.5 to 4.5 KB in 2 s now and then), **`mp_dm_axe`** (its weapon lost once in a batch) and
   **`mp_debugviz_listen`** (the bot's disarm overlay offset): on and off.
-- **Seats**: the second seat follows a rope climb with a largest frame step 0.72 units off; the seat 2 crouched-aim test
-  (impulse 154) misses both upright comparisons.
+- **Seats**: seat 2's crouched sights (`vr_flatcrouchads_test seat` after `seat_join`, impulse 154) missed both
+  comparisons with upright on 12-15 (4/0 on 11-30); no script runs it.
 - **Not run yet**: a remote player's drill seen by two local seats; six hands on one body at once.
 - **Several local seats joining a remote server** need their own identity and transport; `seat_join` needs a local host.
 - **Known approximations, only if seen in play**: remote views guess a prop's exact mass and a creature's health (its
@@ -196,20 +198,18 @@ ones the runners know. Keep a test's limits until its cause is known.
 - **Rolling or diving from explosives**: today they back off and dodge (`VR_AG_MinRange`, `VR_AG_Walk`).
 - **Throwing your grenades back** while the fuse allows (the weapon take-up, `VR_AG_TakeBegin`, on the grenade).
 - **Leading moving targets** with rockets, grenades, nails and plasma, less on easy (`VR_AGAI_Accuracy`).
-- Ours: flanking in pairs; suppressing fire on your cover; your dropped gun picked up and used; feints that bait your
-  parry; bayonet charges in a line; a torch in your eyes; kicking a grenade away; calling for help; blind fire round a
-  corner.
+- Ours: flanking in pairs; suppressing fire on your cover; feints that bait your parry; bayonet charges in a line; a torch
+  in your eyes; kicking a grenade away; calling for help; blind fire round a corner.
 
 ## 7. Combat and feel
 
 - **Crossed-sword parry** (2026-10-18): two blades crossed in front of the body count as a parry.
 - **Re-record the melee eval takes** (2026-11-28, the author's decision): the old 177 had drifted from today's melee and
-  are parked (F:/QVR-Parked/2026-11-28/melee_takes); eval.sh isn't used until then. The author records a smaller set
+  are gone (their parked folder no longer exists); eval.sh isn't used until then. The author records a smaller set
   (vrmelee-recording; quakevr/motions/expect.cfg keeps the verdicts): per weapon class (axe/crowbar, sword, dagger,
   spear/pole, hammer/mace, fists, a bayonet stab, a two-handed blow) a slash, a stab, an overhead, a weak wiggle that
   must not hit, and a parry. Then a fresh baseline (eval.sh --full) and a canary list.
-- **From Quake Combat+ v5.7** (2026-10-16; ideas only): hit-confirm audio layering; wounded monsters bleeding a trail,
-  big ones split and crawling.
+- **From Quake Combat+ v5.7** (2026-10-16; ideas only): hit-confirm audio layering; big monsters split and crawling.
 - **Zombie arms torn off by a hard yank** (2026-12-12, the author: "sounds fun"): a zombie held by an arm and yanked
   hard loses it at the shoulder; the arm stays in the hand as a limb to throw, and it fights on one-armed.
 - **Active ragdoll research** (2026-10-22): archive/FLINCH_RETROSPECTIVE.md, "Open items moved from BACKLOG.md".
@@ -239,7 +239,6 @@ ones the runners know. Keep a test's limits until its cause is known.
 
 ## 9. Refactors
 
-1. (Formatting: done; CODE_STYLE.md, "Formatting and clang-tidy".)
 2. One player walk (mpreview B4): `vr_pmove.cpp` copies sv_user.c / sv_phys.c's walk, air, swim, gravity and flyMove
    line for line; a flat-screen player on the server's own machine still walks the sv_phys.c copy (so do bots with
    `vr_pmove_bots 0` and remote clients with `vr_net_permove 0`). Route
@@ -250,7 +249,6 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
 
 3. The object boundary (archive/ARCHITECTURE_REVIEW_3.md): keep both directions at zero; fewer dual-use headers and less
    legacy state as modules change. The scanner can't prove replication, nor catch every macro or field added.
-4. (The grapple's reel is one rule now: `pmove::grappleReel`.)
 
 ## 10. Big features (each needs its own decision)
 
@@ -287,13 +285,11 @@ Each verified by an unchanged physics hash, the melee tests and `vr_menu_path_ch
   threads (SharedArrayBuffer), the file system for paks, audio, download size. Reference: Hexenwail's web/ and docs.
 - **AI companion** (2026-11-15): a co-op partner that plays the campaign with you and takes commands (follow, stay,
   attack that, fetch, go there), like the Skyrim dog demo. Builds on co-op, FrikBot, the navmesh and the stealth AI.
-- **Renderer ideas from Hexenwail** (2026-11-15; github.com/hexenwail/hexenwail; clone in the kit's
-  `scratch/hexenwail_cmp/hw`):
+- **Renderer ideas from Hexenwail** (2026-11-15; github.com/hexenwail/hexenwail):
   - Bicubic lightmap filtering (`r_lightmap_bicubic`, with their gutter fix #113): smoother shadows up close. Small.
   - Pre-compressed DDS/KTX replacement textures (img_dds.c): less VRAM, faster loads. Desktop only. Medium.
   - Hi-Z occlusion culling (gl_worldcull.c): only if a capture shows world draws as the cost; risky in VR. Large.
-  - Small: MAX_ENT_LEAFS 32 -> 64 (entities popping on big maps); V_RenderView returning when not connected (f67ccf0);
-    CI that compiles every shader with glslang.
+  - Small: CI that compiles every shader with glslang.
 
 ## 11. Performance and parked
 
@@ -354,4 +350,4 @@ Moved to section 1: agrunt 264.
 
 ## 16. Vegetation checks after flatlite14
 
-Moved to section 1: a grass fire's contact, `vr_grass_cut_test`.
+Moved to section 1: a grass fire's contact.

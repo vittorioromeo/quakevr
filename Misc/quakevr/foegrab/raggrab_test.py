@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""raggrab_test.py <agent> [cases...] -- limb grabs (vr_foegrab_ragdoll; ROUND28.md "grabragdoll") with the mock
+"""raggrab_test.py <agent> [cases...] -- limb grabs (vr_foegrab_ragdoll; archive/ROUND28.md "grabragdoll") with the mock
 headset's hands: a humanoid taken by any limb becomes an active ragdoll held there.
 
 Each case is one game on vrtesthall (its dry floor, setpos -300 0 24): a monster spawned 36 units ahead (vr_test_spawn), the mock hands put on it and

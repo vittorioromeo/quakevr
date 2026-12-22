@@ -133,9 +133,8 @@ constexpr ActiveClass activeClasses[] =
      {"monster_baron", true},
      {"monster_golem", true, true},
      {"monster_drole", true},
-     // Held by a limb only (ActiveClass::grabOnly; foerigs, ROUND28.md): the fiend (demonSeeds: two-bone arms and legs,
-     // hunched on its hind legs).
-     // Its stance's own lean (hunch): measured held still, 27 degrees.
+     // Held by a limb only (ActiveClass::grabOnly; foerigs, archive/ROUND28.md): the fiend (demonSeeds: two-bone arms
+     // and legs, hunched on its hind legs). Its stance's own lean (hunch): measured held still, 27 degrees.
      {"monster_demon1", false, false, true, 27.f, true},
      {"monster_dog", false, false, true}};
 

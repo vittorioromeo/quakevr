@@ -1,4 +1,4 @@
-# vrstart_storm: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". thunder (ROUND28.md): the hub's own storm is
+# vrstart_storm: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". thunder (archive/ROUND28.md): the hub's own storm is
 # rare and far off (data/weather.txt); this one is set live, oftener than one would for play, and gone with the map.
 title Hub: a storm over the lake
 map vrstart

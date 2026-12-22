@@ -1,4 +1,4 @@
-// vr_agoffgrip.hpp -- which two-handed hotspot an armed humanoid's off hand holds (riggrip, ROUND28.md "riggrip";
+// vr_agoffgrip.hpp -- which two-handed hotspot an armed humanoid's off hand holds (riggrip, archive/ROUND28.md "riggrip";
 // RIGSTUDIO.md "Off-Hand Grip"). A weapon may have several (a Grip with a zone or a Cup each: view::secondGripAt, in the
 // hotspots' order); Auto is the first, as before. The pick is per humanoid kind (agpose's) and weapon (beside the Weapon
 // Holds); a stance pose may have its own. A pose key's grip offset (agpose GripPos, GripTurn) is measured from the

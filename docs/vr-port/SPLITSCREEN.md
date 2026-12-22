@@ -1364,7 +1364,7 @@ so each seat's frame or pass overwrote or undid the other's.
   that seat's client) kicked and heated the other seat's gun in the same hand, and a seat with no gun in that hand forgot
   the other seat's kick every frame (seat 1's kick read 0 with seat 2's gun in the other hand). Each file's clear resets
   every seat's.
-- **Left shared on purpose** (the loose guns' smoke and the wisps are each seat's since gunfxseat, ROUND28.md): the hand shapes
+- **Left shared on purpose** (the loose guns' smoke and the wisps are each seat's since gunfxseat, archive/ROUND28.md): the hand shapes
   (vr_handpose.cpp `shape`, rebuilt before each use), the model caches, the tracers and enemy flashes (world effects).
   Other per-hand entries still on the allowlist (vr_wounds.cpp's hand blood, vr_blowline.cpp, vr_bodyblood.cpp,
   vr_flamewobble.cpp, vr_view.cpp `handImpacts`/`unposedHands`, vr_teleport.cpp, vr_shock.cpp) are the next candidates.
@@ -1608,8 +1608,7 @@ we can merge it into next."
 agent/split holds next 5ce1a1542 whole: while next stays there the merge is clean. Each later next commit that touches
 the client (keys.c, in_sdl.c, menu.c, vr_bindsetup.cpp, vr_flat*.cpp, vr_view*.cpp, the visor, the toolgun) may
 conflict, and any new client file-scope state it adds fails the seat_state check until it is a seat's or marked
-`// seat-shared: <why>`. Once merged, every worker's build runs that check, and BACKLOG section 9.1's clang-format pass
-(held for this branch) can go.
+`// seat-shared: <why>`. Once merged, every worker's build runs that check.
 
 
 ## 32. Splitrender (2026-11-28): the seats' clocks made one, next merged (711adfb34)

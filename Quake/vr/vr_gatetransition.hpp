@@ -1,4 +1,4 @@
-// vr_gatetransition.hpp -- from one level to the next (hubgate, mapfade; docs/vr-port/ROUND28.md): the view is covered,
+// vr_gatetransition.hpp -- from one level to the next (hubgate, mapfade; docs/vr-port/archive/ROUND28.md): the view is covered,
 // the map loads under the cover, and the cover goes. The hub's portal and every other way the game itself changes level.
 //
 // - Stepping: the load's command is put off (defer; vr_gate_transition_in seconds). The hub's portal: the picture the

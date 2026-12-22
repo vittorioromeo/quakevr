@@ -58,7 +58,7 @@ void restoreVisuals()
 void clearClients()
 {
     // Every seat's client (splitscreen), each in its own scope: the other seats' were reset after the free, reading the
-    // freed world through their cl.worldmodel (the crash of 2026-12-12 at a changelevel: ROUND28.md, "splitcrash").
+    // freed world through their cl.worldmodel (the crash of 2026-12-12 at a changelevel: archive/ROUND28.md, "splitcrash").
     // A seat that has had no world since the last clear has nothing of it to forget (an unused seat's client is made too).
     const int current = CL_SeatIndex();
     for (int s = 0; s < qvr::seat::maxSeats; ++s)

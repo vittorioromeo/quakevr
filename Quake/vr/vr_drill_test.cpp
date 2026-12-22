@@ -1,4 +1,4 @@
-// vr_drill_test.cpp -- the drill's self-test (drillgun, docs/vr-port/ROUND28.md "drill"; Misc/quakevr/drill_test.sh).
+// vr_drill_test.cpp -- the drill's self-test (drillgun, docs/vr-port/archive/ROUND28.md "drill"; Misc/quakevr/drill_test.sh).
 //
 // vr_drill_test <phase>, each ending on "drill_<phase>: N passed, M failed":
 //   held     the main hand holds the drill (the chainsaw's id with its second-ammo flag), drawn as progs/v_drill.mdl

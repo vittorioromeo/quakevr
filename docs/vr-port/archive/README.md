@@ -14,8 +14,9 @@ Code comments cite these as `archive/<name>.md`. Test scripts that only these do
 | [ROUND25.md](ROUND25.md) | November 2026, to the 1.1 release and the 1.2 betas |
 | [ROUND26.md](ROUND26.md) | Late November to early December 2026 |
 | [ROUND27.md](ROUND27.md) | From 2026-12-07, towards 1.2 |
+| [ROUND28.md](ROUND28.md) | 2026-12-10 to 12-22, towards 1.2: the largest (carved worlds, split screen, flat play, the drill, gore) |
 
-The live round is [../ROUND28.md](../ROUND28.md).
+The live round is [../ROUND29.md](../ROUND29.md).
 
 ## Topic logs
 

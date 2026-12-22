@@ -1,4 +1,4 @@
-# vrstart_lake: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". hubnotes and waterlook (ROUND28.md): where he
+# vrstart_lake: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". hubnotes and waterlook (archive/ROUND28.md): where he
 # stood for his note vrstart_2026-12-20_03-50-26 ("some green spots"): the hub's shore, the lake ahead.
 title Hub: the lake from the shore
 map vrstart

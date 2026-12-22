@@ -1,7 +1,7 @@
 # Backlog items closed in the clean-up of 2026-12-22
 
 What left [BACKLOG.md](../BACKLOG.md) that day, one line each: the item, then what closed it. Section numbers are the
-old file's. ROUND26, 27 and 28 are the round notes ([26](ROUND26.md), [27](ROUND27.md), [28](../ROUND28.md)), quoted by
+old file's. ROUND26, 27 and 28 are the round notes ([26](ROUND26.md), [27](ROUND27.md), [28](ROUND28.md)), quoted by
 section name.
 
 ## 1. Open bugs and failing tests
@@ -100,3 +100,24 @@ section name.
 - 13: spawn placement and the drill's timings have tests at compile time; what is left moved to section 1.
 - 14.1, the doorway walk: ROUND28 "doorway"; the reach of the hand: "seedfails". The mock's rare miss stays.
 - 15, the knight slips before its shove at seed 7: its sword slid over its legs; `raggrab` 106/0: ROUND28 "gunfriction".
+
+## Closed the same evening, after the review's fixes
+
+Each checked in the code or in a kept test log.
+
+- **Embedded blades**, `vr_embed_test` 7 and 24: 82/0 and 23/0; the tests' own numbers were at fault (239901c27f,
+  9c5186a1ce). **`flatplay`'s hands** 0.84 off, **`flatswim`'s old eye**, **`flat_bodyview`**, **`flatmantle` case 0**,
+  `flatthrow`'s "rock": 31/0, 48/0, 10/0, 43/0 and every rock line (ROUND28 "review1222 tests2").
+- **Finite water's 0.5 ms** on the main thread: the lookups run in the job (5e1467de82): 0.68 -> 0.26 ms with 37,000 cells.
+- **Quest, LRZ lost after the leg holsters**: the setting every trace needed is gone and blending stays on through the opaque
+  pass, so LRZ would be lost at the first draw. A new item if it is wanted: opaque draws without GL_BLEND, then a capture.
+  The props' think is native (`vr_armedgrunt.cpp`), the sound mix has its own thread ("mixstall").
+- **`arena_11`**: 92b735f40b; 60 passes in a row since 12-07. **agrunt 66**: 41 in a row since 12-05.
+- **vrtrailer's swing**: 2720577225; 9/0 in 25 runs in a row. **`vr_grass_cut_test`**: 24/0 (12-16) and 29/0 (12-21).
+- **Seat 2's rope climb**: a frame's step 0.24 off at most, 0.3 allowed.
+- **An enemy takes your dropped gun**: `VR_AG_FindWeapon` looks at every thrown weapon in reach (`vr_agrunt_rearm`, on).
+- **Wounded monsters bleed a trail**: `vr_gore_wound_drips`, on (60e88d535a).
+- **Formatting; the grapple's reel**: done long before (above, 9).
+- **Hexenwail's MAX_ENT_LEAFS and V_RenderView**: an entity over 32 leaves is always sent, so it can't pop;
+  `V_RenderView` returns while there is no world.
+- GL errors, the brush self test and `drill_test` were in the kit's NEXT_FAILS.md, not here; gone from it too.

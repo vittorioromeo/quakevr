@@ -1,6 +1,6 @@
 #pragma once
 
-// vr_drillspin.hpp -- the drill's spiral bit turning (drillfeel, docs/vr-port/ROUND28.md "drillfeel"): yours in either
+// vr_drillspin.hpp -- the drill's spiral bit turning (drillfeel, docs/vr-port/archive/ROUND28.md "drillfeel"): yours in either
 // hand, and every other player's, as drawn. It spins up and runs down with the motor's sound (vr_drillsnd_spinup,
 // _spindown), turns at vr_drill_spin_rate, slower as the wall loads it (drillsound::loadOf, vr_drill_spin_load), and
 // comes to rest where its still frame has it. Its right-handed spiral turns clockwise seen from behind: the way it

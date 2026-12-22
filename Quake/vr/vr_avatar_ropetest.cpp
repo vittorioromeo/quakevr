@@ -2,8 +2,8 @@
 // vrropes, the rope seat_sync_test's part "rope" hangs) and the drawn body is measured each frame against the player:
 // the trunk (pelvis, chest, the shoulders' middle) must rise as evenly as he does, with no snap at a hand change, and
 // the hands stay on their holds. Before the fix the pelvis went a unit down under the lower hand and was back in two
-// frames each time that hand let go (docs/vr-port/ROUND28.md "seatsync", "torchrope t2"). `vr_ropetrunk_test log`
-// prints every frame. Verdict ropetrunk.
+// frames each time that hand let go (docs/vr-port/archive/ROUND28.md "seatsync", "torchrope t2"). `vr_ropetrunk_test
+// log` prints every frame. Verdict ropetrunk.
 #include "vr_avatar.hpp"
 #include "vr_avatar_internal.hpp"
 #include "common.h"
