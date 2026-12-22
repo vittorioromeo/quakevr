@@ -30,6 +30,11 @@
 
 struct entity_s;
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 namespace qvr::drips
 {
 
@@ -43,7 +48,9 @@ enum class Liquid : int
 
 // Once a frame (vr_view.cpp, after the wounds): the wet things looked at, dried, their drops; the wounded's.
 // `head`: the eyes (your own drops none close under them).
-void frame(const glm::vec3& head);
+// For each local player (`ctx`, their eyes `head`): their own hands, body and weapons; `sharedOnce` (the frame's
+// first): the world's things and the wounded too.
+void frame(const SeatCtx& ctx, bool sharedOnce, const glm::vec3& head);
 
 // A wound event received (vr_wounds_net.cpp parseEvent; the QC's VR_Wound_Hit): entity `num` hit at `org` for `amount`
 // (wounds Kind `kind`): a living monster's wound drips while it is hurt.

@@ -7772,6 +7772,7 @@ extern "C" void VR_SetupViewEntities()
     }
     if (!sharedOnce)
     {
+        drips::frame(ctx, false, s.head); // (their own hands', body's and weapons')
         return;
     }
 
@@ -7792,8 +7793,8 @@ extern "C" void VR_SetupViewEntities()
     // Wounds painted on the models (vr_wounds.cpp), the body and the hands posed.
     QVR_PROFILE("view wounds");
     wounds::frame();
-    drips::frame(s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
-    playergore::frame();  // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
+    drips::frame(ctx, true, s.head); // water off the wet, blood off the wounded (vr_drips.cpp)
+    playergore::frame();             // your own wounds' drips (vr_player_gore; vr_playergore.cpp)
 }
 
 // vr_attach_report (vr_view_diag.cpp): every attachment drawn last frame, a line each, then the count (mp_test.py attach).
