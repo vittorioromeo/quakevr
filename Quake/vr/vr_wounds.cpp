@@ -55,6 +55,7 @@
 #include "vr_avatar.hpp"
 #include "vr_client.hpp"
 #include "vr_held.hpp"
+#include "vr_hand.hpp"
 #include "vr_handrig.hpp"
 #include "vr_water.hpp"
 #include "vr_rainmap.hpp"
@@ -127,8 +128,6 @@ bool    chanOn[3]{true, true, true}; // vr_wounds, vr_wounds_burns, vr_wounds_we
 bool    bloodOnly    = false;        // re-opening the player's wounds (reopen): their blood only, no char, no heat
 float   bloodShare   = 1.f;          // ... and how much of it (a wound bleeding back in: vr_gore_reopen_fade)
 bool    reopenSpread = true; // ... and its blood runs over the arms and onto what lies near (once, as it is half back)
-float   handWetLeft[2]{};    // seconds each hand's weapon may still be drying: the hand was under the liquid's surface
-                             // (the weapons have no wetness of their own in a mask: wetCoat)
 
 // Blood on your weapons (vr_gore_gear) goes with the weapon: its id (QC vr_weaponinst.qc; a hand's STAT_QVR_WEAPONUID*,
 // a weapon prop's U_QVR_WEAPONUID) keys its mask, put each frame on whatever shows that id (gearFrame), kept (parked,
@@ -153,6 +152,9 @@ struct SeatBlood
     int   spatters{0}, gibHits{0}; // (the tests': spatters and gib strikes painted onto him, all told)
     float rainOwed{0.f};       // the blood the rain has yet to take off: less than a step the masks can show (rainStep)
     bool  washedByRain{false}; // his last wash was the rain's: his wounds wait until he is dry (reopen)
+    // Seconds each hand's weapon may still be drying: the hand was under the liquid's surface (the weapons have no
+    // wetness of their own in a mask: wetCoat).
+    PerHand<float> handWetLeft;
 };
 [[nodiscard]] SeatBlood& seatBlood(seat::Seat& s)
 {
@@ -162,24 +164,31 @@ struct SeatBlood
 {
     return seatBlood(seat::current());
 }
+// Every seat's made so far (a seat whose code never ran: none).
+template <class Fn>
+void forEachSeatBlood(Fn&& fn)
+{
+    for (int i = 0; i < seat::maxSeats; i++)
+    {
+        if (SeatBlood* const b = seat::partIfMade<SeatBlood>(seat::at(i), seat::Part::WoundsSeat))
+        {
+            fn(*b);
+        }
+    }
+}
 // Every seat's: this frame's spatters forgotten (each frame), and with `gibs` the gibs seen round him too (a new map:
 // resetGear). (rvrag H1: the gibs seen are kept from frame to frame: their speed and their last strike's cooldown are
 // read from them; forgotten each frame, a gib lying still against him struck him every frame.)
 void clearSeatBlood(const bool gibs)
 {
-    for (int i = 0; i < seat::maxSeats; i++)
+    forEachSeatBlood([gibs](SeatBlood& b)
     {
-        if (!seat::at(i).parts[static_cast<int>(seat::Part::WoundsSeat)])
-        {
-            continue; // (a seat whose code never ran: none made)
-        }
-        SeatBlood& b = seat::part<SeatBlood>(seat::at(i), seat::Part::WoundsSeat);
         b.spattered.clear();
         if (gibs)
         {
             b.gibsSeen.clear();
         }
-    }
+    });
 }
 bool otherSeatNow = false; // seat-shared: painting for a seat 2-4's own player (otherSeats): its own body's pooled masks
 
@@ -2044,6 +2053,23 @@ void shareCopy(const int s, const int num, entity_t* const copy[3])
                : -1;
 }
 
+// The current seat's own player (`own`: its body and hands, as drawn) in a liquid: a hand under its surface wets what
+// it holds too.
+void wetHands(const Event& ev, entity_t* const (&own)[3])
+{
+    if (ev.kind != KindLiquid || ev.extra == 2 || !vr_wounds_wet.value)
+    {
+        return;
+    }
+    for (const Hand hand : bothHands)
+    {
+        if (own[1 + hand] && own[1 + hand]->origin[2] < ev.org.z)
+        {
+            seatBlood().handWetLeft[hand] = dryTime();
+        }
+    }
+}
+
 void otherSeats(const Event& ev)
 {
     if (bloodOnly || ev.kind == KindWeaponGone)
@@ -2079,6 +2105,7 @@ void otherSeats(const Event& ev)
         if (own)
         {
             view::woundTargets(ents);
+            wetHands(ev, ents);
         }
         const bool     player = own ? (ents[0] || ents[1] || ents[2])
                                     : mpavatar::woundTargets(ev.num, ents, doll) && (ents[0] || ents[1] || ents[2]);
@@ -2227,16 +2254,7 @@ void apply(const Event& ev)
         entity_t* own[3]{};
         view::woundTargets(own);
         caps = playerCapsules(own);
-        if (ev.kind == KindLiquid && ev.extra != 2 && vr_wounds_wet.value) // a hand under the surface: what it holds wet too
-        {
-            for (int hand = 0; hand < 2; hand++)
-            {
-                if (own[1 + hand] && own[1 + hand]->origin[2] < ev.org.z)
-                {
-                    handWetLeft[hand] = dryTime();
-                }
-            }
-        }
+        wetHands(ev, own);
         if (vr_wounds_debug.value >= 2)
         {
             for (const Capsule& c : caps)
@@ -4060,10 +4078,13 @@ void steps(float dt)
 {
     // Drying: 1/255 of the wetness a step (dryTime from soaked); embers cooling; the player's heal.
     const int n = za::max(1, static_cast<int>(dt / tick + 0.5f));
-    for (float& left : handWetLeft)
+    forEachSeatBlood([dt](SeatBlood& b)
     {
-        left = za::max(0.f, left - dt);
-    }
+        for (float& left : b.handWetLeft)
+        {
+            left = za::max(0.f, left - dt);
+        }
+    });
     for (int i = 0; i < maskCount(); i++)
     {
         Mask& m = masks[static_cast<za::SizeT>(i)];
@@ -4188,7 +4209,7 @@ void playerState()
     forgetPlayerWounds(respawned ? 1.f : za::clamp(heal, 0.f, 1.f));
     if (respawned)
     {
-        handWetLeft[0] = handWetLeft[1] = 0.f;
+        seatBlood().handWetLeft = {};
     }
     for (int i = 0; i < maskCount(); i++)
     {
@@ -4388,6 +4409,10 @@ void copyLives()
             // the same share as the primary player's, leaving other players alone.
             const auto& player = CL_SeatNetIfMade(s)->cstate;
             const int   hp     = player.stats[STAT_HEALTH];
+            if (seatHealth[s] <= 0 && hp > 0) // (respawned: dry, as seat 1's player: playerState)
+            {
+                seatBlood().handWetLeft = {};
+            }
             if (seatHealth[s] > 0 && hp > seatHealth[s] && player.viewentity > 0 && player.viewentity <= MAX_SCOREBOARD)
             {
                 const float heal = hp >= 100
@@ -4533,7 +4558,7 @@ void clear()
     playerHealth = -1000;
     playerWounds.clear();
     heldGib[0] = heldGib[1] = 0;
-    handWetLeft[0] = handWetLeft[1] = 0.f;
+    forEachSeatBlood([](SeatBlood& b) { b.handWetLeft = {}; });
     lastWash.forget();
     reopenPending            = false;
     seatBlood().washedByRain = false;
@@ -4963,14 +4988,14 @@ float wetCoat(const entity_t* e, bool& whole)
     if (hand >= 0 && weapon)
     {
         whole = true;
-        return curve(za::max(handWetLeft[hand], dripLeft));
+        return curve(za::max(seatBlood().handWetLeft[toHand(hand)], dripLeft));
     }
-    for (int h = 0; h < 2; h++) // a prop carried in a wet hand
+    for (const Hand h : bothHands) // a prop carried in a wet hand
     {
-        if (e == gearOf(h) && (handWetLeft[h] > 0.f || dripLeft > 0.f))
+        if (const float left = seatBlood().handWetLeft[h]; e == gearOf(h) && (left > 0.f || dripLeft > 0.f))
         {
             whole = true;
-            return curve(za::max(handWetLeft[h], dripLeft));
+            return curve(za::max(left, dripLeft));
         }
     }
     const entity_t* key      = e;
@@ -4999,8 +5024,8 @@ void detail::wetInfo()
                coatOf(own[2]),
                coatOf(gearOf(0)),
                coatOf(gearOf(1)),
-               static_cast<double>(handWetLeft[0]),
-               static_cast<double>(handWetLeft[1]));
+               static_cast<double>(seatBlood().handWetLeft[HAND_OFF]),
+               static_cast<double>(seatBlood().handWetLeft[HAND_MAIN]));
 }
 
 int shownMask(const entity_t* e)
