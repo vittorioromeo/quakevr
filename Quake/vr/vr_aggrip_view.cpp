@@ -532,6 +532,11 @@ QVR_DEBUG_CMD void slidersTest_f()
     resetShown();
     frame(owner, 0, 0, -1);
     t.check(sameOffset(global(0, Main), ships) && shown(), "grip sliders", "its page reset: the shipped grip again, shown");
+    // (a config from before configVersion 233 with the zero grip the reset wrote: only that entry dropped)
+    Cvar_SetQuick(&vr_agrunt_grips, "adsplit;0 * 0 0 0 0 0 0 0;0 * 2 0 0 0 0 0 0;1 * 0 0 0 0 0 0 1;");
+    t.check(dropZeroed() == 1 && !ZA_STRCMP(vr_agrunt_grips.string, "adsplit;0 * 2 0 0 0 0 0 0;1 * 0 0 0 0 0 0 1;"),
+            "grip sliders",
+            va("an old config's zero main grip dropped, the others kept (\"%s\")", vr_agrunt_grips.string));
     Cvar_SetQuick(&vr_agrunt_grips, grips.cStr());
     t.verdict("grip sliders");
 }

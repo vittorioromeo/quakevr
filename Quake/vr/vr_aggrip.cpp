@@ -726,6 +726,48 @@ int dropDefaultEqual()
     return dropped;
 }
 
+int dropZeroed()
+{
+    const za::String text{vr_agrunt_grips.string};
+    za::String       kept;
+    int              dropped = 0;
+    for (const char* p = text.cStr(); *p;)
+    {
+        const char* semi = ZA_STRCHR(p, ';');
+        const char* end  = semi ? semi + 1 : p + ZA_STRLEN(p);
+        int         kind = -1, hand = -1;
+        char        id[256];
+        Offset      o, d;
+        const bool  zeroed = sscanf(p,
+                                    " %d %255s %d %f %f %f %f %f %f",
+                                    &kind,
+                                    id,
+                                    &hand,
+                                    &o.pos.x,
+                                    &o.pos.y,
+                                    &o.pos.z,
+                                    &o.angles.x,
+                                    &o.angles.y,
+                                    &o.angles.z) == 9 &&
+                             ZA_STRCMP(id, "*") == 0 && hand == Main && o.pos == glm::vec3{0.f} &&
+                             o.angles == glm::vec3{0.f} && defaultOf(kind, allWeapons, hand, d);
+        if (zeroed)
+        {
+            dropped++;
+        }
+        else
+        {
+            kept.append(p, static_cast<za::SizeT>(end - p));
+        }
+        p = end;
+    }
+    if (dropped > 0)
+    {
+        Cvar_SetQuick(&vr_agrunt_grips, ZA_STRCMP(kept.cStr(), adSplitMark) == 0 ? "" : kept.cStr());
+    }
+    return dropped;
+}
+
 void resetShown()
 {
     resetEdited(false);

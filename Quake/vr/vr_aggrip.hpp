@@ -66,6 +66,9 @@ void dumpText(za::String& out);
 // configVersion 202 (the defaults became his): the entries equal to their defaults dropped from vr_agrunt_grips, as
 // set() would; the text left as it is if any entry in it did not parse. Returns how many were dropped.
 int dropDefaultEqual();
+// configVersion 233: a kind's Every Weapon main grip saved as all zeros, where it ships another, dropped: what the Grip
+// Editor's sliders reset wrote until then (see frame). The other entries' text is kept as it is. Returns how many.
+int dropZeroed();
 // An offset as a rigid motion (yaw about z, then pitch about y (down), then roll about x) and back.
 [[nodiscard]] rigpose::Rigid toRigid(const Offset& o);
 [[nodiscard]] Offset         fromRigid(const rigpose::Rigid& r);
