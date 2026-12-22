@@ -38,6 +38,17 @@ import sys
 
 KIT = os.environ.get("KIT", "C:/OHWorkspace/qvr-kit")
 BASH = os.environ.get("QVR_BASH", "C:/Program Files/Git/bin/bash.exe")  # (not WSL's)
+TREE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+
+
+def grab_zone():
+    """Metres from the belt torch's axis its grab zone reaches: 9 cm (vr_flashlight.cpp) times the shipped
+    vr_flashlight_grab_range. A grip pressed farther out is a hand arriving closed: no grab."""
+    with open(f"{TREE}/Quake/vr/vr_cvars.inc", encoding="utf-8") as f:
+        return 0.09 * float(re.search(r'QVR_CVAR\(vr_flashlight_grab_range, "([\d.]+)"', f.read()).group(1))
+
+
+GRAB_ZONE = grab_zone()
 UNITS_PER_METRE = 32.67  # the mock's tracking space to the world (e1m1 start: +x world x, +y world z, +z world -y)
 
 # The torso's turns: (the head's pitch and yaw, the main hand's pose or None for the standing pose's).
@@ -248,8 +259,8 @@ def timing(agent, only=None):
                         continue  # pressed more than 20 cm out (a control below)
                     press = len(frames) - 1 + k
                     tag = f"t{scale}_{i}_{speed}_{k}"
-                    # Pressed further out than ~9 cm (outside the grab zone) is a hand arriving closed: no grab.
-                    samples.append((tag, -k * step <= 0.09))
+                    # Pressed outside the grab zone is a hand arriving closed: no grab.
+                    samples.append((tag, -k * step <= GRAB_ZONE))
                     cmds += trial(tag, start, frames, press)
             # Round 26 ("flashgrab": the belt torch is a holster slot like the others): what were controls until then take
             # it too. A punch from the lamp out 35 cm at 3 m/s and back, the grip pressed at the lamp as it leaves.
@@ -360,9 +371,9 @@ def moving(agent):
                 frames = path(start, c, speed)
                 for k in (-6, 0, 6):
                     tag = f"v{name}_{i}_{speed}_{k}"
-                    # As timing(): pressed further out than ~9 cm (1.5 m/s, 6 frames early: 12.5 cm) is a hand arriving
+                    # As timing(): pressed outside the grab zone (1.5 m/s, 6 frames early: 12.5 cm) is a hand arriving
                     # closed, no grab since noclosedgrab (his call 2026-11-26).
-                    samples.append((tag, name, -k * speed / FPS <= 0.09))
+                    samples.append((tag, name, -k * speed / FPS <= GRAB_ZONE))
                     cmds += moving_trial(tag, start, frames, len(frames) - 1 + k, move, flip)
                     flip = not flip
             # Control: a punch out of the lamp and back, the grip pressed 5 frames in (21 cm out, past the grab zone):
