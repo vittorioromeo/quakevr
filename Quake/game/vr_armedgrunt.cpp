@@ -5040,7 +5040,7 @@ void VR_AG_ShootProp (Ent p)
 		return;
 	}
 	// if(inst.wi_clip < 1)
-	if (E (inst)->wi_clip < 1.0f)
+	if (E (inst)->wi_clip < qc::VR_AG_ShotRounds (p))
 	{
 		// return;
 		return;
@@ -5190,6 +5190,11 @@ void VR_AG_ShootProp (Ent p)
 		qc::DW_FireVariant (h, QI (t0));
 		// vr_fire_prop = world;
 		G->vr_fire_prop = G->world;
+		if (qc::VR_AG_DwellVariant (p) == 2.0f && qbi::cvar_hget (G->cvarh_vr_dw_lance_charge) > 0.0f)
+		{
+			p.set (&qfields::vr_ag_lc_from, 0.0f);
+			qc::DW_LanceChargeSend (p, 1.0f, 2.0f); // (its charge let go: fired)
+		}
 		// else if(wid == WID_SHOTGUN)         { W_FireShotgun(h); }
 	}
 	else if (wid == 4.0f)
@@ -5982,14 +5987,74 @@ void VR_AG_AfterAttack ()
 	// };
 }
 
+// Dwell's weapon the humanoid's gun `p` is (or a weapon lying): 1 the Rotary Shotgun, 2 the Crystal Lance, 0 neither.
+float VR_AG_DwellVariant (Ent p)
+{
+	QCPP_VM ();
+	const float v = E (E (p)->weaponinst)->wi_dwvar;
+	return v != 0.0f && qc::DW_VariantFor (E (p)->weapon) == v ? v : 0.0f;
+}
+
+// How `p` fires (VR_AG_Class): the Rotary Shotgun automatic, not one shot an attack as the super shotgun it is made of.
+float VR_AG_FireClass (Ent p)
+{
+	QCPP_VM ();
+	return qc::VR_AG_DwellVariant (p) == 1.0f ? 4.0f : qc::VR_AG_Class (E (p)->weapon); // (VR_AG_CLASS_AUTO)
+}
+
+// The rounds its clip needs for a shot: the Crystal Lance's 6 cells (DW_FireVariant; with fewer it is spent).
+float VR_AG_ShotRounds (Ent p)
+{
+	QCPP_VM ();
+	return qc::VR_AG_DwellVariant (p) == 2.0f ? 6.0f : 1.0f;
+}
+
+// Dwell's Crystal Lance charged for a frame, as yours while its trigger is held (DW_LanceChargeFrame): TRUE, fully
+// charged (or another gun, or vr_dw_lance_charge 0): it may fire. Called at least each 0.25 s while it means to fire;
+// not (hurt, its target lost, dropped, dead), the charge is over. The clients draw and sound yours on it, told again as
+// it goes on, and let it fade by themselves when no longer told (vr_lancecharge.cpp); VR_AG_ShootProp tells them it fired.
+bool VR_AG_LanceCharge (Ent p)
+{
+	QCPP_VM ();
+	const float need = qbi::cvar_hget (G->cvarh_vr_dw_lance_charge);
+	if (need <= 0.0f || qc::VR_AG_DwellVariant (p) != 2.0f)
+	{
+		return true;
+	}
+	if (E (E (p)->weaponinst)->wi_clip < qc::VR_AG_ShotRounds (p))
+	{
+		return false; // (spent: nothing to charge)
+	}
+	const float last = E (p)->vr_ag_lc_at;
+	const bool begin = !qc::VR_AG_LanceCharging (p);
+	if (begin)
+	{
+		p.set (&qfields::vr_ag_lc_from, G->time);
+	}
+	if (begin || qbi::floor (G->time * 10.0f) != qbi::floor (last * 10.0f))
+	{
+		qc::DW_LanceChargeSend (p, 1.0f, 1.0f); // (its main hand's; charging)
+	}
+	p.set (&qfields::vr_ag_lc_at, G->time);
+	return G->time >= E (p)->vr_ag_lc_from + need - 0.01f;
+}
+
+// Whether it is being charged.
+bool VR_AG_LanceCharging (Ent p)
+{
+	QCPP_VM ();
+	const float since = G->time - E (p)->vr_ag_lc_at;
+	return E (p)->vr_ag_lc_from > 0.0f && since >= 0.0f && since <= 0.25f;
+}
+
 // vr_armedgrunt.qc:2492
 float VR_AG_FireInterval (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_FireInterval);
-	if (E (p)->weapon == 11.0f && E (E (p)->weaponinst)->wi_dwvar == qc::DW_VariantFor (11.0f))
+	if (const float v = qc::VR_AG_DwellVariant (p); v != 0.0f)
 	{
-		return 1.4f; // (Dwell's Crystal Lance: a shot, not a beam: your refire, DW_FireVariant)
+		return v == 1.0f ? 0.2f : 1.4f; // (Dwell's Rotary Shotgun, Crystal Lance: your refire, DW_FireVariant)
 	}
 	// if(p.weapon == WID_LIGHTNING && !(p.weaponflags & QVR_WPNFLAG_USE_SECONDARY_AMMO) && AD_PlasmaGunInst(p.weaponinst))
 	if ((E (p)->weapon == 11.0f && !(float)((int)E (p)->weaponflags & (int)G->TRUE_)) &&
@@ -6024,6 +6089,10 @@ float VR_AG_RefireReady (Ent p)
 	if (G->time < (E (p)->vr_ag_refire_at - 0.00999999978f))
 	{
 		// return FALSE;
+		return 0.0f;
+	}
+	if (!qc::VR_AG_LanceCharge (p)) // (Dwell's Crystal Lance: charged first, once its refire is over, as yours)
+	{
 		return 0.0f;
 	}
 	// p.vr_ag_refire_at = time + iv;
@@ -6066,7 +6135,7 @@ void VR_AG_AtkFrame (float n)
 		game::self ().set (&qfields::nextthink, G->time + step);
 	qc::VR_AG_WalkFire (game::self (), step, G->TRUE_);
 	// float c = VR_AG_Class(p.weapon);
-	c = qc::VR_AG_Class (E (p)->weapon);
+	c = qc::VR_AG_FireClass (Ent (p));
 	// if(n >= 3)
 	if (n >= 3.0f)
 	{
@@ -6077,6 +6146,10 @@ void VR_AG_AtkFrame (float n)
 	// if(c == VR_AG_CLASS_AUTO && n >= 4 && n <= 8)
 	t0 = (c == 4.0f) && (n >= 4.0f);
 	t1 = QI (n <= 8.0f);
+	if (n == 8.0f && qc::VR_AG_DwellVariant (Ent (p)) == 2.0f && !qc::VR_AG_LanceCharging (Ent (p)))
+	{
+		t1 = QI (0.0f); // (the attack all but over: no charge of the Crystal Lance's begun, vr_ag_atk7 holds it for one)
+	}
 	if (t0 && QF (t1))
 	{
 		// if(VR_AG_RefireReady(p))
@@ -6128,7 +6201,7 @@ void VR_AG_AtkFrame (float n)
 	if (t0 && QF (t1))
 	{
 		// float c2 = VR_AG_Class(q.weapon);
-		c2 = qc::VR_AG_Class (E (q)->weapon);
+		c2 = qc::VR_AG_FireClass (Ent (q));
 		// if(c2 == VR_AG_CLASS_AUTO && n >= 4 && n <= 8)
 		t0 = (c2 == 4.0f) && (n >= 4.0f);
 		if (t0 && (n <= 8.0f))
@@ -6177,7 +6250,7 @@ float VR_AG_Spent (Ent p)
 	// float(entity p) VR_AG_Spent = { return p && p.weaponinst.wi_clip < 1 && VR_AG_ClipOf(p.weapon, p.weaponinst) > 0; };
 	if (p)
 	{
-		t0 = QI (E (E (p)->weaponinst)->wi_clip < 1.0f);
+		t0 = QI (E (E (p)->weaponinst)->wi_clip < qc::VR_AG_ShotRounds (p));
 	}
 	t0 = QI (p.bits () && QF (t0));
 	if (t0)
@@ -6208,7 +6281,7 @@ float VR_AG_StreamOn (Ent self)
 	t0 = QI (QF (p) && QF (t0));
 	if (t0)
 	{
-		t1 = qc::VR_AG_Class (E (p)->weapon) == 4.0f;
+		t1 = qc::VR_AG_FireClass (Ent (p)) == 4.0f;
 	}
 	t0 = QI (QF (t0) && t1);
 	if (!t0)
@@ -6226,7 +6299,7 @@ float VR_AG_StreamOn (Ent self)
 		t1 = t1 && QF (t2);
 		if (QI (t1))
 		{
-			t2 = QI (qc::VR_AG_Class (E (q)->weapon) == 4.0f);
+			t2 = QI (qc::VR_AG_FireClass (Ent (q)) == 4.0f);
 		}
 		t1 = t1 && QF (t2);
 	}
@@ -6310,6 +6383,16 @@ void vr_ag_atk7 ()
 	{
 		// SUB_CheckRefire(vr_ag_atk4); // (a nail gun's or the thunderbolt's stream goes on while it sees its target)
 		qc::SUB_CheckRefire (game::self (), G->vr_ag_atk4);
+	}
+	// (Dwell's Crystal Lance: it stands aiming until its charge is full, while it sees its target; vr_dw_lance_charge and
+	// a little more, for a shot held back)
+	const Ent held = E (G->self)->vr_ag_prop;
+	const Ent foe = E (G->self)->enemy;
+	if (held && foe && E (foe)->health > 0.0f && qc::VR_AG_DwellVariant (held) == 2.0f && qc::VR_AG_LanceCharging (held) &&
+	    G->time < E (held)->vr_ag_lc_from + qbi::cvar_hget (G->cvarh_vr_dw_lance_charge) + 0.4f &&
+	    qc::visible (game::self (), foe))
+	{
+		game::self ().set (&qfields::think, G->vr_ag_atk4);
 	}
 	// };
 }

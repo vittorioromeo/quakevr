@@ -163,6 +163,31 @@ namespace
 // A Two-Handed Hand Anchor this far ahead of the handle (along the weapon's forward, units) is a
 // handle of its own (the Widowmaker's front handle: 11.7); the pistols' anchors sit at their grips (-2.4..0).
 constexpr float cupHandleAhead = 8.f;
+
+// Whether a two-handed grip point (weapons.txt's space) lies on the weapon: in its model's box, or this near it. Every
+// weapon's do but the drill's first, posed 6 units under it (a hand low in the air): a humanoid's off hand hung there,
+// and its arms drew the whole drill after it.
+constexpr float gripOffModel = 2.f;
+
+[[nodiscard]] bool gripOnModel(qmodel_t* model, const glm::vec3& at)
+{
+    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(model));
+    if (hdr->poseverttype != aliashdr_t::PV_QUAKE1)
+    {
+        return true; // (no box in its header)
+    }
+    const glm::vec3 own = weapons::modelTransform(model).scale;
+    for (int i = 0; i < 3; i++)
+    {
+        const float lo = hdr->scale_origin[i];
+        const float hi = lo + hdr->scale[i] * 255.f * own[i];
+        if (at[i] < lo - gripOffModel || at[i] > hi + gripOffModel)
+        {
+            return false;
+        }
+    }
+    return true;
+}
 } // namespace
 
 bool qvr::modelgrip::secondGrip(qmodel_t* model, glm::vec3& second, int& type)
@@ -184,11 +209,18 @@ bool view::secondGripAt(qmodel_t* model, int nth, glm::vec3& second, int& type, 
         return false;
     }
     int seen = 0; // (the two-handed hotspots before this one: the first is Auto's)
-    for (int i = 0; i < weapons::maxHotspots && type == 0; i++)
+    // (the grips on the weapon in the hotspots' order, then any off it: gripOnModel)
+    for (int n = 0; n < 2 * weapons::maxHotspots && type == 0; n++)
     {
-        const weapons::Hotspot h = weapons::hotspot(slot, i);
-        glm::vec3              at{0.f};
-        int                    t = 0;
+        const int              i   = n % weapons::maxHotspots;
+        const weapons::Hotspot h   = weapons::hotspot(slot, i);
+        const bool             off = h.type == weapons::HotspotType::Grip && !gripOnModel(model, h.pos);
+        if (off != (n >= weapons::maxHotspots))
+        {
+            continue;
+        }
+        glm::vec3 at{0.f};
+        int       t = 0;
         if (h.type == weapons::HotspotType::Grip)
         {
             constexpr float zero[3]{};

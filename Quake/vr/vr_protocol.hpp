@@ -158,7 +158,8 @@ enum SvcQuakeVr : int
     QVR_SVC_CLIMBROPE = 55, // [short entity][byte flags: 1 a chain, 2 gone][byte thickness * 16][byte count] then the
                             // first point [coord3] and each next [short3 from the one before * 8]: a climbable rope's
                             // points (vr_climbrope.cpp; where it moved, every 0.5 s at rest: unreliable; gone: reliable)
-    QVR_SVC_LANCECHARGE = 56,  // [short player entity][byte hand][byte 1 charging, 0 let go short, 2 fired][byte charge
+    QVR_SVC_LANCECHARGE = 56,  // [short player entity, or an armed humanoid's Lance prop: told 1 again at least each
+                               // 0.25 s][byte hand][byte 1 charging, 0 let go short, 2 fired][byte charge
                                // seconds * 50]: Dwell's Crystal Lance's charge (QC dw_items.qc DW_LanceChargeSend,
                                // MSG_ALL; vr_lancecharge.cpp draws it at his Lance's crystal tip)
     QVR_SVC_WEAPONATTACH = 58, // [long weapon id, -1 all forgotten][byte attachment kind, 0 none]: that weapon's

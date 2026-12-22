@@ -18222,3 +18222,22 @@ the toolgun's weapon list and as a map's `weapon`; not in the random pool nor th
   swung as the chainsaw is (the Chainsaw row of Weapon Holds).
 - **Dwell's**: the record's `wi_dwvar` (`VR_AG_DecodedInst`), which the shot, the name, the drawn model and the drop
   already took. The lance shoots each 1.4 s (yours), not as a beam, has no charge-up to see, and never pairs.
+
+## agcharge: the drill's hold, the Rotary Shotgun's rate, the Crystal Lance's charge (2026-12-22)
+
+His test of agdrill: the drill's hands detached and the drill oddly placed; the rotary to fire at the player's rate; the
+lance to charge as the player's.
+
+- **Drill**: its poses were the chainsaw's; the fault was the point its off hand goes to. A humanoid takes a weapon's first
+  two-handed grip: the drill's (weapons.txt slot 60 `hs1`, z -19.39 since ddfec80d6e) is in the air 16 units under the
+  handlebar, and `VR_AGP_SawReach` drew the whole drill along so that the arm reached it. `view::secondGripAt` now takes the
+  grips off the weapon's box (2 units) after those on it: the drill's third, on the bar (of all weapons only the drill's
+  first is off). The enforcer's own chainsaw off-hand row is the drill's too. The player's grips are untouched. Its rear
+  handle is within 1 unit of the chainsaw's from the hand, its bit along the same line.
+- **Rotary Shotgun**: `VR_AG_FireClass`: automatic, a shot each 0.2 s (yours) while it attacks; it was the super shotgun's
+  one an attack.
+- **Crystal Lance**: `VR_AG_LanceCharge`: it stands aiming for `vr_dw_lance_charge` (1 s) before each shot, 1.4 s after the
+  last, with the player's sparks, light, hum and discharge at its tip (QVR_SVC_LANCECHARGE with the prop; told again each
+  0.1 s, let go by the client when no longer told). Hurt, killed, disarmed or its target out of sight: it fades, no shot.
+  The same lying knocked down and for its last shots dying. With under 6 cells it is spent and reloads (it stood there
+  with a gun it could not fire).
