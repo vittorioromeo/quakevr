@@ -227,7 +227,8 @@ Use a seat member or `part<T>` for state owned by the seat itself. For separate 
 `SeatCtx`. Choose `Lifetime::Client` for small values that reset to `T{}` when that seat clears
 its network client. Give the registration a stable name. Choose `Lifetime::Managed` when the enclosing
 owner handles reset and teardown, including GPU resources. Document that owner. Its `forEachStored`
-includes offline slots for cleanup. Use `forEachLocalSeat` for gameplay.
+includes offline slots for cleanup; it is refused in a `ClientState` reset, which is one player's and is handed his
+`SeatCtx`. Use `forEachLocalSeat` for gameplay. For what each hand has, put a `PerHand` (`vr_hand.hpp`) in it.
 
 Include `vr_seat_ctx.hpp` for view code. Server and shared units cannot include local seat
 storage. Server code can include `vr_shared_world.hpp` independently of the client. Include
@@ -722,8 +723,9 @@ His answer to question 3 (2026-11-21): seat 1 is always the keyboard and mouse; 
   (`S_StartSoundPitch`, `S_StaticSound`, `S_LocalSound`), no music or pause of it, no particles (`R_AllocParticle`), no
   sky load, no `R_NewMap`, no static entities linked into the shared world's leaves, no loading plaque, no relink of their
   entities (the shared effects: trails, torches, flames, ragdolls' models); their signons leave seat 0's demo head alone.
-  Known: a seat joining runs the client's `ClientState` reset hooks, which also clear the shared ones (the decals,
-  effects memories) once; its entity table is a hunk allocation per join until the next map (as a network client's).
+  A seat joining runs the `ClientState` resets for that seat alone (`mem::resetSeat(ctx)`); what all share is forgotten
+  with `ClientWorld`, seat 0's. (Two caches of shapes, `vr_modelcollide.cpp`'s and `vr_selfcollide.cpp`'s, are still
+  emptied then and made again as needed.) Its entity table is a hunk allocation per join until the next map (as a network client's).
 - **Saving**: while more than one seat plays, only the level-start coop autosave (`autosave/coop~...`) saves
   (`Host_SeatsMaySave`); other saves are refused with a line.
 - **`vr_seat_play_test`** (`Misc/quakevr/seat_play_test.sh`: coop and deathmatch on e1m1, maxplayers 4, flatscreen; verdict

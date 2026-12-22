@@ -4341,7 +4341,7 @@ Quake/vr/vr_wounds.cpp|@loop:for(inti=1;i<=cl.maxclients;i++) 1
 Quake/vr/vr_wounds.cpp|@loop:for(intnum=cl.maxclients+1;num<cl.num_entities&&s.doneCount<splashThings;num++) 1
 Quake/vr/vr_wounds.cpp|@loop:for(intnum=cl.maxclients+1;num<cl.num_entities;num++) 2
 Quake/vr/vr_wounds.cpp|@r_refdef 9
-Quake/vr/vr_wounds.cpp|@seat::at 9
+Quake/vr/vr_wounds.cpp|@seat::at 8
 Quake/vr/vr_wounds.cpp|@seat::current 1
 Quake/vr/vr_wounds.cpp|allocatedBodyRes 1
 Quake/vr/vr_wounds.cpp|allocatedOwnRes 1
@@ -4353,7 +4353,6 @@ Quake/vr/vr_wounds.cpp|drawnLogFrame 1
 Quake/vr/vr_wounds.cpp|drawnLogged 1
 Quake/vr/vr_wounds.cpp|fineArray 1
 Quake/vr/vr_wounds.cpp|foreign 1
-Quake/vr/vr_wounds.cpp|handWetLeft 1
 Quake/vr/vr_wounds.cpp|heldGib 1
 Quake/vr/vr_wounds.cpp|heldGibBlots 1
 Quake/vr/vr_wounds.cpp|heldGibNext 1
