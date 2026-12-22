@@ -1189,18 +1189,18 @@ void agLeftBlade(edict_t* g, edict_t* pL) // VR_AGP_LeftBlade
 }
 void agArmsOne(edict_t* g, edict_t* p, float left, float a, AgV tl) // VR_AGP_ArmsOne
 {
-    (void)g;
     agGeo(p);
-    const AgV   sh    = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
-    const float arm   = agArmOf(left);
-    const float reach = arm + 2.f;
-    const AgV   side  = left != 0.f ? AgV{0.f, 1.f, 0.f} : AgV{0.f, -1.f, 0.f};
-    const AgV   sh2   = sh - AgV{0.f, 0.f, 3.f} * (arm / 16.7f);
-    const AgV   hold  = sh2 + agNormalize(tl - sh2) * (0.85f * reach);
-    const AgV   low   = sh + agNormalize(AgV{0.35f, 0.f, -0.94f} + side * 0.35f) * (0.8f * reach);
-    const AgV   at    = agLerp(low, hold, a);
-    const AgV   down  = agV(onesaw::hanging(low.z, AFV(p, vr_agp_muz).x, agGlm(side)));
-    AgV         d     = agNormalize(agLerp(down, agNormalize(tl - at), a));
+    const AgV             sh    = left != 0.f ? AGV(vr_am_sh_l) : AGV(vr_am_sh_r);
+    const float           arm   = agArmOf(left);
+    const float           reach = arm + 2.f;
+    const AgV             side  = left != 0.f ? AgV{0.f, 1.f, 0.f} : AgV{0.f, -1.f, 0.f};
+    const onesaw::AimHold at1   = onesaw::aimHold(static_cast<int>(agPoseKind(AF(g, vr_ag_kind))));
+    const AgV             sh2   = sh - AgV{0.f, 0.f, at1.below * arm};
+    const AgV             hold  = sh2 + agNormalize(tl - sh2) * (at1.out * reach);
+    const AgV             low   = sh + agNormalize(AgV{0.35f, 0.f, -0.94f} + side * 0.35f) * (0.8f * reach);
+    const AgV             at    = agLerp(low, hold, a);
+    const AgV             down  = agV(onesaw::hanging(low.z, AFV(p, vr_agp_muz).x, agGlm(side)));
+    AgV                   d     = agNormalize(agLerp(down, agNormalize(tl - at), a));
     agOrient({1.f, 0.f, 0.f}, d, {0.f, 0.f, 1.f}, {0.f, 0.f, 1.f});
     if (a > 0)
     {
@@ -1442,6 +1442,7 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
     in.ready        = AF(g, vr_agp_rdy);
     in.run          = AF(g, vr_agp_runw);
     in.aim          = agHas(gun) ? AF(g, vr_ag_aimw) : 0.f;
+    in.gun          = agHas(gun);
     in.time         = agTime();
     in.arm          = AG(vr_am_arm);
     in.armLeft      = agArmOf(1.f);

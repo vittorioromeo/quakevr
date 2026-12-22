@@ -34,6 +34,14 @@ inline constexpr float aimTurn = -14.f;
 // Whether pose kind `kind` holds the chainsaw in its right hand alone.
 [[nodiscard]] bool oneHanded(int kind);
 
+// A gun aimed in one hand: how far under the shoulder and how far out it is held, as parts of the arm: at the eyes' line, or
+// at the chest with a bent elbow of a kind whose head is before its shoulders (its face would be behind its arm).
+struct AimHold
+{
+    float below, out;
+};
+[[nodiscard]] AimHold aimHold(int kind);
+
 // A weapon code (a map's "weapon" key, the toolgun's) of the chainsaw or the drill.
 [[nodiscard]] constexpr bool sawCode(int code)
 {
@@ -57,6 +65,7 @@ struct In
     float     ready{0.f}; // 0..1: its enemy known
     float     run{0.f};   // 0..1: running
     float     aim{0.f};   // 0..1: its other hand's gun aimed
+    bool      gun{false}; // its other hand holds a gun: the saw is raised only near its enemy
     float     time{0.f};  // seconds (the hold's shake)
     float     arm{1.f};   // its right arm's reach, its left's
     float     armLeft{1.f};

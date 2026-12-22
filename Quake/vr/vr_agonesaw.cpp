@@ -249,11 +249,21 @@ glm::vec3 hanging(float handZ, float muzzle, const glm::vec3& side)
     return low.z >= least ? low : glm::normalize(glm::vec3{low.x, low.y, za::min(least, 0.f)});
 }
 
+AimHold aimHold(int kind)
+{
+    return oneHanded(kind) ? AimHold{0.46f, 0.74f} : AimHold{3.f / 16.7f, 0.85f};
+}
+
 Out pose(const In& in)
 {
+    // with a gun it shoots as it comes: its saw goes up for the last steps only, not between every two shots
+    constexpr float raisedFrom = 80.f, raisedFade = 60.f; // units to its enemy
+    const float     away  = glm::length(glm::vec2{in.target});
+    const float     raise = in.run * (in.gun ? 1.f - za::clamp((away - raisedFrom) / raisedFade, 0.f, 1.f) : 1.f);
+
     // the stance: at its side, ready, running, beside an aimed gun
     Key stance = mix(carry, ready, smooth(in.ready));
-    stance     = mix(stance, running, smooth(in.run) * smooth(in.ready));
+    stance     = mix(stance, running, smooth(raise) * smooth(in.ready));
     stance     = mix(stance, aside, smooth(in.aim));
 
     Key       k = stance;

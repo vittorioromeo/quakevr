@@ -2726,9 +2726,10 @@ void VR_AGP_ArmsOne (Ent, Ent p, float left, float a, glm::vec3 tl)
 	}
 	side = ternary_77516;
 	// vector sh2 = sh - '0 0 3' * (vr_am_arm / 16.7); // (the gun's sights at its eyes' line, the hand below them)
-	sh2 = sh - (glm::vec3 (0.0f, 0.0f, 3.0f) * (G->vr_am_arm / 16.7000008f));
+	const qvr::onesaw::AimHold at1 = qvr::onesaw::aimHold (static_cast<int> (G->vr_am_kind));
+	sh2 = sh - glm::vec3 (0.0f, 0.0f, at1.below * G->vr_am_arm);
 	// vector hold = sh2 + normalize(tl - sh2) * (0.85 * reach);
-	hold = sh2 + (qbi::normalize (tl - sh2) * (0.850000024f * reach));
+	hold = sh2 + (qbi::normalize (tl - sh2) * (at1.out * reach));
 	// vector low = sh + normalize('0.35 0 -0.94' + side * 0.15) * (0.9 * reach);
 	low = sh + (qbi::normalize (glm::vec3 (0.349999994f, 0.0f, -0.939999998f) + (side * 0.150000006f)) *
 	            (0.899999976f * reach));
