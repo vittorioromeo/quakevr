@@ -1656,9 +1656,26 @@ combo): the foot snaps out over the torso height of what is in front (`flatkick:
 the drawn foot `vr_flat_kick_aim_up` over it, near the middle of the view), the thigh and shin stretching up to
 `vr_flat_kick_stretch` to reach; the trunk leans back further, the hands pull down, the view snaps and jolts on the
 impact; then the leg holds, comes back and down. The game's kick (impulse 19, `VR_FlatKick`) is the two-handed
-shove's blow with the kick's numbers: 1.5 times its stamina, 1.25 times its push, 1.75 times its knockdown chance. Every
-time, curve and offset: Tunables > Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
+shove's blow with the kick's own numbers (Kick and shove strength, below). Every time, curve and offset: Tunables >
+Flatscreen > Front Kick. The quick punch keeps V. `vr_flat_kick_test`, `vr_flat_kick_report`
 (vr_flatkick.cpp; archive/ROUND26.md, "Flat-screen front kick on MMB").
+
+### Kick and shove strength
+
+Both start from the shove's base numbers, the headset's: the stamina (`vr_shove_stamina_cost`, `_cost_2h` with both hands),
+the push (`vr_shove_push_onehand`, `_twohand`, times `vr_flat_shove_push`), the damage (times `vr_flat_shove_damage`) and the
+knockdown chance (`vr_knockdown_onehand`, `_twohand`). The kick is always a two-handed one. Since 2026-12-16 (435c0dc186: quick
+shoves, heavy kicks) a flat player's blow is also multiplied by numbers fixed in the code (vr_melee_bash.cpp, vr_knockdown.cpp),
+so the kick's tunables alone do not say what it does:
+
+| Times the base | Shove | Front kick |
+|---|---|---|
+| Stamina | 0.5 | 1.5 (`vr_flat_kick_stamina`) |
+| Push | 1.1 | 1.5 (`vr_flat_kick_push`) |
+| Damage | 0.5 | 2.5 (`vr_flat_kick_damage` 2, times 1.25) |
+| Knockdown chance | 0.5 | 2 (`vr_flat_kick_knockdown` 1.75, times 2 / 1.75) |
+
+A jumping kick's stamina, push and damage are 1.2 times those (`vr_flat_kick_jump_*`).
 
 ### Kick tuning
 
