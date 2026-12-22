@@ -21374,10 +21374,10 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_RAT_Grunts", qct::VR_RAT_Grunts),
 	QVR_TEST_FN("VR_RAT_Armour", qct::VR_RAT_Armour),
 	QVR_TEST_FN("VR_RAT_Map", qct::VR_RAT_Map),
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck1, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck2, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck3, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck4, named nowhere)
+	QVR_TEST_FN("VR_Run_ArmedCheck1", qct::VR_Run_ArmedCheck1),
+	QVR_TEST_FN("VR_Run_ArmedCheck2", qct::VR_Run_ArmedCheck2),
+	QVR_TEST_FN("VR_Run_ArmedCheck3", qct::VR_Run_ArmedCheck3),
+	QVR_TEST_FN("VR_Run_ArmedCheck4", qct::VR_Run_ArmedCheck4),
 	QVR_TEST_FN("VR_Run_ElitesCheck", qct::VR_Run_ElitesCheck),
 	QVR_TEST_FN("VR_Classic_Check", qct::VR_Classic_Check),
 	QVR_TEST_FN("VR_Classic_DropCheck", qct::VR_Classic_DropCheck),
