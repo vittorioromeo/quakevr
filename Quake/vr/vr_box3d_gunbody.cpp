@@ -675,8 +675,9 @@ constexpr float levelProbeMost = 16.f;  // units: and the most it looks
 }
 
 // How deep (units) a box (world: its middle and turn; half sizes, units) lies in the level: the deepest of
-// (2 n + 1)^3 points through it (n 2: the tests' 5 x 5 x 5; 1: the refit's 3 x 3 x 3).
-[[nodiscard]] float boxLevelDepth(const glm::vec3& mid, const glm::quat& turn, const glm::vec3& half, int n = 2)
+// (2 n + 1)^3 points through it (n 2: the tests' 5 x 5 x 5; 1: the refit's 3 x 3 x 3). `enough`: the search stops once
+// it is deeper than this (a caller that only asks whether it is; a point deep in the solid is 380 content checks).
+[[nodiscard]] float boxLevelDepth(const glm::vec3& mid, const glm::quat& turn, const glm::vec3& half, int n = 2, float enough = levelProbeMost)
 {
     float deepest = 0.f;
     for (int x = -n; x <= n; x++)
@@ -687,6 +688,10 @@ constexpr float levelProbeMost = 16.f;  // units: and the most it looks
             {
                 const glm::vec3 grid{static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
                 deepest = za::max(deepest, levelPointDepth(mid + turn * (half * (grid / static_cast<float>(n)))));
+                if (deepest > enough)
+                {
+                    return deepest;
+                }
             }
         }
     }
@@ -927,7 +932,8 @@ void levelOn(RagdollBodies& r, edict_t* ent, int side)
     const b3BodyId  body = r.body[static_cast<za::SizeT>(r.gunPart[i])];
     const glm::vec3 mid  = world->toU(b3Body_GetWorldPoint(body, r.gunLocal[i].p));
     const glm::quat turn = glm::normalize(fromB3(b3Body_GetRotation(body)) * fromB3(r.gunLocal[i].q));
-    if (boxLevelDepth(mid, turn, r.gunHalf[i] * world->m2u) > gunRefitDeep) // (a little in: pushed out gently)
+    // (a little in: pushed out gently)
+    if (boxLevelDepth(mid, turn, r.gunHalf[i] * world->m2u, 2, gunRefitDeep) > gunRefitDeep)
     {
         return;
     }
@@ -1186,16 +1192,18 @@ void refitGun(RagdollBodies& r, int side, b3Transform xf, const Slot& s)
     // the way at a time (gunRefitStep: the gun drawn on it glides back into the hand), the most that is not too deep.
     const glm::vec3 half  = r.gunHalf[i] * world->m2u;
     const glm::quat rot   = fromB3(b3Body_GetRotation(body));
-    const auto      depth = [&](const b3Transform& at)
-    { return boxLevelDepth(world->toU(b3Body_GetWorldPoint(body, at.p)), glm::normalize(rot * fromB3(at.q)), half, 1); };
-    const float allowed = za::max(depth(r.gunLocal[i]),
+    const auto      depth = [&](const b3Transform& at, float enough)
+    {
+        return boxLevelDepth(world->toU(b3Body_GetWorldPoint(body, at.p)), glm::normalize(rot * fromB3(at.q)), half, 1, enough);
+    };
+    const float allowed = za::max(depth(r.gunLocal[i], levelProbeMost),
                                   onLevel ? 0.f : za::min(gunRefitDeep, 0.5f * za::min(half.x, za::min(half.y, half.z))));
     const float most = za::min(1.f, gunRefitStep / drift);
     bool        fits = false;
     for (const float t : {most, 0.5f * most, 0.25f * most})
     {
         const b3Transform part{b3Lerp(r.gunLocal[i].p, xf.p, t), b3NLerp(r.gunLocal[i].q, xf.q, t)};
-        if (depth(part) <= allowed)
+        if (depth(part, allowed) <= allowed)
         {
             xf   = part;
             fits = true;
