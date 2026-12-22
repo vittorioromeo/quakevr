@@ -773,6 +773,8 @@ def g15_ropes():
     """Lesson 14: both hands on the rope at the pit's edge, off the edge, the stick pumping the swing west, a jump off;
     the armour from the table past it, let go of at the chest."""
     mark("ropes", "start")
+    let_go("off")                       # (the flashlight, held since the dark course: back to the belt, or the off hand
+    w(60)                               # cannot take the rope and he swings by one)
     walk(2272, -1104, 8, 300)
     walk(2168, -1104, 3, 300)           # by the pit's edge (x 2048), the rope 8 out from it: a walk coasts on
     w(60)                               # about 80 once there, to 2085 or so (aimed nearer, he went over; a walk's
@@ -1137,7 +1139,7 @@ LINE_CHECKS = [
     ("bash_dead", r"spawner r13_spawn: all dead", "the armed grunt dead"),
     ("bash_spike", r"trap_vr_shooter r13_spike: a spike", "SPIKE fired a spike at him"),
     ("bash_grenade", r"trap_vr_shooter r13_grenade: a grenade", "GRENADE lobbed a grenade at him"),
-    ("rope_hold", r"climb: main hand holds [\s\S]{0,200}both hands", "both hands took the rope"),
+    ("rope_hold", r"PT ropes start[\s\S]*?climb: main hand holds [\s\S]{0,200}both hands", "both hands took the rope"),
     ("rope_jump", r"climb: jumps off the rope", "jumped off the rope"),
     ("armour", r"armour: worn \(item_armor1\)", "the armour put on at the chest"),
     ("arena_save", r"checkpoint cp15 taken", "the arena's checkpoint taken (it saves)"),

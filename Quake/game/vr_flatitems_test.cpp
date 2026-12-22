@@ -1918,6 +1918,14 @@ void VR_FFX_PropFist (Ent p)
 		qc::vr_debris_piece (game::self ());
 		// self = oldself;
 		G->self = Ent (oldself);
+		// (It falls: a prop with nothing under it no longer hangs in the air. Looked at once it lies still.)
+		// VR_FFX_To(21, 144);
+		qc::VR_FFX_To (21.0f, 144.0f);
+		// return;
+		return;
+	}
+	if (G->vr_ffx_s == 21.0f)
+	{
 		// VR_FFX_LookAt(p, vr_ffx_item);
 		qc::VR_FFX_LookAt (p, G->vr_ffx_item);
 		// VR_FFX_To(2, 2);

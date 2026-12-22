@@ -136,10 +136,11 @@ check $([ "${shot:-0}" -gt 0 ] && [ "$s3m" = "$s2m" ] && [ "$s3o" = "$s2o" ] && 
 check $([ "$s4m" = "$s3m" ] && [ "$s4o" = "$s3o" ] && grep -q "does not strike with" "$log" && echo 1 || echo 0) "flatscreen melee: a chainsaw's trigger runs its chain, and vr_flat_punch says so"
 # A second press while a hand's punch runs is no new punch (it was: the hand snapped back to the rest pose), and the next
 # one after it is. The free hand on a grip (the rocket launcher's: held, helpKind 1) lets go of it for its punch, hits what
-# stands in front of it, and takes the grip again after.
+# stands in front of it, and takes the grip again after. (The counter is the whole game's, other cases' punches in it: read before
+# the first press, the counts are off that.)
 log=$HERE/scratch/flatpunch2.log
-tb_run_sh -ExtraArgs "-flatscreenmode" -Script "map e1m1; wait60; god; notarget; developer 1; r_norefresh 0; vr_mock_eye_size 256; impulse 152; wait15; vr_flat_punch main; wait10; vr_flat_punch main; wait10; vr_flat_punch main; wait5; vr_flatplay_status; wait50; vr_flat_punch main; wait5; vr_flatplay_status; wait50; impulse 160; wait60; vr_test_spawn 5; vr_test_spawn_dist 24; impulse 241; wait20; vr_flatplay_status; vr_flat_punch off; wait27; vr_flatplay_status; vr_test_hurt 1; wait60; vr_flatplay_status; toggleconsole; quit" -Filter "punches:|^  two hands:|test hurt:" > "$log" 2>&1
-counts=$(grep -a "punches: the main hand" "$log" | grep -ao "main hand [0-9]*" | awk '{ print $3 + 0 }' | head -2 | tr '\n' ' ')
+tb_run_sh -ExtraArgs "-flatscreenmode" -Script "map e1m1; wait60; god; notarget; developer 1; r_norefresh 0; vr_mock_eye_size 256; impulse 152; wait15; vr_flatplay_status; vr_flat_punch main; wait10; vr_flat_punch main; wait10; vr_flat_punch main; wait5; vr_flatplay_status; wait50; vr_flat_punch main; wait5; vr_flatplay_status; wait50; impulse 160; wait60; vr_test_spawn 5; vr_test_spawn_dist 24; impulse 241; wait20; vr_flatplay_status; vr_flat_punch off; wait27; vr_flatplay_status; vr_test_hurt 1; wait60; vr_flatplay_status; toggleconsole; quit" -Filter "punches:|^  two hands:|test hurt:" > "$log" 2>&1
+counts=$(grep -a "punches: the main hand" "$log" | grep -ao "main hand [0-9]*" | awk 'NR == 1 { was = $3 + 0; next } NR <= 3 { printf "%d ", $3 - was }')
 hold=$(grep -a "^  two hands:" "$log" | grep -ao "on its grip\|where the mode" | tail -3 | sed 's/on its grip/grip/; s/where the mode/off/' | tr '\n' ' ')
 # (One read, after the punch, against the 75 he starts with. A read just before it made him flinch out of the fist's way:
 # 0 at 24..48 units; and the old pass was the launcher's muzzle jerked into him as the hand let go, a made-up motion the
