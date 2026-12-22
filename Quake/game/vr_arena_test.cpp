@@ -16,6 +16,7 @@
 #include "gview/vr_arena_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr/vr_host_status.h" // (VR_ArenaNoSave)
 #include "Zancle/Math/Fmin.hpp" // (za::fmin: the t6 drops probe)
 
 #ifdef QVR_TESTS
@@ -10620,6 +10621,7 @@ void VR_AT8_Begin ()
 		qc::VR_AT_End ();
 		return;
 	}
+	qc::VR_AT_Check (VR_ArenaNoSave () == 0 ? 1.0f : 0.0f, Str::engine ("the same map saves with no arena"));
 	// float n = 0;
 	n = 0.0f;
 	// entity e = findflags(world, flags, FL_MONSTER);
@@ -12136,6 +12138,7 @@ void VR_AT11_Begin ()
 		qc::VR_AT_End ();
 		return;
 	}
+	qc::VR_AT_Check (VR_ArenaNoSave () != 0 ? 1.0f : 0.0f, Str::engine ("no saving while an arena runs on an ordinary map"));
 	// cvar_set("vr_enemy_drops", ftos(QVR_ENEMYDROPS_WHENELIGIBLE));
 	bi::cvar_set (qstr::vr_enemy_drops, Str (QI (bi::ftos (G->cVR_OffHand).bits ())));
 	// cvar_set("vr_ammobox_drops", ftos(QVR_AMMOBOXDROPS_WHENELIGIBLE));
