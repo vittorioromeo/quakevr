@@ -8,7 +8,6 @@ start 0 -288 25 90
 god
 notarget
 give "Shotgun" main
-bot passive 96 60 "Shotgun"
 cvar vr_agrunt_repl 0
 cvar vr_headshot_sound 0
 spawn "Grunt" 90 -40
