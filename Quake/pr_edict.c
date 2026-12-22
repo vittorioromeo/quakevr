@@ -2765,17 +2765,19 @@ int PR_SetEngineString (const char *s)
 	// thousands of slots for every weapon setting the game's code asks by name (6% of a frame in ad_sepulcher, Quest)
 	if (*hint < qcvm_priv->numknownstrings && qcvm_priv->knownstrings[*hint] == s)
 		return -1 - *hint;
-	// QVR END
 	for (i = 0; i < qcvm_priv->numknownstrings; i++)
 	{
 		if (qcvm_priv->knownstrings[i] == s)
-			return -1 - (*hint = i); // QVR: remembered
+			return -1 - (*hint = i); // (remembered)
 	}
+	// QVR END
 	// new unknown engine string
 	//Con_DPrintf ("PR_SetEngineString: new engine string %p\n", s);
 	i = PR_AllocStringSlot ();
+	// QVR BEGIN: progs_private.h; remembered
 	qcvm_priv->knownstrings[i] = s;
-	*hint = i; // QVR
+	*hint = i;
+	// QVR END
 	if (qcvm == &sv.qcvm)
 		VR_EdictIndex_StringSlot (i, 0); // QVR: an engine pointer: its text may change
 	return -1 - i;
