@@ -5,6 +5,7 @@
 
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
+#include "Zancle/Base/IntTypes.hpp"
 
 namespace qvr::lines
 {
@@ -34,6 +35,9 @@ void drawInEye(const glm::vec3& eye);
 
 // Draws the scene's lines (sceneLine, sceneGlow) in the scene's translucent pass, facing its camera.
 void drawInScene();
+
+// The current seat's queue counted and hashed (vr_debug_scene_digest).
+[[nodiscard]] za::U64 digest(int& count);
 
 // Empties the queue (once per frame, after both eyes).
 void clear();

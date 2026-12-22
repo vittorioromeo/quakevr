@@ -26,6 +26,7 @@
 
 #include "vr_avatar.hpp"
 #include "vr_blood.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "vr_emissive.hpp"
@@ -53,7 +54,10 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_decals.hpp"
 #include "vr_geom.hpp"
+#include "vr_hash.hpp"
+#include "vr_lines.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_particles.hpp"
@@ -1674,6 +1678,56 @@ void poseProbe(const entity_t* e, const int pose1, const int pose2, const float 
     p.hash  = h;
     p.at    = glm::vec3{matrix[12], matrix[13], matrix[14]};
     p.time  = cl.time;
+}
+
+void printSceneDigest(const SeatCtx& ctx)
+{
+    za::U64 ents = hashBytesSeed;
+    for (int i = 0; i < ctx.visibleCount(); i++)
+    {
+        const entity_t& e   = *ctx.visible(i);
+        const float     f[] = {e.origin[0],
+                               e.origin[1],
+                               e.origin[2],
+                               e.angles[0],
+                               e.angles[1],
+                               e.angles[2],
+                               static_cast<float>(e.frame),
+                               static_cast<float>(e.skinnum),
+                               static_cast<float>(e.alpha),
+                               static_cast<float>(e.scale)};
+        ents                = hashBytes(ents, f, sizeof(f));
+        ents                = e.model ? hashBytes(ents, e.model->name, ZA_STRLEN(e.model->name)) : ents;
+    }
+    za::U64 lights = hashBytesSeed;
+    int     lit    = 0;
+    for (int i = 0; i < MAX_DLIGHTS; i++)
+    {
+        const dlight_t& d = ctx.lights()[i];
+        if (d.die < ctx.client().time || d.radius <= 0.f)
+        {
+            continue;
+        }
+        const float f[] = {d.origin[0], d.origin[1], d.origin[2], d.radius, d.color[0], d.color[1], d.color[2]};
+        lights          = hashBytes(lights, f, sizeof(f));
+        lit++;
+    }
+    int           lineCount = 0;
+    const za::U64 lineHash  = lines::digest(lineCount);
+    const auto    half      = [](const za::U64 h) { return static_cast<unsigned>(h ^ (h >> 32)); };
+    // (Under the 118 letters the console's log keeps of a line.)
+    Con_SafePrintf("scenedigest %.4f s%d ents %d %08x lines %d %08x lights %d %08x parts %d %08x marks %lld\n",
+                   ctx.client().time,
+                   ctx.index() + 1,
+                   ctx.visibleCount(),
+                   half(ents),
+                   lineCount,
+                   half(lineHash),
+                   lit,
+                   half(lights),
+                   particles::liveCount(),
+                   half(particles::digest()),
+                   decals::laidCount());
 }
 
 void renderTestFrame()

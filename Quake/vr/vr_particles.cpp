@@ -7,6 +7,7 @@
 #include "vr_ambient.hpp"
 #include "vr_random.hpp"
 #include "vr_geom.hpp"
+#include "vr_hash.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_particles.hpp"
 #include "vr_amb_webs.hpp"
@@ -1386,6 +1387,30 @@ int largeExplosionCount()
 int liveCount()
 {
     return static_cast<int>(pool.size());
+}
+
+za::U64 digest()
+{
+    za::U64 h = hashBytesSeed;
+    for (const Particle& p : pool)
+    {
+        const float f[] = {p.org.x,
+                           p.org.y,
+                           p.org.z,
+                           p.vel.x,
+                           p.vel.y,
+                           p.vel.z,
+                           p.color.x,
+                           p.color.y,
+                           p.color.z,
+                           p.color.w,
+                           p.angle,
+                           p.scale,
+                           static_cast<float>(p.die),
+                           static_cast<float>(p.cell)};
+        h               = hashBytes(h, f, sizeof(f));
+    }
+    return h;
 }
 
 // The particles spawned since the pool had n taken back (splitscreen: a later seat's same event, CL_SeatFxEnd).

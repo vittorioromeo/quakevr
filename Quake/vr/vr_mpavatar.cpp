@@ -4,7 +4,9 @@
 #include "vr_local_motion.hpp"
 #include "vr_mpavatar_cal.hpp"
 #include "vr_player_dimensions.hpp"
+#include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
+#include "vr_seat.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_playercolour.hpp"
@@ -3399,7 +3401,12 @@ bool ownCalibrationIs(const Calibration& c)
 
 extern "C" void VR_AddMpAvatars(void)
 {
-    qvr::mpavatar::addEntities(qvr::seat::currentCtx());
+    const qvr::SeatCtx ctx = qvr::seat::currentCtx();
+    qvr::mpavatar::addEntities(ctx);
     qvr::caldemo::addEntities();       // (the calibration's demonstration figure: vr_caldemo.cpp)
     qvr::humlook::studioAddEntities(); // (the Texture Studio's lineup of player bodies: vr_humstudio.cpp)
+    if (qvr::vr_debug_scene_digest.value != 0.f)
+    {
+        qvr::seat::printSceneDigest(ctx);
+    }
 }
