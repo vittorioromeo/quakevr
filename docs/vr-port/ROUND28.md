@@ -18241,3 +18241,6 @@ lance to charge as the player's.
   0.1 s, let go by the client when no longer told). Hurt, killed, disarmed or its target out of sight: it fades, no shot.
   The same lying knocked down and for its last shots dying. With under 6 cells it is spent and reloads (it stood there
   with a gun it could not fire).
+- **The drill's grip itself** (drillhs1, his "Fix the drill's grip"): `hs1` was a copy of `hs3` but for its height (-19.39
+  for -3.42, since his tuning of 2026-12-13): a grab spot in the air for you too. `hs1` now has `hs3`'s pose (its bias,
+  overlap and stickiness kept) and `hs3` is gone: two grips, both on the handlebar.

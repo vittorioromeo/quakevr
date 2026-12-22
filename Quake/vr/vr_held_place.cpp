@@ -164,8 +164,8 @@ namespace
 // handle of its own (the Widowmaker's front handle: 11.7); the pistols' anchors sit at their grips (-2.4..0).
 constexpr float cupHandleAhead = 8.f;
 
-// Whether a two-handed grip point (weapons.txt's space) lies on the weapon: in its model's box, or this near it. Every
-// weapon's do but the drill's first, posed 6 units under it (a hand low in the air): a humanoid's off hand hung there,
+// Whether a two-handed grip point (weapons.txt's space) lies on the weapon: in its model's box, or this near it. All
+// shipped do; the drill's first was once posed 6 units under it by a slip: a humanoid's off hand hung there in the air,
 // and its arms drew the whole drill after it.
 constexpr float gripOffModel = 2.f;
 
