@@ -106,8 +106,8 @@ bool createDirectories(const char* path);
 // folder's. Kept in `out` (`size` bytes; MAX_OSPATH), which it returns.
 const char* quakevrWritePath(const char* name, char* out, za::SizeT size);
 
-bool remove(const char* path);    // a file or an empty directory (std::filesystem::remove); true: it was removed
-bool removeAll(const char* path); // a file, or a directory and all it holds (std::filesystem::remove_all)
+bool remove(const char* path); // a file or an empty directory (std::filesystem::remove); true: it was removed
+bool removeAll(const char* path); // a file, or a directory and all it holds (std::filesystem::remove_all); a link: it alone
 bool rename(const char* from, const char* to); // `to` replaced when it is there (std::filesystem::rename)
 
 // The entries of a directory (not "." and ".."), in the order the system lists them (std::filesystem::
