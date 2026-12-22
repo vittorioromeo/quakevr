@@ -20143,9 +20143,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_AGP_ArmsOne", &qct::VR_AGP_ArmsOne},
 	{"VR_AGP_SecondReach", &qct::VR_AGP_SecondReach},
 	{"VR_AGP_ArmsGun", &qct::VR_AGP_ArmsGun},
-	{"VR_AGP_WriteDir", &qct::VR_AGP_WriteDir},
-	{"VR_AGP_WriteVec", &qct::VR_AGP_WriteVec},
-	{"VR_AGP_WriteShorts", &qct::VR_AGP_WriteShorts},
+	{"", nullptr}, // (review1222: VR_AGP_WriteDir, named nowhere)
+	{"", nullptr}, // (review1222: VR_AGP_WriteVec, named nowhere)
+	{"", nullptr}, // (review1222: VR_AGP_WriteShorts, named nowhere)
 	{"VR_AGP_Phase", &qct::VR_AGP_Phase},
 	{"VR_AGP_TorsoNow", &qct::VR_AGP_TorsoNow},
 	{"VR_AGP_TurnDir", &qct::VR_AGP_TurnDir},

@@ -1487,9 +1487,6 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_agrunt_think_lod: an armed humanoid no player can see, far, with nothing moving near its weapons and "
                   "no attack, aim or parry under way, runs its weapon's think (scans, parry, pose) once every "
                   "vr_agrunt_think_lod_frames frames (4); every frame again the moment any of that changes. Off: every frame."),
-        toggle("Armed Humanoids: Pose Message in One Builtin", vr_agposesend)
-            .help("vr_agposesend: an armed humanoid's pose message written by one builtin (agposesend), the same bytes as "
-                  "QuakeC's ~50 Write calls (vr_agarms_hash); off: QuakeC writes it, as before."),
         toggle("Armed Humanoids: Arms' Solves on Job Threads", vr_agarms_jobs)
             .help("vr_agarms_jobs: a frame's arm solves run together on the job threads (the same results bit for bit: "
                   "vr_agarms_hash); off: each solved in place on the main thread, as before. Arms' Solve Time prints both."),

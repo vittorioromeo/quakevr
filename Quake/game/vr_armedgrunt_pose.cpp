@@ -94,9 +94,6 @@ constexpr int VR_AGP_Hang = 20113;
 constexpr int VR_AGP_ArmsOne = 20114;
 constexpr int VR_AGP_SecondReach = 20115;
 constexpr int VR_AGP_ArmsGun = 20116;
-constexpr int VR_AGP_WriteDir = 20117;
-constexpr int VR_AGP_WriteVec = 20118;
-constexpr int VR_AGP_WriteShorts = 20119;
 constexpr int VR_AGP_Phase = 20120;
 constexpr int VR_AGP_TorsoNow = 20121;
 constexpr int VR_AGP_TurnDir = 20122;
@@ -3149,54 +3146,6 @@ void VR_AGP_ArmsGun (Ent g_, Ent p, Ent pL)
 	// };
 }
 
-// vr_armedgrunt_pose.qc:1369
-void VR_AGP_WriteDir (glm::vec3 d)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGP_WriteDir);
-	// WriteShort(MSG_BROADCAST, rint(d_x * 32000));
-	qc::WriteShort (G->cVR_OffHand, qbi::rint (d.x * 32000.0f));
-	// WriteShort(MSG_BROADCAST, rint(d_y * 32000));
-	qc::WriteShort (G->cVR_OffHand, qbi::rint (d.y * 32000.0f));
-	// WriteShort(MSG_BROADCAST, rint(d_z * 32000));
-	qc::WriteShort (G->cVR_OffHand, qbi::rint (d.z * 32000.0f));
-	// };
-}
-
-// vr_armedgrunt_pose.qc:1376
-void VR_AGP_WriteVec (glm::vec3 v)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGP_WriteVec);
-	// WriteCoord(MSG_BROADCAST, v_x);
-	qc::WriteCoord (G->cVR_OffHand, v.x);
-	// WriteCoord(MSG_BROADCAST, v_y);
-	qc::WriteCoord (G->cVR_OffHand, v.y);
-	// WriteCoord(MSG_BROADCAST, v_z);
-	qc::WriteCoord (G->cVR_OffHand, v.z);
-	// };
-}
-
-// vr_armedgrunt_pose.qc:1384
-void VR_AGP_WriteShorts (glm::vec3 v, float per)
-{
-	QCPP_VM ();
-	const FnFrame frame (fnum::VR_AGP_WriteShorts);
-	// WriteShort(MSG_BROADCAST, rint(max(-32000, min(32000, v_x * per))));
-	F (OFS_RETURN) = qbi::min_ (32000.0f, v.x * per);
-	F (OFS_RETURN) = qbi::rint (qbi::max_ (-32000.0f, F (OFS_RETURN)));
-	qc::WriteShort (G->cVR_OffHand, F (OFS_RETURN));
-	// WriteShort(MSG_BROADCAST, rint(max(-32000, min(32000, v_y * per))));
-	F (OFS_RETURN) = qbi::min_ (32000.0f, v.y * per);
-	F (OFS_RETURN) = qbi::rint (qbi::max_ (-32000.0f, F (OFS_RETURN)));
-	qc::WriteShort (G->cVR_OffHand, F (OFS_RETURN));
-	// WriteShort(MSG_BROADCAST, rint(max(-32000, min(32000, v_z * per))));
-	F (OFS_RETURN) = qbi::min_ (32000.0f, v.z * per);
-	F (OFS_RETURN) = qbi::rint (qbi::max_ (-32000.0f, F (OFS_RETURN)));
-	qc::WriteShort (G->cVR_OffHand, F (OFS_RETURN));
-	// };
-}
-
 // vr_armedgrunt_pose.qc:1416
 void VR_AGP_Phase (Ent g_)
 {
@@ -5583,9 +5532,9 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	    reaching, takeBend, takeW, u, dk, ternary_77571, ternary_77572, d, body, keyBody, aw, share, ke, rlp,
 	    ternary_77589, rs, ternary_77604, ternary_77605, reach, shstretch, offFl, stf, stretchB, sendFl, ternary_77633,
 	    ternary_77634, takeB, ternary_77636, ternary_77638, t0;
-	int pL, pa, pb, ternary, ternary_77524, ternary_77535, ternary_77603, ternary_77637, ternary_77639, t13;
+	int pL, pa, pb, ternary, ternary_77524, ternary_77535, ternary_77603, ternary_77637, t13;
 	glm::vec3 hand, rear, muzzle, gx, gz, gy, handL, keepFwR, keepUpR, keepVR, bob, moved, grip, fromSh, posL, lay, tw,
-	    al, tq, ternary_77591, kax, shaft, kaxl, a, meet, ternary_77612, sh, met, al_77622, shturn, f, v0, v1;
+	    al, tq, ternary_77591, kax, shaft, kaxl, a, meet, ternary_77612, sh, met, al_77622, shturn, v0, v1;
 	// vr_agk_hpose = -1;
 	G->vr_agk_hpose = -1.0f;
 	// if(!vr_agp_quiet)
@@ -6716,7 +6665,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 			}
 			takeB = t0 + ternary_77636;
 		}
-		// if(agposesend(g, reaching ? world : p, pL, sendFl + offFl * 256 + (body ? 65536 : 0), stretchB + takeB * 256, gx, gy, gz))
+		// agposesend(g, reaching ? world : p, pL, sendFl + offFl * 256 + (body ? 65536 : 0), stretchB + takeB * 256, gx, gy, gz);
 	}
 	if (reaching != 0.0f)
 	{
@@ -6735,124 +6684,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	{
 		ternary_77638 = 0.0f;
 	}
-	t0 = bi::agposesend (g_, Ent (ternary_77637), Ent (pL), t0 + ternary_77638, stretchB + (takeB * 256.0f), gx, gy, gz) !=
-	     0.0f;
-	if (QI (t0))
-	{
-		// return;
-		return;
-	}
-	// WriteByte(MSG_BROADCAST, 39); // svc_quakevr
-	qc::WriteByte (G->cVR_OffHand, 39.0f);
-	// WriteByte(MSG_BROADCAST, 36); // QVR_SVC_ARMPOSE
-	qc::WriteByte (G->cVR_OffHand, 36.0f);
-	// WriteEntity(MSG_BROADCAST, g);
-	qc::WriteEntity (G->cVR_OffHand, g_);
-	// WriteEntity(MSG_BROADCAST, reaching ? world : p);
-	if (reaching != 0.0f)
-	{
-		ternary_77639 = G->world.ofs ();
-	}
-	else
-	{
-		ternary_77639 = p.ofs ();
-	}
-	qc::WriteEntity (G->cVR_OffHand, Ent (ternary_77639));
-	// WriteByte(MSG_BROADCAST, sendFl);
-	qc::WriteByte (G->cVR_OffHand, sendFl);
-	// WriteByte(MSG_BROADCAST, rint(min(1, max(0, vr_agp_wr)) * 255));
-	F (OFS_RETURN) = qbi::max_ (0.0f, G->vr_agp_wr);
-	F (OFS_RETURN) = qbi::rint (qbi::min_ (1.0f, F (OFS_RETURN)) * 255.0f);
-	qc::WriteByte (G->cVR_OffHand, F (OFS_RETURN));
-	// VR_AGP_WriteVec(vr_agp_v);
-	qc::VR_AGP_WriteShorts (G->vr_agp_v, 64.0f); // (meleesmooth: sixty-fourths, not WriteCoord's eighths)
-	// VR_AGP_WriteDir(VR_AGP_ToLocal(vr_agp_fw));
-	qc::VR_AGP_WriteDir (qc::VR_AGP_ToLocal (G->vr_agp_fw));
-	// VR_AGP_WriteDir(VR_AGP_ToLocal(vr_agp_up));
-	qc::VR_AGP_WriteDir (qc::VR_AGP_ToLocal (G->vr_agp_up));
-	// f_x = vr_agp_fw * gx; f_y = vr_agp_fw * gy; f_z = vr_agp_fw * gz;
-	f.x = qdot (G->vr_agp_fw, gx);
-	f.y = qdot (G->vr_agp_fw, gy);
-	f.z = qdot (G->vr_agp_fw, gz);
-	// VR_AGP_WriteDir(f);
-	qc::VR_AGP_WriteDir (f);
-	// f_x = vr_agp_up * gx; f_y = vr_agp_up * gy; f_z = vr_agp_up * gz;
-	f.x = qdot (G->vr_agp_up, gx);
-	f.y = qdot (G->vr_agp_up, gy);
-	f.z = qdot (G->vr_agp_up, gz);
-	// VR_AGP_WriteDir(f);
-	qc::VR_AGP_WriteDir (f);
-	// WriteByte(MSG_BROADCAST, rint(min(1, max(0, vr_agp_wo)) * 255));
-	F (OFS_RETURN) = qbi::max_ (0.0f, G->vr_agp_wo);
-	F (OFS_RETURN) = qbi::rint (qbi::min_ (1.0f, F (OFS_RETURN)) * 255.0f);
-	qc::WriteByte (G->cVR_OffHand, F (OFS_RETURN));
-	// WriteByte(MSG_BROADCAST, rint(min(1, max(0, vr_agp_wl)) * 255));
-	F (OFS_RETURN) = qbi::max_ (0.0f, G->vr_agp_wl);
-	F (OFS_RETURN) = qbi::rint (qbi::min_ (1.0f, F (OFS_RETURN)) * 255.0f);
-	qc::WriteByte (G->cVR_OffHand, F (OFS_RETURN));
-	// VR_AGP_WriteVec(vr_agp_vl);
-	qc::VR_AGP_WriteShorts (G->vr_agp_vl, 64.0f);
-	// if(vr_agp_flags & VR_AGP_LEFTWPN)
-	if ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_LEFTWPN) != 0.0f)
-	{
-		// WriteEntity(MSG_BROADCAST, pL);
-		qc::WriteEntity (G->cVR_OffHand, Ent (pL));
-		// VR_AGP_WriteDir(VR_AGP_ToLocal(vr_agp_fwl));
-		qc::VR_AGP_WriteDir (qc::VR_AGP_ToLocal (G->vr_agp_fwl));
-		// VR_AGP_WriteDir(VR_AGP_ToLocal(vr_agp_upl));
-		qc::VR_AGP_WriteDir (qc::VR_AGP_ToLocal (G->vr_agp_upl));
-	}
-	// if(body)
-	if (body != 0.0f)
-	{
-		// WriteShort(MSG_BROADCAST, rint(vr_agp_tq_x * 100));
-		qc::WriteShort (G->cVR_OffHand, qbi::rint (G->vr_agp_tq.x * 100.0f));
-		// WriteShort(MSG_BROADCAST, rint(vr_agp_tq_y * 100));
-		qc::WriteShort (G->cVR_OffHand, qbi::rint (G->vr_agp_tq.y * 100.0f));
-		// WriteShort(MSG_BROADCAST, rint(vr_agp_tq_z * 100));
-		qc::WriteShort (G->cVR_OffHand, qbi::rint (G->vr_agp_tq.z * 100.0f));
-		// VR_AGP_WriteDir(vr_agp_elr);
-		qc::VR_AGP_WriteDir (G->vr_agp_elr);
-		// VR_AGP_WriteDir(vr_agp_ell);
-		qc::VR_AGP_WriteDir (G->vr_agp_ell);
-		// VR_AGP_WriteVec(vr_agp_waist); // (the waist they were turned about)
-		qc::VR_AGP_WriteVec (G->vr_agp_waist);
-		// if(vr_agp_flags & VR_AGP_FIXED)
-		if ((float)((int)G->vr_agp_flags & (int)qk::VR_AGP_FIXED) != 0.0f)
-		{
-			// WriteByte(MSG_BROADCAST, takeB);
-			qc::WriteByte (G->cVR_OffHand, takeB);
-		}
-		// if(offFl)
-	}
-	if (offFl != 0.0f)
-	{
-		// WriteByte(MSG_BROADCAST, offFl);
-		qc::WriteByte (G->cVR_OffHand, offFl);
-		// if(offFl & 4)
-		if ((float)((int)offFl & (int)4.0f) != 0.0f)
-		{
-			// VR_AGP_WriteShorts(vr_agk_gp, 100);
-			qc::VR_AGP_WriteShorts (G->vr_agk_gp, 100.0f);
-			// VR_AGP_WriteShorts(vr_agk_gr, 10);
-			qc::VR_AGP_WriteShorts (G->vr_agk_gr, 10.0f);
-		}
-		// if(offFl & 8)
-		if ((float)((int)offFl & (int)8.0f) != 0.0f)
-		{
-			// VR_AGP_WriteShorts(vr_agk_lp, 100);
-			qc::VR_AGP_WriteShorts (G->vr_agk_lp, 100.0f);
-			// VR_AGP_WriteShorts(vr_agk_lr, 10);
-			qc::VR_AGP_WriteShorts (G->vr_agk_lr, 10.0f);
-		}
-		// if(offFl & 16)
-		if ((float)((int)offFl & (int)16.0f) != 0.0f)
-		{
-			// WriteByte(MSG_BROADCAST, stretchB); // [16: byte (the IK stretch - 1) x 500]
-			qc::WriteByte (G->cVR_OffHand, stretchB);
-		}
-		// };
-	}
+	bi::agposesend (g_, Ent (ternary_77637), Ent (pL), t0 + ternary_77638, stretchB + (takeB * 256.0f), gx, gy, gz);
 }
 
 // vr_armedgrunt_pose.qc:2997
@@ -8033,24 +7865,6 @@ void VR_AGP_ArmsGun ()
 {
 	float* const qg = qcvm->globals;
 	qc::VR_AGP_ArmsGun (Ent (I (OFS_PARM0)), Ent (I (OFS_PARM1)), Ent (I (OFS_PARM2)));
-	QCPP_DONEG ();
-}
-void VR_AGP_WriteDir ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGP_WriteDir (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGP_WriteVec ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGP_WriteVec (QV (OFS_PARM0));
-	QCPP_DONEG ();
-}
-void VR_AGP_WriteShorts ()
-{
-	float* const qg = qcvm->globals;
-	qc::VR_AGP_WriteShorts (QV (OFS_PARM0), F (OFS_PARM1));
 	QCPP_DONEG ();
 }
 void VR_AGP_Phase ()

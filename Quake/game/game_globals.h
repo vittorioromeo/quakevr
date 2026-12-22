@@ -28842,9 +28842,9 @@ struct qglobals
 	game::Fn VR_AGP_SecondReach; // 37267
 	float vr_agp_onehand; // 37268
 	game::Fn VR_AGP_ArmsGun; // 37269
-	game::Fn VR_AGP_WriteDir; // 37270
-	game::Fn VR_AGP_WriteVec; // 37271
-	game::Fn VR_AGP_WriteShorts; // 37272
+	int _37270[1];
+	int _37271[1];
+	int _37272[1];
 	float vr_agp_ww; // 37273
 	float vr_agp_wf; // 37274
 	glm::vec3 vr_agp_tq; // 37275

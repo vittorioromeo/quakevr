@@ -1424,7 +1424,7 @@ void parseArmPose()
             up                   = axes[2];
             return;
         }
-        // Single player and the game-code fallback (vr_agposesend 0).
+        // Single player.
         for (glm::vec3* v : {&fw, &up})
         {
             for (int i = 0; i < 3; ++i)
