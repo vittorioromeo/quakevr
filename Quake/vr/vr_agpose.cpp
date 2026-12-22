@@ -2063,7 +2063,8 @@ namespace
 {
     for (int i = 0; i < agpose::NumParts; i++)
     {
-        const float eps = 0.5f / perOf(code, i);
+        // (half a step, and a hair for the floats: a shipped key fitted to another body can lie half way between two)
+        const float eps = 0.501f / perOf(code, i);
         for (int c = 0; c < 3; c++)
         {
             if (za::abs(a.v[i][c] - b.v[i][c]) > eps)
