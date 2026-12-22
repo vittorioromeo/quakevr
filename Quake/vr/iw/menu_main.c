@@ -705,7 +705,7 @@ void M_Main_Draw (void)
 		m_main_clip_top[i] = 1e9f;
 	}
 	m_main_cursor_clip_top = -1e9f;
-	if (M_Main_Shown (m_main_cursor)) // QVR: Menu Look: a soft bar behind the selected row (vr_menu_big_hl)
+	if (M_Main_Shown (m_main_cursor)) // QVR: Menu Look: a soft bar behind the selected row
 	{
 		float x0, x1, clipTop;
 		const int clip = M_Main_FoldClipBegin (m_main_cursor, left, right, viewTop, viewBottom, &clipTop); // QVR (menufix1205)
@@ -1315,7 +1315,7 @@ static void M_Main_TestOpen (void)
 	M_Main_Place (MAIN_MP_SETUP);
 	M_Keydown (K_ENTER, false);
 	M_Main_Check (m_state == m_setup, "Setup's row opens Multiplayer's Setup");
-	M_Keydown (K_BBUTTON, false); // (Back: a flat screen's Escape with a game running is Back to game, by design: vr_menu_flat_esc_game)
+	M_Keydown (K_BBUTTON, false); // (Back: a flat screen's Escape with a game running is Back to game, by design)
 	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\"; menu %d, key_dest %d)",
 		M_Main_Label (m_main_cursor), (int) m_state, (int) key_dest));
 

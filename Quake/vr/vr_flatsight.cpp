@@ -239,7 +239,7 @@ struct Sight
 
     float backNeed[2]{0.f, 0.f};  // how far each hand's weapon must go back to be out of the walls, this pose's measure
     float swingStop[2]{0.f, 0.f}; // how far a melee weapon's swing was stopped short of the walls this pose (pushBack)
-    // Each hand's pose as its swing's stop left it (pushBack, vr_flat_swing_path_stop): this frame's (at swingPoseTime)
+    // Each hand's pose as its swing's stop left it (pushBack): this frame's (at swingPoseTime)
     // and the frame's before, the one its path goes on from; valid while it swung with the stop on.
     glm::vec3 swingPos[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     glm::vec3 swingRot[2]{glm::vec3{0.f}, glm::vec3{0.f}};
@@ -477,7 +477,7 @@ constexpr float wallMarginMax = 24.f; // vr_flat_wall_margin's range (units)
 constexpr int swingStopPasses = 4; // a swing's stop at a wall (pushBack): passes at most, each from where the last left it
 constexpr float swingStopSlack    = 0.25f; // and done once no deeper than its bite and this (units)
 constexpr int   swingStopHalvings = 8;     // then by the weapon's own depth, found in this many halvings
-constexpr int swingPathHalvings = 10; // or where its own path from the frame before met the wall (vr_flat_swing_path_stop)
+constexpr int   swingPathHalvings = 10;    // or where its own path from the frame before met the wall
 // At a wall a gun turns muzzle up only (vr_flat_wall_tilt's pose; his choice, 2026-11-07: the left, right and down
 // poses of the third pass looked wrong); a melee weapon only goes back (flatplay::meleeIn). What the turn leaves in the
 // wall, the weapon goes further back for (pushBack's room, roomFor): past the fold and the stock's place, the arm into
@@ -2040,7 +2040,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
             s.grip2H[h] += moved;
             s.pos[st().helping] += moved * st().pinShare;
         }
-        // A weapon's swing (flatplay's punch: the overhead swing, vr_flat_swing) stops at the surface (his notes
+        // A weapon's swing (flatplay's punch: the overhead swing) stops at the surface (his notes
         // 2026-11-08: it went through walls and props): back along the way to its shoulder at once, no ease, as far as
         // keeps its points vr_flat_punch_wall_margin off them, so the blow still meets the wall (QC's wall blows) and
         // goes no further. Any weapon, a gun's too (his notes 2026-11-10: a melee strike with a weapon went into the
@@ -2058,7 +2058,7 @@ void pushBack(hands::State& s, const glm::vec3& aim)
         {
             // (A negative margin: that far into it, the swing's bite, as flatplay's handOffWall.)
             const float m = za::clamp(vr_flat_punch_wall_margin.value, -wallMarginMax, wallMarginMax);
-            // Where its own path met the wall (vr_flat_swing_path_stop; 2026-11-11): from the frame before's pose, clear
+            // Where its own path met the wall (2026-11-11): from the frame before's pose, clear
             // of it, towards this one, the hand moved and turned as far along as keeps the weapon no deeper than its
             // bite. Pulled back towards the shoulder instead, a short strike (vr_flat_swing_strike 0.075: the axe 7
             // units into the wall the frame it arrived) left the blade's lines that frame off the wall and sliding down

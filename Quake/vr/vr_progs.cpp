@@ -239,7 +239,7 @@ void callSpawnServerEntryPoint(func_t fn)
     {
         Con_Warning(
             "VR: the progs' melee history (mh_hfar, mh_hgrip, mh_hwrist, mh_hdt) is not %d long, as the engine's "
-            "(vr_melee_shared.h): rebuild the QC\n",
+            "(vr_melee_shared.h): rebuild the game code\n",
             VR_MELEE_HISTORY);
     }
     return m;
@@ -312,7 +312,7 @@ QcTestsVerdict qcTestsLast{false, 0, 0, true};
 
 bool qcTestsPresent()
 {
-    // (VR_TestImpulse: the test impulses' entry, QC/vr_impulse_test.qc, in every flavour with the tests.)
+    // (VR_TestImpulse: the test impulses' entry, Quake/game/vr_impulse_test.cpp, in every flavour with the tests.)
     // The menu builds outside the game's frames (qcvm is null there): the server's progs are looked in, the verdict
     // kept per progs (its CRC and function count) so a menu frame costs nothing.
     if (!serverProgsReady())
@@ -484,11 +484,9 @@ namespace
 // that changes (the progs load at every map); and its centre print for the player, once in the game (takeLoadNotice).
 za::String gameCodeChecked;
 
-// Whether the progs.dat loaded is this build's (the 1.0.0 report "guns can only be grabbed as props", a player who had
-// built a pre-release: another folder's progs.dat, or id's, ran with this engine). Said in the console (a condump has
-// it) and, when it is not, centre-printed once: a progs.dat that is not Quake VR's (id's, from id1 or a mission pack:
-// Quake VR's gameplay off, weapons only props) while quakevr is the game; or Quake VR's but older than this engine
-// (some of the VR fields it binds by name missing: another build's quakevr folder).
+// The game code's line in the console (a condump has it): it is built into the engine, so always this build's. The
+// checks of a progs.dat read from a folder (not Quake VR's, or older than this engine: VR fields it binds by name
+// missing) are not reached now: vr_qccpp.cpp refuses one.
 void checkGameCode(const Bindings& b)
 {
     const bool builtin = VR_QCCpp_BuiltinLoaded(); // (the C++ build's: the built-in image, no progs.dat read)
@@ -588,9 +586,8 @@ extern "C" void VR_OnProgsLoaded()
     b.isVrProgs = ED_FindFieldOffset("handpos") >= 0;
     if (b.isVrProgs && !qcvm->progs32)
     {
-        // Ours compiles to the 32-bit format (QC/defs.qc's fte32 pragma; qvr_checks progs_format fails the build
-        // otherwise): a 16-bit one came from a stock FTEQCC, and stops compiling at 65,536 globals.
-        Con_Warning("progs.dat is the 16-bit format: compile the QC with Tools/fteqcc (its fte32 flag)\n");
+        // (Not so for the built-in image: always the 32-bit format, vr_qccpp.cpp.)
+        Con_Warning("VR: the game code is in the 16-bit format: Quake VR's is the 32-bit one\n");
     }
     if (b.isVrProgs)
     {
@@ -774,7 +771,8 @@ extern "C" void VR_OnProgsLoaded()
     }
     else if (!isDedicated)
     {
-        // Another mod's progs, on the player's own server: VR in compatibility mode. The client
+        // (Not reached now: a mod's own progs.dat is refused, vr_qccpp.cpp.) Another mod's progs, on the
+        // player's own server: VR in compatibility mode. The client
         // renders, tracks and aims with its hand (the hand's angles are .v_angle); the engine
         // moves the player by the head, walks the room, teleports, and fires the mod's weapons
         // from the gun (vr_physics.cpp). A dedicated server keeps the plain protocol, for any client.

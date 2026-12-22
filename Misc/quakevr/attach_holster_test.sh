@@ -1,6 +1,6 @@
 #!/bin/bash
 # attach_holster_test.sh <agent> -- holsterattach: the holstered guns' attachments drawn on them (view::placeAttachment, the
-# same mount math as the held gun's). vr_embed_test 88 (QC/vr_attach_test.qc) holsters the shotgun with a bayonet in the right
+# same mount math as the held gun's). vr_embed_test 88 (Quake/game/vr_attach_test.cpp) holsters the shotgun with a bayonet in the right
 # hip and the super shotgun with one, broken open, in the left hip (its bayonet carried down with its barrels); the client's
 # vr_attach_report (gap=: its mount's distance from the gun's mount as drawn) read by Misc/quakevr/attach_holster_check.py:
 #   flat-screen, in your eyes and from the fly camera (F8: vr_flat_flycam_place) beside the hip; VR (the mock headset).

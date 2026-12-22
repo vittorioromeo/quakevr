@@ -39,8 +39,8 @@ namespace
 {
 
 constexpr const char* dataPath  = "data/arena_director.txt";
-constexpr int         gunRows   = 34;  // (QC AR_GUN_N: the weapon ladder's rows)
-constexpr int         maxPlan   = 40;  // (QC AR_PLAN_MAX)
+constexpr int         gunRows   = 34;  // (as Quake/game/vr_arena.cpp's: the weapon ladder's rows)
+constexpr int         maxPlan   = 40;  // (as Quake/game/vr_arena.cpp's)
 constexpr int         maxBlocks = 192; // the data file's blocks at most
 constexpr int         maxKeys   = 20;  // a block's keys at most
 constexpr int         textLen   = 96;

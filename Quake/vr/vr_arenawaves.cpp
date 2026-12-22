@@ -28,7 +28,7 @@ namespace
 
 constexpr int fieldTexts = 16; // (what one QC entry look-up holds at once: VR_ARENA_PresetEntry's)
 
-// arenawavesfield's fields (QC AR_F_*).
+// arenawavesfield's fields (plain numbers in Quake/game/vr_arena.cpp: keep in step).
 enum Field
 {
     FieldKind,

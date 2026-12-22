@@ -23,7 +23,7 @@
 // vr_zancle.cpp: Zancle's failed asserts (ZA_ASSERT) reported as a Quake error (za::setAssertHandler).
 extern "C" void VR_InstallZancleAssertHandler(void);
 
-// The build's version: qvr_buildver.h, written by every Visual Studio build in its intermediate folder
+// The build's version: qvr_buildver.h, written by every build in its generated files' folder (QVR_GEN_DIR)
 // (Quake/vr/qvr_buildinfo.cmake): QVR_VERSION, the repository's VERSION file ("1.0.0");
 // QVR_VERSION_DEV, 1 unless the release script built it; QVR_BUILD_VERSION, the version ("-dev" on a dev build), the
 // last commit's date and short hash, "-dirty" with uncommitted changes to tracked files. The CMake and Makefile builds

@@ -1,5 +1,5 @@
 """aglod_balance.py -- the armed humanoids' think LOD (vr_agrunt_think_lod_frames 4) on against off (1) in scripted fights: each
-scenario and seed run twice, LOD off then on, vr_agrunt_test 235's census read from each (QC/vr_armedgrunt_lod_test.qc:
+scenario and seed run twice, LOD off then on, vr_agrunt_test 235's census read from each (Quake/game/vr_armedgrunt_lod_test.cpp:
 over 30 s the damage the player took, the frames he was hit in, the armed humanoids' shots, the kills, the skipped
 weapon thinks, a hash of the game alone). The same hash with the LOD on and off: the same fight frame for frame.
 Appends a row per run to <out> (TSV) and prints `aglod_balance: N same, M differ`.

@@ -65,7 +65,7 @@ struct Session
     int            hotspot{0};                             // 0..3
     HolsterSession holster;                                // Target::Holster
     weapons::HotspotType type{weapons::HotspotType::Grip}; // the posed hotspot's type
-    int                  returnPage{-1};                   // the VR Settings page reopened on leaving (-1: none)
+    int                  returnPage{-1};                   // the VR menu page reopened on leaving (-1: none)
 
     // The floating weapon: its model's origin (the model frame's, weapons::ModelTransform's offset included) and turn
     // (the hands' angle basis: forward, left, up). The view places it on its first frame (`placed`), about 40 cm ahead
@@ -116,7 +116,7 @@ void writeForTest(int slot, weapons::Key key, float value);
 [[nodiscard]] bool resetOffsets();
 
 // Starts posing the weapon in `slot` (its model `model`) held in `weaponHand`, the weapon or hotspot `hotspot` (-1: a
-// new one, the first free; Target::Holster: the weapons::HolsterKind); `returnPage`: the VR Settings page to reopen on
+// new one, the first free; Target::Holster: the weapons::HolsterKind); `returnPage`: the VR menu page to reopen on
 // leaving. False (said why) if it can't.
 bool start(int slot, qmodel_t* model, int weaponHand, Target target, int hotspot, int returnPage);
 void stop(bool reopenMenu);

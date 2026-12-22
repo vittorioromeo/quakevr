@@ -1,6 +1,7 @@
 #include "vr_mapcheck_files.hpp"
 #include "vr_svstatus.hpp"
 #include "common.h"
+#include "host.h"
 #include "server.h"
 #include "cmd.h"
 #include "vr_permanent_path.hpp"

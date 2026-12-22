@@ -1,5 +1,5 @@
 // vr_spawnplace.cpp -- where a player arrives when another stands in his spawn point (spawnspread, his words 2026-12-12:
-// "everyone side by side"; docs/vr-port/ROUND28.md, "spawnspread").
+// "everyone side by side"; docs/vr-port/archive/ROUND28.md, "spawnspread").
 //
 // Not in deathmatch (coop, splitscreen: its rules and id's telefrag by teleporters stay as they are): PutClientInServer
 // asks VR_SpawnPlace_Arrive about the spot SelectSpawnPoint gave, whatever gave it (a coop start, the only

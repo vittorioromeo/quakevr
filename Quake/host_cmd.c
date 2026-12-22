@@ -1001,7 +1001,7 @@ static void Host_SavegameRun (void)
 	q_strlcpy (relname, Cmd_Argv(1), sizeof(relname));
 	COM_AddExtension (relname, ".sav", sizeof(relname));
 	q_snprintf (name, sizeof(name), "%s/%s", com_gamedir, relname);
-	// QVR BEGIN: `save <name> 0 rotate` (Host_CheckAutosave's): the autosaves kept each a slot older first, once any save still
+	// QVR BEGIN: `save <name> 0 rotate` (SV_CheckAutosave's): the autosaves kept each a slot older first, once any save still
 	// being written is done (VR_AutosaveRotate: vr_autosave_slots, the oldest replaced)
 	if (Cmd_Argc () >= 4 && !strcmp (Cmd_Argv (3), "rotate"))
 	{

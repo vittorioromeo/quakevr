@@ -36,7 +36,7 @@ enum class Model : unsigned char
     PlayStation,
     SwitchPro,
     GenericPad,
-    Keyboard, // no gamepad: the keyboard's bindings are Options > Controls
+    Keyboard, // no gamepad: the keyboard's bindings are Key Setup
     Count
 };
 
@@ -54,7 +54,7 @@ enum class Model : unsigned char
 
 // Opens the screen (from Options > Controller Bindings, the VR menu, the main menu's bindings panel's Setup Bindings:
 // vr_bindpanel.cpp): `model` shown instead of the detected one when not Count. False when it did not open (keyboard and
-// mouse: no controller in use): the caller opens the keyboard's page instead (VR_BindSetup_Open: Options > Controls).
+// mouse: no controller in use): the caller opens the keyboard's page instead (VR_BindSetup_Open: Key Setup).
 [[nodiscard]] bool open(Model model = Model::Count);
 // vrkick2 (vr_kick_test): whether `key`'s shipped binding (vr_bindings.cfg's) is `command`.
 [[nodiscard]] bool shippedBindingIs(int key, const char* command);

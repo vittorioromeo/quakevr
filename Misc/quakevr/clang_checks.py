@@ -89,12 +89,18 @@ def scope_files(rules=None):
     return [p for p in (git("ls-files") or "").splitlines() if in_scope(p, rules)]
 
 
+def changed_names(base):
+    """Every path changed since the commit base, committed or not (a removed or renamed file's old one too), and the
+    new untracked files."""
+    names = set((git("diff", "--name-only", "--no-renames", base) or "").splitlines())
+    return names | set((git("ls-files", "--others", "--exclude-standard") or "").splitlines())
+
+
 def changed_files(base, rules):
     if not base:
         mb = git("merge-base", "HEAD", "origin/next")
         base = mb.strip() if mb else "HEAD"
-    names = set((git("diff", "--name-only", "--diff-filter=d", base) or "").splitlines())
-    names |= set((git("ls-files", "--others", "--exclude-standard") or "").splitlines())
+    names = changed_names(base)
     return sorted(p for p in names if in_scope(p, rules) and os.path.isfile(os.path.join(REPO, p)))
 
 

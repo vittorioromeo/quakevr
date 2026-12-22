@@ -126,7 +126,7 @@ extern "C"
                                 // caught, else -1 (vr_xr_runtime.cpp; signal-safe)
     void VR_LogsIncident(
         const char* what);  // a VR start failed, a runtime crash caught, the game crashed: the runtimes' logs copied in
-    void VR_LogsInit(void); // VR_Init: bugreport
+    void VR_LogsInit(void); // VR_ServerInit: bugreport
     // Diagnostics mode (vr_diagnostics.cpp): -diagnostics or vr_diagnostics 1.
     void VR_DiagnosticsBegin(void); // Host_Init after the filesystem (-diagnostics), VID_Init (vr_diagnostics): the folder made
     void VR_DiagnosticsOwnOutput(int on); // Sys_Printf around its OutputDebugString
@@ -143,7 +143,7 @@ extern "C"
         const char* message); // an OpenXR debug message (any thread): the run's openxr_debug.log (vr_runlogs.cpp)
     void VR_DiagnosticsNote(const char* line); // a line of the backend's in openxr_debug.log (vr_runlogs.cpp)
     void VR_DiagnosticsEnd(int crashed);       // Host_Shutdown (0), the crash handler (1): summaries, the logs copied
-    void VR_DiagnosticsInit(void);             // VR_Init: vr_diagnostics_status
+    void VR_DiagnosticsInit(void);             // VR_ServerInit: vr_diagnostics_status
     void VR_GLStartupBegin(void); // VID_Init, before the window: the last start's log read, safe mode decided
     void VR_GLStartupVendor(const char* vendor, const char* renderer, const char* version); // GL_Init: the vendor's workarounds
     int VR_GLSafeOff(int feature); // nonzero: VR_GLSAFE_* off this run (safe mode or a vendor workaround; logged once)
@@ -152,7 +152,7 @@ extern "C"
     void        VR_GLFrame(void);                 // GL_EndRendering, before the swap
     void        VR_GLMapSpawned(const char* map); // VR_NoteMapSpawn
     void        VR_GLStartupShutdown(int error);  // Host_Shutdown: the start-up's log ended (a quit, an error)
-    void        VR_GLSafeInit(void);              // VR_Init: vr_glsafe_retry, vr_glsafe_status, vr_gles_report
+    void        VR_GLSafeInit(void);              // VR_ClientInit: vr_glsafe_retry, vr_glsafe_status, vr_gles_report
     void        VR_GLESInstallForms(
         void); // GL_Init, the functions loaded: -glescompat: glMultiDrawElementsIndirect as a glDrawElementsIndirect loop
     const char* VR_AndroidStart(int argc, char** argv); // main, first: on Android (or -fakeandroid on the PC) the base
@@ -175,7 +175,7 @@ extern "C"
                              // sensor ignored; the Quest's unmanned runs)
     int VR_ChildProcesses(void); // nonzero: processes of our own may start (relighting's light, the motion review's
                                  // evaluation copy); 0 on Android (and -fakeandroid)
-    void VR_AndroidInit(void);   // VR_Init: vr_android_test
+    void VR_AndroidInit(void);   // VR_ServerInit: vr_android_test
     int VR_GLESCompat(void); // nonzero: -glescompat, the renderer kept to what OpenGL ES 3.2 has (vr_glsafe.cpp; QUEST_OPTIMISATIONS.md)
     void VR_GLShaderSource(
         unsigned int shader,
@@ -199,7 +199,7 @@ extern "C"
                               unsigned    type,
                               const char* what); // vr_gles_readback_test: the bound texture read both ways; 1 same, 0
                                                  // differ, -1 skipped (gfx::readTexImageSame)
-    void     VR_SimdTestInit(void);              // VR_Init: vr_simd_test (vr_simd_test.cpp)
+    void     VR_SimdTestInit(void);              // VR_ServerInit: vr_simd_test (vr_simd_test.cpp)
     unsigned VR_DescribeCallers(char* out,
                                 int   outSize,
                                 int   skip,

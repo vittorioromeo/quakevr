@@ -8,7 +8,7 @@ the cut recordings are 22050 Hz, or 44100 Hz where the clicks are bright (autopu
 
 Columns: files (variants collapsed as `name1..n`), length (min-max seconds, sample rate if not 22050), how made, what
 it is for, where used (`file:function`; QC `world.qc` precaches, engine `.cpp`; cvar if one controls it). Usage was
-found by grepping `QC/` and `Quake/` for each path, and for the engine's material tables (`vr_physsound.cpp`), so a
+found by grepping `Quake/` for each path, and for the engine's material tables (`vr_physsound.cpp`), so a
 sound played by a constructed name may list only its table.
 
 

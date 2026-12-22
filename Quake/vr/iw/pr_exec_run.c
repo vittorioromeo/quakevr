@@ -85,7 +85,7 @@ static inline int QCExec_Leave (qcvm_t *vm)
 	return vm->stack[depth - 1].s;
 }
 
-// The C++ QuakeC's calls and returns (vr_qccpp.cpp, qccpp/qccpp_rt.h): the same entry, exit and builtin call.
+// The C++ QuakeC's calls and returns (vr_qccpp.cpp, Quake/game/game_rt.h): the same entry, exit and builtin call.
 void QCCpp_EnterFn (qcvm_t *vm, int fnum)
 {
 	QCExec_Enter (vm, vm->functions + fnum);

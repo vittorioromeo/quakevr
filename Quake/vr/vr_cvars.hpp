@@ -38,8 +38,7 @@ inline constexpr unsigned qvrKindMask = QVR_RULE | QVR_PREF | QVR_OWN;
 
 extern cvar_t vr_backend;
 
-// The weapon table's slots (vr_weapons.hpp numSlots; vr_weaponvalues.hpp's table). Here, not there:
-// gen_vr_cvars_qc reads it from this file.
+// The weapon table's slots (vr_weapons.hpp numSlots; vr_weaponvalues.hpp's table).
 inline constexpr int weaponSlotCount = 61;
 
 namespace obs

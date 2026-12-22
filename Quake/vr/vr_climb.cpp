@@ -1,5 +1,5 @@
-// vr_climb.cpp -- climbing: holds taken with either hand or both, hand over hand, shimmying and mantling (vr_climb,
-// experimental; server side, and the drawn hands on their holds, client side).
+// vr_climb.cpp -- climbing: holds taken with either hand or both, hand over hand, shimmying and mantling
+// (server side, and the drawn hands on their holds, client side).
 //
 // Holds. An empty hand can only take hold of a LEDGE of the ledge map (vr_ledges.cpp, made once from the BSP for each
 // brush model: the lip of a walkable top with room over it for the hand and a drop of at least ledges::minDrop beyond
@@ -7,8 +7,8 @@
 // lip; not open floor, a wall or a stair). The hand is AT a ledge when it touches it (Touch: vr_climb_touch, the only
 // distance there is at Grab Leniency 0): along the lip, between the hold's inset and the touch under its top (sunk into
 // it, or into a rung) and the touch over it, and either over the top, in from the lip no further than the top goes and
-// the drop is within vr_climb_over_top (that less how far out the drop starts), or in front of the face under the lip, at
-// most the touch out, when the lip faces the body (the hand between the body and the ledge). The hand is the drawn
+// the drop is within vr_climb_over_top (that less how far out the drop starts), or in front of the face under the lip,
+// at most the touch out, when the lip faces the body (the hand between the body and the ledge). The hand is the drawn
 // hand's point, or the controller's own where the level holds the drawn hand out of it (gripHold: a hand reaching up
 // under a rung stops with its fingers against the rung's underside).
 // Of the ledges the hand is at, it takes (takenBefore) one it is over the top of before one it is in front of,
@@ -33,21 +33,21 @@
 // Leniency (vr_climb_leniency, cm: the one control of how far a grab reaches; 0: touching only). A grip at no ledge
 // takes the nearest one it is within that far of being at: the
 // point of the place above nearest the hand, where that ledge would be the one taken (not where another comes first:
-// the place less the others' that come first, freePoint). The hold is at that point's place along the lip. Of those, the
-// one taken is the nearest to the hand (a hold the hand moves or reaches towards counts as up to `reachFavour` nearer),
-// not behind the head (on the far side from the hand), not lower under the hand than the touch and the leniency reach,
-// at most the leniency plus `lenientReach` from the hand, passes the checks above from that point,
-// and is in sight of the hand (a line from the hand, or from the head for a hand in a wall, to just over the lip). A
-// hold the hand is at always wins: leniency only adds holds where there were none. Nothing moves the body when a hold
-// is taken (the pull is the hands' motion since); the drawn hand eases onto it (slower the further it is).
+// the place less the others' that come first, freePoint). The hold is at that point's place along the lip. Of those,
+// the one taken is the nearest to the hand (a hold the hand moves or reaches towards counts as up to `reachFavour`
+// nearer), not behind the head (on the far side from the hand), not lower under the hand than the touch and the
+// leniency reach, at most the leniency plus `lenientReach` from the hand, passes the checks above from that point, and
+// is in sight of the hand (a line from the hand, or from the head for a hand in a wall, to just over the lip). A hold
+// the hand is at always wins: leniency only adds holds where there were none. Nothing moves the body when a hold is
+// taken (the pull is the hands' motion since); the drawn hand eases onto it (slower the further it is).
 //
 // Holds on brush models (plats, trains, doors). The hold is kept as the model's entity number and its place in the
 // model's space; each frame it is where the model is now (Quake's traces move a brush model's collision with its
 // origin, never its angles, so the holds do too; the mission packs' rotating brushes collide as translating
-// func_movewall boxes). The player hanging from one rides it in SV_PushMove as one standing on it does, in the same push,
-// exactly (VR_ClimbHangsFrom, VR_ClimbCarried). A ride that the body can't make (carried into something) makes the
-// hands on it let go (vr_climb_mover_crush 0), or blocks the mover as anything in its way does (1: Quake's rules, its
-// blocked function: a train's damage, a door or plat going back; the hands hold on) (VR_ClimbCarryBlocked). A hold
+// func_movewall boxes). The player hanging from one rides it in SV_PushMove as one standing on it does, in the same
+// push, exactly (VR_ClimbHangsFrom, VR_ClimbCarried). A ride that the body can't make (carried into something) makes
+// the hands on it let go (vr_climb_mover_crush 0), or blocks the mover as anything in its way does (1: Quake's rules,
+// its blocked function: a train's damage, a door or plat going back; the hands hold on) (VR_ClimbCarryBlocked). A hold
 // lets go when its model is freed, stops being solid or changes model. A mantle onto one follows it (its way in the
 // model's space) and ends standing on it (its groundentity).
 //
@@ -63,22 +63,22 @@
 // prop: each frame (followProps) it, its ledge and the way out are moved as the prop's body moved (turned too). A prop
 // at least vr_climb_prop_mass kg (or pinned) holds like the level: nothing pushes it, and its motion carries the body
 // as a moving brush's does. A lighter one is pulled (pullProps): the body's weight shared by the holding hands, at most
-// vr_climb_prop_pull kg a hand, from the hold towards the body (a body over the hold presses it down), and doesn't carry the body (a crate pulled towards you
-// doesn't drag you after it: no loop). Its hold lets go once it moved vr_climb_prop_slip from where it was taken; any
-// prop's lets go once its top turned vr_climb_prop_tilt from how it lay (tipped), its speed changed by
-// vr_climb_prop_letgo_speed in a frame (knocked away), or it is gone (broken, taken, not solid). The player's own
-// capsule still meets it (a light crate tipping towards you leans on you, it doesn't fall through you); the hand's own
-// bodies (the open hand, the fist) are off while it holds a prop (vr_box3d.cpp: they'd shove it). A mantle onto a prop
-// follows it as it lies, and ends standing on it (VR_StandsOn's ground).
+// vr_climb_prop_pull kg a hand, from the hold towards the body (a body over the hold presses it down), and doesn't
+// carry the body (a crate pulled towards you doesn't drag you after it: no loop). Its hold lets go once it moved
+// vr_climb_prop_slip from where it was taken; any prop's lets go once its top turned vr_climb_prop_tilt from how it lay
+// (tipped), its speed changed by vr_climb_prop_letgo_speed in a frame (knocked away), or it is gone (broken, taken, not
+// solid). The player's own capsule still meets it (a light crate tipping towards you leans on you, it doesn't fall
+// through you); the hand's own bodies (the open hand, the fist) are off while it holds a prop (vr_box3d.cpp: they'd
+// shove it). A mantle onto a prop follows it as it lies, and ends standing on it (VR_StandsOn's ground).
 //
 // Holds on ropes (vr_rope_climb; the climbable ropes and chains, vr_climbrope.cpp, docs/vr-port/ROPES.md "Climbing"). A
-// grip at a rope (ropeHold: the hand within vr_climb_touch and a palm's breadth of its surface, plus the leniency) takes
-// it there, before any ledge: the hold is kept as the rope, how far along it and how far straight from its top, and
-// each frame (followRopes) it is where the rope has it now. A climber whose hands are only on one rope rides it
-// (reportRopes, climbrope::ride): his weight is a bob swinging round its top, the rope straight from the top through his
-// hands, the holds on that line; their motion carries the body as a moving brush's does (holdsCarry), so the body
-// swings with it, and a body that couldn't follow (a wall) stops the swing that way (climbrope::riderBlocked). Hand over
-// hand: a higher grip, pulled down, lifts the body as on a ledge (the hold slides nowhere; no mantle from a rope).
+// grip at a rope (ropeHold: the hand within vr_climb_touch and a palm's breadth of its surface, plus the leniency)
+// takes it there, before any ledge: the hold is kept as the rope, how far along it and how far straight from its top,
+// and each frame (followRopes) it is where the rope has it now. A climber whose hands are only on one rope rides it
+// (reportRopes, climbrope::ride): his weight is a bob swinging round its top, the rope straight from the top through
+// his hands, the holds on that line; their motion carries the body as a moving brush's does (holdsCarry), so the body
+// swings with it, and a body that couldn't follow (a wall) stops the swing that way (climbrope::riderBlocked). Hand
+// over hand: a higher grip, pulled down, lifts the body as on a ledge (the hold slides nowhere; no mantle from a rope).
 // Letting go of everything keeps the rope's swing at the hands as well as the hands' fling (fallFlung, up to
 // ropeLetGoMax); a jump press while holding one lets go of it and adds vr_rope_jump up (ropeJump). Moving holds: the
 // hang runs in the server's frame (holdsStill), as a prop's.
@@ -89,24 +89,24 @@
 // moved: the hand that pulls carries the body, a hand held still is not dragged back against it, and two hands
 // pulling alike move it by their average. A hand taking hold or letting go changes only which hands pull, never where
 // the body is: hand over hand, up, down or sideways, with no jump at the hand-off. A hold on a moving brush model
-// carries the body with it (above). The body moves through the world by player-box traces (sliding along what blocks it), at
-// most `maxHangSpeed` units a second over the holds' own motion (a swinging rope carries it at its speed, up to
-// hangMaxCarry more: tarzanvr), and neither rises with its feet above the highest hold nor strays more than
-// `maxHangReach` units (horizontally) from any hold; each limit only stops the body going further past it (letting
-// go of the higher hand never drops the body back under the lower one's limit).
+// carries the body with it (above). The body moves through the world by player-box traces (sliding along what blocks
+// it), at most `pmove::hangMaxSpeed` units a second over the holds' own motion (a swinging rope carries it at its
+// speed, up to hangMaxCarry more: tarzanvr), and neither rises with its feet above the highest hold nor strays more
+// than `pmove::hangMaxReach` units (horizontally) from any hold; each limit only stops the body going further past it
+// (letting go of the higher hand never drops the body back under the lower one's limit).
 //
 // Staying within reach. The body stays within an arm's reach of each hold: from the shoulder (the server's estimate:
 // the head's neck pivot, the shoulders under it and out to the side, as the arm IK poses the default body standing,
-// moved by Body Calibration's shoulders) to the hold, at most the arm (Body Calibration's measured upper arm and forearm,
-// or the default body's times Arm Length, with the tweaks), the wrist to the palm's middle, Shoulder Reach and 5 cm.
-// A hold taken further (a hand reaching past the model's arm, a lenient hold) may stay that far until the body comes
-// closer. Pushing away from the wall moves the body back until the arms are straight, no further. A hold the body is
-// pulled away from by the other hand, while its own hand hardly moves (under `passiveShare` of the pull), is torn off
-// instead (it lets go: hand over hand, the lower hand needn't be let go of by the player before the pull); a hold the
-// body couldn't be kept within reach of (the body blocked) lets go too. The pull into the face under the holds that the
-// body couldn't make (it is against the face) is owed: a later pull away from the face makes it up first, before the
-// body moves (pull into the wall, then push: the body leaves the wall only once the hands are back where the arms met
-// it, as a real body would). Only that: a hand raised while standing on the floor, or pulled down past the highest
+// moved by Body Calibration's shoulders) to the hold, at most the arm (Body Calibration's measured upper arm and
+// forearm, or the default body's times Arm Length, with the tweaks), the wrist to the palm's middle, Shoulder Reach and
+// 5 cm. A hold taken further (a hand reaching past the model's arm, a lenient hold) may stay that far until the body
+// comes closer. Pushing away from the wall moves the body back until the arms are straight, no further. A hold the body
+// is pulled away from by the other hand, while its own hand hardly moves (under `passiveShare` of the pull), is torn
+// off instead (it lets go: hand over hand, the lower hand needn't be let go of by the player before the pull); a hold
+// the body couldn't be kept within reach of (the body blocked) lets go too. The pull into the face under the holds that
+// the body couldn't make (it is against the face) is owed: a later pull away from the face makes it up first, before
+// the body moves (pull into the wall, then push: the body leaves the wall only once the hands are back where the arms
+// met it, as a real body would). Only that: a hand raised while standing on the floor, or pulled down past the highest
 // hold, owes nothing (the next pull moves the body at once). It never moves the body by itself (no pop).
 //
 // Under an overhang (a floating platform, a slab with nothing under its lip): the box stands far higher over the
@@ -126,19 +126,20 @@
 // Only along the lip: the reach's pull up and in (the body swung round the hold) and a pull down past the highest hold
 // still leave the tracked hand that much lower or further in than the drawn one.
 //
-// Mantle: once a hand has pulled down by `mantlePull` units since it took hold and the head is vr_climb_mantle_height units
-// above its ledge, and the player's box fits on top (with floor under it) and the way there (straight up, then over)
-// is clear, the body is carried there in `mantleTime` seconds, and stands. A body flush against the face under the hold
-// needs its head only pmove::mantleFlushEase units less high, and the way up is tried from up to 12 units out from it
-// (pmove::mantleBacks): flush against a wall, a pull straight up mantles. The ledge map knows how deep the top is at
-// each place along the lip: a spot whose middle is over the top needs only the sweep over to it (and the sweep up,
-// shared by the spots on its side); elsewhere the traces below the box as before. The spot is 22 to 38 units in from the lip;
-// on a narrower top (a wall's, a beam's: at least `minFooting` deep), over its middle, or further out, as long as the
-// box's middle is over it (it stands on the top, not on its edge over the drop). With no room on top (a ceiling, a top
-// too thin), it hangs on, and the holding hands feel a soft buzz as the pull over the top starts; the push over the top
-// that follows doesn't push it back off the face (the pull that brought the hands in was owed, above), and at most
-// straightens the arms. With vr_climb_mantle_trigger the mantle waits there, high enough, for the last holding hand to
-// let go or for a jump (triggeredMantle): he can hang and look over the top first; let go lower, he falls as ever.
+// Mantle: once a hand has pulled down by `mantlePull` units since it took hold and the head is vr_climb_mantle_height
+// units above its ledge, and the player's box fits on top (with floor under it) and the way there (straight up, then
+// over) is clear, the body is carried there in `mantleTime` seconds, and stands. A body flush against the face under
+// the hold needs its head only pmove::mantleFlushEase units less high, and the way up is tried from up to 12 units out
+// from it (pmove::mantleBacks): flush against a wall, a pull straight up mantles. The ledge map knows how deep the top
+// is at each place along the lip: a spot whose middle is over the top needs only the sweep over to it (and the sweep
+// up, shared by the spots on its side); elsewhere the traces below the box as before. The spot is 22 to 38 units in
+// from the lip; on a narrower top (a wall's, a beam's: at least `minFooting` deep), over its middle, or further out, as
+// long as the box's middle is over it (it stands on the top, not on its edge over the drop). With no room on top (a
+// ceiling, a top too thin), it hangs on, and the holding hands feel a soft buzz as the pull over the top starts; the
+// push over the top that follows doesn't push it back off the face (the pull that brought the hands in was owed,
+// above), and at most straightens the arms. With vr_climb_mantle_trigger the mantle waits there, high enough, for the
+// last holding hand to let go or for a jump (triggeredMantle): he can hang and look over the top first; let go lower,
+// he falls as ever.
 //
 // Letting go of everything: the player falls, flung by the hands' release (vr_climb_fling, capped). No new hold for
 // `regrabDelay` seconds after letting go of everything or mantling; holds lower than vr_climb_min_height above the
@@ -146,7 +147,8 @@
 //
 // The QC never sees the grip of a hand that holds (its grab bits are masked in .vrbits0 from the press until the
 // release), so the press picks nothing up; instead .vrbits0 bits 15 (off hand) and 16 (main hand) tell it the hand
-// holds, both while it mantles (QVR_VRBITS0_*HAND_CLIMBING: no melee blows, no force grab). The client gets the holds as stats (STAT_QVR_CLIMB*).
+// holds, both while it mantles (QVR_VRBITS0_*HAND_CLIMBING: no melee blows, no force grab). The client gets the holds
+// as stats (STAT_QVR_CLIMB*).
 
 #include "vr_api_progs.h"
 #include "vr_climb.hpp"
@@ -248,7 +250,7 @@ using namespace qvr::climb::stats;
 namespace
 {
 
-// QC/vr_defs.qc QVR_VRBITS0_*: [0] off hand, [1] main hand.
+// The game code's QVR_VRBITS0_*: [0] off hand, [1] main hand.
 constexpr int grabBit[2]     = {1 << 1, 1 << 3};
 constexpr int prevGrabBit[2] = {1 << 2, 1 << 4};
 constexpr int climbingBit[2] = {1 << 15, 1 << 16};
@@ -1601,7 +1603,7 @@ struct Climber
     bool flatRopeJump{false}; // (lookout) flatJumpAt is a jump off a rope: the flat mantle not held off by noGrabUntil
     double gruntAt{-1.0};     // the flat mantle's grunt, put off until the jump's own has ended (-1: none waiting)
     bool   flatGrounded{false}; // on the ground at the last frame
-    int    flatMantles{0};      // mantles it started (vr_flat_mantle_test)
+    int    flatMantles{0};      // mantles it started
     // And its hands on the ledge while it mantles (flatMantleHands): each empty hand's place on the lip, drawn there
     // as a grip's hold is (calcStats, drawnHand); no grip (the mantle has let go of them all).
     struct FlatHold
@@ -5479,8 +5481,8 @@ constexpr float flatRopeTurn = 120.f;      // units/s the body goes round the ro
 
 // (ropeclimb2, his flat note 2026-12-01: "it doesn't look like the player has one hand above and below and alternating
 // them"; ropeclimb3: "both hands are still at the same height level") Units along an upright rope or pole the two hands
-// hold it apart: taken, hanging still, and climbing up or down it (the moving hand's new hold this far past the other's:
-// one stroke), vr_flat_rope_hand_gap (was vr_flat_rope_climb_step 12; flatRopeStep's 12 taking it; ropeclimb3c: the monkey traverse's too).
+// hold it apart: taken, hanging still, and climbing up or down it (the moving hand's new hold this far past the
+// other's: one stroke), vr_flat_rope_hand_gap (taking it too, and the monkey traverse's).
 [[nodiscard]] float flatRopeHandGap()
 {
     return za::clamp(vr_flat_rope_hand_gap.value, 8.f, 32.f);
@@ -5652,7 +5654,7 @@ void ropeTake(edict_t* ent, Climber& c, const VrMove& move, int h, const climbro
     float            reach); // (ropes7, below)
 
 // Free: walking forward into a rope (on the ground, not looking down past vr_flat_rope_look), or meeting one in the
-// air, takes it: the main hand half an arm over the shoulders, the off hand flatRopeStep under it.
+// air, takes it: the main hand half an arm over the shoulders, the off hand flatRopeHandGap under it.
 void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
 {
     if (!move || clientprefs::of(vr_flat_rope, ent) == 0.f || vr_rope_climb.value == 0.f || !hull::isFlat(ent) ||
@@ -5737,11 +5739,11 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
 }
 
 // (ropes7) Flat play's monkey traverse (a rope strung level or slanted past vr_rope_monkey_angle, climbrope::monkey):
-// met in the air overhead (a jump up to it), taken with both hands flatRopeStep apart along it, the main hand the
+// met in the air overhead (a jump up to it), taken with both hands flatRopeHandGap apart along it, the main hand the
 // view's way. The body hangs under the hands, the shoulders flatMonkeyHang of an arm under them; the move keys (their
 // part along the rope) go along it at vr_flat_ladder_speed, hand over hand (the trailing hand, once the body is half a
-// step past the hands' middle, flatRopeStep past the leading one; at its end the body stops); the move-down key lets go
-// (a drop), jump jumps off (ropeJump). No pump: the keys go along it.
+// step past the hands' middle, flatRopeHandGap past the leading one; at its end the body stops); the move-down key lets
+// go (a drop), jump jumps off (ropeJump). No pump: the keys go along it.
 constexpr float flatMonkeyHang = 0.8f;
 
 // (ropeclimb3c) The shoulders' height over the body's origin on a flat rope (ladderShoulder's). The move's head is
@@ -5823,7 +5825,7 @@ bool flatMonkeyTake(edict_t*         ent,
         return false;
     }
     climbrope::Grab a, b;
-    const float     step = flatRopeHandGap(); // (ropeclimb3c: the grip points' spacing; was flatRopeStep 12)
+    const float     step = flatRopeHandGap(); // (ropeclimb3c: the grip points' spacing)
     if (!climbrope::grabAlong(grab.ent, client, grab.s - 0.5f * step, a) ||
         !climbrope::grabAlong(grab.ent, client, a.s + step, b) || !climbHandFree(ent, c, &move, time))
     {
@@ -6206,8 +6208,8 @@ int flatRopeFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
             return 1;
         }
     }
-    // Hand over hand: going up, the lower hand (once under the shoulders) flatRopeClimbStep over the other's; going down,
-    // the higher (once half an arm over them) flatRopeClimbStep under the other's. (Not past the rope's top or its free end.)
+    // Hand over hand: going up, the lower hand (once under the shoulders) flatRopeHandGap over the other's; going down,
+    // the higher (once half an arm over them) flatRopeHandGap under the other's. (Not past the rope's top or its free end.)
     const glm::vec3 shoulder{0.f, 0.f, now.z + shoulderUp}; // (ropeclimb3c: eased, flatRopeShoulderUp; only its height)
     const int       ropeEnt = c.grips[hi].entNum;
     climbrope::Grab next;

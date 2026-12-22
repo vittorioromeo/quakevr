@@ -2097,7 +2097,7 @@ void Sbar_IntermissionOverlay (void)
 	total = q_max (ltime, lsecrets);
 	total = q_max (lmonsters, total);
 
-	recolor = Draw_SetMenuRecolor (true); // QVR: the banners, the level's name and the numbers in the menus' red (vr_menu_recolor)
+	recolor = Draw_SetMenuRecolor (true); // QVR: the banners, the level's name and the numbers in the menus' red
 
 	pic = Draw_CachePic ("gfx/inter.lmp");
 	total += pic->width + 24;
@@ -2128,7 +2128,7 @@ void Sbar_FinaleOverlay (void)
 
 	GL_SetCanvas (CANVAS_MENU); //johnfitz
 
-	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red (vr_menu_recolor)
+	recolor = Draw_SetMenuRecolor (true); // QVR: in the menus' red
 	pic = Draw_CachePic ("gfx/finale.lmp");
 	Draw_Pic ( (320 - pic->width)/2, 16, pic); //johnfitz -- stretched menus
 	Draw_SetMenuRecolor (recolor); // QVR

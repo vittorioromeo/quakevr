@@ -6,7 +6,7 @@
 Reads the BSPs of a Copper mod's maps folder read-only (default Dwell 2.2's, the kit's downloads/dwell; b_* brush
 models left out) and the QC sources, as check_mg3_entities.py (its reader and its rules for keys the engine handles
 itself). A classname is Quake VR's (a spawn function of that name), Copper's (only Copper's import has one:
-cu_<classname>, QC/copper) or missing (Dwell's own content: DWELL.md 2.1, P2); a key is resolved by a Quake VR field
+cu_<classname>, Quake/game/copper) or missing (Dwell's own content: DWELL.md 2.1, P2); a key is resolved by a Quake VR field
 or Copper's cu_<key>. Prints, per map, its Copper-only and missing classnames and its unknown keys, then the totals:
 
   copperentities: maps 24 classes 133 ours 90 copper 29 missing 14 placements 866 fields 12 field_uses 476
@@ -27,7 +27,7 @@ from check_mg3_entities import DEFAULT_QC, engine_key, qc_names  # noqa: E402
 
 DEFAULT_MAPS = "C:/OHWorkspace/qvr-kit/downloads/dwell/ex/dwellv2p2/maps"
 PREFIX = "cu_"
-DW_PREFIX = "dw_"  # Dwell's own, rebuilt (QC/dwell, DWELL.md P2a)
+DW_PREFIX = "dw_"  # Dwell's own, rebuilt (Quake/game/dwell, DWELL.md P2a)
 
 
 def entities(path):

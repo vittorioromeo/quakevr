@@ -1104,7 +1104,7 @@ void drawLimits(ImDrawList* dl)
         agarms::ShoulderInfo sh;
         if (agarms::shoulderLimits(st.model, b, sh) && sh.chest >= 0 && sh.chest < st.rig->numBones)
         {
-            // An armed humanoid's shoulder as its arms' IK has it (vr_agarms_limits, _clavicle): its clavicle from the
+            // An armed humanoid's shoulder as its arms' IK has it (vr_agarms_shoulder_cone, _clavicle): its clavicle from the
             // pivot near the neck to the joint (yellow), the cone its upper arm keeps within (magenta; dimmed when off).
             const rigpose::Rigid& fc = st.F[sh.chest];
             glm::vec2             sk, sc;

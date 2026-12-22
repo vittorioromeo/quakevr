@@ -178,7 +178,7 @@ struct Ejection
 }
 
 // The casings' models and skins (the QC's `kind`: QVR_CASING_SHOTGUNSHELL 0 the red shotgun shell, QVR_CASING_SLUG 1
-// the heavy revolver's blue slug, make_shell.py's skin 1).
+// the heavy revolver's blue slug, the model's skin 1).
 constexpr const char* kindModels[] = {"progs/vr_shell.mdl", "progs/vr_shell.mdl"};
 constexpr int         kindSkins[]  = {0, 1};
 static_assert(za::getArraySize(kindSkins) == za::getArraySize(kindModels));
@@ -190,7 +190,7 @@ constexpr const char* plipSounds[] = {"vr/shell_plip1.wav", "vr/shell_plip2.wav"
 // Quake's weapons are drawn about a quarter bigger than the real ones (the shotgun is 1.25 m
 // long): the shells are too, to match them.
 constexpr float modelScale = 1.25f;
-// Half the shell's width (the rim's, make_shell.py) in metres, as drawn: how high a lying one's
+// Half the shell's width (the rim's) in metres, as drawn: how high a lying one's
 // middle is.
 constexpr float shellRadius = 0.0112f * modelScale;
 constexpr int   maxShells   = 64;

@@ -7,8 +7,8 @@
 
 # QVR_FULL (Windows): the full header (as the retired Visual Studio projects wrote it): QVR_VERSION, QVR_VERSION_DEV, QVR_BUILD_VERSION
 # ("1.2.0-dev (2026-12-01 abcd1234-dirty)"), QVR_BUILD_NUMBER, QVR_BUILD_INFO ("1.2.0-dev build 4321 (abc1234+dirty)
-# 2026-12-01"), QVR_BUILD_LTO; the build's date with no time of day (QVR_STABLE_DATE=1 in the environment: "dev", as
-# build.sh's /p:QvrStableDate=1), " no-LTO" on an optimised build without ThinLTO. QVR_CONFIG: the build type; QVR_LTO.
+# 2026-12-01"), QVR_BUILD_LTO; the build's date with no time of day (QVR_STABLE_DATE=1 in the environment: "dev"),
+# " no-LTO" on an optimised build without ThinLTO. QVR_CONFIG: the build type; QVR_LTO.
 if(QVR_FULL)
 	find_package(Git QUIET)
 	file(STRINGS "${QVR_REPO}/VERSION" semver LIMIT_COUNT 1)

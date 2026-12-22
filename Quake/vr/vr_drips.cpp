@@ -35,6 +35,7 @@
 #include "host.h"
 #include "Zancle/String/String.hpp"
 
+#include "vr_geom.hpp"
 #include "vr_gore.hpp"
 #include "vr_goresound.hpp"
 #include "vr_main.hpp"

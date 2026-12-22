@@ -1,4 +1,4 @@
-# run_promote: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". runpreset2 (ROUND28.md).
+# run_promote: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". runpreset2 (archive/ROUND28.md).
 title Run mutator Promote Humanoids (Extreme) on e1m1
 map e1m1
 cvar vr_agrunt_repl 1

@@ -1,4 +1,4 @@
-// vr_spawnspread.cpp -- spawnspread (docs/vr-port/ROUND28.md): two living players in each other pass through each
+// vr_spawnspread.cpp -- spawnspread (docs/vr-port/archive/ROUND28.md): two living players in each other pass through each
 // other until they are apart, in deathmatch too (player11: with a bot in his box each of his moves was undone, tiny hops,
 // till one died). A player arriving where another stands and no place beside him is
 // free (a closet; Quake/game/vr_spawnplace.cpp finds the places) arrives in him: nobody is telefragged, and without

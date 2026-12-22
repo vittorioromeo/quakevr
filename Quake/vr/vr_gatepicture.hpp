@@ -1,4 +1,4 @@
-// vr_gatepicture.hpp -- the hub's teleporter showing the place it leads to (hubportal; docs/vr-port/ROUND28.md): a
+// vr_gatepicture.hpp -- the hub's teleporter showing the place it leads to (hubportal; docs/vr-port/archive/ROUND28.md): a
 // still picture with depth of the chosen campaign's first map, seen from where the player arrives.
 //
 // - Taken (afterViews) as a campaign's first map is entered, before anything moves: five square views round the arrival

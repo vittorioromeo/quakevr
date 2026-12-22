@@ -209,7 +209,7 @@ struct Edit
     int       zone{-1};
     int       hands{0};
     bool      live{false};    // the hands moved past DEAD_ZONE: it follows
-    bool      snapped{false}; // at its shipped place (SNAP_RADIUS)
+    bool      snapped{false}; // at its shipped place (within `snap` of it)
     glm::vec3 grabMid{0.f};   // the hands' middle when they took hold (or one let go)
     glm::vec3 pivot0{0.f};    // the zone's reach point then
     glm::vec3 params0{0.f};

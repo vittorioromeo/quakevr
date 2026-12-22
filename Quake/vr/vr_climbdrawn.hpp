@@ -4,7 +4,7 @@
 // is over (the deepest of each, the drawn hand's largest step in a frame against its controller, when it was back at
 // its own place); 2: a "climbdrawnframe:" line a frame as well; 3: as 1 with
 // the hands drawn as before (not rested on the top: vr_climb.cpp restStep off), the log's "before". Debug > Logs;
-// Misc/quakevr/climb/mantledrawn_test.sh. docs/vr-port/ROUND28.md, "vrfeel2".
+// Misc/quakevr/climb/mantledrawn_test.sh. docs/vr-port/archive/ROUND28.md, "vrfeel2".
 
 #pragma once
 

@@ -1,4 +1,4 @@
-// vr_closeswing_test.cpp -- vr_systems_test 102 (closeswing, docs/vr-port/ROUND28.md "closeswing"): does the fire button's
+// vr_closeswing_test.cpp -- vr_systems_test 102 (closeswing, docs/vr-port/archive/ROUND28.md "closeswing"): does the fire button's
 // melee swing at a grunt close ahead land? Flat screen (-flatscreenmode), vrtesthall, god, notarget. The sword and the
 // axe, `perSet` swings each at a grunt standing still and at one walking (towards you, away, across, in turn; through
 // the swing's strike), his middle `nearest` to `farthest` units from yours. Every swing is a fresh one: the last one's

@@ -3,7 +3,7 @@
 # (his notes 2026-11-10; FLATPLAY.md, "Parry guard"). Five headless runs in fast mode:
 #   1. each melee weapon swung by a handle (axe, Mjolnir, the knight's sword, the crowbar, the super axe) in the main hand,
 #      swung twice (the free hand may take it two-handed after a swing): the grip the free hand takes is hs1, the one lowest
-#      on the handle (vr_flat_melee_grip), and never the blade; then QC's parry probe (impulse 249, a blow from straight
+#      on the handle, and never the blade; then QC's parry probe (impulse 249, a blow from straight
 #      ahead) before the guard ("no parry": the weapon stands up the hand), the right mouse button held (+offhandattack):
 #      the guard reached within vr_flat_parry_in_time (one frame's slack), the probe "PARRIES"; let go: the share back to
 #      0 after vr_flat_parry_out_time. The chainsaw and an axe in the off hand only the guard.

@@ -115,7 +115,7 @@
 
 @BaseClass = VRWeaponId
 [
-	weapon(choices) : "Weapon" : 4 : "Which weapon (Quake VR's weapon ids, WID_* in QC/vr_defs.qc)." =
+	weapon(choices) : "Weapon" : 4 : "Which weapon (Quake VR's weapon ids, Quake/vr/vr_weapon_ids.h)." =
 	[
 		1 : "Grappling hook"
 		2 : "Axe"
@@ -376,7 +376,7 @@ buttons) kills it. It rises when its targetname is triggered." []
 @PointClass = monster_shalrath : "Vore (shalrath)
 
 400 health; throws homing spikes." []
-// Dawn of the Machine's monsters (QC/vr_mg3_*.qc; MG3.md M3-15..18). The infected are stock monsters.
+// Dawn of the Machine's monsters (Quake/game/vr_mg3_*.cpp; MG3.md M3-15..18). The infected are stock monsters.
 @PointClass base(Monster) size(-16 -16 -24, 16 16 40) model({ "path": ":progs/soldier.mdl" }) = monster_army_infected : "Infected grunt (Dawn of the Machine)
 
 30 health, a grunt's shotgun. Killed, he bursts and gets up as a zombie (counted once, as the zombie). Any campaign." []
@@ -559,7 +559,7 @@ A tip for new players, placed by hand: a small CRT screen floating near the play
 about (the same look as the map text boards), shown when he comes within range of it. Once, unless it repeats: shown
 tips are remembered in tips_seen.txt in the game folder (vr_tips_reset shows them all again). Its own origin is the point it is about; if
 its target names another entity, it follows that entity instead, live (its model moves with it). Its
-range, text size and delay default to what the player sets in VR Settings > Tips; the keys here override that for
+range, text size and delay default to what the player sets in Advanced Settings > Tips; the keys here override that for
 this tip. Try one with vr_tips_test <tipname>." [
 	message(string) : "Text" : : "The tip's text. \n starts a new line."
 	distance(float) : "Range (units)" : 0 : "How near the player must come for it to show (0: his own setting)."
@@ -567,7 +567,7 @@ this tip. Try one with vr_tips_test <tipname>." [
 	targetname(target_source) : "Name" : : "Only this tip's name (its name in the remembered-tips list when tipname is unset). Not what it follows (that is target), and nothing finds the tip by it, so it can share a name with a teleport destination or a path."
 	tipname(string) : "Name" : : "Names this tip: its name in the remembered-tips list, and what vr_tips_test takes. Use it when two tips follow the same entity."
 	tip_size(float) : "Text size" : 0 : "Its text size (0: the player's setting). 1 is about 1.5 degrees a character."
-	tip_delay(float) : "Delay (s)" : -1 : "Seconds he must stay near it before it shows: 0 at once, -1 his own setting (VR Settings > Tips). With TRIGGERED: seconds after it was fired."
+	tip_delay(float) : "Delay (s)" : -1 : "Seconds he must stay near it before it shows: 0 at once, -1 his own setting (Advanced Settings > Tips). With TRIGGERED: seconds after it was fired."
 	spawnflags(flags) =
 	[
 		1 : "Show every time" : 0 : "Not remembered: it shows again whenever he comes near. (The map's worldspawn Repeat map tips makes every tip in the map do this.)"
@@ -914,7 +914,7 @@ Like func_illusionary (the player walks through it), but it blocks visibility li
 or fake walls between areas." []
 @PointClass size(-4 -16 -12, 4 16 12) color(80 220 120) = func_vr_worldui : "Menu panel in the world (Quake VR)
 
-A part of one of the VR Settings pages on a screen in the map, as Doom 3's world-space UIs: the menu's own page and
+A part of one of the VR menu's pages on a screen in the map, as Doom 3's world-space UIs: the menu's own page and
 widgets, in the map boards' CRT look and colour. Pointed at from near enough while facing it (on a flat screen the
 middle of the view, an arrow cursor where it meets the panel; in a headset either hand's laser), the attack button
 (flat) or that hand's trigger is the menu's click there instead: rows pick, sliders drag. The game does not pause.
@@ -1003,7 +1003,7 @@ on whatever is below its origin (within 128 units), whatever Rocks and Bricks' o
 	skin(integer) : "Skin" : 0 : "Which of its skins."
 ]
 
-// Official native environment entities (licensed source: QC/COPYING-rerelease.txt).
+// Official native environment entities (licensed source: docs/vr-port/OFFICIAL_QC_SOURCE.md).
 @PointClass base(Targetname) = ambient_generic : "Owned campaign looping ambient sound. noise selects its WAV, volume defaults to 0.5, delay is attenuation (default 3)." [
  noise(string) : "Looping WAV path"
  volume(float) : "Volume" : 0.5

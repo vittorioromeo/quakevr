@@ -124,7 +124,7 @@ constexpr float       grenadeGap     = 0.1f;
 constexpr float       grenadeSpin[5] = {20.f, 140.f, 75.f, 250.f, 310.f};
 constexpr float       grenadeLift[5] = {0.f, -0.06f, 0.04f, -0.03f, 0.05f};
 
-// The rockets lying (make_rounds.py's, nose along its +x): which way each points along the pouch, how far along it each
+// The rockets lying (nose along its +x): which way each points along the pouch, how far along it each
 // lies off the middle (towards its nose: the butt's fins kept off the walls), a little turned.
 constexpr float rocketDir[5]   = {1.f, -1.f, -1.f, 1.f, -1.f};
 constexpr float rocketShift[5] = {0.15f, 0.23f, 0.1f, 0.25f, 0.17f};
@@ -434,7 +434,7 @@ int layoutRockets(bool variant, int left, Item (&out)[most])
         it.gain   = 0.6f + 0.4f * za::clamp((c.z - sh.floor) / 2.5f, 0.f, 1.f);
         it.radius = r;
         it.p0     = glm::vec3{model->mins[0] + r / ds, 0.f, 0.f};
-        // (Its body: the nose's taper, make_rounds.py ROCKET_NOSE_LEN, 1.97 units, within the capsule's rounded end.)
+        // (Its body: the nose's taper, 1.97 units, within the capsule's rounded end.)
         it.p1 = glm::vec3{model->maxs[0] - 1.97f, 0.f, 0.f};
     }
     return n;

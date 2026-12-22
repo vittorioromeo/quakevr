@@ -122,7 +122,7 @@ cvar_t	host_fixedtick_max = {"host_fixedtick_max", "8", CVAR_NONE};
 cvar_t	host_fixedtick_spread = {"host_fixedtick_spread", "1", CVAR_NONE};
 static double host_tickpace; // QVR: the frames' recent length in ticks (host_fixedtick_spread; 0 none yet)
 
-static void Host_AutosaveNow_f (void); // QVR: vr_autosave_now (below, by Host_CheckAutosave)
+static void Host_AutosaveNow_f (void); // QVR: vr_autosave_now (below, by sv_autosave.c's SV_CheckAutosave)
 
 // QVR: host_stall <ms> (Debug menu): this frame sleeps that long, a hitch on demand (host_fixedtick_spread's check)
 static void Host_Stall_f (void)

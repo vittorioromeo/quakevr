@@ -1,4 +1,4 @@
-// vr_drillfx.hpp -- the drill's bit grinding a wall, as the client shows it (drillfx, docs/vr-port/ROUND28.md
+// vr_drillfx.hpp -- the drill's bit grinding a wall, as the client shows it (drillfx, docs/vr-port/archive/ROUND28.md
 // "drillfx"; his words 2026-12-11: "it doesn't seem like there's any friction between the drill and the drilled
 // surface, it looks like holes appear out of nowhere"). The server says a drill's bit grinds a wall (vr_drill.cpp: its
 // weapon flags' QVR_WPNFLAG_DRILL_BORE, the avatars' gun looks for the other players'); here, each client frame, every

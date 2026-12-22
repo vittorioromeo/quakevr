@@ -42,8 +42,8 @@ Options
     Height and Hand Calibration      Body and Equipment      Holster Calibration
   Controls and Comfort
     Locomotion and Controls (VR only)
-    Keyboard, Mouse and Controller (flat only, new)   Ironwail's: Key Setup ..., Always Run, Mouse Speed, Invert Mouse,
-                                                      Mouse Look, Look Strafe, Look Spring, Angle Limits, Controller ...,
+    Keyboard, Mouse and Controller (flat only, new)   Ironwail's: Key Setup ..., Default Speed, Mouse Speed, Invert Mouse,
+                                                      Look Up Limit, Look Down Limit, Controller ...,
                                                       Controller Bindings ...
     Comfort, Teleport and Turning (VR only; its Blood Feedback both)
   Playing

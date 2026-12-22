@@ -2441,7 +2441,7 @@ extern "C" int VR_RenderView()
                          drawnWidth,
                          drawnHeight,
                          shownWidth,
-                         shownHeight);                                           // (vr_gl_probe: Debug > Startup)
+                         shownHeight); // (vr_gl_probe: Debug > Profiling and Memory)
         dynres::testLoad(eye, framebufs.composite.fbo, drawnWidth, drawnHeight); // (vr_dynres_test_load: Debug > Profiling)
         {
             QVR_TRACY_SCOPE(zoneFoveated, "eye: foveated end"); // (profiling builds only: the eye's own steps)

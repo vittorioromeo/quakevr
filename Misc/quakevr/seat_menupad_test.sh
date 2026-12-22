@@ -3,7 +3,7 @@
 # vr_seat_menupad_test): his item 3 of 2026-11-30, headless, fast mode, flatscreen, coop e1m1, maxplayers 4: seat 2's
 # own menu driven by its pad alone: its stick's cursor hovers and selects rows and the corner's shortcut buttons, A
 # operates a switch, a choice, a slider, a link and a shortcut; the d-pad and A too.
-# Pictures: scratch/splitmenu2_menupad.png (seat 2's cursor on a row, then on the VR Settings shortcut).
+# Pictures: scratch/splitmenu2_menupad.png (seat 2's cursor on a row, then on the Options shortcut).
 # Prints the PASS/FAIL lines and "seat_menupad_test: N passed, M failed"; exits 1 on a failure.
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit

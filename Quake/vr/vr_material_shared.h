@@ -1,7 +1,7 @@
 // vr_material_shared.h -- the material property table: what each material (VR_MAT_*, vr_impact_shared.h) is like, one
-// row a material. Shared by the engine (vr_box3d_step.cpp's buoyancy) and the QuakeC (QC/vr_material.qc: VR_Mat_*,
-// read by fire, lightning's conduction, hits and impacts). Only #defines and // comments (FTEQCC's preprocessor reads
-// them as C's). DYNAMIC_SPAWNS.md, "Prerequisites available": add a property here, never a classname list in a system.
+// row a material. The engine's copy (vr_box3d_step.cpp's buoyancy); the game code (Quake/game/vr_material.cpp:
+// VR_Mat_*, read by fire, lightning's conduction, hits and impacts) has the same table as plain numbers: change both.
+// DYNAMIC_SPAWNS.md, "Prerequisites available": add a property here, never a classname list in a system.
 
 #ifndef VR_MATERIAL_SHARED_H
 #define VR_MATERIAL_SHARED_H

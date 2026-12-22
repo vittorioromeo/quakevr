@@ -1,11 +1,11 @@
 // vr_agpose.hpp -- armed humanoids' pose keys (the Pose Studio, stage 2; archive/ROUND22.md, "Pose Studio"): changes
-// laid on top of QC's procedural poses (QC/vr_armedgrunt_pose.qc VR_AGP_Keys), set by hand in the Pose Studio. One key
-// per monster kind (0 the grunt, 1 the enforcer), weapon class, pose and phase: the right target's place and turn (its
-// weapon, or its fist), the left's (its weapon, its free hand, its fist), each elbow's pole and the torso's turn. QC
-// reads them through weapondrawnpose(e, code, 11..18) (the builtin slots are full) and blends them by its pose's
-// weights: the stance's (carry or aim), the run's, the pickup's, a strike's phases (its wind-up, its blow, its follow
-// through). Kept in vr_agrunt_poses (the changes from the shipped keys below, `shipped`); vr_agrunt_pose_dump prints
-// them as code.
+// laid on top of the game code's procedural poses (Quake/game/vr_armedgrunt_pose.cpp), set by hand in the Pose Studio.
+// One key per monster kind (0 the grunt, 1 the enforcer), weapon class, pose and phase: the right target's place and
+// turn (its weapon, or its fist), the left's (its weapon, its free hand, its fist), each elbow's pole and the torso's
+// turn. QC reads them through weapondrawnpose(e, code, 11..18) (the builtin slots are full) and blends them by its
+// pose's weights: the stance's (carry or aim), the run's, the pickup's, a strike's phases (its wind-up, its blow, its
+// follow through). Kept in vr_agrunt_poses (the changes from the shipped keys below, `shipped`); vr_agrunt_pose_dump
+// prints them as code.
 
 #pragma once
 

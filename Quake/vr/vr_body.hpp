@@ -27,7 +27,7 @@ enum Holster : int
     HolsterCount
 };
 
-// QC/vr_defs.qc QVR_HS_*.
+// The game code's QVR_HS_*.
 enum Hotspot : int
 {
     HS_NONE                   = 0,

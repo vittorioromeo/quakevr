@@ -10,9 +10,9 @@
 // would hold more blocks than they allow, is left out of the shaders (its QVR_NO_SSBO_* define, VR_GLLimitDefines) and
 // its buffer not bound, said in the console and gl_startup.log. Never an error for a limit.
 //
-// vr_gl_limits_audit [1] (Debug > Startup's tests; 1: every program's line): every linked program's storage and
-// uniform blocks against the limits in effect (the driver's, or -gllimits'), and the heaviest stages against
-// heaviestBlocks (the table the decisions use); its verdict line "vr_gl_limits_audit: N programs, M over".
+// vr_gl_limits_audit [1] (Debug > Profiling and Memory's tests; 1: every program's line): every linked program's
+// storage and uniform blocks against the limits in effect (the driver's, or -gllimits'), and the heaviest stages
+// against heaviestBlocks (the table the decisions use); its verdict line "vr_gl_limits_audit: N programs, M over".
 
 #include "vr_gllimits.h"
 #include "q_stdinc.h"

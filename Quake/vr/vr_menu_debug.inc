@@ -42,7 +42,7 @@
         command("Calibration Figure: Off", "vr_caldemo off").help("Hides the calibration figure the button above showed."),
         toggle("Voice Notes", vr_notes)
             .help("Raise your off hand to your mouth and hold Y to record a note, with a screenshot and where you are; they go to "
-                  "quakevr/notes. On the flat screen (or any keyboard) hold M (Voice note, Key Bindings). Each note says "
+                  "quakevr/notes. On the flat screen (or any keyboard) hold M (Voice note, Key Setup). Each note says "
                   "whether it came from VR or the flat screen."),
         open("Cheats and Recording", pageIndex(pageDebugCheats))
             .help("God, noclip, the weapons and powerups; a scene set up for footage: saved and loaded, cleaned of gibs, "
@@ -426,7 +426,7 @@ za::Vector<Item> pageDebugViews()
         row(opt::vr_bodytrack_debug_bones),
         command("Print Body Tracking Status", "vr_bodytrack_status"),
         command("Print Seated Status", "vr_seated_status")
-            .help("vr_seated_status: seated play (Options > Height > Seated Play): the lift, your head and the drawn "
+            .help("vr_seated_status: seated play (Height and Hand Calibration > Seated Play): the lift, your head and the drawn "
                   "legs over the floor, the leg tracking's weights (0 seated) and where the holsters and pouches are on "
                   "the body."),
         command("Print Body Tracking Stats", "vr_bodytrack_stats")
@@ -485,7 +485,7 @@ za::Vector<Item> pageDebugViews()
             .help("vr_flashlight_home: the flashlight back on the belt at once, from a hand, a gun or the head (the light "
                   "stays as it was)."),
         command("Flashlight Cord Info", "vr_flashlight_cord_info")
-            .help("vr_flashlight_cord_info: in the console, the cord's last frame (Body > Flashlight > Cord): its "
+            .help("vr_flashlight_cord_info: in the console, the cord's last frame (Flashlight > Cord): its "
                   "length, its rings and triangles, a chain's links."),
         command("Flashlight Beam Cost", "vr_flashlight_beam_cost")
             .help("vr_flashlight_beam_cost: in the console, what shaping the visible beams in the air cost since the last "
@@ -994,7 +994,7 @@ za::Vector<Item> pageDebugProfiling()
         command("Game Code Info", "vr_qc_cpp_info")
             .help("vr_qc_cpp_info: the game code (Quake/game, the C++ converted from QuakeC: docs/vr-port/QC_TO_CPP.md) "
                   "is built into the engine and runs every server call; prints its flavour (tests or release), the "
-                  "built-in image's CRC and whether it runs (a mod's own progs.dat runs in the interpreter instead)."),
+                  "built-in image's CRC and whether it runs (a mod that needs its own progs.dat is refused)."),
         command("Add 3 Big Test Lights", "vr_test_dlights 3")
             .help("vr_test_dlights 3: three lasting dynamic lights as big as an explosion's (radius 350), in a row 160 units "
                   "ahead: the cost of big lights on a still scene (vr_test_dlights <count> <radius> <distance>; 0 removes "
@@ -1629,9 +1629,8 @@ za::Vector<Item> pageDebugProfiling()
                   "uninstall (Android only)."),
         header("Diagnostics"),
         command("Game Code and Folders", "vr_gamecode")
-            .help("vr_gamecode: the folders the game reads from (its base dirs, game dirs and search path) and where its "
-                  "game code (progs.dat) comes from: this build's, an older build's quakevr folder or not Quake VR's "
-                  "(then weapons are only props). Said at each start too; a player's console dump has it."),
+            .help("vr_gamecode: the folders the game reads from (its base dirs, game dirs and search path) and its "
+                  "game code, which is built into the game itself. Said at each start too; a player's console dump has it."),
         command("Preview: Game Data Missing Notice", "vr_gamedata_notice 1")
             .help("vr_gamedata_notice 1: shows the warning a broken install gets (no quakevr folder with Quake VR's game "
                   "code in any base dir: the menus' status box, and a centre print once in the game); 0 ends the "
@@ -1639,7 +1638,7 @@ za::Vector<Item> pageDebugProfiling()
         row(opt::vr_diagnostics),
         command("Run Logs Status", "vr_logs_status")
             .help("vr_logs_status: this run's logs folder (quakevr/logs/<date>_<time>, every run, the last 5 kept) and its "
-                  "OpenXR debug messages so far. bugreport zips them (Options > Create Bug Report)."),
+                  "OpenXR debug messages so far. bugreport zips them (Headset > Create Bug Report)."),
         command("Diagnostics Status", "vr_diagnostics_status")
             .help("vr_diagnostics_status: whether this run is in diagnostics mode, its folder and the messages so far."),
         row(opt::vr_diagnostics_xr_validation),
@@ -1661,8 +1660,8 @@ za::Vector<Item> pageDebugReports()
     return {
         header("Arm-Swing Sprint"),
         command("Arm-Swing Sprint: Live Readout On / Off", "toggle vr_debug_armrun")
-            .help("toggle vr_debug_armrun: the arm-swing sprint's detector floating below your eyes while you play (Options > "
-                  "Locomotion, Arm-Swing Sprint): sprinting, watching or paused (and why: reloading, climbing...), the "
+            .help("toggle vr_debug_armrun: the arm-swing sprint's detector floating below your eyes while you play (Movement > "
+                  "Locomotion > Arm-Swing Sprint): sprinting, watching or paused (and why: reloading, climbing...), the "
                   "speed between the walk and the run, the good pumps in a row, the hands' correlation (in turn: near -1), "
                   "and the last pump's time, travel, top speed and forward share, good or why not."),
         command("Arm-Swing Sprint Report", "vr_armrun_report")
@@ -2058,7 +2057,7 @@ za::Vector<Item> pageDebugReports()
             .help("Prints whether Hipnotic and Rogue are available, missing or incomplete/corrupt. Both are optional for the Quake campaign."),
         command("Headset", "vr_status").help("vr_status: the backend, the eyes' sizes, the hidden area, the head's and hands' poses."),
         command("OpenXR Runtime Choice", "vr_xr_runtime_explain")
-            .help("vr_xr_runtime_explain: what Options > Headset > OpenXR Runtime chooses now and why: the runtimes installed and running, the order they are tried in, the OpenXR API layers installed and the other programs' DLLs in the game (overlays). Each VR start is logged in qvr_openxr.txt in the game folder (quakevr): what was tried, what the loader loaded, what failed."),
+            .help("vr_xr_runtime_explain: what Headset > OpenXR Runtime chooses now and why: the runtimes installed and running, the order they are tried in, the OpenXR API layers installed and the other programs' DLLs in the game (overlays). Each VR start is logged in qvr_openxr.txt in the game folder (quakevr): what was tried, what the loader loaded, what failed."),
         command("Player", "vr_dumpplayer")
             .help("vr_dumpplayer [client]: a player's VR fields in the game (hands, weapons, hotspots)."),
         command("Models Check", "vr_model_check 1")
@@ -2082,7 +2081,7 @@ za::Vector<Item> pageDebugReports()
             .help("vr_body_pitch_test: the under water lean's states through its ease (dry, half under, under, by a "
                   "ledge, holding on, on the bottom, off, out again, bobbing), each smooth: N passed, M failed."),
         command("Torch Lights", "vr_torch_lights_list")
-            .help("vr_torch_lights_list: the torches' and flames' lights lit now (Rendering > Torch Lights): each one's "
+            .help("vr_torch_lights_list: the torches' and flames' lights lit now (Graphics > Lights > Torch Lights): each one's "
                   "entity (a map's static one or a live one, such as the toolgun's Fire tab's), where, how far it reaches."),
         command("Flame Wobble", "vr_flame_wobble_info")
             .help("vr_flame_wobble_info: the hands' speeds, the flames swinging now (their lean and the most since the "
@@ -2093,8 +2092,8 @@ za::Vector<Item> pageDebugReports()
                   "under the open sky bend with it, the others stand, one carried under a roof eases upright. About 20 "
                   "seconds; ends on its own line."),
         command("Chainsaw Cord Hint", "vr_chainsaw_cord_info")
-            .help("vr_chainsaw_cord_info: whether you have pulled a chainsaw's cord yet (Combat > Enemy Weapons > "
-                  "Chainsaw Engine > Cord Hint), the handle's dangle now and the most since the last time. "
+            .help("vr_chainsaw_cord_info: whether you have pulled a chainsaw's cord yet (Debug > Tunables: "
+                  "Cord Hint), the handle's dangle now and the most since the last time. "
                   "vr_chainsaw_cord_pulled 0|1 sets it, as a pull does."),
         command("Bullet Time Now", "vr_bullettime").help("vr_bullettime: starts or stops bullet time, as the gadget's button."),
         command("Bullet Time Meter", "vr_bullettime_meter")
@@ -2174,7 +2173,7 @@ za::Vector<Item> pageDebugReports()
         command("Active Ragdolls", "vr_ragdoll_active_list")
             .help("vr_ragdoll_active_list: each active ragdoll (vr_ragdoll_active): how long driven, its legs', torso's, arms' and head's strength, its pelvis pin, what its death does (stumbled, a hand on the wound, crawling); and the drive's cost a frame."),
         command("Ragdoll Goals: Measures", "vr_raggoals_stats")
-            .help("vr_raggoals_stats: an aiming ragdoll's measures since the last reset, each way (Ragfire: As Goals off and on): its torso's, gun arm's and head's jitter, each goal's share of frames reached or blocked and its time to reach, the solve's cost a frame (RAGDOLL_GOALS.md). Set vr_debug_ragdoll 2 for each goal's line every frame."),
+            .help("vr_raggoals_stats: an aiming ragdoll's measures since the last reset, each way (vr_raggoals 0 and 1): its torso's, gun arm's and head's jitter, each goal's share of frames reached or blocked and its time to reach, the solve's cost a frame (RAGDOLL_GOALS.md). Set vr_debug_ragdoll 2 for each goal's line every frame."),
         command("Ragdoll Goals: On", "vr_raggoals 1")
             .help("vr_raggoals 1 (the default): an armed ragdoll firing while down aims by goals: its gun at you a bit above its shoulder in 0.75 s, its torso turned to you in 1 s, its head facing you in 0.1 s (Debug > Tunables, \"Ragfire Goals\")."),
         command("Ragdoll Goals: Off (Old Drives)", "vr_raggoals 0")
@@ -2184,7 +2183,7 @@ za::Vector<Item> pageDebugReports()
         command("Aim at the Nearest Ragdoll's Arm", "vr_ragdoll_aim arm")
             .help("vr_ragdoll_aim <part> [units]: turns your view (the flat crosshair) at the middle of the nearest ragdoll's part named so (arm, forearm, thigh, shin, head, chest), standing you that far from it first if given; then H grabs it (flatgrablimb_test.sh)."),
         command("Strike Holding Hands", "vr_ragdoll_env_hit")
-            .help("vr_ragdoll_env_hit [speed]: each dying monster's hand holding on to a wall or a ledge struck as a shot strikes it: it lets go (Gibs and Corpses > Ragdoll Settings > Grab Ledges)."),
+            .help("vr_ragdoll_env_hit [speed]: each dying monster's hand holding on to a wall or a ledge struck as a shot strikes it: it lets go (Debug > Tunables: Grab Ledges)."),
         command("Test: Knock Hands Off a Ledge", "vr_ledgebreak_test a")
             .help("vr_ledgebreak_test <a|b|c|d>: the next monster hanging from a ledge by both hands (knock one off a lip first) is shot in its body (it holds on), on its left hand (that one lets go), then your feet are put on its right hand (it falls); b: an axe blow and a nail, c: a blast, d: one hand is enough. PASS/FAIL lines in the console (ledgebreak_test.sh; Ragdoll Tool > Shove > Ledge rows)."),
         command("Hit the Nearest Monster: Leg", "vr_test_hit 4")
@@ -2478,14 +2477,14 @@ za::Vector<Item> pageDebugReports()
             .help("vr_mp_sync_report: each player's voice, force grab, slide and gun smoke as this client has them (yours "
                   "from your settings and the server's stats, the others' from their avatars): compare two games' consoles."),
         command("Network: Player Preferences", "vr_mp_prefs")
-            .help("vr_mp_prefs: your per-player preferences (grip, reload and holster modes, gun angles...) that differ "
+            .help("vr_mp_prefs: your per-player preferences (grip and reload modes, gun angles...) that differ "
                   "from the defaults and, hosting, each player's as the server judges him by (those unlike the server's own)."),
         cycle("Network: Net HUD", vr_net_hud, {{0.f, "Off"}, {1.f, "Ping, Loss"}, {2.f, "And Bytes"}})
             .help("vr_net_hud: while joined to a remote server, the top right shows your ping (your moves' round trip), "
                   "the server's datagrams lost and your walk's corrections a second; And Bytes adds the bytes each way and "
                   "the reliable resends."),
         command("Network: Server Browser", "menu_servers")
-            .help("menu_servers: the server browser (Multiplayer > Join Game > Server Browser): your favourite servers, the "
+            .help("menu_servers: the server browser (Multiplayer > Join a Game > Server Browser): your favourite servers, the "
                   "ones you joined last and the LAN's, with their players and pings."),
         command("Network: Edicts in Use", "vr_mp_edicts")
             .help("vr_mp_edicts: hosting, the edicts in use and the commonest classnames: what piles up in a long game."),
@@ -3307,7 +3306,7 @@ za::Vector<Item> pageDebugTools()
         command("Menu Layout Test", "vr_menu_layout_test")
             .help("vr_menu_layout_test: the sidebar at the panel's left edge with OBS and Recording after Relighting, the zoom buttons over the version box, the bindings in their box in the bottom left corner, the logo at the right edge, nothing overlapping; the main menu, then Options. Prints its verdict line."),
         command("Menu Stops Walking Test", "vr_menu_stop_test")
-            .help("vr_menu_stop_test: on e1m1, +forward walks; the VR Settings opened over the running game (live preview): no movement button held, the move 0, he comes to rest; closed, nothing resumes. Plays e1m1. Prints a verdict."),
+            .help("vr_menu_stop_test: on e1m1, +forward walks; Options opened over the running game (live preview): no movement button held, the move 0, he comes to rest; closed, nothing resumes. Plays e1m1. Prints a verdict."),
         command("Continue Rows Test", "vr_continue_rows_test")
             .help("vr_continue_rows_test: Continue on Select Campaign's and Download Maps' rows -- none without an autosave; a Hard / Classic / Glass cannon run saved: Quake's row gets \"Continue (just now): <run>\" (a map package's fixture save too), pressing it loads the save with its run's choices; its files removed afterwards. Plays e1m1. Prints a verdict."),
         command("List Continue Rows", "vr_continue_rows")
@@ -3457,9 +3456,9 @@ za::Vector<Item> pageDebugTools()
             .help("impulse 190: Quad Damage on (an hour) or off; vr_powerup_info: its look (Body > Quad Damage Look), the glow on your "
                   "hands and body and its lights last frame (console)."),
         command("Pentagram On You", "impulse 191; vr_powerup_info")
-            .help("impulse 191: the pentagram of protection on (an hour) or off: its red glow (Body > Pentagram Glow); vr_powerup_info as above."),
+            .help("impulse 191: the pentagram of protection on (an hour) or off: its red glow (Debug > Tunables: Pentagram Glow); vr_powerup_info as above."),
         command("Biosuit On You", "impulse 193; vr_powerup_info")
-            .help("impulse 193: the biosuit on (an hour) or off: its green glow (Body > Biosuit Glow); vr_powerup_info as above. "
+            .help("impulse 193: the biosuit on (an hour) or off: its green glow (Debug > Tunables: Biosuit Glow); vr_powerup_info as above. "
                   "With more than one power-up the glows take turns."),
         command("Electrified Water", "vr_shock_test 1")
             .help("vr_shock_test 1 [radius] [seconds]: arcs on the water below the point 128 units ahead."),

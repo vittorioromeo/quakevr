@@ -206,7 +206,7 @@ constexpr Ruleset rulesets[] = {
      {},
      names(adMadeFor),
      names(adKeptOurs)},
-    // Copper's (DWELL.md 5.2, P1b): its code is in the progs (QC/copper, cu_<name>), so it is detected with no data
+    // Copper's (DWELL.md 5.2, P1b): its code is in the game code (Quake/game/copper, cu_<name>), so it is detected with no data
     // mounted; Dwell's campaign and packages made for Copper or Dwell play by it too. None of its classnames spawns
     // outside its rules.
     {qvr::rules::COPPER,

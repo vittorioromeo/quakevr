@@ -447,7 +447,7 @@ void setupBindings()
         return;
     }
     M_Menu_Keys_At("vr_flat_key_lean_left"); // (the flat keys' first row: their group)
-    Con_DPrintf("bindpanel: Setup Bindings: Options > Controls, flat keys\n");
+    Con_DPrintf("bindpanel: Setup Bindings: Key Setup, flat keys\n");
 }
 
 bindsetup::Model headsetModel()
@@ -505,7 +505,7 @@ void setupHeadsetBindings()
         Con_DPrintf("bindpanel: Setup Bindings: the VR controllers' binding screen\n");
         return;
     }
-    VR_BindSetup_Open(); // (as VR Settings > Controls > Controller Bindings: no controller model, Options > Controls)
+    VR_BindSetup_Open(); // (as Options > Locomotion and Controls > Controller Bindings: no controller model, Key Setup)
     Con_DPrintf("bindpanel: Setup Bindings: VR_BindSetup_Open\n");
 }
 

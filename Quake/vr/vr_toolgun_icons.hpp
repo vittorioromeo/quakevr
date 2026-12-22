@@ -45,7 +45,7 @@ bool drawMesh(const za::Vector<glm::vec3>& verts,
               int                          height,
               gfx::Picture&                picture,
               Framing&                     framing);
-// The last drawMesh's size: its triangles and picture (vr_flatholster_dump).
+// The last drawMesh's size: its triangles and picture.
 struct MeshStats
 {
     int triangles{0};

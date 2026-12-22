@@ -127,7 +127,7 @@ Why each "?":
 
 ## Considered and left out
 
-- `vr_climb`, `vr_forcegrab_mode`, `vr_menu_pickup_mode` (item pickup), `vr_holster_mode`, `vr_2h_mode`: VR
+- `vr_forcegrab_mode`, `vr_menu_pickup_mode` (item pickup), `vr_2h_mode`: VR
   interaction, the same at every level.
 - `vr_hull_width`, `vr_hull_hit_head`, `vr_crouch_sight`, `vr_prone`: the VR body (Quake's 32-unit hull is too wide
   for a room-scale body).

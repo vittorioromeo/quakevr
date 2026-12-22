@@ -1,4 +1,4 @@
-# vrstart_lake_moon: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". waterlook (ROUND28.md): the
+# vrstart_lake_moon: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". waterlook (archive/ROUND28.md): the
 # terrace's west side, the moon's light on the lake.
 title Hub: the moon on the lake, from the terrace
 map vrstart

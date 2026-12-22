@@ -1,4 +1,4 @@
-// vr_arenacards.hpp -- the Survival Arena's perk cards (QC/vr_arena_perks.qc): a boss wave's clear offers the player
+// vr_arenacards.hpp -- the Survival Arena's perk cards (Quake/game/vr_arena_perks.cpp): a boss wave's clear offers the player
 // his choice of perks, shown as a row of cards on a panel floating in front of him. The panel is placed in front of
 // the head when the offer comes (and again when he comes back from a menu, or after looking away from it for a
 // second), then stays where it is in the world. Either hand's laser lights a card; its trigger picks it (as do the

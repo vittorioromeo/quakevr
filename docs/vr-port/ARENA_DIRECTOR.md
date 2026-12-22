@@ -254,8 +254,7 @@ early waves don't scale.
   the director is handed to QC exactly like a preset's wave (`VR_ARENA_PresetPlan` reads its entries through
   `arenawavesfield`), so QC gains no new planning code and the presets' path gets reused. QC passes in what only it
   knows: which rows this game has (`VR_ARENA_GunOk`, once per run) and the player's health, armour and pace for the
-  reactive supply. Why not QC: the QC's globals are near the id format's limit (`vr_arena_supply.qc` notes it), and
-  a pick evaluates about 300 combos.
+  reactive supply. Why not in the game code: a pick evaluates about 300 combos.
 - **Reproducibility**: every roll comes from the wave's stream (`VR_ARENA_SeedWaves(w)`, a salt per purpose: plan,
   theme, upgrades). The director's memory (seen, offered guns, carry, themes) depends only on the seed and the plans,
   not on the player, so it can be **rebuilt by replanning waves 1..w-1** (a load, a restart) instead of being saved.
@@ -269,7 +268,7 @@ early waves don't scale.
   Under director 1 they need budget variants: the threat within ±1 foe of the curve, the shares respected, the
   guarantee firing, the same seed giving the same plans.
 - **Debug menu**: an "Arena Director" page with this wave's budget, theme, spend by role, carry and the guarantee's
-  state; buttons to force a theme, reroll the next wave, and reload the data file (`arenadirector_reload`).
+  state; buttons to force a theme, reroll the next wave, and reload the data file (`vr_arena_director_reload`).
 
 ## 9. The data file
 
@@ -285,7 +284,7 @@ theme siege  { from "6" weight "1" name "Ranged Siege" bias "ranged:2.5 far:2 me
 supply quad  { cost "20" from "8" kind "power" max "1" gap "3" }
 ```
 
-It's read at map start and on `arenadirector_reload`. A bad line is reported on the console and skipped, as preset
+It's read at map start and on `vr_arena_director_reload`. A bad line is reported on the console and skipped, as preset
 entries are.
 
 ## 10. Player supplies (separate budget)

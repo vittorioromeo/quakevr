@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import game_types_strict  # noqa: E402
 
 TREE = game_types_strict.TREE
-VS = game_types_strict.VS
+CWD = game_types_strict.CWD
 GAME = os.path.join(TREE, 'Quake', 'game')
 ACC = {'game::Ent': '.ofs ()', 'game::Str': '.id ()', 'game::Fn': '.num ()'}
 DIAG = re.compile(r'^(.*?)\((\d+),(\d+)\):?((?:\{\d+:\d+-\d+:\d+\})*):? error: (.*)$')
@@ -46,16 +46,16 @@ GLOBALS = member_types('game_globals.h', 'qglobals')
 
 
 def compile_errors(path):
-    cmd = game_types_strict.clang_cmd() + ['/DQVR_GAME_TYPES_STRICT', '/clang:-fdiagnostics-print-source-range-info',
-                                           path]
-    r = subprocess.run(cmd, cwd=VS, capture_output=True, text=True, errors='replace')
+    cmd = game_types_strict.clang_cmd(path) + ['/DQVR_GAME_TYPES_STRICT', '/clang:-fdiagnostics-print-source-range-info',
+                                               path]
+    r = subprocess.run(cmd, cwd=CWD, capture_output=True, text=True, errors='replace')
     out = []
     base = os.path.normcase(os.path.abspath(path))
     for l in (r.stdout + r.stderr).split('\n'):
         m = DIAG.match(l.strip())
         if not m:
             continue
-        if os.path.normcase(os.path.abspath(os.path.join(VS, m.group(1)))) != base:
+        if os.path.normcase(os.path.abspath(os.path.join(CWD, m.group(1)))) != base:
             out.append((None, 0, 0, [], m.group(5)))
             continue
         ranges = [tuple(int(x) for x in g) for g in RANGE.findall(m.group(4))]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# make_burn_sounds.py -- the sounds of burning grass, hanging moss and cobwebs (vr_burnfx.cpp; docs/vr-port/ROUND28.md,
+# make_burn_sounds.py -- the sounds of burning grass, hanging moss and cobwebs (vr_burnfx.cpp; docs/vr-port/archive/ROUND28.md,
 # "burnfx"; his words 2026-12-12: "it would be nice to have like a burning sound"), synthesised from noise (no
 # recordings: nothing to credit), into quakevr/sound/vr/ (22050 Hz, mono, 16-bit PCM):
 #   burn_loop.wav    a small fire in dry stalks, 3 s, looped (a cue point): many cracks of every size (clicks of noise,

@@ -1,6 +1,6 @@
-// vr_spawnspread_test.cpp -- spawnspread (docs/vr-port/ROUND28.md): players arriving where another stands. With three
-// or four seats `changelevel vrstart` left all but one dead on arrival: the hub has one start and no coop ones, the old
-// search for a place beside it ran out after one, and the third player arrived in the first (both telefragged).
+// vr_spawnspread_test.cpp -- spawnspread (docs/vr-port/archive/ROUND28.md): players arriving where another stands. With
+// three or four seats `changelevel vrstart` left all but one dead on arrival: the hub has one start and no coop ones,
+// the old search for a place beside it ran out after one, and the third player arrived in the first (both telefragged).
 //
 // vr_spawn_spread_test <seats 1-4> [desk]: run right before `map vrspawntest` in a local coop game (maxplayers 4);
 // seats 2-4 join by mock pads, one after another, each onto a start another stands in (desk: seat 2 is the flat seat

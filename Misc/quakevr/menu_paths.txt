@@ -474,6 +474,8 @@ vr_shootlights|1|World|Shootable Lights|Advanced Settings > World > Shootable Li
 vr_gore_preset|1|Gore|Gore Preset|Advanced Settings > Gore > Gore Preset
 vr_gore|1|Gore|Gore|Advanced Settings > Gore > Gore
 vr_blood_amount|1|Gore|Blood Amount|Advanced Settings > Gore > Blood Amount
+vr_blood_speed|1|Gore|Blood Speed|Advanced Settings > Gore > Blood Speed
+vr_blood_size|1|Gore|Blood Size|Advanced Settings > Gore > Blood Size
 vr_gore_sound|1|Gore|Gore Volume|Advanced Settings > Gore > Gore Volume
 vr_gore_sound_choke|1|Gore|Gore Sounds: Chokes|Advanced Settings > Gore > Gore Sounds: Chokes
 vr_gore_sound_drips|2|Gore|Gore Sounds: Drips Heard|Advanced Settings > Gore > Gore Sounds: Drips Heard
@@ -1644,7 +1646,7 @@ vr_slide_legs|1|Locomotion|Slide Legs Follow Slide|Advanced Settings > Movement 
 vr_slide_camera|1|Locomotion|Slide View|Advanced Settings > Movement > Locomotion > Slide View
 vr_slide_camera_time|1|Locomotion|Slide View Time|Advanced Settings > Movement > Locomotion > Slide View Time
 vr_walljump|1|Locomotion|Wall Jumps|Advanced Settings > Movement > Locomotion > Wall Jumps
-|1|Locomotion|Flat Keys (Options > Controls)|Advanced Settings > Movement > Locomotion > Flat Keys (Options > Controls)
+|1|Locomotion|Flat Keys (Key Setup)|Advanced Settings > Movement > Locomotion > Flat Keys (Key Setup)
 |1|Locomotion|Reset Flat Keys|Advanced Settings > Movement > Locomotion > Reset Flat Keys
 freelook|1|Locomotion|Mouse Look|Advanced Settings > Movement > Locomotion > Mouse Look
 lookstrafe|1|Locomotion|Look Strafe|Advanced Settings > Movement > Locomotion > Look Strafe
@@ -3378,6 +3380,12 @@ vr_physsound_body_min_speed|2|Tunables|Quietest Body Knock|Advanced Settings > D
 vr_physsound_scrape|2|Tunables|Scrapes|Advanced Settings > Debug > Tunables > Scrapes
 vr_physsound_scrape_min|2|Tunables|Quietest Scrape|Advanced Settings > Debug > Tunables > Quietest Scrape
 vr_physsound_scrape_full|2|Tunables|Loudest Scrape From|Advanced Settings > Debug > Tunables > Loudest Scrape From
+vr_physsound_strain|2|Tunables|Rope Creak|Advanced Settings > Debug > Tunables > Rope Creak
+vr_physsound_strain_catch|2|Tunables|Rope Creak: Hardest Catch|Advanced Settings > Debug > Tunables > Rope Creak: Hardest Catch
+vr_physsound_strain_from|2|Tunables|Rope Creak: Least Swing|Advanced Settings > Debug > Tunables > Rope Creak: Least Swing
+vr_physsound_strain_full|2|Tunables|Rope Creak: Hardest Swing|Advanced Settings > Debug > Tunables > Rope Creak: Hardest Swing
+vr_swim_sound_min|2|Tunables|Quietest Swim Stroke|Advanced Settings > Debug > Tunables > Quietest Swim Stroke
+vr_swim_sound_floor|2|Tunables|Slow Swim Stroke Volume|Advanced Settings > Debug > Tunables > Slow Swim Stroke Volume
 vr_held_collide_max|2|Tunables|Collide Give|Advanced Settings > Debug > Tunables > Collide Give
 vr_held_collide_wall_max|2|Tunables|Wall Give|Advanced Settings > Debug > Tunables > Wall Give
 vr_held_fit_gap|2|Tunables|Fit Gap|Advanced Settings > Debug > Tunables > Fit Gap
@@ -4621,6 +4629,8 @@ vr_stealth_torch|2|Tunables|Torches Seen At|Advanced Settings > Debug > Tunables
 vr_stealth_corpses|2|Tunables|Bodies Seen At|Advanced Settings > Debug > Tunables > Bodies Seen At
 vr_arena_cards_distance|2|Tunables|Perk Cards Distance|Advanced Settings > Debug > Tunables > Perk Cards Distance
 vr_arena_cards_width|2|Tunables|Perk Cards Width|Advanced Settings > Debug > Tunables > Perk Cards Width
+vr_arena_coop_foes|2|Tunables|Co-op: Foes per Player|Advanced Settings > Debug > Tunables > Co-op: Foes per Player
+vr_arena_coop_supplies|2|Tunables|Co-op: Supplies per Player|Advanced Settings > Debug > Tunables > Co-op: Supplies per Player
 vr_throw_2h_damage|2|Tunables|Two-Hand Throws|Advanced Settings > Debug > Tunables > Two-Hand Throws
 vr_dmg_super_shotgun|2|Tunables|Double Shotgun|Advanced Settings > Debug > Tunables > Double Shotgun
 vr_dmg_nailpistol|2|Tunables|Nail Pistol|Advanced Settings > Debug > Tunables > Nail Pistol
@@ -6963,6 +6973,11 @@ vr_gore_gib_ribbon_stain_gap|2|Tunables|Gib Flight Stain Interval|Advanced Setti
 vr_gore_mist_haze_life|2|Tunables|Haze Lifetime|Advanced Settings > Debug > Tunables > Haze Lifetime
 vr_gore_mist_haze_size|2|Tunables|Haze Puff Size|Advanced Settings > Debug > Tunables > Haze Puff Size
 vr_gore_mist_haze_drops|2|Tunables|Mist Micro-Droplets|Advanced Settings > Debug > Tunables > Mist Micro-Droplets
+vr_gore_mist_blast_size|2|Tunables|Blast Mist Size|Advanced Settings > Debug > Tunables > Blast Mist Size
+vr_gore_mist_blast_life|2|Tunables|Blast Mist Lifetime|Advanced Settings > Debug > Tunables > Blast Mist Lifetime
+vr_gore_direct_dents|2|Tunables|Direct Hit Dents|Advanced Settings > Debug > Tunables > Direct Hit Dents
+vr_gore_direct_limbs|2|Tunables|Direct Hit Limb Chance|Advanced Settings > Debug > Tunables > Direct Hit Limb Chance
+vr_gore_saw_gib_time|2|Tunables|Sawn Corpse Gib Time|Advanced Settings > Debug > Tunables > Sawn Corpse Gib Time
 |2|Tunables|Reset This Page|Advanced Settings > Debug > Tunables > Reset This Page
 @page|2|Debug - Cheats and Recording||Advanced Settings > Debug > Cheats and Recording
 |2|Debug - Cheats and Recording|God Mode|Advanced Settings > Debug > Cheats and Recording > God Mode
@@ -7763,6 +7778,7 @@ vr_debug_screen_offhand|2|Debug - Reports|Off Hand's Ammo Screen|Advanced Settin
 |2|Debug - Reports|Network: Entities Sent|Advanced Settings > Debug > Reports > Network: Entities Sent
 |2|Debug - Reports|Server Rules|Advanced Settings > Debug > Reports > Server Rules
 |2|Debug - Reports|Server Rules: Self-Test|Advanced Settings > Debug > Reports > Server Rules: Self-Test
+|2|Debug - Reports|Server Text: Self-Test|Advanced Settings > Debug > Reports > Server Text: Self-Test
 |2|Debug - Reports|Network: Control Reply Budget|Advanced Settings > Debug > Reports > Network: Control Reply Budget
 |2|Debug - Reports|Network: Players Seen|Advanced Settings > Debug > Reports > Network: Players Seen
 |2|Debug - Reports|Network: Map Check Hashes|Advanced Settings > Debug > Reports > Network: Map Check Hashes

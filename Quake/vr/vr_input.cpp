@@ -2287,7 +2287,7 @@ struct ButtonSwapCase
     int   hand;
     bool HandInput::* button;
     int               key;   // the key the game must hold (the only one of the face buttons' and stick clicks')
-    bool              jumps; // in_jump held (ABUTTON +jump)
+    bool              jumps; // the jump button held (ABUTTON +jump)
     int reload; // the hand whose flick is held (XBUTTON +flickreloadleft, RTHUMB +flickreloadright: the hand pressed), -1 none
     bool        flip; // the setting flipped while held
     const char* what;
@@ -3228,7 +3228,7 @@ extern "C" void VR_SpeedPressed()
     }
 }
 
-// The speed button's state for every run-or-walk choice: held (in_speed's), or with vr_sprint_toggle its switch.
+// The speed button's state for every run-or-walk choice: held, or with vr_sprint_toggle its switch.
 extern "C" int VR_SpeedButton(int held)
 {
     return vr_sprint_toggle.value != 0.f ? sprintToggle().on : held != 0;

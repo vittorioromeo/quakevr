@@ -295,7 +295,7 @@ static const char *GL_AliasPlainDefinesV (int keep, int variant)
 =============
 GL_AliasLeanDefines -- QVR (questspikes3)
 
-The world's models' lean form (glprogs.alias_lean, vr_gl_alias_lean): every plain-form feature compiled out whatever
+The world's models' lean form (glprogs.alias_lean): every plain-form feature compiled out whatever
 vr_gl_alias_plain_mask says, but the glows and the wounds (the coarse masks' one fetch); no sheen; the elite marker
 kept (vr_glsl_alias.h QVR_ALIAS_LEAN). Its own light per pixel (the ambient cube; no bumps, no dynamic occlusion);
 ALIASVAR_LEANVLIGHT (vr_models_lean 2, a probe): worked out at the vertices (QVR_APLAIN_VLIGHT).

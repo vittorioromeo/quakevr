@@ -387,11 +387,11 @@ struct BodyPreview
     toolgun::icons::Framing framing;
     bool                    ok{false};
     int                     frame{-1}; // host_framecount it was made in
-    int                     made{0};   // (vr_flatholster_dump)
-    int                     kept{0};   // frames it was kept as made (the body moved under keepPixels)
-    float     moved{0.f}; // (vr_flatholster_dump) the last frame's most movement from the drawn body, picture pixels
-    glm::vec3 level{0.f}; // the view's level direction it was drawn from
-    za::Vector<glm::vec3> drawnVerts; // (pcperf: the body's vertices as the picture shows them; keepPixels)
+    int                     made{0};
+    int                     kept{0};    // frames it was kept as made (the body moved under keepPixels)
+    float                   moved{0.f}; // the last frame's most movement from the drawn body, picture pixels
+    glm::vec3               level{0.f}; // the view's level direction it was drawn from
+    za::Vector<glm::vec3>   drawnVerts; // (pcperf: the body's vertices as the picture shows them; keepPixels)
 };
 // split20: each seat's (seat::Part::HolsterBody): each seat's holster menu shows its own body
 [[nodiscard]] BodyPreview& bodyPreview()
@@ -1830,7 +1830,7 @@ void testStep()
             if (test.frames >= 30)
             {
                 result(c.hand[1] == WID_SHOTGUN && c.hand[0] == WID_NAILGUN, "2, 4 and the wheel's cycle change nothing");
-                Cbuf_AddText("impulse 47\n"); // H (vr_flat_key_drop's impulse)
+                Cbuf_AddText("impulse 47\n"); // the drop
                 next();
             }
             break;

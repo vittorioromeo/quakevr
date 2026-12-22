@@ -663,7 +663,7 @@ extern "C" void VR_ProgCacheCounts(int* hits, int* misses)
     *misses = progCache.misses;
 }
 
-// vr_program_cache_clear (Debug > Startup): every driver's pack removed; the next start compiles every program.
+// vr_program_cache_clear (Debug > Profiling and Memory): every driver's pack removed; the next start compiles every program.
 extern "C" void VR_ProgCacheClear_f(void)
 {
     progCache.writing.wait();

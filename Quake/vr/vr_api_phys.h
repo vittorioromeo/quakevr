@@ -92,7 +92,7 @@ extern "C"
     float VR_FlatCrouchSwim(
         void); // CL_BaseMove: flat play's crouch keys held in water swim down too (vr_flat_crouch_swim; vr_flatplay.cpp): 1, else 0
     int VR_FlatKeyOwned(int key); // Key_Event: a key flatscreen play reads itself (vr_flatmove.cpp): its bind does not run while the mode runs
-// The flat keys (vr_flat_key_*; vr_flatmove.cpp), Options > Controls' "Quake VR (flat screen)" group (menu.c): index i
+// The flat keys (vr_flat_key_*; vr_flatmove.cpp), Key Setup's "Quake VR (flat screen)" group (menu.c): index i
 // in the menu's order, each with VR_FLATKEY_SLOTS keys (slot 0, 1). Get: a slot's key (-1 none); Set: a slot's key, -1
 // clears it (the slots stay packed); For: the flat key on `key` other than `skip` (-1 none).
 #define VR_FLATKEY_SLOTS \
@@ -112,8 +112,8 @@ extern "C"
                       int down); // IN_JoyKeyEvent: the key a gamepad button sends (in a menu A: the left mouse button
                                  // while the cursor shows, its release too; -1 none); the d-pad hides the cursor
     void VR_MenuPadHide(void);   // the mouse moved or a key was pressed in a menu: the gamepad cursor hidden
-    void M_Menu_Keys_At(const char* row); // menu.c: Options > Controls with the cursor on a row (a command, a name, a
-                                          // vr_flat_key_* cvar): the VR menu's Flat Keys button
+    void M_Menu_Keys_At(const char* row);    // menu.c: Key Setup with the cursor on a row (a command, a name, a
+                                             // vr_flat_key_* cvar): the VR menu's Flat Keys button
     int VR_FlatToolgunMouse(int dx, int dy); // IN_MouseMotion: 1 the mouse is flatscreen play's toolgun's (its panel's
                                              // cursor, its adjust key held; vr_flatplay.cpp): the view does not turn
     int VR_FlatToolgunEscape(void); // Key_Event's Esc in the game: 1 it closed flatscreen play's toolgun panel (no menu)

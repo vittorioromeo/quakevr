@@ -188,7 +188,7 @@ void searchLoadRecent()
         {
             // Saved under the page's old names, "Advanced VR Options" (renamed Advanced Options, his words 2026-11-30) or
             // "Advanced Options" (renamed Advanced Settings, menurows: his words 2026-11-30 item 23),
-            // maybe from when it was under the VR Settings (a link there before): its own tree now.
+            // maybe from when it was under Options (a link there before): its own tree now.
             const za::StringView oldNames[]{"Options > Advanced VR Options", "Advanced VR Options", "Advanced Options"};
             const za::SizeT      bar = line.find('|');
             for (const za::StringView old : oldNames)
@@ -526,11 +526,11 @@ void searchNoteRecent(int entry)
     total += e.isPage ? 0.05f : 0.f;                         // a page first among equals
     total += e.level <= menuLevel() ? 0.08f : 0.f;           // one shown now before one above Menu Detail
     total -= 0.002f * static_cast<float>(e.lowLabel.size()); // shorter labels first among equals
-    total -= 0.01f * static_cast<float>(za::count(e.path.begin(), e.path.end(), '>')); // and nearer VR Settings
+    total -= 0.01f * static_cast<float>(za::count(e.path.begin(), e.path.end(), '>')); // and nearer Options
     return total;
 }
 
-// Every page reached from the VR Settings or the Advanced Settings (menuRoots) through the pages' links, breadth first
+// Every page reached from Options or Advanced Settings (menuRoots) through the pages' links, breadth first
 // (as menu paths, resolvePath), at Developer: each with the page whose link opens it, that link's label, the Menu
 // Detail the way there needs, and the way there ("Advanced Settings > Combat"). Search's index and Save Default's menu
 // paths (forEachSettingPath).
@@ -598,7 +598,7 @@ bool walkPageTree(PageTree& t, double until = 0.0)
     return !isLink && item.label && item.label[0] && selectable(item) && !item.wide && item.cvar != &vr_menu_level;
 }
 
-// Every page reached from the VR Settings or the Advanced Settings (menuRoots) and every row on it, at Developer (the
+// Every page reached from Options or Advanced Settings (menuRoots) and every row on it, at Developer (the
 // pages built for it again as they are next shown), with the way there: the links' labels, breadth first (as menu
 // paths, resolvePath).
 void buildSearchIndex()

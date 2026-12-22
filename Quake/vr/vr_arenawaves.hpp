@@ -1,5 +1,5 @@
 // vr_arenawaves.hpp -- the Survival Arena's wave presets (docs/vr-port/archive/ROUND23.md, "Arena wave editor"; the editor:
-// vr_waveeditor.hpp; the director: QC/vr_arena.qc). A preset is a small text file, quakevr/arena_waves/<name>.txt:
+// vr_waveeditor.hpp; the director: Quake/game/vr_arena.cpp). A preset is a small text file, quakevr/arena_waves/<name>.txt:
 //
 //     arena_waves 1
 //     after end
@@ -38,8 +38,8 @@ namespace qvr::arenawaves
 {
 
 constexpr int               maxWaves               = 200;
-constexpr int               maxEntries             = 64; // (QC AR_ENTRY_MAX)
-constexpr int               maxCount               = 40; // (QC AR_PLAN_MAX: a wave's foes at most)
+constexpr int               maxEntries             = 64; // (as Quake/game/vr_arena.cpp's)
+constexpr int               maxCount               = 40; // (as Quake/game/vr_arena.cpp's: a wave's foes at most)
 constexpr int               skillCount             = 4;
 constexpr const char* const skillNames[skillCount] = {"Easy", "Normal", "Hard", "Nightmare"};
 

@@ -81,8 +81,8 @@ extern "C"
     void VR_EdictIndex_StringSlot(
         int slot,
         int stable); // a known string's slot (re)assigned: stable when its text is never changed (PR_AllocString)
-    void VR_EdictIndex_Address(int ofs, int watched); // OP_ADDRESS of a watched field (fieldwatch's value): its store to come
-    void VR_EdictIndex_Stored(int ofs);               // OP_STOREP into ofs while some are pending (watchpending)
+    void VR_EdictIndex_Address(int ofs, int watched); // QCPP_ADDRESS of a watched field (fieldwatch's value): its store to come
+    void VR_EdictIndex_Stored(int ofs);               // QCPP_STOREP into ofs while some are pending (watchpending)
     qboolean VR_QCCpp_Run(func_t fnum); // vr_qccpp.cpp: the game code (Quake/game) runs the outermost call fnum (true: ran)
     void  VR_QCCpp_ProgsLoaded(void); // PR_LoadProgs: check the game code against the new progs
     byte* VR_QCCpp_BuiltinProgs(const char* filename,

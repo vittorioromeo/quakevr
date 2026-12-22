@@ -1,6 +1,6 @@
 #!/bin/bash
 # attach_test.sh <agent> -- attach2: weapon attachments, the bayonet on the shotgun and the super shotgun (QC vr_attach.qc,
-# QC/vr_attach_test.qc; docs/vr-port/ATTACHMENTS.md). Map vrtesthall, headless, fast mode:
+# Quake/game/vr_attach_test.cpp; docs/vr-port/ATTACHMENTS.md). Map vrtesthall, headless, fast mode:
 #   vr_embed_test 79 (VR, mock headset): snap-on, the drawn tip where the server's is, pull-off (bayonet2: the grip at the mount
 #     alone leaves it on, the grip and B/Y pull it off; a stuck gun's shot barely shoves its grunt, the hand kept with a firing margin), holster, drop and pick-up, thrown and
 #     stuck by its point, stabbed and fired stuck (both guns), fired in the hand (`attach: N passed, M failed`);

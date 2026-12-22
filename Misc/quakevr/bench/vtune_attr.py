@@ -1,7 +1,7 @@
 # vtune_attr.py <topdown.tsv> [stack-regex] [rows]: VTune's top-down tree (vtune -report top-down -format csv
 # -csv-delimiter tab) as self time charged to the nearest of the game's own functions above it (malloc, free, glm, za
 # and the allocation counter's wrappers skipped), then the leaves under each. stack-regex keeps only the stacks that
-# pass through a matching frame (e.g. "qvr::hull"). docs/vr-port/PROFILING_2026-10.md.
+# pass through a matching frame (e.g. "qvr::hull").
 import sys, re, collections
 f = open(sys.argv[1], encoding='utf-8', errors='replace')
 hdr = f.readline().rstrip('\n').split('\t')

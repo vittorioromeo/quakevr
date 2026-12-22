@@ -31,7 +31,7 @@ string(STRIP "${QVR_VERSION}" QVR_VERSION)
 # or every includer of both fails with -Wmacro-redefined (beta8: a configured tree's first build after the bump).
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../../VERSION")
 target_compile_definitions(ironwail PRIVATE "QVR_VERSION=\"${QVR_VERSION}\"")
-# A release build's code (the PC's make_release.ps1 /p:QvrReleaseVersion; the Quest's release APK, Android/build_native.sh
+# A release build's code (the PC's preset release-dist; the Quest's release APK, Android/build_native.sh
 # with QVR_ANDROID_RELEASE=1): QVR_RELEASE (the tuning constants folded in, no live tuning, no checked sound reads), and
 # the version without "-dev" (qvr_buildinfo.cmake: QVR_VERSION_DEV 0). docs/vr-port/ANDROID_RELEASE.md.
 option(QVR_RELEASE "A release build's code: QVR_RELEASE, the version without -dev (OFF: a development build)" OFF)
@@ -157,7 +157,7 @@ endif()
 set_source_files_properties(${QVR_MENU_SRC} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 
 # The game code (Quake/game: the C++ converted from QuakeC at the source switch, docs/vr-port/QC_TO_CPP.md), on every
-# platform, with the built-in progs image (game_image.cpp: no progs.dat is read or shipped). -DQVR_NO_TESTS=ON: its
+# platform, with the built-in progs image (game_table.cpp, game_defs.cpp: no progs.dat is read or shipped). -DQVR_NO_TESTS=ON: its
 # release flavour (the tests not built in), as the packages ship it (Android/build_native.sh's release, the flatpak).
 option(QVR_NO_TESTS "Quake VR: the game code's release flavour (the tests not built in)" OFF)
 set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
@@ -588,7 +588,7 @@ if (QVR_WINCLANG)
 	# C++17, upstream's warnings off, no precompiled header) and Tracy's defines in what the engine compiles (the
 	# engine, the game, ImGui, Box3D with BOX3D_PROFILE, stb_vorbis), dbghelp linked; on demand, localhost only.
 	# Release-Tracy is ThinLTO (the preset inherits release-lto), Release-TracyFull is not and adds call stacks (8) and
-	# system tracing. TracyClient.cpp is left out of qvr_sources.txt: the sync check leaves the projects' Tracy items out.
+	# system tracing.
 	option(QVR_TRACY "Windows: the Tracy profiler's client (presets release-tracy, release-tracyfull)" OFF)
 	set(QVR_TRACY_CALLSTACK 0 CACHE STRING "Tracy: the zones' call stack depth (Release-TracyFull: 8; 0: none)")
 	option(QVR_TRACY_SYSTEM_TRACING "Tracy: sampling, context switches and system tracing (Release-TracyFull)" OFF)

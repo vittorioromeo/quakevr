@@ -2904,7 +2904,7 @@ static void COM_SwitchGameInternal (const char *paths, qboolean vrCampaign)
 {
 	char withvr[1024]; // QVR
 	if (!vrCampaign && COM_WithVRGame (paths, withvr, sizeof (withvr)))
-		paths = withvr; // QVR: Quake VR's folder kept under the mod (game <mod>, the Mods menu: id1;quakevr;<mod>)
+		paths = withvr; // QVR: Quake VR's folder kept under the mod (game <mod>: id1;quakevr;<mod>)
 	if (!vrCampaign && !q_strcasecmp(paths, COM_GetGameNames(true)))
 	{
 		Con_Printf("\"game\" is already \"%s\"\n", COM_GetGameNames(true));

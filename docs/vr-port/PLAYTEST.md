@@ -57,7 +57,6 @@ Useful settings:
 | Cvar | Default | |
 |---|---|---|
 | `vr_snap_turn` | 0 | degrees per snap; 0 = smooth turning at `vr_turn_speed` |
-| `vr_controller_legacy_pose` | 1 | the hands follow the controller pose the old engine used (SteamVR's raw pose, rebuilt from OpenXR's grip pose for Touch/Quest and Index controllers), so the old tuned offsets line up; 0 uses the grip pose as is |
 | `vr_gunangle`, `vr_offhandpitch` | 70, 40.25 | weapon pitch relative to the controller (70: `vr_defaults.cfg`'s shipped value): Advanced Settings > Weapons > Hand/Gun Calibration (both hands at once: Options > Height and Hand Calibration > Hand Pitch) |
 | `vr_world_scale` | 1.2 | |
 | `vr_height_calibration`, `vr_floor_offset` | 1.646, -22 | |
@@ -113,7 +112,7 @@ context and screenshot.
 
 - **The checklist:** Advanced Settings > Debug > Checklist (also the menus' corner button) lists what to test in
   the headset or give feedback on, from `quakevr/checklist.txt`; tick each item as you go.
-- **What changed lately:** [ROUND28.md](ROUND28.md), newest at the end; each section says what to try.
+- **What changed lately:** [ROUND29.md](ROUND29.md), newest at the end; each section says what to try. Before that: [ROUND28.md](archive/ROUND28.md).
 - **What the port does:** [FEATURES.md](../FEATURES.md).
 
 Rounds 21 to 27 are in [archive/](archive/). The logs before them (`ROUND6.md` to `ROUND20.md`) were removed on

@@ -5,7 +5,7 @@
 /*
 ===============================================================================
 
-QVR: AD support: the DP/FTE builtins Arcane Dimensions' QuakeC imports by name (`= #0`, QC/ad/ad_builtins.qc) that
+QVR: AD support: the DP/FTE builtins Arcane Dimensions' QuakeC imports by name (`= #0`) that
 the engine had none of (PR_WarnUnboundBuiltins named them; each returned 0). AD reaches them only on its extension
 path (ad_world.qc: VR_AD_Extensions, the bridge's FALSE today, and checkextension denies every extension AD asks
 for), so in Quake VR they change nothing yet; they follow DP's/FTE's semantics for any progs that calls them.

@@ -11,6 +11,7 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "cmd.h"
+#include "cvar.h"
 #include "console.h"
 #include "Zancle/Base/Strcspn.hpp"
 #include "Zancle/Base/Stricmp.hpp"
@@ -1814,9 +1815,11 @@ void runtimeUnavailable(const Attempt& attempt)
 {
     const bool steam = isSteamVR(attempt) || attempt.label == za::StringView{"SteamVR"};
 #ifdef _WIN32
-    warn("OpenXR: %s isn't available (XR_ERROR_RUNTIME_UNAVAILABLE): %s, then vr_restart (Options > Restart VR)\n",
-         attempt.label.cStr(),
-         steam ? "start SteamVR and connect the headset" : "start the runtime's app");
+    warn(
+        "OpenXR: %s isn't available (XR_ERROR_RUNTIME_UNAVAILABLE): %s, then vr_restart (Advanced Settings > Headset > "
+        "Restart VR)\n",
+        attempt.label.cStr(),
+        steam ? "start SteamVR and connect the headset" : "start the runtime's app");
 #else
     const Environment env     = environment();
     const char*       running = runningProcess(env, XrRuntimeKind::SteamVR);
@@ -1835,7 +1838,9 @@ void runtimeUnavailable(const Attempt& attempt)
         running       ? va(" (%s is running)", running)
         : env.sandbox ? ""
                       : " (no vrserver running)");
-    note("  Start SteamVR first and wait for the headset in its window, then vr_restart (Options > Restart VR).\n");
+    note(
+        "  Start SteamVR first and wait for the headset in its window, then vr_restart (Advanced Settings > Headset > "
+        "Restart VR).\n");
     if (env.sandbox && !sandboxSharesShm())
     {
         note(

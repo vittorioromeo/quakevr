@@ -1,15 +1,15 @@
 #pragma once
 
-// vr_flathdr.hpp -- HDR output in flat-screen play (flathdr, docs/vr-port/ROUND28.md "flathdr"; vr_flat_hdr: Auto/Off).
-// While Windows HDR is on for the window's screen, the window presents scRGB (R16G16B16A16_FLOAT, linear Rec.709, 1.0 =
-// 80 nits) through the D3D12 bridge's flip swapchain (vr_d3dbridge.cpp). The frame's chain then: the float scene
-// (vr_flat_tonemap) graded with the SDR picture's own tone curve, only reaching the screen's peak (sceneTop) instead of
-// 1 (vr_flatlook.cpp: QvrTonemapTo; everything under the curve's knee exactly the SDR picture's, the colours above it
-// rolled off with their hue kept), the HUD, menus and console drawn over it as always, GL_PostProcess (gamma,
-// contrast) into this module's float window target instead of GL's back buffer, the flat-screen tools' windows
-// (vr_imgui.cpp) over that; then resolve(): the SDR picture (the eyes' tone curve, as without HDR) into GL's back
-// buffer for screenshots and the bridge's check, and at the present drawForPresent(): the same curve as the SDR
-// window's last one (its knee near 1) up to the peak, then decoded to linear light (vr_flat_hdr_gamma), times paper
+// vr_flathdr.hpp -- HDR output in flat-screen play (flathdr, docs/vr-port/archive/ROUND28.md "flathdr"; vr_flat_hdr:
+// Auto/Off). While Windows HDR is on for the window's screen, the window presents scRGB (R16G16B16A16_FLOAT, linear
+// Rec.709, 1.0 = 80 nits) through the D3D12 bridge's flip swapchain (vr_d3dbridge.cpp). The frame's chain then: the
+// float scene (vr_flat_tonemap) graded with the SDR picture's own tone curve, only reaching the screen's peak
+// (sceneTop) instead of 1 (vr_flatlook.cpp: QvrTonemapTo; everything under the curve's knee exactly the SDR picture's,
+// the colours above it rolled off with their hue kept), the HUD, menus and console drawn over it as always,
+// GL_PostProcess (gamma, contrast) into this module's float window target instead of GL's back buffer, the flat-screen
+// tools' windows (vr_imgui.cpp) over that; then resolve(): the SDR picture (the eyes' tone curve, as without HDR) into
+// GL's back buffer for screenshots and the bridge's check, and at the present drawForPresent(): the same curve as the
+// SDR window's last one (its knee near 1) up to the peak, then decoded to linear light (vr_flat_hdr_gamma), times paper
 // white (vr_flat_hdr_paperwhite) into the bridge's float image. The SDR picture's colours at paper white, its
 // highlights up to the screen's peak (vr_flat_hdr_peak, else Windows'). Off (or Windows HDR off, another card, the VR
 // headset): nothing of this runs and the present is today's.

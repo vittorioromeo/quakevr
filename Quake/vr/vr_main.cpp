@@ -581,7 +581,7 @@ void startBackend(const char* name)
         VR_LogsIncident(va("the VR start failed (%s backend)", backend->name()));
         Con_Printf(
             "\x02"
-            "VR: a bug report can be made with Options > Create Bug Report (or bugreport in the console): "
+            "VR: a bug report can be made with Advanced Settings > Headset > Create Bug Report (or bugreport in the console): "
             "this run's logs in one zip, in quakevr\\bugreports\n");
         startmode::vrFailed(!q_strcasecmp(name, "openxr")); // flat-screen play instead, and why on a page
         return;
@@ -602,8 +602,8 @@ void sessionEnded()
     const char* line = quit ? "VR: the runtime asked the game to exit: quitting (vr_xr_exit_quits 1)\n"
                        : exit ? "VR: the runtime asked the game to exit: playing flat (vr_xr_exit_quits 0; vr_restart starts "
                                 "VR again)\n"
-                              : va("VR: %s session lost: playing flat (the headset or the runtime went away; vr_restart, VR "
-                                   "Settings > Restart VR, starts VR again)\n",
+                              : va("VR: %s session lost: playing flat (the headset or the runtime went away; vr_restart, "
+                                   "Advanced Settings > Headset > Restart VR, starts VR again)\n",
                                    state->backend->name());
     if (quit)
     {
@@ -665,7 +665,7 @@ void startGameCommands()
         {
             // A first start (no saved config: vr_setup_pending, vr_cvars.cpp): the calibration room, not the hub.
             Cvar_SetValueQuick(&vr_setup_pending, 0.f);
-            Con_Printf("VR: a first start: VR Calibration (the main menu's first row runs it again)\n");
+            Con_Printf("VR: a first start: VR Calibration (the main menu's VR Calibration runs it again)\n");
             Cbuf_InsertText("vr_setup\n");
             return;
         }
@@ -2209,11 +2209,11 @@ void statusLines(za::Vector<za::String>& out)
                runtimeKind);
     out.pushBack(za::String{line});
     // GL safe mode (vr_glsafe.cpp): a warning line (white on red), the graphics' optional features off this run; the
-    // reason in the console and gl_startup.log, Debug > Startup's Retry Full Renderer (vr_glsafe_retry) to leave it.
+    // reason in the console and gl_startup.log, Debug > Profiling and Memory's Retry Full Renderer (vr_glsafe_retry) to leave it.
     if (VR_GLSafeMode())
     {
         out.pushBack(za::String{"! GL safe mode: reduced graphics"});
-        out.pushBack(za::String{"! Debug > Startup: why, and retry"});
+        out.pushBack(za::String{"! Debug > Profiling and Memory: why, and retry"});
     }
     if (vr && !mock)
     {

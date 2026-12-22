@@ -1,7 +1,7 @@
 #include "vr_world_probes.hpp"
-// vr_seatmaps_test.cpp -- splitcrash (docs/vr-port/ROUND28.md): the level changed every way there is with 1-4 local
-// seats in the game and the world carved (the crash of 2026-12-12: `changelevel` in two-seat splitscreen, both having
-// drilled: the other seat's client state reset read the world just freed).
+// vr_seatmaps_test.cpp -- splitcrash (docs/vr-port/archive/ROUND28.md): the level changed every way there is with 1-4
+// local seats in the game and the world carved (the crash of 2026-12-12: `changelevel` in two-seat splitscreen, both
+// having drilled: the other seat's client state reset read the world just freed).
 //
 // vr_seat_maps_test <seats 1-4> [desk]: run right before `map e1m1` in a local coop game (maxplayers 4); seats 2-4 join
 // by mock pads (desk: seat 2 is the flat seat beside the headset, vr_coop_flatseat). Before each change every seat
@@ -170,7 +170,7 @@ void judge()
     }
     const WayInfo& w    = ways[t.way];
     int            live = 0;
-    // (alive on the hub too, which has one start and no coop ones: spawnspread, ROUND28.md)
+    // (alive on the hub too, which has one start and no coop ones: spawnspread, archive/ROUND28.md)
     for (int s = 0; s < t.seats; s++)
     {
         const auto p  = seatobs::fixture().spawn(s);

@@ -1,5 +1,5 @@
 #!/bin/bash
-# burn_seats_test.sh <agent> -- burncost (docs/vr-port/ROUND28.md "burncost"; Quake/vr/vr_burnfx_test.cpp,
+# burn_seats_test.sh <agent> -- burncost (docs/vr-port/archive/ROUND28.md "burncost"; Quake/vr/vr_burnfx_test.cpp,
 # vr_burnfx_seats_test): two splitscreen seats see the same fire on the hanging moss and the cobwebs. A local coop game
 # on vrstart, flat screen, seat 2 joined by a mock pad, headless, in fast mode.
 # Prints the PASS/FAIL lines and "vr_burnfx_seats_test: N passed, M failed"; exits 1 on a failure.

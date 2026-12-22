@@ -16,7 +16,7 @@
 //     a start stopped during a shader compile, after >= 10 s of them or after living on is not counted
 //     (judgeLastStart; said in the log): this start is in safe mode, and says so. Kept on later starts while a start in
 //     it ends well (a release build; a dev build tries the full renderer again next time) until "vr_glsafe_retry"
-//     (Debug > Startup). Never in automated test runs (QVR_NO_ERROR_DIALOG, QVR_TEST_HIDDEN); "-noglsafe" turns it off.
+//     (Debug > Profiling and Memory). Never in automated test runs (QVR_NO_ERROR_DIALOG, QVR_TEST_HIDDEN); "-noglsafe" turns it off.
 //   - vendor workarounds (vr_gl_workarounds 1, default): on AMD/ATI, bindless textures off without safe mode
 //     (amdDefaults: what crashed 1.0.0 there); on Intel, vertex-only programs (intelDefaults: an empty fragment shader
 //     added, the HD 630's "world depth" link).
@@ -674,8 +674,8 @@ extern "C" void VR_GLStartupBegin(void)
     if (glsafe.safe)
     {
         Con_Printf(
-            "\x02GL safe mode %s: optional GL features off (gl_startup.log; Debug > Startup; vr_glsafe_retry, "
-            "or delete gl_startup.log, tries the full renderer again)\n",
+            "\x02GL safe mode %s: optional GL features off (gl_startup.log; Debug > Profiling and Memory; "
+            "vr_glsafe_retry, or delete gl_startup.log, tries the full renderer again)\n",
             glsafe.why + 3);
     }
     else if (ZA_STRCMP(glsafe.why, "off") != 0)

@@ -342,9 +342,8 @@ private:
 };
 
 // A task made once and posted again and again without an allocation (Box3D's step tasks: vr_box3d.cpp, "Box3D on the
-// pool"): post(pool, fn, context) queues fn(context); wait() returns once it ran, running it on the waiting thread if no
-// worker has started it yet (as Future::get). Posted again only after wait(); destroyed, it waits. tryRun(): runs it here
-// if posted and nobody has started it (true), else returns at once (false: running elsewhere, done, or never posted).
+// pool"): post(pool, fn, context) queues fn(context); wait() returns once it ran, running it on the waiting thread if
+// no worker has started it yet (as Future::get). Posted again only after wait(); destroyed, it waits.
 class Task
 {
 public:
@@ -362,7 +361,7 @@ private:
     detail::JobPtr<Job> job;
 };
 
-// The game's pool (VR_Init .. VR_Shutdown): `workers` 0 is the hardware's threads less one (at most 31).
+// The game's pool (VR_ServerInit .. VR_ServerShutdown): `workers` 0 is the hardware's threads less one (at most 31).
 void init(int workers = 0);
 void shutdown();
 // Made again with that many workers (vr_jobs_threads): whatever is queued runs first.

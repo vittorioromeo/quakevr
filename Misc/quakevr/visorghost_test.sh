@@ -1,6 +1,6 @@
 #!/bin/bash
 # visorghost_test.sh <agent> -- the flatscreen visor HUD's panels never keep what the 2D pass drew (Quake/vr/vr_visor.cpp
-# draw, checkAtlas; docs/vr-port/ROUND28.md, "visorghost"): with every panel faded (dead, a boot's dark start) the atlas's
+# draw, checkAtlas; docs/vr-port/archive/ROUND28.md, "visorghost"): with every panel faded (dead, a boot's dark start) the atlas's
 # FBO was left bound when a panel was drawn again, and the frame's console or menu went into it, kept for the rest of the
 # game. Headless, fixed frames; after each case vr_flat_visor_fx atlas checks the atlas against a fresh build of it
 # ("visor: atlas check: ... differing 0"):

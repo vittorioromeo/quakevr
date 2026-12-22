@@ -347,10 +347,10 @@ struct RagdollBodies
         glm::vec3 origin{0.f}, mins{0.f}, maxs{0.f}, rootPos{0.f};
         glm::quat rootRot{1.f, 0.f, 0.f, 0.f};
     } written;
-    // Its head cut off (cutHead; archive/ROUND21.md, "Decapitation"): those bones (bits) have no body nor joint now;
-    // their entries in `body` name the part they were cut from (the loops over the parts stay valid: those that add up
-    // or push per part skip them, partCut). And the head as it was cut (ragdollCut): its middle, turn, launch and spin
-    // (world). Limb gore (cutLimb): any limb so; the head* fields are the last piece cut, `lastCut` its joint,
+    // Its head cut off (ragdollCutLimb; archive/ROUND21.md, "Decapitation"): those bones (bits) have no body nor joint
+    // now; their entries in `body` name the part they were cut from (the loops over the parts stay valid: those that
+    // add up or push per part skip them, partCut). And the head as it was cut (ragdollCut): its middle, turn, launch
+    // and spin (world). Limb gore (cutLimb): any limb so; the head* fields are the last piece cut, `lastCut` its joint,
     // `lastCutBones` what it took.
     za::U32   cut{0};
     glm::vec3 headMid{0.f}, headVel{0.f}, headSpin{0.f};
@@ -1017,7 +1017,7 @@ struct World
     za::Vector<int> roomWanted, roomRefused;
     // The corpses waiting for their ragdoll (vr_ragdoll_per_frame: the most made a frame), oldest death first.
     za::Vector<int> ragdollQueue;
-    int newPropsHeld = 0; // (questspikes2) new prop bodies put off to a later frame by vr_box3d_new_props_ms (vr_box3d_info)
+    int newPropsHeld = 0; // (questspikes2) new prop bodies put off to a later frame by vr_box3d_new_props_ms (vr_physics_steptime)
     int gibsAwake = 0; // (questspikes3) gore and debris props awake at the last capAwakeGibs (vr_box3d_gibs_awake_max on)
     int gibsAwakeMost = 0; // ... the most since vr_physics_steptime printed
     int gibsSettled   = 0; // ... settled by it (calls: a gib over the cap is settled again each frame until asleep)
@@ -1124,7 +1124,7 @@ struct World
         // never let go of for how far it is (the QC's `far`), not a hold on a limb to anything else (ragdollHold).
         bool      blade{false};
         glm::vec3 bladeShift{0.f}; // a blade's: from the hand to what the spring pulls to (ragdollTug what 14)
-        // ... and from the hand to the wound as it took hold (vr_embed_move_at_wound; world units), turned since by
+        // ... and from the hand to the wound as it took hold (world units), turned since by
         // vr_embed_move_turn of the hand's turn from `bladeTurn`, its turn then: the spring holds the limb at the
         // wound, not at a point out at the hilt, and the wound goes round the hand with the wrist as on a real blade.
         glm::vec3 bladeReach{0.f};
@@ -1651,7 +1651,7 @@ using LiquidFn = ragactive::Liquid (*)(const glm::vec3&);
     glm::vec3&       out,
     bool             anywhere); // (below)
 void driveActive(Slot& s, float dt);
-// A living knockdown's struggle in a player's hands (vr_struggle; vr_box3d_struggle.cpp): `in` filled in (what holds it,
+// A living knockdown's struggle in a player's hands (vr_box3d_struggle.cpp): `in` filled in (what holds it,
 // its class's profile; in.want false: none), its drive and its struggle begun when it should (driveActive, each frame).
 void                livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in);
 void                struggleStatus_f(); // vr_struggle_status

@@ -1,8 +1,8 @@
-// vr_menu_settings.inc -- VR Settings: the main page, its parts (Height, Hands, Holsters, Controls, Locomotion,
+// vr_menu_settings.inc -- Options: the main page, its parts (Height, Hands, Holsters, Controls, Locomotion,
 // Comfort, Display...), the headset, Advanced and the hubs. Part of vr_menu.cpp (included where it was: the same
 // translation unit, so its anonymous namespace).
 
-// VR Settings (Options > VR Settings, the main menu's VR Settings, the corner's): what a new player sets, each in a few
+// Options (the main menu's, the corner's): what a new player sets, each in a few
 // words, in the order they come to it. Every other setting is under Advanced Settings (archive/ROUND21.md, "VR Settings for
 // first-time players"), and so is each row here, on its topic's page. No link to them here (nor to Search): the main
 // menu's Advanced Settings row and the corner's Advanced Settings and Search buttons open them, and the trees of Search and of the
@@ -23,7 +23,7 @@ za::Vector<Item> pageMain()
             .help("Fit the body to you (the legs to your height, the shoulders, the torso) and move what you wear: the "
                   "belt's height, the flashlight and the ammo pouch. Your body is shown in front of you while you "
                   "choose."),
-        // (The author's note vrragtriggers_2026-10-23_01-28-41: a page of VR Settings itself, not Body and Equipment's.)
+        // (The author's note vrragtriggers_2026-10-23_01-28-41: a page of Options itself, not Body and Equipment's.)
         open("Holster Calibration", pageIndex(pageVrsHolsters))
             .help("Where the hip, chest and back holsters sit on you: Holster Setup (drag and drop, the recommended "
                   "way), or each pair's sliders; the seated places; the guns over your shoulders."),
@@ -164,7 +164,7 @@ constexpr const char* flatHeightWhy =
     "Playing on the desktop screen the body has its own height: Locomotion > Desktop Screen Play > Body "
     "Height (vr_flat_body_height). This Height is the headset's.";
 
-// VR Settings' sections, merged into the pages linked from it (titled "VR Settings - <section>").
+// Options' sections, merged into the pages linked from it (titled "Options - <section>").
 [[nodiscard]] za::Vector<Item> pageVrsHeight()
 {
     return {
@@ -201,13 +201,13 @@ constexpr const char* flatHeightWhy =
         row(opt::vr_menu_hands_roll).help(handHelp),
         action("Reset Hand Offsets", resetHandOffsets)
             .help("Both hands' moves and turns back to the shipped calibration. Each hand's own values: Advanced "
-                  "Options > Weapons > Hand/Gun Calibration."),
+                  "Settings > Weapons > Hand/Gun Calibration."),
     };
 }
 
 // Options > Holster Calibration (the author, 2026-10-22: the holsters' rows on a page of their own, Holster Setup
 // first, the recommended way; the body shown in front of you, menu::bodyClonePage; 2026-10-23: out of Body and
-// Equipment, under VR Settings' Calibration header).
+// Equipment, under Options' Calibration header).
 [[nodiscard]] za::Vector<Item> pageVrsHolsters()
 {
     const char* holsterHelp =
@@ -240,7 +240,7 @@ constexpr const char* flatHeightWhy =
         row(opt::vr_menu_holster_pouch_y).help(pouchHelp),
         row(opt::vr_menu_holster_pouch_z).help(pouchHelp),
         open("Seated Holsters", pageIndex(pageSeatedHolsters))
-            .help("Playing seated (Height > Seated Play): where the holsters and pouches go then, on top of these."),
+            .help("Playing seated (Height and Hand Calibration > Seated Play): where the holsters and pouches go then, on top of these."),
         action("Reset Holsters", resetHolsters)
             .help("Every pair of holsters and the ammo pouch back to their shipped places. Each pair's own values (its turn and reach too): "
                   "Advanced Settings > Weapons > Hip Holsters, and > Hotspots."),
@@ -251,7 +251,7 @@ constexpr const char* flatHeightWhy =
 // Options > Item Collection (the author, 2026-10-22: out of Body and Equipment, under Playing, easier to find; then
 // one switch for the clumsy pair of rows): Item Pickup Mode (vr_menu_pickup_mode, a wrapper: vr_carry and
 // vr_carry_autocollect as one), and Backpacks Too, which only matters for Auto-Collect. The detailed rows: Advanced
-// VR Options > Carrying and Throwing > Carrying.
+// Settings > Carrying and Throwing > Carrying.
 int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks Too dimmed or not)
 
 [[nodiscard]] za::Vector<Item> pageVrsItemCollection()
@@ -285,7 +285,7 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         info(gameplaypresets::menuStateLine),
         open("Gameplay Presets", pageIndex(pageGameplayPresets))
             .help("Classic, Light and Unleashed (as shipped) set the gameplay switches at once; My Settings sets yours "
-                  "back. Also on VR Settings."),
+                  "back. Also on Options."),
         header("World"),
         row(opt::vr_geomod),
         header("Enemies"),
@@ -718,7 +718,7 @@ void resetBodyEquipment()
         toggle("Jump Out of Water", "vr_water_jump")
             .bothModes() // (the author: here too, as on Movement > Swimming)
             .help("On (Quake's): swimming against an edge with room above it lifts you out. Off: you climb out with your "
-                  "hands, grabbing the edge (needs Climbing on; with Climbing off, Quake's jump out stays)."),
+                  "hands, grabbing the edge."),
     };
 }
 
@@ -1515,7 +1515,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
 }
 
 
-// Split from VR Settings: its body and display settings (the quick ones; all of them under Advanced Settings).
+// Split from Options: its body and display settings (the quick ones; all of them under Advanced Settings).
 [[nodiscard]] za::Vector<Item> pageBodyDisplay()
 {
     return {
@@ -1568,7 +1568,7 @@ const Choice fpsLimits[] = {{30.f, "30"},   {60.f, "60"},   {72.f, "72"},   {90.
     return line[0] ? line : "Chosen when VR starts";
 }
 
-// Split from VR Settings: the headset.
+// Split from Options: the headset.
 [[nodiscard]] za::Vector<Item> pageHeadset()
 {
     return {
@@ -1643,7 +1643,7 @@ za::Vector<Item> pageAdvanced()
         open("World", pageIndex(pageGameplay)).help("Monsters, the weapons they drop, weapon drops, rumble and heartbeat."),
         open("Gore", pageIndex(pageGore)),
         header("Body and Weapons"),
-        open("Body", pageIndex(pageBody)).help("The body, its arms and pauldrons, body and player calibration, the Death View."),
+        open("Body", pageIndex(pageBody)).help("The body, its arms and pauldrons, body calibration, the Death View."),
         open("Flashlight", pageIndex(pageFlashlight)),
         open("Weapons", pageIndex(pageWeaponsHub))
             .help("Weapon offsets and weights, hand/gun calibration, fingers, aiming, weight, holsters and immersion."),
@@ -1698,7 +1698,7 @@ za::Vector<Item> pageCombat()
         open("Worn Backpacks", pageIndex(pageArmedPacks)).help("Backpack behaviour and fit by monster family."),
         open("Armed Humanoid Replacements", pageIndex(pageArmedRepl))
             .help("A map's grunts and enforcers as armed ones holding their own guns (their balance kept), and weapon "
-                  "variety on top. All off by default."),
+                  "variety on top. On by default."),
         open("Armed Humanoids' AI Behaviour", pageIndex(pageArmedAI))
             .help("How armed grunts and enforcers fight: aggressiveness, accuracy, reaction time, fire rate, retreat, "
                   "weapon search, and how much the skill level changes them (Difficulty Impact)."),
@@ -1742,8 +1742,7 @@ za::Vector<Item> pageMovement()
         open("Swimming", pageIndex(pageSwimSettings)),
         open("Grappling Hook", pageIndex(pageGrapple)),
         open("Player Hitbox", pageIndex(pageHitbox)).help("How wide you are against walls, doors, monsters and players."),
-        open("Monster Hitbox", pageIndex(pageMonsterHitbox))
-            .help("How wide monsters are against walls (a prototype, off by default)."),
+        open("Monster Hitbox", pageIndex(pageMonsterHitbox)).help("How wide monsters are against walls (on by default)."),
     };
 }
 

@@ -533,7 +533,7 @@ QVR_WEAPON_KEY(Embed, "embed")
 // trigger, its charge, your ammunition, from its muzzle along its line; under vr_embed_fire); 0 its trigger does
 // nothing there. The Crystal Lance held as a lance: 1.
 QVR_WEAPON_KEY(EmbedFire, "embed_fire")
-// Skewered gibs (QC/vr_skewer.qc): skewer_most, the most gibs on this blade (0: vr_embed_skewer_most's; the dagger 1);
+// Skewered gibs (Quake/game/vr_skewer.cpp): skewer_most, the most gibs on this blade (0: vr_embed_skewer_most's; the dagger 1);
 // skewer_depth, the share of vr_embed_skewer_depth this blade puts the first gib from its tip (1 by default).
 QVR_WEAPON_KEY(SkewerMost, "skewer_most")
 QVR_WEAPON_KEY(SkewerDepth, "skewer_depth")
@@ -619,7 +619,7 @@ QVR_WEAPON_KEY(RevHelpRoll, "rev_2h_vroll")
 // down (weapons.txt: the nailguns, the grenade, rocket and proximity launchers, the laser cannon, the grapple). The
 // ironsight's place for this gun, on top of the solve that lines its sight line up through the eye: moved forward (more
 // eye relief), right and up (units, in the view's frame), its muzzle turned up (degrees, about the rear sight). Weapon
-// Offsets > Sights, Flat-Screen Aim. New keys: no migration.
+// Offsets > Muzzle and Sights, Flat-Screen Aim. New keys: no migration.
 QVR_WEAPON_KEY(FlatAimMode, "fsight_mode")
 QVR_WEAPON_KEY(FlatSightFwd, "fsight_fwd")
 QVR_WEAPON_KEY(FlatSightRight, "fsight_right")

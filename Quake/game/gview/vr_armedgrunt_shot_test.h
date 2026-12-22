@@ -33,7 +33,11 @@ struct qgv_vr_armedgrunt_shot_test
 	float cvarh_vr_agrunt_fall_drop; // 1610
 	int _1611[129];
 	float cvarh_vr_agrunt_shotdisarm_block; // 1740
-	int _1741[7];
+	float cvarh_vr_agrunt_shotdisarm_chance; // 1741
+	float cvarh_vr_agrunt_shotdisarm_chance_scale; // 1742
+	int _1743[1];
+	float cvarh_vr_agrunt_shotdisarm_damage; // 1744
+	int _1745[3];
 	float cvarh_vr_agrunt_shotdisarm_parts; // 1748
 	float cvarh_vr_agrunt_shotdisarm_proj; // 1749
 	float cvarh_vr_agrunt_shotdisarm_proj_chance; // 1750
@@ -70,7 +74,9 @@ struct qgv_vr_armedgrunt_shot_test
 	int _21066[16344];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
-	int _37416[142];
+	int _37416[130];
+	float VR_AGS_MAX_CHANCE_; // 37546
+	int _37547[11];
 	glm::vec3 vr_ags_ha; // 37558
 	glm::vec3 vr_ags_hb; // 37561
 	int _37564[4];
@@ -81,7 +87,9 @@ struct qgv_vr_armedgrunt_shot_test
 	float vr_ags_absorbed; // 37572
 	int _37573[2];
 	float vr_ags_last_chance; // 37575
-	int _37576[1823];
+	int _37576[12];
+	float vr_disarm_chance; // 37588
+	int _37589[1810];
 	game::Ent vr_agt_player; // 39399
 	int _39400[5];
 	float vr_agt_weapon2; // 39405

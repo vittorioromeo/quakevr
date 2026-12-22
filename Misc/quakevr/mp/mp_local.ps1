@@ -6,7 +6,7 @@
 #   powershell -File Misc/quakevr/mp/mp_local.ps1                          co-op e1m1, one co-op bot
 #   powershell -File Misc/quakevr/mp/mp_local.ps1 -Mode dm -Map dm3 -Bots 2
 #   powershell -File Misc/quakevr/mp/mp_local.ps1 -Mode dm -Melee          a melee duel: guns refused, the bot parries every blow it sees
-#   powershell -File Misc/quakevr/mp/mp_local.ps1 -Room                    the host gets a room code (Host Game page; vr_mp_roomcode)
+#   powershell -File Misc/quakevr/mp/mp_local.ps1 -Room                    the host gets a room code (New Game page; vr_mp_roomcode)
 #
 # -BaseDir: the Quake folder (id1, and quakevr/ or a link to it); default the Steam one. -Exe: default this checkout's
 # newest build (release-lto or release preset). Neither game writes its config (-noconfigwrite: a test leaves your settings

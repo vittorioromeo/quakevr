@@ -873,7 +873,7 @@ void gather(const glm::vec3& lo, const glm::vec3& hi, Stats& stats)
     {
         return "vr_model_collide 0";
     }
-    // (Its place only says how the blade slides: QC/vr_embedhold.qc. Stopped at the body, it would never go deeper.)
+    // (Its place only says how the blade slides: Quake/game/vr_embedhold.cpp. Stopped at the body, it would never go deeper.)
     if (axestick::handOnBlade(hand))
     {
         return "holding a blade in a body";
