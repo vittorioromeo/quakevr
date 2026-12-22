@@ -46,7 +46,7 @@ int                     builtFrame = -1;
 int builtSeat = 0;
 
 // questopt5-7: each model's line down through the world's geometry kept (by the entity, checked by the line itself: the
-// same line meets the same world), the moving brush models' part made every frame (worldtrace::withBrushEntities): the
+// same line meets the same world), the moving brush models' part made every frame (worldtrace::withBrushBoxes): the
 // same trace as worldtrace::world. ~200 lines a frame in ad_sepulcher, most of them under things that stand still
 // (candles, items, corpses). r_perf_off 1: every line traced anew.
 struct FloorLine
@@ -58,10 +58,11 @@ struct FloorLine
 };
 struct FloorLines
 {
-    za::Vector<FloorLine> slots; // a slot per entity (by its address), blobSlots of them once used
-    auto                  members()
+    za::Vector<FloorLine>            slots;   // a slot per entity (by its address), blobSlots of them once used
+    za::Vector<worldtrace::BrushBox> brushes; // the moving brush models, gathered at each build()
+    auto                             members()
     {
-        return mem::list(slots);
+        return mem::list(slots, brushes);
     }
 };
 mem::Cache<FloorLines> floorLines{"blob shadows",
@@ -89,7 +90,7 @@ trace_t floorLine(const entity_t* key, const glm::vec3& from, float down)
         slot.down = down;
         slot.tr   = worldtrace::worldOnly(from, to);
     }
-    return worldtrace::withBrushEntities(slot.tr, from, to);
+    return worldtrace::withBrushBoxes(slot.tr, from, to, floorLines.brushes);
 }
 
 // A disc on the floor below `from`, fading with the height above it beyond `lift` (gone at
@@ -198,6 +199,7 @@ void build()
     }
     if (vr_entity_shadows.value && entityBlobs_)
     {
+        worldtrace::brushBoxes(floorLines.brushes);
         entityBlobs();
     }
 }

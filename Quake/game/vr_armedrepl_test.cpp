@@ -146,6 +146,7 @@ constexpr game::StrImm vr_agrunt_w_dagger {51500}; // "vr_agrunt_w_dagger"
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
+using game::SelfScope;
 using game::Str;
 } // namespace
 

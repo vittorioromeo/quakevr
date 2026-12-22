@@ -192,6 +192,9 @@ struct MapLayout
     int                         surfaces        = 0;
     float                       density         = 1.f;
     za::Vector<Layout>          faces;     // by the world model's surface index (its brush models' too)
+    za::Vector<za::U32>         laid;      // the surfaces laid out, in their pages' order (pageHeld)
+    za::Vector<za::U32>         held;      // by surface: its pages with a slot
+    za::Vector<za::U32>         marked;    // a bit a surface: those with one (markedFaces)
     za::Vector<za::U32>         table;     // each page's slot + 1 (0: none)
     za::Vector<const qmodel_t*> submodels; // by number (*n)
     za::Vector<PieceFace>       pieces;    // (slot -1: free, in piecesFree)
@@ -418,6 +421,30 @@ void linkNewest(za::U32 s)
     atlas.newest                                                              = s;
 }
 
+// Page `page` got a slot, or lost it: its face marked while any of its pages has one (the pieces' pages: no face's).
+void pageHeld(za::U32 page, bool on)
+{
+    za::SizeT lo = 0, hi = map.laid.size(); // (the last face starting at or before the page)
+    while (lo < hi)
+    {
+        const za::SizeT mid                                = (lo + hi) / 2;
+        (map.faces[map.laid[mid]].table <= page ? lo : hi) = map.faces[map.laid[mid]].table <= page ? mid + 1 : mid;
+    }
+    if (lo == 0)
+    {
+        return;
+    }
+    const za::U32 face = map.laid[lo - 1];
+    const Layout& l    = map.faces[face];
+    if (page - l.table >= static_cast<za::U32>(l.across) * l.down)
+    {
+        return;
+    }
+    map.held[face] += on ? 1u : ~0u;
+    const za::U32 bit     = 1u << (face & 31u);
+    map.marked[face >> 5] = map.held[face] != 0 ? map.marked[face >> 5] | bit : map.marked[face >> 5] & ~bit;
+}
+
 void tableChanged(za::U32 page)
 {
     if (!pending.tableAll)
@@ -442,6 +469,8 @@ void freeAllSlots(int layers)
     {
         e = 0;
     }
+    map.held.assign(map.faces.size(), 0u);
+    map.marked.assign((map.faces.size() + 31) / 32, 0u);
     pending.quads.clear();
     pending.bloodQuads.clear();
     pending.clears.clear();
@@ -553,6 +582,7 @@ int corners(za::U32 slot, float& x0, float& x1, float& y0, float& y1)
         unlink(slot);
         map.table[atlas.slots[slot].page - 1] = 0;
         tableChanged(atlas.slots[slot].page - 1);
+        pageHeld(atlas.slots[slot].page - 1, false);
         counts.evicted++;
     }
     atlas.slots[slot].page = page + 1;
@@ -560,6 +590,7 @@ int corners(za::U32 slot, float& x0, float& x1, float& y0, float& y1)
     linkNewest(slot);
     map.table[page] = slot + 1;
     tableChanged(page);
+    pageHeld(page, true);
     float                   x0, x1, y0, y1;
     za::Vector<BakeVertex>& v = layerList(pending.clears, corners(slot, x0, x1, y0, y1));
     const glm::vec4         cell{-1.f, 0.f, 0.f, 0.f};
@@ -2133,6 +2164,7 @@ extern "C" void VR_PermDecalsLayout(void)
     map.surfaces = m->numsurfaces;
     map.density  = density;
     map.faces.assign(static_cast<za::SizeT>(m->numsurfaces), Layout{});
+    map.laid.clear();
     map.table.clear();
     map.submodels.assign(MAX_MODELS, nullptr);
     for (int j = 1; j < MAX_MODELS; j++)
@@ -2191,6 +2223,7 @@ extern "C" void VR_PermDecalsLayout(void)
         l.table   = static_cast<za::U32>(map.table.size());
         l.across  = static_cast<za::U16>(across);
         l.down    = static_cast<za::U16>(down);
+        map.laid.pushBack(static_cast<za::U32>(i));
         map.table.resize(map.table.size() + static_cast<za::SizeT>(across) * static_cast<za::SizeT>(down), 0u);
     }
     if (map.table.size() + piecePages <= tableMax)
@@ -2237,6 +2270,41 @@ extern "C" void VR_PermDecalsVertex(const qmodel_t* m, int surface, const float*
     out[1] = (glm::dot(p, l.b) - l.b0) / map.density;
     out[2] = static_cast<float>(l.table);
     out[3] = static_cast<float>(l.across) + static_cast<float>(l.down) * static_cast<float>(pagesDown);
+}
+
+// VR_WorldMarkedSurfaces: the faces with a page baked, a bit a surface.
+void qvr::permdecals::markedFaces(unsigned* bits, int words)
+{
+    const bool fits = laidOut() && map.marked.size() == static_cast<za::SizeT>(words); // (else: every face)
+    for (int i = 0; i < words; i++)
+    {
+        bits[i] |= fits ? map.marked[static_cast<za::SizeT>(i)] : ~0u;
+    }
+}
+
+extern "C" int VR_WorldModelMarked(const qmodel_t* m)
+{
+    using namespace qvr::permdecals;
+    if (r_framedata.permdecals[0] <= 0.f)
+    {
+        return 0;
+    }
+    if (!laidOut())
+    {
+        return 1;
+    }
+    if (m->surfaces != map.model->surfaces) // (not one of the map's: none laid out)
+    {
+        return 0;
+    }
+    for (int i = m->firstmodelsurface; i < m->firstmodelsurface + m->nummodelsurfaces; i++)
+    {
+        if (i >= 0 && i < static_cast<int>(map.held.size()) && map.held[static_cast<za::SizeT>(i)] != 0)
+        {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 // R_DrawBrushModels_Real: the layer read this frame (vertex attribute 6 enabled for the solid pass).

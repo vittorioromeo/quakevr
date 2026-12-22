@@ -657,6 +657,7 @@ typedef struct glprogs_s {
 	GLuint		world_pdo[3];		// QVR: [standard/dithered/banded] solid, not OIT, writing the parallax hits' depth (vr_parallax_depth_write)
 	GLuint		world_unlit[3][2];	// QVR: [dither][alphatest] world[0][dither][alphatest] without the lights' loop (vr_gl_world_unlit; the ES profile only, else 0)
 	GLuint		world_decal_retro[2][3];	// QVR: [OIT][standard/dithered/banded] solid, with the decals' retro textures' code (world[][][solid] and world_pdo go without it, NO_DECAL_RETRO): made when first needed (GL_WorldDecalRetroProgram)
+	GLuint		world_unlit_nomarks[3];	// QVR: [dither] world_unlit[][solid] without the marks' code, for the faces no mark is on (GL_WorldUnlitNoMarksProgram; the unlit forms only)
 	GLuint		world_unlit_decal_retro[3];	// QVR: qworld, [dither] world_unlit[][solid] with the decals' retro textures' code (GL_WorldUnlitDecalRetroProgram; the unlit forms only)
 	GLuint		world_boughs[2][3][2];	// QVR: [OIT][dither][without the lights' loop] world[][][alpha test] with the trees' boughs pushed, cut and burnt (vr/vr_treeboughs.cpp): made when first needed (GL_WorldBoughsProgram)
 	GLuint		world_pdo_decal_retro[3];	// QVR: [standard/dithered/banded] world_pdo's, the same
@@ -738,6 +739,7 @@ void GL_DeleteShaders (void);
 GLuint GL_WorldDecalRetroProgram (int oit, int dither, qboolean pdo); // QVR
 GLuint GL_WorldBoughsProgram (int oit, int dither, int unlit); // QVR: the cut-outs' while a tree's bough is pushed, cut or burnt (vr/vr_treeboughs.cpp)
 void R_PrewarmBoughPrograms (void); // QVR: those made in the load of a map with trees
+GLuint GL_WorldUnlitNoMarksProgram (int dither); // QVR: world_unlit without the marks' code (0 without the unlit forms)
 GLuint GL_WorldUnlitDecalRetroProgram (int dither); // QVR: qworld, world_unlit with the decals' retro code (0 without the unlit forms)
 // QVR: these groups' variants, made when first asked for under the ES profile (the PC makes them all at the start):
 // gl_shaders.c, GL_ShadersLazyStart

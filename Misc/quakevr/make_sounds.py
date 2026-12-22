@@ -57,6 +57,8 @@
 #   swim_soft1..3.wav, swim_hard1..3.wav  a hand's swimming stroke under water (vr_physics.cpp strokeFeedback): water
 #                 pushed aside, made from the recorded sloshes (slosh1..3.wav, read from the output folder): slowed,
 #                 muffled, swelling in gently, with a few low bubbles; the brisk strokes' (_hard) quicker and brighter
+#   swim_top1..3.wav  a hand's stroke at the surface (the same, and vr_flatswim.cpp): made the same way from the
+#                 recorded surface strokes (stroke1..3.wav), brighter, without their splash
 #   squish1..4.wav, squish_s1..4.wav  a gib landing or sticking (QC vr_carry.qc VR_Gib_Touch, vr_smallgibs.qc;
 #                 vr_physsound.cpp's flesh): a wet slap, a soft low thud and the squelch of bubbles popping in it; the
 #                 small gibs' (_s) higher, shorter and lighter
@@ -474,19 +476,31 @@ def slap_whoosh(pitch, seed):
     return finish(out, 0.55)
 
 
-def swim_stroke(source, pitch, seed, hard):
+# A stroke's water by where and how fast the hand goes: its length (s), low-pass (Hz), swell and roll-off (s), bubbles
+# (how many, the latest, the highest) and peak. "top" (ropeswim, 2026-12-22): at the surface, half in the air, so
+# brighter and with hardly a bubble; the whoosh under the recorded splashes (stroke1..4.wav), and all of a slow stroke.
+SWIM_KINDS = {
+    "soft": dict(length=0.75, cut=520.0, onset=0.15, decay=0.22, bubbles=4, last=0.5, high=520.0, peak=0.65),
+    "hard": dict(length=0.62, cut=850.0, onset=0.09, decay=0.16, bubbles=6, last=0.4, high=700.0, peak=0.75),
+    "top": dict(length=0.7, cut=1500.0, onset=0.14, decay=0.2, bubbles=2, last=0.4, high=700.0, peak=0.7),
+}
+
+
+def swim_stroke(source, pitch, seed, kind):
     """A hand pushing water aside as it swims (vr_physics.cpp strokeFeedback; vrfiringrange_2026-10-08_22-26-37: "sounds
     like moving water with your hands"; 2026-10-10: the noise swell it was "sounds more like melee swings"): water itself,
     not air. A recorded slosh (`source`, slosh1..4.wav: wading in shallow water) played slower and lower (`pitch`: the
     water's mass, heard through water) and muffled (a two-pole low-pass: no airy hiss, no whoosh) is the texture: its
     loudness evened out (over 50 ms: its gurgles and churning kept, its splashes' sharp edges rounded off) and laid on
     a stroke's own shape, swelling in gently (a raised-cosine onset, no transient) and rolling off, with a few low
-    bubbles shed from the fingers (decaying sines chirping up softly, as bubbles ring). `hard`: a brisk stroke's, a
-    little brighter, quicker to swell and shorter, more bubbles; else a gentle one's, darker, slower and longer."""
+    bubbles shed from the fingers (decaying sines chirping up softly, as bubbles ring). `kind` (SWIM_KINDS): "hard" a
+    brisk stroke's, a little brighter, quicker to swell and shorter, more bubbles; "soft" a gentle one's, darker, slower
+    and longer; "top" one at the surface."""
+    k = SWIM_KINDS[kind]
     rng = random.Random(seed)
     src = pitched(read_wav(source), pitch)
-    n = min(len(src), int(RATE * (0.62 if hard else 0.75)))
-    cut = 850.0 if hard else 520.0
+    n = min(len(src), int(RATE * k["length"]))
+    cut = k["cut"]
     lp1, lp2, hp = OnePole(cut), OnePole(cut), OnePole(70.0)
     y = []
     for i in range(n):
@@ -499,12 +513,12 @@ def swim_stroke(source, pitch, seed, hard):
         acc.append(acc[-1] + v * v)
     level = [math.sqrt((acc[min(n, i + w // 2)] - acc[max(0, i - w // 2)]) / w) for i in range(n)]
     floor = max(level) * 0.05
-    onset = 0.09 if hard else 0.15   # (the old noise swell's half came in 20-25 ms: a swing's)
-    decay = 0.16 if hard else 0.22
+    onset = k["onset"]  # (the old noise swell's half came in 20-25 ms: a swing's)
+    decay = k["decay"]
     bubbles = []
-    for _ in range(6 if hard else 4):
-        at = rng.uniform(0.06, 0.4 if hard else 0.5)
-        f0 = rng.uniform(260.0, 700.0 if hard else 520.0)
+    for _ in range(k["bubbles"]):
+        at = rng.uniform(0.06, k["last"])
+        f0 = rng.uniform(260.0, k["high"])
         bubbles.append((at, f0, rng.uniform(0.02, 0.045), rng.uniform(0.3, 0.7), rng.uniform(3.0, 8.0)))
     out = []
     for i in range(n):
@@ -517,7 +531,7 @@ def swim_stroke(source, pitch, seed, hard):
             if 0.0 <= u < d * 6:
                 bub += amp * math.sin(2 * math.pi * f0 * (u + rise * u * u)) * math.exp(-u / d) * min(1.0, u / 0.006)
         out.append(shape * (texture + 0.25 * bub))
-    return finish(out, 0.75 if hard else 0.65, 0.05)
+    return finish(out, k["peak"], 0.05)
 
 
 # ---- The crowbar (QC vr_crowbar.qc; docs/vr-port/archive/ROUND21.md, "The crowbar"): a hexagonal steel bar 67 cm long rings
@@ -1339,11 +1353,13 @@ def main():
         print(name + " -> " + os.path.normpath(out))
     # Swimming strokes under water (vr_physics.cpp strokeFeedback): three gentle, three brisk, a little apart in pitch.
     # (Made from the recorded sloshes in the folder they are in: slower and lower, the gentle ones more so.)
-    for kind, hard, seed, pitches in (("swim_soft", False, 811, (0.62, 0.58, 0.66)), ("swim_hard", True, 821, (0.74, 0.7, 0.78))):
+    # At the surface (ropeswim), three more, from the recorded strokes there.
+    for kind, recorded, seed, pitches in (("soft", "slosh", 811, (0.62, 0.58, 0.66)), ("hard", "slosh", 821, (0.74, 0.7, 0.78)),
+                                          ("top", "stroke", 831, (0.8, 0.76, 0.84))):
         for k, pitch in enumerate(pitches):
-            name = "%s%d.wav" % (kind, k + 1)
-            source = os.path.join(out, "slosh%d.wav" % (k + 1))
-            write_wav(os.path.join(out, name), swim_stroke(source, pitch, seed + k, hard))
+            name = "swim_%s%d.wav" % (kind, k + 1)
+            source = os.path.join(out, "%s%d.wav" % (recorded, k + 1))
+            write_wav(os.path.join(out, name), swim_stroke(source, pitch, seed + k, kind))
             print(name + " -> " + os.path.normpath(out))
     # The crowbar (QC vr_crowbar.qc): three blows on a body, two on a wall, a little apart in pitch.
     for k, pitch in enumerate((1.0, 0.93, 1.07)):

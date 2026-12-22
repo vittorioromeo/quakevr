@@ -613,9 +613,11 @@
 
 // the world vertex shader's permanent decals (QVR_PERMDECAL_FUNCTIONS): their attribute and outputs
 #define QVR_WORLD_VS_PERMDECALS                                                                                                                                                          \
+    "#ifndef QVR_NOMARKS\n"                                                                                                                                                              \
     "layout(location=6) in vec4 in_grime; // QVR: the permanent decals' layer (glvert_t.grime): the texel on its face, the face's first page, its pages (across + 4096 down; 0: none)\n" \
     "layout(location=21) out vec2 out_grime; // QVR\n"                                                                                                                                   \
-    "layout(location=22) flat out vec2 out_grimepages; // QVR\n"
+    "layout(location=22) flat out vec2 out_grimepages; // QVR\n"                                                                                                                         \
+    "#endif\n"
 
 // questopt5-15: the live marks' walk (QVR_WORLD_FS_CARVE's CarveAt, QVR_WORLD_FS_DECALS' DecalsAt) only on the world's
 // faces a live mark can reach. DecalReach: a bit a vertex of the brush models' buffer (gl_VertexID: the cull's indices
@@ -625,11 +627,11 @@
 // (questopt5-16 tried a mark box per reached face, tested before the walk: exact, but nothing saved on the Quest: the
 // reached faces' cost is their pixels near the marks, the buckets' lists; QUEST_OPTIMISATIONS.md, "mark box")
 #define QVR_WORLD_VS_DECALREACH_BUFFER \
-    "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
+    "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) " && !defined(QVR_NOMARKS)\n" \
 "layout(std430, binding=12) restrict readonly buffer DecalReachBuffer { uint DecalReach[]; };\n" \
 "#endif\n"
 #define QVR_WORLD_VS_DECALREACH \
-    "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
+    "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) " && !defined(QVR_NOMARKS)\n" \
 "	if (out_retro.w > 0.5 && DecalClock.z > 0.0)\n" \
 "	{\n" \
 "		uint reach_word = uint(gl_VertexID) >> 5u;\n" \
@@ -640,13 +642,18 @@
 
 // the world fragment shader's
 #define QVR_WORLD_FS_PERMDECAL_INPUTS                                                                       \
+    "#ifndef QVR_NOMARKS\n"                                                                                 \
     "layout(location=21) in vec2 in_grime; // QVR: the permanent decals' layer (QVR_PERMDECAL_FUNCTIONS)\n" \
-    "layout(location=22) flat in vec2 in_grimepages; // QVR\n"
+    "layout(location=22) flat in vec2 in_grimepages; // QVR\n"                                              \
+    "#endif\n"
 
 // QVR: the carved decals (QVR_DECAL_FUNCTIONS' CarveAt; the solid world's, before its textures are read): where a
 // crater's floor or wall is seen through the pixel the textures are read from instead (puv moved on, as the parallax
 // mapping moves it: the decals and the permanent layer then follow it as they follow that), its normal bent for the
 // lights (QVR_WORLD_FS_LIGHT), its colour darkened (QVR_WORLD_FS_DECALS).
+// The world's faces no mark reaches (QVR_NOMARKS: glprogs.world_unlit_nomarks, r_world_marksplit.c): the
+// marks' code left out of the program (the crater's walk, the live marks, the permanent layer, the blood's relief and
+// sheen). On those faces it finds nothing, and its mere presence cost the Quest 2.15 ms of 14.0 in the hub.
 #define QVR_WORLD_FS_CARVE                                                                                                                              \
     "	bool carve_on = false;\n"                                                                                                                         \
     "	vec3 carve_bend = vec3(0.), carve_light = vec3(0.);\n"                                                                                            \
@@ -670,7 +677,7 @@
 // faces and its brush models' (the faces laid out: 4096 + 1 at least, both counts; where the parallax mapping moved the
 // texture to)
 #define QVR_WORLD_FS_DECALS \
-    "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) "\n" \
+    "#if MODE == " QS_STRINGIFY (WORLDSHADER_SOLID) " && !defined(QVR_NOMARKS)\n" \
 "	QVR_MP vec3 decal_mod = vec3(carve_dark); // (1: not carved here, QVR_WORLD_FS_CARVE)\n" \
 "	float blood_wet = 0.0; // QVR: wet/glossy blood sheen (BloodSheen)\n" \
 "	float blood_thick = 0.0; // QVR: liquid thickness for dynamic meniscus relief normal\n" \

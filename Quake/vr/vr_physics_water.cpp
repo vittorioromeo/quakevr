@@ -9,6 +9,7 @@
 #include "cvars/vr_cvars_prone.hpp"
 #include "cvars/vr_cvars_swim.hpp"
 #include "cvars/vr_cvars_water.hpp"
+#include "tunables/vr_tunables_misc_s.hpp"
 #include "tunables/vr_tunables_misc_w.hpp"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
@@ -80,8 +81,8 @@ using namespace qvr::physics::detail;
 //   in (client.qc's WaterMove, with Quake's own sound);
 // - hands and guns hitting the surface or pulled out of it fast (with a buzz in the hand), and
 //   wading: sloshes at a walking pace, ripples at the legs (waterFeedback, every frame);
-// - swimming strokes: each hand's stroke past its power gate, as the hand passes its fastest
-//   (VR_AfterWaterMove, strokeFeedback): near the surface a recorded stroke and a splash, deeper
+// - swimming strokes: each hand's stroke, slow ones too, as the hand passes its fastest (VR_AfterWaterMove,
+//   hearStroke, strokeFeedback): near the surface a whoosh, a brisk one's recording and splash too, deeper
 //   the water swept aside (synthesised: make_sounds.py).
 
 namespace
@@ -136,6 +137,7 @@ enum class WaterSound : int
     Stroke,   // a stroke near the surface (recordings)
     SwimSoft, // a gentle stroke under water (make_sounds.py)
     SwimHard, // a brisk one
+    SwimTop,  // (ropeswim) one at the surface, under the recording (make_sounds.py)
     Count
 };
 
@@ -154,13 +156,14 @@ constexpr WaterSoundFiles waterSoundFiles[] = {
     {{"vr/stroke1.wav", "vr/stroke2.wav", "vr/stroke3.wav", "vr/stroke4.wav"}, 4},
     {{"vr/swim_soft1.wav", "vr/swim_soft2.wav", "vr/swim_soft3.wav"}, 3},
     {{"vr/swim_hard1.wav", "vr/swim_hard2.wav", "vr/swim_hard3.wav"}, 3},
+    {{"vr/swim_top1.wav", "vr/swim_top2.wav", "vr/swim_top3.wav"}, 3},
 };
 static_assert(za::getArraySize(waterSoundFiles) == static_cast<za::SizeT>(WaterSound::Count));
 
 int waterSoundIndices[static_cast<int>(WaterSound::Count)][4]{}; // this server's precache indices (0: none)
 // The water sounds' variant and pitch picks (audible only): a stream of their own, not the C library's rand().
 za::U32 waterSoundState = 0x85EBCA6Bu;
-int     lastVariant[static_cast<int>(WaterSound::Count)]{-1, -1, -1, -1, -1, -1, -1, -1};
+int     lastVariant[static_cast<int>(WaterSound::Count)]{-1, -1, -1, -1, -1, -1, -1, -1, -1};
 
 // One of a water sound's recordings, at random, never the one played last: its precache index (0: not precached).
 [[nodiscard]] int variant(WaterSound sound)
@@ -476,10 +479,14 @@ void waterFeedback(edict_t* ent)
 namespace
 {
 
-// A swimming stroke's sound, from the hand, once a stroke that passed its power gate, as the hand
-// passes its fastest (VR_AfterWaterMove): each hand its own (vrfiringrange_2026-10-08_22-26-37), as
-// loud as the stroke was fast, its pitch from its speed too. Near the surface, the recorded strokes
-// (water thrown about) and a splash; deeper, water pushed aside (make_sounds.py's swim_soft, or swim_hard
+// (ropeswim) m/s: a stroke slower than this throws no water about at the surface (its whoosh alone).
+constexpr float strokeSplashFrom = 1.2f;
+
+// A swimming stroke's sound, from the hand, once a stroke, as the hand passes its fastest (hearStroke): each hand
+// its own (vrfiringrange_2026-10-08_22-26-37), as loud as the stroke was fast, never under vr_swim_sound_floor (ropeswim,
+// a player's words 2026-12-20: "no 'woosh' for stroking": slow ones were silent, or lost), its pitch from its speed too.
+// Near the surface a whoosh, and a brisk stroke's recording (water thrown about) and splash over it; deeper, water
+// pushed aside (make_sounds.py's swim_soft, or swim_hard
 // for a brisk stroke: recorded sloshes slowed, muffled and swelling in gently; 2026-10-10).
 // The open hands' slaps and whooshes are not heard under water (QC vr_melee.qc VR_Melee_Slaps).
 void strokeFeedback(edict_t* ent, int handIndex, const glm::vec3& hand, float peak)
@@ -495,16 +502,23 @@ void strokeFeedback(edict_t* ent, int handIndex, const glm::vec3& hand, float pe
     const float hard     = CLAMP(0.f, (peak - 1.f) / 2.5f, 1.f);
     // Its pitch with its speed too: a slow sweep's water deeper, a brisk one's a little higher (and a little
     // apart each time).
-    const float pitch = 0.88f + 0.2f * hard +
-                        0.04f * (static_cast<float>(vrand::xorshift32(waterSoundState) % 1001u) / 1000.f - 0.5f);
+    const float pitch  = 0.88f + 0.2f * hard +
+                         0.04f * (static_cast<float>(vrand::xorshift32(waterSoundState) % 1001u) / 1000.f - 0.5f);
+    const float floor  = CLAMP(0.f, vr_swim_sound_floor.value, 0.9f);
+    const float volume = floor + (0.9f - floor) * hard;
     glm::vec3   at;
     if (surfaceOver(hand, 10.f, at))
     {
-        soundAt(hand, variant(WaterSound::Stroke), 0.3f + 0.55f * hard, 1.f, pitch);
-        sendSplash(at, glm::vec3{0.f, 0.f, 1.f}, 3.f + 4.f * hard);
+        // (The whoosh no louder under a brisk one's recording, which grows with it.)
+        soundAt(hand, variant(WaterSound::SwimTop), floor, 1.f, pitch);
+        if (peak >= strokeSplashFrom)
+        {
+            soundAt(hand, variant(WaterSound::Stroke), 0.3f + 0.55f * hard, 1.f, pitch);
+            sendSplash(at, glm::vec3{0.f, 0.f, 1.f}, 3.f + 4.f * hard);
+        }
         return;
     }
-    soundAt(hand, variant(peak >= 2.2f ? WaterSound::SwimHard : WaterSound::SwimSoft), 0.25f + 0.65f * hard, 1.f, pitch);
+    soundAt(hand, variant(peak >= 2.2f ? WaterSound::SwimHard : WaterSound::SwimSoft), volume, 1.f, pitch);
 }
 
 // A thing's size for its splash: the half diagonal of its model (or its box).
@@ -775,9 +789,18 @@ struct Stroke
     float     lead{0.f};    // how much the palm led (1) or the back of the hand (-1), speed-weighted (vr_swim_debug)
     float     counted{0.f}; // Stroke Against Palm's weight, speed-weighted: how much of the stroke counted
     float     weight{0.f};
-    bool      gated{false}; // its power gate opened (half way): it is heard (strokeFeedback)
-    bool      heard{false}; // its sound played (as the hand passed its fastest, past the gate)
-    glm::vec3 at{0.f};      // where the hand was last in the water
+};
+
+// (ropeswim) One hand's stroke as it is heard (hearStroke): its own, as a slow stroke that pushes nothing is heard too.
+struct HeardStroke
+{
+    bool      active{false};
+    bool      played{false};
+    glm::vec3 way{0.f};
+    glm::vec3 at{0.f};    // where the hand was last in the water
+    float     speed{0.f}; // m/s, the hand's, its tracking's jitter smoothed out
+    float     peak{0.f};  // m/s, its fastest
+    float     path{0.f};  // metres gone
 };
 
 // One hand's last full stroke (vr_swim_intent_memory).
@@ -791,8 +814,10 @@ struct Intent
 
 struct SwimHand
 {
-    Stroke stroke;
-    Intent intent;
+    Stroke      stroke;
+    Intent      intent;
+    HeardStroke hearing;
+    Intent      heard; // the last stroke heard (its way, peak and time)
 };
 
 struct Swimmer
@@ -826,17 +851,12 @@ Swimmer swimmers[MAX_SCOREBOARD];
 // A stroke is over (the hand stopped, turned, or left the water): a full one -- it passed the power
 // threshold and was not damped as a return, nor led by the back of the hand (Stroke Against Palm) -- becomes
 // the hand's intent: a backhand that hardly pushed does not make the next real stroke, against it, a "return".
-// A stroke past its gate not heard yet (it ended before slowing) is heard now, where the hand last was in the water.
-void endStroke(edict_t* ent, SwimHand& h, int hand, double now)
+void endStroke(SwimHand& h, int hand, double now)
 {
     Stroke& s = h.stroke;
     if (!s.active)
     {
         return;
-    }
-    if (s.gated && !s.heard)
-    {
-        strokeFeedback(ent, hand, s.at, s.peak);
     }
     const float counted = s.weight > 0.f ? s.counted / s.weight : 1.f;
     if (vr_swim_debug.value && glm::length(s.raw) > 0.f)
@@ -857,6 +877,63 @@ void endStroke(edict_t* ent, SwimHand& h, int hand, double now)
         h.intent = {true, glm::normalize(s.moved), s.peak, now};
     }
     s = {};
+}
+
+constexpr float  hearSmooth    = 0.03f; // seconds the heard speed follows the hand's in (its jitter is no stroke's end)
+constexpr float  hearPathLeast = 0.12f; // metres a hand goes before it is a stroke (not a tremble, treading in place)
+constexpr float  hearReturnWeak = 0.9f; // back against the last stroke heard and slower than this share of it: the
+constexpr double hearReturnTime = 1.5;  // ... arm's return for the next one, within these seconds: not heard
+
+// (ropeswim) Hand `hand`'s stroke heard: once, as the hand passes its fastest, or as the stroke ends (the hand stops,
+// turns or leaves the water). Any stroke of vr_swim_sound_min m/s or more, whether it pushes him or not (the power gate
+// is the swimming's); the arm's slower return is not.
+void hearStroke(edict_t* ent, SwimHand& h, int hand, const glm::vec3& at, const glm::vec3& vel, bool wet, float dt, double now)
+{
+    HeardStroke& s     = h.hearing;
+    const float  least = za::max(vr_swim_sound_min.value, 0.05f);
+    const auto   play  = [&]()
+    {
+        s.played           = true;
+        const Intent& last = h.heard;
+        if (last.valid && now - last.time < hearReturnTime && glm::dot(s.way, last.way) < -0.5f &&
+            s.peak < hearReturnWeak * last.peak)
+        {
+            return;
+        }
+        h.heard = {true, s.way, s.peak, now};
+        strokeFeedback(ent, hand, s.at, s.peak);
+    };
+    const float     speed = glm::length(vel);
+    const bool      goes  = wet && speed > least;
+    const glm::vec3 dir   = goes ? vel / speed : glm::vec3{0.f};
+    if (s.active && (!goes || glm::dot(dir, s.way) < strokeTurnCos))
+    {
+        if (!s.played && s.path >= hearPathLeast)
+        {
+            play();
+        }
+        s = {};
+    }
+    if (!goes)
+    {
+        return;
+    }
+    if (!s.active)
+    {
+        s.active = true;
+        s.way    = dir;
+        s.speed  = speed;
+    }
+    const glm::vec3 way = glm::mix(s.way, dir, za::min(1.f, dt / strokeFollow));
+    s.way               = glm::length(way) > 0.f ? glm::normalize(way) : dir;
+    s.speed += (speed - s.speed) * za::min(1.f, dt / hearSmooth);
+    s.peak = za::max(s.peak, s.speed);
+    s.path += speed * dt;
+    s.at = at;
+    if (!s.played && s.path >= hearPathLeast && s.speed < strokeHeardPast * s.peak)
+    {
+        play();
+    }
 }
 
 } // namespace
@@ -1045,7 +1122,7 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
         // wall as often as in the water, a stroke there pushed 17 where the same stroke a hand's breadth back pushed
         // 115): a hand's breadth back towards the body, at the hand's height.
         bool wet = worldtrace::isLiquid(SV_PointContents(p));
-        if (!wet && speedMs > minSpeed)
+        if (!wet && speedMs > za::min(minSpeed, vr_swim_sound_min.value))
         {
             const glm::vec2 back{ent->v.origin[0] - hand.pos.x, ent->v.origin[1] - hand.pos.y};
             const float     far = glm::length(back);
@@ -1057,9 +1134,10 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
                 wet = worldtrace::isLiquid(SV_PointContents(q));
             }
         }
+        hearStroke(ent, state, h, hand.pos, hand.vel, wet, dt, now);
         if (!wet || !(speedMs > minSpeed)) // out of the water (or slime, lava); still
         {
-            endStroke(ent, state, h, now);
+            endStroke(state, h, now);
             continue;
         }
         const glm::vec3 dir = hand.vel / speedMs;
@@ -1067,7 +1145,7 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
         // The stroke: it goes on while the hand keeps its way (curving), and ends where it turns.
         if (stroke.active && glm::dot(dir, stroke.way) < strokeTurnCos)
         {
-            endStroke(ent, state, h, now);
+            endStroke(state, h, now);
         }
         if (!stroke.active)
         {
@@ -1081,7 +1159,6 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
         }
         stroke.moved += hand.vel * dt;
         stroke.peak = za::max(stroke.peak, speedMs);
-        stroke.at   = hand.pos;
 
         // The palm (and the back of the hand) faces the hand's side: how flat the hand meets the
         // water. Edge first it slices through (the recovery) and hardly pushes.
@@ -1150,14 +1227,6 @@ void afterWaterMove(edict_t* ent, float forwardmove, float sidemove, float upmov
         }
         give          = pitchStroke(give, look, strokePitch);
         stroke.factor = whole ? za::max(stroke.factor, factor) : factor;
-        // Its sound (and a splash at the surface), as loud as the stroke is fast: once past the gate, as the
-        // hand passes its fastest.
-        stroke.gated = stroke.gated || factor >= 0.5f;
-        if (stroke.gated && !stroke.heard && speedMs < strokeHeardPast * stroke.peak)
-        {
-            stroke.heard = true;
-            strokeFeedback(ent, h, hand.pos, stroke.peak);
-        }
         stroke.raw += raw;
         stroke.given += give;
         stroke.ahead += glm::dot(give, look);

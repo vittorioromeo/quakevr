@@ -816,8 +816,10 @@ QVR_WORLD_VS_OUTPUTS // QVR: the world vertex shader's Quake VR outputs
 "	if ((call.flags & QVR_CF_LOOK) != 0u) // QVR: carvetex, a carved inside's size on the faces\n"
 "		out_uv *= CarveLook[((call.flags & QVR_CF_LOOK) >> 8) - 1u].w;\n"
 "	out_lmuv = in_uv.zw * LightmapScale.xy;\n" // QVR (brushgrow): the texture made taller in place since the vertices
+"#ifndef QVR_NOMARKS // QVR\n"
 "	out_grime = in_grime.xy; // QVR\n"
 "	out_grimepages = in_grime.zw; // QVR\n"
+"#endif // QVR\n"
 // QVR END
 "	out_depth = gl_Position.w;\n"
 "	out_coord = (gl_Position.xy / gl_Position.w * 0.5 + 0.5) * vec2(LIGHT_TILES_X, LIGHT_TILES_Y);\n"
@@ -1122,7 +1124,7 @@ QVR_WORLD_HOLES_DISCARD
 "	if (ParallaxDist != 0. && Parallax2.w > 0.) // QVR: the hit's depth (bounded by the pre-pass's: glprogs.world_depth_pdo; nearer: raised)\n"
 "		gl_FragDepth = ParallaxFragDepth(ViewProj, in_pos, normalize(in_pos - EyePos), ParallaxDist, (in_flags & CF_USE_POLYGON_OFFSET) != 0u);\n"
 "#endif\n"
-"#if defined(QVR_PROBE_NOCARVE) || defined(QVR_LITE_NOCARVE)\n" // QVR: vr_gles_define's probe (C4e); the ES lite world (C4g): no carved decals' code
+"#if defined(QVR_PROBE_NOCARVE) || defined(QVR_LITE_NOCARVE) || defined(QVR_NOMARKS)\n" // QVR: vr_gles_define's probe (C4e); the ES lite world (C4g): no carved decals' code
 "	const bool carve_on = false;\n"
 "	const vec3 carve_bend = vec3(0.), carve_light = vec3(0.);\n"
 "	const float carve_dark = 1.;\n"
@@ -4423,7 +4425,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 // QVR BEGIN: single-pass stereo: the other eye's (else vieworg)
 "	vec3	vieworg2; // QVR: single-pass stereo: the other eye's (else vieworg)\n"
 "#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's split by surface (C4v, r_world.c R_WorldLitSplit)
-"	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences)\n"
+"	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences), w the marked faces' bits after vis (its word; 0: none)\n"
 "	vec4	litspheres[" QS_STRINGIFY (QVR_WORLD_LIT_SPHERES) "]; // the lights reaching the world: centre, radius\n"
 "#endif\n"
 // QVR END
@@ -4496,6 +4498,9 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "				break;\n"
 "			}\n"
 "		}\n"
+"		// a face with marks on it: the marks' split (R_WorldMarkSplit)\n"
+"		if (litinfo.w != 0u && (vis[litinfo.w + (mark.surfindex >> 5u)] & (1u << (mark.surfindex & 31u))) != 0u)\n"
+"			cmdbase = (litinfo.y + texnum) * uint(SIZEOF_CMD);\n"
 "	}\n"
 "#endif\n"
 // QVR END

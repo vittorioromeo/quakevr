@@ -91,6 +91,9 @@ void              releasePiece(int slot, int first = 0);
 // vr_permdecal_info: the layer's pages, atlas and stamps.
 void info_f();
 
+// The map's faces with a page baked, a bit a surface, into `bits` (`words` of them; VR_WorldMarkedSurfaces).
+void markedFaces(unsigned* bits, int words);
+
 // Saves: the stamps, then `live` (the live ring's marks not among them, settled), as the save's comment lines
 // (VR_SaveDecalLines; valid until the next call); a save's read before its load (VR_ReadSaveInfo), baked again once its
 // map has loaded (restore, once a frame: 1 if it baked them).
