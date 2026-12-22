@@ -1,0 +1,18 @@
+# raggrab_dying: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Pairs of grunts, one close behind the
+# other: a dying one that reels first may still grab the other once his legs give way (vr_ragdoll_active_grab).
+title Dying monsters grab the one beside them: three pairs to shoot
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Shotgun" main
+cvar vr_agrunt_repl 0
+cvar vr_ragdoll_active_baked 0
+cvar vr_ragdoll_active_grab 1
+spawn "Grunt" 130 0
+spawn "Grunt" 172 0
+spawn "Knight" 150 110
+spawn "Grunt" 192 125
+spawn "Enforcer" 150 -110
+spawn "Grunt" 192 -125
+hint Three pairs. Shoot the front one of a pair in the body: he reels a step or two, and as his legs give way he may catch hold of the one behind him and hang on a moment. In this scene the chance is made sure and nobody dies by an animation; whether he falls close enough still varies. Reset the test for another go.

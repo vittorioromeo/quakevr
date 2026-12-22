@@ -687,8 +687,9 @@ bool firePullUp(edict_t* t, Run& run)
 }
 
 // Grabbing another (vr_ragdoll_active_grab): the monster nearest him put just behind him (away from you), then he is
-// shot: falling back, he grabs at it (its chance made sure for this death).
-bool fireGrab(edict_t* t, Run& run)
+// shot: falling back, he grabs at it (its chance made sure for this death). `baked`: his death animation, or a
+// procedural death, his stagger first.
+bool grabOther(edict_t* t, Run& run, bool baked)
 {
     const glm::vec3 o     = vec(t->v.origin);
     edict_t*        other = nullptr;
@@ -724,10 +725,20 @@ bool fireGrab(edict_t* t, Run& run)
     }
     moveTo(other, at, yawOf(-away));
     force(run.num).grab  = true; // (its chance made sure for this death)
-    force(run.num).baked = 1;    // (deathproc: the fall back sure, not a procedural reel past a grab's first 1.2 s)
+    force(run.num).baked = baked;
     run.then             = killBody;
     run.thenAt           = sv.qcvm.time + placeSettle;
     return true;
+}
+
+bool fireGrab(edict_t* t, Run& run)
+{
+    return grabOther(t, run, true);
+}
+
+bool fireGrabReel(edict_t* t, Run& run)
+{
+    return grabOther(t, run, false);
 }
 
 // Guarding the head (vr_ragdoll_active_guard): as from a swing of yours (QC's vr_test_guard on him alone).
@@ -1367,6 +1378,15 @@ constexpr Action actions[] = {
      fireGrab,
      grabBegan,
      3.f},
+    {"vr_ragdoll_act grabreel",
+     "Living Monsters",
+     "Grab Another After Reeling",
+     "As Grab Another Falling, in a death without an animation: he reels a step or two first, and grabs at the other "
+     "once his legs give way. He may reel past it or fall away from it: try again. Needs a second monster.",
+     "vr_ragdoll vr_ragdoll_max vr_ragdoll_active vr_ragdoll_active_env vr_ragdoll_active_grab",
+     fireGrabReel,
+     grabBegan,
+     5.f},
     {"vr_ragdoll_act guard",
      "Living Monsters",
      "Guard the Head",

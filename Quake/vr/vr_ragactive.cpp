@@ -4977,6 +4977,19 @@ void envHands(EnvWork& wk, State& s, const Parts& p, const Context& c)
     }
 }
 
+// When a dying one's legs begin to give way (s since his death began): at once in his death animation; past a
+// procedural death's stagger (staggerDies) or stumble (his legs' fade).
+[[nodiscard]] float legsGiveAt(const State& s)
+{
+    const Death& d = s.death;
+    if (!d.proc)
+    {
+        return 0.f;
+    }
+    return d.staggered ? static_cast<float>(za::max(d.gaveAt - s.begun, 0.0))
+                       : s.fade[static_cast<za::SizeT>(Channel::Legs)].t0;
+}
+
 // The floor under his pelvis (one query a frame: the sense's and the tumble's below).
 void envSense(EnvWork& wk, State& s, const Parts& p, const Context& c, float t)
 {
@@ -5012,8 +5025,8 @@ void envSense(EnvWork& wk, State& s, const Parts& p, const Context& c, float t)
         const bool sameFloor = e.floorSet && za::abs(under - e.floorAt) < 0.5f * L;
         const bool upright   = chestAt.z - under > 0.9f * L &&
                                (pelvis.z - under < 1.6f * L || (sameFloor && pelvis.z - under < 2.6f * L));
-        // Another monster near a hand as he falls (the first second of his death): he grabs at it.
-        if (grab && speed > 0.8f && !holding && !reaching && t < 1.2f && findGrab(s, p, c, chestAt, v, L))
+        // Another monster near a hand as he falls (the first second from his legs giving way): he grabs at it.
+        if (grab && speed > 0.8f && !holding && !reaching && t - legsGiveAt(s) < 1.2f && findGrab(s, p, c, chestAt, v, L))
         {
             e.nextCatch = c.now + 0.6; // (no catch while it reaches)
         }

@@ -12623,6 +12623,7 @@ vr_debug_ragdoll|2|Ragdoll Behaviour Tests|Log Each Behaviour|Advanced Settings 
 |2|Ragdoll Behaviour Tests|Drowning Struggle|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Drowning Struggle
 |2|Ragdoll Behaviour Tests|Fall Off a Ledge, Pull Up|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Fall Off a Ledge, Pull Up
 |2|Ragdoll Behaviour Tests|Grab Another Falling|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Grab Another Falling
+|2|Ragdoll Behaviour Tests|Grab Another After Reeling|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Grab Another After Reeling
 |2|Ragdoll Behaviour Tests|Guard the Head|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Guard the Head
 |2|Ragdoll Behaviour Tests|Reset This Page|Advanced Settings > Debug > Tests > Ragdoll Behaviours > Reset This Page
 @page|2|Dawn of the Machine Bestiary||Advanced Settings > Debug > Tests > Dawn of the Machine Bestiary
