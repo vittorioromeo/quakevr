@@ -136,8 +136,9 @@ struct ClientPredict
     vec3_t  error{0.f, 0.f, 0.f}; // the eased correction drawn on top
     vec3_t  drawn{0.f, 0.f, 0.f};
     bool    drawing{false};
-    za::U32 lastNewest{0};    // the newest move sent at the last frame ...
-    double  lastNewTime{0.0}; // ... when it was first seen (realtime), and its frame's time
+    vec3_t  velocity1{0.f, 0.f, 0.f}; // his velocity after his newest move (ownVelocity)
+    za::U32 lastNewest{0};            // the newest move sent at the last frame ...
+    double  lastNewTime{0.0};         // ... when it was first seen (realtime), and its frame's time
     float   lastDt{0.f};
     double  lastRelink{0.0};                     // realtime of the last frame drawn (the offset's decay)
     int     ridden{0};                           // the brush entity he stands on (drawn where his replay has it) ...
@@ -698,6 +699,7 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
         depth++;
     }
     VectorCopy(b.origin, out);
+    VectorCopy(b.velocity, cp.velocity1);
     cp.depthSum += depth;
     const int ridden = (b.flags & FL_ONGROUND) && b.ground < ctx.client().num_entities ? b.ground : 0;
     // The lift he stands on, drawn where his replay has it at his newest move (B8e: it goes on in the replay, carrying
@@ -1440,6 +1442,17 @@ bool ownSlide(bool& on, bool& airborne)
     }
     on       = cp.slide.on;
     airborne = cp.slide.airborne;
+    return true;
+}
+
+bool ownVelocity(const SeatCtx& ctx, glm::vec3& out)
+{
+    const auto* cp = seat::partIfMade<ClientPredict>(ctx.mutableSeat(), seat::Part::Predict);
+    if (!cp || !cp->drawing)
+    {
+        return false;
+    }
+    out = geom::vec(cp->velocity1);
     return true;
 }
 

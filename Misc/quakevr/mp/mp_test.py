@@ -8092,6 +8092,27 @@ def side_spot(srv, other):
 THROW_SETTLE_S = 0.5  # game seconds a hand is held still before it lets go (past vr_throw's window of samples)
 
 
+def hand_placed(srv, inst, line, settle=THROW_SETTLE_S):
+    """`inst`'s hand put by `line` (vr_mock_hand, vr_mock_hand_to) and held still `settle` of the server's time. The time
+    counts from when `inst`'s game has run the line and a frame after it (two echoes, one inbox read apart): under load his
+    game was behind the server's clock by more than `settle`, the grip or the let-go came with the hand still on its way
+    (a magazine let fall was thrown at 288 u/s, a shell let go of at a pouch fell where it had been taken up)."""
+    for cmd in (line + "; echo mp_hand_placed", "echo mp_hand_placed"):
+        since = inst.mark()
+        inst.cmd(cmd)
+        inst.wait(r"mp_hand_placed", 20, since, "%s's hand placed" % inst.name)
+    server_time_past(srv, server_time(srv) + settle)
+
+
+def off_grip(srv, inst, on):
+    """`inst`'s off hand's grip pressed or let go, and the server's word that it is (its "grip:" line)."""
+    since = srv.mark()
+    inst.cmd("vr_mock_button off grip %d" % on)
+    srv.wait(r"grip: %s's off hand %s at" % (inst.name, "pressed" if on else "let go"), 20, since,
+             "%s's off grip %s on the server" % (inst.name, "pressed" if on else "let go"))
+    return since
+
+
 def put_at(srv, inst, ent, at, yaw=None, tries=60, pitch=0.0):
     """`inst`'s player put at `at` (setpos: it turns noclip on; "noclip" turns it off again), facing `yaw` if given
     (`pitch` degrees down with it), until the server has him within 4 units of it across -> his origin there (a
@@ -10684,13 +10705,11 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
     inv0, _ = inventories(srv)
     have0 = inv0.get(ea - 1, {}).get(key, 0)
     server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    a.cmd("vr_mock_hand_to off ammopouch")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    a.cmd("vr_mock_button off grip 1")
+    hand_placed(srv, a, "vr_mock_hand_to off ammopouch")
+    off_grip(srv, a, 1)
     inv1, _ = inventories_until(srv, lambda inv, m: inv.get(ea - 1, {}).get(key, 0) < have0, 30)
-    a.cmd("vr_mock_hand off -0.15 1.2 -0.45 0 0 0")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    a.cmd("vr_mock_button off grip 0")
+    hand_placed(srv, a, "vr_mock_hand off -0.15 1.2 -0.45 0 0 0")
+    off_grip(srv, a, 0)
     server_time_past(srv, server_time(srv) + 1.5)
     taken = have0 - inv1.get(ea - 1, {}).get(key, 0)
     s.check("ammo: %s takes a %s out of his pouch and lets it fall (his reserve less)" % (an, what), taken >= 1,
@@ -10698,8 +10717,7 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
     at = org_of(status(srv), "mp_client", "slot", ea - 1)
     put_at(srv, a, ea, side_spot(srv, eb))
     put_at(srv, b, eb, (at[0], at[1] + 8, at[2]), 90)
-    b.cmd("vr_mock_hand off -0.15 0.6 -0.35 0 0 0")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
+    hand_placed(srv, b, "vr_mock_hand off -0.15 0.6 -0.35 0 0 0")
     # (B's own client's entities: a remote client has no server to ask for the round's classname, so the one A let fall
     # is found by its model; B10's "nearest vr_ammo_shell" found none there, the hand stayed at B's pouch and took a
     # pair of his own: the "open item" was the test's.)
@@ -10707,14 +10725,12 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
     took = None
     for _ in range(3):
         # (At its origin: 1 unit over it, a shell lying on its side was 3.1 cm off the fist.)
-        b.cmd("vr_mock_hand_to off nearestmodel %s" % model)
-        server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-        since = srv.mark()
-        b.cmd("vr_mock_button off grip 1")
+        hand_placed(srv, b, "vr_mock_hand_to off nearestmodel %s" % model)
+        since = off_grip(srv, b, 1)
         took = wait_quietly(srv, r"carry: %s held at" % classname, 2, since, "%s's hand taking the %s" % (bn, what))
         if took:
             break
-        b.cmd("vr_mock_button off grip 0")
+        off_grip(srv, b, 0)
         server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
     inv_t, _ = inventories(srv)
     from_floor = took is not None and inv_t.get(eb - 1, {}).get(key, 0) == mine0
@@ -10726,9 +10742,8 @@ def ammo_give_one(s, srv, a, b, ea, eb, arm, what, wid, give, key, classname, mo
         ammo_load(s, srv, b, eb, what, key, from_floor and roomy, inv_t.get(eb - 1, {}).get(key, 0))
         b.cmd("vr_mock_button off grip 0; vr_mock_button main grip 0")
         return
-    b.cmd("vr_mock_hand_to off ammopouch")
-    server_time_past(srv, server_time(srv) + THROW_SETTLE_S)
-    b.cmd("vr_mock_button off grip 0")
+    hand_placed(srv, b, "vr_mock_hand_to off ammopouch")
+    off_grip(srv, b, 0)
     inv2, _ = inventories_until(srv, lambda inv, m: inv.get(eb - 1, {}).get(key, 0) > mine0, 10)
     got = inv2.get(eb - 1, {}).get(key, 0) - mine0
     s.metric("ammo_into_%s_reserve_%s" % (bn.lower(), key), got)
@@ -12320,7 +12335,12 @@ def predict_slide(s):
                 float(pr0.get("view_drop_max", 99)) < 0.5,
                 "view_drop_max %s (the run before: %s)" % (pr0.get("view_drop_max"), drop_before))
         lost_from = moves_lost(srv, eb)
+        pulled = b.mark()
         pr = predict_segment(s, b, "sliding, %s" % what, "vr_mock_stick off 0 1", 36, legs)
+        # (vr_crouch_button 1: the same pull toggles the standing crouch, but running fast enough to slide it only
+        # slides; a client of another's server knew no speed of his own and did both, 2026-12-18 to 12-22)
+        toggles = [l.strip() for l in b.lines[pulled:] if l.startswith("vr_crouch_toggle:")]
+        s.check("B's pull slides and leaves his standing crouch alone (%s)" % what, not toggles, "%s" % toggles)
         drop_before = pr.get("view_drop_max")
         lost = moves_lost(srv, eb) - lost_from  # (5% lost each way: now and then a move's every copy)
         s.metric("b_predict_slide%d" % (k + 1), pr)
