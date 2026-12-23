@@ -1,0 +1,8 @@
+# limbrip_grunt: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Tear Limbs Off (vr_foegrab_rip), on for the scene.
+title A grunt an arm's length ahead and Berserk on you, to tear its limbs off (Tear Limbs Off on)
+map vrtesthall
+god
+cvar vr_foegrab_rip 1
+spawn "Grunt" 40 0
+cmd vr_foegrab_berserk 600
+hint You have Berserk for 10 minutes: grunts give way only with it or with Quad Damage. Hold the grunt by an arm, a leg or its head and yank very hard, or hold it with your other hand too and pull your hands apart. The limb comes off in your hand and the grunt dies. Flat-screen: knock it down, Grab / Pull it, then punch. Reset Test: a new grunt.

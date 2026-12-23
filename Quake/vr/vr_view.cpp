@@ -390,9 +390,14 @@ namespace
         // empty hand holding a ledge by Automatic Mantling's push, its grip not pressed: closed round the lip as a grab.
         const bool ownGrip = !holder && !flatGrips;
         const float climbGrip = ownGrip && (flatplay::active() || climb::pushHolding(hand)) ? climb::drawnShare(hand) : 0.f;
-        const float fistShare = ownGrip ? za::fmax(flatplay::active() ? flatplay::fistShare(hand) : 0.f, climbGrip) : 0.f;
-        fist.gripValue    = za::fmax(fist.gripValue, fistShare);
-        fist.triggerValue = za::fmax(fist.triggerValue, fistShare);
+        // A hand holding a body (a limb, a head) is closed on it as long as it holds it, however lightly its grip reads.
+        const bool  bodyGrip  = ownGrip && holdsBody(hand);
+        const float fistShare = bodyGrip  ? 1.f
+                                : ownGrip ? za::fmax(flatplay::active() ? flatplay::fistShare(hand) : 0.f, climbGrip)
+                                          : 0.f;
+        fist.thumbTouch       = fist.thumbTouch || bodyGrip;
+        fist.gripValue        = za::fmax(fist.gripValue, fistShare);
+        fist.triggerValue     = za::fmax(fist.triggerValue, fistShare);
         // (Flat-screen play's procedural reload, prlmove: its free hand holding the round grips it as a headset's hand does,
         // the grip squeezed (blended in by its share), the index closing with it: vr_flatprocreload.cpp gripShare.)
         const float roundShare = flatplay::active() && !holder && !flatGrips ? flatprocreload::gripShare(hand) : 0.f;

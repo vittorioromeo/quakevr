@@ -4759,10 +4759,10 @@ def foehold_where(srv, num, tag):
     return "; ".join(" ".join(l.split()) for l in srv.lines[mark:] if want.match(l))[:300]
 
 
-def foehold_take(s, srv, b, eb, cls, ahead, label):
+def foehold_take(s, srv, b, eb, cls, ahead, label, at=(2.4, -2.0, -6.5)):
     """A `cls` spawned `ahead` units before the host, B put 36 units in front of it and his main hand's grip closed on its
     belly -> (its entity, where its belly was taken (world), the server's console mark before the grip), or None if it
-    was not taken by a limb (then the run's notes say where the server had it at each step, small1213b: it is the
+    was not taken by a limb (`at`: that place from its origin; then the run's notes say where the server had it at each step, small1213b: it is the
     enemy that left B's hand, 33-58 cm from where it was spawned, not the hand that came late)."""
     since = spawned = srv.mark()
     srv.cmd("vr_physics_spawn %s %d 0" % (cls, ahead))
@@ -4772,7 +4772,7 @@ def foehold_take(s, srv, b, eb, cls, ahead, label):
     put_at(srv, b, eb, (mx, my - 36.0, HALL_Z), 90)
     where = ["B before it: " + foehold_where(srv, num, label + "_put")]
     # (raggrab_test's TORSO seen from a player facing +y: 2.4 units to his right of its middle, 5.8 before it, 3.5 under)
-    belly = (mx + 2.4, my - 2.0, mz - 6.5)  # (the fist ends 3.8 before the asked point and 3 over it)
+    belly = (mx + at[0], my + at[1], mz + at[2])  # (the fist ends 3.8 before the asked point and 3 over it)
     mark = srv.mark()
     srv.cmd("vr_mp_after 0.6 foehold_stand_%s" % label)  # (it lands and stands; B's place is the server's)
     srv.wait(r"mp_after: .* foehold_stand_%s" % label, 60, mark, "%s stands (%s)" % (cls, label))
@@ -4921,6 +4921,65 @@ def foeshove(s):
         s.check("it catches itself (back in its animation), not fallen", stands and not re.search(r"stagger: %d fell" % num, text))
         a.cmd("vr_mock_button main grip 0")
         b.cmd("vr_mock_button main grip 0")
+    for inst, name in ((srv, "the host"), (b, "B")):
+        bad = [ln for ln in inst.lines if "Host_Error" in ln or "SV_Error" in ln or "PR_RunError" in ln or "handslot: mismatch" in ln]
+        s.check("no error line at %s" % name, not bad, bad[0].strip()[:120] if bad else "")
+
+
+def limbrip(s):
+    """limbrip (vr_foegrab_rip 1, off by default): a VR listen host A and a VR client B in vrtesthall. B's hand closes on a
+    zombie's arm and goes 0.9 m in 0.15 s: the server tears the arm off, the zombie dies of it, the kill is B's, the arm is
+    in B's hand. A grunt's the same way, B with no powerup: it holds. No error at either side."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god; notarget; vr_stealth_corpses 0; vr_stealth_noise 0; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; "
+          "vr_foegrab_leniency 8; vr_debug_carry 2; tune vr_foegrab_raggrab_free 30; vr_foegrab_rip 1")
+    b.cmd("god; notarget")
+    for cls, ahead, label, want in (("monster_zombie", 160, "zombie", "torn off, it dies"),
+                                    ("monster_army", 260, "grunt", "it holds (no Quad Damage, no Berserk)")):
+        got = foehold_take(s, srv, b, eb, cls, ahead, label, at=(6.5, -1.0, -5.5))
+        s.check("B's grip on a %s's arm is a limb grab on the server" % label, got is not None)
+        if not got:
+            continue
+        num, arm, since = got
+        # B's own hand on the arm (he knows which body he holds, no more: view guestGrip), closed; A draws it where B does.
+        # (Drawn in to his arm's reach for it, he took it 1.1 m from his shoulder; then back, for the yank.)
+        mark = srv.mark()
+        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand main 0.25 0.95 -0.45")
+        srv.cmd("vr_mp_after 1.6 limbrip_held_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_held_%s" % label, 60, mark, "held for a moment")
+        mark = b.mark()
+        b.cmd("vr_ragdoll_hand_probe; echo limbrip_probed")
+        end, _ = b.wait(r"limbrip_probed", 20, mark, "B's hand read")
+        fit = re.search(r"drawn curl ([\d.]+) .*?palm (-?[\d.]+) cm from the limb's surface; fingertips ([-\d. ]+) cm",
+                        " ".join(" ".join(b.lines[mark:end]).split()))
+        s.check("B's hand is closed on the %s, the palm within 3 cm of it" % label,
+                fit is not None and float(fit[1]) >= 1.0 and abs(float(fit[2])) <= 3.0,
+                "palm %s cm, closed %s, fingertips %s" % (fit[2], fit[1], fit[3]) if fit else "no hand of his on a body")
+        lines_a, lines_b = reports(s, [a, b])
+        his, copy = by_ent(lines_b, "mp_avatar_own").get(eb), by_ent(lines_a, "mp_avatar").get(eb)
+        apart = math.dist(his["hand1"], copy["hand1"]) if his and copy else None
+        s.check("A draws B's hand on the %s where B does (within 2 units)" % label, apart is not None and apart <= 2.0,
+                "%.2f units" % apart if apart is not None else "no copy")
+        mark = srv.mark()
+        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand_to main %.1f %.1f %.1f" % arm)
+        srv.cmd("vr_mp_after 1.2 limbrip_back_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_back_%s" % label, 60, mark, "back where he took it")
+        b.cmd("vr_mock_hand_glide 0.15; vr_mock_hand_to main %.1f %.1f %.1f" % (arm[0] + 28.0, arm[1] - 14.0, arm[2] + 10.0))
+        try:
+            _, line = srv.wait(r"player \d+'s main hand pulls at %s \(%d\)" % (cls, num), 20, since, "B's yank (%s)" % label)
+        except StepFailed:
+            line = ""
+        s.check("B's yank at the %s's arm: %s" % (label, want), ("player %d's" % eb) in line and want in line, line.strip()[:200])
+        mark = srv.mark()
+        srv.cmd("vr_mp_after 1.0 limbrip_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_%s" % label, 60, mark, "after the yank")
+        text = " ".join(srv.lines[since:])
+        took = len(re.findall(r"handslot: main hand takes vr_limb", text))
+        s.check("a limb in a hand after it: %d" % (label == "zombie"), took == (label == "zombie"), "%d" % took)
+        b.cmd("vr_mock_hand_glide 0; vr_mock_button main grip 0")
+        srv.cmd("vr_test_kill 1; vr_mp_after 1.0 limbrip_quiet_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_quiet_%s" % label, 60, mark, "the %s dead" % label)
     for inst, name in ((srv, "the host"), (b, "B")):
         bad = [ln for ln in inst.lines if "Host_Error" in ln or "SV_Error" in ln or "PR_RunError" in ln or "handslot: mismatch" in ln]
         s.check("no error line at %s" % name, not bad, bad[0].strip()[:120] if bad else "")
@@ -16981,6 +17040,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             foehold(s)
         elif test in ("mp_cutmode", "mp_cutmode_vr"):
             cutmode(s, "A" if test == "mp_cutmode" else "B")
+        elif test == "mp_limbrip":
+            limbrip(s)
         elif test == "mp_foeshove":
             foeshove(s)
         elif test == "mp_loss":
@@ -17334,7 +17395,7 @@ def main():
     direct = {name[3:] for name, link in SUITE if not link}
     direct.update(("doorloop", "smoke", "blade", "soak", "netsafe", "roomui", "suite", "beastmp_dedicated",
                    "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit",
-                   "ragsync", "foehold", "foeshove", "pole_vr", "monkey_flat", "overflow_coop", "shoot_lag"))
+                   "ragsync", "foehold", "foeshove", "limbrip", "pole_vr", "monkey_flat", "overflow_coop", "shoot_lag"))
     ap.add_argument("test", choices=sorted(direct))
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,

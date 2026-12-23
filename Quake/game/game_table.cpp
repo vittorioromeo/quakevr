@@ -25254,6 +25254,7 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_FoeGrab_ShoveKeys", &qct::VR_FoeGrab_ShoveKeys}, // (foeshove2: the engine's shoveOffStep asks it)
 	{"worldtext_hsetlook", nullptr, 0}, // (hubtext)
 	{"monster_vr_ogre", &qct::monster_vr_ogre},
+	{"VR_FoeGrab_LimbRip", &qct::VR_FoeGrab_LimbRip}, // (limbrip: the engine's vr_foegrab_rip.cpp calls it)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},

@@ -1,0 +1,15 @@
+# limbrip_lineup: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Tear Limbs Off (vr_foegrab_rip), on for the scene.
+title Every kind whose limbs tear off, side by side and standing still (Tear Limbs Off at Always)
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_foegrab_rip 2
+spawn "Zombie" 44 0
+spawn "Zombie" 70 64
+spawn "Grunt" 70 -64
+spawn "Grunt" 110 128
+spawn "Enforcer" 110 -128
+spawn "Knight" 160 48
+spawn "Death Knight" 160 -48
+hint Take them one after another: an arm, a leg, the head, with one hand (a very hard yank) and with both (pull your hands apart). No powerup needed here. The hand must lie on what it holds with its fingers round it, before, during and after.

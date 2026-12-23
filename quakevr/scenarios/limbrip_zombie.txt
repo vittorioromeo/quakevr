@@ -1,0 +1,7 @@
+# limbrip_zombie: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Tear Limbs Off (vr_foegrab_rip), on for the scene.
+title A zombie an arm's length ahead, to tear an arm, a leg or the head off (Tear Limbs Off on)
+map vrtesthall
+god
+cvar vr_foegrab_rip 1
+spawn "Zombie" 40 0
+hint Hold the zombie by an arm, a leg or its head and yank very hard, or hold it with your other hand too and pull your hands apart. The limb comes off in your hand and the zombie dies for good. Look at your hand before and after: the palm and the fingers lie on the limb, the wrist stays on your arm. Flat-screen: knock it down, Grab / Pull it, then punch. Reset Test: a new zombie.

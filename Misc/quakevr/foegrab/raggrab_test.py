@@ -1020,14 +1020,15 @@ def case_shoveoff():
             f"the shove off: broke free after {broke.group(1) if broke else '-'} s by its time alone, a wind-up {bool(wind)}")
 
 
-for c in CASES:
-    {"pose": case_pose, "wake": case_wake, "fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
-     "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff, "shovehand": case_shovehand,
-     "mummy": lambda: by_class("mummy", "monster_mummy", "monster_mummy", False),
-     "miniboss": lambda: by_class("miniboss", "ad_monster_justice", "monster_justice", True, hold=(0.09, 1.1, NEAR), led_most=14),
-     "minithigh": lambda: by_class("minithigh", "ad_monster_justice", "monster_justice", True, hold=(0.09, 0.78, NEAR), part="thigh"),
-     "kindlook": case_kindlook, "zombie": case_zombie, "ogre": case_ogre, "hurt": case_hurt, "slip": case_slip, "yank": case_yank, "slipfar": case_slipfar, "drag": case_drag, "arm": case_arm, "weak": case_weak, "leg1": lambda: case_leg(1), "leg2": lambda: case_leg(2), "lift": case_lift,
-     "knight": case_knight, "free": case_free, "off": case_off, "save": case_save, "pain": case_pain,
-     "kindsave": case_kindsave, "kindkill": case_kindkill, "zombielife": case_zombielife,
-     "zombieheld": case_zombieheld, "fiend": case_fiend, "dog": case_dog, "liftgun": case_liftgun}[c]()
-TALLY.verdict()
+if __name__ == "__main__":  # (limbrip_test.py takes its room, hands and motions from here)
+    for c in CASES:
+        {"pose": case_pose, "wake": case_wake, "fight": case_fight, "pull": case_pull, "still": case_still, "shove": case_shove, "shovetopple": case_shovetopple, "shovesteep": case_shovesteep, "shoveyank": case_shoveyank,
+         "shoveletgo": case_shoveletgo, "shovesave": case_shovesave, "shoveoff": case_shoveoff, "shovehand": case_shovehand,
+         "mummy": lambda: by_class("mummy", "monster_mummy", "monster_mummy", False),
+         "miniboss": lambda: by_class("miniboss", "ad_monster_justice", "monster_justice", True, hold=(0.09, 1.1, NEAR), led_most=14),
+         "minithigh": lambda: by_class("minithigh", "ad_monster_justice", "monster_justice", True, hold=(0.09, 0.78, NEAR), part="thigh"),
+         "kindlook": case_kindlook, "zombie": case_zombie, "ogre": case_ogre, "hurt": case_hurt, "slip": case_slip, "yank": case_yank, "slipfar": case_slipfar, "drag": case_drag, "arm": case_arm, "weak": case_weak, "leg1": lambda: case_leg(1), "leg2": lambda: case_leg(2), "lift": case_lift,
+         "knight": case_knight, "free": case_free, "off": case_off, "save": case_save, "pain": case_pain,
+         "kindsave": case_kindsave, "kindkill": case_kindkill, "zombielife": case_zombielife,
+         "zombieheld": case_zombieheld, "fiend": case_fiend, "dog": case_dog, "liftgun": case_liftgun}[c]()
+    TALLY.verdict()

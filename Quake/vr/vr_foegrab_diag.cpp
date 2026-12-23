@@ -438,6 +438,23 @@ void hurt_f()
                full);
 }
 
+// vr_foegrab_berserk [<seconds>]: the caller's player has Dwell's Berserk for so long (30), with no item and no
+// Dwell data: what the hands may tear with it (vr_foegrab_rip, Debug > Tests > Holding Enemies).
+void berserk_f()
+{
+    const progs::ServerVm vm;
+    edict_t*              p = progs::placementPlayer(Cmd_LocalSeat());
+    eval_t*               f = p ? GetEdictFieldValueByName(p, "dw_berserk_finished") : nullptr;
+    if (!f)
+    {
+        Con_Printf("usage: vr_foegrab_berserk [<seconds>] (in a game)\n");
+        return;
+    }
+    const float seconds = Cmd_Argc() > 1 ? static_cast<float>(Q_atof(Cmd_Argv(1))) : 30.f;
+    f->_float           = pr_global_struct->time + seconds;
+    Con_Printf("vr_foegrab_berserk: Berserk for %.0f s\n", seconds);
+}
+
 // vr_foegrab_walk_test <speed> <seconds>: the live monster nearest the caller walks straight away from him at
 // `speed` units/s for `seconds` (moved each server frame, before the holds slow it): how far it got is printed (held or
 // not). For tests (Debug > Tests > Holding Enemies).
@@ -1041,6 +1058,7 @@ void qvr::foegrab::init()
     Cmd_AddCommand("vr_foegrab_status", foegrabDiagStatus_f);
     Cmd_AddCommand("vr_foegrab_walk_test", walkTest_f);
     Cmd_AddCommand("vr_foegrab_hurt", hurt_f);
+    Cmd_AddCommand("vr_foegrab_berserk", berserk_f);
     Cmd_AddCommand("vr_foegrab_throw_test", throwTest_f);
     Cmd_AddCommand("vr_foegrab_necksnap_test", neckSnapTest_f);
     Cmd_AddCommand("vr_foegrab_neck_angle", neckAngle_f);

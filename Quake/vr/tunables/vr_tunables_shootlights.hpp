@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "2220f41f5354eb73")
+#pragma detect_mismatch("qvr_tunables_table", "8807885d7113fe51")
 #endif
 
 namespace qvr
@@ -35,27 +35,27 @@ inline constexpr Tunable vr_shootlights_screen_sparks{"vr_shootlights_screen_spa
 inline constexpr Tunable vr_shootlights_screen_reach{"vr_shootlights_screen_reach", "40", tunableValue("40")};
 inline constexpr Tunable vr_shootlights_attenuation{"vr_shootlights_attenuation", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[3971]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_shootlights_health = tunables[3895];
-inline constexpr Tunable& vr_shootlights_splash = tunables[3896];
-inline constexpr Tunable& vr_shootlights_blast_reach = tunables[3897];
-inline constexpr Tunable& vr_shootlights_reach = tunables[3898];
-inline constexpr Tunable& vr_shootlights_own = tunables[3899];
-inline constexpr Tunable& vr_shootlights_dark = tunables[3900];
-inline constexpr Tunable& vr_shootlights_missile = tunables[3901];
-inline constexpr Tunable& vr_shootlights_flicker = tunables[3902];
-inline constexpr Tunable& vr_shootlights_melee = tunables[3903];
-inline constexpr Tunable& vr_shootlights_prop_speed = tunables[3904];
-inline constexpr Tunable& vr_shootlights_prop = tunables[3905];
-inline constexpr Tunable& vr_shootlights_glass = tunables[3906];
-inline constexpr Tunable& vr_shootlights_glass_size = tunables[3907];
-inline constexpr Tunable& vr_shootlights_hit_volume = tunables[3908];
-inline constexpr Tunable& vr_shootlights_break_volume = tunables[3909];
-inline constexpr Tunable& vr_shootlights_loose = tunables[3910];
-inline constexpr Tunable& vr_shootlights_near = tunables[3911];
-inline constexpr Tunable& vr_shootlights_screen_sparks = tunables[3912];
-inline constexpr Tunable& vr_shootlights_screen_reach = tunables[3913];
-inline constexpr Tunable& vr_shootlights_attenuation = tunables[3914];
+extern Tunable tunables[3975]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_shootlights_health = tunables[3899];
+inline constexpr Tunable& vr_shootlights_splash = tunables[3900];
+inline constexpr Tunable& vr_shootlights_blast_reach = tunables[3901];
+inline constexpr Tunable& vr_shootlights_reach = tunables[3902];
+inline constexpr Tunable& vr_shootlights_own = tunables[3903];
+inline constexpr Tunable& vr_shootlights_dark = tunables[3904];
+inline constexpr Tunable& vr_shootlights_missile = tunables[3905];
+inline constexpr Tunable& vr_shootlights_flicker = tunables[3906];
+inline constexpr Tunable& vr_shootlights_melee = tunables[3907];
+inline constexpr Tunable& vr_shootlights_prop_speed = tunables[3908];
+inline constexpr Tunable& vr_shootlights_prop = tunables[3909];
+inline constexpr Tunable& vr_shootlights_glass = tunables[3910];
+inline constexpr Tunable& vr_shootlights_glass_size = tunables[3911];
+inline constexpr Tunable& vr_shootlights_hit_volume = tunables[3912];
+inline constexpr Tunable& vr_shootlights_break_volume = tunables[3913];
+inline constexpr Tunable& vr_shootlights_loose = tunables[3914];
+inline constexpr Tunable& vr_shootlights_near = tunables[3915];
+inline constexpr Tunable& vr_shootlights_screen_sparks = tunables[3916];
+inline constexpr Tunable& vr_shootlights_screen_reach = tunables[3917];
+inline constexpr Tunable& vr_shootlights_attenuation = tunables[3918];
 #endif
 
 } // namespace qvr
