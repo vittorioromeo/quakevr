@@ -50,9 +50,9 @@ constexpr Array arrays[] = {
     {"PoseFrac",       11, true},
     {"Dents",          12, false},
     {"MotionPrev",     14, false},
-    // the models' fragment shader
+    // the models' fragment shader (BarrelMasks stays storage: 3 blocks fit in 4, and with it as a texture too the whole
+    // form had 17 samplers, one past OpenGL ES's 16)
     {"HumMasks",       4,  true},
-    {"BarrelMasks",    15, true},
     // the world's (vr_glsl_world.h)
     {"vert_cmd",       5,  true},
     {"cmd_call",       6,  true},

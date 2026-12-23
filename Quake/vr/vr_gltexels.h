@@ -32,7 +32,7 @@ void               turnOn();
 constexpr int vertexBlocks   = 4;
 constexpr int fragmentBlocks = 4;
 
-constexpr int arrayCount = 11; // the table's (vr_gltexels.cpp)
+constexpr int arrayCount = 10; // the table's (vr_gltexels.cpp)
 using TexBufferRangeFn   = void(APIENTRY*)(GLenum, GLenum, GLuint, GLintptr, GLsizeiptr);
 
 struct State
