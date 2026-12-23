@@ -11,7 +11,7 @@ shared process vr/vr_moss_catalog vr/vr_grass_catalog
 client local vr/vr_physsound_client
 shared stateless vr/vr_impact_catalog vr/vr_liquid_contents vr/vr_surface_material vr/vr_vegetation vr/vr_web_geometry
 shared stateless vr/vr_moss_geometry
-shared stateless vr/vr_shootlights
+shared stateless vr/vr_shootlights vr/vr_screenguess
 server authoritative vr/vr_shootlights_server
 client local vr/vr_shootlights_client
 server interactive vr/vr_shootlights_test

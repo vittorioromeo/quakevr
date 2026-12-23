@@ -1,8 +1,11 @@
 # screen_verdicts_test.py <agent> [--dry] [--game <mg1,...>] [--shots] -- the breakable computer screens
-# (quakevr/data/screens.txt) held to the engine and to his review of them (2026-12-20):
-# - the shipped list is his answers: every "yes" with the areas the page showed him, no "no"; none is left open;
-# - every picture of those names in the games' maps, animation and switched-off frames too: its screens exactly those
-#   areas, each one region (a name's other pictures, and what he called no screen: none);
+# (quakevr/data/screens.txt) held to the engine. The list is the one source (the Texture Tweaks window writes it, a
+# review's answers are added to it):
+# - it is as the game writes it, sorted, a line a picture; what differs from the review of 2026-12-20 is listed, not a
+#   failure (changed in the window since);
+# - every picture of its names in the games' maps, animation and switched-off frames too: its screens exactly the list's
+#   areas, each one region (a name's other pictures, and what the review called no screen: none). A `guess` line's are
+#   the game's own to find: not checked here (vr_texstudio test screens);
 # - on the maps' faces, shots all over each screen's glass meet that one screen, shots round it (its bezel, the wall) no
 #   screen (vr_shootlights_test screens);
 # - --shots (or no --game): on a map of each game one screen is shot on its frame (whole), then in a corner (all of it
@@ -68,21 +71,23 @@ def local_maps():
     return out, {v: k[1] for k, v in pictures.items()}
 
 
+HEAD, SCREENS = answers.read_screens()
 AREAS, VERDICTS = answers.read_areas(), answers.read_verdicts()
-NAMES = {k[0] for k in AREAS}
+NAMES = {k[0] for k in AREAS} | {k[0] for k in SCREENS}
 
 
 def main(agent, dry, games, shots):
     t = qvrtest.Tally("screen_verdicts_test")
-    shipped = [x.strip() for x in open(answers.SCREENS, encoding="utf-8") if x.strip() and not x.startswith("//")]
-    t.check(shipped == answers.screens(AREAS, VERDICTS), "screens.txt is his answers (apply_screen_verdicts.py)")
-    t.check(set(AREAS) == set(VERDICTS), "every screen of the page answered (not: %s)" % sorted(set(AREAS) - set(VERDICTS)))
-    said = collections.Counter(v[0] for v in VERDICTS.values())
-    t.check(len(shipped) == said["yes"], "%d screens for %d yes" % (len(shipped), said["yes"]))
-    listed = collections.defaultdict(list)  # (name, w, h) -> [(picture, areas)]
-    for x in shipped:
-        w = x.split()
-        listed[(w[0].lower(), int(w[1]), int(w[2]))].append((w[3], w[4:]))
+    again = "%s/scratch/screens_again.txt" % TREE
+    answers.write_screens(again, HEAD, SCREENS)
+    t.check(open(again, "rb").read() == open(answers.SCREENS, "rb").read(), "screens.txt sorted, a line a picture, LF")
+    reviewed = {(*k[:3], AREAS[k][0]): AREAS[k][1] if v[0] == "yes" else None for k, v in VERDICTS.items()}
+    since = sorted(k for k in set(reviewed) | set(SCREENS) if reviewed.get(k) != SCREENS.get(k))
+    print("screen_verdicts_test: %d lines, %d other than the review of 2026-12-20: %s" % (
+        len(SCREENS), len(since), " ".join("%s:%dx%d:%s" % k for k in since)))
+    listed = collections.defaultdict(list)  # (name, w, h) -> [(picture, areas)], a picture's own line before the * one
+    for k in sorted(SCREENS, key=lambda k: k[3] == "*"):
+        listed[k[:3]].append((k[3], [] if SCREENS[k] == ["none"] else SCREENS[k]))
     maps, pictures = local_maps()
     hashes, want = {}, {}
 
@@ -91,12 +96,12 @@ def main(agent, dry, games, shots):
         key = (BASE(low), w, h, picture)
         if key not in want:
             want[key] = "0 0 -"
-            for of, areas in listed[key[:3]]:
+            for of, areas in listed.get(key[:3], ()):
                 if of != "*" and picture not in hashes:
                     hashes[picture] = fnv(pictures[picture])
                 if of in ("*", hashes.get(picture)):
-                    m = mask_of(areas, w, h)
-                    want[key] = "%d %d %s" % (len(areas), len(m) - m.count(255), fnv(m))
+                    m = mask_of(areas, w, h) if areas != ["guess"] else b""
+                    want[key] = ("%d %d %s" % (len(areas), len(m) - m.count(255), fnv(m)) if areas else "0 0 -") if m else None
                     break
         return want[key]
 
@@ -116,10 +121,11 @@ def main(agent, dry, games, shots):
         m = max(sorted(where), key=lambda x: len(where[x] & left))
         for low, pic in sorted(where[m] & left):
             n, w, h, _ = maps[m][0][low]
-            lines[m].append("%s %s %s %d" % (m[1], n, wanted(low, w, h, pic), low in maps[m][1] and (m[1], low) not in FRAMES))
+            if wanted(low, w, h, pic):
+                lines[m].append("%s %s %s %d" % (m[1], n, wanted(low, w, h, pic), low in maps[m][1] and (m[1], low) not in FRAMES))
         left -= where[m]
     here = {BASE(low) for low, _ in at}
-    yes = {k[0] for k, v in VERDICTS.items() if v[0] == "yes"}
+    yes = {k[0] for k in SCREENS}
     for n in sorted(yes - here):
         print("screen_verdicts_test: NOT CHECKED (no map of it the test base loads): %s" % n)
     print("screen_verdicts_test: %d of %d screens' names, %d pictures on %d maps" % (len(yes & here), len(yes), len(at), len(lines)))

@@ -51,19 +51,46 @@ bool                      setPaint(const char* texture, int w, int h, const za::
 // A test's own file read (at the next load) and written from now on (a literal: kept by its pointer); null: the game's.
 void usePaintFile(const char* file);
 
-// screens: the computer screens shot out, each whole (shootlights): areas of a texture from bezel to bezel, by hand and
-// approved by him one by one (Misc/quakevr/apply_screen_verdicts.py). Kept in quakevr/data/screens.txt, a line a
-// picture:
-//   <texture> <w> <h> <*|picture> <x0,y0,x1,y1[,corner]>...
+// screens: the computer screens shot out, each whole (shootlights): areas of a texture from bezel to bezel, by hand.
+// Kept in quakevr/data/screens.txt, a line a picture:
+//   <texture> <w> <h> <*|picture> <x0,y0,x1,y1[,corner]>... | none | guess
 // texture: an animation's +0/-0 prefix left out, every frame of that size; picture: the 64-bit FNV-1a of its w x h
-// texels, where maps have different pictures of that name and size (*: any). An area: x1, y1 not included, its corners
-// cut diagonally by that many texels.
+// texels, where maps have different pictures of that name and size (*: any that has no line of its own). An area: x1, y1
+// not included, its corners cut diagonally by that many texels. none: that picture has no screen, whatever the * line
+// says. guess: where vr_screenguess.hpp finds them, until somebody has looked.
+// The file is the one source. Written by the Texture Tweaks window (Destruction > Paint Lamps and Screens: setScreenLine)
+// and by hand; Misc/quakevr/apply_screen_verdicts.py adds a review's answers to it and leaves the lines it has.
 struct ScreenArea
 {
     int x0{0}, y0{0}, x1{0}, y1{0}, corner{0};
+
+    [[nodiscard]] bool operator==(const ScreenArea&) const = default;
+
+    [[nodiscard]] bool covers(int x, int y) const // texel x, y is the screen's (not a cut corner)
+    {
+        const int u = x - x0, v = y - y0, w = x1 - x0, h = y1 - y0;
+        return u >= 0 && v >= 0 && u < w && v < h &&
+               (u < w - 1 - u ? u : w - 1 - u) + (v < h - 1 - v ? v : h - 1 - v) >= corner;
+    }
 };
-// The areas of `texture` (its w x h texels at `px`); false none. Main thread.
+// The areas of `texture` (its w x h texels at `px`): its picture's own line, else the * line; false none. Main thread.
 [[nodiscard]] bool screensOf(const char* texture, int w, int h, const za::U8* px, za::Vector<ScreenArea>& out);
+
+// One line of the list, as an editor sets it (picture 0: the * line). Main thread.
+struct ScreenLine
+{
+    bool                   has{false};   // there is one
+    bool                   guess{false}; // its areas are the first guess's (`areas` empty)
+    za::Vector<ScreenArea> areas;        // (none, and no guess: `none`)
+};
+[[nodiscard]] unsigned long long pictureOf(int w, int h, const za::U8* px); // a picture's number, never 0
+[[nodiscard]] ScreenLine         screenLine(const char* texture, int w, int h, unsigned long long picture);
+// ... some line of that texture and size names a picture.
+[[nodiscard]] bool screenPictures(const char* texture, int w, int h);
+// The line set (or, without `has`, taken out), the file written, generation bumped; false: not written.
+bool setScreenLine(const char* texture, int w, int h, unsigned long long picture, const ScreenLine& line);
+// Relative to quakevr/: data/screens.txt; with a test's marks (vr_geomod_tex_file, ..._test.txt) data/screens_test.txt.
+[[nodiscard]] const char* screensFileName();
 
 // `texture`'s marks (an animation's "+0"/"-0" prefix skipped; any case). Any thread: the table is fixed-size, a mark
 // changed in place.

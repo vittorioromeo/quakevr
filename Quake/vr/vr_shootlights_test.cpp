@@ -21,6 +21,7 @@
 //   vr_shootlights_test screens <list>, screens_shot [texture]: the computer screens (screens.txt;
 //     Misc/quakevr/screen_verdicts_test.py): every screen one region, exactly its area, met by shots all over its glass
 //     and by none beside it; one shot in a corner broken whole, kept by a save. "screens: ...", "screens_shot: ...".
+//     vr_texstudio test screens [texture]: a screen made in the Texture Tweaks window, then screens_shot on it.
 //   vr_shootlights_test s5_strength: a tlight02 lamp's light (e1m1) at Light Strength 2 relights the floor under it
 //     brighter, back at 1 as before. "shootlights5_strength: ...".
 //   vr_shootlights_test blast: lightsroom -- a rocket's blast by one lamp of the map (the one with the most other
@@ -90,6 +91,7 @@ struct Test
     float                  before{0.f};
     Counts                 was;
     int                    tries{0};
+    int                    others{0};   // (screens_shot: lamps broken by the shots on its frame)
     za::Vector<za::String> reviewSteps; // (review: its poses still to take; shootlights4)
 };
 Test test; // seat-shared: the self-test's (kept across the save's load)
@@ -1750,6 +1752,16 @@ void screensBreak()
     shoot(test.lamp, 100.f);
 }
 
+// (after vr_texstudio test screens, whose screen it shot: the game's own list again)
+void shotVerdict()
+{
+    if (strcmp(geomodtex::screensFileName(), "data/screens.txt") != 0)
+    {
+        Cbuf_InsertText("vr_texstudio test done\n");
+    }
+    test.t.verdict(shotName);
+}
+
 // vr_shootlights_test screens_shot [texture]: a whole screen of the map shot on its frame (whole), then in a corner of
 // its glass: all of it broken and dark, no other; kept by a save.
 void screensShot()
@@ -1760,7 +1772,7 @@ void screensShot()
     test.lamp        = wholeScreen(want);
     if (!test.t.check(test.lamp >= 0, shotName, va("a whole screen of \"%s\" on the map", want)))
     {
-        test.t.verdict(shotName);
+        shotVerdict();
         return;
     }
     const World*  w = serverWorld();
@@ -1780,14 +1792,45 @@ void screensShot()
     fiveNext("screens_shot1", 3);
 }
 
+// The broken lamps of the map that are not `l`'s, listed.
+[[nodiscard]] int othersBroken(const World* w, const Lamp& l, const char* when)
+{
+    int n = 0;
+    for (int i = 0; i < serverLamps(); i++)
+    {
+        const Lamp& o = w->lamps[static_cast<za::SizeT>(i)];
+        if (o.cluster == l.cluster || !serverBroken(i))
+        {
+            continue;
+        }
+        n++;
+        Con_Printf("%s: %s: lamp %d \"%s\" region %d at %.0f %.0f %.0f broken too\n",
+                   shotName,
+                   when,
+                   i,
+                   w->textures[static_cast<za::SizeT>(o.texture)].tex->name,
+                   o.region,
+                   o.centre.x,
+                   o.centre.y,
+                   o.centre.z);
+    }
+    return n;
+}
+
 void screensShot1()
 {
     const World*  w = serverWorld();
     const Lamp&   l = w->lamps[static_cast<za::SizeT>(test.lamp)];
     const Region& g = w->region(l);
     test.t.check(!serverBroken(test.lamp), shotName, "shot on its frame, left and right: whole");
-    test.was = carveobs::view().lighting.counts();
-    bullet(glm::vec3{screenPoint(l, g, g.w - 4.5, g.h - 4.5)}, glm::vec3{-l.normal}, 100.f);
+    test.others = othersBroken(w, l, "shot on its frame"); // (a lamp beside it may be hit there)
+    test.was    = carveobs::view().lighting.counts();
+    int in      = 5; // (texels from its corner: on the glass, not where the corner is cut)
+    while (in < za::min(g.w, g.h) / 2 && !g.mask[static_cast<za::SizeT>((g.h - in) * g.w + g.w - in)])
+    {
+        in++;
+    }
+    bullet(glm::vec3{screenPoint(l, g, g.w - in + 0.5, g.h - in + 0.5)}, glm::vec3{-l.normal}, 100.f);
     fiveNext("screens_shot2", 3);
 }
 
@@ -1805,13 +1848,12 @@ void screensShot2()
                  shotName,
                  "shot in a corner of its glass: broken");
     double all = 0.0, dark = 0.0;
-    int    parts = 0, others = 0;
+    int    parts = 0;
     for (int i = 0; i < serverLamps(); i++)
     {
         const Lamp& o = w->lamps[static_cast<za::SizeT>(i)];
         if (o.cluster != l.cluster)
         {
-            others += serverBroken(i) ? 1 : 0;
             continue;
         }
         parts++;
@@ -1824,7 +1866,8 @@ void screensShot2()
     test.t.check(all > 0.0 && za::abs(dark - all) < all * 0.01,
                  shotName,
                  va("all of it dark: %.0f of %.0f square units, %d parts", dark, all, parts));
-    test.t.check(others == 0, shotName, va("nothing else broken (%d)", others));
+    const int others = othersBroken(w, l, "shot on its glass") - test.others;
+    test.t.check(others == 0, shotName, va("nothing else broken by it (%d)", others));
     const Counts& now = carveobs::view().lighting.counts();
     test.t.check(now.breakSounds == test.was.breakSounds + 1, shotName, "one break sound");
     test.was = now;
@@ -1843,7 +1886,7 @@ void screensShot3()
                      carveobs::view().lighting.counts().breaks == test.was.breaks,
                  shotName,
                  "saved and loaded: broken, without a sound");
-    test.t.verdict(shotName);
+    shotVerdict();
 }
 
 [[nodiscard]] int lampsNamed(const char* name)
