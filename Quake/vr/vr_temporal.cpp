@@ -27,6 +27,7 @@
 
 #include "q_types.h"
 #include "cvar_type.h"
+#include "vr_gltexels.h"
 #include "vr_glutil.hpp"
 #include "vr_temporal.hpp"
 #include "vr_dlss.hpp"
@@ -952,7 +953,8 @@ void begin(unsigned sceneFbo,
 
     // The models' positions: this frame's half written, the other read; last frame's writes visible (the tiles of one
     // frame: one after another in this frame's half)
-    GL_MemoryBarrierFunc(GL_SHADER_STORAGE_BARRIER_BIT);
+    // (few storage blocks: read as a texture, vr_gltexels.cpp)
+    GL_MemoryBarrierFunc(GL_SHADER_STORAGE_BARRIER_BIT | (gltexels::on() ? GL_TEXTURE_FETCH_BARRIER_BIT : 0));
     if (newFrame)
     {
         temporalState.posUsed = 0;

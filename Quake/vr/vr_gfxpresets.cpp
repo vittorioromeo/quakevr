@@ -850,6 +850,13 @@ int lightenFor(const char* renderer)
     return changed;
 }
 
+// The Standalone level a headset starts with (its first start): the Quest 2's and the Quest Pro's chip (Adreno 650)
+// takes the Quest 2 level, the others (the Quest 3, the 3S: 740) the Quest 3's.
+[[nodiscard]] const char* firstStandalonePreset(const char* renderer)
+{
+    return renderer && ZA_STRSTR(renderer, "Adreno (TM) 6") ? "vr_standalone_preset 2\n" : "vr_standalone_preset 0\n";
+}
+
 // vr_igpu_test (Debug > Profiling): the detection on known GL_RENDERER names, then the first start's pick on this game's
 // settings (from the defaults, one set as a player would), put back after. Ends "vr_igpu_test: N passed, M failed".
 void igpuTestCmd()
@@ -885,6 +892,8 @@ void igpuTestCmd()
         {"", false},
     };
     int passed = 0, failed = 0;
+    (!ZA_STRCMP(firstStandalonePreset("Adreno (TM) 650"), "vr_standalone_preset 2\n") ? passed : failed)++;
+    (!ZA_STRCMP(firstStandalonePreset("Adreno (TM) 740"), "vr_standalone_preset 0\n") ? passed : failed)++;
     for (const Case& c : cases)
     {
         const bool got = integratedGpu(c.renderer) != nullptr;
@@ -974,3 +983,10 @@ void init()
 }
 
 } // namespace qvr::gfxpresets
+
+extern "C" const char* VR_StandaloneFirstPreset(void)
+{
+    const char* const command = qvr::gfxpresets::firstStandalonePreset(gl_renderer);
+    Con_SafePrintf("The first start on this headset (%s): %s", gl_renderer ? gl_renderer : "?", command);
+    return command;
+}

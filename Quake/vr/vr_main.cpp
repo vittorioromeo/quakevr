@@ -370,6 +370,8 @@
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
+#include "vr_gltexels.h"
+#include "vr_eyecheck.h"
 #include "vr_api_client.h"
 #include "vr_api_content.h"
 #include "vr_api_startup.h"
@@ -2833,6 +2835,8 @@ extern "C" void VR_ClientAttach()
 extern "C" void VR_ClientInit()
 {
     VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
+    VR_GLTexelsInit();    // vr_gltexels_test
+    VR_EyeCheckInit();    // vr_eyecheck, vr_eyecheck_test
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
     registerConfigDiag();

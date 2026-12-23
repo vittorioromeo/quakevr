@@ -545,10 +545,12 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 /* QVR END */ \
 ";\n"\
 "\n"\
+"#ifndef QVR_NO_CALL_BLOCKS\n" /* QVR: the fragment shader of a GPU with few storage blocks (vr/vr_gllimits.cpp) */ \
 "layout(std430, binding=1) restrict readonly buffer CallBuffer\n"\
 "{\n"\
 "	Call call_data[];\n"\
 "};\n"\
+"#endif\n" /* QVR */ \
 "\n"\
 "#if BINDLESS\n"\
 "	#define GET_INSTANCE_ID(call) (gl_BaseInstanceARB + gl_InstanceID)\n"\
@@ -575,10 +577,12 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 /* QVR END */ \
 "};\n"\
 "\n"\
+"#ifndef QVR_NO_CALL_BLOCKS\n" /* QVR */ \
 "layout(std430, binding=2) restrict readonly buffer InstanceBuffer\n"\
 "{\n"\
 "	Instance instance_data[];\n"\
 "};\n"\
+"#endif\n" /* QVR */ \
 "\n"\
 "vec3 Transform(vec3 p, Instance instance)\n"\
 "{\n"\
@@ -693,7 +697,7 @@ QVR_TEMPORAL_VS_OUTPUT
 "#if MODE == " QS_STRINGIFY (WORLDSHADER_ALPHATEST) "\n"
 QVR_WIND_GLSL // QVR: the trees' boughs in the wind (vr/vr_treesway.cpp)
 QVR_BOUGH_GLSL
-"#endif\n" // QVR
+"#endif\n" // QVR END
 #endif // QVR
 QVR_BOUGHS_VS // QVR: the trees' boughs pushed, cut and burnt (vr/vr_treeboughs.cpp)
 "\n"
@@ -970,6 +974,12 @@ LIGHT_CLUSTER_IMAGE("readonly")
 QVR_RETRO_GLSL(QS_STRINGIFY (QVR_RETRO_LUT_UNIT_WORLD)) // QVR: retro textures (vr_retro.h)
 SHADOW_FUNCTIONS // QVR
 AO_FUNCTIONS // QVR
+// QVR BEGIN: the calls' and instances' blocks are never read here: not even declared where the driver has few storage
+// blocks (std430 blocks count as active by the specification, read or not: with them the lit world has 6)
+"#ifdef QVR_FEW_STORAGE_BLOCKS\n"
+"#define QVR_NO_CALL_BLOCKS\n"
+"#endif\n"
+// QVR END
 WORLD_CALLDATA_BUFFER
 WORLD_INSTANCEDATA_BUFFER
 // QVR BEGIN: the carved world's boxes (vr/vr_geomod_draw.cpp): the world's own fragment inside one is discarded
@@ -4207,7 +4217,7 @@ static const char clear_indirect_compute_shader[] =
 WORLD_DRAW_BUFFER
 "\n"
 // QVR BEGIN: the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
-"#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
+"#ifdef QVR_LITSPLIT\n" // QVR BEGIN: the ES profile's (C4v): the world's commands, then its lit ones (the whole buffer bound)
 "layout(location=0) uniform int WorldCmds;\n"
 "layout(location=1) uniform int LitFirst;\n"
 "layout(location=2) uniform int LitCmds;\n"
@@ -4424,7 +4434,7 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "	uint	framecount;\n"
 // QVR BEGIN: single-pass stereo: the other eye's (else vieworg)
 "	vec3	vieworg2; // QVR: single-pass stereo: the other eye's (else vieworg)\n"
-"#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's split by surface (C4v, r_world.c VR_WorldLitSpheres)
+"#ifdef QVR_LITSPLIT\n" // QVR BEGIN: the ES profile's split by surface (C4v, r_world.c VR_WorldLitSpheres)
 "	uvec4	litinfo; // x the spheres (0: no split), y the first lit command, z the textures split (solid and fences), w the marked faces' bits after vis (its word; 0: none)\n"
 "	vec4	litspheres[" QS_STRINGIFY (QVR_WORLD_LIT_SPHERES) "]; // the lights reaching the world: centre, radius\n"
 "#endif\n"
@@ -4444,11 +4454,13 @@ DRAW_ELEMENTS_INDIRECT_COMMAND
 "\n"
 "	// vis culling\n"
 "	uint leaf = mark.packedleafsky >> 1u;\n"
-"#ifdef QVR_LITSPLIT\n" // QVR: the ES profile's: a still brush model's face is in no leaf (quest90, r_brush.c)
-"	uint visible = leaf == " QS_STRINGIFY (QVR_MARK_STILL) " ? 1u : vis[leaf >> 5u] & (1u << (leaf & 31u));\n"
+"#ifdef QVR_LITSPLIT\n" // QVR BEGIN: the ES profile's: a still brush model's face is in no leaf (quest90, r_brush.c)
+"	uint visible = 1u; // (an if, not a ?: -- a compiler that reads both sides would read far outside vis)\n"
+"	if (leaf != " QS_STRINGIFY (QVR_MARK_STILL) ")\n"
+"		visible = vis[leaf >> 5u] & (1u << (leaf & 31u));\n"
 "#else\n"
 "	uint visible = vis[leaf >> 5u] & (1u << (leaf & 31u));\n"
-"#endif\n" // QVR
+"#endif\n" // QVR END
 "	if (visible == 0u)\n"
 "		return;\n"
 "\n"

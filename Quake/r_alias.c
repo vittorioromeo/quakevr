@@ -799,7 +799,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		state = (state & ~GLS_MASK_CULL) | GLS_CULL_NONE;
 	if (aliasnear & 2) // QVR: an eye inside a held item: its inside blocks the view (vr_nearclip_held 2)
 		state = (state & ~GLS_MASK_CULL) | GLS_CULL_NONE;
-	if (aliasnear & 1) // QVR: a held item nearer than the near plane is drawn at it, not cut (vr_nearclip_held)
+	if ((aliasnear & 1) && VR_GLDepthClamp ()) // QVR: a held item nearer than the near plane is drawn at it, not cut (vr_nearclip_held)
 		glEnable (GL_DEPTH_CLAMP);
 	if (vr_glpass_trace) // QVR (qlrz2)
 		lrzflags |= ((aliasnear & 1) ? VR_LRZ_CLAMP : 0) | ((state & GLS_MASK_CULL) == GLS_CULL_NONE ? VR_LRZ_TWOSIDED : 0)
@@ -1123,7 +1123,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	}
 
 	// QVR BEGIN: questopt5-8: the clip kept on; the batch's state reset
-	if (aliasnear & 1) // QVR
+	if ((aliasnear & 1) && VR_GLDepthClamp ()) // QVR
 		glDisable (GL_DEPTH_CLAMP);
 
 	if (!aliasclipkeep || ((int) r_perf_off.value & 64)) // QVR (questopt5-8)

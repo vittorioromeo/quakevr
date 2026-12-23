@@ -49,6 +49,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+#include "vr/vr_gltexels.h"
 // QVR END
 
 //johnfitz -- new cvars
@@ -825,6 +826,7 @@ void GL_BindBufferRange (GLenum target, GLuint index, GLuint buffer, GLintptr of
 			range->size   = size;
 		}
 		current_shader_storage_buffer = buffer;
+		VR_GLTexelsBind (index, buffer, offset, size); // QVR: (vr/vr_gltexels.cpp: few storage blocks, the Quest 2's)
 	}
 
 	GL_BindBufferRangeFunc (target, index, buffer, offset, size);

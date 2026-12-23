@@ -103,7 +103,8 @@ extern "C"
 #define VR_ALIAS_GORE_NEEDS \
     (4 | 8) // C4x: the features the models' gore form keeps (wounds and the wet coat, dents: vr_api_render.h VR_AliasPlainNeeds' bits)
 #define VR_ALIAS_SKIN_NEEDS \
-    (1 | 4 | 8)                     // C4y: ... and its skin form (skin tone, gloves, nails too: your body, bare hands)
+    (1 | 4 | 8)                // C4y: ... and its skin form (skin tone, gloves, nails too: your body, bare hands)
+    int VR_GLDepthClamp(void); // vr_glsafe.cpp: the driver has GL_DEPTH_CLAMP (ES: EXT_depth_clamp)
     int VR_GLESDefineChanged(void); // vr_glsafe.cpp: vr_gles_define changed since the ES shaders were made (C4m; GL_WorldLiteCheck)
     int VR_GLESWorldLite(void); // vr_glsafe.cpp: the world programs' lite form under the ES profile (bits: 1 no parallax, 2 no carved decals; 0 the whole)
     int VR_GLESWorldLiteFirst(void); // the lite form a set is made with: the start's first set takes the one the last
@@ -167,8 +168,10 @@ extern "C"
     void VR_AndroidQuitBound(void); // Host_Shutdown on Android, once the config and the save are written: the rest
                                     // bounded (a watchdog ends the process 2.5 s on: vr_android.cpp)
     void VR_AndroidLog(const char* text); // Sys_Printf on Android: the console's text into logcat, a line a message (vr_android.cpp)
+    const char* VR_StandaloneFirstPreset(
+        void); // Android's first run: the Standalone level of the headset's chip, as a command (vr_gfxpresets.cpp)
     int VR_AndroidFirstRun(void); // Host_Init's end: nonzero on Android's first run (no config in the game folder yet):
-                                  // vr_standalone_preset 0 follows quake.rc
+                                  // VR_StandaloneFirstPreset's follows quake.rc
     int VR_HideMirror(void); // nonzero: -hidemirror (old name -vr-hide-mirror): no desktop window, always "focused" (a
                              // standalone headset's, the Steam Frame's; vr_main.cpp)
     int VR_Unattended(void); // nonzero: -unattended (old name -vr-unattended): nobody wears the headset (its presence
