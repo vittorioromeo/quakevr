@@ -4880,13 +4880,13 @@ def foeshove(s):
 
 
 def limbrip(s):
-    """limbrip (vr_foegrab_rip at its default): a VR listen host A and a VR client B in vrtesthall. B's hand closes on a
+    """limbrip (vr_foegrab_rip 1, off by default): a VR listen host A and a VR client B in vrtesthall. B's hand closes on a
     zombie's arm and goes 0.9 m in 0.15 s: the server tears the arm off, the zombie dies of it, the kill is B's, the arm is
     in B's hand. A grunt's the same way, B with no powerup: it holds. No error at either side."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
     a.cmd("god; notarget; vr_stealth_corpses 0; vr_stealth_noise 0; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; "
-          "vr_foegrab_leniency 8; vr_debug_carry 2; tune vr_foegrab_raggrab_free 30")
+          "vr_foegrab_leniency 8; vr_debug_carry 2; tune vr_foegrab_raggrab_free 30; vr_foegrab_rip 1")
     b.cmd("god; notarget")
     for cls, ahead, label, want in (("monster_zombie", 160, "zombie", "torn off, it dies"),
                                     ("monster_army", 260, "grunt", "it holds (no Quad Damage, no Berserk)")):

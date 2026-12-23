@@ -12,7 +12,7 @@ Torn (the limb in the hand, the enemy dead, one kill, a zombie for good):
   kinds    a knight's, an enforcer's, a death knight's, AD's death guard's and crossbow knight's arm with Quad: torn;
            with no powerup: not.
   always   a grunt's arm at Tear Limbs Off: Always.
-  slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank.
+  slow     the zombie's arm at a 0.3 time scale: the hand's own speed counts, the same yank (slowed once it is held).
   seat2    flat, by the second seat of a splitscreen coop game.
   flat     flat-screen play: a zombie knocked down, held with Grab / Pull, the punch key.
 Not torn:
@@ -160,7 +160,7 @@ def case_always():
 
 
 def case_slow():
-    is_torn("a zombie's arm in slow motion", go("slow", ZOMBIE, HARD, "vr_timescale 0.3", wait=800), ZOMBIE)
+    is_torn("a zombie's arm in slow motion", go("slow", ZOMBIE, HARD + [(HELD - 0.05, "cmd vr_timescale 0.3")], wait=800), ZOMBIE)
 
 
 def case_none():

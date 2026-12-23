@@ -1812,11 +1812,15 @@ void walkFrame()
 // vr_mock_camera <x> <y> <z> <pitch> <yaw>: the eyes drawn from there (tracking space, metres; pitch down positive)
 // instead of from the head, which stays where it is (the body and the hands with it): a spectator's view of the
 // player, for screenshots. "vr_mock_camera" alone: from the head again.
+// vr_mock_camera <main|off> <distance> <pitch> <yaw>: from that many metres off that hand as drawn, looking at it along
+// that pitch and yaw (tracking space), and following it.
 struct MockCameras
 {
     bool      fixed{};
     glm::vec3 position{0.f};
     glm::quat rotation{1.f, 0.f, 0.f, 0.f};
+    int       hand{-1}; // looked at from `distance` metres (-1: none)
+    float     distance{0.f};
     // setMockEyeCameras: each eye from its own world point (the glitch finder's front and side views in one eyeshot).
     struct EyeCams
     {
@@ -1841,17 +1845,28 @@ void mockCamera_f()
     if (Cmd_Argc() == 1)
     {
         cameras.fixed = false;
+        cameras.hand  = -1;
         return;
     }
-    if (Cmd_Argc() != 6)
+    const int hand = Cmd_Argc() == 5 ? mockHand(Cmd_Argv(1)) : -1;
+    if (Cmd_Argc() != 6 && hand < 0)
     {
-        Con_Printf("usage: vr_mock_camera [<x> <y> <z> <pitch> <yaw>]\n");
+        Con_Printf("usage: vr_mock_camera [<x> <y> <z> | <main|off> <distance>] <pitch> <yaw>\n");
         return;
     }
-    cameras.fixed    = true;
-    cameras.position = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
-    cameras.rotation = glm::angleAxis(glm::radians(Q_atof(Cmd_Argv(5))), glm::vec3{0.f, 1.f, 0.f}) *
-                       glm::angleAxis(-glm::radians(Q_atof(Cmd_Argv(4))), glm::vec3{1.f, 0.f, 0.f});
+    const int turn = Cmd_Argc() - 2;
+    cameras.fixed  = true;
+    cameras.hand   = hand;
+    if (hand >= 0)
+    {
+        cameras.distance = Q_atof(Cmd_Argv(2));
+    }
+    else
+    {
+        cameras.position = {Q_atof(Cmd_Argv(1)), Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3))};
+    }
+    cameras.rotation = glm::angleAxis(glm::radians(Q_atof(Cmd_Argv(turn + 1))), glm::vec3{0.f, 1.f, 0.f}) *
+                       glm::angleAxis(-glm::radians(Q_atof(Cmd_Argv(turn))), glm::vec3{1.f, 0.f, 0.f});
 }
 
 // vr_mock_stick <main|off> <x> <y>
@@ -2203,6 +2218,20 @@ public:
         tracking.head.velocityValid  = true;
         lastHead                     = tracking.head;
 
+        // A world point in the tracking space: from the head's world place, the play space's axes.
+        const auto inTracking = [&](const glm::vec3& at)
+        {
+            glm::vec3 fwd, right, up;
+            hands::angleVectors(glm::vec3{0.f, hands::playSpaceYaw(), 0.f}, fwd, right, up);
+            const glm::vec3 d = (at - hands::current().head) / units::metresToUnits();
+            return tracking.head.position + glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
+        };
+        if (glm::vec3 at, turn;
+            cameras.fixed && cameras.hand >= 0 && hands::current().valid && view::drawnHandPose(cameras.hand, at, turn))
+        {
+            cameras.position = inTracking(at) + cameras.rotation * glm::vec3{0.f, 0.f, cameras.distance};
+        }
+
         frame.shouldRender = true;
         for (int eye = 0; eye < 2; eye++)
         {
@@ -2215,13 +2244,8 @@ public:
             const hands::State& hs = hands::current();
             if (cameras.eyes.on && hs.valid)
             {
-                // (the world point in the tracking space: from the head's world place, the play space's axes)
-                glm::vec3   fwd, right, up;
-                const float ps = hands::playSpaceYaw();
-                hands::angleVectors(glm::vec3{0.f, ps, 0.f}, fwd, right, up);
-                const glm::vec3 d                = (cameras.eyes.at[eye] - hs.head) / units::metresToUnits();
-                frame.eyes[eye].pose.position    = tracking.head.position +
-                                                   glm::vec3{glm::dot(d, right), glm::dot(d, up), -glm::dot(d, fwd)};
+                const float ps                   = hands::playSpaceYaw();
+                frame.eyes[eye].pose.position    = inTracking(cameras.eyes.at[eye]);
                 frame.eyes[eye].pose.orientation = glm::angleAxis(glm::radians(cameras.eyes.yaw[eye] - ps),
                                                                   glm::vec3{0.f, 1.f, 0.f}) *
                                                    glm::angleAxis(-glm::radians(cameras.eyes.pitch[eye]),
