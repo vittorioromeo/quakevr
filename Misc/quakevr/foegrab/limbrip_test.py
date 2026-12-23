@@ -146,13 +146,15 @@ def case_berserk():
 def case_kinds():
     """Each kind with Quad Damage: torn; with no powerup: it holds. (AD's two are knights by class here, by their own
     models: drawn from "<name>.mdl", its rig made once a game.)"""
+    knight = pull({"main": "arm_l"}, {"main": YANK}, 0.15)  # (its rig has one part an arm)
     for name, mon in (("knight", 5), ("enforcer", 8), ("hknight", "monster_hell_knight"), ("dguard", "ad_monster_dguard"),
                       ("dcrossbow", "ad_monster_dcrossbow")):
-        flat = go("kind_" + name, mon, GRUNT_HARD, QUAD)
+        hard = knight if name == "knight" else GRUNT_HARD
+        flat = go("kind_" + name, mon, hard, QUAD)
         if name.startswith("d") and name + ".mdl" not in flat:
             verdict(False, f"{name}: {rg.taken(flat)[0]} taken, not its model")
         is_torn(f"{name}'s arm with Quad Damage", flat, mon)
-        not_torn(f"{name}'s arm, no powerup", go("kind_" + name + "_none", mon, GRUNT_HARD), held="it holds (no Quad Damage, no Berserk)")
+        not_torn(f"{name}'s arm, no powerup", go("kind_" + name + "_none", mon, hard), held="it holds (no Quad Damage, no Berserk)")
 
 
 def case_always():
