@@ -2677,6 +2677,17 @@ const char *PR_GetString (int num)
 	}
 }
 
+// QVR BEGIN: PR_GetString's text, or NULL where that stops the game (a freed slot, an offset of nothing): vr_bench_statetrace
+const char *PR_StringIfAny (int num)
+{
+	if (num >= 0)
+		return num < qcvm->stringssize ? qcvm->strings + num : NULL;
+	if (num < -qcvm_priv->numknownstrings || !PR_IsValidString (qcvm_priv->knownstrings[-1 - num]))
+		return NULL;
+	return qcvm_priv->knownstrings[-1 - num];
+}
+// QVR END
+
 void PR_ClearEngineString (int num)
 {
 	if (num < 0 && num >= -qcvm_priv->numknownstrings) // QVR: progs_private.h

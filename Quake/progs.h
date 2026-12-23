@@ -240,6 +240,7 @@ int PR_FindExtensionByName (const char *name);			//returns known extension index
 
 const char *PR_GetString (int num);
 int PR_SetEngineString (const char *s);
+const char *PR_StringIfAny (int num); // QVR: PR_GetString's text, or NULL for none (never stops the game)
 int PR_SetConstEngineString (const char *s); // QVR (geomodperf4): a constant's text, never changed (pr_edict.c)
 void PR_ClearEngineString (int num);
 void PR_MarkZonedString (size_t id); // QVR: flags known string id as Z_Malloc'd (knownzone grows with realloc)

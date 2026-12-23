@@ -7,7 +7,10 @@ Mikko Mononen's navigation-mesh toolset, zlib licence (`License.txt`).
   `8B50C62177249554B226514B307E6C529934A62B3926822777BF6ABB8906A155`
 - Vendored: `Recast/Include`, `Recast/Source` (without `RecastLayers.cpp`: DetourTileCache's layers, unused),
   `Detour/Include`, `Detour/Source`, `License.txt`. Not vendored: DetourCrowd, DetourTileCache, DebugUtils,
-  RecastDemo, Tests, the CMake files. No local changes: the files are upstream's.
+  RecastDemo, Tests, the CMake files.
+- Local changes, each marked `QVR:`, in Detour only: far one-way off-mesh links for teleporters (`DetourNavMesh`);
+  `findPathQvr`, `findPath`'s results in less time, with its open list and a node pool of a bucket a node
+  (`DetourNavMeshQuery`, `DetourNode`; `vr_nav_pathbench` compares the two searches).
 
 Used by `Quake/vr/vr_nav.cpp` (docs/vr-port/NAVMESH.md). Built as its own static library, always optimised without its
 asserts (NDEBUG), Debug builds too, warnings off: `Quake/vr/vr.cmake` (`qvr_recast`), `Quake/vr/vr.mk` (the Makefiles). Its allocations go through
