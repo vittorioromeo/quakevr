@@ -144,3 +144,26 @@ that are gone: graphics memory fell by 58 to 117 MB in the maps and by nothing i
 - `quakevr/data/screens.txt` is the one source; a line may say `guess`. A screen wins over a lamp under it. Reset Destruction takes the
   screens away too. Online, each machine goes by its own file.
 - Tests: `vr_texstudio test screens` 92/0, then `vr_shootlights_test screens_shot` 7/0. Scene `screens_texstudio`.
+
+## ogrearmed: the ogre as an armed humanoid (branches agent/ogrearmed and ogrearmed2, 2026-12-23)
+
+- Row 6 of the armed table. Off for maps (`vr_agogre 0`; Gameplay > Enemies > Armed Ogres): regular ogres stay id's, tick for
+  tick. The Toolgun (Spawn > Monsters > Armed Humanoid, Kind Ogre) and the studios offer it anyway.
+- The saw or the drill in one hand (`qvr::onesaw`: stances and three strokes as keyframes for the IK arms, the legs stepping
+  in), any weapon in the other. With no weapon picked it brings its own chainsaw and launcher. How it is made: ARMED_MONSTERS.md,
+  "The ogre".
+- vr_rigstudio tunes it like the other kinds: Saw Thrust, Saw Swing and Saw Smash have poses and keys of their own.
+- For every kind: a long gun hanging in one hand keeps its muzzle off the floor (`onesaw::hanging`).
+- A placed one survives a save and load, not a level change (no placed monster does).
+- Tests: `vr_agrunt_test_kind 6` runs the armed tests on it (1 17/0, 47 110/0, 203 81/0); 20, 31, 36, 39, 65, 92 and 238 place things for a
+  grunt's size and fail on it. mp toolsync 31/0. Scenes `ogre_armed`, `_axe`, `_calm`, `_drill`, `_fists`, `_toolgun`, `_studio`.
+
+## fightstalls: no more seconds of waiting in a fight (branch agent/fightstalls, 2026-12-23)
+
+- Monsters' paths: a navmesh job late for its frame is waited for only in a repeatable game (seeded or fixed frames,
+  `srvrandom::repeatable`). A normal game goes on with the mesh it has and takes the new one when it is done.
+- A brush model that turns solid in play (ad_tears' `falsegod_rage` wall) gets its collision tree on the thread pool; until then
+  boxes are swept through its own brushes. A guest's map gets its tree the same way.
+- PC with one pool thread, longest server part of a frame in ad_tears: 6056 and 9393 ms in play, now 61; 1841 to 3108 in the
+  fight, now 486. Not measured on the headset yet: `vr_nav_info` ("deadlines waited for" 0) and `vr_hull_stats` (runtime_builds 0).
+- Tests: `vr_hull_preloadtest`'s "first met in play" lines pass; geomodnav 6/0, geomodents 7/0, lowceil 16/0.

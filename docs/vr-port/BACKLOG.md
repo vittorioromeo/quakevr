@@ -109,6 +109,12 @@ ones the runners know. Keep a test's limits until its cause is known.
   (ROUND28 "seedfails"). **`geomod_test.sh`** 12/2: e1m1 has no outer wall with bedrock behind it for its checks.
 - **r2m1 (Rogue)**: `vr_run_enemies_check` needs an exemption: one counted monster is no monster edict, in id's own map.
 - **`vr_nav_toptest`** takes a cut brush's box top as its top (none on shipped maps).
+- **A map's first crater waits** for the world's classification job (vr_geomod.cpp `ensureClassified`, `startClassify`): about 2 s in one
+  frame of ad_tears' fight with a busy pool. Waits for the user (question first-crater).
+- **ad_magna's first frames** load door models (`vr_doorbit`), about 300 ms each with one pool thread.
+- **Studio tests that assume a grunt's reach or a gun**: `stretch` (vr_agarms_stretch_base), `posekeys` with fists or the saw, the knight's
+  `strikekeys`, vr_agrunt_test 34 on a knight.
+- **The armed ogre**: a worn pack fit of its own; the Toolgun's Pick keeps only its right hand's weapon.
 - **Fists and gun bashes on a wall** still have the slap and the ricochet the kick had (ROUND29 "kicksound").
 - **Sounds sent from right on a wall's face** (the wall jump, perhaps others) lose about 10 dB: `outOfSolid` in vr_audio.cpp
   moves only those inside the wall. The wall jump waits for the user (question walljump-loudness).
