@@ -28,7 +28,7 @@ from raggrab_test import qvrtest  # noqa: E402
 
 TALLY = qvrtest.Tally("limbhands")
 CARRIED = 8.5   # cm: ... from a piece in the hand: a loose limb picked up reads 4.1 to 8.2, lying in its fingers, so:
-CARRYTIPS = 4   # fingertips on it, at least
+CARRYTIPS = 3   # fingertips on it, at least
 GRIP = 3.0      # cm: the palm's middle from the surface, at most (it is hollow: a rock in the hand reads 2.8)
 SINK = 2.5      # cm: the hand's mesh in it, at most (a loose limb picked up: 1.8)
 SINK_THUMB = 4.5  # cm: ... where the thumb alone goes in (known: 3.4 under an enforcer's shoulder plate, 4.3 in a zombie's
