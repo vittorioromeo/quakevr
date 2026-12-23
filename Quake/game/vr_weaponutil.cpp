@@ -10,6 +10,7 @@
 #include "gview/vr_weaponutil.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_weapons.hpp" // (weapons::hands)
 
 namespace
 {
@@ -2916,22 +2917,16 @@ game::Str WeaponIdToModel (float wid, float xWeaponFlags)
 }
 
 // syshands (2026-12-04): how many hands the weapon drawn with `model` takes, weapons.txt's `hands` key (0 any, 1 one
-// hand only, 2 two required, 3 pairable: vr_weapons.inc; the engine's weapons::hands, whose rule this mirrors:
-// Two-Handed: Not Allowed, 2h_mode 2, counts as one hand only). No such weapon: any.
+// hand only, 2 two required, 3 pairable: vr_weapons.inc), by the engine's one rule (weapons::hands). No such weapon: any.
 float VR_WeaponHands (game::Str model)
 {
-	if (bi::weaponvalue (model, game::Str::engine ("2h_mode")) == 2.0f)
-	{
-		return 1.0f;
-	}
-	const float h = bi::weaponvalue (model, game::Str::engine ("hands"));
-	return h >= 0.0f && h <= 3.0f ? qbi::floor (h) : 0.0f;
+	return static_cast<float> (qvr::weapons::hands (qvr::weapons::slotForName (model.c_str ())).hands);
 }
 
 // Whether the weapon drawn with `model` is swung (weapons.txt's `melee` key).
 float VR_WeaponMelee (game::Str model)
 {
-	return bi::weaponvalue (model, game::Str::engine ("melee")) != 0.0f ? 1.0f : 0.0f;
+	return qvr::weapons::hands (qvr::weapons::slotForName (model.c_str ())).melee ? 1.0f : 0.0f;
 }
 
 // vr_weaponutil.qc:263

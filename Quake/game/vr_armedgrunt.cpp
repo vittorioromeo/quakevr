@@ -2812,16 +2812,9 @@ float VR_AG_DualGun (float wid, float flags)
 // vr_armedgrunt.qc:1080
 float VR_AG_Pairable (float wid, float flags)
 {
-	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Pairable);
-	float t0;
-	// float(float wid, float flags) VR_AG_Pairable = { return VR_AG_OneHanded(wid, flags) || VR_AG_DualGun(wid, flags); };
-	t0 = qc::VR_AG_OneHanded (wid, flags);
-	if (!(t0 != 0.0f))
-	{
-		F (OFS_RETURN) = qc::VR_AG_DualGun (wid, flags);
-	}
-	return t0 || F (OFS_RETURN);
+	// (VR_AG_OneHanded or VR_AG_DualGun: weapons.txt hands 3, swung or not)
+	return qc::VR_AG_Hands (wid, flags) == 3.0f;
 }
 
 // vr_armedgrunt.qc:1085
