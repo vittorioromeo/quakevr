@@ -5085,7 +5085,7 @@ struct LayContact
     {
         glm::vec3 from{0.f};
         float     most = 0.f;
-        if (real || !avatar::embedReachNow(hand, reachHead(), from, most))
+        if (real || h.drag || !avatar::embedReachNow(hand, reachHead(), from, most))
         {
             return 0.f;
         }
@@ -5158,7 +5158,7 @@ struct LayContact
             const float     wrist   = wristBend(hand, frame, q, reachTo(c.at)) / 90.f;
             const glm::vec3 away    = glm::length(c.at - eye) > 1e-3f ? glm::normalize(c.at - eye) : n;
             const float     towards = (1.f - glm::dot(-c.n, away)) * 0.5f;
-            return layWristWeight * wrist + layPalmWeight * towards +
+            return layWristWeight * wrist + (h.drag ? 3.f : layPalmWeight) * towards +
                    layMoveWeight * glm::distance(c.at, at) / (layReach * cm) +
                    layHandWeight * glm::distance(c.at, pos) / (layReach * cm) +
                    layPastWeight * pastArm(c, q) / (layPalmFar * cm);
@@ -5268,9 +5268,9 @@ struct LayContact
     constexpr float skin = 0.3f; // cm: the palm's skin on it
     offset               = at + n * (skin * cm) - glm::mat3_cast(q) * frame.palm - pos;
     // (And no faster than layDrawnSpeed on it: a limb's facets, a hold's part handed over: no pop.)
-    // (A headset's: its palm's middle no faster, not the wrist, which swings round the palm as a yanked limb spins in
+    // (Headsets and dragged props track the palm's middle, not the wrist, which swings round the palm as a yanked limb spins in
     // the hand: held back, it pushed the palm 4 cm into the limb.)
-    const glm::vec3 drawnAt = real ? glm::mat3_cast(q) * frame.palm : glm::vec3{0.f};
+    const glm::vec3 drawnAt = real || h.drag ? glm::mat3_cast(q) * frame.palm : glm::vec3{0.f};
     glm::vec3       drawnLocal{toLocal * glm::vec4{pos + offset + drawnAt, 1.f}};
     if (e.layDrawnHas)
     {

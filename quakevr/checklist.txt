@@ -38,6 +38,7 @@ Flat-screen or VR: In the tutorial's lesson 12, a chainsaw lies on the floor by 
 Flat-screen or VR: In the tutorial's lesson 13, as the enemy comes over the bridge, a floating green screen about the kick and the stomp comes up: try both on it. {tags:flatscreen,vr,menus,body} {test:tutorial_kick}
 
 [3. Combat and enemies]
+Flat-screen or VR: Knock a grunt straight back. Watch its gun clear its hips and legs as it aims and fires. {tags:flatscreen,vr,enemies,physics} {test:agrunt_gunfall}
 Flat-screen or VR: Tear off a limb and turn your hand. The piece stays in your grip and your wrist stays attached. {tags:flatscreen,vr,enemies} {test:limbrip_lineup}
 Flat-screen or VR: Fight the armed ogre, far and near: it shoots grenades with its left hand from afar and saws up close, across, down or straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed}
 Flat-screen or VR: Let the ogre with the drill come close: it shoots the nailgun from afar and drives the drill straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed_drill}

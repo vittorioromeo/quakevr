@@ -24,9 +24,9 @@ vr_flat_grab_repose_probe move; +forward; wait30; -forward; wait10; screenshot; 
 }
 run() { # <repose 0|1> <log> <png>
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -loopbackonly" -Timeout 300 -Out "$3" \
-        -Script "map vrtesthall; god; notarget; developer 1; vr_flat_grab_hold 0; cl_yawspeed 60; vr_flat_grab_repose $1; wait15; \
-setpos 0 -200 25 35 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 14; wait25; $HD; wait3; $HU; wait20; $(path crate) $HD; wait3; $HU; wait20; \
-setpos 200 -200 25 35 90 0; noclip 0; wait5; vr_physics_spawn vr_barrel 14; wait25; $HD; wait3; $HU; wait20; $(path barrel) $HD; wait3; $HU; wait20; \
+        -Script "map vrtesthall; god; notarget; developer 1; vr_flat_grab_reach 1.25; vr_flat_grab_hold 0; cl_yawspeed 60; vr_flat_grab_repose $1; wait15; \
+setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait25; $HD; wait3; $HU; wait20; $(path crate) $HD; wait3; $HU; wait20; \
+setpos 200 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_barrel 28; wait25; $HD; wait3; $HU; wait20; $(path barrel) $HD; wait3; $HU; wait20; \
 setpos -200 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 56; wait20; vr_test_kill 1; wait150; \
 vr_ragdoll_aim upperarm_r 26; wait2; vr_ragdoll_aim upperarm_r; wait2; $HD; wait3; $HU; wait20; $(path grunt) $HD; wait3; $HU; wait20; \
 echo grabrepose: run done; toggleconsole; quit" \
@@ -75,7 +75,7 @@ done
 # checks above; on this path the margin leaves them where they are otherwise: a big crate's other faces lie further from the
 # hold than vr_view_hands.cpp's layReach, and the drag keeps the held side towards you.)
 m=0
-for c in crate barrel grunt; do for h in main off; do m=$((m + $(field "$A" $c $h 2 | sed 's/^$/0/'))); done; done
+for c in crate barrel grunt; do for h in main off; do m=$((m + $(field "$A" $c $h 2 | awk '{sum+=$1} END{print sum+0}'))); done; done
 check $([ "$m" -ge 2 ] && echo 1 || echo 0) "the hands moved to other places, eased ($m moves in all, at least 2)"
 verdict
 exit $fail
