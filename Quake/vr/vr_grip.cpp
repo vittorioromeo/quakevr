@@ -309,21 +309,52 @@ Place palmPlace(const Prop& prop, const glm::vec3& centre, const HandFrame& fram
     return p;
 }
 
+// The middle of `prop`'s mesh at `at` along its axis `k` (a bent leg's is well off its box's): of the vertices within
+// an eighth of its length, or of more of it where they are few.
+[[nodiscard]] glm::vec3 middleAt(const Prop& prop, int k, float at)
+{
+    const float length = prop.hi[k] - prop.lo[k];
+    for (float slab = length * 0.125f; slab < length; slab *= 1.5f)
+    {
+        glm::vec3 lo{1e9f}, hi{-1e9f};
+        int       count = 0;
+        for (const glm::vec3& v : prop.vertices)
+        {
+            if (za::fabs(v[k] - at) <= slab)
+            {
+                lo = glm::min(lo, v);
+                hi = glm::max(hi, v);
+                count++;
+            }
+        }
+        if (count >= 6)
+        {
+            glm::vec3 middle = (lo + hi) * 0.5f;
+            middle[k]        = at;
+            return middle;
+        }
+    }
+    glm::vec3 middle = middleOf(prop);
+    middle[k]        = at;
+    return middle;
+}
+
 // A piece torn off a body by the hand that held it there (serverTake `torn`): the hand was closed on it, and it lies in
-// the closed hand, whatever way the pull had turned it from the real one: a limb with its long axis along the grip
-// channel, the way round and at the place along it that it was held; a head, or a stump, in the palm.
+// the closed hand, whatever way the pull had turned it from the real one: a limb lying along the grip channel there,
+// the way round and at the place along it that it was held; a head, or a stump, in the palm.
 Place tornPlace(const Prop& prop, const HandFrame& frame, const Place& taken)
 {
     const glm::vec3 size = prop.hi - prop.lo;
     const int       k    = longAxis(prop);
-    glm::vec3       held = middleOf(prop);
     if (size[k] < 1.5f * za::max(size[(k + 1) % 3], size[(k + 2) % 3]))
     {
-        return palmPlace(prop, held, frame, taken);
+        return palmPlace(prop, middleOf(prop), frame, taken);
     }
     const glm::vec3 local = glm::transpose(taken.rot) * (frame.channelPoint - taken.pos);
-    held[k]               = za::clamp(local[k], prop.lo[k] + size[k] * 0.2f, prop.hi[k] - size[k] * 0.2f);
-    const glm::vec3 a     = glm::normalize(taken.rot[k]);
+    const float     at    = za::clamp(local[k], prop.lo[k] + size[k] * 0.2f, prop.hi[k] - size[k] * 0.2f);
+    const glm::vec3 held  = middleAt(prop, k, at);
+    const glm::vec3 axis  = middleAt(prop, k, at + size[k] * 0.15f) - middleAt(prop, k, at - size[k] * 0.15f);
+    const glm::vec3 a     = glm::normalize(taken.rot * axis);
     const glm::vec3 cd    = glm::normalize(frame.channelDir);
     const glm::mat3 r     = orthonormal(turnBetween(a, glm::dot(a, cd) >= 0.f ? cd : -cd) * taken.rot);
     return {frame.channelPoint - r * held, r};
@@ -635,7 +666,7 @@ glm::vec3 serverTake(edict_t*         e,
     }
     // The grip fit (vr_gripfit.hpp): the hand's spheres into the prop's frame where it is now placed in the hand; moved
     // out of the hand if they sink in too deep, and kept so (placeNow adds it again when its settings change).
-    if (fit && fits)
+    if (fit && fits && !torn)
     {
         const auto initial = h.now.pos;
         fitPlace(num, player, hand, h, h.now);

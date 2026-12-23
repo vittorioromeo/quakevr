@@ -35,7 +35,7 @@ TWO = 2         # fingertips within TIP cm of the surface or more (a fist round 
 TIP = 2.5
 FIST = 2.9      # closed as far as this with the palm within ROUND cm: a whole fist round a limb thinner than its hollow (a
 ROUND = 2.0     # zombie's forearm), whose fingertips meet the palm beyond it, not the limb
-EXTRA = "tune vr_foegrab_raggrab_free 30;vr_foegrab_shoveoff 0;vr_shot_hide 1;vr_foegrab_debug 1;tune vr_foegrab_rip_yank 2.5"
+EXTRA = "tune vr_foegrab_raggrab_free 30;vr_foegrab_shoveoff 0;vr_shot_hide 1;vr_foegrab_debug 1;tune vr_foegrab_rip_yank 2.5" + os.environ.get("LIMBHANDS_EXTRA", "")
 ZOMBIE = 2
 REST = {"main": (0.35, 0.5, -0.3), "off": (-0.35, 0.5, -0.3)}
 SHOTS = [c for c in os.environ.get("LIMBHANDS_SHOTS", "").split("|") if c]  # "x y z pitch yaw|...": pictures at each reading
@@ -87,7 +87,7 @@ def tear(spots, lead, d):
     return keys + read(3.23, "pull") + read(3.45, "tore") + read(4.1, "torn")
 
 
-PROBED = ("|MARK|ragdoll hand|hand main|hand off|drawn .* degrees|grasp|limb's|cm from|deepest|pulls at|vr_mock_hand_to|"
+PROBED = ("|^grip|MARK|ragdoll hand|hand main|hand off|drawn .* degrees|grasp|limb's|cm from|deepest|pulls at|vr_mock_hand_to|"
           "^wrist [01]|wrist off|the hand's|the wrist")
 
 
