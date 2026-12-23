@@ -102,20 +102,6 @@ constexpr float gunCore = 0.35f;
     return b3ShapeDistance(&in, &cache, nullptr, 0).distance;
 }
 
-// DEV
-[[nodiscard]] int devBits()
-{
-    return static_cast<int>(Cvar_VariableValue("temp1"));
-}
-[[nodiscard]] bool gunKeptOff(const RagdollBodies& r, int part)
-{
-    const int            bits = devBits();
-    const ragdoll::Bone& b    = r.rig->bones[part];
-    const bool           low  = ragdoll::boneRegion(b) == VR_REGION_LEG || !ZA_STRNCMP(b.name, "pelvis", 6) ||
-                                ((bits & 16) && !ZA_STRNCMP(b.name, "spine", 5));
-    return r.knocked && ((bits & 8) || !(r.active.on && r.active.stagger.on)) && (low || (bits & 4));
-}
-
 // A corpse's arm meets its torso, including deep contacts and reaches towards a wound. Box3D's bounded contact
 // push-out resolves initial overlaps. Living animation/pin safeguards remain in selfTouches below.
 [[nodiscard]] bool selfMeets(b3ShapeId a, b3ShapeId b, int num)
@@ -146,7 +132,7 @@ constexpr float gunCore = 0.35f;
     if (gunA || gunB)
     {
         return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa, gunA ? pa : pb) &&
-               (r.manhandled || ((devBits() & 2) && gunKeptOff(r, gunA ? pb : pa)) || shapeGap(a, b, gunCore) > selfApart);
+               (r.manhandled || shapeGap(a, b, gunCore) > selfApart);
     }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;
@@ -207,6 +193,13 @@ constexpr float gunCore = 0.35f;
     });
 }
 
+// Whether part `part` of ragdoll `r` is below its chest: its hips, belly and legs, which no gun is shouldered on.
+[[nodiscard]] bool belowChest(const RagdollBodies& r, int part)
+{
+    const ragdoll::Bone& b = r.rig->bones[part];
+    return ragdoll::boneRegion(b) == VR_REGION_LEG || !ZA_STRNCMP(b.name, "pelvis", 6) || !ZA_STRNCMP(b.name, "spine", 5);
+}
+
 // Self-collision contacts: corpses retain contacts during reaches and deep overlaps. Keep the existing living
 // ragdoll exceptions for animation/pin transitions and living reaches (ragmove2).
 [[nodiscard]] bool selfTouches(b3ShapeId a, b3ShapeId b, int num, b3Pos point)
@@ -251,17 +244,18 @@ constexpr float gunCore = 0.35f;
     // Only a long gun has room to shoulder its stock. On a compact gun the rear
     // half is the grip, so yielding there lets the palm fold into the pelvis.
     // Do not give up the entire rear half while the body swings from a hand.
-    const int  body = (b3Shape_GetFilter(a).categoryBits & catGun) ? pb : pa;
-    const bool kept = gun && gunKeptOff(r, body);
-    if (gun && !r.manhandled && r.active.on && r.active.aim.on && !((devBits() & 1) && kept && !(devBits() & 128)))
+    // (gunfall) Nor to its hips, belly and legs once it is off its feet: knocked straight backwards they came up through
+    // that half, and the gun lay through them from there, aiming at you and never firing (25 of 60 falls, agrunt 284).
+    const bool aGun = (b3Shape_GetFilter(a).categoryBits & catGun) != 0;
+    if (gun && !r.manhandled && r.active.on && r.active.aim.on && (r.active.stagger.on || !belowChest(r, aGun ? pb : pa)))
     {
-        const b3ShapeId gunShape      = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
+        const b3ShapeId gunShape      = aGun ? a : b;
         const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
         constexpr float compactLength = 16.f; // full collision box length in game units
         if (2.f * r.gunHalf[i].x * world->m2u > compactLength)
         {
             const b3Vec3 local = b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point);
-            if (b3InvTransformPoint(r.gunLocal[i], local).x < (kept ? r.gunGrip[i] : 0.f))
+            if (b3InvTransformPoint(r.gunLocal[i], local).x < 0.f)
             {
                 return false;
             }
@@ -279,9 +273,8 @@ constexpr float gunCore = 0.35f;
     }
     // Living reaches keep their prior safeguard. A corpse hand pushed into the torso must be pushed out again. A held
     // weapon's shape meets the body through its arm's reaches too (a catch as it falls swung the gun into its chest).
-    return !r.knocked ||
-           ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) &&
-            ((gun && r.manhandled) || ((devBits() & 2) && kept) || shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart));
+    return !r.knocked || ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) &&
+                          ((gun && r.manhandled) || shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart));
 }
 } // namespace
 

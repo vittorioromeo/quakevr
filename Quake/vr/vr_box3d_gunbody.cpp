@@ -1009,9 +1009,6 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
         r.gunPart[i]    = hand;
         r.gunLocal[i]   = xf;
         r.gunHalf[i]    = h;
-        glm::vec3 mid, size;
-        weaponBox(wm, mid, size);
-        r.gunGrip[i] = -mid.x / world->m2u;
         // (made weighing on a corpse; a living one's from its first touch of the level; off the level weighing as its
         // body's push would make it (gunbody258: made against its chest, a shouldered rocket launcher was still 1.7
         // units in as the fall began), eased out 0.1 s on if nothing pushes it)
