@@ -309,6 +309,26 @@ Place palmPlace(const Prop& prop, const glm::vec3& centre, const HandFrame& fram
     return p;
 }
 
+// A piece torn off a body by the hand that held it there (serverTake `torn`): the hand was closed on it, and it lies in
+// the closed hand, whatever way the pull had turned it from the real one: a limb with its long axis along the grip
+// channel, the way round and at the place along it that it was held; a head, or a stump, in the palm.
+Place tornPlace(const Prop& prop, const HandFrame& frame, const Place& taken)
+{
+    const glm::vec3 size = prop.hi - prop.lo;
+    const int       k    = longAxis(prop);
+    glm::vec3       held = middleOf(prop);
+    if (size[k] < 1.5f * za::max(size[(k + 1) % 3], size[(k + 2) % 3]))
+    {
+        return palmPlace(prop, held, frame, taken);
+    }
+    const glm::vec3 local = glm::transpose(taken.rot) * (frame.channelPoint - taken.pos);
+    held[k]               = za::clamp(local[k], prop.lo[k] + size[k] * 0.2f, prop.hi[k] - size[k] * 0.2f);
+    const glm::vec3 a     = glm::normalize(taken.rot[k]);
+    const glm::vec3 cd    = glm::normalize(frame.channelDir);
+    const glm::mat3 r     = orthonormal(turnBetween(a, glm::dot(a, cd) >= 0.f ? cd : -cd) * taken.rot);
+    return {frame.channelPoint - r * held, r};
+}
+
 Place place(const Prop& prop, const HandFrame& frame, bool left, const Place& taken, Mode* modeOut, glm::vec3* pivotOut)
 {
     const Settings s = settingsOf(prop.slot, left);
@@ -532,7 +552,15 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
 
 } // namespace
 
-glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const float* handAngles, const glm::vec3& offset, bool fit, bool caught)
+glm::vec3 serverTake(edict_t*         e,
+                     edict_t*         player,
+                     int              hand,
+                     bool             left,
+                     const float*     handAngles,
+                     const glm::vec3& offset,
+                     bool             fit,
+                     bool             caught,
+                     bool             torn)
 {
     const qmodel_t* model = modelOf(e);
     const int       num   = NUM_FOR_EDICT(e);
@@ -578,10 +606,14 @@ glm::vec3 serverTake(edict_t* e, edict_t* player, int hand, bool left, const flo
             byHandle = true;
         }
     }
+    if (torn)
+    {
+        h.taken = tornPlace(h.prop, h.frame, h.taken);
+    }
     if (fit && !caught && !flat && freeGrip(h.prop))
     {
         const int pos = progs::handFields(hand).pos;
-        if (player && pos >= 0)
+        if (player && pos >= 0 && !torn)
             h.taken.pos = glm::transpose(handAxes) * (geom::vec(e->v.origin) - progs::fieldVec(player, pos));
         h.taken.pos = surfacePlace(h.prop, h.frame, h.taken);
         h.kept      = true;

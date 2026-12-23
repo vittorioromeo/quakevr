@@ -38,7 +38,7 @@ HELD = 0.95  # s: the hands are on (hold)
 rg.FILTER += "|limbs:|decap:|carry:|kills|frothing"
 TALLY = qvrtest.Tally("limbrip")
 verdict = TALLY.check
-EXTRA = "tune vr_foegrab_raggrab_free 10;tune vr_debug_carry 2;vr_debug_carry 2;vr_foegrab_debug 2"
+EXTRA = "vr_foegrab_rip 1;tune vr_foegrab_raggrab_free 10;tune vr_debug_carry 2;vr_debug_carry 2;vr_foegrab_debug 2"
 
 
 def hold(spots, anchor=TORSO2):

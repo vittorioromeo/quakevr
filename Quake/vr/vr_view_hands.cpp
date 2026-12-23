@@ -4826,6 +4826,7 @@ constexpr int   layMostContacts = 18;
 constexpr float layAlongMost = 40.f; // degrees a headset's hand is turned at most to lie along a limb (it may hold it across)
 constexpr float layPalmFar    = 15.f; // cm: its palm going this far to its place costs as much as turning it 90 degrees
 constexpr float layRealEvery  = 0.25f; // s: the least between two of its moves to another place
+constexpr float layRealLess   = 25.f;  // ... and only for this many degrees less off the real hand
 constexpr float layInside     = 3.f;   // cm: the places round it are looked for about this far under the surface
 constexpr float layForceMove  = 3.f;   // (vr_flat_grab_repose_probe move) cm: the least a forced move goes,
 constexpr float layForceWorse = 0.3f;  // and the most it may cost over the present place
@@ -5178,13 +5179,19 @@ struct LayContact
     }
     glm::quat q = laidTurn(hand, frame, controller, n, reachTo(at), length, along, alongMost);
     // A headset's hand, the thing twisted under it (a body falling over, the wrist turned): on to the place its palm
-    // would take now, once lying where it is would turn it further off the real hand than vr_ragdoll_hand_turn.
+    // would take now, once lying where it is would turn it further off the real hand than vr_ragdoll_hand_turn, and
+    // there it would lie layRealLess nearer to it (else a writhing limb would have the hand crawl round it).
     if (real && e.layEase >= 1.f && !e.layCheck.within(layRealEvery) &&
         turnDegrees(glm::inverse(controller) * q) > za::fmax(vr_ragdoll_hand_turn.value, 0.f))
     {
         e.layCheck.mark();
         glm::vec3 nextAt, nextN;
-        if (palmContact(hand, h, frame, controller, at, eye, length, nextAt, nextN))
+        glm::vec3 nextAlong{0.f};
+        if (palmContact(hand, h, frame, controller, at, eye, length, nextAt, nextN) &&
+            turnDegrees(glm::inverse(controller) *
+                        laidTurn(hand, frame, controller, nextN, glm::vec3{0.f}, length, nextAlong, alongMost)) +
+                    layRealLess <
+                turnDegrees(glm::inverse(controller) * q))
         {
             e.layFromAt   = atLocal;
             e.layFromN    = nLocal;
@@ -5220,16 +5227,19 @@ struct LayContact
     constexpr float skin = 0.3f; // cm: the palm's skin on it
     offset               = at + n * (skin * cm) - glm::mat3_cast(q) * frame.palm - pos;
     // (And no faster than layDrawnSpeed on it: a limb's facets, a hold's part handed over: no pop.)
-    glm::vec3 drawnLocal{toLocal * glm::vec4{pos + offset, 1.f}};
+    // (A headset's: its palm's middle no faster, not the wrist, which swings round the palm as a yanked limb spins in
+    // the hand: held back, it pushed the palm 4 cm into the limb.)
+    const glm::vec3 drawnAt = real ? glm::mat3_cast(q) * frame.palm : glm::vec3{0.f};
+    glm::vec3       drawnLocal{toLocal * glm::vec4{pos + offset + drawnAt, 1.f}};
     if (e.layDrawnHas)
     {
         const glm::vec3 was{h.toWorld * glm::vec4{e.layDrawnLocal, 1.f}};
-        const glm::vec3 step = pos + offset - was;
+        const glm::vec3 step = pos + offset + drawnAt - was;
         const float     most = layDrawnSpeed * units::metresToUnits() * dt;
         if (glm::length(step) > most)
         {
-            offset     = was + step * (most / glm::length(step)) - pos;
-            drawnLocal = glm::vec3{toLocal * glm::vec4{pos + offset, 1.f}};
+            offset     = was + step * (most / glm::length(step)) - pos - drawnAt;
+            drawnLocal = glm::vec3{toLocal * glm::vec4{pos + offset + drawnAt, 1.f}};
         }
     }
     e.layDrawnLocal = drawnLocal;

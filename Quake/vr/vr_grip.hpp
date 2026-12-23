@@ -109,6 +109,7 @@ struct Prop
 // fit (vr_gripfit.hpp), the hand already on its drawn surface (a gib pulled off a blade as the hand held it there).
 // `caught`: a force grab's catch; a thing with a handle (Handle From .. To) is taken by it however it flew in (its long
 // axis along the grip channel, its head towards the index finger, its thinnest side on the palm), then placed by its grip.
+// `torn`: a piece torn off a body by the hand: in the closed hand, however the pull had turned it (vr_foegrab_rip).
 [[nodiscard]] glm::vec3 serverTake(
     edict_t*         e,
     edict_t*         player,
@@ -117,7 +118,8 @@ struct Prop
     const float*     handAngles,
     const glm::vec3& offset,
     bool             fit    = true,
-    bool             caught = false);
+    bool             caught = false,
+    bool             torn   = false);
 // Each frame it is held in one hand: its place in the hand (forward, right, up), placed again if its settings changed;
 // its turn with the hand set (its angles). `offset`: .carry_offset as QC has it (kept if the grip has no place for it).
 [[nodiscard]] glm::vec3 serverFrame(edict_t* e, const float* handAngles, const glm::vec3& offset);

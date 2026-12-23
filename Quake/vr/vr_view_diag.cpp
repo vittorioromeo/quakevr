@@ -607,10 +607,12 @@ void flatGrabReposeProbe_f()
 
 // The drawn hand's fit on the mesh `shape` drawn with `toWorld`: its palm and fingertips to the surface (cm; negative:
 // in it), its fingers' closure and how many of them the grasp stopped on it. A limb's, or a carried thing's.
-void printGraspFit(const RigHand& rh, const grasp::Shape& shape, const glm::mat4& toWorld)
+void printGraspFit(const RigHand& rh, const grasp::Shape& shape, const glm::mat4& now)
 {
-    const float cm  = 100.f / units::metresToUnits();
-    const auto  off = [&](const glm::vec3& rigPoint)
+    // (Where it was drawn with the hand, not where it has got to since: a yank moves it 8 cm a frame.)
+    const glm::mat4& toWorld = rh.held.shape ? rh.held.toWorld : now;
+    const float      cm      = 100.f / units::metresToUnits();
+    const auto       off     = [&](const glm::vec3& rigPoint)
     {
         const glm::vec3 p{rh.rigToWorld * glm::vec4{drawnInRig(rh, rigPoint), 1.f}};
         glm::vec3       at;
@@ -800,9 +802,9 @@ void ragdollHandProbe_f()
             return d < 0.f ? 999.f : (in ? -d : d) * cm;
         };
         // flatgrabhands: the drawn hand's mesh in the held thing's (cm: its deepest vertex under the surface, 0 none in it).
-        const char*     part   = "-";
-        int             inside = 0;
-        const float     sink   = handSinkCm(hand, *limb.shape, limb.toWorld, part, inside);
+        const char* part   = "-";
+        int         inside = 0;
+        const float sink = handSinkCm(hand, *limb.shape, rh.held.shape ? rh.held.toWorld : limb.toWorld, part, inside);
         const glm::vec3 unfit{rh.rigToWorld * glm::vec4{grasp::palmCentre(), 1.f}};
         Con_Printf("ragdoll hand %s sink: the hand's mesh %.2f cm in it at the deepest (%s), %d vertices in it; laid %d; the palm "
                    "before the grasp's fit %.1f cm off the limb's surface (the fit moved it %.1f cm); channel %.0f deg off its length\n",
