@@ -686,11 +686,16 @@ struct Guard
 
 // An armed one's gun arm aimed at its target while it is a ragdoll (vr_agrunt_ragfire, a prototype; QC VR_AG_RagFire,
 // docs/vr-port/RAGFIRE.md): the arm whose hand is nearest `grip` reaching from its shoulder along the way to `target`.
+// Allow a normal fall and aim to settle before locking the stock out of the lower body.
+// Earlier contact can jam the rifle against the hip and prevent the arm from turning.
+inline constexpr float barrelStuckSeconds = 2.f;
+
 struct Aim
 {
     bool      on{false};
-    int       gunArm{-1}; // arm carrying the weapon shape, if known
-    int       arm{-1};    // the arm it reached with last frame (-1 none yet)
+    float     buried{0.f}; // seconds the barrel has stayed inside the lower body
+    int       gunArm{-1};  // arm carrying the weapon shape, if known
+    int       arm{-1};     // the arm it reached with last frame (-1 none yet)
     double    from{0.0}, until{0.0};
     glm::vec3 target{0.f}, grip{0.f}; // world, metres
     float     strength{0.f};

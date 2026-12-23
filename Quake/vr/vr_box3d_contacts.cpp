@@ -247,7 +247,8 @@ constexpr float gunCore = 0.35f;
     // (gunfall) Nor to its hips, belly and legs once it is off its feet: knocked straight backwards they came up through
     // that half, and the gun lay through them from there, aiming at you and never firing (25 of 60 falls, agrunt 284).
     const bool aGun = (b3Shape_GetFilter(a).categoryBits & catGun) != 0;
-    if (gun && !r.manhandled && r.active.on && r.active.aim.on && (r.active.stagger.on || !belowChest(r, aGun ? pb : pa)))
+    if (gun && !r.manhandled && r.active.on && r.active.aim.on &&
+        (r.active.stagger.on || r.active.aim.buried < ragactive::barrelStuckSeconds || !belowChest(r, aGun ? pb : pa)))
     {
         const b3ShapeId gunShape      = aGun ? a : b;
         const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
