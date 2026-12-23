@@ -46,6 +46,16 @@ glprogs_t glprogs;
 static GLuint gl_programs[256]; // QVR: 256 (the multiview twins)
 static GLuint gl_current_program;
 static int gl_num_programs;
+
+// QVR BEGIN: a shader's or program's label for the GL debuggers, cut to what every driver takes (GL_MAX_LABEL_LENGTH is 256 at
+// least): the models' longer names were a GL_INVALID_VALUE each
+static void GL_LabelProgram (GLenum type, GLuint id, const char *name)
+{
+	const size_t length = strlen (name);
+	GL_ObjectLabelFunc (type, id, (GLsizei) q_min (length, (size_t) 255), name);
+}
+// QVR END
+
 #include "vr/iw/gl_shaders_cache.c" // QVR: the program registry, binary cache, keys and the driver's limits (moved out as it was)
 
 /*
@@ -154,7 +164,7 @@ static GLuint GL_CreateShader (GLenum type, const char *source, const char *extr
 
 	VR_GLStep ("compile %s %s shader", name, typestr); // QVR: breadcrumbs (vr/vr_glsafe.cpp)
 	shader = GL_CreateShaderFunc (type);
-	GL_ObjectLabelFunc (GL_SHADER, shader, -1, name);
+	GL_LabelProgram (GL_SHADER, shader, name); // QVR: cut to the limit
 	VR_GLShaderSource (shader, numstrings, strings); // QVR: -glescompat: as ES 3.2 GLSL (vr/vr_glsafe.cpp)
 	GL_CompileShaderFunc (shader);
 	// QVR BEGIN: a multiview twin made in the background: not waited for (GL_MultiviewPending)
@@ -204,7 +214,7 @@ static GLuint GL_CreateProgramFromShaders (const GLuint *shaders, int numshaders
 	gldeferred_t *deferred = NULL; // QVR: its statuses read at GL_CreateShaders' end (GL_DeferredCheck)
 
 	program = GL_CreateProgramFunc ();
-	GL_ObjectLabelFunc (GL_PROGRAM, program, -1, name);
+	GL_LabelProgram (GL_PROGRAM, program, name); // QVR
 
 	// QVR BEGIN: the program cache: its binary kept at GL_DeferredCheck
 	if (gl_shaders_deferred && !gl_multiview_compile && !gl_arrays_compile) // QVR

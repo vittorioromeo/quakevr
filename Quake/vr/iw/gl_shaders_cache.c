@@ -104,7 +104,7 @@ static qboolean GL_ProgramBinaryInto (GLuint program, unsigned long long key, co
 static GLuint GL_ProgramFromCache (unsigned long long key, const char *name)
 {
 	GLuint program = GL_CreateProgramFunc (); // (a miss: deleted again, cheap)
-	GL_ObjectLabelFunc (GL_PROGRAM, program, -1, name);
+	GL_LabelProgram (GL_PROGRAM, program, name);
 	if (!GL_ProgramBinaryInto (program, key, name))
 	{
 		GL_DeleteProgramFunc (program);
