@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include "vr_config.hpp"
 extern "C" cvar_t r_lerpmodels; // r_alias.c, default migration 204
-extern "C" cvar_t sfxvolume;    // snd_dma.c ("volume"), default migration 232
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_tunables_api.hpp"
@@ -1010,10 +1009,11 @@ void migrateConfig()
     {
         return;
     }
-    if (from < 232 && sameValue(sfxvolume.string, "0.7"))
+    // (By its name: a dedicated host is built without the sound code, and has no volume.)
+    if (cvar_t* const volume = from < 232 ? Cvar_FindVar("volume") : nullptr; volume && sameValue(volume->string, "0.7"))
     {
-        Con_DPrintf("VR: volume: new default %s (was 0.7)\n", sfxvolume.default_string);
-        Cvar_SetQuick(&sfxvolume, sfxvolume.default_string);
+        Con_DPrintf("VR: volume: new default %s (was 0.7)\n", volume->default_string);
+        Cvar_SetQuick(volume, volume->default_string);
     }
     if (from < oldestMigrated)
     {
