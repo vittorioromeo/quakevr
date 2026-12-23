@@ -545,10 +545,12 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 /* QVR END */ \
 ";\n"\
 "\n"\
+"#ifndef QVR_NO_CALL_BLOCKS\n" /* QVR: the fragment shader of a GPU with few storage blocks (vr/vr_gllimits.cpp) */ \
 "layout(std430, binding=1) restrict readonly buffer CallBuffer\n"\
 "{\n"\
 "	Call call_data[];\n"\
 "};\n"\
+"#endif\n" /* QVR */ \
 "\n"\
 "#if BINDLESS\n"\
 "	#define GET_INSTANCE_ID(call) (gl_BaseInstanceARB + gl_InstanceID)\n"\
@@ -575,10 +577,12 @@ DRAW_ELEMENTS_INDIRECT_COMMAND \
 /* QVR END */ \
 "};\n"\
 "\n"\
+"#ifndef QVR_NO_CALL_BLOCKS\n" /* QVR */ \
 "layout(std430, binding=2) restrict readonly buffer InstanceBuffer\n"\
 "{\n"\
 "	Instance instance_data[];\n"\
 "};\n"\
+"#endif\n" /* QVR */ \
 "\n"\
 "vec3 Transform(vec3 p, Instance instance)\n"\
 "{\n"\
@@ -970,6 +974,12 @@ LIGHT_CLUSTER_IMAGE("readonly")
 QVR_RETRO_GLSL(QS_STRINGIFY (QVR_RETRO_LUT_UNIT_WORLD)) // QVR: retro textures (vr_retro.h)
 SHADOW_FUNCTIONS // QVR
 AO_FUNCTIONS // QVR
+// QVR BEGIN: the calls' and instances' blocks are never read here: not even declared where the driver has few storage
+// blocks (std430 blocks count as active by the specification, read or not: with them the lit world has 6)
+"#ifdef QVR_FEW_STORAGE_BLOCKS\n"
+"#define QVR_NO_CALL_BLOCKS\n"
+"#endif\n"
+// QVR END
 WORLD_CALLDATA_BUFFER
 WORLD_INSTANCEDATA_BUFFER
 // QVR BEGIN: the carved world's boxes (vr/vr_geomod_draw.cpp): the world's own fragment inside one is discarded

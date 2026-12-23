@@ -233,7 +233,11 @@ extern "C" void VR_GLLimitsDecide(void)
         }
     }
     s.defines[0] = 0;
-    int off      = 0;
+    if (qvr::gltexels::on())
+    {
+        q_strlcat(s.defines, "#define QVR_FEW_STORAGE_BLOCKS 1\n", sizeof(s.defines)); // (gl_shaders.h, the world's fragment)
+    }
+    int off = 0;
     for (int f = 0; f < QVR_GLFEAT_COUNT; f++)
     {
         if (!s.on[f])
