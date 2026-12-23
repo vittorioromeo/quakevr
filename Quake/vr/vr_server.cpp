@@ -510,8 +510,9 @@ void sweepWeaponInsts()
 // (B13c) A remote client's share of the broadcast of the frames he got no datagram (vr_net_sendhz), for his next one.
 struct HeldBroadcast
 {
-    za::U8          data[DATAGRAM_MTU]{};
-    int             size{0};
+    za::U8              data[DATAGRAM_MTU]{};
+    int                 size{0};
+    za::Vector<za::U16> ends; // cumulative ends of complete messages or opaque groups
     za::Vector<int> flashes; // the entities that flashed (EF_MUZZLEFLASH, a frame long) in those frames: VR_HeldFlashes
 };
 seat::PerConnection<HeldBroadcast, seat::Replication::Authoritative> heldBroadcast{"heldBroadcast"};
@@ -1915,7 +1916,7 @@ extern "C" int VR_PrepareBroadcast(const edict_t* clent)
 }
 
 // SV_SendClientDatagram: the broadcast into this client's datagram (`local`: the loopback client's, all of it).
-extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clent)
+static void writeBroadcast(sizebuf_t* msg, int local, const edict_t* clent, HeldBroadcast* held)
 {
     BroadcastSight& s = broadcastSight;
     if (local || vr_net_cullbroadcast.value == 0.f || s.clent != clent || s.time != qcvm->time || !sv.worldmodel)
@@ -1923,6 +1924,13 @@ extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clen
         const int sendable = VR_BroadcastSendable(msg->cursize, msg->maxsize - msg->cursize - 1);
         if (sendable > 0)
         {
+            if (held)
+            {
+                const auto& room = datagrams.get().broadcastRoom;
+                for (int i = 0; i < room.numMarks && room.marks[i] < sendable; ++i)
+                    held->ends.pushBack(static_cast<za::U16>(msg->cursize + room.marks[i]));
+                held->ends.pushBack(static_cast<za::U16>(msg->cursize + sendable));
+            }
             SZ_Write(msg, sv.datagram.data, sendable);
         }
         return;
@@ -1938,6 +1946,8 @@ extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clen
         else
         {
             SZ_Write(msg, sv.datagram.data + part.at, part.len);
+            if (held)
+                held->ends.pushBack(static_cast<za::U16>(msg->cursize));
             (part.known ? s.sent : s.unknown) += part.len;
         }
         return true;
@@ -1951,6 +1961,11 @@ extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clen
     }
     else
         visitBroadcast(send);
+}
+
+extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clent)
+{
+    writeBroadcast(msg, local, clent, nullptr);
 }
 
 // (B13c) vr_net_sendhz: a remote snapshot client's frames without a datagram keep his share of each frame's broadcast
@@ -1973,7 +1988,7 @@ extern "C" void VR_HoldBroadcast(client_t* client)
     buf.maxsize        = static_cast<int>(sizeof(h.data));
     buf.cursize        = h.size;
     const int entities = datagrams.get().broadcastRoom.entities; // (its stat: a datagram's entities, not this buffer's)
-    VR_WriteBroadcast(&buf, 0, client->edict);
+    writeBroadcast(&buf, 0, client->edict, &h);
     datagrams.get().broadcastRoom.entities = entities;
     heldCounts.held += static_cast<za::U64>(buf.cursize - h.size);
     h.size = buf.cursize;
@@ -2026,15 +2041,16 @@ extern "C" void VR_WriteHeldBroadcast(sizebuf_t* msg, client_t* client)
     {
         return;
     }
-    HeldBroadcast& h = heldBroadcast.get(slot);
-    if (msg->cursize + h.size <= msg->maxsize - 1)
-    {
-        SZ_Write(msg, h.data, h.size);
-    }
-    else
-    {
-        heldCounts.dropped += static_cast<za::U64>(h.size); // (no room after the entities: as a broadcast's tail)
-    }
+    HeldBroadcast& h    = heldBroadcast.get(slot);
+    const int      room = msg->maxsize - msg->cursize - 1;
+    auto           n    = h.ends.size();
+    while (n && h.ends[n - 1] > room)
+        --n;
+    const int bytes = n ? h.ends[n - 1] : 0;
+    if (bytes)
+        SZ_Write(msg, h.data, bytes);
+    heldCounts.dropped += static_cast<za::U64>(h.size - bytes);
+    h.ends.clear();
     h.size = 0;
 }
 
@@ -2048,6 +2064,7 @@ extern "C" void VR_ClearHeldBroadcast(int slot)
     if (slot >= 0 && slot < MAX_SCOREBOARD)
     {
         heldBroadcast.get(slot).size = 0;
+        heldBroadcast.get(slot).ends.clear();
         heldBroadcast.get(slot).flashes.clear();
     }
 }

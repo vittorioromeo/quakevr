@@ -52,9 +52,9 @@ gltexture_t *TexMgr_LoadNormalMap (gltexture_t *base, const char *name, int widt
 	{
 		VR_TRACY_SCOPE ("normal map source prepared"); // QVR: Tracy builds only
 		if (format == SRC_INDEXED)
-			TexMgr_LoadImage8 (glt, data);
+			TexMgr_LoadImage8 (glt, data, false);
 		else
-			TexMgr_LoadImage32 (glt, (unsigned *)data);
+			TexMgr_LoadImage32 (glt, (unsigned *)data, false);
 	}
 	texmgr_normalasync = false;
 	if (texmgr_normalposted) // QVR: uploaded, and base's normal map, at its join (TexMgr_CommitNormalMap)
@@ -78,7 +78,7 @@ join, vr/vr_normalmaps.cpp; NULL: uploaded already), labelled, made resident (bi
 void TexMgr_CommitNormalMap (gltexture_t *glt, gltexture_t *base, byte *data)
 {
 	if (data)
-		TexMgr_Upload32 (glt, (unsigned *) data, Sys_DoubleTime ());
+		TexMgr_Upload32 (glt, (unsigned *) data, Sys_DoubleTime (), false);
 	GL_ObjectLabelFunc (GL_TEXTURE, glt->texnum, -1, glt->name);
 	if (glt->flags & TEXPREF_BINDLESS && gl_bindless_able)
 	{

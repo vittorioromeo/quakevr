@@ -467,6 +467,7 @@ struct NavState
     za::Vector<NavClass>      classes;
     za::Vector<int>           movers; // brush entities left out of the mesh: doors, lifts, trains (edict numbers)
     PerEdict<Agent>           agents;
+    za::Vector<int>           slotClaimants;
     double                    moversAt = 0.0;
     za::Vector<char>          deferredSeen;   // the edicts classForDeferred classed this map (each once)
     bool                      ready  = false; // a map's geometry gathered
@@ -2276,6 +2277,7 @@ void resetAll()
     navState.classes.clear();
     navState.movers.clear();
     navState.agents.clear();
+    navState.slotClaimants.clear();
     navState.props.clear();
     navState.brushObs.clear();
     navState.obs = ObstacleStats{};
@@ -5588,14 +5590,21 @@ glm::vec3 approach(edict_t* ent, const NavClass& c, Agent& a, int num, int goalN
         return goalPos;
     }
     unsigned taken = 0;
-    for (int i = 1; i < navState.agents.end(); ++i)
+    // Keep at most one recent claim per walker. Revalidate edict lifetimes as before.
+    auto&     claims = navState.slotClaimants;
+    za::SizeT kept   = 0;
+    for (const int i : claims)
     {
         const Agent* const o = navState.agents.find(i);
-        if (o && i != num && o->slot >= 0 && o->slot < k && o->slotGoal == goalNum && now - o->slotAt < 0.5)
+        if (!o || i == num || o->slot < 0 || now - o->slotAt >= 0.5)
+            continue;
+        claims[kept++] = i;
+        if (o->slot < k && o->slotGoal == goalNum)
         {
             taken |= 1u << static_cast<unsigned>(o->slot);
         }
     }
+    claims.resize(kept);
     const float step = glm::two_pi<float>() / static_cast<float>(k);
     int pick = a.slotGoal == goalNum && a.slot >= 0 && a.slot < k && !(taken & (1u << static_cast<unsigned>(a.slot)))
                    ? a.slot
@@ -5642,6 +5651,7 @@ glm::vec3 approach(edict_t* ent, const NavClass& c, Agent& a, int num, int goalN
     a.slot     = pick;
     a.slotGoal = goalNum;
     a.slotAt   = now;
+    claims.pushBack(num);
     return at;
 }
 
