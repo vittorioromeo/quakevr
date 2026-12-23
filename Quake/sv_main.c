@@ -841,6 +841,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 // add all other entities that touch the pvs
 	// QVR BEGIN (questopt5-4): the edicts with a model only (the edict index's .modelindex not 0; ad_sepulcher: 2,613 of 4,568),
 	// in edict order as the walk; -1: no index (sv_perf_off 128), the walk.
+	const int pastpvs = VR_SV_AnyPastPVS (); // (some may be sent from out of sight: VR_SV_SendPastPVS)
 	modelnext = VR_EdictIndex_NextModel (0);
 	for (e = modelnext < 0 ? 1 : modelnext; e > 0 && e < qcvm->num_edicts; e = modelnext < 0 ? e + 1 : (modelnext = VR_EdictIndex_NextModel (e)))
 	// QVR END
@@ -849,18 +850,10 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 		if (ent != clent)	// clent already added before the loop
 		{
 			// ignore ents without visible models
-			if (!ent->v.modelindex || !PR_GetString(ent->v.model)[0])
+			if (!ent->v.modelindex) // QVR: its model's text is asked for below, once it is in sight
 				continue;
 
-			// QVR BEGIN: a dead player whose ragdoll body lies there: the others see the body (vr/vr_deathview.cpp)
-			if (VR_SV_HiddenFromOthers (ent))
-				continue;
-			if (VR_GeomodHiddenFrom (ent, clent)) // a carved world's piece: a replaying client makes its own (vr/vr_geomod_net.cpp)
-				continue;
-			// QVR END
-
-			//johnfitz -- don't send model>255 entities if protocol is 15
-			if (sv.protocol == PROTOCOL_NETQUAKE && (int)ent->v.modelindex & 0xFF00)
+			if (VR_GeomodHiddenFrom (ent, clent)) // QVR: a carved world's piece: a replaying client makes its own (vr/vr_geomod_net.cpp)
 				continue;
 
 			// ignore if not touching a PV leaf
@@ -874,8 +867,21 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 			// for us to say whether it's in the PVS, so don't try to vis cull it.
 			// this commonly happens with rotators, because they often have huge bboxes
 			// spanning the entire map, or really tall lifts, etc.
-			if (i == ent->num_leafs && ent->num_leafs < MAX_ENT_LEAFS && !VR_SV_SendPastPVS (ent) && !VR_GeomodSendPastPVS (ent, pvs)) // QVR: an arena's last foes, outlined through walls; a carved world's pieces, and what stands in a crater it sees
+			if (i == ent->num_leafs && ent->num_leafs < MAX_ENT_LEAFS && (!pastpvs || !VR_SV_SendPastPVS (ent)) && !VR_GeomodSendPastPVS (ent, pvs)) // QVR: an arena's last foes, outlined through walls; a carved world's pieces, and what stands in a crater it sees
 				continue;		// not visible
+
+			// QVR BEGIN: these after the PVS, not before (fightsync): in a big map most aren't in sight (ad_tears' fight: 1,500 of
+			// 2,380), and each of these reads another far cache line of theirs
+			if (!PR_GetString(ent->v.model)[0])
+				continue;
+			// a dead player whose ragdoll body lies there: the others see the body (vr/vr_deathview.cpp)
+			if (VR_SV_HiddenFromOthers (ent))
+				continue;
+			// QVR END
+
+			//johnfitz -- don't send model>255 entities if protocol is 15
+			if (sv.protocol == PROTOCOL_NETQUAKE && (int)ent->v.modelindex & 0xFF00)
+				continue;
 
 			VR_NoteEntityInSight (e); // QVR
 			if (sv_netsort.value)
