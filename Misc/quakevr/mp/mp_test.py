@@ -4895,6 +4895,29 @@ def limbrip(s):
         if not got:
             continue
         num, arm, since = got
+        # B's own hand on the arm (he knows which body he holds, no more: view guestGrip), closed; A draws it where B does.
+        # (Drawn in to his arm's reach for it, he took it 1.1 m from his shoulder; then back, for the yank.)
+        mark = srv.mark()
+        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand main 0.25 0.95 -0.45")
+        srv.cmd("vr_mp_after 1.6 limbrip_held_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_held_%s" % label, 60, mark, "held for a moment")
+        mark = b.mark()
+        b.cmd("vr_ragdoll_hand_probe; echo limbrip_probed")
+        end, _ = b.wait(r"limbrip_probed", 20, mark, "B's hand read")
+        fit = re.search(r"drawn curl ([\d.]+) .*?palm (-?[\d.]+) cm from the limb's surface; fingertips ([-\d. ]+) cm",
+                        " ".join(" ".join(b.lines[mark:end]).split()))
+        s.check("B's hand is closed on the %s, the palm within 3 cm of it" % label,
+                fit is not None and float(fit[1]) >= 1.0 and abs(float(fit[2])) <= 3.0,
+                "palm %s cm, closed %s, fingertips %s" % (fit[2], fit[1], fit[3]) if fit else "no hand of his on a body")
+        lines_a, lines_b = reports(s, [a, b])
+        his, copy = by_ent(lines_b, "mp_avatar_own").get(eb), by_ent(lines_a, "mp_avatar").get(eb)
+        apart = math.dist(his["hand1"], copy["hand1"]) if his and copy else None
+        s.check("A draws B's hand on the %s where B does (within 2 units)" % label, apart is not None and apart <= 2.0,
+                "%.2f units" % apart if apart is not None else "no copy")
+        mark = srv.mark()
+        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand_to main %.1f %.1f %.1f" % arm)
+        srv.cmd("vr_mp_after 1.2 limbrip_back_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_back_%s" % label, 60, mark, "back where he took it")
         b.cmd("vr_mock_hand_glide 0.15; vr_mock_hand_to main %.1f %.1f %.1f" % (arm[0] + 28.0, arm[1] - 14.0, arm[2] + 10.0))
         try:
             _, line = srv.wait(r"player \d+'s main hand pulls at %s \(%d\)" % (cls, num), 20, since, "B's yank (%s)" % label)
