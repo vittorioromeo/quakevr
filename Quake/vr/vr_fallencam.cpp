@@ -154,7 +154,7 @@ void printStatus(const SeatCtx& ctx)
     const glm::vec3       eye = v ? geom::vec(v->vieworg) : glm::vec3{0.f};
     Con_Printf(
         "fallencam: seat %d stat %d camera %d health %d noclip %d view %.1f %.1f %.1f entity %.1f %.1f %.1f in solid %d "
-        "reach %.1f roll %.1f\n",
+        "reach %.1f roll %.1f yaw %.0f\n",
         ctx.index() + 1,
         c.stats[protocol::STAT_QVR_FALLEN],
         cameraOf(ctx),
@@ -168,7 +168,8 @@ void printStatus(const SeatCtx& ctx)
         own.z,
         ctx.hasWorld() && worldtrace::clientSolid(eye) ? 1 : 0,
         w.reach,
-        v ? v->viewangles[ROLL] : 0.f);
+        v ? v->viewangles[ROLL] : 0.f,
+        c.viewangles[YAW]);
 }
 
 void draw(const SeatCtx& ctx)
