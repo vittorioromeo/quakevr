@@ -32,6 +32,7 @@
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_s.hpp"
 #include "cvars/vr_cvars_misc_u.hpp"
+#include "vr_deathview.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_flatprocreload.hpp"
 #include "vr_flycam.hpp"
@@ -876,8 +877,8 @@ glm::vec3 pouchPosition(const hands::State& s, HolsterPlate* plate)
 
 bool gearHiddenForDeath()
 {
-    return vr_dead_hide_gear.value != 0.f && cls.state == ca_connected && cls.signon == SIGNONS && !cl.intermission &&
-           cl.stats[STAT_HEALTH] <= 0;
+    return (vr_dead_hide_gear.value != 0.f || deathview::lookingOn()) && cls.state == ca_connected &&
+           cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] <= 0;
 }
 
 bool ammoPouchEnabled()

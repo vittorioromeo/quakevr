@@ -65,9 +65,13 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
             continue;
         }
         MSG_WriteByte(msg, i);
+        // (a co-op arena's fallen player: their body's place, not their camera's: vr_fallencam.hpp)
+        const progs::FieldOffsets& f = progs::fields();
+        const bool      fallen       = progs::fieldFloatOr(c.edict, f.vr_fallen, 0.f) != 0.f && f.vr_fallen_at >= 0;
+        const glm::vec3 at           = fallen ? progs::fieldVec(c.edict, f.vr_fallen_at) : geom::vec(c.edict->v.origin);
         for (int k = 0; k < 3; k++)
         {
-            MSG_WriteCoord(msg, c.edict->v.origin[k], sv.protocolflags);
+            MSG_WriteCoord(msg, at[k], sv.protocolflags);
         }
         MSG_WriteByte(msg, playercolour::hueByte(i));    // (his Player Effects Hue: his marker's colour; 255 none)
         MSG_WriteByte(msg, playerscheme::schemeByte(i)); // (nameicons: his control scheme, his marker's icon; 0 none)

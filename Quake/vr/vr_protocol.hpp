@@ -409,6 +409,10 @@ enum Stat : int
     // The game's skill (the server's `skill`) + 1, for the flat level bar; 0 from a server without it. An older client
     // keeps it and reads nothing of it.
     STAT_QVR_SKILL,
+    // fallenview: the camera a co-op arena's fallen player looks through till the wave is cleared (vr_fallencam.hpp):
+    // 0 none, fallencam::freeCamera, that + a teammate's entity number; 0 from a server without it. An older client
+    // keeps it and reads nothing of it.
+    STAT_QVR_FALLEN,
     STAT_QVR_END
 };
 inline constexpr int foeGrabSameEnemy  = 1 << 2;

@@ -180,33 +180,9 @@ void appendKeyFor(za::String& out, const char* what)
         }
         return;
     }
-    // The likeliest of the keys bound to it: a letter or a digit (W over UPARROW, A over ","), a mouse button (the left
-    // button over CTRL), another key, a gamepad's.
-    const auto rank = [](int key)
+    if (const int key = boundKey(what, false); key > 0)
     {
-        if ((key >= 'a' && key <= 'z') || (key >= '0' && key <= '9'))
-        {
-            return 0;
-        }
-        if (key >= K_MOUSE_BEGIN && key < K_MOUSE_END)
-        {
-            return 1;
-        }
-        return key >= K_GAMEPAD_BEGIN ? 3 : 2;
-    };
-    const bool flat = flatplay::active();
-    int        best = -1;
-    for (int key = 1; key < MAX_KEYS; key++)
-    {
-        if (Key_Seat()->bindings[key] && !q_strcasecmp(Key_Seat()->bindings[key], what) &&
-            !(flat && VR_FlatKeyOwned(key)) && (best < 0 || rank(key) < rank(best)))
-        {
-            best = key;
-        }
-    }
-    if (best > 0)
-    {
-        appendKey(out, best);
+        appendKey(out, key);
         return;
     }
     const char* label = what;
@@ -242,6 +218,35 @@ TestRun testRun;
 za::String expandedForC;
 
 } // namespace
+
+int boundKey(const char* command, bool gamepad)
+{
+    // The likeliest of the keys bound to it: a letter or a digit (W over UPARROW, A over ","), a mouse button (the left
+    // button over CTRL), another key, a gamepad's (first for who plays with one).
+    const auto rank = [gamepad](int key)
+    {
+        if ((key >= 'a' && key <= 'z') || (key >= '0' && key <= '9'))
+        {
+            return 0;
+        }
+        if (key >= K_MOUSE_BEGIN && key < K_MOUSE_END)
+        {
+            return 1;
+        }
+        return key < K_GAMEPAD_BEGIN ? 2 : gamepad ? -1 : 3;
+    };
+    const bool flat = flatplay::active();
+    int        best = -1;
+    for (int key = 1; key < MAX_KEYS; key++)
+    {
+        if (Key_Seat()->bindings[key] && !q_strcasecmp(Key_Seat()->bindings[key], command) &&
+            !(flat && VR_FlatKeyOwned(key)) && (best < 0 || rank(key) < rank(best)))
+        {
+            best = key;
+        }
+    }
+    return best;
+}
 
 void keyText(za::String& out, int key)
 {

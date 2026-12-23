@@ -9,7 +9,13 @@ struct qgv_vr_arena_coop
 {
 	int _0[36];
 	float coop; // 36
-	int _37[23524];
+	int _37[33];
+	float trace_fraction; // 70
+	int _71[546];
+	float TRUE_; // 617
+	int _618[4896];
+	game::Fn SUB_Null; // 5514
+	int _5515[18046];
 	float active_clients; // 23561
 	int _23562[14755];
 	game::Ent ar_mgr; // 38317

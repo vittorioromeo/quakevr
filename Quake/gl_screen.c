@@ -2475,6 +2475,7 @@ void SCR_UpdateScreen (void)
 		{
 			VR_FlatHitDraw (); // QVR: flatscreen play's marks of where hits came from (vr_flathit.cpp)
 			VR_CoopMarkersDraw (); // QVR: the other players' markers (vr/vr_coopmarkers.cpp; not in a headset)
+			VR_FallenCamDraw (); // QVR: a co-op arena's fallen player: whose view it is, the keys (vr/vr_fallencam.cpp)
 			VR_PermanentLabelsDraw (); // QVR: the toolgun's permanent entities' labels (vr/vr_permanent.cpp)
 			SCR_DrawCrosshair (); //johnfitz
 		}

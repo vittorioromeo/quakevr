@@ -176,10 +176,13 @@ game::Ent VR_ARENA_Target (); // whom the group coming in now goes round
 void VR_ARENA_AmbushSay (float);
 void VR_ARENA_Fell (game::Ent); // a player died
 float VR_ARENA_StaysDown (game::Ent); // respawn: not now
+float VR_ARENA_FallenThink (game::Ent); // a fallen one's camera, each frame (0: none, dead as usual)
 void VR_ARENA_BringBack (); // everyone down comes back
 void VR_ARENA_PlayerIn (game::Ent); // a player spawned into the run
 void VR_AT44_Begin (); // vr_arena_coop_test.cpp
 void VR_AT44_Frame ();
+void VR_AT45_Begin ();
+void VR_AT45_Frame ();
 float VR_ARENA_DirOn ();
 void VR_ARENA_DirStart ();
 float VR_ARENA_DirMask (float);

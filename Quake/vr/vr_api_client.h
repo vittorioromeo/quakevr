@@ -75,6 +75,8 @@ extern "C"
     void VR_FlatHitDraw(
         void); // SCR_UpdateScreen: flatscreen play's marks round the crosshair toward where hits came from (vr_flathit.cpp)
     void VR_CoopMarkersDraw(void); // the seat's 2D pass, flatscreen: the other players' markers over its view (vr_coopmarkers.cpp)
+    void VR_FallenCamDraw(
+        void); // the seat's 2D pass, flatscreen: a co-op arena's fallen player's line (vr_deathview.cpp, vr_fallencam.cpp)
     void VR_PermanentLabelsDraw(void); // the seat's 2D pass, flatscreen: the toolgun's permanent entities' labels (vr_permanent.cpp)
 
     // Console (console.c).

@@ -1,0 +1,12 @@
+# arena_fallen_vr: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". What a fallen player sees in the
+# co-op Survival Arena (vr_fallencam.hpp), in a headset: a hit away from falling, two bots as the teammates.
+title Survival Arena in co-op, a hit away from falling: fly over the fight until the wave is over (headset)
+mp coop
+map vrarena
+start 0 0 120 45
+health 1
+cvar vr_arena 1
+cvar vr_arena_countdown 0
+bot active 96 -48
+bot active 96 48
+hint Let a foe hit you. Your view stands up beside your body and the movement stick flies it where you point, up and down too. You are back once the wave is over.

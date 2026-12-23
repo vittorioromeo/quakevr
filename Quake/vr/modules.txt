@@ -240,7 +240,7 @@ client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_b
 client local vr/vr_brushbake vr/vr_bttrails vr/vr_checklist vr/vr_cleanskins
 client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_d3dbridge vr/vr_dents
 client local vr/vr_detail vr/vr_dlightmap vr/vr_dlss vr/vr_dlssfg vr/vr_dynres vr/vr_extmaps
-client local vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
+client local vr/vr_fallencam vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
 client local vr/vr_fontstyle vr/vr_foveated vr/vr_gadget vr/vr_geomod_draw vr/vr_geomod_rock
 shared process vr/vr_geomodtex vr/vr_geomod_materials
 client local vr/vr_program_cache
