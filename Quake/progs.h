@@ -139,6 +139,8 @@ typedef struct qcvm_s
 	ddef_t			*fielddefs;	//yay reflection.
 
 	int				edict_size;	/* in bytes */
+	uint64_t		edict_size_mul;	/* QVR: an offset's edict without a division (PR_EdictOfOffset): ceil(2^shift / edict_size) */
+	int				edict_size_shift; /* QVR: ... 31 + the bits of edict_size */
 
 	int				effects_mask; // only enable 2021 rerelease quad/penta dlights when applicable
 
@@ -270,6 +272,12 @@ void ED_LoadFromFile (const char *data);
 */
 edict_t *EDICT_NUM(int);
 int NUM_FOR_EDICT(edict_t*);
+// QVR: the edict a byte offset (0 to 2^31 - 1) into the VM's edicts lies in: ofs / edict_size, by a multiplication (exact
+// for every such offset: PR_SetEdictSize). ad_tears' fight asked it 50,000 times a tick (fightsync, 2026-12-23).
+static inline int PR_EdictOfOffset (const qcvm_t *vm, int ofs)
+{
+	return (int)(((uint64_t)(uint32_t)ofs * vm->edict_size_mul) >> vm->edict_size_shift);
+}
 int SAVE_NUM_FOR_EDICT (savedata_t *save, edict_t *e);
 
 #define	NEXT_EDICT(e)		((edict_t *)( (byte *)e + qcvm->edict_size))
