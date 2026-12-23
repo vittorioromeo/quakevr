@@ -193,6 +193,8 @@ struct ScenarioState
     za::String generatedId, generatedText; // the generated pose line-up
     int        slotsBefore{};              // restored after the local bot scene
     int        runAllCount{}, runAllFailed{}, runAllSkipped{}, runAllFrames{};
+    int        runAllStill{}; // frames in a row the game's clock stood still (a menu page the scene opened)
+    double     runAllClock{}; // the clock then
     bool       runAll{}, runAllQuit{}, reloaded{}, startNotInstalled{};
     auto       members()
     {
@@ -223,6 +225,8 @@ struct ScenarioState
                               runAllFailed,
                               runAllSkipped,
                               runAllFrames,
+                              runAllStill,
+                              runAllClock,
                               runAll,
                               runAllQuit,
                               reloaded,
@@ -233,6 +237,8 @@ mem::Cache<ScenarioState> state{"scenario", mem::Never};
 
 // runall: each scene runs this long in game time; a hand given a weapon must still hold it then (it stays until let go).
 static constexpr double runAllHoldSeconds = 3.0;
+// A scene that opens a menu page pauses a single-player game: its clock still for this many frames, it was held enough.
+static constexpr int runAllStillFrames = 216;
 
 [[nodiscard]] za::String dirPath()
 {
@@ -1790,7 +1796,14 @@ static void updateLocal(bool connected, bool signedOn, ShowHint showHint)
         runNext();
         return;
     }
-    if (state.runAll && ++state.runAllFrames >= 30 && (!sv.active || sv.qcvm.time - state.placedAt >= runAllHoldSeconds))
+    const double clock = sv.active ? sv.qcvm.time : -1.0; // (-1: no game)
+    if (state.runAll)
+    {
+        state.runAllStill = clock == state.runAllClock ? state.runAllStill + 1 : 0;
+        state.runAllClock = clock;
+    }
+    if (state.runAll && ++state.runAllFrames >= 30 &&
+        (clock < 0.0 || clock - state.placedAt >= runAllHoldSeconds || state.runAllStill >= runAllStillFrames))
     {
         // The hands given a weapon still hold it (nothing let go of it: the grips stay unpressed throughout).
         bool held = true;
