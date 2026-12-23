@@ -167,3 +167,18 @@ that are gone: graphics memory fell by 58 to 117 MB in the maps and by nothing i
 - PC with one pool thread, longest server part of a frame in ad_tears: 6056 and 9393 ms in play, now 61; 1841 to 3108 in the
   fight, now 486. Not measured on the headset yet: `vr_nav_info` ("deadlines waited for" 0) and `vr_hull_stats` (runtime_builds 0).
 - Tests: `vr_hull_preloadtest`'s "first met in play" lines pass; geomodnav 6/0, geomodents 7/0, lowceil 16/0.
+
+## clscenes1: playtest checklist (branch agent/clscenes1, 2026-12-23)
+
+The 155 checks use 121 scenes, including six checks for armed ogres. See archive/CHECKLIST_DROPPED_1222.md for removals.
+The scene runner advances after 216 consecutive frames of a stopped game clock so a menu cannot stall a batch.
+Checklist validation passed 886 checks, the menu 47, Pose Studio pages 30 and motion 11. Dwell was absent on the test PC.
+
+## quest2black: shader limits and black screens (branch agent/quest2black, 2026-12-23)
+
+On chips with four storage blocks per shader stage, buffer textures carry the extra arrays. On Quest the first
+uncovered image can confirm a picture even in a dark room. Repeated black frames count only in a scene expected
+to be lit. The renderer then tries plain images without foveation and finally rebuilds the full shaders.
+It remembers the result in crash/eye_way.txt for that chip, driver and app version. See vr_eyecheck and the GL
+pass names in the log. glchip_test.sh passed 12 checks on PC with simulated limits. The reported Quest 2 failure
+still needs the player's log and headset verification.
