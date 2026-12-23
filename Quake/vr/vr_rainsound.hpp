@@ -12,11 +12,13 @@
 //   traces only to find a new place: no work a frame to speak of. Off (the toggle, a map without rain): silent.
 #pragma once
 
+#include <glm/vec3.hpp>
+
 namespace qvr::rainsound
 {
 
-void prepare(); // a map's load: the files there are
-void frame();   // once a host frame
+void prepare();                    // a map's load: the files there are
+void frame(const glm::vec3& head); // once a host frame
 
 // For the test and the studio: how open it is round your head (0..1), the voices playing, and how loud the bed, the
 // roof and the near ones are wanted now (0..1 each, before the volume).

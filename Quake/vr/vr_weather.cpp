@@ -129,6 +129,8 @@ struct State
     bool               baked{false}; // the rain map made for this map at bakedSlope (or tried: no sky)
     double             slopeAt{0.0}; // realtime the slope wanted last changed
     glm::vec2          slopeWanted{0.f};
+    glm::vec3          soundHead{0.f};  // the head of the world's last step (frame), for its sounds
+    bool               soundDue{false}; // ... still to make (soundFrame)
 };
 State state; // seat-shared: the map's weather
 
@@ -730,9 +732,20 @@ void frame(const WorldStep&)
             rain::ripples(state.now);
         }
     }
-    rainsound::frame();
-    windsound::frame(head);
-    thundersound::frame(head);
+    state.soundHead = head;
+    state.soundDue  = true;
+}
+
+void soundFrame()
+{
+    if (!state.soundDue)
+    {
+        return; // (no world's step this frame)
+    }
+    state.soundDue = false;
+    rainsound::frame(state.soundHead);
+    windsound::frame(state.soundHead);
+    thundersound::frame(state.soundHead);
 }
 
 float wetGate()
@@ -836,3 +849,8 @@ void registerCommands()
 }
 
 } // namespace qvr::weather
+
+extern "C" void VR_WeatherSounds(void)
+{
+    qvr::weather::soundFrame();
+}

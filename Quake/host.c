@@ -1343,6 +1343,7 @@ void _Host_Frame (double time)
 
 	// update audio
 		VR_ProfileBegin ("sound"); // QVR: profile
+		VR_WeatherSounds (); // QVR: the rain, the wind and the thunder: here, where the pool's mix is joined anyway
 		BGM_Update();	// adds music raw samples and/or advances midi driver
 		if (cls.signon == SIGNONS)
 		{
