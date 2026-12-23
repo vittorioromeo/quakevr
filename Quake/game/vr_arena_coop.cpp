@@ -135,8 +135,12 @@ void flyFromBehind (Ent p, Ent who)
 	flyFrom (p, pivot + back * qbi::max_ (0.0f, G->trace_fraction - watchRoom / watchBehind));
 }
 
+// From behind them to begin with: p's view turned the way they face, p's own to turn from there.
 void watch (Ent p, Ent who)
 {
+	QCPP_VM ();
+	p.set (&qfields::angles, glm::vec3 (0.0f, who->angles.y, 0.0f));
+	p.set (&qfields::fixangle, G->TRUE_);
 	p.set (&qfields::vr_fallen, freeCamera + static_cast<float> (NUM_FOR_EDICT (who.ed ())));
 }
 

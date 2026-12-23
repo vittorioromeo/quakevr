@@ -148,6 +148,7 @@ constexpr float walks = 3.0f; // MOVETYPE_WALK
 constexpr float slideBox = 3.0f; // SOLID_SLIDEBOX
 constexpr float standing = 24.0f; // a player's origin over the floor
 constexpr float shellBox = 8.0f; // VR_ARENA_SpawnDrop's shells
+constexpr glm::vec3 notYet {-1000.0f, -1000.0f, -1000.0f}; // vr_at_aim: the view hasn't gone to another one
 
 enum Step // (vr_at_step)
 {
@@ -285,12 +286,16 @@ void frame (Ent a)
 			check (G->vr_at_dg->classname == Str::engine ("item_shells") && G->vr_at_dg->modelindex != 0.0f &&
 			           a->ammo_shells == G->vr_at_n,
 			       "they pick nothing up");
-			G->vr_at_aim = a->origin;
+			G->vr_at_aim = flat (a) ? notYet : a->origin;
 			G->vr_at_count = static_cast<float> (watchedBy (a));
 			key (flat (a) ? "+attack\n" : "vr_mock_stick off 0 1\n");
 			next (moved, 2.0f);
 			return;
 		case moved:
+			if (flat (a) && G->vr_at_aim == notYet && watchedBy (a) != static_cast<int> (G->vr_at_count))
+			{
+				G->vr_at_aim = bot (a)->angles; // (as they faced when the view went to them)
+			}
 			if (into (2.0f) < 1.0f)
 			{
 				return;
@@ -307,6 +312,11 @@ void frame (Ent a)
 			key ("-attack\n");
 			check (watchedBy (a) > 0 && watchedBy (a) != static_cast<int> (G->vr_at_count), "attack: the other teammate");
 			check ((static_cast<int> (a->vr_fallen) & qvr::fallencam::moreToWatch) != 0, "... with another one to go on to");
+			bi::dprint (
+			    bi::sprintf (Str::engine ("arena: test 45: they faced %g, the view %g\n"), G->vr_at_aim.y, a->v_angle.y));
+			check (G->vr_at_aim != notYet &&
+			           bi::makevectors (glm::vec3 (0.0f, a->v_angle.y - G->vr_at_aim.y, 0.0f)).forward.x > 0.9f,
+			       "... seen from behind");
 			key ("+jump\n");
 			next (flying, 2.0f);
 			return;
