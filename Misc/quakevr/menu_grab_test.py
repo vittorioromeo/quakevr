@@ -20,7 +20,7 @@ import sys
 
 agent = sys.argv[1] if len(sys.argv) > 1 else "bloodfx"
 KIT = os.environ.get("KIT", "C:/OHWorkspace/qvr-kit")
-BASH = os.environ.get("KIT_BASH", "C:/Program Files/Git/usr/bin/bash.exe")
+BASH = os.environ.get("KIT_BASH", "C:/Program Files/Git/bin/bash.exe")
 if not os.path.exists(BASH):
     BASH = "bash"
 H0 = "vr_mock_hand main 0.2 1.2 -0.3 0 0 0"

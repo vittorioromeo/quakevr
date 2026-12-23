@@ -16,7 +16,7 @@ other shot may (fr_shots, 2026-12-18).
 import math, re, subprocess, sys
 
 KIT = "C:/OHWorkspace/qvr-kit/run.sh"
-BASH = "C:/Program Files/Git/usr/bin/bash.exe"
+BASH = "C:/Program Files/Git/bin/bash.exe"
 NUM = r"(-?[\d.]+(?:e[-+]?\d+)?)"
 V3 = NUM + r" " + NUM + r" " + NUM
 KINDS = {0: "rocket", 1: "nail", 2: "grenade", 10: "pellet"}
