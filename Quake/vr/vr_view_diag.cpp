@@ -635,7 +635,7 @@ void printGraspFit(const RigHand& rh, const grasp::Shape& shape, const glm::mat4
     }
     Con_Printf(
         "  grasp %s (%s, part %d), %d of 5 fingers met it; drawn curl %.2f (0 open .. 4 fist); palm %.1f cm from "
-        "the limb's surface; fingertips %.1f %.1f %.1f %.1f %.1f cm\n",
+        "the limb's surface; fingertips %.1f %.1f %.1f %.1f %.1f cm; the fit moved the palm %.1f cm\n",
         g.valid ? "solved" : "none",
         rh.held.shape ? "its limb" : "not the limb",
         rh.held.frame,
@@ -646,7 +646,10 @@ void printGraspFit(const RigHand& rh, const grasp::Shape& shape, const glm::mat4
         off(tips[1]),
         off(tips[2]),
         off(tips[3]),
-        off(tips[4]));
+        off(tips[4]),
+        glm::distance(glm::vec3{rh.rigToWorld * glm::vec4{grasp::palmCentre(), 1.f}},
+                      glm::vec3{rh.rigToWorld * glm::vec4{drawnInRig(rh, grasp::palmCentre()), 1.f}}) *
+            cm);
 }
 
 void ragdollHandProbe_f()

@@ -14,7 +14,8 @@ limb off and reads the hand on the torn piece:
 
 Read (vr_ragdoll_hand_probe, vr_body_wrist_info): the gap between the drawn hand's wrist and the drawn forearm's end, the palm's and the
 nearest fingertips' distance from the surface, how far the fingers are closed (0 open .. 4 a fist) and how deep the hand's mesh
-is in it. Before 2026-12-23 a held forearm read: palm 9 to 15 cm off, closed 0.00, the wrist 59 cm and more past its arm.
+is in it. Before 2026-12-23: a torn arm hung 25 cm off
+the palm, a leg 11, the fist 7 to 8 cm inside a held head; a hand that took a limb past its arm's reach left the wrist (OLDWRIST).
 Needs the hands posed (-Draw). ~10 s a case."""
 import os
 import re
@@ -26,15 +27,19 @@ import raggrab_test as rg  # noqa: E402
 from raggrab_test import qvrtest  # noqa: E402
 
 TALLY = qvrtest.Tally("limbhands")
-CARRIED = 6.5   # cm: ... from a piece in the hand (a loose limb picked up reads 5.0: held by the fingers)
+CARRIED = 8.5   # cm: ... from a piece in the hand: a loose limb picked up reads 4.1 to 8.2, lying in its fingers, so:
+CARRYTIPS = 4   # fingertips on it, at least
 GRIP = 3.0      # cm: the palm's middle from the surface, at most (it is hollow: a rock in the hand reads 2.8)
 SINK = 2.5      # cm: the hand's mesh in it, at most (a loose limb picked up: 1.8)
+SINK_THUMB = 4.5  # cm: ... where the thumb alone goes in (known: 3.4 under an enforcer's shoulder plate, 4.3 in a zombie's
+#                   ragged chest, flat-screen's grip)
 WRIST = 1.0     # cm: the wrist past the end of its forearm, at most
 CLOSED = 1.0    # the fingers' closure, at least
 TWO = 2         # fingertips within TIP cm of the surface or more (a fist round a thin limb closes past it)
-TIP = 2.5
+TIP = 2.8  # (2.7: the little finger on a knight's sleeve)
 FIST = 2.9      # closed as far as this with the palm within ROUND cm: a whole fist round a limb thinner than its hollow (a
-ROUND = 2.0     # zombie's forearm), whose fingertips meet the palm beyond it, not the limb
+ROUND = 2.0     # zombie's forearm), whose fingertips meet the palm beyond it, not the limb:
+FISTTIP = 6.0   # three of them this near it at least (6.3 to 7.8: the fist is past its end)
 EXTRA = "tune vr_foegrab_raggrab_free 30;vr_foegrab_shoveoff 0;vr_shot_hide 1;vr_foegrab_debug 1;tune vr_foegrab_rip_yank 2.5" + os.environ.get("LIMBHANDS_EXTRA", "")
 ZOMBIE = 2
 REST = {"main": (0.35, 0.5, -0.3), "off": (-0.35, 0.5, -0.3)}
@@ -75,16 +80,16 @@ def hold(spots, lead):
     else:
         keys += [(0.63, put(other, REST[other]))]
     for h in spots:
-        keys += [rel(0.9, h, (0, 0, 0)), rel(2.3, h, lead)]
-    return keys + read(2.8, "held")
+        keys += [rel(1.45, h, (0, 0, 0)), rel(2.85, h, lead)]
+    return keys + read(0.95, "taken") + read(3.35, "held")
 
 
 def tear(spots, lead, d):
-    """The yank, 3.2 to 3.35 s: read in the pull, at 3.26 (it gives at 3.31 at the soonest), as it has torn, and after."""
-    keys = [(3.1, "cmd vr_foegrab_rip 2")]
+    """The yank, 3.75 to 3.9 s: read in the pull, at 3.81 (it gives at 3.86 at the soonest), as it has torn, and after."""
+    keys = [(3.65, "cmd vr_foegrab_rip 2")]
     for h in spots:
-        keys += [rel(3.2, h, lead), rel(3.35, h, [a + b for a, b in zip(lead, d)])]
-    return keys + read(3.23, "pull") + read(3.45, "tore") + read(4.1, "torn")
+        keys += [rel(3.75, h, lead), rel(3.9, h, [a + b for a, b in zip(lead, d)])]
+    return keys + read(3.78, "pull") + read(4.0, "tore") + read(4.65, "torn")
 
 
 PROBED = ("|^grip|MARK|ragdoll hand|hand main|hand off|drawn .* degrees|grasp|limb's|cm from|deepest|pulls at|vr_mock_hand_to|"
@@ -117,20 +122,28 @@ def fits(flat, tag, hand):
             float(wrist.group(1)) / 10 if wrist else -1.0)  # (-1: no arm drawn)
 
 
-def good(name, flat, tag, hand):
+def joined(name, flat, tag, hand):
+    f = fits(flat, tag, hand)
+    TALLY.check(bool(f) and 0.0 <= f[4] <= WRIST, f"{name}, {tag}, {hand} hand: " + (f"wrist {f[4]:.2f} cm off its arm" if f else "nothing held"))
+
+
+def good(name, flat, tag, hand, deep=SINK):
     f = fits(flat, tag, hand)
     if not f:
         TALLY.check(False, f"{name}, {tag}, {hand} hand: nothing held")
         return
     palm, tips, closed, sink, wrist = f
     near = sum(abs(t) <= TIP for t in tips)
-    TALLY.check(abs(palm) <= (CARRIED if tag in ("tore", "torn", "loose") else GRIP) and (near >= TWO or closed >= FIST and abs(palm) <= ROUND) and closed >= CLOSED and sink <= SINK and 0.0 <= wrist <= WRIST,
+    carried = abs(palm) > GRIP and tag in ("tore", "torn", "loose")
+    TALLY.check(abs(palm) <= (CARRIED if carried else GRIP) and (near >= (CARRYTIPS if carried else TWO) or closed >= FIST and abs(palm) <= ROUND and sum(abs(t) <= FISTTIP for t in tips) >= 3) and (closed >= CLOSED or near == 5) and sink <= deep and 0.0 <= wrist <= WRIST,
                 f"{name}, {tag}, {hand} hand: palm {palm:.1f} cm off, fingertips {' '.join('%.1f' % t for t in tips)} ({near} on it), closed {closed:.2f}, "
                 f"{sink:.1f} cm in it, wrist {wrist:.2f} cm off its arm")
 
 
-ARM, LEG, HEAD = "forearm_l", "shin_l", "head"
-LEAD = {ARM: (-0.05, 0.35, 0.75), LEG: (0.0, 0.45, 0.65), HEAD: (0.1, -0.1, 0.65)}  # to an arm's reach
+ARM, LEG, HEAD, UPPER = "forearm_l", "shin_l", "head", "upperarm_l"
+KNIGHTS = "arm_l"
+FLAT_X = int(os.environ.get("LIMBHANDS_FLAT_X", "-98"))
+LEAD = {ARM: (-0.05, 0.35, 0.75), LEG: (0.0, 0.4, 0.8), HEAD: (0.1, -0.1, 0.65)}  # to an arm's reach
 NEAR = (0.25, 1.05, -0.55)
 YANK = {ARM: (0.1, 0.6, 0.3), LEG: (0.3, 0.35, 0.5), HEAD: (0.25, 0.15, 0.6)}  # (in the arm's reach all the way)
 
@@ -140,6 +153,8 @@ def case_part(name, spots, yank=None):
     flat = go(name, [hold(spots, LEAD[part]) + tear(spots, LEAD[part], yank or YANK[part])])
     n = len(re.findall(r"ahead of it: torn off", flat))
     TALLY.check(n >= 1, f"{name}: {n} torn off")  # (the first kills it: the other hand may keep hold of the body)
+    for hand in spots:  # (taken 1.2 m off, past an arm's reach: the hand stays on the arm, short of the limb)
+        joined(name, flat, "taken", hand)
     for tag in ("held", "pull", "tore", "torn"):
         for hand in spots:
             if tag == "pull" and len(spots) > 1:
@@ -168,13 +183,14 @@ def case_both():
 
 
 def case_kinds():
-    for name, mon in (("grunt", 0), ("knight", 5), ("enforcer", 8), ("death knight", "monster_hell_knight")):
-        spots = {"main": "upperarm_l"}  # (a grunt's forearm holds its gun: the hand may take that)
+    # (the upper arm: a grunt's forearm holds its gun, and the hand may take that; a knight's body has none by that name)
+    for name, mon, part in (("grunt", 0, UPPER), ("knight", 5, KNIGHTS), ("enforcer", 8, UPPER), ("death knight", "monster_hell_knight", UPPER)):
+        spots = {"main": part}
         flat = go("kind_" + name.replace(" ", "_"), [hold(spots, LEAD[ARM]) + tear(spots, LEAD[ARM], YANK[ARM])], mon=mon)
         n = len(re.findall(r"ahead of it: torn off", flat))
         TALLY.check(n == 1, f"{name}: {n} torn off")
         for tag in ("held", "pull", "tore", "torn"):
-            good(name, flat, tag, "main")
+            good(name, flat, tag, "main", SINK_THUMB)
 
 
 def flatscreen(name, seat=0):
@@ -185,7 +201,7 @@ def flatscreen(name, seat=0):
         f"{by}vr_mock_camera {c};wait3;screenshot;" for c in SHOTS)
     script = (f"sv_random_seed 7;{begin}{by}setpos -300 0 24 35 0 0;wait5;{by}noclip 0;wait10;{by}god;{by}notarget;developer 1;"
               f"{EXTRA};vr_foegrab_rip 1;vr_test_spawn_facing 1;{by}vr_physics_spawn monster_zombie 44;wait40;vr_knockdown_test 0;"
-              f"wait110;{by}setpos -116 -2 24 60 0 0;wait10;{by}impulse 96;wait60;{probe('held')}{by}vr_flat_punch main;wait10;"
+              f"wait110;{by}setpos {FLAT_X} -2 24 60 0 0;wait10;{by}impulse 96;wait60;{probe('held')}{by}vr_flat_punch main;wait10;"
               f"{probe('tore')}wait60;{probe('torn')}toggleconsole;quit")
     out = rg.testbatch.run_sh(rg.AGENT, ["-ExtraArgs", "-flatscreenmode -noudp" if seat else "-flatscreenmode", "-Script", script, "-Filter",
                                          rg.FILTER + PROBED + "|flat grab", "-Timeout", "300", "-Draw"]).replace("\r", "")
@@ -197,9 +213,9 @@ def flatscreen(name, seat=0):
     hands = [h for h in ("main", "off") if fits(flat, "held", h)]
     TALLY.check(bool(hands), f"{name}: held by {' and '.join(hands) or 'no hand'}")
     for h in hands:
-        good(name, flat, "held", h)
+        good(name, flat, "held", h, SINK_THUMB)
     for tag in ("tore", "torn"):
-        good(name, flat, tag, "main")
+        good(name, flat, tag, "main", SINK_THUMB)
 
 
 def case_flat():

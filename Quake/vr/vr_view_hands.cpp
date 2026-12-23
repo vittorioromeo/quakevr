@@ -4823,6 +4823,8 @@ constexpr float layPalmWeight   = 1.5f;  // per the palm's facing towards the ey
 constexpr float layMoveWeight   = 0.3f;  // per layReach from the present place,
 constexpr float layHandWeight   = 0.2f;  // per layReach from where the hold pose has the hand
 constexpr int   layMostContacts = 18;
+constexpr float layPastWeight = 3.f; // per layPalmFar cm its arm is too short for the place (keepOnArm would draw it off there)
+constexpr float layFromEnd = 8.f; // cm: ... and it is this far in from a limb's end at the least
 constexpr float layAlongMost = 40.f; // degrees a headset's hand is turned at most to lie along a limb (it may hold it across)
 constexpr float layPalmFar    = 15.f; // cm: its palm going this far to its place costs as much as turning it 90 degrees
 constexpr float layRealEvery  = 0.25f; // s: the least between two of its moves to another place
@@ -4931,7 +4933,7 @@ struct LayContact
                               const glm::vec3& pos,
                               const glm::vec3& eye,
                               const glm::vec3& length,
-                              LayContact (&out)[layMostContacts])
+                              LayContact*      out) // (layMostContacts of them)
 {
     const float cm = 0.01f * units::metresToUnits();
     glm::vec3   ways[layMostContacts];
@@ -5078,6 +5080,19 @@ struct LayContact
     const glm::vec3 shoulder  = handShoulder(hand);
     const auto      reachTo   = [&](const glm::vec3& p)
     { return !real && glm::length(p - shoulder) > 1e-3f ? glm::normalize(p - shoulder) : glm::vec3{0.f}; };
+    // How far (units) the wrist of flat play's hand lying at `c`, turned `q`, would be past its arm's reach.
+    const auto pastArm = [&](const LayContact& c, const glm::quat& q)
+    {
+        glm::vec3 from{0.f};
+        float     most = 0.f;
+        if (real || !avatar::embedReachNow(hand, reachHead(), from, most))
+        {
+            return 0.f;
+        }
+        const glm::vec3 wrist = c.at - glm::mat3_cast(q) * frame.palm +
+                                wristOffsetFor(hand, basisAngles(glm::mat3_cast(q)));
+        return za::fmax(glm::distance(wrist, from) - most, 0.f);
+    };
     const glm::quat thingRel = glm::normalize(
         glm::inverse(glm::angleAxis(glm::radians(cl.viewangles[YAW]), glm::vec3{0.f, 0.f, 1.f})) * thing);
     // (Taken: the contact as layOnSurface first finds it, the pose he liked.)
@@ -5145,12 +5160,38 @@ struct LayContact
             const float     towards = (1.f - glm::dot(-c.n, away)) * 0.5f;
             return layWristWeight * wrist + layPalmWeight * towards +
                    layMoveWeight * glm::distance(c.at, at) / (layReach * cm) +
-                   layHandWeight * glm::distance(c.at, pos) / (layReach * cm);
+                   layHandWeight * glm::distance(c.at, pos) / (layReach * cm) +
+                   layPastWeight * pastArm(c, q) / (layPalmFar * cm);
         };
-        LayContact  found[layMostContacts];
-        const int   count = layContacts(h, pos, eye, length, found);
-        const float now   = cost(LayContact{at, n});
-        int         best  = -1;
+        LayContact found[layMostContacts + 1];
+        int        count = layContacts(h, pos, eye, length, found);
+        // (And the place on it nearest the shoulder: a body on the floor is held at its arm's very reach. A limb's: a
+        // hand's width in from its end, where the fingers would close past it.)
+        if (LayContact near; pastArm(LayContact{at, n}, thing * e.layLocal) > 0.f)
+        {
+            float d = 0.f;
+            if (grasp::signedDistance(*h.shape, h.toWorld, shoulder, 3.f * units::metresToUnits(), d, near.at, near.n) &&
+                glm::length(near.n) > 0.5f)
+            {
+                if (glm::length(length) > 0.5f)
+                {
+                    glm::vec3 mid{0.f};
+                    for (const grasp::Triangle& t : h.shape->tris)
+                    {
+                        mid += t.p[0] + t.p[1] + t.p[2];
+                    }
+                    mid = glm::vec3{h.toWorld * glm::vec4{mid / (3.f * static_cast<float>(h.shape->tris.size())), 1.f}};
+                    const float     along = glm::dot(mid - near.at, length);
+                    const glm::vec3 in    = near.at + length * za::clamp(along, -layFromEnd * cm, layFromEnd * cm) +
+                                            glm::normalize(shoulder - near.at) * (layFromEnd * cm);
+                    (void)grasp::signedDistance(*h.shape, h.toWorld, in, layReach * cm, d, near.at, near.n);
+                }
+                near.n         = glm::length(near.n) > 0.5f ? glm::normalize(near.n) : n;
+                found[count++] = near;
+            }
+        }
+        const float now  = cost(LayContact{at, n});
+        int         best = -1;
         // (A forced move: to the best place at least layForceMove off, if not much worse.)
         float bestCost = force ? now + layForceWorse : now - layMargin;
         for (int i = 0; i < count; i++)
