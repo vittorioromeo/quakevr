@@ -1109,16 +1109,7 @@ SV_CleanupEnts
 */
 void SV_CleanupEnts (void)
 {
-	int		e;
-	edict_t	*ent;
-
-	ent = NEXT_EDICT(qcvm->edicts);
-	for (e=1 ; e<qcvm->num_edicts ; e++, ent = NEXT_EDICT(ent))
-	{
-		// QVR: written only where it is set (each tick wrote to every edict, dirtying its memory)
-		if ((int)ent->v.effects & EF_MUZZLEFLASH)
-			ent->v.effects = (int)ent->v.effects & ~EF_MUZZLEFLASH;
-	}
+	VR_ClearMuzzleFlashes (); // QVR: by the edict index (vr/vr_edictindex.cpp); was a walk of every edict
 }
 
 /*

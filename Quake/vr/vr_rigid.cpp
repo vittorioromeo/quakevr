@@ -44,6 +44,7 @@
 #include "vr_progs.hpp"
 #include "vr_props.hpp"
 #include "vr_geom.hpp"
+#include "vr_edictindex.hpp"
 
 #include "Zancle/Base/Limits.hpp"
 #include "Zancle/Base/Memcmp.hpp"
@@ -798,6 +799,7 @@ void testModelQueries()
         ent->v.solid = SOLID_BBOX;
         check();
         setFieldFloat(ent, f.vr_rigid, 2.f);
+        edictindex::fieldStored(ent, f.vr_rigid);
         check();
         setFieldVec(ent, f.model_scale, {-.8f, 1.5f, -1.25f});
         check();
@@ -830,6 +832,7 @@ void testModelQueries()
         setFieldVec(ent, f.model_scale_origin, scaleOrigin);
         setFieldVec(ent, f.model_offset, offset);
         setFieldFloat(ent, f.vr_rigid, rigid);
+        edictindex::fieldStored(ent, f.vr_rigid);
         check();
     }
     Con_Printf("prop model queries: PASS %d transform cases across %d models (centre and four point queries each)\n",

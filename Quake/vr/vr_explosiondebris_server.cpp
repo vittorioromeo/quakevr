@@ -18,6 +18,7 @@
 #include "vr_explosiondebris_detail.hpp"
 #include "vr_api_progs.h"
 #include "vr_explosiondebris.hpp"
+#include "vr_edictindex.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -285,6 +286,7 @@ edict_t* make(const glm::vec3& at, const glm::vec3& velocity, const glm::vec3& s
     progs::setFieldFloat(e, f.scale, (steps + 0.25f) / ENTSCALE_DEFAULT);
     progs::setFieldFloat(e, f.alpha, 0.f); // (0: opaque, as the baseline: nothing sent until it fades)
     progs::setFieldFloat(e, f.vr_rigid, 1.f);
+    edictindex::fieldStored(e, f.vr_rigid);
     progs::setFieldFloat(e, f.vr_prop_mass, chunkMass);
     progs::setFieldVec(e, f.vr_spin, spin);
     s.serial += 1.f;

@@ -28,6 +28,7 @@
 #include "tunables/vr_tunables_geomod.hpp"
 #include "vr_blastcarve.hpp"
 #include "vr_box3d.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_geomoddoors_frac.hpp"
@@ -453,6 +454,7 @@ edict_t* makeBody(edict_t* p, const glm::vec3& velocity, const glm::vec3& spin)
     if (f.vr_rigid >= 0)
     {
         fieldFloat(b, f.vr_rigid) = 1.f;
+        edictindex::fieldStored(b, f.vr_rigid);
     }
     if (f.vr_spin >= 0)
     {
@@ -648,6 +650,7 @@ edict_t* spawnBit(const frac::Recipe& r, const frac::Info& inf, const Pose& pare
     if (f.vr_rigid >= 0)
     {
         fieldFloat(b, f.vr_rigid) = cosmetic ? 1.f : 2.f; // (2: a solid prop, as an explosive box)
+        edictindex::fieldStored(b, f.vr_rigid);
     }
     if (!cosmetic && setup)
     {
