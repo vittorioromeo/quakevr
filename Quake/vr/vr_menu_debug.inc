@@ -1559,7 +1559,7 @@ za::Vector<Item> pageDebugProfiling()
                   "(quakevr/crash/gl_startup.log has the start-up's)."),
         command("GL Storage Limits Audit", "vr_gl_limits_audit")
             .help("vr_gl_limits_audit [1]: every linked program's storage and uniform blocks against the driver's limits "
-                  "(or -gllimits <bindings> <blocks> [<fragment blocks>]'s, a smaller GPU's): the programs past them and "
+                  "(or -gllimits <bindings> <blocks> [<fragment blocks> [<compute blocks>]]'s, a smaller GPU's): the programs past them and "
                   "the heaviest stages; 1: every program. The features the limits turned off are in gl_startup.log."),
         command("Retry the Full Renderer", "vr_glsafe_retry")
             .help("vr_glsafe_retry: the automatic safe mode (kept after a start that crashed, or a safe start that was stopped) "
@@ -1605,6 +1605,16 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_android_test: the Android platform layer (start with -fakeandroid on the PC): the base and crash "
                   "folders, the crash handler's signals and a report written as a crash writes it, no child processes; "
                   "the verdict to the console."),
+        command("Eyes Check", "vr_eyecheck")
+            .help("vr_eyecheck: on the Quest the game looks at its finished eye images after a map is up; black where they "
+                  "should not be, they are drawn a simpler way, remembered for the headset (quakevr/crash/eye_way.txt). "
+                  "This says what it found."),
+        command("Eyes Check Test", "vr_eyecheck_test")
+            .help("vr_eyecheck_test: the check's steps and its memory on made-up images; \"vr_eyecheck_test live 2\": on "
+                  "this run's own eyes, painted black until the second simpler way. The verdict to the console."),
+        command("Buffer Textures Test", "vr_gltexels_test")
+            .help("vr_gltexels_test: the shaders' text as GPUs with few storage blocks (the Quest 2's) get it; the "
+                  "verdict to the console."),
         command("Eye Framebuffers Probe", "vr_gl_probe 1")
             .help("vr_gl_probe 1: the next frame's eye framebuffers by numbers (complete or not, the share of pixels "
                   "not black after the scene, the post-process and the UI) and a clear-and-read self-test; to the console."),

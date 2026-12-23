@@ -59,6 +59,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_client.h"
 #include "cvar_type.h"
 #include "vr/vr_api_render.h"
+#include "vr/vr_gltexels.h"
+#include "vr/vr_eyecheck.h"
 // QVR END
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -1096,6 +1098,7 @@ GL_BeginGroup
 qboolean glmarkers = false; // QVR: -glmarkers, -gldebug: vr_gl_markers forced on (vr/vr_profile.cpp)
 void GL_BeginGroup (const char *name)
 {
+	VR_EyeCheckPass (name); // QVR: GL errors by pass, a Quest map's first seconds (vr/vr_eyecheck.cpp)
 	VR_GLMarkerBegin (name); // QVR: with vr_gl_markers (the GPU profile scopes' stack, so that each end pops its own)
 }
 
@@ -1108,6 +1111,7 @@ void GL_EndGroup (void)
 {
 	// QVR BEGIN: GPU profile markers (vr_gl_markers) and the framebuffers' debug labels
 	VR_GLMarkerEnd (); // QVR
+	VR_EyeCheckPass (NULL); // QVR
 }
 
 /*
@@ -1581,6 +1585,7 @@ static void GL_Init (void)
 		VR_LogsSystemLine (va ("GL limits: %s\n", limits));
 	}
 	VR_GLStartupVendor (gl_vendor, gl_renderer, gl_version); // QVR: breadcrumbs, AMD's workarounds (vr/vr_glsafe.cpp)
+	VR_EyeCheckStart (gl_renderer, gl_version); // QVR: the way of drawing that gave this chip a picture (vr/vr_eyecheck.cpp)
 	{
 		char gpu[512];
 		q_snprintf (gpu, sizeof (gpu), "%s | %s | GL %s", gl_vendor ? gl_vendor : "?", gl_renderer ? gl_renderer : "?", gl_version ? gl_version : "?");
@@ -1632,6 +1637,7 @@ static void GL_Init (void)
 		ubo_align = q_max (ubo_align, 256);
 		ssbo_align = q_max (ssbo_align, 256);
 	}
+	ssbo_align = q_max (ssbo_align, VR_GLTexelsAlign ()); // QVR: (vr/vr_gltexels.cpp: few storage blocks, the Quest 2's)
 	--ssbo_align;
 	--ubo_align;
 

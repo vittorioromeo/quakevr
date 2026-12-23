@@ -16,6 +16,7 @@
 #include "vr_backend_openxr_internal.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_jobs.hpp"
+#include "vr_eyecheck.hpp"
 
 #ifdef QVR_HAVE_OPENXR
 
@@ -191,7 +192,7 @@ const void* QuestExtensions::swapchainNext(XrSwapchainCreateInfoFoveationFB& sto
 {
     // questcrash: capable only with a level to apply (Off: plain images, as before qfov3; apply makes new swapchains
     // when the level crosses 0)
-    eyesCapable = foveation && vr_xr_foveation.value > 0.f;
+    eyesCapable = foveation && eyecheck::foveation() > 0.f;
     if (!eyesCapable)
     {
         return nullptr;
@@ -311,7 +312,7 @@ void QuestExtensions::apply(XrSession session, const XrSwapchain (&eyes)[2])
     // The fixed foveation, on both eye swapchains (again for new ones: a resized eye image). No longer behind
     // -xrfoveation (qfov3): C4p's crashes in xrEndFrame were the foveated images changed in use and form 2's
     // framebuffers (qfov2 rebuilt them as Meta's samples); a change mid-game takes new swapchains.
-    const float level = vr_xr_foveation.value;
+    const float level = eyecheck::foveation(); // (vr_xr_foveation; none once the eyes were found black)
     // vr_xr_foveation_dynamic (qfov): the runtime lowers the level below vr_xr_foveation's while the GPU has room
     // (XR_FOVEATION_DYNAMIC_LEVEL_ENABLED_FB); kept with the level as one value (+10).
     const bool  dynamic = vr_xr_foveation_dynamic.value != 0.f && level > 0.f;

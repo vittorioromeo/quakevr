@@ -46,6 +46,9 @@
 #include "Zancle/Base/Strspn.hpp"
 #include "Zancle/Base/UIntPtrT.hpp"
 #include "Zancle/String/String.hpp"
+#include "SDL_video.h"
+#include "vr_eyecheck.hpp"
+#include "vr_gltexels.h"
 #include "vr_glutil.hpp"
 #include "vr_startlog.hpp"
 #include "vr_crash_graphics.hpp"
@@ -119,6 +122,8 @@ struct GlsafeState
     double     aliveMs           = 0.0;   // the last "== alive" line (VR_GLFrame)
     bool       liteFirstTaken    = false; // VR_GLESWorldLiteFirst gave the first set's form
     bool       keptBuffersLogged = false;
+    int        depthClamp        = -1; // the driver has GL_DEPTH_CLAMP (VR_GLDepthClamp), -1 not asked yet
+    qvr::eyecheck::State eyes;         // whether there is a picture in them, and how they are drawn (vr_eyecheck.cpp)
 };
 GlsafeState glsafe;
 
@@ -540,6 +545,16 @@ void playCompiles_f()
 
 extern "C" void VR_GLStep(const char* fmt, ...)
 {
+    if (glsafe.esCompat && glsafe.log && glsafe.total > 0)
+    {
+        // (the start-up's GL errors by step; the shaders' own steps apart: their errors are the links')
+        const Step& last = glsafe.steps[(glsafe.total - 1) % stepCount];
+        if (!strings::startsWith(last.text, "compile ") && !strings::startsWith(last.text, "link ") &&
+            !strings::startsWith(last.text, "program "))
+        {
+            VR_GLErrorsSay(last.text);
+        }
+    }
     Step& s = glsafe.steps[glsafe.total % stepCount];
     s.ms    = nowMs();
     va_list args;
@@ -771,7 +786,7 @@ extern "C" int VR_GLESDefineChanged(void)
 // The lite form's bits the settings give, ES or not (VR_GLESWorldLite: the PC's share of them, vr_gl_pc_forms).
 static int worldLiteBits(void)
 {
-    if (vr_gl_world_lite.value <= 0.f)
+    if (vr_gl_world_lite.value <= 0.f || eyecheck::way() == eyecheck::Way::WholeShaders)
     {
         return 0;
     }
@@ -1278,8 +1293,9 @@ void appendMemberCopies(za::String& out, const GlslStruct& st, const za::String&
     const za::String joined = VR_GLESDebug(VR_GLES_DEBUG_STRUCTCOPY)
                                   ? whole
                                   : expandStructCopies(
-                                        whole.cStr()); // (-glesdebug structcopy: the copies left whole, as the PC's)
-    const char*      s      = joined.cStr();
+                                        whole.cStr());   // (-glesdebug structcopy: the copies left whole, as the PC's)
+    const za::String fitted = gltexels::rewrite(joined); // (few storage blocks: the Quest 2's)
+    const char*      s      = fitted.cStr();
     const za::SizeT  body   = strings::startsWith(s, "#version") ? nextLine(s, 0) : 0;
     const za::SizeT  code   = body + codeStart(s + body);
     za::String       es{glsafe.esNoExt ? esHeaderNoExt : esHeader};
@@ -1732,6 +1748,22 @@ extern "C" int VR_GLESWorldLiteFirst(void)
     return kept;
 }
 
+qvr::eyecheck::State& qvr::eyecheck::state()
+{
+    return glsafe.eyes;
+}
+
+// GL_DEPTH_CLAMP: OpenGL's own; on OpenGL ES EXT_depth_clamp, which the Quest 3 has and the Quest 2 not (there it was a
+// GL error a draw, and the held item is cut at the near plane either way).
+extern "C" int VR_GLDepthClamp(void)
+{
+    if (glsafe.depthClamp < 0)
+    {
+        glsafe.depthClamp = !VR_Android() || SDL_GL_ExtensionSupported("GL_EXT_depth_clamp") == SDL_TRUE ? 1 : 0;
+    }
+    return glsafe.depthClamp;
+}
+
 extern "C" void VR_GLShadersBegin(const char* why)
 {
     glsafe.shaderSets++;
@@ -1838,12 +1870,12 @@ constexpr EsPending esDone[] = {
     {"noperspective (NV_shader_noperspective_interpolation)", "gl_shaders.h, vr_glsl_alias.h (QVR_NOPERSP_W)", "the extension where the driver has it, else (and -glesnoext) w-multiplied"},
     {"GL_TEXTURE_LOD_BIAS", "gl_texmgr.c, vr_gfx_gl.cpp", "not set (gl_lodbias, vr_menu_sharpen: none)"},
     {"pipeline-statistics and GL_SAMPLES_PASSED queries", "gl_rmain.c, r_world.c", "vr_model_fragments, vr_world_fragments refuse"},
+    {"GL_DEPTH_CLAMP", "r_alias.c", "EXT_depth_clamp where the driver has it (the Quest 3), else the held item cut at the near plane"},
     {"GL_FRAMEBUFFER_SRGB, GL_BGRA uploads", "vr_imgui.cpp, r_brush.c", "not read; lightmaps RGBA already"},
     // clang-format on
 };
 constexpr EsPending esPending[] = {
     // clang-format off
-    {"GL_DEPTH_CLAMP", "r_alias.c", "EXT_depth_clamp on the Quest [?], else the held item cut at the near plane"},
     {"gl_ClipDistance (compiles with EXT_clip_cull_distance)", "gl_shaders.h, r_world.c, r_alias.c, vr_lighting.cpp", "the extension on the Quest [?], else a discard"},
     {"timer queries", "vr_profile.cpp, vr_tracy.cpp, vr_lighting.cpp, gl_rmain.c", "EXT_disjoint_timer_query: the EXT names, GL_GPU_DISJOINT_EXT (C3)"},
     {"clip control (shadows, reflections, portals need it)", "gl_rmain.c, vr_lighting.cpp, vr_envmap.cpp, vr_portals.cpp", "EXT_clip_control on the Quest [?] (-glesclipcontrol), else a standard-depth path"},
