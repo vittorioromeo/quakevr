@@ -670,6 +670,9 @@ struct DrawnGrip
 // Whether `hand` is currently easing off a stuck blade (vr_embed_free_ease): keeps arm stretch from shrinking out
 // from under keepOnArm before the hand finishes easing back to rest.
 [[nodiscard]] bool embedEasing(int hand);
+// Whether `hand` is drawn on a body it holds (a limb, a head: limbDrawnHand), easing on or off it too: its arm may
+// stretch to it as to a blade in a body (vr_embed_arm_stretch).
+[[nodiscard]] bool onHeldBody(int hand);
 
 // The weapon in `hand` as drawn last (the local player's): its model, whether mirrored (the off hand's), and its
 // entity's place and turn relative to the hand's pose (hands::State pos and rot: held::axesFromAngles' forward, left,
@@ -956,7 +959,7 @@ void bodyLightCheck_f();
 void dumpView_f();
 
 // The view's debug and test commands (vr_view_diag.cpp: vr_dumpview, vr_grasp_*, vr_ragdoll_hand_probe,
-// vr_model_reload, vr_anchor_where, vr_weapon_hotspot_here, vr_hotspot_fit), registered (VR_Init).
+// vr_model_reload, vr_anchor_where, vr_weapon_hotspot_here, vr_hotspot_fit), registered (VR_ClientInit).
 void registerDiagCommands();
 
 // vr_pose_check (vr_posing.cpp): the hand holding the weapon now (`weaponTarget`: the weapon hand; else the other hand,

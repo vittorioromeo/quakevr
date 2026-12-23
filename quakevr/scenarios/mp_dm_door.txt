@@ -1,0 +1,10 @@
+# mp_dm_door: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Deathmatch: a bot that follows you through a door
+mp dm
+map e1m1
+start 400 576 24 180
+god
+cvar vr_bot_navmesh 1
+give "Shotgun" main
+bot active -96 0
+hint Turn round so that the bot sees you, then go through the door ahead and out of its sight. It comes through the door after you.

@@ -669,6 +669,8 @@ void Host_ClearMemory (void)
 	if (local) // QVR: only a local view owns sky textures
 		local->clearSky ();
 	PR_ClearProgs(&sv.qcvm);
+	Host_WaitForSaveThread (); // QVR: (waited for already, unless no progs were loaded)
+	Host_ReleaseSaveBuffer (); // QVR
 	// QVR: no client VM
 /* host_hunklevel MUST be set at this point */
 	Hunk_ClearKeep (); // QVR: the models kept on the hunk go with it (Hunk_KeepLoaded)
@@ -1341,6 +1343,7 @@ void _Host_Frame (double time)
 
 	// update audio
 		VR_ProfileBegin ("sound"); // QVR: profile
+		VR_WeatherSounds (); // QVR: the rain, the wind and the thunder: here, where the pool's mix is joined anyway
 		BGM_Update();	// adds music raw samples and/or advances midi driver
 		if (cls.signon == SIGNONS)
 		{
@@ -1629,9 +1632,9 @@ void Host_Init (void)
 	// johnfitz -- in case the vid mode was locked during vid_init, we can unlock it now.
 		// note: two leading newlines because the command buffer swallows one of them.
 		Cbuf_AddText ("\n\nvid_unlock\n");
-		// QVR BEGIN: Android's first run (no config yet): the Standalone graphics preset, its Quest 3 level...
-		if (VR_AndroidFirstRun ()) // QVR: Android's first run (no config yet): the Standalone graphics preset, its Quest 3 level (vr_android.cpp)
-			cmd_before_stuffcmds = "vr_standalone_preset 0\n";
+		// QVR BEGIN: Android's first run (no config yet): the Standalone graphics preset, the headset's level...
+		if (VR_AndroidFirstRun ()) // QVR: Android's first run (no config yet): the Standalone graphics preset, the headset's level (vr_android.cpp)
+			cmd_before_stuffcmds = VR_StandaloneFirstPreset (); // QVR: the headset's own level (vr/vr_gfxpresets.cpp)
 		else if (VR_Android ()) // QVR: later runs: the saved settings checked against the Quest's (vr/vr_gfxpresets.cpp)
 			cmd_before_stuffcmds = "vr_quest_check\n";
 		VR_AndroidDataCheck (); // QVR: the game data's version stamp (Setup's) against the app's (vr_android.cpp)

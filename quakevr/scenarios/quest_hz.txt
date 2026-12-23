@@ -1,0 +1,8 @@
+# quest_hz: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Graphics Presets, the frame rate on your wrist
+map vrstart
+god
+notarget
+cvar vr_gadget_fps 1
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Graphics Presets

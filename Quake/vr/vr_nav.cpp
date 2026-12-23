@@ -35,16 +35,19 @@
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "vr_diskcache.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_entref.hpp"
 #include "vr_geom.hpp"
 #include "vr_hull.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_lines.hpp"
 #include "vr_navshaft.hpp"
 #include "vr_geomod.hpp"
 #include "vr_svtickprof.h"
 #include "vr_portals.hpp"
 #include "vr_progs.hpp"
+#include "vr_srvrandom.hpp"
 #include "vr_testkit.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_api_progs.h"
@@ -491,11 +494,13 @@ struct NavState
 NavState navState;
 
 // The pool jobs' landing frames (vr_nav_job_frames, vr_nav_build_frames): a job's result goes in on a fixed server
-// frame after its start, never sooner, waited for when not done by then, so the paths are the same whatever the CPU's
-// load. The server frames counted (countFrame) and the deadlines that had to wait.
+// frame after its start, never sooner, so the paths are the same whatever the CPU's load. One not done by then is
+// waited for in a repeatable run only (srvrandom::repeatable); in a normal game it goes in when it is done. The server frames
+// counted (countFrame), the jobs that went in after their frame in a normal game, and the deadlines that had to wait.
 struct JobClock
 {
     za::U64 frame  = 0;
+    int     late   = 0;
     int     waits  = 0;
     double  waitMs = 0.0, worstWaitMs = 0.0;
     // For the jobs (any thread): `frame`, and whether the main thread waits for a class's build to drop it (the map's
@@ -2177,8 +2182,10 @@ float buildFrames(const Geometry& g)
     return frames + static_cast<float>(g.walkable.size() / static_cast<za::SizeT>(per));
 }
 
-// Whether a pending job's result goes in now: on its deadline frame (waited for if not done yet, logged), never sooner;
-// no deadline: when done. A job not on the pool (built at once) goes in at once.
+// Whether a pending job's result goes in now: on its deadline frame, never sooner; no deadline: when done. Not done by
+// its frame: waited for in a repeatable run (logged); in a normal game it goes in when it is done, the monsters using
+// the mesh as it was meanwhile (fightstalls: the pool busy after a load, ad_tears' first props' batches held one frame
+// 6 s on a Quest 3). A job not on the pool (built at once) goes in at once.
 bool landsNow(jobs::Future<void>& job, za::U64 due, const char* what, const NavClass& c)
 {
     if (!job.valid())
@@ -2196,6 +2203,10 @@ bool landsNow(jobs::Future<void>& job, za::U64 due, const char* what, const NavC
     double waited = 0.0;
     if (!job.ready())
     {
+        if (!srvrandom::repeatable())
+        {
+            return false;
+        }
         const auto t0 = za::Clock::nowNanoseconds();
         job.wait();
         const double ms = msSince(t0);
@@ -2204,6 +2215,15 @@ bool landsNow(jobs::Future<void>& job, za::U64 due, const char* what, const NavC
         jobClock.waitMs += ms;
         jobClock.worstWaitMs = za::max(jobClock.worstWaitMs, ms);
         Con_DPrintf("nav: job: class r%.0f h%.0f: %s not done by its frame: waited %.2f ms\n", c.radius, c.height, what, ms);
+    }
+    if (jobClock.frame > due && !srvrandom::repeatable())
+    {
+        ++jobClock.late;
+        Con_DPrintf("nav: job: class r%.0f h%.0f: %s went in %d frames after its frame\n",
+                    c.radius,
+                    c.height,
+                    what,
+                    static_cast<int>(jobClock.frame - due));
     }
     if (VR_PerfRecording()) // the perf recorder: a job landing (its wait, if any)
     {
@@ -3977,9 +3997,10 @@ void info_f()
         cs.notes,
         cs.noteMs);
     Con_Printf(
-        "nav: jobs: server frame %llu; %d deadlines waited for (%.2f ms in all, worst %.2f): landing frames %.0f "
-        "(props' batches; a class's first %.0f), %.0f (builds: %d triangles)\n",
+        "nav: jobs: server frame %llu; %d went in late, %d deadlines waited for (%.2f ms in all, worst %.2f): landing frames "
+        "%.0f (props' batches; a class's first %.0f), %.0f (builds: %d triangles)\n",
         static_cast<unsigned long long>(jobClock.frame),
+        jobClock.late,
         jobClock.waits,
         jobClock.waitMs,
         jobClock.worstWaitMs,
@@ -5531,21 +5552,22 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     return yawTo(pos, moverMiddle(m));
 }
 
-// The live walkers (their feet, half widths, numbers), gathered once a frame.
+// The live walkers (their feet, half widths, numbers), gathered once a frame: the monsters alone looked at (the edict
+// index's; ad_tears: ~700 of 8,800 edicts).
 const za::Vector<Crowd>& crowdNow()
 {
     if (navState.crowdAt != sv.qcvm.time)
     {
         navState.crowdAt = sv.qcvm.time;
         navState.crowd.clear();
-        progs::forEachEdict(1,
-                            [](edict_t* e)
+        for (int i = edictindex::nextFlagged(0, FL_MONSTER); i; i = edictindex::nextFlagged(i, FL_MONSTER))
         {
+            const edict_t* e = EDICT_NUM(i);
             if (walker(e) && e->v.health > 0.f)
             {
-                navState.crowd.pushBack(Crowd{feet(e), e->v.size[0] * 0.5f, NUM_FOR_EDICT(e)});
+                navState.crowd.pushBack(Crowd{feet(e), e->v.size[0] * 0.5f, i});
             }
-        });
+        }
     }
     return navState.crowd;
 }
@@ -7162,6 +7184,14 @@ void debugDraw(const glm::vec3& view)
         const glm::vec3 p{s};
         lines::sceneLine(p, p + glm::vec3{0.f, 0.f, 48.f}, 4.f, col, col);
     }
+}
+
+za::SizeT geometryBytes()
+{
+    const Geometry& g = navState.geo;
+    return mem::heldBytes(g.verts) + mem::heldBytes(g.tris) + mem::heldBytes(g.walkable) + mem::heldBytes(g.triBrush) +
+           mem::heldBytes(g.planes) + mem::heldBytes(g.solids) + mem::heldBytes(g.entitySubs) +
+           mem::heldBytes(g.boxes) + mem::heldBytes(g.rides) + mem::heldBytes(g.gates) + mem::heldBytes(g.shafts);
 }
 
 } // namespace qvr::nav

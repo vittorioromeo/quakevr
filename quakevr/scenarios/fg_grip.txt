@@ -1,0 +1,11 @@
+# fg_grip: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Force Grab Button on Grip: rocks to pull
+map vrtutorial
+start 1660 450 0 0
+god
+notarget
+cvar vr_forcegrab_mode 1
+cvar vr_forcegrab_button 1
+cvar vr_forcegrab_aim 0
+cvar vr_forcegrab_leniency 1
+hint Force Grab Button is Grip here. Point an empty hand at a rock on the table, squeeze the grip and flick your hand up: it flies to you; keep squeezing to catch it. Then close your fist pointing at a rock, draw it straight back and punch: that rock stays.

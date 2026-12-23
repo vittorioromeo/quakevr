@@ -1,0 +1,12 @@
+# mp_dm_scores: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Deathmatch: three bots and the scoreboard
+mp dm
+map dm3
+start 632 -648 88 0
+god
+notarget
+give "Shotgun" main
+bot active 128 48
+bot active 128 -48
+bot active 256 0
+hint Press the outer button on your wrist gadget until the scoreboard shows. The three bots fight each other: watch the order change as they score.

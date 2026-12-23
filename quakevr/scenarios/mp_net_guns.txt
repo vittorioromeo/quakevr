@@ -1,0 +1,15 @@
+# mp_net_guns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: a friend's hands on your guns
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Nailgun" main
+give "Shotgun" off
+cmd give n 100
+cmd give s 50
+spawn "Nails" 60 -30
+spawn "Shells" 60 30
+cvar vr_mp_weapon_hands 1
+cvar vr_mp_holster_steal 1

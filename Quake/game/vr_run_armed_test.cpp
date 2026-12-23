@@ -42,6 +42,10 @@ constexpr int VR_RAT_Knights = 21344;
 constexpr int VR_RAT_Grunts = 21345;
 constexpr int VR_RAT_Armour = 21346;
 constexpr int VR_RAT_Map = 21347;
+constexpr int VR_Run_ArmedCheck1 = 21348;
+constexpr int VR_Run_ArmedCheck2 = 21349;
+constexpr int VR_Run_ArmedCheck3 = 21350;
+constexpr int VR_Run_ArmedCheck4 = 21351;
 constexpr int VR_Run_ElitesCheck = 21352;
 constexpr int VR_Classic_Check = 21353;
 constexpr int VR_Classic_DropCheck = 21354;
@@ -102,6 +106,7 @@ constexpr game::StrImm vr_gameplay_classic_check_the_map {74176}; // "vr_gamepla
 constexpr game::StrImm vr_grunt_burst {52408}; // "vr_grunt_burst"
 constexpr game::StrImm vr_grunt_burst_0_a_burst {74187}; // "vr_grunt_burst 0: a burst rifle's clip is rounds, a multi..."
 constexpr game::StrImm vr_grunt_burst_0_a_pull {74188}; // "vr_grunt_burst 0: a pull begins a burst (%g more to come,..."
+constexpr game::StrImm vr_run_armed_check {74165}; // "vr_run_armed_check"
 constexpr game::StrImm vr_run_armed_check_grunts_over {74152}; // "vr_run_armed_check: grunts over %g: %g not owned, %g rare..."
 constexpr game::StrImm vr_run_armed_check_knights_pool {74141}; // "vr_run_armed_check: knights' pool over %g: sword %g (two ..."
 constexpr game::StrImm vr_run_armed_check_the_map {74159}; // "vr_run_armed_check: the map: %g armed (%g armoured), %g k..."
@@ -612,7 +617,9 @@ void VR_RAT_Map (float rk, float af)
 					}
 					t1 = t1 && t2;
 				}
-				if (t0 || t1)
+				// (one he took up off the floor is no roll of his: an axe beside his sword, with Ranged Knights off)
+				const Ent other = QI (t0) ? E (e)->vr_ag_prop : E (e)->vr_ag_prop2;
+				if ((t0 || t1) && (rk || other->vr_ag_took_at == 0.0f))
 				{
 					// ranged = ranged + 1;
 					ranged = ranged + 1.0f;
@@ -674,6 +681,51 @@ void VR_RAT_Map (float rk, float af)
 		qc::VR_RAT_Expect (Str (QI (F (OFS_RETURN))), float ((armoured * 2.0f) > armed));
 	}
 	// };
+}
+
+// One part of vr_run_armed_check a call: vr_runsetup.cpp's armedCheckCmd looks them up by number (va("VR_Run_ArmedCheck%d")).
+// vr_run_armed_test.qc:253
+float VR_Run_ArmedCheck1 (float, float ww, float)
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Run_ArmedCheck1);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck1 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Knights(ww); return vr_test_fail == 0; };
+	qc::VR_Test_Begin (qstr::vr_run_armed_check);
+	qc::VR_RAT_Knights (ww);
+	return G->vr_test_fail == 0.0f;
+}
+
+// vr_run_armed_test.qc:254
+float VR_Run_ArmedCheck2 (float, float ww, float)
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Run_ArmedCheck2);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck2 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Grunts(ww); return vr_test_fail == 0; };
+	qc::VR_Test_Begin (qstr::vr_run_armed_check);
+	qc::VR_RAT_Grunts (ww);
+	return G->vr_test_fail == 0.0f;
+}
+
+// vr_run_armed_test.qc:255
+float VR_Run_ArmedCheck3 (float, float, float af)
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Run_ArmedCheck3);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck3 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Armour(af); return vr_test_fail == 0; };
+	qc::VR_Test_Begin (qstr::vr_run_armed_check);
+	qc::VR_RAT_Armour (af);
+	return G->vr_test_fail == 0.0f;
+}
+
+// vr_run_armed_test.qc:256
+float VR_Run_ArmedCheck4 (float rk, float, float af)
+{
+	QCPP_VM ();
+	const FnFrame frame (fnum::VR_Run_ArmedCheck4);
+	// float(float rk, float ww, float af) VR_Run_ArmedCheck4 = { VR_Test_Begin("vr_run_armed_check"); VR_RAT_Map(rk, af); return vr_test_fail == 0; };
+	qc::VR_Test_Begin (qstr::vr_run_armed_check);
+	qc::VR_RAT_Map (rk, af);
+	return G->vr_test_fail == 0.0f;
 }
 
 // vr_run_armed_test.qc:263
@@ -1183,6 +1235,26 @@ void VR_RAT_Map ()
 	float* const qg = qcvm->globals;
 	qc::VR_RAT_Map (F (OFS_PARM0), F (OFS_PARM1));
 	QCPP_DONEG ();
+}
+void VR_Run_ArmedCheck1 ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Run_ArmedCheck1 (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
+}
+void VR_Run_ArmedCheck2 ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Run_ArmedCheck2 (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
+}
+void VR_Run_ArmedCheck3 ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Run_ArmedCheck3 (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
+}
+void VR_Run_ArmedCheck4 ()
+{
+	float* const qg = qcvm->globals;
+	F (OFS_RETURN) = qc::VR_Run_ArmedCheck4 (F (OFS_PARM0), F (OFS_PARM1), F (OFS_PARM2));
 }
 void VR_Run_ElitesCheck ()
 {

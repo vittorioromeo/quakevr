@@ -8,4 +8,5 @@ cvar vr_agrunt_freeze 1
 cmd vr_rigstudio monster_vr_grunt 4
 cmd vr_rigstudio_panel posedata 1
 cmd vr_rigstudio_qol class 23
-hint Play with -flatscreenmode. The grunt holds a sword: Class says Sword, Pose Ready. Step the classes with [ and ]: Sword, Axe and Hammer are three classes now, each standing ready as before. With the Pose Keys tool (O) move the Sword's Ready hand: the Axe and the Hammer stay as they were; the numbers of Right Hand Place are the whole pose (the old hidden guard is in them).
+cmd vr_rigstudio_posekey pose 1
+hint Flat-screen only. The grunt holds a sword, Class says Sword, Pose says Ready. Press O (Pose Keys), drag his right hand a little, then press ] twice: Axe and Hammer stand as they did. Ctrl+Z puts the Sword back.

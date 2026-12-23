@@ -14,6 +14,7 @@
 
 #include <glm/vec3.hpp>
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
 #include "q_defs.h"
 #include "render.h"
 
@@ -97,6 +98,8 @@ struct GridRelightCheck
     int  probes{0}, differ{0}, exact{0};
 };
 [[nodiscard]] GridRelightCheck gridRelightVerify();
+
+[[nodiscard]] za::SizeT gridBytes(); // the light grid (vr_memstats)
 
 // Show Light Probes (vr_model_light_grid_show): the probes round the head and the eight a model reads, queued as lines.
 void gridDebugDraw(const glm::vec3& head);

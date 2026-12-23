@@ -62,6 +62,7 @@
 #include "cvars/vr_cvars_rope.hpp"
 #include "vr_input.hpp"
 #include "vr_held.hpp"
+#include "vr_setup_hosted.hpp"
 #include "vr_lines.hpp"
 #include "vr_main.hpp"
 #include "vr_protocol.hpp"
@@ -613,18 +614,7 @@ bool flatNudge(float push, float turn)
 
 void tempEntities()
 {
-    tg().ghostEnt      = nullptr;
-    tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
-    if (!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname) ||
-        climbrope::isRopeClass(tg().sel.classname))
-    {
-        return; // (a ladder's ghost is drawn as it: ladders::presentPreview; a rope's too: climbrope::presentPreview)
-    }
-    // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
-    // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model
-    // items are precached with every map: QC VR_Toolgun_Precache), or an alias model loaded now; a brush model not
-    // loaded with the map (its lightmaps are made at the map's load) only as a point.
-    const auto modelNamed = [](const char* name) -> qmodel_t*
+    const auto modelNamed = [](const char* name, bool precached = false) -> qmodel_t*
     {
         qmodel_t* model = nullptr;
         for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
@@ -637,12 +627,42 @@ void tempEntities()
         }
         const za::SizeT n     = ZA_STRLEN(name);
         const bool derivedGun = ZA_STRSTR(name, ".mdl#") != nullptr; // AD support: an AD soldier's gun (vr_adguns.cpp)
-        if (!model && ((n > 4 && !q_strcasecmp(name + n - 4, ".mdl")) || derivedGun))
+        if (!precached && !model && ((n > 4 && !q_strcasecmp(name + n - 4, ".mdl")) || derivedGun))
         {
             model = Mod_ForName(name, false);
         }
         return model && !client::lateBrushModel(model) ? model : nullptr;
     };
+    if (const auto* host = mapui::local(); host && host->monsters && heldHand() >= 0)
+    {
+        host->monsters([&](const char* name, const glm::vec3& at, const glm::vec3& angles)
+        {
+            if (auto* model = modelNamed(name, true))
+            {
+                if (auto* marker = CL_NewTempEntity())
+                {
+                    marker->model = model;
+                    for (int k = 0; k < 3; ++k)
+                    {
+                        marker->origin[k] = at[k];
+                        marker->angles[k] = angles[k];
+                    }
+                    marker->alpha = static_cast<byte>(ENTALPHA_ENCODE(0.25f));
+                }
+            }
+        });
+    }
+    tg().ghostEnt      = nullptr;
+    tg().ghostParts[0] = tg().ghostParts[1] = nullptr;
+    if (!tg().ghost || !tg().sel.valid || !tg().sel.model[0] || ladders::isClass(tg().sel.classname) ||
+        climbrope::isRopeClass(tg().sel.classname))
+    {
+        return; // (a ladder's ghost is drawn as it: ladders::presentPreview; a rope's too: climbrope::presentPreview)
+    }
+    // The ghost: its model see-through where it would be made; an item's as it will be once placed (ghostLook: its
+    // model, its scale and offsets, its origin moved). A map's own models (loaded with it; the toolgun's brush-model
+    // items are precached with every map: QC VR_Toolgun_Precache), or an alias model loaded now; a brush model not
+    // loaded with the map (its lightmaps are made at the map's load) only as a point.
     const GhostLook& look   = gh().ghostLook;
     const bool       looked = look.valid && probedChoice(tg().sel) && look.entry == tg().sel.entry &&
                               !ZA_STRCMP(look.classname, tg().sel.classname);

@@ -43,7 +43,7 @@ to the host (a co-op client sees "Survival Arena"). Nothing about the player (na
   CLOSE and errors kept for the status), reconnects with a back-off of 2 s doubling to 60 s when Discord is not
   running or restarted (the activity sent again). Every read and write waits 1 s at most: the game never waits on it,
   and quit waits at most that long for the clear.
-- Quit: the activity cleared, the thread joined (`VR_Shutdown`). The kit's test runs (`QVR_TEST_BACKGROUND`) never
+- Quit: the activity cleared, the thread joined (`VR_ClientShutdown`). The kit's test runs (`QVR_TEST_BACKGROUND`) never
   reach the real Discord.
 - Linux and macOS: the same code over the `discord-ipc-N` unix socket (`XDG_RUNTIME_DIR`, `TMPDIR`, `TMP`, `TEMP` or
   `/tmp`, also Flatpak's `app/com.discordapp.Discord` and Snap's `snap.discord` under it). Not yet tried there.

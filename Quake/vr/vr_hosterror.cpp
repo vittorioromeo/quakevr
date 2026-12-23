@@ -4,7 +4,6 @@
 //   - the cvars::Override scopes still alive: their values put back (named in the console: one held across a call
 //     that can run QuakeC breaks CODE_STYLE.md's rule, "Threads");
 //   - slow motion's per-entity clock (VR_PhysicsEntityBegin without its End: the world's frame back);
-//   - compatibility mode's shot point (VR_BeforePlayerPostThink without VR_AfterPlayerPostThink);
 //   - the profiler's open scopes on the main thread (and its "quakec" scope's flag).
 // Handled where they are, as before: Tracy's zones (VR_TracyAbort, after the jump), the start-up log's steps
 // (startlog::frameEnd), a model load's lookups being recorded (vr_modelkeep.cpp), the temporary lists
@@ -28,7 +27,6 @@
 #include "vr_api_host.h"
 #include "cvars/vr_cvars_debug.hpp"
 #include "vr_cvars_util.hpp"
-#include "vr_physics.hpp"
 #include "vr_profile.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
@@ -47,7 +45,6 @@ struct Unwound
     int  errors{0};    // VR_OnHostError's calls so far
     int  overrides{0}; // cvars::Override scopes put back
     bool timescalePair{false};
-    bool muzzleShift{false};
     int  profileScopes{0}; // the profiler's scopes ended
     int  profileLeft{0};   // ... and those still open after (0)
 };
@@ -119,11 +116,10 @@ void arm()
 void checkAfter()
 {
     const Unwound& u = unwound;
-    Con_Printf("%s: VR_OnHostError found %d override(s), the pair %s, the muzzle shift %s, %d profile scope(s) (%d left)\n",
+    Con_Printf("%s: VR_OnHostError found %d override(s), the pair %s, %d profile scope(s) (%d left)\n",
                testName,
                u.overrides,
                u.timescalePair ? "open" : "closed",
-               u.muzzleShift ? "set" : "unset",
                u.profileScopes,
                u.profileLeft);
     check(!toolact::serving() && !toolact::actor(), "the aborted tool action released its player");
@@ -201,14 +197,12 @@ extern "C" void VR_OnHostError(void)
     toolact::onHostError();
     u.overrides     = cvars::Override::putBackAll();
     u.timescalePair = timescale::onHostError();
-    u.muzzleShift   = physics::onHostError();
     u.profileScopes = profile::onHostError();
     u.profileLeft   = profile::openScopes();
     Con_DPrintf(
-        "VR_OnHostError: %d cvar override(s) put back, slow motion's pair %s, the muzzle shift %s, %d profile "
+        "VR_OnHostError: %d cvar override(s) put back, slow motion's pair %s, %d profile "
         "scope(s) ended\n",
         u.overrides,
         u.timescalePair ? "closed" : "not open",
-        u.muzzleShift ? "forgotten" : "not set",
         u.profileScopes);
 }

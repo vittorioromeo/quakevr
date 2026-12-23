@@ -73,6 +73,7 @@
 #include "vr_color.hpp"
 #include "vr_comfortfade.hpp"
 #include "vr_deathview.hpp"
+#include "vr_fallencam.hpp"
 #include "vr_drawblend.hpp"
 #include "vr_emissive.hpp"
 #include "vr_explosiondebris.hpp"
@@ -390,9 +391,14 @@ namespace
         // empty hand holding a ledge by Automatic Mantling's push, its grip not pressed: closed round the lip as a grab.
         const bool ownGrip = !holder && !flatGrips;
         const float climbGrip = ownGrip && (flatplay::active() || climb::pushHolding(hand)) ? climb::drawnShare(hand) : 0.f;
-        const float fistShare = ownGrip ? za::fmax(flatplay::active() ? flatplay::fistShare(hand) : 0.f, climbGrip) : 0.f;
-        fist.gripValue    = za::fmax(fist.gripValue, fistShare);
-        fist.triggerValue = za::fmax(fist.triggerValue, fistShare);
+        // A hand holding a body (a limb, a head) is closed on it as long as it holds it, however lightly its grip reads.
+        const bool  bodyGrip  = ownGrip && holdsBody(hand);
+        const float fistShare = bodyGrip  ? 1.f
+                                : ownGrip ? za::fmax(flatplay::active() ? flatplay::fistShare(hand) : 0.f, climbGrip)
+                                          : 0.f;
+        fist.thumbTouch       = fist.thumbTouch || bodyGrip;
+        fist.gripValue        = za::fmax(fist.gripValue, fistShare);
+        fist.triggerValue     = za::fmax(fist.triggerValue, fistShare);
         // (Flat-screen play's procedural reload, prlmove: its free hand holding the round grips it as a headset's hand does,
         // the grip squeezed (blended in by its share), the index closing with it: vr_flatprocreload.cpp gripShare.)
         const float roundShare = flatplay::active() && !holder && !flatGrips ? flatprocreload::gripShare(hand) : 0.f;
@@ -7456,6 +7462,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         }
         const int   viewSeat = CL_SeatIndex();
         const float darkness = lowceil::frame(viewSeat, s);
+        fallencam::frame(ctx);
         comfortfade::frame(V_SeatViewOf(viewSeat)->comfort, darkness);
     }
     {
@@ -7465,7 +7472,9 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         setupFrontButton(HAND_MAIN);
         setupFrontButton(HAND_OFF);
     }
-    if (deathview::immersive() || flattp::followingBody()) // (or the flat third-person camera following it: vr_flat_tp_death)
+    if (deathview::immersive() ||
+        flattp::followingBody() || // (or the flat third-person camera following it: vr_flat_tp_death)
+        fallencam::active(ctx))    // (or a co-op arena's fallen player's camera)
     {
         // Dead, the view in the ragdoll's head (vr_death_view 2): the hands and the gear not drawn (they stay where you
         // stand, far from the body).

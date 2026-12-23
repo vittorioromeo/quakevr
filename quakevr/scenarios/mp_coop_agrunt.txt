@@ -4,5 +4,7 @@ mp coop
 map vrtesthall
 start 0 -288 25 90
 god
-bot passive 200 40 "Shotgun"
-spawn "Armed Grunt: Sword" 300 0
+bot passive 70 30 "Shotgun"
+spawn "Armed Grunt: Sword" 150 0
+give "Knight's Sword" main
+hint Your teammate stands between you and the grunt. Raise your sword high over your head as if to strike the grunt: it lifts its own sword to guard against you, not against your teammate.

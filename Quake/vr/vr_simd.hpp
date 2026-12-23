@@ -158,6 +158,18 @@ struct Scalar
         lo = F4{{static_cast<float>(s[0]), static_cast<float>(s[1]), static_cast<float>(s[2]), static_cast<float>(s[3])}};
         hi = F4{{static_cast<float>(s[4]), static_cast<float>(s[5]), static_cast<float>(s[6]), static_cast<float>(s[7])}};
     }
+    // Four vectors' lanes the other way: a becomes the four first lanes (a's, b's, c's, d's), b the second ones...
+    static void transpose(F4& a, F4& b, F4& c, F4& d)
+    {
+        const F4 r[4] = {a, b, c, d};
+        for (int i = 0; i < 4; i++)
+        {
+            a.v[i] = r[i].v[0];
+            b.v[i] = r[i].v[1];
+            c.v[i] = r[i].v[2];
+            d.v[i] = r[i].v[3];
+        }
+    }
     // The four lanes' sum, in a fixed order: (v0 + v2) + (v1 + v3).
     static float hsum(F4 a)
     {
@@ -249,6 +261,10 @@ struct Sse2
         const __m128i v = _mm_loadu_si128(reinterpret_cast<const __m128i*>(s));
         lo              = _mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpacklo_epi16(v, v), 16));
         hi              = _mm_cvtepi32_ps(_mm_srai_epi32(_mm_unpackhi_epi16(v, v), 16));
+    }
+    static void transpose(F4& a, F4& b, F4& c, F4& d)
+    {
+        _MM_TRANSPOSE4_PS(a, b, c, d);
     }
     static float hsum(F4 a)
     {
@@ -350,6 +366,15 @@ struct Neon
         const int16x8_t v = vld1q_s16(s);
         lo                = vcvtq_f32_s32(vmovl_s16(vget_low_s16(v)));
         hi                = vcvtq_f32_s32(vmovl_s16(vget_high_s16(v)));
+    }
+    static void transpose(F4& a, F4& b, F4& c, F4& d)
+    {
+        const float32x4x2_t ab = vtrnq_f32(a, b); // a0 b0 a2 b2, a1 b1 a3 b3
+        const float32x4x2_t cd = vtrnq_f32(c, d);
+        a                      = vcombine_f32(vget_low_f32(ab.val[0]), vget_low_f32(cd.val[0]));
+        b                      = vcombine_f32(vget_low_f32(ab.val[1]), vget_low_f32(cd.val[1]));
+        c                      = vcombine_f32(vget_high_f32(ab.val[0]), vget_high_f32(cd.val[0]));
+        d                      = vcombine_f32(vget_high_f32(ab.val[1]), vget_high_f32(cd.val[1]));
     }
     static float hsum(F4 a)
     {

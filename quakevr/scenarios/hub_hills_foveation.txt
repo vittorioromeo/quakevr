@@ -1,0 +1,12 @@
+# hub_hills_foveation: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The hub's lookout with Quest Foveation on High
+map vrstart
+start 1056 -769 466 135
+god
+notarget
+cvar vr_rain 1
+cvar vr_gadget_fps 1
+cvar vr_xr_foveation 3
+cvar vr_dynres 1
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Options - Display and Graphics

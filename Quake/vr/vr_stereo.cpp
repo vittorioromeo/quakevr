@@ -17,6 +17,7 @@
 #include "vr_flatlook.hpp"
 #include "vr_flathdr.hpp"
 #include "vr_gfx.hpp"
+#include "vr_eyecheck.hpp"
 #include "vr_glutil.hpp"
 #include "vr_bloom.hpp"
 #include "vr_bullettime.hpp"
@@ -401,8 +402,9 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         }
     }
     // What the driver has on the image (the runtime's XR_FB_foveation sets its QCOM_texture_foveated bits): once an image
-    GLint   bits = -1, points = 0;
-    GLfloat minDensity = -1.f;
+    const GLenum setUp = glGetError();
+    GLint        bits = -1, points = 0;
+    GLfloat      minDensity = -1.f;
     if (hasQcomFoveated())
     {
         const GLenum target = layered ? GL_TEXTURE_2D_ARRAY : GL_TEXTURE_2D;
@@ -411,6 +413,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         glGetTexParameterfv(target, 0x8BFC, &minDensity); // GL_TEXTURE_FOVEATED_MIN_PIXEL_DENSITY_QCOM
         glGetTexParameteriv(target, 0x8BFE, &points);     // GL_TEXTURE_FOVEATED_NUM_FOCAL_POINTS_QUERY_QCOM
         GL_BindNative(GL_TEXTURE0, target, 0);
+        VR_GLErrorsSay("asking what foveation the runtime put on an eye image");
     }
     Con_Printf(
         "VR: eye %d image %u%s: its own framebuffer %u (%d x %d, depth %s %u): status 0x%x%s, foveation bits %d, "
@@ -428,7 +431,7 @@ const DirectImage* directImage(int eye, GLuint image, int width, int height, uns
         bits,
         static_cast<double>(minDensity),
         points,
-        glGetError(),
+        setUp,
         pending);
     probeFoveation(d, layered);
     return &d;
@@ -527,11 +530,12 @@ unsigned foveationRefused = 0; // the vr_gl_foveation_parts the driver refused (
             (p & 4) ? t.fb.oit.revealage_tex : 0u};
 }
 
-// Whether `t` is already made for this size, MSAA and format (and foveation: its bits can't be taken off a texture).
+// Whether `t` is already made for this size, MSAA and format (and foveation: its bits can't be taken off a texture),
+// and has the OIT pair only with r_oit.
 [[nodiscard]] bool sceneTargetsFit(const SceneTargets& t, int allocatedWidth, int allocatedHeight, float fsaa, bool foveate = false)
 {
     return t.allocatedWidth == allocatedWidth && t.allocatedHeight == allocatedHeight && t.fsaa == fsaa &&
-           t.format == tonemap::sceneFormat() && t.depth == sceneDepthFormat() &&
+           t.format == tonemap::sceneFormat() && t.depth == sceneDepthFormat() && GL_OitTargetsFit(&t.fb) &&
            t.foveated == (foveate && fsaa < 2.f && foveationLevel() > 0) &&
            (!t.foveated || t.foveatedParts == foveationParts());
 }
@@ -2469,6 +2473,7 @@ extern "C" int VR_RenderView()
             GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, stereo::targetFbo);
             GL_InvalidateFramebufferFunc(GL_DRAW_FRAMEBUFFER, 1, color0);
         }
+        VR_EyeCheckPass("the eye's post-process");
         if (!drawnDirect)
         {
             GL_PostProcess(); // into the image, or the resample target (VR_PostProcessTarget)
@@ -2518,6 +2523,8 @@ extern "C" int VR_RenderView()
             tonemap::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
         tonemap::glProbe(eye, 1, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
+        eyecheck::lookAt(eye, stereo::targetFbo, eyeX, eyeY, shownWidth, shownHeight); // (the Quest: is there a picture?)
+        VR_EyeCheckPass("the eye's UI");
 
         // The UI over the eye's final image, at its full size: after the post-processing, it is not warped or blurred
         // under water (vr_water.cpp), the glow is not added over it, nor the eye's gamma. The wrist gadget and all
@@ -2539,6 +2546,7 @@ extern "C" int VR_RenderView()
         {
             tonemap::eyeshot(eye, stereo::targetFbo, framebufs.composite.fbo, shownWidth, shownHeight, eyeX, eyeY);
         }
+        VR_EyeCheckPass(nullptr);
         tonemap::glProbe(eye, 2, 0, framebufs.composite.fbo, stereo::targetFbo, drawnWidth, drawnHeight, shownWidth, shownHeight);
         if (stereo::mirrored(eye))
         {
@@ -2745,6 +2753,12 @@ extern "C" unsigned VR_SceneColorFormat(unsigned format)
 extern "C" float VR_SceneTargetFactor(void)
 {
     return stereo::creatingSceneTargets ? 1.f : upscale::sceneTargetFactor();
+}
+
+// GL_CreateFrameBuffers: the window's own targets (not an eye's nor another set of ours) while no window is shown.
+extern "C" int VR_WindowTargetsToken(void)
+{
+    return !stereo::creatingSceneTargets && VR_NoWindow() ? 1 : 0;
 }
 
 extern "C" unsigned VR_SceneDepthFormat(unsigned format)

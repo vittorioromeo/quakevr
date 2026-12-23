@@ -140,11 +140,12 @@ void               giveWayOpen(int player, bool open);
 
 // The map's mesh made on the game's thread pool while the server spawns the map (VR_OnSpawnServerBeforeLoad); the
 // world's first look at it waits for it, and so does finishLoads (the map's memory about to go, shutdown).
-void beforeLoad();
-void finishLoads();
+void                    beforeLoad();
+void                    finishLoads();
+[[nodiscard]] za::SizeT meshBytes(); // the kept level meshes and their chunks (vr_memstats)
 
-// At startup (VR_Init): the physics' console commands (vr_physics_spawn ...), before any map, so `vr_scenario validate`
-// knows them; with no world yet they say so. Box3D itself starts at the first reset.
+// At startup (VR_ServerInit): the physics' console commands (vr_physics_spawn ...), before any map, so `vr_scenario
+// validate` knows them; with no world yet they say so. Box3D itself starts at the first reset.
 void init();
 
 // Forgets the world and everything made for it (a new server: its bodies are rebuilt from the entities), the toolgun's
@@ -657,10 +658,14 @@ bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet)
 [[nodiscard]] edict_t* ragdollHolder(int num);
 // Consume a rare off-target attempt during a real player's limb hold.
 [[nodiscard]] bool ragdollPanicDue(int num);
+void               ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec3& muzzle);
 [[nodiscard]] bool ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end);
 #ifndef QVR_NO_TESTS
 // Test 237: torso depth of the skinned palm and weapon centre, in units (-1 if unavailable).
 void ragdollGripDepth(int num, float& hand, float& gun);
+// Test 284: how much (units) of the line from `from` to `to` (a held gun's barrel, its grip to its muzzle) lies inside
+// ragdoll `num`'s own torso, head and legs; `part` the name of the one it is longest in ("-" none). -1: no ragdoll.
+[[nodiscard]] float ragdollLineInside(int num, const glm::vec3& from, const glm::vec3& to, const char*& part);
 #endif
 // Tests (vr_knockdown_gun_collide, vr_agrunt_test 258): how deep (units) the gun shapes of edict `num`'s living ragdoll
 // (vr_box3d_gunbody.cpp; `guns` how many) lie in its own torso and legs now, the deepest of points through each box in
@@ -789,13 +794,16 @@ struct RagdollHold
     glm::quat turn{1.f, 0.f, 0.f, 0.f};
     bool  tug{false}; // an armed monster's tug-of-war (ragdolltug): the hand holds its weapon, the hold its hand's limb
     float stretch{1.f};    // ... its held arm drawn up to this much longer towards `target` (ragdollTug what 9; 1 none)
-    glm::vec3 target{0.f}; // ... where the hold pulls the limb's point `at` (your hand: world units, the server's step)
+    glm::vec3 target{0.f}; // where the hold pulls the limb's point `at` (your hand: world units, the server's step)
     bool kept{false}; // a flat-screen Grab / Pull's, kept at the grab's arm length (vr_flat_grab_push: up to the reach ahead)
 };
 [[nodiscard]] bool ragdollHold(int player, int hand, RagdollHold& out);
 // Where on the ragdoll that hand's hold grips now (its anchor on the part, world units): the neck snap's head zone test
 // (vr_foegrab.cpp ragdollNeckCheck). False: no ragdoll hold.
 [[nodiscard]] bool ragdollHoldPoint(int player, int hand, glm::vec3& out);
+// The joint edict `num`'s ragdoll's part `bone` hangs by (its shoulder, hip, neck), world units: a limb torn off
+// (vr_foegrab_rip.cpp). False: no ragdoll, no joint or cut already.
+[[nodiscard]] bool ragdollPieceJoint(int num, int bone, glm::vec3& at);
 // A blade's spring on this hand (ragdollTug what 12): where it holds the limb, where it pulls it to, its most force (N). For the debug view.
 [[nodiscard]] bool ragdollBladeSpring(int player, int hand, glm::vec3& limb, glm::vec3& target, float& force);
 // A limb's point (flames on a ragdoll: vr_burning.qc): the limb nearest `at` (-1: not a ragdoll); a point into a limb's

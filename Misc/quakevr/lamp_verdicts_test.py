@@ -29,7 +29,7 @@ ROWS = ("lamp_verdicts_1218.txt", "lamp_verdicts_1218_same.txt", "lamp_verdicts_
         "lamp_verdicts_1220.txt")
 MASKS = ("lamp_verdicts_1218_masks.txt", "lamp_verdicts_rest_1218_masks.txt", "lamp_verdicts_rest2_1218_masks.txt")
 PAINTED_MASKS = "lamp_verdicts_1220_masks.txt"  # his words on lights the page did not show: their paint, to the texel
-TAKE = {"button_0": "wrong", "light_sf24": "light", "r_cruxluminis": "light"}  # (his words, the coordinator's brief)
+TAKE = {"button_0": "wrong", "light_sf24": "light", "r_cruxluminis": "light", "slip": "light"}  # (the author's words; slip: their own change of 2026-12-20, 57c66e4d49)
 
 # his decision over his own rows (2026-12-18, after the review): "No button should break". Pictures of a button or a
 # switch you press: no lamps on any brush. (A light's own texture that a map also puts on a func_button keeps its

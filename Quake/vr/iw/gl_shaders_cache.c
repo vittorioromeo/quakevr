@@ -84,12 +84,11 @@ static qboolean GL_ProgramBinaryInto (GLuint program, unsigned long long key, co
 	unsigned format = 0;
 	int length = 0;
 	GLint status = GL_FALSE;
-	double t0;
+	double t0 = Sys_DoubleTime (); // (its read from the pack's file too)
 	const void *data = VR_ProgCacheFind (key, &format, &length);
 	if (!data)
 		return false;
 	VR_GLStep ("program %s from its binary", name); // (breadcrumbs, vr/vr_glsafe.cpp)
-	t0 = Sys_DoubleTime ();
 	GL_ProgramBinaryFunc (program, (GLenum) format, data, length);
 	GL_GetProgramivFunc (program, GL_LINK_STATUS, &status);
 	VR_TimeAdd (status == GL_TRUE ? "  programs from their binaries (the program cache)" : "  program binaries refused (made again)",
@@ -105,7 +104,7 @@ static qboolean GL_ProgramBinaryInto (GLuint program, unsigned long long key, co
 static GLuint GL_ProgramFromCache (unsigned long long key, const char *name)
 {
 	GLuint program = GL_CreateProgramFunc (); // (a miss: deleted again, cheap)
-	GL_ObjectLabelFunc (GL_PROGRAM, program, -1, name);
+	GL_LabelProgram (GL_PROGRAM, program, name);
 	if (!GL_ProgramBinaryInto (program, key, name))
 	{
 		GL_DeleteProgramFunc (program);

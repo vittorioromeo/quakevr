@@ -1495,6 +1495,16 @@ QVR_TOGGLE(vr_foegrab_ragdoll,
            "at once, shove or yank as you let go and it staggers or falls. Zombies are the easiest; knights, ogres "
            "and mini bosses are heavier (Monster Groups > Limb Grab), less so when hurt or in pain (Holding "
            "Enemies). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
+QVR_CYCLE(vr_foegrab_rip,
+          "Tear Limbs Off",
+          "Tear an arm, a leg or the head off an enemy you hold by it: one very hard yank with one hand, or hold it "
+          "somewhere else with the other hand too and pull your hands apart. It dies of it and the limb stays in your "
+          "hand. Flat-screen: punch while you hold one that is down (Grab / Pull). Zombies and mummies always; grunts, "
+          "enforcers, knights and death knights only while you have Quad Damage or Berserk, or always (each kind: "
+          "Monster Groups > Tear Limbs Off). Needs Limb Gore.",
+          {0.f, "Off"},
+          {1.f, "Zombies; Others With a Powerup"},
+          {2.f, "Always"})
 QVR_TOGGLE(vr_foegrab_shoveoff,
            "Held Enemies Shove You Off",
            "An enemy you hold by a limb that is still on its feet after a while draws its hands back and shoves "
@@ -2175,6 +2185,12 @@ QVR_TOGGLE(vr_agdknight,
            "Every death knight (hell knight) a map spawns is an armed humanoid holding his sword: swung, parried, "
            "disarmed, tugged and grabbed like the armed humanoids', dropped when he dies; at range he still casts "
            "his fireball volley. Off: the game's own death knights. Takes effect at the next map load (vr_agdknight).")
+QVR_TOGGLE(vr_agogre,
+           "Armed Ogres",
+           "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
+           "the other: it parries, can be disarmed, tugged and grabbed like the armed humanoids, takes up any weapon "
+           "lying about in its free hand, and drops what it holds when it dies. Off: the game's own ogres. Takes "
+           "effect at the next map load (vr_agogre).")
 QVR_SLIDER(
     vr_agdknight_cast_cooldown,
     "Armed Death Knights: Gun Cast Cooldown",

@@ -1414,7 +1414,7 @@ void flattpStatus_f()
 bool on()
 {
     return flatplay::active() && vr_flat_tp.value != 0.f && (cl.stats[STAT_HEALTH] > 0 || vr_flat_tp_death.value != 0.f) &&
-           !cl.intermission && !flycam::on() && flatplay::orbit.dist <= 0.f;
+           !cl.intermission && !flycam::on() && flatplay::orbit.dist <= 0.f && !deathview::lookingOn();
 }
 
 bool followingBody()

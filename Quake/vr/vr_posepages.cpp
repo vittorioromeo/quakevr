@@ -193,7 +193,15 @@ void stepKind(int by)
     {
         return;
     }
-    choice.kind   = ((za::max(choice.kind, 0) + by) % n + n) % n;
+    choice.kind = za::max(choice.kind, 0);
+    for (int i = 0; i < n; i++)
+    {
+        choice.kind = ((choice.kind + by) % n + n) % n;
+        if (by == 0 || A::listed(choice.kind))
+        {
+            break;
+        }
+    }
     choice.edited = true;
     int list[64];
     if (!A::fits(choice.kind, choice.weapon) && choice.weapon != -1)
@@ -608,7 +616,7 @@ void stepStrike(int by)
         return;
     }
     int       all[agpose::NumPoses], strikes[agpose::NumPoses];
-    const int count = agpose::posesOf(klass, all, agpose::NumPoses);
+    const int count = agpose::posesOf(n->kind, klass, all, agpose::NumPoses);
     int       ns = 0, at = -1;
     for (int i = 0; i < count; i++)
     {
@@ -1081,7 +1089,7 @@ bool aimTarget(glm::vec3& at)
 
 bool respawnAs(int tk, int code, int code2)
 {
-    if (!D::subject() || tk < 0 || tk >= A::kindCount())
+    if (!D::subject() || !A::listed(tk))
     {
         D::say("walk up to an armed humanoid first");
         return false;

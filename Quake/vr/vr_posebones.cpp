@@ -2529,9 +2529,9 @@ void testFrame()
                     check(weightOn(v, test.bone) < was || was == 0.f, "a brush stroke at a vertex");
                 }
                 // Let Go (the Strike page): the subject no longer held in its strike
-                int       poses[agpose::NumPoses];
-                const int np     = agpose::posesOf(D::subjectClass(), poses, agpose::NumPoses);
-                int       strike = agpose::Shove;
+                int poses[agpose::NumPoses];
+                const int np = agpose::posesOf(D::subject() ? D::subject()->kind : -1, D::subjectClass(), poses, agpose::NumPoses);
+                int strike = agpose::Shove;
                 for (int i = np - 1; i >= 0; i--)
                 {
                     strike = agpose::isStrike(poses[i]) ? poses[i] : strike;

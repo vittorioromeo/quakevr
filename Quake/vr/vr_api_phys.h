@@ -66,7 +66,6 @@ extern "C"
         const char*     what,
         const trace_t* trace); // SV_WalkMove, SV_FlyMove: the first player's move printed (vr_debug_walkmove; vr_unstick.cpp)
     void   VR_BeforePlayerPostThink(struct edict_s* ent);       // SV_Physics_Client, before PlayerPostThink
-    void   VR_AfterPlayerPostThink(struct edict_s* ent);        // and after it
     float* VR_MoveAngles(struct edict_s* ent, float* fallback); // angles steering walk/swim moves
     int VR_NoclipAngles(struct edict_s* ent,
                         float* out); // SV_NoclipMove: a headset's: the head's yaw, level (vr_cheats.cpp); 0: Quake's .v_angle
@@ -162,6 +161,7 @@ extern "C"
                                                                      // slope, only its part into the slope (vr_slope_walk)
     float VR_StepSize(float fallback);                                     // SV_WalkMove step height
     void  VR_OnWaterLevelChange(struct edict_s* ent, float oldwaterlevel); // end of SV_CheckWater
+    int   VR_EntityContents(struct edict_s* ent);                          // ... SV_PointContents at its origin
     int   VR_AllowWaterSplash(struct edict_s* ent);                        // SV_CheckWaterTransition splash sounds
     int   VR_TouchLinks(struct edict_s* ent);                              // start of SV_TouchLinks: nonzero if handled
     int   VR_ExpandAbsBox(struct edict_s* ent); // SV_LinkEdict: nonzero if it set the abs box

@@ -553,9 +553,22 @@ static void SV_LinkEdictRun (edict_t *ent, qboolean touch_triggers) // QVR: was 
 	SV_PushGridLinked (ent); // QVR: in the pushers' candidate grid too (this tick's, if built: sv_phys.c)
 
 // link to PVS leafs
-	ent->num_leafs = 0;
-	if (ent->v.modelindex)
+	// QVR BEGIN (fightsync): kept while its box is the one they were found for (ad_tears' fight: 340 of 600 links a tick; a
+	// search walks 50 nodes)
+	if (!ent->v.modelindex)
+	{
+		ent->num_leafs = 0;
+		ent->leafsknown = false;
+	}
+	else if (!ent->leafsknown || !VectorCompare (ent->v.absmin, ent->leafmins) || !VectorCompare (ent->v.absmax, ent->leafmaxs))
+	{
+		ent->num_leafs = 0;
 		SV_FindTouchedLeafs (ent, sv.worldmodel->nodes);
+		VectorCopy (ent->v.absmin, ent->leafmins);
+		VectorCopy (ent->v.absmax, ent->leafmaxs);
+		ent->leafsknown = true;
+	}
+	// QVR END
 
 	if (ent->v.solid == SOLID_NOT)
 		return;

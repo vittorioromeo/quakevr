@@ -351,6 +351,12 @@ int forcedMaterial = -1;
     return on(vr_gunsfx) && vr_gunsfx_impacts.value > 0.f;
 }
 
+void remember(SoundCap& c, const glm::vec3& at)
+{
+    c.spots[c.next] = SoundSpot{at, cl.time};
+    c.next          = (c.next + 1) % static_cast<int>(za::getArraySize(c.spots));
+}
+
 // Whether a sound at `at` keeps under the cap (and if so, counted).
 [[nodiscard]] bool soundAllowed(const glm::vec3& at)
 {
@@ -372,8 +378,7 @@ int forcedMaterial = -1;
         }
     }
     c.played++;
-    c.spots[c.next] = SoundSpot{at, cl.time};
-    c.next          = (c.next + 1) % static_cast<int>(za::getArraySize(c.spots));
+    remember(c, at);
     return true;
 }
 
@@ -516,6 +521,11 @@ void impactsTest_f()
 }
 
 } // namespace
+
+void soundedAt(const glm::vec3& at)
+{
+    remember(soundCap, at);
+}
 
 void hit(HitKind kind, const glm::vec3& org)
 {

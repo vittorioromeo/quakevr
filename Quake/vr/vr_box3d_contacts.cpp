@@ -20,6 +20,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_portals.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_region_shared.h"
 // vr_box3d_contacts.cpp -- contact filters (self collision, shouldCollide, preSolve), portal copies, carried ragdolls
 // and corpses, pushes and their limits.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
@@ -192,6 +193,13 @@ constexpr float gunCore = 0.35f;
     });
 }
 
+// Whether part `part` of ragdoll `r` is below its chest: its hips, belly and legs, which no gun is shouldered on.
+[[nodiscard]] bool belowChest(const RagdollBodies& r, int part)
+{
+    const ragdoll::Bone& b = r.rig->bones[part];
+    return ragdoll::boneRegion(b) == VR_REGION_LEG || !ZA_STRNCMP(b.name, "pelvis", 6) || !ZA_STRNCMP(b.name, "spine", 5);
+}
+
 // Self-collision contacts: corpses retain contacts during reaches and deep overlaps. Keep the existing living
 // ragdoll exceptions for animation/pin transitions and living reaches (ragmove2).
 [[nodiscard]] bool selfTouches(b3ShapeId a, b3ShapeId b, int num, b3Pos point)
@@ -236,9 +244,13 @@ constexpr float gunCore = 0.35f;
     // Only a long gun has room to shoulder its stock. On a compact gun the rear
     // half is the grip, so yielding there lets the palm fold into the pelvis.
     // Do not give up the entire rear half while the body swings from a hand.
-    if (gun && !r.manhandled && r.active.on && r.active.aim.on)
+    // (gunfall) Nor to its hips, belly and legs once it is off its feet: knocked straight backwards they came up through
+    // that half, and the gun lay through them from there, aiming at you and never firing (25 of 60 falls, agrunt 284).
+    const bool aGun = (b3Shape_GetFilter(a).categoryBits & catGun) != 0;
+    if (gun && !r.manhandled && r.active.on && r.active.aim.on &&
+        (r.active.stagger.on || r.active.aim.buried < ragactive::barrelStuckSeconds || !belowChest(r, aGun ? pb : pa)))
     {
-        const b3ShapeId gunShape      = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
+        const b3ShapeId gunShape      = aGun ? a : b;
         const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
         constexpr float compactLength = 16.f; // full collision box length in game units
         if (2.f * r.gunHalf[i].x * world->m2u > compactLength)

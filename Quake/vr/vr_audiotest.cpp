@@ -124,6 +124,8 @@ Sound makeSound(int length, bool loop, float (*gen)(int i, unsigned& seed))
     sc->loopstart  = loop ? 0 : -1;
     sc->speed      = testRate;
     sc->width      = 2;
+    sc->inwidth    = 2;
+    sc->insamples  = length;
     sc->stereo     = 0;
     short*   data  = reinterpret_cast<short*>(sc->data);
     unsigned seed  = 12345;

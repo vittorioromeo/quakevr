@@ -2683,7 +2683,8 @@ void respawn ()
 	if (G->coop != 0.0f)
 	{
 		// if(!self.enemy && !VR_DeathDoll_Has(self)) // HONEY; VR: his ragdoll body is there already
-		if (QCPP_ENOT (E (G->self)->enemy) && !qc::VR_DeathDoll_Has (G->self))
+		if (QCPP_ENOT (E (G->self)->enemy) && !qc::VR_DeathDoll_Has (G->self) &&
+		    E (G->self)->vr_fallen == 0.0f) // (a co-op arena's fallen one flies a camera: their body lies there already)
 		{
 			// CopyToBodyQue(self);
 			qc::CopyToBodyQue (G->self);
@@ -4053,6 +4054,11 @@ void PlayerDeathThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerDeathThink);
+	// (a co-op arena: down until the wave is cleared, looking on -- vr_arena_coop.cpp)
+	if (qc::VR_ARENA_FallenThink (game::self ()) != 0.0f)
+	{
+		return;
+	}
 	float t1 = F (80717); // (read before written on a path: the VM's slot)
 	float forward, t0;
 	glm::vec3 v0;

@@ -128,10 +128,6 @@ void swimRules(edict_t* ent, float& shallow, float& wade, float& swim, float& gl
 // VR_AfterWaterMove's strokes alone (the glide and the stick's swim ran in his moves): once a server frame after them.
 void swimStrokes(edict_t* ent, float forwardmove, float sidemove, float upmove);
 
-// VR_OnHostError (vr_hosterror.cpp): compatibility mode's shot point (VR_BeforePlayerPostThink) forgotten when the
-// error jumped out of PlayerPostThink before VR_AfterPlayerPostThink. Whether one was set.
-bool onHostError();
-
 // corpsegrip: how many times a corpse's limb under a closing hand gave way to a gun (vr_physics.cpp gunUnderHand): the
 // gun its dead hand still holds, or a loose one on or against it whose own take takes it now (loosegun: counted when
 // the corpse's touch comes first in edict order). The tests' reading.

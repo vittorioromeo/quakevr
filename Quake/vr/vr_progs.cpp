@@ -14,6 +14,7 @@
 #include "vr_nav.hpp"
 #include "vr_brushes.hpp"
 #include "vr_geomod.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_progs.hpp"
 #include "vr_clientworld.hpp"
 #include "vr_load_notice.hpp"
@@ -480,87 +481,16 @@ using namespace qvr::progs;
 namespace
 {
 
-// The game code's check (checkGameCode): what was said last (its source, kind and missing fields), said again only when
-// that changes (the progs load at every map); and its centre print for the player, once in the game (takeLoadNotice).
-za::String gameCodeChecked;
+// The game code's line in the console (a condump has it), once: it is built into the engine, so always this build's
+// (vr_qccpp.cpp refuses a progs.dat of a mod's; qvr_checks game_names: it has every field of vr_fields.inc).
+bool gameCodeChecked = false;
 
-// The game code's line in the console (a condump has it): it is built into the engine, so always this build's. The
-// checks of a progs.dat read from a folder (not Quake VR's, or older than this engine: VR fields it binds by name
-// missing) are not reached now: vr_qccpp.cpp refuses one.
-void checkGameCode(const Bindings& b)
+void sayGameCode()
 {
-    const bool builtin = VR_QCCpp_BuiltinLoaded(); // (the C++ build's: the built-in image, no progs.dat read)
-    if (!builtin && !COM_FileExists("progs.dat", nullptr))
+    if (!gameCodeChecked)
     {
-        return;
-    }
-    char source[MAX_OSPATH];
-    if (builtin)
-    {
-        q_strlcpy(source, "built into the engine", sizeof(source));
-    }
-    else if (Sys_FileType(com_filesource) == FS_ENT_DIRECTORY)
-    {
-        q_snprintf(source, sizeof(source), "%s/progs.dat", com_filesource);
-    }
-    else
-    {
-        q_strlcpy(source, com_filesource, sizeof(source));
-    }
-    int         total        = 0;
-    int         missing      = 0;
-    const char* firstMissing = "";
-    if (b.isVrProgs)
-    {
-#define QVR_FIELD(name)                  \
-    ++total;                             \
-    if (b.fields.name < 0 && !missing++) \
-    {                                    \
-        firstMissing = #name;            \
-    }
-#include "vr_fields.inc"
-#undef QVR_FIELD
-    }
-    const char* key = va("%s|%d|%d", source, b.isVrProgs ? 1 : 0, missing);
-    if (gameCodeChecked == key)
-    {
-        return;
-    }
-    gameCodeChecked = za::String{key};
-    // (quakevr the game: the last of the game dirs. A mod over it, "-game quakevr -game <mod>", brings its own progs.)
-    const char* games  = com_gamenames;
-    const char* last   = ZA_STRRCHR(games, ';');
-    const bool  vrGame = !q_strcasecmp(last ? last + 1 : games, "quakevr");
-    Con_Printf("[skipnotify]VR: game code %s: %s\n",
-               source,
-               !b.isVrProgs ? "not Quake VR's"
-               : missing    ? "Quake VR's, older than this engine"
-                            : "Quake VR's, this build's");
-    if (!b.isVrProgs && vrGame)
-    {
-        Con_Warning(
-            "VR: this progs.dat is not Quake VR's game code (%s): Quake VR's gameplay is off, weapons are only "
-            "props. The quakevr folder searched has none: start Quake VR with the shortcut its installer made, "
-            "or from the folder it is installed in; \"path\" lists the folders searched.\n",
-            source);
-        qvr::clientworld::notices().gameCode = za::String{
-            "Quake VR's game code was not found\nWeapons are only props: start Quake VR\n"
-            "with its installer's shortcut (console: path)"};
-    }
-    else if (missing)
-    {
-        Con_Warning(
-            "VR: this progs.dat is older than this engine (%s: %d of the %d VR fields missing, %s the first): "
-            "another build's quakevr folder, not this one's; weapons and more misbehave. Start Quake VR with "
-            "the shortcut its installer made, or update or remove that folder; \"path\" lists the folders "
-            "searched.\n",
-            source,
-            missing,
-            total,
-            firstMissing);
-        qvr::clientworld::notices().gameCode = za::String{
-            "Quake VR's game code is from another build\nWeapons may misbehave: start Quake VR\n"
-            "with its installer's shortcut (console: path)"};
+        gameCodeChecked = true;
+        Con_Printf("[skipnotify]VR: game code built into the engine: Quake VR's, this build's\n");
     }
 }
 
@@ -583,205 +513,187 @@ extern "C" void VR_OnProgsLoaded()
 
     Bindings b;
 
-    b.isVrProgs = ED_FindFieldOffset("handpos") >= 0;
-    if (b.isVrProgs && !qcvm->progs32)
-    {
-        // (Not so for the built-in image: always the 32-bit format, vr_qccpp.cpp.)
-        Con_Warning("VR: the game code is in the 16-bit format: Quake VR's is the 32-bit one\n");
-    }
-    if (b.isVrProgs)
-    {
+    b.isVrProgs = true;
 #define QVR_FIELD(name) b.fields.name = ED_FindFieldOffset(#name);
 #include "vr_fields.inc"
 #undef QVR_FIELD
-        const FieldOffsets& f = b.fields;
-        b.hands[0]            = HandFields{f.offhandpos,
-                                           f.offhandrot,
-                                           f.offhand_held,
-                                           f.offmuzzlepos,
-                                           f.offshotrot,
-                                           f.offloadportpos,
-                                           f.offloadportaxis,
-                                           f.offloadportface,
-                                           f.offhandthrowvel,
-                                           f.offhandavel};
-        b.hands[1]            = HandFields{f.handpos,
-                                           f.handrot,
-                                           f.mainhand_held,
-                                           f.muzzlepos,
-                                           f.shotrot,
-                                           f.loadportpos,
-                                           f.loadportaxis,
-                                           f.loadportface,
-                                           f.handthrowvel,
-                                           f.handavel};
+    const FieldOffsets& f = b.fields;
+    b.hands[0]            = HandFields{f.offhandpos,
+                                       f.offhandrot,
+                                       f.offhand_held,
+                                       f.offmuzzlepos,
+                                       f.offshotrot,
+                                       f.offloadportpos,
+                                       f.offloadportaxis,
+                                       f.offloadportface,
+                                       f.offhandthrowvel,
+                                       f.offhandavel};
+    b.hands[1]            = HandFields{f.handpos,
+                                       f.handrot,
+                                       f.mainhand_held,
+                                       f.muzzlepos,
+                                       f.shotrot,
+                                       f.loadportpos,
+                                       f.loadportaxis,
+                                       f.loadportface,
+                                       f.handthrowvel,
+                                       f.handavel};
 
-        b.OnSpawnServerBeforeLoad = findFunction("OnSpawnServerBeforeLoad");
-        b.OnSpawnServerAfterLoad  = findFunction("OnSpawnServerAfterLoad");
-        b.OnLoadGame              = findFunction("OnLoadGame");
-        b.Motion_Sample           = findFunction("VR_Motion_Sample");
-        b.Motion_Equip            = findFunction("VR_Motion_Equip");
-        b.Dummy_Replay            = findFunction("VR_Dummy_Replay");
-        b.Dummy_RetypeAll         = findFunction("VR_Dummy_RetypeAll");
-        b.Probe_Kinds             = findFunction("VR_Probe_Kinds");
-        b.Carry_Handtouch         = findFunction("VR_Carry_Handtouch");
-        b.Ragdoll_Handtouch       = findFunction("VR_Ragdoll_Handtouch");
-        b.Scene_Clean             = findFunction("VR_Scene_Clean");
-        b.propTouches[0]          = findFunction("forcegrabbable_touch");
-        b.propTouches[1]          = findFunction("VR_Debris_Touch");
-        b.propTouches[2]          = findFunction("VR_CratePiece_Touch");
-        b.propTouches[3]          = findFunction("wpnthrow_touch");
-        b.gibTouch                = findFunction("VR_Gib_Touch");
-        b.AxeStick_Stuck          = findFunction("VR_AxeStick_Stuck");
-        b.AxeStick_Plate          = findFunction("VR_AxeStick_Plate");
-        b.AxeStick_Think          = findFunction("VR_AxeStick_Think");
-        b.ClipSizeOf              = findFunction("VR_ClipSizeOf");
-        b.RunRefusesEnt           = findFunction("VR_Run_RefusesEnt");
-        b.LooseGunTakes           = findFunction("wpnthrow_hand_takes");
-        b.KdTrig_BodyHit          = findFunction("VR_KdTrig_BodyHit");
-        b.RagImpact_Hit           = findFunction("VR_RagImpact_Hit");
-        b.Crush_Ragdoll           = findFunction("VR_Crush_Ragdoll");
-        b.Flail_Hit               = findFunction("VR_Flail_Hit");
-        b.Flail_Rattle            = findFunction("VR_Flail_Rattle");
-        b.FireSupportGone         = findFunction("VR_Fire_SupportGone");
-        b.Monster_Fall            = findFunction("VR_Monster_Fall");
-        b.Knockdown_MakeRoom      = findFunction("VR_Knockdown_MakeRoom");
-        b.Stamina_Max             = findFunction("VR_Stamina_Max");
-        b.Stamina_Left            = findFunction("VR_Stamina_Left");
-        b.Stamina_On              = findFunction("VR_Stamina_On");
-        b.Stamina_Effort          = findFunction("VR_Stamina_Effort");
-        b.Grapple_Taut            = findFunction("VR_Grapple_Taut");
-        b.Button_Handtouch        = findFunction("button_handtouch");
-        b.Button_Pressable        = findFunction("VR_Button_Pressable");
-        b.foegrab.HeadZone        = findFunction("VR_FoeGrab_HeadZone");
-        b.foegrab.HeadLeft        = findFunction("VR_FoeGrab_HeadLeft");
-        b.foegrab.Released        = findFunction("VR_FoeGrab_Released");
-        b.foegrab.Strength        = findFunction("VR_FoeGrab_Strength");
-        b.foegrab.Taken           = findFunction("VR_FoeGrab_Taken");
-        b.foegrab.Throw           = findFunction("VR_FoeGrab_Throw");
-        b.foegrab.HandOver        = findFunction("VR_FoeGrab_HandOver");
-        b.foegrab.Manhandle       = findFunction("VR_FoeGrab_Manhandle");
-        b.foegrab.RagGrab         = findFunction("VR_FoeGrab_RagGrab");
-        b.foegrab.BreakFree       = findFunction("VR_FoeGrab_BreakFree");
-        b.foegrab.ShoveKeys       = findFunction("VR_FoeGrab_ShoveKeys");
-        b.foegrab.NeckSnap        = findFunction("VR_FoeGrab_NeckSnap");
-        b.foegrab.Lift            = findFunction("VR_FoeGrab_Lift");
-        b.foegrab.MonsterMass     = findFunction("VR_Grapple_MonsterMass");
-        b.foegrab.LegSweepDown    = findFunction("VR_LegSweep_Down");
-        b.arenaCards.CardPick     = findFunction("VR_ARK_CardPick");
-        b.arenaCards.CardSerial   = findFunction("VR_ARK_CardSerial");
-        b.arenaCards.CardCount    = findFunction("VR_ARK_CardCount");
-        b.arenaCards.CardBit      = findFunction("VR_ARK_CardBit");
-        b.arenaCards.Name         = findFunction("VR_ARK_Name");
-        b.arenaCards.What         = findFunction("VR_ARK_What");
-        b.arenaCards.Model        = findFunction("VR_ARK_Model");
-        b.arenaCards.Colour       = findFunction("VR_ARK_Colour");
-        b.arenaCards.CardTitle    = findFunction("VR_ARK_CardTitle");
-        b.arenaCards.PoolSize     = findFunction("VR_ARK_PoolSize");
-        b.arenaCards.CardsSeen    = findFunction("VR_ARK_CardsSeen");
-        b.arenaCards.DebugOffer   = findFunction("VR_ARK_DebugOffer");
+    b.OnSpawnServerBeforeLoad = findFunction("OnSpawnServerBeforeLoad");
+    b.OnSpawnServerAfterLoad  = findFunction("OnSpawnServerAfterLoad");
+    b.OnLoadGame              = findFunction("OnLoadGame");
+    b.Motion_Sample           = findFunction("VR_Motion_Sample");
+    b.Motion_Equip            = findFunction("VR_Motion_Equip");
+    b.Dummy_Replay            = findFunction("VR_Dummy_Replay");
+    b.Dummy_RetypeAll         = findFunction("VR_Dummy_RetypeAll");
+    b.Probe_Kinds             = findFunction("VR_Probe_Kinds");
+    b.Carry_Handtouch         = findFunction("VR_Carry_Handtouch");
+    b.Ragdoll_Handtouch       = findFunction("VR_Ragdoll_Handtouch");
+    b.Scene_Clean             = findFunction("VR_Scene_Clean");
+    b.propTouches[0]          = findFunction("forcegrabbable_touch");
+    b.propTouches[1]          = findFunction("VR_Debris_Touch");
+    b.propTouches[2]          = findFunction("VR_CratePiece_Touch");
+    b.propTouches[3]          = findFunction("wpnthrow_touch");
+    b.gibTouch                = findFunction("VR_Gib_Touch");
+    b.AxeStick_Stuck          = findFunction("VR_AxeStick_Stuck");
+    b.AxeStick_Plate          = findFunction("VR_AxeStick_Plate");
+    b.AxeStick_Think          = findFunction("VR_AxeStick_Think");
+    b.ClipSizeOf              = findFunction("VR_ClipSizeOf");
+    b.RunRefusesEnt           = findFunction("VR_Run_RefusesEnt");
+    b.LooseGunTakes           = findFunction("wpnthrow_hand_takes");
+    b.KdTrig_BodyHit          = findFunction("VR_KdTrig_BodyHit");
+    b.RagImpact_Hit           = findFunction("VR_RagImpact_Hit");
+    b.Crush_Ragdoll           = findFunction("VR_Crush_Ragdoll");
+    b.Flail_Hit               = findFunction("VR_Flail_Hit");
+    b.Flail_Rattle            = findFunction("VR_Flail_Rattle");
+    b.FireSupportGone         = findFunction("VR_Fire_SupportGone");
+    b.Monster_Fall            = findFunction("VR_Monster_Fall");
+    b.Knockdown_MakeRoom      = findFunction("VR_Knockdown_MakeRoom");
+    b.Stamina_Max             = findFunction("VR_Stamina_Max");
+    b.Stamina_Left            = findFunction("VR_Stamina_Left");
+    b.Stamina_On              = findFunction("VR_Stamina_On");
+    b.Stamina_Effort          = findFunction("VR_Stamina_Effort");
+    b.Grapple_Taut            = findFunction("VR_Grapple_Taut");
+    b.Button_Handtouch        = findFunction("button_handtouch");
+    b.Button_Pressable        = findFunction("VR_Button_Pressable");
+    b.foegrab.HeadZone        = findFunction("VR_FoeGrab_HeadZone");
+    b.foegrab.HeadLeft        = findFunction("VR_FoeGrab_HeadLeft");
+    b.foegrab.Released        = findFunction("VR_FoeGrab_Released");
+    b.foegrab.Strength        = findFunction("VR_FoeGrab_Strength");
+    b.foegrab.Taken           = findFunction("VR_FoeGrab_Taken");
+    b.foegrab.Throw           = findFunction("VR_FoeGrab_Throw");
+    b.foegrab.HandOver        = findFunction("VR_FoeGrab_HandOver");
+    b.foegrab.Manhandle       = findFunction("VR_FoeGrab_Manhandle");
+    b.foegrab.RagGrab         = findFunction("VR_FoeGrab_RagGrab");
+    b.foegrab.BreakFree       = findFunction("VR_FoeGrab_BreakFree");
+    b.foegrab.ShoveKeys       = findFunction("VR_FoeGrab_ShoveKeys");
+    b.foegrab.LimbRip         = findFunction("VR_FoeGrab_LimbRip");
+    b.foegrab.NeckSnap        = findFunction("VR_FoeGrab_NeckSnap");
+    b.foegrab.Lift            = findFunction("VR_FoeGrab_Lift");
+    b.foegrab.MonsterMass     = findFunction("VR_Grapple_MonsterMass");
+    b.foegrab.LegSweepDown    = findFunction("VR_LegSweep_Down");
+    b.arenaCards.CardPick     = findFunction("VR_ARK_CardPick");
+    b.arenaCards.CardSerial   = findFunction("VR_ARK_CardSerial");
+    b.arenaCards.CardCount    = findFunction("VR_ARK_CardCount");
+    b.arenaCards.CardBit      = findFunction("VR_ARK_CardBit");
+    b.arenaCards.Name         = findFunction("VR_ARK_Name");
+    b.arenaCards.What         = findFunction("VR_ARK_What");
+    b.arenaCards.Model        = findFunction("VR_ARK_Model");
+    b.arenaCards.Colour       = findFunction("VR_ARK_Colour");
+    b.arenaCards.CardTitle    = findFunction("VR_ARK_CardTitle");
+    b.arenaCards.PoolSize     = findFunction("VR_ARK_PoolSize");
+    b.arenaCards.CardsSeen    = findFunction("VR_ARK_CardsSeen");
+    b.arenaCards.DebugOffer   = findFunction("VR_ARK_DebugOffer");
 
-        const auto globalOf = [](const char* name, int type) -> float*
-        {
-            ddef_t* def = findGlobalDef(name);
-            if (!def || (def->type & ~DEF_SAVEGLOBAL) != type)
-            {
-                return nullptr;
-            }
-
-            return &qcvm->globals[def->ofs];
-        };
-        const auto globalFloat = [&](const char* name) { return globalOf(name, ev_float); };
-
-        b.melee = findMeleeHistory();
-
-        b.spawnServerFromSaveFile = globalFloat("spawnServerFromSaveFile");
-        b.intermissionRunning     = globalFloat("intermission_running");
-        b.playerTimeOffset        = globalFloat("vr_player_time_offset");
-        b.handTimeScale           = globalFloat("vr_hand_time_scale");
-        b.musicTrack              = globalFloat("vr_music_track");
-        b.mapContentSeed          = globalFloat("vr_map_content_seed");
-        b.spawnLive               = globalFloat("vr_spawn_live");
-        b.fireSpots               = globalFloat("vr_fire_spots");
-        b.arenaWave               = globalFloat("ar_wave");
-        b.arenaWaveAt             = globalFloat("ar_wave_at");
-        b.arenaManager            = reinterpret_cast<int*>(globalOf("ar_mgr", ev_entity));
-        b.arenaPresetWaves        = globalFloat("ar_preset_n");
-        b.agrHold                 = globalFloat("vr_agr_hold");
-        b.arHoldRoll              = globalFloat("vr_ar_hold_roll");
-        b.arBeastRolls            = globalFloat("vr_ar_beast_rolls");
-        const auto globalVector   = [](const char* name) -> float*
-        {
-            ddef_t* def = findGlobalDef(name);
-            return def && (def->type & ~DEF_SAVEGLOBAL) == ev_vector ? &qcvm->globals[def->ofs] : nullptr;
-        };
-        constexpr const char* agkParts[] =
-            {"vr_agk_k_rp",
-             "vr_agk_k_rr",
-             "vr_agk_k_lp",
-             "vr_agk_k_lr",
-             "vr_agk_k_er",
-             "vr_agk_k_el",
-             "vr_agk_k_t",
-             "vr_agk_k_gp",
-             "vr_agk_k_gr"};
-        static_assert(sizeof(agkParts) / sizeof(agkParts[0]) == sizeof(Bindings::agkPart) / sizeof(float*));
-        for (za::SizeT i = 0; i < sizeof(agkParts) / sizeof(agkParts[0]); i++)
-        {
-            b.agkPart[i] = globalVector(agkParts[i]);
-        }
-        b.agDrawn[0]                 = globalVector("vr_ag_df_o");
-        b.agDrawn[1]                 = globalVector("vr_ag_df_fw");
-        b.agDrawn[2]                 = globalVector("vr_ag_df_up");
-        b.agExtent[0]                = globalVector("vr_ag_wx_back");
-        b.agExtent[1]                = globalVector("vr_ag_wx_front");
-        b.agPose[Bindings::agpWr]    = globalFloat("vr_agp_wr");
-        b.agPose[Bindings::agpV]     = globalVector("vr_agp_v");
-        b.agPose[Bindings::agpFw]    = globalVector("vr_agp_fw");
-        b.agPose[Bindings::agpUp]    = globalVector("vr_agp_up");
-        b.agPose[Bindings::agpF]     = globalVector("vr_agp_f");
-        b.agPose[Bindings::agpR]     = globalVector("vr_agp_r");
-        b.agPose[Bindings::agpWo]    = globalFloat("vr_agp_wo");
-        b.agPose[Bindings::agpWl]    = globalFloat("vr_agp_wl");
-        b.agPose[Bindings::agpVl]    = globalVector("vr_agp_vl");
-        b.agPose[Bindings::agpFwl]   = globalVector("vr_agp_fwl");
-        b.agPose[Bindings::agpUpl]   = globalVector("vr_agp_upl");
-        b.agPose[Bindings::agpTq]    = globalVector("vr_agp_tq");
-        b.agPose[Bindings::agpElr]   = globalVector("vr_agp_elr");
-        b.agPose[Bindings::agpEll]   = globalVector("vr_agp_ell");
-        b.agPose[Bindings::agkGp]    = globalVector("vr_agk_gp");
-        b.agPose[Bindings::agkGr]    = globalVector("vr_agk_gr");
-        b.agPose[Bindings::agkLp]    = globalVector("vr_agk_lp");
-        b.agPose[Bindings::agkLr]    = globalVector("vr_agk_lr");
-        b.agPose[Bindings::agpWaist] = globalVector("vr_agp_waist");
-        b.blowLine[0]                = globalVector("vr_blow_a");
-        b.blowLine[1]                = globalVector("vr_blow_b");
-        b.blowLine[2]                = globalVector("vr_blow_more");
-        for (int i = 0; i < numExtSpawnParms; i++)
-        {
-            b.extSpawnParms[i] = globalFloat(va("parm%d", firstExtSpawnParm + i));
-        }
-
-        bindBuiltins();
-
-        // The VR protocol extends RMQ (see vr_protocol.hpp).
-        sv.protocol = PROTOCOL_RMQ;
-        sv.protocolflags |= PRFL_QUAKEVR | PRFL_QUAKEVR_PROGS;
-        Con_DPrintf("VR: Quake VR progs detected\n");
-    }
-    else if (!isDedicated)
+    const auto globalOf = [](const char* name, int type) -> float*
     {
-        // (Not reached now: a mod's own progs.dat is refused, vr_qccpp.cpp.) Another mod's progs, on the
-        // player's own server: VR in compatibility mode. The client
-        // renders, tracks and aims with its hand (the hand's angles are .v_angle); the engine
-        // moves the player by the head, walks the room, teleports, and fires the mod's weapons
-        // from the gun (vr_physics.cpp). A dedicated server keeps the plain protocol, for any client.
-        sv.protocol = PROTOCOL_RMQ;
-        sv.protocolflags |= PRFL_QUAKEVR;
-        Con_DPrintf("VR: progs without Quake VR's gameplay: compatibility mode\n");
+        ddef_t* def = findGlobalDef(name);
+        if (!def || (def->type & ~DEF_SAVEGLOBAL) != type)
+        {
+            return nullptr;
+        }
+
+        return &qcvm->globals[def->ofs];
+    };
+    const auto globalFloat = [&](const char* name) { return globalOf(name, ev_float); };
+
+    b.melee = findMeleeHistory();
+
+    b.spawnServerFromSaveFile = globalFloat("spawnServerFromSaveFile");
+    b.intermissionRunning     = globalFloat("intermission_running");
+    b.playerTimeOffset        = globalFloat("vr_player_time_offset");
+    b.handTimeScale           = globalFloat("vr_hand_time_scale");
+    b.musicTrack              = globalFloat("vr_music_track");
+    b.mapContentSeed          = globalFloat("vr_map_content_seed");
+    b.spawnLive               = globalFloat("vr_spawn_live");
+    b.fireSpots               = globalFloat("vr_fire_spots");
+    b.arenaWave               = globalFloat("ar_wave");
+    b.arenaWaveAt             = globalFloat("ar_wave_at");
+    b.arenaManager            = reinterpret_cast<int*>(globalOf("ar_mgr", ev_entity));
+    b.arenaPresetWaves        = globalFloat("ar_preset_n");
+    b.agrHold                 = globalFloat("vr_agr_hold");
+    b.arHoldRoll              = globalFloat("vr_ar_hold_roll");
+    b.arBeastRolls            = globalFloat("vr_ar_beast_rolls");
+    const auto globalVector   = [](const char* name) -> float*
+    {
+        ddef_t* def = findGlobalDef(name);
+        return def && (def->type & ~DEF_SAVEGLOBAL) == ev_vector ? &qcvm->globals[def->ofs] : nullptr;
+    };
+    constexpr const char* agkParts[] =
+        {"vr_agk_k_rp",
+         "vr_agk_k_rr",
+         "vr_agk_k_lp",
+         "vr_agk_k_lr",
+         "vr_agk_k_er",
+         "vr_agk_k_el",
+         "vr_agk_k_t",
+         "vr_agk_k_gp",
+         "vr_agk_k_gr"};
+    static_assert(sizeof(agkParts) / sizeof(agkParts[0]) == sizeof(Bindings::agkPart) / sizeof(float*));
+    for (za::SizeT i = 0; i < sizeof(agkParts) / sizeof(agkParts[0]); i++)
+    {
+        b.agkPart[i] = globalVector(agkParts[i]);
+    }
+    b.agDrawn[0]                 = globalVector("vr_ag_df_o");
+    b.agDrawn[1]                 = globalVector("vr_ag_df_fw");
+    b.agDrawn[2]                 = globalVector("vr_ag_df_up");
+    b.agExtent[0]                = globalVector("vr_ag_wx_back");
+    b.agExtent[1]                = globalVector("vr_ag_wx_front");
+    b.agPose[Bindings::agpWr]    = globalFloat("vr_agp_wr");
+    b.agPose[Bindings::agpV]     = globalVector("vr_agp_v");
+    b.agPose[Bindings::agpFw]    = globalVector("vr_agp_fw");
+    b.agPose[Bindings::agpUp]    = globalVector("vr_agp_up");
+    b.agPose[Bindings::agpF]     = globalVector("vr_agp_f");
+    b.agPose[Bindings::agpR]     = globalVector("vr_agp_r");
+    b.agPose[Bindings::agpWo]    = globalFloat("vr_agp_wo");
+    b.agPose[Bindings::agpWl]    = globalFloat("vr_agp_wl");
+    b.agPose[Bindings::agpVl]    = globalVector("vr_agp_vl");
+    b.agPose[Bindings::agpFwl]   = globalVector("vr_agp_fwl");
+    b.agPose[Bindings::agpUpl]   = globalVector("vr_agp_upl");
+    b.agPose[Bindings::agpTq]    = globalVector("vr_agp_tq");
+    b.agPose[Bindings::agpElr]   = globalVector("vr_agp_elr");
+    b.agPose[Bindings::agpEll]   = globalVector("vr_agp_ell");
+    b.agPose[Bindings::agkGp]    = globalVector("vr_agk_gp");
+    b.agPose[Bindings::agkGr]    = globalVector("vr_agk_gr");
+    b.agPose[Bindings::agkLp]    = globalVector("vr_agk_lp");
+    b.agPose[Bindings::agkLr]    = globalVector("vr_agk_lr");
+    b.agPose[Bindings::agpWaist] = globalVector("vr_agp_waist");
+    b.blowLine[0]                = globalVector("vr_blow_a");
+    b.blowLine[1]                = globalVector("vr_blow_b");
+    b.blowLine[2]                = globalVector("vr_blow_more");
+    for (int i = 0; i < numExtSpawnParms; i++)
+    {
+        b.extSpawnParms[i] = globalFloat(va("parm%d", firstExtSpawnParm + i));
     }
 
-    checkGameCode(b);
+    bindBuiltins();
+
+    // The VR protocol extends RMQ (see vr_protocol.hpp).
+    sv.protocol = PROTOCOL_RMQ;
+    sv.protocolflags |= PRFL_QUAKEVR | PRFL_QUAKEVR_PROGS;
+    Con_DPrintf("VR: Quake VR progs detected\n");
+
+    sayGameCode();
     sv_bindings = b;
 }
 
@@ -1097,6 +1009,11 @@ extern "C" void VR_OnSpawnServerAfterLoad()
     timed("VR after load: hit models");
     qvr::hull::afterLoad(); // the player's narrower box: the map as brushes (vr_hull_width)
     timed("VR after load: hulls");
+    // Start classification once the map's hulls exist. Let it overlap the rest of loading.
+    if (qvr::geomod::enabled() && qvr::vr_geomod_explosions.value != 0.f)
+    {
+        qvr::geomod::prepare();
+    }
     qvr::nav::afterLoad(); // the monsters' navmeshes: gathered here, built (or read) on the pool
     timed("VR after load: navmesh");
     qvr::climb::reset();
@@ -1104,6 +1021,9 @@ extern "C" void VR_OnSpawnServerAfterLoad()
     qvr::tips::serverMapStarted(loadingSaveGame); // (a tutorial's tips forgotten at its start: _vr_tips_reset_on_start)
     callSpawnServerEntryPoint(sv_bindings.OnSpawnServerAfterLoad);
     timed("VR after load: QuakeC");
+    // The first explosion needs the classification immediately. Pay any remaining wait here.
+    qvr::geomod::joinHullReaders();
+    timed("VR after load: crater surfaces");
     loadingSaveGame = false;
 }
 
@@ -1235,13 +1155,8 @@ void qvr::progs::gameCode_f()
     }
     else
     {
-        const bool noticed = qvr::clientworld::notices().gameCode.empty(); // (its centre print not again)
-        gameCodeChecked.clear();                                           // (said again)
-        checkGameCode(sv_bindings);
-        if (noticed)
-        {
-            qvr::clientworld::notices().gameCode.clear();
-        }
+        gameCodeChecked = false; // (said again)
+        sayGameCode();
     }
     Cbuf_InsertText("path\n");
 }

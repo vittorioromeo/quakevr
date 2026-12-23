@@ -618,7 +618,7 @@ void VR_AGPar_Test ()
 		// self.classname = "monster_ogre";
 		game::self ().set (&qfields::classname, qstr::monster_ogre);
 		// monster_ogre();
-		qc::monster_ogre (game::self ());
+		qc::VR_AGR_StockOgre (game::self ());
 		// self.angles_y = vectoyaw(g.origin - self.origin);
 		bi::vectoyaw (E (g_)->origin - E (G->self)->origin);
 		QSETF (G->self, fld::angles_y, 719333, F (OFS_RETURN));

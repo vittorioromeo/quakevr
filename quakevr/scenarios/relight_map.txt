@@ -1,0 +1,9 @@
+# relight_map: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Relight a small map from the menu
+map e1m7
+god
+notarget
+cvar vr_relight_batch_force 0
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Graphics - Relighting
+hint Press Relight This Map and watch the bar, then look round. Open the page again, set Maps to This Map and press Relight These Maps: it says the map is skipped. Remove This Map's Relight undoes it.

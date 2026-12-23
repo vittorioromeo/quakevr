@@ -1,0 +1,8 @@
+# quest_spacewarp: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title SpaceWarp on, walls close by
+map e1m1
+god
+notarget
+cvar vr_xr_spacewarp 1
+give "Knight's Sword" main
+give "Nailgun" off

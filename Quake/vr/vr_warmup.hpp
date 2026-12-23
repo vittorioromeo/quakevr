@@ -23,7 +23,7 @@ void registerCommands(); // vr_cache_warmup_info
 // VR_HostFrameEnd: started, paused, resumed, the next model given to the pool.
 void frame();
 
-// VR_Shutdown: the model under way finished, nothing more started, the done list written.
+// VR_ClientShutdown: the model under way finished, nothing more started, the done list written.
 void stop();
 
 // vr_cache_info's and vr_cache_warmup_info's lines.

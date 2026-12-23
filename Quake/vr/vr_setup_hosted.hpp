@@ -27,6 +27,7 @@ struct Queries
     int (*buttons)(Buttons, int start);
     void (*labels)(Labels, int start);
     void (*drawCheck)(int seat);
+    void (*monsters)(za::FunctionRef<void(const char*, const glm::vec3&, const glm::vec3&)>);
 };
 constexpr int page = 16;
 #ifdef QVR_SERVER_TU

@@ -153,7 +153,7 @@ float VR_FST_Spawn ()
 	// else if(vr_fst_case == 6) { monster_ogre(); }
 	if (G->vr_fst_case == 6.0f)
 	{
-		qc::monster_ogre (game::self ());
+		qc::VR_AGR_StockOgre (game::self ());
 		// return TRUE;
 		return G->TRUE_;
 	}

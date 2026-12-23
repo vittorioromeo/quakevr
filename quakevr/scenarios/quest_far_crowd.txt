@@ -1,0 +1,33 @@
+# quest_far_crowd: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Two near grunts, a crowd of 24 far behind them
+map vrfiringrange
+god
+cvar vr_gadget_fps 1
+give "Shotgun" main
+cmd give s 100
+spawnarmed monster_vr_grunt 4 0 130 -40
+spawnarmed monster_vr_grunt 4 0 130 40
+spawnarmed monster_vr_grunt 4 0 700 -168
+spawnarmed monster_vr_grunt 4 0 700 -120
+spawnarmed monster_vr_grunt 4 0 700 -72
+spawnarmed monster_vr_grunt 4 0 700 -24
+spawnarmed monster_vr_grunt 4 0 700 24
+spawnarmed monster_vr_grunt 4 0 700 72
+spawnarmed monster_vr_grunt 4 0 700 120
+spawnarmed monster_vr_grunt 4 0 700 168
+spawnarmed monster_vr_grunt 4 0 760 -168
+spawnarmed monster_vr_grunt 4 0 760 -120
+spawnarmed monster_vr_grunt 4 0 760 -72
+spawnarmed monster_vr_grunt 4 0 760 -24
+spawnarmed monster_vr_grunt 4 0 760 24
+spawnarmed monster_vr_grunt 4 0 760 72
+spawnarmed monster_vr_grunt 4 0 760 120
+spawnarmed monster_vr_grunt 4 0 760 168
+spawnarmed monster_vr_grunt 4 0 820 -168
+spawnarmed monster_vr_grunt 4 0 820 -120
+spawnarmed monster_vr_grunt 4 0 820 -72
+spawnarmed monster_vr_grunt 4 0 820 -24
+spawnarmed monster_vr_grunt 4 0 820 24
+spawnarmed monster_vr_grunt 4 0 820 72
+spawnarmed monster_vr_grunt 4 0 820 120
+spawnarmed monster_vr_grunt 4 0 820 168

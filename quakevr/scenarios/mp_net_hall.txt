@@ -1,0 +1,17 @@
+# mp_net_hall: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op in the test hall: two players side by side
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar teamplay 0
+give "Shotgun" main
+cmd give s 100
+spawn "Nailgun" 110 -50
+spawn "Nails" 150 -50
+spawn "Shotgun" 110 50
+spawn "Shells" 150 50
+spawn "Quad Damage" 200 100
+spawn "Pentagram" 260 100
+spawn "Ring of Shadows" 320 100

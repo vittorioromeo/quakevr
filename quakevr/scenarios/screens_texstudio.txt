@@ -1,0 +1,10 @@
+# screens_texstudio: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The Texture Tweaks window open on comp9_2 (a computer with no screen marked yet), at its Screens tool, the wall itself behind it.
+title Texture Tweaks on a computer's texture: mark its screen, then shoot it
+campaign mg1
+map mge2m2
+start 960 968 410 -180
+god
+notarget
+give "Shotgun" main
+cmd give s 100
+cmd vr_texstudio screens comp9_2

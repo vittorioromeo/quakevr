@@ -1,0 +1,10 @@
+# burst_rifle_sound: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The burst rifle's sound: yours and a grunt's
+map vrtesthall
+start 0 -288 25 90
+god
+give "Burst Rifle" main
+spawn "Burst Rifle" 40 40
+spawn "Burst Rifle" 40 -40
+spawn "Armed Grunt: Grunt's Rifle" 260 60
+hint Listen to the grunt's burst rifle, then fire yours: a full, close shot with the room's echo. Two more rifles lie at your feet.

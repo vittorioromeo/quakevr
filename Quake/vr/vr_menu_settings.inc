@@ -399,9 +399,15 @@ int itemCollectionPageMode = -1; // the mode the page was built for (Backpacks T
         action("High (as shipped)", []() { gfxpresets::menuApply(3); }).help("The game's defaults: everything on."),
         action("Ultra", []() { gfxpresets::menuApply(4); })
             .help("Past the defaults, for fast graphics cards: more shadowed lights, farther, finer."),
-        action("Standalone", gfxpresets::menuApplyStandalone)
-            .vrOnly()
-            .help("The best settings for a standalone headset (the Quest 3): Low, then a steady 72 frames a second first."),
+        action("Standalone",
+               []()
+    {
+        gfxpresets::menuApplyStandalone(0);
+    }).help("Quest 3 at 72 Hz. Low with fewer effects, dynamic resolution and lower particle and body limits. Also available on PC."),
+        action("Standalone: Quest 3 90 Hz", []() { gfxpresets::menuApplyStandalone(1); })
+            .help("Lighter settings for 90 Hz on Quest 3, or a slower PC. The display sets the actual refresh rate."),
+        action("Standalone: Quest 2 72 Hz", []() { gfxpresets::menuApplyStandalone(2); })
+            .help("The Quest 2 graphics budget, also available on PC."),
         action("My Settings", gfxpresets::menuRestoreMine)
             .help("Your own graphics settings back, exactly as they were before you first picked a preset."),
         byMode(row(opt::vr_gamma), classic("OPT_GAMMA").help("The desktop screen's brightness."), "Brightness"),

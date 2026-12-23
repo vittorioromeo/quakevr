@@ -8,4 +8,7 @@ start 0 -288 25 90
 god
 give "Shotgun" main
 cmd vr_agarmor_test 25
-hint Join this game from your Quest or a second PC and look at both beasts there: every plate, the leather between them and the scrag's tail segments as on the host. Shoot a piece off on either side: it falls on both. Debug > Tests "Beast Armour Drawn Here" prints what each game draws.
+spawn "Shotgun" 60 40
+spawn "Shells" 60 60
+cvar vr_scenario_hint_time 30
+hint Host on the PC: Multiplayer > New Game first, then Test; the Quest joins after. Shoot a plate off the ogre: both of you see it fall.

@@ -17,8 +17,8 @@
 namespace qvr::aggrip
 {
 
-inline constexpr int numKinds = 6; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's
-                                   // death guard, 5 AD's crossbow knight: his own since unsharead)
+inline constexpr int numKinds = 7; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's
+                                   // death guard, 5 AD's crossbow knight: his own since unsharead, 6 the ogre)
 enum Hand : int
 {
     Main     = 0, // the weapon in its main (right) hand, relative to that hand
@@ -54,6 +54,8 @@ void frame(int owner, int kind, int mainSlot, int offSlot);
 void setPreview(int kind, int slot, int hand, const Offset& o);
 void clearPreview();
 void set(int kind, int slot, int hand, const Offset& o);
+// The entry the Grip Editor shows back to its default (vr_agrunt_grip_reset; its page's Reset This Page).
+void resetShown();
 // Every hand's entry of (kind, slot) back to its default (slot allWeapons: the kind's global ones).
 void resetEntries(int kind, int slot);
 // Kind `from`'s changes laid on kind `to` (its own dropped): an Every Weapon entry as its change from `from`'s default
@@ -64,6 +66,9 @@ void dumpText(za::String& out);
 // configVersion 202 (the defaults became his): the entries equal to their defaults dropped from vr_agrunt_grips, as
 // set() would; the text left as it is if any entry in it did not parse. Returns how many were dropped.
 int dropDefaultEqual();
+// configVersion 233: a kind's Every Weapon main grip saved as all zeros, where it ships another, dropped: what the Grip
+// Editor's sliders reset wrote until then (see frame). The other entries' text is kept as it is. Returns how many.
+int dropZeroed();
 // An offset as a rigid motion (yaw about z, then pitch about y (down), then roll about x) and back.
 [[nodiscard]] rigpose::Rigid toRigid(const Offset& o);
 [[nodiscard]] Offset         fromRigid(const rigpose::Rigid& r);
@@ -77,7 +82,7 @@ int dropDefaultEqual();
 // hand's turn; the caller adds the point). autoOffset: the same as entry (kind, slot, hand)'s offset (a weapon's own:
 // on top of its kind's All Weapons one), the Rig Studio's Seed from Hotspot; false: that kind not drawn yet.
 [[nodiscard]] bool           autoUsed(int kind, int slot, int hand);
-[[nodiscard]] rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen);
+[[nodiscard]] rigpose::Rigid autoGrip(int kind, int hand, int slot, const rigpose::Rigid& gripInFist, float handLen);
 [[nodiscard]] bool           autoOffset(int kind, int slot, int hand, Offset& out);
 
 void registerCommands();

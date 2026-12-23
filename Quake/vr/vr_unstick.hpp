@@ -6,7 +6,7 @@
 namespace qvr::unstick
 {
 
-// VR_Init: the vr_stuck_info command.
+// VR_ServerInit: the vr_stuck_info command.
 void init();
 
 } // namespace qvr::unstick

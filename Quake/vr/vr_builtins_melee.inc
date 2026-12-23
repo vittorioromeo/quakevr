@@ -914,12 +914,13 @@ void PF_carryangles()
     }
 }
 
-// vector(entity e, entity player, float hand, float lefthand, vector handangles, vector offset) carrygrip: as `player`'s
-// `hand` (cVR_MainHand or cVR_OffHand; lefthand: the left one) at `handangles` takes `e`, whose origin is at `offset` in
-// the hand (forward, right, up: where it was taken, as .carry_offset): its place in the hand by its Held Object Offsets'
-// grip (vr_grip.hpp): its turn with the hand kept (its angles set now) and its origin's place returned (.carry_offset).
-// asheld (optional) 1: no grip fit, the hand already on its drawn surface (vr_skewer.qc VR_Skewer_Take); 2: a force
-// grab's catch (a thing with a handle taken by it, however it flew in: grip::serverTake `caught`).
+// vector(entity e, entity player, float hand, float lefthand, vector handangles, vector offset) carrygrip: as
+// `player`'s `hand` (cVR_MainHand or cVR_OffHand; lefthand: the left one) at `handangles` takes `e`, whose origin is at
+// `offset` in the hand (forward, right, up: where it was taken, as .carry_offset): its place in the hand by its Held
+// Object Offsets' grip (vr_grip.hpp): its turn with the hand kept (its angles set now) and its origin's place returned
+// (.carry_offset). asheld (optional) 1: no grip fit, the hand already on its drawn surface (vr_skewer.qc
+// VR_Skewer_Take); 2: a force grab's catch (a thing with a handle taken by it, however it flew in: grip::serverTake
+// `caught`); 3: a piece torn off a body by the hand (`torn`: VR_FoeGrab_LimbRip).
 void PF_carrygrip()
 {
     const float*    o   = G_VECTOR(OFS_PARM5);
@@ -930,8 +931,9 @@ void PF_carrygrip()
                                            G_FLOAT(OFS_PARM3) != 0.f,
                                            G_VECTOR(OFS_PARM4),
                                            geom::vec(o),
-                                           how == 0.f || how == 2.f,
-                                           how == 2.f);
+                                           how != 1.f,
+                                           how == 2.f,
+                                           how == 3.f);
     float*          out = G_VECTOR(OFS_RETURN);
     out[0]              = v.x;
     out[1]              = v.y;

@@ -65,6 +65,7 @@ QVR_MODEL_ID(VrGrunt, "progs/vrgrunt.mdl") // the armed grunt: the grunt without
 QVR_MODEL_ID(VrEnforcer, "progs/vrenforcer.mdl") // the armed enforcer: the enforcer without its rifle (make_vrgrunt.py)
 QVR_MODEL_ID(VrKnight, "progs/vrknight.mdl") // the armed knight (vr_agknight): the knight without his sword (make_vrgrunt.py)
 QVR_MODEL_ID(VrHknight, "progs/vrhknight.mdl") // the armed death knight (vr_agdknight): the hell knight without his sword (make_vrgrunt.py)
+QVR_MODEL_ID(VrOgre, "progs/vrogre.mdl") // the armed ogre (vr_agogre): the ogre without his chainsaw and his launcher (make_vrgrunt.py)
 // clang-format on
 // AD's death guard and crossbow knight as armed knights (vr_agknight; QC vr_armedmon.qc rows 4 and 5): AD's models without
 // their weapons, their frames in the knight's order, made as they load (vr_monstermods.cpp VR_AdArmedModelFile; never a file)

@@ -44,6 +44,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import check_mdl_holes as cmh  # noqa: E402
+import ogre_stand  # noqa: E402
 from rig2png import Canvas  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
@@ -450,6 +451,10 @@ RIGS = {
                    # (the sword's weight was carried onto the left pad and the neck: long red spikes from the shoulder
                    # as the arms moved)
                    max_hops=3, weld_gun=False),
+    # the ogre (ogrearmed): made on id's own ogre.mdl, less what his hands hold, and its bones carried to the armed ogre's
+    # neutral stand (ogre_stand.py: his model's first nine frames are carried with them, make_vrgrunt.py)
+    'ogre': dict(ogre_stand.RIG, build='ogre', models=['vrogre'], skeleton=ogre_stand.SKELETON,
+                 drop=set(ogre_stand.GUN), carry=lambda bones: ogre_stand.neutral(bones)[1]),
     'grunt': dict(build='vrgrunt', models=['vrgrunt', 'soldier'], skeleton=GRUNT_SKELETON,
                   gun=list(range(463, 549))),  # soldier.mdl's gun (make_vrgrunt.py's list): the `weapon` bone
     'enforcer': dict(build='vrenforcer', models=['vrenforcer', 'enforcer'], skeleton=ENFORCER_SKELETON,
@@ -536,8 +541,9 @@ def seg_hits_tri(o, e, a, b, c):
 
 
 class Mesh:
-    def __init__(self, path):
+    def __init__(self, path, drop=()):
         tris, frames = cmh.read(path)
+        tris = [t for t in tris if not any(v in drop for v in t[1:])]  # (drop: a held weapon's vertices)
         self.tris = [t[1:] for t in tris]
         self.rest = frames[0]
         self.nv = len(self.rest)
@@ -1043,10 +1049,12 @@ def main():
         # Built on the armed model's mesh (no gun triangles: the gun's vertices are the weapon bone's), written for all
         # (--mesh <file>: the armed model's file elsewhere: AD's armed death guard and crossbow knight, dumped by the engine)
         meshArg = args[args.index('--mesh') + 1] if '--mesh' in args else None
-        mesh = Mesh(meshArg or os.path.join(ROOT, 'quakevr', 'progs', cfg['build'] + '.mdl'))
+        mesh = Mesh(meshArg or os.path.join(ROOT, 'quakevr', 'progs', cfg['build'] + '.mdl'), cfg.get('drop', ()))
         if not quiet:
             print('%s: %d vertices, %d triangles' % (cfg['build'], mesh.nv, len(mesh.tris)))
         bones, region, weights = build(mesh, cfg, quiet)
+        if cfg.get('carry'):
+            bones = cfg['carry'](bones)
         for name in cfg['models']:
             os.makedirs(os.path.join(ROOT, 'quakevr', 'rigs'), exist_ok=True)
             out = os.path.join(ROOT, 'quakevr', 'rigs', name + '.rig2.txt')

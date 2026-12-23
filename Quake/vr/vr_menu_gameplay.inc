@@ -244,6 +244,10 @@
         row(opt::vr_foegrab_necksnap_margin),
         row(opt::vr_foegrab_necksnap_neck),
         row(opt::vr_foegrab_necksnap_loose),
+        header("Tear Limbs Off"),
+        row(opt::vr_foegrab_rip),
+        open("Each Monster Group", pageIndex(pageMonsterParam<static_cast<int>(mgroups::Param::LimbRip)>))
+            .help("Which groups' limbs your hands can tear off: never, with a powerup, always (Combat > Monster Groups)."),
     };
 }
 
@@ -642,6 +646,7 @@ void armedGripsDragMode()
         row(opt::vr_agrunt_repl),
         row(opt::vr_agknight),
         row(opt::vr_agdknight),
+        row(opt::vr_agogre),
         row(opt::vr_agdknight_cast_cooldown),
         row(opt::vr_agknight_ranged_pickup),
         header("Weapon Variety (on top)"),

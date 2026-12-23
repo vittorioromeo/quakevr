@@ -50,6 +50,7 @@
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Chrono/Time.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Exp.hpp"
@@ -648,6 +649,100 @@ const GlowRayTable glowRays = []
     return r;
 }();
 
+// The grid's cells by their place, stored in blocks of 4 x 4 x 4: most of a map's box is rock or open sky, and every
+// block without a probe is the first one stored, whose cells are all GRID_FIRST (ad_tears: 27,910 of 300,495 blocks
+// hold its probes, 8 MB; a value for each of its 18.8 million cells took 72).
+class GridCells
+{
+public:
+    void reset(const int (&size)[3]) // every cell without a probe
+    {
+        za::SizeT total = 1;
+        for (int i = 0; i < 3; i++)
+        {
+            blocks_[i] = static_cast<za::SizeT>((size[i] + 3) / 4);
+            total *= blocks_[i];
+        }
+        blockAt_.clear();
+        blockAt_.resize(total, 0u);
+        values_.clear();
+        values_.resize(64, GRID_FIRST);
+    }
+    void release()
+    {
+        mem::release(blockAt_);
+        mem::release(values_);
+    }
+    // Where the cell's value is stored (values(); the cells of the blocks without a probe share theirs).
+    [[nodiscard]] za::SizeT slot(int x, int y, int z) const
+    {
+        return blockAt_[blockOf(x, y, z)] + within(x, y, z);
+    }
+    [[nodiscard]] unsigned at(int x, int y, int z) const
+    {
+        return values_[slot(x, y, z)];
+    }
+    // The eight cells from x, y, z up, x first (a spot's corners: in one block more often than not).
+    [[nodiscard]] za::Array<unsigned, 8> corners(int x, int y, int z) const
+    {
+        za::Array<unsigned, 8> out;
+        if ((x & 3) != 3 && (y & 3) != 3 && (z & 3) != 3)
+        {
+            const unsigned* v = &values_[slot(x, y, z)];
+            out               = {v[0], v[1], v[4], v[5], v[16], v[17], v[20], v[21]};
+        }
+        else
+        {
+            for (int c = 0; c < 8; c++)
+            {
+                out[static_cast<za::SizeT>(c)] = at(x + (c & 1), y + ((c >> 1) & 1), z + (c >> 2));
+            }
+        }
+        return out;
+    }
+    void set(int x, int y, int z, unsigned value)
+    {
+        za::U32& block = blockAt_[blockOf(x, y, z)];
+        if (block == 0u)
+        {
+            block = static_cast<za::U32>(values_.size());
+            values_.resize(values_.size() + 64, GRID_FIRST);
+        }
+        values_[block + within(x, y, z)] = value;
+    }
+    void addBits(za::SizeT slot, unsigned bits)
+    {
+        values_[slot] |= bits;
+    }
+    void shrink()
+    {
+        values_.shrinkToFit();
+    }
+    [[nodiscard]] const za::Vector<unsigned>& values() const // as stored: every probe's once, in no order
+    {
+        return values_;
+    }
+    [[nodiscard]] za::SizeT bytes() const
+    {
+        return mem::heldBytes(blockAt_) + mem::heldBytes(values_);
+    }
+
+private:
+    [[nodiscard]] za::SizeT blockOf(int x, int y, int z) const
+    {
+        return (static_cast<za::SizeT>(z >> 2) * blocks_[1] + static_cast<za::SizeT>(y >> 2)) * blocks_[0] +
+               static_cast<za::SizeT>(x >> 2);
+    }
+    [[nodiscard]] static za::SizeT within(int x, int y, int z)
+    {
+        return static_cast<za::SizeT>((z & 3) * 16 + (y & 3) * 4 + (x & 3));
+    }
+
+    za::SizeT            blocks_[3]{0, 0, 0};
+    za::Vector<za::U32>  blockAt_; // its first value in values_ (0: without a probe)
+    za::Vector<unsigned> values_;
+};
+
 struct Grid
 {
     const qmodel_t*       world{nullptr};
@@ -656,7 +751,7 @@ struct Grid
     float                 cell{48.f};        // what it was built with (doubled for a huge map)
     float                 cellSetting{48.f}; // vr_model_light_grid_cell when it was built
     int                   size[3]{0, 0, 0};
-    za::Vector<unsigned>  cells;
+    GridCells             cells;
     za::Vector<GridEntry> entries;
     za::SizeT             probes{0}, clearCells{0}, styledProbes{0};
     double                buildMs{0.0};
@@ -674,9 +769,44 @@ struct Grid
     {
         return (static_cast<za::SizeT>(z) * size[1] + y) * size[0] + x;
     }
+    [[nodiscard]] glm::ivec3 place(za::SizeT index) const // index's x, y, z
+    {
+        const za::SizeT row = index / static_cast<za::SizeT>(size[0]);
+        return {static_cast<int>(index % static_cast<za::SizeT>(size[0])),
+                static_cast<int>(row % static_cast<za::SizeT>(size[1])),
+                static_cast<int>(row / static_cast<za::SizeT>(size[1]))};
+    }
+    [[nodiscard]] unsigned cellAt(za::SizeT index) const
+    {
+        const glm::ivec3 c = place(index);
+        return cells.at(c.x, c.y, c.z);
+    }
+    [[nodiscard]] za::SizeT cellCount() const
+    {
+        return static_cast<za::SizeT>(size[0]) * static_cast<za::SizeT>(size[1]) * static_cast<za::SizeT>(size[2]);
+    }
+    [[nodiscard]] za::SizeT bytes() const
+    {
+        return cells.bytes() + mem::heldBytes(entries);
+    }
     [[nodiscard]] glm::vec3 point(int x, int y, int z) const
     {
         return origin + glm::vec3{x, y, z} * cell;
+    }
+    [[nodiscard]] glm::vec3 point(const glm::ivec3& c) const
+    {
+        return point(c.x, c.y, c.z);
+    }
+    void layer(int z, za::Vector<unsigned>& out) const // its cells' values (the file's order: x, then y)
+    {
+        out.clear();
+        for (int y = 0; y < size[1]; y++)
+        {
+            for (int x = 0; x < size[0]; x++)
+            {
+                out.pushBack(cells.at(x, y, z));
+            }
+        }
     }
 };
 
@@ -977,12 +1107,13 @@ int gridProbeStyles(const qmodel_t* world, const glm::vec3& p, za::Vector<GridEn
     return numStyles;
 }
 
-void gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& out, unsigned& cellValue)
+// Its entries added to `out`; its cell's value.
+[[nodiscard]] unsigned gridProbe(const glm::vec3& p, int x, int y, int z, za::Vector<GridEntry>& out)
 {
     const unsigned first   = static_cast<unsigned>(out.size());
     int            entries = gridProbeStyles(cl.worldmodel, p, out);
     gridGlow(p, x, y, z, out, entries);
-    cellValue = first | (static_cast<unsigned>(entries - 1) << GRID_COUNT_SHIFT);
+    return first | (static_cast<unsigned>(entries - 1) << GRID_COUNT_SHIFT);
 }
 
 // The file's key: all that gridProbe reads that can change without the planes changing (the lightmaps, their styles),
@@ -1029,7 +1160,7 @@ void gridFinish(double start)
     {
         n = 0;
     }
-    for (const unsigned cell : grid.cells)
+    for (const unsigned cell : grid.cells.values())
     {
         if ((cell & GRID_FIRST) != GRID_FIRST)
         {
@@ -1055,7 +1186,7 @@ void gridFinish(double start)
                 grid.cell,
                 static_cast<za::SizeT>(grid.probes),
                 static_cast<za::SizeT>(grid.entries.size()),
-                static_cast<double>(grid.cells.size() * sizeof(unsigned) + grid.entries.size() * sizeof(GridEntry)) / 1048576.0,
+                static_cast<double>(grid.bytes()) / 1048576.0,
                 grid.buildMs);
 }
 
@@ -1071,29 +1202,75 @@ void gridFinish(double start)
 
 void gridRelightClear();
 
+// The grid's file (its cells' values a layer at a time, then its entries) read straight into it.
+[[nodiscard]] bool gridTake(diskcache::Source& from, unsigned cells, unsigned entries)
+{
+    if (cells != grid.cellCount() ||
+        from.left() != za::SizeT{cells} * sizeof(unsigned) + za::SizeT{entries} * sizeof(GridEntry))
+    {
+        return false;
+    }
+    grid.cells.reset(grid.size);
+    za::Vector<unsigned> layer;
+    layer.resize(static_cast<za::SizeT>(grid.size[0]) * static_cast<za::SizeT>(grid.size[1]));
+    for (int z = 0; z < grid.size[2]; z++)
+    {
+        if (!from.read(layer.data(), layer.size() * sizeof(unsigned)))
+        {
+            return false;
+        }
+        const unsigned* value = layer.data();
+        for (int y = 0; y < grid.size[1]; y++)
+        {
+            for (int x = 0; x < grid.size[0]; x++, value++)
+            {
+                if (*value != GRID_FIRST)
+                {
+                    grid.cells.set(x, y, z, *value);
+                }
+            }
+        }
+    }
+    grid.cells.shrink();
+    mem::release(grid.entries);
+    grid.entries.reserve(entries);
+    grid.entries.unsafeSetSize(entries); // (filled by the read)
+    return from.read(grid.entries.data(), za::SizeT{entries} * sizeof(GridEntry));
+}
+
+// What it holds, hashed as the file has it (vr_model_light_grid_info, the test).
+[[nodiscard]] unsigned long long gridHash()
+{
+    diskcache::WideHash  cells{diskcache::fnvStart};
+    za::Vector<unsigned> layer;
+    for (int z = 0; z < grid.size[2]; z++)
+    {
+        grid.layer(z, layer);
+        cells.add(layer.data(), layer.size() * sizeof(unsigned));
+    }
+    return diskcache::wideHash(cells.value(), grid.entries.data(), grid.entries.size() * sizeof(GridEntry));
+}
+
 // The grid of the current map: built when it loads, on the job threads (there are no rays left to trace after this).
 void gridBuild()
 {
     gridRelightClear(); // (modellight: its jobs read the grid's lattice; the new grid reads the samples as they are)
     const double start = Sys_DoubleTime();
-    // The last build's, kept aside: the same map loaded again (a restart, a level change back) reuses them below when its
-    // key (the disk cache's: the lightmaps, the planes, the settings) is the same (archive/ROUND24.md, "Tracy session 11-07").
-    za::Vector<unsigned>  lastCells;
-    za::Vector<GridEntry> lastEntries;
-    lastCells.swap(grid.cells);
-    lastEntries.swap(grid.entries);
+    // The last build's cells and entries stay for now: the same map loaded again (a restart, a level change back) has
+    // them already when its key (the disk cache's: the lightmaps, the planes, the settings) is the same
+    // (archive/ROUND24.md, "Tracy session 11-07"); let go before anything is read or built for another.
     const unsigned long long lastKey = grid.builtKey;
     grid.builtKey                    = 0ull;
-    grid.cells.clear();
-    grid.entries.clear();
-    grid.world      = cl.worldmodel;
-    grid.generation = worldGeneration();
+    grid.world                       = cl.worldmodel;
+    grid.generation                  = worldGeneration();
     grid.probes = grid.clearCells = grid.styledProbes = 0;
     grid.size[0] = grid.size[1] = grid.size[2] = 0;
     grid.nearWeight                            = gridNearSetting();
     grid.cellSetting                           = gridCellSetting();
     if (!cl.worldmodel || !cl.worldmodel->lightdata)
     {
+        grid.cells.release();
+        mem::release(grid.entries);
         return;
     }
 
@@ -1102,16 +1279,13 @@ void gridBuild()
     grid.cell                = grid.cellSetting;
     for (;;)
     {
-        za::SizeT total = 1;
         for (int i = 0; i < 3; i++)
         {
             grid.origin[i] = glm::floor(cl.worldmodel->mins[i] / grid.cell) * grid.cell - GRID_OFF;
             grid.size[i]   = static_cast<int>((cl.worldmodel->maxs[i] - grid.origin[i]) / grid.cell) + 2;
-            total *= static_cast<za::SizeT>(grid.size[i]);
         }
-        if (total <= GRID_MAX_CELLS)
+        if (grid.cellCount() <= GRID_MAX_CELLS)
         {
-            grid.cells.resize(total, GRID_FIRST);
             break;
         }
         grid.cell *= 2.f;
@@ -1121,58 +1295,65 @@ void gridBuild()
 
     // A big map's grid, kept from an earlier load (always: its switch vr_model_light_grid_cache retired 2026-11-11).
     const unsigned long long cacheKey = gridCacheKey();
-    if (cacheKey != 0ull && cacheKey == lastKey && lastCells.size() == grid.cells.size())
+    if (cacheKey != 0ull && cacheKey == lastKey) // (the grid's sizes are in the key)
     {
-        grid.cells.swap(lastCells);
-        grid.entries.swap(lastEntries);
         grid.builtKey = cacheKey;
         gridFinish(start);
         return;
     }
-    const za::String cacheBuild = diskcache::buildOf(&GRID_CACHE_VERSION, 1);
-    za::Vector<char> cached;
+    grid.cells.release();
+    mem::release(grid.entries);
+    const za::String cacheBuild  = diskcache::buildOf(&GRID_CACHE_VERSION, 1);
     unsigned         cachedCells = 0u, cachedEntries = 0u;
     const bool       hit = !gridBuildNoCache &&
-                           diskcache::read(diskcache::Product::LightGrid,
-                                           cacheBuild.cStr(),
-                                           cacheKey,
-                                           "mlg",
-                                           "QMLG",
-                                           cachedCells,
-                                           cachedEntries,
-                                           cached,
-                                           "(the model light grid)") &&
-                           cachedCells == grid.cells.size() &&
-                           cached.size() == cachedCells * sizeof(unsigned) + cachedEntries * sizeof(GridEntry);
+                           diskcache::readPieces(diskcache::Product::LightGrid,
+                                                 cacheBuild.cStr(),
+                                                 cacheKey,
+                                                 "mlg",
+                                                 "QMLG",
+                                                 cachedCells,
+                                                 cachedEntries,
+                                                 [&cachedCells, &cachedEntries](diskcache::Source& from)
+    { return gridTake(from, cachedCells, cachedEntries); },
+                                           "(the model light grid)");
     if (hit)
     {
-        ZA_MEMCPY(grid.cells.data(), cached.data(), cachedCells * sizeof(unsigned));
-        grid.entries.resize(cachedEntries, GridEntry{});
-        ZA_MEMCPY(grid.entries.data(), cached.data() + cachedCells * sizeof(unsigned), cachedEntries * sizeof(GridEntry));
         grid.builtKey = cacheKey;
         gridFinish(start);
         return;
     }
+    grid.cells.reset(grid.size);
+    mem::release(grid.entries); // (a damaged file's)
 
     // The probes, a layer at a time; each layer's entries are its own until they are all in one list.
     // A row (of x) a chunk: a layer a chunk left the main thread waiting seconds for the last few (a big map's dozens
     // of layers, uneven), its loading panel still (flatloadbar); the entries merged in the same order, the same grid.
-    const int                         layers    = grid.size[2];
-    const int                         rowsY     = grid.size[1];
-    const int                         probeRows = layers * rowsY;
-    za::Vector<za::Vector<GridEntry>> rowEntries(static_cast<za::SizeT>(probeRows));
+    struct RowProbe
+    {
+        int      x;
+        unsigned cell; // its first entry counted from the row's
+    };
+    struct Row
+    {
+        za::Vector<GridEntry> entries;
+        za::Vector<RowProbe>  probes;
+    };
+    const int       layers    = grid.size[2];
+    const int       rowsY     = grid.size[1];
+    const int       probeRows = layers * rowsY;
+    za::Vector<Row> rows(static_cast<za::SizeT>(probeRows));
     za::Atomic<int> rowsDone{0};   // (the loading panel's count: drawn by the main thread as it ends one)
     int             mainRows  = 0; // (those the main thread made: developer 1)
     const int       totalRows = probeRows + za::max(layers - 1, 0) * za::max(rowsY - 1, 0); // (both passes)
     jobs::parallelFor(gridProbesSite,
                       static_cast<za::SizeT>(probeRows),
                       1,
-                      [&rowEntries, &rowsDone, &mainRows, totalRows, rowsY](za::SizeT r0, za::SizeT r1)
+                      [&rows, &rowsDone, &mainRows, totalRows, rowsY](za::SizeT r0, za::SizeT r1)
     {
         for (int r = static_cast<int>(r0); r < static_cast<int>(r1); r++)
         {
-            za::Vector<GridEntry>& out = rowEntries[r];
-            const int              z   = r / rowsY;
+            Row&      row = rows[static_cast<za::SizeT>(r)];
+            const int z   = r / rowsY;
             {
                 const int y = r % rowsY;
                 for (int x = 0; x < grid.size[0]; x++)
@@ -1190,45 +1371,44 @@ void gridBuild()
                     trace(cl.worldmodel, cl.worldmodel->nodes, DOWN, p, p + DOWN * GRID_AIR, below);
                     if (below.kind == HitKind::Surface || below.kind == HitKind::Lava)
                     {
-                        gridProbe(p, x, y, z, out, grid.cells[grid.index(x, y, z)]);
+                        row.probes.pushBack(RowProbe{x, gridProbe(p, x, y, z, row.entries)});
                     }
                 }
-                const int rows = rowsDone.fetchAddRelaxed(1) + 1;
+                const int done = rowsDone.fetchAddRelaxed(1) + 1;
                 if (VR_OnMainThread())
                 {
                     mainRows++;
-                    VR_LoadCount(rows, totalRows);
+                    VR_LoadCount(done, totalRows);
                 }
             }
         }
     });
     const double probesDone   = Sys_DoubleTime();
     za::SizeT    totalEntries = 0;
-    for (const za::Vector<GridEntry>& row : rowEntries)
+    for (const Row& row : rows)
     {
-        totalEntries += row.size();
+        totalEntries += row.entries.size();
     }
     grid.entries.reserve(totalEntries);
     for (int r = 0; r < probeRows; r++)
     {
+        Row&           row  = rows[static_cast<za::SizeT>(r)];
         const unsigned base = static_cast<unsigned>(grid.entries.size());
-        for (const GridEntry& entry : rowEntries[r])
+        for (const GridEntry& entry : row.entries)
         {
             grid.entries.pushBack(entry);
         }
-        const int z = r / rowsY, y = r % rowsY;
-        for (int x = 0; x < grid.size[0]; x++)
+        for (const RowProbe& probe : row.probes)
         {
-            unsigned& cell = grid.cells[grid.index(x, y, z)];
-            if ((cell & GRID_FIRST) != GRID_FIRST)
-            {
-                cell += base;
-            }
+            grid.cells.set(probe.x, r % rowsY, r / rowsY, probe.cell + base);
         }
+        mem::release(row.entries); // (as it goes: the entries aren't in memory twice)
+        mem::release(row.probes);
     }
+    grid.cells.shrink();
 
     // The cells with nothing in them: all eight corners probes, and the long diagonals clear.
-    za::Vector<unsigned char> clear(grid.cells.size(), static_cast<unsigned char>(0));
+    za::Vector<unsigned char> clear(grid.cells.values().size(), static_cast<unsigned char>(0)); // [slot]
     const int                 clearY = za::max(rowsY - 1, 0); // (a row a chunk, as the probes)
     jobs::parallelFor(gridClearSite,
                       static_cast<za::SizeT>(za::max(layers - 1, 0) * clearY),
@@ -1245,8 +1425,11 @@ void gridBuild()
                     bool open = true;
                     for (int c = 0; c < 8 && open; c++)
                     {
-                        open = (grid.cells[grid.index(x + (c & 1), y + ((c >> 1) & 1), z + (c >> 2))] & GRID_FIRST) !=
-                               GRID_FIRST;
+                        open = (grid.cells.at(x + (c & 1), y + ((c >> 1) & 1), z + (c >> 2)) & GRID_FIRST) != GRID_FIRST;
+                    }
+                    if (!open)
+                    {
+                        continue; // (its slot may be the empty blocks', which every row's share)
                     }
                     for (int c = 0; c < 4 && open; c++)
                     {
@@ -1254,12 +1437,12 @@ void gridBuild()
                         const glm::vec3 b = grid.point(x + 1 - (c & 1), y + 1 - (c >> 1), z + 1);
                         open              = worldtrace::line(a, b) >= 1.f;
                     }
-                    clear[grid.index(x, y, z)] = open ? 1 : 0;
+                    clear[grid.cells.slot(x, y, z)] = open ? 1 : 0;
                 }
-                const int rows = rowsDone.fetchAddRelaxed(1) + 1;
+                const int done = rowsDone.fetchAddRelaxed(1) + 1;
                 if (VR_OnMainThread())
                 {
-                    VR_LoadCount(rows, totalRows);
+                    VR_LoadCount(done, totalRows);
                 }
             }
         }
@@ -1273,24 +1456,30 @@ void gridBuild()
     {
         if (clear[i])
         {
-            grid.cells[i] |= GRID_CLEAR;
+            grid.cells.addBits(i, GRID_CLEAR);
         }
     }
 
-    const za::SizeT cellBytes  = grid.cells.size() * sizeof(unsigned);
     const za::SizeT entryBytes = grid.entries.size() * sizeof(GridEntry);
     if (!gridBuildNoCache && (Sys_DoubleTime() - start >= GRID_CACHE_SECONDS || writeEveryGrid))
     {
-        za::Vector<char> bytes;
+        za::Vector<char>     bytes;
+        za::Vector<unsigned> layer;
+        const za::SizeT      layerBytes = static_cast<za::SizeT>(grid.size[0]) * grid.size[1] * sizeof(unsigned);
+        const za::SizeT      cellBytes  = grid.cellCount() * sizeof(unsigned);
         bytes.resize(cellBytes + entryBytes);
-        ZA_MEMCPY(bytes.data(), grid.cells.data(), cellBytes);
+        for (int z = 0; z < grid.size[2]; z++)
+        {
+            grid.layer(z, layer);
+            ZA_MEMCPY(bytes.data() + static_cast<za::SizeT>(z) * layerBytes, layer.data(), layerBytes);
+        }
         ZA_MEMCPY(bytes.data() + cellBytes, grid.entries.data(), entryBytes);
         diskcache::write(diskcache::Product::LightGrid,
                          cacheBuild.cStr(),
                          cacheKey,
                          "mlg",
                          "QMLG",
-                         static_cast<unsigned>(grid.cells.size()),
+                         static_cast<unsigned>(grid.cellCount()),
                          static_cast<unsigned>(grid.entries.size()),
                          bytes.data(),
                          bytes.size());
@@ -1334,12 +1523,12 @@ struct GridRelight
     za::SizeT                         expanded{0};     // ... those made into `work` so far
     double                            surfacesAt{0.0}; // ... the latest one's change (realtime)
     za::Vector<za::U32>               carry;           // probe cells of an interrupted round, in the next one
-    za::Vector<za::U8>                marked;          // per grid cell: in `work` (the round being made)
-    za::Vector<za::U32>               work;            // the round's probe cells
-    za::Vector<za::Vector<GridEntry>> results;         // ... each one's styles' entries (the pool's)
-    bool                              ready{false};    // the round made: its probes gathered
-    double                            roundAt{0.0};    // ... its surfaces' latest change
-    za::SizeT                         handed{0};       // ... those handed over
+    za::Vector<za::U8>                marked;  // per cell stored (GridCells::slot): in `work` (the round being made)
+    za::Vector<za::U32>               work;    // the round's probe cells
+    za::Vector<za::Vector<GridEntry>> results; // ... each one's styles' entries (the pool's)
+    bool                              ready{false}; // the round made: its probes gathered
+    double                            roundAt{0.0}; // ... its surfaces' latest change
+    za::SizeT                         handed{0};    // ... those handed over
     za::Atomic<int>                   next{0}, stop{0};
     za::Vector<jobs::Future<double>>  running;
     // The world the jobs on the pool read (modellight2): captured at their post, never cl.worldmodel (the pool's jobs
@@ -1375,15 +1564,9 @@ double gridRelightWork(double ms, int posted)
         {
             break;
         }
-        const za::U32 cell = relight.work[static_cast<za::SizeT>(i)];
-        const za::U32 sx   = static_cast<za::U32>(grid.size[0]);
-        const za::U32 sxy  = sx * static_cast<za::U32>(grid.size[1]);
-        auto&         out  = relight.results[static_cast<za::SizeT>(i)];
-        const int     x    = static_cast<int>(cell % sx);
-        const int     y    = static_cast<int>((cell % sxy) / sx);
-        const int     z    = static_cast<int>(cell / sxy);
+        auto& out = relight.results[static_cast<za::SizeT>(i)];
         out.clear();
-        (void)gridProbeStyles(relight.world, grid.point(x, y, z), out);
+        (void)gridProbeStyles(relight.world, grid.point(grid.place(relight.work[static_cast<za::SizeT>(i)])), out);
         if (Sys_DoubleTime() >= until)
         {
             break;
@@ -1396,21 +1579,26 @@ double gridRelightWork(double ms, int posted)
 bool gridRelightExpand(double until)
 {
     GridRelight& g = relight;
-    if (g.marked.size() != grid.cells.size())
+    if (g.marked.size() != grid.cells.values().size())
     {
-        g.marked.assign(grid.cells.size(), 0);
+        g.marked.assign(grid.cells.values().size(), 0);
     }
-    const auto add = [](za::U32 c)
+    const auto slotOf = [](za::U32 c)
     {
-        if (!relight.marked[c])
+        const glm::ivec3 at = grid.place(c);
+        return grid.cells.slot(at.x, at.y, at.z);
+    };
+    const auto add = [](za::U32 c, za::SizeT slot)
+    {
+        if (!relight.marked[slot])
         {
-            relight.marked[c] = 1;
+            relight.marked[slot] = 1;
             relight.work.pushBack(c);
         }
     };
     for (const za::U32 c : g.carry)
     {
-        add(c);
+        add(c, slotOf(c));
     }
     g.carry.clear();
     const float reach = za::clamp(vr_model_light_grid_relight_reach.value, 0.f, RAY_LENGTH);
@@ -1435,11 +1623,11 @@ bool gridRelightExpand(double until)
             {
                 for (int x = lo[0]; x <= hi[0]; x++)
                 {
-                    const za::SizeT c = grid.index(x, y, z);
-                    if ((grid.cells[c] & GRID_FIRST) != GRID_FIRST && !g.marked[c] &&
+                    const za::SizeT slot = grid.cells.slot(x, y, z);
+                    if ((grid.cells.values()[slot] & GRID_FIRST) != GRID_FIRST && !g.marked[slot] &&
                         glm::dot(n, grid.point(x, y, z)) - dist > 0.f)
                     {
-                        add(static_cast<za::U32>(c));
+                        add(static_cast<za::U32>(grid.index(x, y, z)), slot);
                     }
                 }
             }
@@ -1451,7 +1639,7 @@ bool gridRelightExpand(double until)
     }
     for (const za::U32 c : g.work)
     {
-        g.marked[c] = 0;
+        g.marked[slotOf(c)] = 0;
     }
     // (nearest the view first: what is in sight follows first; the order changes when, never what)
     const glm::vec3 view = geom::vec(r_refdef.vieworg);
@@ -1459,11 +1647,8 @@ bool gridRelightExpand(double until)
                   g.work.end(),
                   [&view](za::U32 a, za::U32 b)
     {
-        const za::U32 sx  = static_cast<za::U32>(grid.size[0]);
-        const za::U32 sxy = sx * static_cast<za::U32>(grid.size[1]);
-        const auto    at  = [&](za::U32 c)
-        { return grid.point(static_cast<int>(c % sx), static_cast<int>((c % sxy) / sx), static_cast<int>(c / sxy)); };
-        const float da = glm::distance(at(a), view), db = glm::distance(at(b), view);
+        const float da = glm::distance(grid.point(grid.place(a)), view),
+                    db = glm::distance(grid.point(grid.place(b)), view);
         return da < db || (da == db && a < b);
     });
     g.results.clear();
@@ -1485,7 +1670,7 @@ bool gridRelightExpand(double until)
 void gridRelightHandOver(za::U32 cell, const za::Vector<GridEntry>& styles)
 {
     GridRelight&     g     = relight;
-    const unsigned   value = grid.cells[cell];
+    const unsigned   value = grid.cellAt(cell);
     const unsigned   first = value & GRID_FIRST;
     const unsigned   count = ((value >> GRID_COUNT_SHIFT) & GRID_COUNT_MASK) + 1u;
     const GridEntry* e     = &grid.entries[first];
@@ -1546,7 +1731,8 @@ void gridRelightHandOver(za::U32 cell, const za::Vector<GridEntry>& styles)
         const GridEntry glow = grid.entries[first + k]; // (a copy: the list may have moved)
         grid.entries.pushBack(glow);
     }
-    grid.cells[cell] = (value & GRID_CLEAR) | static_cast<unsigned>(at) | ((total - 1u) << GRID_COUNT_SHIFT);
+    const glm::ivec3 c = grid.place(cell);
+    grid.cells.set(c.x, c.y, c.z, (value & GRID_CLEAR) | static_cast<unsigned>(at) | ((total - 1u) << GRID_COUNT_SHIFT));
     g.fades.erase(cell);
     g.stats.changed++;
     g.revision++;
@@ -1621,7 +1807,7 @@ void gridRelightFades()
     for (auto& [cell, f] : g.fades)
     {
         const double t = fade > 0.0 ? za::clamp((realtime - f.start) / fade, 0.0, 1.0) : 1.0;
-        GridEntry*   e = &grid.entries[grid.cells[cell] & GRID_FIRST];
+        GridEntry*   e = &grid.entries[grid.cellAt(cell) & GRID_FIRST];
         const float  a = static_cast<float>(t);
         for (za::SizeT k = 0; k < f.to.size(); k++)
         {
@@ -1668,9 +1854,9 @@ struct GridSpot
         return ((c & 1) ? across.x : 1.f - across.x) * (((c >> 1) & 1) ? across.y : 1.f - across.y) *
                ((c >> 2) ? across.z : 1.f - across.z);
     }
-    [[nodiscard]] za::SizeT corner(int c) const
+    [[nodiscard]] za::Array<unsigned, 8> corners() const // their cells' values
     {
-        return grid.index(x + (c & 1), y + ((c >> 1) & 1), z + (c >> 2));
+        return grid.cells.corners(x, y, z);
     }
 };
 
@@ -1688,14 +1874,15 @@ struct GridSpot
 // Which of the cell's corners `p` sees: all in a clear cell; else a line to each (its light through the wall left out).
 [[nodiscard]] unsigned gridSeen(const GridSpot& s, const glm::vec3& p)
 {
-    if (grid.cells[s.corner(0)] & GRID_CLEAR)
+    const za::Array<unsigned, 8> cells = s.corners();
+    if (cells[0] & GRID_CLEAR)
     {
         return 255u;
     }
     unsigned seen = 0u;
     for (int c = 0; c < 8; c++)
     {
-        if (s.weight(c) > 0.f && (grid.cells[s.corner(c)] & GRID_FIRST) != GRID_FIRST &&
+        if (s.weight(c) > 0.f && (cells[static_cast<za::SizeT>(c)] & GRID_FIRST) != GRID_FIRST &&
             worldtrace::line(p, grid.point(s.x + (c & 1), s.y + ((c >> 1) & 1), s.z + (c >> 2))) >= 1.f)
         {
             seen |= 1u << c;
@@ -1721,12 +1908,13 @@ struct GridSpot
     {
         *styled = false;
     }
-    out         = GridRead{};
-    float total = 0.f;
+    out                                = GridRead{};
+    float                        total = 0.f;
+    const za::Array<unsigned, 8> cells = s.corners();
     for (int c = 0; c < 8; c++)
     {
         const float    w    = s.weight(c);
-        const unsigned cell = grid.cells[s.corner(c)];
+        const unsigned cell = cells[static_cast<za::SizeT>(c)];
         if (w <= 0.f || !(seen & (1u << c)) || (cell & GRID_FIRST) == GRID_FIRST)
         {
             continue;
@@ -1769,9 +1957,10 @@ struct GridSpot
 // Whether the light of the corners seen moves with a light style.
 [[nodiscard]] bool gridStyled(const GridSpot& s, unsigned seen)
 {
+    const za::Array<unsigned, 8> cells = s.corners();
     for (int c = 0; c < 8; c++)
     {
-        const unsigned cell = grid.cells[s.corner(c)];
+        const unsigned cell = cells[static_cast<za::SizeT>(c)];
         if (!(seen & (1u << c)) || (cell & GRID_FIRST) == GRID_FIRST)
         {
             continue;
@@ -1966,8 +2155,8 @@ void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
         else
         {
             const GridSpot  spot     = gridSpot(p);
-            const za::SizeT cell     = spot.corner(0);
-            const bool      clear    = (grid.cells[cell] & GRID_CLEAR) != 0u;
+            const za::SizeT cell     = grid.index(spot.x, spot.y, spot.z);
+            const bool      clear    = (grid.cells.at(spot.x, spot.y, spot.z) & GRID_CLEAR) != 0u;
             const bool      sameCell = c.valid && cell == c.cell;
             unsigned        seen     = c.seen;
             if (!sameCell || (!clear && glm::distance(p, c.seenAt) > GRID_MASK_MOVE))
@@ -1985,7 +2174,7 @@ void gridAdvance(const entity_t* e, GridCached& c, bool mayCheck)
                 // A step in what is read: from one set of corners to another. A step into another clear cell is none:
                 // the two cells share the corners that count there.
                 const bool  stepped  = c.valid && !teleported &&
-                                       (sameCell ? seen != c.seen : !(clear && (grid.cells[c.cell] & GRID_CLEAR)));
+                                       (sameCell ? seen != c.seen : !(clear && (grid.cellAt(c.cell) & GRID_CLEAR)));
                 const float settings = lighting::ambientFloor() * 4096.f + vr_model_ambient_contrast.value * 16.f +
                                        lighting::lightContrast() + lighting::capKey() * 65536.f;
                 if (!c.valid || settings != c.settings || ZA_MEMCMP(&read, &c.read, sizeof(GridRead)) != 0)
@@ -2138,8 +2327,7 @@ constexpr float GRID_SHOW_MODEL = 768.f; // or the nearest within this
 [[nodiscard]] bool gridProbeColour(int x, int y, int z, glm::vec4& out)
 {
     GridRead read;
-    if ((grid.cells[grid.index(x, y, z)] & GRID_FIRST) == GRID_FIRST ||
-        !gridRead(GridSpot{x, y, z, glm::vec3{0.f}}, 1u, read, false))
+    if ((grid.cells.at(x, y, z) & GRID_FIRST) == GRID_FIRST || !gridRead(GridSpot{x, y, z, glm::vec3{0.f}}, 1u, read, false))
     {
         return false;
     }
@@ -2218,7 +2406,7 @@ void gridShowModelProbes(const entity_t* e)
     {
         const int x = spot.x + (c & 1), y = spot.y + ((c >> 1) & 1), z = spot.z + (c >> 2);
         glm::vec4 colour;
-        if ((grid.cells[grid.index(x, y, z)] & GRID_FIRST) == GRID_FIRST)
+        if ((grid.cells.at(x, y, z) & GRID_FIRST) == GRID_FIRST)
         {
             continue;
         }
@@ -2258,18 +2446,14 @@ void gridInfo_f()
                static_cast<za::SizeT>(grid.probes),
                static_cast<za::SizeT>(grid.styledProbes),
                static_cast<za::SizeT>(grid.clearCells),
-               static_cast<double>(grid.cells.size() * sizeof(unsigned) + grid.entries.size() * sizeof(GridEntry)) / 1048576.0,
+               static_cast<double>(grid.bytes()) / 1048576.0,
                grid.buildMs);
     Con_Printf("model light grid: lit liquids in reach of %zu probes (lava), %zu (slime), %zu (teleporter); %zu entries\n",
                static_cast<za::SizeT>(grid.glowProbes[0]),
                static_cast<za::SizeT>(grid.glowProbes[1]),
                static_cast<za::SizeT>(grid.glowProbes[2]),
                static_cast<za::SizeT>(grid.entries.size()));
-    {
-        unsigned long long h = diskcache::wideHash(diskcache::fnvStart, grid.cells.data(), grid.cells.size() * sizeof(unsigned));
-        h = diskcache::wideHash(h, grid.entries.data(), grid.entries.size() * sizeof(GridEntry));
-        Con_Printf("model light grid: contents hash %016llx (key %016llx)\n", h, grid.builtKey);
-    }
+    Con_Printf("model light grid: contents hash %016llx (key %016llx)\n", gridHash(), grid.builtKey);
     for (const auto& [tx, colour] : grid.glowColours)
     {
         Con_Printf("model light grid: liquid %s lights %.0f %.0f %.0f\n",
@@ -2287,11 +2471,12 @@ void gridInfo_f()
         GridRead        read;
         if (gridRead(spot, seen, read, false))
         {
-            glm::vec3 baked{0.f};
-            float     total = 0.f;
+            glm::vec3                    baked{0.f};
+            float                        total = 0.f;
+            const za::Array<unsigned, 8> cells = spot.corners();
             for (int c = 0; c < 8; c++)
             {
-                const unsigned cell = grid.cells[spot.corner(c)];
+                const unsigned cell = cells[static_cast<za::SizeT>(c)];
                 if (!(seen & (1u << c)) || (cell & GRID_FIRST) == GRID_FIRST || spot.weight(c) <= 0.f)
                 {
                     continue;
@@ -2374,7 +2559,7 @@ void gridInfo_f()
                 {
                     const glm::vec3 p = grid.point(x, y, z);
                     GridRead        read;
-                    if ((grid.cells[grid.index(x, y, z)] & GRID_FIRST) == GRID_FIRST ||
+                    if ((grid.cells.at(x, y, z) & GRID_FIRST) == GRID_FIRST ||
                         worldtrace::line(p, p - glm::vec3{0.f, 0.f, OVER_FLOOR}) >= 1.f ||
                         !gridRead(GridSpot{x, y, z, glm::vec3{0.f}}, 1u, read, false))
                     {
@@ -2410,7 +2595,7 @@ void gridInfo_f()
         {
             for (int x = 0; x + 1 < grid.size[0]; x++)
             {
-                if (grid.cells[grid.index(x, y, z)] & GRID_CLEAR)
+                if (grid.cells.at(x, y, z) & GRID_CLEAR)
                 {
                     continue;
                 }
@@ -2484,9 +2669,9 @@ void gridInfo_f()
 
     // Light styles: the first probe with an animated style that gives it some light, as it is read now (run it a few
     // frames apart to see it move).
-    for (za::SizeT i = 0; i < grid.cells.size(); i++)
+    for (za::SizeT i = 0; i < grid.cellCount(); i++)
     {
-        const unsigned   cell  = grid.cells[i];
+        const unsigned   cell  = grid.cellAt(i);
         const GridEntry* entry = (cell & GRID_FIRST) != GRID_FIRST ? &grid.entries[cell & GRID_FIRST] : nullptr;
         if (entry && ((cell >> GRID_COUNT_SHIFT) & GRID_COUNT_MASK) != 0u && !(entry[1].style & GRID_GLOW) &&
             entry[1].level[0] >= 16.f * GRID_FIXED && d_lightstylevalue[entry[1].style] != 0)
@@ -2924,11 +3109,6 @@ void gridTest_f()
         tally.verdict("light grid test");
         return;
     }
-    const auto gridHash = []
-    {
-        unsigned long long h = diskcache::fnv(diskcache::fnvStart, grid.cells.data(), grid.cells.size() * sizeof(unsigned));
-        return diskcache::fnv(h, grid.entries.data(), grid.entries.size() * sizeof(GridEntry));
-    };
     Con_Printf("light grid test: %s, %zu probes, %zu entries, %zu lava, %zu slime, %zu teleporter\n",
                cl.worldmodel->name,
                static_cast<za::SizeT>(grid.probes),
@@ -3133,7 +3313,7 @@ void gridTest_f()
             {
                 for (int x = 0; x + 1 < grid.size[0] && counted < 4000; x++)
                 {
-                    const unsigned cell = grid.cells[grid.index(x, y, z)];
+                    const unsigned cell = grid.cells.at(x, y, z);
                     if ((cell & GRID_FIRST) == GRID_FIRST)
                     {
                         continue;
@@ -3444,19 +3624,21 @@ ambient::GridRelightCheck ambient::gridRelightVerify()
     {
         return out;
     }
-    const za::Vector<unsigned>  cells   = grid.cells;
+    const GridCells             cells   = grid.cells;
     const za::Vector<GridEntry> entries = grid.entries;
-    gridBuildNoCache                    = true;
+    const glm::ivec3            size{grid.size[0], grid.size[1], grid.size[2]};
+    gridBuildNoCache = true;
     gridBuild();
     gridBuildNoCache = false;
-    if (grid.cells.size() != cells.size())
+    if (size != glm::ivec3{grid.size[0], grid.size[1], grid.size[2]})
     {
         return out;
     }
     out.ok = true;
-    for (za::SizeT i = 0; i < cells.size(); i++)
+    for (za::SizeT i = 0; i < grid.cellCount(); i++)
     {
-        const unsigned a = cells[i], b = grid.cells[i];
+        const glm::ivec3 at = grid.place(i);
+        const unsigned   a = cells.at(at.x, at.y, at.z), b = grid.cells.at(at.x, at.y, at.z);
         if ((a & GRID_FIRST) == GRID_FIRST || (b & GRID_FIRST) == GRID_FIRST)
         {
             continue;
@@ -3480,6 +3662,11 @@ ambient::GridRelightCheck ambient::gridRelightVerify()
         out.exact += worst == 0.f ? 1 : 0;
     }
     return out;
+}
+
+za::SizeT ambient::gridBytes()
+{
+    return grid.bytes();
 }
 
 void ambient::onGameDirChanged()

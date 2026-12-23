@@ -1,0 +1,13 @@
+# mp_coop_marker_size: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Co-op: the teammate's marker and its size
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_coop_markers 1
+cvar vr_coop_markers_vr_size 0.7
+bot passive 220 130
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Options - HUD, Haptics and Sound
+hint Find Player Marker Size on this page and move it: the marker over the bot changes. Look away from the bot: the arrow at the edge changes too.

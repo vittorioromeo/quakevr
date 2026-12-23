@@ -1,0 +1,8 @@
+# setup_dlss: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The DLSS rows, after Setup
+map start
+god
+notarget
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Options - Display and Graphics
+hint Look at Upscaling and DLSS Mode. Without NVIDIA DLSS, DLSS Mode is greyed and says how to get it. With it, set Upscaling to DLSS: DLSS Mode can be changed and the picture stays sharp.

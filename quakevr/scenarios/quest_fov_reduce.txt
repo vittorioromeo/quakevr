@@ -1,0 +1,9 @@
+# quest_fov_reduce: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title FOV Reduction, from 0
+map e1m1
+god
+notarget
+cvar vr_fov_reduce 0
+cvar vr_gadget_fps 1
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Options - Display and Graphics

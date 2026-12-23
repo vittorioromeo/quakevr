@@ -32,7 +32,9 @@ struct qgv_vr_armedgrunt_dualdisarm_test
 	float ad_CLIENT_CKEYSKIN4; // 722
 	int _723[718];
 	float cvarh_scratch1; // 1441
-	int _1442[351];
+	int _1442[339];
+	float cvarh_vr_agrunt_test_kind; // 1781
+	int _1782[11];
 	float cvarh_vr_agrunt_tug_break_force; // 1793
 	int _1794[35610];
 	game::Str vr_ag_tug_why; // 37404

@@ -1,4 +1,6 @@
 #include "vr_meleeroom_internal.hpp"
+#include "vr_agpose.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
 #include "vr_shared_world.hpp"
 #include "common.h"
 #include "cmd.h"
@@ -107,7 +109,29 @@ void serverSpawn(edict_t* player, int kind, int code)
         SV_ClientPrintf("Melee practice: no armed enemies in this game\n");
         return;
     }
-    kind = kind == randomAny ? draw(n) : (kind < 0 ? 0 : (kind >= n ? n - 1 : kind));
+    if (kind == randomAny)
+    {
+        // (an armed ogre by chance only where a map's are armed too: vr_agogre)
+        const auto drawn = [](int k) { return armed::listed(k) && (k != agpose::ogre || vr_agogre.value != 0.f); };
+        int        count = 0;
+        for (int k = 0; k < n; k++)
+        {
+            count += drawn(k) ? 1 : 0;
+        }
+        int pick = count > 0 ? draw(count) : 0;
+        kind     = 0;
+        for (int k = 0; k < n; k++)
+        {
+            if (drawn(k) && pick-- == 0)
+            {
+                kind = k;
+            }
+        }
+    }
+    else if (!armed::listed(kind))
+    {
+        kind = 0;
+    }
     if (code == randomAny)
     {
         int count = 1; // (its fists)

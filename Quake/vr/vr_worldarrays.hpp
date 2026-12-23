@@ -7,7 +7,7 @@
 namespace qvr::worldarrays
 {
 
-// VR_Init: the vr_world_texarrays_report command.
+// VR_ClientInit: the vr_world_texarrays_report command.
 void init();
 
 } // namespace qvr::worldarrays

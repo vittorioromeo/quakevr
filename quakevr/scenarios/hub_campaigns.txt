@@ -1,0 +1,7 @@
+# hub_campaigns: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The hub: the ten campaign stones
+map vrstart
+start -1150 -220 138 90
+god
+notarget
+hint Look along the ten campaign stones ahead. A campaign you don't have has a worn, faint name and a black button; the others are easy to read.

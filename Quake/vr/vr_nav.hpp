@@ -6,6 +6,7 @@
 // block the floor they stand on while they do. vr_nav 0: Quake's chase as before.
 
 #pragma once
+#include "Zancle/Base/SizeT.hpp"
 
 #include <glm/vec3.hpp>
 #include "q_defs.h"
@@ -19,7 +20,7 @@ struct Brush; // (vr_brushes.hpp): a runtime brush, passed by reference to addBr
 namespace qvr::nav
 {
 
-// VR_Init: the vr_nav_* commands.
+// VR_ServerInit: the vr_nav_* commands.
 void init();
 
 // VR_OnSpawnServerAfterLoad: the map's geometry gathered, the size classes of the monsters it spawned built on the pool.
@@ -31,7 +32,8 @@ void finishLoads();
 // The shipped cache's generation run (vr_prepare.cpp, -preparemaps), before it ends a map: the size classes' builds
 // still on the pool joined and their files written (a build is otherwise joined by a monster's first path, which may
 // not come while the map is in play). Main thread.
-void finishBuilds();
+void                    finishBuilds();
+[[nodiscard]] za::SizeT geometryBytes(); // the map gathered for the builds (vr_memstats)
 
 // Builtin navsteer(monster, goal): the yaw (degrees, 0..360) toward the next corner of the monster's path to the goal's
 // feet, or -1 when the chase should stay Quake's (vr_nav 0, no navmesh for its size yet, off the mesh, no path, or the

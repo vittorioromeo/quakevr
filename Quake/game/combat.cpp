@@ -7,6 +7,7 @@
 #include "vr/vr_shootlights.hpp" // (shootlights: the lamps a blast breaks)
 #include "decls/combat.h"
 #include "vr/vr_hull.hpp"
+#include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "decls/base.h"
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
@@ -6596,9 +6597,9 @@ float VR_Parry (Ent targ, Ent inflictor, Ent attacker, float damage)
 	float t2 = F (77578); // (read before written on a path: the VM's slot)
 	float t3 = F (77579); // (read before written on a path: the VM's slot)
 	float pvp, pvpLine, ternary, hand, pdHand, pdGap, drp, baked, flatGuard, flatFists, ternary_77525, lc, fromYaw,
-	    armsCrossed, armsCut, ternary_77530, armsPush, ternary_77532, forced, ternary_77534, ternary_77535, ternary_77536,
-	    ternary_77537, ternary_77538, quiet, cooldown, sameAttack, ternary_77543, pushE, ternary_77546, liftE,
-	    ternary_77548, pushK, pushP, ternary_77551, ternary_77553, cut, ternary_77558, ternary_77559, armsIn, parrySound,
+	    armsCrossed, armsCut, ternary_77530, armsPush, ternary_77532, forced, ternary_77534, ternary_77535,
+	    ternary_77536, ternary_77537, ternary_77538, quiet, cooldown, sameAttack, ternary_77543, pushE, ternary_77546,
+	    liftE, ternary_77548, pushK, pushP, ternary_77551, ternary_77553, cut, ternary_77558, ternary_77559, armsIn,
 	    twoHanded, other, pushT, knocked, ternary_77574, ternary_77575, t0, t8, t9, t12, t14, t15, t19, t20, t25, t29;
 	int ternary_77542, ternary_77552, oldSelf, ternary_77570, ternary_77571, ternary_77573;
 	glm::vec3 to, oldForward, oldRight, oldUp, ternary_77554, at, v6, v12, v13, v15;
@@ -7255,20 +7256,13 @@ s93663:
 		G->self = targ;
 		// vector at = vr_parry_at + to * 4;
 		at = G->vr_parry_at + (to * 4.0f);
-		// float parrySound = cvar_hget(cvarh_vr_bash_sound);
-		parrySound = qbi::cvar_hget (G->cvarh_vr_bash_sound);
-		// if(parrySound > 0)
-		if (parrySound > 0.0f)
-		{
-			// sound(self, VRGetHandChannel(hand), "vr/parry.wav", min(1, parrySound), ATTN_NORM);
-			t12 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
-			F (OFS_RETURN) = qbi::min_ (1.0f, parrySound);
-			qc::sound (G->self, t12, qstr::vr_parry_wav, F (OFS_RETURN), G->TRUE_);
-			// VR_SoundVaried(self, VRGetHandChannel(hand), "player/axhit2.wav", 0.35 * min(1, parrySound), ATTN_NORM);
-			t15 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
-			t14 = 0.349999994f * qbi::min_ (1.0f, parrySound);
-			qc::VR_SoundVaried (G->self, t15, qstr::player_axhit2_wav, t14, G->TRUE_);
-		}
+		// sound(self, VRGetHandChannel(hand), "vr/parry.wav", ...); // (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+		t12 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
+		qc::sound (G->self, t12, qstr::vr_parry_wav, qvr::ownvolume::bashSent, G->TRUE_ + qvr::ownvolume::mark);
+		// VR_SoundVaried(self, VRGetHandChannel(hand), "player/axhit2.wav", 0.35 * ..., ATTN_NORM);
+		t15 = (G->FL_CLIENT_ * (hand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (hand == G->cVR_OffHand));
+		t14 = 0.349999994f * qvr::ownvolume::bashSent;
+		qc::VR_SoundVaried (G->self, t15, qstr::player_axhit2_wav, t14, G->TRUE_ + qvr::ownvolume::mark);
 		// if(drp && !flatGuard)
 		if (drp && (!flatGuard))
 		{

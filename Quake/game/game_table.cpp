@@ -21374,10 +21374,10 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("VR_RAT_Grunts", qct::VR_RAT_Grunts),
 	QVR_TEST_FN("VR_RAT_Armour", qct::VR_RAT_Armour),
 	QVR_TEST_FN("VR_RAT_Map", qct::VR_RAT_Map),
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck1, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck2, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck3, named nowhere)
-	{"", nullptr}, // (qcidiom2: VR_Run_ArmedCheck4, named nowhere)
+	QVR_TEST_FN("VR_Run_ArmedCheck1", qct::VR_Run_ArmedCheck1),
+	QVR_TEST_FN("VR_Run_ArmedCheck2", qct::VR_Run_ArmedCheck2),
+	QVR_TEST_FN("VR_Run_ArmedCheck3", qct::VR_Run_ArmedCheck3),
+	QVR_TEST_FN("VR_Run_ArmedCheck4", qct::VR_Run_ArmedCheck4),
 	QVR_TEST_FN("VR_Run_ElitesCheck", qct::VR_Run_ElitesCheck),
 	QVR_TEST_FN("VR_Classic_Check", qct::VR_Classic_Check),
 	QVR_TEST_FN("VR_Classic_DropCheck", qct::VR_Classic_DropCheck),
@@ -25253,6 +25253,8 @@ static const QCppFunction qcpp_functions[] = {
 	{"VR_DoorBit_Setup", &qct::VR_DoorBit_Setup}, // (doorgrab: the engine's vr_geomoddoors.cpp sets a piece up by it)
 	{"VR_FoeGrab_ShoveKeys", &qct::VR_FoeGrab_ShoveKeys}, // (foeshove2: the engine's shoveOffStep asks it)
 	{"worldtext_hsetlook", nullptr, 0}, // (hubtext)
+	{"monster_vr_ogre", &qct::monster_vr_ogre},
+	{"VR_FoeGrab_LimbRip", &qct::VR_FoeGrab_LimbRip}, // (limbrip: the engine's vr_foegrab_rip.cpp calls it)
 };
 static const QCppField qcpp_fields[] = {
 	{"", 0, 0},
@@ -29844,6 +29846,9 @@ static const QCppField qcpp_fields[] = {
 	{"vr_saw_worn_at", 4427, 2},
 	{"vr_ag_lc_from", 4428, 2},
 	{"vr_ag_lc_at", 4429, 2},
+	{"vr_fallen", 4430, 2},
+	{"vr_fallen_keys", 4431, 2},
+	{"vr_fallen_at", 4432, 3},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};

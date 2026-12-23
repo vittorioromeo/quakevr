@@ -2364,6 +2364,45 @@ def toolsync(s):
     seen, n = both_see(lambda sn: all(t for t, _ in sn), "both players see B's armed grunt")
     s.check("A and B see the grunt the server spawned for B", True, line.strip())
 
+    # An armed ogre, a map's own ogres plain (vr_agogre 0): the saw in one hand, any weapon in the other.
+    mk = srv.mark()
+    srv.cmd("vr_agogre 0; echo toolsync_agogre")
+    srv.wait(r"toolsync_agogre", 10, mk, "the server's ogres plain")
+    b.cmd("vr_toolgun_select_armed 6 14 8; vr_toolgun_test_aim ahead 160 -64")
+    end = time.time() + 20
+    while True:
+        mark = b.mark()
+        b.cmd("vr_toolgun_status")
+        _, status = b.wait(r"toolgun: armed kinds ", 10, mark, "B's armed choice")
+        ready = bool(re.search(r"selected 1 ghost progs/v_chainsaw\.mdl progs/v_rock\.mdl", status))
+        if ready or time.time() >= end:
+            break
+        time.sleep(0.1)
+    s.check("B previews the armed ogre's saw and grenade launcher", ready, status.strip())
+    since = srv.mark()
+    b.cmd("%svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % (frames(5), frames(3)))
+    _, line = srv.wait(r"toolgun: spawned \d+ monster_vr_ogre at", 30, since, "B's armed ogre spawned")
+    num = int(re.search(r"spawned (\d+)", line).group(1))
+    # (its props take any free edicts; a long edict's print is cut short, its model comes early)
+    pair = {"progs/v_chainsaw.mdl", "progs/v_rock.mdl"}
+    models = {}
+    for lo in range(1, 800, 24):
+        if num in models and pair <= set(models.values()):
+            break
+        mk = srv.mark()
+        srv.cmd("%s; echo toolsync_ogre %d" % ("; ".join("edict %d" % n for n in range(lo, lo + 24)), lo))
+        i, _ = srv.wait(r"toolsync_ogre %d" % lo, 10, mk, "the server's edicts from %d" % lo)
+        at = 0
+        for l in srv.lines[mk:i + 1]:
+            m = re.match(r"EDICT (\d+):", l)
+            at = int(m.group(1)) if m else at
+            m = re.match(r"model\s+(\S+)", l)
+            if m:
+                models[at] = m.group(1)
+    s.check("the server made B's ogre an armed one, its saw and its grenade launcher in the world",
+            models.get(num) == "progs/vrogre.mdl" and pair <= set(models.values()),
+            "%s; %s" % (models.get(num), " ".join(sorted(pair & set(models.values())))))
+
 
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)
 ROPE_WATCH_AT = (200.0, -520.0, 24.0)    # B's, behind him, facing him
@@ -4023,6 +4062,14 @@ def bodysync(s):
     rad = math.radians(270)
     put_at(srv, b, eb, (wall[0] - math.cos(rad) * BODYSYNC_GAP, wall[1] - math.sin(rad) * BODYSYNC_GAP, wall[2]), 270)
     s.note("A against the wall at %.0f %.0f %.0f" % tuple(wall))
+    # (kicksound) His kick at that wall as B hears it: the wall jump's impact from the wall, no bullet's hit with it.
+    b.cmd("vr_debug_sound_log 3")
+    m = b.mark()
+    kick(a)
+    b.wait(r"heardlog: .* ent 0 .*vr/wallkick", 10, m, "B hearing A's kick at the wall")
+    b.quiet(r"heardlog: .*vr/wallkick", 0.3, 5, "A's kick at the wall heard once")
+    s.check("B hears A's kick at the wall with no bullet's hit", not b.find(r"heardlog: .*vr/derived/impact", m))
+    b.cmd("vr_debug_sound_log 0")
     bodysync_case(s, a, b, ea, "walljump", bodysync_walljump(s, srv, a, ea), 3, seconds=8.0)
     a.cmd("-forward")
     # Red: no body action sent.
@@ -4712,10 +4759,10 @@ def foehold_where(srv, num, tag):
     return "; ".join(" ".join(l.split()) for l in srv.lines[mark:] if want.match(l))[:300]
 
 
-def foehold_take(s, srv, b, eb, cls, ahead, label):
+def foehold_take(s, srv, b, eb, cls, ahead, label, at=(2.4, -2.0, -6.5)):
     """A `cls` spawned `ahead` units before the host, B put 36 units in front of it and his main hand's grip closed on its
     belly -> (its entity, where its belly was taken (world), the server's console mark before the grip), or None if it
-    was not taken by a limb (then the run's notes say where the server had it at each step, small1213b: it is the
+    was not taken by a limb (`at`: that place from its origin; then the run's notes say where the server had it at each step, small1213b: it is the
     enemy that left B's hand, 33-58 cm from where it was spawned, not the hand that came late)."""
     since = spawned = srv.mark()
     srv.cmd("vr_physics_spawn %s %d 0" % (cls, ahead))
@@ -4725,7 +4772,7 @@ def foehold_take(s, srv, b, eb, cls, ahead, label):
     put_at(srv, b, eb, (mx, my - 36.0, HALL_Z), 90)
     where = ["B before it: " + foehold_where(srv, num, label + "_put")]
     # (raggrab_test's TORSO seen from a player facing +y: 2.4 units to his right of its middle, 5.8 before it, 3.5 under)
-    belly = (mx + 2.4, my - 2.0, mz - 6.5)  # (the fist ends 3.8 before the asked point and 3 over it)
+    belly = (mx + at[0], my + at[1], mz + at[2])  # (the fist ends 3.8 before the asked point and 3 over it)
     mark = srv.mark()
     srv.cmd("vr_mp_after 0.6 foehold_stand_%s" % label)  # (it lands and stands; B's place is the server's)
     srv.wait(r"mp_after: .* foehold_stand_%s" % label, 60, mark, "%s stands (%s)" % (cls, label))
@@ -4874,6 +4921,65 @@ def foeshove(s):
         s.check("it catches itself (back in its animation), not fallen", stands and not re.search(r"stagger: %d fell" % num, text))
         a.cmd("vr_mock_button main grip 0")
         b.cmd("vr_mock_button main grip 0")
+    for inst, name in ((srv, "the host"), (b, "B")):
+        bad = [ln for ln in inst.lines if "Host_Error" in ln or "SV_Error" in ln or "PR_RunError" in ln or "handslot: mismatch" in ln]
+        s.check("no error line at %s" % name, not bad, bad[0].strip()[:120] if bad else "")
+
+
+def limbrip(s):
+    """limbrip (vr_foegrab_rip 1, off by default): a VR listen host A and a VR client B in vrtesthall. B's hand closes on a
+    zombie's arm and goes 0.9 m in 0.15 s: the server tears the arm off, the zombie dies of it, the kill is B's, the arm is
+    in B's hand. A grunt's the same way, B with no powerup: it holds. No error at either side."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god; notarget; vr_stealth_corpses 0; vr_stealth_noise 0; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; "
+          "vr_foegrab_leniency 8; vr_debug_carry 2; tune vr_foegrab_raggrab_free 30; vr_foegrab_rip 1")
+    b.cmd("god; notarget")
+    for cls, ahead, label, want in (("monster_zombie", 160, "zombie", "torn off, it dies"),
+                                    ("monster_army", 260, "grunt", "it holds (no Quad Damage, no Berserk)")):
+        got = foehold_take(s, srv, b, eb, cls, ahead, label, at=(6.5, -1.0, -5.5))
+        s.check("B's grip on a %s's arm is a limb grab on the server" % label, got is not None)
+        if not got:
+            continue
+        num, arm, since = got
+        # B's own hand on the arm (he knows which body he holds, no more: view guestGrip), closed; A draws it where B does.
+        # (Drawn in to his arm's reach for it, he took it 1.1 m from his shoulder; then back, for the yank.)
+        mark = srv.mark()
+        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand main 0.25 0.95 -0.45")
+        srv.cmd("vr_mp_after 1.6 limbrip_held_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_held_%s" % label, 60, mark, "held for a moment")
+        mark = b.mark()
+        b.cmd("vr_ragdoll_hand_probe; echo limbrip_probed")
+        end, _ = b.wait(r"limbrip_probed", 20, mark, "B's hand read")
+        fit = re.search(r"drawn curl ([\d.]+) .*?palm (-?[\d.]+) cm from the limb's surface; fingertips ([-\d. ]+) cm",
+                        " ".join(" ".join(b.lines[mark:end]).split()))
+        s.check("B's hand is closed on the %s, the palm within 3 cm of it" % label,
+                fit is not None and float(fit[1]) >= 1.0 and abs(float(fit[2])) <= 3.0,
+                "palm %s cm, closed %s, fingertips %s" % (fit[2], fit[1], fit[3]) if fit else "no hand of his on a body")
+        lines_a, lines_b = reports(s, [a, b])
+        his, copy = by_ent(lines_b, "mp_avatar_own").get(eb), by_ent(lines_a, "mp_avatar").get(eb)
+        apart = math.dist(his["hand1"], copy["hand1"]) if his and copy else None
+        s.check("A draws B's hand on the %s where B does (within 2 units)" % label, apart is not None and apart <= 2.0,
+                "%.2f units" % apart if apart is not None else "no copy")
+        mark = srv.mark()
+        b.cmd("vr_mock_hand_glide 0.8; vr_mock_hand_to main %.1f %.1f %.1f" % arm)
+        srv.cmd("vr_mp_after 1.2 limbrip_back_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_back_%s" % label, 60, mark, "back where he took it")
+        b.cmd("vr_mock_hand_glide 0.15; vr_mock_hand_to main %.1f %.1f %.1f" % (arm[0] + 28.0, arm[1] - 14.0, arm[2] + 10.0))
+        try:
+            _, line = srv.wait(r"player \d+'s main hand pulls at %s \(%d\)" % (cls, num), 20, since, "B's yank (%s)" % label)
+        except StepFailed:
+            line = ""
+        s.check("B's yank at the %s's arm: %s" % (label, want), ("player %d's" % eb) in line and want in line, line.strip()[:200])
+        mark = srv.mark()
+        srv.cmd("vr_mp_after 1.0 limbrip_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_%s" % label, 60, mark, "after the yank")
+        text = " ".join(srv.lines[since:])
+        took = len(re.findall(r"handslot: main hand takes vr_limb", text))
+        s.check("a limb in a hand after it: %d" % (label == "zombie"), took == (label == "zombie"), "%d" % took)
+        b.cmd("vr_mock_hand_glide 0; vr_mock_button main grip 0")
+        srv.cmd("vr_test_kill 1; vr_mp_after 1.0 limbrip_quiet_%s" % label)
+        srv.wait(r"mp_after: .* limbrip_quiet_%s" % label, 60, mark, "the %s dead" % label)
     for inst, name in ((srv, "the host"), (b, "B")):
         bad = [ln for ln in inst.lines if "Host_Error" in ln or "SV_Error" in ln or "PR_RunError" in ln or "handslot: mismatch" in ln]
         s.check("no error line at %s" % name, not bad, bad[0].strip()[:120] if bad else "")
@@ -7222,29 +7328,57 @@ def arena_run(s, srv, a, b, late):
         a.inst.cmd("god")
         a.inst.wait(r"godmode %s" % ("ON" if on else "OFF"), 10, at)
 
+    def camera(p):
+        at = p.inst.mark()
+        p.inst.cmd("vr_fallencam_status")
+        _, line = p.inst.wait(r"fallencam: seat", 10, at)
+        num = {k: [float(x) for x in v.split()] for k, v in
+               re.findall(r"(stat|camera|health|noclip|view|entity|in solid|reach) ((?:-?[\d.]+ ?)+)", line)}
+        return num, line.strip()
+
+    def looks_on(p, up):
+        """`p`, down with `up` others up, looks on: a headset flies free, a flat screen watches one and flies at a jump."""
+        got, line = camera(p)
+        cam = int(got["camera"][0])
+        flat = p.centre is ARENA_CENTRE_FLAT
+        s.check("%s looks on, %s" % (p.name, "watching a teammate" if flat else "flying free"),
+                (cam & 1023) > 1 if flat else (cam & 1023) == 1, line)
+        s.check("%s's view is in no wall" % p.name, got["in solid"][0] == 0, line)
+        if flat:
+            s.check("%s can go on to another only with two up" % p.name, (cam & 1024 != 0) == (up > 1), line)
+            # (Each half once their game has run the one before and a frame after it: a "-jump" typed without a key, read
+            # in the same frame as its "+jump" -- a hitch of theirs -- takes the press back, KeyUp in cl_input.c.)
+            for half in ("+jump", "-jump"):
+                for line in (half + "; echo mp_jump_half", "echo mp_jump_half"):
+                    at = p.inst.mark()
+                    p.inst.cmd(line)
+                    p.inst.wait(r"mp_jump_half", 20, at, "%s's %s run" % (p.name, half))
+                time.sleep(0.3)
+            got, line = camera(p)
+            s.check("%s jumps: a free camera" % p.name, int(got["camera"][0]) & 1023 == 1, line)
+        was, at = got["view"], p.inst.mark()
+        p.inst.cmd("+forward" if flat else "vr_mock_stick off 0 1")
+        wait_or_none(p.inst, r"mp_move: .*self=1", 15, at)  # (their own entity off, as they see it)
+        time.sleep(0.3)
+        p.inst.cmd("-forward" if flat else "vr_mock_stick off 0 0")
+        wait_or_none(p.inst, r"mp_stop: .*self=1", 15, at)
+        got, line = camera(p)
+        s.check("%s flies it" % p.name, sum((a - b) ** 2 for a, b in zip(was, got["view"])) ** 0.5 > 20, "from %s: %s" % (was, line))
+
     def falls(p, others):
         """`p` killed (their body whole) with others still up: down, whatever they press, and told why; the run goes on."""
         since, since_srv = marks(), srv.mark()
         srv.cmd("vr_hurt 110 %d" % p.slot)
         arena_line(srv, r"vr_hurt: .* dead", 10, since_srv, "%s dead" % p.name)
-        time.sleep(1.5)  # (the fall's animation: the button works after it)
+        time.sleep(2.5)  # (the fall's animation: they look on after it)
         pressing = marks()
         at_fall = [l for l in p.inst.lines[since[p.inst]:pressing[p.inst]]
                    if re.search(r"arena message: .* seat \d+: YOU ARE DOWN", l)]
         s.check("%s, and nobody else, is told at the fall that they are down, once, no button pressed" % p.name,
                 len(at_fall) == 1 and " seat %d: " % p.seat in at_fall[0], "%s" % at_fall)
         arena_stays_down(s, srv, p, "%s falls and presses fire: still down" % p.name)
-        told(p, r"YOU ARE DOWN", pressing, "%s is told it again at the press" % p.name)
-        if p.centre:
-            command, pattern, drawn = p.centre
-            at = p.inst.mark()
-            p.inst.cmd(command)
-            _, line = p.inst.wait(pattern, 10, at)
-            s.check("%s sees that message, dead as they are" % p.name, re.search(pattern, line).group(1) == drawn, line.strip())
         if p.seat == 1:  # (the console's command is seat 1's)
-            p.inst.cmd("vr_death_view_status")
-            _, look = p.inst.wait(r"deathview: mode", 10, since[p.inst])
-            s.check("%s looks out of their fallen body's head" % p.name, " immersive 1 " in look, look.strip())
+            looks_on(p, len(others))
         for v in views:
             v.screenshot("%s_down" % p.name.replace(" ", ""))
         s.check("%s down, %s up: the run goes on" % (p.name, " and ".join(o.name for o in others)),
@@ -7273,7 +7407,8 @@ def arena_run(s, srv, a, b, late):
         s.check("%s has a rocket launcher and rockets" % b.name, not arena_fresh(b, inv)[0], "%s" % inv.get(b.slot))
     falls(b, [a])
 
-    # 3. a third player in the middle of the wave
+    # 3. a third player in the middle of the wave (where b fell: not onto the backpack b dropped)
+    srv.cmd("vr_scene_clean props")
     since_late = srv.mark()
     c = late()
     both.append(c)
@@ -16934,6 +17069,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             foehold(s)
         elif test in ("mp_cutmode", "mp_cutmode_vr"):
             cutmode(s, "A" if test == "mp_cutmode" else "B")
+        elif test == "mp_limbrip":
+            limbrip(s)
         elif test == "mp_foeshove":
             foeshove(s)
         elif test == "mp_loss":
@@ -17287,7 +17424,7 @@ def main():
     direct = {name[3:] for name, link in SUITE if not link}
     direct.update(("doorloop", "smoke", "blade", "soak", "netsafe", "roomui", "suite", "beastmp_dedicated",
                    "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit",
-                   "ragsync", "foehold", "foeshove", "pole_vr", "monkey_flat", "overflow_coop", "shoot_lag"))
+                   "ragsync", "foehold", "foeshove", "limbrip", "pole_vr", "monkey_flat", "overflow_coop", "shoot_lag"))
     ap.add_argument("test", choices=sorted(direct))
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,

@@ -11,7 +11,7 @@ shared process vr/vr_moss_catalog vr/vr_grass_catalog
 client local vr/vr_physsound_client
 shared stateless vr/vr_impact_catalog vr/vr_liquid_contents vr/vr_surface_material vr/vr_vegetation vr/vr_web_geometry
 shared stateless vr/vr_moss_geometry
-shared stateless vr/vr_shootlights
+shared stateless vr/vr_shootlights vr/vr_screenguess
 server authoritative vr/vr_shootlights_server
 client local vr/vr_shootlights_client
 server interactive vr/vr_shootlights_test
@@ -221,7 +221,7 @@ server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3
 server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail
 server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
-server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag
+server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag vr/vr_foegrab_rip
 server authoritative vr/vr_geomodledge_test vr/vr_geomodprotect_test vr/vr_hull_diag
 server authoritative vr/vr_host_lifecycle vr/vr_hull_holes vr/vr_lighter_server vr/vr_limbmodel vr/vr_mgroups vr/vr_navshaft
 server authoritative vr/vr_restocktest vr/vr_runsetup vr/vr_server vr/vr_spawnspread vr/vr_svtickprof
@@ -240,11 +240,12 @@ client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_b
 client local vr/vr_brushbake vr/vr_bttrails vr/vr_checklist vr/vr_cleanskins
 client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_d3dbridge vr/vr_dents
 client local vr/vr_detail vr/vr_dlightmap vr/vr_dlss vr/vr_dlssfg vr/vr_dynres vr/vr_extmaps
-client local vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
+client local vr/vr_fallencam vr/vr_fireparticles vr/vr_flamewobble vr/vr_flathdr vr/vr_flathud vr/vr_flatspeedfov vr/vr_flick
 client local vr/vr_fontstyle vr/vr_foveated vr/vr_gadget vr/vr_geomod_draw vr/vr_geomod_rock
 shared process vr/vr_geomodtex vr/vr_geomod_materials
 client local vr/vr_program_cache
-client local vr/vr_gfx_gl vr/vr_gfxpresets vr/vr_gizmo vr/vr_gllimits vr/vr_glsafe vr/vr_glutil
+client local vr/vr_gfx_gl vr/vr_gfxpresets vr/vr_gizmo vr/vr_gllimits vr/vr_glsafe vr/vr_gltexels vr/vr_glutil
+client local vr/vr_eyecheck
 client local vr/vr_gorepresets vr/vr_gpustats vr/vr_grasp_view vr/vr_handsource vr/vr_headaim vr/vr_hitreact_arms
 client local vr/vr_hotsources vr/vr_imgcache vr/vr_imgprefetch vr/vr_imgui vr/vr_kickcancel
 client local vr/vr_lightfixtures vr/vr_lightstyle vr/vr_lines vr/vr_loading vr/vr_mapindex vr/vr_mapinstall
@@ -254,7 +255,7 @@ client local vr/vr_menu_pages_vrsettings vr/vr_menubrand vr/vr_modelkeep vr/vr_m
 # Derived solely from model assets. The invalidatable lookup cache holds no player or simulation state.
 shared process vr/vr_modelmetadata vr/vr_derived_models vr/vr_client_view_sink
 client local vr/vr_client_view_attach
-shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest
+shared stateless vr/vr_mount vr/vr_anchor_text vr/vr_mdl_rest vr/vr_agonesaw
 shared stateless vr/vr_monstermods
 shared process vr/vr_music
 client local vr/vr_motion_child vr/vr_normalmaps vr/vr_obs vr/vr_painknock
@@ -306,7 +307,7 @@ server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
 server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
 client local vr/vr_agarmor_check
-client local vr/vr_aggrip_view
+client local vr/vr_aggrip_view vr/vr_agcam
 shared process vr/vr_agholds
 shared process vr/vr_aggrip vr/vr_mgroup_data
 shared process vr/vr_agoffgrip
@@ -401,7 +402,7 @@ server authoritative vr/vr_seat_observations
 client local vr/vr_clientprefs
 shared process vr/vr_prefs_registry vr/vr_pose_hosts
 server authoritative vr/vr_clientprefs_server
-client replicated vr/vr_serverrules vr/vr_servertext
+client replicated vr/vr_serverrules vr/vr_servertext vr/vr_ownvolume
 server authoritative vr/vr_serverrules_server
 client local vr/vr_heldpose
 server authoritative vr/vr_heldpose_server

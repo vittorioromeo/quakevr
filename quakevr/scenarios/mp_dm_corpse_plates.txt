@@ -1,0 +1,8 @@
+# mp_dm_corpse_plates: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Deathmatch: your old body keeps the armour it died in
+mp dm
+map vrtesthall
+start 0 -288 25 90
+spawn "Red Armour" 80 0
+spawn "Green Armour" 80 90
+hint Walk over the red armour, then type kill in the console. Come back, take the green armour on the left and look at your old body: it still wears the red plates.

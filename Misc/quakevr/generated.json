@@ -44,7 +44,7 @@
   "by": "make_adplasma.py"
  },
  "quakevr/data/beastarmour.txt": {
-  "sha256": "ca2165a5a498804b8e537e9e0d6961cb1cf9e4ea964c94584c21dd14344ca0ba",
+  "sha256": "3a8d074e329b3fa13691d31be2db7609215017d2ceab5093f96300d96257dc9a",
   "by": "make_beastarmour.py"
  },
  "quakevr/gfx/vr/grade_cold.png": {

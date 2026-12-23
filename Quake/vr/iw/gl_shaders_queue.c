@@ -93,7 +93,7 @@ static GLuint GL_QueueProgram (int count, const GLchar **sources, const GLenum *
 	q_strlcpy (q->macros, macros, sizeof (q->macros));
 	q_strlcpy (q->d.name, name, sizeof (q->d.name));
 	q->d.program = GL_CreateProgramFunc ();
-	GL_ObjectLabelFunc (GL_PROGRAM, q->d.program, -1, name);
+	GL_LabelProgram (GL_PROGRAM, q->d.program, name);
 	GL_ProgramRegister (q->d.program);
 	return q->d.program;
 }

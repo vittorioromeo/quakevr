@@ -757,7 +757,7 @@ void drawInEye(const hands::State& s, bool headText)
         // drawn in the scene, gadget::drawScreen), the rest in front of the head.
         const SbarRect sbar = sbarRect();
         // (Not in the Immersive death view: the hands are where you stand, far from the view: vr_deathview.cpp.)
-        if (!gadget::active() && sbar.rows > 0.f && !deathview::immersive())
+        if (!gadget::active() && sbar.rows > 0.f && !deathview::immersive() && !deathview::lookingOn())
         {
             drawSbar(s, sbar);
         }

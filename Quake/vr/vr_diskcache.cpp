@@ -206,15 +206,24 @@ za::String fileFor(Product p, const char* build, unsigned long long key, const c
     return qvr::diskcache::folderOf(p, build) + nameOf(key, ext);
 }
 
-// The hash of a framed file's caller's numbers and data (version 2's trailer).
-unsigned long long framedHash(unsigned a, unsigned b, const void* data, za::SizeT length)
+// The hash of a framed file's caller's numbers and data (version 2's trailer), from its start: the numbers'.
+unsigned long long framedStart(unsigned a, unsigned b)
 {
     const unsigned ab[2] = {a, b};
-    return qvr::diskcache::wideHash(qvr::diskcache::fnv(qvr::diskcache::fnvStart, ab, sizeof(ab)), data, length);
+    return qvr::diskcache::fnv(qvr::diskcache::fnvStart, ab, sizeof(ab));
+}
+unsigned long long framedHash(unsigned a, unsigned b, const void* data, za::SizeT length)
+{
+    return qvr::diskcache::wideHash(framedStart(a, b), data, length);
 }
 
-// A framed file: 4 bytes of magic, the version, two numbers of the caller's, then the data.
-bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsigned& b, za::Vector<char>& data, bool& there)
+// A framed file: 4 bytes of magic, the version, two numbers of the caller's, then the data (`take` reads it: readPieces).
+bool readFile(const za::String& path,
+              const char (&magic)[5],
+              unsigned&                                           a,
+              unsigned&                                           b,
+              za::FunctionRef<bool(qvr::diskcache::Source& from)> take,
+              bool&                                               there)
 {
     QVR_TRACY_SCOPE(tracyScope, "disk cache read");
     FILE* in = Sys_fopen(path.cStr(), "rb");
@@ -238,20 +247,40 @@ bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsig
         const bool hashed = header[0] == version;
         a                 = header[1];
         b                 = header[2];
-        data.resize(static_cast<za::SizeT>(size - headerSize - (hashed ? hashSize : 0)));
-        ok                        = fread(data.data(), 1, data.size(), in) == data.size();
+        qvr::diskcache::Source from{in,
+                                    static_cast<za::SizeT>(size - headerSize - (hashed ? hashSize : 0)),
+                                    framedStart(a, b)};
+        ok                        = take(from) && from.left() == 0;
         unsigned long long stored = 0;
         if (ok && hashed)
         {
-            ok = fread(&stored, 1, sizeof(stored), in) == sizeof(stored) &&
-                 stored == framedHash(a, b, data.data(), data.size());
+            ok = fread(&stored, 1, sizeof(stored), in) == sizeof(stored) && stored == from.hash();
         }
     }
     fclose(in);
     if (!ok)
     {
-        data.clear();
         Con_DPrintf("disk cache: %s cut short or damaged: made again\n", path.cStr());
+    }
+    return ok;
+}
+
+// Its data whole.
+bool readFile(const za::String& path, const char (&magic)[5], unsigned& a, unsigned& b, za::Vector<char>& data, bool& there)
+{
+    const bool ok = readFile(path,
+                             magic,
+                             a,
+                             b,
+                             [&data](qvr::diskcache::Source& from)
+    {
+        data.resize(from.left());
+        return from.read(data.data(), data.size());
+    },
+                             there);
+    if (!ok)
+    {
+        data.clear();
     }
     return ok;
 }
@@ -541,6 +570,31 @@ za::String prepare(Product p, const char* build)
 
 bool writeAtomic(const za::String& path, const Part* parts, int count)
 {
+    const za::String temp = writeTemp(path,
+                                      [parts, count](FILE* out)
+    {
+        bool ok = true;
+        for (int i = 0; i < count && ok; i++)
+        {
+            ok = !parts[i].size || fwrite(parts[i].data, 1, parts[i].size, out) == parts[i].size;
+        }
+        return ok;
+    });
+    return !temp.empty() && putInPlace(temp, path);
+}
+
+bool putInPlace(const za::String& temp, const za::String& path)
+{
+    if (!files::rename(temp.cStr(), path.cStr()))
+    {
+        files::remove(temp.cStr());
+        return false;
+    }
+    return true;
+}
+
+za::String writeTemp(const za::String& path, za::FunctionRef<bool(FILE* out)> fill)
+{
     char suffix[48];
     snprintf(suffix,
              sizeof(suffix),
@@ -551,13 +605,9 @@ bool writeAtomic(const za::String& path, const Part* parts, int count)
     FILE*            out = Sys_fopen(tmp.cStr(), "wb");
     if (!out)
     {
-        return false;
+        return {};
     }
-    bool ok = true;
-    for (int i = 0; i < count && ok; i++)
-    {
-        ok = !parts[i].size || fwrite(parts[i].data, 1, parts[i].size, out) == parts[i].size;
-    }
+    bool ok = fill(out);
     if (ok)
     {
         const double s0 = Sys_DoubleTime();
@@ -566,12 +616,12 @@ bool writeAtomic(const za::String& path, const Part* parts, int count)
         disk.syncUs.fetchAddRelaxed(static_cast<long long>((Sys_DoubleTime() - s0) * 1e6));
     }
     ok = fclose(out) == 0 && ok;
-    if (!ok || !files::rename(tmp.cStr(), path.cStr()))
+    if (!ok)
     {
         files::remove(tmp.cStr());
-        return false;
+        return {};
     }
-    return true;
+    return tmp;
 }
 
 void discard(const za::String& path)
@@ -700,6 +750,17 @@ bool inPlay()
     return disk.playing.loadRelaxed();
 }
 
+bool Source::read(void* out, za::SizeT size)
+{
+    if (size > left_ || fread(out, 1, size, file_) != size)
+    {
+        return false;
+    }
+    left_ -= size;
+    hash_.add(out, size);
+    return true;
+}
+
 bool read(Product            p,
           const char*        build,
           unsigned long long key,
@@ -710,9 +771,38 @@ bool read(Product            p,
           za::Vector<char>& data,
           const char*       what)
 {
+    const auto take = [&data](Source& from)
+    {
+        data.resize(from.left());
+        return from.read(data.data(), data.size());
+    };
+    if (!readPieces(p, build, key, ext, magic, a, b, take, what))
+    {
+        data.clear();
+        return false;
+    }
+    return true;
+}
+
+bool readPieces(Product            p,
+                const char*        build,
+                unsigned long long key,
+                const char*        ext,
+                const char (&magic)[5],
+                unsigned&                           a,
+                unsigned&                           b,
+                za::FunctionRef<bool(Source& from)> take,
+                const char*                         what)
+{
     const double t0    = Sys_DoubleTime();
     bool         there = false;
-    if (!readFile(fileFor(p, build, key, ext), magic, a, b, data, there))
+    za::SizeT    bytes = 0;
+    const auto   taken = [&take, &bytes](Source& from)
+    {
+        bytes = from.left();
+        return take(from);
+    };
+    if (!readFile(fileFor(p, build, key, ext), magic, a, b, taken, there))
     {
         if (there)
         {
@@ -726,7 +816,7 @@ bool read(Product            p,
         {
             noteShippedMiss(p, build);
         }
-        if (ship.empty() || !readFile(ship, magic, a, b, data, shipThere))
+        if (ship.empty() || !readFile(ship, magic, a, b, taken, shipThere))
         {
             if (shipThere)
             {
@@ -737,7 +827,7 @@ bool read(Product            p,
         }
         noteShippedHit(p);
     }
-    noteHit(p, data.size(), Sys_DoubleTime() - t0);
+    noteHit(p, bytes, Sys_DoubleTime() - t0);
     return true;
 }
 
@@ -1056,7 +1146,7 @@ extern "C" void VR_NoteModelLoad(const char* name, double seconds)
     Con_DPrintf("model loaded in play: %s, %.1f ms\n", name, ms);
 }
 
-// The files still being written finished (VR_Shutdown, before the pool goes).
+// The files still being written finished (VR_ServerShutdown, before the pool goes).
 extern "C" void VR_TexCacheFinishWrites(void)
 {
     writes.finish();

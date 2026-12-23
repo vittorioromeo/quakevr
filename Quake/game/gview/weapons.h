@@ -130,8 +130,7 @@ struct qgv_weapons
 	float cvarh_vr_flat_overhand_2h_damage; // 2571
 	int _2572[189];
 	float cvarh_vr_headshot_mult; // 2761
-	float cvarh_vr_headshot_sound; // 2762
-	int _2763[6];
+	int _2762[7];
 	float cvarh_vr_hit_head_priority; // 2769
 	int _2770[172];
 	float cvarh_vr_legshot_mult; // 2942

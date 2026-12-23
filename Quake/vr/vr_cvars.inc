@@ -3476,6 +3476,13 @@ QVR_CVAR(vr_agrunt_reserve, "2", CVAR_ARCHIVE | QVR_RULE)         // the clips i
 QVR_CVAR(vr_agknight, "1", CVAR_ARCHIVE | QVR_RULE)               // 1: every knight a map spawns is an armed humanoid holding a sword (0 until 2026-11-03; QC vr_armedrepl.qc VR_AKN_Replace; docs/vr-port/ARMED_MONSTERS.md)
 QVR_CVAR(vr_agknight_ranged_pickup, "0", CVAR_ARCHIVE | QVR_RULE) // armed knights and death knights taking up ranged weapons lying about: 0 melee ones only, 1 as grunts do; one spawned holding a ranged weapon (the toolgun, a wave, a map's "weapon") takes them up either way (QC vr_armedmon.qc VR_AM_Takes, .vr_ag_born_ranged)
 QVR_CVAR(vr_agdknight, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: every death knight (hell knight) a map spawns is an armed humanoid holding his sword, still casting his fireballs (0 until 2026-11-03; QC vr_armedrepl.qc VR_AKN_Replace; docs/vr-port/ARMED_MONSTERS.md)
+QVR_CVAR(vr_agcam, "0", CVAR_NONE)          // debug, flat-screen: 1 a camera round the nearest armed humanoid, turning with it (vr_agcam.cpp)
+QVR_CVAR(vr_agcam_yaw, "0", CVAR_NONE)      // vr_agcam: from where, degrees: 0 its front, 90 its left, 180 its back, -90 its right
+QVR_CVAR(vr_agcam_dist, "110", CVAR_NONE)   // vr_agcam: units from it
+QVR_CVAR(vr_agcam_height, "14", CVAR_NONE)  // vr_agcam: units above what it looks at
+QVR_CVAR(vr_agcam_look, "8", CVAR_NONE)     // vr_agcam: units over the humanoid's origin it looks at
+QVR_CVAR(vr_agcam_ent, "0", CVAR_NONE)      // vr_agcam: the humanoid's entity number (0: the nearest, -n: the nth there is)
+QVR_CVAR(vr_agogre, "0", CVAR_ARCHIVE | QVR_RULE)                 // 1: every ogre a map spawns is an armed humanoid, its chainsaw in its right hand and its grenade launcher in its left (vr_armedrepl.cpp VR_AKN_Replace; docs/vr-port/ARMED_MONSTERS.md)
 QVR_CVAR(vr_agdknight_cast_cooldown, "6", CVAR_ARCHIVE | QVR_RULE) // s: an armed death knight holding a gun fires it, and casts his fireball volley (his off hand's palm at you: the Cast pose) when this has passed since his last cast (each his own clock, starting on a random part of it; QC VR_AM_GunCasts). With a blade or his fists he casts by id's chances (VR_AM_SpellTry)
 QVR_CVAR(vr_agrunt_repl, "1", CVAR_ARCHIVE | QVR_RULE)            // 1: every grunt and enforcer a map spawns is its armed version holding its own gun (its own damage, rate, aim, loot)
 QVR_CVAR(vr_agrunt_repl_common, "0.5", CVAR_ARCHIVE | QVR_RULE)     // 0..1: the chance one holds a shotgun or a nail pistol instead
@@ -3744,7 +3751,7 @@ QVR_CVAR(vr_agrunt_ik, "1", CVAR_ARCHIVE | QVR_RULE)              // 1: its arms
 QVR_CVAR(vr_agrunt_ik_tag, "-1", CVAR_NONE)          // 0..1023: the drawn hands' distances to their weapons counted under this tag (QC's sweeps set it: a frame, an attack's phase); vr_agrunt_ik_err prints them; -1 none
 QVR_CVAR(vr_agrunt_strike_torso, "1", CVAR_ARCHIVE | QVR_RULE)    // armed monsters' melee strikes (QC vr_armedgrunt_pose.qc VR_AGP_TorsoNow): the torso's twist and lean (wound back, driven through the blow, followed through) times this; 0: arms only (before)
 QVR_CVAR(vr_agrunt_strike_shoulder, "1", CVAR_ARCHIVE | QVR_RULE) // ... the striking shoulder's side bend, its hand drawn back by the head and its elbow raised in the wind-up, times this; 0 none
-QVR_CVAR(vr_agrunt_strike_demo, "0", CVAR_NONE)        // debug: armed monsters with a melee weapon or fists and no enemy strike the air ahead every 2 s, standing (scene agrunt_strikes)
+QVR_CVAR(vr_agrunt_strike_demo, "0", CVAR_NONE)        // debug: armed monsters with a melee weapon or fists and no enemy strike the air ahead every 2 s, standing (scene agrunt_strikes); 2, 3, 4: a one-handed chainsaw's thrust, swing or smash alone
 QVR_CVAR(vr_agrunt_ik_debug, "0", CVAR_NONE)           // N: prints each armed grunt's hands' distances to the grips as drawn, every Nth frame (agik lines; 2: also why none; 5: reach misses over 4 units; 6: every miss over 0.5, the shoulder range's and the torso clearance's too; 7: also each arm's elbow against its pole every 36 frames, the costs holding it (agarms elbow lines))
 QVR_CVAR(vr_agrunt_grips, "", CVAR_ARCHIVE)           // armed monsters' grip offsets changed from the defaults (Armed Grunts > Grip Editor; vr_agrunt_grip_dump prints them as code): "kind weapon hand x y z pitch yaw roll;" each
 QVR_CVAR(vr_agrunt_ik_stretch, "", CVAR_ARCHIVE)      // armed humanoids' IK stretch per kind and pose class changed from the shipped (vr_agpose.cpp shippedStretch; the Pose Studio Data window, Combat > Armed Grunts > IK Stretch): "kind class factor" and ";" each (kind 0 grunt 1 enforcer, class agpose::Class); the arms lengthen up to the factor only as far as a hand's goal needs
@@ -4704,6 +4711,7 @@ QVR_CVAR(vr_foegrab_manhandle_health, "0.25", CVAR_ARCHIVE | QVR_RULE) // at or 
 // Limb grabs (vr_foegrab.cpp limbGrab; archive/ROUND28.md "grabragdoll"): a hand taking a humanoid of a group whose Limb
 // Grab is on (grunts, enforcers, knights, death knights) by any limb makes it an active ragdoll held there.
 QVR_CVAR(vr_foegrab_ragdoll, "1", CVAR_ARCHIVE | QVR_RULE) // 1: limb grabs on (0: the standing hold, its throw, lift and leg grabs)
+QVR_CVAR(vr_foegrab_rip, "0", CVAR_ARCHIVE | QVR_RULE) // tearing a held enemy's arm, leg or head off (vr_foegrab_rip.cpp): 0 never (the default); 1 zombies always, the soldiers and knights with Quad Damage or Berserk (Monster Groups > Tear Limbs Off); 2 those always
 QVR_CVAR(vr_foegrab_shoveoff, "1", CVAR_ARCHIVE | QVR_RULE) // 1: an enemy held by a limb and still standing shoves you off after vr_foegrab_raggrab_free s times its group's Break Free (a tell first; vr_foegrab.cpp shoveOffStep), one that is down stays held; 0: held by a limb it breaks free after that time, standing or down, with no shove to see
 // A hold that slips (foelimbs s1; vr_box3d_ragparts.cpp syncRagdollGrabs): a hand holding an enemy's ragdoll (by a limb,
 // thrown, lifted, dragged, its body) lets go once the drawn hand is visibly off the limb it holds.

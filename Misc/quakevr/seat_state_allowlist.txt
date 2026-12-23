@@ -58,7 +58,6 @@ Quake/vr/vr_ao.cpp|bakeSite jobs::Site Process-wide worker statistics for ao bak
 Quake/vr/vr_audio.cpp|audioSources jobs::Site Process-wide worker statistics for audio sources.
 Quake/vr/vr_audio.cpp|audioLanes jobs::Site Process-wide worker statistics for audio lanes.
 Quake/vr/vr_audio.cpp|audioTaps jobs::Site Process-wide worker statistics for audio band-limit taps.
-Quake/vr/vr_audio.cpp|audioBandlimit jobs::Site Process-wide worker statistics for audio band-limit.
 Quake/vr/vr_blastcarve.cpp|settleSite jobs::Site Process-wide worker statistics for blast carve settled pieces' models.
 Quake/vr/vr_box3d_carve.cpp|chunkSite jobs::Site Process-wide worker statistics for box3d level chunks.
 Quake/vr/vr_box3d_carve.cpp|carveSite jobs::Site Process-wide worker statistics for box3d carved chunks.
@@ -399,7 +398,7 @@ Quake/game/vr_armedgrunt_ragfire_test.cpp|ragfireGuns0 TestFixture Only the serv
 Quake/game/vr_armedgrunt_ragrate_test.cpp|rr TestFixture Only the server armedgrunt ragrate test.cpp|rr test owns this fixture during its run.
 Quake/game/vr_armedgrunt_ragspring_test.cpp|rs TestFixture Only the server armedgrunt ragspring test.cpp|rs test owns this fixture during its run.
 Quake/game/vr_armedgrunt_dualdisarm_test.cpp|rearmKept TestFixture Only vr_agrunt_test 203 sets it, on the server: vr_agrunt_rearm as it was before the run, put back after it.
-Quake/game/vr_armedgrunt_test.cpp|blastCarveKeptForTests TestFixture Only vr_agrunt_test 47 sets it, on the server: vr_geomod_explosions as it was before the run, put back after it.
+Quake/game/vr_armedgrunt_test.cpp|blastCarveKeptForTests TestFixture Only vr_agrunt_test 1, 12, 47 and 248 set it, on the server: vr_geomod_explosions as it was before the run, put back after it.
 Quake/game/vr_bayonet3_test.cpp|bt TestFixture Only the server bayonet3 test.cpp|bt test owns this fixture during its run.
 Quake/game/vr_bayothrow_test.cpp|bt TestFixture Only the server bayothrow test.cpp|bt test owns this fixture during its run.
 Quake/game/vr_closeswing_test.cpp|cs TestFixture Only the server closeswing test.cpp|cs test owns this fixture during its run.
@@ -479,7 +478,6 @@ Quake/vr/vr_animsmooth.cpp|memos Cache Each animating entity has its own memo.
 Quake/vr/vr_anim_geometry.cpp|serverRows Cache Server mesh rows are keyed by model, interpolation, pose and settings.
 Quake/vr/vr_ao.cpp|aoScratch Scratch Reusable ao buffers, released at map change.
 Quake/vr/vr_audio_io.cpp|bandLimitTables Cache Filter coefficients are shared by all sources in the mixer.
-Quake/vr/vr_audio_io.cpp|bandLimitScratch Scratch Reusable spatial audio band-limiting buffers, released at map change.
 Quake/vr/vr_avatar.cpp|posedMeshScratch Scratch Reusable avatar posed mesh buffers, released at map change.
 Quake/vr/vr_axestick.cpp|cache Cache Model shape data is independent of the held instance.
 Quake/vr/vr_axestick.cpp|axestickScratch Scratch Reusable axe stick buffers, released at map change.

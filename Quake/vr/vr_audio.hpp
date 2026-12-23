@@ -45,7 +45,7 @@ struct Features
     float nearfield{0.f}; // strength (0 off)
     float unitsPerMetre{26.25f};
     float rate{1.f};       // slow motion's playback rate (VR_SndRate: slower and lower; 1 normal)
-    bool  fullBand{false}; // the voices read their sounds' band-limited copies (vr_snd_fullband; sfxcache_t::fullband)
+    bool  fullBand{false}; // the voices read their sounds band-limited (vr_snd_fullband; VR_SndFullRun)
 };
 [[nodiscard]] Features featuresFromCvars();
 
@@ -324,13 +324,7 @@ void renderVoices(Mixer&                           m,
                   za::Vector<float>&               revR,
                   AntiAlias&                       aa);
 
-// A sound's band-limited copy (sfxcache_t::fullband: snd_mem.c, VR_SndBandLimit), or null when it is at the mix's rate.
-[[nodiscard]] const short* fullBandData(const sfxcache_t* sc);
-
-// A band-limited copy (`length` samples, its loop from `loop`, -1 none) at a fractional position, windowed-sinc
-// interpolated (slow motion and Doppler read it so; vr_audio.cpp, VR_SndFullBandAt). At the copy's scale.
-[[nodiscard]] float fullBandAt(const short* x, int length, int loop, double pos);
-void                makeInterpTable(); // (init)
+void makeInterpTable(); // (init: VR_SndFullAt's)
 
 // Levels of a stereo signal, in dB (full scale 32768): all of it, each side, below 500 Hz and above 4 kHz.
 struct Levels
@@ -348,7 +342,7 @@ void test_f();
 // The output stage's own test (vr_audiotest_out.cpp): vr_snd_outtest.
 void outTest_f();
 
-// VR_Init (the commands), VR_Shutdown (Steam Audio's objects, the library).
+// VR_ClientInit (the commands), VR_ClientShutdown (Steam Audio's objects, the library).
 void init();
 void carveTest_f(); // vr_geomodaudio_test on an interactive host
 void shutdown();

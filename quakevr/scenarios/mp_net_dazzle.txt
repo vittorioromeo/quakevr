@@ -1,0 +1,10 @@
+# mp_net_dazzle: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Co-op: a guest's flashlight in a grunt's face
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawn "Armed Grunt: Shotgun" 260 0
+cvar vr_scenario_hint_time 30
+hint Host a game first, press Test there, then join it from the other game. The guest shines a flashlight at the grunt's face from a few metres: its free hand goes before its eyes, on both screens.

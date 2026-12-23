@@ -1418,6 +1418,35 @@ edict_t* ragdollHolder(int num)
     return nullptr;
 }
 
+// Count consecutive frames of clipping on the actual grip-to-muzzle line. A stock resting on a shoulder is normal.
+void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec3& muzzle)
+{
+    RagdollBodies* r = ragdollOf(num);
+    if (!r || !r->rig || !r->active.on || !r->active.aim.on || r->active.aim.buried >= ragactive::barrelStuckSeconds ||
+        r->manhandled || glm::length(grip - muzzle) < 1.f)
+        return;
+    const auto at    = world->toM(muzzle);
+    const auto delta = world->toM(grip - muzzle);
+    for (int b = 0; b < r->count; ++b)
+    {
+        if (!weaponMeetsPart(*r, b) || ragdoll::boneRegion(r->rig->bones[b]) == VR_REGION_ARM)
+            continue;
+        za::Array<b3ShapeId, maxBodyShapes> shapes{};
+        const int n = b3Body_GetShapes(r->body[static_cast<za::SizeT>(b)], shapes.data(), static_cast<int>(shapes.size()));
+        for (int i = 0; i < n; ++i)
+        {
+            const auto shape = shapes[static_cast<za::SizeT>(i)];
+            if (!(b3Shape_GetFilter(shape).categoryBits & catGun) &&
+                (pointDepth(shape, at) > 0.f || b3Shape_RayCast(shape, at, delta).hit))
+            {
+                r->active.aim.buried += za::clamp(dt, 0.f, 0.1f);
+                return;
+            }
+        }
+    }
+    r->active.aim.buried = 0.f;
+}
+
 // Game traces deliberately skip the shooter. Check the drawn barrel and outgoing ray against
 // its actual articulated parts, including a muzzle that starts inside a shape (ray casts miss it).
 bool ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end)
@@ -1505,6 +1534,54 @@ void ragdollGripDepth(int num, float& hand, float& gun)
             gun                   = za::max(gun, world->m2u * pointDepth(shape, grip));
         }
     }
+}
+
+float ragdollLineInside(int num, const glm::vec3& from, const glm::vec3& to, const char*& part)
+{
+    part                   = "-";
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || !r->rig)
+    {
+        return -1.f;
+    }
+    constexpr int                     steps = 48;
+    za::Array<int, ragdoll::maxBones> in{};
+    int                               any = 0;
+    for (int k = 0; k <= steps; k++)
+    {
+        const b3Pos at    = world->toM(glm::mix(from, to, static_cast<float>(k) / static_cast<float>(steps)));
+        bool        inOne = false;
+        for (int b = 0; b < r->count; b++)
+        {
+            if (!weaponMeetsPart(*r, b) || ragdoll::boneRegion(r->rig->bones[b]) == VR_REGION_ARM)
+            {
+                continue;
+            }
+            za::Array<b3ShapeId, maxBodyShapes> shapes{};
+            const int n = b3Body_GetShapes(r->body[static_cast<za::SizeT>(b)], shapes.data(), static_cast<int>(shapes.size()));
+            for (int i = 0; i < n; i++)
+            {
+                const b3ShapeId shape = shapes[static_cast<za::SizeT>(i)];
+                if ((b3Shape_GetFilter(shape).categoryBits & catGun) == 0 && pointDepth(shape, at) > 0.f)
+                {
+                    in[static_cast<za::SizeT>(b)]++;
+                    inOne = true;
+                    break;
+                }
+            }
+        }
+        any += inOne ? 1 : 0;
+    }
+    int most = 0;
+    for (int b = 0; b < r->count; b++)
+    {
+        if (in[static_cast<za::SizeT>(b)] > most)
+        {
+            most = in[static_cast<za::SizeT>(b)];
+            part = r->rig->bones[b].name;
+        }
+    }
+    return glm::distance(from, to) * static_cast<float>(any) / static_cast<float>(steps + 1);
 }
 #endif
 

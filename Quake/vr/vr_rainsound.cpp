@@ -280,7 +280,7 @@ void prepare()
     }
 }
 
-void frame()
+void frame(const glm::vec3& head)
 {
     if (!weather::raining() || !rainmap::ready() || cls.signon != SIGNONS || weather::now().sound <= 0.f)
     {
@@ -303,8 +303,7 @@ void frame()
     {
         return;
     }
-    const glm::vec3         head = geom::vec(r_refdef.vieworg);
-    const weather::Weather& w    = weather::now();
+    const weather::Weather& w = weather::now();
     // (a light rain, 1, at the tuned volume; louder slowly with more)
     const float volume = za::clamp(vr_rain_volume.value * w.sound * za::clamp(0.35f + 0.65f * w.rain, 0.f, 2.f), 0.f, 1.f);
     lookBed(head);

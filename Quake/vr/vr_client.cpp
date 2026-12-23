@@ -107,6 +107,7 @@
 #include "vr_adtank_hosted.hpp"
 #include "vr_serverrules.hpp"
 #include "vr_servertext.hpp"
+#include "vr_ownvolume.hpp"
 #include "vr_shells.hpp"
 #include "vr_gunsfx.hpp"
 #include "vr_explosiondebris.hpp"
@@ -1132,6 +1133,7 @@ void init()
     explosiondebris::registerCommands();
     serverrules::registerCommands();
     servertext::registerCommands();
+    ownvolume::registerCommands();
     fireparticles::registerCommands();
     flamewobble::registerCommands();
     brainjiggle::registerCommands();
@@ -1916,9 +1918,8 @@ extern "C" int VR_ParseBeamEntity(int ent)
     }
     if (!(cl.protocolflags & PRFL_QUAKEVR_PROGS))
     {
-        // A server that isn't Quake VR's sends no beam id; still keep Ironwail from
-        // snapping the player's beam to the view: it starts at the gun (vr_compat_muzzle), the
-        // main hand's (beam id 1).
+        // No beam id sent (a demo of an older build's compatibility mode); still keep Ironwail from snapping the
+        // player's beam to the view: the main hand's (beam id 1).
         return ent | (2 << 16);
     }
 

@@ -58,6 +58,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_runtime.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
+#include "vr/vr_api_content.h"
 // QVR END
 
 const char *svc_strings[] = // seat-shared: the messages' names (QVR: splitscreen's seat_state check)
@@ -184,6 +185,7 @@ void CL_ParseStartSoundPacket(void)
 	float	attenuation;
 	float	pitch; // QVR
 	int	i;
+	sfx_t	*sfx; // QVR
 
 	field_mask = MSG_ReadByte();
 
@@ -228,8 +230,11 @@ void CL_ParseStartSoundPacket(void)
 	for (i = 0; i < 3; i++)
 		pos[i] = MSG_ReadCoord (cl.protocolflags);
 
-	if (!VR_GameSound (ent, cl.sound_precache[sound_num])) // QVR: the wrist gadget's notification
-		S_StartSoundPitch (ent, channel, cl.sound_precache[sound_num], pos, volume/255.0, attenuation, pitch);
+	// QVR BEGIN: the player's own volume (vr/vr_ownvolume.cpp; silent: no notification either); the wrist gadget's notification
+	sfx = cl.sound_precache[sound_num];
+	if (VR_SndOwnVolume (sfx, &volume, &attenuation) && !VR_GameSound (ent, sfx))
+		S_StartSoundPitch (ent, channel, sfx, pos, volume/255.0, attenuation, pitch);
+	// QVR END
 }
 
 /*
@@ -1163,7 +1168,7 @@ static void CL_ParseStuffText(const char *msg)
 			handled = Cmd_ExecuteString(cl.stuffcmdbuf, src_server);
 
 		//let the server exec general user commands (massive security hole)
-		if (!handled && !VR_RemoteServerText(pending, str-pending)) // QVR: a server in another process: a short list only (vr/vr_servertext.cpp)
+		if (!handled && !VR_RemoteServerText(pending, str-pending)) // QVR: a server in another process, a demo: a short list only (vr/vr_servertext.cpp)
 			Cbuf_AddTextLen(cl.stuffcmdbuf, str-cl.stuffcmdbuf);
 	}
 }

@@ -1,6 +1,7 @@
 // vr_arena.cpp -- the game code of QuakeC's vr_arena.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "decls/vr_arena.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
@@ -13965,15 +13966,8 @@ void VR_ARENA_CountSound (float xLeft)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_CountSound);
-	float vol, pitch;
+	float pitch;
 	int s, p;
-	// float vol = clamp(cvar_hget(cvarh_vr_arena_countdown_sound), 0, 1);
-	vol = qc::clamp (qbi::cvar_hget (G->cvarh_vr_arena_countdown_sound), 0.0f, 1.0f);
-	// if(vol <= 0) { return; }
-	if (vol <= 0.0f)
-	{
-		return;
-	}
 	// string s = AR_BEEP_TICK;
 	s = G->AR_BEEP_TICK_;
 	// float pitch = 100;
@@ -13991,13 +13985,19 @@ void VR_ARENA_CountSound (float xLeft)
 	}
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while(p) { sound_pitch(p, CHAN_AUTO, s, vol, ATTN_NONE, pitch); p = VR_NextPlayer(p); }
+	// while(p) { sound_pitch(p, CHAN_AUTO, s, ..., ATTN_NONE, pitch); p = VR_NextPlayer(p); }
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
 	for (;;)
 	{
 		frame.loop ();
 		if (!p)
 			break;
-		qc::sound_pitch (Ent (p), G->cVR_OffHand, Str (s), vol, G->cVR_OffHand, pitch);
+		qc::sound_pitch (Ent (p),
+		                 G->cVR_OffHand,
+		                 Str (s),
+		                 qvr::ownvolume::countdownSent,
+		                 G->cVR_OffHand + qvr::ownvolume::mark,
+		                 pitch);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// ar_count_sounds = ar_count_sounds + 1;

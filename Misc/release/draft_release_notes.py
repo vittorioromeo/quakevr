@@ -25,11 +25,11 @@ AREAS = [
     ("weapons", "Weapons and reloading",
      r"weapon|gun\b|guns\b|shotgun|nailgun|rifle|reload|magazine|\bmags?\b|pump|ammo|holster|pouch|grenade|rocket|"
      r"\baxe\b|crowbar|chainsaw|sword|melee|parry|throw|shell|muzzle|laser|lightning|sight|trigger|recoil|slide|flick",
-     ["Misc/quakevr/reload/", "Misc/quakevr/weapon", "QC/vr_reload", "QC/vr_weapon"]),
+     ["Misc/quakevr/reload/", "Misc/quakevr/weapon", "Quake/game/vr_reload", "Quake/game/vr_weapon", "Quake/game/vr_wpn"]),
     ("ai", "AI and stealth",
      r"monster|enem(y|ies)|\bai\b|stealth|grunt|knight|ogre|fiend|shambler|\bdogs?\b|zombie|dragon|scrag|vore|"
      r"chase|notic|alert|foegrab",
-     ["QC/vr_stealth", "QC/ai.qc", "QC/monsters/"]),
+     ["Quake/game/vr_stealth", "Quake/game/ai.cpp", "Quake/game/orig_mon_"]),
     ("teleporters", "Teleporters and slipgates",
      r"teleport|slipgate|portal|\bgates?\b",
      ["Quake/vr/vr_portal", "Misc/quakevr/teleporters/"]),

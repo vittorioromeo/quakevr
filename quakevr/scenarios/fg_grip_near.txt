@@ -1,0 +1,14 @@
+# fg_grip_near: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Force Grab Button on Grip: near things first
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Shotgun" main
+spawn "Large Crate" 56 24
+spawn "Brick" 56 24 52
+spawn "Rock" 240 -30
+spawn "Rock" 240 30
+cvar vr_forcegrab_mode 1
+cvar vr_forcegrab_button 1
+hint Put the shotgun in a hip holster. Then, with the far rocks ahead of your hand each time, squeeze the grip at the holster, at the brick on the crate, at the crate's top edge and at the flashlight on your body: each is gripped, and the rocks stay.

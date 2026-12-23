@@ -605,6 +605,53 @@ void flatGrabReposeProbe_f()
     }
 }
 
+// The drawn hand's fit on the mesh `shape` drawn with `toWorld`: its palm and fingertips to the surface (cm; negative:
+// in it), its fingers' closure and how many of them the grasp stopped on it. A limb's, or a carried thing's.
+void printGraspFit(const RigHand& rh, const grasp::Shape& shape, const glm::mat4& now)
+{
+    // (Where it was drawn with the hand, not where it has got to since: a yank moves it 8 cm a frame.)
+    const glm::mat4& toWorld = rh.held.shape ? rh.held.toWorld : now;
+    const float      cm      = 100.f / units::metresToUnits();
+    const auto       off     = [&](const glm::vec3& rigPoint)
+    {
+        const glm::vec3 p{rh.rigToWorld * glm::vec4{drawnInRig(rh, rigPoint), 1.f}};
+        glm::vec3       at;
+        bool            in = false;
+        const float     d  = grasp::surfaceDistance(shape, toWorld, p, 64.f, at, in);
+        return d < 0.f ? 999.f : (in ? -d : d) * cm;
+    };
+    glm::vec3 tips[handrig::FingerCount];
+    grasp::fingertips(rh.pose, tips);
+    const Grasp& g    = rh.grasp;
+    int          met  = 0;
+    float        curl = 0.f;
+    for (int f = 0; f < handrig::FingerCount; f++)
+    {
+        met += g.valid && (g.solution.finger[f].met || g.solution.finger[f].fromClosed) ? 1 : 0;
+        for (int j = 0; j < handrig::jointsPerFinger; j++)
+        {
+            curl += rh.joints[f][j];
+        }
+    }
+    Con_Printf(
+        "  grasp %s (%s, part %d), %d of 5 fingers met it; drawn curl %.2f (0 open .. 4 fist); palm %.1f cm from "
+        "the limb's surface; fingertips %.1f %.1f %.1f %.1f %.1f cm; the fit moved the palm %.1f cm\n",
+        g.valid ? "solved" : "none",
+        rh.held.shape ? "its limb" : "not the limb",
+        rh.held.frame,
+        met,
+        curl / static_cast<float>(handrig::FingerCount * handrig::jointsPerFinger),
+        off(grasp::palmCentre()),
+        off(tips[0]),
+        off(tips[1]),
+        off(tips[2]),
+        off(tips[3]),
+        off(tips[4]),
+        glm::distance(glm::vec3{rh.rigToWorld * glm::vec4{grasp::palmCentre(), 1.f}},
+                      glm::vec3{rh.rigToWorld * glm::vec4{drawnInRig(rh, grasp::palmCentre()), 1.f}}) *
+            cm);
+}
+
 void ragdollHandProbe_f()
 {
     const float cm = 100.f / units::metresToUnits();
@@ -640,6 +687,7 @@ void ragdollHandProbe_f()
                            sink,
                            part,
                            inside);
+                printGraspFit(rigHands()[hand], *shape, grasp::shapeToWorld(*pe, false));
             }
             continue;
         }
@@ -747,7 +795,7 @@ void ragdollHandProbe_f()
                 d * cm,
                 in ? " (in it)" : "");
         }
-        // The drawn hand's palm and fingertips to the limb's mesh (cm; negative: in it), and the fingers' closure.
+        printGraspFit(rh, *limb.shape, limb.toWorld);
         const auto toLimb = [&](const glm::vec3& rigPoint)
         {
             const glm::vec3 p{rh.rigToWorld * glm::vec4{drawnInRig(rh, rigPoint), 1.f}};
@@ -756,37 +804,10 @@ void ragdollHandProbe_f()
             const float     d  = grasp::surfaceDistance(*limb.shape, limb.toWorld, p, 64.f, at, in);
             return d < 0.f ? 999.f : (in ? -d : d) * cm;
         };
-        glm::vec3 tips[handrig::FingerCount];
-        grasp::fingertips(rh.pose, tips);
-        const Grasp& g    = rh.grasp;
-        int          met  = 0;
-        float        curl = 0.f;
-        for (int f = 0; f < handrig::FingerCount; f++)
-        {
-            met += g.valid && (g.solution.finger[f].met || g.solution.finger[f].fromClosed) ? 1 : 0;
-            for (int j = 0; j < handrig::jointsPerFinger; j++)
-            {
-                curl += rh.joints[f][j];
-            }
-        }
-        Con_Printf(
-            "  grasp %s (%s, part %d), %d of 5 fingers met it; drawn curl %.2f (0 open .. 4 fist); palm %.1f cm from "
-            "the limb's surface; fingertips %.1f %.1f %.1f %.1f %.1f cm\n",
-            g.valid ? "solved" : "none",
-            rh.held.shape ? "its limb" : "not the limb",
-            rh.held.frame,
-            met,
-            curl / static_cast<float>(handrig::FingerCount * handrig::jointsPerFinger),
-            toLimb(grasp::palmCentre()),
-            toLimb(tips[0]),
-            toLimb(tips[1]),
-            toLimb(tips[2]),
-            toLimb(tips[3]),
-            toLimb(tips[4]));
         // flatgrabhands: the drawn hand's mesh in the held thing's (cm: its deepest vertex under the surface, 0 none in it).
-        const char*     part   = "-";
-        int             inside = 0;
-        const float     sink   = handSinkCm(hand, *limb.shape, limb.toWorld, part, inside);
+        const char* part   = "-";
+        int         inside = 0;
+        const float sink = handSinkCm(hand, *limb.shape, rh.held.shape ? rh.held.toWorld : limb.toWorld, part, inside);
         const glm::vec3 unfit{rh.rigToWorld * glm::vec4{grasp::palmCentre(), 1.f}};
         Con_Printf("ragdoll hand %s sink: the hand's mesh %.2f cm in it at the deepest (%s), %d vertices in it; laid %d; the palm "
                    "before the grasp's fit %.1f cm off the limb's surface (the fit moved it %.1f cm); channel %.0f deg off its length\n",
@@ -1491,6 +1512,11 @@ glm::vec3 embedPinLead(int hand)
 bool embedEasing(int hand)
 {
     return embedPinEasingOf(hand);
+}
+
+bool onHeldBody(int hand)
+{
+    return limbEase()[hand].blend > 0.f;
 }
 
 bool drawnHandPose(int hand, glm::vec3& pos, glm::vec3& rot)

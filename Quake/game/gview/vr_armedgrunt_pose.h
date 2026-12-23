@@ -112,7 +112,9 @@ struct qgv_vr_armedgrunt_pose
 	glm::vec3 vr_hk_shot_org; // 18969
 	int _18972[4758];
 	float BOT_PARRY_NEAR_; // 23730
-	int _23731[12899];
+	int _23731[12879];
+	float vr_am_kind; // 36610
+	int _36611[19];
 	float vr_am_f_run; // 36630
 	int _36631[13];
 	float vr_am_f_take; // 36644

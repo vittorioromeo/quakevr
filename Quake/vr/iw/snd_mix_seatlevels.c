@@ -26,18 +26,8 @@ static float S_SeatChannelLoudness (const channel_t *ch, int count)
 	n = sc->length - ch->pos;
 	if (n > count)
 		n = count;
-	if (sc->width == 1)
-	{
-		const unsigned char *d = (const unsigned char *) sc->data + ch->pos;
-		for (i = 0; i < n; i += 8, reads++)
-			sum += abs (d[i] < 128 ? d[i] : d[i] - 256) << 8; // (signed, as SND_PaintChannelFrom8 reads it)
-	}
-	else
-	{
-		const short *d = (const short *) sc->data + ch->pos;
-		for (i = 0; i < n; i += 8, reads++)
-			sum += abs (d[i]);
-	}
+	for (i = 0; i < n; i += 8, reads++)
+		sum += abs (S_HeldAt (sc, ch->pos + i));
 	return reads > 0 ? (float) sum / ((float) reads * 32768.f) : 0.f;
 }
 

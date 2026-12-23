@@ -63,8 +63,7 @@ struct qgv_vr_playerdisarm
 	float cvarh_vr_player_disarm_pvp; // 3125
 	int _3126[1];
 	float cvarh_vr_player_disarm_shot; // 3127
-	int _3128[1];
-	float cvarh_vr_player_disarm_sound; // 3129
+	int _3128[2];
 	float cvarh_vr_player_disarm_window; // 3130
 	int _3131[599];
 	float cvarh_vr_weight_drop_velocity; // 3730

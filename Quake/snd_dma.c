@@ -1487,11 +1487,29 @@ static void S_PlayVol (void)
 			q_strlcat(name, ".wav", sizeof(name));
 		}
 		sfx = S_PrecacheGameSound(name); // QVR: (not kept)
-		vol = atof(Cmd_Argv(i + 1));
-		S_StartSound(hash++, 0, sfx, listener_origin, vol, 1.0);
+		// QVR BEGIN: the disarm's sting at the player's own volume; a silent one takes no channel
+		vol = VR_SndOwnPlayVol (name, atof(Cmd_Argv(i + 1)));
+		if (vol > 0.f)
+			S_StartSound(hash++, 0, sfx, listener_origin, vol, 1.0);
+		// QVR END
 		i += 2;
 	}
 }
+
+// QVR BEGIN: what the loaded sounds hold (S_LoadSound's blocks)
+size_t S_SoundBytes (void)
+{
+	size_t total = 0;
+	int i;
+	for (i = 0; i < num_sfx; i++)
+	{
+		const sfxcache_t *sc = (const sfxcache_t *) Cache_Peek (&known_sfx[i].cache);
+		if (sc)
+			total += sizeof (*sc) + (size_t) S_SfxBytes (sc);
+	}
+	return total;
+}
+// QVR END
 
 static void S_SoundList (void)
 {
@@ -1507,13 +1525,13 @@ static void S_SoundList (void)
 		sc = (sfxcache_t *) Cache_Check (&sfx->cache);
 		if (!sc)
 			continue;
-		size = sc->length*sc->width*(sc->stereo + 1);
+		size = S_SfxBytes (sc); // QVR: the file's samples (was length*width*(stereo + 1): at the mix's rate)
 		total += size;
 		if (sc->loopstart >= 0)
 			Con_SafePrintf ("L"); //johnfitz -- was Con_Printf
 		else
 			Con_SafePrintf (" "); //johnfitz -- was Con_Printf
-		Con_SafePrintf("(%2db) %6i : %s\n", sc->width*8, size, sfx->name); //johnfitz -- was Con_Printf
+		Con_SafePrintf("(%2db) %6i : %s\n", sc->inwidth*8, size, sfx->name); //johnfitz -- was Con_Printf // QVR: inwidth, the file's
 	}
 	Con_Printf ("%i sounds, %i bytes\n", num_sfx, total); //johnfitz -- added count
 }

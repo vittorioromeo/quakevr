@@ -1283,6 +1283,7 @@ void OpenXrBackend::beginSession()
     {
         panelFailedWidth = panelFailedHeight = 0; // (a panel swapchain that failed: tried again, the runtime may be back)
         userAbsent = false; // (worn until the runtime says otherwise: XR_EXT_user_presence's event comes after the begin)
+        firstProjection = true;
         traceFramesLeft = tracedFrames; // (traceFrame: the session's first frames' calls as steps)
         tracedFrame     = 1;
         // (Usually none yet: runtimes pick them at the first xrSyncActions, and say so with an event.)

@@ -1284,18 +1284,20 @@ struct MeshStats
 // scale it was recorded at and puts the user's back, and each eval take loads the map at the user's scale first; the
 // mesh (in metres) isn't made again for either (35 ms each, twice per take). Other maps' meshes are kept too
 // (vr_box3d_mesh_keep_maps: a return to the hub, 47-50 ms of its load), each by all that worldMesh reads of its map
-// (MeshInputs: the faces it makes, in order, with their corners' numbers and points), compared whole: an edited map
-// of the same name and counts is a new mesh.
+// (meshKeyOf), so an edited map of the same name and counts is a new mesh.
+struct MeshKey // 128 bits: two hashes of the same words
+{
+    za::U64            wide{0}, fnv{0};
+    [[nodiscard]] bool operator==(const MeshKey&) const = default;
+};
 struct MeshCache
 {
-    char                name[MAX_QPATH]{};
-    int                 vertexes{0}, surfaces{0};
-    float               m2u{0.f};
-    b3MeshData*         mesh{nullptr};
-    MeshStats           stats;
-    za::U64             inputsKey{0}; // MeshInputs' hash
-    za::Vector<za::U32> inputs;       // MeshInputs' words
-    za::U32             serial{0};    // (MeshInputs' check: this entry's inputs found the same as the map's)
+    char        name[MAX_QPATH]{};
+    int         vertexes{0}, surfaces{0};
+    float       m2u{0.f};
+    b3MeshData* mesh{nullptr};
+    MeshStats   stats;
+    MeshKey     made; // what it was made from
     // geomodbox3d: `mesh` in chunks of `chunkCell` units (levelChunks; none at 0), made with it on the pool
     za::Vector<b3MeshData*> chunks;
     float                   chunkCell{-1.f};
@@ -1303,20 +1305,16 @@ struct MeshCache
 };
 inline za::Vector<MeshCache> meshCache; // the latest used last
 
-// What worldMesh reads of a map (beside the scale), as words: the faces it makes (not sky
-// or liquid, 3 corners or more), each its corner count, its normal and its corners (the vertex's number and point).
-// Made once a map load (beforeLoad: a few ms on vrstart; the map's model is freed and loaded again at each), kept for
-// the map's frames; `same` lists the cache entries found equal to it (their serials), so a frame's check compares no
-// words.
+// The hash of what worldMesh reads of a map (beside the scale): the faces it makes (not sky or liquid, 3 corners or
+// more), in order, each its corner count, its normal and its corners (the vertex's number and point). Made once a map
+// load (beforeLoad: a few ms on vrstart; the map's model is freed and loaded again at each), kept for the map's frames.
 struct MeshInputs
 {
-    const qmodel_t*     map{nullptr};
-    za::U64             key{0};
-    za::Vector<za::U32> words;
-    za::Vector<za::U32> same;
+    const qmodel_t* map{nullptr};
+    MeshKey         key;
 };
 inline MeshInputs meshInputs;
-const MeshInputs& inputsOf(const qmodel_t* map);
+MeshKey           meshKeyOf(const qmodel_t* map);
 
 void                     settleMesh();
 [[nodiscard]] MeshCache* findMesh(const qmodel_t* map, float m2u);

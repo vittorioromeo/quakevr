@@ -1,6 +1,8 @@
 // vr_armedmon_ui.cpp -- the game code of QuakeC's vr_armedmon_ui.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
+#include "../vr/vr_agonesaw.hpp"
 #include "decls/vr.h"
 #include "decls/dwell.h"
 #include "decls/vr_ad.h"
@@ -61,36 +63,8 @@ float VR_AM_UiCount ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiCount);
-	float ternary, ternary_77500, t0;
-	// if(cvar_hget(cvarh_vr_agdknight) && cvar_hget(cvarh_vr_agknight) && cvar_hget(cvarh_vr_ad_mounted))
-	t0 = qbi::cvar_hget (G->cvarh_vr_agdknight);
-	if (t0 != 0.0f)
-	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agknight);
-	}
-	if ((t0 && F (OFS_RETURN)) && qbi::cvar_hget (G->cvarh_vr_ad_mounted))
-	{
-		// return VR_AM_ROWS; // (AD's armed death guard and crossbow knight too)
-		return G->QVR_HS_RIGHT_HIP_HOLSTER_;
-	}
-	// return cvar_hget(cvarh_vr_agdknight) ? VR_AM_COUNT : cvar_hget(cvarh_vr_agknight) ? VR_AM_DKNIGHT : VR_AM_GUN_KINDS;
-	t0 = qbi::cvar_hget (G->cvarh_vr_agdknight) != 0.0f;
-	if (QI (t0))
-	{
-		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-		return ternary;
-	}
-	t0 = qbi::cvar_hget (G->cvarh_vr_agknight) != 0.0f;
-	if (QI (t0))
-	{
-		ternary_77500 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	}
-	else
-	{
-		ternary_77500 = G->VR_ATT_DAGGER_;
-	}
-	ternary = ternary_77500;
-	return ternary;
+	// (every row, whichever are offered: the engine's catalogue says which, vr_toolgun.cpp kindOffered)
+	return armed::rows;
 }
 
 // vr_armedmon_ui.qc:22
@@ -100,6 +74,10 @@ Str VR_AM_UiKindName (float k)
 	const FnFrame frame (fnum::VR_AM_UiKindName);
 	// string(float k) VR_AM_UiKindName = { VR_AM_Row(k); return vr_am_name; };
 	qc::VR_AM_Row (k);
+	if (G->vr_am_kind != k)
+	{
+		return game::Str::engine (k == 4.0f ? "Death Guard (needs AD)" : "Crossbow Knight (needs AD)"); // (the knight stands in)
+	}
 	return G->vr_am_name;
 }
 
@@ -341,7 +319,9 @@ float VR_AM_UiGhost (float k, float code, float code2)
 	// entity pl = world;
 	pl = G->world.ofs ();
 	// if(VR_AM_UiPairs(w1, w2))
-	t0 = qc::VR_AM_UiPairs (w1, w2) != 0.0f;
+	// (the ogre's saw in one hand: any other weapon it holds in its left, as VR_AG_PairsFor)
+	const bool sawPair = qc::VR_AM_OneSaw (k) && Ent (g_)->vr_ag_wid == armed::chainsaw;
+	t0 = w2 != 0.0f && (sawPair ? !qvr::onesaw::sawCode (static_cast<int> (code2)) : qc::VR_AM_UiPairs (w1, w2) != 0.0f);
 	if (QI (t0))
 	{
 		// pl = VR_AM_UiProp(g, code2);
@@ -356,6 +336,10 @@ float VR_AM_UiGhost (float k, float code, float code2)
 		Ent (g_).set (&qfields::vr_ag_wflags2, E (pl)->weaponflags);
 		// g.vr_ag_dual = 1;
 		Ent (g_).set (&qfields::vr_ag_dual, 1.0f);
+		if (sawPair && qc::VR_AG_Class (E (pl)->weapon) != armed::classMelee)
+		{
+			Ent (g_).set (&qfields::vr_ag_gunaxe, 1.0f); // (as VR_AG_ArmLeft)
+		}
 	}
 	// g.vr_ag_readyw = 0.7; // (its stance settled, as it stands a moment after it is made: VR_AGP_Melee eases it to 0.7)
 	Ent (g_).set (&qfields::vr_ag_readyw, 0.699999988f);

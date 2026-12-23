@@ -20,6 +20,7 @@
 #include "keys_seat.h"
 
 #include "vr_comfortfade.hpp"
+#include "vr_fallencam.hpp"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
 #include "vr_mem.hpp"
@@ -40,6 +41,7 @@
 #include "host.h"
 #include "vr_hands.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_geom.hpp"
@@ -89,9 +91,19 @@ struct DeathviewState
 {
     return seat::part<DeathviewState>(s, seat::Part::DeathView);
 }
+[[nodiscard]] seat::Seat& mine()
+{
+    return seat::current();
+}
 [[nodiscard]] DeathviewState& state()
 {
-    return state(seat::current());
+    return state(mine());
+}
+// `fn` with the current seat's view, once it is in a game.
+template <class Fn>
+void withMine(Fn&& fn)
+{
+    seat::withLocalSeat(mine().index, fn);
 }
 
 
@@ -136,7 +148,8 @@ struct DeathviewState
 
 [[nodiscard]] bool dead()
 {
-    return cls.state == ca_connected && cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] <= 0;
+    return cls.state == ca_connected && cls.signon == SIGNONS && !cl.intermission && cl.stats[STAT_HEALTH] <= 0 &&
+           !lookingOn(); // (a co-op arena's fallen player: a camera of their own)
 }
 
 // The head bone of body `num` as drawn now: its eyes and yaw (and its whole turn, `turn`).
@@ -361,6 +374,7 @@ void eyeView(const hands::State& s, int eye, glm::vec3& origin, glm::vec3& angle
 void flatView(glm::vec3& origin, glm::vec3& angles)
 {
     update(hands::current());
+    withMine([&](const SeatCtx& ctx) { fallencam::flatView(ctx, origin, angles); });
     if (!state().active)
     {
         return;
@@ -430,9 +444,23 @@ namespace
 mem::Reset deathviewClientStateReset{"deathview", mem::ResetEvent::ClientState, mem::ResetPhase::State, &clientReset};
 } // namespace
 
+bool lookingOn()
+{
+    bool on = false;
+    withMine([&](const SeatCtx& ctx) { on = fallencam::active(ctx); });
+    return on;
+}
+
 void registerCommands()
 {
     Cmd_AddCommand("vr_death_view_status", deathviewStatus_f);
+    Cmd_AddCommand("vr_fallencam_status", [] { seat::forEachLocalSeat(fallencam::printStatus); });
 }
 
 } // namespace qvr::deathview
+
+// Whose view a co-op arena's fallen player has, and the keys (the seat's 2D pass).
+extern "C" void VR_FallenCamDraw(void)
+{
+    qvr::deathview::withMine(qvr::fallencam::draw);
+}

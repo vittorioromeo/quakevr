@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include "vr_config.hpp"
 extern "C" cvar_t r_lerpmodels; // r_alias.c, default migration 204
-extern "C" cvar_t sfxvolume;    // snd_dma.c ("volume"), default migration 232
 #include "vr_cvars.hpp"
 #include "vr_cvars_util.hpp"
 #include "vr_tunables_api.hpp"
@@ -536,7 +535,9 @@ const NamedDefaultChange namedDefaultChanges[] = {
 // 232 (volname, his answer 2026-12-21: "Yes, default 1.0"): the menu's Sound Volume (Quake's `volume`) defaults to 1.0
 // instead of 0.7. An engine setting, written in every config whatever its value: a config still at the old 0.7 takes
 // 1.0 (older than 1.0.1 too: resetOldConfig keeps the engine settings), any other value is the player's and stays.
-constexpr int configVersion = 232;
+// 233 (twoarms): an armed monster's main grip saved as all zeros is dropped (aggrip::dropZeroed): resetting the settings
+// near one wrote it (Reset All to Defaults, resetall, the Grip Editor's Reset This Page), its gun held 3 units off.
+constexpr int configVersion = 233;
 // 221: the worn pack's one fit: its config lines' values (VR_RetiredCvar keeps them), each kind's slider, what the death knight adds.
 struct RetiredPackFit
 {
@@ -1008,10 +1009,11 @@ void migrateConfig()
     {
         return;
     }
-    if (from < 232 && sameValue(sfxvolume.string, "0.7"))
+    // (By its name: a dedicated host is built without the sound code, and has no volume.)
+    if (cvar_t* const volume = from < 232 ? Cvar_FindVar("volume") : nullptr; volume && sameValue(volume->string, "0.7"))
     {
-        Con_DPrintf("VR: volume: new default %s (was 0.7)\n", sfxvolume.default_string);
-        Cvar_SetQuick(&sfxvolume, sfxvolume.default_string);
+        Con_DPrintf("VR: volume: new default %s (was 0.7)\n", volume->default_string);
+        Cvar_SetQuick(volume, volume->default_string);
     }
     if (from < oldestMigrated)
     {
@@ -1185,6 +1187,11 @@ void migrateConfig()
     }
     // (229: nothing left to set: vr_holster_mode is gone (quickslotrm), its config line dropped quietly by
     // retiredCvars; the holsters are the one weapon mode.)
+    if (from < 233)
+    {
+        const int zeroed = aggrip::dropZeroed();
+        Con_DPrintf("VR: armed grunts: %d zero grips a settings reset had written dropped\n", zeroed);
+    }
     Cvar_SetValueQuick(&vr_cfg_version, static_cast<float>(configVersion));
 }
 
@@ -1482,6 +1489,8 @@ constexpr const char* retiredCvars[] = {
     "vr_agrunt_think_lod",
     "vr_agarms_jobs",
     "vr_agposesend",
+    // 2026-12-22 (leftovers): a mod's own progs.dat is refused, so its shots are not moved to the gun
+    "vr_compat_muzzle",
     // 2026-12-18 (crouchtut): the seated crouch button is vr_crouch_button now, seated or standing (its 1 left and 2
     // right stick are 2 and 3 there: VR_RetiredCvar below; its 0 off was the default, never written)
     "vr_seated_crouch_button",
@@ -2317,6 +2326,20 @@ cvars::Override::~Override()
     {
         *link = older;
     }
+}
+
+bool cvars::slidersReset(cvar_t* const* sliders, const float* shown, int count)
+{
+    int moved = 0;
+    for (int i = 0; i < count; i++)
+    {
+        if (sliders[i]->value != static_cast<float>(atof(sliders[i]->default_string)))
+        {
+            return false;
+        }
+        moved += sliders[i]->value != shown[i] ? 1 : 0;
+    }
+    return moved > 1;
 }
 
 int cvars::Override::putBackAll()

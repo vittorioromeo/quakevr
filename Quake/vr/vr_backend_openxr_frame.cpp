@@ -377,7 +377,7 @@ const char* OpenXrBackend::presenceIgnored() const
     // (An unmanned run on a headset lying on a desk, which the runtime may well report unworn, must never pause: the
     // player's setting stays as it is, these runs are told apart by what only they do. Only asked while the headset
     // is off: the command line's scan costs nothing then.)
-    // (-unattended before vr_debug_head_pose: such a run poses the head too, VR_Init, deepquest2)
+    // (-unattended before vr_debug_head_pose: such a run poses the head too, VR_ClientInit, deepquest2)
     return vr_xr_user_presence.value == 0.f  ? "vr_xr_user_presence 0"
            : VR_Unattended() != 0            ? "-unattended, an unmanned run"
            : vr_debug_head_pose.value != 0.f ? "vr_debug_head_pose 1"
@@ -572,6 +572,19 @@ void OpenXrBackend::endFrame(bool rendered)
     if (!checkFrameCall(ended, "xrEndFrame"))
     {
         lostBy(ended, "xrEndFrame");
+    }
+    // The startup trace may cover only loading quads. Record the first actual eye submission too.
+    if (firstProjection && count && submitted[0] == reinterpret_cast<const XrCompositionLayerBaseHeader*>(&layer) &&
+        XR_SUCCEEDED(ended))
+    {
+        firstProjection  = false;
+        const auto& size = projViews[0].subImage.imageRect.extent;
+        step("first eye projection submitted: %dx%d, %u layers, held %d, xrEndFrame %d",
+             size.width,
+             size.height,
+             count,
+             int(held),
+             int(ended));
     }
     destroyRetired(false);
     spaceWarpReleased[0] = spaceWarpReleased[1] = false; // (the next frame's own)

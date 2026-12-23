@@ -1,6 +1,7 @@
 // weapons.cpp -- the game code of QuakeC's weapons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "vr/vr_shootlights.hpp" // (shootlights: a lamp of a light texture hit)
 #include "decls/weapons.h"
 #include "vr_gibblast.h"
@@ -1543,13 +1544,11 @@ void PositionalHeadshotFeedback (Ent self, Ent xTarget)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PositionalHeadshotFeedback);
-	float v, t0, t1;
+	float t0, t1;
 	int shooter;
-	// float v = cvar_hget(cvarh_vr_headshot_sound);
-	v = qbi::cvar_hget (G->cvarh_vr_headshot_sound);
-	// if(v <= 0 || time == positionalHeadshotTime)
+	// if(time == positionalHeadshotTime)
 	t1 = G->time == G->positionalHeadshotTime;
-	if ((v <= 0.0f) || t1)
+	if (t1)
 	{
 		// return;
 		return;
@@ -1581,8 +1580,13 @@ void PositionalHeadshotFeedback (Ent self, Ent xTarget)
 		// return;
 		return;
 	}
-	// VR_SoundVaried(shooter, CHAN_AUTO, "vr/headshot.wav", min(1, v), ATTN_NORM);
-	qc::VR_SoundVaried (Ent (shooter), G->cVR_OffHand, qstr::vr_headshot_wav, qbi::min_ (1.0f, v), G->TRUE_);
+	// VR_SoundVaried(shooter, CHAN_AUTO, "vr/headshot.wav", ..., ATTN_NORM);
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+	qc::VR_SoundVaried (Ent (shooter),
+	                    G->cVR_OffHand,
+	                    qstr::vr_headshot_wav,
+	                    qvr::ownvolume::headshotSent,
+	                    G->TRUE_ + qvr::ownvolume::mark);
 	// if(cvar_hget(cvarh_vr_debug_shots))
 	t0 = qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f;
 	if (QI (t0))

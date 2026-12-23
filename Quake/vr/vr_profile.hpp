@@ -30,7 +30,7 @@ void end();
 // error (the next frame's start would have ended them, timed to it); QuakeC's "quakec" scope too. Returns how many.
 int onHostError();
 
-void init(); // commands (VR_Init)
+void init(); // commands (VR_ServerInit)
 struct PanelAnchor
 {
     float    yaw{};

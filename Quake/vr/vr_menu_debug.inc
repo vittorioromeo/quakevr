@@ -53,8 +53,8 @@
             .help("Drawn in the world: physics shapes, hand bones, ledges, grab tests, the skeleton, collisions, foveation, entity boxes."),
         command("Texture Tweaks (Flat Screen)", "vr_texstudio")
             .help("vr_texstudio: the Texture Tweaks window over play (flat screen): the wall texture under the crosshair, or "
-                  "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, the "
-                  "grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
+                  "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, its "
+                  "lamps and computer screens, the grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
                   "vr_texstudio to toggle it; Escape or its X closes it."),
         command("Weather Studio (Flat Screen)", "vr_weatherstudio")
             .help("vr_weatherstudio: a window over play (flat screen) that sets this map's rain, wind and their sounds live, "
@@ -113,6 +113,10 @@ za::Vector<Item> pageDebugPoseLineup()
     }
     for (int k = 0; k < n; k++)
     {
+        if (!poselineup::kindLabel(k))
+        {
+            continue; // (not offered now)
+        }
         rows.pushBack(command(poselineup::kindLabel(k), poselineup::kindCommand(k))
                           .help("vr_pose_lineup <kind>: loads vrragtriggers with this kind frozen in a line, one per weapon "
                                 "category, the Pose Studio on. Walk along it and pose each hold."));
@@ -1559,7 +1563,7 @@ za::Vector<Item> pageDebugProfiling()
                   "(quakevr/crash/gl_startup.log has the start-up's)."),
         command("GL Storage Limits Audit", "vr_gl_limits_audit")
             .help("vr_gl_limits_audit [1]: every linked program's storage and uniform blocks against the driver's limits "
-                  "(or -gllimits <bindings> <blocks> [<fragment blocks>]'s, a smaller GPU's): the programs past them and "
+                  "(or -gllimits <bindings> <blocks> [<fragment blocks> [<compute blocks>]]'s, a smaller GPU's): the programs past them and "
                   "the heaviest stages; 1: every program. The features the limits turned off are in gl_startup.log."),
         command("Retry the Full Renderer", "vr_glsafe_retry")
             .help("vr_glsafe_retry: the automatic safe mode (kept after a start that crashed, or a safe start that was stopped) "
@@ -1605,6 +1609,16 @@ za::Vector<Item> pageDebugProfiling()
             .help("vr_android_test: the Android platform layer (start with -fakeandroid on the PC): the base and crash "
                   "folders, the crash handler's signals and a report written as a crash writes it, no child processes; "
                   "the verdict to the console."),
+        command("Eyes Check", "vr_eyecheck")
+            .help("vr_eyecheck: on the Quest the game looks at its finished eye images after a map is up; black where they "
+                  "should not be, they are drawn a simpler way, remembered for the headset (quakevr/crash/eye_way.txt). "
+                  "This says what it found."),
+        command("Eyes Check Test", "vr_eyecheck_test")
+            .help("vr_eyecheck_test: the check's steps and its memory on made-up images; \"vr_eyecheck_test live 2\": on "
+                  "this run's own eyes, painted black until the second simpler way. The verdict to the console."),
+        command("Buffer Textures Test", "vr_gltexels_test")
+            .help("vr_gltexels_test: the shaders' text as GPUs with few storage blocks (the Quest 2's) get it; the "
+                  "verdict to the console."),
         command("Eye Framebuffers Probe", "vr_gl_probe 1")
             .help("vr_gl_probe 1: the next frame's eye framebuffers by numbers (complete or not, the share of pixels "
                   "not black after the scene, the post-process and the UI) and a clear-and-read self-test; to the console."),
@@ -1783,6 +1797,9 @@ za::Vector<Item> pageDebugReports()
             .help("vr_texstudio test: the window opened and its list, a slider, Undo, Redo, Copy, Paste, the family edit and "
                   "Hanging Moss clicked with a mock mouse, in marks files of its own; a wall clicked in the view, the view "
                   "turned and W, A, S and D walked. Ends on \"texstudio: N passed, M failed\"."),
+        command("Texture Tweaks: Screens Test", "vr_texstudio test screens")
+            .help("vr_texstudio test screens [texture]: a computer screen drawn, moved, resized and taken back with a mock mouse in "
+                  "a list of its own, then shot: broken whole, kept by a save. Ends on \"screens_shot: N passed, M failed\"."),
         command("Strike Now", "vr_lightning_strike")
             .help("vr_lightning_strike [km] [degrees] [seed]: lightning at once on a map with a storm (the Weather Studio), so far off, "
                   "that way; with a seed the same bolt each time. vr_lightning_hold <seconds> keeps the flash at that moment of it, "

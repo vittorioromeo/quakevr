@@ -1,12 +1,9 @@
-# ad_xbow_grip_editor: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". cltidy7: AD's crossbow
-# knight frozen close by (a shotgun, and a sword beside him) for the Grip Editor's freeze (Combat > Armed Grunts >
-# Grip Editor): his frozen pose is his own pose keys', not the death guard's.
-title Grip Editor: AD's crossbow knight frozen close by, a shotgun and a sword
+# ad_xbow_grip_editor: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". AD's crossbow knight frozen with his own crossbow, from the front and from the side.
+title Two frozen AD crossbow knights close by
 map vrtesthall
 god
 notarget
 cvar vr_agrunt_freeze 1
 cvar vr_agrunt_grip_scope 0
-spawnarmed monster_vr_dcrossbow 4 0 80 -25
-spawnarmed monster_vr_dcrossbow 13 0 80 30
-hint Advanced Settings > Combat > Armed Grunts > Grip Editor, its freeze on: each crossbow knight's frozen pose follows his own pose keys (the ones the Rig Studio's Poses tab edits for him), not the death guard's.
+spawnarmed monster_vr_dcrossbow 28 0 80 -30
+spawnarmed monster_vr_dcrossbow 28 0 80 30 0 90

@@ -3207,6 +3207,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     }
     statsi[STAT_QVR_HUBCHOICE] = hubmark::chosenHere() + 1;
     statsi[STAT_QVR_SKILL]     = static_cast<int>(skill.value + 0.5f) + 1;
+    statsi[STAT_QVR_FALLEN]    = static_cast<int>(fieldFloatOr(ent, f.vr_fallen, 0.f));
     statsi[STAT_QVR_NEXTRUN]   = svs.maxclients > 1 && statsi[STAT_QVR_HUBCHOICE] > 0 ? runsetup::portalValues() : 0;
 }
 

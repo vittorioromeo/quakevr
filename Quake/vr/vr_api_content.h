@@ -46,6 +46,8 @@ extern "C"
     // SV_WriteEntitiesToClient: a client's entity kept from the other clients (a dead player whose ragdoll body lies
     // there, vr_deathview.cpp).
     int VR_SV_HiddenFromOthers(edict_t* ent);
+    // sv_user.c: a dead player no input moves (all of them, but a co-op arena's fallen one flying a camera).
+    int VR_SV_LiesDead(edict_t* player);
     // SV_WriteEntitiesToClient: an entity sent to every client wherever it stands, past the PVS (one of a Survival
     // Arena wave's last foes, outlined through walls: vr_arenaxray.cpp).
     int VR_SV_SendPastPVS(edict_t* ent);
@@ -68,6 +70,7 @@ extern "C"
     // Spatial audio (vr_audio.cpp: Steam Audio's HRTF, occlusion and reverb, Doppler, the near field, the hands'
     // sounds), over Quake's mixer (snd_dma.c, snd_mix.c). Each does nothing with vr_snd_spatial 0, outside VR, or
     // without phonon.dll, except the listener (the head, in VR) and the hands' and moving sounds (VR_SndSpatialize).
+    void VR_WeatherSounds(void); // _Host_Frame, before S_Update: the weather's sounds for the screen just drawn (vr_weather.cpp)
     void VR_SndListener(float* origin, float* forward, float* right, float* up); // S_Update: the listener (in VR, the head)
     int VR_SndSpatialize(
         channel_t* ch); // start of SND_Spatialize: nonzero if it set the volumes (a hand's sound); moves a sound following its entity
@@ -89,6 +92,11 @@ extern "C"
                    float* pitch); // start of S_StartSound: a gun's shot varied and its layers started, an empty gun's click (vr_gunsfx.cpp); 0: not played
     sfx_t* VR_SndVoiceOf(int entnum, sfx_t* sfx); // start of S_StartSound (mpsync): a player's voice sound in his own
                                                   // voice (vr_voice.cpp: the feminine copy, "vr/fem/..."), else sfx
+    int VR_SndOwnVolume(const sfx_t* sfx,
+                        int*         volume,
+                        float*       attenuation); // CL_ParseStartSoundPacket: a sound whose volume is the player's own
+                                                   // setting, at it (vr_ownvolume.cpp); 0: silent, not played
+    float VR_SndOwnPlayVol(const char* name, float volume); // S_PlayVol: the same for the disarm's sting
     void VR_SndStopAll(void); // S_StopAllSounds, the channels cleared: every voice let go (none left on a cleared channel)
     int VR_SndHoldsSfx(const sfx_t* sfx); // S_ForgetGameSounds: nonzero: the game-time render still plays it (kept)
     void VR_SndRebase(int delta); // S_RebaseSoundTime: paintedtime moved back by delta (its wrap): the voices' carried render with it
@@ -135,27 +143,32 @@ extern "C"
     const char* VR_SndDerived(const char* name, float* rate); // S_LoadSound, no file of `name`: the Quake sound it is
                                                               // made from, played at `rate` (slower: lower), or NULL
     int VR_SndFullBand(void); // vr_snd_fullband: 0 Quake's 11 kHz lowpass on every sound, 1 not on the voices, 2 on
-                              // none (Quake's channels painted from the band-limited copy)
+                              // none (Quake's channels painted band-limited)
     void VR_SndBypass(portable_samplepair_t* buffer, int count); // S_PaintChannels, after Quake's lowpass: the voices
                                                                  // held out of it (vr_snd_fullband) added, halved as VR_SndBus
     void VR_SndAddVoices(
         portable_samplepair_t*       buffer,
         const portable_samplepair_t* voices,
         int count); // S_PaintChannels, after Quake's lowpass: voice chat's channels painted apart added, halved as VR_SndBus (voicemic2)
-    float VR_SndFullBandAt(
-        const short* data,
-        int          length,
-        int          loopstart,
-        double pos); // SND_PaintChannelRate, vr_snd_fullband 2: a band-limited copy between its samples (windowed sinc)
-    void VR_SndBandLimit(const unsigned char* data,
-                         int                  width,
-                         int                  samples,
-                         int                  loopstart,
-                         int                  fracstep,
-                         short*               out,
-                         int outcount); // S_LoadSound: the sound resampled band-limited (ResampleSfx's timing:
-                                        // `fracstep`/256 of its samples an output sample)
-    double VR_SndBenchNow(void);        // vr_snd_bench (vr_audiobench.cpp): the time, 0 when no bench is recording
+    void VR_SndFullPrepare(int step); // S_LoadSound: the band-limiting filter of a sound's step (sfxcache_t), made once
+    void VR_SndFullRun(const sfxcache_t* sc,
+                       int               pos,
+                       int               count,
+                       short*            out); // samples pos to pos + count of a sound with a step, at the mix's rate,
+                                    // band-limited (at 1/S_FULLBAND_SCALE); made as they are mixed, on any thread
+    // Such a sound read between those samples (slow motion, Doppler): the ones made so far, from `first` on.
+    typedef struct vrsndfull_s
+    {
+        const sfxcache_t* sc;
+        int               first, count;
+        short             samples[1024];
+    } vrsndfull_t;
+    void  VR_SndFullBegin(vrsndfull_t* r, const sfxcache_t* sc); // a paint's start
+    float VR_SndFullAt(
+        vrsndfull_t* r,
+        double       pos,
+        int ahead); // at `pos` (0 to its length; windowed sinc); `ahead`: how many of its samples on the paint will read
+    double VR_SndBenchNow(void); // vr_snd_bench (vr_audiobench.cpp): the time, 0 when no bench is recording
     int VR_SndJobPost(void (*fn)(void*)); // S_MixKick: fn on the game's thread pool (one at a time); 0 without a pool (not posted)
     void VR_SndJobWait(void);             // S_MixJoin: the posted fn done (run here if no worker has started it)
     void VR_SndPrecacheStress(int playing); // S_MixKick: a mix just posted (vr_snd_precache_test, vr_audio_cmds.cpp)

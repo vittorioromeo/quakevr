@@ -177,7 +177,7 @@ void run(State& state, const Allowed& a)
     Cbuf_AddText("\n");
 }
 
-void refuse(State& state, const char* command)
+void refuse(State& state, From from, const char* command)
 {
     for (const za::String& t : state.told)
     {
@@ -191,13 +191,14 @@ void refuse(State& state, const char* command)
         return;
     }
     state.told.pushBack(za::String{Cmd_Argv(0)});
-    Con_Printf("The server sent \"%.*s\": not a command a server may run in your game, ignored\n",
+    Con_Printf(from == From::Demo ? "The demo has \"%.*s\": not a command a demo may run in your game, left out\n"
+                                  : "The server sent \"%.*s\": not a command a server may run in your game, ignored\n",
                static_cast<int>(shownChars),
                command);
 }
 
-// One line of a remote server's text, split at its `;`s as the console does (Cbuf_Execute): each command, its words in
-// Cmd_Argv, to `each`.
+// One line of a remote server's (or a demo's) text, split at its `;`s as the console does (Cbuf_Execute): each command,
+// its words in Cmd_Argv, to `each`.
 template <class F>
 void forEachCommand(const char* text, za::SizeT length, F&& each)
 {
@@ -232,7 +233,7 @@ void forEachCommand(const char* text, za::SizeT length, F&& each)
     }
 }
 
-// vr_servertext_test: which lines a remote server may run, and which of their commands. No server: only checked.
+// vr_servertext_test: which lines a remote server or a demo may run, and which of their commands. No server: only checked.
 void test_f()
 {
     struct Case
@@ -335,11 +336,11 @@ void left(State& state)
     state.told.clear();
 }
 
-void fromRemote(State& state, const char* text, za::SizeT length)
+void fromRemote(State& state, From from, const char* text, za::SizeT length)
 {
     forEachCommand(text,
                    length,
-                   [&state](const char* command)
+                   [&state, from](const char* command)
     {
         if (const Allowed* a = allowedNow())
         {
@@ -347,7 +348,7 @@ void fromRemote(State& state, const char* text, za::SizeT length)
         }
         else
         {
-            refuse(state, command);
+            refuse(state, from, command);
         }
     });
 }

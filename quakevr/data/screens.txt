@@ -1,7 +1,11 @@
 // quakevr/data/screens.txt -- the computer screens shot out, each whole (Quake/vr/vr_geomodtex.hpp screensOf).
-// Written by Misc/quakevr/apply_screen_verdicts.py from his review of every one. A line a picture:
-//   <texture, no +0/-0> <width> <height> <picture: its texels' 64-bit FNV-1a, * any> <x0,y0,x1,y1[,corner]>...
-// each area one screen from bezel to bezel: x1, y1 not included, its corners cut by that many texels.
+// This list is the one source. Two things write it: the Texture Tweaks window (vr_texstudio: Destruction > Paint
+// Lamps and Screens), and Misc/quakevr/apply_screen_verdicts.py, which adds a review page's answers and leaves the
+// lines already here as they are. By hand is fine too (comments are not kept). A line a picture:
+//   <texture, no +0/-0> <width> <height> <picture> <x0,y0,x1,y1[,corner]>... | none | guess
+// picture: its texels' 64-bit FNV-1a, or * for any picture of that name and size without a line of its own. Each
+// area one screen from bezel to bezel: x1, y1 not included, its corners cut by that many texels. none: no screen,
+// whatever the * line says. guess: the game finds the glass itself; look at it in the window, then keep or move it.
 ac_console0 64 128 * 16,8,48,40,2 8,72,56,112,2
 ac_console1 64 64 * 8,8,56,48,2
 ac_console1 64 128 * 16,8,48,40,2 8,72,56,112,2

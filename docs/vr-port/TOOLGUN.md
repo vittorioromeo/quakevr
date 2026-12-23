@@ -235,11 +235,12 @@ the game.
   the same size near or far; flat screen in the 2D pass). The toolgun's Remove takes it out of the file too.
 - **Recorded:** the spawn's keys (classname, origin, angles, its model, its float keys, weapon flags) and, for a class
   whose look is set after its spawn function, the fields that hold it (`keptFields` in vr_permanent.cpp: the ropes',
-  chains' and poles' origin, `rope_*` and `rope_end`). Props, items, weapons, fires, ropes and poles this round;
-  monsters are refused ("not kept yet").
+  chains' and poles' origin, `rope_*` and `rope_end`). Monsters keep their original spawn point and weapon keys. The
+  Toolgun records the model for the translucent spawn marker and the armour, infection, elite and ammo choices in
+  the companion file. Random choices roll again on a fresh map. Each local seat sees the marker only while holding
+  the Toolgun, even after the monster has moved or died. Remote guests receive the existing live labels.
 - **Adding a kind:** a class whose spawn reads all it needs from map keys needs nothing. One the toolgun changes after
-  its spawn gets a `keptFields` line with those fields. A monster: drop the refusal in `permanent::record` and keep its
-  armour, weapons and infection as keys its spawn reads (or fields kept, as the ropes'). A runtime brush
+  its spawn gets a keptFields line with those fields. A runtime brush
   (vr_brushes.cpp) has no spawn function: give `spawnEntry` a branch for a block whose classname is the brush tool's
   (its box, its textures as keys) that makes it with `brushes::` as the save's `// qvrb` lines do (a ladder is made
   so: `spawnEntry`'s `vr_ladder` branch, its keys `ladders::keysOf`).

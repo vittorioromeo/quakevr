@@ -28,7 +28,15 @@ extern "C"
         int          numknownstrings;
         const char** knownstrings;
         int          num_edicts;
-        edict_t*     edicts;
+        // QVR BEGIN: was every edict whole: each one's blocks that aren't all zero (vr/iw/pr_edict_savepack.c)
+        struct savededict_s* edicts; // num_edicts, after the masks
+        uint64_t*            masks;  // which blocks of each edict are kept: maskwords an edict
+        int                  maskwords;
+        int                  fieldbytes; // an edict's fields (entvars_t and the game's after it)
+        int                  tablesize;  // (bytes: the masks and the edicts)
+        byte*                blocks;     // in the buffer
+        edict_t*             edict;      // in the buffer: the room for one, unpacked (SaveData_UnpackEdict)
+        // QVR END
         float*       globals;
         const char*  lightstyles[MAX_LIGHTSTYLES];
         int          nummodels;          // QVR: the model precache list (sv.model_precache[1..]), for the load's

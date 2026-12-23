@@ -201,7 +201,7 @@ void testCmd()
             "Classic: no armed grunts, Quake's teleporters, no reloading");
     t.check(reloadModeBest() == 0, name, "Classic: no gun reloads, even with a per-gun override set before");
     t.check(vr_flat_reload.value == 0.f, name, "Classic: no reloading in flat-screen play either (vr_flat_reload 0)");
-    t.check(vr_grunt_burst.value == 0.f && vr_agknight.value == 0.f && vr_agdknight.value == 0.f,
+    t.check(vr_grunt_burst.value == 0.f && vr_agknight.value == 0.f && vr_agdknight.value == 0.f && vr_agogre.value == 0.f,
             name,
             "Classic: plain grunts (no burst rifle), plain knights");
     t.check(vr_weapon_recoil.value != 0.f, name, "Classic: the guns recoil (his call 2026-11-15)");

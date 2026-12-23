@@ -2142,11 +2142,11 @@ front at the waist, the layers still carrying the runtime's poses: an unworn hea
 ## 6zv. C5k: the shader compile's loading panel in the headset on a first start (2026-11-22; adb, unworn)
 
 - **Why it missed the headset**: `vr_enabled` is 0 until quakevr.cfg sets it in the first frame's configs, so the
-  backend (VR_Init's restart request) started only in the frame after the configs and the start map's load.
+  backend (VR_ClientInit's restart request) started only in the frame after the configs and the start map's load.
 - **Now** (`qvr::startForLoading`, vr_main.cpp; called by `vr/vr_shaderload.cpp`): once the queued set hands the
   driver a program not in the program cache (`GL_ShadersCompiling`, gl_shaders.c), the backend starts there, before
   the configs; the loading frames then begin and end OpenXR frames and the panel (the quad layer, as 6zi) reaches the
-  headset. VR_Init's restart request waits until the set is done. The frame after the configs settles it: `vr_enabled
+  headset. VR_ClientInit's restart request waits until the set is done. The frame after the configs settles it: `vr_enabled
   1` with the same backend keeps it ("VR: the early start kept after the configs"), anything else restarts as before.
   A failed early start is not tried twice. `vr_restart` always restarts.
 - **Which backend early**: `-vrmock`, the command line's `+vr_backend <name>`, else `vr_backend`'s own (not saved:

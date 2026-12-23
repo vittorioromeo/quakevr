@@ -42,6 +42,11 @@ enum class Kind
 template <typename F>
 void forEachWithKind(F&& fn);
 
+// A studio's `count` sliders (cvars showing an entry's values; a slider moved is laid into it): whether the settings were
+// reset (`resetall`, Reset All, a batch's vr_test_reset), not a slider moved, one at a time: several off what was `shown`
+// at once, every one at its default. The studio then shows the entry's values again; laid in, the defaults overwrote it.
+[[nodiscard]] bool slidersReset(cvar_t* const* sliders, const float* shown, int count);
+
 // A cvar set for a scope (RAII): `value` now, its string before put back when the Override goes (a test's setting).
 // The main thread's (cvars are). Never held across a call that can run QuakeC or reach Host_Error (CODE_STYLE.md,
 // "Threads"): the error's longjmp skips the destructor; VR_OnHostError puts back the ones it skipped (putBackAll).

@@ -1390,6 +1390,12 @@ void classTestTick()
             classTestEnd();
             return;
         }
+        if (!toolgun::armed::listed(ct.tk))
+        {
+            ct.tk++; // (not offered now)
+            ct.ci = 0;
+            return;
+        }
         int        c1 = 0, c2 = 0;
         const bool has = weaponsFor(ct.tk, klass, c1, c2);
         // (the spear: every kind holding it gives it to the Pole class; his report)

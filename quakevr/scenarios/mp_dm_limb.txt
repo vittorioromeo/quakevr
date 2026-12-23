@@ -1,0 +1,10 @@
+# mp_dm_limb: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Deathmatch: a still bot to kill and take a limb off
+mp dm
+map vrtesthall
+start 0 -288 25 90
+god
+give "Axe" main
+give "Shotgun" off
+bot passive 80 0
+hint Kill the bot with the axe, stepping after it, then chop an arm or a leg off the body. The bot comes back to its spot: the old body still lacks the limb, the new one is whole.

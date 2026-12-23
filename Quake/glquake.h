@@ -822,6 +822,7 @@ typedef struct glframebufs_s {
 	// they were made at: the window's are larger with vr_flat_render_scale above 1 (VR_SceneTargetFactor)
 	int				scene_width, scene_height;
 	float			scene_factor;
+	qboolean		token; // the window's, a token's size as nothing shows it (VR_WindowTargetsToken)
 // QVR END
 } glframebufs_t;
 
@@ -830,6 +831,8 @@ extern int gl_framebufs_serial; // QVR (flatscale): one more each GL_CreateFrame
 
 void GL_CreateFrameBuffers (void);
 void GL_DeleteFrameBuffers (void);
+void GL_RefreshFrameBuffers (void); // QVR: the window's made again if they no longer fit (GL_BeginRendering)
+qboolean GL_OitTargetsFit (const glframebufs_t *fb); // QVR: the OIT pair is there with r_oit, and only then
 void R_SceneDrawnSize (int *w, int *h); // QVR (flatscale): the part of the scene targets the view is drawn in (r_refdef.vrect / r_refdef.scale)
 
 void GLLight_CreateResources (void);

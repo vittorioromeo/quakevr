@@ -518,8 +518,11 @@ Co-op online and split screen (`Quake/game/vr_arena_coop.cpp`). With one player 
 what the arena did before: the same foes, places and supplies for the same seed.
 
 - **Falling.** One who falls is down until the wave is cleared: they are told so once as they fall (not the last one up:
-  the run is over), and again at each press of the button, which does no more. At the clear they come
-  back at a start with full health and no weapons, as the run began. The supplies are laid before that, so they look at
+  the run is over). Their body stays where it fell; once the fall is over they look on through a camera of their own
+  (`vr/vr_fallencam.hpp`; `.vr_fallen`, sent as `STAT_QVR_FALLEN`): their own entity, flown as noclip flies, touching
+  nothing and sent to nobody else. A headset always flies free, from standing up where they fell. A flat screen starts
+  behind a teammate: attack goes to the next, jump flies free and back; a line at the bottom says so. At the clear they
+  come back at a start with full health and no weapons, as the run began. The supplies are laid before that, so they look at
   who is still up. One who falls between two waves may come back at once, and does at the next wave's start at the
   latest. All down ends the run: everyone reads "YOU FELL", then it starts again. Who joins a run under way starts with
   their fists too.
@@ -543,6 +546,7 @@ what the arena did before: the same foes, places and supplies for the same seed.
 **No saving.** While an arena runs, on `vrarena` or on any other map, every save is refused with "No saving in Arena
 Mode" and no autosave is made (`VR_ArenaNoSave`): the director's memory of a run is not in a save.
 
-Tests: `vr_arena_test 44` (`maxplayers 2;coop 1;map vrarena`; a bot is the second player), the planner's own checks, and
+Tests: `vr_arena_test 44` (`maxplayers 2;coop 1;map vrarena`; a bot is the second player), `vr_arena_test 45` (what one
+down sees: `maxplayers 4`, in the headset mock and with `-flatscreenmode`), the planner's own checks, and
 with real players and their buttons `Misc/quakevr/mp/mp_test.py arena` (a VR host, a flat client, a third joining in the
 middle of a wave) and `arena_seats` (split screen: keyboard, a gamepad, a second gamepad joining in the middle).

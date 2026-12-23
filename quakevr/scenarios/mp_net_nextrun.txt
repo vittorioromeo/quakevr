@@ -1,0 +1,9 @@
+# mp_net_nextrun: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Co-op in the hub: the Next Run panel on both screens
+mp coop
+map vrstart
+start -1150 -100 154 90
+god
+notarget
+cvar vr_scenario_hint_time 30
+hint Host a game first, press Test there, then join it from the other game. The guest looks at the panel left of the teleporter while the host picks Glass Cannon and Randomized Pickups: its rows follow. Then walk in.

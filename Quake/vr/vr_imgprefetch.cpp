@@ -6,8 +6,8 @@
 // while the window and the GL context are made (0.3 s the main thread spends waiting on the driver).
 //
 // Which ones: the list the last session decoded (`<gamedir>/cache/prefetch.txt`, written at the end of the first map
-// load when it changed). At VR_Init (the file system is up) the main thread reads each file as the game's lookup finds
-// it (COM_LoadMallocFile) and the workers decode the bytes. Image_LoadImage (image.c) then takes an image decoded
+// load when it changed). At VR_ClientInit (the file system is up) the main thread reads each file as the game's lookup
+// finds it (COM_LoadMallocFile) and the workers decode the bytes. Image_LoadImage (image.c) then takes an image decoded
 // ahead only if the file it opens holds exactly the same bytes (compared); else it decodes as before. Images not taken
 // by the end of the first load are freed there; the decoding tasks (the game's thread pool, vr_jobs.hpp) are finished
 // then, or at shutdown. An image asked for before a task has started on it is decoded by the thread that asks.
@@ -409,7 +409,7 @@ void info_f()
 namespace qvr::imgprefetch
 {
 
-// VR_Init: the last session's list read, its files read, their decoding started.
+// VR_ClientInit: the last session's list read, its files read, their decoding started.
 void start()
 {
     Cmd_AddCommand("vr_image_prefetch_info", info_f);

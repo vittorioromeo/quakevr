@@ -43,6 +43,7 @@ constexpr int kRest = 2; // frames the hand has gone no faster than that against
 constexpr int kMostFrames = 180; // following one foe, the steps in and the waits after them
 constexpr float kSettled = 8.0f; // of the follow's 12 frames: a step in leaves the last 4 to go with the feet still
 constexpr int kLeastRan = 20; // presses on running blades in a whole table, none of their rows empty
+constexpr int kMostTries = 3; // of one point at a running foe, until your hand closes on its weapon
 constexpr int kBlades[] = {0, 1, 2, 3, 7}; // the cases that run at you (VR_AGGT_Wid; a gunner stands and shoots)
 struct GrabTry
 {
@@ -53,6 +54,7 @@ struct GrabTry
 	int rest; // frames it has been slow
 	float act; // the foe's vr_ag_act at the press (a tug ends it: read after one it is always 0)
 	int ran[8]; // the presses on a running foe, a case
+	int tries; // of this point so far without a press
 	char ranMsg[200];
 };
 GrabTry tr;
@@ -638,6 +640,7 @@ float VR_AGGT_Next ()
 	bool t0;
 	// vr_aggt_pt = vr_aggt_pt + 1;
 	G->vr_aggt_pt = G->vr_aggt_pt + 1.0f;
+	tr.tries = 0;
 	// if(vr_aggt_pt < VR_AGGT_POINTS)
 	if (G->vr_aggt_pt < G->MOVETYPE_BOUNCE_)
 	{
@@ -828,14 +831,28 @@ void VR_AGGT_StepIn (Ent p, Ent g_, Ent w)
 	// };
 }
 
+// vr_agt_step after a point that ended without a press: a running foe may only have been on you first, so it comes at you
+// again (kMostTries times in all; not in bullet time, where each wait is three times as long); then the next point, or the
+// table's end.
+static float afterNoPress ()
+{
+	QCPP_VM ();
+	if (G->vr_aggt_state == 1.0f && G->vr_aggt_bt == 0.0f && ++tr.tries < kMostTries)
+	{
+		return 0.0f;
+	}
+	G->vr_aggt_nost = G->vr_aggt_nost + 1.0f;
+	return qc::VR_AGGT_Next () != 0.0f ? 0.0f : 9.0f;
+}
+
 // vr_armedgrunt_grab_test.qc:194
 void VR_AGGT_Run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGGT_Run);
 	float t1 = F (77541); // (read before written on a path: the VM's slot)
-	float ternary_77502, dist, ternary_77504, ternary_77505, ternary_77506, ternary_77507, i, ternary_77512, in,
-	    ternary_77514, ternary_77516, f, ternary_77519, near_, ternary_77521, tug, yank, knocked, ternary_77539, t0, t2;
+	float ternary_77502, dist, ternary_77504, ternary_77505, ternary_77506, ternary_77507, i, in, ternary_77516, f,
+	    near_, tug, yank, knocked, ternary_77539, t0, t2;
 	int p, g_, ternary, ternary_77509, ternary_77510, w, ternary_77515, ternary_77518, a, ternary_77532, ternary_77533,
 	    ternary_77534, ternary_77535, ternary_77536, ternary_77537, b;
 	glm::vec3 ko, ka;
@@ -1127,19 +1144,7 @@ void VR_AGGT_Run ()
 		}
 		if (t0 || t1)
 		{
-			// vr_aggt_nost = vr_aggt_nost + 1;
-			G->vr_aggt_nost = G->vr_aggt_nost + 1.0f;
-			// vr_agt_step = VR_AGGT_Next() ? 0 : 9;
-			t0 = qc::VR_AGGT_Next () != 0.0f;
-			if (QI (t0))
-			{
-				ternary_77512 = 0.0f;
-			}
-			else
-			{
-				ternary_77512 = 9.0f;
-			}
-			G->vr_agt_step = ternary_77512;
+			G->vr_agt_step = afterNoPress ();
 			// return;
 			return;
 		}
@@ -1173,19 +1178,7 @@ void VR_AGGT_Run ()
 			// if(time > vr_aggt_t0 + 6)
 			if (G->time > (G->vr_aggt_t0 + 6.0f))
 			{
-				// vr_aggt_nost = vr_aggt_nost + 1;
-				G->vr_aggt_nost = G->vr_aggt_nost + 1.0f;
-				// vr_agt_step = VR_AGGT_Next() ? 0 : 9;
-				t0 = qc::VR_AGGT_Next () != 0.0f;
-				if (QI (t0))
-				{
-					ternary_77514 = 0.0f;
-				}
-				else
-				{
-					ternary_77514 = 9.0f;
-				}
-				G->vr_agt_step = ternary_77514;
+				G->vr_agt_step = afterNoPress ();
 			}
 			// return;
 			return;
@@ -1293,19 +1286,7 @@ void VR_AGGT_Run ()
 	// if(vr_agt_step == 2 && vr_aggt_far)
 	if ((G->vr_agt_step == 2.0f) && G->vr_aggt_far)
 	{
-		// vr_aggt_nost = vr_aggt_nost + 1;
-		G->vr_aggt_nost = G->vr_aggt_nost + 1.0f;
-		// vr_agt_step = VR_AGGT_Next() ? 0 : 9;
-		t0 = qc::VR_AGGT_Next () != 0.0f;
-		if (QI (t0))
-		{
-			ternary_77519 = 0.0f;
-		}
-		else
-		{
-			ternary_77519 = 9.0f;
-		}
-		G->vr_agt_step = ternary_77519;
+		G->vr_agt_step = afterNoPress ();
 		// return;
 		return;
 	}
@@ -1330,19 +1311,7 @@ void VR_AGGT_Run ()
 		// if(!near)
 		if (!QI (near_))
 		{
-			// vr_aggt_nost = vr_aggt_nost + 1;
-			G->vr_aggt_nost = G->vr_aggt_nost + 1.0f;
-			// vr_agt_step = VR_AGGT_Next() ? 0 : 9;
-			t0 = qc::VR_AGGT_Next () != 0.0f;
-			if (QI (t0))
-			{
-				ternary_77521 = 0.0f;
-			}
-			else
-			{
-				ternary_77521 = 9.0f;
-			}
-			G->vr_agt_step = ternary_77521;
+			G->vr_agt_step = afterNoPress ();
 			// return;
 			return;
 		}

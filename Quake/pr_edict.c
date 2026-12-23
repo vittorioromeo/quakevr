@@ -702,7 +702,7 @@ static const char *PR_UglySaveValueString (savedata_t *save, int type, eval_t *v
 		q_snprintf (line, sizeof(line), "%s", PR_GetSaveString(save, val->string));
 		break;
 	case ev_entity:
-		q_snprintf (line, sizeof(line), "%i", SAVE_NUM_FOR_EDICT(save, SAVE_PROG_TO_EDICT(save, val->edict)));
+		q_snprintf (line, sizeof(line), "%i", SAVE_NUM_FOR_EDICT(save, val->edict)); // QVR: was through the edict's address
 		break;
 	case ev_function:
 		f = qcvm->functions + val->function;
@@ -968,14 +968,14 @@ ED_Write
 For savegames
 =============
 */
-void ED_Write (savedata_t *save, edict_t *ed)
+void ED_Write (savedata_t *save, edict_t *ed, int num) // QVR: num: the snapshot unpacks each edict to the same place
 {
 	ddef_t	*d;
 	int		*v;
 	int		i, j;
 	int		type;
 
-	fprintf (save->file, "{ // #%d\n", SAVE_NUM_FOR_EDICT (save, ed));
+	fprintf (save->file, "{ // #%d\n", num); // QVR: was SAVE_NUM_FOR_EDICT
 
 	if (ed->free)
 	{
@@ -2383,7 +2383,6 @@ PR_LoadProgs
 qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 {
 	int			i, builtincrc; // QVR: was int i (the built-in image's CRC)
-	qboolean	known, is32; // QVR: FTE's extended kinds (below)
 
 	PR_ClearProgs(qcvm);	//just in case.
 
@@ -2404,37 +2403,8 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	for (i = 0; i < (int) sizeof(*qcvm->progs) / 4; i++)
 		((int *)qcvm->progs)[i] = LittleLong ( ((int *)qcvm->progs)[i] );
 
-	// QVR BEGIN: id's version 6 (16-bit statements and defs), or FTE's extended version 7 in its 16- or 32-bit kind (our
-	// own progs: FTEQCC -Ffte32). A compressed one, or another kind, is refused like a wrong version.
-	known = qcvm->progs->version == PROG_VERSION;
-	is32 = false;
-	if (qcvm->progs->version == PROG_EXTENDEDVERSION && com_filesize >= (int)(sizeof(dprograms_t) + sizeof(dprograms_ext_t)))
-	{
-		dprograms_ext_t *ext = (dprograms_ext_t *)(qcvm->progs + 1);
-		for (i = 0; i < (int) sizeof(*ext) / 4; i++)
-			((int *)ext)[i] = LittleLong ( ((int *)ext)[i] );
-		if (!ext->blockscompressed && (ext->secondaryversion == PROG_SECONDARYVERSION16 || ext->secondaryversion == PROG_SECONDARYVERSION32))
-		{
-			known = true;
-			is32 = ext->secondaryversion == PROG_SECONDARYVERSION32;
-		}
-	}
-	qcvm->progs32 = is32;
-	if (known)
-		Con_DPrintf ("%s: %s statements and defs, %d globals\n", filename, is32 ? "32-bit (FTE32)" : "16-bit", qcvm->progs->numglobals);
-
-	if (!known)
-	{
-		if (fatal)
-			Host_Error ("%s has wrong version number (%i should be %i, or %i in FTE's uncompressed 16/32-bit kind)", filename, qcvm->progs->version, PROG_VERSION, PROG_EXTENDEDVERSION);
-		else
-		{
-			Con_Printf("%s ABI set not supported\n", filename);
-			qcvm->progs = NULL;
-			return false;
-		}
-	}
-	// QVR END
+	if (qcvm->progs->version != PROG_EXTENDEDVERSION) // QVR: the built-in image's 32-bit kind (was id's PROG_VERSION)
+		Host_Error ("%s has wrong version number (%i should be %i)", filename, qcvm->progs->version, PROG_EXTENDEDVERSION);
 
 	if (qcvm->progs->crc != PROGHEADER_CRC) // QVR: (the built-in image's: progdefs.h out of date)
 		Host_Error ("%s system vars have been modified, progdefs.h is out of date", filename);
@@ -2457,68 +2427,28 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	qcvm->globals = (float *)((byte *)qcvm->progs + qcvm->progs->ofs_globals);
 	pr_global_struct = (globalvars_t*)qcvm->globals;
 
-	// QVR BEGIN: byte swap the lumps; a 16-bit progs' statements and defs are widened into the 32-bit in-memory form (its field
-	// defs on the heap, as PR_MergeEngineFieldDefs and PR_ClearProgs expect of defs not in the file)
-	if (is32)
+	// QVR BEGIN: byte swap the lumps (32-bit statements and defs, was id's 16-bit ones)
+	qcvm->globaldefs = (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_globaldefs);
+	qcvm->fielddefs = (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs);
+	qcvm->statements = (dstatement_t *)((byte *)qcvm->progs + qcvm->progs->ofs_statements);
+	for (i = 0; i < qcvm->progs->numstatements; i++)
 	{
-		qcvm->globaldefs = (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_globaldefs);
-		qcvm->fielddefs = (ddef_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs);
-		qcvm->statements = (dstatement_t *)((byte *)qcvm->progs + qcvm->progs->ofs_statements);
-		for (i = 0; i < qcvm->progs->numstatements; i++)
-		{
-			qcvm->statements[i].op = LittleLong(qcvm->statements[i].op);
-			qcvm->statements[i].a = LittleLong(qcvm->statements[i].a);
-			qcvm->statements[i].b = LittleLong(qcvm->statements[i].b);
-			qcvm->statements[i].c = LittleLong(qcvm->statements[i].c);
-		}
-		for (i = 0; i < qcvm->progs->numglobaldefs; i++)
-		{
-			qcvm->globaldefs[i].type = LittleLong (qcvm->globaldefs[i].type);
-			qcvm->globaldefs[i].ofs = LittleLong (qcvm->globaldefs[i].ofs);
-			qcvm->globaldefs[i].s_name = LittleLong (qcvm->globaldefs[i].s_name);
-		}
-		for (i = 0; i < qcvm->progs->numfielddefs; i++)
-		{
-			qcvm->fielddefs[i].type = LittleLong (qcvm->fielddefs[i].type);
-			qcvm->fielddefs[i].ofs = LittleLong (qcvm->fielddefs[i].ofs);
-			qcvm->fielddefs[i].s_name = LittleLong (qcvm->fielddefs[i].s_name);
-		}
+		qcvm->statements[i].op = LittleLong(qcvm->statements[i].op);
+		qcvm->statements[i].a = LittleLong(qcvm->statements[i].a);
+		qcvm->statements[i].b = LittleLong(qcvm->statements[i].b);
+		qcvm->statements[i].c = LittleLong(qcvm->statements[i].c);
 	}
-	else
+	for (i = 0; i < qcvm->progs->numglobaldefs; i++)
 	{
-		const dstatement16_t *st16 = (const dstatement16_t *)((byte *)qcvm->progs + qcvm->progs->ofs_statements);
-		const ddef16_t *gd16 = (const ddef16_t *)((byte *)qcvm->progs + qcvm->progs->ofs_globaldefs);
-		const ddef16_t *fd16 = (const ddef16_t *)((byte *)qcvm->progs + qcvm->progs->ofs_fielddefs);
-		qcvm->statements = (dstatement_t *) Hunk_AllocName (qcvm->progs->numstatements * sizeof(dstatement_t), "progsst");
-		qcvm->globaldefs = (ddef_t *) Hunk_AllocName (qcvm->progs->numglobaldefs * sizeof(ddef_t), "progsdef");
-		qcvm->fielddefs = (ddef_t *) VR_HeapMalloc (q_max(qcvm->progs->numfielddefs, 1) * sizeof(ddef_t)); // QVR: the counted heap (was free/malloc/realloc)
-		if (!qcvm->fielddefs)
-			Sys_Error ("PR_LoadProgs: out of memory (%d field defs)", qcvm->progs->numfielddefs);
-		for (i = 0; i < qcvm->progs->numstatements; i++)
-		{
-			dstatement_t *st = &qcvm->statements[i];
-			st->op = (unsigned short)LittleShort(st16[i].op);
-			st->a = (unsigned short)LittleShort(st16[i].a);
-			st->b = (unsigned short)LittleShort(st16[i].b);
-			st->c = (unsigned short)LittleShort(st16[i].c);
-			// the jumps are signed: OP_GOTO's a, OP_IF/OP_IFNOT's b (pr_exec.c reads them as (int))
-			if (st->op == OP_GOTO)
-				st->a = (unsigned int)(int)(short)st->a;
-			else if (st->op == OP_IF || st->op == OP_IFNOT)
-				st->b = (unsigned int)(int)(short)st->b;
-		}
-		for (i = 0; i < qcvm->progs->numglobaldefs; i++)
-		{
-			qcvm->globaldefs[i].type = (unsigned short)LittleShort (gd16[i].type);
-			qcvm->globaldefs[i].ofs = (unsigned short)LittleShort (gd16[i].ofs);
-			qcvm->globaldefs[i].s_name = LittleLong (gd16[i].s_name);
-		}
-		for (i = 0; i < qcvm->progs->numfielddefs; i++)
-		{
-			qcvm->fielddefs[i].type = (unsigned short)LittleShort (fd16[i].type);
-			qcvm->fielddefs[i].ofs = (unsigned short)LittleShort (fd16[i].ofs);
-			qcvm->fielddefs[i].s_name = LittleLong (fd16[i].s_name);
-		}
+		qcvm->globaldefs[i].type = LittleLong (qcvm->globaldefs[i].type);
+		qcvm->globaldefs[i].ofs = LittleLong (qcvm->globaldefs[i].ofs);
+		qcvm->globaldefs[i].s_name = LittleLong (qcvm->globaldefs[i].s_name);
+	}
+	for (i = 0; i < qcvm->progs->numfielddefs; i++)
+	{
+		qcvm->fielddefs[i].type = LittleLong (qcvm->fielddefs[i].type);
+		qcvm->fielddefs[i].ofs = LittleLong (qcvm->fielddefs[i].ofs);
+		qcvm->fielddefs[i].s_name = LittleLong (qcvm->fielddefs[i].s_name);
 	}
 
 	for (i = 0; i < qcvm->progs->numfunctions; i++)
@@ -2555,6 +2485,16 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	// properly aligned
 	qcvm->edict_size += sizeof(void *) - 1;
 	qcvm->edict_size &= ~(sizeof(void *) - 1);
+	// QVR BEGIN: PR_EdictOfOffset's numbers. With 2^bits >= edict_size, ceil(2^(31 + bits) / edict_size) is over the true ratio by
+	// less than 2^bits / edict_size of its last place, too little to reach the next edict for an offset under 2^31.
+	{
+		int bits = 0;
+		while ((1 << bits) < qcvm->edict_size)
+			bits++;
+		qcvm->edict_size_shift = 31 + bits;
+		qcvm->edict_size_mul = (((uint64_t)1 << qcvm->edict_size_shift) + qcvm->edict_size - 1) / qcvm->edict_size;
+	}
+	// QVR END
 
 	PR_InitHashTables ();
 	PR_InitBuiltins ();
@@ -2593,6 +2533,7 @@ static void ED_Nomonsters_f (cvar_t *cvar)
 }
 
 static void PR_KnownStringsCheck_f (void); // QVR: (vr/iw/pr_edict_kscheck.c)
+static void PR_SaveDataCheck_f (void); // QVR: (vr/iw/pr_edict_savecheck.c)
 
 /*
 ===============
@@ -2605,6 +2546,7 @@ void PR_Init (void)
 	Cmd_AddCommand ("edicts", ED_PrintEdicts);
 	Cmd_AddCommand ("edictcount", ED_Count);
 	Cmd_AddCommand ("pr_knownstrings_check", PR_KnownStringsCheck_f); // QVR: archive/ROUND25.md "norealloc"
+	Cmd_AddCommand ("pr_savedata_check", PR_SaveDataCheck_f); // QVR: a save's snapshot against the live game
 	Cvar_RegisterVariable (&nomonsters);
 	Cvar_SetCallback (&nomonsters, ED_Nomonsters_f);
 	Cvar_RegisterVariable (&gamecfg);
@@ -2632,7 +2574,9 @@ int NUM_FOR_EDICT(edict_t *e)
 	int		b;
 
 	b = (byte *)e - (byte *)qcvm->edicts;
-	b = b / qcvm->edict_size;
+	// QVR BEGIN: without a division (was b / qcvm->edict_size)
+	b = b < 0 ? -1 : PR_EdictOfOffset (qcvm, b);
+	// QVR END
 
 	if (b < 0 || b >= qcvm->num_edicts)
 		Host_Error ("NUM_FOR_EDICT: bad pointer");
@@ -2659,12 +2603,11 @@ int NUM_FOR_EDICT_CHECKED (const edict_t *e)
 }
 // QVR END
 
-int SAVE_NUM_FOR_EDICT (savedata_t *save, edict_t *e)
+int SAVE_NUM_FOR_EDICT (savedata_t *save, int prog) // QVR: prog: an entity value (EDICT_TO_PROG); was the edict in the snapshot
 {
 	int		b;
 
-	b = (byte *)e - (byte *)save->edicts;
-	b = b / qcvm->edict_size;
+	b = prog / qcvm->edict_size; // QVR
 
 	if (b < 0 || b >= save->num_edicts)
 	{
@@ -2745,6 +2688,17 @@ const char *PR_GetString (int num)
 		return "";
 	}
 }
+
+// QVR BEGIN: PR_GetString's text, or NULL where that stops the game (a freed slot, an offset of nothing): vr_bench_statetrace
+const char *PR_StringIfAny (int num)
+{
+	if (num >= 0)
+		return num < qcvm->stringssize ? qcvm->strings + num : NULL;
+	if (num < -qcvm_priv->numknownstrings || !PR_IsValidString (qcvm_priv->knownstrings[-1 - num]))
+		return NULL;
+	return qcvm_priv->knownstrings[-1 - num];
+}
+// QVR END
 
 void PR_ClearEngineString (int num)
 {
@@ -2829,20 +2783,18 @@ int PR_AllocString (int size, char **ptr)
 #include "vr/iw/pr_edict_kscheck.c" // QVR: pr_knownstrings_check: the known-string table's growth checked (moved out as it was)
 //===========================================================================
 
+#include "vr/iw/pr_edict_savepack.c" // QVR: the snapshot's edicts, packed: SaveData_ScanEdicts, SaveData_PackEdicts, SaveData_UnpackEdict
+
 void SaveData_Init (savedata_t *save)
 {
-	memset (save, 0, sizeof (*save));
-	save->buffersize = 48 * 1024 * 1024; // ad_sepulcher needs ~32 MB
-	save->buffer = (byte *) VR_HeapMalloc (save->buffersize); // QVR: the counted heap (was free/malloc/realloc)
-	if (!save->buffer)
-		Sys_Error ("SaveData_Init: couldn't allocate %d bytes", save->buffersize);
+	memset (save, 0, sizeof (*save)); // QVR: (its buffer, 48 MB here before, is made by a map's first save: SaveData_Fill)
 }
 
 void SaveData_Clear (savedata_t *save)
 {
 	if (save->file)
 		fclose (save->file);
-	VR_HeapFree (save->buffer); // QVR: the counted heap (was free/malloc/realloc)
+	SaveData_Release (save); // QVR: was the buffer alone
 	memset (save, 0, sizeof (*save));
 }
 
@@ -2875,9 +2827,23 @@ static const char *SaveData_KnownString (int i, qboolean warn)
 }
 // QVR END
 
+// QVR BEGIN: `str` copied into the snapshot at *ofs (was written out for each kind of string)
+static const char *SaveData_KeepString (savedata_t *save, size_t *ofs, const char *str)
+{
+	const size_t len = strlen (str) + 1;
+	char *kept = (char *) save->buffer + *ofs;
+	memcpy (kept, str, len);
+	*ofs += len;
+	return kept;
+}
+// QVR END
+
 void SaveData_Fill (savedata_t *save)
 {
-	int i, ofs, size;
+	int i;
+	// QVR BEGIN: was int
+	size_t ofs, size, blockbytes;
+	// QVR END
 
 	// QVR BEGIN: dedicated hosts have no client stats. Snapshot the current VM before asynchronous save I/O.
 	const char *title = PR_GetString (qcvm->edicts->v.message);
@@ -2907,7 +2873,10 @@ void SaveData_Fill (savedata_t *save)
 	/* determine buffer size */
 	size = sizeof (*save->knownstrings) * qcvm_priv->numknownstrings; // QVR: progs_private.h
 	size += sizeof (*save->globals) * qcvm->progs->numglobals;
-	size += qcvm->edict_size * qcvm->num_edicts;
+	// QVR BEGIN: was every edict whole
+	blockbytes = SaveData_ScanEdicts (save, qcvm);
+	size += qcvm->edict_size + blockbytes;
+	// QVR END
 
 	for (i = 0; i < MAX_LIGHTSTYLES; i++)
 		if (sv.lightstyles[i])
@@ -2928,13 +2897,7 @@ void SaveData_Fill (savedata_t *save)
 	}
 
 	/* allocate memory */
-	if (size > save->buffersize)
-	{
-		save->buffersize = size + size/2;
-		save->buffer = (byte *) VR_HeapRealloc (save->buffer, save->buffersize); // QVR: the counted heap (was free/malloc/realloc)
-		if (!save->buffer)
-			Sys_Error ("SaveData_Fill: failed to allocate %d bytes", save->buffersize);
-	}
+	save->buffer = (byte *) SaveData_Room (save->buffer, &save->buffersize, size); // QVR: was realloc'd, half as much again
 
 	ofs = 0;
 
@@ -2943,29 +2906,28 @@ void SaveData_Fill (savedata_t *save)
 	ofs += sizeof (*save->knownstrings) * qcvm_priv->numknownstrings; // QVR: progs_private.h
 	save->numknownstrings = qcvm_priv->numknownstrings;
 
+	// QVR BEGIN: the room an edict is unpacked to (here for its alignment)
+	save->edict = (edict_t *) (save->buffer + ofs);
+	ofs += qcvm->edict_size;
+	// QVR END
+
 	/* globals */
 	save->globals = (float *) (save->buffer + ofs);
 	ofs += sizeof (*save->globals) * qcvm->progs->numglobals;
 	memcpy (save->globals, qcvm->globals, sizeof (*save->globals) * qcvm->progs->numglobals);
 
 	/* edicts */
-	save->edicts = (edict_t *) (save->buffer + ofs);
-	ofs += qcvm->num_edicts * qcvm->edict_size;
-	memcpy (save->edicts, qcvm->edicts, qcvm->num_edicts * qcvm->edict_size);
-	save->num_edicts = qcvm->num_edicts;
+	// QVR BEGIN: was every edict whole
+	save->blocks = save->buffer + ofs;
+	ofs += blockbytes;
+	SaveData_PackEdicts (save, qcvm);
+	// QVR END
 
 	/* lightstyles */
 	for (i = 0; i < MAX_LIGHTSTYLES; i++)
 	{
-		if (sv.lightstyles[i])
-		{
-			int len = strlen (sv.lightstyles[i]) + 1;
-			save->lightstyles[i] = (const char *) (save->buffer + ofs);
-			memcpy (save->buffer + ofs, sv.lightstyles[i], len);
-			ofs += len;
-		}
-		else
-			save->lightstyles[i] = "m";
+		const char *style = sv.lightstyles[i]; // QVR: (SaveData_KeepString)
+		save->lightstyles[i] = style ? SaveData_KeepString (save, &ofs, style) : "m"; // QVR
 	}
 
 	// QVR BEGIN: the model precache list (the saved .modelindex values index it)
@@ -2973,20 +2935,14 @@ void SaveData_Fill (savedata_t *save)
 	save->nummodels = 0;
 	for (i = 1; i < MAX_MODELS && sv.model_precache[i]; i++)
 	{
-		int len = strlen (sv.model_precache[i]) + 1;
-		save->models[i] = (const char *) (save->buffer + ofs);
-		memcpy (save->buffer + ofs, sv.model_precache[i], len);
-		ofs += len;
+		save->models[i] = SaveData_KeepString (save, &ofs, sv.model_precache[i]);
 		save->nummodels = i;
 	}
 	/* QVR: the sound precache list (the late ones, precached mid-game, are precached again at the load) */
 	save->numsounds = 0;
 	for (i = 1; i < MAX_SOUNDS && sv.sound_precache[i]; i++)
 	{
-		int len = strlen (sv.sound_precache[i]) + 1;
-		save->sounds[i] = (const char *) (save->buffer + ofs);
-		memcpy (save->buffer + ofs, sv.sound_precache[i], len);
-		ofs += len;
+		save->sounds[i] = SaveData_KeepString (save, &ofs, sv.sound_precache[i]);
 		save->numsounds = i;
 	}
 	save->progscrc = qcvm->crc;
@@ -2996,17 +2952,23 @@ void SaveData_Fill (savedata_t *save)
 	for (i = 0; i < qcvm_priv->numknownstrings; i++) // QVR: progs_private.h
 	{
 		const char *str = SaveData_KnownString (i, false); // QVR: (above)
-		if (str)
-		{
-			int len = strlen (str) + 1;
-			save->knownstrings[i] = (const char *) (save->buffer + ofs);
-			memcpy (save->buffer + ofs, str, len);
-			ofs += len;
-		}
-		else
-			save->knownstrings[i] = NULL;
+		save->knownstrings[i] = str ? SaveData_KeepString (save, &ofs, str) : NULL;
 	}
 }
+
+#include "vr/iw/pr_edict_savecheck.c" // QVR: pr_savedata_check: a snapshot compared with the live game
+// QVR BEGIN
+static void PR_SaveDataCheck_f (void)
+{
+	qcvm_t *oldqcvm;
+
+	if (!sv.active)
+		return;
+	PR_PushQCVM (&sv.qcvm, &oldqcvm);
+	SaveData_Check (qcvm);
+	PR_PopQCVM (oldqcvm);
+}
+// QVR END
 
 void SaveData_WriteHeader (savedata_t *save)
 {

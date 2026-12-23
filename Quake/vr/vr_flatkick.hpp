@@ -209,12 +209,16 @@ struct GameReport
     float struckDist{0.f};   // ... units from the foot's path's start (the hip) to the contact
     int   struckSound{0};    // ... the melee hits played there (VR_FlatKick_Strike: its sound, effects, a wall's dent)
     float struckDamage{0.f}; // ... the damage dealt to damageable ones, summed
-    int   props{0};          // loose props pushed (pushProps)
-    int   propNum{0};        // ... the first one's edict number
-    int   missed{0};         // blows that met nothing (no monster, prop or wall)
-    float missPaid{0.f};     // ... the last one's stamina asked
-    float staggerCarry{0.f}; // the last flat blow's stagger's planned carry (units: ragdollStagger)
-    int   tiredStaggers{0};  // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
+    // kicksound: the last kick on the level or a loose thing that takes no damage (VR_FlatKick_Sound): the wall jump's
+    // impacts started there and the material they are of ("" none: a crate's, a body's hit).
+    int         wallSounds{0};
+    const char* wallMaterial{""};
+    int         props{0};          // loose props pushed (pushProps)
+    int         propNum{0};        // ... the first one's edict number
+    int         missed{0};         // blows that met nothing (no monster, prop or wall)
+    float       missPaid{0.f};     // ... the last one's stamina asked
+    float       staggerCarry{0.f}; // the last flat blow's stagger's planned carry (units: ragdollStagger)
+    int         tiredStaggers{0};  // flat blows out of stamina that staggered a monster all the same (VR_Knockdown_Try)
     // stagger2: flat blows on a monster already staggering (VR_Knockdown_Restagger), those that toppled it, the last
     // one's topple chance.
     int   restaggers{0};

@@ -52,8 +52,8 @@ extern "C"
 
     // Client effects (r_part.c): Quake VR's particles in place of Quake's (nonzero if they took it).
     int VR_RemoteServerText(const char* text, int length); // CL_ParseStuffText, a line that is no server command: 1: a
-                                                           // server in another process sent it, what it may run queued
-                                                           // (vr_servertext.cpp); 0: the caller queues it
+                                                           // server in another process or a demo sent it, what it may
+                                                           // run queued (vr_servertext.cpp); 0: the caller queues it
     int VR_RunParticleEffect(const float* org, const float* dir, int color, int count); // impacts, blood (svc_particle)
     int VR_ParticleExplosion(const float* org);                                         // TE_EXPLOSION
     int VR_ParticleExplosion2(const float* org, int colorStart, int colorLength);       // TE_EXPLOSION2
@@ -75,6 +75,8 @@ extern "C"
     void VR_FlatHitDraw(
         void); // SCR_UpdateScreen: flatscreen play's marks round the crosshair toward where hits came from (vr_flathit.cpp)
     void VR_CoopMarkersDraw(void); // the seat's 2D pass, flatscreen: the other players' markers over its view (vr_coopmarkers.cpp)
+    void VR_FallenCamDraw(
+        void); // the seat's 2D pass, flatscreen: a co-op arena's fallen player's line (vr_deathview.cpp, vr_fallencam.cpp)
     void VR_PermanentLabelsDraw(void); // the seat's 2D pass, flatscreen: the toolgun's permanent entities' labels (vr_permanent.cpp)
 
     // Console (console.c).

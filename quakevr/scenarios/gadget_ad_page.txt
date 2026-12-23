@@ -1,0 +1,8 @@
+# gadget_ad_page: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The wrist gadget's Arcane Dimensions page
+map ad_crucial
+start -460 -12 -299 0
+god
+notarget
+cmd vr_gadget_page 1
+hint Look at the ARCANE DIMENSIONS page on your wrist gadget. Then join a server on a normal Quake map: that page is gone.

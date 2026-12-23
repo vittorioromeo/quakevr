@@ -311,7 +311,7 @@ void scanTick()
         }
         if (grid.klass == klass && (nFresh == grid.count || ++grid.scanWait > 240))
         {
-            grid.scanNp    = agpose::posesOf(klass, grid.scanPoses, agpose::NumPoses);
+            grid.scanNp    = agpose::posesOf(-1, klass, grid.scanPoses, agpose::NumPoses);
             grid.scanPoseI = 0;
             grid.scanPhase = 0;
             grid.scanWait  = 0;
@@ -1168,7 +1168,6 @@ void note(const Note& n)
 
 bool hold(int ent, int kind, int klass, glm::vec3& out)
 {
-    (void)kind;
     for (int i = 0; i < grid.count; i++)
     {
         if (grid.g[i].ent != ent)
@@ -1180,7 +1179,7 @@ bool hold(int ent, int kind, int klass, glm::vec3& out)
         const bool aimed = pages::aimTarget(at);
         qvr::localpose::host().poses.holdPreview(ent, grid.stageYaw, aimed, at);
         int       poses[agpose::NumPoses];
-        const int np = agpose::posesOf(klass, poses, agpose::NumPoses);
+        const int np = agpose::posesOf(kind, klass, poses, agpose::NumPoses);
         bool      ok = false;
         for (int p = 0; p < np; p++)
         {

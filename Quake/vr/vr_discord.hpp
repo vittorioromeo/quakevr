@@ -9,6 +9,6 @@ namespace qvr::discord
 
 void registerCommands(); // vr_discord_status, vr_discord_test
 void frame();            // each frame (VR_HostFrameEnd): the game's state, handed to the thread when it changed
-void finish();           // at quit (VR_Shutdown): the activity cleared, the thread stopped and joined
+void finish();           // at quit (VR_ClientShutdown): the activity cleared, the thread stopped and joined
 
 } // namespace qvr::discord

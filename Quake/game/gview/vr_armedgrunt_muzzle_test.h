@@ -27,7 +27,9 @@ struct qgv_vr_armedgrunt_muzzle_test
 	glm::vec3 vr_tracer_from; // 734
 	int _737[1002];
 	float cvarh_vr_agrunt_shotdisarm; // 1739
-	int _1740[37653];
+	int _1740[41];
+	float cvarh_vr_agrunt_test_kind; // 1781
+	int _1782[37611];
 	float vr_agt_step; // 39393
 	float vr_agt_index; // 39394
 	int _39395[3];

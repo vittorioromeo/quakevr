@@ -1,0 +1,14 @@
+# stacked_props: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title A crate on a crate and a crate on a barrel, an axe in hand
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Axe" main
+give "Shotgun" off
+cmd give s 50
+spawn "Wooden Crate" 90 40
+spawn "Wooden Crate" 90 40 34
+spawn "Barrel" 110 -40
+spawn "Wooden Crate" 110 -40 34
+hint Hit the lower crate with the axe until it breaks: the upper one falls at once. Do the same with the barrel on the right, by axe or shotgun.

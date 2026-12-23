@@ -33,7 +33,7 @@ Android first (three times on 12-22).
 - **agrunt 71**: counted only the old backpack model; the enforcer has its own since 12-02. Balance untouched.
 - **agrunt 50 to 59**, "hand only, the forearm": 40 dice against a limit near their mean, 1 to 7 of ten failed in every full run.
   Now 100, and the chance itself is checked against what the damage gives. It found that the grunt's drawn arm rests in one of
-  two places (BACKLOG.md).
+  two places (see twoarms).
 - Off the flaky list after 18 to 61 passes in a row: arena_11, agrunt 65, 66, 67.
 - **mp_test**: every scenario's run has a folder of its own. Suites started in the same second shared one, and one game's quit
   closed another's.
@@ -43,3 +43,165 @@ Android first (three times on 12-22).
 About 350 places: menu help, console lines and scenario texts give today's page paths and keys; comments and docs no longer name
 retired settings, functions and QuakeC files. No code changed. Left for the next time those maps are built: the words baked into
 vrtutorial, vrcrush and vrarena.
+
+## twoarms: a grunt's grip after a reset (branch agent/twoarms, 2026-12-22)
+
+- Resetting all settings near an armed grunt (`resetall`, the menu's too) put the Grip Editor's six sliders at 0, and the editor
+  took that for an edit: the grunt held its gun 3 units off, and the zero grip was saved. A reset is now told from an edit in
+  one place for the three studios (`cvars::slidersReset`). This was BACKLOG's "drawn arm rests in one of two places".
+- A config that saved the zero grip is mended once, when it is loaded (configVersion 233, `aggrip::dropZeroed`).
+- agrunt 50 to 59 check the forearm's chance more narrowly, so the wrong place fails them.
+- Tests: vr_agrunt_grip_sliders_test 6/0 (new), vr_adunshare_test 20/0, vr_agrunt_grip_handframe_test 37/0: all three are in the
+  baseline suite now. agrunt 74 is off the flaky list.
+
+## lateshots: launchers no longer dig up the test's floor (branch agent/lateshots, 2026-12-22)
+
+The late first shots in agrunt 1, 12 and 248 were craters: the launchers tested first dug a pit round you, and the guns after
+them had no line of fire. These tests run with `vr_geomod_explosions 0` now. In the game nothing changed: beside such a pit the
+grunts find a line and hit you within about 5 seconds, at all four seeds tried.
+
+## leftovers: broken and dead leftovers (branch agent/leftovers, 2026-12-22)
+
+- `vr_run_armed_check` works again: its game functions had been taken out because only a name built at run time used them. A new
+  build check, `game_names`, finds such names: every game function and field looked up by name has to exist.
+- Gone: the three QuakeC importers (`ad_import.py`, `copper_import.py`, `qc_import.py`; in the history at bbc88b192), 16-bit
+  programs, compatibility mode's server half and `vr_compat_muzzle`. A mod's own progs.dat is refused as before.
+- Eight scripts that still read QC/ read the C++ now. ragdoll_ragtest's "grab" asks for the death animation (43/0).
+- agrunt 67's running foe comes again, up to three times, if it was on you before your hand closed.
+
+## memory: big maps hold less (branches agent/memcpu, memgpu, packedsave and soundmem, 2026-12-22)
+
+ad_tears, the largest map, came near the point where Android closes the game. Same pictures, same collisions, same light; no
+new settings.
+
+| what | before | now |
+|---|---|---|
+| the light grid for models (4 x 4 x 4 blocks; empty ones share one) | 160 MB | 97 MB |
+| the monsters' hull trees (packed) | 167 to 185 MB | 139 MB |
+| hulls kept for the map just left | 241 MB | 187 MB |
+| the save buffer (made at a map's first save, given back at its end) | up to 115 MB for good | 0 until a save, then 4.2 MB (PC) |
+| the loaded sounds (PC, Quest preset) | 148 MB | 28 MB |
+| the program pack (only its index in memory) | the whole file, 18 to 67 MB | under 1 MB |
+| Box3D's copy of the map's triangles | 34 MB | 0 |
+| the dynamic lightmap's zeros (freed once uploaded) | 45 MB | 0 |
+| decoded pictures nobody asks for twice | 186 MB | 99 MB |
+| the order-independent pair (only with `r_oit`) | 78 MB (computed) | 0 |
+| the window's render targets while the headset shows the game (Android) | 139 MB (computed) | 16 x 16 pixels |
+
+On the headset (Quest 3, the same scenes, MB):
+
+| step | before | now |
+|---|---|---|
+| ad_tears, calm | 3853 | 3612 |
+| ad_tears, 680 monsters awake | 3869 | 3655 |
+| the same, after a save | 3991 | 3715 |
+| ad_e1m1 after it | 3095 | 2699 |
+| back in ad_tears | 3964 | 3596 |
+| the hub, fresh | 2362 | 2090 |
+
+One run each, the whole process (`dumpsys meminfo`, swapped pages counted). The graphics driver had backed little of the targets
+that are gone: graphics memory fell by 58 to 117 MB in the maps and by nothing in a settled hub.
+
+- A save's snapshot keeps only the blocks of its edicts that are in use; the .sav is the same byte for byte. `pr_savedata_check`
+  compares a snapshot with the live game.
+- Sounds are kept as their files have them: no copy at the mix's rate. The recorded mixes are the same sample for sample. Price: 14.5 ms
+  more processor time a second of sound with 32 moving voices on the PC, not measured on the Quest yet.
+- The headset's figures above are from before these two.
+- The window's targets come back at the first frame that shows a window (headset off, `vr_android_window 1`).
+- Known cost: a settings change that uploads every skin again (`gl_fullbrights`, some presets) takes 0.35 to 0.4 s more on the
+  PC: their decoded pictures are read again.
+- `vr_memstats` lists the 12 largest sets, what is in no set, and on Android the process's own figures. `diskcache::readPieces`
+  reads a framed file in pieces, its hash taken as it goes.
+- Tests: vr_program_cache_test 27/0, vr_model_light_grid_test 25/0, stereo_targets 12/0, stereo_single_es 16/0, dlmapviews 8/0;
+  the hull trees' and the light grid's hashes are the old build's.
+
+## kicksound: a kick on a wall sounds of the wall (branch agent/kicksound, 2026-12-23)
+
+- A kick on a wall, door or button is the wall jump's impact on its material alone (`physsound::wallKick`), sent 8 units off the
+  face. Before, a body's slap cut off a whoosh and a fist, with a bullet's hit from the dust over them.
+- The dust's bullet hit is silent beside a foot's impact (`impacts::soundedAt`, within 64 units and 0.12 s). No whoosh when the
+  foot meets something. With Physics Sounds at 0 it is a fist's hit.
+- Kicks, wall jumps and stomps go by the texture's destruction mark first: a door marked as wood sounds of wood.
+- Tests: kick_sound_test.py 24/0 (the old build 5/6), vr_flat_kick_hit_test 32/0, mp bodysync 31/0. Scene `kick_walls`.
+
+## smallreplies: demos, own volumes, the dying grab, the near rocks (branch agent/smallreplies, 2026-12-23)
+
+- **Demos** run only the short list of console commands a joined server may. The rest is left out, each named once a playback,
+  and what a demo changed is put back at its end. vr_servertext_test 35/0.
+- **Six fight sounds** (headshot, counter, bash and parry, burning nails, being disarmed, the arena's countdown) are heard at each player's own
+  setting: the server sends them at the default loudness, marked by an attenuation 1/64 off, and `vr_ownvolume.cpp` applies the
+  setting. No format change. Split screen goes by seat 1's settings; an older host's or demo's sounds are played as sent. A guest
+  older than this hears them at the default loudness. The flare stays the host's. vr_ownvolume_test 11/0, vr_seat_test 101/0.
+- **A dying monster's grab** counts its 1.2 s from when his legs give way: with a neighbour behind him 13 -> 18 of 32 deaths.
+  Debug > Tests > Ragdoll Behaviours > Grab Another After Reeling. Scene `raggrab_dying`.
+- **Force Grab Practice**: the near table is 7 m from its panel, was 9. Scene `tutorial_forcegrab`.
+
+## texscreens: computer screens marked in Texture Tweaks (branch agent/texscreens, 2026-12-23)
+
+- Texture Tweaks > Destruction > Paint Lamps and Screens has a fourth tool, Screens: rectangles with a corner cut, several to a
+  texture, for any picture of the name or this one only. First Guess finds the glass by itself (about 6 in 10, measured on the
+  Python prototype); Looks Right confirms a guess. Also `vr_texstudio screens <texture>`.
+- `quakevr/data/screens.txt` is the one source; a line may say `guess`. A screen wins over a lamp under it. Reset Destruction takes the
+  screens away too. Online, each machine goes by its own file.
+- Tests: `vr_texstudio test screens` 92/0, then `vr_shootlights_test screens_shot` 7/0. Scene `screens_texstudio`.
+
+## ogrearmed: the ogre as an armed humanoid (branches agent/ogrearmed and ogrearmed2, 2026-12-23)
+
+- Row 6 of the armed table. Off for maps (`vr_agogre 0`; Gameplay > Enemies > Armed Ogres): regular ogres stay id's, tick for
+  tick. The Toolgun (Spawn > Monsters > Armed Humanoid, Kind Ogre) and the studios offer it anyway.
+- The saw or the drill in one hand (`qvr::onesaw`: stances and three strokes as keyframes for the IK arms, the legs stepping
+  in), any weapon in the other. With no weapon picked it brings its own chainsaw and launcher. How it is made: ARMED_MONSTERS.md,
+  "The ogre".
+- vr_rigstudio tunes it like the other kinds: Saw Thrust, Saw Swing and Saw Smash have poses and keys of their own.
+- For every kind: a long gun hanging in one hand keeps its muzzle off the floor (`onesaw::hanging`).
+- A placed one survives a save and load, not a level change (no placed monster does).
+- Tests: `vr_agrunt_test_kind 6` runs the armed tests on it (1 17/0, 47 110/0, 203 81/0); 20, 31, 36, 39, 65, 92 and 238 place things for a
+  grunt's size and fail on it. mp toolsync 31/0. Scenes `ogre_armed`, `_axe`, `_calm`, `_drill`, `_fists`, `_toolgun`, `_studio`.
+
+## fightstalls: no more seconds of waiting in a fight (branch agent/fightstalls, 2026-12-23)
+
+- Monsters' paths: a navmesh job late for its frame is waited for only in a repeatable game (seeded or fixed frames,
+  `srvrandom::repeatable`). A normal game goes on with the mesh it has and takes the new one when it is done.
+- A brush model that turns solid in play (ad_tears' `falsegod_rage` wall) gets its collision tree on the thread pool; until then
+  boxes are swept through its own brushes. A guest's map gets its tree the same way.
+- PC with one pool thread, longest server part of a frame in ad_tears: 6056 and 9393 ms in play, now 61; 1841 to 3108 in the
+  fight, now 486. Not measured on the headset yet: `vr_nav_info` ("deadlines waited for" 0) and `vr_hull_stats` (runtime_builds 0).
+- Tests: `vr_hull_preloadtest`'s "first met in play" lines pass; geomodnav 6/0, geomodents 7/0, lowceil 16/0.
+
+## clscenes1: playtest checklist (branch agent/clscenes1, 2026-12-23)
+
+The 155 checks use 121 scenes, including six checks for armed ogres. See archive/CHECKLIST_DROPPED_1222.md for removals.
+The scene runner advances after 216 consecutive frames of a stopped game clock so a menu cannot stall a batch.
+Checklist validation passed 886 checks, the menu 47, Pose Studio pages 30 and motion 11. Dwell was absent on the test PC.
+
+## quest2black: shader limits and black screens (branch agent/quest2black, 2026-12-23)
+
+On chips with four storage blocks per shader stage, buffer textures carry the extra arrays. On Quest the first
+uncovered image can confirm a picture even in a dark room. Repeated black frames count only in a scene expected
+to be lit. The renderer then tries plain images without foveation and finally rebuilds the full shaders.
+It remembers the result in crash/eye_way.txt for that chip, driver and app version. See vr_eyecheck and the GL
+pass names in the log. glchip_test.sh passed 12 checks on PC with simulated limits. The reported Quest 2 failure
+still needs the player's log and headset verification.
+
+## December 23 replies and reviews
+
+- The Quest 2 beta 14 logs show a focused session, 42 loading panel frames and a completed hub load. The ten
+  traced frames are all panel quads. The Adreno 650 reports 12 vertex and 12 fragment storage blocks. No shader
+  link error is logged. The next build logs the first eye projection accepted by OpenXR alongside the eye checks.
+- Options > Graphics Presets offers Standalone (Quest 3 at 72 Hz), Quest 3 at 90 Hz and Quest 2 at 72 Hz on PC
+  and headsets. My Settings restores the previous values. A wall jump emits its impact eight units off the wall.
+- Explosion carving starts classification after the hulls load. It overlaps navigation setup and joins before play.
+  The loading time includes any remaining wait. The existing first-use path handles settings changed in play.
+- Permanent monster placement and spawn markers are covered in TOOLGUN.md. The permanent test includes a grunt.
+- Tear Limbs Off defaults to off (vr_foegrab_rip 0). The three limbrip scenes enable it for testing. A held limb
+  uses the hand surface fit. Beyond arm reach the wrist stays attached and the hand can fall short of the target.
+- Fallen arena players fly in VR. Flat players follow a teammate, attack cycles teammates and jump toggles flight.
+  The online camera test waits for the client to process the jump press before releasing it.
+- A fallen gunner gets extra stock contact with hips, belly and legs after two continuous seconds with the barrel
+  inside the torso or legs. Short crossings still block shots. Unconditional contact disturbed ordinary aiming.
+  The gunfall probe ended clear in 40 of 40 falls, with intersections during 2.4% of lying time.
+- Flat players dragging a prop keep the palm against it while the wrist turns. The grip test now reaches both props.
+- Armed monsters check how many hands a weapon needs without string lookups. The walking crowd uses the monster
+  index. Path searches skip redundant reads. Stationary entities reuse BSP contents and leaf lists, while carved
+  terrain and liquid changes are queried live. The server uses a faster edict lookup and a table of tuning names.
+  Weather sound updates run after the screen update when the mixer has joined.

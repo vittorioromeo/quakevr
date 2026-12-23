@@ -6,6 +6,7 @@
 #include "vr_agpose.hpp"
 #include "vr_weapons.hpp"
 #include "vr_testkit.hpp"
+#include "vr_cvars_util.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "common.h"
 #include "console.h"
@@ -57,14 +58,18 @@ void fit_f()
 // into its kind's fist (vr_agrunt_grip_handframe_report prints these rows and how far each kind's row is from them).
 struct FistRow
 {
+    int   kind; // (-1: every kind without its own)
     int   hand;
     float x, y, z, pitch, yaw, roll;
 };
 // clang-format off
 constexpr FistRow fistGrips[] = {
-    {aggrip::Main, 0.026f, 0.267f, -0.600f, -4.8f, 33.5f, -152.8f},
-    {aggrip::Off, 0.073f, -0.456f, 0.389f, -13.7f, -0.5f, 73.2f},
-    {aggrip::Second, 0.036f, 0.109f, -0.151f, -1.1f, -69.8f, -87.0f}, // (the fist's frame in the second grip's, his Second rows')
+    // (the ogre's, off id's own fists: the hole through each runs fore and aft on a hanging arm, its launcher's bar in it)
+    {agpose::ogre, aggrip::Main, 0.f, -0.24f, 0.3f, -8.0f, 0.f, 0.f},
+    {agpose::ogre, aggrip::Off, 0.f, -0.24f, 0.3f, -8.0f, 0.f, 0.f},
+    {-1, aggrip::Main, 0.026f, 0.267f, -0.600f, -4.8f, 33.5f, -152.8f},
+    {-1, aggrip::Off, 0.073f, -0.456f, 0.389f, -13.7f, -0.5f, 73.2f},
+    {-1, aggrip::Second, 0.036f, 0.109f, -0.151f, -1.1f, -69.8f, -87.0f}, // (the fist's frame in the second grip's, his Second rows')
 };
 // clang-format on
 
@@ -79,11 +84,11 @@ constexpr FistRow fistGrips[] = {
     return rigpose::Rigid{r, -(r * a.pos)};
 }
 
-[[nodiscard]] rigpose::Rigid fistGrip(int hand, float handLen)
+[[nodiscard]] rigpose::Rigid fistGrip(int kind, int hand, float handLen)
 {
     for (const FistRow& f : fistGrips)
     {
-        if (f.hand == hand)
+        if (f.hand == hand && (f.kind == kind || f.kind < 0))
         {
             return aggrip::toRigid(aggrip::Offset{glm::vec3{f.x, f.y, f.z} * handLen, glm::vec3{f.pitch, f.yaw, f.roll}});
         }
@@ -107,15 +112,16 @@ constexpr FistRow fistGrips[] = {
 
 } // namespace
 
-rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen)
+rigpose::Rigid autoGrip(int kind, int hand, int slot, const rigpose::Rigid& gripInFist, float handLen)
 {
     if (hand == Second)
     {
         // The off hand's grip frame in the second grip's (its point added by the caller): its fist turned as the
         // hotspot's helping hand is, held as its own weapon would be (the Off row's).
-        return rigidMul(rigpose::Rigid{hotspotTurn(slot), glm::vec3{0.f}}, rigidMul(fistGrip(Second, handLen), gripInFist));
+        return rigidMul(rigpose::Rigid{hotspotTurn(slot), glm::vec3{0.f}},
+                        rigidMul(fistGrip(kind, Second, handLen), gripInFist));
     }
-    return rigidMul(rigidInv(gripInFist), fistGrip(hand, handLen));
+    return rigidMul(rigidInv(gripInFist), fistGrip(kind, hand, handLen));
 }
 
 bool autoOffset(int kind, int slot, int hand, Offset& out)
@@ -126,7 +132,7 @@ bool autoOffset(int kind, int slot, int hand, Offset& out)
     {
         return false;
     }
-    rigpose::Rigid a = autoGrip(hand, slot, gif, len);
+    rigpose::Rigid a = autoGrip(kind, hand, slot, gif, len);
     if (slot != allWeapons)
     {
         a = rigidMul(rigidInv(toRigid(global(kind, hand))), a); // (a weapon's own entry: on top of the kind's)
@@ -396,7 +402,7 @@ void handframeReport_f()
             off(back(s[k].inFist, meanOf(s, true, k)), d[2], u[2]);
             off(back(s[k].inHinge, s[0].ok ? s[0].hinge : rigpose::Rigid{}), d[3], u[3]);
             off(back(s[k].inFist, s[0].ok ? s[0].fist : rigpose::Rigid{}), d[4], u[4]);
-            off(aggrip::autoGrip(hand, -1, s[k].inFist, L), d[5], u[5]);
+            off(aggrip::autoGrip(k, hand, -1, s[k].inFist, L), d[5], u[5]);
             const aggrip::Offset f = aggrip::fromRigid(s[k].fist);
             Con_Printf(
                 "handframe %s %d: none %.0f/%.1f hingeMean %.0f/%.1f fistMean %.0f/%.1f hingeGrunt %.0f/%.1f "
@@ -464,14 +470,14 @@ void handframeTest_f()
                 continue;
             }
             drawn++;
-            const rigpose::Rigid want = aggrip::autoGrip(hand, -1, gif, len);
+            const rigpose::Rigid want = aggrip::autoGrip(k, hand, -1, gif, len);
             aggrip::Offset       o;
             t.check(aggrip::autoOffset(k, aggrip::allWeapons, hand, o) && near(aggrip::toRigid(o), want),
                     "handframe test",
                     va("kind %d hand %d: the seeded All Weapons entry is not the carried grip", k, hand));
             if (shot >= 0)
             {
-                const rigpose::Rigid wantShot = aggrip::autoGrip(hand, shot, gif, len);
+                const rigpose::Rigid wantShot = aggrip::autoGrip(k, hand, shot, gif, len);
                 t.check(aggrip::autoOffset(k, shot, hand, o) &&
                             near(rigidMul(aggrip::toRigid(aggrip::global(k, hand)), aggrip::toRigid(o)), wantShot),
                         "handframe test",
@@ -484,10 +490,67 @@ void handframeTest_f()
     t.verdict("handframe test");
 }
 
+// vr_agrunt_grip_sliders_test (twoarms; no map needed): the Grip Editor's sliders show the grunt's main grip; all of
+// them reset at once (resetall, Reset All, a batch's next case) leave it as it was and are shown again, one moved
+// changes it. (Taken for an edit, the reset wrote a zero grip: the grunt's drawn arm rested in one of two places by map
+// load.) Puts the cvars back; ends on "grip sliders: N passed, M failed".
+QVR_DEBUG_CMD void slidersTest_f()
+{
+    constexpr int         owner = -2; // (no seat's: the editor's next frame loads its own subject again)
+    testkit::Tally        t;
+    const za::String      grips{vr_agrunt_grips.string};
+    const cvars::Override hand{vr_agrunt_grip_hand, 0.f}, scope{vr_agrunt_grip_scope, 0.f};
+    cvar_t* const         sliders[] = {&vr_agrunt_grip_x,
+                                       &vr_agrunt_grip_y,
+                                       &vr_agrunt_grip_z,
+                                       &vr_agrunt_grip_pitch,
+                                       &vr_agrunt_grip_yaw,
+                                       &vr_agrunt_grip_roll};
+    Cvar_SetQuick(&vr_agrunt_grips, "");
+    const Offset ships = shipped(0, allWeapons, Main);
+    const auto   shown = [&]
+    {
+        return sameOffset(Offset{glm::vec3{sliders[0]->value, sliders[1]->value, sliders[2]->value},
+                                 glm::vec3{sliders[3]->value, sliders[4]->value, sliders[5]->value}},
+                          global(0, Main));
+    };
+    frame(owner, 0, 0, -1);
+    t.check(shown() && sameOffset(global(0, Main), ships), "grip sliders", "the grunt's shipped main grip shown");
+    for (cvar_t* c : sliders)
+    {
+        Cvar_SetQuick(c, c->default_string);
+    }
+    frame(owner, 0, 0, -1);
+    t.check(!*vr_agrunt_grips.string && sameOffset(global(0, Main), ships),
+            "grip sliders",
+            va("the sliders reset: the grip as it was (\"%s\")", vr_agrunt_grips.string));
+    t.check(shown(), "grip sliders", "... and shown again");
+    Cvar_SetValueQuick(sliders[0], ships.pos.x + 1.f);
+    frame(owner, 0, 0, -1);
+    t.check(za::abs(global(0, Main).pos.x - ships.pos.x - 1.f) < 0.001f, "grip sliders", "one slider moved: the grip changed");
+    // (Reset This Page: the sliders at their defaults, then the grip they showed)
+    frame(owner, 0, 0, -1);
+    for (cvar_t* c : sliders)
+    {
+        Cvar_SetQuick(c, c->default_string);
+    }
+    resetShown();
+    frame(owner, 0, 0, -1);
+    t.check(sameOffset(global(0, Main), ships) && shown(), "grip sliders", "its page reset: the shipped grip again, shown");
+    // (a config from before configVersion 233 with the zero grip the reset wrote: only that entry dropped)
+    Cvar_SetQuick(&vr_agrunt_grips, "adsplit;0 * 0 0 0 0 0 0 0;0 * 2 0 0 0 0 0 0;1 * 0 0 0 0 0 0 1;");
+    t.check(dropZeroed() == 1 && !ZA_STRCMP(vr_agrunt_grips.string, "adsplit;0 * 2 0 0 0 0 0 0;1 * 0 0 0 0 0 0 1;"),
+            "grip sliders",
+            va("an old config's zero main grip dropped, the others kept (\"%s\")", vr_agrunt_grips.string));
+    Cvar_SetQuick(&vr_agrunt_grips, grips.cStr());
+    t.verdict("grip sliders");
+}
+
 } // namespace
 
 void registerCommands()
 {
+    Cmd_AddCommand("vr_agrunt_grip_sliders_test", slidersTest_f);
     Cmd_AddCommand("vr_agrunt_grip_handframe_report", handframeReport_f);
     Cmd_AddCommand("vr_agrunt_grip_handframe_test", handframeTest_f);
     Cmd_AddCommand("vr_adunshare_test", adUnshareTest_f);

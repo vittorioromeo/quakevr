@@ -1878,12 +1878,13 @@ void catchUpElbow(int              side,
 // and the steps since elbowStepsReset; vr_debug_arm 5 prints each frame's parts.
 
 // The stretch the arm of `side` may take now (vr_body_arm_stretch, or towards vr_embed_arm_stretch while its hand is on
-// a blade in a body: his note 2026-11-05, "a little bit of IK stretch like we did for the enemies"), eased in and back
+// a blade in a body, or holds the body itself: his note 2026-11-05, "a little bit of IK stretch like we did for the
+// enemies"), eased in and back
 // (once a frame of game time).
 [[nodiscard]] float armStretchNow(int side)
 {
     auto&       armEase = activeBody().armEase;
-    const bool  onBlade = !posingOther() && axestick::handOnBlade(side);
+    const bool  onBlade = !posingOther() && (axestick::handOnBlade(side) || view::onHeldBody(side));
     float&      w       = armEase.embed[side];
     double&     at      = armEase.embedTime[side];
     const float dt      = at >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - at, 0.1)) : 0.f;

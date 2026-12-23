@@ -46,6 +46,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_host.h"
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_phys.h"
+#include "vr/vr_api_content.h"
 #include "cvar_type.h"
 // QVR END
 
@@ -453,7 +454,7 @@ void SV_ClientThink (void)
 //
 // if dead, behave differently
 //
-	if (sv_player->v.health <= 0)
+	if (VR_SV_LiesDead (sv_player)) // QVR: a co-op arena's fallen player flies a camera (vr/vr_fallencam.hpp)
 		return;
 
 //

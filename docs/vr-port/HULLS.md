@@ -368,6 +368,18 @@ monster moves with Quake's own hull (1 or 2: wider, as tall from the same feet, 
 its narrower box too); `developer 1` prints `hull: 40x88 ready in play ...`. Before, the first move compiled it in the
 frame: ad_tears' 40 x 88 and 28 x 56 stalled the game 1.4-2.1 s each. Off (0): that again.
 
+**A brush model without a tree** (fightstalls, 2026-12-23): the trees hold only the brush models that something solid used
+when they were made. One made solid later (ad_tears' `*754` and `*756`, big `func_wall`s its last fight switches on; an
+item's or a prop's box) got its tree from the first move that met it, in that frame: 4 s on a Quest 3. Now that tree is made
+alone on the pool (`startModelTree`, one job at a time as above), and until it is ready the box is swept through the
+model's brushes (`sweepModel`, the sweep of method B): the same answer (`vr_hull_preloadtest` counts the moves where the
+two differ), so nothing is stopped or let through by the change over, for the player's box as for a monster's. A sweep of
+those walls takes about 8 us where their tree takes 1. `vr_hull_stats` prints the sweeps and these trees (`swept`,
+`model_trees`). A remote client's map, asked by its prediction, gets its tree the same way. The brushes of every brush model the map loaded are added at the load (`addLoadedModels`); one first met
+while a job runs is met with Quake's hull until the job ends (`subOf`). In a repeatable game (`srvrandom::repeatable`: a
+named server seed, or `vr_fixed_frames`) and with `vr_hull_async` 0 both are made at once as before, the frame waiting
+(`madeAtOnce`): sweep and tree differ now and then, and when a job ends is the machine's.
+
 **After the load** (`vr_hull_defer`, 1; Debug > Tests, "Monster Hitbox Builds"; loadprof2 2026-11-25, hullwait
 2026-11-26): a map load waits for the map's brushes and the player's boxes' trees (standing, crouched, lying: posted
 together at beforeLoad, built at once on the pool within `vr_hull_build_mb`); the monsters' sizes (those the spawned map

@@ -6,4 +6,5 @@ god
 notarget
 cvar vr_agrunt_freeze 1
 cmd vr_rigstudio monster_vr_dcrossbow 4
-hint Play with -flatscreenmode. Show the rest pose: his head looks straight ahead and his hips, chest and feet face forward like the AD Death Guard's; his poses and taunt still hold their weapons.
+cmd vr_rigstudio_panel posedata 1
+hint Flat-screen only. AD's crossbow knight with a shotgun. Go through the Pose list in Pose Studio Data (Carry, Ready, Run, the strikes): his right hand stays closed round the gun's handle. Step the weapon classes with [ and ] for more.

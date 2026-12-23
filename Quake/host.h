@@ -113,6 +113,8 @@ extern "C"
     // QVR: save comments are internal to pr_edict.c.
     void     Host_WaitForSaveThread(void);
     void     Host_ShutdownSave(void);
+    void     Host_ReleaseSaveBuffer(void); // QVR: at a map change, no save being written
+    int      Host_SaveBufferBytes(void);   // QVR: vr_memstats
     qboolean Host_IsSaving(void);
     qboolean Host_IsSavingTo(const char* path); // QVR: that save is being written (its file is the one before it)
 

@@ -1,0 +1,7 @@
+# mp_coop_flatseat_hurt: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Headset and desk player: a grunt to hurt each in turn
+mp coop
+map e1m1
+cvar vr_coop_flatseat 1
+spawn "Grunt" 320 0
+hint A second player joins at the desk. Let the grunt shoot you, then stand behind something and let it shoot the other player: only the one who is hit flinches, and your controllers buzz only for you.

@@ -385,6 +385,7 @@ private:
     // The session's first frames traced (traceFrame): frames left, and the one now (1 = the first).
     static constexpr int    tracedFrames = 10;
     int                     traceFramesLeft{0};
+    bool                    firstProjection{true};
     int                     tracedFrame{0};
     XrFrameState            frameState{XR_TYPE_FRAME_STATE};
     XrView                  views[2]{{XR_TYPE_VIEW}, {XR_TYPE_VIEW}};

@@ -40,6 +40,7 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "vr_agarmor.hpp"
 #include "vr_agarms.hpp"
+#include "vr_agonesaw.hpp"
 #include "vr_agrigbase.hpp"
 #include "vr_beastarmour.hpp"
 #include "vr_axestick.hpp"
@@ -1335,6 +1336,16 @@ float VR_QC_ClientPref(int player, float h)
     using namespace qvr;
     const cvar_t* var = progs::cvarFromHandle(h);
     return var ? clientprefs::value(progs::cvarPrefs[static_cast<int>(h)], var, PROG_TO_EDICT(player)) : 0.f;
+}
+
+// The ogre's saw in one hand for the game's pose code (game_rt.h).
+bool VR_QC_AgOneSaw(edict_t* g, edict_t* p, edict_t* gun)
+{
+    return qvr::progs::agOneSawPose(g, p, gun);
+}
+bool VR_QC_AgOneSawTorso(edict_t* g)
+{
+    return qvr::progs::agOneSawBody(g);
 }
 
 // ----------------------------------------------------------------------------

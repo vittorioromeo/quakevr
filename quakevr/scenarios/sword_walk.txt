@@ -1,0 +1,12 @@
+# sword_walk: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Walk, run and turn into grunts with a still sword
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_agrunt_repl 0
+give "Knight's Sword" main
+spawn "Grunt" 180 0
+spawn "Grunt" 180 90
+spawn "Grunt" 60 -110
+hint Hold the sword out, edge forward, and don't swing. Walk into a grunt, run into the next and snap-turn into the one beside you: the sword may stick, but it takes no limb off.

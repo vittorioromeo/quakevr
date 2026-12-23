@@ -150,7 +150,7 @@ constexpr float reachFar  = 1.6f;  // a weapon lying this many arm's lengths off
 constexpr float reachNear = 1.15f; // ... this near: reaching for it wholly
 
 constexpr int maxEnts  = rigpose::maxArmedPosed;
-constexpr int maxBatch = 64;      // vr_agarms_jobs: solves queued at once (one more: solved in place)
+constexpr int maxBatch = 64;      // the jobs' solves queued at once (one more: solved in place)
 constexpr float lodRadius = 40.f; // vr_agarms_lod: an armed humanoid's size round its origin (units: its weapon held out)
 constexpr int   lodEveryMost = 30;   // ... solved at least every this many frames
 constexpr float lodStill     = 0.3f; // ... reused only while its hands and elbows moved less than this a frame (units)
@@ -3408,7 +3408,8 @@ constexpr float fistHeldApart = 3.f;
 // same for both hands on every model: the grunt, the enforcer and the death knight; not the knight, nor AD's two, one
 // body; the crossbow knight's left the other way from the death guard's: his arms' bones retargeted, adrigs2, so its
 // hinge leans the other way). A new model: false, then Rig Studio's Seed from Hotspot shows which way its fist closes.
-constexpr bool fistThumbFlipped[][2] = {{true, true}, {true, true}, {false, false}, {true, true}, {false, false}, {false, true}};
+constexpr bool fistThumbFlipped[][2] =
+    {{true, true}, {true, true}, {false, false}, {true, true}, {false, false}, {false, true}, {false, false}};
 
 // Hand `side`'s rest frame from its elbow's hinge (restHand's: x from the wrist to the hand's middle, y the hinge
 // square to it), as columns.

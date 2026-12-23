@@ -187,7 +187,9 @@ dtStatus dtNavMeshQuery::init(const dtNavMesh* nav, const int maxNodes)
 			dtFree(m_nodePool);
 			m_nodePool = 0;
 		}
-		m_nodePool = new (dtAlloc(sizeof(dtNodePool), DT_ALLOC_PERM)) dtNodePool(maxNodes, dtNextPow2(maxNodes/4));
+		// QVR: a bucket a node (was maxNodes/4: four nodes a bucket in a search that fills the pool, each link's look-up
+		// walking them). Which node is found doesn't depend on it.
+		m_nodePool = new (dtAlloc(sizeof(dtNodePool), DT_ALLOC_PERM)) dtNodePool(maxNodes, dtNextPow2(maxNodes));
 		if (!m_nodePool)
 			return DT_FAILURE | DT_OUT_OF_MEMORY;
 	}
@@ -1190,6 +1192,9 @@ dtStatus dtNavMeshQuery::findPath(dtPolyRef startRef, dtPolyRef endRef,
 // getEdgeMidPoint (getPortalPoints: the first of bestPoly's links to that polygon, searched again), this reads it from
 // the link at hand: the same link, as the first visit through bestPoly comes on its first link to that polygon (an
 // earlier link to it would have reached the node already: the same reference passes or fails every test alike).
+// A link to a polygon reached before looks at its node first: one no cheaper through here is left without reading its
+// polygon or measuring the way (its cost through here is at least bestNode's; the filter let it pass the first time; the
+// heuristic is its place's, the same both times, so the greater cost has the greater total): a third of all links in a big fight.
 dtStatus dtNavMeshQuery::findPathQvr(dtPolyRef startRef, dtPolyRef endRef,
 									 const float* startPos, const float* endPos,
 									 const dtQueryFilter* filter,
@@ -1270,27 +1275,31 @@ dtStatus dtNavMeshQuery::findPathQvr(dtPolyRef startRef, dtPolyRef endRef,
 			if (!neighbourRef || neighbourRef == parentRef)
 				continue;
 
-			const dtMeshTile* neighbourTile = 0;
-			const dtPoly* neighbourPoly = 0;
-			m_nav->getTileAndPolyByRefUnsafe(neighbourRef, &neighbourTile, &neighbourPoly);
-
-			if (!filter->passFilter(neighbourRef, neighbourTile, neighbourPoly))
-				continue;
-
 			unsigned char crossSide = 0;
 			if (link.side != 0xff)
 				crossSide = link.side >> 1;
 
-			dtNode* neighbourNode = m_nodePool->getNode(neighbourRef, crossSide);
-			if (!neighbourNode)
-			{
-				outOfNodes = true;
+			dtNode* neighbourNode = m_nodePool->findNode(neighbourRef, crossSide);
+			if (neighbourNode && bestNode->cost >= neighbourNode->cost)
 				continue;
-			}
+
+			const dtMeshTile* neighbourTile = 0;
+			const dtPoly* neighbourPoly = 0;
+			m_nav->getTileAndPolyByRefUnsafe(neighbourRef, &neighbourTile, &neighbourPoly);
 
 			// First visit: the node's place, the portal's middle (getPortalPoints' cases on this link).
-			if (neighbourNode->flags == 0)
+			if (!neighbourNode)
 			{
+				if (!filter->passFilter(neighbourRef, neighbourTile, neighbourPoly))
+					continue;
+
+				neighbourNode = m_nodePool->getNode(neighbourRef, crossSide);
+				if (!neighbourNode)
+				{
+					outOfNodes = true;
+					continue;
+				}
+
 				float left[3], right[3];
 				bool found = true;
 				if (bestPoly->getType() == DT_POLYTYPE_OFFMESH_CONNECTION)

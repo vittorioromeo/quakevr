@@ -370,6 +370,8 @@
 #include "vr_api_host.h"
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
+#include "vr_gltexels.h"
+#include "vr_eyecheck.h"
 #include "vr_api_client.h"
 #include "vr_api_content.h"
 #include "vr_api_startup.h"
@@ -412,6 +414,9 @@ static void fpscapTest_f(); // (vr_fpscap_test: below VR_SwapIntervalOverride)
 
 #include <stdarg.h>
 #include <stdlib.h>
+#if defined(__linux__)
+    #include <malloc.h>
+#endif
 #include <time.h>
 
 using namespace qvr;
@@ -478,7 +483,7 @@ void stopBackend()
 }
 
 // The renamed launch flags' old names, kept as deprecated aliases until 1.3 (docs/vr-port/LAUNCH_FLAGS.md): each said
-// once at start-up (VR_Init, noteDeprecatedFlags).
+// once at start-up (VR_ClientInit, noteDeprecatedFlags).
 struct DeprecatedFlag
 {
     const char* old;
@@ -988,6 +993,66 @@ struct GlIsFns
 };
 GlIsFns glIsFns;
 
+#if defined(__linux__) // (Android's too)
+// The process's memory and the C allocator's (Windows': the working set, sampleMemory).
+void printProcess()
+{
+    // (/proc/self/smaps_rollup: "<name>: <n> kB" lines, the sums over every mapping; Android 9 and later)
+    long rss = 0, pss = 0, dirty = 0, swapped = 0;
+    if (FILE* in = Sys_fopen("/proc/self/smaps_rollup", "r"))
+    {
+        char line[160];
+        while (fgets(line, sizeof(line), in))
+        {
+            (void)(sscanf(line, "Rss: %ld", &rss) == 1 || sscanf(line, "Pss: %ld", &pss) == 1 ||
+                   sscanf(line, "Private_Dirty: %ld", &dirty) == 1 || sscanf(line, "SwapPss: %ld", &swapped) == 1);
+        }
+        fclose(in);
+    }
+    Con_Printf("  RAM   resident %.1f MB, our share %.1f (private dirty %.1f), swapped out %.1f MB\n",
+               static_cast<double>(rss) / 1024.0,
+               static_cast<double>(pss) / 1024.0,
+               static_cast<double>(dirty) / 1024.0,
+               static_cast<double>(swapped) / 1024.0);
+    #if defined(__ANDROID__) || (defined(__GLIBC__) && (__GLIBC__ > 2 || __GLIBC_MINOR__ >= 33))
+        #if defined(__ANDROID__)
+    const struct mallinfo heap  = mallinfo();
+    const auto            inUse = heap.uordblks; // (bionic's: every block; its hblkhd is all that is mapped, these too)
+        #else
+    const struct mallinfo2 heap  = mallinfo2();
+    const auto             inUse = heap.uordblks + heap.hblkhd; // (glibc's large blocks, mapped, are counted apart)
+        #endif
+    Con_Printf("  RAM   allocator: %.1f MB in use, %.1f MB free but held\n",
+               static_cast<double>(inUse) / 1048576.0,
+               static_cast<double>(heap.fordblks) / 1048576.0);
+    #endif
+}
+#endif
+
+// What systems hold outside the registered sets: a map's data in their own structs, the engine's C code's. (The save
+// buffer as allocated: only what a save filled is in memory; the edicts: those in use.)
+void printOwned()
+{
+    const svstatus::HeldBytes server = svstatus::queries().heldBytes();
+    const struct
+    {
+        const char* name;
+        za::SizeT   bytes;
+    } owned[] = {{"light grid", ambient::gridBytes()},
+                 {"nav geometry", server.nav},
+                 {"box3d meshes", server.meshes},
+                 {"program pack", diskcache::programPackBytes()},
+                 {"sounds", S_SoundBytes()},
+                 {"save buffer", server.save},
+                 {"edicts", server.edicts}};
+    za::String line;
+    for (const auto& o : owned)
+    {
+        line += va("%s%s %.1f", line.empty() ? "" : ", ", o.name, static_cast<double>(o.bytes) / 1048576.0);
+    }
+    Con_Printf("  VR    in no set, MB: %s\n", line.cStr());
+}
+
 // vr_memstats's last call (the time and frames since it are printed).
 struct MemStatsCalls
 {
@@ -1344,6 +1409,8 @@ void VR_MemStats_f()
     }
 #ifdef _WIN32
     Con_Printf("  RAM   working set %.1f MB (peak %.1f), private %.1f MB\n", m.workingSet, m.peakWorkingSet, m.privateBytes);
+#elif defined(__linux__)
+    printProcess();
 #endif
     Con_Printf("  hunk  %.1f MB used\n", m.hunk);
     Con_Printf("  textures (managed) %d, %d of them normal maps, %.1f MB\n", m.textures, m.normalmaps, m.textureMb);
@@ -1368,7 +1435,8 @@ void VR_MemStats_f()
                held.scratchSets,
                static_cast<double>(held.cacheBytes) / 1024.0,
                held.cacheSets);
-    mem::printLargest(6);
+    mem::printLargest(12);
+    printOwned();
     Con_Printf("  VR    resets: %d with the server's world, %d with the client's state (vr_resets lists them in order)\n",
                mem::resetCount(mem::ResetEvent::ServerWorld),
                mem::resetCount(mem::ResetEvent::ClientState));
@@ -1695,7 +1763,7 @@ void writeMemLogRow(const char* reason)
         (end - made) * 1000.0);
 }
 
-// VR_Shutdown, before the pool's: the last row written.
+// VR_ClientShutdown, before the pool's: the last row written.
 void finishMemLog()
 {
     if (memLog.write.valid())
@@ -2767,6 +2835,8 @@ extern "C" void VR_ClientAttach()
 extern "C" void VR_ClientInit()
 {
     VR_GLSafeInit();      // vr_glsafe_retry, vr_glsafe_status, vr_gles_report
+    VR_GLTexelsInit();    // vr_gltexels_test
+    VR_EyeCheckInit();    // vr_eyecheck, vr_eyecheck_test
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)
     Cmd_AddCommand("vr_menu_body_clone_info", bodyclone::info_f);
     registerConfigDiag();
@@ -3222,7 +3292,7 @@ extern "C" void VR_BeginFrame()
 
     // The loading panel's early start settled once the configs ran (the frame after the set's): kept (no restart) when
     // they enable VR with the backend it started (or tried: a failed start not tried twice); else the usual restart.
-    // Until then a restart asked for (VR_Init's own, with vr_enabled still 0: it would stop it) waits.
+    // Until then a restart asked for (VR_ClientInit's own, with vr_enabled still 0: it would stop it) waits.
     const bool earlyPending = state->earlyStart && GL_ShadersPending();
     if (state->earlyStart && !earlyPending)
     {

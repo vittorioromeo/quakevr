@@ -15,6 +15,7 @@
 #include "vr_rigpose.hpp"
 #include "vr_aggrip_internal.hpp"
 #include "vr_agpose.hpp"
+#include "vr_cvars_util.hpp"
 #include "cvars/vr_cvars_agrunt.hpp"
 #include "vr_weapons.hpp"
 
@@ -476,12 +477,11 @@ void dump_f()
     Con_Printf("%s", text.cStr());
 }
 
-// vr_agrunt_grip_reset: the edited entry back to its default (all: every change dropped).
-void reset_f()
+// The edited entry back to its default (`all`: every change dropped).
+void resetEdited(bool all)
 {
     aggripParse();
-    const bool all  = Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "all") == 0;
-    int        kept = 0;
+    int kept = 0;
     for (int i = 0; i < aggripState.numOver; i++)
     {
         const Override& o = aggripState.over[i];
@@ -493,6 +493,11 @@ void reset_f()
     aggripState.numOver = kept;
     write();
     aggripState.loaded = Key{}; // (reloaded next frame)
+}
+
+void reset_f()
+{
+    resetEdited(Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "all") == 0);
 }
 
 } // namespace
@@ -552,7 +557,10 @@ void frame(int owner, int kind, int mainSlot, int offSlot)
     {
         return;
     }
-    if (!(key == aggripState.loaded))
+    // (the settings reset: the entry's values shown again. Laid in, the defaults wrote a zero grip into
+    // vr_agrunt_grips: the grunts' guns held 3 units off and turned until it was dropped, every second case of a batch
+    // and, saved, a player's after a resetall beside one)
+    if (!(key == aggripState.loaded) || cvars::slidersReset(sliderCvars, aggripState.sliders, 6))
     {
         const Offset o    = offset(key.kind, key.slot, key.hand);
         const float  v[6] = {o.pos.x, o.pos.y, o.pos.z, o.angles.x, o.angles.y, o.angles.z};
@@ -716,6 +724,53 @@ int dropDefaultEqual()
         write();
     }
     return dropped;
+}
+
+int dropZeroed()
+{
+    const za::String text{vr_agrunt_grips.string};
+    za::String       kept;
+    int              dropped = 0;
+    for (const char* p = text.cStr(); *p;)
+    {
+        const char* semi = ZA_STRCHR(p, ';');
+        const char* end  = semi ? semi + 1 : p + ZA_STRLEN(p);
+        int         kind = -1, hand = -1;
+        char        id[256];
+        Offset      o, d;
+        const bool  zeroed = sscanf(p,
+                                    " %d %255s %d %f %f %f %f %f %f",
+                                    &kind,
+                                    id,
+                                    &hand,
+                                    &o.pos.x,
+                                    &o.pos.y,
+                                    &o.pos.z,
+                                    &o.angles.x,
+                                    &o.angles.y,
+                                    &o.angles.z) == 9 &&
+                             ZA_STRCMP(id, "*") == 0 && hand == Main && o.pos == glm::vec3{0.f} &&
+                             o.angles == glm::vec3{0.f} && defaultOf(kind, allWeapons, hand, d);
+        if (zeroed)
+        {
+            dropped++;
+        }
+        else
+        {
+            kept.append(p, static_cast<za::SizeT>(end - p));
+        }
+        p = end;
+    }
+    if (dropped > 0)
+    {
+        Cvar_SetQuick(&vr_agrunt_grips, ZA_STRCMP(kept.cStr(), adSplitMark) == 0 ? "" : kept.cStr());
+    }
+    return dropped;
+}
+
+void resetShown()
+{
+    resetEdited(false);
 }
 
 void resetEntries(int kind, int slot)

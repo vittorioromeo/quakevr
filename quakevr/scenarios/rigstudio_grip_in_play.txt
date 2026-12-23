@@ -1,0 +1,11 @@
+# rigstudio_grip_in_play: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Rig Studio: a grip changed there, seen on a grunt in play
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+spawn "Armed Grunt: Shotgun" 90 60
+cmd vr_rigstudio monster_vr_grunt 4
+cmd vr_rigstudio_panel posedata 1
+cmd vr_rigstudio_grip aim
+hint Flat-screen only. Click the other square on the studio grunt's shotgun (Pose Keys tool, O): his off hand moves. Then File > Close Studio and look at the grunt standing in the hall: his off hand holds the same place. Afterwards set Off-Hand Grip back to Auto.

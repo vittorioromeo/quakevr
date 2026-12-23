@@ -69,8 +69,7 @@ struct qgv_vr_arena
 	float cvarh_vr_arena_corpse_fade; // 1902
 	float cvarh_vr_arena_corpse_max; // 1903
 	float cvarh_vr_arena_countdown; // 1904
-	float cvarh_vr_arena_countdown_sound; // 1905
-	int _1906[1];
+	int _1905[2];
 	float cvarh_vr_arena_foe_armor; // 1907
 	float cvarh_vr_arena_foe_armor_from; // 1908
 	float cvarh_vr_arena_foe_armor_scale; // 1909

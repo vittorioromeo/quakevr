@@ -1,0 +1,6 @@
+# hub_arch: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The arch's picture of the chosen campaign's place, and the step through it.
+title The hub: before the arch
+map vrstart
+start -1150 -60 152 90
+god
+notarget

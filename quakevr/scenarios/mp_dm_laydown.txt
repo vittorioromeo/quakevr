@@ -1,0 +1,10 @@
+# mp_dm_laydown: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Deathmatch: a bot lying down with its gun
+mp dm
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+bot passive 110 0 "Shotgun"
+cmd vr_hitpose_test lie
+hint The bot lies on the floor. Walk round it: the gun is held out ahead of its head, clear of the floor and the body. Advanced Settings > Debug > Views > Stand Bots Up gets it up.

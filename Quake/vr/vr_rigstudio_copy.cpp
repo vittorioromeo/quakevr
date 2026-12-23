@@ -223,10 +223,10 @@ CopyState cpy; // seat-shared: the Rig Studio is one flat-screen window
     return glm::length(agpose::turnOf(glm::normalize(a) * glm::inverse(glm::normalize(b))));
 }
 
-[[nodiscard]] bool copyClassHasPose(int klass, int pose)
+[[nodiscard]] bool copyClassHasPose(int kind, int klass, int pose)
 {
     int       poses[agpose::NumPoses];
-    const int n = agpose::posesOf(klass, poses, agpose::NumPoses);
+    const int n = agpose::posesOf(kind, klass, poses, agpose::NumPoses);
     for (int i = 0; i < n; i++)
     {
         if (poses[i] == pose)
@@ -312,7 +312,7 @@ void copySourceKeys(int kind, int klass, int pose, int phase, int what, unsigned
     else
     {
         int       poses[agpose::NumPoses];
-        const int n = agpose::posesOf(klass, poses, agpose::NumPoses);
+        const int n = agpose::posesOf(kind, klass, poses, agpose::NumPoses);
         for (int i = 0; i < n; i++)
         {
             poseKeys(poses[i]);
@@ -325,7 +325,7 @@ void copySourceKeys(int kind, int klass, int pose, int phase, int what, unsigned
 [[nodiscard]] int copyTargetOf(int src, int kind, int klass, int what, bool mirror)
 {
     const int pose = agpose::poseOf(src);
-    if (!copyClassHasPose(klass, pose) ||
+    if (!copyClassHasPose(kind, klass, pose) ||
         (pose == agpose::Cast && (kind != copyCastKind || agpose::kindOf(src) != copyCastKind)))
     {
         return -1;
@@ -1428,7 +1428,7 @@ void copyWindowBody()
     {
         for (int k = 0; k < nk; k++)
         {
-            if (ImGui::Selectable(agpose::kindTitle(k), k == cpy.kind))
+            if (toolgun::armed::listed(k) && ImGui::Selectable(agpose::kindTitle(k), k == cpy.kind))
             {
                 cpy.kind = k;
             }
@@ -1450,7 +1450,7 @@ void copyWindowBody()
     }
     ImGui::SameLine();
     ImGui::SetNextItemWidth(130.f);
-    if (!copyClassHasPose(cpy.klass, cpy.pose))
+    if (!copyClassHasPose(cpy.kind, cpy.klass, cpy.pose))
     {
         cpy.pose  = agpose::Carry;
         cpy.phase = 0;
@@ -1458,7 +1458,7 @@ void copyWindowBody()
     if (ImGui::BeginCombo("##frompose", agpose::poseTitle(cpy.kind, cpy.klass, cpy.pose)))
     {
         int       poses[agpose::NumPoses];
-        const int n = agpose::posesOf(cpy.klass, poses, agpose::NumPoses);
+        const int n = agpose::posesOf(cpy.kind, cpy.klass, poses, agpose::NumPoses);
         for (int i = 0; i < n; i++)
         {
             if (ImGui::Selectable(agpose::poseTitle(cpy.kind, cpy.klass, poses[i]), poses[i] == cpy.pose))
@@ -1545,6 +1545,10 @@ void copyWindowBody()
         ImGui::TableAngledHeadersRow();
         for (int k = 0; k < nk; k++)
         {
+            if (!toolgun::armed::listed(k))
+            {
+                continue; // (not offered now: no row of empty cells)
+            }
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
             ImGui::TextUnformatted(agpose::kindTitle(k));

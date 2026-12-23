@@ -1,0 +1,7 @@
+# start_game_in: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". What a start of the game asks and says: the scene can only open the setting.
+title The start's question: Options at Start Game In
+map start
+god
+notarget
+cvar vr_scenario_hint_time 60
+cmd menu_vr 0 "Start Game In"

@@ -1,0 +1,9 @@
+# ogre_armed_fists: an unarmed ogre and weapons on the floor (ogrearmed)
+title An unarmed ogre: it boxes, or takes a weapon up from the floor
+map vrtesthall
+start 0 -288 25 90
+god
+spawnarmed monster_vr_ogre -1 0 330 0
+spawn "Shotgun" 250 0
+spawn "Rocket Launcher" 240 70
+hint An ogre with nothing in its hands. It goes down on one knee for the shotgun; take the weapons away first and it fights with its fists.

@@ -144,13 +144,32 @@ int buildSlotList()
     return weapons::slotsUsed();
 }
 
+// The armed monsters' table's row of the list's kind `index` (the kinds not offered now are not in it).
+[[nodiscard]] int kindRow(int index)
+{
+    for (int k = 0; k < toolgun::armed::kindCount(); k++)
+    {
+        if (toolgun::armed::listed(k) && index-- == 0)
+        {
+            return k;
+        }
+    }
+    return 0;
+}
+
 int buildKindList()
 {
     int pos     = 0;
     kindList[0] = 0;
-    const int n = za::min(toolgun::armed::kindCount(), 64);
-    for (int k = 0; k < n; k++)
-        addWord(kindList, sizeof(kindList), pos, toolgun::armed::kindName(k));
+    int n       = 0;
+    for (int k = 0; k < toolgun::armed::kindCount() && n < 64; k++)
+    {
+        if (toolgun::armed::listed(k))
+        {
+            addWord(kindList, sizeof(kindList), pos, toolgun::armed::kindName(k));
+            n++;
+        }
+    }
     closeList(kindList, sizeof(kindList), pos);
     return n;
 }
@@ -536,8 +555,16 @@ void holdPanel()
     ImGui::TextUnformatted("Held: your hands' rig above, and an armed humanoid standing in front of you");
     const int kinds = buildKindList();
     q_snprintf(textBuf, sizeof(textBuf), "kind##kind");
-    if (wordCombo(textBuf, st.previewKind, kindList, kinds, "preview_kind"))
+    int kindIndex = 0;
+    for (int i = 0; i < kinds; i++)
+    {
+        kindIndex = kindRow(i) == st.previewKind ? i : kindIndex;
+    }
+    if (wordCombo(textBuf, kindIndex, kindList, kinds, "preview_kind"))
+    {
+        st.previewKind  = kindRow(kindIndex);
         st.previewCode2 = 0;
+    }
     sameLineCombo();
     const int weapons   = buildWeaponList(st.previewKind, false);
     int       mainIndex = 0;

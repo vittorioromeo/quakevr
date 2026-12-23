@@ -41,10 +41,12 @@ struct Spawn
     const char* key2{nullptr};
     float       value2{0.f};
     float       weaponFlags{0.f};
+    bool        armed{}, altAmmo{}, beast{}, asMap{};
+    float       armour[6]{};
 };
 
 // The toolgun made `e` from `s` with the Permanent switch on: it is written to the map's file (true), or why not is
-// printed (a monster: not yet; no map). The server's VM current.
+// printed (no map). The server's VM current.
 bool record(edict_t* e, const Spawn& s);
 
 // The toolgun's Remove is taking entity `num`: a permanent one is taken out of its file too (true).

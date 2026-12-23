@@ -133,13 +133,14 @@ typedef enum
 typedef struct qcvm_s
 {
 	dprograms_t		*progs;
-	qboolean		progs32;	// QVR: loaded from the 32-bit format (FTE32; else 16-bit, widened at load: PR_LoadProgs)
 	dfunction_t		*functions;
 	dstatement_t	*statements;
 	float			*globals;	/* same as pr_global_struct */
 	ddef_t			*fielddefs;	//yay reflection.
 
 	int				edict_size;	/* in bytes */
+	uint64_t		edict_size_mul;	/* QVR: an offset's edict without a division (PR_EdictOfOffset): ceil(2^shift / edict_size) */
+	int				edict_size_shift; /* QVR: ... 31 + the bits of edict_size */
 
 	int				effects_mask; // only enable 2021 rerelease quad/penta dlights when applicable
 
@@ -241,6 +242,7 @@ int PR_FindExtensionByName (const char *name);			//returns known extension index
 
 const char *PR_GetString (int num);
 int PR_SetEngineString (const char *s);
+const char *PR_StringIfAny (int num); // QVR: PR_GetString's text, or NULL for none (never stops the game)
 int PR_SetConstEngineString (const char *s); // QVR (geomodperf4): a constant's text, never changed (pr_edict.c)
 void PR_ClearEngineString (int num);
 void PR_MarkZonedString (size_t id); // QVR: flags known string id as Z_Malloc'd (knownzone grows with realloc)
@@ -257,7 +259,7 @@ void ED_NewLife (edict_t *e); // QVR: another entity has this edict from here on
 qboolean ED_IsRelevantField (edict_t *ed, ddef_t *d);
 const char *ED_FieldValueString (edict_t *ed, ddef_t *d);
 void ED_Print (edict_t *ed);
-void ED_Write (savedata_t *save, edict_t *ed);
+void ED_Write (savedata_t *save, edict_t *ed, int num);
 const char *ED_ParseEdict (const char *data, edict_t *ent);
 
 void ED_WriteGlobals (savedata_t *save);
@@ -271,13 +273,19 @@ void ED_LoadFromFile (const char *data);
 */
 edict_t *EDICT_NUM(int);
 int NUM_FOR_EDICT(edict_t*);
-int SAVE_NUM_FOR_EDICT (savedata_t *save, edict_t *e);
+int SAVE_NUM_FOR_EDICT (savedata_t *save, int prog); // QVR: of an entity value (was of an edict in the snapshot)
+// QVR: the edict a byte offset (0 to 2^31 - 1) into the VM's edicts lies in: ofs / edict_size, by a multiplication (exact
+// for every such offset: PR_SetEdictSize). ad_tears' fight asked it 50,000 times a tick (fightsync, 2026-12-23).
+static inline int PR_EdictOfOffset (const qcvm_t *vm, int ofs)
+{
+	return (int)(((uint64_t)(uint32_t)ofs * vm->edict_size_mul) >> vm->edict_size_shift);
+}
 
 #define	NEXT_EDICT(e)		((edict_t *)( (byte *)e + qcvm->edict_size))
 
 #define	EDICT_TO_PROG(e)	(int)((byte *)e - (byte *)qcvm->edicts)
 #define PROG_TO_EDICT(e)	((edict_t *)((byte *)qcvm->edicts + e))
-#define SAVE_PROG_TO_EDICT(s, e)	((edict_t *)((byte *)s->edicts + e))
+#define VM_PROG_TO_EDICT(vm, e)	((edict_t *)((byte *)(vm)->edicts + (e))) // QVR: (was SAVE_PROG_TO_EDICT, for a snapshot's too)
 
 #define	G_FLOAT(o)		(qcvm->globals[o])
 #define	G_INT(o)		(*(int *)&qcvm->globals[o])
@@ -324,6 +332,9 @@ void SaveData_Init (savedata_t *save);
 void SaveData_Clear (savedata_t *save);
 void SaveData_Fill (savedata_t *save);
 void SaveData_WriteHeader (savedata_t *save);
+edict_t *SaveData_UnpackEdict (savedata_t *save, int num); // QVR: an edict of the snapshot (vr/iw/pr_edict_savepack.c)
+void SaveData_Release (savedata_t *save); // QVR: its memory given back
+int SaveData_Bytes (const savedata_t *save); // QVR: its memory
 
 #endif // QVR END: server VM API
 #ifdef __cplusplus // QVR: closes the C linkage above

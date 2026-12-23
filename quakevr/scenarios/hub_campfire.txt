@@ -1,0 +1,7 @@
+# hub_campfire: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The hub's campfire, to burn in
+map vrstart
+start -1400 -750 42 270
+notarget
+health 999
+hint Walk into the fire ahead and stand in it for a few seconds: the picture stays smooth while your hands char.

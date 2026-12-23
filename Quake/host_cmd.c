@@ -803,6 +803,18 @@ void Host_ShutdownSave (void)
 		SaveData_Clear (&save_data);
 }
 
+// The last save's buffer given back with its map (Host_ClearMemory, its write done: PR_ClearProgs waits for it). Kept
+// from save to save until then: it is a few MB (pr_edict_savepack.c), and a new one costs the save its page faults.
+void Host_ReleaseSaveBuffer (void)
+{
+	SaveData_Release (&save_data);
+}
+
+int Host_SaveBufferBytes (void) // (vr_memstats)
+{
+	return SaveData_Bytes (&save_data);
+}
+
 static void Host_SaveIdle (void)
 {
 	if (save_data.abort.value) // QVR: was only while sv.lastsave was set, and never cleared: a later load's name was forgotten too
@@ -844,21 +856,20 @@ static qboolean Host_ReplaceSave (const savedata_t *save)
 static void Host_WriteSnapshot (void)
 {
 	savedata_t *save = &save_data;
-	edict_t *ed;
 	int i;
 	qboolean abort = false;
 	qboolean written;
 
 	PR_SwitchQCVM (&sv.qcvm);
 	SaveData_WriteHeader (save);
-	for (i = 0, ed = save->edicts; i < save->num_edicts; i++, ed = NEXT_EDICT (ed))
+	for (i = 0; i < save->num_edicts; i++)
 	{
 		if (SDL_AtomicGet(&save->abort))
 		{
 			abort = true;
 			break;
 		}
-		ED_Write (save, ed);
+		ED_Write (save, SaveData_UnpackEdict (save, i), i);
 		fflush (save->file);
 	}
 	if (SDL_AtomicGet (&save->abort)) // (the last edict's too)

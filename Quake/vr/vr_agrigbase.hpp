@@ -22,7 +22,7 @@
 namespace qvr::agrigbase
 {
 
-inline constexpr int numKinds = 6; // (agpose::numKinds)
+inline constexpr int numKinds = 7; // (agpose::numKinds)
 
 // A kind's rest arms as the base pose takes them (its row's: model space, x forward, y left, z up).
 struct Arms

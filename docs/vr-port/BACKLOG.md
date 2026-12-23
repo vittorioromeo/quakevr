@@ -10,6 +10,9 @@ the gun hangs from its foregrip until the free hand grips the handle).
 
 ## 1. Open bugs and failing tests
 
+- Quest 2 black screen with sound on beta 14. The supplied logs show 12 storage blocks per shader stage and no
+  shader link errors. Check the first projection and eye readbacks on a headset (ROUND29, quest2black).
+
 The kit's `NEXT_FAILS.md` has the newest numbers of the tests that fail on next, `Misc/quakevr/test_flaky.txt` the flaky
 ones the runners know. Keep a test's limits until its cause is known.
 
@@ -47,10 +50,8 @@ ones the runners know. Keep a test's limits until its cause is known.
 - **The bridge in vrstart**: a small sphere carve changed 101 of 120,183 pixels outside its hole, beside the right-hand
   plank gap (12-16; not grass or water). The hub was rebuilt since: check it is still there, then the surface and depth
   buffers.
-- **An armed grunt's drawn arm rests in one of two places**, by map load, the forearm 1.8 units apart (12-22). In the higher
-  one a shotgun blast at the forearm disarms about 0.2 of the time instead of 0.54, so a player can meet both. Seen best with
-  agrunt 50 four times in one game. Not `vr_agarms_lod`, not the elbow kept by entity number, not the frame count; start at
-  the state in vr_agarms.cpp and vr_drawnpose.cpp.
+- **A game's first map load poses two of 32 grunts a little differently** from the later ones: the chest up to 0.5 units apart
+  while they flinch or are hit. The first solved arm is the same. Cause not found.
 - **The grunt's mesh**: `vr_rig2_check` on e1m1 gives 22 passes and 13 failures for progs/vrgrunt.mdl (six single
   joints, six pairs, random poses). Look at those vertices before changing weights; the live motion test passes.
 - **The classic helmet's skin mask**: with `vr_body_ranger_head 1` and `vr_body_ranger_head_model 0` on vrtesthall,
@@ -61,11 +62,19 @@ ones the runners know. Keep a test's limits until its cause is known.
 
 ### Quest
 
-- **Memory in ad_tears** (Quest 3, 12-22): 4.0 GB in play with 700 MB free, 4.35 GB with all 674 monsters awake (450 MB
-  free): near where Android closes the game. No leak: the hub stays at 2.3 GB over 30 level changes, and 3.0 to 3.3 GB
-  after 12 maps looks like caches (not traced). What holds it, by the code and the files on disk: the textures (680 MB,
-  the world's kept twice), the hulls (240 to 300), the window's own render targets nobody sees in VR (217, if the driver
-  backs them), the light grid (160, most of it empty cells), the marks' page table and atlas (173).
+- **Memory in ad_tears**: much less since ROUND29 "memory". What is left to take, largest first:
+  - The kept hulls of the map just left (187 MB): with `vr_hull_keep 0` they are gone, but going back costs a second of
+    processor time on the PC. Time it on the headset first.
+  - The world's textures, held twice (91 MB): each single texture as a view of its array's layer (`glTextureView`; the Quest 3
+    has it, mipmapped layer views are unproven there). Medium.
+  - The marks' page table (up to 88 MB, four copies): a table by face, page runs made at a face's first mark: under 1 MB. A shader
+    and baking change. Their atlas (85 MB, 21 of 16384 slots used in ad_tears).
+  - The edicts themselves (79 MB calm, 138 with all awake: 18 KB each, free slots too).
+- **The sounds' mix on the Quest**: read `vr_snd_bench` there (cpu_read); a faster filter or a small cache if it is dear.
+- **A save's snapshot on the thread pool**: later saves in ad_tears 9 -> 4 ms on the PC. The patch is written (kit's
+  scratch/review1222, `ps_pool.patch`); it needs one line in seat_state_allowlist.txt.
+- **A torch's light on one pillar of the start map** looked weaker when the map was loaded with the eyes not drawn. Not looked
+  into.
 - **Big fights**, every monster awake (Quest 3, 12-22): ad_magna (342) 39 to 41 fps, ad_sepulcher (513) about 39,
   ad_tears (674) about 15, that one not profiled. In the first two the CPU's frame is 24 to 27 ms: server physics a third
   to a half, the monsters' models an eighth to a quarter, no single function over a few percent (QUEST_OPTIMISATIONS.md,
@@ -83,11 +92,14 @@ ones the runners know. Keep a test's limits until its cause is known.
   `flat_kick_jump_test` measures 5.05 units on landing against 4 (different retraction phases compared); the disarm
   fixture times out on the moving pose. Compare like phases and steady the placement first.
 - **Armed mantle poses**: the hand contacts at the 64 lip pass; the joint angle checks (elbow, wrist) fail.
-- **agrunt**: 248 varies at the same seed (22 to 26 of 26 on 12-22: the first shots of AD's plasma gun, defender and
-  crossbow come late, 2.0 s allowed; look for what carries over between cases before changing aim or limits); 264 (the
-  moving crossbow knight) in every run since 12-14; 91 in some full runs, never in small ones; 1 on and off: the last two
-  weapons of its 17, the Burst Rifle and the Enforcer's Laser Rifle, fire late or not at all in their 5 seconds (perhaps
-  the same late first shots as 248's).
+- **agrunt**: 264 (the moving crossbow knight) in every run since 12-14; 91 in some full runs, never in small ones; 248's AD
+  crossbow has little room (its first shot at 1.55 to 1.96 s, 2.0 allowed); 12 at seed 3 (the suite plays seed 1): the test
+  player's open palm stops the grenade. **To write**: armed humanoids firing round a fresh crater, with a longer window than
+  5 seconds (1, 12 and 248 no longer meet one).
+- **A mod given with -game after quakevr** is no longer in the search path after a `map` command: its progs.dat isn't refused and
+  the built-in game plays. Is that meant?
+- **The builtins `clientpref` and `waterclimb`**: developer 1 says at each load that they are not implemented; their rows in
+  game_table.cpp look dead.
 - **Other flips**: `ragdoll_guard`, `vr_systems_test 15` (the blast's body doesn't knock the torch off), `vr_dm_test 19`
   (the bots' navmesh chase), the two-holder shove slipping before its wind-up, `wpnstate`'s off-grip pickups.
 - **`twohand_regrip_test.sh`** 1/6: pick 0 is never held in both hands; the others move over a unit when one lets go.
@@ -100,6 +112,24 @@ ones the runners know. Keep a test's limits until its cause is known.
   (ROUND28 "seedfails"). **`geomod_test.sh`** 12/2: e1m1 has no outer wall with bedrock behind it for its checks.
 - **r2m1 (Rogue)**: `vr_run_enemies_check` needs an exemption: one counted monster is no monster edict, in id's own map.
 - **`vr_nav_toptest`** takes a cut brush's box top as its top (none on shipped maps).
+- **A map's first crater waits** for the world's classification job (vr_geomod.cpp `ensureClassified`, `startClassify`): about 2 s in one
+  frame of ad_tears' fight with a busy pool. Waits for the user (question first-crater).
+- **ad_magna's first frames** load door models (`vr_doorbit`), about 300 ms each with one pool thread.
+- **Studio tests that assume a grunt's reach or a gun**: `stretch` (vr_agarms_stretch_base), `posekeys` with fists or the saw, the knight's
+  `strikekeys`, vr_agrunt_test 34 on a knight.
+- **The armed ogre**: a worn pack fit of its own; the Toolgun's Pick keeps only its right hand's weapon.
+- **Fists and gun bashes on a wall** still have the slap and the ricochet the kick had (ROUND29 "kicksound").
+- **Sounds sent from right on a wall's face** (the wall jump, perhaps others) lose about 10 dB: `outOfSolid` in vr_audio.cpp
+  moves only those inside the wall. The wall jump waits for the user (question walljump-loudness).
+- **Buttons named basebutn*** count as stone, not metal (vr_surface_material.cpp); adding them changes sparks and rubble too.
+- **A climbing hand's grab** goes by the texture's name, not its destruction mark: a door marked as wood may sound of metal.
+- **The light tool** gives 273 of vrtutorial's 14208 faces other light at every build: compare a map against two builds of
+  the old one.
+- **Lamp cards**: 66 and 118 unlikely ones wait for the user's answers (question lamp-cards-2); apply the export with
+  `python Misc/quakevr/apply_lamp_verdicts.py <file>`. A guessed screen on an animated texture is guessed frame by frame.
+- **`vr_hull_preloadtest`** fails on every build tried: 36, 56, 24 and 18 hulls missing on e1m1, e2m1, vrstart and ad_tears, none
+  of them different.
+- **`R_TranslateNewPlayerSkin`** (gl_rmisc.c) reads past the end of a pack's full-colour player skin.
 - **To write**: a teardown test with a held worker beside `world_switch_test.sh`; a steep or drop spawn map; a drill bit
   hidden and shown again.
 
@@ -109,6 +139,9 @@ ones the runners know. Keep a test's limits until its cause is known.
   initial stance up to 5.3 off). B's copy of a fast leg move really differs, or the limit is too tight: undecided. Look
   at the first placement across interpolated teleports.
 - **`mp_loss`** 15/1, steady: B's link over 12,288 B/s at 10% loss (the body's sway sends each worn piece again).
+- **With the next change of the network format** (the author, 2026-12-22; `QVR_NET_VERSION` is 77, as in beta 14, so not before):
+  the body's sway sent once and each PC works the worn weapons out from it (`mp_loss` passes then); and the last way a key press
+  gets lost online closed (three lost packets in a row).
 - **Reliable geometry traffic** isn't in the snapshots' budget: at rate 12000, 24,341 B/s with 11,942 of it reliable,
   and 12,345 without the geometry. Keep the collision's order and late joins right.
 - **`mp_predictclimb`** ("B's body rose hanging", 6.75 to 10 units, 8 allowed), **`mp_ragsync`** (a settled ragdoll

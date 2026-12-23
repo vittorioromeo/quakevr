@@ -914,6 +914,10 @@ struct LimbEase
     glm::vec3 probeLocal{0.f};
     glm::quat probeLocalTurn{1.f, 0.f, 0.f, 0.f};
     bool      probeHas{false};
+    // A guest's hold (guestGrip): the body its hand holds, the part of it, and the hand's place and turn on that part.
+    int       guestNum{0}, guestPart{-1};
+    glm::vec3 guestAt{0.f};
+    glm::quat guestTurn{1.f, 0.f, 0.f, 0.f};
 };
 inline LimbEase (&limbEase())[2];
 // flathold3: the hold-arm probe (vr_hold_arm_probe; flatgrabthrow_test.sh): while a hand is drawn on a held limb or a dragged

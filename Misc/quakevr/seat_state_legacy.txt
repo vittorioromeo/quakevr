@@ -1076,7 +1076,6 @@ Quake/vr/vr_attach_server.cpp|@sv 7
 Quake/vr/vr_audio.cpp|@cl 19
 Quake/vr/vr_audio.cpp|@cl_entities 7
 Quake/vr/vr_audio.cpp|@cls 2
-Quake/vr/vr_audio.cpp|bandLimitStats 1
 Quake/vr/vr_audio.cpp|duck 1
 Quake/vr/vr_audio.cpp|live 1
 Quake/vr/vr_audio.cpp|mixCheckCount 1
@@ -3213,7 +3212,6 @@ Quake/vr/vr_physics.cpp|@SV_Move 3
 Quake/vr/vr_physics.cpp|@qcvm 34
 Quake/vr/vr_physics.cpp|@sv 16
 Quake/vr/vr_physics.cpp|groundPlanes 1
-Quake/vr/vr_physics.cpp|shift 1
 Quake/vr/vr_physics.cpp|testHandContact 1
 Quake/vr/vr_physics.cpp|touchSampled 1
 Quake/vr/vr_physics.cpp|touchVerified 1
@@ -3350,8 +3348,8 @@ Quake/vr/vr_profile.cpp|vr_gl_markers_on 1
 Quake/vr/vr_profile.cpp|vr_profcounts 1
 Quake/vr/vr_profile.cpp|vr_profile_fine 1
 Quake/vr/vr_profile.cpp|vr_profile_on 1
-Quake/vr/vr_progs.cpp|@qcvm 37
-Quake/vr/vr_progs.cpp|@sv 38
+Quake/vr/vr_progs.cpp|@qcvm 36
+Quake/vr/vr_progs.cpp|@sv 36
 Quake/vr/vr_progs.cpp|extSpawnParms 1
 Quake/vr/vr_progs.cpp|gameCodeChecked 1
 Quake/vr/vr_progs.cpp|loadingSaveGame 1

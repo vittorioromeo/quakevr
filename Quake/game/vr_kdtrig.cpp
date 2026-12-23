@@ -4229,7 +4229,7 @@ Ent VR_KdTrig_TestSpawn (Ent pl, glm::vec3 at)
 			// m.classname = "monster_ogre";
 			Ent (m).set (&qfields::classname, qstr::monster_ogre);
 			// monster_ogre();
-			qc::monster_ogre (game::self ());
+			qc::VR_AGR_StockOgre (game::self ());
 			// else if(k == 8)
 			break;
 		case 8:

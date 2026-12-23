@@ -21,8 +21,8 @@
 // - The reverb: Steam Audio's reflections simulated from the listener (vr_audiosim.cpp), its effect on the sum of the
 //   voices' sends, decoded binaurally with the head's orientation, vr_snd_reverb loud.
 // - Quake's 11 kHz lowpass (sndspeed 11025): by default (vr_snd_fullband 1) the voices go round it (held out of the
-//   paint buffer and added after it: VR_SndBypass), each reading its sound's band-limited copy (VR_SndBandLimit, made
-//   as it loads; between samples windowed-sinc: fullBandAt), not Quake's held samples, whose images would be hiss; their
+//   paint buffer and added after it: VR_SndBypass), each reading its sound band-limited (VR_SndFullRun, made
+//   as it is mixed; between samples windowed-sinc: VR_SndFullAt), not Quake's held samples, whose images would be hiss; their
 //   reverb anti-aliased (renderVoices). With vr_snd_fullband 0 the voices' sum (and the reverb) is low-passed before it
 //   joins Quake's paint buffer (AntiAlias): that lowpass keeps every fourth sample, which folded the
 //   HRTF's highs into the lows.
@@ -77,8 +77,10 @@
 #include "cvars/vr_cvars_snd.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_hands.hpp"
+#include "vr_impacts.hpp"
 #include "vr_jobs.hpp"
 #include "vr_main.hpp"
+#include "vr_physsound.hpp"
 #include "vr_platform.h"
 #include "vr_profile.hpp"
 #include "vr_units.hpp"
@@ -486,6 +488,33 @@ void Mixer::prepare(Voice& v, const Listener& l, const Features& f) const
     }
 }
 
+namespace
+{
+
+// The sound's samples from `pos` on, at the mix's rate (`full`: band-limited), into `out`: at most `count`, to its end,
+// a stretch at a time. How many.
+int readRun(const sfxcache_t* sc, bool full, int pos, int count, float* out)
+{
+    short     samples[512];
+    const int n = za::min(za::min(count, sc->length - pos), static_cast<int>(sizeof(samples) / sizeof(samples[0])));
+    if (full)
+    {
+        VR_SndFullRun(sc, pos, n, samples);
+    }
+    else
+    {
+        S_HeldRun(sc, pos, n, samples);
+    }
+    const int scale = full ? S_FULLBAND_SCALE : 1;
+    for (int i = 0; i < n; i++)
+    {
+        out[i] = static_cast<float>(samples[i] * scale);
+    }
+    return n;
+}
+
+} // namespace
+
 void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
 {
     const int         n  = frame;
@@ -496,29 +525,19 @@ void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
         v.ended = true;
         return;
     }
-    const int  length = sc->length;
-    const int  loop   = sc->loopstart;
-    const bool wide   = sc->width == 2;
-    // The band-limited copy (vr_snd_fullband: the voices not low-passed by Quake), when it was resampled.
-    const short* full   = fullBand ? fullBandData(sc) : nullptr;
-    const auto   sample = [&](int i) -> float
-    {
-        if (full)
-        {
-            return static_cast<float>(full[i] * S_FULLBAND_SCALE);
-        }
-        return wide ? static_cast<float>(reinterpret_cast<const short*>(sc->data)[i])
-                    : static_cast<float>(static_cast<signed char>(sc->data[i])) * 256.f;
-    };
+    const int length = sc->length;
+    const int loop   = sc->loopstart < length ? sc->loopstart : -1;
+    // Band-limited (vr_snd_fullband: the voices not low-passed by Quake), when it isn't at the mix's rate.
+    const bool   full     = fullBand && sc->step != 0;
     const double integral = za::floor(v.pos);
     if (step0 == 1.f && step1 == 1.f && v.pos == integral)
     {
         int p = static_cast<int>(v.pos);
-        for (int i = 0; i < n; i++)
+        for (int i = 0; i < n;)
         {
             if (p >= length)
             {
-                if (loop < 0 || loop >= length)
+                if (loop < 0)
                 {
                     za::fill(out + i, out + n, 0.f);
                     v.ended = true;
@@ -527,17 +546,25 @@ void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
                 }
                 p = loop;
             }
-            out[i] = sample(p++);
+            const int run = readRun(sc, full, p, n - i, out + i);
+            p += run;
+            i += run;
         }
         v.pos = p;
         return;
     }
-    double pos = v.pos;
+    vrsndfull_t reader;
+    if (full)
+    {
+        VR_SndFullBegin(&reader, sc);
+    }
+    const float fastest = za::max(step0, step1);
+    double      pos     = v.pos;
     for (int i = 0; i < n; i++)
     {
         if (pos >= length)
         {
-            if (loop < 0 || loop >= length)
+            if (loop < 0)
             {
                 za::fill(out + i, out + n, 0.f);
                 v.ended = true;
@@ -548,15 +575,15 @@ void Mixer::read(Voice& v, float* out, float step0, float step1, bool fullBand)
         }
         if (full) // (band-limited: read so, not linearly, or its highs' images come back)
         {
-            out[i] = fullBandAt(full, length, loop, pos) * S_FULLBAND_SCALE;
+            out[i] = VR_SndFullAt(&reader, pos, static_cast<int>(static_cast<float>(n - i) * fastest)) * S_FULLBAND_SCALE;
         }
         else
         {
             const int   i0   = static_cast<int>(pos);
             const float frac = static_cast<float>(pos - i0);
             const int   i1   = i0 + 1 < length ? i0 + 1 : (loop >= 0 ? loop : i0);
-            const float s0   = sample(i0);
-            out[i]           = s0 + (sample(i1) - s0) * frac;
+            const float s0   = static_cast<float>(S_HeldAt(sc, i0));
+            out[i]           = s0 + (static_cast<float>(S_HeldAt(sc, i1)) - s0) * frac;
         }
         pos += step0 + (step1 - step0) * (static_cast<float>(i) / static_cast<float>(n));
     }
@@ -780,7 +807,6 @@ namespace detail
 jobs::Site audioSources{"audio sources"};
 jobs::Site audioLanes{"audio lanes"};
 jobs::Site audioTaps{"audio band-limit taps"};
-jobs::Site audioBandlimit{"audio band-limit"};
 } // namespace detail
 
 Mixer::Times Mixer::takeTimes()
@@ -1170,11 +1196,6 @@ void renderVoices(Mixer&                           m,
     }
 }
 
-const short* fullBandData(const sfxcache_t* sc)
-{
-    return sc->fullband != 0 ? reinterpret_cast<const short*>(sc->data + sc->fullband) : nullptr;
-}
-
 void AntiAlias::reset()
 {
     za::fill(histL, 0.f);
@@ -1375,11 +1396,6 @@ void HalfBand::interpolate(const float* in, float* out, int n)
 
 // ----------------------------------------------------------------------------
 // The game's mixer
-
-namespace detail
-{
-BandLimitStats bandLimitStats; // (vr_audio_internal.hpp)
-} // namespace detail
 
 namespace detail
 {
@@ -2489,6 +2505,10 @@ extern "C" void VR_SndStarted(channel_t* ch)
         ch->leftvol       = static_cast<int>(static_cast<float>(ch->leftvol) * boost); // (spatialized already)
         ch->rightvol      = static_cast<int>(static_cast<float>(ch->rightvol) * boost);
     }
+    if (ch->sfx && physsound::isWallKick(ch->sfx->name))
+    {
+        impacts::soundedAt(glm::vec3{ch->origin[0], ch->origin[1], ch->origin[2]});
+    }
     // Debug > Tests > Log Sounds, "Heard Too" (vr_debug_sound_log 3): each sound this client starts and hears, its own
     // (grass, fires, footsteps: never the server's) with the server's: what plays where, how loud at the ear.
     if (ch->sfx && vr_debug_sound_log.value >= 3.f)
@@ -3500,14 +3520,14 @@ void shadowRender(Shadow& sh, int count)
             s.done = true;
             continue;
         }
-        const bool   wide     = sc->width == 2;
-        const bool   uncapped = wide || ch->master_vol > 255; // (louder than full: SND_LOUD, as SND_PaintChannelFrom8)
-        const short* full     = fullBand == 2 ? fullBandData(sc) : nullptr; // (as SND_PaintChannelFull)
+        const bool uncapped = sc->width == 2 ||
+                              ch->master_vol > 255;           // (louder than full: SND_LOUD, as SND_PaintChannelFrom8)
+        const bool full     = fullBand == 2 && sc->step != 0; // (as SND_PaintChannelFull)
         const float lv = static_cast<float>(uncapped ? ch->leftvol : za::min(ch->leftvol, S_CHAN8CAP(ch))) * sfxvolume.value;
         const float rv   = static_cast<float>(uncapped ? ch->rightvol : za::min(ch->rightvol, S_CHAN8CAP(ch))) *
                            sfxvolume.value;
         const int   loop = sc->loopstart >= 0 && sc->loopstart < sc->length ? sc->loopstart : -1;
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < count;)
         {
             if (s.pos >= sc->length)
             {
@@ -3518,12 +3538,14 @@ void shadowRender(Shadow& sh, int count)
                 }
                 s.pos = loop;
             }
-            const float data = full   ? static_cast<float>(full[s.pos] * S_FULLBAND_SCALE)
-                               : wide ? static_cast<float>(reinterpret_cast<const short*>(sc->data)[s.pos])
-                                      : static_cast<float>(static_cast<signed char>(sc->data[s.pos])) * 256.f;
-            out[i].left += static_cast<int>(data * lv);
-            out[i].right += static_cast<int>(data * rv);
-            s.pos++;
+            float     data[512];
+            const int run = readRun(sc, full, s.pos, za::min(count - i, 512), data);
+            for (int k = 0; k < run; k++, i++)
+            {
+                out[i].left += static_cast<int>(data[k] * lv);
+                out[i].right += static_cast<int>(data[k] * rv);
+            }
+            s.pos += run;
         }
     }
 

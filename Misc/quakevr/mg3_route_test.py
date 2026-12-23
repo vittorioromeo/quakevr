@@ -13,7 +13,7 @@
 
   python mg3_route_test.py write <leg>          writes the private step scripts quakevr/mg3route<N>.cfg (git-ignored)
   python mg3_route_test.py check <leg> <log>    checks a run's console log (PASS/FAIL lines and a total)
-  python mg3_route_test.py lang                 the language gate covers every identifier MG3's VR QC uses
+  python mg3_route_test.py lang                 the language gate covers every identifier MG3's game code uses
 
 mg3_route_test.sh runs them. The game side: QC vr_mg_hub_test.qc's route driver (vr_mg_route_stage: each new map's
 or loaded save's first frame runs mg3route<stage>.cfg once; its presser leaves intermissions and respawns the dead
@@ -283,16 +283,18 @@ def total(passes, fails):
 
 
 def lang():
-    """Every $identifier MG3's VR QC prints is in the language gate (Quake/vr/vr_loc_mg3.inc)."""
+    """Every $identifier MG3's game code prints is in the language gate (Quake/vr/vr_loc_mg3.inc)."""
     import glob
+    game = os.path.join(ROOT, "Quake", "game")
+    texts = dict(re.findall(r'^\s*\{(\d+), "(\$[A-Za-z0-9_]+)', open(os.path.join(game, "game_defs.cpp"), encoding="latin1").read(), re.M))
     used = set()
-    for p in glob.glob(os.path.join(ROOT, "QC", "vr_mg3*.qc")):
-        used |= set(re.findall(r'"(\$[A-Za-z0-9_]+)', open(p, encoding="latin1").read()))
+    for p in glob.glob(os.path.join(game, "vr_mg3*.cpp")):  # (a string is its number there: `StrImm name {56923}`)
+        used |= {texts[n] for n in re.findall(r"\bStrImm\s+\w+\s*\{(\d+)\}", open(p, encoding="latin1").read()) if n in texts}
     gate = set(re.findall(r'"(\$[A-Za-z0-9_]+)"', open(os.path.join(ROOT, "Quake", "vr", "vr_loc_mg3.inc")).read()))
     missing = sorted(used - gate)
-    print("mg3route: %s the language gate covers the %d identifiers of MG3's VR QC (%d in the gate)%s" %
-          ("PASS" if not missing else "FAIL", len(used), len(gate), "" if not missing else ": missing " + " ".join(missing)))
-    return 1 if missing else 0
+    print("mg3route: %s the language gate covers the %d identifiers of MG3's game code (%d in the gate)%s" %
+          ("PASS" if used and not missing else "FAIL", len(used), len(gate), "" if not missing else ": missing " + " ".join(missing)))
+    return 1 if missing or not used else 0
 
 
 def main():

@@ -1,0 +1,11 @@
+# toolgun_lava: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The Toolgun's lava, poured high on a wall
+map vrtesthall
+start -400 -400 25 -90
+god
+notarget
+give "Toolgun" main
+cvar vr_geomod 1
+cvar vr_toolgun_tool 6
+cmd wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; vr_toolgun_menu
+hint Press Lava on the Toolgun's panel and close it (the middle mouse button; B or Y in a headset). Aim high on the wall ahead and hold the trigger: the stream falls with glowing blobs and embers. Clear Poured Liquids on the panel takes it away.

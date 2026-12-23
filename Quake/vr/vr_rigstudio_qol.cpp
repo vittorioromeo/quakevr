@@ -568,7 +568,7 @@ bool weaponsFor(int tk, int klass, int& code, int& code2)
     if (klass == agpose::Fists)
     {
         code = -1;
-        return true;
+        return toolgun::armed::listed(tk);
     }
     const bool pair  = klass == agpose::TwoGuns || klass == agpose::TwoMelee;
     const auto gives = [&](int c) { return pair ? pairMakes(tk, klass, c) : classOfCode(tk, c) == klass; };
@@ -710,7 +710,7 @@ void spawnGrid(int klass)
 }
 
 // The pose the grid (and a scan) holds its humanoids in, for class `klass` as QC tells it: -1 none (the aim, or carried).
-[[nodiscard]] glm::vec3 gridHold(int klass)
+[[nodiscard]] glm::vec3 gridHold(int kind, int klass)
 {
     const glm::vec3 none{st.aim.on ? static_cast<float>(agpose::Aim) : -1.f, 0.f, 0.f};
     if (q.holdPose < 0 || q.holdPose == agpose::Dazzle)
@@ -718,7 +718,7 @@ void spawnGrid(int klass)
         return none;
     }
     int       poses[agpose::NumPoses];
-    const int np = agpose::posesOf(klass, poses, agpose::NumPoses);
+    const int np = agpose::posesOf(kind, klass, poses, agpose::NumPoses);
     for (int i = 0; i < np; i++)
     {
         if (poses[i] == q.holdPose)
@@ -1841,7 +1841,7 @@ void scanTick()
         }
         if (q.gridClass == klass && (fresh == q.gridCount || ++q.scanWait > 240))
         {
-            q.scanNp    = agpose::posesOf(klass, q.scanPoses, agpose::NumPoses);
+            q.scanNp    = agpose::posesOf(-1, klass, q.scanPoses, agpose::NumPoses);
             q.scanPoseI = 0;
             q.scanPhase = 0;
             q.scanWait  = 0;
@@ -1964,7 +1964,7 @@ bool equip(int tk, int klass)
 {
     int c1 = 0, c2 = 0;
     toolgun::armed::refresh();
-    if (tk < 0 || tk >= toolgun::armed::kindCount())
+    if (!toolgun::armed::listed(tk))
     {
         say("the subject is not an armed humanoid (Subject menu)");
         return false;
@@ -2032,7 +2032,7 @@ void stepKind(int dir)
 void stepKey(int dir)
 {
     int       poses[agpose::NumPoses];
-    const int np = agpose::posesOf(st.pdClass, poses, agpose::NumPoses);
+    const int np = agpose::posesOf(st.pdKind, st.pdClass, poses, agpose::NumPoses);
     struct K
     {
         int pose, phase;
@@ -4288,7 +4288,7 @@ void qolPickClass(int klass)
 void qolPickKind(int kind)
 {
     st.pdKind = kind;
-    if (subjectTk() >= 0 && kind < toolgun::armed::kindCount())
+    if (subjectTk() >= 0 && toolgun::armed::listed(kind))
     {
         int c1 = 0, c2 = 0;
         (void)equip(kind, weaponsFor(kind, st.pdClass, c1, c2) ? st.pdClass : agpose::Gun);
@@ -4781,7 +4781,7 @@ bool qolHold(int ent, int kind, int klass, glm::vec3& out)
         {
             q.g[i].kind  = kind;
             q.g[i].klass = klass;
-            out          = gridHold(klass);
+            out          = gridHold(kind, klass);
             return true;
         }
     }

@@ -1,10 +1,12 @@
 # mp_obsidian: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". oldtests (ROUND28): start_obsidian in coop, the host's half (a second player's view: a friend connected, or mp_geomodobsidian).
-title Coop: the wall between start's water and lava, a bot beside you
+title Co-op: the wall between the start map's water and lava
+campaign id1
 mp coop
 map start
-start 818 857 -32 129
+start 818 772 -40 117
 god
 cvar vr_geomod 1
 give "Rocket Launcher" main
 cmd give r 100
-bot passive -64 0 "Shotgun"
+cvar vr_scenario_hint_time 30
+hint Host a game first, press Test there and fire at the wall ahead: dark obsidian fills the hole where the water meets the lava. Then join from the other game (noclip in its console gets here fast): the guest sees the same plug, and it stops you both.

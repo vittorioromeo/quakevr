@@ -1,0 +1,7 @@
+# vrstart_panel_body: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The hub's hut: the Body and Immersion panel
+map vrstart
+start -198 -96 152 270
+god
+notarget
+hint The Body and Immersion panel is ahead. Read its rows from here, then point the laser at one and pull the trigger to change it.

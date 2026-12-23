@@ -1,10 +1,13 @@
-# flat_trailer_tools: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". trailerflat: e1m1's start in
-# god mode with the rocket launcher, for the flat-screen trailer's tools (TRAILER.md, "A flat-screen trailer"): Log
-# Highlights' flash, the Y key's mark, the random look in third person.
-title Flat-screen: the trailer's tools (highlights, Mark This Moment, Randomize)
+# flat_trailer_tools: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A grunt to kill and the Recording page open: Log Highlights' flash and the Y key's mark (TRAILER.md, "A flat-screen trailer").
+title Flat-screen: Log Highlights and Mark This Moment
 map e1m1
 god
 notarget
-give "Rocket Launcher" main
-cmd give r 50
-hint Play with -flatscreenmode. Turn on Log Highlights (Graphics > Recording): one white flash over the window and a beep. Press Y after a kill: nothing on screen. Press F10 (third person) and type vr_appearance_random in the console a few times: a new body, gloves, colours and voice each time.
+give "Shotgun" main
+cmd give s 50
+cvar vr_agrunt_repl 0
+spawn "Grunt" 200 0
+cvar vr_menu_other_mode 0
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Recording
+hint Play with -flatscreenmode. In the menu, under Highlight Markers, turn on Log Highlights: one white flash and a beep. Close the menu, kill the grunt ahead and press Y: nothing shows on the picture. Turn the log off again.

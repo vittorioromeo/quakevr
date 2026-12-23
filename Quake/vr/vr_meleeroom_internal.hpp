@@ -28,6 +28,20 @@ inline constexpr int      mostCodes = 128; // (the weapon codes asked: 1..127, a
     return armed::kindCount();
 }
 
+// The kind after `k` that is offered (wrapping; its own when it is the only one). Never none: the grunt always is.
+[[nodiscard]] inline int nextKind(int k)
+{
+    const int n = kindCount();
+    for (int i = 1; i <= n; i++)
+    {
+        if (armed::listed((k + i) % n))
+        {
+            return (k + i) % n;
+        }
+    }
+    return 0;
+}
+
 // `code` made one `kind` may hold in the room (else its fists).
 [[nodiscard]] inline int validWeapon(int kind, int code)
 {

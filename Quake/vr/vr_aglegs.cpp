@@ -61,7 +61,7 @@ constexpr int   numLegBones = 6; // thigh, shin, foot; the right's then the left
 
 // The kneel at its lowest (the take's weight 1), for a right hand's reach (the left knee down; mirrored for a left's).
 // Places are shares of its hips' height over its soles (rest): the same on any kind.
-constexpr float pelvisDrop    = 0.38f; // the pelvis lowered so far (not sitting on its heel)
+constexpr float pelvisDrop = 0.38f; // the pelvis lowered so far (not sitting on its heel); a short thigh's further, its knee on the floor
 constexpr float pelvisForward = 0.1f;  // ... and moved forward
 constexpr float pelvisPitch   = 12.f;  // degrees forward
 constexpr float pelvisYaw     = 12.f;  // degrees: the kneeling hip back
@@ -318,7 +318,10 @@ void pose(const Model& m, Ent& st, const aglegs::Take& take, float dt, const glm
     const agpose::Key k      = legKey(st.kind, mirror);
     const float       hh     = m.hipH;
     // The pelvis: down, forward and turned about its pivot (rest -> now), at its lowest; eased by the weight.
-    const glm::vec3 off1     = glm::vec3{pelvisForward * hh, 0.f, -pelvisDrop * hh} + k.v[agpose::LegPelvis];
+    // (the ogre's thighs are short: down till its knee is on the ground)
+    const float     toKnee   = hh * (1.f - kneelGround) - m.side[kneel].L1;
+    const float     drop     = st.kind == agpose::ogre ? za::max(pelvisDrop * hh, toKnee) : pelvisDrop * hh;
+    const glm::vec3 off1     = glm::vec3{pelvisForward * hh, 0.f, -drop} + k.v[agpose::LegPelvis];
     const glm::vec3 turn1    = glm::vec3{pelvisYaw * my, pelvisPitch, pelvisRoll * my} + k.v[agpose::LegPelvisTurn];
     const glm::quat q1       = turnQuat(turn1);
     const auto      pelvisAt = [&](float x)
@@ -911,7 +914,7 @@ void info_f()
         Con_Printf(
             "aglegs %s: %d frames posed, planted foot drift %.3f, legs under the floor %.2f, pelvis drop %.1f, "
             "kneeling knee over the floor %.1f, a vertex off its leg %.1f (%d)\n",
-            k == 0 ? "grunt" : "enforcer",
+            agpose::kindName(k),
             s.frames,
             static_cast<double>(s.drift),
             static_cast<double>(s.under),

@@ -1,0 +1,8 @@
+# mp_net_foundry: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op at the foundry: lava and a Grappling Gun
+mp coop
+map vrropesdemo
+start 40 -112 26 90
+god
+notarget
+spawn "Grappling Gun" 60 40

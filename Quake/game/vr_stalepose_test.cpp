@@ -374,7 +374,8 @@ void VR_SPT_Frame ()
 		// cvar_set("vr_agrunt_disarm", "1");
 		bi::cvar_set (qstr::vr_agrunt_disarm, qstr::n1);
 		// vr_spt_k = 0;
-		G->vr_spt_k = 0.0f;
+		// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
+		G->vr_spt_k = G->vr_spt_kind > 3.0f ? G->vr_spt_kind : 0.0f;
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;

@@ -1,0 +1,5 @@
+# hub_island: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The hub, from its pier
+map vrstart
+god
+notarget

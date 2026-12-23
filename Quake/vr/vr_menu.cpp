@@ -1406,7 +1406,7 @@ za::Vector<Item> pageMonsterHitbox()
 // ----------------------------------------------------------------------------
 
 // (The pages: pages[] and their builders, vr_menu_table.inc.)
-static_assert(mgroups::paramCount == 38, "a Monster Groups page for each trigger and action (the rows above)");
+static_assert(mgroups::paramCount == 39, "a Monster Groups page for each trigger and action (the rows above)");
 // Options' sections' pages, in its order: with it, the rows Reset All resets besides the vr_* settings, and the
 // pages the wrappers (Turning Mode, Move Towards, the hands, the holsters) are synced on as they are built.
 const PageRef vrSettingsParts[] =
@@ -4180,6 +4180,10 @@ void resetThisPage()
     if (slotPage(PageRef::at(ui().page)))
     {
         slotPageReset(PageRef::at(ui().page));
+    }
+    if (PageRef::at(ui().page) == pageArmedGrips)
+    {
+        aggrip::resetShown(); // (its sliders show a grip: that grip's shipped default, not the sliders' own zeros)
     }
     menuPages.done[ui().page] = false;
 }

@@ -44,6 +44,7 @@
 #include "vr_physsound.hpp"
 #include "vr_reloadstudio.hpp"
 #include "vr_rigstudio.hpp"
+#include "vr_screenguess.hpp"
 #include "vr_seat.hpp"
 #include "vr_seat_ctx.hpp"
 #include "vr_testkit.hpp"
@@ -92,6 +93,8 @@ constexpr float       reach          = 8192.f;
 constexpr za::SizeT   undoKept       = 100;
 constexpr float       maxTexelSide   = 48.f; // Paint Lamps zoomed in: pixels a texel at most
 constexpr float       gridTexelSide  = 8.f;  // ... its grid drawn from here
+constexpr int         leastScreen    = 4;    // a screen's area: texels a side at least
+constexpr int         mostScreens    = 32;   // ... and how many to a texture
 
 // What a texture keeps, by the groups Copy and Paste choose from.
 enum Group : unsigned
@@ -105,9 +108,33 @@ enum Group : unsigned
 
 enum PaintTool : int
 {
-    ToolPaint = 0,
-    ToolErase = 1,
-    ToolFill  = 2, // a bright region
+    ToolPaint  = 0,
+    ToolErase  = 1,
+    ToolFill   = 2, // a bright region
+    ToolScreen = 3, // computer screens: rectangles drawn, moved, resized
+};
+
+// What the left button does to the screen picked.
+enum ScreenDrag : int
+{
+    DragNew   = 0,
+    DragMove  = 1,
+    DragEdges = 2,
+};
+enum Edge : unsigned
+{
+    EdgeLeft   = 1,
+    EdgeRight  = 2,
+    EdgeTop    = 4,
+    EdgeBottom = 8,
+};
+
+// A texture's computer screens: the lines of screens.txt that speak of its picture on this map.
+struct Screens
+{
+    int                   w{0}, h{0}; // (0: not on this map, nothing known)
+    unsigned long long    picture{0}; // (0: not worked out: no line names a picture)
+    geomodtex::ScreenLine own, any;   // its picture's alone; any picture's of its name and size
 };
 
 struct Settings
@@ -116,6 +143,7 @@ struct Settings
     geomodtex::Marks     marks{};
     za::Vector<za::U8>   paint; // (shootlights5: its painted lamps, paintW x paintH; empty: found from its texels)
     int                  paintW{0}, paintH{0};
+    Screens              screens;
     grass::TextureMark   grass{};
     ambmoss::TextureMoss moss{};
 };
@@ -130,7 +158,7 @@ struct Change
 struct Edit
 {
     unsigned           groups{0};
-    bool               mask{false}; // of the painted lamps alone (Paint Lamps' own Undo may take it)
+    bool               mask{false}; // of the painted lamps or the screens alone (the picture's own Undo may take it)
     char               what[32]{};
     za::Vector<Change> changes;
 };
@@ -210,6 +238,14 @@ struct Window
     const char*        inFront{nullptr}; // (shootlights6: the model before the texture under the crosshair; null: none)
     int                paintTool{ToolPaint};
     int                brush{1}; // the brush's radius in texels (1: one texel)
+    // screens: the areas shown (as kept, taken with the mask; while one is dragged or its corners slid, as they will be)
+    za::Vector<geomodtex::ScreenArea> screens;
+    geomodtex::ScreenArea             screenWas; // the one dragged, before
+    int                               screenPicked{-1}, screenDrag{DragNew};
+    unsigned                          screenEdges{0};
+    float                             dragX{0.f}, dragY{0.f};
+    bool screenOnly{false};  // they are this picture's alone (else any's of the name and size)
+    bool screenGuess{false}; // nobody has looked at them yet (screens.txt: guess)
 
     bool posed{false}; // (vr_texstudio over: the mouse kept on a texel of the picture, for pictures)
     int  poseX{0}, poseY{0};
@@ -237,7 +273,11 @@ struct Window
     float              wasX{0.f}, wasY{0.f}, wasTop{0.f}, wasScale{0.f}, wasViewX{0.f}, wasViewY{0.f};
     za::Vector<za::U8> maskFirst, maskBegan, maskStroke, foreseen;
     za::String         paintWas, fileBegan, fileStroke; // paintWas: his lamp_paint.txt, never touched
-    testkit::Tally     tally;
+    // (the screens' own test: screenTest)
+    bool                              screensTested{false};
+    za::String                        screensWas; // his screens.txt, never touched
+    za::Vector<geomodtex::ScreenArea> screensKept;
+    testkit::Tally                    tally;
 };
 Window win; // seat-shared: a developer's window over the local game
 
@@ -255,6 +295,11 @@ Window win; // seat-shared: a developer's window over the local game
     return -1;
 }
 
+[[nodiscard]] const qmodel_t* theMap()
+{
+    return cl.worldmodel;
+}
+
 void findTextures()
 {
     win.textures.clear();
@@ -262,7 +307,7 @@ void findTextures()
     {
         win.textures.pushBack(nullptr);
     }
-    const qmodel_t* m = cl.worldmodel;
+    const qmodel_t* m = theMap();
     for (int i = 0; m && i < m->numtextures; ++i)
     {
         const texture_t* tx = m->textures[i];
@@ -289,12 +334,49 @@ void findTextures()
     return out;
 }
 
-[[nodiscard]] Settings read(const char* name)
+[[nodiscard]] const za::U8* texelsOf(const texture_t* tx)
+{
+    return reinterpret_cast<const za::U8*>(tx + 1);
+}
+
+[[nodiscard]] bool isPicture(const texture_t* tx) // of a size that lamps and screens are kept for
+{
+    return tx && tx->width > 0 && tx->height > 0 && tx->width <= 1024 && tx->height <= 1024;
+}
+
+// `picture`: its number worked out whatever the lines say (an edit's; else only where a line names one).
+[[nodiscard]] Screens readScreens(const char* name, const bool picture)
+{
+    const texture_t* tx = textureAt(numberOf(name));
+    Screens          s;
+    if (!isPicture(tx))
+    {
+        return s;
+    }
+    s.w   = static_cast<int>(tx->width);
+    s.h   = static_cast<int>(tx->height);
+    s.any = geomodtex::screenLine(name, s.w, s.h, 0);
+    if (picture || geomodtex::screenPictures(name, s.w, s.h))
+    {
+        s.picture = geomodtex::pictureOf(s.w, s.h, texelsOf(tx));
+        s.own     = geomodtex::screenLine(name, s.w, s.h, s.picture);
+    }
+    return s;
+}
+
+[[nodiscard]] bool hasScreens(const char* name)
+{
+    const Screens s = readScreens(name, false);
+    return s.own.has || s.any.has;
+}
+
+[[nodiscard]] Settings read(const char* name, const bool picture = false)
 {
     char     own[nameSize];
     Settings s;
-    s.look  = textweaks::lookOf(name);
-    s.marks = geomodtex::marksOf(name);
+    s.screens = readScreens(name, picture);
+    s.look    = textweaks::lookOf(name);
+    s.marks   = geomodtex::marksOf(name);
     if (!geomodtex::paintOf(name, s.paintW, s.paintH, s.paint))
     {
         s.paint.clear();
@@ -331,6 +413,36 @@ void findTextures()
     return true;
 }
 
+[[nodiscard]] bool same(const za::Vector<geomodtex::ScreenArea>& a, const za::Vector<geomodtex::ScreenArea>& b)
+{
+    bool equal = a.size() == b.size();
+    for (za::SizeT i = 0; equal && i < a.size(); ++i)
+    {
+        equal = a[i] == b[i];
+    }
+    return equal;
+}
+
+[[nodiscard]] bool same(const geomodtex::ScreenLine& a, const geomodtex::ScreenLine& b)
+{
+    return a.has == b.has && a.guess == b.guess && same(a.areas, b.areas);
+}
+
+[[nodiscard]] bool same(const Screens& a, const Screens& b)
+{
+    return same(a.own, b.own) && same(a.any, b.any);
+}
+
+// Nothing set, for the same picture.
+[[nodiscard]] Settings asMade(const Settings& s)
+{
+    Settings none;
+    none.screens.w       = s.screens.w;
+    none.screens.h       = s.screens.h;
+    none.screens.picture = s.screens.picture;
+    return none;
+}
+
 [[nodiscard]] bool same(const grass::TextureMark& a, const grass::TextureMark& b)
 {
     return a.kind == b.kind && a.band == b.band && a.low == b.low && a.density == b.density && a.height == b.height;
@@ -344,8 +456,30 @@ void findTextures()
 [[nodiscard]] bool same(const Settings& a, const Settings& b, const unsigned groups)
 {
     return (!(groups & GroupLook) || textweaks::same(a.look, b.look)) &&
-           (!(groups & GroupDestruction) || (same(a.marks, b.marks) && samePaint(a, b))) &&
+           (!(groups & GroupDestruction) || (same(a.marks, b.marks) && samePaint(a, b) && same(a.screens, b.screens))) &&
            (!(groups & GroupGrass) || same(a.grass, b.grass)) && (!(groups & GroupMoss) || same(a.moss, b.moss));
+}
+
+// The lines of `s` in screens.txt, for the picture they were read of (another map may show another by now).
+[[nodiscard]] bool writeScreens(const char* name, const Screens& s)
+{
+    bool       ok   = true;
+    const auto line = [&](const unsigned long long picture, const geomodtex::ScreenLine& to)
+    {
+        if (!same(geomodtex::screenLine(name, s.w, s.h, picture), to))
+        {
+            ok = geomodtex::setScreenLine(name, s.w, s.h, picture, to) && ok;
+        }
+    };
+    if (s.w > 0)
+    {
+        line(0, s.any);
+        if (s.picture)
+        {
+            line(s.picture, s.own);
+        }
+    }
+    return ok;
 }
 
 // `s`'s groups kept for `name`: only what differs is written (a marks file written regrows what it marks).
@@ -366,6 +500,10 @@ void write(const char* name, const Settings& s, const unsigned groups)
     if ((groups & GroupDestruction) && !samePaint(now, s))
     {
         ok = geomodtex::setPaint(name, s.paintW, s.paintH, s.paint) && ok;
+    }
+    if (groups & GroupDestruction)
+    {
+        ok = writeScreens(name, s.screens) && ok;
     }
     if ((groups & GroupGrass) && !same(now.grass, s.grass))
     {
@@ -397,7 +535,7 @@ void begin(const unsigned groups)
     {
         Change c;
         q_strlcpy(c.name, name, sizeof(c.name));
-        c.before = c.after = read(name);
+        c.before = c.after = read(name, (groups & GroupDestruction) != 0);
         win.edit.changes.pushBack(c);
     };
     add(win.name);
@@ -443,7 +581,7 @@ void end(const char* what)
     bool changed = false;
     for (Change& c : win.edit.changes)
     {
-        c.after = read(c.name); // (as kept: clamped)
+        c.after = read(c.name, (win.edit.groups & GroupDestruction) != 0); // (as kept: clamped)
         changed = changed || !same(c.before, c.after, win.edit.groups);
     }
     if (changed)
@@ -1079,6 +1217,193 @@ void keepMask(const char* what, const za::Vector<za::U8>& mask, const int W, con
     end(what);
 }
 
+// ---- Screens: a texture's computer screens (screens.txt), rectangles over the same picture ----------------------------
+
+// The shown texture's screens as kept.
+void takeScreens(const texture_t* tx)
+{
+    const Screens                s    = readScreens(win.name, false);
+    const geomodtex::ScreenLine& line = s.own.has ? s.own : s.any;
+    win.screenOnly                    = line.has ? s.own.has : win.screenOnly;
+    win.screenGuess                   = line.guess;
+    if (!geomodtex::screensOf(win.name, s.w, s.h, texelsOf(tx), win.screens))
+    {
+        win.screens.clear();
+    }
+    if (win.screenPicked >= static_cast<int>(win.screens.size()))
+    {
+        win.screenPicked = -1;
+    }
+}
+
+// `areas` kept as the shown texture's screens (and those of its family's textures of its size): one step of Undo.
+void keepScreens(const char* what, const za::Vector<geomodtex::ScreenArea>& areas)
+{
+    const Screens shown = readScreens(win.name, false);
+    begin(GroupDestruction);
+    win.edit.mask = true;
+    apply([&](Settings& s)
+    {
+        if (s.screens.w == shown.w && s.screens.h == shown.h)
+        {
+            geomodtex::ScreenLine& line = win.screenOnly ? s.screens.own : s.screens.any;
+            line.areas                  = areas;
+            line.guess                  = false;
+            line.has = !areas.empty() || (win.screenOnly && s.screens.any.has); // (none, whatever any's)
+        }
+    });
+    end(what);
+    win.paintGen = 0xffffffffu; // (shown again as kept)
+}
+
+// What is marked made this picture's alone, or any's of its name and size.
+void screensFor(const bool only)
+{
+    win.screenOnly = only;
+    begin(GroupDestruction);
+    win.edit.mask = true;
+    apply([&](Settings& s)
+    {
+        geomodtex::ScreenLine& from = only ? s.screens.any : s.screens.own;
+        geomodtex::ScreenLine& to   = only ? s.screens.own : s.screens.any;
+        if (from.guess || !from.areas.empty())
+        {
+            to = from;
+        }
+        from = {};
+    });
+    end(only ? "This Picture Only" : "Any Picture");
+}
+
+// The screen at fx, fy (texels), the picked one first; `edges`: those of its edges held there. -1 none.
+[[nodiscard]] int screenUnder(const float fx, const float fy, unsigned& edges)
+{
+    const auto on = [&](const int i)
+    {
+        const geomodtex::ScreenArea& a  = win.screens[static_cast<za::SizeT>(i)];
+        const float                  x0 = static_cast<float>(a.x0), x1 = static_cast<float>(a.x1);
+        const float                  y0 = static_cast<float>(a.y0), y1 = static_cast<float>(a.y1);
+        const float                  hold = za::min(7.f / win.view.px, za::min(x1 - x0, y1 - y0) * 0.25f);
+        if (fx < x0 - hold || fx > x1 + hold || fy < y0 - hold || fy > y1 + hold)
+        {
+            return false;
+        }
+        edges = (fx < x0 + hold ? EdgeLeft : 0u) | (fx > x1 - hold ? EdgeRight : 0u) | (fy < y0 + hold ? EdgeTop : 0u) |
+                (fy > y1 - hold ? EdgeBottom : 0u);
+        return true;
+    };
+    edges = 0;
+    if (win.screenPicked >= 0 && on(win.screenPicked))
+    {
+        return win.screenPicked;
+    }
+    for (int i = 0; i < static_cast<int>(win.screens.size()); ++i)
+    {
+        if (on(i))
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// The picked screen as the mouse at fx, fy has it, in a W x H texture.
+void dragScreen(const float fx, const float fy, const int W, const int H)
+{
+    geomodtex::ScreenArea        a   = win.screenWas;
+    const geomodtex::ScreenArea& was = win.screenWas;
+    const int dx = static_cast<int>(roundf(fx - win.dragX)), dy = static_cast<int>(roundf(fy - win.dragY));
+    if (win.screenDrag == DragNew)
+    {
+        const int mx = za::clamp(static_cast<int>(floorf(fx)), 0, W - 1),
+                  my = za::clamp(static_cast<int>(floorf(fy)), 0, H - 1);
+        a.x0         = za::min(was.x0, mx);
+        a.x1         = za::max(was.x0, mx) + 1;
+        a.y0         = za::min(was.y0, my);
+        a.y1         = za::max(was.y0, my) + 1;
+    }
+    else if (win.screenDrag == DragMove)
+    {
+        const int x = za::clamp(dx, -was.x0, W - was.x1), y = za::clamp(dy, -was.y0, H - was.y1);
+        a.x0 += x;
+        a.x1 += x;
+        a.y0 += y;
+        a.y1 += y;
+    }
+    else
+    {
+        a.x0 = win.screenEdges & EdgeLeft ? za::clamp(was.x0 + dx, 0, was.x1 - leastScreen) : a.x0;
+        a.x1 = win.screenEdges & EdgeRight ? za::clamp(was.x1 + dx, was.x0 + leastScreen, W) : a.x1;
+        a.y0 = win.screenEdges & EdgeTop ? za::clamp(was.y0 + dy, 0, was.y1 - leastScreen) : a.y0;
+        a.y1 = win.screenEdges & EdgeBottom ? za::clamp(was.y1 + dy, was.y0 + leastScreen, H) : a.y1;
+    }
+    a.corner                                              = za::min(a.corner, za::min(a.x1 - a.x0, a.y1 - a.y0) / 2);
+    win.screens[static_cast<za::SizeT>(win.screenPicked)] = a;
+}
+
+// The left button over the picture: on a screen it moves it, on its edge resizes it, elsewhere draws a new one.
+void screenMouse(const bool over, const float fx, const float fy, const int W, const int H)
+{
+    unsigned  edges = win.screenEdges;
+    const int under = win.stroking ? win.screenPicked : (over ? screenUnder(fx, fy, edges) : -1);
+    if (under >= 0 && !(win.stroking && win.screenDrag == DragNew))
+    {
+        const bool across = (edges & (EdgeLeft | EdgeRight)) != 0, down = (edges & (EdgeTop | EdgeBottom)) != 0;
+        const bool falls = (edges & EdgeLeft) != 0 == ((edges & EdgeTop) != 0); // (top left, bottom right)
+        ImGui::SetMouseCursor(
+            across && down
+                ? (falls ? ImGuiMouseCursor_ResizeNWSE : ImGuiMouseCursor_ResizeNESW)
+                : (across ? ImGuiMouseCursor_ResizeEW : (down ? ImGuiMouseCursor_ResizeNS : ImGuiMouseCursor_ResizeAll)));
+    }
+    if (over && !win.panning && !win.stroking && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+    {
+        const int x = static_cast<int>(floorf(fx)), y = static_cast<int>(floorf(fy));
+        win.screenPicked = under;
+        if (under < 0 && (x < 0 || y < 0 || x >= W || y >= H || win.screens.size() >= mostScreens))
+        {
+            return; // (beside the texture)
+        }
+        if (under < 0)
+        {
+            win.screens.pushBack(geomodtex::ScreenArea{x, y, x + 1, y + 1, 0});
+            win.screenPicked = static_cast<int>(win.screens.size()) - 1;
+        }
+        win.screenDrag  = under < 0 ? DragNew : (edges ? DragEdges : DragMove);
+        win.screenEdges = edges;
+        win.screenWas   = win.screens[static_cast<za::SizeT>(win.screenPicked)];
+        win.dragX       = fx;
+        win.dragY       = fy;
+        win.stroking    = true;
+    }
+    else if (win.stroking)
+    {
+        dragScreen(fx, fy, W, H);
+    }
+    if (win.stroking && !ImGui::IsMouseDown(ImGuiMouseButton_Left))
+    {
+        endStroke();
+    }
+}
+
+// The screen dragged is let go: kept if it is another; a click that drew nothing to speak of picks none.
+void endScreenDrag()
+{
+    constexpr const char*       did[]  = {"Draw Screen", "Move Screen", "Resize Screen"};
+    const bool                  drawn  = win.screenDrag == DragNew;
+    const geomodtex::ScreenArea a      = win.screens[static_cast<za::SizeT>(win.screenPicked)];
+    const bool                  enough = a.x1 - a.x0 >= leastScreen && a.y1 - a.y0 >= leastScreen;
+    if (drawn && !enough)
+    {
+        win.screens.popBack();
+        win.screenPicked = -1;
+    }
+    else if (drawn || !(a == win.screenWas))
+    {
+        const za::Vector<geomodtex::ScreenArea> areas = win.screens;
+        keepScreens(did[za::clamp(win.screenDrag, 0, 2)], areas);
+    }
+}
+
 // The stroke under way ends: kept, if it changed a texel.
 void endStroke()
 {
@@ -1088,6 +1413,11 @@ void endStroke()
     }
     constexpr const char* did[] = {"Paint Lamps", "Erase Lamps", "Fill Lamps"};
     win.stroking                = false;
+    if (win.paintTool == ToolScreen)
+    {
+        endScreenDrag();
+        return;
+    }
     if (win.strokeChanged)
     {
         const za::Vector<za::U8> mask = win.paintMask;
@@ -1131,7 +1461,7 @@ void maskTakeBack(const bool undo)
     {
         q_snprintf(win.said,
                    sizeof(win.said),
-                   "Not the mask's: %s of %s (%s up here)",
+                   "Not this picture's: %s of %s (%s up here)",
                    from.back().what,
                    from.back().changes[0].name,
                    undo ? "Undo" : "Redo");
@@ -1155,14 +1485,14 @@ void maskButton(const bool undo)
     const char* key = undo ? "Ctrl+Z" : "Ctrl+Y";
     if (from.empty() || maskStep(from))
     {
-        ImGui::SetTooltip(undo ? "The last change of this mask taken back: a stroke, a fill, From Found or Clear\n"
-                                 "(%s with the mouse over the picture)."
+        ImGui::SetTooltip(undo ? "The last change on this picture taken back: a stroke, a fill, a screen drawn, moved or\n"
+                                 "removed (%s with the mouse over the picture)."
                                : "... and made again (%s with the mouse over the picture).",
                           key);
     }
     else
     {
-        ImGui::SetTooltip("The latest change is not of this mask: %s of %s.\nThe %s at the top of the window takes it.",
+        ImGui::SetTooltip("The latest change is not of this picture: %s of %s.\nThe %s at the top of the window takes it.",
                           from.back().what,
                           from.back().changes[0].name,
                           undo ? "Undo" : "Redo");
@@ -1278,7 +1608,33 @@ void outlineTexels(ImDrawList* list, const Texels& t, const F& in, const ImU32 c
     }
 }
 
-// The picture in its view: its texels, its lamps in green, a grid when they are large, and what a click would change.
+// The screens over the picture, their exact texels: orange, the picked one lighter with its corners marked.
+void drawScreens(ImDrawList* list, const Texels& shown)
+{
+    const float thick = win.view.px >= gridTexelSide ? 2.f : 1.f;
+    for (int i = 0; i < static_cast<int>(win.screens.size()); ++i)
+    {
+        const geomodtex::ScreenArea& a      = win.screens[static_cast<za::SizeT>(i)];
+        const bool                   picked = i == win.screenPicked && win.paintTool == ToolScreen;
+        const ImU32                  line   = picked ? IM_COL32(255, 225, 120, 255) : IM_COL32(255, 150, 30, 255);
+        const auto                   in     = [&](const int x, const int y) { return a.covers(x, y); };
+        if (win.paintTool == ToolScreen)
+        {
+            fillTexels(list, shown, in, picked ? IM_COL32(255, 200, 80, 60) : IM_COL32(255, 150, 30, 45));
+        }
+        outlineTexels(list, shown, in, IM_COL32(0, 0, 0, 255), thick + 2.f);
+        outlineTexels(list, shown, in, line, thick);
+        for (int k = 0; picked && k < 4; ++k)
+        {
+            const ImVec2 c = onScreen(static_cast<float>(k & 1 ? a.x1 : a.x0), static_cast<float>(k & 2 ? a.y1 : a.y0));
+            list->AddRectFilled(ImVec2{c.x - 4.f, c.y - 4.f}, ImVec2{c.x + 4.f, c.y + 4.f}, IM_COL32(0, 0, 0, 255));
+            list->AddRectFilled(ImVec2{c.x - 3.f, c.y - 3.f}, ImVec2{c.x + 3.f, c.y + 3.f}, line);
+        }
+    }
+}
+
+// The picture in its view: its texels, its lamps in green, its screens in orange, a grid when they are large, and what
+// a click would change.
 void drawMaskPicture(const texture_t* tx, const bool previewed)
 {
     const PaintView& v = win.view;
@@ -1316,6 +1672,7 @@ void drawMaskPicture(const texture_t* tx, const bool previewed)
             list->AddRectFilled(left, ImVec2{za::min(p1.x, b.x), left.y + 1.f}, IM_COL32(128, 128, 128, 90));
         }
     }
+    drawScreens(list, shown);
     list->PopClipRect();
     if (!previewed || win.preview.covered == 0)
     {
@@ -1410,10 +1767,15 @@ void paintMouse(const texture_t* tx, const bool over)
         endStroke(); // (the game's window left for another)
         return;
     }
-    const int mx     = static_cast<int>(floorf(v.x + (io.MousePos.x - v.left) / v.px));
-    const int my     = static_cast<int>(floorf(v.y + (io.MousePos.y - v.top) / v.px));
-    win.texelX       = mx;
-    win.texelY       = my;
+    const int mx = static_cast<int>(floorf(v.x + (io.MousePos.x - v.left) / v.px));
+    const int my = static_cast<int>(floorf(v.y + (io.MousePos.y - v.top) / v.px));
+    win.texelX   = mx;
+    win.texelY   = my;
+    if (win.paintTool == ToolScreen)
+    {
+        screenMouse(over, v.x + (io.MousePos.x - v.left) / v.px, v.y + (io.MousePos.y - v.top) / v.px, W, H);
+        return;
+    }
     const auto stamp = [&](const int x, const int y)
     {
         brushTexels(x,
@@ -1472,99 +1834,11 @@ void paintMouse(const texture_t* tx, const bool over)
     }
 }
 
-// shootlights5, masktool: its lamps painted by hand on a big picture of it (the left button: paint, erase or fill a
-// bright region), kept in lamp_paint.txt as a stroke ends. Painted, its lamps are those texels exactly. `keys`: Ctrl+Z
-// and Ctrl+Y are the mask's (the mouse was over the picture).
-void drawPaint(const texture_t* tx, const bool keys)
+// What is beside the picture with a lamp's tool in hand.
+void maskButtons(const texture_t* tx, const bool over)
 {
-    ImGui::SeparatorText("Paint Lamps");
-    if (win.toPaint)
-    {
-        ImGui::SetScrollHereY(0.15f);
-        win.toPaint = false;
-    }
-    if (!tx || tx->width == 0 || tx->height == 0 || tx->width > 1024 || tx->height > 1024)
-    {
-        ImGui::TextDisabled("(not on this map: nothing to paint on)");
-        return;
-    }
-    if (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z))
-    {
-        maskTakeBack(true);
-    }
-    if (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y))
-    {
-        maskTakeBack(false);
-    }
-    const int       W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
-    const za::SizeT n = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
-    PaintView&      v = win.view;
-    if (!win.stroking && (q_strcasecmp(win.paintFor, win.name) || win.paintGen != geomodtex::generation()))
-    {
-        if (q_strcasecmp(win.paintFor, win.name))
-        {
-            v.scale = 0.f; // (another texture: whole)
-        }
-        q_strlcpy(win.paintFor, win.name, sizeof(win.paintFor));
-        win.paintGen = geomodtex::generation();
-        shootlights::lampMask(tx, win.paintMask);
-        maskTouched();
-    }
-    if (win.paintMask.size() != n)
-    {
-        win.paintMask.assign(n, 0);
-        maskTouched();
-    }
-    (void)ImGui::RadioButton("Paint", &win.paintTool, ToolPaint);
-    noteSpot("paint_tool");
-    ImGui::SameLine();
-    (void)ImGui::RadioButton("Erase", &win.paintTool, ToolErase);
-    noteSpot("erase_tool");
-    ImGui::SameLine();
-    (void)ImGui::RadioButton("Fill Bright Region", &win.paintTool, ToolFill);
-    noteSpot("fill_tool");
-    tip("Paint and Erase: the left button held over the picture. Fill: a click marks the texels joined to it of about "
-        "its brightness (a lamp's lit panel).\n\nUnder the mouse: what a click would mark (cyan) or erase (magenta). The "
-        "wheel zooms to the mouse, the middle button held drags the picture.");
-
-    const float bar = ImGui::GetStyle().ScrollbarSize;
-    v.side          = za::clamp(floorf(ImGui::GetContentRegionAvail().x - bar - 140.f), 256.f, 512.f);
-    placeView(W, H);
-    ImGui::SetNextItemWidth(120.f);
-    (void)ImGui::SliderInt("Brush", &win.brush, 1, 4);
-    win.brush = za::clamp(win.brush, 1, 4);
-    ImGui::SameLine(0.f, 18.f);
-    maskButton(true);
-    ImGui::SameLine();
-    maskButton(false);
-
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    v.left          = at.x;
-    v.top           = at.y;
-    (void)ImGui::InvisibleButton("##paint_picture",
-                                 ImVec2{v.side, v.side},
-                                 ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonMiddle);
-    noteSpot("paint_image");
-    const bool over = ImGui::IsItemHovered();
-    paintMouse(tx, over);
-    const bool near = (over || win.stroking) && !win.panning && ImGui::IsMousePosValid();
-    if (near)
-    {
-        preview(tx, win.texelX, win.texelY);
-    }
-    win.overPaint = over;
-    win.previewed = near;
-    if (ImGui::IsItemVisible())
-    {
-        drawMaskPicture(tx, near);
-    }
-    viewBars(W, H, bar);
-    ImGui::SetCursorScreenPos(at);
-    ImGui::Dummy(ImVec2{v.side + 2.f + bar, v.side + 2.f + bar});
-
-    ImGui::SameLine();
-    ImGui::BeginGroup();
-    int texels = 0;
+    const int W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    int       texels = 0;
     for (const za::U8 m : win.paintMask)
     {
         texels += m ? 1 : 0;
@@ -1573,22 +1847,6 @@ void drawPaint(const texture_t* tx, const bool keys)
     const bool     painted = !now.paint.empty() && now.paintW == W && now.paintH == H;
     ImGui::TextDisabled("%s", painted ? "Painted" : "Found");
     ImGui::TextDisabled("%d texels", texels);
-    ImGui::TextDisabled("zoom x%.1f", v.px * static_cast<float>(za::max(W, H)) / v.side);
-    if (button("-", "zoom_out", "Zoom out (the wheel over the picture)."))
-    {
-        zoomView(W, H, 1.f / 1.5f, v.side * 0.5f, v.side * 0.5f);
-    }
-    ImGui::SameLine();
-    if (button("+", "zoom_in", "Zoom in (the wheel over the picture)."))
-    {
-        zoomView(W, H, 1.5f, v.side * 0.5f, v.side * 0.5f);
-    }
-    ImGui::SameLine();
-    if (button("Fit", "zoom_fit", "The whole texture."))
-    {
-        v.scale = 0.f;
-        placeView(W, H);
-    }
     if (button("From Found",
                "paint_found",
                "Its lamps as found from its texels (fullbrights, or its brightest texels), kept as painted: a start to "
@@ -1609,7 +1867,276 @@ void drawPaint(const texture_t* tx, const bool keys)
         ImGui::TextDisabled("texel %d %d", win.texelX, win.texelY);
         ImGui::TextDisabled("%s %d", win.paintTool == ToolErase ? "erases" : "marks", win.preview.changed);
     }
+}
+
+// The Screens tool's line over the picture: the picked screen's cut corners.
+void cornerRow()
+{
+    const bool picked = win.screenPicked >= 0;
+    int        cut    = picked ? win.screens[static_cast<za::SizeT>(win.screenPicked)].corner : 0;
+    int        most   = 1;
+    if (picked)
+    {
+        const geomodtex::ScreenArea& a = win.screens[static_cast<za::SizeT>(win.screenPicked)];
+        most                           = za::max(za::min(a.x1 - a.x0, a.y1 - a.y0) / 2, 1);
+    }
+    ImGui::BeginDisabled(!picked);
+    ImGui::SetNextItemWidth(120.f);
+    if (ImGui::SliderInt("Corner Cut", &cut, 0, most, "%d", ImGuiSliderFlags_AlwaysClamp) && picked)
+    {
+        win.screens[static_cast<za::SizeT>(win.screenPicked)].corner = cut; // (kept as the slider is let go)
+    }
+    ImGui::EndDisabled();
+    noteSpot("screen_corner");
+    if (ImGui::IsItemDeactivatedAfterEdit() && picked)
+    {
+        const za::Vector<geomodtex::ScreenArea> areas = win.screens;
+        keepScreens("Corner Cut", areas);
+    }
+    tip("The picked screen's corners cut off by this many texels, for a glass with round or cut corners.");
+}
+
+// ... and what is beside the picture.
+void screenButtons(const texture_t* tx, const bool over)
+{
+    const int  W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    const auto keep = [](const char* what, za::Vector<geomodtex::ScreenArea> areas) { keepScreens(what, areas); };
+    ImGui::TextDisabled(win.screens.empty() ? "No screen" : "%d screen%s",
+                        static_cast<int>(win.screens.size()),
+                        win.screens.size() == 1 ? "" : "s");
+    if (win.screenPicked >= 0)
+    {
+        const geomodtex::ScreenArea& a = win.screens[static_cast<za::SizeT>(win.screenPicked)];
+        ImGui::TextDisabled("%d x %d at %d, %d", a.x1 - a.x0, a.y1 - a.y0, a.x0, a.y0);
+    }
+    if (win.screenGuess)
+    {
+        ImGui::TextDisabled("Guessed, not looked");
+        ImGui::TextDisabled("at yet");
+        if (button("Looks Right", "screen_right", "The guess kept as it is shown."))
+        {
+            keep("Looks Right", win.screens);
+        }
+    }
+    ImGui::BeginDisabled(!win.screens.empty());
+    if (button("First Guess",
+               "screen_guess",
+               "The glass looked for inside its bezel: a start to move and resize. Not every screen is found."))
+    {
+        za::Vector<geomodtex::ScreenArea> found;
+        screenguess::find(W, H, texelsOf(tx), found);
+        if (found.empty())
+        {
+            q_strlcpy(win.said, "No screen found by itself: drag one over the picture", sizeof(win.said));
+        }
+        else
+        {
+            keep("First Guess", found);
+        }
+    }
+    ImGui::EndDisabled();
+    ImGui::BeginDisabled(win.screenPicked < 0);
+    const bool pressed = button("Remove", "screen_remove", "The picked screen removed (Delete with the mouse over the picture).");
+    ImGui::EndDisabled();
+    if (win.screenPicked >= 0 && !win.stroking && (pressed || (over && ImGui::IsKeyPressed(ImGuiKey_Delete, false))))
+    {
+        za::Vector<geomodtex::ScreenArea> left = win.screens;
+        left.erase(left.begin() + win.screenPicked);
+        win.screenPicked = -1;
+        keep("Remove Screen", left);
+    }
+    ImGui::BeginDisabled(win.screens.empty());
+    if (button("Remove All", "screen_clear", "No screen on this texture."))
+    {
+        win.screenPicked = -1;
+        keep("Remove Screens", {});
+    }
+    ImGui::EndDisabled();
+}
+
+// ... and under it: whose the screens are.
+void screenScope(const texture_t* tx)
+{
+    const bool moving = tx->name[0] == '+' || tx->name[0] == '-';
+    ImGui::TextUnformatted("These screens are for:");
+    if (ImGui::RadioButton("Any Picture of This Name and Size", !win.screenOnly) && win.screenOnly)
+    {
+        screensFor(false);
+    }
+    noteSpot("screen_any");
+    tip("Maps can hold different pictures under one name. Every one of this size gets these screens, but one that has its own.");
+    ImGui::BeginDisabled(moving && !win.screenOnly);
+    if (ImGui::RadioButton("This Picture Only", win.screenOnly) && !win.screenOnly)
+    {
+        screensFor(true);
+    }
+    ImGui::EndDisabled();
+    noteSpot("screen_only");
+    tip("Only the picture shown here: another map's texture of the same name keeps none of it.");
+    if (moving)
+    {
+        ImGui::TextDisabled("An animated texture: every frame of it has these screens.");
+    }
+    if (!win.screens.empty() && shootlights::lampsOf(tx) == 0)
+    {
+        ImGui::TextDisabled("Not in the game: a liquid, the sky or a map editor's texture never breaks.");
+    }
+}
+
+// What the tools do, in plain words, and what wins where a lamp and a screen meet.
+void paintHelp()
+{
+    if (win.paintTool == ToolScreen)
+    {
+        ImGui::TextWrapped(
+            "A screen cracks, all of it at one shot. Drag over the picture to draw one, from bezel to bezel; "
+            "drag it to move it, drag its edge to resize it.");
+    }
+    else
+    {
+        ImGui::TextWrapped("A lamp goes dark when it is shot, and its light with it.%s",
+                           win.screens.empty() ? "" : " Orange is a screen: it wins over a lamp under it.");
+    }
+}
+
+// shootlights5, masktool: its lamps painted by hand on a big picture of it (the left button: paint, erase or fill a
+// bright region), kept in lamp_paint.txt as a stroke ends. Painted, its lamps are those texels exactly. Its computer
+// screens drawn on the same picture (ToolScreen), kept in screens.txt. `keys`: Ctrl+Z and Ctrl+Y are the picture's (the
+// mouse was over it).
+void drawPaint(const texture_t* tx, const bool keys)
+{
+    ImGui::SeparatorText("Paint Lamps and Screens");
+    if (win.toPaint)
+    {
+        ImGui::SetScrollHereY(0.f); // (the whole picture in a low window)
+        win.toPaint = false;
+    }
+    if (!isPicture(tx))
+    {
+        ImGui::TextDisabled("(not on this map: nothing to paint on)");
+        return;
+    }
+    if (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z))
+    {
+        maskTakeBack(true);
+    }
+    if (keys && ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y))
+    {
+        maskTakeBack(false);
+    }
+    const int       W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    const za::SizeT n = static_cast<za::SizeT>(W) * static_cast<za::SizeT>(H);
+    PaintView&      v = win.view;
+    if (!win.stroking && (q_strcasecmp(win.paintFor, win.name) || win.paintGen != geomodtex::generation()))
+    {
+        if (q_strcasecmp(win.paintFor, win.name))
+        {
+            v.scale          = 0.f; // (another texture: whole)
+            win.screenPicked = -1;
+            win.screenOnly   = false;
+        }
+        q_strlcpy(win.paintFor, win.name, sizeof(win.paintFor));
+        win.paintGen = geomodtex::generation();
+        shootlights::lampMask(tx, win.paintMask);
+        maskTouched();
+        takeScreens(tx);
+    }
+    if (win.paintMask.size() != n)
+    {
+        win.paintMask.assign(n, 0);
+        maskTouched();
+    }
+    (void)ImGui::RadioButton("Paint", &win.paintTool, ToolPaint);
+    noteSpot("paint_tool");
+    ImGui::SameLine();
+    (void)ImGui::RadioButton("Erase", &win.paintTool, ToolErase);
+    noteSpot("erase_tool");
+    ImGui::SameLine();
+    (void)ImGui::RadioButton("Fill Bright Region", &win.paintTool, ToolFill);
+    noteSpot("fill_tool");
+    tip("Paint and Erase: the left button held over the picture. Fill: a click marks the texels joined to it of about "
+        "its brightness (a lamp's lit panel).\n\nUnder the mouse: what a click would mark (cyan) or erase (magenta). The "
+        "wheel zooms to the mouse, the middle button held drags the picture.");
+    ImGui::SameLine();
+    (void)ImGui::RadioButton("Screens", &win.paintTool, ToolScreen);
+    noteSpot("screen_tool");
+    tip("Its computer screens, each broken whole: glass off it, cracked and dark, sparks. On a button or a switch you press "
+        "none breaks. Kept in quakevr/data/screens.txt; the map in front of you has them at once.");
+    paintHelp();
+
+    const float bar = ImGui::GetStyle().ScrollbarSize;
+    v.side          = za::clamp(floorf(ImGui::GetContentRegionAvail().x - bar - 140.f), 256.f, 512.f);
+    placeView(W, H);
+    if (win.paintTool == ToolScreen)
+    {
+        cornerRow();
+    }
+    else
+    {
+        ImGui::SetNextItemWidth(120.f);
+        (void)ImGui::SliderInt("Brush", &win.brush, 1, 4);
+    }
+    win.brush = za::clamp(win.brush, 1, 4);
+    ImGui::SameLine(0.f, 18.f);
+    maskButton(true);
+    ImGui::SameLine();
+    maskButton(false);
+
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    v.left          = at.x;
+    v.top           = at.y;
+    (void)ImGui::InvisibleButton("##paint_picture",
+                                 ImVec2{v.side, v.side},
+                                 ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonMiddle);
+    noteSpot("paint_image");
+    const bool over = ImGui::IsItemHovered();
+    paintMouse(tx, over);
+    const bool near = (over || win.stroking) && !win.panning && ImGui::IsMousePosValid() && win.paintTool != ToolScreen;
+    if (near)
+    {
+        preview(tx, win.texelX, win.texelY);
+    }
+    win.overPaint = over;
+    win.previewed = near;
+    if (ImGui::IsItemVisible())
+    {
+        drawMaskPicture(tx, near);
+    }
+    viewBars(W, H, bar);
+    ImGui::SetCursorScreenPos(at);
+    ImGui::Dummy(ImVec2{v.side + 2.f + bar, v.side + 2.f + bar});
+
+    ImGui::SameLine();
+    ImGui::BeginGroup();
+    ImGui::TextDisabled("zoom x%.1f", v.px * static_cast<float>(za::max(W, H)) / v.side);
+    if (button("-", "zoom_out", "Zoom out (the wheel over the picture)."))
+    {
+        zoomView(W, H, 1.f / 1.5f, v.side * 0.5f, v.side * 0.5f);
+    }
+    ImGui::SameLine();
+    if (button("+", "zoom_in", "Zoom in (the wheel over the picture)."))
+    {
+        zoomView(W, H, 1.5f, v.side * 0.5f, v.side * 0.5f);
+    }
+    ImGui::SameLine();
+    if (button("Fit", "zoom_fit", "The whole texture."))
+    {
+        v.scale = 0.f;
+        placeView(W, H);
+    }
+    if (win.paintTool == ToolScreen)
+    {
+        screenButtons(tx, over);
+    }
+    else
+    {
+        maskButtons(tx, over);
+    }
     ImGui::EndGroup();
+    if (win.paintTool == ToolScreen)
+    {
+        screenScope(tx);
+    }
 }
 
 void drawDestruction(const bool maskKeys)
@@ -1684,6 +2211,10 @@ void drawDestruction(const bool maskKeys)
     {
         ImGui::TextDisabled("(no glowing parts: paint them below)");
     }
+    else if (hasScreens(win.name))
+    {
+        ImGui::TextDisabled("(computer screens on it, below: those break either way)");
+    }
     else
     {
         ImGui::TextDisabled("(%d lamp%s a tile: %s)",
@@ -1731,16 +2262,9 @@ void drawDestruction(const bool maskKeys)
     drawPaint(shown, maskKeys);
     if (button("Reset Destruction",
                "reset_destruction",
-               "Back to its material's (its line in geomod_textures.txt removed, its painted lamps too)."))
+               "Back to its material's (its line in geomod_textures.txt removed, its painted lamps and its screens too)."))
     {
-        editOnce(GroupDestruction,
-                 "Reset Destruction",
-                 [](Settings& s)
-        {
-            s.marks = {};
-            s.paint.clear();
-            s.paintW = s.paintH = 0;
-        });
+        editOnce(GroupDestruction, "Reset Destruction", [](Settings& s) { s = asMade(s); });
     }
 }
 
@@ -1958,7 +2482,8 @@ void drawTexture()
     ImGui::SameLine();
     if (button("Reload the Files",
                "reload",
-               "The four files read again (edited by hand): texture_tweaks.txt, geomod_textures.txt, grass_textures.txt and ambient_moss.txt."))
+               "The files read again (edited by hand): texture_tweaks.txt, geomod_textures.txt, lamp_paint.txt, screens.txt, "
+               "grass_textures.txt and ambient_moss.txt."))
     {
         textweaks::load();
         geomodtex::load();
@@ -2009,7 +2534,7 @@ void drawTexture()
     ImGui::Separator();
     if (button("Reset Everything of This Texture", "reset_all", "Its look, destruction, grass and moss, all as made."))
     {
-        editOnce(GroupAll, "Reset", [](Settings& s) { s = {}; });
+        editOnce(GroupAll, "Reset", [](Settings& s) { s = asMade(s); });
     }
     ImGui::EndChild();
 }
@@ -2102,7 +2627,8 @@ void closeWindow()
     }
     endStroke();
     win.panning = win.overPaint = win.posed = false;
-    end("Changed"); // (a slider still held)
+    end("Changed");             // (a slider still held)
+    win.paintGen = 0xffffffffu; // (a corner cut slid but not kept: shown as kept again)
     studiowalk::stop(win.walk);
     win.open = win.askClose = false;
     if (win.keyPhase > 0)
@@ -2118,11 +2644,22 @@ void closeWindow()
 
 // ---- The test (vr_texstudio test) ----------------------------------------------------------------------------------------
 
-void testVerdict()
+// His marks and screens again (vr_texstudio test done: after the screens' test's shot, which needs them till then).
+void endMarks()
+{
+    if (win.geoFile.size() > 0)
+    {
+        Cvar_Set("vr_geomod_tex_file", win.geoFile.cStr());
+        geomodtex::load();
+        Con_Printf("%s: %s and %s again\n", testName, geomodtex::fileName(), geomodtex::screensFileName());
+    }
+}
+
+// The window closed, the test's other files put away, his read again.
+void endTest()
 {
     closeWindow();
     Cvar_Set("vr_textweaks_file", win.lookFile.cStr());
-    Cvar_Set("vr_geomod_tex_file", win.geoFile.cStr());
     Cvar_Set("vr_grass_marks_file", win.grassFile.cStr());
     geomodtex::usePaintFile(nullptr);
     textweaks::load();
@@ -2136,12 +2673,19 @@ void testVerdict()
     win.walkKey = win.dragFrames = 0;
     win.family = win.lock = win.copied = false;
     win.step                           = 0;
+}
+
+void testVerdict()
+{
+    endTest();
+    endMarks();
     win.tally.verdict(testName);
 }
 
-constexpr const char* mossTestFile  = "ambient_moss_test.txt";
-constexpr const char* paintTestFile = "data/lamp_paint_test.txt";
-constexpr ImGuiKey    walkKeys[4]   = {ImGuiKey_W, ImGuiKey_A, ImGuiKey_S, ImGuiKey_D};
+constexpr const char* mossTestFile   = "ambient_moss_test.txt";
+constexpr const char* paintTestFile  = "data/lamp_paint_test.txt";
+constexpr const char* screenTestFile = "data/screens_test.txt";
+constexpr ImGuiKey    walkKeys[4]    = {ImGuiKey_W, ImGuiKey_A, ImGuiKey_S, ImGuiKey_D};
 
 [[nodiscard]] za::String hisMoss()
 {
@@ -2649,6 +3193,270 @@ void checkMask(const za::Vector<za::U8>& mask, const char* when)
     }
 }
 
+// ---- The screens' test (vr_texstudio test screens [texture]) --------------------------------------------------------------
+
+constexpr const char* screenTestName = "texstudio_screens";
+
+// A texture of the map without screens, a whole tile of it on a wall (what the shot after it needs); null none.
+[[nodiscard]] const texture_t* screenWall()
+{
+    const qmodel_t* m = theMap();
+    for (int i = 0; m && i < m->nummodelsurfaces; ++i)
+    {
+        const msurface_t& f  = m->surfaces[m->firstmodelsurface + i];
+        const texture_t*  tx = m->textures[f.texinfo->texnum];
+        if (isPicture(tx) && tx->width >= 64 && tx->height >= 64 && !(f.flags & (SURF_DRAWTURB | SURF_DRAWSKY)) &&
+            za::fabs(f.plane->normal[2]) < 0.1f && f.extents[0] >= static_cast<int>(tx->width) * 2 &&
+            f.extents[1] >= static_cast<int>(tx->height) * 2 && tx->name[0] != '+' && tx->name[0] != '-' &&
+            numberOf(textweaks::keyOf(tx->name)) >= 0 && !hasScreens(textweaks::keyOf(tx->name)) &&
+            shootlights::lampsOf(tx) == 0)
+        {
+            return tx;
+        }
+    }
+    return nullptr;
+}
+
+// The window's screens, the list's and the game's are all `areas`.
+void checkScreens(const za::Vector<geomodtex::ScreenArea>& areas, const char* when)
+{
+    const texture_t*                  tx = textureAt(numberOf(win.name));
+    const int                         W = static_cast<int>(tx->width), H = static_cast<int>(tx->height);
+    za::Vector<geomodtex::ScreenArea> listed;
+    za::Vector<za::U8>                mask;
+    (void)geomodtex::screensOf(win.name, W, H, texelsOf(tx), listed);
+    shootlights::screenMask(tx, mask);
+    int off = 0;
+    for (int i = 0; i < W * H; ++i)
+    {
+        int want = 255;
+        for (int k = static_cast<int>(areas.size()) - 1; k >= 0; --k)
+        {
+            want = areas[static_cast<za::SizeT>(k)].covers(i % W, i / W) ? k : want;
+        }
+        off += mask[static_cast<za::SizeT>(i)] != want ? 1 : 0;
+    }
+    win.tally.check(same(win.screens, areas), screenTestName, va("%s: the window shows others", when));
+    win.tally.check(same(listed, areas), screenTestName, va("%s: the list has others", when));
+    win.tally.check(off == 0, screenTestName, va("%s: %d texels of the game's screens are not as marked", when, off));
+}
+
+// The left button pressed at texel x0, y0, moved to x1, y1 and let go there.
+void feedDrag(const float x0, const float y0, const float x1, const float y1)
+{
+    feed(onScreen(x0, y0), 3);
+    feed(onScreen(x0, y0), 2, true);
+    feed(onScreen((x0 + x1) * 0.5f, (y0 + y1) * 0.5f), 1, true);
+    feed(onScreen(x1, y1), 2, true);
+    feed(onScreen(x1, y1), 3);
+}
+
+[[nodiscard]] bool screenLineIs(const char* text)
+{
+    return fileHas(screenTestFile, va("%s %s\n", win.name, text));
+}
+
+// One step a call, as paintTest. True: all done.
+[[nodiscard]] bool screenTest()
+{
+    auto&             t  = win.tally;
+    const char* const n  = screenTestName;
+    const texture_t*  tx = textureAt(numberOf(win.name));
+    const int         W = tx ? static_cast<int>(tx->width) : 0, H = tx ? static_cast<int>(tx->height) : 0;
+    const int         step = win.paintStep++;
+    using Area             = geomodtex::ScreenArea;
+    using Areas            = za::Vector<Area>;
+    const Area  first{12, 10, 45, 33, 0}; // (drawn at 8, 8, moved by 4, 2)
+    const char* size = va("%d %d", W, H);
+    if (step > 0 && !t.check(tx != nullptr && W >= 64 && H >= 64, n, "the texture is not on this map, or too small"))
+    {
+        return true;
+    }
+    switch (step)
+    {
+        case 0:
+        {
+            const texture_t* pick = win.testTex[0] ? textureAt(numberOf(win.testTex)) : screenWall();
+            if (!t.check(pick != nullptr, n, "no texture without screens on a whole wall of this map"))
+            {
+                return true;
+            }
+            show(textweaks::keyOf(pick->name), true);
+            if (win.paintCase++ == 0)
+            {
+                win.toPaint   = true; // (the whole picture in the window, then its tool)
+                win.paintStep = 0;
+                feed(ImVec2{4.f, 4.f}, 6);
+                return false;
+            }
+            click("screen_tool");
+            return false;
+        }
+        case 1: // drawn: a rectangle dragged
+            Con_Printf("%s: screens on %s, %d x %d, %.2f px a texel\n", n, win.name, W, H, win.view.px);
+            t.check(win.paintTool == ToolScreen && win.screens.empty() && !hasScreens(win.name), n, "it has screens already");
+            win.fileBegan = dataFile(screenTestFile);
+            win.undoBegan = win.undo.size();
+            notePlace();
+            feedDrag(8.5f, 8.5f, 40.5f, 30.5f);
+            return false;
+        case 2:
+            checkScreens(Areas{Area{8, 8, 41, 31, 0}}, "drawn");
+            checkPlace("a screen drawn");
+            t.check(screenLineIs(va("%s * 8,8,41,31", size)), n, "drawn: not written");
+            t.check(win.undo.size() == win.undoBegan + 1 && maskStep(win.undo), n, "drawn: not one step of Undo");
+            geomodtex::load(); // (the file read again)
+            feed(onScreen(20.5f, 20.5f), 3);
+            return false;
+        case 3:
+            checkScreens(Areas{Area{8, 8, 41, 31, 0}}, "read again");
+            feedDrag(20.5f, 20.5f, 24.5f, 22.5f); // moved
+            return false;
+        case 4:
+            checkScreens(Areas{first}, "moved");
+            feedDrag(45.f, 20.f, 49.f, 20.f); // its right edge
+            return false;
+        case 5:
+            checkScreens(Areas{Area{12, 10, 49, 33, 0}}, "its edge dragged");
+            feedDrag(12.f, 10.f, 9.f, 6.f); // its top left corner
+            return false;
+        case 6:
+            checkScreens(Areas{Area{9, 6, 49, 33, 0}}, "its corner dragged");
+            click("screen_corner"); // (a press on the slider sets what is there)
+            return false;
+        case 7:
+        {
+            const int cut = win.screens.size() == 1 ? win.screens[0].corner : 0;
+            t.check(cut > 0 && cut < 14, n, va("Corner Cut: %d", cut));
+            checkScreens(Areas{Area{9, 6, 49, 33, cut}}, "its corners cut");
+            t.check(screenLineIs(va("%s * 9,6,49,33,%d", size, cut)), n, "its corners cut: not written");
+            t.check(win.undo.size() == win.undoBegan + 5, n, "five edits are not five steps of Undo");
+            win.screensKept = win.screens;
+            feedDrag(20.5f, 40.5f, 50.5f, 54.5f); // another one
+            return false;
+        }
+        case 8:
+            win.screensKept.pushBack(Area{20, 40, 51, 55, 0});
+            checkScreens(win.screensKept, "a second one");
+            click("screen_remove");
+            return false;
+        case 9:
+            win.screensKept.popBack();
+            checkScreens(win.screensKept, "the second removed");
+            click("mask_undo");
+            return false;
+        case 10:
+            t.check(win.screens.size() == 2, n, "Undo: the second one back");
+            feedKey(onScreen(30.f, 20.f), ImGuiKey_Y);
+            return false;
+        case 11:
+            checkScreens(win.screensKept, "Ctrl+Y over the picture");
+            click("screen_only");
+            return false;
+        case 12: // this picture's alone: one with another texel has none
+        {
+            checkScreens(win.screensKept, "This Picture Only");
+            za::Vector<za::U8> other(texelsOf(tx), texelsOf(tx) + W * H);
+            other[0] = static_cast<za::U8>(other[0] ^ 1);
+            Areas got;
+            t.check(!geomodtex::screensOf(win.name, W, H, other.data(), got),
+                    n,
+                    "This Picture Only: another picture has them too");
+            t.check(fileHas(screenTestFile, va("%s %s %016llx ", win.name, size, geomodtex::pictureOf(W, H, texelsOf(tx)))),
+                    n,
+                    "This Picture Only: its picture is not in the file");
+            // (... and none for this one, whatever any picture's line says)
+            (void)geomodtex::setScreenLine(win.name, W, H, 0, geomodtex::ScreenLine{true, false, Areas{first}});
+            const geomodtex::ScreenLine own = geomodtex::screenLine(win.name, W, H, geomodtex::pictureOf(W, H, texelsOf(tx)));
+            keepScreens("Remove Screens", {});
+            t.check(!geomodtex::screensOf(win.name, W, H, texelsOf(tx), got) &&
+                        geomodtex::screensOf(win.name, W, H, other.data(), got) && got.size() == 1,
+                    n,
+                    "none for this picture, one for any other");
+            geomodtex::load();
+            t.check(!geomodtex::screensOf(win.name, W, H, texelsOf(tx), got), n, "none for this picture: read again");
+            (void)geomodtex::setScreenLine(win.name, W, H, 0, {});
+            (void)geomodtex::setScreenLine(win.name, W, H, geomodtex::pictureOf(W, H, texelsOf(tx)), own);
+            win.undo.popBack();
+            click("screen_any");
+            return false;
+        }
+        case 13: // both a lamp and a screen: the screen has it
+        {
+            checkScreens(win.screensKept, "Any Picture");
+            za::Vector<za::U8> lamp(static_cast<za::SizeT>(W * H), 0);
+            for (int i = 0; i < W * H; ++i)
+            {
+                lamp[static_cast<za::SizeT>(i)] = first.covers(i % W, i / W) ? 1 : 0;
+            }
+            keepMask("Paint Lamps", lamp, W, H);
+            feed(onScreen(30.f, 20.f), 3);
+            return false;
+        }
+        case 14:
+            checkScreens(win.screensKept, "a lamp painted under it");
+            click("mask_undo");
+            return false;
+        case 15: // the first guess, on none; then a `guess` line the game follows
+        {
+            Areas found, got;
+            // (a picture made here, whatever the map's has: two dark glasses in brighter frames, and a plain one)
+            za::Vector<za::U8> made(static_cast<za::SizeT>(64 * 64), 6);
+            screenguess::find(64, 64, made.data(), got);
+            t.check(got.empty(), n, "First Guess: a screen on a plain picture");
+            const Areas glass{Area{10, 8, 52, 26, 0}, Area{10, 34, 52, 56, 0}};
+            for (int i = 0; i < 64 * 64; ++i)
+            {
+                const bool in                   = glass[0].covers(i % 64, i / 64) || glass[1].covers(i % 64, i / 64);
+                made[static_cast<za::SizeT>(i)] = in ? 1 : 10;
+            }
+            screenguess::find(64, 64, made.data(), got);
+            t.check(same(got, glass), n, va("First Guess: %d screens on a picture of two", static_cast<int>(got.size())));
+            screenguess::find(W, H, texelsOf(tx), found);
+            keepScreens("Remove Screens", {});
+            (void)geomodtex::setScreenLine(win.name, W, H, 0, geomodtex::ScreenLine{true, true, {}});
+            geomodtex::load();
+            (void)geomodtex::screensOf(win.name, W, H, texelsOf(tx), got);
+            t.check(same(got, found) && screenLineIs(va("%s * guess", size)), n, "a guess line: not the guess's areas");
+            (void)geomodtex::setScreenLine(win.name, W, H, 0, {});
+            Con_Printf("%s: %d screens guessed on %s\n", n, static_cast<int>(found.size()), win.name);
+            click("screen_guess");
+            win.maskFirst.assign(1, static_cast<za::U8>(found.size()));
+            return false;
+        }
+        case 16:
+            t.check(win.screens.size() == win.maskFirst[0], n, "First Guess");
+            for (za::SizeT i = win.undoBegan; i < win.undo.size(); ++i) // (all of it taken back)
+            {
+                feedKey(onScreen(30.f, 20.f), ImGuiKey_Z);
+            }
+            return false;
+        case 17:
+            checkScreens(Areas{}, "all taken back");
+            t.check(win.undo.size() == win.undoBegan, n, "all taken back: steps left");
+            t.check(dataFile(screenTestFile) == win.fileBegan, n, "all taken back: the file is not as it was byte for byte");
+            for (int i = 0; i < 5; ++i) // (and the first one made again, for the shot)
+            {
+                feedKey(onScreen(30.f, 20.f), ImGuiKey_Y);
+            }
+            return false;
+        default:
+            checkScreens(win.screensKept, "made again");
+            return true;
+    }
+}
+
+// Its verdict; then the screen it made is shot (vr_shootlights_test screens_shot, which gives the game its own list back).
+void screenVerdict()
+{
+    win.tally.check(dataFile("data/screens.txt") == win.screensWas, screenTestName, "screens.txt was written");
+    char shot[nameSize];
+    q_strlcpy(shot, win.name, sizeof(shot));
+    endTest();
+    win.tally.verdict(screenTestName);
+    Cbuf_AddText(va("vr_shootlights_test screens_shot %s\n", Cmd_Quote(shot)));
+}
+
 // One step a frame, each on its own condition; a step that waits too long fails as timed out.
 void testFrame()
 {
@@ -2674,6 +3482,18 @@ void testFrame()
         }
         return false;
     };
+    if (win.screensTested) // (each of its steps once the mouse has been still for some frames)
+    {
+        if (win.spotCount > 10 && ++win.stepFrames >= 4)
+        {
+            win.stepFrames = 0;
+            if (screenTest())
+            {
+                screenVerdict();
+            }
+        }
+        return;
+    }
     switch (win.step)
     {
         case 1: // drawn, on the crosshair's wall, with a list
@@ -2894,9 +3714,11 @@ void testFrame()
     }
 }
 
-void startTest()
+// `screens`: the screens' own test, on texture `on` ("": one of the map's).
+void startTest(const bool screens, const char* on)
 {
     win.tally.reset();
+    win.screensTested = screens;
     if (VR_IsActive())
     {
         openWindow();
@@ -2910,7 +3732,8 @@ void startTest()
         return;
     }
     // (files of its own, empty: his are never touched)
-    win.lookFile  = za::String{vr_textweaks_file.string};
+    win.lookFile = za::String{vr_textweaks_file.string};
+    endMarks(); // (a screens' test cut short)
     win.geoFile   = za::String{vr_geomod_tex_file.string};
     win.grassFile = za::String{vr_grass_marks_file.string};
     char path[MAX_OSPATH];
@@ -2929,6 +3752,10 @@ void startTest()
                             win.paintWas.cStr(),
                             win.paintWas.size());
     geomodtex::usePaintFile(paintTestFile);
+    win.screensWas = dataFile("data/screens.txt");
+    (void)files::writeBytes(files::quakevrWritePath(screenTestFile, path, sizeof(path)),
+                            win.screensWas.cStr(),
+                            win.screensWas.size());
     win.paintStep = win.paintCase = 0;
     textweaks::load();
     geomodtex::load();
@@ -2936,6 +3763,7 @@ void startTest()
     win.testTex[0] = win.testOther[0] = win.search[0] = win.name[0] = '\0';
     win.lock = win.family = win.known = win.changedOnly = false;
     win.how                                             = textweaks::Related::Set;
+    q_strlcpy(win.testTex, on, sizeof(win.testTex));
     openWindow();
     win.step       = 1;
     win.stepFrames = 0;
@@ -2954,6 +3782,7 @@ void pose()
     win.poseY        = atoi(Cmd_Argv(3));
     const char* tool = Cmd_Argv(5);
     win.paintTool    = !strcmp(tool, "erase") ? ToolErase : (!strcmp(tool, "fill") ? ToolFill : ToolPaint);
+    win.paintTool    = !strcmp(tool, "screens") ? ToolScreen : win.paintTool;
     win.brush        = za::clamp(atoi(Cmd_Argv(6)), 1, 4);
     PaintView& v     = win.view;
     v.scale          = static_cast<float>(atof(Cmd_Argv(4)));
@@ -2962,21 +3791,27 @@ void pose()
     v.y              = static_cast<float>(win.poseY) + 0.5f - v.side * 0.5f / px;
 }
 
-// vr_texstudio [open|close|toggle|test|<texture>|paint <texture>|over ...]
+// vr_texstudio [open|close|toggle|test [screens [<texture>]]|<texture>|paint <texture>|screens <texture>|over ...]
 void texstudio_f()
 {
     const char* sub = Cmd_Argc() > 1 ? Cmd_Argv(1) : "toggle";
-    if (!strcmp(sub, "test"))
+    if (!strcmp(sub, "test") && !strcmp(Cmd_Argv(2), "done"))
     {
-        startTest();
+        endMarks();
     }
-    else if (!strcmp(sub, "paint") && Cmd_Argc() > 2) // (shootlights5: on a texture, scrolled to its Paint Lamps)
+    else if (!strcmp(sub, "test"))
+    {
+        startTest(!strcmp(Cmd_Argv(2), "screens"), textweaks::keyOf(Cmd_Argv(3)));
+    }
+    else if ((!strcmp(sub, "paint") || !strcmp(sub, "screens")) && Cmd_Argc() > 2) // (on a texture, scrolled to its picture)
     {
         openWindow();
         if (win.open)
         {
             show(textweaks::keyOf(Cmd_Argv(2)), true);
-            win.toPaint = true;
+            endStroke(); // (one under way is the tool's before)
+            win.toPaint   = true;
+            win.paintTool = sub[0] == 's' ? ToolScreen : ToolPaint;
         }
     }
     else if (!strcmp(sub, "over"))

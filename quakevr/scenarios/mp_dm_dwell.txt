@@ -1,0 +1,8 @@
+# mp_dm_dwell: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Deathmatch on Dwell's start map
+campaign dwell
+mp dm
+map start
+god
+cmd impulse 100; wait; wait; wait; impulse 100
+hint Deathmatch on Dwell's start, a map without deathmatch starts. Look where you and the two bots appeared. Type kill in the console a few times: you come back on clear floor each time.
