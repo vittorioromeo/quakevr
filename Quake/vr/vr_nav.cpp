@@ -33,7 +33,6 @@
 #include "vr_box3d.hpp"
 #include "vr_brushes.hpp"
 #include "vr_climbrope.hpp"
-#include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "vr_diskcache.hpp"
 #include "vr_entref.hpp"
@@ -495,7 +494,7 @@ NavState navState;
 
 // The pool jobs' landing frames (vr_nav_job_frames, vr_nav_build_frames): a job's result goes in on a fixed server
 // frame after its start, never sooner, so the paths are the same whatever the CPU's load. One not done by then is
-// waited for in a repeatable run only (repeatable); in a normal game it goes in when it is done. The server frames
+// waited for in a repeatable run only (srvrandom::repeatable); in a normal game it goes in when it is done. The server frames
 // counted (countFrame), the jobs that went in after their frame in a normal game, and the deadlines that had to wait.
 struct JobClock
 {
@@ -2182,14 +2181,6 @@ float buildFrames(const Geometry& g)
     return frames + static_cast<float>(g.walkable.size() / static_cast<za::SizeT>(per));
 }
 
-// Whether this game is to play the same every run: its server's random numbers come from a seed (a motion take's, a
-// benchmark's, sv_random_seed: a normal game's come from the clock, so no two are alike anyway), or its frames are a
-// script's fixed ones (vr_fixed_frames: the tests').
-bool repeatable()
-{
-    return !srvrandom::clockSeeded() || vr_fixed_frames.value != 0.f;
-}
-
 // Whether a pending job's result goes in now: on its deadline frame, never sooner; no deadline: when done. Not done by
 // its frame: waited for in a repeatable run (logged); in a normal game it goes in when it is done, the monsters using
 // the mesh as it was meanwhile (fightstalls: the pool busy after a load, ad_tears' first props' batches held one frame
@@ -2211,7 +2202,7 @@ bool landsNow(jobs::Future<void>& job, za::U64 due, const char* what, const NavC
     double waited = 0.0;
     if (!job.ready())
     {
-        if (!repeatable())
+        if (!srvrandom::repeatable())
         {
             return false;
         }
@@ -2224,7 +2215,7 @@ bool landsNow(jobs::Future<void>& job, za::U64 due, const char* what, const NavC
         jobClock.worstWaitMs = za::max(jobClock.worstWaitMs, ms);
         Con_DPrintf("nav: job: class r%.0f h%.0f: %s not done by its frame: waited %.2f ms\n", c.radius, c.height, what, ms);
     }
-    if (jobClock.frame > due && !repeatable())
+    if (jobClock.frame > due && !srvrandom::repeatable())
     {
         ++jobClock.late;
         Con_DPrintf("nav: job: class r%.0f h%.0f: %s went in %d frames after its frame\n",

@@ -24,6 +24,7 @@
 #include "vr_geom.hpp"
 #include "vr_map_resources.hpp"
 #include "vr_hull_internal.hpp"
+#include "vr_srvrandom.hpp"
 #include "vr_api_core.h"
 #include "vr_api_progs.h"
 #include "cvars/vr_cvars_hull.hpp"
@@ -1643,6 +1644,37 @@ void walkTest_f()
     }
 }
 
+// A box no tree was made for (20x20x40) through a model, twice: in a repeatable game its tree is made by the first
+// move; in a normal one that move is swept, none is made on this thread, and once the job has ended the model's own
+// tree answers.
+[[nodiscard]] bool firstMetTest(za::SizeT sub)
+{
+    const qmodel_t& world = *mapresources::world();
+    const glm::vec3 half{10.f, 10.f, 20.f};
+    const glm::vec3 lo     = geom::vec(world.submodels[sub].mins) - 40.f;
+    const glm::vec3 hi     = geom::vec(world.submodels[sub].maxs) + 40.f;
+    const bool      atOnce = vr_hull_async.value == 0.f || srvrandom::repeatable();
+    const HullAudit before = hullAudit;
+    const auto      move   = [&] { return traceModel(world, sub, lo, -half, half, hi, glm::vec3{0.f}); };
+    const trace_t   first  = move();
+    const za::U64   sweeps = hullAudit.swept - before.swept;
+    joinBackground();
+    const trace_t then   = move();
+    const za::U64 builds = hullAudit.runtimeBuilds - before.runtimeBuilds;
+    const bool    ok     = builds == (atOnce ? 1u : 0u) && sweeps == (atOnce ? 0u : 1u) &&
+                           hullAudit.swept - before.swept == sweeps && first.startsolid == then.startsolid;
+    Con_Printf("vr_hull_preloadtest: first met in play: %s sub=%zu brushes=%u %s: built here=%llu swept=%llu, fractions=%.6f/%.6f\n",
+               ok ? "PASS" : "FAIL",
+               sub,
+               built.subs[sub].numBrushes,
+               atOnce ? "a repeatable game" : "a normal game",
+               static_cast<unsigned long long>(builds),
+               static_cast<unsigned long long>(sweeps),
+               first.fraction,
+               then.fraction);
+    return ok;
+}
+
 // Rebuild nodes independently against the same shared plane table. An isolated model's fresh plane table can
 // choose slightly different near-equal planes from the world's table (the builder's existing plane deduplication).
 // Do not fill missing cached heads: the test must catch incomplete preparation.
@@ -1787,8 +1819,16 @@ void preloadTest_f()
                swept,
                sweptApart,
                sweptSolid);
+    // The map's biggest brush model, then the map itself (what a remote client's prediction asks).
+    za::SizeT biggest = 0;
+    for (za::SizeT i = 1; i < built.worldSubs; ++i)
+    {
+        biggest = biggest == 0 || built.subs[i].numBrushes > built.subs[biggest].numBrushes ? i : biggest;
+    }
+    const bool modelMet = biggest == 0 || firstMetTest(biggest);
+    const bool firstMet = firstMetTest(0) && modelMet;
     Con_Printf("vr_hull_preloadtest: %s traces=%d missing=%d mismatches=%d\n",
-               checked && !missing && !mismatches ? "PASS" : "FAIL",
+               checked && !missing && !mismatches && firstMet ? "PASS" : "FAIL",
                checked,
                missing,
                mismatches);

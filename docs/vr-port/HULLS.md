@@ -375,8 +375,10 @@ alone on the pool (`startModelTree`, one job at a time as above), and until it i
 model's brushes (`sweepModel`, the sweep of method B): the same answer (`vr_hull_preloadtest` counts the moves where the
 two differ), so nothing is stopped or let through by the change over, for the player's box as for a monster's. A sweep of
 those walls takes about 8 us where their tree takes 1. `vr_hull_stats` prints the sweeps and these trees (`swept`,
-`model_trees`). The brushes of every brush model the map loaded are added at the load (`addLoadedModels`); one first met
-while a job runs is met with Quake's hull until the job ends (`subOf`).
+`model_trees`). A remote client's map, asked by its prediction, gets its tree the same way. The brushes of every brush model the map loaded are added at the load (`addLoadedModels`); one first met
+while a job runs is met with Quake's hull until the job ends (`subOf`). In a repeatable game (`srvrandom::repeatable`: a
+named server seed, or `vr_fixed_frames`) and with `vr_hull_async` 0 both are made at once as before, the frame waiting
+(`madeAtOnce`): sweep and tree differ now and then, and when a job ends is the machine's.
 
 **After the load** (`vr_hull_defer`, 1; Debug > Tests, "Monster Hitbox Builds"; loadprof2 2026-11-25, hullwait
 2026-11-26): a map load waits for the map's brushes and the player's boxes' trees (standing, crouched, lying: posted

@@ -474,7 +474,7 @@ deadline in server frames when it starts and its result goes in on exactly that 
 it is not done by then, a repeatable game waits for it (`job.wait()`, logged with developer 1: `nav: job: class rR hH: its
 build / its props' batch not done by its frame: waited N ms`), and a normal game goes on with the mesh as it was and takes
 the job when it is done (`... went in N frames after its frame`; fightstalls 2026-12-23: three first batches held one
-frame of ad_tears 6.2 s on a Quest 3). Repeatable (`repeatable()`): the server's random numbers come from a seed (a motion
+frame of ad_tears 6.2 s on a Quest 3). Repeatable (`srvrandom::repeatable`): the server's random numbers come from a seed (a motion
 take, `vr_bench_seed`, `sv_random_seed`) or the frames are a script's fixed ones (`vr_fixed_frames`); a normal game's
 numbers come from the clock, so two runs differ anyway.
 

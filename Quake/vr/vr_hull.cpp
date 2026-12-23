@@ -63,6 +63,7 @@
 #include "vr_mem.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
+#include "vr_srvrandom.hpp"
 
 #include "Zancle/Algorithm/Find.hpp"
 #include "Zancle/Algorithm/LowerBound.hpp"
@@ -4397,6 +4398,13 @@ bool ownBox(const edict_t* ent, const float* mins, const float* maxs)
     return true;
 }
 
+// Whether what a move in play lacks (a brush model's tree, a new model's brushes) is made at once, the frame waiting:
+// vr_hull_async 0, or a game that is to play the same every run (when a job on the pool ends is the machine's).
+bool madeAtOnce()
+{
+    return vr_hull_async.value == 0.f || srvrandom::repeatable();
+}
+
 // The model at a model index as one of b's: the world's submodels, or an external .bsp model's brushes built now (the
 // first time it is met). -1: not a brush model.
 int subOf(Brushes& b, int index)
@@ -4435,7 +4443,7 @@ int subOf(Brushes& b, int index)
     // b's lists grow here: every job that reads them ends first (once a model; with no job running, nothing waits). The
     // trees' jobs take seconds: a model first met while one runs is not added yet (Quake's hull until then; only one
     // the map did not load: addLoadedModels).
-    if (backgroundRunning() > 0)
+    if (backgroundRunning() > 0 && !madeAtOnce())
     {
         known = -2;
         return -1;
@@ -5353,6 +5361,7 @@ struct BackgroundJob
     jobs::Future<void>         job;
     double                     posted = 0.0;
     bool                       load = false; // the load's deferred trees (vr_hull_defer), else a size first met in play
+    bool                       own  = false; // one model's tree alone (startModelTree)
 };
 
 struct BackgroundTrees
@@ -5374,20 +5383,19 @@ void reportReady(BackgroundJob& j)
     const int n = readyCount(j);
     for (; j.reported < n; ++j.reported)
     {
-        const Tree& t     = *j.trees[static_cast<za::SizeT>(j.reported)];
-        const bool  world = t.heads[0] >= 0; // (else a brush model's alone: startModelTree)
-        if (world)
+        const Tree& t = *j.trees[static_cast<za::SizeT>(j.reported)];
+        if (t.heads[0] >= 0) // (else a brush model's alone)
         {
             reportTree(t, t.cutBack);
         }
         Con_DPrintf("hull: %gx%g%s ready %s %.0f ms after its job began (%s on the pool; %s meanwhile)\n",
                     t.ext.x * 2.f,
                     t.ext.z * 2.f,
-                    world ? "" : " (a brush model's tree)",
+                    t.heads[0] >= 0 ? "" : " (a brush model's tree)",
                     j.load ? "after the load" : "in play",
                     (j.progress->readyAt[static_cast<za::SizeT>(j.reported)] - j.posted) * 1000.0,
                     t.fromDisk ? "read from the disk" : "compiled",
-                    world ? "Quake's hull for monsters" : "its brushes swept");
+                    j.own ? "its brushes swept" : "Quake's hull for monsters");
     }
 }
 
@@ -5536,9 +5544,10 @@ void startJob(za::Vector<Tree*> trees, bool load)
     background.list.pushBack(ZA_MOVE(j));
 }
 
-// A brush model's tree for a box, made alone on the pool: a model that was not solid when the trees were prepared (a
-// wall or a door switched on later, an item's box) met by a move. One job at a time, as above: with one running it
-// waits its turn, asked again by the next move. Without a pool never: its brushes are swept each time (traceModel).
+// A model's tree for a box, made alone on the pool: a brush model that was not solid when the trees were prepared (a
+// wall or a door switched on later, an item's box) met by a move, or a remote client's map (its prediction's moves,
+// many a frame: a sweep of the map each time would cost more than its tree). One job at a time, as above: with one
+// running it waits its turn, asked again by the next move. Without a pool never: swept each time (traceModel).
 void startModelTree(za::SizeT sub, const glm::vec3& ext)
 {
     za::Vector<ModelTree>& v = monsterTrees.models;
@@ -5555,6 +5564,7 @@ void startModelTree(za::SizeT sub, const glm::vec3& ext)
     m.tree.ext          = ext;
     m.tree.heads.resize(built.subs.size(), -1);
     BackgroundJob j = newJob({&m.tree}, false);
+    j.own           = true;
     j.job           = jobs::async([t = &m.tree, sub, progress = j.progress.get()]
     {
         (void)buildTree(*t, built, sub, nullptr, false);
@@ -5581,10 +5591,7 @@ const Tree* modelTree(za::SizeT sub, const glm::vec3& ext)
             return treeRunning(&m.tree) ? nullptr : &m.tree;
         }
     }
-    if (sub != 0) // (the world's: worldTreeReady, and a remote client's player swept)
-    {
-        startModelTree(sub, ext);
-    }
+    startModelTree(sub, ext);
     return nullptr;
 }
 
@@ -6686,22 +6693,21 @@ trace_t sweepModel(const Brushes&   b,
     }
     return tr;
 }
-} // namespace detail
 
 // A move's box (lo..hi about its point) from s to e (the model's space) through a model of `built` standing at
 // `origin`, the end in the world's space: the box's tree, or while there is none a sweep through the model's brushes,
 // the same answer (HULLS.md). A tree is never made here: a big wall's, switched on in a fight (ad_tears), took a frame
-// 4 s on a Quest 3 (fightstalls). With vr_hull_async 0 it is, as before.
-static trace_t traceModel(const qmodel_t&  model,
-                          za::SizeT        sub,
-                          const glm::vec3& s,
-                          const glm::vec3& lo,
-                          const glm::vec3& hi,
-                          const glm::vec3& e,
-                          const glm::vec3& origin)
+// 4 s on a Quest 3 (fightstalls). In a repeatable game (madeAtOnce) it is, as before.
+trace_t traceModel(const qmodel_t&  model,
+                   za::SizeT        sub,
+                   const glm::vec3& s,
+                   const glm::vec3& lo,
+                   const glm::vec3& hi,
+                   const glm::vec3& e,
+                   const glm::vec3& origin)
 {
     const glm::vec3 centre = (lo + hi) * 0.5f, ext = (hi - lo) * 0.5f;
-    const Tree*     t = vr_hull_async.value == 0.f ? &treeFor(built, sub, ext, model.name) : modelTree(sub, ext);
+    const Tree*     t = madeAtOnce() ? &treeFor(built, sub, ext, model.name) : modelTree(sub, ext);
     if (!t)
     {
         ++hullAudit.swept;
@@ -6719,6 +6725,7 @@ static trace_t traceModel(const qmodel_t&  model,
     }
     return trace;
 }
+} // namespace detail
 
 bool clipBSP(const edict_t* ent,
              const float*   start,

@@ -252,6 +252,15 @@ trace_t     treeTrace(const Tree& t, int head, const glm::vec3& start, const glm
     const glm::vec3& mins,
     const glm::vec3& maxs,
     const glm::vec3& end);
+// A move's box (lo..hi) from s to e through a model of `built` at `origin`: its tree, or a sweep while it has none.
+[[nodiscard]] trace_t traceModel(
+    const qmodel_t&  model,
+    za::SizeT        sub,
+    const glm::vec3& s,
+    const glm::vec3& lo,
+    const glm::vec3& hi,
+    const glm::vec3& e,
+    const glm::vec3& origin);
 void build(Brushes& b, qmodel_t* world, za::U64 key);
 // Hole blockers (vr_hull_holes.cpp, vr_hull_holes): after build's brushes, the boxes that close the gaps narrower than
 // Quake's 32 box (grates, bars, pillar rows, a lift's edge) for every narrower box; holesKey: what they depend on
