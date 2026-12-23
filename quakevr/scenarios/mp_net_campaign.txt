@@ -1,0 +1,9 @@
+# mp_net_campaign: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Co-op in Scourge of Armagon, for a guest who lacks it
+campaign hipnotic
+mp coop
+map hip1m1
+god
+notarget
+cvar vr_scenario_hint_time 30
+hint Host a game first and press Test there. In the joining game's console type vr_mp_test_campaign_missing hipnotic, then join: a message names the campaign it lacks.

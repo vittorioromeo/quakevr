@@ -1,0 +1,12 @@
+# mp_net_bodies: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: a crate to throw, grunts to grab and to swing
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_agrunt_repl 0
+give "Shotgun" main
+spawn "Wooden Crate" 70 40
+spawn "Grunt" 110 -50
+spawn "Grunt" 130 80

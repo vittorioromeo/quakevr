@@ -1,0 +1,8 @@
+# hub_hills: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The hub's lookout, over the hills and the pines
+map vrstart
+start 1056 -769 466 135
+god
+notarget
+cvar vr_rain 1
+cvar vr_gadget_fps 1

@@ -1,0 +1,12 @@
+# mp_coop_flatseat_sound: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Headset and desk player: whose sounds you hear
+mp coop
+map e1m1
+god
+notarget
+cvar vr_coop_flatseat 1
+cvar vr_coop_flatseat_audio_level 0.5
+give "Shotgun" main
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Options - HUD, Haptics and Sound
+hint The desk player joins; the page with Desk Player Volume and Desk Player Audio Output is open, near its end. Have them walk off and shoot while you listen, then change the two rows. Set the output back to Default at the end.

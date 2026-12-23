@@ -1,0 +1,10 @@
+# e1m1_screens: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title e1m1's first room: computer screens to blow up
+map e1m1
+start 480 190 26 180
+god
+notarget
+cvar vr_shootlights 1
+give "Rocket Launcher" main
+cmd give r 50
+hint Fire a rocket at the middle of the screens ahead: three or four break at once, smoothly. Turn round for the other wall and compare.

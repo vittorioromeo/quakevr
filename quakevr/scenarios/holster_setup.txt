@@ -1,0 +1,15 @@
+# holster_setup: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Holster Setup: the lighter's place
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_lighter_forward 0.0025
+cvar vr_lighter_out -0.015
+cvar vr_lighter_up 0.1275
+cvar vr_lighter_tilt -11.5
+cvar vr_lighter_yaw 0
+cvar vr_lighter_roll 8.5
+cvar vr_scenario_hint_time 60
+cmd vr_holstersetup
+hint Holster Setup is open. Take the lighter, opposite the flashlight, move it and let go, then press Done on the panel. Reach for it there: you draw the lighter.

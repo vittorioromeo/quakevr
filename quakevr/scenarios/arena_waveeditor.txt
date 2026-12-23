@@ -1,0 +1,10 @@
+# arena_waveeditor: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The Arena Wave Editor, open
+map vrarena
+start 0 0 120 45
+god
+notarget
+cvar vr_arena 0
+cvar vr_scenario_hint_time 60
+cmd vr_waveeditor
+hint Laser to press, stick to scroll. Add monsters to a wave, press Save, then Play.

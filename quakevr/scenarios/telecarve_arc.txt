@@ -1,0 +1,12 @@
+# telecarve_arc: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Teleport into a teleporter whose frame is gone
+map vrteleporters
+start 0 440 25 90
+god
+notarget
+give "Rocket Launcher" off
+cmd give r 50
+cvar vr_geomod 1
+cvar vr_geomod_explosions 1
+cvar vr_teleport_enabled 2
+hint Fire two or three rockets at the frame of the teleporter ahead. Then push the turning stick forward, aim the arc into it and let go: you come out where it leads.

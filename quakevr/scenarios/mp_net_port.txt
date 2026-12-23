@@ -1,0 +1,10 @@
+# mp_net_port: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Hosting: can your port be reached
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_scenario_hint_time 60
+cmd menu_hostgame
+hint On this page (Multiplayer > New Game), with Room Codes on, press begin game, then open the page again: under Room Codes it says Port 26000: reachable, or not reachable from the internet.

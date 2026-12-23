@@ -1,0 +1,12 @@
+# sword_rocketjump: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title A rocket jump past two ogres, the sword's edge out
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Knight's Sword" main
+give "Rocket Launcher" off
+cmd give r 50
+spawn "Ogre" 260 -50
+spawn "Ogre" 420 -50
+hint Hold the sword out to your right, edge forward, and keep it still. Fire a rocket at the floor behind you as you jump, and fly past the ogres: the blade cuts them by your speed alone.

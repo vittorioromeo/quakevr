@@ -1,0 +1,8 @@
+# quest_hip_flashlight: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Scourge of Armagon's first map, the flashlight lit
+campaign hipnotic
+map hip1m1
+god
+notarget
+cvar vr_flashlight 2
+cvar vr_gadget_fps 1

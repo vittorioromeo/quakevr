@@ -1,0 +1,11 @@
+# mp_net_hose: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: the flamethrower's hose and a sword
+campaign ad
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Knight's Sword" off
+cmd vr_ad_test 79
+hint Drop the flamethrower and slash its loose hose fast, across it: it parts where the blade met it, for both of you.

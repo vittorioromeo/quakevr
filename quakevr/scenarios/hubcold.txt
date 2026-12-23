@@ -5,4 +5,4 @@ title The hub loaded with the shipped collision cache
 map vrstart
 god
 notarget
-hint Open the console: no "the shipped cache's ... missed" line for this load; on the Quest the first hub load after Setup takes about 10 s, not minutes.
+hint Setup runs on the PC: Meta Quest (standalone), then Library > Unknown Sources on the headset. Only the first hub load after a fresh install takes about ten seconds; here the hub loads again. Your saves, settings and campaigns are in the menu.

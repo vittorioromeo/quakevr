@@ -1,0 +1,8 @@
+# split_menu_vr: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Multiplayer > VR and Flatscreen
+map start
+god
+notarget
+cvar vr_scenario_hint_time 60
+cmd menu_splitscreen
+hint Pick a skill, open Desk Player Audio and go back: the skill is still picked. Then press Start a New Game: the desktop window shows the second player's own view, played with the keyboard and mouse.

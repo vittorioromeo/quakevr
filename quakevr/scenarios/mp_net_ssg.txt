@@ -1,0 +1,11 @@
+# mp_net_ssg: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: a super shotgun to slap shut, a revolver to load on the floor
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Super Shotgun" main
+cmd give s 50
+spawn "Heavy Revolver" 60 0
+spawn "Shells" 60 40

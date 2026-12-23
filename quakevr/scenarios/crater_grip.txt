@@ -10,4 +10,4 @@ cvar vr_geomod_insides 1
 give "Rocket Launcher" main
 cmd give r 100
 cmd vr_cratergrip_test scene r,g,d 200
-hint Three fresh holes are in the open ground around you. Walk down into each and straight out again, any way, without jumping: you get out and don't slip back. Dig more with the rocket launcher.
+hint Three fresh holes are in the open ground around you. Walk down into each and straight out again without jumping: your view rises smoothly, as on stairs. Dig more with the rocket launcher.

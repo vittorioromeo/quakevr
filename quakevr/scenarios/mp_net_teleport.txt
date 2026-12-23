@@ -1,0 +1,10 @@
+# mp_net_teleport: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: a host with a short Teleport Range
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_teleport_range 150
+cvar vr_scenario_hint_time 30
+hint Host a game first (Multiplayer > New Game; two windows on one PC: Misc/quakevr/mp/mp_local.ps1), press Test there, then join it from the other game. Guest: turn Teleport on (Options > Comfort, Teleport and Turning) and aim far: it stops at about four metres. Your turning is your own.

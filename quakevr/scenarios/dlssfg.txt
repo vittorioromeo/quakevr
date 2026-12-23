@@ -1,5 +1,9 @@
-# dlssfg: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". checklisttags.
-title DLSS Frame Generation with HDR
+# dlssfg: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Frame Generation on from the start.
+title DLSS Frame Generation on: the HUD and the crosshair in a turn
 map e1m1
 god
-hint Turn on DLSS Frame Generation (Options > Display and Graphics > Upscaling: DLSS): the frame counter shows generated frames; HDR stays on.
+notarget
+give "Shotgun" main
+cvar vr_flat_upscale 4
+cvar vr_flat_dlss_fg 1
+hint Play with -flatscreenmode. Frame Generation is on. Turn left and right and watch the HUD and the crosshair: both stay steady and sharp. Again with HDR Output on, if your monitor has HDR.

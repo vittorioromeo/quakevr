@@ -1,0 +1,11 @@
+# posestudio_problems: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Pose Studio: the Problems page
+map vrtesthall
+god
+notarget
+cvar vr_agrunt_freeze 1
+cvar vr_agrunt_dual_chance 0
+spawnarmed monster_vr_grunt 4 0 48 0
+spawnarmed monster_vr_enforcer 6 6 48 -112
+cmd vr_posestudio
+cmd vr_posestudio_page problems

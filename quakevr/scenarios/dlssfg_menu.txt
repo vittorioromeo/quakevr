@@ -1,0 +1,10 @@
+# dlssfg_menu: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title DLSS Frame Generation switched off and on in the menu
+map e1m1
+god
+notarget
+cvar vr_flat_upscale 4
+cvar vr_flat_dlss_fg 1
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Options - Display and Graphics
+hint Play with -flatscreenmode. Turn with the mouse, open the menu, set Frame Generation to Off, close it and turn; then 2x again: as smooth as the first time.

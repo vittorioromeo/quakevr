@@ -1,0 +1,9 @@
+# mp_net_torch: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: a lit torch in a friend's hand
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawn "Wall Torch" 96 0 40
+cvar vr_burn_self 1

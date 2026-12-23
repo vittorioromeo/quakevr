@@ -5,4 +5,4 @@ start -800 -690 160 75
 god
 notarget
 give "Knight's Sword" main
-hint Walk into the boughs, swing the sword through one, or hold the lighter's flame to one (flat: L draws the lighter): the fire climbs the tree in about 15 seconds, and its light falls on the ground and the rocks round it.
+hint Walk up to the pine ahead and push your empty left hand slowly through a low bough: it gives way and swings back. The sword cuts a bough, and the lighter's flame sets the tree on fire.

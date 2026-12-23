@@ -7,5 +7,5 @@ notarget
 give "Toolgun" main
 cvar vr_geomod 1
 cvar vr_toolgun_tool 6
-cmd vr_toolgun_menu
+cmd wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; wait; vr_toolgun_menu
 hint Press Lava on the Toolgun's panel and close it (the middle mouse button; B or Y in a headset). Aim high on the wall ahead and hold the trigger: the stream falls with glowing blobs and embers. Clear Poured Liquids on the panel takes it away.

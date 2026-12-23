@@ -1,0 +1,11 @@
+# quest_renderscale: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Render Scale 0.6: Controller Bindings and the weapon wheel
+map vrtesthall
+god
+notarget
+cvar vr_render_scale 0.6
+cvar vr_dynres 0
+give "Shotgun" main
+give "Nailgun" off
+cvar vr_scenario_hint_time 60
+cmd menu_bindsetup

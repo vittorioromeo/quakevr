@@ -1,0 +1,10 @@
+# hub_grove: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title The hub's thickest pines, a grenade launcher in hand
+map vrstart
+start 1000 565 201 180
+god
+notarget
+cvar vr_geomod 1
+give "Grenade Launcher" main
+cmd give r 50
+hint Fire a grenade into the pines ahead at once, then more: the first blast, with its burning boughs, is as smooth as the others.

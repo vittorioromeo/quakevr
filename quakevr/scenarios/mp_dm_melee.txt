@@ -1,11 +1,10 @@
-# mp_dm_melee: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (as mp_local.ps1 -Melee: guns
-# refused, the bot takes its own melee weapon)
-title A melee duel: Melee Only (no guns), a bot that parries every blow it sees; a sword in your hand
+# mp_dm_melee: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Melee Only (no guns): a bot with a sword comes for you.
+title A melee duel: a sword bot, a sword in your hand
 mp dm
 map dm3
 start 632 -648 88 0
 god
 cvar vr_run_meleeonly 1
-cvar vr_bot_parry_chance 100
 give "Knight's Sword" main
-bot active 256 0
+bot active 256 0 "Knight's Sword"
+hint The bot comes at you with a sword. Watch its arm go up before each blow and raise your sword across it to parry.

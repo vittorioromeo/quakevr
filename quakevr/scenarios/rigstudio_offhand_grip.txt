@@ -8,4 +8,4 @@ cvar vr_agrunt_freeze 1
 cmd vr_rigstudio monster_vr_grunt 4
 cmd vr_rigstudio_panel posedata 1
 cmd vr_rigstudio_grip aim
-hint Play with -flatscreenmode. The grunt aims a shotgun, which has two two-handed hotspots: two squares on the gun (Pose Keys tool), the filled green one the off hand holds. Click the other square, or pick 2 under Off-Hand Grip in Pose Studio Data (beside Off Hand): the hand goes to the second hotspot. Left Grip Place / Turn then read zero (the second hotspot's own; the first one's values come back with Auto or 1). This pose only gives the pose on screen its own pick (said in amber). Ctrl+Z undoes a pick. Spawn another grunt with a shotgun in a level (toolgun): he holds it the same way.
+hint Flat-screen only. The grunt aims a shotgun with two squares on it; his off hand holds the green one. Press O (Pose Keys) if you see no squares, then click the other one: it turns green and the hand goes there. In Pose Studio Data tick This pose only beside Off-Hand Grip: an amber note says so. Ctrl+Z undoes each step.

@@ -1,0 +1,9 @@
+# mp_net_portal_turn: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: the turning gate
+mp coop
+map vrteleporters
+start -2304 368 24 180
+god
+notarget
+cvar vr_scenario_hint_time 30
+hint Host a game first (Multiplayer > New Game; two windows on one PC: Misc/quakevr/mp/mp_local.ps1), press Test there, then join it from the other game. Guest: type setpos -2304 368 24 0 180 0 in the console, then lean and walk through the gate ahead: your view turns once and your lean stays.

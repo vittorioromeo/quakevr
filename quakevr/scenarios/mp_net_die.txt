@@ -1,0 +1,10 @@
+# mp_net_die: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Your corpse has your long arms
+mp coop
+map vrtesthall
+start 0 -288 25 90
+health 5
+cvar vr_body_tweak_upper_arm 10
+cvar vr_body_tweak_forearm 10
+spawnarmed monster_vr_grunt 4 0 140 0
+hint Look at your long arms and let the grunt shoot you: your corpse has the same arms, on your friend's screen too. The rows are Upper Arm and Forearm on Advanced Settings > Body > Arms and Pauldrons.

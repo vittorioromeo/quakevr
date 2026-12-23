@@ -1,0 +1,10 @@
+# mp_net_climb: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Online co-op: a big crate and slow lifts to climb
+mp coop
+map vrclimb
+start -230 -60 24 90
+god
+notarget
+spawn "Large Crate" 30 -80
+cvar vr_scenario_hint_time 30
+hint Host a game first (Multiplayer > New Game; two windows on one PC: Misc/quakevr/mp/mp_local.ps1), press Test there, then join it from the other game. Guest: type setpos -230 -100 24 0 90 0 in the console, then climb the big crate and the slow lift ahead: the host sees both your feet find each of them.

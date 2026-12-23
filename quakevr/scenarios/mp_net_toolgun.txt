@@ -1,0 +1,11 @@
+# mp_net_toolgun: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Co-op: a guest with the Toolgun
+mp coop
+map e1m1
+god
+notarget
+give "Toolgun" main
+cvar vr_toolgun_permanent_dir permanent_test
+cvar vr_toolgun_permanent 1
+cvar vr_scenario_hint_time 40
+hint Host a game first, press Test there, then join it from the other game. Host: spawn a crate and a ladder. Guest: take a Toolgun (Advanced Settings > Debug > Cheats and Recording) and lift the crate: its gold label goes along. Then preview and spawn an armed grunt.

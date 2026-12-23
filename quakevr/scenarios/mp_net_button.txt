@@ -1,0 +1,11 @@
+# mp_net_button: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Co-op: a wall button pressed by the other player
+mp coop
+map e1m1
+start 60 576 24 180
+god
+notarget
+cvar skill 0
+give "Shotgun" main
+cvar vr_scenario_hint_time 30
+hint Host a game first, press Test there, then join it from the other game. The host waits at the red button until the guest is behind them, then walks into it: the guest sees the host's hand press it.
