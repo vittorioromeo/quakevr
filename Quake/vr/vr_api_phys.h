@@ -161,6 +161,7 @@ extern "C"
                                                                      // slope, only its part into the slope (vr_slope_walk)
     float VR_StepSize(float fallback);                                     // SV_WalkMove step height
     void  VR_OnWaterLevelChange(struct edict_s* ent, float oldwaterlevel); // end of SV_CheckWater
+    int   VR_EntityContents(struct edict_s* ent);                          // ... SV_PointContents at its origin
     int   VR_AllowWaterSplash(struct edict_s* ent);                        // SV_CheckWaterTransition splash sounds
     int   VR_TouchLinks(struct edict_s* ent);                              // start of SV_TouchLinks: nonzero if handled
     int   VR_ExpandAbsBox(struct edict_s* ent); // SV_LinkEdict: nonzero if it set the abs box
