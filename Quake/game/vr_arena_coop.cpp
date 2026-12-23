@@ -196,6 +196,10 @@ void lookOnKeys (Ent p)
 	{
 		return;
 	}
+	bi::dprint (bi::sprintf (Str::engine ("arena: %s looks on, pressed %g (camera %g)\n"),
+	                         p->netname.bits (),
+	                         static_cast<float> (pressed),
+	                         p->vr_fallen));
 	if (who && (pressed & jumpKey) != 0)
 	{
 		flyFromBehind (p, who);
