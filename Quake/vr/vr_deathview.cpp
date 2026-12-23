@@ -454,7 +454,7 @@ bool lookingOn()
 void registerCommands()
 {
     Cmd_AddCommand("vr_death_view_status", deathviewStatus_f);
-    Cmd_AddCommand("vr_fallencam_status", [] { withMine(fallencam::printStatus); });
+    Cmd_AddCommand("vr_fallencam_status", [] { seat::forEachLocalSeat(fallencam::printStatus); });
 }
 
 } // namespace qvr::deathview

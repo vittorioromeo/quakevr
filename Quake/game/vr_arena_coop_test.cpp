@@ -1,7 +1,7 @@
 // vr_arena_coop_test.cpp -- the Survival Arena with several players (vr_arena_test 44, vr_arena_coop.cpp), in co-op with
 // room for two (`maxplayers 2;coop 1;map vrarena`): a bot is the second player. The first one falls in the wave's fight
 // and stays down until it is cleared, then both fall and the run is over.
-// vr_arena_test 45 (`maxplayers 3`, two bots; headset or flat screen): what one down sees and touches meanwhile
+// vr_arena_test 45 (`maxplayers 4`, three bots; headset or flat screen): what one down sees and touches meanwhile
 // (.vr_fallen, vr_fallencam.hpp), driven by the keys and the stick.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
@@ -158,6 +158,7 @@ enum Step // (vr_at_step)
 	flying, // flat screen: jump, a free camera
 	watching, // ... and jump again, a teammate
 	watchedFell, // the one watched dies
+	watchedLeft, // ... the next one leaves the game
 	clear,
 	secondWave,
 	allFell, // everyone down: still looking on
@@ -221,7 +222,14 @@ void key (const char* line)
 	bi::localcmd (Str::engine (line));
 }
 
-void frame (Ent a, Ent b, Ent c)
+// The living bot `p` watches, or world.
+[[nodiscard]] Ent bot (Ent p)
+{
+	const int entity = watchedBy (p);
+	return entity > 0 ? Ent (EDICT_TO_PROG (EDICT_NUM (entity))) : Ent {0};
+}
+
+void frame (Ent a)
 {
 	QCPP_VM ();
 	const bool fight = G->ar_wave > 0.0f && G->ar_mgr->think == G->VR_ARENA_ManagerThink;
@@ -237,15 +245,16 @@ void frame (Ent a, Ent b, Ent c)
 		qc::VR_AT_End ();
 		return;
 	}
-	keepUp (a);
-	keepUp (b);
-	keepUp (c);
-	const Ent first = b;
-	const Ent second = c;
+	int up = 0;
+	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
+	{
+		keepUp (p);
+		up += p->health > 0.0f ? 1 : 0;
+	}
 	switch (step)
 	{
 		case waitWave:
-			if (!fight || !bi::findflags (G->world, fld::ar_slot, G->ar_wave) || b->health <= 0.0f || c->health <= 0.0f)
+			if (!fight || !bi::findflags (G->world, fld::ar_slot, G->ar_wave) || up < 4)
 			{
 				return;
 			}
@@ -320,7 +329,7 @@ void frame (Ent a, Ent b, Ent c)
 			say (a, "jump again");
 			check (watchedBy (a) > 0, "jump again: back on a teammate");
 			G->vr_at_count = static_cast<float> (watchedBy (a));
-			kill (NUM_FOR_EDICT (first.ed ()) == watchedBy (a) ? first : second);
+			kill (bot (a));
 			next (watchedFell, 2.0f);
 			return;
 		case watchedFell:
@@ -331,6 +340,18 @@ void frame (Ent a, Ent b, Ent c)
 			say (a, "the one watched fell");
 			check (watchedBy (a) > 0 && watchedBy (a) != static_cast<int> (G->vr_at_count),
 			       "the one they watch falls: the other one");
+			G->vr_at_count = static_cast<float> (watchedBy (a));
+			qc::BotDisconnect (bot (a));
+			next (watchedLeft, 2.0f);
+			return;
+		case watchedLeft:
+			if (into (2.0f) < 1.0f)
+			{
+				return;
+			}
+			say (a, "the one watched left");
+			check (watchedBy (a) > 0 && watchedBy (a) != static_cast<int> (G->vr_at_count) && bot (a)->health > 0.0f,
+			       "the one they watch leaves the game: the last one up");
 			check ((static_cast<int> (a->vr_fallen) & qvr::fallencam::moreToWatch) == 0, "... with nobody to go on to");
 			next (clear, 90.0f);
 			return;
@@ -361,8 +382,10 @@ void frame (Ent a, Ent b, Ent c)
 			{
 				return;
 			}
-			kill (b);
-			kill (c);
+			for (Ent p = qc::VR_NextPlayer (a); p; p = qc::VR_NextPlayer (p))
+			{
+				kill (p);
+			}
 			next (allFell, 6.0f);
 			return;
 	}
@@ -491,16 +514,18 @@ void VR_AT44_Frame ()
 void VR_AT45_Begin ()
 {
 	QCPP_VM ();
-	if (G->coop == 0.0f || svs.maxclients < 3)
+	if (G->coop == 0.0f || svs.maxclients < 4)
 	{
-		arenacooptest::check (false, "test 45 needs maxplayers 3 and coop 1");
+		arenacooptest::check (false, "test 45 needs maxplayers 4 and coop 1");
 		qc::VR_AT_End ();
 		return;
 	}
 	bi::cvar_set (Str::engine ("vr_arena_wave_rest"), Str::engine ("2"));
 	bi::cvar_set (Str::engine ("vr_arena_countdown"), Str::engine ("0"));
-	qc::BotConnect (0.0f, 0.0f, 0.0f);
-	qc::BotConnect (0.0f, 0.0f, 0.0f);
+	for (int i = 0; i < 3; i++)
+	{
+		qc::BotConnect (0.0f, 0.0f, 0.0f);
+	}
 	arenacooptest::next (arenacooptest::lookon::waitWave, 60.0f);
 }
 
@@ -508,15 +533,13 @@ void VR_AT45_Frame ()
 {
 	QCPP_VM ();
 	const Ent a = qc::VR_Player ();
-	const Ent b = a ? qc::VR_NextPlayer (a) : a;
-	const Ent c = b ? qc::VR_NextPlayer (b) : b;
-	if (!c || G->time > G->vr_at_until)
+	if (!a || G->time > G->vr_at_until)
 	{
-		arenacooptest::check (false, c ? "a step in its time" : "three players in the game");
+		arenacooptest::check (false, "each step in its time");
 		qc::VR_AT_End ();
 		return;
 	}
-	arenacooptest::lookon::frame (a, b, c);
+	arenacooptest::lookon::frame (a);
 }
 
 } // namespace qc

@@ -44,7 +44,7 @@ void frame(const SeatCtx& ctx);
 // The seat's 2D pass, flat screen: whose view it is and what the keys do, at the bottom (VR_FallenCamDraw).
 void draw(const SeatCtx& ctx);
 
-// A line of numbers for the tests (vr_fallencam_status, Debug > Tests).
+// A line of numbers a seat, for the tests (vr_fallencam_status).
 void printStatus(const SeatCtx& ctx);
 
 // V_CalcRefdef (deathview::flatView): the flat view put at the camera; left as it is while there is none.

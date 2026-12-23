@@ -7246,13 +7246,14 @@ def arena_run(s, srv, a, b, late):
             time.sleep(0.3)
             got, line = camera(p)
             s.check("%s jumps: a free camera" % p.name, int(got["camera"][0]) & 1023 == 1, line)
-        was = got["view"]
+        was, at = got["view"], p.inst.mark()
         p.inst.cmd("+forward" if flat else "vr_mock_stick off 0 1")
-        time.sleep(0.7)
-        p.inst.cmd("-forward" if flat else "vr_mock_stick off 0 0")
+        wait_or_none(p.inst, r"mp_move: .*self=1", 15, at)  # (their own entity off, as they see it)
         time.sleep(0.3)
+        p.inst.cmd("-forward" if flat else "vr_mock_stick off 0 0")
+        wait_or_none(p.inst, r"mp_stop: .*self=1", 15, at)
         got, line = camera(p)
-        s.check("%s flies it" % p.name, sum((a - b) ** 2 for a, b in zip(was, got["view"])) ** 0.5 > 60, "from %s: %s" % (was, line))
+        s.check("%s flies it" % p.name, sum((a - b) ** 2 for a, b in zip(was, got["view"])) ** 0.5 > 20, "from %s: %s" % (was, line))
 
     def falls(p, others):
         """`p` killed (their body whole) with others still up: down, whatever they press, and told why; the run goes on."""
@@ -7296,7 +7297,8 @@ def arena_run(s, srv, a, b, late):
         s.check("%s has a rocket launcher and rockets" % b.name, not arena_fresh(b, inv)[0], "%s" % inv.get(b.slot))
     falls(b, [a])
 
-    # 3. a third player in the middle of the wave
+    # 3. a third player in the middle of the wave (where b fell: not onto the backpack b dropped)
+    srv.cmd("vr_scene_clean props")
     since_late = srv.mark()
     c = late()
     both.append(c)

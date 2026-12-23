@@ -31,6 +31,7 @@ constexpr float saySecs = 3.0f;
 constexpr float eyes = 22.0f; // a standing player's view_ofs z
 constexpr float feet = 24.0f; // ... and how far their origin is over the floor
 constexpr float noclip = 8.0f; // MOVETYPE_NOCLIP
+constexpr int onGround = 512; // FL_ONGROUND
 constexpr float freeCamera = static_cast<float> (qvr::fallencam::freeCamera);
 enum Key // (.vr_fallen_keys)
 {
@@ -154,6 +155,8 @@ void lookOn (Ent p)
 	// Nobody else is sent it: VR_SV_HiddenFromOthers.)
 	bi::setmodel (p, Str::engine ("progs/player.mdl"));
 	p.set (&qfields::effects, 0.0f);
+	p.set (&qfields::flags, static_cast<float> (static_cast<int> (p->flags) & ~onGround));
+	p.set (&qfields::waterlevel, 0.0f); // (nothing sets either again: noclip)
 	p.set (&qfields::solid, 0.0f); // SOLID_NOT
 	p.set (&qfields::takedamage, 0.0f);
 	p.set (&qfields::think, G->SUB_Null); // (a gibbed one's head rolling)
