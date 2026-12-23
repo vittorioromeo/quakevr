@@ -63,7 +63,7 @@ struct qgv_vr_melee_bash
 	float cvarh_vr_bash_deflect_radius; // 1951
 	float cvarh_vr_bash_deflect_window; // 1952
 	float cvarh_vr_bash_push; // 1953
-	float cvarh_vr_bash_sound; // 1954
+	int _1954[1];
 	float cvarh_vr_bash_speed; // 1955
 	int _1956[114];
 	float cvarh_vr_climb_stamina; // 2070
@@ -72,7 +72,7 @@ struct qgv_vr_melee_bash
 	float cvarh_vr_counter; // 2109
 	float cvarh_vr_counter_damage; // 2110
 	float cvarh_vr_counter_haptic; // 2111
-	float cvarh_vr_counter_sound; // 2112
+	int _2112[1];
 	float cvarh_vr_counter_window; // 2113
 	int _2114[44];
 	float cvarh_vr_debug_melee_blades; // 2158

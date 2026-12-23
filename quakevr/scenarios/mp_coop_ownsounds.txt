@@ -1,0 +1,16 @@
+# mp_coop_ownsounds: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The host's half: a coop game with
+# grunts to shove and to shoot in the head. The guest's half (their own sliders) needs a second game:
+# Misc/quakevr/mp/mp_local.ps1, or a friend.
+title Coop: shoves and headshots to hear, each player by their own volume
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Shotgun" main
+cvar vr_agrunt_repl 0
+cvar vr_headshot_sound 0
+spawn "Grunt" 90 -40
+spawn "Grunt" 200 0
+spawn "Grunt" 260 60
+hint Headshot Sound is at 0 for this test: shoot a grunt in the head and there is no headshot sound. Set Advanced Settings > Combat > Damage and Knockback > Headshot Sound back up and shoot another: it is there. With a friend in your game, each of you hears it by your own setting.

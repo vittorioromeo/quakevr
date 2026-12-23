@@ -52,8 +52,8 @@ extern "C"
 
     // Client effects (r_part.c): Quake VR's particles in place of Quake's (nonzero if they took it).
     int VR_RemoteServerText(const char* text, int length); // CL_ParseStuffText, a line that is no server command: 1: a
-                                                           // server in another process sent it, what it may run queued
-                                                           // (vr_servertext.cpp); 0: the caller queues it
+                                                           // server in another process or a demo sent it, what it may
+                                                           // run queued (vr_servertext.cpp); 0: the caller queues it
     int VR_RunParticleEffect(const float* org, const float* dir, int color, int count); // impacts, blood (svc_particle)
     int VR_ParticleExplosion(const float* org);                                         // TE_EXPLOSION
     int VR_ParticleExplosion2(const float* org, int colorStart, int colorLength);       // TE_EXPLOSION2

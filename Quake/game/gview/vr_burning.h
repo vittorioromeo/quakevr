@@ -79,7 +79,7 @@ struct qgv_vr_burning
 	float cvarh_vr_burn_nail_burning; // 2003
 	float cvarh_vr_burn_nail_convert; // 2004
 	float cvarh_vr_burn_nail_reach; // 2005
-	float cvarh_vr_burn_nail_sound; // 2006
+	int _2006[1];
 	float cvarh_vr_burn_piece_flame_size; // 2007
 	float cvarh_vr_burn_piece_flames; // 2008
 	float cvarh_vr_burn_piece_gap; // 2009

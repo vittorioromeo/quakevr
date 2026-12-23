@@ -1,6 +1,7 @@
 // vr_playerdisarm.cpp -- the game code of QuakeC's vr_playerdisarm.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -393,15 +394,8 @@ void VR_PD_DisarmSound (Ent pl, float h)
 	const FnFrame frame (fnum::VR_PD_DisarmSound);
 	float vol, ternary_77504;
 	int at, ternary, ternary_77505;
-	// float vol = min(1, max(0, cvar_hget(cvarh_vr_player_disarm_sound)));
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_player_disarm_sound);
-	vol = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
-	// if(vol <= 0)
-	if (vol <= 0.0f)
-	{
-		// return;
-		return;
-	}
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+	vol = qvr::ownvolume::disarmSent;
 	// entity at = vr_wpn_dropped != world ? vr_wpn_dropped : pl;
 	if (G->vr_wpn_dropped != G->world)
 	{
@@ -421,12 +415,12 @@ void VR_PD_DisarmSound (Ent pl, float h)
 	{
 		ternary_77504 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
 	}
-	qc::sound (Ent (at), ternary_77504, qstr::vr_disarm_clang_wav, vol, G->TRUE_);
+	qc::sound (Ent (at), ternary_77504, qstr::vr_disarm_clang_wav, vol, G->TRUE_ + qvr::ownvolume::mark);
 	// if(pl.flags & FL_CLIENT)
 	if ((float)((int)E (pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		// stuffcmd(pl, sprintf("playvol vr/disarm_sting.wav %g\n", vol));
-		bi::sprintf (qstr::playvol_vr_disarm_sting_wav_g, vol);
+		// stuffcmd(pl, sprintf("playvol vr/disarm_sting.wav %g\n", ...));
+		bi::sprintf (qstr::playvol_vr_disarm_sting_wav_g, qvr::ownvolume::stingSent);
 		qc::stuffcmd (pl, game::Str (QI (F (OFS_RETURN))));
 	}
 	// vr_pd_sounds = vr_pd_sounds + 1;
@@ -739,7 +733,6 @@ void VR_PD_Warn (Ent pl, float h, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_Warn);
-	float vol;
 	// entity oldSelf = self;
 	// self = pl; // (the hand's knock and buzz read self)
 	{
@@ -750,14 +743,9 @@ void VR_PD_Warn (Ent pl, float h, glm::vec3 dir)
 		bi::haptic (h, 0.0f, 0.200000003f, 90.0f, 0.800000012f);
 		// self = oldSelf;
 	}
-	// float vol = min(1, max(0, cvar_hget(cvarh_vr_player_disarm_sound)));
-	vol = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_player_disarm_sound)));
-	// if(vol > 0)
-	if (vol > 0.0f)
-	{
-		// sound(pl, CHAN_AUTO, "weapons/tink1.wav", vol, ATTN_NORM);
-		qc::sound (pl, G->cVR_OffHand, qstr::weapons_tink1_wav, vol, G->TRUE_);
-	}
+	// sound(pl, CHAN_AUTO, "weapons/tink1.wav", ..., ATTN_NORM);
+	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
+	qc::sound (pl, G->cVR_OffHand, qstr::weapons_tink1_wav, qvr::ownvolume::disarmSent, G->TRUE_ + qvr::ownvolume::mark);
 	// if(pl.flags & FL_CLIENT)
 	if ((float)((int)E (pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{

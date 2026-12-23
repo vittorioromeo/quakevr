@@ -1,0 +1,9 @@
+# tutorial_forcegrab: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". vrtutorial's settings room, at
+# the Force Grab Practice panel (vrtutorial_gen.py build_room2), turned to the near table 7 m away: a rock a flat-screen
+# player reaches with the settings as made (7.5 m).
+title Tutorial settings room: the force grab's rocks from its panel
+map vrtutorial
+start 1660 450 0 0
+god
+notarget
+hint You stand at the Force Grab Practice panel (on your right), the near table ahead. Without a step, look or point at one of its four rocks and bricks and pull it: it flies to you. The far table, behind it to the left, needs some steps, or more leniency on the panel.
