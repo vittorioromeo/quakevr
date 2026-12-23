@@ -1,0 +1,12 @@
+# gun_loudness: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Your shots against a grunt's: shotgun and super shotgun
+map vrtesthall
+start 0 -288 25 90
+god
+give "Shotgun" main
+give "Super Shotgun" off
+cmd give s 100
+cvar vr_agrunt_dual_chance 0
+spawn "Armed Grunt: Shotgun" 150 0
+spawn "Armed Grunt: Shotgun" 180 90
+hint Two grunts with shotguns fire at you. Let them fire, then answer with the shotgun and the super shotgun: yours are clearly louder, full and punchy.

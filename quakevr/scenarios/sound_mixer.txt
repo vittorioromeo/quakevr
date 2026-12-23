@@ -1,0 +1,14 @@
+# sound_mixer: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". e1m1's computer room: a computer's hum
+# and a lamp's 3 to 5 m away, a grunt that shoots at you.
+title The Sound Mixer, a grunt and a humming room
+map e1m1
+start 528 1888 -168 135
+god
+cvar skill 0
+cvar vr_agrunt_dual_chance 0
+give "Shotgun" main
+cmd give s 100
+spawn "Armed Grunt: Shotgun" 170 60
+cvar vr_scenario_hint_time 60
+cmd menu_vr title Sound Mixer
+hint Open the menu again for the Sound Mixer page: M mutes a row, S lets only that row be heard, the slider sets its loudness, Reset All puts everything back. Close the menu to fire and listen.

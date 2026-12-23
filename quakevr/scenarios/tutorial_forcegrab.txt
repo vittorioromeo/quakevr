@@ -6,4 +6,7 @@ map vrtutorial
 start 1660 450 0 0
 god
 notarget
-hint You stand at the Force Grab Practice panel (on your right), the near table ahead. Without a step, look or point at one of its four rocks and bricks and pull it: it flies to you. The far table, behind it to the left, needs some steps, or more leniency on the panel.
+cvar vr_forcegrab_mode 1
+cvar vr_forcegrab_button 0
+cvar vr_forcegrab_aim 0
+cvar vr_forcegrab_leniency 1
