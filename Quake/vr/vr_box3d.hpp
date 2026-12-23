@@ -658,10 +658,14 @@ bool ragdollStance(int num, glm::vec3& pelvis, glm::vec3& head, glm::vec3& feet)
 [[nodiscard]] edict_t* ragdollHolder(int num);
 // Consume a rare off-target attempt during a real player's limb hold.
 [[nodiscard]] bool ragdollPanicDue(int num);
+void               ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec3& muzzle);
 [[nodiscard]] bool ragdollBlocksShot(int num, const edict_t* gun, const glm::vec3& muzzle, const glm::vec3& end);
 #ifndef QVR_NO_TESTS
 // Test 237: torso depth of the skinned palm and weapon centre, in units (-1 if unavailable).
 void ragdollGripDepth(int num, float& hand, float& gun);
+// Test 284: how much (units) of the line from `from` to `to` (a held gun's barrel, its grip to its muzzle) lies inside
+// ragdoll `num`'s own torso, head and legs; `part` the name of the one it is longest in ("-" none). -1: no ragdoll.
+[[nodiscard]] float ragdollLineInside(int num, const glm::vec3& from, const glm::vec3& to, const char*& part);
 #endif
 // Tests (vr_knockdown_gun_collide, vr_agrunt_test 258): how deep (units) the gun shapes of edict `num`'s living ragdoll
 // (vr_box3d_gunbody.cpp; `guns` how many) lie in its own torso and legs now, the deepest of points through each box in

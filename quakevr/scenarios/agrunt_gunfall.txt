@@ -1,0 +1,12 @@
+# agrunt_gunfall: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one"
+title A toppled grunt's gun beside its body, not through it (god)
+map vrtesthall
+start -300 0 25 0
+god
+cvar vr_agrunt_dual_chance 0
+cvar vr_agrunt_ragfire 1
+cvar vr_agrunt_fall_keep_impact 100
+spawnarmed monster_vr_grunt 4 0 60 0 0 180
+spawnarmed monster_vr_grunt 6 0 90 -90 0 180
+spawnarmed monster_vr_grunt 11 0 90 90 0 180
+hint Shove or kick a grunt straight backwards (shotgun before you, nailgun on one side, Thunderbolt on the other) and stand at its feet: its gun lies beside or over its hips and legs, never through them, and it can fire at you once the barrel clears.
