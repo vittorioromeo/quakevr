@@ -16,6 +16,7 @@
 #include "q_defs.h"
 #include "common.h"
 #include "cmd.h"
+#include "gl_model.h"
 #include "console.h"
 #include "vr_b3glm.hpp"
 #include "vr_ragdoll.hpp"
@@ -783,17 +784,26 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         // Tuck a close shot in so that the arm does not carry the muzzle past the holder.
         const float reach  = 0.95f * limbLength(s, p, a.arm);
         const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
-        g.pos              = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
-        g.look             = target;
-        g.grip             = a.grip;
-        g.local            = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
-        g.duration         = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
-        g.strength         = za::clamp(a.strength, 0.f, 1.f);
-        g.drive            = drive;
-        g.gravity          = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
-        g.tolerance        = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
-        g.motor            = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
-        g.damping          = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f);
+        // The crossbow knight's wrist angle can drive the hand into the floor while tracking a higher
+        // target. Soften the downward reach before the arm goes over the shoulder and sweeps back up.
+        constexpr float dip = 0.32f;
+        if (!c.held && s.mode == Mode::Limp && target.z > shoulder.z && way.z < -dip && s.model &&
+            !q_strcasecmp(s.model->name, "progs/vrdcrossbow.mdl"))
+        {
+            way.z = -dip;
+            way   = glm::normalize(way);
+        }
+        g.pos       = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
+        g.look      = target;
+        g.grip      = a.grip;
+        g.local     = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
+        g.duration  = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
+        g.strength  = za::clamp(a.strength, 0.f, 1.f);
+        g.drive     = drive;
+        g.gravity   = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
+        g.tolerance = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
+        g.motor     = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
+        g.damping   = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f);
         setGoal(s, g, c.now, static_cast<float>(a.until - c.now));
     }
     // The torso and head, lying (limp on the floor or its fall's: not a stagger's, a get-up's, a struggle in your hands).
