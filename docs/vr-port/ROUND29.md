@@ -197,3 +197,11 @@ still needs the player's log and headset verification.
   uses the hand surface fit. Beyond arm reach the wrist stays attached and the hand can fall short of the target.
 - Fallen arena players fly in VR. Flat players follow a teammate, attack cycles teammates and jump toggles flight.
   The online camera test waits for the client to process the jump press before releasing it.
+- A fallen gunner gets extra stock contact with hips, belly and legs after two continuous seconds with the barrel
+  inside the torso or legs. Short crossings still block shots. Unconditional contact disturbed ordinary aiming.
+  The gunfall probe ended clear in 40 of 40 falls, with intersections during 2.4% of lying time.
+- Flat players dragging a prop keep the palm against it while the wrist turns. The grip test now reaches both props.
+- Armed monsters check how many hands a weapon needs without string lookups. The walking crowd uses the monster
+  index. Path searches skip redundant reads. Stationary entities reuse BSP contents and leaf lists, while carved
+  terrain and liquid changes are queried live. The server uses a faster edict lookup and a table of tuning names.
+  Weather sound updates run after the screen update when the mixer has joined.

@@ -4819,7 +4819,7 @@ constexpr float layPalmLeast = -0.2f; // a new place's palm facing away from the
 constexpr float layRayFrom      = 60.f;  // cm: the rays looking for places round the hold start this far out
 constexpr float layMargin       = 0.12f; // the cost a new place must save over the present one (no flip-flopping)
 constexpr float layWristWeight  = 1.f;   // the costs: per 90 degrees of the hand's turn off its hold pose,
-constexpr float layPalmWeight   = 1.5f;  // per the palm's facing towards the eyes (0 away .. 1 towards),
+constexpr float layPalmWeight   = 3.f;   // per the palm's facing towards the eyes (0 away .. 1 towards),
 constexpr float layMoveWeight   = 0.3f;  // per layReach from the present place,
 constexpr float layHandWeight   = 0.2f;  // per layReach from where the hold pose has the hand
 constexpr int   layMostContacts = 18;
@@ -5158,7 +5158,7 @@ struct LayContact
             const float     wrist   = wristBend(hand, frame, q, reachTo(c.at)) / 90.f;
             const glm::vec3 away    = glm::length(c.at - eye) > 1e-3f ? glm::normalize(c.at - eye) : n;
             const float     towards = (1.f - glm::dot(-c.n, away)) * 0.5f;
-            return layWristWeight * wrist + (h.drag ? 3.f : layPalmWeight) * towards +
+            return layWristWeight * wrist + layPalmWeight * towards +
                    layMoveWeight * glm::distance(c.at, at) / (layReach * cm) +
                    layHandWeight * glm::distance(c.at, pos) / (layReach * cm) +
                    layPastWeight * pastArm(c, q) / (layPalmFar * cm);
@@ -5202,6 +5202,18 @@ struct LayContact
                 c < bestCost && glm::distance(found[i].at, at) > (force ? layForceMove : 1.f) * cm &&
                 glm::dot(-found[i].n, away) >= layPalmLeast)
             {
+                // A long slide across a rounded limb can cut through it and jump between opposite faces.
+                // Choose another contact if the midpoint is further than a centimetre from the skin.
+                if (!h.drag)
+                {
+                    glm::vec3 hit;
+                    bool      inside = false;
+                    const float gap = grasp::surfaceDistance(*h.shape, h.toWorld, (at + found[i].at) * 0.5f, cm, hit, inside);
+                    if (gap < 0.f || gap > cm)
+                    {
+                        continue;
+                    }
+                }
                 best     = i;
                 bestCost = c;
             }
@@ -5268,8 +5280,8 @@ struct LayContact
     constexpr float skin = 0.3f; // cm: the palm's skin on it
     offset               = at + n * (skin * cm) - glm::mat3_cast(q) * frame.palm - pos;
     // (And no faster than layDrawnSpeed on it: a limb's facets, a hold's part handed over: no pop.)
-    // (Headsets and dragged props track the palm's middle, not the wrist, which swings round the palm as a yanked limb spins in
-    // the hand: held back, it pushed the palm 4 cm into the limb.)
+    // (Headsets and dragged props track the palm's middle, not the wrist, which swings round the palm as a yanked limb
+    // spins in the hand: held back, it pushed the palm 4 cm into the limb.)
     const glm::vec3 drawnAt = real || h.drag ? glm::mat3_cast(q) * frame.palm : glm::vec3{0.f};
     glm::vec3       drawnLocal{toLocal * glm::vec4{pos + offset + drawnAt, 1.f}};
     if (e.layDrawnHas)
