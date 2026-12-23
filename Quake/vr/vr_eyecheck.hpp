@@ -45,6 +45,7 @@ struct State
     float           expected   = 0.f; // ... and what they should be at least
     bool            looking    = false;
     bool            usable     = false;
+    bool            read       = false; // this map's first look is done
     bool            watching   = false; // GL errors by pass, a map's first seconds
     double          watchUntil = 0.0;
     char            pass[96]   = "the frame's start";

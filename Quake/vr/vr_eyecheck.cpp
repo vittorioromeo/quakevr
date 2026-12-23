@@ -97,7 +97,7 @@ enum class Answer
 
 [[nodiscard]] Answer feed(Ladder& l, const Look& look)
 {
-    if (l.known || !look.usable || look.expected < expectedShare)
+    if (l.known || !look.usable)
     {
         return Answer::Wait;
     }
@@ -105,7 +105,11 @@ enum class Answer
     {
         l.black = 0;
         l.known = true;
-        return Answer::Picture;
+        return Answer::Picture; // (in a dark room too)
+    }
+    if (look.expected < expectedShare)
+    {
+        return Answer::Wait;
     }
     if (++l.black < blackLooks)
     {
@@ -408,6 +412,8 @@ void ladderTest(testkit::Tally& t)
     {
         Ladder l;
         t.check(feedAll(l, darkRoom, 50) == Answer::Wait && l.way == Way::Usual && !l.known, name, "a dark room never counts");
+        Ladder lamp;
+        t.check(feed(lamp, Look{true, 0.3f, 0.2f}) == Answer::Picture && lamp.known, name, "a picture in one ends it");
         t.check(feedAll(l, fade, 50) == Answer::Wait && l.way == Way::Usual && !l.known, name, "a covered view never counts");
     }
     {
@@ -506,6 +512,7 @@ void lookAt(int eye, unsigned fbo, int x, int y, int width, int height)
             state().ladder.black = 0;
             state().nextLook     = realtime + firstLookAfter;
             state().watchUntil   = realtime + errorsFor;
+            state().read         = false;
         }
         state().watching = !state().ladder.known && realtime < state().watchUntil;
         state().looking  = state().world && !state().ladder.known &&
@@ -519,7 +526,9 @@ void lookAt(int eye, unsigned fbo, int x, int y, int width, int height)
                 state().usable   = uncovered(ctx);
                 state().expected = state().usable ? expectedLight(ctx) : 0.f;
             });
-            state().looking = state().usable && state().expected >= expectedShare; // (else nothing read back)
+            // (the map's first look read back whatever the light: a picture ends it; then only where black would count)
+            state().looking = state().usable && (!state().read || state().expected >= expectedShare);
+            state().read    = state().read || state().usable;
         }
     }
     if (!state().looking || width <= 0 || height <= 0)
