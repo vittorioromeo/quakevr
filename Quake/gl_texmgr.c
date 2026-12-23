@@ -1499,9 +1499,9 @@ static qboolean TexMgr_AlphaTested (gltexture_t *glt)
 TexMgr_LoadImage32 -- handles 32bit source data
 ================
 */
-static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0); // QVR: load timing passed on (vr_startup_times)
+static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0, qboolean heightsOnly); // QVR: load timing passed on (vr_startup_times)
 
-static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data)
+static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data, qboolean heightsOnly) // QVR: CPU relief
 {
 	// QVR BEGIN: load timing (vr_startup_times)
 	int	mipwidth, mipheight, picmip;
@@ -1571,7 +1571,7 @@ static void TexMgr_LoadImage32 (gltexture_t *glt, unsigned *data)
 	}
 	if (normalmap) // QVR: made from the shading, or an authored one's heights (vr/vr_normalmaps.cpp)
 		normalmap_kind[glt - gltextures_base] = (byte) VR_MakeNormalMap (glt, (byte *) data, normalmap_kind[glt - gltextures_base], normalmap_worldwidth[glt - gltextures_base]);
-	TexMgr_Upload32 (glt, data, t0);
+	TexMgr_Upload32 (glt, data, t0, heightsOnly);
 }
 
 /*
@@ -1580,7 +1580,7 @@ TexMgr_Upload32 -- QVR: TexMgr_LoadImage32's upload, its mipmaps and filter mode
 normal map made on a job, at its join (TexMgr_CommitNormalMap)
 ================
 */
-static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
+static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0, qboolean heightsOnly)
 {
 	int	miplevel, mipwidth, mipheight;
 	glformat_t internalformat;
@@ -1594,9 +1594,12 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 		VR_TexTweakReliefBake (texmgr_tweak[glt - gltextures_base], (byte *) data, glt->width * glt->height, heights);
 	if (heights && !(normalmap_kind[glt - gltextures_base] & NORMALMAP_SKIN)) // QVR: the world's: how high water stands on it (the wet ground's puddles)
 	{
-		VR_PuddleLevels ((const byte *) data, glt->width * glt->height, normalmap_puddles[glt - gltextures_base]);
+		if (!heightsOnly)
+			VR_PuddleLevels ((const byte *) data, glt->width * glt->height, normalmap_puddles[glt - gltextures_base]);
 		VR_KeepHeights (glt, (const byte *) data); // QVR (bloodrelief: in small, for the CPU; vr/vr_surfheight.cpp)
 	}
+	if (heightsOnly)
+		return;
 	// QVR END
 
 	// upload
@@ -1717,7 +1720,7 @@ static void TexMgr_Upload32 (gltexture_t *glt, unsigned *data, double t0)
 TexMgr_LoadImage8 -- handles 8bit source data, then passes it to LoadImage32
 ================
 */
-static void TexMgr_LoadImage8 (gltexture_t *glt, byte *data)
+static void TexMgr_LoadImage8 (gltexture_t *glt, byte *data, qboolean heightsOnly) // QVR: CPU relief
 {
 	extern cvar_t gl_fullbrights;
 	qboolean padw = false, padh = false;
@@ -1821,7 +1824,7 @@ static void TexMgr_LoadImage8 (gltexture_t *glt, byte *data)
 	}
 
 	// upload it
-	TexMgr_LoadImage32 (glt, (unsigned *)data);
+	TexMgr_LoadImage32 (glt, (unsigned *)data, heightsOnly); // QVR: CPU relief
 }
 
 /*
@@ -1963,13 +1966,13 @@ gltexture_t *TexMgr_LoadImageEx (qmodel_t *owner, const char *name, int width, i
 	switch (glt->source_format)
 	{
 	case SRC_INDEXED:
-		TexMgr_LoadImage8 (glt, data);
+		TexMgr_LoadImage8 (glt, data, false); // QVR: GPU upload
 		break;
 	case SRC_LIGHTMAP:
 		TexMgr_LoadLightmap (glt, data);
 		break;
 	case SRC_RGBA:
-		TexMgr_LoadImage32 (glt, (unsigned *)data);
+		TexMgr_LoadImage32 (glt, (unsigned *)data, false); // QVR: GPU upload
 		break;
 	}
 
@@ -2012,7 +2015,7 @@ gltexture_t *TexMgr_LoadImage (qmodel_t *owner, const char *name, int width, int
 TexMgr_ReloadImage -- reloads a texture, and colormaps it if needed
 ================
 */
-void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants)
+static void TexMgr_ReloadImageMode (gltexture_t *glt, int shirt, int pants, qboolean heightsOnly) // QVR: CPU relief
 {
 	byte	translation[256];
 	byte	*src, *dst, *data = NULL, *translated;
@@ -2020,7 +2023,7 @@ void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants)
 	enum srcformat fmt = glt->source_format;
 
 	// QVR BEGIN (splitprof): uploaded another way, its images kept aside (and its key) go
-	if (!texmgr_variantreload) // QVR
+	if (!heightsOnly && !texmgr_variantreload) // QVR
 	{
 		TexMgr_VariantsDrop (glt);
 		texmgr_variantkey[glt - gltextures_base] = 0;
@@ -2075,6 +2078,13 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 		return;
 	}
 
+	// QVR BEGIN: missing or changed relief source
+	if (heightsOnly && (!data || fmt != glt->source_format))
+	{
+		Hunk_FreeToLowMark (mark);
+		return;
+	}
+	// QVR END
 	if (fmt != glt->source_format)
 		Sys_Error ("Texture %s changed format from %i to %i", glt->name, glt->source_format, fmt);
 
@@ -2144,27 +2154,27 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 		Hunk_FreeToLowMark (mark);
 		return;
 	}
-	if (!texmgr_inplace) // (TexMgr_UploadBegin keeps its storage, or makes a new texture)
+	if (!heightsOnly && !texmgr_inplace) // (TexMgr_UploadBegin keeps its storage, or makes a new texture)
 		GL_DeleteTexture (glt);
-	if (!texmgr_inplace)
+	if (!heightsOnly && !texmgr_inplace)
 	// QVR END
 	glGenTextures (1, &glt->texnum);
 
 	switch (glt->source_format)
 	{
 	case SRC_INDEXED:
-		TexMgr_LoadImage8 (glt, data);
+		TexMgr_LoadImage8 (glt, data, heightsOnly); // QVR: CPU relief
 		break;
 	case SRC_LIGHTMAP:
 		TexMgr_LoadLightmap (glt, data);
 		break;
 	case SRC_RGBA:
-		TexMgr_LoadImage32 (glt, (unsigned *)data);
+		TexMgr_LoadImage32 (glt, (unsigned *)data, heightsOnly); // QVR: CPU relief
 		break;
 	}
 
 	// QVR BEGIN: textweaks: the same texture: its label and handle stand
-	if (texmgr_inplace)
+	if (heightsOnly || texmgr_inplace)
 	{
 		Hunk_FreeToLowMark (mark);
 		return;
@@ -2179,6 +2189,28 @@ invalid:	Con_Printf ("TexMgr_ReloadImage: invalid source for %s\n", glt->name);
 
 	Hunk_FreeToLowMark(mark);
 }
+
+// QVR BEGIN: reuse the source, mip and normal conversion without touching the live GPU texture.
+void TexMgr_ReloadImage (gltexture_t *glt, int shirt, int pants)
+{
+	TexMgr_ReloadImageMode (glt, shirt, pants, false);
+}
+
+int TexMgr_HeightSlot (const gltexture_t *nm)
+{
+	return (int)(nm - gltextures_base);
+}
+
+void TexMgr_ReadHeights (gltexture_t *nm)
+{
+	gltexture_t saved = *nm;
+	int slot = TexMgr_HeightSlot (nm);
+	byte kind = normalmap_kind[slot];
+	TexMgr_ReloadImageMode (nm, -1, -1, true);
+	normalmap_kind[slot] = kind;
+	*nm = saved;
+}
+// QVR END
 
 #include "vr/iw/gl_texmgr_tweaks.c" // QVR (textweaks): a map texture's look baked into its texels
 /*

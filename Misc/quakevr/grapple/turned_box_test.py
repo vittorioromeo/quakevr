@@ -12,7 +12,7 @@ VEC = r"'?\s*" + NUM + r"\s+" + NUM + r"\s+" + NUM + r"\s*'?"
 
 
 def run(script):
-    out = subprocess.run(["C:/Program Files/Git/usr/bin/bash.exe", KIT, NAME, "-Filter", "grapple|test spawn", "-Script", script], capture_output=True,
+    out = subprocess.run(["C:/Program Files/Git/bin/bash.exe", KIT, NAME, "-Filter", "grapple|test spawn", "-Script", script], capture_output=True,
                          text=True, errors="replace").stdout
 
     return out

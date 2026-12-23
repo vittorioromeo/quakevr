@@ -234,7 +234,7 @@
     {
      "value": "6",
      "label": "Standalone",
-     "help": "The best settings for a standalone headset (the Quest 3, picked on its first start): Low, then a steady 72 frames a second first. A smaller image with dynamic resolution, no MSAA, shadows, bloom or order-independent transparency, the dynamic lights Quake's way, and capped particles, marks, gibs, ragdolls and blood near your eyes. The least GPU time with Quake VR's look."
+     "help": "Quest 3 at 72 Hz. Low with fewer effects, dynamic resolution and lower particle and body limits. Also available on PC."
     }
    ]
   }

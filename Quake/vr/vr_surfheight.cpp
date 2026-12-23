@@ -9,6 +9,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "vr_asset_cache.hpp"
+#include "cvars/vr_cvars_gore.hpp"
 #include "vr_grasssurf.hpp"
 
 #include "Zancle/Container/Vector.hpp"
@@ -28,16 +29,17 @@ constexpr int GRID = 64; // a side of a texture's heights in small (a power of t
 
 struct Kept
 {
-    const gltexture_t* map  = nullptr; // the normal map
-    float              mean = 1.f;
-    unsigned char      heights[GRID * GRID];
+    bool          valid{false};
+    float         mean = 1.f;
+    unsigned char heights[GRID * GRID];
 };
 struct Heights
 {
     za::Vector<Kept> maps;
+    za::Vector<int>  slots; // grid index plus one, zero if absent, negative if the source is gone
     auto             members()
     {
-        return mem::list(maps);
+        return mem::list(maps, slots);
     }
 };
 mem::AssetCache<Heights> kept{"texture heights"};
@@ -121,24 +123,27 @@ bool faceAt(const qmodel_s* world, const glm::vec3& p, const glm::vec3& normal, 
     gltexture_t* maps[4]{};
     R_BModelCallTextures(const_cast<texture_t*>(t), maps); // (the normal map drawn: its own, or an external pack's)
     // (No water levels: no heights now, whatever its slot had before.)
-    const Kept* k0 = nullptr;
-    if (maps[2] && TexMgr_PuddleLevels(maps[2])[1] > 0.f)
+    if (!maps[2] || TexMgr_PuddleLevels(maps[2])[1] <= 0.f)
+        return false;
+    const auto slot = static_cast<za::SizeT>(TexMgr_HeightSlot(maps[2]));
+    if (slot >= kept.slots.size())
+        kept.slots.resize(slot + 1);
+    int& index = kept.slots[slot];
+    if (index < 0)
+        return false;
+    if (!index || !kept.maps[static_cast<za::SizeT>(index - 1)].valid)
     {
-        for (const Kept& k : kept.maps)
+        // Enabled after upload. Recreate only the first time a flow reaches this surface.
+        TexMgr_ReadHeights(maps[2]);
+        if (!index || !kept.maps[static_cast<za::SizeT>(index - 1)].valid)
         {
-            if (k.map == maps[2])
-            {
-                k0 = &k;
-                break;
-            }
+            index = -1;
+            return false;
         }
     }
-    if (!k0)
-    {
-        return false;
-    }
-    out.heights = k0->heights;
-    out.mean    = k0->mean;
+    const Kept& grid = kept.maps[static_cast<za::SizeT>(index - 1)];
+    out.heights      = grid.heights;
+    out.mean         = grid.mean;
     for (int k = 0; k < 4; k++)
     {
         out.s[k] = s->texinfo->vecs[0][k] * (static_cast<float>(GRID) / static_cast<float>(t->width));
@@ -159,22 +164,30 @@ float heightAt(const Face& face, const glm::vec3& p)
 extern "C" void VR_KeepHeights(const gltexture_t* nm, const byte* data)
 {
     using namespace qvr::surfheight;
-    za::Vector<Kept>& all = kept.maps;
-    Kept*             to  = nullptr;
-    for (Kept& k : all)
+    const auto slot = static_cast<za::SizeT>(TexMgr_HeightSlot(nm));
+    // Uploads replace a slot's contents, including after texture reuse.
+    if (!qvr::vr_gore_flow.value || qvr::vr_gore_relief.value <= 0.f || TexMgr_PuddleLevels(nm)[1] <= 0.f)
     {
-        if (k.map == nm)
+        if (slot < kept.slots.size())
         {
-            to = &k;
-            break;
+            int& index = kept.slots[slot];
+            if (index > 0)
+                kept.maps[static_cast<za::SizeT>(index - 1)].valid = false;
+            else
+                index = 0;
         }
+        return;
     }
-    if (!to)
+    if (slot >= kept.slots.size())
+        kept.slots.resize(slot + 1);
+    int& index = kept.slots[slot];
+    if (index <= 0)
     {
-        all.pushBack(Kept{});
-        to      = &all.back();
-        to->map = nm;
+        kept.maps.pushBack(Kept{});
+        index = static_cast<int>(kept.maps.size());
     }
+    Kept* to    = &kept.maps[static_cast<za::SizeT>(index - 1)];
+    to->valid   = true;
     const int w = static_cast<int>(nm->width), h = static_cast<int>(nm->height);
     float     total = 0.f;
     for (int y = 0; y < GRID; y++)

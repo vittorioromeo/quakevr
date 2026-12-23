@@ -518,6 +518,8 @@ struct gltexture_s *TexMgr_LoadExtNormalMap (struct gltexture_s *base, const cha
 qboolean TexMgr_IndexedSmooth (void); // Quake's own textures filtered smoothly (only then do they get heights)
 void TexMgr_PuddleLevels_f (void); // QVR: vr_weather_grounds
 qboolean TexMgr_NormalMapWaterOnly (const struct gltexture_s *nm); // QVR: its heights are only for the wet ground's water (VR_PuddleHeights)
+int TexMgr_HeightSlot (const struct gltexture_s *nm); // QVR: CPU relief cache
+void TexMgr_ReadHeights (struct gltexture_s *nm);
 const float *TexMgr_PuddleLevels (const struct gltexture_s *nm); // QVR: the water's levels on a world normal map (VR_PuddleLevels)
 int TexMgr_NormalMapGenerated (const struct gltexture_s *nm); // QVR: a normal map's verified generated components (vr/vr_pbr.cpp: 1 normal, 2 height), resolved when it was made
 

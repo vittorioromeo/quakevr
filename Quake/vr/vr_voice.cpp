@@ -143,6 +143,7 @@ struct Recipe
 // A feminine copy being made on the job pool, before its sound is loaded (VR_SndVoice takes it).
 struct Ahead
 {
+    unsigned                        generation{0};
     Recipe                          recipe;
     jobs::Future<za::Vector<float>> made;
 };
@@ -151,9 +152,10 @@ struct Ahead
 // their first use (voice::prepare, voice::frame): one table for all seats, as the known sounds' is.
 struct LoadStats
 {
-    int    count{0};
-    double seconds{0.0};      // the main thread's time on them
-    double audioSeconds{0.0}; // the sounds' length
+    unsigned generation{0};
+    int      count{0};
+    double   seconds{0.0};      // the main thread's time on them
+    double   audioSeconds{0.0}; // the sounds' length
 
     za::Array<Ahead, sizeof voiceSounds / sizeof voiceSounds[0]> ahead; // voiceSounds' copies under way
     int    takenAhead{0};                                               // of `count`, those the pool had made or begun
@@ -589,6 +591,7 @@ void makeSoon(const double delay)
 
 void onSettingChanged(cvar_t*)
 {
+    ++loadStats.generation;
     S_FlushSfxNamed(isVoiceC);
     if (vr_voice.value >= 0.5f || loadStats.count > 0) // (or another player's copies were made, and freed just now)
     {
@@ -651,8 +654,9 @@ void beginAhead(const za::SizeT i)
     Ahead&            a    = loadStats.ahead[i];
     if (!a.made.valid() && loadGameSound(voiceSounds[i], in, rate))
     {
-        a.recipe = recipeOf(copyName(i).cStr(), ZA_MOVE(in), rate, mixRate());
-        a.made   = jobs::async([r = a.recipe] { return cook(r); });
+        a.generation = loadStats.generation;
+        a.recipe     = recipeOf(copyName(i).cStr(), ZA_MOVE(in), rate, mixRate());
+        a.made       = jobs::async([r = a.recipe] { return cook(r); });
     }
 }
 
@@ -671,7 +675,7 @@ void loadAhead(const za::SizeT i)
     for (za::SizeT i = 0; i < loadStats.ahead.size(); i++)
     {
         Ahead& a = loadStats.ahead[i];
-        if (a.made.valid() && !q_strcasecmp(base, voiceSounds[i]) && a.recipe == r)
+        if (a.generation == loadStats.generation && a.made.valid() && !q_strcasecmp(base, voiceSounds[i]) && a.recipe == r)
         {
             out = a.made.get();
             return true;
@@ -1327,6 +1331,9 @@ void prepare()
     }
     for (za::SizeT i = 0; i < loadStats.ahead.size(); i++)
     {
+        // Map preparation already waits for the pool. Replace obsolete recipes before dispatch.
+        if (loadStats.ahead[i].generation != loadStats.generation)
+            loadStats.ahead[i] = {};
         if (!S_SoundLoaded(copyName(i).cStr()))
         {
             beginAhead(i);
@@ -1358,7 +1365,12 @@ void frame()
     bool took = false;
     for (za::SizeT i = 0; i < loadStats.ahead.size(); i++)
     {
-        if (!took && loadStats.ahead[i].made.ready())
+        // Destroying a pending future waits. Retire only completed work, without
+        // precaching stale copies (which would cook the new recipe on this thread).
+        Ahead& a = loadStats.ahead[i];
+        if (a.generation != loadStats.generation && a.made.ready())
+            a = {};
+        else if (!took && a.made.ready())
         {
             loadAhead(i);
             took = true;

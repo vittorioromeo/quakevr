@@ -647,7 +647,8 @@ za::Vector<InspectedAutosave> inspected;
 // Whether what it was found to be still holds: its package and its campaign (-1: refused for it) as then.
 [[nodiscard]] bool stillSo(const InspectedAutosave& e)
 {
-    return e.packageWasHere == packageHere(e.save.packageSha) &&
+    // An open/read failure can clear without a change to the file or its timestamp.
+    return ZA_STRCMP(e.refusal, "unreadable") != 0 && e.packageWasHere == packageHere(e.save.packageSha) &&
            (e.save.campaign >= 0 || e.campaigns == saveIndex.campaigns);
 }
 

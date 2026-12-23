@@ -29,7 +29,7 @@ agent = sys.argv[1] if len(sys.argv) > 1 else "flatwall"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qvrtest  # noqa: E402  (the tests' library: Misc/quakevr/qvrtest.py)
 KIT = qvrtest.KIT
-BASH = os.environ.get("KIT_BASH", "C:/Program Files/Git/usr/bin/bash.exe")
+BASH = os.environ.get("KIT_BASH", "C:/Program Files/Git/bin/bash.exe")
 if not os.path.exists(BASH):
     BASH = "bash"
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

@@ -221,9 +221,11 @@ struct WoundScratch
     za::Vector<PendingPaint> pending; // the frame's paints not drawn yet (flushPaints), and those being drawn
     za::Vector<PendingPaint> drawing;
     za::Vector<LaterPaint>   later;
+    int                      nextOwn{0};
+    bool                     burnLast{false};
     auto                     members()
     {
-        return mem::list(splats, blown, pending, drawing, later);
+        return mem::list(splats, blown, pending, drawing, later, nextOwn, burnLast);
     }
 };
 mem::Scratch<WoundScratch> woundsScratch{"wounds"};
@@ -512,6 +514,8 @@ void releaseTexture()
 {
     woundsScratch.pending.clear(); // (their layers gone)
     woundsScratch.later.clear();
+    woundsScratch.nextOwn  = 0;
+    woundsScratch.burnLast = false;
     if (array)
     {
         GL_DeleteNativeTexture(array);
@@ -4112,7 +4116,8 @@ void steps(float dt)
         if (take != glm::vec4{0.f} && m.view && !allAtOnce())
         {
             m.owed[0] += take;
-            m.owed[1] += take;
+            if (isSided(i))
+                m.owed[1] += take;
         }
         else if (take != glm::vec4{0.f})
         {
@@ -4125,34 +4130,39 @@ void steps(float dt)
 // owe one (steps). All four layers in the step's frame were a spike of the Quest's GPU, ten times a second while burning.
 void ownFrame()
 {
-    flushPaints(); // (this frame's burns to wait their turn)
-    if (!woundsScratch.later.empty())
+    flushPaints();
+    // Alternate burns with decay under sustained load. Keep the existing backlog bound.
+    auto& w = woundsScratch;
+    if (w.later.empty() || w.burnLast)
+    {
+        const int count = 2 * maskCount();
+        for (int step = 0; step < count; ++step)
+        {
+            const int pos = (w.nextOwn + step) % count;
+            const int i = pos / 2, k = pos % 2;
+            Mask&     m = masks[static_cast<za::SizeT>(i)];
+            if (!m.ent || !m.view || m.owed[k] == glm::vec4{0.f})
+                continue;
+            int in[2], side[2];
+            if (k >= layersOf(i, in, side))
+                continue;
+            const glm::vec4 take = m.owed[k];
+            m.owed[k]            = glm::vec4{0.f};
+            w.nextOwn            = (pos + 1) % count;
+            w.burnLast           = false;
+            subtract(i, take, true, k);
+            while (w.later.size() > 12)
+                drawLaterAt(0);
+            return;
+        }
+    }
+    if (!w.later.empty())
     {
         do
         {
             drawLaterAt(0);
-        } while (woundsScratch.later.size() > 12); // (more than come of one step: no falling behind)
-        return;
-    }
-    for (int i = 0; i < maskCount(); i++)
-    {
-        Mask& m = masks[static_cast<za::SizeT>(i)];
-        if (!m.ent || !m.view)
-        {
-            continue;
-        }
-        int       in[2], side[2];
-        const int n = layersOf(i, in, side);
-        for (int k = 0; k < n; k++)
-        {
-            if (m.owed[k] != glm::vec4{0.f})
-            {
-                const glm::vec4 take = m.owed[k];
-                m.owed[k]            = glm::vec4{0.f};
-                subtract(i, take, true, k);
-                return;
-            }
-        }
+        } while (w.later.size() > 12);
+        w.burnLast = true;
     }
 }
 
@@ -4551,6 +4561,8 @@ void clear()
     }
     maskOf.clear();
     woundsScratch.later.clear();
+    woundsScratch.nextOwn  = 0;
+    woundsScratch.burnLast = false;
     resetGear();
     events.clear();
     clearQueue();
