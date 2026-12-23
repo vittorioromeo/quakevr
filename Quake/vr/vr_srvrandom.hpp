@@ -25,6 +25,11 @@ void                  restoreMapSeed(za::U32 seed); // VR_OnLoadGame: the saved 
 // This map's server stream seeded from the clock (sv_random_seed 0, no test's seed): its AI, gibs and ragdolls differ
 // run to run (vr_physics_hash says so: a determinism check needs sv_random_seed or vr_bench_seed).
 [[nodiscard]] bool clockSeeded();
+// Whether this game is to play the same every run: its server stream comes from a named seed (sv_random_seed,
+// vr_bench_seed, a motion take's: seedNow, seedNextMap), or its frames are a script's fixed ones (vr_fixed_frames: the
+// tests'). Work on the pool whose end the game can tell is waited for then (the navmesh's jobs, a brush model's tree);
+// a normal game, no two of which are alike anyway, never waits.
+[[nodiscard]] bool repeatable();
 // The server stream's draws (QuakeC's random() and the engine's rand() of it) this session: a check that a skipped
 // piece of the game drew none (vr_itemthink_verify).
 [[nodiscard]] za::U64 serverDraws();

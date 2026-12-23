@@ -101,14 +101,29 @@ struct Tree
 
 extern mem::Cache<Tree> tree;
 
+// A brush model's tree for one box, made in play on the pool (startModelTree): arrays of its own, so the box's other
+// trees are traced meanwhile.
+struct ModelTree
+{
+    za::SizeT sub = 0;
+    Tree      tree;
+    auto      members()
+    {
+        return qvr::mem::list(sub, tree);
+    }
+};
+
+inline constexpr za::SizeT maxModelTrees = 128; // past these a model is swept each time
+
 // Monsters' trees (vr_mhull): one per box size their widths ask for (a few: the widths come from the classes'
-// settings); the player's size shares the player's tree.
+// settings); the player's size shares the player's tree. And the trees of single brush models, for any box.
 struct MonsterTrees
 {
-    za::Vector<Tree> trees;
-    auto             members()
+    za::Vector<Tree>      trees;
+    za::Vector<ModelTree> models; // (room for maxModelTrees from the first: a job holds its tree by pointer)
+    auto                  members()
     {
-        return qvr::mem::list(trees);
+        return qvr::mem::list(trees, models);
     }
 };
 
@@ -118,7 +133,7 @@ inline constexpr za::SizeT maxMonsterTrees = 128; // reserved before asynchronou
 
 struct HullAudit
 {
-    za::U64 slots = 0, clears = 0, runtimeBuilds = 0;
+    za::U64 slots = 0, clears = 0, runtimeBuilds = 0, swept = 0;
 };
 
 inline HullAudit hullAudit;
@@ -228,7 +243,25 @@ float          classWidth(int klass, float size, float quake);
 int         buildTree(Tree& t, const Brushes& b, za::SizeT sub, const glm::dvec3* watch = nullptr, bool report = true);
 const Tree& treeFor(const Brushes& b, za::SizeT sub, const glm::vec3& ext, const char* target = nullptr);
 trace_t     treeTrace(const Tree& t, int head, const glm::vec3& start, const glm::vec3& end);
-void        build(Brushes& b, qmodel_t* world, za::U64 key);
+// A box (mins..maxs about the point) through a model (sub; hull0 its hull 0) as the box's tree answers, without the tree.
+[[nodiscard]] trace_t sweepModel(
+    const Brushes&   b,
+    const hull_t&    hull0,
+    za::SizeT        sub,
+    const glm::vec3& start,
+    const glm::vec3& mins,
+    const glm::vec3& maxs,
+    const glm::vec3& end);
+// A move's box (lo..hi) from s to e through a model of `built` at `origin`: its tree, or a sweep while it has none.
+[[nodiscard]] trace_t traceModel(
+    const qmodel_t&  model,
+    za::SizeT        sub,
+    const glm::vec3& s,
+    const glm::vec3& lo,
+    const glm::vec3& hi,
+    const glm::vec3& e,
+    const glm::vec3& origin);
+void build(Brushes& b, qmodel_t* world, za::U64 key);
 // Hole blockers (vr_hull_holes.cpp, vr_hull_holes): after build's brushes, the boxes that close the gaps narrower than
 // Quake's 32 box (grates, bars, pillar rows, a lift's edge) for every narrower box; holesKey: what they depend on
 // beyond the world's geometry (the setting, the entities), mixed into keyOf.

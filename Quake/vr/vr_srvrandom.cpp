@@ -41,7 +41,7 @@ za::FastNonCryptoRng rng{1u};
 za::U64              currentSeed   = 1u;
 za::U64              drawCount     = 0u; // seat-shared: the server's stream's draws this session (serverDraws)
 bool                 nextMapArmed  = false;
-bool                 seededByClock = false; // (the last map load's seed: the clock's)
+bool                 seededByClock = true; // (the stream's last seed: the clock's; no server yet: nothing repeats)
 za::U64              nextMapSeed   = 0u;
 // The gameplay streams (Stream), each from derivedSeed(streamSalt + its index).
 constexpr za::U64    streamSalt = 0x5EED5EEDA11CE000ull;
@@ -162,7 +162,8 @@ za::U32 mapSeed()
 void seedNow(za::U64 seed)
 {
     currentSeed = seed;
-    rng         = za::FastNonCryptoRng{seed};
+    seededByClock = false; // (a named seed, a map loaded from the clock's or not; the clock's own: VR_ServerRandomMapLoad)
+    rng = za::FastNonCryptoRng{seed};
     for (int i = 0; i < static_cast<int>(Stream::Count); i++)
     {
         streams[i] = za::FastNonCryptoRng{derivedSeed(streamSalt + static_cast<za::U64>(i))};
@@ -204,7 +205,7 @@ extern "C" void VR_ServerRandomMapLoad(void)
     using namespace qvr::srvrandom;
     za::U64 seed  = 0u;
     lastLoadArmed = nextMapArmed; // (the map's content seed too: chooseMapSeed)
-    seededByClock = false;
+    bool byClock  = false;
     if (nextMapArmed)
     {
         seed         = nextMapSeed;
@@ -212,18 +213,24 @@ extern "C" void VR_ServerRandomMapLoad(void)
     }
     else if ((seed = cvarSeed()) == 0u)
     {
-        seededByClock = true;
+        byClock = true;
         // The clock's, kept to 32 bits so sv_random_seed can name it again (developer 1 prints it).
         const za::U64 t = static_cast<za::U64>(za::Clock::nowNanoseconds());
         seed            = ((t ^ (t >> 32)) & 0xFFFFFFFFull) | 1u;
     }
     seedNow(seed);
+    seededByClock = byClock;
     Con_DPrintf("server random seed %llu\n", static_cast<unsigned long long>(seed));
 }
 
 bool qvr::srvrandom::clockSeeded()
 {
     return seededByClock;
+}
+
+bool qvr::srvrandom::repeatable()
+{
+    return !seededByClock || vr_fixed_frames.value != 0.f;
 }
 
 za::U64 qvr::srvrandom::serverDraws()
