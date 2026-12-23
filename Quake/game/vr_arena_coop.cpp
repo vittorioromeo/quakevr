@@ -3,7 +3,8 @@
 // (docs/vr-port/ARENA_DIRECTOR.md, "Several players"). With one player every answer here is what the arena did before.
 //
 // One who falls is told so (VR_ARENA_Fell, player.cpp's PlayerDie) and stays down until the wave is cleared
-// (VR_ARENA_StaysDown, asked by client.cpp's respawn: a press says it again), then comes
+// (VR_ARENA_StaysDown, asked by client.cpp's respawn: a press says it again), looking on meanwhile through a camera of
+// their own (VR_ARENA_FallenThink, asked by PlayerDeathThink; its view: vr/vr_fallencam.hpp), then comes
 // back at a start with full health and no weapons (VR_ARENA_BringBack); all down ends the run (VR_ARENA_ManagerThink).
 // Who comes in once the run has begun, back from a death or new to the game, starts it as the first ones did: with
 // their fists (VR_ARENA_PlayerIn, asked by PutClientInServer).
@@ -14,6 +15,8 @@
 #include "gview/vr_arena_coop.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_fallencam.hpp"
+#include "../vr/vr_hull.hpp"
 
 namespace bi = game::bi;
 using game::Ent;
@@ -25,6 +28,15 @@ namespace arenacoop
 {
 constexpr float dead = 2.0f; // DEAD_DEAD: the button has to come up before it asks again
 constexpr float saySecs = 3.0f;
+constexpr float eyes = 22.0f; // a standing player's view_ofs z
+constexpr float feet = 24.0f; // ... and how far their origin is over the floor
+constexpr float noclip = 8.0f; // MOVETYPE_NOCLIP
+constexpr float freeCamera = static_cast<float> (qvr::fallencam::freeCamera);
+enum Key // (.vr_fallen_keys)
+{
+	attackKey = 1,
+	jumpKey = 2,
+};
 
 // In the game: a client in play or a bot. (Who left leaves their player behind, dead.)
 [[nodiscard]] bool inGame (Ent p)
@@ -68,9 +80,121 @@ constexpr float saySecs = 3.0f;
 	return G->ar_down == 0.0f && G->ar_mgr->think == G->VR_ARENA_ManagerThink;
 }
 
+// Who has a camera of their own: a client (a bot has none).
+[[nodiscard]] bool person (Ent p)
+{
+	const int slot = NUM_FOR_EDICT (p.ed ()) - 1;
+	return slot >= 0 && slot < svs.maxclients && svs.clients[slot].active && svs.clients[slot].spawned;
+}
+
+[[nodiscard]] bool onFlatScreen (Ent p)
+{
+	return qvr::hull::isFlat (p.ed ());
+}
+
 void sayDown (Ent p)
 {
-	qc::VR_ARENA_Show (p, Str::engine ("YOU ARE DOWN\n\nyou are back when the wave is cleared\n"), saySecs);
+	const char* const text = onFlatScreen (p)
+	                             ? "YOU ARE DOWN\n\nyou are back when the wave is cleared\n"
+	                             : "YOU ARE DOWN\n\nyou are back when the wave is cleared\nyour stick flies your view until then\n";
+	qc::VR_ARENA_Show (p, Str::engine (text), saySecs);
+}
+
+// ---- A fallen one looking on (.vr_fallen: vr_fallencam.hpp) ----
+
+// The teammate p watches, or world.
+[[nodiscard]] Ent watched (Ent p)
+{
+	const int entity = (static_cast<int> (p->vr_fallen) & (qvr::fallencam::moreToWatch - 1)) - qvr::fallencam::freeCamera;
+	return entity > 0 ? Ent (EDICT_TO_PROG (EDICT_NUM (entity))) : Ent {0};
+}
+
+// The living player after p, counting round them, or world.
+[[nodiscard]] Ent livingAfter (Ent p)
+{
+	const Ent next = livingFrom (qc::VR_NextPlayer (p));
+	return next ? next : qc::VR_ARENA_PlayerTurn (0.0f);
+}
+
+void flyFrom (Ent p, const glm::vec3& eye)
+{
+	p.set (&qfields::vr_fallen, freeCamera);
+	bi::setorigin (p, eye - glm::vec3 (0.0f, 0.0f, eyes));
+	p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+}
+
+// Let go to fly: from where the camera behind `who` was.
+void flyFromBehind (Ent p, Ent who)
+{
+	QCPP_VM ();
+	using namespace qvr::fallencam;
+	const glm::vec3 pivot = who->origin + glm::vec3 (0.0f, 0.0f, watchAbove);
+	const glm::vec3 back = bi::makevectors (p->v_angle).forward * -watchBehind;
+	bi::traceline (pivot, pivot + back, G->TRUE_, p);
+	flyFrom (p, pivot + back * qbi::max_ (0.0f, G->trace_fraction - watchRoom / watchBehind));
+}
+
+void watch (Ent p, Ent who)
+{
+	p.set (&qfields::vr_fallen, freeCamera + static_cast<float> (NUM_FOR_EDICT (who.ed ())));
+}
+
+// Their body left where it fell, their own entity a camera from here on: standing up there, touching nothing.
+void lookOn (Ent p)
+{
+	QCPP_VM ();
+	if (p->vr_deathdoll_body.isWorld ()) // (else a body of its own lies there: vr_deathdoll.cpp)
+	{
+		qc::CopyToBodyQue (p);
+	}
+	p.set (&qfields::vr_fallen_at, p->origin);
+	const glm::vec3 floor = p->origin + glm::vec3 (0.0f, 0.0f, p->mins.z);
+	p.set (&qfields::health, qbi::min_ (0.0f, p->health)); // (the kill command leaves it)
+	p.set (&qfields::model, Str::engine (""));
+	p.set (&qfields::modelindex, 0.0f);
+	p.set (&qfields::solid, 0.0f); // SOLID_NOT
+	p.set (&qfields::takedamage, 0.0f);
+	p.set (&qfields::think, G->SUB_Null); // (a gibbed one's head rolling)
+	p.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+	p.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, eyes));
+	bi::setsize (p, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
+	p.set (&qfields::vr_fallen_keys, static_cast<float> (attackKey | jumpKey)); // (held as they fell: no press)
+	flyFrom (p, floor + glm::vec3 (0.0f, 0.0f, feet + eyes));
+	if (const Ent who = livingAfter (p); who && onFlatScreen (p))
+	{
+		watch (p, who);
+	}
+	bi::dprint (bi::sprintf (Str::engine ("arena: %s looks on (camera %g)\n"), p->netname.bits (), p->vr_fallen));
+}
+
+// What the flat screen's line offers: someone else up to watch.
+void offerMore (Ent p)
+{
+	const Ent who = watched (p);
+	const Ent to = who ? livingAfter (who) : qc::VR_ARENA_PlayerTurn (0.0f);
+	const int camera = static_cast<int> (p->vr_fallen) & (qvr::fallencam::moreToWatch - 1);
+	p.set (&qfields::vr_fallen, static_cast<float> (camera + (to && to != who ? qvr::fallencam::moreToWatch : 0)));
+}
+
+// The flat screen's keys: attack the next teammate, jump between watching one and flying.
+void lookOnKeys (Ent p)
+{
+	const int held = (p->button0 != 0.0f ? attackKey : 0) | (p->button2 != 0.0f ? jumpKey : 0);
+	const int pressed = held & ~static_cast<int> (p->vr_fallen_keys);
+	p.set (&qfields::vr_fallen_keys, static_cast<float> (held));
+	const Ent who = watched (p);
+	if (pressed == 0)
+	{
+		return;
+	}
+	if (who && (pressed & jumpKey) != 0)
+	{
+		flyFromBehind (p, who);
+	}
+	else if (const Ent to = who ? livingAfter (who) : qc::VR_ARENA_PlayerNear (p->origin); to)
+	{
+		watch (p, to);
+	}
 }
 } // namespace arenacoop
 } // namespace
@@ -208,6 +332,55 @@ float VR_ARENA_StaysDown (Ent self)
 	return 1.0f;
 }
 
+// PlayerDeathThink, each frame of a dead player's: once their fall is over with the wave still on, they look on through
+// a camera until they are back. 0: not so, dead as in any game. (The run over, those already looking on go on so.)
+float VR_ARENA_FallenThink (Ent self)
+{
+	QCPP_VM ();
+	if (!arenacoop::coopRun () || !arenacoop::person (self))
+	{
+		return 0.0f;
+	}
+	if (self->vr_fallen == 0.0f)
+	{
+		if (!arenacoop::waveOn () || !qc::VR_ARENA_AnyPlayerUp ())
+		{
+			return 0.0f;
+		}
+		arenacoop::lookOn (self);
+	}
+	else if (!arenacoop::waveOn () && G->ar_down == 0.0f)
+	{
+		return 0.0f;
+	}
+	self.set (&qfields::deadflag, arenacoop::dead);
+	self.set (&qfields::movetype, arenacoop::noclip);
+	if (arenacoop::onFlatScreen (self))
+	{
+		arenacoop::lookOnKeys (self);
+	}
+	const Ent who = arenacoop::watched (self);
+	if (who && !arenacoop::onFlatScreen (self)) // (a headset put on meanwhile)
+	{
+		arenacoop::flyFromBehind (self, who);
+	}
+	else if (who && arenacoop::living (who))
+	{
+		bi::setorigin (self, who->origin); // (what is sent to them: what is round the one they watch)
+		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+	}
+	else if (const Ent to = who ? arenacoop::livingAfter (who) : who; to) // (they fell, or left)
+	{
+		arenacoop::watch (self, to);
+	}
+	else if (who)
+	{
+		arenacoop::flyFromBehind (self, who);
+	}
+	arenacoop::offerMore (self);
+	return 1.0f;
+}
+
 // Everyone down comes back. The manager calls it as a wave is cleared, and as one starts (for who fell between two).
 void VR_ARENA_BringBack ()
 {
@@ -231,6 +404,7 @@ void VR_ARENA_BringBack ()
 void VR_ARENA_PlayerIn (Ent self)
 {
 	QCPP_VM ();
+	self.set (&qfields::vr_fallen, 0.0f); // (the view their own again)
 	if (!arenacoop::coopRun () || !G->ar_stripped)
 	{
 		return;

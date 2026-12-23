@@ -38,3 +38,8 @@ extern "C" int VR_SV_HiddenFromOthers(edict_t* ent)
     const int num = NUM_FOR_EDICT(ent);
     return num >= 1 && num <= svs.maxclients && qvr::progs::fieldInt(ent, ofs) != 0 ? 1 : 0;
 }
+// sv_user.c: a dead player no input moves; a co-op arena's fallen one flies a camera (vr_fallencam.hpp).
+extern "C" int VR_SV_LiesDead(const edict_t* player)
+{
+    return player->v.health <= 0.f && player->v.movetype != static_cast<float>(MOVETYPE_NOCLIP) ? 1 : 0;
+}

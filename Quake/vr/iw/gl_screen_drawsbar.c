@@ -55,6 +55,7 @@ static void SCR_DrawSeatHud (seathud_t *hud)
 	{
 		VR_FlatHitDraw ();
 		VR_CoopMarkersDraw (); // the other players' markers over its view (vr/vr_coopmarkers.cpp)
+		VR_FallenCamDraw (); // a co-op arena's fallen player: whose view it is, the keys (vr/vr_fallencam.cpp)
 		VR_PermanentLabelsDraw (); // the toolgun's permanent entities' labels (vr/vr_permanent.cpp)
 		SCR_DrawCrosshair ();
 		SCR_CheckDrawCenterString (hud);

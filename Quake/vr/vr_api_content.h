@@ -46,6 +46,8 @@ extern "C"
     // SV_WriteEntitiesToClient: a client's entity kept from the other clients (a dead player whose ragdoll body lies
     // there, vr_deathview.cpp).
     int VR_SV_HiddenFromOthers(edict_t* ent);
+    // sv_user.c: a dead player no input moves (all of them, but a co-op arena's fallen one flying a camera).
+    int VR_SV_LiesDead(const edict_t* player);
     // SV_WriteEntitiesToClient: an entity sent to every client wherever it stands, past the PVS (one of a Survival
     // Arena wave's last foes, outlined through walls: vr_arenaxray.cpp).
     int VR_SV_SendPastPVS(edict_t* ent);

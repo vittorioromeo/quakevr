@@ -3402,6 +3402,9 @@ struct qfields
 	float vr_saw_worn_at; // 4427: gore7: ... when it last did
 	float vr_ag_lc_from; // 4428: agcharge: an armed humanoid's Crystal Lance (its prop): when its charge began (0: none)
 	float vr_ag_lc_at; // 4429: agcharge: ... when it was last charged (VR_AG_LanceCharge; over 0.25 s ago: let go)
+	float vr_fallen; // 4430: fallenview: a player down till the arena's wave is cleared: 0 not (or still falling), 1 flies a free camera, 1 + a teammate's entity number watches them (fallencam::freeCamera; sent as STAT_QVR_FALLEN)
+	float vr_fallen_keys; // 4431: fallenview: ... their buttons held last frame (1 attack, 2 jump)
+	glm::vec3 vr_fallen_at; // 4432: fallenview: ... where their body fell (their marker stays there: vr_coopmarkers_server.cpp)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

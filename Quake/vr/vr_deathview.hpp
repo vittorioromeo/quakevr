@@ -38,6 +38,9 @@ void place(const hands::State& s, glm::vec3& origin, glm::vec3& angles);
 // head's own place and turn, the mouse's look on top. Third Person and Off: the view as it was (Quake's, on the floor).
 void flatView(glm::vec3& origin, glm::vec3& angles);
 
+// Down in a co-op arena, looking on through a camera of their own (vr_fallencam.hpp): no death view.
+[[nodiscard]] bool lookingOn();
+
 // Whether the Immersive view holds now (the hands and the gear not drawn).
 [[nodiscard]] bool immersive();
 

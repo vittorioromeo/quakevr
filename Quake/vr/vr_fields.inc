@@ -365,6 +365,8 @@ QVR_FIELD(vr_adpoison) // AD poison: the poison (an entity) ticking on it (vr_ad
 QVR_FIELD(vr_death_from) // ... where it came from, from its origin as it died
 QVR_FIELD(vr_deathdoll) // a player's ragdoll body's player (an entity; QC vr_deathdoll.qc) (vr_deathview.cpp: the camera follows its head)
 QVR_FIELD(vr_deathdoll_pushtime) // when a hit's knockback last pushed a player (QC combat.qc T_Damage): close quarters doesn't brake it (vr_closequarters.cpp)
+QVR_FIELD(vr_fallen)    // a co-op arena's fallen player: the camera they look through (vr_fallencam.hpp; vr_arena_coop.cpp)
+QVR_FIELD(vr_fallen_at) // ... and where their body fell
 QVR_FIELD(vr_deathdoll_body) // a dead player's ragdoll body (an entity; QC vr_deathdoll.qc): he is not sent to the others while it is (sv_main.c)
 QVR_FIELD(vr_knockdown) // a monster knocked down by a shove (QC vr_knockdown.qc): 1 a ragdoll while alive (vr_box3d.cpp), 2 getting up
 QVR_FIELD(vr_bloodied) // it has bled (QC vr_wounds.qc VR_Wound_Hit: a wound that bleeds, not a shove's): a live ragdoll's limbs flung bleed (box3d::limbsBleed; a progs without vr_bled_at)

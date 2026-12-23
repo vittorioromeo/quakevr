@@ -73,6 +73,7 @@
 #include "vr_color.hpp"
 #include "vr_comfortfade.hpp"
 #include "vr_deathview.hpp"
+#include "vr_fallencam.hpp"
 #include "vr_drawblend.hpp"
 #include "vr_emissive.hpp"
 #include "vr_explosiondebris.hpp"
@@ -7456,6 +7457,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         }
         const int   viewSeat = CL_SeatIndex();
         const float darkness = lowceil::frame(viewSeat, s);
+        fallencam::frame(ctx);
         comfortfade::frame(V_SeatViewOf(viewSeat)->comfort, darkness);
     }
     {
@@ -7465,7 +7467,9 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         setupFrontButton(HAND_MAIN);
         setupFrontButton(HAND_OFF);
     }
-    if (deathview::immersive() || flattp::followingBody()) // (or the flat third-person camera following it: vr_flat_tp_death)
+    if (deathview::immersive() ||
+        flattp::followingBody() || // (or the flat third-person camera following it: vr_flat_tp_death)
+        fallencam::active(ctx))    // (or a co-op arena's fallen player's camera)
     {
         // Dead, the view in the ragdoll's head (vr_death_view 2): the hands and the gear not drawn (they stay where you
         // stand, far from the body).
