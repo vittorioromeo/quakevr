@@ -37,14 +37,15 @@
 // 2), then each program's key (8 bytes), format, length, the last session that used it (version 2) and binary. Main
 // thread only (GL). Several shader sets live side by side (2026-11-17, his adb session: safe mode on and off,
 // vr_shadow_dlights, MSAA each a set of ~120 programs, 45-75 s to compile on the Quest 3): a program is dropped only
-// when no session used it for progKeepSessions sessions, or the oldest first past progMaxBytes (a version 1 pack is
-// read: its programs as last used by the session before). (From harness4's stash: on the PC it saved nothing, 273 vs
-// 296 ms, so it was off there by default. startupcache, 2026-12-06: on there too, as 1.2.0's Intel players wait ~100 s
-// for the set at every start (ROUND26 "startupcache"), except under -glescompat and GL safe mode; never where the
-// driver has no binary format.) Not keyed by the build: a program has no state from the engine but its text (no
-// glBindAttribLocation, no transform feedback, no separable programs), which the key hashes; so an update compiles only
-// the shaders it changed. Other drivers' packs: the newest progKeepPacks kept (a laptop's two GPUs, a driver rolled
-// back), the rest go when a new driver's pack is made (a driver update).
+// when no session used it for progKeepSessions sessions, or the oldest first past progMaxBytes (an older layout's pack
+// is not read: before version 3 a program had no hash, and Adreno may take a damaged binary and draw nothing with it).
+// (From harness4's stash: on the PC it saved nothing, 273 vs 296 ms, so it was off there by default. startupcache,
+// 2026-12-06: on there too, as 1.2.0's Intel players wait ~100 s for the set at every start (ROUND26 "startupcache"),
+// except under -glescompat and GL safe mode; never where the driver has no binary format.) Not keyed by the build: a
+// program has no state from the engine but its text (no glBindAttribLocation, no transform feedback, no separable
+// programs), which the key hashes; so an update compiles only the shaders it changed. Other drivers' packs: the newest
+// progKeepPacks kept (a laptop's two GPUs, a driver rolled back), the rest go when a new driver's pack is made (a
+// driver update).
 namespace
 {
 
@@ -161,14 +162,13 @@ void progPruneOthers()
     }
 }
 
-// The programs' heads in a pack's file, each with its binary's place there; what the read says of it, or null (none of it
-// is a pack's). `damaged`: 1 if it is cut short. `current`: this layout (an older one's binaries are read for their hashes).
+// The programs' heads in a pack's file, each with its binary's place there; what the read says of it, or null (none of
+// it is a pack's). `damaged`: 1 if it is cut short.
 struct ProgHeads
 {
     za::Vector<ProgEntry> entries;
     unsigned              session = 0;
     int                   damaged = 0;
-    bool                  current = false;
     const char*           note    = "";
 };
 ProgHeads progReadHeads(FILE* in)
@@ -184,46 +184,32 @@ ProgHeads progReadHeads(FILE* in)
         out.note = "the pack is not one (cut short or damaged): every program made again";
         return out;
     }
-    if (header[0] < 1 || header[0] > progVersion)
+    if (header[0] != progVersion)
     {
-        out.note = "the pack is another layout (a newer game's, or damaged): every program made again";
+        out.note = "the pack is another layout (another version's, or damaged): every program made again";
         return out;
     }
-    const bool stamped = header[0] >= 2; // version 2: the session's number, and each program's last session
-    out.current        = header[0] >= 3; // version 3: each program's hash
-    if (stamped && fread(&out.session, 1, 4, in) != 4)
+    if (fread(&out.session, 1, 4, in) != 4)
     {
         out.note = "the pack is not one (cut short or damaged): every program made again";
         return out;
     }
-    out.note              = stamped ? "read" : "read (version 1: its programs kept as the last session's)";
-    long long        at   = stamped ? 16 : 12;
-    const long long  head = out.current ? 28 : stamped ? 20 : 16;
-    za::Vector<char> binary;
+    out.note                 = "read";
+    long long           at   = 16;
+    constexpr long long head = 28;
     for (unsigned i = 0; i < header[1]; i++)
     {
-        ProgEntry e{};
-        e.session = out.session;
+        ProgEntry  e{};
         const bool ok = Sys_fseek(in, at, SEEK_SET) == 0 && fread(&e.key, 1, 8, in) == 8 &&
                         fread(&e.format, 1, 4, in) == 4 && fread(&e.length, 1, 4, in) == 4 &&
-                        (!stamped || fread(&e.session, 1, 4, in) == 4) && (!out.current || fread(&e.hash, 1, 8, in) == 8);
-        e.at = at + head;
+                        fread(&e.session, 1, 4, in) == 4 && fread(&e.hash, 1, 8, in) == 8;
+        e.at          = at + head;
         if (!ok || e.length > size - e.at)
         {
             out.damaged = 1; // (cut short: the rest made again)
             break;
         }
         at = e.at + e.length;
-        if (!out.current)
-        {
-            binary.resize(e.length);
-            if (fread(binary.data(), 1, e.length, in) != e.length)
-            {
-                out.damaged = 1;
-                break;
-            }
-            e.hash = progHash(e, binary.data());
-        }
         out.entries.pushBack(static_cast<ProgEntry&&>(e));
     }
     return out;
@@ -273,8 +259,7 @@ void progLoad()
     progCache.session  = heads.session + 1;
     progCache.loadNote = heads.damaged ? "read, cut short (the rest made again from their sources)" : heads.note;
     progCache.damaged += heads.damaged;
-    // (an older layout written again as this one, with its hashes, at the set's end)
-    progCache.dirty = heads.damaged || (!heads.current && !progCache.entries.empty());
+    progCache.dirty = heads.damaged != 0;
 }
 
 // The programs whose bytes were amiss, said (the main thread; the write finds some too).
