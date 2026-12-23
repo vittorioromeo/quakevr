@@ -201,7 +201,7 @@ void dtNodeQueue::trickleDown(int i, dtNode* node)
 
 //////////////////////////////////////////////////////////////////////////////////////////
 // QVR: dtQvrNodeQueue (DetourNode.h): dtNodeQueue's steps, each node's place kept.
-dtQvrNodeQueue::dtQvrNodeQueue(int n, const dtNodePool* pool) :
+dtQvrNodeQueue::dtQvrNodeQueue(int n, dtNodePool* pool) :
 	m_heap(0),
 	m_place(0),
 	m_capacity(n),
@@ -210,7 +210,7 @@ dtQvrNodeQueue::dtQvrNodeQueue(int n, const dtNodePool* pool) :
 {
 	dtAssert(m_capacity > 0);
 
-	m_heap = (dtNode**)dtAlloc(sizeof(dtNode*)*(m_capacity+1), DT_ALLOC_PERM);
+	m_heap = (Entry*)dtAlloc(sizeof(Entry)*(m_capacity+1), DT_ALLOC_PERM);
 	m_place = (int*)dtAlloc(sizeof(int)*(pool->getMaxNodes()+1), DT_ALLOC_PERM);
 	dtAssert(m_heap);
 	dtAssert(m_place);
@@ -222,25 +222,25 @@ dtQvrNodeQueue::~dtQvrNodeQueue()
 	dtFree(m_place);
 }
 
-void dtQvrNodeQueue::bubbleUp(int i, dtNode* node)
+void dtQvrNodeQueue::bubbleUp(int i, Entry e)
 {
 	int parent = (i-1)/2;
-	while ((i > 0) && (m_heap[parent]->total > node->total))
+	while ((i > 0) && (m_heap[parent].total > e.total))
 	{
 		put(i, m_heap[parent]);
 		i = parent;
 		parent = (i-1)/2;
 	}
-	put(i, node);
+	put(i, e);
 }
 
-void dtQvrNodeQueue::trickleDown(int i, dtNode* node)
+void dtQvrNodeQueue::trickleDown(int i, Entry e)
 {
 	int child = (i*2)+1;
 	while (child < m_size)
 	{
 		if (((child+1) < m_size) &&
-			(m_heap[child]->total > m_heap[child+1]->total))
+			(m_heap[child].total > m_heap[child+1].total))
 		{
 			child++;
 		}
@@ -248,5 +248,5 @@ void dtQvrNodeQueue::trickleDown(int i, dtNode* node)
 		i = child;
 		child = (i*2)+1;
 	}
-	bubbleUp(i, node);
+	bubbleUp(i, e);
 }

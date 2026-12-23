@@ -165,32 +165,35 @@ private:
 };		
 
 // QVR: dtNodeQueue that keeps each node's place in the heap (by its index in `pool`), so modify() needs no linear search
-// of the heap. The same heap and the same steps as dtNodeQueue: the same order out (findPathQvr's results bit for bit).
+// of the heap, and each node's total beside it in the heap, so its steps compare without reading the nodes (as many cache
+// misses in a search of thousands). The same heap and the same steps as dtNodeQueue: the same order out (findPathQvr's
+// results bit for bit).
 class dtQvrNodeQueue
 {
 public:
-	dtQvrNodeQueue(int n, const dtNodePool* pool);
+	dtQvrNodeQueue(int n, dtNodePool* pool);
 	~dtQvrNodeQueue();
 
 	inline void clear() { m_size = 0; }
 
 	inline dtNode* pop()
 	{
-		dtNode* result = m_heap[0];
+		const unsigned int result = m_heap[0].node;
 		m_size--;
 		trickleDown(0, m_heap[m_size]);
-		return result;
+		return m_pool->getNodeAtIdx(result);
 	}
 
-	inline void push(dtNode* node)
+	inline void push(const dtNode* node)
 	{
 		m_size++;
-		bubbleUp(m_size-1, node);
+		bubbleUp(m_size-1, entryOf(node));
 	}
 
-	inline void modify(dtNode* node)
+	inline void modify(const dtNode* node)
 	{
-		bubbleUp(m_place[m_pool->getNodeIdx(node)], node);
+		const Entry e = entryOf(node);
+		bubbleUp(m_place[e.node], e);
 	}
 
 	inline bool empty() const { return m_size == 0; }
@@ -201,19 +204,30 @@ private:
 	dtQvrNodeQueue(const dtQvrNodeQueue&);
 	dtQvrNodeQueue& operator=(const dtQvrNodeQueue&);
 
-	inline void put(int i, dtNode* node)
+	struct Entry
 	{
-		m_heap[i] = node;
-		m_place[m_pool->getNodeIdx(node)] = i;
-	}
-	void bubbleUp(int i, dtNode* node);
-	void trickleDown(int i, dtNode* node);
+		float total;       // the node's (a node's total changes only with a push or a modify)
+		unsigned int node; // its index (1-based, as the pool's)
+	};
 
-	dtNode** m_heap;
-	int* m_place; // by node index (1-based, as the pool's)
+	inline Entry entryOf(const dtNode* node) const
+	{
+		const Entry e = { node->total, m_pool->getNodeIdx(node) };
+		return e;
+	}
+	inline void put(int i, Entry e)
+	{
+		m_heap[i] = e;
+		m_place[e.node] = i;
+	}
+	void bubbleUp(int i, Entry e);
+	void trickleDown(int i, Entry e);
+
+	Entry* m_heap;
+	int* m_place; // by node index
 	const int m_capacity;
 	int m_size;
-	const dtNodePool* m_pool;
+	dtNodePool* m_pool;
 };
 
 
