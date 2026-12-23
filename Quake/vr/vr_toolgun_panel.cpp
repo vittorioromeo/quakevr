@@ -1191,7 +1191,7 @@ const ArmedLists& armedListsFor(int kind, int code)
     }
     for (const int code : {0, -1})
     {
-        l.right.pushBack(toolgun::armed::codeName(code));
+        l.right.pushBack(toolgun::armed::codeName(code, kind));
         l.rightCode.pushBack(code);
     }
     l.left.pushBack("None");
@@ -1270,16 +1270,17 @@ void armedPage(Ui& ui)
             Cvar_SetValueQuick(&vr_toolgun_armed_weapon, static_cast<float>(l.rightCode[r]));
             toolgun::armed::choose();
         }
-        const bool pairs = l.left.size() > 1; // (something goes in the left hand beside it)
-        const bool saw   = onesaw::oneHanded(kind) && onesaw::sawCode(code);
-        const bool melee = (toolgun::armed::fits(kind, code) >> 2) == VR_AG_CLASS_MELEE;
-        const int  lc    = dropdown(ui,
-                                    Rect{x0, 91.f, x1, 103.f},
-                                    "Left Hand",
-                                    l.left.data(),
-                                    static_cast<int>(l.left.size()),
-                                    pairs ? za::max(0, indexOfCode(l.leftCode, code2)) : 0,
-                                    pairs);
+        const bool pairs   = l.left.size() > 1; // (something goes in the left hand beside it)
+        const bool saw     = onesaw::oneHanded(kind) && onesaw::sawCode(code);
+        const bool ownPair = onesaw::oneHanded(kind) && code == 0; // (no weapon picked: monster_vr_ogre's own)
+        const bool melee   = (toolgun::armed::fits(kind, code) >> 2) == VR_AG_CLASS_MELEE;
+        const int  lc      = dropdown(ui,
+                                      Rect{x0, 91.f, x1, 103.f},
+                                      "Left Hand",
+                                      l.left.data(),
+                                      static_cast<int>(l.left.size()),
+                                      pairs ? za::max(0, indexOfCode(l.leftCode, code2)) : 0,
+                                      pairs);
         if (lc >= 0)
         {
             Cvar_SetValueQuick(&vr_toolgun_armed_weapon2, static_cast<float>(l.leftCode[lc]));
@@ -1350,7 +1351,7 @@ void armedPage(Ui& ui)
             pictureBox(Rect{x0 + w + 3.f, y0, x0 + 2.f * w + 3.f, y1},
                        toolgun::armed::ghostModel(0),
                        true,
-                       code == 0  ? "Random"
+                       code == 0  ? (ownPair ? "Its own two" : "Random")
                        : code < 0 ? "Fists"
                                   : toolgun::armed::codeName(code),
                        code == 0 ? "?" : "-");
@@ -1360,7 +1361,11 @@ void armedPage(Ui& ui)
                        pairs && code2 > 0 ? toolgun::armed::codeName(code2) : "Left: none",
                        "-");
             char note[160];
-            if (code == 0)
+            if (ownPair)
+            {
+                q_strlcpy(note, "Its own two: the chainsaw in one hand, its grenade launcher in the other.", sizeof(note));
+            }
+            else if (code == 0)
             {
                 q_snprintf(note,
                            sizeof(note),

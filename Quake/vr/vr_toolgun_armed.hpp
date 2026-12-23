@@ -25,7 +25,8 @@ void                      refresh();
 [[nodiscard]] const char* kindSpawn(int k); // its spawn function (classname: monster_vr_grunt)
 [[nodiscard]] int         weaponCount();    // every kind's weapons (melee first)
 [[nodiscard]] int         weaponCode(int i);
-[[nodiscard]] const char* codeName(int code);       // "Random from Pool", "Unarmed", a weapon's name
+[[nodiscard]] const char* codeName(int code,
+                                   int kind = -1); // "Random from Pool" (the ogre's: its own two), "Unarmed", a weapon's name
 [[nodiscard]] int         fits(int kind, int code); // 0: not held by that kind; else 1, + 2 it pairs, + 4 * its class
 [[nodiscard]] const char* weaponModel(int code);    // the model it is drawn with in a hand ("": none; QC asked once)
 [[nodiscard]] bool        oneHanded(int kind, int code); // it pairs (a one-handed melee weapon, a gun not too big)

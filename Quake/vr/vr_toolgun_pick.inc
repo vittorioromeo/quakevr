@@ -4,9 +4,6 @@
 // ---------------------------------------------------------------------------------------------------------------------
 // Spawn and pick.
 
-// (toolsync3) The pick's read of entity `e` (the server's): its spawn choice into `sel`; false: it can't be made again
-// (no spawn function). The seat's pick asks the server (the Pick action) and gets this back (replied::pick), so a
-// remote player picks from the server's entities as the host does.
 // Whether `e` is an armed ogre (by the model only that kind has).
 [[nodiscard]] bool armedOgre(const edict_t* e)
 {
@@ -14,6 +11,9 @@
     return model[0] && !ZA_STRCMP(PR_GetString(e->v.model), model);
 }
 
+// (toolsync3) The pick's read of entity `e` (the server's): its spawn choice into `sel`; false: it can't be made again
+// (no spawn function). The seat's pick asks the server (the Pick action) and gets this back (replied::pick), so a
+// remote player picks from the server's entities as the host does.
 [[nodiscard]] bool pickRead(edict_t* e, Selection& sel)
 {
     sel               = {};

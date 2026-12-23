@@ -77,11 +77,12 @@ void copyText(char* dst, za::SizeT size, const char* src)
     return false;
 }
 
-[[nodiscard]] const char* armedCodeName(int code)
+// (the ogre has no pool: with none picked it has its own two, monster_vr_ogre)
+[[nodiscard]] const char* armedCodeName(int code, int kind)
 {
     if (code == 0)
     {
-        return "Random from Pool";
+        return onesaw::oneHanded(kind) ? "Chainsaw and Launcher" : "Random from Pool";
     }
     if (code < 0)
     {
@@ -137,11 +138,11 @@ bool armedChoose(Selection& sel)
     sel.kind           = kind;
     if (code2 > 0)
     {
-        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s + %s", r.name, armedCodeName(code), armedCodeName(code2));
+        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s + %s", r.name, armedCodeName(code, kind), armedCodeName(code2, kind));
     }
     else
     {
-        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s", r.name, armedCodeName(code));
+        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s", r.name, armedCodeName(code, kind));
     }
     copyText(sel.classname, sizeof(sel.classname), r.spawn);
     copyText(sel.model, sizeof(sel.model), r.model);
@@ -222,9 +223,9 @@ int weaponCode(int i)
 {
     return i >= 0 && i < weaponCount() ? roster().weapons[i].code : 0;
 }
-const char* codeName(int code)
+const char* codeName(int code, int kind)
 {
-    return armedCodeName(code);
+    return armedCodeName(code, kind);
 }
 int fits(int kind, int code)
 {
