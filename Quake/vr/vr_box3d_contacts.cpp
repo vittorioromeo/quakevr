@@ -253,7 +253,7 @@ constexpr float gunCore = 0.35f;
     // Do not give up the entire rear half while the body swings from a hand.
     const int  body = (b3Shape_GetFilter(a).categoryBits & catGun) ? pb : pa;
     const bool kept = gun && gunKeptOff(r, body);
-    if (gun && !r.manhandled && r.active.on && r.active.aim.on && !((devBits() & 1) && kept))
+    if (gun && !r.manhandled && r.active.on && r.active.aim.on && !((devBits() & 1) && kept && !(devBits() & 128)))
     {
         const b3ShapeId gunShape      = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
         const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
@@ -261,7 +261,7 @@ constexpr float gunCore = 0.35f;
         if (2.f * r.gunHalf[i].x * world->m2u > compactLength)
         {
             const b3Vec3 local = b3Body_GetLocalPoint(b3Shape_GetBody(gunShape), point);
-            if (b3InvTransformPoint(r.gunLocal[i], local).x < 0.f)
+            if (b3InvTransformPoint(r.gunLocal[i], local).x < (kept ? r.gunGrip[i] : 0.f))
             {
                 return false;
             }

@@ -374,6 +374,8 @@ struct RagdollBodies
     int         packPart{-1};
     b3Transform packLocal{};
     glm::vec3   packHalf{0.f};
+    // (gunfall) Where along the gun's box its grip is (its box's axes: x from its middle, metres).
+    za::Array<float, 2> gunGrip{};
     // An armed humanoid's held weapons, knocked down or staggering (vr_knockdown_gun_collide; vr_box3d_gunbody.cpp): a
     // box shape each on the hand that holds it (side 0 its main weapon, 1 its left one), its place in that part's body
     // and its half sizes (metres), its density (vr_knockdown_gun_weight: its mass over its box's volume), until it is
