@@ -4,7 +4,7 @@
 // deepest of points through the weapon's box, box3d::ragdollGunDepth); with the setting off no shape is made (its depth
 // printed for comparison).
 // Test 284 (gunfall): ten weapons, a pistol to a rocket launcher and a knight's sword, on the humanoids that carry them,
-// each toppled backwards, to each side and forwards (`scratch1` rounds, 2 when 0, each after the first up to kTurn degrees
+// each toppled backwards, to each side and forwards (`scratch1` rounds, 1 when 0, each up to kTurn degrees
 // off; `scratch2` 1 + the only weapon's row; `scratch4` 1 + the only way; you stand where it faced, `scratch3` units off,
 // 100 when 0): how much of the barrel (its grip to its muzzle) lies in its own torso, head or legs, for how long it aims
 // at you and holds its fire for its own body, how far its aim is off you and when it first fires.
@@ -309,7 +309,7 @@ void VR_AGGF_Frame ()
 			SetCvar (kFallCvars[2], 40.0f);
 			SetCvar (kFallCvars[3], 100.0f); // (it keeps its weapon as it lands)
 			gb.rounds = (int)Cvar_VariableValue ("scratch1");
-			gb.rounds = gb.rounds < 1 ? 2 : gb.rounds;
+			gb.rounds = gb.rounds < 1 ? 1 : gb.rounds;
 			gb.home = E (p)->origin;
 			for (FallSum& f : gb.gun)
 				f = FallSum {};
@@ -386,7 +386,7 @@ void VR_AGGF_Frame ()
 	{
 		if (!E (g_)->takedamage || G->time < gb.t0 + 0.3f)
 			return; // (its arms posed and sent first)
-		const float turn = gb.round > 0 ? kTurn * (2.0f * qbi::random () - 1.0f) : 0.0f;
+		const float turn = kTurn * (2.0f * qbi::random () - 1.0f);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f - 90.0f * (float)way + turn));
 		qc::VR_Knockdown_Start (g_);
 		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f);
