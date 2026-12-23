@@ -5,8 +5,8 @@
 //
 // - The look (lookAt): from two seconds after a map is up, once a second, some rows of each eye's finished image are read
 //   back until the answer is known; then nothing more until the next map. Rays from the eye into the level say whether it
-//   should be black: only where most of them end at lit walls or the sky does a black image count (a dark corner, a head
-//   in a wall, a fade, water or an intermission never do).
+//   should be black: only where most of them end at lit walls does a black image count (a dark corner, a head in a wall,
+//   a fade, water or an intermission never do; the sky says nothing: a map's own may be black).
 // - The ladder (feed): black three looks in a row, and the eyes are drawn the next simpler way (Way), looked at again.
 //   A picture ends it. Black every way: back to the usual one, and the log says so.
 // - The memory: crash/eye_way.txt keeps the way for this chip, driver and app version, so that later starts begin with
@@ -163,7 +163,8 @@ void keepWay()
     }
 }
 
-// The share of 25 rays over the middle of the view that end at a lit wall or the sky.
+// Of 25 rays over the middle of the view, the share of those that end at a wall whose wall is lit (0: too few do; the
+// sky's do not count, it may be a black one).
 [[nodiscard]] float expectedLight(const SeatCtx& ctx)
 {
     qmodel_t* const world = ctx.client().worldmodel;
@@ -177,7 +178,7 @@ void keepWay()
     {
         return 0.f;
     }
-    int lit = 0;
+    int lit = 0, walls = 0;
     for (int i = 0; i < 25; i++)
     {
         const float x = static_cast<float>(i % 5 - 2) * 0.3f, y = static_cast<float>(i / 5 - 2) * 0.3f;
@@ -195,14 +196,14 @@ void keepWay()
         const mleaf_t* leaf = Mod_PointInLeaf(p, world);
         if (leaf && leaf->contents == CONTENTS_SKY)
         {
-            lit++;
             continue;
         }
+        walls++;
         lightcache_t cache{};
         vec3_t       colour;
         lit += R_LightPointColor(p, 0.f, &cache, colour) >= litLevel ? 1 : 0;
     }
-    return static_cast<float>(lit) / 25.f;
+    return lit >= 8 ? static_cast<float>(lit) / static_cast<float>(walls) : 0.f;
 }
 
 [[nodiscard]] bool uncovered(const SeatCtx& ctx)
@@ -211,13 +212,22 @@ void keepWay()
            V_SeatView()->blend[3] < 0.25f;
 }
 
-// The share of the pixels not black in 24 rows of the image (read as stored: no sRGB conversion).
+// The share of the pixels not black in 24 rows of the image (read as stored: no sRGB conversion); below 0: it could not
+// be read, which says nothing about the picture.
 [[nodiscard]] float sharePicture(unsigned fbo, int x, int y, int width, int height)
 {
     constexpr int rows     = 24;
     GLint         previous = 0;
     glGetIntegerv(GL_READ_FRAMEBUFFER_BINDING, &previous);
+    VR_GLErrorsSay(state().pass); // (what waits is not the read's)
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, fbo);
+    const GLenum status = GL_CheckFramebufferStatusFunc(GL_READ_FRAMEBUFFER);
+    if (status != GL_FRAMEBUFFER_COMPLETE)
+    {
+        GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+        Con_Printf("VR: eyes check: the finished image can't be read (status 0x%x): no word on it\n", status);
+        return -1.f;
+    }
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     za::Vector<byte> row(static_cast<za::SizeT>(width) * 4);
     int              lit = 0;
@@ -225,7 +235,7 @@ void keepWay()
     {
         for (byte& b : row)
         {
-            b = 0; // (a read that fails leaves it: black)
+            b = 0;
         }
         glReadPixels(x, y + (2 * r + 1) * height / (2 * rows), width, 1, GL_RGBA, GL_UNSIGNED_BYTE, row.data());
         for (int i = 0; i < width; i++)
@@ -234,7 +244,13 @@ void keepWay()
             lit += p[0] >= blackBelow || p[1] >= blackBelow || p[2] >= blackBelow ? 1 : 0;
         }
     }
+    const GLenum error = glGetError();
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, static_cast<GLuint>(previous));
+    if (error != GL_NO_ERROR)
+    {
+        Con_Printf("VR: eyes check: the finished image can't be read (GL error 0x%x): no word on it\n", error);
+        return -1.f;
+    }
     return static_cast<float>(lit) / static_cast<float>(rows * width);
 }
 
@@ -437,6 +453,12 @@ void ladderTest(testkit::Tally& t)
                 name,
                 "\"none\" remembered");
     }
+    {
+        GLuint empty = 0;
+        GL_GenFramebuffersFunc(1, &empty);
+        t.check(sharePicture(empty, 0, 0, 16, 16) < 0.f, name, "an image that can't be read is no black one");
+        GL_DeleteFramebuffersFunc(1, &empty);
+    }
 }
 
 void test_f()
@@ -512,6 +534,11 @@ void lookAt(int eye, unsigned fbo, int x, int y, int width, int height)
     if (eye == 1)
     {
         state().looking = false;
+        if (state().eyes[0] < 0.f || state().eyes[1] < 0.f)
+        {
+            state().ladder.known = true; // (not asked again on this map)
+            return;
+        }
         takeAnswer(feed(state().ladder, Look{state().usable, za::max(state().eyes[0], state().eyes[1]), state().expected}));
     }
 }
