@@ -2627,7 +2627,8 @@ void closeWindow()
     }
     endStroke();
     win.panning = win.overPaint = win.posed = false;
-    end("Changed"); // (a slider still held)
+    end("Changed");             // (a slider still held)
+    win.paintGen = 0xffffffffu; // (a corner cut slid but not kept: shown as kept again)
     studiowalk::stop(win.walk);
     win.open = win.askClose = false;
     if (win.keyPhase > 0)
@@ -3399,6 +3400,18 @@ void feedDrag(const float x0, const float y0, const float x1, const float y1)
         case 15: // the first guess, on none; then a `guess` line the game follows
         {
             Areas found, got;
+            // (a picture made here, whatever the map's has: two dark glasses in brighter frames, and a plain one)
+            za::Vector<za::U8> made(static_cast<za::SizeT>(64 * 64), 6);
+            screenguess::find(64, 64, made.data(), got);
+            t.check(got.empty(), n, "First Guess: a screen on a plain picture");
+            const Areas glass{Area{10, 8, 52, 26, 0}, Area{10, 34, 52, 56, 0}};
+            for (int i = 0; i < 64 * 64; ++i)
+            {
+                const bool in                   = glass[0].covers(i % 64, i / 64) || glass[1].covers(i % 64, i / 64);
+                made[static_cast<za::SizeT>(i)] = in ? 1 : 10;
+            }
+            screenguess::find(64, 64, made.data(), got);
+            t.check(same(got, glass), n, va("First Guess: %d screens on a picture of two", static_cast<int>(got.size())));
             screenguess::find(W, H, texelsOf(tx), found);
             keepScreens("Remove Screens", {});
             (void)geomodtex::setScreenLine(win.name, W, H, 0, geomodtex::ScreenLine{true, true, {}});
@@ -3796,6 +3809,7 @@ void texstudio_f()
         if (win.open)
         {
             show(textweaks::keyOf(Cmd_Argv(2)), true);
+            endStroke(); // (one under way is the tool's before)
             win.toPaint   = true;
             win.paintTool = sub[0] == 's' ? ToolScreen : ToolPaint;
         }
