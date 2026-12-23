@@ -1545,6 +1545,10 @@ void copyWindowBody()
         ImGui::TableAngledHeadersRow();
         for (int k = 0; k < nk; k++)
         {
+            if (!toolgun::armed::listed(k))
+            {
+                continue; // (not offered now: no row of empty cells)
+            }
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
             ImGui::TextUnformatted(agpose::kindTitle(k));
