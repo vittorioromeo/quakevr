@@ -173,8 +173,6 @@ void bonePose(const Rig& rig, int pose, int b, glm::quat& rot, glm::vec3& pos);
 // head and jaw the head, thighs, shins, legs and feet the legs, upper arms, forearms and hands the arms, pelvis, spine,
 // chest, neck and clavicles the body); VR_REGION_NONE for one whose name says none (a tail, a wing, a claw, a loose piece).
 [[nodiscard]] int boneRegion(const Bone& b);
-// Whether bone `b` is below its chest: the hips, the belly, the legs (what a shouldered gun never lies on).
-[[nodiscard]] bool belowChest(const Bone& b);
 
 // The region of the triangle with .mdl vertices a, b, c (positional damage's struck part: QC PositionalPointRegion): the
 // one its corners' bones (an authored rig's weights, a derived rig's one bone each) hold more than half of;

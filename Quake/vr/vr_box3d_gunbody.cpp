@@ -1042,7 +1042,6 @@ void createRagdollGuns(RagdollBodies& r, edict_t* ent, int num, const Slot& s)
 void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
 {
     r.active.aim.gunArm = -1;
-    r.active.aim.thick  = 0.f;
     for (int side = 0; side < 2; side++)
     {
         const za::SizeT i = static_cast<za::SizeT>(side);
@@ -1062,7 +1061,6 @@ void updateRagdollGuns(RagdollBodies& r, edict_t* ent)
                 {
                     // Weapon slots are main/right first. Ragactive chains are left first.
                     r.active.aim.gunArm = 1 - side;
-                    r.active.aim.thick  = za::max(r.gunHalf[i].y, r.gunHalf[i].z);
                 }
                 break;
             }

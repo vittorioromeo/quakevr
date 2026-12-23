@@ -1714,9 +1714,6 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // Whether shape `shape` is one of ragdoll `r`'s gun shapes pressed into the level (gunbody easeGunMass: a contact
 // point 0.5 units deep, until it leaves the level): its own body's contacts on it yield then (selfTouches).
 [[nodiscard]] bool gunPressed(const RagdollBodies& r, b3ShapeId shape);
-// How far (metres) the line `from` -> `to` (world, metres) passes from part body `body`'s shapes, its gun shapes not
-// counted (0: through one; 1e30: it has none).
-[[nodiscard]] float partLineGap(b3BodyId body, const glm::vec3& from, const glm::vec3& to);
 // Whether ragdoll `r`'s loose piece meets its own part `part` (selfMeets): vr_knockdown_gun_collide's rule (every part
 // but the hands and forearms) for a living one holding it, unless it has gun shapes (an armed humanoid's hidden gun).
 [[nodiscard]] bool looseMeets(const RagdollBodies& r, int part);

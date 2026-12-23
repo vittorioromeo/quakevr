@@ -17,7 +17,6 @@
 #include "common.h"
 #include "cmd.h"
 #include "console.h"
-#include "cvar.h"
 #include "vr_b3glm.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_ragactive.hpp"
@@ -341,13 +340,8 @@ void solveArm(Goal&                                    g,
     const glm::vec3 line    = lined ? bodyRot(p, hand) * g.local : glm::vec3{0.f};
     // (A Hand goal with a line: one fixed on the forearm (the armed grunt's gun on his forearm, stancefix), in the
     // lower bone's axes, its arm swivelled about its shoulder-to-hand way to turn it towards `look` from `pos`.)
-    // (gunfall: a Gun goal's swivel the same way: its gun's line on the forearm with the wrist at its range's middle.)
-    const bool      swings    = lined && g.swivel > 0.f;
-    const bool      fore      = (g.what == Effector::Hand && glm::length(g.local) > 0.5f) || swings;
-    const glm::vec3 foreLocal = swings ? ragpose::jointFrameA(p.rig->bones[hand]) *
-                                             (glm::inverse(ragpose::jointFrameB(p.rig->bones[hand])) * g.local)
-                                       : g.local;
-    const glm::vec3 foreLine  = fore ? bodyRot(p, lo) * foreLocal : glm::vec3{0.f};
+    const bool      fore     = g.what == Effector::Hand && glm::length(g.local) > 0.5f;
+    const glm::vec3 foreLine = fore ? bodyRot(p, lo) * g.local : glm::vec3{0.f};
     if (start)
     {
         const glm::vec3 rel = glm::inverse(root) * (end0 - shoulder);
@@ -386,14 +380,13 @@ void solveArm(Goal&                                    g,
             const glm::vec3 axis = unitOr(goal - shoulder, glm::vec3{1.f, 0.f, 0.f});
             const glm::vec3 to   = unitOr(g.look - g.pos, foreLine);
             const glm::vec3 want = root * slerpDir(unitOr(g.startAim, foreLine), glm::inverse(root) * to, g.path);
-            const glm::vec3 lnP  = quP * target[static_cast<za::SizeT>(lo)] * foreLocal;
+            const glm::vec3 lnP  = quP * target[static_cast<za::SizeT>(lo)] * g.local;
             const glm::vec3 a    = lnP - axis * glm::dot(lnP, axis);
             const glm::vec3 b    = want - axis * glm::dot(want, axis);
             if (glm::length(a) > 1e-3f && glm::length(b) > 1e-3f)
             {
                 const float turn = za::atan2(glm::dot(axis, glm::cross(a, b)), glm::dot(a, b));
-                target[ui]       = glm::normalize(
-                    glm::inverse(qp) * (glm::angleAxis(turn * g.weight * (swings ? g.swivel : 1.f), axis) * quP));
+                target[ui]       = glm::normalize(glm::inverse(qp) * (glm::angleAxis(turn * g.weight, axis) * quP));
                 if (vr_debug_ragdoll.value >= 2.f)
                 {
                     // (the swivel each frame: its turn, the line's angle off its want before it and the least it could
@@ -742,100 +735,6 @@ glm::vec3 followTarget(Aim& a, const glm::vec3& shoulder, float dt)
     return shoulder + a.follow * dist;
 }
 
-// (gunfall) How much room (metres, `enough` at most) the gun has on its line from a hand at `hand` to `target` past its
-// own hips, belly and legs.
-constexpr float clearRoom = 0.03f; // m: the room wanted past half the gun's thickness
-constexpr float clearLong = 1.6f;  // m: the line looked at: the gun and the shot past the feet
-[[nodiscard]] float gunRoom(const Parts& p, const Context& c, const glm::vec3& hand, const glm::vec3& target, float enough)
-{
-    const glm::vec3 to  = hand + unitOr(target - hand, glm::vec3{0.f}) * clearLong;
-    float           gap = enough;
-    for (int b = 0; b < p.count && gap > 0.f; b++)
-    {
-        if (ragdoll::belowChest(p.rig->bones[b]) && !cut(p, b))
-        {
-            gap = za::min(gap, c.lineGap(p.body[b], hand, to));
-        }
-    }
-    return gap;
-}
-
-// (gunfall) The gun arm's way `way` (from `shoulder`, its hand `extend` metres along) turned aside, the least that
-// takes the gun's line to its target past its own hips and legs. Knocked straight backwards, its hips and thighs come
-// up between its chest and you: the straight way put its hand in its own belly, the gun through its hips or jammed
-// against them. `within`: a way kept within what the shoulder takes. The way itself while it is clear.
-constexpr double clearEvery = 0.1;  // s: looked for again this often
-constexpr float  clearIn    = 0.2f; // s: the arm turned aside over this
-constexpr float  clearOut   = 0.5f; // s: and back
-constexpr float  clearStep = 0.17f; // rad (10 degrees): the ways looked at: rings this far apart round the straight one
-constexpr int    clearRings = 9, clearAround = 12;
-constexpr float  clearWrist = 1.5f; // rad/rad: a way's cost for what it leaves its wrist past half its range
-constexpr float  clearStay  = 0.3f; // rad: ... less for the way it has
-template <typename Within>
-[[nodiscard]] glm::vec3 clearWay(
-    State&           s,
-    const Parts&     p,
-    const Context&   c,
-    const glm::vec3& shoulder,
-    const glm::vec3& target,
-    const glm::vec3& way,
-    float            extend,
-    const Within&    within)
-{
-    if (!c.lineGap)
-    {
-        return way;
-    }
-    Aim& a = s.aim;
-    if (c.now >= a.asideAt || c.now < a.asideAt - clearEvery)
-    {
-        a.asideAt                = c.now + clearEvery;
-        const float     enough   = a.thick + clearRoom;
-        const glm::vec3 was      = a.asideWant;
-        a.asideWant              = glm::vec3{0.f};
-        const float     direct   = gunRoom(p, c, shoulder + way * extend, target, enough);
-        float           most     = direct;
-        const glm::vec3 straight = unitOr(target - shoulder, way);
-        const glm::vec3 side     = unitOr(za::abs(straight.z) < 0.9f ? glm::cross(straight, glm::vec3{0.f, 0.f, 1.f})
-                                                                     : glm::cross(straight, glm::vec3{1.f, 0.f, 0.f}),
-                                          glm::vec3{0.f, 1.f, 0.f});
-        const glm::vec3 side2    = glm::cross(straight, side);
-        // (Of the clear ways the least turn, and the least left to the wrist past half its range; none clear: the most room.)
-        float best = 1e30f;
-        for (int i = 0; i < clearRings * clearAround && direct < enough; i++)
-        {
-            const float turn = clearStep * static_cast<float>(i / clearAround + 1);
-            const float round = glm::two_pi<float>() * static_cast<float>(i % clearAround) / static_cast<float>(clearAround);
-            const glm::vec3 w    = within(glm::normalize(
-                straight * za::cos(turn) + (side * za::cos(round) + side2 * za::sin(round)) * za::sin(turn)));
-            const glm::vec3 hand = shoulder + w * extend;
-            const float cost = turn + clearWrist * aimWristOver(s, p, a.arm, shoulder, w, unitOr(target - hand, way)) -
-                               clearStay * glm::dot(w, was);
-            if (cost >= best || hand.z < floorAt(c, hand, 0.5f, hand.z - 1.f) + enough)
-            {
-                continue;
-            }
-            const float room = gunRoom(p, c, hand, target, enough);
-            if (room >= enough || (best > 1e29f && room > most))
-            {
-                best        = room >= enough ? cost : best;
-                most        = room;
-                a.asideWant = w;
-            }
-        }
-    }
-    const bool  want = glm::length(a.asideWant) > 0.5f;
-    const float dt   = za::clamp(c.dt, 0.f, 0.1f);
-    if (want)
-    {
-        a.aside = a.asideShare > 0.f
-                      ? unitOr(glm::mix(a.aside, a.asideWant, za::min(1.f, dt / clearIn * 2.f)), a.asideWant)
-                      : a.asideWant;
-    }
-    a.asideShare = za::clamp(a.asideShare + dt * (want ? 1.f / clearIn : -1.f / clearOut), 0.f, 1.f);
-    return a.asideShare > 0.f ? unitOr(glm::mix(way, a.aside, smooth01(a.asideShare)), way) : way;
-}
-
 // The aim (QC's ragdollaim: its gun, its target's eyes) as his three goals, refreshed each frame it aims:
 // "the gun to face the player and be held a bit above shoulder length ... in roughly 0.75s", "the torso to get at
 // around 45 deg in about 1s" and "the head to continuously face the player ... turning towards the player in around
@@ -858,90 +757,43 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
         const glm::vec3 target   = followTarget(s.aim, shoulder, c.dt);
         // (The arm turned by the gun's angle in its hand: its line meets the target, the wrist turns only the rest.)
-        glm::vec3   way   = aimArmWay(s, p, a.arm, shoulder, unitOr(target - shoulder, up));
-        const float reach = 0.95f * limbLength(s, p, a.arm);
-        // (Tuck a close shot in so that the arm does not carry the muzzle past the holder.)
-        const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
+        glm::vec3 way = aimArmWay(s, p, a.arm, shoulder, unitOr(target - shoulder, up));
         // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
         // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
         // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
-        const b3JointId j      = s.joint[static_cast<za::SizeT>(u)];
-        const auto      within = [&](const glm::vec3& w)
+        const b3JointId j = s.joint[static_cast<za::SizeT>(u)];
+        if (p.rig->bones[u].joint == ragdoll::Joint::Ball && !B3_IS_NULL(j) && b3Joint_IsValid(j) &&
+            b3SphericalJoint_IsConeLimitEnabled(j))
         {
-            if (p.rig->bones[u].joint != ragdoll::Joint::Ball || B3_IS_NULL(j) || !b3Joint_IsValid(j) ||
-                !b3SphericalJoint_IsConeLimitEnabled(j))
-            {
-                return w;
-            }
             const glm::quat frame = fromB3(b3Body_GetRotation(b3Joint_GetBodyA(j))) * fromB3(b3Joint_GetLocalFrameA(j).q);
             const glm::vec3 axis = frame * glm::vec3{0.f, 0.f, 1.f}; // (Box3D's swing is about its frames' z)
             const float     most = b3SphericalJoint_GetConeLimit(j) -
                                    glm::radians(za::clamp(vr_raggoals_gun_cone.value, 0.f, 45.f));
-            const float     off  = za::acos(za::clamp(glm::dot(w, axis), -1.f, 1.f));
-            const glm::vec3 side = w - axis * glm::dot(w, axis);
-            return most > 0.1f && off > most && glm::length(side) > 1e-4f
-                       ? axis * za::cos(most) + glm::normalize(side) * za::sin(most)
-                       : w;
-        };
-        way = within(way);
-        if ((static_cast<int>(Cvar_VariableValue("temp1")) & 32) && s.mode != Mode::Stagger) // DEV
-        {
-            way = clearWay(s, p, c, shoulder, target, way, extend, within);
+            const float     off  = za::acos(za::clamp(glm::dot(way, axis), -1.f, 1.f));
+            const glm::vec3 side = way - axis * glm::dot(way, axis);
+            if (most > 0.1f && off > most && glm::length(side) > 1e-4f)
+            {
+                way = axis * za::cos(most) + glm::normalize(side) * za::sin(most);
+            }
         }
         Goal g;
         g.what     = a.hand >= 0 && glm::length(a.local) > 0.5f ? Effector::Gun : Effector::Hand;
         g.arm      = a.arm;
         g.priority = 1;
-        g.pos      = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
-        if ((static_cast<int>(Cvar_VariableValue("temp1")) & 64) &&
-            static_cast<int>(c.now * 4.0) != static_cast<int>((c.now - c.dt) * 4.0)) // DEV
-        {
-            const glm::quat inv = glm::inverse(bodyRot(p, 0));
-            const glm::vec3 mid = centreOf(p, 0);
-            const auto      l   = [&](const glm::vec3& v) { return inv * (v - mid) * p.m2u; };
-            const glm::vec3 b = inv * a.barrel, t = inv * glm::normalize(a.target - a.grip), gr = l(a.grip),
-                            sh = l(shoulder), go = l(g.pos), ha = l(limbEnd(s, p, a.arm)), z = inv * up;
-            Con_Printf(
-                "gundev: t %.2f arm %d aside %.2f room %.2f off %.0f | grip %.0f %.0f %.0f barrel %.2f %.2f %.2f to %.2f %.2f "
-                "%.2f | shoulder %.0f %.0f %.0f hand %.0f %.0f %.0f goal %.0f %.0f %.0f | up %.2f %.2f %.2f\n",
-                c.now,
-                a.arm,
-                a.asideShare,
-                gunRoom(p, c, g.pos, target, 1.f) * p.m2u,
-                glm::degrees(za::acos(za::clamp(glm::dot(b, t), -1.f, 1.f))),
-                gr.x,
-                gr.y,
-                gr.z,
-                b.x,
-                b.y,
-                b.z,
-                t.x,
-                t.y,
-                t.z,
-                sh.x,
-                sh.y,
-                sh.z,
-                ha.x,
-                ha.y,
-                ha.z,
-                go.x,
-                go.y,
-                go.z,
-                z.x,
-                z.y,
-                z.z);
-        }
-        g.look      = target;
-        g.swivel    = g.what == Effector::Gun ? smooth01(a.asideShare) : 0.f;
-        g.grip      = a.grip;
-        g.local     = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
-        g.duration  = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
-        g.strength  = za::clamp(a.strength, 0.f, 1.f);
-        g.drive     = drive;
-        g.gravity   = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
-        g.tolerance = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
-        g.motor     = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
-        g.damping   = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f);
+        // Tuck a close shot in so that the arm does not carry the muzzle past the holder.
+        const float reach  = 0.95f * limbLength(s, p, a.arm);
+        const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
+        g.pos              = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
+        g.look             = target;
+        g.grip             = a.grip;
+        g.local            = g.what == Effector::Gun ? a.local : glm::vec3{0.f};
+        g.duration         = za::clamp(vr_raggoals_gun_time.value, 0.05f, 5.f);
+        g.strength         = za::clamp(a.strength, 0.f, 1.f);
+        g.drive            = drive;
+        g.gravity          = za::clamp(vr_raggoals_gun_gravity.value, 0.f, 1.f);
+        g.tolerance        = g.what == Effector::Gun ? glm::radians(10.f) : 0.1f;
+        g.motor            = za::clamp(vr_raggoals_gun_motor.value, 0.f, 1.f);
+        g.damping          = za::clamp(vr_raggoals_gun_damping.value, 0.f, 4.f);
         setGoal(s, g, c.now, static_cast<float>(a.until - c.now));
     }
     // The torso and head, lying (limp on the floor or its fall's: not a stagger's, a get-up's, a struggle in your hands).

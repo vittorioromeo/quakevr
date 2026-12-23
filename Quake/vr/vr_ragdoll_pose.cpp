@@ -109,11 +109,6 @@ glm::vec3 limbMiddle(const Rig& rig, za::U32 bones)
     return n ? sum / static_cast<float>(n) : glm::vec3{0.f};
 }
 
-bool belowChest(const Bone& b)
-{
-    return boneRegion(b) == VR_REGION_LEG || !ZA_STRNCMP(b.name, "pelvis", 6) || !ZA_STRNCMP(b.name, "spine", 5);
-}
-
 int boneRegion(const Bone& b)
 {
     const auto starts = [&](const char* p) { return ZA_STRNCMP(b.name, p, ZA_STRLEN(p)) == 0; };
