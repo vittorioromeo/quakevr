@@ -15,7 +15,7 @@ limb off and reads the hand on the torn piece:
 Read (vr_ragdoll_hand_probe, vr_body_wrist_info): the gap between the drawn hand's wrist and the drawn forearm's end, the palm's and the
 nearest fingertips' distance from the surface, how far the fingers are closed (0 open .. 4 a fist) and how deep the hand's mesh
 is in it. Before 2026-12-23: a torn arm hung 25 cm off
-the palm, a leg 11, the fist 7 to 8 cm inside a held head; a hand that took a limb past its arm's reach left the wrist (OLDWRIST).
+the palm, a leg 11, the fist 7 to 8 cm inside a held head; a hand that took a limb past its arm's reach left the wrist (48 to 59 cm off it).
 Needs the hands posed (-Draw). ~10 s a case."""
 import os
 import re
