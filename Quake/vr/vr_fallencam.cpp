@@ -5,6 +5,8 @@
 #include "vr_seat_ctx.hpp"
 #include "vr_protocol.hpp"
 #include "vr_playerscheme.hpp"
+#include "vr_msgtokens.hpp"
+#include "vr_ctrlicons.hpp"
 #include "vr_comfortfade.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_geom.hpp"
@@ -18,7 +20,6 @@
 #include "client.h"
 #include "draw.h"
 #include "glquake.h"
-#include "keys.h"
 #include "vid.h"
 
 #include "Zancle/String/String.hpp"
@@ -103,11 +104,27 @@ seat::PerSeat<Watch, seat::Lifetime::Client, seat::Replication::Local> watches{"
 }
 
 // The key `command` is on, on what this player plays with.
-[[nodiscard]] const char* keyNamed(const SeatCtx& ctx, const char* command, const char* none)
+[[nodiscard]] za::String keyNamed(const SeatCtx& ctx, const char* command, const char* none)
 {
-    int        key = 0;
-    const auto on  = playerscheme::current(ctx) == playerscheme::Gamepad ? KDM_GAMEPAD : KDM_KEYBOARD_AND_MOUSE;
-    return Key_GetKeysForCommand(command, &key, 1, on) > 0 ? Key_KeynumToFriendlyString(key) : none;
+    const int key = msgtokens::boundKey(command, playerscheme::current(ctx) == playerscheme::Gamepad);
+    if (key <= 0)
+    {
+        return za::String{none};
+    }
+    za::String text, name;
+    msgtokens::keyText(text, key);
+    ctrlicons::plain(text, name);
+    return name;
+}
+
+[[nodiscard]] za::String attackKey(const SeatCtx& ctx)
+{
+    return keyNamed(ctx, "+attack", "Attack");
+}
+
+[[nodiscard]] za::String jumpKey(const SeatCtx& ctx)
+{
+    return keyNamed(ctx, "+jump", "Jump");
 }
 
 } // namespace
@@ -154,7 +171,7 @@ void printStatus(const SeatCtx& ctx)
     const glm::vec3       eye = v ? geom::vec(v->vieworg) : glm::vec3{0.f};
     Con_Printf(
         "fallencam: seat %d stat %d camera %d health %d noclip %d view %.1f %.1f %.1f entity %.1f %.1f %.1f in solid %d "
-        "reach %.1f roll %.1f yaw %.0f\n",
+        "reach %.1f roll %.1f yaw %.0f keys '%s' '%s'\n",
         ctx.index() + 1,
         c.stats[protocol::STAT_QVR_FALLEN],
         cameraOf(ctx),
@@ -169,7 +186,9 @@ void printStatus(const SeatCtx& ctx)
         ctx.hasWorld() && worldtrace::clientSolid(eye) ? 1 : 0,
         w.reach,
         v ? v->viewangles[ROLL] : 0.f,
-        c.viewangles[YAW]);
+        c.viewangles[YAW],
+        attackKey(ctx).cStr(),
+        jumpKey(ctx).cStr());
 }
 
 void draw(const SeatCtx& ctx)
@@ -188,12 +207,12 @@ void draw(const SeatCtx& ctx)
         who = va("Watching %s", slot < ctx.client().maxclients ? ctx.client().scores[slot].name : "");
         if (more)
         {
-            keys = va("%s: next player    ", keyNamed(ctx, "+attack", "Attack"));
+            keys = va("%s: next player    ", attackKey(ctx).cStr());
         }
     }
     if (slot >= 0 || more)
     {
-        keys += va("%s: %s", keyNamed(ctx, "+jump", "Jump"), slot >= 0 ? "fly freely" : "watch a teammate");
+        keys += va("%s: %s", jumpKey(ctx).cStr(), slot >= 0 ? "fly freely" : "watch a teammate");
     }
 
     GL_SetCanvas(CANVAS_DEFAULT);
@@ -203,9 +222,9 @@ void draw(const SeatCtx& ctx)
     const float height = view->vrect.height * ky;
     const float middle = view->vrect.x * kx + width * 0.5f;
     const float bottom = view->vrect.y * ky + height;
-    // The font's 8 pixels times 1 a 540-high view, 2 a 1080 (in halves), narrower where the tile is.
+    // The font's 8 pixels times 1.5 a 720-high view, 2 a 1080 (in halves; 1 at least), narrower where the tile is.
     const float letters = static_cast<float>(za::max(who.size(), keys.size()));
-    const float cs      = za::min(8.f * za::max(1.f, za::floor(2.f * height / 540.f) * 0.5f), width * 0.95f / letters);
+    const float cs      = za::min(8.f * za::max(1.f, za::floor(2.f * height / 480.f) * 0.5f), width * 0.95f / letters);
     const float w       = letters * cs;
     const float top     = bottom - height * 0.14f - cs * 2.6f; // (over the scores a dead player has along the bottom)
     const float black[3]{0.f, 0.f, 0.f};

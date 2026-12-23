@@ -7240,10 +7240,14 @@ def arena_run(s, srv, a, b, late):
         s.check("%s's view is in no wall" % p.name, got["in solid"][0] == 0, line)
         if flat:
             s.check("%s can go on to another only with two up" % p.name, (cam & 1024 != 0) == (up > 1), line)
-            p.inst.cmd("+jump")
-            time.sleep(0.3)
-            p.inst.cmd("-jump")
-            time.sleep(0.3)
+            # (Each half once their game has run the one before and a frame after it: a "-jump" typed without a key, read
+            # in the same frame as its "+jump" -- a hitch of theirs -- takes the press back, KeyUp in cl_input.c.)
+            for half in ("+jump", "-jump"):
+                for line in (half + "; echo mp_jump_half", "echo mp_jump_half"):
+                    at = p.inst.mark()
+                    p.inst.cmd(line)
+                    p.inst.wait(r"mp_jump_half", 20, at, "%s's %s run" % (p.name, half))
+                time.sleep(0.3)
             got, line = camera(p)
             s.check("%s jumps: a free camera" % p.name, int(got["camera"][0]) & 1023 == 1, line)
         was, at = got["view"], p.inst.mark()
