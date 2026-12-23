@@ -12,9 +12,21 @@ struct qgv_vr_arena_coop_test
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[1857];
+	int _37[34];
+	glm::vec3 trace_endpos; // 71
+	int _74[543];
+	float TRUE_; // 617
+	int _618[1276];
 	float cvarh_vr_arena_alive_cap; // 1894
-	int _1895[36422];
+	int _1895[15318];
+	float vr_at_n; // 17213
+	int _17214[1];
+	float vr_at_count; // 17215
+	int _17216[4];
+	game::Ent vr_at_dg; // 17220
+	int _17221[4];
+	glm::vec3 vr_at_aim; // 17225
+	int _17228[21089];
 	game::Ent ar_mgr; // 38317
 	int _38318[1];
 	float ar_wave; // 38319

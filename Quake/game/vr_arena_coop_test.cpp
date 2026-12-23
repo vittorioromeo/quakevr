@@ -1,6 +1,8 @@
 // vr_arena_coop_test.cpp -- the Survival Arena with several players (vr_arena_test 44, vr_arena_coop.cpp), in co-op with
 // room for two (`maxplayers 2;coop 1;map vrarena`): a bot is the second player. The first one falls in the wave's fight
 // and stays down until it is cleared, then both fall and the run is over.
+// vr_arena_test 45 (`maxplayers 3`, two bots; headset or flat screen): what one down sees and touches meanwhile
+// (.vr_fallen, vr_fallencam.hpp), driven by the keys and the stick.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "decls/vr_arena.h"
@@ -12,6 +14,8 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "../vr/tunables/vr_tunables_misc_a.hpp"
+#include "../vr/vr_fallencam.hpp"
+#include "../vr/vr_hull.hpp"
 #include "vr/vr_host_status.h"
 
 #ifdef QVR_TESTS
@@ -134,6 +138,235 @@ void next (float step, float secs)
 	G->vr_at_step = step;
 	G->vr_at_until = G->time + secs;
 }
+
+// ---- vr_arena_test 45: one down looks on ----
+namespace lookon
+{
+constexpr float noclip = 8.0f; // MOVETYPE_NOCLIP
+constexpr float walks = 3.0f; // MOVETYPE_WALK
+constexpr float slideBox = 3.0f; // SOLID_SLIDEBOX
+constexpr float standing = 24.0f; // a player's origin over the floor
+constexpr float shellBox = 8.0f; // VR_ARENA_SpawnDrop's shells
+
+enum Step // (vr_at_step)
+{
+	waitWave,
+	falling,
+	touching, // shells in the camera's own place and hands
+	moved, // the stick, or the attack key: the next teammate
+	flying, // flat screen: jump, a free camera
+	watching, // ... and jump again, a teammate
+	watchedFell, // the one watched dies
+	clear,
+	secondWave,
+	allFell, // everyone down: still looking on
+};
+
+[[nodiscard]] int camera (Ent p)
+{
+	return static_cast<int> (p->vr_fallen) & (qvr::fallencam::moreToWatch - 1);
+}
+
+[[nodiscard]] int watchedBy (Ent p)
+{
+	return camera (p) - qvr::fallencam::freeCamera;
+}
+
+[[nodiscard]] bool flat (Ent p)
+{
+	return qvr::hull::isFlat (p.ed ());
+}
+
+void say (Ent p, const char* what)
+{
+	bi::dprint (
+	    bi::sprintf (Str::engine ("arena: test 45: %s: camera %g at %v\n"), Str::engine (what).bits (), p->vr_fallen, p->origin));
+}
+
+// The seconds since the step began, of its `secs`.
+[[nodiscard]] float into (float secs)
+{
+	QCPP_VM ();
+	return secs - (G->vr_at_until - G->time);
+}
+
+void bodyAndCamera (Ent a)
+{
+	QCPP_VM ();
+	check (a->health <= 0.0f && a->deadflag > 0.0f, "looking on: still dead");
+	check (a->movetype == noclip && a->solid == 0.0f && a->takedamage == 0.0f && a->modelindex == 0.0f,
+	       "their entity a camera: no model, not solid, not to be hurt");
+	const Ent body = a->vr_deathdoll_body;
+	check (!body.isWorld () && body->modelindex != 0.0f && qbi::vlen (body->origin - G->vr_at_aim) < 120.0f,
+	       "their body lies where they fell");
+	check (qbi::vlen (a->vr_fallen_at - G->vr_at_aim) < 120.0f, "the others' marker of them stays there");
+	if (flat (a))
+	{
+		check (watchedBy (a) > 0, "a flat screen starts on a teammate");
+	}
+	else
+	{
+		check (camera (a) == qvr::fallencam::freeCamera, "a headset flies free, on nobody");
+		check (qbi::vlen (a->origin - G->vr_at_aim) < 120.0f, "their view starts at their body");
+		bi::traceline (a->origin + a->view_ofs, a->origin + a->view_ofs - glm::vec3 (0.0f, 0.0f, 100.0f), G->TRUE_, a);
+		const float up = a->origin.z + a->view_ofs.z - G->trace_endpos.z;
+		bi::dprint (bi::sprintf (Str::engine ("arena: test 45: eyes %g over the floor\n"), up));
+		check (up > standing + 15.0f && up < standing + 30.0f, "... standing up, not on the floor");
+	}
+}
+
+void key (const char* line)
+{
+	bi::localcmd (Str::engine (line));
+}
+
+void frame (Ent a, Ent b, Ent c)
+{
+	QCPP_VM ();
+	const bool fight = G->ar_wave > 0.0f && G->ar_mgr->think == G->VR_ARENA_ManagerThink;
+	const int step = static_cast<int> (G->vr_at_step);
+	if (step == allFell)
+	{
+		if (G->ar_down == 0.0f || into (6.0f) < 4.0f)
+		{
+			return;
+		}
+		say (a, "everyone fell");
+		check (a->vr_fallen != 0.0f && a->health <= 0.0f, "everyone down: they go on looking on, not back in their body");
+		qc::VR_AT_End ();
+		return;
+	}
+	keepUp (a);
+	keepUp (b);
+	keepUp (c);
+	const Ent first = b;
+	const Ent second = c;
+	switch (step)
+	{
+		case waitWave:
+			if (!fight || !bi::findflags (G->world, fld::ar_slot, G->ar_wave) || b->health <= 0.0f || c->health <= 0.0f)
+			{
+				return;
+			}
+			G->vr_at_aim = a->origin;
+			check (a->vr_fallen == 0.0f, "up: a view of their own");
+			kill (a);
+			next (falling, 10.0f);
+			return;
+		case falling:
+			if (a->vr_fallen == 0.0f || into (10.0f) < 3.0f)
+			{
+				return;
+			}
+			say (a, "down");
+			bodyAndCamera (a);
+			hunt ();
+			G->vr_at_dg = qc::VR_ARENA_SpawnDrop (shellBox, a->origin - glm::vec3 (0.0f, 0.0f, 16.0f));
+			G->vr_at_n = a->ammo_shells;
+			key ("vr_mock_button main grip 1\n");
+			next (touching, 2.0f);
+			return;
+		case touching:
+			if (into (2.0f) < 1.0f)
+			{
+				return;
+			}
+			key ("vr_mock_button main grip 0\n");
+			check (G->vr_at_dg->classname == Str::engine ("item_shells") && G->vr_at_dg->modelindex != 0.0f &&
+			           a->ammo_shells == G->vr_at_n,
+			       "they pick nothing up");
+			G->vr_at_aim = a->origin;
+			G->vr_at_count = static_cast<float> (watchedBy (a));
+			key (flat (a) ? "+attack\n" : "vr_mock_stick off 0 1\n");
+			next (moved, 2.0f);
+			return;
+		case moved:
+			if (into (2.0f) < 1.0f)
+			{
+				return;
+			}
+			say (a, "moved");
+			if (!flat (a))
+			{
+				key ("vr_mock_stick off 0 0\n");
+				check (qbi::vlen (a->origin - G->vr_at_aim) > 100.0f, "the stick flies their view");
+				check (a->health <= 0.0f && camera (a) == qvr::fallencam::freeCamera, "... still down, still free");
+				next (clear, 90.0f);
+				return;
+			}
+			key ("-attack\n");
+			check (watchedBy (a) > 0 && watchedBy (a) != static_cast<int> (G->vr_at_count), "attack: the other teammate");
+			check ((static_cast<int> (a->vr_fallen) & qvr::fallencam::moreToWatch) != 0, "... with another one to go on to");
+			key ("+jump\n");
+			next (flying, 2.0f);
+			return;
+		case flying:
+			if (into (2.0f) < 0.5f)
+			{
+				return;
+			}
+			say (a, "jump");
+			check (camera (a) == qvr::fallencam::freeCamera, "jump: a free camera, held down only once");
+			key ("-jump;wait;wait;wait;wait;wait;wait;+jump\n");
+			next (watching, 2.0f);
+			return;
+		case watching:
+			if (into (2.0f) < 1.0f)
+			{
+				return;
+			}
+			key ("-jump\n");
+			say (a, "jump again");
+			check (watchedBy (a) > 0, "jump again: back on a teammate");
+			G->vr_at_count = static_cast<float> (watchedBy (a));
+			kill (NUM_FOR_EDICT (first.ed ()) == watchedBy (a) ? first : second);
+			next (watchedFell, 2.0f);
+			return;
+		case watchedFell:
+			if (into (2.0f) < 1.0f)
+			{
+				return;
+			}
+			say (a, "the one watched fell");
+			check (watchedBy (a) > 0 && watchedBy (a) != static_cast<int> (G->vr_at_count),
+			       "the one they watch falls: the other one");
+			check ((static_cast<int> (a->vr_fallen) & qvr::fallencam::moreToWatch) == 0, "... with nobody to go on to");
+			next (clear, 90.0f);
+			return;
+		case clear:
+			if (fight)
+			{
+				qc::VR_AT_KillOne (G->ar_wave);
+				return;
+			}
+			say (a, "back");
+			check (a->vr_fallen == 0.0f && a->health == a->max_health && a->deadflag == 0.0f,
+			       "back at the clear, full health");
+			check (a->movetype == walks && a->solid == slideBox && a->modelindex != 0.0f && a->takedamage != 0.0f,
+			       "... in a body of their own");
+			next (secondWave, 60.0f);
+			return;
+		case secondWave:
+			if (!fight)
+			{
+				return;
+			}
+			if (a->health > 0.0f)
+			{
+				kill (a);
+				return;
+			}
+			if (a->vr_fallen == 0.0f)
+			{
+				return;
+			}
+			kill (b);
+			kill (c);
+			next (allFell, 6.0f);
+			return;
+	}
+}
+} // namespace lookon
 } // namespace arenacooptest
 } // namespace
 
@@ -252,6 +485,37 @@ void VR_AT44_Frame ()
 			qc::VR_AT_End ();
 			return;
 	}
+}
+
+void VR_AT45_Begin ()
+{
+	QCPP_VM ();
+	if (G->coop == 0.0f || svs.maxclients < 3)
+	{
+		arenacooptest::check (false, "test 45 needs maxplayers 3 and coop 1");
+		qc::VR_AT_End ();
+		return;
+	}
+	bi::cvar_set (Str::engine ("vr_arena_wave_rest"), Str::engine ("2"));
+	bi::cvar_set (Str::engine ("vr_arena_countdown"), Str::engine ("0"));
+	qc::BotConnect (0.0f, 0.0f, 0.0f);
+	qc::BotConnect (0.0f, 0.0f, 0.0f);
+	arenacooptest::next (arenacooptest::lookon::waitWave, 60.0f);
+}
+
+void VR_AT45_Frame ()
+{
+	QCPP_VM ();
+	const Ent a = qc::VR_Player ();
+	const Ent b = a ? qc::VR_NextPlayer (a) : a;
+	const Ent c = b ? qc::VR_NextPlayer (b) : b;
+	if (!c || G->time > G->vr_at_until)
+	{
+		arenacooptest::check (false, c ? "a step in its time" : "three players in the game");
+		qc::VR_AT_End ();
+		return;
+	}
+	arenacooptest::lookon::frame (a, b, c);
 }
 
 } // namespace qc

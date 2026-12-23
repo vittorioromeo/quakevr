@@ -11,6 +11,8 @@
 
 #include <glm/vec3.hpp>
 
+struct edict_s;
+
 namespace qvr
 {
 class SeatCtx;
@@ -29,6 +31,9 @@ constexpr int moreToWatch = 1024;
 constexpr float watchAbove  = 34.f;
 constexpr float watchBehind = 110.f;
 constexpr float watchRoom   = 8.f;
+
+// The server's side: this player's entity is such a camera now, touching nothing (vr_deathview_server.cpp).
+[[nodiscard]] bool isCamera(edict_s* player);
 
 // This seat's player looks on so now (the death view asks for its seat: deathview::lookingOn).
 [[nodiscard]] bool active(const SeatCtx& ctx);

@@ -45,6 +45,7 @@
 #include "pr_comp.h"
 #include "progs.h"
 #include "vr_entclass.hpp"
+#include "vr_fallencam.hpp"
 #include "server.h"
 #include "console.h"
 #include "gl_model.h"
@@ -1501,7 +1502,7 @@ extern "C" void VR_ClientPreMove(edict_t* ent)
     QVR_PROFILE("vr hand touches");
     hull::walkTestFrame(ent); // vr_hull_walktest: the random walk drives the player
     server::rebaseHands(ent);
-    if (!active())
+    if (!active() || fallencam::isCamera(ent)) // (a co-op arena's fallen player: their hands touch nothing)
     {
         return;
     }
@@ -1519,6 +1520,10 @@ extern "C" void VR_PortalTeleportArrive(edict_t* ent); // vr_portals_gates.cpp (
 
 extern "C" int VR_ClientSpecialMove(edict_t* ent)
 {
+    if (fallencam::isCamera(ent)) // (flies as noclip does: no portal, teleport or ledge)
+    {
+        return 0;
+    }
     VR_PortalWalkTestTick(ent);
     VR_PortalClientCross(ent); // through a teleporter as the head reaches it (vr_portals_walk), then the move as usual
     const int teleport = VR_ClientTeleport(ent);

@@ -19443,6 +19443,12 @@ void VR_ARENA_Test_Frame ()
 			qc::VR_AT44_Begin ();
 			return;
 		}
+		// if(c == 45) { VR_AT45_Begin(); return; } // (vr_arena_coop_test.cpp)
+		if (c == 45.0f)
+		{
+			qc::VR_AT45_Begin ();
+			return;
+		}
 		// VR_AT_Check(FALSE, "no such arena test");
 		qc::VR_AT_Check (G->cVR_OffHand, qstr::no_such_arena_test);
 		// VR_AT_End();
@@ -19636,6 +19642,11 @@ void VR_ARENA_Test_Frame ()
 	if (G->vr_at_case == 44.0f)
 	{
 		qc::VR_AT44_Frame ();
+		return;
+	}
+	if (G->vr_at_case == 45.0f)
+	{
+		qc::VR_AT45_Frame ();
 		return;
 	}
 	// }
