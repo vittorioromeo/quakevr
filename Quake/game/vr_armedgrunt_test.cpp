@@ -5299,7 +5299,8 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGB_Frame ();
 		return;
 	}
-	if (t == 284.0f) // (gunfall: many falls, each armed kind and gun length, each way: the barrel through its own body)
+	// else if(t == 284) { VR_AGGF_Frame(); } // (gunfall: many falls, each armed kind and gun length, each way: the barrel through its own body: vr_armedgrunt_gunbody_test.cpp)
+	if (t == 284.0f)
 	{
 		qc::VR_AGGF_Frame ();
 		return;

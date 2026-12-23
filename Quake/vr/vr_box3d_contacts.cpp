@@ -20,6 +20,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_portals.hpp"
 #include "vr_ragdoll.hpp"
+#include "vr_region_shared.h"
 // vr_box3d_contacts.cpp -- contact filters (self collision, shouldCollide, preSolve), portal copies, carried ragdolls
 // and corpses, pushes and their limits.
 // Split from vr_box3d.cpp (see its comment for the whole); the shared declarations are in
@@ -101,6 +102,20 @@ constexpr float gunCore = 0.35f;
     return b3ShapeDistance(&in, &cache, nullptr, 0).distance;
 }
 
+// DEV
+[[nodiscard]] int devBits()
+{
+    return static_cast<int>(Cvar_VariableValue("temp1"));
+}
+[[nodiscard]] bool gunKeptOff(const RagdollBodies& r, int part)
+{
+    const int            bits = devBits();
+    const ragdoll::Bone& b    = r.rig->bones[part];
+    const bool           low  = ragdoll::boneRegion(b) == VR_REGION_LEG || !ZA_STRNCMP(b.name, "pelvis", 6) ||
+                                ((bits & 16) && !ZA_STRNCMP(b.name, "spine", 5));
+    return r.knocked && ((bits & 8) || !(r.active.on && r.active.stagger.on)) && (low || (bits & 4));
+}
+
 // A corpse's arm meets its torso, including deep contacts and reaches towards a wound. Box3D's bounded contact
 // push-out resolves initial overlaps. Living animation/pin safeguards remain in selfTouches below.
 [[nodiscard]] bool selfMeets(b3ShapeId a, b3ShapeId b, int num)
@@ -131,7 +146,7 @@ constexpr float gunCore = 0.35f;
     if (gunA || gunB)
     {
         return !(gunA && gunB) && gunMeets(r, gunA ? pb : pa, gunA ? pa : pb) &&
-               (r.manhandled || shapeGap(a, b, gunCore) > selfApart);
+               (r.manhandled || ((devBits() & 2) && gunKeptOff(r, gunA ? pb : pa)) || shapeGap(a, b, gunCore) > selfApart);
     }
     const bool looseA = r.rig->bones[pa].joint == ragdoll::Joint::Loose,
                looseB = r.rig->bones[pb].joint == ragdoll::Joint::Loose;
@@ -236,7 +251,9 @@ constexpr float gunCore = 0.35f;
     // Only a long gun has room to shoulder its stock. On a compact gun the rear
     // half is the grip, so yielding there lets the palm fold into the pelvis.
     // Do not give up the entire rear half while the body swings from a hand.
-    if (gun && !r.manhandled && r.active.on && r.active.aim.on)
+    const int  body = (b3Shape_GetFilter(a).categoryBits & catGun) ? pb : pa;
+    const bool kept = gun && gunKeptOff(r, body);
+    if (gun && !r.manhandled && r.active.on && r.active.aim.on && !((devBits() & 1) && kept))
     {
         const b3ShapeId gunShape      = (b3Shape_GetFilter(a).categoryBits & catGun) ? a : b;
         const za::SizeT i             = B3_ID_EQUALS(gunShape, r.gun[0]) ? 0u : 1u;
@@ -262,8 +279,9 @@ constexpr float gunCore = 0.35f;
     }
     // Living reaches keep their prior safeguard. A corpse hand pushed into the torso must be pushed out again. A held
     // weapon's shape meets the body through its arm's reaches too (a catch as it falls swung the gun into its chest).
-    return !r.knocked || ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) &&
-                          ((gun && r.manhandled) || shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart));
+    return !r.knocked ||
+           ((gun || (!reachingArm(r, pa) && !reachingArm(r, pb))) &&
+            ((gun && r.manhandled) || ((devBits() & 2) && kept) || shapeGap(a, b, gun ? gunCore : 0.7f) > selfApart));
 }
 } // namespace
 

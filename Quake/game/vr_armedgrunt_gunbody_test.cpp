@@ -4,9 +4,10 @@
 // deepest of points through the weapon's box, box3d::ragdollGunDepth); with the setting off no shape is made (its depth
 // printed for comparison).
 // Test 284 (gunfall): ten weapons, a pistol to a rocket launcher and a knight's sword, on the humanoids that carry them,
-// each toppled backwards, to each side and forwards (`scratch1` rounds, 2 when 0; `scratch2` 1 + the only weapon's row; you
-// stand where it faced, `scratch3` units off, 100 when 0): how much of the barrel (its grip to its muzzle) lies in its own torso, head or legs, for how long
-// it aims at you and holds its fire for its own body, how far its aim is off you and when it first fires.
+// each toppled backwards, to each side and forwards (`scratch1` rounds, 2 when 0, each after the first up to kTurn degrees
+// off; `scratch2` 1 + the only weapon's row; `scratch4` 1 + the only way; you stand where it faced, `scratch3` units off,
+// 100 when 0): how much of the barrel (its grip to its muzzle) lies in its own torso, head or legs, for how long it aims
+// at you and holds its fire for its own body, how far its aim is off you and when it first fires.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -61,6 +62,7 @@ constexpr int kNFallGuns = sizeof kFallGuns / sizeof kFallGuns[0];
 constexpr int kNWays = sizeof kWays / sizeof kWays[0];
 constexpr float kFallWatch = 7.0f; // s: each fall watched after the shove
 constexpr float kFallLie = 1.5f; // s: lying from then
+constexpr float kTurn = 25.0f; // deg: a fall's way off its own by at most this, by chance
 constexpr float kIn = 1.0f; // units: this much of the barrel inside its body counts as through it
 
 struct FallSum
@@ -316,9 +318,15 @@ void VR_AGGF_Frame ()
 		}
 		if (only >= 0 && only < kNFallGuns && gb.cases / kNWays != only)
 			gb.cases = gb.cases / kNWays < only ? only * kNWays : kNFallGuns * kNWays;
+		const int onlyWay = (int)Cvar_VariableValue ("scratch4") - 1;
+		while (onlyWay >= 0 && onlyWay < kNWays && gb.cases < kNFallGuns * kNWays && gb.cases % kNWays != onlyWay)
+			gb.cases++;
+		if (only >= 0 && only < kNFallGuns && gb.cases / kNWays != only)
+			gb.cases = kNFallGuns * kNWays;
 		if (gb.cases >= kNFallGuns * kNWays && ++gb.round < gb.rounds)
 		{
 			gb.cases = only >= 0 && only < kNFallGuns ? only * kNWays : 0;
+			gb.cases += onlyWay >= 0 && onlyWay < kNWays ? onlyWay : 0;
 		}
 		if (gb.cases >= kNFallGuns * kNWays)
 		{
@@ -330,7 +338,10 @@ void VR_AGGF_Frame ()
 				AddFall (all, gb.gun[i]);
 			}
 			for (int i = 0; i < kNWays; i++)
-				PrintFalls (kWays[i], gb.way[i]);
+			{
+				if (gb.way[i].falls)
+					PrintFalls (kWays[i], gb.way[i]);
+			}
 			PrintFalls ("all", all);
 			for (int i = 0; i < 4; i++)
 				SetCvar (kFallCvars[i], gb.keep[i]);
@@ -375,7 +386,8 @@ void VR_AGGF_Frame ()
 	{
 		if (!E (g_)->takedamage || G->time < gb.t0 + 0.3f)
 			return; // (its arms posed and sent first)
-		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f - 90.0f * (float)way));
+		const float turn = gb.round > 0 ? kTurn * (2.0f * qbi::random () - 1.0f) : 0.0f;
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f - 90.0f * (float)way + turn));
 		qc::VR_Knockdown_Start (g_);
 		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f);
 		g_.set (&qfields::enemy, p);
