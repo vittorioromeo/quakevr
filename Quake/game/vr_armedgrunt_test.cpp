@@ -5299,6 +5299,11 @@ void VR_AGTest_Frame ()
 		qc::VR_AGGB_Frame ();
 		return;
 	}
+	if (t == 284.0f) // (gunfall: many falls, each armed kind and gun length, each way: the barrel through its own body)
+	{
+		qc::VR_AGGF_Frame ();
+		return;
+	}
 	// else if(t == 280) { VR_AGCG_Frame(); } // (corpsegrip: the grip on a gun on a corpse, or in its dead hand, takes the gun; a limb beyond its reach the limb: vr_corpsegun_test.cpp)
 	if (t == 280.0f)
 	{

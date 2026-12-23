@@ -3,14 +3,21 @@
 // the hand (the engine's vr_box3d_gunbody.cpp) and stays outside the torso and legs as the body falls and lies (the
 // deepest of points through the weapon's box, box3d::ragdollGunDepth); with the setting off no shape is made (its depth
 // printed for comparison).
+// Test 284 (gunfall): ten weapons, a pistol to a rocket launcher and a knight's sword, on the humanoids that carry them,
+// each toppled backwards, to each side and forwards (`scratch1` rounds, 2 when 0; `scratch2` 1 + the only weapon's row; you
+// stand where it faced, `scratch3` units off, 100 when 0): how much of the barrel (its grip to its muzzle) lies in its own torso, head or legs, for how long
+// it aims at you and holds its fire for its own body, how far its aim is off you and when it first fires.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
+#include "decls/vr_armedgrunt_play.h"
 #include "gview/vr_armedgrunt_gunbody_test.h"
 #include "game_fields.h"
 #include "../vr/vr_box3d.hpp"
+#include "console.h"
+#include "cvar.h"
 
 #ifdef QVR_TESTS
 
@@ -35,8 +42,51 @@ constexpr float kTolFall = 1.5f; // units: deepest allowed as it falls (gunbody3
 constexpr float kTol = 1.0f; // units: deepest allowed lying (the contacts' slop)
 constexpr float kDrift = 0.5f; // units: the shape's farthest allowed off the drawn weapon (its refit's tolerance 0.25)
 
+// Test 284's weapons, ways to fall and measures.
+struct FallGun
+{
+	float wid;
+	float kind; // vr_agrunt_test_kind: 0 the grunt, 1 the enforcer, 2 the knight
+	const char* name;
+};
+// clang-format off
+constexpr FallGun kFallGuns[] = {
+	{31.0f, 0.0f, "revolver"}, {29.0f, 0.0f, "nail pistol"}, {4.0f, 0.0f, "shotgun"}, {5.0f, 0.0f, "super shotgun"},
+	{6.0f, 0.0f, "nailgun"}, {15.0f, 0.0f, "grunt's rifle"}, {16.0f, 1.0f, "enforcer's rifle"},
+	{11.0f, 0.0f, "thunderbolt"}, {10.0f, 0.0f, "rocket launcher"}, {13.0f, 2.0f, "knight's sword"},
+};
+constexpr const char* kWays[] = {"back", "its left", "front", "its right"}; // (90 degrees on each)
+// clang-format on
+constexpr int kNFallGuns = sizeof kFallGuns / sizeof kFallGuns[0];
+constexpr int kNWays = sizeof kWays / sizeof kWays[0];
+constexpr float kFallWatch = 7.0f; // s: each fall watched after the shove
+constexpr float kFallLie = 1.5f; // s: lying from then
+constexpr float kIn = 1.0f; // units: this much of the barrel inside its body counts as through it
+
+struct FallSum
+{
+	int falls, frames, in; // falls watched; lying frames; ... with the barrel in its body
+	int fallFrames, fallIn; // as it falls
+	int ended; // falls that ended so
+	float deepest; // the most of the barrel inside (units)
+	float box; // the weapon's box's deepest lying (units)
+	int aimed, held; // lying frames aimed within its cone; ... held for its own body
+	int fired; // falls it fired in
+	float first; // their first shots, summed (s)
+	float shots;
+	float ang; // lying frames' angle off you, summed (deg)
+	int angN;
+};
+
 struct GunBody
 {
+	// (test 284)
+	FallSum gun[kNFallGuns], way[kNWays], now;
+	int round, rounds;
+	bool through; // the barrel in its body in the last frame
+	const char* part;
+	float seen; // vr_ag_rf_fired at the shove
+	glm::vec3 home;
 	int cases; // the case running
 	float t0; // when this step began
 	float deepest; // the weapon's deepest in the torso and legs so far, lying (units)
@@ -54,6 +104,11 @@ struct GunBody
 GunBody gb;
 
 const char* const kCvars[4] = {"vr_agrunt_ragfire", "vr_knockdown_time_min", "vr_knockdown_time_max", "vr_knockdown_gun_collide"};
+
+const char* const kFallCvars[4] =
+    {"vr_agrunt_ragfire", "vr_knockdown_time_min", "vr_knockdown_time_max", "vr_agrunt_fall_keep_impact"};
+constexpr float kInMost = 5.0f; // %: the barrel in its body lying, over all the falls
+constexpr float kHeldMost = 5.0f; // %: ... its fire held for that while on target
 
 void SetCvar (const char* name, float v)
 {
@@ -178,6 +233,232 @@ void VR_AGGB_Frame ()
 		const bool through = qvr::box3d::ragdollBlocksShot (num, prop, above, pelvis);
 		qc::VR_AGT_Check (Str::engine ("gunbody: muzzle in pelvis and shot through pelvis both blocked"), inside && through);
 	}
+	qc::VR_AGT_Remove (g_);
+	G->vr_agt_grunt = G->world;
+	gb.cases++;
+	G->vr_agt_step = 0.0f;
+}
+
+namespace
+{
+void AddFall (FallSum& to, const FallSum& f)
+{
+	to.falls += f.falls;
+	to.frames += f.frames;
+	to.in += f.in;
+	to.fallFrames += f.fallFrames;
+	to.fallIn += f.fallIn;
+	to.ended += f.ended;
+	to.deepest = f.deepest > to.deepest ? f.deepest : to.deepest;
+	to.box = f.box > to.box ? f.box : to.box;
+	to.aimed += f.aimed;
+	to.held += f.held;
+	to.fired += f.fired;
+	to.first += f.first;
+	to.shots += f.shots;
+	to.ang += f.ang;
+	to.angN += f.angN;
+}
+
+float Share (int n, int of)
+{
+	return of > 0 ? 100.0f * (float)n / (float)of : 0.0f;
+}
+
+void PrintFalls (const char* name, const FallSum& f)
+{
+	Con_Printf (
+	    "gunfall: %-17s %2d falls: in its body falling %3.0f%%, lying %3.0f%% of the time, %2d ended so, most %4.1f u "
+	    "(box %4.1f); on target %3.0f%%, held for its body %3.0f%% of that; fired in %2d, first %.2f s, %.1f shots; aim %3.0f deg off\n",
+	    name,
+	    f.falls,
+	    Share (f.fallIn, f.fallFrames),
+	    Share (f.in, f.frames),
+	    f.ended,
+	    f.deepest,
+	    f.box,
+	    Share (f.aimed, f.angN),
+	    Share (f.held, f.aimed),
+	    f.fired,
+	    f.fired ? f.first / (float)f.fired : -1.0f,
+	    f.falls ? f.shots / (float)f.falls : 0.0f,
+	    f.angN ? f.ang / (float)f.angN : -1.0f);
+}
+} // namespace
+
+void VR_AGGF_Frame ()
+{
+	qcvm_t* const vm = qcvm;
+	float* const qg = vm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const game::Ent p = G->vr_agt_player;
+	game::Ent g_ = G->vr_agt_grunt;
+	const int only = (int)Cvar_VariableValue ("scratch2") - 1;
+
+	E (p)->flags = (float)((int)E (p)->flags | 128); // (FL_GODMODE)
+	if (G->vr_agt_step == 0.0f)
+	{
+		if (gb.cases == 0 && gb.round == 0)
+		{
+			for (int i = 0; i < 4; i++)
+				gb.keep[i] = CvarNow (kFallCvars[i]);
+			SetCvar (kFallCvars[0], 1.0f);
+			SetCvar (kFallCvars[1], 40.0f); // (it stays down)
+			SetCvar (kFallCvars[2], 40.0f);
+			SetCvar (kFallCvars[3], 100.0f); // (it keeps its weapon as it lands)
+			gb.rounds = (int)Cvar_VariableValue ("scratch1");
+			gb.rounds = gb.rounds < 1 ? 2 : gb.rounds;
+			gb.home = E (p)->origin;
+			for (FallSum& f : gb.gun)
+				f = FallSum {};
+			for (FallSum& f : gb.way)
+				f = FallSum {};
+		}
+		if (only >= 0 && only < kNFallGuns && gb.cases / kNWays != only)
+			gb.cases = gb.cases / kNWays < only ? only * kNWays : kNFallGuns * kNWays;
+		if (gb.cases >= kNFallGuns * kNWays && ++gb.round < gb.rounds)
+		{
+			gb.cases = only >= 0 && only < kNFallGuns ? only * kNWays : 0;
+		}
+		if (gb.cases >= kNFallGuns * kNWays)
+		{
+			FallSum all = {};
+			for (int i = 0; i < kNFallGuns; i++)
+			{
+				if (gb.gun[i].falls)
+					PrintFalls (kFallGuns[i].name, gb.gun[i]);
+				AddFall (all, gb.gun[i]);
+			}
+			for (int i = 0; i < kNWays; i++)
+				PrintFalls (kWays[i], gb.way[i]);
+			PrintFalls ("all", all);
+			for (int i = 0; i < 4; i++)
+				SetCvar (kFallCvars[i], gb.keep[i]);
+			SetCvar ("vr_agrunt_test", 0.0f);
+			E (p)->flags = (float)((int)E (p)->flags & ~(64 | 128)); // (FL_NOTARGET | FL_GODMODE)
+			char* const what = gb.msgs[gb.msg++ % kMsgs];
+			snprintf (what,
+			          sizeof gb.msgs[0],
+			          "gunfall: the barrel in its own body %.1f%% of the time lying, %d of %d falls ended so; its fire held for that %.1f%% of "
+			          "the time on target",
+			          Share (all.in, all.frames),
+			          all.ended,
+			          all.falls,
+			          Share (all.held, all.aimed));
+			qc::VR_AGT_Check (Str (PR_SetEngineString (what)),
+			                  all.falls > 0 && Share (all.in, all.frames) <= kInMost && Share (all.held, all.aimed) <= kHeldMost
+			                      ? 1.0f
+			                      : 0.0f);
+			gb.cases = 0;
+			gb.round = 0;
+			return;
+		}
+		E (p)->flags = (float)((int)E (p)->flags | 64); // (FL_NOTARGET: it hears nothing yet)
+		bi::setorigin (p, gb.home);
+		const float kindWas = CvarNow ("vr_agrunt_test_kind");
+		SetCvar ("vr_agrunt_test_kind", kFallGuns[gb.cases / kNWays].kind);
+		const float dist = Cvar_VariableValue ("scratch3");
+		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (kFallGuns[gb.cases / kNWays].wid, (dist > 0.0f ? dist : 100.0f) + 24.0f);
+		SetCvar ("vr_agrunt_test_kind", kindWas);
+		QSETF (g_, fld::health, 5, 400.0f);
+		gb.t0 = G->time;
+		gb.now = FallSum {};
+		gb.through = false;
+		gb.part = "-";
+		G->vr_agt_step = 1.0f;
+		return;
+	}
+	const FallGun& gun = kFallGuns[gb.cases / kNWays];
+	const int way = gb.cases % kNWays;
+	const int num = NUM_FOR_EDICT (PROG_TO_EDICT (g_.ofs ()));
+	if (G->vr_agt_step == 1.0f)
+	{
+		if (!E (g_)->takedamage || G->time < gb.t0 + 0.3f)
+			return; // (its arms posed and sent first)
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f - 90.0f * (float)way));
+		qc::VR_Knockdown_Start (g_);
+		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f);
+		g_.set (&qfields::enemy, p);
+		E (p)->flags = (float)((int)E (p)->flags & ~64);
+		gb.seen = G->vr_ag_rf_fired;
+		gb.t0 = G->time;
+		G->vr_agt_step = 2.0f;
+		return;
+	}
+	const float t = G->time - gb.t0;
+	const game::Ent prop = E (g_)->vr_ag_prop;
+	FallSum& f = gb.now;
+	if (prop && t >= kSettle)
+	{
+		const bool lying = t >= kFallLie;
+		qc::VR_AG_DrawnFrame (prop);
+		const glm::vec3 fw = qbi::normalize (G->vr_ag_df_fw);
+		const glm::vec3 grip = E (prop)->origin;
+		glm::vec3 m = qc::weaponmuzzle (prop);
+		if (gun.kind == 2.0f || qbi::vlen (m - grip) < 1.0f)
+			m = grip + fw * 32.0f; // (a blade)
+		const char* part = "-";
+		const float in = qvr::box3d::ragdollLineInside (num, grip, m, part);
+		gb.through = in > kIn;
+		if (gb.through)
+			gb.part = part;
+		(lying ? f.frames : f.fallFrames)++;
+		(lying ? f.in : f.fallIn) += gb.through ? 1 : 0;
+		if (lying)
+		{
+			f.deepest = in > f.deepest ? in : f.deepest;
+			int guns = 0;
+			float drawn = 0.0f, drift = 0.0f;
+			const float d = qvr::box3d::ragdollGunDepth (num, guns, drawn, drift);
+			f.box = d > f.box ? d : f.box;
+			if (gun.kind != 2.0f)
+			{
+				const glm::vec3 at = E (p)->origin;
+				const glm::vec3 to = qbi::normalize (at - m);
+				const float c = glm::dot (fw, to);
+				const float ang = bi::atan2 (qbi::vlen (to - fw * c), c) * 57.2957802f;
+				f.ang += ang;
+				f.angN++;
+				if (ang <= CvarNow ("vr_agrunt_ragfire_cone"))
+				{
+					f.aimed++;
+					f.held += qvr::box3d::ragdollBlocksShot (num, prop.ed (), m, at) ? 1 : 0;
+				}
+			}
+		}
+	}
+	if (G->vr_ag_rf_fired > gb.seen)
+	{
+		if (!f.fired)
+			f.first = t;
+		f.fired = 1;
+		f.shots += G->vr_ag_rf_fired - gb.seen;
+		gb.seen = G->vr_ag_rf_fired;
+	}
+	if (t < kFallWatch)
+		return;
+	f.falls = 1;
+	f.ended = gb.through ? 1 : 0;
+	Con_Printf (
+	    "gunfall: round %d %s to %s: in its body falling %.0f%%, lying %.0f%% (most %.1f u, last its %s%s), box %.1f u; aim %.0f deg, on "
+	    "target %.0f%%, held for its body %.0f%% of that; %.0f shots, first %.2f s%s\n",
+	    gb.round,
+	    gun.name,
+	    kWays[way],
+	    Share (f.fallIn, f.fallFrames),
+	    Share (f.in, f.frames),
+	    f.deepest,
+	    gb.part,
+	    gb.through ? ", still" : "",
+	    f.box,
+	    f.angN ? f.ang / (float)f.angN : -1.0f,
+	    Share (f.aimed, f.angN),
+	    Share (f.held, f.aimed),
+	    f.shots,
+	    f.fired ? f.first : -1.0f,
+	    prop ? "" : " (weapon lost)");
+	AddFall (gb.gun[gb.cases / kNWays], f);
+	AddFall (gb.way[way], f);
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
 	gb.cases++;

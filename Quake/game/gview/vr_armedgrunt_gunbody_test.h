@@ -12,7 +12,11 @@ struct qgv_vr_armedgrunt_gunbody_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[39331];
+	int _62[37438];
+	glm::vec3 vr_ag_df_fw; // 37500
+	int _37503[221];
+	float vr_ag_rf_fired; // 37724
+	int _37725[1668];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398

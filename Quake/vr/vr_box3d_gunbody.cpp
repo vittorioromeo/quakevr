@@ -1506,6 +1506,54 @@ void ragdollGripDepth(int num, float& hand, float& gun)
         }
     }
 }
+
+float ragdollLineInside(int num, const glm::vec3& from, const glm::vec3& to, const char*& part)
+{
+    part                   = "-";
+    const RagdollBodies* r = ragdollOf(num);
+    if (!r || !r->rig)
+    {
+        return -1.f;
+    }
+    constexpr int                     steps = 48;
+    za::Array<int, ragdoll::maxBones> in{};
+    int                               any = 0;
+    for (int k = 0; k <= steps; k++)
+    {
+        const b3Pos at    = world->toM(glm::mix(from, to, static_cast<float>(k) / static_cast<float>(steps)));
+        bool        inOne = false;
+        for (int b = 0; b < r->count; b++)
+        {
+            if (!weaponMeetsPart(*r, b) || ragdoll::boneRegion(r->rig->bones[b]) == VR_REGION_ARM)
+            {
+                continue;
+            }
+            za::Array<b3ShapeId, maxBodyShapes> shapes{};
+            const int n = b3Body_GetShapes(r->body[static_cast<za::SizeT>(b)], shapes.data(), static_cast<int>(shapes.size()));
+            for (int i = 0; i < n; i++)
+            {
+                const b3ShapeId shape = shapes[static_cast<za::SizeT>(i)];
+                if ((b3Shape_GetFilter(shape).categoryBits & catGun) == 0 && pointDepth(shape, at) > 0.f)
+                {
+                    in[static_cast<za::SizeT>(b)]++;
+                    inOne = true;
+                    break;
+                }
+            }
+        }
+        any += inOne ? 1 : 0;
+    }
+    int most = 0;
+    for (int b = 0; b < r->count; b++)
+    {
+        if (in[static_cast<za::SizeT>(b)] > most)
+        {
+            most = in[static_cast<za::SizeT>(b)];
+            part = r->rig->bones[b].name;
+        }
+    }
+    return glm::distance(from, to) * static_cast<float>(any) / static_cast<float>(steps + 1);
+}
 #endif
 
 float ragdollGunDepth(int num, int& guns, float& drawn, float& drift)
