@@ -256,6 +256,10 @@ void listModels()
     // holding the weapon picked (deathgun: the gun kept dying, the last shots, the sudden deaths' drops).
     for (int k = 0; k < toolgun::armed::kindCount() && st.modelCount < mostModels; k++)
     {
+        if (!toolgun::armed::listed(k))
+        {
+            continue;
+        }
         q_snprintf(st.modelNames[static_cast<za::SizeT>(st.modelCount)].data(),
                    modelNameSize,
                    "Armed %s",

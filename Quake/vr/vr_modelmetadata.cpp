@@ -105,6 +105,7 @@ constexpr const char* monsterFiles[] =
      "vrhknight.",
      "vrdguard.",
      "vrdcrossbow.",
+     "vrogre.",
      "dog.",
      "ogre.",
      "knight.",

@@ -17,8 +17,8 @@
 namespace qvr::aggrip
 {
 
-inline constexpr int numKinds = 6; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's
-                                   // death guard, 5 AD's crossbow knight: his own since unsharead)
+inline constexpr int numKinds = 7; // (agpose's: 0 the grunt, 1 the enforcer, 2 the knight, 3 the death knight, 4 AD's
+                                   // death guard, 5 AD's crossbow knight: his own since unsharead, 6 the ogre)
 enum Hand : int
 {
     Main     = 0, // the weapon in its main (right) hand, relative to that hand
@@ -82,7 +82,7 @@ int dropZeroed();
 // hand's turn; the caller adds the point). autoOffset: the same as entry (kind, slot, hand)'s offset (a weapon's own:
 // on top of its kind's All Weapons one), the Rig Studio's Seed from Hotspot; false: that kind not drawn yet.
 [[nodiscard]] bool           autoUsed(int kind, int slot, int hand);
-[[nodiscard]] rigpose::Rigid autoGrip(int hand, int slot, const rigpose::Rigid& gripInFist, float handLen);
+[[nodiscard]] rigpose::Rigid autoGrip(int kind, int hand, int slot, const rigpose::Rigid& gripInFist, float handLen);
 [[nodiscard]] bool           autoOffset(int kind, int slot, int hand, Offset& out);
 
 void registerCommands();

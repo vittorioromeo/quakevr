@@ -1,0 +1,12 @@
+# ogre_armed_toolgun: the toolgun in hand, an armed ogre its choice (ogrearmed; docs/vr-port/ARMED_MONSTERS.md)
+title The toolgun, ready to place an armed ogre
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+give "Toolgun" main
+cvar vr_toolgun_armed_kind 6
+cvar vr_toolgun_armed_weapon 14
+cvar vr_toolgun_armed_weapon2 8
+cmd vr_toolgun_select_armed
+hint Shoot the floor: an armed ogre, its chainsaw in one hand and a grenade launcher in the other. On the panel, Spawn > Monsters > Armed Humanoid: Kind Ogre, Right Hand Chainsaw or Drill, Left Hand any other weapon. The plain Ogre is on the Monsters page as before. Type notarget in the console and they fight you.

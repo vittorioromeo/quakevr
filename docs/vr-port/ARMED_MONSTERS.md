@@ -174,7 +174,7 @@ are authored (`make_rig2.py dguard|dcrossbow --mesh <the engine's dump>`: `vr_ad
 `quakevr/rigs/vrdguard.rig2.txt`, `vrdcrossbow.rig2.txt`), their ragdolls AD's seeds (`vr_ad_rigs.inc`). They take
 the knight's pose keys and grips (`armedRigs` `poseKind`, QC `VR_AM_PoseKind`), fitted to their shoulders by the
 row's fit; the Pose Studio's knight edits move them too. Without AD's data they are the knight (`VR_AM_Resolve`).
-`VR_AM_COUNT` (4) stays the kinds every loop covers; `VR_AM_ROWS` (6) every row (the toolgun lists them with the
+`VR_AM_COUNT` (4) stays the kinds every loop covers; `armed::rows` (7, the ogre the last) every row (the toolgun lists them with the
 knights' settings and AD's data; `vr_agrunt_test_kind` 4/5; the glitch finder's subjects 52..77 with `scratch3`).
 AD's own death guards and crossbow knights become them (`VR_HUM_Replace`: `vr_agrunt_repl_dguard`,
 `vr_agrunt_repl_crossbow`, both 1; with `vr_agknight`). They carry a look (row times 16 plus category) and their own
@@ -184,11 +184,43 @@ their rows and masks like the others (archive/ROUND26.md, "texstudio"). As shipp
 knight's chainmail row 12; the blue and poison skins' own rows; faces and bare forearms painted never: archive/ROUND26.md,
 "adtexmask"). Scenes `ad_knights_armed`, `ad_knights_colours`.
 
+## The ogre (ogrearmed)
+
+Row 6 (`armed::ogre`, `monster_vr_ogre`, `VR_AM_OgreRow`): an ogre to the game (`monster_ogre`: its health, sounds, AI,
+pains and deaths) whose weapons are in its hands. A map's ogres are id's: `vr_agogre` (0; Gameplay > Enemies, "Armed
+Ogres"; no preset, Run Setup choice, arena or mutator sets it) arms every ogre a map spawns with its own two: the chainsaw
+in the right hand, the grenade launcher in the left. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
+Whatever `vr_agogre` says, the toolgun's Armed Humanoid page, the studios' kind lists and `monster_vr_ogre` make one, and
+it stays one through a save and load and the toolgun's Pick (Permanent keeps no monster, of any kind).
+
+- **Model**: `progs/vrogre.mdl`, id's without the saw's and the launcher's triangles (`make_vrgrunt.py ... vrogre`: their
+  vertices kept) and with a stand of its own (`Misc/quakevr/ogre_stand.py`: id's holds the saw across its belly, so its
+  arms are bent there); rig `quakevr/rigs/vrogre.rig2.txt` (`make_rig2.py ogre`; the arms' weights by rings along them).
+- **The saw and the drill in one hand**: `qvr::onesaw` (`vr_agonesaw.hpp`), keyframes given to the IK arms by both the game
+  and the engine's fast pose: four stances (carried, ready, aside while the left gun aims, running) and three strokes
+  (thrust, swing, smash), each wind-up, blow, hold and recovery, with the torso's turn, the elbow's pole, the bar's shake
+  while it cuts and the legs stepping in on frames of the ogre's own walk (`Step`). A row whose pose kind says
+  `onesaw::oneHanded` uses them; `VR_AG_PairsFor` then lets the saw go with any weapon in the left hand. The studios'
+  pose keys of its Chainsaw class lie on top: the stances by Idle / Carry, Ready, Run, Pickup and Shove, each stroke by a
+  pose of its own (`onesaw::strokePose`: Saw Thrust, Saw Swing on Horizontal's number, Saw Smash on Overhead's). None
+  ship. Its left hand's blade has no keys while the saw is in the right (the Chainsaw class is the saw's).
+- **Every other weapon** follows the grunt's pose keys fitted to its body (`shippedFrom`, `fitScale`), but for its own keys:
+  the aims (at its chest: its head is before its shoulders, a gun at the eyes hid its face), the fists and the pickup (its arms and its
+  knee on the floor).
+- **Shove**: the layer's (`VR_AGP_Shove`) though id's ogre has none of its own: `VR_EnemyShove_Can`. With its saw
+  (in play `vr_agrunt_shove 2` only): the one-handed weapons' keys (`shippedOf`), its other hand pushing.
+- **Armour**: the beasts' (`beastarmour.txt`, `twin`), not the humanoids' plates.
+- **See it**: `vr_agcam 1` (the camera round the nearest armed one), `vr_agrunt_strike_demo 1..4` (its strokes in the air:
+  any, thrust, swing, smash), `Misc/quakevr/agcam_strip.py` (picture strips). Scenes `ogre_armed`, `ogre_armed_calm`,
+  `ogre_armed_drill`, `ogre_armed_fists`, `ogre_armed_axe`, `ogre_armed_toolgun`, `ogre_armed_studio`. Tests: `vr_agrunt_test_kind 6`, then any `vr_agrunt_test`.
+
 ## The toolgun's spawn page
 
 Spawn > Monsters > Armed Humanoid (`vr_toolgun_panel.cpp` `armedPage`; `docs/vr-port/TOOLGUN.md`): Kind, Right Hand,
 Left Hand as dropdowns (the panel's `dropdown` widget, reusable). The lists are the table's, asked of QC once a map
-(`Quake/game/vr_armedmon_ui.cpp`; `vr_toolgun.cpp` `armedRefresh`): the kinds `VR_AM_UiCount` and each row's name, spawn function
+(`Quake/game/vr_armedmon_ui.cpp`; `vr_toolgun.cpp` `armedRefresh`): the kinds are the table's rows by number, the ones
+not offered now (`kindOffered`: the knights with their switches off, AD's without its data) with no weapon: a list of kinds
+skips what `toolgun::armed::listed` says no to. Each row's name, spawn function
 (`vr_am_spawnname`), model and stand frame; the weapons every "weapon" code 1..127 `VR_AM_UiWeapon` says a row holds
 (`VR_AG_Decode`: its data there; the row's `vr_am_classes`), one-handed or not (`VR_AG_OneHanded`), by class. Right Hand:
 Random from Pool ("weapon" 0: the pool and `vr_agrunt_dual_chance`), Unarmed (-1), a weapon; Left Hand ("weapon2"): None

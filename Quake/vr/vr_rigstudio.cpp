@@ -4491,7 +4491,7 @@ void clientFrame()
         st.pdKind          = st.subjKind;
         st.pdClass         = st.subjClass;
         int       poses[agpose::NumPoses];
-        const int np = agpose::posesOf(st.pdClass, poses, agpose::NumPoses);
+        const int np = agpose::posesOf(st.pdKind, st.pdClass, poses, agpose::NumPoses);
         bool      ok = false;
         for (int i = 0; i < np; i++)
         {

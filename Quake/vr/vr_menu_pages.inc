@@ -442,7 +442,10 @@
     za::Vector<Choice> enemies, weapons;
     for (int k = 0; k < meleeroom::enemyCount(); k++)
     {
-        enemies.pushBack(Choice{static_cast<float>(k), meleeroom::enemyName(k)});
+        if (const char* name = meleeroom::enemyName(k))
+        {
+            enemies.pushBack(Choice{static_cast<float>(k), name});
+        }
     }
     for (int i = 0; i < meleeroom::weaponCount(); i++)
     {

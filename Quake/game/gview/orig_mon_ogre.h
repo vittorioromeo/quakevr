@@ -38,7 +38,10 @@ struct qgv_orig_mon_ogre
 	float cvarh_skill; // 1445
 	int _1446[1456];
 	float cvarh_vr_knockdown_chance_ogre; // 2902
-	int _2903[2200];
+	int _2903[1771];
+	float vr_agr_native_fire; // 4674
+	glm::vec3 vr_agr_native_from; // 4675
+	int _4678[425];
 	game::Fn ogre_die; // 5103
 	int _5104[187];
 	float enemy_range; // 5291

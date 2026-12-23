@@ -3,6 +3,7 @@
 #include "vr_toolgun_local.hpp"
 #include "vr_replicated_map.hpp"
 #include "vr_agpose_shared.h"
+#include "vr_agonesaw.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
 #include "common.h"
 #include "console.h"
@@ -52,18 +53,36 @@ void copyText(char* dst, za::SizeT size, const char* src)
 
 // The two held one in each hand (QC VR_AM_UiPairs, VR_AG_PairsFor): both pair, and both melee, both guns, or a gun in
 // the right hand and a one-handed blade in the left (a gun and an axe: QC vr_ag_gunaxe, as the replacements' own).
+// The ogre: its saw or drill in the right, any other weapon it can hold in the left.
 [[nodiscard]] bool armedPairs(int kind, int code, int code2)
 {
     const int  f1 = armedFits(kind, code), f2 = armedFits(kind, code2);
     const bool m1 = (f1 >> 2) == VR_AG_CLASS_MELEE, m2 = (f2 >> 2) == VR_AG_CLASS_MELEE;
+    if (onesaw::oneHanded(kind) && onesaw::sawCode(code))
+    {
+        return f1 != 0 && f2 != 0 && code2 > 0 && !onesaw::sawCode(code2);
+    }
     return code > 0 && code2 > 0 && (f1 & 2) && (f2 & 2) && (m1 == m2 || (!m1 && m2));
 }
 
-[[nodiscard]] const char* armedCodeName(int code)
+[[nodiscard]] bool armedListed(int kind)
+{
+    for (const ArmedWeapon& w : roster().weapons)
+    {
+        if (kind >= 0 && kind < roster().kindCount && w.fits[kind])
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// (the ogre has no pool: with none picked it has its own two, monster_vr_ogre)
+[[nodiscard]] const char* armedCodeName(int code, int kind)
 {
     if (code == 0)
     {
-        return "Random from Pool";
+        return onesaw::oneHanded(kind) ? "Chainsaw and Launcher" : "Random from Pool";
     }
     if (code < 0)
     {
@@ -94,7 +113,8 @@ bool armedChoose(Selection& sel)
         Con_Printf("toolgun: no armed monsters here (no game running)\n");
         return false;
     }
-    const int kind  = za::clamp(static_cast<int>(vr_toolgun_armed_kind.value), 0, c.kindCount - 1);
+    const int asked = za::clamp(static_cast<int>(vr_toolgun_armed_kind.value), 0, c.kindCount - 1);
+    const int kind  = armedListed(asked) ? asked : 0;
     int       code  = static_cast<int>(vr_toolgun_armed_weapon.value);
     int       code2 = static_cast<int>(vr_toolgun_armed_weapon2.value);
     code            = code < 0 ? -1 : (code > 0 && !armedFits(kind, code) ? 0 : code);
@@ -118,11 +138,11 @@ bool armedChoose(Selection& sel)
     sel.kind           = kind;
     if (code2 > 0)
     {
-        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s + %s", r.name, armedCodeName(code), armedCodeName(code2));
+        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s + %s", r.name, armedCodeName(code, kind), armedCodeName(code2, kind));
     }
     else
     {
-        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s", r.name, armedCodeName(code));
+        q_snprintf(sel.label, sizeof(sel.label), "Armed %s: %s", r.name, armedCodeName(code, kind));
     }
     copyText(sel.classname, sizeof(sel.classname), r.spawn);
     copyText(sel.model, sizeof(sel.model), r.model);
@@ -179,6 +199,10 @@ int kindCount()
 {
     return roster().valid ? roster().kindCount : 0;
 }
+bool listed(int k)
+{
+    return roster().valid && armedListed(k);
+}
 const char* kindName(int k)
 {
     return k >= 0 && k < kindCount() ? roster().kinds[k].name : "";
@@ -199,9 +223,9 @@ int weaponCode(int i)
 {
     return i >= 0 && i < weaponCount() ? roster().weapons[i].code : 0;
 }
-const char* codeName(int code)
+const char* codeName(int code, int kind)
 {
-    return armedCodeName(code);
+    return armedCodeName(code, kind);
 }
 int fits(int kind, int code)
 {

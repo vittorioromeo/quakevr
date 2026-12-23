@@ -19,7 +19,8 @@
 #define VR_AGK_KIND_KNIGHT     2
 #define VR_AGK_KIND_ADKNIGHT   4 // AD's death guard
 #define VR_AGK_KIND_ADCROSSBOW 5 // AD's crossbow knight
-#define VR_AGK_NUM_KINDS       6
+#define VR_AGK_KIND_OGRE       6 // the ogre (row 6): his own
+#define VR_AGK_NUM_KINDS       7
 
 // The pose keys' weapon classes (agpose::Class). A single gun's class is its pose category (Gun the rifle, the others
 // from 17); 7..16 never a class (7 the shared Pickup key's code).

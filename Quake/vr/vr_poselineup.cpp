@@ -57,11 +57,12 @@ struct Member
     if (what[0] >= '0' && what[0] <= '9')
     {
         const int k = Q_atoi(what);
-        return k < n ? k : -1;
+        return toolgun::armed::listed(k) ? k : -1;
     }
     for (int k = 0; k < n; k++)
     {
-        if (!q_strcasecmp(what, toolgun::armed::kindName(k)) || !q_strcasecmp(what, toolgun::armed::kindSpawn(k)))
+        if (toolgun::armed::listed(k) &&
+            (!q_strcasecmp(what, toolgun::armed::kindName(k)) || !q_strcasecmp(what, toolgun::armed::kindSpawn(k))))
         {
             return k;
         }
@@ -232,7 +233,7 @@ int kindCount()
 
 const char* kindLabel(int k)
 {
-    return toolgun::armed::kindName(k);
+    return toolgun::armed::listed(k) ? toolgun::armed::kindName(k) : nullptr;
 }
 
 const char* kindCommand(int k)

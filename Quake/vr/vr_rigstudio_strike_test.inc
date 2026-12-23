@@ -185,7 +185,7 @@ void strikeKeysTestTick()
                 t.check(d < 0.1f && dt < 0.1f,
                         name,
                         va("the hand drawn where it was before the add: %.3f units (its weapon's goal %.3f)", d, dt));
-                if (agpose::isSwing(st.pdPose) && !agpose::isGunClass(st.pdClass))
+                if (agpose::swingTimed(st.pdClass, st.pdPose) && !agpose::isGunClass(st.pdClass))
                 {
                     const agpose::SwingFit& fit = localpose::host().actors.fitStatus();
                     t.check(fit.fitted == ktest.fitted0 + 1 && fit.lastOff < 0.05f && fit.lastTurn < 0.5f,

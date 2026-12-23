@@ -1,8 +1,10 @@
 // vr_armedgrunt_pose.cpp -- the game code of QuakeC's vr_armedgrunt_pose.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_agkick.hpp"
+#include "vr/vr_agonesaw.hpp" // (the ogre's saw in one hand, shared with the engine's pose)
 #include "vr/vr_meleetell.hpp" // (meleetell: the readable swing, shared with the engine's pose)
 #include "game_consts.h"
 #include "decls/vr_armedgrunt_pose.h"
@@ -598,14 +600,13 @@ void VR_AGP_Times (Ent g_)
 	}
 	else if (E (g_)->vr_ag_act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		// vr_agp_tw = 0.3;
-		G->vr_agp_tw = 0.300000012f;
-		// vr_agp_ts = 0.15;
-		G->vr_agp_ts = 0.150000006f;
-		// vr_agp_th = 0.7;
-		G->vr_agp_th = 0.699999988f;
-		// vr_agp_tr = 0.3;
-		G->vr_agp_tr = 0.300000012f;
+		const qvr::onesaw::Times t = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind)
+		                                 ? qvr::onesaw::times (static_cast<int> (E (g_)->vr_ag_act_kind))
+		                                 : qvr::onesaw::twoHandedTimes;
+		G->vr_agp_tw = t.wind;
+		G->vr_agp_ts = t.blow;
+		G->vr_agp_th = t.hold;
+		G->vr_agp_tr = t.back;
 		// (meleeskill: its revving up and its way back by the difficulty; the engine's agTimes too)
 		qvr::meleetell::skillTimes (G->vr_agp_tw, G->vr_agp_tr);
 		// else if(g.vr_ag_act == VR_AGP_THRUST)
@@ -2110,6 +2111,14 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		t0 = s >= (G->vr_agp_tw + (G->vr_agp_ts * 0.600000024f));
 	}
 	cutting = (act && t0) && s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
+	const bool one = qc::VR_AM_OneSaw (E (g_)->vr_ag_kind);
+	if (one && act != 0.0f)
+	{
+		cutting = s >= qvr::onesaw::cutsFrom (static_cast<int> (E (g_)->vr_ag_act_kind),
+		                                      {G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_th, G->vr_agp_tr}) &&
+		          s < ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th);
+	}
+	const float kept = one && E (g_)->health > 0.0f ? 10.0f : 0.0f; // (an ogre always has fuel left for its saw)
 	// if(g.health > 0 && g.enemy && (g.enemy.flags & FL_CLIENT))
 	t2 = E (g_)->enemy.bits ();
 	t0 = (E (g_)->health > 0.0f) && t2;
@@ -2123,7 +2132,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		g_.set (&qfields::vr_ag_saw_fought, 1.0f);
 	}
 	// if(inst.wi_clip > 0)
-	if (E (inst)->wi_clip > 0.0f)
+	if (E (inst)->wi_clip > 0.0f || kept > 0.0f)
 	{
 		// inst.wi_clip = max(0, inst.wi_clip - frametime * (cvar_hget(cvarh_vr_chainsaw_idle_fuel_use) +
 		t0 = E (inst)->wi_clip;
@@ -2139,7 +2148,7 @@ void VR_AGP_Saw (Ent g_, Ent p)
 			ternary = 0.0f;
 		}
 		t2 = G->frametime * (t1 + ternary);
-		Ent (inst).set (&qfields::wi_clip, qbi::max_ (0.0f, t0 - t2));
+		Ent (inst).set (&qfields::wi_clip, qbi::max_ (kept, t0 - t2));
 	}
 	// float want = inst.wi_clip <= 0 ? VR_SAW_LOOP_NONE : revving ? VR_SAW_LOOP_RUN : VR_SAW_LOOP_IDLE;
 	if (E (inst)->wi_clip <= 0.0f)
@@ -2714,9 +2723,10 @@ void VR_AGP_ArmsOne (Ent, Ent p, float left, float a, glm::vec3 tl)
 	}
 	side = ternary_77516;
 	// vector sh2 = sh - '0 0 3' * (vr_am_arm / 16.7); // (the gun's sights at its eyes' line, the hand below them)
-	sh2 = sh - (glm::vec3 (0.0f, 0.0f, 3.0f) * (G->vr_am_arm / 16.7000008f));
+	const qvr::onesaw::AimHold at1 = qvr::onesaw::aimHold (static_cast<int> (G->vr_am_kind));
+	sh2 = sh - glm::vec3 (0.0f, 0.0f, at1.below * G->vr_am_arm);
 	// vector hold = sh2 + normalize(tl - sh2) * (0.85 * reach);
-	hold = sh2 + (qbi::normalize (tl - sh2) * (0.850000024f * reach));
+	hold = sh2 + (qbi::normalize (tl - sh2) * (at1.out * reach));
 	// vector low = sh + normalize('0.35 0 -0.94' + side * 0.15) * (0.9 * reach);
 	low = sh + (qbi::normalize (glm::vec3 (0.349999994f, 0.0f, -0.939999998f) + (side * 0.150000006f)) *
 	            (0.899999976f * reach));
@@ -2726,7 +2736,8 @@ void VR_AGP_ArmsOne (Ent, Ent p, float left, float a, glm::vec3 tl)
 	// vector at = VR_Lerp(low, hold, a);
 	at = low + ((hold - low) * a);
 	// vector d = normalize(VR_Lerp(normalize('0.75 0 -0.65' + side * 0.1), normalize(tl - at), a));
-	v2 = qbi::normalize (glm::vec3 (0.75f, 0.0f, -0.649999976f) + (side * 0.100000001f));
+	// (a long gun's muzzle kept off the floor)
+	v2 = qvr::onesaw::hanging (low.z, E (p)->vr_agp_muz.x, side);
 	v3 = qbi::normalize (tl - at);
 	d = qbi::normalize (v2 + ((v3 - v2) * a));
 	// VR_AGP_Orient('1 0 0', d, '0 0 1', '0 0 1');
@@ -3265,6 +3276,10 @@ float VR_AGP_TorsoNow (Ent g_)
 	const FnFrame frame (fnum::VR_AGP_TorsoNow);
 	float act, torso, shoulder, left, both, kind, v, a, v2, b, side, ternary, twist, ternary_77525, t0;
 	glm::vec3 w, f, draw, elbow, v0;
+	if (VR_QC_AgOneSawTorso (PROG_TO_EDICT (g_.ofs ())))
+	{
+		return 1.0f;
+	}
 	// vr_agp_tq = '0 0 0';
 	G->vr_agp_tq = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// vr_agp_drawr = '0 0 0';
@@ -3649,6 +3664,10 @@ float VR_AGK_Class (Ent g_, Ent p)
 	}
 	// float c = VR_AG_Class(p.weapon);
 	c = qc::VR_AG_Class (E (p)->weapon);
+	if (E (p)->weapon == armed::chainsaw && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind))
+	{
+		return 4.0f; // (VR_AGK_SAW: in one hand, whatever its other holds)
+	}
 	// if(g.vr_ag_prop2)
 	if (E (g_)->vr_ag_prop2)
 	{
@@ -4080,6 +4099,11 @@ void VR_AGK_Keys (Ent g_, Ent p)
 		}
 	}
 	act = E (g_)->vr_ag_act;
+	const bool oneSaw = cls_ == 4.0f && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind);
+	if (oneSaw && act == qk::VR_AGP_SWING)
+	{
+		return; // (its other hand's blade swung: the saw's keys are its saw's strokes')
+	}
 	// if(act == VR_AGP_PUNCH || act == VR_AGP_SWING || act == VR_AGP_SAW)
 	t0 = (act == G->TRUE_) || (act == G->VR_ATT_DAGGER_);
 	t2 = act == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -4088,7 +4112,7 @@ void VR_AGK_Keys (Ent g_, Ent p)
 		// float k = g.vr_ag_act_kind;
 		k = E (g_)->vr_ag_act_kind;
 		// float pose = VR_AGK_SAWTHRUST;
-		pose = 18.0f;
+		pose = oneSaw ? static_cast<float> (qvr::onesaw::strokePose (static_cast<int> (k))) : 18.0f;
 		// float mir = FALSE;
 		mir = 0.0f;
 		// if(act == VR_AGP_PUNCH)
@@ -4600,6 +4624,15 @@ void VR_AGK_Hold (Ent g_, Ent p)
 		ternary_77526 = ternary_77527;
 	}
 	g_.set (&qfields::vr_ag_act_kind, ternary_77526);
+	const int stroke = cls_ == 4.0f && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind)
+	                       ? qvr::onesaw::strokeOf (static_cast<int> (pose))
+	                       : -1;
+	if (stroke >= 0)
+	{
+		// (the ogre's saw in one hand: each of its strokes by its own keys' pose)
+		g_.set (&qfields::vr_ag_act, armed::actSaw);
+		g_.set (&qfields::vr_ag_act_kind, static_cast<float> (stroke));
+	}
 	// g.vr_ag_act_hand = pose == 19 ? 2 : 0;
 	if (pose == 19.0f)
 	{
@@ -5582,6 +5615,17 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 	{
 		// VR_AGK_Hold(g, p); // (the Pose Studio's pose picked on its panel)
 		qc::VR_AGK_Hold (g_, p);
+		if (G->vr_agk_hpose >= 10.0f && E (g_)->vr_ag_act == armed::actSaw && qc::VR_AM_OneSaw (E (g_)->vr_ag_kind))
+		{
+			// (its legs' own step under the stroke, as in a fight: VR_AGP_Attack)
+			const float legs = qvr::onesaw::legsFrame (static_cast<int> (E (g_)->vr_ag_act_kind),
+			                                           G->time - E (g_)->vr_ag_act_at,
+			                                           {G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_th, G->vr_agp_tr});
+			if (legs >= 0.0f)
+			{
+				g_.set (&qfields::frame, legs);
+			}
+		}
 		// else if(g.vr_agk_held && !vr_agp_quiet)
 	}
 	else
@@ -5816,12 +5860,27 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 		t0 = c == 1.0f;
 		if (QI (t0))
 		{
-			// VR_AGP_Melee(g, p);
-			qc::VR_AGP_Melee (g_, p);
+			const bool gunL = pL && qc::VR_AG_Class (E (pL)->weapon) != 1.0f;
+			const int gun = gunL ? pL : 0;
+			const bool one = VR_QC_AgOneSaw (PROG_TO_EDICT (g_.ofs ()),
+			                                 PROG_TO_EDICT (p.ofs ()),
+			                                 PROG_TO_EDICT (gun)); // (the ogre's saw in one hand: the engine's)
+			if (!one)
+			{
+				// VR_AGP_Melee(g, p);
+				qc::VR_AGP_Melee (g_, p);
+			}
 			// VR_AGPar_Pose(g, p); // (its parry raised into a blow's way: vr_armedgrunt_parry.qc)
 			qc::VR_AGPar_Pose (g_, p);
 			// if(p.weapon == WID_CHAINSAW)
-			if (E (p)->weapon == 14.0f)
+			if (one)
+			{
+				if (pL && !gunL)
+				{
+					qc::VR_AGP_LeftBlade (g_, Ent (pL));
+				}
+			}
+			else if (E (p)->weapon == 14.0f)
 			{
 				// VR_AGP_Orient('1 0 0', vr_agp_fw, '0 0 1', VR_AGP_ToWorld('0 0 1'));
 				QSETV (OFS_RETURN, qc::VR_AGP_ToWorld (glm::vec3 (0.0f, 0.0f, 1.0f)));
@@ -5834,7 +5893,7 @@ void VR_AGP_PoseQC (Ent g_, Ent p)
 				qc::VR_AGP_BladeHand (p, G->vr_agp_fw, G->vr_agp_up);
 				// if(pL)
 			}
-			if (pL)
+			if (pL && !one)
 			{
 				// VR_AGP_LeftBlade(g, pL);
 				qc::VR_AGP_LeftBlade (g_, Ent (pL));
@@ -6942,7 +7001,8 @@ void VR_AGP_Begin (float act)
 		else if (E (G->self)->vr_ag_prop2)
 		{
 			// hand = self.vr_ag_act_hand == 0 ? 1 : 0;
-			if (E (G->self)->vr_ag_act_hand == 0.0f)
+			const bool blade = qc::VR_AGP_SawsBlade (game::self ()); // (a saw is no blade to swing: the left one's)
+			if (blade || E (G->self)->vr_ag_act_hand == 0.0f)
 			{
 				ternary_77515 = 1.0f;
 			}
@@ -6952,7 +7012,7 @@ void VR_AGP_Begin (float act)
 			}
 			hand = ternary_77515;
 			// if(random() < 0.25)
-			t0 = QI (qbi::random () < 0.25f);
+			t0 = QI (!blade && qbi::random () < 0.25f);
 			if (t0)
 			{
 				// hand = 2;
@@ -6966,7 +7026,22 @@ void VR_AGP_Begin (float act)
 	}
 	else
 	{
-		game::self ().set (&qfields::vr_ag_act_kind, 0.0f);
+		// (the ogre's saw in one hand: across, down or straight in, never the same twice; its drill straight in)
+		float stroke = 0.0f;
+		if (act == armed::actSaw && qc::VR_AM_OneSaw (game::self ()->vr_ag_kind) &&
+		    ((int)game::self ()->vr_ag_wflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) == 0)
+		{
+			const float strokes = static_cast<float> (qvr::onesaw::NumStrokes);
+			stroke = qbi::floor (qbi::random () * strokes);
+			if (stroke == last)
+			{
+				stroke = stroke + 1.0f < strokes ? stroke + 1.0f : 0.0f;
+			}
+			// (the strike demo's chosen one: 2 the thrust, 3 the swing, 4 the smash)
+			const float shown = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) - 2.0f;
+			stroke = game::self ()->vr_ag_demo != 0.0f && shown >= 0.0f && shown < strokes ? shown : stroke;
+		}
+		game::self ().set (&qfields::vr_ag_act_kind, stroke);
 		// self.vr_ag_act_at = time;
 	}
 	game::self ().set (&qfields::vr_ag_act_at, G->time);
@@ -7160,6 +7235,13 @@ void VR_AGP_Thrust ()
 	// };
 }
 
+// Humanoid `g_` holds a saw in one hand and a melee weapon in the other.
+bool VR_AGP_SawsBlade (Ent g_)
+{
+	return g_->vr_ag_prop2 && g_->vr_ag_wid == armed::chainsaw && qc::VR_AM_OneSaw (g_->vr_ag_kind) &&
+	       qc::VR_AG_Class (g_->vr_ag_wid2) == armed::classMelee;
+}
+
 // vr_armedgrunt_pose.qc:3180
 void VR_AGP_Attack ()
 {
@@ -7190,6 +7272,11 @@ void VR_AGP_Attack ()
 		t1 = QI (E (E (p)->weaponinst)->wi_clip > 0.0f);
 	}
 	t0 = t0 && QF (t1);
+	if (QI (t0) && qc::VR_AGP_SawsBlade (game::self ()) && qbi::random () < 0.4f)
+	{
+		qc::VR_AGP_Begin (qk::VR_AGP_SWING); // (the ogre's blade in its other hand has its turn)
+		return;
+	}
 	if (QI (t0))
 	{
 		// VR_AGP_Begin(VR_AGP_SAW);
@@ -7291,6 +7378,14 @@ void VR_AGP_Frame ()
 		                                                 : qbi::floor (((s - G->vr_agp_tw - G->vr_agp_ts) * sp) * 10.0f);
 	}
 	F (OFS_RETURN) = qc::VR_AM_StandFrame (G->self, F (OFS_RETURN));
+	if (game::self ()->vr_ag_act == armed::actSaw && qc::VR_AM_OneSaw (game::self ()->vr_ag_kind))
+	{
+		// (its legs' own step under the stroke)
+		const float legs = qvr::onesaw::legsFrame (static_cast<int> (game::self ()->vr_ag_act_kind),
+		                                           s,
+		                                           {G->vr_agp_tw, G->vr_agp_ts, G->vr_agp_th, G->vr_agp_tr});
+		F (OFS_RETURN) = legs >= 0.0f ? legs : F (OFS_RETURN);
+	}
 	game::self ().set (&qfields::frame, F (OFS_RETURN));
 	// if(self.vr_ag_act == VR_AGP_SHOVE || self.vr_ag_act == VR_AGP_CAST)
 	t0 = QI (E (G->self)->vr_ag_act == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
@@ -7560,7 +7655,9 @@ void VR_AGP_Demo (Ent g_, float c)
 		// g.vr_ag_demo_next = time + 1 + random();
 		t0 = G->time + 1.0f;
 		t0 = t0 + qbi::random ();
-		g_.set (&qfields::vr_ag_demo_next, t0);
+		// (2 and up: one stroke again and again, every 2.5 s of the level's clock)
+		const bool shown = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) >= 2.0f;
+		g_.set (&qfields::vr_ag_demo_next, shown ? (qbi::floor (G->time / 2.5f) + 1.0f) * 2.5f : t0);
 		// return;
 		return;
 	}
@@ -7574,6 +7671,10 @@ void VR_AGP_Demo (Ent g_, float c)
 	t0 = G->time + 1.60000002f;
 	t1 = QI (qbi::random () * 0.800000012f);
 	t0 = t0 + QF (t1);
+	if (qbi::cvar_hget (G->cvarh_vr_agrunt_strike_demo) >= 2.0f)
+	{
+		t0 = (qbi::floor (G->time / 2.5f) + 1.0f) * 2.5f;
+	}
 	g_.set (&qfields::vr_ag_demo_next, t0);
 	// entity oldself = self;
 	// self = g;

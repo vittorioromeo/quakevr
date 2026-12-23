@@ -217,7 +217,7 @@ int phasePoints(float* out, int most)
 }
 
 // The phases' names on the scrubber (by the act: the shove's push, the Cast's raise...).
-[[nodiscard]] const char* segmentName(int pose, int seg)
+[[nodiscard]] const char* segmentName(int klass, int pose, int seg)
 {
     if (pose == agpose::Shove)
     {
@@ -234,7 +234,7 @@ int phasePoints(float* out, int most)
         const char* n[4] = {"draw back", "drive", "hold", "back"};
         return n[seg];
     }
-    if (pose == agpose::SawThrust)
+    if (klass == agpose::Saw)
     {
         const char* n[4] = {"wind-up", "strike", "cut", "recover"};
         return n[seg];
@@ -686,8 +686,8 @@ void strikeStatus()
     {
         a.t[i] = sw().times[i];
     }
-    a.swing = agpose::isSwing(st.pdPose); // (the readable swing's strike multipliers)
-    a.punch = agpose::isPunch(st.pdPose); // (the unarmed attacks')
+    a.swing = agpose::swingTimed(st.pdClass, st.pdPose); // (the readable swing's strike multipliers)
+    a.punch = agpose::isPunch(st.pdPose);                // (the unarmed attacks')
     return a;
 }
 
@@ -751,7 +751,7 @@ int strikeAddKey()
     st.pdPhase = ph;
     readKeyTimes();
     strikePark(); // (on it: as it was there, nothing changed)
-    if (agpose::isSwing(st.pdPose) && !localpose::host().actors.swingOld())
+    if (agpose::swingTimed(st.pdClass, st.pdPose) && !localpose::host().actors.swingOld())
     {
         // (a swing's weapon between two keys goes the straight way, not the keys' mix the key was added with: the
         // server's next pose of the subject fits the key to the weapon as it was: agpose::SwingFit)
@@ -1236,7 +1236,7 @@ void strikeTimelineUi()
         const float x0 = xOf(at), x1 = xOf(at + s.times[i]);
         dl->AddRectFilled(ImVec2{x0, barTop}, ImVec2{x1, o.y + h - 2.f}, col(segCol[i]));
         dl->AddLine(ImVec2{x0, o.y + 2.f}, ImVec2{x0, o.y + h - 2.f}, col(glm::vec4{0.8f, 0.8f, 0.8f, 0.5f}), 1.f);
-        const char* name = segmentName(s.heldPose, i);
+        const char* name = segmentName(st.subjClass, s.heldPose, i);
         if (x1 - x0 > ImGui::CalcTextSize(name).x + 4.f)
         {
             dl->AddText(ImVec2{x0 + 3.f, barTop + 1.f}, col(glm::vec4{0.95f, 0.95f, 0.95f, 0.9f}), name);
@@ -1420,7 +1420,7 @@ void strikeKeysUi()
     const int   seg   = za::clamp(static_cast<int>(place), 0, 3);
     ImGui::SameLine();
     ImGui::TextDisabled("%s %.0f%%",
-                        segmentName(st.pdPose, seg),
+                        segmentName(st.pdClass, st.pdPose, seg),
                         static_cast<double>((place - static_cast<float>(seg)) * 100.f));
     const bool named = st.pdPhase < agpose::numPhases;
     if (named && agpose::value(c).v[agpose::Time].y != 0.f)

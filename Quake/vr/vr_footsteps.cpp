@@ -96,25 +96,16 @@ struct FootstepsKind
 };
 
 constexpr FootstepsKind kinds[] = {
-    {modelmeta::Id::Soldier, Sole::Boot, 1.f, 1.f},
-    {modelmeta::Id::VrGrunt, Sole::Boot, 1.f, 1.f},
-    {modelmeta::Id::Enforcer, Sole::Boot, 0.9f, 1.1f},
-    {modelmeta::Id::VrEnforcer, Sole::Boot, 0.9f, 1.1f},
-    {modelmeta::Id::Knight, Sole::Metal, 1.f, 1.f},
-    {modelmeta::Id::VrKnight, Sole::Metal, 1.f, 1.f},
-    {modelmeta::Id::VrDguard, Sole::Metal, 1.f, 1.f},
-    {modelmeta::Id::VrDcrossbow, Sole::Metal, 1.f, 1.f},
-    {modelmeta::Id::Hknight, Sole::Metal, 0.82f, 1.2f},
-    {modelmeta::Id::VrHknight, Sole::Metal, 0.82f, 1.2f},
-    {modelmeta::Id::Mg3Rknight, Sole::Metal, 0.95f, 1.1f},
-    {modelmeta::Id::Zombie, Sole::Bare, 1.f, 0.9f},
-    {modelmeta::Id::Mummy, Sole::Bare, 0.92f, 1.f},
-    {modelmeta::Id::Grem, Sole::Bare, 1.3f, 0.6f},
-    {modelmeta::Id::Ogre, Sole::Thud, 1.1f, 1.15f},
-    {modelmeta::Id::Mg3OgreRocket, Sole::Thud, 1.1f, 1.15f},
-    {modelmeta::Id::Demon, Sole::Thud, 1.25f, 1.f},
-    {modelmeta::Id::Shambler, Sole::Thud, 0.85f, 1.4f},
-    {modelmeta::Id::Mg3ShamblerBlood, Sole::Thud, 0.85f, 1.4f},
+    {modelmeta::Id::Soldier, Sole::Boot, 1.f, 1.f},          {modelmeta::Id::VrGrunt, Sole::Boot, 1.f, 1.f},
+    {modelmeta::Id::Enforcer, Sole::Boot, 0.9f, 1.1f},       {modelmeta::Id::VrEnforcer, Sole::Boot, 0.9f, 1.1f},
+    {modelmeta::Id::Knight, Sole::Metal, 1.f, 1.f},          {modelmeta::Id::VrKnight, Sole::Metal, 1.f, 1.f},
+    {modelmeta::Id::VrDguard, Sole::Metal, 1.f, 1.f},        {modelmeta::Id::VrDcrossbow, Sole::Metal, 1.f, 1.f},
+    {modelmeta::Id::Hknight, Sole::Metal, 0.82f, 1.2f},      {modelmeta::Id::VrHknight, Sole::Metal, 0.82f, 1.2f},
+    {modelmeta::Id::Mg3Rknight, Sole::Metal, 0.95f, 1.1f},   {modelmeta::Id::Zombie, Sole::Bare, 1.f, 0.9f},
+    {modelmeta::Id::Mummy, Sole::Bare, 0.92f, 1.f},          {modelmeta::Id::Grem, Sole::Bare, 1.3f, 0.6f},
+    {modelmeta::Id::Ogre, Sole::Thud, 1.1f, 1.15f},          {modelmeta::Id::VrOgre, Sole::Thud, 1.1f, 1.15f},
+    {modelmeta::Id::Mg3OgreRocket, Sole::Thud, 1.1f, 1.15f}, {modelmeta::Id::Demon, Sole::Thud, 1.25f, 1.f},
+    {modelmeta::Id::Shambler, Sole::Thud, 0.85f, 1.4f},      {modelmeta::Id::Mg3ShamblerBlood, Sole::Thud, 0.85f, 1.4f},
 };
 
 // The rules for reading a contact off the frames, as shares of a foot's swing (forward) and lift along one animation.

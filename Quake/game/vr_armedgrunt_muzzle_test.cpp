@@ -97,7 +97,10 @@ float VR_AGMZ_Case (float c)
 		}
 		ternary = ternary_77501;
 	}
-	G->vr_agmz_kind = ternary;
+	// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
+	G->vr_agmz_kind = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) > 3.0f
+	                      ? qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind)
+	                      : ternary;
 	// vr_agmz_native = ((c == 9) || (c == 10));
 	G->vr_agmz_native = (c == 9.0f) || (c == 10.0f);
 	// if(c == 0 || c == 11 || c == 18 || c == 20) { return WID_SHOTGUN; }

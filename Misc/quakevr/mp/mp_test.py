@@ -2364,6 +2364,45 @@ def toolsync(s):
     seen, n = both_see(lambda sn: all(t for t, _ in sn), "both players see B's armed grunt")
     s.check("A and B see the grunt the server spawned for B", True, line.strip())
 
+    # An armed ogre, a map's own ogres plain (vr_agogre 0): the saw in one hand, any weapon in the other.
+    mk = srv.mark()
+    srv.cmd("vr_agogre 0; echo toolsync_agogre")
+    srv.wait(r"toolsync_agogre", 10, mk, "the server's ogres plain")
+    b.cmd("vr_toolgun_select_armed 6 14 8; vr_toolgun_test_aim ahead 160 -64")
+    end = time.time() + 20
+    while True:
+        mark = b.mark()
+        b.cmd("vr_toolgun_status")
+        _, status = b.wait(r"toolgun: armed kinds ", 10, mark, "B's armed choice")
+        ready = bool(re.search(r"selected 1 ghost progs/v_chainsaw\.mdl progs/v_rock\.mdl", status))
+        if ready or time.time() >= end:
+            break
+        time.sleep(0.1)
+    s.check("B previews the armed ogre's saw and grenade launcher", ready, status.strip())
+    since = srv.mark()
+    b.cmd("%svr_toolgun_test_trigger 1; %svr_toolgun_test_trigger 0" % (frames(5), frames(3)))
+    _, line = srv.wait(r"toolgun: spawned \d+ monster_vr_ogre at", 30, since, "B's armed ogre spawned")
+    num = int(re.search(r"spawned (\d+)", line).group(1))
+    # (its props take any free edicts; a long edict's print is cut short, its model comes early)
+    pair = {"progs/v_chainsaw.mdl", "progs/v_rock.mdl"}
+    models = {}
+    for lo in range(1, 800, 24):
+        if num in models and pair <= set(models.values()):
+            break
+        mk = srv.mark()
+        srv.cmd("%s; echo toolsync_ogre %d" % ("; ".join("edict %d" % n for n in range(lo, lo + 24)), lo))
+        i, _ = srv.wait(r"toolsync_ogre %d" % lo, 10, mk, "the server's edicts from %d" % lo)
+        at = 0
+        for l in srv.lines[mk:i + 1]:
+            m = re.match(r"EDICT (\d+):", l)
+            at = int(m.group(1)) if m else at
+            m = re.match(r"model\s+(\S+)", l)
+            if m:
+                models[at] = m.group(1)
+    s.check("the server made B's ogre an armed one, its saw and its grenade launcher in the world",
+            models.get(num) == "progs/vrogre.mdl" and pair <= set(models.values()),
+            "%s; %s" % (models.get(num), " ".join(sorted(pair & set(models.values())))))
+
 
 ROPE_CLIMB_AT = (200.0, -300.0, 24.0)    # mp_ropeclimb (vrropes): A's spot, facing north (the rope hung 96 ahead of him)
 ROPE_WATCH_AT = (200.0, -520.0, 24.0)    # B's, behind him, facing him

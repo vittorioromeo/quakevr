@@ -146,7 +146,7 @@ KINDS = [
     # ridge and a raised collar edge, a back plate, a belt band and faulds), a helmet, layered pauldrons over upper arms in
     # bands, forearms in bands, thighs in bands, and his shins with knee cops (parts of the thighs' slots); his twisted
     # stance's middle from his shoulders and hips (beastlook's symmetric measuring).
-    P(name="ogre", model="progs/ogre.mdl", seeds="ogre", stand=0.6, thick=1.0, group=(0, 8, 9), facet=True, fit="rest", pct=88, cap_r=1.3,
+    P(name="ogre", model="progs/ogre.mdl", twins=("progs/vrogre.mdl",), seeds="ogre", stand=0.6, thick=1.0, group=(0, 8, 9), facet=True, fit="rest", pct=88, cap_r=1.3,
       skip=("death", "bdeath", "base", "frame", "pull"), pieces=[  # (pull: frames he never plays)
         # (ogreplates: the breastplate's top a shallow V, room for his chin; the back plate's outer columns a shallow bend)
         fpiece(0, "chest", SH_OGRE, [
@@ -1118,6 +1118,7 @@ def main():
         "// quakevr/data/beastarmour.txt -- the beasts' armour (Quake/vr/vr_beastarmour.cpp; archive/ROUND26.md, \"beastarmour\"). Made",
         "// by Misc/quakevr/make_beastarmour.py with the pieces' models: edit the script's tables and run it again.",
         "//   kind <monster model> <cuirass group: the slots' bits the roll's cuirass gives>",
+        "//   twin <model>: another of the same vertices that wears the kind above (the armed ogre's)",
         "//   piece <monster model> <slot 0-9> <its derived rig's bone> <the piece's model> <its middle in the rest pose: x y z>",
         "//         [a slot's part: its own armour.txt part (tail, shin, plate8_back), else its slot's]",
         "//   anchors <t0> <t1>: the piece above fitted to its bone's vertices this far along the bone alone (0 pivot, 1 end)",
@@ -1130,6 +1131,8 @@ def main():
             frames = (names, poses, tris)
         group = sum(1 << s for s in kind["group"])
         lines.append("kind %s %d" % (kind["model"], group))
+        # (another model of the same vertices: the armed ogre's. Its pieces go by the vertices they are fitted to.)
+        lines += ["twin " + t for t in kind.get("twins", ())]
         for spec in kind["pieces"]:
             centre = []
             mesh = build_piece(kind, spec, seeds[kind["seeds"]], pos, centre, frames)

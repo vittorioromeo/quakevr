@@ -1,0 +1,7 @@
+# ogre_armed_drill: the armed ogre with the drill and a nailgun (ogrearmed)
+title An armed ogre: the drill in one hand, a nailgun in the other
+map vrtesthall
+start 0 -288 25 90
+god
+spawnarmed monster_vr_ogre 107 6 300 0
+hint An ogre with a drill in its right hand and a nailgun in its left: it shoots as it comes, then drives the drill in.

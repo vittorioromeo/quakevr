@@ -138,6 +138,11 @@ float VR_AGDD_Kind (float c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDD_Kind);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
+	// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
+	if (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) > 3.0f)
+	{
+		return qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+	}
 	// if(c >= 7)
 	if (c >= 7.0f)
 	{

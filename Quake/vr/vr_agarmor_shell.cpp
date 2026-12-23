@@ -108,6 +108,8 @@ constexpr Wearer wearers[] =
      {"progs/vrdguard.mdl", -1e9f},
      // (the crossbow knight's armour made clean: his rest pose's arms on his body; his note, 2026-12-06; archive/ROUND26.md, "xbowarmour")
      {.model = "progs/vrdcrossbow.mdl", .backCut = -1e9f, .clean = true},
+     // (the ogre (vr_agogre): he wears the beasts' armour (beastarmour.txt's twin); his backpack lies on this one's back)
+     {.model = "progs/vrogre.mdl", .backCut = -1e9f, .clean = true},
      {"progs/soldier.mdl", -1e9f},
      {.model = "progs/vrenforcer.mdl", .backCut = -10.5f, .hipFrom = -0.5f},
      {.model = "progs/enforcer.mdl", .backCut = -10.5f, .hipFrom = -0.5f},

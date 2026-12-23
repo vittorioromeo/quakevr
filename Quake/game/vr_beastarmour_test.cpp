@@ -1852,7 +1852,7 @@ Ent VR_BAT_Spawn (Ent p, float kind, float side, float ahead, float turn)
 			break;
 		case 1:
 			game::self ().set (&qfields::classname, qstr::monster_ogre);
-			qc::monster_ogre (game::self ());
+			qc::VR_AGR_StockOgre (game::self ());
 			// else if(kind == 2) { self.classname = "monster_wizard"; monster_wizard(); }
 			break;
 		case 2:

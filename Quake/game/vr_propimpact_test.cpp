@@ -1588,7 +1588,7 @@ void VR_PropImp_FtStep ()
 		// if(ogre) { monster_ogre(); } else { monster_army(); }
 		if (ogre != 0.0f)
 		{
-			qc::monster_ogre (game::self ());
+			qc::VR_AGR_StockOgre (game::self ());
 		}
 		else
 		{

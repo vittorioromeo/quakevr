@@ -4,6 +4,13 @@
 // ---------------------------------------------------------------------------------------------------------------------
 // Spawn and pick.
 
+// Whether `e` is an armed ogre (by the model only that kind has).
+[[nodiscard]] bool armedOgre(const edict_t* e)
+{
+    const char* model = toolgun::armed::kindModel(agpose::ogre);
+    return model[0] && !ZA_STRCMP(PR_GetString(e->v.model), model);
+}
+
 // (toolsync3) The pick's read of entity `e` (the server's): its spawn choice into `sel`; false: it can't be made again
 // (no spawn function). The seat's pick asks the server (the Pick action) and gets this back (replied::pick), so a
 // remote player picks from the server's entities as the host does.
@@ -53,6 +60,18 @@
         {
             copyText(sel.key, sizeof(sel.key), "spawnflags");
             sel.value = e->v.spawnflags;
+        }
+        if (armedOgre(e))
+        {
+            // An armed ogre (its class id's: made by that, a plain one): by its own spawn function, its right hand's
+            // weapon kept; its own pair (0: that function's default) when it holds the saw and a grenade launcher.
+            const progs::FieldOffsets& f    = progs::fields();
+            const int                  left = f.vr_ag_prop2 >= 0 ? progs::fieldInt(e, f.vr_ag_prop2) : 0;
+            const float                code = progs::fieldFloatOr(e, f.vr_ag_code, 0.f);
+            const bool own = code == WID_CHAINSAW && left && PROG_TO_EDICT(left)->v.weapon == WID_GRENADE_LAUNCHER;
+            copyText(sel.classname, sizeof(sel.classname), toolgun::armed::kindSpawn(agpose::ogre));
+            copyText(sel.key, sizeof(sel.key), "weapon");
+            sel.value = own ? 0.f : code;
         }
     }
     sel.valid = true;
@@ -289,7 +308,7 @@ bool heldByOther(int num, const char* what);
     {
         const char* const klass = PR_GetString(e->v.classname);
         Selection         p;
-        if (!found && (!ZA_STRCMP(klass, a.classname) || (weapon && !ZA_STRCMP(klass, "thrown_weapon"))) &&
+        if (!found && (!ZA_STRCMP(klass, a.classname) || (weapon && !ZA_STRCMP(klass, "thrown_weapon")) || armedOgre(e)) &&
             pickRead(e, p) && names(a, p.classname, p.key, p.value, p.weaponFlags, p.setModel, p.model))
         {
             sel   = p;
@@ -362,9 +381,8 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
         armedRefresh();
         const int right = a.value >= -1.f && a.value < armedCodeTop ? static_cast<int>(a.value) : -2;
         const int left  = a.value2 >= 0.f && a.value2 < armedCodeTop ? static_cast<int>(a.value2) : -1;
-        if (sel.kind < 0 || sel.kind >= toolgun::armed::kindCount() || right < -1 || left < 0 ||
-            static_cast<float>(right) != a.value || static_cast<float>(left) != a.value2 ||
-            (right > 0 && !toolgun::armed::fits(sel.kind, right)) ||
+        if (!toolgun::armed::listed(sel.kind) || right < -1 || left < 0 || static_cast<float>(right) != a.value ||
+            static_cast<float>(left) != a.value2 || (right > 0 && !toolgun::armed::fits(sel.kind, right)) ||
             (left && !toolgun::armed::pairs(sel.kind, right, left)) ||
             ZA_STRCMP(sel.classname, toolgun::armed::kindSpawn(sel.kind)))
             return {};

@@ -2395,6 +2395,7 @@ void VR_AGR_Pick (float, glm::vec3);
 void VR_AGR_MarkNative (game::Ent);
 float VR_AGR_Replace (float);
 float VR_AKN_Replace ();
+void VR_AGR_StockOgre (game::Ent self);
 void VR_AGR_Unmake (game::Ent);
 void VR_AGR_Resolve (game::Ent);
 void VR_AGR_Frame ();

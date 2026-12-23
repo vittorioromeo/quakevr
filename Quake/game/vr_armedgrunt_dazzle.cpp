@@ -1,6 +1,7 @@
 // vr_armedgrunt_dazzle.cpp -- the game code of QuakeC's vr_armedgrunt_dazzle.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_armedkinds.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
@@ -858,7 +859,7 @@ game::Str VR_DazzleStudio_WeaponName (float kind, float code, float with)
 	float wid, fl, t0;
 	bool t1;
 	// if(kind < 0 || kind >= VR_AM_ROWS || code <= 0 || !VR_AG_Decode(code) || vr_ag_dec_wid == WID_FIST)
-	t0 = (kind < 0.0f) || (kind >= G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t0 = (kind < 0.0f) || (kind >= armed::rows);
 	t1 = code <= 0.0f;
 	t0 = (t0 || t1) || !qc::VR_AG_Decode (code);
 	t1 = G->vr_ag_dec_wid == 0.0f;
