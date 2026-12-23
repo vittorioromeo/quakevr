@@ -2017,11 +2017,18 @@ namespace
         {
             return true;
         }
-        if (agpose::classOf(code) == agpose::Saw && onesaw::oneHanded(kind))
+        int klass = agpose::classOf(code);
+        if (klass == agpose::Saw && onesaw::oneHanded(kind))
         {
-            return false; // (its saw in one hand, in keyframes of its own: vr_agonesaw.hpp; not the grunt's two-handed keys)
+            // (its saw in one hand, in keyframes of its own: vr_agonesaw.hpp; not the grunt's two-handed keys. They
+            // have no shove: any one-handed weapon's, the other hand pushing)
+            if (agpose::poseOf(code) != agpose::Shove)
+            {
+                return false;
+            }
+            klass = agpose::Melee;
         }
-        if (!shippedOf(from * agpose::kindStride + agpose::withinKind(code), out))
+        if (!shippedOf(agpose::code(from, klass, agpose::poseOf(code), agpose::phaseOf(code)), out))
         {
             return false;
         }

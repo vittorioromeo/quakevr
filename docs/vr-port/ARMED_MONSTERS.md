@@ -207,7 +207,8 @@ it stays one through a save and load and the toolgun's Pick (Permanent keeps no 
 - **Every other weapon** follows the grunt's pose keys fitted to its body (`shippedFrom`, `fitScale`), but for its own keys:
   the aims (at its chest: its head is before its shoulders, a gun at the eyes hid its face), the fists and the pickup (its arms and its
   knee on the floor).
-- **Shove**: the layer's (`VR_AGP_Shove`) though id's ogre has none of its own: `VR_EnemyShove_Can`.
+- **Shove**: the layer's (`VR_AGP_Shove`) though id's ogre has none of its own: `VR_EnemyShove_Can`. With its saw
+  (in play `vr_agrunt_shove 2` only): the one-handed weapons' keys (`shippedOf`), its other hand pushing.
 - **Armour**: the beasts' (`beastarmour.txt`, `twin`), not the humanoids' plates.
 - **See it**: `vr_agcam 1` (the camera round the nearest armed one), `vr_agrunt_strike_demo 1..4` (its strokes in the air:
   any, thrust, swing, smash), `Misc/quakevr/agcam_strip.py` (picture strips). Scenes `ogre_armed`, `ogre_armed_calm`,
