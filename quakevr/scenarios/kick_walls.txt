@@ -1,0 +1,10 @@
+# kick_walls: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". kicksound (a player's "The kick sound
+# is weird when you hit a wall"): the front kick on a stone, a metal and a wooden wall within two steps
+# (Misc/quakevr/kick_sound_test.py kicks the same three).
+title Kick a stone, a metal and a wooden wall
+map e1m2
+start 1352 1404 204 90
+god
+notarget
+cvar vr_rain 0
+hint Kick the brick wall ahead (step up to it), the metal one on your right and the wooden crates on your left. Each kick is one short dull blow from the wall, with a knock of metal or wood over it: no slap, no bullet, no ricochet. A wall jump off them sounds the same, a little softer.

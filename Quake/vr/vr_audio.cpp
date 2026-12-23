@@ -77,8 +77,10 @@
 #include "cvars/vr_cvars_snd.hpp"
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_hands.hpp"
+#include "vr_impacts.hpp"
 #include "vr_jobs.hpp"
 #include "vr_main.hpp"
+#include "vr_physsound.hpp"
 #include "vr_platform.h"
 #include "vr_profile.hpp"
 #include "vr_units.hpp"
@@ -2502,6 +2504,10 @@ extern "C" void VR_SndStarted(channel_t* ch)
         ch->master_vol    = static_cast<int>(static_cast<float>(ch->master_vol) * boost);
         ch->leftvol       = static_cast<int>(static_cast<float>(ch->leftvol) * boost); // (spatialized already)
         ch->rightvol      = static_cast<int>(static_cast<float>(ch->rightvol) * boost);
+    }
+    if (ch->sfx && physsound::isWallKick(ch->sfx->name))
+    {
+        impacts::soundedAt(glm::vec3{ch->origin[0], ch->origin[1], ch->origin[2]});
     }
     // Debug > Tests > Log Sounds, "Heard Too" (vr_debug_sound_log 3): each sound this client starts and hears, its own
     // (grass, fires, footsteps: never the server's) with the server's: what plays where, how loud at the ear.

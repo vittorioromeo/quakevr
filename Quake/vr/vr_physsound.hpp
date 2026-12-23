@@ -90,11 +90,14 @@ void grab(edict_t* player, const glm::vec3& at, edict_t* holdEnt);
 // of brush entity `wallEnt` (nullptr: the world): a sole's short dull impact on a hard wall (impacts: no longer the
 // boot's heavy step, "a heavy step of a shambler or an ogre"), on wood or metal with a lighter knock of it (the texture
 // under the foot), always solid (walljump3: never the soft impacts, "a bouncing ball or trampoline"), `volume` loud
-// (before vr_physsound). Its material's name ("" none played); `played` the sounds sent.
+// (before vr_physsound). Its material's name ("" none played); `played` the sounds sent. (kicksound) A front kick on a
+// wall, a door, any brush too (vr_melee_bash.cpp VR_FlatKick_Sound).
 const char* wallKick(edict_t* player, const glm::vec3& at, const glm::vec3& normal, edict_t* wallEnt, float volume, int& played);
+// (kicksound) Whether the sound `name` is the dull impact of wallKick and wallKickOff (one of its recordings).
+[[nodiscard]] bool isWallKick(const char* name);
 // (impacts) A wall jump off a big solid entity `target` (a live monster or player, a crate, a pole): wallKick's short
 // dull impact, softer, over a body's soft thud or a prop's own material's knock. Its material's name ("body" for one
-// that is no prop); `played` the sounds sent.
+// that is no prop); `played` the sounds sent. (kicksound) A front kick on a loose thing that takes no damage too.
 const char* wallKickOff(edict_t* player, const glm::vec3& at, edict_t* target, float volume, int& played);
 // (walljump3's test; impacts) The recordings a wall kick on `material` ("wood", "metal", "stone") picks from: the dull
 // impact's and the knock's sets' first files (stone: the impact alone, both); false: no such material.
