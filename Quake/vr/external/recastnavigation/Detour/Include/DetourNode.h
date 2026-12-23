@@ -165,8 +165,8 @@ private:
 };		
 
 // QVR: dtNodeQueue that keeps each node's place in the heap (by its index in `pool`), so modify() needs no linear search
-// of the heap, and each node's total beside it in the heap, so its steps compare without reading the nodes (as many cache
-// misses in a search of thousands). The same heap and the same steps as dtNodeQueue: the same order out (findPathQvr's
+// of the heap, and each node's total beside it in the heap, so its steps compare without reading the nodes (often a cache
+// miss each in a search of thousands). The same heap and the same steps as dtNodeQueue: the same order out (findPathQvr's
 // results bit for bit).
 class dtQvrNodeQueue
 {
