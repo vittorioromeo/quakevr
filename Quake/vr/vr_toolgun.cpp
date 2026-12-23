@@ -1164,6 +1164,22 @@ bool qvr::toolgun::physgunMove(edict_t* player, int num, const glm::vec3& to, fl
     return true;
 }
 
+// During map spawn no client has joined. Use the world as the caller, as for map entities.
+void qvr::toolgun::restoreMonster(edict_t* e, bool armed, bool beast, const float* armour)
+{
+    if (armed)
+    {
+        ArmourChoice ac{};
+        ac.armour   = armour[0];
+        ac.pieces   = armour[1];
+        ac.infected = armour[2];
+        ac.elite    = armour[3];
+        armedArmour(EDICT_NUM(0), e, ac, true);
+    }
+    else if (beast && beastarmour::wears(e))
+        toolArmour(EDICT_NUM(0), e, armour[4], armour[5]);
+}
+
 void qvr::toolgun::armArmedSpawn(edict_t* player, edict_t* e)
 {
     armedArmour(player, e, armourNow());

@@ -2,6 +2,7 @@
 // toolgun's spawns kept in a companion file for the map, spawned with it at every load; a save's own copies kept.
 
 #include "vr_geom.hpp"
+#include "vr_agaltammo.hpp"
 #include "vr_toolact_local.hpp"
 #include "vr_connection.hpp"
 #include "vr_protocol.hpp"
@@ -380,7 +381,42 @@ int spawnEntry(const Entry& en)
         // NOLINTNEXTLINE(clang-analyzer-security.insecureAPI.strcpy): copy: allocated strlen + 1
         ZA_STRCPY(copy, classname);
     }
-    if (!box3d::runLiveSpawn(e, fn))
+    const char* kit   = keyOf("_kit");
+    int         armed = 0, alt = 0, beast = 0, asMap = 0;
+    float       armour[6]{};
+    const bool  monster = keyOf("_monster") && kit &&
+                          sscanf(kit,
+                                 "%d %d %d %d %f %f %f %f %f %f",
+                                 &armed,
+                                 &alt,
+                                 &beast,
+                                 &asMap,
+                                 &armour[0],
+                                 &armour[1],
+                                 &armour[2],
+                                 &armour[3],
+                                 &armour[4],
+                                 &armour[5]) == 10;
+    const auto  spawn   = [&]
+    {
+        if (!monster)
+            return box3d::runLiveSpawn(e, fn);
+        const progs::ToolSpawn plain(!asMap);
+        float*                 hold = beast ? progs::bindings().arHoldRoll : nullptr;
+        const float            was  = hold ? *hold : 0.f;
+        if (hold)
+            *hold = 1.f;
+        const int before          = agaltammo::toolgunForce();
+        agaltammo::toolgunForce() = armed ? (alt ? 1 : 0) : -1;
+        const bool ok             = box3d::runLiveSpawn(e, fn);
+        agaltammo::toolgunForce() = before;
+        if (hold)
+            *hold = was;
+        if (ok && !e->free && (static_cast<int>(e->v.flags) & FL_MONSTER))
+            toolgun::restoreMonster(e, armed != 0, beast != 0, armour);
+        return ok && !e->free;
+    };
+    if (!spawn())
     {
         return 0;
     }
@@ -665,15 +701,15 @@ void permanentTest_f()
         permanentState.next = 1;
         (void)writeFile();
         const char* map = sv.name;
-        Cbuf_AddText(va("map %s\n%s make\nwait\nwait\n%s check new 5\nmap %s\n",
+        Cbuf_AddText(va("map %s\n%s make\nwait\nwait\n%s check new 6\nmap %s\n",
                         Cmd_Quote(map),
                         testName,
                         testName,
                         Cmd_Quote(map))); // (a ladder's brushes: the next frame)
         Cbuf_AddText(
-            va("%s check reload 5\nsave permtest_a\n%s add\n%s check added 6\n"
-               "load permtest_a\n%s check load 6\nsave permtest_b\nload permtest_b\n%s check load_again 6\n"
-               "%s remove\nmap %s\n%s check removed 5\n",
+            va("%s check reload 6\nsave permtest_a\n%s add\n%s check added 7\n"
+               "load permtest_a\n%s check load 7\nsave permtest_b\nload permtest_b\n%s check load_again 7\n"
+               "%s remove\nmap %s\n%s check removed 6\n",
                testName,
                testName,
                testName,
@@ -683,8 +719,8 @@ void permanentTest_f()
                Cmd_Quote(map),
                testName));
         Cbuf_AddText(
-            va("%s move\n%s settled\nmap %s\n%s check moved 5\n"
-               "disconnect\nmaxplayers 2\ncoop 1\nmap %s\n%s check coop 5\n"
+            va("%s move\n%s settled\nmap %s\n%s check moved 6\n"
+               "disconnect\nmaxplayers 2\ncoop 1\nmap %s\n%s check coop 6\n"
                "disconnect\ncoop 0\nmaxplayers 1\n%s done\n",
                testName,
                testName,
@@ -715,6 +751,7 @@ void permanentTest_f()
     test.waits = 0;
     if (!ZA_STRCMP(step, "make"))
     {
+        testMake(test.seat, "monster_army", nullptr, 240.f, 0.f);
         testMake(test.seat, "vr_rope", nullptr, 112.f, 0.f);
         testMake(test.seat, "vr_crate", "Wooden Crate", 96.f, 64.f);
         testMake(test.seat, "item_armor1", nullptr, 96.f, 0.f);
@@ -1195,6 +1232,29 @@ void settleFrame()
 
 } // namespace
 
+// Even a killed or wandering monster keeps its marker at its authored spawn.
+static void visitMonsters(za::FunctionRef<void(const char*, const glm::vec3&, const glm::vec3&)> draw)
+{
+    if (!permanentState.valid || !vr_toolgun_permanent_load.value)
+        return;
+    for (const Entry& en : permanentState.entries)
+    {
+        const char* model = nullptr;
+        glm::vec3   at{0.f}, angles{0.f};
+        for (const auto& kv : en.keys)
+        {
+            if (!ZA_STRCMP(kv.key.cStr(), "_monster"))
+                model = kv.value.cStr();
+            else if (!ZA_STRCMP(kv.key.cStr(), "origin"))
+                sscanf(kv.value.cStr(), "%f %f %f", &at.x, &at.y, &at.z);
+            else if (!ZA_STRCMP(kv.key.cStr(), "angles"))
+                sscanf(kv.value.cStr(), "%f %f %f", &angles.x, &angles.y, &angles.z);
+        }
+        if (model && *model)
+            draw(model, at, angles);
+    }
+}
+
 // Each permanent entity's label point and entry, the toolgun in a hand (the listen server's edicts).
 static void visitLabels(mapui::Labels f, int start)
 {
@@ -1267,12 +1327,6 @@ bool record(edict_t* e, const Spawn& s)
         return false;
     }
     permanentState.valid = true;
-    if (static_cast<int>(e->v.flags) & FL_MONSTER)
-    {
-        // (a monster's armour, weapons and infection are set after its spawn: not kept yet, docs/vr-port/TOOLGUN.md)
-        Con_Printf("permanent: monsters are not kept yet: %s spawned for this game only\n", s.classname);
-        return false;
-    }
     Entry en;
     en.id = permanentState.next++;
     setKey(en, "classname", s.classname);
@@ -1305,7 +1359,26 @@ bool record(edict_t* e, const Spawn& s)
     {
         setKey(en, "weaponflags", va("%g", static_cast<double>(s.weaponFlags)));
     }
-    keepFields(en, e, s.classname);
+    if (static_cast<int>(e->v.flags) & FL_MONSTER)
+    {
+        // Keep the Toolgun choices, not the live monster's AI, position or damage.
+        setKey(en, "_monster", PR_GetString(e->v.model));
+        setKey(en,
+               "_kit",
+               va("%d %d %d %d %g %g %g %g %g %g",
+                  int(s.armed),
+                  int(s.altAmmo),
+                  int(s.beast),
+                  int(s.asMap),
+                  double(s.armour[0]),
+                  double(s.armour[1]),
+                  double(s.armour[2]),
+                  double(s.armour[3]),
+                  double(s.armour[4]),
+                  double(s.armour[5])));
+    }
+    else
+        keepFields(en, e, s.classname);
     return keep(e, static_cast<Entry&&>(en), s.classname);
 }
 
@@ -1461,7 +1534,7 @@ void subscribe()
 } // namespace
 void registerCommands()
 {
-    mapui::install({mapui::buttons, visitLabels, drawCheck});
+    mapui::install({mapui::buttons, visitLabels, drawCheck, visitMonsters});
     Cmd_AddCommand_ClientCommand("vr_map_labels", subscribe);
     Cmd_AddCommand("vr_toolgun_permanent_list", list_f);
     Cmd_AddCommand(testName, permanentTest_f);

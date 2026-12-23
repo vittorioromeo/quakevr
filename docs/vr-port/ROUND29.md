@@ -182,3 +182,18 @@ to be lit. The renderer then tries plain images without foveation and finally re
 It remembers the result in crash/eye_way.txt for that chip, driver and app version. See vr_eyecheck and the GL
 pass names in the log. glchip_test.sh passed 12 checks on PC with simulated limits. The reported Quest 2 failure
 still needs the player's log and headset verification.
+
+## December 23 replies and reviews
+
+- The Quest 2 beta 14 logs show a focused session, 42 loading panel frames and a completed hub load. The ten
+  traced frames are all panel quads. The Adreno 650 reports 12 vertex and 12 fragment storage blocks. No shader
+  link error is logged. The next build logs the first eye projection accepted by OpenXR alongside the eye checks.
+- Options > Graphics Presets offers Standalone (Quest 3 at 72 Hz), Quest 3 at 90 Hz and Quest 2 at 72 Hz on PC
+  and headsets. My Settings restores the previous values. A wall jump emits its impact eight units off the wall.
+- Explosion carving starts classification after the hulls load. It overlaps navigation setup and joins before play.
+  The loading time includes any remaining wait. The existing first-use path handles settings changed in play.
+- Permanent monster placement and spawn markers are covered in TOOLGUN.md. The permanent test includes a grunt.
+- Tear Limbs Off defaults to off (vr_foegrab_rip 0). The three limbrip scenes enable it for testing. A held limb
+  uses the hand surface fit. Beyond arm reach the wrist stays attached and the hand can fall short of the target.
+- Fallen arena players fly in VR. Flat players follow a teammate, attack cycles teammates and jump toggles flight.
+  The online camera test waits for the client to process the jump press before releasing it.

@@ -10,8 +10,8 @@ the gun hangs from its foregrip until the free hand grips the handle).
 
 ## 1. Open bugs and failing tests
 
-- Quest 2 black screen with sound on beta 14. Check the player's console.log for shader errors and test the eye
-  check on a headset (ROUND29, quest2black). The cause is still open.
+- Quest 2 black screen with sound on beta 14. The supplied logs show 12 storage blocks per shader stage and no
+  shader link errors. Check the first projection and eye readbacks on a headset (ROUND29, quest2black).
 
 The kit's `NEXT_FAILS.md` has the newest numbers of the tests that fail on next, `Misc/quakevr/test_flaky.txt` the flaky
 ones the runners know. Keep a test's limits until its cause is known.

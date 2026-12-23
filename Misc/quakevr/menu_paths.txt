@@ -320,6 +320,8 @@ vr_flat_model_fov|1|Options - Display and Graphics|Model FOV|Options > Display a
 |0|Graphics Presets|High (as shipped)|Options > Graphics Presets > High (as shipped)
 |0|Graphics Presets|Ultra|Options > Graphics Presets > Ultra
 |0|Graphics Presets|Standalone|Options > Graphics Presets > Standalone
+|0|Graphics Presets|Standalone: Quest 3 90 Hz|Options > Graphics Presets > Standalone: Quest 3 90 Hz
+|0|Graphics Presets|Standalone: Quest 2 72 Hz|Options > Graphics Presets > Standalone: Quest 2 72 Hz
 |0|Graphics Presets|My Settings|Options > Graphics Presets > My Settings
 |0|Graphics Presets|Save as My Settings|Options > Graphics Presets > Save as My Settings
 @page|1|Body and Display||Advanced Settings > Body and Display
@@ -1276,6 +1278,7 @@ vr_worn_backpack_mass|1|Worn Backpacks|Weight|Advanced Settings > Combat > Worn 
 vr_agrunt_repl|1|Armed Humanoid Replacements|Replace All Humanoids|Advanced Settings > Combat > Armed Humanoid Replacements > Replace All Humanoids
 vr_agknight|1|Armed Humanoid Replacements|Armed Knights|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Knights
 vr_agdknight|1|Armed Humanoid Replacements|Armed Death Knights|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Death Knights
+vr_agogre|1|Armed Humanoid Replacements|Armed Ogres|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Ogres
 vr_agdknight_cast_cooldown|1|Armed Humanoid Replacements|Armed Death Knights: Gun Cast Cooldown|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Death Knights: Gun Cast Cooldown
 vr_agknight_ranged_pickup|1|Armed Humanoid Replacements|Armed Knights: Pick Up Ranged Weapons|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Knights: Pick Up Ranged Weapons
 vr_agrunt_repl_common|1|Armed Humanoid Replacements|Common: Shotgun, Nail Pistol|Advanced Settings > Combat > Armed Humanoid Replacements > Common: Shotgun, Nail Pistol
@@ -7529,6 +7532,9 @@ vr_startup_log|2|Debug - Profiling and Memory|Startup Trace in the Console|Advan
 |2|Debug - Profiling and Memory|ES Texture Read-Back Test|Advanced Settings > Debug > Profiling and Memory > ES Texture Read-Back Test
 |2|Debug - Profiling and Memory|Safe Mode Judge Test|Advanced Settings > Debug > Profiling and Memory > Safe Mode Judge Test
 |2|Debug - Profiling and Memory|Android Layer Test|Advanced Settings > Debug > Profiling and Memory > Android Layer Test
+|2|Debug - Profiling and Memory|Eyes Check|Advanced Settings > Debug > Profiling and Memory > Eyes Check
+|2|Debug - Profiling and Memory|Eyes Check Test|Advanced Settings > Debug > Profiling and Memory > Eyes Check Test
+|2|Debug - Profiling and Memory|Buffer Textures Test|Advanced Settings > Debug > Profiling and Memory > Buffer Textures Test
 |2|Debug - Profiling and Memory|Eye Framebuffers Probe|Advanced Settings > Debug > Profiling and Memory > Eye Framebuffers Probe
 |2|Debug - Profiling and Memory|Eye Probe: Blue Under the Scene|Advanced Settings > Debug > Profiling and Memory > Eye Probe: Blue Under the Scene
 |2|Debug - Profiling and Memory|Eye Probe: Red Where Nothing Drew|Advanced Settings > Debug > Profiling and Memory > Eye Probe: Red Where Nothing Drew
@@ -7586,6 +7592,7 @@ vr_flat_prl_path|2|Debug - Reports|Procedural Reload: Print Hand Path|Advanced S
 |2|Debug - Reports|Procedural Reload: Pose Print|Advanced Settings > Debug > Reports > Procedural Reload: Pose Print
 |2|Debug - Reports|Procedural Reload: Studio vs Game Strip|Advanced Settings > Debug > Reports > Procedural Reload: Studio vs Game Strip
 |2|Debug - Reports|Texture Tweaks: Window Test|Advanced Settings > Debug > Reports > Texture Tweaks: Window Test
+|2|Debug - Reports|Texture Tweaks: Screens Test|Advanced Settings > Debug > Reports > Texture Tweaks: Screens Test
 |2|Debug - Reports|Strike Now|Advanced Settings > Debug > Reports > Strike Now
 |2|Debug - Reports|Lightning Test|Advanced Settings > Debug > Reports > Lightning Test
 |2|Debug - Reports|Weather Test|Advanced Settings > Debug > Reports > Weather Test
@@ -8445,6 +8452,9 @@ vr_enemy_aim_show|2|Debug - Tests|Show Aim Cones|Advanced Settings > Debug > Tes
 vr_legsweep_debug|2|Debug - Tests|Log Leg Sweeps|Advanced Settings > Debug > Tests > Log Leg Sweeps
 |2|Debug - Tests|Leg Sweep Table|Advanced Settings > Debug > Tests > Leg Sweep Table
 vr_foegrab_debug|2|Debug - Tests|Log Holds|Advanced Settings > Debug > Tests > Log Holds
+|2|Debug - Tests|Scene: Tear a Zombie's Limbs Off|Advanced Settings > Debug > Tests > Scene: Tear a Zombie's Limbs Off
+|2|Debug - Tests|Scene: Tear a Grunt's Limbs Off|Advanced Settings > Debug > Tests > Scene: Tear a Grunt's Limbs Off
+|2|Debug - Tests|Scene: Tear Limbs Off, Every Kind|Advanced Settings > Debug > Tests > Scene: Tear Limbs Off, Every Kind
 |2|Debug - Tests|Tear Limbs Off: A Zombie Ahead|Advanced Settings > Debug > Tests > Tear Limbs Off: A Zombie Ahead
 |2|Debug - Tests|Berserk for 30 Seconds|Advanced Settings > Debug > Tests > Berserk for 30 Seconds
 vr_foegrab_necksnap_debug|2|Debug - Tests|Neck Snap Diagnostic|Advanced Settings > Debug > Tests > Neck Snap Diagnostic
@@ -8990,6 +9000,9 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Friendly Fire|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Friendly Fire
 vr_agrunt_ik_debug|2|Debug - Automation & Self-Tests|Armed Grunts: Grip Distances|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grip Distances
 vr_agrunt_strike_demo|2|Debug - Automation & Self-Tests|Armed Humanoids: Strike Demo|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoids: Strike Demo
+|2|Debug - Automation & Self-Tests|Armed Humanoid Camera: Front|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoid Camera: Front
+|2|Debug - Automation & Self-Tests|Armed Humanoid Camera: Side|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoid Camera: Side
+|2|Debug - Automation & Self-Tests|Armed Humanoid Camera: Off|Advanced Settings > Debug > Automation & Self-Tests > Armed Humanoid Camera: Off
 vr_agrunt_debug|2|Debug - Automation & Self-Tests|Armed Grunts: Log|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Log
 vr_agrunt_strike_broad|2|Debug - Automation & Self-Tests|Armed Grunts: Strike Broad Test|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Strike Broad Test
 vr_agrunt_test_kind|2|Debug - Automation & Self-Tests|Armed Grunts: Tests Spawn Enforcers|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Tests Spawn Enforcers

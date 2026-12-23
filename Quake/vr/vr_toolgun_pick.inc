@@ -161,10 +161,10 @@ void toolArmour(edict_t* player, edict_t* e, float armour, float pieces)
 
 // The Armed Humanoid page's armour (vr_toolgun_armed_armor, _pieces) on the armed monster just spawned (QC
 // VR_AgArmor_Toolgun: None strips the skill's roll too).
-void armedArmour(edict_t* player, edict_t* e, const ArmourChoice& ac)
+void armedArmour(edict_t* player, edict_t* e, const ArmourChoice& ac, bool loading = false)
 {
     TOOLACT_HOST_ONLY("also the scenarios' armour on their own spawns (armArmedSpawn); else spawnChoice's, served");
-    if (!sv.active || !player || !e)
+    if ((!loading && !sv.active) || !player || !e)
     {
         return;
     }
@@ -470,6 +470,12 @@ qvr::toolact::Result qvr::toolact::serve::spawn(const Action& a)
             p.key2        = key2;
             p.value2      = sel.value2;
             p.weaponFlags = sel.weaponFlags;
+            p.armed       = sel.armed;
+            p.altAmmo     = ac.altAmmo;
+            p.beast       = beastArmourChosen(sel, ac);
+            p.asMap       = asMap;
+            for (int i = 0; i < 6; ++i)
+                p.armour[i] = a.armour[i];
         }
         (void)permanent::record(e, p);
     }

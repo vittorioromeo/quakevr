@@ -38,6 +38,7 @@ Flat-screen or VR: In the tutorial's lesson 12, a chainsaw lies on the floor by 
 Flat-screen or VR: In the tutorial's lesson 13, as the enemy comes over the bridge, a floating green screen about the kick and the stomp comes up: try both on it. {tags:flatscreen,vr,menus,body} {test:tutorial_kick}
 
 [3. Combat and enemies]
+Flat-screen or VR: Tear off a limb and turn your hand. The piece stays in your grip and your wrist stays attached. {tags:flatscreen,vr,enemies} {test:limbrip_lineup}
 Flat-screen or VR: Fight the armed ogre, far and near: it shoots grenades with its left hand from afar and saws up close, across, down or straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed}
 Flat-screen or VR: Let the ogre with the drill come close: it shoots the nailgun from afar and drives the drill straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed_drill}
 Flat-screen or VR: Fight the ogre with a chainsaw and an axe: both hands strike in turn. {tags:flatscreen,vr,enemies} {test:ogre_armed_axe}
@@ -68,6 +69,7 @@ Flat-screen or VR: In Advanced Settings > Graphics > Relighting press Relight Th
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. Turn the log off: the newest file in quakevr/highlights has a "mark" row. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
 
 [7. Splitscreen and bots]
+Flat-screen: Fall in the co-op arena. Attack switches teammates and Jump toggles free flight. {tags:flatscreen,arena,multiplayer} {test:arena_fallen_flat}
 
 ## Splitscreen
 
@@ -158,6 +160,9 @@ VR: In the tutorial's lesson 8, at the bench under the HOLSTERS board, a floatin
 VR: In the tutorial's lesson 7, while you fight the enemy from the alcove, a floating green screen about grabbing limbs and the neck snap comes up: try it. {tags:vr,menus,enemies} {test:tutorial_limbs}
 
 [12. Combat and movement, in the headset]
+VR: Grip a zombie limb and yank it off. Your fingers close around the limb and your wrist stays attached. {tags:vr,enemies} {test:limbrip_zombie}
+VR: With Berserk, grab a grunt with both hands and pull apart. Each hand stays on the piece it holds. {tags:vr,enemies} {test:limbrip_grunt}
+VR: Fall in the co-op arena. Your view stays upright and the stick lets you fly until the wave ends. {tags:vr,arena,multiplayer} {test:arena_fallen_vr}
 
 VR: Rocket jump past an ogre with the sword's edge out: your speed makes it cut. {tags:vr,enemies,weapons,physics} {test:sword_rocketjump}
 VR: Walk, run and snap-turn into a grunt with the sword out: it may stick, but it never takes a limb off. {tags:vr,enemies,weapons,physics} {test:sword_walk}

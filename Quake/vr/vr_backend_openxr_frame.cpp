@@ -573,6 +573,19 @@ void OpenXrBackend::endFrame(bool rendered)
     {
         lostBy(ended, "xrEndFrame");
     }
+    // The startup trace may cover only loading quads. Record the first actual eye submission too.
+    if (firstProjection && count && submitted[0] == reinterpret_cast<const XrCompositionLayerBaseHeader*>(&layer) &&
+        XR_SUCCEEDED(ended))
+    {
+        firstProjection  = false;
+        const auto& size = projViews[0].subImage.imageRect.extent;
+        step("first eye projection submitted: %dx%d, %u layers, held %d, xrEndFrame %d",
+             size.width,
+             size.height,
+             count,
+             int(held),
+             int(ended));
+    }
     destroyRetired(false);
     spaceWarpReleased[0] = spaceWarpReleased[1] = false; // (the next frame's own)
     if (traceFramesLeft > 0)

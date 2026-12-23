@@ -9,6 +9,7 @@ struct edict_s;
 namespace qvr::toolgun
 {
 void forget(int num);
+void restoreMonster(edict_s* e, bool armed, bool beast, const float* armour);
 namespace armed
 {
 // An armed monster of kind `kind` holding `code` (0: its own or the pool's; -1 unarmed) and `code2` in its left hand (0

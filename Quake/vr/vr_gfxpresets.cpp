@@ -623,10 +623,10 @@ bool restoreMine()
     return pickMine();
 }
 
-void menuApplyStandalone()
+void menuApplyStandalone(int level)
 {
     const bool first = !kind().hasMine();
-    pickStandalone(0);
+    pickStandalone(level);
     kind().setNote(first ? "Standalone set. Your own settings were kept as My Settings." : "Standalone set.");
 }
 

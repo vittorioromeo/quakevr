@@ -14,6 +14,7 @@
 #include "vr_nav.hpp"
 #include "vr_brushes.hpp"
 #include "vr_geomod.hpp"
+#include "cvars/vr_cvars_misc_g.hpp"
 #include "vr_progs.hpp"
 #include "vr_clientworld.hpp"
 #include "vr_load_notice.hpp"
@@ -1008,6 +1009,11 @@ extern "C" void VR_OnSpawnServerAfterLoad()
     timed("VR after load: hit models");
     qvr::hull::afterLoad(); // the player's narrower box: the map as brushes (vr_hull_width)
     timed("VR after load: hulls");
+    // Start classification once the map's hulls exist. Let it overlap the rest of loading.
+    if (qvr::geomod::enabled() && qvr::vr_geomod_explosions.value != 0.f)
+    {
+        qvr::geomod::prepare();
+    }
     qvr::nav::afterLoad(); // the monsters' navmeshes: gathered here, built (or read) on the pool
     timed("VR after load: navmesh");
     qvr::climb::reset();
@@ -1015,6 +1021,9 @@ extern "C" void VR_OnSpawnServerAfterLoad()
     qvr::tips::serverMapStarted(loadingSaveGame); // (a tutorial's tips forgotten at its start: _vr_tips_reset_on_start)
     callSpawnServerEntryPoint(sv_bindings.OnSpawnServerAfterLoad);
     timed("VR after load: QuakeC");
+    // The first explosion needs the classification immediately. Pay any remaining wait here.
+    qvr::geomod::joinHullReaders();
+    timed("VR after load: crater surfaces");
     loadingSaveGame = false;
 }
 
