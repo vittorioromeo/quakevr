@@ -59,11 +59,19 @@ ones the runners know. Keep a test's limits until its cause is known.
 
 ### Quest
 
-- **Memory in ad_tears** (Quest 3, 12-22): 4.0 GB in play with 700 MB free, 4.35 GB with all 674 monsters awake (450 MB
-  free): near where Android closes the game. No leak: the hub stays at 2.3 GB over 30 level changes, and 3.0 to 3.3 GB
-  after 12 maps looks like caches (not traced). What holds it, by the code and the files on disk: the textures (680 MB,
-  the world's kept twice), the hulls (240 to 300), the window's own render targets nobody sees in VR (217, if the driver
-  backs them), the light grid (160, most of it empty cells), the marks' page table and atlas (173).
+- **Memory in ad_tears**: much less since ROUND29 "memory". What is left to take, largest first:
+  - The kept hulls of the map just left (187 MB): with `vr_hull_keep 0` they are gone, but going back costs a second of
+    processor time on the PC. Time it on the headset first.
+  - The world's textures, held twice (91 MB): each single texture as a view of its array's layer (`glTextureView`; the Quest 3
+    has it, mipmapped layer views are unproven there). Medium.
+  - The marks' page table (up to 88 MB, four copies): a table by face, page runs made at a face's first mark: under 1 MB. A shader
+    and baking change. Their atlas (85 MB, 21 of 16384 slots used in ad_tears).
+  - The edicts themselves (79 MB calm, 138 with all awake: 18 KB each, free slots too).
+- **The sounds' mix on the Quest**: read `vr_snd_bench` there (cpu_read); a faster filter or a small cache if it is dear.
+- **A save's snapshot on the thread pool**: later saves in ad_tears 9 -> 4 ms on the PC. The patch is written (kit's
+  scratch/review1222, `ps_pool.patch`); it needs one line in seat_state_allowlist.txt.
+- **A torch's light on one pillar of the start map** looked weaker when the map was loaded with the eyes not drawn. Not looked
+  into.
 - **Big fights**, every monster awake (Quest 3, 12-22): ad_magna (342) 39 to 41 fps, ad_sepulcher (513) about 39,
   ad_tears (674) about 15, that one not profiled. In the first two the CPU's frame is 24 to 27 ms: server physics a third
   to a half, the monsters' models an eighth to a quarter, no single function over a few percent (QUEST_OPTIMISATIONS.md,
@@ -101,6 +109,18 @@ ones the runners know. Keep a test's limits until its cause is known.
   (ROUND28 "seedfails"). **`geomod_test.sh`** 12/2: e1m1 has no outer wall with bedrock behind it for its checks.
 - **r2m1 (Rogue)**: `vr_run_enemies_check` needs an exemption: one counted monster is no monster edict, in id's own map.
 - **`vr_nav_toptest`** takes a cut brush's box top as its top (none on shipped maps).
+- **Fists and gun bashes on a wall** still have the slap and the ricochet the kick had (ROUND29 "kicksound").
+- **Sounds sent from right on a wall's face** (the wall jump, perhaps others) lose about 10 dB: `outOfSolid` in vr_audio.cpp
+  moves only those inside the wall. The wall jump waits for the user (question walljump-loudness).
+- **Buttons named basebutn*** count as stone, not metal (vr_surface_material.cpp); adding them changes sparks and rubble too.
+- **A climbing hand's grab** goes by the texture's name, not its destruction mark: a door marked as wood may sound of metal.
+- **The light tool** gives 273 of vrtutorial's 14208 faces other light at every build: compare a map against two builds of
+  the old one.
+- **Lamp cards**: 66 and 118 unlikely ones wait for the user's answers (question lamp-cards-2); apply the export with
+  `python Misc/quakevr/apply_lamp_verdicts.py <file>`. A guessed screen on an animated texture is guessed frame by frame.
+- **`vr_hull_preloadtest`** fails on every build tried: 36, 56, 24 and 18 hulls missing on e1m1, e2m1, vrstart and ad_tears, none
+  of them different.
+- **`R_TranslateNewPlayerSkin`** (gl_rmisc.c) reads past the end of a pack's full-colour player skin.
 - **To write**: a teardown test with a held worker beside `world_switch_test.sh`; a steep or drop spawn map; a drill bit
   hidden and shown again.
 
