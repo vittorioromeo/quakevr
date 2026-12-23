@@ -171,7 +171,7 @@ extern "C"
     const char* VR_StandaloneFirstPreset(
         void); // Android's first run: the Standalone level of the headset's chip, as a command (vr_gfxpresets.cpp)
     int VR_AndroidFirstRun(void); // Host_Init's end: nonzero on Android's first run (no config in the game folder yet):
-                                  // vr_standalone_preset 0 follows quake.rc
+                                  // VR_StandaloneFirstPreset's follows quake.rc
     int VR_HideMirror(void); // nonzero: -hidemirror (old name -vr-hide-mirror): no desktop window, always "focused" (a
                              // standalone headset's, the Steam Frame's; vr_main.cpp)
     int VR_Unattended(void); // nonzero: -unattended (old name -vr-unattended): nobody wears the headset (its presence
