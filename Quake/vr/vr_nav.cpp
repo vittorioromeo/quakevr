@@ -35,6 +35,7 @@
 #include "vr_climbrope.hpp"
 #include "cvars/vr_cvars_misc_n.hpp"
 #include "vr_diskcache.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_entref.hpp"
 #include "vr_geom.hpp"
 #include "vr_hull.hpp"
@@ -5532,21 +5533,22 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     return yawTo(pos, moverMiddle(m));
 }
 
-// The live walkers (their feet, half widths, numbers), gathered once a frame.
+// The live walkers (their feet, half widths, numbers), gathered once a frame: the monsters alone looked at (the edict
+// index's; ad_tears: ~700 of 8,800 edicts).
 const za::Vector<Crowd>& crowdNow()
 {
     if (navState.crowdAt != sv.qcvm.time)
     {
         navState.crowdAt = sv.qcvm.time;
         navState.crowd.clear();
-        progs::forEachEdict(1,
-                            [](edict_t* e)
+        for (int i = edictindex::nextFlagged(0, FL_MONSTER); i; i = edictindex::nextFlagged(i, FL_MONSTER))
         {
+            const edict_t* e = EDICT_NUM(i);
             if (walker(e) && e->v.health > 0.f)
             {
-                navState.crowd.pushBack(Crowd{feet(e), e->v.size[0] * 0.5f, NUM_FOR_EDICT(e)});
+                navState.crowd.pushBack(Crowd{feet(e), e->v.size[0] * 0.5f, i});
             }
-        });
+        }
     }
     return navState.crowd;
 }
