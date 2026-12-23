@@ -7222,29 +7222,52 @@ def arena_run(s, srv, a, b, late):
         a.inst.cmd("god")
         a.inst.wait(r"godmode %s" % ("ON" if on else "OFF"), 10, at)
 
+    def camera(p):
+        at = p.inst.mark()
+        p.inst.cmd("vr_fallencam_status")
+        _, line = p.inst.wait(r"fallencam: seat", 10, at)
+        num = {k: [float(x) for x in v.split()] for k, v in
+               re.findall(r"(stat|camera|health|noclip|view|entity|in solid|reach) ((?:-?[\d.]+ ?)+)", line)}
+        return num, line.strip()
+
+    def looks_on(p, up):
+        """`p`, down with `up` others up, looks on: a headset flies free, a flat screen watches one and flies at a jump."""
+        got, line = camera(p)
+        cam = int(got["camera"][0])
+        flat = p.centre is ARENA_CENTRE_FLAT
+        s.check("%s looks on, %s" % (p.name, "watching a teammate" if flat else "flying free"),
+                (cam & 1023) > 1 if flat else (cam & 1023) == 1, line)
+        s.check("%s's view is in no wall" % p.name, got["in solid"][0] == 0, line)
+        if flat:
+            s.check("%s can go on to another only with two up" % p.name, (cam & 1024 != 0) == (up > 1), line)
+            p.inst.cmd("+jump")
+            time.sleep(0.3)
+            p.inst.cmd("-jump")
+            time.sleep(0.3)
+            got, line = camera(p)
+            s.check("%s jumps: a free camera" % p.name, int(got["camera"][0]) & 1023 == 1, line)
+        was = got["view"]
+        p.inst.cmd("+forward" if flat else "vr_mock_stick off 0 1")
+        time.sleep(0.7)
+        p.inst.cmd("-forward" if flat else "vr_mock_stick off 0 0")
+        time.sleep(0.3)
+        got, line = camera(p)
+        s.check("%s flies it" % p.name, sum((a - b) ** 2 for a, b in zip(was, got["view"])) ** 0.5 > 60, "from %s: %s" % (was, line))
+
     def falls(p, others):
         """`p` killed (their body whole) with others still up: down, whatever they press, and told why; the run goes on."""
         since, since_srv = marks(), srv.mark()
         srv.cmd("vr_hurt 110 %d" % p.slot)
         arena_line(srv, r"vr_hurt: .* dead", 10, since_srv, "%s dead" % p.name)
-        time.sleep(1.5)  # (the fall's animation: the button works after it)
+        time.sleep(2.5)  # (the fall's animation: they look on after it)
         pressing = marks()
         at_fall = [l for l in p.inst.lines[since[p.inst]:pressing[p.inst]]
                    if re.search(r"arena message: .* seat \d+: YOU ARE DOWN", l)]
         s.check("%s, and nobody else, is told at the fall that they are down, once, no button pressed" % p.name,
                 len(at_fall) == 1 and " seat %d: " % p.seat in at_fall[0], "%s" % at_fall)
         arena_stays_down(s, srv, p, "%s falls and presses fire: still down" % p.name)
-        told(p, r"YOU ARE DOWN", pressing, "%s is told it again at the press" % p.name)
-        if p.centre:
-            command, pattern, drawn = p.centre
-            at = p.inst.mark()
-            p.inst.cmd(command)
-            _, line = p.inst.wait(pattern, 10, at)
-            s.check("%s sees that message, dead as they are" % p.name, re.search(pattern, line).group(1) == drawn, line.strip())
         if p.seat == 1:  # (the console's command is seat 1's)
-            p.inst.cmd("vr_death_view_status")
-            _, look = p.inst.wait(r"deathview: mode", 10, since[p.inst])
-            s.check("%s looks out of their fallen body's head" % p.name, " immersive 1 " in look, look.strip())
+            looks_on(p, len(others))
         for v in views:
             v.screenshot("%s_down" % p.name.replace(" ", ""))
         s.check("%s down, %s up: the run goes on" % (p.name, " and ".join(o.name for o in others)),

@@ -150,8 +150,10 @@ void lookOn (Ent p)
 	p.set (&qfields::vr_fallen_at, p->origin);
 	const glm::vec3 floor = p->origin + glm::vec3 (0.0f, 0.0f, p->mins.z);
 	p.set (&qfields::health, qbi::min_ (0.0f, p->health)); // (the kill command leaves it)
-	p.set (&qfields::model, Str::engine (""));
-	p.set (&qfields::modelindex, 0.0f);
+	// (A model stays: the client moves no entity without one, and this one is its view. A gibbed one's head trails blood.
+	// Nobody else is sent it: VR_SV_HiddenFromOthers.)
+	bi::setmodel (p, Str::engine ("progs/player.mdl"));
+	p.set (&qfields::effects, 0.0f);
 	p.set (&qfields::solid, 0.0f); // SOLID_NOT
 	p.set (&qfields::takedamage, 0.0f);
 	p.set (&qfields::think, G->SUB_Null); // (a gibbed one's head rolling)

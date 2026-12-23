@@ -1,7 +1,7 @@
 // vr_fallencam.hpp -- what a co-op arena's fallen player sees until the wave is cleared (Quake/game/vr_arena_coop.cpp).
 //
 // The server decides: the game's VR_ARENA_FallenThink leaves their body where it fell and flies the player's own entity
-// (no model, not solid, MOVETYPE_NOCLIP), so what is sent to them is what their camera sees, and a stick or the keys
+// (sent to nobody else, not solid, MOVETYPE_NOCLIP), so what is sent to them is what their camera sees, and a stick or the keys
 // move it as noclip does (a headset's comfort settings with it). STAT_QVR_FALLEN says how they look on:
 // - freeCamera: the entity is the camera. A headset has only this one: never tied to another player.
 // - freeCamera + a teammate's entity number (flat screen): behind that teammate, turned by their own mouse or stick. The

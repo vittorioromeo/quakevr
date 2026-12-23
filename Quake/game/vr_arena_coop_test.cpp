@@ -16,6 +16,7 @@
 #include "../vr/tunables/vr_tunables_misc_a.hpp"
 #include "../vr/vr_fallencam.hpp"
 #include "../vr/vr_hull.hpp"
+#include "../vr/vr_api_content.h"
 #include "vr/vr_host_status.h"
 
 #ifdef QVR_TESTS
@@ -194,8 +195,8 @@ void bodyAndCamera (Ent a)
 {
 	QCPP_VM ();
 	check (a->health <= 0.0f && a->deadflag > 0.0f, "looking on: still dead");
-	check (a->movetype == noclip && a->solid == 0.0f && a->takedamage == 0.0f && a->modelindex == 0.0f,
-	       "their entity a camera: no model, not solid, not to be hurt");
+	check (a->movetype == noclip && a->solid == 0.0f && a->takedamage == 0.0f && VR_SV_HiddenFromOthers (a.ed ()) != 0,
+	       "their entity a camera: nobody sees it, not solid, not to be hurt");
 	const Ent body = a->vr_deathdoll_body;
 	check (!body.isWorld () && body->modelindex != 0.0f && qbi::vlen (body->origin - G->vr_at_aim) < 120.0f,
 	       "their body lies where they fell");
