@@ -1,0 +1,13 @@
+# mp_coop_disarm: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". The bot stands still until it is let
+# go (vr_bot_freeze 0): one that plays runs off across the hall at once.
+title Co-op: knock the gun from your bot teammate's hand
+mp coop
+map vrtesthall
+start 0 -288 25 90
+god
+give "Shotgun" main
+cmd give s 100
+bot passive 90 10 "Shotgun"
+spawn "Nailgun" 170 60
+cvar vr_scenario_hint_time 30
+hint Shoot your teammate's gun, not the body, until it drops (in a headset you can also pull it away): the hand stays empty. Then type vr_bot_freeze 0 in the console: the bot walks off and takes a weapon again.

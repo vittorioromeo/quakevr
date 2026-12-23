@@ -1,0 +1,10 @@
+# mp_dm_axe_easy: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Deathmatch: an axe bot on Easy, a sword in your hand
+mp dm
+cvar skill 0
+map vrtesthall
+start 0 -288 25 90
+god
+give "Knight's Sword" main
+bot active 256 0 "Axe"
+hint An Easy bot comes at you with an axe. Parry and strike back: it raises the axe well before the blow and leaves you openings.

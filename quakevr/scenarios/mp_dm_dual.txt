@@ -1,7 +1,11 @@
+# mp_dm_dual: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". A bot firing a gun in each hand (a player
+# with 999 health or empty hands is left alone: god and a shotgun).
 title Deathmatch with a bot carrying a super nailgun and shotgun
 mp dm
-map dm3
-start 632 -648 88 0
-health 999
+map vrtesthall
+start 0 -288 25 90
+god
+give "Shotgun" main
 cvar vr_bot_dual_wield 1
-bot active 160 0 "Super Nailgun" main
+bot active 200 0 "Super Nailgun" main
+hint The bot fires a super nailgun and a shotgun at you. Watch both guns: no flash stays lit, and each gun settles between shots.

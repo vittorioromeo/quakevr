@@ -1,0 +1,7 @@
+# split_hub_panel: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Splitscreen in the hub: player 2 fires at a menu panel
+mp coop
+map vrstart
+god
+notarget
+hint Press A or Start on a second controller: player 2 joins. As player 2 run ahead to the teleporter, turn left to the Next Run panel and fire at it: a line in player 2's part names the button for player 2's own settings. Fire again at once: no second line for 20 seconds.
