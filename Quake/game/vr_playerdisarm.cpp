@@ -419,8 +419,8 @@ void VR_PD_DisarmSound (Ent pl, float h)
 	// if(pl.flags & FL_CLIENT)
 	if ((float)((int)E (pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
 	{
-		// stuffcmd(pl, sprintf("playvol vr/disarm_sting.wav %g\n", vol));
-		bi::sprintf (qstr::playvol_vr_disarm_sting_wav_g, vol);
+		// stuffcmd(pl, sprintf("playvol vr/disarm_sting.wav %g\n", ...));
+		bi::sprintf (qstr::playvol_vr_disarm_sting_wav_g, qvr::ownvolume::stingSent);
 		qc::stuffcmd (pl, game::Str (QI (F (OFS_RETURN))));
 	}
 	// vr_pd_sounds = vr_pd_sounds + 1;

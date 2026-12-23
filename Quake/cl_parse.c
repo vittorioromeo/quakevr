@@ -230,9 +230,9 @@ void CL_ParseStartSoundPacket(void)
 	for (i = 0; i < 3; i++)
 		pos[i] = MSG_ReadCoord (cl.protocolflags);
 
-	// QVR BEGIN: the wrist gadget's notification; the player's own volume (vr/vr_ownvolume.cpp)
+	// QVR BEGIN: the player's own volume (vr/vr_ownvolume.cpp; silent: no notification either); the wrist gadget's notification
 	sfx = cl.sound_precache[sound_num];
-	if (!VR_GameSound (ent, sfx) && VR_SndOwnVolume (sfx, &volume, &attenuation))
+	if (VR_SndOwnVolume (sfx, &volume, &attenuation) && !VR_GameSound (ent, sfx))
 		S_StartSoundPitch (ent, channel, sfx, pos, volume/255.0, attenuation, pitch);
 	// QVR END
 }

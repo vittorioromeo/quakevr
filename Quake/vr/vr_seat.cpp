@@ -58,6 +58,7 @@ bool checkMapReset(const SeatCtx& ctx);
 #include "vr_main.hpp"
 #include "vr_handsource.hpp"
 #include "vr_netsnap_client.hpp"
+#include "vr_ownvolume_wire.hpp"
 #include "vr_particles.hpp"
 #include "vr_predict_client.hpp"
 #include "vr_selfcollide.hpp"
@@ -68,8 +69,11 @@ bool checkMapReset(const SeatCtx& ctx);
 #include "vr_pouchitems.hpp"
 #include "vr_view.hpp"
 #include "edict.h"
+#include "q_sound.h"
+#include "vr_api_content.h"
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_2.hpp"
+#include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_weapon.hpp"
 #include "cvars/vr_cvars_toolgun.hpp"
 
@@ -766,6 +770,24 @@ void testSysseat()
     {
         const Scope in1(s1);
         Cvar_SetValue("vr_2h_mode", mode0); // (seat 1's back as seat 0's: the test runs again the same)
+    }
+
+    // The fight sounds' own volumes (vr_ownvolume.cpp): one mixer, so seat 0's, whichever seat reads the sound.
+    const float headshot0 = vr_headshot_sound.value;
+    sfx_t       headshot{};
+    q_strlcpy(headshot.name, "vr/headshot.wav", sizeof(headshot.name));
+    const auto played = [&headshot]
+    {
+        int   volume      = 255;
+        float attenuation = 1.f + ownvolume::mark;
+        return VR_SndOwnVolume(&headshot, &volume, &attenuation) ? volume : 0;
+    };
+    const int volume0 = played();
+    {
+        const Scope in1(s1);
+        Cvar_SetValue("vr_headshot_sound", headshot0 > 0.5f ? 0.f : 1.f);
+        check(played() == volume0, "a headshot read by seat 1: at seat 0's volume, not its own");
+        Cvar_SetValue("vr_headshot_sound", headshot0);
     }
 
     // The pouch: seat 1's moved (its client's clock on), seat 0's springs as they were.

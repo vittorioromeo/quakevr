@@ -20,5 +20,7 @@ inline constexpr float bashSent      = 0.7f;
 inline constexpr float nailSent      = 0.5f;
 inline constexpr float disarmSent    = 1.f;
 inline constexpr float countdownSent = 1.f;
+// The disarm's sting is console text to him alone (`playvol`): its mark is a volume over 1, which no setting gave before.
+inline constexpr float stingSent = disarmSent + mark;
 
 } // namespace qvr::ownvolume

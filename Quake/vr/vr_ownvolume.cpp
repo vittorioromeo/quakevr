@@ -1,6 +1,6 @@
 // vr_ownvolume.cpp -- see vr_ownvolume_wire.hpp: the player's own volumes on the server's marked sounds. Split screen:
-// one mixer, so the game's settings, as for every other volume. vr_ownvolume_test: the loudness against what the server
-// sent before (it applied the setting itself), at each step of the sliders.
+// one mixer, so the game's settings (seat 1's), as for every other volume. vr_ownvolume_test: the loudness against what
+// the server sent before (it applied the setting itself), at each step of the sliders.
 
 #include "vr_ownvolume.hpp"
 #include "vr_ownvolume_wire.hpp"
@@ -11,6 +11,7 @@
 #include "strl_fn.h"
 #include "common.h"
 #include "vr_api_content.h"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_arena.hpp"
 #include "cvars/vr_cvars_burn.hpp"
@@ -54,6 +55,13 @@ constexpr Own owns[] = {
     {"misc/talk.wav", &vr_arena_countdown_sound, countdownSent},
 };
 
+// Seat 1's value of it, whichever seat's client reads the sound: each seat may keep its own (CVAR_SEATPREF), and the
+// first one to read a sound starts it for all.
+[[nodiscard]] float settingNow(const cvar_t& setting)
+{
+    return za::clamp(static_cast<float>(Q_atof(seat::lookString(0, &setting))), 0.f, 1.f);
+}
+
 [[nodiscard]] bool marked(float attenuation)
 {
     return (static_cast<int>(attenuation * 64.f) & 63) == 1;
@@ -65,6 +73,12 @@ constexpr Own owns[] = {
     const float own = za::clamp(setting, 0.f, 1.f);
     // (the half: the byte was cut, not rounded, from what was sent)
     return own <= 0.f ? 0 : za::min(255, static_cast<int>((static_cast<float>(volume) + 0.5f) * own / sent));
+}
+
+// The sting's volume at the player's `setting`; unmarked (an older server's, a demo's from before): as it was sent.
+[[nodiscard]] float stingApplied(float volume, float setting)
+{
+    return volume > 1.f ? volume * (disarmSent / stingSent) * setting : volume;
 }
 
 void test_f()
@@ -101,6 +115,10 @@ void test_f()
     tally.check(applied(255, 0.f, 1.f) == 0, "0 is silent", "heard");
     tally.check(marked(1.f + mark) && marked(mark) && marked(2.f + mark) && marked(3.f + mark), "the mark is read", "not");
     tally.check(!marked(0.f) && !marked(1.f) && !marked(2.f) && !marked(3.f) && !marked(0.5f), "no other has it", "one has");
+    tally.check(stingApplied(stingSent, 0.f) == 0.f && za::abs(stingApplied(stingSent, 0.5f) - 0.5f) < 0.001f,
+                "the sting at his setting",
+                "not");
+    tally.check(stingApplied(1.f, 0.5f) == 1.f && stingApplied(0.5f, 0.5f) == 0.5f, "an older game's sting as sent", "not");
     tally.verdict("vr_ownvolume_test");
 }
 
@@ -126,7 +144,7 @@ extern "C" int VR_SndOwnVolume(const sfx_t* sfx, int* volume, float* attenuation
         if (!q_strcasecmp(sfx->name, o.sound))
         {
             *attenuation -= mark;
-            *volume = applied(*volume, o.setting->value, o.sent);
+            *volume = applied(*volume, settingNow(*o.setting), o.sent);
             return *volume > 0;
         }
     }
@@ -137,5 +155,5 @@ extern "C" int VR_SndOwnVolume(const sfx_t* sfx, int* volume, float* attenuation
 extern "C" float VR_SndOwnPlayVol(const char* name, float volume)
 {
     using namespace qvr::ownvolume;
-    return q_strcasecmp(name, sting) ? volume : volume * za::clamp(qvr::vr_player_disarm_sound.value, 0.f, 1.f);
+    return q_strcasecmp(name, sting) ? volume : stingApplied(volume, settingNow(qvr::vr_player_disarm_sound));
 }
