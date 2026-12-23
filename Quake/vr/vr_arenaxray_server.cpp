@@ -110,6 +110,12 @@ void serverWriteAll(sizebuf_t* msg)
     }
 }
 } // namespace qvr::arenaxray
+// sv_main.c SV_WriteEntitiesToClient: by the edict index (no entity is read: the field is far into each).
+extern "C" int VR_SV_AnyPastPVS(void)
+{
+    const int ofs = qvr::progs::fields().vr_xray;
+    return ofs >= 0 && qvr::edictindex::nextNonzero(0, ofs) > 0 ? 1 : 0;
+}
 // sv_main.c SV_WriteEntitiesToClient: a marked foe goes to the clients wherever it stands (its outline is the point).
 extern "C" int VR_SV_SendPastPVS(edict_t* ent)
 {

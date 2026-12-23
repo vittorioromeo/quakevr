@@ -23,6 +23,7 @@
 
 #include "vr_box3d_diag_internal.hpp"
 #include "vr_box3d_internal.hpp"
+#include "vr_edictindex.hpp"
 #include "cvars/vr_cvars_test.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
@@ -50,6 +51,7 @@ void loose_f()
         VR_EdictIndex_Thinks(e); // (SV_Physics's awake edicts)
         e->v.solid = SOLID_NOT_BUT_TOUCHABLE;
         setFieldFloat(e, fields().vr_rigid, 1.f);
+        edictindex::fieldStored(e, fields().vr_rigid);
         setFlag(e, FL_ONGROUND, false);
         SV_LinkEdict(e, false);
         Con_Printf("vr_physics_loose: %d %s\n", NUM_FOR_EDICT(e), PR_GetString(e->v.classname));

@@ -92,7 +92,7 @@ ones the runners know. Keep a test's limits until its cause is known.
   `flat_kick_jump_test` measures 5.05 units on landing against 4 (different retraction phases compared); the disarm
   fixture times out on the moving pose. Compare like phases and steady the placement first.
 - **Armed mantle poses**: the hand contacts at the 64 lip pass; the joint angle checks (elbow, wrist) fail.
-- **agrunt**: 264 (the moving crossbow knight) in every run since 12-14; 91 in some full runs, never in small ones; 248's AD
+- **agrunt**: 91 in some full runs, never in small ones; 248's AD
   crossbow has little room (its first shot at 1.55 to 1.96 s, 2.0 allowed); 12 at seed 3 (the suite plays seed 1): the test
   player's open palm stops the grenade. **To write**: armed humanoids firing round a fresh crater, with a longer window than
   5 seconds (1, 12 and 248 no longer meet one).

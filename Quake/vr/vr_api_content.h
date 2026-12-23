@@ -50,6 +50,7 @@ extern "C"
     int VR_SV_LiesDead(edict_t* player);
     // SV_WriteEntitiesToClient: an entity sent to every client wherever it stands, past the PVS (one of a Survival
     // Arena wave's last foes, outlined through walls: vr_arenaxray.cpp).
+    int VR_SV_AnyPastPVS(void); // whether VR_SV_SendPastPVS can say yes to any (else it needn't be asked)
     int VR_SV_SendPastPVS(edict_t* ent);
     // ... and a carved world's piece (the crater's walls, wherever they stand), or an entity with no leaf in a crater
     // the client's PVS `pvs` sees (vr_geomod_vis.cpp).

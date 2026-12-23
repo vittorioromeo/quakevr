@@ -205,3 +205,12 @@ still needs the player's log and headset verification.
   index. Path searches skip redundant reads. Stationary entities reuse BSP contents and leaf lists, while carved
   terrain and liquid changes are queried live. The server uses a faster edict lookup and a table of tuning names.
   Weather sound updates run after the screen update when the mixer has joined.
+- A downed crossbow knight aiming above shoulder height eases the steep downward reach that used to put the
+  hand on the floor. This applies to the vrdcrossbow rig in limp mode, with no change while held. In the seeded
+  vrtesthall moving case (vr_agrunt_test 264), vertical travel fell from 16.9 to 8.1 units over the last two seconds.
+  Median tracking error fell from 9.4 to 6.9 degrees. All nine cases passed with the original limits.
+- Brush hulls clip each pair of planes' intersection line before trying third planes. The server indexes muzzle
+  flashes and rigid props and checks visibility before reading distant entity fields. The saved six-map comparison
+  matched all 1,102 hull hashes. On ad_tears, a fresh recording from local next 0be19520d0 and the updated build
+  matched byte for byte (seed 7, skill 2, all monsters awake, 150 frames in the same mock lane). The earlier
+  recordings differed. Their cause is unconfirmed. Quest frame times have not been measured on this build.
