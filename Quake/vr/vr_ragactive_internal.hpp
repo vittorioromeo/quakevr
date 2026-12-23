@@ -146,12 +146,20 @@ void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat,
 // frames, after aimFrame), the goals solved into joint targets, motor speeds and strengths (where aimBody runs), and
 // the aim's measures (each drive: its joints' jitter, the goals' errors, the solve's cost).
 void aimGoals(State& s, const Parts& p, const Context& c);
-void goalsSolve(State&                                   s,
-                const Parts&                             p,
-                const Context&                           c,
-                za::Array<glm::quat, ragdoll::maxBones>& target,
-                za::Array<glm::vec3, ragdoll::maxBones>& spin);
-void aimMeasure(State& s, const Parts& p, const Context& c, double solveSeconds);
+// How far (rad) past half its range the wrist of aiming arm `arm` would have to turn its gun onto `want` (world, unit)
+// with the arm reaching along `way` from `shoulder` (0: within it, or no wrist).
+[[nodiscard]] float aimWristOver(const State&     s,
+                                 const Parts&     p,
+                                 int              arm,
+                                 const glm::vec3& shoulder,
+                                 const glm::vec3& way,
+                                 const glm::vec3& want);
+void                goalsSolve(State&                                   s,
+                               const Parts&                             p,
+                               const Context&                           c,
+                               za::Array<glm::quat, ragdoll::maxBones>& target,
+                               za::Array<glm::vec3, ragdoll::maxBones>& spin);
+void                aimMeasure(State& s, const Parts& p, const Context& c, double solveSeconds);
 
 } // namespace detail
 

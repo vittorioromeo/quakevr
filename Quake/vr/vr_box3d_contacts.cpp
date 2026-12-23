@@ -285,6 +285,34 @@ constexpr float gunCore = 0.35f;
 }
 } // namespace
 
+float partLineGap(b3BodyId body, const glm::vec3& from, const glm::vec3& to)
+{
+    const b3Pos                         at = b3Body_GetPosition(body);
+    const b3Quat                        q  = b3Body_GetRotation(body);
+    const b3Vec3                        line[2]{b3Vec3{}, b3InvRotateVector(q, b3v(to - from))};
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
+    const int                           n   = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
+    float                               gap = 1e30f;
+    for (int i = 0; i < n; i++)
+    {
+        const b3ShapeId shape = shapes[static_cast<za::SizeT>(i)];
+        b3DistanceInput in{};
+        ProxyPoints     points;
+        if ((b3Shape_GetFilter(shape).categoryBits & catGun) != 0 || !partProxy(shape, 1.f, in.proxyA, points))
+        {
+            continue;
+        }
+        in.proxyB.points = line;
+        in.proxyB.count  = 2;
+        in.proxyB.radius = 0.f;
+        in.transform = b3Transform{b3InvRotateVector(q, b3v(from - glmv(at))), b3Quat_identity}; // (`line` in its axes)
+        in.useRadii  = true;
+        b3SimplexCache cache{};
+        gap = za::min(gap, b3ShapeDistance(&in, &cache, nullptr, 0).distance);
+    }
+    return gap;
+}
+
 // Self-collision's check (vr_ragdoll_list): ragdoll `r`'s pairs of parts that would meet (not jointed, not a loose
 // piece) overlapping now, of `pairs` such pairs.
 [[nodiscard]] int partsOverlapping(const RagdollBodies& r, int& pairs, int& deep)

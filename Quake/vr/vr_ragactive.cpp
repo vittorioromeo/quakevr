@@ -4471,6 +4471,37 @@ glm::vec3       aimArmWay(const State& s, const Parts& p, int arm, const glm::ve
     return glm::normalize(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, ragpose::between(want, to), (off - keep) / off) * want);
 }
 
+float aimWristOver(const State& s, const Parts& p, int arm, const glm::vec3& shoulder, const glm::vec3& way, const glm::vec3& want)
+{
+    const Aim& a  = s.aim;
+    const int  lo = arm >= 0 && arm <= 1 ? s.chain[static_cast<za::SizeT>(arm)][1] : -1;
+    const int  u  = arm >= 0 && arm <= 1 ? s.chain[static_cast<za::SizeT>(arm)][0] : -1;
+    if (lo < 0 || u < 0 || a.hand < 0 || a.hand >= p.count || p.rig->bones[a.hand].parent != lo ||
+        glm::length(a.local) < 0.5f)
+    {
+        return 0.f;
+    }
+    const glm::vec3 limb = limbEnd(s, p, arm) - shoulder;
+    if (glm::length(limb) < 1e-3f)
+    {
+        return 0.f;
+    }
+    const ragdoll::Bone& wrist = p.rig->bones[a.hand];
+    const glm::quat middle = glm::normalize(ragpose::jointFrameA(wrist) * glm::inverse(ragpose::jointFrameB(wrist)));
+    glm::quat       turn   = ragpose::between(glm::normalize(limb), way);
+    const int       up     = p.rig->bones[u].parent;
+    if (up >= 0 && drivable(s, p, u))
+    {
+        const glm::quat qp = bodyRot(p, up), qu = bodyRot(p, u);
+        turn = glm::normalize(qp * withinJoint(s, p, u, glm::normalize(glm::inverse(qp) * (turn * qu))) * glm::inverse(qu));
+    }
+    const glm::vec3 gun = glm::normalize(turn * (bodyRot(p, lo) * (middle * a.local)));
+    // (The arm swivelled about its way: the gun as near `want` as that brings it.)
+    const float off = za::abs(
+        za::acos(za::clamp(glm::dot(gun, way), -1.f, 1.f)) - za::acos(za::clamp(glm::dot(want, way), -1.f, 1.f)));
+    return za::max(0.f, off - 0.5f * za::max(s.lower[static_cast<za::SizeT>(a.hand)], 0.f));
+}
+
 } // namespace detail
 
 namespace

@@ -690,6 +690,7 @@ struct Aim
 {
     bool      on{false};
     int       gunArm{-1}; // arm carrying the weapon shape, if known
+    float     thick{0.f}; // ... that shape's thicker half size across its barrel (metres; 0: none known)
     int       arm{-1};    // the arm it reached with last frame (-1 none yet)
     double    from{0.0}, until{0.0};
     glm::vec3 target{0.f}, grip{0.f}; // world, metres
@@ -716,6 +717,11 @@ struct Aim
     // point jumping a frame, no longer yanks the arm round; `followOn` false: not yet, taken as it is.)
     glm::vec3 follow{0.f}, followVel{0.f};
     bool      followOn{false};
+    // (gunfall, clearWay) Its arm's way (world, unit, from the shoulder) beside its own hips and legs while the straight
+    // one has them between the gun and its target: looked for again at `asideAt`, eased in and out (`asideShare`, 0..1).
+    glm::vec3 aside{0.f}, asideWant{0.f};
+    double    asideAt{0.0};
+    float     asideShare{0.f};
 };
 
 // ---- Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md; his words 2026-11-28) ----
@@ -748,12 +754,15 @@ struct Goal
                           // forearm (its axes), the arm swivelled to turn it towards `look` from `pos` (zero: none)
     glm::vec3 point{0.f}; // Hand, onPoint: the point on the forearm (its axes, rest units) taken to `pos`, not the hand
     bool      onPoint{false};
-    float     angle{0.f};     // Torso: its most bend and twist (rad)
-    float     duration{0.5f}; // s: the min-jerk path's time
-    float     strength{0.5f}; // 0..1: its joints' strength (their springs and motor caps)
-    float     drive{1.f};     // its joints' springs' rate and motor caps times this
-    float     gravity{0.f};   // 0..1: the share of the weight below each of its joints it carries (times its strength)
-    float     motor{1.f}; // 0..1: its joints' motors driven along its path at this share (0: they brake, springs alone)
+    // Gun: 0..1: its arm swivelled about its shoulder-to-hand way too, so that its wrist (its range's middle) has the
+    // line on `look` (gunfall: an arm turned aside past its own body, clearWay); 0: the wrist alone.
+    float swivel{0.f};
+    float angle{0.f};     // Torso: its most bend and twist (rad)
+    float duration{0.5f}; // s: the min-jerk path's time
+    float strength{0.5f}; // 0..1: its joints' strength (their springs and motor caps)
+    float drive{1.f};     // its joints' springs' rate and motor caps times this
+    float gravity{0.f};   // 0..1: the share of the weight below each of its joints it carries (times its strength)
+    float motor{1.f};     // 0..1: its joints' motors driven along its path at this share (0: they brake, springs alone)
     // > 0: its joints' damping ratio as the arm feels it (ragfirespring): Box3D's spring damps by its two bodies' own
     // inertias, the joint turns all that hangs below it about its pivot (many times more): the ratio given to Box3D is
     // this times the square root of their ratio. 0: the joints' own (vr_ragdoll_active_damping), as before.
@@ -997,6 +1006,8 @@ struct Context
     // The level (the world, its doors and walls) pushing back on `body` against level `dir` in the last step of `dt` s
     // (N; its faces turned more than 60 degrees against it); null: not looked at (a stagger carried into a wall).
     float (*levelPush)(b3BodyId body, const glm::vec3& dir, float dt){nullptr};
+    // How far the line `from` -> `to` (world, metres) passes from `body`'s own shapes (0 through them); null: not looked at.
+    float (*lineGap)(b3BodyId body, const glm::vec3& from, const glm::vec3& to){nullptr};
     int    num{0};       // its entity (the traces)
     double born{0.0};    // when its ragdoll was made (the traces' time)
     bool   trace{false}; // a `ragtrace` line (driven or not: vr_ragdoll_active_trace)

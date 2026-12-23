@@ -3110,6 +3110,7 @@ void driveActive(Slot& s, float dt)
     c.liquidAt   = liquidFor(r.num); // (a test's swim on dry land: that liquid everywhere for its drive)
     c.rayHit     = activeRayHit;
     c.levelPush  = levelPushOn;
+    c.lineGap    = partLineGap;
     c.num        = r.num;
     c.born       = r.born;
     c.trace      = trace;
