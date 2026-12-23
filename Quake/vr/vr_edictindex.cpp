@@ -474,7 +474,7 @@ void markPending(int e, Mask mask)
 
 [[nodiscard]] int edictOfOffset(int ofs)
 {
-    return ofs / sv.qcvm.edict_size;
+    return PR_EdictOfOffset(&sv.qcvm, ofs);
 }
 
 // A recorded store done (or its call over): the index reads the edict again, or (mask 0, watchGeometry) findradius
@@ -584,7 +584,7 @@ extern "C" void VR_EdictIndex_Touch(edict_t* ed)
     {
         return; // (the client VM's)
     }
-    markPending(static_cast<int>((p - base) / sv.qcvm.edict_size), allFields);
+    markPending(edictOfOffset(static_cast<int>(p - base)), allFields);
 }
 
 extern "C" void VR_EdictIndex_StringSlot(int slot, int stable)
@@ -877,7 +877,7 @@ extern "C" void VR_EdictIndex_Thinks(edict_t* ed)
     {
         return; // (the client VM's)
     }
-    const int e = static_cast<int>((p - base) / sv.qcvm.edict_size);
+    const int e = edictOfOffset(static_cast<int>(p - base));
     setBit(ix.physActive.data(), e, true);
     ix.wakeAt[static_cast<za::SizeT>(e)] = 0.f; // (its heap entry stale)
 }
@@ -1257,7 +1257,7 @@ void fieldStored(edict_t* ed, int field)
         return;
     }
     // (the mask VR_EdictIndex_Address records for that field's STOREP)
-    markStored(static_cast<int>((p - base) / sv.qcvm.edict_size), maskOfWatched(watched), watched);
+    markStored(edictOfOffset(static_cast<int>(p - base)), maskOfWatched(watched), watched);
 }
 
 } // namespace qvr::edictindex

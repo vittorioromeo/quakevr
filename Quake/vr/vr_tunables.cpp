@@ -35,6 +35,7 @@
 #include "console.h"
 #include "vr_tunables_api.hpp"
 #include "vr_testkit.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/String/String.hpp"
@@ -45,6 +46,67 @@
 namespace qvr
 {
 
+namespace
+{
+constexpr const char* tunableNames[tunableCount] = {
+#define QVR_TUNABLE(name, def) #name,
+#include "vr_tunables.inc"
+#undef QVR_TUNABLE
+};
+
+// As q_strcasecmp compares: A to Z as a to z (FNV-1a).
+[[nodiscard]] constexpr za::U32 nameHash(const char* name)
+{
+    za::U32 hash = 2166136261u;
+    for (; *name; ++name)
+    {
+        const char c = *name >= 'A' && *name <= 'Z' ? static_cast<char>(*name + ('a' - 'A')) : *name;
+        hash         = (hash ^ static_cast<unsigned char>(c)) * 16777619u;
+    }
+    return hash ^ (hash >> 16);
+}
+
+// The names by their hash (open addressing, at most half full), made by the compiler: a slot's number + 1, 0 empty.
+// The game code reads constants by name as it runs (AD's guns, one made up of the gun's name: VR_ADGun_Value), and each
+// read compared the name with every one of them.
+struct TunableNames
+{
+    static constexpr za::U32 slots = 8192;
+    static_assert(tunableCount <= static_cast<int>(slots / 2));
+
+    za::U16 at[slots]{};
+
+    consteval TunableNames()
+    {
+        for (int id = 0; id < tunableCount; ++id)
+        {
+            za::U32 slot = nameHash(tunableNames[id]) % slots;
+            while (at[slot])
+            {
+                slot = (slot + 1) % slots;
+            }
+            at[slot] = static_cast<za::U16>(id + 1);
+        }
+    }
+};
+constexpr TunableNames namesTable;
+
+// The constant's number (its place in vr_tunables.inc), -1: none.
+[[nodiscard]] int tunableNamed(const char* name)
+{
+    constexpr za::U32 slots = TunableNames::slots;
+    for (za::U32 slot = nameHash(name) % slots; namesTable.at[slot]; slot = (slot + 1) % slots)
+    {
+        const int id = namesTable.at[slot] - 1;
+        if (!q_strcasecmp(tunableNames[id], name))
+        {
+            return id;
+        }
+    }
+    return -1;
+}
+} // namespace
+
 #ifdef QVR_RELEASE
 
 namespace
@@ -54,7 +116,6 @@ const cvar_t tunableStandIns[] = {
     #define QVR_TUNABLE(name, def) {#name, def, CVAR_NONE, tunableValue(def), def},
     #include "vr_tunables.inc"
     #undef QVR_TUNABLE
-    {nullptr, nullptr, CVAR_NONE, 0.f, nullptr},
 };
 
 // The generated area headers (tunables/, gen_tunable_areas.py) give each constant vr_tunables.inc's default.
@@ -77,14 +138,8 @@ constexpr bool sameText(const char* a, const char* b)
 
 const cvar_t* tunableFind(const char* name)
 {
-    for (const cvar_t& var : tunableStandIns)
-    {
-        if (var.name && !q_strcasecmp(var.name, name))
-        {
-            return &var;
-        }
-    }
-    return nullptr;
+    const int id = tunableNamed(name);
+    return id >= 0 ? &tunableStandIns[id] : nullptr;
 }
 
 void tunablesInit()
@@ -569,14 +624,7 @@ cvar_t* settingByName(const char* name)
 
 int tunableIndex(const char* name)
 {
-    for (int id = 0; id < tunableCount; id++)
-    {
-        if (!q_strcasecmp(tunables[id].name, name))
-        {
-            return id;
-        }
-    }
-    return -1;
+    return tunableNamed(name);
 }
 
 const char* tunableDefault(int id)

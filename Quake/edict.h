@@ -28,6 +28,13 @@ typedef struct edict_s
 
 	int		num_leafs;
 	int		leafnums[MAX_ENT_LEAFS];
+	// QVR BEGIN (fightsync): what those leafs, and its last water check, were found for: asked again for the same
+	// place they are the same, the world's BSP being the map's own from its load to its end (the edicts go with it)
+	qboolean	leafsknown;		/* leafnums are leafmins' and leafmaxs' (SV_LinkEdictRun) */
+	vec3_t		leafmins, leafmaxs;
+	int			watercontents;	/* the BSP's at waterorg (VR_EntityContents: a current's as water); 0: not asked yet (none is 0) */
+	vec3_t		waterorg;
+	// QVR END
 
 	entity_state_t	baseline;
 	unsigned char	alpha;			/* johnfitz -- hack to support alpha since it's not part of entvars_t */

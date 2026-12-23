@@ -600,6 +600,35 @@ void predictWaterEntry(edict_t* ent)
 
 namespace
 {
+// The BSP's `contents` at `p` as they are now: the floods in, a teleporter's water out.
+[[nodiscard]] int liquidNow(const float* p, int contents)
+{
+    return VR_LiquidContents(sv.worldmodel, p, contents);
+}
+} // namespace
+
+// SV_CheckWaterTransition (sv_phys.c): SV_PointContents at the entity's origin, the BSP asked again only when it moved.
+// Every monster and thing that moves by itself asks every tick, and most stand where they stood (ad_tears' fight: 557
+// of 621 a tick; fightsync, 2026-12-23). The BSP's contents are the map's own from its load to its end; the carved
+// world and the liquid brushes, which do change, are asked every time.
+extern "C" int VR_EntityContents(edict_t* ent)
+{
+    int now = 0;
+    if (VR_GeomodPointContents(ent->v.origin, &now))
+    {
+        return now;
+    }
+    if (!ent->watercontents || !VectorCompare(ent->v.origin, ent->waterorg))
+    {
+        now                = SV_TruePointContents(ent->v.origin);
+        ent->watercontents = worldtrace::isLiquid(now) ? worldtrace::liquidKind(now) : now; // (a current: water)
+        VectorCopy(ent->v.origin, ent->waterorg);
+    }
+    return liquidNow(ent->v.origin, ent->watercontents);
+}
+
+namespace
+{
 
 // The world's leaves along a segment, front to back (liquidEntry): the first place where it goes from
 // the open into a liquid, or out of one into the open.
@@ -625,7 +654,7 @@ void walkLeaves(LiquidWalk& w, int num, double f1, double f2)
         {
             c                     = worldtrace::liquidKind(c); // (a current: water, as SV_PointContents)
             const glm::vec3 point = w.from + w.delta * ((f1 + f2) * 0.5);
-            c                     = VR_LiquidContents(sv.worldmodel, &point.x, c);
+            c                     = liquidNow(&point.x, c);
         }
         if ((worldtrace::isLiquid(c) && w.last == CONTENTS_EMPTY) || (c == CONTENTS_EMPTY && worldtrace::isLiquid(w.last)))
         {

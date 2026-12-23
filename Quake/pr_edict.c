@@ -2485,6 +2485,16 @@ qboolean PR_LoadProgs (const char *filename, qboolean fatal)
 	// properly aligned
 	qcvm->edict_size += sizeof(void *) - 1;
 	qcvm->edict_size &= ~(sizeof(void *) - 1);
+	// QVR BEGIN: PR_EdictOfOffset's numbers. With 2^bits >= edict_size, ceil(2^(31 + bits) / edict_size) is over the true ratio by
+	// less than 2^bits / edict_size of its last place, too little to reach the next edict for an offset under 2^31.
+	{
+		int bits = 0;
+		while ((1 << bits) < qcvm->edict_size)
+			bits++;
+		qcvm->edict_size_shift = 31 + bits;
+		qcvm->edict_size_mul = (((uint64_t)1 << qcvm->edict_size_shift) + qcvm->edict_size - 1) / qcvm->edict_size;
+	}
+	// QVR END
 
 	PR_InitHashTables ();
 	PR_InitBuiltins ();
@@ -2564,7 +2574,9 @@ int NUM_FOR_EDICT(edict_t *e)
 	int		b;
 
 	b = (byte *)e - (byte *)qcvm->edicts;
-	b = b / qcvm->edict_size;
+	// QVR BEGIN: without a division (was b / qcvm->edict_size)
+	b = b < 0 ? -1 : PR_EdictOfOffset (qcvm, b);
+	// QVR END
 
 	if (b < 0 || b >= qcvm->num_edicts)
 		Host_Error ("NUM_FOR_EDICT: bad pointer");

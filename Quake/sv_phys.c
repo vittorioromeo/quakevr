@@ -1305,7 +1305,7 @@ void SV_CheckWaterTransition (edict_t *ent)
 {
 	int		cont;
 
-	cont = SV_PointContents (ent->v.origin);
+	cont = VR_EntityContents (ent); // QVR: was SV_PointContents (ent->v.origin): the BSP not walked again while it stays put
 
 	if (!ent->v.watertype)
 	{	// just spawned here

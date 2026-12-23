@@ -126,8 +126,12 @@ void                      useFile(const char* file); // a test's own file (null:
 // The map's load (VR_NewMap's prewarm): the file, the rain map begun; after the light grid, its light.
 void prepare();
 void prepareLight();
-// Once a host frame: the rain map's changes, the sounds.
+// Once a host frame: the rain map's changes.
 void frame(const WorldStep& step);
+// ... and its sounds, once the screen is drawn (VR_WeatherSounds). They read and set the sound channels, so the sound
+// mix on the pool must be done first: asked in frame(), while the screen is made, the main thread waited for that mix,
+// just posted (S_MixKick), at every look: 2.2 ms a frame in ad_tears on a Quest 3 (fightsync, 2026-12-23).
+void soundFrame();
 void frame(const SeatStep& own); // each player's: the roof over them
 // Each view, before its world is drawn: the wet look's numbers bound (uniform block 6, the rain map's unit); the gate
 // the shader reads (the frame data's ambient light's w): 0 without it.

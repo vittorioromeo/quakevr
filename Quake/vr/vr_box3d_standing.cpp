@@ -1312,11 +1312,12 @@ extern "C" int VR_DragPasses(edict_t* mover, edict_t* touch)
     {
         return 0;
     }
-    const int num = NUM_FOR_EDICT(mover), g = NUM_FOR_EDICT(touch);
+    const int num = NUM_FOR_EDICT(mover);
     if (num < 1 || num > svs.maxclients)
     {
-        return 0;
+        return 0; // (a monster's or a prop's move: nearly every ask)
     }
+    const int g = NUM_FOR_EDICT(touch);
     if (dragsProp(num, g))
     {
         return 1;
