@@ -1,4 +1,5 @@
 #include "q_types.h"
+#include "q_entity_effects.h"
 #include <stddef.h>
 // vr_edictindex.cpp -- the server's edicts indexed by classname and by the bits of a few flag fields, kept exact as
 // they change, so that find() on .classname and findflags() on those fields step straight to the next match instead of
@@ -98,6 +99,8 @@ constexpr WatchedFloat watchedFloats[] = {
     {"vr_rigseq", 1, true, true}, // the Rig Studio sequences QuakeC asks for (a string; vr_rigseq.cpp serverFrame)
     {"vr_climb_ladder", 1, true}, // the ladders' volumes: every handhold search asks for them (vr_climb.cpp)
     {"handtouch", 1, true, true}, // what a hand's touch does something to: each flatscreen player's button search
+    {"effects", EF_MUZZLEFLASH}, // the flashes, a tick long: SV_CleanupEnts (the engine's own stores report themselves)
+    {"vr_rigid", 1, true},       // the rigid props: Box3D's hulls made ahead (prebuildPropHulls; the engine's as well)
 };
 constexpr int maxFloats = static_cast<int>(sizeof(watchedFloats) / sizeof(watchedFloats[0]));
 using Mask              = za::U32; // a pending mask: bit 0 for .classname, 2 << i for watchedFloats[i], physMask
@@ -131,6 +134,7 @@ constexpr int           velocityFields[] = {static_cast<int>(offsetof(entvars_t,
                                             static_cast<int>(offsetof(entvars_t, velocity) / 4) + 1,
                                             static_cast<int>(offsetof(entvars_t, velocity) / 4) + 2};
 constexpr int           flagsField       = static_cast<int>(offsetof(entvars_t, flags) / 4);
+constexpr int           effectsField     = static_cast<int>(offsetof(entvars_t, effects) / 4);
 constexpr Mask          allFields        = 0xffffffffu; // an edict's pending mask: every watched field
 
 // A classname's text looked up without making a za::String of it (a transparent hash).
@@ -1139,11 +1143,13 @@ int nextAwake(int from, int end)
     return e < end ? e : 0;
 }
 
-int nextFlagged(int from, int bits)
+namespace
 {
-    constexpr int flagsField = static_cast<int>(offsetof(entvars_t, flags) / 4);
+// nextFlagged and nextEffect: any of `bits` in the float `field`.
+[[nodiscard]] int nextWithBits(int from, int field, int bits)
+{
     // (another VM current: the walk, the index left as it is)
-    const int found = qcvm == &sv.qcvm ? VR_EdictIndex_FindFlags(from, flagsField, bits) : -1;
+    const int found = qcvm == &sv.qcvm ? VR_EdictIndex_FindFlags(from, field, bits) : -1;
     if (found >= 0)
     {
         return found;
@@ -1151,12 +1157,29 @@ int nextFlagged(int from, int bits)
     for (int e = from + 1; e < qcvm->num_edicts; e++)
     {
         const edict_t* ed = EDICT_NUM(e);
-        if (!ed->free && (static_cast<int>(ed->v.flags) & bits))
+        if (!ed->free && (static_cast<int>(fieldFloat(ed, field)) & bits))
         {
             return e;
         }
     }
     return 0;
+}
+} // namespace
+
+int nextFlagged(int from, int bits)
+{
+    return nextWithBits(from, flagsField, bits);
+}
+
+int nextEffect(int from, int bits)
+{
+    return nextWithBits(from, effectsField, bits);
+}
+
+void setEffects(edict_t* ed, int effects)
+{
+    ed->v.effects = static_cast<float>(effects);
+    fieldStored(ed, effectsField);
 }
 
 void flaggedOrKept(int from, int bits, const za::Vector<int>& kept, za::Vector<int>& out)
@@ -1261,3 +1284,14 @@ void fieldStored(edict_t* ed, int field)
 }
 
 } // namespace qvr::edictindex
+
+// SV_CleanupEnts (sv_main.c): the muzzle flashes of the tick just sent, gone. Every edict was visited for it, each on
+// another page: 5,300 a tick in ad_tears for a flash every ten (fightsync, 2026-12-23).
+extern "C" void VR_ClearMuzzleFlashes(void)
+{
+    for (int e = qvr::edictindex::nextEffect(0, EF_MUZZLEFLASH); e > 0; e = qvr::edictindex::nextEffect(e, EF_MUZZLEFLASH))
+    {
+        edict_t* ed = EDICT_NUM(e);
+        qvr::edictindex::setEffects(ed, static_cast<int>(ed->v.effects) & ~EF_MUZZLEFLASH);
+    }
+}

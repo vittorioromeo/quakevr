@@ -100,6 +100,7 @@ extern "C"
     void VR_EdictIndex_PhysicsVisited(int e);
     void VR_EdictIndex_Thinks(edict_t* ed);
     void VR_EdictIndex_FieldStored(edict_t* ed, int field);
+    void VR_ClearMuzzleFlashes(void);      // SV_CleanupEnts
     void VR_EdictIndex_PhysicsCheck(void); // vr_edictindex_physcheck: the sleeping edicts checked (SV_Physics's start)
     // SV_Physics's start (questopt5-5): the MOVETYPE_NONE edicts asleep until their think (.nextthink, .nextthink2) can
     // fall due woken for this frame (sv_perf_off 256: no such sleep).

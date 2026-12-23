@@ -40,6 +40,7 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
+#include "vr_edictindex.hpp"
 #include "vr_monsterdata.hpp"
 #include "vr_shared_world.hpp"
 #include "vr_trace_server.hpp"
@@ -1318,12 +1319,15 @@ void prebuildPropHulls(const za::Vector<za::U8>& carried)
     {
         return;
     }
-    // (only an edict with a model can have one: the edict index's, as syncEntities)
-    const bool walk = VR_EdictIndex_NextModel(0) < 0;
-    for (int num = walk ? svs.maxclients + 1 : VR_EdictIndex_NextModel(svs.maxclients); num > 0 && num < qcvm->num_edicts;
-         num = walk ? num + 1 : VR_EdictIndex_NextModel(num))
+    const int rigid = fields().vr_rigid;
+    if (rigid < 0)
     {
-        // (what the slot says before the entity is read: a cache miss each, for most of a big map's)
+        return;
+    }
+    // (the edict index's rigid ones: 7 of the 1,123 without a body in ad_tears' fight, fightsync 2026-12-23)
+    for (int num = edictindex::nextNonzero(svs.maxclients, rigid); num > 0; num = edictindex::nextNonzero(num, rigid))
+    {
+        // (what the slot says before the entity is read)
         if ((num < static_cast<int>(world->slots.size()) && world->slots[num].kind != Kind::None) ||
             (num < static_cast<int>(carried.size()) && carried[num]))
         {
@@ -1331,7 +1335,7 @@ void prebuildPropHulls(const za::Vector<za::U8>& carried)
         }
         edict_t*  ent      = EDICT_NUM(num);
         const int movetype = static_cast<int>(ent->v.movetype);
-        if (ent->free || (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE) || !isRigid(ent))
+        if (movetype != MOVETYPE_TOSS && movetype != MOVETYPE_BOUNCE)
         {
             continue;
         }

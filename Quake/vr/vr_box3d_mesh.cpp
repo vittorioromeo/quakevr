@@ -574,6 +574,54 @@ void settleMesh()
     made.mesh     = worldMesh(map, m2u, made.stats);
     return addMesh(ZA_MOVE(made), map).mesh;
 }
+namespace
+{
+// The part of a line inside every half space: base + dir * from .. to (empty: from > to).
+struct LineSpan
+{
+    glm::dvec3 base{0.0};
+    double     from{-1e300}, to{1e300};
+};
+
+// corners' test (0.01 out at most) for a whole line, looser by far more than its points' rounding (0.02 at the least
+// determinant it takes, on a map's scale): no corner it would find lies outside.
+constexpr double cornerSlack = 0.01 + 0.05;
+
+// The line planes `i` and `j` meet in; `dir`: their normals' cross product.
+[[nodiscard]] LineSpan clippedLine(const za::Vector<HalfSpace>& planes, za::SizeT i, za::SizeT j, const glm::dvec3& dir)
+{
+    LineSpan s;
+    s.base = (glm::cross(planes[j].n, dir) * planes[i].d + glm::cross(dir, planes[i].n) * planes[j].d) / glm::dot(dir, dir);
+    for (const HalfSpace& h : planes)
+    {
+        const double along = glm::dot(dir, h.n);
+        const double room  = h.d + cornerSlack - glm::dot(h.n, s.base);
+        if (along > 1e-9)
+        {
+            s.to = za::min(s.to, room / along);
+        }
+        else if (along < -1e-9)
+        {
+            s.from = za::max(s.from, room / along);
+        }
+        else if (room < 0.0)
+        {
+            s.to   = -1e300; // (parallel to it, outside)
+            s.from = 1e300;
+        }
+        if (s.from > s.to)
+        {
+            break;
+        }
+    }
+    return s;
+}
+} // namespace
+
+// The convex piece's corners: where three planes meet inside all the others. Each two planes' line is clipped by all of
+// them first (fightsync, 2026-12-23): most miss the piece, and the rest meet it in two points, so few third planes are
+// left to try. Every third plane was tried for every two: a brush entity of many planes switched on in ad_tears' fight
+// stood the Quest still for 0.49 s. The points and their order are the same.
 [[nodiscard]] za::Vector<b3Vec3> corners(const za::Vector<HalfSpace>& planes, float m2u)
 {
     za::Vector<glm::dvec3> points;
@@ -587,10 +635,24 @@ void settleMesh()
             {
                 continue;
             }
+            LineSpan span;
+            if (glm::dot(ij, ij) > 1e-6) // (nearly parallel: their line isn't known well enough to clip)
+            {
+                span = clippedLine(planes, i, j, ij);
+                if (span.from > span.to)
+                {
+                    continue;
+                }
+            }
             for (za::SizeT k = j + 1; k < count; k++)
             {
                 const double det = glm::dot(ij, planes[k].n);
                 if (za::abs(det) < 1e-9)
+                {
+                    continue;
+                }
+                const double at = (planes[k].d - glm::dot(planes[k].n, span.base)) / det;
+                if (at < span.from || at > span.to)
                 {
                     continue;
                 }

@@ -1984,16 +1984,13 @@ extern "C" void VR_HoldBroadcast(client_t* client)
 extern "C" void VR_HoldFlashes(client_t* client)
 {
     HeldBroadcast& h = heldBroadcast.get(static_cast<int>(client - svs.clients));
-    progs::forEachEdict(1,
-                        [&](edict_t* e)
+    for (int i = qvr::edictindex::nextEffect(0, EF_MUZZLEFLASH); i > 0; i = qvr::edictindex::nextEffect(i, EF_MUZZLEFLASH))
     {
-        const int i = NUM_FOR_EDICT(e);
-        if ((static_cast<int>(e->v.effects) & EF_MUZZLEFLASH) != 0 &&
-            za::find(h.flashes.begin(), h.flashes.end(), i) == h.flashes.end())
+        if (za::find(h.flashes.begin(), h.flashes.end(), i) == h.flashes.end())
         {
             h.flashes.pushBack(i);
         }
-    });
+    }
 }
 
 extern "C" void VR_HeldFlashes(client_t* client, int on)
@@ -2011,13 +2008,13 @@ extern "C" void VR_HeldFlashes(client_t* client, int on)
         });
         for (const int i : flashes)
         {
-            EDICT_NUM(i)->v.effects = static_cast<float>(static_cast<int>(EDICT_NUM(i)->v.effects) | EF_MUZZLEFLASH);
+            qvr::edictindex::setEffects(EDICT_NUM(i), static_cast<int>(EDICT_NUM(i)->v.effects) | EF_MUZZLEFLASH);
         }
         return;
     }
     for (const int i : flashes)
     {
-        EDICT_NUM(i)->v.effects = static_cast<float>(static_cast<int>(EDICT_NUM(i)->v.effects) & ~EF_MUZZLEFLASH);
+        qvr::edictindex::setEffects(EDICT_NUM(i), static_cast<int>(EDICT_NUM(i)->v.effects) & ~EF_MUZZLEFLASH);
     }
     flashes.clear();
 }
