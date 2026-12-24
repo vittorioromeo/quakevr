@@ -122,6 +122,10 @@ namespace qvr::held
 {
 void fistContactTest_f();
 }
+namespace qvr::grip
+{
+void scanPlace_f();
+}
 
 namespace qvr::gameplaypresets
 {
@@ -252,6 +256,7 @@ extern "C" void VR_ServerInit()
     Cmd_AddCommand("vr_test_handcontact", physics::testHandContact_f);
     Cmd_AddCommand("vr_agrunt_grab_bench", physics::grabBench_f);
     Cmd_AddCommand("vr_fistcontact_test", held::fistContactTest_f);
+    Cmd_AddCommand("vr_gripscan", grip::scanPlace_f);
     hitmodel::registerDiagCommands();
     mem::registerDiagCommands();
     anchor::registerCommands();

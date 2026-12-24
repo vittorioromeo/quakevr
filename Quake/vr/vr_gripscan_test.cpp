@@ -1,0 +1,258 @@
+// vr_gripscan: the things of the grip scan (Misc/quakevr/carry/grip_scan_test.py; ROUND29 "gripmodel"): anything a hand
+// can hold, made and put at a hand at random, the way a hand reaches for it: a random point of its drawn surface at the
+// closing fingers, turned any way with that point's side to the palm. The test then closes the hand and reads what is
+// drawn (vr_grip_contacts).
+
+#include "q_types.h"
+#include <glm/vec3.hpp>
+#include <glm/mat3x3.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/quaternion.hpp>
+#include "q_limits.h"
+#include "cmd.h"
+#include "progs.h"
+#include "server.h"
+#include "console.h"
+#include "gl_model.h"
+#include "world.h"
+#include "vr_api_progs.h"
+#include "vr_box3d.hpp"
+#include "vr_geom.hpp"
+#include "vr_grip.hpp"
+#include "vr_held.hpp"
+#include "vr_limbmodel.hpp"
+#include "vr_progs.hpp"
+#include "vr_shared_world.hpp"
+#include "vr_units.hpp"
+#include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strchr.hpp"
+#include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strcpy.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/String/String.hpp"
+
+using namespace qvr;
+
+namespace
+{
+
+struct GripScan
+{
+    za::String            spec; // the thing asked for
+    int                   num{0};
+    double                made{0.0};
+    za::U32               seed{1};
+    za::Vector<glm::vec3> tris;
+};
+seat::SharedWorld<GripScan, seat::Replication::Authoritative> gripScan{"grip scan"};
+
+float unit()
+{
+    za::U32& seed = gripScan.get().seed;
+    seed          = seed * 1664525u + 1013904223u;
+    return static_cast<float>(seed >> 8) / 16777216.f;
+}
+
+glm::vec3 direction()
+{
+    for (;;)
+    {
+        const glm::vec3 v{unit() * 2.f - 1.f, unit() * 2.f - 1.f, unit() * 2.f - 1.f};
+        const float     l = glm::dot(v, v);
+        if (l > 1e-4f && l <= 1.f)
+        {
+            return v / za::sqrt(l);
+        }
+    }
+}
+
+// The newest entity with `model` (the game's throw functions don't say what they made).
+edict_t* newest(const char* model)
+{
+    for (int i = qcvm->num_edicts - 1; i > 0; i--)
+    {
+        edict_t* e = EDICT_NUM(i);
+        if (!e->free && e->v.model && !ZA_STRCMP(PR_GetString(e->v.model), model))
+        {
+            return e;
+        }
+    }
+    return nullptr;
+}
+
+// "gib:<model>" (a gib or a head, any alias model: the game's ThrowGib), "limb:<monster's model>" (one of its limbs, by
+// the seed: VR_Limb_Throw), "debris:<model>" (a rock, a brick, dynamite), else a classname (its spawn function).
+edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now)
+{
+    const char* const colon = ZA_STRCHR(spec, ':');
+    if (!colon)
+    {
+        return box3d::spawnClass(spec, at, glm::vec3{0.f});
+    }
+    const char* const what = colon + 1;
+    if (!ZA_STRNCMP(spec, "debris:", 7))
+    {
+        return box3d::spawnClass("vr_debris_piece", at, glm::vec3{0.f}, what);
+    }
+    const bool   limb = !ZA_STRNCMP(spec, "limb:", 5);
+    const func_t fn   = progs::findFunction(limb ? "VR_Limb_Throw" : "ThrowGib");
+    const char*  name = what;
+    int          bone = 0;
+    if (limb)
+    {
+        int bones[32], n = 0;
+        for (int b = 0; b < 32; b++)
+        {
+            if (limbmodel::available(what, b))
+            {
+                bones[n++] = b;
+            }
+        }
+        if (n == 0)
+        {
+            Con_Printf("gripscan: %s has no limbs\n", what);
+            return nullptr;
+        }
+        bone = bones[static_cast<int>(unit() * static_cast<float>(n)) % n];
+        name = limbmodel::keptName(what, bone, 0);
+    }
+    if (!fn || !name)
+    {
+        return nullptr;
+    }
+    pr_global_struct->time = static_cast<float>(now);
+    pr_global_struct->self = EDICT_TO_PROG(player);
+    G_INT(OFS_PARM0)       = EDICT_TO_PROG(player);
+    if (limb)
+    {
+        G_INT(OFS_PARM1)   = PR_SetEngineString(name);
+        G_FLOAT(OFS_PARM2) = static_cast<float>(bone);
+        geom::store(at, G_VECTOR(OFS_PARM3));
+        for (const int parm : {OFS_PARM4, OFS_PARM5, OFS_PARM6})
+        {
+            geom::store(glm::vec3{0.f}, G_VECTOR(parm));
+        }
+    }
+    else
+    {
+        // (as the game's own code calls it: self, then its parameters)
+        char*     copy = nullptr;
+        const int str  = PR_AllocString(static_cast<int>(ZA_STRLEN(name)) + 1, &copy);
+        ZA_STRCPY(copy, name);      // NOLINT(clang-analyzer-security.insecureAPI.strcpy): allocated strlen + 1
+        VR_LatePrecacheModel(copy); // (kept: the precache's name)
+        G_INT(OFS_PARM0)   = str;
+        G_FLOAT(OFS_PARM1) = -10.f;
+    }
+    PR_ExecuteProgram(fn);
+    return newest(name);
+}
+
+} // namespace
+
+// vr_gripscan <thing> main|off <seed>: the thing (make's; the one made before while it lasts) at that hand.
+void qvr::grip::scanPlace_f()
+{
+    if (!sv.active || Cmd_Argc() < 4)
+    {
+        Con_Printf("usage: vr_gripscan <classname | gib:model | debris:model | limb:monster model> main|off <seed>\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    edict_t* const        player = progs::placementPlayer(Cmd_LocalSeat());
+    if (!player)
+    {
+        return;
+    }
+    GripScan&  s    = gripScan.get();
+    const int  hand = !ZA_STRCMP(Cmd_Argv(2), "main") ? 1 : 0;
+    const bool limb = !ZA_STRNCMP(Cmd_Argv(1), "limb:", 5);
+    s.seed          = static_cast<za::U32>(Q_atoi(Cmd_Argv(3))) * 2654435761u + 7u;
+    for (int i = 0; i < 4; i++)
+    {
+        (void)unit();
+    }
+    const double now = qcvm->time;
+    edict_t*     e   = s.num > 0 && s.num < qcvm->num_edicts ? EDICT_NUM(s.num) : nullptr;
+    // (made again for each limb, before a gib fades, and once a weapon or armour is taken for good)
+    if (!e || e->free || limb || !*PR_GetString(e->v.model) || s.spec != Cmd_Argv(1) || now > s.made + 6.0)
+    {
+        if (e && !e->free && s.num > svs.maxclients)
+        {
+            ED_Free(e);
+        }
+        s.num                 = 0;
+        s.spec                = Cmd_Argv(1);
+        s.made                = now;
+        const glm::vec3 ahead = geom::vec(player->v.origin) + glm::vec3{0.f, 0.f, 60.f};
+        e                     = make(player, Cmd_Argv(1), ahead, now);
+        if (!e || e->free)
+        {
+            Con_Printf("gripscan: can't make %s: FAIL\n", Cmd_Argv(1));
+            return;
+        }
+        s.num = NUM_FOR_EDICT(e);
+    }
+    if (!held::drawnVertices(e, s.tris) || s.tris.size() < 3)
+    {
+        Con_Printf("gripscan: %s has no drawn triangles: FAIL\n", Cmd_Argv(1));
+        return;
+    }
+
+    // A point of its surface, each part of it as likely as it is large, and the way out of the thing there.
+    glm::vec3  mid{0.f};
+    float      area   = 0.f;
+    const auto areaOf = [&](za::SizeT i)
+    { return glm::length(glm::cross(s.tris[i + 1] - s.tris[i], s.tris[i + 2] - s.tris[i])); };
+    for (za::SizeT i = 0; i + 2 < s.tris.size(); i += 3)
+    {
+        const float a = areaOf(i);
+        area += a;
+        mid += (s.tris[i] + s.tris[i + 1] + s.tris[i + 2]) * (a / 3.f);
+    }
+    mid /= area;
+    float     left = unit() * area;
+    za::SizeT t    = 0;
+    for (; t + 5 < s.tris.size() && left > areaOf(t); t += 3)
+    {
+        left -= areaOf(t);
+    }
+    float u = unit(), v = unit();
+    if (u + v > 1.f)
+    {
+        u = 1.f - u;
+        v = 1.f - v;
+    }
+    const glm::vec3 a = s.tris[t], b = s.tris[t + 1], c = s.tris[t + 2];
+    const glm::vec3 p = a + (b - a) * u + (c - a) * v;
+    glm::vec3       n = glm::cross(b - a, c - a);
+    n                 = glm::length(n) > 1e-6f ? glm::normalize(n) : direction();
+    n                 = glm::dot(n, p - mid) < 0.f ? -n : n;
+
+    // Turned so that the point's side is to the palm, up to 45 degrees or so off it, and any way round; the point where
+    // the fingers close, up to 1.5 cm off.
+    const glm::vec3 handAngles = progs::fieldVec(player, progs::handFields(hand).rot);
+    const glm::mat3 axes       = held::axesFromAngles(&handAngles[0], true);
+    const auto      frame      = handFrameOf(player, hand, hand == 0);
+    const glm::vec3 to         = axes * glm::normalize(-glm::normalize(frame.palmNormal) + direction() * 0.7f);
+    const glm::vec3 side       = glm::normalize(glm::cross(to, direction()));
+    const glm::vec3 nSide      = glm::normalize(glm::cross(n, direction()));
+    const glm::mat3 from{n, nSide, glm::cross(n, nSide)};
+    const glm::mat3 onto{to, side, glm::cross(to, side)};
+    const glm::mat3 rot   = onto * glm::transpose(from);
+    const float     cm    = 0.01f * units::metresToUnits();
+    const glm::vec3 at    = progs::fieldVec(player, progs::handFields(hand).pos) + axes * frame.channelPoint +
+                            direction() * (unit() * 1.5f * cm);
+    const int       index = static_cast<int>(e->v.modelindex);
+    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    held::anglesFromAxes(rot, e->v.angles, model && model->type == mod_brush);
+    geom::store(at - rot * p, e->v.origin);
+    VectorCopy(vec3_origin, e->v.velocity);
+    VectorCopy(vec3_origin, e->v.avelocity);
+    progs::setFieldVec(e, progs::fields().vr_spin, glm::vec3{0.f});
+    SV_LinkEdict(e, false);
+    Con_Printf("gripscan: %d %s at the %s hand\n", s.num, PR_GetString(e->v.model), hand ? "main" : "off");
+}

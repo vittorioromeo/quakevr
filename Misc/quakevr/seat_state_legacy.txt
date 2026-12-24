@@ -2372,6 +2372,8 @@ Quake/vr/vr_grasssound.cpp|@r_refdef 4
 Quake/vr/vr_grip.cpp|@sv 2
 Quake/vr/vr_grip_client.cpp|@seat::current 1
 Quake/vr/vr_gripfit.cpp|@sv 9
+Quake/vr/vr_gripscan_test.cpp|@qcvm 3
+Quake/vr/vr_gripscan_test.cpp|@sv 2
 Quake/vr/vr_gunfx.cpp|@cl 28
 Quake/vr/vr_gunfx.cpp|@cl_entities 1
 Quake/vr/vr_gunfx.cpp|@r_refdef 4

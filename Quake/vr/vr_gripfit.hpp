@@ -37,6 +37,11 @@ namespace qvr::handrig
 struct Pose;
 }
 
+namespace qvr::grasp
+{
+struct Shape;
+}
+
 namespace qvr::gripfit
 {
 
@@ -92,6 +97,26 @@ bool fit(int                          num,
          const glm::vec3&             hi,
          const za::Vector<glm::vec3>* drawn,
          glm::vec3&                   move);
+
+// Server side, at a grab, before the fit above: the thing brought to the hand by its drawn surface (ROUND29
+// "gripmodel"). A thing at `pos`, turned `rot` in the hand's frame, its drawn triangles `drawn` (its own axes, three
+// corners each; any list of them: a jointed one's as posed now) and the way the palm faces, `palmNormal`: its surface
+// over the palm's skin is laid on it, from short of it or from in it; moved across the palm (at most `acrossMost` cm)
+// and turned (at most `turnMost` degrees) the least that gives the palm and the open fingers something to lie on; off
+// the palm by what a finger that can't open any further would be in it. `rot`, `pos`: where it goes. False: nothing of
+// it over the palm within reach (vr_grip_seat_reach), or the hand is not known: left as they were.
+bool seat(int                          hand,
+          int                          player,
+          const glm::vec3&             palmNormal,
+          const za::Vector<glm::vec3>& drawn,
+          float                        acrossMost,
+          float                        turnMost,
+          glm::mat3&                   rot,
+          glm::vec3&                   pos);
+
+// Client side: whether the open palm's skin, as placed, lies on `shape` at `inRig` (the hand's rig space; `cm` in its
+// units): seat's work, which the hand's own fit then leaves alone.
+[[nodiscard]] bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm);
 
 // vr_grip_fit_last: the last fit, then its inputs fitted again 1000 times as the worst case (every point sunk in every
 // hull), timed.

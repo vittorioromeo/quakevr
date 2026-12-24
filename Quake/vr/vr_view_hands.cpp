@@ -286,8 +286,8 @@ namespace
     return a.palmLimit != b.palmLimit || a.palmTurnLimit != b.palmTurnLimit || a.overlap != b.overlap ||
            a.thenar != b.thenar || a.thumbTop != b.thumbTop || a.thumbOutside != b.thumbOutside ||
            a.thumbSink != b.thumbSink || a.thumbWide != b.thumbWide || a.thumbAround != b.thumbAround ||
-           a.thumbAlong != b.thumbAlong || a.searchPlace != b.searchPlace || a.fixedPalm != b.fixedPalm ||
-           a.palmMove != b.palmMove || a.palmTurnMove != b.palmTurnMove;
+           a.thumbAlong != b.thumbAlong || a.searchPlace != b.searchPlace || a.laid != b.laid ||
+           a.fixedPalm != b.fixedPalm || a.palmMove != b.palmMove || a.palmTurnMove != b.palmTurnMove;
 }
 
 // reloadstudio3: a grip `g` found afresh at rest for a prop held where `inRig` is (Grasp::restGrips), or null.
@@ -562,6 +562,24 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
 
     // The settings changed: solved again.
     grasp::Settings settings = graspSettings(held, rigUnit);
+    // A thing laid on the palm as it was taken (the server's: gripfit::seat) stays there: only the fingers close. The
+    // palm moved or turned again took it off by a centimetre or more (ROUND29 "gripmodel").
+    if (!held.weapon && !held.cup && !held.manual && !held.canonical && rigUnit > 0.f && held::heldEntity(hand) > 0)
+    {
+        if (rh.laidModel != held.ent->model || rh.laidFrame != frame || !samePlace(inRig, rh.laidInRig))
+        {
+            rh.laidModel = held.ent->model;
+            rh.laidFrame = frame;
+            rh.laidInRig = inRig;
+            rh.laid      = gripfit::palmLaid(*shape, inRig, 0.01f * units::metresToUnits() / rigUnit);
+        }
+        if (rh.laid)
+        {
+            settings.laid          = true;
+            settings.palmLimit     = 0.f;
+            settings.palmTurnLimit = 0.f;
+        }
+    }
     if (held.canonical && held.offset)
     {
         // The palm fitted without the tuning offset (solved again when that place or the settings change), kept as the

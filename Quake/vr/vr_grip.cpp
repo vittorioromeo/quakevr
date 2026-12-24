@@ -22,6 +22,7 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_reload.hpp"
 #include "tunables/vr_tunables_reload.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_gripfit.hpp"
 #include "vr_held.hpp"
@@ -581,6 +582,22 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
     }
 }
 
+// Laid in the hand by what is drawn of it (gripfit::seat); what that can't place, moved out of the hand (fitPlace).
+void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, Place& p)
+{
+    // (by its handle: it stays in the fist's channel, and its hull, wide round its head, says nothing of the handle)
+    const bool  handle = settingsOf(h.prop.slot, h.left).mode == Mode::Handle;
+    const float across = handle ? 3.f : 4.5f; // cm
+    if (gripfit::seat(hand, player ? NUM_FOR_EDICT(player) : 0, h.frame.palmNormal, h.prop.vertices, across, turnMost, p.rot, p.pos))
+    {
+        return;
+    }
+    if (!handle)
+    {
+        fitPlace(num, player, hand, h, p);
+    }
+}
+
 } // namespace
 
 glm::vec3 serverTake(edict_t*         e,
@@ -641,7 +658,10 @@ glm::vec3 serverTake(edict_t*         e,
     {
         h.taken = tornPlace(h.prop, h.frame, h.taken);
     }
-    if (fit && !caught && !flat && freeGrip(h.prop))
+    // (a big thing too: held by the part the hand is at, not by where its box lets the fist)
+    const bool big = vr_grip_seat_reach.value > 0.f && settingsOf(h.prop.slot, left).mode == Mode::WhereTaken &&
+                     !torn && props::value(h.prop.slot, props::Key::FingerManual) < 0.5f;
+    if (fit && !caught && !flat && (big || freeGrip(h.prop)))
     {
         const int pos = progs::handFields(hand).pos;
         if (player && pos >= 0 && !torn)
@@ -666,10 +686,18 @@ glm::vec3 serverTake(edict_t*         e,
     }
     // The grip fit (vr_gripfit.hpp): the hand's spheres into the prop's frame where it is now placed in the hand; moved
     // out of the hand if they sink in too deep, and kept so (placeNow adds it again when its settings change).
-    if (fit && fits && !torn)
+    if (fit && (fits || (h.kept && !byHandle)) && !torn)
     {
         const auto initial = h.now.pos;
-        fitPlace(num, player, hand, h, h.now);
+        if (byHandle)
+            fitPlace(num, player, hand, h, h.now);
+        else
+        {
+            // (turned at most as the hand's own fit turned the palm to it; a place of its settings, not at all)
+            const glm::mat3 turned = h.now.rot;
+            settle(num, player, hand, h, h.kept ? za::max(vr_hand_fit_palm_turn.value, 0.f) : 0.f, h.now);
+            h.taken.rot = h.now.rot * glm::transpose(turned) * h.taken.rot;
+        }
         if (h.kept)
             h.taken.pos += h.now.pos - initial;
         else
@@ -869,8 +897,7 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
     if (glm::abs(glm::dot(glm::quat_cast(current.rot), glm::quat_cast(recorded))) > glm::cos(glm::radians(8.f) * 0.5f))
         return false;
     current.pos = surfacePlace(h.prop, h.frame, current);
-    if (settingsOf(h.prop.slot, h.left).mode != Mode::Handle)
-        fitPlace(num, player, hand, h, current);
+    settle(num, player, hand, h, za::max(vr_hand_fit_palm_turn.value, 0.f), current);
     return true;
 }
 

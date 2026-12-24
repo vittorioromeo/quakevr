@@ -414,6 +414,7 @@ struct Target
     const Shape::Space* extra{nullptr}; // another thing in the way (the other hand, for a cup), in rig units
     glm::mat4           extraBase{1.f};
     float               allowance{0.f};                   // hand units it may be sunk into, more than the held thing
+    bool                solid{false};                     // Settings::laid: negative inside the held thing
     glm::mat4           rigToReal{1.f}, extraToReal{1.f}; // with the hand turned and moved as the solve has it
 
     // The hand turned by `turn` about the palm's middle, then moved by `move`.
@@ -424,7 +425,21 @@ struct Target
 // allowance), at most `limit` hand units.
 [[nodiscard]] float nearest(const Target& target, const glm::vec3& p, float limit)
 {
-    float d = target.scale * target.space->nearest(glm::vec3{target.rigToReal * glm::vec4{p, 1.f}}, limit / target.scale);
+    const glm::vec3 q{target.rigToReal * glm::vec4{p, 1.f}};
+    float           d;
+    if (target.solid)
+    {
+        // Inside where the nearest point is on a face it is behind (at an edge or a corner a face's side says nothing).
+        constexpr float deep = 3.f; // hand units further in it is still told
+        glm::vec3       at{q}, normal{0.f};
+        d             = target.space->nearest(q, (limit + deep) / target.scale, &at, &normal);
+        const bool in = glm::dot(q - at, normal) * target.space->outward < -0.9f * d;
+        d             = za::fmin((in ? -d : d) * target.scale, limit);
+    }
+    else
+    {
+        d = target.scale * target.space->nearest(q, limit / target.scale);
+    }
     if (target.extra)
     {
         d = za::fmin(d, target.extra->nearest(glm::vec3{target.extraToReal * glm::vec4{p, 1.f}}, limit) + target.allowance);
@@ -551,7 +566,26 @@ void solveFinger(const Context& ctx, int finger, bool settle, const FingerStop* 
         c[0] = c[1] = c[2] = 0.f;
         probe(ctx, finger, c, 0, p);
     }
-    if (!started && !clearFrom(p, 0))
+    if (ctx.target->solid)
+    {
+        // (open against it if in it open: below; how deep, for the thumb's choice)
+        if (!started)
+        {
+            out.sunk = za::fmax(-za::fmin(p.clear[1], za::fmin(p.clear[2], p.clear[3])), 0.f);
+            if (finger == handrig::Thumb)
+            {
+                // (its ball too, which turns with it)
+                handrig::Rigid seg[handrig::jointsPerFinger + 1];
+                handrig::fingerSegments(*ctx.pose, finger, c, seg);
+                for (const Sphere& s : kinematics().thenar)
+                {
+                    const float r = s.r - ctx.overlap;
+                    out.sunk      = za::fmax(out.sunk, r - nearest(*ctx.target, seg[0](s.c), r + searchReach));
+                }
+            }
+        }
+    }
+    else if (!started && !clearFrom(p, 0))
     {
         // Open, the finger is already in it (a gun's frame, where the straight fingers point). Then it closes from
         // the other end: the tightest curl it is clear at, opening from the full fist (a thick grip through the
@@ -725,6 +759,10 @@ void lieAlong(const Context& ctx, float sink, FingerStop& st)
     {
         return 0.3f - 0.2f * s.lying; // lying along it (lieAlong): the less sunk in it, the better
     }
+    if (s.sunk > tolerance)
+    {
+        return -0.5f * s.sunk; // (Settings::laid) in it, open: the less the better
+    }
     const float closure = (s.stop[0] + s.stop[1] + s.stop[2]) / (3.f * maxCurl);
     const float wrap    = (s.stop[1] - s.stop[0] > 0.1f ? 0.5f : 0.f) + (s.stop[2] - s.stop[1] > 0.1f ? 0.5f : 0.f);
     return 0.6f * closure + 0.4f * wrap;
@@ -846,6 +884,7 @@ enum class ThumbStyle
 
 // `tucked`: Outside (tuckedThumbs), the turns whose thumb ends tucked between the palm and what it holds: taken only if
 // no turn's thumb holds it from outside.
+constexpr float sunkMost = 0.8f;  // (Settings::laid) hand units: a thumb deeper in it does not hold it from outside
 constexpr float alongMet = 0.25f; // (ropes13) Along: a thumb resting on the bar valued this much over one off it
 // (ropes12) Around: `wraps` (aroundWraps) values the lifted turns instead: the furthest round the bar wins.
 void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
@@ -864,9 +903,9 @@ void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
     bool outsideMet   = false;
     for (int i = 0; i < thumbTurnCount && outside(style); i++)
     {
-        const bool met = considered(i) && tried[i].met && !tried[i].startsInside && !tucked[i];
-        outsideMet     = outsideMet || met;
-        wrapsOutside   = wrapsOutside || (met && tried[i].lying < 0.f);
+        const bool met = considered(i) && tried[i].met && !tried[i].startsInside && !tucked[i] && tried[i].sunk < sunkMost;
+        outsideMet   = outsideMet || met;
+        wrapsOutside = wrapsOutside || (met && tried[i].lying < 0.f);
     }
     // (ropes12) Around: the lifted turns whose thumb closes from open (onto the bar, or round it free: a thin rope) are
     // taken over the usual ones (a thumb in the bar open, closed from the fist, lies over the fingers: a fist's thumb).
@@ -893,8 +932,8 @@ void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
                              : valued ? wraps[i] / 180.f
                                       : score(st)) -
                             cost;
-        if (!st.startsInside && !(outsideMet && (tucked[i] || !st.met)) && !(wrapsOutside && st.lying >= 0.f) &&
-            !(aroundMet && (st.fromClosed || i < aroundTurns)) && value > best)
+        if (!st.startsInside && !(outsideMet && (tucked[i] || !st.met || st.sunk >= sunkMost)) &&
+            !(wrapsOutside && st.lying >= 0.f) && !(aroundMet && (st.fromClosed || i < aroundTurns)) && value > best)
         {
             best   = value;
             out    = st;
@@ -1237,7 +1276,7 @@ mem::Cache<GripCache> gripCache{"grasp meshes and solutions", mem::Never};
            a.thenar == b.thenar && a.thumbTop == b.thumbTop && a.thumbOutside == b.thumbOutside &&
            a.thumbSink == b.thumbSink && a.thumbWide == b.thumbWide && a.thumbAround == b.thumbAround &&
            a.thumbAlong == b.thumbAlong && a.fixedPalm == b.fixedPalm && a.palmMove == b.palmMove &&
-           a.palmTurnMove == b.palmTurnMove && a.searchPlace == b.searchPlace;
+           a.palmTurnMove == b.palmTurnMove && a.searchPlace == b.searchPlace && a.laid == b.laid;
 }
 
 [[nodiscard]] bool sameInputs(const Remembered&    r,
@@ -1497,6 +1536,7 @@ void solve(const handrig::Pose& start,
         space.buildGrid(cell);
     }
     Target target{&space, rigToReal, scale};
+    target.solid = settings.laid;
     if (extra && extra->space && !extra->space->tris.empty())
     {
         if (extra->space->cell <= 0.f)

@@ -821,3 +821,4 @@ Quake/game/vr_armedrepl.cpp|askedStorage SharedWorld The odds tool's stand-ins f
 Quake/game/vr_loadouts_test.cpp|lt TestFixture Only the server loadouts test owns this fixture during its run.
 Quake/game/vr_ogrevariants_test.cpp|vt TestFixture Only the server ogre variants test owns this fixture during its run.
 Quake/vr/vr_loadoutstudio.cpp|win Device The one desktop ImGui window of the loadout rules, its undo list and its odds; no player's state.
+Quake/vr/vr_gripscan_test.cpp|gripScan SharedWorld The grip scan's one thing on the server, made and placed by its test command.

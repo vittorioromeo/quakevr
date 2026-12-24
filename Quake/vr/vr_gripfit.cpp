@@ -21,6 +21,7 @@
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
+#include "vr_grasp.hpp"
 #include "vr_handfit.hpp"
 #include "vr_handrig.hpp"
 #include "vr_held.hpp"
@@ -31,9 +32,12 @@
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Fabs.hpp"
+#include "Zancle/Math/Floor.hpp"
 #include "Zancle/Math/Fmax.hpp"
 #include "Zancle/Math/Fmin.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/Container/Vector.hpp"
 
 namespace qvr::gripfit
@@ -54,7 +58,14 @@ constexpr int   maxDirections       = 5;
 constexpr int   mostMeasured        = 2;   // the ways out measured where they lead
 constexpr int   drawnMost           = 128; // the drawn vertices the faces are pushed out to, at most
 constexpr float drawnReachCm        = 6.f; // a drawn vertex further out of a hull is another part's
-constexpr float none                = handfit::none;
+constexpr int   palmSkinMost        = 24;  // seat's points: the palm's side
+constexpr int   padMost             = 8;   // a finger's
+constexpr int   seatCells           = 56;  // seat's height field: cells a side
+constexpr float fingerIn = 0.6f;  // cm an open finger may be in the thing laid on the palm (it lies back a little)
+constexpr float turnCost = 0.02f; // against each degree it is turned
+constexpr float goodSeat = 4.5f;  // of the 5.5 there is at most: not turned to look for better
+constexpr float backCost = 1.5f;  // seat's: against each cm the thing is off the palm for a finger
+constexpr float none     = handfit::none;
 
 // The rig's points (its vertices' indices), chosen once per rig: the palm joint's, and each finger's.
 struct RigPoints
@@ -63,7 +74,9 @@ struct RigPoints
     unsigned        generation{0};
     za::Vector<int> body;
     za::Vector<int> finger[fingers];
-    float           length{0.f}; // the hand's length (rig units, along +x)
+    za::Vector<int> palmSkin;      // seat's: the palm's side, short of the wrist
+    za::Vector<int> pads[fingers]; // and each finger's
+    float           length{0.f};   // the hand's length (rig units, along +x)
 };
 
 // seat-shared: chosen once per rig model (a cache)
@@ -111,6 +124,8 @@ struct Scratch
     za::Vector<glm::vec3> prop;
     za::Vector<glm::vec3> fitProp;
     Inputs                shape;
+    float                 heights[seatCells][seatCells]; // seat's: how far off the palm's plane the surface is
+    float                 ends[seatCells][seatCells];    // and where what of it is behind the hand ends
 };
 // seat-shared: scratch, used within one call
 Scratch gripfitScratch;
@@ -191,6 +206,29 @@ const RigPoints& rigPointsNow()
     for (int f = 0; f < fingers; f++)
     {
         farthest(groups[1 + f], fingerMost, r.finger[f]);
+    }
+    // seat's: the vertices on the palm's side (+y) of each part's middle; of the palm's, the wrist's third left out.
+    for (int g = 0; g <= fingers; g++)
+    {
+        float x0 = none, x1 = -none, mid = 0.f;
+        for (const int i : groups[g])
+        {
+            const glm::vec3& p = rig.vertices[static_cast<za::SizeT>(i)].pos;
+            x0                 = za::fmin(x0, p.x);
+            x1                 = za::fmax(x1, p.x);
+            mid += p.y / static_cast<float>(groups[g].size());
+        }
+        const float     from = g == 0 ? x0 + (x1 - x0) * 0.33f : x0;
+        za::Vector<int> side;
+        for (const int i : groups[g])
+        {
+            const glm::vec3& p = rig.vertices[static_cast<za::SizeT>(i)].pos;
+            if (p.y > mid && p.x >= from)
+            {
+                side.pushBack(i);
+            }
+        }
+        farthest(side, g == 0 ? palmSkinMost : padMost, g == 0 ? r.palmSkin : r.pads[g - 1]);
     }
     return r;
 }
@@ -471,6 +509,344 @@ bool makeShape(int num, const glm::vec3& lo, const glm::vec3& hi, const za::Vect
 int rigPointCount()
 {
     return static_cast<int>(rigPointsNow().body.size());
+}
+
+namespace
+{
+
+// The open hand's skin as seat takes it, in the palm's frame (y the way it faces, x along the hand): the palm's side,
+// the fingers' pads; the box round it.
+struct OpenSkin
+{
+    za::Array<glm::vec3, palmSkinMost>      palm{};
+    za::Array<glm::vec3, fingers * padMost> pad{};
+    int                                     padEnd[fingers]{};
+    int                                     palms{0}, pads{0};
+    float                                   front{0.f}; // the palm's skin furthest out
+    glm::vec3                               lo{none}, hi{-none};
+
+    void grow(const glm::vec3& q)
+    {
+        lo = glm::min(lo, q);
+        hi = glm::max(hi, q);
+    }
+};
+
+// The best place found for a thing turned one way: what to move it by (the palm's frame), and how good that is.
+struct Laid
+{
+    float     value{-none};
+    glm::vec3 move{0.f};
+    int       places{0};
+};
+
+// seat's, for the thing's triangles turned by `turn` and moved by `at` into the palm's frame; `outward`: 1 if they wind
+// outwards, else -1; `across`: how far across the palm it may go (units).
+Laid layOn(const OpenSkin&              skin,
+           const za::Vector<glm::vec3>& drawn,
+           const glm::mat3&             turn,
+           const glm::vec3&             at,
+           float                        outward,
+           float                        across,
+           float                        cm)
+{
+    // The thing's surface facing the palm, as heights over cells of the palm's plane: the nearest to the hand, but what
+    // ends behind the hand's back (its far side is there: another part of it, past the hand). First where that is, then
+    // the surface. (Which side of a triangle is out: by the sign of the closed mesh's volume.)
+    const float reach  = vr_grip_seat_reach.value * cm;
+    const float behind = skin.front - 1.5f * cm;
+    glm::vec3   lo = skin.lo, hi = skin.hi;
+    lo -= glm::vec3{across};
+    hi += glm::vec3{across};
+    const float cell    = za::fmax(hi.x - lo.x, hi.z - lo.z) / static_cast<float>(seatCells);
+    auto&       heights = gripfitScratch.heights;
+    auto&       ends    = gripfitScratch.ends;
+    for (int cx = 0; cx < seatCells; cx++)
+    {
+        for (int cz = 0; cz < seatCells; cz++)
+        {
+            heights[cx][cz] = none;
+            ends[cx][cz]    = -none;
+        }
+    }
+    const auto cellOf = [&](float v, float from) { return static_cast<int>(za::floor((v - from) / cell)); };
+    for (const bool far : {true, false})
+    {
+        const auto put = [&](int cx, int cz, float h)
+        {
+            if (cx < 0 || cz < 0 || cx >= seatCells || cz >= seatCells)
+            {
+                return;
+            }
+            if (far)
+            {
+                ends[cx][cz] = h < behind ? za::fmax(ends[cx][cz], h) : ends[cx][cz];
+            }
+            else if (h > ends[cx][cz])
+            {
+                heights[cx][cz] = za::fmin(heights[cx][cz], h);
+            }
+        };
+        for (za::SizeT i = 0; i + 2 < drawn.size(); i += 3)
+        {
+            const glm::vec3 a = turn * drawn[i] + at, b = turn * drawn[i + 1] + at, c = turn * drawn[i + 2] + at;
+            const glm::vec3 tlo = glm::min(a, glm::min(b, c)), thi = glm::max(a, glm::max(b, c));
+            if (thi.x < lo.x || tlo.x > hi.x || thi.z < lo.z || tlo.z > hi.z)
+            {
+                continue;
+            }
+            const float area = (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z); // (the normal's y)
+            if (za::fabs(area) < 1e-6f || (area * outward > 0.f) != far)
+            {
+                continue; // edge on, or the other pass's
+            }
+            for (const glm::vec3& v : {a, b, c}) // (a triangle smaller than a cell)
+            {
+                put(cellOf(v.x, lo.x), cellOf(v.z, lo.z), v.y);
+            }
+            const int x0 = za::max(cellOf(tlo.x, lo.x), 0), x1 = za::min(cellOf(thi.x, lo.x), seatCells - 1);
+            const int z0 = za::max(cellOf(tlo.z, lo.z), 0), z1 = za::min(cellOf(thi.z, lo.z), seatCells - 1);
+            for (int cx = x0; cx <= x1; cx++)
+            {
+                const float px = lo.x + (static_cast<float>(cx) + 0.5f) * cell;
+                for (int cz = z0; cz <= z1; cz++)
+                {
+                    const float pz = lo.z + (static_cast<float>(cz) + 0.5f) * cell;
+                    const float u  = ((b.z - pz) * (c.x - px) - (b.x - px) * (c.z - pz)) / area;
+                    const float v  = ((c.z - pz) * (a.x - px) - (c.x - px) * (a.z - pz)) / area;
+                    if (u >= 0.f && v >= 0.f && u + v <= 1.f)
+                    {
+                        put(cx, cz, a.y * u + b.y * v + c.y * (1.f - u - v));
+                    }
+                }
+            }
+        }
+    }
+
+    // The hand tried across it every 1.5 cm: laid on the palm there, but no deeper in a finger than that can open away
+    // from; how much of the palm it is under, which fingers can close on it; against how far it goes and what is left
+    // between it and the palm.
+    const auto over = [&](const glm::vec3& q, float dx, float dz)
+    {
+        const int   cx = cellOf(q.x + dx, lo.x), cz = cellOf(q.z + dz, lo.z);
+        const float h = cx >= 0 && cz >= 0 && cx < seatCells && cz < seatCells ? heights[cx][cz] : none;
+        return h < none ? h - q.y : none;
+    };
+    const float allowed = za::fmax(vr_grip_fit_palm_depth.value, 0.f) * cm;
+    const float step    = 1.5f * cm;
+    const int   steps   = static_cast<int>(across / step);
+    Laid        out;
+    for (int ix = -steps; ix <= steps; ix++)
+    {
+        for (int iz = -steps; iz <= steps; iz++)
+        {
+            const float dx = static_cast<float>(ix) * step, dz = static_cast<float>(iz) * step;
+            const float aside = za::sqrt(dx * dx + dz * dz);
+            if (aside > across + 1e-3f)
+            {
+                continue;
+            }
+            float                          near = none;
+            za::Array<float, palmSkinMost> gap{};
+            for (int i = 0; i < skin.palms; i++)
+            {
+                gap[i] = over(skin.palm[i], dx, dz);
+                near   = za::fmin(near, gap[i]);
+            }
+            if (near >= none || za::fabs(near) > reach)
+            {
+                continue;
+            }
+            out.places++;
+            int under = 0;
+            for (int i = 0; i < skin.palms; i++)
+            {
+                under += gap[i] < near + cm ? 1 : 0;
+            }
+            float value = 3.f * za::fmin(1.f, static_cast<float>(under) / (0.4f * static_cast<float>(skin.palms))) -
+                          0.35f * aside / cm - 0.15f * za::fabs(near) / cm;
+            float back  = 0.f;
+            for (int f = 0, i = 0; f < fingers; f++)
+            {
+                float least = none;
+                bool  on    = false;
+                for (; i < skin.padEnd[f]; i++)
+                {
+                    const float g = over(skin.pad[i], dx, dz) - near;
+                    on            = on || (g > -0.5f * cm && g < 4.f * cm);
+                    least         = za::fmin(least, g);
+                }
+                value += on ? 0.5f : 0.f;
+                back = za::fmax(back, -least - fingerIn * cm);
+            }
+            value -= backCost * back / cm;
+            if (value > out.value)
+            {
+                out.value = value;
+                out.move  = glm::vec3{-dx, -(near + allowed - back), -dz};
+            }
+        }
+    }
+    return out;
+}
+
+} // namespace
+
+bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm)
+{
+    if (!vr_grip_fit.value || vr_grip_seat_reach.value <= 0.f)
+    {
+        return false;
+    }
+    constexpr float            on = 0.5f; // cm, off it or in it
+    const RigPoints&           r  = rigPointsNow();
+    const grasp::DistanceQuery query{shape, inRig};
+    float                      least = 2.f * on;
+    for (const int i : r.palmSkin)
+    {
+        float     d;
+        glm::vec3 at, n;
+        if (query.sample(handrig::rig().vertices[static_cast<za::SizeT>(i)].pos, 2.f * on * cm, d, at, n))
+        {
+            least = za::fmin(least, d / cm);
+        }
+    }
+    return za::fabs(least) < on;
+}
+
+bool seat(int                          hand,
+          int                          player,
+          const glm::vec3&             palmNormal,
+          const za::Vector<glm::vec3>& drawn,
+          float                        acrossMost,
+          float                        turnMost,
+          glm::mat3&                   rot,
+          glm::vec3&                   pos)
+{
+    if (!vr_grip_fit.value || vr_grip_seat_reach.value <= 0.f || (hand != 0 && hand != 1) || player < 1 ||
+        player > svs.maxclients || drawn.size() < 3)
+    {
+        return false;
+    }
+    const PlayerRig  p = playerRig(player - 1, hand);
+    const RigPoints& r = rigPointsNow();
+    if (!p.valid || r.palmSkin.empty())
+    {
+        return false;
+    }
+    const za::I64 t0 = za::Clock::nowNanoseconds();
+    const float   cm = 0.01f * units::metresToUnits();
+
+    // The palm's frame: y the way it faces, x along the hand.
+    const glm::vec3 y      = glm::normalize(palmNormal);
+    const glm::vec3 x      = glm::normalize(glm::vec3{1.f, 0.f, 0.f} - y * y.x);
+    const glm::mat3 toPalm = glm::transpose(glm::mat3{x, y, glm::cross(x, y)});
+
+    // The open hand's skin there: the palm's side, the fingers' pads.
+    handrig::Pose open;
+    for (int f = 0; f < rigFingers; f++)
+    {
+        open.shift[f] = p.shift[f];
+        for (float& c : open.curl[f])
+        {
+            c = 0.f;
+        }
+    }
+    open.metacarpal = glm::quat{1.f, 0.f, 0.f, 0.f};
+    handrig::Posed posed;
+    handrig::pose(open, posed);
+    const za::Vector<handrig::Vertex>& vs   = handrig::rig().vertices;
+    const auto                         skin = [&](int i)
+    { return toPalm * glm::vec3{p.rigToHand * glm::vec4{blend(posed, vs[static_cast<za::SizeT>(i)]), 1.f}}; };
+    OpenSkin laySkin;
+    for (const int i : r.palmSkin)
+    {
+        laySkin.grow(laySkin.palm[laySkin.palms++] = skin(i));
+    }
+    laySkin.front = laySkin.hi.y;
+    for (int f = 0; f < fingers; f++)
+    {
+        for (const int i : r.pads[f])
+        {
+            laySkin.grow(laySkin.pad[laySkin.pads++] = skin(i));
+        }
+        laySkin.padEnd[f] = laySkin.pads;
+    }
+
+    // As it is, then turned a little about the palm's middle, one way or the other, and half that round the best: a
+    // sloping side laid flat on the palm.
+    float           volume = 0.f;
+    const glm::vec3 base   = drawn[0];
+    for (za::SizeT i = 0; i + 2 < drawn.size(); i += 3)
+    {
+        volume += glm::dot(drawn[i] - base, glm::cross(drawn[i + 1] - base, drawn[i + 2] - base));
+    }
+    const float     outward = volume < 0.f ? -1.f : 1.f;
+    const glm::mat3 turn    = toPalm * rot;
+    const glm::vec3 at      = toPalm * pos;
+    glm::vec3       middle{0.f};
+    for (int i = 0; i < laySkin.palms; i++)
+    {
+        middle += laySkin.palm[i] / static_cast<float>(laySkin.palms);
+    }
+    const float across = za::fmin(vr_grip_seat_reach.value, acrossMost) * cm;
+    const auto  tilted = [](const glm::vec2& tilt)
+    {
+        const float angle = glm::length(tilt);
+        return angle > 0.f ? glm::mat3_cast(glm::angleAxis(glm::radians(angle), glm::vec3{tilt.x, 0.f, tilt.y} / angle))
+                           : glm::mat3{1.f};
+    };
+    Laid       best;
+    glm::vec2  tilt{0.f};
+    const auto consider = [&](const glm::vec2& t)
+    {
+        const glm::mat3 by = tilted(t);
+        Laid            l  = layOn(laySkin, drawn, by * turn, middle + by * (at - middle), outward, across, cm);
+        l.places += best.places;
+        l.value -= turnCost * glm::length(t);
+        if (l.value > best.value)
+        {
+            best = l;
+            tilt = t;
+        }
+        best.places = l.places;
+    };
+    consider(tilt);
+    for (float step = turnMost; step > turnMost * 0.4f && step > 0.f && best.value < goodSeat; step *= 0.5f)
+    {
+        const glm::vec2 from = tilt;
+        for (const glm::vec2 way : {glm::vec2{1.f, 0.f}, glm::vec2{-1.f, 0.f}, glm::vec2{0.f, 1.f}, glm::vec2{0.f, -1.f}})
+        {
+            const glm::vec2 t = from + way * step;
+            if (glm::length(t) <= turnMost * 1.01f)
+            {
+                consider(t);
+            }
+        }
+    }
+    const bool found = best.places > 0;
+    if (found)
+    {
+        const glm::mat3 by   = tilted(tilt);
+        const glm::mat3 back = glm::transpose(toPalm);
+        rot                  = back * by * turn;
+        pos                  = back * (middle + by * (at - middle) + best.move);
+    }
+    if (developer.value || vr_debug_carry.value)
+    {
+        Con_Printf(
+            "gripseat: %s hand: %d places, value %.2f, moved %.2f cm (towards the palm %.2f), turned %.0f degrees, "
+            "%d triangles, %.1f us\n",
+            hand ? "main" : "off",
+            best.places,
+            found ? best.value : 0.f,
+            glm::length(best.move) / cm,
+            -best.move.y / cm,
+            glm::length(tilt),
+            static_cast<int>(drawn.size() / 3),
+            static_cast<double>(za::Clock::nowNanoseconds() - t0) / 1000.0);
+    }
+    return found;
 }
 
 bool fit(int                          num,

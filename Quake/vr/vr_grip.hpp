@@ -159,4 +159,7 @@ void resetServer();
 // The frame the server took entity `num` with (serverTake: the hand's frame as measured then). False: none kept.
 [[nodiscard]] bool serverTakeFrame(int num, HandFrame& out);
 
+// vr_gripscan (vr_gripscan_test.cpp): any thing put at a hand at random, for grip_scan_test.py.
+void scanPlace_f();
+
 } // namespace qvr::grip
