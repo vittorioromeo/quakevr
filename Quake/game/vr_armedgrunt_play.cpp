@@ -18,6 +18,7 @@
 #include "game_ent.h"
 #include "vr_radiuslist.h"
 #include "console.h"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_mgroups.hpp"
 
@@ -2684,7 +2685,9 @@ need:
 	// hand knocked back as by a strike that takes it.)
 	if (resist > 1.0f)
 	{
-		const float chance = qbi::min_ (1.0f, (sp / need) / resist);
+		// (A kick at its body meets a long weapon held before it, a hammer's haft, on the way: a small share of a strike's.)
+		const float aimed = foot.on ? qbi::max_ (0.0f, qvr::vr_agrunt_disarm_kick_tough.value) : 1.0f;
+		const float chance = qbi::min_ (1.0f, aimed * (sp / need) / resist);
 		if (qbi::random () >= chance)
 		{
 			if (!foot.on)

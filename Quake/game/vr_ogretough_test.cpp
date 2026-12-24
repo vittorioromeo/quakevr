@@ -50,9 +50,12 @@ enum Column
 	Grunt = 0,
 	OgreBefore, // the armed ogre with the stock ogres' settings
 	OgreNow,
+	OgreSaw, // as it is, its saw in its hand; these two up to the kicks only
+	OgreHammer, // AD's hammer ogre's weapon, two-handed
 	Columns
 };
-constexpr const char* kColumns[Columns] = {"grunt", "ogre before", "ogre now"};
+constexpr const char* kColumns[Columns] = {"grunt", "ogre before", "ogre now", "ogre, saw", "ogre, hammer"};
+constexpr float kWeapons[Columns] = {4.0f, armed::grenadeLauncher, armed::grenadeLauncher, armed::chainsaw, 115.0f};
 
 enum Blow
 {
@@ -316,7 +319,7 @@ void Count (Ent g_)
 		ot.tries = 0;
 		ot.blow++;
 	}
-	if (ot.blow >= Blows)
+	if (ot.blow >= Blows || (ot.column > OgreNow && ot.blow > JumpKick))
 	{
 		ot.blow = 0;
 		ot.column++;
@@ -355,6 +358,16 @@ void Finish (Ent p)
 	Check ("ogretough: a hard one can, but not as often as before",
 	       Share (OgreNow, PunchHard, lost) > 0 &&
 	           Share (OgreNow, PunchHard, lost) + 10 <= Share (OgreBefore, PunchHard, lost));
+	{
+		bool saw = true, hammer = true;
+		for (int b = PunchLight; b <= JumpKick; b++)
+		{
+			saw = saw && Share (OgreSaw, b, lost) <= za::max (Share (OgreBefore, b, lost) - 10, 15);
+			hammer = hammer && Share (OgreHammer, b, lost) <= Share (OgreSaw, b, lost) + 15;
+		}
+		Check ("ogretough: the saw is as hard to take from it as a gun", saw);
+		Check ("ogretough: nothing takes a hammer more easily than a saw", hammer);
+	}
 	Check ("ogretough: its weapon can be tugged away, harder",
 	       Share (OgreNow, Tug, lost) > 0 && Share (OgreNow, Tug, lost) + 15 <= Share (OgreBefore, Tug, lost));
 	Check ("ogretough: grabbed unaware from behind it holds on",
@@ -424,7 +437,7 @@ void VR_AGOT_Frame ()
 		bi::setorigin (p, ot.you);
 		Settings (ot.column != OgreBefore);
 		SetCvar ("vr_agrunt_test_kind", ot.column == Grunt ? 0.0f : armed::ogre);
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (ot.column == Grunt ? 4.0f : armed::grenadeLauncher, 72.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (kWeapons[ot.column], 72.0f);
 		ot.since = now;
 		ot.phase = 1;
 		return;
@@ -506,7 +519,7 @@ void VR_AGOT_Frame ()
 		case KickStaggering:
 		{
 			G->vr_kd_stagger_far = 1.0f;
-			G->vr_kd_stagger_sure = ot.column == OgreNow ? 1.0f : 0.0f; // (as its own staggers are: VR_Knockdown_Try)
+			G->vr_kd_stagger_sure = ot.column >= OgreNow ? 1.0f : 0.0f; // (as its own staggers are: VR_Knockdown_Try)
 			const SelfScope selfScope (p);
 			qc::VR_Knockdown_Stagger (g_, away, Between (0.3f, 0.6f), 1.0f); // (steady: it would have stood)
 			G->vr_kd_stagger_far = G->vr_kd_stagger_sure = 0.0f;

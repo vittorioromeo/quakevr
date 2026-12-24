@@ -316,31 +316,35 @@ own lean whatever the roll said. From behind or unaware it fell for certain. Swe
   pushed. Such a stagger keeps its feet (as a parry's does), so the rolled chance is its whole chance to go down.
 - `sweep` (0.6) is now a chance, 0 to 1, for the held weapon's sweep and the flat key's. Also `resist` 3.5, `push` 0.7,
   `stagger` 0.5, `poise` 1.6, `kdscale` 0.75.
+- `vr_agrunt_disarm_kick_tough` (0.1, Tunables): a kick on such a one's weapon, next to a punch as fast. A kick at its body meets a
+  hammer's haft on the way: a jumping kick took the hammer in 70% of tries without it, 2% with it.
 
 `vr_agrunt_test 285` (vrtesthall, 40 tries a row, one seed; "before" is the armed ogre with the stock ogre group's settings).
 Disarmed / staggered / down, %:
 
-| blow | grunt | ogre before | ogre now |
-|---|---|---|---|
-| punch 3.5 m/s at its arm | 0 / 2 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
-| punch 5.5 m/s at its arm | 100 / 0 / 0 | 97 / 0 / 0 | 0 / 0 / 0 |
-| punch 9 m/s at its arm | 100 / 0 / 0 | 95 / 0 / 0 | 67 / 0 / 0 |
-| 4 punches on its raised gun | 100 / 0 / 0 | 100 / 0 / 0 | 0 / 0 / 0 |
-| tug (300-1100 N, 0.5 s) | 85 / 0 / 0 | 90 / 0 / 0 | 62 / 0 / 0 |
-| tug, unaware, from behind | 100 / 0 / 0 | 100 / 0 / 0 | 57 / 0 / 0 |
-| kick | 100 / 0 / 100 | 0 / 80 / 20 | 0 / 30 / 5 |
-| jumping kick | 100 / 0 / 100 | 0 / 47 / 52 | 0 / 37 / 10 |
-| kick, at 25% health | 100 / 0 / 100 | 0 / 52 / 47 | 0 / 57 / 20 |
-| kick, already staggering | 15 / 0 / 100 | 0 / 50 / 50 | 0 / 72 / 27 |
-| shove, front | 0 / 22 / 77 | 0 / 82 / 17 | 0 / 40 / 12 |
-| shove, from behind | 0 / 0 / 100 | 0 / 0 / 100 | 0 / 27 / 30 |
-| leg sweep key | 0 / 0 / 100 | 0 / 0 / 45 | 0 / 0 / 7 |
-| staff leg sweep, fast enough | 0 / 0 / 100 | 0 / 0 / 0 | 0 / 0 / 42 |
+| blow | grunt | ogre before | ogre now | now, with a saw | now, with a hammer |
+|---|---|---|---|---|---|
+| punch 3.5 m/s at its arm | 0 / 2 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| punch 5.5 m/s at its arm | 100 / 0 / 0 | 97 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| punch 9 m/s at its arm | 100 / 0 / 0 | 95 / 0 / 0 | 70 / 0 / 0 | 47 / 0 / 0 | 17 / 0 / 0 |
+| 4 punches on its raised gun | 100 / 0 / 0 | 100 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| tug (300-1100 N, 0.5 s) | 85 / 0 / 0 | 90 / 0 / 0 | 62 / 0 / 0 | 57 / 0 / 0 | 47 / 0 / 0 |
+| tug, unaware, from behind | 100 / 0 / 0 | 100 / 0 / 0 | 57 / 0 / 0 | 60 / 0 / 0 | 62 / 0 / 0 |
+| kick | 100 / 0 / 100 | 0 / 70 / 30 | 0 / 22 / 7 | 0 / 30 / 12 | 0 / 25 / 7 |
+| jumping kick | 100 / 0 / 100 | 0 / 40 / 60 | 0 / 20 / 5 | 0 / 30 / 12 | 2 / 32 / 12 |
+| kick, at 25% health | 100 / 0 / 100 | 0 / 55 / 42 | 0 / 40 / 30 |  |  |
+| kick, already staggering | 15 / 0 / 100 | 0 / 32 / 67 | 0 / 80 / 20 |  |  |
+| shove, front | 0 / 22 / 77 | 0 / 90 / 10 | 0 / 37 / 15 |  |  |
+| shove, from behind | 0 / 0 / 100 | 0 / 0 / 100 | 0 / 15 / 40 |  |  |
+| leg sweep key | 0 / 0 / 100 | 0 / 0 / 45 | 0 / 0 / 5 |  |  |
+| staff leg sweep, fast enough | 0 / 0 / 100 | 0 / 0 / 0 | 0 / 0 / 42 |  |  |
 
 The test turns craters off: a stray ogre grenade holed the floor and every later ogre fell there (rows went from 10% to
 100% down between runs). It needs level floor before the player, so vrtesthall only.
 
 Fixed on the way: `VR_Knockdown_Restagger`'s debug print (`vr_knockdown_debug 1`) named the monster by the wrong string number.
+
+The add-ons' special ogres and the Survival Arena's are armed ogres, so in the same group.
 
 Open: the numbers are measured on the mock with scripted blows, not with real hands.
 With you 15 units to and fro across that distance, then across the one it takes the gun again at (150 to 188), each kind swaps
