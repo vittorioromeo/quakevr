@@ -65,6 +65,21 @@ private:
 
 
     ////////////////////////////////////////////////////////////
+    struct UninitializedStorage
+    {
+    };
+
+
+    ////////////////////////////////////////////////////////////
+    // The other constructors delegate to this one, so that the destructor frees the storage if an element's
+    // constructor throws. Unlike `SmallVector{}`, it does not zero the whole inline storage.
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-member-init)
+    [[gnu::always_inline]] explicit SmallVector(UninitializedStorage) noexcept
+    {
+    }
+
+
+    ////////////////////////////////////////////////////////////
     [[nodiscard, gnu::always_inline, gnu::flatten, gnu::pure]] TItem* getInlineStorage() noexcept
     {
         return reinterpret_cast<TItem*>(m_inlineStorage);
@@ -153,33 +168,35 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] explicit SmallVector(const SizeT initialSize, const TItem& value) : SmallVector{}
+    [[nodiscard]] explicit SmallVector(const SizeT initialSize, const TItem& value) :
+        SmallVector(UninitializedStorage{})
     {
         if (initialSize == 0u)
             return;
 
         reserveExact(initialSize);
 
-        priv::VectorUtils::copyConstructRange(data(), data() + initialSize, value);
+        priv::VectorUtils::constructRange(data(), data() + initialSize, value);
         m_size = initialSize;
     }
 
 
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] explicit SmallVector(const SizeT initialSize) : SmallVector{}
+    [[nodiscard]] explicit SmallVector(const SizeT initialSize) : SmallVector(UninitializedStorage{})
     {
         if (initialSize == 0u)
             return;
 
         reserveExact(initialSize);
 
-        priv::VectorUtils::defaultConstructRange(data(), data() + initialSize);
+        priv::VectorUtils::constructRange(data(), data() + initialSize);
         m_size = initialSize;
     }
 
 
     ////////////////////////////////////////////////////////////
-    [[nodiscard]] explicit SmallVector(const TItem* const srcBegin, const TItem* const srcEnd) : SmallVector{}
+    [[nodiscard]] explicit SmallVector(const TItem* const srcBegin, const TItem* const srcEnd) :
+        SmallVector(UninitializedStorage{})
     {
         ZA_ASSERT(srcBegin <= srcEnd);
         const auto srcCount = static_cast<SizeT>(srcEnd - srcBegin);
@@ -215,7 +232,7 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    // `rhs` may be (part of) an element of `*this`
+    // `rhs` may be (part of) an element of `*this`, but not live in an element's own heap storage
     SmallVector& operator=(const SmallVector& rhs)
     {
         if (this == &rhs)
@@ -231,7 +248,7 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    [[nodiscard, gnu::always_inline]] SmallVector(SmallVector&& rhs) noexcept : SmallVector{}
+    [[nodiscard, gnu::always_inline]] SmallVector(SmallVector&& rhs) noexcept : SmallVector(UninitializedStorage{})
     {
         if (rhs.isHeap())
         {
@@ -257,7 +274,7 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    // `rhs` may be (part of) an element of `*this`
+    // `rhs` may be (part of) an element of `*this`, but not live in an element's own heap storage
     SmallVector& operator=(SmallVector&& rhs) noexcept
     {
         if (this == &rhs)
@@ -314,14 +331,9 @@ public:
         TItem* const d       = data();
 
         if (newSize > oldSize)
-        {
-            for (auto* p = d + oldSize; p != d + newSize; ++p)
-                ZA_PLACEMENT_NEW(p) TItem(args...); // intentionally not forwarding
-        }
+            priv::VectorUtils::constructRange(d + oldSize, d + newSize, args...);
         else
-        {
             priv::VectorUtils::destroyRange(d + newSize, d + oldSize);
-        }
 
         m_size = newSize;
     }

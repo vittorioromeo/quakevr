@@ -8,7 +8,13 @@
 
 
 ////////////////////////////////////////////////////////////
-#if ZA_PRIV_HAS_MATH_BUILTIN(sqrt)
+#if ZA_HAS_BUILTIN(__builtin_elementwise_sqrt)
+    // Clang: never sets `errno`, unlike `__builtin_sqrt`, which calls libm to do so without `-fno-math-errno`.
+    // The casts convert the argument like the parameters of `__builtin_sqrt` and its variants.
+    #define ZA_MATH_SQRT(...)  __builtin_elementwise_sqrt(static_cast<double>(__VA_ARGS__))
+    #define ZA_MATH_SQRTF(...) __builtin_elementwise_sqrt(static_cast<float>(__VA_ARGS__))
+    #define ZA_MATH_SQRTL(...) __builtin_elementwise_sqrt(static_cast<long double>(__VA_ARGS__))
+#elif ZA_PRIV_HAS_MATH_BUILTIN(sqrt)
     #define ZA_MATH_SQRT(...)  __builtin_sqrt(__VA_ARGS__)
     #define ZA_MATH_SQRTF(...) __builtin_sqrtf(__VA_ARGS__)
     #define ZA_MATH_SQRTL(...) __builtin_sqrtl(__VA_ARGS__)

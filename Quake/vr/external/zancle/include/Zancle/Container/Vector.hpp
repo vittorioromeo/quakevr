@@ -11,15 +11,12 @@
 #include "Zancle/Base/Assert.hpp"
 #include "Zancle/Base/InitializerList.hpp"
 #include "Zancle/Base/LifetimeAttributes.hpp"
-#include "Zancle/Base/Memmove.hpp"
 #include "Zancle/Base/PlacementNew.hpp"
 #include "Zancle/Base/PtrDiffT.hpp"
 #include "Zancle/Base/SizeT.hpp"
-#include "Zancle/Base/Swap.hpp"
 
 #include "Zancle/Trait/EnableTrivialRelocation.hpp"
 #include "Zancle/Trait/IsTriviallyDestructible.hpp"
-#include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 
 
 namespace za
@@ -38,7 +35,7 @@ namespace za
 ///   to avoid recomputing offsets in tight loops.
 /// - Growth is geometric (x1.5) and never less than what is required;
 ///   growth caused by adding elements is floored at 4 elements.
-///   Constructors and assignments allocate exactly.
+///   Constructors, `operator=`, and `assignRange` allocate exactly.
 /// - Growing operations construct the new elements before releasing the
 ///   old storage, so their arguments may reference existing elements
 ///   (e.g. `v.pushBack(v[0])`, `v.resize(n, v[0])`,
@@ -60,21 +57,6 @@ private:
     TItem* m_data{nullptr};        //!< Pointer to the beginning of the storage, or `nullptr`
     TItem* m_endSize{nullptr};     //!< Pointer one past the last constructed element
     TItem* m_endCapacity{nullptr}; //!< Pointer one past the end of the allocated storage
-
-
-    ////////////////////////////////////////////////////////////
-    /// \brief Reverse the order of the elements of `[first, last)` in place
-    ///
-    ////////////////////////////////////////////////////////////
-    static void reverseRange(TItem* first, TItem* last)
-    {
-        while (last - first > 1)
-        {
-            --last;
-            genericSwap(*first, *last);
-            ++first;
-        }
-    }
 
 
     ////////////////////////////////////////////////////////////
@@ -159,7 +141,7 @@ public:
         m_endSize = m_data = priv::VectorUtils::allocate<TItem>(initialSize);
         m_endCapacity      = m_data + initialSize;
 
-        priv::VectorUtils::defaultConstructRange(m_data, m_endCapacity);
+        priv::VectorUtils::constructRange(m_data, m_endCapacity);
         m_endSize = m_endCapacity;
     }
 
@@ -176,7 +158,7 @@ public:
         m_endSize = m_data = priv::VectorUtils::allocate<TItem>(initialSize);
         m_endCapacity      = m_data + initialSize;
 
-        priv::VectorUtils::copyConstructRange(m_data, m_endCapacity, value);
+        priv::VectorUtils::constructRange(m_data, m_endCapacity, value);
         m_endSize = m_endCapacity;
     }
 
@@ -222,7 +204,8 @@ public:
     ////////////////////////////////////////////////////////////
     /// \brief Copy assignment
     ///
-    /// `rhs` may be (part of) an element of `*this`.
+    /// `rhs` may be (part of) an element of `*this`, but not live in an
+    /// element's own heap storage (e.g. `v = v[0].children[0].children`).
     ///
     ////////////////////////////////////////////////////////////
     Vector& operator=(const Vector& rhs)
@@ -301,19 +284,14 @@ public:
             return;
         }
 
-        const auto oldSize = size();
+        TItem* const newEndSize = m_data + newSize;
 
-        if (newSize > oldSize)
-        {
-            for (auto* p = m_data + oldSize; p != m_data + newSize; ++p)
-                ZA_PLACEMENT_NEW(p) TItem(args...); // intentionally not forwarding
-        }
+        if (newEndSize > m_endSize)
+            priv::VectorUtils::constructRange(m_endSize, newEndSize, args...);
         else
-        {
-            priv::VectorUtils::destroyRange(m_data + newSize, m_endSize);
-        }
+            priv::VectorUtils::destroyRange(newEndSize, m_endSize);
 
-        m_endSize = m_data + newSize;
+        m_endSize = newEndSize;
     }
 
 
@@ -363,88 +341,6 @@ public:
     [[gnu::always_inline]] TItem* insert(const TItem* const pos, TItem&& value)
     {
         return emplace(pos, static_cast<TItem&&>(value));
-    }
-
-
-    ////////////////////////////////////////////////////////////
-    /// \brief Insert copies of `[first, last)` before `pos`; invalidates iterators on growth
-    ///
-    /// `[first, last)` may be a subrange of `*this`. On growth, and for trivially
-    /// relocatable elements copied from outside `*this`, the tail is moved once and
-    /// the copies are constructed in place. Otherwise the copies are appended, then
-    /// rotated into place with `O(size() - index + count)` element swaps.
-    ///
-    /// \return Iterator to the first inserted element (`pos` if the range is empty)
-    ///
-    ////////////////////////////////////////////////////////////
-    TItem* insert(const TItem* const pos, const TItem* const first, const TItem* const last)
-    {
-        ZA_ASSERT(pos >= begin() && pos <= end());
-        ZA_ASSERT(first <= last);
-
-        const auto index = static_cast<SizeT>(pos - m_data);
-        const auto count = static_cast<SizeT>(last - first);
-
-        if (count > capacity() - size()) [[unlikely]] // cannot wrap around, unlike `size() + count > capacity()`
-        {
-            growAndInsert(index, first, count);
-            return m_data + index;
-        }
-
-        TItem* const hole = m_data + index;
-
-        if (count == 0u)
-            return hole;
-
-        if constexpr (ZA_IS_TRIVIALLY_RELOCATABLE(TItem))
-        {
-            if (priv::VectorUtils::isOutsideStorage(m_data, m_endSize, first)) [[likely]]
-            {
-                TItem* const newEndSize = m_endSize + count;
-                ZA_MEMMOVE(static_cast<void*>(hole + count), hole, static_cast<SizeT>(m_endSize - hole) * sizeof(TItem));
-
-                m_endSize = hole; // the hole is not destroyed if a copy constructor throws
-                priv::VectorUtils::copyRange(hole, first, last);
-                m_endSize = newEndSize;
-
-                return hole;
-            }
-        }
-
-        // Source inside `*this`, or not trivially relocatable: append, then rotate into place by three reversals
-        const auto oldSize = size();
-        unsafeEmplaceBackRange(first, count);
-
-        reverseRange(hole, m_data + oldSize);
-        reverseRange(m_data + oldSize, m_endSize);
-        reverseRange(hole, m_endSize);
-
-        return hole;
-    }
-
-
-    ////////////////////////////////////////////////////////////
-    /// \brief Insert copies of the elements of `list` before `pos`; invalidates iterators on growth
-    ///
-    /// \return Iterator to the first inserted element (`pos` if the list is empty)
-    ///
-    ////////////////////////////////////////////////////////////
-    TItem* insert(const TItem* const pos, const std::initializer_list<TItem> list)
-    {
-        return insert(pos, list.begin(), list.end());
-    }
-
-
-    ////////////////////////////////////////////////////////////
-    /// \brief Replace the contents with `count` copies of `value` (which may be an element of `*this`)
-    ///
-    ////////////////////////////////////////////////////////////
-    void assign(const SizeT count, const TItem& value)
-    {
-        const TItem copy(value); // `value` may be an element of `*this`, destroyed by `clear`
-
-        clear();
-        resize(count, copy);
     }
 
 

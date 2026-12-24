@@ -13,9 +13,7 @@ namespace za::priv
 
 
 ////////////////////////////////////////////////////////////
-[[nodiscard, gnu::pure]] inline constexpr int strnicmp(const char* const a,
-                                                       const char* const b,
-                                                       const decltype(sizeof(0)) maxLen) noexcept
+[[nodiscard, gnu::pure]] inline constexpr int strnicmp(const char* const a, const char* const b, const decltype(sizeof(0)) maxLen) noexcept
 {
     for (decltype(sizeof(0)) i = 0; i < maxLen; ++i)
     {

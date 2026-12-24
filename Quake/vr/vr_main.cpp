@@ -1562,7 +1562,7 @@ void VR_CrashTest_f()
     {
 #ifdef QVR_ZANCLE_DEBUG
         za::Thread none;
-        none.join(); // Zancle's Thread.cpp: ZA_ASSERT(m_joinable)
+        none.join(); // Zancle's Thread.cpp: ZA_ASSERT(joinable())
 #else
         Con_Printf(
             "vr_crash_test zassert: Zancle's library is built without its asserts (Debug with QVR_ZANCLE_DEBUG has them)\n");

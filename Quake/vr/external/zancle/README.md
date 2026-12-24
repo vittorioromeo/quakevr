@@ -6,24 +6,25 @@ and the author's own (`license.md`); moodycamel's queue is under the simplified 
 
 - Upstream: https://github.com/vittorioromeo/zancle, branch `master` (the one to use: his word,
   2026-12-01).
-- Commit: `b794edb277693098e2fac8f1a497a0834f5480b1` (2026-12-05, `master`: the merge of vittorioromeo/zancle#62;
-  from `d9b7b073` (2026-12-02) by zancleup: #30-#63, the risk review in `docs/vr-port/archive/ROUND26.md`, "zancleup"). The
-  vendored files are upstream's, unchanged: no local changes.
+- Commit: `bf6715c400b9463e6c67e072858236b6229a85b5` (2026-12-24, `master`: the merge of vittorioromeo/zancle#64, the
+  full review of the library; from `b794edb2` (2026-12-05) by zancleup2: the risk review in `docs/vr-port/ROUND29.md`,
+  "zancleup2"; the one before in `docs/vr-port/archive/ROUND26.md`, "zancleup"). The vendored files are upstream's,
+  unchanged: no local changes.
 
 The Quake VR code is written on Zancle instead of the C++ standard library (`docs/vr-port/archive/ROUND21.md`, "Zancle
 migration"; `docs/vr-port/CODE_STYLE.md`, "Zancle, not the standard library"). Vendored: the headers the VR code
 includes and every header they reach, each reached header's source file, and moodycamel's three headers (upstream's
-`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 205 files, about 1.5 MB.
+`extlibs/headers/moodycamel/`, here `extlibs/moodycamel/`): 204 files, about 1.1 MB.
 
 - `include/Zancle/`: `Algorithm` (Sort, StableSort, NthElement, Find, AnyOf, Count, Copy, Erase, Remove, Rotate,
   Unique, MaxElement, Fill, Iota, Replace, LowerBound, UpperBound, StablePartition), `Base` (the builtin macros:
   Memcpy, Strcmp, BitCast, IsNan, IsFinite..., Limits, Assert, Macros, Swap, IntTypes, SizeT, ReverseIterator...),
   `Chrono` (Clock, with nanosecond readings, and Time), `Concurrency` (Atomic, AtomicMutex, LockGuard, Thread,
-  ThreadPool, ParallelFor), `Container` (Vector, SmallVector, InPlaceVector, Array, Bitset, AnkerlUnorderedDense), `Math` (the math
-  wrappers, with Abs, Hypot, Cbrt, Log2, Exp2, Llround, Copysign, Trunc; MinMax, Clamp), `Random` (FastNonCryptoRng and
-  its xoroshiro128++ generator), `String` (String, StringView, ToString, ToChars, FromChars), `Trait`, `Vocabulary`
-  (Optional, Span, UniquePtr, Pair, FunctionRef, FixedFunction, InPlacePImpl), `Fmt/FmtAppendMixinFwd.hpp`,
-  `Config.hpp`.
+  ThreadPool, ParallelFor), `Container` (Vector, SmallVector, InPlaceVector, ChunkedVector, Array, Bitset,
+  AnkerlUnorderedDense), `Math` (the math wrappers, with Abs, Hypot, Cbrt, Log2, Exp2, Llround, Copysign; MinMax,
+  Clamp), `Random` (FastNonCryptoRng and its xoroshiro128++ generator), `String` (String, StringView, ToString, ToChars,
+  FmtAppendMixinFwd), `Trait`, `Vocabulary` (Optional, Span, UniquePtr, Pair, FunctionRef, FixedFunction,
+  InPlacePImpl), `Config.hpp`.
 - `src/Zancle/`: `Base/{Abort,Assert,StackTrace}.cpp`, `Chrono/Clock.cpp`, `Concurrency/*.cpp` (with `ParallelFor.cpp`),
   `String/String.cpp`, `Vocabulary/Optional.cpp`, `Lifetime/LifetimeTrackingABICheck.cpp` (the symbol `Config.hpp`'s ABI
   check references).
