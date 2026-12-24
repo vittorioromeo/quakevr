@@ -34,7 +34,7 @@ while IFS='|' read -r name label; do
     lean) at="setpos -150 300 24 0 90 0;vr_test_spawn_dist 110" ;;
     ledge|pullup) LEDGES="$LEDGES $name"; continue ;;
     # (A grab needs a second monster: one first 160 units off, then the one tested at 110, nearer.)
-    grab) at="setpos -150 0 24 0 90 0;vr_test_spawn_dist 160;vr_test_spawn $MON;impulse 241;wait5;vr_test_spawn_dist 110" ;;
+    grab|grabreel) at="setpos -150 0 24 0 90 0;vr_test_spawn_dist 160;vr_test_spawn $MON;impulse 241;wait5;vr_test_spawn_dist 110" ;;
     *) at="setpos -150 0 24 0 90 0;vr_test_spawn_dist 110" ;;
     esac
     wait=360

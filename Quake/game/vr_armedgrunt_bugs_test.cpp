@@ -907,6 +907,9 @@ void VR_AGBT_Friendly ()
 			// vr_agbt_row[k] = VR_AGT_Spawn(VR_AGBT_GunWid(k), 420);
 			I (OFS_RETURN) = qc::VR_AGT_Spawn (qc::VR_AGBT_GunWid (k), 420.0f).ofs ();
 			qc::ArraySet_vr_agbt_row (k, QI (F (OFS_RETURN)));
+			// Each shooter aims at the player at the centre, not straight ahead.
+			// Put the blocker on that ray at its own distance from the player.
+			bi::setorigin (Ent (p), keep + side * ((k - 1.5f) * 70.0f * (200.0f / 420.0f)));
 			// vr_agbt_row[k + 4] = VR_AGT_Spawn(-1, 200);
 			t0 = k + 4.0f;
 			I (OFS_RETURN) = qc::VR_AGT_Spawn (-1.0f, 200.0f).ofs ();

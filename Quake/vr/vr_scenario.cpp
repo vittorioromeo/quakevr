@@ -1613,6 +1613,10 @@ static bool launch(const char* id, const char* hint)
         }
         Cbuf_InsertText(va("map %s\n", Cmd_Quote(state.run.map.cStr()))); // (next: before the rest of a script)
     }
+    // The editor holds simulation time even across map changes. Close it
+    // before the next automated map starts, leaving interactive runs alone.
+    if (state.runAll && state.runAllCount > 1)
+        Cbuf_InsertText("vr_waveeditor_close\n");
     if (!state.runAll)
     {
         localEvents::testRun(state.run.id.cStr()); // (named in the voice notes that follow)

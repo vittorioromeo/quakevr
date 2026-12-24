@@ -128,11 +128,11 @@ def parse(lines):
     return out
 
 
-def centres(agent):
+def centres(agent, settle=30):
     """Where the lamp is for each torso turn, in the mock's tracking space (the off hand's grid centre)."""
     cmds = setup()
     for i, c in enumerate(CONFIGS):
-        cmds += config_cmds(c) + [f"vr_mock_hand off {REF[0]} {REF[1]} {REF[2]} {HAND_ROT}"] + waits(30) + [
+        cmds += config_cmds(c) + [f"vr_mock_hand off {REF[0]} {REF[1]} {REF[2]} {HAND_ROT}"] + waits(settle) + [
             f"vr_flashlight_probe cal{i}"]
     got = parse(run(agent, "fg_cal", cmds))
     result = []
@@ -239,7 +239,8 @@ def timing(agent, only=None):
     slot like the others) these take it too: a punch out and back with the grip pressed on the way out; a grip pressed at
     the lamp, the hand going on 15 cm past it; a grip pressed 33 cm out (a hand that reaches the lamp already closed).
     The control left (time scale 1): a grip closed 1.5 s before the hand gets there."""
-    cen = centres(agent)
+    # Calibrate after the torso has finished turning, as it has by the repeated reaches.
+    cen = centres(agent, settle=180)
     ok = True
     for scale, extra in SCALES.items():
         if only is not None and scale not in only:

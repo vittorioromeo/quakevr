@@ -625,8 +625,8 @@ void VR_E3_Begin ()
 		// if(e3_case == 1)
 		if (G->e3_case == 1.0f)
 		{
-			// g.velocity = v_forward * 300 + '0 0 60'; // (a two-hand shove's: VR_Push)
-			Ent (g_).set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3 (0.0f, 0.0f, 60.0f));
+			// Compare stagger recovery on both subjects below the threshold for a full fall.
+			Ent (g_).set (&qfields::velocity, (G->v_forward * 160.0f) + glm::vec3 (0.0f, 0.0f, 32.0f));
 			// if(!VR_Knockdown_Stagger(g, v_forward, 1, 1) || !g.vr_kd_stagger)
 			t0 = !qc::VR_Knockdown_Stagger (Ent (g_), G->v_forward, 1.0f, 1.0f);
 			if (!QI (t0))
