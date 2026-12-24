@@ -224,7 +224,9 @@ void test_f()
                vr_start_in.value);
     if (current().failed)
     {
-        Con_Printf("startmode: reason: %s | %s\n", failureLine(0), failureLine(1));
+        Con_Printf("startmode: reason: %s | %s\n", failureLine(0), failureLine(2));
+        if (failureLine(1)[0])
+            Con_Printf("startmode: advice: %s\n", failureLine(1));
     }
     if (asking())
     {
