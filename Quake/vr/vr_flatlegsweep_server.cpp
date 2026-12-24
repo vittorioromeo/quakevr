@@ -148,6 +148,11 @@ void meet(GameReport& report, edict_t* player, edict_t* m, float yaw, float thet
         chance = za::clamp(vr_flat_legsweep_chance.value, 0.f, 1.f) *
                  (tier == 2 ? za::clamp(vr_flat_legsweep_big_chance.value, 0.f, 1.f) : 1.f) *
                  za::min(1.f, mgroups::value(m, mgroups::Param::KdScale)) * za::clamp(paid, 0.f, 1.f);
+        // (Its group's Leg Sweep between 0 and 1, the armed ogres': times it. 0, the headset sweep's Off, isn't this one's.)
+        if (const float share = mgroups::value(m, mgroups::Param::Sweep); share > 0.f && share < 1.f)
+        {
+            chance *= share;
+        }
     }
     const float     phi       = glm::radians(yaw + theta);
     const glm::vec3 along     = glm::vec3{-za::sin(phi), za::cos(phi), 0.f} * sign;

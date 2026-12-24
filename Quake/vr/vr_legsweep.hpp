@@ -7,6 +7,7 @@
 
 #pragma once
 
+struct edict_s;
 
 namespace qvr::legsweep
 {
@@ -14,5 +15,9 @@ namespace qvr::legsweep
 void init();                     // vr_legsweep_table
 void serverFrame(bool worldRan); // VR_ServerFrameEnd, before foegrab::serverFrame: the hands' things against the humanoids'
                                  // legs (paused, !worldRan: the hands' tracks forgotten: no sweep, none from the pause's move)
+
+// Whether a sweep that is fast enough leaves `m` standing, by chance (its monster group's Knockdown Chance and Leg
+// Sweep below 1: the Mini Bosses, the armed ogres; no roll at 1).
+[[nodiscard]] bool keepsFeet(edict_s* m);
 
 } // namespace qvr::legsweep

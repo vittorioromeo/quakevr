@@ -22,6 +22,10 @@
 #include "vr_armedkinds.h"
 #include "console.h"
 #include "../vr/vr_mgroups.hpp"
+#include "../vr/vr_flatkick.hpp"
+#include "../vr/vr_flatlegsweep.hpp"
+#include "../vr/vr_foegrab.hpp"
+#include "../vr/vr_legsweep.hpp"
 
 #ifdef QVR_TESTS
 
@@ -55,6 +59,14 @@ enum Blow
 	PunchRaised,
 	Tug,
 	TugBehind,
+	Kick,
+	JumpKick,
+	KickHurt,
+	KickStaggering,
+	ShoveFront,
+	ShoveBehind,
+	FlatSweep,
+	StaffSweep,
 	Blows
 };
 constexpr const char* kBlows[Blows] = {
@@ -64,6 +76,14 @@ constexpr const char* kBlows[Blows] = {
     "4 punches on its raised gun",
     "tug (300-1100 N, 0.5 s)",
     "tug, unaware, from behind",
+    "kick",
+    "jumping kick",
+    "kick, at 25% health",
+    "kick, already staggering",
+    "shove, front",
+    "shove, from behind",
+    "leg sweep key",
+    "staff leg sweep, fast enough",
 };
 
 struct Tally
@@ -74,13 +94,15 @@ struct Tally
 struct OgreTough
 {
 	int column, blow, tries; // where it is
-	int phase; // 0 spawn, 1 wait armed, 2 strike, 3 a tug's pull
+	int phase; // 0 spawn, 1 wait armed, 2 strike, 3 a tug's pull, 4 watched after its blow, 5 staggering, then kicked
+	bool shaken, fell; // the watched blow: it staggered, it went down
 	float since;
 	unsigned seed;
 	Tally tally[Columns][Blows];
 	float kept[mg::paramCount]; // the armed ogres' settings
 	float flagsWas, yankWas, kindWas;
 	int unarmed;
+	glm::vec3 spot; // where this one stands: each try from there
 	char msgs[kMsgs][300];
 	int msg;
 };
@@ -121,8 +143,7 @@ void Settings (bool own)
 	for (int p = 0; p < mg::paramCount; p++)
 	{
 		const mg::Param param = static_cast<mg::Param> (p);
-		mg::setting (mg::armedogreGroup, param)
-		    .value = own ? ot.kept[p] : (param == mg::Param::Disarm ? 1.0f : mg::setting (mg::ogreGroup, param).value);
+		mg::setting (mg::armedogreGroup, param).value = own ? ot.kept[p] : mg::setting (mg::ogreGroup, param).value;
 	}
 }
 
@@ -180,6 +201,18 @@ void Punch (Ent p, Ent g_, float sp, bool onGun)
 	qc::VR_Hit_End ();
 }
 
+// your kick (impulse 19's), at what stands before you
+void KickIt (Ent p, bool jumping, float now)
+{
+	p.set (&qfields::vr_bash_time, 0.0f);
+	const SelfScope selfScope (p);
+	qvr::flatkick::setGameKicking (true, jumping);
+	qc::VR_FlatShove (0.0f, 1.0f);
+	qvr::flatkick::setGameKicking (false);
+	ot.since = now;
+	ot.phase = 4;
+}
+
 // what the try did to it, and what is left of it put away
 void Count (Ent g_)
 {
@@ -187,16 +220,20 @@ void Count (Ent g_)
 	Tally& t = ot.tally[ot.column][ot.blow];
 	const bool disarmed = !E (g_)->vr_ag_prop;
 	// (a stagger's balance under half: it goes over, VR_Knockdown_Stagger)
-	const bool down = E (g_)->vr_knockdown != 0.0f && (E (g_)->vr_kd_stagger == 0.0f || E (g_)->vr_kd_balance < 0.5f);
-	const bool staggered = E (g_)->vr_knockdown != 0.0f && !down;
+	const bool tugged = ot.blow == Tug || ot.blow == TugBehind; // (its stagger is the tug's own)
+	const bool loose = E (g_)->vr_knockdown != 0.0f && !tugged;
+	const bool down = ot.fell || (loose && (E (g_)->vr_kd_stagger == 0.0f || E (g_)->vr_kd_balance < 0.5f));
+	const bool staggered = (ot.shaken || loose) && !down;
 	t.disarmed += disarmed ? 1 : 0;
 	t.down += down ? 1 : 0;
 	t.staggered += staggered ? 1 : 0;
 	G->vr_ag_tug_test_force = 0.0f;
-	const bool tugged = ot.blow == Tug || ot.blow == TugBehind;
+	ot.shaken = ot.fell = false;
 	ot.tries++;
 	ot.phase = 2;
-	if (disarmed || down || staggered || tugged || E (g_)->vr_knockdown != 0.0f)
+	// (a blow on the body: a new one for each, what the last blow left never the next one's)
+	const bool pushed = ot.blow >= Kick && ot.blow <= FlatSweep;
+	if (disarmed || down || staggered || tugged || pushed || E (g_)->vr_knockdown != 0.0f)
 	{
 		qc::VR_AGT_Remove (g_);
 		qc::VR_AGT_ClearWeapons ();
@@ -250,6 +287,24 @@ void Finish (Ent p)
 	       Share (OgreNow, Tug, lost) > 0 && Share (OgreNow, Tug, lost) + 15 <= Share (OgreBefore, Tug, lost));
 	Check ("ogretough: grabbed unaware from behind it holds on",
 	       Share (OgreNow, TugBehind, lost) > 0 && Share (OgreNow, TugBehind, lost) < Share (OgreBefore, TugBehind, lost));
+	constexpr auto downs = &Tally::down;
+	Check ("ogretough: a kick puts it down, at most half as often as before",
+	       Share (OgreNow, Kick, downs) > 0 && Share (OgreNow, Kick, downs) * 2 <= Share (OgreBefore, Kick, downs));
+	Check ("ogretough: hurt or staggering it goes down more often than fresh",
+	       Share (OgreNow, KickHurt, downs) > Share (OgreNow, Kick, downs) &&
+	           Share (OgreNow, KickStaggering, downs) > Share (OgreNow, Kick, downs));
+	Check ("ogretough: a kick or a shove often only pushes it",
+	       Share (OgreNow, Kick, downs) + Share (OgreNow, Kick, &Tally::staggered) <= 75 &&
+	           Share (OgreNow, ShoveFront, downs) + Share (OgreNow, ShoveFront, &Tally::staggered) <= 75);
+	Check ("ogretough: from behind it goes down much more often than from the front, not always",
+	       Share (OgreNow, ShoveBehind, downs) >= Share (OgreNow, ShoveFront, downs) + 15 &&
+	           Share (OgreNow, ShoveBehind, downs) <= 85);
+	Check ("ogretough: a grunt shoved from behind goes down as before", Share (Grunt, ShoveBehind, downs) >= 95);
+	Check ("ogretough: a staff's leg sweep can take it down, not always (before: never)",
+	       Share (OgreBefore, StaffSweep, downs) == 0 && Share (OgreNow, StaffSweep, downs) > 0 &&
+	           Share (OgreNow, StaffSweep, downs) <= 80);
+	Check ("ogretough: the leg sweep key's is rarer than before",
+	       Share (OgreNow, FlatSweep, downs) < Share (OgreBefore, FlatSweep, downs));
 	E (p)->flags = ot.flagsWas;
 	SetCvar ("vr_agrunt_disarm_yank", ot.yankWas);
 	SetCvar ("vr_agrunt_test_kind", ot.kindWas);
@@ -300,12 +355,36 @@ void VR_AGOT_Frame ()
 	if (ot.phase == 1)
 	{
 		if (E (g_)->vr_ag_prop && now >= ot.since + 0.3f)
+
+		{
 			ot.phase = 2; // (its arms posed and sent)
+			ot.spot = E (g_)->origin;
+		}
 		else if (now >= ot.since + 5.0f)
 		{
 			ot.unarmed++;
 			Count (g_);
 		}
+		return;
+	}
+	if (ot.phase == 4)
+	{
+		if (E (g_)->vr_knockdown != 0.0f)
+		{
+			ot.shaken = true;
+			ot.fell = E (g_)->vr_kd_stagger == 0.0f;
+		}
+		// (a leg sweep takes its time to come round; a stagger ends standing or down)
+		const bool standing = E (g_)->vr_knockdown == 0.0f &&
+		                      (ot.shaken || now >= ot.since + (ot.blow == FlatSweep ? 0.8f : 0.05f));
+		if (ot.fell || standing || now >= ot.since + 4.0f)
+			Count (g_);
+		return;
+	}
+	if (ot.phase == 5)
+	{
+		if (now >= ot.since + 0.2f)
+			KickIt (p, false, now);
 		return;
 	}
 	if (ot.phase == 3)
@@ -316,12 +395,18 @@ void VR_AGOT_Frame ()
 		return;
 	}
 	// the try: it stands fresh, its enemy you (or unaware), its weapon down or raised
+	bi::setorigin (g_, ot.spot); // (the last blow pushed it)
+	g_.set (&qfields::velocity, glm::vec3 (0.0f));
 	g_.set (&qfields::vr_agpar_load, 0.0f);
 	g_.set (&qfields::vr_agpar_last, now - 2.0f);
-	const bool behind = ot.blow == TugBehind;
-	qc::VR_AGST_Hold (g_, behind ? 0.0f : ot.blow == PunchRaised ? 2.0f : 1.0f);
+	const bool behind = ot.blow == TugBehind || ot.blow == ShoveBehind;
+	qc::VR_AGST_Hold (g_, ot.blow == TugBehind ? 0.0f : ot.blow == PunchRaised ? 2.0f : 1.0f);
 	const float toYou = bi::vectoyaw (E (p)->origin - E (g_)->origin);
-	E (g_)->angles.y = behind ? toYou + 180.0f : toYou;
+	// (a little off each time: a ragdoll falls alike from alike)
+	E (g_)->angles.y = (behind ? toYou + 180.0f : toYou) + Between (-25.0f, 25.0f);
+	glm::vec3 away = E (g_)->origin - E (p)->origin;
+	away.z = 0.0f;
+	away = qbi::normalize (away);
 	switch (ot.blow)
 	{
 		case PunchLight:
@@ -340,6 +425,49 @@ void VR_AGOT_Frame ()
 				g_.set (&qfields::vr_agpar_last, now - 2.0f); // (each its own blow, not the last one's again)
 				Punch (p, g_, 5.5f, true);
 			}
+			break;
+		case KickStaggering:
+		{
+			G->vr_kd_stagger_far = 1.0f;
+			const SelfScope selfScope (p);
+			qc::VR_Knockdown_Stagger (g_, away, Between (0.3f, 0.6f), 1.0f); // (steady: it would have stood)
+			G->vr_kd_stagger_far = 0.0f;
+			ot.since = now;
+			ot.phase = 5;
+			return;
+		}
+		case KickHurt:
+			g_.set (&qfields::max_health, 1000.0f);
+			g_.set (&qfields::health, 250.0f);
+			KickIt (p, false, now);
+			return;
+		case Kick:
+		case JumpKick:
+			KickIt (p, ot.blow == JumpKick, now);
+			return;
+		case ShoveFront:
+		case ShoveBehind:
+		{
+			G->vr_bash_exhaust_dmg = G->vr_bash_exhaust_push = 1.0f;
+			const SelfScope selfScope (p);
+			qc::VR_Bash_Hit (g_,
+			                 E (g_)->origin + glm::vec3 (0.0f, 0.0f, 16.0f),
+			                 away,
+			                 G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, // (QVR_HITKIND_SHOVE's value, as VR_Knockdown_Try's)
+			                 -1.0f,
+			                 1.0f,
+			                 qc::VR_Shove_HandsPush (1.0f));
+			ot.since = now;
+			ot.phase = 4;
+			return;
+		}
+		case FlatSweep:
+			qvr::flatlegsweep::gameStart (p.ed ());
+			ot.since = now;
+			ot.phase = 4;
+			return;
+		case StaffSweep: // (the headset's: past its speed, whether it takes this one and it falls)
+			ot.fell = qvr::foegrab::humanoid (g_.ed ()) && !qvr::legsweep::keepsFeet (g_.ed ());
 			break;
 		default:
 			g_.set (&qfields::vr_ag_tug_cool, 0.0f);

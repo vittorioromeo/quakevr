@@ -14,6 +14,7 @@
 //   push        how far shoves, bashes and unbalancing hits move it, times this (0: bosses stand their ground)
 //   stagger     hits' chance to unbalance it, times this
 //   sweep       ... leggrab: the leg sweep, the leg pull and lift take it (the skull wizard's robe has no legs)
+//               (sweep a chance: between 0 and 1 a sweep that is fast enough takes it down only so often)
 //   lift        ... necksnap, manhandle: the lift, the neck snap, grabbing it staggered or weak take it (humanoids)
 //   throw       the two-hand throw: 0 never, 1 only when hurt, 2 always
 //   hold        one hand's hold on it, 0..1 (-1: by its size)
@@ -37,6 +38,8 @@
 //   disarm      how hard an armed one's weapon is to take from it, every way (the game's VR_AG_DisarmResist): a
 //               strike's speed, a throw's momentum and a tug's forces times this, a body blow's damage times its
 //               square, a parry's and a shot's chance divided by it
+//   surprise    how often a shove or a kick it doesn't see coming (unaware, from behind) is certain to topple it, 0..1
+//   shovestagger  how often a shove or a kick that leaves it on its feet staggers it at all, 0..1 (else only pushed)
 
 defaults
 {
@@ -80,6 +83,8 @@ defaults
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group army // Grunts
@@ -124,6 +129,8 @@ group army // Grunts
     raggrab_free "1"
     limbrip "1"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group enforcer // Enforcers
@@ -168,6 +175,8 @@ group enforcer // Enforcers
     raggrab_free "1"
     limbrip "1"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group knight // Knights
@@ -212,6 +221,8 @@ group knight // Knights
     raggrab_free "0.8"
     limbrip "1"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group hknight // Death Knights
@@ -256,6 +267,8 @@ group hknight // Death Knights
     raggrab_free "0.6"
     limbrip "1"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 // The rare strong humanoids (the author, 2026-10-23: "you cannot just cheese it by turning it into a ragdoll"): the
@@ -303,6 +316,8 @@ group miniboss // Mini Bosses
     raggrab_free "0.4"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group eliteknight // Elite Knights
@@ -347,6 +362,8 @@ group eliteknight // Elite Knights
     raggrab_free "0.5"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group ogre // Ogres
@@ -391,13 +408,15 @@ group ogre // Ogres
     raggrab_free "0.6"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group armedogre // Armed Ogres (the ogre as an armed humanoid: vr_mgroups.cpp groupOf)
 {
     skewer "0.4"
     kdtrig "1"
-    resist "2.5"
+    resist "3.5"
     ledge "1"
     stairs "1"
     slope "1"
@@ -407,19 +426,19 @@ group armedogre // Armed Ogres (the ogre as an armed humanoid: vr_mgroups.cpp gr
     blast "1"
     thrown "1"
     tackle "1"
-    shove "0.15"
-    push "1"
-    stagger "1"
-    sweep "0"
+    shove "0.09"
+    push "0.7"
+    stagger "0.5"
+    sweep "0.6"
     leggrab "0"
     lift "0"
     necksnap "0"
     manhandle "0"
     throw "1"
     hold "-1"
-    poise "1.4"
+    poise "1.6"
     health "1"
-    kdscale "1"
+    kdscale "0.75"
     downtime "1"
     getup "1"
     snapkills "1"
@@ -435,6 +454,8 @@ group armedogre // Armed Ogres (the ogre as an armed humanoid: vr_mgroups.cpp gr
     raggrab_free "0.6"
     limbrip "0"
     disarm "1.6"
+    surprise "0.45"
+    shovestagger "0.4"
 }
 
 group zombie // Zombies
@@ -479,6 +500,8 @@ group zombie // Zombies
     raggrab_free "1.5"
     limbrip "2"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group mummy // Mummies
@@ -523,6 +546,8 @@ group mummy // Mummies
     raggrab_free "1"
     limbrip "2"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group dog // Rottweilers
@@ -567,6 +592,8 @@ group dog // Rottweilers
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group demon // Fiends
@@ -611,6 +638,8 @@ group demon // Fiends
     raggrab_free "0.3"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group shambler // Shamblers
@@ -655,6 +684,8 @@ group shambler // Shamblers
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group gremlin // Gremlins
@@ -699,6 +730,8 @@ group gremlin // Gremlins
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group skullwiz // Skull Wizards
@@ -743,6 +776,8 @@ group skullwiz // Skull Wizards
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group crawler // Spiders and Crawlers
@@ -787,6 +822,8 @@ group crawler // Spiders and Crawlers
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group giant // Giants
@@ -831,6 +868,8 @@ group giant // Giants
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group wizard // Scrags and Gargoyles
@@ -875,6 +914,8 @@ group wizard // Scrags and Gargoyles
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group shalrath // Vores
@@ -919,6 +960,8 @@ group shalrath // Vores
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group tarbaby // Spawns
@@ -963,6 +1006,8 @@ group tarbaby // Spawns
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group fish // Fish and Eels
@@ -1007,6 +1052,8 @@ group fish // Fish and Eels
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group floater // Wraiths and Floaters
@@ -1051,6 +1098,8 @@ group floater // Wraiths and Floaters
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group machine // Machines
@@ -1095,6 +1144,8 @@ group machine // Machines
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group boss // Bosses
@@ -1139,6 +1190,8 @@ group boss // Bosses
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }
 
 group other // Others
@@ -1183,4 +1236,6 @@ group other // Others
     raggrab_free "1"
     limbrip "0"
     disarm "1"
+    surprise "1"
+    shovestagger "1"
 }

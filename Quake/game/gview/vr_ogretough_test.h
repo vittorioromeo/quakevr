@@ -10,7 +10,9 @@ struct qgv_vr_ogretough_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[1573];
+	int _32[587];
+	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
+	int _620[985];
 	float cvarh_vr_agrunt_disarm_yank; // 1605
 	int _1606[175];
 	float cvarh_vr_agrunt_test_kind; // 1781
@@ -18,7 +20,12 @@ struct qgv_vr_ogretough_test
 	float cvarh_vr_dmg_fist; // 2253
 	int _2254[734];
 	float cvarh_vr_melee_punch_mult; // 2988
-	int _2989[34421];
+	int _2989[4126];
+	float vr_bash_exhaust_dmg; // 7115
+	float vr_bash_exhaust_push; // 7116
+	int _7117[1004];
+	float vr_kd_stagger_far; // 8121
+	int _8122[29288];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
 	int _37416[4];

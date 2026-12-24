@@ -227,7 +227,9 @@ constexpr const char* paramKeys[paramCount] =
      "raggrab_recover",
      "raggrab_free",
      "limbrip",
-     "disarm"};
+     "disarm",
+     "surprise",
+     "shovestagger"};
 
 struct Settings
 {

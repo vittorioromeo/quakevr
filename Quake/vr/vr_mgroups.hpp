@@ -61,6 +61,8 @@ enum class Param : int
     RagGrabFree,
     LimbRip, // a limb torn off by a player's hands (vr_foegrab_rip): 0 never, 1 with Quad Damage or Berserk, 2 always
     Disarm,  // how hard an armed one's weapon is to take, times (the game's VR_AG_DisarmResist: every way of losing it)
+    Surprise,     // the chance a shove unaware or from behind is certain to topple it (vr_knockdown_surprise)
+    ShoveStagger, // the chance a shove or a kick that leaves it on its feet staggers it at all (else only pushed)
     Count
 };
 inline constexpr int paramCount = static_cast<int>(Param::Count);

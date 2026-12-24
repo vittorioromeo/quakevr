@@ -54,7 +54,10 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      MgroupTimes,
      "Strong hits' chance to unbalance it (Knockdowns > Hits Unbalance), times this. 0: never. Bosses (1000 health "
      "or more) never."},
-    {"Leg Sweep", MgroupToggle, "A staff-like thing swept through its lower legs knocks it down (Knockdowns > Leg Sweep)."},
+    {"Leg Sweep",
+     MgroupChance,
+     "How often a staff-like thing swept fast enough through its lower legs knocks it down (Knockdowns > Leg Sweep). "
+     "1: always, 0: never. Between them, the leg sweep key's chance is times this too."},
     {"Leg Pull and Lift", MgroupToggle, "Both hands on its legs pull them out or lift it by them (Holding Enemies)."},
     {"Lift", MgroupToggle, "Both hands pulling up lift it off its feet (Holding Enemies > Lift)."},
     {"Neck Snap", MgroupToggle, "Both hands twisting its head snap its neck (Holding Enemies > Neck Snap)."},
@@ -139,6 +142,14 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      "How hard an armed one's weapon is to take from it, every way: a strike on its weapon or hand must be this many "
      "times as fast (a body blow there as hard as this times itself), a tug's pull this many times as strong, a throw this "
      "many times as heavy; a parry's or a shot's chance divided by it. 1: the usual."},
+    {"Surprise Shove",
+     MgroupChance,
+     "How often a shove or a kick it does not see coming (unaware of you, or from behind) puts it down for certain "
+     "(Knockdowns > Surprise Shoves): else it is shoved as any other time. 1: always."},
+    {"Shove Stagger",
+     MgroupChance,
+     "How often a shove or a kick that doesn't put it down staggers it; else it is only pushed back. More as it is "
+     "hurt, less as you tire. 1: always."},
 };
 
 [[nodiscard]] Item mgroupItem(int g, mgroups::Param p, const char* label)
@@ -215,7 +226,7 @@ template <int G>
         }
         if (p == static_cast<int>(mgroups::Param::Disarm))
         {
-            items.pushBack(header("Disarming"));
+            items.pushBack(header("Heavy Ones"));
         }
         items.pushBack(mgroupItem(G, static_cast<mgroups::Param>(p), mgroupParamRows[p].label));
     }

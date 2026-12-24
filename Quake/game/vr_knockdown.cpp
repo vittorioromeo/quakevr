@@ -12,6 +12,7 @@
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_box3d.hpp"
+#include "../vr/vr_mgroups.hpp"
 #include "../vr/tunables/vr_tunables_knockdown.hpp"
 #include "../vr/cvars/vr_cvars_kdtrig.hpp"
 #include "console.h"
@@ -1815,7 +1816,7 @@ float VR_Knockdown_Restagger (Ent e, glm::vec3 xForward, float xPush, float chan
 	if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 	{
 		Con_Printf ("knockdown: %s struck again staggering: topple chance %.2f (its %.2f x %g), roll %.2f: %s\n",
-		            PR_GetString (E (e)->classname.bits ()),
+		            PR_GetString (E (e)->classname.id ()),
 		            topple,
 		            chance,
 		            qvr::vr_knockdown_restagger_topple.value,
@@ -2091,6 +2092,17 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 		ternary_77526 = 0.0f;
 	}
 	surprise = ternary_77526;
+	// ogretough (the armed ogre; every other group's 1 as before, no roll more): a surprised one certain to go over only by
+	// its group's Surprise Shove times the hands and the stamina, else shoved as any.
+	const float caught = qvr::mgroups::value (e.ed (), qvr::mgroups::Param::Surprise);
+	if (surprise != 0.0f && caught < 1.0f)
+	{
+		const float sure = (caught * qbi::min_ (1.0f, qbi::max_ (0.0f, hands))) * stamina;
+		if (qbi::random () >= sure)
+		{
+			surprise = 0.0f;
+		}
+	}
 	// float roll = random();
 	roll = qbi::random ();
 	if (roll < chance)
@@ -2102,6 +2114,24 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 	{
 		// return VR_Knockdown_LedgeBackpedal(e, xForward, xPush);
 		return qc::VR_Knockdown_LedgeBackpedal (e, xForward, xPush);
+	}
+	// ogretough: a heavy one that keeps its feet is staggered at all only by its group's Shove Stagger (more as it is hurt,
+	// as the knockdown's chance), else only pushed. (Every other group's 1: always, no roll more.)
+	const float shaken = qvr::mgroups::value (e.ed (), qvr::mgroups::Param::ShoveStagger);
+	if (shaken < 1.0f && chance > 0.0f && !ledge && surprise == 0.0f && roll >= chance)
+	{
+		const float hurt = 1.0f + (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_knockdown_damage)) * lost);
+		if (qbi::random () >= (shaken * hurt) * stamina)
+		{
+			if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
+			{
+				Con_DPrintf ("knockdown: %s only pushed (chance %.2f, roll %.2f)\n",
+				             PR_GetString (E (e)->classname.id ()),
+				             chance,
+				             roll);
+			}
+			return 0.0f;
+		}
 	}
 	// if(chance > 0 && !ledge && ragdollcanstagger(e))
 	t0 = (chance > 0.0f) && (!ledge);

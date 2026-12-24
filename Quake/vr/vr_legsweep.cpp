@@ -674,12 +674,14 @@ void sweepHand(edict_t* player, int hand, Track& was, const Held& held, const Bo
             note(hand, m, va("%s: too slow (%.0f kg: %.2f m/s needed)", why, mass, need / units::metresToUnits()));
             continue;
         }
-        // A tough monster group (Monster Groups > Knockdown Chance below 1: the Mini Bosses) keeps its feet by chance
-        // (the server's seed: srvrandom's Legsweep stream).
-        if (const float kd = mgroups::value(m, mgroups::Param::KdScale);
-            kd < 1.f && srvrandom::draw01(srvrandom::Stream::Legsweep) >= kd)
+        if (legsweep::keepsFeet(m))
         {
-            note(hand, m, va("%s: it keeps its feet (its monster group's Knockdown Chance %.2f)", why, kd));
+            note(hand,
+                 m,
+                 va("%s: it keeps its feet (its monster group's Knockdown Chance %.2f, Leg Sweep %.2f)",
+                    why,
+                    mgroups::value(m, mgroups::Param::KdScale),
+                    mgroups::value(m, mgroups::Param::Sweep)));
             sweeps.get().swept[sweeps.get().sweptNext] = Swept{e, qcvm->time};
             sweeps.get().sweptNext                     = (sweeps.get().sweptNext + 1) % maxSwept;
             continue;
@@ -923,4 +925,11 @@ void qvr::legsweep::serverFrame(bool worldRan)
         updatePlayer(c.edict, history, qcvm->time);
     }
     VR_ProfileEnd();
+}
+
+bool qvr::legsweep::keepsFeet(edict_t* m)
+{
+    // (The server's seed: srvrandom's Legsweep stream.)
+    const float kd = mgroups::value(m, mgroups::Param::KdScale) * mgroups::value(m, mgroups::Param::Sweep);
+    return kd < 1.f && srvrandom::draw01(srvrandom::Stream::Legsweep) >= kd;
 }
