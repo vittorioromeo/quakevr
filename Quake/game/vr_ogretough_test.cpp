@@ -30,6 +30,9 @@
 #ifdef QVR_TESTS
 
 	#include <stdio.h>
+	#include <string.h>
+	#include "Zancle/Math/Fabs.hpp"
+	#include "Zancle/Math/MinMax.hpp"
 
 namespace
 {
@@ -100,8 +103,10 @@ struct OgreTough
 	unsigned seed;
 	Tally tally[Columns][Blows];
 	float kept[mg::paramCount]; // the armed ogres' settings
-	float flagsWas, yankWas, kindWas;
+	float flagsWas, yankWas, kindWas, craterWas;
 	int unarmed;
+	glm::vec3 you; // where you stand: room before you for it to stagger in
+	bool roomy;
 	glm::vec3 spot; // where this one stands: each try from there
 	char msgs[kMsgs][300];
 	int msg;
@@ -213,6 +218,72 @@ void KickIt (Ent p, bool jumping, float now)
 	ot.phase = 4;
 }
 
+// The free way before `at`, units: level floor, no wall, monster, button or trigger a body as wide as an ogre's would meet.
+float RoomBefore (Ent p, const glm::vec3& at, const glm::vec3& fw)
+{
+	QG_VIEW* const G = (QG_VIEW*)qcvm->globals;
+	constexpr float wanted = 352.0f, wide = 56.0f;
+	bi::traceline (E (p)->origin, at, 0.0f, p);
+	if (G->trace_fraction < 1.0f)
+		return 0.0f;
+	const glm::vec3 lo (-wide, -wide, -16.0f), hi (wide, wide, 56.0f);
+	bi::tracebox (at, lo, hi, at + fw * wanted, 0.0f, p);
+	if (G->trace_startsolid != 0.0f)
+		return 0.0f;
+	const float room = wanted * G->trace_fraction;
+	for (float d = 0.0f; d <= room + wide; d += 32.0f)
+	{
+		const glm::vec3 over = at + fw * d;
+		bi::traceline (over, over - glm::vec3 (0.0f, 0.0f, 96.0f), 1.0f, p);
+		if (G->trace_fraction >= 1.0f || za::fabs (G->trace_endpos.z - (E (p)->absmin.z + 1.0f)) > 4.0f)
+			return 0.0f;
+	}
+	const glm::vec3 mid = at + fw * (room * 0.5f);
+	for (int e = 1; e < qcvm->num_edicts; e++)
+	{
+		edict_t* const ed = EDICT_NUM (e);
+		if (ed->free ||
+		    (ed->v.solid != static_cast<float> (SOLID_TRIGGER) && ed->v.solid != static_cast<float> (SOLID_BSP)) ||
+		    !ed->v.classname)
+			continue;
+		const char* const name = PR_GetString (ed->v.classname);
+		if (strncmp (name, "trigger_", 8) != 0 && strncmp (name, "func_button", 11) != 0)
+			continue;
+		const float reach = room * 0.5f + wide;
+		if (ed->v.absmin[0] < mid.x + reach && ed->v.absmax[0] > mid.x - reach && ed->v.absmin[1] < mid.y + reach &&
+		    ed->v.absmax[1] > mid.y - reach && ed->v.absmin[2] < mid.z + 64.0f && ed->v.absmax[2] > mid.z - 64.0f)
+			return 0.0f;
+	}
+	return room;
+}
+
+// you, stood where the most of it is before you (the way you face kept: the headset's)
+void FindRoom (Ent p)
+{
+	QG_VIEW* const G = (QG_VIEW*)qcvm->globals;
+	bi::makevectors (glm::vec3 (0.0f, E (p)->angles.y, 0.0f));
+	const glm::vec3 fw = G->v_forward, from = E (p)->origin;
+	float best = 0.0f;
+	ot.you = from;
+	for (int ring = 0; ring <= 20; ring++)
+		for (int x = -ring; x <= ring; x++)
+			for (int y = -ring; y <= ring; y++)
+			{
+				if (za::max (x < 0 ? -x : x, y < 0 ? -y : y) != ring)
+					continue;
+				const glm::vec3 at = from + glm::vec3 ((float)x, (float)y, 0.0f) * 48.0f;
+				const float room = RoomBefore (p, at, fw);
+				if (room > best + 1.0f)
+				{
+					best = room;
+					ot.you = at;
+				}
+			}
+	ot.roomy = best >= 300.0f;
+	Con_Printf ("ogretough 285: %.0f units free before you at %.0f %.0f %.0f\n", best, ot.you.x, ot.you.y, ot.you.z);
+	bi::setorigin (p, ot.you);
+}
+
 // what the try did to it, and what is left of it put away
 void Count (Ent g_)
 {
@@ -275,6 +346,7 @@ void Finish (Ent p)
 		Con_Printf ("\n");
 	}
 	constexpr auto lost = &Tally::disarmed;
+	Check ("ogretough: room to stagger in", ot.roomy);
 	Check ("ogretough: every try stood armed", ot.unarmed == 0);
 	Check ("ogretough: a grunt loses its gun to a medium punch at its arm", Share (Grunt, PunchMedium, lost) >= 50);
 	Check ("ogretough: a light or medium punch never disarms the ogre",
@@ -307,6 +379,7 @@ void Finish (Ent p)
 	       Share (OgreNow, FlatSweep, downs) < Share (OgreBefore, FlatSweep, downs));
 	E (p)->flags = ot.flagsWas;
 	SetCvar ("vr_agrunt_disarm_yank", ot.yankWas);
+	SetCvar ("vr_geomod", ot.craterWas);
 	SetCvar ("vr_agrunt_test_kind", ot.kindWas);
 	SetCvar ("vr_agrunt_test", 0.0f);
 	ot = OgreTough {};
@@ -331,8 +404,11 @@ void VR_AGOT_Frame ()
 		ot.flagsWas = E (p)->flags;
 		ot.yankWas = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
 		ot.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		ot.craterWas = (float)Cvar_VariableValue ("vr_geomod");
 		SetCvar ("vr_agrunt_disarm_yank", 0.0f);
+		SetCvar ("vr_geomod", 0.0f); // (an ogre's stray grenade cratered the floor: every later one fell in the hole)
 		E (p)->flags = (float)((int)E (p)->flags | 128 | 64); // (FL_GODMODE, FL_NOTARGET)
+		FindRoom (p);
 		G->vr_agt_step = 1.0f;
 	}
 	if (ot.column >= Columns)
@@ -345,6 +421,7 @@ void VR_AGOT_Frame ()
 	Ent g_ = G->vr_agt_grunt;
 	if (ot.phase == 0)
 	{
+		bi::setorigin (p, ot.you);
 		Settings (ot.column != OgreBefore);
 		SetCvar ("vr_agrunt_test_kind", ot.column == Grunt ? 0.0f : armed::ogre);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (ot.column == Grunt ? 4.0f : armed::grenadeLauncher, 72.0f);
@@ -429,9 +506,10 @@ void VR_AGOT_Frame ()
 		case KickStaggering:
 		{
 			G->vr_kd_stagger_far = 1.0f;
+			G->vr_kd_stagger_sure = ot.column == OgreNow ? 1.0f : 0.0f; // (as its own staggers are: VR_Knockdown_Try)
 			const SelfScope selfScope (p);
 			qc::VR_Knockdown_Stagger (g_, away, Between (0.3f, 0.6f), 1.0f); // (steady: it would have stood)
-			G->vr_kd_stagger_far = 0.0f;
+			G->vr_kd_stagger_far = G->vr_kd_stagger_sure = 0.0f;
 			ot.since = now;
 			ot.phase = 5;
 			return;

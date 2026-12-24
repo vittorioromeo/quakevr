@@ -2133,6 +2133,10 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 			return 0.0f;
 		}
 	}
+	// ogretough: and staggered it keeps its feet, as a parry's stagger does (only no floor takes it over): the chance above is
+	// its whole chance to go down. (Any other's stagger may still go over by its lean: most of a stock ogre's did, vr_agrunt_test
+	// 285: every shove and kick put it down.)
+	const bool steady = shaken < 1.0f && surprise == 0.0f && roll >= chance;
 	// if(chance > 0 && !ledge && ragdollcanstagger(e))
 	t0 = (chance > 0.0f) && (!ledge);
 	if (QI (t0))
@@ -2201,7 +2205,11 @@ float VR_Knockdown_Try (Ent e, glm::vec3 xForward, float xKind, float xHand, flo
 			bi::dprint (bi::sprintf (qstr::chance_2f_roll_2f_a_stagger, chance, roll, balance, ternary_77532));
 		}
 		// return VR_Knockdown_Stagger(e, xForward, xPush, balance);
-		return qc::VR_Knockdown_Stagger (e, xForward, xPush, balance);
+		const float sureWas = G->vr_kd_stagger_sure;
+		G->vr_kd_stagger_sure = steady ? 1.0f : sureWas;
+		const float went = qc::VR_Knockdown_Stagger (e, xForward, xPush, balance);
+		G->vr_kd_stagger_sure = sureWas;
+		return went;
 	}
 	// if(cvar_hget(cvarh_vr_knockdown_debug))
 	t0 = qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f;

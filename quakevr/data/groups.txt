@@ -426,7 +426,7 @@ group armedogre // Armed Ogres (the ogre as an armed humanoid: vr_mgroups.cpp gr
     blast "1"
     thrown "1"
     tackle "1"
-    shove "0.09"
+    shove "0.15"
     push "0.7"
     stagger "0.5"
     sweep "0.6"
