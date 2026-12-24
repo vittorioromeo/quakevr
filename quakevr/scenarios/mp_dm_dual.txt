@@ -3,7 +3,7 @@
 title Deathmatch with a bot carrying a super nailgun and shotgun
 mp dm
 map vrtesthall
-start 0 -288 25 90
+start -256 -288 24 90
 god
 give "Shotgun" main
 cvar vr_bot_dual_wield 1

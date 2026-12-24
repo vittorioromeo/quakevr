@@ -23,10 +23,15 @@
 #include "console.h"
 #include "world.h"
 #include "host.h"
+extern "C"
+{
+#include "host_local.h"
+}
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/MinMax.hpp"
 #include "vr_files.hpp"
 #include "vr_mapindex.hpp"
 #include "vr_mapinstall.hpp"
@@ -131,7 +136,7 @@ struct Scenario
     bool    hasStartYaw{false};
     bool    god{false}, notarget{false};
     float   health{0.f};
-    Mp      mp{Mp::None}; // `mp coop|dm`: a local multiplayer game (mpSlots slots, nothing opened on the network)
+    Mp      mp{Mp::None}; // `mp coop|dm`: a local multiplayer game (local seats and bots, no network listener)
     BotMode botMode{BotMode::Passive};
     za::Vector<Give>       gives;
     za::Vector<Spawn>      spawns;
@@ -154,7 +159,7 @@ struct PlacedBot
     bool      dead{false};
 };
 
-// An `mp` scene's game: this many client slots (you and up to three bots), with `listen 0` kept (no socket opened).
+// An `mp` scene's game: at least this many client slots (one seat and up to three bots), with `listen 0` kept (no socket opened).
 static constexpr int mpSlots = 4;
 
 // A spawn line's entity as placed: runall checks it is still there (or, freed, that what it made stands at its spot:
@@ -1583,7 +1588,7 @@ static bool launch(const char* id, const char* hint)
     state.reloaded     = false;
     state.phaseSince   = realtime;
     Con_Printf("vr_scenario: %s: loading %s\n", id, state.run.map.cStr());
-    // An mp scene: a game of mpSlots client slots, set while no server runs (`vr_scenario slots`: as maxplayers does,
+    // An mp scene: reserve a slot per local player and bot, set while no server runs (`vr_scenario slots`: as maxplayers does,
     // but no `listen 1`: nothing opened on the network; the bots are in-process). The slots before come back with the
     // next single-player scene, or once no game runs.
     // FrikBot brings a coop game's bots back on the next map (their slots in scratch1, QC BotInit): a scene starts with
@@ -1592,7 +1597,13 @@ static bool launch(const char* id, const char* hint)
     {
         Cvar_SetQuick(saved, "0");
     }
-    const int slots = state.run.mp != Mp::None ? mpSlots : state.slotsBefore > 0 ? state.slotsBefore : 0;
+    int slots = state.slotsBefore;
+    if (state.run.mp != Mp::None)
+    {
+        const host_local_t* local = Host_LocalClient();
+        const int           seats = local ? local->seatsPlaying() : 1;
+        slots                     = za::max(mpSlots, seats + static_cast<int>(state.run.bots.size()));
+    }
     if (slots > 0 && slots != svs.maxclients)
     {
         if (state.run.mp != Mp::None && state.slotsBefore == 0)

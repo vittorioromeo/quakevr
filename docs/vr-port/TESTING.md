@@ -131,10 +131,12 @@ mp dm                                               # a local multiplayer game (
 bot passive 128 0 "Knight's Sword"                  # a bot (passive|active) at fwd, left facing you, a Weapons entry in its hand [main|off]
 ```
 
-- **Multiplayer scenes** (`mp coop|dm`, then `bot` lines): the map loads as a local game of 4 client slots, you and
-  up to three FrikBots, all in this one game: nothing is opened on the network (no `listen 1`: the slots are set by
-  `vr_scenario slots`, not `maxplayers`), so no second client can join it; a line that needs a second player's view
-  keeps its hands-on test in `Misc/quakevr/mp/mp_local.ps1`, and the scene gives the host's half. `deathmatch`/`coop`
+- **Multiplayer scenes** (`mp coop|dm`, then `bot` lines) run locally with four slots by default.
+  Each local player and each scripted bot gets a slot. With four seats and three bots this requires seven.
+  The scene uses `vr_scenario slots` without enabling network listening. Keep the extra players' spawn
+  points out of the path between the host and a target. Run `Misc/quakevr/seat_scenario_test.sh <tree>`
+  for four seats and `seat_dm_limb_test.sh <tree>` for axe damage. Tests that need a separate online
+  client still use `Misc/quakevr/mp/mp_local.ps1`. `deathmatch`/`coop`
   are set for the test and put back; the slots before come back with the next single-player scene (or once no game
   runs). A `bot` joins as `impulse 100` does, then is put at its spot facing you: `passive` stands still, presses
   nothing (never attacks or parries: `vr_bot_freeze 1`, `vr_bot_parry_chance 0`), takes hits, and is put back at its

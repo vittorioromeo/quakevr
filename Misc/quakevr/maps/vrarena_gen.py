@@ -48,7 +48,7 @@
 # clearance to the staircases is the same), and the new brushes are the room's own trim: 4 to 16 units out of a wall.
 #
 # Entities (point entities for the wave director; quakevr.fgd has them from QC's QUAKED notes):
-#   info_player_start   (1)  0 0 120                8 above the 16-high pad on the dais' top (its top face is at 112)
+#   info_player_start   (1)  0 0 136               24 above the 16-high pad on the dais' top (its top face is at 112)
 #   info_arena_spawn   (12)  "kind" 1 = ground level, 2 = high (a drop):
 #                            4 tower tops     402 402 256   and 4 walkway landings 736 +-288 256  -> kind 2
 #                            4 ground corners 640 640 0                                           -> kind 1
@@ -588,7 +588,7 @@ def geometry(mw):
                  + [(sx * 736, sy * 288, WALK_TOP, 2) for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))]
                  + [(sx * 640, sy * 640, ZF, 1) for sx, sy in ((1, 1), (-1, 1), (-1, -1), (1, -1))])
     ITEMS[:] = [(196, 196, 48), (-196, 196, 48), (196, -196, 48)]
-    ents = [{"classname": "info_player_start", "origin": "0 0 120", "angle": "90"}]
+    ents = [{"classname": "info_player_start", "origin": "0 0 136", "angle": "90"}]
     ents += [{"classname": "info_arena_spawn", "origin": "%d %d %d" % p[:3], "kind": str(p[3])} for p in SPAWNS]
     ents += [{"classname": "info_arena_item", "origin": "%d %d %d" % p} for p in ITEMS]
     ents += [{"classname": "info_arena_banner", "origin": "%d %d %d" % (x, y, BANNER_Z), "angle": str(a),

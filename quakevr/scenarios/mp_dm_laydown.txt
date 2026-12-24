@@ -2,7 +2,7 @@
 title Deathmatch: a bot lying down with its gun
 mp dm
 map vrtesthall
-start 0 -288 25 90
+start -256 -288 24 90
 god
 notarget
 bot passive 110 0 "Shotgun"

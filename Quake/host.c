@@ -284,8 +284,12 @@ void	Host_FindMaxClients (void)
 		svs.maxclients = MAX_SCOREBOARD;
 
 	svs.maxclientslimit = svs.maxclients;
-	if (svs.maxclientslimit < 4)
-		svs.maxclientslimit = 4;
+	// QVR BEGIN: reserve room for all local seats and three scenario bots. The active
+	// player count and the listen setting stay as selected at startup.
+	const int reserve = Host_HasClient () ? MAX_SPLITSEATS + 3 : 4;
+	if (svs.maxclientslimit < reserve)
+		svs.maxclientslimit = reserve;
+	// QVR END
 	svs.clients = (struct client_s *) Hunk_AllocName (svs.maxclientslimit*sizeof(client_t), "clients");
 
 	if (svs.maxclients > 1)
