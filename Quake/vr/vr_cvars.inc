@@ -2147,6 +2147,15 @@ QVR_CVAR(vr_ammo_pouch_crouch_pitch, "29", CVAR_ARCHIVE)
 QVR_CVAR(vr_body_torso_back, "0.07", CVAR_ARCHIVE)       // metres the torso sits further behind the neck (negative: in front)
 // Which way the torso faces (vr_torso.cpp; archive/ROUND21.md, "Torso direction"): guessed from the head and the hands.
 // Body tracking (vr_bodytrack.cpp: XR_FB_body_tracking + XR_META_body_tracking_full_body, Quest 3 through Virtual Desktop)
+QVR_CVAR(vr_bodytrack_slime, "0", CVAR_ARCHIVE) // SlimeVR VMC legs on PC: 0 off, 1 calves, 2 thighs and calves
+QVR_CVAR(vr_bodytrack_slime_port, "39539", CVAR_ARCHIVE) // loopback UDP input, match SlimeVR VMC output
+QVR_CVAR(vr_bodytrack_slime_weight, "1", CVAR_ARCHIVE) // standing pose weight
+QVR_CVAR(vr_bodytrack_slime_walk, "0", CVAR_ARCHIVE) // tracking retained while walking
+QVR_CVAR(vr_bodytrack_slime_smooth, "0.035", CVAR_ARCHIVE) // pose smoothing in seconds
+QVR_CVAR(vr_bodytrack_slime_kicks, "0", CVAR_ARCHIVE) // physical attacks from tracked legs
+QVR_CVAR(vr_bodytrack_slime_speed, "1.4", CVAR_ARCHIVE) // minimum estimated foot speed in metres per second
+QVR_CVAR(vr_bodytrack_slime_range, "0.27", CVAR_ARCHIVE) // minimum reach from rest in metres
+QVR_CVAR(vr_bodytrack_slime_debug, "0", CVAR_ARCHIVE) // log recognized kicks
 QVR_CVAR(vr_bodytrack, "1", CVAR_ARCHIVE)             // the runtime's tracked body blended into the guessed one where the headset offers it (0: off, the guesses alone)
 QVR_CVAR(vr_bodytrack_arms, "1", CVAR_ARCHIVE)        // the arms' share: the elbows swing to the tracked ones' side (the hands stay on the controllers) (0 .. 1)
 QVR_CVAR(vr_bodytrack_arm_fit, "0.25", CVAR_ARCHIVE)     // with it, how far the elbow goes onto the tracked elbow itself, not only to its side: the shoulder turned towards the tracked one, the arm's bones lengthened or shortened to put the elbow there (0: the swivel only, as before; 0 .. 1)

@@ -1,4 +1,7 @@
 #include "vr_flatlegsweep_internal.hpp"
+#include "vr_flatkick.hpp"
+#include "vr_move.hpp"
+#include "vr_server.hpp"
 #include "vr_connection.hpp"
 #include "vr_api_host.h"
 #include "q_limits.h"
@@ -54,6 +57,8 @@ constexpr int   maxMet    = 8;     // the monsters one sweep meets (each once; i
 
 struct ServerSweep
 {
+    int    trackedSide{-1};
+    float  trackedYaw{};
     bool   on{false};
     double start{0.0};
     float  u{0.f}; // how far across the arc the last frame left it
@@ -211,13 +216,13 @@ void meet(GameReport& report, edict_t* player, edict_t* m, float yaw, float thet
 void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, float u1)
 {
     float from, to;
-    arc(vr_flat_legsweep_leg.value != 0.f ? 1 : 0, from, to);
+    arc(s.trackedSide >= 0 ? s.trackedSide : (vr_flat_legsweep_leg.value != 0.f ? 1 : 0), from, to);
     const float     sign = to >= from ? 1.f : -1.f;
     const float     t0 = glm::mix(from, to, u0), t1 = glm::mix(from, to, u1);
     const int       steps  = za::max(1, static_cast<int>(za::ceil(za::abs(t1 - t0) / arcStep)));
     const float     radius = za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
     const float     width  = za::clamp(vr_flat_legsweep_hit_width.value, 1.f, 24.f);
-    const float     yaw    = player->v.v_angle[1];
+    const float     yaw    = s.trackedSide >= 0 ? s.trackedYaw : player->v.v_angle[1];
     const glm::vec3 org    = geom::vec(player->v.origin);
     const float     z      = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
     for (int e = 1; e < qcvm->num_edicts && s.metCount < maxMet; e++) // (every edict: a sweep is short)
@@ -1135,7 +1140,12 @@ void gameStart(edict_s* player)
     r.paid            = vr_shove_stamina.value != 0.f ? progs::staminaEffort(player, r.stamina, "a leg sweep") : 1.f;
     ServerSweep& s    = sweepers.get(slot).current;
     s                 = ServerSweep{};
-    s.rest            = vr_shove_stamina.value != 0.f ? full - r.stamina : 0.f;
+    if (const int tag = flatkick::trackedFlags(player))
+    {
+        s.trackedSide = (tag & 8) ? 1 : 0;
+        s.trackedYaw  = flatkick::blowYaw(player, server::clientMove(player)->headAngles.y);
+    }
+    s.rest = vr_shove_stamina.value != 0.f ? full - r.stamina : 0.f;
     // The swoosh, hit or miss (the shove's sound).
     if (const float volume = za::clamp(vr_flat_legsweep_swoosh_volume.value, 0.f, 1.f); volume > 0.f)
     {

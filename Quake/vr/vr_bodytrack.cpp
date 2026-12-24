@@ -9,6 +9,7 @@
 // share of the leg's length.
 
 #include "vr_bodytrack.hpp"
+#include "vr_slimelegs.hpp"
 #include "vr_hand.hpp"
 #include <stdio.h>
 #include <stdlib.h>
@@ -1069,7 +1070,7 @@ bool trackedArm(int side, glm::vec3& shoulder, glm::vec3& elbow, float& weight)
     return true;
 }
 
-void leg(int side, const glm::vec3& hip, float reach, float floorZ, float keep, glm::vec3& target, glm::vec3& kneeDir)
+static void generatedLeg(int side, const glm::vec3& hip, float reach, float floorZ, float keep, glm::vec3& target, glm::vec3& kneeDir)
 {
     const float w           = st.leg[side & 1] * za::clamp(keep, 0.f, 1.f);
     st.legApplied[side & 1] = w;
@@ -1091,6 +1092,23 @@ void leg(int side, const glm::vec3& hip, float reach, float floorZ, float keep, 
     {
         kneeDir = safeNormalize(glm::mix(kneeDir, glm::normalize(out), w), kneeDir);
     }
+}
+
+void leg(int              side,
+         const glm::vec3& hip,
+         float            thigh,
+         float            shin,
+         float            floorZ,
+         float            keep,
+         float            gait,
+         bool             flat,
+         glm::vec3&       target,
+         glm::vec3&       kneeDir)
+{
+    const float generated = vr_bodytrack_legs_walk.value != 0.f ? keep * (1.f - gait) : keep;
+    generatedLeg(side, hip, thigh + shin, floorZ, generated, target, kneeDir);
+    if (!flat && keep > 0.f && vr_bodytrack_slime.value > 0.f)
+        slimelegs::leg(side, hip, thigh, shin, floorZ, gait, keep, target, kneeDir);
 }
 
 void posed(const Posed& p)
@@ -1829,6 +1847,7 @@ void synthBody(TrackingState& t, bool under)
 
 void registerCommands()
 {
+    slimelegs::init();
     Cmd_AddCommand("vr_bodytrack_status", bodytrackStatus_f);
     Cmd_AddCommand("vr_bodytrack_stats", stats_f);
     Cmd_AddCommand("vr_bodytrack_dump", dump_f);

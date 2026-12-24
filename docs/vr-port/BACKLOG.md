@@ -390,4 +390,6 @@ Moved to section 1: a grass fire's contact.
 
 ## 17. Other
 
+- [ ] Integrate external leg trackers into Body Calibration. Capture neutral stance, floor height, hip width and thigh/shin lengths alongside Quest upper-body measurements. Show which joints are inferred, validate left/right assignment and save per-user profiles. Keep calibration usable without trackers.
+
 Improve ModDB and other mod branding/marketing by creating a badge for the "Best Unique Twist" prize won by the mod here: https://www.moddb.com/groups/2026-mod-of-the-year-awards/features/editors-choice-mod-of-the-year-2026

@@ -236,7 +236,7 @@ client local vr/vr_audiotest_mix vr/vr_audiotest_out vr/vr_audiotest_own vr/vr_a
 client local vr/vr_audiotest_spatial vr/vr_avatar_feeltest vr/vr_avatar_gaittest vr/vr_avatar_leantest
 client local vr/vr_avatar_ropetest vr/vr_backend_openxr vr/vr_backend_openxr_actions
 client local vr/vr_backend_openxr_frame vr/vr_backend_openxr_panel vr/vr_backend_openxr_quest vr/vr_bigfont
-client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_bodytrack_xr vr/vr_brainjiggle
+client local vr/vr_bindpanel vr/vr_bindsetup vr/vr_bloom vr/vr_bodytrack vr/vr_slimelegs vr/vr_bodytrack_xr vr/vr_brainjiggle
 client local vr/vr_brushbake vr/vr_bttrails vr/vr_checklist vr/vr_cleanskins
 client local vr/vr_coil vr/vr_comfortfade vr/vr_config_diag vr/vr_d3dbridge vr/vr_dents
 client local vr/vr_detail vr/vr_dlightmap vr/vr_dlss vr/vr_dlssfg vr/vr_dynres vr/vr_extmaps

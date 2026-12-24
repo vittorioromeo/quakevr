@@ -69,6 +69,19 @@ const char* bodytrackAvailability(int)
                   "that started wrong (the body bent, too short or too tall). Stand up straight while it restarts. If "
                   "it is still wrong, restart Virtual Desktop."),
         row(opt::vr_bodytrack_auto_restart),
+#ifdef _WIN32
+        header("SlimeVR"),
+        row(opt::vr_bodytrack_slime),
+        infoLine(slimelegs::status, 0),
+        command("Align Legs", "vr_slime_align")
+            .help("Stand straight, feet parallel, looking ahead for one second. Repeat after a SlimeVR reset or headset recenter."),
+        row(opt::vr_bodytrack_slime_weight),
+        row(opt::vr_bodytrack_slime_walk),
+        row(opt::vr_bodytrack_slime_smooth),
+        row(opt::vr_bodytrack_slime_kicks),
+        row(opt::vr_bodytrack_slime_speed),
+        row(opt::vr_bodytrack_slime_range),
+#endif
         header("Placement"),
         row(opt::vr_body_torso_back),
         row(opt::vr_body_legs_back),

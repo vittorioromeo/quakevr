@@ -293,6 +293,9 @@ int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& acros
 
 // While the game's VR_FlatKick runs (a scope): the blow's helpers it shares with the shove scale by the kick's numbers.
 [[nodiscard]] bool gameKicking();
+// Physical kicks use the stock server hit tests, turned towards the swing.
+[[nodiscard]] int   trackedFlags(const edict_s* player);
+[[nodiscard]] float blowYaw(const edict_s* player, float viewYaw);
 // `jump`: a jumping kick (jumpKick), its Jumping multipliers on top of the kick's.
 void setGameKicking(bool on, bool jump = false);
 // jumpkick: `player`'s kick is a jumping one: pressed in the air as his seat draws it, else (a client's) he is off the

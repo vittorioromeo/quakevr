@@ -1765,6 +1765,19 @@ void setGameKicking(bool on, bool jump)
     }
 }
 
+int trackedFlags(const edict_s* player)
+{
+    const VrMove* m = server::clientMove(player);
+    if (!m || (m->kick.flags & 7) != VrKick::active || !(m->kick.flags & 0xf0))
+        return 0;
+    return m->kick.flags;
+}
+float blowYaw(const edict_s* player, float viewYaw)
+{
+    const int sector = trackedFlags(player) >> 4;
+    return sector ? viewYaw + float(sector - 8) * 15.f : viewYaw;
+}
+
 bool jumpKick(const edict_s* player)
 {
     if (const VrMove* m = server::clientMove(player); m && (m->kick.flags & VrKick::active))

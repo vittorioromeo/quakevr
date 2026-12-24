@@ -36,6 +36,7 @@
 #include "vr_radiuslist.h"
 #include "console.h"
 #include "../vr/vr_flatlegsweep.hpp"
+#include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_axestick.hpp"
 #include "../vr/vr_box3d.hpp"
 
@@ -9213,7 +9214,7 @@ void ImpulseCommands ()
 	}
 	// sweepkick: impulse 113, the crouched leg sweep starts (vr_flatlegsweep.cpp gameStart: its stamina, its arc swept on the
 	// server's clock; sent by the drawn sweep as its foot reaches the arc)
-	if (E (G->self)->impulse == 113.0f && qc::VR_FlatPlay (G->self))
+	if (E (G->self)->impulse == 113.0f && (qc::VR_FlatPlay (G->self) || qvr::flatkick::trackedFlags (G->self.ed ())))
 	{
 		qc::VR_FlatReload_ProcCancelAll (qstr::a_quick_melee_a_shove);
 		qvr::flatlegsweep::gameStart (G->self.ed ());

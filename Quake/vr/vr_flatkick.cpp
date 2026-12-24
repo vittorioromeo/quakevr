@@ -5,6 +5,10 @@
 // torso-height aim both share, and vr_flat_kick_test.
 
 #include "vr_svstatus.hpp"
+#include "vr_slimelegs.hpp"
+#include "keys.h"
+#include "keys_seat.h"
+#include "cvars/vr_cvars_bodytrack.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_flatkick_pose.hpp"
 #include "vr_move.hpp"
@@ -739,6 +743,15 @@ void sendBlow(Kick& k, float t)
 
 VrKick sampleKick(int seat)
 {
+    if (seat == 0 && vr_bodytrack_slime.value > 0.f && vrActive())
+    {
+        if (const int tag = slimelegs::flags())
+        {
+            VrKick hit{};
+            hit.flags = static_cast<za::U8>(tag);
+            return hit;
+        }
+    }
     return kickInput(drawn(seat));
 }
 
@@ -841,16 +854,31 @@ void frame(bool on)
                                        aimTestFrame,
                                        stompGunTestFrame};
 
+    auto&          clientState = cl;
     const TestView testView{probes,
                             k,
                             CL_SeatIndex(),
                             cls.signon == SIGNONS,
-                            cl.onground != 0,
-                            cl.viewangles[YAW],
-                            cl.viewangles[PITCH],
+                            clientState.onground != 0,
+                            clientState.viewangles[YAW],
+                            clientState.viewangles[PITCH],
                             k.markerLines};
     localpose::host().kick.testFrame(testView);
     vrTestFrame();
+    if (testView.seat == 0 && vrActive())
+    {
+        const auto& hs      = hands::current();
+        const bool  allowed = on && hs.valid && !k.running && vr_gametime >= k.ready && key_dest == key_game &&
+                              !clientState.paused && clientState.stats[STAT_HEALTH] > 0 && vr_flat_kick.value != 0.f &&
+                              vr_bodytrack_slime_kicks.value != 0.f && !flatplay::blowBlocked(true);
+        const int   hit     = slimelegs::frame(allowed, hs.headAngles.y, hs.turnYaw);
+        if (hit)
+        {
+            Cbuf_InsertText(va("impulse %d\n", hit));
+            const float cooldown = hit == 113 ? vr_flat_legsweep_cooldown.value : vr_flat_kick_cooldown.value;
+            k.ready              = vr_gametime + za::clamp(cooldown, 0.35f, 5.f);
+        }
+    }
     if (!on)
     {
         k.running = false;

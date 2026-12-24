@@ -3739,13 +3739,13 @@ void VR_FlatShove (float xHand, float xBoth)
 	}
 	// float m2u = VRMetersToUnits();
 	m2u = qc::VRMetersToUnits ();
-	// vector fwd = VRForwardOf('0 1 0' * self.v_viewangle_y);
-	fwd = qc::VRForwardOf (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
+	const float blowYaw = kick ? qvr::flatkick::blowYaw (G->self.ed (), self->v_viewangle.y) : self->v_viewangle.y;
+	fwd = qc::VRForwardOf (glm::vec3 (0.0f, 1.0f, 0.0f) * blowYaw);
 	// if(xBoth)
 	if (xBoth != 0.0f)
 	{
 		// makevectors('0 1 0' * self.v_viewangle_y);
-		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * blowYaw);
 		// vr_bash_across = v_right * (VR_FLATSHOVE_APART * 0.5 * m2u);
 		G->vr_bash_across = G->v_right * (0.150000006f * m2u);
 	}
@@ -3765,7 +3765,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	{
 		// The kick goes for the torso height of what is in front (vr_flat_kick_aim_*: the drawn leg's aim too), tilted a
 		// little by the view's pitch (kickaim: vr_flat_kick_tilt_*).
-		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (G->self.ed (), self->v_viewangle.y, self->v_viewangle.x);
+		const qvr::flatkick::Aim aim = qvr::flatkick::torsoAim (G->self.ed (), blowYaw, self->v_viewangle.x);
 		v0.z = aim.z;
 		// kickaim2: the sweep moved toward the kicking leg (vr_flat_kick_sweep_side): it lands where the drawn foot does.
 		v0 = v0 + glm::vec3 (fwd.y, -fwd.x, 0.0f) * qvr::flatkick::sweepSide ();
@@ -3797,7 +3797,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	int weapons = 0;
 	if (kick)
 	{
-		qvr::flatkick::footPath (G->self.ed (), self->v_viewangle.y, kickReport.aimZ, lineFrom, lineTo);
+		qvr::flatkick::footPath (G->self.ed (), blowYaw, kickReport.aimZ, lineFrom, lineTo);
 	}
 	else
 	{
@@ -3980,7 +3980,9 @@ void VR_FlatStomp ()
 	const Ent self = game::self ();
 	qvr::flatkick::StompReport& r = qvr::flatkick::stompReport ();
 	r.stomps++;
-	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), self->v_viewangle.y, self->v_viewangle.x);
+	const float yaw = qvr::flatkick::blowYaw (G->self.ed (), self->v_viewangle.y);
+	const float pitch = qvr::flatkick::trackedFlags (G->self.ed ()) ? 80.0f : self->v_viewangle.x;
+	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), yaw, pitch);
 	self.set (&qfields::vr_blow_time, G->time); // (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
 	float cost = qbi::cvar_hget (G->cvarh_vr_shove_stamina_cost_2h) * qbi::max_ (0.0f, qvr::vr_flat_kick_stamina.value) *
 	             qc::clamp (qvr::vr_flat_kick_stomp_stamina.value, 0.0f, 10.0f);
@@ -4007,7 +4009,7 @@ void VR_FlatStomp ()
 	r.limbPiece = -1;
 	r.limbMul = 1.0f;
 	r.prop = false;
-	r.ahead = qvr::flatkick::stompAhead (G->self.ed (), self->v_viewangle.x);
+	r.ahead = qvr::flatkick::stompAhead (G->self.ed (), pitch);
 	// stomp3 (his words 2026-12-01: "It always makes a "thud" wooden sound irrespectively of the stomped material, the sound
 	// should depend on the material"): flesh on a body, a prop's material, else the floor's texture (wood, metal, stone).
 	edict_t* const floorEnt = E (G->self)->groundentity != G->world ? E (G->self)->groundentity.ed () : nullptr;
@@ -4058,7 +4060,7 @@ void VR_FlatStomp ()
 	// sort of push the ragdoll downwards and move it a bit"): the struck point pushed down and a little along the stomp.
 	if (!ed->free)
 	{
-		const float y = glm::radians (self->v_viewangle.y);
+		const float y = glm::radians (yaw);
 		r.pushWant = glm::vec3 (0.0f, 0.0f, -qc::clamp (qvr::vr_flat_kick_stomp_push_down.value, 0.0f, 1000.0f)) +
 		             glm::vec3 (qbi::cos (y), qbi::sin (y), 0.0f) *
 		                 qc::clamp (qvr::vr_flat_kick_stomp_push_along.value, 0.0f, 1000.0f);

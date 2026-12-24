@@ -361,6 +361,41 @@ QVR_SLIDER(vr_bodytrack_arm_fit,
            "How far the elbows go onto your tracked elbows themselves, not only round to their side: the shoulders "
            "follow your tracked shoulders and the arm's bones lengthen or shorten a little to put the elbow there. "
            "0: the swing only (the arm keeps its own shape).")
+QVR_CYCLE(vr_bodytrack_slime,
+          "SlimeVR Legs",
+          "PC only. Match the VMC output port in SlimeVR Server, face forward and align. Two calves estimate the leg pose. Add thigh trackers for knee bends.",
+          {0.f, "Off"},
+          {1.f, "Calves"},
+          {2.f, "Thighs + calves"})
+QVR_TOGGLE(vr_bodytrack_slime_kicks,
+           "Physical Kicks",
+           "Use fast leg movements to kick, sweep low or stomp. Clear the space around you before enabling.")
+QVR_SLIDER(vr_bodytrack_slime_weight, "Standing Tracking", 0.f, 1.f, 0.05f, "%.2f", noExt, "How closely the avatar follows your legs while still.")
+QVR_SLIDER(vr_bodytrack_slime_walk,
+           "Walking Tracking",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f",
+           noExt,
+           "Tracking retained over the walking and running animations. Zero leaves locomotion to the game.")
+QVR_SLIDER(vr_bodytrack_slime_smooth, "Leg Smoothing", 0.f, 0.15f, 0.005f, "%.3f s", noExt, "More smoothing reduces tremor and adds delay.")
+QVR_SLIDER(vr_bodytrack_slime_speed,
+           "Kick Speed",
+           0.5f,
+           4.f,
+           0.1f,
+           "%.1f m/s",
+           noExt,
+           "Minimum estimated foot speed. Raise this if small steps trigger attacks.")
+QVR_SLIDER(vr_bodytrack_slime_range,
+           "Kick Reach",
+           0.12f,
+           0.55f,
+           0.01f,
+           "%.2f m",
+           noExt,
+           "Minimum horizontal displacement for kicks and sweeps. Stomps use half this height.")
 QVR_TOGGLE(vr_bodytrack_legs_walk,
            "Walk Over Tracked Legs",
            "With tracked legs: while you move (walking, running, in the air) the walk and run animation drives the "

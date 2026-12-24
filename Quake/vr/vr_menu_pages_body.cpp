@@ -9,7 +9,8 @@
 #include "vr_bodycal.hpp"   // (its .inc files)
 #include "vr_bodytrack.hpp" // (its .inc files)
 #include "vr_menu.hpp"      // (its .inc files)
-#include "vr_seated.hpp"    // (its .inc files)
+#include "vr_slimelegs.hpp"
+#include "vr_seated.hpp" // (its .inc files)
 #include "cvars/vr_cvars_ammo.hpp"
 #include "cvars/vr_cvars_body.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"

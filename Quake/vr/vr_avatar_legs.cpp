@@ -29,7 +29,6 @@
 #include "vr_climb.hpp"
 #include "vr_slide.hpp"
 #include "cvars/vr_cvars_body.hpp"
-#include "cvars/vr_cvars_bodytrack.hpp"
 #include "cvars/vr_cvars_prone.hpp"
 #include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_body.hpp"
@@ -1983,13 +1982,14 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     }
     // Body tracking's generated legs (vr_bodytrack_legs), less what climbing and swimming take, and (vr_bodytrack_legs_walk)
     // what the walk, the run and the air take: moving, the gait drives the legs; standing still, the tracked legs show.
-    const float gaitOver = vr_bodytrack_legs_walk.value != 0.f ? za::max(gait.amount, gait.air) : 0.f;
     bodytrack::leg(side,
                    t.pos,
-                   a + l,
+                   a,
+                   l,
                    footZ,
-                   (posingOther() ? 0.f : 1.f) * (1.f - climbW) * (1.f - swim) * (1.f - lying) * (1.f - sliding) *
-                       (1.f - gaitOver),
+                   (posingOther() ? 0.f : 1.f) * (1.f - climbW) * (1.f - swim) * (1.f - lying) * (1.f - sliding),
+                   za::max(gait.amount, gait.air),
+                   posedFlat(),
                    target,
                    kneeDir);
     // The front kick's leg (flat-screen play, vr_flatkick.cpp): chambered, out at the torso height, back, over all of
