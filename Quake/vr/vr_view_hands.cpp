@@ -564,7 +564,13 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     grasp::Settings settings = graspSettings(held, rigUnit);
     // A thing laid on the palm as it was taken (the server's: gripfit::seat) stays there: only the fingers close. The
     // palm moved or turned again took it off by a centimetre or more (ROUND29 "gripmodel").
-    if (!held.weapon && !held.cup && !held.manual && !held.canonical && rigUnit > 0.f && held::heldEntity(hand) > 0)
+    if (const int ent = held::heldEntity(hand); ent != rh.laidEnt)
+    {
+        // (a hand that joins the one already on it: the server lays the thing on the first hand's palm only)
+        rh.laidEnt    = ent;
+        rh.laidJoined = ent > 0 && held::heldEntity(1 - hand) == ent;
+    }
+    if (!held.weapon && !held.cup && !held.manual && !held.canonical && rigUnit > 0.f && rh.laidEnt > 0 && !rh.laidJoined)
     {
         if (rh.laidModel != held.ent->model || rh.laidFrame != frame || !samePlace(inRig, rh.laidInRig))
         {

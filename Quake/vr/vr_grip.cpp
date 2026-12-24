@@ -897,7 +897,8 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
     if (glm::abs(glm::dot(glm::quat_cast(current.rot), glm::quat_cast(recorded))) > glm::cos(glm::radians(8.f) * 0.5f))
         return false;
     current.pos = surfacePlace(h.prop, h.frame, current);
-    settle(num, player, hand, h, za::max(vr_grip_seat_turn.value, 0.f), current);
+    if (settingsOf(h.prop.slot, h.left).mode != Mode::Handle)
+        fitPlace(num, player, hand, h, current);
     return true;
 }
 
