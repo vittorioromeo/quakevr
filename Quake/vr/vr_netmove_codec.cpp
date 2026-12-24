@@ -83,6 +83,7 @@ constexpr void visitBox(glm::vec3 (&box)[4], const glm::vec3& origin, V& v)
 enum class Placement
 {
     Drawn,
+    Anchor, // the server uses the holster attachment itself for gameplay
     Clear,
     Keep
 };
@@ -190,7 +191,7 @@ constexpr void visitMove(WireMove& m, V& v)
     v.integer(hs.mirrored);
     for (int i = 0; i < VrDrawnHolsters::count; i++)
     {
-        v.framed(hs.at[i], o, bodyAxes, drawnScale, hs.valid ? Placement::Drawn : Placement::Clear);
+        v.framed(hs.at[i], o, bodyAxes, drawnScale, hs.valid ? Placement::Anchor : Placement::Clear);
         v.integer(hs.model[i]);
         v.integer(hs.frame[i]);
         v.integer(hs.skin[i]);
@@ -309,9 +310,10 @@ static_assert(valueCount <= maxValues, "a move's values outgrew netmove::maxValu
 
 struct Quantizer
 {
-    Quant& q;
-    int    i{0};
-    void   real(float& x, float scale)
+    Quant&       q;
+    const Quant* previous;
+    int          i{0};
+    void         real(float& x, float scale)
     {
         q.v[i++] = toQuant(x, scale);
     }
@@ -335,17 +337,30 @@ struct Quantizer
     }
     void framed(glm::vec3& x, const glm::vec3& o, const glm::vec2& axes, float scale, Placement place)
     {
-        const glm::vec3 d = place == Placement::Drawn ? x - o : glm::vec3{0.f};
+        const bool      present = place == Placement::Drawn || place == Placement::Anchor;
+        const glm::vec3 d       = present ? x - o : glm::vec3{0.f};
         const float     c = axes.x, s = axes.y;
-        q.v[i++] = toQuant(d.x * c + d.y * s, scale);
-        q.v[i++] = toQuant(d.y * c - d.x * s, scale);
-        q.v[i++] = toQuant(d.z, scale);
+        // Hold one step of visual motion (1/8 unit holstered, 1/4 worn).
+        // Keep gameplay anchors at full precision and clear absent pieces.
+        const int slack = place == Placement::Drawn ? 1 : 0;
+        equipment(toQuant(d.x * c + d.y * s, scale), slack);
+        equipment(toQuant(d.y * c - d.x * s, scale), slack);
+        equipment(toQuant(d.z, scale), slack);
+    }
+    void equipment(za::I32 value, int slack)
+    {
+        const auto last = previous ? previous->v[i] : value;
+        q.v[i++]        = value >= last - slack && value <= last + slack ? last : value;
     }
     void turned(glm::vec3& a, const glm::vec3& ref, float scale, Placement place)
     {
         for (int k = 0; k < 3; k++)
         {
-            q.v[i++] = place == Placement::Drawn ? toQuant(a[k] - ref[k], scale) : 0;
+            // Tiny relative rotations of worn and holstered models change several
+            // delta groups every tick while walking. Hold at most four quanta
+            // (0.36 degrees) against the last transmitted value, never cumulatively.
+            const auto turn = place == Placement::Drawn ? toQuant(a[k] - ref[k], scale) : 0;
+            equipment(turn, place == Placement::Drawn ? 4 : 0);
         }
     }
     template <class T>
@@ -396,7 +411,7 @@ struct Dequantizer
         const float c = axes.x, s = axes.y;
         const float fx = static_cast<float>(q.v[i++]) / scale, fy = static_cast<float>(q.v[i++]) / scale;
         const float fz = static_cast<float>(q.v[i++]) / scale;
-        if (place == Placement::Drawn)
+        if (place == Placement::Drawn || place == Placement::Anchor)
             x = glm::vec3{o.x + fx * c - fy * s, o.y + fx * s + fy * c, o.z + fz};
         else if (place == Placement::Clear)
             x = glm::vec3{0.f};
@@ -484,9 +499,9 @@ int numValues()
     return valueCount;
 }
 
-void quantize(const WireMove& m, Quant& q)
+void quantize(const WireMove& m, Quant& q, const Quant* previous)
 {
-    Quantizer v{q};
+    Quantizer v{q, previous};
     visitMove(const_cast<WireMove&>(m), v); // (the quantizer only reads)
 }
 

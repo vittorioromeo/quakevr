@@ -354,8 +354,11 @@ void traceFrame()
     {
         st = -1.0;
     }
+    // At uncapped frame rates the hand's motion relative to the body can be
+    // smaller than a hundredth per frame. Rounding both before subtraction
+    // creates steps in mp_loss even when the rendered motion is smooth.
     Con_Printf(
-        "mp_trace: t=%lld ent=%d f=%d ct=%.4f org=%.2f %.2f %.2f h0=%.2f %.2f %.2f h1=%.2f %.2f %.2f rt=%.4f "
+        "mp_trace: t=%lld ent=%d f=%d ct=%.6f org=%.4f %.4f %.4f h0=%.4f %.4f %.4f h1=%.4f %.4f %.4f rt=%.6f "
         "nw=%.4f dl=%.1f rl=%.4f st=%.4f so=%.2f %.2f %.2f\n",
         wallMs(),
         trace.ent,

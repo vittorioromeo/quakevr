@@ -163,9 +163,13 @@ void captureLamp(const SeatCtx& ctx, VrMove& move)
     move.lampLit = flashlight::beamNow(move.lampLens, move.lampDir, move.lampRange, move.lampCos);
     if (ctx.client().maxclients > 1)
     {
+        if (!move.lampLit)
+            move.lampLens = move.origin;
         flashlight::netLamp(move.lamp);
         if (move.lamp.flags & VrDrawnLamp::placedBit)
             move.lamp.origin += view::netDrawnShift(move.origin);
+        else
+            move.lamp.origin = move.origin;
     }
 }
 
@@ -701,6 +705,8 @@ void poseMove(VrMove& move)
     // only (the server passes them on to nobody in single player: 2 bytes).
     if (cl.maxclients > 1)
     {
+        // The beam and model capture below replace these offsets when present.
+        move.lampLens = move.lamp.origin = move.origin;
         view::netHands(move.drawn);
         // (and how his body is posed under them: B2d)
         move.body.valid          = hs.valid;
@@ -716,8 +722,10 @@ void poseMove(VrMove& move)
         const glm::vec3 shift = view::netDrawnShift(move.origin);
         for (VrDrawnHand& h : move.drawn)
         {
-            h.handOrigin += h.flags ? shift : glm::vec3{0.f};
-            h.weaponOrigin += h.flags ? shift : glm::vec3{0.f};
+            // Missing models have no world position. Encode a zero offset
+            // instead of moving the world origin past the player every tick.
+            h.handOrigin   = h.flags & VrDrawnHand::handBit ? h.handOrigin + shift : move.origin;
+            h.weaponOrigin = h.flags & VrDrawnHand::weaponBit ? h.weaponOrigin + shift : move.origin;
         }
         for (int i = 0; i < VrDrawnHolsters::count; i++)
         {

@@ -765,7 +765,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const bool      crossbow = !c.held && (s.mode == Mode::Limp || s.mode == Mode::Falling) && s.model &&
                                    !q_strcasecmp(s.model->name, "progs/vrdcrossbow.mdl");
         const float     side     = a.arm == 1 ? 0.3f : -0.3f;
-        glm::vec3       way      = crossbow ? unitOr(sight + up * 0.25f + glm::cross(sight, up) * side, sight)
+        glm::vec3       way      = crossbow ? unitOr(sight + up * 0.35f + glm::cross(sight, up) * side, sight)
                                             : aimArmWay(s, p, a.arm, shoulder, sight);
         // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
         // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
