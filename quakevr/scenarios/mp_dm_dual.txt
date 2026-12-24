@@ -2,8 +2,9 @@
 # with 999 health or empty hands is left alone: god and a shotgun).
 title Deathmatch with a bot carrying a super nailgun and shotgun
 mp dm
-map vrtesthall
-start -256 -288 24 90
+# Keep live gunfire away from the test hall buttons that load other maps.
+map dm3
+start 632 -648 88 0
 god
 give "Shotgun" main
 cvar vr_bot_dual_wield 1
