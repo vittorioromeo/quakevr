@@ -191,7 +191,7 @@ knight's chainmail row 12; the blue and poison skins' own rows; faces and bare f
 
 Row 6 (`armed::ogre`, `monster_vr_ogre`, `VR_AM_OgreRow`): an ogre to the game (`monster_ogre`: its health, sounds, AI,
 pains and deaths) whose weapons are in its hands. A map's ogres are id's: `vr_agogre` (0; Gameplay > Enemies, "Armed
-Ogres"; no preset, Run Setup choice, arena or mutator sets it) arms every ogre a map spawns: most with its own two, the
+Ogres"; no preset, Run Setup choice or mutator sets it, and the Survival Arena's are armed without it: ARENA_DIRECTOR.md, "The ogres' weapons") arms every ogre a map spawns: most with its own two, the
 chainsaw in the right hand and the grenade launcher in the left, a few by "Loadout rules" below. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
 Whatever `vr_agogre` says, the toolgun's Armed Humanoid page, the studios' kind lists and `monster_vr_ogre` make one, and
 it stays one through a save and load and the toolgun's Pick (Permanent keeps no monster, of any kind).
