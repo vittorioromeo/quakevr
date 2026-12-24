@@ -9,7 +9,9 @@
 #include "decls/base.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_mon_hogre.h"
+#include "decls/vr.h"
 #include "game_fields.h"
+#include "vr_ogrevariants.h"
 #include "game_ent.h"
 
 namespace
@@ -2334,6 +2336,10 @@ void ad_monster_hogre ()
 	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
+	}
+	if (qc::VR_HUM_Replace (armed::ogreCleaver) != 0.0f)
+	{
+		return; // AD support: an armed ogre with its weapon (vr_agogre: vr_humrepl.cpp)
 	}
 	// self.mdl = "progs/mon_hogre.mdl";   // New Ogre Model
 	self.set (&qfields::mdl, qstr::progs_mon_hogre_mdl);

@@ -5348,6 +5348,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGDG_Frame ();
 		return;
 	}
+	// else if(t == 297) { VR_AGOV_Frame(); } // (the add-ons' ogres armed: vr_ogrevariants_test.cpp)
+	if (t == 297.0f)
+	{
+		qc::VR_AGOV_Frame ();
+		return;
+	}
 	// else if(t == 295) { VR_AGLO_Frame(); } // (loadoutrules: vr_loadouts_test.cpp)
 	if (t == 295.0f)
 	{

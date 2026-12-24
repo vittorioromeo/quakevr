@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr_armedkinds.h"
+#include "vr_ogrevariants.h"
 #include "vr/tunables/vr_tunables_agrunt.hpp"
 #include "vr/vr_agonesaw.hpp"
 #include "vr/vr_shared_world.hpp"
@@ -8865,6 +8866,12 @@ float VR_AG_SoldierDrop (Ent self)
 	t0 = qc::VR_WP_Packless (self) != 0.0f;
 	if (QI (t0))
 	{
+		if (const armed::OgreVariant* const ogre = armed::ogreVariant (self->vr_hum_variant))
+		{
+			// (AD's hammer, mace and cleaver ogres: their rockets, though no backpack is seen on them)
+			self.set (&qfields::ammo_rockets, ogre->rockets);
+			qc::DropBackpack (self);
+		}
 		// return TRUE; // (melee-only or unarmed: no pack, no loot)
 		return G->TRUE_;
 	}

@@ -12,6 +12,7 @@
 #include "decls/vr.h"
 #include "gview/ad/ad_mon_ogre.h"
 #include "game_fields.h"
+#include "vr_ogrevariants.h"
 #include "game_ent.h"
 
 namespace
@@ -2384,6 +2385,10 @@ void ad_monster_ogre ()
 	if (F (OFS_RETURN) == G->TRUE_)
 	{
 		return;
+	}
+	if (qc::VR_HUM_Replace ((static_cast<int> (E (G->self)->spawnflags) & 2) != 0 ? armed::ogreFlak : armed::ogreAd) != 0.0f)
+	{
+		return; // AD support: an armed ogre with its weapons (vr_agogre: vr_humrepl.cpp)
 	}
 	// ad_monster_ogre_precache();
 	qc::ad_monster_ogre_precache (game::self ());
