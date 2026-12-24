@@ -186,7 +186,7 @@ server authoritative game/vr_mg_world game/vr_mg_world_test game/vr_momentum_tes
 server authoritative game/vr_monsters_test game/vr_motion game/vr_mount game/vr_mpgame_test
 server authoritative game/vr_mpwpnhands_test game/vr_nail_test game/vr_nailpistol game/vr_nailpistol_test
 server authoritative game/vr_nplava_test game/vr_ogre_friends game/vr_ogre_friends_test game/vr_ogrereach_test
-server authoritative game/vr_ogresaw_test game/vr_ogretough_test game/vr_ogrevariants_test game/vr_ownclash
+server authoritative game/vr_ogrepress_test game/vr_ogresaw_test game/vr_ogretough_test game/vr_ogrevariants_test game/vr_ownclash
 server authoritative game/vr_ownclash_test game/vr_packutil game/vr_parry_test game/vr_pickup_test
 server authoritative game/vr_pitkill_test game/vr_playerdisarm game/vr_playerdisarm_grab game/vr_playerdisarm_test
 server authoritative game/vr_playerplates game/vr_playerplates_test game/vr_poleembed_test game/vr_poleweapon

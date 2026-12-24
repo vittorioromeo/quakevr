@@ -5354,6 +5354,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGOT_Frame ();
 		return;
 	}
+	// else if(t == 298) { VR_AGHO_Frame(); } // (handonly: how far up the forearm a punch, a blow, a shot and a grab count as the hand: vr_ogrepress_test.cpp)
+	if (t == 298.0f)
+	{
+		qc::VR_AGHO_Frame ();
+		return;
+	}
 	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)
 	if (t == 271.0f)
 	{

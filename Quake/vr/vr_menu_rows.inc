@@ -3276,7 +3276,7 @@ QVR_TOGGLE(vr_agrunt_shotdisarm,
            "Each hand's weapon on its own. While on, your shots disarm only this way (vr_agrunt_shotdisarm).")
 QVR_CYCLE(vr_agrunt_shotdisarm_parts,
           "What Counts",
-          "Which hits add up: on the weapon itself, on the hand and forearm holding it, or either "
+          "Which hits add up: on the weapon itself, on the hand holding it, or either "
           "(vr_agrunt_shotdisarm_parts).",
           {0.f, "The Weapon"},
           {1.f, "The Hand"},
@@ -3309,7 +3309,7 @@ QVR_SLIDER(vr_agrunt_vol_shot_hand,
            "%+.2f units",
            ext(-8.f, 32.f),
            "Disarming by shots and projectiles: one counts on the hand holding its weapon on the hull of that hand "
-           "and forearm as drawn, grown by this many units (under 0: shrunk). Drawn cyan (vr_agrunt_vol_shot_hand).")
+           "(not its forearm) as drawn, grown by this many units (under 0: shrunk). Drawn cyan (vr_agrunt_vol_shot_hand).")
 QVR_SLIDER(vr_agrunt_vol_strike,
            "Melee Strike Leniency",
            -2.f,

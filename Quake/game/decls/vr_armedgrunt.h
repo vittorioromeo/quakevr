@@ -235,6 +235,7 @@ float VR_Disarm_Add (game::Ent, float, glm::vec3);
 float VR_Disarm_Roll (game::Ent, float);
 float VR_Disarm_ProjChance (float, float, float, float);
 float VR_AGS_HullGap (game::Ent, game::Ent, float, glm::vec3, glm::vec3, float);
+bool VR_AGS_OnForearm (game::Ent, game::Ent, glm::vec3, glm::vec3, float); // (hand-written)
 void VR_AGS_MeetOne (game::Ent, game::Ent, glm::vec3, glm::vec3);
 float VR_AGS_Held (game::Ent);
 void VR_AGS_Meet (glm::vec3, glm::vec3);
@@ -395,6 +396,7 @@ void VR_AGMeet_Frame (); // (vr_ogrereach_test.cpp: hand-written)
 void VR_AGStand_Frame ();
 void VR_AGPQ_Frame (); // (vr_agposecache_test.cpp: hand-written)
 void VR_AGOT_Frame (); // (vr_ogretough_test.cpp: hand-written)
+void VR_AGHO_Frame (); // (vr_ogrepress_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);
 float VR_AGT_Kind ();

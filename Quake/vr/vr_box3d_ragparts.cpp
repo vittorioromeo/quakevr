@@ -723,7 +723,7 @@ qvr::box3d::RagdollGrabResult grabRagdoll(edict_t* corpse, edict_t* player, int 
     const int      part     = nearestPart(*r, gs.at, distance);
     const bool     onLimb   = part >= 0 && distance <= za::max(vr_ragdoll_grab_reach.value, 0.f);
     // The grab query's arbitration (vr_grab.hpp): a living armed one's weapon wins over its limbs. The fist on that weapon
-    // (within vr_agrunt_rag_grab_weapon of its drawn shape), or on the hand or forearm holding it (vr_agrunt_rag_limb_grab),
+    // (within vr_agrunt_rag_grab_weapon of its drawn shape), or on the hand holding it (vr_agrunt_rag_limb_grab),
     // is a grab on the weapon (QC VR_Ragdoll_Handtouch hands it to the weapon's grab: a tug), not a hold on the limb: held
     // by the arm, the body was dragged about and the weapon never came out (his note of 2026-10-30). Both touches come in
     // one frame, either first: the weapon's own takes it too, the second swallowed (the same hand's tug).

@@ -8660,7 +8660,8 @@ void VR_AG_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	// entity dvp = targ.vr_ag_prop;
 	dvp = E (targ)->vr_ag_prop.ofs ();
 	// float dis = near <= cvar_hget(cvarh_vr_agrunt_vol_blow);
-	dis = near_ <= qbi::cvar_hget (G->cvarh_vr_agrunt_vol_blow);
+	dis = near_ <= qbi::cvar_hget (G->cvarh_vr_agrunt_vol_blow) &&
+	      !qc::VR_AGS_OnForearm (targ, E (targ)->vr_ag_prop, G->vr_hr_at, G->vr_hr_at, near_);
 	// if(dis)
 	if (dis != 0.0f)
 	{

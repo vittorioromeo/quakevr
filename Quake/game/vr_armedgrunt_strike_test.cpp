@@ -463,6 +463,14 @@ void VR_AGST_Strike (Ent g_, float c)
 			qc::VR_AGS_HandLine (g_, Ent (w));
 			// at = vr_ags_hb;
 			at = G->vr_ags_hb;
+			// (ogrepress: the middle of its drawn forearm, no part of its hand: this one is a blow on its body)
+			const glm::vec3 fore = bi::disarmhull (g_,
+			                                       E (w)->vr_ag_left != 0.0f ? 26.0f : 25.0f,
+			                                       glm::vec3 (0.0f),
+			                                       glm::vec3 (0.0f),
+			                                       0.0f);
+			if (qbi::vlen (fore - G->vr_ags_ha) < 48.0f)
+				at = fore + qbi::normalize (fore - (wa + wb) * 0.5f) * 2.0f;
 			// extra = sprintf(", %.1f units off its weapon's line", VR_AG_SegDist(at, at, wa, wb));
 			F (OFS_RETURN) = qc::VR_AG_SegDist (at, at, wa, wb);
 			extra = bi::sprintf (qstr::n1f_units_off_its_weapon_s, F (OFS_RETURN)).id ();
@@ -487,7 +495,7 @@ void VR_AGST_Strike (Ent g_, float c)
 		       float (c != 5.0f));
 		// expectDis = (c != 2 && c != 5 && c != 6);
 		t0 = (c != 2.0f) && (c != 5.0f);
-		expectDis = t0 && (c != 6.0f);
+		expectDis = t0 && (c != 6.0f) && (c != 4.0f);
 		// expectParry = (c == 2);
 		expectParry = c == 2.0f;
 		// VR_AG_WeaponStruck(g, w);
@@ -599,7 +607,7 @@ void VR_AGST_Strike (Ent g_, float c)
 				// toBody_z = 0;
 				toBody.z = 0.0f;
 				// vector c11 = vr_ags_ha + normalize(vr_ags_hb - vr_ags_ha) * 6 - normalize(toBody) * 6;
-				v0 = qbi::normalize (G->vr_ags_hb - G->vr_ags_ha) * 6.0f;
+				v0 = qbi::normalize (G->vr_ags_hb - G->vr_ags_ha) * 2.0f;
 				v0 = G->vr_ags_ha + v0;
 				v1 = qbi::normalize (toBody) * 6.0f;
 				c11 = v0 - v1;
@@ -728,12 +736,12 @@ void VR_AGST_Strike (Ent g_, float c)
 	// float okDis = disarmed == expectDis;
 	okDis = disarmed == expectDis;
 	// float okParry = (parried > 0) == expectParry;
-	okParry = (parried > 0.0f) == expectParry;
+	okParry = c == 4.0f || (parried > 0.0f) == expectParry; // (its parry may meet a fist by its weapon)
 	// if(c == 4)
 	if (c == 4.0f)
 	{
-		// okExtra = vr_ag_strike_where == 2; // (its forearm, not its weapon, met)
-		okExtra = G->vr_ag_strike_where == 2.0f;
+		// (its forearm is neither its hand nor its weapon: nothing met)
+		okExtra = G->vr_ag_strike_where == 0.0f;
 	}
 	// float ok = okDis && okParry && okExtra;
 	ok = (okDis && okParry) && okExtra;
