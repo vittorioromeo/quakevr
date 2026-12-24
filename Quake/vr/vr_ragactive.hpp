@@ -688,7 +688,7 @@ struct Guard
 // docs/vr-port/RAGFIRE.md): the arm whose hand is nearest `grip` reaching from its shoulder along the way to `target`.
 // Allow a normal fall and aim to settle before locking the stock out of the lower body.
 // Earlier contact can jam the rifle against the hip and prevent the arm from turning.
-inline constexpr float barrelStuckSeconds = 2.f;
+inline constexpr float barrelStuckSeconds = 1.75f;
 
 struct Aim
 {
