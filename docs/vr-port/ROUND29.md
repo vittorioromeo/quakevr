@@ -403,8 +403,10 @@ ghost where he will stand, facing as he will.
 - An opening is passed where his whole box fits; a line up to 20 units under its bottom counts as aimed into it (a sill).
   A gate too small for him, a shut one and a one-way one's back stop the aim, as they stop a walker.
 - A teleporter that is not seamless (`vr_portals_walk 0`, no faces found): the ghost stands at its exit.
-- `QVR_NET_VERSION` is unchanged. An older server ignores the bit and puts him at the aim's end if he fits there. A remote
-  guest's client doesn't know the teleporters that are not seamless: it aims past them as before.
+- `QVR_NET_VERSION` is unchanged. A server says at the join that it follows such aims (`//vr_aimthrough 1`, a comment to an
+  older client); at one that doesn't, the client aims as before. So a mix of old and new works as two old ones do
+  (`mp_test.py --server-exe`, both ways). A remote guest's client doesn't know the teleporters that are not seamless: it
+  aims past them as before.
 - Tests: `teleport_aim_test.py` 73/0 (18 cases; before, no aim went through and he landed behind the blasted frame), `mp_teleport_through` 10/0,
   `vr_teleport_snap_test` (vrteleporters 5/0, start 7/0, vrbrushholes 32/0), `vr_teleport_both_test` 14/0.
 
@@ -419,6 +421,6 @@ a second). The same code runs on the Quest and for every other covered way out o
   runtime does between two of them only a headset shows.
 
 **Make Every Campaign's Picture.** The second copy of the game that takes the pictures can hang as it starts. With no sign
-of life for 10 s and no CPU time used (or 120 s of silence) it is stopped, its last lines go to the console and
-`<log>.stuck`, and it is started again once; then the menu says it gave up. What it hung on is not known (not reproduced in
+of life for 10 s and no CPU time used (or 120 s of silence) it is stopped, the last six lines of its two start-up logs go to the console, the
+whole logs to `<log>.stuck`, and it is started again once; then the menu says it gave up. What it hung on is not known (not reproduced in
 23 starts). Tests: `gate_pictures_hang_test.py` 13/0, `gate_pictures_test.py` 29/0.
