@@ -728,6 +728,20 @@ bool covers()
     return st.phase == Phase::Holding;
 }
 
+void holdFrame()
+{
+    Backend* const be = backend();
+    if (covers() && be && be->frameActive())
+    {
+        be->endFrame(frameState().shouldRender && holdOrFill(*be));
+    }
+}
+
+bool holdOrFill(Backend& be)
+{
+    return be.holdEyes() || stereo::fillEyes(be, colour());
+}
+
 float hudShare()
 {
     switch (st.phase)
@@ -756,7 +770,12 @@ using namespace qvr;
 
 extern "C" int VR_GateTransitionFrame(void)
 {
-    return gatetransition::frame() ? 1 : 0;
+    const bool covered = gatetransition::frame();
+    if (covered)
+    {
+        gatetransition::holdFrame(); // (begun by this host frame, and nothing drawn for it)
+    }
+    return covered ? 1 : 0;
 }
 
 extern "C" int VR_GateTransitionBlending(void)

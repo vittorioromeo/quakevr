@@ -3322,6 +3322,7 @@ extern "C" void VR_BeginFrame()
     applySwapInterval();
 
     profile::begin("xr wait", false); // the runtime's pacing (xrWaitFrame) and the tracking
+    gatetransition::holdFrame(); // (one the screen was never drawn for, behind a level's cover: not left to end black)
     const bool began = !state->backend || state->backend->beginFrame(state->tracking, state->frame);
     profile::end();
     noteDisplayTime(began && state->backend ? motion::displayTimeFor(state->tracking.displayTime) : -1.0);

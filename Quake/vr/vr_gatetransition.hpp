@@ -5,9 +5,11 @@
 //   arch shows (vr_gatepicture.hpp) grows from it over the view. With no picture (the Quest; a campaign not entered yet)
 //   the view fades to the portal's violet. Any other way out (an exit, an episode's gate, the intermission's end, a
 //   hub's button): the portal's rim and its sparks open ahead over a fade to black.
-// - Holding: the command runs. Nothing is drawn (the load blocks the main thread): the window keeps its last frame, the
-//   headset's compositor too, where it was in the room. A load over a second shows its panel: small, low in the window;
-//   in the headset before that last frame (VR_LoadPump, Backend::holdEyes).
+// - Holding: the command runs. Nothing is drawn (the load blocks the main thread): the window keeps its last frame. The
+//   headset is given the eyes' last images again, where they were in the room (Backend::holdEyes; the runtime goes on
+//   turning them with the head): for every frame begun meanwhile (holdFrame: one ended with no layer is black, and stays
+//   up while the load blocks) and ten times a second from inside the load (VR_LoadPump). A load over a second shows its
+//   panel: small, low in the window; in the headset before those images.
 // - Melting: the new map's first frames under the cover; then it goes (vr_gate_transition_out seconds). The picture is
 //   drawn from the eye's own angles and field of view, so it lies on the map.
 // - Leaving: no map came (refused, missing, a failed spawn): the cover fades at once. Whatever happens, frames drawn
@@ -23,6 +25,11 @@
 
 #include <glm/vec3.hpp>
 
+namespace qvr
+{
+class Backend;
+}
+
 namespace qvr::gatetransition
 {
 
@@ -33,9 +40,11 @@ void precompilePrograms(); // gfx::precompilePrograms, at start-up: no compile i
 // the view is covered (it runs again then).
 [[nodiscard]] bool defer();
 
-[[nodiscard]] bool      covers();   // the load runs under the cover: no "Loading..." notice, a small panel
-[[nodiscard]] float     hudShare(); // how much of the flat visor shows: it fades out while the view is covered
-[[nodiscard]] glm::vec3 colour();   // the cover's where the headset's last frame can't be held: the violet, or black
+[[nodiscard]] bool covers();    // the load runs under the cover: no "Loading..." notice, a small panel
+void               holdFrame(); // Holding: a headset's frame begun and not drawn ends with the eyes' last images
+[[nodiscard]] bool holdOrFill(Backend& be); // those images for this frame, or the cover's colour where they can't be held
+[[nodiscard]] float     hudShare();         // how much of the flat visor shows: it fades out while the view is covered
+[[nodiscard]] glm::vec3 colour(); // the cover's where the headset's last frame can't be held: the violet, or black
 
 // VR_OnSetAngle, the server's `yaw` for the player: true, the play space's turn to arrive with (else the head faces `yaw`).
 [[nodiscard]] bool arrivalSpace(float yaw, float& spaceYaw);
