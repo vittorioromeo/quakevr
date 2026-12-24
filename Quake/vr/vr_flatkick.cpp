@@ -745,10 +745,11 @@ VrKick sampleKick(int seat)
 {
     if (seat == 0 && vr_bodytrack_slime.value > 0.f && vrActive())
     {
-        if (const int tag = slimelegs::flags())
+        VrKick hit{};
+        if (!drawn(seat).running)
         {
-            VrKick hit{};
-            hit.flags = static_cast<za::U8>(tag);
+            const int tag = slimelegs::sample(hit.hip, hit.foot);
+            hit.flags     = static_cast<za::U8>(tag);
             return hit;
         }
     }
@@ -871,7 +872,7 @@ void frame(bool on)
         const bool  allowed = on && hs.valid && !k.running && vr_gametime >= k.ready && key_dest == key_game &&
                               !clientState.paused && clientState.stats[STAT_HEALTH] > 0 && vr_flat_kick.value != 0.f &&
                               vr_bodytrack_slime_kicks.value != 0.f && !flatplay::blowBlocked(true);
-        const int   hit     = slimelegs::frame(allowed, hs.headAngles.y, hs.turnYaw);
+        const int   hit     = slimelegs::frame(allowed, hs.headAngles.y, hs.turnYaw, hs.standingHeight - hs.headHeight);
         if (hit)
         {
             Cbuf_InsertText(va("impulse %d\n", hit));

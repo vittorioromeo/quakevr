@@ -202,8 +202,15 @@ void writeDrawnGear(sizebuf_t* buf, const VrDrawnGear& g, const glm::vec3& origi
 struct VrKick
 {
     static constexpr za::U8 active = 1, jump = 2, posed = 4;
-    za::U8                  flags{};
-    glm::vec3               hip{0.f}, foot{0.f};
+    // Posed with a heading (upper nibble) carries a tracked foot instead.
+    // hip encodes world velocity direction times 8 * strength. foot is
+    // relative to the player's floor centre. Without active, only push loose objects.
+    bool tracked() const
+    {
+        return (flags & posed) && (flags & 0xf0);
+    }
+    za::U8    flags{};
+    glm::vec3 hip{0.f}, foot{0.f};
 };
 
 struct VrMove
