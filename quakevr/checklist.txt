@@ -80,7 +80,7 @@ Flat-screen: In splitscreen in the hub, fire at a menu panel as player 2: a shor
 
 Flat-screen or VR: Shoot the gun in your bot teammate's hand until it falls: the hand stays empty until the bot picks up a weapon. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_coop_disarm}
 Flat-screen or VR: Watch the bot fire a gun in each hand: each muzzle flash goes out at once, and each gun comes back to rest between shots. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_dual}
-Flat-screen or VR: Kill the bot with the axe and cut an arm or a leg off the body: a bloody stump, and the old body stays without that limb after the bot has come back. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_limb}
+Flat-screen or VR: Kill the bot with the axe. In split-screen, check that player two stays unharmed. Cut an arm or a leg off the body and look for a bloody stump. Check that the limb stays off the old body after the bot respawns. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_limb}
 Flat-screen or VR: In team deathmatch, change your colour in Multiplayer > Setup > Colour: your clothes, your marker and your wrist screen or crosshair take the new team's colour at once. {tags:flatscreen,vr,multiplayer,graphics} {test:mp_tdm_clothes}
 Flat-screen or VR: Look at the bot lying on the floor: its gun points out in front of it, not into the floor or its own body. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_laydown}
 Flat-screen or VR: Take the red armour, die, then put on the green armour after you come back: your old body still wears the red plates. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_corpse_plates}

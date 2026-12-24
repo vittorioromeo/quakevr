@@ -2888,7 +2888,7 @@
 // entity 20
 {
 "classname" "info_player_start"
-"origin" "0 0 120"
+"origin" "0 0 136"
 "angle" "90"
 }
 // entity 21

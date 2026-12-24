@@ -197,9 +197,10 @@ still needs the player's log and headset verification.
   uses the hand surface fit. Beyond arm reach the wrist stays attached and the hand can fall short of the target.
 - Fallen arena players fly in VR. Flat players follow a teammate, attack cycles teammates and jump toggles flight.
   The online camera test waits for the client to process the jump press before releasing it.
-- A fallen gunner gets extra stock contact with hips, belly and legs after two continuous seconds with the barrel
+- A fallen gunner gets extra stock contact with hips, belly and legs after 1.75 continuous seconds with the barrel
   inside the torso or legs. Short crossings still block shots. Unconditional contact disturbed ordinary aiming.
-  The gunfall probe ended clear in 40 of 40 falls, with intersections during 2.4% of lying time.
+  Across 200 seed 1 falls this reduced held fire while on target from 5.4% to 4.7%. Seed 3 remains
+  above the 5% limit at 7.2% over 120 falls. The gun still cannot fire through its owner.
 - Flat players dragging a prop keep the palm against it while the wrist turns. The grip test now reaches both props.
 - Armed monsters check how many hands a weapon needs without string lookups. The walking crowd uses the monster
   index. Path searches skip redundant reads. Stationary entities reuse BSP contents and leaf lists, while carved
@@ -214,3 +215,14 @@ still needs the player's log and headset verification.
   matched all 1,102 hull hashes. On ad_tears, a fresh recording from local next 0be19520d0 and the updated build
   matched byte for byte (seed 7, skill 2, all monsters awake, 150 frames in the same mock lane). The earlier
   recordings differed. Their cause is unconfirmed. Quest frame times have not been measured on this build.
+
+
+### December 24 split-screen and test follow-up
+
+- Local multiplayer scenes reserve one slot per local player and scripted bot, with four slots minimum.
+  Four players can load a three-bot scene together. The arena start now clears the raised pad. The foundry,
+  laydown and easy axe setups leave the next spawn free. Dual-wield fire uses DM3 to avoid the hall's map buttons.
+- When both views see the same monster, wounds use the first view's pose for projection. Each view retains its
+  own mask and falls back to its own pose when the first view lacks the current model.
+- The guest-panel tests select Quake before testing campaign choices. The fake OpenXR runtime paces the audio
+  fade check so the mixer gets at least 100 ms of real time. Both keep the existing assertions.
