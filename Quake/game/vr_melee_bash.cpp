@@ -3604,9 +3604,11 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 	foot.from = xFrom;
 	foot.to = xTo;
 	foot.radius = qbi::max_ (0.0f, qvr::vr_flat_kick_foot_radius.value);
-	foot.speed = qvr::flatkick::gameStrikeSpeed ();
+	const auto leg = qvr::flatkick::physical (G->self.ed ());
+	foot.speed = qvr::flatkick::gameStrikeSpeed () * leg.power;
 	foot.vel = xFwd * (foot.speed * qc::VRMetersToUnits ());
-	foot.exact = qvr::vr_flat_kick_disarm_exact.value != 0.0f; // (kickdisarm2: only on the weapon itself, VR_AG_StrikeMeets)
+	foot.exact = leg.active || qvr::vr_flat_kick_disarm_exact.value !=
+	                               0.0f; // (kickdisarm2: only on the weapon itself, VR_AG_StrikeMeets)
 	foot.margin = qbi::max_ (0.0f, qvr::vr_flat_kick_disarm_margin.value);
 	kickReport.footWeaponGap = 999.0f; // (kickWeaponMet: the nearest weapon's, this kick)
 	kickReport.footWeaponAt = -1.0f;
@@ -3615,7 +3617,7 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 	foot.torso = qbi::max_ (0.0f, qvr::vr_flat_kick_disarm_torso.value);
 	foot.front = qbi::max_ (0.0f, qvr::vr_flat_kick_disarm_front.value);
 	// (kickdisarm3: the blow's spot, vr_flat_kick_debug's marker: on a weapon as he sees it, the foot on it too.)
-	if (qvr::vr_flat_kick_disarm_spot.value == 0.0f ||
+	if (leg.active || qvr::vr_flat_kick_disarm_spot.value == 0.0f ||
 	    !qvr::flatkick::kickSpot (G->self.ed (),
 	                              G->self->v_viewangle.y,
 	                              G->self->v_viewangle.x,
@@ -3664,6 +3666,14 @@ int VR_FlatKick_Weapons (glm::vec3 xFrom, glm::vec3 xTo, glm::vec3 xFwd)
 			qc::VR_AGPar_Parried (g, G->self, -1.0f, 0.0f);
 			G->vr_agpar_now = G->cVR_OffHand;
 		}
+	}
+	if (leg.active && n && qvr::vr_flatplay_debug.value != 0.0f)
+	{
+		Con_Printf ("flatkick: tracked weapon gap %.1f, strike %.1f m/s, disarms %d, parries %d\n",
+		            kickReport.footWeaponGap,
+		            foot.speed,
+		            kickReport.disarms,
+		            kickReport.parried);
 	}
 	foot = qvr::flatkick::FootBlow {};
 	return struck;
@@ -3739,6 +3749,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	}
 	// float m2u = VRMetersToUnits();
 	m2u = qc::VRMetersToUnits ();
+	const auto leg = kick ? qvr::flatkick::physical (G->self.ed ()) : qvr::flatkick::Physical {};
 	const float blowYaw = kick ? qvr::flatkick::blowYaw (G->self.ed (), self->v_viewangle.y) : self->v_viewangle.y;
 	fwd = qc::VRForwardOf (glm::vec3 (0.0f, 1.0f, 0.0f) * blowYaw);
 	// if(xBoth)
@@ -3761,7 +3772,14 @@ void VR_FlatShove (float xHand, float xBoth)
 	QSETV (OFS_RETURN, qc::VRGetHeadPos (G->self));
 	v0 = QV (OFS_RETURN) - (glm::vec3 (0.0f, 0.0f, 1.0f) * (G->VR_BLADE_FROM_CLUB_ * m2u));
 	v0 = v0 + (fwd * (G->VR_BLADE_FROM_CLUB_ * m2u));
-	if (kick)
+	if (leg.active)
+	{
+		fwd = leg.dir;
+		v0 = (leg.from + leg.to) * 0.5f;
+		G->vr_bash_across = (leg.to - leg.from) * 0.5f;
+		kickReport.aimZ = leg.to.z;
+	}
+	else if (kick)
 	{
 		// The kick goes for the torso height of what is in front (vr_flat_kick_aim_*: the drawn leg's aim too), tilted a
 		// little by the view's pitch (kickaim: vr_flat_kick_tilt_*).
@@ -3788,14 +3806,22 @@ void VR_FlatShove (float xHand, float xBoth)
 	                                kick ? qvr::vr_flat_kick_sweep_width.value
 	                                     : qbi::cvar_hget (G->cvarh_vr_flat_shove_width));
 	// float hits = VR_Bash_Find(xHand, b, fwd);
-	hits = qc::VR_Bash_Find (self, xHand, Ent (b), fwd);
+	// The measured segment already spans the strike. Suppress the palm's extra forward travel.
+	if (leg.active)
+		G->vr_bash_pad_mul = 0.75f;
+	hits = qc::VR_Bash_Find (self, xHand, Ent (b), leg.active ? glm::vec3 (0.0f) : fwd);
 	kickReport.hits = static_cast<int> (hits);
 	// (kickhit: the blow's line for the props and the walls: the kick's foot from the hip out (footPath), the shove's hands
 	// from his middle out over the sweep's reach (VR_Bash_FindNow's), the two hands as far either side.)
 	glm::vec3 lineFrom, lineTo;
 	const glm::vec3 lineAcross = G->vr_bash_across;
 	int weapons = 0;
-	if (kick)
+	if (leg.active)
+	{
+		lineFrom = leg.from;
+		lineTo = leg.to;
+	}
+	else if (kick)
 	{
 		qvr::flatkick::footPath (G->self.ed (), blowYaw, kickReport.aimZ, lineFrom, lineTo);
 	}
@@ -3871,9 +3897,9 @@ void VR_FlatShove (float xHand, float xBoth)
 	t4 = t4 * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_shove_push));
 	if (kick)
 	{
-		t3 = t3 * qvr::flatkick::gameDamageMul () *
+		t3 = t3 * leg.power * qvr::flatkick::gameDamageMul () *
 		     VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_damage.value); // (jumpkick: a jumping kick's times its own)
-		t4 = t4 * qvr::flatkick::gamePushMul () * VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_push.value);
+		t4 = t4 * leg.power * qvr::flatkick::gamePushMul () * VR_FlatKick_QuadMul (self, qvr::vr_flat_kick_quad_push.value);
 	}
 	// The headset kick shares these base tunings. Apply the desktop balance only on its player's seat.
 	if (qc::VR_FlatPlay (self))
@@ -3893,7 +3919,9 @@ void VR_FlatShove (float xHand, float xBoth)
 		int first = 0;
 		const float propSpeed = qbi::max_ (0.0f, qvr::vr_flat_blow_prop_speed.value) * t4;
 		const float propMass = qbi::max_ (0.0f, qvr::vr_flat_blow_prop_mass.value);
-		kickReport.props = qvr::flatkick::pushProps (lineFrom, lineTo, lineAcross, propSpeed, propMass, first);
+		kickReport.props = leg.active
+		                       ? qvr::flatkick::pushPhysical (G->self.ed (), leg, propSpeed, first)
+		                       : qvr::flatkick::pushProps (lineFrom, lineTo, lineAcross, propSpeed, propMass, first);
 		if (!kick)
 		{
 			// (A shove's body behind its hands: a prop lower than them (a crate, a barrel on the floor) met at his hips, the
@@ -4037,7 +4065,8 @@ void VR_FlatStomp ()
 	edict_t* const ed = EDICT_NUM (s.target);
 	const float healthWas = E (e)->health;
 	r.prop = qvr::box3d::isBox3DProp (s.target);
-	r.asked = r.punch * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f) * r.quad;
+	const auto leg = qvr::flatkick::physical (G->self.ed ());
+	r.asked = r.punch * leg.power * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f) * r.quad;
 	// stomp3 ("Stomps should also deal 2.5x damage (customizable) to dead ragdoll poppable limbs, so that they pop more
 	// easily"): a corpse's ragdoll stomped on a limb or its head (the piece its wear counts: VR_Limb_CorpseWear).
 	if (E (e)->health <= 0.0f && qvr::box3d::isRagdoll (s.target))
@@ -4064,6 +4093,10 @@ void VR_FlatStomp ()
 		r.pushWant = glm::vec3 (0.0f, 0.0f, -qc::clamp (qvr::vr_flat_kick_stomp_push_down.value, 0.0f, 1000.0f)) +
 		             glm::vec3 (qbi::cos (y), qbi::sin (y), 0.0f) *
 		                 qc::clamp (qvr::vr_flat_kick_stomp_push_along.value, 0.0f, 1000.0f);
+		if (leg.active)
+		{
+			r.pushWant = leg.dir * (leg.power * glm::length (r.pushWant));
+		}
 		r.pushed = glm::length (r.pushWant) > 1e-3f && qvr::box3d::push (ed, s.at, r.pushWant);
 		if (r.pushed)
 		{

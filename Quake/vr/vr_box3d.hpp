@@ -329,7 +329,8 @@ struct PropHit
     glm::vec3 point{0.f};
     glm::vec3 normal{0.f};
 };
-bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hit);
+// A positive foot radius sweeps a sphere and includes ragdoll shapes.
+bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hit, float footRadius = 0.f);
 
 // Where a prop (edict number `num`) touched something in Box3D's last step, in world units: its contact point that
 // pushed hardest. False if none pushed (no contact, or only speculative ones), it isn't a prop or without Box3D's

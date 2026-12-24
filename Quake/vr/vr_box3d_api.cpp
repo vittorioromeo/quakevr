@@ -958,7 +958,7 @@ bool contactPoint(int num, glm::vec3& point)
     return best > 0.f; // (a speculative contact that didn't push is no touch)
 }
 
-bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hit)
+bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hit, float footRadius)
 {
     hit                   = PropHit{};
     const glm::vec3 delta = to - from;
@@ -970,19 +970,16 @@ bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hi
     {
         int      skip;
         PropHit* hit;
-    } q{skip, &hit};
+        bool     foot;
+    } q{skip, &hit, footRadius > 0.f};
     b3QueryFilter filter = b3DefaultQueryFilter();
-    filter.maskBits      = catProp;
-    b3World_CastRay(world->id,
-                    world->toM(from),
-                    world->toM(delta),
-                    filter,
-                    [](b3ShapeId shape, b3Pos point, b3Vec3 normal, float fraction, za::U64, int, int, void* context) -> float
+    filter.maskBits      = q.foot ? catProp | catCorpse : catProp;
+    auto collect = [](b3ShapeId shape, b3Pos point, b3Vec3 normal, float fraction, za::U64, int, int, void* context) -> float
     {
         auto&     cq  = *static_cast<Query*>(context);
         const int num = numOf(shape);
         if (num <= 0 || num == cq.skip || num >= static_cast<int>(world->slots.size()) ||
-            world->slots[num].kind != Kind::Prop)
+            (world->slots[num].kind != Kind::Prop && !(cq.foot && isRagdoll(num))))
         {
             return -1.f; // (not this one)
         }
@@ -993,9 +990,16 @@ bool castProps(const glm::vec3& from, const glm::vec3& to, int skip, PropHit& hi
             cq.hit->point    = world->toU(point);
             cq.hit->normal   = glm::vec3{normal.x, normal.y, normal.z};
         }
-        return fraction; // (the closest)
-    },
-                    &q);
+        return fraction;
+    };
+    if (q.foot)
+    {
+        const b3Vec3       zero = b3Vec3_zero;
+        const b3ShapeProxy proxy{&zero, 1, footRadius / world->m2u};
+        b3World_CastShape(world->id, world->toM(from), &proxy, world->toM(delta), filter, collect, &q);
+    }
+    else
+        b3World_CastRay(world->id, world->toM(from), world->toM(delta), filter, collect, &q);
     return hit.num > 0;
 }
 
