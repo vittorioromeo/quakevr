@@ -654,6 +654,15 @@ vr_bodytrack_arm_fit|1|Body|Elbow Fit|Advanced Settings > Body > Elbow Fit
 vr_bodytrack_legs_walk|1|Body|Walk Over Tracked Legs|Advanced Settings > Body > Walk Over Tracked Legs
 |1|Body|Restart Body Tracking|Advanced Settings > Body > Restart Body Tracking
 vr_bodytrack_auto_restart|1|Body|Restart When Broken at Start|Advanced Settings > Body > Restart When Broken at Start
+vr_bodytrack_slime|1|Body|SlimeVR Legs|Advanced Settings > Body > SlimeVR Legs
+|1|Body|Align Legs|Advanced Settings > Body > Align Legs
+vr_bodytrack_slime_weight|1|Body|Standing Tracking|Advanced Settings > Body > Standing Tracking
+vr_bodytrack_slime_walk|1|Body|Walking Tracking|Advanced Settings > Body > Walking Tracking
+vr_bodytrack_slime_smooth|1|Body|Leg Smoothing|Advanced Settings > Body > Leg Smoothing
+vr_bodytrack_slime_kicks|1|Body|Physical Kicks|Advanced Settings > Body > Physical Kicks
+vr_bodytrack_slime_speed|1|Body|Kick Speed|Advanced Settings > Body > Kick Speed
+vr_bodytrack_slime_maxspeed|1|Body|Full Power Speed|Advanced Settings > Body > Full Power Speed
+vr_bodytrack_slime_range|1|Body|Kick Reach|Advanced Settings > Body > Kick Reach
 vr_body_torso_back|1|Body|Torso Offset|Advanced Settings > Body > Torso Offset
 vr_body_legs_back|1|Body|Legs Offset|Advanced Settings > Body > Legs Offset
 vr_body_tweak_shoulders_back|1|Body|Shoulders Back|Advanced Settings > Body > Shoulders Back
@@ -744,6 +753,7 @@ vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Tak
 |2|Debug|Calibration Figure: Off|Advanced Settings > Debug > Calibration Figure: Off
 vr_notes|2|Debug|Voice Notes|Advanced Settings > Debug > Voice Notes
 |2|Debug|Texture Tweaks (Flat Screen)|Advanced Settings > Debug > Texture Tweaks (Flat Screen)
+|2|Debug|Loadout Rules (Flat Screen)|Advanced Settings > Debug > Loadout Rules (Flat Screen)
 |2|Debug|Weather Studio (Flat Screen)|Advanced Settings > Debug > Weather Studio (Flat Screen)
 |2|Debug|Reset This Page|Advanced Settings > Debug > Reset This Page
 @page|0|Seated Play||Options > Height and Hand Calibration > Seated Play
@@ -1281,6 +1291,7 @@ vr_agdknight|1|Armed Humanoid Replacements|Armed Death Knights|Advanced Settings
 vr_agogre|1|Armed Humanoid Replacements|Armed Ogres|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Ogres
 vr_agdknight_cast_cooldown|1|Armed Humanoid Replacements|Armed Death Knights: Gun Cast Cooldown|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Death Knights: Gun Cast Cooldown
 vr_agknight_ranged_pickup|1|Armed Humanoid Replacements|Armed Knights: Pick Up Ranged Weapons|Advanced Settings > Combat > Armed Humanoid Replacements > Armed Knights: Pick Up Ranged Weapons
+|1|Armed Humanoid Replacements|Loadout Rules (Flat Screen)|Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules (Flat Screen)
 vr_agrunt_repl_common|1|Armed Humanoid Replacements|Common: Shotgun, Nail Pistol|Advanced Settings > Combat > Armed Humanoid Replacements > Common: Shotgun, Nail Pistol
 vr_agrunt_repl_uncommon|1|Armed Humanoid Replacements|Uncommon: Nailguns, Super Shotgun|Advanced Settings > Combat > Armed Humanoid Replacements > Uncommon: Nailguns, Super Shotgun
 vr_agrunt_repl_rare|1|Armed Humanoid Replacements|Rare: Launchers, Thunderbolt, Melee|Advanced Settings > Combat > Armed Humanoid Replacements > Rare: Launchers, Thunderbolt, Melee

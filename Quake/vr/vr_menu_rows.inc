@@ -2231,7 +2231,8 @@ QVR_TOGGLE(vr_agdknight,
 QVR_TOGGLE(vr_agogre,
            "Armed Ogres",
            "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
-           "the other: it parries, can be disarmed, tugged and grabbed like the armed humanoids, takes up any weapon "
+           "the other, a few a drill or another gun (Loadout Rules): it parries, can be disarmed, tugged and grabbed "
+           "like the armed humanoids, takes up any weapon "
            "lying about in its free hand, and drops what it holds when it dies. Off: the game's own ogres. Takes "
            "effect at the next map load (vr_agogre).")
 QVR_SLIDER(
