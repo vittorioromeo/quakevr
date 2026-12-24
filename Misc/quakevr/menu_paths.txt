@@ -4113,6 +4113,14 @@ vr_agrunt_melee_dmg_gunbutt|2|Tunables|Gun Butt Damage|Advanced Settings > Debug
 vr_agrunt_melee_dmg_bayonet|2|Tunables|Bayonet Thrust Damage|Advanced Settings > Debug > Tunables > Bayonet Thrust Damage
 vr_agrunt_aim_exposed_hold|2|Tunables|Keep Aim On a Part|Advanced Settings > Debug > Tunables > Keep Aim On a Part
 vr_agrunt_range_scale|2|Tunables|Distance Scale|Advanced Settings > Debug > Tunables > Distance Scale
+vr_agrunt_stand_grunt|2|Tunables|Stand Your Ground: Grunts|Advanced Settings > Debug > Tunables > Stand Your Ground: Grunts
+vr_agrunt_stand_enforcer|2|Tunables|Stand Your Ground: Enforcers|Advanced Settings > Debug > Tunables > Stand Your Ground: Enforcers
+vr_agrunt_stand_knight|2|Tunables|Stand Your Ground: Knights|Advanced Settings > Debug > Tunables > Stand Your Ground: Knights
+vr_agrunt_stand_dknight|2|Tunables|Stand Your Ground: Death Knights|Advanced Settings > Debug > Tunables > Stand Your Ground: Death Knights
+vr_agrunt_stand_dguard|2|Tunables|Stand Your Ground: Death Guards|Advanced Settings > Debug > Tunables > Stand Your Ground: Death Guards
+vr_agrunt_stand_dcrossbow|2|Tunables|Stand Your Ground: Crossbow Knights|Advanced Settings > Debug > Tunables > Stand Your Ground: Crossbow Knights
+vr_agrunt_stand_ogre|2|Tunables|Stand Your Ground: Ogres|Advanced Settings > Debug > Tunables > Stand Your Ground: Ogres
+vr_agrunt_stand_rush|2|Tunables|Stand Your Ground: Rush Share|Advanced Settings > Debug > Tunables > Stand Your Ground: Rush Share
 vr_agrunt_range_walkfire|2|Tunables|Walking Fire|Advanced Settings > Debug > Tunables > Walking Fire
 vr_agrunt_friendly_care|2|Tunables|Careful of Friends|Advanced Settings > Debug > Tunables > Careful of Friends
 vr_ogre_friendly_care|2|Tunables|Ogres: Careful of Friends|Advanced Settings > Debug > Tunables > Ogres: Careful of Friends

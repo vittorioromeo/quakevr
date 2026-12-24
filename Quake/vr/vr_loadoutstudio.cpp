@@ -31,6 +31,7 @@
 #include "vr_files.hpp"
 #include "vr_imgui.hpp"
 #include "vr_loadouts.hpp"
+#include "vr_map_authority.h"
 #include "vr_reloadstudio.hpp"
 #include "vr_rigstudio.hpp"
 #include "vr_seat.hpp"
@@ -52,13 +53,12 @@ namespace
 using loadouts::Arms;
 using loadouts::Hand;
 using loadouts::Odds;
+using loadouts::OddsRequest;
 using loadouts::Rule;
 using loadouts::Rules;
 
 constexpr int mostUndo       = 200;
 constexpr int mostSpots      = 96;
-constexpr int rollsAFrame    = 60;   // ... a skill
-constexpr int rollsInAll     = 6000; // (within about 1% of the truth)
 constexpr int lastMapOffered = 12;
 
 constexpr const char* handTitles[] = {"Main weapon", "Sidearm", "Melee weapon", "Both hands"};
@@ -84,10 +84,11 @@ struct Window
     int               chosen{-1};  // the rule edited
     char              said[160]{};
     // the odds
-    Odds  odds[loadouts::skillCount];
-    Rules oddsOf;
-    int   oddsKind{-1}, oddsMap{0}, map{5};
-    Arms  arms{Arms::All}, oddsArms{Arms::All};
+    Odds odds[loadouts::skillCount];
+    int  oddsKind{-1}; // the kind they are of
+    int  map{5};
+    Arms arms{Arms::All};
+    int  opening{0}; // counted: each asks for its own
     // the test's clicks
     int   spotCount{0};
     Spot  spots[mostSpots];
@@ -301,26 +302,27 @@ void editRule(Rule& r)
 
 // ---- The odds ---------------------------------------------------------------------------------------------------------
 
-void rollOdds()
+[[nodiscard]] OddsRequest wantedOdds()
 {
-    if (win.oddsKind != win.kind || win.oddsMap != win.map || win.oddsArms != win.arms ||
-        !loadouts::same(win.oddsOf, loadouts::current()))
+    return {.kind = win.kind, .map = win.map, .arms = win.arms, .opening = win.opening};
+}
+
+// The server asked for what the window shows, and what it has answered read back: a frame or more later. Till then the
+// odds shown stay (a slider dragged does not blink), but never another kind's.
+void refreshOdds()
+{
+    if (win.oddsKind != win.kind)
     {
         win.oddsKind = win.kind;
-        win.oddsMap  = win.map;
-        win.oddsArms = win.arms;
-        win.oddsOf   = loadouts::current();
         for (Odds& o : win.odds)
         {
             o = Odds{};
         }
     }
-    for (int s = 0; s < loadouts::skillCount; s++)
+    if (VR_HostsWorld())
     {
-        if (win.odds[s].rolls < rollsInAll)
-        {
-            loadouts::roll(win.kind, s, win.map, win.arms, rollsAFrame, win.odds[s]);
-        }
+        loadouts::askOdds(wantedOdds());
+        (void)loadouts::readOdds(wantedOdds(), win.odds);
     }
 }
 
@@ -375,9 +377,16 @@ void drawOdds()
         win.arms = static_cast<Arms>(arms);
     }
     tip("What the odds take the players to have and be eligible for.");
+    if (!VR_HostsWorld())
+    {
+        ImGui::TextWrapped(
+            "No odds here: the game that runs the map rolls them, and this one is another computer's. Its own "
+            "rules count there, not these.");
+        return;
+    }
     if (win.odds[0].rolls == 0)
     {
-        ImGui::TextDisabled("Rolled by the game itself: shown on a map you host");
+        ImGui::TextDisabled("Rolling...");
         return;
     }
     ImGui::SameLine();
@@ -677,7 +686,9 @@ void openWindow()
     win.open     = true;
     win.askClose = false;
     win.said[0]  = '\0';
-    win.pickTab  = win.pickTab < 0 ? win.kind : win.pickTab;
+    win.oddsKind = -1; // (the last opening's odds gone)
+    win.opening++;
+    win.pickTab = win.pickTab < 0 ? win.kind : win.pickTab;
     Key_ClearStates(); // (keys held as it opens let go: their releases go to the window)
     key_dest = key_game;
     m_state  = m_none;
@@ -829,7 +840,7 @@ void testFrame()
         win.test++;
         return;
     }
-    if (win.odds[0].rolls < rollsInAll && win.test++ < 600)
+    if (win.odds[0].rolls < loadouts::oddsRolls && win.test++ < 600)
     {
         return; // (the odds of the rules shown)
     }
@@ -838,7 +849,16 @@ void testFrame()
     {
         counted += n;
     }
-    check(win.odds[0].rolls >= rollsInAll && counted == win.odds[3].rolls,
+    // (an answer to another question, or to other rules, is never read as this one's)
+    Odds        other[loadouts::skillCount];
+    OddsRequest question = wantedOdds();
+    const bool  mine     = loadouts::readOdds(question, other);
+    question.map++;
+    const bool another = loadouts::readOdds(question, other);
+    loadouts::set(Rules{loadouts::current()});
+    const bool stale = loadouts::readOdds(wantedOdds(), other);
+    check(mine && !another && !stale, "odds read for their own request and rules only");
+    check(win.odds[0].rolls >= loadouts::oddsRolls && counted == win.odds[3].rolls,
           va("the odds rolled: %d a skill", win.odds[0].rolls));
     // (the file as it was, byte for byte)
     char path[MAX_OSPATH];
@@ -925,7 +945,7 @@ void frame(const bool signedOn)
         SDL_ShowCursor(SDL_ENABLE);
     }
     studiowalk::frame(win.walk);
-    rollOdds();
+    refreshOdds();
     drawAndRemember();
 #ifndef QVR_RELEASE
     testFrame();

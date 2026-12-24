@@ -63,8 +63,9 @@ constexpr const char* defaultsPath = "data/loadouts_default.txt";
 
 struct State
 {
-    Rules rules;
-    Rules file; // as last read or written
+    Rules    rules;
+    Rules    file; // as last read or written
+    OddsDesk desk;
 };
 mem::Process<State>    state;
 const za::Vector<Rule> noRules;
@@ -488,6 +489,7 @@ const za::Vector<Rule>& of(int kind)
 void set(const Rules& rules)
 {
     state.rules = rules;
+    state.desk.revision++;
 }
 
 int parse(const char* text, const char* name, Rules& out, za::Vector<za::String>* said)
@@ -663,7 +665,8 @@ bool load()
     Rules      read;
     const bool found = readFile(false, read) || readFile(true, read);
     state.rules      = read;
-    state.file       = read;
+    state.desk.revision++;
+    state.file = read;
     if (!found)
     {
         Con_Printf("\x02loadouts: no %s\n", filePath);
@@ -679,6 +682,31 @@ bool save()
         return false;
     }
     state.file = state.rules;
+    return true;
+}
+
+OddsDesk& oddsDesk()
+{
+    return state.desk;
+}
+
+void askOdds(const OddsRequest& request)
+{
+    state.desk.request = request;
+    state.desk.asked   = true;
+}
+
+bool readOdds(const OddsRequest& request, Odds (&out)[skillCount])
+{
+    const OddsDesk& desk = state.desk;
+    if (!(desk.answered == request) || desk.answeredRevision != desk.revision)
+    {
+        return false;
+    }
+    for (int s = 0; s < skillCount; s++)
+    {
+        out[s] = desk.odds[s];
+    }
     return true;
 }
 

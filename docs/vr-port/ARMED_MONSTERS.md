@@ -287,7 +287,8 @@ anything wrong is left out and said on the console with the file's name and line
 - **The window**: `vr_loadoutstudio [<kind> [rule]]` (flat screen; Armed Humanoid Replacements and the Debug menu): a tab a
   kind, each rule in plain words with how often it arms one, pickers for the one chosen, Move Up / Down, Copy, Remove, Undo,
   Save, Revert, Defaults, and the weapons they come to on each skill (6,000 rolls of the game's own pick) for a map number
-  and the players' weapons chosen.
+  and the players' weapons chosen. The window only asks (`askOdds`); the server rolls some in each of its frames
+  (`oddsFrame`), so a remote client's window has no odds and says so.
 - **Console**: `vr_loadouts_reload`, `vr_loadouts_list` (the sentences), `vr_loadouts_save`, `vr_loadouts_map` (this map's
   armed humanoids, their weapons and a hash of all).
 - **Tests**: `vr_agrunt_test 295` (the file, the pick, no rules, the odds, each shipped weapon held and fired),

@@ -240,7 +240,7 @@ still needs the player's log and headset verification.
 - The Loadout Rules window (`vr_loadoutstudio`, flat screen) edits them.
 - `vr_agrunt_repl_seed` other than 0 now deals the same weapons in every game. Before, the run's own seed was still mixed
   in unless New Each Time was off. The help of both rows says what they do now.
-- Tests: `vr_agrunt_test 295` 14/0, `loadout_seed_test.py` 6/0, `vr_loadoutstudio test` 15/0.
+- Tests: `vr_agrunt_test 295` 14/0, `loadout_seed_test.py` 6/0, `vr_loadoutstudio test` 16/0.
 - Open: the window is flat-screen only, like the Weather Studio. In a headset, edit the file and `vr_loadouts_reload`.
 ## ogrereach: armed humanoids attack when they can get no nearer, and stand their ground by kind (branch agent/ogrereach, 2026-12-24)
 
