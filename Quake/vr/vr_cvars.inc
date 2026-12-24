@@ -3234,7 +3234,7 @@ QVR_CVAR(vr_menu_grass, QVR_MENU_GRASS_DEFAULT, CVAR_NONE)
 #undef QVR_MENU_GRASS_DEFAULT
 QVR_CVAR(vr_grass_density, "1.5", CVAR_ARCHIVE)                // grass blade density multiplier (0.2..2.5; triggers rebuild when changed)
 QVR_CVAR(vr_grass_quality, "1", CVAR_ARCHIVE)                // blade mesh detail: 0 Low (1-seg tri), 1 Medium (2-seg curved), 2 High (3-seg curved)
-QVR_CVAR(vr_grass_distance, "900", CVAR_ARCHIVE)             // maximum grass draw distance in Quake units (250..2400; smooth fade over outer 20%)
+QVR_CVAR(vr_grass_distance, "2400", CVAR_ARCHIVE)            // how far grass is drawn, Quake units (250..3600; thinner and wider past vr_grass_thin_start, into the ground's colour at the end)
 QVR_CVAR(vr_grass_height, "1", CVAR_ARCHIVE)                 // grass blade height multiplier (0.4..2.0)
 QVR_CVAR(vr_grass_wind, "1", CVAR_ARCHIVE)                   // ambient wind / underwater current sway strength (0..2.5)
 QVR_CVAR(vr_grass_interact, "1", CVAR_ARCHIVE)               // real-time bending from players, enemies, props, ragdolls, shots and explosions (0 off, 1 on)

@@ -3914,6 +3914,9 @@ QVR_TUNABLE(vr_grass_blade_max, "24") // units: the tallest tuft's height (most 
 QVR_TUNABLE(vr_grass_lean, "1.35") // how far the blades splay out of their tuft and droop, times
 QVR_TUNABLE(vr_grass_clump, "7") // blades a tuft has on average (0.6..1.4 times; kelp under half)
 QVR_TUNABLE(vr_grass_spacing, "12") // units between tufts on average at vr_grass_density 1 (density: tufts per area)
+QVR_TUNABLE(vr_grass_thin_start, "450") // units: past this from the eye the grass thins out blade by blade (each shrinks into the ground on its own, the same ones every time) and the blades left are wider, up to Grass Distance
+QVR_TUNABLE(vr_grass_thin_power, "1.5") // how fast it thins past vr_grass_thin_start: the share of the blades left is (start / distance) to this power (0: never)
+QVR_TUNABLE(vr_grass_thin_wide, "2.5") // the far blades widened up to this many times, to cover the ground as the near ones do (1: as wide as near)
 QVR_TUNABLE(vr_grass_bare, "0.2") // bare patches between the tufts: the share of the floor left bare (0: tufts everywhere)
 QVR_TUNABLE(vr_grass_desat, "0") // colour: the blades' colour washed out toward grey by this share (after the floor's own colour is mixed in)
 QVR_TUNABLE(vr_grass_bright, "1") // colour: the blades' brightness, times (lit by the floor's lightmap and dynamic lights)
