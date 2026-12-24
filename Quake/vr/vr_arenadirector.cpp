@@ -549,6 +549,12 @@ char  nameText[2][96]{}; // arenadirname's answers
 {
     return ZA_STRCMP(body(b).str("arms", "none"), "none") != 0;
 }
+// The ogre: its saw or its drill comes beside its weapon (QC VR_ARENA_PlanOgres), in the body's cost; a monster to the
+// waves' share of armed humanoids.
+[[nodiscard]] bool hasSaw(int b)
+{
+    return body(b).num("saw") > 0.f;
+}
 [[nodiscard]] bool isBlade(int wi)
 {
     return !ZA_STRCMP(weapon(wi).str("family"), "blades");
@@ -793,14 +799,14 @@ float spend(Rng& rng, float budget, float lo, float hi, int w, const Block& them
         int nh = 0;
         for (int i = 0; i < n; i++)
         {
-            nh += combos[cand[i]].weapon >= 0 ? 1 : 0;
+            nh += combos[cand[i]].weapon >= 0 && !hasSaw(combos[cand[i]].body) ? 1 : 0;
         }
         const bool humanOnly = nh > 0 && rng.next() < quota;
         float      sum       = 0.f;
         for (int i = 0; i < n; i++)
         {
             const Combo& c = combos[cand[i]];
-            ws[i]          = (humanOnly && c.weapon < 0) ? 0.f : comboWeight(c, w, theme);
+            ws[i]          = (humanOnly && (c.weapon < 0 || hasSaw(c.body))) ? 0.f : comboWeight(c, w, theme);
             sum += ws[i];
         }
         float r    = rng.next() * sum;
@@ -1061,7 +1067,8 @@ float upgrades(Rng& rng, float budget, int w, float total)
             opts[no] = "armour";
             ow[no++] = 0.75f;
         }
-        if (unlocked(*data.gun2, w) && f.weapon >= 0 && weapon(f.weapon).num("row", -1) >= 0 && f.weapon2 < 0)
+        if (unlocked(*data.gun2, w) && f.weapon >= 0 && weapon(f.weapon).num("row", -1) >= 0 && f.weapon2 < 0 &&
+            !hasSaw(f.body))
         {
             opts[no] = "gun2";
             ow[no++] = 0.15f;
@@ -1716,6 +1723,9 @@ void arenadirectorTest_f()
     float          surgeFoes   = 0.f;
     int            supplyBad   = 0;
     int            powerGap    = 0;
+    int            ogres       = 0;
+    int            ogreBosses  = 0;
+    int            ogresBad    = 0;
     for (int skill = 0; skill < 4; skill++)
     {
         for (za::U32 seed = 1; seed <= 40; seed++)
@@ -1754,6 +1764,12 @@ void arenadirectorTest_f()
                     bossCost += f.boss ? f.cost : 0.f;
                     surgeFoes += f.surge ? 1.f : 0.f;
                     const char* k = body(f.body).name;
+                    if (!ZA_STRCMP(k, "ogre"))
+                    {
+                        ogres++;
+                        ogreBosses += f.boss ? 1 : 0;
+                        ogresBad += f.weapon < 0 || f.weapon2 >= 0 || !weaponOk(f.weapon, w) ? 1 : 0;
+                    }
                     if (f.weapon >= 0 && !ZA_STRCMP(k, "gun_knight"))
                     {
                         knightsGun++;
@@ -1863,6 +1879,13 @@ void arenadirectorTest_f()
              dkBoss,
              knightfall);
     t.check(knightsGun > 0 && dkGun > 0 && dkBoss > 0 && knightfall > 0, name, what);
+    snprintf(what,
+             sizeof(what),
+             "ogres %d (bosses %d), %d without a weapon of their wave or with a second one",
+             ogres,
+             ogreBosses,
+             ogresBad);
+    t.check(ogres > 0 && ogreBosses > 0 && ogresBad == 0, name, what);
     snprintf(what, sizeof(what), "surge foes %.0f", surgeFoes);
     t.check(surgeFoes > 0.f, name, what);
     snprintf(what, sizeof(what), "supplies: %d bad, %d power-ups closer than 3 waves", supplyBad, powerGap);

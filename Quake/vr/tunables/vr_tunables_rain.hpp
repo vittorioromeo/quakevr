@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "c6830ac078053ffe")
+#pragma detect_mismatch("qvr_tunables_table", "1a07b03221daf642")
 #endif
 
 namespace qvr
@@ -40,32 +40,32 @@ inline constexpr Tunable vr_rain_budget{"vr_rain_budget", "0.25", tunableValue("
 inline constexpr Tunable vr_rain_volume{"vr_rain_volume", "0.5", tunableValue("0.5")};
 inline constexpr Tunable vr_rain_open_radius{"vr_rain_open_radius", "420", tunableValue("420")};
 #else
-extern Tunable tunables[3983]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_rain_density = tunables[3661];
-inline constexpr Tunable& vr_rain_length = tunables[3662];
-inline constexpr Tunable& vr_rain_size = tunables[3663];
-inline constexpr Tunable& vr_rain_pixels = tunables[3664];
-inline constexpr Tunable& vr_rain_bright = tunables[3665];
-inline constexpr Tunable& vr_rain_dark = tunables[3666];
-inline constexpr Tunable& vr_rain_alpha = tunables[3667];
-inline constexpr Tunable& vr_rain_wet_sheen = tunables[3668];
-inline constexpr Tunable& vr_rain_wet_lobe = tunables[3669];
-inline constexpr Tunable& vr_rain_wet_dark = tunables[3670];
-inline constexpr Tunable& vr_rain_wet_lights = tunables[3671];
-inline constexpr Tunable& vr_rain_wet_streak = tunables[3672];
-inline constexpr Tunable& vr_rain_wet_breadth = tunables[3673];
-inline constexpr Tunable& vr_rain_wet_count = tunables[3674];
-inline constexpr Tunable& vr_rain_ripples = tunables[3675];
-inline constexpr Tunable& vr_rain_ripple_strength = tunables[3676];
-inline constexpr Tunable& vr_rain_boughs = tunables[3677];
-inline constexpr Tunable& vr_rain_inside = tunables[3678];
-inline constexpr Tunable& vr_rain_near = tunables[3679];
-inline constexpr Tunable& vr_rain_gust = tunables[3680];
-inline constexpr Tunable& vr_rain_splash = tunables[3681];
-inline constexpr Tunable& vr_rain_cell = tunables[3682];
-inline constexpr Tunable& vr_rain_budget = tunables[3683];
-inline constexpr Tunable& vr_rain_volume = tunables[3684];
-inline constexpr Tunable& vr_rain_open_radius = tunables[3685];
+extern Tunable tunables[3985]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_rain_density = tunables[3663];
+inline constexpr Tunable& vr_rain_length = tunables[3664];
+inline constexpr Tunable& vr_rain_size = tunables[3665];
+inline constexpr Tunable& vr_rain_pixels = tunables[3666];
+inline constexpr Tunable& vr_rain_bright = tunables[3667];
+inline constexpr Tunable& vr_rain_dark = tunables[3668];
+inline constexpr Tunable& vr_rain_alpha = tunables[3669];
+inline constexpr Tunable& vr_rain_wet_sheen = tunables[3670];
+inline constexpr Tunable& vr_rain_wet_lobe = tunables[3671];
+inline constexpr Tunable& vr_rain_wet_dark = tunables[3672];
+inline constexpr Tunable& vr_rain_wet_lights = tunables[3673];
+inline constexpr Tunable& vr_rain_wet_streak = tunables[3674];
+inline constexpr Tunable& vr_rain_wet_breadth = tunables[3675];
+inline constexpr Tunable& vr_rain_wet_count = tunables[3676];
+inline constexpr Tunable& vr_rain_ripples = tunables[3677];
+inline constexpr Tunable& vr_rain_ripple_strength = tunables[3678];
+inline constexpr Tunable& vr_rain_boughs = tunables[3679];
+inline constexpr Tunable& vr_rain_inside = tunables[3680];
+inline constexpr Tunable& vr_rain_near = tunables[3681];
+inline constexpr Tunable& vr_rain_gust = tunables[3682];
+inline constexpr Tunable& vr_rain_splash = tunables[3683];
+inline constexpr Tunable& vr_rain_cell = tunables[3684];
+inline constexpr Tunable& vr_rain_budget = tunables[3685];
+inline constexpr Tunable& vr_rain_volume = tunables[3686];
+inline constexpr Tunable& vr_rain_open_radius = tunables[3687];
 #endif
 
 } // namespace qvr

@@ -326,6 +326,7 @@ game-test-check Quake/game/vr_agposecache_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_aihear_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ammosync_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_arena_coop_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_arena_ogre_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_arena_perks_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_arena_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_armedgrunt_altammo_test.cpp 1  # the test's own
