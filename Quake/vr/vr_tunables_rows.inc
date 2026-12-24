@@ -1239,6 +1239,7 @@ QVR_TUNABLE_SLIDER(vr_unarmed_tell_mul_recover, "Phase x: Recovery", 0.25f, 4.0f
 
 QVR_TUNABLE_GROUP("Combat > Armed Grunts - AI Behaviour")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_damage, "Parry: Damage Kept", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 1.0f, "The share of a parried blow's damage it still takes (vr_agrunt_parry_damage).")
+QVR_TUNABLE_SLIDER(vr_agrunt_parry_wear, "Parry: Tough Grip's Wear", 0.05f, 1.0f, 0.05f, "%.2f", 0.0f, 4.0f, "An armed ogre's blows parried: the first has this share of the usual chance to knock its weapon away, each further one as much more. Higher: disarmed sooner. 0.25: 4 to 5 good parries on average (vr_agrunt_parry_wear).")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_cost, "Parry: Stamina Per Parry", 0.0f, 3.0f, 0.25f, "%.2f", 0.0f, 50.0f, "What each parry spends of it (vr_agrunt_parry_cost).")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_count, "Parry: Parries Before Disarm", 1.0f, 6.0f, 0.5f, "%.1f", 0.1f, 50.0f, "Its parry stamina: the parry that spends it all knocks its weapon out of its hand. 2: the second parry in a row (vr_agrunt_parry_count).")
 QVR_TUNABLE_SLIDER(vr_agrunt_parry_recover, "Parry: Recovery", 0.0f, 2.0f, 0.05f, "%.2f /s", 0.0f, 20.0f, "The stamina it gets back a second: at 0.35 a parry's worth in about 3 s (vr_agrunt_parry_recover).")

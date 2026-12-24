@@ -4,6 +4,13 @@
 //       middle of the hand holding it along its drawn forearm to the elbow; how far past the wrist a punch, a body blow and
 //       a shot there still count as on the hand, and (staggering, a ragdoll) a grab there as one on its weapon. Drawn runs
 //       only (run.sh -Draw): the hand is the drawn body's.
+//   299 pressure (his words 2026-12-24: "keep the distance stable between the player and the Ogre and you'll find a sweet
+//       spot where nothing happens"): you keep your distance from it (follow it back, give way as it comes, 320 units/s),
+//       40 to 300 units in steps of 20, every kind with every sort of weapon: how long it neither attacks nor comes at
+//       you, its shots and strokes, its own blasts' damage to it. cvar scratch1: only the kind of this number less 1;
+//       scratch2: only that loadout, less 1.
+//   300 parrygrip (his words 2026-12-24: "It just takes one or two parries"): how many of its blows you parry before a grunt
+//       and an armed ogre lose their weapon, well timed, on time and off time.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -20,6 +27,7 @@
 #include "game_ent.h"
 #include "console.h"
 #include "vr_armedkinds.h"
+#include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_held.hpp"
 #include "../vr/vr_physics.hpp"
@@ -27,6 +35,7 @@
 #ifdef QVR_TESTS
 
 	#include <stdio.h>
+	#include <string.h>
 
 namespace
 {
@@ -181,10 +190,360 @@ bool MeasureGrab (QG_VIEW* G, Ent p, Ent g, Ent w)
 	ho.grabHand = hand;
 	return true;
 }
+
+// ---- 299 pressure
+
+struct Load
+{
+	const char* name;
+	float wid, wid2, flags2;
+};
+constexpr Load kLoads[] = {
+    {"grenade launcher", 8.0f, 0.0f, 0.0f},
+    {"rocket launcher", 10.0f, 0.0f, 0.0f},
+    {"shotgun", 4.0f, 0.0f, 0.0f},
+    {"nailgun", 6.0f, 0.0f, 0.0f},
+    {"grenade launcher and saw", 8.0f, armed::chainsaw, 0.0f},
+    {"rocket launcher and axe", 10.0f, 2.0f, 0.0f},
+    {"nailgun and drill", 6.0f, armed::chainsaw, 1.0f},
+    {"saw", armed::chainsaw, 0.0f, 0.0f},
+    {"fists", -1.0f, 0.0f, 0.0f},
+};
+constexpr int kLoadCount = 9;
+constexpr int kDistances = 14;
+constexpr float kPressFor = 10.0f; // s watched
+constexpr float kPressAfter = 2.0f; // s an attack begun counts as doing something for
+constexpr float kPressSpeed = 320.0f; // units/s, yours
+constexpr float kPressSample = 0.25f;
+constexpr float kPressComing = 8.0f; // units nearer in a sample: it comes at you
+
+struct Press
+{
+	int kind, load, step;
+	int kinds, loads; // the last ones + 1
+	int bad;
+	glm::vec3 home;
+	float yaw;
+	float t0;
+	float attackAt, doneAt; // its last attack's beginning; when it last did something
+	float gap, still, idle; // the longest without an attack, without doing anything; seconds of nothing in all
+	float sampleAt;
+	glm::vec3 samplePos;
+	bool coming;
+	float came; // seconds coming at you
+	float shots0, shots;
+	int volleys, strokes;
+	float actAt, shotAt;
+	float hurt, worst; // its own blasts': in all, the worst
+	float hp;
+	bool dead;
+	float dist, n;
+	float last;
+	float nearShot; // the nearest it fired from
+	int offs[160]; // the map's triggers, buttons, doors off meanwhile (the hall's calibration pads open a menu)
+	int offCount;
+};
+Press pr;
+
+// The map's triggers, off or on again.
+void PressTriggers (bool on)
+{
+	if (!on)
+	{
+		pr.offCount = 0;
+		for (int e = 1; e < qcvm->num_edicts && pr.offCount < 160; e++)
+		{
+			edict_t* const ed = EDICT_NUM (e);
+			if (ed->free || ed->v.solid != static_cast<float> (SOLID_TRIGGER) || !ed->v.classname ||
+			    strncmp (PR_GetString (ed->v.classname), "trigger_", 8) != 0)
+				continue;
+			ed->v.solid = static_cast<float> (SOLID_NOT);
+			pr.offs[pr.offCount++] = e;
+		}
+		return;
+	}
+	for (int k = 0; k < pr.offCount; k++)
+		EDICT_NUM (pr.offs[k])->v.solid = static_cast<float> (SOLID_TRIGGER);
+}
+
+// You `d` from it, as fast as you can walk: straight back or on, or round it where a wall is in your way.
+void KeepDistance (QG_VIEW* G, Ent p, Ent g, float d, float dt)
+{
+	const glm::vec3 from = E (g)->origin;
+	const glm::vec3 now = E (p)->origin;
+	const float yaw = bi::vectoyaw (now - from);
+	glm::vec3 want = now;
+	for (int k = 0; k < 13; k++)
+	{
+		const float turn = (k & 1 ? 1.0f : -1.0f) * 15.0f * (float)((k + 1) / 2);
+		bi::makevectors (glm::vec3 (0.0f, yaw + turn, 0.0f));
+		glm::vec3 at = from + G->v_forward * d;
+		at.z = now.z;
+		bi::tracebox (from + glm::vec3 (0.0f, 0.0f, 4.0f), E (p)->mins, E (p)->maxs, at + glm::vec3 (0.0f, 0.0f, 4.0f), 1.0f, g);
+		if (G->trace_fraction >= 1.0f && G->trace_startsolid == 0.0f)
+		{
+			want = at;
+			break;
+		}
+	}
+	glm::vec3 to = want - now;
+	const float len = qbi::vlen (to);
+	const float most = kPressSpeed * dt;
+	if (len > most)
+		to = to * (most / len);
+	bi::setorigin (p, now + to);
+}
+
+void PressSpawn (QG_VIEW* G, Ent p)
+{
+	const Load& load = kLoads[pr.load];
+	const float d = 40.0f + 20.0f * (float)pr.step;
+	bi::setorigin (p, pr.home);
+	bi::makevectors (glm::vec3 (0.0f, pr.yaw, 0.0f));
+	const glm::vec3 at = pr.home + G->v_forward * d;
+	const Ent was = G->self;
+	const Ent m = bi::spawn ();
+	G->self = m;
+	bi::setorigin (m, at);
+	E (m)->angles = glm::vec3 (0.0f, bi::vectoyaw (pr.home - at), 0.0f);
+	E (m)->weapon = load.wid;
+	E (m)->weapon2 = load.wid2;
+	E (m)->weaponflags2 = load.flags2;
+	E (m)->vr_ag_gunaxe = load.wid2 != 0.0f ? 1.0f : 0.0f;
+	qc::VR_AM_Spawn ((float)pr.kind);
+	G->self = was;
+	G->vr_agt_grunt = m;
+	qc::VR_AGT_Hunt (m);
+}
+
+// ---- 300 parrygrip
+
+constexpr const char* kParryNames[] = {"well timed", "on time", "off time"};
+constexpr int kParryWays = 3;
+constexpr int kParryTries = 60;
+constexpr int kParryMost = 60;
+
+struct ParryGrip
+{
+	int cs, tries;
+	float since;
+	int sum, soon; // parries in all; tries it lost its weapon by the second
+	float mean[2][kParryWays];
+	float early[2][kParryWays];
+	float kindWas;
+};
+ParryGrip pg;
 } // namespace
 
 namespace qc
 {
+
+void VR_AGPress_Frame ()
+{
+	float* const qg = qcvm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const Ent p = G->vr_agt_player;
+	const Ent g = G->vr_agt_grunt;
+	E (p)->health = 100.0f;
+	E (p)->velocity = glm::vec3 (0.0f);
+	if (G->vr_agt_step == 0.0f)
+	{
+		if (pr.t0 == 0.0f)
+		{
+			pr = Press {};
+			pr.home = E (p)->origin;
+			pr.yaw = E (p)->angles.y;
+			const int kind = (int)Cvar_VariableValue ("scratch1"), load = (int)Cvar_VariableValue ("scratch2");
+			pr.kind = kind > 0 ? kind - 1 : 0;
+			pr.kinds = kind > 0 ? kind : (int)armed::rows;
+			pr.load = load > 0 ? load - 1 : 0;
+			pr.loads = load > 0 ? load : kLoadCount;
+			PressTriggers (false);
+		}
+		qc::VR_AGT_ClearShots ();
+		qc::VR_AGT_ClearWeapons ();
+		if (pr.step >= kDistances)
+		{
+			pr.step = 0;
+			pr.load++;
+		}
+		if (pr.load >= pr.loads)
+		{
+			pr.load = pr.loads == kLoadCount ? 0 : pr.loads - 1;
+			pr.kind++;
+		}
+		if (pr.kind >= pr.kinds)
+		{
+			Check (pr.bad == 0, "pressure: %d distances kept from it at which it leaves you alone", pr.bad);
+			PressTriggers (true);
+			pr = Press {};
+			Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
+			return;
+		}
+		qc::VR_AGPT_EmptyHand (p);
+		PressSpawn (G, p);
+		pr.t0 = pr.attackAt = pr.doneAt = pr.last = G->time;
+		pr.gap = pr.still = pr.idle = pr.came = pr.hurt = pr.worst = pr.dist = pr.n = pr.hp = 0.0f;
+		pr.sampleAt = 0.0f;
+		pr.coming = pr.dead = false;
+		pr.shots0 = pr.shots = -1.0f;
+		pr.volleys = pr.strokes = 0;
+		pr.actAt = pr.shotAt = 0.0f;
+		pr.nearShot = 9999.0f;
+		G->vr_agt_step = 1.0f;
+		return;
+	}
+	const float dt = G->time - pr.last;
+	pr.last = G->time;
+	const float d = 40.0f + 20.0f * (float)pr.step;
+	const bool gone = g.ed ()->free || E (g)->health <= 0.0f;
+	if (!gone && dt > 0.0f)
+	{
+		if (pr.hp > 0.0f && E (g)->health < pr.hp)
+		{
+			const float lost = pr.hp - E (g)->health;
+			pr.hurt += lost;
+			pr.worst = qbi::max_ (pr.worst, lost);
+		}
+		pr.hp = E (g)->max_health > 0.0f ? E (g)->max_health : E (g)->health;
+		E (g)->health = pr.hp;
+		const glm::vec3 to = E (p)->origin - E (g)->origin;
+		const float dist = qbi::sqrt (to.x * to.x + to.y * to.y);
+		pr.dist += dist;
+		pr.n += 1.0f;
+		bool began = false;
+		if (pr.shots >= 0.0f && E (g)->vr_ag_shots > pr.shots)
+		{
+			// (a burst is one)
+			if (G->time > pr.shotAt + 0.4f)
+				pr.volleys++;
+			pr.shotAt = G->time;
+			pr.nearShot = qbi::min_ (pr.nearShot, dist);
+			began = true;
+		}
+		pr.shots = E (g)->vr_ag_shots;
+		if (E (g)->vr_ag_act != 0.0f && E (g)->vr_ag_act_at != pr.actAt)
+		{
+			pr.actAt = E (g)->vr_ag_act_at;
+			pr.strokes++;
+			began = true;
+		}
+		if (G->time >= pr.sampleAt + kPressSample)
+		{
+			pr.coming = pr.sampleAt > 0.0f && qdot (E (g)->origin - pr.samplePos, qbi::normalize (to)) >= kPressComing;
+			pr.sampleAt = G->time;
+			pr.samplePos = E (g)->origin;
+		}
+		if (began)
+			pr.attackAt = G->time;
+		pr.came += pr.coming ? dt : 0.0f;
+		if (pr.coming || G->time < pr.attackAt + kPressAfter)
+			pr.doneAt = G->time;
+		else
+			pr.idle += dt;
+		pr.gap = qbi::max_ (pr.gap, G->time - pr.attackAt);
+		pr.still = qbi::max_ (pr.still, G->time - pr.doneAt);
+		KeepDistance (G, p, g, d, dt);
+	}
+	if (!gone && G->time < pr.t0 + kPressFor)
+		return;
+	// (you kept back from, a blade or a fist cannot reach you: it comes at you all the while)
+	const float share = pr.came / kPressFor;
+	const bool ok = !gone && pr.still <= 3.0f && (pr.gap <= 5.0f || share >= 0.4f);
+	pr.bad += ok ? 0 : 1;
+	qc::VR_AM_Row ((float)pr.kind);
+	Con_Printf ("press: %s;%s;%s;%.0f;%.0f;idle %.0f;gap %.1f;still %.1f;shots %d;strokes %d;coming %.0f;own %.0f;worst %.0f;from %.0f\n",
+	            ok ? "ok" : (gone ? "GONE" : "BAD"),
+	            G->vr_am_name.c_str (),
+	            kLoads[pr.load].name,
+	            d,
+	            pr.dist / qbi::max_ (1.0f, pr.n),
+	            100.0f * pr.idle / kPressFor,
+	            pr.gap,
+	            pr.still,
+	            pr.volleys,
+	            pr.strokes,
+	            100.0f * share,
+	            pr.hurt,
+	            pr.worst,
+	            pr.nearShot > 9000.0f ? 0.0f : pr.nearShot);
+	if (!g.ed ()->free)
+		qc::VR_AGT_Remove (g);
+	G->vr_agt_grunt = G->world;
+	pr.step++;
+	G->vr_agt_step = 0.0f;
+}
+
+void VR_AGPG_Frame ()
+{
+	float* const qg = qcvm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const Ent p = G->vr_agt_player;
+	const Ent g = G->vr_agt_grunt;
+	const int who = pg.cs / kParryWays, way = pg.cs % kParryWays;
+	E (p)->health = 100.0f;
+	if (G->vr_agt_step == 0.0f)
+	{
+		if (pg.cs == 0 && pg.tries == 0)
+			pg.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		if (pg.cs >= 2 * kParryWays)
+		{
+			const float good = pg.mean[1][0];
+			Check (good >= 3.8f && good <= 5.5f,
+			       "parrygrip: an armed ogre loses its weapon after 4 to 5 well timed parries (%.1f)",
+			       good);
+			Check (pg.early[1][0] <= 30.0f, "parrygrip: ... seldom after one or two (%.0f%%)", pg.early[1][0]);
+			Check (pg.mean[1][0] < pg.mean[1][1] && pg.mean[1][1] < pg.mean[1][2],
+			       "parrygrip: ... sooner the better timed (%.1f, %.1f, %.1f)",
+			       pg.mean[1][0],
+			       pg.mean[1][1],
+			       pg.mean[1][2]);
+			Check (pg.mean[0][0] <= 3.2f, "parrygrip: a grunt's as before (%.1f)", pg.mean[0][0]);
+			Cvar_SetValue ("vr_agrunt_test_kind", pg.kindWas);
+			G->vr_parry_welltimed = 0.0f;
+			G->vr_parry_timing_cut = 0.0f;
+			pg = ParryGrip {};
+			Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
+			return;
+		}
+		Cvar_SetValue ("vr_agrunt_test_kind", who == 0 ? 0.0f : armed::ogre);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (armed::chainsaw, 90.0f);
+		pg.since = G->time;
+		G->vr_agt_step = 1.0f;
+		return;
+	}
+	if (!E (g)->vr_ag_prop && G->time < pg.since + 5.0f)
+		return;
+	int n = 0;
+	while (n < kParryMost && E (g)->vr_ag_prop)
+	{
+		n++;
+		g.set (&qfields::vr_ag_act, 2.0f); // (VR_AGP_SWING)
+		g.set (&qfields::vr_ag_act_tick, G->time);
+		G->vr_parry_welltimed = way == 0 ? 1.0f : 0.0f;
+		G->vr_parry_timing_cut = way == 2 ? 0.8f : 0.0f; // (vr_dirparry_offtime: a fifth)
+		qc::VR_AG_Parried (g, p);
+		g.set (&qfields::vr_ag_act, 0.0f);
+	}
+	pg.sum += n;
+	pg.soon += n <= 2 ? 1 : 0;
+	qc::VR_AGT_Remove (g);
+	qc::VR_AGT_ClearWeapons ();
+	G->vr_agt_grunt = G->world;
+	G->vr_agt_step = 0.0f;
+	if (++pg.tries < kParryTries)
+		return;
+	pg.mean[who][way] = (float)pg.sum / (float)kParryTries;
+	pg.early[who][way] = 100.0f * (float)pg.soon / (float)kParryTries;
+	Con_Printf ("parrygrip: %s, %s: its weapon lost after %.1f parries on average (at most %d counted), by the second %.0f%%\n",
+	            who == 0 ? "a grunt" : "an armed ogre",
+	            kParryNames[way],
+	            pg.mean[who][way],
+	            kParryMost,
+	            pg.early[who][way]);
+	pg.tries = pg.sum = pg.soon = 0;
+	pg.cs++;
+}
 
 void VR_AGHO_Frame ()
 {

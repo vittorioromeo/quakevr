@@ -286,7 +286,7 @@ float blastCarveKeptForTests = -1.0f;
 
 static bool VR_AG_WantsWholeFloor (float t)
 {
-	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f || t == 291.0f;
+	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f || t == 291.0f || t == 299.0f;
 }
 
 void VR_AG_BlastCarveTestsBegin (float t)
@@ -5358,6 +5358,18 @@ void VR_AGTest_Frame ()
 	if (t == 298.0f)
 	{
 		qc::VR_AGHO_Frame ();
+		return;
+	}
+	// else if(t == 299) { VR_AGPress_Frame(); } // (pressure: you keep your distance from each kind with each sort of weapon: vr_ogrepress_test.cpp)
+	if (t == 299.0f)
+	{
+		qc::VR_AGPress_Frame ();
+		return;
+	}
+	// else if(t == 300) { VR_AGPG_Frame(); } // (parrygrip: how many parried blows take its weapon: vr_ogrepress_test.cpp)
+	if (t == 300.0f)
+	{
+		qc::VR_AGPG_Frame ();
 		return;
 	}
 	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)

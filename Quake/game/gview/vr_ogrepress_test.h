@@ -7,12 +7,23 @@
 
 struct qgv_vr_ogrepress_test
 {
-	int _0[30];
+	int _0[28];
+	game::Ent self; // 28
+	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[1749];
+	int _32[27];
+	glm::vec3 v_forward; // 59
+	int _62[7];
+	float trace_startsolid; // 69
+	float trace_fraction; // 70
+	int _71[1710];
 	float cvarh_vr_agrunt_test_kind; // 1781
-	int _1782[34829];
+	int _1782[3469];
+	float vr_parry_welltimed; // 5251
+	int _5252[1];
+	float vr_parry_timing_cut; // 5253
+	int _5254[31357];
 	game::Str vr_am_name; // 36611
 	int _36612[710];
 	float vr_agk_test_hold; // 37322

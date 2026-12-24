@@ -1246,6 +1246,7 @@ QVR_TUNABLE(vr_unarmed_tell_mul_recover, "1.15") // ... the way back to its guar
 
 // Combat > Armed Grunts - AI Behaviour
 QVR_TUNABLE(vr_agrunt_parry_damage, "0.25") // share of a parried blow's damage it still takes
+QVR_TUNABLE(vr_agrunt_parry_wear, "0.25") // a tough one (its group's Disarm Resistance over 1: the armed ogres), its blows parried by you: the first has this share of the usual chance (vr_agrunt_parry_disarm) to take its weapon, each further one as much more: 0.25: 4 to 5 well timed parries on average, seldom one or two
 QVR_TUNABLE(vr_agrunt_parry_cost, "1") // stamina a parry spends (of vr_agrunt_parry_count)
 QVR_TUNABLE(vr_agrunt_parry_count, "2") // its stamina: the parry that spends it all knocks its weapon out of its hand (2: the second parry in a row)
 QVR_TUNABLE(vr_agrunt_parry_recover, "0.35") // stamina it recovers a second

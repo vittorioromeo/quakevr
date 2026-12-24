@@ -3409,6 +3409,7 @@ struct qfields
 	float vr_ag_saw_swept; // 4436: ogresaw: when its bar was last where the next two say (0: not cutting)
 	glm::vec3 vr_ag_saw_hand; // 4437: ogresaw: ... its hand's end, in the world
 	glm::vec3 vr_ag_saw_tip; // 4440: ogresaw: ... its tip
+	float vr_ag_parries; // 4443: ogrepress: a tough one's blows you have parried since it last lost its weapon to one (VR_AG_Parried: each loosens its grip)
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)
