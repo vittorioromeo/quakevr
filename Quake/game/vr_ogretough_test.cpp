@@ -121,10 +121,11 @@ struct OgreTough
 };
 OgreTough ot; // seat-shared: a test's own (the server's one run)
 
-// Tries of each: more of the kicks, the sweep key and the hard punch, whose shares are compared: 40 swung by 15 points.
-int Tries (int blow)
+// Tries of each: more of the kicks and the sweep key, whose shares (7 to 40%) are compared: 40 swung by 15 points; and of what
+// takes a saw or a hammer, the two compared to 15 points.
+int Tries (int column, int blow)
 {
-	if (ot.partial || blow == PunchHard)
+	if (ot.partial || (column > OgreNow && (blow == PunchHard || blow == Tug || blow == TugBehind || blow == JumpKick)))
 		return 4 * kTries;
 	return blow == Kick || blow == KickHurt || blow == KickStaggering || blow == FlatSweep ? 3 * kTries : kTries;
 }
@@ -376,7 +377,7 @@ void Count (Ent g_)
 		G->vr_agt_grunt = G->world;
 		ot.phase = 0;
 	}
-	if (ot.tries >= Tries (ot.blow))
+	if (ot.tries >= Tries (ot.column, ot.blow))
 	{
 		ot.tries = 0;
 		ot.blow++;
@@ -394,7 +395,7 @@ void Count (Ent g_)
 
 int Share (int column, int blow, int Tally::* what)
 {
-	return ot.tally[column][blow].*what * 100 / Tries (blow);
+	return ot.tally[column][blow].*what * 100 / Tries (column, blow);
 }
 
 void Checks ()
