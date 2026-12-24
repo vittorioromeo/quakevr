@@ -47,7 +47,8 @@ def review(path):
     first = rows[0]
     print(f"  Live and aligned {live/total:.0%}, {len(rows)} updates, "
           f"speed threshold {first['sl_speed']} m/s, reach {first['sl_reach']} m, "
-          f"sweep ceiling {first['sl_sweep']} m, smoothing {first['sl_smooth']} s")
+          f"sweep ceiling {first['sl_sweep']} m, smoothing {first['sl_smooth']} s, "
+          f"stretch {float(first.get('sl_stretch', 0)):.0%}")
     for side in ("l", "r"):
         p = f"sl_{side}_"
         reach = height = speed = down = lag = 0

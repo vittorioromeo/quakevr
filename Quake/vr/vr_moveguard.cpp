@@ -126,8 +126,7 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
     // Reject the whole path on a bad sample so the server uses its own estimate.
     if (m.kick.flags == VrKick::soles)
     {
-        const auto valid = [](const glm::vec3& point) { return point.z >= 0.f && glm::dot(point, point) <= 48.f * 48.f; };
-        if (!valid(m.kick.hip) || !valid(m.kick.foot))
+        if (!VrKick::inReach(m.kick.hip) || !VrKick::inReach(m.kick.foot))
         {
             m.kick = {};
             h.places++;
@@ -137,8 +136,7 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
     {
         const auto& k     = m.kick;
         const float power = glm::dot(k.hip, k.hip);
-        if ((k.flags & VrKick::jump) ||
-            !(power > 0.f && power <= 13.f * 13.f && k.foot.z >= 0.f && glm::dot(k.foot, k.foot) <= 48.f * 48.f))
+        if ((k.flags & VrKick::jump) || !(power > 0.f && power <= 13.f * 13.f && VrKick::inReach(k.foot)))
         {
             m.kick = {};
             h.places++;

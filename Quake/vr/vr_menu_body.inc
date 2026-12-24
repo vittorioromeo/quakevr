@@ -87,6 +87,7 @@ const char* bodytrackAvailability(int)
         row(opt::vr_bodytrack_slime_sweep),
         row(opt::vr_bodytrack_slime_speed),
         row(opt::vr_bodytrack_slime_maxspeed),
+        row(opt::vr_bodytrack_slime_stretch),
         row(opt::vr_bodytrack_slime_range),
 #endif
         header("Placement"),

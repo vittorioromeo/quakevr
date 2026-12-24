@@ -2159,6 +2159,7 @@ QVR_CVAR(vr_bodytrack_slime_contacts, "1", CVAR_ARCHIVE) // both tracked soles i
 QVR_CVAR(vr_bodytrack_slime_kicks, "0", CVAR_ARCHIVE) // physical attacks from tracked legs
 QVR_CVAR(vr_bodytrack_slime_maxspeed, "4", CVAR_ARCHIVE) // speed for maximum kick strength (m/s)
 QVR_CVAR(vr_bodytrack_slime_speed, "1.4", CVAR_ARCHIVE) // minimum estimated foot speed in metres per second
+QVR_CVAR(vr_bodytrack_slime_stretch, "0.10", CVAR_ARCHIVE) // extra horizontal reach at full leg extension
 QVR_CVAR(vr_bodytrack_slime_range, "0.27", CVAR_ARCHIVE) // minimum reach from rest in metres
 QVR_CVAR(vr_bodytrack_slime_debug, "0", CVAR_ARCHIVE) // log recognized kicks
 QVR_CVAR(vr_bodytrack, "1", CVAR_ARCHIVE)             // the runtime's tracked body blended into the guessed one where the headset offers it (0: off, the guesses alone)

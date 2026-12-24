@@ -21,7 +21,7 @@ struct Capture
     } legs[2];
     bool  live{}, aligned{}, allowed{}, contacts{};
     int   mode{}, sequence{}, impulse{}, striker{};
-    float stamp{}, age{}, drop{}, clock{}, speed{}, reach{}, sweep{}, smooth{}, power{};
+    float stamp{}, age{}, drop{}, clock{}, speed{}, reach{}, sweep{}, smooth{}, stretch{}, power{};
 };
 void capture(Capture& out);
 // Once per VR input frame. Returns a stock attack impulse or zero.

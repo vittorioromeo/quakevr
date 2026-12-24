@@ -55,7 +55,7 @@ def pose(t, mode):
         return 55*min(1,x/.16,max(0,(.9-x)/.46)), i*math.pi/2, 0
     return 0,0,0
 
-def run(agent, mode, slow=False, weapon=False, record=False):
+def run(agent, mode, slow=False, weapon=False, record=False, stretch=False):
     port = 39671
     host = ('127.0.0.1', port)
     side = 'Left' if mode == 1 else 'Right'
@@ -70,7 +70,12 @@ def run(agent, mode, slow=False, weapon=False, record=False):
     setup = ('wait30;vr_bodytrack_slime_port %d;vr_bodytrack_slime %d;vr_bodytrack_slime_kicks 1;'
              'vr_bodytrack_slime_debug 1;vr_flatplay_debug 1;wait30;vr_slime_align;' % (port, mode))
     cmd = 'map vrtesthall;god;notarget;wait30;'
-    if record:
+    if stretch:
+        assert mode == 2 and not slow and not weapon and not record
+        cmd += setup + 'vr_bodytrack_slime_smooth 0;' + 'wait60;'*5
+        for amount in (0, .1, .25):
+            cmd += f'vr_bodytrack_slime_stretch {amount};wait30;vr_slime_status;'
+    elif record:
         assert mode == 2 and not slow and not weapon
         cmd = 'map vrmelee-recording;god;notarget;wait30;' + setup
         cmd += 'wait60;'*2 + 'vr_motion_record foot_thai;' + 'wait60;'*4 + 'vr_motion_stop;' + 'wait60;'*3
@@ -96,7 +101,7 @@ def run(agent, mode, slow=False, weapon=False, record=False):
         cmd = cmd.replace('vr_slime_align;', 'vr_bodytrack_slime_torso 0.5;vr_slime_align;')
     kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
     args = ['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout','65',
-            '-Script',cmd,'-Filter','SlimeVR:|alignment |displacement |Motion recorder|foot_thai|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
+            '-Script',cmd,'-Filter','SlimeVR:|ankle target|alignment |displacement |Motion recorder|foot_thai|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
     p = subprocess.Popen(args, env=dict(os.environ,QVR_LANE='32'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     start = time.monotonic()
     while available() and p.poll() is None and time.monotonic()-start<20:
@@ -108,6 +113,8 @@ def run(agent, mode, slow=False, weapon=False, record=False):
             if t > 12.35:
                 break
             angle, axis, knee = pose(t, mode)
+            if stretch:
+                angle, axis, knee = 90*max(0,min(1,(t-3)/.15)),0,0
             if record:
                 # A chambered thigh followed by a fast, high arc across the body.
                 x = t - 3
@@ -134,6 +141,15 @@ def run(agent, mode, slow=False, weapon=False, record=False):
     out = p.communicate(timeout=80)[0].decode(errors='replace')
     print(out)
     events = re.findall(side.lower()+r' impulse (\d+) angle (-?\d+)', out)
+    if stretch:
+        targets = re.findall(r'ankle target ([\d.]+) m horizontal ([\d.]+) m high, stretch ([\d.]+)', out)
+        assert [i for i, a in events] == ['19'], events
+        assert len(targets) == 6 and 'slimedone' in out and 'Host_Error' not in out
+        for j, scale in enumerate((1, 1.1, 1.25)):
+            assert tuple(map(float, targets[j*2])) == (0, 0, 1), targets
+            reach, height, gain = map(float, targets[j*2+1])
+            assert abs(reach-.86*scale)<.002 and height == .86 and gain == scale, targets
+        return p.returncode
     if record:
         assert [i for i, a in events] == ['19'], events
         assert 'foot_thai' in out and 'slimedone' in out and 'Host_Error' not in out
@@ -174,4 +190,4 @@ def run(agent, mode, slow=False, weapon=False, record=False):
     return p.returncode
 
 if __name__ == '__main__':
-    sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv, '--record' in sys.argv))
+    sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv, '--record' in sys.argv, '--stretch' in sys.argv))

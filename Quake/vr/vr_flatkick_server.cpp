@@ -1773,7 +1773,7 @@ Physical physical(const edict_s* player)
         return {};
     const auto& k   = m->kick;
     const float len = glm::length(k.hip);
-    if (!(len > 0.f && len <= 13.f && k.foot.z >= 0.f && glm::length(k.foot) <= 48.f))
+    if (!(len > 0.f && len <= 13.f && VrKick::inReach(k.foot)))
         return {};
     Physical leg;
     leg.active        = true;

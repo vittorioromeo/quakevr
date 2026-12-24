@@ -206,6 +206,13 @@ struct VrKick
     // hip encodes world velocity direction times 8 * strength. foot is
     // relative to the player's floor centre. Between attacks both vectors
     // instead carry the left and right sole centres in that same frame.
+    // Only the horizontal component gains reach. Retain the old vertical
+    // bound and limit horizontal range even for a fully stretched kick.
+    static bool inReach(const glm::vec3& point)
+    {
+        const float xy = point.x * point.x + point.y * point.y;
+        return point.z >= 0.f && xy <= 48.f * 48.f && xy / (1.25f * 1.25f) + point.z * point.z <= 48.f * 48.f;
+    }
     static constexpr za::U8 soles = 0x94;
     bool                    tracked() const
     {

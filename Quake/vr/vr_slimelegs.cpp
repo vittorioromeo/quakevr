@@ -318,6 +318,13 @@ void report()
                    glm::degrees(heading(s.chest)),
                    torso().weight);
     for (const Leg& l : s.legs)
+    {
+        V          ankle{}, pole{1, 0, 0};
+        const auto axesAt = leg(&l == s.legs ? 0 : 1, V{0, 0, 0.86f}, 0.43f, 0.43f, 0.f, 0.f, 1.f, ankle, pole);
+        Con_Printf("  reference ankle target %.3f m horizontal %.3f m high, stretch %.3f\n",
+                   glm::length(glm::vec2{ankle}),
+                   ankle.z,
+                   axesAt.stretch);
         Con_Printf("  displacement %.3f %.3f %.3f m armed %d toe %.2f %.2f %.2f\n",
                    l.prev.x,
                    l.prev.y,
@@ -326,6 +333,24 @@ void report()
                    axes(l.shoe * V{0, 0, 1}).x,
                    axes(l.shoe * V{0, 0, 1}).y,
                    axes(l.shoe * V{0, 0, 1}).z);
+    }
+}
+
+// Only extend a reaching leg. Keep motion thresholds, ankle height and
+// power in actual tracking space, so extra reach cannot trigger attacks.
+float extension(const V& upper, const V& lower)
+{
+    const float r = glm::length(glm::vec2{upper + lower}) * 0.43f;
+    const float t = za::clamp((r - 0.40f) / 0.40f, 0.f, 1.f);
+    return 1.f + za::clamp(vr_bodytrack_slime_stretch.value, 0.f, 0.25f) * t * t * (3.f - 2.f * t);
+}
+
+V extendContact(V point, const Leg& leg)
+{
+    if (glm::length(point) > 47.f)
+        point = glm::normalize(point) * 47.f;
+    const float gain = za::min(extension(leg.rawThigh, leg.rawShin), 47.f / za::max(1.f, glm::length(glm::vec2{point})));
+    return {point.x * gain, point.y * gain, point.z};
 }
 
 // Detector coordinates stay in the tracking room. Stick movement, snap turns
@@ -466,8 +491,7 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     s.target += rotate(V{0.f, &l == s.legs ? 4.f : -4.f, 0.f}, head);
     if (r > 0.08f)
         s.target += rotate(V{pos.x, pos.y, 0.f}, head) * (8.f / r);
-    if (glm::length(s.target) > 47.f)
-        s.target = glm::normalize(s.target) * 47.f;
+    s.target      = extendContact(s.target, l);
     s.power       = power;
     s.striker     = &l == s.legs ? 0 : 1;
     s.tagUntil    = now + 0.14;
@@ -660,9 +684,7 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
         V          sole = rotate(l.prev * 40.f + toes * 4.f, s.yaw) +
                           rotate(V{0.f, i == 0 ? 4.f : -4.f, 0.f}, s.yaw + glm::degrees(heading(s.hip)));
         sole.z          = 3.6f + 40.f * za::max(0.f, l.prev.z - s.drop);
-        if (glm::length(sole) > 47.f)
-            sole = glm::normalize(sole) * 47.f;
-        s.soles[i] = sole;
+        s.soles[i]      = extendContact(sole, l);
     }
     return attack;
 }
@@ -686,6 +708,7 @@ void capture(Capture& out)
     out.speed     = vr_bodytrack_slime_speed.value;
     out.reach     = vr_bodytrack_slime_range.value;
     out.sweep     = vr_bodytrack_slime_sweep.value;
+    out.stretch   = vr_bodytrack_slime_stretch.value;
     out.smooth    = vr_bodytrack_slime_smooth.value;
     out.impulse   = s.impulse;
     out.striker   = s.impulse ? s.striker + 1 : 0;
@@ -738,16 +761,21 @@ bodytrack::FootAxes leg(int side, const V& hip, float thigh, float shin, float f
     const float motion = 1.f - za::clamp(gait, 0.f, 1.f) * (1.f - walk) * (1.f - strike);
     const float w      = za::clamp(vr_bodytrack_slime_weight.value * keep * motion * s.weight, 0.f, 1.f);
     const V     upper = rotate(l.upper, s.yaw), lower = rotate(l.lower, s.yaw);
-    V           at = hip + upper * thigh + lower * shin;
-    at.z           = za::max(at.z, floor);
-    foot           = glm::mix(foot, at, w);
-    const V axis   = unit(at - hip, down);
-    const V bend   = upper - axis * glm::dot(axis, upper);
+    const float gain   = extension(l.upper, l.lower);
+    V           offset = upper * thigh + lower * shin;
+    offset.x *= gain;
+    offset.y *= gain;
+    V at         = hip + offset;
+    at.z         = za::max(at.z, floor);
+    foot         = glm::mix(foot, at, w);
+    const V axis = unit(at - hip, down);
+    const V bend = upper - axis * glm::dot(axis, upper);
     if (glm::dot(bend, bend) > 0.001f)
         knee = unit(glm::mix(knee, glm::normalize(bend), w), knee);
     return {rotate(axes(l.shoe * V{0, 0, 1}), s.yaw),
             rotate(axes(l.shoe * V{0, 1, 0}), s.yaw),
             w * za::clamp(vr_bodytrack_slime_feet.value, 0.f, 1.f),
-            w};
+            w,
+            1.f + (gain - 1.f) * w};
 }
 } // namespace qvr::slimelegs

@@ -153,7 +153,7 @@ void armFitted(int side, const ArmFit& fit);
 struct FootAxes
 {
     glm::vec3 forward{}, up{};
-    float     weight{}, tracking{};
+    float     weight{}, tracking{}, stretch{1.f};
 };
 FootAxes leg(int              side,
              const glm::vec3& hip,

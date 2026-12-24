@@ -2012,6 +2012,13 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     {
         reachLong = za::clamp(glm::length(target - t.pos) / za::max((a + l) * kneeLong, 1e-3f), 1.f, 1.f + headsetLegReach);
     }
+    // Let an extended tracked ankle take both bones and their meshes
+    // beyond bind length. Do not stack this with terrain or gait stretch.
+    if (!kicking && trackedFoot.stretch > 1.f)
+    {
+        const float need = glm::length(target - t.pos) / za::max((a + l) * kneeLong, 1e-3f);
+        reachLong        = za::max(reachLong, za::min(need, trackedFoot.stretch / kneeLong));
+    }
     const float legLong  = kicking ? 1.f : kneeLong * reachLong; // (a kick's own stretch instead)
     const float thighNow = a * kickStretch * legLong;
     const float shinNow  = l * kickStretch * legLong;
