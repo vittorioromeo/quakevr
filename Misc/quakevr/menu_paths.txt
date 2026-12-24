@@ -4658,6 +4658,8 @@ vr_arena_cards_distance|2|Tunables|Perk Cards Distance|Advanced Settings > Debug
 vr_arena_cards_width|2|Tunables|Perk Cards Width|Advanced Settings > Debug > Tunables > Perk Cards Width
 vr_arena_coop_foes|2|Tunables|Co-op: Foes per Player|Advanced Settings > Debug > Tunables > Co-op: Foes per Player
 vr_arena_coop_supplies|2|Tunables|Co-op: Supplies per Player|Advanced Settings > Debug > Tunables > Co-op: Supplies per Player
+vr_arena_ogre_saw|2|Tunables|Ogres with a Saw|Advanced Settings > Debug > Tunables > Ogres with a Saw
+vr_arena_ogre_drill|2|Tunables|Ogres with a Drill|Advanced Settings > Debug > Tunables > Ogres with a Drill
 vr_throw_2h_damage|2|Tunables|Two-Hand Throws|Advanced Settings > Debug > Tunables > Two-Hand Throws
 vr_dmg_super_shotgun|2|Tunables|Double Shotgun|Advanced Settings > Debug > Tunables > Double Shotgun
 vr_dmg_nailpistol|2|Tunables|Nail Pistol|Advanced Settings > Debug > Tunables > Nail Pistol

@@ -289,7 +289,7 @@ void describe(char* out, za::SizeT size, const aw::Entry& e)
             q_snprintf(hands,
                        sizeof(hands),
                        ": %s",
-                       !ZA_STRCMP(e.mainHand, "none")     ? "fists"
+                       !ZA_STRCMP(e.mainHand, "none")     ? (row == ogreRow ? "its own two" : "fists")
                        : !ZA_STRCMP(e.mainHand, "random") ? "from the pool"
                                                           : e.mainHand);
         }
@@ -1343,12 +1343,12 @@ void testFrame()
             click("Kind");
             break;
         case 5:
-            click("Kind:ogre");
+            click("Kind:demon");
             break;
         case 6:
-            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "ogre") &&
+            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "demon") &&
                                 !ZA_STRCMP(ed.preset.waves[1].entries[1].mainHand, "none"),
-                            "Kind: an ogre, no weapon");
+                            "Kind: a fiend, no weapon");
             click("Infected With");
             break;
         case 7:
