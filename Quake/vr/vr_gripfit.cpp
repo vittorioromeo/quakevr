@@ -31,6 +31,7 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "Zancle/Container/Array.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -63,8 +64,11 @@ constexpr int   padMost             = 8;   // a finger's
 constexpr int   seatCells           = 56;  // seat's height field: cells a side
 constexpr float fingerIn = 0.6f;  // cm an open finger may be in the thing laid on the palm (it lies back a little)
 constexpr float turnCost = 0.02f; // against each degree it is turned
-constexpr float goodSeat = 4.5f;  // of the 5.5 there is at most: not turned to look for better
+constexpr float fingerOn = 0.8f;  // for each finger that can close on it (3 for the whole palm on it)
+constexpr float goodSeat = 6.f;   // of the 7 there is at most: not turned to look for better
+constexpr float thumbIn  = 2.5f;  // the thumb (it lies back beside the palm: vr_grasp.cpp laidTurns)
 constexpr float backCost = 1.5f;  // seat's: against each cm the thing is off the palm for a finger
+constexpr float backMost = 1.25f; // cm it is off the palm for a finger at most (deeper in it, the finger stays in it)
 constexpr float none     = handfit::none;
 
 // The rig's points (its vertices' indices), chosen once per rig: the palm joint's, and each finger's.
@@ -538,6 +542,7 @@ struct Laid
     float     value{-none};
     glm::vec3 move{0.f};
     int       places{0};
+    glm::vec2 flat{0.f}; // the turn (degrees, about x and z) that would lay its side over the hand flat on it
 };
 
 // seat's, for the thing's triangles turned by `turn` and moved by `at` into the palm's frame; `outward`: 1 if they wind
@@ -676,15 +681,73 @@ Laid layOn(const OpenSkin&              skin,
                     on            = on || (g > -0.5f * cm && g < 4.f * cm);
                     least         = za::fmin(least, g);
                 }
-                value += on ? 0.5f : 0.f;
-                back = za::fmax(back, -least - fingerIn * cm);
+                value += on ? fingerOn : 0.f;
+                back = za::fmax(back, -least - (f == handrig::Thumb ? thumbIn : fingerIn) * cm);
             }
             value -= backCost * back / cm;
             if (value > out.value)
             {
                 out.value = value;
-                out.move  = glm::vec3{-dx, -(near + allowed - back), -dz};
+                out.move  = glm::vec3{-dx, -(near + allowed - za::fmin(back, backMost * cm)), -dz};
             }
+        }
+    }
+    if (out.places == 0)
+    {
+        return out;
+    }
+
+    // The plane nearest its heights over the hand there (those within 4 cm of the nearest), by least squares.
+    glm::vec2  mean{0.f}, xh{0.f};
+    float      h = 0.f, xx = 0.f, xz = 0.f, zz = 0.f, count = 0.f, nearest = none;
+    const auto each = [&](const auto& f)
+    {
+        for (int i = 0; i < skin.palms + skin.pads; i++)
+        {
+            const glm::vec3& q = i < skin.palms ? skin.palm[i] : skin.pad[i - skin.palms];
+            const float      g = over(q, -out.move.x, -out.move.z);
+            if (g < none)
+            {
+                f(glm::vec2{q.x, q.z}, g + q.y);
+            }
+        }
+    };
+    each([&](const glm::vec2&, float y) { nearest = za::fmin(nearest, y); });
+    const float most = nearest + 4.f * cm;
+    each([&](const glm::vec2& p, float y)
+    {
+        if (y < most)
+        {
+            mean += p;
+            h += y;
+            count += 1.f;
+        }
+    });
+    if (count < 3.f)
+    {
+        return out;
+    }
+    mean /= count;
+    h /= count;
+    each([&](const glm::vec2& p, float y)
+    {
+        if (y < most)
+        {
+            const glm::vec2 d = p - mean;
+            xx += d.x * d.x;
+            xz += d.x * d.y;
+            zz += d.y * d.y;
+            xh += d * (y - h);
+        }
+    });
+    const float det = xx * zz - xz * xz;
+    if (det > 1e-3f * xx * zz)
+    {
+        const glm::vec2 slope{(xh.x * zz - xh.y * xz) / det, (xh.y * xx - xh.x * xz) / det};
+        const float     steep = glm::length(slope);
+        if (steep > 1e-4f)
+        {
+            out.flat = glm::vec2{slope.y, -slope.x} * (glm::degrees(za::atan2(steep, 1.f)) / steep);
         }
     }
     return out;
@@ -698,20 +761,20 @@ bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm)
     {
         return false;
     }
-    constexpr float            on = 0.5f; // cm, off it or in it
-    const RigPoints&           r  = rigPointsNow();
+    constexpr float            in = 0.6f, off = backMost + 0.35f; // cm (its points are sparse)
+    const RigPoints&           r = rigPointsNow();
     const grasp::DistanceQuery query{shape, inRig};
-    float                      least = 2.f * on;
+    float                      least = none;
     for (const int i : r.palmSkin)
     {
         float     d;
         glm::vec3 at, n;
-        if (query.sample(handrig::rig().vertices[static_cast<za::SizeT>(i)].pos, 2.f * on * cm, d, at, n))
+        if (query.sample(handrig::rig().vertices[static_cast<za::SizeT>(i)].pos, (off + 0.1f) * cm, d, at, n))
         {
             least = za::fmin(least, d / cm);
         }
     }
-    return za::fabs(least) < on;
+    return least > -in && least < off;
 }
 
 bool seat(int                          hand,
@@ -773,8 +836,8 @@ bool seat(int                          hand,
         laySkin.padEnd[f] = laySkin.pads;
     }
 
-    // As it is, then turned a little about the palm's middle, one way or the other, and half that round the best: a
-    // sloping side laid flat on the palm.
+    // As it is, then turned about the palm's middle to lay its side there flat on the hand, then a little one way and
+    // the other round the better.
     float           volume = 0.f;
     const glm::vec3 base   = drawn[0];
     for (za::SizeT i = 0; i + 2 < drawn.size(); i += 3)
@@ -812,9 +875,20 @@ bool seat(int                          hand,
         best.places = l.places;
     };
     consider(tilt);
-    for (float step = turnMost; step > turnMost * 0.4f && step > 0.f && best.value < goodSeat; step *= 0.5f)
+    for (int i = 0; i < 2 && turnMost > 0.f && best.places > 0 && best.value < goodSeat; i++)
+    {
+        const glm::vec2 t      = tilt + best.flat;
+        const float     degree = glm::length(t);
+        if (glm::length(best.flat) < 3.f)
+        {
+            break;
+        }
+        consider(degree > turnMost ? t * (turnMost / degree) : t);
+    }
+    if (turnMost > 0.f && best.value < goodSeat)
     {
         const glm::vec2 from = tilt;
+        const float     step = turnMost * 0.4f;
         for (const glm::vec2 way : {glm::vec2{1.f, 0.f}, glm::vec2{-1.f, 0.f}, glm::vec2{0.f, 1.f}, glm::vec2{0.f, -1.f}})
         {
             const glm::vec2 t = from + way * step;

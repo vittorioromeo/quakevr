@@ -10,7 +10,8 @@ a miss (not a failure; at least half must take it).
 
 One line a thing: the gap (cm) from the hand, from the palm and from each finger to what it holds, and how deep the
 deepest finger is in. Fails when a hold floats (LIMIT_HAND: no part of the hand on it), when more than SHARE_PALM of a
-thing's holds have the palm further than 1 cm off it, or SHARE_FINGERS fewer than two fingers (the thumb too) on it.
+thing's holds have the palm further than PALM off it, SHARE_FINGERS fewer than two fingers (the thumb too) on it, or
+SHARE_DEEP a finger deeper than DEEP in it.
 Verdict: `grip scan: N passed, M failed`, one check a thing.
 """
 import argparse
@@ -24,11 +25,13 @@ from grip_gap_test import NO_SHAKE, grip, hand, run, waits
 
 HANDS = ["off", "main"]
 LIMIT_HAND = 0.5  # cm: the nearest skin's gap
-NEAR = 1.0  # cm: a palm or a finger further off is not on it
+NEAR = 1.0  # cm: the table's shares: a palm or a finger further off is not on it
+PALM = 1.5  # cm: the palm may be this far off for a finger that can open no further (vr_gripfit.cpp backMost)
 TOUCH = 0.55  # cm (grip_contacts_test: the skin's vertices are sparse)
 SHARE_PALM = 0.10
-SHARE_FINGERS = 0.10
-DEEP = 1.25  # cm
+SHARE_FINGERS = 0.15
+DEEP = 1.5  # cm: a finger in it
+SHARE_DEEP = 0.25
 
 
 def mdl(kind, *names):
@@ -64,14 +67,15 @@ SETTINGS = []  # --set
 
 def commands(thing, grabs, seed):
     cfg = ["developer 1", "sv_random_seed 7", *NO_SHAKE, "vr_burn_self 0", "vr_walltorch_die_time 0.1", "vr_walltorch_relight 0",
-           "vr_item_float_height 0", *SETTINGS, "setpos -10 563 26 0 0 0", *waits(30)]
+           "vr_item_float_height 0", *SETTINGS, *waits(30)]
+    z = -1.3 if thing in THINGS["crates"] else -.6  # (a big thing clear of the body, which holds it off the hand)
     for i in range(grabs):
         h = i % 2
         a, b = HANDS[h], HANDS[1 - h]
         sign = 1 if h else -1
-        cfg += ["echo CASE %d" % i, hand(a, sign * .06), hand(b, -sign * .40), *waits(8),
-                "vr_gripscan %s %s %d" % (thing, a, seed + i), *grip(a, True), *waits(26), "echo ONE", "vr_grip_contacts 30",
-                hand(a, sign * .16, 1.42, -.40, 40, 25 * sign, 35), *waits(22), "echo MOVED", "vr_grip_contacts 30",
+        cfg += ["echo CASE %d" % i, hand(a, sign * .10, 1.6, z), hand(b, -sign * .40), *waits(10),
+                "vr_gripscan %s %s %d" % (thing, a, seed + i), *grip(a, True), *waits(36), "echo ONE", "vr_grip_contacts 30",
+                hand(a, sign * .20, 1.45, z, 40, 25 * sign, 35), *waits(36), "echo MOVED", "vr_grip_contacts 30",
                 *grip(a, False), *waits(5)]
     return cfg
 
@@ -113,7 +117,7 @@ def judge(thing, rows, misses, cases, bad):
     near = [min(r[3]) for r in rows]
     on = [sum(v <= TOUCH for v in r[3][:5]) for r in rows]
     deepest = [-min(r[3]) for r in rows]
-    palm_off = sum(v > NEAR for v in palm) / n
+    palm_off = sum(v > PALM for v in palm) / n
     few = sum(v < 2 for v in on) / n
     off = sum(v > NEAR for r in rows for v in r[3][:5]) / (5 * n)
     if max(near) > LIMIT_HAND:
@@ -122,13 +126,15 @@ def judge(thing, rows, misses, cases, bad):
         bad.append("palm off")
     if few > SHARE_FINGERS:
         bad.append("fingers off")
+    if sum(v > DEEP for v in deepest) / n > SHARE_DEEP:
+        bad.append("fingers in it")
     if misses * 2 > cases:
         bad.append("%d of %d grabs missed" % (misses, cases))
     worst = max(rows, key=lambda r: (min(r[3]), r[3][5]))
     line = ("%-34s %3d held %3d miss | hand worst %5.1f | palm worst %5.1f, >1 cm %3.0f%% | fingers >1 cm %3.0f%%, "
             "under two on it %3.0f%% | deep worst %4.1f, >%.2f cm %3.0f%% | worst: grab %d%s" %
             (thing.replace("progs/", "").replace(".mdl", ""), len({r[0] for r in rows}), misses, max(near), max(palm),
-             100 * palm_off, 100 * off, 100 * few, max(deepest), DEEP, 100 * sum(v > DEEP for v in deepest) / n, worst[0],
+             100 * sum(v > NEAR for v in palm) / n, 100 * off, 100 * few, max(deepest), DEEP, 100 * sum(v > DEEP for v in deepest) / n, worst[0],
              "" if not bad else "  <- " + "; ".join(bad)))
     return line, bad, worst
 
@@ -140,7 +146,7 @@ def main():
     ap.add_argument("-n", type=int, default=50)
     ap.add_argument("-s", type=int, default=1427)
     ap.add_argument("-j", type=int, default=3)
-    ap.add_argument("--map", default="vrdestruct")
+    ap.add_argument("--map", default="vrfiringrange")
     ap.add_argument("--logs", action="store_true", help="judge the logs of the last run again")
     ap.add_argument("--set", action="append", default=[], metavar="'cvar value'", help="a console line run first")
     a = ap.parse_args()

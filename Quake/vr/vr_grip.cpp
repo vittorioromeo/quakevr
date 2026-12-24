@@ -693,9 +693,9 @@ glm::vec3 serverTake(edict_t*         e,
             fitPlace(num, player, hand, h, h.now);
         else
         {
-            // (turned at most as the hand's own fit turned the palm to it; a place of its settings, not at all)
+            // (turned to lie flat; a place of its settings, not at all)
             const glm::mat3 turned = h.now.rot;
-            settle(num, player, hand, h, h.kept ? za::max(vr_hand_fit_palm_turn.value, 0.f) : 0.f, h.now);
+            settle(num, player, hand, h, h.kept ? za::max(vr_grip_seat_turn.value, 0.f) : 0.f, h.now);
             h.taken.rot = h.now.rot * glm::transpose(turned) * h.taken.rot;
         }
         if (h.kept)
@@ -897,7 +897,7 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
     if (glm::abs(glm::dot(glm::quat_cast(current.rot), glm::quat_cast(recorded))) > glm::cos(glm::radians(8.f) * 0.5f))
         return false;
     current.pos = surfacePlace(h.prop, h.frame, current);
-    settle(num, player, hand, h, za::max(vr_hand_fit_palm_turn.value, 0.f), current);
+    settle(num, player, hand, h, za::max(vr_grip_seat_turn.value, 0.f), current);
     return true;
 }
 

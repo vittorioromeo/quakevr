@@ -803,12 +803,15 @@ constexpr ThumbTurn thumbTurns[] =
     {15.f, -25.f, 10.f}, {25.f, -25.f, 15.f}, {35.f, -25.f, 15.f},
     {15.f, -30.f, 25.f}, {25.f, -20.f, 30.f}, {35.f, -15.f, 30.f},
     {15.f, -20.f, 40.f}, {25.f, -15.f, 40.f}, {35.f, -10.f, 40.f},
-    {30.f, 0.f, 20.f}};
+    {30.f, 0.f, 20.f},
+    // (gripmodel) A thing laid on the palm (Settings::laid): back beside the palm, as an open hand's thumb on a wall
+    {0.f, -5.f, -15.f}, {0.f, -5.f, -25.f}, {0.f, -5.f, -35.f}, {0.f, -20.f, -25.f}, {0.f, -20.f, -35.f}};
 // clang-format on
 constexpr int thumbTurnCount = static_cast<int>(sizeof(thumbTurns) / sizeof(thumbTurns[0]));
 constexpr int wideTurns      = 10;
 constexpr int aroundTurns    = 15;
 constexpr int palmTurns      = 36;
+constexpr int laidTurns      = 46;
 
 [[nodiscard]] glm::quat thumbQuat(const ThumbTurn& t)
 {
@@ -829,6 +832,8 @@ enum class ThumbStyle
     OutsideWide,
     Around,
     Along,
+    WrapLaid, // (gripmodel) as Wrap and OutsideWide, a thing laid on the palm: laid back beside it too
+    OutsideLaid,
 };
 
 [[nodiscard]] ThumbStyle thumbStyleOf(const Settings& s)
@@ -836,20 +841,25 @@ enum class ThumbStyle
     return s.thumbAround    ? ThumbStyle::Around
            : s.thumbAlong   ? ThumbStyle::Along
            : s.thumbTop     ? ThumbStyle::Top
-           : s.thumbOutside ? (s.thumbWide ? ThumbStyle::OutsideWide : ThumbStyle::Outside)
+           : s.thumbOutside ? (s.laid        ? ThumbStyle::OutsideLaid
+                               : s.thumbWide ? ThumbStyle::OutsideWide
+                                             : ThumbStyle::Outside)
+           : s.laid         ? ThumbStyle::WrapLaid
                             : ThumbStyle::Wrap;
 }
 
 [[nodiscard]] bool outside(ThumbStyle style)
 {
-    return style == ThumbStyle::Outside || style == ThumbStyle::OutsideWide;
+    return style == ThumbStyle::Outside || style == ThumbStyle::OutsideWide || style == ThumbStyle::OutsideLaid;
 }
 
 // Whether thumb turn `i` fits the style.
 [[nodiscard]] bool thumbStyle(int i, ThumbStyle style)
 {
+    if (i >= laidTurns)
+        return style == ThumbStyle::WrapLaid || style == ThumbStyle::OutsideLaid;
     if (i >= palmTurns)
-        return style == ThumbStyle::OutsideWide;
+        return style == ThumbStyle::OutsideWide || style == ThumbStyle::OutsideLaid;
     if (i >= wideTurns && outside(style))
         return false;
     if (i >= aroundTurns)
@@ -924,7 +934,7 @@ void chooseThumb(const FingerStop (&tried)[thumbTurnCount],
         const ThumbTurn&  t      = thumbTurns[i];
         const FingerStop& st     = tried[i];
         const bool        valued = wraps && (along || (style == ThumbStyle::Around && i >= aroundTurns));
-        const float       cost   = (valued ? 0.0005f : 0.003f) * (t.opposition + za::fabs(t.swing) + t.lift);
+        const float       cost   = (valued ? 0.0005f : 0.003f) * (t.opposition + za::fabs(t.swing) + za::fabs(t.lift));
         // For equally good contacts, favour a moderate upward wrap.
         const float rise  = outside(style) ? za::clamp(-t.swing / 25.f, 0.f, 1.f) * 0.10f : 0.f;
         const float value = rise +

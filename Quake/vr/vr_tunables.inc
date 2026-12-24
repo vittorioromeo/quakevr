@@ -468,6 +468,7 @@ QVR_TUNABLE(vr_grip_fit_finger_depth, "0.4") // with it: cm the fingers and thum
 QVR_TUNABLE(vr_grip_fit_palm_depth, "0.2") // with it: cm the palm, the back of the hand and the wrist may press into it
 QVR_TUNABLE(vr_grip_fit_reach, "0.75") // with it: the most it is moved, in hand lengths (the least overlap within that if it can't clear)
 QVR_TUNABLE(vr_grip_seat_reach, "6") // with it: cm a thing may be brought to the palm (or out of it) as it is taken, so that what is drawn of it touches (0: only moved out of the hand)
+QVR_TUNABLE(vr_grip_seat_turn, "30") // with it: degrees it may be turned as it is taken, so that a sloping side lies flat on the palm (0: never turned)
 QVR_TUNABLE(vr_carry_grab_bias, "0") // cm: a hand takes a box, gib, backpack or armour if its fist (the palm and the curled fingers) is within this of the thing's drawn surface (negative: pressed that far into it; vr_held.cpp grabTouch)
 QVR_TUNABLE(vr_weapon_catch_window, "0.25") // s (the game's): a weapon in the air is caught by a grip closed up to this long before it reaches the fist (0.125 for one lying about), and the hand that tossed it may close again at once: it catches it once it comes back down (not within 0.05 s of letting go); 0: as a weapon lying about (QC wpnthrow_midair_catch)
 QVR_TUNABLE(vr_carry_two_hands_reach, "2") // with it: cm past Grab Distance Bias the other hand may be off the surface of what one hand holds and still take it (the hand that let go of it grips it again where it is: a fitted prop sits about 1 cm off the fist test; vr_carry2h.cpp reaches)
