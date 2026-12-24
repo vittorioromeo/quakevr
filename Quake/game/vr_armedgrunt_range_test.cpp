@@ -1016,7 +1016,7 @@ void VR_AGRG_Frame ()
 			t0 = G->vr_agrg_inside == 0.0f;
 			if (QI (t0))
 			{
-				t1 = mean >= ((0.800000012f * G->vr_ag_rmin) * G->vr_am_range);
+				t1 = mean >= ((0.800000012f * G->vr_ag_rmin) * G->vr_am_range) / qc::VR_AM_Stand (qc::VR_AGT_Kind ());
 			}
 			qc::VR_AGT_Check (Str (s), float (t0 && t1));
 			// else if(vr_agrg_case == 3)

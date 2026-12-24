@@ -2196,6 +2196,8 @@ void VR_RigSeq_Event (game::Str, game::Str, float);
 void VR_AM_AfterLoad ();
 void VR_AM_Row (float);
 float VR_AM_Resolve (float);
+float VR_AM_Stand (float);
+float VR_AM_Rush (float);
 float VR_AM_PoseKind (float);
 float VR_AM_KnightBody (float);
 game::Str VR_AM_RowHead (float);

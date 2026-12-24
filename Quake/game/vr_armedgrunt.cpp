@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr_armedkinds.h"
+#include "vr/tunables/vr_tunables_agrunt.hpp"
 #include "vr/vr_agonesaw.hpp"
 #include "vr/vr_shared_world.hpp"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
@@ -1132,6 +1133,18 @@ float VR_AG_Threat (Ent g_, Ent e)
 	return t0 || t3;
 }
 
+// How near an enemy sends humanoid `g_`, a gun in hand, at it (ogrereach): its blade drawn (VR_AGR_GunAxe) or its step in
+// to a shove (VR_AG_ShoveClose).
+static float VR_AG_RushFrom (Ent g_)
+{
+	QCPP_VM ();
+	if (g_->vr_ag_gunaxe && g_->vr_ag_prop2)
+	{
+		return G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (g_->vr_ag_kind);
+	}
+	return qc::VR_EnemyShove_Reach (g_) + qvr::vr_agrunt_shove_close.value * qc::VR_AM_Rush (g_->vr_ag_kind);
+}
+
 // vr_armedgrunt.qc:296
 float VR_AG_Ranges (Ent self, Ent g_)
 {
@@ -1168,7 +1181,8 @@ float VR_AG_Ranges (Ent self, Ent g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// float s = max(0, cvar_hget(cvarh_vr_agrunt_range_scale)) * vr_am_range;
-	s = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_range_scale)) * G->vr_am_range;
+	const float stand = qc::VR_AM_Stand (E (g_)->vr_ag_kind);
+	s = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_range_scale)) * G->vr_am_range / stand;
 	// float wary = s; // (its least and best's scale)
 	wary = s;
 	// vr_ag_rthreat = VR_AG_Threat(g, g.enemy);
@@ -1194,6 +1208,12 @@ float VR_AG_Ranges (Ent self, Ent g_)
 	}
 	// vr_ag_rmin = max(vr_ag_rmin * wary * retreat, VR_AG_MinRange(g.vr_ag_wid) + 10);
 	t0 = (G->vr_ag_rmin * wary) * retreat;
+	if (stand > 1.0f)
+	{
+		// (it still backs off before it would go for you: its least stays past its rush, up to what it was at 1)
+		constexpr float past = 16.0f;
+		t0 = qbi::max_ (t0, qbi::min_ (t0 * stand, VR_AG_RushFrom (g_) + past));
+	}
 	t1 = QI (qc::VR_AG_MinRange (E (g_)->vr_ag_wid) + 10.0f);
 	G->vr_ag_rmin = qbi::max_ (t0, QF (t1));
 	// vr_ag_rpref = max(vr_ag_rpref * wary * press, vr_ag_rmin + 40);
@@ -1348,6 +1368,78 @@ float VR_AG_MeleeStart (Ent g_)
 	// return max(VR_AG_GRIP_REACH + 10, VR_AG_MeleeStandoff(g) + 12);
 	t0 = qc::VR_AG_MeleeStandoff (g_) + 12.0f;
 	return qbi::max_ (62.0f, t0);
+}
+
+// The two boxes of a humanoid and its enemy (ogrereach). A walk's step is taken whole or not at all, so its run stops up
+// to a step short of the boxes' meeting; and boxes meeting at a corner stand sqrt(2) times further apart, middle to
+// middle, than side to side: a fixed distance to attack from is out of reach for some sizes and angles.
+struct AgBoxes
+{
+	float gap; // how far apart they are, seen from above, along the axis they are furthest apart on (<= 0: they meet)
+	float walk; // how far the humanoid must go straight at its enemy till they meet
+	bool level; // neither is wholly above the other
+};
+
+static AgBoxes VR_AG_Boxes (Ent g_)
+{
+	const Ent e = g_->enemy;
+	const glm::vec3 to = qc::VR_AI_Origin (g_, e) - g_->origin;
+	const float flat = qbi::sqrt (to.x * to.x + to.y * to.y);
+	AgBoxes b {-1000.0f, 0.0f, true};
+	for (int i = 0; i < 2; i++)
+	{
+		const float gap = to[i] > 0.0f ? (to[i] + e->mins[i]) - g_->maxs[i] : g_->mins[i] - (to[i] + e->maxs[i]);
+		b.gap = qbi::max_ (b.gap, gap);
+		if (gap > 0.0f)
+		{
+			b.walk = qbi::max_ (b.walk, gap * flat / qbi::fabs (to[i]));
+		}
+	}
+	b.level = to.z + e->mins.z < g_->maxs.z && to.z + e->maxs.z > g_->mins.z;
+	return b;
+}
+
+// Humanoid `g_` and its enemy stand body to body, `within` units of its walk (1: it can get no nearer, VR_AG_CloseIn has
+// taken the last step).
+bool VR_AG_BodiesMet (Ent g_, float within)
+{
+	const AgBoxes b = VR_AG_Boxes (g_);
+	return b.level && b.walk <= within;
+}
+
+// The distance (its middle to its enemy's) humanoid `g_` starts its fists' or melee weapon's attack from; nearer still
+// when the two bodies meet (VR_AG_BodiesMet).
+float VR_AG_MeleeFrom (Ent g_)
+{
+	if (g_->vr_ag_wid == armed::chainsaw)
+	{
+		return qvr::vr_agrunt_saw_start.value;
+	}
+	return qc::VR_AG_Class (g_->vr_ag_wid) == armed::classMelee ? qc::VR_AG_MeleeStart (g_) : armed::gripReach;
+}
+
+// The last step of a fists' or melee weapon's holder: its run's step (`dist`) no longer fits between the two bodies and
+// its attack does not start from here, so it walks just what is left. True: it walked.
+bool VR_AG_CloseIn (Ent self, float dist)
+{
+	const float c = qc::VR_AG_Class (self->vr_ag_wid);
+	if ((c != armed::classFists && c != armed::classMelee) || !self->enemy || self->vr_ag_seek || self->vr_ag_tug_pl)
+	{
+		return false;
+	}
+	const AgBoxes b = VR_AG_Boxes (self);
+	if (!b.level || b.walk <= 1.0f || b.gap > dist + 2.0f) // (2: SV_CloseEnough's boxes are a unit wider each)
+	{
+		return false;
+	}
+	const glm::vec3 to = qc::VR_AI_Origin (self, self->enemy) - self->origin;
+	if (qbi::vlen (to) < qc::VR_AG_MeleeFrom (self))
+	{
+		return false;
+	}
+	self.set (&qfields::ideal_yaw, bi::vectoyaw (to));
+	bi::ChangeYaw ();
+	return bi::walkmove (self->ideal_yaw, qbi::min_ (dist, b.walk - 0.5f)) != 0.0f;
 }
 
 // vr_armedgrunt.qc:414
@@ -1753,6 +1845,10 @@ float VR_AG_ShoveClose (Ent self, Ent g_)
 	to.z = 0.0f;
 	// return vlen(to) <= VR_EnemyShove_Reach(g) + close && visible(e);
 	t0 = qbi::vlen (to);
+	if (qc::VR_AG_MinRange (E (g_)->vr_ag_wid) <= 0.0f)
+	{
+		close = close * qc::VR_AM_Rush (E (g_)->vr_ag_kind); // (a launcher's holder: no further into its blast)
+	}
 	t2 = qc::VR_EnemyShove_Reach (g_) + close;
 	t0 = t0 <= t2;
 	if (QI (t0))
@@ -7971,8 +8067,7 @@ float VR_AG_CheckAttack ()
 	const FnFrame frame (fnum::VR_AG_CheckAttack);
 	float t1 = F (77518); // (read before written on a path: the VM's slot)
 	float t3 = F (77520); // (read before written on a path: the VM's slot)
-	float d, c, mine, explosive, blastSafe, reach, ternary, ternary_77507, ternary_77508, exposed, native, chance,
-	    ternary_77512, ternary_77513, t0, t2;
+	float d, c, mine, explosive, blastSafe, ternary_77508, exposed, native, chance, ternary_77512, ternary_77513, t0, t2;
 	int targ;
 	glm::vec3 v0, v1;
 	// entity targ = self.enemy;
@@ -8091,29 +8186,7 @@ float VR_AG_CheckAttack ()
 	t1 = c == 1.0f;
 	if ((c == 0.0f) || t1)
 	{
-		// float reach = self.vr_ag_wid == WID_CHAINSAW ? cvar_hget(cvarh_vr_agrunt_saw_start) :
-		if (E (G->self)->vr_ag_wid == 14.0f)
-		{
-			t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_saw_start);
-			ternary = t0;
-			// c == VR_AG_CLASS_MELEE ? VR_AG_MeleeStart(self) : VR_AG_GRIP_REACH;
-		}
-		else
-		{
-			if (c == 1.0f)
-			{
-				t0 = qc::VR_AG_MeleeStart (G->self);
-				ternary_77507 = t0;
-			}
-			else
-			{
-				ternary_77507 = G->VR_DUMMY_TYPES_;
-			}
-			ternary = ternary_77507;
-		}
-		reach = ternary;
-		// if(d < reach)
-		if (d < reach)
+		if (d < qc::VR_AG_MeleeFrom (G->self) || qc::VR_AG_BodiesMet (G->self, 1.0f))
 		{
 			// if(VR_AG_FriendHold(self.origin + self.view_ofs * 0.5, VR_AG_FriendSpread(self.vr_ag_wid)))
 			v0 = E (G->self)->origin + (E (G->self)->view_ofs * 0.5f);

@@ -52,6 +52,9 @@ name; the settings keep their cvars): read "AG" as "armed".
 | `vr_am_classes` | the weapon classes it may hold (1 << `VR_AG_CLASS_*`) | all | all |
 | `vr_am_fit_scale`, `_fit_shift` | the poses (made on the grunt's body) onto its body: scaled, then moved | 1 1 1, 0 0 0 | 1 1.35 1.1, -3 0 7 |
 
+How much a kind stands its ground is not in the row but a tunable each (`vr_agrunt_stand_<kind>`, `VR_AM_Stand`: ROUND29.md,
+"ogrereach"): a new kind needs its own there.
+
 The engine's row (`armedRigs` in `vr_hitreact.cpp`): its model id, vertex count, the right hand's and the gun's
 vertices (ranges: never a hand's), the gun's line, its arm bones' names (the ragdoll rig's), its chest anchor vertex.
 
