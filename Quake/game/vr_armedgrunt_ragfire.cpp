@@ -370,7 +370,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		// aimed = ragdollaim(g, m + want * vlen(at - m), VR_AG_RF_AIM_HOLD, p.origin, min(1, reach), barrel, t.origin + t.view_ofs);
 		v0 = want * qbi::vlen (at - m);
 		v0 = m + v0;
-		qvr::box3d::ragdollCheckBarrel (num, G->frametime, E (p)->origin, m);
+		qvr::box3d::ragdollCheckBarrel (num, G->frametime, E (p)->origin, m, ang <= qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire_cone));
 		aimed = qc::ragdollaim (g_,
 		                        v0,
 		                        G->VR_BLADE_FROM_CLUB_,

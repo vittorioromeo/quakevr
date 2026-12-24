@@ -1419,7 +1419,7 @@ edict_t* ragdollHolder(int num)
 }
 
 // Count consecutive frames of clipping on the actual grip-to-muzzle line. A stock resting on a shoulder is normal.
-void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec3& muzzle)
+void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec3& muzzle, bool onTarget)
 {
     RagdollBodies* r = ragdollOf(num);
     if (!r || !r->rig || !r->active.on || !r->active.aim.on || r->active.aim.buried >= ragactive::barrelStuckSeconds ||
@@ -1439,7 +1439,11 @@ void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec
             if (!(b3Shape_GetFilter(shape).categoryBits & catGun) &&
                 (pointDepth(shape, at) > 0.f || b3Shape_RayCast(shape, at, delta).hit))
             {
+                // Let the stock turn past the body during acquisition. Once
+                // aimed, a full second inside the body already costs a shot.
                 r->active.aim.buried += za::clamp(dt, 0.f, 0.1f);
+                if (onTarget && r->active.aim.buried >= 1.f)
+                    r->active.aim.buried = ragactive::barrelStuckSeconds;
                 return;
             }
         }
