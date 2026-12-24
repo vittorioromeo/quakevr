@@ -312,11 +312,12 @@ struct FistOnArms
     return out;
 }
 
-// A fist close enough to armed weapon `w` to take it is on its holder's forearm instead (a hold on that limb): nearer
-// to the forearm than to the weapon and to the hand on it, by more than the wrist (vr_agrunt_wrist).
-[[nodiscard]] bool fistOnForearm(edict_t* w)
+// A fist `gap` from armed weapon `w`, close enough to take it, is on its holder's forearm instead (a hold on that
+// limb): not touching the weapon, and nearer to the forearm than to it and to the hand on it, by more than the wrist
+// (vr_agrunt_wrist).
+[[nodiscard]] bool fistOnForearm(edict_t* w, float gap)
 {
-    if (physicsScratch.armedFist.empty())
+    if (gap <= 0.f || physicsScratch.armedFist.empty())
     {
         return false;
     }
@@ -694,7 +695,7 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
             Cvar_SetValueQuick(&vr_agrunt_grab_gap, gap / m2u * 100.f); // (the tests' reading, cm)
         }
         out.distance = gap;
-        return answer(gap <= allowed && !fistOnForearm(target));
+        return answer(gap <= allowed && !fistOnForearm(target, gap));
     }
     // (No fist known: another player's hand, no jointed hand model) its point in the box the weapon is drawn in.
     return answer(held::nearDrawn(target, fieldVec(player, handPosField(which)), za::max(slack, 0.f)));
@@ -2209,7 +2210,7 @@ edict_t* armedWeaponOver(edict_t* body, edict_t* player, int hand, int part)
                                   ? (held::nearDrawn(w, at, armedAllowance(w)) ? 0.f : ZA_FLOAT_MAX)
                                   : armedGrabGap(w, player, hand, allowed, swept);
         const bool  fist    = !held::fistOf(player, hand).empty();
-        if (gap <= za::max(allowed, 0.f) && gap < least && !(fist && fistOnForearm(w)))
+        if (gap <= za::max(allowed, 0.f) && gap < least && !(fist && fistOnForearm(w, gap)))
         {
             least    = gap;
             onWeapon = w;

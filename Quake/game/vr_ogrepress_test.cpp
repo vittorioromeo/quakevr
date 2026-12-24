@@ -10,6 +10,8 @@
 //       you, its shots and strokes, its own blasts' damage to it. By itself the launchers' loadouts at every second
 //       distance (three minutes); cvar scratch1: only the kind of this number less 1, all its loadouts and distances;
 //       scratch2: only that loadout, less 1. scratch3 1: you stand still instead, and it must attack within 5 s.
+//       scratch3 above 1: your speed, units/s (320 else); slower than it (50), it must attack too, not only come after you.
+//       scratch4 1: in the map that runs, not its empty room.
 //   300 parrygrip (his words 2026-12-24: "It just takes one or two parries"): how many of its blows you parry before a grunt
 //       and an armed ogre lose their weapon, well timed, on time and off time.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
@@ -17,6 +19,7 @@
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
+#include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
@@ -26,6 +29,7 @@
 #include "gview/vr_ogrepress_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../cmd.h"
 #include "console.h"
 #include "vr_armedkinds.h"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
@@ -214,10 +218,12 @@ constexpr int kLoadCount = 9;
 constexpr int kDistances = 14;
 constexpr float kPressFor = 10.0f; // s watched
 constexpr float kPressAfter = 2.0f; // s an attack begun counts as doing something for
+constexpr float kPressIdle = 3.0f; // s it may do nothing for, at the longest
 constexpr float kPressStand = 5.5f; // s ... you standing still
 constexpr float kPressSpeed = 320.0f; // units/s, yours
 constexpr float kPressSample = 0.25f;
 const glm::vec3 kWideLo (-32.0f, -32.0f, -24.0f), kWideHi (32.0f, 32.0f, 64.0f);
+constexpr float kRoom = 1000.0f; // the free way looked for to every side of you, at most
 constexpr float kPressComing = 8.0f; // units nearer in a sample: it comes at you
 
 struct Press
@@ -225,6 +231,8 @@ struct Press
 	int kind, load, step;
 	int kinds, loads; // the last ones + 1
 	bool stand; // you stand still
+	float speed; // yours, units/s
+	int chased; // distances at which it only came after you: you outran it
 	float first; // when its first attack began
 	bool quick; // the launchers only, every second distance
 	int rows;
@@ -248,30 +256,26 @@ struct Press
 	float dist, n;
 	float last;
 	float nearShot; // the nearest it fired from
-	int offs[160]; // the map's triggers, buttons, doors off meanwhile (the hall's calibration pads open a menu)
-	int offCount;
+	bool loading; // its map asked for
 };
 Press pr;
 
-// The map's triggers, off or on again.
-void PressTriggers (bool on)
+// Its map, an empty room 1,280 units wide (vrtesthall's steps and pillars stood in their way and in yours): loaded when
+// another runs. True once you are there, its dummy put away.
+bool PressMap (QG_VIEW* G)
 {
-	if (!on)
+	constexpr const char* map = "vrmelee-recording";
+	if (Cvar_VariableValue ("scratch4") == 0.0 && strcmp (sv.name, map) != 0)
 	{
-		pr.offCount = 0;
-		for (int e = 1; e < qcvm->num_edicts && pr.offCount < 160; e++)
-		{
-			edict_t* const ed = EDICT_NUM (e);
-			if (ed->free || ed->v.solid != static_cast<float> (SOLID_TRIGGER) || !ed->v.classname ||
-			    strncmp (PR_GetString (ed->v.classname), "trigger_", 8) != 0)
-				continue;
-			ed->v.solid = static_cast<float> (SOLID_NOT);
-			pr.offs[pr.offCount++] = e;
-		}
-		return;
+		if (!pr.loading)
+			Cbuf_AddText ("map vrmelee-recording\n");
+		pr.loading = true;
+		return false;
 	}
-	for (int k = 0; k < pr.offCount; k++)
-		EDICT_NUM (pr.offs[k])->v.solid = static_cast<float> (SOLID_TRIGGER);
+	for (int e = 1; e < qcvm->num_edicts; e++)
+		if (!EDICT_NUM (e)->free && ((int)EDICT_NUM (e)->v.flags & FL_MONSTER) != 0)
+			bi::remove (Ent (EDICT_TO_PROG (EDICT_NUM (e))));
+	return true;
 }
 
 // You `d` from it, as fast as you can walk: straight back or on, or round it where a wall is in your way.
@@ -297,7 +301,7 @@ void KeepDistance (QG_VIEW* G, Ent p, Ent g, float d, float dt)
 	}
 	glm::vec3 to = want - now;
 	const float len = qbi::vlen (to);
-	const float most = kPressSpeed * dt;
+	const float most = pr.speed * dt;
 	if (len > most)
 		to = to * (most / len);
 	bi::setorigin (p, now + to);
@@ -316,12 +320,12 @@ glm::vec3 PressHome (QG_VIEW* G, Ent p, const glm::vec3& home)
 			bi::traceline (home, at, 1.0f, p);
 			if (G->trace_fraction < 1.0f)
 				continue;
-			float room = 400.0f;
+			float room = kRoom;
 			for (int k = 0; k < 8 && room > most; k++)
 			{
 				bi::makevectors (glm::vec3 (0.0f, 45.0f * (float)k, 0.0f));
-				bi::tracebox (at + up, kWideLo, kWideHi, at + up + G->v_forward * 400.0f, 1.0f, p);
-				room = G->trace_startsolid != 0.0f ? 0.0f : qbi::min_ (room, 400.0f * G->trace_fraction);
+				bi::tracebox (at + up, kWideLo, kWideHi, at + up + G->v_forward * kRoom, 1.0f, p);
+				room = G->trace_startsolid != 0.0f ? 0.0f : qbi::min_ (room, kRoom * G->trace_fraction);
 				const glm::vec3 far = at + G->v_forward * room * 0.7f;
 				bi::traceline (far, far - glm::vec3 (0.0f, 0.0f, 64.0f), 1.0f, p);
 				if (za::fabs (G->trace_endpos.z - (home.z + E (p)->mins.z)) > 4.0f)
@@ -394,7 +398,10 @@ void VR_AGPress_Frame ()
 	{
 		if (pr.t0 == 0.0f)
 		{
+			if (!PressMap (G))
+				return;
 			pr = Press {};
+			p.set (&qfields::flags, (float)((int)E (p)->flags | 64)); // (FL_GODMODE)
 			pr.home = PressHome (G, p, E (p)->origin);
 			pr.yaw = E (p)->angles.y;
 			const int kind = (int)Cvar_VariableValue ("scratch1"), load = (int)Cvar_VariableValue ("scratch2");
@@ -403,8 +410,8 @@ void VR_AGPress_Frame ()
 			pr.quick = kind <= 0;
 			pr.load = load > 0 ? load - 1 : 0;
 			pr.loads = load > 0 ? load : kLoadCount;
-			pr.stand = Cvar_VariableValue ("scratch3") != 0.0;
-			PressTriggers (false);
+			pr.stand = Cvar_VariableValue ("scratch3") == 1.0;
+			pr.speed = Cvar_VariableValue ("scratch3") > 1.0 ? (float)Cvar_VariableValue ("scratch3") : kPressSpeed;
 		}
 		qc::VR_AGT_ClearShots ();
 		qc::VR_AGT_ClearWeapons ();
@@ -422,12 +429,17 @@ void VR_AGPress_Frame ()
 		}
 		if (pr.kind >= pr.kinds)
 		{
-			// (a few hold: you run from it as fast as it comes, or its shots miss their chance; before, 94 of 798 and 8 s)
-			const int most = pr.stand ? 0 : (int)qbi::max_ (8.0f, 0.05f * (float)pr.rows);
-			Check (pr.bad <= most, "pressure: %d of %d distances at which it hardly attacks (at most %d)", pr.bad, pr.rows, most);
-			Check (pr.longest <= 5.0f, "pressure: it does nothing for %.1f s at the longest (at most 5)", pr.longest);
-			Check (pr.off <= 12, "pressure: %d distances the room did not let you keep", pr.off);
-			PressTriggers (true);
+			Check (pr.bad == 0, "pressure: %d of %d distances at which it leaves you alone", pr.bad, pr.rows);
+			Check (pr.longest <= kPressIdle,
+			       "pressure: it does nothing for %.1f s at the longest (at most %.0f)",
+			       pr.longest,
+			       kPressIdle);
+			if (!pr.stand)
+				Con_Printf ("press: at %d of %d it only came after you for over 6 s, you running from it at %.0f units/s\n",
+				            pr.chased,
+				            pr.rows,
+				            pr.speed);
+			Check (pr.off == 0, "pressure: %d distances the room did not let you keep", pr.off);
 			pr = Press {};
 			Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
 			return;
@@ -516,7 +528,14 @@ void VR_AGPress_Frame ()
 		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) != 0.0f && G->time >= pr.traceAt)
 		{
 			pr.traceAt = G->time + 0.5f;
-			Con_Printf ("trace: %.1f s: %.0f %.0f %.0f you %.0f %.0f %.0f: %.0f away, weapon %.0f, act %.0f, ready in %.1f, rush %.1f, dodge %.1f, back %.0f, yaw off %.0f\n",
+			const float sees = qc::visible (g, p);
+			bi::tracebox (E (g)->origin + glm::vec3 (0.0f, 0.0f, 4.0f),
+			              E (g)->mins,
+			              E (g)->maxs,
+			              E (p)->origin + glm::vec3 (0.0f, 0.0f, 4.0f),
+			              0.0f,
+			              g);
+			Con_Printf ("trace: %.1f s: %.0f %.0f %.0f you %.0f %.0f %.0f: %.0f away, weapon %.0f, act %.0f, ready in %.1f, rush %.1f, dodge %.1f, back %.0f, sees you %.0f, free way %.2f, moves %.0f, you at %.0f, in its way: %s (solid %.0f, %.0f %.0f %.0f)\n",
 			            G->time - pr.t0,
 			            E (g)->origin.x,
 			            E (g)->origin.y,
@@ -531,13 +550,22 @@ void VR_AGPress_Frame ()
 			            E (g)->vr_ag_rush_till - G->time,
 			            E (g)->vr_ag_dodge_until - G->time,
 			            E (g)->vr_ag_rback,
-			            E (g)->ideal_yaw - E (g)->angles.y);
+			            sees,
+			            G->trace_fraction,
+			            E (g)->ideal_yaw,
+			            bi::vectoyaw (to),
+			            G->trace_fraction < 1.0f ? E (G->trace_ent)->classname.c_str () : "nothing",
+			            E (G->trace_ent)->solid,
+			            E (G->trace_ent)->origin.x,
+			            E (G->trace_ent)->origin.y,
+			            E (G->trace_ent)->origin.z);
 		}
 	}
 	const float lasts = pr.stand ? kPressStand : kPressFor;
 	if (!gone && G->time < pr.t0 + lasts)
 		return;
-	const bool kept = pr.stand || qbi::fabs (pr.dist / qbi::max_ (1.0f, pr.n) - d) <= 60.0f;
+	const bool slow = pr.speed < kPressSpeed; // (than it: you cannot keep it)
+	const bool kept = pr.stand || slow || qbi::fabs (pr.dist / qbi::max_ (1.0f, pr.n) - d) <= 60.0f;
 	if (!gone && !kept && pr.again < 2)
 	{
 		// (walls kept you from it: once more)
@@ -553,8 +581,11 @@ void VR_AGPress_Frame ()
 	pr.longest = kept ? qbi::max_ (pr.longest, pr.still) : pr.longest;
 	// (you kept back from, a blade or a fist cannot reach you: it comes at you all the while)
 	const float share = pr.came / kPressFor;
-	const bool ok = !gone && (pr.stand ? pr.first >= 0.0f && pr.first <= 5.0f
-	                                   : pr.still <= 3.0f && (pr.gap <= 6.0f || share >= 0.3f));
+	const bool chased = pr.gap > 6.0f && share >= 0.3f && pr.speed >= kPressSpeed; // (faster than any of them)
+	const bool ok = !gone &&
+	                (pr.stand ? pr.first >= 0.0f && pr.first <= 5.0f
+	                          : pr.still <= kPressIdle && (slow ? pr.volleys + pr.strokes > 0 : pr.gap <= 6.0f || chased));
+	pr.chased += kept && !pr.stand && chased ? 1 : 0;
 	pr.bad += ok || !kept ? 0 : 1;
 	qc::VR_AM_Row ((float)pr.kind);
 	Con_Printf ("press: %s;%s;%s;%.0f;%.0f;idle %.0f;gap %.1f;still %.1f;shots %d;strokes %d;coming %.0f;own %.0f;worst %.0f;from %.0f\n",

@@ -1165,7 +1165,8 @@ static void VR_AG_Patience (Ent g_)
 {
 	QCPP_VM ();
 	const Ent e = g_->enemy;
-	const float now = G->time, after = qvr::vr_agrunt_patience.value;
+	const float now = G->time;
+	float after = qvr::vr_agrunt_patience.value;
 	if (qc::VR_AG_Rushing (g_))
 	{
 		return;
@@ -1175,7 +1176,13 @@ static void VR_AG_Patience (Ent g_)
 	{
 		const float d = qbi::vlen (E (e)->origin - g_->origin);
 		constexpr float past = 40.0f, dodged = 0.3f; // (a launcher at the edge of its blast waited as well)
-		held = d < G->vr_ag_rmin + past || (now < g_->vr_ag_dodge_until + dodged && d < G->vr_ag_rpref);
+		// (too near, or backing off still, or its shot held back)
+		held = d < G->vr_ag_rmin + past || g_->vr_ag_rback != 0.0f || now < g_->vr_ag_dodge_until + dodged;
+		if (!held && d < G->vr_ag_rpref + past)
+		{
+			held = true; // (as near as it wants to be, but no shot: something low in its line. Twice as long)
+			after = after * 2.0f;
+		}
 	}
 	if (!held)
 	{
@@ -1191,16 +1198,16 @@ static void VR_AG_Patience (Ent g_)
 	}
 }
 
-// Out to reach you up close but walking away from you (ogrepress): the engine's chase (SV_NewChaseDir) never turns right
-// round, so with you straight behind it, along one of the map's axes, an ogre went on away from you to the next wall. The
-// way to you free for its body: about, and a step at you.
+// Out to reach you up close but walking away from you or past you (ogrepress): the engine's chase (SV_NewChaseDir) never
+// turns right round, so with you straight behind it, along one of the map's axes, an ogre went on away from you to the next
+// wall; and as you slid along a wall it went to and fro. The way to you free for its body: about, and a step at you.
 static bool VR_AG_TurnBack (Ent self, float step)
 {
 	QCPP_VM ();
 	const Ent e = self->enemy;
 	const glm::vec3 to = E (e)->origin - self->origin;
 	const float yaw = bi::vectoyaw (to);
-	if (qbi::cos ((self->ideal_yaw - yaw) * 0.0174532924f) > -0.5f) // (not within 60 degrees of straight away)
+	if (qbi::cos ((self->ideal_yaw - yaw) * 0.0174532924f) > 0.34f) // (within 70 degrees of the way to you)
 	{
 		return false;
 	}
@@ -1261,6 +1268,10 @@ float VR_AG_Ranges (Ent self, Ent g_)
 		return 0.0f;
 	}
 	// VR_AM_Row(g.vr_ag_kind);
+	if (qc::VR_AG_Rushing (g_))
+	{
+		return 0.0f; // (out of patience: no distance of its gun's kept, no backing off)
+	}
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// float s = max(0, cvar_hget(cvarh_vr_agrunt_range_scale)) * vr_am_range;
 	const float stand = qc::VR_AM_Stand (E (g_)->vr_ag_kind);
@@ -5324,6 +5335,7 @@ void VR_AG_ShootProp (Ent p)
 		game::self ().set (&qfields::vr_ag_held, E (G->self)->vr_ag_held + 1.0f);
 		// vr_ag_held_fire = vr_ag_held_fire + 1;
 		G->vr_ag_held_fire = G->vr_ag_held_fire + 1.0f;
+		game::self ().set (&qfields::attack_finished, 0.0f); // (no shot, so no pause after it: VR_AG_Patience counts on)
 		// self.vr_ag_dodge_until = time + 0.6 + random() * 0.6;
 		t0 = G->time + 0.600000024f;
 		t6 = QI (qbi::random () * 0.600000024f);
@@ -5351,6 +5363,7 @@ void VR_AG_ShootProp (Ent p)
 		// return;
 		return;
 	}
+	game::self ().set (&qfields::vr_ag_idle_at, G->time); // (it fires: VR_AG_Patience from here on)
 	// makevectors(self.handrot); // (VR_AG_BlastSafe's arc used the globals)
 	bi::makevectors (E (G->self)->handrot);
 	// float aid = WeaponIdToAmmoId(wid, p.weaponflags);
