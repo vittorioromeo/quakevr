@@ -389,3 +389,58 @@ ogre stood by him unstaggered for over 1 s.
 - Open: AD's hammer, mace and cleaver ogres no longer throw grenades. All wear id's ogre's look: AD's meshes and MG3's skin
   don't fit the armed model. An ogre felled in the arena drops its saw or drill, from wave 8 on; the arena's own chainsaws
   start at wave 16.
+
+## limbsys: cut-off limbs keep their joints (branch agent/limbsys, 2026-12-24)
+
+An arm or a leg off a body bends at the elbow or the knee, whichever way it came off: pulled, cut by a blade, or thrown by a
+gibbing. A head is still one piece, now the monster's own instead of id's `h_*.mdl`. Tear Limbs Off works on dead bodies too.
+
+**Design**
+- The piece stays the prop it was (QC's `vr_limb`), so the code that carries, throws, burns, skewers and saves it is the same.
+- Its Box3D body is one part of it, the root. The other parts are bodies of `vr_box3d_limb.cpp`, hung from the root by the
+  ragdoll's joints with the ragdoll's limits.
+- `.frame` is the root's bone. A hand that takes the piece makes the part under it the root (`box3d::limbGrip`): it is held by
+  either end and the rest hangs.
+- The rig is some bones of the monster's (`ragdoll::limbRigFor`, `vr_limb_rig.cpp`), its vertices blended as the monster's.
+- It is published like a ragdoll and drawn from the entity's own place, so in the hand and on a blade as well.
+- `.vr_limb_bend1..3` hold the bends for saves.
+- A piece at rest sleeps: nothing is solved or published for it.
+- `vr_limbs_jointed_max` (24; Gore page, Limbs That Bend): past it the oldest pieces lying about become one stiff body, bent as
+  they lie. The oldest, because the newest are the ones being looked at.
+- A limb of one bone and a head are one rigid piece. So is a head's model where the monster's own can't be made (`h_*.mdl`).
+
+**The drawn triangles of a held piece** (for the hand poses): `grasp::shapeOf(entity)` and `grasp::shapeToWorld(entity)` on the
+client give the mesh as it hangs, from `ragdoll::pieceMesh`; `held::drawnTriangles(edict)` on the server.
+
+**Settings**: `vr_limbs_jointed_max` above; tunable `vr_limbs_joint_friction` (0.12 N m per kg of the part past the joint).
+`vr_limb_list` prints each piece's bends, limits and joint gaps (`quiet`: the count; `fling <units/s>`: throws them all up).
+
+**Tests**: `limbrip_test.py`: `corpse*` (a dead body torn, and one dragged, lifted or thrown that is not), `bend`, `bendcorpse`,
+`bendzombie` (the elbow bends in the hand, stops at its limit, comes to rest), `bendsave`.
+`bendtwo` (a hand on each part: the elbow turns 18 degrees between them). limbrip_test 48/0.
+The same failures as on plain next: vr_embed_test 21 (40/1), 34 (12/3), 26 (28/2), flatgrablimb (9/1), limbhands `seat2`,
+gib_2h_throw_test (most throws not held in both hands), mp_limbrip (7/2: B's grip on the arm misses, so nothing after it is tested).
+Not the same: limbhands `leg` and `enforcer`, tore and torn, fail here and pass on next (below).
+
+**Cost** (server physics step, vrfiringrange, LTO build on the PC, two rounds. "Stiff" is this build with `vr_limbs_jointed_max 0`, not the build before; jointed with the cap at 128):
+
+| pieces | | bodies | awake at rest | step ms at rest | awake flung | step ms flung (p95) |
+|---|---|---|---|---|---|---|
+| 0 | | 149 | 29 | 0.024 | 29 | 0.023 (0.03) |
+| 12 | jointed | 247 | 29 | 0.025 | 96 | 0.165 (0.26) |
+| 12 | stiff | 223 | 33 | 0.041 | 74 | 0.155 (0.23) |
+| 32 | jointed | 386 | 47 | 0.068 | 189 | 0.344 (0.51) |
+| 32 | stiff | 319 | 40 | 0.061 | 153 | 0.312 (0.52) |
+| 60 | jointed | 480 | 117 | 0.199 | 287 | 0.591 (0.74) |
+| 60 | stiff | 370 | 92 | 0.250 | 196 | 0.553 (0.95) |
+
+Medians. The bodies the limbs came off lie in the same heap and are in the figures. About 10 s after the cuts all 12 pieces slept, 2 of
+32 were awake, and 14 of 56 in the heap of 15 bodies. Drawing with 60 (models, cpu / gpu ms a frame): 0.42 / 0.21 jointed, 0.42 /
+0.20 stiff. Nothing here needs a cap on the PC. The 24 is a guess for the Quest, where nothing was measured.
+
+**Open**
+- The hand's fit on a torn leg and on an enforcer's arm: the palm stands 4.5 to 6.8 cm off, or up to 5 cm in it. For the hand poses task.
+- Nothing was removed: the `h_*.mdl` heads are still the fallback.
+- Small chunks are still their own models.
+- Not checked: a co-op guest tearing or holding one, force grab, burning, armour plates, the Quest, and no picture of a limb on a blade
+  (vr_embed_test 26 moves the axe on the server only, out of the drawn view).
