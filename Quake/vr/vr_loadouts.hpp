@@ -110,6 +110,7 @@ void apply(int kind, const Situation& at, za::U64 seed, Loadout& loadout);
 struct Odds
 {
     int rolls{0};
+    int usual{0};                                          // ... that no rule hit
     int right[mostWeapons + 1]{}, left[mostWeapons + 1]{}; // by the weapons' table (its count: an empty hand)
     int rule[mostRules]{};                                 // how often each rule filled a hand
 };

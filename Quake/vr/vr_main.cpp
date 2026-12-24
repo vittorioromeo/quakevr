@@ -110,6 +110,7 @@
 #include "vr_texstudio.hpp"
 #include "vr_weather.hpp"
 #include "vr_weatherstudio.hpp"
+#include "vr_loadoutstudio.hpp"
 #include "vr_soundmix.hpp"
 #include "vr_anchor.hpp"
 #include "vr_kickcancel.hpp"
@@ -2857,6 +2858,7 @@ extern "C" void VR_ClientInit()
     shoulderjoin::init(); // the player body's shoulder joins (vr_shoulderjoin.cpp): vr_body_shoulders_info
     agarmor::init();   // the armed humanoids' armour shells (vr_agarmor.cpp): vr_agarmor_info, _check, _rebuild, _set
     texstudio::init(); // vr_texstudio: the Texture Tweaks window (vr_texstudio_window.cpp)
+    loadoutstudio::init();       // vr_loadoutstudio: the Loadout Rules window (vr_loadoutstudio.cpp)
     weatherstudio::init();       // vr_weatherstudio: the Weather Studio (vr_weatherstudio.cpp)
     soundmix::init();            // vr_soundmix_*: the Sound Mixer's commands (vr_soundmix.cpp)
     weather::registerCommands(); // vr_weather, vr_rain_info: the map's rain (vr_weather.cpp)
@@ -3208,6 +3210,7 @@ extern "C" void VR_ClientShutdown()
     waveeditor::shutdown();
     texstudio::shutdown(); // (the Texture Tweaks window: likewise)
     weatherstudio::shutdown();
+    loadoutstudio::shutdown();
     armourstudio::windowShutdown(); // (its ImGui window closed, the input grab given back)
     reloadstudio::shutdown();       // (likewise)
     deathstudio::shutdown();        // (likewise)
@@ -3430,7 +3433,9 @@ extern "C" void VR_BeginFrame()
         }
         ragtool::clientFrame(); // -ragtool: the ragdoll tool started once the game is up (vr_ragtool.cpp)
         texstudio::frame();     // vr_texstudio: the Texture Tweaks window (before the others: it closes when one opens)
-        weatherstudio::frame(); // vr_weatherstudio: the Weather Studio (likewise)
+        const bool signedOn = cls.signon == SIGNONS; // (in a level)
+        loadoutstudio::frame(signedOn);              // vr_loadoutstudio: the Loadout Rules window (likewise)
+        weatherstudio::frame();                      // vr_weatherstudio: the Weather Studio (likewise)
         armourstudio::windowFrame(); // vr_armourstudio_window: its ImGui window (first: it closes when another tool opens)
         reloadstudio::frame(); // vr_reloadstudio: the procedural reloads' keyframes (vr_reloadstudio.cpp; closes when another tool opens)
         deathstudio::frame(); // vr_deathstudio: the humanoids' deaths (vr_deathstudio.cpp; closes when another tool opens)
@@ -3438,7 +3443,7 @@ extern "C" void VR_BeginFrame()
         qvr::seatobs::fixture().restockFrame(); // vr_restock_test: its check once its game time has passed (vr_restocktest.cpp)
         menupause::frame();                     // vr_menupause_test: its step (vr_menupause.cpp)
 #ifndef QVR_DEDICATED
-        qvr::interactive::tests().dazzleFrame(cls.signon == SIGNONS);
+        qvr::interactive::tests().dazzleFrame(signedOn);
 #endif
         meleeaudit::frame();      // vr_meleeaudit_log: the armed humanoids' acts and blades, logged (vr_meleeaudit.cpp)
         rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)

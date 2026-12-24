@@ -1565,6 +1565,7 @@ void VR_AGR_Odds (int kind, int skill, int map, qvr::loadouts::Arms arms, int co
 		                      static_cast<float> ((n * 10457 + 5) % 29989),
 		                      static_cast<float> (kind + 1));
 		const qvr::loadouts::Loadout got = VR_AGR_RuledPick (static_cast<float> (kind), seed);
+		out.usual += got.rule < 0 && got.rule2 < 0 ? 1 : 0;
 		out.right[row (got.code)]++;
 		out.left[row (got.code2)]++;
 		if (got.rule >= 0)
