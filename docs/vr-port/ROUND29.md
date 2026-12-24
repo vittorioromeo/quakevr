@@ -423,3 +423,58 @@ The files are upstream's, unchanged, and the old copy held no edits of ours. No 
 - Not checked: a headset, a Linux build.
 - Found on the way, older than this: `Misc/quakevr/check_shadow_casters.py` no longer compiles (its fixture lacks names
   `vr_lighting.cpp` uses now), and `convex_fixture/build.cmd` links a file that is gone.
+
+## gripmodel: what a hand takes is laid on its palm by what is drawn of it (branch agent/gripmodel, 2026-12-24)
+
+Round 1 (his note vrtesthall_2026-12-24_20-23-16: an enforcer's limb held with a gap beside the fist). The torn limbs
+as jointed ragdolls are round 2, on limbsys's work.
+
+- Causes: (1) a thing taken was only ever moved out of the hand, never to it, so where its collision box met the fist
+  short of its drawn side it hung there; (2) the hand's own palm fit (5 cm, 20 degrees) then took the palm off a thing that
+  did touch; (3) a finger that was in a solid thing when open was closed from the fist and could end inside it.
+- Now, once as it is taken (`gripfit::seat`, vr_gripfit.cpp, from `settle`, vr_grip.cpp): the drawn triangles facing the palm
+  are a 56 x 56 field of heights; the hand is tried across it every 1.5 cm (3 cm round a handle, 4.5 cm else), as it lies and
+  turned to lie flat; the best has the most palm on it and the most fingers able to close, for the least move and turn. It is
+  eased in as before (`vr_carry_grab_ease`), so nothing jumps. The hand's own palm fit leaves a laid thing alone
+  (`gripfit::palmLaid`); the thumb may lie back beside the palm. `seat` takes any list of drawn triangles.
+- Settings (tunables): `vr_grip_seat_reach` 6 cm ("Fingers Out: Bring to the Palm"; 0: as it was before), `vr_grip_seat_turn`
+  30 degrees ("Fingers Out: Turn to the Palm"; 0: never turned).
+- Cost: once a grab, 0.37 ms (median of 3,391; 95% under 0.92, the longest 6.3) on the PC with three games running; not measured on the Quest. Nothing each frame but one check of
+  the palm when the thing has moved in the hand.
+- Measured by `python Misc/quakevr/carry/grip_scan_test.py <agent>` (`vr_gripscan` puts a random point of a thing at a hand;
+  `vr_grip_contacts` measures the drawn hand against the drawn triangles; both in the Debug menu): 80 things, 50 grabs each,
+  both hands, each measured twice. cm; before (`vr_grip_seat_reach 0`, the same seeds) -> after; shares averaged over the
+  things of a row:
+
+| | hand worst | palm worst | palm > 1 cm | fingers > 1 cm | deepest | > 1.5 cm in |
+|---|---|---|---|---|---|---|
+| limbs (12) | 14.6 -> 0.0 | 17.2 -> 1.1 | 49 -> 0% | 28 -> 2% | 14.3 -> 3.4 | 12 -> 5% |
+| heads (12) | 13.6 -> 0.2 | 16.4 -> 1.2 | 47 -> 2% | 21 -> 1% | 6.6 -> 4.3 | 16 -> 4% |
+| gibs (7) | 0.0 -> 0.1 | 5.8 -> 1.5 | 26 -> 2% | 5 -> 6% | 5.8 -> 2.3 | 6 -> 2% |
+| rocks (9) | 0.0 -> -0.2 | 5.0 -> 1.0 | 30 -> 0% | 3 -> 0% | 3.7 -> 1.7 | 8 -> 1% |
+| planks (4) | -0.2 -> -0.2 | 4.9 -> 1.1 | 50 -> 2% | 4 -> 0% | 3.1 -> 1.8 | 18 -> 2% |
+| dynamite (2) | 0.0 -> -0.0 | 5.1 -> 1.1 | 33 -> 2% | 4 -> 1% | 2.3 -> 2.3 | 9 -> 5% |
+| crates (1) | -0.1 -> 0.1 | 6.1 -> 1.2 | 38 -> 11% | 7 -> 0% | 8.3 -> 20.0 | 40 -> 7% |
+| torches (1) | -0.3 -> -0.3 | 3.2 -> 1.0 | 42 -> 0% | 5 -> 1% | 3.3 -> 1.3 | 10 -> 0% |
+| magazines (9) | 0.9 -> -0.1 | 4.1 -> 1.0 | 10 -> 0% | 5 -> 4% | 3.0 -> 1.8 | 3 -> 1% |
+| armour (12) | 14.0 -> -0.1 | 15.4 -> 1.1 | 50 -> 2% | 22 -> 1% | 5.4 -> 1.8 | 7 -> 2% |
+| boxes (5) | -0.1 -> -0.2 | 5.6 -> 1.2 | 37 -> 2% | 4 -> 1% | 3.4 -> 1.8 | 7 -> 2% |
+| weapons (6) | -0.7 -> -0.7 | -0.0 -> -0.0 | 0 -> 0% | 0 -> 0% | 1.9 -> 1.9 | 67 -> 67% |
+
+- The test fails a thing when any hold of it floats (no part of the hand within 0.5 cm), over 10% of its holds have the palm
+  over 1.5 cm off, over 15% have fewer than two fingers on it, or over 25% a finger over 1.5 cm in it. Before: 12 of the 62
+  judged passed by the same limits (they were set while the change was made). After: 62 of 62. Limbs and weapons are measured, not judged: the limbs until round 2; a weapon is
+  wielded as it is taken, in its authored grip (every grab the same, the same before and after).
+- Found on the way: the palm check threw a hold out for one palm point reading as inside a hollow thing, and the armour
+  floated 1.2 cm in one grab of 46, which it had not before. It now goes by how many points do.
+- Older tests: with the change against without it (`vr_grip_seat_reach 0`), the same build and seeds: `grip_gap_test.py both`,
+  `grip_join_test.py` and `crate_grip_test.sh` pass (run before the last two edits, not after them). **Worse with it, all in
+  both hands:** `grip_contacts_test.py 60 1427` 25 failed against 18 (the second hand's fingers in the thing);
+  `twohand_regrip_test.sh` 0 of 7 against 1 (the known 1: NEXT_FAILS.md), a head moving 4.4 and 6.6 units against 2.3 and 3.1
+  as one hand lets go; `grip_pickups_test.py`'s `multi-tilted` failed in 3 runs of 3 against 0 of 1.
+- Open: (1) The three above: the server lays a thing on the first hand's palm only; the second hand's grip
+  (`secondGrip`, `fitGrip`, vr_carry2h.cpp) still starts from the collision box (`palmShift`), which no longer agrees with where
+  the thing lies. Likely, not proved: `handOff` was tried and is not the cause. (2) A big crate close to the body is pushed off
+  the hand (19 cm in grab 33 of the scan; 22 to 30 cm for the same grab without the change, nearer the body). (3) Still over
+  3 cm in for a finger in a few holds: h_dog, h_ogre, the death knight's and the shambler's limbs. (4) His note's own replay
+  was not played; its limb was measured among the enforcer's.
