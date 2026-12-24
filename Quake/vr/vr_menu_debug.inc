@@ -56,6 +56,11 @@
                   "any picked from its list, made brighter, duller or bumpier (baked into it: no cost), how it breaks, its "
                   "lamps and computer screens, the grass and moss on it; copy and paste, a whole family of textures at once, Undo. Bind a key to "
                   "vr_texstudio to toggle it; Escape or its X closes it."),
+        command("Loadout Rules (Flat Screen)", "vr_loadoutstudio")
+            .help("vr_loadoutstudio: a window over play (flat screen) with the rules for what a map's armed grunts, knights, "
+                  "ogres and the rest may hold instead of their usual weapon: a chance, more with difficulty, and when "
+                  "(a weapon you are eligible for or have, the map, the skill). It shows what they come to on each skill. "
+                  "Written to data/loadouts.txt by its Save. Escape or its X closes it."),
         command("Weather Studio (Flat Screen)", "vr_weatherstudio")
             .help("vr_weatherstudio: a window over play (flat screen) that sets this map's rain, wind and their sounds live, "
                   "shows from above where it is sheltered, and saves it for the map or its whole campaign. Nothing is "

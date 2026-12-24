@@ -165,7 +165,7 @@ server authoritative game/vr_gunprep game/vr_handgrabutil game/vr_haptics game/v
 server authoritative game/vr_hitreact_test game/vr_hitstagger game/vr_hitstagger_test game/vr_holdpoint_test
 server authoritative game/vr_holsterammo_test game/vr_hosterror_test game/vr_hotblade game/vr_hotblade_test
 server authoritative game/vr_humrepl game/vr_humrepl_test game/vr_humscheme_test game/vr_impacts_test
-server authoritative game/vr_impulse_test game/vr_infectdog_test game/vr_itemrules_test game/vr_itemutil
+server authoritative game/vr_impulse_test game/vr_infectdog_test game/vr_loadouts_test game/vr_itemrules_test game/vr_itemutil
 server authoritative game/vr_juice game/vr_kdtrig game/vr_knockdown game/vr_knockdown_test game/vr_leanaim
 server authoritative game/vr_ledgeshove_test game/vr_legsweep game/vr_limbs game/vr_limbs_test
 server authoritative game/vr_limbs_wear_test game/vr_liquids game/vr_load_models_test game/vr_magholster
@@ -284,7 +284,7 @@ client replicated vr/vr_bodyaction
 shared stateless vr/vr_ad_monsters vr/vr_cmdtoken vr/vr_convex vr/vr_hullleaves vr/vr_ragdoll_settings
 shared process vr/vr_monsterdata
 shared stateless vr/vr_sha256 vr/vr_simd_test
-client local vr/vr_weather vr/vr_weather_test vr/vr_weatherstudio vr/vr_studiowalk vr/vr_rain vr/vr_rainmap vr/vr_rainsound
+client local vr/vr_weather vr/vr_weather_test vr/vr_weatherstudio vr/vr_loadoutstudio vr/vr_studiowalk vr/vr_rain vr/vr_rainmap vr/vr_rainsound
 client local vr/vr_flame_wind_test vr/vr_wind vr/vr_windsound vr/vr_lightning vr/vr_lightning_test vr/vr_thundersound vr/vr_weathersound vr/vr_treesway vr/vr_wetlights vr/vr_puddles
 client local vr/vr_soundmix vr/vr_soundmix_test
 client local vr/vr_growthbodies vr/vr_treeboughs vr/vr_treeboughs_test
@@ -310,7 +310,8 @@ server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr
 client local vr/vr_agarmor_check
 client local vr/vr_aggrip_view vr/vr_agcam
 shared process vr/vr_agholds
-shared process vr/vr_aggrip vr/vr_mgroup_data
+shared process vr/vr_aggrip vr/vr_mgroup_data vr/vr_loadouts
+server authoritative vr/vr_loadouts_server
 shared process vr/vr_agoffgrip
 server authoritative vr/vr_agposerec
 shared process vr/vr_armourdata

@@ -254,3 +254,18 @@ crossbow knight 1 (`VR_AM_Stand`). Rows: Tunables > Combat > Armed Grunts > AI B
 attacks, is not idle over 2 s, half its strokes hit; 45 of 112 failed before. `291` standground: with a shotgun a grunt keeps 255
 units, a death knight 181, an ogre 173, and each backs off from you inside its least; a grenade launcher's holder stays out
 of its blast; the axe is drawn at 84 (grunt) to 105 (ogre).
+## loadoutrules: rules for the armed humanoids' weapons, and an editor (branch agent/loadoutrules, 2026-12-24)
+
+- With Armed Ogres on (`vr_agogre`, still 0 by default) a few of a map's ogres hold a drill in place of the chainsaw, or a
+  nailgun, super nailgun, shotgun, double-barrelled shotgun or (from an episode's fifth map) rocket launcher in place of the
+  grenade launcher. Chances on Easy, then what Nightmare adds: drill 8 +4, rocket launcher 4 +2, super nailgun 7 +5,
+  nailgun 7 +3, double-barrelled shotgun 6 +3, shotgun 3 +2; all but the drill and the shotgun only once a player is
+  eligible for that gun. Chainsaw and grenade launcher stay with 69 / 64 / 60 / 56% of them (Easy to Nightmare, map 7,
+  every weapon) and 88 / 87 / 84 / 83% for a player with the first weapons.
+- The rules are `quakevr/data/loadouts.txt`, for every armed kind; its language, the pick and the seed: ARMED_MONSTERS.md,
+  "Loadout rules". The other kinds ship without rules: their weapons are as before.
+- The Loadout Rules window (`vr_loadoutstudio`, flat screen) edits them.
+- `vr_agrunt_repl_seed` other than 0 now deals the same weapons in every game. Before, the run's own seed was still mixed
+  in unless New Each Time was off. The help of both rows says what they do now.
+- Tests: `vr_agrunt_test 295` 14/0, `loadout_seed_test.py` 6/0, `vr_loadoutstudio test` 15/0.
+- Open: the window is flat-screen only, like the Weather Studio. In a headset, edit the file and `vr_loadouts_reload`.

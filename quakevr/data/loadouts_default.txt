@@ -1,0 +1,29 @@
+// quakevr/data/loadouts.txt -- what the armed humanoids a map spawns may hold (docs/vr-port/ARMED_MONSTERS.md,
+// "Loadout rules"). Edited in game by the Loadout Rules window (vr_loadoutstudio), which writes this file whole;
+// by hand: vr_loadouts_reload reads it again. A map's enemies already standing keep theirs.
+//
+// rule <kind> { hand ".." weapon ".." chance ".." ... }
+//   kind     grunt enforcer knight deathknight deathguard crossbowknight ogre
+//   hand     main (the right hand's), sidearm (the left hand's), melee (its melee weapon: the ogre's and the
+//            knights' right hand, a grunt's or an enforcer's left), both (one in each)
+//   chance   percent on Easy; harder: percent more on Nightmare (a third of it on Normal, two on Hard)
+// and only when, all of those given:
+//   eligible <weapon>   a player is eligible for it, as for the replacements' own picks
+//   owns <weapon>       a player has it
+//   instead <weapon>    that hand would hold it otherwise ("none": nothing)
+//   map_from, map_to    the map's number in its episode (e1m4: 4)
+//   skill_from, skill_to    easy normal hard nightmare
+// A kind's rules are tried from the top, the right hand's and then the left's: the first that hits fills the hand.
+// None: the weapon the settings give it (Armed Humanoid Replacements), and for the ogre its own. A weapon the map
+// itself gives is never changed. Weapons:
+//   axe shadowaxe crowbar sword mjolnir superaxe chainsaw adhammer admace phantomsword nailpistol revolver flaregun
+//   shotgun supershotgun widowmaker gruntgun enfrifle nailgun supernailgun grenade proximity rocket lightning
+//   plasmagun lasercannon adrocket adgrenade adplasma addefender adcenturion adpyro adfumigator adcrossbow drill
+//   dagger spear deathknightsword deathguardsword rotaryshotgun crystallance
+
+rule ogre { hand "melee" weapon "drill" chance "8" harder "4" }
+rule ogre { hand "sidearm" weapon "rocket" chance "4" harder "2" eligible "rocket" map_from "5" }
+rule ogre { hand "sidearm" weapon "supernailgun" chance "7" harder "5" eligible "supernailgun" }
+rule ogre { hand "sidearm" weapon "nailgun" chance "7" harder "3" eligible "nailgun" }
+rule ogre { hand "sidearm" weapon "supershotgun" chance "6" harder "3" eligible "supershotgun" }
+rule ogre { hand "sidearm" weapon "shotgun" chance "3" harder "2" }

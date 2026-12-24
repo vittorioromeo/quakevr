@@ -191,8 +191,8 @@ knight's chainmail row 12; the blue and poison skins' own rows; faces and bare f
 
 Row 6 (`armed::ogre`, `monster_vr_ogre`, `VR_AM_OgreRow`): an ogre to the game (`monster_ogre`: its health, sounds, AI,
 pains and deaths) whose weapons are in its hands. A map's ogres are id's: `vr_agogre` (0; Gameplay > Enemies, "Armed
-Ogres"; no preset, Run Setup choice, arena or mutator sets it) arms every ogre a map spawns with its own two: the chainsaw
-in the right hand, the grenade launcher in the left. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
+Ogres"; no preset, Run Setup choice, arena or mutator sets it) arms every ogre a map spawns: most with its own two, the
+chainsaw in the right hand and the grenade launcher in the left, a few by "Loadout rules" below. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
 Whatever `vr_agogre` says, the toolgun's Armed Humanoid page, the studios' kind lists and `monster_vr_ogre` make one, and
 it stays one through a save and load and the toolgun's Pick (Permanent keeps no monster, of any kind).
 
@@ -248,6 +248,51 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
   other kind; the pose `VR_AGP_LeftBlade` beside a one-handed gun). A map's own are rolled on the first frame with a
   player (`VR_AGR_Frame`), a spawner's at once. Precaches at worldspawn: `VR_AGR_Precache`.
 - Tests `vr_agrunt_test 70..73` (`Quake/game/vr_armedrepl_test.cpp`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
+
+## Loadout rules (loadoutrules)
+
+`quakevr/data/loadouts.txt`: what an armed humanoid a map spawns may hold in place of its usual weapon, a list of chances
+for each kind. `Quake/vr/vr_loadouts.cpp` reads, writes and applies it; `Quake/game/vr_armedrepl.cpp` answers its
+questions. Shipped rules: the ogre's only (a drill, a rocket launcher, the nailguns, the shotguns); `loadouts_default.txt`
+is the same file, for the window's Defaults (a changed default goes in both).
+
+    rule ogre { hand "sidearm" weapon "supernailgun" chance "7" harder "5" eligible "supernailgun" }
+
+| Key | Value |
+|---|---|
+| (kind) | `grunt` `enforcer` `knight` `deathknight` `deathguard` `crossbowknight` `ogre` |
+| `hand` | `main` the right hand's, `sidearm` the left hand's, `melee` its melee weapon (the ogre's and the knights' right hand, a grunt's or an enforcer's left), `both` one in each |
+| `weapon` | a weapon's key (the file's header lists them: `vr_agholds.inc`'s, and `drill`, `dagger`, `spear`, `deathknightsword`, `deathguardsword`, `rotaryshotgun`, `crystallance`) |
+| `chance`, `harder` | percent on Easy; percent more on Nightmare (a third of it on Normal, two thirds on Hard; may be negative) |
+| `eligible` | a player is eligible for that weapon (`VR_AGR_Eligible`: Wild Weaponry makes all of them so) |
+| `owns` | a player has it |
+| `instead` | that hand would hold it with no rule (`none`: nothing) |
+| `map_from`, `map_to` | the map's number in its episode (e1m4: 4); a map with no number never passes `map_to` |
+| `skill_from`, `skill_to` | `easy` `normal` `hard` `nightmare` |
+
+`hand`, `weapon` and `chance` are needed, the rest are conditions that must all hold. At most 24 rules a kind. A rule with
+anything wrong is left out and said on the console with the file's name and line; the others count.
+
+- **The pick**: `VR_AGR_Pick (kind, seed)`, for every armed kind, in a map's replacement or not: first what the settings
+  give it (`VR_AGR_SettingsPick`: the variety tiers, Ranged Knights, the ogre's own two), then the rules from the top, the
+  right hand's and then the left's. The first that hits fills its hand; a left hand's weapon must go with the right one's
+  (`rulePairs`, as `VR_AG_PairsFor`), else the next rule is tried. No rule, or none that hits: the settings' pick, exactly.
+  Each rule draws from a stream of its own, so rules never change what the settings roll. It answers in `vr_agr_code`,
+  `vr_agr_code2`, `vr_agr_gunaxe`. A caller outside a map's replacements calls `VR_AGR_PrecacheRules (kind)` as the map loads.
+- **Never changed**: a weapon the map itself gives (`weapon`, `weapon2`), and AD's variants but its two knights (their gun is
+  who they are).
+- **The seed**: the run's (`vr_run_seed`, `vr_srvrandom.cpp`: new each new game, kept through level changes and in the
+  save), with the spawn point and the kind; the server's, so the same for all in coop. `vr_agrunt_repl_seed` other than 0
+  deals the same in every run; `vr_fresh_map_seeds 0` too.
+- **The window**: `vr_loadoutstudio [<kind> [rule]]` (flat screen; Armed Humanoid Replacements and the Debug menu): a tab a
+  kind, each rule in plain words with how often it arms one, pickers for the one chosen, Move Up / Down, Copy, Remove, Undo,
+  Save, Revert, Defaults, and the weapons they come to on each skill (6,000 rolls of the game's own pick) for a map number
+  and the players' weapons chosen.
+- **Console**: `vr_loadouts_reload`, `vr_loadouts_list` (the sentences), `vr_loadouts_save`, `vr_loadouts_map` (this map's
+  armed humanoids, their weapons and a hash of all).
+- **Tests**: `vr_agrunt_test 295` (the file, the pick, no rules, the odds, each shipped weapon held and fired),
+  `Misc/quakevr/loadout_seed_test.py <kit> <agent>` (the seed over save, load, levels and new games), `vr_loadoutstudio test`
+  (`-flatscreenmode`: the window's clicks; it puts the file back). Scene `ogre_loadouts`.
 
 ## AD's and Quoth's variants (archive/ROUND25.md, "humrepl")
 

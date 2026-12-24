@@ -812,3 +812,7 @@ Quake/vr/vr_glutil.cpp|reserves Device Texture and framebuffer names not used ye
 Quake/vr/vr_stumpjet.cpp|scene ClientScene The jets out of the map's stumps, one scene for all local views, gone with its map.
 Quake/vr/vr_gorestrands.cpp|scene ClientScene The strands off the map's gibs, one scene for all local views, gone with its map.
 Quake/vr/vr_surfheight.cpp|kept AssetCache The world's normal maps' heights in small, each made as its texture is uploaded.
+Quake/vr/vr_loadouts.cpp|state Process The one loadout rules file, read at the start: the server's picks and the local editor share it.
+Quake/game/vr_armedrepl.cpp|askedStorage SharedWorld The odds tool's stand-ins for the map number and the players' weapons, set and cleared in one call.
+Quake/game/vr_loadouts_test.cpp|lt TestFixture Only the server loadouts test owns this fixture during its run.
+Quake/vr/vr_loadoutstudio.cpp|win Device The one desktop ImGui window of the loadout rules, its undo list and its odds; no player's state.

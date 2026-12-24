@@ -5348,6 +5348,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGDG_Frame ();
 		return;
 	}
+	// else if(t == 295) { VR_AGLO_Frame(); } // (loadoutrules: vr_loadouts_test.cpp)
+	if (t == 295.0f)
+	{
+		qc::VR_AGLO_Frame ();
+		return;
+	}
 	// else if(t == 277) { VR_AGAA_Frame(); } // (altammo: the chance's scaling, each gun spawned with its alternative ammo fires it and drops it loaded, a picked up lava nailgun fired: vr_armedgrunt_altammo_test.cpp)
 	if (t == 277.0f)
 	{
