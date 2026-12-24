@@ -440,6 +440,7 @@ vr_rag1108_test 2         vr_rag1108_test.cpp               (the back tanks besi
 vr_rag1108_test 3         vr_rag1108_test.cpp               (the gib rule: small hits never fully gib a corpse, one big hit or explosions do)
 vr_rag1108_test 4         vr_rag1108_test.cpp               (shoves on ones getting up: back down, a balance step, the old get-up's frames)
 vr_rag1108_test 5         vr_rag1108_test.cpp               (test 4, its one-hand shove later in the rise: nearly up, a balance step)
+vr_rag1108_test 6         vr_rag1108_test.cpp               (the armed ogre's worn pack and fuel tank on its back; its own fit cvars move its own and not a grunt's; ogresaw)
 
 vr_wornpack_test 1        vr_wornpack_test.cpp              (worn backpacks, grunts: on, none on melee or fists, shots, blows, knockdowns, landings, deaths)
 vr_wornpack_test 2        vr_wornpack_test.cpp              (worn backpacks: the eyeshot)

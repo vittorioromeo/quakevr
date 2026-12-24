@@ -561,6 +561,9 @@ void armedGripsDragMode()
         open("Enforcers", pageIndex(pageArmedPackEnforcer))
             .help("Where an enforcer's own pack sits on its back, its weight, and where a flamethrower's or poison sprayer's "
                   "tank sits on it; changes show at once."),
+        open("Ogres", pageIndex(pageArmedPackOgre))
+            .help("Where the pack sits on an armed ogre's back, its weight, and where a flamethrower's or poison sprayer's "
+                  "tank sits beside it; changes show at once."),
         row(opt::vr_worn_backpack_mass),
     };
 }
@@ -587,6 +590,29 @@ void armedGripsDragMode()
         row(opt::vr_adgun_tank_worn_enforcer_pitch),
         row(opt::vr_adgun_tank_worn_enforcer_yaw),
         row(opt::vr_adgun_tank_worn_enforcer_roll),
+    };
+}
+
+// Worn Backpacks > Ogres (agarmor::packRest and QC VR_FuelTank_WornPlace read them each frame; ogresaw).
+[[nodiscard]] za::Vector<Item> pageArmedPackOgre()
+{
+    return {
+        header("Ogres: Pack Fit"),
+        row(opt::vr_worn_backpack_ogre_x),
+        row(opt::vr_worn_backpack_ogre_y),
+        row(opt::vr_worn_backpack_ogre_z),
+        row(opt::vr_worn_backpack_ogre_scale),
+        row(opt::vr_worn_backpack_ogre_pitch),
+        row(opt::vr_worn_backpack_ogre_yaw),
+        row(opt::vr_worn_backpack_ogre_roll),
+        row(opt::vr_worn_backpack_ogre_mass),
+        header("Ogres: Fuel Tank"),
+        row(opt::vr_adgun_tank_worn_ogre_back),
+        row(opt::vr_adgun_tank_worn_ogre_side),
+        row(opt::vr_adgun_tank_worn_ogre_up),
+        row(opt::vr_adgun_tank_worn_ogre_pitch),
+        row(opt::vr_adgun_tank_worn_ogre_yaw),
+        row(opt::vr_adgun_tank_worn_ogre_roll),
     };
 }
 

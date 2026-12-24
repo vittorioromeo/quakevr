@@ -2390,6 +2390,13 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_pitch, "vr_adgun_tank_worn_enforcer_pitch"}, // (enftank)
     {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_yaw, "vr_adgun_tank_worn_enforcer_yaw"}, // (enftank)
     {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_enforcer_roll, "vr_adgun_tank_worn_enforcer_roll"}, // (enftank)
+    {0, 82518, &QG_VIEW::cvarh_vr_worn_backpack_ogre_scale, "vr_worn_backpack_ogre_scale"}, // (ogresaw)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_ogre_back, "vr_adgun_tank_worn_ogre_back"}, // (ogresaw)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_ogre_side, "vr_adgun_tank_worn_ogre_side"}, // (ogresaw)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_ogre_up, "vr_adgun_tank_worn_ogre_up"}, // (ogresaw)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_ogre_pitch, "vr_adgun_tank_worn_ogre_pitch"}, // (ogresaw)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_ogre_yaw, "vr_adgun_tank_worn_ogre_yaw"}, // (ogresaw)
+    {0, 82518, &QG_VIEW::cvarh_vr_adgun_tank_worn_ogre_roll, "vr_adgun_tank_worn_ogre_roll"}, // (ogresaw)
 };
 
 } // namespace

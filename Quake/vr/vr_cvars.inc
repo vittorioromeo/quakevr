@@ -3849,6 +3849,12 @@ QVR_CVAR(vr_adgun_tank_worn_enforcer_up, "0", CVAR_ARCHIVE | QVR_RULE) // ... th
 QVR_CVAR(vr_adgun_tank_worn_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // ... tipped (degrees, its top back: positive)
 QVR_CVAR(vr_adgun_tank_worn_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // ... turned (degrees)
 QVR_CVAR(vr_adgun_tank_worn_enforcer_roll, "0", CVAR_ARCHIVE | QVR_RULE) // ... rolled (degrees)
+QVR_CVAR(vr_adgun_tank_worn_ogre_back, "-1", CVAR_ARCHIVE | QVR_RULE) // the armed ogre's worn tank (its own too, ogresaw): this many units farther out from its back (in: negative)
+QVR_CVAR(vr_adgun_tank_worn_ogre_side, "10", CVAR_ARCHIVE | QVR_RULE) // ... this many units to its right (the weapon hand's side), beside its pack
+QVR_CVAR(vr_adgun_tank_worn_ogre_up, "7", CVAR_ARCHIVE | QVR_RULE) // ... this many units up along its back
+QVR_CVAR(vr_adgun_tank_worn_ogre_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // ... tipped (degrees, its top back: positive)
+QVR_CVAR(vr_adgun_tank_worn_ogre_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // ... turned (degrees)
+QVR_CVAR(vr_adgun_tank_worn_ogre_roll, "0", CVAR_ARCHIVE | QVR_RULE) // ... rolled (degrees)
 QVR_CVAR(vr_adgun_hosecut, "1", CVAR_ARCHIVE | QVR_RULE) // ... a blade (a sword's, an axe's, a knife's, the chainsaw's) swung across the hose between a gun and its tank lying about cuts it: the gun spent, the tank a prop of its own (QC vr_ad_enemyguns.qc "Cutting the hose"); 0 never
 QVR_CVAR(vr_adgun_hose_holstered, "1", CVAR_ARCHIVE | QVR_RULE) // ... a holstered one's hose to the back tank too (one tank for every fuelled gun carried: the last held one's); 0 none, and no tank for holstered ones alone
 QVR_CVAR(vr_adgun_fumigator_poison, "6", CVAR_ARCHIVE | QVR_RULE) // ... the poison it leaves: damage a second (0: none)
@@ -4217,6 +4223,14 @@ QVR_CVAR(vr_worn_backpack_enforcer_pitch, "0", CVAR_ARCHIVE | QVR_RULE) // worn 
 QVR_CVAR(vr_worn_backpack_enforcer_yaw, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: turned (degrees)
 QVR_CVAR(vr_worn_backpack_enforcer_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: rolled (degrees)
 QVR_CVAR(vr_worn_backpack_enforcer_mass, "5", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Enforcer: its pack's weight on a ragdoll's chest (kg)
+QVR_CVAR(vr_worn_backpack_ogre_scale, "0.7", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: the pack's size on the back (times the backpack model's)
+QVR_CVAR(vr_worn_backpack_ogre_x, "3", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: moved forward (into the back; out: negative), units
+QVR_CVAR(vr_worn_backpack_ogre_y, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: moved left, units
+QVR_CVAR(vr_worn_backpack_ogre_z, "1", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: moved up, units
+QVR_CVAR(vr_worn_backpack_ogre_pitch, "24", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: tipped (degrees)
+QVR_CVAR(vr_worn_backpack_ogre_yaw, "180", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: turned (degrees)
+QVR_CVAR(vr_worn_backpack_ogre_roll, "0", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: rolled (degrees)
+QVR_CVAR(vr_worn_backpack_ogre_mass, "4", CVAR_ARCHIVE | QVR_RULE) // worn backpacks, Ogre: its pack's weight on a ragdoll's chest (kg)
 QVR_CVAR(vr_worn_backpack_mass, "4", CVAR_ARCHIVE | QVR_RULE)    // worn backpacks: its weight on a ragdoll's chest (kg)
 QVR_CVAR(vr_worn_backpack_impact, "9", CVAR_ARCHIVE | QVR_RULE)  // worn backpacks: a ragdoll's strike on the level at least this fast (m/s) tears it off
 QVR_CVAR(vr_worn_backpack_pool, "25", CVAR_ARCHIVE | QVR_RULE)  // worn backpacks: the damage a living one's pack takes before it tears off (hits on the pack: blows, throws, shots, projectiles; and the share below of blasts and fire anywhere on it; poison never; 0: never by damage)

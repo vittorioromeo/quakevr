@@ -1090,6 +1090,15 @@ const PackFit packFits[] = {
      .lo    = enfPackLo,
      .hi    = enfPackHi,
      .at    = enfPackAt},
+    {.model = "progs/vrogre.mdl",
+     .scale = vr_worn_backpack_ogre_scale,
+     .x     = vr_worn_backpack_ogre_x,
+     .y     = vr_worn_backpack_ogre_y,
+     .z     = vr_worn_backpack_ogre_z,
+     .pitch = vr_worn_backpack_ogre_pitch,
+     .yaw   = vr_worn_backpack_ogre_yaw,
+     .roll  = vr_worn_backpack_ogre_roll,
+     .mass  = vr_worn_backpack_ogre_mass},
 };
 
 [[nodiscard]] const PackFit& packFitOf(const char* base)

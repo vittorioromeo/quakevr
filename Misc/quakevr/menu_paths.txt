@@ -654,6 +654,14 @@ vr_bodytrack_arm_fit|1|Body|Elbow Fit|Advanced Settings > Body > Elbow Fit
 vr_bodytrack_legs_walk|1|Body|Walk Over Tracked Legs|Advanced Settings > Body > Walk Over Tracked Legs
 |1|Body|Restart Body Tracking|Advanced Settings > Body > Restart Body Tracking
 vr_bodytrack_auto_restart|1|Body|Restart When Broken at Start|Advanced Settings > Body > Restart When Broken at Start
+vr_bodytrack_slime|1|Body|SlimeVR Legs|Advanced Settings > Body > SlimeVR Legs
+|1|Body|Align Legs|Advanced Settings > Body > Align Legs
+vr_bodytrack_slime_weight|1|Body|Standing Tracking|Advanced Settings > Body > Standing Tracking
+vr_bodytrack_slime_walk|1|Body|Walking Tracking|Advanced Settings > Body > Walking Tracking
+vr_bodytrack_slime_smooth|1|Body|Leg Smoothing|Advanced Settings > Body > Leg Smoothing
+vr_bodytrack_slime_kicks|1|Body|Physical Kicks|Advanced Settings > Body > Physical Kicks
+vr_bodytrack_slime_speed|1|Body|Kick Speed|Advanced Settings > Body > Kick Speed
+vr_bodytrack_slime_range|1|Body|Kick Reach|Advanced Settings > Body > Kick Reach
 vr_body_torso_back|1|Body|Torso Offset|Advanced Settings > Body > Torso Offset
 vr_body_legs_back|1|Body|Legs Offset|Advanced Settings > Body > Legs Offset
 vr_body_tweak_shoulders_back|1|Body|Shoulders Back|Advanced Settings > Body > Shoulders Back
@@ -4098,6 +4106,7 @@ vr_agrunt_melee_dmg_axe|2|Tunables|Axe Blow Damage|Advanced Settings > Debug > T
 vr_agrunt_melee_dmg_sword|2|Tunables|Sword Blow Damage|Advanced Settings > Debug > Tunables > Sword Blow Damage
 vr_agrunt_melee_dmg_hammer|2|Tunables|Hammer Blow Damage|Advanced Settings > Debug > Tunables > Hammer Blow Damage
 vr_agrunt_melee_dmg_chainsaw|2|Tunables|Chainsaw Swing Damage|Advanced Settings > Debug > Tunables > Chainsaw Swing Damage
+vr_agrunt_saw_dmg_ogre|2|Tunables|Ogre's Saw Stroke Damage|Advanced Settings > Debug > Tunables > Ogre's Saw Stroke Damage
 vr_agrunt_melee_dmg_gunbutt|2|Tunables|Gun Butt Damage|Advanced Settings > Debug > Tunables > Gun Butt Damage
 vr_agrunt_melee_dmg_bayonet|2|Tunables|Bayonet Thrust Damage|Advanced Settings > Debug > Tunables > Bayonet Thrust Damage
 vr_agrunt_aim_exposed_hold|2|Tunables|Keep Aim On a Part|Advanced Settings > Debug > Tunables > Keep Aim On a Part
@@ -9562,6 +9571,22 @@ vr_adgun_tank_worn_enforcer_pitch|2|Worn Backpacks - Enforcers|Tank Pitch|Advanc
 vr_adgun_tank_worn_enforcer_yaw|2|Worn Backpacks - Enforcers|Tank Yaw|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Yaw
 vr_adgun_tank_worn_enforcer_roll|2|Worn Backpacks - Enforcers|Tank Roll|Advanced Settings > Combat > Worn Backpacks > Enforcers > Tank Roll
 |2|Worn Backpacks - Enforcers|Reset This Page|Advanced Settings > Combat > Worn Backpacks > Enforcers > Reset This Page
+@page|2|Worn Backpacks - Ogres||Advanced Settings > Combat > Worn Backpacks > Ogres
+vr_worn_backpack_ogre_x|2|Worn Backpacks - Ogres|Forward|Advanced Settings > Combat > Worn Backpacks > Ogres > Forward
+vr_worn_backpack_ogre_y|2|Worn Backpacks - Ogres|Left|Advanced Settings > Combat > Worn Backpacks > Ogres > Left
+vr_worn_backpack_ogre_z|2|Worn Backpacks - Ogres|Up|Advanced Settings > Combat > Worn Backpacks > Ogres > Up
+vr_worn_backpack_ogre_scale|2|Worn Backpacks - Ogres|Size|Advanced Settings > Combat > Worn Backpacks > Ogres > Size
+vr_worn_backpack_ogre_pitch|2|Worn Backpacks - Ogres|Pitch|Advanced Settings > Combat > Worn Backpacks > Ogres > Pitch
+vr_worn_backpack_ogre_yaw|2|Worn Backpacks - Ogres|Yaw|Advanced Settings > Combat > Worn Backpacks > Ogres > Yaw
+vr_worn_backpack_ogre_roll|2|Worn Backpacks - Ogres|Roll|Advanced Settings > Combat > Worn Backpacks > Ogres > Roll
+vr_worn_backpack_ogre_mass|2|Worn Backpacks - Ogres|Weight|Advanced Settings > Combat > Worn Backpacks > Ogres > Weight
+vr_adgun_tank_worn_ogre_back|2|Worn Backpacks - Ogres|Tank Out|Advanced Settings > Combat > Worn Backpacks > Ogres > Tank Out
+vr_adgun_tank_worn_ogre_side|2|Worn Backpacks - Ogres|Tank Right|Advanced Settings > Combat > Worn Backpacks > Ogres > Tank Right
+vr_adgun_tank_worn_ogre_up|2|Worn Backpacks - Ogres|Tank Up|Advanced Settings > Combat > Worn Backpacks > Ogres > Tank Up
+vr_adgun_tank_worn_ogre_pitch|2|Worn Backpacks - Ogres|Tank Pitch|Advanced Settings > Combat > Worn Backpacks > Ogres > Tank Pitch
+vr_adgun_tank_worn_ogre_yaw|2|Worn Backpacks - Ogres|Tank Yaw|Advanced Settings > Combat > Worn Backpacks > Ogres > Tank Yaw
+vr_adgun_tank_worn_ogre_roll|2|Worn Backpacks - Ogres|Tank Roll|Advanced Settings > Combat > Worn Backpacks > Ogres > Tank Roll
+|2|Worn Backpacks - Ogres|Reset This Page|Advanced Settings > Combat > Worn Backpacks > Ogres > Reset This Page
 @page|1|Ragdoll Triggers - Ledges||Advanced Settings > Combat > Ragdoll Triggers > Ledges
 vr_kdtrig_ledge_on|1|Ragdoll Triggers - Ledges|Ledges|Advanced Settings > Combat > Ragdoll Triggers > Ledges > Ledges
 |1|Ragdoll Triggers - Ledges|Reset This Page|Advanced Settings > Combat > Ragdoll Triggers > Ledges > Reset This Page

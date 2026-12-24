@@ -1,0 +1,12 @@
+# ogre_packs: the armed ogre's worn pack and fuel tank (ogresaw): frozen, each from behind and side on (its right to you).
+title Armed ogres' backpacks and fuel tanks on their backs
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+cvar vr_agrunt_freeze 1
+spawnarmed monster_vr_ogre 4 0 150 84 0 0
+spawnarmed monster_vr_ogre 4 0 150 28 0 270
+spawnarmed monster_vr_ogre 26 0 150 -28 0 0
+spawnarmed monster_vr_ogre 26 0 150 -84 0 270
+hint Left two: nailgun ogres, the pack from behind and side on; right two: flamethrower ogres, the tank beside the pack. Adjust them at Combat > Worn Backpacks > Ogres.
