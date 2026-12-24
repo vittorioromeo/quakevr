@@ -145,6 +145,16 @@ void Check (bool ok, const char* what)
 	return -1.0f;
 }
 
+// Every one stands on the same spot, where the one before dropped its weapons: thrown clear of the new one, a weapon could
+// knock its own away. The next spawns 0.2 s after this.
+void ClearFloor (QG_VIEW* G)
+{
+	qc::VR_AGT_ClearWeapons ();
+	qc::VR_AGT_ClearShots ();
+	qc::VR_AGT_ClearGibs ();
+	vt.t0 = G->time;
+}
+
 void Finish (QG_VIEW* G)
 {
 	lo::set (*vt.rules);
@@ -192,6 +202,7 @@ void VR_AGOV_Frame ()
 		vt.relay = bi::spawn ();
 		vt.relay.set (&qfields::targetname, Str (PR_SetEngineString ("vr_ogrev_relay")));
 		vt.relay.set (&qfields::use, G->VR_HUMT_Used);
+		ClearFloor (G);
 	}
 	while (vt.row < kRowCount && !Here (kRows[vt.row]))
 	{
@@ -213,6 +224,10 @@ void VR_AGOV_Frame ()
 	{
 		case 0: // the add-on's own
 		case 2: // armed
+			if (G->time - vt.t0 < 0.2f)
+			{
+				return; // (the floor just cleared: a weapon removed this frame still struck the one spawned in it)
+			}
 			SetCvar ("vr_agogre", G->vr_agt_step == 0.0f ? 0.0f : 1.0f);
 			G->vr_agt_grunt = Spawn (G, r);
 			vt.t0 = G->time;
@@ -235,6 +250,7 @@ void VR_AGOV_Frame ()
 			          vt.health);
 			Check (E (e)->vr_ag == 0.0f && E (e)->vr_hum_variant == 0.0f && vt.health > 0.0f, what);
 			bi::remove (e);
+			ClearFloor (G);
 			G->vr_agt_step = 2.0f;
 			return;
 		case 3:
@@ -312,6 +328,7 @@ void VR_AGOV_Frame ()
 				qc::VR_AGT_Remove (e);
 			}
 			G->vr_agt_grunt = G->world;
+			ClearFloor (G);
 			vt.row++;
 			vt.tested++;
 			G->vr_agt_step = 0.0f;
