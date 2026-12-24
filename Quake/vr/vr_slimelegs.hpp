@@ -24,6 +24,7 @@ struct Capture
     float stamp{}, age{}, drop{}, clock{}, speed{}, reach{}, sweep{}, smooth{}, stretch{}, power{};
 };
 void capture(Capture& out);
+int  pendingImpulse();
 // Once per VR input frame. Returns a stock attack impulse or zero.
 int                 frame(bool interactive, bool allowed, float headYaw, float turnYaw, float drop);
 int                 sample(glm::vec3& push, glm::vec3& foot);

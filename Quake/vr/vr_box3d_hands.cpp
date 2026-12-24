@@ -40,6 +40,7 @@
 #include "vr_box3d_internal.hpp"
 #include "vr_move.hpp"
 #include "vr_motion.hpp"
+#include "vr_motion_capture.hpp"
 #include "vr_server.hpp"
 #include "vr_trace_server.hpp"
 #include "cvars/vr_cvars_misc_f.hpp"
@@ -544,6 +545,12 @@ static void syncSole(World::Sole& sole, edict_t* player, int num, int side, int 
     if (d > limit)
         pos = from + (pos - from) * (limit / d);
     b3Body_SetTargetTransform(sole.body, b3WorldTransform{world->toM(pos), b3Quat_identity}, dt, true);
+    const bool recording = qvr::motion::wantsEvents() && progs::loopbackSeat(player) == 0;
+    if (!recording && !vr_flatplay_debug.value)
+    {
+        sole.contact = 0;
+        return;
+    }
     b3ContactData cd{};
     int           other = 0;
     if (b3Body_GetContactData(sole.body, &cd, 1) > 0 && cd.manifoldCount)
@@ -554,7 +561,7 @@ static void syncSole(World::Sole& sole, edict_t* player, int num, int side, int 
         const float speed  = za::min(d, limit) / dt;
         if (vr_flatplay_debug.value)
             Con_Printf("flatkick: foot contact %s at %.1f u/s\n", PR_GetString(target->v.classname), speed);
-        if (num == 1)
+        if (recording)
             qvr::motion::qcEvent("sole", side ? "right" : "left", -1, speed, &from.x, target, "contact");
     }
     sole.contact = other;
@@ -578,7 +585,7 @@ void syncHands(float dt)
                                  : nullptr;
         for (int h = 0; h < 2; h++)
         {
-            const auto* pointAt = move && move->kick.flags == qvr::VrKick::soles
+            const auto* pointAt = move && move->kick.kind() == qvr::VrKick::Kind::Soles
                                       ? (h ? &move->kick.foot : &move->kick.hip)
                                       : nullptr;
             auto&       sole    = world->soles[static_cast<za::SizeT>(i)][static_cast<za::SizeT>(h)];

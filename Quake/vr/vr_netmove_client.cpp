@@ -430,6 +430,27 @@ void selftest_f()
         t.base  = t.q;
     }
     check(reached, "remote move sends kick, press, hand switch and release; both lights, no server-owned round count");
+    bool feet = true;
+    for (const bool strike : {false, true, false})
+    {
+        t.m.impulse     = strike ? 113 : 0;
+        move.kick.flags = strike ? 0x8d : VrKick::soles;
+        move.kick.hip   = {0.f, 4.f, 3.f};
+        move.kick.foot  = {18.f, -4.f, 4.f};
+        quantize(t.m, t.q);
+        raw.cursize = 0;
+        writeDelta(&raw, t.base, t.q);
+        net_message = raw;
+        MSG_BeginReading();
+        const bool ok = readDelta(t.base, t.read);
+        t.back        = {};
+        dequantize(t.read, t.back);
+        feet   = feet && ok && !msg_badread && t.back.impulse == t.m.impulse && t.back.vr.kick.tracked() == strike &&
+                 t.back.vr.kick.flags == move.kick.flags && t.back.vr.kick.foot == move.kick.foot &&
+                 t.back.vr.kick.hip == move.kick.hip;
+        t.base = t.q;
+    }
+    check(feet, "both soles, tracked sweep with impulse, then both soles round trip through remote deltas");
     bool same      = true;
     int  idleBytes = 0, fullBytes = 0;
     for (int k = 0; k < 3; k++)

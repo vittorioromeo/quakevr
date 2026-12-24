@@ -470,6 +470,8 @@ void CL_SendMove (const usercmd_t *cmd)
 
 		// QVR BEGIN: splitscreen: the seat's impulse; the VR move extras (vr/vr_netmove.cpp)
 		impulse = QVR_ImpulseTake (&in->impulses);
+		if (!impulse && !VR_FlatFlycamOwnsInput ())
+			impulse = VR_PendingFootImpulse ();
 		MSG_WriteByte (&buf, impulse);
 
 		// QVR: the VR block; a remote client's whole move instead as quantized deltas with repeats (vr/vr_netmove.cpp)

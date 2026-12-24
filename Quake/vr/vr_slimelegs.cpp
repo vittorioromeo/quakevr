@@ -9,6 +9,8 @@
 #include "vr_bodytrack.hpp"
 #include "vr_timescale.hpp"
 #include "vr_move.hpp"
+#include "vr_units.hpp"
+#include "vr_geom.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
 #include "cmd.h"
 #include "console.h"
@@ -115,7 +117,7 @@ struct Reader
              "UpperChest"};
         for (int i = 0; i < 10; i++)
         {
-            if (ZA_STRCMP(name, names[i]))
+            if (name[0] != names[i][0] || ZA_STRCMP(name, names[i]))
                 continue;
             p += 12;
             left -= 12;
@@ -151,19 +153,23 @@ struct Reader
 struct Leg
 {
     Q      neutral[3]{};
+    float  thighUnits{}, shinUnits{};
     Q      shoe{1, 0, 0, 0};
     V      upper{down}, lower{down}, prev{}, velocity{};
     float  peak{}, elapsed{}, downSpeed{}, kneePeak{};
     double downAt{};
     V      rawThigh{}, rawShin{}, fall{};
     V      windup{};
+    float  windupLateral{};
     float  highSpeed{};
     bool   arc{};
     double quiet{-1}, strikeUntil{};
     bool   armed{};
 };
-struct Session
+struct Tracking
 {
+    int    pending{};
+    bool   sending{}, chestCalibrated{};
     Leg    legs[2]{};
     Q      reference{1, 0, 0, 0}, hipRest{1, 0, 0, 0}, chestRest{1, 0, 0, 0};
     Q      hip{1, 0, 0, 0}, chest{1, 0, 0, 0};
@@ -178,6 +184,16 @@ struct Session
     double last{-1}, lastTick{-1}, alignAt{-1}, tagUntil{}, retry{};
     float  stamp{-1}, weight{}, offset{}, yaw{};
     char   line[96]{};
+};
+struct Session : Tracking
+{
+    Session()                          = default;
+    Session(const Session&)            = delete;
+    Session& operator=(const Session&) = delete;
+    void     reset()
+    {
+        static_cast<Tracking&>(*this) = Tracking{};
+    }
 #ifdef _WIN32
     SOCKET        sock = INVALID_SOCKET;
     unsigned char packet[16384]{};
@@ -194,6 +210,8 @@ struct Session
 // Only seat zero owns the PC headset, including in mixed split-screen.
 Session* currentSession()
 {
+    if (seat::currentIsDesk())
+        return nullptr;
     Session* out = nullptr;
     seat::withLocalSeat(0, [&](const SeatCtx& ctx) {
         out = &seat::part<Session>(ctx.mutableSeat(), seat::Part::SlimeLegs);
@@ -345,6 +363,15 @@ float extension(const V& upper, const V& lower)
     return 1.f + za::clamp(vr_bodytrack_slime_stretch.value, 0.f, 0.25f) * t * t * (3.f - 2.f * t);
 }
 
+// Use the last fitted avatar lengths. Before the first body pose, fall
+// back to the calibrated reference skeleton. The classifier deliberately
+// uses normalized lengths so changing render scale cannot fake velocity.
+V ankleUnits(const Leg& leg)
+{
+    const float ref = 0.43f * units::bodyScale() * units::metresToUnits();
+    return (leg.rawThigh - down) * (leg.thighUnits > 0.f ? leg.thighUnits : ref) +
+           (leg.rawShin - down) * (leg.shinUnits > 0.f ? leg.shinUnits : ref);
+}
 V extendContact(V point, const Leg& leg)
 {
     if (glm::length(point) > 47.f)
@@ -417,6 +444,10 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
                          l.rawShin.x * l.rawThigh.x + l.rawShin.y * l.rawThigh.y < 0.18f;
     if (chamber)
         l.highSpeed = 0.f;
+    // dt ends at this sample. Only an already pending swing has
+    // actually spent that time extending beyond the trigger point.
+    if (l.highSpeed)
+        l.elapsed += dt * clock;
     const bool falling = v.z < -0.6f * speed && l.peak > 0.14f && -v.z > out;
     if (!chamber && !falling && r >= reach && pos.x >= -0.55f * r && out >= speed && out >= za::abs(lateral))
     {
@@ -427,8 +458,9 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
         }
         if (out > l.highSpeed)
         {
-            l.highSpeed = out;
-            l.windup    = v;
+            l.highSpeed     = out;
+            l.windup        = v;
+            l.windupLateral = lateral;
         }
     }
     if (!chamber && !falling && r >= reach * 0.75f && pos.x > -0.55f * r && za::abs(lateral) >= speed &&
@@ -436,15 +468,13 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     {
         if (!l.highSpeed || !l.arc)
             l.elapsed = 0.f;
-        l.arc       = true;
-        l.highSpeed = za::abs(lateral);
-        l.windup    = v;
+        l.arc           = true;
+        l.highSpeed     = za::abs(lateral);
+        l.windup        = v;
+        l.windupLateral = lateral;
     }
     if (l.highSpeed)
-    {
         l.strikeUntil = now + 0.15;
-        l.elapsed += dt * clock;
-    }
     float measured = 0.f;
     // A knee-first stomp can descend well in front of the hip. Save
     // its peak before braking, then require a real drop and a low landing.
@@ -483,10 +513,11 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     const int   sector  = za::clamp(int(za::round(degrees / 15.f)), -7, 7);
     const float top     = za::clamp(vr_bodytrack_slime_maxspeed.value, speed + 0.1f, 8.f);
     const float power   = 0.55f + za::clamp((measured - speed) / (top - speed), 0.f, 1.f);
-    s.tag      = ((sector + 8) << 4) | VrKick::active | VrKick::posed | ((impulse == 113 && lateral > 0.f) ? 8 : 0);
-    s.push     = rotate(glm::normalize(v), head) * (power * 8.f);
-    s.target   = rotate(foot, yaw) * 40.f;
-    s.target.z = impulse == 114 ? 2.f : 3.f + height * 40.f;
+    s.tag               = ((sector + 8) << 4) | VrKick::active | VrKick::posed |
+                          ((impulse == 113 && l.windupLateral > 0.f) ? VrKick::sweepLeft : 0);
+    s.push              = rotate(glm::normalize(v), head) * (power * 8.f);
+    s.target            = rotate(ankleUnits(l), yaw);
+    s.target.z          = impulse == 114 ? 2.f : 3.f + za::max(0.f, s.target.z - s.drop * units::metresToUnits());
     // Offset from hip centre to ankle and toe.
     s.target += rotate(V{0.f, &l == s.legs ? 4.f : -4.f, 0.f}, head);
     if (r > 0.08f)
@@ -494,7 +525,7 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     s.target      = extendContact(s.target, l);
     s.power       = power;
     s.striker     = &l == s.legs ? 0 : 1;
-    s.tagUntil    = now + 0.14;
+    s.pending     = impulse;
     l.strikeUntil = now + 0.35;
     l.armed       = false;
     if (vr_bodytrack_slime_debug.value)
@@ -530,24 +561,36 @@ void init()
     Cmd_AddCommand("vr_slime_align", align);
     Cmd_AddCommand("vr_slime_status", report);
 }
+int pendingImpulse()
+{
+    auto* s = currentSession();
+    if (!s || !s->pending || !s->tag || !s->live || !s->aligned || vr_bodytrack_slime_kicks.value == 0.f)
+        return 0;
+    s->sending = true;
+    return s->pending;
+}
+
 int sample(V& push, V& foot)
 {
     auto* session = currentSession();
     if (!session)
         return 0;
     auto& s = *session;
-    if (!s.mode || !s.live || !s.aligned || vr_bodytrack_slime_kicks.value == 0.f)
+    if (!s.mode || !s.live || !s.aligned)
         return 0;
-    if (!s.tag || Sys_DoubleTime() >= s.tagUntil)
+    if (!s.sending)
     {
-        if (!s.contact || vr_bodytrack_slime_contacts.value == 0.f)
+        if (!s.contact || vr_bodytrack_slime_contacts.value == 0.f || Sys_DoubleTime() < s.tagUntil)
             return 0;
         push = s.soles[0];
         foot = s.soles[1];
         return VrKick::soles;
     }
-    push = s.push;
-    foot = s.target;
+    s.sending  = false;
+    s.pending  = 0;
+    s.tagUntil = Sys_DoubleTime() + 0.14; // pause sole physics only, never expire a queued attack
+    push       = s.push;
+    foot       = s.target;
     return s.tag;
 }
 
@@ -565,12 +608,16 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
     if (mode != s.mode || port != s.port)
     {
         closeInput(s);
-        s      = Session{};
+        s.reset();
         s.mode = mode;
         s.port = port;
     }
     if (!mode)
         return 0;
+    if (!interactive || !s.aligned || !s.live || !vr_bodytrack_slime_kicks.value)
+        s.pending = 0;
+    s.sending = false;
+    allowed   = allowed && !s.pending;
     s.impulse = 0;
     s.allowed = allowed;
     if (!interactive)
@@ -587,8 +634,9 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
     const bool gap = s.last < 0 || now - s.last > stale;
     if (gap)
     {
-        s.live = false;
-        s.tag  = 0;
+        s.live    = false;
+        s.pending = 0;
+        s.tag     = 0;
     }
     if (!got)
     {
@@ -614,7 +662,7 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
         // facing frame first. Unity Y yaw has the opposite sign to Quake Z.
         s.reference = glm::angleAxis(heading(b.q[0]), V{0, 1, 0});
         s.hipRest   = glm::conjugate(s.reference * b.q[0]);
-        s.hasChest  = false;
+        s.hasChest = s.chestCalibrated = false;
     }
     if (!s.aligned)
         return 0;
@@ -629,12 +677,13 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
     if (chestValid)
     {
         const Q chest = hips * b.q[7] * b.q[8] * ((b.mask & 0x200u) ? b.q[9] : Q{1, 0, 0, 0});
-        if (reset)
+        if (!s.chestCalibrated)
         {
-            s.chestRest = glm::conjugate(chest);
-            s.hasChest  = true;
+            s.chestCalibrated = true;
+            s.chestRest       = glm::conjugate(chest);
         }
-        s.chest = glm::normalize(glm::slerp(s.chest, chest * s.chestRest, alpha));
+        s.hasChest = true;
+        s.chest    = glm::normalize(glm::slerp(s.chest, chest * s.chestRest, alpha));
     }
     else
         s.hasChest = false;
@@ -676,14 +725,14 @@ int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float dr
             attack = hit;
     }
     s.impulse = attack;
-    s.contact = interactive && !reset && vr_bodytrack_slime_kicks.value != 0.f;
+    s.contact = interactive && !reset;
     for (int i = 0; i < 2; ++i)
     {
         const Leg& l    = s.legs[i];
         const V    toes = axes(l.shoe * V{0, 0, 1});
-        V          sole = rotate(l.prev * 40.f + toes * 4.f, s.yaw) +
+        V          sole = rotate(ankleUnits(l) + V{toes.x, toes.y, 0.f} * 4.f, s.yaw) +
                           rotate(V{0.f, i == 0 ? 4.f : -4.f, 0.f}, s.yaw + glm::degrees(heading(s.hip)));
-        sole.z          = 3.6f + 40.f * za::max(0.f, l.prev.z - s.drop);
+        sole.z          = 3.6f + za::max(0.f, sole.z - s.drop * units::metresToUnits());
         s.soles[i]      = extendContact(sole, l);
     }
     return attack;
@@ -738,7 +787,7 @@ bodytrack::Trunk torso()
         return t;
     t.weight  = s->weight * za::clamp(vr_bodytrack_slime_torso.value, 0.f, 1.f);
     t.hipsYaw = s->yaw + glm::degrees(heading(s->hip));
-    t.twist   = glm::degrees(heading(s->chest) - heading(s->hip));
+    t.twist   = geom::wrap180(glm::degrees(heading(s->chest) - heading(s->hip)));
     // Keep the neck anchored to the headset. Use the middle of the
     // pelvis and chest orientations to approximate the spine direction.
     const V spine = rotate(-direction(glm::slerp(s->hip, s->chest, 0.5f)), s->yaw);
@@ -755,7 +804,12 @@ bodytrack::FootAxes leg(int side, const V& hip, float thigh, float shin, float f
     auto& s = *session;
     if (s.weight <= 0.f || keep <= 0.f)
         return {};
-    const Leg&  l      = s.legs[side];
+    auto& l = s.legs[side];
+    if (thigh > 1.f && shin > 1.f)
+    {
+        l.thighUnits = thigh;
+        l.shinUnits  = shin;
+    }
     const float walk   = za::clamp(vr_bodytrack_slime_walk.value, 0.f, 1.f);
     const float strike = za::clamp(float(l.strikeUntil - Sys_DoubleTime()) * 8.f, 0.f, 1.f);
     const float motion = 1.f - za::clamp(gait, 0.f, 1.f) * (1.f - walk) * (1.f - strike);

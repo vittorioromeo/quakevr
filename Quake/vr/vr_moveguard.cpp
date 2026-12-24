@@ -12,6 +12,7 @@
 #include "console.h"
 #include "vr_engine_server.hpp"
 #include "vr_move.hpp"
+#include "vr_move_impulses.hpp"
 #include "vr_heldpose_wire.hpp"
 #include "vr_hand_angles.hpp"
 #include "vr_mpavatar.hpp"
@@ -124,7 +125,12 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
     }
     // A reported leg must start inside the player's box and end within reach.
     // Reject the whole path on a bad sample so the server uses its own estimate.
-    if (m.kick.flags == VrKick::soles)
+    if (m.kick.kind() == VrKick::Kind::Invalid)
+    {
+        m.kick = {};
+        h.places++;
+    }
+    else if (m.kick.kind() == VrKick::Kind::Soles)
     {
         if (!VrKick::inReach(m.kick.hip) || !VrKick::inReach(m.kick.foot))
         {
@@ -142,7 +148,7 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
             h.places++;
         }
     }
-    else if (m.kick.flags & VrKick::posed)
+    else if (m.kick.kind() == VrKick::Kind::Posed)
     {
         const auto& hip     = m.kick.hip;
         const auto& foot    = m.kick.foot;
@@ -278,6 +284,28 @@ void selftest_f()
     h.kick.foot  = {0.f, 36.f, 6.f};
     h.kick.hip   = {0.f, 12.f, 0.f};
     check(guard(h, base, upm).places == 0 && h.kick.tracked(), "tracked side kick kept");
+    MoveImpulses queue;
+    queue.add(7);
+    queue.add(113);
+    h.headAngles.y = 72.f;
+    queue.attach(h);
+    const auto strike = h.kick;
+    h.kick.flags      = VrKick::soles;
+    queue.add(0);
+    queue.attach(h);
+    check(queue.take() == 7 && !queue.delivered.pose.tracked(), "earlier impulse cannot consume a strike");
+    check(queue.take() == 113 && queue.delivered.pose.tracked() && queue.delivered.yaw == 72.f &&
+              queue.delivered.pose.foot == strike.foot,
+          "merged sole move preserves queued sweep and facing");
+    check(!queue.take() && !queue.delivered.pose.tracked(), "strike released when consumed");
+    h.kick = strike;
+    for (int j = 0; j < QVR_IMPULSES_MAX; ++j)
+        queue.add(1);
+    queue.add(19);
+    queue.attach(h);
+    queue.keepNewest();
+    check(queue.take() == 19 && queue.delivered.pose.tracked() && !queue.take(),
+          "overflow and respawn preserve newest metadata");
     h.kick.hip.x = 100.f;
     check(guard(h, base, upm).places == 1 && !h.kick.flags, "excessive tracked kick power rejected");
     h.kick.flags  = 0x80 | VrKick::posed;
@@ -288,7 +316,8 @@ void selftest_f()
     h.kick.flags = VrKick::soles;
     h.kick.hip   = {5.f, 4.f, 4.f};
     h.kick.foot  = {6.f, -4.f, 4.f};
-    check(guard(h, base, upm).places == 0 && h.kick.flags == VrKick::soles, "two sole centres kept");
+    check(guard(h, base, upm).places == 0 && h.kick.kind() == VrKick::Kind::Soles && !h.kick.tracked(),
+          "two sole centres kept");
     h.kick.hip.x = 50.f;
     check(guard(h, base, upm).places == 1 && !h.kick.flags, "out of range sole rejected");
     h.kick.flags  = VrKick::soles;

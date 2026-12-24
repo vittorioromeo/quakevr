@@ -749,7 +749,8 @@ void emitRow(Sink& s, const Row& r, int frame, const TakeInfo& info, float u2m)
     raw("raw_o_", r.hands[HAND_OFF].raw, true);
     if (info.category == "foot")
     {
-        const auto& feet = r.feet;
+        static constexpr slimelegs::Capture emptyFeet{};
+        const auto&                         feet = r.feet.empty() ? emptyFeet : r.feet[0];
         s.integer("sl_mode", feet.mode);
         s.integer("sl_seq", feet.sequence);
         s.num("sl_stamp", feet.stamp, 6);
@@ -770,17 +771,31 @@ void emitRow(Sink& s, const Row& r, int frame, const TakeInfo& info, float u2m)
         s.num("sl_power", feet.power, 4);
         for (int i = 0; i < 2; ++i)
         {
-            const za::String prefix = i ? "sl_r_" : "sl_l_";
-            const auto&      l      = feet.legs[i];
-            s.integer((prefix + "armed").cStr(), l.armed);
-            s.num((prefix + "peak").cStr(), l.peak, 5);
-            s.num((prefix + "descent").cStr(), l.descent, 5);
-            s.vec(prefix + "thigh_", true, l.thigh, 5, xyz);
-            s.vec(prefix + "shin_", true, l.shin, 5, xyz);
-            s.vec(prefix + "ankle_", true, l.ankle, 5, xyz);
-            s.vec(prefix + "filtered_", true, l.filtered, 5, xyz);
-            s.vec(prefix + "v_", true, l.velocity, 5, xyz);
-            s.vec(prefix + "toes_", true, l.toes, 5, xyz);
+            const auto& l = feet.legs[i];
+            s.integer(i ? "sl_r_armed" : "sl_l_armed", l.armed);
+            s.num(i ? "sl_r_peak" : "sl_l_peak", l.peak, 5);
+            s.num(i ? "sl_r_descent" : "sl_l_descent", l.descent, 5);
+            for (int axis = 0; axis < 3; ++axis)
+            {
+                static constexpr const char* thigh[2][3] = {{"sl_l_thigh_x", "sl_l_thigh_y", "sl_l_thigh_z"},
+                                                            {"sl_r_thigh_x", "sl_r_thigh_y", "sl_r_thigh_z"}};
+                s.num(thigh[i][axis], l.thigh[axis], 5);
+                static constexpr const char* shin[2][3] = {{"sl_l_shin_x", "sl_l_shin_y", "sl_l_shin_z"},
+                                                           {"sl_r_shin_x", "sl_r_shin_y", "sl_r_shin_z"}};
+                s.num(shin[i][axis], l.shin[axis], 5);
+                static constexpr const char* ankle[2][3] = {{"sl_l_ankle_x", "sl_l_ankle_y", "sl_l_ankle_z"},
+                                                            {"sl_r_ankle_x", "sl_r_ankle_y", "sl_r_ankle_z"}};
+                s.num(ankle[i][axis], l.ankle[axis], 5);
+                static constexpr const char* filtered[2][3] = {{"sl_l_filtered_x", "sl_l_filtered_y", "sl_l_filtered_z"},
+                                                               {"sl_r_filtered_x", "sl_r_filtered_y", "sl_r_filtered_z"}};
+                s.num(filtered[i][axis], l.filtered[axis], 5);
+                static constexpr const char* v[2][3] = {{"sl_l_v_x", "sl_l_v_y", "sl_l_v_z"},
+                                                        {"sl_r_v_x", "sl_r_v_y", "sl_r_v_z"}};
+                s.num(v[i][axis], l.velocity[axis], 5);
+                static constexpr const char* toes[2][3] = {{"sl_l_toes_x", "sl_l_toes_y", "sl_l_toes_z"},
+                                                           {"sl_r_toes_x", "sl_r_toes_y", "sl_r_toes_z"}};
+                s.num(toes[i][axis], l.toes[axis], 5);
+            }
         }
     }
 }
@@ -1529,8 +1544,14 @@ void pollSaves(bool wait)
 // The frame's row, from the hands (world), the runtime's tracking, the weapons and the last sample.
 [[nodiscard]] Row makeRow(const hands::State& s, bool tick, double svDt)
 {
-    Row r;
-    slimelegs::capture(r.feet);
+    Row        r;
+    const bool feet = rec == Rec::Off ? !ZA_STRCMP(chosenCategory().choice.name, "foot") && armedOrRecording()
+                                      : takeLabel == "foot" || takeLabel.rfind("foot_", 0) == 0;
+    if (feet)
+    {
+        r.feet.resize(1);
+        slimelegs::capture(r.feet[0]);
+    }
     r.realtime     = realtime;
     r.dt           = host_rawframetime;
     r.xrTime       = rawTracking.time;

@@ -3978,7 +3978,7 @@ void VR_FlatShove (float xHand, float xBoth)
 void VR_FlatKick ()
 {
 	QCPP_VM ();
-	if (qvr::vr_flat_kick.value == 0.0f) // (vrkick: a headset player's kick too, vr_kick)
+	if (qvr::vr_flat_kick.value == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
 	{
 		return;
 	}
@@ -4001,7 +4001,7 @@ void VR_FlatStomp ()
 	{
 		Con_Printf ("flatstomp: the game's stomp (flat play %g)\n", qc::VR_FlatPlay (G->self));
 	}
-	if (qvr::vr_flat_kick.value == 0.0f) // (vrkick: a headset player's kick too, vr_kick)
+	if (qvr::vr_flat_kick.value == 0.0f && !qvr::flatkick::trackedFlags (G->self.ed ())) // controller and flat kicks
 	{
 		return;
 	}

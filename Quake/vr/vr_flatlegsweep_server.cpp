@@ -1163,7 +1163,7 @@ void gameStart(edict_s* player)
             int first = 0;
             flatkick::pushPhysical(player, s.leg, vr_flat_blow_prop_speed.value * s.leg.power, first);
         }
-        s.trackedSide = (tag & 8) ? 1 : 0;
+        s.trackedSide = (tag & VrKick::sweepLeft) ? 1 : 0;
         s.trackedYaw  = flatkick::blowYaw(player, server::clientMove(player)->headAngles.y);
     }
     s.rest = vr_shove_stamina.value != 0.f ? full - r.stamina : 0.f;
