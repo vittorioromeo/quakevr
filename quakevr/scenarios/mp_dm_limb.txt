@@ -2,7 +2,8 @@
 title Deathmatch: a still bot to kill and take a limb off
 mp dm
 map vrtesthall
-start 0 -288 25 90
+# Keep the axe swing and the bot's respawn clear of the other local players around the hall start.
+start -256 -288 24 90
 god
 give "Axe" main
 give "Shotgun" off
