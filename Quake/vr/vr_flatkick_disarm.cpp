@@ -146,9 +146,9 @@ struct DisarmTest
     float     travel{0.f};
     float     standZ{0.f}; // his origin's height where he stood for the kick
     float     aimConeWas{40.f};
-    // kickmelee3: one weapon each (vr_agrunt_repl_dual, vr_agrunt_dual_chance 0 while it runs): a grunt rolled two (some spawns)
-    // stands and holds them otherwise, so its placing and the foot's body hit missed; restored at the end.
-    float     replDualWas{0.f}, dualChanceWas{0.f};
+    // kickmelee3: one weapon each (disable dual and gun-plus-axe loadouts during the test): a grunt rolled two (some
+    // spawns) stands and holds them otherwise, so its placing and the foot's body hit missed; restored at the end.
+    float     replDualWas{0.f}, dualChanceWas{0.f}, gunAxeWas{0.f};
     float     jumpHoldWas{1.f}; // kicks: vr_flat_kick_jump_hold before the test
     bool      holding{false};
     glm::vec3 hold{0.f}; // a jumping kick's grunt held here till the blow (its weapon at the foot's height)
@@ -372,6 +372,16 @@ void flatkickDisarmPlace(const TestView& input, DisarmTest& t, edict_t* p, edict
     if (spotKick(planned(t)))
     {
         placeSpot(input, t, p, g);
+        return;
+    }
+    if (calibration(t) && jumpRun(t))
+    {
+        // Even a zero-degree aim cone includes a grunt exactly on axis.
+        // Keep it off axis while learning the untargeted jumping path.
+        t.hold    = geom::vec(g->v.origin) + leftOf(input.yaw) * 12.f;
+        t.holding = true;
+        geom::store(t.hold, g->v.origin);
+        SV_LinkEdict(g, false);
         return;
     }
     const Path& path = t.path[jumpRun(t) ? 1 : 0];
@@ -656,6 +666,29 @@ void watched(const TestView& input, DisarmTest& t, edict_t* g)
              jump ? " times vr_flat_kick_jump_push" : ""));
 }
 
+// A gun can turn back onto the torso when the held monster is moved.
+// Check every placement before the kick, including alignment corrections.
+bool replaceCoveredGun(DisarmTest& t)
+{
+    if (!calibration(t) && planned(t).aim == Aim::Weapon && t.aimOut <= minOut && vr_flat_kick_disarm_exact.value != 0.f)
+    {
+        // (Its weapon held wholly on its torso: no part to kick off. Another grunt, its weapon rolled again.)
+        Con_Printf("%s: kick %d: its weapon is held on its torso (out %.2f): another grunt\n", name, t.kick, t.aimOut);
+        if (++t.respawns > respawnsMost)
+        {
+            check(false, va("kick %d: no grunt holding its weapon off its torso in %d spawns", t.kick, respawnsMost));
+            t.stage = Stage::Done;
+            return true;
+        }
+        t.holding  = false;
+        t.turnHeld = false;
+        t.stage    = Stage::Spawn;
+        t.frames   = 0;
+        return true;
+    }
+    return false;
+}
+
 [[nodiscard]] bool step(const TestView& input, DisarmTest& t)
 {
     const progs::ServerVm vm;
@@ -667,6 +700,19 @@ void watched(const TestView& input, DisarmTest& t, edict_t* g)
     t.frames++;
     keepHeld(t);
     const int lastKick = t.planned - 1;
+    // A held gun can oscillate against the player or another prop before
+    // or after placement. Never count that as a kick. Only replace the
+    // fixture before the attempt, within the usual respawn limit.
+    if ((t.stage == Stage::Settle || t.stage == Stage::Placed) && t.frames >= 120 && t.still < stillFrames &&
+        !calibration(t) && planned(t).aim == Aim::Weapon && t.respawns < respawnsMost)
+    {
+        Con_Printf("%s: kick %d: gun did not settle, replacing grunt\n", name, t.kick);
+        ++t.respawns;
+        t.holding = t.turnHeld = false;
+        t.stage                = Stage::Spawn;
+        t.frames               = 0;
+        return false;
+    }
     switch (t.stage)
     {
         case Stage::Spawn:
@@ -699,10 +745,19 @@ void watched(const TestView& input, DisarmTest& t, edict_t* g)
             }
             else if (t.spawned && (t.ent = nearGrunt(p)) > 0)
             {
-                t.stage    = Stage::Settle;
-                t.frames   = 0;
-                t.turnHeld = true; // (facing him as spawned, still: vr_test_spawn_facing)
-                t.holdYaw  = EDICT_NUM(t.ent)->v.angles[YAW];
+                t.stage      = Stage::Settle;
+                t.frames     = 0;
+                t.turnHeld   = true; // (facing him as spawned, still: vr_test_spawn_facing)
+                t.holdYaw    = EDICT_NUM(t.ent)->v.angles[YAW];
+                t.still      = 0;
+                t.lastWeapon = {};
+                if (t.respawns && planned(t).aim == Aim::Weapon)
+                {
+                    // Map seeds may deal the same weapon repeatedly. Try
+                    // other viewing angles to expose it before the strike.
+                    constexpr float angles[] = {-30.f, -60.f, -90.f, 30.f, 60.f, 90.f};
+                    t.holdYaw += angles[(t.respawns - 1) % 6];
+                }
             }
             break;
         case Stage::Settle:
@@ -720,27 +775,8 @@ void watched(const TestView& input, DisarmTest& t, edict_t* g)
                 t.aimOut   = 2.f;
                 t.scan     = 0;
                 flatkickDisarmPlace(input, t, p, g);
-                if (!calibration(t) && planned(t).aim == Aim::Weapon && t.aimOut <= minOut &&
-                    vr_flat_kick_disarm_exact.value != 0.f)
-                {
-                    // (Its weapon held wholly on its torso: no part to kick off. Another grunt, its weapon rolled again.)
-                    Con_Printf("%s: kick %d: its weapon is held on its torso (out %.2f): another grunt\n",
-                               name,
-                               t.kick,
-                               t.aimOut);
-                    if (++t.respawns > respawnsMost)
-                    {
-                        check(false,
-                              va("kick %d: no grunt holding its weapon off its torso in %d spawns", t.kick, respawnsMost));
-                        t.stage = Stage::Done;
-                        break;
-                    }
-                    t.holding  = false;
-                    t.turnHeld = false;
-                    t.stage    = Stage::Spawn;
-                    t.frames   = 0;
+                if (replaceCoveredGun(t))
                     break;
-                }
                 t.placings = 1;
                 t.still    = 0;
                 t.stage    = Stage::Placed;
@@ -786,6 +822,8 @@ void watched(const TestView& input, DisarmTest& t, edict_t* g)
             {
                 // (Placed again from where its drawn gun came to rest: it follows a move late, so a placing reads it short.)
                 flatkickDisarmPlace(input, t, p, EDICT_NUM(t.ent));
+                if (replaceCoveredGun(t))
+                    break;
                 t.placings++;
                 t.still = 0;
                 break;
@@ -945,10 +983,12 @@ void finish()
     }
     Cbuf_AddText(va("-jump\nvr_debug_stamina_hold 0; vr_stamina_set 1; vr_test_spawn_facing 0; vr_flat_kick_aim_cone %g\n",
                     t.aimConeWas));
-    Cbuf_AddText(va("vr_agrunt_repl_dual %g; vr_agrunt_dual_chance %g; vr_flat_kick_jump_hold %g\n",
-                    t.replDualWas,
-                    t.dualChanceWas,
-                    t.jumpHoldWas));
+    Cbuf_AddText(
+        va("vr_agrunt_repl_dual %g; vr_agrunt_dual_chance %g; vr_agrunt_repl_gunaxe %g; vr_flat_kick_jump_hold %g\n",
+           t.replDualWas,
+           t.dualChanceWas,
+           t.gunAxeWas,
+           t.jumpHoldWas));
     t.tally.verdict(name);
     t.on = false;
 }
@@ -961,12 +1001,13 @@ void disarmTest_f()
         return;
     dt.on            = true;
     dt.aimConeWas    = vr_flat_kick_aim_cone.value;
+    dt.gunAxeWas     = vr_agrunt_repl_gunaxe.value;
     dt.replDualWas   = vr_agrunt_repl_dual.value;
     dt.dualChanceWas = vr_agrunt_dual_chance.value;
     dt.jumpHoldWas   = vr_flat_kick_jump_hold.value;
     // (kicks: the jumping kicks with a ground kick's timing, their blow at the full extension where the path learnt is:
     // the held leg's own test is vr_flat_kick_jump_test)
-    Cbuf_AddText("vr_agrunt_repl_dual 0; vr_agrunt_dual_chance 0; vr_flat_kick_jump_hold 0\n");
+    Cbuf_AddText("vr_agrunt_repl_dual 0; vr_agrunt_dual_chance 0; vr_agrunt_repl_gunaxe 0; vr_flat_kick_jump_hold 0\n");
     if (Cmd_Argc() >= 2 && !q_strcasecmp(Cmd_Argv(1), "sweep"))
     {
         dt.sweep = true; // kickdisarm2: the disarm rate over the weapon's offsets off the foot's path

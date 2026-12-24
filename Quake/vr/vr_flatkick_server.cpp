@@ -35,6 +35,7 @@
 #include "vr_decals.hpp"
 #include "vr_flatlegsweep.hpp"
 #include "vr_engine_server.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_hand.hpp"
 #include "vr_geom.hpp"
 #include "vr_progs.hpp"
@@ -1573,7 +1574,7 @@ constexpr float holdPadUp = 4.f;
 
 void resolveFootPath(const edict_t* p, float yaw, float aimZ, const VrKick* kick, glm::vec3& from, glm::vec3& to)
 {
-    if (kick && (kick->flags & VrKick::posed))
+    if (kick && !kick->tracked() && (kick->flags & VrKick::posed))
     {
         const glm::vec3 origin = geom::vec(p->v.origin);
         from                   = origin + kick->hip;
@@ -1765,10 +1766,52 @@ void setGameKicking(bool on, bool jump)
     }
 }
 
+Physical physical(const edict_s* player, bool touch)
+{
+    const VrMove* m = server::clientMove(player);
+    if (!m || !m->kick.tracked() || bool(m->kick.flags & VrKick::active) == touch)
+        return {};
+    const auto& k   = m->kick;
+    const float len = glm::length(k.hip);
+    if (!(len > 0.f && len <= 13.f && k.foot.z >= 0.f && glm::length(k.foot) <= 48.f))
+        return {};
+    Physical leg;
+    leg.active        = true;
+    leg.power         = za::clamp(len / 8.f, 0.f, touch ? 0.35f : 1.55f);
+    leg.dir           = k.hip / len;
+    const float floor = player->v.absmin[2] + 1.f;
+    leg.to            = glm::vec3{player->v.origin[0], player->v.origin[1], floor} + k.foot;
+    leg.from          = leg.to - leg.dir * (touch ? 5.f : 16.f);
+    leg.from.z        = za::max(floor + 1.f, leg.from.z);
+    auto*      pass   = const_cast<edict_t*>(player);
+    const auto wall   = worldtrace::serverLine(geom::vec(player->v.origin), leg.to, pass);
+    if (wall.startsolid || wall.fraction < 1.f)
+        leg.to = geom::vec(wall.endpos);
+    leg.from = geom::vec(worldtrace::serverLine(leg.to, leg.from, pass).endpos);
+    return leg;
+}
+
+// A shoe-sized sphere against actual loose shapes (including dropped guns)
+// and individual ragdoll parts. Only the first object takes the impulse.
+int pushPhysical(const edict_s* player, const Physical& leg, float speed, int& first)
+{
+    first = 0;
+    box3d::PropHit hit;
+    if (!leg.active || speed <= 0.f ||
+        !box3d::castProps(leg.from, leg.to, NUM_FOR_EDICT(const_cast<edict_t*>(player)), hit, 4.f))
+        return 0;
+    first = hit.num;
+    if (!box3d::push(EDICT_NUM(first), hit.point, leg.dir * speed, za::max(0.f, vr_flat_blow_prop_mass.value)))
+        return 0;
+    if (vr_flatplay_debug.value)
+        Con_Printf("flatkick: foot pushed %s at %.1f u/s\n", PR_GetString(EDICT_NUM(first)->v.classname), speed);
+    return 1;
+}
+
 int trackedFlags(const edict_s* player)
 {
     const VrMove* m = server::clientMove(player);
-    if (!m || (m->kick.flags & 7) != VrKick::active || !(m->kick.flags & 0xf0))
+    if (!m || (m->kick.flags & 3) != VrKick::active || !(m->kick.flags & 0xf0))
         return 0;
     return m->kick.flags;
 }

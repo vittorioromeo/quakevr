@@ -870,9 +870,29 @@ Stomp stompAim(const edict_s* player, float yaw, float pitch)
     const float     y = glm::radians(yaw);
     const glm::vec3 fwd{za::cos(y), za::sin(y), 0.f};
     const float     floor = player->v.absmin[2];
-    s.spot     = glm::vec3{player->v.origin[0], player->v.origin[1], floor} + fwd * stompAhead(player, pitch);
+    s.spot         = glm::vec3{player->v.origin[0], player->v.origin[1], floor} + fwd * stompAhead(player, pitch);
+    const auto leg = physical(player);
+    if (leg.active)
+        s.spot = glm::vec3{leg.to.x, leg.to.y, floor};
+    // A fallen limb can extend outside the monster's pickup box. Prefer
+    // the actual shape under the foot before looking for a non-physics body.
+    if (leg.active)
+    {
+        box3d::PropHit hit;
+        if (box3d::castProps(s.spot + glm::vec3{0.f, 0.f, topMost + 6.f}, s.spot, 0, hit, 4.f))
+        {
+            const edict_t* e = EDICT_NUM(hit.num);
+            if (box3d::isBox3DProp(hit.num) || e->v.health <= 0.f || knockdownOf(e) != 0.f)
+            {
+                s.found  = true;
+                s.target = hit.num;
+                s.at     = hit.point;
+                return s;
+            }
+        }
+    }
     s.at       = s.spot;
-    float best = za::clamp(vr_flat_kick_stomp_radius.value, 0.f, 96.f) + 1e-3f;
+    float best = za::clamp(vr_flat_kick_stomp_radius.value, 0.f, leg.active ? 8.f : 96.f) + 1e-3f;
     for (int i = 1; i < qcvm->num_edicts; i++)
     {
         const edict_t* e = EDICT_NUM(i);
