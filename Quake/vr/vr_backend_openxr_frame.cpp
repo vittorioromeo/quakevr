@@ -1216,14 +1216,18 @@ Pose OpenXrBackend::locate(XrSpace space, XrTime time) const
 bool OpenXrBackend::createSwapchains()
 {
     za::U32 viewCount = 0;
-    xrEnumerateViewConfigurationViews(instance, systemId, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 0, &viewCount, nullptr);
+    if (!check(xrEnumerateViewConfigurationViews(instance, systemId, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 0, &viewCount, nullptr),
+               "xrEnumerateViewConfigurationViews"))
+        return false;
     if (viewCount != 2)
     {
         Con_Warning("OpenXR: expected 2 views, got %u\n", viewCount);
         return false;
     }
 
-    xrEnumerateViewConfigurationViews(instance, systemId, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 2, &viewCount, configViews);
+    if (!check(xrEnumerateViewConfigurationViews(instance, systemId, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO, 2, &viewCount, configViews),
+               "xrEnumerateViewConfigurationViews"))
+        return false;
     Con_Printf("OpenXR: recommended %ux%u per eye, largest %ux%u\n",
                configViews[0].recommendedImageRectWidth,
                configViews[0].recommendedImageRectHeight,
@@ -1370,6 +1374,7 @@ bool OpenXrBackend::createEyeSwapchains()
         const za::I64 firstFormat = colorFormat;
         runtimeFaulted            = false;
         colorFormat               = GL_RGBA8;
+        lastCheck                 = XR_SUCCESS;
         if (!createBoth())
         {
             runtimeFaulted = runtimeFaulted || faulted;
