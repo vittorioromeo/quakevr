@@ -31,6 +31,7 @@ void VR_AG_RagProp (game::Ent, game::Ent);
 float VR_AG_TugBegin (game::Ent, game::Ent, float);
 float VR_AG_TugFrame (game::Ent, game::Ent);
 void VR_AG_GrabBy (game::Ent, game::Ent, float);
+float VR_AG_DisarmResist (game::Ent); // (its monster group's Disarm Resistance: 1, the armed ogre's more)
 float VR_AG_DisarmDamage (game::Ent);
 float VR_AG_Striking (game::Ent);
 void VR_AG_Parried (game::Ent, game::Ent);

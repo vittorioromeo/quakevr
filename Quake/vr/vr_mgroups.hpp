@@ -60,6 +60,7 @@ enum class Param : int
     RagGrabRecover,
     RagGrabFree,
     LimbRip, // a limb torn off by a player's hands (vr_foegrab_rip): 0 never, 1 with Quad Damage or Berserk, 2 always
+    Disarm,  // how hard an armed one's weapon is to take, times (the game's VR_AG_DisarmResist: every way of losing it)
     Count
 };
 inline constexpr int paramCount = static_cast<int>(Param::Count);
@@ -74,7 +75,7 @@ enum GroupId : int
 
 // The group of a monster with classname `classname` (Others when it is in none).
 [[nodiscard]] int         groupOfClass(const char* classname);
-[[nodiscard]] int         groupOf(edict_s* m);
+[[nodiscard]] int         groupOf(edict_s* m); // (an armed ogre's: Armed Ogres, whatever its classname)
 [[nodiscard]] const char* label(int g);
 [[nodiscard]] const char* id(int g);
 // Its members' classnames, comma-separated (the menu's help).
@@ -103,7 +104,7 @@ void PF_monstergroupget();
 // full health `full`, and the multiplier a monster of `classname` and that full health gets (its group's times; 1 with
 // Monster Health off, for the scripted bosses and for 20000 health or more: a scripted invulnerability).
 [[nodiscard]] float healthCut(float full);
-[[nodiscard]] float healthMultiplier(const char* classname, float full);
+[[nodiscard]] float healthMultiplier(const char* classname, int group, float full);
 // The menu's examples: line `i` (an example monster's health now), or nullptr past the last.
 [[nodiscard]] const char* healthExampleLine(int i);
 
@@ -120,7 +121,7 @@ struct StruggleProfile
 // profile, struggleBaseOf, unless it is one of the few left out: the centurion, the death knight ghost, the Shub
 // zombie) with the group's Struggle on, strength, speed and arms times the group's (clamped 0..3, 0.2..3, 1..2.5), its
 // full health 0 without Weaker When Hurt. False: it does not struggle.
-[[nodiscard]] bool struggleOfClass(const char* classname, StruggleProfile& out);
+[[nodiscard]] bool struggleOfClass(const char* classname, int group, StruggleProfile& out);
 // Group `g`'s members with a profile, each "name strength/speed/health/arms", comma-separated (its menu page's help).
 [[nodiscard]] const char* struggleProfilesText(int g);
 // A config older than 190: its vr_struggle_classes (retired; the value its line had) into the groups' Struggle settings.

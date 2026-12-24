@@ -226,7 +226,8 @@ constexpr const char* paramKeys[paramCount] =
      "raggrab_balance",
      "raggrab_recover",
      "raggrab_free",
-     "limbrip"};
+     "limbrip",
+     "disarm"};
 
 struct Settings
 {
@@ -396,6 +397,12 @@ void makeMemberText()
         if (g == otherGroup)
         {
             snprintf(out + used, sizeof(descriptions.memberText[g]) - used, "%sany monster in no other group", used ? "; " : "");
+        }
+        else if (g == armedogreGroup)
+        {
+            snprintf(out,
+                     sizeof(descriptions.memberText[g]),
+                     "the ogre as an armed humanoid (Armed Ogres, the toolgun's, monster_vr_ogre)");
         }
         else if (!used)
         {
@@ -581,7 +588,7 @@ void printGroups()
     {
         // (and its struggle as its group sets it: strength, speed, full health, arm drive)
         StruggleProfile s{};
-        if (struggleOfClass(m.classname, s))
+        if (struggleOfClass(m.classname, m.group, s))
         {
             Con_Printf("mgroup class %s -> %s; struggles %g %g %g %g\n",
                        m.classname,
@@ -698,13 +705,13 @@ float healthCut(float full)
     return za::clamp(cut, 0.f, most) / 100.f;
 }
 
-float healthMultiplier(const char* classname, float full)
+float healthMultiplier(const char* classname, int g, float full)
 {
     if (vr_monster_health.value == 0.f || full >= healthScripted || healthExemptClass(classname))
     {
         return 1.f;
     }
-    const float group = za::max(setting(groupOfClass(classname), Param::Health).value, 0.01f);
+    const float group = za::max(setting(g, Param::Health).value, 0.01f);
     return (1.f - healthCut(full)) * group;
 }
 
@@ -715,7 +722,7 @@ const char* healthExampleLine(int i)
         return nullptr;
     }
     const HealthExample& e   = healthExamples[i];
-    const float          m   = healthMultiplier(e.classname, e.health);
+    const float          m   = healthMultiplier(e.classname, groupOfClass(e.classname), e.health);
     const float          now = za::max(1.f, za::round(e.health * m));
     snprintf(descriptions.healthExampleText[i],
              sizeof(descriptions.healthExampleText[i]),
@@ -763,9 +770,8 @@ const StruggleProfile* struggleProfileOrBase(const char* classname, int g)
     return nullptr;
 }
 
-bool struggleOfClass(const char* classname, StruggleProfile& out)
+bool struggleOfClass(const char* classname, int g, StruggleProfile& out)
 {
-    const int              g = groupOfClass(classname);
     const StruggleProfile* p = struggleProfileOrBase(classname, g);
     if (!p || setting(g, Param::Struggle).value == 0.f)
     {

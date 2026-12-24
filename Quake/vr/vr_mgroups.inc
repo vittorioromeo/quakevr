@@ -19,6 +19,9 @@ QVR_MGROUP(hknight, "Death Knights")
 QVR_MGROUP(miniboss, "Mini Bosses")
 QVR_MGROUP(eliteknight, "Elite Knights")
 QVR_MGROUP(ogre, "Ogres")
+// The ogre as an armed humanoid (monster_vr_ogre, vr_agogre: a monster_ogre by classname; vr_mgroups.cpp groupOf): the
+// ogres' settings, but heavier (the author, 2026-12-24: "harder, not impossible, to stagger, disarm, leg sweep").
+QVR_MGROUP(armedogre, "Armed Ogres")
 QVR_MGROUP(zombie, "Zombies")
 QVR_MGROUP(mummy, "Mummies")
 QVR_MGROUP(dog, "Rottweilers")

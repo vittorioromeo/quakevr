@@ -34,6 +34,9 @@
 //               stagger or topple it, raggrab_free: its break-free time times this (vr_foegrab_raggrab_free)
 //   limbrip     a player's hands can tear its arms, legs and head off (vr_foegrab_rip): 0 never, 1 with Quad
 //               Damage or Berserk (and always at Always), 2 always
+//   disarm      how hard an armed one's weapon is to take from it, every way (the game's VR_AG_DisarmResist): a
+//               strike's speed, a throw's momentum and a tug's forces times this, a body blow's damage times its
+//               square, a parry's and a shot's chance divided by it
 
 defaults
 {
@@ -76,6 +79,7 @@ defaults
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group army // Grunts
@@ -119,6 +123,7 @@ group army // Grunts
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "1"
+    disarm "1"
 }
 
 group enforcer // Enforcers
@@ -162,6 +167,7 @@ group enforcer // Enforcers
     raggrab_recover "1.1"
     raggrab_free "1"
     limbrip "1"
+    disarm "1"
 }
 
 group knight // Knights
@@ -205,6 +211,7 @@ group knight // Knights
     raggrab_recover "1.6"
     raggrab_free "0.8"
     limbrip "1"
+    disarm "1"
 }
 
 group hknight // Death Knights
@@ -248,6 +255,7 @@ group hknight // Death Knights
     raggrab_recover "2.2"
     raggrab_free "0.6"
     limbrip "1"
+    disarm "1"
 }
 
 // The rare strong humanoids (the author, 2026-10-23: "you cannot just cheese it by turning it into a ragdoll"): the
@@ -294,6 +302,7 @@ group miniboss // Mini Bosses
     raggrab_recover "3.5"
     raggrab_free "0.4"
     limbrip "0"
+    disarm "1"
 }
 
 group eliteknight // Elite Knights
@@ -337,6 +346,7 @@ group eliteknight // Elite Knights
     raggrab_recover "2.5"
     raggrab_free "0.5"
     limbrip "0"
+    disarm "1"
 }
 
 group ogre // Ogres
@@ -380,6 +390,51 @@ group ogre // Ogres
     raggrab_recover "2.6"
     raggrab_free "0.6"
     limbrip "0"
+    disarm "1"
+}
+
+group armedogre // Armed Ogres (the ogre as an armed humanoid: vr_mgroups.cpp groupOf)
+{
+    skewer "0.4"
+    kdtrig "1"
+    resist "2.5"
+    ledge "1"
+    stairs "1"
+    slope "1"
+    shotgun "1"
+    wounded "1"
+    blow "1"
+    blast "1"
+    thrown "1"
+    tackle "1"
+    shove "0.15"
+    push "1"
+    stagger "1"
+    sweep "0"
+    leggrab "0"
+    lift "0"
+    necksnap "0"
+    manhandle "0"
+    throw "1"
+    hold "-1"
+    poise "1.4"
+    health "1"
+    kdscale "1"
+    downtime "1"
+    getup "1"
+    snapkills "1"
+    struggle "0"
+    struggle_strength "1"
+    struggle_speed "1"
+    struggle_arms "1"
+    struggle_hurt "1"
+    raggrab "1"
+    raggrab_weight "2.6"
+    raggrab_balance "0.95"
+    raggrab_recover "2.6"
+    raggrab_free "0.6"
+    limbrip "0"
+    disarm "1.6"
 }
 
 group zombie // Zombies
@@ -423,6 +478,7 @@ group zombie // Zombies
     raggrab_recover "0.8"
     raggrab_free "1.5"
     limbrip "2"
+    disarm "1"
 }
 
 group mummy // Mummies
@@ -466,6 +522,7 @@ group mummy // Mummies
     raggrab_recover "1.25"
     raggrab_free "1"
     limbrip "2"
+    disarm "1"
 }
 
 group dog // Rottweilers
@@ -509,6 +566,7 @@ group dog // Rottweilers
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group demon // Fiends
@@ -552,6 +610,7 @@ group demon // Fiends
     raggrab_recover "3"
     raggrab_free "0.3"
     limbrip "0"
+    disarm "1"
 }
 
 group shambler // Shamblers
@@ -595,6 +654,7 @@ group shambler // Shamblers
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group gremlin // Gremlins
@@ -638,6 +698,7 @@ group gremlin // Gremlins
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group skullwiz // Skull Wizards
@@ -681,6 +742,7 @@ group skullwiz // Skull Wizards
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group crawler // Spiders and Crawlers
@@ -724,6 +786,7 @@ group crawler // Spiders and Crawlers
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group giant // Giants
@@ -767,6 +830,7 @@ group giant // Giants
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group wizard // Scrags and Gargoyles
@@ -810,6 +874,7 @@ group wizard // Scrags and Gargoyles
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group shalrath // Vores
@@ -853,6 +918,7 @@ group shalrath // Vores
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group tarbaby // Spawns
@@ -896,6 +962,7 @@ group tarbaby // Spawns
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group fish // Fish and Eels
@@ -939,6 +1006,7 @@ group fish // Fish and Eels
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group floater // Wraiths and Floaters
@@ -982,6 +1050,7 @@ group floater // Wraiths and Floaters
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group machine // Machines
@@ -1025,6 +1094,7 @@ group machine // Machines
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group boss // Bosses
@@ -1068,6 +1138,7 @@ group boss // Bosses
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }
 
 group other // Others
@@ -1111,4 +1182,5 @@ group other // Others
     raggrab_recover "1"
     raggrab_free "1"
     limbrip "0"
+    disarm "1"
 }

@@ -15,6 +15,7 @@
 #include "cvars/vr_cvars_misc_m.hpp"
 #include "vr_progs.hpp"
 #include "vr_api_progs.h"
+#include "../game/vr_armedkinds.h"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Round.hpp"
 
@@ -43,11 +44,7 @@ void list_f()
         }
         const char* c     = PR_GetString(e->v.classname);
         const int   group = findGroup(c);
-        Con_Printf("mgroup live %d %s -> %s%s\n",
-                   NUM_FOR_EDICT(e),
-                   c,
-                   id(group >= 0 ? group : static_cast<int>(otherGroup)),
-                   group >= 0 ? "" : " (not in the table)");
+        Con_Printf("mgroup live %d %s -> %s%s\n", NUM_FOR_EDICT(e), c, id(groupOf(e)), group >= 0 ? "" : " (not in the table)");
         ++count;
     });
     Con_Printf("mgroup live: %d monsters\n", count);
@@ -55,7 +52,22 @@ void list_f()
 } // namespace
 int groupOf(edict_t* m)
 {
-    return m ? groupOfClass(PR_GetString(m->v.classname)) : otherGroup;
+    if (!m)
+    {
+        return otherGroup;
+    }
+    const int group = groupOfClass(PR_GetString(m->v.classname));
+    if (group == ogreGroup)
+    {
+        // (An armed ogre is a monster_ogre by classname: its armed row tells it, its weapon lost too.)
+        const progs::FieldOffsets& f = progs::fields();
+        if (f.vr_ag >= 0 && f.vr_ag_kind >= 0 && progs::fieldFloat(m, f.vr_ag) != 0.f &&
+            progs::fieldFloat(m, f.vr_ag_kind) == armed::ogre)
+        {
+            return armedogreGroup;
+        }
+    }
+    return group;
 }
 
 float value(edict_t* m, Param p)
@@ -111,9 +123,9 @@ extern "C" void VR_MonsterHealth_Frame(void)
         }
         const char* classname = PR_GetString(e->v.classname);
         const float full      = e->v.max_health >= e->v.health ? e->v.max_health : e->v.health;
-        const float m         = progs::isTrainingDummy(e) ? 1.f : mgroups::healthMultiplier(classname, full);
-        done                  = m;
-        const float before    = e->v.health;
+        const float m = progs::isTrainingDummy(e) ? 1.f : mgroups::healthMultiplier(classname, mgroups::groupOf(e), full);
+        done               = m;
+        const float before = e->v.health;
         if (m != 1.f)
         {
             e->v.health = za::max(1.f, za::round(e->v.health * m));
@@ -127,7 +139,7 @@ extern "C" void VR_MonsterHealth_Frame(void)
             Con_Printf("mhealth %d %s %s: %g -> %g (full %g, x%.3f)\n",
                        NUM_FOR_EDICT(e),
                        classname,
-                       mgroups::id(mgroups::groupOfClass(classname)),
+                       mgroups::id(mgroups::groupOf(e)),
                        before,
                        e->v.health,
                        e->v.max_health,

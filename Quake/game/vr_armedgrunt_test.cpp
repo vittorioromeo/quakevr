@@ -5330,6 +5330,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGPQ_Frame ();
 		return;
 	}
+	// else if(t == 285) { VR_AGOT_Frame(); } // (ogretough: how often punches, tugs, kicks, shoves and sweeps move an armed ogre: vr_ogretough_test.cpp)
+	if (t == 285.0f)
+	{
+		qc::VR_AGOT_Frame ();
+		return;
+	}
 	// else if(t == 271) { VR_AGDG_Frame(); } // (deathgun: a dying grunt holds its gun through an ordinary death, last shots, then lets go; sudden deaths drop it at once: vr_armedgrunt_deathgun_test.cpp)
 	if (t == 271.0f)
 	{

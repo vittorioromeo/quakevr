@@ -17,7 +17,9 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
+#include "console.h"
 #include "../vr/vr_flatkick.hpp"
+#include "../vr/vr_mgroups.hpp"
 
 namespace
 {
@@ -334,12 +336,29 @@ float VR_AG_HealthShare (Ent g_)
 	return t0 / ternary;
 }
 
+// ogretough (his words 2026-12-24: an armed ogre "should be harder, not impossible, to stagger, disarm, leg sweep etc. Now
+// punching anywhere near its hand/arm disarms it"): how hard its weapon is to take, its monster group's Disarm Resistance
+// (1 every kind's but the armed ogre's: today's numbers, no roll more). Every way of losing it asks this: a blow's or a
+// throw's least speed or momentum and a tug's forces times it, a blow's least damage times its square (a blow's energy), the
+// chances of a parry, of a strike into its raised parry and of a shot divided by it.
+float VR_AG_DisarmResist (Ent g_)
+{
+	return qc::clamp (qvr::mgroups::value (g_.ed (), qvr::mgroups::Param::Disarm), 0.1f, 10.0f);
+}
+
+// Down to the share of its health at which a grab takes its weapon at once (a tough one's lower).
+static bool VR_AG_BadlyHurt (Ent g_)
+{
+	QCPP_VM ();
+	return qc::VR_AG_HealthShare (g_) <=
+	       qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hurt) / qbi::max_ (1.0f, qc::VR_AG_DisarmResist (g_));
+}
+
 // vr_armedgrunt_play.qc:110
 Str VR_AG_Shaky (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Shaky);
-	float t0;
 	int ternary;
 	// if(g.vr_knockdown)
 	if (E (g_)->vr_knockdown != 0.0f)
@@ -360,9 +379,7 @@ Str VR_AG_Shaky (Ent g_)
 		return qstr::stunned_by_a_parry;
 	}
 	// if(VR_AG_HealthShare(g) <= cvar_hget(cvarh_vr_agrunt_tug_hurt))
-	t0 = qc::VR_AG_HealthShare (g_);
-	t0 = t0 <= qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hurt);
-	if (QI (t0))
+	if (VR_AG_BadlyHurt (g_))
 	{
 		// return "badly hurt";
 		return qstr::badly_hurt;
@@ -407,7 +424,7 @@ Str VR_AG_TugEasy (Ent g_, Ent pl)
 	{
 		t2 = qdot (G->v_forward, qbi::normalize (to)) < 0.0f;
 	}
-	if (t0 && t2)
+	if (t0 && t2 && qc::VR_AG_DisarmResist (g_) <= 1.0f) // (a tough one's grip holds though it does not see you: the tug)
 	{
 		// return "taken unawares";
 		return qstr::taken_unawares;
@@ -697,7 +714,7 @@ float VR_AG_TugShare (Ent g_)
 	ease = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hurt_ease)));
 	// return 1 - ease * (1 - min(1, max(0, VR_AG_HealthShare(g))));
 	t0 = 1.0f - qbi::min_ (1.0f, qbi::max_ (0.0f, qc::VR_AG_HealthShare (g_)));
-	return 1.0f - (ease * t0);
+	return (1.0f - (ease * t0)) * qc::VR_AG_DisarmResist (g_);
 }
 
 // vr_armedgrunt_play.qc:283
@@ -1927,9 +1944,7 @@ float VR_AG_TugFrame (Ent g_, Ent p)
 		return G->TRUE_;
 	}
 	// if(VR_AG_HealthShare(g) <= cvar_hget(cvarh_vr_agrunt_tug_hurt))
-	t0 = qc::VR_AG_HealthShare (g_);
-	t0 = t0 <= qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hurt);
-	if (QI (t0))
+	if (VR_AG_BadlyHurt (g_))
 	{
 		// float hh = VR_AG_TugWinHand(g, pl);
 		hh = qc::VR_AG_TugWinHand (g_, Ent (pl));
@@ -1969,6 +1984,8 @@ float VR_AG_DisarmDamage (Ent g_)
 	float need, ternary, t0;
 	// float need = cvar_hget(cvarh_vr_agrunt_disarm_damage);
 	need = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_damage);
+	const float resist = qc::VR_AG_DisarmResist (g_);
+	need = need * (resist * resist);
 	// return VR_AG_Shaky(g) != "" ? need * 0.5 : need;
 	t0 = QCPP_SNE (qc::VR_AG_Shaky (g_), qstr::empty);
 	if (QI (t0))
@@ -2056,7 +2073,7 @@ void VR_AG_Parried (Ent attacker, Ent targ)
 		ternary_77503 = 1.0f;
 	}
 	t0 = QF (t1) * ternary_77503;
-	chance = t0 * qc::VR_Parry_TimingShare ();
+	chance = (t0 * qc::VR_Parry_TimingShare ()) / qc::VR_AG_DisarmResist (attacker);
 	// if(random() < chance)
 	t0 = qbi::random () < chance;
 	if (QI (t0))
@@ -2592,7 +2609,8 @@ float VR_AG_StrikeSpeed (Ent g_, Ent p, Ent pl, float h, float scale)
 	}
 need:
 	// float need = cvar_hget(cvarh_vr_agrunt_disarm_swing) * scale;
-	need = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing) * scale;
+	const float resist = qc::VR_AG_DisarmResist (g_);
+	need = (qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing) * scale) * resist;
 	// float deliberate = cvar_hget(cvarh_vr_agrunt_disarm_deliberate);
 	deliberate = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_deliberate);
 	// A direct limb grab can keep its stagger until the body loses its footing.
@@ -2609,7 +2627,7 @@ need:
 		{
 			ternary_77517 = G->VR_MELEE_RELOAD_DOWN_;
 		}
-		need = qbi::min_ (need, ternary_77517);
+		need = qbi::min_ (need, ternary_77517 * resist);
 	}
 	// if(sp < need)
 	if (sp < need)
@@ -2661,6 +2679,24 @@ need:
 			return 0.0f;
 		}
 		// return max(0.01, sp);
+	}
+	// (ogretough: a tough one's grip may hold against a hard enough strike too, the less the harder: one roll a swing, the
+	// hand knocked back as by a strike that takes it.)
+	if (resist > 1.0f)
+	{
+		const float chance = qbi::min_ (1.0f, (sp / need) / resist);
+		if (qbi::random () >= chance)
+		{
+			if (!foot.on)
+			{
+				qc::VR_AG_StrikeKnock (pl, h);
+			}
+			if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) != 0.0f)
+			{
+				Con_DPrintf ("agrunt: a blow of %.1f m/s on its weapon: its grip held (chance %.2f)\n", sp, chance);
+			}
+			return 0.0f;
+		}
 	}
 	return qbi::max_ (0.00999999978f, sp);
 }
@@ -2931,7 +2967,7 @@ float VR_AG_WeaponStruckQC (Ent g_, Ent p)
 				// e.vr_ag_knock_at = time;
 				Ent (e).set (&qfields::vr_ag_knock_at, G->time);
 				// if(mom >= cvar_hget(cvarh_vr_agrunt_disarm_throw))
-				t0 = mom >= qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_throw);
+				t0 = mom >= (qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_throw) * qc::VR_AG_DisarmResist (g_));
 				if (QI (t0))
 				{
 					// VR_AG_DisarmBy(g, VR_AG_Thrower(e), e.velocity, 120, sprintf("a %s thrown at its weapon, %.1f kg m/s",
@@ -3440,7 +3476,7 @@ Str VR_AG_FallViolent (Ent g_)
 	}
 	// return VR_AG_FallImpact(g, max(0, cvar_hget(cvarh_vr_agrunt_fall_keep_impact)) * VRMetersToUnits());
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact));
-	t0 = t0 * qc::VRMetersToUnits ();
+	t0 = (t0 * qc::VR_AG_DisarmResist (g_)) * qc::VRMetersToUnits ();
 	return qc::VR_AG_FallImpact (g_, t0);
 }
 

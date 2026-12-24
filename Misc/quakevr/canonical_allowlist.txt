@@ -323,6 +323,7 @@ game-test-check Quake/game/vr_ad_upgrades_test.cpp 3  # the test's own
 game-test-check Quake/game/vr_agarmor_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agdrop_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_agposecache_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_ogretough_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_aihear_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ammosync_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_arena_coop_test.cpp 1  # the test's own

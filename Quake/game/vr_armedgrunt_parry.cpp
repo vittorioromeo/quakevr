@@ -631,7 +631,7 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 	}
 	qc::VR_Push (g_, away * -1.0f, 140.0f, 30.0f);
 	// float count = max(0.1, cvar_hget(cvarh_vr_agrunt_parry_count));
-	count = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_count));
+	count = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_count)) * qc::VR_AG_DisarmResist (g_);
 	// float load = max(0, g.vr_agpar_load - (time - g.vr_agpar_load_at) * max(0, cvar_hget(cvarh_vr_agrunt_parry_recover)));
 	t7 = E (g_)->vr_agpar_load;
 	t8 = G->time - E (g_)->vr_agpar_load_at;
@@ -639,6 +639,10 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 	load = qbi::max_ (0.0f, t7 - t8);
 	// load = load + max(0, cvar_hget(cvarh_vr_agrunt_parry_cost));
 	load = load + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_cost));
+	if (qc::VR_AG_DisarmResist (g_) > 1.0f)
+	{
+		load = qbi::min_ (load, count); // (spent by light blows it is no emptier: its strength comes back as soon)
+	}
 	// g.vr_agpar_load_at = time;
 	g_.set (&qfields::vr_agpar_load_at, G->time);
 	// g.vr_agpar_load = load;
@@ -649,7 +653,10 @@ float VR_AGPar_Parried (Ent g_, Ent by, float h, float damage)
 	        .bits ())));
 	// if(load >= count - 0.5 * max(0, cvar_hget(cvarh_vr_agrunt_parry_cost)) - 0.001)
 	t7 = 0.5f * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_parry_cost));
-	if (load >= ((count - t7) - 0.00100000005f))
+	// (ogretough: a tough one's grip outlasts light blows: only one hard enough to disarm it, VR_AG_DisarmDamage, spends the
+	// last of its strength.)
+	const bool gives = qc::VR_AG_DisarmResist (g_) <= 1.0f || damage >= qc::VR_AG_DisarmDamage (g_);
+	if (load >= ((count - t7) - 0.00100000005f) && gives)
 	{
 		// g.vr_agpar_load = 0;
 		g_.set (&qfields::vr_agpar_load, 0.0f);
@@ -1721,7 +1728,8 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 	}
 	else
 	{
-		need = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing));
+		const float resist = qc::VR_AG_DisarmResist (g_);
+		need = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_swing)) * resist;
 		// float precise = near <= cvar_hget(cvarh_vr_agrunt_strike_precise);
 		precise = near_ <= qbi::cvar_hget (G->cvarh_vr_agrunt_strike_precise);
 		// float chance = max(0, cvar_hget(cvarh_vr_agrunt_strike_beat)) *
@@ -1739,7 +1747,7 @@ float VR_AG_BlowOnWeapon (Ent g_, Ent pl, float h, glm::vec3 bodyAt)
 			ternary_77525 = 1.0f;
 		}
 		t0 = QF (t1) * ternary_77525;
-		chance = t0 * qbi::min_ (2.0f, sp / need);
+		chance = (t0 * qbi::min_ (2.0f, sp / need)) / resist;
 		// float roll = random();
 		roll = qbi::random ();
 		// if(roll >= chance)
@@ -1926,7 +1934,7 @@ float VR_AG_ThrowOnWeapon (Ent g_, Ent e, Ent by)
 	}
 	what = bi::sprintf (qstr::a_s_thrown_at_its_s, E (e)->classname.bits (), ternary, mom).id ();
 	// if(mom < cvar_hget(cvarh_vr_agrunt_disarm_throw))
-	t0 = QI (mom < qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_throw));
+	t0 = QI (mom < (qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_throw) * qc::VR_AG_DisarmResist (g_)));
 	if (t0)
 	{
 		// VR_AG_Log(sprintf("strike: kept (%s: under %g)", what, cvar_hget(cvarh_vr_agrunt_disarm_throw)));

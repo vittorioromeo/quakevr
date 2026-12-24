@@ -1334,7 +1334,7 @@ void VR_AGS_ProjRoll (Ent g_, Ent p, Ent e, float kind, glm::vec3 a, glm::vec3 b
 	// float dmg = VR_AGS_ProjDamage(e, kind);
 	dmg = qc::VR_AGS_ProjDamage (e, kind);
 	// float chance = VR_Disarm_ProjChance(dmg, kind, best, 1);
-	chance = qc::VR_Disarm_ProjChance (dmg, kind, best, 1.0f);
+	chance = qc::VR_Disarm_ProjChance (dmg, kind, best, 1.0f / qc::VR_AG_DisarmResist (g_));
 	// float r = random();
 	r = qbi::random ();
 	// vr_ags_rolls = vr_ags_rolls + 1;
@@ -1704,7 +1704,7 @@ float VR_AGS_Frame (Ent g_, Ent p)
 	// vr_ags_quiet = world; // (a roll's outcome below: the throw scan looks for itself)
 	G->vr_ags_quiet = G->world;
 	// float won = VR_Disarm_Roll(p, 1);
-	won = qc::VR_Disarm_Roll (p, 1.0f);
+	won = qc::VR_Disarm_Roll (p, 1.0f / qc::VR_AG_DisarmResist (g_));
 	// float acc = vr_disarm_acc;
 	acc = G->vr_disarm_acc;
 	// float chance = vr_disarm_chance;

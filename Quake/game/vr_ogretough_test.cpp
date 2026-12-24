@@ -1,0 +1,357 @@
+// vr_ogretough_test.cpp -- ogretough (vr_agrunt_test 285), hand-written C++ (his words 2026-12-24: the armed ogres "should be
+// harder, not impossible, to stagger, disarm, leg sweep etc. Now punching anywhere near its hand/arm disarms it, and a kick or
+// shove topples it too easily"). A table: a grunt, the armed ogre with the stock ogres' settings (as it was before) and as it
+// is now, each taken through the same blows many times (their places, speeds and pulls jittered by the test's own seed, the
+// game's rolls its own), counting how often it lost its weapon, staggered, went down. Ends on `agtest: test 285 over`.
+// The punch is W_FistMelee's: the hand's strike on its weapon first (VR_AG_WeaponStruck, as each frame of a swing), then the
+// blow's damage by its speed (VR_Melee_Decide's strength) on the body there.
+// A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
+#include "game_rt.h"
+#include "game_bi.h"
+#include "decls/vr_armedgrunt.h"
+#include "decls/vr_armedgrunt_play.h"
+#include "decls/combat.h"
+#include "decls/vr.h"
+#include "decls/vr_melee.h"
+#include "decls/vr_util.h"
+#include "decls/vr_wpnholster.h"
+#include "decls/weapons.h"
+#include "gview/vr_ogretough_test.h"
+#include "game_fields.h"
+#include "game_ent.h"
+#include "vr_armedkinds.h"
+#include "console.h"
+#include "../vr/vr_mgroups.hpp"
+
+#ifdef QVR_TESTS
+
+	#include <stdio.h>
+
+namespace
+{
+namespace bi = game::bi;
+namespace mg = qvr::mgroups;
+using game::Ent;
+using game::SelfScope;
+using game::Str;
+
+constexpr int kMsgs = 8;
+constexpr int kTries = 40;
+
+enum Column
+{
+	Grunt = 0,
+	OgreBefore, // the armed ogre with the stock ogres' settings
+	OgreNow,
+	Columns
+};
+constexpr const char* kColumns[Columns] = {"grunt", "ogre before", "ogre now"};
+
+enum Blow
+{
+	PunchLight = 0,
+	PunchMedium,
+	PunchHard,
+	PunchRaised,
+	Tug,
+	TugBehind,
+	Blows
+};
+constexpr const char* kBlows[Blows] = {
+    "punch 3.5 m/s at its arm",
+    "punch 5.5 m/s at its arm",
+    "punch 9 m/s at its arm",
+    "4 punches on its raised gun",
+    "tug (300-1100 N, 0.5 s)",
+    "tug, unaware, from behind",
+};
+
+struct Tally
+{
+	int disarmed, staggered, down;
+};
+
+struct OgreTough
+{
+	int column, blow, tries; // where it is
+	int phase; // 0 spawn, 1 wait armed, 2 strike, 3 a tug's pull
+	float since;
+	unsigned seed;
+	Tally tally[Columns][Blows];
+	float kept[mg::paramCount]; // the armed ogres' settings
+	float flagsWas, yankWas, kindWas;
+	int unarmed;
+	char msgs[kMsgs][300];
+	int msg;
+};
+OgreTough ot; // seat-shared: a test's own (the server's one run)
+
+char* Msg ()
+{
+	return ot.msgs[ot.msg++ % kMsgs];
+}
+
+void Check (const char* what, bool ok)
+{
+	qc::VR_AGT_Check (Str (PR_SetEngineString (what)), ok ? 1.0f : 0.0f);
+}
+
+void SetCvar (const char* name, float value)
+{
+	char* const text = Msg ();
+	snprintf (text, sizeof ot.msgs[0], "%g", value);
+	bi::cvar_set (Str (PR_SetEngineString (name)), Str (PR_SetEngineString (text)));
+}
+
+// the test's own draw, 0..1 (the game's random() is left to the game's rolls)
+float Draw ()
+{
+	ot.seed = ot.seed * 1664525u + 1013904223u;
+	return (float)(ot.seed >> 8) / 16777216.0f;
+}
+
+float Between (float lo, float hi)
+{
+	return lo + (hi - lo) * Draw ();
+}
+
+// the armed ogres' settings: the stock ogres' (before), or their own
+void Settings (bool own)
+{
+	for (int p = 0; p < mg::paramCount; p++)
+	{
+		const mg::Param param = static_cast<mg::Param> (p);
+		mg::setting (mg::armedogreGroup, param)
+		    .value = own ? ot.kept[p] : (param == mg::Param::Disarm ? 1.0f : mg::setting (mg::ogreGroup, param).value);
+	}
+}
+
+// the hand's blow `at` going `dir` at `sp` m/s, as the melee's tracking leaves it
+void HandBlow (Ent p, glm::vec3 at, glm::vec3 dir, float sp)
+{
+	QG_VIEW* const G = (QG_VIEW*)qcvm->globals;
+	const Ent b = qc::VR_Blow (p, 1.0f);
+	const float m2u = qc::VRMetersToUnits ();
+	const float need = 3.2f; // (vr_melee_speed's)
+	const float core = qc::clamp (0.5f + 0.5f * (sp - need) / need, 0.5f, 2.25f);
+	b.set (&qfields::mh_thing, 0.0f); // (VR_MTHING_FIST)
+	b.set (&qfields::mh_time, E (p)->vr_ag_knock_at * 0.0f + G->time);
+	b.set (&qfields::mh_fast, sp);
+	b.set (&qfields::mh_fresh, 1.0f);
+	b.set (&qfields::mh_dt, 0.013888889f);
+	b.set (&qfields::mh_lenient, 1.0f);
+	b.set (&qfields::mh_vfar_last, dir * sp);
+	b.set (&qfields::mh_vgrip_last, dir * sp);
+	b.set (&qfields::mh_n, 1.0f);
+	b.set (&qfields::mh_core, core);
+	b.set (&qfields::mh_strength, core * qbi::cvar_hget (G->cvarh_vr_melee_punch_mult));
+	b.set (&qfields::mh_pp_0_, at - dir * (sp * m2u / 72.0f));
+	b.set (&qfields::mh_cp_0_, at);
+	p.set (&qfields::handpos, at);
+	p.set (&qfields::handvel, dir * sp);
+	p.set (&qfields::velocity, glm::vec3 (0.0f));
+	p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | 8)); // (QVR_VRBITS0_MAINHAND_GRABBING: a closed fist)
+	p.set (&qfields::vr_ag_knock_at, 0.0f);
+	p.set (&qfields::weapon, 0.0f);
+}
+
+// one punch at `sp` m/s: at its gun arm (or its gun, `onGun`), a little off as an aimed fist is
+void Punch (Ent p, Ent g_, float sp, bool onGun)
+{
+	QG_VIEW* const G = (QG_VIEW*)qcvm->globals;
+	const Ent w = E (g_)->vr_ag_prop;
+	qc::VR_AGS_HandLine (g_, w);
+	glm::vec3 at = G->vr_ags_hb;
+	if (onGun)
+	{
+		qc::VR_AG_WeaponLine (w);
+		at = G->vr_ag_wa + (G->vr_ag_wb - G->vr_ag_wa) * Between (0.4f, 0.8f);
+	}
+	at += glm::vec3 (Between (-4.0f, 4.0f), Between (-4.0f, 4.0f), Between (-4.0f, 4.0f));
+	const glm::vec3 dir = qbi::normalize (at - (E (p)->origin + glm::vec3 (0.0f, 0.0f, 14.0f)));
+	HandBlow (p, at, dir, sp * Between (0.9f, 1.1f));
+	qc::VR_AG_WeaponStruck (g_, w);
+	if (!E (g_)->vr_ag_prop || E (g_)->vr_knockdown != 0.0f)
+		return;
+	const float damage = qc::VRMeleeDmg (p, 1.0f, qbi::cvar_hget (G->cvarh_vr_dmg_fist));
+	const SelfScope selfScope (p);
+	qc::VR_Hit_Begin (1.0f, 1.0f, at, dir); // (QVR_HITKIND_MELEE, the main hand)
+	qc::T_Damage_VRMelee (g_, p, p, damage);
+	qc::VR_Hit_End ();
+}
+
+// what the try did to it, and what is left of it put away
+void Count (Ent g_)
+{
+	QG_VIEW* const G = (QG_VIEW*)qcvm->globals;
+	Tally& t = ot.tally[ot.column][ot.blow];
+	const bool disarmed = !E (g_)->vr_ag_prop;
+	// (a stagger's balance under half: it goes over, VR_Knockdown_Stagger)
+	const bool down = E (g_)->vr_knockdown != 0.0f && (E (g_)->vr_kd_stagger == 0.0f || E (g_)->vr_kd_balance < 0.5f);
+	const bool staggered = E (g_)->vr_knockdown != 0.0f && !down;
+	t.disarmed += disarmed ? 1 : 0;
+	t.down += down ? 1 : 0;
+	t.staggered += staggered ? 1 : 0;
+	G->vr_ag_tug_test_force = 0.0f;
+	const bool tugged = ot.blow == Tug || ot.blow == TugBehind;
+	ot.tries++;
+	ot.phase = 2;
+	if (disarmed || down || staggered || tugged || E (g_)->vr_knockdown != 0.0f)
+	{
+		qc::VR_AGT_Remove (g_);
+		qc::VR_AGT_ClearWeapons ();
+		G->vr_agt_grunt = G->world;
+		ot.phase = 0;
+	}
+	if (ot.tries >= kTries)
+	{
+		ot.tries = 0;
+		ot.blow++;
+	}
+	if (ot.blow >= Blows)
+	{
+		ot.blow = 0;
+		ot.column++;
+		if (G->vr_agt_grunt)
+			qc::VR_AGT_Remove (G->vr_agt_grunt);
+		G->vr_agt_grunt = G->world;
+		ot.phase = 0;
+	}
+}
+
+int Share (int column, int blow, int Tally::* what)
+{
+	return ot.tally[column][blow].*what * 100 / kTries;
+}
+
+void Finish (Ent p)
+{
+	for (int b = 0; b < Blows; b++)
+	{
+		Con_Printf ("ogretough 285: %-28s", kBlows[b]);
+		for (int c = 0; c < Columns; c++)
+			Con_Printf (" | %s: disarmed %3d%% staggered %3d%% down %3d%%",
+			            kColumns[c],
+			            Share (c, b, &Tally::disarmed),
+			            Share (c, b, &Tally::staggered),
+			            Share (c, b, &Tally::down));
+		Con_Printf ("\n");
+	}
+	constexpr auto lost = &Tally::disarmed;
+	Check ("ogretough: every try stood armed", ot.unarmed == 0);
+	Check ("ogretough: a grunt loses its gun to a medium punch at its arm", Share (Grunt, PunchMedium, lost) >= 50);
+	Check ("ogretough: a light or medium punch never disarms the ogre",
+	       Share (OgreNow, PunchLight, lost) == 0 && Share (OgreNow, PunchMedium, lost) == 0);
+	Check ("ogretough: nor do four on its raised weapon", Share (OgreNow, PunchRaised, lost) <= 5);
+	Check ("ogretough: a hard one can, but not as often as before",
+	       Share (OgreNow, PunchHard, lost) > 0 &&
+	           Share (OgreNow, PunchHard, lost) + 10 <= Share (OgreBefore, PunchHard, lost));
+	Check ("ogretough: its weapon can be tugged away, harder",
+	       Share (OgreNow, Tug, lost) > 0 && Share (OgreNow, Tug, lost) + 15 <= Share (OgreBefore, Tug, lost));
+	Check ("ogretough: grabbed unaware from behind it holds on",
+	       Share (OgreNow, TugBehind, lost) > 0 && Share (OgreNow, TugBehind, lost) < Share (OgreBefore, TugBehind, lost));
+	E (p)->flags = ot.flagsWas;
+	SetCvar ("vr_agrunt_disarm_yank", ot.yankWas);
+	SetCvar ("vr_agrunt_test_kind", ot.kindWas);
+	SetCvar ("vr_agrunt_test", 0.0f);
+	ot = OgreTough {};
+}
+} // namespace
+
+namespace qc
+{
+
+void VR_AGOT_Frame ()
+{
+	float* const qg = qcvm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const Ent p = G->vr_agt_player;
+	const float now = G->time;
+	if (G->vr_agt_step == 0.0f)
+	{
+		ot = OgreTough {};
+		ot.seed = 285u;
+		for (int i = 0; i < mg::paramCount; i++)
+			ot.kept[i] = mg::setting (mg::armedogreGroup, static_cast<mg::Param> (i)).value;
+		ot.flagsWas = E (p)->flags;
+		ot.yankWas = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
+		ot.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		SetCvar ("vr_agrunt_disarm_yank", 0.0f);
+		E (p)->flags = (float)((int)E (p)->flags | 128 | 64); // (FL_GODMODE, FL_NOTARGET)
+		G->vr_agt_step = 1.0f;
+	}
+	if (ot.column >= Columns)
+	{
+		Settings (true);
+		Finish (p);
+		return;
+	}
+	p.set (&qfields::vr_stamina_used, 0.0f);
+	Ent g_ = G->vr_agt_grunt;
+	if (ot.phase == 0)
+	{
+		Settings (ot.column != OgreBefore);
+		SetCvar ("vr_agrunt_test_kind", ot.column == Grunt ? 0.0f : armed::ogre);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (ot.column == Grunt ? 4.0f : armed::grenadeLauncher, 72.0f);
+		ot.since = now;
+		ot.phase = 1;
+		return;
+	}
+	if (ot.phase == 1)
+	{
+		if (E (g_)->vr_ag_prop && now >= ot.since + 0.3f)
+			ot.phase = 2; // (its arms posed and sent)
+		else if (now >= ot.since + 5.0f)
+		{
+			ot.unarmed++;
+			Count (g_);
+		}
+		return;
+	}
+	if (ot.phase == 3)
+	{
+		if (E (g_)->vr_ag_tug_pl == p && now < ot.since + 0.5f)
+			return;
+		Count (g_);
+		return;
+	}
+	// the try: it stands fresh, its enemy you (or unaware), its weapon down or raised
+	g_.set (&qfields::vr_agpar_load, 0.0f);
+	g_.set (&qfields::vr_agpar_last, now - 2.0f);
+	const bool behind = ot.blow == TugBehind;
+	qc::VR_AGST_Hold (g_, behind ? 0.0f : ot.blow == PunchRaised ? 2.0f : 1.0f);
+	const float toYou = bi::vectoyaw (E (p)->origin - E (g_)->origin);
+	E (g_)->angles.y = behind ? toYou + 180.0f : toYou;
+	switch (ot.blow)
+	{
+		case PunchLight:
+			Punch (p, g_, 3.5f, false);
+			break;
+		case PunchMedium:
+			Punch (p, g_, 5.5f, false);
+			break;
+		case PunchHard:
+			Punch (p, g_, 9.0f, false);
+			break;
+		case PunchRaised:
+			g_.set (&qfields::vr_agpar_load, 0.0f);
+			for (int i = 0; i < 4 && E (g_)->vr_ag_prop && E (g_)->vr_knockdown == 0.0f; i++)
+			{
+				g_.set (&qfields::vr_agpar_last, now - 2.0f); // (each its own blow, not the last one's again)
+				Punch (p, g_, 5.5f, true);
+			}
+			break;
+		default:
+			g_.set (&qfields::vr_ag_tug_cool, 0.0f);
+			G->vr_ag_tug_test_force = Between (300.0f, 1100.0f);
+			qc::VR_AG_GrabBy (g_, p, 1.0f);
+			ot.since = now;
+			ot.phase = 3;
+			return;
+	}
+	Count (g_);
+}
+
+} // namespace qc
+
+#endif

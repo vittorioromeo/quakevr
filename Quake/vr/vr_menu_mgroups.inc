@@ -12,7 +12,8 @@ enum MgroupKind
     MgroupHold,
     MgroupPoise,
     MgroupHealth,
-    MgroupRip
+    MgroupRip,
+    MgroupTough
 };
 
 struct MgroupParamRow
@@ -133,6 +134,11 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
      "Whether your hands can tear its arms, legs and head off (Holding Enemies > Tear Limbs Off): never, only while "
      "you have Quad Damage or Berserk, or always. Zombies and mummies always; grunts, enforcers, knights and death "
      "knights with a powerup."},
+    {"Disarm Resistance",
+     MgroupTough,
+     "How hard an armed one's weapon is to take from it, every way: a strike on its weapon or hand must be this many "
+     "times as fast (a body blow there as hard as this times itself), a tug's pull this many times as strong, a throw this "
+     "many times as heavy; a parry's or a shot's chance divided by it. 1: the usual."},
 };
 
 [[nodiscard]] Item mgroupItem(int g, mgroups::Param p, const char* label)
@@ -167,6 +173,8 @@ constexpr MgroupParamRow mgroupParamRows[mgroups::paramCount] = {
             i.negativeStart = 0.f;
             return i.help(r.help);
         }
+        case MgroupTough:
+            return slider(label, c, 0.5f, 3.f, 0.05f, "%.2fx").extend(0.1f, 10.f).help(r.help);
         case MgroupHealth:
             return slider(label, c, 0.25f, 2.f, 0.05f, "%.2fx").extend(0.05f, 10.f).help(r.help);
     }
@@ -204,6 +212,10 @@ template <int G>
         if (p == static_cast<int>(mgroups::Param::RagGrab))
         {
             items.pushBack(header("Limb Grab"));
+        }
+        if (p == static_cast<int>(mgroups::Param::Disarm))
+        {
+            items.pushBack(header("Disarming"));
         }
         items.pushBack(mgroupItem(G, static_cast<mgroups::Param>(p), mgroupParamRows[p].label));
     }

@@ -268,7 +268,7 @@ void livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in)
     // Its class's struggle as its monster group sets it (Combat > Monster Groups: Struggle).
     mgroups::StruggleProfile sc{};
     const char*              classname = PR_GetString(ent->v.classname);
-    const bool               humanoid  = mgroups::struggleOfClass(classname, sc);
+    const bool               humanoid  = mgroups::struggleOfClass(classname, mgroups::groupOf(ent), sc);
     // These rigs can be held by a limb but have no humanoid struggle profile.
     const bool other = !ZA_STRCMP(classname, "monster_ogre") || !ZA_STRCMP(classname, "monster_demon1") ||
                        !ZA_STRCMP(classname, "monster_dog");

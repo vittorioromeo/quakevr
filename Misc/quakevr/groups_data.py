@@ -35,7 +35,7 @@ KEYS = ["kdtrig", "resist", "ledge", "stairs", "slope", "shotgun", "wounded", "b
         "shove", "push", "stagger", "sweep", "leggrab", "lift", "necksnap", "manhandle", "throw", "hold", "poise",
         "health", "kdscale", "downtime", "getup", "snapkills", "struggle", "struggle_strength", "struggle_speed",
         "struggle_arms", "struggle_hurt", "skewer", "raggrab", "raggrab_weight", "raggrab_balance",
-        "raggrab_recover", "raggrab_free", "limbrip"]
+        "raggrab_recover", "raggrab_free", "limbrip", "disarm"]
 
 # A key's value for a group whose block leaves it out (groups.txt's defaults block, as convert writes it).
 DEFAULTS = {k: "1" for k in KEYS}
@@ -66,6 +66,7 @@ KEY_HELP = {
                 "weaker as they are hurt (struggle_hurt 1)",
     "limbrip": "a player's hands can tear its arms, legs and head off (vr_foegrab_rip): 0 never, 1 with Quad Damage "
                "or Berserk, 2 always",
+    "disarm": "how hard an armed one's weapon is to take, every way, times this (VR_AG_DisarmResist)",
 }
 
 VALUE_RE = re.compile(r'^(\s*)(\w+)\s+"([^"]*)"(\s*//.*)?$')
