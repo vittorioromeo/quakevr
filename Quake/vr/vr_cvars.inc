@@ -2161,7 +2161,7 @@ QVR_CVAR(vr_bodytrack_slime_maxspeed, "4", CVAR_ARCHIVE) // speed for maximum ki
 QVR_CVAR(vr_bodytrack_slime_speed, "1.4", CVAR_ARCHIVE) // minimum estimated foot speed in metres per second
 QVR_CVAR(vr_bodytrack_slime_stretch, "0.10", CVAR_ARCHIVE) // extra horizontal reach at full leg extension
 QVR_CVAR(vr_bodytrack_slime_range, "0.27", CVAR_ARCHIVE) // minimum reach from rest in metres
-QVR_CVAR(vr_bodytrack_slime_debug, "0", CVAR_ARCHIVE) // log recognized kicks
+QVR_CVAR(vr_bodytrack_slime_debug, "0", CVAR_NONE) // log recognized kicks
 QVR_CVAR(vr_bodytrack, "1", CVAR_ARCHIVE)             // the runtime's tracked body blended into the guessed one where the headset offers it (0: off, the guesses alone)
 QVR_CVAR(vr_bodytrack_arms, "1", CVAR_ARCHIVE)        // the arms' share: the elbows swing to the tracked ones' side (the hands stay on the controllers) (0 .. 1)
 QVR_CVAR(vr_bodytrack_arm_fit, "0.25", CVAR_ARCHIVE)     // with it, how far the elbow goes onto the tracked elbow itself, not only to its side: the shoulder turned towards the tracked one, the arm's bones lengthened or shortened to put the elbow there (0: the swivel only, as before; 0 .. 1)

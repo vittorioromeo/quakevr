@@ -213,10 +213,27 @@ struct VrKick
         const float xy = point.x * point.x + point.y * point.y;
         return point.z >= 0.f && xy <= 48.f * 48.f && xy / (1.25f * 1.25f) + point.z * point.z <= 48.f * 48.f;
     }
-    static constexpr za::U8 soles = 0x94;
-    bool                    tracked() const
+    static constexpr za::U8 soles     = 0x94;
+    static constexpr za::U8 sweepLeft = 8;
+    enum class Kind
     {
-        return (flags & posed) && (flags & 0xf0);
+        None,
+        Posed,
+        Strike,
+        Soles,
+        Invalid
+    };
+    Kind kind() const
+    {
+        if (flags == soles)
+            return Kind::Soles;
+        if (flags & 0xf0)
+            return (flags & (posed | active | jump)) == (posed | active) ? Kind::Strike : Kind::Invalid;
+        return flags & posed ? Kind::Posed : Kind::None;
+    }
+    bool tracked() const
+    {
+        return kind() == Kind::Strike;
     }
     za::U8    flags{};
     glm::vec3 hip{0.f}, foot{0.f};

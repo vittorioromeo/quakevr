@@ -1574,7 +1574,7 @@ constexpr float holdPadUp = 4.f;
 
 void resolveFootPath(const edict_t* p, float yaw, float aimZ, const VrKick* kick, glm::vec3& from, glm::vec3& to)
 {
-    if (kick && !kick->tracked() && (kick->flags & VrKick::posed))
+    if (kick && kick->kind() == VrKick::Kind::Posed)
     {
         const glm::vec3 origin = geom::vec(p->v.origin);
         from                   = origin + kick->hip;
@@ -1768,10 +1768,10 @@ void setGameKicking(bool on, bool jump)
 
 Physical physical(const edict_s* player)
 {
-    const VrMove* m = server::clientMove(player);
-    if (!m || !m->kick.tracked() || !(m->kick.flags & VrKick::active))
+    const auto* pose = server::impulseKick(player);
+    if (!pose)
         return {};
-    const auto& k   = m->kick;
+    const auto& k   = *pose;
     const float len = glm::length(k.hip);
     if (!(len > 0.f && len <= 13.f && VrKick::inReach(k.foot)))
         return {};
@@ -1810,19 +1810,20 @@ int pushPhysical(const edict_s* player, const Physical& leg, float speed, int& f
 
 int trackedFlags(const edict_s* player)
 {
-    const VrMove* m = server::clientMove(player);
-    if (!m || (m->kick.flags & 3) != VrKick::active || !(m->kick.flags & 0xf0))
-        return 0;
-    return m->kick.flags;
+    const auto* pose = server::impulseKick(player);
+    return pose ? pose->flags : 0;
 }
 float blowYaw(const edict_s* player, float viewYaw)
 {
-    const int sector = trackedFlags(player) >> 4;
+    const auto* pose   = server::impulseKick(player, &viewYaw);
+    const int   sector = pose ? pose->flags >> 4 : 0;
     return sector ? viewYaw + float(sector - 8) * 15.f : viewYaw;
 }
 
 bool jumpKick(const edict_s* player)
 {
+    if (server::impulseKick(player))
+        return false;
     if (const VrMove* m = server::clientMove(player); m && (m->kick.flags & VrKick::active))
         return (m->kick.flags & VrKick::jump) != 0;
     return player && !(static_cast<int>(player->v.flags) & FL_ONGROUND);

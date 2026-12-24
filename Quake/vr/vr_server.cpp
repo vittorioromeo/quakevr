@@ -65,7 +65,7 @@
 #include "common.h"
 #include "mathlib.h"
 #include "protocol.h"
-#include "vr_impulsequeue.h"
+#include "vr_move_impulses.hpp"
 #include "net.h"
 #include "cmd.h"
 #include "pr_comp.h"
@@ -155,8 +155,8 @@ struct ClientBits
     int received{0};
     int moves{0};  // moves read since the server's last frame (VR_MoveMerges): after the first, their bits are ORed
     int merged{0}; // moves merged since he connected (server::mergedMoves)
-    qvr_impulsequeue_t impulses{};     // his impulses not given to the game code yet (VR_GiveImpulse)
-    int                impulsesRun{0}; // ... and those given since he connected (server::impulsesRun)
+    MoveImpulses impulses{};
+    int          impulsesRun{0}; // ... and those given since he connected (server::impulsesRun)
 };
 
 seat::PerConnection<ClientBits, seat::Replication::Authoritative> clientBits{"clientBits"};
@@ -2531,7 +2531,8 @@ extern "C" int VR_MoveMerges(client_t* client)
 
 extern "C" void VR_QueueImpulse(client_t* client, int impulse)
 {
-    QVR_ImpulseAdd(&clientBits.get(static_cast<int>(client - svs.clients)).impulses, impulse);
+    auto& bits = clientBits.get(static_cast<int>(client - svs.clients));
+    bits.impulses.add(impulse);
 }
 
 extern "C" void VR_GiveImpulse(client_t* client)
@@ -2541,14 +2542,14 @@ extern "C" void VR_GiveImpulse(client_t* client)
     if (v.health <= 0.f && bits.impulses.count > 0)
     {
         // (dead, the game code takes none: the newest alone waits for his return, as when .impulse was all there was)
-        QVR_ImpulseKeepNewest(&bits.impulses);
+        bits.impulses.keepNewest();
         v.impulse = 0.f;
     }
     if (v.impulse != 0.f)
     {
         return; // (not taken yet: the world stands, or a mod's code that waits for the weapon to be ready)
     }
-    if (const int impulse = QVR_ImpulseTake(&bits.impulses))
+    if (const int impulse = bits.impulses.take())
     {
         v.impulse = static_cast<float>(impulse);
         bits.impulsesRun++;
@@ -2557,7 +2558,8 @@ extern "C" void VR_GiveImpulse(client_t* client)
 
 extern "C" void VR_ClearImpulses(client_t* client)
 {
-    QVR_ImpulseClear(&clientBits.get(static_cast<int>(client - svs.clients)).impulses);
+    auto& bits    = clientBits.get(static_cast<int>(client - svs.clients));
+    bits.impulses = {};
 }
 
 // SV_ConnectClient into a loaded game (after VR_ClientReset): the grips and buttons held when the game was saved (its
@@ -2718,6 +2720,7 @@ void applyVrMove(client_t* client, const VrMove& sent)
         if (static_cast<int>(ent->v.flags) & FL_ONGROUND)
             bounded.kick.flags &= ~VrKick::jump;
     }
+    clientBits.get(clientNum).impulses.attach(bounded);
     const VrMove& move = bounded;
     // A teleport asked in an earlier move of this server frame is kept with its spot: VR_ClientTeleport reads the
     // stored move once a frame, and a later move of the same frame without the bit overwrote it (the teleport lost: two
@@ -4091,6 +4094,19 @@ float remoteHeadHeight(int slot)
 {
     const auto& m = clientMoves.get(slot);
     return m.valid ? m.remoteHeight : -1.f;
+}
+
+const VrKick* impulseKick(const edict_t* player, float* yaw)
+{
+    const int slot = progs::clientSlot(player);
+    if (slot < 0 || slot >= MAX_SCOREBOARD)
+        return nullptr;
+    const auto& strike = clientBits.get(slot).impulses.delivered;
+    if (!strike.pose.tracked())
+        return nullptr;
+    if (yaw)
+        *yaw = strike.yaw;
+    return &strike.pose;
 }
 
 const VrMove* clientMove(const edict_t* player)

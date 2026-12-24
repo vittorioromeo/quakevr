@@ -10,7 +10,8 @@
 namespace qvr
 {
 struct VrMove;
-}
+struct VrKick;
+} // namespace qvr
 namespace qvr::view
 {
 struct HeldPlace;
@@ -31,6 +32,8 @@ void onSpawnServerAfterLoad();
 // room-scale moves), or nullptr for a client that sent none. Whatever the progs: the engine's own
 // VR physics work from these, not from QC fields.
 [[nodiscard]] const VrMove* clientMove(const struct edict_s* player);
+// Tracked strike paired with the impulse currently delivered to the game.
+[[nodiscard]] const VrKick* impulseKick(const struct edict_s* player, float* yaw = nullptr);
 // Tracking metres above the remote player's floor, or -1 without a remote tracking sample.
 [[nodiscard]] float remoteHeadHeight(int slot);
 // Holster `slot` (body::Holster's order) of the client `player` as his client drew it, carried with his entity since

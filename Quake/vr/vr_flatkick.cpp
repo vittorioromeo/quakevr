@@ -741,6 +741,10 @@ void sendBlow(Kick& k, float t)
 
 } // namespace
 
+extern "C" int VR_PendingFootImpulse()
+{
+    return vr_bodytrack_slime.value > 0.f && vrActive() ? slimelegs::pendingImpulse() : 0;
+}
 VrKick sampleKick(int seat)
 {
     if (seat == 0 && vr_bodytrack_slime.value > 0.f && vrActive())
@@ -870,13 +874,13 @@ void frame(bool on)
     {
         const auto& hs          = hands::current();
         const bool  interactive = on && hs.valid && !k.running && key_dest == key_game && !clientState.paused &&
-                                  clientState.stats[STAT_HEALTH] > 0 && vr_flat_kick.value != 0.f &&
-                                  vr_bodytrack_slime_kicks.value != 0.f;
-        const bool  allowed     = interactive && vr_gametime >= k.ready && !flatplay::blowBlocked(true);
+                                  clientState.stats[STAT_HEALTH] > 0;
+        const bool  allowed     = interactive && vr_bodytrack_slime_kicks.value != 0.f && vr_gametime >= k.ready &&
+                                  !flatplay::blowBlocked(true);
         const int hit = slimelegs::frame(interactive, allowed, hs.headAngles.y, hs.turnYaw, hs.standingHeight - hs.headHeight);
         if (hit)
         {
-            Cbuf_InsertText(va("impulse %d\n", hit));
+            // CL_SendMove takes the pending impulse and its pose together.
             const float cooldown = hit == 113 ? vr_flat_legsweep_cooldown.value : vr_flat_kick_cooldown.value;
             k.ready              = vr_gametime + za::clamp(cooldown, 0.35f, 5.f);
         }

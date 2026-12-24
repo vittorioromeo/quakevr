@@ -135,9 +135,9 @@ struct Row
     float     crouch{0.f};
     float     playYaw{0.f}; // the play space's turn (degrees)
 
-    slimelegs::Capture feet{};
-    Pose               rawHead;
-    HandRow            hands[HAND_COUNT];
+    za::Vector<slimelegs::Capture> feet; // empty except for a tracked foot take
+    Pose                           rawHead;
+    HandRow                        hands[HAND_COUNT];
 
     // The server's latest sample when the row was made (none before the first, nor while nothing wanted them), a
     // copy: a row owns everything it holds, so a take's rows can be written on another thread with nothing shared.
