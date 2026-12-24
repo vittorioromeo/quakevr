@@ -1,0 +1,12 @@
+# ogre_special: the add-ons' ogres as armed ogres (ogrespecial; docs/vr-port/ARMED_MONSTERS.md, "The add-ons' ogres")
+title The hammer, mace and cleaver ogres armed
+campaign ad
+map vrtesthall
+cvar vr_agogre 1
+start 0 -288 25 270
+god
+notarget
+spawn monster_hogreham 170 85
+spawn monster_hogremac 170 0
+spawn monster_hogre 170 -85 0 -120
+hint Arcane Dimensions' special ogres with Armed Ogres on: the hammer ogre on your left, the mace ogre, the cleaver ogre with an axe on your right. Notarget is on: type notarget to fight them.

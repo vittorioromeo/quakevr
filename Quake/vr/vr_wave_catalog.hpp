@@ -3,7 +3,7 @@ namespace qvr::wavecatalog
 {
 constexpr int maxKinds  = 24;
 constexpr int maxInfect = 16;
-constexpr int armedRows = 4;   // (QC VR_AM_COUNT)
+constexpr int armedRows = 7;   // (QC VR_AM_COUNT; 6 the ogre)
 constexpr int codeTop   = 128; // the "weapon" keys asked: 1..127 (QC VR_AG_Decode's codes)
 
 // The game's lists: asked of QC once a map. The weapons by each armed row, all of them whatever vr_agknight and

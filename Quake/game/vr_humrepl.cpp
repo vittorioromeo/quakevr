@@ -2,12 +2,15 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "vr_armedkinds.h"
+#include "vr_ogrevariants.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
 #include "gview/vr_humrepl.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/cvars/vr_cvars_misc_a.hpp"
 
 namespace
 {
@@ -48,7 +51,38 @@ constexpr game::StrImm monster_pyro {57092}; // "monster_pyro"
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
+
+// The add-ons' ogres (vr_ogrevariants.h).
+constexpr int hammerCode = 115; // (VR_AG_CODE_ADMELEE + VR_ADMELEE_HAMMER, + VR_ADMELEE_MACE)
+constexpr int maceCode = 116;
+// clang-format off
+constexpr armed::OgreVariant ogres[] = {
+    {armed::ogreCleaver,  "monster_hogre",         WID_AXE,           0,                    true,  200.0f, 2.0f, " was blown up by an Ogre Hunter\n"},
+    {armed::ogreHammer,   "monster_hogreham",      hammerCode,        0,                    false, 300.0f, 4.0f, " was pulverized by a Hammer Ogre\n"},
+    {armed::ogreMace,     "monster_hogremac",      maceCode,          0,                    false, 200.0f, 2.0f, " was smashed by a Mace Ogre\n"},
+    {armed::ogreFlak,     "monster_ogre_flak",     WID_SUPER_NAILGUN, 0,                    false, 200.0f, 2.0f, ""},
+    {armed::ogreAd,       "monster_ogre",          WID_CHAINSAW,      WID_GRENADE_LAUNCHER, false, 200.0f, 2.0f, ""},
+    {armed::ogreMarksman, "monster_ogre_marksman", WID_CHAINSAW,      WID_GRENADE_LAUNCHER, false, 0.0f,   2.0f, ""},
+    {armed::ogreRocket,   "monster_ogre_rocket",   WID_CHAINSAW,      WID_ROCKET_LAUNCHER,  false, 0.0f,   2.0f, ""}, // (its line: .vr_mg3_mon's)
+    {armed::ogreBoss,     "monster_ogre",          WID_CHAINSAW,      WID_GRENADE_LAUNCHER, false, 0.0f,   2.0f, ""},
+};
+// clang-format on
+constexpr int adToughFlag = 4; // AD's ogres' spawnflag: the green or metal skin (not the armed ogre's), more health
+constexpr float adToughHealth = 50.0f;
+constexpr int triggerSpawnFlags = 49152; // SPAWNFLAG_TRIGGER_SPAWN, SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE
 } // namespace
+
+const armed::OgreVariant* armed::ogreVariant (float v)
+{
+	for (const OgreVariant& o : ogres)
+	{
+		if (o.variant == v)
+		{
+			return &o;
+		}
+	}
+	return nullptr;
+}
 
 namespace qc
 {
@@ -59,6 +93,10 @@ float VR_HUM_Row (float v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Row);
 	float ternary;
+	if (armed::ogreVariant (v))
+	{
+		return armed::ogre;
+	}
 	// if(v == VR_HUM_V_CROSSBOW) { return VR_AM_DCROSSBOW; } // (adknights: in its own look; without AD's data the knight)
 	if (v == G->FL_CLIENT_)
 	{
@@ -84,6 +122,10 @@ float VR_HUM_Weapon (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Weapon);
+	if (const armed::OgreVariant* const o = armed::ogreVariant (v))
+	{
+		return static_cast<float> (o->code);
+	}
 	// if(v == VR_HUM_V_ROCKET)     { return WID_ADROCKET; }
 	if (v == G->TRUE_)
 	{
@@ -133,6 +175,10 @@ float VR_HUM_Health (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_Health);
+	if (const armed::OgreVariant* const o = armed::ogreVariant (v))
+	{
+		return o->health;
+	}
 	// if(v == VR_HUM_V_ROCKET)     { return 45; }
 	if (v == G->TRUE_)
 	{
@@ -172,6 +218,10 @@ game::Str VR_HUM_ClassName (float v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUM_ClassName);
+	if (const armed::OgreVariant* const o = armed::ogreVariant (v))
+	{
+		return game::Str::engine (o->classname);
+	}
 	// if(v == VR_HUM_V_ROCKET)     { return "monster_army_rocket"; }
 	if (v == G->TRUE_)
 	{
@@ -223,6 +273,10 @@ float VR_HUM_On (float v)
 	const FnFrame frame (fnum::VR_HUM_On);
 	float t1 = F (87669); // (read before written on a path: the VM's slot)
 	float t0;
+	if (armed::ogreVariant (v))
+	{
+		return qvr::vr_agogre.value != 0.0f && qc::VR_AGR_InScope () != 0.0f ? 1.0f : 0.0f;
+	}
 	// if(!cvar_hget(cvarh_vr_agrunt_repl_variants) || !cvar_hget(cvarh_vr_agrunt_repl) || !VR_AGR_InScope())
 	t0 = !qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants);
 	if (!QI (t0))
@@ -262,10 +316,11 @@ float VR_HUM_Replace (float v)
 	const FnFrame frame (fnum::VR_HUM_Replace);
 	float kind, hp, ternary, ternary_77503, t0, t1;
 	int me;
+	const armed::OgreVariant* const ogre = armed::ogreVariant (v);
 	// if(vr_am_spawning || vr_agr_hold > 0 || self.vr_mg3_infected || v < 1 || v >= VR_HUM_V_COUNT || !VR_HUM_On(v))
 	t0 = (G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || E (G->self)->vr_mg3_infected;
 	t0 = t0 || (v < 1.0f);
-	t1 = v >= G->MOVETYPE_BOUNCE_;
+	t1 = v >= G->MOVETYPE_BOUNCE_ && !ogre;
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
@@ -275,6 +330,10 @@ float VR_HUM_Replace (float v)
 	{
 		// return FALSE;
 		return 0.0f;
+	}
+	if (ogre && !qc::VR_OtherFlags () && (static_cast<int> (E (G->self)->spawnflags) & triggerSpawnFlags) != 0)
+	{
+		return 0.0f; // (a trigger's copies: their maker keeps its own spawn, as VR_AKN_Replace's)
 	}
 	// float kind = VR_HUM_Row(v);
 	kind = qc::VR_HUM_Row (v);
@@ -288,6 +347,15 @@ float VR_HUM_Replace (float v)
 		ternary = qc::VR_HUM_Health (v);
 	}
 	hp = ternary;
+	if (ogre)
+	{
+		// (AD's sturdier ones, whatever their health; id's family's: their own spawn's)
+		hp = ogre->health <= 0.0f ? 0.0f
+		     : (static_cast<int> (E (G->self)->spawnflags) & adToughFlag) != 0
+		         ? hp + adToughHealth
+		         : hp;
+		game::self ().set (&qfields::ad_deathstring, game::Str::engine (ogre->death));
+	}
 	// VR_AM_Row(kind);
 	qc::VR_AM_Row (kind);
 	// self.classname = vr_am_classname; // (its row's monster from now on: monster_army, monster_enforcer, monster_knight)
@@ -312,11 +380,12 @@ float VR_HUM_Replace (float v)
 	}
 	game::self ().set (&qfields::weaponflags, ternary_77503);
 	// self.weapon2 = 0;
-	game::self ().set (&qfields::weapon2, 0.0f);
+	game::self ().set (&qfields::weapon2, ogre ? static_cast<float> (ogre->code2) : 0.0f);
 	// self.weaponflags2 = 0;
 	game::self ().set (&qfields::weaponflags2, 0.0f);
 	// (the loadout rules: AD's two knights are kinds of their own, any other variant keeps its own gun)
-	if (!mapArmed && (kind == qk::VR_AM_DGUARD || kind == qk::VR_AM_DCROSSBOW))
+	// (... but an ogre whose left hand its own weapon leaves empty: that hand only)
+	if (ogre ? ogre->rollsLeft : !mapArmed && (kind == qk::VR_AM_DGUARD || kind == qk::VR_AM_DCROSSBOW))
 	{
 		(void)qc::VR_AGR_RollRules (G->self, kind);
 	}
@@ -327,10 +396,17 @@ float VR_HUM_Replace (float v)
 	// if(me.vr_ag)
 	if (E (me)->vr_ag != 0.0f)
 	{
+		if (ogre)
+		{
+			qc::VR_AM_OgreOwn (Ent (me)); // (its grenade launcher is id's ogre's)
+		}
 		// me.health = hp;
-		Ent (me).set (&qfields::health, hp);
+		if (hp > 0.0f)
+		{
+			Ent (me).set (&qfields::health, hp);
+		}
 		// if(me.max_health > 0)
-		if (E (me)->max_health > 0.0f)
+		if (hp > 0.0f && E (me)->max_health > 0.0f)
 		{
 			// me.max_health = hp;
 			Ent (me).set (&qfields::max_health, hp);

@@ -191,7 +191,7 @@ knight's chainmail row 12; the blue and poison skins' own rows; faces and bare f
 
 Row 6 (`armed::ogre`, `monster_vr_ogre`, `VR_AM_OgreRow`): an ogre to the game (`monster_ogre`: its health, sounds, AI,
 pains and deaths) whose weapons are in its hands. A map's ogres are id's: `vr_agogre` (0; Gameplay > Enemies, "Armed
-Ogres"; no preset, Run Setup choice, arena or mutator sets it) arms every ogre a map spawns: most with its own two, the
+Ogres"; no preset, Run Setup choice or mutator sets it, and the Survival Arena's are armed without it: ARENA_DIRECTOR.md, "The ogres' weapons") arms every ogre a map spawns: most with its own two, the
 chainsaw in the right hand and the grenade launcher in the left, a few by "Loadout rules" below. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
 Whatever `vr_agogre` says, the toolgun's Armed Humanoid page, the studios' kind lists and `monster_vr_ogre` make one, and
 it stays one through a save and load and the toolgun's Pick (Permanent keeps no monster, of any kind).
@@ -253,6 +253,30 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
   other kind; the pose `VR_AGP_LeftBlade` beside a one-handed gun). A map's own are rolled on the first frame with a
   player (`VR_AGR_Frame`), a spawner's at once. Precaches at worldspawn: `VR_AGR_Precache`.
 - Tests `vr_agrunt_test 70..73` (`Quake/game/vr_armedrepl_test.cpp`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
+
+## The add-ons' ogres (ogrespecial)
+
+With `vr_agogre` 1 the special ogres of the add-ons' maps are armed ogres too, each with its own weapon
+(`Quake/game/vr_ogrevariants.h`, the table `ogres` in `vr_humrepl.cpp`, made by `VR_HUM_Replace`; `.vr_hum_variant` 10 to 17):
+
+| Ogre | Where | Holds | Health |
+|---|---|---|---|
+| cleaver ogre (`monster_hogre`) | AD | an axe; the left hand may get a gun by the sidearm rules | AD's 200 |
+| hammer ogre (`monster_hogreham`) | AD | the held hammer (kind 5) | AD's 300 |
+| mace ogre (`monster_hogremac`) | AD | the held mace (kind 6) | AD's 200 |
+| flak ogre (`monster_ogre_flak`; AD's `monster_ogre` with flag 2) | Quoth, AD | a super nailgun | AD's 200 |
+| AD's own plain ogre (`ad_monster_ogre`) | AD | chainsaw and grenade launcher | AD's 200 |
+| marksman (`monster_ogre_marksman`) | MG1, Dwell | chainsaw and grenade launcher | id's |
+| rocket ogre (`monster_ogre_rocket`) | MG3 | chainsaw and rocket launcher | id's, MG3's toughness |
+| multi-grenade ogre (`monster_ogre`, flag 2, id's rules) | Rogue | chainsaw and its own launcher: still several grenades at once | id's |
+
+- Each keeps its health (the map's `health`, the skill's, AD's +50 for flag 4), its line when it kills a player
+  (`.ad_deathstring`), its targets, key and flags, its count and its drops (one that wears no pack leaves its rockets in a
+  backpack). The loadout rules never replace its special weapon.
+- All wear id's ogre's look: AD's hunter meshes and skins don't fit `progs/vrogre.mdl`.
+- Not replaced: AD's fishing ogres, Freddie and Edie; an ogre an id map spawns by a trigger (the rule every kind follows).
+- Tests: `vr_agrunt_test 297` (in AD's campaign and in id's), `Misc/quakevr/ogrevariants_maps.sh` (nine real maps); scene
+  `ogre_special`.
 
 ## Loadout rules (loadoutrules)
 

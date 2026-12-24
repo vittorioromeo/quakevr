@@ -198,10 +198,20 @@ void refreshCatalogue()
     return row >= 0 && row < armedRows && code > 0 && code < codeTop ? ed.cat.fits[row][code] : 0;
 }
 
+constexpr int      ogreRow = 6; // (armed::ogre)
+[[nodiscard]] bool isSaw(int code)
+{
+    return code == WID_CHAINSAW || code == 107; // (the drill: VR_AG_Decode)
+}
+
 // The two held one in each hand: both pair, both melee or both guns (QC VR_AM_UiPairs).
 [[nodiscard]] bool pairsOf(int row, int code, int code2)
 {
     const int a = fitsOf(row, code), b = fitsOf(row, code2);
+    if (row == ogreRow && isSaw(code) != isSaw(code2)) // (QC VR_ARENA_OgrePairs)
+    {
+        return ((isSaw(code) ? b : a) & 2) != 0;
+    }
     return (a & 2) && (b & 2) && ((a >> 2) == VR_AG_CLASS_MELEE) == ((b >> 2) == VR_AG_CLASS_MELEE);
 }
 
@@ -279,7 +289,7 @@ void describe(char* out, za::SizeT size, const aw::Entry& e)
             q_snprintf(hands,
                        sizeof(hands),
                        ": %s",
-                       !ZA_STRCMP(e.mainHand, "none")     ? "fists"
+                       !ZA_STRCMP(e.mainHand, "none")     ? (row == ogreRow ? "its own two" : "fists")
                        : !ZA_STRCMP(e.mainHand, "random") ? "from the pool"
                                                           : e.mainHand);
         }
@@ -1333,12 +1343,12 @@ void testFrame()
             click("Kind");
             break;
         case 5:
-            click("Kind:ogre");
+            click("Kind:demon");
             break;
         case 6:
-            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "ogre") &&
+            waveeditorCheck(!ZA_STRCMP(ed.preset.waves[1].entries[1].kind, "demon") &&
                                 !ZA_STRCMP(ed.preset.waves[1].entries[1].mainHand, "none"),
-                            "Kind: an ogre, no weapon");
+                            "Kind: a fiend, no weapon");
             click("Infected With");
             break;
         case 7:

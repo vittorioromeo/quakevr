@@ -9,6 +9,7 @@
 #include "decls/vr_mg.h"
 #include "gview/honey_mon_ogre.h"
 #include "game_fields.h"
+#include "vr_ogrevariants.h"
 #include "game_ent.h"
 #include "vr_to.h"
 
@@ -160,6 +161,10 @@ void monster_ogre_marksman (Ent self)
 	const FnFrame frame (fnum::monster_ogre_marksman);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	float honeyMap, t0;
+	if (qc::VR_HUM_Replace (armed::ogreMarksman) != 0.0f)
+	{
+		return; // VR: an armed ogre (vr_agogre: vr_humrepl.cpp)
+	}
 	// float honeyMap = !MG_WorldCampaign() && (cvar_hget(cvarh_vr_honey_context) || VR_GameUtil_InHoneyMap());
 	t0 = !qc::MG_WorldCampaign ();
 	if (QI (t0))

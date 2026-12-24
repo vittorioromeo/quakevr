@@ -3492,7 +3492,7 @@ QVR_CVAR(vr_agcam_dist, "110", CVAR_NONE)   // vr_agcam: units from it
 QVR_CVAR(vr_agcam_height, "14", CVAR_NONE)  // vr_agcam: units above what it looks at
 QVR_CVAR(vr_agcam_look, "8", CVAR_NONE)     // vr_agcam: units over the humanoid's origin it looks at
 QVR_CVAR(vr_agcam_ent, "0", CVAR_NONE)      // vr_agcam: the humanoid's entity number (0: the nearest, -n: the nth there is)
-QVR_CVAR(vr_agogre, "0", CVAR_ARCHIVE | QVR_RULE)                 // 1: every ogre a map spawns is an armed humanoid, its chainsaw in its right hand and its grenade launcher in its left (vr_armedrepl.cpp VR_AKN_Replace; docs/vr-port/ARMED_MONSTERS.md)
+QVR_CVAR(vr_agogre, "0", CVAR_ARCHIVE | QVR_RULE)                 // 1: every ogre a map spawns is an armed humanoid, its chainsaw in its right hand and its grenade launcher in its left (vr_armedrepl.cpp VR_AKN_Replace), the add-ons' special ones with their own weapon (vr_ogrevariants.h; docs/vr-port/ARMED_MONSTERS.md)
 QVR_CVAR(vr_agdknight_cast_cooldown, "6", CVAR_ARCHIVE | QVR_RULE) // s: an armed death knight holding a gun fires it, and casts his fireball volley (his off hand's palm at you: the Cast pose) when this has passed since his last cast (each his own clock, starting on a random part of it; QC VR_AM_GunCasts). With a blade or his fists he casts by id's chances (VR_AM_SpellTry)
 QVR_CVAR(vr_agrunt_repl, "1", CVAR_ARCHIVE | QVR_RULE)            // 1: every grunt and enforcer a map spawns is its armed version holding its own gun (its own damage, rate, aim, loot)
 QVR_CVAR(vr_agrunt_repl_common, "0.5", CVAR_ARCHIVE | QVR_RULE)     // 0..1: the chance one holds a shotgun or a nail pistol instead

@@ -5973,6 +5973,11 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				{
 					ternary_77518 = qstr::was_destroyed_by_an_ogre_nl.id ();
 				}
+				// (an armed one that was AD's: its own line, VR_HUM_Replace)
+				if (E (attacker)->vr_ag != 0.0f && QCPP_SNE (E (attacker)->ad_deathstring, qstr::empty))
+				{
+					ternary_77518 = E (attacker)->ad_deathstring.id ();
+				}
 				announce (Str (ternary_77518));
 			}
 			// if(attacker.classname == "monster_oldone" || MG3_Shub_Is(attacker) || MG3_Shub_IsChild(attacker)) // (QVR: MG3's and her eyes)

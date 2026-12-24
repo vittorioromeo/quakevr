@@ -166,6 +166,12 @@ void VR_ARENA_Frame ();
 void VR_ARENA_FastForward (float);
 void info_arena_spawn (game::Ent);
 void info_arena_item ();
+// vr_arena_ogre.cpp: the armed ogres
+inline constexpr float VR_ARENA_KIND_OGRE = 5.0f; // (AR_SP_OGRE, a VR_WAVE_KINDS row)
+inline constexpr float VR_ARENA_DRILL = 107.0f; // (VR_AG_Decode's code)
+bool VR_ARENA_OgrePairs (float, float); // a saw or a drill and a one-handed weapon
+bool VR_ARENA_ClassicArms (float);
+void VR_ARENA_PlanOgres (float); // a wave: its planned ogres' weapons
 // vr_arena_coop.cpp: several players
 float VR_ARENA_Players (); // in the game, living or down (at least 1)
 float VR_ARENA_Crowd (float); // 1 + this for each further player
@@ -179,6 +185,7 @@ float VR_ARENA_StaysDown (game::Ent); // respawn: not now
 float VR_ARENA_FallenThink (game::Ent); // a fallen one's camera, each frame (0: none, dead as usual)
 void VR_ARENA_BringBack (); // everyone down comes back
 void VR_ARENA_PlayerIn (game::Ent); // a player spawned into the run
+void VR_AT46_Begin (); // vr_arena_ogre_test.cpp
 void VR_AT44_Begin (); // vr_arena_coop_test.cpp
 void VR_AT44_Frame ();
 void VR_AT45_Begin ();
