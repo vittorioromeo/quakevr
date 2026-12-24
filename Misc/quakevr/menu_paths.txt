@@ -4109,6 +4109,7 @@ vr_agrunt_melee_dmg_axe|2|Tunables|Axe Blow Damage|Advanced Settings > Debug > T
 vr_agrunt_melee_dmg_sword|2|Tunables|Sword Blow Damage|Advanced Settings > Debug > Tunables > Sword Blow Damage
 vr_agrunt_melee_dmg_hammer|2|Tunables|Hammer Blow Damage|Advanced Settings > Debug > Tunables > Hammer Blow Damage
 vr_agrunt_melee_dmg_chainsaw|2|Tunables|Chainsaw Swing Damage|Advanced Settings > Debug > Tunables > Chainsaw Swing Damage
+vr_agrunt_disarm_kick_tough|2|Tunables|Kicks Disarm Armed Ogres|Advanced Settings > Debug > Tunables > Kicks Disarm Armed Ogres
 vr_agrunt_saw_dmg_ogre|2|Tunables|Ogre's Saw Stroke Damage|Advanced Settings > Debug > Tunables > Ogre's Saw Stroke Damage
 vr_agrunt_melee_dmg_gunbutt|2|Tunables|Gun Butt Damage|Advanced Settings > Debug > Tunables > Gun Butt Damage
 vr_agrunt_melee_dmg_bayonet|2|Tunables|Bayonet Thrust Damage|Advanced Settings > Debug > Tunables > Bayonet Thrust Damage
