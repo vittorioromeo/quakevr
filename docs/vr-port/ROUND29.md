@@ -509,3 +509,22 @@ The files are upstream's, unchanged, and the old copy held no edits of ours. No 
 - Co-op: `mp_test.py limbrip` 15/10. The guest's grip on a grunt's arm works now; on the zombie his fist closes on the pelvis, which
   never tears, so that a guest holding a jointed limb is still NOT seen working.
 - Not checked: force grab of a limb, armour plates on a torn limb, drawing cost against next's exe, the Quest.
+
+## limbstrike: the hand that holds a torn limb strikes again (branch agent/limbsys, 2026-12-25)
+
+The regression left open in "limbsys, the rest of the list".
+
+- **Cause**: from the end of CL_RelinkEntities to the next server message a cut-off limb's client entity has its skinned copy's
+  model (`#limb3#rag`), whose bounds are 64 units every way. `held::drawnBox` gave that box and `vr_weight.cpp` asked the server
+  for the mass by that name, got none and estimated one from the box. The hand was too heavy for its own spring: 40 cm behind the
+  controller, 0.02 m/s through the whole swing. So no swish and no blow. A stiff limb has the skinned copy too, hence the same
+  with `vr_limbs_jointed_max 0`. `limbTriangles` and `hold.lead` had no part in it.
+- **Fix**: `ragdoll::ownModel` in `held::drawnBox` and `vr_weight.cpp`. The same mistake by reading, each corrected, without a test of
+  its own: the held piece's samples against other models (`vr_modelcollide.cpp`), its Held Object Offsets for the grip
+  (`vr_view_hands.cpp`), its name in that menu page.
+- **Checked**: `limbjobs_test.py strike strikeoff strikestiff strikehead` (main hand, off hand, `vr_limbs_jointed_max 0`, a head),
+  seeds 1 to 4: 48/0; the damage and the masses (4.41 kg an arm, 4.90 a head) are next's exe's. The grunt is frozen for the swing: he
+  walked out of a later one's way. The old case failed before the fix on seed 7, and on seeds 1 to 4 by the limbsys worker's runs.
+- **Against next's exe, one run each, the same on both**: a limb on the floor force grabbed into the hand (`floor`; needs
+  `vr_grab_gibs 2`, by default gibs are not force grabbed); the arm of a grunt in full armour torn off (`plates`): its two plates
+  come off, 1003 of the pieces' mask left.

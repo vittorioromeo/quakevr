@@ -655,7 +655,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
             const auto begin = za::Clock::nowNanoseconds();
 #endif
             grip::Prop prop;
-            prop.slot = props::slotForModel(held.ent->model);
+            prop.slot = props::slotForModel(ragdoll::ownModel(*held.ent));
             if (held::drawnBox(held::heldEntity(hand), prop.lo, prop.hi) && grip::freeGrip(prop))
                 seatFingers(rh.pose, *shape, inRig, settings, 0.01f * units::metresToUnits() / rigUnit, solution);
 #ifndef QVR_NO_TESTS
@@ -6073,7 +6073,7 @@ void ropeHeld(int hand, Held& held)
 [[nodiscard]] Held propHeld(const entity_t& e)
 {
     Held held{&e, false, -1};
-    if (const qmodel_t* model = e.model)
+    if (const qmodel_t* model = ragdoll::ownModel(e))
     {
         const int slot = props::slotForModel(model);
         using props::Key;

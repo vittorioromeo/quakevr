@@ -128,14 +128,15 @@ float roundPortEase(const hands::State& s, int roundHand)
 
 bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi)
 {
-    const entity_t& e = cl_entities[num];
-    if (!e.model || (e.model->type != mod_alias && e.model->type != mod_brush))
+    const entity_t& e     = cl_entities[num];
+    const qmodel_t* model = ragdoll::ownModel(e); // (a skinned copy's bounds are 64 units every way)
+    if (!model || (model->type != mod_alias && model->type != mod_brush))
     {
         return false;
     }
     const client::EntityVr* net = client::entityVr(num);
     const glm::vec3         zero{0.f};
-    modelBox(e.model, net ? net->scale : zero, net ? net->scaleOrigin : zero, net ? net->offset : zero, lo, hi);
+    modelBox(model, net ? net->scale : zero, net ? net->scaleOrigin : zero, net ? net->offset : zero, lo, hi);
     lo *= ENTSCALE_DECODE(e.scale); // and Ironwail's scale
     hi *= ENTSCALE_DECODE(e.scale);
     return true;
