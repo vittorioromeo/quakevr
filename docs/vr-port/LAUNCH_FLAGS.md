@@ -34,6 +34,7 @@ commands apply, the engine reads the `+cvar` from the command line early (`+vr_b
 | `-preparehulls [map,map,...]` | With `-prepare`: Quake's and the mission packs' maps (or those listed) loaded once for their hull trees | the installer |
 | `-noconfigwrite`, `-noautoexec` | No config written at quit; autoexec.cfg skipped | the installer, the kit, tests |
 | `-foreignconfigs` | Other engines' start-up configs allowed (they run before the `+` commands: no cvar can say it) | kit run.ps1, qvrprof.sh, mp_harness |
+| `-testcopyhang <n>`, `-preparehang` | Tests: the first `n` copies `vr_gate_pictures` starts hang at their start (the second flag is what such a copy gets) | gate_pictures_hang_test.py |
 | `-evalcopy` | A background copy of the game the game itself starts (the motion review's, `vr_gate_pictures`'s): never starts copies of its own, and its start-up logs are `startup_copy.log` and `crash/gl_startup_copy.log` | the engine itself |
 | `-nomapindex` | No map index or Slipseer fetch | the installer, ~50 tests |
 | `-noaddons` | The add-on server is not asked for its list | ad_hub_test.sh, dwell_maps.sh, dedicated_smoke.py, the engine's own copies |

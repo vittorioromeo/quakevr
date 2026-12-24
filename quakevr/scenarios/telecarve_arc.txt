@@ -9,4 +9,4 @@ cmd give r 50
 cvar vr_geomod 1
 cvar vr_geomod_explosions 1
 cvar vr_teleport_enabled 2
-hint Fire two or three rockets at the frame of the teleporter ahead. Then push the turning stick forward, aim the arc into it and let go: you come out where it leads.
+hint Fire two or three rockets at the frame of the teleporter ahead. Then push the turning stick forward, aim into it: the line and the ghost go on in the room beyond. Let go: you stand where the ghost stood.

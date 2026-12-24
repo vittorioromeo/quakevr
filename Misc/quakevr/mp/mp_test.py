@@ -88,6 +88,8 @@ Tests:
              hand (his own trace: valid) and lets go: the server moves him there, A sees him there.
     teleport_own  (revseat) each player's Teleport setting his own, the range the host's: B on Smooth + Teleport arrives
              standing still on a host with it off; B on the bound button teleports out of a jump on a host with it on.
+    teleport_through  B aims a teleport through a seamless teleporter: his client's trace goes on in the room beyond, the
+             server follows the aim itself and puts him there.
     held     the held weapon's drawn pose up: B holds a shotgun still; the server places its hotspots where B's view
              draws them; B's off hand takes its grip hotspot: the server's two-handed hold of it is B's own.
     rejoin   (B15) in and out of a coop game in progress: C joins after the world changed and has B's world (each
@@ -5890,6 +5892,42 @@ def teleport(s):
             break
     s.check("A sees B where he teleported (within 4 units)", seen is not None and dist(seen, impact) <= 4.0,
             "A sees B at %s; aimed %s" % (seen, impact))
+    b.cmd("vr_teleport_enabled 0; vr_mock_hand off")
+
+
+def teleport_through(s):
+    """A remote player's teleport aimed through a seamless teleporter (vr_teleport_aim.cpp): B's own trace on his client
+    goes on at the exit; he sends where the aim ends, and the server follows it from where it has him: he is put on the
+    spot his ghost showed, in the room beyond. A frame blown away leaves a sheet he can aim through as well."""
+    srv, a, b, ea, eb = join(s, flat="A", level="vrteleporters", srv_first="developer 1; vr_geomod 1")
+    b.cmd("vr_teleport_enabled 1; vr_mock_hand off -0.2 1.2 -0.3 66 0 0")
+    put_at(srv, a, ea, (500, 400, 24), 90)
+    for name, at in (("near", (-256, 500, 28)), ("far", (-256, 400, 28))):
+        put_at(srv, b, eb, at, 90)
+        b.cmd("+teleport")
+        report, last = "", None
+        for _ in range(30):
+            report = next((line.strip() for line in status(b) if line.startswith("mp_teleport:")), "")
+            if "aiming=1" in report and report == last:
+                break
+            last = report
+        m = re.search(r"valid=1 .*impact=([-\d.]+) ([-\d.]+) ([-\d.]+).*through=1", report)
+        impact = [float(m.group(i)) for i in (1, 2, 3)] if m else None
+        s.check("%s: B's own aim goes through the teleporter, a floor in the room beyond" % name,
+                impact is not None and impact[1] > 900, report)
+        since = srv.mark()
+        b.cmd("-teleport")
+        if impact is None:
+            continue
+        there = None
+        for _ in range(60):
+            there = org_of(status(srv), "mp_client", "slot", eb - 1)
+            if there and dist(there, impact) <= 2.0:
+                break
+        s.check("%s: the server puts him on the spot his client showed (within 2 units)" % name,
+                there is not None and dist(there, impact) <= 2.0,
+                "at %s, shown %s; %s" % (there, impact, [l.strip() for l in srv.lines[since:] if "teleport" in l][:4]))
+    srv.cmd("developer 0")
     b.cmd("vr_teleport_enabled 0; vr_mock_hand off")
 
 
@@ -16988,6 +17026,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             teleport(s)
         elif test == "mp_teleport_own":
             teleport_own(s)
+        elif test == "mp_teleport_through":
+            teleport_through(s)
         elif test == "mp_held":
             held(s)
         elif test == "mp_wpnsync":
@@ -17284,6 +17324,7 @@ SUITE = [
     ("mp_guard", ()),
     ("mp_teleport", ()),
     ("mp_teleport_own", ()),
+    ("mp_teleport_through", ()),
     ("mp_held", ()),
     ("mp_wpnsync", ()),
     ("mp_wpnsync_flat", ()),

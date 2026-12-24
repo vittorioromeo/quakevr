@@ -1836,6 +1836,81 @@ struct MockCameras
 };
 mem::Device<MockCameras> cameras;
 
+// vr_mock_submits: what each frame gave the "runtime", as a compositor would show it until the next.
+struct MockSubmits
+{
+    enum class Kind : unsigned char
+    {
+        Empty, // no layer: black
+        Panel, // the menus' panel alone
+        Held,  // the last eyes again
+        Eyes,
+    };
+    struct Row
+    {
+        double at;
+        Kind   kind;
+        int    bright[2]; // the eyes' images shown: their mean brightness, 0 to 255
+    };
+    bool            on{false};
+    za::Vector<Row> rows;
+};
+mem::Device<MockSubmits> submits;
+
+// The mean of a few texels of an eye's image (a grid over it).
+[[nodiscard]] int meanBrightness(GLuint texture, int width, int height)
+{
+    constexpr int grid  = 3;
+    const GLuint  bound = GL_BoundDrawFramebuffer();
+    GLuint        fbo   = 0;
+    int           sum   = 0;
+    GL_GenFramebuffersFunc(1, &fbo);
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, fbo);
+    GL_FramebufferTexture2DFunc(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, texture, 0);
+    for (int i = 0; i < grid * grid; i++)
+    {
+        GLubyte px[4]{};
+        glReadPixels(width * (2 * (i % grid) + 1) / (2 * grid),
+                     height * (2 * (i / grid) + 1) / (2 * grid),
+                     1,
+                     1,
+                     GL_RGBA,
+                     GL_UNSIGNED_BYTE,
+                     px);
+        sum += (px[0] + px[1] + px[2]) / 3;
+    }
+    GL_BindFramebufferFunc(GL_FRAMEBUFFER, bound);
+    GL_DeleteFramebuffersFunc(1, &fbo);
+    return sum / (grid * grid);
+}
+
+// vr_mock_submits <1 | 0>: records each frame submitted from now on; 0: ends it and prints them, a line a frame: the
+// milliseconds since the first and since the one before, what it had, each eye's mean brightness.
+void mockSubmits_f()
+{
+    if (Cmd_Argc() > 1 && atoi(Cmd_Argv(1)) != 0)
+    {
+        submits.on = true;
+        submits.rows.clear();
+        return;
+    }
+    submits.on                    = false;
+    constexpr const char* names[] = {"empty", "panel", "held", "eyes"};
+    double                last    = submits.rows.empty() ? 0.0 : submits.rows[0].at;
+    for (const MockSubmits::Row& r : submits.rows)
+    {
+        Con_Printf("mock submit: %.1f ms, %.1f after the last, %s, brightness %d %d\n",
+                   (r.at - submits.rows[0].at) * 1000.0,
+                   (r.at - last) * 1000.0,
+                   names[static_cast<int>(r.kind)],
+                   r.bright[0],
+                   r.bright[1]);
+        last = r.at;
+    }
+    Con_Printf("mock submits: %d frames\n", static_cast<int>(submits.rows.size()));
+    submits.rows.clear();
+}
+
 // resetMockState's calls so far: the backend's own scripted moves (their velocities, the shake) start again when it
 // sees a new count (MockBackend::beginFrame).
 za::U64 mockResetCount = 0;
@@ -2329,11 +2404,36 @@ public:
         return frameBegun;
     }
 
+    // (as OpenXR's: the eyes' images as last drawn)
+    [[nodiscard]] bool holdEyes() override
+    {
+        holding = frameBegun && haveEyes;
+        return holding;
+    }
+
+    // (no image of its own: only that a menu's frame had one)
+    [[nodiscard]] unsigned acquirePanelImage(int /* width */, int /* height */) override
+    {
+        panelCopied = true;
+        return 0;
+    }
+
     // The runtime's panel as a runtime shows it while the eyes are not rendered (menus before a map), placed as
     // OpenXR's is: no image, but the menus' laser pointer meets it (tests of it with vr_mock_hand).
     void endFrame(bool rendered) override
     {
         frameBegun = false;
+        if (submits.on)
+        {
+            using Kind       = MockSubmits::Kind;
+            const bool eyes  = rendered && textures[0] && textures[1];
+            const Kind kind  = eyes ? (holding ? Kind::Held : Kind::Eyes) : panelCopied ? Kind::Panel : Kind::Empty;
+            const auto shown = [&](int eye) { return eyes ? meanBrightness(textures[eye], width_, height_) : 0; };
+            submits.rows.pushBack({Sys_DoubleTime(), kind, {shown(0), shown(1)}});
+        }
+        haveEyes    = haveEyes || rendered;
+        holding     = false;
+        panelCopied = false;
         // vr_debug_frame_stall_ms: the held frames' test (vr_xr_stall.cpp), the end timed as OpenXR's xrEndFrame
         const double t0 = Sys_DoubleTime();
         xrstall::debugStall();
@@ -2370,6 +2470,8 @@ private:
     Pose   lastHead;
     Pose   panelPlaced;
     bool   panelShown{false};
+    bool   haveEyes{false}, holding{false}; // eyes drawn once; this frame shows them again
+    bool   panelCopied{false};              // this frame's panel asked for
     double panelLastShown{-10.0};
 
     gfx::Texture       textures[2]{};
@@ -2461,6 +2563,7 @@ TrackingState standingPose()
 
 void registerMockCommands()
 {
+    Cmd_AddCommand("vr_mock_submits", mockSubmits_f);
     Cmd_AddCommand("vr_mock_button", mockButton_f);
     Cmd_AddCommand("vr_mock_stick", mockStick_f);
     Cmd_AddCommand("vr_mock_hand", mockHand_f);

@@ -135,6 +135,7 @@ ClientState&            crossingState(edict_t* ent);
 [[nodiscard]] glm::vec3 headOf(edict_t* ent);
 [[nodiscard]] glm::vec3 torsoOf(edict_t* ent);
 [[nodiscard]] bool      engineCarries(int t);
+void                    plainTeleporters(za::Vector<teleport::PlainTeleporter>& out); // (`out` cleared by the caller)
 [[nodiscard]] float     reachOf(edict_t* ent, const Side& sd, const glm::vec3& origin, float d);
 [[nodiscard]] bool      bodyFitsGateAt(edict_t* ent, const Side& sd, const glm::vec3& origin);
 [[nodiscard]] bool      inFrontOfOpposite(const Side& sd, const glm::vec3& p);

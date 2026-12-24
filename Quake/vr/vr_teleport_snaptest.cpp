@@ -7,9 +7,10 @@
 //    bar gate's and the pillars' 24-unit gaps (narrower than his box: checked first) are never aimed through (the
 //    wall's open end is); the ceiling is red (no floor within vr_teleport_snap_drop). The wall's and the lip's snapped
 //    spots sent: he arrives there (the server takes them).
-//  - any map with a teleporter (trigger_teleport with a target): one standing free (floor on both sides) is aimed
-//    through, the landing beyond its far face, sent: he arrives there; one in an alcove (the start map's skill gates)
-//    aimed into: it lands in the gate, sent: the teleporter fires (he ends up away from the spot).
+//  - any map with a teleporter (trigger_teleport with a target), one standing free (floor on both sides) and one in an
+//    alcove (the start map's skill gates) aimed into: a seamless one leads the aim on to a landing in its far room,
+//    sent: he arrives there; one that isn't, or whose opening he doesn't fit, is landed in, sent: it fires (he ends up
+//    away from the spot). Another trigger is aimed through, the landing beyond it.
 // "shots": each landing drawn (the ghost, tinted) for a moment from the case's start, facing it, and a screenshot.
 // Ends "teleport snap: N passed, M failed".
 
@@ -42,13 +43,14 @@ namespace
 
 constexpr const char* testName     = "teleport snap";
 constexpr int         giveUpFrames = 600; // a step taking longer: FAIL "timed out"
-constexpr int         maxTrips     = 4;
+constexpr int         maxTrips     = 6;
 constexpr int         shotFrames   = 12; // a landing drawn this long before its screenshot
 
 enum class Expect
 {
-    Arrive, // he stands on the spot
-    Fired,  // a teleporter took him on (away from the spot)
+    Arrive,  // he stands on the spot
+    Fired,   // a teleporter took him on (away from the spot)
+    Refused, // the server doesn't put him there: a client's false claim
 };
 
 struct Trip
@@ -56,6 +58,8 @@ struct Trip
     glm::vec3 from{0.f};
     glm::vec3 to{0.f};
     Expect    expect{Expect::Arrive};
+    bool      through{false}; // `aim` sent for the server to resolve, through a teleporter
+    glm::vec3 aim{0.f};
     char      what[48]{};
 };
 
@@ -81,7 +85,7 @@ struct SnapTest
     int            shotCount{0};
 
     int       showFrames{};
-    bool      forced{};
+    bool      forced{}, forcedThrough{};
     glm::vec3 target{};
     Aim       preview{};
 
@@ -228,6 +232,38 @@ struct SnapTest
         check(a.landing == Landing::None, va("the ceiling: red, no floor within reach (%s)", kind(a.landing)));
     }
 
+    // Teleporter `i` (its trigger mn..mx) aimed into from `from` towards `end`: on to its far room, or into its trigger.
+    void teleporterAim(int i, const Aim& a, const glm::vec3& from, const glm::vec3& end, const glm::vec3& mn, const glm::vec3& mx)
+    {
+        const glm::vec3 &lo = a.mins, &hi = a.maxs;
+        const bool       in = a.spot.x + hi.x > mn.x && a.spot.x + lo.x < mx.x && a.spot.y + hi.y > mn.y &&
+                              a.spot.y + lo.y < mx.y && a.spot.z + hi.z > mn.z && a.spot.z + lo.z < mx.z;
+        check(a.landing != Landing::None && (a.through > 0 || a.atGate || in),
+              va("teleporter %d: aimed into, it %s (%s)",
+                 i,
+                 a.through > 0 ? "leads on to its far room"
+                 : a.taken     ? "takes him to its exit"
+                 : a.atGate    ? "is stopped before it"
+                               : "is landed in",
+                 kind(a.landing)));
+        if (a.landing == Landing::None)
+        {
+            return;
+        }
+        // (sent as update sends it: before a gate he doesn't fit he stays, as a walker would)
+        addTrip(from, a.spot, a.taken || !(a.through > 0 || a.atGate) ? Expect::Fired : Expect::Arrive, "into a teleporter");
+        trips[tripCount - 1].through = a.through > 0 || a.atGate;
+        trips[tripCount - 1].aim     = end;
+        if (a.through > 0)
+        {
+            // A client that names the far room's spot itself as its aim's end: the server follows that aim from where
+            // it has him, and no opening is on the way.
+            addTrip(from, a.spot, Expect::Refused, "a false aim's end beyond a teleporter");
+            trips[tripCount - 1].through = true;
+            trips[tripCount - 1].aim     = a.spot;
+        }
+    }
+
     // The map's teleporters: one standing free aimed through (beyond it), one in an alcove aimed into.
     void gates()
     {
@@ -287,6 +323,11 @@ struct SnapTest
                         const glm::vec3 end   = *nearSpot + (*farSpot - *nearSpot) * 1.5f - glm::vec3{0.f, 0.f, 18.f};
                         const char*     klass = trigger.name;
                         const Aim       a     = aimAt(va("%s %d aimed through", klass, i), *nearSpot, end);
+                        if (teleporter)
+                        {
+                            teleporterAim(i, a, *nearSpot, end, mn, mx);
+                            continue;
+                        }
                         check(a.landing != Landing::None && glm::dot(a.spot - c, d) > half,
                               va("%s %d: the aim goes through it and lands beyond (%s, %.0f past its middle, its half %.0f)",
                                  klass,
@@ -294,25 +335,14 @@ struct SnapTest
                                  kind(a.landing),
                                  glm::dot(a.spot - c, d),
                                  half));
-                        if (a.landing != Landing::None && teleporter)
-                        {
-                            addTrip(*nearSpot, a.spot, Expect::Arrive, "beyond a teleporter");
-                        }
                     }
                     else if (!farSpot && !into && teleporter)
                     {
                         // An alcove (a wall behind it): aimed into it, at chest height.
-                        into                = true;
-                        const glm::vec3 end = c + d * (half + 64.f);
-                        const Aim a = aimAt(va("teleporter %d aimed into", i), *nearSpot, {end.x, end.y, nearSpot->z + 12.f});
-                        const bool in = a.spot.x + hi.x > mn.x && a.spot.x + lo.x < mx.x && a.spot.y + hi.y > mn.y &&
-                                        a.spot.y + lo.y < mx.y && a.spot.z + hi.z > mn.z && a.spot.z + lo.z < mx.z;
-                        check(a.landing != Landing::None && in,
-                              va("teleporter %d: aimed into, it lands in the gate (%s)", i, kind(a.landing)));
-                        if (a.landing != Landing::None)
-                        {
-                            addTrip(*nearSpot, a.spot, Expect::Fired, "into a teleporter");
-                        }
+                        into                 = true;
+                        const glm::vec3 past = c + d * (half + 256.f);
+                        const glm::vec3 end{past.x, past.y, nearSpot->z + 6.f};
+                        teleporterAim(i, aimAt(va("teleporter %d aimed into", i), *nearSpot, end), *nearSpot, end, mn, mx);
                     }
                 }
             }
@@ -406,13 +436,14 @@ struct SnapTest
                 }
                 if (frames == 1)
                 {
-                    place(trips[item].from, trips[item].to);
+                    place(trips[item].from, trips[item].through ? trips[item].aim : trips[item].to);
                 }
                 else if (frames == 12)
                 {
-                    sentAt = status().sent;
-                    forced = true;
-                    target = trips[item].to;
+                    sentAt        = status().sent;
+                    forced        = true;
+                    forcedThrough = trips[item].through;
+                    target        = trips[item].through ? trips[item].aim : trips[item].to;
                 }
                 else if (frames == 40)
                 {
@@ -421,7 +452,9 @@ struct SnapTest
                     check(status().sent == sentAt + 1 && (t.expect == Expect::Arrive ? d < 2.f : d > 64.f),
                           va("%s: sent, he %s (%.1f from the spot)",
                              t.what,
-                             t.expect == Expect::Arrive ? "arrives" : "is teleported on",
+                             t.expect == Expect::Arrive  ? "arrives"
+                             : t.expect == Expect::Fired ? "is teleported on"
+                                                         : "is not put there",
                              d));
                     item++;
                     frames = 0;
@@ -475,7 +508,7 @@ SnapAction snapTestTick(const SeatCtx& ctx, bool active, bool tracked, Aim& aim,
     {
         test->forced = false;
         target       = test->target;
-        return SnapAction::Send;
+        return test->forcedThrough ? SnapAction::SendThrough : SnapAction::Send;
     }
     return SnapAction::None;
 }

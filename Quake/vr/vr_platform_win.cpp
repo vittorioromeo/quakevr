@@ -447,6 +447,18 @@ int spawnId(void* process)
     return static_cast<int>(GetProcessId(process));
 }
 
+double spawnCpuSeconds(void* process)
+{
+    FILETIME born, ended, kernel, user;
+    if (!GetProcessTimes(process, &born, &ended, &kernel, &user))
+    {
+        return -1.0;
+    }
+    const auto seconds = [](const FILETIME& t) // (100 ns each)
+    { return (static_cast<double>(t.dwHighDateTime) * 4294967296.0 + static_cast<double>(t.dwLowDateTime)) * 1e-7; };
+    return seconds(kernel) + seconds(user);
+}
+
 void spawnCloseJob()
 {
     if (children.job)

@@ -287,6 +287,7 @@ typedef struct
 	int			qvr_teammode;	// clothhue: 1 the server's game is a team game (deathmatch with teamplay): colours by team (vr_playercolour.hpp)
 	int			qvr_playerscheme[MAX_SCOREBOARD];	// nameicons: each player's control scheme as sent with his place (0: none; vr_playerscheme.hpp)
 	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
+	qboolean	qvr_aimthrough;	// throughgate: the server follows a teleport's aim through teleporters itself (vr_teleport_aim.hpp serverWriteAll; an older one never says so)
 	// QVR END
 } client_state_t;
 

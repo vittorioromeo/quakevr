@@ -40,6 +40,7 @@
 #include "vr_server.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_portals_internal.hpp"
+#include "vr_teleport_aim.hpp"
 #include "vr_testkit.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "cvars/vr_cvars_misc_p.hpp"
@@ -98,6 +99,20 @@ ClientState& crossingState(edict_t* ent)
 {
     return enabled() && vr_portals.value > 0.f && vr_portals_walk.value > 0.f && sv.active && sv.state == ss_active &&
            sv.worldmodel;
+}
+
+// The gates, made for the map as it is now, if players walk through them.
+[[nodiscard]] bool prepareWalkable()
+{
+    if (!walkOn())
+    {
+        return false;
+    }
+    if (!current())
+    {
+        build();
+    }
+    return true;
 }
 
 // A living monster (not a player) walking (vr_portals_monsters): it goes through gates as a player does (every gate),
@@ -383,8 +398,11 @@ void portalCrossed(edict_t* ent, const Side& sd, edict_t* trig, const glm::vec3&
 
 void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, int returnSide)
 {
+    const double    now  = qcvm->time;
     const glm::vec3 from = vec(ent->v.origin);
     glm::vec3       to   = carried(sd, from);
+    // (Several in one tick, a teleport's aim through a row of them: one turn for the client, the sum.)
+    const float turn = sd.yaw + (cs.turnPending && cs.crossed == now ? cs.turnYaw : 0.f);
     // Entry collision already tested both body halves. Keep the exact mapping and retain the split at the exit
     // until the trailing half clears it; a backing wall must not force a forward jump after the torso crosses.
 
@@ -392,7 +410,7 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
     setVec(ent->v.oldorigin, to);
     setVec(ent->v.velocity, sd.turn * vec(ent->v.velocity));
     const float* head = server::clientHeadAngles(ent);
-    const float  yaw  = (head ? head[YAW] : ent->v.v_angle[YAW]) + sd.yaw;
+    const float  yaw  = head ? head[YAW] + turn : ent->v.v_angle[YAW] + sd.yaw;
     // (A headset's view is its own, this only faces the play space. A flat-screen player's view IS this: the pitch he
     // looks at stays. The client continues from its current view, VR_FlatPortalAngle.)
     ent->v.angles[PITCH] = progs::fieldFloatOr(ent, progs::fields().vr_flatscreen, 0.f) != 0.f ? ent->v.v_angle[PITCH] : 0.f;
@@ -402,7 +420,7 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
     ent->v.fixangle     = 1;
     ent->v.flags        = static_cast<float>(static_cast<int>(ent->v.flags) & ~FL_ONGROUND);
     SV_LinkEdict(ent, true);
-    cs.crossed     = qcvm->time;
+    cs.crossed     = now;
     cs.arrived     = true;
     cs.leavingSide = returnSide >= 0 ? -1 : static_cast<int>(&sd - gateWorld.sides.data());
     ++playerCarries;
@@ -417,18 +435,29 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
                 to.z);
 
     // Send at the same instant as fixangle, to the crossing player only.
-    cs.turnYaw     = za::remainder(sd.yaw, 360.f);
+    cs.turnYaw     = za::remainder(turn, 360.f);
     cs.turnPending = true;
 
     // What Quake's teleport does besides moving him (QuakeC: its targets, what the hands carry).
     portalCrossed(ent, sd, trig, from, returnSide);
 }
 
-// The player's box in the world's solid at `p` (a gate's split body included: SV_Move takes each half in its room).
+// A box swept past `ent` (his own box: a gate's split body included, SV_Move takes each half in its room).
+[[nodiscard]] trace_t swept(edict_t*         ent,
+                            const glm::vec3& from,
+                            const glm::vec3& mins,
+                            const glm::vec3& maxs,
+                            const glm::vec3& to,
+                            int              type)
+{
+    vec3_t a{from.x, from.y, from.z}, lo{mins.x, mins.y, mins.z}, hi{maxs.x, maxs.y, maxs.z}, b{to.x, to.y, to.z};
+    return SV_Move(a, lo, hi, b, type, ent);
+}
+
+// The player's box in the world's solid at `p`.
 [[nodiscard]] bool solidAt(edict_t* ent, const glm::vec3& p)
 {
-    vec3_t o{p.x, p.y, p.z};
-    return SV_Move(o, ent->v.mins, ent->v.maxs, o, MOVE_NOMONSTERS, ent).startsolid;
+    return swept(ent, p, vec(ent->v.mins), vec(ent->v.maxs), p, MOVE_NOMONSTERS).startsolid;
 }
 
 // The safety net (vr_portals_unstick): a player found in the wall behind a gate - his box in the world's solid where he
@@ -1090,6 +1119,78 @@ extern "C" void VR_PortalClientCross(edict_t* ent)
     // to cross; raised openings require a jump into them.
     crossPlayer(ent, *best, EDICT_NUM(best->trigger), cs);
 }
+
+// ---- A teleport's aim through teleporters (throughgate; vr_teleport_aim.hpp)
+
+namespace qvr::teleport
+{
+using namespace portals;
+using namespace portals::detail;
+
+namespace
+{
+struct PlainScratch
+{
+    za::Vector<PlainTeleporter> list;
+    auto                        members()
+    {
+        return mem::list(list);
+    }
+};
+mem::Scratch<PlainScratch> plainScratch{"server teleport plain teleporters"}; // seat-shared: rebuilt before each use
+} // namespace
+
+Aim serverResolve(edict_t* ent, const glm::vec3& end)
+{
+    PlainScratch& plain = plainScratch;
+    plain.list.clear();
+    portals::detail::plainTeleporters(plain.list);
+    const auto move =
+        [ent](const glm::vec3& from, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& to, int type)
+    { return za::makeOptional(swept(ent, from, mins, maxs, to, type)); };
+    const auto open = [](const Side& side) { return triggerActive(EDICT_NUM(side.trigger)); };
+    return resolveIn({move, prepareWalkable() ? &gateWorld : nullptr, open, plain.list},
+                     vec(ent->v.mins),
+                     vec(ent->v.maxs),
+                     vec(ent->v.origin),
+                     end);
+}
+
+bool serverPassages(edict_t* ent, const Aim& aim)
+{
+    ClientState& cs = crossingState(ent);
+    for (int i = 0; i < aim.through; i++)
+    {
+        const Passage& p = aim.passages[i];
+        if (p.side < 0 || p.side >= static_cast<int>(gateWorld.sides.size()))
+        {
+            return false;
+        }
+        const Side& sd = gateWorld.sides[p.side];
+        // Into the opening first, touching what one walking in touches (the start map's skill triggers).
+        setVec(ent->v.origin, p.in);
+        setVec(ent->v.oldorigin, p.in);
+        SV_LinkEdict(ent, true);
+        if (ent->free || ent->v.health <= 0.f || vec(ent->v.origin) != p.in)
+        {
+            return false;
+        }
+        crossPlayer(ent, sd, EDICT_NUM(sd.trigger), cs);
+        if (ent->free || ent->v.health <= 0.f || glm::distance(vec(ent->v.origin), p.out) > 1.f)
+        {
+            return false;
+        }
+    }
+    cs.leavingSide = -1; // (he stands clear of the last exit: nothing trails behind its plane)
+    return true;
+}
+
+void serverWriteAll(sizebuf_t* msg)
+{
+    MSG_WriteByte(msg, svc_stufftext);
+    MSG_WriteString(msg, "//vr_aimthrough 1\n");
+}
+} // namespace qvr::teleport
 
 // VR_ClientTeleport (teleport2): a player teleported to a spot past a gate's plane (the aim goes through a teleporter's
 // trigger: the start map's skill gates aimed into) is carried through it as walking into it would carry him (QuakeC's
