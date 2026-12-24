@@ -285,7 +285,9 @@ export FAKEXR_LOG="$(cygpath -w "$LOG")" FAKEXR_HEADSET=fakexr_steam FAKEXR_UNFO
 unset FAKEXR_FAIL_INSTANCE FAKEXR_D3D11 FAKEXR_EYE
 P="vr_xr_test 1;vr_xr_runtime 0;vr_xr_runtime_fallback 0;vr_xr_test_runtimes \"$ST\";vr_xr_test_active \"$ST\";vr_xr_test_processes vrserver.exe;vr_backend openxr;map start"
 S="$P;vr_xr_unfocused_pause 1;wait500;vr_debug_runtime_menu 1;wait5;vr_debug_runtime_menu 0;wait5;toggleconsole;quit"
-bash "$KIT/run.sh" "$NAME" -Script "$S" -Full -Sound -Filter "VR: the|session lost" > "$OUT/pause_on.log"
+# The mix fades over 100 ms of real audio samples. An unpaced mock can
+# finish all 100 unfocused frames sooner than that on a fast machine.
+FAKEXR_PERIOD_MS=3 bash "$KIT/run.sh" "$NAME" -Script "$S" -Full -Sound -Filter "VR: the|session lost" > "$OUT/pause_on.log"
 S="$P;vr_xr_unfocused_pause 0;wait500;toggleconsole;quit"
 bash "$KIT/run.sh" "$NAME" -Script "$S" -Full -Filter "VR: the|session lost" > "$OUT/pause_off.log"
 unset FAKEXR_HEADSET FAKEXR_UNFOCUS

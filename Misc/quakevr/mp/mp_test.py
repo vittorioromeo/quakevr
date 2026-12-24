@@ -2867,14 +2867,17 @@ def guestpanels(s, dedicated=False):
                   "ironman": "Ironman (no saves)", "pickups": "Randomized Pickups", "enemycount": "Enemy Count"}
     a = s.server(dedicated=dedicated, flat=True, name="server" if dedicated else "A").start()
     b = s.client("B", flat=True).start()
-    a.cmd("%svr_runpick_enemycount 1; coop 1; deathmatch 0; skill 1; map vrstart; vr_mp_status" % (
+    # Both campaign panels must start on Quake. A prior arena run can
+    # leave index 100 in the shared test directory's archived settings.
+    a.cmd("%svr_activestartpaknameidx 0; vr_runpick_enemycount 1; coop 1; deathmatch 0; skill 1; map vrstart; vr_mp_status" % (
         "" if dedicated else "name Ann; disconnect; maxplayers 4; listen 1; "))
     a.wait(r"mp_server: map=vrstart", 120, what="the server on vrstart")
     if not dedicated:
         a.wait(r"mp_event: .*joined map=vrstart", 120, what="A in the hub")
         a.cmd("god; notarget; setpos -1150 -330 176 0 90 0")  # (off the one start: B's spawn would telefrag him)
         before, _ = nextrun_rows(a, "the host's panel before B")
-    b.cmd("name Bob; vr_runpick_glasscannon 1; vr_runpick_meleeonly 1; vr_runpick_ironman 1; vr_runpick_pickups 2; vr_runpick_style 1")
+    b.cmd("name Bob; vr_activestartpaknameidx 0; vr_runpick_glasscannon 1; vr_runpick_meleeonly 1; "
+          "vr_runpick_ironman 1; vr_runpick_pickups 2; vr_runpick_style 1")
     mine = cvars_of(b, NEXTRUN_PICKS)
     b.cmd(s.connect_cmd(b))
     _, jb = b.wait(r"mp_event: .*joined map=vrstart", 120, what="B in the hub")
@@ -3002,6 +3005,7 @@ def guestpanels(s, dedicated=False):
         into_portal(a, a, "the host takes the teleporter")
         b.wait(r"mp_event: .*joined map=vrarena", 120, since, "B taken along to the arena")
         ran = run_values(a, "the arena's run")
+        a.cmd("vr_activestartpaknameidx 0")
         s.check("the arena's run is what B's panel said", ran["glasscannon"] == "On" and ran["allelites"] == "On" and
                 ran["meleeonly"] == "Off" and ran["ironman"] == "Off", repr(ran))
     else:
