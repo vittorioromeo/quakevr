@@ -661,6 +661,7 @@ vr_bodytrack_slime_walk|1|Body|Walking Tracking|Advanced Settings > Body > Walki
 vr_bodytrack_slime_smooth|1|Body|Leg Smoothing|Advanced Settings > Body > Leg Smoothing
 vr_bodytrack_slime_kicks|1|Body|Physical Kicks|Advanced Settings > Body > Physical Kicks
 vr_bodytrack_slime_speed|1|Body|Kick Speed|Advanced Settings > Body > Kick Speed
+vr_bodytrack_slime_maxspeed|1|Body|Full Power Speed|Advanced Settings > Body > Full Power Speed
 vr_bodytrack_slime_range|1|Body|Kick Reach|Advanced Settings > Body > Kick Reach
 vr_body_torso_back|1|Body|Torso Offset|Advanced Settings > Body > Torso Offset
 vr_body_legs_back|1|Body|Legs Offset|Advanced Settings > Body > Legs Offset
