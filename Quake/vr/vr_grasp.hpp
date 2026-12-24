@@ -66,6 +66,12 @@ void reset();
 // The shape of `e`'s model at `frame` (or the entity's own if < 0); nullptr if it has none.
 [[nodiscard]] const Shape* modelShape(const qmodel_t* model, int frame);
 [[nodiscard]] const Shape* shapeOf(const entity_t& e, int frame);
+// The client's source of the meshes that bend without a frame of their own (ragdoll::pieceMesh: a cut-off limb held):
+// asked first by shapeOf and worldTriangles. False: `e` is not one.
+using BentMesh = bool (*)(const entity_t& e, int& num, int& serial, const qmodel_t*& model, za::Vector<Triangle>* out);
+void setBentMesh(BentMesh source);
+// The model whose coordinates `e`'s bent shape is in (null: it has none), whatever copy is drawn in its place now.
+[[nodiscard]] const qmodel_t* bentModel(const entity_t& e);
 
 // A shape of triangles of its own coordinates (a ragdoll's limb, its rest pose: vr_view.cpp), kept as shapeOf's are, by
 // `model` and `id` (negative: shapeOf's are its frames). Made from `tris` if it isn't yet (nullptr: only looked up);

@@ -89,7 +89,8 @@ Precached precache(const za::Vector<za::String>& names, bool all)
             const za::U32 head = ragdoll::headBones(*rig);
             for (int bone = 0; bone < rig->numBones && bone < 32; bone++)
             {
-                if (ragdoll::limbJoint(*rig, bone) && !(head & (1u << bone)) && limbmodel::available(model->name, bone))
+                if (ragdoll::limbJoint(*rig, bone) && (bone == rig->head || !(head & (1u << bone))) &&
+                    limbmodel::available(model->name, bone))
                 {
                     const char* limb = limbmodel::keptName(model->name, bone, 0);
                     if (!has(limb))

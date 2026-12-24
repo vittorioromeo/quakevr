@@ -15,6 +15,7 @@
 #include "progs.h"
 #include "server.h"
 #include "console.h"
+#include "cmd.h"
 #include "host.h"
 #include "vr_box3d.hpp"
 #include "vr_box3d_internal.hpp"
@@ -30,6 +31,7 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Acos.hpp"
@@ -846,17 +848,49 @@ glm::vec3 limbEnd(edict_t* ent, const glm::vec3& end)
 }
 
 // Each jointed piece: its parts, awake, its joints' widest gap and each joint's bend from straight (degrees).
+// Every gib lying loose thrown up at `speed` units/s, each its own way and turning (the cost scenes' pieces in the air).
+void flingGibs(float speed)
+{
+    int flung = 0;
+    qvr::progs::forEachEdict(svs.maxclients + 1,
+                             [&](edict_t* ent)
+    {
+        Slot& s = world->slots[NUM_FOR_EDICT(ent)];
+        if (s.kind != Kind::Prop || B3_IS_NULL(s.body) || !ZA_STRSTR(PR_GetString(ent->v.model), "#limb"))
+        {
+            return;
+        }
+        const float a = static_cast<float>(flung++) * 2.4f;
+        store(glm::vec3{glm::cos(a) * 0.4f, glm::sin(a) * 0.4f, 1.f} * speed, ent->v.velocity);
+        s.spin = glm::vec3{glm::sin(a), glm::cos(a), 0.5f} * 8.f;
+        b3Body_SetAngularVelocity(s.body, b3Vec3{s.spin.x, s.spin.y, s.spin.z});
+    });
+    Con_Printf("vr_limb_list: %d flung up at %.0f units/s\n", flung, speed);
+}
+
+// vr_limb_list [fling <units/s> | quiet]
 void limbList_f()
 {
     if (!world)
     {
         return;
     }
-    int awake = 0, stiff = 0;
+    if (Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(1), "fling"))
+    {
+        const progs::ServerVm vm;
+        flingGibs(static_cast<float>(Q_atof(Cmd_Argv(2))));
+        return;
+    }
+    const bool quiet = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "quiet"); // (the last line alone)
+    int        awake = 0, stiff = 0;
     for (const Limb& l : world->limbs)
     {
         awake += l.asleep ? 0 : 1;
         stiff += l.stiff ? 1 : 0;
+        if (quiet)
+        {
+            continue;
+        }
         Con_Printf("limb %d %s: %d parts, root %s, %s%s, gap %.2f;",
                    l.num,
                    l.rig->model->name,

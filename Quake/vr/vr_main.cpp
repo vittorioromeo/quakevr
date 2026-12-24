@@ -3083,6 +3083,7 @@ extern "C" void VR_ClientInit()
     Cmd_AddCommand("vr_test_confirm", testConfirm_f);
     kickcancel::registerCommands(); // vr_kickcancel_info, vr_kickcancel_test
     Cmd_AddCommand("vr_ragdoll_info", ragdoll::info_f);
+    grasp::setBentMesh(ragdoll::pieceMesh); // (the hands on a cut-off limb: its mesh as it hangs)
     Cmd_AddCommand("vr_torso_report", torso::report_f);
     bodytrack::registerCommands();    // vr_bodytrack_status, vr_bodytrack_stats
     dlightmap::registerCommands();    // vr_gl_world_dlmap_info

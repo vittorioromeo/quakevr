@@ -194,7 +194,7 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch)
     // The piece as it is (its middle), and the joint (its pivot on the part it is cut from).
     const b3BodyId         hb   = r.body[static_cast<za::SizeT>(head)];
     const b3WorldTransform hx   = b3Body_GetTransform(hb);
-    const glm::vec3        mid  = ragdoll::limbMiddle(rig, isHead ? (1u << head) : bones);
+    const glm::vec3        mid  = ragdoll::limbMiddle(rig, bones); // (its model's origin: vr_limbmodel.cpp)
     r.headRot                   = fromB3(hx.q);
     r.headMid                   = r.headRot * (mid * r.scale) + world->toU(hx.p);
     r.lastCut                   = bone;

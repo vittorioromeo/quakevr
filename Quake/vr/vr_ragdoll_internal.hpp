@@ -71,6 +71,9 @@ struct Published
     {
         return (heldBy >> (seat * 2)) & 3;
     }
+    // A cut-off limb's drawn mesh as the hands on it last had it made (pieceMesh): its parts' turns then, and its count.
+    za::Array<glm::quat, maxBones> meshRot{};
+    int                            meshRoot{-1}, meshSerial{0};
     // As drawn this frame (swapModels; drawnFrame: host_framecount).
     za::Array<glm::quat, maxBones> drawRot{};
     za::Array<glm::vec3, maxBones> drawPos{};

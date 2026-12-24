@@ -30,6 +30,10 @@
 
 #include "Zancle/Container/Vector.hpp"
 
+namespace qvr::grasp
+{
+struct Triangle;
+}
 namespace qvr::ragdoll
 {
 namespace detail
@@ -281,6 +285,12 @@ void motionTest_f();
 bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, const Rig** rig = nullptr);
 // A cut-off limb (Rig::piece) as drawn now: part `part`'s place in part `root`'s space (units). False: not one.
 bool piecePart(int num, int root, int part, glm::quat& rot, glm::vec3& pos);
+// The model `e` has on the server, also while a skinned copy is drawn in its place (swapModels to restoreModels).
+[[nodiscard]] qmodel_t* ownModel(const entity_t& e);
+// (grasp::setBentMesh) Its triangles as it hangs now, in its own model's coordinates as an unbent model's are: what
+// grasp::shapeOf and worldTriangles give for it, so every hand pose on a held piece has the mesh that is drawn. Made
+// again (`serial` another) when it has bent 20 degrees since, or 4 and hangs still. False: not one.
+bool pieceMesh(const entity_t& e, int& num, int& serial, const qmodel_t*& model, za::Vector<grasp::Triangle>* out);
 // Whether ragdoll `num` bleeds as last published: a corpse's or a wounded one's (not one only shoved down).
 [[nodiscard]] bool drawnBleeds(int num);
 // A tug's held arm as drawn now (drawnPose's stretch; the local player's `hand`, QC's: 0 the off hand): the factor its

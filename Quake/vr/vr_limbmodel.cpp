@@ -940,6 +940,13 @@ void               startKind(edict_t* ent, int index); // (below)
 } // namespace
 
 // (each kind of monster once: the first of its model's; a limb its first cut takes whole, as box3d::limbModel names it)
+// The joints of `ent` a cut can take off whole now (bits): its limbs' and its head's.
+[[nodiscard]] za::U32 cutJoints(edict_t* ent)
+{
+    const za::U32 head = box3d::limbInfo(ent, 3, -1);
+    return box3d::limbInfo(ent, 0, -1) | (head < 32u ? 1u << head : 0u);
+}
+
 void prebuild()
 {
     if (!vr_limbs.value || !vr_limbs_prebuild.value || !VR_AllowLatePrecache())
@@ -981,7 +988,7 @@ void prebuild()
         const float oldIndex = ent->v.modelindex;
         waiting += static_cast<int>(oldIndex) != index;
         ent->v.modelindex    = static_cast<float>(index);
-        const za::U32 joints = box3d::limbInfo(ent, 0, -1);
+        const za::U32 joints = cutJoints(ent);
         for (int bone = 0; bone < 32; bone++)
         {
             const char* name = (joints & (1u << bone)) ? box3d::limbModel(ent, bone) : "";
@@ -1060,7 +1067,7 @@ namespace
 void startKind(edict_t* ent, int index)
 {
     LateKind      kind;
-    const za::U32 joints = box3d::limbInfo(ent, 0, -1);
+    const za::U32 joints = cutJoints(ent);
     for (int bone = 0; bone < 32; bone++)
     {
         const char* name = (joints & (1u << bone)) ? box3d::limbModel(ent, bone) : "";

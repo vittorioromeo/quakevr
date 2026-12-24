@@ -2219,6 +2219,20 @@ void VR_Decap_After (Ent targ)
 	// };
 }
 
+// (limbsys) Its own head off its own model, with its skin and its wounds, a limb's model as the others cut off it
+// (vr_limbmodel.cpp); `m`, the game's model of its head, where its own can't be made.
+Str VR_Decap_OwnHead (Ent e, Str m)
+{
+	QCPP_VM ();
+	const float bone = bi::ragdolllimbs (e, 3.0f);
+	if (!QI (QCPP_SNE (m.id (), qstr::empty)) || !qbi::cvar_hget (G->cvarh_vr_limbs) || !(bone > 0.0f && bone < 32.0f))
+	{
+		return m;
+	}
+	const Str own = bi::limbmodel (e, bone);
+	return QI (QCPP_SNE (own.id (), qstr::empty)) ? own : m;
+}
+
 // vr_decap.qc:641
 Ent VR_Decap_ThrowHead (Ent c, Str m, glm::vec3 xAt, glm::vec3 xAng, glm::vec3 xVel, glm::vec3 xSpin)
 {
@@ -2235,6 +2249,7 @@ Ent VR_Decap_ThrowHead (Ent c, Str m, glm::vec3 xAt, glm::vec3 xAng, glm::vec3 x
 	Ent (h).set (&qfields::frame, 0.0f);
 	// h.model_scale = c.model_scale;
 	Ent (h).set (&qfields::model_scale, E (c)->model_scale);
+	Ent (h).set (&qfields::skin, E (c)->skin); // (limbsys: its own head's skins are its body's)
 	// setorigin(h, xAt);
 	bi::setorigin (Ent (h), xAt);
 	// h.angles = xAng;
@@ -2474,7 +2489,7 @@ void VR_Decap_Effects (Ent e, glm::vec3 xVel, float xHow)
 		v0 = bi::ragdollcut (e, 0.0f);
 		v1 = bi::ragdollcut (e, 1.0f);
 		v2 = bi::ragdollcut (e, 2.0f);
-		qc::VR_Decap_ThrowHead (e, Str (m), v0, v1, v2, bi::ragdollcut (e, 3.0f));
+		qc::VR_Decap_ThrowHead (e, qc::VR_Decap_OwnHead (e, Str (m)), v0, v1, v2, bi::ragdollcut (e, 3.0f));
 	}
 	// vector neck = ragdollcut(e, 4);
 	neck = bi::ragdollcut (e, 4.0f);

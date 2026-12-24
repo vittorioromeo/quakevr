@@ -514,8 +514,8 @@ struct Box
 
 [[nodiscard]] bool valid(int ent, const qmodel_t* model)
 {
-    return ent > 0 && ent < cl.num_entities && cl_entities[ent].model && (!model || cl_entities[ent].model == model) &&
-           cl_entities[ent].model->type != mod_sprite;
+    return ent > 0 && ent < cl.num_entities && cl_entities[ent].model &&
+           (!model || ragdoll::ownModel(cl_entities[ent]) == model) && cl_entities[ent].model->type != mod_sprite;
 }
 
 [[nodiscard]] bool netPlace(int ent, int h, glm::vec3& pos, glm::mat3& rot)
@@ -709,7 +709,7 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
             hd.pos = glm::transpose(hand) * (o - s.pos[h]);
             hd.rot = glm::transpose(hand) * held::axesFromAngles(e.msg_angles[0], brush);
         }
-        hd.model      = e.model;
+        hd.model      = ragdoll::ownModel(e);
         hd.placed     = true;
         hd.generation = props::settingsGeneration();
     }
@@ -1251,7 +1251,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         for (int h = 0; h < 2; h++)
         {
             const Held& hd = hs().holding[h];
-            if (hd.ent == ent && hd.placed && hd.model == e.model)
+            if (hd.ent == ent && hd.placed && hd.model == ragdoll::ownModel(e))
             {
                 const glm::mat3 hand = glm::mat3_cast(hands[h].rot);
                 joining              = 1 - h;
@@ -1261,7 +1261,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         }
         hs().both       = Both{};
         hs().both.ent   = ent;
-        hs().both.model = e.model;
+        hs().both.model = ragdoll::ownModel(e);
         // A listen server: the server's own hold (its grips and turns in the hands as it took them when the second
         // hand gripped), so that both place it alike. Recorded here, a frame or more later from hands that moved since,
         // the grips differed from the server's by as much. A remote server: from where it is drawn now.
@@ -1276,7 +1276,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         auto& prop = hs().remoteSurface;
         if (!local && joining >= 0 && held::drawnBox(ent, prop.lo, prop.hi))
         {
-            prop.slot  = props::slotForModel(e.model);
+            prop.slot  = props::slotForModel(ragdoll::ownModel(e));
             prop.brush = brush;
             if (grip::freeGrip(prop))
             {
@@ -1329,7 +1329,7 @@ void bothFrame(const hands::State& s, int ent, double now)
     for (Held& hd : hs().holding)
     {
         hd.drawn   = true;
-        hd.model   = e.model;
+        hd.model   = ragdoll::ownModel(e);
         hd.lastPos = hs().both.object.pos;
         hd.lastRot = rot;
     }

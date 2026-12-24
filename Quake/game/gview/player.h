@@ -23,7 +23,9 @@ struct qgv_player
 	float VR_ATT_DAGGER_; // 618
 	int _619[1];
 	float FL_CLIENT_; // 620
-	int _621[5];
+	int _621[1];
+	float FL_MONSTER_; // 622
+	int _623[3];
 	float FL_ONGROUND_; // 626
 	int _627[6];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
