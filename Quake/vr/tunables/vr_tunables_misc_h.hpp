@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "66660229d6ef6f36")
+#pragma detect_mismatch("qvr_tunables_table", "76cfa7cd24056fb9")
 #endif
 
 namespace qvr
@@ -87,7 +87,7 @@ inline constexpr Tunable vr_handprint_count{"vr_handprint_count", "8", tunableVa
 inline constexpr Tunable vr_handprint_size{"vr_handprint_size", "1.6", tunableValue("1.6")};
 inline constexpr Tunable vr_hit_player_fatten{"vr_hit_player_fatten", "0", tunableValue("0")};
 #else
-extern Tunable tunables[3988]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3991]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_heavy_auto_from = tunables[64];
 inline constexpr Tunable& vr_heavy_auto_full = tunables[65];
 inline constexpr Tunable& vr_held_fit_gaps = tunables[112];
@@ -95,71 +95,71 @@ inline constexpr Tunable& vr_hit_stagger_throw_ref = tunables[113];
 inline constexpr Tunable& vr_hit_stagger_melee_ref = tunables[114];
 inline constexpr Tunable& vr_hit_stagger_damage = tunables[115];
 inline constexpr Tunable& vr_hit_stagger_push = tunables[116];
-inline constexpr Tunable& vr_holster_leg_follow = tunables[265];
-inline constexpr Tunable& vr_hip_holster_crouch_z = tunables[297];
-inline constexpr Tunable& vr_hip_holster_crouch_pitch = tunables[298];
-inline constexpr Tunable& vr_hip_holster_crouch_yaw = tunables[299];
-inline constexpr Tunable& vr_held_collide_max = tunables[372];
-inline constexpr Tunable& vr_held_collide_wall_max = tunables[373];
-inline constexpr Tunable& vr_held_fit_gap = tunables[374];
-inline constexpr Tunable& vr_hand_collide = tunables[392];
-inline constexpr Tunable& vr_hand_collide_props_margin = tunables[393];
-inline constexpr Tunable& vr_hitmodel_skin_keep = tunables[509];
-inline constexpr Tunable& vr_hit_react_strength = tunables[569];
-inline constexpr Tunable& vr_hit_react_time = tunables[570];
-inline constexpr Tunable& vr_hand_fit_palm = tunables[663];
-inline constexpr Tunable& vr_hand_fit_palm_weapon = tunables[664];
-inline constexpr Tunable& vr_hand_fit_palm_turn = tunables[665];
-inline constexpr Tunable& vr_hand_fit_overlap = tunables[666];
-inline constexpr Tunable& vr_hand_fit_overlap_hands = tunables[667];
-inline constexpr Tunable& vr_hand_walls = tunables[668];
-inline constexpr Tunable& vr_hand_fit_blend = tunables[671];
-inline constexpr Tunable& vr_hand_fit_resolve = tunables[672];
-inline constexpr Tunable& vr_hip_holster_pitch = tunables[673];
-inline constexpr Tunable& vr_hip_holster_yaw = tunables[674];
-inline constexpr Tunable& vr_hip_holster_roll = tunables[675];
-inline constexpr Tunable& vr_holster_zone_scale = tunables[679];
-inline constexpr Tunable& vr_holster_zone_hysteresis = tunables[680];
-inline constexpr Tunable& vr_holster_haptic_time = tunables[707];
-inline constexpr Tunable& vr_hotblade_heat_time = tunables[712];
-inline constexpr Tunable& vr_hotblade_damage = tunables[713];
-inline constexpr Tunable& vr_hotblade_light_radius = tunables[714];
-inline constexpr Tunable& vr_hotblade_ember_rate = tunables[715];
-inline constexpr Tunable& vr_hotblade_trail_linger = tunables[716];
-inline constexpr Tunable& vr_hotblade_trail_speed = tunables[717];
-inline constexpr Tunable& vr_hotblade_hue = tunables[718];
-inline constexpr Tunable& vr_hotblade_sound = tunables[719];
-inline constexpr Tunable& vr_heavy = tunables[882];
-inline constexpr Tunable& vr_heavy_struggle = tunables[883];
-inline constexpr Tunable& vr_heavy_struggle_stiffness = tunables[884];
-inline constexpr Tunable& vr_heavy_struggle_damping = tunables[885];
-inline constexpr Tunable& vr_heavy_droop = tunables[886];
-inline constexpr Tunable& vr_heavy_droop_deg = tunables[887];
-inline constexpr Tunable& vr_heavy_recoil = tunables[888];
-inline constexpr Tunable& vr_heavy_recoil_kick = tunables[889];
-inline constexpr Tunable& vr_heavy_recoil_recovery = tunables[890];
-inline constexpr Tunable& vr_heavy_recoil_time = tunables[891];
-inline constexpr Tunable& vr_heavy_melee_2h = tunables[892];
-inline constexpr Tunable& vr_heavy_swing_arc = tunables[893];
-inline constexpr Tunable& vr_heavy_swing_time = tunables[894];
-inline constexpr Tunable& vr_heavy_swing_strength = tunables[895];
-inline constexpr Tunable& vr_hit_tolerance_guns = tunables[1269];
-inline constexpr Tunable& vr_hit_tolerance_grapple = tunables[1270];
-inline constexpr Tunable& vr_hit_melee_scale = tunables[1271];
-inline constexpr Tunable& vr_hit_tolerance_thrown = tunables[1272];
-inline constexpr Tunable& vr_hit_stagger_chance = tunables[1423];
-inline constexpr Tunable& vr_hit_stagger_min = tunables[1424];
-inline constexpr Tunable& vr_hit_stagger_head = tunables[1425];
-inline constexpr Tunable& vr_hit_stagger_resist = tunables[1426];
-inline constexpr Tunable& vr_hit_stagger_cooldown = tunables[1427];
-inline constexpr Tunable& vr_headbutt_damage = tunables[1484];
-inline constexpr Tunable& vr_hull_build_mb = tunables[1865];
-inline constexpr Tunable& vr_heap_load_hold = tunables[1866];
-inline constexpr Tunable& vr_hitmodel_points_subset = tunables[1871];
-inline constexpr Tunable& vr_hitmodel_drawn = tunables[1873];
-inline constexpr Tunable& vr_handprint_count = tunables[1900];
-inline constexpr Tunable& vr_handprint_size = tunables[1901];
-inline constexpr Tunable& vr_hit_player_fatten = tunables[3285];
+inline constexpr Tunable& vr_holster_leg_follow = tunables[268];
+inline constexpr Tunable& vr_hip_holster_crouch_z = tunables[300];
+inline constexpr Tunable& vr_hip_holster_crouch_pitch = tunables[301];
+inline constexpr Tunable& vr_hip_holster_crouch_yaw = tunables[302];
+inline constexpr Tunable& vr_held_collide_max = tunables[375];
+inline constexpr Tunable& vr_held_collide_wall_max = tunables[376];
+inline constexpr Tunable& vr_held_fit_gap = tunables[377];
+inline constexpr Tunable& vr_hand_collide = tunables[395];
+inline constexpr Tunable& vr_hand_collide_props_margin = tunables[396];
+inline constexpr Tunable& vr_hitmodel_skin_keep = tunables[512];
+inline constexpr Tunable& vr_hit_react_strength = tunables[572];
+inline constexpr Tunable& vr_hit_react_time = tunables[573];
+inline constexpr Tunable& vr_hand_fit_palm = tunables[666];
+inline constexpr Tunable& vr_hand_fit_palm_weapon = tunables[667];
+inline constexpr Tunable& vr_hand_fit_palm_turn = tunables[668];
+inline constexpr Tunable& vr_hand_fit_overlap = tunables[669];
+inline constexpr Tunable& vr_hand_fit_overlap_hands = tunables[670];
+inline constexpr Tunable& vr_hand_walls = tunables[671];
+inline constexpr Tunable& vr_hand_fit_blend = tunables[674];
+inline constexpr Tunable& vr_hand_fit_resolve = tunables[675];
+inline constexpr Tunable& vr_hip_holster_pitch = tunables[676];
+inline constexpr Tunable& vr_hip_holster_yaw = tunables[677];
+inline constexpr Tunable& vr_hip_holster_roll = tunables[678];
+inline constexpr Tunable& vr_holster_zone_scale = tunables[682];
+inline constexpr Tunable& vr_holster_zone_hysteresis = tunables[683];
+inline constexpr Tunable& vr_holster_haptic_time = tunables[710];
+inline constexpr Tunable& vr_hotblade_heat_time = tunables[715];
+inline constexpr Tunable& vr_hotblade_damage = tunables[716];
+inline constexpr Tunable& vr_hotblade_light_radius = tunables[717];
+inline constexpr Tunable& vr_hotblade_ember_rate = tunables[718];
+inline constexpr Tunable& vr_hotblade_trail_linger = tunables[719];
+inline constexpr Tunable& vr_hotblade_trail_speed = tunables[720];
+inline constexpr Tunable& vr_hotblade_hue = tunables[721];
+inline constexpr Tunable& vr_hotblade_sound = tunables[722];
+inline constexpr Tunable& vr_heavy = tunables[885];
+inline constexpr Tunable& vr_heavy_struggle = tunables[886];
+inline constexpr Tunable& vr_heavy_struggle_stiffness = tunables[887];
+inline constexpr Tunable& vr_heavy_struggle_damping = tunables[888];
+inline constexpr Tunable& vr_heavy_droop = tunables[889];
+inline constexpr Tunable& vr_heavy_droop_deg = tunables[890];
+inline constexpr Tunable& vr_heavy_recoil = tunables[891];
+inline constexpr Tunable& vr_heavy_recoil_kick = tunables[892];
+inline constexpr Tunable& vr_heavy_recoil_recovery = tunables[893];
+inline constexpr Tunable& vr_heavy_recoil_time = tunables[894];
+inline constexpr Tunable& vr_heavy_melee_2h = tunables[895];
+inline constexpr Tunable& vr_heavy_swing_arc = tunables[896];
+inline constexpr Tunable& vr_heavy_swing_time = tunables[897];
+inline constexpr Tunable& vr_heavy_swing_strength = tunables[898];
+inline constexpr Tunable& vr_hit_tolerance_guns = tunables[1272];
+inline constexpr Tunable& vr_hit_tolerance_grapple = tunables[1273];
+inline constexpr Tunable& vr_hit_melee_scale = tunables[1274];
+inline constexpr Tunable& vr_hit_tolerance_thrown = tunables[1275];
+inline constexpr Tunable& vr_hit_stagger_chance = tunables[1426];
+inline constexpr Tunable& vr_hit_stagger_min = tunables[1427];
+inline constexpr Tunable& vr_hit_stagger_head = tunables[1428];
+inline constexpr Tunable& vr_hit_stagger_resist = tunables[1429];
+inline constexpr Tunable& vr_hit_stagger_cooldown = tunables[1430];
+inline constexpr Tunable& vr_headbutt_damage = tunables[1487];
+inline constexpr Tunable& vr_hull_build_mb = tunables[1868];
+inline constexpr Tunable& vr_heap_load_hold = tunables[1869];
+inline constexpr Tunable& vr_hitmodel_points_subset = tunables[1874];
+inline constexpr Tunable& vr_hitmodel_drawn = tunables[1876];
+inline constexpr Tunable& vr_handprint_count = tunables[1903];
+inline constexpr Tunable& vr_handprint_size = tunables[1904];
+inline constexpr Tunable& vr_hit_player_fatten = tunables[3288];
 #endif
 
 } // namespace qvr

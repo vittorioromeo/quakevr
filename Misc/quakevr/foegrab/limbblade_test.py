@@ -30,25 +30,29 @@ TURN = "-55 25 0"  # (the blade up and across: what is on it hangs beside it)
 
 
 def look(t, mark):
-    return [(t, "cmd echo MARK " + mark), (t, "cmd vr_limb_list"), (t, "cmd vr_limb_test 49"), (t, "cmd vr_limb_drawn")]
+    # (One line: a frame's commands each go ahead of the one before, so that as lines of their own they ran last first and
+    # each look was read as the mark's before it.)
+    return [(t, "cmd echo MARK %s;vr_limb_list;vr_limb_test 49;vr_limb_drawn" % mark)]
 
 
 def motion(case):
     put = "cmd vr_limb_test %d" % (48 if "head" in case else 47)
     rel = lambda t, d: (t, "rel main %.3f %.3f %.3f" % d)
-    keys = [(0, "cmd vr_mock_hand main %.3f %.3f %.3f" % HAND), (0.05, "cmd vr_mock_hand_turn main " + TURN), (0.3, put)] + look(1.6, "rest")
+    keys = [(0, "cmd vr_mock_hand main %.3f %.3f %.3f" % HAND), (0.05, "cmd vr_mock_hand_turn main " + TURN), (0.3, put)] + look(2.4, "rest")
     if DRAW:
-        keys += [(1.7, "cmd screenshot")]
-    keys += [rel(1.8, (0, 0, 0)), rel(2.3, (0.3, 0, 0)), rel(3.3, (-0.3, 0, 0)), rel(3.8, (0, 0, 0)), (3.9, "cmd vr_mock_hand_turn main 0 30 0")]
-    keys += look(5.6, "slow")
-    keys += [rel(5.9, (0, 0, 0)), rel(6.02, (-1.2, 0, 0)), rel(6.4, (-1.2, 0, 0)), rel(6.9, (0, 0, 0))] + look(6.6, "off")
+        keys += [(2.45, "cmd screenshot")]
+    # (The hand's turn is by so much more each time: 30 degrees in half a second.)
+    keys += [rel(2.6, (0, 0, 0)), rel(3.1, (0.3, 0, 0)), rel(4.1, (-0.3, 0, 0)), rel(4.6, (0, 0, 0))]
+    keys += [(4.7 + 0.05 * i, "cmd vr_mock_hand_turn main 0 3 0") for i in range(1, 11)]
+    keys += look(6.7, "calm") + look(6.75, "slow")
+    keys += [rel(7.6, (0, 0, 0)), rel(7.72, (-1.2, 0, 0)), rel(8.1, (-1.2, 0, 0)), rel(8.6, (0, 0, 0))] + look(9.6, "off")
     if case == "axe_head":  # (the head thrown off bursts on the wall: another's)
-        keys += [(7.6, "cmd vr_embed_cuton 0"), (7.7, "cmd vr_decap_test 1"), (8.5, "cmd vr_embed_cuton 1")]
-    keys += ([(8.6, put)] if case.startswith("axe") else []) + look(9.6, "again")
+        keys += [(10.0, "cmd vr_embed_cuton 0"), (10.1, "cmd vr_decap_test 1"), (10.9, "cmd vr_embed_cuton 1")]
+    keys += ([(11.0, put)] if case.startswith("axe") else []) + look(12.0, "again")
     # (The hand glides there: put there at once, it strikes what is on the blade off it.)
     near = "cmd vr_mock_hand_to off nearest %s 0 palm" % ("vr_limb" if "limb" in case else "monster_army")
-    keys += [(9.65, "cmd vr_mock_hand_glide 0.6"), (9.7, "cmd vr_mock_hand_to off held %.2f" % ALONG[case[:3]]), (10.4, near), (11.1, "cmd +graboff")]
-    keys += [(11.5, "cmd vr_mock_hand_glide 0.15"), (11.52, "cmd vr_mock_hand_to off by -6 18 -4")] + look(12.4, "hand")
+    keys += [(12.05, "cmd vr_mock_hand_glide 0.6"), (12.1, "cmd vr_mock_hand_to off held %.2f" % ALONG[case[:3]]), (12.8, near), (13.5, "cmd +graboff")]
+    keys += [(13.9, "cmd vr_mock_hand_glide 0.15"), (13.92, "cmd vr_mock_hand_to off by -6 18 -4")] + look(14.8, "hand")
     name = "limbblade_" + case
     os.makedirs(MOTIONS, exist_ok=True)
     with open(os.path.join(MOTIONS, name + ".mock"), "w") as f:
@@ -60,7 +64,7 @@ def play(case):
     scene = "limb_blade_axe" if case.startswith("axe") else "vr_skewer_snap"
     cut = "vr_decap_test 1;wait20;vr_test_kill 1;wait120;vr_limb_test 3"
     script = ("sv_random_seed 7;vr_scenario %s;wait150;god;notarget;developer 1;vr_debug_carry 1;vr_test_spawn_dead 0;vr_embed_cuton 0;%s;wait250;vr_embed_cuton 1;vr_mock_play %s;"
-              "wait960;toggleconsole;quit" % (scene, cut, motion(case)))
+              "wait1180;toggleconsole;quit" % (scene, cut, motion(case)))
     args = ["-Script", script, "-Filter", FILTER, "-Timeout", "200"] + (["-Draw", "-Out", "limbblade_%s.png" % case] if DRAW else [])
     out = qvrtest.run_sh(AGENT, args).replace("\r", "")
     with open(os.path.join(qvrtest.tree(AGENT), "scratch", "limbblade_%s.txt" % case), "w") as f:
@@ -111,6 +115,8 @@ def judge(case, flat):
     on, flesh, line, gap, srv, cl = read(flat, "slow", num)
     TALLY.check(on and flesh < 0.3 and gap < 0.3, "%s: carried, swung slowly and turned: on it %s, its flesh %.2f units off its place, the joint %.2f apart" % (case, on, flesh, gap))
     if limb:
+        moved = far(read(flat, "calm", num)[4], srv)
+        TALLY.check(moved < 0.5, "%s: 1.2 s after the turn it hangs still (%.2f units in 0.05 s)" % (case, moved))
         # (Drawn on the blade as it is drawn, that knocked by what it met (vr_held.cpp's skewered gibs): the shape as the
         # server's a frame ago, the place as far off as the blade.)
         TALLY.check(bent(srv, cl) < 1 and far(srv, cl) < 4, "%s: drawn bent as the server has it after that too (%.2f; its place %.2f off)" % (case, bent(srv, cl), far(srv, cl)))

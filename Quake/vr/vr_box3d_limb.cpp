@@ -322,7 +322,7 @@ void joinParts(Limb& l, edict_t* ent, b3BodyId base)
                                                                     qvr::box3d::detail::Tune::Limits),
                                    0.05f,
                                    3.f);
-    const float heavy  = massOf(ent) * za::max(vr_limbs_joint_friction.value, 0.f);
+    const float heavy  = massOf(ent);
     const float k      = l.scale / world->m2u;
     for (int b = 1; b < l.rig->numBones; b++)
     {
@@ -331,14 +331,23 @@ void joinParts(Limb& l, edict_t* ent, b3BodyId base)
         {
             b3DestroyJoint(joint, false);
         }
-        const ragdoll::Bone& bone     = l.rig->bones[b];
-        const float          friction = heavy * l.share[static_cast<za::SizeT>(b)];
-        const auto           setBase  = [&](b3JointDef& def)
+        const ragdoll::Bone& bone = l.rig->bones[b];
+        const float friction = heavy * l.share[static_cast<za::SizeT>(b)] * za::max(vr_limbs_joint_friction.value, 0.f);
+        const auto  setBase  = [&](b3JointDef& def)
         {
             def.bodyIdA     = partBody(l, bone.parent);
             def.bodyIdB     = partBody(l, b);
             def.localFrameA = b3Transform{b3v(bone.pivot * k), toB3(ragpose::jointFrameA(bone))};
             def.localFrameB = b3Transform{b3v(bone.pivot * k), toB3(ragpose::jointFrameB(bone))};
+        };
+        // (A weak spring for its damping, as the ragdoll's joints have: without it a hanging foot went round inside its
+        // limits without end, what held it still.)
+        const auto damped = [](auto& jd, float rate)
+        {
+            constexpr float hertz = 0.5f;
+            jd.enableSpring       = rate > 0.f;
+            jd.hertz              = hertz;
+            jd.dampingRatio       = rate / (4.f * glm::pi<float>() * hertz);
         };
         if (bone.joint == ragdoll::Joint::Hinge)
         {
@@ -349,7 +358,8 @@ void joinParts(Limb& l, edict_t* ent, b3BodyId base)
             jd.upperAngle     = za::min(bone.upper * limits, 0.99f * glm::pi<float>());
             jd.enableMotor    = friction > 0.f;
             jd.maxMotorTorque = friction;
-            joint             = b3CreateRevoluteJoint(world->id, &jd);
+            damped(jd, vr_limbs_hinge_damping.value);
+            joint = b3CreateRevoluteJoint(world->id, &jd);
         }
         else
         {
@@ -363,7 +373,8 @@ void joinParts(Limb& l, edict_t* ent, b3BodyId base)
             jd.upperTwistAngle  = za::min(bone.twist * limits, 0.99f * glm::pi<float>());
             jd.enableMotor      = friction > 0.f;
             jd.maxMotorTorque   = friction;
-            joint               = b3CreateSphericalJoint(world->id, &jd);
+            damped(jd, vr_limbs_ball_damping.value);
+            joint = b3CreateSphericalJoint(world->id, &jd);
         }
     }
 }
@@ -505,9 +516,10 @@ bool addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held)
     return true;
 }
 
-// A loose piece whose every part is slow is damped until it lies still: its joints kept a heap of them creeping, all of
-// it awake, longer than one rigid piece each did.
-void calmLimb(Limb& l, edict_t* ent)
+// How a piece's parts are damped, set as it changes. Loose and every part of it slow, until it lies still: its joints
+// kept a heap of them creeping, all of it awake, longer than one rigid piece each did. Held or on a blade: what hangs
+// from it, or a foot went round its ball joint's limit without end, the hand still.
+void dampLimb(Limb& l, edict_t* ent)
 {
     constexpr float slow = 0.4f, quick = 0.8f; // m/s
     float           most = 0.f;
@@ -515,21 +527,27 @@ void calmLimb(Limb& l, edict_t* ent)
     {
         most = za::max(most, b3Length(b3Body_GetLinearVelocity(partBody(l, b))));
     }
-    const bool calm = l.loose && most < (l.calm ? quick : slow);
-    if (calm == l.calm)
+    const LimbDamp damp = !l.loose                                           ? LimbDamp::Hanging
+                          : most < (l.damp == LimbDamp::Calm ? quick : slow) ? LimbDamp::Calm
+                                                                             : LimbDamp::Free;
+    if (damp == l.damp)
     {
         return;
     }
-    l.calm = calm;
+    l.damp            = damp;
+    const float asGib = za::max(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
+                                                                 qvr::box3d::detail::Tune::Damping),
+                                0.f);
     for (int b = 0; b < l.rig->numBones; b++)
     {
         const b3BodyId body = partBody(l, b);
-        const float    turn = b == l.root ? za::max(vr_throw_spin_drag.value, 0.f)
-                                          : za::max(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
-                                                                                     qvr::box3d::detail::Tune::Damping),
-                                                    0.f);
-        b3Body_SetLinearDamping(body, calm ? 2.f : b == l.root ? 0.f : 0.05f);
-        b3Body_SetAngularDamping(body, calm ? 4.f : turn);
+        const bool     root = b == l.root;
+        const float    free = root ? za::max(vr_throw_spin_drag.value, 0.f) : asGib;
+        b3Body_SetLinearDamping(body, damp == LimbDamp::Calm ? 2.f : root ? 0.f : 0.05f);
+        b3Body_SetAngularDamping(body,
+                                 damp == LimbDamp::Calm               ? 4.f
+                                 : damp == LimbDamp::Hanging && !root ? za::max(asGib, vr_limbs_hang_damping.value)
+                                                                      : free);
     }
 }
 
@@ -591,7 +609,7 @@ void syncLimbs(float dt, double now)
         if (!B3_ID_EQUALS(base, l.base))
         {
             joinParts(l, ent, base);
-            l.calm = false; // (another body the root: its own damping)
+            l.damp = LimbDamp::Unset; // (another body the root: its own damping)
         }
         if (l.loose != loose)
         {
@@ -639,7 +657,7 @@ void syncLimbs(float dt, double now)
         syncPull(l, dt);
         if (!l.asleep)
         {
-            calmLimb(l, ent);
+            dampLimb(l, ent);
         }
     }
 }

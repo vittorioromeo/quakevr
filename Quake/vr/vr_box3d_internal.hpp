@@ -673,6 +673,14 @@ struct LimbPose
     glm::vec3 pos{0.f}; // units
 };
 inline constexpr int maxLimbParts = ragdoll::maxBones;
+enum class LimbDamp : za::U8 // how its parts are damped (dampLimb)
+{
+    Unset,
+    Free,
+    Calm,
+    Hanging
+};
+
 struct Limb
 {
     int                                num{0}; // its entity
@@ -683,7 +691,7 @@ struct Limb
     za::U64                            order{0};  // (the oldest go stiff first: vr_limbs_jointed_max)
     za::U32                            serial{0}; // its pose's: another whenever it was written
     bool                               made{false}, loose{false}, asleep{false};
-    bool                               calm{false};  // damped until it lies still (calmLimb)
+    LimbDamp                           damp{LimbDamp::Unset};
     bool                               stiff{false}; // over the cap: one body with every part's hull, bent as it was
     int                                still{0};
     float                              gravity{-1.f};
