@@ -1,5 +1,6 @@
 // vr_server.cpp -- server side of the Quake VR protocol extensions (see vr_protocol.hpp).
 
+#include "vr_loadouts.hpp"
 #include "vr_flail_pose.hpp"
 #include "vr_alloccount.h"
 #include "q_types.h"
@@ -3799,6 +3800,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     QVR_TRACY_CALL("sv end: hit model poses", qvr::hitmodel::serverFrame()); // precise hits: the client's lerp of the monsters' poses and steps, kept
     QVR_TRACY_CALL("sv end: lag compensation", qvr::lagcomp::serverFrame()); // the players' and monsters' places and poses kept (a remote client's shots)
     // clang-format on
+    qvr::loadouts::oddsFrame(); // the Loadout Rules window's odds, when it asks (closed: nothing; paused too)
     qvr::disarmviz::serverFrame(); // Show Disarm Volumes: the fists measured against the armed humanoids' weapons (off: nothing)
     QVR_TRACY_CALL("sv end: axe stick",
                    qvr::axestick::serverFrame(ran)); // thrown axes stuck in things go with them (after the poses above)

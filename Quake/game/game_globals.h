@@ -36125,6 +36125,13 @@ struct qglobals
 	game::PrefHandle cvarh_vr_forcegrab_button; // 88035: gripgrab (as vr_pouch_grab_button's)
 	game::PrefHandle cvarh_vr_forcegrab_aim; // 88036
 	game::PrefHandle cvarh_vr_forcegrab_leniency; // 88037
+	float cvarh_vr_worn_backpack_ogre_scale; // 88038: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
+	float cvarh_vr_adgun_tank_worn_ogre_back; // 88039: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
+	float cvarh_vr_adgun_tank_worn_ogre_side; // 88040: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
+	float cvarh_vr_adgun_tank_worn_ogre_up; // 88041: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
+	float cvarh_vr_adgun_tank_worn_ogre_pitch; // 88042: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
+	float cvarh_vr_adgun_tank_worn_ogre_yaw; // 88043: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
+	float cvarh_vr_adgun_tank_worn_ogre_roll; // 88044: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes; C++ only, no definition)
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals); each named one has its
 // line in game_defs.cpp. The offsets above are fixed: the game code reads some by number.)

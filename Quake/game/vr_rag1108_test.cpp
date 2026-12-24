@@ -8,6 +8,10 @@
 #include "gview/vr_rag1108_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_armedkinds.h"
+#include "decls/vr_armedgrunt.h"
+#include "../vr/cvars/vr_cvars_adgun.hpp"
+#include "../vr/cvars/vr_cvars_worn.hpp"
 
 #ifdef QVR_TESTS
 
@@ -108,6 +112,14 @@ struct TankShift
 	float gruntRight {0.f}, gruntAhead {0.f}, enfRight {0.f}, enfAhead {0.f}, side {0.f};
 };
 TankShift tankShift;
+
+// (ogresaw) Case 6's: where the ogre's (0) and the grunt's (1) packs and tanks were before the ogre's fit is moved.
+struct FitShift
+{
+	glm::vec3 pack[2] {}, tank[2] {};
+	float packX {0.f}, tankSide {0.f}, scale {0.f}, size {0.f};
+};
+FitShift fitShift;
 } // namespace
 
 namespace qc
@@ -120,6 +132,126 @@ float VR_R18_TankRight (Ent g_, Ent t, float& ahead)
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 	ahead = qdot (E (t)->origin - E (g_)->origin, G->v_forward);
 	return qdot (E (t)->origin - E (g_)->origin, G->v_right);
+}
+
+// (ogresaw) Case 6: an armed ogre and a grunt with flamethrowers, their backs to you. The ogre's pack and tank lie on its
+// back; its own pack fit and tank cvars move and size its own and leave the grunt's.
+void VR_R18_OgreFitBegin (Ent p)
+{
+	QCPP_VM ();
+	qc::VR_Test_Begin (Str::engine ("ogrefit"));
+	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, armed::ogre, 26.0f, -40.0f, 150.0f, G->TRUE_);
+	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 26.0f, 40.0f, 150.0f, G->TRUE_);
+	G->vr_r18_state = 50.0f;
+	G->vr_r18_frames = 0.0f;
+}
+
+static void ogreFitSet (const char* name, float value)
+{
+	bi::cvar_set (Str::engine (name), Str (QI (bi::ftos (value).bits ())));
+}
+
+void VR_R18_OgreFitFrame (Ent)
+{
+	QCPP_VM ();
+	G->vr_r18_frames = G->vr_r18_frames + 1.0f;
+	const Ent who[2] = {G->vr_r18_a, G->vr_r18_b};
+	Ent tank[2] {}, pack[2] {};
+	bool all = true;
+	for (int i = 0; i < 2; i++)
+	{
+		tank[i] = qc::VR_R18_Tank (who[i]);
+		pack[i] = E (who[i])->vr_wp_pack;
+		all = all && tank[i].bits () && pack[i].bits () && !E (pack[i])->vr_wp_baked;
+	}
+	if (!all && G->vr_r18_frames <= 144.0f)
+	{
+		return;
+	}
+	if (!all)
+	{
+		qc::VR_Test_Check (G->cVR_OffHand, Str::engine ("the ogre and the grunt wear a pack and a tank"));
+		qc::VR_Test_Verdict ();
+		G->vr_r18_state = 0.0f;
+		return;
+	}
+	if (G->vr_r18_frames < 36.0f && G->vr_r18_state == 50.0f)
+	{
+		return; // (their packs placed on their drawn backs)
+	}
+	if (G->vr_r18_state == 50.0f)
+	{
+		const Ent g_ = who[0], t = tank[0], pk = pack[0];
+		// Its back's surface (the plane through its two anchors): how far from it the pack's box is at its own middle's
+		// height, and the tank's front.
+		const glm::vec3 lo = (qc::modelvertex (g_, E (t)->vr_tw_lo.x) + qc::modelvertex (g_, E (t)->vr_tw_lo.y)) * 0.5f;
+		const glm::vec3 hi = (qc::modelvertex (g_, E (t)->vr_tw_hi.x) + qc::modelvertex (g_, E (t)->vr_tw_hi.y)) * 0.5f;
+		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
+		const glm::vec3 fw = G->v_forward, rt = G->v_right, up = qbi::normalize (hi - lo);
+		const glm::vec3 f = qbi::normalize (fw - up * qdot (fw, up));
+		const float packHalf = bi::modelbounds (pk, 1.0f).z * 0.5f * E (pk)->vr_wp_size;
+		const glm::vec3 at = lo + up * (qdot (E (pk)->origin - lo, up) + packHalf);
+		const float gap = bi::ragdollbone (g_, at, G->QVR_WORNPACK_AT_);
+		const float out = bi::ragdollbone (g_, at - f * 6.0f, G->QVR_WORNPACK_AT_);
+		const float front = qdot (lo - E (t)->origin, f) - E (t)->maxs.x;
+		const float right = qdot (E (t)->origin - lo, rt);
+		const float off = bi::ragdollbone (g_, E (t)->origin, G->QVR_WORNPACK_AT_);
+		qc::VR_Test_Check (gap >= 0.0f && gap <= 1.5f && out == 0.0f,
+		                   bi::sprintf (Str::engine ("the ogre's pack lies on its back (%.1f units off it; %.1f from 6 units behind it)"),
+		                                gap,
+		                                out));
+		qc::VR_Test_Check (front > -3.0f && front < 1.5f && right > 3.0f && off >= 1.0f,
+		                   bi::sprintf (Str::engine ("its tank lies on its back beside the pack (front %.1f off, %.1f right, %.1f off the pack)"),
+		                                front,
+		                                right,
+		                                off));
+		fitShift.packX = qvr::vr_worn_backpack_ogre_x.value;
+		fitShift.tankSide = qvr::vr_adgun_tank_worn_ogre_side.value;
+		fitShift.scale = qvr::vr_worn_backpack_ogre_scale.value;
+		fitShift.size = E (pk)->vr_wp_size;
+		for (int i = 0; i < 2; i++)
+		{
+			fitShift.pack[i] = E (pack[i])->origin - E (who[i])->origin;
+			fitShift.tank[i] = E (tank[i])->origin - E (who[i])->origin;
+		}
+		ogreFitSet ("vr_worn_backpack_ogre_x", fitShift.packX - 3.0f);
+		ogreFitSet ("vr_adgun_tank_worn_ogre_side", fitShift.tankSide + 4.0f);
+		G->vr_r18_state = 51.0f;
+		G->vr_r18_frames = 0.0f;
+		return;
+	}
+	if (G->vr_r18_state == 51.0f && G->vr_r18_frames >= 4.0f)
+	{
+		float moved[4];
+		for (int i = 0; i < 2; i++)
+		{
+			moved[i] = qbi::vlen (E (pack[i])->origin - E (who[i])->origin - fitShift.pack[i]);
+			moved[2 + i] = qbi::vlen (E (tank[i])->origin - E (who[i])->origin - fitShift.tank[i]);
+		}
+		qc::VR_Test_Check (moved[0] > 2.5f && moved[0] < 3.5f && moved[1] < 0.5f,
+		                   bi::sprintf (Str::engine ("Ogres: Pack Fit out by 3: its pack moves %.2f, the grunt's %.2f"),
+		                                moved[0],
+		                                moved[1]));
+		qc::VR_Test_Check (moved[2] > 3.5f && moved[2] < 4.5f && moved[3] < 0.5f,
+		                   bi::sprintf (Str::engine ("Ogres: Fuel Tank right by 4: its tank moves %.2f, the grunt's %.2f"),
+		                                moved[2],
+		                                moved[3]));
+		ogreFitSet ("vr_worn_backpack_ogre_x", fitShift.packX);
+		ogreFitSet ("vr_adgun_tank_worn_ogre_side", fitShift.tankSide);
+		ogreFitSet ("vr_worn_backpack_ogre_scale", fitShift.scale + 0.2f);
+		G->vr_r18_state = 52.0f;
+		G->vr_r18_frames = 0.0f;
+		return;
+	}
+	if (G->vr_r18_state == 52.0f && G->vr_r18_frames >= 12.0f)
+	{
+		const float grown = E (pack[0])->vr_wp_size - fitShift.size;
+		qc::VR_Test_Check (grown > 0.19f && grown < 0.21f,
+		                   bi::sprintf (Str::engine ("Ogres: Size up by 0.2: its pack's by %.2f"), grown));
+		ogreFitSet ("vr_worn_backpack_ogre_scale", fitShift.scale);
+		qc::VR_Test_Verdict ();
+		G->vr_r18_state = 0.0f;
+	}
 }
 
 // vr_rag1108_test.qc:27
@@ -1129,6 +1261,11 @@ void VR_Rag1108_TestFrame ()
 			// VR_R18_TankBegin(p);
 			qc::VR_R18_TankBegin (Ent (p));
 		}
+		// if(request == 6)
+		if (request == 6.0f)
+		{
+			qc::VR_R18_OgreFitBegin (Ent (p));
+		}
 		// if(request == 3)
 		if (request == 3.0f)
 		{
@@ -1168,6 +1305,11 @@ void VR_Rag1108_TestFrame ()
 		// VR_R18_TankFrame(p);
 		qc::VR_R18_TankFrame (Ent (p));
 		// };
+		return;
+	}
+	if (G->vr_r18_state >= 50.0f)
+	{
+		qc::VR_R18_OgreFitFrame (Ent (p));
 		return;
 	}
 	// else if(vr_r18_state >= 30 && vr_r18_state < 40)

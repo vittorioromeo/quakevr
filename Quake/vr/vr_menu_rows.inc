@@ -2209,6 +2209,27 @@ QVR_SLIDER(vr_adgun_tank_worn_enforcer_pitch, "Tank Pitch", -45.f, 45.f, 1.f, "%
 QVR_SLIDER(vr_adgun_tank_worn_enforcer_yaw, "Tank Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_adgun_tank_worn_enforcer_roll, "Tank Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_enforcer_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its pack's weight on a ragdoll's chest.")
+QVR_SLIDER(vr_worn_backpack_ogre_scale, "Size", 0.3f, 1.2f, 0.05f, "%.2f", noExt, "The pack's size on its back.")
+QVR_SLIDER(vr_worn_backpack_ogre_x, "Forward", -8.f, 8.f, 0.25f, "%.2f", noExt, "Moves the pack into its back (out: negative).")
+QVR_SLIDER(vr_worn_backpack_ogre_y, "Left", -8.f, 8.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_z, "Up", -12.f, 12.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_pitch, "Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_yaw, "Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_roll, "Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its pack's weight on a ragdoll's chest.")
+QVR_SLIDER(vr_adgun_tank_worn_ogre_back,
+           "Tank Out",
+           -12.f,
+           12.f,
+           0.25f,
+           "%.2f",
+           noExt,
+           "A flamethrower or poison sprayer ogre's fuel tank: moved out from its back (in: negative).")
+QVR_SLIDER(vr_adgun_tank_worn_ogre_side, "Tank Right", -16.f, 16.f, 0.25f, "%.2f", noExt, "Its tank moved to its right (its gun hand's side).")
+QVR_SLIDER(vr_adgun_tank_worn_ogre_up, "Tank Up", -12.f, 12.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_ogre_pitch, "Tank Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_ogre_yaw, "Tank Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_ogre_roll, "Tank Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its weight on a ragdoll's chest.")
 
 // vr_menu_gameplay.inc: pageArmedRepl
@@ -2231,11 +2252,11 @@ QVR_TOGGLE(vr_agdknight,
 QVR_TOGGLE(vr_agogre,
            "Armed Ogres",
            "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
-           "the other: it parries, can be disarmed, tugged and grabbed like the armed humanoids, takes up any weapon "
-           "lying about in its free hand, and drops what it holds when it dies. The add-ons' special ogres too: Arcane "
-           "Dimensions' hammer, mace, cleaver and flak ogres, the marksman and the rocket ogre, each with its own "
-           "weapon. Off: the game's own ogres. The Survival Arena's are always armed. Takes effect at the next map load "
-           "(vr_agogre).")
+           "the other, a few a drill or another gun (Loadout Rules): it parries, can be disarmed, tugged and grabbed "
+           "like the armed humanoids, takes up any weapon lying about in its free hand, and drops what it holds when it "
+           "dies. The add-ons' special ogres too: Arcane Dimensions' hammer, mace, cleaver and flak ogres, the marksman "
+           "and the rocket ogre, each with its own weapon. Off: the game's own ogres. The Survival Arena's are always "
+           "armed. Takes effect at the next map load (vr_agogre).")
 QVR_SLIDER(
     vr_agdknight_cast_cooldown,
     "Armed Death Knights: Gun Cast Cooldown",

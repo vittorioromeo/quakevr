@@ -227,6 +227,49 @@ still needs the player's log and headset verification.
 - The guest-panel tests select Quake before testing campaign choices. The fake OpenXR runtime paces the audio
   fade check so the mixer gets at least 100 ms of real time. Both keep the existing assertions.
 
+## ogresaw: the armed ogre's saw strokes hurt as id's ogre's, and its pack fit (branch agent/ogresaw, 2026-12-24)
+
+A clean stroke of the armed ogre's chainsaw or drill does what one whole attack of id's ogre does. Before, the thrust's
+tip passed 17-19 units beside a still player (its aim was taken from the hand before the body's turn), and the swing and
+smash met him for one or two of the saw's 0.1 s ticks. Damage per attack, 16 distances and angles (44 to 70 units):
+
+| | id's swing / smash | thrust | swing | smash | drill |
+|---|---|---|---|---|---|
+| before | 41.3 / 35.4 | 8.0 | 14.0 | 12.6 | 6.0 |
+| now | 42.9 / 35.6 | 38.0 | 38.0 | 36.4 (25.3 at worst) | 38.0 |
+| parried | 8.8 / 10.9 | 2.4 | 4.8 | 3.2 | 2.4 |
+
+- **Setting**: `vr_agrunt_saw_dmg_ogre` (76, a whole clean stroke, before `vr_agrunt_damage_scale` 0.5; Tunables, "Ogre's
+  Saw Stroke Damage"). A stroke has a set number of cuts (`onesaw::bites`: thrust and drill 4, swing 2, smash 3), each an
+  even share and 0.1 s apart, so stepping out partway pays only for the cuts taken.
+- **Contact** (`oneSawBites`, vr_armedgrunt_pose.cpp): the bar's way since the last frame is swept, so a quick stroke
+  meets him at any frame rate. The strokes aim from the turned body (`onesaw::turned`), level out at the chest, and step
+  in through the blow (`onesaw::stepIn`) up to 46 units. The player's own saw and the other kinds' are unchanged.
+- **Other kinds** (measured only): a grunt's saw stroke 25.2 at 44 units, 13.2 at 52, 0 from 60; an enforcer's 3.6 at 44,
+  0 from 52.
+- **Pack fit**: `vr_worn_backpack_ogre_*` and `vr_adgun_tank_worn_ogre_*` (Combat > Worn Backpacks > Ogres), as the
+  enforcer's. It wore the grunt's fit before: the pack stood off its back and the tank hung at its hip. Its tank is
+  placed from its back, beside the pack, not from the pack's back as the enforcer's.
+- **Tests**: `vr_agrunt_test 294` (each stroke against id's, parried, dodged, left; 8/0, 5 failed before; the armed
+  strokes pass at 72 and 20 fps), `vr_rag1108_test 6` (5/0; 4 failed with the settings unread).
+  Scene `ogre_packs`. `vr_debug_chainsaw 3` prints the bar's way each frame in test 294.
+- **Known**: `vr_agrunt_test 35` with kind 6 fails its "Ogre's Chainsaw" case, as before this change: the test does not
+  find where to hold your weapon against a one-handed saw. 294 checks that parry by `vr_parry_test_force`.
+## loadoutrules: rules for the armed humanoids' weapons, and an editor (branch agent/loadoutrules, 2026-12-24)
+
+- With Armed Ogres on (`vr_agogre`, still 0 by default) a few of a map's ogres hold a drill in place of the chainsaw, or a
+  nailgun, super nailgun, shotgun, double-barrelled shotgun or (from an episode's fifth map) rocket launcher in place of the
+  grenade launcher. Chances on Easy, then what Nightmare adds: drill 8 +4, rocket launcher 4 +2, super nailgun 7 +5,
+  nailgun 7 +3, double-barrelled shotgun 6 +3, shotgun 3 +2; all but the drill and the shotgun only once a player is
+  eligible for that gun. Chainsaw and grenade launcher stay with 69 / 64 / 60 / 56% of them (Easy to Nightmare, map 7,
+  every weapon) and 88 / 87 / 84 / 83% for a player with the first weapons.
+- The rules are `quakevr/data/loadouts.txt`, for every armed kind; its language, the pick and the seed: ARMED_MONSTERS.md,
+  "Loadout rules". The other kinds ship without rules: their weapons are as before.
+- The Loadout Rules window (`vr_loadoutstudio`, flat screen) edits them.
+- `vr_agrunt_repl_seed` other than 0 now deals the same weapons in every game. Before, the run's own seed was still mixed
+  in unless New Each Time was off. The help of both rows says what they do now.
+- Tests: `vr_agrunt_test 295` 14/0, `loadout_seed_test.py` 6/0, `vr_loadoutstudio test` 16/0.
+- Open: the window is flat-screen only, like the Weather Studio. In a headset, edit the file and `vr_loadouts_reload`.
 ## ogrereach: armed humanoids attack when they can get no nearer, and stand their ground by kind (branch agent/ogrereach, 2026-12-24)
 
 **The stuck run.** An attack with a saw began within 44 units of you, middle to middle (fists 52, other blades their

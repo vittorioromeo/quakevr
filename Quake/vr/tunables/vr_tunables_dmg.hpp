@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "1a07b03221daf642")
+#pragma detect_mismatch("qvr_tunables_table", "0a5c91c92ab1c5af")
 #endif
 
 namespace qvr
@@ -36,28 +36,28 @@ inline constexpr Tunable vr_dmg_ad_widowmaker{"vr_dmg_ad_widowmaker", "5", tunab
 inline constexpr Tunable vr_dmg_ad_plasmagun{"vr_dmg_ad_plasmagun", "45", tunableValue("45")};
 inline constexpr Tunable vr_dmg_ad_plasmagun_splash{"vr_dmg_ad_plasmagun_splash", "20", tunableValue("20")};
 #else
-extern Tunable tunables[3985]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_dmg_super_shotgun = tunables[1634];
-inline constexpr Tunable& vr_dmg_nailpistol = tunables[1635];
-inline constexpr Tunable& vr_dmg_flaregun = tunables[1636];
-inline constexpr Tunable& vr_dmg_revolver = tunables[1653];
-inline constexpr Tunable& vr_dmg_lightning = tunables[1658];
-inline constexpr Tunable& vr_dmg_proximity = tunables[1659];
-inline constexpr Tunable& vr_dmg_mjolnir_lightning = tunables[1660];
-inline constexpr Tunable& vr_dmg_super_lava_nail = tunables[1661];
-inline constexpr Tunable& vr_dmg_multi_grenade = tunables[1662];
-inline constexpr Tunable& vr_dmg_multi_rocket = tunables[1663];
-inline constexpr Tunable& vr_dmg_plasma = tunables[1664];
-inline constexpr Tunable& vr_dmg_fist = tunables[1665];
-inline constexpr Tunable& vr_dmg_axe = tunables[1666];
-inline constexpr Tunable& vr_dmg_gun_bash = tunables[1685];
-inline constexpr Tunable& vr_dmg_chainsaw_swing = tunables[1686];
-inline constexpr Tunable& vr_dmg_mjolnir = tunables[1687];
-inline constexpr Tunable& vr_dmg_superaxe = tunables[1688];
-inline constexpr Tunable& vr_dmg_ad_shadowaxe = tunables[1690];
-inline constexpr Tunable& vr_dmg_ad_widowmaker = tunables[1691];
-inline constexpr Tunable& vr_dmg_ad_plasmagun = tunables[1694];
-inline constexpr Tunable& vr_dmg_ad_plasmagun_splash = tunables[1695];
+extern Tunable tunables[3986]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+inline constexpr Tunable& vr_dmg_super_shotgun = tunables[1635];
+inline constexpr Tunable& vr_dmg_nailpistol = tunables[1636];
+inline constexpr Tunable& vr_dmg_flaregun = tunables[1637];
+inline constexpr Tunable& vr_dmg_revolver = tunables[1654];
+inline constexpr Tunable& vr_dmg_lightning = tunables[1659];
+inline constexpr Tunable& vr_dmg_proximity = tunables[1660];
+inline constexpr Tunable& vr_dmg_mjolnir_lightning = tunables[1661];
+inline constexpr Tunable& vr_dmg_super_lava_nail = tunables[1662];
+inline constexpr Tunable& vr_dmg_multi_grenade = tunables[1663];
+inline constexpr Tunable& vr_dmg_multi_rocket = tunables[1664];
+inline constexpr Tunable& vr_dmg_plasma = tunables[1665];
+inline constexpr Tunable& vr_dmg_fist = tunables[1666];
+inline constexpr Tunable& vr_dmg_axe = tunables[1667];
+inline constexpr Tunable& vr_dmg_gun_bash = tunables[1686];
+inline constexpr Tunable& vr_dmg_chainsaw_swing = tunables[1687];
+inline constexpr Tunable& vr_dmg_mjolnir = tunables[1688];
+inline constexpr Tunable& vr_dmg_superaxe = tunables[1689];
+inline constexpr Tunable& vr_dmg_ad_shadowaxe = tunables[1691];
+inline constexpr Tunable& vr_dmg_ad_widowmaker = tunables[1692];
+inline constexpr Tunable& vr_dmg_ad_plasmagun = tunables[1695];
+inline constexpr Tunable& vr_dmg_ad_plasmagun_splash = tunables[1696];
 #endif
 
 } // namespace qvr

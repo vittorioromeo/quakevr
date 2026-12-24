@@ -3405,6 +3405,10 @@ struct qfields
 	float vr_fallen; // 4430: fallenview: a player down till the arena's wave is cleared: 0 not (or still falling), 1 flies a free camera, 1 + a teammate's entity number watches them (fallencam::freeCamera; sent as STAT_QVR_FALLEN)
 	float vr_fallen_keys; // 4431: fallenview: ... their buttons held last frame (1 attack, 2 jump)
 	glm::vec3 vr_fallen_at; // 4432: fallenview: ... where their body fell (their marker stays there: vr_coopmarkers_server.cpp)
+	float vr_ag_saw_bites; // 4435: ogresaw: a one-handed saw's bites out of a player in this stroke (onesaw::bites the most)
+	float vr_ag_saw_swept; // 4436: ogresaw: when its bar was last where the next two say (0: not cutting)
+	glm::vec3 vr_ag_saw_hand; // 4437: ogresaw: ... its hand's end, in the world
+	glm::vec3 vr_ag_saw_tip; // 4440: ogresaw: ... its tip
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

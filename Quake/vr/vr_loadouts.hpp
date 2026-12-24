@@ -120,14 +120,37 @@ enum class Arms : int // what the odds take the players to have
     All,
     None
 };
-// `count` more spawns of `kind` rolled as the game rolls them (the server's thread, a map running), from the `out.rolls`th.
-void roll(int kind, int skill, int map, Arms arms, int count, Odds& out);
+// What the window asks for, and the server answers a little at a time in its own frames (oddsFrame).
+struct OddsRequest
+{
+    int                kind{0}, map{1};
+    Arms               arms{Arms::All};
+    int                opening{0}; // the window's opening it belongs to (another map's odds are never shown)
+    [[nodiscard]] bool operator==(const OddsRequest&) const = default;
+};
+// The request and the answer so far, in the shared module: the window writes the first, the server the second.
+struct OddsDesk
+{
+    bool        asked{false}; // renewed by the window each frame, taken by the server's: closed, nothing is rolled
+    OddsRequest request;
+    int         revision{0}; // the rules in play: one more with each change
+    OddsRequest answered;
+    int         answeredRevision{-1};
+    Odds        odds[skillCount];
+};
+[[nodiscard]] OddsDesk& oddsDesk();
+constexpr int           oddsRolls = 6000; // a skill, in all (within about 1% of the truth)
+
+void askOdds(const OddsRequest& request);
+// The answer so far copied out; false (`out` left as it was): none yet for this request and the rules in play.
+[[nodiscard]] bool readOdds(const OddsRequest& request, Odds (&out)[skillCount]);
+void               oddsFrame(); // the server's frame (vr_loadouts_server.cpp)
 
 } // namespace qvr::loadouts
 
 namespace qc
 {
 void VR_AGR_Census(); // vr_loadouts_map: the map's armed humanoids and their weapons, with a hash of all
-// (the game's side of roll, in the server's VM: game/vr_armedrepl.cpp)
+// (the game's side of oddsFrame, in the server's VM: game/vr_armedrepl.cpp)
 void VR_AGR_Odds(int kind, int skill, int map, qvr::loadouts::Arms arms, int count, qvr::loadouts::Odds& out);
 } // namespace qc

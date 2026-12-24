@@ -86,6 +86,8 @@ struct qgv_vr_wornpack
 	float vr_wp_deathloots; // 38236
 	int _38237[49791];
 	float cvarh_vr_worn_backpack_enforcer_scale; // 88028
+	int _88029[9];
+	float cvarh_vr_worn_backpack_ogre_scale; // 88038
 };
 
 #endif

@@ -183,6 +183,7 @@ game-cvar-by-name Quake/game/vr_armedknight_test.cpp 1  # a name put together or
 game-cvar-by-name Quake/game/vr_armedrepl_test.cpp 1  # a name put together or kept for the test's end
 game-cvar-by-name Quake/game/vr_corpsegun_test.cpp 2  # a name put together or kept for the test's end
 game-cvar-by-name Quake/game/vr_gunlevel_test.cpp 1  # a name put together or kept for the test's end
+game-cvar-by-name Quake/game/vr_ogresaw_test.cpp 3  # a name put together or kept for the test's end
 game-cvar-by-name Quake/game/vr_infectdog_test.cpp 1  # a name put together or kept for the test's end
 game-cvar-by-name Quake/game/vr_smallgibs_test.cpp 1  # a name put together or kept for the test's end
 game-cvar-by-name Quake/game/vr_sysbayonet_test.cpp 1  # a name put together or kept for the test's end
@@ -351,6 +352,7 @@ game-test-check Quake/game/vr_flaregun_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_gunlevel_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_holdpoint_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_humscheme_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_ogresaw_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_infectdog_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_loadouts_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ogrevariants_test.cpp 1  # the test's own

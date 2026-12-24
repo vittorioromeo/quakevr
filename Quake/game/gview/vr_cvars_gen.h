@@ -2354,6 +2354,13 @@ struct qgv_vr_cvars_gen
 	game::PrefHandle cvarh_vr_forcegrab_button; // 88035
 	game::PrefHandle cvarh_vr_forcegrab_aim; // 88036
 	game::PrefHandle cvarh_vr_forcegrab_leniency; // 88037
+	float cvarh_vr_worn_backpack_ogre_scale; // 88038
+	float cvarh_vr_adgun_tank_worn_ogre_back; // 88039
+	float cvarh_vr_adgun_tank_worn_ogre_side; // 88040
+	float cvarh_vr_adgun_tank_worn_ogre_up; // 88041
+	float cvarh_vr_adgun_tank_worn_ogre_pitch; // 88042
+	float cvarh_vr_adgun_tank_worn_ogre_yaw; // 88043
+	float cvarh_vr_adgun_tank_worn_ogre_roll; // 88044
 };
 
 #endif
