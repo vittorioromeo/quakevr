@@ -435,7 +435,9 @@ private:
     bool                     vdxr{false};                              // Virtual Desktop's own runtime (VDXR)
     bool                     debugUtils{false};                        // diagnostics mode: XR_EXT_debug_utils enabled
     XrDebugUtilsMessengerEXT messenger{XR_NULL_HANDLE};
-    bool                     steamVrStarts{false};  // this attempt's SteamVR wasn't running: the game starts it
+    bool                     steamVrStarts{false}; // this attempt's SteamVR wasn't running: the game starts it
+    mutable XrResult         lastCheck{XR_SUCCESS};
+    unsigned                 startupFault{};
     bool                     runtimeFaulted{false}; // it crashed inside a guarded call (guarded): this start fails
     char                     faultText[512]{};  // "xrEnumerateSwapchainImages: an access violation reading 0x0 in ..."
     char                     crashBase[1024]{}; // the crash report's VR line: the runtime, its version, the headset
@@ -574,6 +576,7 @@ private:
         describeFault(fault, text, sizeof(text));
         q_snprintf(faultText, sizeof(faultText), "%s: %s", what, text);
         runtimeFaulted = true;
+        startupFault   = static_cast<unsigned>(fault.code);
         xrruntime::warn("OpenXR: %s crashed inside %s: %s; caught (vr_xr_guard 1), this VR start fails\n",
                         runtime[0] ? runtime : "the runtime",
                         what,

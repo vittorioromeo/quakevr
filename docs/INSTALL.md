@@ -299,6 +299,14 @@ The package contains:
 | `quakevr\` | the game folder: QVR:U's models, sounds, textures, maps (hub, tutorial, firing range) and configs |
 | `quakevr\tools\` | the scripts that relight your own copy of Quake's maps, and ericw-tools' `light.exe` (in `ericw-tools\`, GPL-3) for the in-game relighting (see [RELIGHTING.md](RELIGHTING.md)) |
 
+## If VR doesn't start
+
+The **VR Didn't Start** screen shows the first failed runtime, the startup step and the error code when available.
+For example, `VDXR / system / XR -35` means the runtime could not provide a headset. Connect the headset in Virtual
+Desktop and choose **Try VR Again**. A failure at `instance` happens before the game checks for a headset.
+If the error persists, include the whole message and the **Diagnostics** folder in your report. The OpenXR log
+also lists any other runtimes the game tried.
+
 ## OpenXR runtimes: SteamVR or Virtual Desktop
 
 QVR:U uses whichever OpenXR runtime you pick in **Advanced Settings > Headset > OpenXR Runtime**. Switching restarts VR

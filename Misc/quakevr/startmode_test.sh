@@ -10,13 +10,14 @@
 #   fail       VR can't start: flat play on, the page and its reason; flat play's own checks then pass: what the hands hold
 #              and shoot, pickups walked over, the mouse by what the hands hold, a punch; a save and its load, a level change
 #   record     the Quake folder in Setup's record (install.json): there, absent, broken, without the folder, a folder gone
+#   reasons    startup errors from real calls to fake runtimes, including retries and fallback
 #   again      Try VR Again: fails again (the page is back), then works (the fake headset): VR on, flat play off
 #   stop       the countdown stops at a key, a pad's button, a mouse moved; it doesn't by itself
 #   look       pictures of both pages (scratch/startmode/look_*.png): 1920x1080, and 640x480 (the narrowest menu canvas)
 # Prints PASS/FAIL, ends with `startmode: N passed, M failed`.
 AGENT=${1:?agent}
 shift
-CASES=" ${*:-ask flat none remember quiet record fail again stop look} "
+CASES=" ${*:-ask flat none remember quiet record fail reasons again stop look} "
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/startmode
 mkdir -p "$S"
@@ -106,13 +107,43 @@ if want fail; then
     check $([ "$(grep -ac "^startmode: settled, flat play on" "$S/fail_save.log")" = 2 ] && echo 1 || echo 0) "fail: flat play goes on over a save and its load, and a level change"
     hasnot fail_save "Host_Error|ENGINE CRASH" "no error"
 fi
+if want reasons; then
+    bash "$TREE/Misc/quakevr/fakexr/build.sh" "$TREE" || exit 1
+    VD="$F/vd/virtualdesktop-openxr.json"
+    ST="$F/steam/steamxr_win64.json"
+    export FAKEXR_LOG="$(cygpath -w "$S/reasons.log")"
+    unset FAKEXR_HEADSET FAKEXR_FAIL_INSTANCE
+    VDONLY="vr_xr_test 1;vr_xr_runtime 1;vr_xr_test_runtimes \"$VD\";vr_xr_test_active \"$VD\";vr_xr_test_processes VirtualDesktop.Streamer.exe;vr_backend openxr;wait20;vr_startmode_status"
+    run missing "$ASK -vrmode" "^sm_done" "$NOVR;vr_startmode_status;echo sm_done"
+    has missing '^startmode: reason: No VR app was found.*OpenXR / Runtime selection' "no simulated manifest, no invented result"
+    run headset "$ASK -vrmode" "^sm_done" "$VDONLY;echo sm_done"
+    has headset '^startmode: reason: Headset unavailable.*VDXR / system / XR -35' "VDXR found no headset"
+    has headset '^startmode: advice: Connect your headset in Virtual Desktop' "connection advice for actual VDXR headset failure"
+    export FAKEXR_FAIL_INSTANCE=fakexr_vd
+    OUT="$S/reason_vd.png" run instance "$ASK -vrmode" "^sm_done" "vid_width 640;vid_height 480;vid_restart;wait30;$VDONLY;screenshot;wait5;echo sm_done"
+    has instance '^startmode: reason: OpenXR runtime unavailable.*VDXR / instance / XR -51' "VDXR runtime failed before headset detection"
+    hasnot instance '^startmode: (reason|advice): .*headset' "the Streamer alone is no evidence about the headset"
+    run fallback "$ASK -vrmode" "^sm_done" "vr_xr_test 1;vr_xr_runtime 4;vr_xr_test_runtimes \"$VD,$ST\";vr_xr_test_active \"$VD\";vr_xr_test_processes \"VirtualDesktop.Streamer.exe,vrserver.exe\";vr_xr_test_vd_runtime 2;vr_xr_steamvr_wait 0;vr_backend openxr;wait20;vr_startmode_status;echo sm_done"
+    has fallback 'SteamVR failed to start' "fallback runtime attempted"
+    has fallback '^startmode: reason: .*VDXR / instance / XR -51' "fallback headset failure preserves primary error"
+    unset FAKEXR_FAIL_INSTANCE
+    export FAKEXR_HEADSET=fakexr_vd FAKEXR_FAIL_GRAPHICS=fakexr_vd
+    run graphics "$ASK -vrmode" "^sm_done" "$VDONLY;vr_xr_test_fail *;vr_mock_key enter;wait20;vr_startmode_status;echo sm_done"
+    has graphics '^startmode: reason: VR rejected the graphics device.*VDXR / session / XR -38' "device error after finding headset"
+    has graphics '^startmode: reason: Simulated runtime failure.*VDXR / Test' "new attempt replaces previous diagnostic"
+    unset FAKEXR_FAIL_GRAPHICS
+    export FAKEXR_FAULT_IMAGES=fakexr_vd
+    run fault "$ASK -vrmode" "^sm_done" "vr_xr_guard 1;$VDONLY;echo sm_done"
+    has fault '^startmode: reason: The VR runtime crashed.*VDXR / swapchains / 0x' "guarded runtime fault shows the exception code"
+    unset FAKEXR_LOG FAKEXR_HEADSET FAKEXR_FAULT_IMAGES
+fi
 if want again; then
     [ -f "$F/fakexr_other.dll" ] || bash "$TREE/Misc/quakevr/fakexr/build.sh" "$TREE" | tail -1
     ST="$F/steam/steamxr_win64.json"
     export FAKEXR_LOG="$(cygpath -w "$S/fakexr.log")" FAKEXR_HEADSET=fakexr_steam
     run again "$ASK -vrmode" "^sm_done" "vr_xr_test 1; vr_xr_runtime 4; vr_xr_test_runtimes \"$ST\"; vr_xr_test_active \"$ST\"; vr_xr_test_processes vrserver.exe; vr_xr_test_fail *; vr_backend openxr; wait20; vr_startmode_status; vr_mock_key enter; wait20; echo sm_second; vr_startmode_status; vr_xr_test_fail \"\"; vr_mock_key enter; wait30; echo sm_third; vr_startmode_status; map e1m1; wait60; vr_startmode_status; echo sm_done"
     unset FAKEXR_HEADSET FAKEXR_LOG
-    has again "^startmode: reason: SteamVR found no headset" "the reason: no headset"
+    has again "^startmode: reason: Simulated runtime failure" "a forced failure is identified as a test"
     check $(sed -n '/^sm_second/,/^sm_third/p' "$S/again.log" | grep -aq "^startmode: settled, flat play on, VR failed, page failure" && echo 1 || echo 0) "again: it fails again: the page is back"
     check $([ "$(sed -n '/^sm_third/,$p' "$S/again.log" | grep -ac "^startmode: settled, flat play off, VR on, page none")" = 2 ] && echo 1 || echo 0) "again: it works: VR on, flat play off, on a map too"
 fi
