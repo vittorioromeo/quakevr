@@ -677,6 +677,20 @@ void bothTest_f()
 
 } // namespace
 
+namespace
+{
+// The server follows an aim through teleporters: its word as he joined (vr_teleport_aim.hpp serverWriteAll).
+[[nodiscard]] qboolean& serverFollows()
+{
+    return cl_seat->cstate.qvr_aimthrough;
+}
+
+void aimThrough_f()
+{
+    serverFollows() = atoi(Cmd_Argv(1)) != 0;
+}
+} // namespace
+
 void init()
 {
     Cmd_AddCommand_ServerCommand("vr_aimthrough", aimThrough_f);
@@ -704,15 +718,6 @@ void playerBox(int seat, glm::vec3& lo, glm::vec3& hi)
     }
 }
 
-namespace
-{
-// The server's word (serverWriteAll).
-void aimThrough_f()
-{
-    cl.qvr_aimthrough = atoi(Cmd_Argv(1)) != 0;
-}
-} // namespace
-
 Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end)
 {
     using namespace portals::detail;
@@ -727,7 +732,7 @@ Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end)
     const auto move = [](const glm::vec3& from, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& to, int type)
     { return worldtrace::move(from, mins, maxs, to, type); };
     const auto open    = [](const Side& side) { return viewOpen(side, false); };
-    const bool through = viewWalk() && (localSource() || cl.qvr_aimthrough);
+    const bool through = viewWalk() && (localSource() || serverFollows());
     return resolveIn({move, through ? &viewGates() : nullptr, open, plain.list}, lo, hi, start, end);
 }
 
