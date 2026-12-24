@@ -1588,6 +1588,7 @@ struct Target
     bool copy{false}; // another player's copy's body or hand (syncfix5): placed by capsules as yours, in a pooled mask
     const PlayerCapsules* capsules{nullptr}; // the player's (or the copy's): where blows meet it
     glm::vec3 shift{0.f}; // the player's: where the body is drawn off the player's box (room-scale), added to the blow
+    entity_t* pose{nullptr}; // same animated world model in the primary seat, for projection only
 };
 
 // A body or a thing standing in water or slime (`surface` on its waterline) that blood was painted on lately (Mask::bled,
@@ -1746,7 +1747,10 @@ void wound(const Target& t, const Event& ev)
 
     Surface    surf;
     const bool jointed = t.view || t.copy; // (a player's body and hands, yours or another's copy: no triangles here)
-    const bool mesh    = !jointed && surfaceOf(*t.ent, t.num, surf);
+    // Project the same strike onto the same animation frame for all local views.
+    // Keep ownership, dents, lifetime and the paint destination local to each copy.
+    entity_t* const pose = t.pose ? t.pose : t.ent;
+    const bool      mesh = !jointed && surfaceOf(*pose, t.num, surf);
 
     // A blow at a point: where it meets the model (its triangles), else (the player's jointed body and hands) as it
     // goes, over what faces it within its radius of its line.
@@ -1974,9 +1978,9 @@ void wound(const Target& t, const Event& ev)
     }
     splats.erase(za::removeIf(splats.begin(), splats.end(), [](const Splat& s) { return !paintsAnything(s); }),
                  splats.end());
-    if (splatsReach(t.ent, t.capsules, splats))
+    if (splatsReach(pose, t.capsules, splats))
     {
-        paint(layer, t.ent, splats);
+        paint(layer, pose, splats);
     }
     else
     {
@@ -2148,7 +2152,21 @@ void otherSeats(const Event& ev)
             entity_t& e = cl_entities[ev.num];
             if (e.model && e.model->type == mod_alias && e.msgtime >= cl.mtime[1] - 0.2)
             {
-                targets[count++] = Target{&e, ev.num, false, false, nullptr, glm::vec3{0.f}};
+                // Local clients can interpolate different poses of a moving monster.
+                // Use the first view's pose only if it sees the same model this tick.
+                const clientseat_t* first = CL_SeatNetIfMade(0);
+                entity_t* primary = first && ev.num > first->cstate.maxclients && ev.num < first->cstate.num_entities
+                                        ? &first->entities[ev.num]
+                                        : nullptr;
+                if (primary && primary->msgtime != first->cstate.mtime[0])
+                    primary = nullptr;
+                targets[count++] = Target{&e,
+                                          ev.num,
+                                          false,
+                                          false,
+                                          nullptr,
+                                          glm::vec3{0.f},
+                                          primary && primary->model == e.model ? primary : nullptr};
             }
         }
         ownStruck.have = false;
