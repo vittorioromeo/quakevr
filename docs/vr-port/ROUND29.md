@@ -226,3 +226,31 @@ still needs the player's log and headset verification.
   own mask and falls back to its own pose when the first view lacks the current model.
 - The guest-panel tests select Quake before testing campaign choices. The fake OpenXR runtime paces the audio
   fade check so the mixer gets at least 100 ms of real time. Both keep the existing assertions.
+
+## ogrereach: armed humanoids attack when they can get no nearer, and stand their ground by kind (branch agent/ogrereach, 2026-12-24)
+
+**The stuck run.** An attack with a saw began within 44 units of you, middle to middle (fists 52, other blades their
+standoff). A run's step is whole or not taken, so a run ends up to a step short of the boxes' meeting, and boxes that
+meet at a corner stand 1.4 times further apart than side to side: the author's ogre ran in place at 50.4 units.
+
+- `VR_AG_CloseIn` (from `ai_run`) walks just what is left when a whole step no longer fits; `VR_AG_CheckAttack` starts
+  the attack within the old distance (`VR_AG_MeleeFrom`) or when the bodies have met (`VR_AG_BodiesMet`, from the two boxes).
+- A two-handed saw or drill (not an ogre's, held in one hand) leans over to an enemy it has met, no more than
+  `vr_enemy_melee_ag_reach`: a short-armed enforcer or death knight holds it 45 to 55 degrees across, and it passed beside
+  you at a corner. Their pose keys are unchanged.
+
+**Stand your ground.** `vr_agrunt_stand_<kind>`: ogre 2, death knight 1.5, knight and death guard 1.25, grunt, enforcer and
+crossbow knight 1 (`VR_AM_Stand`). Rows: Tunables > Combat > Armed Grunts > AI Behaviour.
+
+- With a gun, the least, best and most distances of `VR_AG_Ranges` are divided by it. The least stays 16 units past the
+  distance it goes for you at (never above what it is at 1), so it backs off first and does not swap to and fro. A
+  launcher keeps `VR_AG_MinRange` + 10.
+- It goes for you from a little further (`VR_AM_Rush`: 1 + `vr_agrunt_stand_rush` 0.25 per 1 above 1): the axe drawn for
+  its gun at 84 times this, the gun again at 150 times this, the step in to a shove (not with a launcher).
+- 1 gives the distances from before. The death knight's `vr_am_range` 0.85 became 1; the enforcer's stays.
+
+**Tests** (vrtesthall, `vr_ogrereach_test.cpp`; AD's kinds need `vr_campaign_native ad`, else a knight stands in for them).
+`vr_agrunt_test 290` meleemeet: 7 kinds x saw, drill, sword, fists x straight on, two corner placements and the save's: it
+attacks, is not idle over 2 s, half its strokes hit; 45 of 112 failed before. `291` standground: with a shotgun a grunt keeps 255
+units, a death knight 181, an ogre 173, and each backs off from you inside its least; a grenade launcher's holder stays out
+of its blast; the axe is drawn at 84 (grunt) to 105 (ogre).

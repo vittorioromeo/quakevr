@@ -2465,7 +2465,7 @@ float VR_AGR_AxeNear (Ent g_, float d)
 	// float(entity g, float d) VR_AGR_AxeNear = { return g.vr_ag_gunaxe && g.vr_ag_prop2 && d < VR_AGR_AXE_NEAR; };
 	t0 = E (g_)->vr_ag_gunaxe;
 	t0 = t0 && E (g_)->vr_ag_prop2.bits ();
-	return t0 && (d < G->VR_AGR_AXE_NEAR_);
+	return t0 && (d < G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (E (g_)->vr_ag_kind));
 }
 
 // vr_armedrepl.qc:1012
@@ -2548,8 +2548,9 @@ void VR_AGR_GunAxe (float d)
 		// return;
 		return;
 	}
+	const float rush = qc::VR_AM_Rush (self->vr_ag_kind); // (both distances: as far apart, no swapping to and fro)
 	// if(!onAxe && d < VR_AGR_AXE_NEAR)
-	if ((!onAxe) && (d < G->VR_AGR_AXE_NEAR_))
+	if ((!onAxe) && (d < G->VR_AGR_AXE_NEAR_ * rush))
 	{
 		// VR_AG_Swap(self);
 		qc::VR_AG_Swap (G->self);
@@ -2561,7 +2562,7 @@ void VR_AGR_GunAxe (float d)
 		return;
 	}
 	// else if(onAxe && d > VR_AGR_GUN_FAR && rounds)
-	if ((onAxe && (d > G->MIN_CHARMER_DISTANCE_)) && rounds)
+	if ((onAxe && (d > G->MIN_CHARMER_DISTANCE_ * rush)) && rounds)
 	{
 		// VR_DRP_DropHeld(self, "its axe put away for its gun");
 		qc::VR_DRP_DropHeld (G->self, qstr::its_axe_put_away_for_its);

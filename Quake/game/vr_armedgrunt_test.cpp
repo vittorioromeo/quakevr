@@ -286,7 +286,7 @@ float blastCarveKeptForTests = -1.0f;
 
 static bool VR_AG_WantsWholeFloor (float t)
 {
-	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f;
+	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f || t == 291.0f;
 }
 
 void VR_AG_BlastCarveTestsBegin (float t)
@@ -5328,6 +5328,12 @@ void VR_AGTest_Frame ()
 	if (t == 290.0f)
 	{
 		qc::VR_AGMeet_Frame ();
+		return;
+	}
+	// else if(t == 291) { VR_AGStand_Frame(); } // (standground: each kind's kept distance and rush by its stand your ground: vr_ogrereach_test.cpp)
+	if (t == 291.0f)
+	{
+		qc::VR_AGStand_Frame ();
 		return;
 	}
 	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)

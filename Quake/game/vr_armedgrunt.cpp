@@ -1133,6 +1133,18 @@ float VR_AG_Threat (Ent g_, Ent e)
 	return t0 || t3;
 }
 
+// How near an enemy sends humanoid `g_`, a gun in hand, at it (ogrereach): its blade drawn (VR_AGR_GunAxe) or its step in
+// to a shove (VR_AG_ShoveClose).
+static float VR_AG_RushFrom (Ent g_)
+{
+	QCPP_VM ();
+	if (g_->vr_ag_gunaxe && g_->vr_ag_prop2)
+	{
+		return G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (g_->vr_ag_kind);
+	}
+	return qc::VR_EnemyShove_Reach (g_) + qvr::vr_agrunt_shove_close.value * qc::VR_AM_Rush (g_->vr_ag_kind);
+}
+
 // vr_armedgrunt.qc:296
 float VR_AG_Ranges (Ent self, Ent g_)
 {
@@ -1169,7 +1181,8 @@ float VR_AG_Ranges (Ent self, Ent g_)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// float s = max(0, cvar_hget(cvarh_vr_agrunt_range_scale)) * vr_am_range;
-	s = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_range_scale)) * G->vr_am_range;
+	const float stand = qc::VR_AM_Stand (E (g_)->vr_ag_kind);
+	s = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_range_scale)) * G->vr_am_range / stand;
 	// float wary = s; // (its least and best's scale)
 	wary = s;
 	// vr_ag_rthreat = VR_AG_Threat(g, g.enemy);
@@ -1195,6 +1208,12 @@ float VR_AG_Ranges (Ent self, Ent g_)
 	}
 	// vr_ag_rmin = max(vr_ag_rmin * wary * retreat, VR_AG_MinRange(g.vr_ag_wid) + 10);
 	t0 = (G->vr_ag_rmin * wary) * retreat;
+	if (stand > 1.0f)
+	{
+		// (it still backs off before it would go for you: its least stays past its rush, up to what it was at 1)
+		constexpr float past = 16.0f;
+		t0 = qbi::max_ (t0, qbi::min_ (t0 * stand, VR_AG_RushFrom (g_) + past));
+	}
 	t1 = QI (qc::VR_AG_MinRange (E (g_)->vr_ag_wid) + 10.0f);
 	G->vr_ag_rmin = qbi::max_ (t0, QF (t1));
 	// vr_ag_rpref = max(vr_ag_rpref * wary * press, vr_ag_rmin + 40);
@@ -1826,6 +1845,10 @@ float VR_AG_ShoveClose (Ent self, Ent g_)
 	to.z = 0.0f;
 	// return vlen(to) <= VR_EnemyShove_Reach(g) + close && visible(e);
 	t0 = qbi::vlen (to);
+	if (qc::VR_AG_MinRange (E (g_)->vr_ag_wid) <= 0.0f)
+	{
+		close = close * qc::VR_AM_Rush (E (g_)->vr_ag_kind); // (a launcher's holder: no further into its blast)
+	}
 	t2 = qc::VR_EnemyShove_Reach (g_) + close;
 	t0 = t0 <= t2;
 	if (QI (t0))

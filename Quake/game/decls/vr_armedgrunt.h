@@ -389,6 +389,7 @@ void VR_AGGF_Frame (); // (... its falls: test 284)
 void VR_AGGL_Frame (); // (vr_gunlevel_test.cpp: hand-written)
 void VR_AGID_Frame (); // (vr_infectdog_test.cpp: hand-written)
 void VR_AGMeet_Frame (); // (vr_ogrereach_test.cpp: hand-written)
+void VR_AGStand_Frame ();
 void VR_AGPQ_Frame (); // (vr_agposecache_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);

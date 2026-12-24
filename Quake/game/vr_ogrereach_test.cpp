@@ -4,6 +4,10 @@
 //       from straight ahead and from a corner, and put down where the two boxes already stand against each other (at the
 //       offset of his save: overlapping along one axis, 3.7 units apart along the other; and corner to corner): it
 //       attacks, is never idle by you for long, and its strokes reach you.
+//   291 standground: every armed kind (Stand Your Ground: vr_agrunt_stand_*) with a shotgun and a grenade launcher, you
+//       standing still: the distance it settles at (an ogre clearly nearer than a grunt), without going to and fro, never
+//       inside its launcher's blast; you put a little inside its least distance: it backs off. With a shotgun and an axe,
+//       you coming nearer: the distance it draws the axe at.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -91,6 +95,14 @@ struct Meet
 	int hits;
 	float tip; // the nearest its weapon's tip came to your middle in an attack, seen from above
 	int bad; // cases failed
+	float settled[3]; // 291: a grunt's settled distance with each arm (the others' measure)
+	float sum; // ... this case's distances, summed over its samples
+	int n;
+	float least; // ... and the least of them
+	float d1; // ... its distance as you stepped in
+	float d2; // ... and the furthest it backed off to
+	int turns; // how often it began to back off with you standing still
+	float back; // its .vr_ag_rback the frame before
 	float shove; // vr_enemy_shove as it was
 	float preparry; // ... vr_agrunt_preparry
 	char say[400]; // (a check's words: the engine's string keeps the pointer)
@@ -109,6 +121,33 @@ void MeetSpawn (QG_VIEW* G, const Ent p, int kind, int weapon, int from)
 	                                  : fw * (half + 3.5f) + side * (half + 3.5f);
 	G->vr_agt_grunt = SpawnAt (G, p, (float)kind, kWids[weapon], kFlags[weapon], run.home + off);
 	qc::VR_AGT_Hunt (G->vr_agt_grunt);
+}
+
+// ---- 291 standground
+
+constexpr const char* kArmNames[] = {"shotgun", "grenade launcher", "shotgun and axe"};
+constexpr int kArms = 3;
+constexpr int kStandCases = (int)armed::rows * kArms;
+constexpr float kSettle = 5.0f; // s it is given to settle
+constexpr float kHold = 7.0f; // s its distance is then watched
+constexpr float kBackOff = 5.0f; // s to back off in
+constexpr float kNearing = 10.0f; // units a second: you coming nearer (its look for its axe is once in a few frames)
+constexpr float kNearFrom = 125.0f; // ... from this far
+
+void StandVerdict (bool ok)
+{
+	qc::VR_AGT_Check (Str (PR_SetEngineString (run.say)), ok ? 1.0f : 0.0f);
+	run.bad += ok ? 0 : 1;
+}
+
+// You at `d` from `g`, on the line between you.
+void StepTo (const Ent p, const Ent g, float d)
+{
+	glm::vec3 to = E (p)->origin - E (g)->origin;
+	to.z = 0.0f;
+	glm::vec3 at = E (g)->origin + qbi::normalize (to) * d;
+	at.z = E (p)->origin.z;
+	bi::setorigin (p, at);
 }
 } // namespace
 
@@ -213,6 +252,156 @@ void VR_AGMeet_Frame ()
 	          gap);
 	qc::VR_AGT_Check (Str (PR_SetEngineString (run.say)), ok ? 1.0f : 0.0f);
 	run.bad += ok ? 0 : 1;
+	if (!g.ed ()->free)
+		qc::VR_AGT_Remove (g);
+	G->vr_agt_grunt = G->world;
+	run.cs++;
+	G->vr_agt_step = 0.0f;
+}
+
+void VR_AGStand_Frame ()
+{
+	float* const qg = qcvm->globals;
+	QG_VIEW* const G = (QG_VIEW*)qg;
+	const Ent p = G->vr_agt_player;
+	const Ent g = G->vr_agt_grunt;
+	E (p)->health = 100.0f;
+	E (p)->velocity = glm::vec3 (0.0f, 0.0f, 0.0f);
+	const int arm = run.cs % kArms;
+	const int kind = run.cs / kArms;
+	if (G->vr_agt_step == 0.0f)
+	{
+		if (run.cs == 0)
+		{
+			run.home = E (p)->origin;
+			run.yaw = E (p)->angles.y;
+			run.bad = 0;
+		}
+		qc::VR_AGT_ClearShots ();
+		qc::VR_AGT_ClearWeapons ();
+		if (run.cs >= kStandCases)
+		{
+			snprintf (run.say, sizeof run.say, "standground: %d of %d cases failed", run.bad, kStandCases);
+			qc::VR_AGT_Check (Str (PR_SetEngineString (run.say)), run.bad == 0 ? 1.0f : 0.0f);
+			Cvar_SetValueQuick (&qvr::vr_agrunt_test, 0.0f);
+			run.cs = 0;
+			return;
+		}
+		qc::VR_AGPT_EmptyHand (p);
+		bi::setorigin (p, run.home);
+		bi::makevectors (glm::vec3 (0.0f, run.yaw, 0.0f));
+		const glm::vec3 at = run.home + G->v_forward * (arm == 2 ? 220.0f : 340.0f);
+		const Ent was = G->self;
+		const Ent m = bi::spawn ();
+		G->self = m;
+		bi::setorigin (m, at);
+		E (m)->angles = glm::vec3 (0.0f, bi::vectoyaw (run.home - at), 0.0f);
+		E (m)->weapon = arm == 1 ? WID_GRENADE_LAUNCHER : WID_SHOTGUN;
+		if (arm == 2)
+		{
+			E (m)->weapon2 = WID_AXE;
+			E (m)->vr_ag_gunaxe = 1.0f;
+		}
+		qc::VR_AM_Spawn ((float)kind);
+		G->self = was;
+		G->vr_agt_grunt = m;
+		qc::VR_AGT_Hunt (m);
+		run.t0 = G->time;
+		run.sum = run.back = 0.0f;
+		run.n = run.turns = 0;
+		run.least = run.d0 = 999.0f;
+		G->vr_agt_step = 1.0f;
+		return;
+	}
+	const bool alive = !g.ed ()->free && E (g)->health > 0.0f;
+	const float d = alive ? FlatDist (g, p) : -1.0f;
+	qc::VR_AM_Row ((float)kind);
+	const char* const name = G->vr_am_name.c_str ();
+	bool done = !alive;
+	if (alive && arm == 2)
+	{
+		// you coming nearer, slowly
+		run.d0 = kNearFrom - (G->time - run.t0 - 1.0f) * kNearing;
+		if (qc::VR_AG_Class (E (g)->vr_ag_wid) == armed::classMelee || run.d0 < 40.0f)
+		{
+			const float want = G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush ((float)kind);
+			snprintf (run.say,
+			          sizeof run.say,
+			          "standground: %d %s, %s: draws its axe %.1f from you (%.1f)",
+			          kind,
+			          name,
+			          kArmNames[arm],
+			          run.d0,
+			          want);
+			StandVerdict (run.d0 <= want + 1.0f && run.d0 >= want - 10.0f);
+			done = true;
+		}
+		else if (G->time > run.t0 + 1.0f)
+			StepTo (p, g, run.d0);
+	}
+	else if (alive && G->vr_agt_step == 1.0f)
+	{
+		if (G->time > run.t0 + kSettle)
+		{
+			run.sum += d;
+			run.n++;
+			run.least = qbi::min_ (run.least, d);
+			run.turns += E (g)->vr_ag_rback != 0.0f && run.back == 0.0f ? 1 : 0;
+		}
+		run.back = E (g)->vr_ag_rback;
+		if (G->time > run.t0 + kSettle + kHold)
+		{
+			// you step a little inside its least distance
+			qc::VR_AG_Ranges (g, g);
+			run.d1 = run.d2 = G->vr_ag_rmin - 8.0f;
+			StepTo (p, g, run.d1);
+			run.t0 = G->time;
+			G->vr_agt_step = 2.0f;
+		}
+	}
+	else if (alive)
+	{
+		run.d2 = qbi::max_ (run.d2, d);
+		if (G->time > run.t0 + kBackOff)
+		{
+			const float mean = run.sum / qbi::max_ (1.0f, (float)run.n);
+			if (kind == 0)
+				run.settled[arm] = mean;
+			const float stand = qc::VR_AM_Stand ((float)kind);
+			const float share = mean / run.settled[arm];
+			const float blast = qc::VR_AG_MinRange (E (g)->vr_ag_wid);
+			// (a launcher's distances are mostly its blast's: only no further off than a grunt's)
+			const float most = blast > 0.0f || stand <= 1.0f ? 1.1f
+			                   : stand >= 2.0f               ? 0.8f
+			                   : stand >= 1.5f               ? 0.85f
+			                                                 : 0.95f;
+			snprintf (run.say,
+			          sizeof run.say,
+			          "standground: %d %s, %s: stands %.2fx its ground: keeps %.0f from you (%.2f of a grunt's, at most %.2f), "
+			          "%.0f the nearest (its blast %.0f), backed off %d times by itself; you at %.0f: it backs off to %.0f",
+			          kind,
+			          name,
+			          kArmNames[arm],
+			          stand,
+			          mean,
+			          share,
+			          most,
+			          run.least,
+			          blast,
+			          run.turns,
+			          run.d1,
+			          run.d2);
+			StandVerdict (share <= most && run.least >= blast && run.turns <= 2 && run.d2 >= run.d1 + 12.0f);
+			done = true;
+		}
+	}
+	if (!done)
+		return;
+	if (!alive)
+	{
+		snprintf (run.say, sizeof run.say, "standground: %d %s, %s: gone", kind, name, kArmNames[arm]);
+		StandVerdict (false);
+	}
 	if (!g.ed ()->free)
 		qc::VR_AGT_Remove (g);
 	G->vr_agt_grunt = G->world;
