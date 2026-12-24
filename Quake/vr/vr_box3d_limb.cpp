@@ -26,7 +26,9 @@
 #include "vr_ragpose.hpp"
 #include "vr_ragdoll_server.hpp"
 #include "vr_ragdoll_settings.hpp"
+#include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include "tunables/vr_tunables_misc_l.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
@@ -278,22 +280,22 @@ void makeParts(Limb& l, edict_t* ent, const LimbPose& root, const glm::vec3& vel
         {
             continue;
         }
-        const LimbPose at   = inPose(root, l.local[static_cast<za::SizeT>(b)]);
-        b3BodyDef      def  = b3DefaultBodyDef();
-        def.userData        = userOf(l.num);
-        def.type            = b3_dynamicBody;
-        def.position        = world->toM(at.pos);
-        def.rotation        = toB3(at.rot);
-        def.linearDamping   = 0.05f;
-        def.angularDamping  = za::max(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
-                                                                       qvr::box3d::detail::Tune::Damping),
-                                      0.f);
-        def.gravityScale    = gravity;
-        def.sleepThreshold  = za::max(def.sleepThreshold, 0.12f); // (as a small gib's: they come by the dozen)
-        def.linearVelocity  = world->toM(vel + glm::cross(spin, at.pos - middle));
-        def.angularVelocity = b3v(spin);
-        def.isAwake         = !l.asleep;
-        const b3BodyId body = b3CreateBody(world->id, &def);
+        const LimbPose at  = inPose(root, l.local[static_cast<za::SizeT>(b)]);
+        b3BodyDef      def = b3DefaultBodyDef();
+        def.userData       = userOf(l.num);
+        def.type           = b3_dynamicBody;
+        def.position       = world->toM(at.pos);
+        def.rotation       = toB3(at.rot);
+        def.linearDamping  = 0.05f;
+        def.angularDamping = za::max(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
+                                                                      qvr::box3d::detail::Tune::Damping),
+                                     0.f);
+        def.gravityScale   = gravity;
+        def.sleepThreshold = za::max(smallPropSleepThreshold, vr_box3d_gib_sleep.value); // (as the root's, a small gib)
+        def.linearVelocity = world->toM(vel + glm::cross(spin, at.pos - middle));
+        def.angularVelocity               = b3v(spin);
+        def.isAwake                       = !l.asleep;
+        const b3BodyId body               = b3CreateBody(world->id, &def);
         l.body[static_cast<za::SizeT>(b)] = body;
         b3ShapeDef sd                     = shapeDef(l.num, catProp, l.loose ? propMask | catReach : hangMask);
         sd.enableCustomFiltering          = true;
@@ -503,6 +505,34 @@ bool addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held)
     return true;
 }
 
+// A loose piece whose every part is slow is damped until it lies still: its joints kept a heap of them creeping, all of
+// it awake, longer than one rigid piece each did.
+void calmLimb(Limb& l, edict_t* ent)
+{
+    constexpr float slow = 0.4f, quick = 0.8f; // m/s
+    float           most = 0.f;
+    for (int b = 0; b < l.rig->numBones; b++)
+    {
+        most = za::max(most, b3Length(b3Body_GetLinearVelocity(partBody(l, b))));
+    }
+    const bool calm = l.loose && most < (l.calm ? quick : slow);
+    if (calm == l.calm)
+    {
+        return;
+    }
+    l.calm = calm;
+    for (int b = 0; b < l.rig->numBones; b++)
+    {
+        const b3BodyId body = partBody(l, b);
+        const float    turn = b == l.root ? za::max(vr_throw_spin_drag.value, 0.f)
+                                          : za::max(qvr::box3d::detail::classSetting(PR_GetString(ent->v.classname),
+                                                                                     qvr::box3d::detail::Tune::Damping),
+                                                    0.f);
+        b3Body_SetLinearDamping(body, calm ? 2.f : b == l.root ? 0.f : 0.05f);
+        b3Body_SetAngularDamping(body, calm ? 4.f : turn);
+    }
+}
+
 // After the slots' (syncEntities): each piece's parts made, joined to the root's body as it is now, carried along when
 // the QC moved the piece, let go of when it is gone.
 void syncLimbs(float dt, double now)
@@ -561,6 +591,7 @@ void syncLimbs(float dt, double now)
         if (!B3_ID_EQUALS(base, l.base))
         {
             joinParts(l, ent, base);
+            l.calm = false; // (another body the root: its own damping)
         }
         if (l.loose != loose)
         {
@@ -606,6 +637,10 @@ void syncLimbs(float dt, double now)
             }
         }
         syncPull(l, dt);
+        if (!l.asleep)
+        {
+            calmLimb(l, ent);
+        }
     }
 }
 
