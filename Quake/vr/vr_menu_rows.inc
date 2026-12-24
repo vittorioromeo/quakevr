@@ -2232,8 +2232,10 @@ QVR_TOGGLE(vr_agogre,
            "Armed Ogres",
            "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
            "the other: it parries, can be disarmed, tugged and grabbed like the armed humanoids, takes up any weapon "
-           "lying about in its free hand, and drops what it holds when it dies. Off: the game's own ogres. Takes "
-           "effect at the next map load (vr_agogre).")
+           "lying about in its free hand, and drops what it holds when it dies. The add-ons' special ogres too: Arcane "
+           "Dimensions' hammer, mace, cleaver and flak ogres, the marksman and the rocket ogre, each with its own "
+           "weapon. Off: the game's own ogres. The Survival Arena's are always armed. Takes effect at the next map load "
+           "(vr_agogre).")
 QVR_SLIDER(
     vr_agdknight_cast_cooldown,
     "Armed Death Knights: Gun Cast Cooldown",

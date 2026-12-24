@@ -249,6 +249,30 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
   player (`VR_AGR_Frame`), a spawner's at once. Precaches at worldspawn: `VR_AGR_Precache`.
 - Tests `vr_agrunt_test 70..73` (`Quake/game/vr_armedrepl_test.cpp`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
 
+## The add-ons' ogres (ogrespecial)
+
+With `vr_agogre` 1 the special ogres of the add-ons' maps are armed ogres too, each with its own weapon
+(`Quake/game/vr_ogrevariants.h`, the table `ogres` in `vr_humrepl.cpp`, made by `VR_HUM_Replace`; `.vr_hum_variant` 10 to 17):
+
+| Ogre | Where | Holds | Health |
+|---|---|---|---|
+| cleaver ogre (`monster_hogre`) | AD | an axe; the left hand may get a gun by the sidearm rules | AD's 200 |
+| hammer ogre (`monster_hogreham`) | AD | the held hammer (kind 5) | AD's 300 |
+| mace ogre (`monster_hogremac`) | AD | the held mace (kind 6) | AD's 200 |
+| flak ogre (`monster_ogre_flak`; AD's `monster_ogre` with flag 2) | Quoth, AD | a super nailgun | AD's 200 |
+| AD's own plain ogre (`ad_monster_ogre`) | AD | chainsaw and grenade launcher | AD's 200 |
+| marksman (`monster_ogre_marksman`) | MG1, Dwell | chainsaw and grenade launcher | id's |
+| rocket ogre (`monster_ogre_rocket`) | MG3 | chainsaw and rocket launcher | id's, MG3's toughness |
+| multi-grenade ogre (`monster_ogre`, flag 2, id's rules) | Rogue | chainsaw and its own launcher: still several grenades at once | id's |
+
+- Each keeps its health (the map's `health`, the skill's, AD's +50 for flag 4), its line when it kills a player
+  (`.ad_deathstring`), its targets, key and flags, its count and its drops (one that wears no pack leaves its rockets in a
+  backpack). The loadout rules never replace its special weapon.
+- All wear id's ogre's look: AD's hunter meshes and skins don't fit `progs/vrogre.mdl`.
+- Not replaced: AD's fishing ogres, Freddie and Edie; an ogre an id map spawns by a trigger (the rule every kind follows).
+- Tests: `vr_agrunt_test 297` (in AD's campaign and in id's), `Misc/quakevr/ogrevariants_maps.sh` (nine real maps); scene
+  `ogre_special`.
+
 ## Loadout rules (loadoutrules)
 
 `quakevr/data/loadouts.txt`: what an armed humanoid a map spawns may hold in place of its usual weapon, a list of chances
