@@ -9,7 +9,9 @@ namespace armed
 inline constexpr float ogre = 6.0f; // (4, 5 AD's knights: qk::VR_AM_DGUARD, qk::VR_AM_DCROSSBOW)
 inline constexpr float rows = 7.0f;
 
+inline constexpr float classFists = 0.0f; // VR_AG_CLASS_FISTS
 inline constexpr float classMelee = 1.0f; // VR_AG_CLASS_MELEE
+inline constexpr float gripReach = 52.0f; // VR_AG_GRIP_REACH: units a fists' holder punches from
 inline constexpr float actSaw = 3.0f; // VR_AGP_SAW
 inline constexpr float aidRockets = 3.0f; // AID_ROCKETS
 inline constexpr float chainsaw = WID_CHAINSAW;

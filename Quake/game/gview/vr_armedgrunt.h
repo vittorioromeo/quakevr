@@ -59,9 +59,7 @@ struct qgv_vr_armedgrunt
 	game::Ent damage_attacker; // 683
 	int _684[20];
 	float IID_ANTIGRAV_; // 704
-	int _705[11];
-	float VR_DUMMY_TYPES_; // 716
-	int _717[20];
+	int _705[32];
 	float VR_SHOVE_MINSPEED_; // 737
 	int _738[257];
 	float vr_melee_begun_last; // 995
@@ -121,7 +119,7 @@ struct qgv_vr_armedgrunt
 	int _1710[18];
 	float cvarh_vr_agrunt_reserve; // 1728
 	float cvarh_vr_agrunt_saw_drop_running; // 1729
-	float cvarh_vr_agrunt_saw_start; // 1730
+	int _1730[1];
 	float cvarh_vr_agrunt_second_combat_range; // 1731
 	float cvarh_vr_agrunt_second_combat_time; // 1732
 	float cvarh_vr_agrunt_second_range; // 1733

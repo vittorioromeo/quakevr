@@ -2150,6 +2150,10 @@ void ai_run (float dist)
 		dist = dist * qc::VR_AG_Speed (game::self ());
 		// movedist = dist;
 		G->movedist = dist;
+		if (qc::VR_AG_CloseIn (game::self (), dist))
+		{
+			return; // (its last step to you, shorter than its run's: ogrereach)
+		}
 	}
 	// VR_Ogre_FriendStepOver(); // QVR: an ogre's sidestep for a clear shot over (vr_ogre_friends.qc)
 	qc::VR_Ogre_FriendStepOver (game::self ());

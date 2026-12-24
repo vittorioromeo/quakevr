@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "vr_armedkinds.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
+#include "vr/tunables/vr_tunables_misc_e.hpp"
 #include "vr/vr_agkick.hpp"
 #include "vr/vr_agonesaw.hpp" // (the ogre's saw in one hand, shared with the engine's pose)
 #include "vr/vr_meleetell.hpp" // (meleetell: the readable swing, shared with the engine's pose)
@@ -2196,6 +2197,22 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		// self.muzzlepos = weaponmuzzle(p);
 		QSETV (OFS_RETURN, qc::weaponmuzzle (p));
 		QSETV3 (G->self, fld::muzzlepos, 659573, QV (OFS_RETURN));
+		if (!one && E (g_)->enemy && qc::VR_AG_BodiesMet (g_, 3.0f))
+		{
+			// (ogrereach: its lean into the cut, no nearer to be had. Two hands on a saw hold it aslant: a short-armed one's
+			// (the enforcer's, the death knight's) passed beside you, its box and yours met at a corner. The bar goes over to
+			// you till its tip is `near` from your middle, no further than a blow's own lean)
+			constexpr float near = 8.0f;
+			glm::vec3 to = qc::VR_AI_Origin (g_, E (g_)->enemy) - E (G->self)->muzzlepos;
+			to.z = 0.0f;
+			const float by = qbi::min_ (qbi::vlen (to) - near, qvr::vr_enemy_melee_ag_reach.value);
+			if (by > 0.0f)
+			{
+				to = qbi::normalize (to) * by;
+				game::self ().set (&qfields::handpos, E (G->self)->handpos + to);
+				game::self ().set (&qfields::muzzlepos, E (G->self)->muzzlepos + to);
+			}
+		}
 		// self.weapon = WID_CHAINSAW;
 		game::self ().set (&qfields::weapon, 14.0f);
 		// self.weaponflags = p.weaponflags | QVR_WPNFLAG_SAW_RUNNING;

@@ -5324,6 +5324,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGID_Frame ();
 		return;
 	}
+	// else if(t == 290) { VR_AGMeet_Frame(); } // else if(t == 290) { VR_AGMeet_Frame(); } // (meleemeet: every armed kind's melee attacks begin and land with the boxes met: vr_ogrereach_test.cpp)
+	if (t == 290.0f)
+	{
+		qc::VR_AGMeet_Frame ();
+		return;
+	}
 	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)
 	if (t == 282.0f)
 	{
