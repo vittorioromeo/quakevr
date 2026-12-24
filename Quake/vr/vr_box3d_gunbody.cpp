@@ -1440,7 +1440,7 @@ void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec
                 (pointDepth(shape, at) > 0.f || b3Shape_RayCast(shape, at, delta).hit))
             {
                 // Let the stock turn past the body during acquisition. Once
-                // aimed, a full second inside the body already costs a shot.
+                // aimed, sustained clipping already costs a shot.
                 r->active.aim.buried += za::clamp(dt, 0.f, 0.1f);
                 if (onTarget && r->active.aim.buried >= 1.f)
                     r->active.aim.buried = ragactive::barrelStuckSeconds;
