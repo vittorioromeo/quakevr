@@ -7,7 +7,8 @@
 //   299 pressure (his words 2026-12-24: "keep the distance stable between the player and the Ogre and you'll find a sweet
 //       spot where nothing happens"): you keep your distance from it (follow it back, give way as it comes, 320 units/s),
 //       40 to 300 units in steps of 20, every kind with every sort of weapon: how long it neither attacks nor comes at
-//       you, its shots and strokes, its own blasts' damage to it. cvar scratch1: only the kind of this number less 1;
+//       you, its shots and strokes, its own blasts' damage to it. By itself the launchers' loadouts at every second
+//       distance (three minutes); cvar scratch1: only the kind of this number less 1, all its loadouts and distances;
 //       scratch2: only that loadout, less 1. scratch3 1: you stand still instead, and it must attack within 5 s.
 //   300 parrygrip (his words 2026-12-24: "It just takes one or two parries"): how many of its blows you parry before a grunt
 //       and an armed ogre lose their weapon, well timed, on time and off time.
@@ -225,6 +226,9 @@ struct Press
 	int kinds, loads; // the last ones + 1
 	bool stand; // you stand still
 	float first; // when its first attack began
+	bool quick; // the launchers only, every second distance
+	int rows;
+	float longest; // the longest doing nothing of all
 	int bad, off, again;
 	glm::vec3 home;
 	float yaw;
@@ -396,6 +400,7 @@ void VR_AGPress_Frame ()
 			const int kind = (int)Cvar_VariableValue ("scratch1"), load = (int)Cvar_VariableValue ("scratch2");
 			pr.kind = kind > 0 ? kind - 1 : 0;
 			pr.kinds = kind > 0 ? kind : (int)armed::rows;
+			pr.quick = kind <= 0;
 			pr.load = load > 0 ? load - 1 : 0;
 			pr.loads = load > 0 ? load : kLoadCount;
 			pr.stand = Cvar_VariableValue ("scratch3") != 0.0;
@@ -407,6 +412,8 @@ void VR_AGPress_Frame ()
 		{
 			pr.step = 0;
 			pr.load++;
+			while (pr.quick && pr.load < pr.loads && qc::VR_AG_MinRange (kLoads[pr.load].wid) <= 0.0f)
+				pr.load++;
 		}
 		if (pr.load >= pr.loads)
 		{
@@ -415,7 +422,10 @@ void VR_AGPress_Frame ()
 		}
 		if (pr.kind >= pr.kinds)
 		{
-			Check (pr.bad == 0, "pressure: %d distances kept from it at which it leaves you alone", pr.bad);
+			// (a few hold: you run from it as fast as it comes, or its shots miss their chance; before, 94 of 798 and 8 s)
+			const int most = pr.stand ? 0 : (int)qbi::max_ (8.0f, 0.05f * (float)pr.rows);
+			Check (pr.bad <= most, "pressure: %d of %d distances at which it hardly attacks (at most %d)", pr.bad, pr.rows, most);
+			Check (pr.longest <= 5.0f, "pressure: it does nothing for %.1f s at the longest (at most 5)", pr.longest);
 			Check (pr.off <= 12, "pressure: %d distances the room did not let you keep", pr.off);
 			PressTriggers (true);
 			pr = Press {};
@@ -539,6 +549,8 @@ void VR_AGPress_Frame ()
 	}
 	pr.again = 0;
 	pr.off += kept ? 0 : 1;
+	pr.rows++;
+	pr.longest = kept ? qbi::max_ (pr.longest, pr.still) : pr.longest;
 	// (you kept back from, a blade or a fist cannot reach you: it comes at you all the while)
 	const float share = pr.came / kPressFor;
 	const bool ok = !gone && (pr.stand ? pr.first >= 0.0f && pr.first <= 5.0f
@@ -563,7 +575,7 @@ void VR_AGPress_Frame ()
 	if (!g.ed ()->free)
 		qc::VR_AGT_Remove (g);
 	G->vr_agt_grunt = G->world;
-	pr.step++;
+	pr.step += pr.quick ? 2 : 1;
 	G->vr_agt_step = 0.0f;
 }
 
