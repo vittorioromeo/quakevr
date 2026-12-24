@@ -9356,6 +9356,7 @@ vr_mgrp_hknight_health|1|Monster Groups - Health|Death Knights|Advanced Settings
 vr_mgrp_miniboss_health|1|Monster Groups - Health|Mini Bosses|Advanced Settings > Combat > Monster Health > Each Group's Health > Mini Bosses
 vr_mgrp_eliteknight_health|1|Monster Groups - Health|Elite Knights|Advanced Settings > Combat > Monster Health > Each Group's Health > Elite Knights
 vr_mgrp_ogre_health|1|Monster Groups - Health|Ogres|Advanced Settings > Combat > Monster Health > Each Group's Health > Ogres
+vr_mgrp_armedogre_health|1|Monster Groups - Health|Armed Ogres|Advanced Settings > Combat > Monster Health > Each Group's Health > Armed Ogres
 vr_mgrp_zombie_health|1|Monster Groups - Health|Zombies|Advanced Settings > Combat > Monster Health > Each Group's Health > Zombies
 vr_mgrp_mummy_health|1|Monster Groups - Health|Mummies|Advanced Settings > Combat > Monster Health > Each Group's Health > Mummies
 vr_mgrp_dog_health|1|Monster Groups - Health|Rottweilers|Advanced Settings > Combat > Monster Health > Each Group's Health > Rottweilers
@@ -9637,6 +9638,7 @@ vr_kdtrig_resist_hknight|1|Monster Groups - Trigger Resistance|Death Knights|Adv
 vr_kdtrig_resist_miniboss|1|Monster Groups - Trigger Resistance|Mini Bosses|Advanced Settings > Combat > Ragdoll Triggers > Monster Resistance > Mini Bosses
 vr_kdtrig_resist_eliteknight|1|Monster Groups - Trigger Resistance|Elite Knights|Advanced Settings > Combat > Ragdoll Triggers > Monster Resistance > Elite Knights
 vr_kdtrig_resist_ogre|1|Monster Groups - Trigger Resistance|Ogres|Advanced Settings > Combat > Ragdoll Triggers > Monster Resistance > Ogres
+vr_kdtrig_resist_armedogre|1|Monster Groups - Trigger Resistance|Armed Ogres|Advanced Settings > Combat > Ragdoll Triggers > Monster Resistance > Armed Ogres
 vr_kdtrig_resist_zombie|1|Monster Groups - Trigger Resistance|Zombies|Advanced Settings > Combat > Ragdoll Triggers > Monster Resistance > Zombies
 vr_kdtrig_resist_mummy|1|Monster Groups - Trigger Resistance|Mummies|Advanced Settings > Combat > Ragdoll Triggers > Monster Resistance > Mummies
 vr_kdtrig_resist_dog|1|Monster Groups - Trigger Resistance|Rottweilers|Advanced Settings > Combat > Ragdoll Triggers > Monster Resistance > Rottweilers
@@ -9663,6 +9665,7 @@ vr_knockdown_chance_hknight|1|Monster Groups - Shove Knockdown|Death Knights|Adv
 vr_knockdown_chance_miniboss|1|Monster Groups - Shove Knockdown|Mini Bosses|Advanced Settings > Combat > Knockdowns > Each Monster Group's Chance > Mini Bosses
 vr_knockdown_chance_eliteknight|1|Monster Groups - Shove Knockdown|Elite Knights|Advanced Settings > Combat > Knockdowns > Each Monster Group's Chance > Elite Knights
 vr_knockdown_chance_ogre|1|Monster Groups - Shove Knockdown|Ogres|Advanced Settings > Combat > Knockdowns > Each Monster Group's Chance > Ogres
+vr_knockdown_chance_armedogre|1|Monster Groups - Shove Knockdown|Armed Ogres|Advanced Settings > Combat > Knockdowns > Each Monster Group's Chance > Armed Ogres
 vr_knockdown_chance_zombie|1|Monster Groups - Shove Knockdown|Zombies|Advanced Settings > Combat > Knockdowns > Each Monster Group's Chance > Zombies
 vr_knockdown_chance_mummy|1|Monster Groups - Shove Knockdown|Mummies|Advanced Settings > Combat > Knockdowns > Each Monster Group's Chance > Mummies
 vr_knockdown_chance_dog|1|Monster Groups - Shove Knockdown|Rottweilers|Advanced Settings > Combat > Knockdowns > Each Monster Group's Chance > Rottweilers
@@ -9689,6 +9692,7 @@ vr_mgrp_hknight_push|1|Monster Groups - Shove Push|Death Knights|Advanced Settin
 vr_mgrp_miniboss_push|1|Monster Groups - Shove Push|Mini Bosses|Advanced Settings > Combat > Knockdowns > Each Monster Group's Push > Mini Bosses
 vr_mgrp_eliteknight_push|1|Monster Groups - Shove Push|Elite Knights|Advanced Settings > Combat > Knockdowns > Each Monster Group's Push > Elite Knights
 vr_mgrp_ogre_push|1|Monster Groups - Shove Push|Ogres|Advanced Settings > Combat > Knockdowns > Each Monster Group's Push > Ogres
+vr_mgrp_armedogre_push|1|Monster Groups - Shove Push|Armed Ogres|Advanced Settings > Combat > Knockdowns > Each Monster Group's Push > Armed Ogres
 vr_mgrp_zombie_push|1|Monster Groups - Shove Push|Zombies|Advanced Settings > Combat > Knockdowns > Each Monster Group's Push > Zombies
 vr_mgrp_mummy_push|1|Monster Groups - Shove Push|Mummies|Advanced Settings > Combat > Knockdowns > Each Monster Group's Push > Mummies
 vr_mgrp_dog_push|1|Monster Groups - Shove Push|Rottweilers|Advanced Settings > Combat > Knockdowns > Each Monster Group's Push > Rottweilers
@@ -9715,6 +9719,7 @@ vr_mgrp_hknight_stagger|1|Monster Groups - Hits Unbalance|Death Knights|Advanced
 vr_mgrp_miniboss_stagger|1|Monster Groups - Hits Unbalance|Mini Bosses|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Mini Bosses
 vr_mgrp_eliteknight_stagger|1|Monster Groups - Hits Unbalance|Elite Knights|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Elite Knights
 vr_mgrp_ogre_stagger|1|Monster Groups - Hits Unbalance|Ogres|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Ogres
+vr_mgrp_armedogre_stagger|1|Monster Groups - Hits Unbalance|Armed Ogres|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Armed Ogres
 vr_mgrp_zombie_stagger|1|Monster Groups - Hits Unbalance|Zombies|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Zombies
 vr_mgrp_mummy_stagger|1|Monster Groups - Hits Unbalance|Mummies|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Mummies
 vr_mgrp_dog_stagger|1|Monster Groups - Hits Unbalance|Rottweilers|Advanced Settings > Combat > Knockdowns > Each Monster Group's Hits Unbalance > Rottweilers
@@ -9741,6 +9746,7 @@ vr_mgrp_hknight_throw|1|Monster Groups - Two-Hand Throw|Death Knights|Advanced S
 vr_mgrp_miniboss_throw|1|Monster Groups - Two-Hand Throw|Mini Bosses|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Mini Bosses
 vr_mgrp_eliteknight_throw|1|Monster Groups - Two-Hand Throw|Elite Knights|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Elite Knights
 vr_mgrp_ogre_throw|1|Monster Groups - Two-Hand Throw|Ogres|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Ogres
+vr_mgrp_armedogre_throw|1|Monster Groups - Two-Hand Throw|Armed Ogres|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Armed Ogres
 vr_mgrp_zombie_throw|1|Monster Groups - Two-Hand Throw|Zombies|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Zombies
 vr_mgrp_mummy_throw|1|Monster Groups - Two-Hand Throw|Mummies|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Mummies
 vr_mgrp_dog_throw|1|Monster Groups - Two-Hand Throw|Rottweilers|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Rottweilers
@@ -9786,6 +9792,7 @@ vr_mgrp_hknight_limbrip|1|Monster Groups - Tear Limbs Off|Death Knights|Advanced
 vr_mgrp_miniboss_limbrip|1|Monster Groups - Tear Limbs Off|Mini Bosses|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Mini Bosses
 vr_mgrp_eliteknight_limbrip|1|Monster Groups - Tear Limbs Off|Elite Knights|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Elite Knights
 vr_mgrp_ogre_limbrip|1|Monster Groups - Tear Limbs Off|Ogres|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Ogres
+vr_mgrp_armedogre_limbrip|1|Monster Groups - Tear Limbs Off|Armed Ogres|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Armed Ogres
 vr_mgrp_zombie_limbrip|1|Monster Groups - Tear Limbs Off|Zombies|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Zombies
 vr_mgrp_mummy_limbrip|1|Monster Groups - Tear Limbs Off|Mummies|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Mummies
 vr_mgrp_dog_limbrip|1|Monster Groups - Tear Limbs Off|Rottweilers|Advanced Settings > Combat > Holding Enemies > Each Monster Group > Rottweilers
@@ -9844,6 +9851,9 @@ vr_mgrp_army_raggrab_balance|1|Monster Groups - Grunts|Limb Grab: Balance|Advanc
 vr_mgrp_army_raggrab_recover|1|Monster Groups - Grunts|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Grunts > Limb Grab: Recover
 vr_mgrp_army_raggrab_free|1|Monster Groups - Grunts|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Grunts > Limb Grab: Break Free
 vr_mgrp_army_limbrip|1|Monster Groups - Grunts|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Grunts > Tear Limbs Off
+vr_mgrp_army_disarm|1|Monster Groups - Grunts|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Grunts > Disarm Resistance
+vr_mgrp_army_surprise|1|Monster Groups - Grunts|Surprise Shove|Advanced Settings > Combat > Monster Groups > Grunts > Surprise Shove
+vr_mgrp_army_shovestagger|1|Monster Groups - Grunts|Shove Stagger|Advanced Settings > Combat > Monster Groups > Grunts > Shove Stagger
 |1|Monster Groups - Grunts|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Grunts > Struggle Profiles
 |1|Monster Groups - Grunts|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Grunts > List Every Monster's Group
 |1|Monster Groups - Grunts|Reset This Page|Advanced Settings > Combat > Monster Groups > Grunts > Reset This Page
@@ -9887,6 +9897,9 @@ vr_mgrp_enforcer_raggrab_balance|1|Monster Groups - Enforcers|Limb Grab: Balance
 vr_mgrp_enforcer_raggrab_recover|1|Monster Groups - Enforcers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Enforcers > Limb Grab: Recover
 vr_mgrp_enforcer_raggrab_free|1|Monster Groups - Enforcers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Enforcers > Limb Grab: Break Free
 vr_mgrp_enforcer_limbrip|1|Monster Groups - Enforcers|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Enforcers > Tear Limbs Off
+vr_mgrp_enforcer_disarm|1|Monster Groups - Enforcers|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Enforcers > Disarm Resistance
+vr_mgrp_enforcer_surprise|1|Monster Groups - Enforcers|Surprise Shove|Advanced Settings > Combat > Monster Groups > Enforcers > Surprise Shove
+vr_mgrp_enforcer_shovestagger|1|Monster Groups - Enforcers|Shove Stagger|Advanced Settings > Combat > Monster Groups > Enforcers > Shove Stagger
 |1|Monster Groups - Enforcers|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Enforcers > Struggle Profiles
 |1|Monster Groups - Enforcers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Enforcers > List Every Monster's Group
 |1|Monster Groups - Enforcers|Reset This Page|Advanced Settings > Combat > Monster Groups > Enforcers > Reset This Page
@@ -9930,6 +9943,9 @@ vr_mgrp_knight_raggrab_balance|1|Monster Groups - Knights|Limb Grab: Balance|Adv
 vr_mgrp_knight_raggrab_recover|1|Monster Groups - Knights|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Knights > Limb Grab: Recover
 vr_mgrp_knight_raggrab_free|1|Monster Groups - Knights|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Knights > Limb Grab: Break Free
 vr_mgrp_knight_limbrip|1|Monster Groups - Knights|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Knights > Tear Limbs Off
+vr_mgrp_knight_disarm|1|Monster Groups - Knights|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Knights > Disarm Resistance
+vr_mgrp_knight_surprise|1|Monster Groups - Knights|Surprise Shove|Advanced Settings > Combat > Monster Groups > Knights > Surprise Shove
+vr_mgrp_knight_shovestagger|1|Monster Groups - Knights|Shove Stagger|Advanced Settings > Combat > Monster Groups > Knights > Shove Stagger
 |1|Monster Groups - Knights|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Knights > Struggle Profiles
 |1|Monster Groups - Knights|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Knights > List Every Monster's Group
 |1|Monster Groups - Knights|Reset This Page|Advanced Settings > Combat > Monster Groups > Knights > Reset This Page
@@ -9973,6 +9989,9 @@ vr_mgrp_hknight_raggrab_balance|1|Monster Groups - Death Knights|Limb Grab: Bala
 vr_mgrp_hknight_raggrab_recover|1|Monster Groups - Death Knights|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Death Knights > Limb Grab: Recover
 vr_mgrp_hknight_raggrab_free|1|Monster Groups - Death Knights|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Death Knights > Limb Grab: Break Free
 vr_mgrp_hknight_limbrip|1|Monster Groups - Death Knights|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Death Knights > Tear Limbs Off
+vr_mgrp_hknight_disarm|1|Monster Groups - Death Knights|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Death Knights > Disarm Resistance
+vr_mgrp_hknight_surprise|1|Monster Groups - Death Knights|Surprise Shove|Advanced Settings > Combat > Monster Groups > Death Knights > Surprise Shove
+vr_mgrp_hknight_shovestagger|1|Monster Groups - Death Knights|Shove Stagger|Advanced Settings > Combat > Monster Groups > Death Knights > Shove Stagger
 |1|Monster Groups - Death Knights|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Death Knights > Struggle Profiles
 |1|Monster Groups - Death Knights|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Death Knights > List Every Monster's Group
 |1|Monster Groups - Death Knights|Reset This Page|Advanced Settings > Combat > Monster Groups > Death Knights > Reset This Page
@@ -10016,6 +10035,9 @@ vr_mgrp_miniboss_raggrab_balance|1|Monster Groups - Mini Bosses|Limb Grab: Balan
 vr_mgrp_miniboss_raggrab_recover|1|Monster Groups - Mini Bosses|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Mini Bosses > Limb Grab: Recover
 vr_mgrp_miniboss_raggrab_free|1|Monster Groups - Mini Bosses|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Mini Bosses > Limb Grab: Break Free
 vr_mgrp_miniboss_limbrip|1|Monster Groups - Mini Bosses|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Mini Bosses > Tear Limbs Off
+vr_mgrp_miniboss_disarm|1|Monster Groups - Mini Bosses|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Mini Bosses > Disarm Resistance
+vr_mgrp_miniboss_surprise|1|Monster Groups - Mini Bosses|Surprise Shove|Advanced Settings > Combat > Monster Groups > Mini Bosses > Surprise Shove
+vr_mgrp_miniboss_shovestagger|1|Monster Groups - Mini Bosses|Shove Stagger|Advanced Settings > Combat > Monster Groups > Mini Bosses > Shove Stagger
 |1|Monster Groups - Mini Bosses|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Mini Bosses > Struggle Profiles
 |1|Monster Groups - Mini Bosses|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Mini Bosses > List Every Monster's Group
 |1|Monster Groups - Mini Bosses|Reset This Page|Advanced Settings > Combat > Monster Groups > Mini Bosses > Reset This Page
@@ -10059,6 +10081,9 @@ vr_mgrp_eliteknight_raggrab_balance|1|Monster Groups - Elite Knights|Limb Grab: 
 vr_mgrp_eliteknight_raggrab_recover|1|Monster Groups - Elite Knights|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Elite Knights > Limb Grab: Recover
 vr_mgrp_eliteknight_raggrab_free|1|Monster Groups - Elite Knights|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Elite Knights > Limb Grab: Break Free
 vr_mgrp_eliteknight_limbrip|1|Monster Groups - Elite Knights|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Elite Knights > Tear Limbs Off
+vr_mgrp_eliteknight_disarm|1|Monster Groups - Elite Knights|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Elite Knights > Disarm Resistance
+vr_mgrp_eliteknight_surprise|1|Monster Groups - Elite Knights|Surprise Shove|Advanced Settings > Combat > Monster Groups > Elite Knights > Surprise Shove
+vr_mgrp_eliteknight_shovestagger|1|Monster Groups - Elite Knights|Shove Stagger|Advanced Settings > Combat > Monster Groups > Elite Knights > Shove Stagger
 |1|Monster Groups - Elite Knights|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Elite Knights > Struggle Profiles
 |1|Monster Groups - Elite Knights|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Elite Knights > List Every Monster's Group
 |1|Monster Groups - Elite Knights|Reset This Page|Advanced Settings > Combat > Monster Groups > Elite Knights > Reset This Page
@@ -10102,8 +10127,56 @@ vr_mgrp_ogre_raggrab_balance|1|Monster Groups - Ogres|Limb Grab: Balance|Advance
 vr_mgrp_ogre_raggrab_recover|1|Monster Groups - Ogres|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Ogres > Limb Grab: Recover
 vr_mgrp_ogre_raggrab_free|1|Monster Groups - Ogres|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Ogres > Limb Grab: Break Free
 vr_mgrp_ogre_limbrip|1|Monster Groups - Ogres|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Ogres > Tear Limbs Off
+vr_mgrp_ogre_disarm|1|Monster Groups - Ogres|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Ogres > Disarm Resistance
+vr_mgrp_ogre_surprise|1|Monster Groups - Ogres|Surprise Shove|Advanced Settings > Combat > Monster Groups > Ogres > Surprise Shove
+vr_mgrp_ogre_shovestagger|1|Monster Groups - Ogres|Shove Stagger|Advanced Settings > Combat > Monster Groups > Ogres > Shove Stagger
 |1|Monster Groups - Ogres|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Ogres > List Every Monster's Group
 |1|Monster Groups - Ogres|Reset This Page|Advanced Settings > Combat > Monster Groups > Ogres > Reset This Page
+@page|1|Monster Groups - Armed Ogres||Advanced Settings > Combat > Monster Groups > Armed Ogres
+vr_mgrp_armedogre_kdtrig|1|Monster Groups - Armed Ogres|Ragdoll Triggers|Advanced Settings > Combat > Monster Groups > Armed Ogres > Ragdoll Triggers
+vr_kdtrig_resist_armedogre|1|Monster Groups - Armed Ogres|Trigger Resistance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Trigger Resistance
+vr_mgrp_armedogre_ledge|1|Monster Groups - Armed Ogres|Ledges|Advanced Settings > Combat > Monster Groups > Armed Ogres > Ledges
+vr_mgrp_armedogre_stairs|1|Monster Groups - Armed Ogres|Stairs|Advanced Settings > Combat > Monster Groups > Armed Ogres > Stairs
+vr_mgrp_armedogre_slope|1|Monster Groups - Armed Ogres|Slopes|Advanced Settings > Combat > Monster Groups > Armed Ogres > Slopes
+vr_mgrp_armedogre_shotgun|1|Monster Groups - Armed Ogres|Shotgun Range|Advanced Settings > Combat > Monster Groups > Armed Ogres > Shotgun Range
+vr_mgrp_armedogre_wounded|1|Monster Groups - Armed Ogres|Wounded|Advanced Settings > Combat > Monster Groups > Armed Ogres > Wounded
+vr_mgrp_armedogre_blow|1|Monster Groups - Armed Ogres|Strong Blows|Advanced Settings > Combat > Monster Groups > Armed Ogres > Strong Blows
+vr_mgrp_armedogre_blast|1|Monster Groups - Armed Ogres|Explosions|Advanced Settings > Combat > Monster Groups > Armed Ogres > Explosions
+vr_mgrp_armedogre_thrown|1|Monster Groups - Armed Ogres|Thrown Bodies|Advanced Settings > Combat > Monster Groups > Armed Ogres > Thrown Bodies
+vr_mgrp_armedogre_tackle|1|Monster Groups - Armed Ogres|Shoulder Charges|Advanced Settings > Combat > Monster Groups > Armed Ogres > Shoulder Charges
+vr_knockdown_chance_armedogre|1|Monster Groups - Armed Ogres|Shove Knockdown|Advanced Settings > Combat > Monster Groups > Armed Ogres > Shove Knockdown
+vr_mgrp_armedogre_push|1|Monster Groups - Armed Ogres|Shove Push|Advanced Settings > Combat > Monster Groups > Armed Ogres > Shove Push
+vr_mgrp_armedogre_stagger|1|Monster Groups - Armed Ogres|Hits Unbalance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Hits Unbalance
+vr_mgrp_armedogre_sweep|1|Monster Groups - Armed Ogres|Leg Sweep|Advanced Settings > Combat > Monster Groups > Armed Ogres > Leg Sweep
+vr_mgrp_armedogre_leggrab|1|Monster Groups - Armed Ogres|Leg Pull and Lift|Advanced Settings > Combat > Monster Groups > Armed Ogres > Leg Pull and Lift
+vr_mgrp_armedogre_lift|1|Monster Groups - Armed Ogres|Lift|Advanced Settings > Combat > Monster Groups > Armed Ogres > Lift
+vr_mgrp_armedogre_necksnap|1|Monster Groups - Armed Ogres|Neck Snap|Advanced Settings > Combat > Monster Groups > Armed Ogres > Neck Snap
+vr_mgrp_armedogre_manhandle|1|Monster Groups - Armed Ogres|Manhandle|Advanced Settings > Combat > Monster Groups > Armed Ogres > Manhandle
+vr_mgrp_armedogre_throw|1|Monster Groups - Armed Ogres|Two-Hand Throw|Advanced Settings > Combat > Monster Groups > Armed Ogres > Two-Hand Throw
+vr_mgrp_armedogre_hold|1|Monster Groups - Armed Ogres|Hold Strength|Advanced Settings > Combat > Monster Groups > Armed Ogres > Hold Strength
+vr_mgrp_armedogre_poise|1|Monster Groups - Armed Ogres|Parry Poise|Advanced Settings > Combat > Monster Groups > Armed Ogres > Parry Poise
+vr_mgrp_armedogre_health|1|Monster Groups - Armed Ogres|Health|Advanced Settings > Combat > Monster Groups > Armed Ogres > Health
+vr_mgrp_armedogre_kdscale|1|Monster Groups - Armed Ogres|Knockdown Chance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Knockdown Chance
+vr_mgrp_armedogre_downtime|1|Monster Groups - Armed Ogres|Time Down|Advanced Settings > Combat > Monster Groups > Armed Ogres > Time Down
+vr_mgrp_armedogre_getup|1|Monster Groups - Armed Ogres|Get-Up Speed|Advanced Settings > Combat > Monster Groups > Armed Ogres > Get-Up Speed
+vr_mgrp_armedogre_snapkills|1|Monster Groups - Armed Ogres|Neck Snap Kills|Advanced Settings > Combat > Monster Groups > Armed Ogres > Neck Snap Kills
+vr_mgrp_armedogre_struggle|1|Monster Groups - Armed Ogres|Struggle|Advanced Settings > Combat > Monster Groups > Armed Ogres > Struggle
+vr_mgrp_armedogre_struggle_strength|1|Monster Groups - Armed Ogres|Struggle Strength|Advanced Settings > Combat > Monster Groups > Armed Ogres > Struggle Strength
+vr_mgrp_armedogre_struggle_speed|1|Monster Groups - Armed Ogres|Struggle Speed|Advanced Settings > Combat > Monster Groups > Armed Ogres > Struggle Speed
+vr_mgrp_armedogre_struggle_arms|1|Monster Groups - Armed Ogres|Struggle Arm Drive|Advanced Settings > Combat > Monster Groups > Armed Ogres > Struggle Arm Drive
+vr_mgrp_armedogre_struggle_hurt|1|Monster Groups - Armed Ogres|Struggle Weaker When Hurt|Advanced Settings > Combat > Monster Groups > Armed Ogres > Struggle Weaker When Hurt
+vr_mgrp_armedogre_skewer|1|Monster Groups - Armed Ogres|Blade: Skewer|Advanced Settings > Combat > Monster Groups > Armed Ogres > Blade: Skewer
+vr_mgrp_armedogre_raggrab|1|Monster Groups - Armed Ogres|Limb Grab|Advanced Settings > Combat > Monster Groups > Armed Ogres > Limb Grab
+vr_mgrp_armedogre_raggrab_weight|1|Monster Groups - Armed Ogres|Limb Grab: Weight|Advanced Settings > Combat > Monster Groups > Armed Ogres > Limb Grab: Weight
+vr_mgrp_armedogre_raggrab_balance|1|Monster Groups - Armed Ogres|Limb Grab: Balance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Limb Grab: Balance
+vr_mgrp_armedogre_raggrab_recover|1|Monster Groups - Armed Ogres|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Armed Ogres > Limb Grab: Recover
+vr_mgrp_armedogre_raggrab_free|1|Monster Groups - Armed Ogres|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Armed Ogres > Limb Grab: Break Free
+vr_mgrp_armedogre_limbrip|1|Monster Groups - Armed Ogres|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Armed Ogres > Tear Limbs Off
+vr_mgrp_armedogre_disarm|1|Monster Groups - Armed Ogres|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Armed Ogres > Disarm Resistance
+vr_mgrp_armedogre_surprise|1|Monster Groups - Armed Ogres|Surprise Shove|Advanced Settings > Combat > Monster Groups > Armed Ogres > Surprise Shove
+vr_mgrp_armedogre_shovestagger|1|Monster Groups - Armed Ogres|Shove Stagger|Advanced Settings > Combat > Monster Groups > Armed Ogres > Shove Stagger
+|1|Monster Groups - Armed Ogres|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Armed Ogres > List Every Monster's Group
+|1|Monster Groups - Armed Ogres|Reset This Page|Advanced Settings > Combat > Monster Groups > Armed Ogres > Reset This Page
 @page|1|Monster Groups - Zombies||Advanced Settings > Combat > Monster Groups > Zombies
 vr_mgrp_zombie_kdtrig|1|Monster Groups - Zombies|Ragdoll Triggers|Advanced Settings > Combat > Monster Groups > Zombies > Ragdoll Triggers
 vr_kdtrig_resist_zombie|1|Monster Groups - Zombies|Trigger Resistance|Advanced Settings > Combat > Monster Groups > Zombies > Trigger Resistance
@@ -10144,6 +10217,9 @@ vr_mgrp_zombie_raggrab_balance|1|Monster Groups - Zombies|Limb Grab: Balance|Adv
 vr_mgrp_zombie_raggrab_recover|1|Monster Groups - Zombies|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Zombies > Limb Grab: Recover
 vr_mgrp_zombie_raggrab_free|1|Monster Groups - Zombies|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Zombies > Limb Grab: Break Free
 vr_mgrp_zombie_limbrip|1|Monster Groups - Zombies|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Zombies > Tear Limbs Off
+vr_mgrp_zombie_disarm|1|Monster Groups - Zombies|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Zombies > Disarm Resistance
+vr_mgrp_zombie_surprise|1|Monster Groups - Zombies|Surprise Shove|Advanced Settings > Combat > Monster Groups > Zombies > Surprise Shove
+vr_mgrp_zombie_shovestagger|1|Monster Groups - Zombies|Shove Stagger|Advanced Settings > Combat > Monster Groups > Zombies > Shove Stagger
 |1|Monster Groups - Zombies|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Zombies > Struggle Profiles
 |1|Monster Groups - Zombies|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Zombies > List Every Monster's Group
 |1|Monster Groups - Zombies|Reset This Page|Advanced Settings > Combat > Monster Groups > Zombies > Reset This Page
@@ -10187,6 +10263,9 @@ vr_mgrp_mummy_raggrab_balance|1|Monster Groups - Mummies|Limb Grab: Balance|Adva
 vr_mgrp_mummy_raggrab_recover|1|Monster Groups - Mummies|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Mummies > Limb Grab: Recover
 vr_mgrp_mummy_raggrab_free|1|Monster Groups - Mummies|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Mummies > Limb Grab: Break Free
 vr_mgrp_mummy_limbrip|1|Monster Groups - Mummies|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Mummies > Tear Limbs Off
+vr_mgrp_mummy_disarm|1|Monster Groups - Mummies|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Mummies > Disarm Resistance
+vr_mgrp_mummy_surprise|1|Monster Groups - Mummies|Surprise Shove|Advanced Settings > Combat > Monster Groups > Mummies > Surprise Shove
+vr_mgrp_mummy_shovestagger|1|Monster Groups - Mummies|Shove Stagger|Advanced Settings > Combat > Monster Groups > Mummies > Shove Stagger
 |1|Monster Groups - Mummies|Struggle Profiles|Advanced Settings > Combat > Monster Groups > Mummies > Struggle Profiles
 |1|Monster Groups - Mummies|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Mummies > List Every Monster's Group
 |1|Monster Groups - Mummies|Reset This Page|Advanced Settings > Combat > Monster Groups > Mummies > Reset This Page
@@ -10230,6 +10309,9 @@ vr_mgrp_dog_raggrab_balance|1|Monster Groups - Rottweilers|Limb Grab: Balance|Ad
 vr_mgrp_dog_raggrab_recover|1|Monster Groups - Rottweilers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Rottweilers > Limb Grab: Recover
 vr_mgrp_dog_raggrab_free|1|Monster Groups - Rottweilers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Rottweilers > Limb Grab: Break Free
 vr_mgrp_dog_limbrip|1|Monster Groups - Rottweilers|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Rottweilers > Tear Limbs Off
+vr_mgrp_dog_disarm|1|Monster Groups - Rottweilers|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Rottweilers > Disarm Resistance
+vr_mgrp_dog_surprise|1|Monster Groups - Rottweilers|Surprise Shove|Advanced Settings > Combat > Monster Groups > Rottweilers > Surprise Shove
+vr_mgrp_dog_shovestagger|1|Monster Groups - Rottweilers|Shove Stagger|Advanced Settings > Combat > Monster Groups > Rottweilers > Shove Stagger
 |1|Monster Groups - Rottweilers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Rottweilers > List Every Monster's Group
 |1|Monster Groups - Rottweilers|Reset This Page|Advanced Settings > Combat > Monster Groups > Rottweilers > Reset This Page
 @page|1|Monster Groups - Fiends||Advanced Settings > Combat > Monster Groups > Fiends
@@ -10272,6 +10354,9 @@ vr_mgrp_demon_raggrab_balance|1|Monster Groups - Fiends|Limb Grab: Balance|Advan
 vr_mgrp_demon_raggrab_recover|1|Monster Groups - Fiends|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Fiends > Limb Grab: Recover
 vr_mgrp_demon_raggrab_free|1|Monster Groups - Fiends|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Fiends > Limb Grab: Break Free
 vr_mgrp_demon_limbrip|1|Monster Groups - Fiends|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Fiends > Tear Limbs Off
+vr_mgrp_demon_disarm|1|Monster Groups - Fiends|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Fiends > Disarm Resistance
+vr_mgrp_demon_surprise|1|Monster Groups - Fiends|Surprise Shove|Advanced Settings > Combat > Monster Groups > Fiends > Surprise Shove
+vr_mgrp_demon_shovestagger|1|Monster Groups - Fiends|Shove Stagger|Advanced Settings > Combat > Monster Groups > Fiends > Shove Stagger
 |1|Monster Groups - Fiends|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Fiends > List Every Monster's Group
 |1|Monster Groups - Fiends|Reset This Page|Advanced Settings > Combat > Monster Groups > Fiends > Reset This Page
 @page|1|Monster Groups - Shamblers||Advanced Settings > Combat > Monster Groups > Shamblers
@@ -10314,6 +10399,9 @@ vr_mgrp_shambler_raggrab_balance|1|Monster Groups - Shamblers|Limb Grab: Balance
 vr_mgrp_shambler_raggrab_recover|1|Monster Groups - Shamblers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Shamblers > Limb Grab: Recover
 vr_mgrp_shambler_raggrab_free|1|Monster Groups - Shamblers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Shamblers > Limb Grab: Break Free
 vr_mgrp_shambler_limbrip|1|Monster Groups - Shamblers|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Shamblers > Tear Limbs Off
+vr_mgrp_shambler_disarm|1|Monster Groups - Shamblers|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Shamblers > Disarm Resistance
+vr_mgrp_shambler_surprise|1|Monster Groups - Shamblers|Surprise Shove|Advanced Settings > Combat > Monster Groups > Shamblers > Surprise Shove
+vr_mgrp_shambler_shovestagger|1|Monster Groups - Shamblers|Shove Stagger|Advanced Settings > Combat > Monster Groups > Shamblers > Shove Stagger
 |1|Monster Groups - Shamblers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Shamblers > List Every Monster's Group
 |1|Monster Groups - Shamblers|Reset This Page|Advanced Settings > Combat > Monster Groups > Shamblers > Reset This Page
 @page|1|Monster Groups - Gremlins||Advanced Settings > Combat > Monster Groups > Gremlins
@@ -10356,6 +10444,9 @@ vr_mgrp_gremlin_raggrab_balance|1|Monster Groups - Gremlins|Limb Grab: Balance|A
 vr_mgrp_gremlin_raggrab_recover|1|Monster Groups - Gremlins|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Gremlins > Limb Grab: Recover
 vr_mgrp_gremlin_raggrab_free|1|Monster Groups - Gremlins|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Gremlins > Limb Grab: Break Free
 vr_mgrp_gremlin_limbrip|1|Monster Groups - Gremlins|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Gremlins > Tear Limbs Off
+vr_mgrp_gremlin_disarm|1|Monster Groups - Gremlins|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Gremlins > Disarm Resistance
+vr_mgrp_gremlin_surprise|1|Monster Groups - Gremlins|Surprise Shove|Advanced Settings > Combat > Monster Groups > Gremlins > Surprise Shove
+vr_mgrp_gremlin_shovestagger|1|Monster Groups - Gremlins|Shove Stagger|Advanced Settings > Combat > Monster Groups > Gremlins > Shove Stagger
 |1|Monster Groups - Gremlins|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Gremlins > List Every Monster's Group
 |1|Monster Groups - Gremlins|Reset This Page|Advanced Settings > Combat > Monster Groups > Gremlins > Reset This Page
 @page|1|Monster Groups - Skull Wizards||Advanced Settings > Combat > Monster Groups > Skull Wizards
@@ -10398,6 +10489,9 @@ vr_mgrp_skullwiz_raggrab_balance|1|Monster Groups - Skull Wizards|Limb Grab: Bal
 vr_mgrp_skullwiz_raggrab_recover|1|Monster Groups - Skull Wizards|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Skull Wizards > Limb Grab: Recover
 vr_mgrp_skullwiz_raggrab_free|1|Monster Groups - Skull Wizards|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Skull Wizards > Limb Grab: Break Free
 vr_mgrp_skullwiz_limbrip|1|Monster Groups - Skull Wizards|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Skull Wizards > Tear Limbs Off
+vr_mgrp_skullwiz_disarm|1|Monster Groups - Skull Wizards|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Skull Wizards > Disarm Resistance
+vr_mgrp_skullwiz_surprise|1|Monster Groups - Skull Wizards|Surprise Shove|Advanced Settings > Combat > Monster Groups > Skull Wizards > Surprise Shove
+vr_mgrp_skullwiz_shovestagger|1|Monster Groups - Skull Wizards|Shove Stagger|Advanced Settings > Combat > Monster Groups > Skull Wizards > Shove Stagger
 |1|Monster Groups - Skull Wizards|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Skull Wizards > List Every Monster's Group
 |1|Monster Groups - Skull Wizards|Reset This Page|Advanced Settings > Combat > Monster Groups > Skull Wizards > Reset This Page
 @page|1|Monster Groups - Spiders and Crawlers||Advanced Settings > Combat > Monster Groups > Spiders and Crawlers
@@ -10440,6 +10534,9 @@ vr_mgrp_crawler_raggrab_balance|1|Monster Groups - Spiders and Crawlers|Limb Gra
 vr_mgrp_crawler_raggrab_recover|1|Monster Groups - Spiders and Crawlers|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Limb Grab: Recover
 vr_mgrp_crawler_raggrab_free|1|Monster Groups - Spiders and Crawlers|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Limb Grab: Break Free
 vr_mgrp_crawler_limbrip|1|Monster Groups - Spiders and Crawlers|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Tear Limbs Off
+vr_mgrp_crawler_disarm|1|Monster Groups - Spiders and Crawlers|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Disarm Resistance
+vr_mgrp_crawler_surprise|1|Monster Groups - Spiders and Crawlers|Surprise Shove|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Surprise Shove
+vr_mgrp_crawler_shovestagger|1|Monster Groups - Spiders and Crawlers|Shove Stagger|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Shove Stagger
 |1|Monster Groups - Spiders and Crawlers|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > List Every Monster's Group
 |1|Monster Groups - Spiders and Crawlers|Reset This Page|Advanced Settings > Combat > Monster Groups > Spiders and Crawlers > Reset This Page
 @page|1|Monster Groups - Giants||Advanced Settings > Combat > Monster Groups > Giants
@@ -10482,6 +10579,9 @@ vr_mgrp_giant_raggrab_balance|1|Monster Groups - Giants|Limb Grab: Balance|Advan
 vr_mgrp_giant_raggrab_recover|1|Monster Groups - Giants|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Giants > Limb Grab: Recover
 vr_mgrp_giant_raggrab_free|1|Monster Groups - Giants|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Giants > Limb Grab: Break Free
 vr_mgrp_giant_limbrip|1|Monster Groups - Giants|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Giants > Tear Limbs Off
+vr_mgrp_giant_disarm|1|Monster Groups - Giants|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Giants > Disarm Resistance
+vr_mgrp_giant_surprise|1|Monster Groups - Giants|Surprise Shove|Advanced Settings > Combat > Monster Groups > Giants > Surprise Shove
+vr_mgrp_giant_shovestagger|1|Monster Groups - Giants|Shove Stagger|Advanced Settings > Combat > Monster Groups > Giants > Shove Stagger
 |1|Monster Groups - Giants|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Giants > List Every Monster's Group
 |1|Monster Groups - Giants|Reset This Page|Advanced Settings > Combat > Monster Groups > Giants > Reset This Page
 @page|1|Monster Groups - Scrags and Gargoyles||Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles
@@ -10524,6 +10624,9 @@ vr_mgrp_wizard_raggrab_balance|1|Monster Groups - Scrags and Gargoyles|Limb Grab
 vr_mgrp_wizard_raggrab_recover|1|Monster Groups - Scrags and Gargoyles|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Limb Grab: Recover
 vr_mgrp_wizard_raggrab_free|1|Monster Groups - Scrags and Gargoyles|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Limb Grab: Break Free
 vr_mgrp_wizard_limbrip|1|Monster Groups - Scrags and Gargoyles|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Tear Limbs Off
+vr_mgrp_wizard_disarm|1|Monster Groups - Scrags and Gargoyles|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Disarm Resistance
+vr_mgrp_wizard_surprise|1|Monster Groups - Scrags and Gargoyles|Surprise Shove|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Surprise Shove
+vr_mgrp_wizard_shovestagger|1|Monster Groups - Scrags and Gargoyles|Shove Stagger|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Shove Stagger
 |1|Monster Groups - Scrags and Gargoyles|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > List Every Monster's Group
 |1|Monster Groups - Scrags and Gargoyles|Reset This Page|Advanced Settings > Combat > Monster Groups > Scrags and Gargoyles > Reset This Page
 @page|1|Monster Groups - Vores||Advanced Settings > Combat > Monster Groups > Vores
@@ -10566,6 +10669,9 @@ vr_mgrp_shalrath_raggrab_balance|1|Monster Groups - Vores|Limb Grab: Balance|Adv
 vr_mgrp_shalrath_raggrab_recover|1|Monster Groups - Vores|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Vores > Limb Grab: Recover
 vr_mgrp_shalrath_raggrab_free|1|Monster Groups - Vores|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Vores > Limb Grab: Break Free
 vr_mgrp_shalrath_limbrip|1|Monster Groups - Vores|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Vores > Tear Limbs Off
+vr_mgrp_shalrath_disarm|1|Monster Groups - Vores|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Vores > Disarm Resistance
+vr_mgrp_shalrath_surprise|1|Monster Groups - Vores|Surprise Shove|Advanced Settings > Combat > Monster Groups > Vores > Surprise Shove
+vr_mgrp_shalrath_shovestagger|1|Monster Groups - Vores|Shove Stagger|Advanced Settings > Combat > Monster Groups > Vores > Shove Stagger
 |1|Monster Groups - Vores|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Vores > List Every Monster's Group
 |1|Monster Groups - Vores|Reset This Page|Advanced Settings > Combat > Monster Groups > Vores > Reset This Page
 @page|1|Monster Groups - Spawns||Advanced Settings > Combat > Monster Groups > Spawns
@@ -10608,6 +10714,9 @@ vr_mgrp_tarbaby_raggrab_balance|1|Monster Groups - Spawns|Limb Grab: Balance|Adv
 vr_mgrp_tarbaby_raggrab_recover|1|Monster Groups - Spawns|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Spawns > Limb Grab: Recover
 vr_mgrp_tarbaby_raggrab_free|1|Monster Groups - Spawns|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Spawns > Limb Grab: Break Free
 vr_mgrp_tarbaby_limbrip|1|Monster Groups - Spawns|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Spawns > Tear Limbs Off
+vr_mgrp_tarbaby_disarm|1|Monster Groups - Spawns|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Spawns > Disarm Resistance
+vr_mgrp_tarbaby_surprise|1|Monster Groups - Spawns|Surprise Shove|Advanced Settings > Combat > Monster Groups > Spawns > Surprise Shove
+vr_mgrp_tarbaby_shovestagger|1|Monster Groups - Spawns|Shove Stagger|Advanced Settings > Combat > Monster Groups > Spawns > Shove Stagger
 |1|Monster Groups - Spawns|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Spawns > List Every Monster's Group
 |1|Monster Groups - Spawns|Reset This Page|Advanced Settings > Combat > Monster Groups > Spawns > Reset This Page
 @page|1|Monster Groups - Fish and Eels||Advanced Settings > Combat > Monster Groups > Fish and Eels
@@ -10650,6 +10759,9 @@ vr_mgrp_fish_raggrab_balance|1|Monster Groups - Fish and Eels|Limb Grab: Balance
 vr_mgrp_fish_raggrab_recover|1|Monster Groups - Fish and Eels|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Fish and Eels > Limb Grab: Recover
 vr_mgrp_fish_raggrab_free|1|Monster Groups - Fish and Eels|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Fish and Eels > Limb Grab: Break Free
 vr_mgrp_fish_limbrip|1|Monster Groups - Fish and Eels|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Fish and Eels > Tear Limbs Off
+vr_mgrp_fish_disarm|1|Monster Groups - Fish and Eels|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Fish and Eels > Disarm Resistance
+vr_mgrp_fish_surprise|1|Monster Groups - Fish and Eels|Surprise Shove|Advanced Settings > Combat > Monster Groups > Fish and Eels > Surprise Shove
+vr_mgrp_fish_shovestagger|1|Monster Groups - Fish and Eels|Shove Stagger|Advanced Settings > Combat > Monster Groups > Fish and Eels > Shove Stagger
 |1|Monster Groups - Fish and Eels|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Fish and Eels > List Every Monster's Group
 |1|Monster Groups - Fish and Eels|Reset This Page|Advanced Settings > Combat > Monster Groups > Fish and Eels > Reset This Page
 @page|1|Monster Groups - Wraiths and Floaters||Advanced Settings > Combat > Monster Groups > Wraiths and Floaters
@@ -10692,6 +10804,9 @@ vr_mgrp_floater_raggrab_balance|1|Monster Groups - Wraiths and Floaters|Limb Gra
 vr_mgrp_floater_raggrab_recover|1|Monster Groups - Wraiths and Floaters|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Limb Grab: Recover
 vr_mgrp_floater_raggrab_free|1|Monster Groups - Wraiths and Floaters|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Limb Grab: Break Free
 vr_mgrp_floater_limbrip|1|Monster Groups - Wraiths and Floaters|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Tear Limbs Off
+vr_mgrp_floater_disarm|1|Monster Groups - Wraiths and Floaters|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Disarm Resistance
+vr_mgrp_floater_surprise|1|Monster Groups - Wraiths and Floaters|Surprise Shove|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Surprise Shove
+vr_mgrp_floater_shovestagger|1|Monster Groups - Wraiths and Floaters|Shove Stagger|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Shove Stagger
 |1|Monster Groups - Wraiths and Floaters|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > List Every Monster's Group
 |1|Monster Groups - Wraiths and Floaters|Reset This Page|Advanced Settings > Combat > Monster Groups > Wraiths and Floaters > Reset This Page
 @page|1|Monster Groups - Machines||Advanced Settings > Combat > Monster Groups > Machines
@@ -10734,6 +10849,9 @@ vr_mgrp_machine_raggrab_balance|1|Monster Groups - Machines|Limb Grab: Balance|A
 vr_mgrp_machine_raggrab_recover|1|Monster Groups - Machines|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Machines > Limb Grab: Recover
 vr_mgrp_machine_raggrab_free|1|Monster Groups - Machines|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Machines > Limb Grab: Break Free
 vr_mgrp_machine_limbrip|1|Monster Groups - Machines|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Machines > Tear Limbs Off
+vr_mgrp_machine_disarm|1|Monster Groups - Machines|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Machines > Disarm Resistance
+vr_mgrp_machine_surprise|1|Monster Groups - Machines|Surprise Shove|Advanced Settings > Combat > Monster Groups > Machines > Surprise Shove
+vr_mgrp_machine_shovestagger|1|Monster Groups - Machines|Shove Stagger|Advanced Settings > Combat > Monster Groups > Machines > Shove Stagger
 |1|Monster Groups - Machines|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Machines > List Every Monster's Group
 |1|Monster Groups - Machines|Reset This Page|Advanced Settings > Combat > Monster Groups > Machines > Reset This Page
 @page|1|Monster Groups - Bosses||Advanced Settings > Combat > Monster Groups > Bosses
@@ -10776,6 +10894,9 @@ vr_mgrp_boss_raggrab_balance|1|Monster Groups - Bosses|Limb Grab: Balance|Advanc
 vr_mgrp_boss_raggrab_recover|1|Monster Groups - Bosses|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Bosses > Limb Grab: Recover
 vr_mgrp_boss_raggrab_free|1|Monster Groups - Bosses|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Bosses > Limb Grab: Break Free
 vr_mgrp_boss_limbrip|1|Monster Groups - Bosses|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Bosses > Tear Limbs Off
+vr_mgrp_boss_disarm|1|Monster Groups - Bosses|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Bosses > Disarm Resistance
+vr_mgrp_boss_surprise|1|Monster Groups - Bosses|Surprise Shove|Advanced Settings > Combat > Monster Groups > Bosses > Surprise Shove
+vr_mgrp_boss_shovestagger|1|Monster Groups - Bosses|Shove Stagger|Advanced Settings > Combat > Monster Groups > Bosses > Shove Stagger
 |1|Monster Groups - Bosses|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Bosses > List Every Monster's Group
 |1|Monster Groups - Bosses|Reset This Page|Advanced Settings > Combat > Monster Groups > Bosses > Reset This Page
 @page|1|Monster Groups - Others||Advanced Settings > Combat > Monster Groups > Others
@@ -10818,6 +10939,9 @@ vr_mgrp_other_raggrab_balance|1|Monster Groups - Others|Limb Grab: Balance|Advan
 vr_mgrp_other_raggrab_recover|1|Monster Groups - Others|Limb Grab: Recover|Advanced Settings > Combat > Monster Groups > Others > Limb Grab: Recover
 vr_mgrp_other_raggrab_free|1|Monster Groups - Others|Limb Grab: Break Free|Advanced Settings > Combat > Monster Groups > Others > Limb Grab: Break Free
 vr_mgrp_other_limbrip|1|Monster Groups - Others|Tear Limbs Off|Advanced Settings > Combat > Monster Groups > Others > Tear Limbs Off
+vr_mgrp_other_disarm|1|Monster Groups - Others|Disarm Resistance|Advanced Settings > Combat > Monster Groups > Others > Disarm Resistance
+vr_mgrp_other_surprise|1|Monster Groups - Others|Surprise Shove|Advanced Settings > Combat > Monster Groups > Others > Surprise Shove
+vr_mgrp_other_shovestagger|1|Monster Groups - Others|Shove Stagger|Advanced Settings > Combat > Monster Groups > Others > Shove Stagger
 |1|Monster Groups - Others|List Every Monster's Group|Advanced Settings > Combat > Monster Groups > Others > List Every Monster's Group
 |1|Monster Groups - Others|Reset This Page|Advanced Settings > Combat > Monster Groups > Others > Reset This Page
 @page|1|Monster Groups - Ragdoll Triggers||Advanced Settings > Combat > Monster Groups > Ragdoll Triggers
@@ -10828,6 +10952,7 @@ vr_mgrp_hknight_kdtrig|1|Monster Groups - Ragdoll Triggers|Death Knights|Advance
 vr_mgrp_miniboss_kdtrig|1|Monster Groups - Ragdoll Triggers|Mini Bosses|Advanced Settings > Combat > Monster Groups > Ragdoll Triggers > Mini Bosses
 vr_mgrp_eliteknight_kdtrig|1|Monster Groups - Ragdoll Triggers|Elite Knights|Advanced Settings > Combat > Monster Groups > Ragdoll Triggers > Elite Knights
 vr_mgrp_ogre_kdtrig|1|Monster Groups - Ragdoll Triggers|Ogres|Advanced Settings > Combat > Monster Groups > Ragdoll Triggers > Ogres
+vr_mgrp_armedogre_kdtrig|1|Monster Groups - Ragdoll Triggers|Armed Ogres|Advanced Settings > Combat > Monster Groups > Ragdoll Triggers > Armed Ogres
 vr_mgrp_zombie_kdtrig|1|Monster Groups - Ragdoll Triggers|Zombies|Advanced Settings > Combat > Monster Groups > Ragdoll Triggers > Zombies
 vr_mgrp_mummy_kdtrig|1|Monster Groups - Ragdoll Triggers|Mummies|Advanced Settings > Combat > Monster Groups > Ragdoll Triggers > Mummies
 vr_mgrp_dog_kdtrig|1|Monster Groups - Ragdoll Triggers|Rottweilers|Advanced Settings > Combat > Monster Groups > Ragdoll Triggers > Rottweilers
@@ -10854,6 +10979,7 @@ vr_mgrp_hknight_ledge|1|Monster Groups - Ledges|Death Knights|Advanced Settings 
 vr_mgrp_miniboss_ledge|1|Monster Groups - Ledges|Mini Bosses|Advanced Settings > Combat > Monster Groups > Ledges > Mini Bosses
 vr_mgrp_eliteknight_ledge|1|Monster Groups - Ledges|Elite Knights|Advanced Settings > Combat > Monster Groups > Ledges > Elite Knights
 vr_mgrp_ogre_ledge|1|Monster Groups - Ledges|Ogres|Advanced Settings > Combat > Monster Groups > Ledges > Ogres
+vr_mgrp_armedogre_ledge|1|Monster Groups - Ledges|Armed Ogres|Advanced Settings > Combat > Monster Groups > Ledges > Armed Ogres
 vr_mgrp_zombie_ledge|1|Monster Groups - Ledges|Zombies|Advanced Settings > Combat > Monster Groups > Ledges > Zombies
 vr_mgrp_mummy_ledge|1|Monster Groups - Ledges|Mummies|Advanced Settings > Combat > Monster Groups > Ledges > Mummies
 vr_mgrp_dog_ledge|1|Monster Groups - Ledges|Rottweilers|Advanced Settings > Combat > Monster Groups > Ledges > Rottweilers
@@ -10880,6 +11006,7 @@ vr_mgrp_hknight_stairs|1|Monster Groups - Stairs|Death Knights|Advanced Settings
 vr_mgrp_miniboss_stairs|1|Monster Groups - Stairs|Mini Bosses|Advanced Settings > Combat > Monster Groups > Stairs > Mini Bosses
 vr_mgrp_eliteknight_stairs|1|Monster Groups - Stairs|Elite Knights|Advanced Settings > Combat > Monster Groups > Stairs > Elite Knights
 vr_mgrp_ogre_stairs|1|Monster Groups - Stairs|Ogres|Advanced Settings > Combat > Monster Groups > Stairs > Ogres
+vr_mgrp_armedogre_stairs|1|Monster Groups - Stairs|Armed Ogres|Advanced Settings > Combat > Monster Groups > Stairs > Armed Ogres
 vr_mgrp_zombie_stairs|1|Monster Groups - Stairs|Zombies|Advanced Settings > Combat > Monster Groups > Stairs > Zombies
 vr_mgrp_mummy_stairs|1|Monster Groups - Stairs|Mummies|Advanced Settings > Combat > Monster Groups > Stairs > Mummies
 vr_mgrp_dog_stairs|1|Monster Groups - Stairs|Rottweilers|Advanced Settings > Combat > Monster Groups > Stairs > Rottweilers
@@ -10906,6 +11033,7 @@ vr_mgrp_hknight_slope|1|Monster Groups - Slopes|Death Knights|Advanced Settings 
 vr_mgrp_miniboss_slope|1|Monster Groups - Slopes|Mini Bosses|Advanced Settings > Combat > Monster Groups > Slopes > Mini Bosses
 vr_mgrp_eliteknight_slope|1|Monster Groups - Slopes|Elite Knights|Advanced Settings > Combat > Monster Groups > Slopes > Elite Knights
 vr_mgrp_ogre_slope|1|Monster Groups - Slopes|Ogres|Advanced Settings > Combat > Monster Groups > Slopes > Ogres
+vr_mgrp_armedogre_slope|1|Monster Groups - Slopes|Armed Ogres|Advanced Settings > Combat > Monster Groups > Slopes > Armed Ogres
 vr_mgrp_zombie_slope|1|Monster Groups - Slopes|Zombies|Advanced Settings > Combat > Monster Groups > Slopes > Zombies
 vr_mgrp_mummy_slope|1|Monster Groups - Slopes|Mummies|Advanced Settings > Combat > Monster Groups > Slopes > Mummies
 vr_mgrp_dog_slope|1|Monster Groups - Slopes|Rottweilers|Advanced Settings > Combat > Monster Groups > Slopes > Rottweilers
@@ -10932,6 +11060,7 @@ vr_mgrp_hknight_shotgun|1|Monster Groups - Shotgun Range|Death Knights|Advanced 
 vr_mgrp_miniboss_shotgun|1|Monster Groups - Shotgun Range|Mini Bosses|Advanced Settings > Combat > Monster Groups > Shotgun Range > Mini Bosses
 vr_mgrp_eliteknight_shotgun|1|Monster Groups - Shotgun Range|Elite Knights|Advanced Settings > Combat > Monster Groups > Shotgun Range > Elite Knights
 vr_mgrp_ogre_shotgun|1|Monster Groups - Shotgun Range|Ogres|Advanced Settings > Combat > Monster Groups > Shotgun Range > Ogres
+vr_mgrp_armedogre_shotgun|1|Monster Groups - Shotgun Range|Armed Ogres|Advanced Settings > Combat > Monster Groups > Shotgun Range > Armed Ogres
 vr_mgrp_zombie_shotgun|1|Monster Groups - Shotgun Range|Zombies|Advanced Settings > Combat > Monster Groups > Shotgun Range > Zombies
 vr_mgrp_mummy_shotgun|1|Monster Groups - Shotgun Range|Mummies|Advanced Settings > Combat > Monster Groups > Shotgun Range > Mummies
 vr_mgrp_dog_shotgun|1|Monster Groups - Shotgun Range|Rottweilers|Advanced Settings > Combat > Monster Groups > Shotgun Range > Rottweilers
@@ -10958,6 +11087,7 @@ vr_mgrp_hknight_wounded|1|Monster Groups - Wounded|Death Knights|Advanced Settin
 vr_mgrp_miniboss_wounded|1|Monster Groups - Wounded|Mini Bosses|Advanced Settings > Combat > Monster Groups > Wounded > Mini Bosses
 vr_mgrp_eliteknight_wounded|1|Monster Groups - Wounded|Elite Knights|Advanced Settings > Combat > Monster Groups > Wounded > Elite Knights
 vr_mgrp_ogre_wounded|1|Monster Groups - Wounded|Ogres|Advanced Settings > Combat > Monster Groups > Wounded > Ogres
+vr_mgrp_armedogre_wounded|1|Monster Groups - Wounded|Armed Ogres|Advanced Settings > Combat > Monster Groups > Wounded > Armed Ogres
 vr_mgrp_zombie_wounded|1|Monster Groups - Wounded|Zombies|Advanced Settings > Combat > Monster Groups > Wounded > Zombies
 vr_mgrp_mummy_wounded|1|Monster Groups - Wounded|Mummies|Advanced Settings > Combat > Monster Groups > Wounded > Mummies
 vr_mgrp_dog_wounded|1|Monster Groups - Wounded|Rottweilers|Advanced Settings > Combat > Monster Groups > Wounded > Rottweilers
@@ -10984,6 +11114,7 @@ vr_mgrp_hknight_blow|1|Monster Groups - Strong Blows|Death Knights|Advanced Sett
 vr_mgrp_miniboss_blow|1|Monster Groups - Strong Blows|Mini Bosses|Advanced Settings > Combat > Monster Groups > Strong Blows > Mini Bosses
 vr_mgrp_eliteknight_blow|1|Monster Groups - Strong Blows|Elite Knights|Advanced Settings > Combat > Monster Groups > Strong Blows > Elite Knights
 vr_mgrp_ogre_blow|1|Monster Groups - Strong Blows|Ogres|Advanced Settings > Combat > Monster Groups > Strong Blows > Ogres
+vr_mgrp_armedogre_blow|1|Monster Groups - Strong Blows|Armed Ogres|Advanced Settings > Combat > Monster Groups > Strong Blows > Armed Ogres
 vr_mgrp_zombie_blow|1|Monster Groups - Strong Blows|Zombies|Advanced Settings > Combat > Monster Groups > Strong Blows > Zombies
 vr_mgrp_mummy_blow|1|Monster Groups - Strong Blows|Mummies|Advanced Settings > Combat > Monster Groups > Strong Blows > Mummies
 vr_mgrp_dog_blow|1|Monster Groups - Strong Blows|Rottweilers|Advanced Settings > Combat > Monster Groups > Strong Blows > Rottweilers
@@ -11010,6 +11141,7 @@ vr_mgrp_hknight_blast|1|Monster Groups - Explosions|Death Knights|Advanced Setti
 vr_mgrp_miniboss_blast|1|Monster Groups - Explosions|Mini Bosses|Advanced Settings > Combat > Monster Groups > Explosions > Mini Bosses
 vr_mgrp_eliteknight_blast|1|Monster Groups - Explosions|Elite Knights|Advanced Settings > Combat > Monster Groups > Explosions > Elite Knights
 vr_mgrp_ogre_blast|1|Monster Groups - Explosions|Ogres|Advanced Settings > Combat > Monster Groups > Explosions > Ogres
+vr_mgrp_armedogre_blast|1|Monster Groups - Explosions|Armed Ogres|Advanced Settings > Combat > Monster Groups > Explosions > Armed Ogres
 vr_mgrp_zombie_blast|1|Monster Groups - Explosions|Zombies|Advanced Settings > Combat > Monster Groups > Explosions > Zombies
 vr_mgrp_mummy_blast|1|Monster Groups - Explosions|Mummies|Advanced Settings > Combat > Monster Groups > Explosions > Mummies
 vr_mgrp_dog_blast|1|Monster Groups - Explosions|Rottweilers|Advanced Settings > Combat > Monster Groups > Explosions > Rottweilers
@@ -11036,6 +11168,7 @@ vr_mgrp_hknight_thrown|1|Monster Groups - Thrown Bodies|Death Knights|Advanced S
 vr_mgrp_miniboss_thrown|1|Monster Groups - Thrown Bodies|Mini Bosses|Advanced Settings > Combat > Monster Groups > Thrown Bodies > Mini Bosses
 vr_mgrp_eliteknight_thrown|1|Monster Groups - Thrown Bodies|Elite Knights|Advanced Settings > Combat > Monster Groups > Thrown Bodies > Elite Knights
 vr_mgrp_ogre_thrown|1|Monster Groups - Thrown Bodies|Ogres|Advanced Settings > Combat > Monster Groups > Thrown Bodies > Ogres
+vr_mgrp_armedogre_thrown|1|Monster Groups - Thrown Bodies|Armed Ogres|Advanced Settings > Combat > Monster Groups > Thrown Bodies > Armed Ogres
 vr_mgrp_zombie_thrown|1|Monster Groups - Thrown Bodies|Zombies|Advanced Settings > Combat > Monster Groups > Thrown Bodies > Zombies
 vr_mgrp_mummy_thrown|1|Monster Groups - Thrown Bodies|Mummies|Advanced Settings > Combat > Monster Groups > Thrown Bodies > Mummies
 vr_mgrp_dog_thrown|1|Monster Groups - Thrown Bodies|Rottweilers|Advanced Settings > Combat > Monster Groups > Thrown Bodies > Rottweilers
@@ -11062,6 +11195,7 @@ vr_mgrp_hknight_tackle|1|Monster Groups - Tackles|Death Knights|Advanced Setting
 vr_mgrp_miniboss_tackle|1|Monster Groups - Tackles|Mini Bosses|Advanced Settings > Combat > Monster Groups > Shoulder Charges > Mini Bosses
 vr_mgrp_eliteknight_tackle|1|Monster Groups - Tackles|Elite Knights|Advanced Settings > Combat > Monster Groups > Shoulder Charges > Elite Knights
 vr_mgrp_ogre_tackle|1|Monster Groups - Tackles|Ogres|Advanced Settings > Combat > Monster Groups > Shoulder Charges > Ogres
+vr_mgrp_armedogre_tackle|1|Monster Groups - Tackles|Armed Ogres|Advanced Settings > Combat > Monster Groups > Shoulder Charges > Armed Ogres
 vr_mgrp_zombie_tackle|1|Monster Groups - Tackles|Zombies|Advanced Settings > Combat > Monster Groups > Shoulder Charges > Zombies
 vr_mgrp_mummy_tackle|1|Monster Groups - Tackles|Mummies|Advanced Settings > Combat > Monster Groups > Shoulder Charges > Mummies
 vr_mgrp_dog_tackle|1|Monster Groups - Tackles|Rottweilers|Advanced Settings > Combat > Monster Groups > Shoulder Charges > Rottweilers
@@ -11088,6 +11222,7 @@ vr_mgrp_hknight_sweep|1|Monster Groups - Leg Sweep|Death Knights|Advanced Settin
 vr_mgrp_miniboss_sweep|1|Monster Groups - Leg Sweep|Mini Bosses|Advanced Settings > Combat > Monster Groups > Leg Sweep > Mini Bosses
 vr_mgrp_eliteknight_sweep|1|Monster Groups - Leg Sweep|Elite Knights|Advanced Settings > Combat > Monster Groups > Leg Sweep > Elite Knights
 vr_mgrp_ogre_sweep|1|Monster Groups - Leg Sweep|Ogres|Advanced Settings > Combat > Monster Groups > Leg Sweep > Ogres
+vr_mgrp_armedogre_sweep|1|Monster Groups - Leg Sweep|Armed Ogres|Advanced Settings > Combat > Monster Groups > Leg Sweep > Armed Ogres
 vr_mgrp_zombie_sweep|1|Monster Groups - Leg Sweep|Zombies|Advanced Settings > Combat > Monster Groups > Leg Sweep > Zombies
 vr_mgrp_mummy_sweep|1|Monster Groups - Leg Sweep|Mummies|Advanced Settings > Combat > Monster Groups > Leg Sweep > Mummies
 vr_mgrp_dog_sweep|1|Monster Groups - Leg Sweep|Rottweilers|Advanced Settings > Combat > Monster Groups > Leg Sweep > Rottweilers
@@ -11114,6 +11249,7 @@ vr_mgrp_hknight_leggrab|1|Monster Groups - Leg Pull and Lift|Death Knights|Advan
 vr_mgrp_miniboss_leggrab|1|Monster Groups - Leg Pull and Lift|Mini Bosses|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Mini Bosses
 vr_mgrp_eliteknight_leggrab|1|Monster Groups - Leg Pull and Lift|Elite Knights|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Elite Knights
 vr_mgrp_ogre_leggrab|1|Monster Groups - Leg Pull and Lift|Ogres|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Ogres
+vr_mgrp_armedogre_leggrab|1|Monster Groups - Leg Pull and Lift|Armed Ogres|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Armed Ogres
 vr_mgrp_zombie_leggrab|1|Monster Groups - Leg Pull and Lift|Zombies|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Zombies
 vr_mgrp_mummy_leggrab|1|Monster Groups - Leg Pull and Lift|Mummies|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Mummies
 vr_mgrp_dog_leggrab|1|Monster Groups - Leg Pull and Lift|Rottweilers|Advanced Settings > Combat > Monster Groups > Leg Pull and Lift > Rottweilers
@@ -11140,6 +11276,7 @@ vr_mgrp_hknight_lift|1|Monster Groups - Lift|Death Knights|Advanced Settings > C
 vr_mgrp_miniboss_lift|1|Monster Groups - Lift|Mini Bosses|Advanced Settings > Combat > Monster Groups > Lift > Mini Bosses
 vr_mgrp_eliteknight_lift|1|Monster Groups - Lift|Elite Knights|Advanced Settings > Combat > Monster Groups > Lift > Elite Knights
 vr_mgrp_ogre_lift|1|Monster Groups - Lift|Ogres|Advanced Settings > Combat > Monster Groups > Lift > Ogres
+vr_mgrp_armedogre_lift|1|Monster Groups - Lift|Armed Ogres|Advanced Settings > Combat > Monster Groups > Lift > Armed Ogres
 vr_mgrp_zombie_lift|1|Monster Groups - Lift|Zombies|Advanced Settings > Combat > Monster Groups > Lift > Zombies
 vr_mgrp_mummy_lift|1|Monster Groups - Lift|Mummies|Advanced Settings > Combat > Monster Groups > Lift > Mummies
 vr_mgrp_dog_lift|1|Monster Groups - Lift|Rottweilers|Advanced Settings > Combat > Monster Groups > Lift > Rottweilers
@@ -11166,6 +11303,7 @@ vr_mgrp_hknight_necksnap|1|Monster Groups - Neck Snap|Death Knights|Advanced Set
 vr_mgrp_miniboss_necksnap|1|Monster Groups - Neck Snap|Mini Bosses|Advanced Settings > Combat > Monster Groups > Neck Snap > Mini Bosses
 vr_mgrp_eliteknight_necksnap|1|Monster Groups - Neck Snap|Elite Knights|Advanced Settings > Combat > Monster Groups > Neck Snap > Elite Knights
 vr_mgrp_ogre_necksnap|1|Monster Groups - Neck Snap|Ogres|Advanced Settings > Combat > Monster Groups > Neck Snap > Ogres
+vr_mgrp_armedogre_necksnap|1|Monster Groups - Neck Snap|Armed Ogres|Advanced Settings > Combat > Monster Groups > Neck Snap > Armed Ogres
 vr_mgrp_zombie_necksnap|1|Monster Groups - Neck Snap|Zombies|Advanced Settings > Combat > Monster Groups > Neck Snap > Zombies
 vr_mgrp_mummy_necksnap|1|Monster Groups - Neck Snap|Mummies|Advanced Settings > Combat > Monster Groups > Neck Snap > Mummies
 vr_mgrp_dog_necksnap|1|Monster Groups - Neck Snap|Rottweilers|Advanced Settings > Combat > Monster Groups > Neck Snap > Rottweilers
@@ -11192,6 +11330,7 @@ vr_mgrp_hknight_manhandle|1|Monster Groups - Manhandle|Death Knights|Advanced Se
 vr_mgrp_miniboss_manhandle|1|Monster Groups - Manhandle|Mini Bosses|Advanced Settings > Combat > Monster Groups > Manhandle > Mini Bosses
 vr_mgrp_eliteknight_manhandle|1|Monster Groups - Manhandle|Elite Knights|Advanced Settings > Combat > Monster Groups > Manhandle > Elite Knights
 vr_mgrp_ogre_manhandle|1|Monster Groups - Manhandle|Ogres|Advanced Settings > Combat > Monster Groups > Manhandle > Ogres
+vr_mgrp_armedogre_manhandle|1|Monster Groups - Manhandle|Armed Ogres|Advanced Settings > Combat > Monster Groups > Manhandle > Armed Ogres
 vr_mgrp_zombie_manhandle|1|Monster Groups - Manhandle|Zombies|Advanced Settings > Combat > Monster Groups > Manhandle > Zombies
 vr_mgrp_mummy_manhandle|1|Monster Groups - Manhandle|Mummies|Advanced Settings > Combat > Monster Groups > Manhandle > Mummies
 vr_mgrp_dog_manhandle|1|Monster Groups - Manhandle|Rottweilers|Advanced Settings > Combat > Monster Groups > Manhandle > Rottweilers
@@ -11218,6 +11357,7 @@ vr_mgrp_hknight_hold|1|Monster Groups - Hold Strength|Death Knights|Advanced Set
 vr_mgrp_miniboss_hold|1|Monster Groups - Hold Strength|Mini Bosses|Advanced Settings > Combat > Monster Groups > Hold Strength > Mini Bosses
 vr_mgrp_eliteknight_hold|1|Monster Groups - Hold Strength|Elite Knights|Advanced Settings > Combat > Monster Groups > Hold Strength > Elite Knights
 vr_mgrp_ogre_hold|1|Monster Groups - Hold Strength|Ogres|Advanced Settings > Combat > Monster Groups > Hold Strength > Ogres
+vr_mgrp_armedogre_hold|1|Monster Groups - Hold Strength|Armed Ogres|Advanced Settings > Combat > Monster Groups > Hold Strength > Armed Ogres
 vr_mgrp_zombie_hold|1|Monster Groups - Hold Strength|Zombies|Advanced Settings > Combat > Monster Groups > Hold Strength > Zombies
 vr_mgrp_mummy_hold|1|Monster Groups - Hold Strength|Mummies|Advanced Settings > Combat > Monster Groups > Hold Strength > Mummies
 vr_mgrp_dog_hold|1|Monster Groups - Hold Strength|Rottweilers|Advanced Settings > Combat > Monster Groups > Hold Strength > Rottweilers
@@ -11244,6 +11384,7 @@ vr_mgrp_hknight_poise|1|Monster Groups - Parry Poise|Death Knights|Advanced Sett
 vr_mgrp_miniboss_poise|1|Monster Groups - Parry Poise|Mini Bosses|Advanced Settings > Combat > Monster Groups > Parry Poise > Mini Bosses
 vr_mgrp_eliteknight_poise|1|Monster Groups - Parry Poise|Elite Knights|Advanced Settings > Combat > Monster Groups > Parry Poise > Elite Knights
 vr_mgrp_ogre_poise|1|Monster Groups - Parry Poise|Ogres|Advanced Settings > Combat > Monster Groups > Parry Poise > Ogres
+vr_mgrp_armedogre_poise|1|Monster Groups - Parry Poise|Armed Ogres|Advanced Settings > Combat > Monster Groups > Parry Poise > Armed Ogres
 vr_mgrp_zombie_poise|1|Monster Groups - Parry Poise|Zombies|Advanced Settings > Combat > Monster Groups > Parry Poise > Zombies
 vr_mgrp_mummy_poise|1|Monster Groups - Parry Poise|Mummies|Advanced Settings > Combat > Monster Groups > Parry Poise > Mummies
 vr_mgrp_dog_poise|1|Monster Groups - Parry Poise|Rottweilers|Advanced Settings > Combat > Monster Groups > Parry Poise > Rottweilers
@@ -11270,6 +11411,7 @@ vr_mgrp_hknight_kdscale|1|Monster Groups - Knockdown Chance|Death Knights|Advanc
 vr_mgrp_miniboss_kdscale|1|Monster Groups - Knockdown Chance|Mini Bosses|Advanced Settings > Combat > Monster Groups > Knockdown Chance > Mini Bosses
 vr_mgrp_eliteknight_kdscale|1|Monster Groups - Knockdown Chance|Elite Knights|Advanced Settings > Combat > Monster Groups > Knockdown Chance > Elite Knights
 vr_mgrp_ogre_kdscale|1|Monster Groups - Knockdown Chance|Ogres|Advanced Settings > Combat > Monster Groups > Knockdown Chance > Ogres
+vr_mgrp_armedogre_kdscale|1|Monster Groups - Knockdown Chance|Armed Ogres|Advanced Settings > Combat > Monster Groups > Knockdown Chance > Armed Ogres
 vr_mgrp_zombie_kdscale|1|Monster Groups - Knockdown Chance|Zombies|Advanced Settings > Combat > Monster Groups > Knockdown Chance > Zombies
 vr_mgrp_mummy_kdscale|1|Monster Groups - Knockdown Chance|Mummies|Advanced Settings > Combat > Monster Groups > Knockdown Chance > Mummies
 vr_mgrp_dog_kdscale|1|Monster Groups - Knockdown Chance|Rottweilers|Advanced Settings > Combat > Monster Groups > Knockdown Chance > Rottweilers
@@ -11296,6 +11438,7 @@ vr_mgrp_hknight_downtime|1|Monster Groups - Time Down|Death Knights|Advanced Set
 vr_mgrp_miniboss_downtime|1|Monster Groups - Time Down|Mini Bosses|Advanced Settings > Combat > Monster Groups > Time Down > Mini Bosses
 vr_mgrp_eliteknight_downtime|1|Monster Groups - Time Down|Elite Knights|Advanced Settings > Combat > Monster Groups > Time Down > Elite Knights
 vr_mgrp_ogre_downtime|1|Monster Groups - Time Down|Ogres|Advanced Settings > Combat > Monster Groups > Time Down > Ogres
+vr_mgrp_armedogre_downtime|1|Monster Groups - Time Down|Armed Ogres|Advanced Settings > Combat > Monster Groups > Time Down > Armed Ogres
 vr_mgrp_zombie_downtime|1|Monster Groups - Time Down|Zombies|Advanced Settings > Combat > Monster Groups > Time Down > Zombies
 vr_mgrp_mummy_downtime|1|Monster Groups - Time Down|Mummies|Advanced Settings > Combat > Monster Groups > Time Down > Mummies
 vr_mgrp_dog_downtime|1|Monster Groups - Time Down|Rottweilers|Advanced Settings > Combat > Monster Groups > Time Down > Rottweilers
@@ -11322,6 +11465,7 @@ vr_mgrp_hknight_getup|1|Monster Groups - Get-Up Speed|Death Knights|Advanced Set
 vr_mgrp_miniboss_getup|1|Monster Groups - Get-Up Speed|Mini Bosses|Advanced Settings > Combat > Monster Groups > Get-Up Speed > Mini Bosses
 vr_mgrp_eliteknight_getup|1|Monster Groups - Get-Up Speed|Elite Knights|Advanced Settings > Combat > Monster Groups > Get-Up Speed > Elite Knights
 vr_mgrp_ogre_getup|1|Monster Groups - Get-Up Speed|Ogres|Advanced Settings > Combat > Monster Groups > Get-Up Speed > Ogres
+vr_mgrp_armedogre_getup|1|Monster Groups - Get-Up Speed|Armed Ogres|Advanced Settings > Combat > Monster Groups > Get-Up Speed > Armed Ogres
 vr_mgrp_zombie_getup|1|Monster Groups - Get-Up Speed|Zombies|Advanced Settings > Combat > Monster Groups > Get-Up Speed > Zombies
 vr_mgrp_mummy_getup|1|Monster Groups - Get-Up Speed|Mummies|Advanced Settings > Combat > Monster Groups > Get-Up Speed > Mummies
 vr_mgrp_dog_getup|1|Monster Groups - Get-Up Speed|Rottweilers|Advanced Settings > Combat > Monster Groups > Get-Up Speed > Rottweilers
@@ -11348,6 +11492,7 @@ vr_mgrp_hknight_snapkills|1|Monster Groups - Neck Snap Kills|Death Knights|Advan
 vr_mgrp_miniboss_snapkills|1|Monster Groups - Neck Snap Kills|Mini Bosses|Advanced Settings > Combat > Monster Groups > Neck Snap Kills > Mini Bosses
 vr_mgrp_eliteknight_snapkills|1|Monster Groups - Neck Snap Kills|Elite Knights|Advanced Settings > Combat > Monster Groups > Neck Snap Kills > Elite Knights
 vr_mgrp_ogre_snapkills|1|Monster Groups - Neck Snap Kills|Ogres|Advanced Settings > Combat > Monster Groups > Neck Snap Kills > Ogres
+vr_mgrp_armedogre_snapkills|1|Monster Groups - Neck Snap Kills|Armed Ogres|Advanced Settings > Combat > Monster Groups > Neck Snap Kills > Armed Ogres
 vr_mgrp_zombie_snapkills|1|Monster Groups - Neck Snap Kills|Zombies|Advanced Settings > Combat > Monster Groups > Neck Snap Kills > Zombies
 vr_mgrp_mummy_snapkills|1|Monster Groups - Neck Snap Kills|Mummies|Advanced Settings > Combat > Monster Groups > Neck Snap Kills > Mummies
 vr_mgrp_dog_snapkills|1|Monster Groups - Neck Snap Kills|Rottweilers|Advanced Settings > Combat > Monster Groups > Neck Snap Kills > Rottweilers
@@ -11374,6 +11519,7 @@ vr_mgrp_hknight_struggle|1|Monster Groups - Struggle|Death Knights|Advanced Sett
 vr_mgrp_miniboss_struggle|1|Monster Groups - Struggle|Mini Bosses|Advanced Settings > Combat > Monster Groups > Struggle > Mini Bosses
 vr_mgrp_eliteknight_struggle|1|Monster Groups - Struggle|Elite Knights|Advanced Settings > Combat > Monster Groups > Struggle > Elite Knights
 vr_mgrp_ogre_struggle|1|Monster Groups - Struggle|Ogres|Advanced Settings > Combat > Monster Groups > Struggle > Ogres
+vr_mgrp_armedogre_struggle|1|Monster Groups - Struggle|Armed Ogres|Advanced Settings > Combat > Monster Groups > Struggle > Armed Ogres
 vr_mgrp_zombie_struggle|1|Monster Groups - Struggle|Zombies|Advanced Settings > Combat > Monster Groups > Struggle > Zombies
 vr_mgrp_mummy_struggle|1|Monster Groups - Struggle|Mummies|Advanced Settings > Combat > Monster Groups > Struggle > Mummies
 vr_mgrp_dog_struggle|1|Monster Groups - Struggle|Rottweilers|Advanced Settings > Combat > Monster Groups > Struggle > Rottweilers
@@ -11400,6 +11546,7 @@ vr_mgrp_hknight_struggle_strength|1|Monster Groups - Struggle Strength|Death Kni
 vr_mgrp_miniboss_struggle_strength|1|Monster Groups - Struggle Strength|Mini Bosses|Advanced Settings > Combat > Monster Groups > Struggle Strength > Mini Bosses
 vr_mgrp_eliteknight_struggle_strength|1|Monster Groups - Struggle Strength|Elite Knights|Advanced Settings > Combat > Monster Groups > Struggle Strength > Elite Knights
 vr_mgrp_ogre_struggle_strength|1|Monster Groups - Struggle Strength|Ogres|Advanced Settings > Combat > Monster Groups > Struggle Strength > Ogres
+vr_mgrp_armedogre_struggle_strength|1|Monster Groups - Struggle Strength|Armed Ogres|Advanced Settings > Combat > Monster Groups > Struggle Strength > Armed Ogres
 vr_mgrp_zombie_struggle_strength|1|Monster Groups - Struggle Strength|Zombies|Advanced Settings > Combat > Monster Groups > Struggle Strength > Zombies
 vr_mgrp_mummy_struggle_strength|1|Monster Groups - Struggle Strength|Mummies|Advanced Settings > Combat > Monster Groups > Struggle Strength > Mummies
 vr_mgrp_dog_struggle_strength|1|Monster Groups - Struggle Strength|Rottweilers|Advanced Settings > Combat > Monster Groups > Struggle Strength > Rottweilers
@@ -11426,6 +11573,7 @@ vr_mgrp_hknight_struggle_speed|1|Monster Groups - Struggle Speed|Death Knights|A
 vr_mgrp_miniboss_struggle_speed|1|Monster Groups - Struggle Speed|Mini Bosses|Advanced Settings > Combat > Monster Groups > Struggle Speed > Mini Bosses
 vr_mgrp_eliteknight_struggle_speed|1|Monster Groups - Struggle Speed|Elite Knights|Advanced Settings > Combat > Monster Groups > Struggle Speed > Elite Knights
 vr_mgrp_ogre_struggle_speed|1|Monster Groups - Struggle Speed|Ogres|Advanced Settings > Combat > Monster Groups > Struggle Speed > Ogres
+vr_mgrp_armedogre_struggle_speed|1|Monster Groups - Struggle Speed|Armed Ogres|Advanced Settings > Combat > Monster Groups > Struggle Speed > Armed Ogres
 vr_mgrp_zombie_struggle_speed|1|Monster Groups - Struggle Speed|Zombies|Advanced Settings > Combat > Monster Groups > Struggle Speed > Zombies
 vr_mgrp_mummy_struggle_speed|1|Monster Groups - Struggle Speed|Mummies|Advanced Settings > Combat > Monster Groups > Struggle Speed > Mummies
 vr_mgrp_dog_struggle_speed|1|Monster Groups - Struggle Speed|Rottweilers|Advanced Settings > Combat > Monster Groups > Struggle Speed > Rottweilers
@@ -11452,6 +11600,7 @@ vr_mgrp_hknight_struggle_arms|1|Monster Groups - Struggle Arm Drive|Death Knight
 vr_mgrp_miniboss_struggle_arms|1|Monster Groups - Struggle Arm Drive|Mini Bosses|Advanced Settings > Combat > Monster Groups > Struggle Arm Drive > Mini Bosses
 vr_mgrp_eliteknight_struggle_arms|1|Monster Groups - Struggle Arm Drive|Elite Knights|Advanced Settings > Combat > Monster Groups > Struggle Arm Drive > Elite Knights
 vr_mgrp_ogre_struggle_arms|1|Monster Groups - Struggle Arm Drive|Ogres|Advanced Settings > Combat > Monster Groups > Struggle Arm Drive > Ogres
+vr_mgrp_armedogre_struggle_arms|1|Monster Groups - Struggle Arm Drive|Armed Ogres|Advanced Settings > Combat > Monster Groups > Struggle Arm Drive > Armed Ogres
 vr_mgrp_zombie_struggle_arms|1|Monster Groups - Struggle Arm Drive|Zombies|Advanced Settings > Combat > Monster Groups > Struggle Arm Drive > Zombies
 vr_mgrp_mummy_struggle_arms|1|Monster Groups - Struggle Arm Drive|Mummies|Advanced Settings > Combat > Monster Groups > Struggle Arm Drive > Mummies
 vr_mgrp_dog_struggle_arms|1|Monster Groups - Struggle Arm Drive|Rottweilers|Advanced Settings > Combat > Monster Groups > Struggle Arm Drive > Rottweilers
@@ -11478,6 +11627,7 @@ vr_mgrp_hknight_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Death
 vr_mgrp_miniboss_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Mini Bosses|Advanced Settings > Combat > Monster Groups > Struggle Weaker When Hurt > Mini Bosses
 vr_mgrp_eliteknight_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Elite Knights|Advanced Settings > Combat > Monster Groups > Struggle Weaker When Hurt > Elite Knights
 vr_mgrp_ogre_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Ogres|Advanced Settings > Combat > Monster Groups > Struggle Weaker When Hurt > Ogres
+vr_mgrp_armedogre_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Armed Ogres|Advanced Settings > Combat > Monster Groups > Struggle Weaker When Hurt > Armed Ogres
 vr_mgrp_zombie_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Zombies|Advanced Settings > Combat > Monster Groups > Struggle Weaker When Hurt > Zombies
 vr_mgrp_mummy_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Mummies|Advanced Settings > Combat > Monster Groups > Struggle Weaker When Hurt > Mummies
 vr_mgrp_dog_struggle_hurt|1|Monster Groups - Struggle Weaker When Hurt|Rottweilers|Advanced Settings > Combat > Monster Groups > Struggle Weaker When Hurt > Rottweilers
@@ -11504,6 +11654,7 @@ vr_mgrp_hknight_skewer|1|Monster Groups - Blade: Skewer|Death Knights|Advanced S
 vr_mgrp_miniboss_skewer|1|Monster Groups - Blade: Skewer|Mini Bosses|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Mini Bosses
 vr_mgrp_eliteknight_skewer|1|Monster Groups - Blade: Skewer|Elite Knights|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Elite Knights
 vr_mgrp_ogre_skewer|1|Monster Groups - Blade: Skewer|Ogres|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Ogres
+vr_mgrp_armedogre_skewer|1|Monster Groups - Blade: Skewer|Armed Ogres|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Armed Ogres
 vr_mgrp_zombie_skewer|1|Monster Groups - Blade: Skewer|Zombies|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Zombies
 vr_mgrp_mummy_skewer|1|Monster Groups - Blade: Skewer|Mummies|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Mummies
 vr_mgrp_dog_skewer|1|Monster Groups - Blade: Skewer|Rottweilers|Advanced Settings > Combat > Monster Groups > Blade: Skewer > Rottweilers
@@ -11530,6 +11681,7 @@ vr_mgrp_hknight_raggrab|1|Monster Groups - Limb Grab|Death Knights|Advanced Sett
 vr_mgrp_miniboss_raggrab|1|Monster Groups - Limb Grab|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab > Mini Bosses
 vr_mgrp_eliteknight_raggrab|1|Monster Groups - Limb Grab|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab > Elite Knights
 vr_mgrp_ogre_raggrab|1|Monster Groups - Limb Grab|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab > Ogres
+vr_mgrp_armedogre_raggrab|1|Monster Groups - Limb Grab|Armed Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab > Armed Ogres
 vr_mgrp_zombie_raggrab|1|Monster Groups - Limb Grab|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab > Zombies
 vr_mgrp_mummy_raggrab|1|Monster Groups - Limb Grab|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab > Mummies
 vr_mgrp_dog_raggrab|1|Monster Groups - Limb Grab|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab > Rottweilers
@@ -11556,6 +11708,7 @@ vr_mgrp_hknight_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Death Knight
 vr_mgrp_miniboss_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Mini Bosses
 vr_mgrp_eliteknight_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Elite Knights
 vr_mgrp_ogre_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Ogres
+vr_mgrp_armedogre_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Armed Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Armed Ogres
 vr_mgrp_zombie_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Zombies
 vr_mgrp_mummy_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Mummies
 vr_mgrp_dog_raggrab_weight|1|Monster Groups - Limb Grab: Weight|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Weight > Rottweilers
@@ -11582,6 +11735,7 @@ vr_mgrp_hknight_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Death Knig
 vr_mgrp_miniboss_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Mini Bosses
 vr_mgrp_eliteknight_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Elite Knights
 vr_mgrp_ogre_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Ogres
+vr_mgrp_armedogre_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Armed Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Armed Ogres
 vr_mgrp_zombie_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Zombies
 vr_mgrp_mummy_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Mummies
 vr_mgrp_dog_raggrab_balance|1|Monster Groups - Limb Grab: Balance|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Balance > Rottweilers
@@ -11608,6 +11762,7 @@ vr_mgrp_hknight_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Death Knig
 vr_mgrp_miniboss_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Mini Bosses
 vr_mgrp_eliteknight_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Elite Knights
 vr_mgrp_ogre_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Ogres
+vr_mgrp_armedogre_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Armed Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Armed Ogres
 vr_mgrp_zombie_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Zombies
 vr_mgrp_mummy_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Mummies
 vr_mgrp_dog_raggrab_recover|1|Monster Groups - Limb Grab: Recover|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Recover > Rottweilers
@@ -11634,6 +11789,7 @@ vr_mgrp_hknight_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Death Knig
 vr_mgrp_miniboss_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Mini Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Mini Bosses
 vr_mgrp_eliteknight_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Elite Knights|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Elite Knights
 vr_mgrp_ogre_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Ogres
+vr_mgrp_armedogre_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Armed Ogres|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Armed Ogres
 vr_mgrp_zombie_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Zombies|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Zombies
 vr_mgrp_mummy_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Mummies|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Mummies
 vr_mgrp_dog_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Rottweilers|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Rottweilers
@@ -11652,6 +11808,87 @@ vr_mgrp_machine_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Machines|A
 vr_mgrp_boss_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Bosses|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Bosses
 vr_mgrp_other_raggrab_free|1|Monster Groups - Limb Grab: Break Free|Others|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Others
 |1|Monster Groups - Limb Grab: Break Free|Reset This Page|Advanced Settings > Combat > Monster Groups > Limb Grab: Break Free > Reset This Page
+@page|1|Monster Groups - Disarm Resistance||Advanced Settings > Combat > Monster Groups > Disarm Resistance
+vr_mgrp_army_disarm|1|Monster Groups - Disarm Resistance|Grunts|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Grunts
+vr_mgrp_enforcer_disarm|1|Monster Groups - Disarm Resistance|Enforcers|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Enforcers
+vr_mgrp_knight_disarm|1|Monster Groups - Disarm Resistance|Knights|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Knights
+vr_mgrp_hknight_disarm|1|Monster Groups - Disarm Resistance|Death Knights|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Death Knights
+vr_mgrp_miniboss_disarm|1|Monster Groups - Disarm Resistance|Mini Bosses|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Mini Bosses
+vr_mgrp_eliteknight_disarm|1|Monster Groups - Disarm Resistance|Elite Knights|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Elite Knights
+vr_mgrp_ogre_disarm|1|Monster Groups - Disarm Resistance|Ogres|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Ogres
+vr_mgrp_armedogre_disarm|1|Monster Groups - Disarm Resistance|Armed Ogres|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Armed Ogres
+vr_mgrp_zombie_disarm|1|Monster Groups - Disarm Resistance|Zombies|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Zombies
+vr_mgrp_mummy_disarm|1|Monster Groups - Disarm Resistance|Mummies|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Mummies
+vr_mgrp_dog_disarm|1|Monster Groups - Disarm Resistance|Rottweilers|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Rottweilers
+vr_mgrp_demon_disarm|1|Monster Groups - Disarm Resistance|Fiends|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Fiends
+vr_mgrp_shambler_disarm|1|Monster Groups - Disarm Resistance|Shamblers|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Shamblers
+vr_mgrp_gremlin_disarm|1|Monster Groups - Disarm Resistance|Gremlins|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Gremlins
+vr_mgrp_skullwiz_disarm|1|Monster Groups - Disarm Resistance|Skull Wizards|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Skull Wizards
+vr_mgrp_crawler_disarm|1|Monster Groups - Disarm Resistance|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Spiders and Crawlers
+vr_mgrp_giant_disarm|1|Monster Groups - Disarm Resistance|Giants|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Giants
+vr_mgrp_wizard_disarm|1|Monster Groups - Disarm Resistance|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Scrags and Gargoyles
+vr_mgrp_shalrath_disarm|1|Monster Groups - Disarm Resistance|Vores|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Vores
+vr_mgrp_tarbaby_disarm|1|Monster Groups - Disarm Resistance|Spawns|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Spawns
+vr_mgrp_fish_disarm|1|Monster Groups - Disarm Resistance|Fish and Eels|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Fish and Eels
+vr_mgrp_floater_disarm|1|Monster Groups - Disarm Resistance|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Wraiths and Floaters
+vr_mgrp_machine_disarm|1|Monster Groups - Disarm Resistance|Machines|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Machines
+vr_mgrp_boss_disarm|1|Monster Groups - Disarm Resistance|Bosses|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Bosses
+vr_mgrp_other_disarm|1|Monster Groups - Disarm Resistance|Others|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Others
+|1|Monster Groups - Disarm Resistance|Reset This Page|Advanced Settings > Combat > Monster Groups > Disarm Resistance > Reset This Page
+@page|1|Monster Groups - Surprise Shove||Advanced Settings > Combat > Monster Groups > Surprise Shove
+vr_mgrp_army_surprise|1|Monster Groups - Surprise Shove|Grunts|Advanced Settings > Combat > Monster Groups > Surprise Shove > Grunts
+vr_mgrp_enforcer_surprise|1|Monster Groups - Surprise Shove|Enforcers|Advanced Settings > Combat > Monster Groups > Surprise Shove > Enforcers
+vr_mgrp_knight_surprise|1|Monster Groups - Surprise Shove|Knights|Advanced Settings > Combat > Monster Groups > Surprise Shove > Knights
+vr_mgrp_hknight_surprise|1|Monster Groups - Surprise Shove|Death Knights|Advanced Settings > Combat > Monster Groups > Surprise Shove > Death Knights
+vr_mgrp_miniboss_surprise|1|Monster Groups - Surprise Shove|Mini Bosses|Advanced Settings > Combat > Monster Groups > Surprise Shove > Mini Bosses
+vr_mgrp_eliteknight_surprise|1|Monster Groups - Surprise Shove|Elite Knights|Advanced Settings > Combat > Monster Groups > Surprise Shove > Elite Knights
+vr_mgrp_ogre_surprise|1|Monster Groups - Surprise Shove|Ogres|Advanced Settings > Combat > Monster Groups > Surprise Shove > Ogres
+vr_mgrp_armedogre_surprise|1|Monster Groups - Surprise Shove|Armed Ogres|Advanced Settings > Combat > Monster Groups > Surprise Shove > Armed Ogres
+vr_mgrp_zombie_surprise|1|Monster Groups - Surprise Shove|Zombies|Advanced Settings > Combat > Monster Groups > Surprise Shove > Zombies
+vr_mgrp_mummy_surprise|1|Monster Groups - Surprise Shove|Mummies|Advanced Settings > Combat > Monster Groups > Surprise Shove > Mummies
+vr_mgrp_dog_surprise|1|Monster Groups - Surprise Shove|Rottweilers|Advanced Settings > Combat > Monster Groups > Surprise Shove > Rottweilers
+vr_mgrp_demon_surprise|1|Monster Groups - Surprise Shove|Fiends|Advanced Settings > Combat > Monster Groups > Surprise Shove > Fiends
+vr_mgrp_shambler_surprise|1|Monster Groups - Surprise Shove|Shamblers|Advanced Settings > Combat > Monster Groups > Surprise Shove > Shamblers
+vr_mgrp_gremlin_surprise|1|Monster Groups - Surprise Shove|Gremlins|Advanced Settings > Combat > Monster Groups > Surprise Shove > Gremlins
+vr_mgrp_skullwiz_surprise|1|Monster Groups - Surprise Shove|Skull Wizards|Advanced Settings > Combat > Monster Groups > Surprise Shove > Skull Wizards
+vr_mgrp_crawler_surprise|1|Monster Groups - Surprise Shove|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Surprise Shove > Spiders and Crawlers
+vr_mgrp_giant_surprise|1|Monster Groups - Surprise Shove|Giants|Advanced Settings > Combat > Monster Groups > Surprise Shove > Giants
+vr_mgrp_wizard_surprise|1|Monster Groups - Surprise Shove|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Surprise Shove > Scrags and Gargoyles
+vr_mgrp_shalrath_surprise|1|Monster Groups - Surprise Shove|Vores|Advanced Settings > Combat > Monster Groups > Surprise Shove > Vores
+vr_mgrp_tarbaby_surprise|1|Monster Groups - Surprise Shove|Spawns|Advanced Settings > Combat > Monster Groups > Surprise Shove > Spawns
+vr_mgrp_fish_surprise|1|Monster Groups - Surprise Shove|Fish and Eels|Advanced Settings > Combat > Monster Groups > Surprise Shove > Fish and Eels
+vr_mgrp_floater_surprise|1|Monster Groups - Surprise Shove|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Surprise Shove > Wraiths and Floaters
+vr_mgrp_machine_surprise|1|Monster Groups - Surprise Shove|Machines|Advanced Settings > Combat > Monster Groups > Surprise Shove > Machines
+vr_mgrp_boss_surprise|1|Monster Groups - Surprise Shove|Bosses|Advanced Settings > Combat > Monster Groups > Surprise Shove > Bosses
+vr_mgrp_other_surprise|1|Monster Groups - Surprise Shove|Others|Advanced Settings > Combat > Monster Groups > Surprise Shove > Others
+|1|Monster Groups - Surprise Shove|Reset This Page|Advanced Settings > Combat > Monster Groups > Surprise Shove > Reset This Page
+@page|1|Monster Groups - Shove Stagger||Advanced Settings > Combat > Monster Groups > Shove Stagger
+vr_mgrp_army_shovestagger|1|Monster Groups - Shove Stagger|Grunts|Advanced Settings > Combat > Monster Groups > Shove Stagger > Grunts
+vr_mgrp_enforcer_shovestagger|1|Monster Groups - Shove Stagger|Enforcers|Advanced Settings > Combat > Monster Groups > Shove Stagger > Enforcers
+vr_mgrp_knight_shovestagger|1|Monster Groups - Shove Stagger|Knights|Advanced Settings > Combat > Monster Groups > Shove Stagger > Knights
+vr_mgrp_hknight_shovestagger|1|Monster Groups - Shove Stagger|Death Knights|Advanced Settings > Combat > Monster Groups > Shove Stagger > Death Knights
+vr_mgrp_miniboss_shovestagger|1|Monster Groups - Shove Stagger|Mini Bosses|Advanced Settings > Combat > Monster Groups > Shove Stagger > Mini Bosses
+vr_mgrp_eliteknight_shovestagger|1|Monster Groups - Shove Stagger|Elite Knights|Advanced Settings > Combat > Monster Groups > Shove Stagger > Elite Knights
+vr_mgrp_ogre_shovestagger|1|Monster Groups - Shove Stagger|Ogres|Advanced Settings > Combat > Monster Groups > Shove Stagger > Ogres
+vr_mgrp_armedogre_shovestagger|1|Monster Groups - Shove Stagger|Armed Ogres|Advanced Settings > Combat > Monster Groups > Shove Stagger > Armed Ogres
+vr_mgrp_zombie_shovestagger|1|Monster Groups - Shove Stagger|Zombies|Advanced Settings > Combat > Monster Groups > Shove Stagger > Zombies
+vr_mgrp_mummy_shovestagger|1|Monster Groups - Shove Stagger|Mummies|Advanced Settings > Combat > Monster Groups > Shove Stagger > Mummies
+vr_mgrp_dog_shovestagger|1|Monster Groups - Shove Stagger|Rottweilers|Advanced Settings > Combat > Monster Groups > Shove Stagger > Rottweilers
+vr_mgrp_demon_shovestagger|1|Monster Groups - Shove Stagger|Fiends|Advanced Settings > Combat > Monster Groups > Shove Stagger > Fiends
+vr_mgrp_shambler_shovestagger|1|Monster Groups - Shove Stagger|Shamblers|Advanced Settings > Combat > Monster Groups > Shove Stagger > Shamblers
+vr_mgrp_gremlin_shovestagger|1|Monster Groups - Shove Stagger|Gremlins|Advanced Settings > Combat > Monster Groups > Shove Stagger > Gremlins
+vr_mgrp_skullwiz_shovestagger|1|Monster Groups - Shove Stagger|Skull Wizards|Advanced Settings > Combat > Monster Groups > Shove Stagger > Skull Wizards
+vr_mgrp_crawler_shovestagger|1|Monster Groups - Shove Stagger|Spiders and Crawlers|Advanced Settings > Combat > Monster Groups > Shove Stagger > Spiders and Crawlers
+vr_mgrp_giant_shovestagger|1|Monster Groups - Shove Stagger|Giants|Advanced Settings > Combat > Monster Groups > Shove Stagger > Giants
+vr_mgrp_wizard_shovestagger|1|Monster Groups - Shove Stagger|Scrags and Gargoyles|Advanced Settings > Combat > Monster Groups > Shove Stagger > Scrags and Gargoyles
+vr_mgrp_shalrath_shovestagger|1|Monster Groups - Shove Stagger|Vores|Advanced Settings > Combat > Monster Groups > Shove Stagger > Vores
+vr_mgrp_tarbaby_shovestagger|1|Monster Groups - Shove Stagger|Spawns|Advanced Settings > Combat > Monster Groups > Shove Stagger > Spawns
+vr_mgrp_fish_shovestagger|1|Monster Groups - Shove Stagger|Fish and Eels|Advanced Settings > Combat > Monster Groups > Shove Stagger > Fish and Eels
+vr_mgrp_floater_shovestagger|1|Monster Groups - Shove Stagger|Wraiths and Floaters|Advanced Settings > Combat > Monster Groups > Shove Stagger > Wraiths and Floaters
+vr_mgrp_machine_shovestagger|1|Monster Groups - Shove Stagger|Machines|Advanced Settings > Combat > Monster Groups > Shove Stagger > Machines
+vr_mgrp_boss_shovestagger|1|Monster Groups - Shove Stagger|Bosses|Advanced Settings > Combat > Monster Groups > Shove Stagger > Bosses
+vr_mgrp_other_shovestagger|1|Monster Groups - Shove Stagger|Others|Advanced Settings > Combat > Monster Groups > Shove Stagger > Others
+|1|Monster Groups - Shove Stagger|Reset This Page|Advanced Settings > Combat > Monster Groups > Shove Stagger > Reset This Page
 @page|1|Fire Particles||Advanced Settings > Combat > Burning > Fire Particles
 vr_fire_particles|1|Fire Particles|Fire Model Particles|Advanced Settings > Combat > Burning > Fire Particles > Fire Model Particles
 vr_flame_wobble|1|Fire Particles|Hands Stir Flames|Advanced Settings > Combat > Burning > Fire Particles > Hands Stir Flames
