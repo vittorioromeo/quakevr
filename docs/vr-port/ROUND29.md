@@ -528,3 +528,7 @@ The regression left open in "limbsys, the rest of the list".
 - **Against next's exe, one run each, the same on both**: a limb on the floor force grabbed into the hand (`floor`; needs
   `vr_grab_gibs 2`, by default gibs are not force grabbed); the arm of a grunt in full armour torn off (`plates`): its two plates
   come off, 1003 of the pieces' mask left.
+- **`limbrip_test.py bendtwo` had passed by that fault**: the second hand's glide ends by putting it back where the motion has it, and
+  only the too heavy hand had not come back when the elbow was read. With the fix it read 1 degree of turn (wanted: over 15). The hand
+  is moved by the motion's own keys now and stays there: 20 degrees, to the elbow's limit, the joint 0.40 units open.
+- On the merged commit: limbjobs 17/0, limbblade 32/0, limbrip 47/1, the 1 `bendtwo`, which passes alone since its motion was corrected.
