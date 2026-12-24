@@ -19,22 +19,30 @@
 # Check it: python Misc/quakevr/checklist_tests_check.py
 # Tags: installer quest vr flatscreen menus graphics weapons enemies physics body mods ad dwell quoth arena multiplayer splitscreen recording tools audio
 
-# Session: Flat-screen
+# Session: VR
 
-[New: not yet sorted]
-Flat-screen or VR: Stand still, straight on or at an angle, and let an armed ogre run up to you: it attacks as soon as it reaches you and never runs in place. {tags:enemies,weapons,vr,flatscreen} {test:ogre_armed}
-Flat-screen or VR: Armed ogres stand their ground: with a gun they stay clearly nearer than grunts and back off less; death knights a little less so, knights and death guards slightly. {tags:enemies,vr,flatscreen} {test:ogre_armed}
-Flat-screen or VR: With Armed Ogres on, most ogres of a map still hold a chainsaw and a grenade launcher, but a few come with a drill or another gun instead, more of them on higher skills. A new game deals them out differently; loading a save or restarting the map does not. {tags:flatscreen,vr,enemies} {test:ogre_loadouts}
-Flat-screen: Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules opens a window with a tab for each armed enemy. On the Ogre tab, change a rule and watch its sentence and the odds per skill follow; Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
-Flat-screen or VR: An armed ogre's chainsaw or drill stroke that catches you hurts about as much as the original ogre's attack. Parry it or step out of its way and you take little or nothing. {tags:enemies} {test:ogre_armed}
-Flat-screen or VR: An armed ogre's backpack and its flamethrower's fuel tank sit on its back, and have their own fit rows at Combat > Worn Backpacks > Ogres. {tags:enemies} {test:ogre_packs}
-Flat-screen or VR: With Armed Ogres on, fight Arcane Dimensions' special ogres: the hammer ogre swings its hammer, the mace ogre its mace, the cleaver ogre an axe, and you can take each weapon from them. {tags:flatscreen,vr,enemies,mods} {test:ogre_special}
-Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
-VR: Punch the armed ogre's hands and arms with your fists: light and middling punches never take its weapon, a really hard one on the hand often does; so does a hard pull, less often than from a grunt. {tags:enemies,vr,quest} {test:ogre_armed}
-Flat-screen or VR: Kick and shove the armed ogre from the front: often it is only pushed back, now and then it staggers and keeps its feet, seldom it goes down. Hurt or already staggering it goes down more easily. {tags:enemies,flatscreen,vr} {test:ogre_armed}
-Flat-screen or VR: Shove the calm armed ogre from behind: it goes down much more often than from the front, but not every time. {tags:enemies,flatscreen,vr} {test:ogre_armed_calm}
-VR: Sweep a long gun or a plank fast through the armed ogre's shins: about two good sweeps in five put it on its back. {tags:enemies,vr,quest} {test:ogre_armed}
-Flat-screen or VR: Kick and punch the hammer ogre: its hammer is no easier to take than another ogre's saw. {tags:enemies,flatscreen,vr,mods} {test:ogre_special}
+[Start here: fixed since your 24 December test]
+
+## Hub and tutorial
+
+VR: Step into the hub's VR Start portal: the arch's picture stays before your eyes until the map is there, never black. {tags:vr} {test:hub_arch}
+VR: In the tutorial's lesson 7, read the GET PHYSICAL and PARRY boards on either side of the exit door, then press ANOTHER ENEMY on the far wall and try them: the boards are easy to read, and no floating green screen about limbs or parrying comes up. {tags:vr,menus,enemies} {test:tutorial_limbs}
+VR: In the tutorial's lesson 8, read the HOLSTERS board over the bench and chain the shotgun to its holster as its last lines say: let go of it anywhere and it flies back; no floating green screen about it comes up. {tags:vr,menus,body} {test:tutorial_holsters}
+
+## Armed ogres and grunts
+
+Flat-screen or VR: Stand anywhere between touching distance and 10 metres from the armed ogre, or keep stepping back and forward to hold a distance: it never just stands or backs off. Far it shoots grenades, nearer than about 4.5 metres it comes at you with the chainsaw. {tags:enemies,weapons,vr,flatscreen} {test:ogre_armed}
+Flat-screen or VR: Stay about three metres from the grunt with the rocket launcher: after a moment it runs at you and shoves or strikes you instead of only backing off. {tags:enemies,weapons,vr,flatscreen} {test:launcher_close}
+VR: Punch or grab the armed ogre's forearm, just below the elbow: it keeps its weapon. Then punch its fist hard, or grab the hand or the weapon itself and pull: that can disarm it. {tags:enemies,vr,quest} {test:ogre_armed}
+VR: Parry the armed ogre's chainsaw again and again: it usually takes about five good parries to knock it out of its hand, seldom one or two. {tags:enemies,weapons,vr,quest} {test:ogre_armed}
+Flat-screen or VR: Look at the grunt with a gun in each hand from eight metres, moving your head a little: the shotgun in its left hand is solid, with no white dots blinking on it. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_dual_far}
+
+## Movement and grass
+
+VR: Aim the teleport into the teleporter with the blasted frame, near and far: the line and the ghost go on in the room beyond, and letting go puts you where the ghost stands. {tags:vr,physics} {test:telecarve_arc}
+Flat-screen or VR: Look from the hub's lookout over the hills, then walk toward the hut: grass covers the hills as far as the shore, and none of it pops in as you come near. {tags:vr,flatscreen} {test:hub_hills}
+
+# Session: Flat-screen
 
 [1. Starting the game]
 
@@ -45,66 +53,54 @@ Flat-screen: With Virtual Desktop's Streamer running and the headset not connect
 [2. Hub and tutorial]
 
 Flat-screen or VR: In the hub, look along the ten campaign stones before the portal: one you don't have has a worn, faint name and a black button; the others are easy to read. {tags:flatscreen,vr,graphics,mods} {test:hub_campaigns}
-Flat-screen or VR: In the tutorial's bending hall, after lesson 1, a floating green screen about crouching comes up and stays in view wherever you look: do what it says. {tags:flatscreen,vr,menus,body} {test:tutorial_crouchtut}
-Flat-screen: Stand at the tutorial's Force Grab Practice panel and grab a rock from the near table without a step: it flies to your hand. {tags:flatscreen,physics} {test:tutorial_forcegrab}
-Flat-screen or VR: In the tutorial's lesson 7, kill the enemy, take its rifle and fire it empty: it sparks, and a floating green screen says why and what to do. {tags:flatscreen,vr,menus,weapons} {test:tutorial_fight}
-Flat-screen or VR: In the tutorial's lesson 9, the small lit room before the dark, a floating green screen tells you how to switch on the flashlight; two more follow in the dark. {tags:flatscreen,vr,menus} {test:tutorial_flashlight}
-Flat-screen or VR: In the tutorial's lesson 12, a chainsaw lies on the floor by the table of blades, with a floating green screen about starting it: take it and start it. {tags:flatscreen,vr,menus,weapons} {test:tutorial_chainsaw}
-Flat-screen or VR: In the tutorial's lesson 13, as the enemy comes over the bridge, a floating green screen about the kick and the stomp comes up: try both on it. {tags:flatscreen,vr,menus,body} {test:tutorial_kick}
 
 [3. Combat and enemies]
-Flat-screen or VR: Knock a grunt straight back. Watch its gun clear its hips and legs as it aims and fires. {tags:flatscreen,vr,enemies,physics} {test:agrunt_gunfall}
+
 Flat-screen or VR: Tear off a limb and turn your hand. The piece stays in your grip and your wrist stays attached. {tags:flatscreen,vr,enemies} {test:limbrip_lineup}
-Flat-screen or VR: Fight the armed ogre, far and near: it shoots grenades with its left hand from afar and saws up close, across, down or straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed}
+Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
+
+## Armed ogres: fighting them
+
 Flat-screen or VR: Let the ogre with the drill come close: it shoots the nailgun from afar and drives the drill straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed_drill}
 Flat-screen or VR: Fight the ogre with a chainsaw and an axe: both hands strike in turn. {tags:flatscreen,vr,enemies} {test:ogre_armed_axe}
 Flat-screen or VR: Watch the unarmed ogre: it kneels to take up the shotgun, then a second gun. Reset, take both weapons first: it boxes. {tags:flatscreen,vr,enemies} {test:ogre_armed_fists}
-Flat-screen or VR: Shoot the floor with the Toolgun: an armed ogre appears, its chainsaw in one hand and a grenade launcher in the other, as the preview showed. {tags:flatscreen,vr,tools,enemies} {test:ogre_armed_toolgun}
+Flat-screen or VR: Stand still, straight on or at an angle, and let an armed ogre run up to you: it attacks as soon as it reaches you and never runs in place. {tags:enemies,weapons,vr,flatscreen} {test:ogre_armed}
+Flat-screen or VR: Armed ogres stand their ground: with a gun they stay clearly nearer than grunts and back off less; death knights a little less so, knights and death guards slightly. {tags:enemies,vr,flatscreen} {test:ogre_armed}
+Flat-screen or VR: An armed ogre's chainsaw or drill stroke that catches you hurts about as much as the original ogre's attack. Parry it or step out of its way and you take little or nothing. {tags:enemies} {test:ogre_armed}
 
-Flat-screen or VR: Play three or four Survival Arena waves: the pacing feels right, no hitch as a wave starts, and no grunt stands frozen. {tags:flatscreen,vr,arena,enemies} {test:arena_run}
-Flat-screen or VR: Shoot the front monster of one pair in the body, then reset the test for another go: he reels, and as his legs give way he may catch hold of the one behind him for a moment; often, not every time. {tags:flatscreen,vr,enemies,physics} {test:raggrab_dying}
+## Armed ogres: knocking them down
+
+Flat-screen or VR: Kick and shove the armed ogre from the front: often it is only pushed back, now and then it staggers and keeps its feet, seldom it goes down. Hurt or already staggering it goes down more easily. {tags:enemies,flatscreen,vr} {test:ogre_armed}
+Flat-screen or VR: Shove the calm armed ogre from behind: it goes down much more often than from the front, but not every time. {tags:enemies,flatscreen,vr} {test:ogre_armed_calm}
+
+## Armed ogres: what they carry
+
+Flat-screen or VR: Shoot the floor with the Toolgun: an armed ogre appears, its chainsaw in one hand and a grenade launcher in the other, as the preview showed. {tags:flatscreen,vr,tools,enemies} {test:ogre_armed_toolgun}
+Flat-screen or VR: With Armed Ogres on, most ogres of a map still hold a chainsaw and a grenade launcher, but a few come with a drill or another gun instead, more of them on higher skills. A new game deals them out differently; loading a save or restarting the map does not. {tags:flatscreen,vr,enemies} {test:ogre_loadouts}
+Flat-screen: Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules opens a window with a tab for each armed enemy. On the Ogre tab, change a rule and watch its sentence and the odds per skill follow; Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
+Flat-screen or VR: An armed ogre's backpack and its flamethrower's fuel tank sit on its back, and have their own fit rows at Combat > Worn Backpacks > Ogres. {tags:enemies} {test:ogre_packs}
+Flat-screen or VR: With Armed Ogres on, fight Arcane Dimensions' special ogres: the hammer ogre swings its hammer, the mace ogre its mace, the cleaver ogre an axe, and you can take each weapon from them. {tags:flatscreen,vr,enemies,mods} {test:ogre_special}
+Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
 
 [4. Destruction, props and liquids]
 
-Flat-screen or VR: Break the lower of two stacked crates, then a barrel with a crate on it: the upper crate falls at once. {tags:flatscreen,vr,physics} {test:stacked_props}
 Flat-screen or VR: Pour lava with the Toolgun high on a wall: the falling stream throws glowing blobs and embers. {tags:flatscreen,vr,graphics,tools} {test:toolgun_lava}
 
-[5. Sound]
+[5. Graphics and recording]
 
-Flat-screen or VR: Fire the burst rifle, and let a grunt fire its own at you: both sound like a full, close rifle shot, with the room's echo after it. {tags:flatscreen,vr,audio,weapons,enemies} {test:burst_rifle_sound}
-Flat-screen or VR: Trade shots with a grunt a few metres off, with the shotgun and the super shotgun: your shots are clearly louder than its, full and punchy. {tags:vr,audio,weapons,enemies,flatscreen} {test:gun_loudness}
-Flat-screen or VR: Kick the brick wall, the metal wall and the wooden crates: each kick is one short solid blow, with a knock of metal or wood, and no slap or ricochet. {tags:vr,flatscreen,audio} {test:kick_walls}
-Flat-screen or VR: In Advanced Settings > Debug > Sound Mixer pull Guns down to -12 dB, close the menu and fire: your shots and their echo are clearly quieter, the grunt's are as loud as they were. Reset All puts everything back. {tags:flatscreen,vr,audio,weapons,tools} {test:sound_mixer}
-Flat-screen or VR: In Advanced Settings > Debug > Sound Mixer press S on Monsters: you hear only the monsters' voices, no guns, doors or hums. Press S again, then M on Ambient: the map's hums go silent. {tags:flatscreen,vr,audio,enemies,tools} {test:sound_mixer}
-
-[6. Graphics and recording]
-
-Flat-screen: Switch Options > Display and Graphics > Frame Generation from 2x to Off and back a few times, closing the menu and turning after each: 2x is as smooth and as quick to answer as it was the first time. {tags:flatscreen,graphics,menus} {test:dlssfg_menu}
-Flat-screen: With DLSS Frame Generation on, look at the HUD and the crosshair as you turn: both are steady and sharp, in HDR too. {tags:flatscreen,graphics} {test:dlssfg}
-Flat-screen or VR: In Advanced Settings > Graphics > Relighting press Relight This Map: the bar moves evenly to its end, and the light looks right. Open the page again, set Maps to This Map and press Relight These Maps: the map is skipped. {tags:flatscreen,vr,graphics,menus} {test:relight_map}
 Flat-screen: Turn on Advanced Settings > Body and Display > Recording (Window View) > Log Highlights: the window flashes white once with a beep. Kill the grunt and press Y (Mark This Moment): nothing shows on the picture. Turn the log off: the newest file in quakevr/highlights has a "mark" row. {tags:flatscreen,recording,menus} {test:flat_trailer_tools}
 
-[7. Splitscreen and bots]
-Flat-screen: Fall in the co-op arena. Attack switches teammates and Jump toggles free flight. {tags:flatscreen,arena,multiplayer} {test:arena_fallen_flat}
-
-## Splitscreen
-
-Flat-screen: In splitscreen in the hub, fire at a menu panel as player 2: a short line in player 2's part of the screen says which button opens player 2's own settings. It is easy to read, and does not come back at every shot. {tags:flatscreen,splitscreen,menus} {test:split_hub_panel}
+[6. Splitscreen and bots]
 
 ## Bots
 
-Flat-screen or VR: Shoot the gun in your bot teammate's hand until it falls: the hand stays empty until the bot picks up a weapon. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_coop_disarm}
-Flat-screen or VR: Watch the bot fire a gun in each hand: each muzzle flash goes out at once, and each gun comes back to rest between shots. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_dual}
 Flat-screen or VR: Kill the bot with the axe. In split-screen, check that player two stays unharmed. Cut an arm or a leg off the body and look for a bloody stump. Check that the limb stays off the old body after the bot respawns. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_limb}
-Flat-screen or VR: In team deathmatch, change your colour in Multiplayer > Setup > Colour: your clothes, your marker and your wrist screen or crosshair take the new team's colour at once. {tags:flatscreen,vr,multiplayer,graphics} {test:mp_tdm_clothes}
-Flat-screen or VR: Look at the bot lying on the floor: its gun points out in front of it, not into the floor or its own body. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_laydown}
 Flat-screen or VR: Take the red armour, die, then put on the green armour after you come back: your old body still wears the red plates. {tags:flatscreen,vr,multiplayer,body} {test:mp_dm_corpse_plates}
 Flat-screen or VR: Fight the axe bot with a sword on Easy: it feels like a beginner, slow to strike and leaving you openings. {tags:flatscreen,vr,multiplayer,weapons} {test:mp_dm_axe_easy}
 Flat-screen or VR: Let the bot see you, go through the door and round the corner: it comes after you through the door. {tags:flatscreen,vr,multiplayer} {test:mp_dm_door}
 Flat-screen or VR: Ride the lift up and leave your bot teammate below: it waits clear of the shaft, and gets on when the lift is down again. {tags:flatscreen,vr,multiplayer,physics} {test:mp_coop_shaft}
-Flat-screen or VR: With Dwell installed, play deathmatch on Dwell's start map: you and the bots start apart, on clear floor, not in a wall or in each other. {tags:flatscreen,vr,multiplayer,mods,dwell} {test:mp_dm_dwell}
 
-[8. Online: host a game, press Test, then join]
+[7. Online: host a game, press Test, then join]
 
 ## The hub's Next Run panel
 
@@ -133,7 +129,8 @@ Flat-screen or VR: In a friend's co-op game, set Headshot Sound to 0 in your own
 Flat-screen or VR: As a guest with the Toolgun out, look at the host's permanent crate and ladder: each has a gold label. Move the crate with the physgun: its label goes with it. {tags:flatscreen,vr,multiplayer,tools,physics} {test:mp_net_toolgun}
 Flat-screen or VR: As a guest with the Toolgun out, preview a grunt with two different weapons, then spawn it: both hands hold what the preview showed. {tags:flatscreen,vr,multiplayer,tools,enemies} {test:mp_net_toolgun}
 
-[9. Rig Studio and Texture Tweaks]
+[8. Rig Studio and Texture Tweaks]
+
 Flat-screen: In the Rig Studio, pick Saw Swing under Pose and press Play: the armed ogre swings its saw. Drag a hand and the swing changes; Ctrl+Z puts it back. {tags:flatscreen,tools,enemies} {test:ogre_armed_studio}
 
 ## Weapon classes and grips
@@ -152,7 +149,7 @@ Flat-screen: In the Rig Studio's Problems, after Scan This Humanoid, press Go on
 
 Flat-screen: In the Texture Tweaks window that opens on a computer's picture, press First Guess (greyed out: Remove All first), close the window with Escape and shoot the computer in front of you: its small screen cracks and goes dark, all of it at once. {tags:flatscreen,tools,graphics} {test:screens_texstudio}
 
-[10. PC installation]
+[9. PC installation]
 
 Flat-screen: Update an older installation with Setup: the desktop and the Start menu have the shortcuts you chose, with no doubles or old names. The desktop's two have a small headset and a small monitor on their icons, like the two buttons on Setup's Play page. {tags:flatscreen,installer} {test:hub_start}
 Flat-screen: Install or update with Setup, then start the game for the first time: the hub's arch already shows the chosen campaign's place. {tags:flatscreen,installer,graphics} {test:hub_arch}
@@ -167,35 +164,15 @@ Flat-screen: In that throwaway install press Restore Backup in Setup, tick Saved
 
 # Session: VR
 
-[11. Hub and tutorial, in the headset]
+[10. Hub and tutorial, in the headset]
 
 VR: Step into the arch once it shows its campaign's place, your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and turns into the map without a jump. Nothing moves or zooms. {tags:vr,graphics} {test:hub_arch}
-VR: Push your hand through a pine's low bough: it gives way and swings back. {tags:vr,graphics,physics} {test:hub_pine}
-VR: In the hub's settings hut, read the Body and Immersion panel: every row, the three Force Grab ones too, is easy to read. {tags:vr,menus} {test:vrstart_panel_body}
-VR: In the tutorial's lesson 8, at the bench under the HOLSTERS board, a floating green screen about chaining a gun to its holster comes after the shotgun's and the shells': do what it says. {tags:vr,menus,body} {test:tutorial_holsters}
-VR: In the tutorial's lesson 7, while you fight the enemy from the alcove, a floating green screen about grabbing limbs and the neck snap comes up: try it. {tags:vr,menus,enemies} {test:tutorial_limbs}
 
-[12. Combat and movement, in the headset]
-VR: Grip a zombie limb and yank it off. Your fingers close around the limb and your wrist stays attached. {tags:vr,enemies} {test:limbrip_zombie}
-VR: With Berserk, grab a grunt with both hands and pull apart. Each hand stays on the piece it holds. {tags:vr,enemies} {test:limbrip_grunt}
-VR: Fall in the co-op arena. Your view stays upright and the stick lets you fly until the wave ends. {tags:vr,arena,multiplayer} {test:arena_fallen_vr}
+[11. Combat and movement, in the headset]
 
-VR: Rocket jump past an ogre with the sword's edge out: your speed makes it cut. {tags:vr,enemies,weapons,physics} {test:sword_rocketjump}
-VR: Walk, run and snap-turn into a grunt with the sword out: it may stick, but it never takes a limb off. {tags:vr,enemies,weapons,physics} {test:sword_walk}
-VR: Aim the teleport arc into a teleporter whose frame is blasted away: you come out where it leads. {tags:vr,physics} {test:telecarve_arc}
-VR: Walk down into a blasted hole and straight out again: your view rises smoothly, as on stairs, with no shaking. {tags:vr,physics} {test:crater_grip}
+VR: Sweep a long gun or a plank fast through the armed ogre's shins: about two good sweeps in five put it on its back. {tags:enemies,vr,quest} {test:ogre_armed}
 
-[13. Force grab and holsters]
-
-VR: With Force Grab Button on Grip, point an empty hand at a far rock, squeeze the grip and flick your hand up: it flies to you. Keep the grip squeezed, or squeeze again as it arrives: you catch it. {tags:vr,physics} {test:fg_grip}
-VR: With Force Grab Button on Grip, squeeze at a holster, a ledge, a thing in reach or your flashlight: that is gripped, and nothing far away comes flying. {tags:vr,physics,body} {test:fg_grip_near}
-VR: With Force Grab Button on Grip, close your fist pointing at a far rock, draw it straight back and punch: the rock stays. {tags:vr,physics} {test:fg_grip}
-VR: At the tutorial's Force Grab panel set Force Grab Aim to Palm: only what your open palm faces lights up. Set it to Finger: only what your fingers point at lights up. Each works at once. {tags:vr,physics,menus} {test:tutorial_forcegrab}
-VR: At the tutorial's Force Grab panel set Force Grab Leniency to 0.50 and point round the tables: only near things you aim at closely light up. At 2.00, far things and ones well off your aim light up too. {tags:vr,physics,menus} {test:tutorial_forcegrab}
-VR: In the tutorial's settings room, throw away one of the rocks from the Force Grab tables: a few seconds later another lies in its place. {tags:vr,physics} {test:tutorial_forcegrab}
-VR: In Holster Setup, move the lighter (it sits opposite the flashlight) and press Done: it stays where you put it, and your hand finds it there. {tags:vr,menus,body} {test:holster_setup}
-
-[14. Bots and the wrist display]
+[12. Bots and the wrist display]
 
 VR: Open the menu beside the co-op bot and point with each hand: the laser starts at your fingertip. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
 VR: Watch your co-op teammate's name, distance and marker as they move, and the arrow at the edge when they leave your view: all readable without being in the way. {tags:vr,menus,multiplayer} {test:mp_coop_bot}
@@ -207,7 +184,7 @@ VR: Let the axe bot hit your gun while you hold it with one hand, then with two:
 VR: Stand behind a teammate and wind up an overhead blow at the armed grunt: it guards against you. {tags:vr,multiplayer,enemies} {test:mp_coop_agrunt}
 VR: With OBS running and the Spectator Camera off, enter a level and look at your wrist gadget: a tip suggests the Spectator Camera, once a session. {tags:vr,recording,menus} {test:obs_spectator_tip}
 
-[15. Headset and desktop on one PC]
+[13. Headset and desktop on one PC]
 
 VR: In Multiplayer > VR and Flatscreen pick a skill, open Desk Player Audio and go back: the skill is still picked. Start the game: the second player joins on the desktop without the console. {tags:vr,menus,splitscreen} {test:split_menu_vr}
 VR: Walk, turn, jump and crouch while a friend plays at the desk: neither moves the other's view, and the headset stays smooth. {tags:vr,splitscreen,body} {test:mp_coop_flatseat}
@@ -215,7 +192,7 @@ VR: Take damage in each seat in turn: only the one who is hurt flinches or feels
 VR: Have the desk player walk away and shoot: you hear them more quietly than yourself, and no sound twice. Set Options > HUD, Haptics and Sound > Desk Player Volume to 0: their sounds go and yours stay. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat_sound}
 VR: Set Options > HUD, Haptics and Sound > Desk Player Audio Output to other speakers: the desk player's sounds come from there and leave your headset. {tags:vr,splitscreen,audio,menus} {test:mp_coop_flatseat_sound}
 
-[16. Online, in the headset: host, Test, then join]
+[14. Online, in the headset: host, Test, then join]
 
 ## Joining and bodies
 
@@ -241,7 +218,7 @@ VR: Open the heavy revolver, leave it on the floor and load it there: you and yo
 VR: Drop the flamethrower and cut its hose with your sword near the hose's lowest point: you and your friend both see the cut where the blade met it. {tags:vr,multiplayer,physics,ad} {test:mp_net_hose}
 VR: Give your friend a lit torch and hold your free hand near its flame: the burn warning shows on the hand that is near it. {tags:vr,multiplayer,physics} {test:mp_net_torch}
 
-[17. Quest standalone and Steam Frame]
+[15. Quest standalone and Steam Frame]
 
 ## Performance and sound
 
@@ -288,7 +265,7 @@ VR: Copy Dwell, Quoth and Doom over with Setup: each arrives, or an error names 
 
 VR: On a Steam Frame, press A, B, D-pad down, D-pad up and the menu button: each does what Controller Bindings shows for it. {tags:vr,menus} {test:steamframe_buttons}
 
-[18. Pose Studio and the wave editor]
+[16. Pose Studio and the wave editor]
 
 VR: Press Page and touch Grips, then Keys, then Snapshots: each opens at once and every row is readable. {tags:vr,tools,menus} {test:posestudio_pages}
 VR: Change two different values with [-] and [+], then press B or Y twice: each press undoes one of them. {tags:vr,tools} {test:posestudio_grips}
