@@ -111,6 +111,7 @@ constexpr presetcore::Row presetRows[] = {
     {&vr_heat_haze_half,              {"1",     "1",     "1",     D,    D}}, // full size from High (his notes 2026-10-26)
     // Grass (vr_grass.cpp): off in Quake's look and Low, on from Medium up
     {&vr_grass,                       {"0",     "0",     D,       D,    D}},
+    {&vr_grass_distance,              {D,       "1200",  "1600",  D,    "3600"}}, // (thinned out with distance)
 };
 // clang-format on
 

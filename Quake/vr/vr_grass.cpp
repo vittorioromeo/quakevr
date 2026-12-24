@@ -142,6 +142,12 @@ constexpr int MIN_SEGMENTS = 2;
 // Your body's half width (units round your origin: a player's hull, 16 each way): your feet's spread and size.
 constexpr float PLAYER_FOOTPRINT = 16.f;
 
+// How far the grass is drawn (Grass Distance).
+[[nodiscard]] float drawDistance()
+{
+    return za::clamp(vr_grass_distance.value, 250.f, 3600.f);
+}
+
 // vr_grass_probe's GPU counters: vertex shader runs, triangles, fragment shader runs (GL 4.6 /
 // ARB_pipeline_statistics_query), samples kept. OpenGL ES has none of the first three and only "any samples
 // passed" (0 or 1).
@@ -158,7 +164,8 @@ struct GrassInstance
     glm::vec4 posHeight{0.f}; // xyz: root world pos, w: base blade height
     glm::vec4 normYaw{0.f};   // xyz: outward floor normal, w: yaw (radians; its forward splays out of the tuft)
     glm::vec4 lightWidth{0.f}; // rgb: the floor's lightmap, its styles at 1, a: +half width (land) or -half width (underwater)
-    glm::vec4 floorSeed{0.f}; // rgb: the floor texel's colour under its tuft, a: the blade's random seed [0, 1)
+    glm::vec4 floorSeed{
+        0.f}; // rgb: the floor texel's colour under its tuft, a: the blade's random seed [0, 1), its rank in it (seedWithRank)
     // grassshade: the floor sample's light styles, each style * 256 + its share of the light (0-255; all 0: no
     // styles, the light as it is). The shader scales lightWidth.rgb by the styles' current values (GrassLightStyles).
     za::U16 lightStyles[4]{};
@@ -170,13 +177,81 @@ static_assert(sizeof(cut::Blade) == sizeof(GrassInstance) &&
               "a clipping is laid out as a blade");
 
 // A chunk grown and kept while the view is near it (grassstream): its blades in their own buffer.
+// Far grass (grassfar): each blade has a rank (0..1): past vr_grass_thin_start only the ranks under a share that falls
+// with the distance stand, each blade shrinking into the ground at a distance of its own (GrassSize in the shaders),
+// and a chunk's buffer holds its blades in rank order: a far chunk draws its first ones only (thinning::count). A
+// tuft's ranks are spread evenly, so every tuft thins before any is gone.
+namespace thinning
+{
+constexpr za::U32 STEPS      = 64;     // a chunk's counts: how many blades have a rank under i / STEPS
+constexpr float   FADE_START = 0.8f;   // the last blades end over the reach's last fifth
+constexpr float   PACK       = 1024.f; // (the shader's fract(seed * 1024))
+
+// A blade's seed [0, 1) with its rank [0, 1) in its low part (no attribute of its own).
+[[nodiscard]] float seedWithRank(const float seed, const float rank)
+{
+    return (za::floor(seed * PACK) + za::clamp(rank, 0.f, 0.998f)) / PACK;
+}
+
+[[nodiscard]] float rankOf(const GrassInstance& b)
+{
+    const float r = b.floorSeed.a * PACK;
+    return r - za::floor(r);
+}
+
+// The rank of blade `k` of a tuft's `blades` (`turn`: the tuft's own random share): every other blade first, so the
+// ones left still fan out all round.
+[[nodiscard]] float tuftRank(const int k, const int blades, const float turn)
+{
+    const int at = (k & 1) != 0 ? (blades + 1) / 2 + k / 2 : k / 2;
+    return (static_cast<float>(at) + turn) / static_cast<float>(blades);
+}
+
+// Where the thinning starts and its power (vr_grass_thin_power 0: never, a start past any grass).
+[[nodiscard]] float power()
+{
+    return vr_grass_thin_power.value > 0.f ? za::min(vr_grass_thin_power.value, 8.f) : 1.f;
+}
+
+[[nodiscard]] float start()
+{
+    return vr_grass_thin_power.value > 0.f ? za::max(vr_grass_thin_start.value, 1.f) : 1e6f;
+}
+
+// The share of the blades standing `dist` from the eye (1 and over: all of them; the shaders' GrassSize).
+[[nodiscard]] float share(const float dist)
+{
+    return za::pow(start() / za::max(dist, 1.f), power());
+}
+
+// A blade's size `dist` from the eye (0: not there, 1 whole): the shaders' GrassSize (GRASS_THIN_GLSL, gl_shaders.h).
+[[nodiscard]] float size(const GrassInstance& b, const float dist)
+{
+    const auto  smooth = [](const float x) { return x * x * (3.f - 2.f * x); };
+    const float reach  = drawDistance();
+    const float fade   = reach * FADE_START;
+    const float turn   = b.floorSeed.a * 37.31f;
+    const float end    = fade + (reach - fade) * (0.4f + 0.6f * (turn - za::floor(turn)));
+    const float out    = za::clamp((dist - (end - 0.4f * (reach - fade))) / (0.4f * (reach - fade)), 0.f, 1.f);
+    const float up     = za::clamp((share(dist) / za::max(rankOf(b), 0.0001f) - 1.f) / 0.35f, 0.f, 1.f);
+    return smooth(up) * (1.f - smooth(out));
+}
+
+// How much wider the blades standing at `dist` are.
+[[nodiscard]] float wide(const float dist)
+{
+    return za::clamp(1.175f / za::max(share(dist), 0.001f), 1.f, za::clamp(vr_grass_thin_wide.value, 1.f, 16.f));
+}
+} // namespace thinning
+
 struct GrassChunk
 {
     glm::vec3 mins{0.f};
     glm::vec3 maxs{0.f};
     za::U32   count{0};
-    GLuint    vbo{0}; // (none: no blades grew on it)
-    za::I32   cx{0};  // its key
+    GLuint    vbo{0};                        // (none: no blades grew on it)
+    za::U32   ranked[thinning::STEPS + 1]{}; // its first blades with a rank under i / STEPS (grassfar)
+    za::I32   cx{0};                         // its key
     za::I32   cy{0};
 };
 
@@ -204,6 +279,7 @@ struct alignas(16) GrassUbo
     glm::vec4 params3{0.f}; // x: gust speed, y: texel size, z: most bend (radians), w: 0
     glm::vec4 look0{0.f};   // x: desaturation, y: brightness, z: tip brightness, w: root brightness
     glm::vec4 look1{0.f};   // x: floor colour mix, y: mottling, z: dark specks, w: contact shading (grassshade)
+    glm::vec4 thin{0.f}; // the far grass: x: thins past this, y: how fast (a power), z: blades at most this wide, w: 0
     glm::vec4 params4{0.f}; // x: crushed blade's angle (radians, 0 off), y: the bend's share at the root, zw: 0
     glm::vec4 map0{0.f};    // the bend map (vr_grassbend.cpp): x: texel size, y: texels across, zw: its centre cell
     glm::vec4 map1{0.f};    // x, y: its bends fade out between these distances from its centre, z: spring, w: shown
@@ -292,6 +368,13 @@ struct TextureKind
     GroutMask        mask{};
 };
 
+// A chunk drawn in a view (its state.chunks index) and how many of its blades (grassfar: a far one's first).
+struct DrawnChunk
+{
+    za::U32 chunk{0};
+    za::U32 blades{0};
+};
+
 struct GrassView
 {
     GrassUbo ubo{};
@@ -357,15 +440,15 @@ struct GrassState
     int slotRefills{0};        // ... filled again for a later view (vr_grass_info)
     int slotRefillsChanged{0}; // ... and found other lights or tiles than the frame's first view's
     seat::PerSeat<GrassView, seat::Lifetime::Managed, seat::Replication::Local> views;
-    int                 lastSplats{0}; // the bend map's shapes splatted the last frame
-    int                 lastActiveImpulses{0};
-    double              lastBendNow{-1.0};
-    glm::vec3           lastBendCam{0.f};
-    int                 lastDrawnChunks{0};
-    za::U32             lastDrawnInstances{0};
-    za::Vector<za::U32> drawnChunkList; // (scratch: this view's chunks drawn, state.chunks indices: drawContact's)
-    double              lastDrawMs{0.0};
-    bool                commandsRegistered{false};
+    int                    lastSplats{0}; // the bend map's shapes splatted the last frame
+    int                    lastActiveImpulses{0};
+    double                 lastBendNow{-1.0};
+    glm::vec3              lastBendCam{0.f};
+    int                    lastDrawnChunks{0};
+    za::U32                lastDrawnInstances{0};
+    za::Vector<DrawnChunk> drawnChunkList; // (scratch: this view's chunks drawn: drawContact's)
+    double                 lastDrawMs{0.0};
+    bool                   commandsRegistered{false};
 
     // vr_grass_probe / vr_grass_test: the next draws counted on the GPU (vertex shader runs, triangles, fragments,
     // samples kept): proof the blades reach the eye image, not only that a draw was issued.
@@ -909,6 +992,7 @@ struct GrowScratch
 {
     za::Vector<BuiltBlade>    blades;
     za::Vector<GrassInstance> packed;
+    za::Vector<za::U32>       order; // (keepChunk: a chunk's blades by rank)
     za::Vector<WantedChunk>   wanted;
     za::U32                   landCells{0}; // grid cells on turf faces grown (growWhole's: the density's proof)
     // the chunks grown on the job pool (growChunksInPieces): their keys, each one's blades and its time
@@ -1422,7 +1506,7 @@ void growGrout(const qmodel_t*         m,
                 inst.posHeight  = glm::vec4{root - n * 0.35f, weedBladeH};
                 inst.normYaw    = glm::vec4{n, weedYaw};
                 inst.lightWidth = glm::vec4{lm, halfW * (0.75f + 0.5f * hashFloat(sk + 5u))};
-                inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 6u)};
+                inst.floorSeed  = glm::vec4{floorRgb, thinning::seedWithRank(hashFloat(sk + 6u), hashFloat(sk + 7u))};
                 for (int i = 0; i < 4; ++i)
                 {
                     inst.lightStyles[i] = lmStyles[i];
@@ -1674,7 +1758,9 @@ void growTufts(const qmodel_t*         model,
                 inst.posHeight  = glm::vec4{root - n * 0.35f, h};
                 inst.normYaw    = glm::vec4{n, yaw};
                 inst.lightWidth = glm::vec4{lm, isWater ? -w : w};
-                inst.floorSeed  = glm::vec4{floorRgb, hashFloat(sk + 5u)};
+                inst.floorSeed  = glm::vec4{floorRgb,
+                                            thinning::seedWithRank(hashFloat(sk + 5u),
+                                                                   thinning::tuftRank(k, blades, hashFloat(s0 + 12u)))};
                 for (int i = 0; i < 4; ++i)
                 {
                     inst.lightStyles[i] = lmStyles[i];
@@ -1851,21 +1937,23 @@ void indexFaces(const qmodel_t* model, double& landArea)
     return b;
 }
 
-// A chunk's blades' hash (FNV-1a over their instance bytes): grown alone or in the whole map, the same (T: BuiltBlade,
-// or the GrassInstance a kept chunk holds of each).
+// A chunk's blades' hash (FNV-1a over each one's instance bytes, summed: a kept chunk holds them in rank order): grown
+// alone or in the whole map, the same (T: BuiltBlade, or the GrassInstance a kept chunk holds of each).
 template <typename T>
 [[nodiscard]] za::U64 bladesHash(const za::Vector<T>& list)
 {
-    za::U64 h = 1469598103934665603ull;
+    za::U64 sum = 0;
     for (const T& b : list)
     {
+        za::U64     h     = 1469598103934665603ull;
         const auto* bytes = reinterpret_cast<const unsigned char*>(&instanceOf(b));
         for (za::SizeT i = 0; i < sizeof(GrassInstance); ++i)
         {
             h = (h ^ bytes[i]) * 1099511628211ull;
         }
+        sum += h;
     }
-    return h;
+    return sum;
 }
 
 // A chunk's bounds and count from its blades.
@@ -2007,6 +2095,37 @@ void packShown(const ChunkBlades& blades, za::Vector<GrassInstance>& shown)
     }
 }
 
+// Which of thinning::STEPS steps of rank a blade is in.
+[[nodiscard]] za::U32 rankStep(const GrassInstance& b)
+{
+    return za::min(static_cast<za::U32>(thinning::rankOf(b) * static_cast<float>(thinning::STEPS)), thinning::STEPS - 1);
+}
+
+// A chunk's counts by rank, from the blades in its buffer.
+template <typename T>
+void countRanks(GrassChunk& c, const za::Vector<T>& shown)
+{
+    for (za::U32& n : c.ranked)
+    {
+        n = 0;
+    }
+    for (const T& b : shown)
+    {
+        ++c.ranked[rankStep(instanceOf(b)) + 1];
+    }
+    for (za::U32 i = 1; i <= thinning::STEPS; ++i)
+    {
+        c.ranked[i] += c.ranked[i - 1];
+    }
+}
+
+// How many of a chunk's blades can stand `dist` from the eye: its first ones.
+[[nodiscard]] za::U32 standing(const GrassChunk& c, const float dist)
+{
+    const float share = thinning::share(dist);
+    return share >= 1.f ? c.count : c.ranked[static_cast<za::U32>(share * static_cast<float>(thinning::STEPS)) + 1];
+}
+
 // A buffer's name for a chunk (made ahead, SPARE_BUFFERS at a time: spareBuffers).
 [[nodiscard]] GLuint takeBuffer()
 {
@@ -2058,8 +2177,18 @@ void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const 
         kept.roots.reserve(cutBuckets + masked);
         kept.roots.resize(cutBuckets, CutLink{});
     }
-    for (const BuiltBlade& b : blades)
+    // grassfar: in rank order (counted by step first: each step's first place, then each blade to its own)
+    countRanks(c, blades);
+    za::U32 place[thinning::STEPS];
+    ZA_MEMCPY(place, c.ranked, sizeof(place));
+    growScratch.order.resize(blades.size());
+    for (za::SizeT i = 0; i < blades.size(); ++i)
     {
+        growScratch.order[place[rankStep(blades[i].inst)]++] = static_cast<za::U32>(i);
+    }
+    for (const za::U32 i : growScratch.order)
+    {
+        const BuiltBlade& b = blades[i];
         if (b.masked)
         {
             const auto& p      = b.inst.posHeight;
@@ -2081,6 +2210,7 @@ void keepChunk(const ChunkKey& key, const za::Vector<BuiltBlade>& blades, const 
         packShown(kept, growScratch.packed);
         shown   = &growScratch.packed;
         c.count = static_cast<za::U32>(shown->size());
+        countRanks(c, *shown);
     }
     if (c.count > 0)
     {
@@ -2352,6 +2482,7 @@ void carveRefresh()
         state.liveBlades += static_cast<za::U32>(shown.size());
         state.liveBlades -= c.count;
         c.count = static_cast<za::U32>(shown.size());
+        countRanks(c, shown);
         if (shown.empty())
         {
             if (c.vbo)
@@ -2389,7 +2520,7 @@ void streamChunks(const SeatCtx& ctx, const bool all)
     const auto*      model   = ctx.client().worldmodel;
     const auto&      view    = ctx.eye();
     const double     t0      = Sys_DoubleTime();
-    const float      maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    const float      maxDist = drawDistance();
     const float      loadR   = maxDist + STREAM_MARGIN;
     const float      freeR   = loadR + CHUNK_SIZE;
     const OtherViews others{ctx};
@@ -2872,7 +3003,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
         dt = 0.f;
     }
     const glm::vec3 camPos   = ctx.eye(); // (a gate's view drawn first: its camera's, seatviews)
-    const float     maxDist  = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    const float     maxDist  = drawDistance();
     const int       quality  = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       segments = quality + MIN_SEGMENTS; // 2 (Low), 3 (Medium), 4 (High)
     const bool      interact = (vr_grass_interact.value != 0.f);
@@ -2882,27 +3013,28 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
 
     GrassUbo& ubo = state.views.get(ctx).ubo;
     ubo.params0   = glm::vec4{static_cast<float>(now), windStr, maxDist, hScale};
-    ubo.params1   = glm::vec4{maxDist * 0.80f, static_cast<float>(segments), burnmap::cutSpan(), 0.f};
-    ubo.params2   = glm::vec4{0.f,
-                              interact ? 1.f : 0.f,
-                              za::clamp(vr_grass_bend.value, 0.f, 8.f),
-                              za::clamp(vr_grass_lean.value, 0.f, 5.f)};
-    ubo.params3   = glm::vec4{za::clamp(vr_grass_gust.value, 0.f, 10.f),
-                              za::clamp(vr_grass_texel.value, 0.f, 8.f),
-                              za::clamp(vr_grass_bend_max.value, 0.f, 180.f) * (3.14159265f / 180.f),
-                              weather::windCode()};
-    ubo.look0     = glm::vec4{za::clamp(vr_grass_desat.value, 0.f, 1.f),
-                              za::clamp(vr_grass_bright.value, 0.f, 5.f),
-                              za::clamp(vr_grass_tip.value, 0.f, 4.f),
-                              za::clamp(vr_grass_root.value, 0.f, 3.f)};
-    ubo.look1     = glm::vec4{za::clamp(vr_grass_floor_mix.value, 0.f, 1.f),
-                              za::clamp(vr_grass_mottle.value, 0.f, 1.f),
-                              za::clamp(vr_grass_speckle.value, 0.f, 1.f),
-                              za::clamp(vr_grass_contact.value, 0.f, 1.f)}; // (grassshade: contact shading)
-    ubo.params4   = glm::vec4{za::clamp(vr_grass_crush.value, 0.f, 88.f) * (3.14159265f / 180.f),
-                              za::clamp(vr_grass_bend_root.value, 0.f, 1.f),
-                              burnfx::fireGlow(), // (drillburn s3: the fire's glow on burning blades)
-                              0.f};
+    ubo.params1   = glm::vec4{maxDist * thinning::FADE_START, static_cast<float>(segments), burnmap::cutSpan(), 0.f};
+    ubo.thin    = glm::vec4{thinning::start(), thinning::power(), za::clamp(vr_grass_thin_wide.value, 1.f, 16.f), 0.f};
+    ubo.params2 = glm::vec4{0.f,
+                            interact ? 1.f : 0.f,
+                            za::clamp(vr_grass_bend.value, 0.f, 8.f),
+                            za::clamp(vr_grass_lean.value, 0.f, 5.f)};
+    ubo.params3 = glm::vec4{za::clamp(vr_grass_gust.value, 0.f, 10.f),
+                            za::clamp(vr_grass_texel.value, 0.f, 8.f),
+                            za::clamp(vr_grass_bend_max.value, 0.f, 180.f) * (3.14159265f / 180.f),
+                            weather::windCode()};
+    ubo.look0   = glm::vec4{za::clamp(vr_grass_desat.value, 0.f, 1.f),
+                            za::clamp(vr_grass_bright.value, 0.f, 5.f),
+                            za::clamp(vr_grass_tip.value, 0.f, 4.f),
+                            za::clamp(vr_grass_root.value, 0.f, 3.f)};
+    ubo.look1   = glm::vec4{za::clamp(vr_grass_floor_mix.value, 0.f, 1.f),
+                            za::clamp(vr_grass_mottle.value, 0.f, 1.f),
+                            za::clamp(vr_grass_speckle.value, 0.f, 1.f),
+                            za::clamp(vr_grass_contact.value, 0.f, 1.f)}; // (grassshade: contact shading)
+    ubo.params4 = glm::vec4{za::clamp(vr_grass_crush.value, 0.f, 88.f) * (3.14159265f / 180.f),
+                            za::clamp(vr_grass_bend_root.value, 0.f, 1.f),
+                            burnfx::fireGlow(), // (drillburn s3: the fire's glow on burning blades)
+                            0.f};
 
     // The bend map (grassv2): every bender splatted as shapes, what they leave springing back by its own age (no slots:
     // every one near grass in the map's window counts, out to its edge).
@@ -3180,7 +3312,7 @@ void updateFrameUbo(const SeatCtx& ctx, const bool first)
 void fillDlights(GrassUbo& ubo)
 {
     const glm::vec3 camPos  = portals::cameraOrigin();
-    const float     maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    const float     maxDist = drawDistance();
     // The lights that reach the live grass, in their slots' order; past GRASS_MAX_DLIGHTS of them the one that starts
     // farthest from the camera gives its place up (`gap`: from the camera to its sphere).
     int   slots[GRASS_MAX_DLIGHTS];
@@ -6334,7 +6466,7 @@ void streamTestFrame()
                 t.mostFrameMs = za::max(t.mostFrameMs, (now - t.lastT) * 1000.0);
                 // (the view a frame behind the step: what the grass streamed round)
                 const glm::vec3 view{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-                const float     reach   = za::clamp(vr_grass_distance.value, 250.f, 2400.f) - 64.f;
+                const float     reach   = drawDistance() - 64.f;
                 const int       missing = missingChunks(view, reach);
                 t.missingFrames += missing > 0 ? 1 : 0;
                 t.mostMissing = za::max(t.mostMissing, missing);
@@ -6358,7 +6490,7 @@ void streamTestFrame()
                 break;
             }
             const StreamStats& s       = state.stream;
-            const float        maxDist = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+            const float        maxDist = drawDistance();
             const float        span    = (maxDist + STREAM_MARGIN + CHUNK_SIZE) / CHUNK_SIZE;
             const int          bound   = static_cast<int>((2.f * span + 2.f) * (2.f * span + 2.f));
             streamCheck(t.missingFrames == 0,
@@ -6412,6 +6544,115 @@ void streamTestFrame()
         case StreamStep::Off:
             break;
     }
+}
+
+constexpr const char* FAR_TEST = "vr_grass_far_test";
+
+// vr_grass_far_test (grassfar): on the map you are on, the grass kept round you (grown whole), without a picture: no
+// blade that stands is left out of its chunk's draw, near grass is whole, far grass covers its ground nearly as the
+// near does, and on a walk of 600 units the grass past 600 units neither jumps nor any blade of it pops in.
+void farTest(const SeatCtx& ctx, testkit::Tally& tally)
+{
+    const auto check = [&](const bool ok, const char* what)
+    {
+        Con_Printf("%s: %s: %s\n", FAR_TEST, ok ? "PASS" : "FAIL", what);
+        tally.check(ok);
+    };
+    const glm::vec3 from = ctx.eye();
+    const float     yaw  = ctx.client().viewangles[YAW] * (3.14159265f / 180.f);
+    const glm::vec3 dir{za::cos(yaw), za::sin(yaw), 0.f};
+
+    // The blades of each kept chunk past its drawn ones, at the distances its nearest point can be.
+    za::U32 blades = 0, lost = 0, sent = 0;
+    for (const GrassChunk& c : state.chunks)
+    {
+        const auto kept = chunkBlades.find(ChunkKey{c.cx, c.cy});
+        if (kept == chunkBlades.end() || kept->second.goneCount != 0)
+        {
+            continue;
+        }
+        const auto& all     = kept->second.all;
+        const float nearest = glm::distance(glm::clamp(from, c.mins, c.maxs), from);
+        const auto  drawn   = nearest > drawDistance() ? 0u : standing(c, nearest);
+        blades += static_cast<za::U32>(all.size());
+        sent += drawn;
+        for (za::SizeT i = drawn; i < all.size(); ++i)
+        {
+            lost += thinning::size(all[i], glm::distance(glm::vec3{all[i].posHeight}, from)) > 0.001f ? 1u : 0u;
+        }
+    }
+    check(blades > 0 && lost == 0,
+          va("every standing blade is drawn (%u of %u sent, %u standing ones left out)", sent, blades, lost));
+
+    // The share of the blades' own area standing by distance (each blade's height x width, its size and widening).
+    const auto cover = [&](const float dist)
+    {
+        double area = 0.0, whole = 0.0;
+        for (const GrassChunk& c : state.chunks)
+        {
+            if (const auto kept = chunkBlades.find(ChunkKey{c.cx, c.cy}); kept != chunkBlades.end())
+            {
+                for (const GrassInstance& b : kept->second.all)
+                {
+                    const float full = b.posHeight.w * za::fabs(b.lightWidth.a);
+                    const float at   = thinning::size(b, dist);
+                    whole += full;
+                    area += full * at * (0.5f + 0.5f * at) * thinning::wide(dist);
+                }
+            }
+        }
+        return whole > 0.0 ? static_cast<float>(area / whole) : 0.f;
+    };
+    const float at200 = cover(200.f), at600 = cover(600.f), at1000 = cover(1000.f), at1600 = cover(1600.f);
+    check(at200 > 0.999f, va("near grass is whole (%.3f of it 200 units off)", at200));
+    check(at600 > 0.75f && at1000 > 0.45f && at1600 > 0.2f,
+          va("far grass covers its ground (%.2f of the near's 600 units off, %.2f at 1000, %.2f at 1600)", at600, at1000, at1600));
+
+    // The walk: each step (an eighth of a second at a run) the grass past 600 units, as big as it looks.
+    constexpr float STEP = 8.f;
+    double          last = -1.0, mostJump = 0.0;
+    float           mostBlade = 0.f;
+    for (float gone = 0.f; gone <= 600.f; gone += STEP)
+    {
+        const glm::vec3 eye = from + dir * gone;
+        double          sum = 0.0;
+        for (const GrassChunk& c : state.chunks)
+        {
+            const auto kept = chunkBlades.find(ChunkKey{c.cx, c.cy});
+            if (kept == chunkBlades.end())
+            {
+                continue;
+            }
+            for (const GrassInstance& b : kept->second.all)
+            {
+                const glm::vec3 root{b.posHeight};
+                const float     dist = glm::distance(root, eye);
+                if (dist < 600.f)
+                {
+                    continue;
+                }
+                const float size = thinning::size(b, dist);
+                mostBlade = za::max(mostBlade, za::fabs(size - thinning::size(b, glm::distance(root, eye + dir * STEP))));
+                sum += b.posHeight.w * za::fabs(b.lightWidth.a) * size * (0.5f + 0.5f * size) * thinning::wide(dist) /
+                       (dist * dist);
+            }
+        }
+        if (last > 0.0)
+        {
+            mostJump = za::max(mostJump, za::fabs(sum - last) / last);
+        }
+        last = sum;
+    }
+    check(mostJump < 0.03,
+          va("a walk of 600 units, a step of %.0f: the far grass changes by at most %.2f%% a step", STEP, mostJump * 100.0));
+    check(mostBlade < 0.2f, va("... and no blade of it by more than %.2f of its size", mostBlade));
+}
+
+void farTest_f()
+{
+    testkit::Tally tally;
+    seat::forEachLocalSeat([&](const SeatCtx& ctx) { farTest(ctx, tally); });
+    tally.verdict(FAR_TEST);
 }
 
 void streamTest_f()
@@ -6798,6 +7039,7 @@ void init()
     Cmd_AddCommand("vr_grass_mark", mark_f); // vr_grass_mark <texture> <auto|grass|grout|never> [band b] ...
     Cmd_AddCommand("vr_grass_marks_reload", marksReload_f); // quakevr/grass_textures.txt read again
     Cmd_AddCommand("vr_grass_marks_test", marksTest_f);     // vr_grass_marks_test [verify]
+    Cmd_AddCommand("vr_grass_far_test", farTest_f);         // on this map, where you stand (grassfar)
     Cmd_AddCommand("vr_grass_stream_test", streamTest_f);   // vr_grass_stream_test [map] [speed]
     Cmd_AddCommand("vr_grass_style_test", styleTest_f);     // vr_grass_style_test [map] (grassshade)
     Cmd_AddCommand("vr_grass_lightstyle", lightstyle_f);    // vr_grass_lightstyle <style> [pattern] (grassshade)
@@ -7409,11 +7651,11 @@ void drawContact()
     GL_UseProgram(glprogs.grass_contact);
     GL_SetState(GLS_BLEND_MULTIPLY | GLS_NO_ZWRITE | GLS_CULL_NONE | GLS_ATTRIBS(BLADE_ATTRIBS) |
                 GLS_INSTANCED_ATTRIBS(BLADE_ATTRIBS));
-    for (const za::U32 ci : state.drawnChunkList)
+    for (const DrawnChunk& ci : state.drawnChunkList)
     {
-        const GrassChunk& chunk = state.chunks[ci];
+        const GrassChunk& chunk = state.chunks[ci.chunk];
         bindBlades(chunk.vbo, 1);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(chunk.count));
+        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(ci.blades));
     }
 }
 
@@ -7535,7 +7777,7 @@ void draw()
     const int       quality       = za::clamp(static_cast<int>(vr_grass_quality.value), 0, 2);
     const int       vertsPerBlade = (quality + MIN_SEGMENTS) * 2 + 1; // 5 (Low), 7 (Medium), 9 (High)
     const glm::vec3 camPos{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]};
-    const float     maxDist  = za::clamp(vr_grass_distance.value, 250.f, 2400.f);
+    const float     maxDist  = drawDistance();
     const float     maxDist2 = maxDist * maxDist;
 
     int     drawnChunks    = 0;
@@ -7584,11 +7826,16 @@ void draw()
             continue;
         }
 
+        const za::U32 blades = standing(chunk, glm::length(diff));
+        if (blades == 0)
+        {
+            continue;
+        }
         bindBlades(chunk.vbo, 1);
-        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(chunk.count));
-        state.drawnChunkList.pushBack(static_cast<za::U32>(ci));
+        GL_DrawArraysInstancedFunc(GL_TRIANGLE_STRIP, 0, vertsPerBlade, static_cast<GLsizei>(blades));
+        state.drawnChunkList.pushBack(DrawnChunk{static_cast<za::U32>(ci), blades});
         ++drawnChunks;
-        drawnInstances += chunk.count;
+        drawnInstances += blades;
     }
 
     if (probe)
