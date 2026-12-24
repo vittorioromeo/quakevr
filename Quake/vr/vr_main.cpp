@@ -3162,6 +3162,7 @@ extern "C" void VR_ClientInit()
     meleeaudit::initView();
     Cmd_AddCommand("vr_ragdoll_draw_info", ragdoll::drawInfo_f);
     Cmd_AddCommand("vr_drawn_motion_test", ragdoll::motionTest_f);
+    Cmd_AddCommand("vr_limb_drawn", ragdoll::limbDrawn_f);
     doom::init();  // vr_doom and its commands (qvr_doom.dll loaded when first opened)
     audio::init(); // spatial audio's commands (vr_snd_info, vr_snd_test...); Steam Audio is loaded on first use
     mapindex::registerCommands();   // maps_list, maps_info, maps_stats, maps_fetch

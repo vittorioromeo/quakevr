@@ -21,8 +21,11 @@
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "vr_box3d.hpp"
 #include "vr_hands.hpp"
+#include "vr_held.hpp"
 #include "vr_mem.hpp"
 #include "vr_protocol.hpp"
+#include "vr_seat_ctx.hpp"
+#include "vr_seat_dispatch.hpp"
 
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -266,6 +269,38 @@ void motionTest_f()
     }
     motionTest.left = za::clamp(Q_atoi(Cmd_Argv(1)), 3, 2000);
     Con_Printf("vr_drawn_motion_test: ragdoll %d, prop %d, %d frames\n", motionTest.rag, motionTest.prop, motionTest.left);
+}
+
+// vr_limb_drawn: each cut-off limb's parts as this client drew them last (the world; vr_limb_list has the server's),
+// the first four corners of its parts' middles: limbblade_test.py compares the two.
+static void limbDrawn(const SeatCtx& ctx)
+{
+    int num = -1;
+    for (const Published& p : draw.byNum)
+    {
+        num++;
+        if (!p.rig || !p.rig->piece || num >= ctx.client().num_entities)
+        {
+            continue;
+        }
+        const entity_t& e    = ctx.entities()[num];
+        const glm::mat3 axes = held::axesFromAngles(e.angles, false);
+        Con_Printf("drawn limb %d root %d:", num, e.frame);
+        for (int b = 0; b < p.bodies; b++)
+        {
+            glm::quat rot;
+            glm::vec3 pos;
+            (void)piecePart(num, e.frame, b, rot, pos);
+            const glm::vec3 at = geom::vec(e.origin) + axes * (rot * (limbMiddle(*p.rig, 1u << b) * p.scale) + pos);
+            Con_Printf(" [%d at %.1f %.1f %.1f]", b, at.x, at.y, at.z);
+        }
+        Con_Printf("\n");
+    }
+}
+
+void limbDrawn_f()
+{
+    seat::withLocalSeat(Cmd_LocalSeat(), limbDrawn);
 }
 
 void info_f()

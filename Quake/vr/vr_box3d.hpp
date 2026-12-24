@@ -872,6 +872,8 @@ void              limbPull(edict_t* ent, int part, const glm::vec3& local, const
 [[nodiscard]] bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float* scale = nullptr);
 // The middle of the part of it that is the entity, in the world (a bent limb's origin lies beside its flesh). False: not one.
 bool limbFlesh(edict_t* ent, glm::vec3& at);
+// The middle of what a blade goes through, in the entity's own axes (forward, left, up; units): that part's, or its box's.
+[[nodiscard]] glm::vec3 limbMid(edict_t* ent);
 // Its pose's serial: the same number, the same pose (0: not one).
 [[nodiscard]] za::U32 limbSerial(int num);
 // Its cut end `end` (its model's space, straight) as it is now.

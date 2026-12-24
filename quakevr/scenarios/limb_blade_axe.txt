@@ -1,0 +1,9 @@
+# limb_blade_axe: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one". Heads and limbs left on an axe's edge (limbblade_test.py's axe).
+title Limbs on the axe: an axe in hand, grunts close by
+hint Swing the axe through a grunt's arm, leg or neck: what it cuts off stays on the edge and hangs from it, the elbow or knee bending. Carry it about, then swing hard and stop: it flies off.
+map vrtesthall
+god
+give "Axe" main
+spawn "Grunt" 80 0
+spawn "Grunt" 110 50
+spawn "Grunt" 110 -50

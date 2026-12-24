@@ -278,6 +278,7 @@ bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>*
 // (nearest: the loose prop nearest you; held: the one a hand carries) and of the hands over the next `frames` frames:
 // how evenly each moves frame to frame (Debug > Tests; vr_fixed_frames_rate 90: a headset's frames).
 void motionTest_f();
+void limbDrawn_f(); // vr_limb_drawn
 
 // A hand holding a limb (vr_view.cpp: its fingers closed round it). Part `part` of edict `num`'s ragdoll as it is drawn
 // now (between its last two steps, moved with the holding hands: what is drawn this frame): p_world = rot * (scale *

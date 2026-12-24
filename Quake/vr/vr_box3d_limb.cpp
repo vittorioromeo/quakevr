@@ -854,6 +854,12 @@ bool limbFlesh(edict_t* ent, glm::vec3& at)
     return true;
 }
 
+glm::vec3 limbMid(edict_t* ent)
+{
+    const Limb* l = limbOf(NUM_FOR_EDICT(ent));
+    return l ? ragdoll::limbMiddle(*l->rig, 1u << l->root) * l->scale : (vec(ent->v.mins) + vec(ent->v.maxs)) * 0.5f;
+}
+
 bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float* scale)
 {
     const Limb* l = limbOf(NUM_FOR_EDICT(ent));
@@ -918,8 +924,9 @@ void limbList_f()
         flingGibs(static_cast<float>(Q_atof(Cmd_Argv(2))));
         return;
     }
-    const bool quiet = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "quiet"); // (the last line alone)
-    int        awake = 0, stiff = 0;
+    const progs::ServerVm vm;
+    const bool            quiet = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "quiet"); // (the last line alone)
+    int                   awake = 0, stiff = 0;
     for (const Limb& l : world->limbs)
     {
         awake += l.asleep ? 0 : 1;
@@ -950,6 +957,15 @@ void limbList_f()
                        bone.joint == ragdoll::Joint::Hinge ? "hinge" : "ball",
                        glm::degrees(bone.joint == ragdoll::Joint::Hinge ? bone.lower : 0.f),
                        glm::degrees(bone.joint == ragdoll::Joint::Hinge ? bone.upper : za::max(bone.cone, bone.coneY)));
+        }
+        const LimbPose here = entityPose(EDICT_NUM(l.num));
+        for (int b = 0; b < l.rig->numBones; b++)
+        {
+            const glm::vec3 at = inPose(here,
+                                        inPose(l.local[static_cast<za::SizeT>(b)],
+                                               {glm::quat{1.f, 0.f, 0.f, 0.f}, ragdoll::limbMiddle(*l.rig, 1u << b) * l.scale}))
+                                     .pos;
+            Con_Printf(" [%d at %.1f %.1f %.1f]", b, at.x, at.y, at.z);
         }
         if (B3_IS_NON_NULL(l.pull) && b3Body_IsValid(l.pull) && l.pullPart >= 0)
         {

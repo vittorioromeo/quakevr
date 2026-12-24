@@ -5,12 +5,14 @@
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_enforcer.h"
+#include "decls/vr_melee.h"
 #include "decls/vr_smallgibs.h"
 #include "decls/vr_util.h"
 #include "decls/weapons.h"
 #include "gview/vr_limbs_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 #include "../vr/vr_box3d.hpp"
 
 #ifdef QVR_TESTS
@@ -648,6 +650,80 @@ void VR_Limb_TestReport (Ent m, Str xWhat, float xCuts, float xPops, float xLimb
 }
 
 // vr_limbs_test.qc:191
+// vr_limb_test 47: the nearest loose limb, 48: head, put on the main hand's weapon as a stab puts it on a blade, or a cut
+// on an axe's edge (limbblade_test.py's; the hand is the mock headset's, so the client draws the blade where the server has
+// it). 49: each piece on a blade in the player's hands: how far the blade runs from the flesh it went through.
+static void limbBladeTest (int test)
+{
+	QCPP_VM ();
+	const Ent p = game::self ();
+	int best = 0;
+	float bestD = 1e9f;
+	for (int e = bi::findflags (G->world, fld::vr_gib, 1.0f).ofs (); e;
+	     e = bi::findflags (Ent (e), fld::vr_gib, 1.0f).ofs ())
+	{
+		const glm::vec3 mid = E (e)->origin + bi::modelpoint (Ent (e),
+		                                                      E (e)->angles,
+		                                                      qvr::box3d::limbMid (PROG_TO_EDICT (e)) /
+		                                                          qbi::max_ (E (e)->model_scale.x, 0.01f));
+		if (test == 49)
+		{
+			if (E (e)->vr_skewer_p != p)
+			{
+				continue;
+			}
+			const float hand = E (e)->vr_skewer_hand;
+			(void)qc::VR_Melee_Line (p, hand, qc::VR_Melee_Thing (p, hand));
+			const glm::vec3 line = G->vr_mline_far - G->vr_mline_grip;
+			const float along = qdot (E (e)->vr_skewer_c - G->vr_mline_grip, line) / qdot (line, line);
+			const float off = qbi::vlen (E (e)->vr_skewer_c - (G->vr_mline_grip + line * along));
+			glm::vec3 flesh = E (e)->vr_skewer_c;
+			(void)qvr::box3d::limbFlesh (PROG_TO_EDICT (e), flesh);
+			Con_Printf ("limbblade: %d on the blade in hand %d%s: its flesh %.2f units from its place there, that %.2f off the blade's line, %.2f along it\n",
+			            NUM_FOR_EDICT (PROG_TO_EDICT (e)),
+			            static_cast<int> (hand),
+			            E (e)->vr_skewer_cut != 0.0f ? " (cut)" : "",
+			            qbi::vlen (flesh - E (e)->vr_skewer_c),
+			            off,
+			            along);
+			continue;
+		}
+		const bool limb = E (e)->vr_prop_mass > 0.0f && E (e)->vr_gib_healthmult < 1.5f && E (e)->model.id () &&
+		                  QCPP_SEQ (E (e)->classname, qstr::vr_limb);
+		const bool head = E (e)->vr_gib_healthmult >= 1.5f;
+		const float d = qbi::vlen (mid - E (p)->origin);
+		if ((test == 47 ? limb : head) && E (e)->vr_skewer_p == G->world && E (e)->carry_player == G->world && d < bestD)
+		{
+			best = e;
+			bestD = d;
+		}
+	}
+	if (test == 49)
+	{
+		return;
+	}
+	if (!best || !qc::VR_Melee_Line (p, G->TRUE_, qc::VR_Melee_Thing (p, G->TRUE_)))
+	{
+		Con_Printf ("limbblade: no %s lying about, or no blade in the main hand\n", test == 47 ? "limb" : "head");
+		return;
+	}
+	const glm::vec3 grip = G->vr_mline_grip, tip = G->vr_mline_far, way = qbi::normalize (tip - grip);
+	p.set (&qfields::mh_far, tip);
+	p.set (&qfields::mh_grip, grip);
+	const glm::vec3 at = tip - way * 2.0f;
+	glm::vec3 flesh = E (best)->origin;
+	(void)qvr::box3d::limbFlesh (PROG_TO_EDICT (best), flesh);
+	bi::setorigin (Ent (best), E (best)->origin + at - flesh);
+	const bool sword = qc::VR_Skewer_HasBlade (p, G->TRUE_) != 0.0f;
+	const float on = sword ? qc::VR_Skewer_Blow (p, G->TRUE_, p, Ent (best), at, way, 10.0f, -1.0f)
+	                       : qc::VR_Skewer_CutOn (Ent (best), G->world, p, G->TRUE_, at);
+	Con_Printf ("limbblade: %s %d %s the %s\n",
+	            test == 47 ? "limb" : "head",
+	            NUM_FOR_EDICT (PROG_TO_EDICT (best)),
+	            on != 0.0f ? "on" : "NOT on",
+	            sword ? "blade" : "edge");
+}
+
 void VR_Limb_Test (float xTest)
 {
 	QCPP_ENTERF (3520);
@@ -924,6 +1000,13 @@ void VR_Limb_Test (float xTest)
 			e = bi::nextent (Ent (e)).ofs ();
 		}
 		// return;
+		QCPP_LEAVE ();
+		return;
+	}
+	// if(xTest >= 47 && xTest <= 49)
+	if ((xTest >= 47.0f) && (xTest <= 49.0f))
+	{
+		limbBladeTest (static_cast<int> (xTest));
 		QCPP_LEAVE ();
 		return;
 	}
