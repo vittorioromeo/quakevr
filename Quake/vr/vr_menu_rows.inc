@@ -2209,6 +2209,27 @@ QVR_SLIDER(vr_adgun_tank_worn_enforcer_pitch, "Tank Pitch", -45.f, 45.f, 1.f, "%
 QVR_SLIDER(vr_adgun_tank_worn_enforcer_yaw, "Tank Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_adgun_tank_worn_enforcer_roll, "Tank Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_enforcer_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its pack's weight on a ragdoll's chest.")
+QVR_SLIDER(vr_worn_backpack_ogre_scale, "Size", 0.3f, 1.2f, 0.05f, "%.2f", noExt, "The pack's size on its back.")
+QVR_SLIDER(vr_worn_backpack_ogre_x, "Forward", -8.f, 8.f, 0.25f, "%.2f", noExt, "Moves the pack into its back (out: negative).")
+QVR_SLIDER(vr_worn_backpack_ogre_y, "Left", -8.f, 8.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_z, "Up", -12.f, 12.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_pitch, "Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_yaw, "Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_roll, "Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_worn_backpack_ogre_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its pack's weight on a ragdoll's chest.")
+QVR_SLIDER(vr_adgun_tank_worn_ogre_back,
+           "Tank Out",
+           -12.f,
+           12.f,
+           0.25f,
+           "%.2f",
+           noExt,
+           "A flamethrower or poison sprayer ogre's fuel tank: moved out from its back (in: negative).")
+QVR_SLIDER(vr_adgun_tank_worn_ogre_side, "Tank Right", -16.f, 16.f, 0.25f, "%.2f", noExt, "Its tank moved to its right (its gun hand's side).")
+QVR_SLIDER(vr_adgun_tank_worn_ogre_up, "Tank Up", -12.f, 12.f, 0.25f, "%.2f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_ogre_pitch, "Tank Pitch", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_ogre_yaw, "Tank Yaw", -180.f, 180.f, 5.f, "%.0f", noExt, nullptr)
+QVR_SLIDER(vr_adgun_tank_worn_ogre_roll, "Tank Roll", -45.f, 45.f, 1.f, "%.0f", noExt, nullptr)
 QVR_SLIDER(vr_worn_backpack_mass, "Weight", 0.5f, 20.f, 0.5f, "%.1f kg", noExt, "Its weight on a ragdoll's chest.")
 
 // vr_menu_gameplay.inc: pageArmedRepl
@@ -2231,7 +2252,8 @@ QVR_TOGGLE(vr_agdknight,
 QVR_TOGGLE(vr_agogre,
            "Armed Ogres",
            "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
-           "the other: it parries, can be disarmed, tugged and grabbed like the armed humanoids, takes up any weapon "
+           "the other, a few a drill or another gun (Loadout Rules): it parries, can be disarmed, tugged and grabbed "
+           "like the armed humanoids, takes up any weapon "
            "lying about in its free hand, and drops what it holds when it dies. Off: the game's own ogres. Takes "
            "effect at the next map load (vr_agogre).")
 QVR_SLIDER(
@@ -2267,13 +2289,13 @@ QVR_SLIDER(vr_agrunt_repl_seed,
            1.f,
            "%.0f",
            noExt,
-           "With Gameplay > New Each Time off, each humanoid's loadout is the same every time you play a map (its spawn "
-           "point and the map pick it); another number deals every map's out anew (vr_agrunt_repl_seed).")
+           "0: each new game deals the armed humanoids' weapons out anew (Gameplay > New Each Time). Any other number: the "
+           "same ones for that number in every game (vr_agrunt_repl_seed).")
 QVR_TOGGLE(vr_fresh_map_seeds,
            "New Each Time",
-           "Each time you start a map (a new game, the next level, a restart), its crates and barrels, the rocks and bricks "
-           "on the floor, and the armed enemies' weapons and armour come out differently. Off: the same every time you play "
-           "it. A loaded save is always just as it was saved. Next map (vr_fresh_map_seeds; vr_map_seed_info).")
+           "Each new game, the maps' crates and barrels, the rocks and bricks on the floor, and the armed enemies' weapons "
+           "and armour come out differently; within it a map stays as it is, restarted or loaded again. Off: the same in "
+           "every game. Next map (vr_fresh_map_seeds; vr_map_seed_info).")
 QVR_TOGGLE(vr_agrunt_repl_id,
            "Quake's Campaigns",
            "Quake, Dimension of the Past, Dimension and Dawn of the Machine, and custom maps "

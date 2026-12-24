@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "decls/combat.h"
+#include "vr_armedkinds.h"
 #include "vr_dmgflags.h"
 
 namespace
@@ -132,6 +133,10 @@ float VR_WP_Scale (Ent pk)
 	if (E (pk)->vr_ag_kind == G->TRUE_) // (VR_AM_ENFORCER: its own pack, enfpack)
 	{
 		ternary = qbi::cvar_hget (G->cvarh_vr_worn_backpack_enforcer_scale);
+	}
+	else if (E (pk)->vr_ag_kind == armed::ogre)
+	{
+		ternary = qbi::cvar_hget (G->cvarh_vr_worn_backpack_ogre_scale);
 	}
 	else if (QI (t0))
 	{

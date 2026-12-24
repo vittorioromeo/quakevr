@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr_armedkinds.h"
+#include "vr/tunables/vr_tunables_agrunt.hpp"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "gview/vr_armedmon.h"
@@ -541,8 +542,8 @@ void VR_AM_Row (float k)
 		G->vr_am_grip_l = glm::vec3 (6.19999981f, 14.8000002f, 8.0f);
 		// vr_am_gun_fw = '0.674 -0.376 0.636';
 		G->vr_am_gun_fw = glm::vec3 (0.674000025f, -0.375999987f, 0.635999978f);
-		// vr_am_range = 0.85; // (armoured, as the enforcer: he holds his ground)
-		G->vr_am_range = 0.850000024f;
+		// vr_am_range = 1; // (he holds his ground by VR_AM_Stand)
+		G->vr_am_range = 1.0f;
 		// vr_am_range_threat = 1.3;
 		G->vr_am_range_threat = 1.29999995f;
 		// vr_am_spell = hknight_magicc1;
@@ -842,6 +843,27 @@ float VR_AM_Resolve (float k)
 	}
 	ternary = k;
 	return ternary;
+}
+
+// How much row `k` stands its ground (ogrereach): its gun's fighting distances are divided by it (VR_AG_Ranges).
+float VR_AM_Stand (float k)
+{
+	const float stands[] = {qvr::vr_agrunt_stand_grunt.value,
+	                        qvr::vr_agrunt_stand_enforcer.value,
+	                        qvr::vr_agrunt_stand_knight.value,
+	                        qvr::vr_agrunt_stand_dknight.value,
+	                        qvr::vr_agrunt_stand_dguard.value,
+	                        qvr::vr_agrunt_stand_dcrossbow.value,
+	                        qvr::vr_agrunt_stand_ogre.value};
+	const float row = qc::VR_AM_Resolve (k);
+	return row >= 0.0f && row < armed::rows ? qbi::max_ (0.25f, stands[(int)row]) : 1.0f;
+}
+
+// ... and how much further it goes for you up close by it: its blade for its gun (VR_AGR_GunAxe), its step in to a shove
+// (VR_AG_ShoveClose).
+float VR_AM_Rush (float k)
+{
+	return qbi::max_ (0.5f, 1.0f + qvr::vr_agrunt_stand_rush.value * (qc::VR_AM_Stand (k) - 1.0f));
 }
 
 // vr_armedmon.qc:411. The kind whose pose keys, grips and holds row `k` takes (vr_agpose_shared.h), as the engine's

@@ -45,6 +45,9 @@ float VR_AG_RangeStep (game::Ent, float, float);
 float VR_AG_MeleeLen (game::Ent);
 float VR_AG_MeleeStandoff (game::Ent);
 float VR_AG_MeleeStart (game::Ent);
+bool VR_AG_BodiesMet (game::Ent, float);
+float VR_AG_MeleeFrom (game::Ent);
+bool VR_AG_CloseIn (game::Ent, float);
 float VR_AG_BlowBase (game::Ent, game::Ent);
 float VR_AG_BlowLands (game::Ent, game::Ent);
 float VR_AG_MeleeSpaceMove (game::Ent, float);
@@ -385,6 +388,10 @@ void VR_AGGB_Frame (); // (vr_armedgrunt_gunbody_test.cpp: hand-written)
 void VR_AGGF_Frame (); // (... its falls: test 284)
 void VR_AGGL_Frame (); // (vr_gunlevel_test.cpp: hand-written)
 void VR_AGID_Frame (); // (vr_infectdog_test.cpp: hand-written)
+void VR_AGOS_Frame (); // (vr_ogresaw_test.cpp: hand-written)
+void VR_AGLO_Frame (); // (vr_loadouts_test.cpp: hand-written)
+void VR_AGMeet_Frame (); // (vr_ogrereach_test.cpp: hand-written)
+void VR_AGStand_Frame ();
 void VR_AGPQ_Frame (); // (vr_agposecache_test.cpp: hand-written)
 void VR_AGOT_Frame (); // (vr_ogretough_test.cpp: hand-written)
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)

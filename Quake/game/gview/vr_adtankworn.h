@@ -57,6 +57,13 @@ struct qgv_vr_adtankworn
 	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032
 	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033
 	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034
+	int _88035[4];
+	float cvarh_vr_adgun_tank_worn_ogre_back; // 88039
+	float cvarh_vr_adgun_tank_worn_ogre_side; // 88040
+	float cvarh_vr_adgun_tank_worn_ogre_up; // 88041
+	float cvarh_vr_adgun_tank_worn_ogre_pitch; // 88042
+	float cvarh_vr_adgun_tank_worn_ogre_yaw; // 88043
+	float cvarh_vr_adgun_tank_worn_ogre_roll; // 88044
 };
 
 #endif

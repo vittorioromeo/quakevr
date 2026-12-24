@@ -830,6 +830,7 @@ void VR_Saw_PropThink (game::Ent);
 void VR_DropOgreChainsaw (game::Ent);
 void VR_Saw_HitFx (game::Ent, float, glm::vec3, float, float);
 float VR_Chainsaw_Cut (float);
+bool VR_Chainsaw_Bite (float, float, bool&);
 game::Str VR_Saw_MonsterSound (float flags, float loop); // an armed humanoid's saw's or drill's: 0 stops, 1 idles, 2 revs, 3 cuts
 float VR_Saw_ForcedFail (game::Ent, float);
 void VR_Chainsaw_Frame (float);
@@ -2196,6 +2197,8 @@ void VR_RigSeq_Event (game::Str, game::Str, float);
 void VR_AM_AfterLoad ();
 void VR_AM_Row (float);
 float VR_AM_Resolve (float);
+float VR_AM_Stand (float);
+float VR_AM_Rush (float);
 float VR_AM_PoseKind (float);
 float VR_AM_KnightBody (float);
 game::Str VR_AM_RowHead (float);
@@ -2394,6 +2397,8 @@ float VR_AKN_GunCount ();
 void VR_AKN_Pick (float, glm::vec3);
 float VR_AKN_IsKnight (float);
 void VR_AGR_Pick (float, glm::vec3);
+bool VR_AGR_RollRules (game::Ent self, float kind); // self's weapons by the loadout rules, or rolled once a player is in
+void VR_AGR_PrecacheRules (float kind); // every weapon kind's loadout rules can give
 void VR_AGR_MarkNative (game::Ent);
 float VR_AGR_Replace (float);
 float VR_AKN_Replace ();

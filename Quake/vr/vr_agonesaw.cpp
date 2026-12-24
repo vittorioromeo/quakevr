@@ -42,8 +42,8 @@ constexpr Key running {0.f, {-0.02f, -0.62f,  0.30f}, {0.30f,  0.16f,  0.92f}, {
 constexpr Key thrustKeys[] = {
     {0.55f, {-0.10f, -0.36f, -0.58f}, {0.94f,  0.06f,  0.26f}, {-.25f, -0.20f, 0.95f}, {-16.f, -4.f, -2.f}, {-1.f, -0.6f, 0.1f}, {0.62f, 0.06f, -0.30f}},
     {1.00f, {-0.20f, -0.38f, -0.54f}, {0.95f,  0.08f,  0.24f}, {-.22f, -0.20f, 0.95f}, {-22.f, -6.f, -3.f}, {-1.f, -0.6f, 0.2f}, {0.68f, 0.04f, -0.26f}},
-    {2.00f, { 0.80f,  0.16f, -0.22f}, {1.00f,  0.00f,  0.06f}, {-.05f, -0.30f, 0.95f}, { 20.f, 12.f,  4.f}, { 0.f, -0.5f,-0.6f}, {0.10f, 0.50f, -0.62f}},
-    {3.00f, { 0.84f,  0.18f, -0.14f}, {0.98f,  0.02f,  0.16f}, {-.10f, -0.30f, 0.95f}, { 24.f, 14.f,  5.f}, { 0.f, -0.5f,-0.6f}, {0.06f, 0.52f, -0.62f}},
+    {2.00f, { 0.82f, -0.10f, -0.33f}, {1.00f,  0.00f,  0.06f}, {-.05f, -0.30f, 0.95f}, { 20.f, 12.f,  4.f}, { 0.f, -0.5f,-0.6f}, {0.10f, 0.50f, -0.62f}},
+    {3.00f, { 0.88f, -0.10f, -0.30f}, {0.98f,  0.02f,  0.16f}, {-.10f, -0.30f, 0.95f}, { 24.f, 14.f,  5.f}, { 0.f, -0.5f,-0.6f}, {0.06f, 0.52f, -0.62f}},
 };
 constexpr Key swingKeys[] = {
     {0.50f, { 0.10f, -0.66f, -0.22f}, {0.58f, -0.62f,  0.52f}, {-.30f, -0.70f, 0.60f}, {-20.f, -2.f, -3.f}, {-.6f, -0.7f, 0.3f}, {0.66f, 0.00f, -0.28f}},
@@ -60,8 +60,8 @@ constexpr Key smashKeys[] = {
     {1.00f, { 0.10f, -0.26f,  0.72f}, {-.38f,  0.18f,  0.90f}, {-.92f,  0.00f,-0.38f}, {-20.f,-14.f, -7.f}, {0.4f, -0.8f, 0.3f}, {0.74f, 0.02f, 0.34f}},
     {1.40f, { 0.56f, -0.10f,  0.62f}, {0.56f,  0.06f,  0.82f}, {-.82f,  0.00f, 0.56f}, { -4.f,  2.f,  2.f}, {0.2f, -0.8f, 0.1f}, {0.62f, 0.24f, 0.00f}},
     {1.75f, { 0.86f,  0.06f,  0.06f}, {0.98f,  0.02f,  0.04f}, {-.04f, -0.05f, 1.00f}, { 10.f, 18.f,  6.f}, { 0.f, -0.7f,-0.2f}, {0.26f, 0.50f, -0.50f}},
-    {2.00f, { 0.76f,  0.12f, -0.42f}, {0.88f,  0.04f, -0.46f}, {0.46f, -0.05f, 0.88f}, { 16.f, 28.f,  8.f}, { 0.f, -0.6f,-0.3f}, {0.02f, 0.56f, -0.60f}},
-    {3.00f, { 0.72f,  0.12f, -0.50f}, {0.90f,  0.04f, -0.42f}, {0.42f, -0.05f, 0.90f}, { 16.f, 30.f,  8.f}, { 0.f, -0.6f,-0.3f}, {0.02f, 0.56f, -0.62f}},
+    {2.00f, { 0.90f, -0.10f, -0.28f}, {0.95f, -0.20f, -0.20f}, {0.20f, -0.05f, 0.97f}, { 16.f, 21.f,  8.f}, { 0.f, -0.6f,-0.3f}, {0.02f, 0.56f, -0.60f}},
+    {3.00f, { 0.90f, -0.10f, -0.32f}, {0.96f, -0.20f, -0.18f}, {0.18f, -0.05f, 0.98f}, { 16.f, 23.f,  8.f}, { 0.f, -0.6f,-0.3f}, {0.02f, 0.56f, -0.62f}},
 };
 // Its legs under a stroke: from `at` (the keys' time) on the model's frame, steps of its own walk, whose hips stay ahead
 // (its own swing and smash turn them right round). The last frame, 0, is its stand.
@@ -82,13 +82,14 @@ struct StrokeData
     float      lift;      // the share of its target's height its blow takes
     float      aims;      // how much of the blow's line turns to its target (the thrust's whole)
     float      shake;     // units, the bar's shudder while it cuts
+    int        bites;     // the most it takes out of a player
     const Step* steps;
     int         nSteps;
 };
 constexpr StrokeData strokes[NumStrokes] = {
-    {thrustKeys, 4, {0.32f, 0.16f, 0.70f, 0.34f}, 1.6f, 1.f,  1.f,  0.9f, rightIn, 8},
-    {swingKeys,  8, {0.46f, 0.26f, 0.40f, 0.40f}, 1.3f, .8f,  0.f,  0.3f, leftIn,  8},
-    {smashKeys,  6, {0.50f, 0.20f, 0.34f, 0.46f}, 1.5f, .6f, 0.f,  0.7f, leftIn,  8},
+    {thrustKeys, 4, {0.32f, 0.16f, 0.70f, 0.34f}, 1.6f, 1.f,  1.f,  0.9f, 4, rightIn, 8},
+    {swingKeys,  8, {0.46f, 0.26f, 0.40f, 0.40f}, 1.3f, .8f,  0.f,  0.3f, 2, leftIn,  8},
+    {smashKeys,  6, {0.50f, 0.20f, 0.34f, 0.46f}, 1.5f, .6f, 0.f,  0.7f, 3, leftIn,  8},
 };
 // clang-format on
 
@@ -201,6 +202,15 @@ constexpr float targetLeast = -14.f, targetMost = 12.f, targetLevel = 8.f;
     return {a.x * za::cos(p) - a.z * za::sin(p), a.y, a.x * za::sin(p) + a.z * za::cos(p)};
 }
 
+// ... and as it is after it (unturned's inverse).
+[[nodiscard]] glm::vec3 turned(const glm::vec3& v, const glm::vec3& torso)
+{
+    constexpr float rad = 0.0174532925f;
+    const float     y = torso.x * rad, p = torso.y * rad;
+    const glm::vec3 a{v.x * za::cos(p) + v.z * za::sin(p), v.y, v.z * za::cos(p) - v.x * za::sin(p)};
+    return {a.x * za::cos(y) - a.y * za::sin(y), a.x * za::sin(y) + a.y * za::cos(y), a.z};
+}
+
 [[nodiscard]] glm::vec3 unit(const glm::vec3& v, const glm::vec3& none)
 {
     const float l = glm::length(v);
@@ -229,6 +239,16 @@ float cutsFrom(int stroke, const Times& t)
         u -= (u * (0.45f + 0.55f * u) - y) / (0.45f + 1.1f * u);
     }
     return t.wind + t.blow * u;
+}
+
+int bites(int stroke)
+{
+    return dataOf(stroke).bites;
+}
+
+float stepIn(float s, float wind)
+{
+    return s < wind ? 3.f : 10.f;
 }
 
 float legsFrame(int stroke, float s, const Times& t)
@@ -303,12 +323,18 @@ Out pose(const In& in)
     o.fw   = unit(k.fw, glm::vec3{1.f, 0.f, 0.f});
     if (aims > 0.f)
     {
-        // (the pose is turned with its body afterwards, agTurnPose: its target's way without that turn)
-        const glm::vec3 at = unturned(unit(in.target - o.hand, o.fw), k.torso);
-        if (glm::dot(at, o.fw) > 0.5f)
+        // (the pose is turned with its body afterwards, agTurnPose: its target's way from where the hand is then,
+        // without that turn; from where the hand is before it, the bar passed the target's left side)
+        const glm::vec3 hand = in.waist + turned(o.hand - in.waist, k.torso);
+        glm::vec3       at   = unturned(unit(in.target - hand, o.fw), k.torso);
+        // (45 degrees of its wrist at most: beside a target nearer than its hand it goes that far, not back to straight on)
+        constexpr float wrist = 0.7071f;
+        const float     c     = glm::dot(at, o.fw);
+        if (c < wrist)
         {
-            o.fw = unit(o.fw + (at - o.fw) * (0.85f * aims), o.fw);
+            at = (o.fw + unit(at - o.fw * c, glm::vec3{0.f})) * wrist;
         }
+        o.fw = unit(o.fw + (at - o.fw) * aims, o.fw);
     }
     o.up    = unit(k.up - o.fw * glm::dot(k.up, o.fw), glm::vec3{0.f, 0.f, 1.f});
     o.torso = k.torso;

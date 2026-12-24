@@ -9,6 +9,7 @@
 #include "gview/vr_adtankworn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_armedkinds.h"
 
 namespace
 {
@@ -158,6 +159,27 @@ void VR_FuelTank_WornThink ()
 	// };
 }
 
+// A kind's own fit of its worn tank (the enforcer's, the ogre's): its cvars' handles.
+struct TankFit
+{
+	float back, side, up, pitch, yaw, roll;
+};
+
+// The tank `t` by `fit`: `behind` a back's middle `mid` (`fw` its facing, `f`, `up`, `rt` its back's axes) and the fit's
+// out, side and up from there, then its turn.
+static void tankFitPlace (Ent t, const TankFit& fit, glm::vec3 mid, glm::vec3 fw, glm::vec3 f, glm::vec3 up, glm::vec3 rt, float behind)
+{
+	QCPP_VM ();
+	const glm::vec3 at = mid - fw * (behind + qbi::cvar_hget (fit.back)) + rt * qbi::cvar_hget (fit.side) +
+	                     up * qbi::cvar_hget (fit.up);
+	bi::setorigin (t, at);
+	glm::vec3 a = bi::vectoangles (f);
+	a.x = a.x + qbi::cvar_hget (fit.pitch);
+	a.y = a.y + qbi::cvar_hget (fit.yaw);
+	a.z = a.z + qbi::cvar_hget (fit.roll);
+	t.set (&qfields::angles, a);
+}
+
 // vr_adtankworn.qc:69
 void VR_FuelTank_WornPlace (Ent t, Ent m)
 {
@@ -218,6 +240,17 @@ void VR_FuelTank_WornPlace (Ent t, Ent m)
 		qc::VR_FuelTank_EnforcerPlace (t, m, v0, fw, f, up, rt, t6 + 1.0f);
 		return;
 	}
+	if (E (m)->vr_ag_kind == armed::ogre) // (its own set, Worn Backpacks > Ogres: Fuel Tank: on its back, beside its pack)
+	{
+		const TankFit fit {G->cvarh_vr_adgun_tank_worn_ogre_back,
+		                   G->cvarh_vr_adgun_tank_worn_ogre_side,
+		                   G->cvarh_vr_adgun_tank_worn_ogre_up,
+		                   G->cvarh_vr_adgun_tank_worn_ogre_pitch,
+		                   G->cvarh_vr_adgun_tank_worn_ogre_yaw,
+		                   G->cvarh_vr_adgun_tank_worn_ogre_roll};
+		tankFitPlace (t, fit, v0, fw, f, up, rt, t6 + 1.0f);
+		return;
+	}
 	v0 = v0 - (fw * ((t6 + 1.0f) + out));
 	bi::setorigin (t, v0 + (rt * side));
 	// t.angles = vectoangles(f); // (an alias model: its pitch as vectoangles gives it; its up then along the back)
@@ -241,15 +274,13 @@ void VR_FuelTank_EnforcerPlace (Ent t, Ent m, glm::vec3 mid, glm::vec3 fw, glm::
 		const float packBack = qdot (mid - E (pk)->origin, fw) - bi::modelbounds (pk, 0.0f).x * qc::VR_WP_Scale (pk);
 		behind = qbi::max_ (standoff, packBack + E (t)->maxs.x + 0.5f);
 	}
-	behind = behind + qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_back);
-	const glm::vec3 at = mid - fw * behind + rt * qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_side) +
-	                     up * qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_up);
-	bi::setorigin (t, at);
-	glm::vec3 a = bi::vectoangles (f);
-	a.x = a.x + qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_pitch);
-	a.y = a.y + qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_yaw);
-	a.z = a.z + qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_roll);
-	t.set (&qfields::angles, a);
+	const TankFit fit {G->cvarh_vr_adgun_tank_worn_enforcer_back,
+	                   G->cvarh_vr_adgun_tank_worn_enforcer_side,
+	                   G->cvarh_vr_adgun_tank_worn_enforcer_up,
+	                   G->cvarh_vr_adgun_tank_worn_enforcer_pitch,
+	                   G->cvarh_vr_adgun_tank_worn_enforcer_yaw,
+	                   G->cvarh_vr_adgun_tank_worn_enforcer_roll};
+	tankFitPlace (t, fit, mid, fw, f, up, rt, behind);
 }
 
 // vr_adtankworn.qc:98

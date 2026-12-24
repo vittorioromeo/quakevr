@@ -52,6 +52,9 @@ name; the settings keep their cvars): read "AG" as "armed".
 | `vr_am_classes` | the weapon classes it may hold (1 << `VR_AG_CLASS_*`) | all | all |
 | `vr_am_fit_scale`, `_fit_shift` | the poses (made on the grunt's body) onto its body: scaled, then moved | 1 1 1, 0 0 0 | 1 1.35 1.1, -3 0 7 |
 
+How much a kind stands its ground is not in the row but a tunable each (`vr_agrunt_stand_<kind>`, `VR_AM_Stand`: ROUND29.md,
+"ogrereach"): a new kind needs its own there.
+
 The engine's row (`armedRigs` in `vr_hitreact.cpp`): its model id, vertex count, the right hand's and the gun's
 vertices (ranges: never a hand's), the gun's line, its arm bones' names (the ragdoll rig's), its chest anchor vertex.
 
@@ -188,8 +191,8 @@ knight's chainmail row 12; the blue and poison skins' own rows; faces and bare f
 
 Row 6 (`armed::ogre`, `monster_vr_ogre`, `VR_AM_OgreRow`): an ogre to the game (`monster_ogre`: its health, sounds, AI,
 pains and deaths) whose weapons are in its hands. A map's ogres are id's: `vr_agogre` (0; Gameplay > Enemies, "Armed
-Ogres"; no preset, Run Setup choice, arena or mutator sets it) arms every ogre a map spawns with its own two: the chainsaw
-in the right hand, the grenade launcher in the left. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
+Ogres"; no preset, Run Setup choice, arena or mutator sets it) arms every ogre a map spawns: most with its own two, the
+chainsaw in the right hand and the grenade launcher in the left, a few by "Loadout rules" below. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
 Whatever `vr_agogre` says, the toolgun's Armed Humanoid page, the studios' kind lists and `monster_vr_ogre` make one, and
 it stays one through a save and load and the toolgun's Pick (Permanent keeps no monster, of any kind).
 
@@ -204,11 +207,19 @@ it stays one through a save and load and the toolgun's Pick (Permanent keeps no 
   pose keys of its Chainsaw class lie on top: the stances by Idle / Carry, Ready, Run, Pickup and Shove, each stroke by a
   pose of its own (`onesaw::strokePose`: Saw Thrust, Saw Swing on Horizontal's number, Saw Smash on Overhead's). None
   ship. Its left hand's blade has no keys while the saw is in the right (the Chainsaw class is the saw's).
+- **Its saw's damage**: a whole clean stroke `vr_agrunt_saw_dmg_ogre` (before `vr_agrunt_damage_scale`), what one attack of
+  id's ogre does, in `onesaw::bites` even cuts along the bar's swept way (`oneSawBites`; ROUND29 "ogresaw";
+  `vr_agrunt_test 294`). The other kinds' saws keep the player's saw's ticks.
+- **Its pack and fuel tank**: its own fit, `vr_worn_backpack_ogre_*` and `vr_adgun_tank_worn_ogre_*` (Combat > Worn
+  Backpacks > Ogres); scene `ogre_packs`.
 - **Every other weapon** follows the grunt's pose keys fitted to its body (`shippedFrom`, `fitScale`), but for its own keys:
   the aims (at its chest: its head is before its shoulders, a gun at the eyes hid its face), the fists and the pickup (its arms and its
   knee on the floor).
 - **Shove**: the layer's (`VR_AGP_Shove`) though id's ogre has none of its own: `VR_EnemyShove_Can`. With its saw
   (in play `vr_agrunt_shove 2` only): the one-handed weapons' keys (`shippedOf`), its other hand pushing.
+- **Heavy** (ogretough): its own monster group, `armedogre` ("Armed Ogres"; `groupOf` by its kind: a stock ogre stays in
+  `ogre`). `disarm` divides every way of losing the weapon, `surprise` and `shovestagger` make a surprise shove's fall and a
+  failed topple's stagger a chance, `sweep` is a leg sweep's; staggered it keeps its feet. Test 285: the table, before and now.
 - **Armour**: the beasts' (`beastarmour.txt`, `twin`), not the humanoids' plates.
 - **See it**: `vr_agcam 1` (the camera round the nearest armed one), `vr_agrunt_strike_demo 1..4` (its strokes in the air:
   any, thrust, swing, smash), `Misc/quakevr/agcam_strip.py` (picture strips). Scenes `ogre_armed`, `ogre_armed_calm`,
@@ -245,6 +256,52 @@ ghost; the arms are the model's (no IK on a ghost). Debug > Toolgun: "Armed Huma
   other kind; the pose `VR_AGP_LeftBlade` beside a one-handed gun). A map's own are rolled on the first frame with a
   player (`VR_AGR_Frame`), a spawner's at once. Precaches at worldspawn: `VR_AGR_Precache`.
 - Tests `vr_agrunt_test 70..73` (`Quake/game/vr_armedrepl_test.cpp`); scenes `agrunt_repl_gunaxe`, `agrunt_repl_map`.
+
+## Loadout rules (loadoutrules)
+
+`quakevr/data/loadouts.txt`: what an armed humanoid a map spawns may hold in place of its usual weapon, a list of chances
+for each kind. `Quake/vr/vr_loadouts.cpp` reads, writes and applies it; `Quake/game/vr_armedrepl.cpp` answers its
+questions. Shipped rules: the ogre's only (a drill, a rocket launcher, the nailguns, the shotguns); `loadouts_default.txt`
+is the same file, for the window's Defaults (a changed default goes in both).
+
+    rule ogre { hand "sidearm" weapon "supernailgun" chance "7" harder "5" eligible "supernailgun" }
+
+| Key | Value |
+|---|---|
+| (kind) | `grunt` `enforcer` `knight` `deathknight` `deathguard` `crossbowknight` `ogre` |
+| `hand` | `main` the right hand's, `sidearm` the left hand's, `melee` its melee weapon (the ogre's and the knights' right hand, a grunt's or an enforcer's left), `both` one in each |
+| `weapon` | a weapon's key (the file's header lists them: `vr_agholds.inc`'s, and `drill`, `dagger`, `spear`, `deathknightsword`, `deathguardsword`, `rotaryshotgun`, `crystallance`) |
+| `chance`, `harder` | percent on Easy; percent more on Nightmare (a third of it on Normal, two thirds on Hard; may be negative) |
+| `eligible` | a player is eligible for that weapon (`VR_AGR_Eligible`: Wild Weaponry makes all of them so) |
+| `owns` | a player has it |
+| `instead` | that hand would hold it with no rule (`none`: nothing) |
+| `map_from`, `map_to` | the map's number in its episode (e1m4: 4); a map with no number never passes `map_to` |
+| `skill_from`, `skill_to` | `easy` `normal` `hard` `nightmare` |
+
+`hand`, `weapon` and `chance` are needed, the rest are conditions that must all hold. At most 24 rules a kind. A rule with
+anything wrong is left out and said on the console with the file's name and line; the others count.
+
+- **The pick**: `VR_AGR_Pick (kind, seed)`, for every armed kind, in a map's replacement or not: first what the settings
+  give it (`VR_AGR_SettingsPick`: the variety tiers, Ranged Knights, the ogre's own two), then the rules from the top, the
+  right hand's and then the left's. The first that hits fills its hand; a left hand's weapon must go with the right one's
+  (`rulePairs`, as `VR_AG_PairsFor`), else the next rule is tried. No rule, or none that hits: the settings' pick, exactly.
+  Each rule draws from a stream of its own, so rules never change what the settings roll. It answers in `vr_agr_code`,
+  `vr_agr_code2`, `vr_agr_gunaxe`. A caller outside a map's replacements calls `VR_AGR_PrecacheRules (kind)` as the map loads.
+- **Never changed**: a weapon the map itself gives (`weapon`, `weapon2`), and AD's variants but its two knights (their gun is
+  who they are).
+- **The seed**: the run's (`vr_run_seed`, `vr_srvrandom.cpp`: new each new game, kept through level changes and in the
+  save), with the spawn point and the kind; the server's, so the same for all in coop. `vr_agrunt_repl_seed` other than 0
+  deals the same in every run; `vr_fresh_map_seeds 0` too.
+- **The window**: `vr_loadoutstudio [<kind> [rule]]` (flat screen; Armed Humanoid Replacements and the Debug menu): a tab a
+  kind, each rule in plain words with how often it arms one, pickers for the one chosen, Move Up / Down, Copy, Remove, Undo,
+  Save, Revert, Defaults, and the weapons they come to on each skill (6,000 rolls of the game's own pick) for a map number
+  and the players' weapons chosen. The window only asks (`askOdds`); the server rolls some in each of its frames
+  (`oddsFrame`), so a remote client's window has no odds and says so.
+- **Console**: `vr_loadouts_reload`, `vr_loadouts_list` (the sentences), `vr_loadouts_save`, `vr_loadouts_map` (this map's
+  armed humanoids, their weapons and a hash of all).
+- **Tests**: `vr_agrunt_test 295` (the file, the pick, no rules, the odds, each shipped weapon held and fired),
+  `Misc/quakevr/loadout_seed_test.py <kit> <agent>` (the seed over save, load, levels and new games), `vr_loadoutstudio test`
+  (`-flatscreenmode`: the window's clicks; it puts the file back). Scene `ogre_loadouts`.
 
 ## AD's and Quoth's variants (archive/ROUND25.md, "humrepl")
 

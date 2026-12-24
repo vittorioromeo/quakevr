@@ -982,7 +982,9 @@ void VR_AGRG_Frame ()
 		t0 = G->vr_agrg_saw_d > 0.0f;
 		if (QI (t0))
 		{
-			t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_saw_start) + 4.0f;
+			// (or from where the two boxes meet at a corner, no nearer to be had: VR_AG_BodiesMet)
+			const float met = 1.4143f * (16.0f + (qc::VR_AGT_Kind () == 6.0f ? 20.0f : 16.0f)) + 1.0f;
+			t1 = qbi::max_ (qbi::cvar_hget (G->cvarh_vr_agrunt_saw_start) + 4.0f, met);
 			t1 = G->vr_agrg_saw_d <= t1;
 		}
 		t0 = t0 && t1;
@@ -1016,7 +1018,7 @@ void VR_AGRG_Frame ()
 			t0 = G->vr_agrg_inside == 0.0f;
 			if (QI (t0))
 			{
-				t1 = mean >= ((0.800000012f * G->vr_ag_rmin) * G->vr_am_range);
+				t1 = mean >= ((0.800000012f * G->vr_ag_rmin) * G->vr_am_range) / qc::VR_AM_Stand (qc::VR_AGT_Kind ());
 			}
 			qc::VR_AGT_Check (Str (s), float (t0 && t1));
 			// else if(vr_agrg_case == 3)

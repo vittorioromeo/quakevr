@@ -106,7 +106,8 @@ void plateWhere(struct edict_s* ent, int piece, int what, float* out);
 // enforcer's own or backpack.mdl) at `size`.
 void packModelBox(edict_t* ent, glm::vec3& mid, glm::vec3& half);
 void packEntityBox(edict_t* pack, float size, glm::vec3& mid, glm::vec3& half);
-// The weight of `ent`'s worn pack on its ragdoll (kg): vr_worn_backpack_mass, the enforcer's vr_worn_backpack_enforcer_mass.
+// The weight of `ent`'s worn pack on its ragdoll (kg): vr_worn_backpack_mass, the enforcer's and the ogre's their own
+// (vr_worn_backpack_enforcer_mass, _ogre_mass).
 [[nodiscard]] float packMass(edict_t* ent);
 // Mod_LoadModel (VR_DerivedModelFile): "<model>#plate<piece>"'s .mdl file (VR_HeapMalloc'd), or null.
 [[nodiscard]] unsigned char* derivedFile(const char* name, unsigned int* path_id);

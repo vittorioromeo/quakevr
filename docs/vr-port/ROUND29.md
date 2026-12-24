@@ -226,3 +226,120 @@ still needs the player's log and headset verification.
   own mask and falls back to its own pose when the first view lacks the current model.
 - The guest-panel tests select Quake before testing campaign choices. The fake OpenXR runtime paces the audio
   fade check so the mixer gets at least 100 ms of real time. Both keep the existing assertions.
+
+## ogresaw: the armed ogre's saw strokes hurt as id's ogre's, and its pack fit (branch agent/ogresaw, 2026-12-24)
+
+A clean stroke of the armed ogre's chainsaw or drill does what one whole attack of id's ogre does. Before, the thrust's
+tip passed 17-19 units beside a still player (its aim was taken from the hand before the body's turn), and the swing and
+smash met him for one or two of the saw's 0.1 s ticks. Damage per attack, 16 distances and angles (44 to 70 units):
+
+| | id's swing / smash | thrust | swing | smash | drill |
+|---|---|---|---|---|---|
+| before | 41.3 / 35.4 | 8.0 | 14.0 | 12.6 | 6.0 |
+| now | 42.9 / 35.6 | 38.0 | 38.0 | 36.4 (25.3 at worst) | 38.0 |
+| parried | 8.8 / 10.9 | 2.4 | 4.8 | 3.2 | 2.4 |
+
+- **Setting**: `vr_agrunt_saw_dmg_ogre` (76, a whole clean stroke, before `vr_agrunt_damage_scale` 0.5; Tunables, "Ogre's
+  Saw Stroke Damage"). A stroke has a set number of cuts (`onesaw::bites`: thrust and drill 4, swing 2, smash 3), each an
+  even share and 0.1 s apart, so stepping out partway pays only for the cuts taken.
+- **Contact** (`oneSawBites`, vr_armedgrunt_pose.cpp): the bar's way since the last frame is swept, so a quick stroke
+  meets him at any frame rate. The strokes aim from the turned body (`onesaw::turned`), level out at the chest, and step
+  in through the blow (`onesaw::stepIn`) up to 46 units. The player's own saw and the other kinds' are unchanged.
+- **Other kinds** (measured only): a grunt's saw stroke 25.2 at 44 units, 13.2 at 52, 0 from 60; an enforcer's 3.6 at 44,
+  0 from 52.
+- **Pack fit**: `vr_worn_backpack_ogre_*` and `vr_adgun_tank_worn_ogre_*` (Combat > Worn Backpacks > Ogres), as the
+  enforcer's. It wore the grunt's fit before: the pack stood off its back and the tank hung at its hip. Its tank is
+  placed from its back, beside the pack, not from the pack's back as the enforcer's.
+- **Tests**: `vr_agrunt_test 294` (each stroke against id's, parried, dodged, left; 8/0, 5 failed before; the armed
+  strokes pass at 72 and 20 fps), `vr_rag1108_test 6` (5/0; 4 failed with the settings unread).
+  Scene `ogre_packs`. `vr_debug_chainsaw 3` prints the bar's way each frame in test 294.
+- **Known**: `vr_agrunt_test 35` with kind 6 fails its "Ogre's Chainsaw" case, as before this change: the test does not
+  find where to hold your weapon against a one-handed saw. 294 checks that parry by `vr_parry_test_force`.
+## loadoutrules: rules for the armed humanoids' weapons, and an editor (branch agent/loadoutrules, 2026-12-24)
+
+- With Armed Ogres on (`vr_agogre`, still 0 by default) a few of a map's ogres hold a drill in place of the chainsaw, or a
+  nailgun, super nailgun, shotgun, double-barrelled shotgun or (from an episode's fifth map) rocket launcher in place of the
+  grenade launcher. Chances on Easy, then what Nightmare adds: drill 8 +4, rocket launcher 4 +2, super nailgun 7 +5,
+  nailgun 7 +3, double-barrelled shotgun 6 +3, shotgun 3 +2; all but the drill and the shotgun only once a player is
+  eligible for that gun. Chainsaw and grenade launcher stay with 69 / 64 / 60 / 56% of them (Easy to Nightmare, map 7,
+  every weapon) and 88 / 87 / 84 / 83% for a player with the first weapons.
+- The rules are `quakevr/data/loadouts.txt`, for every armed kind; its language, the pick and the seed: ARMED_MONSTERS.md,
+  "Loadout rules". The other kinds ship without rules: their weapons are as before.
+- The Loadout Rules window (`vr_loadoutstudio`, flat screen) edits them.
+- `vr_agrunt_repl_seed` other than 0 now deals the same weapons in every game. Before, the run's own seed was still mixed
+  in unless New Each Time was off. The help of both rows says what they do now.
+- Tests: `vr_agrunt_test 295` 14/0, `loadout_seed_test.py` 6/0, `vr_loadoutstudio test` 16/0.
+- Open: the window is flat-screen only, like the Weather Studio. In a headset, edit the file and `vr_loadouts_reload`.
+## ogrereach: armed humanoids attack when they can get no nearer, and stand their ground by kind (branch agent/ogrereach, 2026-12-24)
+
+**The stuck run.** An attack with a saw began within 44 units of you, middle to middle (fists 52, other blades their
+standoff). A run's step is whole or not taken, so a run ends up to a step short of the boxes' meeting, and boxes that
+meet at a corner stand 1.4 times further apart than side to side: the author's ogre ran in place at 50.4 units.
+
+- `VR_AG_CloseIn` (from `ai_run`) walks just what is left when a whole step no longer fits; `VR_AG_CheckAttack` starts
+  the attack within the old distance (`VR_AG_MeleeFrom`) or when the bodies have met (`VR_AG_BodiesMet`, from the two boxes).
+- A two-handed saw or drill (not an ogre's, held in one hand) leans over to an enemy it has met, no more than
+  `vr_enemy_melee_ag_reach`: a short-armed enforcer or death knight holds it 45 to 55 degrees across, and it passed beside
+  you at a corner. Their pose keys are unchanged.
+
+**Stand your ground.** `vr_agrunt_stand_<kind>`: ogre 2, death knight 1.5, knight and death guard 1.25, grunt, enforcer and
+crossbow knight 1 (`VR_AM_Stand`). Rows: Tunables > Combat > Armed Grunts > AI Behaviour.
+
+- With a gun, the least, best and most distances of `VR_AG_Ranges` are divided by it. The least stays 16 units past the
+  distance it goes for you at (never above what it is at 1), so it backs off first and does not swap to and fro. A
+  launcher keeps `VR_AG_MinRange` + 10.
+- It goes for you from a little further (`VR_AM_Rush`: 1 + `vr_agrunt_stand_rush` 0.25 per 1 above 1): the axe drawn for
+  its gun at 84 times this, the gun again at 150 times this, the step in to a shove (not with a launcher).
+- 1 gives the distances from before. The death knight's `vr_am_range` 0.85 became 1; the enforcer's stays.
+
+**Tests** (vrtesthall, `vr_ogrereach_test.cpp`; AD's kinds need `vr_campaign_native ad`, else a knight stands in for them).
+`vr_agrunt_test 290` meleemeet: 7 kinds x saw, drill, sword, fists x straight on, two corner placements and the save's: it
+attacks, is not idle over 2 s, half its strokes hit; 45 of 112 failed before. `291` standground: with a shotgun a grunt keeps 255
+units, a death knight 181, an ogre 173, and each backs off from you inside its least; a grenade launcher's holder stays out
+of its blast; the axe is drawn at 84 (grunt) to 105 (ogre).
+
+
+## ogretough: armed ogres are hard to disarm, stagger, topple and sweep (branch agent/ogretough, 2026-12-24)
+
+Only the armed ogre (`armed::ogre`): it has a monster group of its own, `armedogre` ("Armed Ogres"). Stock ogres and the
+grunts keep every number (their new keys are 1, which is the old code path).
+
+Why it gave way so easily: any blow of 10 damage at the gun hand, any strike over 4.5 m/s or a second parried blow in a row took
+its weapon. A shove or kick with any chance at all always began a staggering ragdoll, and many of those fell over by their
+own lean whatever the roll said. From behind or unaware it fell for certain. Sweeps were off (`sweep 0`).
+
+- `disarm` (1.6; menu "Disarm Resistance"): scales every way of losing the weapon: strikes, body blows, parries, tugs, throws, shots,
+  falls. Over 1 a fast strike also rolls, once a swing; one that fails knocks the weapon aside.
+- `surprise` (0.45; "Surprise Shove"): the chance that a shove from behind or on an unaware one floors it; else it is rolled as
+  one from the front.
+- `shovestagger` (0.4; "Shove Stagger"): the chance that a blow which does not topple it staggers it, more when it is hurt; else it is only
+  pushed. Such a stagger keeps its feet (as a parry's does), so the rolled chance is its whole chance to go down.
+- `sweep` (0.6) is now a chance, 0 to 1, for the held weapon's sweep and the flat key's. Also `resist` 3.5, `push` 0.7,
+  `stagger` 0.5, `poise` 1.6, `kdscale` 0.75.
+
+`vr_agrunt_test 285` (vrtesthall, 40 tries a row, one seed; "before" is the armed ogre with the stock ogre group's settings).
+Disarmed / staggered / down, %:
+
+| blow | grunt | ogre before | ogre now |
+|---|---|---|---|
+| punch 3.5 m/s at its arm | 0 / 2 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| punch 5.5 m/s at its arm | 100 / 0 / 0 | 97 / 0 / 0 | 0 / 0 / 0 |
+| punch 9 m/s at its arm | 100 / 0 / 0 | 95 / 0 / 0 | 67 / 0 / 0 |
+| 4 punches on its raised gun | 100 / 0 / 0 | 100 / 0 / 0 | 0 / 0 / 0 |
+| tug (300-1100 N, 0.5 s) | 85 / 0 / 0 | 90 / 0 / 0 | 62 / 0 / 0 |
+| tug, unaware, from behind | 100 / 0 / 0 | 100 / 0 / 0 | 57 / 0 / 0 |
+| kick | 100 / 0 / 100 | 0 / 80 / 20 | 0 / 30 / 5 |
+| jumping kick | 100 / 0 / 100 | 0 / 47 / 52 | 0 / 37 / 10 |
+| kick, at 25% health | 100 / 0 / 100 | 0 / 52 / 47 | 0 / 57 / 20 |
+| kick, already staggering | 15 / 0 / 100 | 0 / 50 / 50 | 0 / 72 / 27 |
+| shove, front | 0 / 22 / 77 | 0 / 82 / 17 | 0 / 40 / 12 |
+| shove, from behind | 0 / 0 / 100 | 0 / 0 / 100 | 0 / 27 / 30 |
+| leg sweep key | 0 / 0 / 100 | 0 / 0 / 45 | 0 / 0 / 7 |
+| staff leg sweep, fast enough | 0 / 0 / 100 | 0 / 0 / 0 | 0 / 0 / 42 |
+
+The test turns craters off: a stray ogre grenade holed the floor and every later ogre fell there (rows went from 10% to
+100% down between runs). It needs level floor before the player, so vrtesthall only.
+
+Fixed on the way: `VR_Knockdown_Restagger`'s debug print (`vr_knockdown_debug 1`) named the monster by the wrong string number.
+
+Open: the numbers are measured on the mock with scripted blows, not with real hands.

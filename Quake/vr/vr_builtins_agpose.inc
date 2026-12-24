@@ -1440,6 +1440,7 @@ void agArmsGun(edict_t* g, edict_t* p, edict_t* pL) // VR_AGP_ArmsGun
     in.shoulder     = agGlm(AGV(vr_am_sh_r));
     in.shoulderLeft = agGlm(AGV(vr_am_sh_l));
     in.target       = agGlm(agTargetLocal(g));
+    in.waist        = agGlm(agFit(g, {-4.7f, 0.9f, 4.8f})); // (agTurnPose's)
     return onesaw::pose(in);
 }
 // Its arms: the saw in its right hand, its left hand free or holding gun `gun` (its left blade is agLeftBlade's).
