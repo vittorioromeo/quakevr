@@ -389,3 +389,43 @@ ogre stood by him unstaggered for over 1 s.
 - Open: AD's hammer, mace and cleaver ogres no longer throw grenades. All wear id's ogre's look: AD's meshes and MG3's skin
   don't fit the armed model. An ogre felled in the arena drops its saw or drill, from wave 8 on; the arena's own chainsaws
   start at wave 16.
+
+## grassfar: far grass, and the far shotgun that flickered (branch agent/grassfar, 2026-12-24)
+
+Grass (his note vrstart_2026-12-24_20-17-28):
+
+- Before: every blade to `vr_grass_distance` 900 units, all shrinking together over the last 180. Now it is drawn to 2400
+  (High; Low 1200, Medium 1600, Ultra 3600; the slider goes to 3600). The bare dark ground in the middle of his picture is
+  the gully's bank, rock: no grass grows on it at any distance. The bare far shore was the limit.
+- Past `vr_grass_thin_start` (450 units) the grass thins out blade by blade. Each blade has a rank, spread evenly over its
+  tuft and kept in the low part of its seed (`thinning::seedWithRank`); at a distance only the ranks under
+  (start / distance) ^ `vr_grass_thin_power` (1.5) stand. A blade shrinks into the ground at its own distance, always the
+  same one, so no patch and no tuft goes at once. The ones left are up to `vr_grass_thin_wide` (2.5) times wider and cover
+  the ground as the near ones do (their contact discs grow too). Over the last 40% of the reach their colour goes to the
+  ground's own; over the last fifth they end one by one.
+- A chunk's buffer holds its blades in rank order, so a far chunk sends its first ones only (`standing`). Light, wind,
+  burns, cuts, portal views and splitscreen are the near grass's: the same blades, the same shader (`GRASS_THIN_GLSL`).
+- Sent at his spot: 45,400 blades an eye (44,000 before, 91,800 if all were drawn to 2400); at the lookout 64,000 (56,000
+  before, 199,500 all).
+- Cost (PC, 2064-pixel eyes, High, medians of 4 interleaved windows of 200 frames): GPU an eye 0.092 ms at his spot (0.085
+  before) and 0.180 at the lookout (0.122); drawing's CPU, both eyes, 0.08 ms (0.05). The whole frame's GPU: 2.81 ms (2.79)
+  and 3.35 (3.23). Thinned but ended at 900, as on the Quest: 0.075 and 0.122. Not measured on a headset.
+- The Quest's presets keep grass off; turned on there by hand it ends at 900 (Quest 2: 700), thinned.
+- Tests: `vr_grass_far_test` (on the map you are on; it needs no picture) 5/0, two seats 10/0; with the old reach and no
+  thinning 4/1 (nothing at 1000 units and past). On a walk of 600 units the far grass changes by at most 1.07% a step of 8
+  units (2.43% before) and no blade by more than 0.08 of its size (0.15 before).
+- Open: the bend map is 2048 units across, so grass flattened under a thing about 1000 units away stands up again. Cuts and
+  burns show at any distance. `vr_grass_stream_test`'s "no hitch" line fails when other games run beside it (12 to 15 ms;
+  alone 1.8 ms, limit 6).
+
+The gun (his note vrtesthall_2026-12-24_20-25-14):
+
+- Not the dual wielding, the off hand, transparency or the map: both guns are drawn once, whole and steady. The shotgun's
+  two guide rods (the auto pump's) were painted nearly white. Eight metres off they are thinner than a pixel, so they broke
+  into bright dots as bright as the floor behind, which came and went with every small move, and looked like holes. The nail
+  pistol has no such line.
+- The rods are painted in grey steel now, in the gun's source `.blend` skin, so every shotgun has them: enemies' and yours.
+  White dots on the gun over 16 small head turns at 4 / 8 / 12 m: 130 / 10.5 / 3.7 before, 125 / 5.2 / 1.2 after (the nail
+  pistol: 69 / 5.3 / 2).
+- `check_mdl_art.py` has a `sparkle` line for long thin near-white faces: the old shotgun 13.9 square units, now none; the
+  only other weapon with them is the toolgun, which no monster holds. Scenario: `agrunt_dual_far`.
