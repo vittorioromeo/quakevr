@@ -657,11 +657,16 @@ vr_bodytrack_auto_restart|1|Body|Restart When Broken at Start|Advanced Settings 
 vr_bodytrack_slime|1|Body|SlimeVR Legs|Advanced Settings > Body > SlimeVR Legs
 |1|Body|Align Legs|Advanced Settings > Body > Align Legs
 vr_bodytrack_slime_weight|1|Body|Standing Tracking|Advanced Settings > Body > Standing Tracking
+vr_bodytrack_slime_feet|1|Body|Foot Rotation|Advanced Settings > Body > Foot Rotation
+vr_bodytrack_slime_torso|1|Body|Hip + Chest Blend|Advanced Settings > Body > Hip + Chest Blend
 vr_bodytrack_slime_walk|1|Body|Walking Tracking|Advanced Settings > Body > Walking Tracking
 vr_bodytrack_slime_smooth|1|Body|Leg Smoothing|Advanced Settings > Body > Leg Smoothing
 vr_bodytrack_slime_kicks|1|Body|Physical Kicks|Advanced Settings > Body > Physical Kicks
+vr_bodytrack_slime_contacts|1|Body|Foot Contacts|Advanced Settings > Body > Foot Contacts
+vr_bodytrack_slime_sweep|1|Body|Sweep Height|Advanced Settings > Body > Sweep Height
 vr_bodytrack_slime_speed|1|Body|Kick Speed|Advanced Settings > Body > Kick Speed
 vr_bodytrack_slime_maxspeed|1|Body|Full Power Speed|Advanced Settings > Body > Full Power Speed
+vr_bodytrack_slime_stretch|1|Body|Leg IK Stretch|Advanced Settings > Body > Leg IK Stretch
 vr_bodytrack_slime_range|1|Body|Kick Reach|Advanced Settings > Body > Kick Reach
 vr_body_torso_back|1|Body|Torso Offset|Advanced Settings > Body > Torso Offset
 vr_body_legs_back|1|Body|Legs Offset|Advanced Settings > Body > Legs Offset
@@ -728,16 +733,17 @@ vr_agarms_lod_distant_at|1|Graphics|Arms' Detail: Distant From|Advanced Settings
 vr_agarms_lod_unseen|1|Graphics|Arms' Detail: Out of View|Advanced Settings > Graphics > Arms' Detail: Out of View
 vr_agarms_lod_margin|1|Graphics|Arms' Detail: View Margin|Advanced Settings > Graphics > Arms' Detail: View Margin
 |1|Graphics|Reset This Page|Advanced Settings > Graphics > Reset This Page
-@page|2|Motion Recorder||Advanced Settings > Motion Recorder
-|2|Motion Recorder|Melee Recording Room|Advanced Settings > Motion Recorder > Melee Recording Room
-vr_motion_armed|2|Motion Recorder|Arm Recorder|Advanced Settings > Motion Recorder > Arm Recorder
-vr_motion_category|2|Motion Recorder|Category|Advanced Settings > Motion Recorder > Category
-vr_motion_detail|2|Motion Recorder|Detail|Advanced Settings > Motion Recorder > Detail
-vr_motion_button|2|Motion Recorder|Record Button|Advanced Settings > Motion Recorder > Record Button
-|2|Motion Recorder|Delete Last Take|Advanced Settings > Motion Recorder > Delete Last Take
-vr_motion_preroll|2|Motion Recorder|Lead-in|Advanced Settings > Motion Recorder > Lead-in
-vr_motion_tail|2|Motion Recorder|Tail|Advanced Settings > Motion Recorder > Tail
-|2|Motion Recorder|Reset This Page|Advanced Settings > Motion Recorder > Reset This Page
+@page|1|Motion Recorder||Advanced Settings > Motion Recorder
+|1|Motion Recorder|Select Tracked Feet|Advanced Settings > Motion Recorder > Select Tracked Feet
+|1|Motion Recorder|Melee Recording Room|Advanced Settings > Motion Recorder > Melee Recording Room
+vr_motion_armed|1|Motion Recorder|Arm Recorder|Advanced Settings > Motion Recorder > Arm Recorder
+vr_motion_category|1|Motion Recorder|Category|Advanced Settings > Motion Recorder > Category
+vr_motion_detail|1|Motion Recorder|Detail|Advanced Settings > Motion Recorder > Detail
+vr_motion_button|1|Motion Recorder|Record Button|Advanced Settings > Motion Recorder > Record Button
+|1|Motion Recorder|Delete Last Take|Advanced Settings > Motion Recorder > Delete Last Take
+vr_motion_preroll|1|Motion Recorder|Lead-in|Advanced Settings > Motion Recorder > Lead-in
+vr_motion_tail|1|Motion Recorder|Tail|Advanced Settings > Motion Recorder > Tail
+|1|Motion Recorder|Reset This Page|Advanced Settings > Motion Recorder > Reset This Page
 @page|2|Review Takes||Advanced Settings > Review Takes
 vr_motion_review_show|2|Review Takes|Show|Advanced Settings > Review Takes > Show
 vr_motion_review_category|2|Review Takes|Category|Advanced Settings > Review Takes > Category
@@ -4018,6 +4024,7 @@ vr_agrunt_fall_impact_window|2|Tunables|Fall Impact: Stop Window|Advanced Settin
 vr_agrunt_fall_impact_held|2|Tunables|Fall Impact: Held Share|Advanced Settings > Debug > Tunables > Fall Impact: Held Share
 vr_agrunt_fall_impact_reach|2|Tunables|Fall Impact: Held Reach|Advanced Settings > Debug > Tunables > Fall Impact: Held Reach
 vr_agrunt_rag_grab_weapon|2|Tunables|Grab: Ragdoll's Weapon Within|Advanced Settings > Debug > Tunables > Grab: Ragdoll's Weapon Within
+vr_agrunt_wrist|2|Tunables|Hand: Up to the Wrist|Advanced Settings > Debug > Tunables > Hand: Up to the Wrist
 vr_agrunt_rag_limb_grab|2|Tunables|Grab: Ragdoll's Weapon Hand|Advanced Settings > Debug > Tunables > Grab: Ragdoll's Weapon Hand
 vr_agrunt_tug_pull_force|2|Tunables|Tug: Least Pull|Advanced Settings > Debug > Tunables > Tug: Least Pull
 vr_agrunt_tug_snap|2|Tunables|Tug: Yank Tears It Out At|Advanced Settings > Debug > Tunables > Tug: Yank Tears It Out At
@@ -4092,6 +4099,7 @@ vr_unarmed_tell_mul_strike|2|Tunables|Phase x: Strike|Advanced Settings > Debug 
 vr_unarmed_tell_mul_follow|2|Tunables|Phase x: Follow-Through|Advanced Settings > Debug > Tunables > Phase x: Follow-Through
 vr_unarmed_tell_mul_recover|2|Tunables|Phase x: Recovery|Advanced Settings > Debug > Tunables > Phase x: Recovery
 vr_agrunt_parry_damage|2|Tunables|Parry: Damage Kept|Advanced Settings > Debug > Tunables > Parry: Damage Kept
+vr_agrunt_parry_wear|2|Tunables|Parry: Tough Grip's Wear|Advanced Settings > Debug > Tunables > Parry: Tough Grip's Wear
 vr_agrunt_parry_cost|2|Tunables|Parry: Stamina Per Parry|Advanced Settings > Debug > Tunables > Parry: Stamina Per Parry
 vr_agrunt_parry_count|2|Tunables|Parry: Parries Before Disarm|Advanced Settings > Debug > Tunables > Parry: Parries Before Disarm
 vr_agrunt_parry_recover|2|Tunables|Parry: Recovery|Advanced Settings > Debug > Tunables > Parry: Recovery
@@ -4110,6 +4118,7 @@ vr_agrunt_melee_dmg_sword|2|Tunables|Sword Blow Damage|Advanced Settings > Debug
 vr_agrunt_melee_dmg_hammer|2|Tunables|Hammer Blow Damage|Advanced Settings > Debug > Tunables > Hammer Blow Damage
 vr_agrunt_melee_dmg_chainsaw|2|Tunables|Chainsaw Swing Damage|Advanced Settings > Debug > Tunables > Chainsaw Swing Damage
 vr_agrunt_disarm_kick_tough|2|Tunables|Kicks Disarm Armed Ogres|Advanced Settings > Debug > Tunables > Kicks Disarm Armed Ogres
+vr_agrunt_disarm_haft_tough|2|Tunables|Punches Disarm Hammer Ogres|Advanced Settings > Debug > Tunables > Punches Disarm Hammer Ogres
 vr_agrunt_saw_dmg_ogre|2|Tunables|Ogre's Saw Stroke Damage|Advanced Settings > Debug > Tunables > Ogre's Saw Stroke Damage
 vr_agrunt_melee_dmg_gunbutt|2|Tunables|Gun Butt Damage|Advanced Settings > Debug > Tunables > Gun Butt Damage
 vr_agrunt_melee_dmg_bayonet|2|Tunables|Bayonet Thrust Damage|Advanced Settings > Debug > Tunables > Bayonet Thrust Damage
@@ -4122,6 +4131,9 @@ vr_agrunt_stand_dknight|2|Tunables|Stand Your Ground: Death Knights|Advanced Set
 vr_agrunt_stand_dguard|2|Tunables|Stand Your Ground: Death Guards|Advanced Settings > Debug > Tunables > Stand Your Ground: Death Guards
 vr_agrunt_stand_dcrossbow|2|Tunables|Stand Your Ground: Crossbow Knights|Advanced Settings > Debug > Tunables > Stand Your Ground: Crossbow Knights
 vr_agrunt_stand_ogre|2|Tunables|Stand Your Ground: Ogres|Advanced Settings > Debug > Tunables > Stand Your Ground: Ogres
+vr_agrunt_splash_share|2|Tunables|Launchers: Own Splash Accepted|Advanced Settings > Debug > Tunables > Launchers: Own Splash Accepted
+vr_agrunt_patience|2|Tunables|Patience: You Too Near|Advanced Settings > Debug > Tunables > Patience: You Too Near
+vr_agrunt_patience_rush|2|Tunables|Patience: Rush For|Advanced Settings > Debug > Tunables > Patience: Rush For
 vr_agrunt_stand_rush|2|Tunables|Stand Your Ground: Rush Share|Advanced Settings > Debug > Tunables > Stand Your Ground: Rush Share
 vr_agrunt_range_walkfire|2|Tunables|Walking Fire|Advanced Settings > Debug > Tunables > Walking Fire
 vr_agrunt_friendly_care|2|Tunables|Careful of Friends|Advanced Settings > Debug > Tunables > Careful of Friends

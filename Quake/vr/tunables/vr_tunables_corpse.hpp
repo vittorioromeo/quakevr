@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "3b1765c7bc482307")
+#pragma detect_mismatch("qvr_tunables_table", "b9e8b2ced48a92dc")
 #endif
 
 namespace qvr
@@ -47,7 +47,7 @@ inline constexpr Tunable vr_corpse_dmg_bash{"vr_corpse_dmg_bash", "1", tunableVa
 inline constexpr Tunable vr_corpse_dmg_other{"vr_corpse_dmg_other", "1", tunableValue("1")};
 inline constexpr Tunable vr_corpse_placed_wake{"vr_corpse_placed_wake", "160", tunableValue("160")};
 #else
-extern Tunable tunables[3992]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3993]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_corpse_health_mult = tunables[454];
 inline constexpr Tunable& vr_corpse_collide_mass = tunables[455];
 inline constexpr Tunable& vr_corpse_collide_friction = tunables[456];

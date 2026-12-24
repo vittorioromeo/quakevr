@@ -5,6 +5,8 @@
 // game's rolls its own), counting how often it lost its weapon, staggered, went down. Ends on `agtest: test 285 over`.
 // The punch is W_FistMelee's: the hand's strike on its weapon first (VR_AG_WeaponStruck, as each frame of a swing), then the
 // blow's damage by its speed (VR_Melee_Decide's strength) on the body there.
+// cvar scratch1: only these columns (a mask: 8 the saw, 16 the hammer), scratch2: only this blow (its number + 1), 160 tries and
+// no checks; scratch3: another seed; scratch4 1: a line for each punch (where it met its weapon and hand, what took it).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -76,11 +78,6 @@ enum Blow
 	Blows
 };
 
-// Tries of each: more of the kicks and the sweep key, whose shares (7 to 40%) are compared: 40 swung by 15 points.
-constexpr int Tries (int blow)
-{
-	return blow == Kick || blow == KickHurt || blow == KickStaggering || blow == FlatSweep ? 3 * kTries : kTries;
-}
 constexpr const char* kBlows[Blows] = {
     "punch 3.5 m/s at its arm",
     "punch 5.5 m/s at its arm",
@@ -113,14 +110,32 @@ struct OgreTough
 	Tally tally[Columns][Blows];
 	float kept[mg::paramCount]; // the armed ogres' settings
 	float flagsWas, yankWas, kindWas, craterWas;
-	int unarmed;
+	int unarmed, marked; // tries with no weapon in its hand; punches the game took for the one before
 	glm::vec3 you; // where you stand: room before you for it to stagger in
 	bool roomy;
+	bool partial; // some columns or one blow only: no checks
+	bool trace; // a line for each punch
 	glm::vec3 spot; // where this one stands: each try from there
 	char msgs[kMsgs][300];
 	int msg;
 };
 OgreTough ot; // seat-shared: a test's own (the server's one run)
+
+// Tries of each: more of the kicks, the sweep key and the hard punch, whose shares are compared: 40 swung by 15 points.
+int Tries (int blow)
+{
+	if (ot.partial || blow == PunchHard)
+		return 4 * kTries;
+	return blow == Kick || blow == KickHurt || blow == KickStaggering || blow == FlatSweep ? 3 * kTries : kTries;
+}
+
+// Whether this run tries `blow` on `column`.
+bool Wanted (int column, int blow)
+{
+	const int columns = (int)Cvar_VariableValue ("scratch1"), only = (int)Cvar_VariableValue ("scratch2");
+	return blow < Blows && (columns == 0 || (columns & (1 << column)) != 0) && (only == 0 || blow == only - 1) &&
+	       (column <= OgreNow || blow <= JumpKick);
+}
 
 char* Msg ()
 {
@@ -205,14 +220,33 @@ void Punch (Ent p, Ent g_, float sp, bool onGun)
 	at += glm::vec3 (Between (-4.0f, 4.0f), Between (-4.0f, 4.0f), Between (-4.0f, 4.0f));
 	const glm::vec3 dir = qbi::normalize (at - (E (p)->origin + glm::vec3 (0.0f, 0.0f, 14.0f)));
 	HandBlow (p, at, dir, sp * Between (0.9f, 1.1f));
+	const float offWeapon = qc::VR_AGS_HullGap (g_, w, 1.0f, at, at, 0.0f);
+	const float offHand = qc::VR_AGS_HullGap (g_, w, 2.0f, at, at, 0.0f);
+	// (the game takes this hand's next 0.3 s for the last blow's: on a blade, or parried)
+	const bool marked = qc::VR_AG_BladeMarked (g_, p, 1.0f) != 0.0f || qc::VR_AGPar_Marked (g_, p, 1.0f) != 0.0f;
+	ot.marked += marked ? 1 : 0;
+	G->vr_ag_strike_why = G->vr_agbc_why = Str (PR_SetEngineString (""));
 	qc::VR_AG_WeaponStruck (g_, w);
-	if (!E (g_)->vr_ag_prop || E (g_)->vr_knockdown != 0.0f)
+	const bool struck = !E (g_)->vr_ag_prop;
+	if (ot.trace)
+		Con_Printf ("ogretough try: %s, %s: fist %.1f off its weapon, %.1f off its hand; %s%s: %s%s\n",
+		            kColumns[ot.column],
+		            kBlows[ot.blow],
+		            offWeapon,
+		            offHand,
+		            marked ? "taken for the last blow, " : "",
+		            struck ? "TOOK" : "not taken",
+		            PR_GetString (G->vr_ag_strike_why.id ()),
+		            PR_GetString (G->vr_agbc_why.id ()));
+	if (struck || E (g_)->vr_knockdown != 0.0f)
 		return;
 	const float damage = qc::VRMeleeDmg (p, 1.0f, qbi::cvar_hget (G->cvarh_vr_dmg_fist));
 	const SelfScope selfScope (p);
 	qc::VR_Hit_Begin (1.0f, 1.0f, at, dir); // (QVR_HITKIND_MELEE, the main hand)
 	qc::T_Damage_VRMelee (g_, p, p, damage);
 	qc::VR_Hit_End ();
+	if (ot.trace)
+		Con_Printf ("ogretough try: ... the blow of %.1f on its body: %s\n", damage, E (g_)->vr_ag_prop ? "no" : "TOOK");
 }
 
 // your kick (impulse 19's), at what stands before you
@@ -293,6 +327,17 @@ void FindRoom (Ent p)
 	bi::setorigin (p, ot.you);
 }
 
+// on to the next column and blow of this run, from where it is
+void NextWanted ()
+{
+	while (ot.column < Columns && !Wanted (ot.column, ot.blow))
+		if (++ot.blow >= Blows)
+		{
+			ot.blow = 0;
+			ot.column++;
+		}
+}
+
 // what the try did to it, and what is left of it put away
 void Count (Ent g_)
 {
@@ -307,13 +352,24 @@ void Count (Ent g_)
 	t.disarmed += disarmed ? 1 : 0;
 	t.down += down ? 1 : 0;
 	t.staggered += staggered ? 1 : 0;
+	if (ot.blow <= PunchRaised) // (the fist back: its blow, still fresh, struck again in the game's own frames between)
+	{
+		const Ent b = qc::VR_Blow (G->vr_agt_player, 1.0f);
+		b.set (&qfields::mh_n, 0.0f);
+		b.set (&qfields::mh_fast, 0.0f);
+		b.set (&qfields::mh_fresh, 0.0f);
+		G->vr_agt_player.set (&qfields::handvel, glm::vec3 (0.0f));
+	}
 	G->vr_ag_tug_test_force = 0.0f;
 	ot.shaken = ot.fell = false;
 	ot.tries++;
 	ot.phase = 2;
 	// (a blow on the body: a new one for each, what the last blow left never the next one's)
 	const bool pushed = ot.blow >= Kick && ot.blow <= FlatSweep;
-	if (disarmed || down || staggered || tugged || pushed || E (g_)->vr_knockdown != 0.0f)
+	// (a punch stopped on its blade: its arm knocked aside, and the next 0.3 s of that hand's punches taken for the same one.
+	// Most of the saw's tries were such, fewer of the hammer's: it looked twice as easy to take.)
+	const bool onBlade = E (g_)->vr_agbc_by.bits () != 0;
+	if (disarmed || down || staggered || tugged || pushed || onBlade || E (g_)->vr_knockdown != 0.0f)
 	{
 		qc::VR_AGT_Remove (g_);
 		qc::VR_AGT_ClearWeapons ();
@@ -325,10 +381,10 @@ void Count (Ent g_)
 		ot.tries = 0;
 		ot.blow++;
 	}
-	if (ot.blow >= Blows || (ot.column > OgreNow && ot.blow > JumpKick))
+	const int column = ot.column;
+	NextWanted ();
+	if (ot.column != column)
 	{
-		ot.blow = 0;
-		ot.column++;
 		if (G->vr_agt_grunt)
 			qc::VR_AGT_Remove (G->vr_agt_grunt);
 		G->vr_agt_grunt = G->world;
@@ -341,22 +397,12 @@ int Share (int column, int blow, int Tally::* what)
 	return ot.tally[column][blow].*what * 100 / Tries (blow);
 }
 
-void Finish (Ent p)
+void Checks ()
 {
-	for (int b = 0; b < Blows; b++)
-	{
-		Con_Printf ("ogretough 285: %-28s", kBlows[b]);
-		for (int c = 0; c < Columns; c++)
-			Con_Printf (" | %s: disarmed %3d%% staggered %3d%% down %3d%%",
-			            kColumns[c],
-			            Share (c, b, &Tally::disarmed),
-			            Share (c, b, &Tally::staggered),
-			            Share (c, b, &Tally::down));
-		Con_Printf ("\n");
-	}
 	constexpr auto lost = &Tally::disarmed;
 	Check ("ogretough: room to stagger in", ot.roomy);
 	Check ("ogretough: every try stood armed", ot.unarmed == 0);
+	Check ("ogretough: every punch a new one to the game", ot.marked == 0);
 	Check ("ogretough: a grunt loses its gun to a medium punch at its arm", Share (Grunt, PunchMedium, lost) >= 50);
 	Check ("ogretough: a light or medium punch never disarms the ogre",
 	       Share (OgreNow, PunchLight, lost) == 0 && Share (OgreNow, PunchMedium, lost) == 0);
@@ -396,6 +442,23 @@ void Finish (Ent p)
 	           Share (OgreNow, StaffSweep, downs) > 0 && Share (OgreNow, StaffSweep, downs) <= 80);
 	Check ("ogretough: the leg sweep key's is rarer than before",
 	       Share (OgreNow, FlatSweep, downs) < Share (OgreBefore, FlatSweep, downs));
+}
+
+void Finish (Ent p)
+{
+	for (int b = 0; b < Blows; b++)
+	{
+		Con_Printf ("ogretough 285: %-28s", kBlows[b]);
+		for (int c = 0; c < Columns; c++)
+			Con_Printf (" | %s: disarmed %3d%% staggered %3d%% down %3d%%",
+			            kColumns[c],
+			            Share (c, b, &Tally::disarmed),
+			            Share (c, b, &Tally::staggered),
+			            Share (c, b, &Tally::down));
+		Con_Printf ("\n");
+	}
+	if (!ot.partial)
+		Checks ();
 	E (p)->flags = ot.flagsWas;
 	SetCvar ("vr_agrunt_disarm_yank", ot.yankWas);
 	SetCvar ("vr_geomod", ot.craterWas);
@@ -417,7 +480,10 @@ void VR_AGOT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		ot = OgreTough {};
-		ot.seed = 285u;
+		ot.seed = 285u + (unsigned)Cvar_VariableValue ("scratch3") * 7919u;
+		ot.partial = Cvar_VariableValue ("scratch1") != 0.0 || Cvar_VariableValue ("scratch2") != 0.0;
+		ot.trace = Cvar_VariableValue ("scratch4") != 0.0;
+		NextWanted ();
 		for (int i = 0; i < mg::paramCount; i++)
 			ot.kept[i] = mg::setting (mg::armedogreGroup, static_cast<mg::Param> (i)).value;
 		ot.flagsWas = E (p)->flags;
@@ -530,6 +596,7 @@ void VR_AGOT_Frame ()
 			for (int i = 0; i < 4 && E (g_)->vr_ag_prop && E (g_)->vr_knockdown == 0.0f; i++)
 			{
 				g_.set (&qfields::vr_agpar_last, now - 2.0f); // (each its own blow, not the last one's again)
+				g_.set (&qfields::vr_agbc_mark, glm::vec3 (0.0f));
 				Punch (p, g_, 5.5f, true);
 			}
 			break;
