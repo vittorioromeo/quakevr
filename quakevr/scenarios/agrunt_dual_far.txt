@@ -1,0 +1,8 @@
+# agrunt_dual_far: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one" (his note vrtesthall_2026-12-24_20-25-14)
+title A grunt with a nail pistol and a shotgun, eight metres off, its side to you
+map vrtesthall
+start -325 41 25 13
+god
+notarget
+spawnarmed monster_vr_grunt 29 4 327 0 0 248
+hint A nail pistol in its right hand, a shotgun in its left. Look at both from four to fourteen metres, your head moving a little: both guns are whole and steady.
