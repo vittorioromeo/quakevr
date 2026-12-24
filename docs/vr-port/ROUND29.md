@@ -477,3 +477,35 @@ The files are upstream's, unchanged, and the old copy held no edits of ours. No 
 - Not checked: a headset, a Linux build.
 - Found on the way, older than this: `Misc/quakevr/check_shadow_casters.py` no longer compiles (its fixture lacks names
   `vr_lighting.cpp` uses now), and `convex_fixture/build.cmd` links a file that is gone.
+
+## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
+
+- **On a blade**: the blade went through a limb's origin, not its flesh (5.54 units off). It goes through the middle of the part it
+  struck now, the rest hangs from it. `limbblade_test.py` 32/0; with the `vr_skewer.cpp` of before 27/5. As first committed
+  (214ece10a9) that test read each look as the one before it (a frame's mock commands run last first): its 30/0 then was worth nothing.
+- **A hanging foot went round without end** (41 units of way in 30 frames, the joint up to 0.31 open): its ball joints are damped
+  (`vr_limbs_ball_damping`, `vr_limbs_hinge_damping`, `vr_limbs_hang_damping`). It takes some seconds to come to rest: 2 to 4 units of way
+  in 30 frames in the first two seconds, 0 to 0.2 after four to six.
+- **OPEN, a regression: the fist that holds a torn limb no longer strikes.** `limbjobs_test.py strike` (a zombie's arm in the hand,
+  swung through a grunt): next hits him for 23 with the knuckles, seeds 1 to 4; this branch hits nothing, seeds 1 to 4, and no melee
+  swish is heard. The same with `vr_limbs_jointed_max 0`, so it is not the joints. The hand and the limb do make the swing. Not
+  found: why. (The limb itself strikes nothing on either build.) To look at first: `limbTriangles` in vr_held_server.cpp, `hold.lead`.
+- The gun of a torn-off gun arm comes away as on next (`limbjobs_test.py gun`). Fire: `VR_Burn_Can` refuses every gib, on both.
+- **Cost against next's exe** (LTO, vrfiringrange, three interleaved runs of each, medians; the cap of jointed limbs as shipped, 24):
+
+| pieces | step ms at rest, next / this | bodies awake | step ms flung, next / this | bodies awake |
+|---|---|---|---|---|
+| 12 | 0.025 / 0.024 | 29 / 29 | 0.099 / 0.150 | 58 / 90 |
+| 32 | 0.047 / 0.100 | 36 / 81 | 0.197 / 0.347 | 117 / 171 |
+| 60 | 0.191 / 0.238 | 101 / 122 | 0.407 / 0.574 | 182 / 222 |
+
+  So it does cost more than before: flung 41 to 76% more, at rest nothing at 12 pieces and twice at 32. In heaps of 8 and 15 grunts
+  (three seeds each, before the joints' damping) 59 pieces were awake after 10 s, next 66, this branch before `calmLimb` 86.
+- `flatgrablimb`: not a difference. Three runs each: one 5/5 and two 10/0 on both, the same lines.
+- `limbhands` for the gripmodel worker (62/5, next 66/1; `seat2` fails on next too): leg tore; leg torn (the palm 4.5 cm off, 2.6 in);
+  enforcer tore (5.0 cm in); enforcer torn (6.8 cm off).
+- `decap_test.sh` had no verdict code; it has now (`decap_verdict.py`): 56/4 here, 57/3 on next. `corpse` 5 fails on both; the other
+  lines (12, 15, 18) are pops by chance and change from run to run. `vr_smallgibs_test`: it is a cvar, called wrong; 27: 12/0, 28: 21/0 on both.
+- Co-op: `mp_test.py limbrip` 15/10. The guest's grip on a grunt's arm works now; on the zombie his fist closes on the pelvis, which
+  never tears, so that a guest holding a jointed limb is still NOT seen working.
+- Not checked: force grab of a limb, armour plates on a torn limb, drawing cost against next's exe, the Quest.
