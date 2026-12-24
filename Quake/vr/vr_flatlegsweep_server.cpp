@@ -72,8 +72,6 @@ struct ServerSweep
 
 struct PlayerSweep
 {
-    glm::vec3   lastTouch{};
-    double      nextTouch{};
     ServerSweep current;
     GameReport  report;
 };
@@ -1160,7 +1158,7 @@ void gameStart(edict_s* player)
         s.leg = flatkick::physical(player);
         if (s.leg.active)
         {
-            if (glm::length(glm::vec2{s.leg.dir}) < 0.1f || s.leg.to.z > player->v.absmin[2] + 14.f)
+            if (glm::length(glm::vec2{s.leg.dir}) < 0.1f || s.leg.to.z > player->v.absmin[2] + 21.f)
                 return;
             int first = 0;
             flatkick::pushPhysical(player, s.leg, vr_flat_blow_prop_speed.value * s.leg.power, first);
@@ -1193,19 +1191,6 @@ void serverFrame(bool worldRan)
         ServerSweep& s      = sweepers.get(i).current;
         GameReport&  report = sweepers.get(i).report;
         edict_t*     player = EDICT_NUM(i + 1);
-        auto&        state  = sweepers.get(i);
-        if (!player->free && player->v.health > 0.f && now >= state.nextTouch)
-        {
-            const VrMove* move = server::clientMove(player);
-            if (move && move->kick.tracked() && !(move->kick.flags & VrKick::active) && move->kick.foot != state.lastTouch)
-            {
-                state.lastTouch  = move->kick.foot;
-                const auto leg   = flatkick::physical(player, true);
-                int        first = 0;
-                if (flatkick::pushPhysical(player, leg, vr_flat_blow_prop_speed.value * leg.power, first))
-                    state.nextTouch = now + 0.12;
-            }
-        }
         if (!s.on)
             continue;
         if (player->free || player->v.health <= 0.f)

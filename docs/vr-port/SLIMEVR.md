@@ -13,13 +13,25 @@ Experimental Windows PCVR input. Both tracking and physical attacks start off. T
 
 ## What to expect
 
-- A low sideways kick or arc across the body sweeps the enemy's lower legs. This works standing or crouching. Headset height loss lowers the estimated foot. Keep the foot within about 18 cm of the floor for a sweep. Higher extensions use the normal kick. Return to neutral for at least 0.18 seconds before the next strike.
+- A low sideways kick or arc across the body sweeps the enemy's lower legs. This works standing or crouching. Headset height loss lowers the estimated foot. Keep the foot within about 21 cm of the floor for a sweep. Higher extensions use the normal kick. Return to neutral for at least 0.1 seconds and let the normal attack cooldown finish before the next strike.
 - Strike direction follows the estimated motion of your foot. A precise hit along the foot path can disarm a weapon, subject to the existing game rules for that enemy. Looking at a weapon alone won't disarm it.
-- Drive a lifted foot down near you to stomp on a fallen enemy, corpse or loose object. Kicks and sweeps also push loose objects, dropped weapons and ragdolls. Slower deliberate outward movement can push them gently without a combat attack. This is a short contact test, so feet cannot continuously pin objects to the floor.
+- Drive a lifted foot down near you to stomp on a fallen enemy, corpse or loose object. Kicks and sweeps also push loose objects, dropped weapons and ragdolls. With Physical Kicks and Foot Contacts on, each estimated sole has a small spherical physics body. Move slowly against a loose item to roll or slide it without attacking. During a strike the combat path takes over briefly. The spheres approximate the feet and do not constrain the rendered ankles. Visual overlap is still possible, especially with fast movement or immovable objects.
 - Use small, controlled movements while tuning. Lower the thresholds if necessary. A kick in slow motion can be performed more slowly in real life.
 - With calves alone, the game estimates a straight leg or a bent knee from the shin. Raising a thigh with a vertical shin can be invisible. A tucked heel followed by a downward motion is easier to distinguish. Two sensors cannot provide exact foot positions. With thighs and calves, each segment drives its corresponding avatar bone. The game's avatar proportions, floor contact and joint limits still apply. Foot Rotation follows the VMC foot bones. Ankle trackers are assigned to the lower legs, so the feet normally rotate with the shins. Independent ankle movement requires separate foot rotations from the server.
 - Your local avatar follows the tracked legs. Other players do not receive continuous knee and ankle poses. Use matching builds for directional hits and VR sweeps. Controller kicks remain available.
 - On a missing stream the avatar returns to normal after a short fade. The server can continue sending inferred poses when a physical sensor goes offline. Check individual tracker health in SlimeVR Server.
+
+## Record a kick or pose
+
+1. Open **Body > Record Kicks > Melee Recording Room** to load the existing training dummy map. This changes maps. The console equivalent is `map vrmelee-recording`. You can also record in another map with a loose prop or a downed enemy.
+2. Check alignment in Body. Enable Physical Kicks for recognition and Foot Contacts for gentle pushes. For a first set, leave speed and reach unchanged and try Leg Smoothing at zero.
+3. Reopen **Body > Record Kicks**, choose **Select Tracked Feet**, then choose the intended **Detail**. Use Front Kick, Side Kick, Thai / Roundhouse, Shin Sweep, Crouched Sweep, Stomp, Push Object, Pose / No Kick or Step / No Kick. Pick the expected result even if the game keeps missing it.
+4. Enable **Arm Recorder** and return to the game. Click the off-hand stick once, wait for REC, perform one action, return to neutral, then click again. Check the saved message. Disarm when done to restore the normal stick action. The button can be changed on the same page.
+5. Keep misses as well as successes. Start with three takes each of the troublesome motions and a couple of ordinary steps or knee lifts. For a push, touch a movable object. A standing dummy is useful for alignment and strike distance. A damaging stomp needs a target on the ground. A controlled descent is enough for recording.
+
+Takes go to `quakevr/motions/foot_<detail>_<date>_<time>.csv` under the running game. No video is captured. The files include headset, hand, world and target data from the [motion recorder](MOTIONS.md). For foot takes, `sl_` columns add VMC sequence, timestamp, time since local receipt, tracking state, thresholds, timescale, attack eligibility, chosen action, side and power. `sl_l_` and `sl_r_` vectors use headset yaw coordinates (forward, left, up). Ankle offsets are estimated from neutral in metres, before and after the leg filter. Velocities are in real m/s. The filtered estimate precedes avatar IK. Sample age does not measure sensor-to-display latency.
+
+From the checkout run `python Misc/quakevr/slimelegs_review.py` or pass a folder or individual take paths. The report compares intent with recognition and prints game events separately. A match means the detector fired as expected, even if the target was missed. For pushes look for a `sole` event showing the side and object. The melee ghost replay does not reinject VMC input.
 
 ## Tuning and diagnostics
 
@@ -30,9 +42,11 @@ Experimental Windows PCVR input. Both tracking and physical attacks start off. T
 | Hip + Chest Blend | 0 | With both physical sensors, try 0.5 for equal parts SlimeVR and Quest torso orientation. Zero keeps Quest alone. The head and hands always follow the headset and controllers. |
 | Walking Tracking | 0 | Increase to retain more tracking while moving |
 | Leg Smoothing | 35 ms | Reduce for faster response or increase for jitter |
+| Foot Contacts | On | Push movable objects with either foot between strikes when Physical Kicks is enabled |
+| Sweep Height | 0.21 m | Maximum estimated height for low sideways or arcing strikes |
 | Kick Speed | 1.4 m/s | Estimated speed required for a strike |
 | Full Power Speed | 4 m/s | Estimated speed for the maximum effect, set above Kick Speed |
-| Kick Reach | 0.27 m | Estimated extension threshold. Stomps use half this for the minimum lift |
+| Kick Reach | 0.27 m | Estimated extension threshold. Stomps use half this for the minimum lift or a raised knee. The game remembers peak downward speed for up to 0.3 game seconds through landing |
 
 Speed and reach use a reference leg length of 86 cm. In-game force is estimated from speed. Below Kick Speed there is no combat strike. Between Kick Speed and Full Power Speed, damage and push scale linearly from 55% to 155% of the standard action, then stop increasing. Existing stamina costs, weapon resistance and monster mass rules still apply. At quarter speed, 1 m/s counts as 4 m/s. Compensation is capped at 20×.
 

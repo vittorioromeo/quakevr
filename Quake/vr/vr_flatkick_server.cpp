@@ -1766,10 +1766,10 @@ void setGameKicking(bool on, bool jump)
     }
 }
 
-Physical physical(const edict_s* player, bool touch)
+Physical physical(const edict_s* player)
 {
     const VrMove* m = server::clientMove(player);
-    if (!m || !m->kick.tracked() || bool(m->kick.flags & VrKick::active) == touch)
+    if (!m || !m->kick.tracked() || !(m->kick.flags & VrKick::active))
         return {};
     const auto& k   = m->kick;
     const float len = glm::length(k.hip);
@@ -1777,11 +1777,11 @@ Physical physical(const edict_s* player, bool touch)
         return {};
     Physical leg;
     leg.active        = true;
-    leg.power         = za::clamp(len / 8.f, 0.f, touch ? 0.35f : 1.55f);
+    leg.power         = za::clamp(len / 8.f, 0.f, 1.55f);
     leg.dir           = k.hip / len;
     const float floor = player->v.absmin[2] + 1.f;
     leg.to            = glm::vec3{player->v.origin[0], player->v.origin[1], floor} + k.foot;
-    leg.from          = leg.to - leg.dir * (touch ? 5.f : 16.f);
+    leg.from          = leg.to - leg.dir * 16.f;
     leg.from.z        = za::max(floor + 1.f, leg.from.z);
     auto*      pass   = const_cast<edict_t*>(player);
     const auto wall   = worldtrace::serverLine(geom::vec(player->v.origin), leg.to, pass);

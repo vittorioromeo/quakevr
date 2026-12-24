@@ -38,7 +38,7 @@ def frame(t, angle, axis, knee, side):
         packet += element('Bone/Pos', 'sfffffff', string(name) + struct.pack('>7f', 0, 0, 0, *q))
     return packet
 
-def pose(t):
+def pose(t, mode):
     # Forward strike, side strike, low arc and a raised knee followed by a stamp.
     for i, start in enumerate([3, 5, 7, 9.5]):
         x = t - start
@@ -47,12 +47,15 @@ def pose(t):
         if i == 2:
             return 25*min(1,x/.5,(1.4-x)/.5), 1.05 - 2.1*min(1,max(0,(x-.55)/.2)), 0
         if i == 3:
+            if mode == 2:  # high knee with hanging shin, fast drop
+                h = 85*min(1,x/.25,max(0,(.96-x)/.18))
+                return h, 0, -h
             h = 68*min(1,x/.5,max(0,(.96-x)/.16))
             return h, 0, -2*h
         return 55*min(1,x/.16,max(0,(.9-x)/.46)), i*math.pi/2, 0
     return 0,0,0
 
-def run(agent, mode, slow=False, weapon=False):
+def run(agent, mode, slow=False, weapon=False, record=False):
     port = 39671
     host = ('127.0.0.1', port)
     side = 'Left' if mode == 1 else 'Right'
@@ -67,14 +70,20 @@ def run(agent, mode, slow=False, weapon=False):
     setup = ('wait30;vr_bodytrack_slime_port %d;vr_bodytrack_slime %d;vr_bodytrack_slime_kicks 1;'
              'vr_bodytrack_slime_debug 1;vr_flatplay_debug 1;wait30;vr_slime_align;' % (port, mode))
     cmd = 'map vrtesthall;god;notarget;wait30;'
-    if weapon:
+    if record:
+        assert mode == 2 and not slow and not weapon
+        cmd = 'map vrmelee-recording;god;notarget;wait30;' + setup
+        cmd += 'wait60;'*2 + 'vr_motion_record foot_thai;' + 'wait60;'*4 + 'vr_motion_stop;' + 'wait60;'*3
+    elif weapon:
         assert mode == 2 and not slow
         cmd = 'sv_random_seed 1;vr_map_seed 1;' + cmd
         cmd += ('vr_agrunt_repl_dual 0;vr_agrunt_repl_gunaxe 0;vr_agrunt_dual_chance 0;'
                 'vr_test_spawn_facing 1;vr_physics_spawn monster_army 40 -13;')
         cmd += setup + 'wait60;'*7
     elif slow:
-        cmd += 'vr_physics_spawn vr_crate 32;' + setup + 'wait60;'*6 + 'vr_timescale 0.25;' + 'wait60;'*9
+        cmd += 'vr_physics_spawn vr_crate 32;' + setup + 'wait60;'*3
+        cmd += 'vr_motion_record foot_nudge;vr_physics_list vr_crate;' + 'wait60;'*3
+        cmd += 'vr_motion_stop;vr_physics_list vr_crate;vr_timescale 0.25;' + 'wait60;'*9
     else:
         cmd += 'vr_test_spawn 0;vr_test_spawn_dist 35;impulse 241;' + setup
         cmd += 'wait60;vr_slime_status;'*4 + 'vr_flat_kick_report;wait60;wait60;'
@@ -87,7 +96,7 @@ def run(agent, mode, slow=False, weapon=False):
         cmd = cmd.replace('vr_slime_align;', 'vr_bodytrack_slime_torso 0.5;vr_slime_align;')
     kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
     args = ['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout','65',
-            '-Script',cmd,'-Filter','SlimeVR:|alignment |displacement |vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
+            '-Script',cmd,'-Filter','SlimeVR:|alignment |displacement |Motion recorder|foot_thai|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
     p = subprocess.Popen(args, env=dict(os.environ,QVR_LANE='32'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     start = time.monotonic()
     while available() and p.poll() is None and time.monotonic()-start<20:
@@ -98,7 +107,13 @@ def run(agent, mode, slow=False, weapon=False):
             t = time.monotonic()-start
             if t > 12.35:
                 break
-            angle, axis, knee = pose(t)
+            angle, axis, knee = pose(t, mode)
+            if record:
+                # A chambered thigh followed by a fast, high arc across the body.
+                x = t - 3
+                angle = 72*max(0,min(1,x/.3,(1.25-x)/.4))
+                axis = 1.3 - 1.6*max(0,min(1,(x-.4)/.15))
+                knee = -angle*(1-max(0,min(1,(x-.4)/.13)))
             if weapon:
                 angle, axis, knee = 94*max(0,min(1,(t-3)/.10,(4-t)/.55)),0,0
             if not slow and mode == 1 and t >= 11.6:
@@ -119,6 +134,10 @@ def run(agent, mode, slow=False, weapon=False):
     out = p.communicate(timeout=80)[0].decode(errors='replace')
     print(out)
     events = re.findall(side.lower()+r' impulse (\d+) angle (-?\d+)', out)
+    if record:
+        assert [i for i, a in events] == ['19'], events
+        assert 'foot_thai' in out and 'slimedone' in out and 'Host_Error' not in out
+        return p.returncode
     if weapon:
         assert events == [('19', '0')], events
         assert 'disarms 1' in out and 'slimedone' in out and 'Host_Error' not in out
@@ -126,7 +145,10 @@ def run(agent, mode, slow=False, weapon=False):
     if slow:
         assert events == [('19', '0')], events
         first, second = out.split('impulse 19')
-        assert 'foot pushed vr_crate' in first
+        assert 'foot contact vr_crate' in first
+        crate = re.search(r'vr_physics_spawn: (\d+) vr_crate', first)[1]
+        points = re.findall(r'\s'+crate+r' vr_crate ([-.\d]+) ([-.\d]+) ', first)
+        assert len(points) == 2 and math.dist(*[tuple(map(float, xy)) for xy in points]) > 3, points
         assert 'flatkick: game kicks 1' in second
         assert 'slimedone' in out and 'Host_Error' not in out
         assert float(re.search(r'impulse 19 .*power ([\d.]+)',out)[1]) > 1.15
@@ -152,4 +174,4 @@ def run(agent, mode, slow=False, weapon=False):
     return p.returncode
 
 if __name__ == '__main__':
-    sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv))
+    sys.exit(run(sys.argv[1], int(sys.argv[2]), '--slow' in sys.argv, '--weapon' in sys.argv, '--record' in sys.argv))

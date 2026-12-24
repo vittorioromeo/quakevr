@@ -396,6 +396,10 @@ QVR_SLIDER(vr_bodytrack_slime_walk,
            noExt,
            "Tracking retained over the walking and running animations. Zero leaves locomotion to the game.")
 QVR_SLIDER(vr_bodytrack_slime_smooth, "Leg Smoothing", 0.f, 0.15f, 0.005f, "%.3f s", noExt, "More smoothing reduces tremor and adds delay.")
+QVR_TOGGLE(vr_bodytrack_slime_contacts,
+           "Foot Contacts",
+           "With Physical Kicks, both feet continuously push loose objects and ragdolls, including during slow movements.")
+QVR_SLIDER(vr_bodytrack_slime_sweep, "Sweep Height", 0.05f, 0.4f, 0.01f, "%.2f m", noExt, "Maximum height for a sideways kick to count as a shin sweep.")
 QVR_SLIDER(vr_bodytrack_slime_speed,
            "Kick Speed",
            0.5f,

@@ -299,7 +299,7 @@ struct Physical
     float     power{1.f};
     glm::vec3 from{}, to{}, dir{};
 };
-Physical            physical(const edict_s* player, bool touch = false);
+Physical            physical(const edict_s* player);
 int                 pushPhysical(const edict_s* player, const Physical& leg, float speed, int& first);
 [[nodiscard]] int   trackedFlags(const edict_s* player);
 [[nodiscard]] float blowYaw(const edict_s* player, float viewYaw);

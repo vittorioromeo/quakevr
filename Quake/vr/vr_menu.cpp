@@ -596,7 +596,15 @@ int motionPageCategory = -1;
     }
     motionPageCategory = static_cast<int>(vr_motion_category.value);
     return {
-        header("Record Motions for the Melee"),
+        header("Record Melee and Foot Tracking"),
+        action("Select Tracked Feet",
+               []()
+    {
+        const auto& choices = motion::categories();
+        for (za::SizeT i = 0; i < choices.size(); ++i)
+            if (!ZA_STRCMP(choices[i].choice.name, "foot"))
+                Cvar_SetValueQuick(&vr_motion_category, static_cast<float>(i));
+    }).help("Choose the intended kick, sweep, stomp or no-kick example under Detail."),
         command("Melee Recording Room", "map vrmelee-recording")
             .help("All melee weapons and one central training dummy, with clear room to record your motions."),
         row(opt::vr_motion_armed),

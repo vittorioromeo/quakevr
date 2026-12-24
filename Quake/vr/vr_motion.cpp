@@ -188,6 +188,10 @@ const za::Vector<Category> categoryList = {
         {any, {"running_guard", "Running Guard (no charge)"}, {"running_shove", "Running Shove"},
             {"running_gun", "Running with Gun"}, {"walking", "Walking into Enemy"}, {"sidestep", "Sidestep Bump"},
             {"running_idle", "Running, Hands Relaxed"}, {"running_melee", "Running with a Melee Weapon Raised"}}},
+    {{"foot", "Tracked Feet"},
+        {any, {"front", "Front Kick"}, {"side", "Side Kick"}, {"thai", "Thai / Roundhouse"},
+            {"shin", "Shin Sweep"}, {"sweep", "Crouched Sweep"}, {"stomp", "Stomp"},
+            {"nudge", "Push Object"}, {"pose", "Pose / No Kick"}, {"step", "Step / No Kick"}}},
     // clang-format on
 };
 } // namespace
@@ -226,6 +230,7 @@ za::Vector<int> categoryOrder()
          "no_judo_throw",
          "shoulder_charge",
          "no_shoulder_charge",
+         "foot",
          "other"};
     const auto&     list = categories();
     za::Vector<int> out;
@@ -742,6 +747,41 @@ void emitRow(Sink& s, const Row& r, int frame, const TakeInfo& info, float u2m)
     raw("raw_head_", r.rawHead, false);
     raw("raw_m_", r.hands[HAND_MAIN].raw, true);
     raw("raw_o_", r.hands[HAND_OFF].raw, true);
+    if (info.category == "foot")
+    {
+        const auto& feet = r.feet;
+        s.integer("sl_mode", feet.mode);
+        s.integer("sl_seq", feet.sequence);
+        s.num("sl_stamp", feet.stamp, 6);
+        s.num("sl_age", feet.age, 5);
+        s.integer("sl_live", feet.live);
+        s.integer("sl_aligned", feet.aligned);
+        s.integer("sl_allowed", feet.allowed);
+        s.integer("sl_contacts", feet.contacts);
+        s.num("sl_drop", feet.drop, 4);
+        s.num("sl_clock", feet.clock, 4);
+        s.num("sl_speed", feet.speed, 4);
+        s.num("sl_reach", feet.reach, 4);
+        s.num("sl_sweep", feet.sweep, 4);
+        s.num("sl_smooth", feet.smooth, 4);
+        s.integer("sl_impulse", feet.impulse);
+        s.integer("sl_striker", feet.striker);
+        s.num("sl_power", feet.power, 4);
+        for (int i = 0; i < 2; ++i)
+        {
+            const za::String prefix = i ? "sl_r_" : "sl_l_";
+            const auto&      l      = feet.legs[i];
+            s.integer((prefix + "armed").cStr(), l.armed);
+            s.num((prefix + "peak").cStr(), l.peak, 5);
+            s.num((prefix + "descent").cStr(), l.descent, 5);
+            s.vec(prefix + "thigh_", true, l.thigh, 5, xyz);
+            s.vec(prefix + "shin_", true, l.shin, 5, xyz);
+            s.vec(prefix + "ankle_", true, l.ankle, 5, xyz);
+            s.vec(prefix + "filtered_", true, l.filtered, 5, xyz);
+            s.vec(prefix + "v_", true, l.velocity, 5, xyz);
+            s.vec(prefix + "toes_", true, l.toes, 5, xyz);
+        }
+    }
 }
 
 [[nodiscard]] za::String weaponLine(const HandRow& h)
@@ -1489,6 +1529,7 @@ void pollSaves(bool wait)
 [[nodiscard]] Row makeRow(const hands::State& s, bool tick, double svDt)
 {
     Row r;
+    slimelegs::capture(r.feet);
     r.realtime     = realtime;
     r.dt           = host_rawframetime;
     r.xrTime       = rawTracking.time;

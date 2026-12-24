@@ -124,7 +124,16 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
     }
     // A reported leg must start inside the player's box and end within reach.
     // Reject the whole path on a bad sample so the server uses its own estimate.
-    if (m.kick.tracked())
+    if (m.kick.flags == VrKick::soles)
+    {
+        const auto valid = [](const glm::vec3& point) { return point.z >= 0.f && glm::dot(point, point) <= 48.f * 48.f; };
+        if (!valid(m.kick.hip) || !valid(m.kick.foot))
+        {
+            m.kick = {};
+            h.places++;
+        }
+    }
+    else if (m.kick.tracked())
     {
         const auto& k     = m.kick;
         const float power = glm::dot(k.hip, k.hip);
@@ -277,6 +286,17 @@ void selftest_f()
     h.kick.hip    = {1.f, 0.f, 0.f};
     h.kick.foot.y = ZA_FLOAT_NAN;
     check(guard(h, base, upm).places == 1 && !h.kick.flags, "invalid foot contact rejected");
+
+    h.kick.flags = VrKick::soles;
+    h.kick.hip   = {5.f, 4.f, 4.f};
+    h.kick.foot  = {6.f, -4.f, 4.f};
+    check(guard(h, base, upm).places == 0 && h.kick.flags == VrKick::soles, "two sole centres kept");
+    h.kick.hip.x = 50.f;
+    check(guard(h, base, upm).places == 1 && !h.kick.flags, "out of range sole rejected");
+    h.kick.flags  = VrKick::soles;
+    h.kick.hip.x  = 5.f;
+    h.kick.foot.z = ZA_FLOAT_NAN;
+    check(guard(h, base, upm).places == 1 && !h.kick.flags, "nonfinite sole rejected");
 
     VrMove cheat            = honest;
     cheat.hands[1].pos      = base + glm::vec3{5000.f, 0.f, 0.f};

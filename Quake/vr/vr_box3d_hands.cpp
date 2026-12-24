@@ -38,6 +38,11 @@
 // vr_box3d_internal.hpp.
 
 #include "vr_box3d_internal.hpp"
+#include "vr_move.hpp"
+#include "vr_motion.hpp"
+#include "vr_server.hpp"
+#include "vr_trace_server.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "vr_weapon_ids.h"
 #include "cvars/vr_cvars_box3d.hpp"
@@ -498,19 +503,87 @@ namespace
 
 } // namespace
 
+// Both soles persist between combat gestures. Use the same collision mask
+// as carried weapons, so loose pickups, solid props and ragdolls participate
+// without making the player walk on these bodies or bump their own hands.
+static void syncSole(World::Sole& sole, edict_t* player, int num, int side, int edictCount, const glm::vec3* offset, float dt)
+{
+    if (!offset || dt <= 0.f)
+    {
+        if (B3_IS_NON_NULL(sole.body))
+            b3DestroyBody(sole.body);
+        sole = {};
+        return;
+    }
+    const glm::vec3 org  = vec(player->v.origin);
+    glm::vec3       pos  = glm::vec3{org.x, org.y, player->v.absmin[2] + 1.f} + *offset;
+    const auto      wall = qvr::worldtrace::serverLine(org, pos, player);
+    if (wall.startsolid || wall.fraction < 1.f)
+        pos = vec(wall.endpos);
+    if (B3_IS_NULL(sole.body))
+    {
+        b3BodyDef def        = b3DefaultBodyDef();
+        def.type             = b3_kinematicBody;
+        def.position         = world->toM(pos);
+        def.userData         = userOf(num);
+        sole.body            = b3CreateBody(world->id, &def);
+        b3ShapeDef     shape = shapeDef(num, catReachWeapon, catProp | catCorpse);
+        const b3Sphere ball{b3Vec3_zero, 0.09f};
+        b3CreateSphereShape(sole.body, &shape, &ball);
+        return;
+    }
+    const glm::vec3 from = world->toU(b3Body_GetTransform(sole.body).p);
+    const float     d    = glm::distance(pos, from);
+    if (d > 0.5f * world->m2u)
+    {
+        b3Body_SetTransform(sole.body, world->toM(pos), b3Quat_identity);
+        b3Body_SetLinearVelocity(sole.body, b3Vec3_zero);
+        return;
+    }
+    const float limit = za::max(0.1f, vr_box3d_hand_push_speed.value) * world->m2u * dt;
+    if (d > limit)
+        pos = from + (pos - from) * (limit / d);
+    b3Body_SetTargetTransform(sole.body, b3WorldTransform{world->toM(pos), b3Quat_identity}, dt, true);
+    b3ContactData cd{};
+    int           other = 0;
+    if (b3Body_GetContactData(sole.body, &cd, 1) > 0 && cd.manifoldCount)
+        other = numOf(B3_ID_EQUALS(b3Shape_GetBody(cd.shapeIdA), sole.body) ? cd.shapeIdB : cd.shapeIdA);
+    if (other > 0 && other < edictCount && other != sole.contact)
+    {
+        edict_t*    target = EDICT_NUM(other);
+        const float speed  = za::min(d, limit) / dt;
+        if (vr_flatplay_debug.value)
+            Con_Printf("flatkick: foot contact %s at %.1f u/s\n", PR_GetString(target->v.classname), speed);
+        if (num == 1)
+            qvr::motion::qcEvent("sole", side ? "right" : "left", -1, speed, &from.x, target, "contact");
+    }
+    sole.contact = other;
+}
+
 void syncHands(float dt)
 {
     QVR_PROFILE("box3d hands");
     const FieldOffsets& f = fields();
     world->hands.resize(static_cast<za::SizeT>(svs.maxclients) + 1);
-    const float radius = 0.045f; // m: a fist's
-    for (int i = 1; i <= svs.maxclients && i < qcvm->num_edicts; i++)
+    world->soles.resize(world->hands.size());
+    const int   edictCount = qcvm->num_edicts;
+    const float radius     = 0.045f; // m: a fist's
+    for (int i = 1; i <= svs.maxclients && i < edictCount; i++)
     {
-        edict_t*   player = EDICT_NUM(i);
-        const bool live   = vr_box3d_hand_push.value && !player->free && svs.clients[i - 1].active &&
-                            player->v.health > 0.f && f.handpos >= 0 && fieldFloatOr(player, f.ishuman, 0.f) != 0.f;
+        edict_t*    player = EDICT_NUM(i);
+        const bool  live   = vr_box3d_hand_push.value && !player->free && svs.clients[i - 1].active &&
+                             player->v.health > 0.f && f.handpos >= 0 && fieldFloatOr(player, f.ishuman, 0.f) != 0.f;
+        const auto* move   = !player->free && svs.clients[i - 1].active && player->v.health > 0.f
+                                 ? qvr::server::clientMove(player)
+                                 : nullptr;
         for (int h = 0; h < 2; h++)
         {
+            const auto* pointAt = move && move->kick.flags == qvr::VrKick::soles
+                                      ? (h ? &move->kick.foot : &move->kick.hip)
+                                      : nullptr;
+            auto&       sole    = world->soles[static_cast<za::SizeT>(i)][static_cast<za::SizeT>(h)];
+            if (pointAt || B3_IS_NON_NULL(sole.body))
+                syncSole(sole, player, i, h, edictCount, pointAt, dt);
             World::HandBody& hb      = world->hands[static_cast<za::SizeT>(i)][static_cast<za::SizeT>(h)];
             const int        heldOfs = progs::handFields(h).held;
             const bool       holding = heldOfs >= 0 && fieldInt(player, heldOfs) > 0;

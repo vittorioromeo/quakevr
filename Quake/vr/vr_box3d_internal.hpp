@@ -789,6 +789,12 @@ struct World
         const qmodel_t* mag{nullptr}; // (Weapon) its seated magazine, solid with it (view::DrawnWeapon::mag)
         bool            operator==(const ReachKey&) const = default;
     };
+    struct Sole
+    {
+        b3BodyId body{b3_nullBodyId};
+        int      contact{};
+    };
+    za::Vector<za::Array<Sole, 2>> soles;
     struct HandBody
     {
         b3BodyId        body{b3_nullBodyId};

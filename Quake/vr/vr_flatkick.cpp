@@ -868,11 +868,12 @@ void frame(bool on)
     vrTestFrame();
     if (testView.seat == 0 && vrActive())
     {
-        const auto& hs      = hands::current();
-        const bool  allowed = on && hs.valid && !k.running && vr_gametime >= k.ready && key_dest == key_game &&
-                              !clientState.paused && clientState.stats[STAT_HEALTH] > 0 && vr_flat_kick.value != 0.f &&
-                              vr_bodytrack_slime_kicks.value != 0.f && !flatplay::blowBlocked(true);
-        const int   hit     = slimelegs::frame(allowed, hs.headAngles.y, hs.turnYaw, hs.standingHeight - hs.headHeight);
+        const auto& hs          = hands::current();
+        const bool  interactive = on && hs.valid && !k.running && key_dest == key_game && !clientState.paused &&
+                                  clientState.stats[STAT_HEALTH] > 0 && vr_flat_kick.value != 0.f &&
+                                  vr_bodytrack_slime_kicks.value != 0.f;
+        const bool  allowed     = interactive && vr_gametime >= k.ready && !flatplay::blowBlocked(true);
+        const int hit = slimelegs::frame(interactive, allowed, hs.headAngles.y, hs.turnYaw, hs.standingHeight - hs.headHeight);
         if (hit)
         {
             Cbuf_InsertText(va("impulse %d\n", hit));

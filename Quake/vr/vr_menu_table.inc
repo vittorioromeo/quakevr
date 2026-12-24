@@ -220,16 +220,16 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 // tree is in the pages' links: Options > Advanced Settings > its groups > their pages; archive/ROUND21.md, "Menus
 // reorganized"). Links find their page by its builder (pageIndex).
 inline constexpr Page pages[] = {
-    {"Options", pageMain, nullptr, LevelStandard}, // 0
-    {"Advanced Settings", pageAdvanced, nullptr},  // 1 (a root: the main menu's child, menunav4)
-    {"Play", pagePlay, pageAdvanced},              // 2
-    {"World", pageGameplay, pageAdvanced},         // 3 (Gameplay before)
-    {"Parry and Bash", pageParryBash, pageCombat}, // 4 (Parry, Bash and Headbutt before)
-    {"Melee", pageMeleeSettings, pageCombat},      // 5
-    {"Motion Recorder", pageMotionRecorder, pageAdvanced, LevelDeveloper},           // 6
-    {"Review Takes", pageReviewTakes, pageAdvanced, LevelDeveloper},                 // 7
-    {"Take", pageReviewTake, pageReviewTakes, LevelDeveloper},                       // 8
-    {"Gore", pageGore, pageAdvanced},                                                // 9
+    {"Options", pageMain, nullptr, LevelStandard},                   // 0
+    {"Advanced Settings", pageAdvanced, nullptr},                    // 1 (a root: the main menu's child, menunav4)
+    {"Play", pagePlay, pageAdvanced},                                // 2
+    {"World", pageGameplay, pageAdvanced},                           // 3 (Gameplay before)
+    {"Parry and Bash", pageParryBash, pageCombat},                   // 4 (Parry, Bash and Headbutt before)
+    {"Melee", pageMeleeSettings, pageCombat},                        // 5
+    {"Motion Recorder", pageMotionRecorder, pageAdvanced},           // 6
+    {"Review Takes", pageReviewTakes, pageAdvanced, LevelDeveloper}, // 7
+    {"Take", pageReviewTake, pageReviewTakes, LevelDeveloper},       // 8
+    {"Gore", pageGore, pageAdvanced},                                // 9
     {"Throwing and Physics", pageThrowing, pageCarryingHub, LevelDeveloper},         // 10
     {"Carrying", pageCarrying, pageCarryingHub},                                     // 11 (Carrying and Gibs before)
     {"Force Grab", pageForceGrab, pageCarryingHub},                                  // 12

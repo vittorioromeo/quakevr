@@ -11,6 +11,7 @@
 #pragma once
 
 #include "vr_hand.hpp"
+#include "vr_slimelegs.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_backend.hpp"
@@ -134,8 +135,9 @@ struct Row
     float     crouch{0.f};
     float     playYaw{0.f}; // the play space's turn (degrees)
 
-    Pose    rawHead;
-    HandRow hands[HAND_COUNT];
+    slimelegs::Capture feet{};
+    Pose               rawHead;
+    HandRow            hands[HAND_COUNT];
 
     // The server's latest sample when the row was made (none before the first, nor while nothing wanted them), a
     // copy: a row owns everything it holds, so a take's rows can be written on another thread with nothing shared.

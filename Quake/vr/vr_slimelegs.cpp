@@ -153,7 +153,9 @@ struct Leg
     Q      neutral[3]{};
     Q      shoe{1, 0, 0, 0};
     V      upper{down}, lower{down}, prev{}, velocity{};
-    float  peak{}, elapsed{};
+    float  peak{}, elapsed{}, downSpeed{}, kneePeak{};
+    double downAt{};
+    V      rawThigh{}, rawShin{}, fall{};
     V      windup{};
     float  highSpeed{};
     bool   arc{};
@@ -166,7 +168,10 @@ struct Session
     Q      reference{1, 0, 0, 0}, hipRest{1, 0, 0, 0}, chestRest{1, 0, 0, 0};
     Q      hip{1, 0, 0, 0}, chest{1, 0, 0, 0};
     bool   hasChest{};
-    V      push{}, target{};
+    V      push{}, target{}, soles[2]{};
+    bool   contact{}, allowed{};
+    int    impulse{}, striker{};
+    float  head{}, power{};
     float  drop{};
     bool   aligned{}, live{};
     int    mode{}, port{}, tag{}, count{}, rejected{};
@@ -239,7 +244,7 @@ bool receive(Session& s, Bones& latest, double now)
         }
     }
     bool got = false;
-    for (int i = 0; i < 32; i++)
+    for (int i = 0; i < 128; i++)
     {
         const int n = recv(sock, reinterpret_cast<char*>(packet), sizeof(packet), 0);
         if (n == SOCKET_ERROR)
@@ -328,38 +333,51 @@ void report()
 int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, float yaw, float head)
 {
 
-    const V delta = foot - l.prev;
-    l.prev        = foot;
-    if (!allowed || dt <= 0.f || dt > 0.09f || glm::length(delta) > 0.26f)
+    const float clock = za::clamp(timescale::current(), 0.05f, 1.f);
+    const V     delta = foot - l.prev;
+    l.prev            = foot;
+    // Reject a tracking jump, but allow a fast roundhouse between
+    // two frames at a low headset rate. Keep recording during cooldown.
+    if (dt <= 0.f || dt > 0.10f || glm::length(delta) > za::min(0.65f, 0.12f + dt * 14.f))
     {
         l.armed     = false;
         l.quiet     = -1;
         l.peak      = 0;
         l.velocity  = {};
-        l.highSpeed = 0.f;
+        l.downSpeed = l.kneePeak = 0.f;
+        l.highSpeed              = 0.f;
         return 0;
     }
-    l.velocity        = glm::mix(l.velocity, delta / dt, 1.f - za::exp(-dt / 0.04f));
+    l.velocity        = glm::mix(l.velocity, delta / dt, 1.f - za::exp(-dt / 0.016f));
     const float r     = glm::length(glm::vec2(foot));
     const float speed = za::clamp(vr_bodytrack_slime_speed.value, 0.5f, 4.f);
     const float reach = za::clamp(vr_bodytrack_slime_range.value, 0.12f, 0.55f);
-    if (r < 0.10f && foot.z < 0.07f && glm::length(l.velocity) < 0.35f)
+    if (r < 0.19f && foot.z < 0.12f + s.drop && glm::length(l.velocity) < 0.55f)
     {
         if (l.quiet < 0)
             l.quiet = now;
-        if (now - l.quiet > 0.18)
+        if (now - l.quiet > 0.09)
         {
             l.armed     = true;
             l.peak      = 0;
-            l.highSpeed = 0.f;
+            l.downSpeed = l.kneePeak = 0.f;
+            l.highSpeed              = 0.f;
         }
     }
     else
         l.quiet = -1;
+    if (!allowed)
+    {
+        l.highSpeed = l.downSpeed = l.peak = l.kneePeak = 0.f;
+        if (l.quiet < 0)
+            l.armed = false;
+        return 0;
+    }
     if (!l.armed)
         return 0;
+    const float knee    = (l.rawThigh.z + 1.f) * 0.43f;
+    l.kneePeak          = za::max(l.kneePeak, knee);
     l.peak              = za::max(l.peak, foot.z);
-    const float clock   = za::clamp(timescale::current(), 0.05f, 1.f);
     const V     pos     = rotate(foot, yaw - head);
     V           v       = rotate(l.velocity, yaw - head) / clock;
     const float height  = za::max(0.f, foot.z - s.drop);
@@ -368,7 +386,14 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     int         impulse = 0;
     // Wait briefly for extension. A straight side kick rises, a shin
     // sweep stays low, and the fastest part often precedes contact.
-    if (r >= reach && pos.x >= -0.18f * r && out >= speed && out >= za::abs(lateral))
+    // Raising a knee with a hanging shin is a chamber, not a kick.
+    // Wait for shin extension or the drop after the lift.
+    const bool chamber = s.mode == 2 && knee > 0.09f && l.rawShin.z < -0.80f &&
+                         l.rawShin.x * l.rawThigh.x + l.rawShin.y * l.rawThigh.y < 0.18f;
+    if (chamber)
+        l.highSpeed = 0.f;
+    const bool falling = v.z < -0.6f * speed && l.peak > 0.14f && -v.z > out;
+    if (!chamber && !falling && r >= reach && pos.x >= -0.55f * r && out >= speed && out >= za::abs(lateral))
     {
         if (!l.highSpeed)
         {
@@ -381,7 +406,7 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
             l.windup    = v;
         }
     }
-    if (r >= reach * 0.8f && pos.x > -0.08f && height < 0.18f && za::abs(lateral) >= speed &&
+    if (!chamber && !falling && r >= reach * 0.75f && pos.x > -0.55f * r && za::abs(lateral) >= speed &&
         za::abs(lateral) > za::abs(out) && (!l.highSpeed || za::abs(lateral) > l.highSpeed))
     {
         if (!l.highSpeed || !l.arc)
@@ -391,18 +416,37 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
         l.windup    = v;
     }
     if (l.highSpeed)
+    {
+        l.strikeUntil = now + 0.15;
         l.elapsed += dt * clock;
+    }
     float measured = 0.f;
-    if (l.peak > reach * 0.5f && height < 0.12f && r < reach && v.z <= -speed)
+    // A knee-first stomp can descend well in front of the hip. Save
+    // its peak before braking, then require a real drop and a low landing.
+    if (v.z <= -speed && -v.z >= 0.7f * glm::length(glm::vec2{v}) && -v.z > l.downSpeed)
+    {
+        l.downSpeed = -v.z;
+        l.downAt    = now;
+        l.fall      = v;
+    }
+    if ((now - l.downAt) * clock > 0.30 || v.z > 0.4f)
+        l.downSpeed = 0.f;
+    if (l.downSpeed >= speed && (l.peak >= reach * 0.5f || l.kneePeak >= 0.18f) && height < 0.14f &&
+        l.peak - foot.z > 0.09f && r < 0.60f)
     {
         impulse  = 114;
-        measured = -v.z;
+        measured = l.downSpeed;
+        v        = l.fall;
     }
     else if (l.highSpeed && (l.elapsed >= 0.085f || (l.arc ? za::abs(lateral) : out) < 0.5f * l.highSpeed))
     {
         v        = l.windup;
         measured = l.highSpeed;
-        impulse  = height < 0.18f && (l.arc || za::abs(v.y) > 1.5f * za::abs(v.x)) ? 113 : 19;
+        // A low diagonal cut across the target is a sweep too.
+        impulse = height < za::clamp(vr_bodytrack_slime_sweep.value, 0.05f, 0.40f) &&
+                          (l.arc || za::abs(v.y) > 0.65f * za::abs(v.x))
+                      ? 113
+                      : 19;
     }
     if (!impulse)
         return 0;
@@ -424,7 +468,9 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
         s.target += rotate(V{pos.x, pos.y, 0.f}, head) * (8.f / r);
     if (glm::length(s.target) > 47.f)
         s.target = glm::normalize(s.target) * 47.f;
-    s.tagUntil    = now + 0.20;
+    s.power       = power;
+    s.striker     = &l == s.legs ? 0 : 1;
+    s.tagUntil    = now + 0.14;
     l.strikeUntil = now + 0.35;
     l.armed       = false;
     if (vr_bodytrack_slime_debug.value)
@@ -466,14 +512,22 @@ int sample(V& push, V& foot)
     if (!session)
         return 0;
     auto& s = *session;
-    if (!s.mode || !s.tag || Sys_DoubleTime() >= s.tagUntil)
+    if (!s.mode || !s.live || !s.aligned || vr_bodytrack_slime_kicks.value == 0.f)
         return 0;
+    if (!s.tag || Sys_DoubleTime() >= s.tagUntil)
+    {
+        if (!s.contact || vr_bodytrack_slime_contacts.value == 0.f)
+            return 0;
+        push = s.soles[0];
+        foot = s.soles[1];
+        return VrKick::soles;
+    }
     push = s.push;
     foot = s.target;
     return s.tag;
 }
 
-int frame(bool allowed, float headYaw, float turnYaw, float drop)
+int frame(bool interactive, bool allowed, float headYaw, float turnYaw, float drop)
 {
     auto* session = currentSession();
     if (!session)
@@ -493,6 +547,14 @@ int frame(bool allowed, float headYaw, float turnYaw, float drop)
     }
     if (!mode)
         return 0;
+    s.impulse = 0;
+    s.allowed = allowed;
+    if (!interactive)
+    {
+        s.contact = false;
+        s.tag     = 0;
+    }
+    s.head            = headYaw;
     const double now  = Sys_DoubleTime();
     const float  tick = float(za::clamp(now - s.lastTick, 0., 0.05));
     s.lastTick        = now;
@@ -582,28 +644,67 @@ int frame(bool allowed, float headYaw, float turnYaw, float drop)
         }
         l.upper      = unit(glm::mix(l.upper, thigh, alpha), down);
         l.lower      = unit(glm::mix(l.lower, shin, alpha), down);
-        const V foot = (l.upper + l.lower - 2.f * down) * 0.43f;
+        l.rawThigh   = thigh;
+        l.rawShin    = shin;
+        const V foot = (thigh + shin - 2.f * down) * 0.43f;
         const int hit = gesture(s, l, foot, dt, now, !attack && allowed && vr_bodytrack_slime_kicks.value != 0.f && !reset, s.yaw, headYaw);
         if (hit)
             attack = hit;
     }
-    // A deliberate slow push can move a loose object without a combat
-    // impulse. Keep attack packets intact throughout their delivery window.
-    if (!attack && allowed && now >= s.tagUntil)
+    s.impulse = attack;
+    s.contact = interactive && !reset && vr_bodytrack_slime_kicks.value != 0.f;
+    for (int i = 0; i < 2; ++i)
     {
-        const Leg&  l     = glm::length(s.legs[0].velocity) > glm::length(s.legs[1].velocity) ? s.legs[0] : s.legs[1];
-        const float speed = glm::length(l.velocity) / za::clamp(timescale::current(), 0.05f, 1.f);
-        if (speed >= 0.22f && speed < za::clamp(vr_bodytrack_slime_speed.value, 0.5f, 4.f) &&
-            glm::dot(l.velocity, l.prev) > 0.f && glm::length(l.prev) > 0.08f && !l.highSpeed)
-        {
-            s.tag      = 0x80 | VrKick::posed;
-            s.tagUntil = now + 0.045;
-            s.push     = rotate(glm::normalize(l.velocity), s.yaw) * za::min(2.8f, speed * 1.6f);
-            s.target   = rotate(l.prev, s.yaw) * 40.f + rotate(V{5.f, &l == s.legs ? 4.f : -4.f, 0.f}, headYaw);
-            s.target.z = 3.f + 40.f * za::max(0.f, l.prev.z - s.drop);
-        }
+        const Leg& l    = s.legs[i];
+        const V    toes = axes(l.shoe * V{0, 0, 1});
+        V          sole = rotate(l.prev * 40.f + toes * 4.f, s.yaw) +
+                          rotate(V{0.f, i == 0 ? 4.f : -4.f, 0.f}, s.yaw + glm::degrees(heading(s.hip)));
+        sole.z          = 3.6f + 40.f * za::max(0.f, l.prev.z - s.drop);
+        if (glm::length(sole) > 47.f)
+            sole = glm::normalize(sole) * 47.f;
+        s.soles[i] = sole;
     }
     return attack;
+}
+
+void capture(Capture& out)
+{
+    const auto* session = currentSession();
+    if (!session || !session->mode)
+        return;
+    const auto& s = *session;
+    out.mode      = s.mode;
+    out.sequence  = s.count;
+    out.stamp     = s.stamp;
+    out.age       = s.last < 0 ? -1.f : float(Sys_DoubleTime() - s.last);
+    out.live      = s.live;
+    out.aligned   = s.aligned;
+    out.allowed   = s.allowed;
+    out.contacts  = s.contact && s.live && vr_bodytrack_slime_contacts.value != 0.f && Sys_DoubleTime() >= s.tagUntil;
+    out.drop      = s.drop;
+    out.clock     = za::clamp(timescale::current(), 0.05f, 1.f);
+    out.speed     = vr_bodytrack_slime_speed.value;
+    out.reach     = vr_bodytrack_slime_range.value;
+    out.sweep     = vr_bodytrack_slime_sweep.value;
+    out.smooth    = vr_bodytrack_slime_smooth.value;
+    out.impulse   = s.impulse;
+    out.striker   = s.impulse ? s.striker + 1 : 0;
+    out.power     = s.impulse ? s.power : 0.f;
+    for (int i = 0; i < 2; ++i)
+    {
+        const auto& l   = s.legs[i];
+        auto&       dst = out.legs[i];
+        const float yaw = s.yaw - s.head;
+        dst.thigh       = rotate(l.rawThigh, yaw);
+        dst.shin        = rotate(l.rawShin, yaw);
+        dst.ankle       = rotate(l.prev, yaw);
+        dst.filtered    = rotate((l.upper + l.lower - 2.f * down) * 0.43f, yaw);
+        dst.velocity    = rotate(l.velocity, yaw);
+        dst.toes        = rotate(axes(l.shoe * V{0, 0, 1}), yaw);
+        dst.armed       = l.armed;
+        dst.peak        = l.peak;
+        dst.descent     = l.downSpeed;
+    }
 }
 
 bodytrack::Trunk torso()
@@ -646,6 +747,7 @@ bodytrack::FootAxes leg(int side, const V& hip, float thigh, float shin, float f
         knee = unit(glm::mix(knee, glm::normalize(bend), w), knee);
     return {rotate(axes(l.shoe * V{0, 0, 1}), s.yaw),
             rotate(axes(l.shoe * V{0, 1, 0}), s.yaw),
-            w * za::clamp(vr_bodytrack_slime_feet.value, 0.f, 1.f)};
+            w * za::clamp(vr_bodytrack_slime_feet.value, 0.f, 1.f),
+            w};
 }
 } // namespace qvr::slimelegs

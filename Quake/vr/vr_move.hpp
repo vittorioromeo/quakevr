@@ -204,8 +204,10 @@ struct VrKick
     static constexpr za::U8 active = 1, jump = 2, posed = 4;
     // Posed with a heading (upper nibble) carries a tracked foot instead.
     // hip encodes world velocity direction times 8 * strength. foot is
-    // relative to the player's floor centre. Without active, only push loose objects.
-    bool tracked() const
+    // relative to the player's floor centre. Between attacks both vectors
+    // instead carry the left and right sole centres in that same frame.
+    static constexpr za::U8 soles = 0x94;
+    bool                    tracked() const
     {
         return (flags & posed) && (flags & 0xf0);
     }

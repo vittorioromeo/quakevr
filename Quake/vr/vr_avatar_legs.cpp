@@ -2019,8 +2019,9 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     // (terrainik) Hip-relative ankle & knee-angle slew limiter: runs during swings, landings, airborne, and
     // slope/stair transitions (never dragging a world-locked planted stance foot on flat ground), guaranteeing zero
     // single-frame knee/ankle snaps across discrete stair risers, steep ramp lips, or momentum landings.
-    if (newGait() && !kicking && swim < 0.05f && lying < 0.05f && sliding < 0.05f && climbW < 0.05f && gait.feet[side].seen &&
-        gait.dt > 0.f && gait.dt < 0.1f && glm::distance(t.pos, gait.feet[side].drawnHip) < 1.2f * (a + l))
+    if (trackedFoot.tracking < 0.5f && newGait() && !kicking && swim < 0.05f && lying < 0.05f && sliding < 0.05f &&
+        climbW < 0.05f && gait.feet[side].seen && gait.dt > 0.f && gait.dt < 0.1f &&
+        glm::distance(t.pos, gait.feet[side].drawnHip) < 1.2f * (a + l))
     {
         const glm::vec3 prevRel       = gait.feet[side].drawn - gait.feet[side].drawnHip;
         glm::vec3       wantRel       = target - t.pos;
