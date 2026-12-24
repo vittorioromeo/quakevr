@@ -405,7 +405,7 @@ ghost where he will stand, facing as he will.
 - A teleporter that is not seamless (`vr_portals_walk 0`, no faces found): the ghost stands at its exit.
 - `QVR_NET_VERSION` is unchanged. An older server ignores the bit and puts him at the aim's end if he fits there. A remote
   guest's client doesn't know the teleporters that are not seamless: it aims past them as before.
-- Tests: `teleport_aim_test.py` 73/0 (18 cases; before, 46 of its first 64 checks failed), `mp_teleport_through` 10/0,
+- Tests: `teleport_aim_test.py` 73/0 (18 cases; before, no aim went through and he landed behind the blasted frame), `mp_teleport_through` 10/0,
   `vr_teleport_snap_test` (vrteleporters 5/0, start 7/0, vrbrushholes 32/0), `vr_teleport_both_test` 14/0.
 
 **The hub's portal.** The black was ours: a frame begun behind the cover, with nothing drawn for it, ended with no layer,
