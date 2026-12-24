@@ -1,6 +1,6 @@
 # Quake VR: UNLEASHED 1.2: patch notes (betas)
 
-**Up to date through beta 14, 21 December 2026.** This page covers changes since 1.1.0.
+**Up to date through beta 15, 24 December 2026.** This page covers changes since 1.1.0.
 For the changes beta by beta, see the [release notes](RELEASE_NOTES_1.2.md).
 Settings below describe the shipped defaults.
 
@@ -15,6 +15,28 @@ drill open the maps' own walls. Visit the Destruction Yard to try dynamite, wall
 
 Your settings carry over: configs from 1.0.x, 1.1 and the 1.2 betas are migrated on first start. Settings you left at an
 old default move to the new one and values you changed stay yours.
+
+## New in beta 15
+
+### Combat
+
+- Enable **Gameplay > Enemies > Armed Ogres** to meet them in maps. The default keeps the classic ogres. To try one immediately, open **Toolgun > Spawn > Monsters > Armed Humanoid** and choose **Ogre**. Leave the weapons blank for its chainsaw and launcher.
+- Downed enemies are less likely to trap a gun against their hips. Crossbow knights hold the grip higher to clear the floor. Some recoil and clipping issues remain during falls.
+- Flat-screen hands follow the surface of a body or prop as you drag it. Limb tearing is optional and off by default.
+- On a flat screen, the off-hand torch now reaches farther in front of a nailgun to light the nails. Gunfire is a little louder in the sound mix.
+
+### Playing together
+
+- In co-op Survival Arena, a fallen VR player can fly around the fight. On a flat screen, attack cycles teammates and jump switches to free flight. Return when the wave ends.
+- Split-screen players see matching wounds on moving monsters. Local scenes can fit four players and three bots. A second player's spawn no longer blocks the axe in the limb test.
+- Guests use their own volume settings for more combat sounds. Split-screen uses player one's settings. Walking sends fewer redundant equipment updates.
+
+### Maps, performance and Quest
+
+- Weather Effects lets you choose authored weather, random weather, a mix of both, or neither. Players on the same server share the weather.
+- Large maps use less memory. Changes to pathfinding and collision setup reduce stalls during fights.
+- Quest 2 starts with its own graphics preset. Shader changes address hardware limits, and new diagnostics help track down a black display.
+- Texture Tweaks can mark breakable computer screens. The updated playtest checklist includes shortcuts to individual scenes.
 
 ## Highlights
 
