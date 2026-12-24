@@ -765,6 +765,7 @@ bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm)
     const RigPoints&           r = rigPointsNow();
     const grasp::DistanceQuery query{shape, inRig};
     float                      least = none;
+    int                        on = 0, deep = 0;
     for (const int i : r.palmSkin)
     {
         float     d;
@@ -772,9 +773,22 @@ bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm)
         if (query.sample(handrig::rig().vertices[static_cast<za::SizeT>(i)].pos, (off + 0.1f) * cm, d, at, n))
         {
             least = za::fmin(least, d / cm);
+            on += d > -in * cm && d < off * cm ? 1 : 0;
+            deep += d <= -in * cm ? 1 : 0;
         }
     }
-    return least > -in && least < off;
+    // (a few points deep in it are its hollow or open side's, where inside and outside are told apart wrongly: an armour
+    // plate, a limb's torn end. A thing not laid on the palm has most of the palm in it, or none of the palm near)
+    const bool laid = on > 0 && deep <= on;
+    if (vr_debug_carry.value)
+    {
+        Con_Printf("gripseat: client: %s, %d of the palm's points on it, %d deep, the nearest %.2f cm\n",
+                   laid ? "laid" : "not laid",
+                   on,
+                   deep,
+                   least);
+    }
+    return laid;
 }
 
 bool seat(int                          hand,

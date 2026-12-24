@@ -59,7 +59,9 @@ THINGS = {
     "weapons": ["weapon_supershotgun", "weapon_nailgun", "weapon_supernailgun", "weapon_grenadelauncher",
                 "weapon_rocketlauncher", "weapon_lightning"],
 }
-EXPECTED = {"limbs"}  # measured, not judged yet
+# Measured, not judged: the limbs (round 2: the jointed ones); the weapons, which are wielded as they are taken, in the
+# authored grip of each (every grab the same), not laid by what is drawn of them.
+EXPECTED = {"limbs", "weapons"}
 
 
 SETTINGS = []  # --set
