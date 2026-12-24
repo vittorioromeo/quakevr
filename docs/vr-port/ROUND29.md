@@ -474,6 +474,87 @@ a second). The same code runs on the Quest and for every other covered way out o
 of life for 10 s and no CPU time used (or 120 s of silence) it is stopped, the last six lines of its two start-up logs go to the console, the
 whole logs to `<log>.stuck`, and it is started again once; then the menu says it gave up. What it hung on is not known (not reproduced in
 23 starts). Tests: `gate_pictures_hang_test.py` 13/0, `gate_pictures_test.py` 29/0.
+## ogrepress: no distance at which an armed humanoid leaves you alone; only its hand and weapon disarm it (branch agent/ogrepress, 2026-12-24)
+
+**The sweet spot.** A launcher's holder nearer to you than its own blast (190 units a rocket, 210 a grenade) only backed off: it
+never came to `VR_AG_CheckAttack`, so it did not draw its blade either. Held at 80 to 200 units it did nothing at all, every
+kind alike. Now:
+
+- `VR_AG_FireMin`: it fires nearer when its own splash costs it at most `vr_agrunt_splash_share` (0.06) of the health it has
+  left, times its stand your ground: a fresh ogre from 144 units, the others hardly nearer than before; hurt, it wants more room.
+  Never under 100. `VR_AG_BlastSafe` allows as much.
+- A gun and a blade: the blade is drawn from that distance on (`VR_AGR_BladeFrom`), also while it backs off (`VR_AG_Run`).
+- Patience (`VR_AG_Patience`): ready to attack, but you too near for its gun, or it still backing off, or its shot held back
+  because it would burst too near it, for `vr_agrunt_patience` (1.5 s): it goes for you for `vr_agrunt_patience_rush` (3 s),
+  again while it lasts: its blade at any distance, or a step in to a shove or a blow with the gun. Twice as long where it
+  stands as near as it wants to be but has no shot. A gun-and-blade holder that lost its blade shoves again.
+- The gap that was left, a rocket launcher's holder at 180 to 220 units idle for 7 s, was three faults: the wait began anew
+  whenever backing off took it past the gun's nearest distance; a shot held back still cost the pause after a shot
+  (`attack_finished`), and the wait counts from there; and in the rush it went on backing off (`VR_AG_Ranges` is 0 now while
+  it rushes).
+- `VR_AG_TurnBack`: out to reach you up close, an ogre could walk away from you to the next wall: the engine's chase
+  (`SV_NewChaseDir`) never turns right round, so not with you straight behind it along an axis; and as you slid along a wall it
+  went to and fro. More than 70 degrees off the way to you, that way free, it turns to you.
+
+`vr_agrunt_test 299` pressure: you hold a distance (you follow it back, give way as it comes, 320 units/s), 40 to 300 units in
+steps of 20, 10 s each, 7 kinds x 9 loadouts. `scratch1` / `scratch2`: one kind / loadout (its number + 1); `scratch3 1`: you
+stand still, and it must attack within 5 s; `scratch3 50`: your speed, slower than it: it must attack, not only come;
+`vr_agrunt_debug 1` traces it. It loads `vrmelee-recording`, an empty room 1,280 units wide (`scratch4 1`: the map that runs).
+Doing nothing = neither attacking (nor 2 s after) nor coming at you. The limits: no distance failed, none idle over 3 s, for
+every kind and weapon, none left out. Share of time at 80 to 200 units / longest, any distance / shots + strokes per 10 s at
+80 to 200 / distances failed:
+
+| who, weapon | hall, before | hall, now | empty room, now | ... you slower |
+|---|---|---|---|---|
+| ogre, grenade launcher | 51% / 8.0 s / 1.5 + 0.0 / 3 of 13 | 10% / 1.7 s / 2.6 + 0.0 / 0 of 14 | 7% / 1.2 s / 1.9 + 0.0 / 0 of 14 | 8% / 1.5 s / 3.7 + 0.6 / 0 of 14 |
+| ogre, rocket launcher | 58% / 8.0 s / 1.4 + 0.0 / 5 of 14 | 7% / 0.8 s / 1.9 + 0.0 / 0 of 14 | 9% / 0.9 s / 1.4 + 0.0 / 0 of 14 | 9% / 1.0 s / 3.1 + 0.7 / 0 of 14 |
+| ogre, shotgun | 2% / 0.5 s / 4.6 + 0.0 / 0 of 14 | 1% / 0.2 s / 4.7 + 0.0 / 0 of 14 | 0% / 0.2 s / 4.7 + 0.0 / 0 of 14 | 1% / 0.4 s / 5.4 + 0.1 / 0 of 14 |
+| ogre, nailgun | 1% / 0.3 s / 6.4 + 0.0 / 0 of 14 | 1% / 0.5 s / 5.9 + 0.0 / 0 of 14 | 2% / 1.0 s / 6.6 + 0.0 / 0 of 14 | 1% / 0.2 s / 6.6 + 0.6 / 0 of 14 |
+| ogre, grenade launcher and blade | 32% / 6.2 s / 0.6 + 0.6 / 1 of 14 | 17% / 3.5 s / 0.0 + 0.8 / 1 of 12 | 2% / 0.5 s / 0.0 + 0.0 / 0 of 14 | 1% / 0.5 s / 0.0 + 4.0 / 0 of 14 |
+| ogre, nailgun and blade | 21% / 6.2 s / 1.4 + 1.4 / 1 of 14 | 12% / 1.1 s / 1.6 + 2.4 / 0 of 12 | 2% / 0.8 s / 1.0 + 0.7 / 0 of 14 | 1% / 0.3 s / 1.0 + 3.3 / 0 of 14 |
+| ogre, saw | 41% / 6.0 s / 0.0 + 0.1 / 1 of 14 | 9% / 3.0 s / 0.0 + 1.6 / 0 of 14 | 1% / 0.2 s / 0.0 + 0.3 / 0 of 14 | 1% / 0.7 s / 0.0 + 3.9 / 0 of 14 |
+| ogre, fists | 32% / 6.0 s / 0.0 + 1.6 / 1 of 14 | 13% / 2.2 s / 0.0 + 2.0 / 0 of 14 | 1% / 0.2 s / 0.0 + 0.6 / 0 of 14 | 0% / 0.0 s / 0.0 + 8.6 / 0 of 14 |
+| ogre, rocket launcher and blade | 28% / 6.2 s / 0.7 + 0.6 / 1 of 14 | 19% / 1.5 s / 0.0 + 0.4 / 0 of 12 | 0% / 0.3 s / 0.0 + 0.6 / 0 of 14 | 2% / 0.5 s / 0.0 + 3.6 / 0 of 14 |
+| the others, grenade launcher | 43% / 8.0 s / 2.0 + 0.2 / 17 of 76 | 9% / 3.2 s / 1.1 + 0.2 / 2 of 83 | 8% / 1.1 s / 0.3 + 0.1 / 0 of 84 | 6% / 0.9 s / 4.4 + 0.3 / 0 of 84 |
+| the others, rocket launcher | 50% / 8.0 s / 1.8 + 0.1 / 24 of 81 | 10% / 3.0 s / 1.1 + 0.4 / 5 of 84 | 8% / 1.2 s / 0.7 + 0.1 / 0 of 84 | 6% / 1.1 s / 3.7 + 0.8 / 0 of 84 |
+| the others, shotgun | 2% / 1.0 s / 5.2 + 0.2 / 0 of 84 | 1% / 0.7 s / 5.2 + 0.2 / 0 of 84 | 3% / 1.0 s / 5.1 + 0.2 / 0 of 84 | 2% / 0.7 s / 5.3 + 0.2 / 0 of 84 |
+| the others, nailgun | 2% / 4.7 s / 6.4 + 0.3 / 1 of 76 | 1% / 0.6 s / 5.8 + 0.2 / 0 of 82 | 1% / 0.8 s / 5.6 + 0.1 / 0 of 84 | 1% / 0.9 s / 6.3 + 0.4 / 0 of 84 |
+| the others, grenade launcher and blade | 42% / 8.0 s / 2.2 + 0.1 / 28 of 76 | 17% / 3.0 s / 0.3 + 2.0 / 0 of 78 | 1% / 0.9 s / 0.3 + 1.6 / 0 of 84 | 2% / 1.8 s / 0.3 + 5.5 / 0 of 84 |
+| the others, nailgun and blade | 8% / 2.5 s / 5.3 + 0.4 / 0 of 74 | 3% / 1.5 s / 4.5 + 0.7 / 0 of 82 | 1% / 0.8 s / 4.8 + 0.5 / 0 of 84 | 1% / 0.8 s / 5.0 + 1.3 / 0 of 84 |
+| the others, saw | 25% / 6.2 s / 0.0 + 1.8 / 5 of 84 | 15% / 4.5 s / 0.0 + 1.3 / 1 of 83 | 1% / 1.1 s / 0.0 + 1.0 / 0 of 84 | 3% / 0.5 s / 0.0 + 3.8 / 0 of 84 |
+| the others, fists | 27% / 6.2 s / 0.0 + 2.4 / 6 of 84 | 16% / 2.5 s / 0.0 + 1.1 / 0 of 83 | 1% / 0.5 s / 0.0 + 1.0 / 0 of 84 | 0% / 0.0 s / 0.0 + 8.7 / 0 of 84 |
+
+Totals of 798 distances: the hall before 94 failed, 90 idle over 3 s, longest 8.0 s; the hall now 9, 3, 4.5 s; the empty room
+now 0, 0, 1.2 s; you slower than it 0, 0, 1.8 s, an attack at every one; standing still 0, 0, 1.8 s, an attack within 5 s at
+every one. The old rules in the empty room (grunt and ogre only): 31 of 238 failed, 8.0 s.
+
+The hall (vrtesthall) is not the test's map any more: of its 9 the 4 looked at are its floor's, not a distance's. The pool: the
+ogre with grenade launcher and saw at 180 and the death knight with the saw at 60 stood in it or at its edge below or above
+you. The low wall north of the middle: the grunt's and the enforcer's launchers at 180 to 220, you behind it, no way through.
+
+Coming at you counts as doing something: at 337 of the 798 it only did that for over 6 s, launchers under about 200 units and
+blades and fists mostly. You run at 320 units/s, faster than any of them, so none can reach you; the slower run shows that they
+strike as soon as they can.
+
+**Only the hand and the weapon.** A punch, a blow, a shot, a grab on the forearm disarmed or tugged as on the hand: the disarm
+hull's forearm part counted, up to the elbow. Now the hand's part alone, to the wrist and `vr_agrunt_wrist` (3 cm) past it; what
+is nearer the forearm than the hand or weapon is on the forearm (a grab there is a limb's). `vr_agrunt_test 298` handonly (`-Draw`):
+how far past the wrist each still counts, cm, the most of punch, blow, shot and grab, before: grunt 8, enforcer 22,
+knight 23, death knight 21, death guard 39, crossbow knight 24, ogre 46; now at most 3 (a grab 4). Kicks met the weapon only
+already. Test 94's fist on the forearm now expects no disarm; test 16 aims at the hand. A fist that touches the weapon itself takes it,
+however near the forearm (test 67 had a few such grabs refused: six runs each: 95.2% of the grabs taken before, 94.5% with those refused, 97.3% now).
+
+**Parries.** An armed ogre lost its weapon to one parry in 3.6, half the time within two. For a tough one (Disarm Resistance
+over 1) the first parried blow has `vr_agrunt_parry_wear` (0.25) of the usual chance, each further one as much more, until it
+loses the weapon; a parry the wrong way wears it by its share only. `vr_agrunt_test 300` parrygrip (60 tries):
+
+well timed 3.4 parries on average before (52% lost within two), 4.4 to 4.9 now (15 to 22%); on time 4.9 before, 5.2 now; the wrong way 24 before, 28 now. Grunts lose theirs after 2.0 to 2.4 as before.
+
+Test 285 failed on next in six runs of six, as here (the same lead-ins). Its kicks and the sweep key have 120 tries now, not
+40, "a staff's sweep never took it down before" allows 5% (1% on average), and the last ogre's grenades are cleared before the
+next one comes (one took its weapon in 0.3 s: "every try stood armed"). Six runs since: 2 clean, "nothing takes a hammer more
+easily than a saw" in 4, the kick's half in 1. The hammer's is no noise: a 9 m/s punch takes the hammer 55% of the time and
+the saw 29% on next: left failing, in NEXT_FAILS.
 ## zancleup2: Zancle upgraded to upstream master bf6715c40, its full review's fixes (branch agent/zancleup2, 2026-12-24)
 
 The vendored Zancle went from `b794edb2` to `bf6715c4` (the merge of vittorioromeo/zancle#64) with `zancle_vendor.py --update`.

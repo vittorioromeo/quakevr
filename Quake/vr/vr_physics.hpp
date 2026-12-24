@@ -51,7 +51,7 @@ inline constexpr int FL_FORCEGRABBABLE = 1 << 15;
 // 1 main) grabs instead of the limb under it: the fist within the weapon's allowance of its drawn surface (on a
 // ragdoll at least vr_agrunt_rag_grab_weapon; armedGrabGap's measure), or (vr_agrunt_rag_limb_grab) the hand on
 // `part` (its ragdoll's part nearest the hand, -1 none) where `part` is the part the weapon rides (QC VR_AG_RagProp),
-// the hand holding it (box3d::ragdollHoldingHand) or that hand's forearm. nullptr: the limb's (or no living ragdoll).
+// or the arm of the hand holding it, and the fist is on that hand, not its forearm. nullptr: the limb's (or no living ragdoll).
 [[nodiscard]] edict_t* armedWeaponOver(edict_t* body, edict_t* player, int hand, int part);
 
 // The middle of `ent`'s drawn model (turned with it), in the world: QC's modelcentre.

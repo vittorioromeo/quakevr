@@ -2793,6 +2793,19 @@ void VR_AGR_NativeShot (Ent p)
 }
 
 // vr_armedrepl.qc:1008
+// (ogrepress) How near an enemy makes `g_`, a gun and a blade with it, take the blade: a launcher's from where it cannot
+// fire it, no distance between at which it does neither; out of patience (VR_AG_Rushing) at any.
+float VR_AGR_BladeFrom (Ent g_)
+{
+	QCPP_VM ();
+	if (qc::VR_AG_Rushing (g_))
+		return 1.0e9f;
+	const Ent a = g_->vr_ag_prop, b = g_->vr_ag_prop2;
+	const float fire = qbi::max_ (a ? qc::VR_AG_FireMin (g_, E (a)->weapon) : 0.0f,
+	                              b ? qc::VR_AG_FireMin (g_, E (b)->weapon) : 0.0f);
+	return qbi::max_ (G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (g_->vr_ag_kind), fire);
+}
+
 float VR_AGR_AxeNear (Ent g_, float d)
 {
 	QCPP_VM ();
@@ -2801,7 +2814,7 @@ float VR_AGR_AxeNear (Ent g_, float d)
 	// float(entity g, float d) VR_AGR_AxeNear = { return g.vr_ag_gunaxe && g.vr_ag_prop2 && d < VR_AGR_AXE_NEAR; };
 	t0 = E (g_)->vr_ag_gunaxe;
 	t0 = t0 && E (g_)->vr_ag_prop2.bits ();
-	return t0 && (d < G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (E (g_)->vr_ag_kind));
+	return t0 && d < qc::VR_AGR_BladeFrom (g_);
 }
 
 // vr_armedrepl.qc:1012
@@ -2885,8 +2898,10 @@ void VR_AGR_GunAxe (float d)
 		return;
 	}
 	const float rush = qc::VR_AM_Rush (self->vr_ag_kind); // (both distances: as far apart, no swapping to and fro)
-	// if(!onAxe && d < VR_AGR_AXE_NEAR)
-	if ((!onAxe) && (d < G->VR_AGR_AXE_NEAR_ * rush))
+	const float blade = qc::VR_AGR_BladeFrom (self);
+	const float gunFrom = qbi::max_ (G->MIN_CHARMER_DISTANCE_ * rush,
+	                                 blade + (G->MIN_CHARMER_DISTANCE_ - G->VR_AGR_AXE_NEAR_));
+	if ((!onAxe) && (d < blade))
 	{
 		// VR_AG_Swap(self);
 		qc::VR_AG_Swap (G->self);
@@ -2898,7 +2913,7 @@ void VR_AGR_GunAxe (float d)
 		return;
 	}
 	// else if(onAxe && d > VR_AGR_GUN_FAR && rounds)
-	if ((onAxe && (d > G->MIN_CHARMER_DISTANCE_ * rush)) && rounds)
+	if ((onAxe && (d > gunFrom)) && rounds)
 	{
 		// VR_DRP_DropHeld(self, "its axe put away for its gun");
 		qc::VR_DRP_DropHeld (G->self, qstr::its_axe_put_away_for_its);

@@ -412,7 +412,7 @@ void VR_AGStand_Frame ()
 				run.settled[arm] = mean;
 			const float stand = qc::VR_AM_Stand ((float)kind);
 			const float share = mean / run.settled[arm];
-			const float blast = qc::VR_AG_MinRange (E (g)->vr_ag_wid);
+			const float blast = qc::VR_AG_FireMin (g, E (g)->vr_ag_wid); // (ogrepress: a little of its own splash accepted)
 			// (a launcher's distances are mostly its blast's: only no further off than a grunt's)
 			const float most = blast > 0.0f || stand <= 1.0f ? 1.1f
 			                   : stand >= 2.0f               ? 0.8f

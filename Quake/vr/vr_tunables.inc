@@ -1160,7 +1160,8 @@ QVR_TUNABLE(vr_agrunt_fall_impact_window, "0.085") // s: ... and loses vr_agrunt
 QVR_TUNABLE(vr_agrunt_fall_impact_held, "0.6") // your hands' bang: your swing must drive the body at this share of vr_agrunt_fall_keep_impact or faster as your hand reaches a surface, having kept up this share of vr_agrunt_fall_impact_speed (your grip drives it at about 5 m/s at most)
 QVR_TUNABLE(vr_agrunt_fall_impact_reach, "8") // units: your hands' bang: the swinging hand holding it this near a surface ahead (your hand stops at the wall, the body softly at your hand)
 QVR_TUNABLE(vr_agrunt_rag_grab_weapon, "8") // cm: on a living (active) ragdoll your fist this near its weapon's drawn surface takes the weapon, not the limb beside it (the grab query: vr_physics.cpp armedAllowance, box3d grabRagdoll)
-QVR_TUNABLE(vr_agrunt_rag_limb_grab, "1") // a grab on a living ragdoll's weapon hand or forearm is a grab on its weapon (a tug); 0: the limb is held, as any
+QVR_TUNABLE(vr_agrunt_wrist, "3") // cm: how far up an armed humanoid's forearm from its hand a punch, a blow, a shot, a kick or a grab still counts as on the hand (or its weapon beside it); further up it is the forearm: nothing to disarm
+QVR_TUNABLE(vr_agrunt_rag_limb_grab, "1") // a grab on a living ragdoll's weapon hand is a grab on its weapon (a tug); 0: the limb is held, as any
 QVR_TUNABLE(vr_agrunt_tug_pull_force, "270") // N (was 200: a still hold peaked at 211): the physical tug's pull that counts: only above it does its grip give (its force x time, the time below)
 QVR_TUNABLE(vr_agrunt_tug_snap, "2.5") // a yank this many times the break force tears it out at once, before that time (0: never)
 QVR_TUNABLE(vr_agrunt_tug_hurt_ease, "0.4") // how much its wounds weaken its grip (0: not at all; 1: in proportion to its health lost)
@@ -1245,6 +1246,7 @@ QVR_TUNABLE(vr_unarmed_tell_mul_recover, "1.15") // ... the way back to its guar
 
 // Combat > Armed Grunts - AI Behaviour
 QVR_TUNABLE(vr_agrunt_parry_damage, "0.25") // share of a parried blow's damage it still takes
+QVR_TUNABLE(vr_agrunt_parry_wear, "0.25") // a tough one (its group's Disarm Resistance over 1: the armed ogres), its blows parried by you: the first has this share of the usual chance (vr_agrunt_parry_disarm) to take its weapon, each further one as much more: 0.25: 4 to 5 well timed parries on average, seldom one or two
 QVR_TUNABLE(vr_agrunt_parry_cost, "1") // stamina a parry spends (of vr_agrunt_parry_count)
 QVR_TUNABLE(vr_agrunt_parry_count, "2") // its stamina: the parry that spends it all knocks its weapon out of its hand (2: the second parry in a row)
 QVR_TUNABLE(vr_agrunt_parry_recover, "0.35") // stamina it recovers a second
@@ -1275,6 +1277,9 @@ QVR_TUNABLE(vr_agrunt_stand_dknight, "1.5") // ... an armed death knight
 QVR_TUNABLE(vr_agrunt_stand_dguard, "1.25") // ... an armed death guard
 QVR_TUNABLE(vr_agrunt_stand_dcrossbow, "1") // ... an armed crossbow knight
 QVR_TUNABLE(vr_agrunt_stand_ogre, "2") // ... an armed ogre
+QVR_TUNABLE(vr_agrunt_splash_share, "0.06") // an armed humanoid fires its launcher at you nearer than out of its own blast, as long as that costs it at most this share of the health it has left, times its stand your ground (an ogre's 2: 0.12, a fresh one from 144 units); never nearer than 100 units; 0: only from outside it, as before
+QVR_TUNABLE(vr_agrunt_patience, "1.5") // s an armed humanoid with a gun, ready to attack and you too near for it, puts up with that before it goes for you up close (its blade drawn, or its step in to a shove or a blow with the gun); 0: never
+QVR_TUNABLE(vr_agrunt_patience_rush, "3") // s it keeps at it then before it thinks of its gun again
 QVR_TUNABLE(vr_agrunt_stand_rush, "0.25") // how much further it goes for you up close (its blade drawn for its gun, its step in to a shove) per 1 of its stand your ground above 1: 0.25, an ogre's 2 a quarter further; 0: never
 QVR_TUNABLE(vr_agrunt_range_walkfire, "50") // units/s: with vr_agrunt_range, an armed humanoid walks while it fires (on, back or round you, by its fighting distance); 0: it stands to fire, as before
 QVR_TUNABLE(vr_agrunt_friendly_care, "1") // 0..1: how careful an armed humanoid is not to shoot or strike its friends: the chance it holds fire (and sidesteps) when a monster not its enemy is in its line of fire (0: never, the old way)

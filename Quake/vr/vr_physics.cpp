@@ -221,6 +221,12 @@ void debugBoxTouch(edict_t* target, edict_t* player, int which)
     return za::max(allowed, za::max(vr_agrunt_rag_grab_weapon.value, 0.f) * 0.01f * m2u);
 }
 
+// How far up an armed humanoid's forearm from its hand still counts as the hand, units.
+[[nodiscard]] float wristSlack()
+{
+    return za::max(vr_agrunt_wrist.value, 0.f) * 0.01f * units::metresToUnits();
+}
+
 // The hands' grabs' buffers (the server's frame: the main thread).
 struct PhysicsScratch
 {
@@ -258,6 +264,53 @@ constexpr float sweepFarthest = 32.f; // units
         return disarmhull::spheresGap(placed, physicsScratch.armedFist, 0.f, stopAt);
     }
     return held::fistGap(weapon, physicsScratch.armedFist, within, surface, stopAt);
+}
+
+// Where the fist (physicsScratch.armedFist) is on armed weapon `w` and the arms of the humanoid holding it: how far its
+// middle is from `w`, from the nearest of the hands on `w` and from the nearest forearm (none drawn: ZA_FLOAT_MAX), and
+// its nearest sphere from that hand. By its middle: a fist is wide enough to touch a hand from halfway up the forearm.
+struct FistOnArms
+{
+    float weapon{ZA_FLOAT_MAX};
+    float hand{ZA_FLOAT_MAX};
+    float forearm{ZA_FLOAT_MAX};
+    float handTouch{ZA_FLOAT_MAX};
+};
+[[nodiscard]] FistOnArms fistOnArms(edict_t* w)
+{
+    constexpr float onGrip = 4.f; // units: a hand this near the weapon's grip holds it (as ragdollWeaponHold's)
+    FistOnArms      out;
+    edict_t* const  holder = PROG_TO_EDICT(w->v.owner);
+    const int       side   = fieldFloatOr(w, f().vr_ag_left, 0.f) != 0.f ? 1 : 0;
+    const glm::vec3 grip   = vec(w->v.origin);
+    glm::vec3       middle{0.f};
+    for (const glm::vec4& s : physicsScratch.armedFist)
+    {
+        middle += glm::vec3{s} / static_cast<float>(physicsScratch.armedFist.size());
+    }
+    if (disarmhull::Placed placed; disarmhull::weapon(w, placed))
+    {
+        out.weapon = disarmhull::gap(placed, middle, middle, 0.f);
+    }
+    for (int s = 0; s < 2; s++)
+    {
+        disarmhull::HandPlaced arm;
+        if (!disarmhull::hand(holder, s, arm))
+        {
+            continue;
+        }
+        if (arm.part[1].hull)
+        {
+            out.forearm = za::min(out.forearm, disarmhull::gap(arm.part[1], middle, middle, 0.f));
+        }
+        if (arm.part[0].hull && (s == side || disarmhull::gap(arm.part[0], grip, grip, 0.f) <= onGrip))
+        {
+            out.hand      = za::min(out.hand, disarmhull::gap(arm.part[0], middle, middle, 0.f));
+            out.handTouch = za::min(out.handTouch,
+                                    disarmhull::spheresGap(arm.part[0], physicsScratch.armedFist, 0.f, -ZA_FLOAT_MAX));
+        }
+    }
+    return out;
 }
 
 [[nodiscard]] float sweptFistGap(edict_t* target, float allowed)
@@ -353,6 +406,24 @@ constexpr float sweepFarthest = 32.f; // units
     }
     place(keepO, keepA);
     return best;
+}
+
+// A fist close enough to armed weapon `w` to take it is on its holder's forearm instead (a hold on that limb): not
+// touching the weapon (nor where it was the frames before), and nearer to the forearm than to it and to the hand on it,
+// by more than the wrist (vr_agrunt_wrist).
+[[nodiscard]] bool fistOnForearm(edict_t* w)
+{
+    if (physicsScratch.armedFist.empty())
+    {
+        return false;
+    }
+    const FistOnArms at = fistOnArms(w);
+    if (at.forearm + wristSlack() >= za::min(at.weapon, at.hand))
+    {
+        return false;
+    }
+    bool surface = true;
+    return armedFistGap(w, 0.25f * units::metresToUnits(), 0.f, surface) > 0.f && sweptFistGap(w, 0.f) > 0.f;
 }
 
 // Whether `player`'s hand `h` (0 off, 1 main) grips (QVR_VRBITS0_*HAND_GRABBING) or has just pressed its grip (QC
@@ -630,7 +701,7 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
             Cvar_SetValueQuick(&vr_agrunt_grab_gap, gap / m2u * 100.f); // (the tests' reading, cm)
         }
         out.distance = gap;
-        return answer(gap <= allowed);
+        return answer(gap <= allowed && !fistOnForearm(target));
     }
     // (No fist known: another player's hand, no jointed hand model) its point in the box the weapon is drawn in.
     return answer(held::nearDrawn(target, fieldVec(player, handPosField(which)), za::max(slack, 0.f)));
@@ -2164,15 +2235,24 @@ edict_t* armedWeaponOver(edict_t* body, edict_t* player, int hand, int part)
         const float gap     = held::fistOf(player, hand).empty()
                                   ? (held::nearDrawn(w, at, armedAllowance(w)) ? 0.f : ZA_FLOAT_MAX)
                                   : armedGrabGap(w, player, hand, allowed, swept);
-        if (gap <= za::max(allowed, 0.f) && gap < least)
+        const bool  fist    = !held::fistOf(player, hand).empty();
+        if (gap <= za::max(allowed, 0.f) && gap < least && !(fist && fistOnForearm(w)))
         {
             least    = gap;
             onWeapon = w;
         }
         // The part its weapon rides (QC VR_AG_RagProp: .vr_ag_rb, the bone + 1: the model's own hidden gun, a loose
-        // piece welded in the hand holding it, or a hand), that hand, or its forearm.
-        const int  rides = static_cast<int>(fieldFloatOr(w, f().vr_ag_rb, 0.f)) - 1;
-        const bool onArm = byLimb && box3d::ragdollWeaponHold(NUM_FOR_EDICT(body), rides, part, vec(w->v.origin));
+        // piece welded in the hand holding it, or a hand), or the arm of that hand; and the fist on the hand itself,
+        // not its forearm (a hold on the limb: his note 2026-12-24 20:45).
+        const int rides = static_cast<int>(fieldFloatOr(w, f().vr_ag_rb, 0.f)) - 1;
+        bool      onArm = byLimb && box3d::ragdollWeaponHold(NUM_FOR_EDICT(body), rides, part, vec(w->v.origin));
+        if (onArm)
+        {
+            const FistOnArms arms = fist ? fistOnArms(w) : FistOnArms{};
+            onArm = arms.hand < ZA_FLOAT_MAX
+                        ? arms.handTouch <= armedAllowance(w) && arms.hand <= arms.forearm + wristSlack()
+                        : glm::distance(at, vec(w->v.origin)) <= handHalfSize + armedAllowance(w); // (no hand drawn)
+        }
         if (vr_debug_ragdoll.value >= 2.f)
         {
             Con_Printf("ragdoll: %d hand %d: its weapon %d %.1f units off (allowed %.1f), rides part %d; the hand on part %d%s\n",
@@ -2183,7 +2263,7 @@ edict_t* armedWeaponOver(edict_t* body, edict_t* player, int hand, int part)
                        allowed,
                        rides,
                        part,
-                       onArm ? ", an arm holding it" : "");
+                       onArm ? ", the hand holding it" : "");
         }
         if (onArm)
         {

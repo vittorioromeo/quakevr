@@ -387,8 +387,6 @@ struct qgv_vr_armedgrunt
 	float vr_ag_arm_rolled; // 36987
 	float vr_ag_arm_roll; // 36988
 	float vr_ag_flare_draws; // 36989
-	int _36990[1212];
-	float VR_AGR_AXE_NEAR_; // 38202
 };
 
 #endif

@@ -2075,10 +2075,18 @@ void VR_AG_Parried (Ent attacker, Ent targ)
 	}
 	t0 = QF (t1) * ternary_77503;
 	chance = (t0 * qc::VR_Parry_TimingShare ()) / qc::VR_AG_DisarmResist (attacker);
+	if (qc::VR_AG_DisarmResist (attacker) > 1.0f)
+	{
+		// (ogrepress, his words 2026-12-24: an armed ogre lost it after "just one or two parries". A tough one's grip is
+		// worn loose: the first parry a small share of that chance, each one more as much again (the wrong way: its share only). 4 to 5 good ones.)
+		attacker.set (&qfields::vr_ag_parries, E (attacker)->vr_ag_parries + qc::VR_Parry_TimingShare ());
+		chance = chance * qvr::vr_agrunt_parry_wear.value * E (attacker)->vr_ag_parries;
+	}
 	// if(random() < chance)
 	t0 = qbi::random () < chance;
 	if (QI (t0))
 	{
+		attacker.set (&qfields::vr_ag_parries, 0.0f);
 		// float left = attacker.vr_ag_act_hand == 1 || (attacker.vr_ag_act_hand == 2 && random() < 0.5);
 		t0 = E (attacker)->vr_ag_act_hand == 1.0f;
 		if (!QI (t0))

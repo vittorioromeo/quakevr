@@ -75,6 +75,12 @@ enum Blow
 	StaffSweep,
 	Blows
 };
+
+// Tries of each: more of the kicks and the sweep key, whose shares (7 to 40%) are compared: 40 swung by 15 points.
+constexpr int Tries (int blow)
+{
+	return blow == Kick || blow == KickHurt || blow == KickStaggering || blow == FlatSweep ? 3 * kTries : kTries;
+}
 constexpr const char* kBlows[Blows] = {
     "punch 3.5 m/s at its arm",
     "punch 5.5 m/s at its arm",
@@ -314,7 +320,7 @@ void Count (Ent g_)
 		G->vr_agt_grunt = G->world;
 		ot.phase = 0;
 	}
-	if (ot.tries >= kTries)
+	if (ot.tries >= Tries (ot.blow))
 	{
 		ot.tries = 0;
 		ot.blow++;
@@ -332,7 +338,7 @@ void Count (Ent g_)
 
 int Share (int column, int blow, int Tally::* what)
 {
-	return ot.tally[column][blow].*what * 100 / kTries;
+	return ot.tally[column][blow].*what * 100 / Tries (blow);
 }
 
 void Finish (Ent p)
@@ -385,9 +391,9 @@ void Finish (Ent p)
 	       Share (OgreNow, ShoveBehind, downs) >= Share (OgreNow, ShoveFront, downs) + 15 &&
 	           Share (OgreNow, ShoveBehind, downs) <= 85);
 	Check ("ogretough: a grunt shoved from behind goes down as before", Share (Grunt, ShoveBehind, downs) >= 95);
-	Check ("ogretough: a staff's leg sweep can take it down, not always (before: never)",
-	       Share (OgreBefore, StaffSweep, downs) == 0 && Share (OgreNow, StaffSweep, downs) > 0 &&
-	           Share (OgreNow, StaffSweep, downs) <= 80);
+	Check ("ogretough: a staff's leg sweep can take it down, not always (before: hardly ever)",
+	       Share (OgreBefore, StaffSweep, downs) <= 5 && // (2 of 40: 1% on average)
+	           Share (OgreNow, StaffSweep, downs) > 0 && Share (OgreNow, StaffSweep, downs) <= 80);
 	Check ("ogretough: the leg sweep key's is rarer than before",
 	       Share (OgreNow, FlatSweep, downs) < Share (OgreBefore, FlatSweep, downs));
 	E (p)->flags = ot.flagsWas;
@@ -435,6 +441,7 @@ void VR_AGOT_Frame ()
 	if (ot.phase == 0)
 	{
 		bi::setorigin (p, ot.you);
+		qc::VR_AGT_ClearShots (); // (a grenade of the last one's burst under the next and took its weapon)
 		Settings (ot.column != OgreBefore);
 		SetCvar ("vr_agrunt_test_kind", ot.column == Grunt ? 0.0f : armed::ogre);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (kWeapons[ot.column], 72.0f);
@@ -453,6 +460,16 @@ void VR_AGOT_Frame ()
 		else if (now >= ot.since + 5.0f)
 		{
 			ot.unarmed++;
+			Con_Printf ("ogretough 285: no weapon in 5 s: %s, %s, try %d; edicts %d, health %.0f, weapon %.0f, at %.0f %.0f %.0f\n",
+			            kColumns[ot.column],
+			            kBlows[ot.blow],
+			            ot.tries,
+			            qcvm->num_edicts,
+			            E (g_)->health,
+			            E (g_)->weapon,
+			            E (g_)->origin.x,
+			            E (g_)->origin.y,
+			            E (g_)->origin.z);
 			Count (g_);
 		}
 		return;

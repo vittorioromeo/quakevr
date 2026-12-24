@@ -8,7 +8,7 @@
 // - the weapon: its model's triangles in their own space (held's drawn mesh: its frame's pose, the networked scale and
 //   offset), the hull made once per mesh, placed each query where the weapon is drawn (hitreact::drawnWeapon: after
 //   every client step; not drawn lately: the server's place);
-// - the hand: two hulls, the drawn body's vertices on its hand and on its forearm (agarms::armPart: its skin's chain, not
+// - the hand: the drawn body's vertices on its hand (and, apart, on its forearm: no part of the hand) (agarms::armPart: its skin's chain, not
 //   the ragdoll rig's bones; the authored rig as drawn: drawnpose::armedMesh; a ragdoll's: ragdoll::skinnedVertices;
 //   neither: none, never the animation frame's), made once a frame.
 // One query (gap) for every user: shots (a path), melee strikes (a sweep, its own thickness) and body blows (a point),
@@ -72,7 +72,9 @@ enum class HandSource : int
     Ragdoll = 2,
 };
 // A hand's volume: two hulls, its hand and its forearm (agarms::armPart; one hull of both was a concave arm's hull, far
-// larger than either: his note 2026-11-01 18:35). Each counts alike (gap: the nearer).
+// larger than either: his note 2026-11-01 18:35). Only the hand counts as the hand (gap, boxGap, draw); the forearm is
+// kept to tell a blow or a grab on it from one on the hand or the weapon beside it (his note 2026-12-24 20:45: "the
+// actual hand only and the actual weapon only").
 inline constexpr int handParts = 2; // 0 the hand, 1 its forearm
 struct HandPlaced
 {
@@ -84,7 +86,7 @@ struct HandPlaced
 [[nodiscard]] bool hand(edict_t* g, int side, HandPlaced& out, HandSource* source = nullptr, bool* inDraw = nullptr);
 // ... for Show Disarm Volumes: also kept as drawn (disarmhull 23 / 24, the tests' check of what he sees).
 [[nodiscard]] bool handShown(edict_t* g, int side, HandPlaced& out);
-// gap() of the nearer of its hulls.
+// gap() of the hand itself, never its forearm (its part[1]).
 [[nodiscard]] float gap(const HandPlaced& h, const glm::vec3& a, const glm::vec3& b, float grow, float* along = nullptr);
 // A broad test for gap(): no more than the gap of any path within the box lo..hi (world), the hull grown by `grow`
 // (disarmhull 30 / 31 / 32: VR_AG_StrikeMeets' sweep skipped when its points' box is clear of both volumes).
@@ -93,7 +95,7 @@ struct HandPlaced
 
 // The hull's edges grown by `grow` (Show Disarm Volumes).
 void draw(const Placed& p, float grow, const glm::vec4& colour, float width);
-// ... each of a hand's hulls.
+// ... the hand's, its forearm not.
 void draw(const HandPlaced& h, float grow, const glm::vec4& colour, float width);
 
 // vector disarmhull(entity e, float what, vector a, vector b, float grow) (QC; vr_armedgrunt_shot.qc, _parry.qc...).
