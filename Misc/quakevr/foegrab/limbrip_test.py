@@ -28,6 +28,7 @@ Not torn:
 Torn off a body that was dead when it was taken (vrtesthall_2026-12-24_20-28-23), no kill more:
   bend, bendcorpse, bendzombie   the arm torn off a living grunt, a grunt's corpse and a zombie bends at its elbow in the hand,
            within its limit, its joints together, and comes to rest on the floor let go of (limbsys).
+  bendsave   the bends through a save and its load.   bendtwo   held by both its parts, a hand each: it bends between them.
   corpse   a grunt's corpse, at Always.   corpseberserk  with Berserk.   corpsezombie   a zombie whose arm was torn off (it died
            of it), let go of, its other arm taken where it lies and yanked.
 """
@@ -65,10 +66,10 @@ def go_rel(t, hand, d):
     return (t, "rel %s %.3f %.3f %.3f" % (hand, *d))
 
 
-def go(name, mon, keys, extra="", wait=260):
+def go(name, mon, keys, extra="", wait=260, end=""):
     path = motion("limbrip_" + name, keys)
     return rg.run("rip_" + name, rg.pre(mon, extra=EXTRA + (";" + extra if extra else "")) +
-                  f";vr_mock_play {path};wait{wait};echo MARK end;vr_ragdoll_list;wait600;echo MARK late;vr_ragdoll_list;"
+                  f";vr_mock_play {path};wait{wait};{end}echo MARK end;vr_ragdoll_list;wait600;echo MARK late;vr_ragdoll_list;"
                   "toggleconsole;quit")
 
 
@@ -282,6 +283,36 @@ def case_bendcorpse():
 
 def case_bendzombie():
     bent("a zombie's arm", go("bendzombie", ZOMBIE, bend_keys(HARD, HELD + 0.6), wait=900))
+
+
+def case_bendsave():
+    """Let go of and at rest, saved and loaded: the same bends."""
+    flat = go("bendsave", ZOMBIE, bend_keys(HARD, HELD + 0.6), wait=900, end="vr_limb_list;save limbbend;wait10;load limbbend;wait3;vr_limb_list;")
+    looks = bends(flat)
+    before = [l for l in looks[:-1] if l[1] == "loose"][-1:] or [("-", "-", False, 0, {})]
+    after = looks[-1] if looks else ("-", "-", False, 0, {})
+    off = max((abs(after[4][n][0] - before[0][4][n][0]) for n in before[0][4] if n in after[4]), default=999)
+    verdict(len(looks) > 2 and off <= 4 and after[0] == before[0][0] and not bad(flat),
+            f"a zombie's arm on the floor saved and loaded: its {after[0]} the part it is, its bends {off:.0f} deg off what they were "
+            f"({ {n: p[0] for n, p in before[0][4].items()} })")
+
+
+def case_bendtwo():
+    """Held by its forearm, the other hand takes the upper arm: both keep it, and it bends as the hands come together."""
+    t = HELD + 0.6
+    keys = HARD + [(HELD + 0.25, "cmd vr_mock_hand_turn main 0 0 -90"), (t, "cmd vr_mock_hand_to off ragdoll " + UPPER), (t + 0.1, "cmd +graboff")]  # (out of its middle first: a palm on it)
+    keys += [go_rel(t + 0.02, "off", (0, 0, 0)), go_rel(t + 0.08, "off", (0.0, 0.02, 0.0)), go_rel(t + 0.59, "off", (0.0, 0.02, 0.0))]
+    keys += [(t + 0.5, "cmd echo MARK apart"), (t + 0.5, "cmd vr_limb_list"), (t + 0.5, "cmd vr_foegrab_status")]
+    keys += [go_rel(t + 1.2, "off", (0.0, 0.21, 0.0))]  # (the elbow open first: the hands need room)
+    keys += [(t + 1.6, "cmd echo MARK together"), (t + 1.6, "cmd vr_limb_list")]
+    keys += [(t + 1.8, "cmd -grabmain"), (t + 2.2, "cmd echo MARK one"), (t + 2.2, "cmd vr_limb_list")]
+    flat = go("bendtwo", ZOMBIE, keys, "vr_gib_destroy 0;vr_carry_two_hands_drift 30;tune vr_carry_two_hands_drift 30", wait=400)  # (the hand leaps to it: no blow)
+    look = {m: bends(s)[:1] for m, s in ((p.split()[0], p) for p in flat.split("MARK ")[1:])}
+    a, b, c = (look.get(k) or [("-", "-", False, 99, {})] for k in ("apart", "together", "one"))
+    turn = max((abs(a[0][4][n][0] - b[0][4][n][0]) for n in a[0][4] if n in b[0][4]), default=0)
+    verdict(a[0][1] == b[0][1] == c[0][1] == "held" and turn > 15 and max(a[0][3], b[0][3]) < 1.5 and "dropped" not in flat and not bad(flat),
+            f"a zombie's arm in both hands: {a[0][1]}, {b[0][1]}, then in one {c[0][1]}; the elbow turned {turn:.0f} deg as the hands "
+            f"moved, its joints {max(a[0][3], b[0][3]):.2f} units apart at most")
 
 
 def case_corpse():

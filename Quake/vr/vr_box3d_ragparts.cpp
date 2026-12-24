@@ -3054,6 +3054,10 @@ int ragdollPartCentre(const glm::vec3& from, int part, glm::vec3& out, const cha
                 break;
             }
         }
+        if (part == best->count && name)
+        {
+            return limbNamedPart(from, name, out); // (cut off it: the piece's)
+        }
     }
     else if (best && part < 0) // (the part nearest `from`)
     {

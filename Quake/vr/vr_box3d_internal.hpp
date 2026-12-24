@@ -1722,12 +1722,14 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch);
 // Part `b`'s turn in the world on body `ent`, or as the cut at `bone` just took it off (a new piece's bend).
 [[nodiscard]] bool limbPartTurn(edict_t* ent, int bone, int b, glm::quat& rot);
 // vr_box3d_limb.cpp
-[[nodiscard]] const Limb*    limbFor(int num);
-bool                         addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held);
-void                         syncLimbs(float dt, double now);
-void                         limbKnocked(int num, const glm::vec3& change);
-void                         limbsInLiquids(float dt);
-void                         writeLimbs(double messageTime);
+[[nodiscard]] const Limb* limbFor(int num);
+bool                      addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held);
+void                      syncLimbs(float dt, double now);
+void                      limbKnocked(int num, const glm::vec3& change);
+void                      limbsInLiquids(float dt);
+void                      writeLimbs(double messageTime);
+// The middle of the part whose name begins with `name` on the cut-off limb nearest `from` that has one; its number, 0 none.
+[[nodiscard]] int            limbNamedPart(const glm::vec3& from, const char* name, glm::vec3& out);
 int                          dropGrabsOf(int num); // the hands' grabs on ragdoll `num` ended; how many
 [[nodiscard]] RagdollBodies* ragdollOf(int num);
 // The worn backpack (vr_box3d_wornpack.cpp): made on its chest part as the ragdoll is (createRagdoll, after its parts);

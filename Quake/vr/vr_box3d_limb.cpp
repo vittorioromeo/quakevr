@@ -31,6 +31,8 @@
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Base/Strlen.hpp"
+#include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Container/Array.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -658,6 +660,29 @@ void limbsInLiquids(float dt)
 }
 
 // After the step and the props' (writeProp): each piece's pose kept and published while it moves; at rest, nothing.
+int limbNamedPart(const glm::vec3& from, const char* name, glm::vec3& out)
+{
+    int   best  = 0;
+    float bestD = 1e30f;
+    for (const Limb& l : world->limbs)
+    {
+        const LimbPose root = entityPose(EDICT_NUM(l.num));
+        for (int b = 0; b < l.rig->numBones; b++)
+        {
+            const LimbPose& p = l.local[static_cast<za::SizeT>(b)];
+            const glm::vec3 at = root.rot * (p.rot * (ragdoll::limbMiddle(*l.rig, 1u << b) * l.scale) + p.pos) + root.pos;
+            const float d = glm::distance(at, from);
+            if (d < bestD && !ZA_STRNCMP(l.rig->bones[b].name, name, ZA_STRLEN(name)))
+            {
+                best  = l.num;
+                bestD = d;
+                out   = at;
+            }
+        }
+    }
+    return best;
+}
+
 void writeLimbs(double messageTime)
 {
     for (Limb& l : world->limbs)
