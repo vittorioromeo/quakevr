@@ -22,7 +22,12 @@ Not torn:
   drag     a zombie dragged by the arm with the stick for 1.5 s.   turn  held by the arm, stick turns, smooth and snapped.
   spin     held by the arm at arm's length, the player turning round on the spot, 300 degrees a second.
   flatnone flat-screen play: a grunt held so, no powerup: "it holds".
-  corpse   a dead zombie's (killed by a cut) ... a grunt's corpse picked up and yanked, at Always: only a body that lived in the hand is torn.
+  corpsedrag, corpselift, corpsethrow   a grunt's corpse at Always: dragged by the arm with the stick, lifted by it with both
+           hands and held up, lifted and thrown: it keeps the arm.
+  corpsenone   a grunt's corpse yanked, no powerup: "it holds".
+Torn off a body that was dead when it was taken (vrtesthall_2026-12-24_20-28-23), no kill more:
+  corpse   a grunt's corpse, at Always.   corpseberserk  with Berserk.   corpsezombie   a zombie whose arm was torn off (it died
+           of it), let go of, its other arm taken where it lies and yanked.
 """
 import math
 import re
@@ -204,10 +209,85 @@ def case_spin():
     not_torn("the player turning round on the spot", go("spin", ZOMBIE, keys))
 
 
+DEAD = "vr_test_kill 1;wait300;setpos -196 -8 24 0 0 0"  # (shot, lying still; the player beside it)
+
+
+def grab_dead(part, both=False):
+    """The main hand (`both`: the off hand on the other arm too) takes the lying body's `part`; done at HELD s."""
+    put = lambda hand, p: "cmd vr_mock_hand %s %.3f %.3f %.3f" % (hand, *p)
+    keys = [(0, put("main", REST)), (0, put("off", REST)), (0.45, "cmd vr_mock_hand_to main ragdoll " + part), (0.48, "cmd +grabmain")]
+    return keys + ([(0.5, "cmd vr_mock_hand_to off ragdoll " + OTHER_ARM), (0.53, "cmd +graboff")] if both else [])
+
+
+def corpse_torn(name, flat, tears=1):
+    t, dead, _ = torn(flat)
+    verdict(t == tears and dead == 0 and in_hand(flat) == tears and "clash" not in flat and not bad(flat),
+            f"{name}: {t} of {tears} torn off, {dead} dying of it, {in_hand(flat)} in the hands, errors {bad(flat)}")
+
+
+def corpse_whole(name, flat, held=None):
+    holds = len(re.findall(r"held by client", flat))
+    verdict(not torn(flat)[0] and "limbs: monster_army's limb" not in flat and holds and (held is None or held in flat) and not bad(flat),
+            f"{name}: {torn(flat)[0]} torn off, held at {holds} looks, errors {bad(flat)}")
+
+
+def look(t):
+    return (t, "cmd vr_ragdoll_list")
+
+
 def case_corpse():
-    flat = go("corpse", GRUNT, GRUNT_HARD, "vr_foegrab_rip 2;vr_test_kill 1;wait60")
-    tears = torn(flat)[0]
-    verdict(not tears and not bad(flat), f"a corpse yanked at: {tears} torn off, errors {bad(flat)}")
+    yank = grab_dead(UPPER) + [go_rel(HELD, "main", (0, 0, 0)), go_rel(HELD + 0.15, "main", YANK)]
+    corpse_torn("a grunt's corpse, its arm yanked", go("corpse", GRUNT, yank, "vr_foegrab_rip 2;" + DEAD))
+
+
+def case_corpseberserk():
+    yank = grab_dead(UPPER) + [go_rel(HELD, "main", (0, 0, 0)), go_rel(HELD + 0.15, "main", YANK)]
+    corpse_torn("a grunt's corpse with Berserk", go("corpseberserk", GRUNT, yank, DEAD + ";vr_foegrab_berserk 60"))
+
+
+def case_corpsenone():
+    yank = grab_dead(UPPER) + [look(HELD - 0.02), go_rel(HELD, "main", (0, 0, 0)), go_rel(HELD + 0.15, "main", YANK)]
+    corpse_whole("a grunt's corpse, no powerup", go("corpsenone", GRUNT, yank, DEAD), "it holds (no Quad Damage, no Berserk)")
+
+
+def case_corpsezombie():
+    keys = HARD + [(HELD + 0.6, "cmd -grabmain"), (HELD + 2.8, "cmd setpos -268 -44 24 0 0 0"), (HELD + 3.0, "cmd vr_ragdoll_list")]
+    keys += [(HELD + 3.05, "cmd vr_mock_hand_to off ragdoll " + "upperarm_r"), (HELD + 3.1, "cmd +graboff"),
+             go_rel(HELD + 3.6, "off", (0, 0, 0)), go_rel(HELD + 3.75, "off", (-0.75, 0.25, 0.42))]
+    flat = go("corpsezombie", ZOMBIE, keys, wait=520)
+    t, dead, kills = torn(flat)
+    verdict(t == 2 and dead == 1 and kills == 1 and in_hand(flat) == 2 and not bad(flat),
+            f"a dead zombie's other arm: {t} of 2 torn off, {dead} dying of it, {kills} kills, {in_hand(flat)} in the hands")
+
+
+def case_corpsedrag():
+    keys = grab_dead(ARM) + [(HELD, "cmd vr_mock_stick off 0 -1")] + [look(HELD + 0.3 * i) for i in range(1, 6)]
+    keys += [(HELD + 1.6, "cmd vr_mock_stick off 0 0")]
+    corpse_whole("a corpse dragged by the arm", go("corpsedrag", GRUNT, keys, "vr_foegrab_rip 2;" + DEAD, wait=300))
+
+
+def corpse_lifted(both):
+    keys = grab_dead(ARM, both)
+    for hand in ("main", "off") if both else ("main",):
+        keys += [go_rel(HELD, hand, (0, 0, 0)), go_rel(HELD + 0.6, hand, (0, 0.75, 0.1)), go_rel(HELD + 1.6, hand, (0, 0.75, 0.1))]
+    return keys + [look(HELD + 0.4), look(HELD + 1.2)]
+
+
+def case_corpselift():
+    for both in (False, True):
+        corpse_whole(f"a corpse lifted by {'both arms' if both else 'the arm'}",
+                     go(f"corpselift{int(both)}", GRUNT, corpse_lifted(both), "vr_foegrab_rip 2;" + DEAD, wait=320))
+
+
+def case_corpsethrow():
+    for both in (False, True):
+        for dist, dur in ((0.8, 0.3), (0.9, 0.22)):
+            keys = corpse_lifted(both)
+            for hand in ("main", "off") if both else ("main",):
+                keys += [go_rel(HELD + 1.7, hand, (0, 0.75, 0.3)), go_rel(HELD + 1.7 + dur, hand, (0, 0.95, 0.3 - dist)),
+                         (HELD + 1.7 + dur, "cmd -grab" + hand)]
+            corpse_whole(f"a corpse thrown by {'both arms' if both else 'the arm'} at {dist / dur:.1f} m/s",
+                         go(f"corpsethrow{int(both)}{int(dur * 100)}", GRUNT, keys, "vr_foegrab_rip 2;" + DEAD, wait=360))
 
 
 def flatscreen(name, mon, seat=0):
