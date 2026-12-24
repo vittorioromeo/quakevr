@@ -680,14 +680,14 @@ void bothTest_f()
 namespace
 {
 // The server follows an aim through teleporters: its word as he joined (vr_teleport_aim.hpp serverWriteAll).
-[[nodiscard]] qboolean& serverFollows()
+[[nodiscard]] qboolean& serverFollows(int seat)
 {
-    return cl_seat->cstate.qvr_aimthrough;
+    return CL_SeatNetOf(seat)->cstate.qvr_aimthrough;
 }
 
 void aimThrough_f()
 {
-    serverFollows() = atoi(Cmd_Argv(1)) != 0;
+    serverFollows(CL_SeatIndex()) = atoi(Cmd_Argv(1)) != 0;
 }
 } // namespace
 
@@ -732,7 +732,7 @@ Aim resolve(int seat, const glm::vec3& start, const glm::vec3& end)
     const auto move = [](const glm::vec3& from, const glm::vec3& mins, const glm::vec3& maxs, const glm::vec3& to, int type)
     { return worldtrace::move(from, mins, maxs, to, type); };
     const auto open    = [](const Side& side) { return viewOpen(side, false); };
-    const bool through = viewWalk() && (localSource() || serverFollows());
+    const bool through = viewWalk() && (localSource() || serverFollows(seat));
     return resolveIn({move, through ? &viewGates() : nullptr, open, plain.list}, lo, hi, start, end);
 }
 
