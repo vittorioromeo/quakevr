@@ -1198,13 +1198,11 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
 
     // The neck spans the rest of the way to the top of the neck; the head sits there. Neither is
     // drawn in 1P: the eyes are inside them.
-    // (terrainik4) Unified anatomical Neck & Head placement across 1P, 3P, F8 flycam, MP, and VR: Head always sits at
-    // fixed anatomical neck length above Neck (child of Chest), with an upright neck bias so looking steeply up or down
-    // never sinks the head between the shoulders or stretches the neck.
+    // Bias the neck upright at steep angles. Remote flat eyes and sights also constrain the head.
     Bone& n = b.bones[Neck];
     n       = Bone{};
     n.pos   = childPos(b, Neck);
-    glm::vec3 headAt = top - neckBend + (posingOther() ? glm::vec3{0.f} : flatplay::headLean(s.headAngles) * (1.f - seen));
+    glm::vec3 headAt;
     {
         const float     neckLen      = boneLength(Neck, Head) * b.m2w;
         const float     uprightBlend = 0.65f * (1.f - lying) * (1.f - water.swim);
@@ -1212,7 +1210,18 @@ void solveTorso(const hands::State& s, Body& b, float scale = 0.f, bool crouchPo
         const float     upShare      = za::min(0.88f, uprightBlend + 0.25f * lookSteep * (1.f - lying));
         const glm::vec3 neckDir      = safeNormalize(glm::mix(b.bones[Chest].rot[0], UP, upShare), UP);
         const glm::vec3 attachedHead = n.pos + neckDir * neckLen;
-        headAt                       = glm::mix(attachedHead, headAt, ads.w);
+        // A remote flat player's camera already includes the crouch and neck
+        // offsets. Anchor the eyes there independently of the chest animation,
+        // keeping the cheek offset only while the stock is shouldered.
+        const float     eyeWeight = flatOther && crouchPose ? (1.f - onRope) * (1.f - lying) * (1.f - water.swim) : 0.f;
+        const glm::vec3 eyeTop    = eyeAt - (hf * vr_body_eye_forward.value + hu * vr_body_eye_up.value) * b.m2w;
+        headAt                    = glm::mix(attachedHead, eyeTop, eyeWeight);
+        if (ads.w > 0.f)
+        {
+            const glm::vec3 stock = ads.mid -
+                                    (ads.rot[2] * vr_body_eye_forward.value + ads.rot[0] * vr_body_eye_up.value) * b.m2w;
+            headAt = glm::mix(headAt, stock, ads.w);
+        }
     }
     n.rot  = basis(headAt - n.pos, turn * b.fwd);
     n.size = COLLAPSED;
@@ -2250,12 +2259,14 @@ void solveArm(ViewBodies& view, Body& b, int side, const HandPose& handPose, boo
         const glm::vec3 outward = b.seenRight * (side == 0 ? -1.f : 1.f);
         // (down: half the gun's, half the world's -- the gun's alone, looking down 40, took the gun hand's elbow back
         // to the eye's height behind the head, a wing up by the face from in front)
-        const glm::vec3 down = safeNormalize(-b.seenUp - UP, -UP);
-        const glm::vec3 way  = safeNormalize(down + outward * (gunArm ? seenGunElbowOut : seenSupportElbowOut) -
-                                                 b.seenDir * (gunArm ? seenGunElbowBack : 0.f),
-                                             -cUp);
-        pole                 = glm::mix(pole, way * glm::length(pole), b.seenAds);
-        flatElbow            = za::max(flatElbow, b.seenAds);
+        // Tuck a folded arm more firmly under a short stock when looking down.
+        const float     folded = 1.f - geom::smooth01((glm::distance(u.pos, wrist) / b.m2w - 0.15f) / 0.15f);
+        const glm::vec3 down   = safeNormalize(-b.seenUp - UP, -UP) - b.seenUp * folded;
+        const glm::vec3 way    = safeNormalize(down + outward * (gunArm ? seenGunElbowOut : seenSupportElbowOut) -
+                                                   b.seenDir * (gunArm ? seenGunElbowBack : 0.f),
+                                               -cUp);
+        pole                   = glm::mix(pole, way * glm::length(pole), b.seenAds);
+        flatElbow              = za::max(flatElbow, b.seenAds);
     }
     // (ropes10, climbfix, flatwaterclimb) On a climbable rope or pole (local per-hand ropeLine for 0-lag VR/flatscreen
     // detection even without legs/climb_feet, combined with ropeHang for the reaching hand and other players' copies):

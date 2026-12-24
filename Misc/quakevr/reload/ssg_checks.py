@@ -7,7 +7,7 @@
 #   ssg_checks.py sights <png> ...     the sights' colour in screenshots: per shot, the pixels of the sights as recoloured
 #                                      (the player's hue, yellow by default: within 12 degrees of 60) and as painted
 #                                      (orange-red, not recoloured): "sights N/M ..."
-#   ssg_checks.py blood <png> ...      blood in screenshots: per shot, its blood-red pixels (hue within 20 degrees of red,
+#   ssg_checks.py blood <png> ...      blood in screenshots: per shot, its blood-red pixels (hue within 12 degrees of red,
 #                                      saturated, not black): "blood N ..." (the super shotgun's blood shut and open)
 #   ssg_checks.py snailwell            the super nailgun's magazine well on the flat lower band of its body's left face
 #                                      (make_mags.py; the author's notes vrfiringrange_2026-10-07_23-58-30, 2026-10-08_
@@ -166,7 +166,9 @@ def main():
             n = 0
             for r, g, b in Image.open(path).convert("RGB").getdata():
                 h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
-                if s > 0.5 and v > 0.12 and (h * 360 < 20 or h * 360 > 340):
+                # Blood on dark steel is darker than the rusty wall behind it.
+                # Select saturated deep reds and exclude the wall's orange tones.
+                if s > 0.65 and v > 0.055 and (h * 360 < 12 or h * 360 > 348):
                     n += 1
             counts.append(str(n))
         print("blood " + " ".join(counts))

@@ -75,7 +75,6 @@ constexpr int VR_ADGun_TestThink = 36140;
 constexpr int ad_CT_MONARMYROCKET = 25142;
 constexpr int ad_CT_MONARMYGRENADE = 25143;
 constexpr int ad_CT_MONDEFENDER = 25145;
-constexpr int vr_grip_sticky_test = 925;
 constexpr int cvarh_vr_adgun_drops = 1491;
 constexpr int mapname = 34;
 constexpr int vr_adgun_t73_fly = 36147;
@@ -5200,8 +5199,6 @@ void AD_GunTest (float p0, Ent p1)
 		// float gw = WID_ADROCKET + request - 73;
 		F (l_locked_8966) = 20.0f + F (l_request);
 		F (l_gw) = F (l_locked_8966) - 73.0f;
-		// vr_grip_sticky_test = TRUE; // (not the player's vr_weapon_grip_mode cvar: this map only)
-		I (g::vr_grip_sticky_test) = I (g::cVR_MainHand);
 		// entity was = self;
 		I (l_was) = I (g::self);
 		// self = p;
@@ -5222,6 +5219,9 @@ void AD_GunTest (float p0, Ent p1)
 		F (g::parm3) = 0.0f;
 		I (g::parm4) = I (l_return);
 		QCPP_CALL (635025, 5, qct::VRGiveEntWeapon);
+		// Protect this instance until its first grip, like a scenario give. A global
+		// sticky override also cancelled the other hand's protection in coop.
+		qc::VR_Scene_HoldGiven (p1, 1.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
 		I (g::parm0) = I (g::cVR_MainHand);
 		QCPP_CALL (635027, 1, qct::W_SetCurrentAmmoFor);

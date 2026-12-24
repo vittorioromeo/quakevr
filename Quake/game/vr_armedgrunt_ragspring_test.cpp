@@ -1,10 +1,10 @@
 // vr_armedgrunt_ragspring_test.cpp -- ragfirespring's test (vr_agrunt_test 264), hand-written C++: how springy a downed
 // armed humanoid's gun arm is as it aims at you (his words 2026-12-04: "their hands and weapons are very springy, like
 // they go up and down quite a lot before they stabilize"). A grunt (its rifle), an enforcer (its rifle) and AD's crossbow
-// knight, each knocked onto its back, you at its feet; once it lies aiming (kSettle s after the shove):
+// knight, each knocked onto its back, you at its feet; once it lies aiming (kSettle s after target acquisition):
 //   step     you jump round it (kStepYaw): the gun's step response, its fire held (vr_agrunt_ragfire_cone 0)
 //   firing   the same jump, its fire on: each shot's kick on top
-//   moving   you walk round it (kArcSpeed deg/s): its tracking
+//   moving   you walk round it from kStepYaw without a jump (kArcSpeed deg/s): its tracking
 // Measured over kWindow s: the gun tip's overshoot past where it comes to rest (deg), its swings (direction reversals of
 // its line, 1 deg hysteresis, both axes), its settle time (its line within 2 deg and its muzzle within 2 u of rest, for
 // good), its hand's vertical bob (peak to peak over the window's last 2 s, and its up/down reversals, 1 u hysteresis);
@@ -51,7 +51,8 @@ constexpr const char* kScenes[] = {"step", "firing", "moving"};
 constexpr int kNRigs = sizeof kRigs / sizeof kRigs[0];
 constexpr int kNScenes = sizeof kScenes / sizeof kScenes[0];
 constexpr int kCases = kNRigs * kNScenes;
-constexpr float kSettle = 2.5f; // s after the shove: lying, aiming (the window's start)
+constexpr float kLanding = 1.0f; // s for the body to land and stop rolling before it acquires a target
+constexpr float kSettle = 2.5f; // s of aiming after landing
 constexpr float kWindow = 3.0f; // s measured
 constexpr float kDist = 200.0f; // units from it
 constexpr float kStepYaw = -60.0f; // deg round it you jump to (its right; 0 at its feet)
@@ -184,6 +185,13 @@ glm::vec3 PlaceAt (float yaw)
 	return to;
 }
 
+void StartArc (Ent player, Ent enemy)
+{
+	const glm::vec3 lies = E (enemy)->origin;
+	rs.centre = glm::vec3 (lies.x, lies.y, rs.centre.z);
+	bi::setorigin (player, PlaceAt (kStepYaw));
+}
+
 // The case's measures, its line printed, checked.
 void Finish (int c)
 {
@@ -280,6 +288,8 @@ void Finish (int c)
 		          rs.shots);
 		ok = over <= kOvershoot && jit <= kJitter && bob <= kBob;
 	}
+	// A jammed arm can be perfectly still. Exercise actual shots in both live cases.
+	ok = ok && (scene == 0 ? rs.shots == 0 : rs.shots > 0);
 	rs.sumOver[scene] += scene == 2 ? emed : over;
 	rs.sumSettle[scene] += settle;
 	rs.sumBob[scene] += bob;
@@ -359,6 +369,9 @@ void VR_AGRS_Frame ()
 		G->vr_agt_grunt = g_ = qc::VR_AGT_Spawn (kRigs[c / kNScenes].wid, 100.0f);
 		SetCvar ("vr_agrunt_test_kind", kindWas);
 		E (g_)->health = 400.0f;
+		// Run walkmonster_start_go before the shove, with less than one
+		// idle animation tick left so its random idle delay cannot change the pose.
+		g_.set (&qfields::nextthink, G->time + 0.25f);
 		rs.t0 = G->time;
 		G->vr_agt_step = 1.0f;
 		return;
@@ -373,30 +386,52 @@ void VR_AGRS_Frame ()
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * (E (g_)->angles.y + 180.0f));
 		qc::VR_Knockdown_Start (g_);
 		bi::ragdollshovetopple (g_, G->v_forward, 1.0f, 0.0f, 40.0f); // (onto its back)
-		g_.set (&qfields::enemy, p);
-		E (p)->flags = (float)((int)E (p)->flags & ~64);
 		rs.t0 = G->time;
 		rs.n = 0;
 		rs.shots = 0;
+		// Let the shove finish before acquiring the target. Otherwise the arm
+		// can take the impact and change the starting pose.
 		G->vr_agt_step = 2.0f;
 		return;
 	}
-	const int scene = c % kNScenes;
-	const float since = G->time - rs.t0;
 	if (G->vr_agt_step == 2.0f)
 	{
-		if (since < kSettle)
+		if (G->time < rs.t0 + kLanding)
 			return;
-		// lying, aiming: the window starts; you jump round it (step, firing) or start walking (moving)
-		const glm::vec3 lies = E (g_)->origin;
-		rs.centre = glm::vec3 (lies.x, lies.y, rs.centre.z);
-		bi::setorigin (p, PlaceAt (kStepYaw));
-		rs.seen = G->vr_ag_rf_fired;
+		// Start tracking at the beginning of the arc. Only the two step
+		// responses should include a sudden 60 degree change of direction.
+		if (c % kNScenes == 2)
+		{
+			StartArc (p, g_);
+		}
+		// Hold the first shot until the window opens. Keep normal recoil,
+		// accuracy, fire rate and ammunition throughout the measurement.
+		g_.set (&qfields::vr_ag_rf_since, E (g_)->vr_kd_since);
+		g_.set (&qfields::vr_ag_rf_next, G->time + kSettle + kWindow);
+		g_.set (&qfields::enemy, p);
+		E (p)->flags = (float)((int)E (p)->flags & ~64);
 		rs.t0 = G->time;
 		G->vr_agt_step = 3.0f;
 		return;
 	}
-	// step 3: the window
+	const int scene = c % kNScenes;
+	const float since = G->time - rs.t0;
+	if (G->vr_agt_step == 3.0f)
+	{
+		if (since < kSettle)
+			return;
+		// lying, aiming: the window starts; you jump round it (step, firing) or start walking (moving)
+		if (scene != 2)
+		{
+			StartArc (p, g_);
+		}
+		rs.seen = G->vr_ag_rf_fired;
+		g_.set (&qfields::vr_ag_rf_next, G->time);
+		rs.t0 = G->time;
+		G->vr_agt_step = 4.0f;
+		return;
+	}
+	// step 4: the window
 	if (scene == 2)
 		bi::setorigin (p, PlaceAt (kStepYaw + kArcSpeed * since));
 	while (rs.seen < G->vr_ag_rf_fired)

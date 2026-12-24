@@ -757,8 +757,16 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const int       u        = s.chain[static_cast<za::SizeT>(a.arm)][0];
         const glm::vec3 shoulder = worldPoint(p, u, p.rig->bones[u].pivot);
         const glm::vec3 target   = followTarget(s.aim, shoulder, c.dt);
-        // (The arm turned by the gun's angle in its hand: its line meets the target, the wrist turns only the rest.)
-        glm::vec3 way = aimArmWay(s, p, a.arm, shoulder, unitOr(target - shoulder, up));
+        // A downed crossbow knight can drive the hand into the floor trying to
+        // align the forearm with the grip. Keep the hand above and outboard of the
+        // sight line so the wrist can track without pulling the stock across
+        // the chest. The normal shoulder cone still bounds the reach.
+        const glm::vec3 sight    = unitOr(target - shoulder, up);
+        const bool      crossbow = !c.held && (s.mode == Mode::Limp || s.mode == Mode::Falling) && s.model &&
+                                   !q_strcasecmp(s.model->name, "progs/vrdcrossbow.mdl");
+        const float     side     = a.arm == 1 ? 0.3f : -0.3f;
+        glm::vec3       way      = crossbow ? unitOr(sight + up * 0.25f + glm::cross(sight, up) * side, sight)
+                                            : aimArmWay(s, p, a.arm, shoulder, sight);
         // (ragfire2 night: kept within its shoulder's cone, less a margin: asked past it (you square to its side, its
         // gun side, flat on its back: the cone's 90 degrees from its body's line) the arm fought the limit, short and
         // shaking, its gun 30-60 deg off; at the cone's edge its wrist and the shot's turn take the rest.)
@@ -784,15 +792,7 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         // Tuck a close shot in so that the arm does not carry the muzzle past the holder.
         const float reach  = 0.95f * limbLength(s, p, a.arm);
         const float extend = c.held ? za::clamp(glm::length(target - shoulder) - 0.45f, reach * 0.45f, reach) : reach;
-        // The crossbow knight's wrist angle can drive the hand into the floor while tracking a higher
-        // target. Soften the downward reach before the arm goes over the shoulder and sweeps back up.
-        constexpr float dip = 0.32f;
-        if (!c.held && s.mode == Mode::Limp && target.z > shoulder.z && way.z < -dip && s.model &&
-            !q_strcasecmp(s.model->name, "progs/vrdcrossbow.mdl"))
-        {
-            way.z = -dip;
-            way   = glm::normalize(way);
-        }
+
         g.pos       = shoulder + way * extend + up * za::clamp(vr_raggoals_gun_lift.value, 0.f, 1.f);
         g.look      = target;
         g.grip      = a.grip;
