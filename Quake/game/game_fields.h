@@ -3409,6 +3409,9 @@ struct qfields
 	float vr_ag_saw_swept; // 4436: ogresaw: when its bar was last where the next two say (0: not cutting)
 	glm::vec3 vr_ag_saw_hand; // 4437: ogresaw: ... its hand's end, in the world
 	glm::vec3 vr_ag_saw_tip; // 4440: ogresaw: ... its tip
+	glm::vec3 vr_limb_bend1; // 4443: limbsys: a cut-off limb: its first other part's turn from straight, in the space of the part that is the entity (.frame), as a rotation vector (vr_box3d_limb.cpp: kept for saves)
+	glm::vec3 vr_limb_bend2; // 4446: limbsys: ... its second's
+	glm::vec3 vr_limb_bend3; // 4449: limbsys: ... its third's
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

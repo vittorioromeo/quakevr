@@ -11,6 +11,7 @@
 #include "gview/vr_limbs_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_box3d.hpp"
 
 #ifdef QVR_TESTS
 
@@ -548,7 +549,9 @@ void VR_Limb_TestLookAtCut (Ent self, float xTest)
 			if (!(ang.y < 360.0f))
 				break;
 			// float d = normalize(modelpoint(h, ang, h.vr_limb_end)) * fwd * -1;
-			t0 = qdot (qbi::normalize (bi::modelpoint (Ent (h), ang, E (h)->vr_limb_end)), fwd);
+			t0 = qdot (qbi::normalize (
+			               bi::modelpoint (Ent (h), ang, qvr::box3d::limbEnd (PROG_TO_EDICT (h), E (h)->vr_limb_end))),
+			           fwd);
 			d = t0 * -1.0f;
 			// if(d > bestDot)
 			if (d > bestDot)
@@ -580,7 +583,7 @@ void VR_Limb_TestLookAtCut (Ent self, float xTest)
 	Ent (h).set (&qfields::angles, best);
 	// setorigin(h, eye + fwd * 10 - modelpoint(h, best, h.vr_limb_end));
 	v0 = eye + (fwd * 10.0f);
-	v0 = v0 - bi::modelpoint (Ent (h), best, E (h)->vr_limb_end);
+	v0 = v0 - bi::modelpoint (Ent (h), best, qvr::box3d::limbEnd (PROG_TO_EDICT (h), E (h)->vr_limb_end));
 	bi::setorigin (Ent (h), v0);
 	// VR_Gore_Print(sprintf("limbtest: 40 look at %s's cap at %v (%.2f to the view)\n", h.model, eye + fwd * 10, bestDot));
 	qc::VR_Gore_Print (Str (
@@ -760,7 +763,8 @@ void VR_Limb_Test (float xTest)
 			pc = E (f)->owner.ofs ();
 			// vector sp = pc.origin + modelpoint(pc, pc.angles, f.vr_limb_end);
 			v0 = E (pc)->origin;
-			sp = v0 + bi::modelpoint (Ent (pc), E (pc)->angles, E (f)->vr_limb_end);
+			sp = v0 +
+			     bi::modelpoint (Ent (pc), E (pc)->angles, qvr::box3d::limbEnd (PROG_TO_EDICT (pc), E (f)->vr_limb_end));
 			// f.vr_limb_bone, time - f.ltime, f.wait, sp, vlen(sp - pc.origin)));
 			t0 = G->time - E (f)->ltime;
 			F (OFS_RETURN) = qbi::vlen (sp - E (pc)->origin);

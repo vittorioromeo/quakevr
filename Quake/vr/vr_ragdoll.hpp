@@ -64,6 +64,7 @@ struct Bone
     bool      framed{false};
     glm::quat frameA{1.f, 0.f, 0.f, 0.f}, frameB{1.f, 0.f, 0.f, 0.f};
     float     coneY{0.f};
+    int       source{-1}; // a cut-off limb's rig (Rig::piece): the bone it is on the monster's own
 };
 
 // A vertex's bones and weights (the authored rig's blended skin: up to 4, summing to 1, the heaviest first).
@@ -109,6 +110,9 @@ struct Rig
     // heaviest), drawn with its "<model>#rig2" skinned copy; the frames' fits to the weighted vertices.
     bool                    authored{false};
     za::Vector<VertWeights> weights;
+    // A cut-off limb's (limbRigFor): some bones of its monster's rig, bone 0 the cut one's, drawn from the entity's own
+    // place (its .frame the bone that is there) with its "#rag" copy, blended by `weights` where the monster's is.
+    bool piece{false};
 };
 
 // rig2::resetGame (a rig file reloaded): the rigs made from the authored rigs handed out no more (kept: ragdolls point
@@ -141,6 +145,9 @@ struct Proportions
 [[nodiscard]] const Rig* rigFor(qmodel_t* model);
 // ... always the derived one (rigFor gives the authored rig's where a model has one: the enforcer's torso proxy is fitted on its derived chest).
 [[nodiscard]] const Rig* derivedRigFor(qmodel_t* model);
+// The rig of a cut-off limb's model ("<monster>.mdl#limb<bone>"; vr_limb_rig.cpp): null for any other model and for a
+// limb that is one rigid piece (a head, a limb of one bone).
+[[nodiscard]] const Rig* limbRigFor(qmodel_t* model);
 
 // The rigs of `count` models made at once, on the game's thread pool (the map's start: rigFor's for each, faster).
 void warmRigs(qmodel_t* const* models, int count);
@@ -272,6 +279,8 @@ void motionTest_f();
 // now (between its last two steps, moved with the holding hands: what is drawn this frame): p_world = rot * (scale *
 // p_rest) + pos; its rig. False: none, or hidden.
 bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, const Rig** rig = nullptr);
+// A cut-off limb (Rig::piece) as drawn now: part `part`'s place in part `root`'s space (units). False: not one.
+bool piecePart(int num, int root, int part, glm::quat& rot, glm::vec3& pos);
 // Whether ragdoll `num` bleeds as last published: a corpse's or a wounded one's (not one only shoved down).
 [[nodiscard]] bool drawnBleeds(int num);
 // A tug's held arm as drawn now (drawnPose's stretch; the local player's `hand`, QC's: 0 the off hand): the factor its

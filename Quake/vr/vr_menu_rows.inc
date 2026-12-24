@@ -4807,6 +4807,15 @@ QVR_SLIDER(vr_limbs_body_speed,
            ext(0.f, 2.f),
            "A living monster's limb cut or popped: how much of the blow's knock its ragdoll keeps (it slumps where it "
            "stood; 1: flung as a kill) (vr_limbs_body_speed).")
+QVR_SLIDER(vr_limbs_jointed_max,
+           "Limbs That Bend",
+           0.f,
+           60.f,
+           1.f,
+           "%.0f",
+           ext(0.f, 200.f),
+           "Cut-off limbs that bend at the elbow or the knee at once, as they did on the body. Past it, the oldest ones "
+           "lying about go stiff (0: none bends) (vr_limbs_jointed_max).")
 QVR_SLIDER(vr_limbs_max,
            "Most Limbs Lying About",
            1.f,

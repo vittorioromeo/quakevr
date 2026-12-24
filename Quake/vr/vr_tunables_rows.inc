@@ -180,6 +180,7 @@ QVR_TUNABLE_SLIDER(vr_ragimpact_time, "Ragimpact Time", 0.0f, 4.0f, 0.2f, "%.1f"
 QVR_TUNABLE_SLIDER(vr_ragimpact_crush_mass, "Ragimpact Crush Mass", 0.0f, 100.0f, 5.0f, "%.0f", 0.0f, 500.0f, "kg of you counted behind your feet")
 
 QVR_TUNABLE_GROUP("Gore > Other")
+QVR_TUNABLE_SLIDER(vr_limbs_joint_friction, "Limbs Joint Friction", 0.0f, 1.0f, 0.01f, "%.2f", 0.0f, 10.0f, "N m per kg of the part past it: how much a cut-off limb's joints resist bending (0: they swing freely)")
 QVR_TUNABLE_SLIDER(vr_decap_pop_projectile, "Decap Pop Projectile", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "any other projectile's kill at the head or a limb (a nail, a spike, AD's crossbow bolt, a lump of flesh; every game's: QC VR_Proj_Begin) pops it at this chance, as a laser bolt's (0: never; explosives pop by their blast, vr_limbs_blast_chance)")
 
 QVR_TUNABLE_GROUP("Combat > Other")

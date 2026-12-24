@@ -18,6 +18,7 @@
 #include "vr_stumppulse.h"
 #include "vr_gibblast.h"
 #include "../vr/tunables/vr_tunables_gore.hpp"
+#include "../vr/vr_box3d.hpp"
 
 namespace
 {
@@ -847,6 +848,7 @@ Ent VR_Limb_Throw (Ent c, Str m, float xBone, glm::vec3 xAt, glm::vec3 xAng, glm
 	// VR_Limb_SetMass(h, c, xBone);
 	qc::VR_Limb_SetMass (Ent (h), c, xBone);
 	// h.vr_limb_end = limbpiece(c, xBone, 1); // (its cut end, model space: the tests' look at its cap)
+	qvr::box3d::limbMade (PROG_TO_EDICT (h), PROG_TO_EDICT (c.ofs ()), (int)xBone); // (limbsys: bent as it was on the body)
 	Ent (h).set (&qfields::vr_limb_end, bi::limbpiece (c, xBone, 1.0f));
 	// VR_Limb_EndFountain(h, c, xBone, FALSE);
 	qc::VR_Limb_EndFountain (Ent (h), c, xBone, G->cVR_OffHand);
@@ -917,7 +919,7 @@ void VR_Limb_EndFountainThink (Ent self)
 	// self.nextthink = time + VR_DECAP_SPURT_TICK;
 	self.set (&qfields::nextthink, G->time + G->VR_MELEE_FREE_GRIP_);
 	// vector off = modelpoint(h, h.angles, self.vr_limb_end);
-	off = bi::modelpoint (Ent (h), E (h)->angles, self->vr_limb_end);
+	off = bi::modelpoint (Ent (h), E (h)->angles, qvr::box3d::limbEnd (PROG_TO_EDICT (h), self->vr_limb_end));
 	// vector out = normalize(off);
 	out = qbi::normalize (off);
 	// (stumppulse: as the stump it came off beats: vr_stumppulse.h)

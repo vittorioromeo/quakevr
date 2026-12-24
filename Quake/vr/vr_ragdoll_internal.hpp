@@ -94,6 +94,7 @@ struct Swapped
     qmodel_t*                       original{nullptr};
     qmodel_t*                       skinned{nullptr};
     glm::vec3                       ref{0.f};
+    bool                            piece{false}; // a cut-off limb (Rig::piece): its bones in the entity's space
     int                             bones{0};
     za::Array<float, maxBones * 12> skin{};
     // The entity's animation lerp, kept while the skinned model (one pose) is drawn: R_SetupAliasFrame would otherwise

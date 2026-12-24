@@ -142,6 +142,7 @@
         row(opt::vr_limbs_zombies),
         row(opt::vr_limbs_body_speed),
         row(opt::vr_limbs_max),
+        row(opt::vr_limbs_jointed_max),
         row(opt::vr_gore_trim_max),
         row(opt::vr_limbs_prebuild),
         row(opt::vr_limbs_mass_scale),

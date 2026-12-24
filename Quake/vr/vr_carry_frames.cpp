@@ -70,6 +70,11 @@ Frame solve(const Hold& hold, const Frame controllers[2])
 {
     // (Each hand where it holds it from: its reach.)
     const Frame hands[2]{reached(hold, controllers[0], 0), reached(hold, controllers[1], 1)};
+    if (hold.lead >= 0)
+    {
+        const glm::quat rot = glm::normalize(hands[hold.lead].rot * hold.inHand[hold.lead]);
+        return {hands[hold.lead].pos - rot * hold.grip[hold.lead], rot};
+    }
     // The turn each hand alone would give it, averaged.
     const glm::quat a = hands[0].rot * hold.inHand[0];
     glm::quat       b = hands[1].rot * hold.inHand[1];

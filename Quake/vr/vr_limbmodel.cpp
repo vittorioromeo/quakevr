@@ -249,6 +249,7 @@ struct Built
     za::Vector<byte> file;
     int              tris{0}, cap{0}, verts{0};
     glm::vec3        size{0.f};
+    za::Vector<int>  source; // each vertex's on the monster's model (-1: the cap's middle)
 };
 
 // The limb model of `bone` of `rig`'s .mdl (its file `src`, `srcSize` bytes) into `out`. False: it can't be.
@@ -343,6 +344,7 @@ struct Built
         glm::vec3 p{0.f};
         int       onseam{0}, s{0}, t{0};
         byte      normal{0};
+        int       source{-1};
     };
     za::Vector<OutVert> verts;
     za::Vector<int>     keptIndex(static_cast<za::SizeT>(numVerts), -1);
@@ -378,6 +380,7 @@ struct Built
                 {
                     OutVert ov;
                     ov.p      = posOf(v[c]);
+                    ov.source = v[c];
                     ov.onseam = qvr::bytes::le32(src, stAt + static_cast<za::SizeT>(v[c]) * 12);
                     ov.s      = qvr::bytes::le32(src, stAt + static_cast<za::SizeT>(v[c]) * 12 + 4);
                     ov.t      = qvr::bytes::le32(src, stAt + static_cast<za::SizeT>(v[c]) * 12 + 8);
@@ -403,8 +406,9 @@ struct Built
                 if (k < 0)
                 {
                     OutVert cv;
-                    cv.p = posOf(ov);
-                    k    = static_cast<int>(verts.size());
+                    cv.p      = posOf(ov);
+                    cv.source = ov;
+                    k         = static_cast<int>(verts.size());
                     verts.pushBack(cv);
                     capVerts.pushBack(k);
                     capSum += cv.p;
@@ -471,6 +475,12 @@ struct Built
     }
     const glm::vec3 packScale = glm::max((hi - lo) / 255.f, glm::vec3{1e-4f});
 
+    int frames = 0; // (one a bone: the same pose)
+    for (int b = 0; b < rig.numBones; b++)
+    {
+        frames += (bones & (1u << b)) && bone != rig.head ? 1 : 0;
+    }
+    frames                 = za::max(frames, 1);
     const int         outH = skinH + (strip ? rows : 0);
     za::Vector<byte>& f    = out.file;
     f.clear();
@@ -491,7 +501,7 @@ struct Built
     limbmodelPut(f, outH);
     limbmodelPut(f, static_cast<int>(verts.size()));
     limbmodelPut(f, static_cast<int>(tris.size() / 4 + capTris.size() / 2 * (capMid >= 0 ? 1 : 0)));
-    limbmodelPut(f, 1);
+    limbmodelPut(f, frames);
     limbmodelPut(f, 0);
     limbmodelPut(f, zombie ? EF_ZOMGIB : EF_GIB);
     limbmodelPutf(f, qvr::bytes::lef32(src, 80));
@@ -585,7 +595,6 @@ struct Built
             limbmodelPut(f, capMid);
         }
     }
-    limbmodelPut(f, 0); // a single frame
     za::Vector<byte> packed;
     byte             bmin[4] = {255, 255, 255, 0}, bmax[4] = {0, 0, 0, 0};
     for (const OutVert& v : verts)
@@ -600,11 +609,19 @@ struct Built
         b[3] = v.normal;
         packed.emplaceBackRange(b, 4);
     }
-    f.emplaceBackRange(bmin, 4);
-    f.emplaceBackRange(bmax, 4);
     char frameName[16] = "limb";
-    f.emplaceBackRange(reinterpret_cast<const byte*>(frameName), 16);
-    f.emplaceBackRange(packed.data(), packed.size());
+    for (int k = 0; k < frames; k++)
+    {
+        limbmodelPut(f, 0); // a single frame
+        f.emplaceBackRange(bmin, 4);
+        f.emplaceBackRange(bmax, 4);
+        f.emplaceBackRange(reinterpret_cast<const byte*>(frameName), 16);
+        f.emplaceBackRange(packed.data(), packed.size());
+    }
+    for (const OutVert& v : verts)
+    {
+        out.source.pushBack(v.source);
+    }
 
     out.tris  = static_cast<int>(tris.size() / 4);
     out.cap   = capMid >= 0 ? static_cast<int>(capTris.size() / 2) : 0;
@@ -807,6 +824,26 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     com_filesize       = static_cast<int>(b.file.size());
     Con_DPrintf("limb model: %s made: %d triangles, %d in its cap, %d vertices\n", name, b.tris, b.cap, b.verts);
     return out;
+}
+
+bool pieceOf(const char* name, Piece& out)
+{
+    char    base[MAX_QPATH];
+    za::U32 only = 0;
+    if (!limbmodelParse(name, base, sizeof(base), out.bone, only))
+    {
+        return false;
+    }
+    Built       b;
+    const char* why = "";
+    out.rig         = rigOf(base);
+    if (!out.rig || !limbmodelBuildNamed(name, nullptr, b, why))
+    {
+        return false;
+    }
+    out.bones  = ragdoll::limbBones(*out.rig, out.bone) & (only ? only : ~0u);
+    out.source = ZA_MOVE(b.source);
+    return true;
 }
 
 void info_f()

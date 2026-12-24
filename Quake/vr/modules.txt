@@ -219,7 +219,7 @@ server authoritative game/vr_wpnholster game/vr_wpnstate_test game/waypoints/map
 server authoritative game/waypoints/map_dm3 game/waypoints/map_dm4 game/waypoints/map_dm5 game/waypoints/map_dm6
 server authoritative game/weaponident_test game/weapons game/weapons_test game/world
 server authoritative vr/vr_blowline vr/vr_bodycontact vr/vr_box3d_api vr/vr_box3d_corpses
-server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail
+server authoritative vr/vr_box3d_crush vr/vr_box3d_diag_piles vr/vr_box3d_diag_player vr/vr_box3d_flail vr/vr_box3d_limb
 server authoritative vr/vr_box3d_ledgebreak vr/vr_box3d_floattest vr/vr_box3d_portaltest vr/vr_box3d_watertest vr/vr_box3d_presstest vr/vr_box3d_ragparts
 server authoritative vr/vr_box3d_standing vr/vr_box3d_struggle vr/vr_box3d_wornpack vr/vr_brushes_diag
 server authoritative vr/vr_burn_server vr/vr_closequarters vr/vr_edictindex vr/vr_foegrab_diag vr/vr_foegrab_rip
@@ -480,7 +480,7 @@ server authoritative vr/vr_netragdoll_server vr/vr_ragdoll_server
 shared process vr/vr_body_queries
 shared stateless vr/vr_flail_pose
 client local vr/vr_ragdoll
-shared process vr/vr_ragdoll_rigs vr/vr_rigdata vr/vr_ragdoll_view
+shared process vr/vr_limb_rig vr/vr_ragdoll_rigs vr/vr_rigdata vr/vr_ragdoll_view
 shared stateless vr/vr_ragdoll_pose vr/vr_ragdoll_skin vr/vr_hand_angles vr/vr_weight_physics
 server authoritative vr/vr_box3d_ragdoll
 shared replicated vr/vr_geomod_water

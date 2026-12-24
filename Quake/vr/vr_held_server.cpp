@@ -52,6 +52,7 @@
 #include "vr_mdldequant.hpp"
 #include "vr_mem.hpp"
 #include "vr_profile.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_physics.hpp"
 #include "vr_progs.hpp"
 #include "vr_props.hpp"
@@ -99,6 +100,45 @@ namespace
 
 using Triangle = handfit::Triangle;
 
+// A jointed limb's triangles bent as it is now (vr_box3d_limb.cpp), as its skinned copy is drawn.
+void limbTriangles(edict_t* ent, const qmodel_t* model, const DrawnTransform& xf, int parts, za::Vector<Triangle>& out)
+{
+    const ragdoll::Rig* rig = ragdoll::limbRigFor(const_cast<qmodel_t*>(model));
+    const auto*         hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
+    if (!rig || rig->numBones != parts || hdr->poseverttype != aliashdr_t::PV_QUAKE1)
+    {
+        return;
+    }
+    za::Array<glm::quat, ragdoll::maxBones> rot{};
+    za::Array<glm::vec3, ragdoll::maxBones> pos{};
+    for (int b = 0; b < parts; b++)
+    {
+        float scale = 1.f;
+        (void)box3d::limbPartPose(ent, b, rot[static_cast<za::SizeT>(b)], pos[static_cast<za::SizeT>(b)], &scale);
+        pos[static_cast<za::SizeT>(b)] /= scale;
+    }
+    const auto* base    = reinterpret_cast<const byte*>(hdr);
+    const auto* mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
+    const auto* indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
+    mdldequant::prepare(model);
+    const auto vertex = [&](int i)
+    {
+        const int                   v    = mesh[indexes[i]].vertindex;
+        const glm::vec3             rest = xf.so + xf.hs * mdldequant::poseVertex(hdr, 0, v);
+        const ragdoll::VertWeights& w    = rig->weights[static_cast<za::SizeT>(v)];
+        glm::vec3                   at{0.f};
+        for (int k = 0; k < w.n; k++)
+        {
+            at += w.w[k] * (rot[w.bone[k]] * rest + pos[w.bone[k]]);
+        }
+        return xf.modelPoint(at);
+    };
+    for (int i = 0; i + 2 < hdr->numindexes; i += 3)
+    {
+        out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
+    }
+}
+
 bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)
 {
     using namespace progs;
@@ -108,6 +148,11 @@ bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& o
                             fieldVec(ent, f.model_scale_origin),
                             fieldVec(ent, f.model_offset)};
     out.clear();
+    if (const int parts = box3d::limbSerial(NUM_FOR_EDICT(ent)) ? static_cast<int>(model->numframes) : 0)
+    {
+        limbTriangles(ent, model, xf, parts, out);
+        return !out.empty();
+    }
     visitDrawnTriangles(model,
                         xf,
                         static_cast<int>(ent->v.frame),
@@ -231,6 +276,11 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
         const int   frame = static_cast<int>(ent->v.frame);
         pose = hdr->numframes > 0 ? hdr->frames[frame >= 0 && frame < hdr->numframes ? frame : 0].firstpose : 0;
     }
+    const za::U32 bend = box3d::limbSerial(NUM_FOR_EDICT(ent)); // (a jointed limb: made again in place as it bends)
+    if (bend)
+    {
+        pose = static_cast<int>(bend & 0x7fffffffu);
+    }
     za::U64    h   = 1469598103934665603ull;
     const auto mix = [&h](const void* p, za::SizeT n)
     {
@@ -241,7 +291,8 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
     };
     // NOLINTNEXTLINE(bugprone-sizeof-expression): hashes the pointer's value
     mix(&model, sizeof(model));
-    mix(&pose, sizeof(pose));
+    const int whose = bend ? -NUM_FOR_EDICT(ent) : pose;
+    mix(&whose, sizeof(whose));
     // The whole transform, the weapon model transform (vr_wofs, Weapon Studio) included: tuning it mid-map makes
     // a new mesh (and drawnExtent a new answer) instead of taking the in-place branch below.
     const float numbers[] =

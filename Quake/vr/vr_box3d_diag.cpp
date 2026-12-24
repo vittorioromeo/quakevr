@@ -896,6 +896,7 @@ void startup()
     Cmd_AddCommand("vr_corpse_drop", corpseDrop_f);
     Cmd_AddCommand("vr_corpse_poses", corpsePoses_f);
     Cmd_AddCommand("vr_ragdoll_list", ragdollList_f);
+    Cmd_AddCommand("vr_limb_list", qvr::box3d::limbList_f);
     Cmd_AddCommand("vr_ragdoll_speeds", ragdollSpeeds_f);
     Cmd_AddCommand("vr_ragdoll_arm_test", ragdollArmTest_f);
     Cmd_AddCommand("vr_limb_models", limbmodel::info_f);

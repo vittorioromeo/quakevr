@@ -48,6 +48,7 @@ extern cvar_t vr_limbs_blast_radius;
 extern cvar_t vr_limbs_blast_chance;
 extern cvar_t vr_limbs_prebuild;
 extern cvar_t vr_limbs_max;
+extern cvar_t vr_limbs_jointed_max;
 extern cvar_t vr_limbs_mass_scale;
 extern cvar_t vr_limbs_end_fountain;
 extern cvar_t vr_limb_test;

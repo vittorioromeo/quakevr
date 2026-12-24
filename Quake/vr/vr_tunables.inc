@@ -177,6 +177,7 @@ QVR_TUNABLE(vr_ragimpact_time, "2") // s: a body (alive or dead) you hold, or le
 QVR_TUNABLE(vr_ragimpact_crush_mass, "50") // kg of you counted behind your feet
 
 // Gore > Other
+QVR_TUNABLE(vr_limbs_joint_friction, "0.12") // N m per kg of the part past it: how much a cut-off limb's joints resist bending (0: they swing freely)
 QVR_TUNABLE(vr_decap_pop_projectile, "0.5") // any other projectile's kill at the head or a limb (a nail, a spike, AD's crossbow bolt, a lump of flesh; every game's: QC VR_Proj_Begin) pops it at this chance, as a laser bolt's (0: never; explosives pop by their blast, vr_limbs_blast_chance)
 
 // Combat > Other

@@ -328,7 +328,21 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         }
         hold.reach[0] = reach[0];
         hold.reach[1] = reach[1];
-        active.watch  = {};
+        if (const int first = grip::serverHand(num); first >= 0)
+        {
+            const int part = box3d::limbPartAt(ent, hands[1 - first].pos);
+            glm::quat rot;
+            glm::vec3 pos;
+            if (part >= 0 && part != static_cast<int>(ent->v.frame) && box3d::limbPartPose(ent, part, rot, pos))
+            {
+                const Frame at = onGrip(hold, {}, 1 - first); // (the second hand, in the object's space)
+                hold.lead      = first;
+                hold.part      = part;
+                hold.partGrip  = glm::inverse(rot) * (at.pos - pos);
+                hold.partTurn  = glm::normalize(glm::inverse(rot) * at.rot);
+            }
+        }
+        active.watch = {};
         letGo.erase(num); // (in both hands again)
         return origin;
     }
@@ -336,6 +350,10 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
     const bool blocked = clear(num, {origin, fromAngles(ent->v.angles, brush)}, object);
     sampleGrips(it->second.pose, object, hands);
     toAngles(object.rot, ent->v.angles, brush);
+    if (const Hold& pose = it->second.pose; pose.lead >= 0)
+    {
+        box3d::limbPull(ent, pose.part, pose.partGrip, reached(pose, hands[1 - pose.lead], 1 - pose.lead).pos);
+    }
     Watch& w = it->second.watch;
     if (blocked)
     {
@@ -997,8 +1015,16 @@ int detached(edict_t* ent, edict_t* player)
     float           moved[2];
     for (int h = 0; h < 2; h++)
     {
-        hand[h]              = reached(it->second.pose, foldedHand(player, h), h).pos; // (where it holds it from)
-        const float distance = glm::distance(hand[h], onGrip(it->second.pose, object, h).pos);
+        hand[h]            = reached(it->second.pose, foldedHand(player, h), h).pos; // (where it holds it from)
+        const Hold& pose   = it->second.pose;
+        glm::vec3   gripAt = onGrip(pose, object, h).pos;
+        glm::quat   rot;
+        glm::vec3   pos;
+        if (pose.lead >= 0 && h != pose.lead && box3d::limbPartPose(ent, pose.part, rot, pos))
+        {
+            gripAt = object.pos + object.rot * (rot * pose.partGrip + pos); // (its part, where that hangs now)
+        }
+        const float distance = glm::distance(hand[h], gripAt);
         // Where the hand was (from the body: walking doesn't count) when it was last on its grip.
         if (distance <= drift || !w.valid[h])
         {

@@ -352,11 +352,12 @@ struct RagdollBodies
     // add up or push per part skip them, partCut). And the head as it was cut (ragdollCut): its middle, turn, launch
     // and spin (world). Limb gore (cutLimb): any limb so; the head* fields are the last piece cut, `lastCut` its joint,
     // `lastCutBones` what it took.
-    za::U32   cut{0};
-    glm::vec3 headMid{0.f}, headVel{0.f}, headSpin{0.f};
-    glm::quat headRot{1.f, 0.f, 0.f, 0.f};
-    int       lastCut{-1};
-    za::U32   lastCutBones{0};
+    za::U32                                 cut{0};
+    glm::vec3                               headMid{0.f}, headVel{0.f}, headSpin{0.f};
+    glm::quat                               headRot{1.f, 0.f, 0.f, 0.f};
+    int                                     lastCut{-1};
+    za::U32                                 lastCutBones{0};
+    za::Array<glm::quat, ragdoll::maxBones> cutRot{}; // ... each cut bone's turn as it was cut (limbPartTurn)
     // Its parts' motion times this at its next step (feedRagdoll, after the frame's knocks): a head pop's body barely
     // moves (ragdollCutLimb's settle, vr_decap_pop_body_speed); 1 none pending. Only the knock is scaled: each part's
     // own motion (metres, radians: the monster's walk and its animation's, or a corpse's as it lay) is kept.
@@ -665,9 +666,45 @@ enum ContactSplit : int
 };
 constexpr const char* contactSplitNames[contactSplits / 2] = {"self joined", "self apart", "ragdolls", "world", "hands", "other"};
 
+// A cut-off limb jointed as its ragdoll was (vr_box3d_limb.cpp): the parts hung from its prop's own body, the root.
+struct LimbPose
+{
+    glm::quat rot{1.f, 0.f, 0.f, 0.f};
+    glm::vec3 pos{0.f}; // units
+};
+inline constexpr int maxLimbParts = ragdoll::maxBones;
+struct Limb
+{
+    int                                num{0}; // its entity
+    const ragdoll::Rig*                rig{nullptr};
+    int                                root{0}; // the part that is the entity (its .frame)
+    float                              scale{1.f};
+    float                              born{0.f};
+    za::U64                            order{0};  // (the oldest go stiff first: vr_limbs_jointed_max)
+    za::U32                            serial{0}; // its pose's: another whenever it was written
+    bool                               made{false}, loose{false}, asleep{false};
+    bool                               stiff{false}; // over the cap: one body with every part's hull, bent as it was
+    int                                still{0};
+    float                              gravity{-1.f};
+    za::Array<LimbPose, maxLimbParts>  local{}; // each part in the root's space
+    za::Array<float, maxLimbParts>     share{}; // ... its share of the piece's mass (its hull's of their volume)
+    za::Array<b3BodyId, maxLimbParts>  body{};  // (none at the root: the entity's own, `base`)
+    za::Array<b3JointId, maxLimbParts> joint{}; // each part's with its parent
+    b3BodyId base{b3_nullBodyId}, anchor{b3_nullBodyId}; // the root's body now; a kinematic one while the entity has none
+    // The second hand's hold of a part (limbPull): which, where on it, the hand's place, when last told, its body.
+    int       pullPart{-1};
+    glm::vec3 pullAt{0.f}, pullTo{0.f};
+    double    pulledAt{-1.0};
+    b3BodyId  pull{b3_nullBodyId}, pulled{b3_nullBodyId};
+};
+
 struct World
 {
     b3WorldId           id{};
+    za::Vector<Limb>    limbs; // the jointed cut-off limbs
+    za::U64             limbsMade{0};
+    bool                limbsScanned{false};
+    double              limbsNow{0.0}; // the server's time at the last syncLimbs
     qvr::ViewModelEntry magazines[sizeof(qvr::magMounts) / sizeof(qvr::MagMount)]{};
     StepTasks           tasks;
     // vr_physics_steptime: the steps' time since it last printed.
@@ -1681,7 +1718,16 @@ struct CutLaunch
     glm::vec3      velocity;
     const edict_t* source;
 };
-bool                         cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch);
+bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch);
+// Part `b`'s turn in the world on body `ent`, or as the cut at `bone` just took it off (a new piece's bend).
+[[nodiscard]] bool limbPartTurn(edict_t* ent, int bone, int b, glm::quat& rot);
+// vr_box3d_limb.cpp
+[[nodiscard]] const Limb*    limbFor(int num);
+bool                         addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held);
+void                         syncLimbs(float dt, double now);
+void                         limbKnocked(int num, const glm::vec3& change);
+void                         limbsInLiquids(float dt);
+void                         writeLimbs(double messageTime);
 int                          dropGrabsOf(int num); // the hands' grabs on ragdoll `num` ended; how many
 [[nodiscard]] RagdollBodies* ragdollOf(int num);
 // The worn backpack (vr_box3d_wornpack.cpp): made on its chest part as the ragdoll is (createRagdoll, after its parts);
