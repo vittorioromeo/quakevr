@@ -6,6 +6,8 @@
     #include <winsock2.h>
 #endif
 #include "vr_slimelegs.hpp"
+#include "vr_timescale.hpp"
+#include "vr_move.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
 #include "cmd.h"
 #include "console.h"
@@ -139,13 +141,18 @@ struct Leg
 {
     Q      neutral[2]{};
     V      upper{down}, lower{down}, prev{}, velocity{};
-    float  peak{};
+    float  peak{}, elapsed{};
+    V      windup{};
+    float  highSpeed{};
+    bool   arc{};
     double quiet{-1}, strikeUntil{};
     bool   armed{};
 };
 struct Session
 {
     Leg    legs[2]{};
+    V      push{}, target{};
+    float  drop{};
     bool   aligned{}, live{};
     int    mode{}, port{}, tag{}, count{}, rejected{};
     double last{-1}, lastTick{-1}, alignAt{-1}, tagUntil{}, retry{};
@@ -289,10 +296,11 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     l.prev        = foot;
     if (!allowed || dt <= 0.f || dt > 0.09f || glm::length(delta) > 0.26f)
     {
-        l.armed    = false;
-        l.quiet    = -1;
-        l.peak     = 0;
-        l.velocity = {};
+        l.armed     = false;
+        l.quiet     = -1;
+        l.peak      = 0;
+        l.velocity  = {};
+        l.highSpeed = 0.f;
         return 0;
     }
     l.velocity        = glm::mix(l.velocity, delta / dt, 1.f - za::exp(-dt / 0.04f));
@@ -305,26 +313,61 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
             l.quiet = now;
         if (now - l.quiet > 0.18)
         {
-            l.armed = true;
-            l.peak  = 0;
+            l.armed     = true;
+            l.peak      = 0;
+            l.highSpeed = 0.f;
         }
     }
     else
         l.quiet = -1;
     if (!l.armed)
         return 0;
-    l.peak          = za::max(l.peak, foot.z);
-    const V     pos = rotate(foot, yaw - head), v = rotate(l.velocity, yaw - head);
+    l.peak              = za::max(l.peak, foot.z);
+    const float clock   = za::clamp(timescale::current(), 0.05f, 1.f);
+    const V     pos     = rotate(foot, yaw - head);
+    V           v       = rotate(l.velocity, yaw - head) / clock;
+    const float height  = za::max(0.f, foot.z - s.drop);
     const float out     = (pos.x * v.x + pos.y * v.y) / za::max(r, 0.01f);
     const float lateral = (pos.x * v.y - pos.y * v.x) / za::max(r, 0.01f);
     int         impulse = 0;
-    if (l.peak > reach * 0.5f && foot.z < 0.12f && r < reach && v.z < -speed * 0.65f)
-        impulse = 114;
-    else if (r >= reach * 0.8f && pos.x > 0.08f && foot.z < 0.18f && za::abs(lateral) > speed &&
-             za::abs(lateral) > za::abs(out))
-        impulse = 113;
-    else if (r >= reach && pos.x >= -0.18f * r && out > speed)
-        impulse = 19;
+    // Wait briefly for extension. A straight side kick rises, a shin
+    // sweep stays low, and the fastest part often precedes contact.
+    if (r >= reach && pos.x >= -0.18f * r && out >= speed && out >= za::abs(lateral))
+    {
+        if (!l.highSpeed)
+        {
+            l.arc     = false;
+            l.elapsed = 0.f;
+        }
+        if (out > l.highSpeed)
+        {
+            l.highSpeed = out;
+            l.windup    = v;
+        }
+    }
+    if (r >= reach * 0.8f && pos.x > -0.08f && height < 0.18f && za::abs(lateral) >= speed &&
+        za::abs(lateral) > za::abs(out) && (!l.highSpeed || za::abs(lateral) > l.highSpeed))
+    {
+        if (!l.highSpeed || !l.arc)
+            l.elapsed = 0.f;
+        l.arc       = true;
+        l.highSpeed = za::abs(lateral);
+        l.windup    = v;
+    }
+    if (l.highSpeed)
+        l.elapsed += dt * clock;
+    float measured = 0.f;
+    if (l.peak > reach * 0.5f && height < 0.12f && r < reach && v.z <= -speed)
+    {
+        impulse  = 114;
+        measured = -v.z;
+    }
+    else if (l.highSpeed && (l.elapsed >= 0.085f || (l.arc ? za::abs(lateral) : out) < 0.5f * l.highSpeed))
+    {
+        v        = l.windup;
+        measured = l.highSpeed;
+        impulse  = height < 0.18f && (l.arc || za::abs(v.y) > 1.5f * za::abs(v.x)) ? 113 : 19;
+    }
     if (!impulse)
         return 0;
     // The high nibble carries the kick heading relative to the head, in 15
@@ -333,17 +376,30 @@ int gesture(Session& s, Leg& l, V foot, float dt, double now, bool allowed, floa
     // directly in front of the player instead of amplifying IMU jitter.
     const float degrees = r < 0.08f ? 0.f : glm::degrees(za::atan2(pos.y, pos.x));
     const int   sector  = za::clamp(int(za::round(degrees / 15.f)), -7, 7);
-    s.tag               = ((sector + 8) << 4) | 1 | ((impulse == 113 && lateral > 0.f) ? 8 : 0);
-    s.tagUntil          = now + 0.20;
-    l.strikeUntil       = now + 0.35;
-    l.armed             = false;
+    const float top     = za::clamp(vr_bodytrack_slime_maxspeed.value, speed + 0.1f, 8.f);
+    const float power   = 0.55f + za::clamp((measured - speed) / (top - speed), 0.f, 1.f);
+    s.tag      = ((sector + 8) << 4) | VrKick::active | VrKick::posed | ((impulse == 113 && lateral > 0.f) ? 8 : 0);
+    s.push     = rotate(glm::normalize(v), head) * (power * 8.f);
+    s.target   = rotate(foot, yaw) * 40.f;
+    s.target.z = impulse == 114 ? 2.f : 3.f + height * 40.f;
+    // Offset from hip centre to ankle and toe.
+    s.target += rotate(V{0.f, &l == s.legs ? 4.f : -4.f, 0.f}, head);
+    if (r > 0.08f)
+        s.target += rotate(V{pos.x, pos.y, 0.f}, head) * (8.f / r);
+    if (glm::length(s.target) > 47.f)
+        s.target = glm::normalize(s.target) * 47.f;
+    s.tagUntil    = now + 0.20;
+    l.strikeUntil = now + 0.35;
+    l.armed       = false;
     if (vr_bodytrack_slime_debug.value)
-        Con_Printf("SlimeVR: %s impulse %d angle %d reach %.2f speed %.2f\n",
+        Con_Printf("SlimeVR: %s impulse %d angle %d reach %.2f speed %.2f power %.2f height %.2f\n",
                    &l == s.legs ? "left" : "right",
                    impulse,
                    sector * 15,
                    r,
-                   glm::length(v));
+                   measured,
+                   power,
+                   height);
     return impulse;
 }
 } // namespace
@@ -368,16 +424,20 @@ void init()
     Cmd_AddCommand("vr_slime_align", align);
     Cmd_AddCommand("vr_slime_status", report);
 }
-int flags()
+int sample(V& push, V& foot)
 {
     auto* session = currentSession();
     if (!session)
         return 0;
     auto& s = *session;
-    return s.mode && Sys_DoubleTime() < s.tagUntil ? s.tag : 0;
+    if (!s.mode || !s.tag || Sys_DoubleTime() >= s.tagUntil)
+        return 0;
+    push = s.push;
+    foot = s.target;
+    return s.tag;
 }
 
-int frame(bool allowed, float headYaw, float turnYaw)
+int frame(bool allowed, float headYaw, float turnYaw, float drop)
 {
     auto* session = currentSession();
     if (!session)
@@ -430,6 +490,7 @@ int frame(bool allowed, float headYaw, float turnYaw)
     }
     if (!s.aligned)
         return 0;
+    s.drop             = za::clamp(drop, 0.f, 0.55f);
     s.yaw              = s.offset + turnYaw;
     s.weight           = za::min(1.f, s.weight + dt * 5.f);
     const float tau    = za::clamp(vr_bodytrack_slime_smooth.value, 0.f, 0.15f);
@@ -463,6 +524,22 @@ int frame(bool allowed, float headYaw, float turnYaw)
         const int hit = gesture(s, l, foot, dt, now, !attack && allowed && vr_bodytrack_slime_kicks.value != 0.f && !reset, s.yaw, headYaw);
         if (hit)
             attack = hit;
+    }
+    // A deliberate slow push can move a loose object without a combat
+    // impulse. Keep attack packets intact throughout their delivery window.
+    if (!attack && allowed && now >= s.tagUntil)
+    {
+        const Leg&  l     = glm::length(s.legs[0].velocity) > glm::length(s.legs[1].velocity) ? s.legs[0] : s.legs[1];
+        const float speed = glm::length(l.velocity) / za::clamp(timescale::current(), 0.05f, 1.f);
+        if (speed >= 0.22f && speed < za::clamp(vr_bodytrack_slime_speed.value, 0.5f, 4.f) &&
+            glm::dot(l.velocity, l.prev) > 0.f && glm::length(l.prev) > 0.08f && !l.highSpeed)
+        {
+            s.tag      = 0x80 | VrKick::posed;
+            s.tagUntil = now + 0.045;
+            s.push     = rotate(glm::normalize(l.velocity), s.yaw) * za::min(2.8f, speed * 1.6f);
+            s.target   = rotate(l.prev, s.yaw) * 40.f + rotate(V{5.f, &l == s.legs ? 4.f : -4.f, 0.f}, headYaw);
+            s.target.z = 3.f + 40.f * za::max(0.f, l.prev.z - s.drop);
+        }
     }
     return attack;
 }

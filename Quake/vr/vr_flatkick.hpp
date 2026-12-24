@@ -293,7 +293,14 @@ int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& acros
 
 // While the game's VR_FlatKick runs (a scope): the blow's helpers it shares with the shove scale by the kick's numbers.
 [[nodiscard]] bool gameKicking();
-// Physical kicks use the stock server hit tests, turned towards the swing.
+struct Physical
+{
+    bool      active{};
+    float     power{1.f};
+    glm::vec3 from{}, to{}, dir{};
+};
+Physical            physical(const edict_s* player, bool touch = false);
+int                 pushPhysical(const edict_s* player, const Physical& leg, float speed, int& first);
 [[nodiscard]] int   trackedFlags(const edict_s* player);
 [[nodiscard]] float blowYaw(const edict_s* player, float viewYaw);
 // `jump`: a jumping kick (jumpKick), its Jumping multipliers on top of the kick's.

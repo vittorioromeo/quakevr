@@ -57,20 +57,23 @@ constexpr int   maxMet    = 8;     // the monsters one sweep meets (each once; i
 
 struct ServerSweep
 {
-    int    trackedSide{-1};
-    float  trackedYaw{};
-    bool   on{false};
-    double start{0.0};
-    float  u{0.f}; // how far across the arc the last frame left it
-    float  paid{1.f};
-    float  rest{0.f}; // the stamina still owed once a monster is met (the miss share is paid at the start)
-    int    frames{0}; // server frames it ran (the test's log)
-    int    met[maxMet]{};
-    int    metCount{0};
+    flatkick::Physical leg{};
+    int                trackedSide{-1};
+    float              trackedYaw{};
+    bool               on{false};
+    double             start{0.0};
+    float              u{0.f}; // how far across the arc the last frame left it
+    float              paid{1.f};
+    float              rest{0.f}; // the stamina still owed once a monster is met (the miss share is paid at the start)
+    int                frames{0}; // server frames it ran (the test's log)
+    int                met[maxMet]{};
+    int                metCount{0};
 };
 
 struct PlayerSweep
 {
+    glm::vec3   lastTouch{};
+    double      nextTouch{};
     ServerSweep current;
     GameReport  report;
 };
@@ -129,7 +132,7 @@ void hurt(edict_t* player, edict_t* m, float damage)
 
 // The leg met `m`'s legs at `theta` (degrees from his facing `yaw`), sweeping `sign`: by its tier, swept down (its feet
 // along the sweep, its top over the other way: the headset sweep's) or not, and the sweep's small damage either way.
-void meet(GameReport& report, edict_t* player, edict_t* m, float yaw, float theta, float sign, float paid)
+void meet(GameReport& report, edict_t* player, edict_t* m, float yaw, float theta, float sign, float paid, const flatkick::Physical& leg)
 {
     GameReport& r    = report;
     const float mass = foegrab::monsterMass(player, m);
@@ -150,8 +153,9 @@ void meet(GameReport& report, edict_t* player, edict_t* m, float yaw, float thet
                  za::min(1.f, mgroups::value(m, mgroups::Param::KdScale)) * za::clamp(paid, 0.f, 1.f);
     }
     const float     phi       = glm::radians(yaw + theta);
-    const glm::vec3 along     = glm::vec3{-za::sin(phi), za::cos(phi), 0.f} * sign;
-    const float     damage    = za::clamp(vr_flat_legsweep_damage.value, 0.f, 50.f);
+    const glm::vec3 along     = leg.active ? glm::normalize(glm::vec3{leg.dir.x, leg.dir.y, 0.f})
+                                           : glm::vec3{-za::sin(phi), za::cos(phi), 0.f} * sign;
+    const float     damage    = leg.power * za::clamp(vr_flat_legsweep_damage.value, 0.f, 50.f);
     float           result    = 0.f;
     const int       woundsWas = progs::woundEventsOn(NUM_FOR_EDICT(m));
     if (chance > 0.f && (chance >= 1.f || srvrandom::draw01(srvrandom::Stream::FlatLegsweep) < chance))
@@ -162,7 +166,7 @@ void meet(GameReport& report, edict_t* player, edict_t* m, float yaw, float thet
         // (The foot's speed: the arc's length at the hit radius over the sweep's time.)
         const float speed = za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f) * glm::radians(za::abs(to - from)) /
                             w.sweep;
-        const float strength = tier == 2 ? za::clamp(vr_flat_legsweep_big_strength.value, 0.f, 2.f) : 1.f;
+        const float strength = leg.power * (tier == 2 ? za::clamp(vr_flat_legsweep_big_strength.value, 0.f, 2.f) : 1.f);
         const float feet     = za::clamp(speed * za::max(vr_legsweep_feet.value, 0.f) *
                                              za::clamp(vr_flat_legsweep_feet.value, 0.f, 4.f) * strength,
                                          0.f,
@@ -219,12 +223,13 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
     arc(s.trackedSide >= 0 ? s.trackedSide : (vr_flat_legsweep_leg.value != 0.f ? 1 : 0), from, to);
     const float     sign = to >= from ? 1.f : -1.f;
     const float     t0 = glm::mix(from, to, u0), t1 = glm::mix(from, to, u1);
-    const int       steps  = za::max(1, static_cast<int>(za::ceil(za::abs(t1 - t0) / arcStep)));
+    const int       steps  = s.leg.active ? 6 : za::max(1, static_cast<int>(za::ceil(za::abs(t1 - t0) / arcStep)));
     const float     radius = za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
     const float     width  = za::clamp(vr_flat_legsweep_hit_width.value, 1.f, 24.f);
     const float     yaw    = s.trackedSide >= 0 ? s.trackedYaw : player->v.v_angle[1];
     const glm::vec3 org    = geom::vec(player->v.origin);
-    const float     z      = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
+    const float     z = s.leg.active ? s.leg.to.z
+                                     : player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
     for (int e = 1; e < qcvm->num_edicts && s.metCount < maxMet; e++) // (every edict: a sweep is short)
     {
         edict_t*  m     = EDICT_NUM(e);
@@ -244,7 +249,12 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
             const float     theta = glm::mix(t0, t1, static_cast<float>(k) / steps);
             const glm::vec3 dir   = levelDir(yaw + theta);
             bool            met   = false;
-            for (int j = 0; j < legPoints && !met; j++)
+            if (s.leg.active)
+            {
+                const glm::vec3 point = glm::mix(s.leg.from, s.leg.to, float(k) / steps);
+                met                   = point.x >= lo.x && point.x <= hi.x && point.y >= lo.y && point.y <= hi.y;
+            }
+            for (int j = 0; !s.leg.active && j < legPoints && !met; j++)
             {
                 const glm::vec3 p = org + dir * (radius * (0.35f + 0.65f * j / (legPoints - 1)));
                 met               = p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y;
@@ -259,7 +269,7 @@ void sweepLeg(GameReport& report, edict_t* player, ServerSweep& s, float u0, flo
                     s.paid = progs::staminaEffort(player, s.rest, "a leg sweep");
                     s.rest = 0.f;
                 }
-                meet(report, player, m, yaw, theta, sign, s.paid);
+                meet(report, player, m, yaw, theta, sign, s.paid, s.leg);
                 break;
             }
         }
@@ -1142,6 +1152,14 @@ void gameStart(edict_s* player)
     s                 = ServerSweep{};
     if (const int tag = flatkick::trackedFlags(player))
     {
+        s.leg = flatkick::physical(player);
+        if (s.leg.active)
+        {
+            if (glm::length(glm::vec2{s.leg.dir}) < 0.1f || s.leg.to.z > player->v.absmin[2] + 14.f)
+                return;
+            int first = 0;
+            flatkick::pushPhysical(player, s.leg, vr_flat_blow_prop_speed.value * s.leg.power, first);
+        }
         s.trackedSide = (tag & 8) ? 1 : 0;
         s.trackedYaw  = flatkick::blowYaw(player, server::clientMove(player)->headAngles.y);
     }
@@ -1163,24 +1181,36 @@ void serverFrame(bool worldRan)
     {
         return;
     }
-    const Times w = times();
+    const double now = qcvm->time;
+    const Times  w   = times();
     for (int i = 0; i < MAX_SCOREBOARD && i < svs.maxclients; i++)
     {
         ServerSweep& s      = sweepers.get(i).current;
         GameReport&  report = sweepers.get(i).report;
-        if (!s.on)
+        edict_t*     player = EDICT_NUM(i + 1);
+        auto&        state  = sweepers.get(i);
+        if (!player->free && player->v.health > 0.f && now >= state.nextTouch)
         {
-            continue;
+            const VrMove* move = server::clientMove(player);
+            if (move && move->kick.tracked() && !(move->kick.flags & VrKick::active) && move->kick.foot != state.lastTouch)
+            {
+                state.lastTouch  = move->kick.foot;
+                const auto leg   = flatkick::physical(player, true);
+                int        first = 0;
+                if (flatkick::pushPhysical(player, leg, vr_flat_blow_prop_speed.value * leg.power, first))
+                    state.nextTouch = now + 0.12;
+            }
         }
-        edict_t* player = EDICT_NUM(i + 1);
+        if (!s.on)
+            continue;
         if (player->free || player->v.health <= 0.f)
         {
             s.on = false;
             continue;
         }
         // (Its clock from the drawn sweep's end of `out`: the arc's start.)
-        const float t = static_cast<float>(qcvm->time - s.start) + w.out;
-        const float u = t >= w.sweepEnd() ? 1.f : across(t, w);
+        const float t = static_cast<float>(now - s.start) + w.out;
+        const float u = s.leg.active || t >= w.sweepEnd() ? 1.f : across(t, w);
         sweepLeg(report, player, s, s.u, u);
         s.frames++;
         s.u  = u;
@@ -1203,7 +1233,7 @@ void serverFrame(bool worldRan)
                         "flatlegsweep: met nothing in %d frames (%.2f s); near: %d %s box %.0f %.0f %.0f .. %.0f %.0f %.0f from him, "
                         "solid %d, health %.0f, his yaw %.0f\n",
                         s.frames,
-                        static_cast<float>(qcvm->time - s.start),
+                        static_cast<float>(now - s.start),
                         e,
                         PR_GetString(m->v.classname),
                         m->v.absmin[0] - org.x,
