@@ -71,12 +71,12 @@ template <class T, za::SizeT N>
 [[nodiscard]] za::SizeT heldBytes(const za::Array<T, N>& a);
 template <class T, za::SizeT N>
 [[nodiscard]] za::SizeT heldBytes(const T (&a)[N]);
-// (ankerl's map and set: its table, forward-declared, so that this header does not need the 2.5k-line
+// (ankerl's map and set: its table, forward-declared, so that this header does not need the 2k-line
 // AnkerlUnorderedDense.hpp; V void is a set)
 template <class K, class V, class H, class E, class B, class C>
-[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, V, H, E, B, C, false>& m);
+[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, V, H, E, B, C>& m);
 template <class K, class H, class E, class B, class C>
-[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, void, H, E, B, C, false>& s);
+[[nodiscard]] za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, void, H, E, B, C>& s);
 template <class T>
 [[nodiscard]] za::SizeT heldBytes(const za::UniquePtr<T>& p);
 
@@ -146,14 +146,14 @@ za::SizeT heldBytes(const za::UniquePtr<T>& p)
 
 // A dense map: its values' vector and its buckets.
 template <class K, class V, class H, class E, class B, class C>
-za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, V, H, E, B, C, false>& m)
+za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, V, H, E, B, C>& m)
 {
-    using Map = ankerl::unordered_dense::detail::table<K, V, H, E, B, C, false>;
+    using Map = ankerl::unordered_dense::detail::table<K, V, H, E, B, C>;
     return m.values().capacity() * sizeof(typename Map::value_type) + m.bucket_count() * sizeof(B) + heldBytesOfElements(m);
 }
 
 template <class K, class H, class E, class B, class C>
-za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, void, H, E, B, C, false>& s)
+za::SizeT heldBytes(const ankerl::unordered_dense::detail::table<K, void, H, E, B, C>& s)
 {
     return s.values().capacity() * sizeof(K) + s.bucket_count() * sizeof(B) + heldBytesOfElements(s);
 }

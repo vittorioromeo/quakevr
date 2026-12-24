@@ -29,7 +29,7 @@
     #define ZA_PRIV_WAIT_WIN32 1 // `WaitOnAddress`
 #elif defined(ZA_SYSTEM_EMSCRIPTEN)
     #define ZA_PRIV_WAIT_EMSCRIPTEN 1 // `Atomics.wait`
-#elif defined(ZA_SYSTEM_MACOS) || defined(ZA_SYSTEM_IOS)
+#elif defined(ZA_SYSTEM_MACOS)
     #define ZA_PRIV_WAIT_APPLE_ULOCK 1 // `__ulock_wait` (as used by libc++)
 #elif defined(ZA_SYSTEM_FREEBSD)
     #define ZA_PRIV_WAIT_FREEBSD_UMTX 1 // `_umtx_op(2)` (as used by libc++)
@@ -77,7 +77,7 @@
 
 #elif ZA_PRIV_WAIT_APPLE_ULOCK
 
-// Private but stable Darwin API (macOS 10.12+, iOS 10+), also used by libc++ to implement `std::atomic::wait`.
+// Private but stable Darwin API (macOS 10.12+), also used by libc++ to implement `std::atomic::wait`.
 // See https://github.com/apple-oss-distributions/xnu/blob/main/bsd/sys/ulock.h
 extern "C" int __ulock_wait(za::U32 operation, void* addr, za::U64 value, za::U32 timeoutMicroseconds);
 extern "C" int __ulock_wake(za::U32 operation, void* addr, za::U64 wakeValue);

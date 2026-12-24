@@ -24,9 +24,14 @@ namespace za
 ////////////////////////////////////////////////////////////
 /// \brief Mixin providing `.appendFmt(fmt, args...)` for `AppendSink` types.
 ///
-/// Inherit publicly to get the method:
+/// Inherit publicly to get the method, passing the inheriting type:
 ///
-///     class MyBuilder : public za::FmtAppendMixin { ... };
+///     class MyBuilder : public za::FmtAppendMixin<MyBuilder> { ... };
+///
+/// `TDerived` is only a tag that gives each inheriting type a base class of
+/// its own. Two empty bases of the same type cannot share an address, so a
+/// type whose first member uses the mixin too (e.g. `Utf8String`, which
+/// wraps a `String`) would otherwise need padding.
 ///
 /// The inheriting type must satisfy the `AppendSink` concept (have
 /// `append(const char* data, SizeT n)`). The formatter's `FmtResult` is
@@ -41,6 +46,7 @@ namespace za
 /// full header for the template body to be visible.
 ///
 ////////////////////////////////////////////////////////////
+template <typename TDerived>
 struct FmtAppendMixin
 {
     template <typename... Args>

@@ -31,15 +31,15 @@ namespace
 ///
 /// - Windows: `QueryPerformanceCounter` (as in MSVC's STL, and in MinGW's
 ///   `clock_gettime(CLOCK_MONOTONIC)`).
-/// - macOS/iOS: `CLOCK_UPTIME_RAW` (as in libc++); does not advance while
+/// - macOS: `CLOCK_UPTIME_RAW` (as in libc++); does not advance while
 ///   the system is asleep.
 /// - Linux, BSDs, Android, Emscripten: `clock_gettime(CLOCK_MONOTONIC)` (as
 ///   in libstdc++ and libc++); on Emscripten this is `performance.now()`,
 ///   whose resolution is coarsened by browsers (typically 5-100us).
 ///
-/// Android builds can opt into `CLOCK_BOOTTIME` with
-/// `ZA_ANDROID_USE_SUSPEND_AWARE_CLOCK`, which keeps advancing while the
-/// device is suspended.
+/// Android builds can opt into `CLOCK_BOOTTIME`, which keeps advancing
+/// while the device is suspended, by defining
+/// `ZA_ANDROID_USE_SUSPEND_AWARE_CLOCK`.
 ///
 /// For more information on Linux clocks visit:
 /// https://man7.org/linux/man-pages/man2/clock_gettime.2.html
@@ -70,7 +70,7 @@ namespace
     // Split to avoid overflowing `ticks * 1e9` (the remainder is below `frequency`)
     return (ticks / frequency) * 1'000'000'000 + (ticks % frequency) * 1'000'000'000 / frequency;
 
-#elif defined(ZA_SYSTEM_MACOS) || defined(ZA_SYSTEM_IOS)
+#elif defined(ZA_SYSTEM_MACOS)
 
     return static_cast<I64>(clock_gettime_nsec_np(CLOCK_UPTIME_RAW));
 

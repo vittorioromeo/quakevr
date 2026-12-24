@@ -315,7 +315,7 @@ public:
 
     ////////////////////////////////////////////////////////////
     friend constexpr Time seconds(float amount);
-    friend constexpr Time milliseconds(za::I32 amount);
+    friend constexpr Time milliseconds(za::I64 amount);
     friend constexpr Time microseconds(za::I64 amount);
 
 private:
@@ -371,9 +371,9 @@ private:
 /// \see `seconds`, `microseconds`
 ///
 ////////////////////////////////////////////////////////////
-[[nodiscard, gnu::always_inline, gnu::pure]] constexpr Time milliseconds(const za::I32 amount)
+[[nodiscard, gnu::always_inline, gnu::pure]] constexpr Time milliseconds(const za::I64 amount)
 {
-    return Time(static_cast<za::I64>(amount) * 1000); // `za::I32` arithmetic would overflow after ~35.8 minutes
+    return Time(amount * 1000);
 }
 
 

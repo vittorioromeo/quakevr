@@ -7,6 +7,7 @@
 #include "Zancle/String/String.hpp"
 
 #include "Zancle/String/StringView.hpp"
+#include "Zancle/String/ToString.hpp"
 
 #include "Zancle/Container/Priv/VectorUtils.hpp"
 
@@ -121,8 +122,12 @@ String::String(const SizeT count, const char c) : String{}
 
 
 ////////////////////////////////////////////////////////////
-String::String(const String& other) : String{other.data(), other.size()}
+String::String(const String& other) : m_rep{}
 {
+    if (other.isSso())
+        m_rep = other.m_rep; // fixed size, unlike copying the characters
+    else
+        createFrom(other.m_rep.heap.data, other.m_rep.heap.size);
 }
 
 
@@ -138,6 +143,12 @@ String& String::operator=(const String& other)
 {
     if (this == &other)
         return *this;
+
+    if (isSso() && other.isSso())
+    {
+        m_rep = other.m_rep; // fixed size, unlike copying the characters
+        return *this;
+    }
 
     return *this = other.toStringView();
 }
@@ -323,7 +334,7 @@ String& String::append(const char* const cStr)
 ////////////////////////////////////////////////////////////
 String& String::append(const SizeT count, const char c)
 {
-    resize(size() + count, c);
+    resize(priv::VectorUtils::checkedSizeSum(size(), count), c);
     return *this;
 }
 
@@ -659,5 +670,28 @@ String operator+(String&& lhs, const StringView rhs)
     lhs += rhs;
     return ZA_MOVE(lhs);
 }
+
+
+////////////////////////////////////////////////////////////
+// Explicit instantiations: match the `extern template` declarations in `ToString.hpp`
+////////////////////////////////////////////////////////////
+#define ZA_TO_STRING_INSTANTIATE(T)               \
+    template ZA_SYSTEM_API String toString<T>(T); \
+    template ZA_SYSTEM_API void   appendToString<T>(String&, T)
+
+ZA_TO_STRING_INSTANTIATE(short);
+ZA_TO_STRING_INSTANTIATE(int);
+ZA_TO_STRING_INSTANTIATE(long);
+ZA_TO_STRING_INSTANTIATE(long long);
+
+ZA_TO_STRING_INSTANTIATE(unsigned short);
+ZA_TO_STRING_INSTANTIATE(unsigned int);
+ZA_TO_STRING_INSTANTIATE(unsigned long);
+ZA_TO_STRING_INSTANTIATE(unsigned long long);
+
+ZA_TO_STRING_INSTANTIATE(float);
+ZA_TO_STRING_INSTANTIATE(double);
+
+#undef ZA_TO_STRING_INSTANTIATE
 
 } // namespace za

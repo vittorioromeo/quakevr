@@ -6,8 +6,9 @@
 namespace za::priv
 {
 ////////////////////////////////////////////////////////////
-[[nodiscard, gnu::always_inline, gnu::pure]] inline constexpr decltype(sizeof(0)) strnlen(const char* const s,
-                                                                                         const decltype(sizeof(0)) maxLen) noexcept
+[[nodiscard, gnu::always_inline, gnu::pure]] inline constexpr decltype(sizeof(0)) strnlen(
+    const char* const         s,
+    const decltype(sizeof(0)) maxLen) noexcept
 {
     // Reads at most `maxLen` characters: `s` need not be terminated within them
     decltype(sizeof(0)) n = 0;

@@ -444,3 +444,36 @@ Medians. The bodies the limbs came off lie in the same heap and are in the figur
 - Small chunks are still their own models.
 - Not checked: a co-op guest tearing or holding one, force grab, burning, armour plates, the Quest, and no picture of a limb on a blade
   (vr_embed_test 26 moves the axe on the server only, out of the drawn view).
+## zancleup2: Zancle upgraded to upstream master bf6715c40, its full review's fixes (branch agent/zancleup2, 2026-12-24)
+
+The vendored Zancle went from `b794edb2` to `bf6715c4` (the merge of vittorioromeo/zancle#64) with `zancle_vendor.py --update`.
+The files are upstream's, unchanged, and the old copy held no edits of ours. No change in play is expected.
+
+- Adapted here: `vr_mem.hpp`'s `heldBytes` (ankerl's table lost its last template parameter). `Fmt/FmtAppendMixinFwd.hpp` is
+  now in `String/`.
+
+| Area | Change | Why it is safe here |
+| --- | --- | --- |
+| Hash maps and sets | An insert of a key already there leaves its argument alone and doesn't grow | Only sets call `insert`, none reads the argument afterwards; same order and results in a program built against both versions |
+| `Vector`, `SmallVector`, `InPlaceVector` | Shared range insert, `memset` and `memcmp` for integers, inline storage not zeroed | Nothing hashes or copies a `SmallVector`'s raw bytes; no constant expression uses one |
+| `Pair` | Moved as bytes when both members can be | None of our pairs points into itself |
+| `Thread`, `ParallelFor`, `AtomicWait` | Asserts that name the mistake, tidied waits | We use join, detach, move and the id; `vr_jobs_spin` is clamped to 0..10000 |
+| `sqrt` | One instruction, no `errno` branch | Same bits as `__builtin_sqrtf` in about 44 million inputs |
+| `Time` | `milliseconds` takes 64 bits without narrowing | Two of our callers pass 64 bits |
+| `Config.hpp` | The linker refuses objects built with other lifetime-tracking settings | We never set it; links on Windows and with the NDK |
+
+- Builds: Release and Debug without a warning, both release flavours one file at a time (1,225 compiles each), the Quest's
+  library compiled and linked (NDK 27.2), `qvr_checks`, `glm_check.sh --all-headers` 104/0.
+- Tests, Release: `vr_jobs_test` 21/0 at `vr_jobs_spin` 0, 50 and 10000; `vr_chain_slam_test` and `vr_rope_slam_test` 5/0 for each of
+  seeds 1 to 10.
+- Tests, Debug with Zancle's asserts on: jobs, chain, rope, nine arena tests and five of `vr_agrunt_test`, no assert;
+  `vr_crash_test zassert` reports `ZA_ASSERT(joinable())` with its stack.
+- Full suite: 355 of 356 as this afternoon's `next` or better. `vr_agrunt_test 209` timed out at 300 s, as in four full runs
+  before the upgrade: it plays 120 to 160 s alone. With the suite's settings and 600 s it passes 6 of 6 on both versions.
+  `mp_test.py ropes` 10/0.
+- Frame times (ThinLTO, exclusive, eight runs of each version, new and old in turns): `combat_48` CPU 5.66 before, 5.72 ms after,
+  frame p99 7.69 and 7.81; `ragdolls_32_active` 5.33 and 5.31, p99 8.60 and 8.65. Within the noise: runs of one version
+  differ by more.
+- Not checked: a headset, a Linux build.
+- Found on the way, older than this: `Misc/quakevr/check_shadow_casters.py` no longer compiles (its fixture lacks names
+  `vr_lighting.cpp` uses now), and `convex_fixture/build.cmd` links a file that is gone.

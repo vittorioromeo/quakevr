@@ -297,7 +297,8 @@ private:
 		// Zancle: registered as a waiter, poll for a token released to the waiters before blocking.
 		// Reads the count on each poll, and only tries the semaphore (a syscall on some platforms)
 		// when the count went up, and every 64 polls (a `signal` that raised it may not have posted yet).
-		for (ssize_t seen = oldCount - 1, polls = 0; keepPolling(); ++polls)
+		ssize_t seen = oldCount - 1;
+		for (std::size_t polls = 0; keepPolling(); ++polls) // Unsigned: may wrap around on 32-bit platforms
 		{
 			const ssize_t count = m_count.load(std::memory_order_relaxed);
 			if ((count > seen || polls % 64 == 0) && m_sema.try_wait())

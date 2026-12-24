@@ -18,8 +18,8 @@
 // Results never depend on the number of workers or on which thread ran what, as long as each chunk writes only its own
 // items: reduce them in a fixed order after the call.
 //
-// Zancle's own sources are built optimised, without its asserts, in every configuration (its README); this header keeps
-// it out of its users' includes (vr_jobs.cpp has the pool).
+// Zancle's own sources are built optimised, without its asserts, except in Debug (QVR_ZANCLE_DEBUG; its README); this
+// header keeps it out of its users' includes (vr_jobs.cpp has the pool).
 
 #include "Zancle/Base/Exchange.hpp"
 #include "Zancle/Base/IntTypes.hpp"

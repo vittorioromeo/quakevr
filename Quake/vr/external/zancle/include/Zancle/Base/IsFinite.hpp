@@ -35,8 +35,7 @@
 ///          the release presets use), the compiler assumes that no
 ///          infinities or NaN values exist and folds `ZA_ISFINITE(x)`
 ///          to `true`. Guard such checks with `#if !__FINITE_MATH_ONLY__`.
-///          A bit-pattern test via `ZA_BIT_CAST` works in every build only if
-///          the bits first pass through a `volatile`, as in `ToChars.hpp`:
-///          Clang folds it too.
+///          `ZA_ISFINITE_BITS` (`IsFiniteBits.hpp`) works in every build; a plain
+///          bit-pattern test via `ZA_BIT_CAST` does not, as Clang folds it too.
 ///
 ////////////////////////////////////////////////////////////

@@ -115,7 +115,8 @@ template <typename R>
         else if constexpr (ZA_IS_SAME(T, double))                                                                               \
             return ZA_MATH_##NAME(arg0, arg1);                                                                                  \
         else if constexpr (ZA_IS_SAME(T, long double) && ZA_PRIV_MATH_LONG_DOUBLE_VIA_DOUBLE)                                   \
-            return ::za::priv::mathResultAsLongDouble(ZA_MATH_##NAME(static_cast<double>(arg0), static_cast<double>(arg1)));          \
+            return ::za::priv::mathResultAsLongDouble(                                                                          \
+                ZA_MATH_##NAME(static_cast<double>(arg0), static_cast<double>(arg1)));                                          \
         else if constexpr (ZA_IS_SAME(T, long double))                                                                          \
             return ZA_MATH_##NAME##L(arg0, arg1);                                                                               \
         else                                                                                                                    \
