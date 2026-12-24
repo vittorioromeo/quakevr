@@ -859,7 +859,7 @@ int serverHand(int num)
     return it == heldProps.end() ? -1 : it->second.hand;
 }
 
-bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit)
+bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit, glm::mat3* turn)
 {
     const auto it = heldProps.find(NUM_FOR_EDICT(ent));
     if (it == heldProps.end() || it->second.model != modelOf(ent))
@@ -869,11 +869,27 @@ bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, gl
     const Held& h = it->second;
     if (h.pouch || !freeGrip(h.prop))
         return false;
-    const bool left  = hand == h.hand ? h.left : !h.left;
-    const auto frame = handFrameOf(player, hand, left);
-    shift            = current.pos - surfacePlace(h.prop, frame, current);
+    const bool left   = hand == h.hand ? h.left : !h.left;
+    const auto frame  = handFrameOf(player, hand, left);
+    const bool handle = settingsOf(h.prop.slot, left).mode == Mode::Handle;
+    Place      p{surfacePlace(h.prop, frame, current), current.rot};
+    bool       laid = false;
+    if (turn)
+    {
+        // Laid on it as it takes it, as the first hand's thing is on its palm: the hand goes to the thing here.
+        laid  = gripfit::seat(hand,
+                              NUM_FOR_EDICT(player),
+                              frame.palmNormal,
+                              h.prop.vertices,
+                              handle ? 3.f : 4.5f,
+                              za::max(vr_grip_seat_turn.value, 0.f),
+                              p.rot,
+                              p.pos);
+        *turn = current.rot * glm::transpose(p.rot);
+    }
     if (fitLimit)
-        *fitLimit = settingsOf(h.prop.slot, left).mode == Mode::Handle ? 0.f : 0.01f * units::metresToUnits();
+        *fitLimit = laid || handle ? 0.f : 0.01f * units::metresToUnits();
+    shift = current.pos - (turn ? *turn * p.pos : p.pos);
     return true;
 }
 

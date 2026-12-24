@@ -32,6 +32,7 @@
 #include "cvars/vr_cvars_flat.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
+#include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_grip.hpp"
@@ -110,6 +111,7 @@ struct LetGo
 {
     glm::vec3 grip[2]{glm::vec3{0.f}, glm::vec3{0.f}};
     bool      valid[2]{false, false};
+    float     moved{0.f}; // how far the thing then went, onto the other hand (world units)
 };
 ankerl::unordered_dense::map<int, LetGo> letGo;
 
@@ -196,7 +198,13 @@ static Frame foldedHand(edict_t* player, int hand)
 
 // Use the same hand for the reach check and the grip record. Start at the drawn hand's
 // keep-out point (a controller may already be inside the prop), then close any gap.
-static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at, glm::vec3& out, float* fitLimit = nullptr)
+static bool secondGrip(edict_t*     ent,
+                       edict_t*     player,
+                       int          hand,
+                       const Frame& at,
+                       glm::vec3&   out,
+                       float*       fitLimit = nullptr,
+                       glm::quat*   wrist    = nullptr)
 {
     const heldpose::Hand* r = heldpose::slotHand(player, hand);
     out                     = r && r->outOfEnt == NUM_FOR_EDICT(ent) ? r->outOf : glm::vec3{0.f};
@@ -205,17 +213,34 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
                               glm::mat3_cast(inv * fromAngles(ent->v.angles, brushModel(ent)))};
     glm::vec3         shift;
     float             limit = -1.f;
-    if (!grip::palmShift(ent, player, hand, current, shift, fitLimit ? &limit : nullptr))
+    glm::mat3         turn{1.f};
+    if (!grip::palmShift(ent, player, hand, current, shift, fitLimit ? &limit : nullptr, wrist ? &turn : nullptr))
         return true;
     const float cm    = 0.01f * units::metresToUnits();
     const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
     const float fit   = za::fmax(vr_hand_fit_palm.value, 0.f) * cm;
     const float need  = glm::length(shift);
-    if (need > drift + fit)
-        return false;
+    // (laid on it as it takes it: as much further as that may move it)
+    const float most = drift + fit + za::fmax(vr_grip_seat_reach.value, 0.f) * cm;
+    if (wrist && vr_debug_carry.value)
+    {
+        Con_Printf("carry2h: %s hand laid on it: %.1f cm away (%.1f allowed), %.1f cm held out before, turned %.0f degrees\n",
+                   hand ? "main" : "off",
+                   need / cm,
+                   most / cm,
+                   glm::length(out) / cm,
+                   glm::degrees(glm::angle(glm::normalize(glm::quat_cast(turn)))));
+    }
+    if (need > most)
+    {
+        // (laid on it, too far: only onto its surface, as `reaches` found it)
+        return wrist && secondGrip(ent, player, hand, at, out, fitLimit);
+    }
 
     if (fitLimit)
         *fitLimit = limit;
+    if (wrist)
+        *wrist = glm::normalize(glm::quat_cast(turn));
     out += at.rot * shift;
     return true;
 }
@@ -295,6 +320,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         // (vr_hand_collide_props_keep_out; a listen server's own player, or another as his client drew it last:
         // vr_heldpose.hpp): it takes it there, not where the real hand is in it, and holds it from there (Hold::reach).
         glm::vec3 reach[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+        glm::quat wrist[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
         float     fitLimit = -1.f;
         if (grab)
         {
@@ -304,7 +330,7 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
                 if (h == first)
                     continue;
                 glm::vec3 out;
-                (void)secondGrip(ent, player, h, hands[h], out, &fitLimit);
+                (void)secondGrip(ent, player, h, hands[h], out, &fitLimit, &wrist[h]);
                 if (out == glm::vec3{0.f})
                 {
                     continue;
@@ -328,6 +354,8 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         }
         hold.reach[0] = reach[0];
         hold.reach[1] = reach[1];
+        hold.wrist[0] = wrist[0];
+        hold.wrist[1] = wrist[1];
         active.watch  = {};
         letGo.erase(num); // (in both hands again)
         return origin;
@@ -967,7 +995,8 @@ bool reaches(edict_t* ent, edict_t* player, int hand)
                    reach / units::metresToUnits() * 100.f);
     }
     glm::vec3 out;
-    return off <= reach && secondGrip(ent, player, hand, foldedHand(player, hand), out);
+    // (the hand still where it let go of it: the thing went from it, not the hand)
+    return off <= reach + it->second.moved && secondGrip(ent, player, hand, foldedHand(player, hand), out);
 }
 
 int detached(edict_t* ent, edict_t* player)
@@ -1071,14 +1100,18 @@ void keep(edict_t* ent, edict_t* player, int hand)
         const auto      angles = fieldVec(player, progs::handFields(hand).rot);
         const glm::mat3 axes   = held::axesFromAngles(&angles[0], true);
         const auto      object = held::axesFromAngles(ent->v.angles, brushModel(ent));
-        const auto      rot    = glm::transpose(axes) * object;
-        grip::Place     p{-(rot * it->second.pose.grip[hand]), rot};
-        glm::vec3       to = fieldVec(player, pos) - object * it->second.pose.grip[hand];
-        if (grip::handOff(num, player, hand, p, glm::mat3_cast(it->second.pose.inHand[hand])))
+        // (as it lies on the drawn wrist, which goes back to its controller's turn: the thing with it)
+        const auto  wrist = glm::mat3_cast(glm::inverse(it->second.pose.wrist[hand]));
+        const auto  rot   = wrist * glm::transpose(axes) * object;
+        grip::Place p{-(rot * it->second.pose.grip[hand]), rot};
+        glm::vec3   to    = fieldVec(player, pos) + axes * p.pos;
+        const bool  refit = grip::handOff(num, player, hand, p, wrist * glm::mat3_cast(it->second.pose.inHand[hand]));
+        if (refit || it->second.pose.wrist[hand].w < 0.99999f)
         {
             held::anglesFromAxes(axes * p.rot, ent->v.angles, brushModel(ent));
             to = fieldVec(player, pos) + axes * p.pos;
         }
+        g.moved = glm::distance(to, geom::vec(ent->v.origin));
         for (int i = 0; i < 3; i++)
         {
             ent->v.origin[i] = to[i];

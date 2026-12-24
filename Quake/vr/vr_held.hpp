@@ -86,6 +86,9 @@ void modelBox(const qmodel_t*  model,
 // (climb::holding). What may grip a weapon's two-handed hotspots, take the carried gun's handle or the flashlight.
 [[nodiscard]] bool handEmpty(int hand);
 
+// The entity vr_debug_carry 2's trace follows while no hand holds anything (vr_gripscan's; 0: none).
+void traceEntity(int num);
+
 // Client side, for the weight (vr_weight.cpp): where the entity `hand` holds (heldEntity) sits in it, as drawn last
 // frame: its origin and axes in the hand's frame (held::axesFromAngles of the hand's angles: forward, left, up), and
 // whether both hands hold it (then `otherHand`: where the other hand holds it, in this hand's frame). The entity, or 0:

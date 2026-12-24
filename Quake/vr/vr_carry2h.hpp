@@ -45,6 +45,9 @@ struct Hold
     // drawn held out of it at its surface while the real hand was in it (vr_hand_collide_props_keep_out), or whose grip
     // the grip fit moved out of it, keeps that reach, so the grip stays at the surface; zero otherwise.
     glm::vec3 reach[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    // Each drawn wrist's turn off its controller's (in the controller's frame) to lie flat on it (gripfit::seat): only
+    // drawn, the object's turn is the controllers'.
+    glm::quat wrist[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
 };
 
 [[nodiscard]] Hold record(const Frame& object, const Frame hands[2]);

@@ -142,8 +142,15 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 // Origin in the hand for a direct grip, on the local surface under the fingers.
 [[nodiscard]] glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& taken);
 // Wrist translation in hand space for a procedural grip. fitLimit on success is the remaining correction
-// allowed against the collision hull, in world units (zero on a handle, already fitted to its drawn surface).
-[[nodiscard]] bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit);
+// allowed against the collision hull, in world units (zero: already fitted to its drawn surface). `turn` (the grab's):
+// the hand may turn too, to lie flat on it (gripfit::seat); its turn, in its own frame.
+[[nodiscard]] bool palmShift(edict_t*     ent,
+                             edict_t*     player,
+                             int          hand,
+                             const Place& current,
+                             glm::vec3&   shift,
+                             float*       fitLimit,
+                             glm::mat3*   turn = nullptr);
 // Hand-off: refresh the hand/frame before serverKeep records its new relative grip.
 bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3& recorded);
 void forget(int num);

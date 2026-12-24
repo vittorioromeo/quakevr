@@ -254,5 +254,6 @@ void qvr::grip::scanPlace_f()
     VectorCopy(vec3_origin, e->v.avelocity);
     progs::setFieldVec(e, progs::fields().vr_spin, glm::vec3{0.f});
     SV_LinkEdict(e, false);
+    held::traceEntity(s.num);
     Con_Printf("gripscan: %d %s at the %s hand\n", s.num, PR_GetString(e->v.model), hand ? "main" : "off");
 }
