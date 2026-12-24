@@ -297,3 +297,13 @@ crossbow knight 1 (`VR_AM_Stand`). Rows: Tunables > Combat > Armed Grunts > AI B
 attacks, is not idle over 2 s, half its strokes hit; 45 of 112 failed before. `291` standground: with a shotgun a grunt keeps 255
 units, a death knight 181, an ogre 173, and each backs off from you inside its least; a grenade launcher's holder stays out
 of its blast; the axe is drawn at 84 (grunt) to 105 (ogre).
+With you 15 units to and fro across that distance, then across the one it takes the gun again at (150 to 188), each kind swaps
+once at each.
+
+**Range test (48) with the ogre** (`vr_agrunt_test_kind 6`; branch agent/ogreburst, 2026-12-24). Its cases after the rocket
+launcher began wrong, at any `vr_agrunt_stand_ogre`: a crater's or its rubble's brush filled the player's start, the engine's
+unstick put him back where the case before had left him (8 to 430 units from the ogre, not 236), and a rocket still flying could
+knock the next gun out of the ogre's hands (the likely cause: not traced), so it ran past him to fetch it. The test now turns `vr_geomod` off, clears the shots
+and fails a case whose start is not free. The ogre keeps 182 to 188 units with the burst rifle. A player walking into an ogre (its least
+distance is 100, a grunt's 128) does reach it; his axe staggers it, and it can't shove staggered. That case asks for a shove only when the
+ogre stood by him unstaggered for over 1 s.

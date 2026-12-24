@@ -419,6 +419,7 @@ Quake/game/vr_humscheme_test.cpp|hs TestFixture Only the server humscheme test.c
 Quake/game/vr_ogresaw_test.cpp|st TestFixture Only the server ogresaw test.cpp|st test owns this fixture during its run.
 Quake/game/vr_infectdog_test.cpp|idg TestFixture Only the server infectdog test.cpp|idg test owns this fixture during its run.
 Quake/game/vr_ogrereach_test.cpp|run TestFixture Only the server ogrereach test.cpp|run test owns this fixture during its run.
+Quake/game/vr_armedgrunt_range_test.cpp|rangeRun TestFixture Only the server range test owns this fixture during its run.
 Quake/game/vr_magmom_test.cpp|mt TestFixture Only the server magmom test.cpp|mt test owns this fixture during its run.
 Quake/game/vr_momentum_test.cpp|mt TestFixture Only the server momentum test.cpp|mt test owns this fixture during its run.
 Quake/game/vr_mpgame_test.cpp|run TestFixture Only the server mpgame test.cpp|run test owns this fixture during its run.

@@ -4,6 +4,9 @@
 #include "game_rt.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
+#include "console.h"
+#include "../vr/cvars/vr_cvars_misc_g.hpp"
+#include <stdio.h>
 #include "decls/vr_armedgrunt_play.h"
 #include "gview/vr_armedgrunt_range_test.h"
 #include "game_fields.h"
@@ -75,6 +78,19 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
+} // namespace
+
+namespace
+{
+// Test 48's own state.
+struct TestFixture
+{
+	float geomod; // vr_geomod as it was
+	float idle; // s you were within 64 of it with nothing keeping it from its shove (not staggered)
+	char say[160];
+} rangeRun;
+// ... and at most this long: its shove takes you standing by it vr_enemy_shove_delay (0.5 s), then a step's frames
+constexpr float kIdleMost = 1.0f;
 } // namespace
 
 namespace qc
@@ -682,6 +698,8 @@ void VR_AGRG_Frame ()
 		G->vr_agrg_keepw2 = E (p)->weapon2;
 		// vr_agrg_keepgrip = cvar_hget(cvarh_vr_weapon_grip_mode);
 		G->vr_agrg_keepgrip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+		rangeRun.geomod = qvr::vr_geomod.value;
+		Cvar_SetValueQuick (&qvr::vr_geomod, 0.0f); // (its rockets' craters and rubble by you filled your start)
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// vr_agrg_w = (one >= 1 && one <= VR_AGRG_N) ? one - 1 : 0;
@@ -711,8 +729,19 @@ void VR_AGRG_Frame ()
 	{
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
+		qc::VR_AGT_ClearShots (); // (a rocket of the case before still flying could strike this one's gun out of its hands)
 		// setorigin(p, vr_agrg_start);
 		bi::setorigin (Ent (p), G->vr_agrg_start);
+		// (in something solid there, the engine puts you back where the case before left you: beside its ogre)
+		bi::tracebox (G->vr_agrg_start, E (p)->mins, E (p)->maxs, G->vr_agrg_start, 0.0f, Ent (p));
+		if (G->trace_startsolid != 0.0f)
+		{
+			static_cast<void> (snprintf (rangeRun.say,
+			                             sizeof rangeRun.say,
+			                             "range: your start is free (a %s is in it)",
+			                             G->trace_ent->classname.c_str ()));
+			qc::VR_AGT_Check (Str (PR_SetEngineString (rangeRun.say)), 0.0f);
+		}
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// p.angles_y = vr_agrg_yaw0;
@@ -751,6 +780,7 @@ void VR_AGRG_Frame ()
 		G->vr_agrg_backs0 = G->vr_ag_range_backs;
 		// vr_agrg_shoves0 = vr_ag_close_shoves;
 		G->vr_agrg_shoves0 = G->vr_ag_close_shoves;
+		rangeRun.idle = 0.0f;
 		// vr_agrg_saw_d = 0;
 		G->vr_agrg_saw_d = 0.0f;
 		// vr_agrg_saw_hit = 0;
@@ -884,6 +914,7 @@ void VR_AGRG_Frame ()
 		{
 			// vr_agrg_inside = vr_agrg_inside + frametime;
 			G->vr_agrg_inside = G->vr_agrg_inside + G->frametime;
+			rangeRun.idle += G->time >= E (g_)->pain_finished ? G->frametime : 0.0f;
 		}
 		// if(vlen(g.origin - vr_agrg_lastpos) > 0.2)
 		t0 = qbi::vlen (E (g_)->origin - G->vr_agrg_lastpos) > 0.200000003f;
@@ -1030,8 +1061,12 @@ void VR_AGRG_Frame ()
 			// s = strcat(s, sprintf(" %g shoves:", shoves));
 			bi::sprintf (qstr::g_shoves, shoves);
 			s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
+			static_cast<void> (snprintf (rangeRun.say, sizeof rangeRun.say, " by you unstaggered %.2f s:", rangeRun.idle));
+			s = bi::strcat (Str (s), Str (PR_SetEngineString (rangeRun.say))).id ();
 			// VR_AGT_Check(s, (vr_agrg_inside == 0 || shoves > 0) &&
-			t1 = shoves > 0.0f;
+			// (you walk into one that stands its ground, an ogre, before it has backed off; your axe staggers it, and it
+			// can't shove then: it must have shoved only when it was free to for that long)
+			t1 = shoves > 0.0f || rangeRun.idle <= kIdleMost;
 			t0 = (G->vr_agrg_inside == 0.0f) || t1;
 			if (QI (t0))
 			{
@@ -1071,6 +1106,7 @@ void VR_AGRG_Frame ()
 			Ent (p).set (&qfields::weapon, G->vr_agrg_keepw);
 			// p.weapon2 = vr_agrg_keepw2;
 			Ent (p).set (&qfields::weapon2, G->vr_agrg_keepw2);
+			Cvar_SetValueQuick (&qvr::vr_geomod, rangeRun.geomod);
 			// cvar_set("vr_weapon_grip_mode", ftos(vr_agrg_keepgrip));
 			bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_agrg_keepgrip).bits ())));
 			// cvar_set("vr_agrunt_test", "0");
