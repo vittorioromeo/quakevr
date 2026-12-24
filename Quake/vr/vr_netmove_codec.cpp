@@ -309,9 +309,10 @@ static_assert(valueCount <= maxValues, "a move's values outgrew netmove::maxValu
 
 struct Quantizer
 {
-    Quant& q;
-    int    i{0};
-    void   real(float& x, float scale)
+    Quant&       q;
+    const Quant* previous;
+    int          i{0};
+    void         real(float& x, float scale)
     {
         q.v[i++] = toQuant(x, scale);
     }
@@ -345,7 +346,12 @@ struct Quantizer
     {
         for (int k = 0; k < 3; k++)
         {
-            q.v[i++] = place == Placement::Drawn ? toQuant(a[k] - ref[k], scale) : 0;
+            // Tiny relative rotations of worn and holstered models change several
+            // delta groups every tick while walking. Hold at most four quanta
+            // (0.36 degrees) against the last transmitted value, never cumulatively.
+            const auto turn = place == Placement::Drawn ? toQuant(a[k] - ref[k], scale) : 0;
+            const auto last = previous ? previous->v[i] : turn;
+            q.v[i++]        = place == Placement::Drawn && turn >= last - 4 && turn <= last + 4 ? last : turn;
         }
     }
     template <class T>
@@ -484,9 +490,9 @@ int numValues()
     return valueCount;
 }
 
-void quantize(const WireMove& m, Quant& q)
+void quantize(const WireMove& m, Quant& q, const Quant* previous)
 {
-    Quantizer v{q};
+    Quantizer v{q, previous};
     visitMove(const_cast<WireMove&>(m), v); // (the quantizer only reads)
 }
 

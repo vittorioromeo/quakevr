@@ -54,7 +54,7 @@ struct Quant
     za::I32 v[maxValues]{};
 };
 [[nodiscard]] int numValues();
-void              quantize(const WireMove& m, Quant& q);
+void              quantize(const WireMove& m, Quant& q, const Quant* previous = nullptr);
 void              dequantize(const Quant& q, WireMove& m);
 // `q` as a delta from `base` (the bytes after the move's place in the message); readDelta: false when the message ran out.
 void               writeDelta(sizebuf_t* buf, const Quant& base, const Quant& q);

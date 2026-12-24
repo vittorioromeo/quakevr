@@ -117,8 +117,9 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
     MoveScratch&  moveScratch = owner.scratch;
     const za::U32 seq         = c.nextSeq++;
     c.first                   = c.first != 0 ? c.first : seq;
-    const int at              = static_cast<int>(seq % ring);
-    quantize(m, c.moves[at]);
+    const int    at           = static_cast<int>(seq % ring);
+    const Quant* previous     = seq > 1 && c.seqs[(seq - 1) % ring] == seq - 1 ? &c.moves[(seq - 1) % ring] : nullptr;
+    quantize(m, c.moves[at], previous);
     c.seqs[at]         = seq;
     c.sentAt[at]       = Sys_DoubleTime();
     const za::U32 base = c.acked;
