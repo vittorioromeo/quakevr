@@ -17,7 +17,10 @@ struct qgv_vr_ogrepress_test
 	int _62[7];
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
-	int _71[1710];
+	glm::vec3 trace_endpos; // 71
+	int _74[1524];
+	float cvarh_vr_agrunt_debug; // 1598
+	int _1599[182];
 	float cvarh_vr_agrunt_test_kind; // 1781
 	int _1782[3469];
 	float vr_parry_welltimed; // 5251

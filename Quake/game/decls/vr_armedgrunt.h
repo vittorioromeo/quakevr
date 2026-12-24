@@ -36,6 +36,9 @@ float VR_AG_SpareClips (float, game::Ent);
 float VR_AG_ReloadTime (game::Ent);
 float VR_AG_SpawnReserve (float, game::Ent);
 float VR_AG_MinRange (float);
+float VR_AG_FireMin (game::Ent, float);
+bool VR_AG_Rushing (game::Ent);
+float VR_AGR_BladeFrom (game::Ent); // (vr_armedrepl.cpp)
 float VR_AG_Chance (float, float);
 float VR_AG_HasRanges (float);
 float VR_AG_RangeOf (float);

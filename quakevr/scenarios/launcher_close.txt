@@ -1,0 +1,7 @@
+# launcher_close: an armed grunt with a rocket launcher, you too near for it (ogrepress; docs/vr-port/ROUND29.md)
+title An armed grunt with a rocket launcher, three metres from you
+map vrtesthall
+start 0 -288 25 90
+god
+spawnarmed monster_vr_grunt 10 0 110 0
+hint It cannot fire a rocket so close without hurting itself. Keep about this distance: within a few seconds it loses its patience, runs at you and shoves you or strikes you with the gun. Step well back and it shoots again.
