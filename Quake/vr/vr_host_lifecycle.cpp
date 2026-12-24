@@ -20,6 +20,7 @@
 #include "vr_jobs.hpp"
 #include "vr_ragtool.hpp"
 #include "vr_arenadirector.hpp"
+#include "vr_loadouts.hpp"
 #include "vr_arenawaves.hpp"
 #include "vr_armourdata.hpp"
 #include "vr_restocktest.hpp"
@@ -172,6 +173,8 @@ extern "C" void VR_ServerInit()
 
     ragtool::init();
     arenadirector::registerCommands();
+    loadouts::registerCommands();
+    loadouts::registerServerCommands();
     armourdata::init();
     restocktest::init();
     meleeaudit::init();

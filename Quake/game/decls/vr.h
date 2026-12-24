@@ -2197,6 +2197,8 @@ void VR_RigSeq_Event (game::Str, game::Str, float);
 void VR_AM_AfterLoad ();
 void VR_AM_Row (float);
 float VR_AM_Resolve (float);
+float VR_AM_Stand (float);
+float VR_AM_Rush (float);
 float VR_AM_PoseKind (float);
 float VR_AM_KnightBody (float);
 game::Str VR_AM_RowHead (float);
@@ -2395,6 +2397,8 @@ float VR_AKN_GunCount ();
 void VR_AKN_Pick (float, glm::vec3);
 float VR_AKN_IsKnight (float);
 void VR_AGR_Pick (float, glm::vec3);
+bool VR_AGR_RollRules (game::Ent self, float kind); // self's weapons by the loadout rules, or rolled once a player is in
+void VR_AGR_PrecacheRules (float kind); // every weapon kind's loadout rules can give
 void VR_AGR_MarkNative (game::Ent);
 float VR_AGR_Replace (float);
 float VR_AKN_Replace ();

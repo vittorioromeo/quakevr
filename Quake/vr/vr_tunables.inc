@@ -1267,6 +1267,14 @@ QVR_TUNABLE(vr_agrunt_melee_dmg_gunbutt, "18") // ... a gun's butt
 QVR_TUNABLE(vr_agrunt_melee_dmg_bayonet, "24") // ... a bayonet's thrust (agbayonet: a gun with a bayonet on it, up close)
 QVR_TUNABLE(vr_agrunt_aim_exposed_hold, "0.5") // seconds it keeps aiming at the part it picked while that part stays reachable (then the best reachable one again: the chest first)
 QVR_TUNABLE(vr_agrunt_range_scale, "1") // armed humanoids' fighting distances (vr_agrunt_range) times this
+QVR_TUNABLE(vr_agrunt_stand_grunt, "1") // stand your ground: an armed grunt with a gun keeps its fighting distances divided by this (its least, its best, its back-off; never inside its own blast), and goes for you up close from a little further (vr_agrunt_stand_rush); 1: as before
+QVR_TUNABLE(vr_agrunt_stand_enforcer, "1") // ... an armed enforcer
+QVR_TUNABLE(vr_agrunt_stand_knight, "1.25") // ... an armed knight
+QVR_TUNABLE(vr_agrunt_stand_dknight, "1.5") // ... an armed death knight
+QVR_TUNABLE(vr_agrunt_stand_dguard, "1.25") // ... an armed death guard
+QVR_TUNABLE(vr_agrunt_stand_dcrossbow, "1") // ... an armed crossbow knight
+QVR_TUNABLE(vr_agrunt_stand_ogre, "2") // ... an armed ogre
+QVR_TUNABLE(vr_agrunt_stand_rush, "0.25") // how much further it goes for you up close (its blade drawn for its gun, its step in to a shove) per 1 of its stand your ground above 1: 0.25, an ogre's 2 a quarter further; 0: never
 QVR_TUNABLE(vr_agrunt_range_walkfire, "50") // units/s: with vr_agrunt_range, an armed humanoid walks while it fires (on, back or round you, by its fighting distance); 0: it stands to fire, as before
 QVR_TUNABLE(vr_agrunt_friendly_care, "1") // 0..1: how careful an armed humanoid is not to shoot or strike its friends: the chance it holds fire (and sidesteps) when a monster not its enemy is in its line of fire (0: never, the old way)
 QVR_TUNABLE(vr_ogre_friendly_care, "1") // 0..1: how careful an ogre is not to lob or fire into a friend: the chance it holds and sidesteps with one on its shot's way (0: never, the old way; vr_ogre_friends.qc)

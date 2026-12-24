@@ -676,6 +676,11 @@ void armedGripsDragMode()
         row(opt::vr_agdknight_cast_cooldown),
         row(opt::vr_agknight_ranged_pickup),
         header("Weapon Variety (on top)"),
+        command("Loadout Rules (Flat Screen)", "vr_loadoutstudio")
+            .help("vr_loadoutstudio: a window over play (flat screen) with the rules for what a map's armed grunts, knights, "
+                  "ogres and the rest may hold instead of their usual weapon: a chance, more with difficulty, and when "
+                  "(a weapon you are eligible for or have, the map, the skill). It shows what they come to on each skill. "
+                  "Written to data/loadouts.txt by its Save. Escape or its X closes it."),
         chance("Common: Shotgun, Nail Pistol",
                vr_agrunt_repl_common,
                "The chance one holds a shotgun or a nail pistol instead of its own gun (vr_agrunt_repl_common)."),

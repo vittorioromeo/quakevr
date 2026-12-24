@@ -286,7 +286,7 @@ float blastCarveKeptForTests = -1.0f;
 
 static bool VR_AG_WantsWholeFloor (float t)
 {
-	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f;
+	return t == 1.0f || t == 12.0f || t == 47.0f || t == 248.0f || t == 291.0f;
 }
 
 void VR_AG_BlastCarveTestsBegin (float t)
@@ -5330,6 +5330,18 @@ void VR_AGTest_Frame ()
 		qc::VR_AGOS_Frame ();
 		return;
 	}
+	// else if(t == 290) { VR_AGMeet_Frame(); } // else if(t == 290) { VR_AGMeet_Frame(); } // (meleemeet: every armed kind's melee attacks begin and land with the boxes met: vr_ogrereach_test.cpp)
+	if (t == 290.0f)
+	{
+		qc::VR_AGMeet_Frame ();
+		return;
+	}
+	// else if(t == 291) { VR_AGStand_Frame(); } // (standground: each kind's kept distance and rush by its stand your ground: vr_ogrereach_test.cpp)
+	if (t == 291.0f)
+	{
+		qc::VR_AGStand_Frame ();
+		return;
+	}
 	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)
 	if (t == 282.0f)
 	{
@@ -5340,6 +5352,12 @@ void VR_AGTest_Frame ()
 	if (t == 271.0f)
 	{
 		qc::VR_AGDG_Frame ();
+		return;
+	}
+	// else if(t == 295) { VR_AGLO_Frame(); } // (loadoutrules: vr_loadouts_test.cpp)
+	if (t == 295.0f)
+	{
+		qc::VR_AGLO_Frame ();
 		return;
 	}
 	// else if(t == 277) { VR_AGAA_Frame(); } // (altammo: the chance's scaling, each gun spawned with its alternative ammo fires it and drops it loaded, a picked up lava nailgun fired: vr_armedgrunt_altammo_test.cpp)

@@ -290,7 +290,7 @@ game-first-player Quake/game/vr_arena_coop.cpp 1  # where VR_ARENA_PlayerTurn's 
 game-first-player Quake/game/vr_arena_perks.cpp 1  # the arena in co-op: agent/review1222w4-F (no perk cards there)
 game-first-player Quake/game/vr_arena_supply.cpp 1  # the arena in co-op: agent/review1222w4-F
 game-first-player Quake/game/vr_armedgrunt_pose.cpp 2  # the Rig Studio's live preview: god and notarget for the one who poses
-game-first-player Quake/game/vr_armedrepl.cpp 4  # is a player in yet
+game-first-player Quake/game/vr_armedrepl.cpp 5  # is a player in yet
 game-first-player Quake/game/vr_attrs.cpp 1  # a console tool: the monster nearest to player 1
 game-first-player Quake/game/vr_crates.cpp 1  # is a player in (who broke it or the party decides what is inside)
 game-first-player Quake/game/vr_deadanim.cpp 1  # a test aid behind a cvar
@@ -353,6 +353,7 @@ game-test-check Quake/game/vr_holdpoint_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_humscheme_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_ogresaw_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_infectdog_test.cpp 1  # the test's own
+game-test-check Quake/game/vr_loadouts_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_magmom_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_mg_world_test.cpp 1  # the test's own
 game-test-check Quake/game/vr_momentum_test.cpp 1  # the test's own

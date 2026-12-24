@@ -2252,7 +2252,8 @@ QVR_TOGGLE(vr_agdknight,
 QVR_TOGGLE(vr_agogre,
            "Armed Ogres",
            "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
-           "the other: it parries, can be disarmed, tugged and grabbed like the armed humanoids, takes up any weapon "
+           "the other, a few a drill or another gun (Loadout Rules): it parries, can be disarmed, tugged and grabbed "
+           "like the armed humanoids, takes up any weapon "
            "lying about in its free hand, and drops what it holds when it dies. Off: the game's own ogres. Takes "
            "effect at the next map load (vr_agogre).")
 QVR_SLIDER(
@@ -2288,13 +2289,13 @@ QVR_SLIDER(vr_agrunt_repl_seed,
            1.f,
            "%.0f",
            noExt,
-           "With Gameplay > New Each Time off, each humanoid's loadout is the same every time you play a map (its spawn "
-           "point and the map pick it); another number deals every map's out anew (vr_agrunt_repl_seed).")
+           "0: each new game deals the armed humanoids' weapons out anew (Gameplay > New Each Time). Any other number: the "
+           "same ones for that number in every game (vr_agrunt_repl_seed).")
 QVR_TOGGLE(vr_fresh_map_seeds,
            "New Each Time",
-           "Each time you start a map (a new game, the next level, a restart), its crates and barrels, the rocks and bricks "
-           "on the floor, and the armed enemies' weapons and armour come out differently. Off: the same every time you play "
-           "it. A loaded save is always just as it was saved. Next map (vr_fresh_map_seeds; vr_map_seed_info).")
+           "Each new game, the maps' crates and barrels, the rocks and bricks on the floor, and the armed enemies' weapons "
+           "and armour come out differently; within it a map stays as it is, restarted or loaded again. Off: the same in "
+           "every game. Next map (vr_fresh_map_seeds; vr_map_seed_info).")
 QVR_TOGGLE(vr_agrunt_repl_id,
            "Quake's Campaigns",
            "Quake, Dimension of the Past, Dimension and Dawn of the Machine, and custom maps "
