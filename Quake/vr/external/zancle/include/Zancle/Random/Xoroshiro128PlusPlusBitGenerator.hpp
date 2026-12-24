@@ -86,16 +86,10 @@ private:
     ////////////////////////////////////////////////////////////
     [[gnu::always_inline]] inline constexpr void seedInternal(SeedType seedValue) noexcept
     {
-        // Use SplitMix64 to generate the initial 128-bit state
+        // Never all zeros, which is invalid for xoroshiro128++: SplitMix64 maps
+        // distinct counter values, like these two, to distinct outputs
         m_state[0] = splitmix64(seedValue);
         m_state[1] = splitmix64(seedValue);
-
-        // Ensure the initial state is not all zeros, which is invalid for xoroshiro128++
-        if (m_state[0] == 0ULL && m_state[1] == 0ULL)
-        {
-            m_state[0] = DefaultSeed::State0; // Fallback to default non-zero state
-            m_state[1] = DefaultSeed::State1;
-        }
     }
 
 

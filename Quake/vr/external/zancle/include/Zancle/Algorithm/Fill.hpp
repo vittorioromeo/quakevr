@@ -49,7 +49,7 @@ template <typename ForwardIt, typename T>
                 return;
 
             *first = value; // converts `value` to the element type, as the loop below does
-            ZA_MEMSET(first + 1, static_cast<unsigned char>(*first), static_cast<SizeT>(last - first - 1));
+            ZA_MEMSET(first, static_cast<unsigned char>(*first), static_cast<SizeT>(last - first));
             return;
         }
     }

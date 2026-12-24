@@ -117,7 +117,7 @@ public:
     [[nodiscard]] constexpr explicit InPlaceVector(const SizeT initialSize) : m_size{initialSize}
     {
         checkCapacity(initialSize);
-        priv::VectorUtils::defaultConstructRange(data(), data() + initialSize);
+        priv::VectorUtils::constructRange(data(), data() + initialSize);
     }
 
 
@@ -126,7 +126,7 @@ public:
     [[nodiscard]] constexpr explicit InPlaceVector(const SizeT initialSize, const TItem& value) : m_size{initialSize}
     {
         checkCapacity(initialSize);
-        priv::VectorUtils::copyConstructRange(data(), data() + initialSize, value);
+        priv::VectorUtils::constructRange(data(), data() + initialSize, value);
     }
 
 
@@ -161,7 +161,7 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    // `rhs` may be (part of) an element of `*this`
+    // `rhs` may be (part of) an element of `*this`, but not live in an element's own heap storage
     constexpr InPlaceVector& operator=(const InPlaceVector& rhs)
     {
         if (this == &rhs)
@@ -189,7 +189,7 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    // `rhs` may be (part of) an element of `*this`
+    // `rhs` may be (part of) an element of `*this`, but not live in an element's own heap storage
     constexpr InPlaceVector& operator=(InPlaceVector&& rhs) noexcept
     {
         if (this == &rhs)
@@ -219,14 +219,9 @@ public:
         TItem* const currentDataPtr = data();
 
         if (newSize > oldSize)
-        {
-            for (auto* p = currentDataPtr + oldSize; p != currentDataPtr + newSize; ++p)
-                ZA_PLACEMENT_NEW(p) TItem(args...); // intentionally not forwarding
-        }
-        else if (newSize < oldSize) // Shrinking
-        {
+            priv::VectorUtils::constructRange(currentDataPtr + oldSize, currentDataPtr + newSize, args...);
+        else
             priv::VectorUtils::destroyRange(currentDataPtr + newSize, currentDataPtr + oldSize);
-        }
 
         m_size = newSize;
     }
@@ -497,8 +492,8 @@ private:
 
 
     ////////////////////////////////////////////////////////////
-    // Only called by `emplaceBackRange` when the range does not fit
-    [[noreturn, gnu::always_inline]] constexpr void growAndEmplaceBackRange(const TItem*, SizeT) noexcept
+    // Only called by `insert` and `emplaceBackRange` when the range does not fit
+    [[noreturn, gnu::always_inline]] constexpr void growAndInsert(SizeT, const TItem*, SizeT) noexcept
     {
         priv::inPlaceVectorCapacityExceeded();
     }

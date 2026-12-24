@@ -14,6 +14,7 @@
 #include "Zancle/Base/PlacementNew.hpp"
 
 #include "Zancle/Trait/EnableTrivialRelocation.hpp"
+#include "Zancle/Trait/IsConst.hpp"
 #include "Zancle/Trait/IsCopyAssignable.hpp"
 #include "Zancle/Trait/IsCopyConstructible.hpp"
 #include "Zancle/Trait/IsMoveAssignable.hpp"
@@ -116,6 +117,8 @@ inline constexpr struct FromFunc { } fromFunc;
 template <typename T>
 class [[nodiscard]] Optional
 {
+    static_assert(!ZA_IS_CONST(T), "`Optional<const T>` is not supported, use `Optional<T>` or `const Optional<T>`");
+
 private:
     ////////////////////////////////////////////////////////////
     // Assignment can engage or disengage the optional, so a byte-wise

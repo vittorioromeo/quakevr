@@ -34,7 +34,7 @@ struct SwapFn
     {
         if constexpr (MemberSwappable<T>)
         {
-            // Highest priority: explicit member function exists
+            // Highest priority: `T` has a member function of its own
             a.swap(b);
         }
         else if constexpr (AdlSwappable<T>)
@@ -67,6 +67,9 @@ namespace za
 /// arbitrary objects in code that wants to honor user-provided
 /// `swap` overloads without needing to write the customary
 /// `using std::swap; swap(a, b);` dance.
+///
+/// A member `swap` inherited from a base class is not used, as it would
+/// only swap the base class parts of the two objects.
 ///
 /// It is `noexcept` exactly when the selected operation is (see
 /// `za::isNoThrowSwappable`), so exceptions thrown by a user-provided
