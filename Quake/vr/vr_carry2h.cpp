@@ -211,6 +211,13 @@ static bool secondGrip(edict_t* ent, edict_t* player, int hand, const Frame& at,
     const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * cm;
     const float fit   = za::fmax(vr_hand_fit_palm.value, 0.f) * cm;
     const float need  = glm::length(shift);
+    if (vr_debug_carry.value >= 2.f)
+    {
+        Con_Printf("carry2h: %s hand: its palm %.1f cm from where it would rest on it (%.1f allowed)\n",
+                   hand == 0 ? "off" : "main",
+                   need / cm,
+                   (drift + fit) / cm);
+    }
     if (need > drift + fit)
         return false;
 
@@ -340,6 +347,13 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
                 hold.part      = part;
                 hold.partGrip  = glm::inverse(rot) * (at.pos - pos);
                 hold.partTurn  = glm::normalize(glm::inverse(rot) * at.rot);
+            }
+            if (vr_debug_carry.value && part >= 0)
+            {
+                Con_Printf("carry2h: a jointed limb: the %s hand has its part %d, the other its part %d\n",
+                           first ? "main" : "off",
+                           static_cast<int>(ent->v.frame),
+                           part);
             }
         }
         active.watch = {};

@@ -300,15 +300,15 @@ def case_bendsave():
 def case_bendtwo():
     """Held by its forearm, the other hand takes the upper arm: both keep it, and it bends as the hands come together."""
     t = HELD + 0.6
-    keys = HARD + [(HELD + 0.25, "cmd vr_mock_hand_turn main 0 0 -90"), (t, "cmd vr_mock_hand_to off ragdoll " + UPPER), (t + 0.1, "cmd +graboff")]  # (out of its middle first: a palm on it)
-    keys += [go_rel(t + 0.02, "off", (0, 0, 0)), go_rel(t + 0.08, "off", (0.0, 0.02, 0.0)), go_rel(t + 0.59, "off", (0.0, 0.02, 0.0))]
+    keys = HARD + [(HELD + 0.25, "cmd vr_mock_hand_turn main 180 0 0"), (t, "cmd vr_mock_hand_to off ragdoll " + UPPER), (t + 0.1, "cmd +graboff")]  # (out of its middle first: a palm on it)
+    keys += [go_rel(t + 0.02, "off", (0, 0, 0)), go_rel(t + 0.08, "off", (0.0, 0.0, 0.0))]
     keys += [(t + 0.5, "cmd echo MARK apart"), (t + 0.5, "cmd vr_limb_list"), (t + 0.5, "cmd vr_foegrab_status")]
-    keys += [go_rel(t + 1.2, "off", (0.0, 0.21, 0.0))]  # (the elbow open first: the hands need room)
+    keys += [(t + 0.6, "cmd vr_mock_hand_glide 0.35"), (t + 0.62, "cmd vr_mock_hand_to off by 0 4 3")]  # (units; the elbow open first: the hands need room)
     keys += [(t + 1.6, "cmd echo MARK together"), (t + 1.6, "cmd vr_limb_list")]
     keys += [(t + 1.8, "cmd -grabmain"), (t + 2.2, "cmd echo MARK one"), (t + 2.2, "cmd vr_limb_list")]
     flat = go("bendtwo", ZOMBIE, keys, "vr_gib_destroy 0;vr_carry_two_hands_drift 30;tune vr_carry_two_hands_drift 30", wait=400)  # (the hand leaps to it: no blow)
-    look = {m: bends(s)[:1] for m, s in ((p.split()[0], p) for p in flat.split("MARK ")[1:])}
-    a, b, c = (look.get(k) or [("-", "-", False, 99, {})] for k in ("apart", "together", "one"))
+    looks = bends(flat) + [("-", "-", False, 99, {})] * 3
+    a, b, c = ([l] for l in looks[:3])
     turn = max((abs(a[0][4][n][0] - b[0][4][n][0]) for n in a[0][4] if n in b[0][4]), default=0)
     verdict(a[0][1] == b[0][1] == c[0][1] == "held" and turn > 15 and max(a[0][3], b[0][3]) < 1.5 and "dropped" not in flat and not bad(flat),
             f"a zombie's arm in both hands: {a[0][1]}, {b[0][1]}, then in one {c[0][1]}; the elbow turned {turn:.0f} deg as the hands "

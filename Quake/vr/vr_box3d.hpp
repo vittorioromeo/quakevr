@@ -870,6 +870,8 @@ void limbGrip(edict_t* ent, const glm::vec3& hand);
 void              limbPull(edict_t* ent, int part, const glm::vec3& local, const glm::vec3& to);
 // Part `part`'s place in the entity's own space (units; `scale` the piece's); false: not one, or no such part.
 [[nodiscard]] bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float* scale = nullptr);
+// The middle of the part of it that is the entity, in the world (a bent limb's origin lies beside its flesh). False: not one.
+bool limbFlesh(edict_t* ent, glm::vec3& at);
 // Its pose's serial: the same number, the same pose (0: not one).
 [[nodiscard]] za::U32 limbSerial(int num);
 // Its cut end `end` (its model's space, straight) as it is now.

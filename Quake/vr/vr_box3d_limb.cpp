@@ -842,6 +842,18 @@ void limbPull(edict_t* ent, int part, const glm::vec3& local, const glm::vec3& t
     }
 }
 
+bool limbFlesh(edict_t* ent, glm::vec3& at)
+{
+    const Limb* l = limbOf(NUM_FOR_EDICT(ent));
+    if (!l)
+    {
+        return false;
+    }
+    const LimbPose root = entityPose(ent);
+    at                  = root.rot * (ragdoll::limbMiddle(*l->rig, 1u << l->root) * l->scale) + root.pos;
+    return true;
+}
+
 bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float* scale)
 {
     const Limb* l = limbOf(NUM_FOR_EDICT(ent));
@@ -938,6 +950,13 @@ void limbList_f()
                        bone.joint == ragdoll::Joint::Hinge ? "hinge" : "ball",
                        glm::degrees(bone.joint == ragdoll::Joint::Hinge ? bone.lower : 0.f),
                        glm::degrees(bone.joint == ragdoll::Joint::Hinge ? bone.upper : za::max(bone.cone, bone.coneY)));
+        }
+        if (B3_IS_NON_NULL(l.pull) && b3Body_IsValid(l.pull) && l.pullPart >= 0)
+        {
+            const LimbPose at = bodyPose(l.body[static_cast<za::SizeT>(l.pullPart)]);
+            Con_Printf(" the other hand on its %s, %.1f units off its grip",
+                       l.rig->bones[l.pullPart].name,
+                       glm::distance(at.rot * l.pullAt + at.pos, l.pullTo));
         }
         Con_Printf("\n");
     }
