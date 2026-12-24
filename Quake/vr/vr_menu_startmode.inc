@@ -64,6 +64,11 @@ const char* startFailureWhat()
     return qvr::startmode::failureLine(0);
 }
 
+const char* startFailureDetail()
+{
+    return qvr::startmode::failureLine(2);
+}
+
 const char* startFailureDo()
 {
     return qvr::startmode::failureLine(1);
@@ -98,6 +103,7 @@ za::Vector<Item> pageStartFailure()
     return {
         startLine(startFailureTitle, Item::Lead, 24),
         startLine(startFailureWhat, Item::Sub, 12),
+        startLine(startFailureDetail, Item::Sub, 12),
         startLine(startFailureDo, Item::Sub, 16),
         startButton("Try VR Again", qvr::startmode::tryAgain, 1),
         startButton("Play on Flat Screen", qvr::startmode::playFlat, 2),
