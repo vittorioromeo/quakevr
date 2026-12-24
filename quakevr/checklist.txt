@@ -21,6 +21,21 @@
 
 # Session: Flat-screen
 
+[New: not yet sorted]
+Flat-screen or VR: Stand still, straight on or at an angle, and let an armed ogre run up to you: it attacks as soon as it reaches you and never runs in place. {tags:enemies,weapons,vr,flatscreen} {test:ogre_armed}
+Flat-screen or VR: Armed ogres stand their ground: with a gun they stay clearly nearer than grunts and back off less; death knights a little less so, knights and death guards slightly. {tags:enemies,vr,flatscreen} {test:ogre_armed}
+Flat-screen or VR: With Armed Ogres on, most ogres of a map still hold a chainsaw and a grenade launcher, but a few come with a drill or another gun instead, more of them on higher skills. A new game deals them out differently; loading a save or restarting the map does not. {tags:flatscreen,vr,enemies} {test:ogre_loadouts}
+Flat-screen: Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules opens a window with a tab for each armed enemy. On the Ogre tab, change a rule and watch its sentence and the odds per skill follow; Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
+Flat-screen or VR: An armed ogre's chainsaw or drill stroke that catches you hurts about as much as the original ogre's attack. Parry it or step out of its way and you take little or nothing. {tags:enemies} {test:ogre_armed}
+Flat-screen or VR: An armed ogre's backpack and its flamethrower's fuel tank sit on its back, and have their own fit rows at Combat > Worn Backpacks > Ogres. {tags:enemies} {test:ogre_packs}
+Flat-screen or VR: With Armed Ogres on, fight Arcane Dimensions' special ogres: the hammer ogre swings its hammer, the mace ogre its mace, the cleaver ogre an axe, and you can take each weapon from them. {tags:flatscreen,vr,enemies,mods} {test:ogre_special}
+Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
+VR: Punch the armed ogre's hands and arms with your fists: light and middling punches never take its weapon, a really hard one on the hand often does; so does a hard pull, less often than from a grunt. {tags:enemies,vr,quest} {test:ogre_armed}
+Flat-screen or VR: Kick and shove the armed ogre from the front: often it is only pushed back, now and then it staggers and keeps its feet, seldom it goes down. Hurt or already staggering it goes down more easily. {tags:enemies,flatscreen,vr} {test:ogre_armed}
+Flat-screen or VR: Shove the calm armed ogre from behind: it goes down much more often than from the front, but not every time. {tags:enemies,flatscreen,vr} {test:ogre_armed_calm}
+VR: Sweep a long gun or a plank fast through the armed ogre's shins: about two good sweeps in five put it on its back. {tags:enemies,vr,quest} {test:ogre_armed}
+Flat-screen or VR: Kick and punch the hammer ogre: its hammer is no easier to take than another ogre's saw. {tags:enemies,flatscreen,vr,mods} {test:ogre_special}
+
 [1. Starting the game]
 
 Flat-screen or VR: Set Options > Start Game In to Ask Each Time and start ironwail.exe itself, not a shortcut: a page asks "Where do you want to play?", easy to read on the monitor and in the headset. It counts down to VR until you press a key or move the mouse. {tags:vr,flatscreen,menus} {test:start_game_in}
