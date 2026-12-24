@@ -551,8 +551,8 @@ puts it).
 | 4 | room4a, 4b, 4c | swimming (a SWIMMING button), falling | a passage under water (down, round a corner, up); a hole to the floor below (400: 5 damage) |
 | 5 | room5 | healing, grabbing, force grabbing, collecting | a door that opens only at full health (`trigger_vr_health_gate`) |
 | 6 | room6 | melee | the one crate, small, holding the keycard (`vr_crate` contents `item_key1`, `vr_hpscale` 0.7: 70% of a crate's health); the keycard door, a blue keycard sign (`key01_1`) either side |
-| 7 | room7 | a fist fight, parrying, the enemy's rifle | a grunt from the alcove (`func_vr_spawner`; ANOTHER ENEMY makes one more); three shootable buttons |
-| 8 | room8 | the shotgun, hand reloading, holsters, two hands; weapon settings | ten target boards (`func_vr_target`): more shots than a load |
+| 7 | room7 | a fist fight, the enemy's rifle; grabbing, shoving and parrying (two boards by the way out) | a grunt from the alcove (`func_vr_spawner`; ANOTHER ENEMY makes one more); three shootable buttons |
+| 8 | room8 | the shotgun, hand reloading, holsters and their chains, two hands; weapon settings | ten target boards (`func_vr_target`): more shots than a load |
 | 9 | room9v, room9 | the flashlight (taking it, switching it, flipping it, clipping it to a gun, the head torch) | a dark serpentine with blocks to jump and one (48) to climb |
 | 10 | room10 (a courtyard) | throwing; rockets, the grenade pouch | a button behind bars, pressed by a thrown rock |
 | 11 | room11a, 11b | fire (wall torches, burning crates; you burn too); lava nails | a passage stacked with crates to burn |

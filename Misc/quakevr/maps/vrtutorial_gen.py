@@ -572,14 +572,10 @@ FLAT_TIPS = {
     "t2_punch": "Press " + PUNCH + " (or " + FIRE + ") to punch;" + N + "break the crate.",
     "t2_key": "A keycard! Walk over it" + N + "to keep it.",
     "t2_key_held": "Don't carry it in your hand: " + DROP + N + "lets go; walk over it to keep it.",
-    "t2_parry": "PARRY: hold " + AIMKEY + " to guard (a melee" + N + "weapon in hand): a blocked blow staggers" + N +
-                "it. Strike within 1 s: a counter, 1.75x.",
     "t2_rifle": "ONE USE: an enemy's gun has one load." + N + "Its amber screen counts down; a red X" + N +
                 "and sparks: empty, drop it (" + DROP + ").",
-    "t2_limbs": "Up close, shove it (" + K("vr_flat_key_shove") + ") off" + N + "balance, then strike.",
     "t2_oneuse": "Empty, a one-use gun sparks: drop it" + N + "(" + DROP + "). A chainsaw out of fuel sparks" + N +
                  "too, its cord hanging out.",
-    "t2_magholster": "In a headset a gun can be chained to" + N + "its holster: let go, it comes back.",
     "t1_crouch": "CROUCH: hold " + K("vr_flat_key_crouch") + "." + N + "Running, it slides.",
     "t1_spectator": "Recording a video? The menu's" + N + "Recording settings tune the window.",
     "t3_kick": "KICK: press " + K("vr_flat_key_kick") + ". Look down at a" + N + "fallen enemy and kick: a stomp.",
@@ -644,6 +640,11 @@ FLAT_BANNERS = {
     "LESSON 7: FIGHT": ["LESSON 7: FIGHT", "", "WARNING: AN ENEMY IS COMING!", "Fight it with your fists:",
                         PUNCH + " or " + FIRE + " punches.", "", "Once it is dead, take its rifle",
                         "and shoot the three targets to go on."],
+    "GET PHYSICAL": ["GET PHYSICAL", "", "SHOVE: " + K("vr_flat_key_shove") + " staggers it.",
+                     "KICK: " + K("vr_flat_key_kick") + ".", "Look down at a fallen enemy", "and kick: a stomp.", "",
+                     "Grabbing an enemy by hand", "needs a headset."],
+    "PARRY": ["PARRY", "", "With one melee weapon in hand,", "hold " + AIMKEY + " to guard.",
+              "A blocked blow staggers the enemy.", "", "Strike back within a second:", "a counter, 1.75x the damage."],
     "LESSON 8: WEAPONS": ["LESSON 8: WEAPONS", "", "Take the shotgun from the bench:", "press " + GRAB + " at it.",
                           "Reload with " + K("vr_flat_key_reload") + ".", "Destroy every target to go on."],
     "HOLSTERS: let go of a gun at your hip": ["HOLSTERS: " + K("vr_flat_key_holster_right") + " puts the gun away,",
@@ -716,8 +717,8 @@ def check_flat_wording():
 # tipcut (2026-12-22): the tips that still show: what no board says. The others said it a second time; they stay in the map
 # with the OFF flag (32: a save's entities keep their numbers, vr_tips_test shows them). HEADSET_TIPS: the HEADSET flag
 # (64), nothing new in them for a flat-screen player.
-HEADSET_TIPS = {"t1_menu", "t1_spectator", "t2_wrist", "t2_key", "t2_limbs", "t2_magholster"}
-SHOWN_TIPS = HEADSET_TIPS | {"t1_crouch", "t2_parry", "t2_rifle", "t2_beam", "t3_chainsaw", "t3_kick"}
+HEADSET_TIPS = {"t1_menu", "t1_spectator", "t2_wrist", "t2_key"}
+SHOWN_TIPS = HEADSET_TIPS | {"t1_crouch", "t2_rifle", "t2_beam", "t3_chainsaw", "t3_kick"}
 
 
 def tip(name, message, x, y, z, distance=200, target=None, size=None, flags=0, delay=None, trig=None):
@@ -1657,6 +1658,7 @@ def build_room6():
 
 # ---- Room 7: a fist fight. A warning, a grunt from the alcove, its rifle, three targets to shoot, a button for another.
 R7 = dict(x0=4896, y0=416, x1=5536, y1=928)
+R7_BOARDS = (5060, 5372)               # x: the middles of the south wall west and east of the way out
 R7_PILLAR = (5152, 5280, 736, 768)     # x0, x1, y0, y1: 160 in from the door (the ceiling lamps' row at 800 clear)
 
 
@@ -1689,9 +1691,18 @@ def build_room7():
     button("ANOTHER" + N + "ENEMY", None, 5408, r["y1"], LOW + 52, 90, target="r7_spawn", size=20)
     tip("t2_newenemy", "Out of bullets, or want practice?" + N + "Press for another enemy.", 5408, r["y1"] - 20,
         LOW + 76, 150)
-    # (crouchtut: the counter after it, vr_counter_window 1 s and vr_counter_damage 1.75 as shipped)
-    tip("t2_parry", "PARRY: hold your fist or weapon across" + N + "an enemy's blow: it staggers. Strike" + N +
-        "within a second: a counter, 1.75x.", 5216, 780, LOW + 70, 220)
+    # Either side of the way out, read on the way to it (tutwalls: the author, 2026-12-24, wall texts "near the exit door"
+    # instead of floating tips): parrying (vr_parry, vr_parry_unarmed's crossed forearms; vr_counter_window 1 s,
+    # vr_counter_damage 1.75), and holding enemies (vr_foegrab_ragdoll's limb grabs, the neck snap; vr_bash's open palm).
+    banner(N.join(["PARRY", "", "With a weapon: hold it across", "the enemy's blow.",
+                   "With empty hands: cross your", "forearms in an X.", "The enemy staggers.", "",
+                   "Strike back within a second:", "a counter, 1.75x the damage."]),
+           R7_BOARDS[0], r["y0"] + 4, LOW + 104, 90, "0.45")
+    banner(N.join(["GET PHYSICAL", "", "GRAB: {btn:grip}grip an arm or a leg", "with an empty hand and pull.",
+                   "THROW: both hands on its body,", "lift it, swing and let go.",
+                   "NECK SNAP: both hands on its", "head, twist hard.",
+                   "SHOVE: push it hard with", "an open palm."]),
+           R7_BOARDS[1], r["y0"] + 4, LOW + 104, 90, "0.45")
     # (crouchtut: the one-use guns' amber screen and its red X, oneusescreen)
     tip("t2_rifle", "ONE USE: an enemy's gun has one load." + N + "Its amber screen counts down; a red X" + N +
         "and sparks: empty, let go of it.", 5216, 640, LOW + 40, 500, delay=0, trig="r7_dead")
@@ -1749,7 +1760,10 @@ def build_room8():
                    "your belly, push it into the gun's port.", "Destroy every target to go on."]),
            5216, r["y0"] + 4, LOW + 150, 90, "1")   # (the range's far wall, ahead of the way in; under its vent)
     banner(N.join(["HOLSTERS: let go of a gun at your hip", "or shoulder to put it away; {btn:grip}grip there",
-                   "to draw it again."]), 4928, r["y1"] - 4, LOW + 150, 270, "0.38")
+                   "to draw it again.", "", "CHAIN: hold a gun at its holster and", "click the {btn:click_l}left stick. Let go of it",
+                   "anywhere: it flies back to you."]), 4928, r["y1"] - 4, LOW + 112, 270, "0.38")
+    # (tutwalls: the chain, vr_magholster_button 0: either stick's click; at 150 up it was over the view of whoever
+    # stood at the bench)
     banner(N.join(["TWO HANDS: {btn:grip_l}grip the gun's front with", "your other hand to steady it. Virtual",
                    "stock: hold it to your shoulder."]), 5504, r["y1"] - 4, LOW + 150, 270, "0.38")
     tip("t2_shotgun", "{btn:grip}Grip the shotgun to take it.", 4880, 350, LOW + 70, 160)
@@ -2298,17 +2312,9 @@ def build_crouchtut():
             560, 400, 60, ANYWHERE, flags=4)
         tip("t1_spectator", "Recording a video? Switch on the" + N + "Spectator Camera (bottom left of the" + N +
             "menu); Recording settings tune it.", 1776, 704, 60, 300, flags=4)   # (the settings room)
-        # lesson 7, the fist fight: holding enemies (vr_foegrab, the neck snap), after the disarm's tip
-        tip("t2_limbs", "Grab an arm or a leg and pull it off" + N + "balance. Both hands on its head, twist" + N +
-            "hard: a neck snap.", 5216, 830, LOW + 40, 300, delay=10, trig="r7_spawn", flags=4)
-        # ... and the rifle's spent tell (oneusecues), once it is dead and the rifle's tip has been up a while
+        # lesson 7: the rifle's spent tell (oneusecues), once it is dead and the rifle's tip has been up a while
         tip("t2_oneuse", "Empty, a one-use gun sparks: let it" + N + "go. A chainsaw out of fuel sparks too," + N +
             "its cord hanging out.", 5216, 600, LOW + 40, 500, delay=12, trig="r7_dead", flags=4)
-        # lesson 8, under the HOLSTERS board: the magnetic holsters (vr_magholster_button 0: either stick's click; the
-        # right one's kicks unless a gun is held still at the holster: crouchtut)
-        tip("t2_magholster", "Chain a gun to its holster: hold it" + N + "there, click the {btn:click_l}left stick. Let go" + N +
-            "anywhere: it comes back on its chain.", 4928, 384, LOW + 70, 200)   # (over the bench, under the board:
-        # at 300 it was behind whoever stood at the bench)
         # lesson 9, the dark course: the beam alerts enemies (flashobs: off at each level change)
         tip("t2_beam", "Careful: enemies see your beam and" + N + "come for it. It starts off on each" + N +
             "new level: switch it on when you need it.", 4380, 120, LOW + 40, 600, trig="r9_in", delay=6, flags=4)

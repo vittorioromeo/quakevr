@@ -30,7 +30,7 @@ def texts(tree):
     own = src[src.index("constexpr Tip tips[]"):src.index("constexpr int tipCount")]
     tips += [("built-in:" + n, "".join(re.findall(r'"([^"]*)"', t))) for n, t in
              re.findall(r'\{"(\w+)",((?:\s*"[^"]*")+)', own)]
-    bad = [(n, t) for n, t in ((n, t.split("{flat}")[-1]) for n, t in tips) if HEADSET.search(t) and not t.startswith("In a headset")]
+    bad = [(n, t) for n, t in ((n, t.split("{flat}")[-1]) for n, t in tips) if HEADSET.search(t)]
     for n, t in bad:
         print("  %s: %s" % (n, t))
     print("%s: %d tips, %d with a headset's words on a flat screen" % ("bad" if bad or len(tips) < 50 else "ok", len(tips),

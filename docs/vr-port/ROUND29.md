@@ -389,3 +389,15 @@ ogre stood by him unstaggered for over 1 s.
 - Open: AD's hammer, mace and cleaver ogres no longer throw grenades. All wear id's ogre's look: AD's meshes and MG3's skin
   don't fit the armed model. An ogre felled in the arena drops its saw or drill, from wave 8 on; the arena's own chainsaws
   start at wave 16.
+
+## tutwalls: the tutorial says more on its walls, less in floating tips (branch agent/tutwalls, 2026-12-24)
+
+- Lesson 7 has two boards on the wall either side of the way out, the lesson board's size and height: GET PHYSICAL (grab an
+  arm or a leg, throw, neck snap, shove) and PARRY (a weapon across the blow, crossed forearms with empty hands, the
+  counter). On a flat screen they give its keys: shove, kick and stomp; the parry key with one melee weapon in hand.
+- Lesson 8's HOLSTERS board also says how to chain a gun to its holster, and hangs lower (112 up, was 150): from the bench it
+  was over the view. Its flat-screen text is as before (the chain needs a headset).
+- The floating tips `t2_parry`, `t2_limbs` and `t2_magholster` are gone from the map. The parry one was also wrong for empty
+  hands: a fist held across does not parry, crossed forearms do (`vr_parry_unarmed`). The other tips are untouched.
+- Scenes `tutorial_limbs` and `tutorial_holsters` start in front of the boards.
+- Test: `tutorial_steps_test.sh`; its check of a tip cut short that comes back is now `t2_rifle`'s, on a flat screen too.
