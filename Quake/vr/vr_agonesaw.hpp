@@ -53,6 +53,16 @@ struct AimHold
 // From when on in a stroke its bar cuts (seconds; `t` its phases as played, slowed by the difficulty).
 [[nodiscard]] float cutsFrom(int stroke, const Times& t);
 
+// The most a stroke bites out of a player, a tenth of a second apart (its damage in as many even shares): the swing
+// once each way.
+[[nodiscard]] int bites(int stroke);
+
+// Units a tenth of a second it steps at its target `s` seconds into a stroke whose wind-up takes `wind`: a little as it
+// winds up, then into it till its hold ends (id's ogre: 10 a frame while it cuts); no nearer than `stepKeep`, its
+// middle to yours: past that its bar is behind you.
+[[nodiscard]] float    stepIn(float s, float wind);
+inline constexpr float stepKeep = 46.f;
+
 // The monster model's frame its legs take `s` seconds into a stroke (a step of its own walk), or -1: its stand's.
 [[nodiscard]] float legsFrame(int stroke, float s, const Times& t);
 
@@ -76,6 +86,7 @@ struct In
     glm::vec3 shoulder{0.f}; // the right one, the left one
     glm::vec3 shoulderLeft{0.f};
     glm::vec3 target{0.f}; // where it strikes (body space)
+    glm::vec3 waist{0.f};  // what its body turns about (agTurnPose's)
 };
 
 struct Out

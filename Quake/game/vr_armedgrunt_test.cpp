@@ -5324,6 +5324,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGID_Frame ();
 		return;
 	}
+	// else if(t == 294) { VR_AGOS_Frame(); } // (ogresaw: a whole attack of the armed ogre's saw against id's ogre's: vr_ogresaw_test.cpp)
+	if (t == 294.0f)
+	{
+		qc::VR_AGOS_Frame ();
+		return;
+	}
 	// else if(t == 282) { VR_AGPQ_Frame(); } // (agposecache: armed grunts through every pose source, the agpose / disarmhull answers recorded: vr_agposecache_test.cpp)
 	if (t == 282.0f)
 	{

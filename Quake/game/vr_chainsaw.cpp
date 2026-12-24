@@ -732,7 +732,26 @@ static void wearCorpse (Ent e, bool off)
 }
 
 // vr_chainsaw.qc:338
-static float sawCut (float xHand, float& drillBind)
+// `bite`: a one-handed saw's (VR_Chainsaw_Bite): what a player it meets takes, in place of the chain's own tick.
+struct SawBite
+{
+	float damage; // 0: none any more in this stroke, the bar still in him
+	bool landed; // a player bitten
+};
+// Where along a bar from `root` to `tip` it is in the box of player `e` (a trace begun inside it can miss it), or -1: out of
+// it, or a wall between self and there.
+static float barInBox (Ent e, glm::vec3 root, glm::vec3 tip)
+{
+	QCPP_VM ();
+	const float along = qc::VR_SegmentBox (root, tip, E (e)->origin + E (e)->mins, E (e)->origin + E (e)->maxs);
+	if (along < 0.0f)
+	{
+		return -1.0f;
+	}
+	bi::traceline (G->self->origin, root + (tip - root) * along, G->TRUE_, G->self);
+	return G->trace_fraction < 1.0f ? -1.0f : along;
+}
+static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Cut);
@@ -839,6 +858,10 @@ static float sawCut (float xHand, float& drillBind)
 						ternary = -1.0f;
 					}
 					along = ternary;
+					if (bite && along < 0.0f && ((int)E (e)->flags & (int)G->FL_CLIENT_))
+					{
+						along = barInBox (Ent (e), root, tip);
+					}
 				}
 				// if(cvar_hget(cvarh_vr_debug_chainsaw) >= 2)
 			}
@@ -942,6 +965,11 @@ static float sawCut (float xHand, float& drillBind)
 		Ent (e).set (&qfields::vr_saw_victim, G->world);
 		// vector at = e.vr_saw_at;
 		at = E (e)->vr_saw_at;
+		const bool bitten = bite && ((int)E (e)->flags & (int)G->FL_CLIENT_);
+		if (bitten && bite->damage <= 0.0f)
+		{
+			continue;
+		}
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, xHand, at, dir);
 		qc::VR_Hit_Begin (G->TRUE_, xHand, at, dir);
 		// VR_DamageCredit_SetWeapon(self, WID_CHAINSAW);
@@ -960,6 +988,11 @@ static float sawCut (float xHand, float& drillBind)
 		}
 		// hurt = hurt * VR_Melee_Positional(e, at, dir);
 		hurt = hurt * qc::VR_Melee_Positional (Ent (e), at, dir);
+		if (bitten)
+		{
+			hurt = bite->damage; // (as id's ogre's: the same wherever it lands)
+			bite->landed = true;
+		}
 		// hurt = VR_Zombie_SawHurt(e, hurt);
 		hurt = qc::VR_Zombie_SawHurt (Ent (e), hurt);
 		const bool corpse = E (e)->vr_corpse == 2.0f || E (e)->vr_corpse_dying != 0.0f;
@@ -1079,6 +1112,17 @@ float VR_Chainsaw_Cut (float xHand)
 {
 	float ignored = 0.f;
 	return sawCut (xHand, ignored);
+}
+
+// self's saw, a player it meets taking `damage`, whatever part of him (0: nothing), others the chain's own tick: whether
+// it met anything; `landed`: a player bitten.
+bool VR_Chainsaw_Bite (float xHand, float damage, bool& landed)
+{
+	float ignored = 0.f;
+	SawBite bite {damage, false};
+	const bool met = sawCut (xHand, ignored, &bite) != 0.0f;
+	landed = bite.landed;
+	return met;
 }
 
 // vr_chainsaw.qc:500

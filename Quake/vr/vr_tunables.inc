@@ -1262,6 +1262,7 @@ QVR_TUNABLE(vr_agrunt_melee_dmg_axe, "22") // ... its axe's, crowbar's, great ax
 QVR_TUNABLE(vr_agrunt_melee_dmg_sword, "22") // ... its sword's (times vr_sword_damage_mult, as before)
 QVR_TUNABLE(vr_agrunt_melee_dmg_hammer, "26") // ... its hammer's (Mjolnir as a hammer)
 QVR_TUNABLE(vr_agrunt_melee_dmg_chainsaw, "18") // ... its chainsaw's swing
+QVR_TUNABLE(vr_agrunt_saw_dmg_ogre, "76") // ... all a whole stroke of the ogre's one-handed chainsaw or drill takes from you if it stays in you (thrust, swing, smash alike; 76 at the scale's 0.5 is 38: id's ogre's chainsaw attack, 36 to 42 of the six or seven bites it takes)
 QVR_TUNABLE(vr_agrunt_melee_dmg_gunbutt, "18") // ... a gun's butt
 QVR_TUNABLE(vr_agrunt_melee_dmg_bayonet, "24") // ... a bayonet's thrust (agbayonet: a gun with a bayonet on it, up close)
 QVR_TUNABLE(vr_agrunt_aim_exposed_hold, "0.5") // seconds it keeps aiming at the part it picked while that part stays reachable (then the best reachable one again: the chest first)

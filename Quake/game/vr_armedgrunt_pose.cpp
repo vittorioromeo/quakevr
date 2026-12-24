@@ -22,6 +22,7 @@
 #include "gview/vr_armedgrunt_pose.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "../vr/tunables/vr_tunables_drill.hpp"
 
 namespace
@@ -2080,6 +2081,35 @@ void VR_AGP_MeleeLeft (Ent g_, Ent p)
 	// };
 }
 
+// The saw humanoid self holds in one hand, its bar from `hand` to `tip` now: what it met on its way there since last frame (a
+// quick stroke goes through a player between two frames), whether anything. A player is bitten onesaw::bites times a stroke
+// at most, a tenth of a second apart (VR_SAW_TICK), each an even share of vr_agrunt_saw_dmg_ogre: the same whatever the
+// frame rate, and less for one who parries it (it stops) or gets out of it.
+static bool oneSawBites (glm::vec3 hand, glm::vec3 tip)
+{
+	QCPP_VM ();
+	constexpr float stepMost = 6.0f; // units its tip goes between two looks
+	const Ent g_ = game::self ();
+	const int most = qvr::onesaw::bites (static_cast<int> (g_->vr_ag_act_kind));
+	const float share = g_->vr_ag_saw_bites < (float)most ? qvr::vr_agrunt_saw_dmg_ogre.value / (float)most : 0.0f;
+	const bool swept = g_->vr_ag_saw_swept > 0.0f && G->time - g_->vr_ag_saw_swept < 0.2f;
+	const glm::vec3 hand0 = swept ? g_->vr_ag_saw_hand : hand, tip0 = swept ? g_->vr_ag_saw_tip : tip;
+	const int looks = (int)qbi::min_ (16.0f, 1.0f + qbi::floor (qbi::vlen (tip - tip0) / stepMost));
+	for (int i = 1; i <= looks; i++)
+	{
+		const float u = (float)i / (float)looks;
+		g_.set (&qfields::handpos, hand0 + (hand - hand0) * u);
+		g_.set (&qfields::muzzlepos, tip0 + (tip - tip0) * u);
+		bool landed = false;
+		if (qc::VR_Chainsaw_Bite (G->TRUE_, share, landed))
+		{
+			g_.set (&qfields::vr_ag_saw_bites, g_->vr_ag_saw_bites + (landed ? 1.0f : 0.0f));
+			return true;
+		}
+	}
+	return false;
+}
+
 // vr_armedgrunt_pose.qc:912
 void VR_AGP_Saw (Ent g_, Ent p)
 {
@@ -2206,7 +2236,11 @@ void VR_AGP_Saw (Ent g_, Ent p)
 		// makevectors(p.v_angle);
 		bi::makevectors (E (p)->v_angle);
 		// if(VR_Chainsaw_Cut(cVR_MainHand))
-		t0 = qc::VR_Chainsaw_Cut (G->TRUE_) != 0.0f;
+		t0 = one ? oneSawBites (E (p)->origin, game::self ()->muzzlepos) : qc::VR_Chainsaw_Cut (G->TRUE_) != 0.0f;
+		if (one && !QI (t0))
+		{
+			game::self ().set (&qfields::vr_ag_saw_next, 0.0f); // (looked for again next frame, not a tick later)
+		}
 		if (QI (t0))
 		{
 			// want = VR_SAW_LOOP_CUT;
@@ -2236,6 +2270,12 @@ void VR_AGP_Saw (Ent g_, Ent p)
 	{
 		// want = VR_SAW_LOOP_CUT; // (between ticks)
 		want = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
+	}
+	if (one)
+	{
+		g_.set (&qfields::vr_ag_saw_swept, cutting != 0.0f ? G->time : 0.0f);
+		g_.set (&qfields::vr_ag_saw_hand, E (p)->origin);
+		g_.set (&qfields::vr_ag_saw_tip, qc::weaponmuzzle (p));
 	}
 	// if(want != g.vr_ag_saw_snd)
 	if (want != E (g_)->vr_ag_saw_snd)
@@ -7059,6 +7099,7 @@ void VR_AGP_Begin (float act)
 	game::self ().set (&qfields::vr_ag_act_hit, 0.0f);
 	// self.vr_ag_act_hitl = 0;
 	game::self ().set (&qfields::vr_ag_act_hitl, 0.0f);
+	game::self ().set (&qfields::vr_ag_saw_bites, 0.0f);
 	// self.vr_ag_act_tick = time;
 	game::self ().set (&qfields::vr_ag_act_tick, G->time);
 	// self.vr_ag_aim = '0 0 0';
@@ -7402,7 +7443,8 @@ void VR_AGP_Frame ()
 	else
 	{
 		t1 = !demo;
-		t0 = QI ((s < (G->vr_agp_tw + G->vr_agp_ts)) && t1);
+		const bool oneSaw = game::self ()->vr_ag_act == armed::actSaw && qc::VR_AM_OneSaw (game::self ()->vr_ag_kind);
+		t0 = QI ((s < (G->vr_agp_tw + G->vr_agp_ts + (oneSaw ? G->vr_agp_th : 0.0f))) && t1);
 		if (t0)
 		{
 			t1 = !E (G->self)->vr_ag_act_cast;
@@ -7458,6 +7500,10 @@ void VR_AGP_Frame ()
 				       : qvr::meleetell::plant () ? 0.0f
 				                                  : step;
 			}
+			if (oneSaw)
+			{
+				step = qvr::onesaw::stepIn (s, G->vr_agp_tw) * sp; // (into you as it cuts, as id's ogre's own)
+			}
 			// float keep = self.vr_ag_act == VR_AGP_SWING ? VR_AG_MeleeStandoff(self) :
 			if (E (G->self)->vr_ag_act == qk::VR_AGP_SWING)
 			{
@@ -7478,7 +7524,7 @@ void VR_AGP_Frame ()
 				}
 				ternary_77506 = ternary_77507;
 			}
-			keep = ternary_77506;
+			keep = oneSaw ? qvr::onesaw::stepKeep : ternary_77506;
 			// if(keep > 0)
 			if (keep > 0.0f)
 			{

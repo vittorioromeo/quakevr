@@ -29849,6 +29849,10 @@ static const QCppField qcpp_fields[] = {
 	{"vr_fallen", 4430, 2},
 	{"vr_fallen_keys", 4431, 2},
 	{"vr_fallen_at", 4432, 3},
+	{"vr_ag_saw_bites", 4435, 2},
+	{"vr_ag_saw_swept", 4436, 2},
+	{"vr_ag_saw_hand", 4437, 3},
+	{"vr_ag_saw_tip", 4440, 3},
 };
 const QCppProgs qcpp_progs = {(int)Q_COUNTOF (qcpp_functions), (unsigned)(sizeof (qfields) / sizeof (int)),
 							 (int)Q_COUNTOF (qcpp_fields), qcpp_functions, qcpp_fields};
