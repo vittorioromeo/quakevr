@@ -29,10 +29,7 @@
     // Apple platform, see which one it is
     #include "TargetConditionals.h"
 
-    #if TARGET_OS_IPHONE || TARGET_IPHONE_SIMULATOR
-        #define ZA_SYSTEM_IOS
-
-    #elif TARGET_OS_MAC
+    #if TARGET_OS_OSX
         #define ZA_SYSTEM_MACOS
 
     #else
@@ -46,6 +43,8 @@
 
     // UNIX system, see which one it is
     #if defined(__ANDROID__)
+
+        // Only the utility modules (`zancle-system`), and without CMake support
         #define ZA_SYSTEM_ANDROID
 
     #elif defined(__linux__)
@@ -105,7 +104,7 @@
 ////////////////////////////////////////////////////////////
 // Portable debug macro
 ////////////////////////////////////////////////////////////
-#if !defined(NDEBUG)
+#if !defined(NDEBUG) && !defined(ZA_DEBUG)
 
     #define ZA_DEBUG
 
@@ -176,25 +175,50 @@ extern "C"
 }
 
 
+#if defined(_MSC_VER) && defined(ZA_STATIC)
+
+    // The linker compares these values between object files, in optimized builds too, and programs that use only
+    // the headers need no symbol of `zancle-system`. DLLs are not compared: shared builds use the symbols above.
+    #ifdef ZA_ENABLE_LIFETIME_TRACKING
+        #pragma detect_mismatch("ZA_ENABLE_LIFETIME_TRACKING", "1")
+    #else
+        #pragma detect_mismatch("ZA_ENABLE_LIFETIME_TRACKING", "0")
+    #endif
+
+#else
+
 namespace za::priv
 {
 ////////////////////////////////////////////////////////////
-#ifdef ZA_ENABLE_LIFETIME_TRACKING
+// The names depend on the setting: the linker keeps only one definition of an inline entity, so with equal names a
+// source file with another setting than the first one would go unnoticed
+    #ifdef ZA_ENABLE_LIFETIME_TRACKING
+inline namespace lifetimeTrackingEnabled
+    #else
+inline namespace lifetimeTrackingDisabled
+    #endif
+{
+////////////////////////////////////////////////////////////
+    #ifdef ZA_ENABLE_LIFETIME_TRACKING
 inline void (*const abiCheckFuncPtr)() = &zancleInternalAbiCheckLifetimeTrackingEnabled;
-#else
+    #else
 inline void (*const abiCheckFuncPtr)() = &zancleInternalAbiCheckLifetimeTrackingDisabled;
-#endif
+    #endif
 
 ////////////////////////////////////////////////////////////
 struct [[maybe_unused]] ABICheckTrigger
 {
     ABICheckTrigger()
     {
-        [[maybe_unused]] volatile auto* dummy = reinterpret_cast<void*>(abiCheckFuncPtr);
+        // The pointer itself is `volatile`, so that optimized builds keep the store, and with it the symbol reference
+        [[maybe_unused]] auto* volatile dummy = reinterpret_cast<void*>(abiCheckFuncPtr);
     }
 };
 
 ////////////////////////////////////////////////////////////
 [[maybe_unused]] inline volatile za::priv::ABICheckTrigger abiCheckTrigger;
 
+} // inline namespace
 } // namespace za::priv
+
+#endif

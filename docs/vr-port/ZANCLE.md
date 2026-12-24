@@ -32,7 +32,7 @@ uses (the no-PCH build checks it: `Misc/quakevr/check_nopch.sh`).
 | `std::min` / `std::max` (2 values, or 3+ of one type) | `za::min` / `za::max` | `Math/MinMax.hpp` | `std::min({a, b, c})` -> `za::min(a, b, c)`; `std::min<float>(a, b)` -> `za::min<float>(a, b)` |
 | `std::clamp` | `za::clamp` | `Math/Clamp.hpp` | |
 | `std::isnan` / `isinf` / `isfinite` / `signbit` | `ZA_ISNAN` / `ZA_ISINF` / `ZA_ISFINITE` / `ZA_SIGNBIT` | `Base/IsNan.hpp` .. | |
-| `std::numeric_limits<float>::max()` .., `<float.h>`'s `FLT_MAX`/`DBL_EPSILON` .., `<math.h>`'s `INFINITY` | `ZA_FLOAT_MAX`, `ZA_FLOAT_EPSILON`, `ZA_DOUBLE_MAX`, `ZA_FLOAT_INFINITY`, `ZA_FLOAT_NAN`, `ZA_INT_MAX` .. | `Base/Limits.hpp` | not `Base/FloatTypes.hpp`: its `za::F32` .. are C++23's `_Float32` .., types distinct from `float` |
+| `std::numeric_limits<float>::max()` .., `<float.h>`'s `FLT_MAX`/`DBL_EPSILON` .., `<math.h>`'s `INFINITY` | `ZA_FLOAT_MAX`, `ZA_FLOAT_EPSILON`, `ZA_DOUBLE_MAX`, `ZA_FLOAT_INFINITY`, `ZA_FLOAT_NAN`, `ZA_INT_MAX` .. | `Base/Limits.hpp` | |
 | `sqrt(x)` .. unsuffixed (`<math.h>`) | `ZA_MATH_SQRT` on a double or an integer, `ZA_MATH_SQRTF` on a float: the overload `<cmath>` picks | `Math/<Name>.hpp` | zanclelib (2026-11-30) found every unsuffixed call in Quake/vr on doubles; `sqrtf(x)` -> `ZA_MATH_SQRTF(x)` |
 | `M_PI`-style constants | `za::pi`, `za::halfPi`, `za::tau` (float) | `Math/Constants.hpp` | |
 

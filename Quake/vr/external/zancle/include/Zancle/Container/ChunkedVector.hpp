@@ -311,9 +311,7 @@ private:
                      last,
                      [&](TItem* const ptr, const SizeT count)
         {
-            for (SizeT i = 0u; i < count; ++i)
-                ZA_PLACEMENT_NEW(ptr + i) TItem(xs...); // intentionally not forwarding
-
+            priv::VectorUtils::constructRange(ptr, ptr + count, xs...);
             return true;
         });
     }
@@ -617,7 +615,7 @@ public:
 
 
     ////////////////////////////////////////////////////////////
-    /// \brief Copy assignment; `rhs` may be (part of) an element of `*this`
+    /// \brief Copy assignment; `rhs` may be (part of) an element of `*this`, but not live in an element's own heap storage
     ///
     ////////////////////////////////////////////////////////////
     ChunkedVector& operator=(const ChunkedVector& rhs)
@@ -899,11 +897,9 @@ public:
 
 
     ////////////////////////////////////////////////////////////
+    // No `this == &rhs` shortcut: element-wise semantics (e.g. NaN != NaN) apply to self-comparison too
     [[nodiscard]] bool operator==(const ChunkedVector& rhs) const
     {
-        if (this == &rhs)
-            return true;
-
         if (m_size != rhs.m_size)
             return false;
 
@@ -916,11 +912,7 @@ public:
             const TItem* const rhsPtr = rhs.slotPtrUnchecked(index);
             index += count;
 
-            for (SizeT i = 0u; i < count; ++i)
-                if (lhsPtr[i] != rhsPtr[i])
-                    return false;
-
-            return true;
+            return priv::VectorUtils::rangesEqual(lhsPtr, rhsPtr, count);
         });
     }
 

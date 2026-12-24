@@ -479,10 +479,16 @@ void parallelForImpl(ThreadPool& pool, ParallelForSlots& slots, const SizeT coun
 
         void processChunks() noexcept
         {
-            for (SizeT chunk = nextChunk.fetchAddRelaxed(1u); chunk < nChunks; chunk = nextChunk.fetchAddRelaxed(1u))
+            // Copies: the members share a cache line with `nextChunk`, which every other thread keeps writing
+            auto&       fn   = *f;
+            const SizeT n    = count;
+            const SizeT size = chunkSize;
+            const SizeT last = nChunks;
+
+            for (SizeT chunk = nextChunk.fetchAddRelaxed(1u); chunk < last; chunk = nextChunk.fetchAddRelaxed(1u))
             {
-                const SizeT begin = chunk * chunkSize;
-                (*f)(begin, count - begin > chunkSize ? begin + chunkSize : count);
+                const SizeT begin = chunk * size;
+                fn(begin, n - begin > size ? begin + size : n);
             }
         }
     };

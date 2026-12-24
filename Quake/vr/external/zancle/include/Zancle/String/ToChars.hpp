@@ -12,6 +12,7 @@
 #include "Zancle/Base/BitCast.hpp"
 #include "Zancle/Base/Clzll.hpp"
 #include "Zancle/Base/IntTypes.hpp"
+#include "Zancle/Base/IsFiniteBits.hpp"
 #include "Zancle/Base/MulWide.hpp"
 
 #include "Zancle/Trait/IsFloatingPoint.hpp"
@@ -358,16 +359,8 @@ template <typename T>
         constexpr U64 exponentMask = 0x7F'F0'00'00'00'00'00'00ull;
         constexpr U64 mantissaMask = 0x00'0F'FF'FF'FF'FF'FF'FFull;
 
-        U64 bits = ZA_BIT_CAST(U64, value);
-
-#if __FINITE_MATH_ONLY__
-        // Clang still recognizes the bit checks below as a NaN test and folds it: hide the bits.
-        if !consteval
-        {
-            const volatile U64 opaqueBits = bits;
-            bits                          = opaqueBits;
-        }
-#endif
+        // `opaqueBits`: under `-ffinite-math-only`, Clang recognizes the bit checks below as a NaN test and folds it.
+        const U64 bits = priv::opaqueBits(ZA_BIT_CAST(U64, value));
 
         const bool isNanOrInf = (bits & exponentMask) == exponentMask;
 

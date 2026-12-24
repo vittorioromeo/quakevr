@@ -9,6 +9,8 @@
 #include "Zancle/Base/Macros.hpp"
 
 #include "Zancle/Trait/Decay.hpp"
+#include "Zancle/Trait/EnableTrivialRelocation.hpp"
+#include "Zancle/Trait/IsTriviallyRelocatable.hpp"
 
 
 namespace za
@@ -17,7 +19,8 @@ namespace za
 /// \brief Two values of possibly different types (like `std::pair`)
 ///
 /// An aggregate: `Pair{1, 2.f}`, `Pair<int, float>{}`, structured
-/// bindings, and trivial copies/moves when both members have them.
+/// bindings, and trivial copies/moves/relocation when both members
+/// have them.
 /// Compared member by member: `==` uses the members' `==`, while the
 /// ordering operators are lexicographic and only use the members' `<`
 /// (like `std::pair`'s), so a vector of pairs can be sorted and binary
@@ -28,6 +31,10 @@ namespace za
 template <typename A, typename B>
 struct [[nodiscard]] Pair
 {
+    ////////////////////////////////////////////////////////////
+    ZA_ENABLE_TRIVIAL_RELOCATION_IF(ZA_IS_TRIVIALLY_RELOCATABLE(A) && ZA_IS_TRIVIALLY_RELOCATABLE(B));
+
+
     ////////////////////////////////////////////////////////////
     // Member data
     ////////////////////////////////////////////////////////////

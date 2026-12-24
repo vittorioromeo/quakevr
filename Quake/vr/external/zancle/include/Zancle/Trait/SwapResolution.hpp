@@ -7,6 +7,7 @@
 // Headers
 ////////////////////////////////////////////////////////////
 #include "Zancle/Trait/DeclVal.hpp"
+#include "Zancle/Trait/IsSame.hpp"
 
 
 namespace za::priv::swap_adl
@@ -26,8 +27,16 @@ void swap(T&, T&) = delete;
 
 
 ////////////////////////////////////////////////////////////
+// Accepts `&T::swap` if `T` inherits `Base::swap(Base&)`, which only swaps
+// the `Base` parts of two `T` objects.
+template <typename T, typename Base, typename R>
+    requires(!ZA_IS_SAME(T, Base))
+void acceptInheritedSwap(R (Base::*)(Base&));
+
+
+////////////////////////////////////////////////////////////
 template <typename T>
-concept MemberSwappable = requires(T& a, T& b) { a.swap(b); };
+concept MemberSwappable = requires(T& a, T& b) { a.swap(b); } && !requires { acceptInheritedSwap<T>(&T::swap); };
 
 
 ////////////////////////////////////////////////////////////

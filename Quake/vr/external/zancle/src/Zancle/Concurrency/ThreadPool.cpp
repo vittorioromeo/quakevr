@@ -7,9 +7,9 @@
 #include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Concurrency/Thread.hpp"
 
-#include "Zancle/Chrono/Clock.hpp"
-
 #include "Zancle/Container/Vector.hpp"
+
+#include "Zancle/Chrono/Clock.hpp"
 
 #include "Zancle/Base/Abort.hpp"
 #include "Zancle/Base/Assert.hpp"
@@ -169,12 +169,12 @@ struct ThreadPool::Impl
     {
         bool spinning = false; // holding a spinner slot
         I64  deadline = 0;
-        int  polls    = 0;
+        U64  polls    = 0u; // a window longer than about a minute has more than 2^31 polls
 
         // Only called once this worker is a registered waiter (the queue is empty), until it returns `false`
         const auto keepPolling = [&]
         {
-            if (polls == 0) // first call: take a slot, if one is free
+            if (polls == 0u) // first call: take a slot, if one is free
             {
                 const I64 spinNanoseconds = workerSpinNanoseconds.loadRelaxed();
                 if (spinNanoseconds <= 0 || !tryTakeSpinnerSlot())
@@ -186,7 +186,7 @@ struct ThreadPool::Impl
 
             ZA_CPU_RELAX();
 
-            if (++polls % 64 != 0 || Clock::nowNanoseconds() < deadline)
+            if (++polls % 64u != 0u || Clock::nowNanoseconds() < deadline)
                 return true;
 
             spinningWorkers.fetchSubRelaxed(1); // before blocking
