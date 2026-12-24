@@ -28,6 +28,11 @@ ARENA = 100  # vr_activestartpaknameidx: Arena Mode (VR_HUB_ARENA)
 STATE = "fov;vr_shadow_dlights;chase_active;skill;vr_run_enemyrandom;vr_run_pickups;vr_run_glasscannon;vr_activestartpaknameidx;vr_campaign;vr_tips;getpos"
 
 
+def settings(game):
+    """STATE's answers: the settings' lines (a cold cache's "baked" lines may come between them)."""
+    return "\n".join(l for l in game.said(STATE).splitlines() if l.startswith('"'))
+
+
 def pictures(cache):
     """{the file's name: its bytes' hash}."""
     return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in Path(cache).glob("gatepictures/*/*.gpc")}
@@ -136,7 +141,7 @@ def main():
              % (command.as_posix(), SETTINGS, SETTINGS), "-flatscreenmode")
     try:
         if check(g.wait_for("GP_READY") is not None, "e1m2 in play, flat, the settings changed"):
-            before, files = g.said(STATE), game_files(tree)
+            before, files = settings(g), game_files(tree)
             g.send("vr_gate_pictures")
             check(g.wait_for(r"Hub pictures: 2 of %d: Scourge of Armagon" % n) is not None, "its progress: 2 of %d: Scourge of Armagon" % n)
             m = g.wait_for(r"Hub pictures: (\d+) made, (\d+) kept, (\d+) not made, in ([\d.]+) s")
@@ -145,7 +150,7 @@ def main():
             got = pictures(command)
             same = [k for k in wanted if got.get(k) == wanted[k]]
             check(len(same) == len(wanted) == len(got), "the same files as Setup's, byte for byte: %d of %d" % (len(same), len(wanted)))
-            after = g.said(STATE)
+            after = settings(g)
             check(before == after and "enemyrandom" in before, "the map, the place and the settings as they were")
             changed = {k: v for k, v in game_files(tree).items() if files.get(k) != v}
             check(not changed, "no file of the game folder written: %s" % (sorted(changed) or "none"))

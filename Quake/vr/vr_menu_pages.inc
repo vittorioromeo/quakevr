@@ -2597,13 +2597,19 @@ void addFoamRows(za::Vector<Item>& items, const FoamRows& r)
 // rebuilds it (items()).
 int relightToolState = -1;
 
+// Also what the button of the hub's pictures says (from bit 8 on).
+[[nodiscard]] int relightPageState()
+{
+    return relight::toolPageState() | (gatepictures::buttonState() << 8);
+}
+
 // Graphics > Relighting (vr_relight.cpp; docs/RELIGHTING.md, "Relighting in the game"): ericw-tools' light on the map
 // you are in, in the background, with these settings; then the map reloaded where you are. Or many maps (Many Maps): an
 // episode, a game, the Map Library's, every one, a few side by side, the bar showing how far. With no light.exe found,
 // Tool offers the download of ericw-tools (vr_relight_tool.cpp).
 [[nodiscard]] za::Vector<Item> pageGraphicsRelighting()
 {
-    relightToolState                        = relight::toolPageState();
+    relightToolState                        = relightPageState();
     [[maybe_unused]] const bool found       = (relightToolState & 1) != 0;
     const bool                  downloading = (relightToolState & 2) != 0;
     const bool       seeThrough = (relightToolState & 8) != 0; // VisPatch's data found (See-Through Liquids usable)
@@ -2632,7 +2638,7 @@ int relightToolState = -1;
         row(opt::vr_relight_indicator),
         header("The Hub's Pictures"),
         info(gatepictures::statusLine),
-        command("Make Every Campaign's Picture", "vr_gate_pictures")
+        command(gatepictures::buttonLabel(), "vr_gate_pictures")
             .help("The hub's arch shows a picture of the place it leads to. Makes the picture of every installed campaign and of Arena Mode anew, as the maps look now (after a relight, or a campaign just added). A second, hidden copy of the game loads their first maps: you keep playing, though it may stutter for a few seconds at a time. The arch shows each as soon as it is made. Setup does this too."),
         command("Cancel The Pictures", "vr_gate_pictures cancel").help("Stops making the hub's pictures: those made so far stay."),
         header("Lamps and Glowing Textures"),

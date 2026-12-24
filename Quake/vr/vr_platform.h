@@ -66,10 +66,11 @@ struct Spawn
 [[nodiscard]] void* spawn(const Spawn& s, char* error, za::SizeT errorSize);
 // Still running: true. Else false, `exitCode` its exit code (-1 if not known) and the process released.
 [[nodiscard]] bool spawnRunning(void* process, int& exitCode);
-void               spawnKill(void* process); // told to end now (not waited for; spawnStop next)
-void               spawnStop(void* process); // ended (killed, waited for up to 5 s on Windows) and released
-[[nodiscard]] int  spawnId(void* process);   // its process id
-void               spawnCloseJob();          // the endWithUs job object closed (the game is quitting)
+void               spawnKill(void* process);         // told to end now (not waited for; spawnStop next)
+void               spawnStop(void* process);         // ended (killed, waited for up to 5 s on Windows) and released
+[[nodiscard]] int  spawnId(void* process);           // its process id
+[[nodiscard]] double spawnCpuSeconds(void* process); // the processor time it has used so far, all threads (-1: not known)
+void spawnCloseJob();                                // the endWithUs job object closed (the game is quitting)
 // The executable `name` on PATH ("light.exe"): false if there is none.
 [[nodiscard]] bool findOnPath(const char* name, char* out, za::SizeT size);
 
