@@ -123,10 +123,10 @@ inline constexpr Tunable vr_flat_prop_v{"vr_flat_prop_v", "1", tunableValue("1")
 inline constexpr Tunable vr_flat_torch_upright{"vr_flat_torch_upright", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_torchnail{"vr_flat_torchnail", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_torchnail_time{"vr_flat_torchnail_time", "0.25", tunableValue("0.25")};
-inline constexpr Tunable vr_flat_torchnail_fwd{"vr_flat_torchnail_fwd", "4", tunableValue("4")};
-inline constexpr Tunable vr_flat_torchnail_out{"vr_flat_torchnail_out", "0", tunableValue("0")};
+inline constexpr Tunable vr_flat_torchnail_fwd{"vr_flat_torchnail_fwd", "20", tunableValue("20")};
+inline constexpr Tunable vr_flat_torchnail_out{"vr_flat_torchnail_out", "-3", tunableValue("-3")};
 inline constexpr Tunable vr_flat_torchnail_up{"vr_flat_torchnail_up", "0", tunableValue("0")};
-inline constexpr Tunable vr_flat_torchnail_tilt{"vr_flat_torchnail_tilt", "35", tunableValue("35")};
+inline constexpr Tunable vr_flat_torchnail_tilt{"vr_flat_torchnail_tilt", "45", tunableValue("45")};
 inline constexpr Tunable vr_flat_torchnail_lean{"vr_flat_torchnail_lean", "20", tunableValue("20")};
 inline constexpr Tunable vr_flat_wuipoint{"vr_flat_wuipoint", "1", tunableValue("1")};
 inline constexpr Tunable vr_flat_wuipoint_time{"vr_flat_wuipoint_time", "0.25", tunableValue("0.25")};

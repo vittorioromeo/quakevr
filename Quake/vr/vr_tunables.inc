@@ -2363,10 +2363,10 @@ QVR_TUNABLE(vr_flat_torch_upright, "1") // a torch held in one hand is turned fl
 // the muzzle, so the nails go through it and come out lava nails (vr_flatfgrab.cpp torchNailPose; his words 2026-12-01)
 QVR_TUNABLE(vr_flat_torchnail, "1") // 1: the torch to the muzzle; 0: off
 QVR_TUNABLE(vr_flat_torchnail_time, "0.25") // seconds into and out of that pose
-QVR_TUNABLE(vr_flat_torchnail_fwd, "4") // units: the flame's point (the game's: the head and 8 up) ahead of the muzzle along the shot
-QVR_TUNABLE(vr_flat_torchnail_out, "0") // units: ... out to the torch's side
+QVR_TUNABLE(vr_flat_torchnail_fwd, "20") // units: the flame's point (the game's: the head and 8 up) ahead of the muzzle along the shot
+QVR_TUNABLE(vr_flat_torchnail_out, "-3") // units: ... out to the torch's side
 QVR_TUNABLE(vr_flat_torchnail_up, "0") // units: ... above the shot's line
-QVR_TUNABLE(vr_flat_torchnail_tilt, "35") // degrees the stick leans from the gun's up in towards the gun
+QVR_TUNABLE(vr_flat_torchnail_tilt, "45") // degrees the stick leans from the gun's up in towards the gun
 QVR_TUNABLE(vr_flat_torchnail_lean, "20") // degrees the stick leans forward along the shot
 QVR_TUNABLE(vr_flat_wuipoint, "1") // 1: at a world menu panel (func_vr_worldui) with both hands empty, the main hand points at its cursor and the off hand rests at his side; 0 off
 QVR_TUNABLE(vr_flat_wuipoint_time, "0.25") // seconds into and out of that pose
@@ -4372,7 +4372,7 @@ QVR_TUNABLE(vr_tips_flat_size, "1.2") // ... on a flat screen it is still in the
 QVR_TUNABLE(vr_tips_flat_width, "0.62") // ... the most of the view's width it takes there, its letters smaller to fit
 QVR_TUNABLE(vr_tips_flat_bottom, "0.42") // ... how far down the view it may reach (the crosshair at 0.5), its letters smaller to fit
 QVR_TUNABLE(vr_tips_flat_gap, "1.5") // ... seconds after one before the next there (a fired one at once)
-QVR_TUNABLE(vr_soundmix_guns, "4") // the Sound Mixer: your shots and their extra layers (thump, tail, mechanism), dB (0: as made; docs/vr-port/SOUND_MIX.md)
+QVR_TUNABLE(vr_soundmix_guns, "4.5") // the Sound Mixer: your shots and their extra layers (thump, tail, mechanism), dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_enemyfire, "3") // the Sound Mixer: monsters' and grunts' shots, spells and swings, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_explosions, "3") // the Sound Mixer: rockets, grenades, barrels, monsters blowing up, dB (0: as made; docs/vr-port/SOUND_MIX.md)
 QVR_TUNABLE(vr_soundmix_impacts, "0") // the Sound Mixer: hits, gibs, gore, bullet and nail impacts, breakage, glass, dB (0: as made; docs/vr-port/SOUND_MIX.md)

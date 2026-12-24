@@ -139,7 +139,7 @@ inline constexpr Tunable vr_spectator_preview_width{"vr_spectator_preview_width"
 inline constexpr Tunable vr_spectator_preview_x{"vr_spectator_preview_x", "0", tunableValue("0")};
 inline constexpr Tunable vr_spectator_preview_y{"vr_spectator_preview_y", "0", tunableValue("0")};
 inline constexpr Tunable vr_spectator_preview_buttons{"vr_spectator_preview_buttons", "1", tunableValue("1")};
-inline constexpr Tunable vr_soundmix_guns{"vr_soundmix_guns", "4", tunableValue("4")};
+inline constexpr Tunable vr_soundmix_guns{"vr_soundmix_guns", "4.5", tunableValue("4.5")};
 inline constexpr Tunable vr_soundmix_enemyfire{"vr_soundmix_enemyfire", "3", tunableValue("3")};
 inline constexpr Tunable vr_soundmix_explosions{"vr_soundmix_explosions", "3", tunableValue("3")};
 inline constexpr Tunable vr_soundmix_impacts{"vr_soundmix_impacts", "0", tunableValue("0")};
