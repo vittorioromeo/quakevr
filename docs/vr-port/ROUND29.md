@@ -414,6 +414,12 @@ The files are upstream's, unchanged, and the old copy held no edits of ours. No 
   seeds 1 to 10.
 - Tests, Debug with Zancle's asserts on: jobs, chain, rope, nine arena tests and five of `vr_agrunt_test`, no assert;
   `vr_crash_test zassert` reports `ZA_ASSERT(joinable())` with its stack.
-- Not checked: a headset, a Linux build, frame times.
+- Full suite: 355 of 356 as this afternoon's `next` or better. `vr_agrunt_test 209` timed out at 300 s, as in four full runs
+  before the upgrade: it plays 120 to 160 s alone. With the suite's settings and 600 s it passes 6 of 6 on both versions.
+  `mp_test.py ropes` 10/0.
+- Frame times (ThinLTO, exclusive, eight runs of each version, new and old in turns): `combat_48` CPU 5.66 before, 5.72 ms after,
+  frame p99 7.69 and 7.81; `ragdolls_32_active` 5.33 and 5.31, p99 8.60 and 8.65. Within the noise: runs of one version
+  differ by more.
+- Not checked: a headset, a Linux build.
 - Found on the way, older than this: `Misc/quakevr/check_shadow_casters.py` no longer compiles (its fixture lacks names
   `vr_lighting.cpp` uses now), and `convex_fixture/build.cmd` links a file that is gone.
