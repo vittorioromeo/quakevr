@@ -13941,18 +13941,11 @@ def holstersway(s):
     the sliders, by the stance his feet stop in; measured here beside the defaults', not judged). The checks: B has
     seen A move; at the defaults the copy is within 10 cm standing and moving, that older span: A's sliders put no gap
     of their own between his gear and what the others see (drawn at its steady spot always, 3 units more, it was)."""
-    srv = s.server(dedicated=True)
-    srv.start()
-    srv.cmd("coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d; skill 1; map %s; vr_mp_status" % (
-        DM_TIMELIMIT, DM_MAP))
-    srv.wait(r"mp_server: map=%s" % DM_MAP, 120, what="the server on %s" % DM_MAP)
-    a = s.client("A").start()
-    b = s.client("B").start()
-    a.cmd(s.connect_cmd(a))
-    _, ja = a.wait(r"mp_event: .*joined map=%s" % DM_MAP, 120, what="A joined %s" % DM_MAP)
-    b.cmd(s.connect_cmd(b))
-    _, jb = b.wait(r"mp_event: .*joined map=%s" % DM_MAP, 120, what="B joined %s" % DM_MAP)
-    ea, eb = int(fields(ja)["self"]), int(fields(jb)["self"])
+    # DM4's ledge can drop A into lava before even one gear sample returns.
+    # Place A on level ground before deathmatch disables setpos.
+    # Test 23 makes the first human walk and holds the second in front.
+    srv, a, b, ea, eb = join(s, first=lambda srv, a, ea: put_at(srv, a, ea, OPEN_SPOT, 90))
+    srv.cmd("coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d" % DM_TIMELIMIT)
     a.cmd("name A; vr_body_motion_vr 1; vr_body_holster_sway 1")
     b.cmd("name B; vr_body_motion_vr 1; vr_body_holster_sway 1")
     since_a = a.mark()

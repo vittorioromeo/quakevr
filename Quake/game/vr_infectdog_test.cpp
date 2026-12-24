@@ -81,15 +81,23 @@ struct InfectDog
 	int thrown0; // thrown weapons before the kill
 	int noGun; // kills whose armed humanoid's gun never fell (gone with it)
 	const char* was; // its classname before the kill
-	float keep[5]; // the cvars as they were
+	float keep[9]; // the cvars as they were
 	char first[300]; // this case's first wrong frame
 	char msgs[kMsgs][400];
 	int msg;
 };
 InfectDog idg;
 
-const char* const kCvars[5] =
-    {"vr_agrunt_deathgun", "vr_agrunt_deathgun_shots_chance", "vr_agrunt_test_kind", "vr_agrunt_shotdisarm", "vr_geomod"};
+const char* const kCvars[9] =
+    {"vr_agrunt_deathgun",
+     "vr_agrunt_deathgun_shots_chance",
+     "vr_agrunt_test_kind",
+     "vr_agrunt_shotdisarm",
+     "vr_geomod",
+     "vr_agarmor_skill0",
+     "vr_agarmor_skill1",
+     "vr_agarmor_skill2",
+     "vr_agarmor_skill3"};
 
 char* Msg ()
 {
@@ -236,13 +244,22 @@ void VR_AGID_Frame ()
 	{
 		if (idg.cs == 0)
 		{
-			for (int i = 0; i < 5; i++)
+			for (int i = 0; i < 9; i++)
 				idg.keep[i] = bi::cvar (Str (PR_SetEngineString (kCvars[i])));
+			// A detached armour plate can kill a freshly turned dog during
+			// the watch. Test infection independently of random armour rolls.
+			for (int i = 5; i < 9; i++)
+				SetCvar (kCvars[i], 0.0f);
 			idg.kills = idg.noDog = idg.badKills = idg.noGun = 0;
 			SetCvar (kCvars[0], 1.0f); // (deathgun: on, as played; the vr_agrunt tests run with it off)
 			SetCvar (kCvars[3], 0.0f); // (its killing shots never knock its gun out of its hand)
 			SetCvar (kCvars[4], 0.0f); // (its rockets and blasts, all at one place, dug a crater there: the later dogs fell in it and died of the fall, or of the rubble)
 		}
+		// Each trial uses the same firing lane. Clear the preceding trial's
+		// debris only after its whole watch and weapon-drop checks have run.
+		qc::VR_AGT_ClearShots ();
+		qc::VR_AGT_ClearWeapons ();
+		qc::VR_AGT_ClearGibs ();
 		if (idg.cs >= kCases)
 		{
 			char* const what = Msg ();
@@ -255,7 +272,7 @@ void VR_AGID_Frame ()
 			          idg.badKills,
 			          idg.noGun);
 			Check (what, idg.kills == kCases && idg.noDog == 0 && idg.badKills == 0 && idg.noGun == 0);
-			for (int i = 0; i < 5; i++)
+			for (int i = 0; i < 9; i++)
 				SetCvar (kCvars[i], idg.keep[i]);
 			SetCvar ("vr_agrunt_test", 0.0f);
 			E (p)->flags = (float)((int)E (p)->flags & ~128);
