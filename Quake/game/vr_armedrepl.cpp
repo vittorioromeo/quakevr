@@ -1,10 +1,14 @@
 // vr_armedrepl.cpp -- the game code of QuakeC's vr_armedrepl.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr_armedkinds.h"
 #include "../vr/cvars/vr_cvars_misc_a.hpp"
+#include "../vr/vr_loadouts.hpp"
+#include "../vr/vr_shared_world.hpp"
 #include "decls/vr.h"
 #include "decls/base.h"
+#include "decls/dwell.h"
 #include "decls/orig_mon_enforcer.h"
 #include "decls/orig_mon_ogre.h"
 #include "decls/orig_mon_soldier.h"
@@ -14,9 +18,11 @@
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_mg3.h"
 #include "decls/vr_run.h"
+#include "decls/vr_util.h"
 #include "gview/vr_armedrepl.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "console.h"
 
 namespace
 {
@@ -115,6 +121,103 @@ using game::FnFrame;
 using game::SelfScope;
 namespace bi = game::bi;
 using game::Str;
+
+// What VR_AGR_Odds asks in place of the map's number and the players' weapons.
+struct Asked
+{
+	int map {-1};
+	qvr::loadouts::Arms arms {qvr::loadouts::Arms::Theirs};
+};
+qvr::seat::SharedWorld<Asked, qvr::seat::Replication::Authoritative> askedStorage {"loadout odds"};
+
+[[nodiscard]] bool ruled (float kind)
+{
+	return !qvr::loadouts::of (static_cast<int> (kind)).empty ();
+}
+
+// Row `kind`'s own weapons, as armed codes.
+[[nodiscard]] qvr::loadouts::Loadout ownOf (float kind)
+{
+	if (kind == armed::ogre)
+	{
+		return {.code = WID_CHAINSAW, .code2 = WID_GRENADE_LAUNCHER};
+	}
+	if (kind == qk::VR_AM_DGUARD)
+	{
+		return {.code = static_cast<int> (qk::VR_AG_CODE_ADMELEE + qk::VR_ADMELEE_DGUARD)};
+	}
+	if (kind == qk::VR_AM_DCROSSBOW)
+	{
+		return {.code = WID_ADCROSSBOW};
+	}
+	return {.code = qc::VR_AKN_IsKnight (kind) != 0.0f ? WID_SWORD : static_cast<int> (qc::VR_AGR_NativeOf (kind))};
+}
+
+// The rules' questions (qvr::loadouts::Situation).
+[[nodiscard]] bool ruleEligible (int code)
+{
+	return qc::VR_AGR_Eligible (2.0f, static_cast<float> (code)) != 0.0f;
+}
+[[nodiscard]] bool ruleOwns (int code)
+{
+	QCPP_VM ();
+	if (qc::VR_AG_Decode (static_cast<float> (code)) == 0.0f || qc::VR_IsADGun (G->vr_ag_dec_wid) != 0.0f)
+	{
+		return false;
+	}
+	const float wid = G->vr_ag_dec_wid;
+	if (askedStorage.get ().arms != qvr::loadouts::Arms::Theirs)
+	{
+		return askedStorage.get ().arms == qvr::loadouts::Arms::All;
+	}
+	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
+	{
+		if (qc::VR_WeaponUtil_EntHasWeapon (p, wid) != 0.0f)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+[[nodiscard]] bool ruleHolds (int kind, int code)
+{
+	QCPP_VM ();
+	if (qc::VR_AG_Decode (static_cast<float> (code)) == 0.0f)
+	{
+		return false;
+	}
+	const int klass = static_cast<int> (qc::VR_AG_Class (G->vr_ag_dec_wid));
+	qc::VR_AM_Row (static_cast<float> (kind));
+	return ((static_cast<int> (G->vr_am_classes) >> klass) & 1) != 0; // (VR_AM_Holds)
+}
+[[nodiscard]] bool rulePairs (int kind, int code, int code2)
+{
+	QCPP_VM ();
+	if (qc::VR_AG_Decode (static_cast<float> (code2)) == 0.0f)
+	{
+		return false;
+	}
+	const float w2 = G->vr_ag_dec_wid, f2 = G->vr_ag_dec_flags;
+	if (qc::VR_AG_Decode (static_cast<float> (code)) == 0.0f)
+	{
+		return false;
+	}
+	const float w1 = G->vr_ag_dec_wid, f1 = G->vr_ag_dec_flags;
+	if (qc::VR_AM_OneSaw (static_cast<float> (kind)) && w1 == armed::chainsaw)
+	{
+		return w2 != armed::chainsaw;
+	}
+	// (VR_AG_PairsFor, for one carrying a gun and a melee weapon too)
+	return qc::VR_AG_Pairs (w1, f1, w2, f2) != 0.0f ||
+	       (qc::VR_AG_DualGun (w1, f1) != 0.0f && qc::VR_AG_OneHanded (w2, f2) != 0.0f) ||
+	       (qc::VR_AG_OneHanded (w1, f1) != 0.0f && qc::VR_AG_DualGun (w2, f2) != 0.0f);
+}
+[[nodiscard]] bool codeMelee (int code)
+{
+	QCPP_VM ();
+	(void)qc::VR_AG_Decode (static_cast<float> (code));
+	return qc::VR_AG_Class (G->vr_ag_dec_wid) == armed::classMelee;
+}
 } // namespace
 
 namespace qc
@@ -170,8 +273,8 @@ void VR_AGR_SeedSet (glm::vec3 seed)
 	float c, t0;
 	// float c = VR_AGR_Mod(fabs(rint(cvar_hget(cvarh_vr_agrunt_repl_seed))), 30011);
 	c = qc::VR_AGR_Mod (qbi::fabs (qbi::rint (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_seed))), 30011.0f);
-	// if(vr_map_content_seed > 0)
-	if (G->vr_map_content_seed > 0.0f)
+	// (a seed set by hand deals the same in every run: the run's own left out)
+	if (G->vr_map_content_seed > 0.0f && qbi::cvar_hget (G->cvarh_vr_agrunt_repl_seed) == 0.0f)
 	{
 		// c = VR_AGR_Mod(c + 1 + VR_AGR_Mod(vr_map_content_seed, 30010), 30011); // (0: as before)
 		t0 = c + 1.0f;
@@ -387,6 +490,10 @@ float VR_AGR_MapIndex ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_MapIndex);
 	float n, best, i, c, before, v, j, t0, t1;
+	if (askedStorage.get ().map >= 0)
+	{
+		return static_cast<float> (askedStorage.get ().map);
+	}
 	// float n = strlen(mapname);
 	n = bi::strlen (G->mapname);
 	// float best = 0;
@@ -472,6 +579,14 @@ float VR_AGR_Owned (float wid)
 	const FnFrame frame (fnum::VR_AGR_Owned);
 	int p;
 	bool t0;
+	if (askedStorage.get ().arms == qvr::loadouts::Arms::All)
+	{
+		return qc::VR_Pack_WeaponAvailable (wid);
+	}
+	if (askedStorage.get ().arms == qvr::loadouts::Arms::None)
+	{
+		return wid == WID_FIST || wid == WID_AXE || wid == WID_SHOTGUN ? 1.0f : 0.0f; // (every player is eligible for them)
+	}
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// while(p)
@@ -1173,14 +1288,26 @@ float VR_AKN_IsKnight (float kind)
 	return t0 || (kind == G->AID_LAVA_NAILS_);
 }
 
+// What the settings give one of `kind`, no loadout rule asked (vr_agr_code, vr_agr_code2, vr_agr_gunaxe, vr_agr_tier).
 // vr_armedrepl.qc:481
-void VR_AGR_Pick (float kind, glm::vec3 seed)
+static void VR_AGR_SettingsPick (float kind, glm::vec3 seed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_Pick);
 	float t1 = F (87644); // (read before written on a path: the VM's slot)
 	float native, m, rareOk, ternary, ternary_77507, ternary_77508, sum, t, rw, rd, rg, w1, f1, k, t2, c2,
 	    ternary_77519, t0;
+	if (kind == armed::ogre || kind == qk::VR_AM_DGUARD || kind == qk::VR_AM_DCROSSBOW ||
+	    (qc::VR_AKN_IsKnight (kind) != 0.0f && qbi::cvar_hget (G->cvarh_vr_run_rangedknights) == 0.0f))
+	{
+		const qvr::loadouts::Loadout own = ownOf (kind);
+		qc::VR_AGR_SeedSet (seed);
+		G->vr_agr_code = static_cast<float> (own.code);
+		G->vr_agr_code2 = static_cast<float> (own.code2);
+		G->vr_agr_gunaxe = own.code2 != 0 ? 1.0f : 0.0f;
+		G->vr_agr_tier = 0.0f;
+		return;
+	}
 	// if(VR_AKN_IsKnight(kind))
 	t0 = qc::VR_AKN_IsKnight (kind) != 0.0f;
 	if (QI (t0))
@@ -1350,6 +1477,139 @@ void VR_AGR_Pick (float kind, glm::vec3 seed)
 	// };
 }
 
+// The settings' pick, then the loadout rules on it. The settings' random sequence goes on as if there were none.
+static qvr::loadouts::Loadout VR_AGR_RuledPick (float kind, glm::vec3 seed)
+{
+	QCPP_VM ();
+	VR_AGR_SettingsPick (kind, seed);
+	qvr::loadouts::Loadout got {.code = static_cast<int> (G->vr_agr_code), .code2 = static_cast<int> (G->vr_agr_code2)};
+	if (!ruled (kind))
+	{
+		return got;
+	}
+	const float s1 = G->vr_agr_s1, s2 = G->vr_agr_s2, s3 = G->vr_agr_s3;
+	qc::VR_AGR_SeedSet (seed);
+	const za::U64 own = (static_cast<za::U64> (G->vr_agr_s1) << 32) ^ (static_cast<za::U64> (G->vr_agr_s2) << 16) ^
+	                    static_cast<za::U64> (G->vr_agr_s3);
+	G->vr_agr_s1 = s1;
+	G->vr_agr_s2 = s2;
+	G->vr_agr_s3 = s3;
+	const float sk = qbi::rint (G->skill);
+	const qvr::loadouts::Situation at {.skill = sk <= 0.0f   ? 0
+	                                            : sk >= 3.0f ? 3
+	                                                         : static_cast<int> (sk),
+	                                   .map = static_cast<int> (qc::VR_AGR_MapIndex ()),
+	                                   .eligible = ruleEligible,
+	                                   .owns = ruleOwns,
+	                                   .holds = ruleHolds,
+	                                   .pairs = rulePairs};
+	qvr::loadouts::apply (static_cast<int> (kind), at, own, got);
+	if (got.rule >= 0 || got.rule2 >= 0)
+	{
+		G->vr_agr_code = static_cast<float> (got.code);
+		G->vr_agr_code2 = static_cast<float> (got.code2);
+		G->vr_agr_gunaxe = got.code2 > 0 && codeMelee (got.code) != codeMelee (got.code2) ? 1.0f : 0.0f;
+	}
+	return got;
+}
+
+// The one pick of an armed humanoid's loadout, a map's replacement or not (vr_agr_code, vr_agr_code2: its right hand's
+// armed code and its left's, 0 empty; vr_agr_gunaxe: .vr_ag_gunaxe): `kind` an armed row, `seed` any numbers: the same
+// ones, the same loadout. Outside a map's replacements: VR_AGR_PrecacheRules (kind) as the map loads.
+void VR_AGR_Pick (float kind, glm::vec3 seed)
+{
+	(void)VR_AGR_RuledPick (kind, seed);
+}
+
+bool VR_AGR_RollRules (Ent self, float kind)
+{
+	QCPP_VM ();
+	if (!ruled (kind))
+	{
+		return false;
+	}
+	const glm::vec3 seed = qc::VR_AGR_SeedOf (self, kind);
+	self.set (&qfields::vr_agr_seed, seed);
+	if (!qc::VR_Player ())
+	{
+		self.set (&qfields::vr_agr_pending, 1.0f); // (the map's own: its own weapons till a player is in: VR_AGR_Frame)
+		G->vr_agr_npending = G->vr_agr_npending + 1.0f;
+		return false;
+	}
+	qc::VR_AGR_Pick (kind, seed);
+	self.set (&qfields::weapon, G->vr_agr_code);
+	self.set (&qfields::weaponflags, 0.0f);
+	self.set (&qfields::weapon2, G->vr_agr_code2);
+	self.set (&qfields::weaponflags2, 0.0f);
+	self.set (&qfields::vr_ag_gunaxe, G->vr_agr_gunaxe);
+	return true;
+}
+
+// `count` more spawns rolled for the Loadout Rules window, on `skill` and map number `map`.
+void VR_AGR_Odds (int kind, int skill, int map, qvr::loadouts::Arms arms, int count, qvr::loadouts::Odds& out)
+{
+	QCPP_VM ();
+	const float keepSkill = G->skill;
+	G->skill = static_cast<float> (skill);
+	askedStorage.get () = {.map = map, .arms = arms};
+	const auto row = [] (int code)
+	{
+		const int w = code > 0 ? qvr::loadouts::weaponOfCode (code) : -1;
+		return w >= 0 ? w : qvr::loadouts::weaponCount ();
+	};
+	for (int i = 0; i < count; i++)
+	{
+		vm->qcpp_iters = 0; // (each a run of its own for the runaway check)
+		const int n = out.rolls++;
+		const glm::vec3 seed (static_cast<float> ((n * 7919 + 11) % 30011),
+		                      static_cast<float> ((n * 10457 + 5) % 29989),
+		                      static_cast<float> (kind + 1));
+		const qvr::loadouts::Loadout got = VR_AGR_RuledPick (static_cast<float> (kind), seed);
+		out.right[row (got.code)]++;
+		out.left[row (got.code2)]++;
+		if (got.rule >= 0)
+		{
+			out.rule[got.rule]++;
+		}
+		if (got.rule2 >= 0 && got.rule2 != got.rule)
+		{
+			out.rule[got.rule2]++;
+		}
+	}
+	askedStorage.get () = {};
+	G->skill = keepSkill;
+}
+
+void VR_AGR_Census ()
+{
+	QCPP_VM ();
+	unsigned hash = 2166136261u;
+	int count = 0;
+	for (Ent e = bi::nextent (G->world); e; e = bi::nextent (e))
+	{
+		if (!E (e)->vr_ag_prop)
+		{
+			continue;
+		}
+		const Ent one = E (e)->vr_ag_prop, two = E (e)->vr_ag_prop2;
+		const int kind = static_cast<int> (E (e)->vr_ag_kind), w1 = static_cast<int> (E (one)->weapon),
+		          f1 = static_cast<int> (E (one)->weaponflags), w2 = two ? static_cast<int> (E (two)->weapon) : 0;
+		const glm::vec3 seed = E (e)->vr_agr_seed;
+		Con_Printf ("loadouts: kind %d from %g %g: %d (flags %d), %d\n", kind, seed.x, seed.y, w1, f1, w2);
+		unsigned mine = 2166136261u; // (summed: the edicts' order left out)
+		for (const int v : {kind, static_cast<int> (seed.x), static_cast<int> (seed.y), w1, f1, w2})
+		{
+			mine = (mine ^ static_cast<unsigned> (v)) * 16777619u;
+		}
+		hash += mine;
+		count++;
+	}
+	Con_Printf ("loadouts: %s: %d armed, hash %08x\n",
+	            bi::strlen (G->mapname) > 0.0f ? PR_GetString (G->mapname.id ()) : "?",
+	            count,
+	            hash);
+}
+
 // vr_armedrepl.qc:552
 void VR_AGR_MarkNative (Ent g_)
 {
@@ -1358,6 +1618,11 @@ void VR_AGR_MarkNative (Ent g_)
 	float native;
 	int t1 = I (87644); // (read before written on a path: the VM's slot)
 	int t0;
+	if (E (g_)->vr_ag_kind == armed::ogre)
+	{
+		qc::VR_AM_OgreOwn (g_); // (its launcher, whatever its other hand holds)
+		return;
+	}
 	if (qc::VR_AKN_IsKnight (E (g_)->vr_ag_kind) != 0.0f)
 	{
 		return; // (runpreset2: a knight's never a native gun's, whose firing is a grunt's or an enforcer's own frames)
@@ -1433,7 +1698,9 @@ float VR_AGR_Replace (float kind)
 		return 0.0f;
 	}
 	// self.vr_agr = 1;
-	game::self ().set (&qfields::vr_agr, 1.0f);
+	// (2: the map names its weapon: no loadout rule asked)
+	const bool mapArmed = E (G->self)->weapon != 0.0f || E (G->self)->weapon2 != 0.0f;
+	game::self ().set (&qfields::vr_agr, mapArmed ? 2.0f : 1.0f);
 	// (runpreset2: an enforcer Promote Humanoids made of a grunt rolls the grunt's gun: its loadout as that kind)
 	const float rollKind = qc::VR_RunPromote_RollKind (G->self, kind);
 	// self.vr_agr_seed = VR_AGR_SeedOf(self, kind);
@@ -1449,7 +1716,7 @@ float VR_AGR_Replace (float kind)
 	// self.weaponflags2 = 0;
 	game::self ().set (&qfields::weaponflags2, 0.0f);
 	// if(VR_AGR_Varied())
-	t0 = qc::VR_AGR_Varied () != 0.0f;
+	t0 = qc::VR_AGR_Varied () != 0.0f || (!mapArmed && ruled (rollKind));
 	if (QI (t0))
 	{
 		// if(VR_Player())
@@ -1457,7 +1724,7 @@ float VR_AGR_Replace (float kind)
 		if (QI (t0))
 		{
 			// VR_AGR_Pick(kind, self.vr_agr_seed); // (a spawner's, a player in: rolled now)
-			qc::VR_AGR_Pick (rollKind, E (G->self)->vr_agr_seed);
+			(mapArmed ? VR_AGR_SettingsPick : qc::VR_AGR_Pick) (rollKind, E (G->self)->vr_agr_seed);
 			// self.weapon = vr_agr_code;
 			game::self ().set (&qfields::weapon, G->vr_agr_code);
 			// self.weapon2 = vr_agr_code2;
@@ -1574,7 +1841,13 @@ float VR_AKN_Replace ()
 	}
 	if (kind == armed::ogre)
 	{
-		qc::monster_vr_ogre (); // (its own chainsaw and launcher, or the map's "weapon"s)
+		const Ent me = G->self;
+		const bool rolled = me->weapon == 0.0f && me->weapon2 == 0.0f && qc::VR_AGR_RollRules (me, kind);
+		qc::monster_vr_ogre (); // (its own chainsaw and launcher, the rules' weapons or the map's "weapon"s)
+		if (rolled)
+		{
+			qc::VR_AGR_MarkNative (me);
+		}
 		return G->TRUE_;
 	}
 	// (runpreset2: one Promote Humanoids made of a grunt or an enforcer holds its old kind's gun, rolled as
@@ -1588,7 +1861,7 @@ float VR_AKN_Replace ()
 		game::self ().set (&qfields::weaponflags, 0.0f);
 		game::self ().set (&qfields::weapon2, 0.0f);
 		game::self ().set (&qfields::weaponflags2, 0.0f);
-		if (qc::VR_AGR_Varied () != 0.0f)
+		if (qc::VR_AGR_Varied () != 0.0f || ruled (rollKind))
 		{
 			if (bi::find (G->world, fld::classname, qstr::player))
 			{
@@ -1610,7 +1883,7 @@ float VR_AKN_Replace ()
 		// self.weapon = WID_SWORD;
 		game::self ().set (&qfields::weapon, 13.0f);
 		// if(cvar_hget(cvarh_vr_run_rangedknights)) // (Ranged Knights: his pool's roll, as a grunt replacement's)
-		t0 = QI (qbi::cvar_hget (G->cvarh_vr_run_rangedknights) != 0.0f);
+		t0 = QI (qbi::cvar_hget (G->cvarh_vr_run_rangedknights) != 0.0f || ruled (rollKind) ? 1.0f : 0.0f);
 		if (t0)
 		{
 			// self.vr_agr_seed = VR_AGR_SeedOf(self, kind);
@@ -1621,7 +1894,7 @@ float VR_AKN_Replace ()
 			if (t0)
 			{
 				// VR_AKN_Pick(kind, self.vr_agr_seed);
-				qc::VR_AKN_Pick (rollKind, E (G->self)->vr_agr_seed);
+				qc::VR_AGR_Pick (rollKind, E (G->self)->vr_agr_seed);
 				// self.weapon = vr_agr_code;
 				game::self ().set (&qfields::weapon, G->vr_agr_code);
 				// self.weapon2 = vr_agr_code2;
@@ -1674,25 +1947,17 @@ void VR_AGR_Resolve (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_Resolve);
-	float ternary, want, want2, flags;
-	int inst, ternary_77506, ternary_77507, ternary_77508, t0;
+	float want, want2, flags;
+	int inst, ternary_77506, ternary_77507, ternary_77508;
 	// g.vr_agr_pending = 0;
 	g_.set (&qfields::vr_agr_pending, 0.0f);
 	// (runpreset2: a promoted one rolls as the kind it was: VR_RunPromote_RollKind)
 	const float rollKind = qc::VR_RunPromote_RollKind (g_, E (g_)->vr_ag_kind);
 	// VR_AGR_Pick(g.vr_ag_kind, g.vr_agr_seed);
-	qc::VR_AGR_Pick (rollKind, E (g_)->vr_agr_seed);
+	(E (g_)->vr_agr == 2.0f ? VR_AGR_SettingsPick : qc::VR_AGR_Pick) (rollKind, E (g_)->vr_agr_seed);
 	// if(vr_agr_code == (VR_AKN_IsKnight(g.vr_ag_kind) ? WID_SWORD : VR_AGR_NativeOf(g.vr_ag_kind)) && vr_agr_code2 == 0)
-	t0 = QI (qc::VR_AKN_IsKnight (rollKind) != 0.0f);
-	if (t0)
-	{
-		ternary = 13.0f;
-	}
-	else
-	{
-		ternary = qc::VR_AGR_NativeOf (rollKind);
-	}
-	if ((G->vr_agr_code == ternary) && (G->vr_agr_code2 == 0.0f))
+	const qvr::loadouts::Loadout own = ownOf (rollKind);
+	if (G->vr_agr_code == static_cast<float> (own.code) && G->vr_agr_code2 == static_cast<float> (own.code2))
 	{
 		// return; // (its own gun, a knight's sword, as it spawned)
 		return;
@@ -1858,6 +2123,30 @@ void VR_AGR_PrecacheCode (float code)
 	// };
 }
 
+void VR_AGR_PrecacheRules (float kind)
+{
+	QCPP_VM ();
+	for (const qvr::loadouts::Rule& rule : qvr::loadouts::of (static_cast<int> (kind)))
+	{
+		const float code = static_cast<float> (qvr::loadouts::weaponCode (rule.weapon));
+		if (qc::VR_AG_Decode (code) == 0.0f)
+		{
+			continue; // (not in this game's data: never given)
+		}
+		qc::VR_AGR_PrecacheCode (code);
+		if (G->vr_ag_dec_up < 0.0f)
+		{
+			bi::precache_model (qc::DW_VRModelOf (G->vr_ag_dec_wid));
+		}
+		else if (G->vr_ag_dec_up > 0.0f)
+		{
+			const Str model = qc::AD_VRModelName (G->vr_ag_dec_wid); // (an AD upgrade's own)
+			qc::AD_EnsureVRModel (model);
+			bi::precache_model (model);
+		}
+	}
+}
+
 // vr_armedrepl.qc:747
 void VR_AGR_PrecacheArmour ()
 {
@@ -1899,6 +2188,22 @@ void VR_AGR_Precache ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_Precache);
 	float t, i, k, code, t0, t1;
+	const bool knights = qbi::cvar_hget (G->cvarh_vr_agknight) != 0.0f;
+	const bool on[] = {qbi::cvar_hget (G->cvarh_vr_agrunt_repl) != 0.0f,
+	                   qbi::cvar_hget (G->cvarh_vr_agrunt_repl) != 0.0f,
+	                   knights,
+	                   qbi::cvar_hget (G->cvarh_vr_agdknight) != 0.0f,
+	                   knights,
+	                   knights,
+	                   qvr::vr_agogre.value != 0.0f};
+	static_assert (sizeof (on) / sizeof (on[0]) == qvr::loadouts::kindCount);
+	for (int row = 0; row < qvr::loadouts::kindCount; row++)
+	{
+		if (on[row])
+		{
+			qc::VR_AGR_PrecacheRules (static_cast<float> (row));
+		}
+	}
 	// if(cvar_hget(cvarh_vr_run_rangedknights) && (cvar_hget(cvarh_vr_agknight) || cvar_hget(cvarh_vr_agdknight)))
 	t0 = qbi::cvar_hget (G->cvarh_vr_run_rangedknights);
 	t1 = t0 != 0.0f;

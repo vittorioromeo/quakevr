@@ -92,7 +92,9 @@ struct qgv_vr_armedrepl
 	float ad_PARTICLE_STYLE_MEGAH; // 15926
 	int _15927[20687];
 	game::Str vr_am_model; // 36614
-	int _36615[118];
+	int _36615[35];
+	float vr_am_classes; // 36650
+	int _36651[82];
 	float vr_ag_shots_fired; // 36733
 	int _36734[52];
 	float vr_ag_dec_wid; // 36786

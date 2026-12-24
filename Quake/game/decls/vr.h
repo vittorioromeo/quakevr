@@ -2394,6 +2394,8 @@ float VR_AKN_GunCount ();
 void VR_AKN_Pick (float, glm::vec3);
 float VR_AKN_IsKnight (float);
 void VR_AGR_Pick (float, glm::vec3);
+bool VR_AGR_RollRules (game::Ent self, float kind); // self's weapons by the loadout rules, or rolled once a player is in
+void VR_AGR_PrecacheRules (float kind); // every weapon kind's loadout rules can give
 void VR_AGR_MarkNative (game::Ent);
 float VR_AGR_Replace (float);
 float VR_AKN_Replace ();

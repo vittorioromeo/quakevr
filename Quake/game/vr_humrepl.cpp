@@ -1,6 +1,7 @@
 // vr_humrepl.cpp -- the game code of QuakeC's vr_humrepl.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
@@ -291,6 +292,7 @@ float VR_HUM_Replace (float v)
 	qc::VR_AM_Row (kind);
 	// self.classname = vr_am_classname; // (its row's monster from now on: monster_army, monster_enforcer, monster_knight)
 	game::self ().set (&qfields::classname, G->vr_am_classname);
+	const bool mapArmed = E (G->self)->weapon != 0.0f || E (G->self)->weapon2 != 0.0f;
 	// self.vr_agr = 1;                  // (a replacement: its map's trigger-spawn keys kept, VR_AM_Spawn)
 	game::self ().set (&qfields::vr_agr, 1.0f);
 	// self.vr_hum_variant = v;
@@ -313,6 +315,11 @@ float VR_HUM_Replace (float v)
 	game::self ().set (&qfields::weapon2, 0.0f);
 	// self.weaponflags2 = 0;
 	game::self ().set (&qfields::weaponflags2, 0.0f);
+	// (the loadout rules: AD's two knights are kinds of their own, any other variant keeps its own gun)
+	if (!mapArmed && (kind == qk::VR_AM_DGUARD || kind == qk::VR_AM_DCROSSBOW))
+	{
+		(void)qc::VR_AGR_RollRules (G->self, kind);
+	}
 	// entity me = self;
 	me = G->self.ofs ();
 	// VR_AM_Spawn(kind);

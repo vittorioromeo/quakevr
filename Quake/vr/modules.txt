@@ -165,7 +165,7 @@ server authoritative game/vr_gunprep game/vr_handgrabutil game/vr_haptics game/v
 server authoritative game/vr_hitreact_test game/vr_hitstagger game/vr_hitstagger_test game/vr_holdpoint_test
 server authoritative game/vr_holsterammo_test game/vr_hosterror_test game/vr_hotblade game/vr_hotblade_test
 server authoritative game/vr_humrepl game/vr_humrepl_test game/vr_humscheme_test game/vr_impacts_test
-server authoritative game/vr_impulse_test game/vr_infectdog_test game/vr_itemrules_test game/vr_itemutil
+server authoritative game/vr_impulse_test game/vr_infectdog_test game/vr_loadouts_test game/vr_itemrules_test game/vr_itemutil
 server authoritative game/vr_juice game/vr_kdtrig game/vr_knockdown game/vr_knockdown_test game/vr_leanaim
 server authoritative game/vr_ledgeshove_test game/vr_legsweep game/vr_limbs game/vr_limbs_test
 server authoritative game/vr_limbs_wear_test game/vr_liquids game/vr_load_models_test game/vr_magholster
@@ -309,7 +309,8 @@ server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr
 client local vr/vr_agarmor_check
 client local vr/vr_aggrip_view vr/vr_agcam
 shared process vr/vr_agholds
-shared process vr/vr_aggrip vr/vr_mgroup_data
+shared process vr/vr_aggrip vr/vr_mgroup_data vr/vr_loadouts
+server authoritative vr/vr_loadouts_server
 shared process vr/vr_agoffgrip
 server authoritative vr/vr_agposerec
 shared process vr/vr_armourdata
