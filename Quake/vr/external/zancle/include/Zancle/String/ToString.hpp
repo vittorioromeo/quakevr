@@ -6,6 +6,8 @@
 ////////////////////////////////////////////////////////////
 // Headers
 ////////////////////////////////////////////////////////////
+#include "Zancle/Config.hpp"
+
 #include "Zancle/String/String.hpp"
 #include "Zancle/String/ToChars.hpp"
 
@@ -76,6 +78,29 @@ void appendToString(String& str, const T value)
 
     str.append(buffer, static_cast<SizeT>(end - buffer));
 }
+
+
+////////////////////////////////////////////////////////////
+// Instantiated once, in `String.cpp`: number formatting is slow to compile. Other types are instantiated where used.
+////////////////////////////////////////////////////////////
+#define ZA_TO_STRING_EXTERN(T)                           \
+    extern template ZA_SYSTEM_API String toString<T>(T); \
+    extern template ZA_SYSTEM_API void   appendToString<T>(String&, T)
+
+ZA_TO_STRING_EXTERN(short);
+ZA_TO_STRING_EXTERN(int);
+ZA_TO_STRING_EXTERN(long);
+ZA_TO_STRING_EXTERN(long long);
+
+ZA_TO_STRING_EXTERN(unsigned short);
+ZA_TO_STRING_EXTERN(unsigned int);
+ZA_TO_STRING_EXTERN(unsigned long);
+ZA_TO_STRING_EXTERN(unsigned long long);
+
+ZA_TO_STRING_EXTERN(float);
+ZA_TO_STRING_EXTERN(double);
+
+#undef ZA_TO_STRING_EXTERN
 
 
 ////////////////////////////////////////////////////////////

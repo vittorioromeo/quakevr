@@ -37,19 +37,14 @@ namespace za::priv
 ///
 /// One heap block holds this header at offset 0 and the user's
 /// callable `F` placed at the next properly-aligned offset.
-/// `deinit` is a thunk instantiated per `F` that knows where the
-/// payload sits and how to destroy + free the whole allocation.
-///
-/// `runFirst == true`: run the callable, destroy it, free the block
-///                    (the success path: thread thunk on completion).
-/// `runFirst == false`: destroy the callable without running it,
-///                     free the block (the spawn-failure path).
+/// `run` is a thunk instantiated per `F` that knows where the payload
+/// sits: it runs the callable, destroys it, and frees the whole block.
 ///
 ////////////////////////////////////////////////////////////
 struct ThreadEntry
 {
     za::U64 id;
-    void (*deinit)(ThreadEntry*, bool runFirst) noexcept;
+    void (*run)(ThreadEntry*) noexcept;
 };
 
 } // namespace za::priv
@@ -227,10 +222,8 @@ private:
     ///
     /// The leading `int` tag distinguishes this overload from the
     /// public templated constructor (avoiding any chance of
-    /// overload-resolution ambiguity). The .cpp records `entry`,
-    /// stamps its id, and spawns the kernel thread; on spawn
-    /// failure it calls `entry->deinit(entry, /*runFirst*/ false)`
-    /// to clean up the allocated callable + entry block.
+    /// overload-resolution ambiguity). The .cpp stamps the id of
+    /// `entry` and spawns the kernel thread, which then owns it.
     ///
     ////////////////////////////////////////////////////////////
     Thread(int, priv::ThreadEntry* entry);
@@ -259,14 +252,12 @@ private:
 
         auto* const entry = ZA_PLACEMENT_NEW(mem)
             priv::ThreadEntry{/* id (overwritten by Thread(int, ...) below) */ 0u,
-                              /* deinit */
-                              +[](priv::ThreadEntry* const e, const bool runFirst) noexcept
+                              /* run */
+                              +[](priv::ThreadEntry* const e) noexcept
         {
             auto* const fn = reinterpret_cast<FT*>(reinterpret_cast<char*>(e) + fOffset);
 
-            if (runFirst)
-                (*fn)();
-
+            (*fn)();
             fn->~FT();
             ::operator delete(static_cast<void*>(e), std::align_val_t{alignment});
         }};
@@ -311,8 +302,7 @@ private:
     //
     ////////////////////////////////////////////////////////////
     alignas(za::U64) unsigned char m_native[16]{};
-    za::U64 m_id{0u};
-    bool    m_joinable{false};
+    za::U64 m_id{0u}; //!< `0` iff not joinable
 };
 
 
