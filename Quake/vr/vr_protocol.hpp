@@ -263,6 +263,11 @@ inline constexpr int moveFlatProneBit = 1 << 13;
 // The same bit from a headset client (no moveFlatplayBit): its slide gesture held (vr_slide: the turning stick pulled
 // straight down; vr_slide.cpp). Sent only with vr_slide on: an older build's, or vr_slide 0, never slides.
 inline constexpr int moveSlideBit = moveFlatCrouchBit;
+// Bit 9, client->server only, with bit 0 (a teleport): the aim went through seamless teleporters, and the move's
+// teleportTarget is the aim's end, not a spot: the server resolves the aim itself (VR_ClientTeleport; vr_teleport_aim.hpp).
+// (No client has sent it since the reload buttons went; QC's own is the "previous" of bit 8, never set by a move. A server older than
+// this moves him to the aim's end if he fits there, as his aim past a teleporter did.)
+inline constexpr int moveTeleportThroughBit = 1 << 9;
 
 // VR stats (cl.stats / cl.statsf indices).
 enum Stat : int

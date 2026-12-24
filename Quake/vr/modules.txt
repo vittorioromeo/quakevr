@@ -640,6 +640,7 @@ client local vr/vr_mptest
 server authoritative vr/vr_mptest_server
 server authoritative vr/vr_portals vr/vr_portals_sender
 shared replicated vr/vr_portals_scene
+shared stateless vr/vr_teleport_aim
 client local vr/vr_portals_view vr/vr_gatepicture vr/vr_gatetransition
 client replicated vr/vr_portals_replica
 client local vr/vr_backend_mock

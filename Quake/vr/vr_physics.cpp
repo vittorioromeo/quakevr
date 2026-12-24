@@ -71,6 +71,7 @@
 #include "vr_server.hpp"
 #include "vr_portals.hpp"
 #include "vr_protocol.hpp"
+#include "vr_teleport_aim.hpp"
 #include "vr_units.hpp"
 #include "vr_grip_geometry.hpp"
 #include "vr_profile.hpp"
@@ -1570,10 +1571,23 @@ extern "C" int VR_ClientTeleport(edict_t* ent)
         Con_DPrintf("teleport refused: %.0f units away\n", glm::distance(vec(ent->v.origin), target));
         return 0;
     }
-    vec3_t t{target.x, target.y, target.z};
+    // Through seamless teleporters: the client says only where the aim ends. The server follows it from where it has him.
+    teleport::Aim aim;
+    const bool    through = (move->vrBits0 & protocol::moveTeleportThroughBit) != 0;
+    if (through)
+    {
+        aim = teleport::serverResolve(ent, target);
+        if (aim.landing == teleport::Landing::None)
+        {
+            Con_DPrintf("teleport refused: the aim lands nowhere (%d teleporters on the way)\n", aim.through);
+            return 0;
+        }
+    }
+    const glm::vec3 spot = through ? aim.spot : target;
+    vec3_t          t{spot.x, spot.y, spot.z};
     if (SV_Move(t, ent->v.mins, ent->v.maxs, t, MOVE_NOMONSTERS, ent).startsolid)
     {
-        Con_DPrintf("teleport refused: no room at %.0f %.0f %.0f\n", target.x, target.y, target.z);
+        Con_DPrintf("teleport refused: no room at %.0f %.0f %.0f\n", spot.x, spot.y, spot.z);
         return 0;
     }
     // Smooth + Teleport (his own vr_teleport_enabled 2, vr_teleport.cpp): from the ground only (not in the air,
@@ -1604,16 +1618,23 @@ extern "C" int VR_ClientTeleport(edict_t* ent)
         // along a line from where it was, which a wall would cut (it was dropped as stuck).
         fieldFloat(ent, f().carry_teleported) = static_cast<float>(qcvm->time) + 0.3f;
     }
+    if (aim.through > 0 && !teleport::serverPassages(ent, aim))
+    {
+        return ent->free ? -1 : 1; // (something on the way took him elsewhere)
+    }
     for (int i = 0; i < 3; i++)
     {
-        ent->v.origin[i] = ent->v.oldorigin[i] = target[i];
+        ent->v.origin[i] = ent->v.oldorigin[i] = spot[i];
     }
     VR_FindRadius_Dirty(ent); // (moved in C: findradius tests it by itself until it is linked)
     // Landed in a teleporter (teleport2: the aim goes through triggers; the start map's skill gates aimed into):
     // Quake's trigger_teleport fires as the post-think links him (touching it); a see-through gate (vr_portals_walk,
     // which QuakeC's teleport_touch leaves players to) carries him through as walking in would, once past its plane.
     SV_LinkEdict(ent, false);
-    VR_PortalTeleportArrive(ent);
+    if (!through)
+    {
+        VR_PortalTeleportArrive(ent);
+    }
 
     return 1;
 }

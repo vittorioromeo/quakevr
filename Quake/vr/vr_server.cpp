@@ -2730,7 +2730,8 @@ void applyVrMove(client_t* client, const VrMove& sent)
         prev.valid && clientBits.get(clientNum).moves > 1 && (prev.move.vrBits0 & vrBitsTeleporting) &&
         !(move.vrBits0 & vrBitsTeleporting))
     {
-        kept.vrBits0 |= vrBitsTeleporting;
+        kept.vrBits0 = static_cast<za::U16>(
+            kept.vrBits0 | (prev.move.vrBits0 & (vrBitsTeleporting | protocol::moveTeleportThroughBit)));
         kept.teleportTarget = prev.move.teleportTarget;
     }
     // A height sample belongs to one move. Invalid or absent tracking must never inherit the last sample.
@@ -2777,8 +2778,8 @@ void applyVrMove(client_t* client, const VrMove& sent)
     ClientBits& bits = clientBits.get(clientNum);
     // Every move since the server's last frame counts: a press (and release) between two frames is seen this frame,
     // the bits ORed (the last move won: MP_PLAN.md, B2). VR_MoveMerges counted this move.
-    const int movedBits = move.vrBits0 &
-                          ~(protocol::moveFlatplayBit | protocol::moveFlatCrouchBit | protocol::moveFlatProneBit);
+    const int movedBits = move.vrBits0 & ~(protocol::moveFlatplayBit | protocol::moveFlatCrouchBit |
+                                           protocol::moveFlatProneBit | protocol::moveTeleportThroughBit);
     bits.received       = bits.moves > 1 ? (bits.received | movedBits) : movedBits;
     // This player plays flatscreen (-flatscreenmode, his own client's: vr_flatplay.cpp): the QC's per-player gate
     // (VR_FlatPlay: no reloading, E's grab, 1 and 2 cycling; the hands' touch below).
