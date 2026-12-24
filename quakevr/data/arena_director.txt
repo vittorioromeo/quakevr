@@ -9,6 +9,7 @@
 //   share  max share of a wave's threat budget it may take            weight base pick weight (before biases)
 //   tags   what the themes bias on (humanoid, monster, knight, melee, ranged, far, flying, fast, cheap ...)
 //   arms   a body's weapons: any, melee (blades only), guns (anything but blades), none (its own attack)
+//   saw    1: a chainsaw or a drill comes beside the body's weapon, at no cost of its own (the ogre)
 //   family a weapon's family (One Family): shotguns, bullets, explosives, energy, blades
 //   title  its words in a boss's countdown
 
@@ -51,7 +52,9 @@ body zombie         { kind "zombie"            cost "6"  from "3"  share "0.3"  
 body dog            { kind "dog"               cost "5"  from "6"  share "0.3"  weight "0.7" arms "none" tags "monster melee fast cheap" title "a dog" }
 body knight         { kind "knight"            cost "8"  from "4"  share "0.3"  weight "0.7" arms "none" tags "monster melee" title "a knight" }
 body wizard         { kind "wizard"            cost "12" from "10" share "0.25" arms "none"  tags "monster ranged flying far" title "a scrag" }
-body ogre           { kind "ogre"              cost "25" from "8"  share "0.4"  arms "none"  tags "monster ranged" title "an ogre" }
+// an armed ogre (vr_agogre or not): a weapon as an enforcer's, a chainsaw or a drill beside it in the body's cost (saw "1":
+// no second weapon bought; a monster to `humanoid`). weight: over all its weapons, so as many come as before.
+body ogre           { kind "ogre"              cost "14" from "8"  share "0.4"  weight "0.1"  arms "any" saw "1" tags "monster" title "an ogre" }
 body fiend          { kind "demon"             cost "30" from "12" share "0.4"  arms "none"  tags "monster melee fast" title "a fiend" }
 body hknight        { kind "hellknight"        cost "30" from "16" share "0.4"  arms "none"  tags "monster ranged" title "a death knight" }
 body shalrath       { kind "shalrath"          cost "45" from "20" share "0.35" arms "none"  tags "monster ranged" title "a vore" }
@@ -113,7 +116,7 @@ extra boss          { mult "2.5" second "0.6" }
 
 // ---- bosses: candidates by wave; weapon "tierpick": the best tier unlocked; armour: its type (else above the wave's)
 boss enforcer_gun  { body "enforcer"  weapon "tierpick" from "5"  until "14" weight "1" }
-boss ogre          { body "ogre"      from "10" weight "1" }
+boss ogre          { body "ogre"      weapon "tierpick" armour "0" from "10" weight "1" }
 boss grunt_top     { body "grunt"     weapon "tierpick" from "15" weight "0.7" }
 boss hknight       { body "hknight"   from "16" weight "1" }
 boss armed_dk      { body "armed_dk"  weapon "tierpick" from "18" weight "1" }

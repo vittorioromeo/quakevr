@@ -75,7 +75,7 @@ their place.
 
 ## 2. The cost table
 
-Costs are **threat points**. An unarmed grunt is 4, a shotgun grunt 8, an ogre 25, a rocket grunt 20.
+Costs are **threat points**. An unarmed grunt is 4, a shotgun grunt 8, an ogre with a grenade launcher 28, a rocket grunt 20.
 The evidence: id's health (`ad_chaosmode.qc` `ad_HP_MON*`: grunt 30, dog 25, zombie 60, knight 75, enforcer and scrag
 80, ogre 200, death knight 250, fiend 300, vore 400, shambler 600); the weapons' player damage (an armed humanoid fires
 the player's weapon, times `vr_agrunt_damage_scale`, at its AI's own cadence, so only the ratios matter): shotgun
@@ -100,7 +100,7 @@ Waves are Normal's. Difficulty moves every `from` past wave 3 as `VR_ARENA_WaveA
 | dog | 5 | 6 | 0.3 | 0.7 | fodder | 25 hp, fast, bites; today's wave 6 |
 | knight | 8 | 4 | 0.3 | 0.7 | fodder | 75 hp, melee; today's wave 4 |
 | scrag (wizard) | 12 | 10 | 0.25 | 1 | fodder | 80 hp, flies, spits at range (new to the arena's own waves; g) |
-| ogre | 25 | 8 | 0.4 | 1 | heavy | 200 hp, grenades and a chainsaw; today's wave 8 |
+| ogre (armed) | 14 | 8 | 0.4 | 0.1 | mid-heavy | 200 hp and a chainsaw or a drill (in this cost); its gun is added (section 13, "The ogres' weapons") |
 | fiend | 30 | 12 | 0.4 | 1 | heavy | 300 hp, the leap does 40-60; today's wave 12 |
 | death knight | 30 | 16 | 0.4 | 1 | heavy | 250 hp, magic spray, sword; today's wave 16 |
 | vore (shalrath) | 45 | 20 | 0.35 | 1 | heavy | 400 hp, homing 40-damage voreballs (new; g) |
@@ -439,6 +439,26 @@ Variety with and without them (Normal, wave size 1, 300 seeds; distinct per 5-wa
 Gun knights appear in 25% of all waves (about 40% of the waves from 12 on), gun death knights in 9%, Knightfall in
 3%. Repeats from wave to wave: 17% in both. The planner's own test over 160 runs counted 5586 gun-knight foes, 1413
 gun death knights, 179 red gun death knight bosses and 168 Knightfall waves (`vr_arena_director_test`).
+
+### The ogres' weapons (ogrespecial, 2026-12-24)
+
+The arena's ogres (`body ogre`, `boss ogre`, a preset's `ogre`) are armed ogres (`monster_vr_ogre`), whatever `vr_agogre`
+says; none is id's.
+
+- A wave gives an ogre a weapon as it gives an enforcer one (`arms "any"`): of those its wave has unlocked, at that
+  weapon's cost. The body costs 14 (it was 25, its grenade launcher in it): with a shotgun 18, a super nailgun 26, a grenade
+  launcher 28 (from wave 10), a rocket launcher 30 (from wave 13).
+- 85% of those with a one-handed weapon also hold a chainsaw, 3 in 10 of them a drill, in the right hand
+  (`vr_arena_ogre_saw` 0.85, `vr_arena_ogre_drill` 0.3: Tunables > Combat > Survival Arena). `saw "1"` in the data: it costs
+  nothing more, the wave buys no second weapon for one, and the `humanoid` quota counts it as a monster. An ogre with a
+  two-handed weapon holds that alone. `VR_ARENA_PlanOgres` (`Quake/game/vr_arena_ogre.cpp`).
+- The boss takes the best gun unlocked (`weapon "tierpick"`) and always a saw; no armour (`armour "0"`), so it still fits
+  wave 10's boss share. Other ogres may be given armour, as an enforcer may.
+- As many come as before (weight 0.1 over all its weapons; a wave's mean over 400 seeds, before / after): wave 10 0.56 /
+  0.61, wave 15 0.61 / 0.61, wave 20 0.21 / 0.28, the other waves 0 to 0.19 / 0.04 to 0.15.
+- The classic waves (`vr_arena_director 0`) arm theirs the same way. A preset's ogre with no weapon named holds its own
+  two; the wave editor offers it every weapon.
+- `vr_arena_test 46`; scene `arena_ogres`.
 
 ### The spawn cadence (your ask)
 

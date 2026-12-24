@@ -10,7 +10,11 @@ struct qgv_vr_armedgrunt_range_test
 	int _0[31];
 	float time; // 31
 	float frametime; // 32
-	int _33[583];
+	int _33[36];
+	float trace_startsolid; // 69
+	int _70[8];
+	game::Ent trace_ent; // 78
+	int _79[537];
 	float cVR_OffHand; // 616
 	float TRUE_; // 617
 	int _618[8];

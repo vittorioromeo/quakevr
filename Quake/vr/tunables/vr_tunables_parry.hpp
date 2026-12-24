@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "f9732bd4a4c41a02")
+#pragma detect_mismatch("qvr_tunables_table", "0a5c91c92ab1c5af")
 #endif
 
 namespace qvr
@@ -38,7 +38,7 @@ inline constexpr Tunable vr_parry_stamina_delay{"vr_parry_stamina_delay", "2", t
 inline constexpr Tunable vr_parry_stamina_regen{"vr_parry_stamina_regen", "25", tunableValue("25")};
 inline constexpr Tunable vr_parry_stamina_warn{"vr_parry_stamina_warn", "1", tunableValue("1")};
 #else
-extern Tunable tunables[3984]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3986]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_parry_muzzle_angle = tunables[124];
 inline constexpr Tunable& vr_parry_stagger_frames = tunables[1495];
 inline constexpr Tunable& vr_parry_stagger_sway = tunables[1496];

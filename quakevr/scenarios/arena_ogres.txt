@@ -1,0 +1,16 @@
+# arena_ogres: the Survival Arena's armed ogres (ogrespecial; docs/vr-port/ARENA_DIRECTOR.md, "The ogres' weapons"; the full check is vr_arena_test 46)
+title Survival Arena: four of the weapons its ogres come with
+map vrarena
+start 0 0 120 45
+god
+notarget
+cvar vr_agrunt_freeze 1
+# Chainsaw and grenade launcher (from wave 10)
+spawnarmed monster_vr_ogre 14 8 200 -112
+# Chainsaw and nailgun
+spawnarmed monster_vr_ogre 14 6 200 -38
+# Drill and super nailgun
+spawnarmed monster_vr_ogre 107 7 200 38
+# Drill and double-barrelled shotgun
+spawnarmed monster_vr_ogre 107 5 200 112
+hint The ogres of the Survival Arena now hold a weapon of their wave and a chainsaw or a drill, whatever Armed Ogres says. These stand still; the real ones come from wave 8, or as a boss from wave 10.

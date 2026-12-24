@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_consts.h"
 #include "vr_armedkinds.h"
+#include "vr_ogrevariants.h"
 #include "../vr/cvars/vr_cvars_misc_a.hpp"
 #include "../vr/vr_loadouts.hpp"
 #include "../vr/vr_shared_world.hpp"
@@ -151,6 +152,13 @@ qvr::seat::SharedWorld<Asked, qvr::seat::Replication::Authoritative> askedStorag
 		return {.code = WID_ADCROSSBOW};
 	}
 	return {.code = qc::VR_AKN_IsKnight (kind) != 0.0f ? WID_SWORD : static_cast<int> (qc::VR_AGR_NativeOf (kind))};
+}
+
+// g_'s own weapons: an add-on's ogre's (vr_ogrevariants.h; `rule` set: its right hand's never the rules'), else its row's.
+[[nodiscard]] qvr::loadouts::Loadout ownOfOne (Ent g_, float kind)
+{
+	const armed::OgreVariant* const ogre = armed::ogreVariant (g_->vr_hum_variant);
+	return ogre ? qvr::loadouts::Loadout {.code = ogre->code, .code2 = ogre->code2, .rule = 0} : ownOf (kind);
 }
 
 // The rules' questions (qvr::loadouts::Situation).
@@ -1478,11 +1486,21 @@ static void VR_AGR_SettingsPick (float kind, glm::vec3 seed)
 }
 
 // The settings' pick, then the loadout rules on it. The settings' random sequence goes on as if there were none.
-static qvr::loadouts::Loadout VR_AGR_RuledPick (float kind, glm::vec3 seed)
+// `one`: the monster it is for, whose own weapons may not be its row's (ownOfOne); null: any of `kind`.
+static qvr::loadouts::Loadout VR_AGR_RuledPick (float kind, glm::vec3 seed, Ent one = Ent {})
 {
 	QCPP_VM ();
 	VR_AGR_SettingsPick (kind, seed);
+	const bool variant = one && armed::ogreVariant (one->vr_hum_variant);
+	if (variant)
+	{
+		const qvr::loadouts::Loadout own = ownOfOne (one, kind);
+		G->vr_agr_code = static_cast<float> (own.code);
+		G->vr_agr_code2 = static_cast<float> (own.code2);
+		G->vr_agr_gunaxe = 0.0f;
+	}
 	qvr::loadouts::Loadout got {.code = static_cast<int> (G->vr_agr_code), .code2 = static_cast<int> (G->vr_agr_code2)};
+	got.rule = variant ? 0 : -1;
 	if (!ruled (kind))
 	{
 		return got;
@@ -1536,7 +1554,7 @@ bool VR_AGR_RollRules (Ent self, float kind)
 		G->vr_agr_npending = G->vr_agr_npending + 1.0f;
 		return false;
 	}
-	qc::VR_AGR_Pick (kind, seed);
+	(void)VR_AGR_RuledPick (kind, seed, self);
 	self.set (&qfields::weapon, G->vr_agr_code);
 	self.set (&qfields::weaponflags, 0.0f);
 	self.set (&qfields::weapon2, G->vr_agr_code2);
@@ -1822,7 +1840,8 @@ float VR_AKN_Replace ()
 	t0 = QI (!qc::VR_OtherFlags ());
 	if (t0)
 	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)49154.0f);
+		// (2: a knight's a statue; an ogre's Rogue's multi-grenade one, below)
+		t1 = (float)((int)E (G->self)->spawnflags & (kind == armed::ogre ? 49152 : 49154));
 	}
 	if (QF (t0) && t1)
 	{
@@ -1843,6 +1862,10 @@ float VR_AKN_Replace ()
 	if (kind == armed::ogre)
 	{
 		const Ent me = G->self;
+		if (!qc::VR_OtherFlags () && (static_cast<int> (me->spawnflags) & 2) != 0)
+		{
+			return qc::VR_HUM_Replace (armed::ogreBoss); // (Rogue's, its multi-grenades its launcher's)
+		}
 		const bool rolled = me->weapon == 0.0f && me->weapon2 == 0.0f && qc::VR_AGR_RollRules (me, kind);
 		qc::monster_vr_ogre (); // (its own chainsaw and launcher, the rules' weapons or the map's "weapon"s)
 		if (rolled)
@@ -1955,9 +1978,16 @@ void VR_AGR_Resolve (Ent g_)
 	// (runpreset2: a promoted one rolls as the kind it was: VR_RunPromote_RollKind)
 	const float rollKind = qc::VR_RunPromote_RollKind (g_, E (g_)->vr_ag_kind);
 	// VR_AGR_Pick(g.vr_ag_kind, g.vr_agr_seed);
-	(E (g_)->vr_agr == 2.0f ? VR_AGR_SettingsPick : qc::VR_AGR_Pick) (rollKind, E (g_)->vr_agr_seed);
+	if (E (g_)->vr_agr == 2.0f)
+	{
+		VR_AGR_SettingsPick (rollKind, E (g_)->vr_agr_seed);
+	}
+	else
+	{
+		(void)VR_AGR_RuledPick (rollKind, E (g_)->vr_agr_seed, g_);
+	}
 	// if(vr_agr_code == (VR_AKN_IsKnight(g.vr_ag_kind) ? WID_SWORD : VR_AGR_NativeOf(g.vr_ag_kind)) && vr_agr_code2 == 0)
-	const qvr::loadouts::Loadout own = ownOf (rollKind);
+	const qvr::loadouts::Loadout own = ownOfOne (g_, rollKind);
 	if (G->vr_agr_code == static_cast<float> (own.code) && G->vr_agr_code2 == static_cast<float> (own.code2))
 	{
 		// return; // (its own gun, a knight's sword, as it spawned)

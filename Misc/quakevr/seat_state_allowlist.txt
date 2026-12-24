@@ -420,6 +420,7 @@ Quake/game/vr_humscheme_test.cpp|hs TestFixture Only the server humscheme test.c
 Quake/game/vr_ogresaw_test.cpp|st TestFixture Only the server ogresaw test.cpp|st test owns this fixture during its run.
 Quake/game/vr_infectdog_test.cpp|idg TestFixture Only the server infectdog test.cpp|idg test owns this fixture during its run.
 Quake/game/vr_ogrereach_test.cpp|run TestFixture Only the server ogrereach test.cpp|run test owns this fixture during its run.
+Quake/game/vr_armedgrunt_range_test.cpp|rangeRun TestFixture Only the server range test owns this fixture during its run.
 Quake/game/vr_magmom_test.cpp|mt TestFixture Only the server magmom test.cpp|mt test owns this fixture during its run.
 Quake/game/vr_momentum_test.cpp|mt TestFixture Only the server momentum test.cpp|mt test owns this fixture during its run.
 Quake/game/vr_mpgame_test.cpp|run TestFixture Only the server mpgame test.cpp|run test owns this fixture during its run.
@@ -818,4 +819,5 @@ Quake/vr/vr_surfheight.cpp|kept AssetCache The world's normal maps' heights in s
 Quake/vr/vr_loadouts.cpp|state Process The one loadout rules file, read at the start: the server's picks and the local editor share it.
 Quake/game/vr_armedrepl.cpp|askedStorage SharedWorld The odds tool's stand-ins for the map number and the players' weapons, set and cleared in one call.
 Quake/game/vr_loadouts_test.cpp|lt TestFixture Only the server loadouts test owns this fixture during its run.
+Quake/game/vr_ogrevariants_test.cpp|vt TestFixture Only the server ogre variants test owns this fixture during its run.
 Quake/vr/vr_loadoutstudio.cpp|win Device The one desktop ImGui window of the loadout rules, its undo list and its odds; no player's state.

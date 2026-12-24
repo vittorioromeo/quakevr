@@ -384,7 +384,7 @@ class Budget:
                 cand = [c for c in cand if c[0] == "grunt"]
                 if not cand:
                     break
-            hum = [c for c in cand if c[1]]
+            hum = [c for c in cand if c[1] and "saw" not in self.t.bodies[c[0]]]  # (the ogre: a monster)
             if hum and self.r.random() < float(theme.get("humanoid", self.roles["humanoid"])):
                 cand = hum
             ws = [self.weight(c, w, theme, fam, spent_items, counts) for c in cand]
@@ -460,7 +460,8 @@ class Budget:
             opts = []
             if best and not f.get("armour"):
                 opts.append(("armour", .75))
-            if t.unlocked(t.extras["second_weapon"], w) and f["gun"] and f["gun"] != "fists" and not f.get("gun2"):
+            if t.unlocked(t.extras["second_weapon"], w) and f["gun"] and f["gun"] != "fists" and not f.get("gun2") \
+                    and "saw" not in t.bodies[f["body"]]:
                 opts.append(("gun2", .15))
             if t.unlocked(t.extras["infected"], w) and not f.get("infected"):
                 opts.append(("infected", .10))
@@ -613,6 +614,7 @@ def run(director_cls, t, seeds, waves, **kw):
             m["repeat"].append(len(combos & prev) / max(1, len(combos)) if w > 1 else 0)
             m["armoured"].append(sum(1 for f in P if f.get("armour")) / max(1, len(P)))
             m["human"].append(sum(1 for f in P if t.bodies[f["body"]].get("arms") != "none") / max(1, len(P)))
+            m["ogres"].append(sum(1 for f in P if f["body"] == "ogre"))
             m["extras"].append(sum(1 for f in P if f.get("gun2") or f.get("infected")))
             m["forced"].append(1 if info.get("forced") else 0)
             m["reinf"].append(info.get("reinf", 0))
@@ -794,6 +796,7 @@ def main():
             nv = mean([len(new[2][(k, kind, s)]) for s in range(a.seeds)])
             vals.append("%5.1f/%5.1f" % (cv, nv))
         print("  waves %2d-%2d: combos %s  guns %s  bodies %s" % (k * 5 + 1, k * 5 + 5, *vals))
+    print("\nogres a wave (budget): " + " ".join("%d:%.2f" % (w, mean(new[0][w]["ogres"])) for w in range(1, W + 1)))
     tot = lambda r, k: sum(sum(r[0][w][k]) for w in range(1, W + 1)) / a.seeds
     print("\nper run: progression forced (budget) %.2f; drought waves (3+ waves without a new gun) cur %.2f budget %.2f;"
           " reinforcement foes (budget) %.1f; extras (2nd gun/infected) %.1f" % (

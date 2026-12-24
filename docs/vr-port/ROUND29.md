@@ -343,3 +343,45 @@ The test turns craters off: a stray ogre grenade holed the floor and every later
 Fixed on the way: `VR_Knockdown_Restagger`'s debug print (`vr_knockdown_debug 1`) named the monster by the wrong string number.
 
 Open: the numbers are measured on the mock with scripted blows, not with real hands.
+With you 15 units to and fro across that distance, then across the one it takes the gun again at (150 to 188), each kind swaps
+once at each.
+
+**Range test (48) with the ogre** (`vr_agrunt_test_kind 6`; branch agent/ogreburst, 2026-12-24). Its cases after the rocket
+launcher began wrong, at any `vr_agrunt_stand_ogre`: a crater's or its rubble's brush filled the player's start, the engine's
+unstick put him back where the case before had left him (8 to 430 units from the ogre, not 236), and a rocket still flying could
+knock the next gun out of the ogre's hands (the likely cause: not traced), so it ran past him to fetch it. The test now turns `vr_geomod` off, clears the shots
+and fails a case whose start is not free. The ogre keeps 182 to 188 units with the burst rifle. A player walking into an ogre (its least
+distance is 100, a grunt's 128) does reach it; his axe staggers it, and it can't shove staggered. That case asks for a shove only when the
+ogre stood by him unstaggered for over 1 s.
+## loadoutrules: rules for the armed humanoids' weapons, and an editor (branch agent/loadoutrules, 2026-12-24)
+
+- With Armed Ogres on (`vr_agogre`, still 0 by default) a few of a map's ogres hold a drill in place of the chainsaw, or a
+  nailgun, super nailgun, shotgun, double-barrelled shotgun or (from an episode's fifth map) rocket launcher in place of the
+  grenade launcher. Chances on Easy, then what Nightmare adds: drill 8 +4, rocket launcher 4 +2, super nailgun 7 +5,
+  nailgun 7 +3, double-barrelled shotgun 6 +3, shotgun 3 +2; all but the drill and the shotgun only once a player is
+  eligible for that gun. Chainsaw and grenade launcher stay with 69 / 64 / 60 / 56% of them (Easy to Nightmare, map 7,
+  every weapon) and 88 / 87 / 84 / 83% for a player with the first weapons.
+- The rules are `quakevr/data/loadouts.txt`, for every armed kind; its language, the pick and the seed: ARMED_MONSTERS.md,
+  "Loadout rules". The other kinds ship without rules: their weapons are as before.
+- The Loadout Rules window (`vr_loadoutstudio`, flat screen) edits them.
+- `vr_agrunt_repl_seed` other than 0 now deals the same weapons in every game. Before, the run's own seed was still mixed
+  in unless New Each Time was off. The help of both rows says what they do now.
+- Tests: `vr_agrunt_test 295` 14/0, `loadout_seed_test.py` 6/0, `vr_loadoutstudio test` 15/0.
+- Open: the window is flat-screen only, like the Weather Studio. In a headset, edit the file and `vr_loadouts_reload`.
+
+## ogrespecial: the add-ons' special ogres armed, and the Survival Arena's (branch agent/ogrespecial, 2026-12-24)
+
+- With Armed Ogres on (`vr_agogre`, still 0 by default) the add-ons' special ogres are armed ogres with their own weapon:
+  AD's hammer ogre the held hammer, the mace ogre the held mace, the cleaver ogre an axe, the flak ogre (AD, Quoth) a super
+  nailgun; MG1's and Dwell's marksman a chainsaw and a grenade launcher, MG3's rocket ogre a chainsaw and a rocket launcher,
+  Rogue's multi-grenade ogre its launcher that throws several. Health, kill message, targets, flags, count and drops are the
+  add-on's. The table and what each holds: ARMED_MONSTERS.md, "The add-ons' ogres".
+- Not replaced: AD's fishing ogres, Freddie and Edie.
+- The Survival Arena's ogres are armed ones whatever `vr_agogre` says: a weapon of their wave and a chainsaw or a drill.
+  Costs, odds and how many come: ARENA_DIRECTOR.md, "The ogres' weapons".
+- Tests: `vr_agrunt_test 297` 28/0 in AD's campaign and 10/0 in id's; `ogrevariants_maps.sh`: nine maps (AD, Quoth, Rogue,
+  Hipnotic, MG1, MG3) load with the setting off and on, same monster counts, no error; `vr_arena_test 46` 9/0: over 4 seeds
+  16 ogres of the director's waves with 6 loadouts, 32 of the classic waves with 13; `vr_arena_director_test` 333/0.
+- Open: AD's hammer, mace and cleaver ogres no longer throw grenades. All wear id's ogre's look: AD's meshes and MG3's skin
+  don't fit the armed model. An ogre felled in the arena drops its saw or drill, from wave 8 on; the arena's own chainsaws
+  start at wave 16.

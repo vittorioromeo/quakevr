@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "f9732bd4a4c41a02")
+#pragma detect_mismatch("qvr_tunables_table", "0a5c91c92ab1c5af")
 #endif
 
 namespace qvr
@@ -76,7 +76,7 @@ inline constexpr Tunable vr_throw_grab_press{"vr_throw_grab_press", "0.7", tunab
 inline constexpr Tunable vr_throw_2h_window{"vr_throw_2h_window", "0.2", tunableValue("0.2")};
 inline constexpr Tunable vr_throw_2h_damage{"vr_throw_2h_damage", "1.25", tunableValue("1.25")};
 #else
-extern Tunable tunables[3984]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3986]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_throw_peak_span = tunables[13];
 inline constexpr Tunable& vr_throw_ang_threshold = tunables[14];
 inline constexpr Tunable& vr_throw_ang_factor = tunables[15];
@@ -137,7 +137,7 @@ inline constexpr Tunable& vr_throw_point_rev_blade = tunables[633];
 inline constexpr Tunable& vr_throw_self_grace = tunables[641];
 inline constexpr Tunable& vr_throw_grab_press = tunables[642];
 inline constexpr Tunable& vr_throw_2h_window = tunables[643];
-inline constexpr Tunable& vr_throw_2h_damage = tunables[1632];
+inline constexpr Tunable& vr_throw_2h_damage = tunables[1634];
 #endif
 
 } // namespace qvr

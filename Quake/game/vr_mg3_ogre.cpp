@@ -10,6 +10,7 @@
 #include "decls/weapons.h"
 #include "gview/vr_mg3_ogre.h"
 #include "game_fields.h"
+#include "vr_ogrevariants.h"
 #include "game_ent.h"
 #include "vr_to.h"
 
@@ -356,7 +357,7 @@ float MG3_PositionalHead (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_PositionalHead);
 	// if(e.vr_mg3_mon == MG3_MON_ROCKET_OGRE)
-	if (E (e)->vr_mg3_mon == G->TRUE_)
+	if (E (e)->vr_mg3_mon == G->TRUE_ && E (e)->vr_ag == 0.0f) // (an armed one's model is id's ogre's)
 	{
 		// xHeadForward = 10; xHeadUp = 33; xHeadRadius = 9; // (headfit.py ogre_rocket 28 2 9: 9.4 0 33.5, 9.7)
 		G->xHeadForward = 10.0f;
@@ -407,6 +408,10 @@ void monster_ogre_rocket (Ent self)
 	{
 		// self.spawnflags = self.spawnflags | OGRE_NORMAL; // (never Honey's random multi-grenade boss: it fires rockets)
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	}
+	if (qc::VR_HUM_Replace (armed::ogreRocket) != 0.0f)
+	{
+		return; // VR: an armed ogre with a rocket launcher (vr_agogre: vr_humrepl.cpp)
 	}
 	// self.wad = MG3_OGRE_ROCKET_MDL;
 	self.set (&qfields::wad, game::Str (G->MG3_OGRE_ROCKET_MDL_));

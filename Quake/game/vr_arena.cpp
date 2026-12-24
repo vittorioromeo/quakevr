@@ -8,6 +8,7 @@
 #include "decls/vr.h"
 #include "decls/vr_agarmor.h"
 #include "decls/vr_armedgrunt.h"
+#include "vr_armedkinds.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_mg.h"
 #include "decls/vr_mg3.h"
@@ -10368,7 +10369,7 @@ void VR_ARENA_PlanArmour (float xWave)
 		if (!(i < G->ar_plan_n))
 			break;
 		// if(!VR_ARENA_ArmsHumanoid(ar_plan_kind[i])) { continue; }
-		t0 = qc::VR_ARENA_ArmsHumanoid ((qc::ArrayGet_ar_plan_kind (i), F (OFS_RETURN)));
+		t0 = qc::VR_ARENA_ClassicArms ((qc::ArrayGet_ar_plan_kind (i), F (OFS_RETURN)));
 		if (!QI (t0))
 		{
 			// VR_ARENA_ArmourRoll(xWave, ar_plan_boss[i] > 0, bw);
@@ -10823,7 +10824,7 @@ void VR_ARENA_PlanTrickle (float xWave)
 		// ar_plan_dealt[j] = 0;
 		qc::ArraySet_ar_plan_dealt (j, 0.0f);
 		// if(VR_ARENA_ArmsHumanoid(ar_plan_kind[j]) && !ar_plan_boss[j]) { free = free + 1; }
-		t0 = qc::VR_ARENA_ArmsHumanoid ((qc::ArrayGet_ar_plan_kind (j), F (OFS_RETURN)));
+		t0 = qc::VR_ARENA_ClassicArms ((qc::ArrayGet_ar_plan_kind (j), F (OFS_RETURN)));
 		t1 = t0 != 0.0f;
 		if (t1)
 		{
@@ -10865,7 +10866,7 @@ void VR_ARENA_PlanTrickle (float xWave)
 				if (!(j < G->ar_plan_n))
 					break;
 				// if(!VR_ARENA_ArmsHumanoid(ar_plan_kind[j]) || ar_plan_boss[j] || ar_plan_dealt[j]) { continue; }
-				t0 = !qc::VR_ARENA_ArmsHumanoid ((qc::ArrayGet_ar_plan_kind (j), F (OFS_RETURN)));
+				t0 = !qc::VR_ARENA_ClassicArms ((qc::ArrayGet_ar_plan_kind (j), F (OFS_RETURN)));
 				if (!QI (t0))
 				{
 					qc::ArrayGet_ar_plan_boss (j);
@@ -10925,6 +10926,7 @@ void VR_ARENA_Plan (float xWave)
 	{
 		// VR_ARENA_PresetPlan(xWave);
 		qc::VR_ARENA_PresetPlan (xWave);
+		qc::VR_ARENA_PlanOgres (xWave);
 		// return;
 		return;
 	}
@@ -10934,6 +10936,7 @@ void VR_ARENA_Plan (float xWave)
 	{
 		// VR_ARENA_DirPlan(xWave); // (the budget director's: vr_arena_director.qc)
 		qc::VR_ARENA_DirPlan (xWave);
+		qc::VR_ARENA_PlanOgres (xWave);
 		// return;
 		return;
 	}
@@ -10947,6 +10950,7 @@ void VR_ARENA_Plan (float xWave)
 	qc::VR_ARENA_PlanTrickle (xWave);
 	// VR_ARENA_PlanArmour(xWave);
 	qc::VR_ARENA_PlanArmour (xWave);
+	qc::VR_ARENA_PlanOgres (xWave);
 	// ar_gw_planning = FALSE;
 	G->ar_gw_planning = G->cVR_OffHand;
 	// }
@@ -10976,6 +10980,10 @@ float VR_ARENA_ArmedRow (float xKind)
 	if (xKind == G->IID_EMPATHY_SHIELDS_)
 	{
 		return 3.0f;
+	}
+	if (xKind == VR_ARENA_KIND_OGRE)
+	{
+		return armed::ogre;
 	}
 	// return -1;
 	return -1.0f;
@@ -11128,12 +11136,27 @@ float VR_ARENA_PresetEntry (float w, float e, float xReport)
 						F (OFS_RETURN) = qc::VR_AM_UiWeapon (row, G->ar_pe_gun2);
 						t1 = !qc::VR_AM_UiPairs (t1, F (OFS_RETURN));
 					}
-					if (t0 || t1)
+					if ((t0 || t1) && !(row == armed::ogre && qc::VR_ARENA_OgrePairs (G->ar_pe_gun, G->ar_pe_gun2)))
 					{
 						// why = sprintf("\"%s\" doesn't pair with the main hand's weapon", gunName);
 						why = bi::sprintf (qstr::s_doesn_t_pair_with_the, gunName).id ();
 					}
 					// ar_pe_armour = stof(arenawavesfield(w, e, AR_F_ARMOUR));
+				}
+			}
+			if (row == armed::ogre)
+			{
+				if (G->ar_pe_gun < 0.0f)
+				{
+					G->ar_pe_gun = armed::chainsaw; // (none said: its own two)
+					G->ar_pe_gun2 = armed::grenadeLauncher;
+				}
+				else if (G->ar_pe_gun2 == armed::chainsaw || G->ar_pe_gun2 == VR_ARENA_DRILL)
+				{
+					// (its saw in its right hand, whichever hand the preset says)
+					const float gun = G->ar_pe_gun;
+					G->ar_pe_gun = G->ar_pe_gun2;
+					G->ar_pe_gun2 = gun;
 				}
 			}
 			G->ar_pe_armour = bi::stof (bi::arenawavesfield (w, e, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
@@ -12422,6 +12445,11 @@ void VR_ARENA_CallSpawn (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_CallSpawn);
 	int kindSpawn;
+	if (xKind == VR_ARENA_KIND_OGRE)
+	{
+		qc::monster_vr_ogre (); // (an armed one, whatever vr_agogre says)
+		return;
+	}
 	// void() kindSpawn = VR_WAVE_KINDS[xKind].arenaSpawn;
 	kindSpawn = (qc::ArrayGet_VR_WAVE_KINDS ((xKind * 4.0f) + 3.0f), I (OFS_RETURN));
 	// kindSpawn();
@@ -12438,7 +12466,7 @@ float VR_ARENA_ArmsHumanoid (float xKind)
 	// return xKind == AR_SP_GRUNT || xKind == AR_SP_ENFORCER || xKind == AR_SP_AKNIGHT || xKind == AR_SP_ADKNIGHT;
 	t0 = (xKind == G->cVR_OffHand) || (xKind == G->TRUE_);
 	t0 = t0 || (xKind == G->IID_WETSUIT_);
-	return t0 || (xKind == G->IID_EMPATHY_SHIELDS_);
+	return t0 || (xKind == G->IID_EMPATHY_SHIELDS_) || xKind == VR_ARENA_KIND_OGRE;
 }
 
 // vr_arena.qc:1866
@@ -12547,6 +12575,10 @@ Ent VR_ARENA_SpawnMonster (float xKind, float xGun, float xTier, float xBoss, fl
 		G->self = Ent (manager);
 		// return world;
 		return G->world;
+	}
+	if (xKind == VR_ARENA_KIND_OGRE)
+	{
+		qc::VR_AM_OgreOwn (G->self); // (a grenade launcher is id's ogre's)
 	}
 	// if(VR_ARENA_ArmsHumanoid(xKind) && xArmour > 0)
 	t3 = qc::VR_ARENA_ArmsHumanoid (xKind);
@@ -14551,6 +14583,8 @@ void VR_ARENA_WorldSpawn ()
 	G->ar_wave_peak = 0.0f;
 	// MGH_PrecacheMonsters(); // (vr_mg_horde.qc: the models and sounds of the monsters the waves bring)
 	qc::MGH_PrecacheMonsters ();
+	qc::VR_AM_Row (armed::ogre);
+	bi::precache_model (G->vr_am_model); // (the waves' ogres are armed ones)
 	// ar_preset_over = 0;
 	G->ar_preset_over = 0.0f;
 	// ar_preset_n = arenawavesload(VR_ARENA_SkillLevel());
