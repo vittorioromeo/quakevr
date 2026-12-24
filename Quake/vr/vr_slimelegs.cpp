@@ -6,6 +6,7 @@
     #include <winsock2.h>
 #endif
 #include "vr_slimelegs.hpp"
+#include "vr_bodytrack.hpp"
 #include "vr_timescale.hpp"
 #include "vr_move.hpp"
 #include "cvars/vr_cvars_bodytrack.hpp"
@@ -41,7 +42,7 @@ constexpr V      down{0, 0, -1};
 constexpr double stale = 0.20;
 struct Bones
 {
-    Q        q[5]{};
+    Q        q[10]{};
     unsigned mask{};
     float    stamp{-1.f};
 };
@@ -101,8 +102,18 @@ struct Reader
         const char* name = string();
         if (!name || left != 28)
             return false;
-        constexpr const char* names[] = {"Hips", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg"};
-        for (int i = 0; i < 5; i++)
+        constexpr const char* names[] =
+            {"Hips",
+             "LeftUpperLeg",
+             "LeftLowerLeg",
+             "RightUpperLeg",
+             "RightLowerLeg",
+             "LeftFoot",
+             "RightFoot",
+             "Spine",
+             "Chest",
+             "UpperChest"};
+        for (int i = 0; i < 10; i++)
         {
             if (ZA_STRCMP(name, names[i]))
                 continue;
@@ -133,13 +144,14 @@ struct Reader
             p += size;
             left -= int(size);
         }
-        return !left && b.mask == 31;
+        return !left && (b.mask & 31u) == 31u;
     }
 };
 
 struct Leg
 {
-    Q      neutral[2]{};
+    Q      neutral[3]{};
+    Q      shoe{1, 0, 0, 0};
     V      upper{down}, lower{down}, prev{}, velocity{};
     float  peak{}, elapsed{};
     V      windup{};
@@ -151,6 +163,9 @@ struct Leg
 struct Session
 {
     Leg    legs[2]{};
+    Q      reference{1, 0, 0, 0}, hipRest{1, 0, 0, 0}, chestRest{1, 0, 0, 0};
+    Q      hip{1, 0, 0, 0}, chest{1, 0, 0, 0};
+    bool   hasChest{};
     V      push{}, target{};
     float  drop{};
     bool   aligned{}, live{};
@@ -256,10 +271,18 @@ V rotate(const V& v, float yaw)
     const float r = glm::radians(yaw);
     return {v.x * za::cos(r) - v.y * za::sin(r), v.x * za::sin(r) + v.y * za::cos(r), v.z};
 }
+V axes(V u)
+{
+    return {u.z, -u.x, u.y}; // Unity right/up/forward to Quake forward/left/up
+}
 V direction(Q q)
 {
-    const V u = q * V{0, -1, 0};
-    return {u.z, -u.x, u.y}; // Unity right/up/forward to Quake forward/left/up
+    return axes(q * V{0, -1, 0});
+}
+float heading(Q q)
+{
+    const V axis = axes(q * V{0, 0, 1});
+    return za::atan2(axis.y, axis.x);
 }
 V unit(V a, V fallback)
 {
@@ -283,8 +306,21 @@ void report()
         return;
     auto& s = *session;
     Con_Printf("SlimeVR: %s, %d frames, %d rejected, weight %.2f\n", status(0), s.count, s.rejected, s.weight);
+    if (s.aligned)
+        Con_Printf("  alignment %.1f hip %.1f chest %.1f blend %.2f\n",
+                   glm::degrees(heading(s.reference)),
+                   glm::degrees(heading(s.hip)),
+                   glm::degrees(heading(s.chest)),
+                   torso().weight);
     for (const Leg& l : s.legs)
-        Con_Printf("  displacement %.3f %.3f %.3f m armed %d\n", l.prev.x, l.prev.y, l.prev.z, int(l.armed));
+        Con_Printf("  displacement %.3f %.3f %.3f m armed %d toe %.2f %.2f %.2f\n",
+                   l.prev.x,
+                   l.prev.y,
+                   l.prev.z,
+                   int(l.armed),
+                   axes(l.shoe * V{0, 0, 1}).x,
+                   axes(l.shoe * V{0, 0, 1}).y,
+                   axes(l.shoe * V{0, 0, 1}).z);
 }
 
 // Detector coordinates stay in the tracking room. Stick movement, snap turns
@@ -487,25 +523,51 @@ int frame(bool allowed, float headYaw, float turnYaw, float drop)
         s.alignAt = -1;
         s.aligned = true;
         s.offset  = headYaw - turnYaw;
+        // Changing the zero pose alone leaves the axes of a swing in the
+        // old VMC room. Express both current and neutral rotations in the
+        // facing frame first. Unity Y yaw has the opposite sign to Quake Z.
+        s.reference = glm::angleAxis(heading(b.q[0]), V{0, 1, 0});
+        s.hipRest   = glm::conjugate(s.reference * b.q[0]);
+        s.hasChest  = false;
     }
     if (!s.aligned)
         return 0;
-    s.drop             = za::clamp(drop, 0.f, 0.55f);
-    s.yaw              = s.offset + turnYaw;
-    s.weight           = za::min(1.f, s.weight + dt * 5.f);
-    const float tau    = za::clamp(vr_bodytrack_slime_smooth.value, 0.f, 0.15f);
-    const float alpha  = gap || reset || tau <= 0.f ? 1.f : 1.f - za::exp(-dt / tau);
-    int         attack = 0;
+    s.drop                = za::clamp(drop, 0.f, 0.55f);
+    s.yaw                 = s.offset + turnYaw;
+    s.weight              = za::min(1.f, s.weight + dt * 5.f);
+    const float tau       = za::clamp(vr_bodytrack_slime_smooth.value, 0.f, 0.15f);
+    const float alpha     = gap || reset || tau <= 0.f ? 1.f : 1.f - za::exp(-dt / tau);
+    const Q     hips      = s.reference * b.q[0];
+    s.hip                 = glm::normalize(glm::slerp(s.hip, hips * s.hipRest, alpha));
+    const bool chestValid = (b.mask & 0x180u) == 0x180u;
+    if (chestValid)
+    {
+        const Q chest = hips * b.q[7] * b.q[8] * ((b.mask & 0x200u) ? b.q[9] : Q{1, 0, 0, 0});
+        if (reset)
+        {
+            s.chestRest = glm::conjugate(chest);
+            s.hasChest  = true;
+        }
+        s.chest = glm::normalize(glm::slerp(s.chest, chest * s.chestRest, alpha));
+    }
+    else
+        s.hasChest = false;
+    int attack = 0;
     for (int i = 0; i < 2; i++)
     {
         Leg&    l     = s.legs[i];
-        const Q upper = b.q[0] * b.q[1 + 2 * i], lower = upper * b.q[2 + 2 * i];
+        const Q upper = hips * b.q[1 + 2 * i], lower = upper * b.q[2 + 2 * i];
+        // Without dedicated foot sensors SlimeVR sends the identity local
+        // foot rotation, effectively carrying the foot with the lower leg.
+        const Q shoe = lower * ((b.mask & (1u << (5 + i))) ? b.q[5 + i] : Q{1, 0, 0, 0});
         if (reset)
         {
             l            = Leg{};
             l.neutral[0] = glm::conjugate(upper);
             l.neutral[1] = glm::conjugate(lower);
+            l.neutral[2] = glm::conjugate(shoe);
         }
+        l.shoe       = glm::normalize(glm::slerp(l.shoe, shoe * l.neutral[2], alpha));
         const V shin = direction(lower * l.neutral[1]);
         // Without thighs we can observe only shin inclination. Approximate
         // a straight leg, with a forward bend for a tucked heel.
@@ -544,14 +606,31 @@ int frame(bool allowed, float headYaw, float turnYaw, float drop)
     return attack;
 }
 
-void leg(int side, const V& hip, float thigh, float shin, float floor, float gait, float keep, V& foot, V& knee)
+bodytrack::Trunk torso()
+{
+    bodytrack::Trunk t{};
+    auto*            s = currentSession();
+    if (!s || !s->aligned || !s->hasChest || !s->mode || s->weight <= 0.f)
+        return t;
+    t.weight  = s->weight * za::clamp(vr_bodytrack_slime_torso.value, 0.f, 1.f);
+    t.hipsYaw = s->yaw + glm::degrees(heading(s->hip));
+    t.twist   = glm::degrees(heading(s->chest) - heading(s->hip));
+    // Keep the neck anchored to the headset. Use the middle of the
+    // pelvis and chest orientations to approximate the spine direction.
+    const V spine = rotate(-direction(glm::slerp(s->hip, s->chest, 0.5f)), s->yaw);
+    t.dir         = unit(V{spine.x, spine.y, 0.f}, V{0.f});
+    t.tilt        = za::atan2(glm::length(glm::vec2{spine}), za::max(0.1f, spine.z));
+    return t;
+}
+
+bodytrack::FootAxes leg(int side, const V& hip, float thigh, float shin, float floor, float gait, float keep, V& foot, V& knee)
 {
     auto* session = currentSession();
     if (!session)
-        return;
+        return {};
     auto& s = *session;
     if (s.weight <= 0.f || keep <= 0.f)
-        return;
+        return {};
     const Leg&  l      = s.legs[side];
     const float walk   = za::clamp(vr_bodytrack_slime_walk.value, 0.f, 1.f);
     const float strike = za::clamp(float(l.strikeUntil - Sys_DoubleTime()) * 8.f, 0.f, 1.f);
@@ -565,5 +644,8 @@ void leg(int side, const V& hip, float thigh, float shin, float floor, float gai
     const V bend   = upper - axis * glm::dot(axis, upper);
     if (glm::dot(bend, bend) > 0.001f)
         knee = unit(glm::mix(knee, glm::normalize(bend), w), knee);
+    return {rotate(axes(l.shoe * V{0, 0, 1}), s.yaw),
+            rotate(axes(l.shoe * V{0, 1, 0}), s.yaw),
+            w * za::clamp(vr_bodytrack_slime_feet.value, 0.f, 1.f)};
 }
 } // namespace qvr::slimelegs

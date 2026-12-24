@@ -11,6 +11,8 @@ namespace qvr
 extern cvar_t vr_bodytrack_slime;
 extern cvar_t vr_bodytrack_slime_port;
 extern cvar_t vr_bodytrack_slime_weight;
+extern cvar_t vr_bodytrack_slime_torso;
+extern cvar_t vr_bodytrack_slime_feet;
 extern cvar_t vr_bodytrack_slime_walk;
 extern cvar_t vr_bodytrack_slime_smooth;
 extern cvar_t vr_bodytrack_slime_kicks;

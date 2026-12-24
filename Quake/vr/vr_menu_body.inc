@@ -76,6 +76,8 @@ const char* bodytrackAvailability(int)
         command("Align Legs", "vr_slime_align")
             .help("Stand straight, feet parallel, looking ahead for one second. Repeat after a SlimeVR reset or headset recenter."),
         row(opt::vr_bodytrack_slime_weight),
+        row(opt::vr_bodytrack_slime_feet),
+        row(opt::vr_bodytrack_slime_torso),
         row(opt::vr_bodytrack_slime_walk),
         row(opt::vr_bodytrack_slime_smooth),
         row(opt::vr_bodytrack_slime_kicks),

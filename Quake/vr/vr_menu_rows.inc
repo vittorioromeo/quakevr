@@ -371,6 +371,22 @@ QVR_TOGGLE(vr_bodytrack_slime_kicks,
            "Physical Kicks",
            "Use fast leg movements to kick, sweep low or stomp. Clear the space around you before enabling.")
 QVR_SLIDER(vr_bodytrack_slime_weight, "Standing Tracking", 0.f, 1.f, 0.05f, "%.2f", noExt, "How closely the avatar follows your legs while still.")
+QVR_SLIDER(vr_bodytrack_slime_feet,
+           "Foot Rotation",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f",
+           noExt,
+           "Follow the foot orientation from SlimeVR. With ankle trackers alone, feet turn with your shins.")
+QVR_SLIDER(vr_bodytrack_slime_torso,
+           "Hip + Chest Blend",
+           0.f,
+           1.f,
+           0.05f,
+           "%.2f",
+           noExt,
+           "With hip and chest trackers, try 0.5 to blend their orientation with Quest torso tracking. Leave at zero without them.")
 QVR_SLIDER(vr_bodytrack_slime_walk,
            "Walking Tracking",
            0.f,

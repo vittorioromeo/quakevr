@@ -2150,6 +2150,8 @@ QVR_CVAR(vr_body_torso_back, "0.07", CVAR_ARCHIVE)       // metres the torso sit
 QVR_CVAR(vr_bodytrack_slime, "0", CVAR_ARCHIVE) // SlimeVR VMC legs on PC: 0 off, 1 calves, 2 thighs and calves
 QVR_CVAR(vr_bodytrack_slime_port, "39539", CVAR_ARCHIVE) // loopback UDP input, match SlimeVR VMC output
 QVR_CVAR(vr_bodytrack_slime_weight, "1", CVAR_ARCHIVE) // standing pose weight
+QVR_CVAR(vr_bodytrack_slime_torso, "0", CVAR_ARCHIVE) // enable only with physical hip and chest sensors
+QVR_CVAR(vr_bodytrack_slime_feet, "1", CVAR_ARCHIVE) // foot orientation from VMC
 QVR_CVAR(vr_bodytrack_slime_walk, "0", CVAR_ARCHIVE) // tracking retained while walking
 QVR_CVAR(vr_bodytrack_slime_smooth, "0.035", CVAR_ARCHIVE) // pose smoothing in seconds
 QVR_CVAR(vr_bodytrack_slime_kicks, "0", CVAR_ARCHIVE) // physical attacks from tracked legs

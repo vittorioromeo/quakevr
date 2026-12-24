@@ -21,10 +21,20 @@ def frame(t, angle, axis, knee, side):
     packet = b'#bundle\0' + struct.pack('>Q', 1)
     packet += element('T', 'f', struct.pack('>f', t))
     packet += element('OK', 'i', struct.pack('>i', 1))
-    for name in ['Hips', 'LeftUpperLeg', 'LeftLowerLeg', 'RightUpperLeg', 'RightLowerLeg']:
+    bones = ['Hips', 'LeftUpperLeg', 'LeftLowerLeg', 'RightUpperLeg', 'RightLowerLeg']
+    if side == 'Right':
+        bones += ['LeftFoot','RightFoot','Spine','Chest','UpperChest']
+    for name in bones:
         a = angle if name == side + 'UpperLeg' else knee if name == side + 'LowerLeg' else 0
         h = math.radians(a) * 0.5
         q = (-math.sin(h)*math.cos(axis), 0, math.sin(h)*math.sin(axis), math.cos(h))
+        if side == 'Right':
+            # Different room heading at alignment. Later turn hips, chest
+            # and just the right foot independently, keeping legs vertical.
+            turns = {'Hips':60} if t < 11 else {'Hips':40, 'Spine':-5, 'Chest':-10, 'RightFoot':-10}
+            if name in turns:
+                h = math.radians(turns[name])*.5
+                q = (0, math.sin(h), 0, math.cos(h))
         packet += element('Bone/Pos', 'sfffffff', string(name) + struct.pack('>7f', 0, 0, 0, *q))
     return packet
 
@@ -73,9 +83,11 @@ def run(agent, mode, slow=False, weapon=False):
         cmd += 'vr_test_spawn 0;vr_test_spawn_dist 40;impulse 241;' + 'wait60;vr_slime_status;'*13
         cmd += 'vr_flat_legsweep_report;'
     cmd += 'vr_flat_kick_report;echo slimedone;quit'
+    if mode == 2:
+        cmd = cmd.replace('vr_slime_align;', 'vr_bodytrack_slime_torso 0.5;vr_slime_align;')
     kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
     args = ['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout','65',
-            '-Script',cmd,'-Filter','SlimeVR:|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
+            '-Script',cmd,'-Filter','SlimeVR:|alignment |displacement |vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
     p = subprocess.Popen(args, env=dict(os.environ,QVR_LANE='32'), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     start = time.monotonic()
     while available() and p.poll() is None and time.monotonic()-start<20:
@@ -126,6 +138,8 @@ def run(agent, mode, slow=False, weapon=False):
     if mode == 1:
         assert events[-1][1] == '90'
     if mode == 2:
+        assert re.search(r'alignment 60\.0 hip 20\.0 chest 35\.0 blend 0\.50',out)
+        assert 'toe 0.87 0.50 0.00' in out or 'toe 0.87 0.50 -0.00' in out
         assert 'height 0.00' in re.search(r'impulse 113 .*',out)[0]
     assert 'flatkick: game kicks 2' in out and 'flatstomp: the game' in out
     sweeps = 2 if mode == 1 else 1

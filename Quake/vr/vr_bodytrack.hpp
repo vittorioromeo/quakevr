@@ -150,16 +150,21 @@ void armFitted(int side, const ArmFit& fit);
 
 // solveLeg: the foot's target and the knee's direction towards the tracked leg's, scaled to the avatar's leg (`hip`,
 // thigh and shin lengths). Generated and external legs each have a separate gait blend.
-void leg(int              side,
-         const glm::vec3& hip,
-         float            thigh,
-         float            shin,
-         float            floorZ,
-         float            keep,
-         float            gait,
-         bool             flat,
-         glm::vec3&       target,
-         glm::vec3&       kneeDir);
+struct FootAxes
+{
+    glm::vec3 forward{}, up{};
+    float     weight{};
+};
+FootAxes leg(int              side,
+             const glm::vec3& hip,
+             float            thigh,
+             float            shin,
+             float            floorZ,
+             float            keep,
+             float            gait,
+             bool             flat,
+             glm::vec3&       target,
+             glm::vec3&       kneeDir);
 
 // The avatar as posed (avatar.cpp's pose()): for the debug skeleton beside it and the error log (vr_bodytrack_stats).
 struct Posed

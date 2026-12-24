@@ -10,6 +10,8 @@
 
 #include "vr_bodytrack.hpp"
 #include "vr_slimelegs.hpp"
+#include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Sin.hpp"
 #include "vr_hand.hpp"
 #include <stdio.h>
 #include <stdlib.h>
@@ -975,7 +977,7 @@ float legWeight(int side)
     return st.leg[side & 1];
 }
 
-Trunk trunk()
+static Trunk questTrunk()
 {
     Trunk t;
     if (st.torso <= 0.f)
@@ -997,13 +999,39 @@ Trunk trunk()
     return t;
 }
 
+static Trunk externalTorso()
+{
+    if (vr_bodytrack_slime.value <= 0.f || vr_bodytrack_slime_torso.value <= 0.f || !vrActive() || seated::active() ||
+        debugUntracked())
+        return {};
+    return slimelegs::torso();
+}
+
+Trunk trunk()
+{
+    Trunk       t   = questTrunk();
+    const Trunk ext = externalTorso();
+    if (ext.weight <= 0.f)
+        return t;
+    // The headset still owns the neck and hands. Combine spine directions
+    // and wrap each yaw independently so +/-180 does not average to zero.
+    const float     weight   = ext.weight + (1.f - ext.weight) * t.weight;
+    const float     share    = ext.weight / weight;
+    const auto      spineDir = [](const Trunk& a) { return a.dir * za::sin(a.tilt) + UP * za::cos(a.tilt); };
+    const glm::vec3 axis     = safeNormalize(glm::mix(spineDir(t), spineDir(ext), share), UP);
+    t.tilt                   = za::acos(za::clamp(axis.z, -1.f, 1.f));
+    t.dir                    = safeNormalize(glm::vec3{axis.x, axis.y, 0.f}, glm::vec3{0.f});
+    t.hipsYaw += share * geom::wrap180(ext.hipsYaw - t.hipsYaw);
+    t.twist  = geom::wrap180(t.twist + share * geom::wrap180(ext.twist - t.twist));
+    t.weight = weight;
+    return t;
+}
+
 float bodyYaw(float estimated)
 {
-    if (st.torso <= 0.f)
-    {
-        return estimated;
-    }
-    return estimated + st.torso * geom::wrap180(hipsYaw() - estimated);
+    const float base = st.torso > 0.f ? estimated + st.torso * geom::wrap180(hipsYaw() - estimated) : estimated;
+    const Trunk ext  = externalTorso();
+    return ext.weight > 0.f ? base + ext.weight * geom::wrap180(ext.hipsYaw - base) : base;
 }
 
 float leanSure(float estimated, const glm::vec2& offMetres)
@@ -1094,21 +1122,22 @@ static void generatedLeg(int side, const glm::vec3& hip, float reach, float floo
     }
 }
 
-void leg(int              side,
-         const glm::vec3& hip,
-         float            thigh,
-         float            shin,
-         float            floorZ,
-         float            keep,
-         float            gait,
-         bool             flat,
-         glm::vec3&       target,
-         glm::vec3&       kneeDir)
+FootAxes leg(int              side,
+             const glm::vec3& hip,
+             float            thigh,
+             float            shin,
+             float            floorZ,
+             float            keep,
+             float            gait,
+             bool             flat,
+             glm::vec3&       target,
+             glm::vec3&       kneeDir)
 {
     const float generated = vr_bodytrack_legs_walk.value != 0.f ? keep * (1.f - gait) : keep;
     generatedLeg(side, hip, thigh + shin, floorZ, generated, target, kneeDir);
     if (!flat && keep > 0.f && vr_bodytrack_slime.value > 0.f)
-        slimelegs::leg(side, hip, thigh, shin, floorZ, gait, keep, target, kneeDir);
+        return slimelegs::leg(side, hip, thigh, shin, floorZ, gait, keep, target, kneeDir);
+    return {};
 }
 
 void posed(const Posed& p)

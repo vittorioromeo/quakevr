@@ -1982,16 +1982,17 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
     }
     // Body tracking's generated legs (vr_bodytrack_legs), less what climbing and swimming take, and (vr_bodytrack_legs_walk)
     // what the walk, the run and the air take: moving, the gait drives the legs; standing still, the tracked legs show.
-    bodytrack::leg(side,
-                   t.pos,
-                   a,
-                   l,
-                   footZ,
-                   (posingOther() ? 0.f : 1.f) * (1.f - climbW) * (1.f - swim) * (1.f - lying) * (1.f - sliding),
-                   za::max(gait.amount, gait.air),
-                   posedFlat(),
-                   target,
-                   kneeDir);
+    const auto trackedFoot = bodytrack::leg(side,
+                                            t.pos,
+                                            a,
+                                            l,
+                                            footZ,
+                                            (posingOther() ? 0.f : 1.f) * (1.f - climbW) * (1.f - swim) *
+                                                (1.f - lying) * (1.f - sliding),
+                                            za::max(gait.amount, gait.air),
+                                            posedFlat(),
+                                            target,
+                                            kneeDir);
     // The front kick's leg (flat-screen play, vr_flatkick.cpp): chambered, out at the torso height, back, over all of
     // the above. Every body's, from its player's body action (flatanimsync: yours from your seat's, another's from his
     // avatar's; bodyaction::posingOther): never gated on whose body it is (qvr_checks pose_sync).
@@ -2137,6 +2138,12 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
                                za::clamp((reachLong - 1.f) / headsetLegReach, 0.f, 1.f);
             f.rot            = glm::mat3_cast(glm::angleAxis(-down, glm::cross(surfFwd, surfUp))) * f.rot;
         }
+    }
+    if (!kicking && trackedFoot.weight > 0.f)
+    {
+        const glm::vec3 left = glm::cross(trackedFoot.up, trackedFoot.forward);
+        const glm::mat3 turned = basis(trackedFoot.forward * toe.x + left * toe.y + trackedFoot.up * toe.z, trackedFoot.up);
+        f.rot = glm::mat3_cast(glm::slerp(glm::quat_cast(f.rot), glm::quat_cast(turned), trackedFoot.weight));
     }
     if (swim > 1e-3f)
     {
