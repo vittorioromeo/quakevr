@@ -7,7 +7,7 @@
 //   291 standground: every armed kind (Stand Your Ground: vr_agrunt_stand_*) with a shotgun and a grenade launcher, you
 //       standing still: the distance it settles at (an ogre clearly nearer than a grunt), without going to and fro, never
 //       inside its launcher's blast; you put a little inside its least distance: it backs off. With a shotgun and an axe,
-//       you coming nearer: the distance it draws the axe at.
+//       you just outside the distance it draws the axe at, then just inside.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -131,8 +131,9 @@ constexpr int kStandCases = (int)armed::rows * kArms;
 constexpr float kSettle = 5.0f; // s it is given to settle
 constexpr float kHold = 7.0f; // s its distance is then watched
 constexpr float kBackOff = 5.0f; // s to back off in
-constexpr float kNearing = 10.0f; // units a second: you coming nearer (its look for its axe is once in a few frames)
-constexpr float kNearFrom = 125.0f; // ... from this far
+constexpr float kBeside = 5.0f; // you this far outside, then inside, the distance it draws its axe at
+constexpr float kOutside = 4.0f; // s held outside it: the gun stays
+constexpr float kInside = 6.0f; // s at most held inside it: a shot or a reload is ended first, then the axe
 
 void StandVerdict (bool ok)
 {
@@ -309,7 +310,7 @@ void VR_AGStand_Frame ()
 		run.t0 = G->time;
 		run.sum = run.back = 0.0f;
 		run.n = run.turns = 0;
-		run.least = run.d0 = 999.0f;
+		run.least = 999.0f;
 		G->vr_agt_step = 1.0f;
 		return;
 	}
@@ -320,24 +321,28 @@ void VR_AGStand_Frame ()
 	bool done = !alive;
 	if (alive && arm == 2)
 	{
-		// you coming nearer, slowly
-		run.d0 = kNearFrom - (G->time - run.t0 - 1.0f) * kNearing;
-		if (qc::VR_AG_Class (E (g)->vr_ag_wid) == armed::classMelee || run.d0 < 40.0f)
+		// you held just outside the distance, then just inside it
+		const float want = G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush ((float)kind);
+		const float at = G->time - run.t0;
+		const bool drawn = qc::VR_AG_Class (E (g)->vr_ag_wid) == armed::classMelee;
+		if (drawn || at > kOutside + kInside)
 		{
-			const float want = G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush ((float)kind);
 			snprintf (run.say,
 			          sizeof run.say,
-			          "standground: %d %s, %s: draws its axe %.1f from you (%.1f)",
+			          "standground: %d %s, %s: you at %.1f then %.1f from it: %s after %.1f s (inside from %.1f s)",
 			          kind,
 			          name,
 			          kArmNames[arm],
-			          run.d0,
-			          want);
-			StandVerdict (run.d0 <= want + 1.0f && run.d0 >= want - 10.0f);
+			          want + kBeside,
+			          want - kBeside,
+			          drawn ? "its axe drawn" : "no axe",
+			          at,
+			          kOutside);
+			StandVerdict (drawn && at > kOutside);
 			done = true;
 		}
-		else if (G->time > run.t0 + 1.0f)
-			StepTo (p, g, run.d0);
+		else
+			StepTo (p, g, at > kOutside ? want - kBeside : want + kBeside);
 	}
 	else if (alive && G->vr_agt_step == 1.0f)
 	{
