@@ -85,7 +85,7 @@ if [[ $MODES == *flat* ]]; then
     H+="disconnect;wait30;vr_tips_reset;record tutsteps vrstart;wait900;stop;disconnect;wait30;"
     H+="vr_tips_reset;echo PLAY;playdemo tutsteps;wait240;vr_tips_test shown;echo PLAYED;disconnect;wait30;"
     take() { echo "vr_cache_dir $C/$1;wait5;echo TAKE_$1;vr_gate_picture take;vr_waitprint 2400 gate picture: id1/start;wait400;"; }
-    H+="vr_tips 0;map start;wait400;god;notarget;vr_tips 1;vr_tips_test walltorch;wait60;pause;wait30;$(take with)echo UP;vr_tips_test shown;"
+    H+="vr_tips 0;map start;wait400;god;notarget;vr_tips 1;vr_tips_test walltorch;wait60;pause;wait30;echo UP;vr_tips_test shown;$(take with)"
     H+="vr_tips 0;wait30;$(take without)pause;vr_tips 1;reset vr_cache_dir;echo END;toggleconsole;quit"
     G="^WALK|^OFFTIPS|^OFFEND|^PANEL|^AWAY|^PLAY|^UP|^TAKE|^Playing demo|^gate picture: .* packed"
     log=$(bash "$KIT/run.sh" "$AGENT" -ExtraArgs "-flatscreenmode" -Out "tutsteps_hub.png" -Timeout 300 -QuitOn "^END" \
