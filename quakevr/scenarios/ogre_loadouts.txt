@@ -3,4 +3,4 @@ title A map's ogres, a few with a drill or another gun
 map e1m2
 cvar vr_agogre 1
 god
-hint The Ogre Citadel with its ogres armed. Most hold a chainsaw and a grenade launcher; a few a drill, or a shotgun in place of the launcher (nailguns and rockets once you are eligible for them). Start it again as a new game: others have them. The odds: vr_loadoutstudio on the flat screen.
+hint The Castle of the Damned with its ogres armed. Most hold a chainsaw and a grenade launcher; a few a drill, or a shotgun in place of the launcher (nailguns and rockets once you are eligible for them). Start it again as a new game: others have them. The odds: vr_loadoutstudio on the flat screen.
