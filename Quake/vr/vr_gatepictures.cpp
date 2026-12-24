@@ -139,7 +139,7 @@ constexpr const char* startLogs[]{"startup_copy.log", "crash/gl_startup_copy.log
     return n + (files::isFile(path.cStr()) ? files::fileSize(path.cStr()) : 0);
 }
 
-// Where a stuck copy stands: its start-up logs' last lines; both kept beside them (the next copy writes them anew).
+// Where a stuck copy stands: its start-up logs' last few lines; both kept beside them (the next copy writes them anew).
 void sayWhereStuck()
 {
     for (const char* name : startLogs)
@@ -150,16 +150,22 @@ void sayWhereStuck()
         {
             continue;
         }
-        za::String last;
+        constexpr int shown = 6;
+        za::String    last[shown];
+        int           lines = 0;
         files::forLines(text,
                         [&](const za::StringView line)
         {
             if (!line.empty())
             {
-                last = za::String{line.data(), line.size()};
+                last[lines++ % shown] = za::String{line.data(), line.size()};
             }
         });
-        Con_Printf("Hub pictures: %s ends with: %s\n", name, last.cStr());
+        Con_Printf("Hub pictures: %s ends with:\n", name);
+        for (int i = lines > shown ? lines - shown : 0; i < lines; i++)
+        {
+            Con_Printf("  %s\n", last[i % shown].cStr());
+        }
         (void)files::writeText((path + ".stuck").cStr(), text);
     }
 }

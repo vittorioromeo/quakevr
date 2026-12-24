@@ -11,6 +11,7 @@
 #include "Zancle/Vocabulary/Optional.hpp"
 
 struct edict_s;
+typedef struct sizebuf_s sizebuf_t;
 
 namespace qvr::portals::detail
 {
@@ -91,6 +92,9 @@ struct AimWorld
 // Takes him through the aim's teleporters, one after another as walking through each would (what their triggers do, the
 // view's and the hands' turn): false where something on the way moved him elsewhere (he stays there).
 [[nodiscard]] bool serverPassages(edict_s* ent, const Aim& aim);
+// A joining client told that this server follows an aim through teleporters (moveTeleportThroughBit): a comment line of
+// stuffed text, which an older client drops without a word. A client not told so aims as before there were such aims.
+void serverWriteAll(sizebuf_t* msg);
 #endif
 
 } // namespace qvr::teleport

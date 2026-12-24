@@ -20,6 +20,7 @@
 #include "vr_attach.hpp"
 #include "vr_humlook.hpp"
 #include "vr_playercolour.hpp"
+#include "vr_teleport_aim.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_box3d.hpp"
 #include "vr_heldpose.hpp"
@@ -3469,6 +3470,7 @@ extern "C" void VR_WriteClientSpawnState(sizebuf_t* msg)
         climbrope::serverWriteAll(msg);    // (the climbable ropes: vr_climbrope.cpp)
         mpavatar::serverWriteAll(msg);     // (the players' avatar calibrations: vr_mpavatar.cpp; multiplayer)
         playercolour::serverWriteAll(msg); // (every player's colour and clothes flag: vr_playercolour.cpp, clothhue)
+        teleport::serverWriteAll(msg); // (that this server follows an aim through teleporters: vr_portals_gates.cpp)
     }
 }
 

@@ -1184,6 +1184,12 @@ bool serverPassages(edict_t* ent, const Aim& aim)
     cs.leavingSide = -1; // (he stands clear of the last exit: nothing trails behind its plane)
     return true;
 }
+
+void serverWriteAll(sizebuf_t* msg)
+{
+    MSG_WriteByte(msg, svc_stufftext);
+    MSG_WriteString(msg, "//vr_aimthrough 1\n");
+}
 } // namespace qvr::teleport
 
 // VR_ClientTeleport (teleport2): a player teleported to a spot past a gate's plane (the aim goes through a teleporter's

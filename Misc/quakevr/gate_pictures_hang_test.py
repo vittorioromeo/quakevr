@@ -37,7 +37,7 @@ def main():
                 check(m is not None and m.groups()[:3] == ("1", "0", "0"), "the second copy makes it: %s" % (m.group(0) if m else "no result"))
             else:
                 m = g.wait_for(r"Hub pictures: given up: [^\n]*stuck 2 times[^\n]*", 40)
-                check(m is not None and re.search(r"startup_copy\.log ends with: \[", g.between) is not None,
+                check(m is not None and re.search(r"startup_copy\.log ends with:\s+\[", g.between) is not None,
                       "given up, where it stood said: %s" % (m.group(0) if m else "no"))
                 check("nothing to cancel" in g.said("vr_gate_pictures cancel"), "no copy left running")
         finally:
