@@ -124,7 +124,18 @@ Held guard(VrMove& m, const glm::vec3& base, float upm, int slot)
     }
     // A reported leg must start inside the player's box and end within reach.
     // Reject the whole path on a bad sample so the server uses its own estimate.
-    if (m.kick.flags & VrKick::posed)
+    if (m.kick.tracked())
+    {
+        const auto& k     = m.kick;
+        const float power = glm::dot(k.hip, k.hip);
+        if ((k.flags & VrKick::jump) ||
+            !(power > 0.f && power <= 13.f * 13.f && k.foot.z >= 0.f && glm::dot(k.foot, k.foot) <= 48.f * 48.f))
+        {
+            m.kick = {};
+            h.places++;
+        }
+    }
+    else if (m.kick.flags & VrKick::posed)
     {
         const auto& hip     = m.kick.hip;
         const auto& foot    = m.kick.foot;
@@ -255,6 +266,17 @@ void selftest_f()
     check(guard(behind, base, upm).places == 1 && !behind.kick.flags, "remote kick behind the player ignored");
     h.kick.foot.x = 100.f;
     check(guard(h, base, upm).places == 1 && !h.kick.flags, "remote kick beyond reach falls back to server path");
+
+    h.kick.flags = 0x80 | VrKick::active | VrKick::posed;
+    h.kick.foot  = {0.f, 36.f, 6.f};
+    h.kick.hip   = {0.f, 12.f, 0.f};
+    check(guard(h, base, upm).places == 0 && h.kick.tracked(), "tracked side kick kept");
+    h.kick.hip.x = 100.f;
+    check(guard(h, base, upm).places == 1 && !h.kick.flags, "excessive tracked kick power rejected");
+    h.kick.flags  = 0x80 | VrKick::posed;
+    h.kick.hip    = {1.f, 0.f, 0.f};
+    h.kick.foot.y = ZA_FLOAT_NAN;
+    check(guard(h, base, upm).places == 1 && !h.kick.flags, "invalid foot contact rejected");
 
     VrMove cheat            = honest;
     cheat.hands[1].pos      = base + glm::vec3{5000.f, 0.f, 0.f};

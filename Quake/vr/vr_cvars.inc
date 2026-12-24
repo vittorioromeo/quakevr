@@ -2153,6 +2153,7 @@ QVR_CVAR(vr_bodytrack_slime_weight, "1", CVAR_ARCHIVE) // standing pose weight
 QVR_CVAR(vr_bodytrack_slime_walk, "0", CVAR_ARCHIVE) // tracking retained while walking
 QVR_CVAR(vr_bodytrack_slime_smooth, "0.035", CVAR_ARCHIVE) // pose smoothing in seconds
 QVR_CVAR(vr_bodytrack_slime_kicks, "0", CVAR_ARCHIVE) // physical attacks from tracked legs
+QVR_CVAR(vr_bodytrack_slime_maxspeed, "4", CVAR_ARCHIVE) // speed for maximum kick strength (m/s)
 QVR_CVAR(vr_bodytrack_slime_speed, "1.4", CVAR_ARCHIVE) // minimum estimated foot speed in metres per second
 QVR_CVAR(vr_bodytrack_slime_range, "0.27", CVAR_ARCHIVE) // minimum reach from rest in metres
 QVR_CVAR(vr_bodytrack_slime_debug, "0", CVAR_ARCHIVE) // log recognized kicks
