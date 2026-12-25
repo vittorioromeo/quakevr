@@ -5475,7 +5475,7 @@ int flatLadderFrame(edict_t* ent, Climber& c, const VrMove& move, double time)
 // hands going hand over hand along it; looking nearer level forward and back pump its swing, the strafe keys always do
 // (reportRopes; flatRopeKeys, vr_flat_rope_keys); jump lets go keeping the swing (ropeJump). The body hangs with the
 // rope flatRopeGap ahead of its middle, the view's way (turning goes round the rope).
-constexpr float flatRopeGap = 10.f;        // units: the rope this far ahead of the box's middle (the chest's front)
+constexpr float flatRopeGap = 10.5f;       // units: the rope this far ahead of the box's middle (the chest's front)
 constexpr float flatSlideFloorDrop = 48.f; // (flatfb1124) units: a slide at its end lets him down onto a floor this near
 constexpr float flatRopeTurn = 120.f;      // units/s the body goes round the rope (turning) or in under it at most
 
