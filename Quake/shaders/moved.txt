@@ -1,0 +1,326 @@
+# Which C string became which file here. Misc/quakevr/vulkan/shader_move.py reads it (read_table()), and through it shader_merge.py and
+# merge_next.py: `next` still has the strings.
+#
+#   <file> <C file> <name>       the file has this macro's or variable's text; `name()`: what the function returns; `MACRO (args)`: a call.
+#                                Several lines of one file stand one after another in it
+#   - <C file> <name>            the macro has no file: its text stands in the files of the texts that name it
+#   <file> = <a line>            a line of the file itself, where C++ joins texts at run time
+#   common/constants.glsl <C file> <name>   a number of C's that the texts use by its name
+#
+# A macro with parameters that has a file takes them as names its user defines: QVR_HASH12_GLSL's `name` is QVR_HASH12_NAME.
+# What C leaves out by __ANDROID__ is left out by QVR_QUEST here.
+
+common/constants.glsl Quake/client.h MAX_DLIGHTS
+common/constants.glsl Quake/q_limits.h MAX_LIGHTSTYLES
+common/constants.glsl Quake/glquake.h LIGHT_TILES_X
+common/constants.glsl Quake/glquake.h LIGHT_TILES_Y
+common/constants.glsl Quake/glquake.h LIGHT_TILES_Z
+common/constants.glsl Quake/glquake.h MAX_BMODEL_INSTANCES
+common/constants.glsl Quake/glquake.h QVR_WORLD_LIT_SPHERES
+common/constants.glsl Quake/glquake.h QVR_MARK_STILL
+common/constants.glsl Quake/glquake.h WORLDSHADER_SOLID
+common/constants.glsl Quake/glquake.h WORLDSHADER_ALPHATEST
+common/constants.glsl Quake/glquake.h WORLDSHADER_WATER
+common/constants.glsl Quake/glquake.h ALIASSHADER_DITHER
+common/constants.glsl Quake/glquake.h ALIASSHADER_NOPERSP
+common/constants.glsl Quake/gl_shaders.h LINEAR_SPACE_OIT
+common/constants.glsl Quake/gl_shaders.h SHOW_ACTIVE_LIGHT_CLUSTERS
+common/constants.glsl Quake/gl_shaders.h SHOW_WORLD_NORMALS
+common/constants.glsl Quake/gl_shaders.h MOSS_MAX_PUSHERS
+common/constants.glsl Quake/gl_shaders.h MOSS_MAX_DLIGHTS
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_WORLD
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_ALIAS
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_GFX
+common/constants.glsl Quake/vr/vr_retro.h QVR_RETRO_LUT_UNIT_SPRITE
+
+# ---- pieces that several files have
+
+common/framedata.glsl Quake/gl_shaders.h FRAMEDATA_BUFFER
+common/noise.glsl Quake/gl_shaders.h NOISE_FUNCTIONS
+common/palette.glsl Quake/gl_shaders.h PALETTE_BUFFER
+common/oit_output.glsl Quake/gl_shaders.h OIT_OUTPUT
+common/draw_command.glsl Quake/gl_shaders.h DRAW_ELEMENTS_INDIRECT_COMMAND
+common/stereo_views.glsl Quake/vr/vr_glsl.h QVR_STEREO_VIEWS
+common/scene_tone.glsl Quake/vr/vr_glsl.h QVR_SCENE_TONE_GLSL
+common/temporal.glsl Quake/vr/vr_glsl.h QVR_TEMPORAL_BLOCK
+common/temporal_out.glsl Quake/vr/vr_glsl.h QVR_TEMPORAL_FS_OUTPUT
+common/behind_gate.glsl Quake/vr/vr_glsl.h QVR_BEHIND_SHOWN_GATE
+common/bayer4.glsl Quake/vr/vr_glsl.h QVR_BAYER4_GLSL
+common/hash12.glsl Quake/vr/vr_glsl.h QVR_HASH12_GLSL
+common/tone.glsl Quake/vr/vr_tonemap.h QVR_TONE_GLSL
+common/view_uv.glsl Quake/vr/vr_viewuv_glsl.h QVR_VIEW_UV_GLSL
+common/flatfov_point.glsl Quake/vr/vr_flatfov_glsl.h QVR_FLATFOV_POINT_GLSL
+common/retro.glsl Quake/vr/vr_retro.h QVR_RETRO_GLSL
+common/retro_samplers.glsl Quake/vr/vr_retro.h QVR_RETRO_SAMPLER_FUNCS
+common/parallax.glsl Quake/vr/vr_glsl_surface.h PARALLAX_FUNCTIONS
+common/parallax_uv.glsl Quake/vr/vr_glsl_surface.h QVR_PARALLAX_UV_FUNC
+common/parallax_depth_out.glsl Quake/vr/vr_glsl_surface.h QVR_PARALLAX_DEPTH_OUT
+common/specular_aa.glsl Quake/vr/vr_glsl_surface.h SPECULAR_AA_FUNCTIONS
+common/zfix.glsl Quake/vr/vr_glsl_lighting.h QVR_ZFIX_FUNCTION
+common/gate_picture.glsl Quake/vr/vr_glsl_gatepicture.h QVR_GATE_PICTURE_GLSL
+common/blood.glsl Quake/vr/vr_blood.h QVR_BLOOD_UNIFORMS
+- Quake/vr/vr_glsl.h QVR_FRAMEDATA_FIELDS
+- Quake/vr/vr_glsl.h QVR_TEMPORAL_VS_OUTPUT
+- Quake/vr/vr_glsl_lighting.h QVR_ZFIX_FRACTION
+- Quake/vr/vr_retro.h QVR_SAMPLER_TWINS
+
+lighting/lights.glsl Quake/gl_shaders.h LIGHT_BUFFER
+lighting/cluster_image.glsl Quake/gl_shaders.h LIGHT_CLUSTER_IMAGE
+lighting/shadows.glsl Quake/vr/vr_glsl_lighting.h SHADOW_FUNCTIONS
+lighting/ao.glsl Quake/vr/vr_glsl_lighting.h AO_FUNCTIONS
+lighting/retrolight.glsl Quake/vr/vr_retrolight.h QVR_RETROLIGHT_GLSL
+- Quake/vr/vr_glsl_lighting.h QVR_BUMPED_NORMAL_FUNCS
+- Quake/vr/vr_glsl_lighting.h QVR_LIGHTS_LITE_PROBES
+
+ambient/wind.glsl Quake/vr/vr_glsl.h QVR_WIND_GLSL
+ambient/styled_light.glsl Quake/vr/vr_glsl.h QVR_STYLED_LIGHT_GLSL
+ambient/fire_clock.glsl Quake/vr/vr_glsl.h QVR_FIRE_CLOCK_GLSL
+ambient/fire_light.glsl Quake/vr/vr_glsl.h QVR_FIRE_LIGHT_GLSL
+ambient/flash_open.glsl Quake/vr/vr_glsl_flash.h QVR_FLASH_OPEN_GLSL
+ambient/flash_plant.glsl Quake/vr/vr_glsl_flash.h QVR_FLASH_PLANT
+ambient/rainmap.glsl Quake/vr/vr_glsl_wet.h QVR_RAINMAP_GLSL
+
+# ---- the world
+
+world/world.vert Quake/gl_shaders.h world_vertex_shader
+world/world.frag Quake/gl_shaders.h world_fragment_shader
+world/depth.frag Quake/gl_shaders.h world_depth_fragment_shader
+world/depth_holes.frag Quake/gl_shaders.h world_depth_holes_fragment_shader
+world/water.vert Quake/gl_shaders.h water_vertex_shader
+world/water.frag Quake/gl_shaders.h water_fragment_shader
+world/clear_indirect.comp Quake/gl_shaders.h clear_indirect_compute_shader
+world/gather_indirect.comp Quake/gl_shaders.h gather_indirect_compute_shader
+world/arrays_merge.comp Quake/gl_shaders.h world_arrays_merge_compute_shader
+world/cull_mark.comp Quake/gl_shaders.h cull_mark_compute_shader
+world/bindless.glsl Quake/gl_shaders.h BINDLESS_VERTEX_HEADER
+world/calls.glsl Quake/gl_shaders.h WORLD_CALLDATA_BUFFER
+world/instances.glsl Quake/gl_shaders.h WORLD_INSTANCEDATA_BUFFER
+world/vertex.glsl Quake/gl_shaders.h WORLD_VERTEX_BUFFER
+world/holes.glsl Quake/vr/vr_glsl_surface.h QVR_WORLD_HOLES_BUFFER
+world/holes_discard.glsl Quake/vr/vr_glsl_surface.h QVR_WORLD_HOLES_DISCARD
+world/liquid_swell.glsl Quake/vr/vr_glsl_surface.h LIQUID_SWELL
+world/liquid.glsl Quake/vr/vr_glsl_surface.h LIQUID_FUNCTIONS
+world/flash_liquid.glsl Quake/vr/vr_glsl_flash.h QVR_FLASH_LIQUID_GLSL
+world/decals.glsl Quake/vr/vr_glsl_world.h QVR_DECAL_FUNCTIONS
+world/permdecals.glsl Quake/vr/vr_glsl_world.h QVR_PERMDECAL_FUNCTIONS
+- Quake/gl_shaders.h WORLD_DRAW_BUFFER
+- Quake/vr/vr_glsl.h QVR_BOUGH_GLSL
+- Quake/vr/vr_glsl.h QVR_BOUGHS_VS
+- Quake/vr/vr_glsl.h QVR_BOUGHS_FS
+- Quake/vr/vr_glsl.h QVR_BOUGHS_FS_LIGHT
+- Quake/vr/vr_glsl_flash.h QVR_WORLD_FS_FLASH
+- Quake/vr/vr_glsl_flash.h QVR_WORLD_FS_FLASH_LIQUID
+- Quake/vr/vr_glsl_flash.h QVR_FLASH_LIQUID_FUNCTIONS
+- Quake/vr/vr_glsl_surface.h QVR_WORLD_DEPTH_FS_MAIN
+- Quake/vr/vr_glsl_surface.h DETAIL_FUNCTIONS
+- Quake/vr/vr_glsl_wet.h QVR_WORLD_FS_WET_FUNCTIONS
+- Quake/vr/vr_glsl_wet.h QVR_WORLD_FS_WET
+- Quake/vr/vr_glsl_wet.h QVR_WORLD_FS_WET_SHEEN
+- Quake/vr/vr_glsl_world.h QVR_WORLD_ARRAYS_VS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_VS_OUTPUTS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_VS_PERMDECALS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_VS_DECALREACH_BUFFER
+- Quake/vr/vr_glsl_world.h QVR_WORLD_VS_DECALREACH
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_INPUTS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_PERMDECAL_INPUTS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_FUNCTIONS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_CARVE
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_WOUNDS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_DECALS
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_DETAIL
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_LITE
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_LIGHT
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_LIGHT_SHADOW
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_BLOOD_SHEEN
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_GLOW_LIQUID
+- Quake/vr/vr_glsl_world.h QVR_WORLD_FS_ALPHA
+- Quake/vr/vr_glsl_world.h QVR_BOX_WOUNDS
+- Quake/vr/vr_glsl_world.h QVR_BLOODRELIEF_FUNCS
+
+sky/stencil.vert Quake/gl_shaders.h skystencil_vertex_shader
+sky/layers.vert Quake/gl_shaders.h sky_layers_vertex_shader
+sky/layers.frag Quake/gl_shaders.h sky_layers_fragment_shader
+sky/cubemap.vert Quake/gl_shaders.h sky_cubemap_vertex_shader
+sky/cubemap.frag Quake/gl_shaders.h sky_cubemap_fragment_shader
+sky/boxside.vert Quake/gl_shaders.h sky_boxside_vertex_shader
+sky/boxside.frag Quake/gl_shaders.h sky_boxside_fragment_shader
+sky/flash.glsl Quake/vr/vr_glsl_flash.h QVR_FLASH_SKY_GLSL
+
+# ---- models
+
+alias/alias.vert Quake/gl_shaders.h alias_vertex_shader
+alias/alias.frag Quake/gl_shaders.h alias_fragment_shader
+alias/wound_paint.frag Quake/gl_shaders.h wound_paint_fragment_shader
+alias/wound_paint_box.vert Quake/gl_shaders.h wound_paint_box_vertex_shader
+alias/sprites.vert Quake/gl_shaders.h sprites_vertex_shader
+alias/sprites.frag Quake/gl_shaders.h sprites_fragment_shader
+alias/instances.glsl Quake/gl_shaders.h ALIAS_INSTANCE_BUFFER
+alias/framedata.glsl Quake/vr/vr_glsl.h ALIAS_FRAMEDATA_BUFFER
+alias/dents.glsl Quake/vr/vr_glsl_alias.h QVR_DENT_FUNCTIONS
+alias/vertex_functions.glsl Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_FUNCTIONS
+alias/functions.glsl Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_FUNCTIONS
+alias/light.glsl Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_LIGHT
+- Quake/vr/vr_glsl.h QVR_BEHIND_SHOWN_GATE_ALIAS
+- Quake/vr/vr_glsl.h QVR_SPRITES_FS_SOFT
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_DENTS
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_SMOOTH
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_OUTPUTS
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_WOUNDSIDE
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_RETRO
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_VLIGHT_DECL
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_VLIGHT
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_SHADE
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_VS_HANDFOLD
+- Quake/vr/vr_glsl_alias.h QVR_WOUND_PAINT_FS
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_HEADER
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_INPUTS
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_SKINTINT
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_LITE
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_PLAIN
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_RECOLOR_FUNCTIONS
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_RECOLOR
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_PARALLAX
+- Quake/vr/vr_glsl_alias.h QVR_ALIAS_FS_GLOW
+- Quake/vr/vr_glsl_world.h QVR_BOX_WOUND_PAINT_VS
+
+# ---- particles, triangles, the canvas
+
+particles/engine.vert Quake/gl_shaders.h particles_vertex_shader
+particles/engine.frag Quake/gl_shaders.h particles_fragment_shader
+common/debug3d.vert Quake/gl_shaders.h debug3d_vertex_shader
+common/debug3d.frag Quake/gl_shaders.h debug3d_fragment_shader
+common/gui.vert Quake/gl_shaders.h gui_vertex_shader
+common/gui.frag Quake/gl_shaders.h gui_fragment_shader
+common/imgui.vert Quake/thirdparty/imgui/imgui_impl_opengl3.cpp vertex_shader_glsl_130
+common/imgui.frag Quake/thirdparty/imgui/imgui_impl_opengl3.cpp fragment_shader_glsl_130
+common/fullscreen.vert Quake/vr/vr_glutil.hpp fullscreenTriangleVs
+common/depth_bits.vert Quake/vr/vr_glutil.cpp depthBitsVs
+common/depth_bits.frag Quake/vr/vr_glutil.cpp depthBitsFs
+gfx/flatfov.glsl Quake/vr/vr_flatfov_glsl.h QVR_FLATFOV_GFX_GLSL
+gfx/triangles.vert Quake/vr/vr_gfx_gl.cpp vertexShader
+gfx/shade.frag = #if RETRO
+gfx/shade.frag Quake/vr/vr_gfx_gl.cpp QVR_RETRO_GLSL(QS_STRINGIFY(QVR_RETRO_LUT_UNIT_GFX))
+gfx/shade.frag = #endif
+gfx/shade.frag Quake/vr/vr_gfx_gl.cpp fragmentShader
+gfx/motion.vert Quake/vr/vr_gfx_gl.cpp ownMotionVs
+gfx/motion.frag Quake/vr/vr_gfx_gl.cpp ownMotionFs
+gfx/tube.vert Quake/vr/vr_gfx_gl.cpp tubeVertexShader
+gfx/bent.vert Quake/vr/vr_gfx_gl.cpp bentVertexShader
+gfx/bent.frag Quake/vr/vr_gfx_gl.cpp bentFragmentShader
+gfx/particles.vert Quake/vr/vr_gfx_gl.cpp particleVertexShader
+gfx/composite.vert Quake/vr/vr_gfx_gl.cpp halfCompositeVs
+gfx/under_mark.frag Quake/vr/vr_gfx_gl.cpp underMarkFs
+gfx/under.frag Quake/vr/vr_gfx_gl.cpp underCompositeFs
+gfx/half_depth.frag Quake/vr/vr_gfx_gl.cpp halfDepthCompositeFs
+gfx/half.frag Quake/vr/vr_gfx_gl.cpp halfCompositeFs
+- Quake/vr/vr_gfx_gl.cpp QVR_OWN_MOTION_BLOCK
+
+# ---- what grows and falls
+
+ambient/grass.vert Quake/gl_shaders.h grass_vertex_shader
+ambient/grass.frag Quake/gl_shaders.h grass_fragment_shader
+ambient/grass_contact.vert Quake/gl_shaders.h grass_contact_vertex_shader
+ambient/grass_contact.frag Quake/gl_shaders.h grass_contact_fragment_shader
+ambient/grass.glsl Quake/gl_shaders.h GRASS_UBO
+ambient/grass_thin.glsl Quake/gl_shaders.h GRASS_THIN_GLSL
+ambient/moss.vert Quake/gl_shaders.h moss_vertex_shader
+ambient/moss.frag Quake/gl_shaders.h moss_fragment_shader
+ambient/moss.glsl Quake/gl_shaders.h MOSS_UBO
+ambient/webs.vert Quake/gl_shaders.h ambwebs_vertex_shader
+ambient/webs.frag Quake/gl_shaders.h ambwebs_fragment_shader
+ambient/shafts.vert Quake/gl_shaders.h amb_shafts_vertex_shader
+ambient/shafts.frag Quake/gl_shaders.h amb_shafts_fragment_shader
+ambient/noise.glsl Quake/gl_shaders.h AMB_NOISE_GLSL
+ambient/sunvol.vert Quake/gl_shaders.h amb_sunvol_vertex_shader
+ambient/sunvol.frag Quake/gl_shaders.h amb_sunvol_fragment_shader
+ambient/sunvol_composite.vert Quake/gl_shaders.h amb_sunvol_composite_vertex_shader
+ambient/sunvol_composite.frag Quake/gl_shaders.h amb_sunvol_composite_fragment_shader
+ambient/motes.vert Quake/gl_shaders.h amb_motes_vertex_shader
+ambient/motes.frag Quake/gl_shaders.h amb_motes_fragment_shader
+ambient/rain.vert Quake/gl_shaders.h rain_vertex_shader
+ambient/rain.frag Quake/gl_shaders.h rain_fragment_shader
+ambient/carvedtext.vert Quake/gl_shaders.h carvedtext_vertex_shader
+ambient/carvedtext.frag Quake/gl_shaders.h carvedtext_fragment_shader
+ambient/carvedtext.glsl Quake/vr/vr_carvedtext_glsl.h CARVEDTEXT_UBO
+- Quake/vr/vr_carvedtext_glsl.h CARVEDTEXT_VERTEX_MAIN
+- Quake/vr/vr_carvedtext_glsl.h CARVEDTEXT_FRAGMENT_MAIN
+
+# ---- shadows, decals, what is read back
+
+lighting/clusters.comp Quake/gl_shaders.h cluster_lights_compute_shader
+lighting/shadow.vert Quake/vr/vr_lighting.cpp vsBody
+lighting/shadow_holes.frag Quake/vr/vr_lighting.cpp holesFs
+lighting/shadow_layered.vert Quake/vr/vr_lighting.cpp layeredBody
+lighting/rope_shadow.vert Quake/vr/vr_ropeshadow.cpp vertexShader
+lighting/envmap.vert Quake/vr/vr_envmap.cpp vertexShader()
+lighting/envmap.frag Quake/vr/vr_envmap.cpp fragmentShader
+decals/permdecals_bake.vert Quake/vr/vr_permdecals.cpp bakeVertexSource
+decals/permdecals_bake.frag Quake/vr/vr_permdecals.cpp bakeFragmentSource
+scene/distances.frag Quake/vr/vr_water.cpp distanceFs
+- Quake/vr/vr_glsl.h QVR_CLUSTER_SPOT_BOUNDS
+
+# ---- the whole picture
+
+post/viewblend.vert Quake/gl_shaders.h viewblend_vertex_shader
+post/viewblend.frag Quake/gl_shaders.h viewblend_fragment_shader
+post/warpscale.vert Quake/gl_shaders.h warpscale_vertex_shader
+post/warpscale.frag Quake/gl_shaders.h warpscale_fragment_shader
+post/postprocess.vert Quake/gl_shaders.h postprocess_vertex_shader
+post/postprocess.frag Quake/gl_shaders.h postprocess_fragment_shader
+post/postprocess.glsl Quake/vr/vr_glsl.h QVR_POSTPROCESS_UNIFORMS
+post/grade_dither.glsl Quake/vr/vr_glsl.h QVR_POSTPROCESS_GRADE_DITHER
+- Quake/vr/vr_glsl.h QVR_POSTPROCESS_WATER_BLOOM
+post/oit_resolve.vert Quake/gl_shaders.h oit_resove_vertex_shader
+post/oit_resolve.frag Quake/gl_shaders.h oit_resove_fragment_shader
+post/palette_init.comp Quake/gl_shaders.h palette_init_compute_shader
+post/palette_postprocess.comp Quake/gl_shaders.h palette_postprocess_compute_shader
+post/tile_grade.frag Quake/vr/iw/gl_shaders_reload.c VR_InTileFragmentGLSL()
+post/haze.vert Quake/vr/vr_haze.cpp vertexSource
+post/haze.frag Quake/vr/vr_haze.cpp fragmentSource
+post/bttrails.vert Quake/vr/vr_bttrails.cpp vertexSource
+post/bttrails.frag Quake/vr/vr_bttrails.cpp fragmentSource
+post/flatlook.frag Quake/vr/vr_flatlook.cpp lookFs
+post/gatepicture.frag Quake/vr/vr_gatepicture.cpp gatherFs
+post/gatetransition.frag Quake/vr/vr_gatetransition.cpp coverFs
+post/visor.frag Quake/vr/vr_visor.cpp layerFs
+post/visor_blur.frag Quake/vr/vr_visor.cpp blurFs
+post/mirror.frag Quake/vr/vr_stereo.cpp mirrorFs
+post/flathdr_sdr.frag Quake/vr/vr_flathdr.cpp sdrFs
+post/flathdr_present.frag Quake/vr/vr_flathdr.cpp presentFs
+post/foveated_debug.frag Quake/vr/vr_foveated.cpp debugFs
+post/dynres_load.frag Quake/vr/vr_dynres.cpp loadFs
+post/probe_world.vert Quake/vr/vr_tonemap.cpp probeWorldVs
+post/probe_world.frag Quake/vr/vr_tonemap.cpp probeWorldFs
+post/probe_draw.vert Quake/vr/vr_tonemap.cpp probeDrawVs
+post/probe_draw.frag Quake/vr/vr_tonemap.cpp probeDrawFs
+bloom/bright.frag Quake/vr/vr_bloom.cpp brightFs
+bloom/down.frag Quake/vr/vr_bloom.cpp downFs
+bloom/up.frag Quake/vr/vr_bloom.cpp upFs
+bloom/mean.frag Quake/vr/vr_bloom.cpp meanFs
+
+# ---- sharper and smoother
+
+temporal/resolve.comp Quake/vr/vr_temporal.cpp resolveCs
+temporal/mask.comp Quake/vr/vr_temporal.cpp maskCs
+temporal/apply.frag Quake/vr/vr_temporal.cpp applyFs
+temporal/spacewarp.frag Quake/vr/vr_spacewarp.cpp passFs
+upscale/ffx_a.glsl Quake/vr/vr_upscale.cpp ffxA
+upscale/ffx_fsr1.glsl Quake/vr/vr_upscale.cpp fsrHeader
+upscale/fsr_easu.frag Quake/vr/vr_upscale.cpp easuPrelude
+upscale/fsr_easu.frag Quake/vr/vr_upscale.cpp ffxA
+upscale/fsr_easu.frag Quake/vr/vr_upscale.cpp fsrHeader
+upscale/fsr_easu.frag Quake/vr/vr_upscale.cpp easuMain
+upscale/compose.frag Quake/vr/vr_upscale.cpp composePrelude
+upscale/compose.frag Quake/vr/vr_upscale.cpp ffxA
+upscale/compose.frag Quake/vr/vr_upscale.cpp fsrHeader
+upscale/compose.frag Quake/vr/vr_upscale.cpp composeMain
+upscale/nis_scaler.glsl Quake/vr/vr_upscale.cpp nisHeader
+upscale/nis.comp Quake/vr/vr_upscale.cpp nisPrelude
+upscale/nis.comp = #if NIS_WINDOW
+upscale/nis.comp Quake/vr/vr_upscale.cpp nisOutWindow
+upscale/nis.comp = #else
+upscale/nis.comp Quake/vr/vr_upscale.cpp nisOutEye
+upscale/nis.comp = #endif
+upscale/nis.comp Quake/vr/vr_upscale.cpp nisHeader
+upscale/nis.comp Quake/vr/vr_upscale.cpp nisMain
+upscale/dlss_depth.comp Quake/vr/vr_dlss.cpp depthCopyCs
