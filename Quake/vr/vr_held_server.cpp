@@ -227,7 +227,7 @@ int limbTriangles(edict_t*              ent,
     {
         closeRims(corners, out);
     }
-    return rest ? own : static_cast<int>(out.size());
+    return own;
 }
 
 bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)

@@ -651,6 +651,13 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
     }
 }
 
+// freeGrip, and a cut-off limb however wide the part held is (an enforcer's upper arm in its shoulder's plate, 41 cm
+// each way, was taken for a load like a crate: torn off, it stayed as it hung, the fingers in it).
+[[nodiscard]] bool laidFreely(const Prop& prop)
+{
+    return freeGrip(prop) || (prop.own > 0 && settingsOf(prop.slot, false).mode != Mode::Fixed);
+}
+
 // Laid in the hand by what is drawn of it (gripfit::seat); what that can't place, moved out of the hand (fitPlace).
 // `how`: how well it lies (gripfit::seat's).
 void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, bool torn, Place& p, float* how = nullptr)
@@ -752,7 +759,7 @@ glm::vec3 serverTake(edict_t*         e,
     // (a big thing too: held by the part the hand is at, not by where its box lets the fist)
     const bool big = vr_grip_seat_reach.value > 0.f && settingsOf(h.prop.slot, left).mode == Mode::WhereTaken &&
                      !torn && props::value(h.prop.slot, props::Key::FingerManual) < 0.5f;
-    if (torn && vr_grip_seat_reach.value > 0.f && fit && freeGrip(h.prop))
+    if (torn && vr_grip_seat_reach.value > 0.f && fit && laidFreely(h.prop))
     {
         h.kept     = true;
         h.keptMode = settingsOf(h.prop.slot, left).mode;
@@ -1001,7 +1008,7 @@ bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, gl
         return false;
     }
     const Held& h = it->second;
-    if (h.pouch || !freeGrip(h.prop))
+    if (h.pouch || !laidFreely(h.prop))
         return false;
     const bool left   = hand == h.hand ? h.left : !h.left;
     const auto frame  = handFrameOf(player, hand, left);
@@ -1054,7 +1061,7 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
         edict_t* const ent = EDICT_NUM(num);
         surfaceOf(ent, static_cast<int>(ent->v.frame), h.prop, true); // (the part this hand holds, not the other's)
     }
-    if (h.pouch || !freeGrip(h.prop))
+    if (h.pouch || !laidFreely(h.prop))
         return false;
     // Keep the relative pose recorded at pickup. Only refit after twisting the
     // controller away from that grip, and keep the new orientation in that case.
