@@ -308,7 +308,7 @@ server authoritative vr/vr_box3d_bladebody vr/vr_box3d_carve vr/vr_box3d_climb v
 server authoritative vr/vr_box3d_diag_perf vr/vr_box3d_knockdown vr/vr_box3d_ragtool vr/vr_box3d_step
 server authoritative vr/vr_box3d_striketest vr/vr_coopsave vr/vr_mapstyle vr/vr_physsound vr/vr_qccpp
 server authoritative vr/vr_ragactive vr/vr_ragactive_cut vr/vr_ragactive_death vr/vr_ragactive_hold
-server authoritative vr/vr_ragactive_swim vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
+server authoritative vr/vr_ragactive_swim vr/vr_ragclear vr/vr_raggoals vr/vr_ragstruggle vr/vr_ropesim
 client local vr/vr_agarmor_check
 client local vr/vr_aggrip_view vr/vr_agcam
 shared process vr/vr_agholds

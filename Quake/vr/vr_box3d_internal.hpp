@@ -1789,6 +1789,8 @@ void updateRagdollBlades(RagdollBodies& r, edict_t* ent);
 // The part a stuck blade's capsule is on whose way in is nearest `wound` (units) within `within` units; -1 if none
 // (a hand taking a blade holds the part it is in, as it meets the level).
 [[nodiscard]] int bladePartAt(const RagdollBodies& r, const glm::vec3& wound, float within);
+// gunclear: whether ragdoll `r` aims its gun as it falls or lies (nobody holding it): the gun then always meets its body.
+[[nodiscard]] bool gunClears(const RagdollBodies& r);
 // Whether ragdoll `r`'s gun shape (catGun) on its part `gunPart` meets its own part `part` (selfMeets): its torso,
 // head, legs and upper arms, never a hand or a forearm (the hands on it), nor the upper arm of the arm that holds it
 // while that wrist is welded, with vr_knockdown_gun_collide on.
@@ -1807,6 +1809,8 @@ void describeGuns(const RagdollBodies& r);
 // Grip hotspot or a front handle), where its second grip is by that shape now (world, metres): the stagger's off hand
 // letting go and regripping (ragactive Context::secondGrip). False: none.
 [[nodiscard]] bool ragdollSecondGrip(const RagdollBodies& r, int& part, glm::vec3& at);
+// The box of the weapon it aims where it is now (world, metres; `half` its half sizes) and its hand's part (-1 none).
+[[nodiscard]] int ragdollGunBox(const RagdollBodies& r, glm::vec3& mid, glm::vec3& half, glm::quat& turn);
 // Part `part`'s box (metres) without its gun shape: the entity's box round its parts (writeRagdoll).
 [[nodiscard]] b3AABB partBox(const RagdollBodies& r, int part);
 [[nodiscard]] int    nearestPart(const RagdollBodies& r, const glm::vec3& at, float& distance, bool limbOnly = false);

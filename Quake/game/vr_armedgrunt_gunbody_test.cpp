@@ -65,6 +65,8 @@ constexpr float kFallWatch = 7.0f; // s: each fall watched after the shove
 constexpr float kFallLie = 1.5f; // s: lying from then
 constexpr float kTurn = 25.0f; // deg: a fall's way off its own by at most this, by chance
 constexpr float kIn = 1.0f; // units: this much of the barrel inside its body counts as through it
+constexpr float kClear = 1.0f; // cm: the weapon in its holder's body once it aims, at most
+constexpr float kAimed = 10.0f; // deg: this near you it aims
 
 struct FallSum
 {
@@ -79,6 +81,11 @@ struct FallSum
 	float shots;
 	float ang; // lying frames' angle off you, summed (deg)
 	int angN;
+	// (gunclear) the weapon as drawn in its hips, belly, legs, head and other arm (cm): from its first aimed frame on, its
+	// frames, those over kClear and the deepest; before that the same; its chest's deepest from then on
+	int clearFrames, clearOver, wayFrames, wayOver;
+	float clearMost, wayMost, chestMost;
+	float aimedAt, aimedN; // its first aimed frame (s), summed; falls that aimed
 };
 
 struct GunBody
@@ -261,6 +268,15 @@ void AddFall (FallSum& to, const FallSum& f)
 	to.shots += f.shots;
 	to.ang += f.ang;
 	to.angN += f.angN;
+	to.clearFrames += f.clearFrames;
+	to.clearOver += f.clearOver;
+	to.wayFrames += f.wayFrames;
+	to.wayOver += f.wayOver;
+	to.clearMost = f.clearMost > to.clearMost ? f.clearMost : to.clearMost;
+	to.wayMost = f.wayMost > to.wayMost ? f.wayMost : to.wayMost;
+	to.chestMost = f.chestMost > to.chestMost ? f.chestMost : to.chestMost;
+	to.aimedAt += f.aimedAt;
+	to.aimedN += f.aimedN;
 }
 
 float Share (int n, int of)
@@ -286,6 +302,17 @@ void PrintFalls (const char* name, const FallSum& f)
 	    f.fired ? f.first / (float)f.fired : -1.0f,
 	    f.falls ? f.shots / (float)f.falls : 0.0f,
 	    f.angN ? f.ang / (float)f.angN : -1.0f);
+	Con_Printf ("gunclear: %-17s aimed in %2.0f of %2d, after %.2f s; from then on over %.0f cm %4.1f%%, most %4.1f cm (chest %4.1f); before %4.1f%%, most %4.1f cm\n",
+	            name,
+	            f.aimedN,
+	            f.falls,
+	            f.aimedN > 0.0f ? f.aimedAt / f.aimedN : -1.0f,
+	            kClear,
+	            Share (f.clearOver, f.clearFrames),
+	            f.clearMost,
+	            f.chestMost,
+	            Share (f.wayOver, f.wayFrames),
+	            f.wayMost);
 }
 } // namespace
 
@@ -415,6 +442,35 @@ void VR_AGGF_Frame ()
 		gb.through = in > kIn;
 		if (gb.through)
 			gb.part = part;
+		if (gun.kind != 2.0f)
+		{
+			float chest = 0.0f;
+			const char* where = "-";
+			const float cm = qvr::box3d::ragdollGunInBody (num, chest, where);
+			const glm::vec3 to = qbi::normalize (E (p)->origin - m);
+			const float c = glm::dot (fw, to);
+			const float ang = bi::atan2 (qbi::vlen (to - fw * c), c) * 57.2957802f;
+			if (ang <= kAimed && f.aimedN == 0.0f)
+			{
+				f.aimedN = 1.0f;
+				f.aimedAt = t;
+			}
+			const bool aimed = f.aimedN > 0.0f;
+			(aimed ? f.clearFrames : f.wayFrames)++;
+			(aimed ? f.clearOver : f.wayOver) += cm > kClear ? 1 : 0;
+			(aimed ? f.clearMost
+			       : f.wayMost) = cm > (aimed ? f.clearMost : f.wayMost) ? cm : (aimed ? f.clearMost : f.wayMost);
+			f.chestMost = aimed && chest > f.chestMost ? chest : f.chestMost;
+			if (CvarNow ("vr_agrunt_debug") >= 1.0f && ++gb.frames % 7 == 0)
+				Con_Printf ("gunclear: t %.2f aim %3.0f in %.1f cm (%s) chest %.1f line %.1f (%s)\n",
+				            t,
+				            ang,
+				            cm,
+				            where,
+				            chest,
+				            in,
+				            part);
+		}
 		(lying ? f.frames : f.fallFrames)++;
 		(lying ? f.in : f.fallIn) += gb.through ? 1 : 0;
 		if (lying)
@@ -470,6 +526,16 @@ void VR_AGGF_Frame ()
 	    f.shots,
 	    f.fired ? f.first : -1.0f,
 	    prop ? "" : " (weapon lost)");
+	Con_Printf ("gunclear: round %d %s to %s: aimed after %.2f s; from then on over %.1f%%, most %.1f cm (chest %.1f); before %.1f%%, most %.1f cm\n",
+	            gb.round,
+	            gun.name,
+	            kWays[way],
+	            f.aimedN > 0.0f ? f.aimedAt : -1.0f,
+	            Share (f.clearOver, f.clearFrames),
+	            f.clearMost,
+	            f.chestMost,
+	            Share (f.wayOver, f.wayFrames),
+	            f.wayMost);
 	AddFall (gb.gun[gb.cases / kNWays], f);
 	AddFall (gb.way[way], f);
 	qc::VR_AGT_Remove (g_);

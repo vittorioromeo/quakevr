@@ -498,6 +498,7 @@ constexpr float pivotFrom = glm::radians(70.f); // its spine's head end within t
 constexpr float pivotTo   = glm::radians(95.f); // ... towards this
 constexpr float pivotEase = 0.05f;              // s
 constexpr float pivotGrip = 1.5f;               // x its weight: a part's push at most
+void            swivel(const Parts& p, const Context& c, float rate);
 void aimPivot(const Aim& a, const Parts& p, const Context& c, const glm::vec3& axis, const glm::vec3& mid, bool feet)
 {
     const float most = za::clamp(vr_raggoals_pivot.value, 0.f, 6.f);
@@ -527,12 +528,19 @@ void aimPivot(const Aim& a, const Parts& p, const Context& c, const glm::vec3& a
     {
         Con_Printf("ragpivot: %d you %.0f deg off its spine, swivel %.2f rad/s\n", c.num, glm::degrees(off), rate);
     }
+    swivel(p, c, rate);
+}
+
+// Its whole body turned on the floor about its weight's middle at `rate` (rad/s, about up), each part pushed as above.
+void swivel(const Parts& p, const Context& c, float rate)
+{
     if (za::abs(rate) < 0.01f)
     {
         return;
     }
-    float     mass = 0.f;
-    glm::vec3 com{0.f};
+    const float sign = rate > 0.f ? 1.f : -1.f;
+    float       mass = 0.f;
+    glm::vec3   com{0.f};
     for (int b = 0; b < p.count; b++)
     {
         if (!cut(p, b) && p.rig->bones[b].joint != ragdoll::Joint::Loose)
@@ -624,7 +632,17 @@ void aimRoll(State& s, const Parts& p, const Context& c)
         // to open a shooting lane beside the legs, just as when looking past its head.
         const glm::vec2 toTarget = glm::vec2{a.target - mid};
         const bool      atFeet   = glm::dot(toTarget, glm::vec2{axis}) < 0.f;
-        aimPivot(a, p, c, atFeet ? -axis : axis, mid, atFeet);
+        if (a.clear.turned)
+        {
+            // (gunclear: to where its gun can point at you past its own body: vr_ragclear.cpp)
+            const float off = za::atan2(glm::cross(axis, a.clear.heading).z, glm::dot(axis, a.clear.heading));
+            const float top = za::clamp(vr_raggoals_pivot.value, 0.f, 6.f);
+            swivel(p, c, za::clamp(za::max(vr_raggoals_roll_gain.value, 0.f) * off, -top, top) * a.weight);
+        }
+        else
+        {
+            aimPivot(a, p, c, atFeet ? -axis : axis, mid, atFeet);
+        }
     }
     const auto across = [&](const glm::vec3& v) { return v - axis * glm::dot(v, axis); };
     // Up close, face the shot itself: turning toward the eyes can put the muzzle past a nearby
@@ -633,19 +651,22 @@ void aimRoll(State& s, const Parts& p, const Context& c)
     const glm::vec3 focus = glm::length(a.look) > 0.001f ? glm::mix(a.target, a.look, gaze) : a.target;
     const glm::vec3 to    = across(focus - mid);
     const glm::vec3 front = across(bodyRot(p, chest) * glm::vec3{1.f, 0.f, 0.f}); // (the rig's x: forward)
-    if (glm::length(to) < 0.25f * glm::length(focus - mid) || glm::length(front) < 0.2f)
+    // (gunclear: rolled to where its gun can point at you clear of its own body, whichever way you are.)
+    const bool freed = !held && a.clear.turned && glm::length(front) >= 0.2f;
+    if (!freed && (glm::length(to) < 0.25f * glm::length(focus - mid) || glm::length(front) < 0.2f))
     {
         why("you along its spine");
         return; // (you along its spine: at its feet or behind its head)
     }
-    const glm::vec3 tu = glm::normalize(to), fu = glm::normalize(front);
-    const float     e    = za::atan2(glm::dot(axis, glm::cross(fu, tu)), glm::dot(fu, tu)); // (signed, about axis)
     const int       u    = s.chain[static_cast<za::SizeT>(a.arm)][0];
     const glm::vec3 lat  = across(worldPoint(p, u, p.rig->bones[u].pivot) - mid);
+    const glm::vec3 fu   = glm::normalize(front);
+    const glm::vec3 tu   = freed ? glm::angleAxis(a.clear.front, axis) * up : glm::normalize(to);
+    const float     e    = za::atan2(glm::dot(axis, glm::cross(fu, tu)), glm::dot(fu, tu)); // (signed, about axis)
     const float     lz   = glm::length(lat) > 1e-3f ? glm::normalize(lat).z : 0.f;
     const float     rise = (e > 0.f ? 1.f : -1.f) * glm::dot(glm::cross(axis, lat), up); // (its gun shoulder's lift)
     // (ragfire3: from 4 degrees, not 12: the drive below is damped, and it holds what it has turned against its weight)
-    const bool  ok   = za::abs(e) > glm::radians(4.f) && (held || rise >= 0.f || lz > 0.5f);
+    const bool  ok   = za::abs(e) > glm::radians(4.f) && (held || freed || rise >= 0.f || lz > 0.5f);
     const float rate = ok ? za::clamp(za::max(vr_raggoals_roll_gain.value, 0.f) * e, -most, most) * a.weight : 0.f;
     if (vr_debug_ragdoll.value >= 2.f)
     {

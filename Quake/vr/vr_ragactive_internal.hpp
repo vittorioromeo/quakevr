@@ -142,6 +142,10 @@ void reachTargets(const State& s, const Parts& p, int limb, za::Array<glm::quat,
 // The aimed arm's way from its shoulder so its gun's line (Aim::local) meets `want` with its wrist centred.
 [[nodiscard]] glm::vec3 aimArmWay(const State& s, const Parts& p, int arm, const glm::vec3& shoulder, const glm::vec3& want);
 
+// Where a downed gunner's hand goes (world, metres) and its elbow points so its gun looks at `target` clear of its own
+// body (vr_ragclear.cpp). False: not planned (no wrist, its gun not on its hand).
+[[nodiscard]] bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& target, glm::vec3& hand, glm::vec3& pole);
+
 // Ragdoll goals (vr_raggoals.cpp; docs/vr-port/RAGDOLL_GOALS.md): the aim turned into goals (vr_raggoals 1; drive's
 // frames, after aimFrame), the goals solved into joint targets, motor speeds and strengths (where aimBody runs), and
 // the aim's measures (each drive: its joints' jitter, the goals' errors, the solve's cost).

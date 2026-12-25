@@ -674,6 +674,9 @@ void ragdollGripDepth(int num, float& hand, float& gun);
 // ones, with or without shapes); `drift` the farthest a gun shape's box corner is off the weapon as drawn on its hand
 // from the latest step (hitreact::ragdollWeaponStep; -1 not known). -1: no ragdoll.
 [[nodiscard]] float ragdollGunDepth(int num, int& guns, float& drawn, float& drift);
+// gunclear: how deep (cm) ragdoll `num`'s main weapon, as drawn on its hand, lies in its own hips, belly, legs, head
+// and other arm (the deepest; `part` which), `chest` in its chest (a stock is shouldered there). -1: no weapon on it.
+[[nodiscard]] float ragdollGunInBody(int num, float& chest, const char*& part);
 // Tests (corpsegun, vr_agrunt_test 281): how deep (units) the gun shapes of edict `num`'s ragdoll (`guns` how many) lie
 // in the level's solid (the world's BSP) now, the deepest of points through each box; `drawn` the same for the weapons
 // its hands hold as the server has them. -1: no ragdoll.
