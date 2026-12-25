@@ -13,7 +13,8 @@
 //    again mid-stagger at the game's knockdown chance and Shove Again: Topple Boost as they are, toppleTrials times: each
 //    counted a restagger, at least toppleRate of them over at once.
 // Each wait is a condition (the grunt there, the shove counted, its stagger seen); a wait past giveUp frames is a FAIL
-// "timed out". Ends "flat_restagger_test: N passed, M failed".
+// "timed out". Ends "flat_restagger_test: N passed, M failed". `vr_flat_restagger_test shots`: the first grunt shoved
+// twice, a screenshot every shotEvery frames (vr_flat_orbit 90 130 first: from the side).
 
 #include "vr_flatkick_pose.hpp"
 #include "q_limits.h"
@@ -57,6 +58,7 @@ constexpr int         twiceTrials  = 3;
 constexpr int         toppleTrials = 8;
 constexpr int         trials       = onceTrials + twiceTrials + toppleTrials;
 constexpr za::U64     seedBase     = 1202u;
+constexpr int         shotEvery    = 3; // `shots`: frames
 
 enum class Stage
 {
@@ -74,6 +76,7 @@ struct RestaggerTest
 {
     int            seat{-1};
     bool           on{false};
+    bool           shots{false};
     Stage          stage{Stage::Wait};
     int            trial{0};
     int            frames{0};
@@ -223,6 +226,10 @@ void next(RestaggerTest& t)
     if (g && t.stage >= Stage::Blow && t.stage <= Stage::Watch)
     {
         t.travelMax = za::max(t.travelMax, levelGap(geom::vec(g->v.origin), t.from));
+        if (t.shots && t.trial == onceTrials && t.total % shotEvery == 0)
+        {
+            Cbuf_AddText("screenshot\n");
+        }
     }
     switch (t.stage)
     {
@@ -417,6 +424,7 @@ void restaggerTest_f()
     if (rt.seat < 0)
         return;
     rt.on          = true;
+    rt.shots       = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "shots");
     rt.chanceWas   = vr_knockdown_chance.value;
     rt.surpriseWas = vr_knockdown_surprise.value;
     rt.toppleWas   = vr_knockdown_restagger_topple.value;
