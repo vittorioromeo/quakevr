@@ -477,7 +477,7 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     flatbulk::Fit&        fit = gs().fit[h];
     const int             ent = held::placeInHand(h, origin, axes, both, other);
     const hands::State&   s   = hands::current();
-    za::Vector<glm::vec3> outer, inHand;
+    held::Outline outer, inHand;
     if (ent == 0 || both || !s.valid)
     {
         return ent == 0 && fit.on && fit.ent == held::heldEntity(h);
@@ -874,10 +874,18 @@ void init()
         opt.reach += 1.f;
         t.check(!matches(f.shape, opt), "flat_bulk", "arm reach changed");
         const auto last = f.at;
-        za::Vector<glm::vec3> points;
+        held::Outline points;
         points.pushBack(glm::vec3{0.f});
         flatbulk::solve(f, points, points, 1.f);
         t.check(!f.on && f.at == last, "flat_bulk", "inactive fit retains fade target");
+        points.clear();
+        for (int i = 0; i < 8; ++i)
+            points.pushBack({i & 1 ? 36.f : -36.f, i & 2 ? 36.f : -36.f, i & 4 ? 36.f : -36.f});
+        flatbulk::solve(f, points, points, 1.f);
+        const auto first = f.at;
+        flatbulk::solve(f, points, points, -1.f);
+        flatbulk::solve(f, points, points, 1.f);
+        t.check(f.on && f.at == first, "flat_bulk", "cached grid survives changing hands");
         t.verdict("flat_bulk");
     }));
     Cmd_AddCommand("vr_flat_fg_report", flatfgrabReport_f);

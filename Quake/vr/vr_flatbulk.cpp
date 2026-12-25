@@ -8,6 +8,7 @@
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "vr_tracy.h"
 #include "tunables/vr_tunables_flat.hpp"
 
@@ -101,7 +102,7 @@ struct Points
     int                      n{0};
 };
 
-[[nodiscard]] Points inHand(const Fit& fit, const za::Vector<glm::vec3>& outer)
+[[nodiscard]] Points inHand(const Fit& fit, const held::Outline& outer)
 {
     Points out;
     out.n = static_cast<int>(za::min(outer.size(), out.p.size()));
@@ -298,8 +299,8 @@ bool fits(const Fit& fit, int ent, const glm::vec3& origin, const glm::mat3& tur
 }
 
 void solve(Fit&                         fit,
-           const za::Vector<glm::vec3>& outer,
-           const za::Vector<glm::vec3>& held,
+           const held::Outline& outer,
+           const held::Outline& held,
            float                        side)
 {
     QVR_TRACY_SCOPE(tracyScope, "flat: a big held thing's place");
@@ -354,26 +355,40 @@ void solve(Fit&                         fit,
         t.held  = turnedBy(t.axes, part);
         t.few   = corners(t.whole);
     }
-    za::Vector<Try> tries;
-    tries.reserve(6 * 5 * 4 * 16);
-    for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
+    struct Candidates
     {
-        for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})
+        glm::vec3 wanted{};
+        za::Vector<Try> tries;
+        auto members() { return mem::list(wanted, tries); }
+    };
+    // The ordering is independent of geometry, hand, view and reach. Each solve
+    // overwrites the scores it uses and joins its workers before the next seat.
+    static mem::Cache<Candidates> cache{"flat grab candidates", mem::MapChange}; // seat-shared
+    auto& tries = cache.tries;
+    if (tries.empty() || cache.wanted != wanted)
+    {
+        cache.wanted = wanted;
+        tries.clear();
+        tries.reserve(6 * 5 * 4 * 16);
+        for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
         {
-            for (const float fwd : {0.7f, 0.55f, 0.4f, 0.25f})
+            for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})
             {
-                const glm::vec3 share{fwd, out, down};
-                for (int i = 0; i < 16 && glm::length(share) <= 0.95f; i++) // (within the arm)
+                for (const float fwd : {0.7f, 0.55f, 0.4f, 0.25f})
                 {
-                    tries.pushBack(
-                        {glm::distance(share, wanted) + za::fabs(leans[i / 4]) / 90.f + za::fabs(leans[i % 4]) / 120.f,
-                         share,
-                         i});
+                    const glm::vec3 share{fwd, out, down};
+                    for (int i = 0; i < 16 && glm::length(share) <= 0.95f; i++) // (within the arm)
+                    {
+                        tries.pushBack(
+                            {glm::distance(share, wanted) + za::fabs(leans[i / 4]) / 90.f + za::fabs(leans[i % 4]) / 120.f,
+                             share,
+                             i});
+                    }
                 }
             }
         }
+        za::quickSort(tries.begin(), tries.end(), [](const Try& a, const Try& b) { return a.off < b.off; });
     }
-    za::quickSort(tries.begin(), tries.end(), [](const Try& a, const Try& b) { return a.off < b.off; });
     const float mid  = loose ? middleLoose : middleOf;
     const auto  at   = [&](const Try& t) { return shoulder + place(t.share.x, t.share.y, t.share.z); };
     const auto  dear = [&](const Shape& o) { return 8.f * shareOf(o, mid) + 10.f * za::max(0.f, shareOf(o) - most); };

@@ -1586,7 +1586,7 @@ void traceEntityImpl(int num)
     hs().traceEnt = num;
 }
 
-void outerPoints(const DrawnAs& d, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held)
+void outerPoints(const DrawnAs& d, Outline& out, Outline& held)
 {
     glm::vec3 lo, hi;
     out.clear();
@@ -1603,7 +1603,7 @@ void outerPoints(const DrawnAs& d, za::Vector<glm::vec3>& out, za::Vector<glm::v
     {
         held = out;
     }
-    for (za::Vector<glm::vec3>* const of : {&out, &held})
+    for (Outline* const of : {&out, &held})
     {
         for (glm::vec3& p : *of)
         {

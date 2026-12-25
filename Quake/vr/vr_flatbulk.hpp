@@ -46,8 +46,8 @@ struct Fit
 // own axes, `held` those of the part of it that is in the hand (a jointed limb's: the rest may hang down out of the
 // view); `shoulder`: hand `side`'s (1 right, -1 left) off the eye, level; `span`: the arm's reach.
 void solve(Fit&                         fit,
-           const za::Vector<glm::vec3>& outer,
-           const za::Vector<glm::vec3>& held,
+           const held::Outline& outer,
+           const held::Outline& held,
            float                        side);
 
 } // namespace qvr::flatbulk

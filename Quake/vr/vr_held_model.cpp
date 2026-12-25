@@ -6,6 +6,7 @@
 #include "vr_held_transform.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_asset_cache.hpp"
+#include "vr_mem.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
@@ -171,7 +172,7 @@ bool limbPartBox(const qmodel_t*        model,
                  const glm::vec3&       scaleOrigin,
                  const glm::vec3&       offset,
                  int                    part,
-                 za::Vector<glm::vec3>& out)
+                 Outline& out)
 {
     out.clear();
     const ragdoll::Rig* rig = model && model->type == mod_alias ? ragdoll::limbRigFor(const_cast<qmodel_t*>(model)) : nullptr;
@@ -198,10 +199,16 @@ bool outerPoints(const qmodel_t*        model,
                  const glm::vec3&       scale,
                  const glm::vec3&       scaleOrigin,
                  const glm::vec3&       offset,
-                 za::Vector<glm::vec3>& out)
+                 Outline& out)
 {
     out.clear();
-    za::Vector<glm::vec3> all;
+    struct Vertices
+    {
+        za::Vector<glm::vec3> all;
+        auto members() { return mem::list(all); }
+    };
+    static mem::Scratch<Vertices> scratch{"held outline"}; // seat-shared: filled anew on a refit
+    auto& all = scratch.all;
     if (!model || model->type != mod_alias ||
         !posedTriangles(model, DrawnTransform{model, scale, scaleOrigin, offset}, false, all))
     {
