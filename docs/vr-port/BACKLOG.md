@@ -17,10 +17,12 @@ change a test's limits before the cause is known.
 - **Embedded blades**: a held gib sits 2.25 units off the hand and snaps 8.3 cm (`vr_embed_test` 34: `carry2h::reaches` and
   `held::surfaceFit` measure the fist differently). A dead grunt held by the handle doesn't come to the hand from some spots
   (33, case 46). An axe swung at a lying corpse can land no blow (28, case 6: its body pushes the corpse ahead).
+  Unproven: real heavy monsters, the handle hold's off-hand pose.
 - **Hands on angled props (PCVR)**: single fingers ended up to 4.5 cm inside a rock. ROUND29 "gripmodel" measured 1.7 cm at
   most, by another test. To close it: `carry/grip_contacts_test.py`, seeds 1427 and 7419 (rock 51, brick 55 of 1427).
 - **Projectile hits**: near misses, and now and then wrong forearm odds against today's hulls (punch, agrunt 93).
-- **The Lance, flat**: stood upright through ten thrusts at an ogre 33 units off (`flatlance_test`, 1 run of 4).
+- **The Lance, flat**: stood upright through ten thrusts at an ogre 33 units off (`flatlance_test`, 1 run of 4);
+  left the hand after a shaft hit (1 run of 10).
 - **Leaning**: Copper, Rogue's eel and lavaman, and AD's own checkattack don't aim at a leaning player. Start:
   `VR_Lean_Clear` as fight.cpp calls it (ROUND26 "leanaim").
 - **Fists and gun bashes on a wall** still have the slap and the ricochet a kick had (ROUND29 "kicksound").
@@ -129,7 +131,7 @@ change a test's limits before the cause is known.
 - **Lifts** (10, 16): a scene for a train (e2m6's elevator, e3m4's: each is triggered first). The knight in `nav_lift` steps
   onto the lift and off again at the top before it rides.
 - **Teleporters** (16 to 18), scenes for: a teleporter a button opens; AD's `trigger_teleport` states (STARTOFF, estate); a
-  hunter led through by the trail alone (`nav_tele`'s dog sees you go in).
+  hunter led through by the trail alone (`nav_tele`'s dog sees you go in). The debug view didn't show in a headless picture.
 - **The tower dog** (15): `vr_arena_test 41`: a dog left the south-west tower's top and died of the fall (1 of 60).
 
 ## 5. Survival Arena (ARENA_DIRECTOR.md)
@@ -198,7 +200,8 @@ Each is verified by an unchanged physics hash, the melee tests and `vr_menu_path
   visor." The lag on the helmet's shell only, never on the view.
 - **Pillar and pipe climbing** (2026-10-14): a hand braced each side, hand over hand. Research.
 - **Rendering**: TAA tuned for the headset, then DLSS/DLAA and FSR 3.1 there (TEMPORAL.md 8 and 12); `.rtlights`;
-  distance-field AO only if capsule and box AO leave gaps; a GL-call audit before any Vulkan decision (VULKAN_MIGRATION.md).
+  distance-field AO only if capsule and box AO leave gaps; a GL-call audit before any Vulkan decision (VULKAN_MIGRATION.md);
+  QuakeRay unreviewed (github.com/f1ames0ff/QuakeRay).
 - **Renderer ideas from Hexenwail** (2026-11-15; github.com/hexenwail/hexenwail): bicubic lightmap filtering
   (`r_lightmap_bicubic`, their gutter fix #113; small); DDS/KTX textures (img_dds.c; desktop, medium); CI that compiles every
   shader with glslang (small); Hi-Z occlusion culling (gl_worldcull.c; large, risky in VR).
