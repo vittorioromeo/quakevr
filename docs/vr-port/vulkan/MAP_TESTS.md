@@ -110,7 +110,7 @@ already runs on lavapipe there, so **XR_KHR_vulkan_enable2 can be tested without
 ```
 golden.py record --label vk --extra-args "-vulkan" --expect "VK_DEVICE:"    # --expect: a line the log must have, or the scene is a problem
 golden.py compare gl vk                    # exit 1 on a difference; <root>/diff_gl_vk/<picture>.png = gl | vk | difference x8; report.txt
-golden.py record --label vk_low --pre "vr_standalone_preset 2" ...           # any set under a preset, against gl_low made the same way
+golden.py record --label vk_low --pre "vr_standalone_preset 0" ...           # any set under a preset, against gl_low made the same way
 ```
 
 **Every scene fixed:** `vr_fixed_frames 1` (run.ps1), `sv_random_seed 1`, `vr_particle_seed 1`, `vr_dither 0`, `vr_dynres 0`, `vr_foveated 0`,
@@ -211,7 +211,7 @@ A Vulkan renderer with the same shaders and the same formats should do as well o
 | GL baseline | `KIT/build.sh vulkan --lto` once; `ab_trees.py --label vk_base --scenarios core --variants gl` ×3, then group `gpu` | **at night, alone** (exclusive claim); core ×3 about 20 min, all ×3 about 1.5 h. Not taken now: other work on the PC would spoil it |
 | A/B | `ab_trees.py --label vk_N --scenarios core,gpu --variants gl,vk --reps 3`: GL, VK, GL, VK per scenario in one tree and one exe | each milestone, at night |
 | Flat | flat groups with `-flatscreenmode`; compare `cpu_busy_ms` and `gpu_3d_ms`, not `frame_ms` | same |
-| Quest | `quest_preset_quest2_72.cfg`, `quest3_72`, `quest3_90` (M/bench), on the headset by quest_visit; VrApi's App and GPU ms | first Vulkan APK |
+| Quest | `quest_preset_quest3_72.cfg`, `quest3_90` (M/bench), on the headset by quest_visit; VrApi's App and GPU ms | first Vulkan APK |
 
 **`ab_trees.py` needs `--variants name=args`** (for example `gl=,vk=-vulkan`) and `bench.sh` a passed-on `-ExtraArgs`: about 20 lines. The JSON's `api` field must match the variant, or the run is void.
 
@@ -271,7 +271,7 @@ lavapipe is a second conformant implementation: it catches what NVIDIA forgives 
 2. `vr_eyeshot` and `screenshot` from Vulkan images, mock eyes as `VkImage`: golden.py runs.
 3. Scenes group by group (section 3 table) in the order the passes are ported.
 4. Variants in `ab_trees.py`, first A/B at night.
-5. Quest: the same set on the PC under `vr_standalone_preset 2`, then the headset.
+5. Quest: the same set on the PC under `vr_standalone_preset 0` (level 2, the Quest 2's, goes), then the headset.
 
 ## 8. Hard problems
 
