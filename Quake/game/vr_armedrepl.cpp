@@ -2795,15 +2795,26 @@ void VR_AGR_NativeShot (Ent p)
 // vr_armedrepl.qc:1008
 // (ogrepress) How near an enemy makes `g_`, a gun and a blade with it, take the blade: a launcher's from where it cannot
 // fire it, no distance between at which it does neither; out of patience (VR_AG_Rushing) at any.
-float VR_AGR_BladeFrom (Ent g_)
+static float BladeFrom (Ent g_)
 {
 	QCPP_VM ();
-	if (qc::VR_AG_Rushing (g_))
-		return 1.0e9f;
 	const Ent a = g_->vr_ag_prop, b = g_->vr_ag_prop2;
 	const float fire = qbi::max_ (a ? qc::VR_AG_FireMin (g_, E (a)->weapon) : 0.0f,
 	                              b ? qc::VR_AG_FireMin (g_, E (b)->weapon) : 0.0f);
 	return qbi::max_ (G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (g_->vr_ag_kind), fire);
+}
+
+float VR_AGR_BladeFrom (Ent g_)
+{
+	return qc::VR_AG_Rushing (g_) ? 1.0e9f : BladeFrom (g_);
+}
+
+// ... and how far off that enemy makes it put the blade away for the gun again (as much further, no swapping to and fro).
+float VR_AGR_GunFrom (Ent g_)
+{
+	QCPP_VM ();
+	return qbi::max_ (G->MIN_CHARMER_DISTANCE_ * qc::VR_AM_Rush (g_->vr_ag_kind),
+	                  BladeFrom (g_) + (G->MIN_CHARMER_DISTANCE_ - G->VR_AGR_AXE_NEAR_));
 }
 
 float VR_AGR_AxeNear (Ent g_, float d)
@@ -2897,11 +2908,7 @@ void VR_AGR_GunAxe (float d)
 		// return;
 		return;
 	}
-	const float rush = qc::VR_AM_Rush (self->vr_ag_kind); // (both distances: as far apart, no swapping to and fro)
-	const float blade = qc::VR_AGR_BladeFrom (self);
-	const float gunFrom = qbi::max_ (G->MIN_CHARMER_DISTANCE_ * rush,
-	                                 blade + (G->MIN_CHARMER_DISTANCE_ - G->VR_AGR_AXE_NEAR_));
-	if ((!onAxe) && (d < blade))
+	if ((!onAxe) && (d < qc::VR_AGR_BladeFrom (self)))
 	{
 		// VR_AG_Swap(self);
 		qc::VR_AG_Swap (G->self);
@@ -2913,7 +2920,7 @@ void VR_AGR_GunAxe (float d)
 		return;
 	}
 	// else if(onAxe && d > VR_AGR_GUN_FAR && rounds)
-	if ((onAxe && (d > gunFrom)) && rounds)
+	if ((onAxe && !qc::VR_AG_Rushing (self) && (d > qc::VR_AGR_GunFrom (self))) && rounds)
 	{
 		// VR_DRP_DropHeld(self, "its axe put away for its gun");
 		qc::VR_DRP_DropHeld (G->self, qstr::its_axe_put_away_for_its);

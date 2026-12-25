@@ -210,6 +210,10 @@ void ad_Touch_Bullet ()
 	qc::VR_AD_PelletPrepare (G->self);
 	// ad_entity_remove(self, 1);      // Setup bullet for removal
 	qc::ad_entity_remove (G->self, 1.0f);
+	if (qc::VR_AD_PelletOnWeapon (G->self, G->other))
+	{
+		return; // (a weapon in an armed one's hands on its way: stopped there)
+	}
 	// if (other.takedamage) {
 	if (E (G->other)->takedamage != 0.0f)
 	{

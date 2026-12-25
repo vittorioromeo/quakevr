@@ -5366,6 +5366,18 @@ void VR_AGTest_Frame ()
 		qc::VR_AGPress_Frame ();
 		return;
 	}
+	// else if(t == 304) { VR_AGGive_Frame(); } // (giveup: you make distance again from one that charges you: vr_agbrain_test.cpp)
+	if (t == 304.0f)
+	{
+		qc::VR_AGGive_Frame ();
+		return;
+	}
+	// else if(t == 305) { VR_AGShots_Frame(); } // (shotsmeet: shots at an armed ogre's weapons, each gun: vr_agbrain_test.cpp)
+	if (t == 305.0f)
+	{
+		qc::VR_AGShots_Frame ();
+		return;
+	}
 	// else if(t == 300) { VR_AGPG_Frame(); } // (parrygrip: how many parried blows take its weapon: vr_ogrepress_test.cpp)
 	if (t == 300.0f)
 	{

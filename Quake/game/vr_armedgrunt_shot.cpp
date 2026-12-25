@@ -1484,10 +1484,6 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 		// leaving its muzzle, shot the gun out of its hand)
 		t0 = (float)((int)E (E (e)->owner)->flags & (8 | 32)) * (E (e)->owner != g_ && E (e)->owner != p);
 		t1 = t0 != 0.0f;
-		if (QI (t1))
-		{
-			t1 = E (e)->vr_ags_by != p;
-		}
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
@@ -1503,6 +1499,9 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 			ternary = -1.0f;
 		}
 		kind = ternary;
+		// (agbrain: counted or rolled for once, as it came near the grown weapon; the weapon itself met a frame later still
+		// stops it: half of the nails on a hammer's haft went through)
+		const bool counted = E (e)->vr_ags_by == p;
 		// if(kind >= 0)
 		if (kind >= 0.0f)
 		{
@@ -1521,7 +1520,10 @@ void VR_AGS_Projectiles (Ent g_, Ent p)
 			{
 				F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_proj);
 			}
-			if (t0 && F (OFS_RETURN))
+			if (counted)
+			{
+			}
+			else if (t0 && F (OFS_RETURN))
 			{
 				// VR_AGS_ProjRoll(g, p, e, kind, a, b);
 				qc::VR_AGS_ProjRoll (g_, p, Ent (e), kind, a, b);

@@ -1157,6 +1157,21 @@ bool VR_AG_Rushing (Ent g_)
 	return G->time < g_->vr_ag_rush_till;
 }
 
+// How far off its enemy must be for humanoid `g_`, charging it out of patience, to give that up (agbrain, his words
+// 2026-12-25: "he should almost immediately give up the melee chase if the player creates distance again, and quickly go back
+// to shooting"): its gun safe to fire again, and clearly further than where the charge began (no going to and fro there); with
+// a blade in the other hand, where it puts the blade away.
+static float VR_AG_GiveUpFrom (Ent g_)
+{
+	QCPP_VM ();
+	constexpr float past = 10.0f; // (VR_AG_Ranges' least is as far past it)
+	const Ent a = g_->vr_ag_prop, b = g_->vr_ag_prop2;
+	const float fire = qbi::max_ (a ? qc::VR_AG_FireMin (g_, E (a)->weapon) : 0.0f,
+	                              b ? qc::VR_AG_FireMin (g_, E (b)->weapon) : 0.0f);
+	const float from = qbi::max_ (fire + past, g_->vr_ag_rush_from + qvr::vr_agrunt_patience_giveup.value);
+	return g_->vr_ag_gunaxe && b ? qbi::max_ (from, qc::VR_AGR_GunFrom (g_)) : from;
+}
+
 // Patience (ogrepress, his words 2026-12-24: "if nothing happens for some period because the player is too close, the Armed
 // Humanoid would realize that they cannot shoot and just go for melee and rush the player"): a gun in its hand, ready to
 // attack, its enemy in sight but too near for that gun (or its shot held back by its own blast) for vr_agrunt_patience
@@ -1169,6 +1184,13 @@ static void VR_AG_Patience (Ent g_)
 	float after = qvr::vr_agrunt_patience.value;
 	if (qc::VR_AG_Rushing (g_))
 	{
+		if (qbi::vlen (E (e)->origin - g_->origin) > VR_AG_GiveUpFrom (g_) && qc::visible (g_, e) != 0.0f)
+		{
+			g_.set (&qfields::vr_ag_rush_till, 0.0f);
+			g_.set (&qfields::vr_ag_rush_quit, now);
+			g_.set (&qfields::vr_ag_idle_at, now); // (its patience anew)
+			g_.set (&qfields::attack_finished, qbi::min_ (g_->attack_finished, now)); // (a blow's pause: not its gun's)
+		}
 		return;
 	}
 	bool held = after > 0.0f && qc::VR_AG_Ranges (g_, g_) != 0.0f && qc::visible (g_, e) != 0.0f;
@@ -1194,6 +1216,8 @@ static void VR_AG_Patience (Ent g_)
 	if (now > since + after)
 	{
 		g_.set (&qfields::vr_ag_rush_till, now + qvr::vr_agrunt_patience_rush.value);
+		g_.set (&qfields::vr_ag_rush_from, qbi::vlen (E (e)->origin - g_->origin));
+		g_.set (&qfields::vr_ag_rush_quit, 0.0f);
 		g_.set (&qfields::vr_ag_dodge_until, 0.0f);
 		g_.set (&qfields::vr_ag_rback, 0.0f);
 	}
@@ -5365,6 +5389,7 @@ void VR_AG_ShootProp (Ent p)
 		return;
 	}
 	game::self ().set (&qfields::vr_ag_idle_at, G->time); // (it fires: VR_AG_Patience from here on)
+	game::self ().set (&qfields::vr_ag_rush_quit, 0.0f);
 	// makevectors(self.handrot); // (VR_AG_BlastSafe's arc used the globals)
 	bi::makevectors (E (G->self)->handrot);
 	// float aid = WeaponIdToAmmoId(wid, p.weaponflags);
@@ -8481,6 +8506,11 @@ float VR_AG_CheckAttack ()
 	}
 	// chance = chance * VR_AGAI_Aggression(); // (vr_agrunt_ai_aggression)
 	chance = chance * qc::VR_AGAI_Aggression (game::self ());
+	constexpr float back = 2.0f;
+	if (E (G->self)->vr_ag_rush_quit > 0.0f && G->time < E (G->self)->vr_ag_rush_quit + back)
+	{
+		chance = 1.0f; // (its charge given up, you far enough again: back to its gun at once)
+	}
 	// if(random() < chance)
 	t0 = qbi::random () < chance;
 	if (QI (t0))

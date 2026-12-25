@@ -38,9 +38,11 @@ struct qgv_vr_ad_bridge
 	int _59[3];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[3];
+	int _68[2];
+	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[4];
+	glm::vec3 trace_plane_normal; // 74
+	int _77[1];
 	game::Ent trace_ent; // 78
 	int _79[23];
 	float parm23; // 102
@@ -265,7 +267,8 @@ struct qgv_vr_ad_bridge
 	float ad_CG_BREAKABLE; // 25082
 	int _25083[115];
 	float ad_CT_PROJ_TRACE; // 25198
-	int _25199[2];
+	float ad_CT_PROJ_TRACEPART; // 25199
+	int _25200[1];
 	float ad_CT_PROJ_SG; // 25201
 	float ad_CT_PROJ_SSG; // 25202
 	int _25203[23];

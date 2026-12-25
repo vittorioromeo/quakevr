@@ -39,6 +39,7 @@ float VR_AG_MinRange (float);
 float VR_AG_FireMin (game::Ent, float);
 bool VR_AG_Rushing (game::Ent);
 float VR_AGR_BladeFrom (game::Ent); // (vr_armedrepl.cpp)
+float VR_AGR_GunFrom (game::Ent); // ...
 float VR_AG_Chance (float, float);
 float VR_AG_HasRanges (float);
 float VR_AG_RangeOf (float);
@@ -401,6 +402,8 @@ void VR_AGPQ_Frame (); // (vr_agposecache_test.cpp: hand-written)
 void VR_AGOT_Frame (); // (vr_ogretough_test.cpp: hand-written)
 void VR_AGHO_Frame (); // (vr_ogrepress_test.cpp: hand-written)
 void VR_AGPress_Frame ();
+void VR_AGGive_Frame ();
+void VR_AGShots_Frame ();
 void VR_AGPG_Frame ();
 void VR_BulletOrigin_Frame (); // (vr_bulletorigin_test.cpp: hand-written)
 void VR_AG_RagFire (game::Ent, game::Ent);
