@@ -346,7 +346,15 @@ void armsOnRig(const Rig& a, const agarms::Placed& placed, rigpose::Rigid* F, ri
     }
 }
 
-void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F)
+// Joint b's angles `want`, past its limits at most as far as `own` (its pose's) is and `slack` degrees more.
+[[nodiscard]] static glm::vec3 eased(const Rig& a, int b, const glm::vec3& want, const glm::vec3& own, float slack)
+{
+    const glm::vec3 kept = clampAngles(a, b, want);
+    const glm::vec3 most = glm::abs(own - clampAngles(a, b, own)) + glm::vec3{slack};
+    return kept + glm::clamp(want - kept, -most, most);
+}
+
+void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float slack)
 {
     const Bones& k  = bonesOf(a);
     const float  on = za::clamp(lp.on, 0.f, 1.f);
@@ -373,10 +381,25 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F)
         const glm::vec3 n  = glm::cross(up, low);
         const glm::vec3 n1 = glm::length(n) > 1e-3f * glm::length(up) * glm::length(low) ? n : F[d.thigh].rot * A0;
         rigpose::Rigid  solved[3];
-        solved[0]            = limited(a, d.thigh, Fp, align(t0, A0, up, n1), nullptr);
+        const bool      easy = slack > 0.f && d.foot >= 0;
+        const glm::quat turn = align(t0, A0, up, n1);
+        const auto      own  = [&](int b, const rigpose::Rigid& on, const rigpose::Rigid& is)
+        { return anglesOf(a, b, glm::normalize(glm::inverse(on.rot) * is.rot)); };
+        solved[0] = !easy ? limited(a, d.thigh, Fp, turn, nullptr)
+                          : child(T,
+                                  Fp,
+                                  localOf(a,
+                                          d.thigh,
+                                          eased(a,
+                                                d.thigh,
+                                                anglesOf(a, d.thigh, glm::normalize(glm::inverse(Fp.rot) * turn)),
+                                                own(d.thigh, Fp, before[0]),
+                                                slack)));
         const glm::vec3 knee = rigpose::apply(solved[0], Sh.pivot);
-        const glm::vec3 bend = aimAngles(a, d.shin, solved[0], lp.ankle[s] - knee, glm::vec3{0.f});
-        solved[1]            = child(Sh, solved[0], localOf(a, d.shin, bend));
+        glm::vec3       bend = aimAngles(a, d.shin, solved[0], lp.ankle[s] - knee, glm::vec3{0.f}, !easy);
+        // (a knee doesn't bend back past its pose's: no slack of its own)
+        bend      = easy ? eased(a, d.shin, bend, own(d.shin, before[0], before[1]), 0.f) : bend;
+        solved[1] = child(Sh, solved[0], localOf(a, d.shin, bend));
         if (d.foot >= 0)
         {
             const Bone&     Ft      = a.bones[d.foot];
@@ -384,7 +407,9 @@ void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F)
             const glm::quat footNow = glm::normalize(
                 glm::inverse(before[1].rot) * before[2].rot); // (its frame's, on its shin)
             const glm::vec3 cur = anglesOf(a, d.foot, footNow);
-            solved[2] = child(Ft, solved[1], localOf(a, d.foot, aimAngles(a, d.foot, solved[1], lp.toe[s] - ankle, cur)));
+            glm::vec3       tip = aimAngles(a, d.foot, solved[1], lp.toe[s] - ankle, cur, !easy);
+            tip                 = easy ? eased(a, d.foot, tip, cur, slack) : tip;
+            solved[2]           = child(Ft, solved[1], localOf(a, d.foot, tip));
         }
         const int bones[3] = {d.thigh, d.shin, d.foot};
         for (int i = 0; i < 3; i++)
@@ -683,11 +708,28 @@ void lerpOf(const entity_t* e, const aliashdr_t* hdr, int& pose1, int& pose2, fl
 }
 } // namespace
 
+// Under the middle of a foot at rest, its points' box's floor (as drawnpose::Seen's sole).
+[[nodiscard]] static glm::vec3 soleOf(const ragdoll::Bone& foot)
+{
+    if (foot.points.empty())
+    {
+        return 0.5f * (foot.pivot + foot.end);
+    }
+    glm::vec3 lo = foot.points[0], hi = lo;
+    for (const glm::vec3& p : foot.points)
+    {
+        lo = glm::min(lo, p);
+        hi = glm::max(hi, p);
+    }
+    return {0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z};
+}
+
 // The legs in `F` taken to where their feet stand on the floor (agfeet::plant).
-static void feetOnRig(const Rig& a, const entity_t* e, int num, rigpose::Rigid* F, bool loose)
+static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, int num, rigpose::Rigid* F, bool loose)
 {
     const Bones& k = bonesOf(a);
     agfeet::Leg  legs[2];
+    glm::vec3    soles[2]; // (at rest)
     for (int s = 0; s < 2; s++)
     {
         const Side& d = k.side[s];
@@ -700,27 +742,36 @@ static void feetOnRig(const Rig& a, const entity_t* e, int num, rigpose::Rigid* 
         legs[s].knee  = rigpose::apply(F[d.shin], Sh.pivot);
         legs[s].ankle = rigpose::apply(F[d.foot], Ft.pivot);
         legs[s].toe   = rigpose::apply(F[d.foot], Ft.end);
-        legs[s].hinge = F[d.thigh].rot * Sh.axis;
+        soles[s]      = soleOf(rig.bones[d.foot]);
+        legs[s].sole  = rigpose::apply(F[d.foot], soles[s]);
+        legs[s].hinge = F[d.thigh].rot * (Sh.range.y > -Sh.range.x ? -Sh.axis : Sh.axis);
         legs[s].thigh = glm::distance(T.pivot, Sh.pivot);
         legs[s].shin  = glm::distance(Sh.pivot, Ft.pivot);
-        legs[s].rise  = 0.5f * (legs[s].ankle.z - Ft.pivot.z + legs[s].toe.z - Ft.end.z);
+        // (its sole's as well: a run's foot comes down on its heel, its toes up)
+        legs[s].rise = za::min(0.5f * (legs[s].ankle.z - Ft.pivot.z + legs[s].toe.z - Ft.end.z),
+                               legs[s].sole.z - soles[s].z);
     }
     agfeet::Place at;
     glm::vec3     angles;
     render::drawnPlace(*e, at.origin, angles);
     at.yaw   = angles[1];
     at.scale = za::max(ENTSCALE_DECODE(e->scale), 0.01f);
-    aglegs::Placed feet;
-    if (!agfeet::plant(num, legs, at, loose, feet))
+    agfeet::Target to;
+    if (!agfeet::plant(num, legs, at, loose, to))
     {
         return;
     }
-    // Its ankle bends only so far: the toes of a leg that trails would go into the floor. Its heel comes up as far.
-    rigpose::Rigid  was[2][3];
-    glm::vec3       ankle[2], toe[2];
+    aglegs::Placed& feet = to.legs;
+    // Its ankle bends only so far: the toes of a leg that trails would go into the floor. Its heel comes up as far. And
+    // its joints' limits leave its sole off its place: aimed as far to the other side, again (each try from the pose).
+    rigpose::Rigid  was[2][3], best[2][3];
+    float           bestOff[2]{1e9f, 1e9f};
+    glm::vec3       sole[2], toe[2];
     float           heel[2]{0.f, 0.f};
     constexpr float heelMost = 4.f; // units
-    constexpr int   tries    = 3;
+    constexpr int   tries    = 5;
+    constexpr float near     = 0.05f; // units off that will do
+    constexpr float slack    = 12.f;  // degrees past a joint's limits
     for (int n = 0; n < tries; n++)
     {
         for (int s = 0; s < 2; s++)
@@ -731,16 +782,32 @@ static void feetOnRig(const Rig& a, const entity_t* e, int num, rigpose::Rigid* 
                 (n == 0 ? was[s][i] : F[bones[i]]) = n == 0 ? F[bones[i]] : was[s][i];
             }
         }
-        legsOnRig(a, feet, F);
+        legsOnRig(a, feet, F, slack);
         bool sunk = false;
         for (int s = 0; s < 2; s++)
         {
             const Bone&           Ft   = a.bones[k.side[s].foot];
             const rigpose::Rigid& foot = F[k.side[s].foot];
             toe[s]                     = rigpose::apply(foot, Ft.end);
-            const float under          = feet.toe[s].z - toe[s].z;
-            ankle[s]                   = rigpose::apply(foot, Ft.pivot);
-            const float up             = za::min(under, heelMost - heel[s]);
+            const float     under      = feet.toe[s].z - toe[s].z;
+            const glm::vec3 at{rigpose::apply(foot, soles[s])};
+            const glm::vec3 off{to.sole[s].x - at.x, to.sole[s].y - at.y, 0.f};
+            if (const float bad = glm::length(off) + za::max(under, 0.f); bad < bestOff[s])
+            {
+                bestOff[s] = bad;
+                sole[s]    = at;
+                best[s][0] = F[k.side[s].thigh];
+                best[s][1] = F[k.side[s].shin];
+                best[s][2] = foot;
+            }
+            if (glm::length(off) > near)
+            {
+                feet.ankle[s] += off;
+                feet.toe[s] += off;
+                feet.knee[s] = agfeet::kneeFor(legs[s], feet.ankle[s]);
+                sunk         = true;
+            }
+            const float up = za::min(under, heelMost - heel[s]);
             if (under > 0.3f && up > 0.1f)
             {
                 heel[s] += up;
@@ -754,7 +821,13 @@ static void feetOnRig(const Rig& a, const entity_t* e, int num, rigpose::Rigid* 
             break;
         }
     }
-    agfeet::drawnAt(num, ankle, toe, at);
+    for (int s = 0; s < 2; s++)
+    {
+        F[k.side[s].thigh] = best[s][0];
+        F[k.side[s].shin]  = best[s][1];
+        F[k.side[s].foot]  = best[s][2];
+    }
+    agfeet::drawnAt(num, sole, at);
 }
 
 void liveArmed(const entity_t*       e,
@@ -789,7 +862,7 @@ void liveArmed(const entity_t*       e,
     const bool     kneels = aglegs::placed(num, lp) && lp.on > 0.f;
     if (steps)
     {
-        feetOnRig(*a, e, num, F, kneels || keyedArms);
+        feetOnRig(*a, rig, e, num, F, kneels || keyedArms);
     }
     if (kneels)
     {

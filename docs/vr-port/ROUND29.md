@@ -869,6 +869,51 @@ The regression left open in "limbsys, the rest of the list".
   is moved by the motion's own keys now and stays there: 20 degrees, to the elbow's limit, the joint 0.40 units open.
 - On the merged commit: limbjobs 17/0, limbblade 32/0, limbrip 47/1, the 1 `bendtwo`, which passes alone since its motion was corrected.
 
+## agpose: armed humanoids' heads, feet, backs and the hammer ogre's rest (branch agent/agpose, 2026-12-25)
+
+Four points of the flat-screen testers. Every number is of the body as drawn (`drawnpose::seen`), by the new tests 306 to 308
+(`Quake/game/vr_agbodypose_test.cpp`, map vrmelee-recording; `scratch1` one kind, `scratch2` one loadout).
+
+- **Heads** (306): the head was the frames' and the torso's twist's, nothing turned it to you: 30 to 60 degrees off your eyes on a grunt
+  (82 at worst), tilted up to 29; the other kinds 4 to 29 off. Now the server works out where its head looks (`agLookAt`: from its eyes
+  to its enemy's, while it aims, strikes or has seen it in the last 5 s) and
+  `headLook` turns neck and head there, level, on top of the twist, the lean and the kicks, eased over a tenth of a second.
+  `vr_agrunt_head_look_most` (75 degrees from the chest; 0: as before). Not while it takes a weapon up nor behind its shield.
+  The look isn't in the pose's message: that would raise `QVR_NET_VERSION` (77, as in beta 14: the author, 2026-12-22). The views on
+  the machine the game runs on read it from the server (`aglook::of`); a joined co-op player sees the heads as before.
+  The arms, the weapon and the aim are not touched. After: 2 to 7 degrees off on average, 13.8 in the worst single frame, tilted 2.9
+  at most. The test allows 10 on average over a case and 15 in one frame (a few cases pass 10 for a frame).
+- **Tanks and packs** (307): the tank was put by the server's frame and carried by the entity's yaw alone, a pack by the chest bone as
+  drawn the frame before: 3 to 7 units behind the back, walking, turning and staggering. Both are now fixed once in the chest bone's
+  rest space (`adtank::wornPlace`, `agarmor::packRest`) and laid on that bone as drawn this frame (`relinkWorn`). The hoses start from
+  there. A joined co-op player still has the tank by the old way (his packs too): the server doesn't send the places.
+- **The ogre's two-handed rest**: its idle was the hammer upright before its face, a fist on each side of it. Pose key 603000: the haft on its
+  right shoulder, the head behind it, both hands low before the belly. Tried and dropped: head on the floor and haft low across to the
+  left (the off hand doesn't reach the haft).
+- **Feet** (308, needs `-Draw`: a monster's place between the server's steps moves on only as it is drawn): the firing stance is a still
+  frame on a body that walks. `vr_agfeet.cpp`: a foot its pose has on the floor stays where it stands in the world and steps to its
+  place, one foot at a time, once the body is `vr_agrunt_feet_step` (4) units or 20 degrees on, faster the faster the body goes; a foot
+  its pose lifts goes as the pose has it. Legs only, within `vr_agrunt_feet_far` (1200) units of your eyes. `vr_agfeet_info`: its cost.
+  The first version still slid 22 units/s on average. By cause (the test tells them apart, `feetstate:`): the joints' limits left the foot
+  off its place for half to nearly all of its time on the floor; steps moved on before they were up; and the knee changed sides in some
+  frames (8 units in one frame). Now:
+  - the leg's solve is corrected on the sole, up to five tries from the pose, the best kept (`feetOnRig`); its joints go as far past their
+    limits as the stance's own frame does and 12 degrees more (`legsOnRig`'s `slack`; the limits are a falling body's);
+  - the knee's side comes from its hinge, no longer from the toes (`kneeFor`);
+  - a step goes up, then on, then down; it takes 0.13 to 0.28 s (it was 0.11 to 0.24: 8 to 9 steps a second at 50 units/s, now 5 to 6);
+  - a leg at its end steps at once; a planted foot comes down to the floor (a firing frame holds one 2 units up).
+  Test 308 judges each stance by itself, 6 units/s at most, 25 running; `scratch3 1` traces every frame. Its measure changed too: a foot
+  over 2.5 units above the lowest its kind stands at is in the air (it counted one 6 to 11 up as on the floor after a spawn).
+  Measured, each kind alone, one to four runs (units/s; before: firing 3 to 12, aiming 7 to 31, turning 15 to 25): firing 0.3 to 3.4,
+  aiming 0.2 to 2.5, turning 0.2 to 2.8. One miss: AD's crossbow knight aiming, 9.5 in one run of four (its joints), so 308 can fail on it.
+  **Running is not solved for AD's two knights**: 25 to 68 units/s, a stretched leg or its pose's own long strides (the others 4 to 15 in
+  these runs, a death knight up to 45 earlier). 308 does not fail on it: their feet are on the floor for under the second in all it asks
+  before it judges a state ("too short to judge").
+  A drifting grunt's or knight's legs come close together or cross as it goes sideways: seen in the pictures, left so.
+- **Open, test 284 (gunfall)**: it passes, but the barrel lies in its own body 1.1 to 4.5% of the time (four runs, limit 5) against 1.2 to
+  1.8% with the feet and the head look off (three runs): a falling body likely starts from the moved legs or head. Cause not found.
+- **Test 298 and the feet**: with the first version a staggering crossbow knight's grab counted 5 cm past its wrist (-11 without the
+  feet): its falling body started from legs whose knee had changed sides. With the new solve it is -11 again, whatever the feet's step.
 ## flatsound: loops in the menu, the ogre's drill in a body, a pour's stream (branch agent/flatsound, 2026-12-25)
 
 - **Loops in the menu**: a looping sound went on while single player's menu, console or pause stopped the world. Now the mixer

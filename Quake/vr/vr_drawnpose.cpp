@@ -204,7 +204,12 @@ bool seenImpl(int num, Seen& out)
     {
         return true;
     }
-    out.body     = true;
+    out.body = true;
+    if (const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(live ? live : e.model)));
+        hdr && e.frame >= 0 && e.frame < hdr->numframes)
+    {
+        q_strlcpy(out.frame, hdr->frames[e.frame].name, sizeof(out.frame));
+    }
     out.headAt   = h.pos + h.rot * (scale * 0.5f * (rig->bones[head].pivot + rig->bones[head].end));
     out.headFw   = h.rot * glm::vec3{1.f, 0.f, 0.f};
     out.headLeft = h.rot * glm::vec3{0.f, 1.f, 0.f};
