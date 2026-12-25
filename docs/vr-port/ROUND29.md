@@ -713,3 +713,19 @@ The regression left open in "limbsys, the rest of the list".
   only the too heavy hand had not come back when the elbow was read. With the fix it read 1 degree of turn (wanted: over 15). The hand
   is moved by the motion's own keys now and stays there: 20 degrees, to the elbow's limit, the joint 0.40 units open.
 - On the merged commit: limbjobs 17/0, limbblade 32/0, limbrip 47/1, the 1 `bendtwo`, which passes alone since its motion was corrected.
+
+## flatsound: loops in the menu, the ogre's drill in a body, a pour's stream (branch agent/flatsound, 2026-12-25)
+
+- **Loops in the menu**: a looping sound went on while single player's menu, console or pause stopped the world. Now the mixer
+  holds it (SOUND_MIX.md, "Loops held while the world stands"). The server says each frame whether the world ran (`sv.stands`).
+  The player's drill motor and the AD weapons' motors had a pause of their own, which stopped them: removed.
+  `vr_snd_loops heardcheck <label> [most] [least] [name]` counts the loops with a volume at the ear.
+  `menuloops_test.sh`: saw idling and running, drill, an armed ogre's drill, a level change with the menu open, coop.
+- **The ogre's drill in a body**: it played `flesh.wav` alone, a muffled chew (median 120 Hz) made to lie over the player's own motor;
+  a monster has no such motor (idle 999 Hz, running 3751). It plays `flesh_motor.wav` now (2200 Hz): the running motor at 0.86 of its
+  speed, the chew under it. Made by `make_drill_recorded.py --flesh-motor`. The player's own hit and the old set are as they were.
+- **A pour's stream**: two causes. A pour within 8 cells (64 units) of an earlier one was added to that one and fell from there; and any
+  new pour that joined a puddle showed the falls of all of the puddle's pours. Now a fall knows its pour and shows only while that one is
+  poured; pours are one only within 2 cells. Past 16 pours the nearest two of a liquid are added together, so a long sweep stays cheap.
+  `pourfalls_test.sh`: water, slime, lava; after a load; after a blast under the puddle; a sweep of 40.
+- Not so: the tool pours no blood. In a headset a running saw stops on a level change, menu or not: it did before, too.

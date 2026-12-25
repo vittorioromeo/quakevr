@@ -61,6 +61,7 @@ Status local()
     const bool    active = info.active && *info.active;
     return {active,
             active && *info.paused,
+            active && *info.stands,
             VR_HostCapacity(),
             info.time ? *info.time : 0.,
             info.name,

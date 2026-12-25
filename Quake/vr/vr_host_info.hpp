@@ -15,9 +15,10 @@ namespace qvr::svstatus
 {
 struct Status
 {
-    bool               active;
-    bool               paused;
-    int                capacity;
+    bool active;
+    bool paused;
+    bool stands; // the world did not run in the server's last frame (paused, or single player's menu, console)
+    int  capacity;
     [[nodiscard]] bool supports(int seats) const
     {
         return active && capacity >= seats;

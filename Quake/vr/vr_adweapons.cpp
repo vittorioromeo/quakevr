@@ -307,8 +307,8 @@ void motorFrame(int hand, const Spin& s, const SpinModel& spinModel, float share
     const float top                  = spinTop(spinModel);
     const float u                    = s.held && top > 0.f ? za::clamp(s.speed / top, 0.f, 1.f) : 0.f;
     const float full                 = za::clamp(vr_ad_widowmaker_motor.value * za::max(share, 0.f), 0.f, 1.f);
-    float       volume               = cl.paused ? 0.f : full * za::min(1.f, u * 1.25f);
-    if (volume < motorSeat().motor.volume[hand] && !s.held) // (gone at once: a short fade, not a cut)
+    float       volume               = full * za::min(1.f, u * 1.25f); // (paused: held, VR_SndHold)
+    if (volume < motorSeat().motor.volume[hand] && !s.held)            // (gone at once: a short fade, not a cut)
     {
         volume = za::max(volume, motorSeat().motor.volume[hand] - full * dt / motorRelease);
     }

@@ -6,6 +6,7 @@
 #include "q_stdinc.h"
 #include "q_types.h"
 #include "q_defs.h"
+#include "bspfile.h"
 #include "cmd.h"
 #include "common.h"
 #include "console.h"
@@ -25,9 +26,12 @@
 #include "tunables/vr_tunables_misc_s.hpp"
 #include "vr_api_content.h"
 #include "vr_client_scene.hpp"
+#include "vr_dynamite_fx.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_files.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_soundmix_test.hpp"
+#include "vr_svstatus.hpp"
 #include "vr_testkit.hpp"
 #include "vr_tunables_api.hpp"
 
@@ -89,6 +93,8 @@ constexpr const char* rulesFile  = "data/sound_categories.txt";
 constexpr int         exampleEnt = -4300; // the examples' entity (no entity's: vr_windsound's are -4100 down)
 constexpr float       meterHold  = 1.f;   // seconds a meter's peak is held
 constexpr float       silentDb   = -100.f;
+constexpr float       holdOut    = 0.08f; // seconds the held loops take to fall silent as the world stops (no click)
+constexpr float       holdIn     = 0.15f; // ... and to come back
 constexpr int         noCategory = -1;
 constexpr int         fallback   = World; // a sound no rule names
 
@@ -109,8 +115,10 @@ struct State
     za::Array<float, CategoryCount>  lastDb{};
     za::Array<float, CategoryCount>  linear{};
     bool                             gainsMade{false};
-    za::Array<float, CategoryCount>  peak{};   // the meter: the loudest held
-    za::Array<double, CategoryCount> peakAt{}; // ... since
+    za::Array<float, CategoryCount>  peak{};         // the meter: the loudest held
+    za::Array<double, CategoryCount> peakAt{};       // ... since
+    float                            hold{1.f};      // the held loops' gain (VR_SndHold): 0 while the world stands
+    double                           holdLast{-1.0}; // ... last stepped (realtime)
 };
 mem::ClientScene<State> scene{"sound mixer"}; // the rules read, Mute and Solo, the meters (a map change clears them)
 
@@ -208,6 +216,45 @@ void lookUp(sfx_t* sfx)
     lookUp(ch->sfx);
     const int c = S_ChannelOwn(ch) ? ch->sfx->mixown : ch->sfx->mixcat;
     return c < 0 ? fallback : c;
+}
+
+// The world stands still: the server ran it not (paused, single player's menu or console: a multiplayer game's menu
+// stops nothing), a paused game of another's, a demo held.
+[[nodiscard]] bool worldStands()
+{
+    bool stands = svstatus::local().stands;
+    seat::forEachLocalSeat([&](const SeatCtx& player) { stands |= player.paused(); });
+    return stands;
+}
+
+// A channel's sound goes on for as long as something in the world does (a saw's engine, a drill, a flame thrower, a
+// door moving, a prop scraping): held while the world stands. Not a map's or the weather's ambience, voice chat, the
+// menus' own, the wrist's Doom, nor this page's examples.
+[[nodiscard]] bool heldLoop(const channel_t* ch)
+{
+    const za::PtrDiffT index = ch - snd_channels;
+    if (!ch->sfx || index < NUM_AMBIENTS || index >= NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS || ch->entnum == exampleEnt)
+    {
+        return false;
+    }
+    switch (channelCategory(ch))
+    {
+        case Ambient: // (a fuse's hiss is the burning grass's sound)
+            if (!dynamite::soundEntity(ch->entnum))
+            {
+                return false;
+            }
+            break;
+        case Weather:
+        case Interface:
+        case Voice:
+        case Doom:
+            return false;
+        default:
+            break;
+    }
+    const sfxcache_t* const sc = S_LoadSound(ch->sfx);
+    return sc && sc->loopstart >= 0;
 }
 
 void makeGains()
@@ -554,6 +601,40 @@ extern "C" float VR_SndMixGain(const channel_t* ch)
         return 1.f;
     }
     return qvr::soundmix::gain(qvr::soundmix::channelCategory(ch));
+}
+
+extern "C" void VR_SndHoldStep(void)
+{
+    using namespace qvr::soundmix;
+    State&      s    = st();
+    const float want = worldStands() ? 0.f : 1.f;
+    const float dt   = s.holdLast >= 0.0 ? static_cast<float>(realtime - s.holdLast) : 1.f;
+    const float most = za::max(dt, 0.f) / (want < s.hold ? holdOut : holdIn);
+    s.hold += za::clamp(want - s.hold, -most, most);
+    s.holdLast = realtime;
+}
+
+extern "C" void VR_SndHold(channel_t* ch)
+{
+    using namespace qvr::soundmix;
+    const float g = st().hold;
+    if (g >= 1.f || !heldLoop(ch))
+    {
+        return;
+    }
+    const auto scale = [g](int& v) { v = static_cast<int>(static_cast<float>(v) * g); };
+    scale(ch->leftvol);
+    scale(ch->rightvol);
+    scale(ch->deskleft);
+    scale(ch->deskright);
+    ch->mixgain *= g; // (its spatial voice's)
+    if (g <= 0.f && ch->end <= paintedtime)
+    {
+        // (not painted, its end would fall behind, and a menu's sound take the channel as one long done: the loop lost)
+        const sfxcache_t* const sc = S_LoadSound(ch->sfx);
+        ch->pos                    = sc->loopstart;
+        ch->end = paintedtime + static_cast<int>(static_cast<float>(sc->length - ch->pos) / S_CHANPITCH(ch));
+    }
 }
 
 extern "C" void VR_SndMixMeter(void)

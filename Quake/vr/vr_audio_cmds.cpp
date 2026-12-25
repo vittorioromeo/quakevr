@@ -2,6 +2,7 @@
 // vr_snd_dump, the burst and the vr_snd_bench run.
 
 #include <stdio.h>
+#include <string.h>
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -51,22 +52,28 @@ namespace
 {
 // The looping sounds this client plays on entities (its dynamic channels: a sample with a cue point), listed in `list`
 // as " <entity>/<channel>:<sample>". What the player hears, whatever the server believes.
-int clientLoops(za::String& list)
+// `heard`: only those with a volume at the ear now (Quake's mixer) or a spatial voice with a gain, each with its
+// volumes. `named`: only the samples with it in their name ("": all).
+int clientLoops(za::String& list, bool heard, const char* named)
 {
     S_MixJoin();
     int n = 0;
     for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
     {
         const channel_t& ch = snd_channels[i];
-        if (!ch.sfx)
+        if (!ch.sfx || !strstr(ch.sfx->name, named))
         {
             continue;
         }
         const sfxcache_t* const sc = S_LoadSound(ch.sfx);
-        if (sc && sc->loopstart >= 0)
+        if (sc && sc->loopstart >= 0 && (!heard || (VR_SndOwns(&ch) ? ch.mixgain > 0.f : ch.leftvol || ch.rightvol)))
         {
             n++;
             list += va(" %d/%d:%s", ch.entnum, ch.entchannel, ch.sfx->name);
+            if (heard)
+            {
+                list += va("(%d,%d,%.2f)", ch.leftvol, ch.rightvol, ch.mixgain);
+            }
         }
     }
     return n;
@@ -78,7 +85,7 @@ void reportLoops(testkit::Tally& tally)
 {
     const char* what = Cmd_Argv(1);
     za::String  heard;
-    const int   playing = clientLoops(heard);
+    const int   playing = clientLoops(heard, !ZA_STRCMP(what, "heardcheck"), Cmd_Argc() > 5 ? Cmd_Argv(5) : "");
     if (!ZA_STRCMP(what, "client"))
     {
         Con_Printf("vr_snd_loops: this client plays %d loops%s\n", playing, heard.cStr());

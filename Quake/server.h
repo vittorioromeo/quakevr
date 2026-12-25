@@ -60,6 +60,7 @@ typedef struct
 	qboolean	active;				// false if only a net client
 
 	qboolean	paused;
+	qboolean	stands;				// QVR: the last frame did not run the world (paused, single player's menu or console)
 	qboolean	loadgame;			// handle connections specially
 	qboolean	nomonsters;			// server started with 'nomonsters' cvar active
 

@@ -761,6 +761,7 @@ static void S_StartChannel (int entnum, int entchannel, sfx_t *sfx, vec3_t origi
 		target_chan->end = paintedtime + (int) (sc->length / pitch);
 		target_chan->resampled = 1;
 	}
+	VR_SndHold (target_chan); // (after the test above: a loop started while the world stands is kept, silent)
 	// QVR END
 
 // if an identical sound has also been started this frame, offset the pos
@@ -1159,6 +1160,7 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 	// QVR END
 
 	combine = NULL;
+	VR_SndHoldStep (); // QVR: the loops held while the world stands (vr/vr_soundmix.cpp)
 
 // update spatialization for static and dynamic sounds
 	ch = snd_channels + NUM_AMBIENTS;
@@ -1168,6 +1170,7 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 			continue;
 		SND_Spatialize(ch);	// respatialize channel
 		S_SpatializeDesk (ch); // QVR: mixedseats (before the static sounds are combined below: the headset's own volumes)
+		VR_SndHold (ch); // QVR
 		if (!ch->leftvol && !ch->rightvol)
 			continue;
 

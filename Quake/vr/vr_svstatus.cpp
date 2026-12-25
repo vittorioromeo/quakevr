@@ -298,6 +298,7 @@ extern "C" void VR_InitHostInfo(void)
          server.lastsave,
          &server.active,
          &server.paused,
+         &server.stands,
          &server.nomonsters,
          &svs.changelevel_issued,
          &server.qcvm.time,
