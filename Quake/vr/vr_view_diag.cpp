@@ -2464,6 +2464,48 @@ void handCheck_f()
     }
 }
 
+// vr_hold_place: for each hand, what it holds and its place in the hand as drawn (its origin, its x and its z axis in
+// the hand's frame), then the hand's own place as drawn in the view (from the eye; the view's forward, left, up), cm.
+void holdPlace_f()
+{
+    const float     cm  = 0.01f * units::metresToUnits();
+    const glm::mat3 eye = held::axesFromAngles(&hands::current().headAngles[0], true);
+    for (const int h : {HAND_OFF, HAND_MAIN})
+    {
+        const char* const name = h == HAND_MAIN ? "main" : "off";
+        glm::vec3         origin{0.f}, other{0.f}, pos{0.f}, rot{0.f};
+        glm::mat3         axes{1.f};
+        bool              both = false;
+        const int         ent  = held::placeInHand(h, origin, axes, both, other);
+        if (ent <= 0 || !drawnHandPose(h, pos, rot))
+        {
+            Con_Printf("hold place: %s nothing\n", name);
+            continue;
+        }
+        origin /= cm;
+        const glm::mat3 turn = glm::transpose(eye) * held::axesFromAngles(&rot[0], true);
+        const glm::vec3 at   = glm::transpose(eye) * (pos - hands::current().head) / cm;
+        Con_Printf("hold place: %s %d%s\n", name, ent, both ? " (both)" : "");
+        const auto line = [&](const char* what, const glm::vec3& o, const glm::mat3& m)
+        {
+            Con_Printf("hold %s %s: %.2f %.2f %.2f x %.4f %.4f %.4f z %.4f %.4f %.4f\n",
+                       name,
+                       what,
+                       o.x,
+                       o.y,
+                       o.z,
+                       m[0].x,
+                       m[0].y,
+                       m[0].z,
+                       m[2].x,
+                       m[2].y,
+                       m[2].z);
+        };
+        line("thing", origin, axes);
+        line("hand", at, turn);
+    }
+}
+
 // vr_flat_pose_probe [tag]: your own arms and weapons as drawn last frame, in the view's frame (r_refdef: right, up,
 // forward, units from the eye): per hand the hand's point (hands::State::pos), the drawn jointed hand's origin, the
 // held weapon's grip (its hotspot frame) and its muzzle, and the posed body's shoulder, elbow and wrist
@@ -2757,6 +2799,7 @@ void qvr::view::registerDiagCommands()
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_model_space_test", modelSpaceTest_f);
     Cmd_AddCommand("vr_grip_contacts", gripContacts_f);
+    Cmd_AddCommand("vr_hold_place", holdPlace_f);
 #endif
     Cmd_AddCommand("vr_ragdoll_hand_probe", ragdollHandProbe_f);
     Cmd_AddCommand("vr_flat_grab_repose_probe", flatGrabReposeProbe_f); // flat H hands re-posed on what they hold (grabrepose)

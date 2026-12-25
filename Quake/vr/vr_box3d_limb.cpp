@@ -988,6 +988,48 @@ void limbGrip(edict_t* ent, const glm::vec3& hand)
     limbRoot(ent, limbPartAt(ent, hand));
 }
 
+void limbGripStraight(edict_t* ent)
+{
+    Limb* l = limbOf(NUM_FOR_EDICT(ent));
+    if (!l || l->rig != rigOf(ent))
+    {
+        return;
+    }
+    // The thinnest part a hand is no longer than; of parts as thin, the one furthest out.
+    const float shortest = 0.08f * units::metresToUnits();
+    int         part     = l->root;
+    float       thinnest = 1e30f;
+    for (int b = 0; b < l->rig->numBones; b++)
+    {
+        glm::vec3 lo{1e30f}, hi{-1e30f};
+        for (const glm::vec3& v : l->rig->bones[b].points)
+        {
+            lo = glm::min(lo, v * l->scale);
+            hi = glm::max(hi, v * l->scale);
+        }
+        const glm::vec3 size  = hi - lo;
+        const float     most  = glm::max(size.x, glm::max(size.y, size.z));
+        const float     least = glm::min(size.x, glm::min(size.y, size.z));
+        const float     thick = size.x + size.y + size.z - most - least; // (the middle one)
+        if (most >= shortest && thick <= thinnest)
+        {
+            thinnest = thick;
+            part     = b;
+        }
+    }
+    limbRoot(ent, part);
+    for (LimbPose& p : l->local)
+    {
+        p = LimbPose{}; // (at rest every part is in the model's own space)
+    }
+    destroyParts(*l);
+    if (l->stiff)
+    {
+        destroyBody(slotOf(l->num));
+    }
+    writeBends(*l, ent);
+}
+
 void limbRoot(edict_t* ent, int part)
 {
     Limb* l = limbOf(NUM_FOR_EDICT(ent));

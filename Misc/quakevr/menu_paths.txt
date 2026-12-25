@@ -2224,6 +2224,7 @@ vr_ragdoll_crush|1|Gore - Limb Gore|Crushed by Doors|Advanced Settings > Gore > 
 vr_limbs_zombies|1|Gore - Limb Gore|Zombies and Mummies|Advanced Settings > Gore > Limb Gore > Zombies and Mummies
 vr_limbs_body_speed|1|Gore - Limb Gore|Body's Speed After|Advanced Settings > Gore > Limb Gore > Body's Speed After
 vr_limbs_max|1|Gore - Limb Gore|Most Limbs Lying About|Advanced Settings > Gore > Limb Gore > Most Limbs Lying About
+vr_limbs_jointed_max|1|Gore - Limb Gore|Limbs That Bend|Advanced Settings > Gore > Limb Gore > Limbs That Bend
 vr_gore_trim_max|1|Gore - Limb Gore|Most Settled Gore|Advanced Settings > Gore > Limb Gore > Most Settled Gore
 vr_limbs_prebuild|1|Gore - Limb Gore|Make Limbs as the Map Loads|Advanced Settings > Gore > Limb Gore > Make Limbs as the Map Loads
 vr_limbs_mass_scale|1|Gore - Limb Gore|Limb Weight|Advanced Settings > Gore > Limb Gore > Limb Weight
@@ -3159,6 +3160,10 @@ vr_ragimpact_whip|2|Tunables|Ragimpact Whip|Advanced Settings > Debug > Tunables
 vr_ragimpact_held_mass|2|Tunables|Ragimpact Held Mass|Advanced Settings > Debug > Tunables > Ragimpact Held Mass
 vr_ragimpact_time|2|Tunables|Ragimpact Time|Advanced Settings > Debug > Tunables > Ragimpact Time
 vr_ragimpact_crush_mass|2|Tunables|Ragimpact Crush Mass|Advanced Settings > Debug > Tunables > Ragimpact Crush Mass
+vr_limbs_joint_friction|2|Tunables|Limbs Joint Friction|Advanced Settings > Debug > Tunables > Limbs Joint Friction
+vr_limbs_ball_damping|2|Tunables|Limbs Ball Joint Damping|Advanced Settings > Debug > Tunables > Limbs Ball Joint Damping
+vr_limbs_hinge_damping|2|Tunables|Limbs Elbow And Knee Damping|Advanced Settings > Debug > Tunables > Limbs Elbow And Knee Damping
+vr_limbs_hang_damping|2|Tunables|Limbs Hanging Damping|Advanced Settings > Debug > Tunables > Limbs Hanging Damping
 vr_decap_pop_projectile|2|Tunables|Decap Pop Projectile|Advanced Settings > Debug > Tunables > Decap Pop Projectile
 vr_melee_carried_blade_stab|2|Tunables|Carried Blade Stab|Advanced Settings > Debug > Tunables > Carried Blade Stab
 vr_parry_muzzle_angle|2|Tunables|Parry Muzzle Angle|Advanced Settings > Debug > Tunables > Parry Muzzle Angle
@@ -3412,6 +3417,8 @@ vr_held_fit_gap|2|Tunables|Fit Gap|Advanced Settings > Debug > Tunables > Fit Ga
 vr_grip_fit_finger_depth|2|Tunables|Fingers Out: Finger Contact|Advanced Settings > Debug > Tunables > Fingers Out: Finger Contact
 vr_grip_fit_palm_depth|2|Tunables|Fingers Out: Palm Contact|Advanced Settings > Debug > Tunables > Fingers Out: Palm Contact
 vr_grip_fit_reach|2|Tunables|Fingers Out: Most Move|Advanced Settings > Debug > Tunables > Fingers Out: Most Move
+vr_grip_seat_reach|2|Tunables|Fingers Out: Bring to the Palm|Advanced Settings > Debug > Tunables > Fingers Out: Bring to the Palm
+vr_grip_seat_turn|2|Tunables|Fingers Out: Turn to the Palm|Advanced Settings > Debug > Tunables > Fingers Out: Turn to the Palm
 vr_carry_grab_bias|2|Tunables|Grab Distance Bias|Advanced Settings > Debug > Tunables > Grab Distance Bias
 vr_weapon_catch_window|2|Tunables|Mid-Air Catch Window|Advanced Settings > Debug > Tunables > Mid-Air Catch Window
 vr_carry_two_hands_reach|2|Tunables|Two-Handed Grab Reach|Advanced Settings > Debug > Tunables > Two-Handed Grab Reach
@@ -5098,6 +5105,13 @@ vr_flat_carry_yaw|2|Tunables|Held Prop: Turn In|Advanced Settings > Debug > Tuna
 vr_flat_carry_roll|2|Tunables|Held Prop: Palm Up|Advanced Settings > Debug > Tunables > Held Prop: Palm Up
 vr_flat_prop_melee|2|Tunables|Held Prop: Overhead Swing|Advanced Settings > Debug > Tunables > Held Prop: Overhead Swing
 vr_flat_prop_v|2|Tunables|Held Prop: V Strikes With It|Advanced Settings > Debug > Tunables > Held Prop: V Strikes With It
+vr_flat_bulk_least|2|Tunables|Big Thing: From This Size|Advanced Settings > Debug > Tunables > Big Thing: From This Size
+vr_flat_bulk_share|2|Tunables|Big Thing: Screen Share|Advanced Settings > Debug > Tunables > Big Thing: Screen Share
+vr_flat_bulk_fwd|2|Tunables|Big Thing: Forward|Advanced Settings > Debug > Tunables > Big Thing: Forward
+vr_flat_bulk_out|2|Tunables|Big Thing: Out|Advanced Settings > Debug > Tunables > Big Thing: Out
+vr_flat_bulk_down|2|Tunables|Big Thing: Down|Advanced Settings > Debug > Tunables > Big Thing: Down
+vr_flat_bulk_pitch|2|Tunables|Big Thing: Pitch|Advanced Settings > Debug > Tunables > Big Thing: Pitch
+vr_flat_bulk_yaw|2|Tunables|Big Thing: Turn Out|Advanced Settings > Debug > Tunables > Big Thing: Turn Out
 vr_flat_torch_upright|2|Tunables|Held Torch: Flame Up|Advanced Settings > Debug > Tunables > Held Torch: Flame Up
 vr_flat_torchnail|2|Tunables|Torch at Nail Muzzle|Advanced Settings > Debug > Tunables > Torch at Nail Muzzle
 vr_flat_torchnail_time|2|Tunables|Torch at Muzzle: Pose Time|Advanced Settings > Debug > Tunables > Torch at Muzzle: Pose Time
@@ -6519,6 +6533,9 @@ vr_grass_blade_max|2|Tunables|Blade: Tallest|Advanced Settings > Debug > Tunable
 vr_grass_lean|2|Tunables|Blade: Splay/Droop|Advanced Settings > Debug > Tunables > Blade: Splay/Droop
 vr_grass_clump|2|Tunables|Tuft: Blades|Advanced Settings > Debug > Tunables > Tuft: Blades
 vr_grass_spacing|2|Tunables|Tuft: Spacing|Advanced Settings > Debug > Tunables > Tuft: Spacing
+vr_grass_thin_start|2|Tunables|Far: Thins Past|Advanced Settings > Debug > Tunables > Far: Thins Past
+vr_grass_thin_power|2|Tunables|Far: Thins This Fast|Advanced Settings > Debug > Tunables > Far: Thins This Fast
+vr_grass_thin_wide|2|Tunables|Far: Widest Blades|Advanced Settings > Debug > Tunables > Far: Widest Blades
 vr_grass_bare|2|Tunables|Tuft: Bare Patches|Advanced Settings > Debug > Tunables > Tuft: Bare Patches
 vr_grass_desat|2|Tunables|Colour: Washed Out|Advanced Settings > Debug > Tunables > Colour: Washed Out
 vr_grass_bright|2|Tunables|Colour: Brightness|Advanced Settings > Debug > Tunables > Colour: Brightness
@@ -9025,6 +9042,9 @@ vr_ar_play_scale|2|Animation Recorder|Scale|Advanced Settings > Debug > Animatio
 |2|Debug - Automation & Self-Tests|Armed Grunts: Grab Anywhere, Never a Blow|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grab Anywhere, Never a Blow
 |2|Debug - Automation & Self-Tests|Armed Grunts: Grab Test's Cost|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Grab Test's Cost
 |2|Debug - Automation & Self-Tests|Fist Contact Test|Advanced Settings > Debug > Automation & Self-Tests > Fist Contact Test
+|2|Debug - Automation & Self-Tests|Grip Scan: a Head at the Main Hand|Advanced Settings > Debug > Automation & Self-Tests > Grip Scan: a Head at the Main Hand
+|2|Debug - Automation & Self-Tests|Hold Place|Advanced Settings > Debug > Automation & Self-Tests > Hold Place
+|2|Debug - Automation & Self-Tests|Grip Scan: Gaps|Advanced Settings > Debug > Automation & Self-Tests > Grip Scan: Gaps
 |2|Debug - Automation & Self-Tests|Armed Grunts: Reach for a Lying One's Weapon|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Reach for a Lying One's Weapon
 |2|Debug - Automation & Self-Tests|Armed Grunts: Dual Wielder Disarmed|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Dual Wielder Disarmed
 |2|Debug - Automation & Self-Tests|Armed Grunts: Downed One Always Gets Up|Advanced Settings > Debug > Automation & Self-Tests > Armed Grunts: Downed One Always Gets Up

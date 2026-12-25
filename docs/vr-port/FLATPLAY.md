@@ -112,7 +112,7 @@ console.
 | C, Left Ctrl (`vr_flat_key_crouch`) | crouches while one is held, stands up as it is let go; `+flatcrouch` and `-flatcrouch` hold and release the same from the console (see Crouching below). Right Ctrl is the same key to the engine (`K_CTRL`: `Quake/in_sdl.c`). While the mode runs it is the crouch key **only** â€” the plain game's `+attack` does not run, so holding Ctrl crouches and fires nothing; `vr_flat_crouch_fire 1` lets the binds run too, and Ctrl fires as it crouches (see The crouch keys and their binds below) |
 | `F` | switches the flashlight: the engine's own `vr_flashlight_toggle`; put out, it stays out (a level change and a saved game included) |
 | `9` | dims and lights the gear: the wrist gadget's side button in VR (`vr_gear_lights_toggle`, `vr_gearlights.cpp`: the visor's panels and the guns' ammo screens dimmed to `vr_gear_lights_screen_dim`, their light with them; kept in the config). The key is `vr_flat_key_gearlights` (default `9`, bound to nothing by `default.cfg`; `""` none). Since 2026-11-22 (Hotkeys, below) |
-| `H` | grabs or pulls with the empty hands (`vr_flat_key_pull`; `vr_flat_grab_hold` 1: while held) |
+| `H` | grabs or pulls with the empty hands (`vr_flat_key_pull`; `vr_flat_grab_hold` 1: while held): what goes in one hand flies there and is held as by the force grab (ROUND29 "flatgrab"), big things are dragged with both |
 | `B`, tapped | lets go of what a hand holds (`vr_flat_key_throw`; `6` / `7` the left / right hand's alone), the off hand first and the main hand after (his words 2026-11-10: "drops the object held in the non-dominant hand first"; the main hand first until then) (`VR_Forcegrab_FlatDrop`, `Quake/game/vr_wpnforcegrab.cpp`): a weapon out of the hand the way the game drops one -- never handed to the other hand on its grip (his words 2026-11-10: the grip hand caught a dropped Enforcer's rifle as a prop) -- a box or a prop carried in it let go at his feet (physics again, free to take again); carried in both hands, one press frees both. |
 | `L` | take and open the belt lighter in a free hand, or stow it (see The belt lighter, below) |
 | `G` | the quick grenade (The quick grenade, below): `vr_flat_key_grenade` (default `g`; `""` none) |
@@ -1177,7 +1177,8 @@ at that turn, so its grip places it as a hand closing on it there would (headset
 fist in the empty hand's guard (`vr_flat_carry_pose 2`; 1 held up in front, Debug > Tunables > Flatscreen > Held Props,
 `vr_flat_carry_*`) and V or its own mouse button strikes with it (LMB the right hand's, RMB the left's, beside a gun in the
 other hand too, as when dual wielding: his notes 2026-11-11; no ironsight on RMB then): the overhead swing
-(`vr_flat_prop_melee 1`) or the fist's punch (0); V takes the prop's hand (`vr_flat_prop_v`). A torch held in one hand is turned flame up (`vr_flat_torch_upright`). A free
+(`vr_flat_prop_melee 1`) or the fist's punch (0); V takes the prop's hand (`vr_flat_prop_v`). A head, a gib or a limb that would
+stand in the view is carried low and out to its side (`vr_flat_bulk_*`, ROUND29 "flatgrab"). A torch held in one hand is turned flame up (`vr_flat_torch_upright`). A free
 hand holding anything never takes the other hand's gun's grip: that gun is held one-handed. The prop is drawn in the hand as drawn
 (`held::followDrawnHands`): the view's sway, bob and turn's lag carry it with the hand, where before it
 was drawn at the game's hand and bobbed, lagged or led as the mouse turned. `vr_flat_fg_report` (Debug > Reports) prints each

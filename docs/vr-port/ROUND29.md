@@ -1011,3 +1011,72 @@ Four points of the flat-screen testers. Every number is of the body as drawn (`d
   what there is. Reloads aren't measured. 0.62 us a solve in the scene `armed_fire`. What is left: joints' limits
   as a leg crosses under the body, and the run frames' own stride against the body's speed. The knights' are the worst.
   Rigs' leg bones are posed apart by a unit in the frames: the solve goes by the bones' own lengths.
+
+## flatgrab: H holds a thing as the force grab does (branch agent/flatgrab, 2026-12-25)
+
+His note: small gibs, brain chunks and torn limbs taken with H (Grab / Pull) sat awkwardly in the hand; bricks and rocks too, and
+nothing could be struck with them.
+
+- **Why**: H put the thing in the hand at once, the hand in its guard; a force grab's catch finds the palm turned out to it. The same
+  brick was held 90 degrees and 2 to 4 cm apart, an enforcer's limb up to 137 degrees. And anything H held made its hand "busy", so
+  the fire button, V and the leg sweep did nothing. H on a torch lying on the floor took nothing.
+- **Now** (`VR_FlatGrab_TakeFlight`): what goes in one hand flies there by the force grab's own launch and catch, and the hand turns
+  its palm to it meanwhile (`flatfgrab::startTurn`, the same turn as E's). It takes about 0.4 s, with the force grab's sound and
+  tendril. H again, or letting go of it in the hold mode, stops the flight. Loose weapons and things stuck in something are still
+  taken at once.
+- **Heavy things** are dragged with both hands as before (`vr_flat_grab_drag_mass`, 15 kg), but gibs, heads and limbs never: they
+  go in the hand whatever they weigh.
+- **Blows**: only a two-handed hold (a crate, a body) keeps the hands busy (`flatgrenade::busy`, `pullHolds`).
+- **The palm's aim** (`noteTarget`), both keys: it turns to where the thing lay and stays there. It followed the thing in, and
+  a hand's breadth away that direction was arbitrary: the same rock from the same place was held differently each time.
+- **The catch, flat**: in the last 0.08 s of the flight (`flatCatchLast`), not as soon as the thing is within
+  `vr_forcegrab_catch_radius`: from near by it was caught before the palm had turned. In a headset nothing changed.
+- `3` (the hands swapped) takes H's mark along, so H still lets go of the thing.
+
+| | Force grab | H before | H now |
+|---|---|---|---|
+| Brick, rock, gib, brain chunk, head, limb | one hand, palm to it | one hand, 40 to 140 degrees off | as the force grab |
+| Torch on the floor | one hand | not taken | as the force grab |
+| Dynamite | one hand (the button strikes no blow) | the same | the same |
+| Crate (40 kg) | not compared | both hands, dragged | the same |
+| Fire button, V | strikes with it | nothing | as the force grab |
+| Right button | the empty off hand punches | not compared | as the force grab |
+| Shove key | both hands shove | refused | as the force grab |
+| B held | throws it | throws it | throws it |
+
+`flatsamehold_test.py <agent>`: 12 things, two ways of lying each, taken by both keys: the hold within 1 cm and 3 degrees, a blow
+that hurts a grunt, a throw. 2 of 24 before, 24 of 24 now. `vr_hold_place` prints the held thing's place in the hand and the hand's in the
+view; `vr_gripscan <thing> floor <seed>` lays a thing in front of you and `vr_gripscan look` turns to it.
+
+### The second pass: big things leave the view free, and are held one way
+
+- **The two limbs held differently**: a torn limb is jointed. The catch took the part that hung nearest the fist, bent as it was, and
+  `gripfit` then chose among several grips; a little difference in how it hung gave another one. On the flat screen the hand never
+  chose where to take it, so now a limb is held by its thinnest part a hand is no longer than, straightened
+  (`box3d::limbGripStraight`), and it, a head or a gib from `vr_flat_bulk_least` (30 cm, corner to corner) up is laid in the hand by
+  its shape alone (`shapedPlace` in vr_grip.cpp): long axis along the fist, most of it on the thumb's side, thin side to the palm.
+- **The place in the view** (`vr_flatbulk.cpp`, posed by `bulkPose` beside the torch's `uprightPose`): a thing that in the guard would
+  cover the middle, or 8 % of the screen, is carried low, out to the hand's side and further off, its long axis forward and outward.
+  Worked out once a hold from its outline and the field of view: of the places and turns within the arm's reach, the nearest to
+  the wanted one (`vr_flat_bulk_fwd`, `_out`, `_down`, `_pitch`, `_yaw`) that leaves the middle free, covers at most
+  `vr_flat_bulk_share` (20 %) and keeps what is in the hand in sight. Small things stay in the guard. A blow or a throw leaves
+  from there and comes back to it.
+- **A blow burst the head in one's own hand**, both keys, before this branch too: the blow takes the thing past the resting other
+  hand, and the two hands' speed against each other counted as that hand striking it (`VR_Gib_HeldFrameHand`). On the flat
+  screen the other hand must now be the faster one.
+- **The force grab's key** took nothing when a big limb lay at one's feet (a shambler's: its middle is out of the 15 degree cone). It
+  then takes what H would.
+- **In a headset nothing changed**: each part asks for the flat screen's player.
+
+| Share of the screen (its middle), fov 90 and 110, both keys | Before | Now |
+|---|---|---|
+| Monsters' heads | 7 to 100 % (0 to 100 %) | 3 to 11 % (0 to 0 %) |
+| Gibs (without the brain's chunks) | 3 to 92 % (0 to 100 %) | 4 to 11 % (0 to 0 %) |
+| Limbs | 2 to 100 % (0 to 100 %) | 2 to 15 % (0 to 0 %) |
+
+`flatholdview_test.py <agent> [--shots folder]`: 12 heads, 7 gibs, 12 limbs with both keys; at most 25 % of the screen, at most
+0.5 % of the middle third both ways, at least 1 %, still in the hand after a blow, and H within 1 cm and 3 degrees of the force grab. It reads
+`vr_gripscan view <fov>`. 3 of 31 before, 31 of 31 now.
+
+**Open**: loose weapons after H were not compared. Working the place out takes 0.1 to 0.6 ms, once a hold, but 7 ms for a
+shambler's limb (a debug print in a normal build, not a timing run).

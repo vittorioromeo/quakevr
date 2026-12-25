@@ -4,6 +4,7 @@
 #include "vr_held.hpp"
 #include "vr_hands.hpp"
 #include "vr_held_transform.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_asset_cache.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include <glm/common.hpp>
@@ -152,7 +153,79 @@ bool modelVertices(const qmodel_t* model, bool mirrored, za::Vector<glm::vec3>& 
     return true;
 }
 
+namespace
+{
+// modelTriangles through the drawn transform `xf`.
+bool posedTriangles(const qmodel_t* model, const DrawnTransform& xf, bool mirrored, za::Vector<glm::vec3>& out);
+} // namespace
+
 bool modelTriangles(const qmodel_t* model, bool mirrored, za::Vector<glm::vec3>& out)
+{
+    out.clear();
+    return model && model->type == mod_alias &&
+           posedTriangles(model, DrawnTransform{model, glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}}, mirrored, out);
+}
+
+bool limbPartBox(const qmodel_t*        model,
+                 const glm::vec3&       scale,
+                 const glm::vec3&       scaleOrigin,
+                 const glm::vec3&       offset,
+                 int                    part,
+                 za::Vector<glm::vec3>& out)
+{
+    out.clear();
+    const ragdoll::Rig* rig = model && model->type == mod_alias ? ragdoll::limbRigFor(const_cast<qmodel_t*>(model)) : nullptr;
+    if (!rig || part < 0 || part >= rig->numBones || rig->bones[part].points.empty())
+    {
+        return false;
+    }
+    const DrawnTransform xf{model, scale, scaleOrigin, offset};
+    glm::vec3            lo{1e9f}, hi{-1e9f};
+    for (const glm::vec3& v : rig->bones[part].points)
+    {
+        const glm::vec3 p = xf.modelPoint(v);
+        lo                = glm::min(lo, p);
+        hi                = glm::max(hi, p);
+    }
+    for (int i = 0; i < 8; i++)
+    {
+        out.pushBack({(i & 1) ? hi.x : lo.x, (i & 2) ? hi.y : lo.y, (i & 4) ? hi.z : lo.z});
+    }
+    return true;
+}
+
+bool outerPoints(const qmodel_t*        model,
+                 const glm::vec3&       scale,
+                 const glm::vec3&       scaleOrigin,
+                 const glm::vec3&       offset,
+                 za::Vector<glm::vec3>& out)
+{
+    out.clear();
+    za::Vector<glm::vec3> all;
+    if (!model || model->type != mod_alias ||
+        !posedTriangles(model, DrawnTransform{model, scale, scaleOrigin, offset}, false, all))
+    {
+        return false;
+    }
+    for (int i = 0; i < 27; i++)
+    {
+        const glm::vec3 way{static_cast<float>(i % 3 - 1), static_cast<float>(i / 3 % 3 - 1), static_cast<float>(i / 9 - 1)};
+        const glm::vec3* most = nullptr;
+        for (const glm::vec3& v : all)
+        {
+            most = i != 13 && (!most || glm::dot(v, way) > glm::dot(*most, way)) ? &v : most;
+        }
+        if (most)
+        {
+            out.pushBack(*most);
+        }
+    }
+    return true;
+}
+
+namespace
+{
+bool posedTriangles(const qmodel_t* model, const DrawnTransform& xf, bool mirrored, za::Vector<glm::vec3>& out)
 {
     out.clear();
     if (!model || model->type != mod_alias)
@@ -165,11 +238,10 @@ bool modelTriangles(const qmodel_t* model, bool mirrored, za::Vector<glm::vec3>&
     {
         return false;
     }
-    const DrawnTransform xf{model, glm::vec3{0.f}, glm::vec3{0.f}, glm::vec3{0.f}};
-    const auto*          base    = reinterpret_cast<const byte*>(hdr);
-    const int            pose    = hdr->frames[0].firstpose;
-    const auto*          mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
-    const auto*          indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
+    const auto* base    = reinterpret_cast<const byte*>(hdr);
+    const int   pose    = hdr->frames[0].firstpose;
+    const auto* mesh    = reinterpret_cast<const aliasmesh_t*>(base + hdr->meshdesc);
+    const auto* indexes = reinterpret_cast<const unsigned short*>(base + hdr->indexes);
     mdldequant::prepare(model); // the vertices as drawn (dequantised), not the stored bytes
     out.reserve(static_cast<za::SizeT>(hdr->numindexes));
     for (int i = 0; i < hdr->numindexes; i++)
@@ -184,6 +256,7 @@ bool modelTriangles(const qmodel_t* model, bool mirrored, za::Vector<glm::vec3>&
     out.resize(out.size() - out.size() % 3);
     return out.size() >= 3;
 }
+} // namespace
 
 
 // A seated magazine's vertices (its first pose, in its model space: the gun's) through the gun's drawn transform `xf`.

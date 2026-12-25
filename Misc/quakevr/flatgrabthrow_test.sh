@@ -83,7 +83,7 @@ check $(awk '/flatgrabthrow: rag_throw/{a=1} a && /flatkeys: held main - .* off 
 # 4. Gib on the ground (non-force-grabbable with default vr_grab_gibs 1): force grab fails, H grabs it, Hold B throws it!
 run gib "$BASE; vr_flat_grab_hold 0; vr_grab_gibs 1; setpos 0 -200 25 22 90 0; wait5; vr_flatkeys_test 3; wait35; setpos 0 -174 25 45 90 0; wait5; \
     echo flatgrabthrow: fg_try; impulse 46; wait20; vr_flatkeys_test 4; wait5; \
-    echo flatgrabthrow: gib_grab; $HD; wait3; $HU; wait20; vr_flatkeys_test 4; wait5; \
+    echo flatgrabthrow: gib_grab; $HD; wait3; $HU; wait45; vr_flatkeys_test 4; wait5; \
     echo flatgrabthrow: gib_throw; setpos 0 -174 25 -5 90 0; wait5; $BD; wait75; $BU; wait40; vr_flatkeys_test 4; wait5"
 L=$S/gib.log
 check $(grep -aq 'flatgrabthrow: gib done' "$L" && echo 1 || echo 0) "gib: run completed"
@@ -96,8 +96,8 @@ check $(awk '/flatgrabthrow: gib_throw/{a=1} a && /flat throw: vr_test_gib throw
 run kinds "$BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: explo; setpos -200 -200 25 20 90 0; noclip 0; wait5; vr_physics_spawn misc_explobox 28; wait25; $HD; wait3; $HU; wait30; vr_flatkeys_test 4; vr_flatgrenade_report; vr_ragdoll_hand_probe; wait5; \
     echo flatgrabthrow: explo_back; +back; wait25; -back; wait15; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; $HD; wait3; $HU; wait15; vr_flatkeys_test 4; wait5; \
-    echo flatgrabthrow: health; setpos 200 -200 25 50 90 0; noclip 0; wait5; vr_physics_spawn item_health 10; wait40; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; $BD; wait3; $BU; wait20; \
-    echo flatgrabthrow: rock; setpos 100 -200 25 50 90 0; noclip 0; wait5; vr_physics_spawn vr_debris_piece 14; wait40; $HD; wait3; $HU; wait25; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; $BD; wait3; $BU; wait20; \
+    echo flatgrabthrow: health; setpos 200 -200 25 50 90 0; noclip 0; wait5; vr_physics_spawn item_health 10; wait40; $HD; wait3; $HU; wait45; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; $BD; wait3; $BU; wait20; \
+    echo flatgrabthrow: rock; setpos 100 -200 25 50 90 0; noclip 0; wait5; vr_physics_spawn vr_debris_piece 14; wait40; $HD; wait3; $HU; wait45; vr_flatkeys_test 4; vr_flatgrenade_report; wait5; $BD; wait3; $BU; wait20; \
     echo flatgrabthrow: far; setpos -300 -200 25 10 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 64; wait30; $HD; wait3; $HU; wait20; vr_flatkeys_test 4; wait5"
 L=$S/kinds.log
 check $(grep -aq 'flatgrabthrow: kinds done' "$L" && echo 1 || echo 0) "kinds: run completed"

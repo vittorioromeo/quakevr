@@ -126,19 +126,47 @@ float roundPortEase(const hands::State& s, int roundHand)
     return geom::smoothstep(near, near * 2.f + 2.f, glm::distance(ref, s.loadPort[1 - roundHand]));
 }
 
-bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi)
+namespace
 {
-    const entity_t& e     = cl_entities[num];
-    const qmodel_t* model = ragdoll::ownModel(e); // (a skinned copy's bounds are 64 units every way)
-    if (!model || (model->type != mod_alias && model->type != mod_brush))
+// What client entity `num` is drawn with: its model and the networked scale and offset, `size` Ironwail's scale.
+struct DrawnAs
+{
+    const qmodel_t* model{nullptr};
+    glm::vec3       scale{0.f}, scaleOrigin{0.f}, offset{0.f};
+    float           size{1.f};
+    int             frame{0};
+};
+
+bool drawnAs(int num, DrawnAs& out)
+{
+    const entity_t& e = cl_entities[num];
+    out.model         = ragdoll::ownModel(e); // (a skinned copy's bounds are 64 units every way)
+    if (!out.model || (out.model->type != mod_alias && out.model->type != mod_brush))
     {
         return false;
     }
-    const client::EntityVr* net = client::entityVr(num);
-    const glm::vec3         zero{0.f};
-    modelBox(model, net ? net->scale : zero, net ? net->scaleOrigin : zero, net ? net->offset : zero, lo, hi);
-    lo *= ENTSCALE_DECODE(e.scale); // and Ironwail's scale
-    hi *= ENTSCALE_DECODE(e.scale);
+    if (const client::EntityVr* net = client::entityVr(num))
+    {
+        out.scale       = net->scale;
+        out.scaleOrigin = net->scaleOrigin;
+        out.offset      = net->offset;
+    }
+    out.size  = ENTSCALE_DECODE(e.scale);
+    out.frame = e.frame;
+    return true;
+}
+} // namespace
+
+bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi)
+{
+    DrawnAs d;
+    if (!drawnAs(num, d))
+    {
+        return false;
+    }
+    modelBox(d.model, d.scale, d.scaleOrigin, d.offset, lo, hi);
+    lo *= d.size;
+    hi *= d.size;
     return true;
 }
 
@@ -1565,6 +1593,38 @@ namespace qvr::held
 void traceEntity(int num)
 {
     hs().traceEnt = num;
+}
+
+bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held)
+{
+    DrawnAs   d;
+    glm::vec3 lo, hi;
+    out.clear();
+    held.clear();
+    if (!drawnAs(num, d))
+    {
+        return false;
+    }
+    if (!outerPoints(d.model, d.scale, d.scaleOrigin, d.offset, out))
+    {
+        modelBox(d.model, d.scale, d.scaleOrigin, d.offset, lo, hi);
+        for (int i = 0; i < 8; i++)
+        {
+            out.pushBack({(i & 1) ? hi.x : lo.x, (i & 2) ? hi.y : lo.y, (i & 4) ? hi.z : lo.z});
+        }
+    }
+    if (!limbPartBox(d.model, d.scale, d.scaleOrigin, d.offset, d.frame, held))
+    {
+        held = out;
+    }
+    for (za::Vector<glm::vec3>* const of : {&out, &held})
+    {
+        for (glm::vec3& p : *of)
+        {
+            p *= d.size;
+        }
+    }
+    return true;
 }
 
 int placeInHand(int hand, glm::vec3& origin, glm::mat3& axes, bool& bothHands, glm::vec3& otherHand)
