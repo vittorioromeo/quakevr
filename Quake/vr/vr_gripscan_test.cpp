@@ -159,7 +159,8 @@ edict_t* make(edict_t* player, const char* spec, const glm::vec3& at, double now
 } // namespace
 
 // vr_gripscan <thing> main|off <seed>: the thing (make's; the one made before while it lasts) at that hand. With nine
-// numbers after it, not at random: its origin, its x and its z axis in the hand's frame (forward, left, up).
+// numbers after it, not at random: its origin, its x and its z axis in the hand's frame (forward, left, up); that hand,
+// its grip pressed before, takes it at once.
 void qvr::grip::scanPlace_f()
 {
     if (!sv.active || Cmd_Argc() < 4)
@@ -275,6 +276,17 @@ void qvr::grip::scanPlace_f()
     VectorCopy(vec3_origin, e->v.avelocity);
     progs::setFieldVec(e, progs::fields().vr_spin, glm::vec3{0.f});
     SV_LinkEdict(e, false);
+    const func_t take = Cmd_Argc() >= 13 ? progs::findFunction("VR_Carry_Start") : 0;
+    if (take)
+    {
+        // (into the closed hand at once: loose for a frame it falls, and the hand pushes it)
+        pr_global_struct->time = static_cast<float>(now);
+        pr_global_struct->self = EDICT_TO_PROG(player);
+        G_INT(OFS_PARM0)       = EDICT_TO_PROG(player);
+        G_FLOAT(OFS_PARM1)     = static_cast<float>(hand);
+        G_INT(OFS_PARM2)       = EDICT_TO_PROG(e);
+        PR_ExecuteProgram(take);
+    }
     held::traceEntity(s.num);
     Con_Printf("gripscan: %d %s at the %s hand\n", s.num, PR_GetString(e->v.model), hand ? "main" : "off");
 }
