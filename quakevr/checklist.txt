@@ -51,6 +51,7 @@ VR: Fire Dwell's Rotary Shotgun, then charge the Crystal Lance and let go: the s
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
 VR: Hold the large crate by two sides, then let go with one hand: the other hand stays on the crate where it was, without a jump. {tags:vr,physics} {test:grip_touch}
 VR: Cut a piece off a grunt so it stays on the sword, then grab that piece with your other hand: the hand closes on it where you touched it, without a visible snap. {tags:vr,weapons,physics} {test:vr_skewer_snap}
+VR: Take hold of the grunt's backpack from behind and pull gently for a few seconds: it struggles but stays on its feet in front of you. Only a hard yank lifts it off them. {tags:vr,enemies,physics} {test:pack_pull}
 
 [4. Bots and the wrist display]
 
