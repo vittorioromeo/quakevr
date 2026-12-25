@@ -189,7 +189,7 @@ void followHand(int hand, const glm::vec3& pos, const glm::vec3& rot);
 // go now, while held in both. False: not held in both (the hand's own estimate stands).
 bool bothHandsThrow(int hand, double at, bool release, throwing::Estimate& out);
 
-[[nodiscard]] glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm);
+[[nodiscard]] glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm, glm::vec3 forward, glm::vec3 up);
 
 // Round 21, second pass: the distance (units) from `point` to the drawn surface of `ent` (its model as drawn: the
 // networked scale and offset), its nearest point in `nearest`; -1 if it has no surface to measure.
