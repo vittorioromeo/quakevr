@@ -44,19 +44,19 @@ namespace
 {
 
 constexpr const char* testName      = "flat_restagger_test";
-constexpr int         giveUp        = 600;   // frames any one wait may take
-constexpr int         staggerFrames = 10;    // the second shove asked this many frames into its stagger (mid-backpedal)
-constexpr float       againGap      = 40.f;  // units from him to the staggering grunt's middle for the second shove
-constexpr int         travelFrames  = 216;   // the travel series' farthest read over 3 s from the first shove
-constexpr int         toppleFrames  = 24;    // the topple series watched after the second shove
-constexpr float       travelChance  = 0.01f; // the travel series' knockdown chance: a steady stagger (no fall)
-constexpr float       moreTravel    = 1.25f; // shoved twice, its farthest more than this times shoved once
-constexpr float       toppleRate    = 0.6f;  // shoved again at the game's chance: at least this share over at once
-constexpr int         onceTrials    = 3;
-constexpr int         twiceTrials   = 3;
-constexpr int         toppleTrials  = 8;
-constexpr int         trials        = onceTrials + twiceTrials + toppleTrials;
-constexpr za::U64     seedBase      = 1202u;
+constexpr int         giveUp        = 600;  // frames any one wait may take
+constexpr int         staggerFrames = 10;   // the second shove asked this many frames into its stagger (mid-backpedal)
+constexpr float       againGap      = 40.f; // units from him to the staggering grunt's middle for the second shove
+constexpr int         travelFrames  = 216;  // the travel series' farthest read over 3 s from the first shove
+constexpr int         toppleFrames  = 24;   // the topple series watched after the second shove
+constexpr float       travelChance = 0.0001f; // the first shove's knockdown chance: a steady stagger, whatever its roll
+constexpr float       moreTravel   = 1.25f;   // shoved twice, its farthest more than this times shoved once
+constexpr float       toppleRate   = 0.6f;    // shoved again at the game's chance: at least this share over at once
+constexpr int         onceTrials   = 3;
+constexpr int         twiceTrials  = 3;
+constexpr int         toppleTrials = 8;
+constexpr int         trials       = onceTrials + twiceTrials + toppleTrials;
+constexpr za::U64     seedBase     = 1202u;
 
 enum class Stage
 {

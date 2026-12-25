@@ -1186,16 +1186,17 @@ constexpr float staggerLipHeight = 0.15f; // of a leg's length: its feet this fa
 constexpr float staggerLipClear  = 0.2f; // of a leg's length: a step's end kept this far off a lip's edge (offTheLip)
 constexpr float staggerGaitSpeed = 0.4f; // m/s: carried faster, it walks its gait (its feet in turn, keeping up)
 constexpr float staggerGaitReach = 0.45f; // of a leg's length: its hip passes this far (level) each side of a planted foot
-constexpr float  staggerGaitShare    = 0.9f;   // of the time its hip takes to pass over that: its step's time
-constexpr float  staggerGaitQuickest = 0.11f;  // s: its quickest step (a hard shove's first)
-constexpr float  staggerGaitLead     = 0.05f;  // of a leg's length: a step lands this much further on
-constexpr float  staggerAnchorTime   = 0.03f;  // s: a planted foot pulled back onto its place over
-constexpr float  staggerSwingTime    = 0.03f;  // s: a stepping foot pulled onto its way over
-constexpr float  staggerAnchorMost   = 5.f;    // m/s: ... at most
-constexpr float  staggerAnchorSkin   = 0.004f; // m: a planted foot's lowest point this near the floor is on it
-constexpr float  staggerSwingMost    = 12.f;   // m/s: ... at most
-constexpr float  staggerGoalHold     = 0.1f;   // s: its balance goals last past each frame's refresh (then fade out)
-constexpr za::U8 staggerGoalKey      = 7;      // its balance goals' key (raggoals: not the aim's)
+constexpr float  staggerGaitShare     = 0.9f;   // of the time its hip takes to pass over that: its step's time
+constexpr float  staggerGaitQuickest  = 0.11f;  // s: its quickest step (a hard shove's first)
+constexpr float  staggerCatchQuickest = 0.06f;  // s: ... struck again as it staggers, its feet left behind
+constexpr float  staggerGaitLead      = 0.05f;  // of a leg's length: a step lands this much further on
+constexpr float  staggerAnchorTime    = 0.03f;  // s: a planted foot pulled back onto its place over
+constexpr float  staggerSwingTime     = 0.03f;  // s: a stepping foot pulled onto its way over
+constexpr float  staggerAnchorMost    = 5.f;    // m/s: ... at most
+constexpr float  staggerAnchorSkin    = 0.004f; // m: a planted foot's lowest point this near the floor is on it
+constexpr float  staggerSwingMost     = 12.f;   // m/s: ... at most
+constexpr float  staggerGoalHold      = 0.1f;   // s: its balance goals last past each frame's refresh (then fade out)
+constexpr za::U8 staggerGoalKey       = 7;      // its balance goals' key (raggoals: not the aim's)
 constexpr float staggerGripLoose = 0.1f; // its off hand lets go of a two-handed gun this much less steady than it regrips
 constexpr float staggerGripCarry = 0.8f;  // ... regripped, its gun arm's strength carrying the gun to its hand
 constexpr float staggerGripReach = 0.9f;  // ... its gun hand and grip within this much of their arms from the shoulder
@@ -1602,7 +1603,12 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                 g.stepBackAt = t;
             }
         }
-        if (g.stepLeg < 0 && g.steps - g.stepsBack < stepsCap)
+        // (Struck again mid-step (stepAnew): the step under way was sized for the old carry's slowing end: too long and
+        // too short for the new one's speed, its hip ran 19 units out over its planted foot before the other landed, and
+        // a steady one sagged and fell within a step. Its foot goes on from where it is, to where the new speed asks.)
+        const bool stepAnew = g.stepAnew && g.stepLeg >= 0;
+        g.stepAnew          = false;
+        if ((g.stepLeg < 0 || stepAnew) && g.steps - g.stepsBack < stepsCap)
         {
             const float h = za::max(com.z - footZ, 0.1f);
             // (Sized by the push (staggerbal): its middle's level motion, or its carry's own speed where that is the
@@ -1656,7 +1662,6 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
             const bool  carried = legsN == 2 && !g.ledge && !g.tug && speedNow > staggerGaitSpeed && reach > 1e-3f;
             if (carried)
             {
-                const float stepT = za::clamp(staggerGaitShare * 2.f * reach / speedNow, staggerGaitQuickest, staggerStepTime);
                 // (The trailing foot: the one farthest behind its hip along its way; the other one if that one just
                 // stepped and the other is behind its hip too.)
                 za::Array<float, 2> behind{};
@@ -1667,33 +1672,47 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
                     const glm::vec3 hip = worldPoint(p, u0, p.rig->bones[u0].pivot);
                     behind[i]           = -glm::dot(level(g.planted[i] - hip), g.dir);
                 }
-                int leg = behind[0] >= behind[1] ? 2 : 3;
-                if (leg == g.lastLeg && behind[static_cast<za::SizeT>(5 - leg - 2)] > 0.f)
+                int leg = stepAnew ? g.stepLeg : behind[0] >= behind[1] ? 2 : 3;
+                if (!stepAnew && leg == g.lastLeg && behind[static_cast<za::SizeT>(5 - leg - 2)] > 0.f)
                 {
                     leg = 5 - leg;
                 }
-                const auto      i       = static_cast<za::SizeT>(leg - 2);
+                const auto i = static_cast<za::SizeT>(leg - 2);
+                // (Sized anew: as far through its step as it was (`done`), the rest of it at the new pace.)
+                const float done = stepAnew
+                                       ? za::clamp(static_cast<float>(c.now - g.stepFrom) / za::max(g.stepTime, 0.05f), 0.f, 0.7f)
+                                       : 0.f;
+                float stepT = za::clamp(staggerGaitShare * 2.f * reach / speedNow, staggerGaitQuickest, staggerStepTime);
+                if (g.from > 0.f)
+                {
+                    // (Struck again: its hip already past its planted foot at the new speed: this step down before that
+                    // foot is out of its reach, however quick, and the next ones until its feet have caught up.)
+                    const float left = za::max(reach - behind[1 - i], 0.f) / speedNow;
+                    stepT            = za::clamp(left / (1.f - done), staggerCatchQuickest, stepT);
+                }
                 const float     len     = limbLength(s, p, leg);
                 const glm::vec3 side    = g.stance[i] - g.dir * glm::dot(g.stance[i], g.dir);
-                const glm::vec3 hipThen = level(pelvis) + vel * stepT;
+                const glm::vec3 hipThen = level(pelvis) + vel * (stepT * (1.f - done));
                 const float     ahead   = za::min(0.5f * speedNow * stepT + staggerGaitLead * len, reach);
                 glm::vec3       to      = hipThen + side * (width + widen) + (vel / speedNow) * ahead;
                 to                      = staggerWithinSpread(g, to, g.planted[1 - i]);
                 const glm::vec3 from    = g.planted[i];
-                to.z       = floorAt(c, glm::vec3{to.x, to.y, from.z}, len, from.z - g.sole[i]) + g.sole[i];
-                to         = offTheLip(c, from, to, staggerLipClear * len, g.sole[i]);
-                g.stepLeg  = leg;
-                g.stepFrom = c.now;
-                g.stepTime = stepT;
-                g.stepA    = from;
-                g.stepB    = to;
+                to.z = floorAt(c, glm::vec3{to.x, to.y, from.z}, len, from.z - g.sole[i]) + g.sole[i];
+                to   = offTheLip(c, from, to, staggerLipClear * len, g.sole[i]);
+                // (... its way's start put where the foot goes on from where it is.)
+                const float gone = smooth01(done);
+                g.stepA          = stepAnew ? (glm::mix(g.stepA, g.stepB, gone) - to * gone) / (1.f - gone) : from;
+                g.stepLeg        = leg;
+                g.stepFrom       = c.now - static_cast<double>(done * stepT);
+                g.stepTime       = stepT;
+                g.stepB          = to;
             }
             // (Its feet in turn, as a walk's: the other foot than the last step's when it is near as far off; and a planted
             // foot left far from its hip steps, however its middle goes: the legs carry it, not the pin dragging them.)
             int                 best  = -1;
             float               bestD = 0.f;
             za::Array<float, 2> need{};
-            for (int leg = 2; leg < 4 && !carried; leg++)
+            for (int leg = 2; leg < 4 && !carried && !stepAnew; leg++)
             {
                 const auto i = static_cast<za::SizeT>(leg - 2);
                 if (!limbWhole(s, p, leg))
@@ -5910,6 +5929,7 @@ void restagger(State& s, const Parts& p, const glm::vec3& dir, float more, float
     g.over      = -1.f;
     g.farSince  = -1.f;
     g.recoverAt = -1.f; // (a parry's time over: up again by its balance)
+    g.stepAnew  = true; // (the step under way sized for the new speed)
     g.balance   = za::min(g.balance, za::clamp(balance, 0.f, 1.f));
     // (Steps enough for the new carry: a fresh stagger's from here; beaten, it gives way after a beaten one's.)
     const int fresh = za::clamp(static_cast<int>(vr_ragdoll_active_stagger_steps.value + 0.5f), 1, 10);
