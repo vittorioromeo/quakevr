@@ -736,6 +736,26 @@ Round 2 (2026-12-25), the second hand and the jointed limbs:
   same frame it goes 12 cm, the swing keeps its 0.54 m of run and the fist hits at 9.2 m/s for 14. (21 without the seat: there the fist
   came first, with the arm's weight still in it.) A held head's blow, which had landed late at 4.8 m/s for 12, lands at 9.6 for 25.
   `strike strikeoff strikestiff strikehead` at seeds 1 to 4: 48/0.
+Round 3 (2026-12-25, branch agent/gripprops), the ordinary things:
+
+- **One of two hands lets go**: the thing was put at the keeping hand's controller at once, so it jumped by as much as that hand had been
+  drawn off its controller (up to 6.4 units; 3.1 on next). Now it stays where it is (0.00 for all six held in both hands), and the drawn
+  hand with it; both come onto the controller only as the hand moves, over twice the length they are off (10 cm at least): `slacken`,
+  `slackFrame`, vr_grip.cpp. The hand is never further off than the two-handed hold drew it: without that limit (`keep`, vr_carry2h.cpp)
+  a crate held off by the body had the hand 19 cm inside it. Flat-screen and remote players, and jointed limbs, are as before. The
+  player's head is the furthest off: 23 cm at the let-go, 2.5 left after 52 cm of the hand's travel.
+- `twohand_regrip_test.sh` 6/1: pick 0 (a small gib) is not taken by the second hand at any of five places tried, on next neither.
+- **Throws, next against here**: rock 224, 375, 137 u/s, brick 224, 305, 137, a crate in one hand 46, in both 103.6: the same, directions too.
+  28 gib throws at seeds 1 to 4: 22 bursts on next, 25 here (4 to 8 a run on next alone, so 7 against 5 is chance). The launch differs
+  only where one tree had the gib in both hands and the other in one.
+- **Blows**: brick 8.4 m/s for 26 (next 7.8 for 24), its swing down, the torch and the plank (the fist hits) the same.
+- **After a heavy throw** (an ogre's head, 14 kg; the hand 15 cm behind): the hand is 9.5 cm behind after 0.05 s, 0.2 cm after 0.1 s (next: 0 at
+  once). A punch begun 0.1, 0.2 or 0.3 s later hits as hard as with nothing thrown (28, 29, 25), a brick is taken as without a throw. A first
+  version of that test missed every grab here: the head, lower in the hand by the seat, had pushed the brick away before the throw.
+- **OPEN**: the large crate (vr_test_spawn 108), its middle put in the hand and pulled to 10 cm before the head: let go ("stopped at the body"), one
+  hand and two; on next it stays held, with the hand deep inside it. At 30 cm it is held. The small crate is held at both. The body is
+  moved as much as on next. Not looked at in play.
+
 ## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
 
 - **On a blade**: the blade went through a limb's origin, not its flesh (5.54 units off). It goes through the middle of the part it
