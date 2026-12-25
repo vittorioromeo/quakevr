@@ -49,6 +49,8 @@ VR: Take the large crate in one hand, a little to that side, and pull it to your
 VR: Take the drill in both hands and bore into the wall: your second hand sits on its handlebar, and the hold looks and feels right. {tags:vr,weapons} {test:drill_range}
 VR: Fire Dwell's Rotary Shotgun, then charge the Crystal Lance and let go: the shotgun's rate and the lance's charge both feel right. {tags:vr,weapons,dwell} {test:dwell_vrmodels}
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
+VR: Hold the large crate by two sides, then let go with one hand: the other hand stays on the crate where it was, without a jump. {tags:vr,physics} {test:grip_touch}
+VR: Cut a piece off a grunt so it stays on the sword, then grab that piece with your other hand: the hand closes on it where you touched it, without a visible snap. {tags:vr,weapons,physics} {test:vr_skewer_snap}
 
 [4. Bots and the wrist display]
 
@@ -173,6 +175,7 @@ Flat-screen or VR: Shove the ogre and keep running into it: you stay behind its 
 Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
 Flat-screen or VR: Move the rows of Advanced Settings > Combat > Worn Backpacks > Ogres: the armed ogre's backpack and its flamethrower's fuel tank follow on its back. {tags:flatscreen,vr,enemies} {test:ogre_packs}
 Flat-screen: Open Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules (Flat Screen). On the Ogre tab, change a rule: its sentence and the odds per skill follow. Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
+Flat-screen or VR: Shove the grunt, step after it and shove it again while it staggers: it is thrown clearly farther back than by one shove, its feet still running under it, before it falls. {tags:flatscreen,vr,enemies,physics} {test:shove_again}
 
 [10. Things in your hand, sounds and liquids]
 
@@ -183,6 +186,7 @@ Flat-screen or VR: Start the chainsaw, then open and close the menu: its engine 
 Flat-screen or VR: Let the ogre drill you: in your body its drill sounds like the same motor under load, no longer a low rumble. {tags:flatscreen,vr,enemies,audio} {test:ogre_armed_drill}
 Flat-screen or VR: Pour lava at one spot, let go, then pour at another: only the new spot has a stream, and the first one doesn't come back. {tags:flatscreen,vr,tools} {test:toolgun_lava}
 Flat-screen or VR: Pour lava with the Toolgun high on a wall: the falling stream throws glowing blobs and embers. {tags:flatscreen,vr,graphics,tools} {test:toolgun_lava}
+Flat-screen: Run off the ledge onto the rope, swing with forward and back, then jump at the next rope: you catch it as you reach it, without flying past. {tags:flatscreen,physics,body} {test:flat_rope_row}
 
 [11. Hub, menus, arena and recording]
 

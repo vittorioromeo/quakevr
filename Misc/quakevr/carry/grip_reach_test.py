@@ -7,8 +7,10 @@ The large crate (a metre and a quarter across) and the small one in the main han
 one in both, standing and crouched, pulled in to 40, 30, 20 and 10 cm before the head: the body holds the crate off, and the hand on the
 far side of it is further from the shoulder than the arm is long (46 cm before vr_handslide.cpp). At each place, for each
 hand that holds it: the drawn wrist no more than ARM cm past its arm's end, the hand's nearest skin within SKIN cm of the
-drawn crate (vr_grip_contacts; in both hands only while both have it: the test's off hand is where the crate should be, no
-man's arm when it is not, and only the main hand's arm is judged); and a hand that slides along it goes no more than STEP cm in one frame at 72 Hz.
+drawn crate (vr_grip_contacts; in both hands the test's off hand is where the crate should be, no man's arm when it is not:
+only the main hand's arm is judged, and only while both have it). One hand pulled off it: the other, which keeps it, as near
+it (ROUND30 "handhold": it was 8 to 13 cm off until it moved). A hand that slides along it goes no more than STEP cm in one
+frame at 72 Hz. Known to fail, so not a case: both hands, 8 cm to the other side (-0.08), kept by the off hand 2.2 cm off (BACKLOG.md).
 Verdict: `grip reach: N passed, M failed`, one check a case.
 """
 import argparse
@@ -25,9 +27,10 @@ from qvrtest import Tally, game_dir, lane_env, run_sh
 
 ARM, SKIN, STEP = 0.5, 1.0, 3.0  # cm
 ENDS = (-0.65, -0.40, -0.30, -0.20, -0.10)
-CASES = [(kind, two, crouch, x) for kind in ("108", "107") for two in (0, 1) for crouch, x in ((0, 0.0), (0, 0.16), (1, 0.0)) if not two or kind == "108"]
+CASES = [(kind, two, crouch, x) for kind in ("108", "107") for two in (0, 1)
+         for crouch, x in ((0, 0.0), (0, 0.16), (1, 0.0), *(((0, 0.08),) if two else ())) if not two or kind == "108"]
 CAMERAS = ("main 0.7 0 0", "2.0 1.4 -0.4 0 90")
-FILTER = r"^STATION|^GQA|^arm:|^handslide|Unknown command|ERROR|exit="
+FILTER = r"^carry2h: \d+ kept|^STATION|^GQA|^arm:|^handslide|Unknown command|ERROR|exit="
 
 
 def named(case):
@@ -71,9 +74,12 @@ def play(a, lane, case):
 
 def judge(log, two):
     """(bad, what was measured)"""
-    bad, arm, skin, step, held = [], 0.0, 0.0, 0.0, 0
+    bad, arm, skin, step, held, kept = [], 0.0, 0.0, 0.0, 0, None
     for part in re.split(r"(?m)^STATION ", log)[1:]:
         if len(re.findall(r"(?m)^GQA \d", part)) <= two:
+            for m in re.finditer(r"(?m)^GQA \d \S+((?: -?[\d.]+){6})", part):
+                near = min((float(v) for v in m[1].split()), key=abs)
+                kept = near if kept is None or abs(near) > abs(kept) else kept
             continue
         for m in re.finditer(r"(?m)^GQA (\d) \S+((?: -?[\d.]+){6})", part):
             held += 1
@@ -93,11 +99,13 @@ def judge(log, two):
         bad.append("off its arm")
     if skin > SKIN:
         bad.append("off the crate")
+    if kept is not None and abs(kept) > SKIN:
+        bad.append("the hand that keeps it off the crate")
     if step > STEP:
         bad.append("jumps")
     if "exit=0" not in log or "Unknown command" in log:
         bad.append("the game did not end cleanly")
-    return bad, "past the arm %.1f cm, nearest skin %.1f cm, slides %.1f cm a frame at most%s" % (arm, skin, step, "" if last else " (never slid)")
+    return bad, "past the arm %.1f cm, nearest skin %.1f cm, slides %.1f cm a frame at most%s" % (arm, skin, step, "" if last else " (never slid)") + ("" if kept is None else ", kept by one: %.1f cm" % kept)
 
 
 def main():
