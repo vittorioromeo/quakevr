@@ -280,107 +280,106 @@ namespace
 
 namespace
 {
-// A query of the corpse shapes ragdoll `r`'s parts are in (partsIn): edict `other`'s found (ragdollIn), or every
-// edict's once, into `in` (corpsesIn).
+// A query of the corpse shapes a ragdoll's part is in (partIn): every edict's once, into `in` (corpsesIn), or those of
+// edict `a`'s pairs marked as met until `left` of them are (pruneRagdollsInside).
 struct PartsQuery
 {
-    int              other = 0;
-    bool             found = false;
-    za::Vector<int>* in    = nullptr;
+    za::Vector<int>* in   = nullptr;
+    int              a    = 0;
+    int              part = 0;
+    int              left = 0;
 };
 
-// The corpse shapes a part of ragdoll `r` is in (their shapes, a centimetre less: parts only touching are not in each
+// The corpse shapes part `b` of ragdoll `r` is in (their shapes, a centimetre less: parts only touching are not in each
 // other), for `q`.
-void partsIn(const RagdollBodies& r, PartsQuery& q)
+void partIn(const RagdollBodies& r, int b, PartsQuery& q)
 {
-    b3QueryFilter filter = b3DefaultQueryFilter();
-    filter.categoryBits  = catCorpse;
-    filter.maskBits      = catCorpse;
-    constexpr float sink = 0.01f; // m
-    for (int b = 0; b < r.count && !q.found; b++)
+    b3QueryFilter filter                     = b3DefaultQueryFilter();
+    filter.categoryBits                      = catCorpse;
+    filter.maskBits                          = catCorpse;
+    constexpr float                     sink = 0.01f; // m
+    const b3BodyId                      body = r.body[static_cast<za::SizeT>(b)];
+    za::Array<b3ShapeId, maxBodyShapes> shapes{};
+    const int                           count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
+    const b3WorldTransform              xf    = b3Body_GetTransform(body);
+    for (int k = 0; k < count && (q.in || q.left > 0); k++)
     {
-        const b3BodyId                      body = r.body[static_cast<za::SizeT>(b)];
-        za::Array<b3ShapeId, maxBodyShapes> shapes{};
-        const int              count = b3Body_GetShapes(body, shapes.data(), static_cast<int>(shapes.size()));
-        const b3WorldTransform xf    = b3Body_GetTransform(body);
-        for (int k = 0; k < count && !q.found; k++)
+        za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points{};
+        int                                         n      = 0;
+        float                                       radius = 0.f;
+        if (b3Shape_GetType(shapes[k]) == b3_hullShape)
         {
-            za::Array<b3Vec3, B3_MAX_SHAPE_CAST_POINTS> points{};
-            int                                         n      = 0;
-            float                                       radius = 0.f;
-            if (b3Shape_GetType(shapes[k]) == b3_hullShape)
+            const b3HullData* hull = b3Shape_GetHull(shapes[k]);
+            const b3Vec3*     p    = b3GetHullPoints(hull);
+            const b3Vec3      c    = hull->center;
+            n                      = za::min(hull->vertexCount, static_cast<int>(points.size()));
+            for (int v = 0; v < n; v++)
             {
-                const b3HullData* hull = b3Shape_GetHull(shapes[k]);
-                const b3Vec3*     p    = b3GetHullPoints(hull);
-                const b3Vec3      c    = hull->center;
-                n                      = za::min(hull->vertexCount, static_cast<int>(points.size()));
-                for (int v = 0; v < n; v++)
-                {
-                    b3Vec3 o                          = p[v];
-                    o.x                               = o.x > c.x ? za::max(c.x, o.x - sink) : za::min(c.x, o.x + sink);
-                    o.y                               = o.y > c.y ? za::max(c.y, o.y - sink) : za::min(c.y, o.y + sink);
-                    o.z                               = o.z > c.z ? za::max(c.z, o.z - sink) : za::min(c.z, o.z + sink);
-                    points[static_cast<za::SizeT>(v)] = b3RotateVector(xf.q, o);
-                }
+                b3Vec3 o                          = p[v];
+                o.x                               = o.x > c.x ? za::max(c.x, o.x - sink) : za::min(c.x, o.x + sink);
+                o.y                               = o.y > c.y ? za::max(c.y, o.y - sink) : za::min(c.y, o.y + sink);
+                o.z                               = o.z > c.z ? za::max(c.z, o.z - sink) : za::min(c.z, o.z + sink);
+                points[static_cast<za::SizeT>(v)] = b3RotateVector(xf.q, o);
             }
-            else if (b3Shape_GetType(shapes[k]) == b3_capsuleShape)
+        }
+        else if (b3Shape_GetType(shapes[k]) == b3_capsuleShape)
+        {
+            const b3Capsule cap = b3Shape_GetCapsule(shapes[k]);
+            points[0]           = b3RotateVector(xf.q, cap.center1);
+            points[1]           = b3RotateVector(xf.q, cap.center2);
+            n                   = 2;
+            radius              = za::max(cap.radius - sink, 0.f);
+        }
+        if (n == 0)
+        {
+            continue;
+        }
+        const b3ShapeProxy proxy{points.data(), n, radius};
+        b3World_OverlapShape(world->id,
+                             xf.p,
+                             &proxy,
+                             filter,
+                             [](b3ShapeId shape, void* raw)
+        {
+            auto&     qq = *static_cast<PartsQuery*>(raw);
+            const int n  = numOf(shape);
+            if (qq.in)
             {
-                const b3Capsule cap = b3Shape_GetCapsule(shapes[k]);
-                points[0]           = b3RotateVector(xf.q, cap.center1);
-                points[1]           = b3RotateVector(xf.q, cap.center2);
-                n                   = 2;
-                radius              = za::max(cap.radius - sink, 0.f);
-            }
-            if (n == 0)
-            {
-                continue;
-            }
-            const b3ShapeProxy proxy{points.data(), n, radius};
-            b3World_OverlapShape(world->id,
-                                 xf.p,
-                                 &proxy,
-                                 filter,
-                                 [](b3ShapeId shape, void* raw)
-            {
-                auto&     qq = *static_cast<PartsQuery*>(raw);
-                const int n  = numOf(shape);
-                if (qq.in)
+                if (!za::anyOf(qq.in->begin(), qq.in->end(), [n](int f) { return f == n; }))
                 {
-                    if (!za::anyOf(qq.in->begin(), qq.in->end(), [n](int f) { return f == n; }))
-                    {
-                        qq.in->pushBack(n);
-                    }
-                    return true;
-                }
-                if (n == qq.other)
-                {
-                    qq.found = true;
-                    return false;
+                    qq.in->pushBack(n);
                 }
                 return true;
-            },
-                                 &q);
-        }
+            }
+            for (World::RagdollPair& p : world->ragdollsInside)
+            {
+                if (p.a == qq.a && p.b == n && !p.met && ragdollOf(n))
+                {
+                    p.met  = true;
+                    p.part = qq.part;
+                    qq.left--;
+                }
+            }
+            return qq.left > 0;
+        },
+                             &q);
     }
 }
 
-// Whether a part of ragdoll `r` is in one of edict `other`'s ragdoll's.
-[[nodiscard]] bool ragdollIn(const RagdollBodies& r, int other)
-{
-    PartsQuery q;
-    q.other = other;
-    partsIn(r, q);
-    return q.found;
-}
-
 // The edicts whose corpse shapes a part of ragdoll `r` is in, each once, into `in`. (perf2: one pass for all the other
-// ragdolls, not a pass of every part's queries for each of them, ragdollIn: a pile's 20th ragdoll made 19 passes,
-// 1.7-2.7 ms of its 2-3 ms; the same pairs found.)
+// ragdolls, not a pass of every part's queries for each of them: a pile's 20th ragdoll made 19 passes, 1.7-2.7 ms of
+// its 2-3 ms; the same pairs found.)
 void corpsesIn(const RagdollBodies& r, za::Vector<int>& in)
 {
     PartsQuery q;
     q.in = &in;
-    partsIn(r, q);
+    for (int b = 0; b < r.count; b++)
+    {
+        if (!partCut(r, b)) // (a cut part's body is the one it was cut from: looked at as that one's)
+        {
+            partIn(r, b, q);
+        }
+    }
 }
 } // namespace
 
@@ -392,16 +391,56 @@ void corpsesIn(const RagdollBodies& r, za::Vector<int>& in)
     });
 }
 
-// Once a frame: the ragdolls made in each other that are clear of each other now (or gone) meet again.
+// Once a frame: the ragdolls made in each other that are clear of each other now (or gone) meet again. One pass of a
+// ragdoll's parts for all its pairs, first those that were found last time, only until every pair is met: each pair
+// with a pass of its own, from the first part on, took 1 to 4 ms a tick beside a pile of bodies (perfopt2_a).
 void pruneRagdollsInside()
 {
-    za::vectorEraseIf(world->ragdollsInside,
-                      [](const World::RagdollPair& p)
+    za::Vector<World::RagdollPair>& pairs = world->ragdollsInside;
+    for (World::RagdollPair& p : pairs)
     {
-        const RagdollBodies* a = ragdollOf(p.a);
-        return !a || !ragdollOf(p.b) || !ragdollIn(*a, p.b);
-    });
+        p.met = false;
+    }
+    for (za::SizeT i = 0; i < pairs.size(); i++)
+    {
+        PartsQuery q;
+        q.a = pairs[i].a;
+        if (za::anyOf(pairs.begin(), pairs.begin() + i, [&q](const World::RagdollPair& p) { return p.a == q.a; }))
+        {
+            continue; // (looked at with the first of its pairs)
+        }
+        const RagdollBodies* const r = ragdollOf(q.a);
+        if (!r)
+        {
+            continue;
+        }
+        za::U32 first = 0, looked = 0;
+        for (za::SizeT k = i; k < pairs.size(); k++)
+        {
+            if (pairs[k].a == q.a && ragdollOf(pairs[k].b))
+            {
+                q.left++;
+                first |= 1u << pairs[k].part;
+            }
+        }
+        for (const bool last : {true, false})
+        {
+            for (int b = 0; b < r->count && q.left > 0; b++)
+            {
+                const za::U32 bit = 1u << b;
+                if ((last && !(first & bit)) || (looked & bit) || partCut(*r, b))
+                {
+                    continue; // (a cut part's body is the one it was cut from)
+                }
+                looked |= bit;
+                q.part = b;
+                partIn(*r, b, q);
+            }
+        }
+    }
+    za::vectorEraseIf(pairs, [](const World::RagdollPair& p) { return !p.met; });
 }
+
 [[nodiscard]] bool roomRefused(int num)
 {
     return za::anyOf(world->roomRefused.begin(), world->roomRefused.end(), [&](int n) { return n == num; });
@@ -1403,7 +1442,7 @@ void createRagdollOverlaps(CreateWork& w, int num, Slot& s)
         if (vr_ragdoll_collide_each.value && o.num > 0 && o.num != num &&
             za::anyOf(in.begin(), in.end(), [&o](int n) { return n == o.num; }))
         {
-            world->ragdollsInside.pushBack(World::RagdollPair{num, o.num});
+            world->ragdollsInside.pushBack(World::RagdollPair{.a = num, .b = o.num});
             if (vr_debug_ragdoll.value)
             {
                 Con_Printf("ragdoll: %d made in ragdoll %d: they pass through each other until clear\n", num, o.num);

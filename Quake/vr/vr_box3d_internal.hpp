@@ -1252,7 +1252,9 @@ struct World
     // until no part of one is in the other (pruneRagdollsInside), as a small gib made in a body does.
     struct RagdollPair
     {
-        int a{0}, b{0};
+        int  a{0}, b{0};
+        int  part{0};    // the part of a's last found in b (looked at first: most stay in each other for many ticks)
+        bool met{false}; // (pruneRagdollsInside's: found this time)
     };
     za::Vector<RagdollPair> ragdollsInside;
     // The last blasts (box3d::blast), for the ragdolls made just after them (createRagdoll: a grunt a blast killed).
