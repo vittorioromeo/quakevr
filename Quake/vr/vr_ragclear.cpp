@@ -138,6 +138,7 @@ struct Scene
     glm::quat                   gunTurn{1.f, 0.f, 0.f, 0.f};
     float                       thickU{0.f}, thickL{0.f}; // its upper arm's and forearm's (m)
     float                       floor{-1e30f};
+    float                       swing{0.f};                  // the cost of each radian its arm has to swing
     glm::vec3                   up{0.f, 0.f, 1.f}, mid{0.f}; // (its body turned about `mid`: up as it is for it then)
     za::Array<Obstacle, obstacleMost> body{};
     int                               n{0};
@@ -273,7 +274,7 @@ struct Judged
     limb(elbow + (wrist - elbow) * 0.5f, k.thickL, false);
     limb(wrist, k.thickL, false);
     j.met  = 0.5f * worst + 0.05f * sum + 0.35f * arm;
-    j.cost = 1.2f * za::max(0.f, j.off - planLine) + j.met + (0.08f + 0.6f * s.aim.clear.blocked) * angle(j.way, k.now);
+    j.cost = 1.2f * za::max(0.f, j.off - planLine) + j.met + k.swing * angle(j.way, k.now);
     return j;
 }
 
@@ -339,6 +340,7 @@ struct Judged
     k.gunHalf            = c.gunHalf;
     k.thickU             = thickOf(p, k.u);
     k.thickL             = thickOf(p, k.lo);
+    k.swing              = vr_raggoals_gun_plan_swing.value;
     k.floor              = floorAt(c, k.shoulder, 0.5f, -1e30f);
     const glm::vec3 axis = glm::normalize(L.hinge);
     const float lo = s.lower[static_cast<za::SizeT>(k.lo)] * 0.98f, hi = s.upper[static_cast<za::SizeT>(k.lo)] * 0.98f;
@@ -499,7 +501,7 @@ void seekVia(Clear& m, const Scene& k, const Pose& now, const Pose& goal, const 
         }
         return;
     }
-    if (m.blocked < 1.f)
+    if (m.blocked < vr_raggoals_gun_plan_via.value)
     {
         return;
     }
@@ -555,7 +557,7 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
         half.pole             = unit(elbow + x.pole, x.pole);
         const glm::vec3 wrist = k.shoulder + half.way * (reaches[x.reach] * limbLength(s, p, s.aim.arm));
         const Judged    j     = judge(k, half, wrist + unit(k.line + unit(target - wrist, k.line), k.line) * 2.f);
-        return 0.3f * za::max(0.f, j.cost - 1.2f * za::max(0.f, j.off - planLine));
+        return 0.3f * j.met;
     };
     const auto turned = [&](const Pose& x)
     {
@@ -596,6 +598,11 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
             consider(Pose{sight, unit(across(glm::vec3{0.f, 0.f, 1.f}, sight), elbow), i});
         }
     }
+    if (m.turning) // (the pose its body turns for: it may do before it is there)
+    {
+        const glm::quat q = bodyRot(p, chestOf(p));
+        consider(Pose{q * m.turnWay, q * m.turnPole, m.turnReach});
+    }
     const int fresh = m.on ? za::max(0, static_cast<int>(vr_raggoals_gun_plan.value)) : 160;
     for (int i = 0; i < fresh; i++)
     {
@@ -621,6 +628,12 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
             }
         }
     }
+    int nearest = 0; // (its arm as it is, as a pose)
+    for (int i = 1; i < reachCount; i++)
+    {
+        const float len = glm::length(limbEnd(s, p, s.aim.arm) - k.shoulder) / za::max(limbLength(s, p, s.aim.arm), 1e-6f);
+        nearest = za::abs(reaches[i] - len) < za::abs(reaches[nearest] - len) ? i : nearest;
+    }
     const bool first = !m.on;
     m.on             = true;
     m.way            = got.way;
@@ -630,20 +643,14 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
     m.gap            = got.gap;
     if (first)
     {
-        m.hand    = m.way * reaches[m.reach];
-        m.bow     = m.pole;
+        m.hand    = k.now * reaches[nearest]; // (led there from where it is)
+        m.bow     = elbow;
         m.handVel = m.bowVel = glm::vec3{0.f};
     }
     const bool bad = got.cost > stuckCost || m.off > stuckOff || angle(k.line, unit(target - k.shoulder, k.line)) > stuckLine;
     m.stuck = za::clamp(m.stuck + (bad ? c.dt : -c.dt) / stuckTime, 0.f, 1.f);
     seekTurn(m, k, p, target, bad ? za::max(got.cost, stuckCost) : got.cost);
-    const float hz      = za::clamp(vr_raggoals_gun_plan_follow.value, 0.1f, 20.f);
-    int         nearest = 0; // (its arm as it is, as a pose)
-    for (int i = 1; i < reachCount; i++)
-    {
-        const float len = glm::length(limbEnd(s, p, s.aim.arm) - k.shoulder) / za::max(limbLength(s, p, s.aim.arm), 1e-6f);
-        nearest = za::abs(reaches[i] - len) < za::abs(reaches[nearest] - len) ? i : nearest;
-    }
+    const float hz = za::clamp(vr_raggoals_gun_plan_follow.value, 0.1f, 20.f);
     seekVia(m, k, Pose{k.now, elbow, nearest}, Pose{m.way, m.pole, m.reach}, target, c.dt);
     follow(m.hand, m.handVel, m.via ? m.viaWay * reaches[m.viaReach] : m.way * reaches[m.reach], hz, c.dt);
     follow(m.bow, m.bowVel, m.via ? m.viaPole : m.pole, hz, c.dt);
