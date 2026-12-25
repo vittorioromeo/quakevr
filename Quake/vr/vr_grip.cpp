@@ -345,7 +345,7 @@ Place tornPlace(const Prop& prop, const HandFrame& frame, const Place& taken)
     const int       k    = longAxis(prop);
     if (size[k] < 1.5f * za::max(size[(k + 1) % 3], size[(k + 2) % 3]))
     {
-        if (prop.own > 0 && static_cast<za::SizeT>(prop.own) < prop.vertices.size())
+        if (prop.own > 0)
         {
             return {surfacePlace(prop, frame, taken), taken.rot}; // (a shin with its foot: its box's middle is in the air)
         }
@@ -652,7 +652,8 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
 }
 
 // Laid in the hand by what is drawn of it (gripfit::seat); what that can't place, moved out of the hand (fitPlace).
-void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, bool torn, Place& p)
+// `how`: how well it lies (gripfit::seat's).
+void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, bool torn, Place& p, float* how = nullptr)
 {
     // (by its handle: it stays in the fist's channel, and its hull, wide round its head, says nothing of the handle)
     const bool  handle = settingsOf(h.prop.slot, h.left).mode == Mode::Handle;
@@ -665,7 +666,8 @@ void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, b
                       across,
                       turnMost,
                       p.rot,
-                      p.pos))
+                      p.pos,
+                      how))
     {
         return;
     }
@@ -675,11 +677,14 @@ void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, b
     }
 }
 
-// What is drawn of `e` into `prop` (of a jointed cut-off limb its part `part`: box3d::limbGrip), and its box.
-void surfaceOf(edict_t* e, int part, Prop& prop)
+// What is drawn of `e` into `prop` (of a jointed cut-off limb its part `part`: box3d::limbGrip), and its box. `alone`:
+// that part without the others, for the hand they give way to (they hang from it: box3d's syncGripHand; the seat worked
+// out for the piece as it lay left a gap where another part lay over the hand, then swung away).
+void surfaceOf(edict_t* e, int part, Prop& prop, bool alone)
 {
     prop.own = 0;
-    if (!held::drawnVertices(e, prop.vertices, part, &prop.own) || prop.vertices.empty())
+    if (!held::drawnVertices(e, prop.vertices, part, &prop.own, !alone || !box3d::limbHangs(NUM_FOR_EDICT(e))) ||
+        prop.vertices.empty())
     {
         prop.vertices.clear();
         prop.lo = geom::vec(e->v.mins);
@@ -716,7 +721,7 @@ glm::vec3 serverTake(edict_t*         e,
     h.frame      = handFrameOf(player, hand, left); // (each player's own: B3d)
     h.prop.brush = model && model->type == mod_brush;
     h.prop.slot  = model ? props::slotForModel(model) : -1;
-    surfaceOf(e, static_cast<int>(e->v.frame), h.prop); // (a jointed limb: the part it holds)
+    surfaceOf(e, static_cast<int>(e->v.frame), h.prop, true); // (a jointed limb: the part it holds)
     const glm::mat3 handAxes = held::axesFromAngles(handAngles, true);
     h.taken.pos              = {offset.x, -offset.y, offset.z};
     h.taken.rot              = glm::transpose(handAxes) * held::axesFromAngles(e->v.angles, h.prop.brush);
@@ -786,7 +791,36 @@ glm::vec3 serverTake(edict_t*         e,
         {
             // (turned to lie flat; a place of its settings, not at all)
             const glm::mat3 turned = h.now.rot;
-            settle(num, player, hand, h, h.kept ? za::max(vr_grip_seat_turn.value, 0.f) : 0.f, torn, h.now);
+            const float     most   = h.kept ? za::max(vr_grip_seat_turn.value, 0.f) : 0.f;
+            const Place     from   = h.now;
+            float           best   = -1e9f;
+            settle(num, player, hand, h, most, torn, h.now, &best);
+            constexpr float fair = 4.5f; // (of the 7 there is at most)
+            if (torn && best < fair)
+            {
+                // Torn off, it lies ill in the hand that way round (an enforcer's arm: the fingers in its shoulder's
+                // plate): rolled in the fist, the least that is better.
+                constexpr float rollCost = 0.015f; // a degree
+                const glm::vec3 cp       = h.frame.channelPoint;
+                for (const float roll : {45.f, -45.f, 90.f, -90.f, 135.f, -135.f, 180.f})
+                {
+                    const glm::mat3 by = glm::mat3_cast(
+                        glm::angleAxis(glm::radians(roll), glm::normalize(h.frame.channelDir)));
+                    Place p{cp + by * (from.pos - cp), by * from.rot};
+                    outOfPalm(h.prop, h.frame, p);
+                    float how = -1e9f;
+                    settle(num, player, hand, h, most, torn, p, &how);
+                    if (how - rollCost * za::fabs(roll) > best)
+                    {
+                        best  = how - rollCost * za::fabs(roll);
+                        h.now = p;
+                    }
+                    if (best >= fair)
+                    {
+                        break;
+                    }
+                }
+            }
             h.taken.rot = h.now.rot * glm::transpose(turned) * h.taken.rot;
         }
         if (h.kept)
@@ -977,7 +1011,7 @@ bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, gl
     {
         limb.slot  = h.prop.slot;
         limb.brush = h.prop.brush;
-        surfaceOf(ent, box3d::limbPartAt(ent, fistPoint(player, hand)), limb);
+        surfaceOf(ent, box3d::limbPartAt(ent, fistPoint(player, hand)), limb, false);
     }
     const Prop& prop = limb.slot >= 0 ? limb : h.prop;
     Place       p{surfacePlace(prop, frame, current), current.rot};
@@ -1018,7 +1052,7 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
     if (box3d::limbSerial(num))
     {
         edict_t* const ent = EDICT_NUM(num);
-        surfaceOf(ent, static_cast<int>(ent->v.frame), h.prop); // (the part this hand holds, not the other's)
+        surfaceOf(ent, static_cast<int>(ent->v.frame), h.prop, true); // (the part this hand holds, not the other's)
     }
     if (h.pouch || !freeGrip(h.prop))
         return false;

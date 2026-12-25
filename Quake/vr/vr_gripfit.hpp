@@ -105,7 +105,8 @@ bool fit(int                          num,
 // over the palm's skin is laid on it, from short of it or from in it; moved across the palm (at most `acrossMost` cm)
 // and turned (at most `turnMost` degrees) the least that gives the palm and the open fingers something to lie on; off
 // the palm by what a finger that can't open any further would be in it. `rot`, `pos`: where it goes. False: nothing of
-// it over the palm within reach (vr_grip_seat_reach), or the hand is not known: left as they were.
+// it over the palm within reach (vr_grip_seat_reach), or the hand is not known: left as they were. `how`: how well it
+// lies there (7 at most: the whole palm and every finger on it).
 bool seat(int                          hand,
           int                          player,
           const glm::vec3&             palmNormal,
@@ -114,7 +115,12 @@ bool seat(int                          hand,
           float                        acrossMost,
           float                        turnMost,
           glm::mat3&                   rot,
-          glm::vec3&                   pos);
+          glm::vec3&                   pos,
+          float*                       how = nullptr);
+
+// Server side: the hand `hand` of player entity `player` as points in its frame, its fingers at `curl` (0 open, 4 the
+// tightest): the palm and wrist's, then each finger's (vr_box3d_limb.cpp's hulls). False: not known.
+bool handPoints(int player, int hand, float curl, za::Vector<glm::vec3> (&out)[1 + rigFingers]);
 
 // Client side: whether the open palm's skin, as placed, lies on `shape` at `inRig` (the hand's rig space; `cm` in its
 // units): seat's work, which the hand's own fit then leaves alone.

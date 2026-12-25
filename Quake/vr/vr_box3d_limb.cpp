@@ -20,12 +20,15 @@
 #include "vr_box3d.hpp"
 #include "vr_box3d_internal.hpp"
 #include "vr_geom.hpp"
+#include "vr_grip.hpp"
+#include "vr_gripfit.hpp"
 #include "vr_held.hpp"
 #include "vr_progs.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_ragpose.hpp"
 #include "vr_ragdoll_server.hpp"
 #include "vr_ragdoll_settings.hpp"
+#include "vr_units.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "cvars/vr_cvars_misc_t.hpp"
@@ -48,7 +51,8 @@ namespace box3d::detail
 namespace
 {
 constexpr float jointGapMost = 12.f; // units: a part this far off its joint before a step: the piece was moved by the QC
-constexpr za::U64 hangMask = catWorld | catMover | catCorpse; // held or skewered: not its holder's hands, body or props
+// Held or skewered: not its holder's other hand, body or props.
+constexpr za::U64 hangMask = catWorld | catMover | catCorpse | catGripHand;
 
 [[nodiscard]] const ragdoll::Rig* rigOf(edict_t* ent)
 {
@@ -121,7 +125,7 @@ void destroyParts(Limb& l)
 void destroyLimb(Limb& l)
 {
     destroyParts(l);
-    for (b3BodyId* const b : {&l.anchor, &l.pull})
+    for (b3BodyId* const b : {&l.anchor, &l.pull, &l.fist})
     {
         if (B3_IS_NON_NULL(*b) && b3Body_IsValid(*b))
         {
@@ -445,6 +449,73 @@ void capJointed()
     }
 }
 
+// The hand that holds the piece, in the way of the parts that hang from the one held: the drawn hand (its palm and each
+// finger a hull, half closed), where the piece has it. Without it a forearm swung through the fingers and the palm.
+void syncGripHand(Limb& l, edict_t* ent, float dt)
+{
+    constexpr float     curl   = 1.5f;
+    const FieldOffsets& f      = fields();
+    const int           hand   = !l.loose && f.carry_player >= 0 ? grip::serverHand(l.num) : -1;
+    const int           player = hand >= 0 ? NUM_FOR_EDICT(PROG_TO_EDICT(fieldInt(ent, f.carry_player))) : 0;
+    const bool          alive  = B3_IS_NON_NULL(l.fist) && b3Body_IsValid(l.fist);
+    const int           whose  = hand >= 0 && player > 0 ? player * 2 + hand : -1;
+    grip::Place         held;
+    if (whose < 0 || !grip::serverPlace(l.num, held))
+    {
+        if (alive)
+        {
+            b3DestroyBody(l.fist);
+        }
+        l.fist = b3_nullBodyId;
+        return;
+    }
+    const glm::mat3        turn = glm::transpose(held.rot);
+    const LimbPose         at   = inPose(entityPose(ent), {glm::normalize(glm::quat_cast(turn)), -(turn * held.pos)});
+    const b3WorldTransform to{world->toM(at.pos), toB3(at.rot)};
+    if (alive && l.fistOf == whose && l.fistRoot == l.root && glm::distance(bodyPose(l.fist).pos, at.pos) < 16.f)
+    {
+        b3Body_SetTargetTransform(l.fist, to, dt, true);
+        return;
+    }
+    if (alive)
+    {
+        b3DestroyBody(l.fist);
+    }
+    l.fist = b3_nullBodyId;
+    za::Vector<glm::vec3> points[1 + gripfit::rigFingers];
+    if (!gripfit::handPoints(player, hand, curl, points))
+    {
+        return;
+    }
+    b3BodyDef def            = b3DefaultBodyDef();
+    def.userData             = userOf(l.num);
+    def.type                 = b3_kinematicBody;
+    def.position             = to.p;
+    def.rotation             = to.q;
+    l.fist                   = b3CreateBody(world->id, &def);
+    l.fistOf                 = whose;
+    l.fistRoot               = l.root;
+    b3ShapeDef sd            = shapeDef(l.num, catGripHand, catProp);
+    sd.enableCustomFiltering = true;
+    for (za::Vector<glm::vec3>& part : points)
+    {
+        za::Array<b3Vec3, 64> hullPoints{};
+        int                   n = 0;
+        for (const glm::vec3& p : part)
+        {
+            if (n < 64)
+            {
+                hullPoints[static_cast<za::SizeT>(n++)] = b3v(p / world->m2u);
+            }
+        }
+        if (b3HullData* const hull = n >= 4 ? b3CreateHull(hullPoints.data(), n, 32) : nullptr)
+        {
+            b3CreateHullShape(l.fist, &sd, hull);
+            b3DestroyHull(hull);
+        }
+    }
+}
+
 // The second hand's pull on the part it has hold of (limbPull), a soft joint to a body at the hand.
 void syncPull(Limb& l, float dt)
 {
@@ -484,6 +555,36 @@ void syncPull(Limb& l, float dt)
     b3Body_SetTargetTransform(l.pull, b3WorldTransform{world->toM(l.pullTo), b3Quat_identity}, dt, true);
 }
 } // namespace
+
+// A hanging part against the hand holding the piece (syncGripHand), but not where its joint is in the hand: it is in
+// the hand there whichever way it bends.
+bool limbMeetsHand(int num, b3ShapeId part, b3ShapeId hand)
+{
+    const Limb* l = limbOf(num);
+    if (!l || !l->made)
+    {
+        return false;
+    }
+    const b3BodyId body = b3Shape_GetBody(part);
+    int            p    = -1;
+    for (int b = 0; b < l->rig->numBones; b++)
+    {
+        p = b != l->root && B3_ID_EQUALS(l->body[static_cast<za::SizeT>(b)], body) ? b : p;
+    }
+    if (p < 0)
+    {
+        return false;
+    }
+    int joint = p; // (the part whose joint with its parent leads from `p` to the root)
+    for (int b = l->root; b >= 0; b = l->rig->bones[b].parent)
+    {
+        joint = l->rig->bones[b].parent == p ? b : joint;
+    }
+    const LimbPose  at    = bodyPose(body);
+    const glm::vec3 pivot = at.rot * (l->rig->bones[joint].pivot * l->scale) + at.pos;
+    const glm::vec3 near  = world->toU(b3Shape_GetClosestPoint(hand, world->toM(pivot)));
+    return glm::distance(near, pivot) > 0.01f * qvr::units::metresToUnits();
+}
 
 const Limb* limbFor(int num)
 {
@@ -655,6 +756,7 @@ void syncLimbs(float dt, double now)
             }
         }
         syncPull(l, dt);
+        syncGripHand(l, ent, dt);
         if (!l.asleep)
         {
             dampLimb(l, ent);
@@ -937,6 +1039,12 @@ bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float*
         *scale = l->scale;
     }
     return true;
+}
+
+bool limbHangs(int num)
+{
+    const Limb* l = limbOf(num);
+    return l && !l->stiff;
 }
 
 za::U32 limbSerial(int num)

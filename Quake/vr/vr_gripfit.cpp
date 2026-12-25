@@ -766,6 +766,38 @@ Laid layOn(const OpenSkin&              skin,
 
 } // namespace
 
+bool handPoints(int player, int hand, float curl, za::Vector<glm::vec3> (&out)[1 + rigFingers])
+{
+    const PlayerRig  p = player >= 1 && player <= svs.maxclients ? playerRig(player - 1, hand) : PlayerRig{};
+    const RigPoints& r = rigPointsNow();
+    if (!p.valid || r.body.empty())
+    {
+        return false;
+    }
+    handrig::Pose pose;
+    for (int f = 0; f < rigFingers; f++)
+    {
+        pose.shift[f] = p.shift[f];
+        for (float& c : pose.curl[f])
+        {
+            c = curl;
+        }
+    }
+    pose.metacarpal = glm::quat{1.f, 0.f, 0.f, 0.f};
+    handrig::Posed posed;
+    handrig::pose(pose, posed);
+    for (int g = 0; g <= rigFingers; g++)
+    {
+        out[g].clear();
+        for (const int i : g == 0 ? r.body : r.finger[g - 1])
+        {
+            const glm::vec3 at = blend(posed, handrig::rig().vertices[static_cast<za::SizeT>(i)]);
+            out[g].pushBack(glm::vec3{p.rigToHand * glm::vec4{at, 1.f}});
+        }
+    }
+    return true;
+}
+
 bool palmLaid(const grasp::Shape& shape, const glm::mat4& inRig, float cm)
 {
     if (!vr_grip_fit.value || vr_grip_seat_reach.value <= 0.f)
@@ -810,7 +842,8 @@ bool seat(int                          hand,
           float                        acrossMost,
           float                        turnMost,
           glm::mat3&                   rot,
-          glm::vec3&                   pos)
+          glm::vec3&                   pos,
+          float*                       how)
 {
     if (!vr_grip_fit.value || vr_grip_seat_reach.value <= 0.f || (hand != 0 && hand != 1) || player < 1 ||
         player > svs.maxclients || drawn.size() < 3)
@@ -924,6 +957,10 @@ bool seat(int                          hand,
         }
     }
     const bool found = best.value > -none;
+    if (how)
+    {
+        *how = best.value;
+    }
     if (found)
     {
         const glm::mat3 by   = tilted(tilt);

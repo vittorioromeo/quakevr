@@ -878,6 +878,8 @@ bool limbFlesh(edict_t* ent, glm::vec3& at);
 [[nodiscard]] glm::vec3 limbMid(edict_t* ent);
 // Its pose's serial: the same number, the same pose (0: not one).
 [[nodiscard]] za::U32 limbSerial(int num);
+// Whether its other parts hang from the one held (else it is stiff, one body bent as it lay).
+[[nodiscard]] bool limbHangs(int num);
 // Its cut end `end` (its model's space, straight) as it is now.
 [[nodiscard]] glm::vec3 limbEnd(edict_t* ent, const glm::vec3& end);
 void                    limbList_f(); // vr_limb_list
