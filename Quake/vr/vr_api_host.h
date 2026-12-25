@@ -168,6 +168,10 @@ extern "C"
     void   VR_PhysicsEntityEnd(struct edict_s* ent, int num, double world); // ... its timers into the world's time
     double VR_ThinkFrame(double frametime); // SV_RunThink: how far ahead a think is due (the world's frame, also
                                             // for an entity in the player's time)
+    // The host frame in named steps (vr_framewatch.cpp): a frame that stood still is told in the log, with the step it stood in.
+    void VR_FrameWatchBegin(int playing);     // _Host_Frame's top (playing: the map up, no load)
+    void VR_FrameWatchStep(const char* name); // the time since the last step was `name`'s
+    void VR_FrameWatchEnd(int playing);
     void VR_HostFrameEnd(void); // end of _Host_Frame, after the screen and the sound (the motion recorder's row)
     void VR_OnHostError(void);  // Host_Error, Host_EndGame, before the server's shutdown and the longjmp: the
                                 // frame-scoped state the jump leaves open put back (cvars::Override scopes, slow

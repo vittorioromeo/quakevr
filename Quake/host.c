@@ -81,6 +81,9 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "vr/vr_api_proto.h"
 #include "vr/vr_api_client.h"
 #include "vr/vr_api_content.h"
+#ifndef QVR_DEDICATED // QVR
+#include "vr/vr_api_render.h" // QVR: SCR_InPlay
+#endif
 #include "cvar_type.h"
 // QVR END
 
@@ -1078,6 +1081,11 @@ void _Host_Frame (double time)
 
 	time1 = Sys_DoubleTime ();
 	VR_TRACY_DETAIL (1, "frame: profile begin", VR_ProfileFrame ()); // QVR: ends the last frame's profile, begins this one's
+	// QVR BEGIN: the frame's steps, for a frame that stands still (vr/vr_framewatch.cpp)
+#ifndef QVR_DEDICATED
+	VR_FrameWatchBegin (SCR_InPlay () && !scr_disabled_for_loading);
+#endif
+	// QVR END
 
 	if (setjmp (host_abortserver) )
 	// QVR BEGIN: (an error may have left a seat's client frame: seat 0 current again)
@@ -1141,7 +1149,9 @@ void _Host_Frame (double time)
 #ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
+		VR_FrameWatchStep ("clock, async drain"); // QVR
 		VR_ReflexFrameBegin (); // QVR: NVIDIA Reflex's sleep and the simulation's start (vr/vr_reflex.cpp)
+		VR_FrameWatchStep ("reflex sleep"); // QVR
 
 	// get new key events
 		VR_ProfileBegin ("input"); // QVR: profile
@@ -1154,7 +1164,9 @@ void _Host_Frame (double time)
 		// QVR BEGIN: Reflex: the input sample
 		VR_ReflexMark (6); // QVR: Reflex: the input sample
 		VR_ProfileEnd (); // QVR
+		VR_FrameWatchStep ("input"); // QVR
 		VR_BeginFrame (); // QVR
+		VR_FrameWatchStep ("vr frame begin"); // QVR
 		if (shaderwait) // QVR: the queued shaders: the loading panel's frame alone until done, then this frame's time after all
 		{
 			if (VR_ShadersLoadingFrame ())
@@ -1187,6 +1199,9 @@ void _Host_Frame (double time)
 	// QVR END
 	VR_ServerStatusFrame (); // QVR: a dedicated server's status line (vr_sv_status; vr/vr_svstatus.cpp)
 
+#ifndef QVR_DEDICATED
+	VR_FrameWatchStep ("placed things, console input"); // QVR
+#endif
 // process console commands
 	VR_ProfileBegin ("commands"); // QVR: profile
 	if (host_framecount == 0) VR_StepBegin ("first frame: configs, autoexec"); // QVR: the start-up trace
@@ -1201,6 +1216,9 @@ void _Host_Frame (double time)
 	}
 	// QVR END
 
+#ifndef QVR_DEDICATED
+	VR_FrameWatchStep ("commands"); // QVR
+#endif
 	NET_Poll();
 
 	// QVR BEGIN: gather input from local seats only.
@@ -1310,6 +1328,7 @@ void _Host_Frame (double time)
 #ifndef QVR_DEDICATED
 	if (Host_HasClient ())
 	{
+		VR_FrameWatchStep ("moves, server"); // QVR
 	// fetch results from server
 		// QVR BEGIN: profile
 		VR_ProfileBegin ("client read"); // QVR: profile
@@ -1322,6 +1341,8 @@ void _Host_Frame (double time)
 		CL_SeatSet (0);
 		VR_ProfileEnd (); // QVR
 		// QVR END
+
+		VR_FrameWatchStep ("client read"); // QVR
 
 	// update video
 		if (host_speeds.value)
@@ -1338,6 +1359,7 @@ void _Host_Frame (double time)
 		VR_Rig2Restore (); // QVR: live grunts drawn on the authored rig given their own models back once drawn (vr/vr_rig2.cpp)
 		VR_ProfileEnd (); // QVR
 
+		VR_FrameWatchStep ("screen"); // QVR
 		VR_ProfileBegin ("run particles"); // QVR: profile
 		CL_RunParticles (); //johnfitz -- seperated from rendering
 		VR_ProfileEnd (); // QVR
@@ -1365,7 +1387,9 @@ void _Host_Frame (double time)
 		CDAudio_Update();
 		// QVR BEGIN: leave no screen or sound time on a dedicated host.
 		VR_ProfileEnd ();
+		VR_FrameWatchStep ("particles, sound"); // QVR
 		UpdateWindowTitle();
+		VR_FrameWatchStep ("window title"); // QVR
 	}
 	else if (host_speeds.value)
 #else
@@ -1428,6 +1452,10 @@ void _Host_Frame (double time)
 #endif
 		VR_TimeFrameEnd (sv.active, !sv.active, 0);
 	// QVR END
+#ifndef QVR_DEDICATED
+	VR_FrameWatchStep ("load timing"); // QVR
+	VR_FrameWatchEnd (SCR_InPlay () && !scr_disabled_for_loading); // QVR
+#endif
 	host_framecount++;
 	VR_TRACY_DETAIL (1, "frame: profile end", VR_ProfileFrameEnd ()); // QVR
 }

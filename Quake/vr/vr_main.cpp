@@ -49,6 +49,7 @@
 #include "vr_adguns.hpp"
 #include "vr_adweapons.hpp"
 #include "vr_slidesound.hpp"
+#include "vr_framewatch.hpp"
 #include "vr_flatswim.hpp"
 #include "vr_lancecharge.hpp"
 #include "vr_render.hpp"
@@ -2888,9 +2889,10 @@ extern "C" void VR_ClientInit()
     hitreact::registerCommands();
     headaim::registerCommands();
     dirparryviz::registerCommands();
-    temporal::registerCommands();  // vr_temporal_error (vr_temporal.cpp)
-    reflex::registerCommands();    // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
-    spacewarp::registerCommands(); // vr_spacewarp_check (vr_spacewarp.cpp)
+    temporal::registerCommands();   // vr_temporal_error (vr_temporal.cpp)
+    framewatch::registerCommands(); // vr_frame_steps (vr_framewatch.cpp)
+    reflex::registerCommands();     // vr_reflex_stats, vr_reflex_test, vr_d3dbridge_check (vr_reflex.cpp)
+    spacewarp::registerCommands();  // vr_spacewarp_check (vr_spacewarp.cpp)
     retro::registerCvars();
     weight::registerCommands();
     painknock::registerCommands();
@@ -4062,15 +4064,24 @@ extern "C" void VR_HostFrameEnd()
     qvr::mapindex::poll(); // the map index the fetch thread finished, taken here (vr_mapindex.cpp)
     qvr::slipseer::poll(); // Slipseer's entries into the index, its screenshot made a picture (vr_slipseer.cpp)
     qvr::update::poll();   // the update check's answer (vr_update.cpp)
+    qvr::framewatch::step("end: map index, update");
     qvr::discord::frame(); // Discord Rich Presence: the game's state to its thread when it changed (vr_discord.cpp)
-    qvr::obs::poll();      // OBS's recording state, and the menus' state to its thread (vr_obs.cpp)
-    qvr::takes::frame();   // the takes: OBS's answers and events, pending moves (vr_takes.cpp)
+    qvr::framewatch::step("end: discord");
+    qvr::obs::poll(); // OBS's recording state, and the menus' state to its thread (vr_obs.cpp)
+    qvr::framewatch::step("end: obs");
+    qvr::takes::frame(); // the takes: OBS's answers and events, pending moves (vr_takes.cpp)
+    qvr::framewatch::step("end: takes");
     qvr::menu::runLaunchTestFrame(); // vr_runlaunch_test's steps (vr_menu_instances.inc)
     qvr::renderdoc::poll();          // the delayed RenderDoc capture (vr_renderdoc.cpp)
-    qvr::modelwatch::frame();        // vr_model_watch: a loaded model whose file changed read again (vr_modelwatch.cpp)
-    qvr::blender::frame();           // vr_blender_link: the Blender add-on's Show in Game (vr_blender.cpp)
+    qvr::framewatch::step("end: launch test, renderdoc");
+    qvr::modelwatch::frame(); // vr_model_watch: a loaded model whose file changed read again (vr_modelwatch.cpp)
+    qvr::framewatch::step("end: model watch");
+    qvr::blender::frame(); // vr_blender_link: the Blender add-on's Show in Game (vr_blender.cpp)
+    qvr::framewatch::step("end: blender link");
     qvr::armourstudio::frame(); // armour.txt read again when it changed (vr_armour_watch); the Armour Studio's sliders and subject
+    qvr::framewatch::step("end: armour studio");
     qvr::humlook::studioFrame(); // the Texture Studio: its sliders laid into the recolours' table, its strokes (vr_humstudio.cpp)
+    qvr::framewatch::step("end: texture studio");
     qvr::humlook::testFrame();      // vr_humlook_fadetest's steps (vr_humlook.cpp)
     qvr::splitupscale::testFrame(); // vr_split_upscale_test's steps (vr_splitupscale_test.cpp)
     qvr::ambshafts::testFrame();    // vr_amb_shafts_test: its steps (vr_amb_shafts.cpp)
@@ -4088,28 +4099,41 @@ extern "C" void VR_HostFrameEnd()
     qvr::ambmoss::testFrame();                        // vr_moss_test's steps (vr_amb_moss.cpp)
     qvr::treeboughs::testFrame();                     // vr_tree_test's steps (vr_treeboughs_test.cpp)
     qvr::savefx::testFrame();                         // vr_savefx_test's steps (vr_savefx.cpp)
-    qvr::burnfx::frame();          // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
-    qvr::dynamite::endFrame();     // retire props gone from every view
-    qvr::burnfx::testFrame();      // vr_burnfx_test's steps (vr_burnfx_test.cpp)
-    qvr::mapinstall::poll();       // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
-    qvr::configsave::poll();       // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
+    qvr::framewatch::step("end: test steps");
+    qvr::burnfx::frame();      // burning grass, moss and cobwebs: sound, smoke, embers (vr_burnfx.cpp)
+    qvr::dynamite::endFrame(); // retire props gone from every view
+    qvr::burnfx::testFrame();  // vr_burnfx_test's steps (vr_burnfx_test.cpp)
+    qvr::framewatch::step("end: burning, dynamite");
+    qvr::mapinstall::poll(); // a map download or unpacking that finished, taken here (vr_mapinstall.cpp)
+    qvr::framewatch::step("end: map install");
+    qvr::configsave::poll(); // a Save Default's config write done on its job: told, tracked (vr_configsave.cpp)
+    qvr::framewatch::step("end: config save");
     qvr::proposedefaults::frame(); // vr_propose_defaults's review file, once the menu pages are built (a few frames)
-    qvr::mpdownload::poll();  // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
-    qvr::relight::poll();     // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
+    qvr::framewatch::step("end: proposed defaults");
+    qvr::mpdownload::poll(); // a server's map package: mounted or installed, then joined again (vr_mpdownload.cpp)
+    qvr::relight::poll();    // the in-game relighting's light process: its progress, its result (vr_relight.cpp)
+    qvr::framewatch::step("end: download, relight");
     qvr::ropeshadow::frame(); // vr_rope_shadow_test, _bench: their steps (vr_ropeshadow.cpp)
 #ifndef QVR_DEDICATED
     qvr::seatobs::fixture().rope.frame(); // the climbable ropes' client-side tests, once the frame is drawn (vr_climbrope.cpp)
 #endif
-    qvr::prepare::frame();      // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
+    qvr::prepare::frame(); // the installer's preparation run's steps (-prepare: vr_prepare.cpp)
+    qvr::framewatch::step("end: ropes, prepare");
     qvr::gatepictures::frame(); // vr_gate_pictures: its copy of the game's progress (vr_gatepictures.cpp)
+    qvr::framewatch::step("end: gate pictures");
     // The derived-data cache: a miss from now on is "in play" (vr_diskcache.cpp); the warm-up started, paused, resumed.
     qvr::diskcache::setInPlay(cls.state == ca_connected && cls.signon == SIGNONS && !scr_disabled_for_loading,
                               svstatus::local().mapOr(cl.mapname));
+    qvr::framewatch::step("end: disk cache");
     qvr::warmup::frame();
+    qvr::framewatch::step("end: warm-up");
     qvr::motion::hostFrameEnd();
     qvr::animrec::hostFrameEnd(); // the animation recorder's frame, its countdown, its preview's clock
+    qvr::framewatch::step("end: recorders");
     VR_AllocationFrameEnd();
+    qvr::framewatch::step("end: allocations");
     qvr::inputlag::frameEnd(); // vr_inputlag_test
+    qvr::framewatch::step("end: input lag");
 }
 
 extern "C" double VR_HostFrameTime(double time)
