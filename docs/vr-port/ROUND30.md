@@ -15,6 +15,6 @@ Open work: [BACKLOG.md](BACKLOG.md). Earlier rounds: [archive/](archive/README.m
   it. It has to touch it now (`carry2h::reaches`): 4.5 cm, the hold 1.34 units from the hand. `held::surfaceFit` found the hand's
   axes only for a point exactly at a hand; it takes the nearest hand. It still measures the fist by the old hand model's grid
   (5 cm deeper than the drawn fist's spheres along the palm): not changed, as every first pickup goes through it.
-  Run 34 without a `setpos` first: from 0 300 25 its crate half fails for want of room.
+  Run 34 without a `setpos` first: its crate half failed five checks from 0 300 25 (why: not looked into).
 - **Gibs in both hands**: the game was right, the tests' hands were wrong. A gib lies on the palm by its surface since "gripmodel"
   and is 45 cm wide; the hands were 14 cm apart, inside it. `twohand_regrip_test.sh`, `gib_2h_throw_test.sh`: as far apart as it is.
