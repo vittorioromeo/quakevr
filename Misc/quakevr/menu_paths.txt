@@ -3602,6 +3602,10 @@ vr_knockdown_ledge_backpedal_vary|2|Tunables|Ledge Shove: Variation|Advanced Set
 vr_knockdown_ledge_backpedal_carry|2|Tunables|Ledge Shove: Past the Edge|Advanced Settings > Debug > Tunables > Ledge Shove: Past the Edge
 vr_knockdown_restagger_push|2|Tunables|Shove Again: Extra Carry|Advanced Settings > Debug > Tunables > Shove Again: Extra Carry
 vr_knockdown_restagger_topple|2|Tunables|Shove Again: Topple Boost|Advanced Settings > Debug > Tunables > Shove Again: Topple Boost
+vr_ragbody_margin|2|Tunables|Staggering Body: Margin|Advanced Settings > Debug > Tunables > Staggering Body: Margin
+vr_ragbody_up|2|Tunables|Staggering Body: Solid From|Advanced Settings > Debug > Tunables > Staggering Body: Solid From
+vr_ragbody_down|2|Tunables|Staggering Body: Gone By|Advanced Settings > Debug > Tunables > Staggering Body: Gone By
+vr_ragbody_push|2|Tunables|Staggering Body: Walked Back|Advanced Settings > Debug > Tunables > Staggering Body: Walked Back
 vr_knockdown_ledge_backpedal_balance|2|Tunables|Ledge Shove: Balance|Advanced Settings > Debug > Tunables > Ledge Shove: Balance
 vr_knockdown_ledge_topple|2|Tunables|Ledge Shove: Topple Within|Advanced Settings > Debug > Tunables > Ledge Shove: Topple Within
 vr_knockdown_ledge_backpedal_reach|2|Tunables|Ledge Shove: Backpedal Within|Advanced Settings > Debug > Tunables > Ledge Shove: Backpedal Within
@@ -4057,6 +4061,9 @@ vr_agrunt_w_nailpistol|2|Tunables|Nail Pistol|Advanced Settings > Debug > Tunabl
 vr_agrunt_w_revolver|2|Tunables|Heavy Revolver|Advanced Settings > Debug > Tunables > Heavy Revolver
 vr_agrunt_strike_hips|2|Tunables|Hips in the Twist|Advanced Settings > Debug > Tunables > Hips in the Twist
 vr_agrunt_strike_head|2|Tunables|Head Steady|Advanced Settings > Debug > Tunables > Head Steady
+vr_agrunt_feet_step|2|Tunables|Foot Step|Advanced Settings > Debug > Tunables > Foot Step
+vr_agrunt_feet_far|2|Tunables|Foot Steps Within|Advanced Settings > Debug > Tunables > Foot Steps Within
+vr_agrunt_head_look_most|2|Tunables|Head on You|Advanced Settings > Debug > Tunables > Head on You
 vr_agrunt_thrust_draw_t|2|Tunables|Draw Back Time|Advanced Settings > Debug > Tunables > Draw Back Time
 vr_agrunt_thrust_drive_t|2|Tunables|Drive Time|Advanced Settings > Debug > Tunables > Drive Time
 vr_agrunt_thrust_hold_t|2|Tunables|Hold Time|Advanced Settings > Debug > Tunables > Hold Time
@@ -4141,6 +4148,7 @@ vr_agrunt_stand_ogre|2|Tunables|Stand Your Ground: Ogres|Advanced Settings > Deb
 vr_agrunt_splash_share|2|Tunables|Launchers: Own Splash Accepted|Advanced Settings > Debug > Tunables > Launchers: Own Splash Accepted
 vr_agrunt_patience|2|Tunables|Patience: You Too Near|Advanced Settings > Debug > Tunables > Patience: You Too Near
 vr_agrunt_patience_rush|2|Tunables|Patience: Rush For|Advanced Settings > Debug > Tunables > Patience: Rush For
+vr_agrunt_patience_giveup|2|Tunables|Patience: Give Up Past|Advanced Settings > Debug > Tunables > Patience: Give Up Past
 vr_agrunt_stand_rush|2|Tunables|Stand Your Ground: Rush Share|Advanced Settings > Debug > Tunables > Stand Your Ground: Rush Share
 vr_agrunt_range_walkfire|2|Tunables|Walking Fire|Advanced Settings > Debug > Tunables > Walking Fire
 vr_agrunt_friendly_care|2|Tunables|Careful of Friends|Advanced Settings > Debug > Tunables > Careful of Friends
@@ -7546,6 +7554,7 @@ vr_ao_jobs|2|Debug - Profiling and Memory|Ambient Occlusion: Occluders on Job Th
 |2|Debug - Profiling and Memory|Ambient Occlusion: Occluders' Hash|Advanced Settings > Debug > Profiling and Memory > Ambient Occlusion: Occluders' Hash
 vr_alias_jobs|2|Debug - Profiling and Memory|Models: Set-up on Job Threads|Advanced Settings > Debug > Profiling and Memory > Models: Set-up on Job Threads
 |2|Debug - Profiling and Memory|Models' Rows Hash|Advanced Settings > Debug > Profiling and Memory > Models' Rows Hash
+|2|Debug - Profiling and Memory|Armed Humanoids: Poses Made Again|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Poses Made Again
 |2|Debug - Profiling and Memory|Armed Humanoids: Arms' Solve Time|Advanced Settings > Debug > Profiling and Memory > Armed Humanoids: Arms' Solve Time
 |2|Debug - Profiling and Memory|Armed Monsters' Weapons: Drawn vs Server|Advanced Settings > Debug > Profiling and Memory > Armed Monsters' Weapons: Drawn vs Server
 |2|Debug - Profiling and Memory|Grip Fit: Last|Advanced Settings > Debug > Profiling and Memory > Grip Fit: Last
@@ -7684,6 +7693,7 @@ vr_flat_prl_scrub|2|Debug - Reports|Procedural Reload: Scrub|Advanced Settings >
 |2|Debug - Reports|Front Kick Stomp Weapon Test|Advanced Settings > Debug > Reports > Front Kick Stomp Weapon Test
 |2|Debug - Reports|Front Kick Spot Test|Advanced Settings > Debug > Reports > Front Kick Spot Test
 |2|Debug - Reports|Shove Again Test|Advanced Settings > Debug > Reports > Shove Again Test
+|2|Debug - Reports|Run Into Shoved Enemies Test|Advanced Settings > Debug > Reports > Run Into Shoved Enemies Test
 |2|Debug - Reports|Front Kick Report|Advanced Settings > Debug > Reports > Front Kick Report
 |2|Debug - Reports|Arms Pose Report|Advanced Settings > Debug > Reports > Arms Pose Report
 |2|Debug - Reports|Leg Sweep Test|Advanced Settings > Debug > Reports > Leg Sweep Test

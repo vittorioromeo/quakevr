@@ -1507,6 +1507,9 @@ za::Vector<Item> pageDebugProfiling()
         command("Models' Rows Hash", "vr_alias_rows_hash")
             .help("vr_alias_rows_hash: the first call starts hashing the animated models' instance rows; each next one "
                   "prints their hash since the last, the lists set up ahead and the parts taken (and checked)."),
+        command("Armed Humanoids: Poses Made Again", "vr_agarms_pool_check")
+            .help("vr_agarms_pool_check: for 72 frames each armed humanoid's bones as the job threads laid them are made "
+                  "again alone and compared byte for byte; prints how many differ (none should)."),
         command("Armed Humanoids: Arms' Solve Time", "vr_agarms_cost")
             .help("vr_agarms_cost: the arms' solves since the last (one armed humanoid's arms a frame): how many, us each."),
         command("Armed Monsters' Weapons: Drawn vs Server", "vr_agrunt_weapon_probe")
