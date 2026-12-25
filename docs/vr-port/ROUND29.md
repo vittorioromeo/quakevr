@@ -947,7 +947,38 @@ nothing could be struck with them.
 | B held | throws it | throws it | throws it |
 
 `flatsamehold_test.py <agent>`: 12 things, two ways of lying each, taken by both keys: the hold within 1 cm and 3 degrees, a blow
-that hurts a grunt, a throw. 2 of 24 before, 22 of 24 now, those to 0.0 cm and 0.0 degrees. `vr_hold_place` prints the held thing's place in the hand and the hand's in the
+that hurts a grunt, a throw. 2 of 24 before, 24 of 24 now. `vr_hold_place` prints the held thing's place in the hand and the hand's in the
 view; `vr_gripscan <thing> floor <seed>` lays a thing in front of you and `vr_gripscan look` turns to it.
 
-**Open**: two limbs (a grunt's and an ogre's, each lying one way) are still held 9 to 10 cm and 20 to 135 degrees off the force grab's hold. Each way gives the same hold every time, so it is no chance: the limb reaches the hand turned differently, and `gripfit` picks another of its grips. Cause not found. Loose weapons after H were not compared. The hold itself is the force grab's as it was: big gibs, an ogre's head and its limb cover much of the view with either key.
+### The second pass: big things leave the view free, and are held one way
+
+- **The two limbs held differently**: a torn limb is jointed. The catch took the part that hung nearest the fist, bent as it was, and
+  `gripfit` then chose among several grips; a little difference in how it hung gave another one. On the flat screen the hand never
+  chose where to take it, so now a limb is held by its thinnest part a hand is no longer than, straightened
+  (`box3d::limbGripStraight`), and it, a head or a gib from `vr_flat_bulk_least` (30 cm, corner to corner) up is laid in the hand by
+  its shape alone (`shapedPlace` in vr_grip.cpp): long axis along the fist, most of it on the thumb's side, thin side to the palm.
+- **The place in the view** (`vr_flatbulk.cpp`, posed by `bulkPose` beside the torch's `uprightPose`): a thing that in the guard would
+  cover the middle, or 8 % of the screen, is carried low, out to the hand's side and further off, its long axis forward and outward.
+  Worked out once a hold from its outline and the field of view: of the places and turns within the arm's reach, the nearest to
+  the wanted one (`vr_flat_bulk_fwd`, `_out`, `_down`, `_pitch`, `_yaw`) that leaves the middle free, covers at most
+  `vr_flat_bulk_share` (20 %) and keeps what is in the hand in sight. Small things stay in the guard. A blow or a throw leaves
+  from there and comes back to it.
+- **A blow burst the head in one's own hand**, both keys, before this branch too: the blow takes the thing past the resting other
+  hand, and the two hands' speed against each other counted as that hand striking it (`VR_Gib_HeldFrameHand`). On the flat
+  screen the other hand must now be the faster one.
+- **The force grab's key** took nothing when a big limb lay at one's feet (a shambler's: its middle is out of the 15 degree cone). It
+  then takes what H would.
+- **In a headset nothing changed**: each part asks for the flat screen's player.
+
+| Share of the screen (its middle), fov 90 and 110, both keys | Before | Now |
+|---|---|---|
+| Monsters' heads | 7 to 100 % (0 to 100 %) | 3 to 11 % (0 to 0 %) |
+| Gibs (without the brain's chunks) | 3 to 92 % (0 to 100 %) | 4 to 11 % (0 to 0 %) |
+| Limbs | 2 to 100 % (0 to 100 %) | 2 to 15 % (0 to 0 %) |
+
+`flatholdview_test.py <agent> [--shots folder]`: 12 heads, 7 gibs, 12 limbs with both keys; at most 25 % of the screen, at most
+0.5 % of the middle third both ways, at least 1 %, still in the hand after a blow, and H within 1 cm and 3 degrees of the force grab. It reads
+`vr_gripscan view <fov>`. 3 of 31 before, 31 of 31 now.
+
+**Open**: loose weapons after H were not compared. Working the place out takes 0.1 to 0.6 ms, once a hold, but 7 ms for a
+shambler's limb (a debug print in a normal build, not a timing run).

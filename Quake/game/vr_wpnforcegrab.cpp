@@ -958,6 +958,12 @@ void VR_Forcegrab_FlatGrab (Ent self, float xWant)
 		}
 	}
 	g_ = qc::VR_Forcegrab_FindTarget (self, xHand).ofs ();
+	// (flatgrab: a big thing at the player's feet has its middle out of the cone: what H would take there)
+	if (g_ == G->world.ofs ())
+	{
+		bi::makeforward (self->v_angle);
+		g_ = qc::VR_FlatGrab_FindTarget (self, qc::VRGetHeadPos (self), G->v_forward).ofs ();
+	}
 	// if(g == world || !VR_Forcegrab_IsEligible(g))
 	if (g_ == G->world.ofs () || !qc::VR_Forcegrab_IsEligible (Ent (g_)))
 	{

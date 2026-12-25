@@ -1177,7 +1177,8 @@ at that turn, so its grip places it as a hand closing on it there would (headset
 fist in the empty hand's guard (`vr_flat_carry_pose 2`; 1 held up in front, Debug > Tunables > Flatscreen > Held Props,
 `vr_flat_carry_*`) and V or its own mouse button strikes with it (LMB the right hand's, RMB the left's, beside a gun in the
 other hand too, as when dual wielding: his notes 2026-11-11; no ironsight on RMB then): the overhead swing
-(`vr_flat_prop_melee 1`) or the fist's punch (0); V takes the prop's hand (`vr_flat_prop_v`). A torch held in one hand is turned flame up (`vr_flat_torch_upright`). A free
+(`vr_flat_prop_melee 1`) or the fist's punch (0); V takes the prop's hand (`vr_flat_prop_v`). A head, a gib or a limb that would
+stand in the view is carried low and out to its side (`vr_flat_bulk_*`, ROUND29 "flatgrab"). A torch held in one hand is turned flame up (`vr_flat_torch_upright`). A free
 hand holding anything never takes the other hand's gun's grip: that gun is held one-handed. The prop is drawn in the hand as drawn
 (`held::followDrawnHands`): the view's sway, bob and turn's lag carry it with the hand, where before it
 was drawn at the game's hand and bobbed, lagged or led as the mouse turned. `vr_flat_fg_report` (Debug > Reports) prints each

@@ -2300,8 +2300,11 @@ void VR_Carry_Start (Ent xPlayer, float xHand, Ent xBox)
 	// VR_Head_StopFlies(xBox); // (they would buzz on where it lay)
 	qc::VR_Head_StopFlies (xBox);
 	// (limbsys: a jointed limb is held by the part at the hand, the rest hanging from it)
-	qvr::box3d::limbGrip (PROG_TO_EDICT (xBox.ofs ()),
-	                      qvr::grip::fistPoint (PROG_TO_EDICT (xPlayer.ofs ()), xHand != G->cVR_OffHand ? 1 : 0));
+	if (E (xPlayer)->vr_flatscreen != 0.0f && G->vr_carry_asheld == 0.0f)
+		qvr::box3d::limbGripStraight (PROG_TO_EDICT (xBox.ofs ()));
+	else
+		qvr::box3d::limbGrip (PROG_TO_EDICT (xBox.ofs ()),
+		                      qvr::grip::fistPoint (PROG_TO_EDICT (xPlayer.ofs ()), xHand != G->cVR_OffHand ? 1 : 0));
 	// VR_Carry_FitToHand(xPlayer, xHand, xBox);
 	qc::VR_Carry_FitToHand (xPlayer, xHand, xBox);
 	// xBox.movetype = MOVETYPE_NONE;
@@ -8502,6 +8505,9 @@ void VR_Gib_HeldFrameHand (float xHand)
 	if (QI (t4))
 	{
 		t5 = !(skewered && (speed > 15.0f));
+		// (flatgrab: flat play's blow with the held thing takes it past the resting other hand, which strikes nothing)
+		if (G->self->vr_flatscreen != 0.0f && qbi::vlen (v10) < qbi::vlen (v10 - rel))
+			t5 = 0.0f;
 	}
 	t4 = t4 && t5;
 	if (QI (t4))

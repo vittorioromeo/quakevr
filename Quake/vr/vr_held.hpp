@@ -99,6 +99,24 @@ void traceEntity(int num);
 // relative to its origin. False: no alias or brush model.
 bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi);
 
+// The same thing's outermost points (at most 26: one each way out; a brush model's box's corners), in its axes relative
+// to its origin; an alias model's in its first pose (a jointed limb's straight). False: as drawnBox.
+// `held`: those of the part of a jointed limb that is the entity, in the hand; else the same.
+bool outerPoints(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>& held);
+bool outerPoints(const qmodel_t*        model,
+                 const glm::vec3&       scale,
+                 const glm::vec3&       scaleOrigin,
+                 const glm::vec3&       offset,
+                 za::Vector<glm::vec3>& out);
+
+// The corners of the box round part `part` of a jointed limb's model at rest, drawn so. False: no such limb or part.
+bool limbPartBox(const qmodel_t*        model,
+                 const glm::vec3&       scale,
+                 const glm::vec3&       scaleOrigin,
+                 const glm::vec3&       offset,
+                 int                    part,
+                 za::Vector<glm::vec3>& out);
+
 // Client side: how much the hands, and a round and the gun, are drawn kept apart as the round `roundHand` holds (a
 // shell, a magazine: view::heldRoundRef's point) comes to the loading port of the gun in the other hand: 1 well away,
 // eased to 0 within vr_reload_collide_leniency's reach of it (MP B27: pushed apart there, the drawn round and the drawn

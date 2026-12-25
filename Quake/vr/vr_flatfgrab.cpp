@@ -35,6 +35,7 @@
 #include "vr_seat.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_flashlight.hpp"
+#include "vr_flatbulk.hpp"
 #include "vr_lighter.hpp"
 #include "vr_flathand.hpp"
 #include "vr_flatplay.hpp"
@@ -60,6 +61,9 @@
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
+#include "Zancle/Math/Tan.hpp"
+
+extern "C" cvar_t scr_fov, scr_fov_adapt; // gl_screen.c
 
 namespace qvr::flatfgrab
 {
@@ -98,8 +102,12 @@ struct Grab
 
 struct GrabState
 {
-    Grab  grab[2];
-    float carry[2]{0.f, 0.f};   // the carry pose's share, before its ease
+    Grab          grab[2];
+    float         carry[2]{0.f, 0.f};    // the carry pose's share, before its ease
+    float         bulk[2]{0.f, 0.f};     // the big thing's pose's share, before its ease
+    flatbulk::Fit fit[2];                // and where that has the hand
+    glm::vec3     fitWas[2]{};           // the thing's place in the hand the frame before
+    float         fitStill[2]{0.f, 0.f}; // and for how long it has been there: worked out once it is at rest
     float upright[2]{0.f, 0.f}; // a held torch's turn flame up, its share before its ease (vr_flat_torch_upright)
     float torchOff[2]{-1.f, -1.f}; // that torch's stick off upright as drawn, degrees, after the turn (-1: no torch; vr_flat_fg_report)
     float torchNail[2]{0.f, 0.f}; // a lit torch's turn to the other hand's nail weapon's muzzle, its share before its ease (vr_flat_torchnail)
@@ -456,6 +464,72 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
 {
     const int ent = held::heldEntity(h);
     return ent > 0 && ent < cl.num_entities && held::heldEntity(1 - h) != ent && walltorch::isStick(cl_entities[ent]);
+}
+
+// What a hand holds alone and strikes with stands in the view in the guard, it is so big: the hand low, out and away
+// from the eye (flatbulk; his notes 2026-12-25), locked to the view as a weapon's.
+[[nodiscard]] bool bulky(int h, float dt)
+{
+    glm::vec3 origin{0.f}, other{0.f};
+    glm::mat3 axes{1.f};
+    bool      both = false;
+    if (!flatplay::propInFist(h) || torchIn(h) || lighter::busy(h))
+    {
+        return false;
+    }
+    flatbulk::Fit&        fit = gs().fit[h];
+    const int             ent = held::placeInHand(h, origin, axes, both, other);
+    const hands::State&   s   = hands::current();
+    za::Vector<glm::vec3> outer, inHand;
+    if (ent == 0 || both || !s.valid)
+    {
+        return ent == 0 && fit.on && fit.ent == held::heldEntity(h);
+    }
+    const float     w = static_cast<float>(za::max(vid.width, 1)), tall = static_cast<float>(za::max(vid.height, 1));
+    const float     wide = scr_fov_adapt.value != 0.f ? za::max(1.f, w / tall * 0.75f) : 1.f;
+    const float     half = wide * za::tan(glm::radians(za::clamp(scr_fov.value, 10.f, 170.f)) * 0.5f);
+    const glm::vec2 lens{half, half * tall / w};
+    const bool      still = glm::distance(gs().fitWas[h], origin) < 0.02f;
+    gs().fitStill[h]      = still ? gs().fitStill[h] + dt : 0.f;
+    gs().fitWas[h]        = origin;
+    if (flatbulk::fits(fit, ent, origin, axes, lens) || gs().fitStill[h] < 0.05f)
+    {
+        return fit.on && fit.ent == ent;
+    }
+    fit        = flatbulk::Fit{};
+    fit.ent    = ent;
+    fit.origin = origin;
+    fit.turn   = axes;
+    fit.lens   = lens;
+    if (held::outerPoints(ent, outer, inHand))
+    {
+        // (the shoulder off the eye: looking level, whatever the look now)
+        const glm::vec3 level{0.f, s.headAngles.y, 0.f};
+        const glm::vec3 off = flatplay::shoulderOf(s, h) - s.head;
+        glm::vec3       fwd, right, up;
+        hands::angleVectors(level, fwd, right, up);
+        flatbulk::solve(fit,
+                        outer,
+                        inHand,
+                        glm::vec3{glm::dot(off, fwd), -glm::dot(off, right), glm::dot(off, up)},
+                        flatplay::armReach(),
+                        h == HAND_OFF ? -1.f : 1.f);
+    }
+    return fit.on;
+}
+
+void bulkPose(hands::State& s, int h, const glm::vec3& aim)
+{
+    const float k = geom::smooth01(gs().bulk[h]);
+    if (k <= 0.f)
+    {
+        return;
+    }
+    const flatbulk::Fit& fit = gs().fit[h];
+    glm::vec3            fwd, right, up;
+    hands::angleVectors(aim, fwd, right, up);
+    const glm::mat3 view{fwd, -right, up};
+    blendTo(s, h, s.head + flatplay::eyeNudge(aim) + view * fit.at, view * fit.axes, k);
 }
 
 // A torch held in one hand turned flame up (vr_flat_torch_upright; his note 2026-11-10: flatscreen only): the hand
@@ -950,6 +1024,10 @@ void frame(bool on)
                               held::heldEntity(h == HAND_MAIN ? HAND_OFF : HAND_MAIN) != ent && !flatprocreload::busy(h);
         const float ease = static_cast<float>(dt) / za::max(0.02f, vr_flat_carry_time.value);
         gs().carry[h]    = za::clamp(gs().carry[h] + (carrying ? ease : -ease), 0.f, 1.f);
+        // A big thing out of the view, as long as the hand does nothing: its blows go from there, and back to it.
+        const bool bulk = bulky(h, static_cast<float>(dt)) && !flatplay::punching(h) && !flatplay::shoving(h) &&
+                          g.phase != Phase::Turn && g.phase != Phase::Pull;
+        gs().bulk[h]    = za::clamp(gs().bulk[h] + (bulk ? ease : -ease), 0.f, 1.f);
         // A torch held in one hand turned flame up (vr_flat_torch_upright), not while it strikes or reaches.
         const bool upright = vr_flat_torch_upright.value != 0.f && torchIn(h) && !flatplay::punching(h) &&
                              !flatplay::shoving(h) && g.phase != Phase::Turn && g.phase != Phase::Pull;
@@ -983,6 +1061,7 @@ void apply(hands::State& s, const glm::vec3& aim)
     {
         carryPose(s, h, aim);
         grabPose(s, h, aim);
+        bulkPose(s, h, aim);
         uprightPose(s, h);
         torchNailPose(s, h);
     }

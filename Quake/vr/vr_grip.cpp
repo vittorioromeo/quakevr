@@ -23,6 +23,7 @@
 #include "cvars/vr_cvars_misc_g.hpp"
 #include "cvars/vr_cvars_reload.hpp"
 #include "tunables/vr_tunables_reload.hpp"
+#include "tunables/vr_tunables_flat.hpp"
 #include "tunables/vr_tunables_misc_g.hpp"
 #include "tunables/vr_tunables_misc_h.hpp"
 #include "vr_gripfit.hpp"
@@ -666,6 +667,102 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
     return freeGrip(prop) || (prop.own > 0 && settingsOf(prop.slot, false).mode != Mode::Fixed);
 }
 
+// How a flat-screen player holds a gib, a head or a limb too big to lie in the palm: one way for its shape, however it
+// lay (flatgrab): its long axis along the grip channel, the most of it on the thumb's side, its thin side to the palm;
+// the fist at the part held, of a single piece at the thinner end (a round one: at its middle).
+Place shapedPlace(const Prop& prop, const HandFrame& frame)
+{
+    const auto shapeOf = [](za::Span<const glm::vec3> of, glm::vec3& mean) // the way it is longest (its variance's)
+    {
+        mean = glm::vec3{0.f};
+        for (const glm::vec3& v : of)
+        {
+            mean += v / static_cast<float>(of.size());
+        }
+        glm::mat3 m{0.f};
+        for (const glm::vec3& v : of)
+        {
+            m += glm::outerProduct(v - mean, v - mean);
+        }
+        return m;
+    };
+    const auto longest = [](const glm::mat3& m)
+    {
+        const int k = m[0][0] >= m[1][1] && m[0][0] >= m[2][2] ? 0 : m[1][1] >= m[2][2] ? 1 : 2;
+        glm::vec3 a = m[k];
+        for (int i = 0; i < 64; i++)
+        {
+            const glm::vec3 next = m * a;
+            const float     size = glm::length(next);
+            if (size < 1e-9f)
+            {
+                break;
+            }
+            a = next / size;
+        }
+        return glm::normalize(a);
+    };
+    const za::Span<const glm::vec3> all{prop.vertices.data(), prop.vertices.size()};
+    glm::vec3                       mean;
+    const glm::mat3                 m    = shapeOf(all, mean);
+    glm::vec3                       a    = longest(m);
+    const glm::mat3                 rest = m - glm::outerProduct(a, a) * glm::dot(a, m * a);
+    const glm::vec3                 seed = longest(rest);
+    const glm::vec3                 b    = glm::normalize(seed - a * glm::dot(seed, a));
+    float                           lo = 1e9f, hi = -1e9f, wideLo = 1e9f, wideHi = -1e9f;
+    for (const glm::vec3& v : all)
+    {
+        lo     = za::min(lo, glm::dot(v - mean, a));
+        hi     = za::max(hi, glm::dot(v - mean, a));
+        wideLo = za::min(wideLo, glm::dot(v - mean, b));
+        wideHi = za::max(wideHi, glm::dot(v - mean, b));
+    }
+    const float len = hi - lo;
+    float       at  = (lo + hi) * 0.5f;
+    if (prop.own > 0)
+    {
+        glm::vec3 own;
+        (void)shapeOf(heldVertices(prop), own);
+        at = za::clamp(glm::dot(own - mean, a), lo + 0.15f * len, hi - 0.15f * len);
+    }
+    else if (len > 1.5f * (wideHi - wideLo))
+    {
+        float across[2]{0.f, 0.f};
+        for (const glm::vec3& v : all)
+        {
+            const float     t   = glm::dot(v - mean, a);
+            const glm::vec3 off = v - mean - a * t;
+            if (t < lo + 0.35f * len || t > hi - 0.35f * len)
+            {
+                float& most = across[t > hi - 0.35f * len ? 1 : 0];
+                most        = za::max(most, glm::length(off));
+            }
+        }
+        at = across[0] <= across[1] ? lo + 0.25f * len : hi - 0.25f * len;
+    }
+    // The middle of what is drawn there.
+    glm::vec3 sideLo{1e9f}, sideHi{-1e9f};
+    for (const glm::vec3& v : heldVertices(prop))
+    {
+        if (za::fabs(glm::dot(v - mean, a) - at) < 0.2f * len)
+        {
+            sideLo = glm::min(sideLo, v);
+            sideHi = glm::max(sideHi, v);
+        }
+    }
+    const glm::vec3 centre = sideLo.x <= sideHi.x ? (sideLo + sideHi) * 0.5f : mean;
+    const glm::vec3 held   = centre + a * (at - glm::dot(centre - mean, a));
+    if (at > (lo + hi) * 0.5f)
+    {
+        a = -a;
+    }
+    const glm::vec3 cd   = glm::normalize(frame.channelDir);
+    const glm::vec3 n    = glm::normalize(frame.palmNormal - cd * glm::dot(frame.palmNormal, cd));
+    const glm::vec3 thin = glm::cross(a, b);
+    const glm::mat3 r = glm::mat3{cd, n, glm::cross(cd, n)} * glm::transpose(glm::mat3{a, thin, glm::cross(a, thin)});
+    return {frame.channelPoint - r * held, orthonormal(r)};
+}
+
 // Laid in the hand by what is drawn of it (gripfit::seat); what that can't place, moved out of the hand (fitPlace).
 // `how`: how well it lies (gripfit::seat's).
 void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, bool torn, Place& p, float* how = nullptr)
@@ -761,6 +858,19 @@ glm::vec3 serverTake(edict_t*         e,
             outOfPalm(h.prop, h.frame, h.taken);
         }
     }
+    // (flatgrab: flat play's hand never chose how it has it)
+    const float shapedLeast = 0.01f * za::max(0.f, vr_flat_bulk_least.value) * units::metresToUnits();
+    const bool  shaped = flat && !torn && !byHandle && !h.prop.vertices.empty() &&
+                         progs::fieldFloatOr(e, progs::fields().vr_gib, 0.f) != 0.f &&
+                         settingsOf(h.prop.slot, left).mode == Mode::WhereTaken && vr_grip_seat_reach.value > 0.f &&
+                         (h.prop.own > 0 || glm::distance(h.prop.lo, h.prop.hi) > shapedLeast);
+    if (shaped)
+    {
+        h.taken = shapedPlace(h.prop, h.frame);
+        outOfPalm(h.prop, h.frame, h.taken);
+        h.kept     = true;
+        h.keptMode = Mode::WhereTaken;
+    }
     // (a big thing too: held by the part the hand is at, not by where its box lets the fist)
     const bool big = vr_grip_seat_reach.value > 0.f && settingsOf(h.prop.slot, left).mode == Mode::WhereTaken &&
                      !torn && props::value(h.prop.slot, props::Key::FingerManual) < 0.5f;
@@ -806,9 +916,9 @@ glm::vec3 serverTake(edict_t*         e,
             const float     most   = h.kept ? za::max(vr_grip_seat_turn.value, 0.f) : 0.f;
             const Place     from   = h.now;
             float           best   = -1e9f;
-            settle(num, player, hand, h, most, torn, h.now, &best);
+            settle(num, player, hand, h, most, torn || shaped, h.now, &best);
             constexpr float fair = 4.5f; // (of the 7 there is at most)
-            if ((torn || h.prop.own > 0) && best < fair)
+            if ((torn || shaped || h.prop.own > 0) && best < fair)
             {
                 // A limb, it lies ill in the hand that way round (an enforcer's arm: the fingers in its shoulder's
                 // plate): rolled in the fist, the least that is better.
@@ -821,7 +931,7 @@ glm::vec3 serverTake(edict_t*         e,
                     Place p{cp + by * (from.pos - cp), by * from.rot};
                     outOfPalm(h.prop, h.frame, p);
                     float how = -1e9f;
-                    settle(num, player, hand, h, most, torn, p, &how);
+                    settle(num, player, hand, h, most, torn || shaped, p, &how);
                     if (how - rollCost * za::fabs(roll) > best)
                     {
                         best  = how - rollCost * za::fabs(roll);

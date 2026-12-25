@@ -36,10 +36,12 @@
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
+#include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
+#include "Zancle/Math/Tan.hpp"
 #include "Zancle/String/String.hpp"
 
 using namespace qvr;
@@ -233,17 +235,96 @@ void lookAt(edict_t* player, edict_t* e)
     player->v.fixangle = 1;
 }
 
+// How much of a 16:9 screen the thing covers, seen from the player's eye along his view at the `fov` set (fov_adapt's
+// widening), and of the screen's middle third both ways, in percent: its drawn triangles on a grid (the hand not counted).
+void viewShare(edict_t* player, edict_t* e, float fov)
+{
+    constexpr int         wide = 192, high = 108;
+    constexpr float       nearest = 1.f; // units before the eye
+    za::Vector<glm::vec3> tris;
+    if (!held::drawnVertices(e, tris))
+    {
+        return;
+    }
+    const float               tanX = za::tan(glm::radians(fov) * 0.5f) * (16.f / 9.f) * 0.75f, tanY = tanX * 9.f / 16.f;
+    const glm::mat3           view = glm::transpose(held::axesFromAngles(player->v.v_angle, true));
+    const glm::mat3           axes = view * held::axesFromAngles(e->v.angles, false);
+    const glm::vec3           at   = view * (geom::vec(e->v.origin) - progs::fieldVec(player, progs::fields().headpos));
+    za::Vector<unsigned char> grid(wide * high, 0);
+    const auto                fill = [&](const glm::vec2& a, const glm::vec2& b, const glm::vec2& c)
+    {
+        const auto side = [](const glm::vec2& p, const glm::vec2& q, const glm::vec2& r)
+        { return (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); };
+        const int x0 = static_cast<int>(za::clamp(glm::min(a.x, glm::min(b.x, c.x)), 0.f, static_cast<float>(wide)));
+        const int x1 = static_cast<int>(za::clamp(glm::max(a.x, glm::max(b.x, c.x)), -1.f, wide - 1.f));
+        const int y0 = static_cast<int>(za::clamp(glm::min(a.y, glm::min(b.y, c.y)), 0.f, static_cast<float>(high)));
+        const int y1 = static_cast<int>(za::clamp(glm::max(a.y, glm::max(b.y, c.y)), -1.f, high - 1.f));
+        for (int y = y0; y <= y1; y++)
+        {
+            for (int x = x0; x <= x1; x++)
+            {
+                const glm::vec2 p{static_cast<float>(x) + 0.5f, static_cast<float>(y) + 0.5f};
+                const float     u = side(a, b, p), v = side(b, c, p), w = side(c, a, p);
+                if ((u >= 0.f && v >= 0.f && w >= 0.f) || (u <= 0.f && v <= 0.f && w <= 0.f))
+                {
+                    grid[static_cast<za::SizeT>(y * wide + x)] = 1;
+                }
+            }
+        }
+    };
+    for (za::SizeT i = 0; i + 2 < tris.size(); i += 3)
+    {
+        // (cut at the nearest plane: up to four corners)
+        glm::vec2 corner[4];
+        int       n = 0;
+        for (za::SizeT j = 0; j < 3; j++)
+        {
+            const glm::vec3 a = at + axes * tris[i + j], b = at + axes * tris[i + (j + 1) % 3];
+            const auto      put = [&](const glm::vec3& p)
+            { corner[n++] = {(0.5f - p.y / (p.x * tanX) * 0.5f) * wide, (0.5f - p.z / (p.x * tanY) * 0.5f) * high}; };
+            if (a.x >= nearest)
+            {
+                put(a);
+            }
+            if ((a.x >= nearest) != (b.x >= nearest))
+            {
+                put(a + (b - a) * ((nearest - a.x) / (b.x - a.x)));
+            }
+        }
+        for (int k = 2; k < n; k++)
+        {
+            fill(corner[0], corner[k - 1], corner[k]);
+        }
+    }
+    int all = 0, middle = 0;
+    for (int y = 0; y < high; y++)
+    {
+        for (int x = 0; x < wide; x++)
+        {
+            const int on = grid[static_cast<za::SizeT>(y * wide + x)];
+            all += on;
+            middle += x >= wide / 3 && x < wide * 2 / 3 && y >= high / 3 && y < high * 2 / 3 ? on : 0;
+        }
+    }
+    Con_Printf("gripscan view: %s fov %.0f covers %.1f of the screen, %.1f of its middle\n",
+               PR_GetString(e->v.model),
+               fov,
+               100.f * static_cast<float>(all) / (wide * high),
+               900.f * static_cast<float>(middle) / (wide * high));
+}
+
 } // namespace
 
 // vr_gripscan <thing> main|off <seed>: the thing (make's; the one made before while it lasts) at that hand. With nine
 // numbers after it, not at random: its origin, its x and its z axis in the hand's frame (forward, left, up); that hand,
 // its grip pressed before, takes it at once.
 // vr_gripscan <thing> floor <seed> [units ahead]: laid on the floor in front of you instead (flatsamehold_test.py).
-// vr_gripscan look: the flat view turned to it.
+// vr_gripscan look: the flat view turned to it. vr_gripscan view <fov>: how much of the screen it covers (flatholdview_test.py).
 void qvr::grip::scanPlace_f()
 {
     const bool look = Cmd_Argc() == 2 && !ZA_STRCMP(Cmd_Argv(1), "look");
-    if (!sv.active || (Cmd_Argc() < 4 && !look))
+    const bool view = Cmd_Argc() == 3 && !ZA_STRCMP(Cmd_Argv(1), "view");
+    if (!sv.active || (Cmd_Argc() < 4 && !look && !view))
     {
         Con_Printf(
             "usage: vr_gripscan <classname | gib:model | debris:model | limb:monster model> main|off <seed> [its place, x axis, z axis in the hand]\n");
@@ -257,11 +338,11 @@ void qvr::grip::scanPlace_f()
     }
     GripScan& s = gripScan.get();
     edict_t*  e = s.num > 0 && s.num < qcvm->num_edicts ? EDICT_NUM(s.num) : nullptr;
-    if (look)
+    if (look || view)
     {
         if (e && !e->free)
         {
-            lookAt(player, e);
+            look ? lookAt(player, e) : viewShare(player, e, Q_atof(Cmd_Argv(2)));
         }
         return;
     }
