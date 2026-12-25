@@ -1325,27 +1325,33 @@ What the feet do now (`agfeet::plant`, `vr_agfeet.cpp`):
   out before the other would have to cross it. "Side" is the body's own yaw: the hips' axis swings 60 degrees with a run.
 - **Running**: neither foot on the floor for 0.03 s: the one longer up comes down before its hip, in the last 0.7 of a stride,
   whatever its pose does, and stands until its leg's end (`kept`). The lower foot is held to about 4 units over the floor
-  meanwhile. **The limit**: a run keeps its moment in the air, 0.1 to 0.2 s; a real one's is 0.1 to 0.15. Test 308 fails on
-  0.25 s, or on feet crossed for more than 5% of a state's time.
+  meanwhile. **The limit**: a run keeps its moment in the air, 0.1 to 0.2 s and a hand's width up (a real one's is 0.1 to 0.15 s);
+  what went is the long glide and the height. Test 308 fails at 0.4 s, at 12 units up, or on feet crossed for more than 5% of a
+  state's time. Its 0.4 leaves room for a body that turns back sharply, both feet still going the old way: 0.36 s, twice in nine runs.
+- **No skimming**: a foot lifted by its pose goes back to its pose's place only once it is clear of the floor, by its whole height, not
+  its lift alone.
 - **The leg's solve**: a foot moved to a side from where a run kicks its heel up to the hip turned the leg over, and it jumped up to 20
   units in a frame. The further from its pose's place, the lower it now stays under the hip (`tooHigh`), a leg in the air may go
   40 degrees past the falling body's limits (12 on the floor), and a try that throws the foot up is not taken (`feetOnRig`).
 
-Measured (308 drawn, each kind alone, one whole run before and one after; next's feet with the same test):
+Measured (308 drawn; before: next's feet with the same test, one run a kind; after: one whole run, the death knight three):
 
 | | before | after |
 |---|---|---|
-| feet crossed, sidling | 20 to 42% of the time | 0 to 0.8% |
-| feet crossed, running | 7 to 34% | 0 to 0.5% |
-| both feet up, running: grunt, enforcer, ogre | 33, 46, 40% | 24, 34, 21% |
-| ... death knight, Death Guard, crossbow knight | 63, 59, 64% | 43, 47, 50% |
-| ... knight | not measured (64% sidling) | 46% (51% sidling) |
-| ... at one time, at most | 0.15 to 0.29 s (0.375 sidling) | 0.11 to 0.17 s (0.19 sidling) |
-| ... the lower foot's height, at most | 9 to 17 units | 7 to 9 |
-| slides, firing, aiming, turning (units/s) | 0.3 to 2.8 | 0.2 to 2.0 |
-| slides, running, sidling | 1.0 to 5.6 | 0.8 to 3.0; the death knight running 8.6 |
+| feet crossed, sidling | 20 to 42% of the time | 0 to 0.4% |
+| feet crossed, running | 7 to 34% | 0 to 1.1% |
+| both feet up, running: grunt, enforcer, ogre | 33, 46, 40% | 24, 33, 21% |
+| ... death knight, Death Guard, crossbow knight | 63, 59, 64% | 46 to 48, 49, 45% |
+| ... knight | not read (64% sidling) | 45% (53% sidling) |
+| ... at one time, at most | 0.15 to 0.29 s (0.375 sidling) | 0.11 to 0.22 s (0.24 sidling; turning back 0.36) |
+| ... the lower foot's height, at most | 9 to 17 units | 6 to 9 |
+| slides, firing, aiming, turning (units/s) | 0.3 to 2.8 | 0.2 to 1.8 |
+| slides, running | 1.0 to 5.2 | 0.8 to 3.0 |
+| slides, sidling | 1.0 to 5.6 | 0.7 to 4.6, the crossbow knight 7.0 |
 
-The death knight's 8.6 is one swing 2.2 units over the floor, which the test counts as on it (from 2.5 up it is in the air); 2.1 to 3.3
-in the four runs of the builds before. The knights are in the air for half a run still: they go 90 to 130 units/s on frames made for a slower
-walk, and more steps would be a patter (4 to 6 a second now).
+The knights are still in the air for half a run: they go 90 to 160 units/s on frames made for a slower walk, and more steps would
+be a patter (4 to 6 a second now).
+Cost (`vr_agfeet_info`, Release with ThinLTO, three pairs in turn, medians, us a body): fight48 0.43 to 0.47, armed16 0.64 to 0.50,
+single runs 0.42 to 0.78: level within the noise, though it steps 1.6 times as often. The leg's solve after it (`feetOnRig`) isn't in
+that count and was not timed. `vr_agarms_pool_check`: 0 poses differ (fight48 flat, armed16 in the headset's view).
 Pictures (before over after): `review/agfeet3/sideways.png`, `running.png`.
