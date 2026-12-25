@@ -189,6 +189,7 @@ Flat-screen or VR: Let the ogre drill you: in your body its drill sounds like th
 Flat-screen or VR: Pour lava at one spot, let go, then pour at another: only the new spot has a stream, and the first one doesn't come back. {tags:flatscreen,vr,tools} {test:toolgun_lava}
 Flat-screen or VR: Pour lava with the Toolgun high on a wall: the falling stream throws glowing blobs and embers. {tags:flatscreen,vr,graphics,tools} {test:toolgun_lava}
 Flat-screen: Run off the ledge onto the rope, swing with forward and back, then jump at the next rope: you catch it as you reach it, without flying past. {tags:flatscreen,physics,body} {test:flat_rope_row}
+Flat-screen or VR: Punch the brick wall, the metal wall and the wooden crates with your empty hand, then hit them with the shotgun: each blow is one short dull hit with a tap of what you struck, with no slap and no ricochet. {tags:flatscreen,vr,weapons,audio} {test:punch_walls}
 
 [11. Hub, menus, arena and recording]
 
