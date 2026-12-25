@@ -807,7 +807,6 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
     constexpr float heelMost = 4.f; // units
     constexpr int   tries    = 5;
     constexpr float near     = 0.05f; // units off that will do
-    constexpr float farOff   = 3.f; // ... and, in the air, that no other try will do for: each would throw it elsewhere
     // (degrees past a joint's limits; a foot in the air further: held by them it jumps about)
     const glm::vec2 slack = 12.f + 28.f * to.up;
     for (int n = 0; n < tries; n++)
@@ -840,7 +839,7 @@ static void feetOnRig(const Rig& a, const ragdoll::Rig& rig, const entity_t* e, 
                 best[s][1] = F[k.side[s].shin];
                 best[s][2] = foot;
             }
-            if (const float far = glm::length(off); far > near && (far < farOff || to.up[s] <= 0.f))
+            if (glm::length(off) > near)
             {
                 feet.ankle[s] += off;
                 feet.toe[s] += off;
