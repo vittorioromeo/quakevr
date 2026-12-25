@@ -94,6 +94,7 @@ struct Watch
     glm::vec3 placedBody{0.f};
     bool      placed{false};
     double blocked{-1e9}; // when it was last stopped by the level (clear): the hands pushing it in may go wallSlack further
+    bool byBody{false}; // ... or by the player's own body, this frame (bodyPlace)
 };
 // Grip and detachment history always have the same lifetime. Find both with one lookup.
 struct ActiveHold
@@ -622,7 +623,11 @@ glm::vec3 bodyPlace(edict_t* ent, edict_t* player, const glm::vec3& target)
     const glm::quat rot = fromAngles(ent->v.angles, brushModel(ent));
     Frame           to{target, rot};
     const Frame     from{geom::vec(ent->v.origin), rot};
-    bodyClear(ent, player, from, to);
+    const bool      byBody = bodyClear(ent, player, from, to);
+    if (const auto it = holds.find(NUM_FOR_EDICT(ent)); it != holds.end())
+    {
+        it->second.watch.byBody = byBody;
+    }
     return to.pos;
 }
 
@@ -1079,9 +1084,9 @@ int detached(edict_t* ent, edict_t* player)
     const bool      brush = brushModel(ent);
     const glm::vec3 body{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     Watch&          w = it->second.watch;
-    // Stopped by the level a moment ago (clear): the hands pushing it into a wall pass into it and the wall, as far
-    // again as wallSlack, before they let go.
-    const float limit = qcvm->time - w.blocked < wallTime ? most + wallSlack * m2u : most;
+    // Stopped by the level (clear) or the player's body a moment ago: the hands pushing it into a wall pass into it and
+    // the wall, as far again as wallSlack, before they let go.
+    const float limit = w.byBody || qcvm->time - w.blocked < wallTime ? most + wallSlack * m2u : most;
     // (Moved with the body since it was placed: see Watch.)
     const glm::vec3 carried = w.placed ? body - w.placedBody : glm::vec3{0.f};
     const Frame     object{geom::vec(ent->v.origin) + carried, fromAngles(ent->v.angles, brush)};

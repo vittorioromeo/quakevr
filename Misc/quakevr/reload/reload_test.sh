@@ -492,10 +492,13 @@ check $(echo "$log" | grep -q "^test: progs/h_guard.mdl in the main hand" && ech
 # middle 3 off it, past Hit Reach 2; its shape 1.8 off; at 4 off it is 2.1 now, out of reach, 2026-10-23) knocks it out; the fist stopping as far off doesn't; the head
 # stopping 6 off (its shape 3.5 off, its box 1.2: the box's near miss) doesn't (vr_reload_test 25 prints both).
 MHIT() { echo "vr_mock_hand_to main mag 0 30;wait5;vr_mock_hand_to main mag 0 30;wait10;vr_mock_hand_to main mag 0 $1;wait10"; }
-log=$(tb_run_sh -Script "$MPRE;$PROP;$(MHIT 3.5);$REP;toggleconsole;quit" -Filter "^reload: (a mag|off hand)|^test:" 2>&1)
+# (The heads lie on the palm by their drawn surface since 2026-12-25, up to 1.7 units further from the magazine: an ogre's, larger,
+# for the hit, and the grunt's stops at 4.3 for the near miss, its shape 3.6 off, its box 1.6.)
+OGRE="$GRIP;vr_test_held_hand 1;vr_test_held_pick 5;impulse 252;wait5"
+log=$(tb_run_sh -Script "$MPRE;$OGRE;$(MHIT 3.5);$REP;toggleconsole;quit" -Filter "^reload: (a mag|off hand)|^test:" 2>&1)
 log2=$(tb_run_sh -Script "$MPRE;$GRIP;$(MHIT 3.5);$REP;toggleconsole;quit" -Filter "^reload: (a mag|off hand)" 2>&1)
-log3=$(tb_run_sh -Script "$MPRE;$PROP;$(MHIT 6);vr_reload_test 25;impulse 125;wait3;toggleconsole;quit" -Filter "^reload: (a mag|off hand|the held)" 2>&1)
-check $(echo "$log" | grep -q "^test: progs/h_guard.mdl in the main hand" && echo "$log" | grep -q "knocked out by a hit" && echo "$log" | grep "^reload: off hand" | tail -1 | grep -q "clip 0 mag 0" && ! echo "$log2" | grep -q "knocked out by a hit" && echo "$log2" | grep "^reload: off hand" | tail -1 | grep -q "clip 24 mag 1" && echo 1 || echo 0) "a prop held in the other hand knocks the nailgun's magazine out by its surface; the fist as far off doesn't ($(echo "$log" | grep -o "knocked out by a hit[^)]*" | head -1))"
+log3=$(tb_run_sh -Script "$MPRE;$PROP;$(MHIT 4.3);vr_reload_test 25;impulse 125;wait3;toggleconsole;quit" -Filter "^reload: (a mag|off hand|the held)" 2>&1)
+check $(echo "$log" | grep -q "^test: progs/h_ogre.mdl in the main hand" && echo "$log" | grep -q "knocked out by a hit" && echo "$log" | grep "^reload: off hand" | tail -1 | grep -q "clip 0 mag 0" && ! echo "$log2" | grep -q "knocked out by a hit" && echo "$log2" | grep "^reload: off hand" | tail -1 | grep -q "clip 24 mag 1" && echo 1 || echo 0) "a prop held in the other hand knocks the nailgun's magazine out by its surface; the fist as far off doesn't ($(echo "$log" | grep -o "knocked out by a hit[^)]*" | head -1))"
 check $(echo "$log3" | grep "the held" | awk '{print ($9 + 0 > 2 && $11 + 0 <= 2) ? 1 : 0}' | grep -q 1 && ! echo "$log3" | grep -q "knocked out by a hit" && echo "$log3" | grep "^reload: off hand" | tail -1 | grep -q "clip 24 mag 1" && echo 1 || echo 0) "its box within Hit Reach but its shape not (a near miss): the magazine stays in ($(echo "$log3" | grep -o "from the magazine: shape [0-9.]* box [0-9.]*"))"
 # Spent lava nail magazines smoke as the spent cells do (00-00-42): the super nailgun and the nailgun on lava nails, fired
 # dry (vr_reload_test 16), their magazine out: smoking for Spent Cell Smoke (2 s here); a plain nail magazine emptied
