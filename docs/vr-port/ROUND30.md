@@ -46,3 +46,38 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
 - **Cost**: 0.1 to 0.5 us in the open (as before), 1.5 to 2.4 us on a wall (before: up to 0.6). So a voice keeps its place until it moves, and
   is looked at again ten times a second. Not covered: a rotated door, and the mix thread's stand-in guess, which knows the world alone.
 - Tests: `vr_snd_test walls` (new: 6 kinds of senders against 8 units off, thin walls, the time), `kick_sound_test.py --only fist|gun`.
+## vrlayers: a VR start that an add-on's OpenXR layer stops is tried again without the layers (agent/vrlayers, 2026-12-25)
+- **For the player**: when a runtime was loaded and VR then fails (`xrGetSystem`, the session, the swapchains, a crash caught in
+  one) with implicit API layers on, the game starts the same runtime once more with them off, for that start only. If it works:
+  "VR started without the add-on layers ...: one of them stopped it", in the console, `qvr_openxr.txt` and as a message in the game
+  (on the wrist gadget by default, like every message). If not, the first try's reason is the one shown.
+- **Why**: a beta 15 player's VDXR gave -6 (XR_ERROR_INITIALIZATION_FAILED) at `xrCreateSession`, not as administrator. A layer is
+  suspected, not confirmed: their log of a start with this build will show whether it is.
+- **Not tried again**: no headset found, no GL context of the game's own, `xrCreateInstance` failing, no layer that can be turned off.
+  Once for each runtime: with Auto, the next runtime starts with its layers on again.
+- **Limits**: a layer whose manifest has no `disable_environment` stays on; the log names it. Windows only (the layers are read from
+  its registry). `xrCreateInstance`'s own second try drops only the debug messenger and the validation layer, never implicit layers.
+- `vr_xr_api_layers 0` and the known-bad skip did nothing with an `XR_RUNTIME_JSON` set outside the game: they do now.
+- `vr_backend_openxr.cpp` (start), `vr_xr_runtime.cpp` (use, layersOn); the test: `xr_runtime_test.sh` part 12.
+
+## flatfix: a second shove throws a staggering enemy farther; rope to rope catches at once (agent/flatfix, 2026-12-25)
+
+- **Shoved again as it staggers**, an enemy goes 1.4 times as far as with one shove (was 1.13) before it falls. The step it was in was sized
+  for the first shove's slowing end: its hips ran out over the planted foot and it sagged. `restagger` now sizes that step anew
+  (`Stagger::stepAnew`), and the next ones are quicker until the feet have caught up. A single shove is as before. Also in VR.
+  `vr_ragactive.cpp/.hpp`; `vr_flat_restagger_test shots` takes pictures of it.
+- **Flat screen, rope to rope**: jumping off a swinging rope, you catch the next one you fly into (0.14 s; was 0.79 s and the rope after it).
+  The wait of 0.4 s before a new grab holds only for the rope you left. You hang half a unit farther off a rope (`flatRopeGap` 10.5), so that
+  no elbow folds past 150 degrees. `vr_climb.cpp`; new scene `flat_rope_row`.
+- **Tests that were outdated, the game right**: `flatpose_test.sh` (the eyes and the crouch are at the body's own height since deskcam; the look at
+  the near knight went over its head; the visor's moving lines counted as a cut gun; dying knights stood in the next shot's way) and test 9 of
+  `flatfg2h_test.sh` (the brick fell before the grab).
+## mpbit: the Quest's medium precision is a setting again, and on (agent/mpbit, 2026-12-25)
+
+Nothing changes to the eye or in speed: the Quest had been drawing colours and light at medium precision since 2026-11-23, by
+mistake. "Medium Precision Colours" (`vr_gl_mediump`, off by default) and "No Fullbright Read" (`vr_gl_alias_nofb`, on) had
+the same bit, so the first did nothing. Each has its own now, and two settings on one bit no longer compile.
+Turning it off was the plan; measured on the headset, it is what makes a gib fight 0.2 to 0.6 ms a frame faster, with no
+difference at e1m1's start or in the hub and none to see in the pictures. So it stays, now as the default.
+Files: `vr_glsafe.cpp`, `vr_api_fs.h`, `iw/gl_shaders_async.c`, `iw/gl_shaders_strings.c`, `vr_tunables.inc`. Numbers:
+QUEST_OPTIMISATIONS.md "Medium precision".

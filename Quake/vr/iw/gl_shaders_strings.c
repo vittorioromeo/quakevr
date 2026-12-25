@@ -11,11 +11,11 @@ static int GL_ShaderStrings (GLenum type, const char *source, const char *extrad
 		"#define BINDLESS %d\n"
 		"#define REVERSED_Z %d\n"
 		"#define QVR_SHADER_AB %d\n" // QVR: tests (vr_shader_reload)
-		"#define QVR_MP %s\n", // QVR: qworld, the ES profile's medium precision for colours and light terms (vr_gl_mediump: lite bit 29); nothing elsewhere
+		"#define QVR_MP %s\n", // QVR: qworld, the ES profile's medium precision for colours and light terms (vr_gl_mediump); nothing elsewhere
 		gl_bindless_able,
 		gl_clipcontrol_able,
 		gl_shader_ab,
-		(gl_world_lite & (1 << 29)) ? "mediump" : ""
+		(gl_world_lite & VR_GL_LITE_MEDIUMP_BIT) ? "mediump" : ""
 	);
 	strings[numstrings++] = header;
 	if (*VR_GLLimitDefines ()) // QVR (ssbo16): the features the driver's storage limits leave out (vr/vr_gllimits.cpp)

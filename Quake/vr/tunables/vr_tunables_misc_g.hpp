@@ -70,7 +70,7 @@ inline constexpr Tunable vr_gl_alias_lite{"vr_gl_alias_lite", "1", tunableValue(
 inline constexpr Tunable vr_gles_define{"vr_gles_define", "", tunableValue("")};
 inline constexpr Tunable vr_gl_lights_lite{"vr_gl_lights_lite", "0", tunableValue("0")};
 inline constexpr Tunable vr_gl_lights_plain{"vr_gl_lights_plain", "1", tunableValue("1")};
-inline constexpr Tunable vr_gl_mediump{"vr_gl_mediump", "0", tunableValue("0")};
+inline constexpr Tunable vr_gl_mediump{"vr_gl_mediump", "1", tunableValue("1")};
 inline constexpr Tunable vr_gl_world_unlit{"vr_gl_world_unlit", "2", tunableValue("2")};
 inline constexpr Tunable vr_gl_pc_forms{"vr_gl_pc_forms", "0", tunableValue("0")};
 inline constexpr Tunable vr_gl_alias_plain{"vr_gl_alias_plain", "-1", tunableValue("-1")};

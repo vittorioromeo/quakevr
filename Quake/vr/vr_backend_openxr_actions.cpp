@@ -622,10 +622,13 @@ void OpenXrBackend::checkControllers()
         nextProfileCheck = now + 2.0;
         updateControllers();
     }
-    if (limitedNotice[0] && cls.signon == SIGNONS && key_dest == key_game)
+    if ((limitedNotice[0] || !layersNotice.empty()) && cls.signon == SIGNONS && key_dest == key_game)
     {
-        SCR_CenterPrint(limitedNotice);
+        const bool both = limitedNotice[0] && !layersNotice.empty();
+        // (The layers' names take a while to read; 0: as long as any centre print.)
+        SCR_CenterPrintFor((layersNotice + (both ? "\n\n" : "") + limitedNotice).cStr(), layersNotice.empty() ? 0.f : 8.f);
         limitedNotice[0] = '\0';
+        layersNotice.clear();
     }
 }
 

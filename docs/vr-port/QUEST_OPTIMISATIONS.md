@@ -2438,7 +2438,7 @@ warming), and parts of one setting within a launch by +-1.5 ms (draws 183-244 fr
 | (qworld) retro textures + retro lighting on (`vr_retro 1; vr_retrolight 1`, a fresh install's defaults), the world's unlit decal-retro twin (new) | 28.91 vs his config's (both 0) 13.28 | 98.7% vs 2.6% | 296 vs 189 | **retro costs ~15 ms here**: Standalone now sets `vr_retro 0`, `vr_retrolight 0` (his own Quest config's) |
 | (qworld) the same, the old lit "world decal retro" program (`vr_gl_world_unlit 0` restores it) | 39.07 vs 28.91 | 98.9% | 211 | **-10.2 ms**: a retro blood mark no longer sends the world to the lights' loop (`GL_WorldUnlitDecalRetroProgram`) |
 | (qworld) light contrast 2.5 as `x*x*sqrt(x)`, decals read member by member (old: probes `QVR_PROBE_OLDPOW,OLDDECAL`) | retro off 14.11 vs 14.22; retro on 28.91 vs 29.69 | 9.9% vs 10.0% | 213 | -0.1 / -0.8 ms: kept (exact) |
-| (qworld) colours and light terms at mediump (`vr_gl_mediump 1`; world alone: probe `QVR_PROBE_MPNOALIAS`) | 17.20 (world alone 17.09) vs 14.11; launch 1: 17.11 vs 15.61 | 31.9% | 215 | **+3 ms worse** on Adreno (two launches): default 0 |
+| (qworld) colours and light terms at mediump (`vr_gl_mediump 1`; world alone: probe `QVR_PROBE_MPNOALIAS`) | 17.20 (world alone 17.09) vs 14.11; launch 1: 17.11 vs 15.61 | 31.9% | 215 | **+3 ms worse** on Adreno (two launches): default 0. Out of date: "Medium precision" below |
 | qtune (retro off in both): your rig plain (`vr_rig_plain` 1), no fullbright read (`vr_gl_alias_nofb`), gore flat-lit and no lights' loop (`vr_gl_alias_flat`), vs none | 14.77 vs 15.84; 15.36 vs 16.17 | 15.2% vs 28.2%; 21.6% vs 23.7% | 215 / 214 | **-0.8 to -1.1 ms**: in the preset (the look on the headset not yet checked) |
 | qtune: the no-fullbright and no-loop variants alone (rig plain in both) | 15.11 vs 15.59 | 18.3% vs 21.4% | 211 / 214 | ~-0.5 ms (so the rig's plain form ~-0.3 to -0.5) |
 | qtune: dynres on (0.9 ceiling, 0.65 floor), the fight floor 0.55 (`vr_dynres_min_fight`) vs none | 13.36 vs 15.5-18.1 | 4.7% (20% with a load hitch) vs 19-37% | - | **near 72 Hz in the fight**; the e1m1 walk never left the 0.9 ceiling (0% of frames below 0.65) |
@@ -2460,6 +2460,28 @@ left eye's main pass 5.2 ms, the right's 6.7 (0.45 of it the compositor's preemp
 fragments shaded ~1.8 a pixel in the main pass, which includes the world's depth pre-pass (so no overdraw problem left
 to take). Verdict: the scene is fill-bound at the preset's floor (0.55 holds 72 Hz, 0.6 and 0.58 do not reliably); no
 look-keeping cut found that reaches 72 Hz. No default changed.
+
+## Medium precision (mpbit, 2026-12-25)
+
+`vr_gl_mediump` and `vr_gl_alias_nofb` had the same bit of the lite form (29): two branches of 2026-11-23 took it 11 minutes
+apart. With nofb on by default the Quest drew at medium precision from then on, whatever `vr_gl_mediump` said, and every
+measurement since is of that. Medium precision has bit 6 now (free since no setting takes the retro textures' code out), and two
+settings on one bit no longer compile (`vr_glsafe.cpp`).
+
+Measured before choosing the default: Quest 3, Standalone preset, 72 Hz, fixed 0.65, dynres off, the game paused, 360 frames a
+part, both settings interleaved within a launch, the order reversed from launch to launch; GPU ms, medians.
+
+| Scene | Full | Medium | Full - medium | Reading |
+|---|---|---|---|---|
+| gib fight, 4 launches (14 parts each) | 14.04 / 11.18 / 11.05 / 10.85 | 13.47 / 11.00 / 10.87 / 10.64 | +0.57 / +0.18 / +0.19 / +0.21 | medium faster in every pair; the parts of a setting within 0.05 of each other. The runtime's own timer: +0.21 / +0.22 (launches 3 and 4) |
+| e1m1's start, 4 launches (14 parts each) | 7.40 / 7.53 / 7.90 / 7.43 | 7.40 / 8.10 / 7.61 / 7.42 | 0.00 / -0.57 / +0.29 / +0.01 | none: the game's timer jumps between ~7.4 and ~8.3 for either; the runtime's 7.6-7.8 for both |
+| hub, 2 launches (8 parts each) | 66 fps | 66 fps | 0 | the GPU at 96%, its span stuck at 14.5 for both |
+
+The GPU's clock was the same for both settings within a scene (launches 3 and 4, where it was logged; but for a moment of one
+part). The gore falls differently in each launch, so launches don't compare with one another. The headset's pictures: no banding, no shift of the mean colour (0.3 of 255 at most). So
+**`vr_gl_mediump` is 1 by default**: what the Quest has drawn since November, now on purpose. Not known: why 2026-11-23's
++3 ms is gone (the shaders have changed a lot since), and the Quest 2. To repeat it: a development APK (a release folds the
+tunables in), `vr_gl_mediump` switched in play.
 
 ## CPU in fights (qcpu, 2026-11-23)
 
