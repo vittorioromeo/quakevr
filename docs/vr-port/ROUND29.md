@@ -1195,3 +1195,33 @@ triangles. 40 of 41.
 them, as before. Loose weapons after H were not compared. Working the place out takes 0.1 to 0.6 ms, once a hold, but 6 ms for a
 shambler's limb (a debug print in a normal build, not a timing run): no loop over its triangles, but some 1,500 places tried
 with part of it behind the eye.
+
+## perfopt_c: hitches found in the flat performance table's set C (branch agent/perfopt_c, 2026-12-25)
+
+The table: `qvr-kit/perf_1225/table.md` (rows C1 to C9, each with its outcome). Rules: nothing to be seen or heard changes; a gain
+is kept only when it is beyond the runs' spread.
+
+- **Where a frame's time went, in every build** (`vr_framewatch.cpp`): the steps of `_Host_Frame` and the groups of
+  `VR_HostFrameEnd`'s polls are timed. `vr_frame_steps [reset]` prints each step's average, longest and calls over 1 ms. A
+  frame over 0.25 s in play (not in a load) prints `frame watch: a frame took N ms ...` with its steps and the main thread's
+  cycles (few cycles: it stood waiting). New steps: `framewatch::step("name")` after the work it names.
+- **The 16.8 s freeze** (seen once, `destruction`, about 05:40 on 12-25): not explained, not come back. Windows was making a
+  restore point in those minutes (its shadow copy from 05:39:48, the point at 05:40:37); that is a coincidence in time, no proof.
+  What could wait there and no longer can: the Blender link's and armour.txt's file dates (asked twice and once a second on the
+  main thread, now on the pool: `files::StampAsk`, vr_filestamp.hpp), and the frame pacer's timer, which has a limit. Still without
+  a limit: Reflex's sleep (a driver call). If it comes again the log names the step.
+- **The instant replay's ring** (voice notes on, their default): one array of 30 s of rows was put straight again, every row
+  moved, each time the frame rate rose. Now in blocks of 16 (`TimeRing`).
+- **The haze's scene copy** (`vr_haze.cpp`): one per size and format, three kept. The view and a teleporter's view took the one copy
+  from each other and made it anew, on hip2m5 every sixth frame.
+- **Shaders made in play**: the see-through brush models' decal program is made in every load on the PC (it was only when a
+  brush model spawned see-through; one that turns so in play froze a frame); DLSS' depth copy as DLSS starts.
+
+Measured (Release with ThinLTO, 3440x1441, DLAA, before and after in turn, alone on the PC but where said): hip2m5 (3 pairs) 99th
+percentile 6.05 to 5.36 ms, the GPU's 5.75 to 3.43; destruction (4 pairs) longest GPU frame 13.3 to 5.4-5.8 in three pairs, its
+worst frame unchanged (14 to 15 ms, the first blast's); the recorders with an uneven frame rate (one run each, the PC shared): 89
+frames over 1 ms in 32 s to none. One destruction run after the changes had a frame of 89.9 ms, cause not found.
+
+Tried and taken back: the decals' buffers through the frame's own mapped memory (no gain). **Open**: C9, the wait at the start of the
+headset's drawing (1.4 ms a frame in fight48, found: `GL_BeginRendering`, probably `glWaitSync` after the monitor's present); C4 and C5
+not begun; C2's hand-overs are all needed.
