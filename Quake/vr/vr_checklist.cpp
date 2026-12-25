@@ -322,6 +322,18 @@ za::U64 pickedMask()
     return m;
 }
 
+// A section's name without its number ("7. Bots": "Bots"): what its fold is kept by, so a tidy that numbers the
+// sections again doesn't open what he folded (2026-12-25).
+[[nodiscard]] za::String foldKey(const char* name)
+{
+    const char* c = name;
+    while (*c >= '0' && *c <= '9')
+    {
+        c++;
+    }
+    return za::String{c != name && c[0] == '.' && c[1] == ' ' ? c + 2 : name};
+}
+
 void readFolds()
 {
     checklistState.collapsedNames.clear();
@@ -353,11 +365,11 @@ void readFolds()
         }
         else if (l.size() > collapsedPrefixLength && !ZA_STRNCMP(l.cStr(), collapsedPrefix, collapsedPrefixLength))
         {
-            checklistState.collapsedNames.insert(za::String{l.cStr() + collapsedPrefixLength});
+            checklistState.collapsedNames.insert(foldKey(l.cStr() + collapsedPrefixLength));
         }
         else if (l.size() > expandedPrefixLength && !ZA_STRNCMP(l.cStr(), expandedPrefix, expandedPrefixLength))
         {
-            checklistState.expandedNames.insert(za::String{l.cStr() + expandedPrefixLength});
+            checklistState.expandedNames.insert(foldKey(l.cStr() + expandedPrefixLength));
         }
     }
 }
@@ -406,13 +418,14 @@ void writeFolds()
     ankerl::unordered_dense::set<za::String> written;
     for (const za::String& s : checklistState.sections)
     {
-        if (written.insert(s).second)
+        const za::String key = foldKey(s.cStr());
+        if (written.insert(key).second)
         {
-            if (checklistState.collapsedNames.count(s))
+            if (checklistState.collapsedNames.count(key))
             {
                 fprintf(f, "%s%s\n", collapsedPrefix, s.cStr());
             }
-            else if (checklistState.expandedNames.count(s))
+            else if (checklistState.expandedNames.count(key))
             {
                 fprintf(f, "%s%s\n", expandedPrefix, s.cStr());
             }
@@ -736,7 +749,7 @@ bool collapsed(int section)
     {
         return false;
     }
-    const za::String& name = checklistState.sections[section];
+    const za::String name = foldKey(checklistState.sections[section].cStr());
     return checklistState.collapsedNames.count(name) ? true
            : checklistState.expandedNames.count(name)
                ? false
@@ -751,7 +764,7 @@ void setCollapsed(int section, bool on)
     }
     for (int s = section < 0 ? 0 : section; s < (section < 0 ? sectionCount() : section + 1); s++)
     {
-        const za::String& name = checklistState.sections[s];
+        const za::String name = foldKey(checklistState.sections[s].cStr());
         checklistState.collapsedNames.erase(name);
         checklistState.expandedNames.erase(name);
         (on ? checklistState.collapsedNames : checklistState.expandedNames).insert(name);

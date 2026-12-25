@@ -4,7 +4,7 @@ and its tag filter (archive/ROUND26.md, "cltags": runs 3 and 4), headless, in ru
   run 1: every section's total matches quakevr/checklist.txt and its open count the items' marks (CLSEC, CLITEM);
          section A folded: the Checklist page (vr_menu_dump) still shows its header and fold row, none of its items;
          Reload List keeps it folded; ticking A's first item moves A's open count by one (then unticked again);
-  run 2: (a restart) A still folded; the default: with every item of the smallest section B passed and the folds back
+  run 2: (a restart, A's fold kept under another number) A still folded; the default: with every item of the smallest section B passed and the folds back
          to default, a reload folds B and leaves A unfolded; B's items unticked again, a reload unfolds B.
 The ticks and folds are put back as they were found. Prints "checklist_fold_check: N passed, M failed" and exits 1 on a
 failure. Each run ends on its own CLFOLD_END line (-QuitOn)."""
@@ -132,7 +132,7 @@ starts = []
 for name, its in sections:
     starts.append(first)
     first += len(its)
-A = next(s for s in range(len(sections)) if sections[s][1])
+A = next(s for s in range(len(sections)) if sections[s][1] and re.match(r"\d+\. ", sections[s][0]))
 x = starts[A]  # A's first item
 B = min((s for s in range(len(sections)) if sections[s][1] and s != A), key=lambda s: len(sections[s][1]))
 
@@ -183,6 +183,12 @@ check(sum(v[0] for v in secs3.values()) == sum(v[0] for v in secs.values()) + (w
 secs4, _ = listing(ph.get("restored", []))
 check(secs4.get(A, (-9,))[0] == secs[A][0], "unticked again: its count back")
 
+# Between the runs A's fold gets another number, as after a tidy that numbers the sections again: it stays folded.
+folds = open(folds_path, encoding="utf-8").read() if os.path.exists(folds_path) else ""
+check(f"collapsed {sections[A][0]}" in folds, "section A's fold written to checklist_sections.txt")
+open(folds_path, "w", encoding="utf-8", newline="\n").write(
+    folds.replace(f"collapsed {sections[A][0]}", "collapsed 99. " + sections[A][0].split(". ", 1)[1]))
+
 # Run 2: a restart; then the default.
 b_open = [i for i in range(starts[B], starts[B] + len(sections[B][1])) if items.get(i, ("x",))[0] != "x"]
 out = run(";".join(
@@ -193,7 +199,7 @@ out = run(";".join(
     + ["vr_checklist reload", "echo CLPHASE bopen", "vr_checklist"]), "run2")
 ph = phases(out)
 secs5, _ = listing(ph.get("restart", []))
-check(secs5.get(A, (0, 0, False))[2], "section A still folded after a restart")
+check(secs5.get(A, (0, 0, False))[2], "section A still folded after a restart, its number another one in the folds file")
 secs6, _ = listing(ph.get("bdone", []))
 check(secs6.get(B, (1,))[0] == 0 and secs6[B][2], f"section {B} all passed: folded by default ({secs6.get(B)})")
 check(not secs6.get(A, (0, 0, True))[2], "section A back to its default: unfolded")

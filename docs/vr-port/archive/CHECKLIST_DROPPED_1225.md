@@ -97,3 +97,20 @@ After the voice notes of 24 December: 45 of 174 lines go, 10 new ones come, 139 
   (covered by "Stand anywhere between touching distance and 10 metres")
 
 One more line was held back for a few hours (the hammer ogre's) and is on the list again, with three for the limbs.
+
+## The second tidy, the same day (7 out, 2 merged ones in)
+
+- Flat-screen or VR: Tear off a limb and turn your hand. The piece stays in your grip and your wrist stays attached. {tags:flatscreen,vr,enemies} {test:limbrip_lineup}
+  (the limbs' lines under Start here look at the same hold)
+- Flat-screen or VR: Stand still, straight on or at an angle, and let an armed ogre run up to you: it attacks as soon as it reaches you and never runs in place. {tags:enemies,weapons,vr,flatscreen} {test:ogre_armed}
+  (Start here's first ogre line: at no distance does it stand idle)
+- Flat-screen or VR: Armed ogres stand their ground: with a gun they stay clearly nearer than grunts and back off less; death knights a little less so, knights and death guards slightly. {tags:enemies,vr,flatscreen} {test:ogre_armed}
+  (out of date: since 24 December they come at you when they cannot shoot)
+- VR: Step into the arch once it shows its campaign's place, your head turned a little aside: the violet rim opens round you, the place behind it keeps its depth and turns into the map without a jump. Nothing moves or zooms. {tags:vr,graphics} {test:hub_arch}
+  (merged: "Step into the hub's VR Start portal")
+- VR: Step into the hub's VR Start portal: the arch's picture stays before your eyes until the map is there, never black. {tags:vr} {test:hub_arch}
+  (merged: "Step into the hub's VR Start portal")
+- Flat-screen or VR: With Armed Ogres on, fight Arcane Dimensions' special ogres: the hammer ogre swings its hammer, the mace ogre its mace, the cleaver ogre an axe, and you can take each weapon from them. {tags:flatscreen,vr,enemies,mods} {test:ogre_special}
+  (merged: "the hammer about as hard as another ogre's saw")
+- Flat-screen or VR: Kick and punch the hammer ogre: its hammer is no easier to take than another ogre's saw. {tags:enemies,flatscreen,vr,mods} {test:ogre_special}
+  (merged: "the hammer about as hard as another ogre's saw")
