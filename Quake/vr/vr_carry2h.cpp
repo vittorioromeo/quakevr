@@ -1093,9 +1093,12 @@ bool reachesSkewered(int seatIndex, int hand)
 
 bool reaches(edict_t* ent, edict_t* player, int hand)
 {
-    // What the other hand holds: a little farther than a thing lying about (vr_carry_two_hands_reach), so that the hand that
-    // let go of it grips it again where it is (it was fitted to the fist's drawn shape, about 1 cm off the fist's test).
-    const float reach = za::fmax(vr_carry_two_hands_reach.value, 0.f) * 0.01f * units::metresToUnits();
+    // What the other hand holds: a little farther than a thing lying about (vr_carry_two_hands_reach), so that the hand
+    // that let go of it grips it again where it is (it was fitted to the fist's drawn shape, about 1 cm off the fist's
+    // test). Not what no hand has held (a gib on a blade): that is taken as what lies about is, by a fist that touches
+    // it; the hand is laid on it from there (held::surfaceFit), the more visibly the farther off it took hold.
+    const bool  carried = grip::serverHand(NUM_FOR_EDICT(ent)) >= 0;
+    const float reach = carried ? za::fmax(vr_carry_two_hands_reach.value, 0.f) * 0.01f * units::metresToUnits() : 0.f;
     if (hand < 0 || hand > 1)
         return false;
     if (held::grabTouch(ent, player, hand, reach))
@@ -1232,10 +1235,20 @@ void keep(edict_t* ent, edict_t* player, int hand)
         const auto      angles = fieldVec(player, progs::handFields(hand).rot);
         const glm::mat3 axes   = held::axesFromAngles(&angles[0], true);
         auto            object = held::axesFromAngles(ent->v.angles, brushModel(ent));
-        // (as it lies on the drawn wrist, which goes back to its controller's turn: the thing with it)
-        const Hold& pose  = it->second.pose;
-        const auto  wrist = glm::mat3_cast(glm::inverse(pose.wrist[hand]));
+        const Hold&     pose   = it->second.pose;
+        const auto      wrist  = glm::mat3_cast(glm::inverse(pose.wrist[hand]));
+        // This machine's own player: it stays where it is and comes onto the hand as that moves, the drawn hand with it.
+        const bool  stays = progs::loopbackSeat(player) >= 0 && !hull::isFlat(player);
+        const float drift = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * units::metresToUnits();
         auto        rot   = wrist * glm::transpose(axes) * object;
+        if (stays && drift > 0.f)
+        {
+            // As it lies in the hand as both had it drawn: laid by the controller's turn instead, the palm that lay
+            // flat on it swung off it as the other hand let go (ROUND30 "handhold").
+            const glm::quat now = glm::quat_cast(object);
+            const glm::quat on  = glm::normalize(now * glm::inverse(pose.inHand[hand]) * pose.wrist[hand]);
+            rot                 = glm::mat3_cast(glm::inverse(drawnTurn(on, glm::quat_cast(axes))) * now);
+        }
         grip::Place p{-(rot * pose.grip[hand]), rot};
         const bool  part   = pose.lead >= 0 && hand != pose.lead;
         glm::vec3   gripAt = pose.grip[hand];
@@ -1258,15 +1271,24 @@ void keep(edict_t* ent, edict_t* player, int hand)
         }
         glm::vec3  to    = fieldVec(player, pos) + axes * p.pos;
         const bool refit = grip::handOff(num, player, hand, p, part ? rot : wrist * glm::mat3_cast(pose.inHand[hand]));
-        // This machine's own player: it stays where it is and comes onto the hand as that moves, the drawn hand with it.
-        const bool stays = progs::loopbackSeat(player) >= 0 && !hull::isFlat(player);
+        if (vr_debug_carry.value)
+        {
+            const auto degrees = [](const glm::mat3& turn)
+            { return glm::degrees(2.f * za::acos(za::min(za::fabs(glm::quat_cast(turn).w), 1.f))); };
+            Con_Printf("carry2h: %d kept by the %s hand, its wrist %.0f degrees off its controller, %.0f off its grip%s%s\n",
+                       num,
+                       hand ? "main" : "off",
+                       degrees(glm::transpose(axes) * object * glm::transpose(rot)),
+                       degrees(rot * glm::transpose(wrist * glm::mat3_cast(pose.inHand[hand]))),
+                       refit ? ", fitted again" : "",
+                       it->second.watch.byBody ? ", held off by the body" : "");
+        }
         if (stays)
         {
             // (no further off its grip than the hands are drawn on it: held off both by a wall or the body, it goes to it)
             const glm::mat3 back   = glm::transpose(axes);
             const glm::vec3 grip   = back * (geom::vec(ent->v.origin) - fieldVec(player, pos)) + back * object * gripAt;
             const glm::vec3 off    = grip - pose.reach[hand];
-            const float     drift  = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * units::metresToUnits();
             const float     far    = za::max(0.f, glm::length(off) - drift);
             const glm::vec3 nearer = far > 0.f ? axes * (glm::normalize(off) * -far) : glm::vec3{0.f};
             to                     = geom::vec(ent->v.origin) + nearer;

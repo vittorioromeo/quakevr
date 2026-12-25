@@ -1706,24 +1706,27 @@ glm::vec3 surfaceFit(edict_t* ent, const glm::vec3& hand, const glm::vec3& palm)
         return glm::vec3{0.f};
     }
 
-    // The hand's axes: the player's whose hand grips (its forward and up; the palm faces its side).
+    // The hand's axes: the player's whose hand grips (its forward and up; the palm faces its side). The nearest hand,
+    // the hold asked for being up to a fit's length off the one that grips.
     const glm::vec3 p = glm::normalize(palm);
     glm::vec3       forward{0.f}, up{0.f};
     {
         using namespace progs;
-        const FieldOffsets& f = fields();
-        for (int i = 1; i <= svs.maxclients && glm::length(forward) == 0.f; i++)
+        const FieldOffsets& f       = fields();
+        float               nearest = (mostPush + mostPull) * units::metresToUnits();
+        for (int i = 1; i <= svs.maxclients; i++)
         {
             edict_t* player = EDICT_NUM(i);
             for (const auto& [pos, rot] : {za::Pair{f.handpos, f.handrot}, za::Pair{f.offhandpos, f.offhandrot}})
             {
-                if (pos >= 0 && rot >= 0 && fieldVec(player, pos) == hand)
+                const float off = pos >= 0 && rot >= 0 ? glm::distance(fieldVec(player, pos), hand) : nearest;
+                if (off < nearest)
                 {
                     const glm::vec3 angles = fieldVec(player, rot);
                     const glm::mat3 axes   = axesFromAngles(&angles[0], true);
+                    nearest                = off;
                     forward                = axes[0];
                     up                     = axes[2];
-                    break;
                 }
             }
         }
