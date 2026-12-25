@@ -10,15 +10,16 @@ import _winapi
 import os
 import sys
 
-KIT = "C:/OHWorkspace/qvr-kit"
-AGENTS = "C:/OHWorkspace/qvr-agents"
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import qvrtest  # noqa: E402
+
 WRITABLE = {"cache", "screenshots", "eyeshots", "profile", "diagnostics", "logs", "crash", "relit_custom", "scratch", "saves"}  # (run.ps1's)
 
 
 def link(tree, base, lane):
     """Makes the data links that the lane lacks; how many."""
-    source = os.path.realpath("%s/%s/quakevr" % (AGENTS, tree))
-    to = "%s/bases/%s/%s.lane%d/quakevr" % (KIT, tree, base, lane)
+    source = os.path.realpath(qvrtest.tree(tree) + "/quakevr")
+    to = "%s/bases/%s/%s.lane%d/quakevr" % (qvrtest.KIT, tree, base, lane)
     os.makedirs(to, exist_ok=True)
     made = 0
     for e in os.scandir(source):
@@ -38,7 +39,7 @@ def main():
         lanes += range(int(a), int(b or a) + 1)
     made = 0
     for base in ("qbase", "qrp"):
-        if os.path.isdir("%s/bases/%s/%s" % (KIT, tree, base)):
+        if os.path.isdir("%s/bases/%s/%s" % (qvrtest.KIT, tree, base)):
             made += sum(link(tree, base, k) for k in lanes)
     print("lane_links: %d links made for %d lanes of %s" % (made, len(lanes), tree))
     return 0

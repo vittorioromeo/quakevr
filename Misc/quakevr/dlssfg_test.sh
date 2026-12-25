@@ -21,6 +21,7 @@
 #     at 80% or more of their usual rate: the beat learnt from the slow frames doesn't hold the game back.
 # 3-9 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 fails=0

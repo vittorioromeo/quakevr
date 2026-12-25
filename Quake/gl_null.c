@@ -3,7 +3,8 @@
 // name, and SDL's, WGL's and GLX's calls about contexts, in front of the libraries' own.
 //
 // It answers what a caller needs to go on, not what a driver would say: names are handed out and known again, a buffer keeps its
-// bytes, a texture its levels' sizes and formats (its texels don't exist: read back they are 0), the state is what was set, every
+// bytes, a texture its levels' sizes and formats (its texels don't exist: read back they are 0; but for a volume of
+// single bytes, the water's, which a test of the game reads back), the state is what was set, every
 // shader compiles, every program links, every framebuffer is complete, every query and fence is done. A drawn picture is black.
 //
 // Off, because nobody here answers for them: the vendors' extensions (NV, OVR, QCOM), shared memory with Direct3D (so no DLSS,
@@ -101,6 +102,7 @@ typedef struct
 	} level[MAX_LEVELS];
 	GLint	baselevel, maxlevel, minfilter, magfilter, wrap[3], comparemode, comparefunc, stencilmode;
 	GLfloat lodbias, anisotropy, border[4];
+	byte   *volume; // a GL_R8 GL_TEXTURE_3D's first level
 } nulltexture_t;
 
 typedef struct
@@ -1068,6 +1070,7 @@ void GLAPIENTRY glDeleteTextures (GLsizei n, const GLuint *names)
 	{
 		if (!names[i] || !Named (&textures, names[i]))
 			continue;
+		free (((nulltexture_t *) Named (&textures, names[i]))->volume);
 		DropName (&textures, names[i]);
 		for (u = 0; u < MAX_UNITS; u++)
 			for (t = 0; t < TT_COUNT; t++)
@@ -1134,8 +1137,16 @@ void GLAPIENTRY glTexImage2D (GLenum target, GLint level, GLint internalFormat, 
 }
 void APIENTRY glTexImage3D (GLenum target, GLint level, GLint internalFormat, GLsizei width, GLsizei height, GLsizei depth, GLint border, GLenum format, GLenum type, const GLvoid *pixels)
 {
-	UNUSED (border), UNUSED (format), UNUSED (type), UNUSED (pixels);
-	SetLevel (BoundTexture (target), level, width, height, depth, internalFormat);
+	nulltexture_t *t = BoundTexture (target);
+	UNUSED (border);
+	SetLevel (t, level, width, height, depth, internalFormat);
+	if (target == GL_TEXTURE_3D && level == 0 && t != &state.unbound)
+	{
+		free (t->volume);
+		t->volume = internalFormat == GL_R8 ? (byte *) calloc ((size_t) width * height, depth) : NULL;
+		if (pixels)
+			glTexSubImage3D (target, 0, 0, 0, 0, width, height, depth, format, type, pixels);
+	}
 }
 void GLAPIENTRY glTexSubImage2D (GLenum target, GLint level, GLint xoffset, GLint yoffset, GLsizei width, GLsizei height, GLenum format, GLenum type, const GLvoid *pixels)
 {
@@ -1143,8 +1154,14 @@ void GLAPIENTRY glTexSubImage2D (GLenum target, GLint level, GLint xoffset, GLin
 }
 void APIENTRY glTexSubImage3D (GLenum target, GLint level, GLint xoffset, GLint yoffset, GLint zoffset, GLsizei width, GLsizei height, GLsizei depth, GLenum format, GLenum type, const GLvoid *pixels)
 {
-	UNUSED (zoffset), UNUSED (depth);
-	glTexSubImage2D (target, level, xoffset, yoffset, width, height, format, type, pixels);
+	const nulltexture_t *t = BoundTexture (target);
+	const size_t		 align = q_max (state.unpack[GL_UNPACK_ALIGNMENT - GL_UNPACK_SWAP_BYTES], 1), stride = (width + align - 1) / align * align;
+	int					 y, z;
+	if (!t->volume || level || format != GL_RED || type != GL_UNSIGNED_BYTE || xoffset + width > t->level[0].w || yoffset + height > t->level[0].h || zoffset + depth > t->level[0].d)
+		return;
+	for (z = 0; z < depth; z++)
+		for (y = 0; y < height; y++)
+			memcpy (t->volume + ((size_t) (zoffset + z) * t->level[0].h + yoffset + y) * t->level[0].w + xoffset, (const byte *) pixels + stride * ((size_t) z * height + y), width);
 }
 void APIENTRY glTexStorage3D (GLenum target, GLsizei levels, GLenum internalFormat, GLsizei width, GLsizei height, GLsizei depth)
 {
@@ -1404,7 +1421,9 @@ void GLAPIENTRY glReadPixels (GLint x, GLint y, GLsizei width, GLsizei height, G
 void GLAPIENTRY glGetTexImage (GLenum target, GLint level, GLenum format, GLenum type, GLvoid *pixels)
 {
 	const nulltexture_t *t = BoundTexture (target);
-	if (level >= 0 && level < MAX_LEVELS)
+	if (t->volume && !level && format == GL_RED && type == GL_UNSIGNED_BYTE && state.packalignment == 1)
+		memcpy (pixels, t->volume, (size_t) t->level[0].w * t->level[0].h * t->level[0].d);
+	else if (level >= 0 && level < MAX_LEVELS)
 		ReadZeros (t->level[level].w, t->level[level].h * q_max (t->level[level].d, 1), format, type, pixels);
 }
 

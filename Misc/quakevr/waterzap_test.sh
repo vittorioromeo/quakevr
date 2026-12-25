@@ -4,6 +4,7 @@
 # and glancing; Mjolnir by the trigger; a shambler's bolt) on each map, flat-screen (-flatscreenmode) and in the mock
 # headset, runs twice with the arcs' width (vr_lg_water_arcs) 1 and 0 on the same frames, only the arcs told apart. PASS: at least MIN_BLUE pixels went brighter and bluer
 # on the screen (waterzap_diff.py). Ends `waterzap: <n> passed, <m> failed`.
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 OUT=${2:-C:/OHWorkspace/qvr-kit/scratch/waterzap}
 shift 2

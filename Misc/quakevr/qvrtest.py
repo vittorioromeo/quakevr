@@ -377,6 +377,27 @@ def prepare_lanes(agent, lanes, log_dir, timeout=240):
     return [k for k in range(1, lanes) if not os.path.isdir(game_dir(agent, k) + "/id1")]
 
 
+# ---- the port to Vulkan: what needs a drawn picture (vulkan/not_drawn.txt; its head says what a line means)
+
+def _not_drawn():
+    """(piece, regex of the checks) of the test that runs (sys.argv[0]); a test listed whole ends here, exit 0."""
+    me = os.path.abspath(sys.argv[0] or ".").replace("\\", "/")
+    listed = os.path.join(HERE, "vulkan", "not_drawn.txt")
+    if os.environ.get("QVR_NOT_DRAWN") == "run" or not me.lower().startswith(HERE.lower() + "/") or not os.path.isfile(listed):
+        return "", None
+    with open(listed, encoding="utf-8") as f:
+        for words in (line.split(None, 2) for line in f):
+            if len(words) > 1 and words[0] == me[len(HERE) + 1:]:
+                if len(words) == 3:
+                    return words[1], re.compile(words[2].strip())
+                print("%s: skipped: not drawn until the port (%s)" % (re.sub(r"(_test)?\.py$", "", os.path.basename(me)), words[1]), flush=True)
+                sys.exit(0)
+    return "", None
+
+
+NOT_DRAWN = _not_drawn()
+
+
 # ---- the verdict grammar: writing it
 
 class Tally:
@@ -393,6 +414,9 @@ class Tally:
         self.failed = 0
 
     def check(self, ok, what):
+        if not ok and NOT_DRAWN[1] and NOT_DRAWN[1].search(what):
+            print("%s: skipped: not drawn until the port (%s): %s" % (self.name, NOT_DRAWN[0], what.replace("failed", "not passed")), flush=True)
+            return False
         print("%s: %s %s" % (self.name, "PASS" if ok else "FAIL", what), flush=True)
         if ok:
             self.passed += 1

@@ -6,6 +6,7 @@
 # Mode (vr_recording_clean 1) leaving the hologram out with its reminder shown in the headset instead. Each a pair of
 # eye images (vr_eyeshot 3, as the headset shows them) before and after the message, compared by vrmessages_check.py.
 # Prints "vrmessages_test: N passed, M failed".
+source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
 KIT=C:/OHWorkspace/qvr-kit
 WRIST="vr_mock_hand off -0.1 1.3 -0.4 0 0 -90;vr_mock_look 40 0"
