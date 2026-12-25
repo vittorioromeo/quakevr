@@ -755,7 +755,8 @@ Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f), an
   6.7). Now the rule takes that part's own pose and grip (`carry2h::keep`), and its other parts are carried
   with it as it comes onto the hand, not put there (`carryParts`). `grip_motion_test.py`, the lineup's five kinds at seeds 1427, 2903 and
   611, 8 grabs each: 0.0 cm in a frame at either let-go, the wrist 0.6 at most. The hand then moved 40 cm at 1 cm a frame (enforcer,
-  zombie, grunt, 6 grabs each): the limb 1.4 cm in a frame at most, and the wrist back on its controller at the end.
+  zombie, grunt, 6 grabs each): the limb 1.5 cm in a frame at most, and the wrist back on its controller at the end
+  (two of the grunt's, 18 and 19 cm off at the let-go, still 2 off).
 - **OPEN**: as the second hand JOINS a limb, its wrist goes 2.5 to 10.7 cm in the first frame in some grabs, so that test fails 5 of its
   15 there (grunt at two seeds, zombie, death knight at two); the enforcer and the knight at seed 2903 fail by the take, 2.1 cm in a
   frame of an eased 30 cm (2.0 allowed). The joins looked at frame by frame (zombie, death knight) were the first of their grab,

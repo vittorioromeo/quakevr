@@ -2004,9 +2004,19 @@ bool DistanceQuery::sample(const glm::vec3& p, float reach, float& distance, glm
     at                  = glm::vec3{realToWorld * glm::vec4{closest, 1.f}};
     // Inside by the nearest triangle's side; never deeper than half the model's thinnest box side (beside an edge or a
     // corner, the triangle's side can be the wrong one).
-    const bool in = glm::dot(q - closest, out) < 0.f &&
-                    d <= 0.5f * za::min(space.hi.x - space.lo.x, space.hi.y - space.lo.y, space.hi.z - space.lo.z);
-    distance      = in ? -d * scale : d * scale;
+    bool in = glm::dot(q - closest, out) < 0.f &&
+              d <= 0.5f * za::min(space.hi.x - space.lo.x, space.hi.y - space.lo.y, space.hi.z - space.lo.z);
+    // Nearest an edge, that triangle's side alone says little (a cut-off limb's open end: a hand 12 cm outside it was
+    // 12 cm in it): in it only if the way on from that edge goes out through a side facing out.
+    if (constexpr float onFace = 0.999f; in && d > 1e-5f && -glm::dot(q - closest, glm::normalize(out)) < onFace * d)
+    {
+        const glm::vec3 on = (q - closest) / d;
+        float           hit;
+        glm::vec3       face, wound;
+        in = space.ray(q, on, glm::length(space.hi - space.lo), hit, &face, &wound) &&
+             glm::dot(wound * space.outward, on) > 0.f;
+    }
+    distance = in ? -d * scale : d * scale;
     return true;
 }
 

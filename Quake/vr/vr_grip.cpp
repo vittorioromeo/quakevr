@@ -4,6 +4,7 @@
 #include "vr_connection.hpp"
 #include "vr_grip.hpp"
 #include "vr_box3d.hpp"
+#include "vr_limbmodel.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -34,6 +35,7 @@
 #include "vr_units.hpp"
 
 #include "Zancle/Base/Macros.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -345,7 +347,7 @@ Place tornPlace(const Prop& prop, const HandFrame& frame, const Place& taken)
     const int       k    = longAxis(prop);
     if (size[k] < 1.5f * za::max(size[(k + 1) % 3], size[(k + 2) % 3]))
     {
-        if (prop.own > 0)
+        if (prop.own > 0 && prop.own < static_cast<int>(prop.vertices.size()))
         {
             return {surfacePlace(prop, frame, taken), taken.rot}; // (a shin with its foot: its box's middle is in the air)
         }
@@ -702,6 +704,12 @@ void surfaceOf(edict_t* e, int part, Prop& prop)
         prop.lo = geom::vec(e->v.mins);
         prop.hi = geom::vec(e->v.maxs);
         return;
+    }
+    if (const qmodel_t* model = modelOf(e); !prop.own && model && ZA_STRSTR(model->name, limbmodel::suffix))
+    {
+        // (a cut-off limb of one part, a head: all of it is held; a death knight's, wide with its helm, was a load like
+        // a crate, and its neck's edge was all the hand had)
+        prop.own = static_cast<int>(prop.vertices.size());
     }
     prop.lo = glm::vec3{1e9f};
     prop.hi = glm::vec3{-1e9f};
