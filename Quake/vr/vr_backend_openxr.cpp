@@ -299,8 +299,11 @@ bool OpenXrBackend::startRuntime()
         if (ok)
             return true;
         const bool noContext = lastCheck == XR_SUCCESS && create == &OpenXrBackend::createSession; // (the game's own)
-        layersSuspected      = create != &OpenXrBackend::createInstance &&
-                               (runtimeFaulted || (!noContext && lastCheck != XR_ERROR_FORM_FACTOR_UNAVAILABLE));
+        // (XR_ERROR_RUNTIME_UNAVAILABLE from a runtime that never answered: none is there. From one that did, a layer
+        // can have made it.)
+        const bool noRuntime = lastCheck == XR_ERROR_RUNTIME_UNAVAILABLE && !runtimeAnswered;
+        const bool noHeadset = lastCheck == XR_ERROR_FORM_FACTOR_UNAVAILABLE;
+        layersSuspected      = runtimeFaulted || (!noContext && !noRuntime && !noHeadset);
         const char* advice   = "Run Diagnostics for the full log.";
         if (runtimeFaulted)
         {
@@ -662,6 +665,7 @@ bool OpenXrBackend::createInstance()
                static_cast<int>(enumerated)));
         available = 0;
     }
+    runtimeAnswered = available > 0; // (the loader reads the layers' extensions from their manifests: no layer runs yet)
     za::Vector<XrExtensionProperties> extensionList(available, XrExtensionProperties{XR_TYPE_EXTENSION_PROPERTIES});
     if (available)
     {

@@ -441,6 +441,7 @@ private:
     bool                     steamVrStarts{false}; // this attempt's SteamVR wasn't running: the game starts it
     mutable XrResult         lastCheck{XR_SUCCESS};
     unsigned                 startupFault{};
+    bool                     runtimeAnswered{false}; // the loader loaded it: it listed its extensions (createInstance)
     bool                     layersSuspected{false}; // startRuntime failed as an API layer can make it (start)
     bool                     runtimeFaulted{false};  // it crashed inside a guarded call (guarded): this start fails
     char                     faultText[512]{};  // "xrEnumerateSwapchainImages: an access violation reading 0x0 in ..."
