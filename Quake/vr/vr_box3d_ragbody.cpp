@@ -24,8 +24,11 @@
 #include "tunables/vr_tunables_misc_r.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
+#include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
+#include "Zancle/Math/Cos.hpp"
 #include "Zancle/Math/MinMax.hpp"
+#include "Zancle/Math/Sin.hpp"
 
 extern "C"
 {
@@ -39,10 +42,13 @@ namespace
 {
 
 constexpr float outRate = 6.f; // 1/s: a staggering body a player is in goes out of him this share of the depth a second
-constexpr float partRate  = 15.f; // 1/s: ... and the part he is in by itself (a leg swung into him)
-constexpr float partMost  = 3.f;  // m/s: ... at most
-constexpr float pushMost  = 14.f; // m/s^2: a player's push on the whole body at most
-constexpr float strideLed = 0.2f; // m walked back: a step taken for it is not one of its balance's
+constexpr float partRate   = 15.f;  // 1/s: ... and the part he is in by itself (a leg swung into him)
+constexpr float partMost   = 3.f;   // m/s: ... at most
+constexpr float pushMost   = 14.f;  // m/s^2: a player's push on the whole body at most
+constexpr float pressSpent = 0.25f; // s
+constexpr int   ways       = 8;     // letOut's
+constexpr float wayFar     = 4.f;   // units
+constexpr float strideLed  = 0.2f;  // m walked back: a step taken for it is not one of its balance's
 
 [[nodiscard]] const ragbody::Shape& shapeOf(RagdollBodies& r)
 {
@@ -165,11 +171,96 @@ bool ragBodyBump(int num)
     return ent && knockedDown(ent);
 }
 
+// Never shut in (his way out of a corner, a doorway, between two of them): with a body at him and no level way left to
+// him by the bodies and the level together, those at him let him through until he is out of them. So does one that has
+// stopped him pressSpent s as it falls (nothing moves it).
+void letOut(int player, edict_t* p, float dt)
+{
+    vec3_t                m, M;
+    const bool            narrow = VR_HullEntBox(p, p->v.mins, p->v.maxs, m, M) != 0;
+    const ragbody::Column c      = ragbody::column(p->v.origin, narrow ? m : p->v.mins, narrow ? M : p->v.maxs);
+    const za::U32         bit    = 1u << (player - 1);
+    const float           near_  = za::max(vr_ragbody_margin.value, 0.f) + wayFar;
+    glm::vec2             away{0.f};
+    bool                  at = false;
+    for (RagdollBodies& r : world->ragdolls)
+    {
+        if (r.num <= 0 || !r.rig || r.count <= 0 || !ragBodyBump(r.num))
+        {
+            continue;
+        }
+        glm::vec2   out{0.f};
+        const float deep = ragbody::depth(shapeOf(r), c, out);
+        if (r.bodyLets & bit)
+        {
+            r.bodyLets = deep < -near_ - 2.f ? r.bodyLets & ~bit : r.bodyLets;
+            continue;
+        }
+        if (deep < -near_ || !ragBodyMeets(player, r.num))
+        {
+            continue;
+        }
+        bool pressed = false;
+        for (const World::Bump& b : world->bumps)
+        {
+            pressed = pressed || b.num == r.num;
+        }
+        const bool falls = r.active.on && r.active.mode != ragactive::Mode::Stagger;
+        r.bodyPressed    = pressed && falls ? r.bodyPressed + dt : 0.f;
+        if (r.bodyPressed > pressSpent)
+        {
+            r.bodyLets |= bit;
+            continue;
+        }
+        at = true;
+        away += out;
+    }
+    if (!at)
+    {
+        return;
+    }
+    // (Straight away from them first: mostly the one trace.)
+    const float first = glm::length(away) > 1e-3f ? za::atan2(away.y, away.x) : 0.f;
+    for (int k = 0; k < ways; k++)
+    {
+        const float turn = first + 6.2831853f * static_cast<float>(k) / static_cast<float>(ways);
+        vec3_t      to;
+        VectorCopy(p->v.origin, to);
+        to[0] += za::cos(turn) * wayFar;
+        to[1] += za::sin(turn) * wayFar;
+        if (SV_Move(p->v.origin, p->v.mins, p->v.maxs, to, MOVE_NORMAL, p).fraction > 0.5f)
+        {
+            return;
+        }
+    }
+    for (RagdollBodies& r : world->ragdolls)
+    {
+        glm::vec2 out{0.f};
+        if (r.num > 0 && r.rig && r.count > 0 && ragBodyBump(r.num) && ragBodyMeets(player, r.num) &&
+            ragbody::depth(shapeOf(r), c, out) >= -near_)
+        {
+            r.bodyLets |= bit;
+            if (vr_debug_box3d.value)
+            {
+                Con_Printf("ragbody: %d shut player %d in: lets him through\n", r.num, player);
+            }
+        }
+    }
+}
+
 // Before the step: the staggering ones a player walked into this frame go back at his effort (as shoveBumped's: his
 // speed into it against a frame's acceleration at full stick), and one that came onto a player goes out of him slowly
 // (it, never he: nothing pushes a headset's view).
 void walkIntoRagdolls(float dt)
 {
+    for (int player = 1; player <= svs.maxclients && !world->ragdolls.empty(); player++)
+    {
+        edict_t* p = qvr::progs::edictAt(player);
+        if (p && p->v.health > 0.f)
+        {
+            letOut(player, p, dt);
+        }
+    }
     const float pace = za::max(vr_ragbody_push.value, 0.f) / world->m2u;
     for (RagdollBodies& r : world->ragdolls)
     {
@@ -227,10 +318,13 @@ bool ragBodyMeets(int player, int num)
     {
         return false;
     }
-    // (Climbing or swimming, its way takes it where it must: walked through, as before.)
+    // (Climbing, swimming or getting up, its way takes it where it must: walked through, as before.)
     const RagdollBodies* r = ragdollOf(num);
-    if (!r || (r->active.on &&
-               (r->active.mode == qvr::ragactive::Mode::Climbing || r->active.mode == qvr::ragactive::Mode::Swimming)))
+    if (!r ||
+        (r->active.on &&
+         (r->active.mode == qvr::ragactive::Mode::Climbing || r->active.mode == qvr::ragactive::Mode::Swimming ||
+          r->active.mode == qvr::ragactive::Mode::Rising)) ||
+        (r->bodyLets & (1u << (player - 1))) != 0u)
     {
         return false;
     }
@@ -258,6 +352,21 @@ bool ragBodyMeets(int player, int num)
 }
 
 } // namespace box3d
+
+extern "C" int VR_RagBodyMet(edict_t* player)
+{
+    if (world && player)
+    {
+        for (const ::box3d::detail::World::Bump& b : world->bumps)
+        {
+            if (b.player == NUM_FOR_EDICT(player) && ::box3d::detail::ragBodyBump(b.num))
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 extern "C" int VR_RagBody(edict_t* mover, edict_t* touch)
 {

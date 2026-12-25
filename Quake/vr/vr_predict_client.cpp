@@ -404,7 +404,8 @@ struct ClientBody final : pmove::Body
         }
         if (netrag::clientBodyTrace(ctx, moveTime, start, mins, maxs, end, best)) // (a staggering enemy's body: flatshove)
         {
-            hit = 0;
+            hit     = 0;
+            bodyMet = true;
         }
         traceLog.logTrace("box", start, end, best);
         return best;

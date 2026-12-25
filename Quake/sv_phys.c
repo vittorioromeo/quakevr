@@ -1038,6 +1038,7 @@ void SV_WalkMove (edict_t *ent)
 	oldonground = (int)ent->v.flags & FL_ONGROUND;
 	ent->v.flags = (int)ent->v.flags & ~FL_ONGROUND;
 
+	memset (&steptrace, 0, sizeof (steptrace)); // QVR: an all solid move sets none, and SV_WallFriction read it: thousands of u/s (flatshove)
 	VectorCopy (ent->v.origin, oldorg);
 	VectorCopy (ent->v.velocity, oldvel);
 
@@ -1087,7 +1088,8 @@ void SV_WalkMove (edict_t *ent)
 	if (clip)
 	{
 		if ( fabs(oldorg[1] - ent->v.origin[1]) < 0.03125
-		&& fabs(oldorg[0] - ent->v.origin[0]) < 0.03125 )
+		&& fabs(oldorg[0] - ent->v.origin[0]) < 0.03125
+		&& !VR_RagBodyMet (ent) ) // QVR: not round a staggering enemy's body
 		{	// stepping up didn't make any progress
 			SV_ZONE ("SV client try unstick", clip = SV_TryUnstick (ent, oldvel)); // QVR: (zone)
 		}

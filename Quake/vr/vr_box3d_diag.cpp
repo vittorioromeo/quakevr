@@ -882,6 +882,7 @@ void startup()
     Cmd_AddCommand("vr_physics_fire", fire_f);
     Cmd_AddCommand("vr_knockdown_test", knockdownTest_f);
     Cmd_AddCommand("vr_ragbody_test", ragBodyTest_f); // Debug > Tests (flatshove)
+    Cmd_AddCommand("vr_ragbody_soak", ragBodySoak_f);
     Cmd_AddCommand("vr_shock_ragdoll_check", shockCheck_f);
     Cmd_AddCommand("vr_physics_inside", inside_f);
     Cmd_AddCommand("vr_physics_spawn", spawn_f);

@@ -540,6 +540,8 @@ struct RagdollBodies
     qvr::ragbody::Fit   bodyFit{};
     qvr::ragbody::Shape bodyShape{};
     int                 bodyStep{-1};
+    za::U32             bodyLets{0}; // the players (a bit a client) it lets through until they are out of it (letOut)
+    float               bodyPressed{0.f}; // s a player has been stopped by it as it falls
 };
 
 // A knocked-down monster getting up ("Knockdowns"): its ragdoll's last pose blended into its animation as it plays.
@@ -1929,6 +1931,8 @@ void               shoveBumped(float dt);
 void               walkIntoRagdolls(float dt);
 void               ragBodyTestFrame(float dt); // vr_ragbody_test (vr_box3d_ragbodytest.cpp)
 void               ragBodyTest_f();
+void               ragBodySoakFrame(float dt); // vr_ragbody_soak (the same file)
+void               ragBodySoak_f();
 void               unstickProps();
 void               pressStanding(float dt);
 void               rideStanding();

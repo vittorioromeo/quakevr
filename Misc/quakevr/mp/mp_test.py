@@ -10085,12 +10085,12 @@ def predicted_off(lines):
     return sorted(d for d in off if d < 100.0)
 
 
-def ragbody(s, lag=50.0, b_set=""):
+def ragbody(s, lag=50.0, b_set="", rounds=3, both=False):
     """mp_ragbody (flatshove): a dedicated server, B (flat, `lag` ms behind each way) its first player: vr_ragbody_test's
     grunt, ogre, knight and zombie, each shoved as he runs into them and on (his forward held here). He never goes through
     one, and his prediction meets their bodies (vr_netragdoll's bodyMetFlag): how far it had him from where the server did (4
-    units in the middle, 10 at the 90th of 100; without it 16 and 21)."""
-    rounds = 3
+    units in the middle, 10 at the 90th of 100; without it 16 and 21). `both`: A walks into the same one from its other
+    side."""
     srv, a, b, ea, eb = join(s, flat="AB", level="vrtesthall", lag=lag, a_second=True)
     srv.cmd("notarget 1; god 1")
     put_at(srv, a, ea, (-420.0, -420.0, 25.0), 90)
@@ -10100,10 +10100,14 @@ def ragbody(s, lag=50.0, b_set=""):
     srv.cmd("vr_ragbody_test %d" % rounds)
     for k in range(4 * rounds):
         srv.wait(r"ragbody_test: (run %d\b|\d+ passed)" % k, 30, since, "run %d" % k)
+        if both:
+            a.cmd("setpos 100 -165 25 0 180 0; noclip; +forward")
         b.cmd("vr_mp_predict_report reset; +forward")
         srv.wait(r"ragbody_test: (trial %d |\d+ passed)" % k, 30, since, "its end")
         at = b.mark()
         b.cmd("vr_mp_predict_report; -forward")
+        if both:
+            a.cmd("-forward")
         runs.append(fields(b.wait(r"mp_predict: ", 10, at, "B's prediction report")[1]))
     _, line = srv.wait(r"ragbody_test: \d+ passed, \d+ failed", 60, since, "the shoves' verdict")
     for l in srv.lines[since:]:
@@ -17322,7 +17326,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
         elif test == "mp_geomodobsidian":
             geomodobsidian(s)
         elif test == "mp_ragbody":
-            ragbody(s, b_set=os.environ.get("QVR_RAGBODY_B", ""))
+            ragbody(s, b_set=os.environ.get("QVR_RAGBODY_B", ""), rounds=int(os.environ.get("QVR_RAGBODY_ROUNDS", "3")),
+                    both="QVR_RAGBODY_BOTH" in os.environ)
         elif test == "mp_cratergrip":
             cratergrip(s)
         elif test == "mp_geomodents":

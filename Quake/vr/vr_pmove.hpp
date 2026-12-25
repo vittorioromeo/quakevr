@@ -326,6 +326,9 @@ struct Body
     virtual void bumped(const trace_t&)
     {
     }
+    // Set by trace: a staggering enemy's body (vr_ragbody.hpp) stopped this walk. Quake's unstick, a hop of 0.1 s's way
+    // for a seam in the level, then took him round it in a frame.
+    bool bodyMet{false};
     // He moved by a slide (not linked yet): touches of what the trace met.
     virtual void impact(const trace_t&)
     {

@@ -29,6 +29,7 @@
 #include "world.h"
 #include "mathlib.h"
 #include "glquake.h"
+#include "Zancle/Math/Exp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strchr.hpp"
 #include "vr_seat.hpp"
@@ -58,6 +59,7 @@ constexpr int ringLen = 40; // poses kept per ragdoll on the client: 0.55 s at 7
 static_assert(ringLen / 72.0 >= netsnap::interpReach, "the ragdolls' pose ring must outlast the clock's lag");
 // ---- Client --------------------------------------------------------------------------------------------------------
 
+constexpr float brakes    = 0.15f; // s: a carried on pace's fading
 constexpr float paceOver  = 0.05f; // s: a body's pace measured over (clientBodyTrace)
 constexpr float aheadMost = 0.4f;  // s: ... and carried on for at most
 
@@ -84,6 +86,7 @@ struct Ring
     ragbody::Fit        fit{};
     ragbody::Shape      shape{};
     glm::vec2           pace{0.f};
+    bool                paced{false}; // ... known (two samples at least)
     Sample              s[ringLen];
 
     [[nodiscard]] const Sample& at(int i) const
@@ -167,13 +170,15 @@ void shapeNow(Ring& r)
     // Its hips' level pace, over about paceOver s.
     const Sample& now = r.at(r.n - 1);
     r.pace            = glm::vec2{0.f};
+    r.paced           = false;
     for (int k = r.n - 2; k >= 0; k--)
     {
         const Sample& was = r.at(k);
         const float   dt  = static_cast<float>(now.time - was.time);
         if (dt >= paceOver || (k == 0 && dt > 0.01f))
         {
-            r.pace = glm::vec2{now.pos[0] - was.pos[0]} / dt;
+            r.pace  = glm::vec2{now.pos[0] - was.pos[0]} / dt;
+            r.paced = true;
             break;
         }
     }
@@ -432,14 +437,14 @@ bool clientBodyTrace(const SeatCtx& ctx,
     bool met = false;
     for (const Ring& r : rags(ctx).rings)
     {
-        if (r.num <= 0 || !r.met || r.n <= 0)
+        if (r.num <= 0 || !r.met || r.n <= 0 || !r.paced)
         {
-            continue;
+            continue; // (its first record alone stopped him where it had been shoved from, and the next let him go: 20 units)
         }
         // (Carried on to the move's time at its hips' level pace: by its place as sent, a round trip old, it stopped
         // him where the server had it 20 units farther on.) His move met in its frame instead, the same.
         const float on = za::clamp(static_cast<float>(ctx.client().mtime[0] - r.at(r.n - 1).time) + ahead, 0.f, aheadMost);
-        const glm::vec2 by = r.pace * on;
+        const glm::vec2 by = r.pace * (brakes * (1.f - za::exp(-on / brakes))); // (a stagger brakes)
         const vec3_t    from{start[0] - by.x, start[1] - by.y, start[2]}, to{end[0] - by.x, end[1] - by.y, end[2]};
         trace_t         t;
         if (ragbody::near(r.shape, from, mins, maxs, to) && ragbody::clip(r.shape, from, mins, maxs, to, t) &&
