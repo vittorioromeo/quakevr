@@ -13,7 +13,7 @@ typedef struct {
 	uint16_t    offset, count;
 	uint8_t     kind, number, flags; // qvk_kind or VK_FIELD_UNUSED, VK_NUMBER_*, VK_FIELD_*
 	uint8_t     stages;              // that sample it
-	uint8_t     binding;             // where its sampler is pushed (set 2) when the pack's textures are pushed ones; else 0
+	uint8_t     binding;             // of its sampler in set 3 when the pack's textures have a set of their own; else 0
 } vk_field;
 
 enum {
@@ -47,7 +47,7 @@ uint32_t                  vk_view_block_size (int block);        // the most tha
 const uint32_t           *vk_pack_code (uint16_t program, int stage /* 0 or 1 */, uint32_t settings, uint32_t *size); // the settings' own copy where the pack has one, else code[stage]
 uint16_t                  vk_pack_find (const char *name);       // "world MODE=1 MARKS=0"; 0: not there
 uint64_t                  vk_pack_hash (void);                   // names the pipeline cache's file with it
-bool                      vk_pack_pushes_textures (void);        // made with --textures pushed
+bool                      vk_pack_own_textures (void);           // made with --textures own
 bool                      vk_pack_load (const char *path);       // developer builds: another whole pack from a file (pack.py run again). False, and nothing changed: it can't be used, for
-                                                                 // instance because a block is another one now. After it: is vk_pack_pushes_textures what the layouts were made for?
+                                                                 // instance because a block is another one now. After it: is vk_pack_own_textures what the layouts were made for?
 bool                      vk_pack_changed (uint16_t program);    // by the last vk_pack_load: its pipelines are out of date

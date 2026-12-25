@@ -205,7 +205,7 @@ def check(out, dump, jobs, say, build, read_report, read_back):
         report = read_report(folder)
         want = count - (layered if platform == "quest" else 0)
         say(len(report["programs"]) == want, f"{platform}: {len(report['programs'])} programs in the pack, of {want}")
-        say({v for p in report["programs"].values() for v in p["versions"]} == {"1.4" if platform == "quest" else "1.6"}, f"{platform}: SPIR-V " + ("1.4" if platform == "quest" else "1.6")
+        say({v for p in report["programs"].values() for v in p["versions"]} == {"1.3"}, f"{platform}: SPIR-V 1.3"
             + ", its capabilities: " + " ".join(map(str, sorted({c for p in report["programs"].values() for c in p["capabilities"]}))))
         fields = [f for p in report["programs"].values() for f in p["fields"]]
         used = [f for f in fields if f["kind"] != pack.UNUSED]

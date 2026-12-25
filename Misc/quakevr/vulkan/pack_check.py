@@ -3,7 +3,7 @@
 
     python Misc/quakevr/vulkan/pack_check.py [forms] [faults] [c] [again] [list] [all] [--out <folder>] [--jobs N]
 
-forms   the texts in Quake/shaders for PC and Quest, textures from the table and pushed, settings as a constant and baked: they compile,
+forms   the texts in Quake/shaders for PC and Quest, textures from the table and in their own set, settings as a constant and baked: they compile,
         pass spirv-val; each texture field's kind and number type is in the pack; the Quest's is medium precision and the PC's isn't
 faults  planted faults, one at a time: each is refused, with the file and the line
 c       qvk_programs.h as C11 and C++20, a struct that disagrees is refused by its assert; vk/vk_pack.c reads what pack.py wrote
@@ -85,7 +85,7 @@ def small(out, name, programs, texts, *more, platform="pc"):
 
 # ---- forms
 
-WAYS = [("pc", ()), ("quest", ()), ("pc", ("--textures", "pushed")), ("quest", ("--textures", "pushed", "--settings", "baked")), ("pc", ("--settings", "baked")), ("pc", ("--ship",))]
+WAYS = [("pc", ()), ("quest", ()), ("pc", ("--textures", "own")), ("quest", ("--textures", "own", "--settings", "baked")), ("pc", ("--settings", "baked")), ("pc", ("--ship",))]
 
 # forms_textures' fields: kind, number type, flags, as textures.frag's macros say.
 FIELDS = dict(Flat_=("2d", "float", 0), Layers_=("array", "float", 0), Cube_=("cube", "float", 0), Volume_=("3d", "float", 0), Samples_=("2d", "float", 1), SampleLayers_=("array", "float", 1),
@@ -99,8 +99,8 @@ MASKS = {"forms_store": dict(storage=1 << 0 | 1 << 6, written=1 << 6, images=0b1
          "forms_mesh MODE=0 BONES=0 MARKS=0 DIRECT=0": dict(storage=1 << 2 | 1 << 3, written=0)}
 
 
-def pushed_places(folder, r):
-    """What is wrong with the pushed samplers: each module's own, by binding, against the fields of each program that has it."""
+def own_places(folder, r):
+    """What is wrong with the samplers of --textures own: each module's own, by binding, against the fields of each program that has it."""
     wrong, code = [], modules(folder, r)
     for p in r["programs"].values():
         fields = {f["binding"]: f for f in p["fields"]}
@@ -108,7 +108,7 @@ def pushed_places(folder, r):
             if m == 0xFFFFFFFF:
                 continue
             for b in pack_spirv.reflect(code[m])["bindings"]:
-                if b["set"] != 2 or b["binding"] < pack.PUSHED:
+                if b["set"] != pack.TEXTURE_SET:
                     continue
                 f = fields.get(b["binding"])
                 flags = (pack.MS if "ms" in b["flags"] else 0) | (pack.SHADOW if "shadow" in b["flags"] else 0)
@@ -135,17 +135,17 @@ def forms(out):
                 got = {f["name"]: (pack.KINDS[f["kind"]], pack.NUMBERS[f["number"]], f["flags"]) for f in p["fields"] if f["kind"] != pack.UNUSED}
                 bound = {f["name"]: f["binding"] for f in p["fields"]}
         say(got == FIELDS, f"{name}: the kind and number type of each of forms_textures' {len(FIELDS)} fields" + ("" if got == FIELDS else f": {got}"))
-        if "pushed" in more:
-            say(sorted(bound.values()) == list(range(32, 32 + len(FIELDS))), f"{name}: each has a place of its own in set 2")
-            wrong = pushed_places(folder, r)
+        if "own" in more:
+            say(sorted(bound.values()) == list(range(len(FIELDS))), f"{name}: each has a place of its own in set 3")
+            wrong = own_places(folder, r)
             say(not wrong, f"{name}: the code has each sampler where the pack says" + "".join("\n        " + w for w in wrong[:5]))
         there = {p["name"]: p for p in r["programs"].values()}
         wrong = [f"{n}: {k} {there[n][k]:#x}, not {v:#x}" for n, masks in MASKS.items() for k, v in masks.items() if there[n][k] != v]
         say(not wrong, f"{name}: what is written, read, stored and taken from the view, as the texts say" + "".join("\n        " + w for w in wrong))
         made = [pack_spirv.Module(m) for m in modules(folder, r)]
         versions, caps = {tuple(m.version) for m in made}, {c for m in made for c in m.capabilities}
-        say(versions == {(1, 4) if platform == "quest" else (1, 6)} and bool(caps & pack.NOT_ON_QUEST) == (platform == "pc"),
-            f"{name}: SPIR-V {', '.join('%d.%d' % v for v in versions)}, a viewport index from the vertex stage in {sum(bool(pack.NOT_ON_QUEST & set(m.capabilities)) for m in made)} stages")
+        say(versions == {(1, 3)} and bool(caps & pack.VIEWPORT_INDEX) == (platform == "pc"),
+            f"{name}: SPIR-V {', '.join('%d.%d' % v for v in versions)}, a viewport index from the vertex stage in {sum(bool(pack.VIEWPORT_INDEX & set(m.capabilities)) for m in made)} stages")
         relaxed = sum(p["relaxed"] for p in r["programs"].values())
         say((relaxed > 0) == (platform == "quest"), f"{name}: {relaxed} RelaxedPrecision values")
         own = sum(p["name"].startswith("forms_") for p in r["programs"].values())
@@ -156,11 +156,11 @@ def forms(out):
     say(len(headers) == 1, "qvk_programs.h is the same for both platforms and all ways")
     # A field that one stage's text has under an #if that is false: the samplers' places are counted after it.
     both = "QVR_BLOCK\n{\n#if EXTRA\n    QVR_TEX A_;\n#endif\n    QVR_TEX B_;\n    QVR_TEX C_;\n};\n"
-    code, said, folder = small(out, "pushed", "program a vs=v.vert fs=f.frag\n    define EXTRA 0\n", {
+    code, said, folder = small(out, "own", "program a vs=v.vert fs=f.frag\n    define EXTRA 0\n", {
         "v.vert": both.replace("#if EXTRA\n    QVR_TEX A_;\n#endif\n", "") + "layout(location = 0) out vec2 out_uv;\nvoid main() { out_uv = texture(QVR_CUBE(C_), vec3(0.0)).xy; gl_Position = vec4(0.0); }\n",
-        "f.frag": both + FRAG + "void main() { o = texture(QVR_2D(B_), in_uv) + texture(QVR_CUBE(C_), vec3(in_uv, 1.0)); }\n"}, "--textures", "pushed")
-    wrong = [said] if code else pushed_places(folder, report(folder))
-    say(not wrong, "pushed: two stages, one with a field under #if 0: the same places in both and in the pack" + "".join("\n        " + w for w in wrong))
+        "f.frag": both + FRAG + "void main() { o = texture(QVR_2D(B_), in_uv) + texture(QVR_CUBE(C_), vec3(in_uv, 1.0)); }\n"}, "--textures", "own")
+    wrong = [said] if code else own_places(folder, report(folder))
+    say(not wrong, "--textures own: two stages, one with a field under #if 0: the same places in both and in the pack" + "".join("\n        " + w for w in wrong))
     # A define whose value is an axis.
     code, said, folder = small(out, "defines", "program a vs=full.vert fs=f.frag\n    axis SIDE 0 1\n    define WAY SIDE\n",
                                {"f.frag": FRAG + "void main()\n{\n#if WAY\n    o = vec4(1.0);\n#else\n    o = vec4(in_uv, 0.0, 0.0);\n#endif\n}\n"})
@@ -288,6 +288,13 @@ def faults(out, jobs):
     code, _, err = build(os.path.join(out, "faults", "viewport", "out"), "quest", shaders=shaders)
     hit = re.search(r"forms/mesh\.vert:43: error: gl_ViewportIndex: .*only pc.*", err)
     say(code == 1 and bool(hit), "a viewport index from the vertex stage in the Quest's pack: " + (hit[0] if hit else err))
+    # What a Quest isn't asked for: refused in its pack alone, and not where the program is the PC's.
+    double = {"f.frag": FRAG + "void main() { o = vec4(float(double(in_uv.x) * 2.0LF)); }\n"}
+    code, said, _ = small(out, "double", "program a vs=full.vert fs=f.frag\n", double, platform="quest")
+    hit = re.search(r"f\.frag:3: error: SPIR-V's capability 10: .*", said)
+    say(code == 1 and bool(hit), "a feature that no Quest is asked for: " + (hit[0] if hit else said))
+    codes = [small(out, "double_pc", "program a vs=full.vert fs=f.frag\n", double)[0], small(out, "double_only", "program a vs=full.vert fs=f.frag\n    only pc\n", double, platform="quest")[0]]
+    say(codes == [0, 0], f"the same text in the PC's pack, and as `only pc` for the Quest: exit {codes}")
     # Every word that a text may not name, each on a line of its own.
     shaders = os.path.join(out, "faults", "words", "shaders")
     shutil.copytree(SHADERS, shaders, dirs_exist_ok=True)
@@ -398,7 +405,7 @@ QVK_SAME_AS_FormsView (mine_t)"""
         code, said = one("bent", "", bent)
         hit = re.search(r"forms/mesh\.vert: Scale", said)
         say(code != 0 and bool(hit), f"a generated struct that somebody changed is refused as {std}: " + (hit[0] if hit else said[:300]))
-    for way in ("forms_pc", "forms_quest_textures_pushed_settings_baked"):
+    for way in ("forms_pc", "forms_quest_textures_own_settings_baked"):
         if os.path.isfile(os.path.join(out, way, "report.json")):
             exe = read_back(way, os.path.join(out, way))
             if exe and "baked" in way:

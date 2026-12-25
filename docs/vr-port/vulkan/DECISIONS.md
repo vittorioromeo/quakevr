@@ -12,7 +12,8 @@ The author's word, 2026-12-25. Workers follow these; a design may not reopen the
    the answer of 22:41 on the questions page, given while the driver was unknown; any brief or text that says the Quest 2 is dropped is out of date.)
    The Quest Pro and the Quest 2 have the same chip and, by all reports, the same driver: Vulkan 1.1.295, not 1.3, with what the design uses as extensions (CAPS.md, "Adreno 650").
    So on the Quest the minimum is Vulkan 1.1 **with the extensions named there**, asked for one by one, never by the version number; nothing may need `VK_KHR_dynamic_rendering`,
-   `VK_KHR_maintenance4` or a viewport index from the vertex shader; the Quest's shader pack is SPIR-V 1.4 for Vulkan 1.1. One Quest build for all of them. PC and Linux stay at 1.3.
+   `VK_KHR_maintenance4` or a viewport index from the vertex shader; every shader pack is compiled for Vulkan 1.1 (SPIR-V 1.3), PC's too, so the PC runs what the headsets run. One Quest build for all of them; each Quest, the 3 as well, is asked for a 1.1 device
+   with the extensions by name. PC and Linux keep Vulkan 1.3 as their minimum.
    The author seems to have a Quest Pro (to be asked for `cmd gpu vkjson` and tests); no Quest 2 is known here: until a real one has run it, notes and texts call it untested.
 5. **Two console settings go with OpenGL**: `gl_compress_textures` (off by default, the driver did it) is dropped; `vid_vsync` 2, 3 and 4 mean
    on, as 1 does. The menu's V-Sync box works as before.

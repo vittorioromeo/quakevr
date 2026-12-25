@@ -16,7 +16,7 @@ typedef struct {
 
 typedef struct {
 	char	 magic[4];
-	uint32_t format, platform, flags; // flags: 1 pushed textures, 2 baked settings, 4 for shipping
+	uint32_t format, platform, flags; // flags: 1 textures in a set of their own, 2 baked settings, 4 for shipping
 	uint64_t interface_hash, hash;
 	uint32_t count, nummodules;
 	part_t	 programs, fields, bakes, modules, viewimages, viewblocks, strings, code;
@@ -257,7 +257,7 @@ uint64_t vk_pack_hash (void)
 	return Pack ()->head->hash;
 }
 
-bool vk_pack_pushes_textures (void)
+bool vk_pack_own_textures (void)
 {
 	return (Pack ()->head->flags & 1) != 0;
 }

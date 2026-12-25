@@ -8,12 +8,12 @@ vk/vk_pack.c), shaders.qvkpack, and cache.bin (what was compiled: only what chan
 isn't written. The stamp is touched at the end; <stamp>.d lists what was read (a Makefile's rule, for Ninja's depfile).
 Anything wrong with a text: `Quake/shaders/bloom/down.frag:12: error: ...` and exit code 1; cache.bin alone is written then.
 A shader changed while the game runs: the same command again, then vk_pack_load (vk/vk_pack.h) on the new shaders.qvkpack.
-The PC's pack is SPIR-V 1.6 for Vulkan 1.3, the Quest's 1.4 for Vulkan 1.1 (docs/vr-port/vulkan/DECISIONS.md, 4).
+Both packs are SPIR-V 1.3 for Vulkan 1.1 (docs/vr-port/vulkan/DECISIONS.md, 4), and the Quest's asks for no more than all Quests have.
 
 Options: --shaders <folder>       other texts (default Quake/shaders)
          --only <regex>           checks these programs alone, while others are still wrong: makes no pack and no header
          --ship                   the PC's pack without the code that is `only quest` (else it is there: -vkmobile runs the Quest's path)
-         --textures table|pushed  a block's textures from the table (default), or as samplers pushed into set 2, binding 32 on
+         --textures table|own     a block's textures from the table (default), or as samplers in a set of the draw's own, 3
          --settings constant|baked  the settings as a specialisation constant (default), or also a copy of the code for each `bake` word
          --report <json>          everything known of each program
          --converted              the texts are glsl_to_vk.py --prelude's: the view's blocks 0 and 1 have several layouts there still
@@ -56,16 +56,20 @@ PLATFORMS = ("pc", "quest")
 STAGES = ("vs", "fs", "cs")
 GLSLC_STAGE = {"vs": "vertex", "fs": "fragment", "cs": "compute"}
 PUSH_LIMIT = 128
-STORES, PUSHED = 16, 32  # set 2: storage images from 16, --textures pushed from 32
+STORES = 16  # set 2: storage images from here on
+TEXTURE_SET = 3  # --textures own: a block's textures, in its order
 KINDS = ("2d", "array", "cube", "3d")
 NUMBERS = ("float", "int", "uint")
 MS, SHADOW = 1, 2
 UNUSED = 255
 WHOLE_WORD = 0xFFFFFFFF
-# What glslc and spirv-val are asked for. The Quest Pro's and Quest 2's driver is 1.1 with VK_KHR_spirv_1_4.
-TARGETS = {"pc": (["--target-env=vulkan1.3"], "vulkan1.3"), "quest": (["--target-env=vulkan1.1", "--target-spv=spv1.4"], "vulkan1.1spv1.4")}
-# SPIR-V's capabilities for gl_Layer and gl_ViewportIndex out of a vertex shader (VK_EXT_shader_viewport_index_layer): not on those two.
-NOT_ON_QUEST = {69, 70, 5254}
+TARGET = "vulkan1.1"  # both platforms': the PC runs what the headsets run
+# SPIR-V's capabilities for gl_Layer and gl_ViewportIndex out of a vertex shader (VK_EXT_shader_viewport_index_layer): the Quest Pro and the Quest 2 lack it.
+VIEWPORT_INDEX = {69, 70, 5254}
+# What a Quest's module may ask for: what every device has (Matrix, Shader, InputAttachment, Sampled1D, Image1D, SampledBuffer, ImageBuffer, ImageQuery, DerivativeControl), and by the features
+# of DESIGN.md, section 8: Geometry (gl_PrimitiveID), ClipDistance, SampleRateShading, StorageImageExtendedFormats, DrawParameters, MultiView, ShaderNonUniform, RuntimeDescriptorArray,
+# SampledImageArrayNonUniformIndexing.
+QUEST_HAS = {0, 1, 40, 43, 44, 46, 47, 50, 51, 2, 32, 35, 49, 4427, 4439, 5301, 5302, 5307}
 
 # The view's numbers, as in vk/qvk.h (compared with it), and what each image is.
 VIEW_BLOCKS = "FRAME CULL OWN RETRO BOUGHS EYES WET TEMPORAL".split()
@@ -100,7 +104,7 @@ C_WORDS = set("""alignas alignof and asm auto bool break case catch char class c
 long mutable namespace near far new not operator or private protected public register restrict return short signed sizeof static struct switch template this throw true try typedef typename union unsigned
 using virtual void volatile while small interface near far""".split())
 
-# The names that the prelude declares itself; pushed_textures adds the QvrS_ ones.
+# The names that the prelude declares itself; own_textures adds the QvrS_ ones.
 PRELUDE_NAME = re.compile(r"Qvr(Eyes|Block|TileColor|TileDepth|Smp|SmpShadow|S_\w+|T(2D|Array|Cube|3D|MS|MSArray|U2D|I2D|U3D))")
 PRELUDE_FIELD = re.compile(r"Qvr(ViewProj|EyePos|Target)")  # QvrEyes'
 PRELUDE_AT = {"QvrEyes": (0, VIEW_BLOCKS.index("EYES")), "QvrBlock": (2, 31), "QvrTileColor": (2, 24), "QvrTileDepth": (2, 25), "QvrSmp": (1, 1), "QvrSmpShadow": (1, 1)}
@@ -110,7 +114,7 @@ def is_prelude(name, where, binding):
     """Whether what has one of the prelude's names is the prelude's own."""
     if name in PRELUDE_AT:
         return PRELUDE_AT[name] == (where, binding)
-    return where == 2 and binding >= PUSHED if name.startswith("QvrS_") else (where, binding) == (1, 0)
+    return where == TEXTURE_SET if name.startswith("QvrS_") else (where, binding) == (1, 0)
 
 
 Program = collections.namedtuple("Program", "name files line defines axes only without base count")
@@ -323,8 +327,8 @@ class Text:
         return self.find(name)[0]
 
 
-def pushed_textures(text, fields):
-    """The text with its block's textures as samplers of their own (set 2, binding 32 on). Indices from records stay the table's.
+def own_textures(text, fields):
+    """The text with its block's textures as samplers of their own (set 3). Indices from records stay the table's.
     The numbers here are not the last ones: which fields a block really has shows when #if is done (compile_one)."""
     seen, order = {}, list(fields)
 
@@ -337,7 +341,7 @@ def pushed_textures(text, fields):
     out = []
     for line in text.split("\n"):  # (`#define Scene QVR_2D(Scene_)` is a line too)
         out.append(re.sub(r"\bQVR_(2D_SHADOW|2D_MIXED|MS_ARRAY|2D|ARRAY|CUBE|3D|MS|U2D|I2D|U3D)\s*\(\s*(\w+)\s*(?=[)\[])((?:\[[^\]]*\])?)\s*\)", lambda m: one(m) + (m[3] if m[2] in seen else ""), line))
-    head = "".join(f"layout(set = 2, binding = {PUSHED + order.index(f)}) uniform {TABLE_FORMS[form][0]} QvrS_{f}{fields[f]};\n" for f, form in seen.items())
+    head = "".join(f"layout(set = {TEXTURE_SET}, binding = {order.index(f)}) uniform {TABLE_FORMS[form][0]} QvrS_{f}{fields[f]};\n" for f, form in seen.items())
     return head + "\n".join(out)
 
 
@@ -368,21 +372,20 @@ def run(cmd, data):
     return subprocess.run(cmd, input=data, capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
 
-def compile_stage(sdk, platform, stage, source, bake):
+def compile_stage(sdk, stage, source, bake):
     """(SPIR-V or None, what the compiler said). Reads and writes pipes: no files."""
-    target, env = TARGETS[platform]
-    r = run([sdk["glslc"], f"-fshader-stage={GLSLC_STAGE[stage]}", *target, "-O0", "-o", "-", "-"], source.encode())
+    r = run([sdk["glslc"], f"-fshader-stage={GLSLC_STAGE[stage]}", f"--target-env={TARGET}", "-O0", "-o", "-", "-"], source.encode())
     said = r.stderr.decode("utf-8", "replace").strip()
     if r.returncode or not r.stdout:
         return None, said or "glslc gave nothing"
     code = r.stdout
     if bake:  # a constant word's branches go, as #if would have it
-        r = run([sdk["spirv-opt"], f"--target-env={env}", "--scalar-block-layout", "--eliminate-dead-branches", "--merge-blocks", "--eliminate-dead-functions", "--eliminate-dead-variables",
+        r = run([sdk["spirv-opt"], f"--target-env={TARGET}", "--scalar-block-layout", "--eliminate-dead-branches", "--merge-blocks", "--eliminate-dead-functions", "--eliminate-dead-variables",
                  "--eliminate-dead-const", "-", "-o", "-"], code)
         if r.returncode or not r.stdout:
             return None, "spirv-opt: " + r.stderr.decode("utf-8", "replace").strip()
         code = r.stdout
-    r = run([sdk["spirv-val"], "--target-env", env, "--scalar-block-layout", "--uniform-buffer-standard-layout", "-"], code)
+    r = run([sdk["spirv-val"], "--target-env", TARGET, "--scalar-block-layout", "--uniform-buffer-standard-layout", "-"], code)
     if r.returncode:
         return None, "spirv-val: " + (r.stderr + r.stdout).decode("utf-8", "replace").strip()
     return code, said
@@ -396,25 +399,25 @@ class Stage:
 
 
 def textures_of(block, text):
-    """A compiled block's fields that are textures, in its order: the order of the pushed samplers' bindings."""
+    """A compiled block's fields that are textures, in its order: the order of their bindings in a set of their own."""
     return [name for name, _, _ in block["type"][2] if name in text.textures] if block else []
 
 
-def compile_one(sdk, platform, s):
+def compile_one(sdk, s):
     """Fills what the cache keeps: the code without names, and what it says of itself. Or errors."""
-    code, said = compile_stage(sdk, platform, s.stage, s.source, s.bake)
+    code, said = compile_stage(sdk, s.stage, s.source, s.bake)
     if code is None:
         return None, None, said
     info = pack_spirv.reflect(code)
     if info["block"] and pack_spirv.size_of(info["block"]["type"]) > PUSH_LIMIT:
-        code, said = compile_stage(sdk, platform, s.stage, s.big_source, s.bake)
+        code, said = compile_stage(sdk, s.stage, s.big_source, s.bake)
         if code is None:
             return None, None, said
         info = pack_spirv.reflect(code)
     if any(b["name"].startswith("QvrS_") for b in info["bindings"]):
-        code = pack_spirv.rebound(code, {f"QvrS_{f}": PUSHED + k for k, f in enumerate(textures_of(info["block"], s.text))})
+        code = pack_spirv.rebound(code, {f"QvrS_{f}": k for k, f in enumerate(textures_of(info["block"], s.text))})
         info = pack_spirv.reflect(code)
-    for b in info["bindings"]:  # --textures pushed: the fields' own samplers
+    for b in info["bindings"]:  # --textures own: the fields' samplers
         if b["name"].startswith("QvrS_"):
             info["textures"].append([b["name"][5:], [[b["kind"], b["number"], b["flags"]]]])
     return pack_spirv.stripped(code), info, said
@@ -721,7 +724,7 @@ def write_pack(platform, args, count, records, names, modules, views, interface)
     for p in parts:
         offsets += [head + len(body), len(p)]
         body += p
-    flags = (1 if args.textures == "pushed" else 0) | (2 if args.settings == "baked" else 0) | (4 if args.ship else 0)
+    flags = (1 if args.textures == "own" else 0) | (2 if args.settings == "baked" else 0) | (4 if args.ship else 0)
     digest = hashlib.sha256(struct.pack("<2I", PLATFORMS.index(platform), flags) + interface + body).digest()[:8]
     return b"QVKP" + struct.pack("<3I", FORMAT, PLATFORMS.index(platform), flags) + interface + digest + struct.pack("<2I", count, len(modules)) + struct.pack(f"<{len(offsets)}I", *offsets) + body, digest
 
@@ -785,7 +788,7 @@ def main(argv=None):
     ap.add_argument("--shaders", default=os.path.join(REPO, "Quake", "shaders"))
     ap.add_argument("--only")
     ap.add_argument("--ship", action="store_true")
-    ap.add_argument("--textures", choices=("table", "pushed"), default="table")
+    ap.add_argument("--textures", choices=("table", "own"), default="table")
     ap.add_argument("--settings", choices=("constant", "baked"), default="constant")
     ap.add_argument("--report")
     ap.add_argument("--converted", action="store_true")
@@ -880,7 +883,7 @@ def main(argv=None):
         at = (name, stage, mine, bake)
         if at in stages:
             return stages[at]
-        body = pushed_textures(t.text, t.textures) if args.textures == "pushed" else t.text
+        body = own_textures(t.text, t.textures) if args.textures == "own" else t.text
         head = ["#version 460", "#extension GL_GOOGLE_cpp_style_line_directive : require", f"#define QVR_{stage.upper()} 1", "#define QVR_MP" + (" mediump" if platform == "quest" else "")]
         if platform == "quest":
             head += ["precision highp float;", "precision highp int;"]  # what they are anyway: glslang wants it said where mediump is
@@ -926,7 +929,7 @@ def main(argv=None):
             todo.setdefault(s.key, []).append(s)
     warnings = []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
-        work = {pool.submit(compile_one, sdk, platform, same[0]): same for same in todo.values()}
+        work = {pool.submit(compile_one, sdk, same[0]): same for same in todo.values()}
         for job in concurrent.futures.as_completed(work):
             same = work[job]
             code, info, said = job.result()
@@ -975,7 +978,10 @@ def main(argv=None):
             check_pair(of["vs"], of["fs"], bad)
             check_buffers(of["vs"], of["fs"], bad)
         for s in of.values():
-            if platform == "quest" and number not in elsewhere and NOT_ON_QUEST & set(s.info["capabilities"]):
+            strange = set(s.info["capabilities"]) - QUEST_HAS if platform == "quest" and number not in elsewhere else set()
+            if strange - VIEWPORT_INDEX:
+                bad(s.text.place("main"), f"SPIR-V's capability {', '.join(map(str, sorted(strange - VIEWPORT_INDEX)))}: DESIGN.md, section 8, asks for no such feature on a Quest ({who})")
+            if strange & VIEWPORT_INDEX:
                 name = next((w for w in ("gl_ViewportIndex", "gl_Layer") if w in s.text.words), "gl_Layer")
                 bad(s.text.place(name), f"{name}: the Quest Pro and the Quest 2 can't write it in a vertex shader: `only pc` in programs.txt ({who})")
             if s.info["block"]:
@@ -1029,7 +1035,7 @@ def main(argv=None):
                 fields.append(dict(name=name, offset=offset, count=t[1] if t[0] == "a" else 1, kind=KINDS.index(kind[0]) if kind else UNUSED, number=NUMBERS.index(kind[1]) if kind else UNUSED,
                                    flags=kind[2] if kind else 0, stages=sum(1 << STAGES.index(s) for s, i in infos.items() if any(name == n for n, _ in i["textures"])
                                                                            or any(b["name"] == "QvrS_" + name and b["live"] for b in i["bindings"])),
-                                   binding=PUSHED + block["textures"].index(name) if args.textures == "pushed" else 0))
+                                   binding=block["textures"].index(name) if args.textures == "own" else 0))
         first = module(of.get("vs") or of.get("cs"))
         for b in live:
             if b["set"] == 2 and b["what"] == "buffer":
