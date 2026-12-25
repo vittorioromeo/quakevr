@@ -5274,8 +5274,8 @@ ARMSYNC_KINDS = (("monster_vr_grunt", 150, -60, 26), ("monster_vr_enforcer", 210
                  ("monster_vr_dguard", 420, 90, 0))
 ARMSYNC_SECONDS = 8
 ARMSYNC_HEAD = 6.0    # degrees between a head as B draws it and as the host does at the same moment, on average,
-ARMSYNC_HEAD95 = 20.0 # ... p95: a flinch's shake is each machine's own (up to 17.5; before coopsync 29 to 80)
-ARMSYNC_BODY = 3.0    # ... while their bodies face the same way within this: one that turns 300 degrees/s is drawn a few ms apart
+ARMSYNC_HEAD95 = 20.0 # ... p95 (up to 17.5 in four runs; before coopsync 21 to 97 in three)
+ARMSYNC_BODY = 3.0    # ... while their bodies face the same way within this: after a hitch of 0.1 s the two games' pictures are up to 0.1 s apart for seconds
 ARMSYNC_WORN = 0.5    # units a worn tank or pack may sit elsewhere on its wearer's back at B, p95
 ARMSYNC_TURN = 3.0    # ... and degrees
 MP_AH = re.compile(r"mp_ah: t=(\S+) n=(\d+) m=(\S+) yaw=(\S+) fw=(\S+) tilt=(\S+)")

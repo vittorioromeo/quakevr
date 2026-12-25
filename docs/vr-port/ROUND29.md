@@ -1325,15 +1325,22 @@ Measured by `mp_test.py armsync` (new, in the suite): seven armed enemies of all
 vrtesthall for 8 s while B walks from side to side; both games log what they draw (`vr_mp_armlog`, Debug > Network: Log Armed Enemies as
 Drawn) and B's is compared with the host's at the same moment of game time.
 
-| B against the host | before | after |
+| B against the host (the seven enemies' lowest to highest) | before, 3 runs | after, 4 runs |
 |---|---|---|
-| a head, on average (one row a kind) | 14 to 27 degrees | 0.8 to 3.6 |
-| a head, 95th percentile | 29 to 81 degrees | 2.5 to 17.5 |
-| a tank on its back, 95th percentile | 1.7 to 2.5 units | 0.01 |
-| a pack on its back, 95th percentile | 4.5 to 4.7 units | 0.01 |
+| a head, on average, the bodies within 3 degrees (what the test checks) | 12 to 32 degrees | 0.8 to 6.1 |
+| the same, 95th percentile | 21 to 97 degrees | 2.5 to 17.5 |
+| a head, on average, every moment | 12 to 32 degrees | 0.8 to 7.6 |
+| the same, 95th percentile | 21 to 97 degrees | 3 to 37 |
+| a tank on its back, 95th percentile | 1.7 to 2.9 units | 0.01 |
+| a pack on its back, 95th percentile | 2.7 to 7.7 units | 0.01 |
 
-What is left of the heads is a flinch's shake (each machine's own). Moments with the two bodies turned over 3 degrees apart are left out:
-one that spins is drawn a few milliseconds apart.
+The test leaves out the moments the two **bodies** are turned over 3 degrees apart: 0 to 19% of an enemy's before, 1 to 50% after. The bodies
+aren't sent differently; the two pictures drift apart in time. It jumps to 50 to 100 ms about when a game hitches for about 0.1 s and shrinks
+again over seconds (seen before too: the third run, -35 and -100 ms). In the last run, that one shift taken out, the heads are 0.7 to 1.7
+degrees off over every moment (p95 2 to 6). **Open:** a hitch of 98 to 121 ms came in all four runs after, in one of the three before (115 ms).
+That may be chance or the machine's load; the frame watch names only the one over 300 ms (a run before: waiting for the screen). Not looked
+for further, nor why the clocks take seconds to come together again. The averages' limit is 6 degrees and one grunt had 5.7: it may fail on
+such a run.
 
 Bandwidth (`mp_armed`, two runs each, six armed grunts): B's link down in the fight 17.7 and 25.4 KB/s before, 17.2 and 17.4 after; a pose's
 entry 16.9 and 17.8 bytes before, 16.2 and 15.1 after: the fight decides, no cost shows. Idle 5.9 and 7.2 before, 6.2 and 6.1 after. `mp_loss` is over its
