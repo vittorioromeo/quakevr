@@ -47,4 +47,19 @@
     #define _UNICODE 1 // NOLINT(bugprone-reserved-identifier)
 #endif
 
+// MinGW's `<winnt.h>` includes `<x86intrin.h>`, with every AVX-512 intrinsic: more than half of the cost of `<windows.h>`.
+// It only needs `<emmintrin.h>`, which it includes as well, so pretend that `<x86intrin.h>` is already there. Code that
+// needs the other intrinsics (also through SDK macros such as `ReadTimeStampCounter`) must include it, before or after.
+#if defined(__MINGW32__) && !defined(__X86INTRIN_H) && !defined(_X86INTRIN_H_INCLUDED)
+    #define ZA_PRIV_SKIP_X86INTRIN
+    #define __X86INTRIN_H         // Clang
+    #define _X86INTRIN_H_INCLUDED // GCC
+#endif
+
 #include <windows.h> // IWYU pragma: export
+
+#ifdef ZA_PRIV_SKIP_X86INTRIN
+    #undef __X86INTRIN_H
+    #undef _X86INTRIN_H_INCLUDED
+    #undef ZA_PRIV_SKIP_X86INTRIN
+#endif

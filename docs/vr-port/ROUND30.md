@@ -118,3 +118,12 @@ them within a third of a second. A hard pull (1.5 m/s) still lifts it, after a q
 - **A lying one** dragged slowly still reads up to 1500 to 4000 N and may be lifted: its weight on the floor, as decided in ROUND23
   ("Lift only"). Not changed.
 - `vr_wornpack_test` 3, 13, 33: 12/0 at 3 seeds on e1m1. The throw at their end still flips on vrtesthall: BACKLOG.md. Scene `pack_pull`.
+
+## zancleup3: Zancle upgraded to upstream master e5abd2cc (agent/zancleup3, 2026-12-26)
+
+No change in play is expected. From `bf6715c4`, with `zancle_vendor.py --update`: three files, no edit of ours needed.
+- `ParallelFor`: compiled once, in the library, instead of at each call. We have one call (`vr_jobs.cpp`), so the build gains little.
+  A chunk costs 0.5 to 0.9 ns more; ours are few and costly.
+- `WindowsHeader.hpp`: changed for MinGW only, nothing for clang-cl.
+- Built: Release and Debug, no warning, with the source checks. No test was run (the author's word): `vr_jobs_test` is the one for
+  `ParallelFor`. Not built: ThinLTO, the Quest, Linux.
