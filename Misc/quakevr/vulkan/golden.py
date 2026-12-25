@@ -8,6 +8,16 @@
   python golden.py stability gl gl_b [gl_c...]  sets of ONE renderer against the first: its own noise -> <root>/stability.json
   python golden.py compare gl vk [--only RE]    two renderers, judged against that noise; exit 1 on a difference
   python golden.py sheet gl [--only RE]         contact sheets of a set (<root>/sheets/<label>_<n>.png)
+  python golden.py page a.bin b.bin [p.png]     two dumps of vr_gfx_selftest's page, cell by cell (DUMP_NAMES.md)
+  python golden.py lane vkref 51 [qbase]        a lane's folder made ready for run.sh by hand (prepare_lane)
+
+--flat (every command): the headset's scenes drawn on the flat screen, for the port until it draws both eyes. A scene's
+eye picture is then the window's, <scene>__<shot>_F.png; what only a headset has (mock hands and head, the eyes'
+settings) is left out, a head's look put into the scene's setpos. The flat scenes are what they are without it.
+
+--files (record): the reference tree's file mask (agent/vkref, vr/vr_ref.cpp): only these source files may draw.
+A name (r_world.c, vr/vr_water.cpp), or a list of them in a .txt (Quake/vk/ported.txt). --without: every file but these.
+  python golden.py record --tree vkref --label ref_c2 --flat --files Quake/vk/ported.txt r_sprite.c --only particles
 
 A scene is one game: a mock headset (both eyes, 1024 square, vr_eyeshot) or the flat screen (960x540, screenshot), the
 clock fixed (vr_fixed_frames 1, run.ps1), the server's and the particles' random numbers seeded, the last dither off,
@@ -44,14 +54,49 @@ AGENTS = "C:/OHWorkspace/qvr-agents"
 ROOT = KIT + "/bases/vulkan_golden"
 BASH = "C:/Program Files/Git/bin/bash.exe"
 FIRST_LANE = 41  # (run_baseline.py 0-8, run.sh's own 11-16, check.py 17-18, the online suite 22-27)
+LANE_OWN = ("cache", "screenshots", "eyeshots", "profile", "diagnostics", "logs", "crash", "relit_custom", "scratch", "saves")  # (run.ps1's $laneWritable)
 STEADY = 0.0005  # the share of pixels past the threshold up to which a picture counts as steady from run to run
+FLAT = "_F"      # (the file name's end of a headset scene's picture taken on the flat screen)
+VR_ONLY = re.compile(r"vr_mock_|vr_waituntil |vr_stereo_single|vr_window_view |\+grabright|-grabright")  # commands --flat leaves out
 LOG_FILTER = r"^Wrote (eyeshots|screenshots)/|ENGINE|exit=|TIMEOUT|Unknown command|couldn't|can't find|rror|not found"
 BAD_LINES = re.compile(r"^(?:ENGINE.*|TIMEOUT.*|Unknown command.*|.*VUID-.*|.*SYNC-HAZARD.*)$", re.M)
 
 
+def flatten(script):
+    """A headset scene's script for the flat screen: every picture the window's, the headset's own commands left out; the
+    head's look (vr_mock_look) goes into the last setpos."""
+    out, place, looked, look = [], None, "", (0.0, 0.0)
+    for cmd in (c.strip() for c in script.split(";")):
+        word = cmd.split()
+        if cmd.startswith("@"):
+            out.append("@win " + word[1])
+        elif cmd.startswith("setpos ") and len(word) == 7:
+            place, look = word, (0.0, 0.0) if place is None else look
+            out.append(turned(place, look))
+        elif cmd.startswith("vr_mock_look "):
+            look = float(word[1]), float(word[2])
+            if place:
+                out.append(turned(place, look))
+        elif cmd.startswith("map ") or cmd.startswith("vr_scenario "):
+            place, look = None, (0.0, 0.0)
+            out.append(cmd)
+        elif cmd.startswith("vr_waituntil "):
+            out.append("wait60")
+        elif not VR_ONLY.match(cmd):
+            out.append(cmd)
+    return ";".join(out)
+
+
+def turned(place, look):
+    return "setpos %s %g %g %s" % (" ".join(place[1:4]), float(place[4]) + look[0], float(place[5]) + look[1], place[6])
+
+
 class Scene:
-    def __init__(self, name, features, script, mode, base, timeout, unstable, until):
+    def __init__(self, name, features, script, mode, base, timeout, unstable, until, flat=None, on_flat=False):
         self.until = until
+        self.as_flat = on_flat and mode == "vr"  # (a headset scene on the flat screen)
+        if self.as_flat:
+            script, mode = flatten(flat or script), "flat"
         self.name, self.features, self.mode, self.base, self.timeout, self.unstable = name, features, mode, base, timeout, unstable
         self.shots = []  # (label, kind: eye | win | hdr), in the order the script takes them
         out = []
@@ -68,20 +113,23 @@ class Scene:
 
     def commands(self, pre):
         first = ["sv_random_seed 1", "vr_particle_seed 1", "vr_dither 0", "vr_dynres 0", "con_notifytime 0", "vr_tips 0"]
+        if self.mode == "vr" or self.as_flat:
+            first += ["vr_gate_picture off"]  # (the hub gate's still: from the disk, if an earlier run made it)
         if self.mode == "vr":
-            first += ["vr_foveated 0", "vr_mock_eye_size 1024", "vr_mirror_hz 0", "vr_gate_picture off"]  # (the hub gate's still: from the disk, if an earlier run made it)
+            first += ["vr_foveated 0", "vr_mock_eye_size 1024", "vr_mirror_hz 0"]
         return ";".join(first + ([pre] if pre else []) + [self.script] + ([] if self.until else ["echo GOLDEN_DONE", "toggleconsole", "quit"]))
 
     def files(self):
         """[(file name, kind)]"""
         out = []
         for label, kind in self.shots:
-            out += [("%s__%s%s.png" % (self.name, label, e), kind) for e in (("",) if kind == "win" else ("_L", "_R"))]
+            out += [("%s__%s%s.png" % (self.name, label, e), kind)
+                    for e in ((FLAT,) if self.as_flat else ("",) if kind == "win" else ("_L", "_R"))]
         return out
 
 
-def scenes(only):
-    return [s for s in (Scene(**d) for d in golden_scenes.SCENES) if not only or re.search(only, s.name)]
+def scenes(args):
+    return [s for s in (Scene(on_flat=args.flat, **d) for d in golden_scenes.SCENES) if not args.only or re.search(args.only, s.name)]
 
 
 # ---- recording
@@ -91,14 +139,49 @@ def copy(src, dst):
         g.write(f.read())
 
 
+def prepare_lane(tree, base, lane):
+    """The lane's links to the tree's data, before run.ps1 makes them: for a tree that lies on another drive behind a
+    junction (F:, the port's), PowerShell gives their target without its drive and run.ps1's links all fail, the game then
+    without maps and models."""
+    import _winapi
+    src = "%s/%s/quakevr" % (AGENTS, tree)
+    dst = "%s/bases/%s/%s.lane%d/quakevr" % (KIT, tree, base, lane)
+    if not os.path.isdir("%s/bases/%s/%s" % (KIT, tree, base)):
+        sys.exit("golden.py: no game folder bases/%s/%s in the kit" % (tree, base))
+    os.makedirs(dst, exist_ok=True)
+    for name in os.listdir(src):
+        if os.path.isdir(src + "/" + name) and name not in LANE_OWN and not os.path.exists(dst + "/" + name):
+            _winapi.CreateJunction(os.path.realpath(src + "/" + name), dst + "/" + name)
+
+
+def mask_words(args):
+    """QVR_REF_FILES' value (vr/vr_ref.cpp) from --files and --without; "" no mask."""
+    def word(f):
+        path = f if os.path.isfile(f) else "%s/%s/%s" % (AGENTS, args.tree, f)
+        return "@" + os.path.abspath(path).replace("\\", "/") if f.endswith(".txt") else f
+    if args.files and args.without:
+        sys.exit("golden.py: --files or --without, not both")
+    for f in args.files:
+        if f.endswith(".txt") and not os.path.isfile(word(f)[1:]):
+            sys.exit("golden.py: no list %s" % f)
+    return ";".join([word(f) for f in args.files] + ["-" + f for f in args.without])
+
+
 def record_one(scene, args, lane, out):
     """Runs a scene's game, files its pictures into `out`."""
     t0 = time.time()
+    prepare_lane(args.tree, scene.base, lane)
     extra = " ".join(x for x in (args.extra_args, "-flatscreenmode -noudp" if scene.mode == "flat" else "") if x)
     cmd = [BASH, KIT + "/run.sh", args.tree, "-Draw", "-Base", scene.base, "-Script", scene.commands(args.pre), "-Timeout",
            str(scene.timeout), "-QuitOn", scene.until or "GOLDEN_DONE", "-Filter", LOG_FILTER] + (["-ExtraArgs", extra] if extra else [])
     env = dict({"SLOTS": "6"}, **os.environ)  # (slots.sh: six games at once on this PC, the other sessions' counted)
     env.update({"QVR_LANE": str(lane)}, **dict(e.split("=", 1) for e in args.env))
+    mask = mask_words(args)
+    if mask:
+        env["QVR_REF_FILES"] = mask
+    if args.pipelines:  # (every draw's state, for pipelines.py)
+        os.makedirs(out + "/pipelines", exist_ok=True)
+        env["QVR_REF_PIPELINES"] = "%s/pipelines/%s.tsv" % (out, scene.name)
     p = subprocess.run(cmd, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
     text = p.stdout + p.stderr
     os.makedirs(out + "/logs", exist_ok=True)
@@ -122,6 +205,8 @@ def record_one(scene, args, lane, out):
         except OSError as e:
             problems.append(str(e))
     problems += sorted(set(BAD_LINES.findall(text + "\n" + console)))[:4]
+    if mask and "vr_ref_files:" not in console:
+        problems.append("the game knows no file mask (--files, --without: the reference tree's, vkref)")
     if args.expect and not re.search(args.expect, console):
         problems.append("the log has no line like %r: drawn by another renderer?" % args.expect)
     renderer = re.search(r"^(?:GL_RENDERER|VK_DEVICE):.*", console, re.M)
@@ -133,7 +218,7 @@ def record(args):
     out = "%s/%s" % (ROOT, args.label)
     os.makedirs(out, exist_ok=True)
     todo = queue.Queue()
-    for s in sorted(scenes(args.only), key=lambda s: -s.timeout):
+    for s in sorted(scenes(args), key=lambda s: -s.timeout):
         todo.put(s)
     results, lock, t0 = [], threading.Lock(), time.time()
 
@@ -162,7 +247,7 @@ def record(args):
     if os.path.exists(meta_path):
         with open(meta_path, encoding="utf-8") as f:
             meta = json.load(f)
-    meta.update(label=args.label, commit=git, exe_sha256=exe, extra_args=args.extra_args, env=args.env, pre=args.pre,
+    meta.update(label=args.label, commit=git, exe_sha256=exe, extra_args=args.extra_args, env=args.env, pre=args.pre, flat=args.flat, mask=mask_words(args),
                 recorded=time.strftime("%Y-%m-%d %H:%M:%S"))
     for r in results:
         meta["scenes"][r["scene"]] = r
@@ -221,11 +306,11 @@ def measure_pair(pa, pb, threshold):
     return m
 
 
-def measure_all(a, b, only, threshold):
+def measure_all(a, b, args):
     """[(scene, file, numbers)]"""
-    items = [(s, f) for s in scenes(only) for f, _ in s.files()]
+    items = [(s, f) for s in scenes(args) for f, _ in s.files()]
     with ThreadPoolExecutor(6) as ex:
-        numbers = ex.map(lambda i: measure_pair("%s/%s/%s" % (ROOT, a, i[1]), "%s/%s/%s" % (ROOT, b, i[1]), threshold), items)
+        numbers = ex.map(lambda i: measure_pair("%s/%s/%s" % (ROOT, a, i[1]), "%s/%s/%s" % (ROOT, b, i[1]), args.threshold), items)
         return [(s, f, m) for (s, f), m in zip(items, numbers)]
 
 
@@ -247,12 +332,14 @@ def worse(old, new):
 def stability(args):
     path = ROOT + "/stability.json"
     data = {}
-    if args.only and os.path.exists(path):
+    if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
+        if not args.only:  # (a whole set: the flat screen's pictures of the headset's scenes are a set of their own)
+            data = {k: v for k, v in data.items() if k.endswith(FLAT + ".png") != args.flat}
     seen = {}
     for b in args.labels[1:]:
-        for s, f, m in measure_all(args.labels[0], b, args.only, args.threshold):
+        for s, f, m in measure_all(args.labels[0], b, args):
             seen[f] = worse(seen[f], m) if f in seen else m
     count = dict.fromkeys(("identical", "steady", "UNSTABLE", "MISSING"), 0)
     for f, m in seen.items():
@@ -284,7 +371,7 @@ def compare(args):
     out = "%s/diff_%s_%s" % (ROOT, args.a, args.b)
     os.makedirs(out, exist_ok=True)
     rows, failed = [], 0
-    for s, f, m in measure_all(args.a, args.b, args.only, args.threshold):
+    for s, f, m in measure_all(args.a, args.b, args):
         n = noise.get(f, {})
         ok = "over" in m
         if ok:  # (within the limits, or within 1.5 times the first renderer's own noise)
@@ -303,7 +390,7 @@ def compare(args):
 
 
 def sheet(args):
-    files = [f for s in scenes(args.only) for f, _ in s.files() if not f.endswith("_R.png") and os.path.exists("%s/%s/%s" % (ROOT, args.a, f))]
+    files = [f for s in scenes(args) for f, _ in s.files() if not f.endswith("_R.png") and os.path.exists("%s/%s/%s" % (ROOT, args.a, f))]
     os.makedirs(ROOT + "/sheets", exist_ok=True)
     cols, rows, w, h = 5, 4, 384, 384
     for n in range(0, len(files), cols * rows):
@@ -323,10 +410,44 @@ def sheet(args):
 
 
 def show(args):
-    chosen = scenes(args.only)
+    chosen = scenes(args)
     for s in chosen:
         print("%-18s %-4s %-5s %2d  %s%s" % (s.name, s.mode, s.base, len(s.files()), s.features, "  [unstable: %s]" % s.unstable if s.unstable else ""))
     print("%d scenes, %d pictures" % (len(chosen), sum(len(s.files()) for s in chosen)))
+    return 0
+
+
+def page(args):
+    """Two dumps of vr_gfx_selftest's page (RGBA8, its first row the bottom), judged cell by cell as compare judges a picture."""
+    def read(path):
+        raw = np.fromfile(path, dtype=np.uint8)
+        side = int((raw.size // 4) ** 0.5)
+        if side == 0 or side * side * 4 != raw.size:
+            sys.exit("golden.py: %s is no square RGBA8 page" % path)
+        return raw.reshape(side, side, 4)[::-1].astype(np.int16)
+    a, b = read(args.a), read(args.b)
+    if a.shape != b.shape:
+        sys.exit("golden.py: pages of %d and %d" % (a.shape[0], b.shape[0]))
+    n = a.shape[0] // 8
+    bad, same = [], 0
+    for cell in range(64):
+        y, x = (7 - cell // 8) * n, cell % 8 * n
+        pa, pb = a[y:y + n, x:x + n], b[y:y + n, x:x + n]
+        same += bool((pa == pb).all())
+        for what, qa, qb in (("colour", pa[:, :, :3], pb[:, :, :3]), ("alpha", pa[:, :, 3:].repeat(3, axis=2), pb[:, :, 3:].repeat(3, axis=2))):
+            m = measure(qa, qb, args.threshold)
+            if m["over_slack"] > args.limit or m["psnr"] < args.psnr:
+                bad.append(cell)
+                print("FAIL cell %2d %-6s %s" % (cell, what, fmt(m)))
+    if args.picture:
+        side_by_side(a[:, :, :3], b[:, :, :3], args.picture, "%s | %s | difference x8" % (args.a, args.b))
+    print("golden page: %d cells of 64 the same to the bit, %d within the limits, %d failed" % (same, 64 - same - len(set(bad)), len(set(bad))))
+    return 1 if bad else 0
+
+
+def lane_ready(args):
+    prepare_lane(args.tree, args.base, args.lane)
+    print("bases/%s/%s.lane%d is ready" % (args.tree, args.base, args.lane))
     return 0
 
 
@@ -338,6 +459,20 @@ def main():
         commands[name] = sub.add_parser(name)
         commands[name].set_defaults(fn=fn)
         commands[name].add_argument("--only", default="", help="a regular expression of scene names")
+        commands[name].add_argument("--flat", action="store_true", help="the headset's scenes on the flat screen")
+    p = sub.add_parser("lane")
+    p.set_defaults(fn=lane_ready)
+    p.add_argument("tree")
+    p.add_argument("lane", type=int)
+    p.add_argument("base", nargs="?", default="qbase")
+    p = sub.add_parser("page")
+    p.set_defaults(fn=page)
+    p.add_argument("a")
+    p.add_argument("b")
+    p.add_argument("picture", nargs="?", help="a PNG: both and their difference")
+    p.add_argument("--threshold", type=int, default=8)
+    p.add_argument("--limit", type=float, default=0.002)
+    p.add_argument("--psnr", type=float, default=38.0)
     p = commands["record"]
     p.add_argument("--label", required=True)
     p.add_argument("--jobs", type=int, default=4)
@@ -347,6 +482,9 @@ def main():
     p.add_argument("--env", nargs="*", default=[])
     p.add_argument("--pre", default="", help="game commands before each scene's")
     p.add_argument("--expect", default="", help="a regular expression that the game's log must match (the renderer's line)")
+    p.add_argument("--files", nargs="*", default=[], help="the reference tree: only these source files draw (names, or lists in .txt files)")
+    p.add_argument("--without", nargs="*", default=[], help="the reference tree: every source file but these draws")
+    p.add_argument("--pipelines", action="store_true", help="the reference tree: every draw's state into <label>/pipelines/ (pipelines.py)")
     commands["stability"].add_argument("labels", nargs="+")
     for name in ("compare", "sheet"):
         commands[name].add_argument("a")
