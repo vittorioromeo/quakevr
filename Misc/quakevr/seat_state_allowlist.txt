@@ -47,6 +47,7 @@ Quake/vr/vr_ragdoll_rigs.cpp|proportionedRigs AssetCache Model proportions ident
 # Per-call-site atomic timing and work counters aggregate all seats and workers.
 Quake/vr/vr_agarms.cpp|solveSite jobs::Site Process-wide worker statistics for armed humanoids' arms solves.
 Quake/vr/vr_aliasprep.cpp|prepSite jobs::Site Process-wide worker statistics for alias set-up ahead.
+Quake/vr/vr_flatbulk.cpp|boundsSite jobs::Site Process-wide worker statistics for a big held thing's place.
 Quake/vr/vr_agarmor.cpp|bridgeAheadSite jobs::Site Process-wide worker statistics for the armour leather made ahead.
 Quake/vr/vr_amb_moss.cpp|partsSite jobs::Site Process-wide worker statistics for moss chunk parts.
 Quake/vr/vr_amb_sunvol.cpp|columnsSite jobs::Site Process-wide worker statistics for sun volume columns.
