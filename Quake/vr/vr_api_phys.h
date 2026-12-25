@@ -238,6 +238,7 @@ extern "C"
                               const float*    from,
                               const float*    to); // SV_movestep: a monster's step nearer a hurting field (QC
                                                    // .vr_monster_avoid; vr_hull.cpp): nonzero refuses it
+    int VR_TurnsOnce(struct edict_s* ent); // ChangeYaw: an armed humanoid or an ogre turns once a think (vr_mgroups.cpp)
     int VR_MonsterShaftStep(struct edict_s* ent,
                             const float*    from,
                             const float* to); // SV_movestep: a monster's step into (or deeper into) a raised lift's shaft
