@@ -189,7 +189,8 @@ VR: In the Arena Wave Editor (Advanced Settings > Debug > Views), build, save an
 
 Flat-screen or VR: Stay about three metres from the grunt with the rocket launcher until it runs at you, then back away fast: it gives up the chase at once and fires again within about half a second. {tags:flatscreen,vr,enemies,weapons} {test:launcher_close}
 Flat-screen or VR: Let the grunts and the ogre shoot at you and strafe round them: each one's face stays on you as it fires, level, not tilted to a side. {tags:flatscreen,vr,enemies} {test:armed_fire}
-Flat-screen or VR: Watch the grunts' and the ogre's feet while they fire and drift toward you: a foot on the floor stays where it is, and they take short steps as they fire and real strides as they run, with no skating. {tags:flatscreen,vr,enemies} {test:armed_fire}
+Flat-screen or VR: Watch the grunts' and the ogre's feet while they fire and drift toward you: a foot on the floor stays where it is and they take short steps, with no skating. {tags:flatscreen,vr,enemies} {test:armed_fire}
+Flat-screen or VR: Run away from the Death Guard and the crossbow knight and watch their legs from the side: they stride after you, each foot staying where it lands, instead of gliding. {tags:flatscreen,vr,enemies,ad} {test:ad_knights_fight}
 Flat-screen or VR: Run round the grunt with the flamethrower: its fuel tank and the others' backpacks stay fixed on their backs as they walk and turn. {tags:flatscreen,vr,enemies} {test:armed_fire}
 Flat-screen or VR: Leave both weapons on the floor and watch the unarmed ogre: it kneels for the shotgun, then for the grenade launcher, and holds one in each hand. {tags:flatscreen,vr,enemies} {test:ogre_armed_fists}
 Flat-screen or VR: Look at the two calm ogres with a hammer and a mace: each rests it on its right shoulder with both hands on the haft. {tags:flatscreen,vr,enemies} {test:ogre_rest}
