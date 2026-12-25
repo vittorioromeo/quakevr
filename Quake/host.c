@@ -963,10 +963,10 @@ static void UpdateWindowTitle (void)
 		{
 			q_snprintf (title, sizeof (title),
 				utf8name[0] ?
-					WINDOW_TITLE_STRING "  -  %s (%s)  |  skill %d  |  %d/%d kills  |  %d/%d secrets" :
-					WINDOW_TITLE_STRING "  -  %s%s  |  skill %d  |  %d/%d kills  |  %d/%d secrets",
+					WINDOW_TITLE_STRING "  -  %s (%s)  |  %s  |  %d/%d kills  |  %d/%d secrets" :
+					WINDOW_TITLE_STRING "  -  %s%s  |  %s  |  %d/%d kills  |  %d/%d secrets",
 				utf8name, current.map,
-				current.stats.skill,
+				Host_SkillName (current.stats.skill), // QVR: was "skill 1"
 				current.stats.monsters, current.stats.total_monsters,
 				current.stats.secrets, current.stats.total_secrets
 			);

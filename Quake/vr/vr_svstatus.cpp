@@ -159,9 +159,9 @@ void print()
     {
         q_snprintf(mode,
                    sizeof(mode),
-                   "%s, skill %g",
+                   "%s, %s",
                    coop.value != 0.f ? "coop" : "single player",
-                   static_cast<double>(skill.value));
+                   Host_SkillName(static_cast<int>(skill.value + 0.5f)));
     }
     int len = q_snprintf(line, sizeof(line), "status: %s (%s) | %d of %d players", sv.name, mode, activePlayers(), svs.maxclients);
     const char* sep = ": ";
@@ -298,6 +298,7 @@ extern "C" void VR_InitHostInfo(void)
          server.lastsave,
          &server.active,
          &server.paused,
+         &server.stands,
          &server.nomonsters,
          &svs.changelevel_issued,
          &server.qcvm.time,

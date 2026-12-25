@@ -286,8 +286,8 @@ namespace
     return a.palmLimit != b.palmLimit || a.palmTurnLimit != b.palmTurnLimit || a.overlap != b.overlap ||
            a.thenar != b.thenar || a.thumbTop != b.thumbTop || a.thumbOutside != b.thumbOutside ||
            a.thumbSink != b.thumbSink || a.thumbWide != b.thumbWide || a.thumbAround != b.thumbAround ||
-           a.thumbAlong != b.thumbAlong || a.searchPlace != b.searchPlace || a.fixedPalm != b.fixedPalm ||
-           a.palmMove != b.palmMove || a.palmTurnMove != b.palmTurnMove;
+           a.thumbAlong != b.thumbAlong || a.searchPlace != b.searchPlace || a.laid != b.laid ||
+           a.fixedPalm != b.fixedPalm || a.palmMove != b.palmMove || a.palmTurnMove != b.palmTurnMove;
 }
 
 // reloadstudio3: a grip `g` found afresh at rest for a prop held where `inRig` is (Grasp::restGrips), or null.
@@ -514,7 +514,9 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
         g.valid = false;
         return;
     }
-    const glm::mat4 inRig = held.canonical ? held.canonicalInRig : glm::inverse(rigMatrix) * heldToWorld(held);
+    // (a jointed limb: the fingers closed on it as it lay, and went on so with its next part swung into them)
+    const int       shapeFrame = grasp::shapeFrame(*held.ent, frame);
+    const glm::mat4 inRig      = held.canonical ? held.canonicalInRig : glm::inverse(rigMatrix) * heldToWorld(held);
     // Whether two places in the hand are the same, to a hundredth of a hand unit and a tenth of a degree; whether it
     // rests (where it was last frame).
     const auto samePlace = [](const glm::mat4& p, const glm::mat4& q)
@@ -562,6 +564,32 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
 
     // The settings changed: solved again.
     grasp::Settings settings = graspSettings(held, rigUnit);
+    // A thing laid on the palm as it was taken (the server's: gripfit::seat) stays there: only the fingers close. The
+    // palm moved or turned again took it off by a centimetre or more (ROUND29 "gripmodel").
+    if (const int ent = held::heldEntity(hand); ent != rh.laidEnt)
+    {
+        // (a hand that joins the one already on it: the server lays the thing on the first hand's palm only)
+        rh.laidEnt    = ent;
+        rh.laidJoined = ent > 0 && held::heldEntity(1 - hand) == ent;
+    }
+    if (!held.weapon && !held.cup && !held.manual && !held.canonical && rigUnit > 0.f && rh.laidEnt > 0 && !rh.laidJoined)
+    {
+        const qmodel_t* bent = grasp::bentModel(*held.ent); // (a jointed limb: laid as it was taken, however the rest swings)
+        const qmodel_t* own = bent ? bent : held.ent->model;
+        if (rh.laidModel != own || rh.laidFrame != frame || !samePlace(inRig, rh.laidInRig))
+        {
+            rh.laidModel = own;
+            rh.laidFrame = frame;
+            rh.laidInRig = inRig;
+            rh.laid      = gripfit::palmLaid(*shape, inRig, 0.01f * units::metresToUnits() / rigUnit);
+        }
+        if (rh.laid)
+        {
+            settings.laid          = true;
+            settings.palmLimit     = 0.f;
+            settings.palmTurnLimit = 0.f;
+        }
+    }
     if (held.canonical && held.offset)
     {
         // The palm fitted without the tuning offset (solved again when that place or the settings change), kept as the
@@ -594,7 +622,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     }
     const bool settingsChanged = differentSettings(settings, g.settings);
     bool       fresh           = false;
-    if (!settingsChanged && !otherMoved && sameGrasp(g, held.ent->model, frame, inRig, rh.pose, rigUnit))
+    if (!settingsChanged && !otherMoved && sameGrasp(g, held.ent->model, shapeFrame, inRig, rh.pose, rigUnit))
     {
         // Resting in the hand somewhere it wasn't solved afresh at (it moved in the hand, as a hand takes a grip, and
         // the solves then started from the one before): solved once more, afresh (round 21, third pass). A warm solve
@@ -612,7 +640,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     }
 
     QVR_PROFILE("grasp solve");
-    const bool      same = !fresh && g.valid && g.model == held.ent->model && g.frame == frame;
+    const bool      same = !fresh && g.valid && g.model == held.ent->model && g.frame == shapeFrame;
     grasp::Solution solution;
     if (cup)
     {
@@ -640,7 +668,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
                      za::fmax(vr_hand_fit_overlap_hands.value, 0.f) * toRig);
     }
     else if (const Grasp::RestGrip* r = fresh && !held.weapon
-                                            ? restGripFor(g, held.ent->model, frame, inRig, rh.pose, settings, rigUnit)
+                                            ? restGripFor(g, held.ent->model, shapeFrame, inRig, rh.pose, settings, rigUnit)
                                             : nullptr)
     {
         solution = r->solution; // (the grip found resting here before: the same grip however it came here)
@@ -667,7 +695,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
         {
             Grasp::RestGrip& r = g.restGrips[g.restGripNext];
             r.model            = held.ent->model;
-            r.frame            = frame;
+            r.frame            = shapeFrame;
             r.inRig            = inRig;
             za::copy(rh.pose.shift, rh.pose.shift + handrig::FingerCount, r.shift);
             r.settings      = settings;
@@ -682,7 +710,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     g.rested     = !same && (steady || fresh);
     g.restInRig  = inRig;
     g.model      = held.ent->model;
-    g.frame      = frame;
+    g.frame      = shapeFrame;
     g.inRig      = inRig;
     g.settings   = settings;
     for (int f = 0; f < handrig::FingerCount; f++)

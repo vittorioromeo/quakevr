@@ -1564,7 +1564,8 @@ void endView(hands::State& s, const entity_s* const weapon[2], const bool mirror
                 r.shapeFrame  = r.frame;
             }
         }
-        // And the prop it holds alone, from the hand as drawn with it (moved by meeting the other's or a wall).
+        // And the prop it holds alone, from the hand as drawn with it (moved by meeting the other's, a wall or the body: a
+        // crate on the floor the body held off its place in the hand pushed the hand up for good, 10 units in a second).
         r.prop.clear();
         glm::vec3 propOffset{0.f};
         if (const int prop = s.valid ? held::heldAlone(hand, &propOffset) : 0)

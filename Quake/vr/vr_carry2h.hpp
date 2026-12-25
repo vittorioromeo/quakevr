@@ -15,7 +15,7 @@
 //
 // When every hand moves as one rigid body, the solve gives back that motion exactly. The server places the object so
 // (QC's carry2h); the local client draws it so from the hands of this frame (vr_held.cpp), and draws each hand on its
-// grip (a few centimetres off the controller at most, vr_carry_two_hands_drift).
+// grip as long as it holds it, however far that is off its controller (a hand pulled off lets go: detached).
 
 #pragma once
 
@@ -45,6 +45,9 @@ struct Hold
     // drawn held out of it at its surface while the real hand was in it (vr_hand_collide_props_keep_out), or whose grip
     // the grip fit moved out of it, keeps that reach, so the grip stays at the surface; zero otherwise.
     glm::vec3 reach[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    // Each drawn wrist's turn off its controller's (in the controller's frame) to lie flat on it (gripfit::seat): only
+    // drawn, the object's turn is the controllers'.
+    glm::quat wrist[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
     // A jointed cut-off limb held by two of its parts: the hand that has the object's own part places it alone; the other
     // has part `part`, at its grip and turn in that part's space (it pulls it: box3d::limbPull). -1: placed by both.
     int       lead{-1}, part{-1};
@@ -82,7 +85,10 @@ bool clear(int num, const Frame& from, Frame& to);
 bool                    bodyClear(edict_t* ent, edict_t* player, const Frame& from, Frame& to);
 [[nodiscard]] bool      bodyFits(edict_t* ent, edict_t* player, const Frame& at);
 [[nodiscard]] glm::vec3 bodyPlace(edict_t* ent, edict_t* player, const glm::vec3& target);
-[[nodiscard]] float     moveScale(edict_t* player);
+// The body held `ent` off its hands' place for it, `wanted`, at `at`: whether it was pulled away from it. A hand that
+// holds it is still within bodyReach of it (its drawn box): no, however far a large thing's middle is from its place.
+[[nodiscard]] bool  pulledOff(edict_t* ent, edict_t* player, const glm::vec3& wanted, const glm::vec3& at);
+[[nodiscard]] float moveScale(edict_t* player);
 // Dragging a body (vr_carry_drag; Carrying and Throwing > Carrying, "Drag Slowdown"): while a hand holds one (a dead
 // ragdoll, an active ragdoll, an enemy held standing: vr_foegrab), the walk is cut by vr_carry_drag times its mass over
 // a grunt's (its ragdoll's, else QC VR_Grapple_MonsterMass), the bodies in the two hands added (one in both counts

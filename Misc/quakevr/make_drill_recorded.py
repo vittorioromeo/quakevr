@@ -33,6 +33,9 @@
 #   grind_wood.wav   ... in wood: a drill biting and a chainsaw's chips (loop; 501175 and 185579)
 #   flesh.wav        the bit in a body: a chainsaw's chew, muffled and slowed (loop; 185579)
 #   bind.wav         the bit bound in a tough foe: a jolt and the motor bogging down and catching (637387, a thump)
+#   flesh_motor.wav  a monster's drill in a body (its one loop: no client's motor under it): run.wav bogged down to
+#                    FLESH_BOG of its rate with flesh.wav's chew under it (loop). Made from those two as shipped, so
+#                    `make_drill_recorded.py --flesh-motor [folder]` makes it alone, without the sources.
 # The motor's layers are slowed to 0.85 of their speed (a bigger motor than the saw's) and given weight under 150 Hz;
 # each is brought to a loudness (the RMS below) and soft-limited under -1 dBFS.
 
@@ -49,6 +52,7 @@ from make_physics_sounds import decode  # noqa: E402
 
 RATE = 22050
 MOTOR_RATE = 0.85  # the motor's recordings slowed: a bigger, lower motor
+FLESH_BOG = 0.86   # flesh_motor.wav: the motor's rate under the load of a body (its free run's 1)
 
 SHA256 = {
     637387: "f02bc8ffb9f20f96ca69851c5273595038384971e2dbfdc27895ffe5f597e8f6",
@@ -177,11 +181,35 @@ def write_wav(path, y, loop_start=None):
         f.write(b"RIFF" + struct.pack("<I", len(body)) + body)
 
 
+def read_wav(path):
+    """The samples of a wav this script wrote (its data chunk), -1..1."""
+    b = open(path, "rb").read()
+    at = b.index(b"data")
+    n = struct.unpack("<I", b[at + 4:at + 8])[0]
+    return np.frombuffer(b[at + 8:at + 8 + n], "<i2").astype(float) / 32767.0
+
+
+def flesh_motor(out):
+    """flesh_motor.wav from the folder's run.wav and flesh.wav: as long as the chew's loop, the motor crossfaded at its
+    ends."""
+    chew = read_wav(os.path.join(out, "flesh.wav"))
+    run = read_wav(os.path.join(out, "run.wav"))
+    motor = resample(np.tile(run, 3), 1.0 / FLESH_BOG)
+    motor = loop(motor[:len(chew) + int(0.15 * RATE)])
+    y = soft_limit(at_rms(mix(at_rms(motor, -14.0), at_rms(chew, -21.0)), -13.0))
+    write_wav(os.path.join(out, "flesh_motor.wav"), y, 0)
+    print("%-16s %5.2f s  rms %6.1f dB  peak %5.2f, loop" % ("flesh_motor.wav", len(y) / RATE, rms_db(y), np.max(np.abs(y))))
+
+
 def main():
+    shipped = os.path.join(HERE, "..", "..", "quakevr", "sound", "vr", "drill")
+    if len(sys.argv) > 1 and sys.argv[1] == "--flesh-motor":
+        flesh_motor(sys.argv[2] if len(sys.argv) > 2 else shipped)
+        return
     if len(sys.argv) < 2:
         sys.exit(__doc__ or "usage: make_drill_recorded.py <sources folder> [out folder]")
     src = sys.argv[1]
-    out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "..", "..", "quakevr", "sound", "vr", "drill")
+    out = sys.argv[2] if len(sys.argv) > 2 else shipped
     os.makedirs(out, exist_ok=True)
     m = MOTOR_RATE
 
@@ -241,6 +269,7 @@ def main():
         write_wav(os.path.join(out, name), y, 0 if name in loops else None)
         print("%-16s %5.2f s  rms %6.1f dB  peak %5.2f%s" % (name, len(y) / RATE, rms_db(y), np.max(np.abs(y)),
                                                            ", loop" if name in loops else ""))
+    flesh_motor(out)
 
 
 if __name__ == "__main__":

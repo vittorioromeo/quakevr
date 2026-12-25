@@ -751,8 +751,15 @@ struct RigHand
     glm::mat4 inRig{1.f};    // where what it holds is in the hand this frame (vr_debug_grasp_trace)
     glm::mat4 solveRig{1.f}; // the rig's place the grasp is solved at, and its size (vr_grasp_bench)
     float     rigUnit{0.f};
-    glm::vec3 pushed{0.f}; // drawn held off the other hand's weapon or prop (vr_hand_collide, pushAgainst)
-    double    pushedTime{-1.0};
+    // Whether what it holds lies on its palm where it is (gripfit::palmLaid), and where and for what that was found.
+    bool            laid{false};
+    const qmodel_t* laidModel{nullptr};
+    int             laidFrame{-1};
+    glm::mat4       laidInRig{0.f};
+    int             laidEnt{0}; // the entity in the hand (held::heldEntity), and whether the other hand had it first
+    bool            laidJoined{false};
+    glm::vec3       pushed{0.f}; // drawn held off the other hand's weapon or prop (vr_hand_collide, pushAgainst)
+    double          pushedTime{-1.0};
     static constexpr int propPoints = 1 + 2 * handrig::FingerCount; // the palm's middle, the knuckles, the fingertips
     const entity_t*      propAgainst{nullptr};
     glm::vec3 propDrawn[propPoints]{}; // where each point was drawn last frame, in the prop's frame (its way in)

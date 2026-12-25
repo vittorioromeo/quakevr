@@ -865,6 +865,8 @@ bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle
 // off `from`; limbGrip: a hand at `hand` takes it (the part there is the entity from then on, the rest hangs).
 void limbMade(edict_t* ent, edict_t* from, int bone);
 void limbGrip(edict_t* ent, const glm::vec3& hand);
+// Its part `part` is the entity from now on, in place (limbGrip's, and the hand left alone on another part of it).
+void limbRoot(edict_t* ent, int part);
 // The part of it nearest `at` (-1: not one); the second hand's pull of one, from where it has it (`local`, that part's).
 [[nodiscard]] int limbPartAt(edict_t* ent, const glm::vec3& at);
 void              limbPull(edict_t* ent, int part, const glm::vec3& local, const glm::vec3& to);

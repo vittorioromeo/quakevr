@@ -779,11 +779,12 @@ bool soundLoops_(int num)
 // vr_snd_loops: the loops playing, by the server's account. `vr_snd_loops check <label> [most] [least]`: PASS when
 // `least` (0) to `most` (0) play (tallied); `vr_snd_loops end <name>`: "<name>: N passed, M failed" (the tests'
 // verdict). `vr_snd_loops client` and `vr_snd_loops clientcheck <label> [most] [least]`: the same of the loops this
-// client plays (its sound on: the tests' -Sound; a remote client too: these and `end` need no server).
-// `vr_snd_loops load <label> <players> <taps> [send]`: the reliable bytes of that many players each pressing and letting go
-// a looping weapon's trigger <taps> times in one server frame (written, measured, taken back: nothing is sent; `send`:
-// kept, every client reads them: a remote client must end with no loop, mp_test.py doorloop), PASS
-// when they fit the frame's reliable buffer and a client's message.
+// client plays (its sound on: the tests' -Sound; a remote client too: these and `end` need no server); `heardcheck
+// <label> [most] [least] [name]`: of those (with `name` in their sample's) that are heard now (a loop held while the
+// world stands plays on, silent: vr_soundmix.cpp). `vr_snd_loops load <label> <players> <taps> [send]`: the reliable
+// bytes of that many players each pressing and letting go a looping weapon's trigger <taps> times in one server frame
+// (written, measured, taken back: nothing is sent; `send`: kept, every client reads them: a remote client must end with
+// no loop, mp_test.py doorloop), PASS when they fit the frame's reliable buffer and a client's message.
 void soundLoops_f()
 {
     SoundLoops&       s    = soundLoops;
@@ -794,7 +795,7 @@ void soundLoops_f()
         s.tally.reset();
         return;
     }
-    if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck"))
+    if (!ZA_STRCMP(what, "client") || !ZA_STRCMP(what, "clientcheck") || !ZA_STRCMP(what, "heardcheck"))
     {
         if (const auto* local = clientworld::local())
             local->reportLoops(s.tally);
@@ -802,7 +803,7 @@ void soundLoops_f()
             Con_Printf("vr_snd_loops: no local mixer\n");
         return;
     }
-    if (!sv.active)
+    if (!svstatus::local().active)
     {
         Con_Printf("vr_snd_loops: no server\n");
         return;
@@ -3790,6 +3791,7 @@ extern "C" void VR_ServerFrameEnd(int worldRan)
     // Paused (!worldRan: single player's menu or console, `pause`, the ragdoll tool's or Rig Studio's hold) the world
     // stands: the hands still move (a headset's), but sweep, drag and push nothing (ropes5b).
     const bool ran = worldRan != 0;
+    sv.stands      = !ran; // (the client's looping sounds are held: VR_SndHold)
     QVR_TRACY_CALL("sv end: leg sweep",
                    qvr::legsweep::serverFrame(
                        ran)); // a staff swept through a humanoid's legs knocks it down (its poses not yet kept)

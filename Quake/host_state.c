@@ -26,6 +26,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 // The host still registers the cvars and is the sole driver of the clock.
 #include "host.h"
 #include "q_devstats.h"
+#include "common.h" // va
 #include "vr/vr_game_settings.h"
 
 quakeparms_t *host_parms;
@@ -53,6 +54,20 @@ cvar_t	fraglimit = {"fraglimit","0",CVAR_NOTIFY|CVAR_SERVERINFO};
 cvar_t	timelimit = {"timelimit","0",CVAR_NOTIFY|CVAR_SERVERINFO};
 cvar_t	teamplay = {"teamplay","0",CVAR_NOTIFY|CVAR_SERVERINFO};
 cvar_t	skill = {"skill","1",CVAR_NONE};			// 0 - 3
+
+// QVR: what the scoreboards, the level bar, the window's title and the server's status line call it
+const char *Host_SkillName (int level)
+{
+	switch (level)
+	{
+	case 0: return "Easy";
+	case 1: return "Normal";
+	case 2: return "Hard";
+	case 3: return "Nightmare";
+	default: return va ("%d", level);
+	}
+}
+
 cvar_t	deathmatch = {"deathmatch","0",CVAR_NONE};	// 0, 1, or 2
 cvar_t	coop = {"coop","0",CVAR_NONE};			// 0 or 1
 cvar_t devstats = {"devstats","0",CVAR_NONE}; //johnfitz -- track developer statistics that vary every frame

@@ -59,6 +59,13 @@ Once a frame per channel, before spatialisation and reverb, so the dry sound and
 - Console: `vr_soundmix_list`, `vr_soundmix_set <category> <dB>`, `vr_soundmix_mute|solo <category|all> [0|1]`,
   `vr_soundmix_play <category>`, `vr_soundmix_which <sound>` (its category and the rule), `vr_soundmix_reload`.
 
+## Loops held while the world stands
+
+`VR_SndHold` (vr_soundmix.cpp): while single player's world stands still (menu, console, pause: `sv.stands`, or the client's pause),
+every looping sound on an entity's channel fades out in 0.08 s and back in 0.15 s: saws, drills, flames, engines, anyone's. The
+channel is kept. Not held: Ambient, Weather, Interface and Voice, one-shot sounds, music, any game with more than one player.
+Test: `Misc/quakevr/menuloops_test.sh`.
+
 ## Adding a sound or a category
 
 - A new sound: nothing if a rule already covers its folder; else a line in `sound_categories.txt` above the rules it

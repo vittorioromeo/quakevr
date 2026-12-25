@@ -28,10 +28,12 @@
 
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
+#include <glm/gtc/quaternion.hpp>
 #include "q_defs.h"
 #include "edict.h"
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 
 namespace qvr::grip
@@ -75,6 +77,8 @@ void                    setHandFrame(int hand, const HandFrame& f);
 // Server: `player`'s frame of `hand` as his client measured it (setPlayerFrame: a remote player's rig up, B3d; this
 // game's own player's directly, B9), else the default hand's (mirrored when `left`).
 [[nodiscard]] HandFrame handFrameOf(const edict_t* player, int hand, bool left);
+// Server: the middle of what `player`'s closing `hand` closes round (its grip channel's), in the world.
+[[nodiscard]] glm::vec3 fistPoint(edict_t* player, int hand);
 // Server: client slot `slot`'s measured frame of `hand` (vr_clientprefs.cpp's "vr_rigframe"; `f.measured` false: none).
 void setPlayerFrame(int slot, int hand, const HandFrame& f);
 
@@ -84,9 +88,16 @@ struct Prop
 {
     glm::vec3             lo{0.f}, hi{0.f};
     za::Vector<glm::vec3> vertices;
+    int                   own{0}; // a jointed limb's: how many of them, the first, are its held part's (0: not one)
     bool                  brush{false};
     int                   slot{-1};
 };
+
+// What can lie in the hand of its drawn vertices: all of them, or a jointed limb's held part's.
+[[nodiscard]] inline za::Span<const glm::vec3> heldVertices(const Prop& prop)
+{
+    return {prop.vertices.data(), prop.own > 0 ? static_cast<za::SizeT>(prop.own) : prop.vertices.size()};
+}
 
 // The place of `prop` in the hand for its settings now (`left`: the left hand's, mirrored), taken at `taken` (the place
 // it had as the hand took it). `pivot`: where the offset turns it about (hand frame); `mode`: the settings' mode.
@@ -142,12 +153,24 @@ void serverKeep(edict_t* e, const float* handAngles, const glm::vec3& offset);
 // Origin in the hand for a direct grip, on the local surface under the fingers.
 [[nodiscard]] glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& taken);
 // Wrist translation in hand space for a procedural grip. fitLimit on success is the remaining correction
-// allowed against the collision hull, in world units (zero on a handle, already fitted to its drawn surface).
-[[nodiscard]] bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit);
+// allowed against the collision hull, in world units (zero: already fitted to its drawn surface). `turn` (the grab's):
+// the hand may turn too, to lie flat on it (gripfit::seat); its turn, in its own frame.
+[[nodiscard]] bool palmShift(edict_t*     ent,
+                             edict_t*     player,
+                             int          hand,
+                             const Place& current,
+                             glm::vec3&   shift,
+                             float*       fitLimit,
+                             glm::mat3*   turn = nullptr);
 // Hand-off: refresh the hand/frame before serverKeep records its new relative grip.
 bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3& recorded);
-void forget(int num);
-void resetServer();
+// Let go of by the other hand (before serverKeep): `num` stays where it is, `at` in this hand's frame, and goes to its place
+// on this hand's palm, `rest`, as the hand moves (serverFrame), the drawn hand with it (handSlack): nothing moves by itself.
+void slacken(int num, edict_t* player, const Place& at, const Place& rest);
+// How far off its controller the hand that holds `num` is drawn, for that (its frame). False: not at all.
+[[nodiscard]] bool handSlack(int num, glm::vec3& pos, glm::quat& turn);
+void               forget(int num);
+void               resetServer();
 
 // Client side, a listen server: the place in the hand the server has for entity `num` (placed again first if the
 // settings changed). False: none (not held, or a remote server).
@@ -158,5 +181,8 @@ void resetServer();
 [[nodiscard]] bool handleEnds(edict_t* e, glm::vec3& from, glm::vec3& to);
 // The frame the server took entity `num` with (serverTake: the hand's frame as measured then). False: none kept.
 [[nodiscard]] bool serverTakeFrame(int num, HandFrame& out);
+
+// vr_gripscan (vr_gripscan_test.cpp): any thing put at a hand at random, for grip_scan_test.py.
+void scanPlace_f();
 
 } // namespace qvr::grip

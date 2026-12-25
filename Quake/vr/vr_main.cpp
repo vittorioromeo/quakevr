@@ -3452,6 +3452,7 @@ extern "C" void VR_BeginFrame()
         rigstudio::clientFrame(); // vr_rigstudio: its ImGui frame and windows (vr_rigstudio.cpp; nothing while closed)
         waveeditor::clientFrame();   // vr_waveeditor: likewise (never both: it won't open with the studio's up)
         weaponstudio::clientFrame(); // vr_weaponstudio: likewise (flat screen: its own window; never with the other two)
+        menu::searchFrame();         // Search's index read ahead while a menu is open (vr_menu_search.inc)
         vkeyboard::frame();          // the floating keyboard: the field typed into followed, vr_keyboard_test's step
     }
 

@@ -192,6 +192,8 @@ struct FlowReport
     int        made = 0, mostASecond = 0, sheetsDrawn = 0;
 };
 [[nodiscard]] FlowReport flowReport();
+// The waterfalls showing now, each one's top (vr_geomodwater_test `poolcheck fallat`).
+void fallsNow(za::Vector<glm::dvec3>& out);
 // (fluidflow) The rush of particles along a flow or a waterfall: at most flowRate a second a stream (at its strongest),
 // flowRateTotal a second in all (vr_geomod_water_client.cpp flowEffects).
 inline constexpr float flowRate      = 120.f;

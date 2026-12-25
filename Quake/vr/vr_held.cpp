@@ -186,6 +186,7 @@ struct Held
     glm::mat3 baseHandAxes{1.f};
     glm::vec3 basePos{0.f};
     glm::mat3 baseRot{1.f};
+    glm::vec3 bodyShift{0.f}; // how far the body held it off its place in the hand
     bool      baseSet{false};
 };
 
@@ -206,12 +207,14 @@ struct Both
 {
     int             ent{0};
     const qmodel_t* model{nullptr};
+    int             root{0}; // its .frame (a jointed limb's part that is the entity)
     carry2h::Hold   hold;
-    carry2h::Frame  object;     // drawn this frame
-    carry2h::Frame  hands[2];   // the controllers this frame
-    carry2h::Frame  contact[2]; // each drawn wrist relative to the prop, computed once at pickup
-    carry2h::Frame  drawn[2];   // each hand drawn on its grip this frame
-    double          joinedAt{}; // start of the visual correction, independent of the physics grips
+    carry2h::Frame  object;                   // drawn this frame
+    carry2h::Frame  hands[2];                 // the controllers this frame
+    carry2h::Frame  contact[2];               // each drawn wrist relative to the prop, computed once at pickup
+    carry2h::Frame  drawn[2];                 // each hand drawn on its grip this frame
+    double          joinedAt{};               // start of the visual correction, independent of the physics grips
+    double          enterTime[2]{-1.0, -1.0}; // how long it takes each wrist (-1: not known yet)
 };
 
 // Let go of by one hand, or both: a hand drawn off its controller (on its grip) eases back onto it.
@@ -221,6 +224,7 @@ struct HandEase
     double    since{-1.0};
     glm::vec3 offset{0.f};
     glm::quat turn{1.f, 0.f, 0.f, 0.f};
+    double    time{handEaseTime}; // how long it takes (carryEaseTime)
 };
 
 // When a hand let go of what it held in both (tracking clock), for the other's two-handed throw.
@@ -312,6 +316,8 @@ struct HeldSeat
     // (vr_embed_probe_skewj: last frame's, to see how much a gib's place in the hand moves frame to frame: a jitter)
     SkewerDrawn skewerDrawnBefore[skewerDrawnMost];
     int         skewerDrawnBeforeCount = 0;
+    int         traceEnt  = 0; // vr_debug_carry 2's trace follows it while no hand holds anything (traceEntity)
+    int         traceRoot = 0; // the .frame of what it traced last
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Held)
@@ -441,6 +447,19 @@ constexpr int handsInWorld = 2;
         return 0.f;
     const float w = 1.f - static_cast<float>(elapsed / duration);
     return w * w * (3.f - 2.f * w);
+}
+
+// How long an ease of `base` seconds takes over `distance` (world units): longer for a long way, so that nothing drawn
+// goes over 2 cm a frame at 72 Hz (its fastest is 1.5 times its mean; grip_motion_test.py). Further than any grab, it
+// was put elsewhere at once: as long as ever.
+[[nodiscard]] double carryEaseTime(float distance, double base)
+{
+    constexpr float  easeSpeed = 1.f;  // m/s
+    constexpr float  grabMost  = 0.4f; // m
+    constexpr double most      = 0.3;  // s (28 cm still under those 2 cm a frame)
+    const float      metres    = distance / units::metresToUnits();
+    return base > 0.0 && metres < grabMost ? za::max(base, za::min(static_cast<double>(1.5f * metres / easeSpeed), most))
+                                           : base;
 }
 
 // Let go, it eases back to where the server has it over this long.
@@ -647,14 +666,21 @@ void heldPlace(entity_t& e, const glm::vec3& desired, const glm::mat3& rot, bool
 
 void holdFrame(int h, const hands::State& s, int bothEnt)
 {
-    Held&     hd   = hs().holding[h];
-    const int want = cl.stats[h == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
+    Held&        hd   = hs().holding[h];
+    const int    want = cl.stats[h == 1 ? protocol::STAT_QVR_CARRYMAIN : protocol::STAT_QVR_CARRYOFF];
+    const double now  = cl.time;
     if (want != hd.ent)
     {
         // (Let go of by both hands at once: eased once.)
         if (hd.ent && hd.drawn && hs().easing[0].ent != hd.ent && hs().easing[1].ent != hd.ent)
         {
-            hs().easing[h] = Easing{hd.ent, hd.model, cl.time, false, hd.lastPos, hd.lastRot};
+            hs().easing[h] = Easing{hd.ent, hd.model, now, false, hd.lastPos, hd.lastRot};
+        }
+        if (hd.drawn && hd.bodyShift != glm::vec3{0.f})
+        {
+            // (drawn on it where the body held it: back onto its controller)
+            hs().handEase[h]      = {now, hd.bodyShift, glm::quat{1.f, 0.f, 0.f, 0.f}};
+            hs().handEase[h].time = carryEaseTime(glm::length(hd.bodyShift), handEaseTime);
         }
         hd     = Held{};
         hd.ent = want;
@@ -698,7 +724,19 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
             }
         }
     }
-    if (!hd.placed || cl.time - hd.since < placeTime)
+    // Kept as the other hand let go of it, still off its place on this one (grip::slacken): both drawn as far off the
+    // controller as the server has it, until the hand has moved.
+    glm::vec3  slackPos;
+    glm::quat  slackTurn;
+    const bool slack = svstatus::local().active && localpose::host().carry.slack(hd.ent, slackPos, slackTurn);
+    if (slack)
+    {
+        const glm::quat at    = glm::quat_cast(hand);
+        hs().handEase[h]      = {now, hand * slackPos, glm::normalize(at * slackTurn * glm::inverse(at))};
+        hs().handEase[h].time = carryEaseTime(glm::length(slackPos), handEaseTime);
+        hd.fromSince          = -1.0;
+    }
+    if (!hd.placed || slack || now - hd.since < placeTime)
     {
         const bool placed = svstatus::local().active
                                 ? localpose::host().carry.inHand(CL_SeatIndex(), hd.ent, h, e.model, hd.pos, hd.rot)
@@ -767,6 +805,7 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
         {
             hd.fromStarted = true;
             hd.fromOffset  = hd.fromPos - hd.lastPos;
+            hd.fromTime    = za::max(hd.fromTime, carryEaseTime(glm::length(hd.fromOffset), hd.fromTime));
             hd.fromTurn    = glm::normalize(hd.fromRot * glm::inverse(glm::quat_cast(hd.lastRot)));
             if (hd.fromTurn.w < 0.f)
             {
@@ -796,7 +835,8 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
     carry2h::Frame bodyPose{hd.lastPos, glm::quat_cast(hd.lastRot)};
     if (svstatus::local().active)
         localpose::host().carry.constrain(CL_SeatIndex(), hd.ent, bodyPose, nullptr);
-    hd.lastPos = bodyPose.pos;
+    hd.bodyShift = bodyPose.pos - hd.lastPos;
+    hd.lastPos   = bodyPose.pos;
     heldPlace(e, hd.lastPos, hd.lastRot, true);
     hd.drawn = true;
 }
@@ -1205,17 +1245,32 @@ void leaveBoth()
         if (hd.ent == hs().both.ent && valid(hd.ent, hs().both.model))
         {
             // (Until the server's place is taken: on its grip in this hand, as carry2h::keep puts it.)
-            const glm::mat3 hand = glm::mat3_cast(hs().both.hands[h].rot);
-            hd.pos               = glm::transpose(hand) * -(hs().both.object.rot * hs().both.hold.grip[h]);
-            hd.rot               = glm::transpose(hand) * glm::mat3_cast(hs().both.object.rot);
-            hd.model             = hs().both.model;
-            hd.placed            = true;
-            hd.since             = cl.time;
-            hd.fromSince         = cl.time;
-            hd.fromTime          = handEaseTime;
-            hd.fromStarted       = false;
-            hd.fromPos           = hs().both.object.pos;
-            hd.fromRot           = hs().both.object.rot;
+            const glm::mat3 hand = glm::mat3_cast(hs().both.hands[h].rot * hs().both.hold.wrist[h]);
+            const auto&     hold = hs().both.hold;
+            carry2h::Frame  from = hs().both.object;
+            hd.pos               = glm::transpose(hand) * -(from.rot * hold.grip[h]);
+            hd.rot               = glm::transpose(hand) * glm::mat3_cast(from.rot);
+            glm::quat partRot;
+            glm::vec3 partPos;
+            if (hold.lead >= 0 && h != hold.lead && ragdoll::piecePart(hd.ent, hs().both.root, hold.part, partRot, partPos))
+            {
+                // (a jointed limb: its part in this hand is the entity now)
+                from   = {from.pos + from.rot * partPos, from.rot * partRot};
+                hd.rot = glm::mat3_cast(glm::inverse(hold.partTurn));
+                hd.pos = -(hd.rot * hold.partGrip);
+            }
+            hd.model     = hs().both.model;
+            hd.placed    = true;
+            hd.since     = cl.time;
+            hd.fromSince = cl.time;
+            // (the hand and the thing on it together)
+            const glm::vec3 to = hs().both.hands[h].pos + glm::mat3_cast(hs().both.hands[h].rot) * hd.pos;
+            hs().handEase[h].time = carryEaseTime(za::max(glm::length(hs().handEase[h].offset), glm::distance(from.pos, to)),
+                                                  handEaseTime);
+            hd.fromTime    = hs().handEase[h].time;
+            hd.fromStarted = false;
+            hd.fromPos     = from.pos;
+            hd.fromRot     = from.rot;
         }
     }
     if (vr_debug_carry.value)
@@ -1263,6 +1318,7 @@ void bothFrame(const hands::State& s, int ent, double now)
         hs().both       = Both{};
         hs().both.ent   = ent;
         hs().both.model = ragdoll::ownModel(e);
+        hs().both.root  = e.frame;
         // A listen server: the server's own hold (its grips and turns in the hands as it took them when the second
         // hand gripped), so that both place it alike. Recorded here, a frame or more later from hands that moved since,
         // the grips differed from the server's by as much. A remote server: from where it is drawn now.
@@ -1273,7 +1329,10 @@ void bothFrame(const hands::State& s, int ent, double now)
         // fit the joining wrist to the visible surface once at pickup.
         auto& both = hs().both;
         for (int h = 0; h < 2; ++h)
+        {
             both.contact[h] = carry2h::onGrip(both.hold, {}, h);
+            both.contact[h].rot *= both.hold.wrist[h];
+        }
         auto& prop = hs().remoteSurface;
         if (!local && joining >= 0 && held::drawnBox(ent, prop.lo, prop.hi))
         {
@@ -1307,10 +1366,12 @@ void bothFrame(const hands::State& s, int ent, double now)
         for (int h = 0; h < 2; ++h)
         {
             auto&       start = hs().handEase[h];
-            const float left  = start.since < 0.0 ? 0.f : carryEaseRemaining(now - start.since, handEaseTime);
-            start.offset      = start.offset * left + view::takePropPush(h, e);
-            start.turn        = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, start.turn, left);
-            start.since       = -1.0;
+            const float left  = start.since < 0.0 ? 0.f : carryEaseRemaining(now - start.since, start.time);
+            // (and the hand that had it alone, drawn on it where the body held it)
+            start.offset              = start.offset * left + view::takePropPush(h, e) + hs().holding[h].bodyShift;
+            hs().holding[h].bodyShift = glm::vec3{0.f};
+            start.turn                = glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, start.turn, left);
+            start.since               = -1.0;
         }
         both.joinedAt = now;
         last          = object;
@@ -1318,6 +1379,13 @@ void bothFrame(const hands::State& s, int ent, double now)
         {
             Con_Printf("carry2h: %d in both hands, grips %.1f units apart\n", ent, hs().both.hold.span);
         }
+    }
+
+    else if (carry2h::Hold server; svstatus::local().active && localpose::host().carry.both(ent, server))
+    {
+        // (a reach the body gave a hand goes as that moves: carry2h::serverPlace)
+        hs().both.hold.reach[0] = server.reach[0];
+        hs().both.hold.reach[1] = server.reach[1];
     }
 
     hs().both.hands[0] = hands[0];
@@ -1335,11 +1403,11 @@ void bothFrame(const hands::State& s, int ent, double now)
         hd.lastRot = rot;
     }
 
-    // Each hand on its grip, never further than vr_carry_two_hands_drift from its controller (pulled further apart,
-    // it leaves the grip), nor turned more than mostHandTurn off it.
-    const float m2u      = units::metresToUnits();
-    const float drift    = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * m2u;
-    const float entering = carryEaseRemaining(now - hs().both.joinedAt, vr_carry_grab_ease.value);
+    // Each hand on its grip as long as both hold it, wherever its controller is (the body or a wall stopping the thing short
+    // of the hands, a hand pushed into it): kept within vr_carry_two_hands_drift of the controller, the one on the side the
+    // thing was pushed to was drawn deep in it and the other off it. A hand pulled further off lets go (carry2h::detached).
+    // Not turned more than mostHandTurn off its controller. (vr_carry_two_hands_drift 0: drawn at the controllers.)
+    const bool onGrips = vr_carry_two_hands_drift.value > 0.f;
     for (int h = 0; h < 2; h++)
     {
         const auto&    at     = hs().both.contact[h];
@@ -1353,29 +1421,28 @@ void bothFrame(const hands::State& s, int ent, double now)
             grip = {object.pos + object.rot * (partRot * hold.partGrip + partPos), object.rot * partRot * hold.partTurn};
         }
         const glm::vec3 from = carry2h::reached(hs().both.hold, hands[h], h).pos; // (a hand held out of it: from its reach)
-        glm::vec3   off    = grip.pos - from;
-        const float length = glm::length(off);
-        if (length > drift)
-        {
-            off *= length > 0.f ? drift / length : 0.f;
-        }
         glm::quat turn = grip.rot * glm::inverse(hands[h].rot);
         if (turn.w < 0.f)
         {
             turn = -turn;
         }
         const float angle = glm::angle(turn);
-        const float share = drift <= 0.f ? 0.f : angle > mostHandTurn ? mostHandTurn / angle : 1.f;
+        const float share = !onGrips ? 0.f : angle > mostHandTurn ? mostHandTurn / angle : 1.f;
         // Blend only the visual wrist correction. Tracking stays live and
         // releasing mid-transition starts from the actual pose drawn here.
         auto&           drawn = hs().both.drawn[h];
         const glm::quat identity{1.f, 0.f, 0.f, 0.f};
-        drawn = {from + off, glm::normalize(glm::slerp(identity, turn, share) * hands[h].rot)};
-        if (entering > 0.f)
+        drawn = {onGrips ? grip.pos : from, glm::normalize(glm::slerp(identity, turn, share) * hands[h].rot)};
+        const auto& start = hs().handEase[h];
+        double&     time  = hs().both.enterTime[h];
+        if (time < 0.0)
         {
-            const auto& start = hs().handEase[h];
-            drawn.pos         = glm::mix(drawn.pos, hands[h].pos + start.offset, entering);
-            drawn.rot         = glm::normalize(glm::slerp(drawn.rot, start.turn * hands[h].rot, entering));
+            time = carryEaseTime(glm::distance(drawn.pos, hands[h].pos + start.offset), vr_carry_grab_ease.value);
+        }
+        if (const float entering = carryEaseRemaining(now - hs().both.joinedAt, time); entering > 0.f)
+        {
+            drawn.pos = glm::mix(drawn.pos, hands[h].pos + start.offset, entering);
+            drawn.rot = glm::normalize(glm::slerp(drawn.rot, start.turn * hands[h].rot, entering));
         }
     }
 }
@@ -1413,7 +1480,9 @@ void easeFrame(Easing& ea)
 
 // vr_debug_carry 2: one line a frame into carry_trace.txt (the game directory): the time; what is held (2 both hands,
 // 1 the main hand, 0 the off hand, -1 nothing or easing back) and its entity; its drawn place and turn (x y z, then
-// the quaternion w x y z of its axes); each hand's controller and drawn place and turn (main, then off).
+// the quaternion w x y z of its axes); each hand's controller and drawn place and turn (main, then off); the place of
+// what was its origin the frame before (of a jointed limb another part is the entity once a hand has that one:
+// traceRoot), the server's place for it a message ago.
 // seat-shared: a debug readout (one at a time) (vr_debug_carry's probe and its trace file)
 FILE* carryTrace = nullptr; // carry_trace.txt, open while vr_debug_carry is 2 (trace)
 
@@ -1442,6 +1511,7 @@ void trace(const hands::State& s)
     {
         ent = ent ? ent : ea.ent;
     }
+    ent = ent ? ent : hs().traceEnt;
     if (!ent || !valid(ent, nullptr))
     {
         return;
@@ -1468,7 +1538,21 @@ void trace(const hands::State& s)
             pos += view::heldOutOf(h, hs().holding[1 - h].ent);
         line += pose(pos, carry2h::fromAngles(&angles[0], true));
     }
-    line += "\n";
+    glm::vec3 was = geom::vec(e.origin);
+    glm::quat partRot;
+    glm::vec3 partPos;
+    if (hs().traceRoot != e.frame && ragdoll::piecePart(ent, e.frame, hs().traceRoot, partRot, partPos))
+    {
+        was += carry2h::fromAngles(e.angles, false) * partPos;
+    }
+    hs().traceRoot = e.frame;
+    line += va(" %.4f %.4f %.4f %.4f %.4f %.4f\n",
+               was.x,
+               was.y,
+               was.z,
+               e.msg_origins[1][0],
+               e.msg_origins[1][1],
+               e.msg_origins[1][2]);
     fputs(line.cStr(), file);
     fflush(file);
 }
@@ -1477,6 +1561,11 @@ void trace(const hands::State& s)
 
 namespace qvr::held
 {
+
+void traceEntity(int num)
+{
+    hs().traceEnt = num;
+}
 
 int placeInHand(int hand, glm::vec3& origin, glm::mat3& axes, bool& bothHands, glm::vec3& otherHand)
 {
@@ -1567,16 +1656,18 @@ bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         carry2h::toAngles(hs().both.drawn[hand].rot, &angles[0], true);
         return true;
     }
-    // Moved back with what it holds, pressed against what the other holds (meetFrame) or a wall (wallFrame).
-    if (hs().holding[hand].drawn && (hs().meet.offset[hand] != glm::vec3{0.f} || hs().meet.wall[hand] != glm::vec3{0.f}))
+    // Moved back with what it holds, pressed against what the other holds (meetFrame), a wall (wallFrame) or the
+    // player's body (holdFrame), on top of its own ease (a thing kept as the other hand let go: its slack).
+    glm::vec3 back{0.f};
+    if (hs().holding[hand].drawn)
     {
-        pos += hs().meet.offset[hand] + hs().meet.wall[hand];
-        return true;
+        back = hs().meet.offset[hand] + hs().meet.wall[hand] + hs().holding[hand].bodyShift;
+        pos += back;
     }
     const HandEase& he = hs().handEase[hand];
-    const float     w  = he.since < 0.0 ? 0.f : carryEaseRemaining(cl.time - he.since, handEaseTime);
+    const float     w  = he.since < 0.0 ? 0.f : carryEaseRemaining(cl.time - he.since, he.time);
     if (w == 0.f)
-        return false;
+        return back != glm::vec3{0.f};
     pos += he.offset * w;
     carry2h::toAngles(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, he.turn, w) * carry2h::fromAngles(&angles[0], true),
                       &angles[0],
@@ -1597,7 +1688,7 @@ int heldAlone(int hand, glm::vec3* drawnOffset)
     }
     if (drawnOffset)
     {
-        *drawnOffset = hs().meet.offset[hand] + hs().meet.wall[hand];
+        *drawnOffset = hs().meet.offset[hand] + hs().meet.wall[hand] + hd.bodyShift;
     }
     return hd.ent;
 }

@@ -86,6 +86,9 @@ void modelBox(const qmodel_t*  model,
 // (climb::holding). What may grip a weapon's two-handed hotspots, take the carried gun's handle or the flashlight.
 [[nodiscard]] bool handEmpty(int hand);
 
+// The entity vr_debug_carry 2's trace follows while no hand holds anything (vr_gripscan's; 0: none).
+void traceEntity(int num);
+
 // Client side, for the weight (vr_weight.cpp): where the entity `hand` holds (heldEntity) sits in it, as drawn last
 // frame: its origin and axes in the hand's frame (held::axesFromAngles of the hand's angles: forward, left, up), and
 // whether both hands hold it (then `otherHand`: where the other hand holds it, in this hand's frame). The entity, or 0:
@@ -118,7 +121,8 @@ bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles);
 
 // Client side (archive/ROUND21.md, "Held props against weapons, monsters and walls"): the entity the local player's
 // `hand` holds in it alone (not in both hands), drawn there this frame (0: none), and how far it and the hand are drawn
-// moved off the hand's place by meeting the other hand's prop or weapon, and the walls (`drawnOffset`, units).
+// moved off the hand's place by meeting the other hand's prop or weapon, the walls and the player's body
+// (`drawnOffset`, units).
 [[nodiscard]] int heldAlone(int hand, glm::vec3* drawnOffset = nullptr);
 
 // Client side, for vr_embed_probe (vr_view_weapon.cpp, as the weapon in `hand` is drawn: `weapon`, its entity's rigid
@@ -182,7 +186,8 @@ void benchFistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float allo
 // Server side: the corners of `ent`'s drawn surface (as surfaceDistance measures it: the alias model's current frame,
 // the brush model's faces), in its axes relative to its origin, three a triangle; false if it has none (the rigid
 // bodies' convex hulls, vr_box3d.cpp).
-[[nodiscard]] bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out);
+// With `part`, only that part's of a jointed cut-off limb (the one a hand holds: the rest swings).
+[[nodiscard]] bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out, int part = -1, int* own = nullptr);
 
 // Server side: the mean of drawnVertices (its drawn shape's middle, in its axes relative to its origin), the same bit
 // for bit, kept for each model, pose and drawn transform (the buried test: every rigid body that moves, every frame);

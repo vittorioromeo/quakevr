@@ -2675,10 +2675,12 @@ static void modelSpaceTest_f()
     tally.verdict(name);
 }
 // Sample the rendered skin independently of the fit's sparse hull probes.
-// Distances in cm, thumb through little finger, then the palm side only.
+// Distances in cm, thumb through little finger, then the palm side only: the nearest skin's, the deepest's when some is
+// in it. `vr_grip_contacts [reach]`: up to that many cm (6), said for a part with nothing nearer.
 static void gripContacts_f()
 {
-    const float cm = units::metresToUnits() * 0.01f;
+    const float cm    = units::metresToUnits() * 0.01f;
+    const float reach = Cmd_Argc() > 1 ? CLAMP(1.f, static_cast<float>(Q_atof(Cmd_Argv(1))), 100.f) : 6.f;
     for (int h = 0; h < 2; ++h)
     {
         const RigHand& rh = rigHands()[h];
@@ -2690,7 +2692,7 @@ static void gripContacts_f()
         if (!shape || !drawnHandSurface(h, points, &parts))
             continue;
         const auto world = heldToWorld(rh.held);
-        float      gap[6]{6, 6, 6, 6, 6, 6};
+        float      gap[6]{reach, reach, reach, reach, reach, reach};
         for (za::SizeT i = 0; i < points.size(); ++i)
         {
             int f = 5;
@@ -2704,7 +2706,7 @@ static void gripContacts_f()
             }
             float     d;
             glm::vec3 at, n;
-            if (grasp::signedDistance(*shape, world, glm::vec3{points[i]}, cm * 6.f, d, at, n))
+            if (grasp::signedDistance(*shape, world, glm::vec3{points[i]}, cm * reach, d, at, n))
             {
                 // At corners the nearest triangle may face away from an
                 // outside vertex. A deep interior point must also meet

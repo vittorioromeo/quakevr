@@ -97,6 +97,11 @@ public:
     {
         return net_.cstatic.state == ca_connected && !net_.cstatic.demoplayback;
     }
+    // The game paused (by its host, for all), or a demo played and held.
+    [[nodiscard]] bool paused() const
+    {
+        return net_.cstatic.demoplayback ? net_.cstatic.demospeed == 0.f : client().paused != 0;
+    }
     [[nodiscard]] bool isRemoteClient() const;
 };
 

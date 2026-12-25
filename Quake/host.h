@@ -118,6 +118,9 @@ extern "C"
     qboolean Host_IsSaving(void);
     qboolean Host_IsSavingTo(const char* path); // QVR: that save is being written (its file is the one before it)
 
+    // QVR: a skill's name as the skill menu gives it (0 Easy .. 3 Nightmare), any other value as its number.
+    const char* Host_SkillName(int level);
+
     extern int current_skill; // skill level for currently loaded level (in case
                               //  the user changes the cvar while the level is
                               //  running, this reflects the level actually in use)

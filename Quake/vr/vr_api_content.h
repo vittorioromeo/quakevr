@@ -80,8 +80,12 @@ extern "C"
     void VR_SndStarted(channel_t* ch); // end of S_StartSound: a new sound on the channel
     // The Sound Mixer (vr_soundmix.cpp): the channel's category's gain now (its dB, mute and solo; 1 as made), and the
     // meters' look at the channels once a frame (S_Update, after they are spatialized).
-    float       VR_SndMixGain(const channel_t* ch);
-    void        VR_SndMixMeter(void);
+    float VR_SndMixGain(const channel_t* ch);
+    void  VR_SndMixMeter(void);
+    // The looping sounds of what stands still with the world (paused, single player's menu or console) held silent:
+    // Step once a frame (S_Update), Hold on each channel once it is spatialized and as it starts.
+    void        VR_SndHoldStep(void);
+    void        VR_SndHold(channel_t* ch);
     const char* VR_MenuLocalSound(const char* name); // S_LocalSound: the sound to play for `name` (a world UI panel's
                                                      // own computer sounds for the menu's: vr_menuui.cpp; else name)
     int VR_SndShot(int          entnum,

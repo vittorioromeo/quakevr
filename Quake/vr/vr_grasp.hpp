@@ -72,6 +72,8 @@ using BentMesh = bool (*)(const entity_t& e, int& num, int& serial, const qmodel
 void setBentMesh(BentMesh source);
 // The model whose coordinates `e`'s bent shape is in (null: it has none), whatever copy is drawn in its place now.
 [[nodiscard]] const qmodel_t* bentModel(const entity_t& e);
+// Which of `e`'s shapes shapeOf gives, for a grasp to tell when it is another: `frame`, or a bent mesh's count (negative).
+[[nodiscard]] int shapeFrame(const entity_t& e, int frame);
 
 // A shape of triangles of its own coordinates (a ragdoll's limb, its rest pose: vr_view.cpp), kept as shapeOf's are, by
 // `model` and `id` (negative: shapeOf's are its frames). Made from `tris` if it isn't yet (nullptr: only looked up);
@@ -90,6 +92,7 @@ struct FingerStop
     bool  startsInside{false}; // in it at every curl (left as the controller has it)
     bool  fromClosed{false};   // in it open: closed from the tightest curl it is clear at
     bool  leastInside{false};  // the thumb in it at every turn and curl: where it is least in it
+    float sunk{0.f};           // (Settings::laid) hand units it is in it open
     float lying{-1.f}; // the thumb lying along what the palm holds, open (Settings::thumbOutside): hand units its
                        // base is sunk in it (-1: not lying)
 };
@@ -126,6 +129,8 @@ struct Settings
     bool fixedPalm{false}; // round 21, third pass: the palm's move given (palmMove; no turn), not searched nor fitted
     glm::vec3 palmMove{0.f};
     glm::quat palmTurnMove{1.f, 0.f, 0.f, 0.f};
+    bool laid{false}; // (gripmodel) a solid thing already laid on the palm (gripfit::seat): a finger in it is told from
+                      // one clear of it, and is left open against it, never closed inside it
     bool searchPlace{false}; // round 21, third pass: the palm's place always searched (as for a grip through the palm),
                              // within palmLimit, for where the fingers hold best: a weapon's grip, whatever the palm
                              // touches (no flush along the normal, no turn)

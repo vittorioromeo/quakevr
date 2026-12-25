@@ -385,7 +385,12 @@ bool shouldCollide(b3ShapeId a, b3ShapeId b, void*)
     {
         return reachMeets(aReach ? a : b, aReach ? b : a);
     }
-    const int na = numOf(a), nb = numOf(b);
+    const int  na = numOf(a), nb = numOf(b);
+    const bool aGrip = (b3Shape_GetFilter(a).categoryBits & catGripHand) != 0;
+    if (aGrip || (b3Shape_GetFilter(b).categoryBits & catGripHand) != 0)
+    {
+        return na == nb && limbMeetsHand(na, aGrip ? b : a, aGrip ? a : b);
+    }
     if (na > 0 && na == nb)
     {
         return selfMeets(a, b, na);
@@ -550,6 +555,10 @@ bool preSolve(b3ShapeId a, b3ShapeId b, b3Pos point, b3Vec3 normal, float separa
         return selfTouches(a, b, na, point);
     }
 
+    if ((b3Shape_GetFilter(a).categoryBits | b3Shape_GetFilter(b).categoryBits) & catGripHand)
+    {
+        return true;
+    }
     const bool aPlayer = (b3Shape_GetFilter(a).categoryBits & catPlayer) != 0;
     if (aPlayer || (b3Shape_GetFilter(b).categoryBits & catPlayer) != 0)
     {

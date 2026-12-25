@@ -32,6 +32,7 @@ struct Source
     const char*     lastSave{""};
     const qboolean* active{};
     const qboolean* paused{};
+    const qboolean* stands{};
     const qboolean* noMonsters{};
     const qboolean* changelevelIssued{};
     const double*   time{};

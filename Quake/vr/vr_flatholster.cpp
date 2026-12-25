@@ -35,6 +35,8 @@
 #include "gl_model.h"
 #include "keys.h"
 #include "host.h"
+#include "vr_api_proto.h"
+#include "vr_game_settings.h"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Base/Strrchr.hpp"
@@ -1291,10 +1293,9 @@ void makeLevelBar()
         q_snprintf(v, sizeof(v), "%d/%d", stats[STAT_SECRETS], stats[STAT_TOTALSECRETS]);
         addBarItem("SECRETS", v);
         // (The game's, not a guest's own setting; an older server doesn't say it: left out)
-        if (const int gameSkill = stats[protocol::STAT_QVR_SKILL]; gameSkill > 0)
+        if (stats[protocol::STAT_QVR_SKILL] > 0)
         {
-            q_snprintf(v, sizeof(v), "%d", gameSkill - 1);
-            addBarItem("SKILL", v);
+            addBarItem("SKILL", Host_SkillName(VR_GameSkill()));
         }
     }
     const int secs = za::max(static_cast<int>(cl.time), 0);
@@ -2781,3 +2782,10 @@ void init()
 }
 
 } // namespace qvr::flatholster
+
+// The skill of the game played: the server says it (a guest: not his own setting); an older one does not: the cvar.
+extern "C" int VR_GameSkill()
+{
+    const int said = cl.stats[qvr::protocol::STAT_QVR_SKILL];
+    return said > 0 ? said - 1 : static_cast<int>(skill.value + 0.5f);
+}

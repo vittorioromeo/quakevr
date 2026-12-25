@@ -459,6 +459,11 @@ bool referenceTip(int number, glm::vec3& tip)
     return true;
 }
 
+bool soundEntity(int entnum)
+{
+    return entnum <= audioBase && entnum > lightBase;
+}
+
 void frame()
 {
     const float dt = za::clamp(static_cast<float>(cl.time - cl.oldtime), 0.f, 0.05f);

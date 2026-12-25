@@ -32,7 +32,8 @@ stream).
 8. **Floor Drain and Obstacles:** a shallow pool (z 0..48) over a chamber (z -144..-16) with a pillar, a half-height
    divider and a sealed pocket.
 
-Tests: `Misc/quakevr/fluidprop_test.sh`, `fluidflow_test.sh`, `carve_liquid_test.sh`, `geomodwater_test.sh`; by hand
+Tests: `Misc/quakevr/fluidprop_test.sh`, `fluidflow_test.sh`, `carve_liquid_test.sh`, `geomodwater_test.sh`,
+`pourfalls_test.sh` (a pour's stream shows only while it is poured); by hand
 `vr_geomod_water pools`, `trace`, `slice xz`, `cost on`, and Debug > Carved World.
 
 ## 3. The code
