@@ -15,6 +15,7 @@
 #include "vr_client_scene.hpp"
 #include "vr_clientstamp.hpp"
 #include "vr_geom.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_rigpose.hpp"
 
 #include "Zancle/Math/Atan2.hpp"
@@ -41,12 +42,15 @@ constexpr float turnOff  = 20.f;                 // degrees its body turns on a 
 constexpr float stepSlow = 0.24f;                // a step's time, the body still or slow,
 constexpr float stepFast = 0.11f;                // ... at its fastest
 constexpr float stepWay  = 5.5f;                 // units the body goes in a step's time, between the two
-constexpr float liftLow = 2.2f, liftHigh = 4.5f; // how high a step goes: a short one, one of 12 units or more
+constexpr float liftLow = 2.6f, liftHigh = 4.5f; // how high a step goes: a short one, one of 12 units or more
+constexpr float upBy = 0.3f,
+                goFrom = 0.15f; // shares of a step: its foot is up by the first and goes on from the second (down alike)
 constexpr float dragFrom  = 2.5f;  // a foot drawn this far from its place (its joints' limits) is dragged along
 constexpr float leadMost  = 8.f;   // a step lands at most this far ahead of its pose's place
 constexpr float hurry     = 2.f;   // a foot this many times past its step's begin doesn't wait for the other
 constexpr float landAt    = 0.65f; // ... its place settled at this share of the step
 constexpr float leadTurn  = 18.f;  // ... and turned on by this many degrees
+constexpr float clearBy   = 1.f;   // a foot its pose lifts goes this much higher yet
 constexpr float letGo     = 0.06f; // a lifted foot goes back to its pose's place over this
 constexpr float speedEase = 0.07f; // the body's speed, smoothed
 constexpr float fallSpeed = 90.f;  // units/s up or down: thrown, falling: no floor to stand on
@@ -66,16 +70,17 @@ struct Foot
 
 struct Stand
 {
-    int         ent{0};
-    int         frame{-1};
-    ClientStamp drawn;   // when
-    glm::vec3   at{0.f}; // its place then,
-    float       yaw{0.f};
-    glm::vec3   vel{0.f};    // ... its speed, smoothed
-    float       turn{0.f};   // ... and its turn's (degrees/s)
-    float       still{0.f};  // s its body hasn't moved
-    int         lastStep{1}; // the foot that stepped last
-    Foot        foot[2];
+    int          ent{0};
+    int          frame{-1};
+    ClientStamp  drawn;   // when
+    glm::vec3    at{0.f}; // its place then,
+    float        yaw{0.f};
+    glm::vec3    vel{0.f};    // ... its speed, smoothed
+    float        turn{0.f};   // ... and its turn's (degrees/s)
+    float        still{0.f};  // s its body hasn't moved
+    int          lastStep{1}; // the foot that stepped last
+    Foot         foot[2];
+    agfeet::Look look;
 };
 
 struct Stands
@@ -124,9 +129,9 @@ mem::ClientMetrics<Numbers> numbers;
     return u * u * (3.f - 2.f * u);
 }
 
-[[nodiscard]] glm::vec2 middle(const glm::vec3& ankle, const glm::vec3& toe)
+[[nodiscard]] glm::vec2 flatOf(const glm::vec3& v)
 {
-    return {0.5f * (ankle.x + toe.x), 0.5f * (ankle.y + toe.y)};
+    return {v.x, v.y};
 }
 
 [[nodiscard]] glm::vec2 turned(const glm::vec2& v, float deg)
@@ -166,16 +171,14 @@ glm::vec3 agfeet::kneeFor(const Leg& leg, const glm::vec3& A)
     const glm::vec3 d = A - leg.hip;
     const float     l = za::clamp(glm::length(d), za::fabs(l1 - l2) + 0.5f, l1 + l2);
     const glm::vec3 u = d / l;
-    // (bent about its pose's knee's hinge, to its toes' side: a straight leg's own bend says nothing)
-    glm::vec3 bend  = glm::cross(leg.hinge, u);
-    bend            = glm::dot(bend, leg.toe - leg.ankle) < 0.f ? -bend : bend;
-    bend            = glm::normalize(bend + glm::vec3{1e-4f, 0.f, 0.f});
-    const float up  = (l1 * l1 - l2 * l2 + l * l) / (2.f * l);
-    const float out = za::sqrt(za::max(l1 * l1 - up * up, 0.f));
+    // (bent about its pose's knee's hinge: a straight leg's own bend says nothing)
+    const glm::vec3 bend = geom::safeNormalize(glm::cross(leg.hinge, u), glm::vec3{1.f, 0.f, 0.f}, 1e-4f);
+    const float     up   = (l1 * l1 - l2 * l2 + l * l) / (2.f * l);
+    const float     out  = za::sqrt(za::max(l1 * l1 - up * up, 0.f));
     return leg.hip + u * up + bend * out;
 }
 
-bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, aglegs::Placed& out)
+bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, Target& out)
 {
     const float past = vr_agrunt_feet_step.value;
     Stand*      st   = past > 0.f ? standOf(ent) : nullptr;
@@ -192,7 +195,7 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, a
     for (int i = 0; i < 2; i++)
     {
         const glm::vec3 way = pose[i].toe - pose[i].ankle;
-        want[i]             = origin + turned(middle(pose[i].ankle, pose[i].toe), at.yaw) * scale;
+        want[i]             = origin + turned(flatOf(pose[i].sole), at.yaw) * scale;
         wantYaw[i]          = wrap(at.yaw + za::atan2(way.y, way.x) / d2r);
     }
     const bool fresh = st->frame < 0 || dt > stale || glm::distance(want[0], st->foot[0].want) > jump ||
@@ -228,17 +231,20 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, a
         const float keep     = za::exp(-dt / letGo);
         for (int i = 0; i < 2; i++)
         {
-            Foot& f = st->foot[i];
+            Foot& f         = st->foot[i];
+            st->look.why[i] = agfeet::Why::Held;
             if (floating || pose[i].rise > riseOff)
             {
-                f.at   = want[i] + (f.at - want[i]) * keep;
-                f.yaw  = wrap(wantYaw[i] + wrap(f.yaw - wantYaw[i]) * keep);
-                f.step = -1.f;
-                f.lift *= keep;
+                st->look.why[i] = agfeet::Why::Pose;
+                f.at            = want[i] + (f.at - want[i]) * keep;
+                f.yaw           = wrap(wantYaw[i] + wrap(f.yaw - wantYaw[i]) * keep);
+                f.step          = -1.f;
+                f.lift += (floating ? -f.lift : clearBy - f.lift) * (1.f - keep); // (clear of the floor as it goes)
                 continue;
             }
             if (f.step >= 0.f)
             {
+                st->look.why[i] = agfeet::Why::Step;
                 // (to where its pose's place will be half a step after it lands)
                 f.step            = za::min(f.step + dt / stepTime, 1.f);
                 const float ahead = stepTime * (1.5f - f.step);
@@ -246,13 +252,13 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, a
                 const float most  = (leadMost * scale) + glm::length(vel[i]) * stepTime * (1.f - f.step);
                 const float len   = glm::length(lead);
                 lead              = len > most ? lead * (most / len) : lead;
-                const float s     = smooth((f.step - 0.2f) / 0.6f);          // (up first, down last)
+                const float s     = smooth((f.step - goFrom) / (1.f - 2.f * goFrom)); // (up first, down last)
                 f.to              = f.step < landAt ? want[i] + lead : f.to; // (it comes down where it was going)
                 f.at              = f.from + (f.to - f.from) * s;
                 f.yaw             = wrap(
                     f.fromYaw + wrap(wantYaw[i] + za::clamp(st->turn * ahead, -leadTurn, leadTurn) - f.fromYaw) * s);
                 const float far = za::min(glm::distance(f.from, f.to) / (12.f * scale), 1.f);
-                f.lift          = (liftLow + (liftHigh - liftLow) * far) * za::sin(geom::pi * f.step);
+                f.lift          = (liftLow + (liftHigh - liftLow) * far) * smooth(za::min(f.step, 1.f - f.step) / upBy);
                 if (f.step >= 1.f)
                 {
                     f.step = -1.f;
@@ -291,33 +297,37 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, a
     }
     st->frame = host_framecount;
     st->drawn.mark();
-    st->at  = at.origin;
-    st->yaw = at.yaw;
-    out.on  = 1.f;
+    st->at      = at.origin;
+    st->yaw     = at.yaw;
+    out.legs.on = 1.f;
     for (int i = 0; i < 2; i++)
     {
         Foot&           f     = st->foot[i];
         const glm::vec2 local = turned(f.at - origin, -at.yaw) / scale;
         const glm::vec3 way   = pose[i].toe - pose[i].ankle;
-        const glm::vec2 turn  = turned(glm::vec2{way.x, way.y}, wrap(f.yaw - wantYaw[i]));
-        const glm::vec3 flat{local.x - 0.5f * turn.x, local.y - 0.5f * turn.y, pose[i].ankle.z + f.lift};
+        const float     by    = wrap(f.yaw - wantYaw[i]);
+        const glm::vec2 turn  = turned(flatOf(way), by);
+        const glm::vec2 back  = turned(flatOf(pose[i].ankle - pose[i].sole), by); // (its ankle from its sole)
+        const glm::vec3 flat{local.x + back.x, local.y + back.y, pose[i].ankle.z + f.lift};
         glm::vec3       ankle = flat, drawn{0.f};
         if (withinReach(pose[i], ankle))
         {
-            drawn = glm::vec3{ankle.x - flat.x, ankle.y - flat.y, 0.f};
-            f.at  = origin + turned(glm::vec2{ankle.x, ankle.y} + 0.5f * turn, at.yaw) * scale;
+            st->look.why[i] = st->look.why[i] == Why::Held ? Why::Dragged : st->look.why[i];
+            drawn           = glm::vec3{ankle.x - flat.x, ankle.y - flat.y, 0.f};
+            f.at            = origin + turned(flatOf(ankle) - back, at.yaw) * scale;
         }
-        out.hip[i]   = pose[i].hip;
-        out.knee[i]  = kneeFor(pose[i], ankle);
-        out.ankle[i] = ankle;
-        out.toe[i]   = flat + drawn + glm::vec3{turn.x, turn.y, way.z}; // (on the floor, its heel up or not)
+        out.legs.hip[i]   = pose[i].hip;
+        out.legs.knee[i]  = kneeFor(pose[i], ankle);
+        out.legs.ankle[i] = ankle;
+        out.legs.toe[i]   = flat + drawn + glm::vec3{turn.x, turn.y, way.z}; // (on the floor, its heel up or not)
+        out.sole[i]       = glm::vec3{local.x + drawn.x, local.y + drawn.y, pose[i].sole.z + f.lift};
     }
     numbers.solves++;
     numbers.spent += Sys_DoubleTime() - t0;
     return true;
 }
 
-void agfeet::drawnAt(int ent, const glm::vec3 (&ankle)[2], const glm::vec3 (&toe)[2], const Place& at)
+void agfeet::drawnAt(int ent, const glm::vec3 (&sole)[2], const Place& at)
 {
     Stand* st = standOf(ent);
     if (!st)
@@ -326,14 +336,29 @@ void agfeet::drawnAt(int ent, const glm::vec3 (&ankle)[2], const glm::vec3 (&toe
     }
     for (int i = 0; i < 2; i++)
     {
-        const glm::vec2 is  = glm::vec2{at.origin.x, at.origin.y} + turned(middle(ankle[i], toe[i]), at.yaw) * at.scale;
+        const glm::vec2 is  = glm::vec2{at.origin.x, at.origin.y} + turned(flatOf(sole[i]), at.yaw) * at.scale;
         const glm::vec2 off = is - st->foot[i].at;
         const float     len = glm::length(off) / at.scale;
+        st->look.missed[i]  = len;
+        st->look.why[i]     = st->look.why[i] == Why::Held && len > 0.3f ? Why::Missed : st->look.why[i];
         if (len > dragFrom)
         {
             st->foot[i].at += off * ((len - dragFrom) / len);
         }
     }
+}
+
+bool agfeet::lookOf(int ent, Look& out)
+{
+    for (const Stand& s : stands.get().all)
+    {
+        if (s.ent == ent && ent > 0)
+        {
+            out = s.look;
+            return true;
+        }
+    }
+    return false;
 }
 
 // vr_agfeet_info: the armed humanoids' feet solved, their steps, what a solve costs.

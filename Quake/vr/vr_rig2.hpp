@@ -120,8 +120,13 @@ void               reload();
 // The bones' motions (rest -> pose, model space) for `pose`: out[numBones].
 void forward(const Rig& rig, const Pose& pose, rigpose::Rigid* out);
 // The angles that turn bone b's rest direction toward model-space direction `dir` (its parent as posed by `Fparent`),
-// within its limits, its twist kept (a limb dragged by its end).
-[[nodiscard]] glm::vec3 aimAngles(const Rig& rig, int b, const rigpose::Rigid& Fparent, const glm::vec3& dir, const glm::vec3& current);
+// within its limits (`clamp`), its twist kept (a limb dragged by its end).
+[[nodiscard]] glm::vec3 aimAngles(const Rig&            rig,
+                                  int                   b,
+                                  const rigpose::Rigid& Fparent,
+                                  const glm::vec3&      dir,
+                                  const glm::vec3&      current,
+                                  bool                  clamp = true);
 
 // The IK stretch on the authored rig (agarms::Placed::stretch; agpose::stretch): bone `bone` lengthened by `by` along
 // `axis` (unit, rest model space) about `pivot` (its joint): its motion is that scale, then its Rigid. Its children
@@ -270,8 +275,10 @@ void armsOnRig(const Rig&            a,
                rigpose::Rigid*       F,
                rigpose::Rigid*       weaponCorr,
                Stretches*            stretchOut = nullptr);
-// A take's legs (aglegs' solve) on the leg bones (thigh at the knee, the shin's hinge at the ankle, the foot at the toe).
-void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F);
+// A take's legs (aglegs' solve) on the leg bones (thigh at the knee, the shin's hinge at the ankle, the foot at the
+// toe). `slack` over 0: its joints bend as far past their limits as the pose in `F` already does, and that many degrees
+// more (the limits are a falling body's; a stance's own frames go past them).
+void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float slack = 0.f);
 // hitreact.cpp relinkSkinned: an armed one drawn on the authored rig, its bones `posed` and kicked as that solve has
 // them, its arms and legs laid on; its weapons in `placed` carried by its hands as drawn. `keyedArms`: the Rig Studio's
 // animation has its arms (vr_rigseq.cpp): the arm bones as `posed` has them, not the solve's. `steps`: its feet

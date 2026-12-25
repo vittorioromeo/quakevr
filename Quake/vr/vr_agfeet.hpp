@@ -18,7 +18,8 @@ namespace qvr::agfeet
 struct Leg
 {
     glm::vec3 hip{0.f}, knee{0.f}, ankle{0.f}, toe{0.f};
-    glm::vec3 hinge{0.f, 1.f, 0.f}; // its knee's
+    glm::vec3 sole{0.f};            // under its foot's middle
+    glm::vec3 hinge{0.f, 1.f, 0.f}; // its knee's: the knee goes to the side of hinge x (hip to ankle)
     float     thigh{0.f}, shin{0.f};
     float     rise{0.f};
 };
@@ -31,15 +32,38 @@ struct Place
     float     scale{1.f};
 };
 
-// `ent`'s feet this frame. `loose`: both follow the pose now (a take's kneel, a rig studio's arms). Out: its knees,
-// ankles and toes, for rig2::legsOnRig. False: as the pose has them.
-bool plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, aglegs::Placed& out);
+// Where its feet go (model space): its knees, ankles and toes, for rig2::legsOnRig, and where its soles are to be then.
+struct Target
+{
+    aglegs::Placed legs;
+    glm::vec3      sole[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+};
+
+// `ent`'s feet this frame. `loose`: both follow the pose now (a take's kneel, a rig studio's arms). False: as the pose
+// has them.
+bool plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, Target& out);
 
 // The knee of a leg whose ankle goes to `ankle` (within its reach), bent the way its pose's is.
 [[nodiscard]] glm::vec3 kneeFor(const Leg& leg, const glm::vec3& ankle);
 
-// Where its ankles and toes were drawn (model space): its joints' limits may keep a foot from its place, dragged along then.
-void drawnAt(int ent, const glm::vec3 (&ankle)[2], const glm::vec3 (&toe)[2], const Place& at);
+// Where its soles were drawn (model space): its joints' limits may keep a foot from its place, dragged along then.
+void drawnAt(int ent, const glm::vec3 (&sole)[2], const Place& at);
+
+// Why each of `ent`'s feet went as it did in the frame it was last drawn (the test's, vr_agbodypose_test.cpp).
+enum class Why : unsigned char
+{
+    Pose,    // its pose lifts it, or all of the body is loose
+    Step,    // it takes a step
+    Held,    // it stands
+    Dragged, // it should stand; its leg is too short for that
+    Missed,  // it should stand; its joints' limits don't let it
+};
+struct Look
+{
+    Why   why[2]{};
+    float missed[2]{}; // units its joints left it from where it should be
+};
+[[nodiscard]] bool lookOf(int ent, Look& out);
 
 void registerCommands(); // vr_agfeet_info
 

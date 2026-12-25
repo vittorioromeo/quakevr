@@ -25,6 +25,7 @@
 #include "console.h"
 #include "vr_armedkinds.h"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
+#include "../vr/vr_agfeet.hpp"
 #include "../vr/vr_drawnpose.hpp"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_held.hpp"
@@ -37,6 +38,7 @@
 	#include <stdio.h>
 	#include <string.h>
 	#include <glm/common.hpp>
+	#include <glm/vec2.hpp>
 	#include <glm/geometric.hpp>
 
 namespace
@@ -102,9 +104,25 @@ constexpr int kActCount = 3;
 constexpr float kActTime[] = {5.0f, 4.0f, 5.0f};
 constexpr float kSlipMost = 0.5f; // units a tank or a pack may move on its back
 constexpr float kFootFloor = 0.8f; // units over its lowest a foot is still on the floor (a firing stance has one 2 up)
+constexpr float kFootHigh = 2.5f; // units over the floor that lowest is at most: higher is in the air
 constexpr float kFootRest = 3.0f; // units/s that lowest comes up after it (a stance changed)
 constexpr float kSlideMost = 50.0f; // units/s a foot on the floor may slide in a case, on average
 constexpr float kSlideMean = 30.0f; // ... over all the cases (60 with vr_agrunt_feet_step 0, 21 with its 4)
+
+// What it does, for the feet (by what it was put to, its animation and its shots), and why a foot on the floor moved.
+constexpr const char* kStates[] = {"firing", "aiming", "reloading", "turning", "shoved", "walking", "running", "other"};
+constexpr int kStateCount = 8;
+constexpr const char* kWhys[] = {"its pose", "a step", "held", "too short", "its joints"};
+constexpr int kWhyCount = 5;
+constexpr float kFireFor = 0.4f; // s after a shot it is still firing
+
+struct Feet
+{
+	float down, slid; // foot seconds on the floor, units slid
+	float why[kWhyCount], whyDown[kWhyCount];
+	float way, time; // the body's
+	int steps;
+};
 
 struct Box // a point's reach in a space of its own
 {
@@ -150,6 +168,9 @@ struct BodyPose
 	bool had, up[2];
 	float slid[2], down[2], low[2], fast;
 	int steps[2];
+	Feet states[kStateCount];
+	glm::vec3 body;
+	float feetShots, feetShotAt;
 };
 BodyPose bp;
 
@@ -388,9 +409,60 @@ void FootSample (QG_VIEW* G, Ent g)
 		return;
 	}
 	const float dt = G->time - bp.last;
+	if (E (g)->vr_ag_shots != bp.feetShots)
+	{
+		bp.feetShots = E (g)->vr_ag_shots;
+		bp.feetShotAt = G->time;
+	}
+	const auto frameIs = [&s] (const char* name) { return strncmp (s.frame, name, strlen (name)) == 0; };
+	const bool moving = bp.had && dt > 0.0f && glm::length (glm::vec2 (s.origin) - glm::vec2 (bp.body)) > 40.0f * dt;
+	int state = moving ? 6 : 7;
+	if (bp.act == 1 && !frameIs ("run") && !moving)
+		state = 3;
+	else if (bp.act == 2 && G->time < bp.kicked - 0.5f)
+		state = 4;
+	else if (frameIs ("run"))
+		state = 6;
+	else if (frameIs ("walk") || frameIs ("prowl"))
+		state = 5;
+	else if (frameIs ("reload") || frameIs ("load"))
+		state = 2;
+	else if (G->time < bp.feetShotAt + kFireFor)
+		state = 0;
+	else if (E (g)->vr_ag_aimw > 0.0f)
+		state = 1;
+	Feet& f = bp.states[state];
+	const float floor = E (g)->origin.z + E (g)->mins.z;
+	qvr::agfeet::Look look;
+	const bool known = qvr::agfeet::lookOf (NUM_FOR_EDICT (g.ed ()), look);
+	if (bp.had && Cvar_VariableValue ("scratch3") != 0.0)
+		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f\n",
+		            G->time - bp.t0,
+		            kStates[state],
+		            s.frame,
+		            s.origin.x,
+		            s.origin.y,
+		            s.angles.y,
+		            kWhys[(int)look.why[0]],
+		            look.missed[0],
+		            s.sole[0].x,
+		            s.sole[0].y,
+		            s.sole[0].z,
+		            kWhys[(int)look.why[1]],
+		            look.missed[1],
+		            s.sole[1].x,
+		            s.sole[1].y,
+		            s.sole[1].z);
+	if (bp.had)
+	{
+		f.way += glm::length (glm::vec2 (s.origin) - glm::vec2 (bp.body));
+		f.time += dt;
+	}
+	bp.body = s.origin;
 	for (int i = 0; i < 2; i++)
 	{
 		bp.low[i] = bp.had ? qbi::min_ (bp.low[i] + kFootRest * dt, s.sole[i].z) : s.sole[i].z;
+		bp.low[i] = qbi::min_ (bp.low[i], floor + kFootHigh);
 		const bool up = s.sole[i].z > bp.low[i] + kFootFloor;
 		if (bp.had && dt > 0.0f)
 		{
@@ -401,9 +473,15 @@ void FootSample (QG_VIEW* G, Ent g)
 				const float way = glm::length (d);
 				bp.slid[i] += way;
 				bp.down[i] += dt;
+				const int why = known ? (int)look.why[i] : 0;
+				f.slid += way;
+				f.down += dt;
+				f.why[why] += way;
+				f.whyDown[why] += dt;
 				bp.fast = qbi::max_ (bp.fast, way / dt);
 			}
 			bp.steps[i] += up && !bp.up[i] ? 1 : 0;
+			f.steps += up && !bp.up[i] ? 1 : 0;
 		}
 		bp.up[i] = up;
 		bp.sole[i] = s.sole[i];
@@ -414,6 +492,31 @@ void FootSample (QG_VIEW* G, Ent g)
 void ActEnd (QG_VIEW* G, bool feet)
 {
 	const char* name = KindName (G, bp.kind);
+	if (feet && bp.act == kActCount - 1)
+	{
+		for (int i = 0; i < kStateCount; i++)
+		{
+			const Feet& f = bp.states[i];
+			if (f.down <= 0.0f)
+				continue;
+			Con_Printf ("feetstate: %-16s %-10s %5.1f units/s; body %4.0f units/s, %.1f s, %.1f steps/s;",
+			            name,
+			            kStates[i],
+			            f.slid / f.down,
+			            f.way / qbi::max_ (f.time, 0.01f),
+			            f.time,
+			            f.steps / qbi::max_ (f.time, 0.01f));
+			for (int w = 0; w < kWhyCount; w++)
+				if (f.whyDown[w] > 0.0f)
+					Con_Printf (" %s %.1f (%.0f%% at %.0f)",
+					            kWhys[w],
+					            f.why[w] / f.down,
+					            100.0f * f.whyDown[w] / f.down,
+					            f.why[w] / f.whyDown[w]);
+			Con_Printf ("\n");
+			bp.states[i] = Feet {};
+		}
+	}
 	if (feet)
 	{
 		const float down = bp.down[0] + bp.down[1];

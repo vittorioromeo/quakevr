@@ -207,7 +207,7 @@ void forward(const Rig& rig, const Pose& pose, rigpose::Rigid* out)
     }
 }
 
-glm::vec3 aimAngles(const Rig& rig, int b, const rigpose::Rigid& Fparent, const glm::vec3& dir, const glm::vec3& current)
+glm::vec3 aimAngles(const Rig& rig, int b, const rigpose::Rigid& Fparent, const glm::vec3& dir, const glm::vec3& current, bool clamp)
 {
     const Bone& bone = rig.bones[b];
     const glm::vec3 d = geom::safeNormalize(glm::inverse(Fparent.rot) * dir, boneDir(bone), 1e-6f); // (in the rest pose's space)
@@ -223,11 +223,12 @@ glm::vec3 aimAngles(const Rig& rig, int b, const rigpose::Rigid& Fparent, const 
             a.x               = glm::dot(r, fr.axF) / deg;
             a.y               = glm::dot(r, fr.axS) / deg;
         }
-        return clampAngles(rig, b, a);
+        return clamp ? clampAngles(rig, b, a) : a;
     }
     if (bone.joint == Joint::Hinge)
     {
-        return clampAngles(rig, b, glm::vec3{bendOf(bone.axis, parentDir(rig, b), d), 0.f, 0.f});
+        const glm::vec3 a{bendOf(bone.axis, parentDir(rig, b), d), 0.f, 0.f};
+        return clamp ? clampAngles(rig, b, a) : a;
     }
     return current;
 }
