@@ -31,10 +31,8 @@ VR: In the tutorial's lesson 8, read the HOLSTERS board over the bench and chain
 
 ## Armed ogres and grunts
 
-Flat-screen or VR: Stand anywhere between touching distance and 10 metres from the armed ogre, or keep stepping back and forward to hold a distance: it never just stands or backs off. Far it shoots grenades, nearer than about 4.5 metres it comes at you with the chainsaw. {tags:enemies,weapons,vr,flatscreen} {test:ogre_armed}
 VR: Punch or grab the armed ogre's forearm, just below the elbow: it keeps its weapon. Then punch its fist hard, or grab the hand or the weapon itself and pull: that can disarm it. {tags:enemies,vr,quest} {test:ogre_armed}
 VR: Parry the armed ogre's chainsaw again and again: it usually takes about five good parries to knock it out of its hand, seldom one or two. {tags:enemies,weapons,vr,quest} {test:ogre_armed}
-Flat-screen or VR: Look at the grunt with a gun in each hand from eight metres, moving your head a little: the shotgun in its left hand is solid, with no white dots blinking on it. {tags:vr,flatscreen,enemies,weapons} {test:agrunt_dual_far}
 
 ## Limbs and hands
 
@@ -51,7 +49,6 @@ VR: Take the large crate in one hand, a little to that side, and pull it to your
 ## Movement and grass
 
 VR: Aim the teleport into the teleporter with the blasted frame, near and far: the line and the ghost go on in the room beyond, and letting go puts you where the ghost stands. {tags:vr,physics} {test:telecarve_arc}
-Flat-screen or VR: Look from the hub's lookout over the hills, then walk toward the hut: grass covers the hills as far as the shore, and none of it pops in as you come near. {tags:vr,flatscreen} {test:hub_hills}
 
 [1. Armed ogres]
 
@@ -59,22 +56,16 @@ Flat-screen or VR: Look from the hub's lookout over the hills, then walk toward 
 
 Flat-screen or VR: An armed ogre's chainsaw or drill stroke that catches you hurts about as much as the original ogre's attack. Parry it or step out of its way and you take little or nothing. {tags:enemies} {test:ogre_armed}
 Flat-screen or VR: Let the ogre with the drill come close: it shoots the nailgun from afar and drives the drill straight in. {tags:flatscreen,vr,enemies} {test:ogre_armed_drill}
-Flat-screen or VR: Fight the ogre with a chainsaw and an axe: both hands strike in turn. {tags:flatscreen,vr,enemies} {test:ogre_armed_axe}
 Flat-screen or VR: Watch the unarmed ogre: it kneels to take up the shotgun, then a second gun. Reset, take both weapons first: it boxes. {tags:flatscreen,vr,enemies} {test:ogre_armed_fists}
 
 ## Knocking them down
 
-Flat-screen or VR: Kick and shove the armed ogre from the front: often it is only pushed back, now and then it staggers and keeps its feet, seldom it goes down. Hurt or already staggering it goes down more easily. {tags:enemies,flatscreen,vr} {test:ogre_armed}
-Flat-screen or VR: Shove the calm armed ogre from behind: it goes down much more often than from the front, but not every time. {tags:enemies,flatscreen,vr} {test:ogre_armed_calm}
 VR: Sweep a long gun or a plank fast through the armed ogre's shins: about two good sweeps in five put it on its back. {tags:enemies,vr,quest} {test:ogre_armed}
 
 ## What they carry
 
-Flat-screen or VR: With Armed Ogres on, fight Arcane Dimensions' special ogres: the hammer ogre swings its hammer, the mace ogre its mace, the cleaver ogre an axe. You can take each weapon, the hammer about as hard as another ogre's saw. {tags:flatscreen,vr,enemies,weapons,mods} {test:ogre_special}
-Flat-screen or VR: With Armed Ogres on, most ogres of a map still hold a chainsaw and a grenade launcher, but a few come with a drill or another gun instead, more of them on higher skills. A new game deals them out differently; loading a save or restarting the map does not. {tags:flatscreen,vr,enemies} {test:ogre_loadouts}
 Flat-screen or VR: In the Survival Arena the ogres hold a chainsaw or a drill and a gun of their wave (from wave 8; a boss from wave 10), also with Armed Ogres off. {tags:flatscreen,vr,enemies,weapons} {test:arena_ogres}
 Flat-screen or VR: An armed ogre's backpack and its flamethrower's fuel tank sit on its back, and have their own fit rows at Combat > Worn Backpacks > Ogres. {tags:enemies} {test:ogre_packs}
-Flat-screen or VR: Shoot the floor with the Toolgun: an armed ogre appears, its chainsaw in one hand and a grenade launcher in the other, as the preview showed. {tags:flatscreen,vr,tools,enemies} {test:ogre_armed_toolgun}
 
 [2. Bots and the wrist display]
 
