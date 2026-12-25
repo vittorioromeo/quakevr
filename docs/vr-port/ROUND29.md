@@ -743,3 +743,21 @@ The regression left open in "limbsys, the rest of the list".
   there was nothing to correct.
 - **Not checked**: stairs, corners, two players on one enemy, the headset.
 - `vr_flat_restagger_test` fails its known line (NEXT_FAILS.md), as on next.
+
+**Never stuck, never launched (the soak: `vr_ragbody_soak`, 20 tries a case; `door` on e1m1, `step`/`lean` in the mock headset).**
+
+- Found: shut in by a body in a doorway for 1.6 s, on the stairs, between two of them, under one getting up. Now, with no level way
+  left to him by the bodies and the level (8 ways, 4 units), those at him let him through until he is out of them (`letOut`,
+  `bodyLets`; his client is told by the same flag). So does one falling that has stopped him 0.25 s, and one getting up.
+- Found: hops of 8-19 units in a frame. Quake's unstick (0.1 s of way at once, for seams in the level) took him round the body: not
+  run when a body stopped the walk (`bodyMet`, `VR_RagBodyMet`).
+- Found, older than this: `SV_WalkMove`'s step trace was read unset by the wall friction after an all solid move (a crate wedged into
+  him): velocities over 11000 u/s. It starts empty now. Quake's unstick still hops him out of such a crate.
+- After: every way out in time, no throw. Worst seen: shut in for 4 frames (56 ms), once in some 60 tries with his back in a corner.
+  One back on its feet before a cornered player boxes him in as any monster does (with the bodies not met too): counted apart.
+- Mock headset, the head 45 cm into one at the wall, or 40 cm over it and 25 down: the view never moves faster than the head, nor
+  while the head is still. The box stops at the body and the head stops 8 units past it, as at a wall; stepping in off its middle he
+  slides round it, up to 4 units to the side.
+- Co-op at 100 ms, a second player crossing the same enemy, over 2 minutes: 37 corrections over 10 units (2 over 20, at most 29),
+  drawn eased over 0.1 s. Two causes: the enemy carried on at its shoved pace while it had braked (its pace now fades), and its first
+  record alone stopping him (now it needs two). After: at most 14.5 in 12 runs with one player.
