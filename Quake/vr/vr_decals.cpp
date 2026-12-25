@@ -82,6 +82,7 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_geom.hpp"
 #include "vr_api_core.h"
+#include "vr_api_fs.h"
 #include "vr_api_proto.h"
 #include "vr_api_render.h"
 
@@ -3575,8 +3576,16 @@ void prepareTranslucent()
     {
         return;
     }
-    // A brush model spawned translucent (AD's glass, water volumes, illusionary walls: its baseline's alpha). Made
-    // otherwise when one is first drawn with a retro mark about (R_ChooseBModelProgram): 2.6-3.1 s in play.
+    // Made otherwise when a translucent brush model is first drawn with a retro mark about (R_ChooseBModelProgram):
+    // 2.6-3.1 s in play, 9 ms with the driver's cache. Any map can get one in play (a brush model that turns
+    // translucent, as in vrtesthall's destruction: perf_1225, C7), so on the PC it is made in every load; under ES, where
+    // programs are made when asked for, only for a brush model spawned translucent (AD's glass, water volumes,
+    // illusionary walls: its baseline's alpha).
+    if (!VR_GLESForm(VR_GLES_FORM_GLSL))
+    {
+        R_PrewarmTranslucentDecalPrograms();
+        return;
+    }
     for (int i = 1; i < cl.num_entities; ++i)
     {
         const entity_state_t& b = cl_entities[i].baseline;

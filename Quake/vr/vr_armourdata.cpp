@@ -15,6 +15,7 @@
 #include "Zancle/Base/Strchr.hpp"
 #include "Zancle/Base/Strrchr.hpp"
 #include "vr_files.hpp"
+#include "vr_filestamp.hpp"
 
 #include "Zancle/Base/Memcpy.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -53,6 +54,7 @@ struct ArmourSettings
     char                          pathText[MAX_OSPATH]{};
     za::I64                       fileTime = 0;    // (files::lastWriteTime's stamp of the file last read or written)
     double                        lastLook = -1e9; // (realtime)
+    files::StampAsk               look;            // the file's time now, on its way
 };
 mem::Process<ArmourSettings> settings;
 
@@ -789,13 +791,19 @@ void init()
 
 void frame()
 {
-    if (!vr_armour_watch.value || (realtime - settings.lastLook < 1.0 && realtime >= settings.lastLook))
+    if (!vr_armour_watch.value)
     {
         return;
     }
-    settings.lastLook = realtime;
-    const za::I64 t   = files::lastWriteTime(filePath());
-    if (t != settings.fileTime)
+    za::I64    t        = 0;
+    const bool answered = settings.look.take(t);
+    if (realtime - settings.lastLook >= 1.0 || realtime < settings.lastLook)
+    {
+        settings.lastLook = realtime;
+        settings.look.ask(filePath());
+    }
+    // (another time than the file we have: looked at again, as a save of ours may have come between)
+    if (answered && t != settings.fileTime && files::lastWriteTime(filePath()) != settings.fileTime)
     {
         const bool found = load();
         Con_Printf("armour: %s %s, %d part%s set\n",

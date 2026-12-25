@@ -211,7 +211,7 @@ bool hiResSleep(double seconds)
     {
         return false;
     }
-    WaitForSingleObject(hiRes.timer, INFINITE);
+    WaitForSingleObject(hiRes.timer, static_cast<DWORD>(seconds * 1000.0) + 1000); // (never for ever: a second over at most)
     return true;
 }
 

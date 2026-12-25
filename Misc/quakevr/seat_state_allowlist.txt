@@ -160,6 +160,7 @@ Quake/vr/vr_agarmor_shell.cpp|assets Cache CPU shell geometry and player rigs ar
 Quake/vr/vr_agarmor_shell.cpp|revision Process Shell revisions invalidate derived pose keys across model and directory changes.
 Quake/vr/vr_armourdata.cpp|settings Process One editable armour file and undo history apply to the model library across maps and player connections.
 Quake/vr/vr_aggrip.cpp|aggripState Process The grip configuration and sliders edit one archived table. Only the menu owner supplies the current selection.
+Quake/vr/vr_framewatch.cpp|watch Process The one host frame's named steps and their longest times span every seat.
 Quake/vr/vr_profile_systems.cpp|reportData Process One capture aggregates all host frames and views and owns its logs, report history and panel data.
 Quake/vr/vr_profile.cpp|profiler Process One main-thread scope stack per host shared by CPU samples and the optional renderer.
 Quake/vr/vr_profile_client.cpp|glPasses Device Framebuffer binds and draw records for the shared graphics context.

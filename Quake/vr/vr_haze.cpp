@@ -201,7 +201,15 @@ struct Copy
 };
 // One for the eyes, one for the window's spectator camera (vr_window.cpp): each keeps its size. Each a full-size one
 // (bullet time's trails; the haze with vr_heat_haze_half 0 or a multisampled scene) and a half-size one (the haze).
-Copy copies[2][2];
+// Each of these for a few sizes and formats side by side: a view through a teleporter has a target of its own kind, and
+// with one copy the two views took it from each other, made anew up to twice a frame (perf_1225, C3).
+constexpr int copyKinds = 3;
+struct CopySet
+{
+    Copy kinds[copyKinds];
+    int  next{0}; // the one given up when all are taken
+};
+CopySet copies[2][2];
 
 [[nodiscard]] int viewSlot()
 {
@@ -234,6 +242,7 @@ GLint sceneFormat(GLuint color, int samples)
             return z.format;
         }
     }
+    QVR_PROFILE("haze format asked");
     SizedScene& z       = sizedFor[sizedNext];
     sizedNext           = (sizedNext + 1) % sizedCount;
     const GLenum target = samples > 1 ? GL_TEXTURE_2D_MULTISAMPLE : GL_TEXTURE_2D;
@@ -247,19 +256,27 @@ GLint sceneFormat(GLuint color, int samples)
     return z.format;
 }
 
-bool ensureCopy(int width, int height, GLint format, bool half)
+// Null if it can't be made.
+const Copy* ensureCopy(int width, int height, GLint format, bool half)
 {
-    Copy& copy = copies[viewSlot()][half ? 1 : 0];
-    if (copy.texture && copy.width == width && copy.height == height && copy.format == format)
+    CopySet& set = copies[viewSlot()][half ? 1 : 0];
+    for (const Copy& c : set.kinds)
     {
-        return true;
+        if (c.texture && c.width == width && c.height == height && c.format == format)
+        {
+            return &c;
+        }
     }
+    Copy& copy = set.kinds[set.next];
+    set.next   = (set.next + 1) % copyKinds;
+    Con_DPrintf("haze: scene copy made, %dx%d format 0x%x%s\n", width, height, static_cast<unsigned>(format), half ? ", half" : "");
     if (copy.texture)
     {
         GL_DeleteFramebuffersFunc(1, &copy.fbo);
         GL_DeleteNativeTexture(copy.texture);
         copy = {};
     }
+    QVR_PROFILE("haze copy made");
     glGenTextures(1, &copy.texture);
     GL_BindNative(GL_TEXTURE6, GL_TEXTURE_2D, copy.texture);
     GL_TexStorage2DFunc(GL_TEXTURE_2D, 1, static_cast<GLenum>(format), width, height);
@@ -278,29 +295,30 @@ bool ensureCopy(int width, int height, GLint format, bool half)
         GL_DeleteFramebuffersFunc(1, &copy.fbo);
         GL_DeleteNativeTexture(copy.texture);
         copy = Copy{};
-        return false;
+        return nullptr;
     }
     copy.width  = width;
     copy.height = height;
     copy.format = format;
-    return true;
+    return &copy;
 }
 
 // The part (x0, y0) .. (x1, y1) of the viewport copied to the same place of this view's copy. Half: to a half-size
 // copy, the part widened to even pixels (x0, y0 down, x1, y1 up), each texel the mean of the four under it (a linear
 // blit at exactly half); a single-sampled scene only (a multisampled one's resolve cannot scale).
-GLuint copyPart(GLuint sceneFbo, GLuint color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, bool half)
+const Copy* copyPart(GLuint sceneFbo, GLuint color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, bool half)
 {
     const GLint format = sceneFormat(color, samples);
     // The scene targets' allocated size (stereo::ViewSize): under dynamic resolution the viewport is a part of them
     // that changes, the copy is made once (its texels are the viewport's pixels from its corner).
-    const int fullW = za::max(vid.width, viewport[2]), fullH = za::max(vid.height, viewport[3]);
-    const int w = half ? (fullW + 1) / 2 : fullW, h = half ? (fullH + 1) / 2 : fullH;
-    if (!format || !ensureCopy(w, h, format, half))
+    const int   fullW = za::max(vid.width, viewport[2]), fullH = za::max(vid.height, viewport[3]);
+    const int   w = half ? (fullW + 1) / 2 : fullW, h = half ? (fullH + 1) / 2 : fullH;
+    const Copy* made = format ? ensureCopy(w, h, format, half) : nullptr;
+    if (!made)
     {
-        return 0;
+        return nullptr;
     }
-    const Copy& copy = copies[viewSlot()][half ? 1 : 0];
+    const Copy& copy = *made;
     QVR_GPU_PROFILE("copy");
     GL_BindFramebufferFunc(GL_READ_FRAMEBUFFER, sceneFbo);
     GL_BindFramebufferFunc(GL_DRAW_FRAMEBUFFER, copy.fbo);
@@ -333,7 +351,7 @@ GLuint copyPart(GLuint sceneFbo, GLuint color, int samples, const int viewport[4
                                GL_NEAREST);
     }
     R_SetupGL();
-    return copy.texture;
+    return made;
 }
 
 // ----------------------------------------------------------------------------
@@ -695,10 +713,10 @@ bool coveredPart(HazeView& v)
 // 0 if it failed; else the copy's rect and size for the shader in copyRect, copySize.
 GLuint copyCovered(const HazeView& v, float copyRect[4], float copySize[2])
 {
-    const int    x0 = v.x0, y0 = v.y0, x1 = v.x1, y1 = v.y1;
-    const bool   half        = vr_heat_haze_half.value != 0.f && v.samples <= 1;
-    const GLuint copyTexture = copyPart(v.sceneFbo, v.color, v.samples, v.viewport, x0, y0, x1, y1, half);
-    if (!copyTexture)
+    const int   x0 = v.x0, y0 = v.y0, x1 = v.x1, y1 = v.y1;
+    const bool  half = vr_heat_haze_half.value != 0.f && v.samples <= 1;
+    const Copy* made = copyPart(v.sceneFbo, v.color, v.samples, v.viewport, x0, y0, x1, y1, half);
+    if (!made)
     {
         return 0;
     }
@@ -706,7 +724,7 @@ GLuint copyCovered(const HazeView& v, float copyRect[4], float copySize[2])
     copyRect[1]      = static_cast<float>(y0);
     copyRect[2]      = static_cast<float>(x1);
     copyRect[3]      = static_cast<float>(y1);
-    const Copy& copy = copies[viewSlot()][half ? 1 : 0]; // (its texture's size, in the viewport's pixels)
+    const Copy& copy = *made; // (its texture's size, in the viewport's pixels)
     copySize[0]      = static_cast<float>(half ? copy.width * 2 : copy.width);
     copySize[1]      = static_cast<float>(half ? copy.height * 2 : copy.height);
     if (half)
@@ -716,7 +734,7 @@ GLuint copyCovered(const HazeView& v, float copyRect[4], float copySize[2])
         copyRect[2] = static_cast<float>((x1 + 1) / 2 * 2) - 0.5f;
         copyRect[3] = static_cast<float>((y1 + 1) / 2 * 2) - 0.5f;
     }
-    return copyTexture;
+    return copy.texture;
 }
 
 // Lava: its layers' front faces, depth tested; the eye in one: a quad over the view, the ray from the eye.
@@ -844,6 +862,7 @@ void draw()
         return;
     }
 
+    QVR_PROFILE("haze drawn");
     const int*       viewport = v.viewport;
     const int        x0 = v.x0, y0 = v.y0, x1 = v.x1, y1 = v.y1, vw = v.vw, vh = v.vh;
     const glm::vec3& eye = v.eye;
@@ -871,25 +890,27 @@ void draw()
 
 unsigned copyScene(unsigned sceneFbo, unsigned color, int samples, const int viewport[4], int x0, int y0, int x1, int y1, float copySize[2])
 {
-    const GLuint texture = copyPart(sceneFbo, color, samples, viewport, x0, y0, x1, y1, false);
-    const Copy&  copy    = copies[viewSlot()][0];
-    copySize[0]          = static_cast<float>(copy.width);
-    copySize[1]          = static_cast<float>(copy.height);
-    return texture;
+    const Copy* made = copyPart(sceneFbo, color, samples, viewport, x0, y0, x1, y1, false);
+    copySize[0]      = static_cast<float>(made->width);
+    copySize[1]      = static_cast<float>(made->height);
+    return made->texture;
 }
 
 void releaseTargets()
 {
-    for (auto& slot : copies)
+    for (auto& view : copies)
     {
-        for (Copy& copy : slot)
+        for (CopySet& set : view)
         {
-            if (copy.texture)
+            for (Copy& copy : set.kinds)
             {
-                GL_DeleteFramebuffersFunc(1, &copy.fbo);
-                GL_DeleteNativeTexture(copy.texture);
+                if (copy.texture)
+                {
+                    GL_DeleteFramebuffersFunc(1, &copy.fbo);
+                    GL_DeleteNativeTexture(copy.texture);
+                }
+                copy = Copy{};
             }
-            copy = Copy{};
         }
     }
     for (SizedScene& z : sizedFor)

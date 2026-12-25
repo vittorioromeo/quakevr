@@ -1732,10 +1732,12 @@ void GL_BeginRendering (int *x, int *y, int *width, int *height)
 	GL_ClearBufferBindings ();
 	GL_ClearCachedProgram ();
 
+	VR_TracyBegin ("frame resources, palette, texture settings", 0); // QVR: (profiling builds)
 	GL_AcquireFrameResources ();
 	GLPalette_UpdateLookupTable ();
 	TexMgr_ApplySettings ();
 	VR_FlatHdrFrame (); // QVR: flat-screen HDR output's choice for this frame and its float target (vr/vr_flathdr.cpp)
+	VR_TracyEnd (); // QVR
 
 	GL_BindFramebufferFunc (GL_FRAMEBUFFER, GL_NeedsPostprocess () ? framebufs.composite.fbo : 0);
 }
