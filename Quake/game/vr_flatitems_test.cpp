@@ -2714,6 +2714,10 @@ void VR_FFX_TwoHandGrab (Ent p)
 			// VR_FFX_To(4, 0);
 			qc::VR_FFX_To (4.0f, 0.0f);
 		}
+		else if (action == 0.0f)
+		{
+			heldUpToGrab (p, G->vr_ffx_item);
+		}
 		// if(action != 0 && vr_ffx_frames >= VR_FFX_2H_WINDOW)
 		if ((action != 0.0f) && (G->vr_ffx_frames >= G->IID_LAVA_NAILS_))
 		{
