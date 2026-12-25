@@ -9,6 +9,7 @@
 # "Head pops"): pop (vr_decap_test 12-18), popoff (each weapon's option off: 12-15 not popped), popzombie (a zombie's
 # head shot at its 60: popped, dead for good; Zombies off: not). MON (0): the monster (Dawn of the Machine's, its data
 # there: 34 the rocket ogre).
+# Ends on decap_verdict.py's "decaptest: N passed, M failed" (what each case is to do is there).
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 # (The body: tb_main plays its runs as batches, testbatch.sh; TB_SLOW=1: each alone by run.sh, as before.)
@@ -32,7 +33,8 @@ for c in $CASES; do
     thrown) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 11;wait2;vr_debug_axestick 1;vr_test_axe_up 15;vr_test_axe_at 1;vr_test_axe_dist 70;vr_test_axe_speed 9;vr_test_axe 0;impulse 209;wait120;vr_ragdoll_list 1" ;;
     gib) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 1;wait200;vr_decap_test 8;wait5;vr_ragdoll_list" ;;
     save) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 1;wait200;save decaptest;wait5;load decaptest;wait60;echo loaded;vr_ragdoll_list 1;vr_decap_test 8" ;;
-    pop) run "map e1m1;$PRE;$(SPAWN);vr_decap_test 12;wait5;$(SPAWN);vr_decap_test 13;wait5;$(SPAWN);vr_decap_test 14;wait5;$(SPAWN);vr_decap_test 15;wait5;$(SPAWN);vr_decap_test 16;wait5;$(SPAWN);vr_decap_test 17;wait5;$(SPAWN);vr_decap_test 18;wait60;vr_ragdoll_list 1" ;;
+    pop) # (near always pops: at the default ranges a pop is a chance)
+        run "map e1m1;$PRE;vr_decap_pop_always_range 4;$(SPAWN);vr_decap_test 12;wait5;$(SPAWN);vr_decap_test 13;wait5;$(SPAWN);vr_decap_test 14;wait5;$(SPAWN);vr_decap_test 15;wait5;$(SPAWN);vr_decap_test 16;wait5;$(SPAWN);vr_decap_test 17;wait5;$(SPAWN);vr_decap_test 18;wait60;vr_ragdoll_list 1" ;;
     popoff) run "map e1m1;$PRE;vr_decap_shotgun 0;vr_decap_super_shotgun 0;vr_decap_lightning 0;$(SPAWN);vr_decap_test 12;wait5;$(SPAWN);vr_decap_test 13;wait5;$(SPAWN);vr_decap_test 14;wait5;$(SPAWN);vr_decap_test 15;wait5;vr_decap_shotgun 1;vr_decap_super_shotgun 1;vr_decap_lightning 1" ;;
     popzombie) run "map vrfiringrange;$PRE;$(SPAWN 2);vr_decap_test 17;wait5;$(SPAWN 2);vr_decap_test 15;wait5;vr_decap_zombies 0;$(SPAWN 2);vr_decap_test 17;wait5;vr_decap_zombies 1" ;;
     chest) # his note 2026-11-10: an axe's chop into the upper chest kills without beheading (29), its slash through the
@@ -52,4 +54,6 @@ for c in $CASES; do
 done
 }
 source "$(dirname "$0")/../testbatch/testbatch.sh"
-tb_main "$AGENT" tb_body "$@"
+OUT="C:/OHWorkspace/qvr-agents/$AGENT/scratch/decap_test.txt"
+tb_main "$AGENT" tb_body "$@" | tee "$OUT"
+python "$(dirname "$0")/decap_verdict.py" "$OUT"

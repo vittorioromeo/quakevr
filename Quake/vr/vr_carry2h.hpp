@@ -48,6 +48,11 @@ struct Hold
     // Each drawn wrist's turn off its controller's (in the controller's frame) to lie flat on it (gripfit::seat): only
     // drawn, the object's turn is the controllers'.
     glm::quat wrist[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
+    // A jointed cut-off limb held by two of its parts: the hand that has the object's own part places it alone; the other
+    // has part `part`, at its grip and turn in that part's space (it pulls it: box3d::limbPull). -1: placed by both.
+    int       lead{-1}, part{-1};
+    glm::vec3 partGrip{0.f};
+    glm::quat partTurn{1.f, 0.f, 0.f, 0.f};
 };
 
 [[nodiscard]] Hold record(const Frame& object, const Frame hands[2]);

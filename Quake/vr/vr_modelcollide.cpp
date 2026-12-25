@@ -940,7 +940,7 @@ const za::Vector<glm::vec3>* propSamples(int num)
     propPoints.clear();
     if (e.model->type == mod_alias)
     {
-        const za::Vector<glm::vec3>* raw = samplesOf(e.model, e.frame);
+        const za::Vector<glm::vec3>* raw = samplesOf(ragdoll::ownModel(e), e.frame);
         if (!raw)
         {
             return nullptr;

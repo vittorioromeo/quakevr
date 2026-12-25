@@ -208,6 +208,10 @@ int nearest(int seat, const char* classname, bool head, glm::vec3& target)
         }
     }
 
+    if (found)
+    {
+        (void)box3d::limbFlesh(EDICT_NUM(found), target); // (a bent limb's origin is not in it)
+    }
     if (head && found && !foegrab::headZoneCentre(EDICT_NUM(found), target))
         return -found;
     return found;

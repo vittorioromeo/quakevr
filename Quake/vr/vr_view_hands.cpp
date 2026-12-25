@@ -572,9 +572,11 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
     }
     if (!held.weapon && !held.cup && !held.manual && !held.canonical && rigUnit > 0.f && rh.laidEnt > 0 && !rh.laidJoined)
     {
-        if (rh.laidModel != held.ent->model || rh.laidFrame != frame || !samePlace(inRig, rh.laidInRig))
+        const qmodel_t* bent = grasp::bentModel(*held.ent); // (a jointed limb: laid as it was taken, however the rest swings)
+        const qmodel_t* own = bent ? bent : held.ent->model;
+        if (rh.laidModel != own || rh.laidFrame != frame || !samePlace(inRig, rh.laidInRig))
         {
-            rh.laidModel = held.ent->model;
+            rh.laidModel = own;
             rh.laidFrame = frame;
             rh.laidInRig = inRig;
             rh.laid      = gripfit::palmLaid(*shape, inRig, 0.01f * units::metresToUnits() / rigUnit);
@@ -679,7 +681,7 @@ void updateGrasp(int hand, const Held& held, const glm::mat4& rigMatrix, float r
             const auto begin = za::Clock::nowNanoseconds();
 #endif
             grip::Prop prop;
-            prop.slot = props::slotForModel(held.ent->model);
+            prop.slot = props::slotForModel(ragdoll::ownModel(*held.ent));
             if (held::drawnBox(held::heldEntity(hand), prop.lo, prop.hi) && grip::freeGrip(prop))
                 seatFingers(rh.pose, *shape, inRig, settings, 0.01f * units::metresToUnits() / rigUnit, solution);
 #ifndef QVR_NO_TESTS
@@ -6097,7 +6099,7 @@ void ropeHeld(int hand, Held& held)
 [[nodiscard]] Held propHeld(const entity_t& e)
 {
     Held held{&e, false, -1};
-    if (const qmodel_t* model = e.model)
+    if (const qmodel_t* model = ragdoll::ownModel(e))
     {
         const int slot = props::slotForModel(model);
         using props::Key;

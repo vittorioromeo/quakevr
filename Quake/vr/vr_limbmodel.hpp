@@ -5,7 +5,8 @@
 // <bone> takes off (ragdoll::limbBones: the bone and every bone on it), in the ragdoll rig's rest pose (the .mdl's
 // first frame), centred on ragdoll::limbMiddle; the cut capped in blood: each triangle that crossed the cut with two
 // corners on the limb gives a cap triangle from those two to the cap's middle, its texels a strip of blood reds
-// appended under each skin. Flags EF_GIB (a blood trail; a zombie's EF_ZOMGIB). One frame.
+// appended under each skin. Flags EF_GIB (a blood trail; a zombie's EF_ZOMGIB). One pose; a jointed limb's as many
+// frames of it as it has bones: the entity's .frame says which bone is at its origin (vr_box3d_limb.cpp).
 
 #pragma once
 
@@ -13,6 +14,8 @@
 #include "q_defs.h"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
+#include "Zancle/Container/Vector.hpp"
+#include "vr_ragdoll_fwd.hpp"
 
 namespace qvr::limbmodel
 {
@@ -29,6 +32,17 @@ bool name(const char* base, int bone, za::U32 bones, char* out, za::SizeT size);
 // Whether "<base>#limb<bone>" (of `bones`, 0 all) can be made: `base` has a ragdoll rig (loaded now if need be) and
 // `bone` is a limb joint of it (ragdoll::limbJoint) with vertices of its own. Cheap after the first call (the rig is kept).
 [[nodiscard]] bool available(const char* base, int bone, za::U32 bones = 0);
+
+// What a limb's model was made of: its monster's rig, the joint cut and the bones it took (bits), and each of its
+// vertices' on the monster's model (-1: the cap's middle). False: not a limb's name, or it can't be made.
+struct Piece
+{
+    const ragdoll::Rig* rig{nullptr};
+    int                 bone{-1};
+    za::U32             bones{0};
+    za::Vector<int>     source;
+};
+[[nodiscard]] bool pieceOf(const char* name, Piece& out);
 
 // Mod_LoadModel (VR_DerivedModelFile): the .mdl file of a limb model named so (allocated with VR_HeapMalloc), or null
 // if `name` isn't one or it can't be made.

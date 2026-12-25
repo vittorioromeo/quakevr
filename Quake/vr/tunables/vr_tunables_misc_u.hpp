@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "e923332ee1b3def0")
+#pragma detect_mismatch("qvr_tunables_table", "6f014779c118f7ba")
 #endif
 
 namespace qvr
@@ -30,22 +30,22 @@ inline constexpr Tunable vr_unarmed_tell_mul_strike{"vr_unarmed_tell_mul_strike"
 inline constexpr Tunable vr_unarmed_tell_mul_follow{"vr_unarmed_tell_mul_follow", "1.15", tunableValue("1.15")};
 inline constexpr Tunable vr_unarmed_tell_mul_recover{"vr_unarmed_tell_mul_recover", "1.15", tunableValue("1.15")};
 #else
-extern Tunable tunables[3989]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[3993]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_upscale_radius = tunables[48];
 inline constexpr Tunable& vr_upscale_sharpen_native = tunables[49];
-inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[299];
-inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[300];
-inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[301];
-inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[302];
-inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[303];
-inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[304];
-inline constexpr Tunable& vr_upper_holster_pitch = tunables[686];
-inline constexpr Tunable& vr_upper_holster_yaw = tunables[687];
-inline constexpr Tunable& vr_upper_holster_roll = tunables[688];
-inline constexpr Tunable& vr_unarmed_tell_mul_windup = tunables[1060];
-inline constexpr Tunable& vr_unarmed_tell_mul_strike = tunables[1061];
-inline constexpr Tunable& vr_unarmed_tell_mul_follow = tunables[1062];
-inline constexpr Tunable& vr_unarmed_tell_mul_recover = tunables[1063];
+inline constexpr Tunable& vr_upper_holster_crouch_x = tunables[303];
+inline constexpr Tunable& vr_upper_holster_crouch_y = tunables[304];
+inline constexpr Tunable& vr_upper_holster_crouch_z = tunables[305];
+inline constexpr Tunable& vr_upper_holster_crouch_pitch = tunables[306];
+inline constexpr Tunable& vr_upper_holster_crouch_yaw = tunables[307];
+inline constexpr Tunable& vr_upper_holster_crouch_roll = tunables[308];
+inline constexpr Tunable& vr_upper_holster_pitch = tunables[690];
+inline constexpr Tunable& vr_upper_holster_yaw = tunables[691];
+inline constexpr Tunable& vr_upper_holster_roll = tunables[692];
+inline constexpr Tunable& vr_unarmed_tell_mul_windup = tunables[1064];
+inline constexpr Tunable& vr_unarmed_tell_mul_strike = tunables[1065];
+inline constexpr Tunable& vr_unarmed_tell_mul_follow = tunables[1066];
+inline constexpr Tunable& vr_unarmed_tell_mul_recover = tunables[1067];
 #endif
 
 } // namespace qvr

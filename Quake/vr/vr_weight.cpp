@@ -57,6 +57,7 @@
 #include "vr_profile.hpp"
 #include "vr_props.hpp"
 #include "vr_protocol.hpp"
+#include "vr_ragdoll.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_weapons.hpp"
@@ -216,8 +217,8 @@ void withStamina(Load& l)
     bool      both = false;
     if (const int ent = held::placeInHand(h, origin, axes, both, other))
     {
-        const qmodel_t* model = cl_entities[ent].model;
-        glm::vec3       lo, hi;
+        const qmodel_t* model = ragdoll::ownModel(cl_entities[ent]); // (a cut-off limb's, not its skinned copy's: its mass)
+        glm::vec3 lo, hi;
         if (held::drawnBox(ent, lo, hi))
         {
             const int       slot  = props::slotForModel(model);

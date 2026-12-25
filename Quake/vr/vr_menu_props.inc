@@ -417,7 +417,7 @@ bool       heldObjectWeapon = false; // the page's prop is the held weapon's phy
     }
     if (const int ent = held::heldEntity(hand); ent && cl_entities[ent].model)
     {
-        return cl_entities[ent].model->name;
+        return ragdoll::ownModel(cl_entities[ent])->name;
     }
     if (flashlight::holds(hand))
     {

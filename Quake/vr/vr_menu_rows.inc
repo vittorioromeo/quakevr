@@ -1568,7 +1568,7 @@ QVR_TOGGLE(vr_foegrab_ragdoll,
            "Enemies). Off: the standing hold, with its two-hand throw, lift and leg grabs.")
 QVR_CYCLE(vr_foegrab_rip,
           "Tear Limbs Off",
-          "Tear an arm, a leg or the head off an enemy you hold by it: one very hard yank with one hand, or hold it "
+          "Tear an arm, a leg or the head off an enemy you hold by it, alive or dead: one very hard yank with one hand, or hold it "
           "somewhere else with the other hand too and pull your hands apart. It dies of it and the limb stays in your "
           "hand. Flat-screen: punch while you hold one that is down (Grab / Pull). Zombies and mummies always; grunts, "
           "enforcers, knights and death knights only while you have Quad Damage or Berserk, or always (each kind: "
@@ -4807,6 +4807,15 @@ QVR_SLIDER(vr_limbs_body_speed,
            ext(0.f, 2.f),
            "A living monster's limb cut or popped: how much of the blow's knock its ragdoll keeps (it slumps where it "
            "stood; 1: flung as a kill) (vr_limbs_body_speed).")
+QVR_SLIDER(vr_limbs_jointed_max,
+           "Limbs That Bend",
+           0.f,
+           60.f,
+           1.f,
+           "%.0f",
+           ext(0.f, 200.f),
+           "Cut-off limbs that bend at the elbow or the knee at once, as they did on the body. Past it, the oldest ones "
+           "lying about go stiff (0: none bends) (vr_limbs_jointed_max).")
 QVR_SLIDER(vr_limbs_max,
            "Most Limbs Lying About",
            1.f,

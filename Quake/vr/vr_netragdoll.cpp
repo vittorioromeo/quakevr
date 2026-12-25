@@ -327,8 +327,12 @@ void clientParse(const SeatCtx& ctx)
     state.parsed++;
     qmodel_t*           model = ctx.entities()[num].model;
     const ragdoll::Rig* rig   = model ? (authored ? ragdoll::rigFor(model) : ragdoll::derivedRigFor(model)) : nullptr;
-    rig                       = authored ? mpavatar::clientDollRig(ctx, rig, ctx.entities()[num], in.scale)
-                                         : rig; // (a dead player's doll: his proportions, as the server's)
+    if (model && !rig && !authored)
+    {
+        rig = ragdoll::limbRigFor(model); // (a cut-off limb's)
+    }
+    rig = authored ? mpavatar::clientDollRig(ctx, rig, ctx.entities()[num], in.scale)
+                   : rig; // (a dead player's doll: his proportions, as the server's)
     if (!rig || rig->authored != authored || in.bodies > rig->numBones)
     {
         state.rejected++; // (its rig not this client's: drawn animated, as before)

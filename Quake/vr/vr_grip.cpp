@@ -3,6 +3,7 @@
 #include "vr_grip_measure.hpp"
 #include "vr_connection.hpp"
 #include "vr_grip.hpp"
+#include "vr_box3d.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
@@ -35,6 +36,7 @@
 #include "Zancle/Base/Macros.hpp"
 #include "Zancle/Base/Swap.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
+#include "Zancle/Container/Array.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -131,7 +133,7 @@ float reach(const Prop& prop, const glm::mat3& rot, const glm::vec3& centre, con
     float           most = 0.f;
     if (!prop.vertices.empty())
     {
-        for (const glm::vec3& v : prop.vertices)
+        for (const glm::vec3& v : heldVertices(prop))
         {
             most = za::max(most, glm::dot(v - centre, d));
         }
@@ -310,32 +312,26 @@ Place palmPlace(const Prop& prop, const glm::vec3& centre, const HandFrame& fram
     return p;
 }
 
-// The middle of `prop`'s mesh at `at` along its axis `k` (a bent leg's is well off its box's): of the vertices within
-// an eighth of its length, or of more of it where they are few.
+// The middle of `prop`'s mesh at `at` along its axis `k` (a bent leg's is well off its box's): of its triangles cut
+// there (a shin has no vertex between its knee and its ankle).
 [[nodiscard]] glm::vec3 middleAt(const Prop& prop, int k, float at)
 {
-    const float length = prop.hi[k] - prop.lo[k];
-    for (float slab = length * 0.125f; slab < length; slab *= 1.5f)
+    const za::Span<const glm::vec3> vertices = heldVertices(prop);
+    glm::vec3                       lo{1e9f}, hi{-1e9f};
+    for (za::SizeT t = 0; t + 2 < vertices.size(); t += 3)
     {
-        glm::vec3 lo{1e9f}, hi{-1e9f};
-        int       count = 0;
-        for (const glm::vec3& v : prop.vertices)
+        for (za::SizeT j = 0; j < 3; j++)
         {
-            if (za::fabs(v[k] - at) <= slab)
+            const glm::vec3 &a = vertices[t + j], &b = vertices[t + (j + 1) % 3];
+            if ((a[k] <= at) != (b[k] <= at))
             {
-                lo = glm::min(lo, v);
-                hi = glm::max(hi, v);
-                count++;
+                const glm::vec3 cut = a + (b - a) * ((at - a[k]) / (b[k] - a[k]));
+                lo                  = glm::min(lo, cut);
+                hi                  = glm::max(hi, cut);
             }
         }
-        if (count >= 6)
-        {
-            glm::vec3 middle = (lo + hi) * 0.5f;
-            middle[k]        = at;
-            return middle;
-        }
     }
-    glm::vec3 middle = middleOf(prop);
+    glm::vec3 middle = lo.x <= hi.x ? (lo + hi) * 0.5f : middleOf(prop);
     middle[k]        = at;
     return middle;
 }
@@ -349,6 +345,10 @@ Place tornPlace(const Prop& prop, const HandFrame& frame, const Place& taken)
     const int       k    = longAxis(prop);
     if (size[k] < 1.5f * za::max(size[(k + 1) % 3], size[(k + 2) % 3]))
     {
+        if (prop.own > 0 && static_cast<za::SizeT>(prop.own) < prop.vertices.size())
+        {
+            return {surfacePlace(prop, frame, taken), taken.rot}; // (a shin with its foot: its box's middle is in the air)
+        }
         return palmPlace(prop, middleOf(prop), frame, taken);
     }
     const glm::vec3 local = glm::transpose(taken.rot) * (frame.channelPoint - taken.pos);
@@ -359,6 +359,75 @@ Place tornPlace(const Prop& prop, const HandFrame& frame, const Place& taken)
     const glm::vec3 cd    = glm::normalize(frame.channelDir);
     const glm::mat3 r     = orthonormal(turnBetween(a, glm::dot(a, cd) >= 0.f ? cd : -cd) * taken.rot);
     return {frame.channelPoint - r * held, r};
+}
+
+// A piece torn off starts with the hand well in it, and gripfit::seat looks no further than a few cm: moved along the way
+// the palm faces until the palm is out of it (as far as the deepest of nine places on it needs; not in it: left there).
+void outOfPalm(const Prop& prop, const HandFrame& frame, Place& p)
+{
+    struct Crossing
+    {
+        float at;
+        int   in; // 1: into it, along the way the palm faces; -1: out of it
+    };
+    constexpr int   most = 32;
+    const float     cm   = 0.01f * units::metresToUnits();
+    const glm::mat3 back = glm::transpose(p.rot);
+    const glm::vec3 n    = back * glm::normalize(frame.palmNormal);
+    const glm::vec3 a    = glm::normalize(
+        glm::cross(n, za::fabs(n.x) < 0.7f ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f}));
+    const glm::vec3 b    = glm::cross(n, a);
+    const glm::vec3 palm = back * (frame.palm - p.pos);
+    float           deep = 0.f;
+    for (int i = 0; i < 9; i++)
+    {
+        const glm::vec3 from = palm + (a * static_cast<float>(i % 3 - 1) + b * static_cast<float>(i / 3 - 1)) * (2.f * cm);
+        za::Array<Crossing, most> behind{};
+        int                       count = 0, level = 0; // how many of its closed shells the place is in
+        for (za::SizeT t = 0; t + 2 < prop.vertices.size(); t += 3)
+        {
+            const glm::vec3 v = prop.vertices[t], e = prop.vertices[t + 1] - v, f = prop.vertices[t + 2] - v;
+            const glm::vec3 h   = glm::cross(n, f);
+            const float     det = glm::dot(e, h);
+            if (za::fabs(det) < 1e-9f)
+            {
+                continue;
+            }
+            const glm::vec3 s = from - v, q = glm::cross(s, e);
+            const float     u = glm::dot(s, h) / det, w = glm::dot(n, q) / det;
+            if (u < 0.f || w < 0.f || u + w > 1.f)
+            {
+                continue;
+            }
+            const float at = glm::dot(f, q) / det;
+            const int   in = det < 0.f ? 1 : -1; // (every model's triangles turn so: gripfit::seat)
+            if (at > 0.f)
+            {
+                level -= in;
+            }
+            else if (count < most)
+            {
+                behind[static_cast<za::SizeT>(count++)] = {at, in};
+            }
+        }
+        while (level > 0)
+        {
+            int next = -1; // the nearest behind it
+            for (int k = 0; k < count; k++)
+            {
+                next = next < 0 || behind[static_cast<za::SizeT>(k)].at > behind[static_cast<za::SizeT>(next)].at ? k : next;
+            }
+            if (next < 0)
+            {
+                break;
+            }
+            const Crossing c = behind[static_cast<za::SizeT>(next)];
+            level -= c.in;
+            deep                                 = level <= 0 ? za::max(deep, -c.at) : deep;
+            behind[static_cast<za::SizeT>(next)] = behind[static_cast<za::SizeT>(--count)];
+        }
+    }
+    p.pos += glm::normalize(frame.palmNormal) * deep;
 }
 
 Place place(const Prop& prop, const HandFrame& frame, bool left, const Place& taken, Mode* modeOut, glm::vec3* pivotOut)
@@ -583,18 +652,46 @@ void fitPlace(int num, edict_t* player, int hand, const Held& h, Place& p)
 }
 
 // Laid in the hand by what is drawn of it (gripfit::seat); what that can't place, moved out of the hand (fitPlace).
-void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, Place& p)
+void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, bool torn, Place& p)
 {
     // (by its handle: it stays in the fist's channel, and its hull, wide round its head, says nothing of the handle)
     const bool  handle = settingsOf(h.prop.slot, h.left).mode == Mode::Handle;
     const float across = handle ? 3.f : 4.5f; // cm
-    if (gripfit::seat(hand, player ? NUM_FOR_EDICT(player) : 0, h.frame.palmNormal, h.prop.vertices, across, turnMost, p.rot, p.pos))
+    if (gripfit::seat(hand,
+                      player ? NUM_FOR_EDICT(player) : 0,
+                      h.frame.palmNormal,
+                      h.prop.vertices,
+                      h.prop.own,
+                      across,
+                      turnMost,
+                      p.rot,
+                      p.pos))
     {
         return;
     }
-    if (!handle)
+    if (!handle && !torn) // (torn off: in the hand that was closed on it already)
     {
         fitPlace(num, player, hand, h, p);
+    }
+}
+
+// What is drawn of `e` into `prop` (of a jointed cut-off limb its part `part`: box3d::limbGrip), and its box.
+void surfaceOf(edict_t* e, int part, Prop& prop)
+{
+    prop.own = 0;
+    if (!held::drawnVertices(e, prop.vertices, part, &prop.own) || prop.vertices.empty())
+    {
+        prop.vertices.clear();
+        prop.lo = geom::vec(e->v.mins);
+        prop.hi = geom::vec(e->v.maxs);
+        return;
+    }
+    prop.lo = glm::vec3{1e9f};
+    prop.hi = glm::vec3{-1e9f};
+    for (const glm::vec3& v : heldVertices(prop))
+    {
+        prop.lo = glm::min(prop.lo, v);
+        prop.hi = glm::max(prop.hi, v);
     }
 }
 
@@ -619,22 +716,7 @@ glm::vec3 serverTake(edict_t*         e,
     h.frame      = handFrameOf(player, hand, left); // (each player's own: B3d)
     h.prop.brush = model && model->type == mod_brush;
     h.prop.slot  = model ? props::slotForModel(model) : -1;
-    if (held::drawnVertices(e, h.prop.vertices) && !h.prop.vertices.empty())
-    {
-        h.prop.lo = glm::vec3{1e9f};
-        h.prop.hi = glm::vec3{-1e9f};
-        for (const glm::vec3& v : h.prop.vertices)
-        {
-            h.prop.lo = glm::min(h.prop.lo, v);
-            h.prop.hi = glm::max(h.prop.hi, v);
-        }
-    }
-    else
-    {
-        h.prop.vertices.clear();
-        h.prop.lo = geom::vec(e->v.mins);
-        h.prop.hi = geom::vec(e->v.maxs);
-    }
+    surfaceOf(e, static_cast<int>(e->v.frame), h.prop); // (a jointed limb: the part it holds)
     const glm::mat3 handAxes = held::axesFromAngles(handAngles, true);
     h.taken.pos              = {offset.x, -offset.y, offset.z};
     h.taken.rot              = glm::transpose(handAxes) * held::axesFromAngles(e->v.angles, h.prop.brush);
@@ -657,11 +739,20 @@ glm::vec3 serverTake(edict_t*         e,
     if (torn)
     {
         h.taken = tornPlace(h.prop, h.frame, h.taken);
+        if (vr_grip_seat_reach.value > 0.f)
+        {
+            outOfPalm(h.prop, h.frame, h.taken);
+        }
     }
     // (a big thing too: held by the part the hand is at, not by where its box lets the fist)
     const bool big = vr_grip_seat_reach.value > 0.f && settingsOf(h.prop.slot, left).mode == Mode::WhereTaken &&
                      !torn && props::value(h.prop.slot, props::Key::FingerManual) < 0.5f;
-    if (fit && !caught && !flat && (big || freeGrip(h.prop)))
+    if (torn && vr_grip_seat_reach.value > 0.f && fit && freeGrip(h.prop))
+    {
+        h.kept     = true;
+        h.keptMode = settingsOf(h.prop.slot, left).mode;
+    }
+    else if (fit && !caught && !flat && (big || freeGrip(h.prop)))
     {
         const int pos = progs::handFields(hand).pos;
         if (player && pos >= 0 && !torn)
@@ -686,7 +777,7 @@ glm::vec3 serverTake(edict_t*         e,
     }
     // The grip fit (vr_gripfit.hpp): the hand's spheres into the prop's frame where it is now placed in the hand; moved
     // out of the hand if they sink in too deep, and kept so (placeNow adds it again when its settings change).
-    if (fit && (fits || (h.kept && !byHandle)) && !torn)
+    if (fit && (fits || (h.kept && !byHandle)) && (!torn || (h.kept && vr_grip_seat_reach.value > 0.f)))
     {
         const auto initial = h.now.pos;
         if (byHandle)
@@ -695,7 +786,7 @@ glm::vec3 serverTake(edict_t*         e,
         {
             // (turned to lie flat; a place of its settings, not at all)
             const glm::mat3 turned = h.now.rot;
-            settle(num, player, hand, h, h.kept ? za::max(vr_grip_seat_turn.value, 0.f) : 0.f, h.now);
+            settle(num, player, hand, h, h.kept ? za::max(vr_grip_seat_turn.value, 0.f) : 0.f, torn, h.now);
             h.taken.rot = h.now.rot * glm::transpose(turned) * h.taken.rot;
         }
         if (h.kept)
@@ -859,6 +950,15 @@ int serverHand(int num)
     return it == heldProps.end() ? -1 : it->second.hand;
 }
 
+glm::vec3 fistPoint(edict_t* player, int hand)
+{
+    const progs::HandFields& f    = progs::handFields(hand);
+    const auto               turn = progs::fieldVec(player, f.rot);
+    const HandFrame          at   = handFrameOf(player, hand, hand == 0);
+    return progs::fieldVec(player, f.pos) + held::axesFromAngles(&turn[0], true) * at.channelPoint;
+}
+
+
 bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, glm::vec3& shift, float* fitLimit, glm::mat3* turn)
 {
     const auto it = heldProps.find(NUM_FOR_EDICT(ent));
@@ -872,15 +972,24 @@ bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, gl
     const bool left   = hand == h.hand ? h.left : !h.left;
     const auto frame  = handFrameOf(player, hand, left);
     const bool handle = settingsOf(h.prop.slot, left).mode == Mode::Handle;
-    Place      p{surfacePlace(h.prop, frame, current), current.rot};
-    bool       laid = false;
+    Prop       limb; // (a jointed cut-off limb: the part under this hand, as it hangs now)
+    if (box3d::limbSerial(NUM_FOR_EDICT(ent)))
+    {
+        limb.slot  = h.prop.slot;
+        limb.brush = h.prop.brush;
+        surfaceOf(ent, box3d::limbPartAt(ent, fistPoint(player, hand)), limb);
+    }
+    const Prop& prop = limb.slot >= 0 ? limb : h.prop;
+    Place       p{surfacePlace(prop, frame, current), current.rot};
+    bool        laid = false;
     if (turn)
     {
         // Laid on it as it takes it, as the first hand's thing is on its palm: the hand goes to the thing here.
         laid  = gripfit::seat(hand,
                               NUM_FOR_EDICT(player),
                               frame.palmNormal,
-                              h.prop.vertices,
+                              prop.vertices,
+                              prop.own,
                               handle ? 3.f : 4.5f,
                               za::max(vr_grip_seat_turn.value, 0.f),
                               p.rot,
@@ -905,6 +1014,11 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
         h.hand  = hand;
         h.left  = !h.left;
         h.frame = handFrameOf(player, hand, h.left);
+    }
+    if (box3d::limbSerial(num))
+    {
+        edict_t* const ent = EDICT_NUM(num);
+        surfaceOf(ent, static_cast<int>(ent->v.frame), h.prop); // (the part this hand holds, not the other's)
     }
     if (h.pouch || !freeGrip(h.prop))
         return false;

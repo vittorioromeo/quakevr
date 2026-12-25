@@ -861,6 +861,26 @@ bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle
 // Where the limb at `bone` of `ent` is now (not cut: a body gibbed whole): 0 its model's origin, 1 its angles, 2 its
 // velocity, 3 a point on its own bone's surface.
 [[nodiscard]] glm::vec3 limbPlace(edict_t* ent, int bone, int what);
+// A cut-off limb jointed as its ragdoll was (vr_box3d_limb.cpp). limbMade: `ent` is new, what the cut at `bone` took
+// off `from`; limbGrip: a hand at `hand` takes it (the part there is the entity from then on, the rest hangs).
+void limbMade(edict_t* ent, edict_t* from, int bone);
+void limbGrip(edict_t* ent, const glm::vec3& hand);
+// Its part `part` is the entity from now on, in place (limbGrip's, and the hand left alone on another part of it).
+void limbRoot(edict_t* ent, int part);
+// The part of it nearest `at` (-1: not one); the second hand's pull of one, from where it has it (`local`, that part's).
+[[nodiscard]] int limbPartAt(edict_t* ent, const glm::vec3& at);
+void              limbPull(edict_t* ent, int part, const glm::vec3& local, const glm::vec3& to);
+// Part `part`'s place in the entity's own space (units; `scale` the piece's); false: not one, or no such part.
+[[nodiscard]] bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float* scale = nullptr);
+// The middle of the part of it that is the entity, in the world (a bent limb's origin lies beside its flesh). False: not one.
+bool limbFlesh(edict_t* ent, glm::vec3& at);
+// The middle of what a blade goes through, in the entity's own axes (forward, left, up; units): that part's, or its box's.
+[[nodiscard]] glm::vec3 limbMid(edict_t* ent);
+// Its pose's serial: the same number, the same pose (0: not one).
+[[nodiscard]] za::U32 limbSerial(int num);
+// Its cut end `end` (its model's space, straight) as it is now.
+[[nodiscard]] glm::vec3 limbEnd(edict_t* ent, const glm::vec3& end);
+void                    limbList_f(); // vr_limb_list
 // The worn backpack (vr_box3d_wornpack.cpp; QC vr_wornpack.qc, ragdollbone's QVR_WORNPACK): `what` 0 whether e's
 // ragdoll wears it (1; 0 not, -1 no ragdoll); 1 torn off its ragdoll (1 if it was on); 2 the pull (N) of player `a`'s
 // hand `b`'s hold if it is on e's pack (-1 none); 3 that hold's stretch (units: the hand from the pack's point it

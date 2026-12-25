@@ -100,7 +100,8 @@ bool fit(int                          num,
 
 // Server side, at a grab, before the fit above: the thing brought to the hand by its drawn surface (ROUND29
 // "gripmodel"). A thing at `pos`, turned `rot` in the hand's frame, its drawn triangles `drawn` (its own axes, three
-// corners each; any list of them: a jointed one's as posed now) and the way the palm faces, `palmNormal`: its surface
+// corners each; any list of them: a jointed one's as posed now, the first `own` its held part's: only that part is laid
+// on the palm, the rest is in the way; 0: all can be) and the way the palm faces, `palmNormal`: its surface
 // over the palm's skin is laid on it, from short of it or from in it; moved across the palm (at most `acrossMost` cm)
 // and turned (at most `turnMost` degrees) the least that gives the palm and the open fingers something to lie on; off
 // the palm by what a finger that can't open any further would be in it. `rot`, `pos`: where it goes. False: nothing of
@@ -109,6 +110,7 @@ bool seat(int                          hand,
           int                          player,
           const glm::vec3&             palmNormal,
           const za::Vector<glm::vec3>& drawn,
+          int                          own,
           float                        acrossMost,
           float                        turnMost,
           glm::mat3&                   rot,

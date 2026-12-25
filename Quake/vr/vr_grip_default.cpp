@@ -67,7 +67,7 @@ glm::vec3 surfacePlace(const Prop& prop, const HandFrame& frame, const Place& ta
     // remote protrusion (the wide head of a torch above a hand wrapped around its shaft).
     glm::vec3   best  = at;
     float       score = 1e30f;
-    const auto& v     = prop.vertices;
+    const auto& v     = prop.vertices; // (a jointed limb: all of it, a part over the held one is what the hand meets)
     if (v.empty())
     {
         float distance = 1e30f;

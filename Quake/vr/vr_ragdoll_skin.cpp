@@ -62,7 +62,7 @@ bool skin(const NetPose& p, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* n
                        : poss[0];
         };
         out[static_cast<za::SizeT>(v)] = place(b);
-        if (rig.authored && v < static_cast<int>(rig.weights.size()))
+        if ((rig.authored || rig.piece) && v < static_cast<int>(rig.weights.size()))
         {
             // (the authored rig's blend, as its skinned copy draws it: a cut bone's share at the neck, a hidden one's
             // at the pelvis)

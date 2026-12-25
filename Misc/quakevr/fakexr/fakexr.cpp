@@ -5,6 +5,7 @@
 //
 //   FAKEXR_LOG            a file each copy appends to: loaded, instance made, instance destroyed, unloaded
 //   FAKEXR_FAIL_INSTANCE  copies (file names without .dll, comma-separated) whose xrCreateInstance fails
+//   FAKEXR_FAIL_GRAPHICS copies rejecting the graphics device at xrCreateSession
 //   FAKEXR_HEADSET        copies with a headset: a session, OpenGL swapchains (3 images each, made in the game's
 //                         context), frames (90 Hz times, not paced unless FAKEXR_PERIOD_MS), no input; at
 //                         xrDestroySession the log gets the frames' layers (projection ones without an image released
@@ -458,6 +459,11 @@ XRAPI_ATTR XrResult XRAPI_CALL getOpenGLGraphicsRequirements(XrInstance, XrSyste
 XRAPI_ATTR XrResult XRAPI_CALL createSession(XrInstance, const XrSessionCreateInfo*, XrSession* session)
 {
     char text[64];
+    if(listed("FAKEXR_FAIL_GRAPHICS"))
+    {
+        log("xrCreateSession rejected graphics device");
+        return XR_ERROR_GRAPHICS_DEVICE_INVALID;
+    }
     hs = Headset{};
     if(envText("FAKEXR_EYE", text, sizeof(text)))
     {

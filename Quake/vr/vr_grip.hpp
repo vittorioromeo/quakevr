@@ -32,6 +32,7 @@
 #include "edict.h"
 
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 
 
 namespace qvr::grip
@@ -75,6 +76,8 @@ void                    setHandFrame(int hand, const HandFrame& f);
 // Server: `player`'s frame of `hand` as his client measured it (setPlayerFrame: a remote player's rig up, B3d; this
 // game's own player's directly, B9), else the default hand's (mirrored when `left`).
 [[nodiscard]] HandFrame handFrameOf(const edict_t* player, int hand, bool left);
+// Server: the middle of what `player`'s closing `hand` closes round (its grip channel's), in the world.
+[[nodiscard]] glm::vec3 fistPoint(edict_t* player, int hand);
 // Server: client slot `slot`'s measured frame of `hand` (vr_clientprefs.cpp's "vr_rigframe"; `f.measured` false: none).
 void setPlayerFrame(int slot, int hand, const HandFrame& f);
 
@@ -84,9 +87,16 @@ struct Prop
 {
     glm::vec3             lo{0.f}, hi{0.f};
     za::Vector<glm::vec3> vertices;
+    int                   own{0}; // a jointed limb's: how many of them, the first, are its held part's (0: not one)
     bool                  brush{false};
     int                   slot{-1};
 };
+
+// What can lie in the hand of its drawn vertices: all of them, or a jointed limb's held part's.
+[[nodiscard]] inline za::Span<const glm::vec3> heldVertices(const Prop& prop)
+{
+    return {prop.vertices.data(), prop.own > 0 ? static_cast<za::SizeT>(prop.own) : prop.vertices.size()};
+}
 
 // The place of `prop` in the hand for its settings now (`left`: the left hand's, mirrored), taken at `taken` (the place
 // it had as the hand took it). `pivot`: where the offset turns it about (hand frame); `mode`: the settings' mode.

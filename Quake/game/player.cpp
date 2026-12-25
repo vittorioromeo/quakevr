@@ -2159,7 +2159,7 @@ void ThrowHead (Ent self, Str gibname, float dm)
 	// VR_Limb_GibAll(dm); // VR: and its own limbs (vr_gib_limbs; vr_limbs.qc)
 	qc::VR_Limb_GibAll (self, dm);
 	// setmodel(self, gibname);
-	bi::setmodel (self, gibname);
+	bi::setmodel (self, ((int)self->flags & (int)G->FL_MONSTER_) ? qc::VR_Decap_OwnHead (self, gibname) : gibname);
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.nextthink = time + 1.5;

@@ -1245,6 +1245,7 @@ struct CachedShape
     za::String name; // the model's (a slot reused by another model after a game change is built again)
     Shape      shape;
     bool       valid{false};
+    int        serial{0}; // a bending mesh's (BentMesh): made again in place at another
 };
 // ----------------------------------------------------------------------------
 // Afresh solves remembered (round 22, profiling). A solve with no solve before and nothing else in the way is a pure
@@ -1271,9 +1272,10 @@ struct GripCache
 
     za::Array<Remembered, rememberedCount> solutions{};
     int                                    cursor{}, used{};
+    BentMesh                               bent{nullptr}; // (setBentMesh, once at startup: reset() keeps it)
     auto                                   members()
     {
-        return mem::list(shapes, solutions, cursor, used);
+        return mem::list(shapes, solutions, cursor, used, bent);
     }
 };
 // Held hands and solutions retain shape pointers. Only reset() can retire them together.
@@ -1430,8 +1432,53 @@ void makeShape(const za::Vector<Triangle>& tris, Shape& out)
     measureWinding(space);
 }
 
+void setBentMesh(BentMesh source)
+{
+    gripCache.bent = source;
+}
+
+namespace
+{
+// `e`'s bent shape (BentMesh); nullptr if it isn't one of those.
+[[nodiscard]] const Shape* bentShape(const entity_t& e)
+{
+    int             num = 0, serial = 0;
+    const qmodel_t* model = nullptr;
+    if (!gripCache.bent || !gripCache.bent(e, num, serial, model, nullptr))
+    {
+        return nullptr;
+    }
+    CachedShape& cached = qza::stableAt<CachedShape>(gripCache.shapes, ShapeKey{model, -1000000 - num});
+    if (cached.serial != serial || cached.name != model->name)
+    {
+        if (cached.serial)
+        {
+            forgetSolves(); // (as shapeOf's: made again in place)
+        }
+        za::Vector<Triangle> tris;
+        (void)gripCache.bent(e, num, serial, model, &tris);
+        cached.name   = model->name;
+        cached.serial = serial;
+        makeShape(tris, cached.shape);
+        cached.valid = !tris.empty();
+    }
+    return cached.valid ? &cached.shape : nullptr;
+}
+} // namespace
+
+const qmodel_t* bentModel(const entity_t& e)
+{
+    int             num = 0, serial = 0;
+    const qmodel_t* model = nullptr;
+    return gripCache.bent && gripCache.bent(e, num, serial, model, nullptr) ? model : nullptr;
+}
+
 const Shape* shapeOf(const entity_t& e, int frame)
 {
+    if (const Shape* bent = bentShape(e))
+    {
+        return bent;
+    }
     return modelShape(e.model, frame >= 0 ? frame : e.frame);
 }
 

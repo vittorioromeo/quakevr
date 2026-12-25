@@ -128,6 +128,7 @@ struct Scratch
     za::Vector<glm::vec3> prop;
     za::Vector<glm::vec3> fitProp;
     Inputs                shape;
+    bool                  mine[seatCells][seatCells];    // whether that surface is the held part's
     float                 heights[seatCells][seatCells]; // seat's: how far off the palm's plane the surface is
     float                 ends[seatCells][seatCells];    // and where what of it is behind the hand ends
 };
@@ -549,6 +550,7 @@ struct Laid
 // outwards, else -1; `across`: how far across the palm it may go (units).
 Laid layOn(const OpenSkin&              skin,
            const za::Vector<glm::vec3>& drawn,
+           int                          own,
            const glm::mat3&             turn,
            const glm::vec3&             at,
            float                        outward,
@@ -557,7 +559,7 @@ Laid layOn(const OpenSkin&              skin,
 {
     // The thing's surface facing the palm, as heights over cells of the palm's plane: the nearest to the hand, but what
     // ends behind the hand's back (its far side is there: another part of it, past the hand). First where that is, then
-    // the surface. (Which side of a triangle is out: by the sign of the closed mesh's volume.)
+    // the surface. (Which side of a triangle is out: `outward`.)
     const float reach  = vr_grip_seat_reach.value * cm;
     const float behind = skin.front - 1.5f * cm;
     glm::vec3   lo = skin.lo, hi = skin.hi;
@@ -565,6 +567,7 @@ Laid layOn(const OpenSkin&              skin,
     hi += glm::vec3{across};
     const float cell    = za::fmax(hi.x - lo.x, hi.z - lo.z) / static_cast<float>(seatCells);
     auto&       heights = gripfitScratch.heights;
+    auto&       mine    = gripfitScratch.mine;
     auto&       ends    = gripfitScratch.ends;
     for (int cx = 0; cx < seatCells; cx++)
     {
@@ -577,7 +580,7 @@ Laid layOn(const OpenSkin&              skin,
     const auto cellOf = [&](float v, float from) { return static_cast<int>(za::floor((v - from) / cell)); };
     for (const bool far : {true, false})
     {
-        const auto put = [&](int cx, int cz, float h)
+        const auto put = [&](int cx, int cz, float h, bool held)
         {
             if (cx < 0 || cz < 0 || cx >= seatCells || cz >= seatCells)
             {
@@ -587,13 +590,15 @@ Laid layOn(const OpenSkin&              skin,
             {
                 ends[cx][cz] = h < behind ? za::fmax(ends[cx][cz], h) : ends[cx][cz];
             }
-            else if (h > ends[cx][cz])
+            else if (h > ends[cx][cz] && h < heights[cx][cz])
             {
-                heights[cx][cz] = za::fmin(heights[cx][cz], h);
+                heights[cx][cz] = h;
+                mine[cx][cz]    = held;
             }
         };
         for (za::SizeT i = 0; i + 2 < drawn.size(); i += 3)
         {
+            const bool      held = own <= 0 || i < static_cast<za::SizeT>(own);
             const glm::vec3 a = turn * drawn[i] + at, b = turn * drawn[i + 1] + at, c = turn * drawn[i + 2] + at;
             const glm::vec3 tlo = glm::min(a, glm::min(b, c)), thi = glm::max(a, glm::max(b, c));
             if (thi.x < lo.x || tlo.x > hi.x || thi.z < lo.z || tlo.z > hi.z)
@@ -607,7 +612,7 @@ Laid layOn(const OpenSkin&              skin,
             }
             for (const glm::vec3& v : {a, b, c}) // (a triangle smaller than a cell)
             {
-                put(cellOf(v.x, lo.x), cellOf(v.z, lo.z), v.y);
+                put(cellOf(v.x, lo.x), cellOf(v.z, lo.z), v.y, held);
             }
             const int x0 = za::max(cellOf(tlo.x, lo.x), 0), x1 = za::min(cellOf(thi.x, lo.x), seatCells - 1);
             const int z0 = za::max(cellOf(tlo.z, lo.z), 0), z1 = za::min(cellOf(thi.z, lo.z), seatCells - 1);
@@ -621,7 +626,7 @@ Laid layOn(const OpenSkin&              skin,
                     const float v  = ((c.z - pz) * (a.x - px) - (c.x - px) * (a.z - pz)) / area;
                     if (u >= 0.f && v >= 0.f && u + v <= 1.f)
                     {
-                        put(cx, cz, a.y * u + b.y * v + c.y * (1.f - u - v));
+                        put(cx, cz, a.y * u + b.y * v + c.y * (1.f - u - v), held);
                     }
                 }
             }
@@ -637,6 +642,8 @@ Laid layOn(const OpenSkin&              skin,
         const float h = cx >= 0 && cz >= 0 && cx < seatCells && cz < seatCells ? heights[cx][cz] : none;
         return h < none ? h - q.y : none;
     };
+    const auto heldAt = [&](const glm::vec3& q, float dx, float dz)
+    { return mine[cellOf(q.x + dx, lo.x)][cellOf(q.z + dz, lo.z)]; }; // (where over() found some)
     const float allowed = za::fmax(vr_grip_fit_palm_depth.value, 0.f) * cm;
     const float step    = 1.5f * cm;
     const int   steps   = static_cast<int>(across / step);
@@ -666,7 +673,11 @@ Laid layOn(const OpenSkin&              skin,
             int under = 0;
             for (int i = 0; i < skin.palms; i++)
             {
-                under += gap[i] < near + cm ? 1 : 0;
+                under += gap[i] < near + cm && heldAt(skin.palm[i], dx, dz) ? 1 : 0;
+            }
+            if (under == 0)
+            {
+                continue; // on another part of a limb
             }
             float value = 3.f * za::fmin(1.f, static_cast<float>(under) / (0.4f * static_cast<float>(skin.palms))) -
                           0.35f * aside / cm - 0.15f * za::fabs(near) / cm;
@@ -795,6 +806,7 @@ bool seat(int                          hand,
           int                          player,
           const glm::vec3&             palmNormal,
           const za::Vector<glm::vec3>& drawn,
+          int                          own,
           float                        acrossMost,
           float                        turnMost,
           glm::mat3&                   rot,
@@ -852,13 +864,7 @@ bool seat(int                          hand,
 
     // As it is, then turned about the palm's middle to lay its side there flat on the hand, then a little one way and
     // the other round the better.
-    float           volume = 0.f;
-    const glm::vec3 base   = drawn[0];
-    for (za::SizeT i = 0; i + 2 < drawn.size(); i += 3)
-    {
-        volume += glm::dot(drawn[i] - base, glm::cross(drawn[i + 1] - base, drawn[i + 2] - base));
-    }
-    const float     outward = volume < 0.f ? -1.f : 1.f;
+    constexpr float outward = -1.f; // (every model's triangles turn so, seen from outside; a part's open mesh too)
     const glm::mat3 turn    = toPalm * rot;
     const glm::vec3 at      = toPalm * pos;
     glm::vec3       middle{0.f};
@@ -878,7 +884,7 @@ bool seat(int                          hand,
     const auto consider = [&](const glm::vec2& t)
     {
         const glm::mat3 by = tilted(t);
-        Laid            l  = layOn(laySkin, drawn, by * turn, middle + by * (at - middle), outward, across, cm);
+        Laid            l  = layOn(laySkin, drawn, own, by * turn, middle + by * (at - middle), outward, across, cm);
         l.places += best.places;
         l.value -= turnCost * glm::length(t);
         if (l.value > best.value)
@@ -889,6 +895,11 @@ bool seat(int                          hand,
         best.places = l.places;
     };
     consider(tilt);
+    if (own > 0 && best.value <= -none)
+    {
+        own = 0; // (its held part is under another there: laid on that one)
+        consider(tilt);
+    }
     for (int i = 0; i < 2 && turnMost > 0.f && best.places > 0 && best.value < goodSeat; i++)
     {
         const glm::vec2 t      = tilt + best.flat;
@@ -912,7 +923,7 @@ bool seat(int                          hand,
             }
         }
     }
-    const bool found = best.places > 0;
+    const bool found = best.value > -none;
     if (found)
     {
         const glm::mat3 by   = tilted(tilt);

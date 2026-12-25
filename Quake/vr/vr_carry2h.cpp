@@ -356,7 +356,28 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
         hold.reach[1] = reach[1];
         hold.wrist[0] = wrist[0];
         hold.wrist[1] = wrist[1];
-        active.watch  = {};
+        if (const int first = grip::serverHand(num); first >= 0)
+        {
+            const int part = box3d::limbPartAt(ent, grip::fistPoint(player, 1 - first));
+            glm::quat rot;
+            glm::vec3 pos;
+            if (part >= 0 && part != static_cast<int>(ent->v.frame) && box3d::limbPartPose(ent, part, rot, pos))
+            {
+                const Frame at = onGrip(hold, {}, 1 - first); // (the second hand, in the object's space)
+                hold.lead      = first;
+                hold.part      = part;
+                hold.partGrip  = glm::inverse(rot) * (at.pos - pos);
+                hold.partTurn  = glm::normalize(glm::inverse(rot) * at.rot * wrist[1 - first]);
+            }
+            if (vr_debug_carry.value && part >= 0)
+            {
+                Con_Printf("carry2h: a jointed limb: the %s hand has its part %d, the other its part %d\n",
+                           first ? "main" : "off",
+                           static_cast<int>(ent->v.frame),
+                           part);
+            }
+        }
+        active.watch = {};
         letGo.erase(num); // (in both hands again)
         return origin;
     }
@@ -364,6 +385,10 @@ glm::vec3 serverPlace(edict_t* ent, edict_t* player, bool grab)
     const bool blocked = clear(num, {origin, fromAngles(ent->v.angles, brush)}, object);
     sampleGrips(it->second.pose, object, hands);
     toAngles(object.rot, ent->v.angles, brush);
+    if (const Hold& pose = it->second.pose; pose.lead >= 0)
+    {
+        box3d::limbPull(ent, pose.part, pose.partGrip, reached(pose, hands[1 - pose.lead], 1 - pose.lead).pos);
+    }
     Watch& w = it->second.watch;
     if (blocked)
     {
@@ -1026,8 +1051,16 @@ int detached(edict_t* ent, edict_t* player)
     float           moved[2];
     for (int h = 0; h < 2; h++)
     {
-        hand[h]              = reached(it->second.pose, foldedHand(player, h), h).pos; // (where it holds it from)
-        const float distance = glm::distance(hand[h], onGrip(it->second.pose, object, h).pos);
+        hand[h]            = reached(it->second.pose, foldedHand(player, h), h).pos; // (where it holds it from)
+        const Hold& pose   = it->second.pose;
+        glm::vec3   gripAt = onGrip(pose, object, h).pos;
+        glm::quat   rot;
+        glm::vec3   pos;
+        if (pose.lead >= 0 && h != pose.lead && box3d::limbPartPose(ent, pose.part, rot, pos))
+        {
+            gripAt = object.pos + object.rot * (rot * pose.partGrip + pos); // (its part, where that hangs now)
+        }
+        const float distance = glm::distance(hand[h], gripAt);
         // Where the hand was (from the body: walking doesn't count) when it was last on its grip.
         if (distance <= drift || !w.valid[h])
         {
@@ -1101,12 +1134,28 @@ void keep(edict_t* ent, edict_t* player, int hand)
         const glm::mat3 axes   = held::axesFromAngles(&angles[0], true);
         const auto      object = held::axesFromAngles(ent->v.angles, brushModel(ent));
         // (as it lies on the drawn wrist, which goes back to its controller's turn: the thing with it)
-        const auto  wrist = glm::mat3_cast(glm::inverse(it->second.pose.wrist[hand]));
-        const auto  rot   = wrist * glm::transpose(axes) * object;
-        grip::Place p{-(rot * it->second.pose.grip[hand]), rot};
-        glm::vec3   to    = fieldVec(player, pos) + axes * p.pos;
-        const bool  refit = grip::handOff(num, player, hand, p, wrist * glm::mat3_cast(it->second.pose.inHand[hand]));
-        if (refit || it->second.pose.wrist[hand].w < 0.99999f)
+        const Hold& pose  = it->second.pose;
+        const auto  wrist = glm::mat3_cast(glm::inverse(pose.wrist[hand]));
+        auto        rot   = wrist * glm::transpose(axes) * object;
+        grip::Place p{-(rot * pose.grip[hand]), rot};
+        const bool  part = pose.lead >= 0 && hand != pose.lead;
+        if (part)
+        {
+            // A jointed limb: this hand's part is the entity now (the other's was), as it lies on the drawn wrist.
+            const int was = static_cast<int>(ent->v.frame);
+            box3d::limbRoot(ent, pose.part);
+            glm::quat r;
+            glm::vec3 at;
+            if (box3d::limbPartPose(ent, was, r, at))
+            {
+                g.grip[1 - hand] = r * g.grip[1 - hand] + at;
+            }
+            rot = glm::mat3_cast(glm::inverse(pose.partTurn));
+            p   = {-(rot * pose.partGrip), rot};
+        }
+        glm::vec3  to    = fieldVec(player, pos) + axes * p.pos;
+        const bool refit = grip::handOff(num, player, hand, p, part ? rot : wrist * glm::mat3_cast(pose.inHand[hand]));
+        if (part || refit || it->second.pose.wrist[hand].w < 0.99999f)
         {
             held::anglesFromAxes(axes * p.rot, ent->v.angles, brushModel(ent));
             to = fieldVec(player, pos) + axes * p.pos;

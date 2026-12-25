@@ -184,7 +184,8 @@ bool OpenXrBackend::start()
         {
             xrruntime::warn("OpenXR: %s failed (simulated: vr_xr_test_fail, or no manifest in the test environment)\n",
                             attempt.label.cStr());
-            xrruntime::headsetMissing();
+            if (!attempt.manifest.empty())
+                xrruntime::reportFailure(attempt, "Test", "Simulated runtime failure.", "Disable vr_xr_test_fail and retry.", 0, 0);
             continue;
         }
         currentAttempt = attempt;
@@ -232,19 +233,90 @@ bool OpenXrBackend::start()
 bool OpenXrBackend::startRuntime()
 {
     // Each a step of the start-up trace (vr_startlog.cpp): a runtime that hangs in one shows which.
-    const auto traced = [this](const char* what, bool (OpenXrBackend::*create)())
+    const auto traced = [this](const char* what, bool (OpenXrBackend::*create)(), const char* reason)
     {
         VR_StepBegin(va("OpenXR: %s", what));
+        lastCheck     = XR_SUCCESS;
+        startupFault  = 0;
         const bool ok = (this->*create)();
         VR_StepEnd();
-        return ok;
-    };
-    if (!(traced("instance", &OpenXrBackend::createInstance) && traced("system", &OpenXrBackend::createSystem) &&
-          traced("session", &OpenXrBackend::createSession) && traced("spaces", &OpenXrBackend::createSpaces) &&
-          traced("actions", &OpenXrBackend::createActions) && traced("swapchains", &OpenXrBackend::createSwapchains)))
-    {
+        if (ok)
+            return true;
+        const char* advice = "Run Diagnostics for the full log.";
+        if (runtimeFaulted)
+        {
+            reason = "The VR runtime crashed.";
+            advice = "Disable OpenXR overlays and retry.";
+        }
+        else if (lastCheck == XR_SUCCESS && create == &OpenXrBackend::createSession)
+        {
+            reason = "OpenGL context unavailable.";
+            advice = "Check GPU drivers and VR runtime.";
+        }
+        else
+            switch (lastCheck)
+            {
+                case XR_ERROR_FORM_FACTOR_UNAVAILABLE:
+                    reason = (xrruntime::isSteamVR(currentAttempt) || ZA_STRSTR(runtime, "SteamVR"))
+                                 ? "SteamVR found no headset."
+                                 : "Headset unavailable.";
+                    advice = (vdxr || currentAttempt.label == "Virtual Desktop (VDXR)")
+                                 ? "Connect your headset in Virtual Desktop."
+                                 : "Wake and connect your headset.";
+                    break;
+                case XR_ERROR_RUNTIME_UNAVAILABLE:
+                    reason = "OpenXR runtime unavailable.";
+                    advice = "Start your VR app or change runtime.";
+                    break;
+                case XR_ERROR_GRAPHICS_DEVICE_INVALID:
+                    reason = "VR rejected the graphics device.";
+                    advice = "Check GPU selection and drivers.";
+                    break;
+                case XR_ERROR_API_LAYER_NOT_PRESENT:
+                    reason = "An OpenXR API layer is missing.";
+                    advice = "Check installed OpenXR layers.";
+                    break;
+                case XR_ERROR_EXTENSION_NOT_PRESENT:
+                    reason = "Required OpenXR extension missing.";
+                    advice = "Update or switch your VR runtime.";
+                    break;
+                case XR_ERROR_API_VERSION_UNSUPPORTED:
+                    reason = "OpenXR version unsupported.";
+                    advice = "Update or switch your VR runtime.";
+                    break;
+                case XR_ERROR_SESSION_LOST:
+                    reason = "VR session lost during startup.";
+                    advice = "Restart your VR app and retry.";
+                    break;
+                case XR_ERROR_INSTANCE_LOST:
+                    reason = "Connection to VR runtime lost.";
+                    advice = "Restart your VR app and retry.";
+                    break;
+                case XR_ERROR_LIMIT_REACHED:
+                    reason = "VR runtime limit reached.";
+                    advice = "Close other VR apps and retry.";
+                    break;
+                case XR_ERROR_FORM_FACTOR_UNSUPPORTED:
+                    reason = "Runtime does not support a headset.";
+                    advice = "Choose a different OpenXR runtime.";
+                    break;
+                case XR_ERROR_SWAPCHAIN_FORMAT_UNSUPPORTED:
+                    reason = "VR image format unsupported.";
+                    advice = "Check GPU drivers and VR runtime.";
+                    break;
+                default:
+                    break;
+            }
+        xrruntime::reportFailure(currentAttempt, what, reason, advice, static_cast<int>(lastCheck), startupFault);
         return false;
-    }
+    };
+    if (!(traced("instance", &OpenXrBackend::createInstance, "OpenXR initialization failed.") &&
+          traced("system", &OpenXrBackend::createSystem, "VR system setup failed.") &&
+          traced("session", &OpenXrBackend::createSession, "VR session setup failed.") &&
+          traced("spaces", &OpenXrBackend::createSpaces, "VR tracking space setup failed.") &&
+          traced("actions", &OpenXrBackend::createActions, "VR controller setup failed.") &&
+          traced("swapchains", &OpenXrBackend::createSwapchains, "VR eye image setup failed.")))
+        return false;
     // (The body tracker: made once the session has the focus, bodytrack::xr::frame in the frame loop.)
 
     // The runtime paces frames (xrWaitFrame): the desktop mirror must not wait for vsync.
@@ -414,6 +486,7 @@ bool OpenXrBackend::check(XrResult result, const char* what) const
         return true;
     }
 
+    lastCheck                            = result;
     char text[XR_MAX_RESULT_STRING_SIZE] = "";
     resultText(instance, result, text);
     xrruntime::warn("OpenXR: %s failed: %s (%d)\n", what, text, static_cast<int>(result));
@@ -827,10 +900,6 @@ bool OpenXrBackend::createSystem()
     }
     if (!check(result, "xrGetSystem (is the headset connected?)"))
     {
-        if (result == XR_ERROR_FORM_FACTOR_UNAVAILABLE)
-        {
-            xrruntime::headsetMissing();
-        }
         return false;
     }
     XrSystemProperties system{XR_TYPE_SYSTEM_PROPERTIES};
@@ -887,9 +956,11 @@ bool OpenXrBackend::createSystem()
     // Required before creating an OpenGL (ES) session.
     #ifdef __ANDROID__
     PFN_xrGetOpenGLESGraphicsRequirementsKHR getRequirements = nullptr;
-    xrGetInstanceProcAddr(instance,
-                          "xrGetOpenGLESGraphicsRequirementsKHR",
-                          reinterpret_cast<PFN_xrVoidFunction*>(&getRequirements));
+    if (!check(xrGetInstanceProcAddr(instance,
+                                     "xrGetOpenGLESGraphicsRequirementsKHR",
+                                     reinterpret_cast<PFN_xrVoidFunction*>(&getRequirements)),
+               "xrGetInstanceProcAddr (graphics requirements)"))
+        return false;
     XrGraphicsRequirementsOpenGLESKHR requirements{XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_ES_KHR};
     if (!getRequirements ||
         !check(getRequirements(instance, systemId, &requirements), "xrGetOpenGLESGraphicsRequirementsKHR"))
@@ -906,9 +977,11 @@ bool OpenXrBackend::createSystem()
     #else
     // Required before creating an OpenGL session.
     PFN_xrGetOpenGLGraphicsRequirementsKHR getRequirements = nullptr;
-    xrGetInstanceProcAddr(instance,
-                          "xrGetOpenGLGraphicsRequirementsKHR",
-                          reinterpret_cast<PFN_xrVoidFunction*>(&getRequirements));
+    if (!check(xrGetInstanceProcAddr(instance,
+                                     "xrGetOpenGLGraphicsRequirementsKHR",
+                                     reinterpret_cast<PFN_xrVoidFunction*>(&getRequirements)),
+               "xrGetInstanceProcAddr (graphics requirements)"))
+        return false;
     XrGraphicsRequirementsOpenGLKHR requirements{XR_TYPE_GRAPHICS_REQUIREMENTS_OPENGL_KHR};
     return getRequirements &&
            check(getRequirements(instance, systemId, &requirements), "xrGetOpenGLGraphicsRequirementsKHR");

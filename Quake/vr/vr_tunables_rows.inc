@@ -180,6 +180,10 @@ QVR_TUNABLE_SLIDER(vr_ragimpact_time, "Ragimpact Time", 0.0f, 4.0f, 0.2f, "%.1f"
 QVR_TUNABLE_SLIDER(vr_ragimpact_crush_mass, "Ragimpact Crush Mass", 0.0f, 100.0f, 5.0f, "%.0f", 0.0f, 500.0f, "kg of you counted behind your feet")
 
 QVR_TUNABLE_GROUP("Gore > Other")
+QVR_TUNABLE_SLIDER(vr_limbs_joint_friction, "Limbs Joint Friction", 0.0f, 1.0f, 0.01f, "%.2f", 0.0f, 10.0f, "N m per kg of the part past it: how much a cut-off limb's joints resist bending (0: they swing freely)")
+QVR_TUNABLE_SLIDER(vr_limbs_ball_damping, "Limbs Ball Joint Damping", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "1/s: how fast the turning of a cut-off limb's ankles and wrists dies away (0: a hanging foot goes round without end)")
+QVR_TUNABLE_SLIDER(vr_limbs_hinge_damping, "Limbs Elbow And Knee Damping", 0.0f, 60.0f, 1.0f, "%.0f", 0.0f, 200.0f, "1/s: how fast the turning of a cut-off limb's elbows and knees dies away")
+QVR_TUNABLE_SLIDER(vr_limbs_hang_damping, "Limbs Hanging Damping", 0.0f, 10.0f, 0.5f, "%.1f", 0.0f, 50.0f, "1/s: how fast the turning of what hangs from a held or skewered limb dies away (0: only the small gibs damping)")
 QVR_TUNABLE_SLIDER(vr_decap_pop_projectile, "Decap Pop Projectile", 0.0f, 1.0f, 0.05f, "%.2f", 0.0f, 5.0f, "any other projectile's kill at the head or a limb (a nail, a spike, AD's crossbow bolt, a lump of flesh; every game's: QC VR_Proj_Begin) pops it at this chance, as a laser bolt's (0: never; explosives pop by their blast, vr_limbs_blast_chance)")
 
 QVR_TUNABLE_GROUP("Combat > Other")

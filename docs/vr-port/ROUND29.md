@@ -390,6 +390,60 @@ ogre stood by him unstaggered for over 1 s.
   don't fit the armed model. An ogre felled in the arena drops its saw or drill, from wave 8 on; the arena's own chainsaws
   start at wave 16.
 
+## limbsys: cut-off limbs keep their joints (branch agent/limbsys, 2026-12-24)
+
+An arm or a leg off a body bends at the elbow or the knee, whichever way it came off: pulled, cut by a blade, or thrown by a
+gibbing. A head is still one piece, now the monster's own instead of id's `h_*.mdl`. Tear Limbs Off works on dead bodies too.
+
+**Design**
+- The piece stays the prop it was (QC's `vr_limb`), so the code that carries, throws, burns, skewers and saves it is the same.
+- Its Box3D body is one part of it, the root. The other parts are bodies of `vr_box3d_limb.cpp`, hung from the root by the
+  ragdoll's joints with the ragdoll's limits.
+- `.frame` is the root's bone. A hand that takes the piece makes the part under it the root (`box3d::limbGrip`): it is held by
+  either end and the rest hangs.
+- The rig is some bones of the monster's (`ragdoll::limbRigFor`, `vr_limb_rig.cpp`), its vertices blended as the monster's.
+- It is published like a ragdoll and drawn from the entity's own place, so in the hand and on a blade as well.
+- `.vr_limb_bend1..3` hold the bends for saves.
+- A piece at rest sleeps: nothing is solved or published for it.
+- `vr_limbs_jointed_max` (24; Gore page, Limbs That Bend): past it the oldest pieces lying about become one stiff body, bent as
+  they lie. The oldest, because the newest are the ones being looked at.
+- A limb of one bone and a head are one rigid piece. So is a head's model where the monster's own can't be made (`h_*.mdl`).
+
+**The drawn triangles of a held piece** (for the hand poses): `grasp::shapeOf(entity)` and `grasp::shapeToWorld(entity)` on the
+client give the mesh as it hangs, from `ragdoll::pieceMesh`; `held::drawnTriangles(edict)` on the server.
+
+**Settings**: `vr_limbs_jointed_max` above; tunable `vr_limbs_joint_friction` (0.12 N m per kg of the part past the joint).
+`vr_limb_list` prints each piece's bends, limits and joint gaps (`quiet`: the count; `fling <units/s>`: throws them all up).
+
+**Tests**: `limbrip_test.py`: `corpse*` (a dead body torn, and one dragged, lifted or thrown that is not), `bend`, `bendcorpse`,
+`bendzombie` (the elbow bends in the hand, stops at its limit, comes to rest), `bendsave`.
+`bendtwo` (a hand on each part: the elbow turns 18 degrees between them). limbrip_test 48/0.
+The same failures as on plain next: vr_embed_test 21 (40/1), 34 (12/3), 26 (28/2), flatgrablimb (9/1), limbhands `seat2`,
+gib_2h_throw_test (most throws not held in both hands), mp_limbrip (7/2: B's grip on the arm misses, so nothing after it is tested).
+Not the same: limbhands `leg` and `enforcer`, tore and torn, fail here and pass on next (below).
+
+**Cost** (server physics step, vrfiringrange, LTO build on the PC, two rounds. "Stiff" is this build with `vr_limbs_jointed_max 0`, not the build before; jointed with the cap at 128):
+
+| pieces | | bodies | awake at rest | step ms at rest | awake flung | step ms flung (p95) |
+|---|---|---|---|---|---|---|
+| 0 | | 149 | 29 | 0.024 | 29 | 0.023 (0.03) |
+| 12 | jointed | 247 | 29 | 0.025 | 96 | 0.165 (0.26) |
+| 12 | stiff | 223 | 33 | 0.041 | 74 | 0.155 (0.23) |
+| 32 | jointed | 386 | 47 | 0.068 | 189 | 0.344 (0.51) |
+| 32 | stiff | 319 | 40 | 0.061 | 153 | 0.312 (0.52) |
+| 60 | jointed | 480 | 117 | 0.199 | 287 | 0.591 (0.74) |
+| 60 | stiff | 370 | 92 | 0.250 | 196 | 0.553 (0.95) |
+
+Medians. The bodies the limbs came off lie in the same heap and are in the figures. About 10 s after the cuts all 12 pieces slept, 2 of
+32 were awake, and 14 of 56 in the heap of 15 bodies. Drawing with 60 (models, cpu / gpu ms a frame): 0.42 / 0.21 jointed, 0.42 /
+0.20 stiff. Nothing here needs a cap on the PC. The 24 is a guess for the Quest, where nothing was measured.
+
+**Open**
+- The hand's fit on a torn leg and on an enforcer's arm: the palm stands 4.5 to 6.8 cm off, or up to 5 cm in it. For the hand poses task.
+- Nothing was removed: the `h_*.mdl` heads are still the fallback.
+- Small chunks are still their own models.
+- Not checked: a co-op guest tearing or holding one, force grab, burning, armour plates, the Quest, and no picture of a limb on a blade
+  (vr_embed_test 26 moves the axe on the server only, out of the drawn view).
 ## zancleup2: Zancle upgraded to upstream master bf6715c40, its full review's fixes (branch agent/zancleup2, 2026-12-24)
 
 The vendored Zancle went from `b794edb2` to `bf6715c4` (the merge of vittorioromeo/zancle#64) with `zancle_vendor.py --update`.
@@ -426,8 +480,7 @@ The files are upstream's, unchanged, and the old copy held no edits of ours. No 
 
 ## gripmodel: what a hand takes is laid on its palm by what is drawn of it (branch agent/gripmodel, 2026-12-24)
 
-Round 1 (his note vrtesthall_2026-12-24_20-23-16: an enforcer's limb held with a gap beside the fist). The torn limbs
-as jointed ragdolls are round 2, on limbsys's work.
+Round 1 (his note vrtesthall_2026-12-24_20-23-16: an enforcer's limb held with a gap beside the fist); round 2 is below.
 
 - Causes: (1) a thing taken was only ever moved out of the hand, never to it, so where its collision box met the fist
   short of its drawn side it hung there; (2) the hand's own palm fit (5 cm, 20 degrees) then took the palm off a thing that
@@ -467,14 +520,77 @@ as jointed ragdolls are round 2, on limbsys's work.
   wielded as it is taken, in its authored grip (every grab the same, the same before and after).
 - Found on the way: the palm check threw a hold out for one palm point reading as inside a hollow thing, and the armour
   floated 1.2 cm in one grab of 46, which it had not before. It now goes by how many points do.
-- Older tests: with the change against without it (`vr_grip_seat_reach 0`), the same build and seeds: `grip_gap_test.py both`,
-  `grip_join_test.py` and `crate_grip_test.sh` pass (run before the last two edits, not after them). **Worse with it, all in
-  both hands:** `grip_contacts_test.py 60 1427` 25 failed against 18 (the second hand's fingers in the thing);
-  `twohand_regrip_test.sh` 0 of 7 against 1 (the known 1: NEXT_FAILS.md), a head moving 4.4 and 6.6 units against 2.3 and 3.1
-  as one hand lets go; `grip_pickups_test.py`'s `multi-tilted` failed in 3 runs of 3 against 0 of 1.
-- Open: (1) The three above: the server lays a thing on the first hand's palm only; the second hand's grip
-  (`secondGrip`, `fitGrip`, vr_carry2h.cpp) still starts from the collision box (`palmShift`), which no longer agrees with where
-  the thing lies. Likely, not proved: `handOff` was tried and is not the cause. (2) A big crate close to the body is pushed off
-  the hand (19 cm in grab 33 of the scan; 22 to 30 cm for the same grab without the change, nearer the body). (3) Still over
-  3 cm in for a finger in a few holds: h_dog, h_ogre, the death knight's and the shambler's limbs. (4) His note's own replay
-  was not played; its limb was measured among the enforcer's.
+- Open after round 1: a big crate close to the body is pushed off the hand (19 cm in grab 33 of the scan; 22 to 30 cm for the
+  same grab without the change, nearer the body). Whether that is seen in play was not looked at.
+
+Round 2 (2026-12-25), the second hand and the jointed limbs:
+
+- **The second hand** started from one point of the drawn surface and was then pushed out of the collision hull (not "from the
+  collision box", as round 1 said here). It is laid by `gripfit::seat` as the first is, and it goes to the thing: the drawn
+  wrist takes the turn (`Hold::wrist`), the thing does not move as a hand joins or lets go.
+- **No jump**: what is taken moves there over 0.12 to 0.3 s, at most 2 cm a frame at 72 Hz (`carryEaseTime`, vr_held.cpp).
+  Checked by `Misc/quakevr/carry/grip_motion_test.py`.
+- **A jointed limb** is laid by its held part (`Prop::own`: the first of its drawn vertices; `heldVertices`), with the rest of it in
+  the way. Three things put the hand in it or beside it: (1) a limb is an open mesh where it was torn off, and the seat took
+  the opening for air (a column with a way out and no way in): `closeRims`, vr_held_server.cpp; (2) a torn piece starts with the
+  hand well inside: `outOfPalm`, vr_grip.cpp, moves it out by counting the shells it is in; (3) a shin with its foot is L-shaped,
+  and its box's middle, where `tornPlace` put the palm, is in the air: taken by its surface instead.
+- `limbhands_test.py` reads "tore" 0.35 s after the tear, not 0.1 to 0.14: the piece is still on its way into the hand
+  before that. Its limits are as they were.
+- A ball at each holding hand, for the hanging parts to rest on, was tried: the readings were the same to the last digit. Not kept.
+- **OPEN**: `limbhands_test.py` 60 passed, 7 failed (66/1 before the limbs were jointed, 62/5 on limbsys alone; the seventh
+  is seat 2's off hand on a held body, 4.5 cm off). (a) A torn enforcer's arm: well held as it is torn (1.7 cm in), 6.4 cm in 0.4 s later
+  with nothing moved: its forearm swings into the fingers. (b) A torn grunt's arm: two fingertips on it of the three asked.
+  (c) A zombie's head: held, four fingertips on it, the fingers closed 0.83 of the 1.0 asked. (d) In the scan (10 grabs each):
+  a dog's limb floats 4.2 cm in one, a wizard's and an enforcer's have fingers in them in 21 to 28%. So the limbs are still
+  measured there, not judged.
+## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
+
+- **On a blade**: the blade went through a limb's origin, not its flesh (5.54 units off). It goes through the middle of the part it
+  struck now, the rest hangs from it. `limbblade_test.py` 32/0; with the `vr_skewer.cpp` of before 27/5. As first committed
+  (214ece10a9) that test read each look as the one before it (a frame's mock commands run last first): its 30/0 then was worth nothing.
+- **A hanging foot went round without end** (41 units of way in 30 frames, the joint up to 0.31 open): its ball joints are damped
+  (`vr_limbs_ball_damping`, `vr_limbs_hinge_damping`, `vr_limbs_hang_damping`). It takes some seconds to come to rest: 2 to 4 units of way
+  in 30 frames in the first two seconds, 0 to 0.2 after four to six.
+- **OPEN, a regression: the fist that holds a torn limb no longer strikes.** `limbjobs_test.py strike` (a zombie's arm in the hand,
+  swung through a grunt): next hits him for 23 with the knuckles, seeds 1 to 4; this branch hits nothing, seeds 1 to 4, and no melee
+  swish is heard. The same with `vr_limbs_jointed_max 0`, so it is not the joints. The hand and the limb do make the swing. Not
+  found: why. (The limb itself strikes nothing on either build.) To look at first: `limbTriangles` in vr_held_server.cpp, `hold.lead`.
+- The gun of a torn-off gun arm comes away as on next (`limbjobs_test.py gun`). Fire: `VR_Burn_Can` refuses every gib, on both.
+- **Cost against next's exe** (LTO, vrfiringrange, three interleaved runs of each, medians; the cap of jointed limbs as shipped, 24):
+
+| pieces | step ms at rest, next / this | bodies awake | step ms flung, next / this | bodies awake |
+|---|---|---|---|---|
+| 12 | 0.025 / 0.024 | 29 / 29 | 0.099 / 0.150 | 58 / 90 |
+| 32 | 0.047 / 0.100 | 36 / 81 | 0.197 / 0.347 | 117 / 171 |
+| 60 | 0.191 / 0.238 | 101 / 122 | 0.407 / 0.574 | 182 / 222 |
+
+  So it does cost more than before: flung 41 to 76% more, at rest nothing at 12 pieces and twice at 32. In heaps of 8 and 15 grunts
+  (three seeds each, before the joints' damping) 59 pieces were awake after 10 s, next 66, this branch before `calmLimb` 86.
+- `flatgrablimb`: not a difference. Three runs each: one 5/5 and two 10/0 on both, the same lines.
+- `limbhands` for the gripmodel worker (62/5, next 66/1; `seat2` fails on next too): leg tore; leg torn (the palm 4.5 cm off, 2.6 in);
+  enforcer tore (5.0 cm in); enforcer torn (6.8 cm off).
+- `decap_test.sh` had no verdict code; it has now (`decap_verdict.py`): 56/4 here, 57/3 on next. `corpse` 5 fails on both; the other
+  lines (12, 15, 18) are pops by chance and change from run to run. `vr_smallgibs_test`: it is a cvar, called wrong; 27: 12/0, 28: 21/0 on both.
+- Co-op: `mp_test.py limbrip` 15/10. The guest's grip on a grunt's arm works now; on the zombie his fist closes on the pelvis, which
+  never tears, so that a guest holding a jointed limb is still NOT seen working.
+- Not checked: force grab of a limb, armour plates on a torn limb, drawing cost against next's exe, the Quest.
+
+## limbstrike: the hand that holds a torn limb strikes again (branch agent/limbsys, 2026-12-25)
+
+The regression left open in "limbsys, the rest of the list".
+
+- **Cause**: from the end of CL_RelinkEntities to the next server message a cut-off limb's client entity has its skinned copy's
+  model (`#limb3#rag`), whose bounds are 64 units every way. `held::drawnBox` gave that box and `vr_weight.cpp` asked the server
+  for the mass by that name, got none and estimated one from the box. The hand was too heavy for its own spring: 40 cm behind the
+  controller, 0.02 m/s through the whole swing. So no swish and no blow. A stiff limb has the skinned copy too, hence the same
+  with `vr_limbs_jointed_max 0`. `limbTriangles` and `hold.lead` had no part in it.
+- **Fix**: `ragdoll::ownModel` in `held::drawnBox` and `vr_weight.cpp`. The same mistake by reading, each corrected, without a test of
+  its own: the held piece's samples against other models (`vr_modelcollide.cpp`), its Held Object Offsets for the grip
+  (`vr_view_hands.cpp`), its name in that menu page.
+- **Checked**: `limbjobs_test.py strike strikeoff strikestiff strikehead` (main hand, off hand, `vr_limbs_jointed_max 0`, a head),
+  seeds 1 to 4: 48/0; the damage and the masses (4.41 kg an arm, 4.90 a head) are next's exe's. The grunt is frozen for the swing: he
+  walked out of a later one's way. The old case failed before the fix on seed 7, and on seeds 1 to 4 by the limbsys worker's runs.
+- **Against next's exe, one run each, the same on both**: a limb on the floor force grabbed into the hand (`floor`; needs
+  `vr_grab_gibs 2`, by default gibs are not force grabbed); the arm of a grunt in full armour torn off (`plates`): its two plates
+  come off, 1003 of the pieces' mask left.

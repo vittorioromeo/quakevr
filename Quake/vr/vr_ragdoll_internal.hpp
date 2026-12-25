@@ -71,6 +71,9 @@ struct Published
     {
         return (heldBy >> (seat * 2)) & 3;
     }
+    // A cut-off limb's drawn mesh as the hands on it last had it made (pieceMesh): its parts' turns then, and its count.
+    za::Array<glm::quat, maxBones> meshRot{};
+    int                            meshRoot{-1}, meshSerial{0};
     // As drawn this frame (swapModels; drawnFrame: host_framecount).
     za::Array<glm::quat, maxBones> drawRot{};
     za::Array<glm::vec3, maxBones> drawPos{};
@@ -94,6 +97,7 @@ struct Swapped
     qmodel_t*                       original{nullptr};
     qmodel_t*                       skinned{nullptr};
     glm::vec3                       ref{0.f};
+    bool                            piece{false}; // a cut-off limb (Rig::piece): its bones in the entity's space
     int                             bones{0};
     za::Array<float, maxBones * 12> skin{};
     // The entity's animation lerp, kept while the skinned model (one pose) is drawn: R_SetupAliasFrame would otherwise

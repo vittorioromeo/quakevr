@@ -94,7 +94,9 @@ struct qgv_vr_decap
 	float cvarh_vr_decap_zombies; // 2212
 	int _2213[76];
 	float cvarh_vr_dummy_gib; // 2289
-	int _2290[664];
+	int _2290[660];
+	float cvarh_vr_limbs; // 2950
+	int _2951[3];
 	float cvarh_vr_limbs_chance_scale; // 2954
 	int _2955[485];
 	float cvarh_vr_smallgibs; // 3440

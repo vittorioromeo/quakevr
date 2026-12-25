@@ -26,6 +26,8 @@
 #include "../vr/vr_axestick.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "../vr/vr_box3d.hpp"
+#include "../vr/vr_grip.hpp"
 #include "vr_radiuslist.h"
 #include "vr_flatlighter.h"
 
@@ -2296,6 +2298,9 @@ void VR_Carry_Start (Ent xPlayer, float xHand, Ent xBox)
 	bi::portal_carry (xBox, xPlayer, xHand, G->TRUE_);
 	// VR_Head_StopFlies(xBox); // (they would buzz on where it lay)
 	qc::VR_Head_StopFlies (xBox);
+	// (limbsys: a jointed limb is held by the part at the hand, the rest hanging from it)
+	qvr::box3d::limbGrip (PROG_TO_EDICT (xBox.ofs ()),
+	                      qvr::grip::fistPoint (PROG_TO_EDICT (xPlayer.ofs ()), xHand != G->cVR_OffHand ? 1 : 0));
 	// VR_Carry_FitToHand(xPlayer, xHand, xBox);
 	qc::VR_Carry_FitToHand (xPlayer, xHand, xBox);
 	// xBox.movetype = MOVETYPE_NONE;
