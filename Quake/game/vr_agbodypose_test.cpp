@@ -110,7 +110,7 @@ constexpr int kFootActCount = 6; // (the feet: going sideways round you, running
 constexpr int kSidling = 3, kAside = 4, kChasing = 5, kStopping = 6, kDrifting = 7;
 constexpr float kActTime[] = {5.0f, 4.0f, 5.0f, 5.0f, 5.0f, 6.0f, 6.0f, 5.0f};
 constexpr float kNearAt = 1.5f, kFarAt = 4.0f; // s: you are near it, far off again
-constexpr float kDriftAt = 1.5f, kDriftSpeed = 40.0f; // s, units/s: moved aside as well
+constexpr float kDriftAt = 0.9f, kDriftSpeed = 40.0f; // s, units/s: moved aside as well
 constexpr float kAsideFlip = 2.5f; // s to one side, then to the other
 constexpr float kPutFor = 0.4f; // s from its being put back home its feet are not looked at
 constexpr float kAsideSpeed = 60.0f; // units/s it is moved sideways in its aim
@@ -411,6 +411,8 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 		g.set (&qfields::vr_ag_rflip, G->time + 1.0f);
 	}
 	bi::setorigin (p, at);
+	if (feet && bp.act == kDrifting)
+		g.set (&qfields::attack_finished, 0.0f); // (it fires on)
 	if (feet && (bp.act == kAside || (bp.act == kDrifting && t >= kDriftAt)) && G->time >= bp.kicked)
 	{
 		// (a tenth of a second's way, as its own steps)
