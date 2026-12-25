@@ -85,7 +85,7 @@ def commands(thing, grabs, seed):
 def measure(agent, thing, grabs, seed, mapname, lane):
     name = "gripscan_" + re.sub(r"\W+", "_", thing)
     log = run(agent, name, commands(thing, grabs, seed), mapname,
-              r"^CASE |^ONE|^MOVED|^GQA|gripscan:|gripseat:|^grasp|thumb|grip: (taken|caught)|rror|Unknown command|^exit=|taken at|held at|TIMEOUT|DENIED", lane)
+              r"^CASE |^ONE|^MOVED|^GQA|gripscan:|gripseat:|^grasp|thumb|grip: (taken|caught)|rror|Unknown command|^exit=|taken at|held at|^handslide|TIMEOUT|DENIED", lane)
     Path("scratch").mkdir(exist_ok=True)
     Path("scratch/%s.log" % name).write_text(log)
     return log

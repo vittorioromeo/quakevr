@@ -50,6 +50,7 @@
 #include "vr_backend.hpp"
 #include "vr_body.hpp"
 #include "vr_box3d.hpp"
+#include "vr_carry2h.hpp"
 #include "vr_climb.hpp"
 #include "vr_climbrope.hpp"
 #include "vr_fatigue.hpp"
@@ -65,6 +66,7 @@
 #include "vr_gripfit_points.hpp"
 #include "Zancle/Chrono/Clock.hpp"
 #include "vr_handrig.hpp"
+#include "vr_handslide.hpp"
 #include "vr_hands.hpp"
 #include "vr_held.hpp"
 #include "vr_lines.hpp"
@@ -3833,6 +3835,8 @@ struct ViewHands
     PoleGripLast poleGripLast[2];
     EmbedSmooth  embedSmooths[2];
     GripSwitch   gripSwitch[2];
+
+    handslide::Slide slides[2]; // (gripgap) along a crate its arm is too short for
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::ViewHands)
@@ -4073,6 +4077,100 @@ float keepOnArm(int hand, const glm::vec3& from, glm::vec3& pos, const glm::vec3
         pos = shoulder + (pos + wristOff - shoulder) * (most / d) - wristOff;
     }
     return past;
+}
+
+constexpr float slidBack = 8.f; // cm: the slid hand's rays start this far off the thing's box
+// cm from the palm, to the fingertips and to the side away from the thumb: the palm, its heel and sides, the fingers, the thumb.
+constexpr glm::vec2 slidProbes[] =
+    {{0.f, 0.f},
+     {-3.f, 0.f},
+     {0.f, 4.f},
+     {0.f, -4.f},
+     {8.f, 0.f},
+     {8.f, 4.f},
+     {8.f, -4.f},
+     {14.f, 0.f},
+     {12.f, 3.f},
+     {12.f, -3.f},
+     {2.f, -7.f},
+     {6.f, -8.f}};
+
+// (gripgap) A headset's hand drawn on a big thing it holds, which the player's body holds off it (held::drawnHand),
+// further from the shoulder than its arm is long: slid along the thing to where it reaches (vr_handslide.hpp). Flat
+// play's is brought back to its arm by keepOnArm.
+void slideOnHeld(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& angles)
+{
+    constexpr float bigMetres = 0.4f; // (what is smaller is in the hand, not under it)
+    handslide::Box  box;
+    handslide::Arm  arm;
+    const int       ent = flatplay::active() ? 0 : held::heldBox(hand, box.centre, box.axes, box.half);
+    if (ent <= 0 || za::max(box.half.x, za::max(box.half.y, box.half.z)) < 0.5f * bigMetres * units::metresToUnits() ||
+        !avatar::embedReachNow(hand, reachHead(), arm.shoulder, arm.most))
+    {
+        vh().slides[hand].ent = 0;
+        return;
+    }
+    const grip::HandFrame frame = grip::handFrame(hand, hand == HAND_OFF, true);
+    const glm::vec3       wrist = wristOffsetFor(hand, angles);
+    handslide::Place      at{pos, held::axesFromAngles(&angles[0], true)};
+    arm.wrist  = glm::transpose(at.rot) * wrist;
+    arm.palm   = frame.palm;
+    arm.normal = frame.palmNormal;
+    // (its controller out of the arm's reach: the arm is measured wrong, and that is not this one's to mend)
+    const bool       beyond = glm::distance(s.pos[hand] + wristOffsetFor(hand, s.rot[hand]), arm.shoulder) > arm.most;
+    glm::vec3        into{0.f};
+    handslide::Place goal           = beyond ? at : handslide::reach(box, arm, at, into);
+    const RigHand&   rh             = rigHands()[hand];
+    const grasp::Shape* const shape = into != glm::vec3{0.f} && rh.held.ent && rh.held.ent->model
+                                          ? heldShape(rh.held, rh.held.frame >= 0 ? rh.held.frame : rh.held.ent->frame)
+                                          : nullptr;
+    if (shape)
+    {
+        // On what is drawn there (a crate's boards lie deep in its frame): the palm and the fingers, whichever meets it first.
+        const float     cm    = 0.01f * units::metresToUnits();
+        const glm::mat4 world = heldToWorld(rh.held);
+        const glm::vec3 palm  = goal.pos + goal.rot * arm.palm;
+        const glm::vec3 ahead = goal.rot * (arm.palm - arm.wrist);
+        const glm::vec3 along = glm::normalize(ahead - into * glm::dot(ahead, into));
+        const glm::vec3 side  = glm::cross(into, along) * (hand == HAND_OFF ? -1.f : 1.f);
+        float           least = 1e9f;
+        for (const glm::vec2 at2 : slidProbes)
+        {
+            const glm::vec3 from = palm + (along * at2.x + side * at2.y) * cm - into * (slidBack * cm);
+            glm::vec3       hit, n;
+            bool            entering = false;
+            if (grasp::rayHit(*shape, world, from, from + into * (3.f * slidBack * cm), hit, n, entering))
+            {
+                least = za::min(least, glm::dot(hit - from, into) - slidBack * cm);
+            }
+        }
+        goal.pos += least < 1e8f ? into * least : glm::vec3{0.f};
+        // (still on the arm: back along the side)
+        const glm::vec3 d     = goal.pos + goal.rot * arm.wrist - arm.shoulder;
+        const float     up    = glm::dot(d, into);
+        const float     flat  = glm::length(d - into * up);
+        const float     reach = za::sqrt(za::max(0.f, arm.most * arm.most - up * up));
+        if (flat > reach)
+        {
+            goal.pos -= (d - into * up) * (1.f - reach / flat);
+        }
+    }
+    if (handslide::step(vh().slides[hand], ent, box, goal, arm.palm, vr_gametime, at))
+    {
+        if (vr_debug_carry.value)
+        {
+            const glm::vec3 on = glm::transpose(box.axes) * (at.pos - box.centre) / (0.01f * units::metresToUnits());
+            Con_Printf("handslide: %d %s hand slid %.1f cm, on it at %.2f %.2f %.2f\n",
+                       host_framecount,
+                       hand == HAND_OFF ? "off" : "main",
+                       glm::distance(at.pos, pos) / (0.01f * units::metresToUnits()),
+                       on.x,
+                       on.y,
+                       on.z);
+        }
+        pos = at.pos;
+        carry2h::toAngles(glm::quat_cast(at.rot), &angles[0], true);
+    }
 }
 
 // `pos`, `rot` (the controller's pose of `hand`) moved onto the blade it holds, as if its controller were there. The
@@ -5606,7 +5704,10 @@ void noteHoldArm(int hand, float past, const glm::vec3& pos)
 [[nodiscard]] bool placeController(const hands::State& s, int hand, bool mirrored, int fist, glm::vec3& controllerPos, glm::vec3& controllerRot)
 {
     // A prop held in both hands (vr_held.cpp): the hand is drawn on its grip on it, as if its controller were there.
-    held::drawnHand(hand, controllerPos, controllerRot);
+    if (held::drawnHand(hand, controllerPos, controllerRot) || vh().slides[hand].ent)
+    {
+        slideOnHeld(s, hand, controllerPos, controllerRot);
+    }
     // A ragdoll's limb: the hand drawn on it, where it holds it (limbDrawnHand).
     limbDrawnHand(hand, controllerPos, controllerRot);
     // Holding the other hand's weapon anywhere on it (vr_twohand.cpp's free grips): drawn where it holds it, as if its

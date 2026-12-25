@@ -1274,3 +1274,30 @@ frames over 1 ms in 32 s to none. One destruction run after the changes had a fr
 Tried and taken back: the decals' buffers through the frame's own mapped memory (no gain). **Open**: C9, the wait at the start of the
 headset's drawing (1.4 ms a frame in fight48, found: `GL_BeginRendering`, probably `glWaitSync` after the monitor's present); C4 and C5
 not begun; C2's hand-overs are all needed.
+
+## gripgap: the hands left off or in what a headset holds (branch agent/gripgap, 2026-12-25)
+
+The three grips "flatgrab" and "gripmodel" left open. Skin to drawn triangles in cm, thumb to little finger, then the palm (negative: in it).
+
+- **A shambler's limb, force-grabbed**: 0.9 8.8 8.3 8.2 8.7, 2.1 -> 0.6 0.8 0.3 0.3 0.3, 0.1: an open hand laid on it. **An ogre's
+  head**: 1.3 -4.7 -5.0 -4.8 -4.4, 0.9 -> 0.4 -0.4 -0.4 -0.4 -0.2, -0.2. **A scrag's**: fingers -4.2 to -3.0 -> -0.4 to -0.2. Three causes, in `grip::serverTake`:
+  - What is caught arrives with its origin at the hand, any way round, often with its surface out of the seat's reach. Only limbs and
+    small things were then brought to the palm by their surface; now everything a headset catches is, if it lies badly.
+  - It is then tried rolled round the fist (seven ways), as a limb was, each way brought to the palm too; the best way is turned to lie flat.
+    A roll costs a third of what it costs a thing taken by hand: it flew in any way round.
+  - Of a jointed limb the seat could lie on *another* part, where that one lay over the held part, with a good mark (5.8 of 7); the
+    joint then opened and the hand stood 3 to 12 cm off. A caught thing is laid on its held part only (`gripfit::seat`'s `ownOnly`).
+- **The large crate**: the body holds the crate (1.26 m) before the chest, and a hand on its far side stays where it holds it; that
+  is up to 48 cm further from the shoulder than the arm is long, already stretched to 1.5. Neither the arm's length nor the hold is wrong, and
+  the hold cannot be let go for it ("gripprops"). So the *drawn* hand goes along the crate, round an edge if need be, to the nearest
+  place its arm reaches, turned flat on the side and rested on the boards as drawn (`vr_handslide.hpp`, `slideOnHeld`):
+  the arm's gap 45.6 to 47.6 cm -> 0.0, the skin -0.4 to -0.2. Only things over 40 cm, only in a headset, never while the controller itself is
+  past the arm's reach. Drawing only: the hold, the throw and the server's points are as they were.
+
+**Tests**: `carry/grip_caught_test.py` 40/1 -> 41/0 (new: `--seeds n`, more ways of lying; `--ways vr --only limb: --seeds 4` 48/0); the flat
+screen's two ways the same to 0.3 cm but for scraps that differ from run to run. New `carry/grip_reach_test.py` 9/0: the arm's gap, the skin and the step a
+frame (2.3 cm at most) of both crates at five distances. `carry/grip_scan_test.py` (30 grabs, seed 1427) 13/0, every head and the crate grab
+for grab the same. `vr_grip_contacts` prints each arm's gap too.
+
+**Left**: when the other hand is pulled off a large crate, the hand that keeps it is drawn 4 to 8 cm off it until it moves (its slack,
+"gripmodel"'s design; the same before). The slid hand's thumb is not fitted by itself.

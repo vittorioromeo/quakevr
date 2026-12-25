@@ -98,6 +98,9 @@ void traceEntity(int num);
 // Client side: the box client entity `num` is drawn in (its model's, with the networked scale and offset), in its axes
 // relative to its origin. False: no alias or brush model.
 bool drawnBox(int num, glm::vec3& lo, glm::vec3& hi);
+// The entity `hand` holds as drawn now, and the box it is drawn in: its middle, its axes, half its size along each. 0:
+// none, or one that bends (a jointed limb: its box is not where it is).
+[[nodiscard]] int heldBox(int hand, glm::vec3& centre, glm::mat3& axes, glm::vec3& half);
 
 // The same thing's outermost points (at most 26: one each way out; a brush model's box's corners), in its axes relative
 // to its origin; an alias model's in its first pose (a jointed limb's straight). False: as drawnBox.
