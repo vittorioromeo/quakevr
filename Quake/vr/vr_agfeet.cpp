@@ -74,12 +74,22 @@ struct Foot
     float     down{0.f}; // how far under its pose it is, to the floor: a stance's own frames hold one up
 };
 
+constexpr int   speeds = 7; // vr_agfeet_info: a firing body's speeds, up to each of these and over the last
+constexpr float speedTo[speeds - 1] = {5.f, 15.f, 25.f, 35.f, 50.f, 80.f};
+
 struct Numbers
 {
-    int    solves{0}, steps{0};
+    int    solves{0}, steps{0}, landed{0};
     double spent{0.0};
+    float  at[speeds]{};           // s its body stood in its stance at each speed
+    float  went{0.f}, turned{0.f}; // units, degrees its body went and turned meanwhile
+    float  far{0.f}, took{0.f};    // units and s of the steps landed
 };
-mem::ClientMetrics<Numbers> numbers;
+struct AllNumbers
+{
+    Numbers kind[7]; // (by armedRigs' rows)
+};
+mem::ClientMetrics<AllNumbers> numbers;
 
 struct Stand
 {
@@ -264,9 +274,18 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, f
             vel[i]              = glm::vec2{st->vel.x - arm.y, st->vel.y + arm.x};
             st->foot[i].want    = want[i];
         }
-        const float speed        = za::max(glm::length(vel[0]), glm::length(vel[1])) / scale;
-        st->still                = speed < 4.f ? st->still + dt : 0.f;
-        const bool      floating = loose || za::fabs(st->vel.z) > fallSpeed;
+        const float speed    = za::max(glm::length(vel[0]), glm::length(vel[1])) / scale;
+        st->still            = speed < 4.f ? st->still + dt : 0.f;
+        const bool  floating = loose || za::fabs(st->vel.z) > fallSpeed;
+        const float goes     = glm::length(flatOf(st->vel)) / scale;
+        int         fast     = 0;
+        while (fast < speeds - 1 && goes >= speedTo[fast])
+        {
+            fast++;
+        }
+        st->own.at[fast] += dt;
+        st->own.went += goes * dt;
+        st->own.turned += za::fabs(st->turn) * dt;
         const float     stepTime = za::clamp(stepWay / za::max(speed, 1.f), stepFast, stepSlow);
         const float     keep     = za::exp(-dt / backFor);
         const glm::vec2 left     = body({0.f, 1.f});
@@ -315,6 +334,9 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, f
                 f.lift          = (liftLow + (liftHigh - liftLow) * far) * smooth(za::min(f.step, 1.f - f.step) / upBy);
                 if (f.step >= 1.f)
                 {
+                    st->own.landed++;
+                    st->own.far += glm::distance(f.from, f.at) / scale;
+                    st->own.took += stepTime;
                     f.step = -1.f;
                     f.lift = 0.f;
                     f.at += f.gap; // (it stands where it is drawn: no creeping on to a place it cannot reach)
@@ -434,13 +456,24 @@ void agfeet::loadState(int ent, const unsigned char* in)
     }
 }
 
-void agfeet::count(int ent)
+void agfeet::count(int ent, int row)
 {
     if (Stand* st = standOf(ent))
     {
-        numbers.solves += st->own.solves;
-        numbers.steps += st->own.steps;
-        numbers.spent += st->own.spent;
+        Numbers&       n = numbers.kind[row];
+        const Numbers& m = st->own;
+        n.solves += m.solves;
+        n.steps += m.steps;
+        n.landed += m.landed;
+        n.spent += m.spent;
+        n.went += m.went;
+        n.turned += m.turned;
+        n.far += m.far;
+        n.took += m.took;
+        for (int i = 0; i < speeds; i++)
+        {
+            n.at[i] += m.at[i];
+        }
         st->own = Numbers{};
     }
 }
@@ -484,11 +517,49 @@ bool lookOfImpl(int ent, Look& out)
 }
 } // namespace qvr::agfeet
 
-// vr_agfeet_info: the armed humanoids' feet solved, their steps, what a solve costs.
+// vr_agfeet_info: the armed humanoids' feet solved, their steps, what a solve costs; a line a kind: how fast its body
+// goes in its stance, its steps.
 static void info_f()
 {
-    const Numbers& n = numbers;
-    Con_Printf("agfeet: %d solves, %d steps, %.2f us each\n", n.solves, n.steps, n.solves ? 1e6 * n.spent / n.solves : 0.0);
+    constexpr const char* names[] = {"grunt", "enforcer", "knight", "death knight", "Death Guard", "crossbow knight", "ogre"};
+    int    solves = 0, steps = 0;
+    double spent = 0.0;
+    for (const Numbers& n : numbers.kind)
+    {
+        solves += n.solves;
+        steps += n.steps;
+        spent += n.spent;
+    }
+    Con_Printf("agfeet: %d solves, %d steps, %.2f us each\n", solves, steps, solves ? 1e6 * spent / solves : 0.0);
+    for (int i = 0; i < 7; i++)
+    {
+        const Numbers& n    = numbers.kind[i];
+        float          time = 0.f;
+        for (const float at : n.at)
+        {
+            time += at;
+        }
+        if (time <= 0.f)
+        {
+            continue;
+        }
+        Con_Printf("agfeet: %s, %.1f s in its stance: %.0f units/s, %.0f degrees/s; share of it at under",
+                   names[i],
+                   time,
+                   n.went / time,
+                   n.turned / time);
+        for (int s = 0; s < speeds; s++)
+        {
+            Con_Printf(s < speeds - 1 ? " %.0f: %.0f%%," : " more: %.0f%%",
+                       s < speeds - 1 ? speedTo[s] : 100.f * n.at[s] / time,
+                       100.f * n.at[s] / time);
+        }
+        const float landed = static_cast<float>(za::max(n.landed, 1));
+        Con_Printf("; %.2f steps/s, %.1f units and %.2f s each\n",
+                   static_cast<float>(n.steps) / time,
+                   n.far / landed,
+                   n.took / landed);
+    }
 }
 
 void agfeet::registerCommands()

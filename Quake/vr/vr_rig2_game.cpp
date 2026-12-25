@@ -24,6 +24,7 @@
 #include "vr_agbody.hpp"
 #include "vr_animsmooth.hpp"
 #include "vr_agfeet.hpp"
+#include "vr_arm_models.hpp"
 #include "vr_aglegs.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_misc_r.hpp"
@@ -963,9 +964,9 @@ void armedDraw(ArmedPose& p, const ragdoll::Rig& rig, agarms::Placed& placed, in
         armedAt.resize(static_cast<za::SizeT>(num + 1));
     }
     armedAt[static_cast<za::SizeT>(num)] = host_framecount;
-    if (p.stands > 0.f)
+    if (const hitreact_detail::ArmedRig* row = p.stands > 0.f ? hitreact_detail::armedRigOf(rig.model) : nullptr)
     {
-        agfeet::count(num);
+        agfeet::count(num, static_cast<int>(row - hitreact_detail::armedRigs));
     }
     countArms(num, p.arms);
     for (int s = 0; s < 2; s++)

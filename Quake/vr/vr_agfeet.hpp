@@ -76,7 +76,7 @@ bool plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, float sta
 void claim(int ent);
 // ... or its feet the pose's own this frame: planted afresh the next time (main thread).
 void letGo(int ent);
-void count(int ent);
+void count(int ent, int row); // (row: armedRigs')
 // vr_agarms_pool_check: `ent`'s record copied out and put back (false: none).
 inline constexpr int stateBytes = 512;
 bool                 saveState(int ent, unsigned char* out);
