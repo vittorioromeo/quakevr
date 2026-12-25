@@ -1184,7 +1184,8 @@ static void VR_AG_Patience (Ent g_)
 			after = after * 2.0f;
 		}
 	}
-	if (!held)
+	// (0: its first look at an enemy, nothing waited for yet: counted from 0 it rushed before its first shot)
+	if (!held || g_->vr_ag_idle_at == 0.0f)
 	{
 		g_.set (&qfields::vr_ag_idle_at, now);
 		return;

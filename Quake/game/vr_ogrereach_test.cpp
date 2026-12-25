@@ -8,7 +8,7 @@
 //       standing still: the distance it settles at (an ogre clearly nearer than a grunt), without going to and fro, never
 //       inside its launcher's blast; you put a little inside its least distance: it backs off. With a shotgun and an axe,
 //       you just outside the distance it draws the axe at, then just inside; and you to and fro across it, then across the
-//       one it takes the gun again at: one swap each.
+//       one it takes the gun again at: one swap each (that one without its patience, which draws the axe from any distance: 299).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -23,6 +23,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "../vr/cvars/vr_cvars_enemy.hpp"
+#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 #ifdef QVR_TESTS
 
@@ -105,6 +106,8 @@ struct Meet
 	float d2; // ... and the furthest it backed off to
 	int turns; // how often it began to back off with you standing still
 	float back; // its .vr_ag_rback the frame before
+	float patience; // vr_agrunt_patience as it was (291)
+	char patienceSay[32]; // ... set, as text (the engine's string keeps the pointer)
 	float shove; // vr_enemy_shove as it was
 	float preparry; // ... vr_agrunt_preparry
 	char say[400]; // (a check's words: the engine's string keeps the pointer)
@@ -285,7 +288,10 @@ void VR_AGStand_Frame ()
 			run.home = E (p)->origin;
 			run.yaw = E (p)->angles.y;
 			run.bad = 0;
+			run.patience = qvr::vr_agrunt_patience.value;
 		}
+		snprintf (run.patienceSay, sizeof run.patienceSay, "%g", run.cs < kStandCases && arm == kArms - 1 ? 0.0f : run.patience);
+		bi::tune_set (Str (PR_SetEngineString ("vr_agrunt_patience")), Str (PR_SetEngineString (run.patienceSay)));
 		qc::VR_AGT_ClearShots ();
 		qc::VR_AGT_ClearWeapons ();
 		if (run.cs >= kStandCases)
