@@ -244,6 +244,7 @@ constexpr float kShots[Guns] = {6.0f, 14.0f, 4.0f, 6.0f, 14.0f, 4.0f, 4.0f, 4.0f
 constexpr const char* kAims[] = {"head", "haft"};
 constexpr int kAimCount = 2;
 constexpr float kFrom = 96.0f; // units the shots start from it
+constexpr float kFromLaser = 64.0f; // ... a laser bolt (further, it met you first)
 
 constexpr bool OneByOne (int gun) // a shot at a time, each aimed
 {
@@ -278,7 +279,7 @@ void MeetFire (QG_VIEW* G, Ent p, Ent g, Ent w)
 	const glm::vec3 at = MeetAim (G, w);
 	const glm::vec3 eye = E (p)->origin + E (p)->view_ofs;
 	const glm::vec3 dir = qbi::normalize (at - eye);
-	const glm::vec3 from = at - dir * kFrom;
+	const glm::vec3 from = at - dir * (sm.gun == Laser ? kFromLaser : kFrom);
 	const glm::vec3 gap = bi::disarmhull (w, 0.0f, from, at + dir * 16.0f, 0.0f);
 	sm.hull = gap.z != 0.0f;
 	sm.on += gap.z != 0.0f && gap.x <= 0.0f ? 1.0f : 0.0f;
@@ -344,7 +345,8 @@ void MeetNext (QG_VIEW* G)
 		// (a thin blade lets about half of any gun's by: by id's hitscan pellets at the same spot)
 		if (sm.gun == Pellets)
 			sm.ids[sm.aim] = stopped;
-		sm.through += stopped < 0.5f * sm.ids[sm.aim] || stopped == 0.0f ? 1 : 0;
+		// (the plasma ball is as wide as a rocket and may meet its body before a thin blade held close to it)
+		sm.through += (sm.gun != AdPlasma && stopped < 0.5f * sm.ids[sm.aim]) || stopped == 0.0f ? 1 : 0;
 		sm.never += sm.disarmed == 0.0f ? 1 : 0;
 	}
 	sm.tries = 0;

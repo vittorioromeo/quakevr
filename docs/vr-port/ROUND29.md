@@ -734,9 +734,13 @@ The regression left open in "limbsys, the rest of the list".
 
   "Before" is the same exe with `vr_agrunt_patience_giveup 1000` (never given up); next's own exe was measured only with the test's
   first version, which read a counter that starts anew with each burst. To and fro at the edge: at most 1 change of mind in 10 s.
-- **Open: the gun-and-blade rows swing from run to run, so test 304 fails (1/2 in this run).** The ogre's two odd rows did not come back in a run
-  of the ogre alone (0.81 and 0.91 s, 2 rounds each), nor in the earlier full runs (0.9 to 1.1 s); the grunt's two rounds
-  without a shot are not explained. In earlier rounds the test's player had been stuck against a brush, 31 units from it.
+- **The gun-and-blade rows** (they swung from run to run at first; the table is that first state) had two causes. The test: the rows' rockets
+  carved the room, and the test's player, backing off, caught on what they left, 37 units from the ogre, which rightly sawed at
+  him for 6 s. `vr_geomod` is 0 while it runs: no round without a shot since. The game: a guard raised for you up close
+  (`VR_AGG_HoldFire`) held the ogre's fire up to 1.5 s after you had gone, its gun in hand and ready. Giving up the charge drops it now.
+  With a blade the time counts from where it changes to the gun (`VR_AGR_GunFrom`), nearer it rightly fights with the blade; the
+  1.2 s allowed did not change. Ogre with a nailgun and a saw at seeds 1 to 4, craters off: 1.18 / 1.25 / 1.07 / 1.02 s before, 0.66 / 0.42 /
+  0.56 / 0.60 s now (0.1 s or so of that is the later start). Test 304 passes at seeds 1 to 4.
 - **The unarmed ogre** (`ogre_armed_fists`): the rocket launcher takes both hands (`hands "2"` in weapons.txt), so `VR_AG_PairsFor` refused it beside
   the shotgun: it threw the empty shotgun away first. The scene has a shotgun and a grenade launcher now; both seen in its hands at
   once. In a fight it fetches a second weapon only within `vr_agrunt_second_combat_range` (64 units): not changed.
@@ -758,5 +762,16 @@ The regression left open in "limbsys, the rest of the list".
   The nails' "before" was shared out over 4 nails a try though up to 14 a try were fired: compare its order, not its size. The axe's
   thin blade lets about half of any gun's shots by, id's too, so the check is against id's shotgun at the same spot (it was a
   flat 50 % at first, which the axe failed with nails and one of AD's cells).
-- Not checked: the headset; a projectile is tested against the main hand's weapon only; AD's and Quoth's other projectiles; AD's
-  foes' pellets on a weapon in your own hands. The hammer's toughness against parries and punches was not touched, nor its test run.
+- **Both hands**: a flying shot has always been tested against the second hand's weapon too (its prop's think changes the hands over for the
+  scan; an earlier version of this section said otherwise). Test 305 has a row for it: a shotgun in the right hand, the saw in the left:
+  86 to 100% of the pellets, nails and lava nails that are aimed at the saw stop on it.
+- **The player's other shots** that flew past a held weapon, by reading; `HeldProjKind` (vr_armedgrunt_shot.cpp) knows them now. Your own held
+  weapon asks `VR_AGS_ProjKind`, which is unchanged. Stopped like nails, with their own damage: lava nails, AD's plasma gun, the crossbow's bolt and the
+  plasma of AD's foes' guns, the enforcer's rifle, the laser cannon. Counted near a weapon as id's rocket is (a try at a disarm, it flies
+  on): multi grenades and rockets, proximity grenades, Rogue's plasma. Tested, on the hammer: lava nails 0% stopped before, 94 to 100%
+  now; AD's plasma gun 0%, 100%; the laser cannon on the saw in the second hand 96 to 100%. The others are by reading only.
+- AD's plasma ball is as wide as a rocket and may meet the ogre's body before a thin blade held close to it (22% stopped at the saw's tip), so
+  test 305 asks of it only that some are stopped. `scratch2` runs one weapon.
+- Still flying past: the flamethrower's stream, the flare, thrown hand grenades, and launched grenades with `vr_grenade_catch 2`. The widowmaker
+  fires id's pellets. Quoth has no guns of its own for the player here (vr_quoth.cpp: map entities).
+- Not checked: the headset; AD's foes' pellets on a weapon in your own hands.
