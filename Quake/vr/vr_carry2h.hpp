@@ -15,7 +15,7 @@
 //
 // When every hand moves as one rigid body, the solve gives back that motion exactly. The server places the object so
 // (QC's carry2h); the local client draws it so from the hands of this frame (vr_held.cpp), and draws each hand on its
-// grip (a few centimetres off the controller at most, vr_carry_two_hands_drift).
+// grip as long as it holds it, however far that is off its controller (a hand pulled off lets go: detached).
 
 #pragma once
 

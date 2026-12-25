@@ -1640,20 +1640,17 @@ bool drawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
         return true;
     }
     // Moved back with what it holds, pressed against what the other holds (meetFrame), a wall (wallFrame) or the
-    // player's body (holdFrame).
+    // player's body (holdFrame), on top of its own ease (a thing kept as the other hand let go: its slack).
+    glm::vec3 back{0.f};
     if (hs().holding[hand].drawn)
     {
-        const glm::vec3 back = hs().meet.offset[hand] + hs().meet.wall[hand] + hs().holding[hand].bodyShift;
-        if (back != glm::vec3{0.f})
-        {
-            pos += back;
-            return true;
-        }
+        back = hs().meet.offset[hand] + hs().meet.wall[hand] + hs().holding[hand].bodyShift;
+        pos += back;
     }
     const HandEase& he = hs().handEase[hand];
     const float     w  = he.since < 0.0 ? 0.f : carryEaseRemaining(cl.time - he.since, he.time);
     if (w == 0.f)
-        return false;
+        return back != glm::vec3{0.f};
     pos += he.offset * w;
     carry2h::toAngles(glm::slerp(glm::quat{1.f, 0.f, 0.f, 0.f}, he.turn, w) * carry2h::fromAngles(&angles[0], true),
                       &angles[0],
