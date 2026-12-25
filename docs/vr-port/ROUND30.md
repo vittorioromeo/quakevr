@@ -6,6 +6,30 @@ No test logs and no worker diaries. A follow-up goes into its task's section. Ne
 
 Open work: [BACKLOG.md](BACKLOG.md). Earlier rounds: [archive/](archive/README.md); search them, don't read them through.
 
+## armyaw: ogres and armed ones no longer spin on the spot, a gunner on its back fires its revolver (agent/armyaw, 2026-12-25)
+- **Drawn spin** (`r_alias.c` `R_MoveLerpStart`): each lerp began where the last was drawn, never folded back, so a body that
+  had turned two laps one way was drawn turning almost a full lap in a think. Kept within half a turn of 0; the same in the
+  server's hit model (`vr_hitmodel.cpp`).
+- **Turned too far** (`pr_cmds.c` `PF_TurnFrom`, `edict.h`, `sv_move.c`): `ChangeYaw` turns by `yaw_speed` at each call, and
+  a blocked chase calls it for each way it tries: 40 to 160 degrees a think, there and back. Now a think turns an ogre or
+  an armed humanoid once (`VR_TurnsOnce`), to the last way asked; dogs, fiends and all others as before. Left as it was: the ogre's chainsaw swing (Quake's own random
+  turn, up to 45 a think) and the yaw set as a ragdoll gets up (drawn from the ragdoll's pose).
+- **Revolver on its back** (`vr_box3d_gunbody.cpp`, `vr_raggoals.cpp`): its barrel lay through its own hips, so each shot was
+  refused. While it does, its hand is led up and outboard (`vr_raggoals_gun_clear_up`, `_side`), further the longer it stays
+  in them (`_most`; a strong lift at once swung its aim off you, `vr_agrunt_test` 248), then slowly back.
+- Measure: `vr_debug_drawn_moves <part of a model's name>` logs turns too ("drawnturn"), drawn and sent. `vr_agcam` films downed ones too.
+
+## reachyou: monsters that stood still on their way to you, and ad_tears' endless path searches (agent/reachyou, 2026-12-25)
+- An ogre that dropped onto your head hung there for good: it slides off (`VR_MonsterOffHead`, vr_unstick.cpp).
+- A monster at the rim of a crater, with you in it, walks in (`VR_NAV_UnevenStep`, vr_ai_props.cpp). One whose floor was
+  blown away falls instead of standing in the air.
+- A monster on a stair's step no longer tries to walk through the stair's side (`startPoly`, vr_nav.cpp).
+- Dogs take a drop in short steps, and no longer run off a tower's top to their death.
+- ad_tears: whether you can be reached is worked out once for a whole crowd, and a path that still fits is kept: searches
+  that run out of nodes 1551 -> 423, 1.09 -> 0.39 ms a frame (PC, at the start, all awake). NAVMESH.md 27.
+- The baked mesh is unchanged. `vr_nav_sharestats` and the `navstuck|` lines say more.
+- `vr_arena_test 36` passes at 3 seeds; `vr_arena_test 41` at 2 of 3: what is left (dogs in a crater beside you, an ogre
+  that falls off a tower) is at the end of NAVMESH.md 27.
 ## bayostab: three failing tests looked into, the game was right (agent/bayostab, 2026-12-25)
 
 Nothing changes for the player: only tests were mended.
@@ -47,16 +71,16 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
   is looked at again ten times a second. Not covered: a rotated door, and the mix thread's stand-in guess, which knows the world alone.
 - Tests: `vr_snd_test walls` (new: 6 kinds of senders against 8 units off, thin walls, the time), `kick_sound_test.py --only fist|gun`.
 ## vrlayers: a VR start that an add-on's OpenXR layer stops is tried again without the layers (agent/vrlayers, 2026-12-25)
-- **For the player**: when a runtime was loaded and VR then fails (`xrGetSystem`, the session, the swapchains, a crash caught in
-  one) with implicit API layers on, the game starts the same runtime once more with them off, for that start only. If it works:
+- **For the player**: when a runtime was loaded and VR then fails (the instance, `xrGetSystem`, the session, the swapchains, a crash
+  caught in one) with implicit API layers on, the game starts the same runtime once more with them off, for that start only. If it works:
   "VR started without the add-on layers ...: one of them stopped it", in the console, `qvr_openxr.txt` and as a message in the game
   (on the wrist gadget by default, like every message). If not, the first try's reason is the one shown.
 - **Why**: a beta 15 player's VDXR gave -6 (XR_ERROR_INITIALIZATION_FAILED) at `xrCreateSession`, not as administrator. A layer is
   suspected, not confirmed: their log of a start with this build will show whether it is.
-- **Not tried again**: no headset found, no GL context of the game's own, `xrCreateInstance` failing, no layer that can be turned off.
-  Once for each runtime: with Auto, the next runtime starts with its layers on again.
+- **Not tried again**: no headset found, no GL context of the game's own, no layer that can be turned off, no runtime there
+  (`xrCreateInstance` gives XR_ERROR_RUNTIME_UNAVAILABLE and the runtime hadn't listed its extensions either). Once for each runtime: with Auto, the next runtime starts with its layers on again.
 - **Limits**: a layer whose manifest has no `disable_environment` stays on; the log names it. Windows only (the layers are read from
-  its registry). `xrCreateInstance`'s own second try drops only the debug messenger and the validation layer, never implicit layers.
+  its registry).
 - `vr_xr_api_layers 0` and the known-bad skip did nothing with an `XR_RUNTIME_JSON` set outside the game: they do now.
 - `vr_backend_openxr.cpp` (start), `vr_xr_runtime.cpp` (use, layersOn); the test: `xr_runtime_test.sh` part 12.
 

@@ -27,6 +27,7 @@
 #include "vr_grip_geometry.hpp"
 #include "cvars/vr_cvars_knockdown.hpp"
 #include "tunables/vr_tunables_knockdown.hpp"
+#include "tunables/vr_tunables_raggoals.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strncmp.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -1422,11 +1423,13 @@ edict_t* ragdollHolder(int num)
 void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec3& muzzle, bool onTarget)
 {
     RagdollBodies* r = ragdollOf(num);
-    if (!r || !r->rig || !r->active.on || !r->active.aim.on || r->active.aim.buried >= ragactive::barrelStuckSeconds ||
-        r->manhandled || glm::length(grip - muzzle) < 1.f)
+    if (!r || !r->rig || !r->active.on || !r->active.aim.on || r->manhandled || glm::length(grip - muzzle) < 1.f)
         return;
-    const auto at    = world->toM(muzzle);
-    const auto delta = world->toM(grip - muzzle);
+    ragactive::Aim& aim   = r->active.aim;
+    const float     h     = za::clamp(dt, 0.f, 0.1f);
+    const bool      jam   = aim.buried >= ragactive::barrelStuckSeconds; // (kept: its lower body met from then on)
+    const auto      at    = world->toM(muzzle);
+    const auto      delta = world->toM(grip - muzzle);
     for (int b = 0; b < r->count; ++b)
     {
         if (!weaponMeetsPart(*r, b) || ragdoll::boneRegion(r->rig->bones[b]) == VR_REGION_ARM)
@@ -1441,14 +1444,18 @@ void ragdollCheckBarrel(int num, float dt, const glm::vec3& grip, const glm::vec
             {
                 // Let the stock turn past the body during acquisition. Once
                 // aimed, sustained clipping already costs a shot.
-                r->active.aim.buried += za::clamp(dt, 0.f, 0.1f);
-                if (onTarget && r->active.aim.buried >= 1.f)
-                    r->active.aim.buried = ragactive::barrelStuckSeconds;
+                aim.buried += jam ? 0.f : h;
+                if (!jam && onTarget && aim.buried >= 1.f)
+                    aim.buried = ragactive::barrelStuckSeconds;
+                if (aim.buried > 0.3f)
+                    aim.lift = za::min(za::max(1.f, vr_raggoals_gun_clear_most.value), // (its first step soon, more slowly)
+                                       aim.lift + h * (aim.lift < 1.f ? 3.f : 1.f));
                 return;
             }
         }
     }
-    r->active.aim.buried = 0.f;
+    aim.buried = jam ? aim.buried : 0.f;
+    aim.lift = za::max(0.f, aim.lift - h * 0.4f * za::max(1.f, aim.lift)); // (slowly: back down at once it lay in its hips again)
 }
 
 // Game traces deliberately skip the shooter. Check the drawn barrel and outgoing ray against
