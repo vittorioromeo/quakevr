@@ -16,9 +16,12 @@ perhaps by turning its body a little? How others do it, and what we took. No cod
 | [Weapon blocking in first-person kits](https://vinipistudios.gitbook.io/procedural-first-person-toolkit/procedural/blocking-motion-component) | A trace ahead of the gun; blocked, the gun is raised or pulled in | commercial | For walls while standing; it can't fire then |
 
 ## What we built (`Quake/vr/vr_ragclear.cpp`)
-- **Solid**: lying and aiming, the gun meets its own hips, legs, belly, head and other arm. Alone this stopped most of the
-  overlap but the gun jammed against the thigh, pointing elsewhere.
-- **Planned**: each frame some arm poses (way, reach, elbow) are posed as the joints allow, the wrist turned at you, and the gun
-  (rows of balls), the shot's first way and the arm itself measured against the body where it is now. The best is kept until a
-  clearly better one comes; the arm is led there by a critically damped spring.
-- **The body helps**: with no good pose for half a second (mostly: it lies on its gun arm) it rolls onto its back, gun shoulder up.
+- **Solid**: lying and aiming, the gun meets every part of its holder's body but the arm that holds it. Alone it jammed on the thigh.
+- **Planned**: each frame some arm poses (way, reach, elbow) are posed as the joints allow, the wrist turned at you; the gun (rows of
+  balls), the shot's first way and the arm are measured against the body as it lies. The best is kept until a clearly better one
+  comes; a critically damped spring leads the arm there, round its own body when the gun catches on it.
+- **The body helps**: with no good pose for 0.1 s, the whole body swivels on the floor and rolls to where one is (planned too).
+- **Measured** (`vr_agrunt_test 284`, 9 guns, 4 ways to fall, 3 seeds): over 1 cm in its body in 0.3% of the frames once it aims, 3.2 cm at
+  most (its chest, counted apart, 4.1); before 70% and 11 (13). On target 78% of the time (69%). About 0.2 ms a frame for each.
+- **Left**: guns over 48 units (the grunt's rifle, launchers, AD's plasma gun and defender) reach past the elbow into the chest from many
+  places: there they stay clear but aim or fire less than when they went through the body.

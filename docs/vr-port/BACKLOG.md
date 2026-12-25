@@ -26,6 +26,9 @@ change a test's limits before the cause is known.
   left the hand after a shaft hit (1 run of 10).
 - **Leaning**: Copper, Rogue's eel and lavaman, and AD's own checkattack don't aim at a leaning player. Start:
   `VR_Lean_Clear` as fight.cpp calls it (ROUND26 "leanaim").
+- **Long guns lying down**: the grunt's rifle, launchers, AD's plasma gun and defender, Quoth's defender aim from 3 or 4 of 5 places (were 5,
+  through their own bodies): `vr_agrunt_test` 248, 264, 284. Next: hold them by both hands, or the stock over the shoulder
+  (GUN_CLEARANCE.md). Medium.
 - **A staggering grunt's off hand** ends over 6 units from its gun's grip in 2 of 12 (ROUND28 "gunfriction").
 - **Ragdoll climb** at seed 8: the pull works 4 times of 6 (archive/ROUND25.md "Ragdoll climb leftovers").
 - **Finite water**: a spill under a lip is unproven (`lipcheck` needs a breach whose tunnel dips). Online, a Toolgun brush

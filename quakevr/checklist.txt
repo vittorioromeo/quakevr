@@ -178,7 +178,7 @@ Flat-screen or VR: Move the rows of Advanced Settings > Combat > Worn Backpacks 
 Flat-screen: Open Advanced Settings > Combat > Armed Humanoid Replacements > Loadout Rules (Flat Screen). On the Ogre tab, change a rule: its sentence and the odds per skill follow. Save keeps it, Revert and Defaults bring the old ones back. {tags:flatscreen,enemies} {test:ogre_loadouts}
 Flat-screen or VR: Shove the grunt, step after it and shove it again while it staggers: it is thrown clearly farther back than by one shove, its feet still running under it, before it falls. {tags:flatscreen,vr,enemies,physics} {test:shove_again}
 Flat-screen or VR: Run in circles round the crowd as it comes at you: ogres and knights stuck behind others turn smoothly, none spins or flicks from side to side. {tags:flatscreen,vr,enemies} {test:fight48}
-Flat-screen or VR: Shove the grunt with the revolver onto its back and stand at its feet: within a few seconds it lifts the gun clear of its hips and fires at you, without the arm jerking. {tags:flatscreen,vr,enemies,weapons} {test:agrunt_ragfire}
+Flat-screen or VR: Shove the grunt with the revolver onto its back and stand at its feet: it turns its body and brings the gun round beside its hip, never through its thigh or belly, and fires at you within two seconds. {tags:flatscreen,vr,enemies,weapons} {test:agrunt_ragfire}
 
 [10. Things in your hand, sounds and liquids]
 
