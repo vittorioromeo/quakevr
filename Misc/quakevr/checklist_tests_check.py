@@ -1,21 +1,17 @@
 #!/usr/bin/env python3
-"""checklist_tests_check.py [tree] -- offline check of the Checklist's Test buttons (no game run; the run-time check is
-Misc/quakevr/scenario_check.sh: vr_scenario validate and runall).
-For every "{test:<id>}" tag in quakevr/checklist.txt: quakevr/scenarios/<id>.txt exists and parses as vr_scenario.cpp
-reads it (each line a known directive with its arguments, exactly one `map`, a `give` into main or off, a `spawn`'s
-quoted name and offsets, a `start`'s numbers), and its map is one of ours (quakevr/maps/<map>.bsp) or an id, mission
-pack or Arcane Dimensions map; an `mp coop|dm` line before any `bot passive|active <fwd> <left> ["<weapon>" [main|off]]`
-(one mode a scene). Every item line must have a tag (an untagged one fails: at least a minimal scene, the map, the spawn
-and what is given); lists the scene files no line uses (bench_* are the benchmarks').
-Also the format: no "(agent/", "Test:" / "Test scene:" outside the tag, no scratch/ qvr-agents paths or .sh names, no
-"[ ]" / "- [ ]" prefix, and the section headers in order ([New...] (a ship's unsorted lines), [Failed...], [Start here...]
-(his latest voice notes' lines, VR and flat each under its "# Session:" line) and [0. ...] optional, then 1, 2, 3 with no
-gap or duplicate). Sessions (cltidy3): every numbered section under a "# Session:
-Flat-screen" or "# Session: VR" line; the Flat-screen session's lines start "Flat-screen:" or "Flat-screen or VR:", the VR
-session's never "Flat-screen:". Tags (archive/ROUND26.md, "cltags"): the file's "# Tags: a b c" line names
-them; every item line has a "{tags:a,b}" just before its {test:} with at least one of them and none other.
-`checklist_tests_check.py --lines <file>` vets only the item lines of a cl_lines file (for cl_insert.py).
-Prints "checklist_tests_check: N passed, M failed" and exits 1 on a failure."""
+"""checklist_tests_check.py [tree] -- the checklist's rules (no game run; the scenes at run time: Misc/quakevr/scenario_check.sh).
+
+An item line of quakevr/checklist.txt:
+  - stands in a numbered section under a "# Session: Flat-screen" or "# Session: VR" line, as its prefix fits
+  - has at most 45 words, and nothing that can't be tried inside the game (Setup, shortcuts, files...: the kit's questions page)
+  - names menu pages by their full path, as Misc/quakevr/menu_paths.txt has them
+  - ends "{tags:a,b} {test:<scene>}": vr and/or flatscreen as its prefix says and at least one subject, all from the "# Tags:" line
+  - is there once; no branch names, script names, paths or checkboxes
+A scene (quakevr/scenarios/<scene>.txt) parses as vr_scenario.cpp reads it: known directives with their arguments, one `map` (ours, id's, a
+mission pack's, Arcane Dimensions' or Quoth's), `mp` before `bot`, one bot mode. Scenes that no line uses are listed.
+
+checklist_tests_check.py --lines <file>: a new line's file before it lands; its first line names a section, "[section: <name>]".
+Last line: "checklist_tests_check: N passed, M failed"; exit 1 on a failure."""
 import os
 import re
 import sys
@@ -123,6 +119,11 @@ BAD_FORMS = [
 ]
 
 
+MAX_WORDS = 45
+OUTSIDE = re.compile(r"\bSetup\b|\b[Ii]nstall(s|ed|er|ation|ing)?\b|\b[Uu]ninstall|\bshortcuts?\b|\bStart menu\b|\bdesktop icon|\.exe\b|"
+                     r"\blog file|\bfolder\b|quakevr/|\brouter's page")  # (what can't be judged inside the game)
+PREFIX_TAGS = {"VR:": {"vr"}, "Flat-screen:": {"flatscreen"}, "Flat-screen or VR:": {"vr", "flatscreen"}}
+MODE_TAGS = {"vr", "flatscreen", "quest"}
 SESSION_PREFIX = "# Session:"  # (vr_checklist.cpp reads the same line: the menu's Session row)
 TAGS_RE = re.compile(r"\s*\{tags:([^{}]*)\}$")
 
@@ -142,6 +143,34 @@ def line_tags(line):
     return [t for t in re.split(r"[\s,]+", m.group(1).strip().lower()) if t] if m else []
 
 
+MENU_STEPS = {}
+
+
+def menu_steps():
+    """menu_paths.txt's steps from a page to what is in it: {row or page name: the names it can follow}."""
+    if not MENU_STEPS:
+        with open(os.path.join(TREE, "Misc", "quakevr", "menu_paths.txt"), encoding="utf-8", errors="replace") as f:
+            for l in f:
+                path = l.rstrip("\n").split("|")[-1].split(" > ")
+                for a, b in zip(path, path[1:]):
+                    MENU_STEPS.setdefault(b, set()).add(a)
+    return MENU_STEPS
+
+
+def path_problem(body):
+    """The first "A > B" in a line that no menu has, "" when all are there. menu_paths.txt lacks the studios' menus, Multiplayer's pages
+    and the rows that only a Quest build has: those aren't checked."""
+    parts = body.split(" > ")
+    if "Studio" in body:
+        return ""
+    for a, b in zip(parts, parts[1:]):
+        if a.endswith("Multiplayer") or b.startswith("Quest "):
+            continue
+        if not any(b.startswith(name) and any(a.endswith(p) for p in pages) for name, pages in menu_steps().items()):
+            return " ".join(a.split()[-4:]) + " > " + " ".join(b.split()[:4])
+    return ""
+
+
 def line_problems(line, known=None, need_tags=False):
     """What is wrong with one checklist item line (its {test:<id>} tag cut off first: the one place a test id goes; then
     its {tags:a,b}, just before it). `known`: the tags allowed (each one checked); need_tags: at least one."""
@@ -158,6 +187,21 @@ def line_problems(line, known=None, need_tags=False):
         out.append("a {tags:...} that is not just before the {test:...} tag")
     if need_tags and not tags:
         out.append("no {tags:...} (every line has at least one tag from the file's \"# Tags:\" line)")
+    words_in = len(body.split())
+    if words_in > MAX_WORDS:
+        out.append(f"{words_in} words (at most {MAX_WORDS})")
+    m = OUTSIDE.search(body)
+    if m:
+        out.append(f"\"{m.group(0)}\": not something to judge inside the game (it goes on the kit's questions page)")
+    if " > " in body and path_problem(body):
+        out.append(f"no such menu path: \"{path_problem(body)}\" (Misc/quakevr/menu_paths.txt)")
+    prefix = next((p for p in PREFIX_TAGS if body.startswith(p)), None)
+    if prefix is None:
+        out.append("no prefix (VR:, Flat-screen: or Flat-screen or VR:)")
+    elif tags and {t for t in tags if t in ("vr", "flatscreen")} != PREFIX_TAGS[prefix]:
+        out.append(f"the tags for \"{prefix}\" are {','.join(sorted(PREFIX_TAGS[prefix]))} and a subject")
+    if tags and not set(tags) - MODE_TAGS:
+        out.append("no subject tag (weapons, enemies, menus...)")
     if known is not None:
         bad = [t for t in tags if t not in known]
         if bad:
@@ -165,30 +209,40 @@ def line_problems(line, known=None, need_tags=False):
     return out
 
 
+def section_names(path):
+    """The checklist's section names, without their numbers, lower case."""
+    return [re.sub(r"^\d+\. ", "", l.strip()[1:-1]).lower() for l in open(path, encoding="utf-8-sig") if re.match(r"^\[.*\]\s*$", l)]
+
+
 def check_sections(headers):
-    """Optional unnumbered "[New..." (the lines ships add, not yet sorted), "[Failed..." and "[Start here..." first, an
-    optional "[0. ..." next, then "[1. ...", "[2. ..." with no gap, duplicate or reorder."""
+    """"[1. ...", "[2. ..." with no gap, duplicate or reorder, and nothing unsorted."""
     nums = []
     for h in headers:
         m = re.match(r"^\[(\d+)\.\s", h)
+        check(bool(m), f"section '{h}': not numbered (every line belongs to a numbered section)")
         if m:
             nums.append(int(m.group(1)))
-        else:
-            check(h.startswith(("[New", "[Failed", "[Start here")) and not nums,
-                  f"section '{h}': not numbered (only a leading [New...], [Failed...] or [Start here...] may be)")
-    first = 0 if nums and nums[0] == 0 else 1
-    check(nums == list(range(first, first + len(nums))), f"sections out of order, duplicated or with a gap: {nums}")
+    check(nums == list(range(1, 1 + len(nums))), f"sections out of order, duplicated or with a gap: {nums}")
 
 
 def lines_file_main(path):
-    """--lines <file>: vet the item lines a ship is about to insert; headers and comments are skipped."""
+    """--lines <file>: vet the item lines that are about to be inserted, and the section they name."""
     bad = 0
-    known = tag_list(os.path.join(GAME, "checklist.txt")) or None  # (tags optional here: the ship adds them by prefix)
+    checklist = os.path.join(GAME, "checklist.txt")
+    known, sections, named = tag_list(checklist) or None, section_names(checklist), None
     for raw in open(path, encoding="utf-8-sig"):
         line = raw.strip()
-        if not line or line.startswith("#") or (line[0] == "[" and line[-1] == "]"):
+        if not line or line.startswith("#"):
             continue
-        for p in line_problems(line, known):
+        if line[0] == "[" and line[-1] == "]":
+            named = re.sub(r"^section:\s*", "", line[1:-1], flags=re.I).lower()
+            continue
+        if named is None or not any(s.startswith(named) for s in sections):
+            bad += 1
+            print("BAD LINE (%s; the sections: %s): %s" % ("no [section: <name>] above it" if named is None else f"no section '{named}'",
+                                                           " | ".join(sections), line[:60]))
+            named = sections[0]
+        for p in line_problems(line, known, need_tags=True):
             bad += 1
             print(f"BAD LINE ({p}): {line[:90]}")
     print(f"checklist_tests_check --lines: {bad} problems")
@@ -205,11 +259,7 @@ def main():
     check(bool(known), "the checklist names its tags (a \"# Tags: a b c\" line)")
     per_tag = {t: 0 for t in known}
     session = ""  # the "# Session: <name>" line above (cltidy3): the flat session's lines are flat or either-mode ones
-    # (a39bisect: the lines' section is the last [header] above, not the last "# Session:" line: a ship's lines in
-    # [New...] or [Failed...] are any mode's until the next tidy sorts them, even when a "# Session:" line comes
-    # between the header and them, as cl_ship_insert.py left it on 2026-12-06: the session applies from its first
-    # numbered section on.)
-    unsorted = False
+    seen = set()
     for raw in open(os.path.join(GAME, "checklist.txt"), encoding="utf-8-sig"):
         line = raw.strip()
         if line.startswith(SESSION_PREFIX):
@@ -217,18 +267,19 @@ def main():
             check(session in ("flat-screen", "vr"), f"session '{session}': Flat-screen or VR")
         if line and line[0] == "[" and line[-1] == "]":
             headers.append(line)
-            unsorted = line.startswith("[New") or line.startswith("[Failed")
-            check(session or line.startswith("[New") or line.startswith("[Failed"),
-                  f"section '{line}': not under a \"# Session:\" line")
+            check(bool(session), f"section '{line}': not under a \"# Session:\" line")
         if not line or line.startswith("#") or line.startswith("//") or (line[0] == "[" and line[-1] == "]"):
             continue
         check(bool(headers), f"item line before any [section] header (no category): {line[:80]}")
         check(normalize_line(line) == line, f"markup not in the canonical place (cl_normalize.py would move it): {line[:80]}")
         flat = line.startswith("Flat-screen:") or line.startswith("Flat-screen or VR:")
-        check(unsorted or session != "flat-screen" or flat, f"Flat-screen session: not a Flat-screen line: {line[:80]}")
-        check(unsorted or session != "vr" or not line.startswith("Flat-screen:"), f"VR session: a Flat-screen line: {line[:80]}")
+        check(session != "flat-screen" or flat, f"Flat-screen session: not a Flat-screen line: {line[:80]}")
+        check(session != "vr" or not line.startswith("Flat-screen:"), f"VR session: a Flat-screen line: {line[:80]}")
         for p in line_problems(line, known, need_tags=True):
             check(False, f"{p}: {line[:80]}")
+        text = TAGS_RE.sub("", re.sub(r"\s*\{test:[^{}]*\}$", "", line)).lower()
+        check(text not in seen, f"twice in the list: {line[:80]}")
+        seen.add(text)
         for t in line_tags(line):
             per_tag[t] = per_tag.get(t, 0) + 1
         m = re.search(r"\{test:([^{}]*)\}$", line)
