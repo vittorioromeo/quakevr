@@ -674,8 +674,39 @@ extern "C" int VR_ChildProcesses(void)
     return !android.on;
 }
 
+#ifdef QVR_PROFILE_GENERATE
+extern "C" int  __llvm_profile_write_file(void);
+extern "C" void __llvm_profile_set_filename(const char* name);
+extern "C" void __llvm_profile_reset_counters(void);
+
+// vr_android_profile start|write <name>: (a counting build, QVR_ANDROID_PROFILE=generate) the counts begun again; the
+// counts so far written to the base folder's export/<name>.profraw (docs/vr-port/ANDROID_RELEASE.md, "The profile").
+void profile_f()
+{
+    if (Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "start"))
+    {
+        __llvm_profile_reset_counters();
+        Con_Printf("vr_android_profile: counting\n");
+        return;
+    }
+    if (Cmd_Argc() < 3 || q_strcasecmp(Cmd_Argv(1), "write"))
+    {
+        Con_Printf("vr_android_profile start | write <name>\n");
+        return;
+    }
+    char path[maxPath];
+    q_snprintf(path, sizeof(path), "%s/export/%s.profraw", android.base, Cmd_Argv(2));
+    __llvm_profile_set_filename(path); // (it keeps a copy)
+    const int failed = __llvm_profile_write_file();
+    Con_Printf("vr_android_profile: %s %s\n", path, failed ? "FAILED" : "written");
+}
+#endif
+
 extern "C" void VR_AndroidInit(void)
 {
+#ifdef QVR_PROFILE_GENERATE
+    Cmd_AddCommand("vr_android_profile", profile_f);
+#endif
     Cmd_AddCommand("vr_android_test", androidTest_f);
     Cmd_AddCommand("vr_android_export", export_f);
     Cmd_AddCommand("vr_android_share", share_f);

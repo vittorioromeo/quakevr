@@ -46,6 +46,30 @@ another key cannot replace it without an uninstall, which deletes the game's fil
 
 Never publish that one (`check_apk.sh ... release` fails it: a debug signer).
 
+## The profile
+
+The release library is compiled with a profile: `Android/quakevr.profdata`, how often each part of the code ran on a Quest 3
+in the hub, in an e1m1 fight and in three of Arcane Dimensions' largest fights. The compiler (clang's `-fprofile-use`) lays
+the code that runs most together and inlines it, and keeps the rest out of its way. It is allowed nothing else: no fast maths, no
+contraction, no instruction the Quest 2 lacks, the stack protector still on. The file is an input like any source:
+the build itself runs and measures nothing. Android only; the PC's builds do not read it.
+
+- **Its age**: a function changed since the profile was made is compiled as if there were none, one clang does not find in
+  it likewise. Clang warns ("hash mismatch"); the build goes on. No file: a CMake warning, a build without.
+  So it need not follow every change: make it again after large work on the parts that run each frame, or before a release.
+- **Making it again** (about 10 minutes, a Quest with the game's data and the AD maps, not worn):
+
+        QVR_ANDROID_PROFILE=generate QVR_ANDROID_TESTS=1 Android/release_apk.sh build build-android-release/counting
+        python Android/make_profile.py build-android-release/counting/apk/QuakeVR.apk
+
+  The first builds an APK that counts (slow, never published), the second installs it over the game, plays the scenes, takes
+  the counts and writes `Android/quakevr.profdata`; commit it, then put the release back on the headset. By hand:
+  `vr_android_profile start` and `vr_android_profile write <name>` in the counting APK.
+- **"invalid profile created"** from `llvm-profdata` as the counts are merged: the NDK's own check, its cause not found (some launches'
+  counts set it off, others' not, from the same APK). Those counts were compared with a launch's it accepts: the same functions, the same
+  hashes, counts of the same size; the merged file reads whole and clang takes it without a word.
+- **`QVR_ANDROID_PROFILE`** in the environment of the build: `off` (without: a comparison), a file (another profile), `generate`.
+
 ## The release key: one-time setup (Vittorio; done)
 
 Nobody but you creates or types its password; no script stores it, the repository never holds the key or the password.

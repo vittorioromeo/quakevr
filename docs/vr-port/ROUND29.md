@@ -1443,3 +1443,34 @@ for grab the same. `vr_grip_contacts` prints each arm's gap too.
 
 **Left**: when the other hand is pulled off a large crate, the hand that keeps it is drawn 4 to 8 cm off it until it moves (its slack,
 "gripmodel"'s design; the same before). The slid hand's thumb is not fitted by itself.
+## questperf2: the Quest library compiled with a profile (branch agent/questperf2, 2026-12-25)
+
+The Quest's release library is compiled with `Android/quakevr.profdata`, a count of what ran on a Quest 3 in the hub, e1m1 and three of
+AD's largest fights (clang's `-fprofile-use`). Nothing else in the build changes: no CPU target, the stack protector on, floating point as
+it was. How it works, how to make the file again (`Android/make_profile.py`, about 10 minutes with the headset), what a missing or old one
+does (a warning): ANDROID_RELEASE.md, "The profile". `QVR_ANDROID_PROFILE=off` builds without. The PC's builds are not touched.
+
+Main thread, ms a frame, without -> with, Quest 3, 72 Hz, not worn, the player's preset; medians of 3 launches each in the maps of the
+profile, of 2 each (the final sources) in three maps it never saw; "fight": every monster awake.
+
+| | calm | fight |
+|---|---|---|
+| ad_magna | 13.6 -> 11.1 | 21.8 -> 15.8 |
+| ad_sepulcher | 11.3 -> 9.6 | 20.0 -> 15.3 |
+| ad_tears | 12.2 -> 9.9 | 68.5 -> 56.7 |
+| e1m1 | 7.8 -> 7.2 | 8.3 -> 7.7 |
+| the hub (start, bridge) | 8.3 -> 7.8, 8.8 -> 7.9 | |
+| hip2m5 (not in the profile) | 9.5 -> 8.2 | 11.2 -> 9.0 |
+| e2m6 (not in the profile) | 8.5 -> 7.9 | 9.8 -> 8.5 |
+| ad_swampy (not in the profile) | 14.2 -> 11.1 | 48.2 -> 33.7 |
+
+The same results: `vr_snd_test golden`'s five mixes are bit-identical between the two builds on the headset, `vr_simd_test` 62976/0 in both. (No
+such check exists for a whole fight there: it runs in real time. `vr_nav_hash` differs between two launches of one build.) `vr_snd_test` fails 2 of
+42 on the Quest in both builds (the ITD's side, the full band's brightness ahead): open.
+
+Tried and left out: `-mtune=cortex-a78c` alone (-5% to +3%, no direction); the listed movers' boxes kept side by side for `findradiusmoving` (PC,
+ad_tears: 5.4 -> 1.2 ms a tick; nothing beyond the spread on the Quest); Detour's search ended once out of nodes (the same paths, no faster).
+
+**What holds AD's largest fights on the Quest** (the table: `qvr-kit/perf_1225/quest.md`): the main thread. In ad_tears a server tick costs 12-15 ms for
+13.9 ms of game, so each frame runs the most ticks allowed (3) and the game runs slow. Of the monsters' path searches there (2.4 ms a tick) most
+are whole searches that run to Detour's limit of 4,096 nodes without reaching the foe (PC: 465 of 630).
