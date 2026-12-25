@@ -913,3 +913,64 @@ Release build without LTO, on a machine with other work running, typical runs. I
 **The skill's name** (`Host_SkillName`): Easy, Normal, Hard, Nightmare on the TAB menu's level bar, the scoreboard, the window's
 title and a dedicated server's status line; any other value keeps its number. The scoreboard shows the server's skill
 (`VR_GameSkill`), and the number where the kills and secrets leave no room for the name.
+## agbrain: armed humanoids give a chase up, the unarmed ogre's two guns, AD's pellets on a held weapon (branch agent/agbrain, 2026-12-25)
+
+- **The chase** (`launcher_close`): a charge out of patience always lasted `vr_agrunt_patience_rush` (3 s), and nothing in it looked at the
+  distance; a new one often followed before a shot. It now ends (`VR_AG_GiveUpFrom`) once you are in sight, out of its gun's own blast
+  and `vr_agrunt_patience_giveup` (32 units) further off than the nearest it has come in that charge; with a blade in the other hand,
+  where it draws the gun again (`VR_AGR_GunFrom`, one formula for both now). For 2 s its shot waits for no chance. The first version
+  counted from where the charge *began*: one that began 300 units off, its shot blocked, was then not given up at 230.
+- `vr_agrunt_test 304` (grunt, knight, ogre; launchers, a gun and a blade): you hold 118 units until it charges, run back to 320; the time from
+  the gun's safe distance to its first shot; then ten seconds to and fro over that distance. A nailgun fires from 118 units, so after 2 s
+  the test sets its patience to its end. An ogre with a saw and a gun charges with the saw drawn, not out of patience: not changed here.
+
+| s to the first shot (6 rounds each) | grunt, before | grunt, now | knight, before | knight, now | ogre, before | ogre, now |
+|---|---|---|---|---|---|---|
+| rocket launcher | none in 6 s | 0.39 | none in 6 s | 0.39 | 2.64 | 0.42 |
+| grenade launcher | none in 6 s | 0.44 | none in 6 s | 0.40 | 2.80 | 0.42 |
+| rocket launcher and blade | none in 6 s | 0.39 | none in 6 s | 0.39 | 0.92 | 0 of 6 charged |
+| nailgun and blade | 2.91 | 2.36, 2 of 6 none in 6 s | 2.87 | 0.78 | 1.21 | none in 6 s |
+
+  "Before" is the same exe with `vr_agrunt_patience_giveup 1000` (never given up); next's own exe was measured only with the test's
+  first version, which read a counter that starts anew with each burst. To and fro at the edge: at most 1 change of mind in 10 s.
+- **The gun-and-blade rows** (they swung from run to run at first; the table is that first state) had two causes. The test: the rows' rockets
+  carved the room, and the test's player, backing off, caught on what they left, 37 units from the ogre, which rightly sawed at
+  him for 6 s. `vr_geomod` is 0 while it runs: no round without a shot since. The game: a guard raised for you up close
+  (`VR_AGG_HoldFire`) held the ogre's fire up to 1.5 s after you had gone, its gun in hand and ready. Giving up the charge drops it now.
+  With a blade the time counts from where it changes to the gun (`VR_AGR_GunFrom`), nearer it rightly fights with the blade; the
+  1.2 s allowed did not change. Ogre with a nailgun and a saw at seeds 1 to 4, craters off: 1.18 / 1.25 / 1.07 / 1.02 s before, 0.66 / 0.42 /
+  0.56 / 0.60 s now (0.1 s or so of that is the later start). Test 304 passes at seeds 1 to 4.
+- **The unarmed ogre** (`ogre_armed_fists`): the rocket launcher takes both hands (`hands "2"` in weapons.txt), so `VR_AG_PairsFor` refused it beside
+  the shotgun: it threw the empty shotgun away first. The scene has a shotgun and a grenade launcher now; both seen in its hands at
+  once. In a fight it fetches a second weapon only within `vr_agrunt_second_combat_range` (64 units): not changed.
+- **Shots through the hammer and the mace** (`ogre_special`): not the hulls, and every weapon, the chainsaw as well. In AD's campaign the
+  shotguns fire flying pellets (`ad_Touch_Bullet`), which nothing asked about held weapons. `VR_AD_PelletOnWeapon` asks where the pellet
+  strikes, over its whole way, with id's hitscan code (`VR_AGS_Shot`): it is too fast to be met frame by frame. A nail once counted near a weapon
+  was no longer stopped by it a frame later (`VR_AGS_Projectiles`): it is.
+- `vr_agrunt_test 305` (`vr_campaign_native ad`), 16 tries a cell; stopped / tries that disarmed, in %, head and haft; the cleaver ogre holds the axe:
+
+| weapon | id's shotgun, now | nails, before | nails, now | AD's shotgun, before | AD's shotgun, now | AD's super shotgun, before | AD's super shotgun, now |
+|---|---|---|---|---|---|---|---|
+| hammer, head | 88 / 19 | 64 / 44 | 98 / 38 | 0 / 0 | 98 / 62 | 0 / 0 | 89 / 69 |
+| hammer, haft | 100 / 56 | 41 / 25 | 98 / 38 | 0 / 0 | 65 / 56 | 0 / 0 | 98 / 69 |
+| mace, head | 100 / 50 | 75 / 50 | 100 / 50 | 0 / 0 | 98 / 62 | 0 / 0 | 87 / 81 |
+| mace, haft | 100 / 62 | 77 / 50 | 100 / 12 | 0 / 0 | 97 / 50 | 0 / 0 | 88 / 44 |
+| axe, head | 65 / 62 | 28 / 69 | 35 / 31 | 0 / 0 | 52 / 44 | 0 / 0 | 44 / 62 |
+| axe, haft | 53 / 44 | 30 / 31 | 46 / 38 | 0 / 0 | 53 / 38 | 0 / 0 | 63 / 31 |
+
+  The nails' "before" was shared out over 4 nails a try though up to 14 a try were fired: compare its order, not its size. The axe's
+  thin blade lets about half of any gun's shots by, id's too, so the check is against id's shotgun at the same spot (it was a
+  flat 50 % at first, which the axe failed with nails and one of AD's cells).
+- **Both hands**: a flying shot has always been tested against the second hand's weapon too (its prop's think changes the hands over for the
+  scan; an earlier version of this section said otherwise). Test 305 has a row for it: a shotgun in the right hand, the saw in the left:
+  86 to 100% of the pellets, nails and lava nails that are aimed at the saw stop on it.
+- **The player's other shots** that flew past a held weapon, by reading; `HeldProjKind` (vr_armedgrunt_shot.cpp) knows them now. Your own held
+  weapon asks `VR_AGS_ProjKind`, which is unchanged. Stopped like nails, with their own damage: lava nails, AD's plasma gun, the crossbow's bolt and the
+  plasma of AD's foes' guns, the enforcer's rifle, the laser cannon. Counted near a weapon as id's rocket is (a try at a disarm, it flies
+  on): multi grenades and rockets, proximity grenades, Rogue's plasma. Tested, on the hammer: lava nails 0% stopped before, 94 to 100%
+  now; AD's plasma gun 0%, 100%; the laser cannon on the saw in the second hand 96 to 100%. The others are by reading only.
+- AD's plasma ball is as wide as a rocket and may meet the ogre's body before a thin blade held close to it (22% stopped at the saw's tip), so
+  test 305 asks of it only that some are stopped, and nothing of it at the axe's thin blade (0 to 6%: the ball bursts on the ogre). `scratch2` runs one weapon.
+- Still flying past: the flamethrower's stream, the flare, thrown hand grenades, and launched grenades with `vr_grenade_catch 2`. The widowmaker
+  fires id's pellets. Quoth has no guns of its own for the player here (vr_quoth.cpp: map entities).
+- Not checked: the headset; AD's foes' pellets on a weapon in your own hands.

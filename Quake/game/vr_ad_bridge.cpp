@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "projectile_speeds.h"
 #include "decls/vr_ad.h"
+#include "decls/vr_armedgrunt.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_client.h"
@@ -4224,6 +4225,53 @@ void VR_AD_PelletLaunch (Ent pellet)
 	// pellet.vr_ad_launchfrom = pellet.origin;
 	pellet.set (&qfields::vr_ad_launchfrom, E (pellet)->origin);
 	// };
+}
+
+// AD's flying pellet `pellet`, touching `hit`, against the weapons held in armed ones' hands (agbrain, his words 2026-12-25: "my
+// bullets go right through"): as id's hitscan ones are (VR_AGS_Shot: stopped with a spark, counted towards a disarm), over its
+// whole way. Asked where it ends, not as it flies: at 116 units a frame it passes a weapon and its holder between two looks.
+// Its tracer is stopped as well, uncounted. True: stopped.
+bool VR_AD_PelletOnWeapon (Ent pellet, Ent hit)
+{
+	QCPP_VM ();
+	const glm::vec3 at = E (pellet)->origin, dir = E (pellet)->vr_ad_impactdir;
+	glm::vec3 from = E (pellet)->vr_ad_launchfrom;
+	const float flown = qdot (at - from, dir);
+	if (flown < 0.0f || qbi::vlen (at - (from + dir * flown)) > 4.0f)
+	{
+		from = at - dir * 64.0f; // (turned on its way: through a gate)
+	}
+	const Ent te = G->trace_ent;
+	const glm::vec3 tp = G->trace_endpos, tn = G->trace_plane_normal;
+	const float tf = G->trace_fraction;
+	glm::vec3 to = at;
+	if (E (hit)->vr_ag != 0.0f)
+	{
+		// (it touches the holder's box: the weapon may lie within it, before the body)
+		constexpr float within = 48.0f;
+		qc::VR_TouchTrace (pellet, at - dir * qbi::min_ (32.0f, qbi::max_ (flown, 0.0f)), at + dir * within);
+		to = G->trace_ent == hit ? G->trace_endpos : at + dir * within;
+	}
+	bool stopped;
+	if (E (pellet)->ad_classtype == G->ad_CT_PROJ_TRACE || E (pellet)->ad_classtype == G->ad_CT_PROJ_TRACEPART)
+	{
+		stopped = qc::VR_AGS_Blocks (G->world, from, to, hit, -1.0f) != 0.0f;
+	}
+	else
+	{
+		constexpr float basicShare = 4.0f / 5.0f; // (FireBulletsImpl's, for the shotgun)
+		const bool basic = E (pellet)->vr_ad_shotweapon == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_; // (QVR_DECAP_SHOTGUN)
+		const float damage = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ * qc::VR_AD_PelletDamage (pellet) *
+		                     (basic ? basicShare : 1.0f);
+		G->trace_ent = hit;
+		G->trace_fraction = 0.5f; // (it ends on `hit`)
+		stopped = qc::VR_AGS_Shot (E (pellet)->owner, from, to, dir, damage, G->cVR_OffHand) != 0.0f; // (QVR_AGS_PELLET)
+	}
+	G->trace_ent = te;
+	G->trace_endpos = tp;
+	G->trace_plane_normal = tn;
+	G->trace_fraction = tf;
+	return stopped;
 }
 
 // vr_ad_bridge.qc:1623

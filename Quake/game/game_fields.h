@@ -3415,6 +3415,8 @@ struct qfields
 	glm::vec3 vr_limb_bend1; // 4446: limbsys: a cut-off limb: its first other part's turn from straight, in the space of the part that is the entity (.frame), as a rotation vector (vr_box3d_limb.cpp: kept for saves)
 	glm::vec3 vr_limb_bend2; // 4449: limbsys: ... its second's
 	glm::vec3 vr_limb_bend3; // 4452: limbsys: ... its third's
+	float vr_ag_rush_from; // 4455: agbrain: the nearest its enemy has been in its charge out of patience (VR_AG_GiveUpFrom)
+	float vr_ag_rush_quit; // 4456: ... when it gave that charge up, its enemy far enough again; 0 once it has fired
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields); each has its line in
 // game_table.cpp's qcpp_fields.)

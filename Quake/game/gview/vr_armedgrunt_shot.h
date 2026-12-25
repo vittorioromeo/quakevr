@@ -73,20 +73,41 @@ struct qgv_vr_armedgrunt_shot
 	glm::vec3 vr_ag_df_o; // 4613
 	int _4616[232];
 	float hit_kind; // 4848
-	int _4849[7409];
+	int _4849[3340];
+	game::Fn ProximityGrenadeTouch; // 8189
+	int _8190[4068];
 	float VR_HEAD_MARGIN_; // 12258
-	int _12259[100];
+	int _12259[12];
+	game::Fn HIP_LaserTouch; // 12271
+	int _12272[87];
 	game::Fn T_MissileTouch; // 12359
 	int _12360[14];
 	game::Fn GrenadeTouch; // 12374
 	int _12375[12];
 	game::Fn spike_touch; // 12387
 	game::Fn superspike_touch; // 12388
-	int _12389[2911];
+	int _12389[2837];
+	game::Fn VR_RifleLaser_Touch; // 15226
+	int _15227[73];
 	game::Fn VR_NailPistol_SpikeTouch; // 15300
-	int _15301[5765];
+	int _15301[5764];
+	game::Fn lavaspike_touch; // 21065
 	game::Fn superlavaspike_touch; // 21066
-	int _21067[15598];
+	int _21067[308];
+	game::Fn MultiGrenadeTouch; // 21375
+	int _21376[2];
+	game::Fn MultiRocketTouch; // 21378
+	int _21379[7];
+	game::Fn PlasmaTouch; // 21386
+	int _21387[2713];
+	glm::vec3 ad_map_plasmagundmg; // 24100
+	int _24103[2486];
+	game::Fn ad_Touch_PlasmaProjectile; // 26589
+	int _26590[9465];
+	game::Fn VR_ADGun_PlasmaTouch; // 36055
+	int _36056[1];
+	game::Fn VR_ADGun_BoltTouch; // 36057
+	int _36058[607];
 	glm::vec3 vr_am_anchor_at; // 36665
 	glm::vec3 vr_am_sh_r; // 36668
 	glm::vec3 vr_am_sh_l; // 36671

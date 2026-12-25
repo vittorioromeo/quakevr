@@ -124,6 +124,7 @@ void toolgun_upgrade_ssg (game::Ent);
 void toolgun_upgrade_lg (game::Ent);
 void weapon_upgrade_ghook (game::Ent);
 void VR_AD_PelletPrepare (game::Ent);
+bool VR_AD_PelletOnWeapon (game::Ent pellet, game::Ent hit);
 void VR_AD_PelletLaunch (game::Ent);
 float VR_AD_Cuts (game::Ent);
 float VR_AD_PopTopUp (game::Ent, float);
