@@ -39,13 +39,14 @@ Files: `Misc/quakevr/attach_test.sh`, `Quake/game/vr_waterzap_test.cpp`.
   "VR started without the add-on layers ...: one of them stopped it", in the console, `qvr_openxr.txt` and as a message in the game
   (on the wrist gadget by default, like every message). If not, the first try's reason is the one shown.
 - **Why**: a beta 15 player's VDXR gave -6 (XR_ERROR_INITIALIZATION_FAILED) at `xrCreateSession`, not as administrator. A layer is
-  suspected, not confirmed; the log now settles it.
+  suspected, not confirmed: their log of a start with this build will show whether it is.
 - **Not tried again**: no headset found, no GL context of the game's own, `xrCreateInstance` failing, no layer that can be turned off.
   Once for each runtime: with Auto, the next runtime starts with its layers on again.
 - **Limits**: a layer whose manifest has no `disable_environment` stays on; the log names it. Windows only (the layers are read from
   its registry). `xrCreateInstance`'s own second try drops only the debug messenger and the validation layer, never implicit layers.
 - `vr_xr_api_layers 0` and the known-bad skip did nothing with an `XR_RUNTIME_JSON` set outside the game: they do now.
 - `vr_backend_openxr.cpp` (start), `vr_xr_runtime.cpp` (use, layersOn); the test: `xr_runtime_test.sh` part 12.
+
 ## flatfix: a second shove throws a staggering enemy farther; rope to rope catches at once (agent/flatfix, 2026-12-25)
 
 - **Shoved again as it staggers**, an enemy goes 1.4 times as far as with one shove (was 1.13) before it falls. The step it was in was sized
