@@ -917,6 +917,34 @@ glm::vec3 serverTake(edict_t*         e,
             const Place     from   = h.now;
             float           best   = -1e9f;
             settle(num, player, hand, h, most, torn || shaped, h.now, &best);
+            // (flatgrab: caught, a thing's origin is at the hand's, further off the palm than a small thing reaches: a
+            // chunk of brain, a tooth, a scrap of meat was laid nowhere and floated by the fist, a grunt's arm hung from
+            // two fingertips. Its surface is brought to the palm. A big thing that lies on it somewhere stays there)
+            constexpr float poor  = 1.f; // (seat's value: hardly on the hand)
+            const bool      bring = (h.prop.own > 0 && !shaped) ||
+                                    glm::distance(h.prop.lo, h.prop.hi) < 0.15f * units::metresToUnits();
+            // (a flat player sees nothing of what is that small in the fist: held up at its thumb's side, by finger and thumb)
+            const bool pinched = flat && !torn && !shaped && progs::fieldFloatOr(e, progs::fields().vr_gib, 0.f) != 0.f &&
+                                 glm::distance(h.prop.lo, h.prop.hi) < 0.10f * units::metresToUnits() &&
+                                 settingsOf(h.prop.slot, left).mode == Mode::WhereTaken;
+            if (pinched || ((caught || flat) && !torn && best < (bring ? poor : -1e8f) &&
+                            settingsOf(h.prop.slot, left).mode == Mode::WhereTaken))
+            {
+                Place p{surfacePlace(h.prop, h.frame, from), from.rot};
+                float how = -1e9f;
+                settle(num, player, hand, h, za::max(vr_grip_seat_turn.value, 0.f), true, p, &how);
+                if (pinched)
+                {
+                    const glm::vec3 cd = glm::normalize(h.frame.channelDir);
+                    const glm::vec3 at = p.pos + p.rot * middleOf(h.prop) - h.frame.channelPoint;
+                    p.pos += cd * (0.01f * vr_flat_pinch_up.value * units::metresToUnits() - glm::dot(at, cd));
+                }
+                if (pinched || how > best)
+                {
+                    best  = how;
+                    h.now = p;
+                }
+            }
             constexpr float fair = 4.5f; // (of the 7 there is at most)
             if ((torn || shaped || h.prop.own > 0) && best < fair)
             {

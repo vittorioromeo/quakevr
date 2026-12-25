@@ -2382,6 +2382,7 @@ QVR_TUNABLE(vr_flat_carry_yaw, "10") // degrees it turns in towards the middle (
 QVR_TUNABLE(vr_flat_carry_roll, "45") // degrees it rolls its palm up (mirrored for the left hand)
 QVR_TUNABLE(vr_flat_prop_melee, "1") // a prop held in the fist strikes with the overhead swing (as a weapon); 0: the fist's punch
 QVR_TUNABLE(vr_flat_prop_v, "1") // V strikes with the hand holding a prop (the main hand's first); 0: V is always the main hand's
+QVR_TUNABLE(vr_flat_pinch_up, "4.5") // cm up the fist, towards the thumb, a flat player holds what is too small to be seen in it (a chunk of brain, a tooth)
 QVR_TUNABLE(vr_flat_bulk_least, "30") // a gib or a head at least this long (cm, its box's corner to corner) is held one way, by its shape, however it lay; a limb always
 QVR_TUNABLE(vr_flat_bulk_share, "20") // percent of the screen a thing held in one hand may cover (its outline's): one that covers more, or any of the screen's middle third, is held low and out
 QVR_TUNABLE(vr_flat_bulk_fwd, "0.5") // that hand's wanted place: in front of its shoulder, a share of the arm's reach (moved from there as far as the thing's size needs)

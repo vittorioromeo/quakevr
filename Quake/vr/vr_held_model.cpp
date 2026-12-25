@@ -215,7 +215,12 @@ bool outerPoints(const qmodel_t*        model,
         {
             most = i != 13 && (!most || glm::dot(v, way) > glm::dot(*most, way)) ? &v : most;
         }
-        if (most)
+        bool known = !most; // (a corner is the outermost several ways)
+        for (const glm::vec3& v : out)
+        {
+            known = known || v == *most;
+        }
+        if (!known)
         {
             out.pushBack(*most);
         }

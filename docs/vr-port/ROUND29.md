@@ -980,5 +980,26 @@ view; `vr_gripscan <thing> floor <seed>` lays a thing in front of you and `vr_gr
 0.5 % of the middle third both ways, at least 1 %, still in the hand after a blow, and H within 1 cm and 3 degrees of the force grab. It reads
 `vr_gripscan view <fov>`. 3 of 31 before, 31 of 31 now.
 
-**Open**: loose weapons after H were not compared. Working the place out takes 0.1 to 0.6 ms, once a hold, but 7 ms for a
-shambler's limb (a debug print in a normal build, not a timing run).
+### The third pass: small things floated by the fist
+
+`gib_brain3` hung clear above the closed fist with both keys, and in a headset after a force grab. A caught thing comes in with its
+origin on the hand's origin, and `gripfit::seat` looks for a place within 4.5 cm across the palm: a big thing reaches over the
+palm from there, a small one does not, was laid nowhere and stayed. Not only that chunk: `gib_brain2`, meat scraps and teeth
+floated 3 to 9 cm off too, depending on how they lay, and in a headset a grunt's arm hung from two fingertips, 6 cm off the palm. Now, when
+the seat finds hardly anything (`poor`), a thing under 15 cm or a torn limb is brought to the palm by its surface
+(`surfacePlace`, what a hand taking it directly does) and seated again; the better of the two stays (`serverTake`). **This one is
+the headset's too.** Things that lie well, and big things in a headset, stay as they were.
+
+On the flat screen a chunk on the palm vanished in the closed fist, though, by every measure well held. There what is under 10 cm (a
+gib, not a round) is held up at the thumb's side of the fist, by finger and thumb (`vr_flat_pinch_up`, 4.5 cm; at 6 it is out of the
+fingers again). The tests do not see that: look at the pictures (`flatholdview_test.py --shots`).
+
+`carry/grip_caught_test.py <agent>`: the 31 things and 10 small gibs (`vr_gripscan smallgib:meat|brain|tooth`), by the force grab's
+key, by H, and in the mock headset by the grip and a flick: at least two of thumb, fingers and palm within 1 cm of the drawn
+triangles. 40 of 41.
+
+**Open**: a shambler's limb force-grabbed in a headset: the thumb on it, the fingers 8 cm off (thicker than a fist closes round, by the look of it)
+(flat, held by its thinnest part, it is in the hand). In a headset big heads (an ogre's, a scrag's) have the fingers 3 to 5 cm in
+them, as before. Loose weapons after H were not compared. Working the place out takes 0.1 to 0.6 ms, once a hold, but 6 ms for a
+shambler's limb (a debug print in a normal build, not a timing run): no loop over its triangles, but some 1,500 places tried
+with part of it behind the eye.

@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "850a420373deb75b")
+#pragma detect_mismatch("qvr_tunables_table", "33f5f6b870ccd49b")
 #endif
 
 namespace qvr
@@ -86,7 +86,7 @@ inline constexpr Tunable vr_gate_transition{"vr_gate_transition", "1", tunableVa
 inline constexpr Tunable vr_gate_transition_in{"vr_gate_transition_in", "0.45", tunableValue("0.45")};
 inline constexpr Tunable vr_gate_transition_out{"vr_gate_transition_out", "0.55", tunableValue("0.55")};
 #else
-extern Tunable tunables[4009]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4010]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_gunsfx_level = tunables[40];
 inline constexpr Tunable& vr_ghost_hands_solid = tunables[66];
 inline constexpr Tunable& vr_gear_anchor_deadzone = tunables[284];
@@ -136,28 +136,28 @@ inline constexpr Tunable& vr_gruntgun_ammo = tunables[1350];
 inline constexpr Tunable& vr_grunt_burst_damage = tunables[1351];
 inline constexpr Tunable& vr_gear_lights_sound_on = tunables[1849];
 inline constexpr Tunable& vr_gear_lights_sound_off = tunables[1850];
-inline constexpr Tunable& vr_gl_invalidate = tunables[3245];
-inline constexpr Tunable& vr_gl_alias_opaque = tunables[3246];
-inline constexpr Tunable& vr_gl_world_lite = tunables[3247];
-inline constexpr Tunable& vr_gl_alias_lite = tunables[3248];
-inline constexpr Tunable& vr_gles_define = tunables[3249];
-inline constexpr Tunable& vr_gl_lights_lite = tunables[3250];
-inline constexpr Tunable& vr_gl_lights_plain = tunables[3251];
-inline constexpr Tunable& vr_gl_mediump = tunables[3252];
-inline constexpr Tunable& vr_gl_world_unlit = tunables[3253];
-inline constexpr Tunable& vr_gl_pc_forms = tunables[3254];
-inline constexpr Tunable& vr_gl_alias_plain = tunables[3255];
-inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[3256];
-inline constexpr Tunable& vr_gl_alias_gore = tunables[3257];
-inline constexpr Tunable& vr_gl_alias_body = tunables[3258];
-inline constexpr Tunable& vr_gl_alias_skin = tunables[3259];
-inline constexpr Tunable& vr_gl_alias_nofb = tunables[3260];
-inline constexpr Tunable& vr_gl_alias_flat = tunables[3261];
-inline constexpr Tunable& vr_gl_alias_vlight = tunables[3262];
-inline constexpr Tunable& vr_gl_foveation = tunables[3265];
-inline constexpr Tunable& vr_gate_transition = tunables[3953];
-inline constexpr Tunable& vr_gate_transition_in = tunables[3954];
-inline constexpr Tunable& vr_gate_transition_out = tunables[3955];
+inline constexpr Tunable& vr_gl_invalidate = tunables[3246];
+inline constexpr Tunable& vr_gl_alias_opaque = tunables[3247];
+inline constexpr Tunable& vr_gl_world_lite = tunables[3248];
+inline constexpr Tunable& vr_gl_alias_lite = tunables[3249];
+inline constexpr Tunable& vr_gles_define = tunables[3250];
+inline constexpr Tunable& vr_gl_lights_lite = tunables[3251];
+inline constexpr Tunable& vr_gl_lights_plain = tunables[3252];
+inline constexpr Tunable& vr_gl_mediump = tunables[3253];
+inline constexpr Tunable& vr_gl_world_unlit = tunables[3254];
+inline constexpr Tunable& vr_gl_pc_forms = tunables[3255];
+inline constexpr Tunable& vr_gl_alias_plain = tunables[3256];
+inline constexpr Tunable& vr_gl_alias_plain_mask = tunables[3257];
+inline constexpr Tunable& vr_gl_alias_gore = tunables[3258];
+inline constexpr Tunable& vr_gl_alias_body = tunables[3259];
+inline constexpr Tunable& vr_gl_alias_skin = tunables[3260];
+inline constexpr Tunable& vr_gl_alias_nofb = tunables[3261];
+inline constexpr Tunable& vr_gl_alias_flat = tunables[3262];
+inline constexpr Tunable& vr_gl_alias_vlight = tunables[3263];
+inline constexpr Tunable& vr_gl_foveation = tunables[3266];
+inline constexpr Tunable& vr_gate_transition = tunables[3954];
+inline constexpr Tunable& vr_gate_transition_in = tunables[3955];
+inline constexpr Tunable& vr_gate_transition_out = tunables[3956];
 #endif
 
 } // namespace qvr
