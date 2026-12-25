@@ -72,6 +72,8 @@ using BentMesh = bool (*)(const entity_t& e, int& num, int& serial, const qmodel
 void setBentMesh(BentMesh source);
 // The model whose coordinates `e`'s bent shape is in (null: it has none), whatever copy is drawn in its place now.
 [[nodiscard]] const qmodel_t* bentModel(const entity_t& e);
+// Which of `e`'s shapes shapeOf gives, for a grasp to tell when it is another: `frame`, or a bent mesh's count (negative).
+[[nodiscard]] int shapeFrame(const entity_t& e, int frame);
 
 // A shape of triangles of its own coordinates (a ragdoll's limb, its rest pose: vr_view.cpp), kept as shapeOf's are, by
 // `model` and `id` (negative: shapeOf's are its frames). Made from `tris` if it isn't yet (nullptr: only looked up);

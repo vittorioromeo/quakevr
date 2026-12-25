@@ -315,7 +315,8 @@ struct HeldSeat
     // (vr_embed_probe_skewj: last frame's, to see how much a gib's place in the hand moves frame to frame: a jitter)
     SkewerDrawn skewerDrawnBefore[skewerDrawnMost];
     int         skewerDrawnBeforeCount = 0;
-    int         traceEnt = 0; // vr_debug_carry 2's trace follows it while no hand holds anything (traceEntity)
+    int         traceEnt  = 0; // vr_debug_carry 2's trace follows it while no hand holds anything (traceEntity)
+    int         traceRoot = 0; // the .frame of what it traced last
 };
 
 // splitscreen (SPLITSCREEN.md, phase 4b): the current seat's (seat::Part::Held)
@@ -1454,7 +1455,9 @@ void easeFrame(Easing& ea)
 
 // vr_debug_carry 2: one line a frame into carry_trace.txt (the game directory): the time; what is held (2 both hands,
 // 1 the main hand, 0 the off hand, -1 nothing or easing back) and its entity; its drawn place and turn (x y z, then
-// the quaternion w x y z of its axes); each hand's controller and drawn place and turn (main, then off).
+// the quaternion w x y z of its axes); each hand's controller and drawn place and turn (main, then off); the place of
+// what was its origin the frame before (of a jointed limb another part is the entity once a hand has that one:
+// traceRoot), the server's place for it a message ago.
 // seat-shared: a debug readout (one at a time) (vr_debug_carry's probe and its trace file)
 FILE* carryTrace = nullptr; // carry_trace.txt, open while vr_debug_carry is 2 (trace)
 
@@ -1510,7 +1513,21 @@ void trace(const hands::State& s)
             pos += view::heldOutOf(h, hs().holding[1 - h].ent);
         line += pose(pos, carry2h::fromAngles(&angles[0], true));
     }
-    line += "\n";
+    glm::vec3 was = geom::vec(e.origin);
+    glm::quat partRot;
+    glm::vec3 partPos;
+    if (hs().traceRoot != e.frame && ragdoll::piecePart(ent, e.frame, hs().traceRoot, partRot, partPos))
+    {
+        was += carry2h::fromAngles(e.angles, false) * partPos;
+    }
+    hs().traceRoot = e.frame;
+    line += va(" %.4f %.4f %.4f %.4f %.4f %.4f\n",
+               was.x,
+               was.y,
+               was.z,
+               e.msg_origins[1][0],
+               e.msg_origins[1][1],
+               e.msg_origins[1][2]);
     fputs(line.cStr(), file);
     fflush(file);
 }

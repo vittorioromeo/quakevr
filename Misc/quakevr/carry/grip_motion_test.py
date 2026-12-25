@@ -82,9 +82,9 @@ def judge(rows):
         else:
             continue
         part = rows[i - 1:min(starts[n + 1] if n + 1 < len(starts) else len(rows), i + 20)]
-        went = [length(p[3:6], q[3:6]) for p, q in zip(part, part[1:])]
+        went = [length(p[3:6], q[38:41]) for p, q in zip(part, part[1:])]  # (what was the origin: a limb's may be another part's now)
         if what == "take" and i > 1:
-            went[0] = max(0, went[0] - length(rows[i - 2][3:6], rows[i - 1][3:6]))  # (it was still falling)
+            went[0] = length(rows[i][41:44], rows[i][38:41])  # (it still fell or was pushed about: from where the server had it)
         thing = max(went)
         steps = [max(length(off_controller(p, k), off_controller(q, k)) for p, q in zip(part, part[1:])) for k in (24, 10)]
         # (the wrist that holds it; the other, when it joins or has just let go)

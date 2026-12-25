@@ -1473,6 +1473,13 @@ const qmodel_t* bentModel(const entity_t& e)
     return gripCache.bent && gripCache.bent(e, num, serial, model, nullptr) ? model : nullptr;
 }
 
+int shapeFrame(const entity_t& e, int frame)
+{
+    int             num = 0, serial = 0;
+    const qmodel_t* model = nullptr;
+    return gripCache.bent && gripCache.bent(e, num, serial, model, nullptr) ? -1000000 - serial : frame;
+}
+
 const Shape* shapeOf(const entity_t& e, int frame)
 {
     if (const Shape* bent = bentShape(e))
