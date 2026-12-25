@@ -1176,13 +1176,14 @@ void keep(edict_t* ent, edict_t* player, int hand)
         // drift, and the drift plus the detach pulled off). Refit procedural grips here. The client takes it there (vr_held.cpp).
         const auto      angles = fieldVec(player, progs::handFields(hand).rot);
         const glm::mat3 axes   = held::axesFromAngles(&angles[0], true);
-        const auto      object = held::axesFromAngles(ent->v.angles, brushModel(ent));
+        auto            object = held::axesFromAngles(ent->v.angles, brushModel(ent));
         // (as it lies on the drawn wrist, which goes back to its controller's turn: the thing with it)
         const Hold& pose  = it->second.pose;
         const auto  wrist = glm::mat3_cast(glm::inverse(pose.wrist[hand]));
         auto        rot   = wrist * glm::transpose(axes) * object;
         grip::Place p{-(rot * pose.grip[hand]), rot};
-        const bool  part = pose.lead >= 0 && hand != pose.lead;
+        const bool  part   = pose.lead >= 0 && hand != pose.lead;
+        glm::vec3   gripAt = pose.grip[hand];
         if (part)
         {
             // A jointed limb: this hand's part is the entity now (the other's was), as it lies on the drawn wrist.
@@ -1196,17 +1197,19 @@ void keep(edict_t* ent, edict_t* player, int hand)
             }
             rot = glm::mat3_cast(glm::inverse(pose.partTurn));
             p   = {-(rot * pose.partGrip), rot};
+            // (and from here on what stays where it is: that part, held at its own grip)
+            object = held::axesFromAngles(ent->v.angles, brushModel(ent));
+            gripAt = pose.partGrip;
         }
         glm::vec3  to    = fieldVec(player, pos) + axes * p.pos;
         const bool refit = grip::handOff(num, player, hand, p, part ? rot : wrist * glm::mat3_cast(pose.inHand[hand]));
         // This machine's own player: it stays where it is and comes onto the hand as that moves, the drawn hand with it.
-        const bool stays = !part && progs::loopbackSeat(player) >= 0 && !hull::isFlat(player);
+        const bool stays = progs::loopbackSeat(player) >= 0 && !hull::isFlat(player);
         if (stays)
         {
             // (no further off its grip than the hands are drawn on it: held off both by a wall or the body, it goes to it)
             const glm::mat3 back   = glm::transpose(axes);
-            const glm::vec3 grip   = back * (geom::vec(ent->v.origin) - fieldVec(player, pos)) +
-                                     back * object * pose.grip[hand];
+            const glm::vec3 grip   = back * (geom::vec(ent->v.origin) - fieldVec(player, pos)) + back * object * gripAt;
             const glm::vec3 off    = grip - pose.reach[hand];
             const float     drift  = za::fmax(vr_carry_two_hands_drift.value, 0.f) * 0.01f * units::metresToUnits();
             const float     far    = za::max(0.f, glm::length(off) - drift);
