@@ -1,10 +1,11 @@
 // vr_agfeet.hpp -- the armed humanoids' feet kept on the floor (ROUND29.md "agpose"; a tester's words 2026-12-25: "legs
 // have a static "standing" pose when they're firing their weapons, but they still move a little bit towards the player,
 // which makes it look like they're skating"). Their frames say nothing of where they go: a foot its pose has on the
-// floor stays where it stands in the world, and as its body has gone or turned on past vr_agrunt_feet_step it takes a
-// short step to its place under the body, one foot at a time, faster the faster the body goes. Only while its frames
-// stand: a walk's and a run's legs are the frames' own, untouched (the author, 2026-12-25). Legs only: the pelvis, the
-// upper body and the aim are the pose's.
+// floor stays where it stands in the world until its body has gone or turned on past it, and then takes one long calm
+// step (vr_agrunt_feet_step), landing ahead of its hip; one foot at a time, the leading one first for a body going
+// sideways, and they never pass each other. Few, long and slow (the author, 2026-12-25). Only while its
+// frames stand: a walk's and a run's legs are the frames' own, untouched (the author, 2026-12-25). Legs only: the
+// pelvis, the upper body and the aim are the pose's.
 
 #pragma once
 

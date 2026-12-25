@@ -9,7 +9,7 @@
 //       its backpack in its chest bone's own space, as drawn: how far they move there while it walks, turns, staggers.
 //   308 footslide ("they still move a little bit towards the player, which makes it look like they're skating"): the speed
 //       of its feet while they are on the floor, firing, turning on the spot, shoved, moved sideways in its aim; how often
-//       each is lifted; whether they cross. In a run's frames (chasing you, going round you) its legs are the frames' own:
+//       each is lifted (long calm steps: 5 a second at most as it fires); whether they cross. In a run's frames (chasing you, going round you) its legs are the frames' own:
 //       drawn without a difference (the author, 2026-12-25: "The regular run/walk animations were fine").
 //       Drawn (run.sh -Draw): a monster's place between the server's steps moves on only as it is drawn.
 // cvar scratch1: one kind alone (its number + 1). scratch2: one loadout alone (+ 1). scratch3: 308 traces every frame.
@@ -135,6 +135,7 @@ constexpr const char* kWhys[] = {"its pose", "a step", "held", "too short", "its
 constexpr int kWhyCount = 5;
 constexpr float kStateLeast = 1.0f; // foot seconds on the floor a state is judged by,
 constexpr float kRunLeast = 1.0f; // ... seconds of walking or running,
+constexpr float kStepsMost = 5.0f; // steps/s while it fires (the author: "the steps are too frequent"; 5 to 7 then)
 constexpr float kCrossMost = 0.05f; // share of the time its feet may be crossed
 constexpr float kShinsNear = 3.0f; // units between the middles of two shins that go through each other
 constexpr float kReloadAt = 2.5f; // s into the firing it reloads, asked to
@@ -397,16 +398,14 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 {
 	const float t = G->time - bp.t0;
 	const glm::vec3 from = E (g)->origin;
-	const float now = bi::vectoyaw (E (p)->origin - from);
+	// (circled: by the clock; vectoyaw gives whole degrees, a tick's way is less)
+	const float now = feet && bp.act == kCircled ? bp.yaw + kCircle * t : bi::vectoyaw (E (p)->origin - from);
 	E (g)->health = 1000.0f;
 	E (p)->health = 100.0f;
 	E (p)->velocity = glm::vec3 (0.0f);
 	const bool shoved = bp.act == 2;
 	const float dt = G->time - bp.last;
-	const float turn = bp.act == 1                  ? 120.0f
-	                   : feet && bp.act == kCircled ? kCircle
-	                   : shoved || feet             ? 0.0f
-	                                                : 35.0f; // (degrees/s round it)
+	const float turn = bp.act == 1 ? 120.0f : shoved || feet ? 0.0f : 35.0f; // (degrees/s round it)
 	const float dist = shoved && !feet                                             ? 48.0f
 	                   : bp.act == 1                                               ? 150.0f
 	                   : feet && bp.act == kStopping && t >= kNearAt && t < kFarAt ? 200.0f
@@ -559,7 +558,7 @@ void FootSample (QG_VIEW* G, Ent g)
 	qvr::agfeet::Look look;
 	const bool known = qvr::agfeet::lookOf (NUM_FOR_EDICT (g.ed ()), look);
 	if (bp.had && Cvar_VariableValue ("scratch3") != 0.0)
-		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f; hips %.2f %.2f %.2f chest %.2f %.2f %.2f\n",
+		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f; hips %.2f %.2f %.2f chest %.2f %.2f %.2f you %.1f\n",
 		            G->time - bp.t0,
 		            kStates[state],
 		            s.frame,
@@ -581,7 +580,8 @@ void FootSample (QG_VIEW* G, Ent g)
 		            0.5f * (s.hip[0].z + s.hip[1].z),
 		            s.chest.pos.x,
 		            s.chest.pos.y,
-		            s.chest.pos.z);
+		            s.chest.pos.z,
+		            bi::vectoyaw (E (G->vr_agt_player)->origin - s.origin));
 	if (bp.had)
 	{
 		f.way += glm::length (glm::vec2 (s.origin) - glm::vec2 (bp.body));
@@ -661,7 +661,8 @@ void ActEnd (QG_VIEW* G, bool feet)
 					            100.0f * f.whyDown[w] / down,
 					            f.why[w] / f.whyDown[w]);
 			const float slide = f.slid / down;
-			const bool ok = runs ? f.differ == 0 : slide <= kSlideMost && f.crossed <= kCrossMost * f.time;
+			const bool calm = i != 0 || f.steps <= kStepsMost * f.time;
+			const bool ok = runs ? f.differ == 0 : slide <= kSlideMost && f.crossed <= kCrossMost * f.time && calm;
 			const bool judged = runs ? f.time >= kRunLeast : i != kStateChanging && f.down >= kStateLeast;
 			Con_Printf (" legs not the frames' own in %d of %d frames (%.3f at most)%s\n",
 			            f.differ,

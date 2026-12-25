@@ -39,28 +39,41 @@ constexpr float d2r = geom::pi / 180.f;
 // (lengths in the model's units, a humanoid 56 tall; times in seconds)
 constexpr float riseOff = 2.6f; // a foot this high over its place at rest: its pose lifts it (a firing stance's is 2 up)
 constexpr float heelMost = 5.f; // a heel comes up at most this far, its toes down, for a leg too short for its foot's place
-constexpr float turnOff  = 20.f;                 // degrees its body turns on a planted foot before it steps
-constexpr float stepSlow = 0.28f;                // a step's time, the body still or slow,
-constexpr float stepFast = 0.13f;                // ... at its fastest
-constexpr float stepWay  = 9.f;                  // units the body goes in a step's time, between the two
-constexpr float liftLow = 2.6f, liftHigh = 4.5f; // how high a step goes: a short one, one of 12 units or more
-constexpr float upBy   = 0.24f,
+// A step takes a grunt vr_agrunt_feet_step, a bigger one longer (by its leg), and for `standsFor` s its body goes on
+// over the foot it lands on: half of that ahead of its hip, the rest behind, as far as its leg reaches.
+constexpr float standsFor = 0.7f;
+constexpr float wayMost   = 8.2f;                 // ... this far ahead of a grunt's hip at most
+constexpr float heelUsed  = 3.5f;                 // ... its heel this far up behind
+constexpr float legOf     = 20.2f;                // the grunt's leg
+constexpr float leastWay  = 5.f;                  // it lands this far ahead of its hip at least, its body on its way,
+constexpr float leastPast = 9.f;                  // ... and stands until this far behind it
+constexpr float reachUsed = 0.98f;                // of a leg's length: never at full stretch
+constexpr float wideFrom = 26.f, wideCut = 0.27f; // a grunt's feet further apart than this: that much less of the rest
+constexpr float fastest  = 0.2f;                  // s a step takes at least
+constexpr float goesFrom = 8.f, goesBy = 22.f;    // units/s: from its stance's own places to under its hips
+constexpr float turnMost = 38.f;                  // degrees its body turns on a planted foot before it steps,
+constexpr float turnLead = 26.f;                  // ... which lands turned on as far as this
+constexpr float gapLeast = 1.f; // units its feet may come together from side to side as it turns on them
+constexpr float liftLow = 3.4f, liftHigh = 4.4f; // how high a grunt's step goes: a short one, one of 24 units or more
+constexpr float upBy   = 0.22f,
                 goFrom = 0.2f; // shares of a step: its foot is up by the first and goes on from the second (down alike)
-constexpr float dragFrom = 2.5f; // a foot drawn this far from its place (its joints' limits) is dragged along
-constexpr float missMost = 2.f;  // ... this far off it, it is as one at its leg's end: it steps at once
-constexpr float leadMost = 8.f;  // a step lands at most this far ahead of its pose's place,
-constexpr float reachLeast = 6.f; // ... within its leg's reach (this far from under its hip at least, its heel up if it must),
-constexpr float apart     = 4.5f;  // ... and this far to its own side of the other foot: they never cross
-constexpr float hurry     = 2.f;   // a foot this many times past its step's begin doesn't wait for the other
+constexpr float dragFrom   = 2.5f; // a foot drawn this far from its place (its joints' limits) is dragged along
+constexpr float missMost   = 2.f;  // ... this far off it, it is as one at its leg's end: it steps at once
+constexpr float reachLeast = 6.f;  // units from under its hip a step may land at least, its heel up if it must,
+constexpr float apart      = 4.5f; // ... and this far to its own side of the other foot: they never cross
+
+constexpr float hurry     = 0.6f;  // of a step's time, when it makes haste
+constexpr float late      = 0.12f; // s a foot past its time doesn't wait for the other to come down any more
 constexpr float landAt    = 0.65f; // ... its place settled at this share of the step
-constexpr float leadTurn  = 18.f;  // ... and turned on by this many degrees
 constexpr float clearBy   = 1.f;   // a foot its pose lifts goes this much higher yet
 constexpr float backFor   = 0.06f; // a lifted foot goes back to its pose's place over this
-constexpr float speedEase = 0.07f; // the body's speed, smoothed
+constexpr float speedEase = 0.2f;  // the body's speed and its turn, smoothed (its thinking moves it by fits),
+constexpr float knowsFrom = 0.1f;  // s it is watched before it steps: which way it goes
+constexpr float fallEase  = 0.07f; // ... up and down
 constexpr float fallSpeed = 90.f;  // units/s up or down: thrown, falling: no floor to stand on
 constexpr float jump      = 48.f;  // units in a frame: put elsewhere
 constexpr float stale     = 0.25f; // not drawn for this long: afresh
-constexpr float settleFrom = 1.5f, settleAfter = 0.5f; // still for so long, a foot this far off steps back into its stance
+constexpr float settleFrom = 4.f, settleAfter = 0.6f; // still for so long, a foot this far off steps back into its stance
 
 struct Foot
 {
@@ -68,6 +81,7 @@ struct Foot
     float     yaw{0.f};   // its way in the world (degrees)
     glm::vec2 want{0.f};  // its pose's place then
     float     step{-1.f}; // a step's share done (-1: none)
+    float     took{0.f};  // ... s it takes
     glm::vec2 from{0.f}, to{0.f};
     float     fromYaw{0.f}, lift{0.f};
     glm::vec2 gap{0.f};  // from its place to where its joints let it be drawn (drawnAt)
@@ -101,6 +115,7 @@ struct Stand
     float        yaw{0.f};
     glm::vec3    vel{0.f};    // ... its speed, smoothed
     float        turn{0.f};   // ... and its turn's (degrees/s)
+    float        known{0.f};  // s it has been watched
     float        still{0.f};  // s its body hasn't moved
     int          lastStep{1}; // the foot that stepped last
     Foot         foot[2];
@@ -181,11 +196,17 @@ struct Turn
     }
 };
 
-// How far from under its hip a leg's ankle reaches with its foot flat on the floor.
-[[nodiscard]] float reachOnFloor(const agfeet::Leg& leg)
+// Where a foot stands, or comes down.
+[[nodiscard]] glm::vec2 standsAt(const Foot& f)
 {
-    const float most = leg.thigh + leg.shin;
-    const float down = za::min(leg.hip.z - (leg.ankle.z - za::max(leg.rise, 0.f)), most);
+    return f.step < 0.f ? f.at : f.to;
+}
+
+// How far from under its hip a leg's ankle reaches, its foot flat on the floor or its heel `up`.
+[[nodiscard]] float reachOnFloor(const agfeet::Leg& leg, float up)
+{
+    const float most = (leg.thigh + leg.shin) * reachUsed;
+    const float down = za::min(leg.hip.z - (leg.ankle.z - za::max(leg.rise, 0.f)) - up, most);
     return za::sqrt(most * most - down * down);
 }
 
@@ -229,8 +250,8 @@ glm::vec3 agfeet::kneeFor(const Leg& leg, const glm::vec3& A)
 
 bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, float stands, Target& out)
 {
-    const float past = vr_agrunt_feet_step.value;
-    Stand*      st   = past > 0.f ? standOf(ent) : nullptr;
+    const float takes = vr_agrunt_feet_step.value;
+    Stand*      st    = takes > 0.f ? standOf(ent) : nullptr;
     if (!st)
     {
         return false;
@@ -259,12 +280,16 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, f
             st->foot[i].yaw                   = wantYaw[i];
         }
         st->vel  = glm::vec3{0.f};
-        st->turn = st->still = 0.f;
+        st->turn = st->still = st->known = 0.f;
     }
     else if (dt > 0.f)
     {
-        const float k = 1.f - za::exp(-dt / speedEase);
-        st->vel += ((at.origin - st->at) / dt - st->vel) * k;
+        st->known += dt;
+        const float     k    = za::max(1.f - za::exp(-dt / speedEase), za::min(dt / st->known, 1.f));
+        const glm::vec3 went = (at.origin - st->at) / dt;
+        st->vel += glm::vec3{(went.x - st->vel.x) * k,
+                             (went.y - st->vel.y) * k,
+                             (went.z - st->vel.z) * (1.f - za::exp(-dt / fallEase))};
         st->turn += (wrap(at.yaw - st->yaw) / dt - st->turn) * k;
         // Where each foot's place under the body goes, by the body's way and turn (not its frames': a stance changed).
         glm::vec2 vel[2];
@@ -286,10 +311,33 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, f
         st->own.at[fast] += dt;
         st->own.went += goes * dt;
         st->own.turned += za::fabs(st->turn) * dt;
-        const float     stepTime = za::clamp(stepWay / za::max(speed, 1.f), stepFast, stepSlow);
-        const float     keep     = za::exp(-dt / backFor);
-        const glm::vec2 left     = body({0.f, 1.f});
-        bool            dragged[2]{}; // (its leg at its end: it steps at once)
+        const float size = (pose[0].thigh + pose[0].shin) / legOf;
+        // Each foot's stride: the middle of it, under its hip for a body on its way and its stance's own place for one
+        // that only turns (its ankle's, from the origin, unturned), and how far it goes ahead of that and past it.
+        const float     moves    = smooth((goes - goesFrom) / goesBy);
+        const glm::vec2 way      = goes > 1.f ? flatOf(st->vel) / (goes * scale) : glm::vec2{0.f};
+        const glm::vec2 wayLocal = body.back(way);
+        glm::vec2       mid[2];
+        float           ahead[2], behind[2], swing[2], due[2];
+        const glm::vec2 left = body({0.f, 1.f});
+        for (int i = 0; i < 2; i++)
+        {
+            const glm::vec2 hip   = flatOf(pose[i].hip);
+            const glm::vec2 off   = flatOf(pose[i].ankle) - hip;
+            const float     along = glm::dot(off, wayLocal);
+            const glm::vec2 side  = off - wayLocal * along;
+            const float     flat = reachOnFloor(pose[i], 0.f), raised = reachOnFloor(pose[i], heelUsed);
+            const float     wide = za::min(glm::length(side), 0.7f * flat);
+            mid[i]               = flatOf(pose[i].sole) -
+                                   (wayLocal * along + side * (1.f - wide / za::max(glm::length(side), 0.01f))) * moves;
+            ahead[i]             = za::min(za::max(goes * standsFor * 0.5f, leastWay), wayMost * size);
+            ahead[i]  = za::min(ahead[i], za::max(za::sqrt(za::max(flat * flat - wide * wide, 0.f)), reachLeast));
+            behind[i] = za::min(za::max(za::min(goes * standsFor, 2.f * wayMost * size) - ahead[i], leastPast),
+                                za::max(za::sqrt(za::max(raised * raised - wide * wide, 0.f)), reachLeast));
+            swing[i] = za::max(za::min(takes * za::sqrt(size), 0.95f * (ahead[i] + behind[i]) / za::max(goes, 1.f)), fastest);
+        }
+        const float keep = za::exp(-dt / backFor);
+        bool        dragged[2]{}; // (its leg at its end: it steps at once)
         for (int i = 0; i < 2; i++)
         {
             Foot& f         = st->foot[i];
@@ -309,34 +357,39 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, f
             if (f.step >= 0.f)
             {
                 st->look.why[i] = agfeet::Why::Step;
-                // (to where its pose's place will be half a step after it lands)
-                f.step            = za::min(f.step + dt / stepTime, 1.f);
-                const float ahead = stepTime * (1.5f - f.step);
-                glm::vec2   lead  = vel[i] * ahead;
-                const float most  = (leadMost * scale) + glm::length(vel[i]) * stepTime * (1.f - f.step);
-                const float len   = glm::length(lead);
-                lead              = len > most ? lead * (most / len) : lead;
-                if (f.step < landAt) // (it comes down where it was going)
+                f.took          = za::min(f.took, swing[i]);
+
+                f.step           = za::min(f.step + dt / f.took, 1.f);
+                const float rest = f.took * (1.f - f.step); // s until it lands
+                const float on   = st->turn * rest + za::clamp(st->turn * standsFor * 0.5f, -turnLead, turnLead);
+                if (f.step < landAt) // (it comes down where it was going: ahead of the middle its stride has by then)
                 {
-                    const glm::vec2 heel = body(flatOf(pose[i].ankle - pose[i].sole)) * scale;
-                    const glm::vec2 hip = origin + body(flatOf(pose[i].hip)) * scale + vel[i] * (stepTime * (1.f - f.step));
-                    const glm::vec2 off   = want[i] + lead + heel - hip;
-                    const float     reach = za::max(reachOnFloor(pose[i]), reachLeast) * scale;
-                    const glm::vec2 side  = i == 1 ? left : -left;
-                    f.to = want[i] + lead + off * (za::min(reach / za::max(glm::length(off), 0.01f), 1.f) - 1.f);
-                    f.to += side * za::max(apart * scale - glm::dot(f.to - st->foot[1 - i].at, side), 0.f);
+                    const Turn      then{at.yaw + on};
+                    const glm::vec2 there = origin + flatOf(st->vel) * rest;
+
+                    f.to = there + then(mid[i]) * scale + way * (ahead[i] * scale * za::min(goes / goesFrom, 1.f));
+                    // (not quite as wide as its legs reach: a very little less, the author, 2026-12-25)
+                    const glm::vec2 spread = f.to - standsAt(st->foot[1 - i]);
+                    const float     wide   = za::max(glm::length(spread), 0.01f);
+                    f.to -= spread * (za::max(wide - wideFrom * size * scale, 0.f) * wideCut / wide);
+                    // (to its own side of the other foot as it lands and as its body has turned on over it)
+                    for (const float turned : {on, st->turn * rest})
+                    {
+                        const glm::vec2 side = Turn{at.yaw + turned}({0.f, i == 1 ? 1.f : -1.f});
+                        f.to += side * za::max(apart * scale - glm::dot(f.to - standsAt(st->foot[1 - i]), side), 0.f);
+                    }
                 }
-                const float s = smooth((f.step - goFrom) / (1.f - 2.f * goFrom)); // (up first, down last)
-                f.at          = f.from + (f.to - f.from) * s;
-                f.yaw         = wrap(
-                    f.fromYaw + wrap(wantYaw[i] + za::clamp(st->turn * ahead, -leadTurn, leadTurn) - f.fromYaw) * s);
-                const float far = za::min(glm::distance(f.from, f.to) / (12.f * scale), 1.f);
-                f.lift          = (liftLow + (liftHigh - liftLow) * far) * smooth(za::min(f.step, 1.f - f.step) / upBy);
+                const float s   = smooth((f.step - goFrom) / (1.f - 2.f * goFrom)); // (up first, down last)
+                f.at            = f.from + (f.to - f.from) * s;
+                f.yaw           = wrap(f.fromYaw + wrap(wantYaw[i] + on - f.fromYaw) * s);
+                const float far = za::min(glm::distance(f.from, f.to) / (24.f * scale), 1.f);
+                f.lift          = za::sqrt(za::max(size, 1.f)) * (liftLow + (liftHigh - liftLow) * far) *
+                                  smooth(za::min(f.step, 1.f - f.step) / upBy);
                 if (f.step >= 1.f)
                 {
                     st->own.landed++;
                     st->own.far += glm::distance(f.from, f.at) / scale;
-                    st->own.took += stepTime;
+                    st->own.took += f.took;
                     f.step = -1.f;
                     f.lift = 0.f;
                     f.at += f.gap; // (it stands where it is drawn: no creeping on to a place it cannot reach)
@@ -350,30 +403,63 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, f
             const float to = st->look.why[i] == agfeet::Why::Pose ? 0.f : za::max(pose[i].rise, 0.f);
             st->foot[i].down += (to - st->foot[i].down) * (1.f - keep);
         }
-        // The foot most out of its place steps, the other down (or, far out of it, about to come down); the one that
-        // stepped last only with the other in place.
+        // Which foot steps: the one whose time comes first (s until its body has gone past it or turned on it as far as
+        // it may), and early enough that the other can follow when its own comes: one of them always stands.
         const float under = za::max(st->foot[0].step, st->foot[1].step);
         if (!floating && (under < 0.f || under > landAt) && pose[0].rise <= riseOff && pose[1].rise <= riseOff)
         {
-            // (a moving body's steps follow each other: begun as early as the other's step takes)
-            const float rest = st->still > settleAfter ? settleFrom : za::max(past - speed * stepTime, settleFrom);
-            // (put down crossed, as a run's frames have them: one steps at once)
-            const bool crossed = glm::dot(st->foot[1].at - st->foot[0].at, left) < 0.f;
-            float      bad[2];
+            constexpr float never   = 1e6f;
+            const glm::vec2 apartBy = st->foot[1].at - st->foot[0].at;
+            // (as it stands now or turned on for a step more; put down crossed, as a run's frames have them: at once)
+            const float turned = za::fabs(st->turn) > 10.f ? st->turn * swing[0] : 0.f;
+            const float gap = za::min(glm::dot(apartBy, left), glm::dot(apartBy, Turn{at.yaw + turned}({0.f, 1.f}))) / scale;
+            float off[2];
             for (int i = 0; i < 2; i++)
             {
-                const Foot& f = st->foot[i];
-                bad[i]        = za::max(glm::distance(f.at, want[i]) / (scale * rest),
-                                        za::fabs(wrap(f.yaw - wantYaw[i])) / turnOff);
-                bad[i]        = dragged[i] ? za::max(bad[i], hurry + 0.1f) : bad[i];
-                bad[i]        = crossed ? za::max(bad[i], 1.1f) : bad[i];
+                const Foot&     f     = st->foot[i];
+                const glm::vec2 from  = (f.at - (origin + body(mid[i]) * scale)) / scale;
+                const float     askew = wrap(f.yaw - wantYaw[i]);
+                off[i]                = glm::length(from) + za::fabs(askew) * 0.2f;
+                due[i]                = goes > leastWay ? (glm::dot(from, way) + behind[i]) / goes : never;
+                // (its leg at its end whatever way its body goes)
+                const glm::vec2 leg = (f.at - origin) / scale +
+                                      body(flatOf(pose[i].ankle - pose[i].sole) - flatOf(pose[i].hip));
+                due[i]              = glm::length(leg) > reachOnFloor(pose[i], heelUsed) + 1.f ? 0.f : due[i];
+                if (za::fabs(st->turn) > 10.f || za::fabs(askew) > turnMost)
+                {
+                    due[i] = za::min(due[i],
+                                     (turnMost + askew * (st->turn > 0.f ? 1.f : -1.f)) / za::max(za::fabs(st->turn), 1.f));
+                }
+                due[i] = dragged[i] ? -late : due[i];
+                due[i] = st->still > settleAfter && off[i] > settleFrom ? za::min(due[i], 0.f) : due[i];
             }
-            const int next = 1 - st->lastStep;
-            const int foot = bad[next] > 1.f ? next : 1 - next;
-            Foot&     f    = st->foot[foot];
-            if (f.step < 0.f && bad[foot] > (under < 0.f ? 1.f : hurry))
+            // (a body going sideways: its leading foot opens before the other closes up to it, which has no room else)
+            const float sideways = glm::dot(way, left);
+            const bool  sidles   = goes > leastWay && za::fabs(sideways) > 0.5f;
+            const int   lead = sidles ? (sideways > 0.f ? 1 : 0) : (off[1] > off[0] ? 1 : 0), trail = 1 - lead;
+            if (gap < gapLeast)
+            {
+                due[lead] = za::min(due[lead], 0.f);
+            }
+            const float room = za::fabs(glm::dot(standsAt(st->foot[lead]) - standsAt(st->foot[trail]), left)) / scale - apart;
+            if (sidles && room < 0.9f * (ahead[trail] + behind[trail]))
+            {
+                if (due[trail] - swing[lead] < due[lead])
+                {
+                    due[lead] = due[trail] - swing[lead];
+                }
+                due[trail] = za::max(due[trail], due[lead] + swing[lead]);
+            }
+            const int  foot   = due[0] < due[1] || (due[0] == due[1] && st->lastStep == 1) ? 0 : 1;
+            const int  other  = 1 - foot;
+            Foot&      f      = st->foot[foot];
+            const bool begins = under < 0.f ? due[foot] <= 0.f || due[other] < swing[foot] : due[foot] <= -late;
+            // (crossed as they stand, or both at their legs' ends: it makes haste)
+            const bool crossed = glm::dot(apartBy, left) < 0.f;
+            if (f.step < 0.f && begins && (st->known > knowsFrom || crossed))
             {
                 f.step = 0.f;
+                f.took = swing[foot] * (crossed || gap < 0.f || due[other] < 0.05f ? hurry : 1.f);
                 f.from = f.to = f.at;
                 f.fromYaw     = f.yaw;
                 st->lastStep  = foot;
