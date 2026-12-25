@@ -1,10 +1,10 @@
 #!/bin/bash
 # vk_land.sh <tree> <piece id> "<what, one line>"   merges a piece's branch into agent/vulkan (tree `vulkan`), about 2 minutes
 #   1. the piece's branch must be committed and must hold the newest agent/vulkan already (its owner merges and mends conflicts)
-#   2. merge, build, a short game on e1m1; if any of it fails the merge is taken back and agent/vulkan stands where it stood
+#   2. merge, compare the shaders' texts in C with their files (shader_move.py --check), build, a short game on e1m1; if any of it fails the merge is taken back and agent/vulkan stands where it stood
 #   3. a line in docs/vr-port/vulkan/PROGRESS.md
 # One at a time; a second one waits up to 9 minutes. Pushes nothing.
-# Exit: 0 landed; 1 refused (said why); 2 build failed; 3 the game failed; 64 usage.
+# Exit: 0 landed; 1 refused (said why); 2 build failed, or the shaders' check; 3 the game failed; 64 usage.
 TREE="$1"; ID="$2"; WHAT="$3"
 [ -n "$TREE" ] && [ -n "$ID" ] && [ -n "$WHAT" ] || { sed -n 2,7p "$0"; exit 64; }
 A=C:/OHWorkspace/qvr-agents
@@ -36,6 +36,10 @@ START=$(git -C "$T" rev-parse HEAD)
 back() { git -C "$T" reset -q --keep "$START"; echo "NOT LANDED: $1; agent/vulkan is back at $(git -C "$T" log -1 --format=%h)"; }
 
 git -C "$T" merge -q --no-ff -m "Vulkan $ID: $WHAT" -m "$CO" "$B" > "$T/scratch/vk_land_merge.log" 2>&1 || { git -C "$T" merge --abort 2> /dev/null; back "the merge failed (scratch/vk_land_merge.log)"; exit 1; }
+if ! python "$T/Misc/quakevr/vulkan/shader_move.py" --check > "$T/scratch/vk_land_shaders.log" 2>&1; then
+    head -10 "$T/scratch/vk_land_shaders.log"
+    back "a shader's text or number in C and its file in Quake/shaders differ (scratch/vk_land_shaders.log)"; exit 2
+fi
 if ! bash "$K/build.sh" vulkan > "$T/scratch/vk_land_build.log" 2>&1; then
     grep -E "error|FAIL" "$T/scratch/vk_land_build.log" | head -10
     back "the build failed (scratch/vk_land_build.log)"; exit 2

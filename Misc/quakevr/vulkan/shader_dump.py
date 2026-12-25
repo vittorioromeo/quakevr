@@ -240,7 +240,9 @@ def make(out, name, lane):
     log = game(out, lane, *SETS[name], QVR_SHADER_DUMP=folder)
     with open(folder + ".log", "w", encoding="utf-8") as f:
         f.write(log)
-    print(f"{name}: {len(load(out, name))} programs", flush=True)
+    why = lacks(out, name)
+    print(f"{name}: " + (why or f"{len(load(out, name))} programs"), flush=True)
+    return f"{name}: {why}" if why else None
 
 
 def convert(out, name, texts, folder):
@@ -286,8 +288,16 @@ def load(out, name):
     return programs
 
 
-def load_all(out):
-    return {name: load(out, name) for name in SETS if os.path.exists(f"{out}/{name}/index.tsv")}
+def lacks(out, name):
+    """What is wrong with a set's run, or None."""
+    try:
+        with open(f"{out}/{name}.log", encoding="utf-8", errors="replace") as f:
+            ended = re.search(r"^(?:exit=|TIMEOUT|run\.ps1:|ENGINE )[^\n]*", f.read(), re.M)
+        if not ended or ended[0].strip() != "exit=0":
+            return "the game didn't end by itself: " + (ended[0] if ended else "no exit line") + f" ({name}.log)"
+        return None if load(out, name) else "no program in its index.tsv"
+    except OSError as e:
+        return f"{os.path.basename(e.filename)} isn't there"
 
 
 def main():
@@ -299,8 +309,10 @@ def main():
     if not args.build:
         with concurrent.futures.ThreadPoolExecutor(2) as pool:
             lanes = [list(SETS)[k::2] for k in range(2)]
-            for job in [pool.submit(lambda names, lane: [make(args.out, n, lane) for n in names], names, 41 + k) for k, names in enumerate(lanes)]:
-                job.result()
+            jobs = [pool.submit(lambda names, lane: [make(args.out, n, lane) for n in names], names, 41 + k) for k, names in enumerate(lanes)]
+            wrong = [x for job in jobs for x in job.result() if x]
+        if wrong:
+            raise SystemExit("shader_dump.py: not every run is whole:\n  " + "\n  ".join(wrong))
     print("done")
 
 

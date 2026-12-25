@@ -6,6 +6,7 @@
 #   - <C file> <name>            the macro has no file: its text stands in the files of the texts that name it
 #   <file> = <a line>            a line of the file itself, where C++ joins texts at run time
 #   common/constants.glsl <C file> <name>   a number of C's that the texts use by its name
+#   ! <C file> <name> <why>      a text that stays in C, till its file leaves GL. Any other text without a line here is an error
 #
 # A macro with parameters that has a file takes them as names its user defines: QVR_HASH12_GLSL's `name` is QVR_HASH12_NAME.
 # What C leaves out by __ANDROID__ is left out by QVR_QUEST here.
@@ -324,3 +325,15 @@ upscale/nis.comp = #endif
 upscale/nis.comp Quake/vr/vr_upscale.cpp nisHeader
 upscale/nis.comp Quake/vr/vr_upscale.cpp nisMain
 upscale/dlss_depth.comp Quake/vr/vr_dlss.cpp depthCopyCs
+
+# ---- what stays in C
+
+! Quake/vr/vr_glutil.cpp nothingVs in place of a program that GL can't make
+! Quake/vr/vr_glutil.cpp nothingFs the same
+! Quake/vr/vr_gltexels.cpp cases the test of a rewriting that OpenGL ES alone needs
+! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp vertex_shader_glsl_120 for GLSL versions we don't ask ImGui for
+! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp vertex_shader_glsl_300_es the same
+! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp vertex_shader_glsl_410_core the same
+! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp fragment_shader_glsl_120 the same
+! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp fragment_shader_glsl_300_es the same
+! Quake/thirdparty/imgui/imgui_impl_opengl3.cpp fragment_shader_glsl_410_core the same

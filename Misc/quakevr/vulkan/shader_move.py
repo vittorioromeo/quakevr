@@ -4,8 +4,9 @@
 Quake/shaders/moved.txt says which string goes into which file (its head has the grammar): shader_merge.py and merge_next.py read it
 through read_table(). `next` still has the strings when this tree has empty ones: --ref takes them from a commit.
 
-  shader_move.py                              write the files
-  shader_move.py --check                      do the files still say what the strings say? (after --empty: are the strings empty, the numbers the same)
+  shader_move.py                              write the files (after --empty: the numbers alone)
+  shader_move.py --check                      do the files still say what the strings say, and is there a text in C that no line of moved.txt names?
+                                              (after --empty: are the strings empty, the numbers the same)
   shader_move.py --empty                      if the files say what the strings say: leave an empty string under each old name
   shader_move.py --ref next --out <folder>    the files as a commit's strings give them, into another folder
   shader_move.py --prove <dumps> --out <folder> [--sdk <Vulkan SDK>]
@@ -30,7 +31,8 @@ class Bad(Exception):
 
 # ---- the table
 
-Row = collections.namedtuple("Row", "file source text line")  # file "-": stands in its users' files; source "=": text is a line of the file itself
+# file "-": stands in its users' files; "!": a text that stays in C, the name and why; source "=": text is a line of the file itself
+Row = collections.namedtuple("Row", "file source text line")
 
 
 def read_table(text):
@@ -66,6 +68,15 @@ def lex(text, at, line):
 
 def unquoted(s):
     return re.sub(r"\\(.)", lambda m: ESCAPES[m[1]], s[1:-1])
+
+
+LITERAL = re.compile(r'''//(?:\\\n|[^\n])*|/\*.*?\*/|R"(?P<d>[^\s()\\]{0,16})\((?P<raw>.*?)\)(?P=d)"|"(?P<str>(?:[^"\\\n]|\\.)*)"|'(?:[^'\\\n]|\\.)[^'\n]{0,6}?\'''', re.S)
+KINDS = r"(?:[iub]?vec[234]|mat[234](?:x[234])?|[iu]?(?:sampler|image)(?:1D|2D|3D|Cube|Buffer)\w*)"
+# What is a shader's text: a main that does something, a declaration, a block. Not the engine's empty stages, nor the lines it puts above a text.
+SHADER = re.compile(rf"\bvoid\s+main\s*\(\s*(?:void)?\s*\)(?!\s*\{{\s*\}})|^[ \t]*(?:layout\s*\([^)]*\)\s*)?(?:\w+[ \t]+){{0,4}}{KINDS}[ \t]+\w+\s*[(;=\[]"
+                    rf"|\b(?:buffer|uniform)\s+\w+\s*\{{", re.M)
+MAYBE = r"main *\(|vec[234][^_A-Za-z0-9]|mat[234][^_A-Za-z0-9]|mat[234]x[234]|(sampler|image)(1D|2D|3D|Cube|Buffer)|(buffer|uniform) +[A-Za-z_0-9]+ *($|\{|\\n)"  # (of a line: git grep's)
+CODE = (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".inc", ".inl")
 
 
 class Def:
@@ -144,6 +155,32 @@ class Sources:
                 tokens.append(Token("comment", rest[1], tokens[-1].line, 0))
         params = [p.strip() for p in m["params"].split(",")] if kind == "nl" and m["params"] is not None else None
         return Def(source, name, params, tokens, said_above(text, text.rfind("\n", 0, m.start() + 1) + 1), (m.end(), end))
+
+    def with_texts(self):
+        """The C files that may have a shader's text in them."""
+        where = [self.ref, "--"] if self.ref else ["--"]
+        r = subprocess.run(["git", "-C", self.tree, "grep", "-lIE", *([] if self.ref else ["--no-index", "--exclude-standard"]), "-e", MAYBE, *where, "Quake"], capture_output=True, text=True)
+        if r.returncode > 1:
+            raise Bad(f"git grep: {r.stderr.strip()}")
+        paths = sorted(p for x in r.stdout.splitlines() if (p := x[len(self.ref) + 1:] if self.ref else x).endswith(CODE))
+        self.fetch(paths)
+        return paths
+
+    def fetch(self, paths):
+        """A commit's files with one call of git (a hundred calls take minutes on a busy PC)."""
+        want = [p for p in paths if p not in self.texts] if self.ref else []
+        if want:
+            r = subprocess.run(["git", "-C", self.tree, "cat-file", "--batch"], input="".join(f"{self.ref}:{p}\n" for p in want).encode(), capture_output=True)
+            at = 0
+            for p in want:
+                end = r.stdout.find(b"\n", at)
+                head = r.stdout[at:end].split()
+                if len(head) != 3 or head[1] != b"blob":  # (read() says which one isn't there)
+                    at = end + 1
+                    continue
+                at = end + 1 + int(head[2])
+                self.texts[p] = r.stdout[end + 1:at].decode("utf-8").replace("\r\n", "\n")
+                at += 1
 
     def number(self, source, name):
         if (source, name) not in self.values:
@@ -232,6 +269,9 @@ class Mover:
     def __init__(self, sources, rows):
         self.src, self.rows, self.files, self.home = sources, rows, collections.OrderedDict(), {}
         self.numbers, self.macros, self.many = collections.OrderedDict(), {}, set()
+        self.stay = {(r.source, r.text.split()[0]) for r in rows if r.file == "!"}
+        self.rows = rows = [r for r in rows if r.file != "!"]
+        sources.fetch(list(dict.fromkeys(r.source for r in rows if r.source != "=")))
         for r in rows:
             if r.file != "-":
                 self.files.setdefault(r.file, []).append(r)
@@ -507,8 +547,42 @@ def is_empty(d):
     return all(t.kind == "comment" or t.kind == "str" and t.text == '""' or t.kind == "p" and t.text in "{}" for t in d.tokens)
 
 
+def strays(mover):
+    """The shaders' texts in C that no line of the table names: a merge of `next` brought them, and --empty would leave them there."""
+    known, out = collections.defaultdict(list), []
+    for source, name in mover.home:
+        try:
+            d = mover.src.find(source, name)
+        except Bad:  # (its file is gone)
+            d = None
+        if d:
+            known[source].append(d.span)
+    for path in mover.src.with_texts():
+        text = mover.src.read(path)
+        found = []
+        for m in LITERAL.finditer(text):
+            said = m["raw"] if m["raw"] is not None else re.sub(r"\\[nt]", "\n", m["str"] or "")
+            if SHADER.search(said) and not any(a <= m.start() < b for a, b in known[path]):
+                found.append(m.start())
+        code, last = LITERAL.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text) if found else "", None
+        for at in found:
+            names = [m for form in (r"^[ \t]*#[ \t]*define[ \t]+(\w+)", r"\b(\w+)[ \t]*(?:\[[^\]\n]*\])?\s*=(?!=)", r"^[A-Za-z_][^\n;=]*?\b(\w+)[ \t]*\([^\n;]*$")
+                     for m in list(re.finditer(form, code[:at], re.M))[-1:]]
+            name = max(names, key=lambda m: m.start())[1] if names else "?"
+            if name != last and (path, name) not in mover.stay:
+                again = any(k[0] == path and k[1].replace("()", "").split("::")[-1] == name for k in mover.home)
+                out.append(f"{path}:{text.count(chr(10), 0, at) + 1}: {name}: a shader's text that no line of {TABLE} names" + (" (a second one of this name)" if again else ""))
+            last = name
+    return out
+
+
+def is_emptied(mover):
+    """Was --empty here?"""
+    return any(os.path.exists(f"{mover.src.tree}/{key[0]}") and (d := mover.src.find(*key)) and is_empty(d) for key in mover.home)
+
+
 def check(mover, folder):
-    bad, empty, full = [], [], []
+    bad, empty, full = strays(mover), [], []
     for source, name in mover.home:
         try:
             d = mover.src.find(source, name)
@@ -735,9 +809,11 @@ def prove(mover, folder, dumps, out, sdk, planted=None):
             raise Bad(f"{[f for f, _ in files]}: the same string and different files")
         return text, files[0][1] + expanded(files[0][0]), files[0]
 
-    sets = {n: p for n, p in shader_dump.load_all(dumps).items() if not planted or n.startswith("pc_")}
-    if "pc_vr" not in sets:
-        raise Bad(f"{dumps}: no run of shader_dump.py's in it")
+    wanted = [n for n in shader_dump.SETS if not planted or n.startswith("pc_")]
+    lacking = [f"{n}: {why}" for n in wanted if (why := shader_dump.lacks(dumps, n))]
+    if lacking:
+        raise Bad(f"{dumps}: runs of shader_dump.py's are missing:\n  " + "\n  ".join(lacking))
+    sets = {n: shader_dump.load(dumps, n) for n in wanted}
     for s, progs in sets.items():
         for p in progs:
             stages = {}
@@ -948,7 +1024,15 @@ def main():
             print("every fault found" if not missed else f"{missed} faults missed")
             return 1 if missed else 0
         out = args.out or folder
-        texts = every_file(mover)
+        if args.ref and not args.out:
+            raise Bad("--ref without --check needs --out: this tree's files are not that commit's")
+        new = strays(mover)
+        if new:
+            raise Bad("\n".join(new))
+        if not args.ref and is_emptied(mover):  # the files are the texts now
+            texts = {NUMBERS: mover.file(NUMBERS)}
+        else:
+            texts = every_file(mover)
         for f, text in texts.items():
             os.makedirs(os.path.dirname(f"{out}/{f}"), exist_ok=True)
             with open(f"{out}/{f}", "w", encoding="utf-8", newline="\n") as h:

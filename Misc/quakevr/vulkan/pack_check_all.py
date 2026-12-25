@@ -2,7 +2,7 @@
 """pack_check_all.py -- pack_check.py's `all`: every program that the game makes today, in the prelude's form, packed for PC and Quest.
 
 The programs: the dump's (corpus.json and corpus/: what the running game handed to the driver, MAP_SHADERS.md) and those that no run
-made, put together here from the sources. glsl_to_vk.py --prelude turns them into texts for pack.py.
+made, put together here from that time's C sources. glsl_to_vk.py --prelude turns them into texts for pack.py.
 """
 import json
 import os
@@ -14,31 +14,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 sys.path[:0] = [HERE]
 import pack  # noqa: E402
+import shader_move  # noqa: E402
+
+WITH_TEXTS = "3c7b4a4229"  # a commit that has them: later ones have empty strings (shader_move.py --empty)
 
 
 def read(*path):
     with open(os.path.join(REPO, *path), encoding="utf-8", errors="replace") as f:
         return f.read()
-
-
-def c_string(text):
-    """The C string literals in a piece of source, joined."""
-    return "".join(x.encode().decode("unicode_escape") for x in re.findall(r'"((?:[^"\\]|\\.)*)"', text))
-
-
-def in_tile(out):
-    """vr/iw/gl_shaders_reload.c's VR_InTileFragmentGLSL, run: it is put together from macros."""
-    from pack_check import cc
-    function = re.search(r"const char \*VR_InTileFragmentGLSL \(void\)\n\{.*?\n\}\n", read("Quake", "vr", "iw", "gl_shaders_reload.c"), re.S)[0]
-    source = read("Quake", "gl_shaders.c")
-    heads = re.findall(r'^#include "[\w/]+\.h"', source[:source.index('#include "q_ctype.h"')], re.M)  # what gl_shaders.h needs before it, and itself
-    path = os.path.join(out, "in_tile.c")
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(heads) + "\n#undef main\n" + function + "int main (void) { const char *s = VR_InTileFragmentGLSL (); fwrite (s, 1, strlen (s), stdout); return 0; }\n")
-    code, said = cc(["-w", "-I" + os.path.join(REPO, "Quake"), "-I" + os.path.join(REPO, "Windows", "SDL2", "include"), path, "-o", os.path.join(out, "in_tile.exe")])
-    if code:
-        raise SystemExit("the in-tile shader's text can't be had:\n" + said[:2000])
-    return subprocess.run([os.path.join(out, "in_tile.exe")], capture_output=True, text=True).stdout
 
 
 def not_dumped(corpus, texts, out):
@@ -68,12 +51,11 @@ def not_dumped(corpus, texts, out):
         if not p["mv"] and p["set"].startswith("es" if "unlit" in family else "pc") and family in ("alias gore", "alias skin", "alias lean", "world unlit decal retro") and (family, p["set"][:2], True) not in have:
             add(p["name"] + " (multiview)", after_header(twin))
     full = next(p for p in corpus["programs"] if p["name"] == "vr flat look")["stages"]["vert"]
-    add("in-tile grade", {"vert": texts(full, "vert"), "frag": in_tile(out)})
-    add("dlss depth copy", {"comp": re.search(r'depthCopyCs = R"\((.*?)\)"', read("Quake", "vr", "vr_dlss.cpp"), re.S)[1]})
-    bits = read("Quake", "vr", "vr_glutil.cpp")
-    add("depth readback", {e: c_string(re.search(rf"{n} =(.*?);\n(?:constexpr|\n)", bits, re.S)[1]) for e, n in (("vert", "depthBitsVs"), ("frag", "depthBitsFs"))})
-    gui = read("Quake", "thirdparty", "imgui", "imgui_impl_opengl3.cpp")
-    pair = {e: "#version 430\n" + c_string(re.search(rf"{n}_shader_glsl_410_core =(.*?);\n\n", gui, re.S)[1]) for e, n in (("vert", "vertex"), ("frag", "fragment"))}
+    c = shader_move.Mover(shader_move.Sources(REPO, WITH_TEXTS), shader_move.read_table(read(*shader_move.TABLE.split("/"))))
+    add("in-tile grade", {"vert": texts(full, "vert"), "frag": c.value("Quake/vr/iw/gl_shaders_reload.c", "VR_InTileFragmentGLSL()")})
+    add("dlss depth copy", {"comp": c.value("Quake/vr/vr_dlss.cpp", "depthCopyCs")})
+    add("depth readback", {"vert": c.value("Quake/vr/vr_glutil.cpp", "depthBitsVs"), "frag": c.value("Quake/vr/vr_glutil.cpp", "depthBitsFs")})
+    pair = {e: "#version 430\n" + c.value("Quake/thirdparty/imgui/imgui_impl_opengl3.cpp", f"{n}_shader_glsl_410_core") for e, n in (("vert", "vertex"), ("frag", "fragment"))}
     pair["vert"] = pair["vert"].replace("uniform mat4 ProjMtx", "layout(location = 0) uniform mat4 ProjMtx")
     pair["frag"] = pair["frag"].replace("uniform sampler2D Texture", "layout(binding = 0) uniform sampler2D Texture")
     add("imgui", pair)
