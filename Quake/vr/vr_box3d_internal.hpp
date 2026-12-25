@@ -710,6 +710,10 @@ struct Limb
     // The holding hand's body, in the way of what hangs (syncGripHand): whose it was made of, and which part was the root.
     b3BodyId fist{b3_nullBodyId};
     int      fistOf{-1}, fistRoot{-1};
+    // Where the root was in the hand holding it (carryParts).
+    bool      inHand{false};
+    glm::vec3 handPos{0.f};
+    glm::quat handRot{1.f, 0.f, 0.f, 0.f};
 };
 
 struct World

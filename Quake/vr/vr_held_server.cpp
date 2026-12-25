@@ -150,14 +150,8 @@ void closeRims(const za::Vector<int>& corners, za::Vector<Triangle>& out)
 }
 
 // A jointed limb's triangles bent as it is now (vr_box3d_limb.cpp), as its skinned copy is drawn; with `only`, that
-// part's first: the triangles it moves the most (without `rest` those alone, closed where the next part goes on).
-int limbTriangles(edict_t*              ent,
-                  const qmodel_t*       model,
-                  const DrawnTransform& xf,
-                  int                   parts,
-                  za::Vector<Triangle>& out,
-                  int                   only = -1,
-                  bool                  rest = true)
+// part's first: the triangles it moves the most.
+int limbTriangles(edict_t* ent, const qmodel_t* model, const DrawnTransform& xf, int parts, za::Vector<Triangle>& out, int only = -1)
 {
     const ragdoll::Rig* rig = ragdoll::limbRigFor(const_cast<qmodel_t*>(model));
     const auto*         hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
@@ -206,7 +200,7 @@ int limbTriangles(edict_t*              ent,
     {
         for (int i = 0; i + 2 < hdr->numindexes; i += 3)
         {
-            if ((only < 0 || share(i) + share(i + 1) + share(i + 2) > 1.5f) != mine || (!mine && !rest))
+            if ((only < 0 || share(i) + share(i + 1) + share(i + 2) > 1.5f) != mine)
             {
                 continue;
             }
@@ -769,7 +763,7 @@ glm::vec3 drawnModelPoint(edict_t* ent, const glm::vec3& p)
     return xf.modelPoint(p);
 }
 
-bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out, int part, int* own, bool rest)
+bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out, int part, int* own)
 {
     out.clear();
     const int       index = static_cast<int>(ent->v.modelindex);
@@ -783,7 +777,7 @@ bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out, int part, int* own,
                                       progs::fieldVec(ent, f.model_offset)};
         za::Vector<Triangle>&      tris = heldScratch.partTris;
         tris.clear();
-        const int mine = limbTriangles(ent, model, xf, static_cast<int>(model->numframes), tris, part, rest);
+        const int mine = limbTriangles(ent, model, xf, static_cast<int>(model->numframes), tris, part);
         if (own)
         {
             *own = mine * 3;

@@ -654,6 +654,46 @@ void dampLimb(Limb& l, edict_t* ent)
 
 // After the slots' (syncEntities): each piece's parts made, joined to the root's body as it is now, carried along when
 // the QC moved the piece, let go of when it is gone.
+// Taken, or laid otherwise in the hand (grip::serverTake, handOff), the piece goes there whole, bent as it was: only
+// its root went, up to 20 cm and half a turn in a frame, and the rest came after it through the hand (an elbow of 65
+// degrees at 134) and stayed in it.
+static void carryParts(Limb& l, edict_t* ent, b3BodyId base, bool loose)
+{
+    grip::Place now;
+    const bool  inHand = !loose && grip::serverPlace(l.num, now);
+    const auto  rot    = inHand ? glm::normalize(glm::quat_cast(now.rot)) : l.handRot;
+    const bool  laid   = inHand && (!l.inHand || glm::distance(now.pos, l.handPos) > 0.2f ||
+                                    za::fabs(glm::dot(rot, l.handRot)) < 0.9998f); // (2 degrees)
+    l.inHand           = inHand;
+    if (!inHand)
+    {
+        return;
+    }
+    l.handPos = now.pos;
+    l.handRot = rot;
+    if (!laid)
+    {
+        return;
+    }
+    const LimbPose root  = entityPose(ent);
+    const auto     place = [&](b3BodyId body, const LimbPose& at)
+    {
+        b3Body_SetTransform(body, world->toM(at.pos), toB3(at.rot));
+        b3Body_SetLinearVelocity(body, b3Vec3_zero);
+        b3Body_SetAngularVelocity(body, b3Vec3_zero);
+        b3Body_SetAwake(body, true);
+    };
+    place(base, root);
+    for (int b = 0; b < l.rig->numBones; b++)
+    {
+        if (b != l.root)
+        {
+            place(l.body[static_cast<za::SizeT>(b)], inPose(root, l.local[static_cast<za::SizeT>(b)]));
+        }
+    }
+    l.asleep = false;
+}
+
 void syncLimbs(float dt, double now)
 {
     world->limbsNow = now;
@@ -731,6 +771,7 @@ void syncLimbs(float dt, double now)
                 b3Body_SetAwake(l.body[static_cast<za::SizeT>(b)], true);
             }
         }
+        carryParts(l, ent, base, loose);
         if (widestGap(l) > jointGapMost * za::max(l.scale, 1.f))
         {
             const LimbPose root = bodyPose(base);
@@ -903,7 +944,18 @@ void limbMade(edict_t* ent, edict_t* from, int bone)
     {
         return;
     }
-    Limb&     l = ensureLimb(ent, *rig);
+    Limb& l = ensureLimb(ent, *rig);
+    if (NUM_FOR_EDICT(from) <= svs.maxclients)
+    {
+        // (a test's, not off his own body: straight. With his bones' turns its elbow began at 176 degrees)
+        const char* const own = PR_GetString(from->v.model);
+        const za::SizeT   n   = ZA_STRLEN(own);
+        const char* const its = PR_GetString(ent->v.model);
+        if (n == 0 || ZA_STRNCMP(its, own, n) != 0 || its[n] != '#')
+        {
+            return;
+        }
+    }
     glm::quat turn{1.f, 0.f, 0.f, 0.f};
     for (int b = 0; b < rig->numBones; b++)
     {
@@ -1039,12 +1091,6 @@ bool limbPartPose(edict_t* ent, int part, glm::quat& rot, glm::vec3& pos, float*
         *scale = l->scale;
     }
     return true;
-}
-
-bool limbHangs(int num)
-{
-    const Limb* l = limbOf(num);
-    return l && !l->stiff;
 }
 
 za::U32 limbSerial(int num)

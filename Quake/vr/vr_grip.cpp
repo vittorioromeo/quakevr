@@ -684,14 +684,11 @@ void settle(int num, edict_t* player, int hand, const Held& h, float turnMost, b
     }
 }
 
-// What is drawn of `e` into `prop` (of a jointed cut-off limb its part `part`: box3d::limbGrip), and its box. `alone`:
-// that part without the others, for the hand they give way to (they hang from it: box3d's syncGripHand; the seat worked
-// out for the piece as it lay left a gap where another part lay over the hand, then swung away).
-void surfaceOf(edict_t* e, int part, Prop& prop, bool alone)
+// What is drawn of `e` into `prop` (of a jointed cut-off limb its part `part`: box3d::limbGrip), and its box.
+void surfaceOf(edict_t* e, int part, Prop& prop)
 {
     prop.own = 0;
-    if (!held::drawnVertices(e, prop.vertices, part, &prop.own, !alone || !box3d::limbHangs(NUM_FOR_EDICT(e))) ||
-        prop.vertices.empty())
+    if (!held::drawnVertices(e, prop.vertices, part, &prop.own) || prop.vertices.empty())
     {
         prop.vertices.clear();
         prop.lo = geom::vec(e->v.mins);
@@ -728,7 +725,7 @@ glm::vec3 serverTake(edict_t*         e,
     h.frame      = handFrameOf(player, hand, left); // (each player's own: B3d)
     h.prop.brush = model && model->type == mod_brush;
     h.prop.slot  = model ? props::slotForModel(model) : -1;
-    surfaceOf(e, static_cast<int>(e->v.frame), h.prop, true); // (a jointed limb: the part it holds)
+    surfaceOf(e, static_cast<int>(e->v.frame), h.prop); // (a jointed limb: the part it holds)
     const glm::mat3 handAxes = held::axesFromAngles(handAngles, true);
     h.taken.pos              = {offset.x, -offset.y, offset.z};
     h.taken.rot              = glm::transpose(handAxes) * held::axesFromAngles(e->v.angles, h.prop.brush);
@@ -1018,7 +1015,7 @@ bool palmShift(edict_t* ent, edict_t* player, int hand, const Place& current, gl
     {
         limb.slot  = h.prop.slot;
         limb.brush = h.prop.brush;
-        surfaceOf(ent, box3d::limbPartAt(ent, fistPoint(player, hand)), limb, false);
+        surfaceOf(ent, box3d::limbPartAt(ent, fistPoint(player, hand)), limb);
     }
     const Prop& prop = limb.slot >= 0 ? limb : h.prop;
     Place       p{surfacePlace(prop, frame, current), current.rot};
@@ -1059,7 +1056,7 @@ bool handOff(int num, edict_t* player, int hand, Place& current, const glm::mat3
     if (box3d::limbSerial(num))
     {
         edict_t* const ent = EDICT_NUM(num);
-        surfaceOf(ent, static_cast<int>(ent->v.frame), h.prop, true); // (the part this hand holds, not the other's)
+        surfaceOf(ent, static_cast<int>(ent->v.frame), h.prop); // (the part this hand holds, not the other's)
     }
     if (h.pouch || !laidFreely(h.prop))
         return false;

@@ -62,14 +62,15 @@ constexpr float drawnReachCm        = 6.f; // a drawn vertex further out of a hu
 constexpr int   palmSkinMost        = 24;  // seat's points: the palm's side
 constexpr int   padMost             = 8;   // a finger's
 constexpr int   seatCells           = 56;  // seat's height field: cells a side
-constexpr float fingerIn = 0.6f;  // cm an open finger may be in the thing laid on the palm (it lies back a little)
-constexpr float turnCost = 0.02f; // against each degree it is turned
-constexpr float fingerOn = 0.8f;  // for each finger that can close on it (3 for the whole palm on it)
-constexpr float goodSeat = 6.f;   // of the 7 there is at most: not turned to look for better
-constexpr float thumbIn  = 2.5f;  // the thumb (it lies back beside the palm: vr_grasp.cpp laidTurns)
-constexpr float backCost = 1.5f;  // seat's: against each cm the thing is off the palm for a finger
-constexpr float backMost = 1.25f; // cm it is off the palm for a finger at most (deeper in it, the finger stays in it)
-constexpr float none     = handfit::none;
+constexpr float fingerIn  = 0.6f;  // cm an open finger may be in the thing laid on the palm (it lies back a little)
+constexpr float turnCost  = 0.02f; // against each degree it is turned
+constexpr float fingerOn  = 0.8f;  // for each finger that can close on it (3 for the whole palm on it)
+constexpr float goodSeat  = 6.f;   // of the 7 there is at most: not turned to look for better
+constexpr float thumbIn   = 2.5f;  // the thumb (it lies back beside the palm: vr_grasp.cpp laidTurns)
+constexpr float backCost  = 1.5f;  // seat's: against each cm the thing is off the palm for a finger
+constexpr float otherCost = 1.f;   // seat's: against each cm another part of a limb is in the hand
+constexpr float backMost  = 1.25f; // cm it is off the palm for a finger at most (deeper in it, the finger stays in it)
+constexpr float none      = handfit::none;
 
 // The rig's points (its vertices' indices), chosen once per rig: the palm joint's, and each finger's.
 struct RigPoints
@@ -128,7 +129,7 @@ struct Scratch
     za::Vector<glm::vec3> prop;
     za::Vector<glm::vec3> fitProp;
     Inputs                shape;
-    bool                  mine[seatCells][seatCells];    // whether that surface is the held part's
+    float                 others[seatCells][seatCells];  // the same of a limb's other parts
     float                 heights[seatCells][seatCells]; // seat's: how far off the palm's plane the surface is
     float                 ends[seatCells][seatCells];    // and where what of it is behind the hand ends
 };
@@ -567,13 +568,14 @@ Laid layOn(const OpenSkin&              skin,
     hi += glm::vec3{across};
     const float cell    = za::fmax(hi.x - lo.x, hi.z - lo.z) / static_cast<float>(seatCells);
     auto&       heights = gripfitScratch.heights;
-    auto&       mine    = gripfitScratch.mine;
+    auto&       others  = gripfitScratch.others;
     auto&       ends    = gripfitScratch.ends;
     for (int cx = 0; cx < seatCells; cx++)
     {
         for (int cz = 0; cz < seatCells; cz++)
         {
             heights[cx][cz] = none;
+            others[cx][cz]  = none;
             ends[cx][cz]    = -none;
         }
     }
@@ -590,10 +592,10 @@ Laid layOn(const OpenSkin&              skin,
             {
                 ends[cx][cz] = h < behind ? za::fmax(ends[cx][cz], h) : ends[cx][cz];
             }
-            else if (h > ends[cx][cz] && h < heights[cx][cz])
+            else if (auto& heights = held ? gripfitScratch.heights : gripfitScratch.others;
+                     h > ends[cx][cz] && h < heights[cx][cz])
             {
                 heights[cx][cz] = h;
-                mine[cx][cz]    = held;
             }
         };
         for (za::SizeT i = 0; i + 2 < drawn.size(); i += 3)
@@ -636,17 +638,17 @@ Laid layOn(const OpenSkin&              skin,
     // The hand tried across it every 1.5 cm: laid on the palm there, but no deeper in a finger than that can open away
     // from; how much of the palm it is under, which fingers can close on it; against how far it goes and what is left
     // between it and the palm.
-    const auto over = [&](const glm::vec3& q, float dx, float dz)
+    const auto heightAt = [&](const auto& of, const glm::vec3& q, float dx, float dz)
     {
         const int   cx = cellOf(q.x + dx, lo.x), cz = cellOf(q.z + dz, lo.z);
-        const float h = cx >= 0 && cz >= 0 && cx < seatCells && cz < seatCells ? heights[cx][cz] : none;
+        const float h = cx >= 0 && cz >= 0 && cx < seatCells && cz < seatCells ? of[cx][cz] : none;
         return h < none ? h - q.y : none;
     };
-    const auto heldAt = [&](const glm::vec3& q, float dx, float dz)
-    { return mine[cellOf(q.x + dx, lo.x)][cellOf(q.z + dz, lo.z)]; }; // (where over() found some)
-    const float allowed = za::fmax(vr_grip_fit_palm_depth.value, 0.f) * cm;
-    const float step    = 1.5f * cm;
-    const int   steps   = static_cast<int>(across / step);
+    const auto  over       = [&](const glm::vec3& q, float dx, float dz) { return heightAt(heights, q, dx, dz); };
+    const auto  overOthers = [&](const glm::vec3& q, float dx, float dz) { return heightAt(others, q, dx, dz); };
+    const float allowed    = za::fmax(vr_grip_fit_palm_depth.value, 0.f) * cm;
+    const float step       = 1.5f * cm;
+    const int   steps      = static_cast<int>(across / step);
     Laid        out;
     for (int ix = -steps; ix <= steps; ix++)
     {
@@ -673,7 +675,7 @@ Laid layOn(const OpenSkin&              skin,
             int under = 0;
             for (int i = 0; i < skin.palms; i++)
             {
-                under += gap[i] < near + cm && heldAt(skin.palm[i], dx, dz) ? 1 : 0;
+                under += gap[i] < near + cm ? 1 : 0;
             }
             if (under == 0)
             {
@@ -696,6 +698,18 @@ Laid layOn(const OpenSkin&              skin,
                 back = za::fmax(back, -least - (f == handrig::Thumb ? thumbIn : fingerIn) * cm);
             }
             value -= backCost * back / cm;
+            if (own > 0)
+            {
+                // (what of its other parts is in the hand there: they give way, but not where they are joined)
+                float in = 0.f;
+                for (int i = 0; i < skin.palms + skin.pads; i++)
+                {
+                    in = za::fmax(in,
+                                  near - back -
+                                      overOthers(i < skin.palms ? skin.palm[i] : skin.pad[i - skin.palms], dx, dz));
+                }
+                value -= otherCost * za::fmax(in / cm - fingerIn, 0.f);
+            }
             if (value > out.value)
             {
                 out.value = value;

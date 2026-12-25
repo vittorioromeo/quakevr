@@ -186,7 +186,7 @@ void benchFistGap(edict_t* ent, const za::Vector<glm::vec4>& spheres, float allo
 // the brush model's faces), in its axes relative to its origin, three a triangle; false if it has none (the rigid
 // bodies' convex hulls, vr_box3d.cpp).
 // With `part`, only that part's of a jointed cut-off limb (the one a hand holds: the rest swings).
-[[nodiscard]] bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out, int part = -1, int* own = nullptr, bool rest = true);
+[[nodiscard]] bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out, int part = -1, int* own = nullptr);
 
 // Server side: the mean of drawnVertices (its drawn shape's middle, in its axes relative to its origin), the same bit
 // for bit, kept for each model, pose and drawn transform (the buried test: every rigid body that moves, every frame);
