@@ -268,29 +268,104 @@ void moverNote(int e, const edict_t* ent)
 //   (VR_FindRadius_MayMove: sv_phys.c's gravity, Box3D's bodies, the throws, the tools);
 // - a reset (a map, a load, the edicts' count changed): every edict in use read again at the next search.
 // A search drops the listed ones that are no movers now (a change lists them again). vr_findradius_movercheck 1: each
-// search made the grid's way too and compared. sv_perf_off 16384: the grid's way (A/B).
+// search made by the walk too and compared. sv_perf_off 16384: the grid's way (A/B).
+// Each listed edict's box as it was last linked is kept beside the list (nearboxes): a clean edict's middle is in it
+// (what the grid stands on, above), so one whose box is outside the sphere's is passed over without its edict being
+// read (ad_tears, every monster awake: 500 searches a tick of 540 listed edicts, each two or three cache misses). A
+// dirty one's box is everything: tested by itself. The first search of a server frame reads them all.
+struct MoverBox
+{
+    float lo[3], hi[3];
+};
 struct MayMove
 {
-    za::Vector<unsigned char> listed; // [max_edicts] in `list`; empty: every edict to be read again
-    za::Vector<int>           list;   // in no order
-    auto                      members()
+    za::Vector<int> slot; // [max_edicts] its place in `list` + 1 (0: not listed); empty: every edict to be read again
+    za::Vector<int> list; // in no order
+    za::Vector<MoverBox> box;          // [list] its linked box; `everywhere` while it is dirty
+    double               sweptAt{-1.}; // the server time every listed edict was last read
+    auto                 members()
     {
-        return mem::list(listed, list);
+        return mem::list(slot, list, box, sweptAt);
     }
 };
+constexpr float     moverFar = 3e38f;
+constexpr MoverBox  everywhere{{-moverFar, -moverFar, -moverFar}, {moverFar, moverFar, moverFar}};
 mem::Cache<MayMove> mayMove{"findradius movers listed", mem::Never}; // seat-shared: the server's (one server)
 bool                moverCheck = false; // seat-shared: the server's check (vr_findradius_movercheck)
 long long           moverDiffs = 0; // seat-shared: the server's (its differences since the last vr_findradius_stats)
 
+// Whether the list is the server's edicts' (not: every edict to be read again).
+[[nodiscard]] bool mayMoveKnown(const MayMove& m)
+{
+    return static_cast<int>(m.slot.size()) == sv.qcvm.max_edicts;
+}
+
 void mayMoveAdd(int e)
 {
     MayMove& m = mayMove;
-    if (e <= 0 || static_cast<int>(m.listed.size()) != sv.qcvm.max_edicts || m.listed[static_cast<za::SizeT>(e)])
+    if (e <= 0 || !mayMoveKnown(m) || m.slot[static_cast<za::SizeT>(e)])
     {
         return; // (none, every edict to be read again, or listed)
     }
-    m.listed[static_cast<za::SizeT>(e)] = 1;
     m.list.pushBack(e);
+    m.box.pushBack(everywhere);
+    m.slot[static_cast<za::SizeT>(e)] = static_cast<int>(m.list.size());
+}
+
+// A listed edict's box: `everywhere` as it is marked dirty, its linked one as it is made clean.
+void mayMoveBox(int e, const MoverBox& box)
+{
+    MayMove& m = mayMove;
+    if (mayMoveKnown(m) && m.slot[static_cast<za::SizeT>(e)])
+    {
+        m.box[static_cast<za::SizeT>(m.slot[static_cast<za::SizeT>(e)] - 1)] = box;
+    }
+}
+
+// The edict marked dirty (Tracking), its box with it.
+void dirtied(Tracking& t, int e)
+{
+    dirty(t, e);
+    mayMoveBox(e, everywhere);
+}
+
+[[nodiscard]] MoverBox linkedBox(const edict_t* ent)
+{
+    return {{ent->v.absmin[0], ent->v.absmin[1], ent->v.absmin[2]}, {ent->v.absmax[0], ent->v.absmax[1], ent->v.absmax[2]}};
+}
+
+// Whether the edict's middle (the walk's, in its precision) is in its abs box.
+[[nodiscard]] bool middleInBox(const edict_t* ent)
+{
+    for (int k = 0; k < 3; k++)
+    {
+        const double middle = ent->v.origin[k] + (ent->v.mins[k] + ent->v.maxs[k]) * 0.5;
+        if (!(middle >= ent->v.absmin[k] && middle <= ent->v.absmax[k]))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The box round a sphere, with room for the roundings: a middle within it passes the box (its linked box holds it).
+[[nodiscard]] MoverBox sphereBox(const float* org, float r)
+{
+    MoverBox b;
+    for (int k = 0; k < 3; k++)
+    {
+        const float margin = 1.f + 1e-5f * (ZA_MATH_FABSF(org[k]) + r);
+        b.lo[k]            = org[k] - r - margin;
+        b.hi[k]            = org[k] + r + margin;
+    }
+    return b;
+}
+
+// Whether two boxes are apart (one that is not a number: no).
+[[nodiscard]] inline bool apart(const MoverBox& a, const MoverBox& b)
+{
+    return (a.lo[0] > b.hi[0]) | (a.hi[0] < b.lo[0]) | (a.lo[1] > b.hi[1]) | (a.hi[1] < b.lo[1]) | (a.lo[2] > b.hi[2]) |
+           (a.hi[2] < b.lo[2]);
 }
 
 // The list, every edict read again if it must be; nullptr without the server's edicts.
@@ -301,16 +376,17 @@ void mayMoveAdd(int e)
         return nullptr;
     }
     MayMove& m = mayMove;
-    if (static_cast<int>(m.listed.size()) != sv.qcvm.max_edicts)
+    if (!mayMoveKnown(m))
     {
-        m.listed.assign(static_cast<za::SizeT>(sv.qcvm.max_edicts), 0);
+        m.slot.assign(static_cast<za::SizeT>(sv.qcvm.max_edicts), 0);
         m.list.clear();
+        m.box.clear();
+        m.sweptAt = -1.;
         for (int e = 1; e < sv.qcvm.num_edicts; e++)
         {
             if (isMover(findradiusEdictAt(e)))
             {
-                m.listed[static_cast<za::SizeT>(e)] = 1;
-                m.list.pushBack(e);
+                mayMoveAdd(e);
             }
         }
     }
@@ -432,19 +508,11 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
     stats.listed += static_cast<long long>(kept);
     listed.resize(kept);
 
-    // A box round the sphere, with room for the roundings: a middle within it passes the box (its linked box holds it).
-    const float r = ZA_MATH_SQRTF(rad);
-    float       lo[3], hi[3];
-    for (int k = 0; k < 3; k++)
-    {
-        const float margin = 1.f + 1e-5f * (ZA_MATH_FABSF(org[k]) + r);
-        lo[k]              = org[k] - r - margin;
-        hi[k]              = org[k] + r + margin;
-    }
+    const MoverBox        sphere     = sphereBox(org, ZA_MATH_SQRTF(rad));
     za::Vector<edict_t*>& candidates = lists.candidates;
     candidates.resize(static_cast<za::SizeT>(numEdicts));
     int count = 0;
-    SV_AreaRadiusCandidates(lo, hi, candidates.data(), &count, numEdicts);
+    SV_AreaRadiusCandidates(sphere.lo, sphere.hi, candidates.data(), &count, numEdicts);
     stats.candidates += count;
     const byte* base = reinterpret_cast<const byte*>(sv.qcvm.edicts);
     for (int i = 0; i < count; i++)
@@ -468,27 +536,46 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
 
 // findradiusmoving's search through the possible movers (MayMove): the listed ones it wants, sorted into edict order;
 // those no longer movers dropped.
-void moverSearch(MayMove& m, const float* org, float rad, za::Vector<edict_t*>& out)
+void moverSearch(const Tracking& t, MayMove& m, const float* org, float rad, za::Vector<edict_t*>& out)
 {
     out.clear();
-    const int numEdicts = sv.qcvm.num_edicts;
-    za::SizeT kept      = 0;
+    const int      numEdicts = sv.qcvm.num_edicts;
+    const MoverBox sphere    = sphereBox(org, ZA_MATH_SQRTF(rad));
+    const double   now       = sv.qcvm.time;
+    const bool     sweep     = m.sweptAt != now;
+    m.sweptAt                = now;
+    za::SizeT kept           = 0;
     for (za::SizeT i = 0; i < m.list.size(); i++)
     {
-        const int e   = m.list[i];
-        edict_t*  ent = findradiusEdictAt(e);
-        if (e >= numEdicts || !isMover(ent))
+        const int e = m.list[i];
+        if (sweep || !apart(m.box[i], sphere))
         {
-            m.listed[static_cast<za::SizeT>(e)] = 0; // (taken again, or made a mover: listed then)
-            continue;
+            edict_t* ent = findradiusEdictAt(e);
+            if (e >= numEdicts || !isMover(ent))
+            {
+                m.slot[static_cast<za::SizeT>(e)] = 0; // (taken again, or made a mover: listed then)
+                continue;
+            }
+            if (sweep)
+            {
+                const bool clean = !(t.state[static_cast<za::SizeT>(e)] & stateDirty) && middleInBox(ent);
+                m.box[i]         = clean ? linkedBox(ent) : everywhere; // (listed without being linked since: a store)
+            }
+            if (wanted(ent, org, rad))
+            {
+                out.pushBack(ent);
+            }
         }
-        m.list[kept++] = e;
-        if (wanted(ent, org, rad))
+        if (kept != i)
         {
-            out.pushBack(ent);
+            m.list[kept]                      = e;
+            m.box[kept]                       = m.box[i];
+            m.slot[static_cast<za::SizeT>(e)] = static_cast<int>(kept) + 1;
         }
+        kept++;
     }
     m.list.resize(kept);
+    m.box.resize(kept);
     if (out.size() > 1)
     {
         za::quickSort(out.data(), out.data() + out.size());
@@ -560,7 +647,7 @@ void search(const float* org, float rad)
     MayMove* m = moverSpeed >= 0.f && t && !(static_cast<int>(sv_perf_off.value) & 16384) ? mayMoveReady() : nullptr;
     if (m)
     {
-        moverSearch(*m, org, rad, found);
+        moverSearch(*t, *m, org, rad, found);
         if (moverCheck)
         {
             za::Vector<edict_t*>& other = lists.candidates; // (the grid's own scratch: gridSearch's after it is read)
@@ -684,7 +771,10 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
     {
         return 1;
     }
-    const float r2                 = rad * rad;
+    const float    r2              = rad * rad;
+    const MoverBox sphere          = sphereBox(org, ZA_MATH_FABSF(rad));
+    const MayMove& listed          = mayMove;
+    const bool     boxes           = mayMoveKnown(listed);
     moverSpeed                     = 0.f;
     bool                   near    = false;
     const za::Vector<int>* both[2] = {&m->now, &m->last};
@@ -692,6 +782,11 @@ extern "C" int VR_FindRadius_MoverNear(const float* org, float rad)
     {
         for (int e : *list)
         {
+            const int slot = boxes ? listed.slot[static_cast<za::SizeT>(e)] : 0;
+            if (slot && apart(listed.box[static_cast<za::SizeT>(slot - 1)], sphere))
+            {
+                continue; // (MayMove: its middle is not near, its edict not read)
+            }
             if (e < sv.qcvm.num_edicts && wanted(findradiusEdictAt(e), org, r2))
             {
                 near = true;
@@ -714,7 +809,7 @@ extern "C" void VR_FindRadius_Dirty(edict_t* ed)
     Tracking* t = e > 0 ? ready() : nullptr;
     if (t)
     {
-        dirty(*t, e);
+        dirtied(*t, e);
     }
 }
 
@@ -731,18 +826,15 @@ extern "C" void VR_FindRadius_Linked(edict_t* ed)
     {
         mayMoveAdd(e);
     }
+    mayMoveBox(e, linkedBox(ed));
     unsigned char& s = t->state[static_cast<za::SizeT>(e)];
     if (ed->v.solid != solidNot)
     {
-        // In the grid by its abs box: clean only when that box holds its middle (the walk's, in its precision).
-        for (int k = 0; k < 3; k++)
+        // In the grid by its abs box: clean only when that box holds its middle.
+        if (!middleInBox(ed))
         {
-            const double middle = ed->v.origin[k] + (ed->v.mins[k] + ed->v.maxs[k]) * 0.5;
-            if (!(middle >= ed->v.absmin[k] && middle <= ed->v.absmax[k]))
-            {
-                dirty(*t, e);
-                return;
-            }
+            dirtied(*t, e);
+            return;
         }
     }
     s &= static_cast<unsigned char>(~stateDirty); // (still listed: the next search drops it)
@@ -758,7 +850,7 @@ extern "C" void VR_FindRadius_Reset()
         Movers& m = movers;
         m.at.clear(); // (the movers' lists begin again: movernear can't tell for two frames)
         MayMove& mm = mayMove;
-        mm.listed.clear(); // (every edict read again at the next search)
+        mm.slot.clear(); // (every edict read again at the next search)
     }
 }
 
@@ -796,7 +888,7 @@ void markDirty(int e)
     Tracking* t = e > 0 ? ready() : nullptr;
     if (t && e < static_cast<int>(t->state.size()))
     {
-        dirty(*t, e);
+        dirtied(*t, e);
         moverNote(e, findradiusEdictAt(e));
     }
 }

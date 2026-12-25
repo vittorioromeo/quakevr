@@ -1559,3 +1559,38 @@ its hips on both builds. `holstersway` allows 10 cm and went 3 mm over it once i
 
 `mp_loss` took B's rate from one second (74 packets), a part of it at a wall: 9.6 to 12.2 KB/s from run to run on one build. It now takes 8 s of
 walking forth and back. The 13 to 16 KB/s noted on 2026-12-22 did not come back on today's build before the change.
+## nearboxes: the search for things moving near a weapon reads fewer edicts (branch agent/nearboxes, 2026-12-25)
+
+An armed enemy's weapon asks several times a second whether something flies near it (`findradiusmoving`, `movernear`). Each search read
+every listed possible mover, about 540 edicts in ad_tears, pages apart in memory. Now each one's box, as last linked, is kept beside the
+list (`MoverBox`, vr_findradius.cpp) and an edict whose box is outside the sphere's is not read. A dirty edict's box is everything; the
+first search of a server frame reads them all. questperf2 left this out: it gave nothing beyond the spread on the Quest.
+
+**Cost** (PC, ThinLTO, flat, 360 frames a second at most, alone on the machine, interleaved pairs, medians and [least-most], ms; ad_tears
+with all 675 monsters awake, 16 s; 3 pairs each):
+
+| | frame CPU median | p95 | p99 | a server tick |
+|---|---|---|---|---|
+| ad_tears, old | 3.73 [3.72-3.81] | 14.34 [14.17-14.47] | 18.22 [17.97-18.92] | 8.94 [8.88-9.02] |
+| ad_tears, new | 3.82 [3.72-3.88] | 13.64 [13.47-13.69] | 17.06 [16.91-17.08] | 8.38 [8.22-8.43] |
+| fight48, old | 3.85 [3.56-3.86] | 7.44 [6.76-7.45] | 8.73 [7.70-8.78] | 2.33 [2.15-2.36] |
+| fight48, new | 3.85 [3.84-3.86] | 7.40 [7.38-7.44] | 8.65 [8.65-8.74] | 2.32 [2.32-2.34] |
+| e1m1, walked, old | 2.92 [2.91-2.94] | 4.11 [4.11-4.13] | 4.57 [4.55-4.60] | 0.73 [0.70-0.76] |
+| e1m1, walked, new | 2.92 [2.92-2.93] | 4.10 [4.09-4.11] | 4.55 [4.54-4.59] | 0.71 [0.70-0.71] |
+
+(fight48's first old run is the odd one. Two more pairs there were disturbed by something else on the machine, p99 14 to 39 ms on
+both sides, and are left out; their ticks: 2.50 and 2.39 old, 2.46 and 2.40 new.)
+
+The gain is in the frames that hold a tick (one in five at 360 a second); the median frame has none. The search itself, over those 16 s:
+1.10 and 1.29 -> 0.50 ms a tick.
+
+**Not the 5.4 -> 1.2 ms a tick questperf2 wrote.** That was the search's own counter in the 2 s after every monster is woken, when it is
+asked most (550 to 690 times a tick, 413 over the 16 s), in the quick build, beside other workers' games and builds. The same script alone on
+the machine: 2.97 in the quick build, 2.26 and 2.36 with ThinLTO, 0.61 and 0.88 with the boxes. The rest was the shared machine: 10 us a
+search against 4, as nearly all of a search's time is cache misses.
+
+**The same answers.** `vr_bench_statetrace` (the server state's hash after every tick), old against new: ad_tears all awake, 1,152 ticks, two
+runs each, all the same; armed16, 1,440 ticks, the same but for the first old run, which began otherwise (its state differs at tick 0 from
+the second old run too). fight48 cannot be compared to its end: two runs of the old build part at tick 913, or 1,099 with
+`vr_jobs_parallel 0` (one severed piece's box); old and new are the same up to there or later. `vr_findradius_movercheck 1`, each search
+against the walk on the same tick: 0 differences in fight48, armed16 (whole fights) and ad_tears (100 ticks, twice).
