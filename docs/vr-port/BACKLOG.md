@@ -12,11 +12,11 @@ Tests that fail on next: the kit's `NEXT_FAILS.md`. Flaky tests the runners know
 change a test's limits before the cause is known.
 
 ### In the game
-- **The hand on a large crate** is 4 to 8 cm off it after the other hand lets go (12-25).
+- **The off hand on a large crate, its wrist twisted over 40 degrees**: fingers 3 to 7 cm off it, in both hands and after the
+  main one lets go (`carry2h::drawnTurn`'s limit). `carry/grip_reach_test.py` with x -0.08: 2.2 cm. The rest: ROUND30 "handhold".
 - **Quest 2: black screen with sound** (beta 14, a player's logs: no shader link error, 12 storage blocks a stage). Next: a
   run on a headset with a current build; read the first projection and the eye checks in its log (ROUND29 "quest2black").
-- **Embedded blades**: a held gib sits 2.25 units off the hand and snaps 8.3 cm (`vr_embed_test` 34: `carry2h::reaches` and
-  `held::surfaceFit` measure the fist differently). A dead grunt held by the handle doesn't come to the hand from some spots
+- **Embedded blades**: a dead grunt held by the handle doesn't come to the hand from some spots
   (33, case 46). An axe swung at a lying corpse can land no blow (28, case 6: its body pushes the corpse ahead).
   Unproven: real heavy monsters, the handle hold's off-hand pose.
 - **Hands on angled props (PCVR)**: single fingers ended up to 4.5 cm inside a rock. ROUND29 "gripmodel" measured 1.7 cm at

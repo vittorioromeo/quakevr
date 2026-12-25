@@ -4,6 +4,7 @@
 #include "game_rt.h"
 #include "decls/vr.h"
 #include "decls/orig_mon_shambler.h"
+#include "decls/vr_embed.h" // (VR_EH_HandTo)
 #include "decls/vr_util.h"
 #include "gview/vr_waterzap_test.h"
 #include "game_fields.h"
@@ -19,7 +20,6 @@ namespace g
 namespace fld
 {
 constexpr int classname = 28;
-constexpr int flags = 76;
 } // namespace fld
 namespace qb
 {
@@ -39,11 +39,11 @@ namespace qstr
 {
 constexpr game::StrImm attack_nl {58719}; // "+attack\n"
 constexpr game::StrImm attack_nl_2 {58720}; // "-attack\n"
-constexpr game::StrImm attack_nl_vr_mock_swing_0 {58718}; // "+attack\nvr_mock_swing 0.4\n"
 constexpr game::StrImm impulse_153_nl {58715}; // "impulse 153\n"
 constexpr game::StrImm impulse_161_nl {58716}; // "impulse 161\n"
 constexpr game::StrImm impulse_241_nl {58717}; // "impulse 241\n"
 constexpr game::StrImm impulse_9_nl {58714}; // "impulse 9\n"
+constexpr game::StrImm monster_knight {53524}; // "monster_knight"
 constexpr game::StrImm monster_shambler {53630}; // "monster_shambler"
 constexpr game::StrImm n0 {53525}; // "0"
 constexpr game::StrImm n1 {54853}; // "1"
@@ -57,6 +57,13 @@ constexpr game::StrImm waterzap_case_g_the_surface_at {58708}; // "waterzap: cas
 constexpr game::StrImm waterzap_g_the_screenshot_s_taken {58721}; // "waterzap: %g: the screenshot's taken\n"
 constexpr game::StrImm waterzap_no_open_water_on_this {58707}; // "waterzap: no open water on this map: the screenshot's tak..."
 } // namespace qstr
+// Mjolnir's blow in the mock headset: the hand drawn back, then driven forward into the knight as an arm does it, the
+// hammer upright, its head leading (vr_mock_swing's quick wave round the shoulder comes too short a way for a blow:
+// VR_Melee_CameFar, VR_Melee_WristMoved).
+constexpr float drawBackFrame = 28.0f; // the hand goes back here; the knight's place is found until then
+constexpr float drawBack = 36.0f; // units
+constexpr float blowReach = 46.0f; // units forward from there: past where it was, into him
+constexpr float blowTime = 0.2f; // s: it lands at about 10 m/s, a hard swing
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -464,10 +471,15 @@ void VR_WaterZap_TestFrame ()
 		bi::localcmd (qstr::impulse_241_nl);
 		// else if(vr_wz_frame == VR_WZ_FRAME_FIRE && vr_wz_case == 3)
 	}
+	else if ((G->vr_wz_frame == drawBackFrame) && (G->vr_wz_case == 3.0f))
+	{
+		qc::VR_EH_HandTo (E (p)->handpos - (qc::VR_WZ_Dir (G->vr_wz_yaw) * drawBack), 0.0f);
+	}
 	else if ((G->vr_wz_frame == G->IID_ANTIGRAV_) && (G->vr_wz_case == 3.0f))
 	{
-		// localcmd("+attack\nvr_mock_swing 0.4\n");
-		bi::localcmd (qstr::attack_nl_vr_mock_swing_0);
+		// (the trigger: flat-screen's blow)
+		bi::localcmd (qstr::attack_nl);
+		qc::VR_EH_HandTo (E (p)->handpos + (qc::VR_WZ_Dir (G->vr_wz_yaw) * blowReach), blowTime);
 		// else if(vr_wz_frame == VR_WZ_FRAME_FIRE && vr_wz_case != 4)
 	}
 	else if ((G->vr_wz_frame == G->IID_ANTIGRAV_) && (G->vr_wz_case != 4.0f))
@@ -496,8 +508,8 @@ void VR_WaterZap_TestFrame ()
 	}
 	if ((G->vr_wz_case == 3.0f) && (G->vr_wz_frame > 14.0f))
 	{
-		// entity m = findflags(world, flags, FL_MONSTER);
-		m = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
+		// (the knight impulse 241 made, by its name: the maps' own grunts come first among the monsters)
+		m = bi::find (G->world, fld::classname, qstr::monster_knight).ofs ();
 		// if(m)
 		if (m)
 		{
@@ -505,10 +517,12 @@ void VR_WaterZap_TestFrame ()
 			Ent (m).set (&qfields::movetype, 0.0f);
 			// m.health = 5000;
 			Ent (m).set (&qfields::health, 5000.0f);
+			// (DAMAGE_AIM: his start's own think gives it, held off below; without it no VR blow strikes him)
+			Ent (m).set (&qfields::takedamage, 2.0f);
 			// m.nextthink = time + 1;
 			Ent (m).set (&qfields::nextthink, G->time + 1.0f);
-			// if(vr_wz_frame <= VR_WZ_FRAME_FIRE)
-			if (G->vr_wz_frame <= G->IID_ANTIGRAV_)
+			// (his place, until the hand goes back)
+			if (G->vr_wz_frame < drawBackFrame)
 			{
 				// entity held = self;
 				// self = p;

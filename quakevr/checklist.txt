@@ -49,6 +49,8 @@ VR: Take the large crate in one hand, a little to that side, and pull it to your
 VR: Take the drill in both hands and bore into the wall: your second hand sits on its handlebar, and the hold looks and feels right. {tags:vr,weapons} {test:drill_range}
 VR: Fire Dwell's Rotary Shotgun, then charge the Crystal Lance and let go: the shotgun's rate and the lance's charge both feel right. {tags:vr,weapons,dwell} {test:dwell_vrmodels}
 VR: Look down at your own neck and chest, then at yourself in the mirror: the neck joins the head and the chest naturally. {tags:vr,body} {test:body_neck}
+VR: Hold the large crate by two sides, then let go with one hand: the other hand stays on the crate where it was, without a jump. {tags:vr,physics} {test:grip_touch}
+VR: Cut a piece off a grunt so it stays on the sword, then grab that piece with your other hand: the hand closes on it where you touched it, without a visible snap. {tags:vr,weapons,physics} {test:vr_skewer_snap}
 
 [4. Bots and the wrist display]
 
