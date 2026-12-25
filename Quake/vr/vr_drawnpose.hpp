@@ -64,6 +64,8 @@ struct Seen
     char           frame[16]{};                                            // its animation frame's name
     bool           feet{false};
     glm::vec3      sole[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // under each foot's middle: right, left
+    glm::vec3      hip[2]{glm::vec3{0.f}, glm::vec3{0.f}};  // its legs' joints: right, left,
+    glm::vec3      knee[2]{glm::vec3{0.f}, glm::vec3{0.f}}, ankle[2]{glm::vec3{0.f}, glm::vec3{0.f}};
 };
 [[nodiscard]] bool seen(int num, Seen& out);
 

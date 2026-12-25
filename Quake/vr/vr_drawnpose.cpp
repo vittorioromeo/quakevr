@@ -238,9 +238,11 @@ bool seenImpl(int num, Seen& out)
     out.feet     = true;
     for (int side = 0; side < 2; side++)
     {
-        const int      foot = named(side == 0 ? "foot_r" : "foot_l");
-        rigpose::Rigid f;
-        if (foot < 0 || rig->bones[foot].points.empty() || boneImpl(num, foot, f, scale) == Source::None)
+        const int      foot  = named(side == 0 ? "foot_r" : "foot_l");
+        const int      thigh = named(side == 0 ? "thigh_r" : "thigh_l"), shin = named(side == 0 ? "shin_r" : "shin_l");
+        rigpose::Rigid f, t, s;
+        if (foot < 0 || rig->bones[foot].points.empty() || boneImpl(num, foot, f, scale) == Source::None ||
+            boneImpl(num, thigh, t, scale) == Source::None || boneImpl(num, shin, s, scale) == Source::None)
         {
             out.feet = false;
             break;
@@ -251,7 +253,10 @@ bool seenImpl(int num, Seen& out)
             lo = glm::min(lo, p);
             hi = glm::max(hi, p);
         }
-        out.sole[side] = f.pos + f.rot * (scale * glm::vec3{0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z});
+        out.sole[side]  = f.pos + f.rot * (scale * glm::vec3{0.5f * (lo.x + hi.x), 0.5f * (lo.y + hi.y), lo.z});
+        out.hip[side]   = t.pos + t.rot * (scale * rig->bones[thigh].pivot);
+        out.knee[side]  = s.pos + s.rot * (scale * rig->bones[shin].pivot);
+        out.ankle[side] = f.pos + f.rot * (scale * rig->bones[foot].pivot);
     }
     return true;
 }

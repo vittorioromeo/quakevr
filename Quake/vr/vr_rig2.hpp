@@ -299,7 +299,7 @@ void armsOnRig(const Rig&            a,
 // A take's legs (aglegs' solve) on the leg bones (thigh at the knee, the shin's hinge at the ankle, the foot at the
 // toe). `slack` over 0: its joints bend as far past their limits as the pose in `F` already does, and that many degrees
 // more (the limits are a falling body's; a stance's own frames go past them).
-void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, float slack = 0.f);
+void legsOnRig(const Rig& a, const aglegs::Placed& lp, rigpose::Rigid* F, const glm::vec2& slack = glm::vec2{0.f});
 // (an armed one drawn on the authored rig: vr_rig2_armed.hpp)
 // Every other live entity on an authored rig drawn so (VR_RagdollSwap, before swapModels): its frames, its kicks.
 void advanceLerps(); // VR_RagdollSwap (before the armed ones' arms): their frame lerps advanced, their .mdl drawn no more
