@@ -1292,3 +1292,27 @@ Tests whose fault was the test itself:
 - **agrunt_305**: a cell without a disarm gets up to 48 tries, not 16, before it counts as "never".
 - Eight scripts with `tee /dev/stderr` lost their lines under a runner that reads both streams.
 - The game's, small: the Weapon Studio had no group for the ammo screen's bezel (`wpnbez_`); it is under Ammo Screen.
+## perfopt2_a: bodies lying in each other cost less (branch agent/perfopt2_a, 2026-12-25)
+
+Two bodies whose ragdolls are made in each other pass through each other until they are clear (`ragdollsInside`). Every tick each such
+pair asked Box3D for all the parts of its first body again, from the first part on. Where many die on one spot the pairs add up: about
+60 of them after 45 kills. Now a body's parts are asked once for all its pairs, first the parts found in the other last time
+(`RagdollPair::part`), and only until every pair is found (`pruneRagdollsInside`, `partIn`). The same pairs end on the same tick.
+
+**Proof.** Old and new side by side on the same tick, 2,952 ticks of the kills scene: 123,177 pairs asked, 0 answers differed;
+3,570 ms the old way, 759 ms the new. And `vr_bench_statetrace` (the server state's hash after every tick) of 50 kills at a
+fixed frame and seed 7: all 3,750 ticks the same on the old and the new build, two runs each.
+
+**Cost** (ThinLTO, flat, alone on the machine, 3 runs each, interleaved; 25 monsters killed one after another on one spot, medians and
+range): the frame's p99 11.39 (11.34-11.56) -> 7.91 (7.88-7.97) ms, p95 8.85 -> 7.03, the worst 14.94 (14.87-15.20) -> 11.56
+(11.40-11.84), the server's average share of a frame 0.69 -> 0.40. The median frame has no tick in it: 3.64 (3.63-3.64) -> 3.66 (3.65-3.66).
+Kills spread over a level make few pairs and gain little.
+
+**What a kill costs** (Release, a call tree without Tracy, other games running: for the shares only). Tracy's own cost made most of
+the 2 to 5 ms a call that `T_Damage` showed: 30 calls for bodies gibbed in one frame take 7.7 ms without it. The test commands'
+own work is 1 to 2 ms over a whole run; the 10 and 22 ms in `StartFrame` are the 32 cuts and 16 shot heads they ask for in one frame, which
+play does not. At a cut the largest part is the ragdoll made there (`ragdollcutlimb`, 0.24 ms each).
+
+**Open.** `fileexists` asks the disk for about 0.14 ms a missing file: a monster made in play costs 1 to 2 ms (`VR_Has4`), a lying
+Arcane Dimensions melee weapon 0.2 ms (`VR_ADMelee_Model`). Answering `PF_fileexists` from the map load's listings
+(`VR_FileCacheDerived`, as the limb models' late loads do) should take most of that; not tried.
