@@ -25,6 +25,7 @@
 #include "vr_engine_render.hpp"
 #include "vr_rubble.hpp"           // (geomodperf2: its models, made in memory)
 #include "vr_geomoddoors_frac.hpp" // (geomoddoors2: a door's pieces, made in memory)
+#include "vr_limbmodel.hpp"        // (limbmodel::suffix: made in memory)
 #include "vr_api_runtime.h"
 #include "vr_api_fs.h"
 #include "vr_api_proto.h"
@@ -35,6 +36,7 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Ceil.hpp"
 #include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/Floor.hpp"
@@ -540,8 +542,11 @@ extern "C" void VR_ExternalSkin(
     gltexture_t *ext, *extfb = NULL;
     char         fbname[MAX_QPATH];
 
-    // (geomodperf2: made in memory: no file to look for, 3 ms a crater's; geomoddoors2: a door's pieces too)
-    if (qvr::rubble::isModel(loadmodel->name) || qvr::geomoddoors::frac::isModel(loadmodel->name))
+    // (geomodperf2: made in memory: no file to look for, 3 ms a crater's; geomoddoors2: a door's pieces too; perfopt_a:
+    // a cut off limb's too, by its own name, "progs/ogre.mdl#limb3": 3 ms in the hit that cut it, once the map load's
+    // listings were gone)
+    if (qvr::rubble::isModel(loadmodel->name) || qvr::geomoddoors::frac::isModel(loadmodel->name) ||
+        ZA_STRSTR(loadmodel->name, qvr::limbmodel::suffix))
     {
         Mod_SkinNormalMapLater(*skin, texels, SRC_INDEXED, false, "");
         return;

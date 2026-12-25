@@ -361,6 +361,20 @@ void onGameDirChanged()
     }
 }
 
+void prepare()
+{
+    ensureBuilt();
+    (void)styled();
+    for (int i = 1; i <= 6; i++) // (M_DrawQuakeCursor's)
+    {
+        const char* const name = va("gfx/menudot%i.lmp", i);
+        if (COM_FileExists(name, nullptr))
+        {
+            (void)Draw_CachePic(name);
+        }
+    }
+}
+
 void report_f()
 {
     ensureBuilt();

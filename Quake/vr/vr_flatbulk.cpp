@@ -4,6 +4,8 @@
 
 #include "vr_flatplay.hpp"
 #include "vr_hands.hpp"
+#include "vr_jobs.hpp"
+#include "vr_tracy.h"
 #include "tunables/vr_tunables_flat.hpp"
 
 #include <glm/common.hpp>
@@ -43,23 +45,35 @@ struct Shape // a convex one on the screen (-1..1 both ways)
     float twice = 0.f;
     for (int i = 0; i < s.n; i++)
     {
-        const glm::vec2 &a = s.p[i], &b = s.p[(i + 1) % s.n];
+        const glm::vec2 &a = s.p[i], &b = s.p[i + 1 < s.n ? i + 1 : 0];
         twice += a.x * b.y - b.x * a.y;
     }
     return za::fabs(twice) * 0.5f;
 }
 
-// `s` cut to the square of half side `half`.
-[[nodiscard]] Shape cutTo(Shape s, float half)
+// The area of what `whole` has within the square of half side `half`.
+[[nodiscard]] float areaWithin(const Shape& whole, float half)
 {
+    Shape        cut[2];
+    const Shape* s = &whole;
     for (int side = 0; side < 4; side++)
     {
         const int   k    = side & 1;
         const float sign = side < 2 ? 1.f : -1.f;
-        Shape       out;
-        for (int i = 0; i < s.n; i++)
+        bool        over = false; // (most sides cut nothing)
+        for (int i = 0; !over && i < s->n; i++)
         {
-            const glm::vec2 &a = s.p[i], &b = s.p[(i + 1) % s.n];
+            over = half - sign * s->p[i][k] < 0.f;
+        }
+        if (!over)
+        {
+            continue;
+        }
+        Shape& out = cut[s == cut ? 1 : 0];
+        out.n      = 0;
+        for (int i = 0; i < s->n; i++)
+        {
+            const glm::vec2 &a = s->p[i], &b = s->p[i + 1 < s->n ? i + 1 : 0];
             const float      u = half - sign * a[k], v = half - sign * b[k];
             if (u >= 0.f)
             {
@@ -70,38 +84,75 @@ struct Shape // a convex one on the screen (-1..1 both ways)
                 out.p[out.n++] = a + (b - a) * (u / (u - v));
             }
         }
-        s = out;
+        s = &out;
     }
-    return s;
+    return areaOf(*s);
 }
 
-struct Cover
+jobs::Site boundsSite{"flat: a big held thing's places"}; // seat-shared: a parallelFor site's counters (vr_jobs_sites)
+
+// A thing's outermost points in the hand's own axes.
+struct Points
 {
-    float all{0.f}, middle{0.f}; // shares of the view, and of its middle third both ways
+    za::Array<glm::vec3, 32> p{};
+    int                      n{0};
 };
 
-// What the thing covers with the hand at `at`, turned `axes`.
-[[nodiscard]] Cover coverOf(const Fit&                   fit,
-                            const za::Vector<glm::vec3>& outer,
-                            const glm::vec3&             at,
-                            const glm::mat3&             axes,
-                            float                        mid = middleOf)
+[[nodiscard]] Points inHand(const Fit& fit, const za::Vector<glm::vec3>& outer)
 {
-    za::Array<glm::vec3, 32>     eye{};
-    const int                    count = static_cast<int>(za::min(outer.size(), eye.size()));
-    za::Array<glm::vec2, 32 * 5> seen{};
-    int                          n   = 0;
-    const auto                   put = [&](const glm::vec3& p)
+    Points out;
+    out.n = static_cast<int>(za::min(outer.size(), out.p.size()));
+    for (za::SizeT i = 0; i < static_cast<za::SizeT>(out.n); i++)
+    {
+        out.p[i] = fit.origin + fit.turn * outer[i];
+    }
+    return out;
+}
+
+// Those of them furthest to the 8 corners of a box: their outline is never more than the whole thing's.
+[[nodiscard]] Points corners(const Points& of)
+{
+    Points out;
+    for (int c = 0; c < 8 && of.n > 0; c++)
+    {
+        const glm::vec3 to{c & 1 ? 1.f : -1.f, c & 2 ? 1.f : -1.f, c & 4 ? 1.f : -1.f};
+        za::SizeT       far = 0;
+        for (za::SizeT i = 1; i < static_cast<za::SizeT>(of.n); i++)
+        {
+            far = glm::dot(of.p[i], to) > glm::dot(of.p[far], to) ? i : far;
+        }
+        out.p[static_cast<za::SizeT>(out.n++)] = of.p[far];
+    }
+    return out;
+}
+
+[[nodiscard]] Points turnedBy(const glm::mat3& axes, Points points)
+{
+    for (za::SizeT i = 0; i < static_cast<za::SizeT>(points.n); i++)
+    {
+        points.p[i] = axes * points.p[i];
+    }
+    return points;
+}
+
+// Their outline on the screen (they turned as the hand is) with the hand at `at`.
+[[nodiscard]] Shape outlineOf(const Points& points, const glm::vec2& lens, const glm::vec3& at)
+{
+    za::Array<glm::vec3, 32>     eye;
+    za::Array<glm::vec2, 32 * 5> seen;
+    const int                    count = points.n;
+    int                          n     = 0;
+    const auto                   put   = [&](const glm::vec3& p)
     {
         if (n < static_cast<int>(seen.size()))
         {
-            seen[static_cast<za::SizeT>(n++)] = {-p.y / (p.x * fit.lens.x), p.z / (p.x * fit.lens.y)};
+            seen[static_cast<za::SizeT>(n++)] = {-p.y / (p.x * lens.x), p.z / (p.x * lens.y)};
         }
     };
     for (int i = 0; i < count; i++)
     {
         const auto k = static_cast<za::SizeT>(i);
-        eye[k]       = at + axes * (fit.origin + fit.turn * outer[k]);
+        eye[k]       = at + points.p[k];
         if (eye[k].x >= nearest)
         {
             put(eye[k]);
@@ -119,15 +170,40 @@ struct Cover
             }
         }
     }
+    Shape hull;
     if (n < 3)
     {
-        return {};
+        return hull;
     }
-    // The convex hull round them.
+    // The convex hull round them: those inside the four outermost ones' first dropped, so few are sorted.
+    if (n > 8)
+    {
+        za::SizeT end[4]{};
+        for (za::SizeT i = 1; i < static_cast<za::SizeT>(n); i++)
+        {
+            end[0] = seen[i].x < seen[end[0]].x ? i : end[0];
+            end[1] = seen[i].y < seen[end[1]].y ? i : end[1];
+            end[2] = seen[i].x > seen[end[2]].x ? i : end[2];
+            end[3] = seen[i].y > seen[end[3]].y ? i : end[3];
+        }
+        const glm::vec2 q[4] = {seen[end[0]], seen[end[1]], seen[end[2]], seen[end[3]]};
+        // (well inside: no rounding decides it)
+        const float slack = 1e-4f * (q[2].x - q[0].x) * (q[3].y - q[1].y);
+        int         kept  = 0;
+        for (int i = 0; i < n; i++)
+        {
+            const glm::vec2 p = seen[static_cast<za::SizeT>(i)];
+            if (!(across(q[0], q[1], p) > slack && across(q[1], q[2], p) > slack && across(q[2], q[3], p) > slack &&
+                  across(q[3], q[0], p) > slack))
+            {
+                seen[static_cast<za::SizeT>(kept++)] = p;
+            }
+        }
+        n = kept;
+    }
     za::quickSort(seen.begin(), seen.begin() + n, [](const glm::vec2& a, const glm::vec2& b) {
         return a.x != b.x ? a.x < b.x : a.y < b.y;
     });
-    Shape hull;
     for (int pass = 0; pass < 2; pass++)
     {
         const int from = hull.n;
@@ -145,7 +221,45 @@ struct Cover
         }
         hull.n--; // (the other pass begins with it)
     }
-    return {areaOf(cutTo(hull, 1.f)) / 4.f, areaOf(cutTo(hull, mid)) / (4.f * mid * mid)};
+    return hull;
+}
+
+// The share of the view (its middle `mid` both ways) an outline covers.
+[[nodiscard]] float shareOf(const Shape& outline, float mid = 1.f)
+{
+    return outline.n ? areaWithin(outline, mid) / (4.f * mid * mid) : 0.f;
+}
+
+// At most this share of the view is covered by them: the upright box round them on the screen (nothing sorted or cut).
+[[nodiscard]] float mostOf(const Points& points, const glm::vec2& lens, const glm::vec3& at)
+{
+    glm::vec2 lo{1e30f}, hi{-1e30f};
+    glm::vec3 low{1e30f}, high{-1e30f}; // (before the eye's own plane)
+    for (za::SizeT i = 0; i < static_cast<za::SizeT>(points.n); i++)
+    {
+        const glm::vec3 eye = at + points.p[i];
+        low                 = glm::min(low, eye);
+        high                = glm::max(high, eye);
+        if (eye.x >= nearest)
+        {
+            const float     to = 1.f / eye.x;
+            const glm::vec2 p{-eye.y * to, eye.z * to};
+            lo = glm::min(lo, p);
+            hi = glm::max(hi, p);
+        }
+    }
+    if (high.x < nearest)
+    {
+        return 0.f;
+    }
+    if (low.x < nearest) // (some behind the eye: the lines to it leave the view somewhere between the ends)
+    {
+        lo = glm::min(lo, glm::vec2{-high.y, low.z} / nearest);
+        hi = glm::max(hi, glm::vec2{-low.y, high.z} / nearest);
+    }
+    const glm::vec2 seen = glm::max(glm::min(hi / lens, glm::vec2{1.f}) - glm::max(lo / lens, glm::vec2{-1.f}),
+                                    glm::vec2{0.f});
+    return seen.x * seen.y * 0.25f;
 }
 
 [[nodiscard]] glm::mat3 turned(float pitch, float yaw)
@@ -170,6 +284,7 @@ void solve(Fit&                         fit,
            float                        span,
            float                        side)
 {
+    QVR_TRACY_SCOPE(tracyScope, "flat: a big held thing's place");
     using flatplay::poseNum;
     const float most  = za::clamp(vr_flat_bulk_share.value, 5.f, 100.f) * 0.01f;
     const auto  place = [&](float fwd, float out, float down) { return glm::vec3{fwd, -side * out, -down} * span; };
@@ -181,28 +296,48 @@ void solve(Fit&                         fit,
     }
 
     // In the fist's guard, as any prop: small enough, it stays there.
-    const Cover guard = coverOf(fit,
-                                outer,
-                                shoulder +
-                                    place(poseNum(vr_flat_guard_fwd), poseNum(vr_flat_guard_out), poseNum(vr_flat_guard_down)),
-                                turned(poseNum(vr_flat_guard_pitch), 0.f));
-    fit.on = guard.middle > 0.002f || guard.all > most * 0.4f;
+    const Points whole = inHand(fit, outer);
+    const Shape  guard = outlineOf(turnedBy(turned(poseNum(vr_flat_guard_pitch), 0.f), whole),
+                                   fit.lens,
+                                   shoulder + place(poseNum(vr_flat_guard_fwd),
+                                                    poseNum(vr_flat_guard_out),
+                                                    poseNum(vr_flat_guard_down)));
+    fit.on             = shareOf(guard, middleOf) > 0.002f || shareOf(guard) > most * 0.4f;
     if (!fit.on)
     {
         return;
     }
 
-    // Else the place and turn nearest the wanted one that leave the middle free and cover little: the nearer first by
-    // cost, so most of them are never measured.
+    // Else the place and turn nearest the wanted one that leave the middle free and cover little: the nearer first, so
+    // the far ones are never measured.
     const glm::vec3 wanted{vr_flat_bulk_fwd.value, vr_flat_bulk_out.value, vr_flat_bulk_down.value};
     const float     pitch0 = vr_flat_bulk_pitch.value, yaw0 = vr_flat_bulk_yaw.value;
     struct Try
     {
         float     off; // how far from the wanted one
         glm::vec3 share;
-        float     pitch, yaw;
+        int       turn;       // of `turns`
+        float     dear{0.f};  // what its corners alone cost for what they cover
+        float     least{0.f}; // and all of it at the least
     };
+    constexpr float leans[] = {0.f, 20.f, -20.f, 40.f};
+    struct Turn
+    {
+        glm::mat3 axes;
+        Points whole, held, few; // the thing's, those of its part in the hand (a jointed one's), and `whole`'s corners
+    };
+    za::Array<Turn, 16> turns;
+    const Points        part = loose ? inHand(fit, held) : Points{};
+    for (int i = 0; i < 16; i++)
+    {
+        Turn& t = turns[static_cast<za::SizeT>(i)];
+        t.axes  = turned(pitch0 + leans[i / 4], -side * (yaw0 + leans[i % 4]));
+        t.whole = turnedBy(t.axes, whole);
+        t.held  = turnedBy(t.axes, part);
+        t.few   = corners(t.whole);
+    }
     za::Vector<Try> tries;
+    tries.reserve(6 * 5 * 4 * 16);
     for (const float down : {0.f, 0.15f, 0.3f, 0.45f, 0.6f, 0.75f})
     {
         for (const float out : {0.f, 0.15f, 0.3f, 0.45f, 0.6f})
@@ -210,47 +345,92 @@ void solve(Fit&                         fit,
             for (const float fwd : {0.7f, 0.55f, 0.4f, 0.25f})
             {
                 const glm::vec3 share{fwd, out, down};
-                for (const float pitch : {0.f, 20.f, -20.f, 40.f})
+                for (int i = 0; i < 16 && glm::length(share) <= 0.95f; i++) // (within the arm)
                 {
-                    for (const float yaw : {0.f, 20.f, -20.f, 40.f})
-                    {
-                        if (glm::length(share) <= 0.95f) // (within the arm)
-                        {
-                            tries.pushBack({glm::distance(share, wanted) + za::fabs(pitch) / 90.f + za::fabs(yaw) / 120.f,
-                                            share,
-                                            pitch,
-                                            yaw});
-                        }
-                    }
+                    tries.pushBack(
+                        {glm::distance(share, wanted) + za::fabs(leans[i / 4]) / 90.f + za::fabs(leans[i % 4]) / 120.f,
+                         share,
+                         i});
                 }
             }
         }
     }
     za::quickSort(tries.begin(), tries.end(), [](const Try& a, const Try& b) { return a.off < b.off; });
-    float best = 1e30f;
-    for (const Try& t : tries)
+    const float mid  = loose ? middleLoose : middleOf;
+    const auto  at   = [&](const Try& t) { return shoulder + place(t.share.x, t.share.y, t.share.z); };
+    const auto  dear = [&](const Shape& o) { return 8.f * shareOf(o, mid) + 10.f * za::max(0.f, shareOf(o) - most); };
+    // (what is in the hand seen a little: gone from the view, he holds nothing)
+    const auto gone = [](float shown) { return 25.f * za::max(0.f, 0.05f - shown); };
+    // Of each lot, the nearest first: what they cost at the least (what the thing's corners alone cover, and the square
+    // round what is in the hand), then only those that could be the best measured in full, the likeliest first. Of two
+    // as good the one nearer the wanted one.
+    constexpr int           lot = 128, lotMost = 512; // (the first, most often the last; the rest shared with the pool)
+    constexpr float         slack = 0.001f;           // (rounding)
+    const int               count = static_cast<int>(tries.size());
+    const auto              tryOf = [&](int i) -> Try& { return tries[static_cast<za::SizeT>(i)]; };
+    float                   best  = 1e30f;
+    int                     won   = 0;
+    za::Array<int, lotMost> order;
+    for (int from = 0, size = lot; from < count && tryOf(from).off < best; from += size, size = lotMost)
     {
-        if (t.off >= best)
+        int end = from;
+        while (end < za::min(from + size, count) && tryOf(end).off < best)
         {
-            break;
+            end++;
         }
-        const glm::vec3 at   = shoulder + place(t.share.x, t.share.y, t.share.z);
-        const glm::mat3 axes = turned(pitch0 + t.pitch, -side * (yaw0 + t.yaw));
-        // (what is in the hand seen a little: gone from the view, he holds nothing)
-        float cost = t.off + 25.f * za::max(0.f, 0.05f - coverOf(fit, held, at, axes).all);
-        if (cost >= best)
+        const auto atLeast = [&](za::SizeT begin, za::SizeT stop) // (each its own try; `best` as the lot began)
         {
-            continue;
+            for (za::SizeT k = begin; k < stop; k++)
+            {
+                Try&        t    = tryOf(from + static_cast<int>(k));
+                const Turn& turn = turns[static_cast<za::SizeT>(t.turn)];
+                t.least          = t.off + gone(mostOf(loose ? turn.held : turn.whole, fit.lens, at(t))) - slack;
+                if (t.least <= best)
+                {
+                    t.dear = dear(outlineOf(turn.few, fit.lens, at(t)));
+                    t.least += t.dear;
+                }
+            }
+        };
+        jobs::parallelFor(boundsSite, static_cast<za::SizeT>(end - from), 32, atLeast, size > lot);
+        int n = 0;
+        for (int i = from; i < end; i++)
+        {
+            order[static_cast<za::SizeT>(n)] = i;
+            n += tryOf(i).least <= best;
         }
-        const Cover c = coverOf(fit, outer, at, axes, loose ? middleLoose : middleOf);
-        cost += 8.f * c.middle + 10.f * za::max(0.f, c.all - most);
-        if (cost < best)
+        za::quickSort(order.begin(), order.begin() + n, [&](int a, int b) { return tryOf(a).least < tryOf(b).least; });
+        for (int k = 0; k < n && tryOf(order[static_cast<za::SizeT>(k)]).least <= best; k++)
         {
-            best     = cost;
-            fit.at   = at;
-            fit.axes = axes;
+            const int   i    = order[static_cast<za::SizeT>(k)];
+            const Try&  t    = tryOf(i);
+            const Turn& turn = turns[static_cast<za::SizeT>(t.turn)];
+            Shape       seen;
+            float       cost = t.off;
+            if (loose)
+            {
+                cost += gone(shareOf(outlineOf(turn.held, fit.lens, at(t))));
+                if (cost + t.dear - slack > best)
+                {
+                    continue;
+                }
+                seen = outlineOf(turn.whole, fit.lens, at(t));
+            }
+            else
+            {
+                seen = outlineOf(turn.whole, fit.lens, at(t));
+                cost += gone(shareOf(seen));
+            }
+            cost += dear(seen);
+            if (cost < best || (cost == best && i < won))
+            {
+                best = cost;
+                won  = i;
+            }
         }
     }
+    fit.at   = at(tryOf(won));
+    fit.axes = turns[static_cast<za::SizeT>(tryOf(won).turn)].axes;
 }
 
 } // namespace qvr::flatbulk

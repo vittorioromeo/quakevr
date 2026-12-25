@@ -61,9 +61,22 @@ constexpr za::SizeT limbmodelHeaderSize = 84;
 // The names handed out (keptName): never freed, the strings the QC and the precaches point at.
 struct KeptName
 {
-    char text[MAX_QPATH]{};
+    char            text[MAX_QPATH]{};
+    za::Vector<int> source; // its vertices' on the monster's model, as its file was last made (derivedFile; pieceOf)
 };
 za::Vector<za::UniquePtr<KeptName>> keptNames;
+
+[[nodiscard]] KeptName* keptEntry(const char* text)
+{
+    for (const za::UniquePtr<KeptName>& k : keptNames)
+    {
+        if (!ZA_STRCMP(k->text, text))
+        {
+            return k.get();
+        }
+    }
+    return nullptr;
+}
 constexpr int   stripRows        = 32;   // the flesh strip under each skin (texels): its left square the cap's
 constexpr int   minStripRows     = 8;    // (less room under a tall skin: as many rows as fit, at least these)
 constexpr int   maxSkinHeight    = 480;  // Mod_LoadAliasModel's MAX_LBM_HEIGHT
@@ -668,10 +681,11 @@ struct Built
 // A kind of monster first seen after the map's load (spawnFrame): its limbs being built on the pool.
 struct LateKind
 {
-    za::Vector<const char*>         names;       // its limbs' models not precached yet (keptName's)
-    unsigned int                    pathId{0};   // its .mdl's
-    jobs::Future<za::Vector<Built>> built;       // in names' order (an empty file: it couldn't be)
-    double                          due{0.0};    // the server time its limbs land at (landDelay after it was posted)
+    za::Vector<const char*>         names;     // its limbs' models not precached yet (keptName's)
+    unsigned int                    pathId{0}; // its .mdl's
+    jobs::Future<za::Vector<Built>> built;     // in names' order (an empty file: it couldn't be)
+    za::Vector<Built>               done;      // (a cut body's, late.parts: taken from `built` at the first one's cut)
+    double                          due{0.0};  // the server time its limbs land at (landDelay after it was posted)
     int                             readyAt{-1}; // frames after posting its job was first seen done (said at landing)
     int                             frames{0};   // frames since posting
 };
@@ -688,13 +702,24 @@ struct LateLimb
     const char*      name{nullptr};
     unsigned int     pathId{0};
     za::Vector<byte> file;
+    za::Vector<int>  source; // (Built's)
 };
+
+// A kind of monster with these bones cut off, seen on this map (cutFrame).
+struct CutKind
+{
+    int     index{0};
+    za::U32 cut{0};
+};
+constexpr za::SizeT maxPartKinds = 48; // cut bodies' limb files kept (~0.5-2 MB each at most): the oldest go first
 
 struct Late
 {
     za::Vector<unsigned char> seen; // by model index: a kind looked at on this map (its limbs precached or under way)
     za::Vector<LateKind>      kinds;
     za::Vector<LateLimb>      ready;
+    za::Vector<CutKind>       cuts;
+    za::Vector<LateKind>      parts; // what is left of cut bodies' limbs: files only, never precached before their cut
 };
 Late late;
 
@@ -704,6 +729,8 @@ void newMap()
 {
     late.kinds.clear(); // (each waits for its job)
     late.ready.clear();
+    late.cuts.clear();
+    late.parts.clear();
     late.seen.clear();
     late.seen.resize(MAX_MODELS, 0);
 }
@@ -722,12 +749,9 @@ const char* keptName(const char* base, int bone, za::U32 bones)
     {
         return "";
     }
-    for (const za::UniquePtr<KeptName>& k : keptNames)
+    if (const KeptName* k = keptEntry(text))
     {
-        if (!ZA_STRCMP(k->text, text))
-        {
-            return k->text;
-        }
+        return k->text;
     }
     keptNames.pushBack(za::makeUnique<KeptName>());
     q_strlcpy(keptNames.back()->text, text, sizeof(keptNames.back()->text));
@@ -787,6 +811,43 @@ bool available(const char* base, int bone, za::U32 only)
     return false;
 }
 
+namespace
+{
+
+// The limb `name` of a cut body, built ahead (cutFrame), moved to `out` (its job waited for if it still runs: it began
+// before this would). False: not one of them, or it couldn't be built.
+[[nodiscard]] bool takePart(const char* name, unsigned int* path_id, Built& out)
+{
+    for (LateKind& kind : late.parts)
+    {
+        for (za::SizeT i = 0; i < kind.names.size(); i++)
+        {
+            if (ZA_STRCMP(kind.names[i], name) != 0)
+            {
+                continue;
+            }
+            if (kind.built.valid())
+            {
+                kind.done = kind.built.get();
+            }
+            if (i >= kind.done.size() || kind.done[i].file.empty())
+            {
+                return false;
+            }
+            out = ZA_MOVE(kind.done[i]);
+            kind.done[i].file.clear();
+            if (path_id)
+            {
+                *path_id = kind.pathId;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+} // namespace
+
 byte* derivedFile(const char* name, unsigned int* path_id)
 {
     if (!ZA_STRSTR(name, suffix))
@@ -806,6 +867,10 @@ byte* derivedFile(const char* name, unsigned int* path_id)
             {
                 *path_id = l.pathId;
             }
+            if (KeptName* k = keptEntry(name))
+            {
+                k->source = ZA_MOVE(l.source);
+            }
             late.ready.erase(late.ready.begin() + i);
             Con_DPrintf("limb model: %s made (built ahead)\n", name);
             return out;
@@ -813,7 +878,11 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     }
     Built       b;
     const char* why = "";
-    if (!limbmodelBuildNamed(name, path_id, b, why))
+    if (takePart(name, path_id, b))
+    {
+        Con_DPrintf("limb model: %s built ahead\n", name);
+    }
+    else if (!limbmodelBuildNamed(name, path_id, b, why))
     {
         Con_DPrintf("limb model: %s: %s\n", name, why);
         return nullptr;
@@ -822,6 +891,10 @@ byte* derivedFile(const char* name, unsigned int* path_id)
     ZA_MEMCPY(out, b.file.data(), b.file.size());
     out[b.file.size()] = 0;
     com_filesize       = static_cast<int>(b.file.size());
+    if (KeptName* k = keptEntry(name))
+    {
+        k->source = ZA_MOVE(b.source);
+    }
     Con_DPrintf("limb model: %s made: %d triangles, %d in its cap, %d vertices\n", name, b.tris, b.cap, b.verts);
     return out;
 }
@@ -834,14 +907,24 @@ bool pieceOf(const char* name, Piece& out)
     {
         return false;
     }
-    Built       b;
-    const char* why = "";
-    out.rig         = rigOf(base);
-    if (!out.rig || !limbmodelBuildNamed(name, nullptr, b, why))
+    out.rig = rigOf(base);
+    if (!out.rig)
     {
         return false;
     }
-    out.bones  = ragdoll::limbBones(*out.rig, out.bone) & (only ? only : ~0u);
+    out.bones = ragdoll::limbBones(*out.rig, out.bone) & (only ? only : ~0u);
+    // (kept since its file was made: the .mdl read and the limb built again was 1.3 ms of its first piece's tick)
+    if (const KeptName* k = keptEntry(name); k && !k->source.empty())
+    {
+        out.source = k->source;
+        return true;
+    }
+    Built       b;
+    const char* why = "";
+    if (!limbmodelBuildNamed(name, nullptr, b, why))
+    {
+        return false;
+    }
     out.source = ZA_MOVE(b.source);
     return true;
 }
@@ -1011,7 +1094,7 @@ void prebuild()
         {
             if (!built[i].file.empty())
             {
-                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file)});
+                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file), ZA_MOVE(built[i].source)});
             }
         }
     }
@@ -1063,35 +1146,21 @@ namespace
     return false;
 }
 
-// `ent`'s kind's limbs not yet precached, built on the pool (its rig and .mdl read here, the building there).
-void startKind(edict_t* ent, int index)
+// `kind`'s limbs (names) of the monster model `index` built on the pool: its rig and .mdl read here, the building there.
+[[nodiscard]] bool postBuild(LateKind& kind, int index)
 {
-    LateKind      kind;
-    const za::U32 joints = cutJoints(ent);
-    for (int bone = 0; bone < 32; bone++)
-    {
-        const char* name = (joints & (1u << bone)) ? box3d::limbModel(ent, bone) : "";
-        if (name[0] && !precached(name))
-        {
-            kind.names.pushBack(name);
-        }
-    }
-    if (kind.names.empty())
-    {
-        return;
-    }
     const char*         base = sv.model_precache[index];
     const ragdoll::Rig* rig  = rigOf(base); // (warm: the map's start warms every precached model's rig)
     if (!rig)
     {
-        return;
+        return false;
     }
     VR_FileCacheDerived(1);                           // (in play: found from the map load's listings, no folder asked)
     byte* src = VR_LoadModelFile(base, &kind.pathId); // (a made model's too: the armed death guard's)
     VR_FileCacheDerived(0);
     if (!src)
     {
-        return;
+        return false;
     }
     za::Vector<byte> bytes;
     bytes.resize(static_cast<za::SizeT>(com_filesize));
@@ -1131,11 +1200,88 @@ void startKind(edict_t* ent, int index)
         }
         return out;
     });
-    Con_DPrintf("limb models: %s first spawned after the load: %d limbs being built\n",
-                base,
+    return true;
+}
+
+// `ent`'s kind's limbs not yet precached, built on the pool.
+void startKind(edict_t* ent, int index)
+{
+    LateKind      kind;
+    const za::U32 joints = cutJoints(ent);
+    for (int bone = 0; bone < 32; bone++)
+    {
+        const char* name = (joints & (1u << bone)) ? box3d::limbModel(ent, bone) : "";
+        if (name[0] && !precached(name))
+        {
+            kind.names.pushBack(name);
+        }
+    }
+    if (kind.names.empty() || !postBuild(kind, index))
+    {
+        return;
+    }
+    Con_DPrintf("limb models: %s... first spawned after the load: %d limbs being built\n",
+                kind.names[0],
                 static_cast<int>(kind.names.size()));
     kind.due = sv.qcvm.time + landDelay;
     late.kinds.pushBack(ZA_MOVE(kind));
+}
+
+// A monster with a part cut off (vr_limbcut): what its other cuts would now take (a forearm without its hand, a whole
+// arm without either: "<limb>m<bones>") built on the pool, for its next cut or its gibbing, which read the monster's
+// .mdl and built it in the hit's own frame (10-15 ms each: the gore bench's worst frames, perfopt_a). The files only:
+// each is still precached at its cut, so the models' order and indexes are what they were.
+void cutFrame(edict_t* ent, int index)
+{
+    const auto cut = static_cast<za::U32>(za::max(progs::fieldFloatOr(ent, progs::fields().vr_limbcut, 0.f), 0.f));
+    if (!cut)
+    {
+        return;
+    }
+    for (const CutKind& c : late.cuts)
+    {
+        if (c.index == index && c.cut == cut)
+        {
+            return;
+        }
+    }
+    late.cuts.pushBack(CutKind{index, cut});
+    LateKind      kind;
+    const za::U32 joints = cutJoints(ent);
+    for (int bone = 0; bone < 32; bone++)
+    {
+        const char* name = (joints & (1u << bone) & ~cut) ? box3d::limbModel(ent, bone) : "";
+        bool        have = !name[0] || precached(name);
+        for (const LateKind& k : late.parts)
+        {
+            have = have || za::find(k.names.begin(), k.names.end(), name) != k.names.end(); // (keptName's pointers)
+        }
+        for (const LateKind& k : late.kinds)
+        {
+            have = have || za::find(k.names.begin(), k.names.end(), name) != k.names.end();
+        }
+        for (const LateLimb& l : late.ready)
+        {
+            have = have || l.name == name;
+        }
+        if (!have)
+        {
+            kind.names.pushBack(name);
+        }
+    }
+    if (kind.names.empty() || !postBuild(kind, index))
+    {
+        return;
+    }
+    Con_DPrintf("limb models: %s... of a cut body (%x): %d being built\n",
+                kind.names[0],
+                cut,
+                static_cast<int>(kind.names.size()));
+    if (late.parts.size() >= maxPartKinds)
+    {
+        late.parts.erase(late.parts.begin());
+    }
+    late.parts.pushBack(ZA_MOVE(kind));
 }
 
 } // namespace
@@ -1159,8 +1305,13 @@ void spawnFrame()
         edict_t*  ent   = EDICT_NUM(num);
         const int index = static_cast<int>(ent->v.modelindex);
         if (ent->free || !(static_cast<int>(ent->v.flags) & FL_MONSTER) || index <= 0 || index >= MAX_MODELS ||
-            late.seen[static_cast<za::SizeT>(index)] || !sv.model_precache[index] || !sv.models[index])
+            !sv.model_precache[index] || !sv.models[index])
         {
+            continue;
+        }
+        if (late.seen[static_cast<za::SizeT>(index)])
+        {
+            cutFrame(ent, index);
             continue;
         }
         late.seen[static_cast<za::SizeT>(index)] = 1;
@@ -1189,7 +1340,7 @@ void spawnFrame()
         {
             if (!built[i].file.empty())
             {
-                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file)});
+                late.ready.pushBack(LateLimb{kind.names[i], kind.pathId, ZA_MOVE(built[i].file), ZA_MOVE(built[i].source)});
             }
         }
         late.kinds.erase(late.kinds.begin());
