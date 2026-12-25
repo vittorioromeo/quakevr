@@ -1274,3 +1274,23 @@ frames over 1 ms in 32 s to none. One destruction run after the changes had a fr
 Tried and taken back: the decals' buffers through the frame's own mapped memory (no gain). **Open**: C9, the wait at the start of the
 headset's drawing (1.4 ms a frame in fight48, found: `GL_BeginRendering`, probably `glWaitSync` after the monitor's present); C4 and C5
 not begun; C2's hand-overs are all needed.
+
+## perfopt2_c: the flat table's set C, second round (branch agent/perfopt2_c, 2026-12-25)
+
+No change to the game: profiling zones only. The numbers are in `qvr-kit/perf_1225/table.md`, rows C2, C4, C9 and B4, "round 2".
+
+- **C9, the headset's 1.43 ms a frame at the start of its drawing**: it does not come back on the same scene (fight48), not even with
+  the first round's own build, so the suspected `glWaitSync` could not be confirmed and stays. `GL_AcquireFrameResources` and
+  `GL_BeginRendering` have a Tracy zone a step now. A guess only: the monitor was asleep that morning.
+- **C2, single frames of 2.6 to 12 ms "at the GL to D3D hand-over"**: in r2m7 most are not the hand-over's. `-gldebug` makes GL's
+  calls synchronous, and then the same frames stop in whatever the main thread is doing, "send entities" (no GL at all) too. What
+  runs beside them is the navmesh's tile batches (`runObstacleBatch`, three monster sizes at once, 6 to 20 pool threads for 5 to
+  20 ms). Seen beside each other at the same frames in run after run; why the batches stop the main thread is not known, and a run
+  without any batch was not got (`vr_nav_props 0` leaves some).
+- **Tried for C2 and taken out**: the pool's workers below normal priority on Windows as on the Quest; tried with settings only: 8
+  workers, freed memory kept for a second or for good (`vr_heap_purge_delay`). None better than the spread from run to run, which is
+  wide (8 stalls in one run with 8 workers, none in the next). **To try next**: `vr_nav.cpp` running one size's batch at a time on
+  few threads; its landing frame is fixed (`vr_nav_job_frames`), so the batches must still be done by then.
+- **C4, the opaque world's shading** (0.84 ms GPU in e1m1's walk): parallax 0.08 of it, carved decals nothing to be measured (one run
+  each). Nothing found that keeps the picture; bump maps and dynamic lights were not measured.
+- Reading a capture: a list of stalls cut at a number of rows hides the later frames of a noisy run. It did here once.
