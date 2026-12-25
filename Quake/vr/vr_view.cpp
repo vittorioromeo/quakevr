@@ -6341,7 +6341,7 @@ int gunPartsOf(const entity_t* gun, entity_t* out[2])
 
 const entity_t* gunPartSource(const entity_t* part)
 {
-    if (!part)
+    if (!part || !within(entities(), part))
     {
         return nullptr;
     }
@@ -6388,6 +6388,10 @@ const entity_t* gunPartSource(const entity_t* part)
 
 int handOf(const entity_t* e, bool& weapon)
 {
+    if (!within(entities(), e))
+    {
+        return -1;
+    }
     for (int hand = 0; hand < 2; hand++)
     {
         if (e == &entities().weapon[hand].ent || e == &entities().weaponMorph[hand].ent)
@@ -6406,6 +6410,10 @@ int handOf(const entity_t* e, bool& weapon)
 
 const entity_t* attachmentGun(const entity_t* e)
 {
+    if (!within(entities(), e))
+    {
+        return nullptr;
+    }
     for (int hand = 0; e && hand < 2; hand++)
     {
         if (e == &entities().attach[hand].ent)
@@ -6433,23 +6441,25 @@ const entity_t* attachmentGun(const entity_t* e)
 const entity_t* drawnAttachment(const entity_t* gun)
 {
     const auto drawn = [](const ViewEntity& a) { return a.visible && a.ent.model ? &a.ent : nullptr; };
-    for (int hand = 0; gun && hand < 2; hand++)
+    const bool own   = within(entities(), gun);
+    for (int hand = 0; own && hand < 2; hand++)
     {
         if (gun == &entities().weapon[hand].ent || gun == &entities().weaponMorph[hand].ent)
         {
             return drawn(entities().attach[hand]);
         }
     }
-    for (int h = 0; gun && h < HolsterCount; h++)
+    for (int h = 0; own && h < HolsterCount; h++)
     {
         if (gun == &entities().holster[h].ent)
         {
             return drawn(entities().holsterAttach[h]);
         }
     }
+    const auto& lying = worldWeaponsNear();
     for (int i = 0; gun && i < maxWorldWeapons; i++)
     {
-        if (gun == worldWeaponsNear()[i])
+        if (gun == lying[i])
         {
             return drawn(entities().worldAttach[i]);
         }
@@ -6459,6 +6469,10 @@ const entity_t* drawnAttachment(const entity_t* gun)
 
 int gunPartHand(const entity_t* e)
 {
+    if (!within(entities(), e))
+    {
+        return -1;
+    }
     for (int hand = 0; e && hand < 2; hand++)
     {
         for (const ViewEntity* ve :
