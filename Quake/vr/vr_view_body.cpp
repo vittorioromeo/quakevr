@@ -659,10 +659,6 @@ void printOwnPauldrons(int ent)
 
 int plateBonePoses(const entity_t* e, const float** matrices, PlatePass pass)
 {
-    if (!within(entities(), e))
-    {
-        return 0;
-    }
     if (e == &entities().plate[plateBridge].ent)
     {
         // The joints' leather: from the body's bones as the views draw it (the limbs are the same in every pass)

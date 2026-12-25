@@ -347,10 +347,6 @@ void woundTargets(entity_t* out[3])
 
 int handBonePoses(const entity_t* e, const float** matrices)
 {
-    if (!within(entities(), e))
-    {
-        return 0;
-    }
     for (int hand = 0; hand < 2; hand++)
     {
         if (rigHands()[hand].drawn && (e == &entities().hand[hand].ent || e == &entities().ghostHand[hand].ent))

@@ -1194,14 +1194,6 @@ inline RevolverDrawn (&rvHolsters()) [HolsterCount]
 {
     return seatView().entities;
 }
-// Whether `e` is one of `of`'s: they are one run of memory. Every model drawn is asked for in several of its rows, and
-// nearly none is one: one test then, not a compare with each.
-[[nodiscard]] inline bool within(const Entities& of, const entity_t* e)
-{
-    const auto* first = reinterpret_cast<const unsigned char*>(&of);
-    const auto* p     = reinterpret_cast<const unsigned char*>(e);
-    return p >= first && p < first + sizeof(of);
-}
 inline bool (&weaponCarried())[2]
 {
     return seatView().weaponCarried;
