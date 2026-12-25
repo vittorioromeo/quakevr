@@ -16,7 +16,7 @@ Ranked by when it bites. 1.x: before the first shader or pass is ported. 2.x: be
 |---|---|
 | Where | texture 0 bound on purpose, or by getters that return 0: r_world.c:1223, 1438 (unit 6), 1439-1441; r_alias.c:934-937; `VR_EnvCubeTexture` vr_envmap.cpp:1340-1343, `VR_WaterCubeTexture` 1346; `VR_PortalTexture` vr_portals_view.cpp:975-979; wounds vr_wounds.cpp:5245-5258; `VR_WaterSceneDepth` vr_water.cpp:4440. Unit 18 in liquids is bound only when a gate picture exists (r_world.c:1442) |
 | Today | GL samples an unbound unit as (0,0,0,1) and the shaders rely on it or guard it by a uniform: not told apart here |
-| Vulkan | a descriptor that a shader uses statically must be valid and of the shader's view type, whatever the uniform says. `nullDescriptor` (robustness2, listed on the Quest 3) reads 0 in all channels, not alpha 1; its feature bit is in neither dump |
+| Vulkan | a descriptor that a shader uses statically must be valid and of the shader's view type, whatever the uniform says. `nullDescriptor` (robustness2, listed on the Quest 3) reads 0 in all channels, not alpha 1 (measured on all three drivers: PROBES.md, 6) |
 | Proposal | a small set of real 1x1 images made at start, (0,0,0,1), one a view type: 2D, 2D array, cube, 3D, unsigned integer 2D, depth-compare 2D. The getters return the dummy, never 0 |
 | Closes it | validation layer on the golden scenes; it reports each one |
 
@@ -105,7 +105,7 @@ goes off; depth, MSAA and OIT transient and lazily allocated; `dumpsys meminfo` 
 
 So: the layout is depth read only with a stencil attachment. The ghost's depth can't simply move before the translucent draws: water behind the hand, seen through it today, would be cut out. Proposal: with ghost hands on, the pass keeps its depth writable and
 its depth readers take a copy or a second pass; off, as by default, nothing is paid.
-Not checked: whether a density map may be combined with input attachments and subpasses on this driver, and `fragmentDensityMapNonSubsampledImages` (not in the dump). Both decide MAP_FRAME.md 13.4: the first device test of the port.
+The density map works with steps, input attachments and plain images on the Quest 3 (PROBES.md, 4.3), so MAP_FRAME.md 13.4 stands.
 
 ### 2.4 Custom maps
 

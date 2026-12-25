@@ -1,12 +1,13 @@
 #!/bin/bash
 # vk_land.sh <tree> <piece id> "<what, one line>"   merges a piece's branch into agent/vulkan (tree `vulkan`), about 2 minutes
-#   1. the piece's branch must be committed and must hold the newest agent/vulkan already (its owner merges and mends conflicts)
+#   1. the piece's branch must be committed, must hold the newest agent/vulkan already (its owner merges and mends conflicts) and must have
+#      answered its notes in docs/vr-port/vulkan/mail/
 #   2. merge, compare the shaders' texts in C with their files (shader_move.py --check), build, a short game on e1m1; if any of it fails the merge is taken back and agent/vulkan stands where it stood
 #   3. a line in docs/vr-port/vulkan/PROGRESS.md
 # One at a time; a second one waits up to 9 minutes. Pushes nothing.
 # Exit: 0 landed; 1 refused (said why); 2 build failed, or the shaders' check; 3 the game failed; 64 usage.
 TREE="$1"; ID="$2"; WHAT="$3"
-[ -n "$TREE" ] && [ -n "$ID" ] && [ -n "$WHAT" ] || { sed -n 2,7p "$0"; exit 64; }
+[ -n "$TREE" ] && [ -n "$ID" ] && [ -n "$WHAT" ] || { sed -n 2,8p "$0"; exit 64; }
 A=C:/OHWorkspace/qvr-agents
 K=C:/OHWorkspace/qvr-kit
 T=$A/vulkan
@@ -30,6 +31,10 @@ trap 'rm -f "$LOCK/pid"; rmdir "$LOCK"' EXIT
 B=$(git -C "$A/$TREE" rev-parse --abbrev-ref HEAD) || exit 1
 [ -z "$(git -C "$A/$TREE" status --porcelain --untracked-files=no)" ] || { echo "REFUSED: $TREE has uncommitted changes"; exit 1; }
 git -C "$T" merge-base --is-ancestor agent/vulkan "$B" || { echo "REFUSED: agent/vulkan moved on: merge it into $B, run the piece's check again, then land"; exit 1; }
+MAIL=docs/vr-port/vulkan/mail/$ID.md # (notes to the piece: answered when its last line starts with DONE)
+if git -C "$T" cat-file -e "$B:$MAIL" 2> /dev/null && ! git -C "$T" show "$B:$MAIL" | tail -n 1 | grep -q '^DONE'; then
+    echo "REFUSED: $MAIL has notes for $ID: do what they ask, write below each what was done or why not, end the file with a line DONE, commit, land again"; exit 1
+fi
 START=$(git -C "$T" rev-parse HEAD)
 [ "$START" != "$(git -C "$T" rev-parse "$B")" ] || { echo "REFUSED: $B has nothing new"; exit 1; }
 
