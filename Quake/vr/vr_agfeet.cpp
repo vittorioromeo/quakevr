@@ -54,7 +54,9 @@ constexpr float leadTurn = 18.f;  // ... and turned on by this many degrees
 constexpr float clearBy  = 1.f;   // a foot its pose lifts goes this much higher yet,
 constexpr float clearRun = 2.5f;  // ... a running body's
 constexpr float runFrom = 50.f, runFull = 100.f; // units/s: it runs, a little, wholly
-constexpr float missMost = 2.f; // a foot its joints hold this far off its place is as one at its leg's end
+constexpr float missMost   = 2.f;    // a foot its joints hold this far off its place is as one at its leg's end
+constexpr float strideOff  = 0.3f;   // ... a running body's, as its other foot is in the air
+constexpr float strideSoon = 0.012f; // s: a body faster than runFull strides this much of its way earlier
 constexpr float strideAt = 4.5f; // a running body's heel this high (its leg at its end), its other foot in the air: a stride,
 constexpr float strideTo  = 8.f;                       // ... to land this far ahead of its hip
 constexpr float letGo     = 0.06f;                     // a lifted foot goes back to its pose's place over this
@@ -272,7 +274,9 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
             }
             // A running body outruns its frames' cycle: past a standing foot as far as its leg goes, the other foot up
             // in its pose yet. No leg tows a foot over the floor: it swings forward and lands before its hip.
-            if (f.step < 0.f && pose[1 - i].rise > riseOff && runs > 0.f && (dragged[i] || f.heel > strideAt))
+            const float soon = strideSoon * za::max(speed - runFull, 0.f);
+            if (f.step < 0.f && pose[1 - i].rise > riseOff && runs > 0.f &&
+                (dragged[i] || st->look.missed[i] > strideOff || f.heel > strideAt - soon))
             {
                 begin(*st, i);
                 f.stride = true;
@@ -302,7 +306,9 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
                 const float hop = (liftLow + (liftHigh + liftRun * runs - liftLow) * far) *
                                   smooth(za::min(f.step, 1.f - f.step) / upBy);
                 f.lift          = hop;
-                if (f.step >= 1.f)
+                // (a stride its joints stop short comes down there)
+                const bool shortOf = f.stride && f.step > landAt && glm::length(f.gap) > missMost;
+                if (f.step >= 1.f || (shortOf && f.lift < clear))
                 {
                     f.step = -1.f;
                     f.lift = 0.f;
