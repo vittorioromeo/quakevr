@@ -284,7 +284,10 @@ za::Vector<Item> pageConsole()
 // the packages' autosaves read again then (its Continue button).
 za::Vector<Item> pageMaps()
 {
-    VR_LaunchContinueRefresh();
+    if (!pathsOnly)
+    {
+        VR_LaunchContinueRefresh();
+    }
     return {info(searchRowText)};
 }
 

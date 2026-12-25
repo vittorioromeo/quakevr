@@ -2600,7 +2600,7 @@ int relightToolState = -1;
 // Also what the button of the hub's pictures says (from bit 8 on).
 [[nodiscard]] int relightPageState()
 {
-    return relight::toolPageState() | (gatepictures::buttonState() << 8);
+    return relight::toolPageState(pathsOnly) | (gatepictures::buttonState() << 8);
 }
 
 // Graphics > Relighting (vr_relight.cpp; docs/RELIGHTING.md, "Relighting in the game"): ericw-tools' light on the map

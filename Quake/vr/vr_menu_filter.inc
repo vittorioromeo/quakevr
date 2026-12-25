@@ -112,40 +112,30 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
 // pages above; fuzzy: near misses score too, below the exact name). Over filterMatch it matches. The one match of the
 // settings pages' rows (filterRowScore) and the list menus' (vr_menu_listfilter.inc: menufix1205, his "we want
 // filtering to be fuzzy" of 2026-12-05).
-[[nodiscard]] float filterTextScore(
-    const char*                   text,
-    const char*                   help,
-    const cvar_t*                 cvar,
-    int                           level,
-    bool                          isPage,
-    const za::Vector<za::String>& words,
-    const za::Vector<za::String>& tokens,
-    const za::String&             phrase)
+[[nodiscard]] float filterTextScore(const char* text, const char* help, const cvar_t* cvar, int level, bool isPage, const SearchQuery& q)
 {
-    SearchEntry e;
-    e.lowLabel  = lowered(text ? text : "");
-    e.lowHelp   = lowered(help ? help : "");
-    e.lowCvar   = cvar ? lowered(cvar->name) : za::String{};
-    e.level     = level;
-    e.isPage    = isPage;
-    bool byCvar = false;
-    return searchScore(e, words, tokens, phrase, byCvar, false);
+    const za::String lowLabel  = lowered(text);
+    const za::String lowHelp   = lowered(help);
+    const za::String lowCvar   = cvar ? lowered(cvar->name) : za::String{};
+    bool             byCvar    = false;
+    const auto       wordScore = [&](int w)
+    {
+        const za::String& word = q.words[w];
+        return za::fmax(za::fmax(wordMatch(word, lowLabel, true), 0.55f * wordMatch(word, lowHelp, false)),
+                        0.5f * wordMatch(word, lowCvar, true));
+    };
+    return searchScoreOf(q, lowLabel, lowCvar, level, isPage, 0, byCvar, false, wordScore);
 }
 
 // The row's score for the words typed (filterTextScore).
-[[nodiscard]] float filterRowScore(const Item&                   item,
-                                   const za::Vector<za::String>& words,
-                                   const za::Vector<za::String>& tokens,
-                                   const za::String&             phrase)
+[[nodiscard]] float filterRowScore(const Item& item, const SearchQuery& q)
 {
     return filterTextScore(filterRowText(item),
                            filterRowHelp(item),
                            item.cvar,
                            item.level,
                            item.kind == Item::Action && item.page >= 0 && !item.actionArg,
-                           words,
-                           tokens,
-                           phrase);
+                           q);
 }
 
 // Whether page `p` is under `ancestor` in the menus' tree (homeOf), not `ancestor` itself.
@@ -168,17 +158,15 @@ FilterState filterPanel; // seat-shared: the menus' page texts and panel, as Sea
 }
 
 // Search's index entries the words match (each row or page once: the same label on the same page counted once).
-void filterIndexMatches(const za::Vector<za::String>& words,
-                        const za::Vector<za::String>& tokens,
-                        const za::String&             phrase,
-                        za::Vector<FilterSuggestion>& out)
+void filterIndexMatches(const SearchQuery& q, za::Vector<FilterSuggestion>& out)
 {
+    const SearchTables tables = searchTables(q);
     out.clear();
     for (int i = 0; i < static_cast<int>(search.index.size()); i++)
     {
         const SearchEntry& e      = search.index[i];
         bool               byCvar = false;
-        const float        s      = searchScore(e, words, tokens, phrase, byCvar, false);
+        const float        s      = searchScore(e, q, tables, byCvar, false);
         if (s <= filterMatch)
         {
             continue;
@@ -245,19 +233,16 @@ void applyFilter(int page, za::Vector<Item>& list)
         return item.kind != Item::Header && item.kind != Item::Info && !footerRow(item) && !otherModeItem(item);
     });
     // (A world panel's own page shows its mode's rows alone, whatever Hide or Grey says: worldPanelPage.)
-    const bool             hideOther = (vr_menu_other_mode.value != 0.f || worldPanelPage(page)) && !allOther;
-    za::Vector<za::String> words;
-    za::Vector<za::String> tokens;
-    const za::String       phrase = filterPageKind(page) ? lowered(filterPanel.query[page].cStr()) : za::String{};
-    splitQuery(phrase, words, tokens);
-    const bool                   filtering   = !words.empty();
+    const bool                   hideOther   = (vr_menu_other_mode.value != 0.f || worldPanelPage(page)) && !allOther;
+    const SearchQuery            q           = searchQuery(filterPageKind(page) ? filterPanel.query[page].cStr() : "");
+    const bool                   filtering   = !q.words.empty();
     const int                    keep        = filterPanel.keep[page] - 1;
     const int                    n           = static_cast<int>(list.size());
     const auto                   shownByMode = [&](const Item& item) { return !hideOther || !otherModeItem(item); };
     za::Vector<FilterSuggestion> matches; // (Search's index: built as the text is set, filterSetQuery)
     if (filtering)
     {
-        filterIndexMatches(words, tokens, phrase, matches);
+        filterIndexMatches(q, matches);
     }
     for (int i = 0; i < n; i++)
     {
@@ -272,8 +257,8 @@ void applyFilter(int page, za::Vector<Item>& list)
         {
             item.filterMatches = filterMatchesIn(item.page, matches);
         }
-        const bool shown = shownByMode(item) && (!filtering || item.filterMatches > 0 ||
-                                                 filterRowScore(item, words, tokens, phrase) > filterMatch);
+        const bool shown = shownByMode(item) &&
+                           (!filtering || item.filterMatches > 0 || filterRowScore(item, q) > filterMatch);
         item.hidden = (!shown && i != keep) || (item.vrHidden && vrActive()); // (vrfps: never in VR, Item::vrHidden)
     }
     // A row of buttons: shown whole when one of them is.
@@ -303,7 +288,7 @@ void applyFilter(int page, za::Vector<Item>& list)
         {
             end++;
         }
-        if (filtering && filterRowScore(list[h], words, tokens, phrase) > filterMatch)
+        if (filtering && filterRowScore(list[h], q) > filterMatch)
         {
             for (int i = h + 1; i < end; i++)
             {
@@ -363,11 +348,8 @@ void filterRefresh()
     filterPanel.suggestMode    = mode;
     filterPanel.suggestions.clear();
     filterPanel.here = filterPanel.matched = filterPanel.below = 0;
-    za::Vector<za::String> words;
-    za::Vector<za::String> tokens;
-    const za::String       phrase = lowered(filterPanel.query[page].cStr());
-    splitQuery(phrase, words, tokens);
-    if (words.empty() || !filterPageKind(page))
+    const SearchQuery q                                        = searchQuery(filterPanel.query[page].cStr());
+    if (q.words.empty() || !filterPageKind(page))
     {
         return;
     }
@@ -379,7 +361,7 @@ void filterRefresh()
         {
             continue;
         }
-        const float s = filterRowScore(item, words, tokens, phrase);
+        const float s = filterRowScore(item, q);
         if (s > filterMatch)
         {
             filterPanel.suggestions.pushBack({i, -1, s});
@@ -392,7 +374,7 @@ void filterRefresh()
         }
     }
     za::Vector<FilterSuggestion> matches;
-    filterIndexMatches(words, tokens, phrase, matches);
+    filterIndexMatches(q, matches);
     for (const FilterSuggestion& s : matches)
     {
         const SearchEntry& e = search.index[s.entry];
@@ -807,7 +789,7 @@ void drawFilterPanel()
         {
             const SearchEntry& e = search.index[s.entry];
             q_snprintf(name, sizeof(name), "%s%s", e.label.cStr(), e.isPage ? " >" : "");
-            where = e.path.cStr();
+            where = e.path().cStr();
         }
         drawFilterSuggestion(p, f, i, name, where, hover == FilterSuggest + i);
     }

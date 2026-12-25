@@ -15,6 +15,61 @@
     return -1;
 }
 
+// Whether each AD entry's files are there, for Search's index: looked up once a set of game folders (about 5 ms of file
+// checks: a little at a time, adFilesReady); the page shown asks again.
+struct AdFiles
+{
+    struct Answer
+    {
+        const char* model;
+        bool        there;
+    };
+    za::Vector<Answer> known;
+    unsigned           paths{0}; // toolgun::searchPathsStamp()
+    int                entry{0}; // the entries before it looked up
+    auto               members()
+    {
+        return qvr::mem::list(known, paths, entry);
+    }
+};
+mem::Cache<AdFiles> adFiles{"menu AD files", mem::Never};
+
+[[nodiscard]] bool adFileThere(const char* model)
+{
+    for (const AdFiles::Answer& a : adFiles.known)
+    {
+        if (a.model == model)
+        {
+            return a.there;
+        }
+    }
+    const bool there = toolgun::modelOnDisk(model);
+    adFiles.known.pushBack({model, there});
+    return there;
+}
+
+bool adFilesReady(double until)
+{
+    if (const unsigned paths = toolgun::searchPathsStamp(); adFiles.paths != paths)
+    {
+        adFiles.known.clear();
+        adFiles.paths = paths;
+        adFiles.entry = 0;
+    }
+    for (; adFiles.entry < toolgun::spawnableCount(); adFiles.entry++)
+    {
+        if (until > 0.0 && Sys_DoubleTime() > until)
+        {
+            return false;
+        }
+        if (toolgun::spawnableAD(adFiles.entry))
+        {
+            (void)toolgun::spawnableAvailable(adFiles.entry, adFileThere);
+        }
+    }
+    return true;
+}
+
 [[nodiscard]] Item adSpawnRow(int choice, Item item)
 {
     const int i = adSpawnIndex(choice);
@@ -22,7 +77,7 @@
     {
         return item;
     }
-    return toolgun::spawnableAvailable(i)
+    return (pathsOnly ? toolgun::spawnableAvailable(i, adFileThere) : toolgun::spawnableAvailable(i))
                ? item
                : item.unavailableBecause(
                      "Needs Arcane Dimensions data installed and enabled, and outside its maps Additional Content Everywhere. Weapon upgrades also follow Advanced Settings > Arcane Dimensions > Weapon Upgrades.");

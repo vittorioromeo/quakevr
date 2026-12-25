@@ -875,6 +875,10 @@ void               showPage(int target);
 [[nodiscard]] Item toggle(const char* label, const char* cvar);
 // debug
 [[nodiscard]] za::Vector<Item> pageAdMonsterTests();
+// The files its rows ask for looked up, till `until` (Sys_DoubleTime; 0: all): true once every one is known.
+[[nodiscard]] bool adFilesReady(double until);
+// The pages made for their links and rows' texts alone: menu paths, Search's index (vr_menu.cpp).
+extern bool                    pathsOnly;
 [[nodiscard]] za::Vector<Item> pageDebug();
 za::Vector<Item>               pageDebugAutomation();
 za::Vector<Item>               pageDebugLogging();
@@ -901,10 +905,12 @@ template <int Depth>
 // Search's result on the Tunables page: the submenu with that constant's row (its pages above set to the way down).
 [[nodiscard]] int tunablesSearchTarget(int target, const cvar_t* cvar);
 void tunablesTreeCheck_f(); // vr_tunables_tree [list]: every constant on one submenu reached from the Tunables page
-extern int        tunablesPageKey;
-extern bool       tunablesPageUnfiltered;
-[[nodiscard]] int tunablesPageKeyNow();
-void              tunablesShowAll();
+extern int         tunablesPageKey;
+extern bool        tunablesPageUnfiltered;
+[[nodiscard]] bool tunablesHelpToMake(); // tunablesMakeHelp has work left (once)
+void               tunablesMakeHelp();
+[[nodiscard]] int  tunablesPageKeyNow();
+void               tunablesShowAll();
 #endif
 // gameplay
 extern int                     armsPageCalibrated;

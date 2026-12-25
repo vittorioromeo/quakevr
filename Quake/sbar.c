@@ -541,8 +541,12 @@ void Sbar_SoloScoreboard (void)
 	Sbar_DrawString (right, 12, str);
 
 	/* QuakeSpasm customization: */
-	q_snprintf (str, sizeof(str), "skill %i", (int)(skill.value + 0.5));
+	// QVR BEGIN: the skill's name (was "skill 1"); its number where thousands of monsters leave no room for the name
+	q_strlcpy (str, Host_SkillName (VR_GameSkill ()), sizeof(str));
+	if (left + (int) strlen (str) * 8 > right)
+		q_snprintf (str, sizeof(str), "%i", VR_GameSkill ());
 	Sbar_DrawString ((left + right) / 2 - strlen (str) * 4, 12, str);
+	// QVR END
 
 	if (cl.levelname[0])
 	{
