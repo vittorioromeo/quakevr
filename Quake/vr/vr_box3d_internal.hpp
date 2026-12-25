@@ -162,6 +162,8 @@ constexpr za::U64 chunkMask = catWorld | catMover | catActor | catPlayer | catPr
 // (8192 is vr_box3d_flail.cpp's catFlail.)
 constexpr za::U64 catGun       = 16384;
 constexpr za::U64 gunLevelMask = catWorld | catMover;
+// The hand that holds a jointed cut-off limb (vr_box3d_limb.cpp syncGripHand): that limb's hanging parts only.
+constexpr za::U64 catGripHand = 32768;
 
 enum class Kind : za::U8
 {
@@ -705,6 +707,13 @@ struct Limb
     glm::vec3 pullAt{0.f}, pullTo{0.f};
     double    pulledAt{-1.0};
     b3BodyId  pull{b3_nullBodyId}, pulled{b3_nullBodyId};
+    // The holding hand's body, in the way of what hangs (syncGripHand): whose it was made of, and which part was the root.
+    b3BodyId fist{b3_nullBodyId};
+    int      fistOf{-1}, fistRoot{-1};
+    // Where the root was in the hand holding it (carryParts).
+    bool      inHand{false};
+    glm::vec3 handPos{0.f};
+    glm::quat handRot{1.f, 0.f, 0.f, 0.f};
 };
 
 struct World
@@ -1732,6 +1741,7 @@ bool cutLimb(RagdollBodies& r, edict_t* ent, int bone, const CutLaunch* launch);
 [[nodiscard]] bool limbPartTurn(edict_t* ent, int bone, int b, glm::quat& rot);
 // vr_box3d_limb.cpp
 [[nodiscard]] const Limb* limbFor(int num);
+[[nodiscard]] bool        limbMeetsHand(int num, b3ShapeId part, b3ShapeId hand);
 bool                      addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held);
 void                      syncLimbs(float dt, double now);
 void                      limbKnocked(int num, const glm::vec3& change);

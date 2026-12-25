@@ -502,6 +502,13 @@ za::Vector<Item> pageDebugAutomation()
             .help("vr_fistcontact_test [1]: the fist's gap to a gun's drawn surface and whether it is sunk in, against a "
                   "brute-force reference on every gun model loaded (by its corners, edges and faces, and your main fist "
                   "posed about it): no fist off a gun read as touching. The verdict in the console (a few seconds)."),
+        command("Grip Scan: a Head at the Main Hand", "vr_gripscan gib:progs/h_ogre.mdl main 1")
+            .help("vr_gripscan <class | gib:model | debris:model | limb:monster's model> main|off <seed>: the thing put with a "
+                  "random point of its surface at your closing fingers (the seed's), to be gripped at once; Grip Scan: Gaps then "
+                  "measures the hold. Misc/quakevr/carry/grip_scan_test.py does it 50 times for every kind of thing."),
+        command("Grip Scan: Gaps", "vr_grip_contacts")
+            .help("vr_grip_contacts [reach in cm]: for each hand holding something, how far the thumb, the four fingers and the "
+                  "palm are from its drawn surface (cm; negative: that deep in it)."),
         command("Armed Grunts: Reach for a Lying One's Weapon", "vr_agrunt_test 66")
             .help("vr_agrunt_test 66: a shotgun grunt shoved to the floor keeps its gun in its hand; you walk up to it "
                   "and reach for the gun with an open hand at 0.8 m/s for 3 s: it keeps it. Then the old rules (printed: "

@@ -45,6 +45,9 @@ struct Hold
     // drawn held out of it at its surface while the real hand was in it (vr_hand_collide_props_keep_out), or whose grip
     // the grip fit moved out of it, keeps that reach, so the grip stays at the surface; zero otherwise.
     glm::vec3 reach[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    // Each drawn wrist's turn off its controller's (in the controller's frame) to lie flat on it (gripfit::seat): only
+    // drawn, the object's turn is the controllers'.
+    glm::quat wrist[2]{glm::quat{1.f, 0.f, 0.f, 0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}};
     // A jointed cut-off limb held by two of its parts: the hand that has the object's own part places it alone; the other
     // has part `part`, at its grip and turn in that part's space (it pulls it: box3d::limbPull). -1: placed by both.
     int       lead{-1}, part{-1};

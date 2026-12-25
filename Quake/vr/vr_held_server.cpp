@@ -72,6 +72,7 @@
 #include "Zancle/Base/Strlen.hpp"
 #include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "Zancle/Container/Vector.hpp"
+#include "Zancle/Math/Lround.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -100,14 +101,63 @@ namespace
 
 using Triangle = handfit::Triangle;
 
-// A jointed limb's triangles bent as it is now (vr_box3d_limb.cpp), as its skinned copy is drawn.
-void limbTriangles(edict_t* ent, const qmodel_t* model, const DrawnTransform& xf, int parts, za::Vector<Triangle>& out)
+// Closes the open rims of the triangles `out` (`corners`: each one's three corners' places, numbered): every rim a fan
+// to its middle. A limb is open where it was torn off: the grip's seat, which looks for the sides facing the hand, took
+// that opening for air and put the hand into it.
+void closeRims(const za::Vector<int>& corners, za::Vector<Triangle>& out)
+{
+    const auto key = [](int a, int b) { return (static_cast<za::U64>(a) << 32) | static_cast<za::U64>(b); };
+    ankerl::unordered_dense::map<za::U64, int>   edges;   // from a to b: how often more than from b to a
+    ankerl::unordered_dense::map<int, int>       rim;     // a rim's vertex: another of the same rim (itself: its first)
+    ankerl::unordered_dense::map<int, glm::vec4> middles; // by a rim's first: its vertices' sum, and how many
+    ankerl::unordered_dense::map<int, glm::vec3> at;
+    for (za::SizeT i = 0; i < corners.size(); i++)
+    {
+        const int a = corners[i], b = corners[i % 3 == 2 ? i - 2 : i + 1];
+        edges[key(a, b)]++;
+        edges[key(b, a)]--;
+        at[a] = out[i / 3].p[i % 3];
+    }
+    const auto firstOf = [&](int v)
+    {
+        while (rim.try_emplace(v, v).first->second != v)
+        {
+            v = rim[v];
+        }
+        return v;
+    };
+    for (const auto& [edge, count] : edges)
+    {
+        if (count > 0)
+        {
+            const int a = firstOf(static_cast<int>(edge >> 32)), b = firstOf(static_cast<int>(edge & 0xffffffffu));
+            rim[a] = b;
+        }
+    }
+    for (const auto& [v, next] : rim)
+    {
+        middles[firstOf(v)] += glm::vec4{at[v], 1.f};
+    }
+    for (const auto& [edge, count] : edges)
+    {
+        const int       a = static_cast<int>(edge >> 32), b = static_cast<int>(edge & 0xffffffffu);
+        const glm::vec4 middle = count > 0 ? middles[firstOf(a)] : glm::vec4{0.f};
+        for (int i = 0; i < count; i++)
+        {
+            out.pushBack({{at[b], at[a], glm::vec3{middle} / middle.w}});
+        }
+    }
+}
+
+// A jointed limb's triangles bent as it is now (vr_box3d_limb.cpp), as its skinned copy is drawn; with `only`, that
+// part's first: the triangles it moves the most.
+int limbTriangles(edict_t* ent, const qmodel_t* model, const DrawnTransform& xf, int parts, za::Vector<Triangle>& out, int only = -1)
 {
     const ragdoll::Rig* rig = ragdoll::limbRigFor(const_cast<qmodel_t*>(model));
     const auto*         hdr = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
     if (!rig || rig->numBones != parts || hdr->poseverttype != aliashdr_t::PV_QUAKE1)
     {
-        return;
+        return 0;
     }
     za::Array<glm::quat, ragdoll::maxBones> rot{};
     za::Array<glm::vec3, ragdoll::maxBones> pos{};
@@ -133,10 +183,45 @@ void limbTriangles(edict_t* ent, const qmodel_t* model, const DrawnTransform& xf
         }
         return xf.modelPoint(at);
     };
-    for (int i = 0; i + 2 < hdr->numindexes; i += 3)
+    const auto share = [&](int i)
     {
-        out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
+        const ragdoll::VertWeights& w  = rig->weights[static_cast<za::SizeT>(mesh[indexes[i]].vertindex)];
+        float                       of = 0.f;
+        for (int k = 0; k < w.n; k++)
+        {
+            of += w.bone[k] == only ? w.w[k] : 0.f;
+        }
+        return of;
+    };
+    za::Vector<int>                            corners;
+    ankerl::unordered_dense::map<za::U64, int> places;
+    int                                        own = 0;
+    for (const bool mine : {true, false})
+    {
+        for (int i = 0; i + 2 < hdr->numindexes; i += 3)
+        {
+            if ((only < 0 || share(i) + share(i + 1) + share(i + 2) > 1.5f) != mine)
+            {
+                continue;
+            }
+            out.pushBack({{vertex(i), vertex(i + 1), vertex(i + 2)}});
+            own += mine ? 1 : 0;
+            for (int j = 0; only >= 0 && j < 3; j++)
+            {
+                // (by its place, 0.01 units: a seam of its skin has two vertices in one)
+                const glm::vec3 v  = mdldequant::poseVertex(hdr, 0, mesh[indexes[i + j]].vertindex) * 100.f;
+                const za::U64   at = (static_cast<za::U64>(za::lround(v.x) & 0x1fffff) << 42) |
+                                     (static_cast<za::U64>(za::lround(v.y) & 0x1fffff) << 21) |
+                                     static_cast<za::U64>(za::lround(v.z) & 0x1fffff);
+                corners.pushBack(places.try_emplace(at, static_cast<int>(places.size())).first->second);
+            }
+        }
     }
+    if (only >= 0)
+    {
+        closeRims(corners, out);
+    }
+    return own;
 }
 
 bool drawnTriangles(edict_t* ent, const qmodel_t* model, za::Vector<Triangle>& out)
@@ -486,10 +571,21 @@ struct HeldScratch
     za::Vector<char>      inside;         // and whether its middle is inside
     za::Vector<glm::vec4> grabSpheres;    // grabTouch: the fist's spheres in the world
     za::Vector<Triangle>  fitTris;        // surfaceFit
+    za::Vector<Triangle>  partTris;       // drawnVertices: a jointed limb's one part
     za::Vector<glm::vec4> fitCells;       // surfaceFit: the fist's cells (the hand's frame)
     auto                  members()
     {
-        return qvr::mem::list(centreVertices, gapLocal, fistLocal, nearest, nearestAt, nearestNormal, inside, grabSpheres, fitTris, fitCells);
+        return qvr::mem::list(centreVertices,
+                              gapLocal,
+                              fistLocal,
+                              nearest,
+                              nearestAt,
+                              nearestNormal,
+                              inside,
+                              grabSpheres,
+                              fitTris,
+                              partTris,
+                              fitCells);
     }
 };
 // seat-shared: scratch, used within one call
@@ -667,12 +763,35 @@ glm::vec3 drawnModelPoint(edict_t* ent, const glm::vec3& p)
     return xf.modelPoint(p);
 }
 
-bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out)
+bool drawnVertices(edict_t* ent, za::Vector<glm::vec3>& out, int part, int* own)
 {
     out.clear();
-    const int        index = static_cast<int>(ent->v.modelindex);
-    const qmodel_t*  model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
-    const DrawnMesh* mesh  = model ? drawnMesh(ent, model) : nullptr; // (made once)
+    const int       index = static_cast<int>(ent->v.modelindex);
+    const qmodel_t* model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    if (model && part >= 0 && box3d::limbSerial(NUM_FOR_EDICT(ent)))
+    {
+        const progs::FieldOffsets& f = progs::fields();
+        const DrawnTransform       xf{model,
+                                      progs::fieldVec(ent, f.model_scale),
+                                      progs::fieldVec(ent, f.model_scale_origin),
+                                      progs::fieldVec(ent, f.model_offset)};
+        za::Vector<Triangle>&      tris = heldScratch.partTris;
+        tris.clear();
+        const int mine = limbTriangles(ent, model, xf, static_cast<int>(model->numframes), tris, part);
+        if (own)
+        {
+            *own = mine * 3;
+        }
+        for (const Triangle& t : tris)
+        {
+            out.emplaceBackRange(t.p, 3);
+        }
+        if (!out.empty())
+        {
+            return true;
+        }
+    }
+    const DrawnMesh* mesh = model ? drawnMesh(ent, model) : nullptr; // (made once)
     if (!mesh)
     {
         return false;

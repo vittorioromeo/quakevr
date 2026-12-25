@@ -1,0 +1,14 @@
+# grip_touch: see docs/vr-port/TESTING.md, "Checklist scenarios: how to write one".
+title Rocks, a brick, a torch, armour and a crate to take by any side
+map vrtesthall
+start 0 -288 25 90
+god
+notarget
+spawn "Rock" 40 24
+spawn "Rock" 40 8
+spawn "Brick" 40 -8
+spawn "Brick" 40 -24
+spawn "Wall Torch" 60 30
+spawn "Green Armour" 70 0
+spawn "Wooden Crate" 70 -45
+hint Pick things up by any side, a corner or an end too, and look at your hand: your palm rests on them and your fingers lie on them. Nothing hangs in the air beside your fist.

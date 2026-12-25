@@ -27,6 +27,8 @@ struct Body
     Offset      off;
     const char* model{nullptr}; // what it holds (another: taken afresh)
     int         entity{0};
+    float       carriedMass{0.f}; // kg: the prop's it carries, the stamina's in it (0: none; kept while `loose`)
+    bool        loose{false};     // that prop has left the hand, which is still on its way back to its controller
     double jumpUntil{-1.0}; // vr_gametime: put back in the hand, the move says so until then (dropBits: the melee's jump)
     double kickAt{-1.0};   // vr_gametime: a heavy one-handed shot's kick (heavy handling: the slower recovery after it)
     float  kickShare{0.f}; // and its share (heft x the hand's share alone)

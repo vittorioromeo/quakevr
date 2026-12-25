@@ -659,6 +659,107 @@ The files are upstream's, unchanged, and the old copy held no edits of ours. No 
 - Found on the way, older than this: `Misc/quakevr/check_shadow_casters.py` no longer compiles (its fixture lacks names
   `vr_lighting.cpp` uses now), and `convex_fixture/build.cmd` links a file that is gone.
 
+## gripmodel: what a hand takes is laid on its palm by what is drawn of it (branch agent/gripmodel, 2026-12-24)
+
+Round 1 (his note vrtesthall_2026-12-24_20-23-16: an enforcer's limb held with a gap beside the fist); round 2 is below.
+
+- Causes: (1) a thing taken was only ever moved out of the hand, never to it, so where its collision box met the fist
+  short of its drawn side it hung there; (2) the hand's own palm fit (5 cm, 20 degrees) then took the palm off a thing that
+  did touch; (3) a finger that was in a solid thing when open was closed from the fist and could end inside it.
+- Now, once as it is taken (`gripfit::seat`, vr_gripfit.cpp, from `settle`, vr_grip.cpp): the drawn triangles facing the palm
+  are a 56 x 56 field of heights; the hand is tried across it every 1.5 cm (3 cm round a handle, 4.5 cm else), as it lies and
+  turned to lie flat; the best has the most palm on it and the most fingers able to close, for the least move and turn. It is
+  eased in as before (`vr_carry_grab_ease`), so nothing jumps. The hand's own palm fit leaves a laid thing alone
+  (`gripfit::palmLaid`); the thumb may lie back beside the palm. `seat` takes any list of drawn triangles.
+- Settings (tunables): `vr_grip_seat_reach` 6 cm ("Fingers Out: Bring to the Palm"; 0: as it was before), `vr_grip_seat_turn`
+  30 degrees ("Fingers Out: Turn to the Palm"; 0: never turned).
+- Cost: once a grab, 0.37 ms (median of 3,391; 95% under 0.92, the longest 6.3) on the PC with three games running; not measured on the Quest. Nothing each frame but one check of
+  the palm when the thing has moved in the hand.
+- Measured by `python Misc/quakevr/carry/grip_scan_test.py <agent>` (`vr_gripscan` puts a random point of a thing at a hand;
+  `vr_grip_contacts` measures the drawn hand against the drawn triangles; both in the Debug menu): 80 things, 50 grabs each,
+  both hands, each measured twice. cm; before (`vr_grip_seat_reach 0`, the same seeds) -> after; shares averaged over the
+  things of a row:
+
+| | hand worst | palm worst | palm > 1 cm | fingers > 1 cm | deepest | > 1.5 cm in |
+|---|---|---|---|---|---|---|
+| limbs (12) | 14.6 -> 0.0 | 17.2 -> 1.1 | 49 -> 0% | 28 -> 2% | 14.3 -> 3.4 | 12 -> 5% |
+| heads (12) | 13.6 -> 0.2 | 16.4 -> 1.2 | 47 -> 2% | 21 -> 1% | 6.6 -> 4.3 | 16 -> 4% |
+| gibs (7) | 0.0 -> 0.1 | 5.8 -> 1.5 | 26 -> 2% | 5 -> 6% | 5.8 -> 2.3 | 6 -> 2% |
+| rocks (9) | 0.0 -> -0.2 | 5.0 -> 1.0 | 30 -> 0% | 3 -> 0% | 3.7 -> 1.7 | 8 -> 1% |
+| planks (4) | -0.2 -> -0.2 | 4.9 -> 1.1 | 50 -> 2% | 4 -> 0% | 3.1 -> 1.8 | 18 -> 2% |
+| dynamite (2) | 0.0 -> -0.0 | 5.1 -> 1.1 | 33 -> 2% | 4 -> 1% | 2.3 -> 2.3 | 9 -> 5% |
+| crates (1) | -0.1 -> 0.1 | 6.1 -> 1.2 | 38 -> 11% | 7 -> 0% | 8.3 -> 20.0 | 40 -> 7% |
+| torches (1) | -0.3 -> -0.3 | 3.2 -> 1.0 | 42 -> 0% | 5 -> 1% | 3.3 -> 1.3 | 10 -> 0% |
+| magazines (9) | 0.9 -> -0.1 | 4.1 -> 1.0 | 10 -> 0% | 5 -> 4% | 3.0 -> 1.8 | 3 -> 1% |
+| armour (12) | 14.0 -> -0.1 | 15.4 -> 1.1 | 50 -> 2% | 22 -> 1% | 5.4 -> 1.8 | 7 -> 2% |
+| boxes (5) | -0.1 -> -0.2 | 5.6 -> 1.2 | 37 -> 2% | 4 -> 1% | 3.4 -> 1.8 | 7 -> 2% |
+| weapons (6) | -0.7 -> -0.7 | -0.0 -> -0.0 | 0 -> 0% | 0 -> 0% | 1.9 -> 1.9 | 67 -> 67% |
+
+- The test fails a thing when any hold of it floats (no part of the hand within 0.5 cm), over 10% of its holds have the palm
+  over 1.5 cm off, over 15% have fewer than two fingers on it, or over 25% a finger over 1.5 cm in it. Before: 12 of the 62
+  judged passed by the same limits (they were set while the change was made). After: 62 of 62. Limbs and weapons are measured, not judged: the limbs until round 2; a weapon is
+  wielded as it is taken, in its authored grip (every grab the same, the same before and after).
+- Found on the way: the palm check threw a hold out for one palm point reading as inside a hollow thing, and the armour
+  floated 1.2 cm in one grab of 46, which it had not before. It now goes by how many points do.
+- Open after round 1: a big crate close to the body is pushed off the hand (19 cm in grab 33 of the scan; 22 to 30 cm for the
+  same grab without the change, nearer the body). Whether that is seen in play was not looked at.
+
+Round 2 (2026-12-25), the second hand and the jointed limbs:
+
+- **The second hand** started from one point of the drawn surface and was then pushed out of the collision hull (not "from the
+  collision box", as round 1 said here). It is laid by `gripfit::seat` as the first is, and it goes to the thing: the drawn
+  wrist takes the turn (`Hold::wrist`), the thing does not move as a hand joins or lets go.
+- **No jump**: what is taken moves there over 0.12 to 0.3 s, at most 2 cm a frame at 72 Hz (`carryEaseTime`, vr_held.cpp).
+  Checked by `Misc/quakevr/carry/grip_motion_test.py`.
+- **A jointed limb** is laid by its held part (`Prop::own`: the first of its drawn vertices; `heldVertices`), with the rest of it in
+  the way. Three things put the hand in it or beside it: (1) a limb is an open mesh where it was torn off, and the seat took
+  the opening for air (a column with a way out and no way in): `closeRims`, vr_held_server.cpp; (2) a torn piece starts with the
+  hand well inside: `outOfPalm`, vr_grip.cpp, moves it out by counting the shells it is in; (3) a shin with its foot is L-shaped,
+  and its box's middle, where `tornPlace` put the palm, is in the air: taken by its surface instead.
+- `limbhands_test.py` reads "tore" 0.35 s after the tear, not 0.1 to 0.14: the piece is still on its way into the hand
+  before that. Its limits are as they were.
+- A ball at each holding hand, for the hanging parts to rest on, was tried: the readings were the same to the last digit. Not kept.
+- **OPEN**: `limbhands_test.py` 60 passed, 7 failed (66/1 before the limbs were jointed, 62/5 on limbsys alone; the seventh
+  is seat 2's off hand on a held body, 4.5 cm off). (a) A torn enforcer's arm: well held as it is torn (1.7 cm in), 6.4 cm in 0.4 s later
+  with the hand still. Its forearm swinging into the fingers is a guess, not proved. (b) A torn grunt's arm: two fingertips on it of the three asked.
+  (c) A zombie's head: held, four fingertips on it, the fingers closed 0.83 of the 1.0 asked. (d) In the scan (10 grabs each):
+  a dog's limb floats 4.2 cm in one, a wizard's and an enforcer's have fingers in them in 21 to 28%. So the limbs are still
+  measured there, not judged.
+- **OPEN, a regression of this change** (seen on the merged build): (f) `grip_motion_test.py`, an enforcer's limb: 9.7 cm in one
+  frame as it is taken (2 allowed); an ogre's 1.4 to 1.9.
+Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f), and the author's own case:
+- **His note** (vrtesthall_2026-12-24_20-23-16, limb10 of a vrenforcer: the right arm from the shoulder, 3 parts). Its csv: the
+  off hand tore it off at 22.8 s, the main hand took it over at 26.3 to 26.6, the off hand took it back at 28.1 while the main still
+  held it (let go at 28.4), and had it so to the end; rigid in each hand (0 degrees). Put in the hand at those places on c95eec5115
+  (`vr_gripscan <limb> <hand> 1 <place, x, z axis>`): the palm over 6 cm off, the nearest fingertip 3.3, the picture his; off
+  since the tear (palm 5, fingers over 6). (The replay's `*_yaw` is relative to its header's `yaw0`.)
+  Why: the arm is over 40 cm wide, so `freeGrip` was no, and it was stood off by its collision box, not by what is drawn.
+  Now, the same hold and motion: thumb and fingertips within 0.3 cm, the palm 0.8.
+- What was changed for limbs: a wide one is laid as others are (`laidFreely`); the palm rests on the held part only, and what of
+  the other parts would be in the hand counts against a place (`gripfit::seat`); one that lies ill is rolled in the fist, the least
+  that is better; its hanging parts go with the part that is taken (`carryParts`) and meet the hand's hulls (`syncGripHand`); the
+  fingers close again as it bends (`shapeFrame`).
+- **(f) and the scans of limbs before this were largely the test's fault**: `vr_gripscan` made a limb with the player's bones'
+  turns (an elbow at 176 degrees, 65 its limit), which wrenched itself straight in the hand; and the motion test followed the
+  origin, which goes over to the part taken. Both mended: `grip_motion_test.py` 3/0, the ogre's 7.7 cm at the join gone with it.
+- Scan with the mended test, 86286c3fe6 -> now. Every limb number of the lineup's five kinds (61, 6 grabs, both hands): worst gap of
+  the nearest skin 5.0 -> 0.4 cm, holds with fingers over 1.5 cm in 9% -> 4%, deepest 4.9 -> 2.9. 30 grabs, the same seeds, over
+  1.5 cm in: grunt 18% -> 4%, knight 8% -> 7%, enforcer 18% -> 10%, wizard 20% -> 6%, dog 9% -> 7% (deepest 2.4 -> 3.1), zombie 10%, 10%.
+- `limbhands_test.py` 64/3 (60/7 before). The closure is waived only with all four fingertips and the thumb or the palm within 1 cm.
+- **OPEN**: a zombie's head torn off (2 of the 3): four fingertips on it, the thumb 4.5 cm and the palm 2.3 off. `seat2`'s off hand
+  (a limb still on a living one, a flat player): 4.5 cm off, as before. The palm alone is up to 4.2 cm off in a few holds, the
+  fingers on it (worst: enforcer #17, death knight #11 and #10, grunt #17). His pass from hand to hand was not replayed as a whole
+  (the limb lies elsewhere in the first hand now, so his other hand reaches past it): each of his holds was, by its place.
+
+- **Fixed: a torn arm in the main hand hit nothing** (was (e); `limbjobs_test.py strike`, `strikestiff`). The seat only showed it: the arm
+  lies elsewhere in the hand, so it now met the grunt one frame before the fist did and burst on him (6.4 m/s, 1.29 of its burst speed),
+  as a held head always had. Its weight had the hand 28 cm behind the controller, and with the arm gone the hand was put at the
+  controller at once: 39 cm in one frame. The melee takes over 30 cm in a frame for a jump and starts the swing anew
+  (`VR_Melee_Track`), so the fist was in the grunt with 0.11 and 0.22 m of run, too little for a blow. Now a hand that loses what
+  it carried (burst, let go, thrown) comes back by its spring, as heavy as before but 5 kg at most (`looseHand`, vr_weight.cpp): in the
+  same frame it goes 12 cm, the swing keeps its 0.54 m of run and the fist hits at 9.2 m/s for 14. (21 without the seat: there the fist
+  came first, with the arm's weight still in it.) A held head's blow, which had landed late at 4.8 m/s for 12, lands at 9.6 for 25.
+  `strike strikeoff strikestiff strikehead` at seeds 1 to 4: 48/0.
 ## limbsys, the rest of the list (branch agent/limbsys, 2026-12-25)
 
 - **On a blade**: the blade went through a limb's origin, not its flesh (5.54 units off). It goes through the middle of the part it

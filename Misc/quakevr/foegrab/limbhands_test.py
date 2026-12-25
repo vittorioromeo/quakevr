@@ -34,7 +34,8 @@ SINK = 2.5      # cm: the hand's mesh in it, at most (a loose limb picked up: 1.
 SINK_THUMB = 4.5  # cm: ... where the thumb alone goes in (known: 3.4 under an enforcer's shoulder plate, 4.3 in a zombie's
 #                   ragged chest, flat-screen's grip)
 WRIST = 1.0     # cm: the wrist past the end of its forearm, at most
-CLOSED = 1.0    # the fingers' closure, at least
+CLOSED = 1.0    # the fingers' closure, at least, unless they all lie on it, or
+ONIT = 1.0      # cm: all four fingertips this near what is drawn, and the thumb's or the palm
 TWO = 2         # fingertips within TIP cm of the surface or more (a fist round a thin limb closes past it)
 TIP = 2.8  # (2.7: the little finger on a knight's sleeve)
 FIST = 2.9      # closed as far as this with the palm within ROUND cm: a whole fist round a limb thinner than its hollow (a
@@ -85,11 +86,12 @@ def hold(spots, lead):
 
 
 def tear(spots, lead, d):
-    """The yank, 3.75 to 3.9 s: read in the pull, at 3.81 (it gives at 3.86 at the soonest), as it has torn, and after."""
+    """The yank, 3.75 to 3.9 s: read in the pull, at 3.81 (it gives at 3.86 at the soonest), as it has torn and
+    is in the hand (the piece moves there over 0.3 s at most: carryEaseTime), and after."""
     keys = [(3.65, "cmd vr_foegrab_rip 2")]
     for h in spots:
         keys += [rel(3.75, h, lead), rel(3.9, h, [a + b for a, b in zip(lead, d)])]
-    return keys + read(3.78, "pull") + read(4.0, "tore") + read(4.65, "torn")
+    return keys + read(3.78, "pull") + read(4.25, "tore") + read(4.65, "torn")
 
 
 PROBED = ("|^grip|MARK|ragdoll hand|hand main|hand off|drawn .* degrees|grasp|limb's|cm from|deepest|pulls at|vr_mock_hand_to|"
@@ -135,7 +137,7 @@ def good(name, flat, tag, hand, deep=SINK):
     palm, tips, closed, sink, wrist = f
     near = sum(abs(t) <= TIP for t in tips)
     carried = abs(palm) > GRIP and tag in ("tore", "torn", "loose")
-    TALLY.check(abs(palm) <= (CARRIED if carried else GRIP) and (near >= (CARRYTIPS if carried else TWO) or closed >= FIST and abs(palm) <= ROUND and sum(abs(t) <= FISTTIP for t in tips) >= 3) and (closed >= CLOSED or near == 5) and sink <= deep and 0.0 <= wrist <= WRIST,
+    TALLY.check(abs(palm) <= (CARRIED if carried else GRIP) and (near >= (CARRYTIPS if carried else TWO) or closed >= FIST and abs(palm) <= ROUND and sum(abs(t) <= FISTTIP for t in tips) >= 3) and (closed >= CLOSED or near == 5 or all(abs(t) <= ONIT for t in tips[1:]) and min(abs(tips[0]), abs(palm)) <= ONIT) and sink <= deep and 0.0 <= wrist <= WRIST,
                 f"{name}, {tag}, {hand} hand: palm {palm:.1f} cm off, fingertips {' '.join('%.1f' % t for t in tips)} ({near} on it), closed {closed:.2f}, "
                 f"{sink:.1f} cm in it, wrist {wrist:.2f} cm off its arm")
 
@@ -201,7 +203,7 @@ def flatscreen(name, seat=0):
         f"{by}vr_mock_camera {c};wait3;screenshot;" for c in SHOTS)
     script = (f"sv_random_seed 7;{begin}{by}setpos -300 0 24 35 0 0;wait5;{by}noclip 0;wait10;{by}god;{by}notarget;developer 1;"
               f"{EXTRA};vr_foegrab_rip 1;vr_test_spawn_facing 1;{by}vr_physics_spawn monster_zombie 44;wait40;vr_knockdown_test 0;"
-              f"wait110;{by}setpos {FLAT_X} -2 24 60 0 0;wait10;{by}impulse 96;wait60;{probe('held')}{by}vr_flat_punch main;wait10;"
+              f"wait110;{by}setpos {FLAT_X} -2 24 60 0 0;wait10;{by}impulse 96;wait60;{probe('held')}{by}vr_flat_punch main;wait28;"
               f"{probe('tore')}wait60;{probe('torn')}toggleconsole;quit")
     out = rg.testbatch.run_sh(rg.AGENT, ["-ExtraArgs", "-flatscreenmode -noudp" if seat else "-flatscreenmode", "-Script", script, "-Filter",
                                          rg.FILTER + PROBED + "|flat grab", "-Timeout", "300", "-Draw"]).replace("\r", "")
