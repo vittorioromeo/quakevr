@@ -109,8 +109,8 @@ constexpr int kFootActsAlone = 8; // (the last two by scratch4 alone: a run, fir
 constexpr int kFootActCount = 6; // (the feet: going sideways round you, running and in its aim, and chasing you too, far off)
 constexpr int kSidling = 3, kAside = 4, kChasing = 5, kStopping = 6, kDrifting = 7;
 constexpr float kActTime[] = {5.0f, 4.0f, 5.0f, 5.0f, 5.0f, 6.0f, 6.0f, 5.0f};
-constexpr float kNearAt = 1.5f, kFarAt = 4.0f; // s: you are near it, far off again
-constexpr float kDriftAt = 0.9f, kDriftSpeed = 40.0f; // s, units/s: moved aside as well
+constexpr float kNearAt = 1.7f, kFarAt = 3.3f; // s: you are near it, far off again
+constexpr float kDriftAt = 2.2f, kDriftSpeed = 40.0f; // s, units/s: moved on towards you, then to its left
 constexpr float kAsideFlip = 2.5f; // s to one side, then to the other
 constexpr float kPutFor = 0.4f; // s from its being put back home its feet are not looked at
 constexpr float kAsideSpeed = 60.0f; // units/s it is moved sideways in its aim
@@ -381,6 +381,12 @@ void HeadFrame (QG_VIEW* G, Ent p, Ent g)
 
 // ---- 307, 308: what it does
 
+// The one act asked for (scratch4), or -1.
+int OneAct ()
+{
+	return qbi::min_ ((int)Cvar_VariableValue ("scratch4"), kFootActsAlone) - 1;
+}
+
 // You make it walk (you run round it far off), turn on the spot (you circle near it) or stagger (you kick it).
 void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 {
@@ -412,15 +418,22 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 	}
 	bi::setorigin (p, at);
 	if (feet && bp.act == kDrifting)
-		g.set (&qfields::attack_finished, 0.0f); // (it fires on)
-	if (feet && (bp.act == kAside || (bp.act == kDrifting && t >= kDriftAt)) && G->time >= bp.kicked)
+	{
+		// (it fires on, its own steps to its left as well)
+		g.set (&qfields::attack_finished, 0.0f);
+		g.set (&qfields::lefty, 1.0f);
+		g.set (&qfields::vr_ag_rflip, G->time + 1.0f);
+	}
+	if (feet && OneAct () >= 0 && (bp.act == kChasing || (bp.act == kStopping && (t < kNearAt || t >= kFarAt))))
+		g.set (&qfields::attack_finished, G->time + 0.3f); // (it only runs)
+	if (feet && (bp.act == kAside || bp.act == kDrifting) && G->time >= bp.kicked)
 	{
 		// (a tenth of a second's way, as its own steps)
 		constexpr float each = 0.1f;
 		bp.kicked = G->time + each;
 		const SelfScope selfScope (g);
-		bi::walkmove (E (g)->angles.y + (bp.act == kDrifting || t < kAsideFlip ? 90.0f : -90.0f),
-		              (bp.act == kDrifting ? kDriftSpeed : kAsideSpeed) * each);
+		const float way = bp.act == kDrifting ? (t < kDriftAt ? 0.0f : 90.0f) : t < kAsideFlip ? 90.0f : -90.0f;
+		bi::walkmove (E (g)->angles.y + way, (bp.act == kDrifting ? kDriftSpeed : kAsideSpeed) * each);
 	}
 	if (feet && bp.act == 0 && bp.kicked == 0.0f && t > kReloadAt)
 	{
@@ -590,12 +603,6 @@ void FootSample (QG_VIEW* G, Ent g)
 		bp.sole[i] = s.sole[i];
 	}
 	bp.had = true;
-}
-
-// The one act asked for (scratch4), or -1.
-int OneAct ()
-{
-	return qbi::min_ ((int)Cvar_VariableValue ("scratch4"), kFootActsAlone) - 1;
 }
 
 void ActEnd (QG_VIEW* G, bool feet)
