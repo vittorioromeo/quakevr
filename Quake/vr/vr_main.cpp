@@ -2539,6 +2539,7 @@ constexpr PrewarmStep prewarmSteps[] = {
     {"world fonts", fontstyle::prepareWorld},     // the first frame's boards and ammo screens (deeppc)
     {"gadget pictures", gadget::preparePictures}, // the wrist screen's 57 grey pictures (deeppc3: 1.3 ms, first frame)
     {"menu emblems", menu::prepareIcons},         // 7 ms the hub panel's first change to Arena Mode (perf2)
+    {"main menu's letters", bigfont::prepare},    // 15-30 ms the main menu's first showing (perfopt_a)
 };
 } // namespace
 
