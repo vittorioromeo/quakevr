@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "e44b677146005dd9")
+#pragma detect_mismatch("qvr_tunables_table", "91dad2e3044d6eb8")
 #endif
 
 namespace qvr
@@ -69,7 +69,7 @@ inline constexpr Tunable vr_kdtrig_wounded_min{"vr_kdtrig_wounded_min", "5", tun
 inline constexpr Tunable vr_kdtrig_wounded_push{"vr_kdtrig_wounded_push", "1", tunableValue("1")};
 inline constexpr Tunable vr_kdtrig_wounded_health{"vr_kdtrig_wounded_health", "0.3", tunableValue("0.3")};
 #else
-extern Tunable tunables[4017]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4018]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_kdtrig_cooldown = tunables[1544];
 inline constexpr Tunable& vr_kdtrig_blast = tunables[1545];
 inline constexpr Tunable& vr_kdtrig_blast_min = tunables[1546];

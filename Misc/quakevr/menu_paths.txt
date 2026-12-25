@@ -5105,6 +5105,7 @@ vr_flat_carry_yaw|2|Tunables|Held Prop: Turn In|Advanced Settings > Debug > Tuna
 vr_flat_carry_roll|2|Tunables|Held Prop: Palm Up|Advanced Settings > Debug > Tunables > Held Prop: Palm Up
 vr_flat_prop_melee|2|Tunables|Held Prop: Overhead Swing|Advanced Settings > Debug > Tunables > Held Prop: Overhead Swing
 vr_flat_prop_v|2|Tunables|Held Prop: V Strikes With It|Advanced Settings > Debug > Tunables > Held Prop: V Strikes With It
+vr_flat_pinch_up|2|Tunables|Small Thing: Up the Fist|Advanced Settings > Debug > Tunables > Small Thing: Up the Fist
 vr_flat_bulk_least|2|Tunables|Big Thing: From This Size|Advanced Settings > Debug > Tunables > Big Thing: From This Size
 vr_flat_bulk_share|2|Tunables|Big Thing: Screen Share|Advanced Settings > Debug > Tunables > Big Thing: Screen Share
 vr_flat_bulk_fwd|2|Tunables|Big Thing: Forward|Advanced Settings > Debug > Tunables > Big Thing: Forward

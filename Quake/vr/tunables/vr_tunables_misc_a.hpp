@@ -7,7 +7,7 @@
 
 // The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
 #ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "e44b677146005dd9")
+#pragma detect_mismatch("qvr_tunables_table", "91dad2e3044d6eb8")
 #endif
 
 namespace qvr
@@ -98,7 +98,7 @@ inline constexpr Tunable vr_armrun_axis{"vr_armrun_axis", "0.35", tunableValue("
 inline constexpr Tunable vr_armrun_swings{"vr_armrun_swings", "1", tunableValue("1")};
 inline constexpr Tunable vr_armrun_grace{"vr_armrun_grace", "0.6", tunableValue("0.6")};
 #else
-extern Tunable tunables[4017]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable tunables[4018]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
 inline constexpr Tunable& vr_angvel_local_pitch = tunables[16];
 inline constexpr Tunable& vr_agarms_shoulder = tunables[94];
 inline constexpr Tunable& vr_agarms_clavicle = tunables[95];
@@ -170,18 +170,18 @@ inline constexpr Tunable& vr_anim_smooth_rig_error = tunables[1887];
 inline constexpr Tunable& vr_anim_smooth_rebuild_error = tunables[1888];
 inline constexpr Tunable& vr_anim_smooth_rebuild_blend = tunables[1889];
 inline constexpr Tunable& vr_armour_on_drawn = tunables[1893];
-inline constexpr Tunable& vr_armrun_base = tunables[3426];
-inline constexpr Tunable& vr_armrun_sprint = tunables[3427];
-inline constexpr Tunable& vr_armrun_rampup = tunables[3428];
-inline constexpr Tunable& vr_armrun_rampdown = tunables[3429];
-inline constexpr Tunable& vr_armrun_minspeed = tunables[3430];
-inline constexpr Tunable& vr_armrun_minamp = tunables[3431];
-inline constexpr Tunable& vr_armrun_minhz = tunables[3432];
-inline constexpr Tunable& vr_armrun_maxhz = tunables[3433];
-inline constexpr Tunable& vr_armrun_alt = tunables[3434];
-inline constexpr Tunable& vr_armrun_axis = tunables[3435];
-inline constexpr Tunable& vr_armrun_swings = tunables[3436];
-inline constexpr Tunable& vr_armrun_grace = tunables[3437];
+inline constexpr Tunable& vr_armrun_base = tunables[3427];
+inline constexpr Tunable& vr_armrun_sprint = tunables[3428];
+inline constexpr Tunable& vr_armrun_rampup = tunables[3429];
+inline constexpr Tunable& vr_armrun_rampdown = tunables[3430];
+inline constexpr Tunable& vr_armrun_minspeed = tunables[3431];
+inline constexpr Tunable& vr_armrun_minamp = tunables[3432];
+inline constexpr Tunable& vr_armrun_minhz = tunables[3433];
+inline constexpr Tunable& vr_armrun_maxhz = tunables[3434];
+inline constexpr Tunable& vr_armrun_alt = tunables[3435];
+inline constexpr Tunable& vr_armrun_axis = tunables[3436];
+inline constexpr Tunable& vr_armrun_swings = tunables[3437];
+inline constexpr Tunable& vr_armrun_grace = tunables[3438];
 #endif
 
 } // namespace qvr
