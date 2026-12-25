@@ -189,7 +189,7 @@ The world programs' extra defines for their lite form under the ES profile (gl_w
 static const char *const gl_world_lite_names[8] = // QVR: VR_GLESWorldLite's bits, in order (vr_api.h)
 {
 	"; QVR_LITE_NOPARALLAX 1", "; QVR_LITE_NOCARVE 1", "; QVR_LITE_NOBUMP 1", "; QVR_LITE_NOAO 1",
-	"; QVR_LITE_NOCAUSTICS 1", "; QVR_LITE_NORETROLIGHT 1", "; QVR_LITE_NORETRO 1", "; QVR_LITE_NODETAIL 1",
+	"; QVR_LITE_NOCAUSTICS 1", "; QVR_LITE_NORETROLIGHT 1", "" /* VR_GL_LITE_MEDIUMP_BIT: QVR_MP, GL_ShaderStrings */, "; QVR_LITE_NODETAIL 1",
 };
 static char gl_world_lite_defines[512]; // the defines of gl_world_lite's bits (GL_WorldLiteDefines)
 
@@ -329,7 +329,7 @@ The plain, gore and skin forms' variants made (ALIASVAR_*): bit 29 of the lite b
 */
 int GL_AliasFormVariants (void)
 {
-	return ((gl_world_lite >> 29) & 1 ? ALIASVAR_NOFB : 0) | ((gl_world_lite >> 30) & 1 ? ALIASVAR_FLAT : 0);
+	return (gl_world_lite & VR_GL_LITE_NOFB_BIT ? ALIASVAR_NOFB : 0) | (gl_world_lite & VR_GL_LITE_FLAT_BIT ? ALIASVAR_FLAT : 0);
 }
 
 /*
