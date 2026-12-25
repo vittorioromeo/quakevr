@@ -5672,19 +5672,22 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
     const glm::vec3 shoulder = ladderShoulder(ent, *move);
     const float     reach    = ent->v.maxs[0] + za::clamp(vr_flat_ladder_reach.value, 4.f, 48.f);
     flatRopeClear(ent, c, origin, shoulder, reach); // (ropes13)
-    if (time < c.noGrabUntil)
+    const bool ground = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
+    // (Rope to rope: jumped off one, another he flies towards is taken at once: at a swing's speed he was past the next
+    // rope inside regrabDelay (0.4 s: 150 units) and caught the one after it, or none. The one he left: flatRopeRetake.)
+    const bool soon = time < c.noGrabUntil;
+    if (soon && (ground || !c.flatRopeJump || c.flatRopeLeft <= 0 || time - c.flatRopeLeftAt > regrabDelay))
     {
         return;
     }
-    const bool       ground = (static_cast<int>(ent->v.flags) & FL_ONGROUND) != 0;
-    const usercmd_t& cmd    = svs.clients[client].cmd;
+    const usercmd_t& cmd = svs.clients[client].cmd;
     if (ground && (cmd.forwardmove <= 1.f || move->headAngles.x > za::clamp(vr_flat_rope_look.value, 5.f, 80.f)))
     {
         return;
     }
     const float     yaw = glm::radians(move->headAngles.y);
     const glm::vec3 fwd{za::cos(yaw), za::sin(yaw), 0.f};
-    if (!ground && flatMonkeyTake(ent, c, *move, time, origin, shoulder, fwd, reach))
+    if (!ground && !soon && flatMonkeyTake(ent, c, *move, time, origin, shoulder, fwd, reach))
     {
         return; // (ropes7: a monkey traverse's rope overhead, met in the air)
     }
@@ -5699,6 +5702,10 @@ void flatRope(edict_t* ent, Climber& c, const VrMove* move, double time)
     if (ground && glm::length(to) > 1.f && glm::dot(glm::normalize(to), fwd) < 0.5f)
     {
         return; // (walking: the rope ahead)
+    }
+    if (soon && (grab.ent == c.flatRopeLeft || to.x * ent->v.velocity[0] + to.y * ent->v.velocity[1] <= 0.f))
+    {
+        return;
     }
     // (Along the rope from the point met: up to half an arm over the shoulders, hanging about straight.)
     climbrope::Grab hi, lo;
