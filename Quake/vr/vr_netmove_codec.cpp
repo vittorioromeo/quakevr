@@ -104,7 +104,6 @@ constexpr void visitMove(WireMove& m, V& v)
     v.integer(m.side);
     v.integer(m.up);
     v.integer(m.buttons);
-    v.integer(m.impulse);
     v.abs(r.headAngles, angScale);
     v.real(r.vrYaw, angScale);
     for (VrHandMove& h : r.hands)
@@ -299,6 +298,7 @@ struct Counter : movefields::Coverage
     c.touch(m.vr.gear.pouchCount);
     c.touch(m.vr.gear.pouchKind2);
     c.touch(m.vr.gear.pouchCount2);
+    c.touch(m.impulse); // (a Press: writePress)
     const auto& [time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr] = m;
     return c.all(time, frameTime, viewBack, angles, forward, side, up, buttons, impulse, vr) ? c.n : -1;
 }
@@ -598,5 +598,71 @@ bool readDelta(const Quant& base, Quant& q)
     return true;
 }
 
+
+// [byte: 1 an impulse, 2 buttons, 4 a strike][varint how many moves before `newest`], then what the byte says.
+void writePress(sizebuf_t* buf, const Press& p, za::U32 newest)
+{
+    const bool strike = p.kick.tracked();
+    MSG_WriteByte(buf, (p.impulse ? 1 : 0) | (p.buttons ? 2 : 0) | (strike ? 4 : 0));
+    writeVarint(buf, newest - p.seq);
+    if (p.impulse)
+    {
+        MSG_WriteByte(buf, p.impulse);
+    }
+    if (p.buttons)
+    {
+        MSG_WriteByte(buf, p.buttons);
+    }
+    if (strike)
+    {
+        MSG_WriteByte(buf, p.kick.flags);
+        for (const glm::vec3* at : {&p.kick.hip, &p.kick.foot})
+        {
+            for (int k = 0; k < 3; k++)
+            {
+                writeVarint(buf, zigzag(toQuant((*at)[k], drawnScale)));
+            }
+        }
+        writeVarint(buf, zigzag(toQuant(p.yaw, gearAngScale)));
+    }
+}
+
+bool readPress(Press& p, za::U32 newest)
+{
+    p              = Press{};
+    const int what = MSG_ReadByte();
+    za::U32   back;
+    if (what < 1 || what > 7 || !readVarint(back) || back >= newest)
+    {
+        return false;
+    }
+    p.seq = newest - back;
+    if (what & 1)
+    {
+        p.impulse = static_cast<za::U8>(MSG_ReadByte());
+    }
+    if (what & 2)
+    {
+        p.buttons = static_cast<za::U8>(MSG_ReadByte());
+    }
+    if (what & 4)
+    {
+        p.kick.flags = static_cast<za::U8>(MSG_ReadByte());
+        float at[7];
+        for (float& x : at)
+        {
+            za::U32 u;
+            if (!readVarint(u))
+            {
+                return false;
+            }
+            x = static_cast<float>(unzigzag(u));
+        }
+        p.kick.hip  = glm::vec3{at[0], at[1], at[2]} / drawnScale;
+        p.kick.foot = glm::vec3{at[3], at[4], at[5]} / drawnScale;
+        p.yaw       = at[6] / gearAngScale;
+    }
+    return !msg_badread;
+}
 
 } // namespace qvr::netmove

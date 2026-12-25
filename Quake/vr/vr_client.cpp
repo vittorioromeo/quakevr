@@ -1487,6 +1487,11 @@ void cheatForTest(int bits, VrMove& m, float& time, float& viewBack)
 
 } // namespace
 
+extern "C" int VR_ImpulseRoom(void)
+{
+    return netmove::clientPressRoom() ? 1 : 0;
+}
+
 extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up, int buttons, int impulse)
 {
     if (vrProtocol())

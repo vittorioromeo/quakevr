@@ -2561,6 +2561,10 @@ extern "C" void VR_GiveImpulse(client_t* client)
 
 extern "C" void VR_ClearImpulses(client_t* client)
 {
+    if (netmove::serverSends(static_cast<int>(client - svs.clients)))
+    {
+        return; // (a remote client's: each is run once, those that came as the level changed in the new one)
+    }
     auto& bits    = clientBits.get(static_cast<int>(client - svs.clients));
     bits.impulses = {};
 }
@@ -2701,12 +2705,11 @@ extern "C" int VR_ClientCommandBudget(const char* s)
 namespace
 {
 
-// A move's VR block run on client `client` (clc_move's, read by VR_ReadMoveExtras; or a remote client's from
-// QVR_CLC_MOVES: vr_netmove.cpp).
-void applyVrMove(client_t* client, const VrMove& sent)
+// What client `client` sent of himself, held to a body's bounds (applyVrMove).
+[[nodiscard]] VrMove boundedMove(client_t* client, const VrMove& sent)
 {
-    const int clientNum = static_cast<int>(client - svs.clients);
-    edict_t*  ent       = client->edict;
+    const int      clientNum = static_cast<int>(client - svs.clients);
+    const edict_t* ent       = client->edict;
     // A remote player's own values first bounded (vr_moveguard.hpp; MP_DESIGN P2-6): every place within reach of the
     // move's origin (the server's of him when it has none), every speed a real arm's; what was held counted
     // (vr_mp_status's mp_guard). The listen host's own and single player's: as they come.
@@ -2723,6 +2726,16 @@ void applyVrMove(client_t* client, const VrMove& sent)
         if (static_cast<int>(ent->v.flags) & FL_ONGROUND)
             bounded.kick.flags &= ~VrKick::jump;
     }
+    return bounded;
+}
+
+// A move's VR block run on client `client` (clc_move's, read by VR_ReadMoveExtras; or a remote client's from
+// QVR_CLC_MOVES: vr_netmove.cpp).
+void applyVrMove(client_t* client, const VrMove& sent)
+{
+    const int    clientNum = static_cast<int>(client - svs.clients);
+    edict_t*     ent       = client->edict;
+    const VrMove bounded   = boundedMove(client, sent);
     clientBits.get(clientNum).impulses.attach(bounded);
     const VrMove& move = bounded;
     // A teleport asked in an earlier move of this server frame is kept with its spot: VR_ClientTeleport reads the
@@ -2867,6 +2880,17 @@ void applyVrMove(client_t* client, const VrMove& sent)
     setFieldFloat(ent, f.button3, offAttack ? 1.f : 0.f);
 }
 
+// The impulse of a move that never came (netmove::Press), with the strike it was.
+void applyLatePress(client_t* client, const netmove::Press& p)
+{
+    const int clientNum = static_cast<int>(client - svs.clients);
+    VR_QueueImpulse(client, p.impulse);
+    VrMove move       = clientMoves.get(clientNum).move;
+    move.kick         = p.kick;
+    move.headAngles.y = p.yaw;
+    clientBits.get(clientNum).impulses.attach(boundedMove(client, move));
+}
+
 // QVR_CLC_MOVES: each move not run yet, its NetQuake part then its VR block (as a clc_move is).
 void applyNetMove(client_t* client, const netmove::WireMove& m, bool /*newest*/)
 {
@@ -2876,6 +2900,8 @@ void applyNetMove(client_t* client, const netmove::WireMove& m, bool /*newest*/)
     applyVrMove(client, m.vr);
     predict::serverQueue(client, m); // (his walk runs move by move in the frame's physics, B8)
 }
+
+constexpr netmove::ApplyFn applyMoves{applyNetMove, applyLatePress};
 
 } // namespace
 
@@ -2901,7 +2927,7 @@ extern "C" int VR_ReadQvrMoves(client_t* client)
     {
         return 0;
     }
-    return netmove::serverRead(client, applyNetMove) ? 1 : 0;
+    return netmove::serverRead(client, applyMoves) ? 1 : 0;
 }
 
 extern "C" int VR_AcceptsStaleMoves(client_t* client)
@@ -2913,7 +2939,7 @@ extern "C" void VR_ReadStaleQvrMoves(client_t* client)
 {
     if (vrProtocol() && client->edict)
     {
-        (void)netmove::serverRead(client, applyNetMove, true); // (a malformed overtaken one: dropped, as NetQuake did)
+        (void)netmove::serverRead(client, applyMoves, true); // (a malformed overtaken one: dropped, as NetQuake did)
     }
 }
 
@@ -2929,7 +2955,7 @@ extern "C" void VR_LockstepRunMove(client_t* client)
     {
         return;
     }
-    (void)netmove::serverRunNext(client, applyNetMove);
+    (void)netmove::serverRunNext(client, applyMoves);
 }
 
 extern "C" void VR_RunBufferedMoves(client_t* client)
@@ -2939,7 +2965,7 @@ extern "C" void VR_RunBufferedMoves(client_t* client)
     {
         return;
     }
-    netmove::serverRunBuffered(client, applyNetMove);
+    netmove::serverRunBuffered(client, applyMoves);
 }
 
 constexpr int widRevolver = 31; // QC's WID_REVOLVER

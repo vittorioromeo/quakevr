@@ -63,12 +63,20 @@ struct ClientState
     double rttLast{0.0}; // ... the newest
     int    peakBytes{0}; // (mpoverflow) the largest QVR_CLC_MOVES written (vr_net_stats)
     int    unsent{0};    // ... and those that found no room (none expected)
+    // The presses the server isn't known to have, the oldest first, kept over a level change (clientConnected forgets
+    // them); the last one each packet carried (by its newest move), and the buttons down in the last move.
+    Press   presses[pressesMost];
+    int     pressCount{0};
+    za::U32 pressLast{0};
+    za::U32 carriedSeq[ring]{}, carriedTo[ring]{};
+    za::U8  buttonsDown{0};
 };
 // (mpoverflow) writeMoves' scratch: a packet's moves rendered before they go on CL_SendMove's buffer. A whole move is
 // at most a mask byte a group, their top bits and 5 bytes a value (varints); with the header, under moveScratchBytes.
 constexpr int moveBudget = DATAGRAM_MTU - 128; // the moves' share of a packet, its repeats cut to fit (the voice's after it)
 constexpr int moveWholeBytes   = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64; // a whole move at most
-constexpr int moveHeaderBytes  = 32;
+constexpr int pressBudget      = 256; // ... and its presses (the later ones in the next packets)
+constexpr int moveHeaderBytes  = 32 + pressBudget;
 constexpr int moveScratchBytes = 8192; // (the newest and its repeats, each whole at most)
 static_assert(moveScratchBytes >= moveHeaderBytes + (repeats + 1) * moveWholeBytes, "writeMoves' scratch holds them");
 static_assert(moveHeaderBytes + moveWholeBytes <= QVR_MOVE_BUFFER, "CL_SendMove's buffer holds a whole move");
@@ -106,6 +114,86 @@ bool clientUses()
     return ctx.connected() && (ctx.client().protocolflags & PRFL_QUAKEVR) && !svstatus::local().active;
 }
 
+void clientConnected()
+{
+    ClientState& c = seatNetMove().clientState;
+    c.pressCount   = 0;
+    c.pressLast    = 0;
+    c.buttonsDown  = 0;
+    ZA_MEMSET(c.carriedSeq, 0, sizeof(c.carriedSeq));
+}
+
+bool clientPressRoom()
+{
+    return !clientUses() || seatNetMove().clientState.pressCount < pressesMost;
+}
+
+namespace
+{
+// Move `seq`'s presses noted.
+void notePresses(ClientState& c, const WireMove& m, za::U32 seq)
+{
+    const za::U8 down = static_cast<za::U8>((m.buttons & (Press::attack | Press::jump)) |
+                                            (m.vr.buttons & protocol::QVR_BUTTON_OFFHANDATTACK ? Press::offAttack : 0));
+    const za::U8 went = static_cast<za::U8>(down & ~c.buttonsDown);
+    c.buttonsDown     = down;
+    if ((!m.impulse && !went) || c.pressCount == pressesMost)
+    {
+        return; // (full: a tap alone, his impulses wait: clientPressRoom)
+    }
+    Press p{.id = ++c.pressLast, .seq = seq, .impulse = static_cast<za::U8>(m.impulse), .buttons = went};
+    if (m.impulse && m.vr.kick.tracked())
+    {
+        p.kick = m.vr.kick;
+        p.yaw  = m.vr.headAngles.y;
+    }
+    c.presses[c.pressCount++] = p;
+}
+
+// The presses for the packet of move `seq`, up to `pressBudget` bytes of them.
+void writePresses(ClientState& c, sizebuf_t* out, za::U32 seq)
+{
+    const int at     = static_cast<int>(seq % ring);
+    c.carriedSeq[at] = seq;
+    c.carriedTo[at]  = 0;
+    if (c.pressCount == 0)
+    {
+        return;
+    }
+    const int start = out->cursize;
+    MSG_WriteByte(out, 0);
+    writeVarint(out, c.presses[0].id);
+    int n = 0;
+    while (n < c.pressCount && out->cursize - start < pressBudget - 48) // (48: one at most)
+    {
+        writePress(out, c.presses[n], seq);
+        c.carriedTo[at] = c.presses[n].id;
+        n++;
+    }
+    out->data[start] = static_cast<byte>(n);
+}
+
+// Move `seq` acknowledged: the presses its packet carried are the server's.
+void pressesAcked(ClientState& c, za::U32 seq)
+{
+    const int at = static_cast<int>(seq % ring);
+    if (c.carriedSeq[at] != seq)
+    {
+        return;
+    }
+    int done = 0;
+    while (done < c.pressCount && c.presses[done].id <= c.carriedTo[at])
+    {
+        done++;
+    }
+    for (int k = done; k < c.pressCount; k++)
+    {
+        c.presses[k - done] = c.presses[k];
+    }
+    c.pressCount -= done;
+}
+} // namespace
+
 void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
 {
     if (!record)
@@ -120,8 +208,9 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
     const int    at           = static_cast<int>(seq % ring);
     const Quant* previous     = seq > 1 && c.seqs[(seq - 1) % ring] == seq - 1 ? &c.moves[(seq - 1) % ring] : nullptr;
     quantize(m, c.moves[at], previous);
-    c.seqs[at]         = seq;
-    c.sentAt[at]       = Sys_DoubleTime();
+    c.seqs[at]   = seq;
+    c.sentAt[at] = Sys_DoubleTime();
+    notePresses(c, m, seq);
     const za::U32 base = c.acked;
     const bool haveBase = base > 0 && base < seq && seq - base < static_cast<za::U32>(ring) && c.seqs[base % ring] == base;
     za::U32 first = seq > static_cast<za::U32>(repeats) ? seq - repeats : 1;
@@ -148,8 +237,9 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
         MSG_WriteByte(&out, QVR_CLC_MOVES);
         writeVarint(&out, netsnap::clientAck()); // (the newest snapshot read: the base of the server's next, B7b)
         writeVarint(&out, haveBase ? base : 0);
-        MSG_WriteByte(&out, static_cast<int>(seq - first + 1));
+        MSG_WriteByte(&out, static_cast<int>(seq - first + 1) | (c.pressCount ? pressFlag : 0));
         writeVarint(&out, first);
+        writePresses(c, &out, seq);
         const Quant* prev = baseQuant;
         for (za::U32 s = first; s <= seq; s++)
         {
@@ -185,6 +275,7 @@ void parseAck()
     if (seq < c.nextSeq && seq > c.acked)
     {
         c.acked = seq;
+        pressesAcked(c, seq);
         if (c.seqs[seq % ring] == seq)
         {
             // (B13) the move's round trip: the way there, the server's frame that ran it, the datagram back
@@ -433,7 +524,6 @@ void selftest_f()
     bool feet = true;
     for (const bool strike : {false, true, false})
     {
-        t.m.impulse     = strike ? 113 : 0;
         move.kick.flags = strike ? 0x8d : VrKick::soles;
         move.kick.hip   = {0.f, 4.f, 3.f};
         move.kick.foot  = {18.f, -4.f, 4.f};
@@ -445,12 +535,37 @@ void selftest_f()
         const bool ok = readDelta(t.base, t.read);
         t.back        = {};
         dequantize(t.read, t.back);
-        feet   = feet && ok && !msg_badread && t.back.impulse == t.m.impulse && t.back.vr.kick.tracked() == strike &&
+        feet   = feet && ok && !msg_badread && t.back.vr.kick.tracked() == strike &&
                  t.back.vr.kick.flags == move.kick.flags && t.back.vr.kick.foot == move.kick.foot &&
                  t.back.vr.kick.hip == move.kick.hip;
         t.base = t.q;
     }
-    check(feet, "both soles, tracked sweep with impulse, then both soles round trip through remote deltas");
+    check(feet, "both soles, tracked sweep, then both soles round trip through remote deltas");
+    // A press alone: an impulse, a tap, and a strike with its sweep and heading.
+    raw.cursize = 0;
+    Press sent[3]{{.seq = 991, .impulse = 10},
+                  {.seq = 995, .buttons = Press::attack | Press::jump},
+                  {.seq = 1000, .impulse = 113}};
+    sent[2].kick.flags = 0x8d;
+    sent[2].kick.hip   = {0.f, 4.f, -3.f};
+    sent[2].kick.foot  = {18.f, -4.f, 4.f};
+    sent[2].yaw        = -170.f;
+    for (const Press& p : sent)
+    {
+        writePress(&raw, p, 1000);
+    }
+    net_message = raw;
+    MSG_BeginReading();
+    bool pressed = true;
+    for (const Press& p : sent)
+    {
+        Press got;
+        pressed = pressed && readPress(got, 1000) && got.seq == p.seq && got.impulse == p.impulse &&
+                  got.buttons == p.buttons && got.kick.flags == p.kick.flags && got.kick.hip == p.kick.hip &&
+                  got.kick.foot == p.kick.foot && za::fabs(got.yaw - p.yaw) < 0.1f;
+    }
+    check(pressed && msg_readcount == raw.cursize,
+          va("an impulse, a tap and a strike in %d bytes read back the same", raw.cursize));
     bool same      = true;
     int  idleBytes = 0, fullBytes = 0;
     for (int k = 0; k < 3; k++)
@@ -493,7 +608,7 @@ void selftest_f()
         buf.maxsize = k == 2 ? fullBytes + 48 : static_cast<int>(sizeof(t.data));
         writeMoves(&buf, t.m, true);
         sizes[k]  = buf.cursize;
-        counts[k] = buf.cursize > 3 ? buf.data[3] : 0;
+        counts[k] = buf.cursize > 3 ? buf.data[3] & ~pressFlag : 0;
     }
     // An earlier command may already occupy part of the packet. Its bytes count
     // toward the same limit as the repeats so the voice tail stays available.
@@ -504,7 +619,7 @@ void selftest_f()
     prefixed.cursize = prefix;
     fillMove(t.m, 108);
     writeMoves(&prefixed, t.m, true);
-    check(prefixed.cursize > prefix + 3 && prefixed.data[prefix + 3] == 1 && prefixed.cursize <= moveBudget,
+    check(prefixed.cursize > prefix + 3 && (prefixed.data[prefix + 3] & ~pressFlag) == 1 && prefixed.cursize <= moveBudget,
           va("with %d bytes already written, the newest move fits and leaves %d bytes free",
              prefix,
              DATAGRAM_MTU - prefixed.cursize));

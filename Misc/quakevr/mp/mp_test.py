@@ -110,6 +110,8 @@ Tests:
              then deathmatch: B's thrust hurts A (vr_attach_report; the server's vr_dm_test 25/26).
     forcegrab  force grab of a weapon of the level in coop: a super shotgun pickup ahead (vr_test_spawn 116); B's force
              grab (point, trigger, flick, grip) brings it to his hand and the pickup stays for the others; then A's.
+    presses  (coopsync) B's presses with 3, 5 and 10 packets lost in a row, across a level change and a reconnect: each
+             done once.
     netcmds  (review1222) B's impulses, two a frame at 10% loss: each reaches the game code once; the console text a
              server sends: only the short list runs, its settings B's own again when he leaves.
     rules    server rules (B6): B joins with his own balance settings and plays by the server's (his rows and the
@@ -5273,7 +5275,7 @@ ARMSYNC_KINDS = (("monster_vr_grunt", 150, -60, 26), ("monster_vr_enforcer", 210
                  ("monster_vr_grunt", 230, 60, 4), ("monster_vr_knight", 330, 60, 0), ("monster_vr_hknight", 400, 0, 0),
                  ("monster_vr_dguard", 420, 90, 0))
 ARMSYNC_SECONDS = 8
-# (22 runs, 2026-12-25, quiet and busy machine: since coopsync at most 2.2 on average and 11.3 at p95, before it at least 11.5 and 21.5)
+# (25 runs, 2026-12-25, quiet and busy machine: since coopsync at most 2.2 on average and 11.3 at p95, before it at least 11.5 and 21.5)
 ARMSYNC_HEAD = 4.0    # degrees between a head as B draws it and as the host does at the same moment, on average, ...
 ARMSYNC_HEAD95 = 16.0 # ... p95; no moment left out: armsync_shifts
 ARMSYNC_WORN = 0.5    # units a worn tank or pack may sit elsewhere on its wearer's back at B, p95
@@ -11739,6 +11741,121 @@ def impulses_given(srv, ent):
     return -1
 
 
+PRESS_ROUNDS = 4  # mp_presses: presses for each length of the gap
+
+
+def presses(s):
+    """(coopsync) Each press of B is done once, whatever is lost. Impulses while his next 3, 5 and 10 packets are lost, from
+    the one that carries the press on; a tap of jump lost the same way; a press lost, and one whose acknowledgement is
+    lost, across a level change; one the server had, and one it never had, when he leaves and joins again. (`given`: the
+    impulses the server gave his game code since he connected.) And with 20 packets lost from before the press on: how
+    many of 8 are done (a number any build can give)."""
+    srv, a, b, ea, eb = join(s, flat="AB")
+    p = b.proxy
+
+    def settled(want, at_most=60):
+        """`given` once it is `want`, then again 0.4 s later (a second one would have come)."""
+        for _ in range(at_most):
+            if impulses_given(srv, eb) >= want:
+                break
+            time.sleep(0.03)
+        time.sleep(0.4)
+        return impulses_given(srv, eb)
+
+    was = impulses_given(srv, eb)
+    for k in range(8):
+        p.drop_moves = 20
+        b.cmd("impulse %d" % IMPULSE_PAIR[k & 1])
+        time.sleep(0.6)
+    s.metric("presses_blind", settled(was + 8, 10) - was)
+    s.note("20 packets lost around each of 8 presses: %d done" % (impulses_given(srv, eb) - was))
+
+    for gap in (3, 5, 10):
+        was, late, dropped, done = impulses_given(srv, eb), int(netmoves_of(srv, eb).get("presses_late", 0)), p.moves_dropped, []
+        for k in range(PRESS_ROUNDS):
+            p.drop_at_press = gap
+            b.cmd("impulse %d" % IMPULSE_PAIR[k & 1])
+            done.append(settled(was + k + 1) - was)
+        s.check("a press whose packet and the next %d are lost: done once, %d of %d" % (gap - 1, PRESS_ROUNDS, PRESS_ROUNDS),
+                done == list(range(1, PRESS_ROUNDS + 1)) and p.moves_dropped - dropped == gap * PRESS_ROUNDS,
+                "given after each: %s; %d packets dropped; %d run after their move was lost" % (
+                    done, p.moves_dropped - dropped, int(netmoves_of(srv, eb).get("presses_late", 0)) - late))
+    # Two presses in one gap: both, in their order.
+    was = impulses_given(srv, eb)
+    p.drop_at_press = 10
+    b.cmd("impulse %d; impulse %d" % IMPULSE_PAIR)
+    s.check("two presses in a gap of 10: both done, once each", settled(was + 2) - was == 2, "%d" % (impulses_given(srv, eb) - was))
+    # The kick key: its blow goes to the server as an impulse of its own while the leg swings.
+    was = impulses_given(srv, eb)
+    for k in range(2):
+        p.drop_at_press = 10
+        b.cmd("vr_kick")
+        settled(was + k + 1)
+        time.sleep(1.0)  # (its cooldown)
+    s.check("2 kicks, each lost for 10 packets: each done once", impulses_given(srv, eb) - was == 2 and p.drop_at_press == 0,
+            "%d" % (impulses_given(srv, eb) - was))
+    # A tap of jump, over before the gap is.
+    z0 = positions_z(srv, eb)
+    p.drop_at_press = 10
+    b.cmd("+jump; wait; -jump")
+    high = max(positions_z(srv, eb) for _ in range(25))
+    s.check("a tap of jump lost for 10 packets: he jumps", high > z0 + 10.0 and p.drop_at_press == 0, "%.1f to %.1f units" % (z0, high))
+    time.sleep(1.0)
+
+    def next_level(level, during=None):
+        since_b = b.mark()
+        srv.cmd("changelevel %s" % level)
+        if during:
+            during()
+        b.wait(r"mp_event: .*joined map=%s" % level, 120, since_b, "B on %s" % level)
+
+    was = impulses_given(srv, eb)
+    p.drop_moves = 100000  # (nothing of his more on this level)
+    b.cmd("impulse %d" % IMPULSE_PAIR[0])
+    time.sleep(0.1)
+    before = impulses_given(srv, eb) - was
+    next_level("e1m2", lambda: setattr(p, "drop_moves", 0))
+    s.check("a press lost as the level changes: done once, on the next one", (before, settled(was + 1) - was) == (0, 1),
+            "%d before, %d after" % (before, impulses_given(srv, eb) - was))
+    was = impulses_given(srv, eb)
+    p.drop_down_datagrams = True  # (the server has it, and its acknowledgements are lost)
+    b.cmd("impulse %d" % IMPULSE_PAIR[1])
+    before = settled(was + 1) - was
+    next_level("e1m1", lambda: setattr(p, "drop_down_datagrams", False))
+    s.check("a press done, its acknowledgement lost as the level changes: not done again", (before, settled(was + 2, 20) - was) == (1, 1),
+            "%d before, %d after" % (before, impulses_given(srv, eb) - was))
+
+    def leave_and_join(what):
+        since_b = b.mark()
+        b.cmd("disconnect")
+        time.sleep(0.5)
+        p.drop_moves, p.drop_down_datagrams = 0, False
+        b.cmd(s.connect_cmd(b))
+        b.wait(r"mp_event: .*joined map=e1m1", 120, since_b, "B again")
+        old = settled(1, 20)
+        b.cmd("impulse %d" % IMPULSE_PAIR[0])
+        s.check("%s, then he leaves and joins again: not done there, his next one once" % what, (old, settled(1)) == (0, 1),
+                "%d, then %d" % (old, impulses_given(srv, eb)))
+
+    p.drop_down_datagrams = True
+    b.cmd("impulse %d" % IMPULSE_PAIR[1])
+    settled(1)
+    leave_and_join("a press done, its acknowledgement lost")
+    p.drop_moves = 100000
+    b.cmd("impulse %d" % IMPULSE_PAIR[1])
+    time.sleep(0.2)
+    leave_and_join("a press lost")
+
+
+def positions_z(srv, ent):
+    """Player `ent`'s height at the server now (mp_client org=)."""
+    for l in status(srv):
+        m = re.match(r"mp_client: slot=(\d+) .* org=\S+ \S+ (\S+)", l)
+        if m and int(m.group(1)) == ent - 1:
+            return float(m.group(2))
+    return -99999.0
+
+
 def cvar_value(inst, name):
     since = inst.mark()
     inst.cmd(name)
@@ -11764,8 +11881,8 @@ def server_text(b, text):
 
 def netcmds(s):
     """(review1222) What a move and the server's console text carry. B's pairs of impulses in one frame, his link losing
-    10% of the packets: the server gives his game code every one, once (all but those of a move it never had), with its
-    move buffer and without it (his moves then run as they come, several in a server frame). Then the server's text: a
+    10% of the packets: the server gives his game code every one, once (those of a move it never had too), with its move
+    buffer and without it (his moves then run as they come, several in a server frame). Then the server's text: a
     command B may not be sent is refused and said once, the rest of its line runs; a setting it may change is B's own
     again in his config, and once he has left."""
     srv, a, b, ea, eb = join(s, loss=LOSS)
@@ -11791,7 +11908,7 @@ def netcmds(s):
         lost = moves_lost(srv, eb) - lost
         s.metric("impulses_buffer%d" % buffer, {"given": got, "lost_moves": lost, "merged": merged_moves(srv, eb) - merged})
         s.check("%d impulses of B, two a frame, at %d%% loss, %s: each given to the game code once" % (
-            wanted, LOSS * 100, what), wanted - lost <= got <= wanted, "%d given; %d of his moves never came" % (got, lost))
+            wanted, LOSS * 100, what), got == wanted, "%d given; %d of his moves never came" % (got, lost))
     srv.cmd("vr_net_movebuffer 2")
 
     b.proxy.loss = 0.0
@@ -17335,6 +17452,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             melee(s)
         elif test == "mp_flatparry":
             flatparry(s)
+        elif test == "mp_presses":
+            presses(s)
         elif test == "mp_netcmds":
             netcmds(s)
         elif test == "mp_blade":
@@ -17629,6 +17748,7 @@ SUITE = [
     ("mp_melee", ()),
     ("mp_flatparry", ()),
     ("mp_netcmds", ()),
+    ("mp_presses", ()),
     ("mp_moves", ()),
     ("mp_flatswim", ()),
     ("mp_climb", ()),

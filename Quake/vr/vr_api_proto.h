@@ -34,8 +34,9 @@ extern "C"
     // host_cmd.c).
     int VR_MoveMainFire(int lmb); // CL_SendMove's attack bit: +attack's state in, the main hand's trigger out (flatscreen
                                   // play: flatplay::routeFire, the mouse's buttons by what the hands hold; otherwise as it came)
-    int  VR_GameSkill(void); // the skill of the game played (a guest: the server's, not his own setting)
-    int  VR_PendingFootImpulse(void);
+    int VR_GameSkill(void); // the skill of the game played (a guest: the server's, not his own setting)
+    int VR_PendingFootImpulse(void);
+    int VR_ImpulseRoom(void); // whether an impulse may go with the next move (vr_netmove.hpp's presses); 0: it waits its turn
     void VR_WriteMoveExtras(
         struct sizebuf_s* buf,
         int               forward,

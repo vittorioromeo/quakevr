@@ -1325,12 +1325,12 @@ Measured by `mp_test.py armsync` (new, in the suite): seven armed enemies of all
 vrtesthall for 8 s while B walks from side to side; both games log what they draw (`vr_mp_armlog`, Debug > Network: Log Armed Enemies as
 Drawn) and B's is compared with the host's at the same moment of game time.
 
-| B against the host (the seven enemies' lowest to highest) | before, 11 runs | after, 13 runs |
+| B against the host (the seven enemies' lowest to highest) | before, 12 runs | after, 13 runs |
 |---|---|---|
 | a head, on average | 11.5 to 40 degrees | 0.0 to 2.2 |
 | a head, 95th percentile | 21.5 to 108 degrees | 0.1 to 11.3 |
-| a tank on its back, 95th percentile | 1.7 to 2.9 units | 0.01 |
-| a pack on its back, 95th percentile | 2.7 to 7.7 units | 0.01 |
+| a tank on its back, 95th percentile (3 and 4 runs) | 1.7 to 2.9 units | 0.01 |
+| a pack on its back, 95th percentile (3 and 4 runs) | 2.7 to 7.7 units | 0.01 |
 
 The test's limits for the heads are 4 and 16 degrees: the build before fails all 14 checks of the heads and the worn things by a wide margin.
 No moment is left out, but the two pictures' distance in time is taken out, a second at a time, from the bodies' yaw (`armsync_shifts`): a
@@ -1345,5 +1345,23 @@ Bandwidth (`mp_armed`, two runs each, six armed grunts): B's link down in the fi
 entry 16.9 and 17.8 bytes before, 16.2 and 15.1 after: the fight decides, no cost shows. Idle 5.9 and 7.2 before, 6.2 and 6.1 after. `mp_loss` is over its
 budget on the link **up** (the player's own body), which this doesn't touch.
 
-`vr_physics_spawn <class> <distance> <left> <weapon>`: an armed humanoid with that weapon. The two format changes that wait in
-BACKLOG.md ("With the next change of the network format") are not in this.
+`vr_physics_spawn <class> <distance> <left> <weapon>`: an armed humanoid with that weapon. The two format changes that waited in
+BACKLOG.md for this version follow.
+
+### A key press is never lost online (the author, 2026-12-22)
+
+A key's impulse and a kick went up with their move, which is sent three times: with three packets in a row lost they were gone. Now a move's
+presses (its impulse with a tracked foot's strike, and a tap of fire, jump or the off hand's fire) are a small record of their own in
+`QVR_CLC_MOVES` (`netmove::Press`, the count byte's top bit), in every packet until the server acknowledged one that carried it. Each has a
+number on its connection, so the server runs it once: with its move, or if that never came with the first move after it (`runMove`).
+Without a press nothing is added; a key takes 6 bytes or so a packet for a round trip.
+
+- **A level change** keeps both sides' numbers: a press lost as the level changes is done on the next one, one already done isn't done again.
+  The server no longer drops a remote player's waiting impulses while he joins the next level.
+- **A reconnect** starts from 1 (`clientConnected`, `serverReset`): presses of the connection that ended are forgotten.
+- At most 32 wait for their acknowledgement; past that his impulses wait in his own queue.
+- **Two taps** of the same button lost in the same gap are one when it ends (the buttons are a state, not impulses).
+
+`mp_test.py presses` (new, in the suite; `mp_proxy.py` drops the packet with the press and the next ones): gaps of 3, 5 and 10, two presses in one
+gap, the kick key, a tap of jump, the level change and the reconnect both ways. With 20 packets lost around each of 8 presses: 0 done before,
+8 after. `netcmds` now wants all 40 of its impulses at 10% loss.
