@@ -178,11 +178,22 @@ mem::ClientScene<Stands> stands{"agfeet"};
     return {v.x, v.y};
 }
 
-[[nodiscard]] glm::vec2 turned(const glm::vec2& v, float deg)
+// A turn on the floor by `deg`, made once for all that turns with it.
+struct Turn
 {
-    const float c = za::cos(deg * d2r), s = za::sin(deg * d2r);
-    return {c * v.x - s * v.y, s * v.x + c * v.y};
-}
+    float c, s;
+    explicit Turn(float deg) : c(za::cos(deg * d2r)), s(za::sin(deg * d2r))
+    {
+    }
+    [[nodiscard]] glm::vec2 operator()(const glm::vec2& v) const
+    {
+        return {c * v.x - s * v.y, s * v.x + c * v.y};
+    }
+    [[nodiscard]] glm::vec2 back(const glm::vec2& v) const // the other way
+    {
+        return {c * v.x + s * v.y, c * v.y - s * v.x};
+    }
+};
 
 // Foot `i` begins a step.
 void begin(Stand& st, int i)
@@ -264,12 +275,13 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
     const float     dt     = static_cast<float>(za::min(st->drawn.age(), 1.0));
     const float     scale  = za::max(at.scale, 0.01f);
     const glm::vec2 origin = glm::vec2{at.origin.x, at.origin.y};
+    const Turn      body{at.yaw};
     glm::vec2       want[2];
     float           wantYaw[2];
     for (int i = 0; i < 2; i++)
     {
         const glm::vec3 way = pose[i].toe - pose[i].ankle;
-        want[i]             = origin + turned(flatOf(pose[i].sole), at.yaw) * scale;
+        want[i]             = origin + body(flatOf(pose[i].sole)) * scale;
         wantYaw[i]          = wrap(at.yaw + za::atan2(way.y, way.x) / d2r);
     }
     const bool fresh = st->frame < 0 || dt > stale || glm::distance(want[0], st->foot[0].want) > jump ||
@@ -306,7 +318,7 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
         const float     runs     = za::clamp((speed - runFrom) / (runFull - runFrom), 0.f, 1.f);
         const float     clear    = clearBy + (clearRun - clearBy) * runs;
         const float     soon     = strideSoon * za::max(speed - runFull, 0.f);
-        const glm::vec2 left     = turned({0.f, 1.f}, at.yaw); // (its body's: its hips turn to and fro as it runs)
+        const glm::vec2 left     = body({0.f, 1.f}); // (its body's: its hips turn to and fro as it runs)
         bool            ends[2]{};    // (as far as a running body's leg goes back, or under it as it goes sideways)
         bool            dragged[2]{}; // (its leg at its end: it steps at once)
         bool            aloft[2]{};   // (its pose lifts it, and it goes with it)
@@ -314,7 +326,7 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
         {
             Foot& f             = st->foot[i];
             dragged[i]          = st->look.why[i] == agfeet::Why::Dragged || st->look.missed[i] > missMost;
-            const glm::vec2 hip = origin + turned(flatOf(pose[i].hip), at.yaw) * scale;
+            const glm::vec2 hip = origin + body(flatOf(pose[i].hip)) * scale;
             const glm::vec2 out = i == 1 ? left : -left;
             const float     in = glm::dot(hip - f.at, out) / scale, inWay = za::max(glm::dot(vel[i], out) / scale, 0.f);
             ends[i] = f.step < 0.f && (dragged[i] || st->look.missed[i] > strideOff || f.heel > strideAt - soon ||
@@ -388,7 +400,7 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
                 if (f.stride)
                 {
                     const glm::vec2 way = vel[i] / za::max(glm::length(vel[i]), 1.f);
-                    const glm::vec2 hip = origin + turned(flatOf(pose[i].hip), at.yaw) * scale;
+                    const glm::vec2 hip = origin + body(flatOf(pose[i].hip)) * scale;
                     lead = way * (strideTo * scale - glm::dot(want[i] - hip, way)) + vel[i] * (stepTime * (1.f - f.step));
                 }
                 // (up first, down last)
@@ -399,9 +411,8 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
                 {
                     // (... within its leg's reach, not far in under the body, and to its own side of the other foot;
                     // one that goes with its pose keeps to its side of this one instead)
-                    const glm::vec2 heel  = turned(flatOf(pose[i].ankle - pose[i].sole), at.yaw) * scale;
-                    const glm::vec2 hip   = origin + turned(flatOf(pose[i].hip), at.yaw) * scale +
-                                            vel[i] * (stepTime * (1.f - f.step));
+                    const glm::vec2 heel = body(flatOf(pose[i].ankle - pose[i].sole)) * scale;
+                    const glm::vec2 hip = origin + body(flatOf(pose[i].hip)) * scale + vel[i] * (stepTime * (1.f - f.step));
                     const glm::vec2 off   = f.to + heel - hip;
                     const float     reach = za::max(reachOnFloor(pose[i]), reachLeast) * scale;
                     f.to += off * (za::min(reach / za::max(glm::length(off), 0.01f), 1.f) - 1.f);
@@ -485,11 +496,11 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
     for (int i = 0; i < 2; i++)
     {
         Foot&           f     = st->foot[i];
-        const glm::vec2 local = turned(f.at - origin, -at.yaw) / scale;
+        const glm::vec2 local = body.back(f.at - origin) / scale;
         const glm::vec3 way   = pose[i].toe - pose[i].ankle;
-        const float     by    = wrap(f.yaw - wantYaw[i]);
-        const glm::vec2 turn  = turned(flatOf(way), by);
-        const glm::vec2 back  = turned(flatOf(pose[i].ankle - pose[i].sole), by); // (its ankle from its sole)
+        const Turn      by{wrap(f.yaw - wantYaw[i])};
+        const glm::vec2 turn = by(flatOf(way));
+        const glm::vec2 back = by(flatOf(pose[i].ankle - pose[i].sole)); // (its ankle from its sole)
         glm::vec3       flat{local.x + back.x, local.y + back.y, pose[i].ankle.z - f.down + f.lift};
         const float under = za::min(tooHigh(pose[i], flat),
                                     za::max(f.high + f.lift - (st->look.why[i] == agfeet::Why::Pose ? flightHigh : 0.f), 0.f));
@@ -501,7 +512,7 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, T
         {
             st->look.why[i] = st->look.why[i] == Why::Held ? Why::Dragged : st->look.why[i];
             drawn           = glm::vec3{ankle.x - flat.x, ankle.y - flat.y, 0.f};
-            f.at            = origin + turned(flatOf(ankle) - back, at.yaw) * scale;
+            f.at            = origin + body(flatOf(ankle) - back) * scale;
         }
         out.up[i]         = za::clamp(f.lift / clearRun, 0.f, 1.f);
         out.legs.hip[i]   = pose[i].hip;
@@ -568,7 +579,7 @@ void agfeet::drawnAt(int ent, const glm::vec3 (&sole)[2], const Place& at)
     }
     for (int i = 0; i < 2; i++)
     {
-        const glm::vec2 is  = glm::vec2{at.origin.x, at.origin.y} + turned(flatOf(sole[i]), at.yaw) * at.scale;
+        const glm::vec2 is  = glm::vec2{at.origin.x, at.origin.y} + Turn{at.yaw}(flatOf(sole[i])) * at.scale;
         const glm::vec2 off = is - st->foot[i].at;
         const float     len = glm::length(off) / at.scale;
         st->look.missed[i]  = len;
