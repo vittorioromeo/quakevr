@@ -727,22 +727,29 @@ Round 2 (2026-12-25), the second hand and the jointed limbs:
   measured there, not judged.
 - **OPEN, a regression of this change** (seen on the merged build): (f) `grip_motion_test.py`, an enforcer's limb: 9.7 cm in one
   frame as it is taken (2 allowed); an ogre's 1.4 to 1.9.
-Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f):
-- **(f) was the test's fault, no drawn jump**: a limb's origin goes over to the part that is taken, and a loose limb was still moving
-  on the server. `carry_trace.txt` columns 38-43 give the place of what was its origin before; the test follows that. An enforcer's
-  and a grunt's limb pass (they read 9.7 and 12.7 cm). An ogre's still fails: 7.7 cm at the second hand's wrist as it joins, before too.
-- **Fingers in the limb**: they were not closed again as the limb bent (`shapeFrame`); its hanging parts swung through the hand
-  (`syncGripHand`: the hand as hulls, met by that limb's hanging parts only); the seat took the other parts as they lay (the held
-  part alone now, never on a closed cut); a wide part (an enforcer's upper arm in its plate) was not laid at all (`laidFreely`);
-  one that lies ill is rolled in the fist.
-- `limbhands_test.py` 65/2 (60/7 before), **of which 3 by asking less**: the closure is waived with four fingertips within 1 cm (a
-  zombie's head twice, a knight's arm once). As it was asked before: 62/5.
-- Scan, 10 grabs each, share of holds with fingers over 1.5 cm in (deepest, cm), before -> after: enforcer 21% (4.0) -> 11% (3.9),
-  wizard 28% (14.8) -> 22% (3.3), dog 10% (4.2) -> 5% (5.8), **grunt 11% (3.7) -> 21% (3.6), worse**, zombie 10% (1.8) -> 10% (1.9).
-  The dog's hold that floats: 4.2 -> 1.5 cm.
-- **OPEN**: a knight's torn arm closes 0.96 of 1.0 (it passed before); `seat2`'s off hand 4.5 cm off; the grunt's scan; the ogre's
-  join. The author's gap was not seen on next in the case made after his note (his last hand motion, an enforcer's upper arm torn off
-  with the off hand; his replay itself cannot be run for it), so it is not proven gone.
+Round 3 (branch agent/griplimb, 2026-12-25), the limbs of (a) to (d) and (f), and the author's own case:
+- **His note** (vrtesthall_2026-12-24_20-23-16, limb10 of a vrenforcer: the right arm from the shoulder, 3 parts). Its csv: the
+  off hand tore it off at 22.8 s, the main hand took it over at 26.3 to 26.6, the off hand took it back at 28.1 while the main still
+  held it (let go at 28.4), and had it so to the end; rigid in each hand (0 degrees). Put in the hand at those places on c95eec5115
+  (`vr_gripscan <limb> <hand> 1 <place, x, z axis>`): the palm over 6 cm off, the nearest fingertip 3.3, the picture his; off
+  since the tear (palm 5, fingers over 6). (The replay's `*_yaw` is relative to its header's `yaw0`.)
+  Why: the arm is over 40 cm wide, so `freeGrip` was no, and it was stood off by its collision box, not by what is drawn.
+  Now, the same hold and motion: thumb and fingertips within 0.3 cm, the palm 0.8.
+- What was changed for limbs: a wide one is laid as others are (`laidFreely`); the palm rests on the held part only, and what of
+  the other parts would be in the hand counts against a place (`gripfit::seat`); one that lies ill is rolled in the fist, the least
+  that is better; its hanging parts go with the part that is taken (`carryParts`) and meet the hand's hulls (`syncGripHand`); the
+  fingers close again as it bends (`shapeFrame`).
+- **(f) and the scans of limbs before this were largely the test's fault**: `vr_gripscan` made a limb with the player's bones'
+  turns (an elbow at 176 degrees, 65 its limit), which wrenched itself straight in the hand; and the motion test followed the
+  origin, which goes over to the part taken. Both mended: `grip_motion_test.py` 3/0, the ogre's 7.7 cm at the join gone with it.
+- Scan with the mended test, 86286c3fe6 -> now. Every limb number of the lineup's five kinds (61, 6 grabs, both hands): worst gap of
+  the nearest skin 5.0 -> 0.4 cm, holds with fingers over 1.5 cm in 9% -> 4%, deepest 4.9 -> 2.9. 30 grabs, the same seeds, over
+  1.5 cm in: grunt 18% -> 4%, knight 8% -> 7%, enforcer 18% -> 10%, wizard 20% -> 6%, dog 9% -> 7% (deepest 2.4 -> 3.1), zombie 10%, 10%.
+- `limbhands_test.py` 64/3 (60/7 before). The closure is waived only with all four fingertips and the thumb or the palm within 1 cm.
+- **OPEN**: a zombie's head torn off (2 of the 3): four fingertips on it, the thumb 4.5 cm and the palm 2.3 off. `seat2`'s off hand
+  (a limb still on a living one, a flat player): 4.5 cm off, as before. The palm alone is up to 4.2 cm off in a few holds, the
+  fingers on it (worst: enforcer #17, death knight #11 and #10, grunt #17). His pass from hand to hand was not replayed as a whole
+  (the limb lies elsewhere in the first hand now, so his other hand reaches past it): each of his holds was, by its place.
 
 - **Fixed: a torn arm in the main hand hit nothing** (was (e); `limbjobs_test.py strike`, `strikestiff`). The seat only showed it: the arm
   lies elsewhere in the hand, so it now met the grunt one frame before the fist did and burst on him (6.4 m/s, 1.29 of its burst speed),
