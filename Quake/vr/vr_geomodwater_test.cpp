@@ -88,6 +88,7 @@ struct TestState
     int        reactions = 0, obsidian = 0; // (fluidreact, `look`/`react`) the reactions, obsidian before the blast
     // (questbugs, `busy <seconds>`) every worker of the pool kept busy that long (the Quest's ad_tears after a blast)
     za::Vector<qvr::jobs::Future<void>> busy;
+    za::Vector<glm::dvec3>              fallTops; // (`pools`) the waterfalls seen meanwhile: `poolcheck fallat`
 };
 TestState        ts;              // seat-shared: the self-test's (one server); kept across a save's load (loadcheck)
 za::Atomic<bool> busyStop{false}; // seat-shared: `busy`'s workers let go (settle, once the flood came)
@@ -1070,6 +1071,24 @@ QVR_DEBUG_CMD void test_f()
         ts.quietBuilds = s.builds;
         const FlowReport falls = flowReport();
         ts.fallsMost           = za::max(ts.frames == 0 ? 0 : ts.fallsMost, falls.flows + falls.falls);
+        if (ts.frames == 0)
+        {
+            ts.fallTops.clear();
+        }
+        za::Vector<glm::dvec3> tops;
+        fallsNow(tops);
+        for (const glm::dvec3& p : tops)
+        {
+            bool known = false;
+            for (const glm::dvec3& q : ts.fallTops)
+            {
+                known |= glm::length(p - q) < 1.0;
+            }
+            if (!known)
+            {
+                ts.fallTops.pushBack(p);
+            }
+        }
         if (!at && waitFor(s.builds > ts.builds && ts.quiet >= 40, 900, phase))
         {
             return;
@@ -1136,6 +1155,24 @@ QVR_DEBUG_CMD void test_f()
             t.check(ts.fallsMost >= atoi(Cmd_Argv(3)) && ts.fallsMost <= atoi(Cmd_Argv(4)),
                     name,
                     va("%d waterfalls seen, %s..%s wanted", ts.fallsMost, Cmd_Argv(3), Cmd_Argv(4)));
+        }
+        else if (!strcmp(what, "fallat") && Cmd_Argc() > 5)
+        {
+            // `fallat x y yes|no`: a waterfall seen during `pools` with its top within 24 units of that column, or none
+            const glm::dvec2 at{atof(Cmd_Argv(3)), atof(Cmd_Argv(4))};
+            int              n = 0;
+            for (const glm::dvec3& p : ts.fallTops)
+            {
+                n += glm::length(glm::dvec2{p} - at) <= 24.0 ? 1 : 0;
+            }
+            t.check((n > 0) == (Cmd_Argv(5)[0] == 'y'),
+                    name,
+                    va("%d waterfalls seen at (%.0f %.0f) of %d, wanted %s",
+                       n,
+                       at.x,
+                       at.y,
+                       static_cast<int>(ts.fallTops.size()),
+                       Cmd_Argv(5)));
         }
         else if (!strcmp(what, "start") && Cmd_Argc() > 3)
         {

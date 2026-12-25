@@ -79,8 +79,10 @@ struct Cascade
     double     duration   = 2.2;
     bool       persistent = false;
     bool       injection  = false; // (fluidprop) a Toolgun pour's (else a pool's: shown only while the pool drains)
-    double     fxNext     = 0.0;
-    float      owed       = 0.f; // (fluidflow) the rush's particles owed (the client's, flowEffects)
+    bool spill = false; // (pourfalls) ... its water going over an edge on its way (else its fall from where it is poured)
+    bool   poured = false; // (pourfalls) ... poured into since the floods worked out before: it plays now
+    double fxNext = 0.0;
+    float  owed   = 0.f; // (fluidflow) the rush's particles owed (the client's, flowEffects)
 };
 
 // (fluidflow) A flood's flow out of its pool through an opening in a wall (a breach between two rooms, level or

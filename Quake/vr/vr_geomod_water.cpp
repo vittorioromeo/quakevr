@@ -134,6 +134,7 @@ struct Injection
     glm::ivec3 seed{0};
     int        contents = CONTENTS_WATER;
     int        volume   = 0;
+    int        poured = 0; // (pourfalls) of it, what came since the floods last applied: its stream shows for that only
 };
 
 struct Job
@@ -1701,6 +1702,14 @@ void solve(Job& j)
             glm::ivec3 start{0};
             int        endZ = 0;
             glm::dvec2 dir{0.0};
+            int        pour = -1;    // (pourfalls) the pour whose water it is (its index), -1: a pool's
+            bool       own  = false; // ... its fall from where it is poured (else over an edge on its way)
+        };
+        // (pourfalls) A cell the water comes to, and the pour it came from (-1: a pool's): a fall is told from the
+        // others of its basin by it, two pours' puddles run together being one basin.
+        struct Wet : glm::ivec3
+        {
+            int pour = -1;
         };
         struct Basin
         {
@@ -1717,7 +1726,7 @@ void solve(Job& j)
             int                    poolMinZ    = 1 << 20;
             glm::ivec2             poolLoXY{1 << 20}, poolHiXY{-(1 << 20)};
             za::Vector<glm::ivec3> carvedCells;
-            za::Vector<glm::ivec3> seeds;
+            za::Vector<Wet>        seeds;
             za::Vector<glm::ivec3> filledCells;
             za::Vector<double>     levels; // (fluidprop) each filled cell's surface (its body's: fillBasin)
             za::Vector<Drop>       drops;
@@ -1755,7 +1764,7 @@ void solve(Job& j)
             {
                 if (c.z == b.poolMinZ)
                 {
-                    b.seeds.pushBack(c);
+                    b.seeds.pushBack(Wet{c, -1});
                 }
             }
             basins.pushBack(ZA_MOVE(b));
@@ -1780,7 +1789,7 @@ void solve(Job& j)
             b.origLevel   = 1e9;
             b.isInjection = true;
             b.injectIdx   = static_cast<int>(ii);
-            b.seeds.pushBack(inj.seed);
+            b.seeds.pushBack(Wet{inj.seed, static_cast<int>(ii)});
             basins.pushBack(ZA_MOVE(b));
         }
 
@@ -1798,10 +1807,10 @@ void solve(Job& j)
             }
             const int budget    = za::min(maxAirCells, maxCells - static_cast<int>(j.cells.size()));
             const int maxReachZ = b.maxCapZ;
-            ankerl::unordered_dense::set<za::U64>                     filled;
-            ankerl::unordered_dense::map<int, za::Vector<glm::ivec3>> buckets;
-            int                                                       minZ = 1 << 20, maxZ = -(1 << 20);
-            const auto                                                passable = [&](const glm::ivec3& c) -> bool
+            ankerl::unordered_dense::set<za::U64>              filled;
+            ankerl::unordered_dense::map<int, za::Vector<Wet>> buckets;
+            int                                                minZ = 1 << 20, maxZ = -(1 << 20);
+            const auto                                         passable = [&](const glm::ivec3& c) -> bool
             {
                 if (c.z > maxReachZ)
                 {
@@ -1844,7 +1853,7 @@ void solve(Job& j)
                 const glm::dvec3 mid = (middleOf(a) + middleOf(b)) * 0.5;
                 return inPiece(j.pieces, mid);
             };
-            const auto dropToFloor = [&](glm::ivec3 c, const glm::dvec2& flowDir = glm::dvec2{0.0}) -> glm::ivec3
+            const auto dropToFloor = [&](Wet c, const glm::dvec2& flowDir = glm::dvec2{0.0}, bool own = false) -> Wet
             {
                 const glm::ivec3 start = c;
                 for (int steps = 0; steps < 512; ++steps)
@@ -1855,15 +1864,15 @@ void solve(Job& j)
                     {
                         break;
                     }
-                    c = below;
+                    c.z = below.z;
                 }
                 if (start.z - c.z >= 1 && b.drops.size() < 96)
                 {
-                    b.drops.pushBack(Drop{start, c.z, flowDir});
+                    b.drops.pushBack(Drop{start, c.z, flowDir, c.pour, own});
                 }
                 return c;
             };
-            const auto pushSeed = [&](const glm::ivec3& c)
+            const auto pushSeed = [&](const Wet& c)
             {
                 if (c.z > maxReachZ || filled.find(keyOf(c.x, c.y, c.z)) != filled.end())
                 {
@@ -1873,21 +1882,21 @@ void solve(Job& j)
                 minZ = za::min(minZ, c.z);
                 maxZ = za::max(maxZ, c.z);
             };
-            for (const glm::ivec3& s : b.seeds)
+            for (const Wet& s : b.seeds)
             {
                 if (passable(s))
                 {
-                    pushSeed(dropToFloor(s));
+                    pushSeed(dropToFloor(s, glm::dvec2{0.0}, true));
                 }
                 else if (b.isInjection)
                 {
                     for (int n = 0; n < 6; ++n)
                     {
-                        glm::ivec3 d = s;
+                        Wet d = s;
                         d[n >> 1] += (n & 1) ? -1 : 1;
                         if (passable(d))
                         {
-                            pushSeed(dropToFloor(d));
+                            pushSeed(dropToFloor(d, glm::dvec2{0.0}, true));
                             break;
                         }
                     }
@@ -1897,7 +1906,7 @@ void solve(Job& j)
             za::SizeT                             lastStart = 0; // (fluidprop) the last layer's first filled cell
             double                                eqLevel   = minZ * cell;
             int                                   curZ      = minZ;
-            za::Vector<glm::ivec3>                seedsQ, supportedSeeds, layer;
+            za::Vector<Wet>                       seedsQ, supportedSeeds, layer;
             ankerl::unordered_dense::set<za::U64> inLayer;
             while (rem > 0 && static_cast<int>(b.filledCells.size()) < budget)
             {
@@ -1924,15 +1933,16 @@ void solve(Job& j)
                 // cells nearest where it came in first): a hole farther than that is out of its reach, so a small
                 // pour stays a puddle and does not run across the whole floor into any hole on it (fluidbug2).
                 const za::SizeT reachCap = static_cast<za::SizeT>(static_cast<double>(rem) / minFilm) + 1;
-                for (const glm::ivec3& s : seedsQ)
+                for (const Wet& s : seedsQ)
                 {
                     const za::U64 sk = keyOf(s.x, s.y, s.z);
                     if (filled.find(sk) != filled.end() || inLayer.find(sk) != inLayer.end())
                     {
                         continue;
                     }
-                    const glm::ivec3 below{s.x, s.y, s.z - 1};
-                    const za::U64    bk = keyOf(below.x, below.y, below.z);
+                    Wet below = s;
+                    --below.z;
+                    const za::U64 bk = keyOf(below.x, below.y, below.z);
                     if (filled.find(bk) == filled.end() && !blockedBetween(s, below) && passable(below))
                     {
                         pushSeed(dropToFloor(below));
@@ -1947,10 +1957,10 @@ void solve(Job& j)
                      head < layer.size() && static_cast<int>(b.filledCells.size() + layer.size()) < budget;
                      ++head)
                 {
-                    const glm::ivec3 c = layer[head];
+                    const Wet c = layer[head];
                     for (int n = 0; n < 4; ++n)
                     {
-                        glm::ivec3 d = c;
+                        Wet d = c;
                         d[n >> 1] += (n & 1) ? -1 : 1;
                         const za::U64 dk = keyOf(d.x, d.y, d.z);
                         if (filled.find(dk) != filled.end() || inLayer.find(dk) != inLayer.end() ||
@@ -1958,8 +1968,9 @@ void solve(Job& j)
                         {
                             continue;
                         }
-                        const glm::ivec3 below{d.x, d.y, d.z - 1};
-                        const za::U64    bk = keyOf(below.x, below.y, below.z);
+                        Wet below = d;
+                        --below.z;
+                        const za::U64 bk = keyOf(below.x, below.y, below.z);
                         if (filled.find(bk) == filled.end() && !blockedBetween(d, below) && passable(below))
                         {
                             const glm::dvec2 fdir{static_cast<double>(d.x - c.x), static_cast<double>(d.y - c.y)};
@@ -1977,7 +1988,7 @@ void solve(Job& j)
                 }
                 if (droppedLower)
                 {
-                    for (const glm::ivec3& s : supportedSeeds)
+                    for (const Wet& s : supportedSeeds)
                     {
                         buckets[curZ].pushBack(s);
                     }
@@ -2001,10 +2012,11 @@ void solve(Job& j)
                     }
                     if (curZ + 1 <= maxReachZ)
                     {
-                        for (const glm::ivec3& c : layer)
+                        for (const Wet& c : layer)
                         {
-                            const glm::ivec3 above{c.x, c.y, c.z + 1};
-                            const za::U64    ak = keyOf(above.x, above.y, above.z);
+                            Wet above = c;
+                            ++above.z;
+                            const za::U64 ak = keyOf(above.x, above.y, above.z);
                             if (filled.find(ak) == filled.end() && !blockedBetween(c, above) && passable(above))
                             {
                                 pushSeed(above);
@@ -2196,7 +2208,7 @@ void solve(Job& j)
                         {
                             bd.carvedCells.pushBack(cc);
                         }
-                        for (const glm::ivec3& s : bs.seeds)
+                        for (const Wet& s : bs.seeds)
                         {
                             bd.seeds.pushBack(s);
                         }
@@ -2703,10 +2715,14 @@ void solve(Job& j)
                 {
                     continue;
                 }
-                bool mergedDrop = false;
+                // (pourfalls) a pour's fall by its own pour, whatever its puddle has run into (a pool, another pour's)
+                const bool pour       = dr.pour >= 0;
+                const bool poured     = pour && j.injections[static_cast<za::SizeT>(dr.pour)].poured > 0;
+                bool       mergedDrop = false;
                 for (Cascade& c : j.cascades)
                 {
-                    if (c.source == eqSrc && za::fabs(c.top.z - topPos.z) <= 20.0 &&
+                    if (c.source == eqSrc && c.injection == pour && c.poured == poured &&
+                        za::fabs(c.top.z - topPos.z) <= 20.0 &&
                         glm::length(glm::dvec2{c.top.x - topPos.x, c.top.y - topPos.y}) <= 32.0)
                     {
                         c.top.x    = (c.top.x + topPos.x) * 0.5;
@@ -2714,11 +2730,26 @@ void solve(Job& j)
                         c.top.z    = za::max(c.top.z, topPos.z);
                         c.zBot     = za::min(c.zBot, botZ);
                         c.width    = za::min(44.0, c.width + 4.0);
+                        c.spill    = c.spill && !dr.own;
                         mergedDrop = true;
                         break;
                     }
                 }
-                if (!mergedDrop && j.cascades.size() < 12)
+                constexpr za::SizeT cascadesMost = 12;
+                if (!mergedDrop && poured && j.cascades.size() >= cascadesMost)
+                {
+                    // (the stream being poured is shown: one of a pour that has ended makes room)
+                    for (za::SizeT i = 0; i < j.cascades.size(); ++i)
+                    {
+                        if (j.cascades[i].injection && !j.cascades[i].poured)
+                        {
+                            j.cascades[i] = j.cascades.back();
+                            j.cascades.popBack();
+                            break;
+                        }
+                    }
+                }
+                if (!mergedDrop && j.cascades.size() < cascadesMost)
                 {
                     Cascade c;
                     c.top        = topPos;
@@ -2726,9 +2757,11 @@ void solve(Job& j)
                     c.width      = 14.0;
                     c.dir        = dr.dir;
                     c.source     = eqSrc;
-                    c.duration   = b.isInjection ? 1.4 : riseSeconds + 1.4;
+                    c.duration   = pour ? 1.4 : riseSeconds + 1.4;
                     c.persistent = false;
-                    c.injection  = b.isInjection;
+                    c.injection  = pour;
+                    c.spill      = !dr.own;
+                    c.poured     = poured;
                     j.cascades.pushBack(c);
                 }
             }
@@ -3393,6 +3426,18 @@ FlowReport flowReport()
     return r;
 }
 
+void fallsNow(za::Vector<glm::dvec3>& out)
+{
+    out.clear();
+    for (const Cascade& c : state.cascades)
+    {
+        if (c.persistent || realtime - c.t0 < c.duration)
+        {
+            out.pushBack(c.top);
+        }
+    }
+}
+
 namespace
 {
 
@@ -3578,6 +3623,19 @@ void apply(Job& j)
             state.spills.pushBack(f);
         }
     }
+    bool anyPoured = false;
+    for (const Injection& done : j.injections)
+    {
+        anyPoured |= done.poured > 0;
+        for (Injection& inj : state.injections)
+        {
+            if (inj.seed == done.seed && inj.contents == done.contents)
+            {
+                inj.poured = za::max(0, inj.poured - done.poured); // (what was poured while this was worked out: the next's)
+                break;
+            }
+        }
+    }
     const za::Vector<Cascade> oldCascades = ZA_MOVE(state.cascades);
     state.cascades                        = ZA_MOVE(j.cascades);
     for (Cascade& c : state.cascades)
@@ -3607,7 +3665,23 @@ void apply(Job& j)
                 }
             }
         }
-        const bool active = c.injection ? rIdx >= 0 || dIdx >= 0 : drainsHere;
+        const Cascade* was     = nullptr; // (the nearest: two pours' streams may be a few units apart)
+        double         wasDist = 28.0;
+        for (const Cascade& oc : oldCascades)
+        {
+            const int oKind = oc.source >= 0 && static_cast<za::SizeT>(oc.source) < oldSources.size()
+                                  ? oldSources[static_cast<za::SizeT>(oc.source)].contents
+                                  : CONTENTS_WATER;
+            if (const double d = glm::length(oc.top - c.top); oKind == cKind && d < wasDist)
+            {
+                was     = &oc;
+                wasDist = d;
+            }
+        }
+        // (pourfalls) A pour's fall plays while it is poured, not whenever the water it lies in moves: a pour into the
+        // same puddle from another spot, or a blast under it, showed every earlier pour's stream again. Its water going
+        // over a new edge (a crater blasted beside its puddle) shows there.
+        const bool active = c.injection ? c.poured || (c.spill && !anyPoured && !was && (rIdx >= 0 || dIdx >= 0)) : drainsHere;
         if (active)
         {
             double riseDur = riseSeconds;
@@ -3621,25 +3695,16 @@ void apply(Job& j)
             }
             c.duration = riseDur + 0.5;
         }
-        bool matched = false;
-        for (const Cascade& oc : oldCascades)
+        if (was)
         {
-            const int oKind = oc.source >= 0 && static_cast<za::SizeT>(oc.source) < oldSources.size()
-                                  ? oldSources[static_cast<za::SizeT>(oc.source)].contents
-                                  : CONTENTS_WATER;
-            if (oKind == cKind && glm::length(oc.top - c.top) < 28.0)
+            c.t0     = active ? now : was->t0;
+            c.fxNext = active ? now : was->fxNext;
+            if (!active)
             {
-                c.t0     = active ? now : oc.t0;
-                c.fxNext = active ? now : oc.fxNext;
-                if (!active)
-                {
-                    c.duration = oc.duration;
-                }
-                matched = true;
-                break;
+                c.duration = was->duration;
             }
         }
-        if (!matched)
+        else
         {
             // Only spawn a new waterfall when liquid actually moved in this basin (prevents phantom waterfalls
             // when blasting new holes in already-depleted pools or dry wall sections).
@@ -4328,22 +4393,65 @@ void inject(const glm::vec3& at, int contents, int volumeCells)
     {
         return;
     }
-    const glm::ivec3 c = cellOf(glm::dvec3{at});
-    for (Injection& inj : state.injections)
+    // (pourfalls) Added to an earlier pour at the same spot only: its stream falls from there. Within poolCells of it
+    // (64 units: before), a pour beside an earlier one showed that one's stream, and none of its own.
+    constexpr int       spotCells = 2, poolCells = 8, volumeMost = 24000;
+    constexpr za::SizeT poursMost = 32, poursApart = 16;
+    const glm::ivec3    c    = cellOf(glm::dvec3{at});
+    const auto          near = [&](const Injection& inj, const glm::ivec3& seed, const glm::dvec3& from, int reach)
     {
-        if (inj.contents == contents && abs(inj.seed.x - c.x) <= 8 && abs(inj.seed.y - c.y) <= 8 &&
-            abs(inj.seed.z - c.z) <= 8 && (inj.seed == c || openBetween(middleOf(inj.seed), glm::dvec3{at})))
+        const glm::ivec3 d = glm::abs(inj.seed - seed);
+        return inj.contents == contents && d.x <= reach && d.y <= reach && d.z <= reach &&
+               (inj.seed == seed || openBetween(middleOf(inj.seed), from));
+    };
+    const auto addTo = [&](int reach)
+    {
+        for (Injection& inj : state.injections)
         {
-            inj.volume = za::min(inj.volume + volumeCells, 24000);
-            state.injectSerial++;
-            return;
+            if (near(inj, c, glm::dvec3{at}, reach))
+            {
+                inj.volume = za::min(inj.volume + volumeCells, volumeMost);
+                inj.poured += volumeCells;
+                state.injectSerial++;
+                return true;
+            }
         }
-    }
-    if (state.injections.size() >= 32)
+        return false;
+    };
+    if (addTo(spotCells))
     {
         return;
     }
-    state.injections.pushBack(Injection{c, contents, za::min(volumeCells, 24000)});
+    if (state.injections.size() >= poursApart)
+    {
+        // Many of them: two earlier ones of this liquid within poolCells made one (its water is the same either way),
+        // so that a long pour along a wall never runs out of them.
+        for (za::SizeT a = 0; a < state.injections.size(); ++a)
+        {
+            Injection& into = state.injections[a];
+            za::SizeT  b    = a + 1;
+            while (b < state.injections.size() &&
+                   !(state.injections[b].contents == contents &&
+                     near(into, state.injections[b].seed, middleOf(state.injections[b].seed), poolCells)))
+            {
+                ++b;
+            }
+            if (b < state.injections.size())
+            {
+                into.volume = za::min(into.volume + state.injections[b].volume, volumeMost);
+                state.injections.erase(state.injections.begin() + b);
+                state.injectSerial++;
+                break;
+            }
+        }
+    }
+    if (state.injections.size() >= poursMost)
+    {
+        (void)addTo(poolCells);
+        return;
+    }
+    const int volume = za::min(volumeCells, volumeMost);
+    state.injections.pushBack(Injection{c, contents, volume, volume});
     state.injectSerial++;
 }
 
@@ -4424,13 +4532,24 @@ void snapshotInjections(za::Vector<SavedInjection>& out)
 
 void setInjections(const za::Vector<SavedInjection>& in)
 {
+    const za::Vector<Injection> old = ZA_MOVE(state.injections);
     state.injections.clear();
     for (const SavedInjection& s : in)
     {
         if (state.injections.size() < 32 && s.volume > 0 &&
             (s.contents == CONTENTS_WATER || s.contents == CONTENTS_SLIME || s.contents == CONTENTS_LAVA))
         {
-            state.injections.pushBack(Injection{s.seed, s.contents, za::min(s.volume, 24000)});
+            Injection inj{s.seed, s.contents, za::min(s.volume, 24000)};
+            inj.poured = inj.volume;
+            for (const Injection& o : old)
+            {
+                if (o.seed == inj.seed && o.contents == inj.contents)
+                {
+                    inj.poured = o.poured + za::max(0, inj.volume - o.volume); // (what is new of it)
+                    break;
+                }
+            }
+            state.injections.pushBack(inj);
         }
     }
     state.injectSerial++;
