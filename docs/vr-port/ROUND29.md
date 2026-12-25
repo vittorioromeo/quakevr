@@ -771,7 +771,7 @@ The regression left open in "limbsys, the rest of the list".
   on): multi grenades and rockets, proximity grenades, Rogue's plasma. Tested, on the hammer: lava nails 0% stopped before, 94 to 100%
   now; AD's plasma gun 0%, 100%; the laser cannon on the saw in the second hand 96 to 100%. The others are by reading only.
 - AD's plasma ball is as wide as a rocket and may meet the ogre's body before a thin blade held close to it (22% stopped at the saw's tip), so
-  test 305 asks of it only that some are stopped. `scratch2` runs one weapon.
+  test 305 asks of it only that some are stopped, and nothing of it at the axe's thin blade (0 to 6%: the ball bursts on the ogre). `scratch2` runs one weapon.
 - Still flying past: the flamethrower's stream, the flare, thrown hand grenades, and launched grenades with `vr_grenade_catch 2`. The widowmaker
   fires id's pellets. Quoth has no guns of its own for the player here (vr_quoth.cpp: map entities).
 - Not checked: the headset; AD's foes' pellets on a weapon in your own hands.

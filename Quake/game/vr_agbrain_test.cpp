@@ -345,8 +345,11 @@ void MeetNext (QG_VIEW* G)
 		// (a thin blade lets about half of any gun's by: by id's hitscan pellets at the same spot)
 		if (sm.gun == Pellets)
 			sm.ids[sm.aim] = stopped;
-		// (the plasma ball is as wide as a rocket and may meet its body before a thin blade held close to it)
-		sm.through += (sm.gun != AdPlasma && stopped < 0.5f * sm.ids[sm.aim]) || stopped == 0.0f ? 1 : 0;
+		// (the plasma ball is as wide as a rocket and may meet its body before a thin blade: the axe's lets it all by)
+		const bool wide = sm.gun == AdPlasma;
+		sm.through += (!wide && stopped < 0.5f * sm.ids[sm.aim]) || (stopped == 0.0f && !(wide && kWids[sm.wid] == WID_AXE))
+		                  ? 1
+		                  : 0;
 		sm.never += sm.disarmed == 0.0f ? 1 : 0;
 	}
 	sm.tries = 0;
