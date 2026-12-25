@@ -8,7 +8,8 @@
 //       standing still: the distance it settles at (an ogre clearly nearer than a grunt), without going to and fro, never
 //       inside its launcher's blast; you put a little inside its least distance: it backs off. With a shotgun and an axe,
 //       you just outside the distance it draws the axe at, then just inside; and you to and fro across it, then across the
-//       one it takes the gun again at: one swap each (that one without its patience, which draws the axe from any distance: 299).
+//       one it takes the gun again at: one swap each. All but the third without its patience, which draws the axe from any
+//       distance and charges you when its gun has been held too long (299).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_bi.h"
@@ -290,7 +291,7 @@ void VR_AGStand_Frame ()
 			run.bad = 0;
 			run.patience = qvr::vr_agrunt_patience.value;
 		}
-		snprintf (run.patienceSay, sizeof run.patienceSay, "%g", run.cs < kStandCases && arm == kArms - 1 ? 0.0f : run.patience);
+		snprintf (run.patienceSay, sizeof run.patienceSay, "%g", run.cs < kStandCases && arm != 2 ? 0.0f : run.patience);
 		bi::tune_set (Str (PR_SetEngineString ("vr_agrunt_patience")), Str (PR_SetEngineString (run.patienceSay)));
 		qc::VR_AGT_ClearShots ();
 		qc::VR_AGT_ClearWeapons ();
