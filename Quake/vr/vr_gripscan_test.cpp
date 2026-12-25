@@ -37,6 +37,7 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Round.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "Zancle/String/String.hpp"
@@ -198,9 +199,25 @@ void toFloor(const edict_t* player, edict_t* e, const za::Vector<glm::vec3>& tri
     SV_LinkEdict(e, false);
 }
 
-// The player's view turned to the middle of the thing's drawn surface.
+// The player's view turned to the middle of the thing's drawn surface. The thing itself first put at the nearest whole
+// unit and 15 degrees of where it came to rest: two games' things then lie the same, not nearly so.
 void lookAt(edict_t* player, edict_t* e)
 {
+    for (int i = 0; i < 3; i++)
+    {
+        e->v.angles[i] = za::round(e->v.angles[i] / 15.f) * 15.f;
+        e->v.origin[i] = za::round(e->v.origin[i]);
+    }
+    VectorCopy(vec3_origin, e->v.velocity);
+    SV_LinkEdict(e, false);
+    Con_Printf("gripscan: %s lies at %.1f %.1f %.1f turned %.1f %.1f %.1f\n",
+               PR_GetString(e->v.model),
+               e->v.origin[0] - player->v.origin[0],
+               e->v.origin[1] - player->v.origin[1],
+               e->v.origin[2] - player->v.origin[2],
+               e->v.angles[0],
+               e->v.angles[1],
+               e->v.angles[2]);
     za::Vector<glm::vec3> tris;
     if (!held::drawnVertices(e, tris) || tris.empty())
     {

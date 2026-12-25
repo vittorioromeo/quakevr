@@ -1168,7 +1168,11 @@ float VR_Forcegrab_CanCatch (Ent xPlayer, float xHand, float xArrive)
 	if (QI (t0))
 	{
 		// return VR_Hand_Free(xPlayer, xHand, VR_HANDFREE_LOCKED);
-		return qc::VR_Hand_Free (xPlayer, xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		// (flatgrab: at the flight's end alone, not as soon as it is within vr_forcegrab_catch_radius: a thing near him, H's
+		// always, would be caught before the hand has turned its palm to it, vr_flatfgrab.cpp)
+		constexpr float flatCatchLast = 0.08f; // s before it arrives
+		return G->time >= xArrive - flatCatchLast &&
+		       qc::VR_Hand_Free (xPlayer, xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
 	}
 	// if(!VR_Hand_Free(xPlayer, xHand, VR_HANDFREE_LOCKED) || !VR_HandGrabUtil_IsHandGrabbing(xPlayer, xHand))
 	if (!qc::VR_Hand_Free (xPlayer, xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) ||

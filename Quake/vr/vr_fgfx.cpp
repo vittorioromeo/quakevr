@@ -1,6 +1,7 @@
 // vr_fgfx.cpp -- see vr_fgfx.hpp.
 
 #include "vr_fgfx.hpp"
+#include "vr_geom.hpp"
 #include "cvar_type.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -100,12 +101,17 @@ void beamPoint(const glm::vec3& p, float size, const glm::vec4& c)
     return ent > 0 && ent < cl.num_entities && cl_entities[ent].model;
 }
 
+[[nodiscard]] const entity_t& entityOf(int ent)
+{
+    return cl_entities[ent];
+}
+
 // Where the force grab takes an entity, as the QC's forcegrabpoint: a weapon by its handle (its origin:
 // weapons::heldAtOrigin), anything else by its middle as drawn (its model's box, turned with it, with the networked
 // scale and offset: dropped backpacks are drawn well off their origin).
 [[nodiscard]] glm::vec3 centre(int ent)
 {
-    const entity_t& e = cl_entities[ent];
+    const entity_t& e = entityOf(ent);
     if (weapons::heldAtOrigin(e.model))
     {
         return {e.origin[0], e.origin[1], e.origin[2]};
@@ -398,6 +404,12 @@ bool handTarget(int hand, int& ent, int& state, glm::vec3& at)
     state = t.state;
     at    = centre(t.ent);
     return true;
+}
+
+glm::vec3 setOffFrom(int ent)
+{
+    const entity_t& e = entityOf(ent);
+    return centre(ent) + geom::vec(e.msg_origins[1]) - geom::vec(e.origin);
 }
 
 glm::vec3 palmOrigin(const hands::State& s, int hand)

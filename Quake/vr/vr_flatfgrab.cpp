@@ -82,15 +82,18 @@ constexpr float  farAim    = 256.f; // units: the crosshair's point the palm tur
 // Each hand's grab (no function-local statics: a named file-scope struct, CODE_STYLE.md).
 struct Grab
 {
-    Phase  phase{Phase::Idle};
-    double at{-1e9};         // when the step began (vr_gametime)
-    float  turnTime{0.f};    // this grab's turn, the detach in it
-    float  share{0.f};       // the pose's share this frame, 0..1 (eased)
-    float  backFrom{0.f};    // the share the way back started from
-    bool   sawFlight{false}; // the server had its object flying
-    bool   detached{false};  // it began on a gun's grip
-    float  palmOff{0.f};     // the last pose's palm off the way to its object, degrees (vr_flat_fg_report)
-    bool   backFirst{false}; // Phase::Back's first frame is next (gripTakesBack's `starting`)
+    Phase     phase{Phase::Idle};
+    double    at{-1e9};         // when the step began (vr_gametime)
+    float     turnTime{0.f};    // this grab's turn, the detach in it
+    float     share{0.f};       // the pose's share this frame, 0..1 (eased)
+    float     backFrom{0.f};    // the share the way back started from
+    bool      sawFlight{false}; // the server had its object flying
+    bool      detached{false};  // it began on a gun's grip
+    float     palmOff{0.f};     // the last pose's palm off the way to its object, degrees (vr_flat_fg_report)
+    bool      backFirst{false}; // Phase::Back's first frame is next (gripTakesBack's `starting`)
+    bool      sent{true};       // it is asked for at the turn's end (E); false: the game sent it already (H's take)
+    int       fromEnt{0};       // the thing `from` is of (noteTarget), 0: none
+    glm::vec3 from{0.f};        // where that lies, or set off from: what the palm turns to all the flight long
 };
 
 struct GrabState
@@ -177,6 +180,66 @@ void send(int h)
     {
         Con_Printf("flatfgrab: %s hand: palm out, grab sent\n", handName(h));
     }
+}
+
+// Where the hand's thing lies (aimed at), or lay as it set off, for its palm (flatgrab). Flying, the palm followed it in, and
+// at the catch, a hand's breadth off, that way was any way: the same rock from the same place was held differently each time.
+void noteTarget(int h)
+{
+    Grab&     g   = gs().grab[h];
+    int       ent = 0, state = 0;
+    glm::vec3 at{0.f};
+    if (!fgfx::handTarget(h, ent, state, at))
+    {
+        g.fromEnt = g.phase == Phase::Idle ? 0 : g.fromEnt; // (caught: kept as the pose eases back)
+        return;
+    }
+    if (state != 3)
+    {
+        g.from = at;
+    }
+    else if (g.fromEnt != ent)
+    {
+        // H's, first seen in the air: where either hand's aim had it lying.
+        const Grab& other = gs().grab[h == HAND_OFF ? HAND_MAIN : HAND_OFF];
+        g.from            = other.fromEnt == ent ? other.from : fgfx::setOffFrom(ent);
+    }
+    g.fromEnt = ent;
+}
+
+// The hand begins to turn its palm out, off a gun's grip first where it is on one: to ask for a grab at its end
+// (`asks`), or for a thing the game has already sent to it (H's take: QC VR_FlatGrab_TakeFlight).
+void startTurn(int h, bool offGrip, bool asks)
+{
+    Grab& g    = gs().grab[h];
+    g.detached = offGrip;
+    g.turnTime = za::max(0.f, vr_flat_fg_turn_time.value) + (offGrip ? za::max(0.f, vr_flat_fg_detach_time.value) : 0.f);
+    g.phase     = Phase::Turn;
+    g.at        = vr_gametime;
+    g.sawFlight = !asks;
+    g.sent      = asks;
+    if (vr_flatplay_debug.value)
+    {
+        Con_Printf("flatfgrab: %s hand: turning its palm out over %.2f s%s%s\n",
+                   handName(h),
+                   g.turnTime,
+                   offGrip ? " (off the gun's grip first)" : "",
+                   asks ? "" : " (H's)");
+    }
+}
+
+// The turn's end: the grab asked for, or the flight under way waited for.
+void turned(int h)
+{
+    Grab& g = gs().grab[h];
+    g.share = 1.f;
+    if (g.sent)
+    {
+        send(h);
+        return;
+    }
+    g.phase = Phase::Pull;
+    g.at    = vr_gametime;
 }
 
 void startBack(int h, const char* why)
@@ -335,12 +398,10 @@ void grabPose(hands::State& s, int h, const glm::vec3& aim)
     // What it turns to: its object as the server has it (aimed at, or flying to it), else the crosshair's point far out.
     glm::vec3 org, dir;
     flatplay::crosshairRay(s, aim, org, dir);
-    glm::vec3 at  = org + dir * farAim;
-    int       ent = 0, state = 0;
-    glm::vec3 target{0.f};
-    if (fgfx::handTarget(h, ent, state, target))
+    glm::vec3 at = org + dir * farAim;
+    if (g.fromEnt != 0)
     {
-        at = target;
+        at = g.from;
     }
     glm::vec3 viewFwd, viewRight, viewUp;
     hands::angleVectors(aim, viewFwd, viewRight, viewUp);
@@ -760,24 +821,11 @@ void press()
         }
         return;
     }
-    Grab& g      = gs().grab[h];
-    g.detached   = pick.why == flathand::Why::TwoHand || onGrip(h);
     gs().pickWhy = pick.why;
-    g.turnTime = za::max(0.f, vr_flat_fg_turn_time.value) + (g.detached ? za::max(0.f, vr_flat_fg_detach_time.value) : 0.f);
-    g.phase     = Phase::Turn;
-    g.at        = vr_gametime;
-    g.sawFlight = false;
-    if (vr_flatplay_debug.value)
+    startTurn(h, pick.why == flathand::Why::TwoHand || onGrip(h), true);
+    if (gs().grab[h].turnTime <= 0.f)
     {
-        Con_Printf("flatfgrab: %s hand: turning its palm out over %.2f s%s\n",
-                   handName(h),
-                   g.turnTime,
-                   g.detached ? " (off the gun's grip first)" : "");
-    }
-    if (g.turnTime <= 0.f)
-    {
-        g.share = 1.f;
-        send(h);
+        turned(h);
     }
 }
 
@@ -825,7 +873,13 @@ void frame(bool on)
     const double now = vr_gametime;
     for (int h = 0; h < HAND_COUNT; h++)
     {
-        Grab&        g = gs().grab[h];
+        Grab& g = gs().grab[h];
+        noteTarget(h);
+        // H's take is under way to this hand (one of E's is seen by its own steps).
+        if ((g.phase == Phase::Idle || g.phase == Phase::Back) && vr_flat_fg_pose.value != 0.f && flying(h))
+        {
+            startTurn(h, onGrip(h), false);
+        }
         const double t = now - g.at;
         switch (g.phase)
         {
@@ -834,8 +888,7 @@ void frame(bool on)
                 g.share = g.turnTime > 0.f ? za::clamp(static_cast<float>(t / g.turnTime), 0.f, 1.f) : 1.f;
                 if (t >= g.turnTime)
                 {
-                    g.share = 1.f;
-                    send(h);
+                    turned(h);
                 }
                 break;
             }

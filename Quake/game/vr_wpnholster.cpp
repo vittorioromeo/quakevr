@@ -3440,6 +3440,11 @@ void VR_FlatSwapHands (Ent ent)
 		// return;
 		return;
 	}
+	// (flatgrab: what H took is still H's to let go of, in the other hand)
+	{
+		const int bits = (int)E (ent)->vr_flatgrab_hands & 3;
+		ent.set (&qfields::vr_flatgrab_hands, (float)(((bits & 1) << 1) | (bits >> 1)));
+	}
 	// if(tm != world)
 	if (tm != G->world.ofs ())
 	{

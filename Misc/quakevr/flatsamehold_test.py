@@ -1,9 +1,9 @@
 """flatsamehold_test.py -- a thing taken by H (Grab / Pull) is held, struck with and thrown as one force-grabbed
 (ROUND29 "flatgrab").
 
-    python flatsamehold_test.py <agent> [--seeds n] [--shots folder] [--logs folder] [thing ...]
+    python flatsamehold_test.py <agent> [--seeds n] [--shots folder] [--logs folder] [--read folder] [thing ...]
 
-Flat screen, both hands empty. Each thing is laid on the floor 22 units ahead (vr_gripscan <thing> floor <seed>: the same
+Flat screen, both hands empty, the map anew for each. Each thing is laid on the floor 22 units ahead (vr_gripscan <thing> floor <seed>: the same
 way each time), looked at, and taken: in one game by the force grab's key, in the other by H. Then `vr_hold_place` (the
 thing in the hand as drawn, the hand in the view), a blow by the fire button at a grunt ahead, and a throw (B held).
 A check fails when
@@ -43,7 +43,7 @@ THINGS = {
 }
 DRAGGED = {"crate"}
 KEYS = {"fg": "mouse4", "h": "h"}
-FILTER = "|".join((r"^SAMEHOLD", r"^hold ", r"^flat grab:", r"^force grab: caught", r"^flat throw:", r"^flatplay: .*punch",
+FILTER = "|".join((r"^SAMEHOLD", r"^hold ", r"^flat grab:", r"^force grab: caught", r"^flat throw:", r"^flatplay: (main|off) punch",
                    r"^Damage:", r"Unknown command", r"gripscan: ", r"ERROR", r"exit="))
 
 
@@ -53,35 +53,37 @@ def waits(n):
 
 def script(how, things, seeds, shots):
     # (vr_grab_gibs 2: gibs, heads and limbs force-grabbed too, or there is nothing to compare H with)
-    c = ["developer 1", "god", "notarget", "vr_flatplay_debug 1", "vr_grab_gibs 2", "vr_flat_grab_hold 0", "vr_burn_self 0", "vr_debug_damage_numbers 1",
-         "vr_fatigue_shake 0", "vr_fatigue_shake_angle 0", "vr_flat_grab_reach 1.25", "noclip 0",
+    c = ["developer 1", "vr_flatplay_debug 1", "vr_grab_gibs 2", "vr_flat_grab_hold 0", "vr_burn_self 0", "vr_debug_damage_numbers 1",
+         "vr_fatigue_shake 0", "vr_fatigue_shake_angle 0", "vr_flat_grab_reach 1.25", "vr_flat_bob 0", "vr_flat_sway 0",
          *(["r_drawviewmodel 1", "crosshair 0"] if shots else []), *waits(15)]
     key = KEYS[how]
+    at = "setpos -280 -200 25 0 90 0"
     for name in things:
         for seed in range(1, seeds + 1):
-            c += ["echo SAMEHOLD CASE %s %d" % (name, seed), "impulse 150", "impulse 170", "setpos 0 -200 25 0 90 0", *waits(20),
-                  "sv_random_seed 7", "vr_gripscan %s floor %d 22" % (THINGS[name], seed), *waits(70), "vr_gripscan look", *waits(6),
-                  "vr_mock_key %s down" % key, *waits(4), "vr_mock_key %s up" % key, *waits(60),
-                  "setpos 0 -200 25 0 90 0", *waits(50), "vr_hold_place"]
+            take = [at, *waits(20), "sv_random_seed 7", "vr_gripscan %s floor %d 22" % (THINGS[name], seed), *waits(70),
+                    "vr_gripscan look", *waits(200), "vr_mock_key %s down" % key, *waits(4), "vr_mock_key %s up" % key, *waits(60),
+                    at, *waits(50)]
+            # (the map anew: the last case's corpse, its gun or a burst gib's pieces would be what H takes)
+            c += ["map vrtesthall", *waits(30), "god", "notarget", "noclip 0", "echo SAMEHOLD CASE %s %d" % (name, seed), "impulse 150", "impulse 170", *take, "vr_hold_place"]
             if shots:
                 c += ["screenshot", *waits(3)]
-            if name not in DRAGGED:
-                c += ["echo SAMEHOLD BLOW", "vr_test_spawn 0", "vr_test_spawn_dist 16", "impulse 241", *waits(5), "+attack", *waits(3), "-attack", *waits(50),
-                      "vr_test_kill 1", *waits(10), "echo SAMEHOLD THROW", "vr_mock_key b down", *waits(80), "vr_mock_key b up",
-                      *waits(50), "vr_hold_place"]
-            else:
-                c += ["vr_mock_key %s down" % key, *waits(4), "vr_mock_key %s up" % key, *waits(20)]
-            c += ["echo SAMEHOLD END"]
+            if name in DRAGGED:
+                c += ["vr_mock_key %s down" % key, *waits(4), "vr_mock_key %s up" % key, *waits(20), "echo SAMEHOLD END"]
+                continue
+            c += ["echo SAMEHOLD THROW", "vr_mock_key b down", *waits(80), "vr_mock_key b up", *waits(50), "vr_hold_place",
+                  *waits(60), *take, "echo SAMEHOLD BLOW", "vr_test_spawn 0", "vr_test_spawn_dist 16", "impulse 241", *waits(5),
+                  "+attack", *waits(3), "-attack", *waits(50), "vr_test_kill 1", *waits(10), "impulse 47", *waits(10),
+                  "echo SAMEHOLD END"]
     return c
 
 
 def run(agent, k, how, things, seeds, shots):
     """One game, in lane k."""
     text = ";".join(script(how, things, seeds, shots))
-    args = ["-ExtraArgs", "-flatscreenmode -loopbackonly", "-Timeout", "600", "-Script",
+    args = ["-ExtraArgs", "-flatscreenmode -loopbackonly", "-Timeout", "240", "-Script",
             "map vrtesthall;wait30;" + text + ";echo SAMEHOLD DONE;toggleconsole;quit", "-Filter", FILTER]
     began = time.time()
-    out = run_sh(agent, args + (["-Draw"] if shots else []), None, lane_env(k))
+    out = run_sh(agent, args + ["-Draw" if shots else "-NoDraw"], None, lane_env(k))
     if shots:
         got = sorted((f for f in Path(game_dir(agent, k)).rglob("*.png") if f.stat().st_mtime >= began), key=lambda f: f.name)
         Path(shots).mkdir(parents=True, exist_ok=True)
@@ -97,27 +99,51 @@ def place(text, what):
 
 def apart(a, b):
     """cm between two places, degrees between their turns."""
+    # (The chord between the two turns: an arc cosine reads the four printed digits' rounding as 0.9 degrees.)
     axes = []
     for p in (a, b):
         x, z = p[3:6], p[6:9]
         axes.append((x, [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], z))
-    trace = sum(sum(u * v for u, v in zip(p, q)) for p, q in zip(*axes))
-    return math.dist(a[:3], b[:3]), math.degrees(math.acos(max(-1.0, min(1.0, (trace - 1) / 2))))
+    chord = math.sqrt(sum((u - v) ** 2 for p, q in zip(*axes) for u, v in zip(p, q)))
+    return math.dist(a[:3], b[:3]), math.degrees(2 * math.asin(min(1.0, chord / math.sqrt(8))))
 
 
 def cases(log):
     out = {}
     for part in re.split(r"(?m)^SAMEHOLD CASE ", log)[1:]:
         head, _, rest = part.partition("\n")
+        if len(head.split()) != 2:
+            continue
         name, seed = head.split()
-        hold, _, rest = rest.partition("SAMEHOLD BLOW")
-        blow, _, throw = rest.partition("SAMEHOLD THROW")
-        out[name, int(seed)] = dict(thing=place(hold, "thing"), hand=place(hold, "hand"), blow="punch" in blow,
-                                    hurt=sum(1 for _ in re.finditer(r"(?m)^Damage: monster_army", blow)),
-                                    threw=bool(re.search(r"flat throw: \S+ thrown", throw)),
+        hold, _, rest = rest.partition("SAMEHOLD THROW")
+        throw, _, blow = rest.partition("SAMEHOLD BLOW")
+        out[name, int(seed)] = dict(thing=place(hold, "thing"), hand=place(hold, "hand"), blow="melee" in blow,
+                                    hurt=sum(1 for _ in re.finditer(r"(?m)^Damage: \S+ to monster_army .*melee:", blow)),
+                                    threw=bool(re.search(r"flat throw: .*thrown by", throw)),
                                     empty=len(re.findall(r"hold place: \w+ nothing", throw)) == 2,
                                     both=hold.count("nothing") == 0, drags="flat grab: drags" in hold and "both hands" in hold)
     return out
+
+
+def lane(a, k, how, things):
+    """The things one game after another, a few in each: a longer script is cut short by the console, its quit with it."""
+    n = max(1, 6 // a.seeds)
+    return "".join(run(a.agent, k, how, things[i:i + n], a.seeds, a.shots) for i in range(0, len(things), n))
+
+
+def play(a, things):
+    """Both ways of taking, the things in two lanes each: {way: log}."""
+    half = (len(things) + 1) // 2
+    parts = [p for p in (things[:half], things[half:]) if p]
+    with ThreadPoolExecutor(4) as pool:
+        jobs = [(how, pool.submit(lane, a, k, how, p))
+                for k, (how, p) in enumerate(((how, p) for how in KEYS for p in parts), 1)]
+        logs = {how: "".join(j.result() for h, j in jobs if h == how) for how in KEYS}
+    if a.logs:
+        Path(a.logs).mkdir(parents=True, exist_ok=True)
+        for how, log in logs.items():
+            Path(a.logs, how + ".log").write_text(log, encoding="utf-8")
+    return logs
 
 
 def main():
@@ -127,18 +153,13 @@ def main():
     ap.add_argument("--seeds", type=int, default=2)
     ap.add_argument("--shots")
     ap.add_argument("--logs", help="write the filtered logs here")
+    ap.add_argument("--read", help="judge the logs in this folder (--logs's), play nothing")
     a = ap.parse_args()
     things = a.things or list(THINGS)
-    half = (len(things) + 1) // 2
-    parts = [p for p in (things[:half], things[half:]) if p]
-    with ThreadPoolExecutor(4) as pool:
-        jobs = [(how, pool.submit(run, a.agent, k, how, p, a.seeds, a.shots))
-                for k, (how, p) in enumerate(((how, p) for how in KEYS for p in parts), 1)]
-        logs = {how: "".join(j.result() for h, j in jobs if h == how) for how in KEYS}
-    if a.logs:
-        Path(a.logs).mkdir(parents=True, exist_ok=True)
-        for how, log in logs.items():
-            Path(a.logs, how + ".log").write_text(log, encoding="utf-8")
+    if a.read:
+        logs = {how: Path(a.read, how + ".log").read_text(encoding="utf-8") for how in KEYS}
+    else:
+        logs = play(a, things)
     fg, h = cases(logs["fg"]), cases(logs["h"])
     tally = Tally("flatsamehold")
     for name in things:
@@ -162,7 +183,7 @@ def main():
                     bad.append("held differently")
                 if hcm > TOL_CM or hdeg > TOL_DEG:
                     bad.append("the hand elsewhere")
-                if not g["blow"]:
+                if f["blow"] and not g["blow"]:  # (dynamite strikes no blow: its button lights it)
                     bad.append("no blow")
                 if f["hurt"] and not g["hurt"]:
                     bad.append("the blow missed")

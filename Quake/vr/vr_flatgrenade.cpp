@@ -939,7 +939,7 @@ int heldHand()
 
 bool pullHolds()
 {
-    return gs().grabHeld[HAND_OFF] || gs().grabHeld[HAND_MAIN];
+    return gs().grabHoldPose;
 }
 
 bool busy(int h)
@@ -947,10 +947,10 @@ bool busy(int h)
     // (The phases only: on the way back after the throw the hand may take the grip again, so it eases from the
     // follow-through straight onto it.)
     // The throw key's hand too (the other hand of a thing held in both lets go of it: letsGo), and Grab / Pull (H)
-    // reaching or holding.
+    // reaching, or on something big or a body (what it holds in the one hand is struck with as a force grab's: flatgrab).
     return h >= 0 && h < 2 &&
-           (gs().ph[h] != 0 || (gs().throwPhase != 0 && gs().throwHand == h) || gs().grabHeld[h] ||
-            gs().hand[h].grabPulse > 0.f || gs().hand[h].grabReach > 0.1f);
+           (gs().ph[h] != 0 || (gs().throwPhase != 0 && gs().throwHand == h) ||
+            (gs().grabHeld[h] && gs().grabHoldPose) || gs().hand[h].grabPulse > 0.f || gs().hand[h].grabReach > 0.1f);
 }
 
 bool swapBlocked()
