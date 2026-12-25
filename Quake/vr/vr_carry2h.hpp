@@ -85,7 +85,10 @@ bool clear(int num, const Frame& from, Frame& to);
 bool                    bodyClear(edict_t* ent, edict_t* player, const Frame& from, Frame& to);
 [[nodiscard]] bool      bodyFits(edict_t* ent, edict_t* player, const Frame& at);
 [[nodiscard]] glm::vec3 bodyPlace(edict_t* ent, edict_t* player, const glm::vec3& target);
-[[nodiscard]] float     moveScale(edict_t* player);
+// The body held `ent` off its hands' place for it, `wanted`, at `at`: whether it was pulled away from it. A hand that
+// holds it is still within bodyReach of it (its drawn box): no, however far a large thing's middle is from its place.
+[[nodiscard]] bool  pulledOff(edict_t* ent, edict_t* player, const glm::vec3& wanted, const glm::vec3& at);
+[[nodiscard]] float moveScale(edict_t* player);
 // Dragging a body (vr_carry_drag; Carrying and Throwing > Carrying, "Drag Slowdown"): while a hand holds one (a dead
 // ragdoll, an active ragdoll, an enemy held standing: vr_foegrab), the walk is cut by vr_carry_drag times its mass over
 // a grunt's (its ragdoll's, else QC VR_Grapple_MonsterMass), the bodies in the two hands added (one in both counts

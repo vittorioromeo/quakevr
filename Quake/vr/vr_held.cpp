@@ -186,6 +186,7 @@ struct Held
     glm::mat3 baseHandAxes{1.f};
     glm::vec3 basePos{0.f};
     glm::mat3 baseRot{1.f};
+    glm::vec3 bodyShift{0.f}; // how far the body held it off its place in the hand
     bool      baseSet{false};
 };
 
@@ -827,7 +828,8 @@ void holdFrame(int h, const hands::State& s, int bothEnt)
     carry2h::Frame bodyPose{hd.lastPos, glm::quat_cast(hd.lastRot)};
     if (svstatus::local().active)
         localpose::host().carry.constrain(CL_SeatIndex(), hd.ent, bodyPose, nullptr);
-    hd.lastPos = bodyPose.pos;
+    hd.bodyShift = bodyPose.pos - hd.lastPos;
+    hd.lastPos   = bodyPose.pos;
     heldPlace(e, hd.lastPos, hd.lastRot, true);
     hd.drawn = true;
 }
@@ -1660,6 +1662,11 @@ int heldAlone(int hand, glm::vec3* drawnOffset)
         *drawnOffset = hs().meet.offset[hand] + hs().meet.wall[hand];
     }
     return hd.ent;
+}
+
+glm::vec3 bodyShift(int hand)
+{
+    return (hand == 0 || hand == 1) && hs().holding[hand].drawn ? hs().holding[hand].bodyShift : glm::vec3{0.f};
 }
 
 glm::vec3 drawnPush(int hand)

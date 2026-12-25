@@ -545,6 +545,24 @@ bool constrain(const glm::vec3& lo, const glm::vec3& hi, const Frame& from, Fram
     return ent && !ent->free && progs::fieldFloatOr(ent, progs::fields().carry_rigid, 0.f) == 2.f;
 }
 
+// Its drawn box, in its own frame. False: no model.
+[[nodiscard]] bool drawnBox(edict_t* ent, glm::vec3& lo, glm::vec3& hi)
+{
+    const int index = static_cast<int>(ent->v.modelindex);
+    if (index <= 0 || index >= MAX_MODELS || !sv.models[index])
+    {
+        return false;
+    }
+    const auto& f = progs::fields();
+    held::modelBox(sv.models[index],
+                   progs::fieldVec(ent, f.model_scale),
+                   progs::fieldVec(ent, f.model_scale_origin),
+                   progs::fieldVec(ent, f.model_offset),
+                   lo,
+                   hi);
+    return true;
+}
+
 testkit::Tally dragTally; // vr_carry_drag_test's
 } // namespace
 
@@ -557,18 +575,10 @@ bool bodyClear(edict_t* ent, edict_t* player, const Frame& from, Frame& to)
         return false;
     }
     glm::vec3 lo, hi;
-    const int modelIndex = static_cast<int>(ent->v.modelindex);
-    if (modelIndex <= 0 || modelIndex >= MAX_MODELS || !sv.models[modelIndex])
+    if (!drawnBox(ent, lo, hi))
     {
         return false;
     }
-    const auto& f = progs::fields();
-    held::modelBox(sv.models[modelIndex],
-                   progs::fieldVec(ent, f.model_scale),
-                   progs::fieldVec(ent, f.model_scale_origin),
-                   progs::fieldVec(ent, f.model_offset),
-                   lo,
-                   hi);
     const float     radius = za::max(vr_box3d_player_radius.value, 1.f) * 0.01f * units::metresToUnits();
     const glm::vec3 origin{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     const bool      blocked = constrain(lo,
@@ -593,19 +603,11 @@ bool bodyFits(edict_t* ent, edict_t* player, const Frame& at)
     {
         return true;
     }
-    const int index = static_cast<int>(ent->v.modelindex);
-    if (index <= 0 || index >= MAX_MODELS || !sv.models[index])
+    glm::vec3 lo, hi;
+    if (!drawnBox(ent, lo, hi))
     {
         return true;
     }
-    const auto& f = progs::fields();
-    glm::vec3   lo, hi;
-    held::modelBox(sv.models[index],
-                   progs::fieldVec(ent, f.model_scale),
-                   progs::fieldVec(ent, f.model_scale_origin),
-                   progs::fieldVec(ent, f.model_offset),
-                   lo,
-                   hi);
     const float     radius = za::max(vr_box3d_player_radius.value, 1.f) * 0.01f * units::metresToUnits();
     const glm::vec3 origin{player->v.origin[0], player->v.origin[1], player->v.origin[2]};
     return glm::length(separation(lo,
@@ -622,6 +624,36 @@ glm::vec3 bodyPlace(edict_t* ent, edict_t* player, const glm::vec3& target)
     const Frame     from{geom::vec(ent->v.origin), rot};
     bodyClear(ent, player, from, to);
     return to.pos;
+}
+
+bool pulledOff(edict_t* ent, edict_t* player, const glm::vec3& wanted, const glm::vec3& at)
+{
+    constexpr float bodyReach = 32.f; // units
+    if (glm::distance(wanted, at) <= bodyReach)
+    {
+        return false;
+    }
+    glm::vec3 lo, hi;
+    if (!drawnBox(ent, lo, hi))
+    {
+        return true;
+    }
+    const auto&     f    = progs::fields();
+    const glm::quat back = glm::inverse(fromAngles(ent->v.angles, brushModel(ent)));
+    for (int h = 0; h < 2; h++)
+    {
+        if ((h == 0 ? f.offhand_held : f.mainhand_held) < 0 ||
+            progs::fieldInt(player, h == 0 ? f.offhand_held : f.mainhand_held) != EDICT_TO_PROG(ent))
+        {
+            continue;
+        }
+        const glm::vec3 local = back * (grip::fistPoint(player, h) - at);
+        if (glm::distance(local, glm::clamp(local, lo, hi)) <= bodyReach)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 
 DragLoad dragLoad(edict_t* player)

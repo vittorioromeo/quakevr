@@ -28,6 +28,7 @@
 #include "game_ent.h"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_grip.hpp"
+#include "../vr/vr_carry2h.hpp"
 #include "vr_radiuslist.h"
 #include "vr_flatlighter.h"
 
@@ -4554,11 +4555,11 @@ float VR_Carry_Follow (Ent box, glm::vec3 target)
 	}
 	// target = carrybody(box, self, target);
 	target = bi::carrybody (box, G->self, target);
-	// if(trace_allsolid || vlen(target - wanted) > 32)
+	// if(trace_allsolid || carry2h::pulledOff(...)) (a large thing's middle is over 32 from its place with the hand on it)
 	t0 = G->trace_allsolid != 0.0f;
 	if (!QI (t0))
 	{
-		t0 = qbi::vlen (target - wanted) > 32.0f;
+		t0 = qvr::carry2h::pulledOff (PROG_TO_EDICT (box.ofs ()), PROG_TO_EDICT (G->self.ofs ()), wanted, target);
 	}
 	if (G->trace_allsolid || t0)
 	{
@@ -5114,11 +5115,11 @@ void VR_Carry_TwoHandFrame ()
 	wanted = to;
 	// to = carrybody(box, self, to);
 	to = bi::carrybody (Ent (box), G->self, to);
-	// if(trace_allsolid || vlen(to - wanted) > 32)
+	// if(trace_allsolid || carry2h::pulledOff(...))
 	t5 = G->trace_allsolid != 0.0f;
 	if (!QI (t5))
 	{
-		t5 = qbi::vlen (to - wanted) > 32.0f;
+		t5 = qvr::carry2h::pulledOff (PROG_TO_EDICT (box), PROG_TO_EDICT (G->self.ofs ()), wanted, to);
 	}
 	if (G->trace_allsolid || t5)
 	{
