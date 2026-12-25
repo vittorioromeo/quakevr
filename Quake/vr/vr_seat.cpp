@@ -1351,6 +1351,28 @@ extern "C" int CL_DeskListener(vec3_t org, vec3_t right, int* ent)
     return 1;
 }
 
+// Shared posing decisions must be the same whichever view relinks the entity first.
+bool qvr::seat::nearView(const glm::vec3& point, float range)
+{
+    if (range <= 0.f)
+        return false;
+    const auto nearEye = [&](const float* eye)
+    {
+        const glm::vec3 d = point - glm::vec3{eye[0], eye[1], eye[2]};
+        return glm::dot(d, d) < range * range;
+    };
+    if (SCR_ViewsDrawn() <= 1)
+        return nearEye(r_refdef.vieworg);
+    for (int i = 0; i < maxSeats; ++i)
+    {
+        const clientseat_t* c = plays(i) ? netIfMade(i) : nullptr;
+        const seatview_t* view = V_SeatViewOf(i);
+        if (c && c->cstatic.signon == SIGNONS && view->drawnframes > 0 && nearEye(view->drawnorg))
+            return true;
+    }
+    return false;
+}
+
 int qvr::seat::seatOfPlayer(const int ent)
 {
     if (ent <= 0 || SCR_ViewsDrawn() <= 1)
