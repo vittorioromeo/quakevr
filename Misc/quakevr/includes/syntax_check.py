@@ -32,14 +32,15 @@ import clang_checks  # noqa: E402
 import compile_db  # noqa: E402
 
 TREE = clang_checks.REPO
-OURS = re.compile(r"Quake/([^/]+\.(c|cpp)|game/.*|vr/(?!external/).*)\Z")
+OURS = re.compile(r"Quake/([^/]+\.(c|cpp)|game/.*|vk/.*|vr/(?!external/).*)\Z")
 SOURCE = (".c", ".cpp")
 CODE = SOURCE + (".h", ".hpp", ".inc", ".inl")
 INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*[<"]([^>"\n]+)[>"]', re.M)
 
 
 def rel(path):
-    return os.path.relpath(path, TREE).replace("\\", "/")
+    # (a tree that is a junction to another drive: the compile lines name the one, git the other)
+    return os.path.relpath(os.path.realpath(path), os.path.realpath(TREE)).replace("\\", "/")
 
 
 def read(path):
